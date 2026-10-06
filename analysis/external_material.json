@@ -1100,6 +1100,132 @@
    "classification": "official Monolith public beta (LT 2.x), Wayback copy is TRUNCATED (1,028,540 B of ~17 MB WinZip SFX; 7z lists Data\\SANITY.REZ then 'Unexpected end of archive')",
    "notes": "Not useful (LT2 generation, truncated).",
    "retrieved": "2026-10-06"
+  },
+  {
+   "id": "shogo_mac_demo_sit",
+   "name": "Shogo: MAD Macintosh demo (Hyperion/Titan, Sept 2000) - Shogo_Demo.sit",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_mac/Shogo_Demo.sit",
+   "filename": "Shogo_Demo.sit",
+   "size": 41599529,
+   "sha256": "b9b344ed2da8fe7438f09f18895883bab379d54b860c09b9566e5bd98e75acb4",
+   "url": "https://macintoshgarden.org/games/shogo-mobile-armor-division",
+   "original_url": "https://old.mac.gdn/games/Shogo_Demo.sit (Macintosh Garden mirror; macintoshgarden.org itself fails TLS verification)",
+   "archive_date": "2000-09 (StuffIt 5 repack 2023-12)",
+   "lithtech_generation": "1.0 (Shogo 2.2.x line, CodeWarrior PPC port)",
+   "classification": "official free demo (Monolith/Hyperion/Titan), preservation mirror; not cracked",
+   "contains": "'Shogo Data/Shogo' PEF 'Joy!peff' pwpc 3,127,325 B (CLIENT+SERVER+ENGINE+GAME statically linked; 9,098 traceback-table function names); 'SW-Renderer.out' PEF 203,051 B (453 named functions, software renderer); plus Windows x86 PE server.dll/soft.ren/OpenGL.ren/cshell.dll/cres.dll/sres.dll/object.lto shipped in the Mac data folder (PC-build data DLLs, not used by the PPC engine).",
+   "engine_code": "SYMBOLS: CodeWarrior traceback tables (blr + 0x00000000 + tb header + u16 len + name) name every function incl. full CW-mangled parameter types; see build/candidates/shogo_mac/symbols/.",
+   "notes": {
+    "extracted_to": "build/candidates/shogo_mac/demo/ (unar -k visible)",
+    "symbols": "build/candidates/shogo_mac/symbols/demo_*.tbnames.txt"
+   },
+   "retrieved": "2026-10-06",
+   "source_item": "mac_amiga_port_search_2026_10"
+  },
+  {
+   "id": "shogo_mac_updater_102",
+   "name": "Shogo: MAD Mac Updater V1.02 (2001-01-06) - ShogoUpdaterV102.sea_.bin",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_mac/ShogoUpdaterV102.sea_.bin",
+   "size": 1682048,
+   "sha256": "f884ecdf1d1e3c10ebbfb6a6c1ea457bda4b4831f6a69f836e99346161052589",
+   "url": "https://macintoshgarden.org/games/shogo-mobile-armor-division",
+   "original_url": "https://old.mac.gdn/games/ShogoUpdaterV102.sea_.bin",
+   "classification": "official patch (Hyperion), preservation mirror",
+   "contains": "MacBinary/StuffIt 5 -> inner StuffIt-Installer 'ST65' archive -> 'Shogo' PEF 3,130,826 B (2001-01-03, v1.0.2; 9,125 traceback names) + GameRanger folder",
+   "notes": {
+    "extracted_to": "build/candidates/shogo_mac/updater_inner/ ; engine/update102_2001-01_Shogo.pef"
+   },
+   "retrieved": "2026-10-06",
+   "source_item": "mac_amiga_port_search_2026_10"
+  },
+  {
+   "id": "shogo_mac_retail_installer_en",
+   "name": "Shogo: MAD Macintosh retail 1.0 - 'Shogo Installer English' (StuffIt repack of the CD installer)",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_mac/Shogo_Installer_English.sit",
+   "size": 256474292,
+   "sha256": "c449b3463cab9c75a7bb0d29134665b20ac97c1949520631a48fdaaf1711c441",
+   "url": "https://macintoshgarden.org/games/shogo-mobile-armor-division",
+   "original_url": "https://old.mac.gdn/games/Shogo_Installer_English.sit",
+   "classification": "retail Mac CD content (official licensed port, Titan Computer/Hyperion); preservation mirror; owner-approved retail evidence (2026-10 'download what you need')",
+   "contains": "inner data fork (256,265,674 B, sha256 3caa53704fbaceab5a741a945e09c34c64cb304f3c8c09f10cf857d7712a146f) is byte-identical to 'Shogo Installer English' on the CD image below. StuffIt-Installer 'ST65' archive: 'Shogo' PEF 3,137,754 B (2000-11-18; 9,152 traceback names), SW-Renderer.out 201,219 B (2000-10-10; 453 names), game data (SOUND.REZ, Shogo.rez, cshell/cres/sres/object.lto Windows PE), intro movies.",
+   "engine_code": "Mac retail 1.0 client+server+engine+game PEF with full function names (see shogo_mac_demo_sit).",
+   "notes": {
+    "extracted_to": "build/candidates/shogo_mac/retail_installer/inst_inner/ (only Shogo, SW-Renderer.out, t/*, *.ren, autoexec.cfg extracted); engine/retail10_2000-11_Shogo.pef"
+   },
+   "retrieved": "2026-10-06",
+   "source_item": "mac_amiga_port_search_2026_10"
+  },
+  {
+   "id": "shogo_mac_retail_toast",
+   "name": "Shogo: MAD Macintosh retail CD image (Titan, 2000-11) - Shogo_MAD.toast_.sit",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_mac/Shogo_MAD.toast_.sit",
+   "size": 518391358,
+   "sha256": "6cf37d24b148e668488023334984e1dff0d4f2d2fb0371be1cab321356f56640",
+   "url": "https://macintoshgarden.org/games/shogo-mobile-armor-division",
+   "original_url": "https://old.mac.gdn/games/Shogo_MAD.toast_.sit",
+   "classification": "retail Mac CD image (Toast 6 HFS+, official licensed port); preservation mirror; owner-approved retail evidence (2026-10)",
+   "contains": "StuffIt 5 -> 'Shogo MAD.toast' 514,975,744 B (HFS+, 7-Zip 22 opens it): 'Shogo Installer English' (256,265,674; == Garden installer) + 'Shogo Installer Deutsch' (256,270,323; German 'Shogo' PEF 3,144,164 B, identical function-name set to English: 9,152/9,152) + OnlineManual html.",
+   "notes": {
+    "extracted_to": "temporary only (deleted); engine/retail10de_2000-11_Shogo.pef"
+   },
+   "retrieved": "2026-10-06",
+   "source_item": "mac_amiga_port_search_2026_10"
+  },
+  {
+   "id": "shogo_amiga_demo_aminet",
+   "name": "Shogo: MAD Amiga (WarpUp PPC) demo, Hyperion 2001-04-06 - ShogoDemo.lha (+ ShogoDemoUpd.lha 2001-05-02)",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_amiga/ShogoDemo.lha",
+   "size": 37996566,
+   "sha256": "9cdea0437718bc5046517177467e916757243a0dfd805211182e0ceef739a6ff",
+   "update_local_path": "assets/external/shogo_amiga/ShogoDemoUpd.lha",
+   "update_size": 403094,
+   "update_sha256": "6e2ed99c04c80553fb3b0edd59f12fa871daa32b9ff4c2b6e87e511de3c11168",
+   "url": "https://aminet.net/package/game/demo/ShogoDemo",
+   "classification": "official free demo on Aminet (uploader Thomas Frieden, Hyperion); the retail Amiga game is a paid download and was NOT sought",
+   "contains": "AmigaOS hunk executables for WarpUp PPC: client 1,198,260, cshell.dll 1,080,376, cres.dll, de_msg.dll, soft.ren 397,452, mgl.ren 590,096, Object.lto 2,236,840, listmodes, launcher.",
+   "engine_code": "STRIPPED: no HUNK_SYMBOL/HUNK_DEBUG; only ~175 'Class::Method' strings and ~19 'xx_Name' strings (runtime interface name tables, like the Windows build), no mangled names, no traceback tables. No usable symbols.",
+   "notes": {
+    "extracted_to": "build/candidates/shogo_amiga/ (ShogoDemo/, engine/ copies)",
+    "sha256": {
+     "client": "06bc0cf9057820290552c59f8b1c7d73a396b58037d9872c6dcbe7529bb693cf",
+     "cshell.dll": "bf00a32d4ed2bf349a91c705c9ad217db14d6bbca56e5ac4b160a19c481bbd9d",
+     "soft.ren": "f5cae3bf03727fe26578d0d23636a2dc302783858871b83a471de633f91fb549",
+     "mgl.ren": "aa73d68acc8cd5c1e52b8d34c14fcd090d8fad709e8aa0bf293fe55d5fecdbb4",
+     "Object.lto": "d9d43cb847e6c2b24e93dd526312866e526d96f340c5d406f3b696256ce130ab"
+    }
+   },
+   "retrieved": "2026-10-06",
+   "source_item": "mac_amiga_port_search_2026_10"
+  },
+  {
+   "id": "unar_windows",
+   "name": "The Unarchiver CLI (unar/lsar) for Windows - tool used for StuffIt extraction",
+   "downloaded": true,
+   "local_path": "C:/tools/unar/",
+   "size": 5108614,
+   "sha256": "61a6b299606282f72f51c278801eac11d3dccfac83e2d68bccce33539912e0dd",
+   "url": "https://cdn.theunarchiver.com/downloads/unarWindows.zip",
+   "classification": "tool (open source, official site CDN)",
+   "notes": {
+    "usage": "unar -k visible -f -o OUT archive.sit [patterns]; prints a harmless NSUserDefaults.plist message"
+   },
+   "retrieved": "2026-10-06",
+   "source_item": "mac_amiga_port_search_2026_10"
+  },
+  {
+   "id": "shogo_amiga_retail_not_sought",
+   "name": "Shogo: MAD Amiga retail (WarpOS CD image / OS4.1 drawer, Hyperion digital download EUR 14.95)",
+   "downloaded": false,
+   "url": "https://www.hyperion-entertainment.com/index.php/where-to-buy/direct-downloads/277-shogo-mobile-armor-division",
+   "classification": "paid download; not purchased; no preservation mirror found",
+   "notes": "IA advancedsearch (shogo with amiga/morphos/warpos) found no copy; the Aminet demo is the same engine code (stripped), so low value.",
+   "retrieved": "2026-10-06",
+   "source_item": "mac_amiga_port_search_2026_10"
   }
  ],
  "inner_binaries": [
@@ -3155,5 +3281,12 @@
    "NEW shogo_ap.zip SoftSnd.dll 274,432 (1998-10-16) NB10 D:\\proj\\DE\\Build\\SoftSound\\Debug\\SoftSnd.pdb"
   ],
   "tool": "scratchpad dbgscan.py (pefile: debug directory types, NB10 path, debug-CRT strings, \\proj\\ paths) and elfscan.py/nm for ELF"
+ },
+ "mac_amiga_port_search_2026_10": {
+  "date": "2026-10-06",
+  "scope": "Hyperion/Titan ports of Shogo (LithTech 1.x): Macintosh (PPC CFM), Amiga (WarpUp), others",
+  "result": "Mac 'Shogo' PEF (CodeWarrior, PPC, data fork 'Joy!peff') is a fully symbolised statically-linked build: 9,098 (demo 2000-09) / 9,152 (retail 1.0 2000-11; EN and DE identical name sets) / 9,125 (updater 1.0.2 2001-01) functions with traceback-table names (CW mangled, full parameter types), incl. the LithTech CLIENT (CClientMgr, LTClientDE, ci_*, cis_*, cm_*, cf_*, ic_*), SERVER, and Shogo game code. 149 __sinit_<file>_cpp symbols give source-file names. SW-Renderer.out (PPC soft renderer): 453 named functions. Amiga demo (WarpUp hunk): fully stripped. Blood II was never ported; no other LithTech 1.x ports besides the Linux one already held.",
+  "tools": "scripts/pef_tbnames.py (traceback-name extractor); unar/lsar; 7-Zip 22.01 for the HFS+ .toast",
+  "outputs": "build/candidates/shogo_mac/{engine,symbols}/ ; build/candidates/shogo_amiga/"
  }
 }

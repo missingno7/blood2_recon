@@ -162,3 +162,41 @@ Not downloaded: warez ("-FLT"), retail PC Shogo zip (listed by Range only), ever
   worker **without an explicit retail exception** (the owner approved retail material only for TNN Pro
   Hunter 2). **Approved by the owner afterwards** ("download what you need", 2026-10): retail
   material needed as reconstruction evidence may be obtained; provenance is recorded per item.
+
+## 7. Mac and Amiga ports (Hyperion/Titan) - acquisition result (2026-10-06)
+
+Records: `analysis/external_material.json` items tagged `mac_amiga_port_search_2026_10` (+ top-level key of the same name). Originals under `assets/external/shogo_mac/`
+and `assets/external/shogo_amiga/`; derived working copies under `build/candidates/shogo_mac/{engine,symbols}/` and `build/candidates/shogo_amiga/`. Tool: `scripts/pef_tbnames.py`.
+Download route: `macintoshgarden.org` fails TLS verification, but its own mirror `old.mac.gdn/games/<file>` works (all sizes matched the HTTP headers). StuffIt extraction with `unar`/`lsar` (C:\tools\unar,
+from cdn.theunarchiver.com), the HFS+ `.toast` with 7-Zip 22 (`Type = HFS`). No cracks or warez used.
+
+**[EVIDENCE] Result: the Mac client is fully symbolised.** The Mac `Shogo` application's data fork is a single PEF (`Joy!peff`, `pwpc`) of ~3.1 MB in which **the client, the server, the engine
+and the Shogo game code (CRiotClientShell, BaseAI, CWeaponFX, ...) are statically linked** (imports only InterfaceLib/MathLib/OpenGL/DrawSprocket/OT networking + `SW-Renderer.out`; no exports). Every function is
+followed by a CodeWarrior MacsBug traceback table (`blr`, `0x00000000`, tb header, code length, u16 name length, name); the names are CW-mangled with full parameter types, e.g.
+`.sm_ProcessNagledPackets__FP10CServerMgrP10UpdateInfoP8Client_t`, `.ci_GetLobbyLaunchInfo__FPcPPv`, `.GetPointShade__14ClientCommonLTFP11_CVector<f>P11_CVector<f>`, `.StartOnScreenVideo__13Eng_LVideoMgrFPcUlRP9VideoInst`.
+Coverage is complete: 9,094 of 9,098 consecutive functions (demo) tile the code section with no gap other than the tables; each record carries start offset and size (our `symbols/*.tbnames.txt` = `start size name`,
+`*.demangled_lite.txt` = `Class::method <mangled args>`). 149 `__sinit_<file>_cpp` entries name source files (`ClientMgr_cpp`, `clientde_impl_sys_cpp`, `serverde_impl_cpp`, `NetMgr_cpp`, `mgl_draw_cpp`, `drawsky_cpp`, `Console_cpp`, `engine_vars_cpp`, ...).
+
+| build | file | size | function names |
+|---|---|---:|---:|
+| Mac demo, Sept 2000 | `engine/demo_2000-09_Shogo.pef` | 3,127,325 | 9,098 (9,047 unique) |
+| Mac retail 1.0 EN, 2000-11-18 | `engine/retail10_2000-11_Shogo.pef` | 3,137,754 | 9,152 |
+| Mac retail 1.0 DE (CD "Installer Deutsch") | `engine/retail10de_2000-11_Shogo.pef` | 3,144,164 | 9,152 (same name set as EN) |
+| Mac updater 1.0.2, 2001-01-03 | `engine/update102_2001-01_Shogo.pef` | 3,130,826 | 9,125 |
+| PPC software renderer (demo 2000 / retail 2000-10) | `engine/*_SW-Renderer.out.pef` | 203,051 / 201,219 | 453 (5 exports: SW_RenderDLLSetup, ...) |
+
+Content by prefix (retail): renderer-side `r_*` 349, client `ci_` 169 / `cis_` 66 / `cm_` 51 / `cf_` 19 / `ic_` 45, server `si_` 147 / `sm_` 94, `con_` 63, `input_` 39, `w_` 34, `dsi_` 34, `model_` 31, `lasm_` 24, `hs_` 24, `cdaudio_` 20, `cc_` 20, `fts_` 19,
+`str_`, `tmgr_`, `om_`, `trk_`, `sf_`, `sb_`, `obj_`, ... ; 388 classes incl. `CClientMgr`, `LTClientDE` (27+ methods), `CClientShellDE`, `ClientCommonLT`, `Eng_CPhysicsLT`, `Eng_LVideoMgr`, `CNetMgr`, `CPacket`, `LTServerDE`, `CServerMgr`, `CMoveMgr`, `CSoundMgr`/`CSoundInstance`/`CSoundBuffer`, `CMusic`.
+**[EVIDENCE]** quick cross-check against `analysis/engine_functions.json`: of the 1,030 names we already hold for `Client.exe`, 140 (after stripping parameters) appear verbatim in the Mac demo set (e.g. `CClientMgr::Update`, `CClientMgr::StartShell`, `input_AddBinding`, `TCPDriver::JoinSession`, `CSBase::WriteToMessageString`); the others differ by class renames
+(`ClientDE`->`LTClientDE`, `CPhysicsLT`->`Eng_CPhysicsLT`, as in the Linux server.dll). Version lineage: same Shogo 2.2.x engine line, **Mac 1.0 is later than Blood II 2.1** (Sept 2000 vs Dec 1998), so match by structure (call graph, strings, constants), not by bytes; CodeWarrior PPC code is not
+comparable to MSVC5 x86. Unlike the Linux build this gives names for the **client** (the largest unnamed module) and the whole `ci_*`/`cis_*` client-interface layer, including the client-side surface/draw API (`cis_DrawWarp`, `cis_SolidColorDraw`, `cis_CreateColor`, `cis_GetScreenSurface`).
+
+Other items: the Mac demo/retail data folders also ship Windows x86 PE `server.dll`, `soft.ren`, `OpenGL.ren`, `cshell.dll`, `cres.dll`, `sres.dll`, `object.lto` (PC-build copies of the 2.2.x modules, release builds, no symbols, not used by the PPC engine); the Mac demo also holds PE `cdaudio.dll`/`ima.dll`/`DE_Msg.dll`/`SoftSnd.dll`.
+The CD image (`Shogo_MAD.toast_.sit` -> HFS+ Toast 6) contains only the two language installers (the English one is byte-identical to the Garden `Shogo_Installer_English.sit`) plus the online manual; German has the same function-name set.
+
+**Amiga (WarpUp PPC hunks)**: only the free Aminet demo was fetched (`ShogoDemo.lha` 2001-04-06 + `ShogoDemoUpd.lha`); the retail Amiga game is a paid download (not bought; no mirror found). The `client` (1,198,260 B), `cshell.dll`, `soft.ren`, `mgl.ren`, `Object.lto` are
+**stripped** (no HUNK_SYMBOL / HUNK_DEBUG, no mangled names; ~175 `Class::Method` strings are runtime name tables as in the Windows build). Not useful for naming; the Mac PEF supersedes it.
+
+**Other ports**: Blood II itself was never ported (blood-wiki; Loki's planned port never shipped). The only LithTech 1.x ports are Shogo for Linux (Hyperion, held), Mac and Amiga (both now examined). No BeOS port is documented. Hyperion's download page lists only an OS3 launcher update for Shogo.
+
+**[OPEN] / next**: (1) write a CodeWarrior-mangling parser (a ~60-line demangler: `Name__<len>Class[C]F<args>`, `__ct__`/`__dt__`, `<f>` templates) and run structural alignment of `ci_*`/`cis_*`/`CClientMgr`/`LTClientDE` against Client.exe, plus Linux `server.dll` vs Mac server symbols to cross-validate; (2) link-order is preserved in the PEF, so `__sinit_<file>_cpp` positions bound per-source-file groups (hypothesis: each `__sinit` ends its object file) which would give file-level partitioning of the unnamed Client.exe code; (3) the Mac client is compiled with MSVC-unrelated codegen, so expect names/boundaries, not bytes.
