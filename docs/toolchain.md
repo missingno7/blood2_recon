@@ -12,6 +12,8 @@ Status markers: **[EVIDENCE]** measured fact, **[HYPOTHESIS]** not yet proven, *
 | `msvc6_rtm` | `C:\tools\msvc6_rtm` | `scripts/env/msvc6_rtm.cmd` | differential reference only. |
 | DirectX SDK | `C:\tools\dx6sdk`, `C:\tools\dx61sdk` | `B2_DXSDK=<name>` before calling an env script | `build.py --dx dx6sdk` (default). |
 
+Per-tree tool versions/hashes: `C:	ools\provenancelood2_toolchain_inventory.json`. Note: link.exe
+needs `msvcp50.dll` next to it (copied from `VC\REDIST` into `SHAREDIDE\BIN`).
 Env scripts touch only PATH/INCLUDE/LIB of the calling process (no registry, no IDE). Acquisition
 details and per-file hashes: `docs/toolchain_acquisition_log.md`, `C:\tools\provenance\blood2_*.json`.
 
@@ -26,8 +28,13 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
 - **[EVIDENCE]** Our VS97 SP3 `link.exe` (5.10.**7303**) produces the same Rich layout (same
   unmarked-object count, e.g. 456 for CShell 2.1, same Cvtres 5.00.1668 entry) but records
   build 7303 and orders entries / import thunks differently.
-  → the original linker is **link.exe 5.10.7287**. **[OPEN]** which product shipped it (VS97 SP2?
-  SP3 pre-release? Platform SDK?). Required for byte-exact import tables, Rich header and layout.
+  → the original linker is **link.exe 5.10.7287**. Known builds: 5.00.7022 (RTM), 5.02.7132 (SP1/SP2,
+  no Rich), 5.10.7168 (PSDK 11/97, no Rich), 5.010.7255 (CE beta1, no Rich), **5.10.7287 (target)**,
+  5.10.7303 (SP3), 5.011.7351 (CE 2.0). Not found on any VS97/SP/MSDN/PSDK/CE medium searched
+  (`docs/toolchain_acquisition_log.md`). **[HYPOTHESIS]** an SP3 pre-release (≈Oct 1997) — which would
+  also explain the SP3-adjacent compiler back end. Required for byte-exact import tables, Rich
+  header (build number and entry order: 7303 emits the Cvtres entry first regardless of input order)
+  and layout.
 - **[EVIDENCE]** 1.0 game modules (CSHELL/OBJECT/CRES/SRES, Nov 1998) were linked by a **5.00**
   linker (no Rich header, separate `.idata` section) — the game team updated its linker between
   1.0 and 2.0; the engine team already used 5.10.7287 in Nov 1998.
@@ -43,8 +50,10 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   RTM compiler → 64.9 %. Remaining SP3 differences are instruction-scheduling permutations of
   identical size (`c2.exe` back end). `/G6`, `/GB`, `/Ox` give byte-identical results to `/G5 /O2`
   with SP3; `/Ob2` is far worse (68 %). So the released `.dsp` flags are right and the
-  **back end differs from SP3's `C2.EXE`**. **[HYPOTHESIS]** the original back end is a VC5
-  `c2.exe` between RTM and SP3 or after SP3 (SP1/SP2, Processor Pack, or a QFE). Being tested.
+  **back end differs from SP3's `C2.EXE`**. Measured: RTM 66.0 %, SP2 94.1 %, SP3 = SP3-JPN = SP3-DEU
+  95.6 % (ObjectDLL located bytes). There is no VC5 Processor Pack for x86; VB5 SP3's c2 (11.00.7182)
+  is not a VC back end. **[HYPOTHESIS]** the original c1xx/c2 come from the same SP3 pre-release as
+  link 7287 (SP3's c1xx/c2 are build 7303; SP2's 7149/7153).
 - **[EVIDENCE]** Release flags per project (from the `.dsp`, confirmed by codegen):
   CShell `/G5 /MT /W3 /Ot /Oi /Oy /Ob1`; Object `/G5 /MT /W3 /O2`; CRes `/MT /W3 /GX /O2` (no code);
   CoolServ `/MT /W3 /GX /O2 /Yu"stdafx.h"` + static MFC (`Use_MFC 5`).
@@ -56,8 +65,11 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
 - **[EVIDENCE]** Released `Misc/StdLith.lib` is VC6-compiled (`Utc12_CPP` 8168, 1999-03-18) — it is
   **not linked** into any shipping 2.x game module (no StdLith function present, no VC6 entries in
   Rich headers). `LTGUIMgr.lib`/`BareList.lib`/`GameSpyMgr.lib` are VC5-compiled (no `@comp.id`).
-- **[EVIDENCE]** Client.exe 2.x contains 3 `Linker600` 8168 objects + 60 `Import0` entries (VC6-era
-  import library objects). **[OPEN]** which SDK library (DirectX 6.x `dinput.lib`/`dplayx.lib`?).
+- **[EVIDENCE]** `Linker512` 8034 Rich entries come from DirectX 6.0/6.1 import libraries (ddraw,
+  d3dim, dplayx, dsound members carry that comp.id; reproduced by linking with the DX SDK).
+- **[EVIDENCE]** Client.exe 2.x has 3 `Linker600` 8168 + 60 `Import0` entries; no DX 6.x lib contains
+  such members. **[HYPOTHESIS]** a VC6-built `mss32.lib` (Client 2.x imports 59 functions from
+  mss32.dll; Miles was added in 2.0). Not verifiable without that lib.
 
 ### DirectX SDK
 - Builds use `dplobby.h`, `dplay.h` etc. from `C:\tools\dx6sdk` (DirectX 6.0). The game modules'
