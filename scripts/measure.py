@@ -37,6 +37,8 @@ def main(argv):
     ap.add_argument('--dx', default='dx6sdk')
     ap.add_argument('--only', action='append')
     ap.add_argument('--no-build', action='store_true')
+    ap.add_argument('--released-ltguimgr', action='store_true', help='link the released Misc/LTGUIMgr.lib instead')
+    ap.add_argument('--ltguimgr-tc', default='msvc5_rtm')
     ap.add_argument('--out', default=os.path.join(ROOT, 'analysis', 'match_status.json'))
     a = ap.parse_args(argv)
     tag = a.tc + ('+' + a.link_tc if a.link_tc else '')
@@ -55,6 +57,14 @@ def main(argv):
                    '--dx', a.dx, '--src', src, '--out', bdir, '--map']
             if a.link_tc:
                 cmd += ['--link-tc', a.link_tc]
+            if proj == 'cshell' and not a.released_ltguimgr:
+                # LTGUIMgr: reconstructed source (recon/ltguimgr), shipping revision, built with the
+                # back end that reproduces most of it (see docs/STATUS.md); the released .lib is newer
+                lt = os.path.join(ROOT, 'build', 'measure', tag, 'ltguimgr')
+                subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'build_ltguimgr.py'), '--tree', src,
+                                '--tag', os.path.relpath(lt, os.path.join(ROOT, 'build', 'ltguimgr')),
+                                '--tc', a.ltguimgr_tc, '--rev', 'b2_21', '--quiet'], check=True, capture_output=True)
+                cmd += ['--lib-first', lt]
             r = subprocess.run(cmd, capture_output=True, text=True)
             if r.returncode:
                 status[name] = {'state': 'BUILD_FAILED', 'log': r.stdout[-2000:]}

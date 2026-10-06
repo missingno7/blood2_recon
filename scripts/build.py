@@ -90,6 +90,8 @@ def main(argv):
     ap.add_argument('--no-link', action='store_true')
     ap.add_argument('--map', action='store_true', help='also emit a .map (does not alter the image)')
     ap.add_argument('--extra-cflags', default='')
+    ap.add_argument('--lib-first', action='append', default=[],
+                    help='directory searched before the .dsp libpaths (e.g. a rebuilt LTGUIMgr.lib)')
     ap.add_argument('--drop-cflags', default='', help='space-separated flags to remove (flag-matrix testing)')
     a = ap.parse_args(argv)
 
@@ -143,7 +145,7 @@ def main(argv):
     if a.no_link or a.only or fails:
         return 1 if fails else 0
 
-    lflags = []
+    lflags = ['/libpath:' + os.path.abspath(x) for x in a.lib_first]
     outname = None
     for x in cfg['link']:
         if x.startswith('/out:'):
