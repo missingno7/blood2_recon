@@ -168,3 +168,76 @@ It is a **Shogo-line** build; whether it shares source revision with Blood II's 
 4. Look at `AVP2-Reconstructed` for toolchain recipes (`tools/build.py`, `libmatch.py`, `relink.py`, `permute*.py`) and reconstructed LT2.2 `lithshared` sources as shape hints for rezmgr/dynarray.
 5. Unpack the InstallShield-3 packages (`shogo_src-21.zip`, `lt-tools.zip`, `shogsrc22.zip`) with an i3comp-capable tool to diff older AppHeaders/game code (v2.1 vs v2.2 vs B2).
 6. Locate `b2demoa.zip` (build 109) and `B2D09AP.zip` (demo patch) - extra engine builds from Nov 1998; try Wayback copies of planetblood/the-chosen download pages, FilePlanet/MegaGames mirrors.
+
+
+## 8. LithTech sibling pass (2026-10)
+
+Acquisition only (no similarity analysis). Machine-readable twin: `analysis/external_material.json` (new item ids listed below; per-file PE records appended to `inner_binaries`,
+full PE inventory with Rich summaries in `build/candidates/_pe_inventory_lithtech_sibling.json`). Archives/clones: `assets/external/<short_name>/`; extracted working copies: `build/candidates/<short_name>/`.
+
+**Headline.** No LT1/LT1.5/LT2.0 engine *source* was found in this pass. The only engine source obtained is Jupiter-generation (Build-69 "apparent GPL release" derivatives: four GitHub repos),
+which is two engine generations after Blood II. New engine *binaries* of the LT1.x-LT2.0 era were obtained from three titles (Ozymandias/LithTech Film Producer, KISS demo, Sanity demo), all built with
+VC6 (Rich `Utc12` 12.00.8168 + `Linker512`), i.e. a different toolchain generation from Blood II's VC5. TNN Outdoors Pro Hunter 2 has no legitimate free distribution (retail ISO only) and was not obtained.
+pylt is a documentation page only (no source/binary on the page or in the Wayback).
+
+| id | local path | size | source | licence / classification | contents |
+|---|---|---:|---|---|---|
+| ozymandias_original | `assets/external/ozymandias/ozymandias-original` (git, 2 commits, HEAD 909cb2ea22a4b3a78a22df3a5c2dfb275b9678b1, 2021-09-06) | 19 MB, 113 files | https://gitlab.com/strange-company-archive/ozymandias/ozymandias-original | README: "licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International"; (c) Strange Company 1999-2000; no LICENSE file; says nothing about the LithTech licence. mirror | Playable Film Player build: client.exe 716,800, server.dll 491,520, d3d.ren, DE_Msg.dll, MSS16/32, scenc.exe; filmplay/ with cshell.dll ("LithTech Film Player v0.06 (pre-alpha)"), object.lto, loose models/worlds. Binaries only, no source. |
+| ozymandias_directors_cut | `.../ozymandias/ozymandias-directors-cut` (HEAD d14635b6203e1c340cf7bdd466002df665ace20a) | 4.6 MB | https://gitlab.com/strange-company-archive/ozymandias/ozymandias-directors-cut | same CC BY-NC-SA 4.0 claim (c) 2000 | 6 DTX + readme; no PE files |
+| strange_company_gitlab_group | metadata (+ `ozymandias/strangecompany-github-io`, `.../machinimafordummies-github-io` HTML clones) | - | https://gitlab.com/strange-company-archive | no licence text; only mention of LithTech is on `ozymandias/*.html` ("Ozymandias was made using an early, 'alpha' version of [Lithtech Film Producer]"; "Lithtech Film Producer is sadly no longer in production") | 9 projects: 2 Ozymandias repos, `tools/lippy` (Quake 2, not LithTech, not cloned), 6 website archives |
+| gh_katana_lithtech | `assets/external/gh_katana_lithtech/lithtech` (depth 1, b7deefaf1e57cf6232514619508a31e7ee5ccd57, 2026-07-28) | 155 MB, 8,952 files | https://github.com/Katana-Steel/lithtech | no LICENSE; README "apparent GPL release of the Jupiter Ex engine ... Build 69"; `Blood2/EULA.txt` = Monolith Blood2 Source 2.1 EULA. claimed-GPL-unverified | Jupiter Ex engine (`runtime/`, `libs/stdlith|lith|ltmem|rezmgr|LTGUIMgr`, `sdk`, `tools/`) + game trees Blood2 (identical file list to `assets/blood2src`, 627 files), Shogo, NOLF (with BareList.cpp), NOLF2, FEAR |
+| gh_ltjs | `assets/external/gh_ltjs/ltjs` (depth 1, 46aca1800c8b8d6761bc9314dcd8330f82c77998, 2026-04-12) | 176 MB, 5,428 files | https://github.com/bibendovsky/ltjs | `libs/ltjs/LICENSE.txt` = GPL-2.0 text; `engine/sdk/legal.txt` LithTech Inc. copyright 1998-2001 notice. claimed-GPL-unverified derivative | NOLF2 Jupiter engine port: `engine/runtime/*`, `libs/stdlith|lith|...`, `game/` NOLF2 code |
+| gh_jupiter_nolith | `assets/external/gh_jupiter/Jupiter` (depth 1, a7ef98f792b6c814339e3c25d49d20705aeea28e, 2025-05-06) | 1.1 GB, 9,978 files | https://github.com/no-lith/Jupiter | `LICENSE` = GPL-2.0 text; README "Port of PC Enterprise Edition Build 69 to C++20 ... just the engine, server, sound, clientfx, libraries and samples". claimed-GPL-unverified | `Engine/runtime/*`, `Libs/LIB-STDLith|Lith|LTMem|RezMgr|GuiMgr|...`, `Samples/` (5k+ files) |
+| gh_nolf2_matzelocal | `assets/external/gh_nolf2/NOLF2` (depth 1, 27aa3a722f12dd0ad937119922a29f6c283f37c7, 2026-09-25) | 94 MB, 3,616 files | https://github.com/MatzeLoCal/NOLF2 | no licence file; README "source code only ... no game assets" (macOS arm64 port of Jupiter EX) | `runtime/*`, `libs/*`, `sdk`, `NOLF2/` game code, `macbuild/` |
+| pylt_page | `assets/external/pylt/index.html` (+ trigger_props.jpg) | 10,142 | https://www.cs.cmu.edu/~jparise/projects/pylt/ | none stated; author page, docs only | Python-in-LithTech-server-shell docs (Earth Theater, CMU). **No archive offered**; Wayback has no pylt files either |
+| kiss_demo | `assets/external/kiss_psycho_circus/Kpcdmo1a.exe` | 76,977,465 | https://archive.org/details/KissPsychoCircus-TheNightmareChildDemo | official demo, IA mirror (md5 cf3ce233913... matches IA); bundled Third Law/GOD EULA. official-mirror | InstallShield 5/6 cabs: client.exe, d3d.ren, DE_Msg, CDAudio, cshell.dll, object.lto, PsychoDemo.exe launcher, Psycho.rez (2,764 entries) |
+| kiss_patch_us_1_1 | `.../kiss_psycho_circus/kpcptch11.exe` | 12,296,752 | https://archive.org/details/KissPsychoCircus (single file) | official patch; RTPatch binary delta, **not extractable** without retail files | patch 1.1 (build 110) |
+| kiss_tools | `.../kiss_psycho_circus/KPCTools.zip` | 2,481,793 | https://www.moddb.com/games/kiss-psycho-circus/downloads/kpc-tools (md5 0f0cafbe18e98a8e1d4e8f7bd733246a verified) | official tools (ex-FilePlanet) re-hosted on ModDB. official-mirror | dedit.exe, ModelEdit.exe, Processor.exe (+2 variants), LithRez.exe, 5 sample .ed, docs |
+| kiss_object_lto_ia | `.../kiss_psycho_circus/object.zip` | 596,483 | https://archive.org/details/object_202510 (md5 5756fa89... = ModDB copy) | official game-DLL update | object.lto 1,511,424 (PE 2001-11-19) |
+| sanity_demo | `assets/external/sanity_aiken/sanitydemosetup.exe` | 64,250,880 | https://archive.org/details/sanitydemosetup (md5 07abd642806497d7afd9da47a16aaf8d = ModDB) | official demo, IA mirror; bundled Fox EULA. official-mirror | WinZip SFX of IS3 image: LITHTECH/{client.dll, server.dll, d3d.ren, DE_Msg, Sanity.exe, SanityServ.exe, ...}, SANITY.REZ (embeds CRES/SRES/CSHELL/OBJECT.LTO) |
+| tnn_pro_hunter2 | not obtained | - | https://archive.org/details/TNNHunter2 (retail ISO 462.7 MB) | no official demo/patch exists (ASC site: QuickTime movies only; PCGW: no patches) | listing only: GAME/CLIENT.EXE 585,728 (1999-09-14), SERVER.DLL 315,392, D3D.REN 368,640, SOFT.REN 278,528, IMA.DLL, DE_MSG.DLL, CDAUDIO.DLL |
+| kiss_not_downloaded / sanity_not_downloaded | metadata | - | ModDB, PCGW, IA | RTPatch patches 1.1/1.12/1.13 (US/EU/CE), ModDB `kpc-uspatch.7z` 13.15 MB, LEVEL Aug-2000 coverdisc ISO 649 MB (skipped, likely same demo), Sanity talent plugins (data), retail images (skipped) | see JSON |
+
+Engine PE modules (peinfo; `Rich` = non-import comp.ids as `tool/build*count`; "hdr" = optional-header linker version):
+
+| module | size | PE time (UTC) | hdr | Rich summary |
+|---|---:|---|---|---|
+| ozymandias/client.exe | 716,800 | 1999-10-14 23:52 | 6.00 | Utc12_C/8168*150 Utc12_CPP/8168*8 Masm613/7299*45 Linker512/8034*17 Linker600/8168*63 ?/8168*134 (VC6) |
+| ozymandias/server.dll | 491,520 | 1999-10-12 19:54 | 6.00 | Utc12_C/8168*145 Utc12_CPP/8168*10 Masm613/7299*43 Linker512/8034*16 ?/8168*88 |
+| ozymandias/d3d.ren | 278,528 | 1999-10-12 19:56 | 6.00 | Utc12_C/8168*112 Utc12_CPP/8168*3 Masm613/7299*28 Linker512/8034*11 |
+| ozymandias/DE_Msg.dll | 32,768 | 1999-10-12 20:19 | 6.00 | Utc12_C/8168*23 Masm613/7299*9 Linker512/8034*3 |
+| ozymandias/filmplay/cshell.dll | 184,320 | 1999-11-09 10:09 | 6.00 | Utc12_CPP/8168*8 Utc12_C/8168*113 Linker512/8034*3 AliasObj60/7291*7 |
+| ozymandias/filmplay/object.lto | 94,208 | 1999-11-05 16:13 | 6.00 | Utc12_CPP/8168*8 Utc12_C/8168*78 Linker512/8034*3 |
+| ozymandias/scenc.exe | 114,688 | 1999-11-09 10:11 | 6.00 | Utc12_C/8168*99 Linker512/8034*3 (film encoder; zlib 1.0.4) |
+| ozymandias/filmplay/CRes.dll, SRes.dll | 1,536 | 1998-08-24 / 1998-08-05 | 5.00 | no Rich (resource-only stubs) |
+| kiss_demo/client.exe | 704,564 | 2000-07-13 23:04 | 6.00 | Utc12_C/8168*152 Utc12_CPP/8168*18 Utc12_CPP/8447*128 Masm613/7299*38 Linker512/9049*8 Linker512/8034*12 |
+| kiss_demo/d3d.ren | 327,680 | 2000-07-10 19:54 | 6.00 | Utc12_C/8168*120 Utc12_CPP/8447*52 Linker512/8034*6 Linker512/9049*5 |
+| kiss_demo/DE_Msg.dll | 32,768 | 2000-06-09 19:07 | 6.00 | Utc12_C/8168*23 Linker512/8034*3 |
+| kiss_demo/CDAudio.dll | 86,016 | 2000-04-22 13:20 | 6.00 | Utc12_C/8168*74 Utc12_CPP/8168*50 Linker512/8034*17 |
+| kiss_demo/cshell.dll | 1,245,240 | 2000-07-15 02:44 | 6.00 | Utc12_C/8168*137 Utc12_CPP/8447*261 Linker512/8034*9 |
+| kiss_demo/object.lto | 1,331,200 | 2000-07-15 02:54 | 6.00 | Utc12_C/8168*114 Utc12_CPP/8447*264 Linker512/8034*7 |
+| kiss_demo/CRes.dll, SRes.dll | 61,440 / 32,768 | 2000-07-12 23:27 / 2000-07-06 07:37 | 6.00 | Utc12_C/8168*22 Linker512/8034*3 |
+| kiss_demo/PsychoDemo.exe (launcher) | 1,884,160 | 2000-07-14 18:17 | 6.00 | Utc12_C/8168*135 Utc12_CPP/8447*63 Linker512/8034*17 |
+| kiss_demo/Mss32.dll (Miles, engine copy) | 319,488 | 1999-02-03 03:27 | 6.00 | Linker512/8034*7 Utc12_C/8168*105 |
+| kiss_object_lto/object.lto | 1,511,424 | 2001-11-19 20:07 | 6.00 | Utc12_C/8797*116 Utc12_CPP/8799*288 Linker512/8034*7 |
+| kiss_tools/bin/Processor.exe | 1,028,096 | 2000-05-31 20:55 | 6.00 | Utc12_C/8168*167 Utc12_CPP/8447*167 Linker512/8034*17 |
+| kiss_tools/bin/dedit.exe | 1,523,712 | 2000-09-14 21:19 | 6.00 | Utc12_CPP/8447*155 Linker600/8447*4 Linker512/8034*15 |
+| kiss_tools/bin/ModelEdit.exe | 524,288 | 2000-09-06 20:54 | 6.00 | Utc12_C/8168*165 Utc12_CPP/8447*128 Linker512/8022*37 |
+| kiss_tools/bin/LithRez.exe | 81,920 | 1999-12-15 19:40 | 6.00 | Utc12_C/8168*95 Linker512/8034*3 |
+| sanity_demo/.../client.dll (engine client as DLL) | 651,264 | 2000-07-03 19:16 | 6.00 | Utc12_C/8168*155 Utc12_CPP/8447*145 Linker600/8447*85 Linker512/9049*9 Linker512/8034*12 |
+| sanity_demo/.../server.dll | 327,680 | 2000-07-03 19:16 | 6.00 | Utc12_C/8168*146 Utc12_CPP/8447*94 Linker512/9049*5 Linker512/8034*11 |
+| sanity_demo/.../d3d.ren | 425,984 | 2000-07-01 23:05 | 6.00 | Utc12_C/8168*106 Utc12_CPP/8447*2 Linker512/8034*6 Linker512/9049*6 |
+| sanity_demo/.../DE_Msg.dll | 45,056 | 1999-02-21 04:17 | 6.00 | Utc12_C/8168*57 Linker512/8034*3 |
+| sanity_demo/.../Sanity.exe (launcher) | 1,028,096 | 2000-07-07 00:48 | 6.00 | Utc12_C/8168*134 Utc12_CPP/8447*56 Linker512/8034*17 |
+| sanity_demo/.../SanityServ.exe | 303,104 | 2000-07-07 00:48 | 6.00 | Utc12_C/8168*152 Utc12_CPP/8447*94 Linker512/8022*37 |
+| sanity_demo/_rez_pe/CSHELL.DLL (from SANITY.REZ) | 954,368 | 2000-07-08 02:20 | 6.00 | Utc12_C/8168*166 Utc12_CPP/8447*219 Linker512/8034*17 |
+| sanity_demo/_rez_pe/OBJECT.LTO (from SANITY.REZ) | 1,880,064 | 2000-07-08 01:36 | 6.00 | Utc12_C/8168*160 Utc12_CPP/8447*283 Linker512/8034*19 |
+| sanity_demo/_rez_pe/CRES.DLL, SRES.DLL | 610,304 / 20,480 | 2000-07-06 09:18 / 09:19 | 6.00 | resource-only (Cvtres500/1735) |
+
+Notes: (1) The comp.id tool names are `peinfo.py`'s labels (e.g. `Linker512` = prodid 0x13, VC6-era link; `Utc12_*` 8168 = VC6 RTM cl 12.00.8168; 8447/8797/8799 = later 12.00 builds). Blood II's own binaries use `Linker510`/`Utc11`-era (VC5)
+tools, so none of the new binaries is a same-toolchain sibling of B2 1.0-2.1. (2) The KPC demo has no separate Server.dll: server code lives in client.exe + object.lto (LT 1.5/2.0 architecture shift; Sanity splits into client.dll + Sanity.exe).
+(3) Hash-identical copies between ModDB and IA were verified for kiss_tools (md5), kiss_object_lto (md5) and sanity_demo (md5).
+
+Engine/source verdict per item: no engine source in ozymandias, KISS, Sanity, pylt, TNN. Engine-side (Jupiter-gen) source: `gh_katana_lithtech`, `gh_ltjs`, `gh_jupiter_nolith`, `gh_nolf2_matzelocal` (client/server/kernel/render_a/render_b/model/physics/sound/world/ui/shared/info/esd/controlfilemgr/lithtemplate + libs stdlith/lith/ltmem/rezmgr/LTGUIMgr/ButeMgr/CryptMgr/dtxmgr/ltamgr).
+None of the four contains B2-generation `CompressedIO.cpp`, `CoolFont.cpp`, or `BareList.cpp` except `NOLF/Shared/BareList.cpp` (official NOLF release) in Katana-Steel; their StdLith has `zfstream.cpp` instead of CompressedIO.
+Tool provenance: InstallShield 5/6 cabs extracted with `i6comp.exe` v1.03b from the local Universal Extractor install (`C:\Program Files (x86)\Universal Extractor\bin\`; i3comp/i5comp also there); the Sanity IS3 image was a plain WinZip SFX readable by 7-Zip 22.01.

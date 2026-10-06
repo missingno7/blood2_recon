@@ -1,0 +1,18 @@
+{
+ "_doc": "Engine reconstruction manifest: translation units, the module(s) they are compiled into, compile flags per module, and expected function RVAs (targets). Hand-maintained reconstruction plan; verification by scripts/build_engine.py -> scripts/engverify.py.",
+ "modules": {
+  "Server.dll": {"image": "assets/b2.1/Server.dll", "toolchain": "msvc5_sp3",
+                 "cflags": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS",
+                 "flags_evidence": "bindmgr.cpp: all functions match only with /O1 (not /O2, /Os+/Oy+/Ob1+/Gy, /Od); /G5 indistinguishable so far"}
+ },
+ "include_dirs": ["recon/engine/DE/Shared", "recon/engine/DE/win", "assets/blood2src/AppHeaders"],
+ "translation_units": [
+  {"source": "recon/engine/DE/win/bindmgr.cpp", "original": "C:\\proj\\DE\\win\\bindmgr.cpp",
+   "modules": ["Server.dll"],
+   "functions": {"Server.dll": {
+     "?bm_BindModule@@YAHPADPAPAVCBindModuleType@@@Z": "0x13ab",
+     "?bm_UnbindModule@@YAXPAVCBindModuleType@@@Z": "0x13da",
+     "?bm_SetInstanceHandle@@YAKPAVCBindModuleType@@@Z": "0x13f6",
+     "?bm_GetFunctionPointer@@YAPAXPAVCBindModuleType@@PAD@Z": "0x144c"}}}
+ ]
+}

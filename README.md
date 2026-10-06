@@ -24,6 +24,8 @@ python scripts/components.py     # docs/component_inventory.md
 python scripts/measure.py        # build all source-available targets -> analysis/match_status.json
 python scripts/debt.py           # analysis/reconstruction_debt.json, docs/reconstruction_debt.md
 python scripts/engine_inventory.py  # analysis/engine_functions.json, docs/engine_function_inventory.md (no-source modules)
+python scripts/build_engine.py     # compile recon/engine TUs, strict-verify -> analysis/engine_recon_status.json
+python scripts/errnames.py         # RETURN_ERROR original names -> analysis/engine_errnames.json
 python scripts/atlas.py            # analysis/atlas.json, docs/atlas.md (reconstruction atlas)
 ```
 

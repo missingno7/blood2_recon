@@ -56,8 +56,25 @@ def subsystem_of(f):
     return 'role:' + f['subsystem']['role']
 
 
+def side_inputs():
+    err, rec = {}, {}
+    p = os.path.join(ROOT, 'analysis', 'engine_errnames.json')
+    if os.path.exists(p):
+        for m, r in json.load(open(p)).items():
+            for rva, c in ((r or {}).get('functions') or {}).items():
+                err[(m, int(rva, 16))] = c
+    p = os.path.join(ROOT, 'analysis', 'engine_recon_status.json')
+    if os.path.exists(p):
+        for m, r in json.load(open(p)).items():
+            for x in r['results']:
+                if x.get('rva'):
+                    rec[(m, int(x['rva'], 16))] = (x['status'], x['obj'], x['func'])
+    return err, rec
+
+
 def engine_rows():
     d = json.load(open(os.path.join(ROOT, 'analysis', 'engine_functions.json')))
+    errnames, recon = side_inputs()
     rows = []
     for f in d['functions']:
         if f['module'] == 'DE_Msg.dll' and f['state'] == 'THIRD_PARTY_EXTERNAL':
@@ -73,8 +90,21 @@ def engine_rows():
         ss = f.get('sibling_source') or {}
         tu = f.get('source_file') or {}
         layout = any(n.get('source') in ('appheaders_vtable_slot', 'appheaders_fnptr_member') for n in names)
+        en = errnames.get((f['module'], int(f['rva'], 16)))
+        name_conflict = None
+        if en:
+            if len(en) == 1:
+                ename = next(iter(en))
+                if best and conf_ok(best.get('confidence')) and best['name'].split('::')[-1] != ename.split('::')[-1]:
+                    name_conflict = '%s (%s) vs RETURN_ERROR "%s"' % (best['name'], best.get('source'), ename)
+                best = {'name': ename, 'source': 'return_error_fnname', 'confidence': 'high', 'original_symbol': True}
+            else:
+                name_conflict = 'RETURN_ERROR prints several names: %s' % sorted(en)
+        rc = recon.get((f['module'], int(f['rva'], 16)))
         if f['state'] == 'THIRD_PARTY_EXTERNAL':
             cls = 'THIRD_PARTY'
+        elif rc and rc[0] in ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT'):
+            cls = 'STRICT_RECONSTRUCTED'
         elif f['state'] == 'FIRST_PARTY_LIBRARY' or any(n.get('source') in LIBNAMES for n in names):
             cls = 'KNOWN_NEAR_EXACT_ANCESTOR'
         elif dbg and conf_ok(dbg.get('confidence')):
@@ -101,7 +131,9 @@ def engine_rows():
             'source_descendant': {k: ss.get(k) for k in ('file', 'confidence', 'n_strings')} if ss else None,
             'jupiter_name': next((n['name'] for n in f['names'] if n.get('source') == 'sibling_source_jupiter'), None),
             'role': f['subsystem']['role'],
-            'status': 'NOT_RECONSTRUCTED',
+            'status': rc[0] if rc else 'NOT_RECONSTRUCTED',
+            'reconstruction': {'tu_object': rc[1], 'symbol': rc[2]} if rc else None,
+            'name_conflict': name_conflict,
             'primary_seed': primary_seed(cls, depth, dbg, ss),
         })
     return rows
@@ -142,7 +174,7 @@ def main():
     def B(pred, rs=None):
         return sum(r['size'] for r in (rs if rs is not None else fp) if pred(r))
     mods = sorted({r['module'] for r in fp})
-    classes = ['KNOWN_NEAR_EXACT_ANCESTOR', 'DEBUG_GUIDED', 'STRONG_SOURCE_DESCENDANT', 'CONTEXT_GUIDED',
+    classes = ['STRICT_RECONSTRUCTED', 'KNOWN_NEAR_EXACT_ANCESTOR', 'DEBUG_GUIDED', 'STRONG_SOURCE_DESCENDANT', 'CONTEXT_GUIDED',
                'PLATFORM_GLUE', 'CURRENTLY_UNRESOLVED', 'HARD_BLIND']
     kinds = collections.OrderedDict([
         ('near-binary ancestry (any older snapshot, unique)', lambda r: r['ancestry_depth'] is not None),

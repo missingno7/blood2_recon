@@ -1,0 +1,24 @@
+// bindmgr.h -- binds the engine to modules (DLLs).
+//
+// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
+// Seed: LithTech Jupiter runtime/kernel/toport/src/bindmgr.h (older, not-yet-ported copy inside the
+//   Jupiter tree; later generation, provenance unclear) -- names and BIND_* values.
+// Verified against Blood II 2.1 Server.dll: bm_BindModule returns 0 (BIND_CANTFINDMODULE) on
+//   LoadLibrary failure and -1 (BIND_NOERROR) on success (rva 0x13ab).
+// LT1 form (back-evolved): module out-parameter as a pointer (identical code to Jupiter's reference),
+//   no bTempFile parameter (absent in the 2.1 code).
+
+#ifndef __BINDMGR_H__
+#define __BINDMGR_H__
+
+class CBindModuleType;
+
+#define BIND_NOERROR            -1
+#define BIND_CANTFINDMODULE     0
+
+int     bm_BindModule(char *pModuleName, CBindModuleType **ppModule);
+void    bm_UnbindModule(CBindModuleType *hModule);
+DRESULT bm_SetInstanceHandle(CBindModuleType *hModule);
+void*   bm_GetFunctionPointer(CBindModuleType *hModule, char *pFunctionName);
+
+#endif  // __BINDMGR_H__
