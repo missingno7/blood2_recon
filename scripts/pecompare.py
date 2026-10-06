@@ -166,12 +166,18 @@ def compare_functions(orig, new, mapfile):
         for c in (rva + delta, rva):
             if o_start <= c < o_start + o_size and c not in cands:
                 cands.append(c)
-        # anchor: first K-byte window of the function that contains no masked byte
+        # anchor: the rarest K-byte window of the function that contains no masked byte
         live = [nm[k] == nb[k] for k in range(core)]
+        best = None
         for k in range(0, max(core - K, 0) + 1):
             if all(live[k:k + K]):
-                cands += [p - k for p in prefix_index.get(nb[k:k + K], [])[:64]]
-                break
+                hits = prefix_index.get(nb[k:k + K], [])
+                if best is None or len(hits) < len(best[1]):
+                    best = (k, hits)
+                    if len(hits) <= 2:
+                        break
+        if best:
+            cands += [p - best[0] for p in best[1][:256]]
         for c in cands:
             if c + core <= o_start + o_size and mask_range(orig, c, core, md) == nm:
                 found = c; break

@@ -4,9 +4,10 @@
   "toolchain": "msvc5_sp3",
   "dx": "dx6sdk",
   "patches": [
-   "0001-dynarray-unconditional-delete.patch"
+   "0001-dynarray-unconditional-delete.patch",
+   "0002-dynarray-insert-shipping-form.patch"
   ],
-  "generated": "2026-10-06 13:42:14"
+  "generated": "2026-10-06 13:44:47"
  },
  "cres_2.1": {
   "project": "cres",
@@ -97,13 +98,9 @@
   "identical_except_timestamps": false,
   "rich_identical": false,
   "header_diffs": {
-   "SizeOfCode": [
-    687616,
-    688128
-   ],
    "AddressOfEntryPoint": [
     627072,
-    628016
+    627200
    ]
   },
   "sections": {
@@ -139,7 +136,7 @@
     "identical": false,
     "vsize": [
      687138,
-     688082
+     687266
     ]
    }
   },
@@ -152,104 +149,33 @@
    ],
    "identical_set": false
   },
-  "function_bytes": 686176,
+  "function_bytes": 685359,
   "function_bytes_by_class": {
-   "MASKED_MATCH": 614147,
-   "SAME_ADDR_EXACT": 49956,
-   "UNMATCHED": 22073
+   "MASKED_MATCH": 519978,
+   "SAME_ADDR_EXACT": 160613,
+   "UNMATCHED": 4768
   },
-  "matched_byte_pct": 96.78,
+  "matched_byte_pct": 99.3,
   "unmatched_bytes_by_object": {
-   "MainMenus.obj": 7253,
-   "MenuBase.obj": 5216,
-   "MenuDisplay.obj": 3660,
    "LTGUIMgr:CoolFont.obj": 1696,
-   "SharedResourceMgr.obj": 846,
    "LTGUIMgr:LTGUIFont.obj": 672,
    "LTGUIMgr:LTGUIColumnTextCtrl.obj": 592,
    "LTGUIMgr:LTGUIListCtrl.obj": 560,
    "LTGUIMgr:LTGUITextItemCtrl.obj": 528,
    "LTGUIMgr:LTGUISliderCtrl.obj": 304,
    "LTGUIMgr:LTGUIMessageBox.obj": 272,
-   "BloodClientShell.obj": 271,
-   "LTGUIMgr:LTGUIEditCtrl.obj": 144,
-   "MenuBloodBath.obj": 59
+   "LTGUIMgr:LTGUIEditCtrl.obj": 144
   },
   "unmatched_functions": [
-   [
-    "?Init@CMainMenus@@QAEDPAVClientDE@@@Z",
-    "MainMenus.obj",
-    6812
-   ],
-   [
-    "?Insert@?$CMoArray@UMenuDisplayRenderer_t@@VDefaultCache@@@@QAEHKABUMenuDisplayRenderer_t@@@Z",
-    "MenuDisplay.obj",
-    1598
-   ],
-   [
-    "?AddFadeItemOption@CMenuBase@@QAEPAVCLTGUIFadeItemCtrl@@PADHPAUHSTRING_t@@KHH@Z",
-    "MenuBase.obj",
-    1254
-   ],
-   [
-    "?SortRenderModes@CMenuDisplay@@IAEXH@Z",
-    "MenuDisplay.obj",
-    995
-   ],
    [
     "?DrawFormatTimed@CoolFont@@QAEXPBDPAUHSURFACE_t@@FFFMD@Z",
     "LTGUIMgr:CoolFont.obj",
     752
    ],
    [
-    "?GetSurface@CSharedResourceMgr@@QAEPAUHSURFACE_t@@PAD@Z",
-    "SharedResourceMgr.obj",
-    746
-   ],
-   [
     "?DrawSolidFormat@CLTGUIFont@@QAEXPAUHSTRING_t@@PAUHSURFACE_t@@HHHK@Z",
     "LTGUIMgr:LTGUIFont.obj",
     672
-   ],
-   [
-    "?AddSliderOption@CMenuBase@@QAEPAVCLTGUISliderCtrl@@PAUHSTRING_t@@PAVCLTGUIFont@@HPAUHSURFACE_t@@2PAH@Z",
-    "MenuBase.obj",
-    664
-   ],
-   [
-    "?AddEditOption@CMenuBase@@QAEPAVCLTGUIEditCtrl@@PAUHSTRING_t@@KPAVCLTGUIFont@@HHPAD@Z",
-    "MenuBase.obj",
-    664
-   ],
-   [
-    "?AddTextItemOption@CMenuBase@@QAEPAVCLTGUITextItemCtrl@@PAUHSTRING_t@@KPAVCLTGUIFont@@HDPAH@Z",
-    "MenuBase.obj",
-    661
-   ],
-   [
-    "?AddLargeTextItemOption@CMenuBase@@QAEPAVCLTGUITextItemCtrl@@PAUHSTRING_t@@K@Z",
-    "MenuBase.obj",
-    658
-   ],
-   [
-    "?AddOnOffOption@CMenuBase@@QAEPAVCLTGUIOnOffCtrl@@PAUHSTRING_t@@PAVCLTGUIFont@@HPAD@Z",
-    "MenuBase.obj",
-    649
-   ],
-   [
-    "?AddColumnTextOption@CMenuBase@@QAEPAVCLTGUIColumnTextCtrl@@KPAVCLTGUIFont@@@Z",
-    "MenuBase.obj",
-    648
-   ],
-   [
-    "?Insert@?$CMoArray@UMenuDisplayResolution_t@@VDefaultCache@@@@QAEHKABUMenuDisplayResolution_t@@@Z",
-    "MenuDisplay.obj",
-    539
-   ],
-   [
-    "??4MenuDisplayRenderer_t@@QAEAAU0@ABU0@@Z",
-    "MenuDisplay.obj",
-    528
    ],
    [
     "?DrawSolidFormat@CoolFont@@QAEXPBDPAUHSURFACE_t@@FFFK@Z",
@@ -260,11 +186,6 @@
     "?DrawFormat@CoolFont@@QAEXPBDPAUHSURFACE_t@@FFF@Z",
     "LTGUIMgr:CoolFont.obj",
     464
-   ],
-   [
-    "?Insert@?$CMoArray@PAVCMenuBase@@VDefaultCache@@@@QAEHKABQAVCMenuBase@@@Z",
-    "MainMenus.obj",
-    441
    ],
    [
     "?AddColumn@CLTGUIColumnTextCtrl@@QAEDPAUHSTRING_t@@HF@Z",
@@ -312,74 +233,14 @@
     144
    ],
    [
-    "?Clear@CCredit@@QAEXXZ",
-    "BloodClientShell.obj",
-    102
-   ],
-   [
-    "??0CVoiceGroup@@QAE@XZ",
-    "BloodClientShell.obj",
-    94
-   ],
-   [
     "?AddControl@CLTGUIListCtrl@@QAEHPAVCLTGUICtrl@@@Z",
     "LTGUIMgr:LTGUIListCtrl.obj",
     64
    ],
    [
-    "?FreeSurface@CSharedResourceMgr@@QAEXPAD@Z",
-    "SharedResourceMgr.obj",
-    50
-   ],
-   [
-    "?FreeSurface@CSharedResourceMgr@@QAEXPAUHSURFACE_t@@@Z",
-    "SharedResourceMgr.obj",
-    50
-   ],
-   [
     "?OnRight@CLTGUISliderCtrl@@UAEXXZ",
     "LTGUIMgr:LTGUISliderCtrl.obj",
     32
-   ],
-   [
-    "??0CMenuBloodBath@@QAE@XZ",
-    "MenuBloodBath.obj",
-    31
-   ],
-   [
-    "??1CMenuBloodBath@@UAE@XZ",
-    "MenuBloodBath.obj",
-    28
-   ],
-   [
-    "??1CVoiceGroup@@QAE@XZ",
-    "BloodClientShell.obj",
-    19
-   ],
-   [
-    "?GetAmmoType@CViewWeapon@@UAEED@Z",
-    "BloodClientShell.obj",
-    19
-   ],
-   [
-    "?Build@CMenuBase@@UAEXXZ",
-    "MenuBase.obj",
-    18
-   ],
-   [
-    "?SpecialEffectNotify@CClientShellDE@@MAEXPAVDObject@@PAVLMessage@@@Z",
-    "BloodClientShell.obj",
-    13
-   ],
-   [
-    "?PreLoadWorld@CClientShellDE@@MAEXPAD@Z",
-    "BloodClientShell.obj",
-    13
-   ],
-   [
-    "?Update@CClientShellDE@@MAEXXZ",
-    "BloodClientShell.obj",
-    11
    ]
   ]
  },
@@ -392,13 +253,9 @@
   "identical_except_timestamps": false,
   "rich_identical": false,
   "header_diffs": {
-   "SizeOfCode": [
-    703488,
-    704512
-   ],
    "AddressOfEntryPoint": [
     643056,
-    644000
+    643184
    ]
   },
   "sections": {
@@ -434,7 +291,7 @@
     "identical": false,
     "vsize": [
      703122,
-     704066
+     703250
     ]
    }
   },
@@ -447,104 +304,33 @@
    ],
    "identical_set": false
   },
-  "function_bytes": 702203,
+  "function_bytes": 701386,
   "function_bytes_by_class": {
-   "MASKED_MATCH": 641760,
-   "SAME_ADDR_EXACT": 38345,
-   "UNMATCHED": 22098
+   "MASKED_MATCH": 588730,
+   "SAME_ADDR_EXACT": 107888,
+   "UNMATCHED": 4768
   },
-  "matched_byte_pct": 96.85,
+  "matched_byte_pct": 99.32,
   "unmatched_bytes_by_object": {
-   "MainMenus.obj": 7253,
-   "MenuBase.obj": 5216,
-   "MenuDisplay.obj": 3660,
    "LTGUIMgr:CoolFont.obj": 1696,
-   "SharedResourceMgr.obj": 846,
    "LTGUIMgr:LTGUIFont.obj": 672,
    "LTGUIMgr:LTGUIColumnTextCtrl.obj": 592,
    "LTGUIMgr:LTGUIListCtrl.obj": 560,
    "LTGUIMgr:LTGUITextItemCtrl.obj": 528,
    "LTGUIMgr:LTGUISliderCtrl.obj": 304,
-   "BloodClientShell.obj": 296,
    "LTGUIMgr:LTGUIMessageBox.obj": 272,
-   "LTGUIMgr:LTGUIEditCtrl.obj": 144,
-   "MenuBloodBath.obj": 59
+   "LTGUIMgr:LTGUIEditCtrl.obj": 144
   },
   "unmatched_functions": [
-   [
-    "?Init@CMainMenus@@QAEDPAVClientDE@@@Z",
-    "MainMenus.obj",
-    6812
-   ],
-   [
-    "?Insert@?$CMoArray@UMenuDisplayRenderer_t@@VDefaultCache@@@@QAEHKABUMenuDisplayRenderer_t@@@Z",
-    "MenuDisplay.obj",
-    1598
-   ],
-   [
-    "?AddFadeItemOption@CMenuBase@@QAEPAVCLTGUIFadeItemCtrl@@PADHPAUHSTRING_t@@KHH@Z",
-    "MenuBase.obj",
-    1254
-   ],
-   [
-    "?SortRenderModes@CMenuDisplay@@IAEXH@Z",
-    "MenuDisplay.obj",
-    995
-   ],
    [
     "?DrawFormatTimed@CoolFont@@QAEXPBDPAUHSURFACE_t@@FFFMD@Z",
     "LTGUIMgr:CoolFont.obj",
     752
    ],
    [
-    "?GetSurface@CSharedResourceMgr@@QAEPAUHSURFACE_t@@PAD@Z",
-    "SharedResourceMgr.obj",
-    746
-   ],
-   [
     "?DrawSolidFormat@CLTGUIFont@@QAEXPAUHSTRING_t@@PAUHSURFACE_t@@HHHK@Z",
     "LTGUIMgr:LTGUIFont.obj",
     672
-   ],
-   [
-    "?AddSliderOption@CMenuBase@@QAEPAVCLTGUISliderCtrl@@PAUHSTRING_t@@PAVCLTGUIFont@@HPAUHSURFACE_t@@2PAH@Z",
-    "MenuBase.obj",
-    664
-   ],
-   [
-    "?AddEditOption@CMenuBase@@QAEPAVCLTGUIEditCtrl@@PAUHSTRING_t@@KPAVCLTGUIFont@@HHPAD@Z",
-    "MenuBase.obj",
-    664
-   ],
-   [
-    "?AddTextItemOption@CMenuBase@@QAEPAVCLTGUITextItemCtrl@@PAUHSTRING_t@@KPAVCLTGUIFont@@HDPAH@Z",
-    "MenuBase.obj",
-    661
-   ],
-   [
-    "?AddLargeTextItemOption@CMenuBase@@QAEPAVCLTGUITextItemCtrl@@PAUHSTRING_t@@K@Z",
-    "MenuBase.obj",
-    658
-   ],
-   [
-    "?AddOnOffOption@CMenuBase@@QAEPAVCLTGUIOnOffCtrl@@PAUHSTRING_t@@PAVCLTGUIFont@@HPAD@Z",
-    "MenuBase.obj",
-    649
-   ],
-   [
-    "?AddColumnTextOption@CMenuBase@@QAEPAVCLTGUIColumnTextCtrl@@KPAVCLTGUIFont@@@Z",
-    "MenuBase.obj",
-    648
-   ],
-   [
-    "?Insert@?$CMoArray@UMenuDisplayResolution_t@@VDefaultCache@@@@QAEHKABUMenuDisplayResolution_t@@@Z",
-    "MenuDisplay.obj",
-    539
-   ],
-   [
-    "??4MenuDisplayRenderer_t@@QAEAAU0@ABU0@@Z",
-    "MenuDisplay.obj",
-    528
    ],
    [
     "?DrawSolidFormat@CoolFont@@QAEXPBDPAUHSURFACE_t@@FFFK@Z",
@@ -555,11 +341,6 @@
     "?DrawFormat@CoolFont@@QAEXPBDPAUHSURFACE_t@@FFF@Z",
     "LTGUIMgr:CoolFont.obj",
     464
-   ],
-   [
-    "?Insert@?$CMoArray@PAVCMenuBase@@VDefaultCache@@@@QAEHKABQAVCMenuBase@@@Z",
-    "MainMenus.obj",
-    441
    ],
    [
     "?AddColumn@CLTGUIColumnTextCtrl@@QAEDPAUHSTRING_t@@HF@Z",
@@ -607,74 +388,14 @@
     144
    ],
    [
-    "?Clear@CCredits@@QAEXXZ",
-    "BloodClientShell.obj",
-    127
-   ],
-   [
-    "??0CVoiceGroup@@QAE@XZ",
-    "BloodClientShell.obj",
-    94
-   ],
-   [
     "?AddControl@CLTGUIListCtrl@@QAEHPAVCLTGUICtrl@@@Z",
     "LTGUIMgr:LTGUIListCtrl.obj",
     64
    ],
    [
-    "?FreeSurface@CSharedResourceMgr@@QAEXPAD@Z",
-    "SharedResourceMgr.obj",
-    50
-   ],
-   [
-    "?FreeSurface@CSharedResourceMgr@@QAEXPAUHSURFACE_t@@@Z",
-    "SharedResourceMgr.obj",
-    50
-   ],
-   [
     "?OnRight@CLTGUISliderCtrl@@UAEXXZ",
     "LTGUIMgr:LTGUISliderCtrl.obj",
     32
-   ],
-   [
-    "??0CMenuBloodBath@@QAE@XZ",
-    "MenuBloodBath.obj",
-    31
-   ],
-   [
-    "??1CMenuBloodBath@@UAE@XZ",
-    "MenuBloodBath.obj",
-    28
-   ],
-   [
-    "??1CVoiceGroup@@QAE@XZ",
-    "BloodClientShell.obj",
-    19
-   ],
-   [
-    "?GetAmmoType@CViewWeapon@@UAEED@Z",
-    "BloodClientShell.obj",
-    19
-   ],
-   [
-    "?Build@CMenuBase@@UAEXXZ",
-    "MenuBase.obj",
-    18
-   ],
-   [
-    "?PreLoadWorld@CClientShellDE@@MAEXPAD@Z",
-    "BloodClientShell.obj",
-    13
-   ],
-   [
-    "?SpecialEffectNotify@CClientShellDE@@MAEXPAVDObject@@PAVLMessage@@@Z",
-    "BloodClientShell.obj",
-    13
-   ],
-   [
-    "?Update@CClientShellDE@@MAEXXZ",
-    "BloodClientShell.obj",
-    11
    ]
   ]
  },
@@ -733,16 +454,15 @@
   },
   "function_bytes": 729709,
   "function_bytes_by_class": {
-   "MASKED_MATCH": 686781,
-   "UNMATCHED": 36288,
+   "MASKED_MATCH": 690669,
+   "UNMATCHED": 32400,
    "SAME_ADDR_EXACT": 6640
   },
-  "matched_byte_pct": 95.03,
+  "matched_byte_pct": 95.56,
   "unmatched_bytes_by_object": {
    "AI_Mgr.obj": 9424,
    "Fanatic.obj": 3936,
    "PlayerObj.obj": 2992,
-   "cpp_engineobjects_de.obj": 2992,
    "prophet.obj": 2160,
    "CivilianAI.obj": 1328,
    "UndeadGideon.obj": 1312,
@@ -751,7 +471,6 @@
    "SoulDrudge.obj": 1024,
    "ZealotAI.obj": 1008,
    "behemoth.obj": 848,
-   "SoccerObjects.obj": 752,
    "CultistAI.obj": 688,
    "DeathShroud.obj": 592,
    "EnhancedGideon.obj": 560,
@@ -760,10 +479,10 @@
    "boneleech.obj": 432,
    "drudgepriest.obj": 432,
    "thief.obj": 432,
-   "Script.obj": 288,
    "WeaponPickups.obj": 256,
-   "PowerupPickups.obj": 224,
    "AmmoPickups.obj": 192,
+   "PowerupPickups.obj": 192,
+   "cpp_engineobjects_de.obj": 144,
    "Weapon.obj": 112,
    "GameProjectiles.obj": 96,
    "FlagObjects.obj": 64,
@@ -781,6 +500,7 @@
    "NagaCeilingDebris.obj": 32,
    "SeeingEye.obj": 32,
    "SmellHint.obj": 32,
+   "SoccerObjects.obj": 32,
    "Trigger.obj": 32,
    "ViewWeaponModel.obj": 32,
    "VolumeBrushTypes.obj": 32,
@@ -869,18 +589,8 @@
     736
    ],
    [
-    "_$E55",
-    "cpp_engineobjects_de.obj",
-    736
-   ],
-   [
     "?AI_STATE_AttackClose@CultistAI@@EAEXXZ",
     "CultistAI.obj",
-    688
-   ],
-   [
-    "_$E4",
-    "SoccerObjects.obj",
     688
    ],
    [
@@ -892,11 +602,6 @@
     "?AI_STATE_AttackFar@DrudgeLord@@EAEXXZ",
     "DrudgeLord.obj",
     656
-   ],
-   [
-    "_$E43",
-    "cpp_engineobjects_de.obj",
-    640
    ],
    [
     "?AI_STATE_AttackFar@DeathShroud@@EAEXXZ",
@@ -959,11 +664,6 @@
     464
    ],
    [
-    "_$E73",
-    "cpp_engineobjects_de.obj",
-    448
-   ],
-   [
     "?AI_STATE_AttackFar@Behemoth@@EAEXXZ",
     "behemoth.obj",
     432
@@ -984,24 +684,9 @@
     432
    ],
    [
-    "_$E49",
-    "cpp_engineobjects_de.obj",
-    432
-   ],
-   [
     "?AI_STATE_AttackClose@Behemoth@@EAEXXZ",
     "behemoth.obj",
     416
-   ],
-   [
-    "_$E115",
-    "cpp_engineobjects_de.obj",
-    336
-   ],
-   [
-    "_$E5",
-    "Script.obj",
-    256
    ],
    [
     "?UpdateMuzzleFlash@CWeapon@@IAEXXZ",
@@ -1114,52 +799,12 @@
     32
    ],
    [
-    "_$E46",
-    "cpp_engineobjects_de.obj",
-    32
-   ],
-   [
-    "_$E52",
-    "cpp_engineobjects_de.obj",
-    32
-   ],
-   [
-    "_$E58",
-    "cpp_engineobjects_de.obj",
-    32
-   ],
-   [
-    "_$E64",
-    "cpp_engineobjects_de.obj",
-    32
-   ],
-   [
-    "_$E70",
-    "cpp_engineobjects_de.obj",
-    32
-   ],
-   [
-    "_$E76",
-    "cpp_engineobjects_de.obj",
-    32
-   ],
-   [
-    "_$E82",
-    "cpp_engineobjects_de.obj",
-    32
-   ],
-   [
     "_$E100",
     "cpp_engineobjects_de.obj",
     32
    ],
    [
     "_$E112",
-    "cpp_engineobjects_de.obj",
-    32
-   ],
-   [
-    "_$E118",
     "cpp_engineobjects_de.obj",
     32
    ],
@@ -1209,11 +854,6 @@
     32
    ],
    [
-    "_$E30",
-    "PowerupPickups.obj",
-    32
-   ],
-   [
     "_$E42",
     "PowerupPickups.obj",
     32
@@ -1239,11 +879,6 @@
     32
    ],
    [
-    "_$E8",
-    "Script.obj",
-    32
-   ],
-   [
     "_$E6",
     "SeeingEye.obj",
     32
@@ -1251,11 +886,6 @@
    [
     "_$E6",
     "SmellHint.obj",
-    32
-   ],
-   [
-    "_$E7",
-    "SoccerObjects.obj",
     32
    ],
    [
@@ -1380,15 +1010,14 @@
   },
   "function_bytes": 753142,
   "function_bytes_by_class": {
-   "MASKED_MATCH": 662630,
-   "UNMATCHED": 44528,
+   "MASKED_MATCH": 666262,
+   "UNMATCHED": 40896,
    "SAME_ADDR_EXACT": 45984
   },
-  "matched_byte_pct": 94.09,
+  "matched_byte_pct": 94.57,
   "unmatched_bytes_by_object": {
    "AI_Mgr.obj": 12352,
    "Fanatic.obj": 3920,
-   "cpp_engineobjects_de.obj": 2960,
    "prophet.obj": 2160,
    "GabriellaAI.obj": 1568,
    "GabriellaREV.obj": 1568,
@@ -1414,10 +1043,8 @@
    "boneleech.obj": 432,
    "drudgepriest.obj": 432,
    "thief.obj": 432,
-   "GameStartPoint.obj": 400,
    "AncientOneTentacle.obj": 336,
-   "FlagObjects.obj": 288,
-   "Script.obj": 256,
+   "cpp_engineobjects_de.obj": 240,
    "BloodServerShell.obj": 32,
    "ClientCastLineSFX.obj": 32,
    "ClientExplosionSFX.obj": 32,
@@ -1429,6 +1056,7 @@
    "ClientSFX.obj": 32,
    "ClientSmokeTrail.obj": 32,
    "ExitHint.obj": 32,
+   "FlagObjects.obj": 32,
    "ItemPickups.obj": 32,
    "PowerupPickups.obj": 32,
    "SmellHint.obj": 32,
@@ -1552,11 +1180,6 @@
     736
    ],
    [
-    "_$E55",
-    "cpp_engineobjects_de.obj",
-    736
-   ],
-   [
     "?AI_STATE_AttackClose@CultistAI@@EAEXXZ",
     "CultistAI.obj",
     688
@@ -1575,11 +1198,6 @@
     "?AI_STATE_AttackFar@DrudgeLord@@EAEXXZ",
     "DrudgeLord.obj",
     656
-   ],
-   [
-    "_$E43",
-    "cpp_engineobjects_de.obj",
-    640
    ],
    [
     "?AI_STATE_AttackFar@DeathShroud@@EAEXXZ",
@@ -1672,11 +1290,6 @@
     464
    ],
    [
-    "_$E73",
-    "cpp_engineobjects_de.obj",
-    448
-   ],
-   [
     "?FiringTooClose@CWeapon@@UAEDPAV?$_CVector@M@@M0@Z",
     "Weapon.obj",
     448
@@ -1702,11 +1315,6 @@
     432
    ],
    [
-    "_$E49",
-    "cpp_engineobjects_de.obj",
-    432
-   ],
-   [
     "?TiltVectorToPlane@@YAXPAV?$_CVector@M@@0@Z",
     "ObjectUtilities.obj",
     432
@@ -1717,29 +1325,9 @@
     416
    ],
    [
-    "_$E1",
-    "GameStartPoint.obj",
-    400
-   ],
-   [
     "?ComputeState@AncientOneTentacle@@EAEXH@Z",
     "AncientOneTentacle.obj",
     336
-   ],
-   [
-    "_$E115",
-    "cpp_engineobjects_de.obj",
-    336
-   ],
-   [
-    "_$E3",
-    "FlagObjects.obj",
-    256
-   ],
-   [
-    "_$E5",
-    "Script.obj",
-    256
    ],
    [
     "?Grow@?$CDynArray@PAVPathListData@@@@IAEHXZ",
@@ -1823,26 +1411,6 @@
    ],
    [
     "_$E40",
-    "cpp_engineobjects_de.obj",
-    32
-   ],
-   [
-    "_$E46",
-    "cpp_engineobjects_de.obj",
-    32
-   ],
-   [
-    "_$E52",
-    "cpp_engineobjects_de.obj",
-    32
-   ],
-   [
-    "_$E58",
-    "cpp_engineobjects_de.obj",
-    32
-   ],
-   [
-    "_$E64",
     "cpp_engineobjects_de.obj",
     32
    ],

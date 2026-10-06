@@ -1,0 +1,39 @@
+Evidence: <fill in>
+
+--- a/Misc/Dynarray.h
++++ b/Misc/Dynarray.h
+@@ -352,8 +352,6 @@
+ 		DWORD	newSize, i;
+ 
+ 		ASSERT( index <= m_nElements );
+-		if(index > m_nElements)
+-			return FALSE;
+ 
+ 		// Create a new array (possibly).
+ 		newSize = m_nElements + 1;
+@@ -372,9 +370,6 @@
+ 			for( i=index; i < m_nElements; i++ )
+ 				pNewArray[i+1] = m_pArray[i];
+ 			
+-			// Insert the new item into the array
+-			pNewArray[index] = toInsert;
+-
+ 			// Free the old array and set our pointer to the new one
+ 			if( m_pArray )
+ 				_DeleteAndDestroyArray();
+@@ -388,11 +383,10 @@
+ 				m_pArray[i] = m_pArray[i-1];
+ 			
+ 			m_Cache.SetCacheSize(m_Cache.GetCacheSize() - 1);
+-
+-			m_pArray[index] = toInsert;
+-		}
+-
+-		++m_nElements;		
++		}
++
++		++m_nElements;
++		m_pArray[index] = toInsert;
+ 
+ 		return TRUE;
+ 	}
