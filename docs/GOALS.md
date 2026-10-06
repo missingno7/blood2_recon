@@ -108,3 +108,26 @@ reconstruction; fixes don't destroy reasoning about original behaviour; stable o
 **Chain of trust:** shipping binary → (evidence) → reconstructed source → (behavioural verification)
 → portable source → (thin platform boundaries) → SDL3 implementation. The port is a modern
 continuation of a verified reconstruction, not a reimplementation inspired by Blood II.
+
+## Addendum: engine reconstruction model (owner, 2026-10)
+The no-source runtime is **not** a flat amount of blind decompilation. Assemble the closest surviving
+LithTech 1.0 implementation for each subsystem / translation unit / function and back-evolve it to
+the Blood II 2.1 form: closest surviving implementation → identify shared ancestry → adapt to 2.1 →
+compile with the historical toolchain → compare against Blood II → iterate to strict match.
+Seed preference: Blood II 2.0/demo code ≈ LithTech SDK 24.2a binaries → Shogo retail/demo/debug →
+surviving LT1-era source/libraries → LT1.5/LT2 intermediates → NOLF/AVP2 source/symbols/libs →
+Jupiter descendants → only then pure binary-guided reconstruction. A related implementation is a
+seed/hypothesis, never proof; no Frankenstein assembly from unrelated code.
+- Keep an authoritative **reconstruction atlas** (function / TU / subsystem) with: module, RVA,
+  subsystem, likely original TU, primary seed, supporting evidence, binary similarity, name / type
+  layout / source-ancestry confidence, match status, remaining uncertainty.
+- Measure coverage kinds separately (near-binary ancestry, source descendants, names, recovered
+  TUs, recovered layouts, strict reconstruction, unresolved) — never one percentage.
+- `CURRENTLY_UNRESOLVED` is a temporary state; `HARD_BLIND` only for code still without ancestry or
+  context after its surrounding subsystem has been reconstructed.
+- Prefer subsystem / TU closure over isolated functions; recovered structure is multiplicative.
+- Historical build closure may use authentic first-party binary libraries; portable source closure
+  needs source for all first-party runtime functionality.
+- Order: exact/near-exact ancestors → debug-guided → strong source descendants → context-guided →
+  truly blind remainder. Don't spend expensive reasoning where another snapshot reduces a region to
+  a small version delta.

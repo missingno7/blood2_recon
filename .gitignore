@@ -23,3 +23,5 @@ __pycache__/
 /analysis/engine_functions.json
 /docs/engine_function_inventory.md
 /analysis/ltguimgr_status.json
+/analysis/atlas.json
+/docs/atlas.md
