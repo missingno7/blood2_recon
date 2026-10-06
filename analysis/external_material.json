@@ -1,0 +1,837 @@
+{
+ "generated": "2026-10-06",
+ "scope": "Search for public artifacts that could help recover first-party LithTech 1.x / StdLith / LTGUIMgr / GameSpyMgr / BareList code for Blood II",
+ "classification_key": {
+  "official-mirror": "unmodified copy of Monolith/publisher release hosted by a third party",
+  "official-repack": "official content re-archived/unpacked by third party",
+  "official-ftp-dump-mirror": "dump of an official public FTP directory by a third party, unsigned",
+  "community reverse-engineering": "derivative of retail binaries by community",
+  "claimed-GPL-unverified": "claimed GPL release of Jupiter Ex; licence/provenance not verified",
+  "leak-or-unclear": "do not download"
+ },
+ "headline": [
+  "No official public source for LithTech 1.0/1.5 engine, StdLith, LTGUIMgr, GameSpyMgr exists; Monolith source releases are game code + API headers + prebuilt libs.",
+  "Shogo 22-beta.zip server.dll (1999-01-26) is an official debug build of the 1.0 Server.dll with PDB path and ~60 source paths.",
+  "ltsdk242.zip (Build 24.2a, 1998-12-30) holds engine binaries between B2 1.0 and 2.0 plus older API headers; os_ltdev.zip (May 1998) holds debug ima/softsound/cdaudio.",
+  "NOLF 1.003 source includes Shared/BareList.cpp; NOLF/AVP2 include LT2-gen StdLith/LTGUIMgr/GameSpyMgr libs (debug with CodeView).",
+  "Jupiter Ex engine source (GitHub jsj2008/lithtech, IA Build 69) has StdLith/LTGUIMgr sources but is 2 generations later and provenance-unverified.",
+  "lemiur/AVP2-Reconstructed is a community matching decompilation of LT 2.2 lithtech.exe: method reference only."
+ ],
+ "items": [
+  {
+   "id": "shogo_src22_dd",
+   "name": "Shogo Source v2.2 (original InstallShield package)",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_datadungeon/shogsrc22.zip",
+   "filename": "shogsrc22.zip",
+   "size": 1835217,
+   "sha256": "04d2fe73223a829670ea9395468c0bb8097e084ae5c9c10233a693f603f3dacd",
+   "md5": "2c13c09931bc803f3af6e6782ec2df80",
+   "url": "https://archive.thedatadungeon.com/shogo_mobile_armor_division_1998/source/1999-03-11_v2.2_game_code/shogsrc22.zip",
+   "original_url": "ftp://ftp.lith.com/pub/shogo/shogsrc22.zip",
+   "archive_date": "1999-03-11",
+   "lithtech_generation": "1.0",
+   "classification": "official-mirror",
+   "contains": "InstallShield-3 package: data.z 1,278,521 B + setup files. Unpacked equivalent: shogo_src22_ia.",
+   "engine_code": "none (game code + AppHeaders + GameSpyMgr.lib only)",
+   "notes": "Size equals ModDB shogo_sourcecode22.zip (1,835,217). Publisher sha256 file matched."
+  },
+  {
+   "id": "shogo_src21_dd",
+   "name": "Shogo Source v2.1 (original InstallShield package)",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_datadungeon/shogo_src-21.zip",
+   "filename": "shogo_src-21.zip",
+   "size": 1933768,
+   "sha256": "3da4689c790e1d070be78dc1d4bffb261245c823f4752e64426789730725c640",
+   "md5": "3ccf903643b785a64c688610f77442a9",
+   "url": "https://archive.thedatadungeon.com/shogo_mobile_armor_division_1998/source/1998-12-12_v2.1_game_code/shogo_src-21.zip",
+   "archive_date": "1998-12-12",
+   "lithtech_generation": "1.0",
+   "classification": "official-mirror",
+   "contains": "InstallShield-3 package, data.z 1,377,073 B. Not unpacked.",
+   "engine_code": "none",
+   "notes": "Older headers/game code than v2.2. The original 1998-11-25 release (shog-src.zip, 1,694,541 B per Blues News) was not located."
+  },
+  {
+   "id": "lt_tools_dd",
+   "name": "LithTech tools \"Source and Tools\" 1998-11-25",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_datadungeon/lt-tools.zip",
+   "filename": "lt-tools.zip",
+   "size": 5750997,
+   "sha256": "993234dce9961d4ebd4625553ae59e6167e60916e07c637cbb5d0bcdc1ef38fc",
+   "md5": "44ea5c22c0e29c669b67396b3a1275af",
+   "url": "https://archive.thedatadungeon.com/shogo_mobile_armor_division_1998/builds/1998-11-25_microsoft_windows_source_and_tools/lt-tools.zip",
+   "archive_date": "1998-11-25",
+   "lithtech_generation": "1.0",
+   "classification": "official-mirror",
+   "contains": "InstallShield-3 (data.z 4,589,866 B, system.z 603,386 B): DEdit, ModelEdit, lithrez, 3ds2abc, Max plugins, HLP. Size equals Blues News lt-tools.zip.",
+   "engine_code": "none"
+  },
+  {
+   "id": "shogo_tools21_dd",
+   "name": "Shogo Tools v2.1",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_datadungeon/shogo-tools-21.zip",
+   "filename": "shogo-tools-21.zip",
+   "size": 5809824,
+   "sha256": "4ec0765bdee1972e882cccc98603f0b40cb8d45cb89c2e4caa6726ae8d8e9455",
+   "md5": "131456fc31bdcbcb0f477ec98eb21457",
+   "url": "https://archive.thedatadungeon.com/shogo_mobile_armor_division_1998/builds/1998-12-12_microsoft_windows_v2.1_tools/shogo-tools-21.zip",
+   "archive_date": "1998-12-12",
+   "lithtech_generation": "1.0",
+   "classification": "official-mirror",
+   "contains": "InstallShield tools package",
+   "engine_code": "none"
+  },
+  {
+   "id": "shogo_tools22_dd",
+   "name": "Shogo Tools v2.2",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_datadungeon/shogo_tools22.zip",
+   "filename": "shogo_tools22.zip",
+   "size": 5347706,
+   "sha256": "2196f47ce8842c21296d6a2a27c75701a1279f9b17a097b3bf277141c2b1b9cf",
+   "md5": "1fcd398f0ff07709f6e2d9e56735e863",
+   "url": "https://archive.thedatadungeon.com/shogo_mobile_armor_division_1998/builds/1999-03-11_microsoft_windows_v2.2_tools/shogo_tools22.zip",
+   "archive_date": "1999-03-11",
+   "lithtech_generation": "1.0",
+   "classification": "official-mirror",
+   "contains": "InstallShield tools package. Per the unpacked IA copy (shogo_tools_ia) the binaries are identical to assets/b2-tools: DEdit 34cbcfe0, ModelEdit 3d548371, Processor d3c9ea37, lithrez e55bc4dd, LITHTECH.HLP a83e3eaa.",
+   "engine_code": "none"
+  },
+  {
+   "id": "shogo_demo21_dd",
+   "name": "Shogo demo v2.1",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_datadungeon/shogodemo21.zip",
+   "filename": "shogodemo21.zip",
+   "size": 43908856,
+   "sha256": "a08d365939fe3a6ca0187ff1c7e05b0d616e9a5a2ce2f1f47eed9993d55af97a",
+   "md5": "973a7f60583e058046c024d5930d94f2",
+   "url": "https://archive.thedatadungeon.com/shogo_mobile_armor_division_1998/builds/1998-12-14_microsoft_windows_v2.1_demo/shogodemo21.zip",
+   "archive_date": "1998-12-14",
+   "lithtech_generation": "1.0",
+   "classification": "official-mirror",
+   "contains": "Game/: Client.exe, server.dll, d3d.ren, soft.ren, SoftSnd.dll, ima.dll, DE_Msg.dll, cdaudio.dll, ShogoDem.exe, ShogoDSv.exe, music DLLs, content",
+   "engine_code": "binaries only"
+  },
+  {
+   "id": "shogo_server22b_dd",
+   "name": "Shogo v2.2 server beta (debug server.dll)",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_datadungeon/22-beta.zip",
+   "filename": "22-beta.zip",
+   "size": 269989,
+   "sha256": "0fc4eb32b5f41cc3248dd6cc916ca67be8fa3dbe3fa5587b028d0adaea4c8aeb",
+   "md5": "c66440255a84af13ef0fc29682e3e89d",
+   "url": "https://archive.thedatadungeon.com/shogo_mobile_armor_division_1998/builds/1999-01-27_microsoft_windows_v2.2_server_beta/22-beta.zip",
+   "archive_date": "1999-01-27",
+   "lithtech_generation": "1.0",
+   "classification": "official-mirror",
+   "contains": "server.dll 758,272 B, PE time 1999-01-26 05:41 UTC; debug CRT, debug directory (MISC, FPO, CodeView NB10 -> C:\\proj\\DE\\Build\\Server\\Debug\\server.pdb); 61 embedded source-path strings; no COFF symbols; no PDB shipped.",
+   "engine_code": "debug-build engine Server.dll binary (no source, no symbols)",
+   "relevance": "HIGH: unoptimised build of the LithTech 1.0 Server.dll 17 days before B2 2.0 Server.dll (1999-02-12)."
+  },
+  {
+   "id": "softdib_dd",
+   "name": "Shogo \"Debug Renderer\" softdib.exe",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_datadungeon/softdib.exe",
+   "filename": "softdib.exe",
+   "size": 763680,
+   "sha256": "d542d90d5c66d92a9068046a7b58d164dff609fde03a69f7370ad05fbe491102",
+   "md5": "e52c5204d3a0fb777e9c47d5448e8035",
+   "url": "https://archive.thedatadungeon.com/shogo_mobile_armor_division_1998/builds/1998-12-07_microsoft_windows_debug_renderer/softdib.exe",
+   "archive_date": "1998-12-07",
+   "lithtech_generation": "1.0",
+   "classification": "official-mirror",
+   "contains": "self-extracting zip with softdib.ren + sdreadme.txt (SFX tail 662,776 B)",
+   "engine_code": "binary only"
+  },
+  {
+   "id": "shogo_src22_ia",
+   "name": "Shogo MAD game logic source (unzipped v2.2)",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_src_ia/ShogoSource.zip",
+   "filename": "ShogoSource.zip",
+   "size": 1148704,
+   "sha256": "6949592a132b6cd301c251fa83b3c8e912750c126a93a4d112e3b933d2d87dcb",
+   "md5": "dcf2c05dbc31e032e5bbb205922d97b5",
+   "url": "https://archive.org/details/shogo-mad-src",
+   "archive_date": "1998-99 (IA publicdate 2026-06-21)",
+   "lithtech_generation": "1.0",
+   "classification": "official-repack",
+   "contains": "550 files: AppHeaders 30, ClientRes 10, ClientShellDLL 188, Misc 3 (GameSpyMgr.h/.lib, server_interface.h), ObjectDLL 262, ServerRes 4, Shared 25, ShogoServ 23(+2 Res), Readme.txt, EULA.txt, softdib.ren",
+   "engine_code": "none",
+   "relevance": "Shogo 2.2 AppHeaders == B2 AppHeaders except generic_msg_de.h; 60 identical-named files vs blood2src; Misc has no StdLith/LTGUIMgr/BareList."
+  },
+  {
+   "id": "shogo_tools_ia",
+   "name": "Shogo MAD dev tools (unpacked v2.2)",
+   "downloaded": true,
+   "local_path": "assets/external/shogo_tools_ia/shogo_tools.zip",
+   "filename": "shogo_tools.zip",
+   "size": 3774581,
+   "sha256": "1958bcaadbfb8dca375863d6e9271da73bc406a9790e4602106cec93b169080c",
+   "md5": "c3748eadbd2f1d411385b9689f6cd9cc",
+   "url": "https://archive.org/details/shogo-mad-dev-tools",
+   "archive_date": "1999-03-11",
+   "lithtech_generation": "1.0",
+   "classification": "official-repack",
+   "contains": "Bin/: DEdit, lithrez, LITHTECH.HLP/CNT/GID, ModelEdit, Processor, plugins (3ds2abc, ABC23DS, LTExport.dle, dtx plugins), ShogoObjects docs, EULA, Readme",
+   "engine_code": "none",
+   "notes": "tools binaries byte-identical to assets/b2-tools"
+  },
+  {
+   "id": "lithtech_ftp_dump",
+   "name": "LithTech FTP Dump (ftp.lith.com/pub/LithTech)",
+   "downloaded": true,
+   "local_path": "assets/external/lithtech_ftp_dump/LithTech FTP Dump.7z",
+   "filename": "LithTech FTP Dump.7z",
+   "size": 61443308,
+   "sha256": "17674bb7a535631ef4765ca26071a4bf68234de239903664a6442f65adc043bd",
+   "md5": "7fc60d647ae38ab549372995b0f6a398",
+   "url": "https://archive.org/details/lith-tech-ftp-dump.-7z",
+   "original_url": "ftp://ftp.lith.com/pub/LithTech/",
+   "archive_date": "dump dated 2016-12-13; IA publicdate 2021-12-17",
+   "lithtech_generation": "1.0",
+   "classification": "official-ftp-dump-mirror (third-party upload of a public Monolith FTP directory; unsigned)",
+   "contains": "5 files: ltsdk242.zip, os_ltdev.zip, New3DMax.zip, lithtech_lg.avi, lithtech_sm.avi",
+   "engine_code": "binaries + headers + sample game source; no engine source",
+   "inner_files": [
+    {
+     "name": "ltsdk242.zip",
+     "size": 20618319,
+     "sha256": "a1fca8a36da64bb421f8ad2548562cde8223f2fc5d2a6f0621a86b98dd0bfbe1",
+     "md5": "1e54d5d420708f679356c2be2602d50f",
+     "description": "LithTech SDK, LithTech 1.0 Build 24.2a, 12/30/98 (README.TXT). api 30 headers, core 9 binaries, doc, samples (Clawbert, Sample1-4, MyProject incl. game source), utils (tools)."
+    },
+    {
+     "name": "os_ltdev.zip",
+     "size": 5236374,
+     "sha256": "e1316b63b8c1129aaa21682e4c71515907122b4ed15b63bb3f5d7d8d7d8dec9a",
+     "md5": "4b2d555c6bd2c07e4f588062622306b0",
+     "description": "DirectEngine/LithTech developer pack ~1998-05-04: appheaders, sample code, Client.exe, d3dRender.dll, NullRender.dll, tools, DEBUG builds of ima.dll/softsound.dll/cdaudio.dll (+MFC debug), Processor.exe"
+    },
+    {
+     "name": "New3DMax.zip",
+     "size": 362464,
+     "sha256": "993619e7835717ff6f7cfc7a4122e12952c9ef616ba1d24d352488f12fed211b",
+     "md5": "624a5a1d324f11bc176ffc4125056724",
+     "description": "abcexp.dle, dedit.exe (1999-01-26), ShogoObjects.doc"
+    },
+    {
+     "name": "lithtech_lg.avi",
+     "size": 47935196
+    },
+    {
+     "name": "lithtech_sm.avi",
+     "size": 17097812
+    }
+   ],
+   "relevance": "HIGH (see survey section 2)."
+  },
+  {
+   "id": "b2demo_ia",
+   "name": "Blood II demo v1.0 (build 108) b2demo.zip",
+   "downloaded": true,
+   "local_path": "assets/external/blood2_demo_ia/B2Demo.zip",
+   "filename": "B2Demo.zip",
+   "size": 37695395,
+   "sha256": "2f22bed184ed2a9c39b448041603ee7199310f83cfa791e1a26cd4bdc67b9bc1",
+   "md5": "9d0984616b50133c186db6ade82f93fa",
+   "url": "https://archive.org/details/B2demo",
+   "archive_date": "1998-11-02 (Blues News listing); files dated 1998-10-29",
+   "lithtech_generation": "1.0",
+   "classification": "official-mirror",
+   "contains": "Game/: B2Demo.exe, Client.exe, d3d.ren, soft.ren, DE_Msg, ima, softsnd, cdaudio, B2Demo.rez, MSVCRTD.DLL, readme, music; plus InstallShield setup",
+   "engine_code": "binaries only (no Server.dll)",
+   "notes": "Size equals Blues News b2demo.zip (37,695,395); the later 1.0a/build 109 (b2demoa.zip 37,319,831 B) and patch B2D09AP.zip (2,800,466 B) were not located."
+  },
+  {
+   "id": "nolf1_src",
+   "name": "NOLF source v1.003 (installer exe)",
+   "downloaded": true,
+   "local_path": "assets/external/nolf1_src_ia/NOLFSource003.exe",
+   "filename": "NOLFSource003.exe",
+   "size": 5727089,
+   "sha256": "f9fb637a1504ed73a897a6d588e4f2b6d965107e95d5ed368a0418e13495dd5a",
+   "md5": "6b04e3473c19a7e226f6fb50241d0356",
+   "url": "https://archive.org/details/nolfsource-003",
+   "archive_date": "2001-05-15 (readme)",
+   "lithtech_generation": "2.x (NOLF \"LT2\")",
+   "classification": "official-repack (third-party upload of Monolith installer; also on GitHub osgcc/no-one-lives-forever)",
+   "contains": "998 files: LT2/lithshared (butemgr, cryptmgr, gamespy, lith, lithfontmgr, ltguimgr, mfcstub, stdlith headers only; libs/{Debug,Release} 9 .lib each), LT2/sdk/inc (+compat/*_de.h, ltengineobjects.cpp, ltquatbase.cpp), NOLF/{ClientRes,ClientShellDLL,ObjectDLL,Shared} game code incl. Shared/BareList.cpp",
+   "engine_code": "none, except BareList.cpp (lib source) and 2 small SDK .cpp",
+   "relevance": "HIGH: only public .cpp of a missing lib (BareList); LT2-gen StdLith/LTGUIMgr/GameSpyMgr libs with Debug CodeView data."
+  },
+  {
+   "id": "avp2_src",
+   "name": "AVP2 source v1.0.9.6",
+   "downloaded": true,
+   "local_path": "assets/external/avp2_src_ia/si_avp2_sourcecode_v1.zip",
+   "filename": "si_avp2_sourcecode_v1.zip",
+   "size": 12948012,
+   "sha256": "06083ef6dea9e410acb71ceb0a15b1f6cfdd1ea79fefacda2f871d8f0bbeaf56",
+   "md5": "49d5a6cae67ff25a941280de0966b4b4",
+   "url": "https://archive.org/details/AvP2_src",
+   "archive_date": "2002-07-15 (readme)",
+   "lithtech_generation": "2.2 Talon",
+   "classification": "official-mirror",
+   "contains": "2019 files: proj/LT2/lithshared (headers, 31 .lib each in libs/debug and libs/release incl. StdLith 13 objs, lith, rezmgr, controlfilemgr, ltguimgr_LT2, GameSpy*, STL port), proj/LT2/sdk (inc, Miles/Bink DLLs), proj/AVP2/{AVP2Serv,ClientRes,ClientShellDLL,ObjectDLL,ServerRes,Shared}, EULA.doc, readme",
+   "engine_code": "none (headers + prebuilt libs)",
+   "relevance": "MEDIUM-HIGH: debug StdLith.lib with source paths/types; engine headers for LT2.2."
+  },
+  {
+   "id": "jupiter_github_jsj2008",
+   "name": "GitHub jsj2008/lithtech (Jupiter Ex engine + game trees, CMake port)",
+   "downloaded": false,
+   "url": "https://github.com/jsj2008/lithtech",
+   "size": "~30 MB (9150 files)",
+   "lithtech_generation": "Jupiter Ex (LT 4.x) + NOLF/NOLF2/FEAR/Shogo/Blood2 game code",
+   "classification": "claimed-GPL-unverified; modified derivative (leak-class for engine part)",
+   "contains": "runtime/{client,server,kernel,render_a,render_b,model,physics,sound,world,ui,...}; libs/{stdlith 40 files, lith 24, ltmem 19, LTGUIMgr 31, rezmgr, WONAPI, zlib...}; sdk/{inc,lib,rez}; tools/*",
+   "engine_code": "YES, full Jupiter Ex engine source (2 generations after B2)",
+   "notes": "README: apparent GPL release of Jupiter Ex PC Enterprise Edition Build 69 by Touchdown Entertainment. No licence file found. Forks: MWisBest, poz1, Katana-Steel, pauliver, branung. Small stdlith/LTGUIMgr files read into scratchpad for comparison only; nothing placed in assets/.",
+   "comparison": "vs blood2src/Misc headers (comments+whitespace stripped, line-sequence ratio): glink.h 1.00, lithexception.h 1.00, stdafx.h 1.00, fastlinklist.h 0.98, multilinklist.h 0.93, goodlinklist.h 0.80, morect.h 0.71, linklist.h 0.65, object_bank.h 0.65, struct_bank.h 0.61, dynarray.h 0.60, stringholder.h 0.57, abstractio.h 0.55, fileio.h 0.52, stdlith.h 0.09; LTGUIMgr: ltguicommandhandler.h 0.67, ltguieditctrl.h 0.28, ltguilistctrl.h 0.21, ltguitextitemctrl.h 0.16, ltguictrl.h 0.14, ltguimgr.h 0.03. No CompressedIO/ArchiveIO/BareList source in the tree."
+  },
+  {
+   "id": "jupiter_ia_build69",
+   "name": "IA Lithtech Jupiter System Enterprise Edition Build 69",
+   "downloaded": false,
+   "url": "https://archive.org/details/Lithtech-Jupiter-System-Enterprise-Edition-Build-69",
+   "filename": "Jupiter System Enterprise Edition.zip",
+   "size": 1209792105,
+   "md5": "025ec64a36c2b28b92b7cbb25bef8dbd",
+   "sha1": "4d6b73c3af96968d2fdf1db41685511e8d3fad6a",
+   "archive_date": "uploaded 2024-12-08",
+   "lithtech_generation": "Jupiter Ex",
+   "classification": "claimed-GPL-unverified",
+   "notes": ">300 MB; uploader: \"supposedly released officially by Touchdown Entertainment via the GPL\"; says GitHub fork changed much code. Not downloaded."
+  },
+  {
+   "id": "jupiter_ia_build51",
+   "name": "IA LithTech Jupiter (build 51 licensee CD)",
+   "downloaded": false,
+   "url": "https://archive.org/details/lithengine",
+   "filename": "LithEngine.iso",
+   "size": 636700672,
+   "md5": "b241da2062f2e8bfe49c4b7ef951688b",
+   "sha1": "74d60e5e1a64718f11bd3787095bce19a15caabd",
+   "archive_date": "2002-03-19",
+   "lithtech_generation": "Jupiter (3.x)",
+   "classification": "licensee CD uploaded with a \"public domain\" mark by a third party (not a credible licence)",
+   "notes": "Dev guide + engine libs + NOLF2 game code; not downloaded."
+  },
+  {
+   "id": "avp2_reconstructed",
+   "name": "lemiur/AVP2-Reconstructed (and fork burmaraider/AVP2-Reconstructed)",
+   "downloaded": false,
+   "url": "https://github.com/lemiur/AVP2-Reconstructed",
+   "size": "3.5 MB, 502 files",
+   "lithtech_generation": "2.2 Talon (lithtech.exe + d3d.ren 1.0.9.6)",
+   "classification": "community reverse-engineering (derivative of retail binaries; no licence file; repo created 2026-10-03, active)",
+   "contains": "src/{client,server,shared,world,model,kernel,sound,lithshared/{stdlith,lith,rezmgr,controlfilemgr},d3dren}, include/ (~150 reconstructed headers), config/ (Ghidra symbol CSVs, unit splits), tools/ (build/check/relink/permuter/libmatch, Ghidra scripts), progress reports",
+   "engine_code": "YES (reconstructed, byte-matching): 4,558/4,774 functions (92.2%) of lithtech.exe; d3d.ren 48.9% of code bytes",
+   "relevance": "Method + structural reference for matching decomp with VC6; different generation. Needs original binaries/compiler not included."
+  },
+  {
+   "id": "lt1_renderer_re",
+   "name": "Five-Damned-Dollarz/LithTech-1-Renderer (+ LithTech-1.5-Interface, DTXTool, LithTracker, Blood2)",
+   "downloaded": false,
+   "url": "https://github.com/Five-Damned-Dollarz/LithTech-1-Renderer",
+   "size": "314 KB",
+   "lithtech_generation": "1.0 / 1.5",
+   "classification": "community reverse-engineering (D language)",
+   "contains": "renderer_interface.d, worldbsp.d, object/*.d, texture.d, vulkan_renderer.d: LT1 .ren interface structs",
+   "notes": "No licence file."
+  },
+  {
+   "id": "other_community",
+   "name": "Other community projects",
+   "downloaded": false,
+   "url": "https://github.com/haekb/ltel",
+   "classification": "community",
+   "notes": "haekb/ltel (Lithtech Engine Link prototype), haekb LithTools/LithFix (itch.io), alex-nax/relith (LT2.x reimplementation), Open-FoM/lithtech-singularity (Jupiter revamp), bibendovsky/ltjs (NOLF2 on Jupiter), OpenBlood2/OpenLithTech wrapper announced at https://x.com/cyannick/status/2002296292408426577 (no repo found)."
+  },
+  {
+   "id": "b2_nl_prototype",
+   "name": "IA Blood 2 Nightmare Levels 1999-02-27 prototype disc",
+   "downloaded": false,
+   "url": "https://archive.org/details/Blood2NightmareLevels19990227",
+   "size": 803732887,
+   "lithtech_generation": "1.0",
+   "classification": "prototype/pre-release dump (CVLT OF OSIRIS)",
+   "notes": "2 TIFF disc images (215 MB each) + 365 MB 7z; \"about 18 minutes after the release build\", content reportedly identical. >300 MB."
+  },
+  {
+   "id": "b2_retail_images",
+   "name": "IA retail Blood II images (BloodIITheChosenUSA, blood-ii, BloodIITheChosenTheNightmareLevelsUSA, box-1_20210520_2133, setup_blood2_2.0.0.5_202606)",
+   "downloaded": false,
+   "url": "https://archive.org/details/BloodIITheChosenUSA",
+   "lithtech_generation": "1.0",
+   "classification": "retail-game-image",
+   "notes": "527/382/406/375/388 MB; we hold the retail content already."
+  },
+  {
+   "id": "moddb_files",
+   "name": "ModDB downloads (blocked by Cloudflare 403; unverified)",
+   "downloaded": false,
+   "url": "https://www.moddb.com/games/blood-2-the-chosen/downloads",
+   "lithtech_generation": "1.0 / 2.x",
+   "classification": "mirrors of official releases (unverified)",
+   "notes": "Blood II Demo 35.59 MB (hypothesis: b2demoa.zip, 37,319,831 B), Blood 2 Source Code, Patch v2.0/v2.1, Fix Pack; Shogo source (shogo_sourcecode22.zip 1,835,217 B) and unzipped source; NOLF source 1.003, NOLF2 toolkit, Lithtech 2.2 toolset, AVP2 SDK, KISS Object.lto, Rez Tool Pack."
+  },
+  {
+   "id": "bluesnews_pages",
+   "name": "Blues News file pages",
+   "downloaded": false,
+   "url": "https://www.bluesnews.com/files/demos/b2demoa.shtml",
+   "classification": "metadata",
+   "notes": "b2demo.zip 37,695,395 B (1998-11-02); b2demoa.zip 37,319,831 B (1998-11-07, updated demo); B2D09AP.zip 2,800,466 B (demo 108->109 patch); B2P_224b.zip 12,424 KB (1999-02-17 multiplayer patch); shog-src.zip 1,694,541 B (1998-11-25); lt-tools.zip 5,750,997 B. ftp mirrors dead."
+  },
+  {
+   "id": "wayback_lith",
+   "name": "Wayback: lith.com LithTech pages (1999)",
+   "downloaded": false,
+   "url": "https://web.archive.org/web/19991104054634/http://lith.com/lithtech/source.asp",
+   "classification": "metadata",
+   "notes": "source.asp: B2_Tls.zip 3.92 MB, B2_Src.zip 2.34 MB, stools22.zip 5.09 MB, shogsrc22.zip 1.75 MB; B2 release includes \"Lithtech engine API headers\". licensing.asp/faq.asp (1999-10): engine source only for licensees ($250,000 per product), \"source code can be provided upon request\". ftp.lith.com not archived (CDX)."
+  },
+  {
+   "id": "later_games_unclear",
+   "name": "Later-game dev builds/leaks (tron-devbuild, fear-source-code, sudden-attack-full-source-dev-tools, Sanity CD, Data Dungeon jack_claw_cancelled)",
+   "downloaded": false,
+   "url": "https://archive.org/details/tron-devbuild",
+   "classification": "leak-or-unclear",
+   "notes": "883 MB / 254 MB / 637 MB / 545 MB / (Complete source 2.66 MB, Prototype 807 MB). Recorded only."
+  },
+  {
+   "id": "nolf2_toolkit",
+   "name": "IA NOLF2 official toolkit si_nolf2_tools_en_10.exe",
+   "downloaded": false,
+   "url": "https://archive.org/details/nolf-2-official-toolkit",
+   "filename": "si_nolf2_tools_en_10.exe",
+   "size": 140787790,
+   "md5": "731b2488818911a8559c8837ccd88b3e",
+   "sha1": "3a6b94073543617cf8ad9479fb74bd432997b0fe",
+   "lithtech_generation": "Jupiter",
+   "classification": "official-repack",
+   "notes": "Downloaded, inspected (tools/binaries/CHM only, no source; EULA forbids reverse engineering), then deleted from assets/external."
+  },
+  {
+   "id": "gamespy_third_party",
+   "name": "GameSpy SDK repos/archives",
+   "downloaded": false,
+   "url": "https://github.com/OpenXRay/GameSpy",
+   "classification": "third-party (GameSpy Industries SDK, 2000s)",
+   "notes": "OpenXRay/GameSpy and thomasnet-mc/RetroSpySDK (BSD-3), derkalle4/gamespy-stuff (GameSpyOpenSDKs_v1_00.zip 4.1 MB, repo labelled GPL-3), IA ZLG-GS-Archive 339 MB, gamespy-archive-collection 501 MB. 1998-99 GameSpy SDK source not found. B2 GameSpyMgr is Monolith code (header 09/21/98 [blg]); NOLF/AVP2 ship GameSpy C-engine headers (c) 1999."
+  },
+  {
+   "id": "miles_third_party",
+   "name": "Miles Sound System headers",
+   "downloaded": false,
+   "url": "https://www.radgametools.com/msshist.htm",
+   "classification": "third-party (RAD Game Tools)",
+   "notes": "mss.h copies on GitHub (CookiePLMonster/VBdec, VSES/SourceEngine2007 [itself a leak], AVP2-Reconstructed include/mss.h). NOLF/AVP2 releases ship Miles 6.x DLLs, no mss.h."
+  },
+  {
+   "id": "kiss_psycho_circus",
+   "name": "KISS Psycho Circus (LT 1.5) Object.LTO update",
+   "downloaded": false,
+   "url": "https://archive.org/details/object_202510",
+   "filename": "object.zip",
+   "size": 596483,
+   "md5": "5756fa89551cc84c818128aabad1becc",
+   "lithtech_generation": "1.5",
+   "classification": "game-DLL patch (no SDK/source)",
+   "notes": "Only KISS item found."
+  },
+  {
+   "id": "betaarchive_thread",
+   "name": "BetaArchive thread on ltsdk242.zip",
+   "downloaded": false,
+   "url": "https://www.betaarchive.com/forum/viewtopic.php?t=36492",
+   "classification": "metadata",
+   "notes": "Cloudflare-gated; read via Wayback 2023-04-27. Provenance of the FTP dump (DBlake, 2016-12-13). MEGA link not followed."
+  }
+ ],
+ "inner_binaries": [
+  {
+   "container": "ltsdk242.zip:data/core",
+   "file": "Client.exe",
+   "size": 580608,
+   "sha256": "5582113fc51ad11db54f2368b087678b2df54f7672af694a9d1d8e05deeade29",
+   "md5": "8cd411a4c5448d70248bb98c09106dfe",
+   "pe_timestamp_utc": "1998-12-17T09:21Z"
+  },
+  {
+   "container": "ltsdk242.zip:data/core",
+   "file": "server.dll",
+   "size": 331264,
+   "sha256": "056cc923044a1e111fc7407e7b460d1de12c4e4d851f334c38f16f7f45436112",
+   "md5": "b58088dfebb8f9ee256d4537007e11f5",
+   "pe_timestamp_utc": "1998-12-17T10:23Z"
+  },
+  {
+   "container": "ltsdk242.zip:data/core",
+   "file": "d3d.ren",
+   "size": 319488,
+   "sha256": "f16fa936bffb9ce784aebe5e4f0e33ff1cf433283da69c563d06f870fd7e9deb",
+   "md5": "36b87bc724969fecf51246ed1783188e",
+   "pe_timestamp_utc": "1998-12-17T09:28Z"
+  },
+  {
+   "container": "ltsdk242.zip:data/core",
+   "file": "soft.ren",
+   "size": 241664,
+   "sha256": "36745a37d34dad6d969d1956e5edbc038e7d9924e1e3a7b847d9129542b391f9",
+   "md5": "426a047fc63be0812346d4837cb59531",
+   "pe_timestamp_utc": "1998-12-17T09:26Z"
+  },
+  {
+   "container": "ltsdk242.zip:data/core",
+   "file": "softdib.ren",
+   "size": 223744,
+   "sha256": "6dd25228df2eaee9c8b63c2842b657720c3982a1ca3841911c7a7c7a803bcfd3",
+   "md5": "59b3c02f48dd947e5ed3f3682a50d529",
+   "pe_timestamp_utc": "1998-12-07T22:22Z"
+  },
+  {
+   "container": "ltsdk242.zip:data/core",
+   "file": "DE_Msg.dll",
+   "size": 32768,
+   "sha256": "5ea5eac8107ad6862b80365c995955ca8249267cf5113caaf0cce676d98a21f8",
+   "md5": "982d0bb95067b8b03d9957ce48a91ad2",
+   "pe_timestamp_utc": "1998-11-07T02:31Z"
+  },
+  {
+   "container": "ltsdk242.zip:data/core",
+   "file": "SoftSnd.dll",
+   "size": 102912,
+   "sha256": "9240d161b3e257e8c9d73c96b69feccab414ae1aefe01503f469e5cdba8c0ed3",
+   "md5": "05c5e30cfb8704954a0ac2bd1a99057f",
+   "pe_timestamp_utc": "1998-12-04T00:29Z"
+  },
+  {
+   "container": "ltsdk242.zip:data/core",
+   "file": "ima.dll",
+   "size": 63488,
+   "sha256": "7a1055f3225d64e5e88cfedb83250728677cb9de917253e325fea4fbddf4e339",
+   "md5": "1c78f7f77b33c4267f018e91490bec08",
+   "pe_timestamp_utc": "1998-10-08T09:11Z"
+  },
+  {
+   "container": "ltsdk242.zip:data/core",
+   "file": "cdaudio.dll",
+   "size": 124416,
+   "sha256": "05239b713ac4fe9228b507b2d41cabb0972edb3f1e866017a19f9a4387730d0c",
+   "md5": "d63051eca893b391e296842f650a1252",
+   "pe_timestamp_utc": "1998-10-08T09:12Z"
+  },
+  {
+   "container": "shogodemo21.zip:Game",
+   "file": "Client.exe",
+   "size": 580608,
+   "sha256": "3fefecdd9d41ce1bc165b0b977b05ad571a5dd2746ef1fd044cc0de1efcb05f3",
+   "md5": "967698d9c5bccef1fa4b5a2b97ce7094",
+   "pe_timestamp_utc": "1998-12-14T19:57Z"
+  },
+  {
+   "container": "shogodemo21.zip:Game",
+   "file": "server.dll",
+   "size": 326656,
+   "sha256": "c382a7b621c53bd20e2ce02f9e8fc8b0f4b4bb6fb1447a9eae340a142a0617ce",
+   "md5": "5dc1eae8912c0df349428c0959592b65",
+   "pe_timestamp_utc": "1998-12-14T19:59Z"
+  },
+  {
+   "container": "shogodemo21.zip:Game",
+   "file": "d3d.ren",
+   "size": 316928,
+   "sha256": "8aca1853e845b8f3ae9b6c6fe36d6bc9395aefc1bf9feaedc5c722cc08208d6c",
+   "md5": "0107eb458e309ab64b6da564773cab44",
+   "pe_timestamp_utc": "1998-12-07T22:23Z"
+  },
+  {
+   "container": "shogodemo21.zip:Game",
+   "file": "soft.ren",
+   "size": 242688,
+   "sha256": "12aeb4285c3b9b8478d88e10b9e212eeb1ed1d1a80097dba9eded43db179ad3e",
+   "md5": "9868abd8b224db199af052e95790fc45",
+   "pe_timestamp_utc": "1998-12-07T22:18Z"
+  },
+  {
+   "container": "shogodemo21.zip:Game",
+   "file": "ShogoDem.exe",
+   "size": 799744,
+   "sha256": "49114bab05bf6f06804a88ce3b8e4950dbba889cbd3d8fd1f782be4744a99ecc",
+   "md5": "36f8d2fafe432e5b438e2df11e4122ba",
+   "pe_timestamp_utc": "1998-11-24T21:22Z"
+  },
+  {
+   "container": "shogodemo21.zip:Game",
+   "file": "ShogoDSv.exe",
+   "size": 285184,
+   "sha256": "0f4d5fe3352d233695ebe0918e6857e88d94d56abe039f739869fda28f826088",
+   "md5": "f0f854c09ae1922396a040be5ad6c97d",
+   "pe_timestamp_utc": "1998-12-14T19:50Z"
+  },
+  {
+   "container": "22-beta.zip",
+   "file": "server.dll",
+   "size": 758272,
+   "sha256": "b5c2b1a83b5784f722a4b9c38b3d990aafa55db72bd5c0e38558d1bb0510c8ed",
+   "md5": "5626935f14246e7fc5a8dc6a5cfbeb56",
+   "pe_timestamp_utc": "1999-01-26T05:41Z"
+  },
+  {
+   "container": "B2Demo.zip:Game",
+   "file": "Client.exe",
+   "size": 568832,
+   "sha256": "8460a662684acb1094a1838ac3b87d904493facd1679e388249570c0950681b2",
+   "md5": "f9c231dfeb1a70411806ca2e28db9fc6",
+   "pe_timestamp_utc": "1998-10-30T02:30Z"
+  },
+  {
+   "container": "B2Demo.zip:Game",
+   "file": "d3d.ren",
+   "size": 312320,
+   "sha256": "55fb0935ce1861ed7b82fd52583bd911fef516d50b0fc784f4aebbb787ce2633",
+   "md5": "175e0122e4eb2569d794539ac720852b",
+   "pe_timestamp_utc": "1998-10-29T19:43Z"
+  },
+  {
+   "container": "B2Demo.zip:Game",
+   "file": "soft.ren",
+   "size": 242688,
+   "sha256": "4413dfa9acc395d3abdbf024d8e8fca7a5f75855cd4857306c32024c9fa3a9fc",
+   "md5": "bdd7e3296faea24b4f4623d4152547d7",
+   "pe_timestamp_utc": "1998-10-29T19:33Z"
+  },
+  {
+   "container": "B2Demo.zip:Game",
+   "file": "B2Demo.exe",
+   "size": 545280,
+   "sha256": "65f4e3bfd3e98900b544731be19c57107b97d252cbc8ae541e7eeff9bd17df19",
+   "md5": "728968bf8fccf88e4b31cd1f8b3f36a1",
+   "pe_timestamp_utc": "1998-10-29T19:44Z"
+  },
+  {
+   "container": "B2Demo.zip:Game",
+   "file": "DE_Msg.dll",
+   "size": 32768,
+   "sha256": "c6cccca7d1831e608124beb4add5e3852f0793f054cfb8461ec957d1782ec5e3",
+   "md5": "4d623543464a4cb6800fe2664a81ea55",
+   "pe_timestamp_utc": "1998-10-28T01:35Z"
+  },
+  {
+   "container": "B2Demo.zip:Game",
+   "file": "ima.dll",
+   "size": 63488,
+   "sha256": "aae5bffdfff1e66ead4df1250926ad16f74b6ff7f957ba55088be4c8c16df9a3",
+   "md5": "dd35cb1ddc3884d8c73660cc93da416f",
+   "pe_timestamp_utc": "1998-10-28T01:38Z"
+  },
+  {
+   "container": "B2Demo.zip:Game",
+   "file": "softsnd.dll",
+   "size": 102400,
+   "sha256": "9ad4c5213ed352422bce0fdef6eeb8ce0183792c4c4ba74c313f2a06e76e1d40",
+   "md5": "11f742f25719c2fbff2a003500d4531b",
+   "pe_timestamp_utc": "1998-10-28T01:38Z"
+  },
+  {
+   "container": "os_ltdev.zip:image",
+   "file": "Client.exe",
+   "size": 368128,
+   "sha256": "ca92bf774355ddc97bde551a037f4eaa0b06ce88fa9bb26a2c9defcac0b9eea2",
+   "md5": "56316a4ddbca802c1872182cca128f91",
+   "pe_timestamp_utc": "1998-05-02T00:47Z"
+  },
+  {
+   "container": "os_ltdev.zip:image",
+   "file": "d3dRender.dll",
+   "size": 256000,
+   "sha256": "18911bc478220d4a80f8a791279a10248c18c4d48f355d73cbe859145d2401ad",
+   "md5": "1a3afa8bb1c5fa815440174c3f3177b1",
+   "pe_timestamp_utc": "1998-05-01T08:48Z"
+  },
+  {
+   "container": "os_ltdev.zip:image",
+   "file": "ima.dll",
+   "size": 966656,
+   "sha256": "fca6fac74963418dd632543da325c0e7522ad0d92eea90a85d45de9772604031",
+   "md5": "8bc567c0cc2e395bd117fac339344ab7",
+   "pe_timestamp_utc": "1998-05-01T02:59Z"
+  },
+  {
+   "container": "os_ltdev.zip:image",
+   "file": "softsound.dll",
+   "size": 1040896,
+   "sha256": "dd4db59cccc49d24abd73abafac1ded976527358c7600619b347209f2d182d9c",
+   "md5": "b4d2dae19c52ff53e3b330282f011203",
+   "pe_timestamp_utc": "1998-05-01T02:58Z"
+  },
+  {
+   "container": "os_ltdev.zip:image",
+   "file": "cdaudio.dll",
+   "size": 954880,
+   "sha256": "6b53816d2934e26598f110e20ad14f5b60e8770bc1fae696865538e1a34886ac",
+   "md5": "be3abc860c5e18f0e76f5f7224718d9f",
+   "pe_timestamp_utc": "1998-05-01T02:58Z"
+  },
+  {
+   "container": "os_ltdev.zip:image",
+   "file": "Processor.exe",
+   "size": 1070080,
+   "sha256": "14b266fdb0991e658c622a861504c1d4f29a4fc7b7310a1b8440bdfc2a41c345",
+   "md5": "e778891a189da7a39787aa97cacd71b4",
+   "pe_timestamp_utc": "1998-05-01T10:16Z"
+  },
+  {
+   "container": "os_ltdev.zip:image",
+   "file": "DE_Msg.dll",
+   "size": 32768,
+   "sha256": "0dfaee774f66913983cc0f5f309e80862abe3892ade0a82650631a4f525eefcc",
+   "md5": "b03d03527426c2854af5ba45e4782b39",
+   "pe_timestamp_utc": "1998-05-01T08:44Z"
+  },
+  {
+   "container": "os_ltdev.zip:image",
+   "file": "NullRender.dll",
+   "size": 29696,
+   "sha256": "64dbf6b55759561072d094462923c9f0a0e2e42b08f362fdd1cc8be0097ebcfa",
+   "md5": "fe1af379f8b061a7c4f696af5611f99b",
+   "pe_timestamp_utc": "1998-05-01T08:44Z"
+  }
+ ],
+ "evidence": {
+  "debug_server_dll_source_paths": [
+   "C:\\proj\\DE\\Build\\Server\\Debug\\server.pdb",
+   "C:\\proj\\DE\\Common\\Matrix.h",
+   "C:\\proj\\DE\\Common\\Model\\model_load.cpp",
+   "C:\\proj\\DE\\Common\\Model\\model_ops.cpp",
+   "C:\\proj\\DE\\Common\\World\\FullIntersectLine.cpp",
+   "C:\\proj\\DE\\Common\\World\\de_mainworld.cpp",
+   "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+   "C:\\proj\\DE\\MiniServ\\ClassMgr.cpp",
+   "C:\\proj\\DE\\MiniServ\\S_Net.cpp",
+   "C:\\proj\\DE\\MiniServ\\S_Object.cpp",
+   "C:\\proj\\DE\\MiniServ\\ServerMgr.cpp",
+   "C:\\proj\\DE\\MiniServ\\SoundTrack.cpp",
+   "C:\\proj\\DE\\MiniServ\\SoundTrack.h",
+   "C:\\proj\\DE\\MiniServ\\s_Object.h",
+   "C:\\proj\\DE\\MiniServ\\s_client.cpp",
+   "C:\\proj\\DE\\MiniServ\\s_object.h",
+   "C:\\proj\\DE\\MiniServ\\serverde_impl.cpp",
+   "C:\\proj\\DE\\NewNet\\DPlayDriver2.cpp",
+   "C:\\proj\\DE\\NewNet\\LocalDriver.cpp",
+   "C:\\proj\\DE\\NewNet\\NetMgr.cpp",
+   "C:\\proj\\DE\\NewNet\\NetMgr.h",
+   "C:\\proj\\DE\\NewNet\\Packet.cpp",
+   "C:\\proj\\DE\\NewNet\\Packet.h",
+   "C:\\proj\\DE\\NewNet\\netmgr.h",
+   "C:\\proj\\DE\\NewNet\\tcpdriver.cpp",
+   "C:\\proj\\DE\\Shared\\Huffman.cpp",
+   "C:\\proj\\DE\\Shared\\MoveObject.cpp",
+   "C:\\proj\\DE\\Shared\\MoveObject.h",
+   "C:\\proj\\DE\\Shared\\PacketCompress.cpp",
+   "C:\\proj\\DE\\Shared\\ftserv.cpp",
+   "C:\\proj\\DE\\Shared\\impl_common.cpp",
+   "C:\\proj\\DE\\Shared\\impl_common.h",
+   "C:\\proj\\DE\\Shared\\lasm.cpp",
+   "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+   "C:\\proj\\DE\\Shared\\objectmgr.h",
+   "C:\\proj\\DE\\Shared\\refobj.h",
+   "C:\\proj\\DE\\win\\SoundData.cpp",
+   "C:\\proj\\DE\\win\\bindmgr.cpp",
+   "C:\\proj\\DE\\win\\dsys_interface.cpp",
+   "C:\\proj\\DE\\win\\server_interface.cpp",
+   "C:\\proj\\DE\\win\\stringmgr.cpp",
+   "C:\\proj\\Lith\\BASEHASH.CPP",
+   "C:\\proj\\Lith\\BASELIST.CPP",
+   "C:\\proj\\Lith\\virtlist.CPP",
+   "C:\\proj\\Rezmgr\\REZHASH.CPP",
+   "C:\\proj\\Rezmgr\\REZMGR.CPP",
+   "C:\\proj\\Rezmgr\\RezFile.cpp",
+   "C:\\proj\\StdLith\\DynArray.h",
+   "C:\\proj\\StdLith\\StringHolder.cpp",
+   "C:\\proj\\StdLith\\struct_bank.cpp",
+   "\\Proj\\De\\Common\\Matrix.h",
+   "\\Proj\\De\\NewNet\\Packet.h",
+   "\\Proj\\De\\NewNet\\packet.h",
+   "\\Proj\\De\\Shared\\ObjectMgr.h",
+   "\\Proj\\De\\Shared\\nexus.h",
+   "\\Proj\\De\\Shared\\objectmgr.h",
+   "\\Proj\\De\\Shared\\refobj.h",
+   "c:\\proj\\incs\\../StdLith/DynArray.h",
+   "c:\\proj\\incs\\../StdLith/GoodLinkList.h",
+   "c:\\proj\\incs\\../StdLith/MultiLinkList.h",
+   "c:\\proj\\incs\\../StdLith/struct_bank.h"
+  ],
+  "debug_server_dll_pdb_ref": "C:\\proj\\DE\\Build\\Server\\Debug\\server.pdb",
+  "pe_timeline_utc": {
+   "ltsdk242 core": "1998-12-17",
+   "B2 1.0": "1998-11-04",
+   "B2 2.0": "1999-02-12",
+   "B2 2.1": "1999-02-24",
+   "Shogo demo 2.1": "1998-12-14",
+   "Shogo 2.2 server beta (debug server.dll)": "1999-01-26",
+   "B2 demo build 108": "1998-10-30",
+   "os_ltdev": "1998-05-01/02"
+  },
+  "ltsdk_ima_dll_identical_to_B2_2_0": true,
+  "apphd_compare": {
+   "sdk24.2a_vs_blood2src": "20 identical, 10 differ: basedefs_de.h client_de.h clientshell_de.h common_de.h cpp_servershell_de.h de_codes.h engineobjects.c server_de.h serverobj_de.h servershell_de.h",
+   "shogo22_vs_blood2src": "29 of 30 identical; generic_msg_de.h differs; spritecontrol.h only in B2/SDK"
+  },
+  "lib_member_inventory": {
+   "B2 StdLith.lib": [
+    "struct_bank",
+    "StringHolder",
+    "MemoryIO",
+    "Memory",
+    "LithException",
+    "LinkList",
+    "Helpers",
+    "FileIO",
+    "CompressedIO",
+    "AbstractIO"
+   ],
+   "LT2 StdLith.lib (NOLF/AVP2)": "same 10 + l_allocator, goodlinklist, dynarray",
+   "B2 LTGUIMgr.lib": "13 LTGUI* + CoolFont (14 objs)",
+   "LT2 ltguimgr_LT2.lib": "16 objs (adds LTGUIScrollBarCtrl, ltguibitmapctrl; no CoolFont)",
+   "B2 GameSpyMgr.lib": [
+    "gsutils",
+    "GameSpyMgr"
+   ],
+   "B2 BareList.lib": [
+    "BareList"
+   ],
+   "public .cpp sources found for these libs": "only NOLF Shared/BareList.cpp; CompressedIO/ArchiveIO source not in any public tree"
+  }
+ },
+ "hypotheses": [
+  "ltsdk242 binaries are an intermediate build between B2 1.0 and B2 2.0; diffing adjacent builds can localise changes.",
+  "Shogo 22-beta server.dll (debug, 1999-01-26) shares engine source revision closely with B2 2.0 Server.dll (1999-02-12); needs verification by comparing class/function structure.",
+  "NOLF Shared/BareList.cpp compiles to the same object as B2 BareList.lib member (header identical bar a pragma).",
+  "Jupiter-era StdLith sources are structural cousins only; list/exception primitives are near-identical (glink, lithexception, fastlinklist 0.98, multilinklist 0.93), allocator/array/IO layers were reworked.",
+  "b2demoa.zip (ModDB 35.59 MB) is demo build 109; not verified.",
+  "os_ltdev.zip is an early-1998 (pre-24.x) engine generation, layouts will differ from B2."
+ ],
+ "not_found": [
+  "LithTech 1.5 SDK",
+  "KISS Psycho Circus SDK/source",
+  "Blood II PDB/MAP/debug engine builds",
+  "Blood II pre-release engine builds (beyond NL prototype disc)",
+  "GameSpy 1998-99 SDK source",
+  "StdLith/LTGUIMgr/GameSpyMgr 1998-99 .cpp",
+  "b2-mod mailing-list archive (not crawled)",
+  "original 1998-11-25 shog-src.zip",
+  "b2demoa.zip / B2D09AP.zip"
+ ],
+ "side_effects": "Only assets/external/<name>/ (new), docs/external_material_survey.md and analysis/external_material.json were written. Scratch extraction in session scratchpad. Nothing committed."
+}

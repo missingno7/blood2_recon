@@ -1,0 +1,74 @@
+# Toolchain
+
+What built the shipping binaries, how we know, and how to reproduce the build environment.
+Status markers: **[EVIDENCE]** measured fact, **[HYPOTHESIS]** not yet proven, **[OPEN]** unresolved.
+
+## Command-line environments
+
+| variant | tree | env script | notes |
+|---|---|---|---|
+| `msvc5_sp3` | `C:\tools\msvc5_sp3` | `scripts/env/msvc5_sp3.cmd` | Visual C++ 5.0 + Visual Studio 97 SP3. Current default. |
+| `msvc5_rtm` | `C:\tools\msvc5_rtm` | `scripts/env/msvc5_rtm.cmd` | Visual C++ 5.0 RTM (tree lacks `rc.exe`; use `--link-tc msvc5_sp3`). |
+| `msvc6_rtm` | `C:\tools\msvc6_rtm` | `scripts/env/msvc6_rtm.cmd` | differential reference only. |
+| DirectX SDK | `C:\tools\dx6sdk`, `C:\tools\dx61sdk` | `B2_DXSDK=<name>` before calling an env script | `build.py --dx dx6sdk` (default). |
+
+Env scripts touch only PATH/INCLUDE/LIB of the calling process (no registry, no IDE). Acquisition
+details and per-file hashes: `docs/toolchain_acquisition_log.md`, `C:\tools\provenance\blood2_*.json`.
+
+Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compiler tree> [--link-tc <linker tree>] --src build/src/b2_21 --map`
+(`scripts/measure.py` builds and measures all eight source-available targets).
+
+## Evidence
+
+### Linker
+- **[EVIDENCE]** All 2.x game modules and all 1.0/2.x engine modules: PE linker version 5.10, Rich
+  header present. The Rich header records the linker itself as `Linker510` build **7287**.
+- **[EVIDENCE]** Our VS97 SP3 `link.exe` (5.10.**7303**) produces the same Rich layout (same
+  unmarked-object count, e.g. 456 for CShell 2.1, same Cvtres 5.00.1668 entry) but records
+  build 7303 and orders entries / import thunks differently.
+  → the original linker is **link.exe 5.10.7287**. **[OPEN]** which product shipped it (VS97 SP2?
+  SP3 pre-release? Platform SDK?). Required for byte-exact import tables, Rich header and layout.
+- **[EVIDENCE]** 1.0 game modules (CSHELL/OBJECT/CRES/SRES, Nov 1998) were linked by a **5.00**
+  linker (no Rich header, separate `.idata` section) — the game team updated its linker between
+  1.0 and 2.0; the engine team already used 5.10.7287 in Nov 1998.
+- **[EVIDENCE]** `cvtres` 5.00.1668 (Rich prodid 6) in every module with resources; SP3's cvtres
+  emits the same build (CRes.dll rebuild has an identical Rich header).
+
+### Compiler
+- **[EVIDENCE]** All first-party objects in shipping 2.x modules are "unmarked" in the Rich header,
+  i.e. compiled by a pre-VC6 compiler (VC 5.0 `cl` 11.00.x emits no `@comp.id`).
+- **[EVIDENCE]** CShell (built with `/Ot /Oi /Oy /Ob1`, no `/Og`): with patches 0001–0002 every game
+  function matches with the SP3 compiler (and LIBCMT objects match SP3's LIBCMT).
+- **[EVIDENCE]** ObjectDLL (`/G5 /O2`): SP3 compiler → 95.6 % of linked function bytes match;
+  RTM compiler → 64.9 %. Remaining SP3 differences are instruction-scheduling permutations of
+  identical size (`c2.exe` back end). `/G6`, `/GB`, `/Ox` give byte-identical results to `/G5 /O2`
+  with SP3; `/Ob2` is far worse (68 %). So the released `.dsp` flags are right and the
+  **back end differs from SP3's `C2.EXE`**. **[HYPOTHESIS]** the original back end is a VC5
+  `c2.exe` between RTM and SP3 or after SP3 (SP1/SP2, Processor Pack, or a QFE). Being tested.
+- **[EVIDENCE]** Release flags per project (from the `.dsp`, confirmed by codegen):
+  CShell `/G5 /MT /W3 /Ot /Oi /Oy /Ob1`; Object `/G5 /MT /W3 /O2`; CRes `/MT /W3 /GX /O2` (no code);
+  CoolServ `/MT /W3 /GX /O2 /Yu"stdafx.h"` + static MFC (`Use_MFC 5`).
+
+### Libraries
+- **[EVIDENCE]** CRT: LIBCMT objects in CShell/Object match VS97 SP3 `LIBCMT.LIB` 100 %.
+  Server (static MFC) residual of ~5 KB in `strgtold`/`open`/`wincore`/`occcont` suggests a slightly
+  different CRT/MFC revision for that build. **[OPEN]**
+- **[EVIDENCE]** Released `Misc/StdLith.lib` is VC6-compiled (`Utc12_CPP` 8168, 1999-03-18) — it is
+  **not linked** into any shipping 2.x game module (no StdLith function present, no VC6 entries in
+  Rich headers). `LTGUIMgr.lib`/`BareList.lib`/`GameSpyMgr.lib` are VC5-compiled (no `@comp.id`).
+- **[EVIDENCE]** Client.exe 2.x contains 3 `Linker600` 8168 objects + 60 `Import0` entries (VC6-era
+  import library objects). **[OPEN]** which SDK library (DirectX 6.x `dinput.lib`/`dplayx.lib`?).
+
+### DirectX SDK
+- Builds use `dplobby.h`, `dplay.h` etc. from `C:\tools\dx6sdk` (DirectX 6.0). The game modules'
+  code does not distinguish 6.0 vs 6.1 headers so far (identical results). **[OPEN]** confirm with
+  the engine modules once relevant.
+
+## Build-procedure notes (deviations from the IDE that are codegen-neutral)
+- `/YX` (automatic PCH) and `/FD` are dropped to allow parallel compilation; CoolServ's explicit
+  `/Yc`/`/Yu` PCH is honoured.
+- msdev adds `/incremental:no`, `/pdb:`, `/implib:` to Release links; `build.py` does the same.
+- Objects are passed to the linker in `.dsp` order (= msdev order). **[EVIDENCE, partial]** with the
+  current patches 160 KB of CShell 2.1 functions sit at byte-identical RVAs and the rest match with
+  small shifts (caused by LTGUIMgr size differences and the import-table ordering of link 7303);
+  full confirmation needs link 5.10.7287.
