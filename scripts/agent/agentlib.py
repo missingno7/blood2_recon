@@ -1,0 +1,651 @@
+"""Shared primitives of the agent workflow (context -> scratch search -> strict promotion).
+
+Ported from the icytower_rerecon tools (common.py, scratch.py, transaction.py): atomic writes,
+exclusive lock files, canonical-input identities, function resolution, C++ body spans, body overlays
+and compact one-TU replacement patches. Nothing here writes canonical state; promote.py alone does,
+through transaction.py.
+"""
+import contextlib, ctypes, functools, hashlib, json, os, re, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS = ROOT / 'scripts'
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+AGENT = ROOT / 'build' / 'agent'                   # ignored: scratch trees, caches, locks, journal
+TMP = AGENT / 'tmp'
+EXPERIMENTS = ROOT / 'experiments'                # ignored: content-addressed experiment history
+MANIFEST = ROOT / 'recon' / 'engine' / 'manifest.json'
+STATUS = ROOT / 'analysis' / 'engine_recon_status.json'
+SEEDED = ROOT / 'recon' / 'seeded'
+LOCK = AGENT / 'promotion.lock'
+JOURNAL = AGENT / 'promotion.json'
+RECOVERY_LOCK = AGENT / 'promotion-recovery.lock'
+
+STRICT = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
+# evidence order of engverify statuses (higher = stronger); NOT_LINKED / IGNORED are separate facts
+RANK = {'EXACT_MATCH': 5, 'FUNCTION_MATCH_STRICT': 4, 'CODEGEN_EQUIVALENT': 3,
+        'CONTENT_EQUIVALENT_AMBIGUOUS': 2, 'UNPROVEN': 1, 'MISSING': 0}
+# scripts whose behaviour defines a build/verification result (part of the environment identity)
+PROOF_SCRIPTS = ['build_engine.py', 'engverify.py', 'materialize_seeded.py', 'coff.py', 'objmatch.py', 'build.py',
+                 'seedtext_audit.py', 'agent/agentlib.py', 'agent/scratch.py', 'agent/promote.py',
+                 'agent/transaction.py']
+
+
+# ------------------------------------------------------------------------------------------------
+# bytes, json, locks
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def json_bytes(value):
+    return (json.dumps(value, sort_keys=True, separators=(',', ':')) + '\n').encode()
+
+
+def digest(value):
+    return sha(json_bytes(value))
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def atomic_bytes(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(prefix='.' + path.name + '.', dir=path.parent)
+    try:
+        with os.fdopen(fd, 'wb') as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(name, path)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+
+def write_json(path, value):
+    atomic_bytes(path, json_bytes(value))
+
+
+@contextlib.contextmanager
+def exclusive(path):
+    """Create-exclusive lock file holding our PID; refuses (FileExistsError) when held."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        raise LockHeld('Lock held: %s (pid %s)' % (path, _read_pid(path)))
+    try:
+        os.write(fd, str(os.getpid()).encode())
+        os.close(fd)
+        yield
+    finally:
+        path.unlink(missing_ok=True)
+
+
+class LockHeld(RuntimeError):
+    pass
+
+
+def _read_pid(path):
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return '?'
+
+
+def ensure_consistent():
+    """Fail closed while a promotion journal is pending (readers must not see half-published state)."""
+    if JOURNAL.exists():
+        raise RuntimeError('Interrupted promotion; run python scripts/agent/promote.py --recover first')
+
+
+# ------------------------------------------------------------------------------------------------
+# manifest, canonical inputs
+
+def manifest(path=MANIFEST):
+    return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def tu_obj(tu):
+    return os.path.splitext(os.path.basename(tu['source']))[0] + '.obj'
+
+
+def tu_key(tu):
+    """Stable TU identifier: seeded 'unit:file' or the repository path."""
+    return '%s:%s' % (tu['seeded'], tu['source']) if tu.get('seeded') else tu['source']
+
+
+def tu_text_path(tu):
+    """Path of the TU's compiled text relative to a (scratch) root."""
+    return ('build/seeded/%s/%s' % (tu['seeded'], tu['source'])) if tu.get('seeded') else tu['source'].replace('\\', '/')
+
+
+def find_tu(man, key):
+    hits = [t for t in man['translation_units'] if key in (tu_key(t), t['source'], tu_obj(t), tu_text_path(t))
+            or tu_obj(t).lower() == key.lower() or os.path.basename(t['source']).lower() == key.lower()]
+    if len(hits) != 1:
+        raise ValueError('TU %r: %d manifest entries match' % (key, len(hits)))
+    return hits[0]
+
+
+def seeded_units(man):
+    """Seeded units the engine build reads (TU sources, seeded_includes, include_dirs)."""
+    units = set()
+    for t in man['translation_units']:
+        if t.get('seeded'):
+            units.add(t['seeded'])
+        units.update(t.get('seeded_includes', []))
+    for d in man['include_dirs']:
+        parts = d.replace('\\', '/').split('/')
+        if parts[:2] == ['build', 'seeded'] and len(parts) == 3:
+            units.add(parts[2])
+    return sorted(units)
+
+
+def external_include_dirs(man):
+    """Include directories outside recon/ and build/seeded/ (read-only inputs copied into scratch)."""
+    out = []
+    for d in man['include_dirs']:
+        p = d.replace('\\', '/')
+        if not (p.startswith('recon/') or p.startswith('build/seeded/')):
+            out.append(p)
+    return out
+
+
+def _files(base):
+    base = Path(base)
+    if not base.exists():
+        return []
+    return [p for p in sorted(base.rglob('*')) if p.is_file() and '__pycache__' not in p.parts]
+
+
+def canonical_inputs(pin_rev=None):
+    """Identity of everything a scratch build or a promotion reads: engine sources + manifest, seeded
+    units, external include dirs, the oracle images and the proof scripts. Any change while a search
+    or promotion runs makes it refuse (concurrent canonical edits are never mixed into a result)."""
+    man = manifest()
+    out = {}
+    # seeded units the engine manifest does not reference (renderer units, units being created) are not
+    # inputs; a manifest change that starts using one is itself an input change
+    units = [SEEDED / u for u in seeded_units(man)]
+    for base in [ROOT / 'recon' / 'engine', *units, *[ROOT / d for d in external_include_dirs(man)]]:
+        for p in _files(base):
+            out[p.relative_to(ROOT).as_posix()] = sha(p.read_bytes())
+    for cfg in man['modules'].values():
+        out[cfg['image']] = image_identity(ROOT / cfg['image'])
+    for s in PROOF_SCRIPTS:
+        if pin_rev and s in ('build_engine.py', 'engverify.py'):
+            out['scripts/' + s] = 'pinned:' + pin_rev     # the build reads the committed copy
+            continue
+        p = SCRIPTS / s
+        if p.exists():
+            out['scripts/' + s] = sha(p.read_bytes())
+    for p in sorted((SCRIPTS / 'env').glob('*.cmd')):
+        out[p.relative_to(ROOT).as_posix()] = sha(p.read_bytes())
+    return out
+
+
+_IMG = {}
+
+
+def image_identity(path):
+    st = os.stat(path)
+    key = (str(path), st.st_size, st.st_mtime_ns)
+    if key not in _IMG:
+        _IMG[key] = sha(Path(path).read_bytes())
+    return _IMG[key]
+
+
+def inputs_digest(inputs=None):
+    return digest(inputs if inputs is not None else canonical_inputs())
+
+
+def changed_inputs(before, after):
+    return sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+
+
+# ------------------------------------------------------------------------------------------------
+# names
+
+def undecorate(sym, name_only=False):
+    """MSVC undecoration through dbghelp (Windows); falls back to the symbol itself."""
+    if not sym.startswith('?'):
+        return sym
+    try:
+        dbg = ctypes.windll.dbghelp
+        buf = ctypes.create_string_buffer(4096)
+        n = dbg.UnDecorateSymbolName(sym.encode('latin-1'), buf, 4096, 0x1000 if name_only else 0)
+        if n:
+            return buf.value.decode('latin-1')
+    except (AttributeError, OSError):
+        pass
+    return sym
+
+
+def name_key(n):
+    import deltaclass
+    return deltaclass.name_key(n)
+
+
+def slug(sym):
+    base = re.sub(r'[^A-Za-z0-9_]+', '_', undecorate(sym, True).replace('::', '__'))[:60].strip('_') or 'fn'
+    return '%s__%s' % (base, sha(sym.encode('latin-1'))[:10])
+
+
+def resolve(func, module=None, tu_hint=None, man=None):
+    """FUNC -> {'symbol', 'tu', 'obj', 'modules': {module: {'expected': rva|None, 'not_linked': bool}}}.
+    FUNC: decorated symbol, 'obj!symbol', 'Module:0xRVA', or a name / name key (must be unique)."""
+    man = man or manifest()
+    rows = []                                           # (tu, symbol, module, rva, not_linked)
+    for t in man['translation_units']:
+        for mod, fns in t.get('functions', {}).items():
+            for s, rv in fns.items():
+                rows.append((t, s, mod, int(rv, 16), False))
+        for mod, fns in t.get('not_linked', {}).items():
+            for s in fns:
+                rows.append((t, s, mod, None, True))
+    status = read_status()
+    objs = {tu_obj(t): t for t in man['translation_units']}
+    for mod, st in status.items():
+        for r in st.get('results', []):
+            t = objs.get(r['obj'])
+            if t is not None and mod in t['modules']:
+                rows.append((t, r['func'], mod, None, False))
+    sel = None
+    m = re.fullmatch(r'([\w.]+):(0x[0-9a-fA-F]+)', func)
+    if m:
+        mod, rva = m.group(1), int(m.group(2), 16)
+        sel = [r for r in rows if r[2] == mod and r[3] == rva]
+        if not sel:
+            for r in status.get(mod, {}).get('results', []):
+                if r.get('rva') and int(r['rva'], 16) == rva:
+                    sel += [x for x in rows if x[1] == r['func'] and x[2] == mod]
+    elif '!' in func and not func.startswith('?'):
+        ob, s = func.split('!', 1)
+        sel = [r for r in rows if r[1] == s and tu_obj(r[0]).lower() == ob.lower()]
+    else:
+        sel = [r for r in rows if r[1] == func]
+        if not sel:
+            k = name_key(func)
+            sel = [r for r in rows if name_key(r[1]) == k or undecorate(r[1], True) == func]
+    if tu_hint:
+        t = find_tu(man, tu_hint)
+        sel = [r for r in sel if r[0] is t]
+    if module:
+        sel = [r for r in sel if r[2] == module] or []
+    pairs = sorted({(tu_key(r[0]), r[1]) for r in sel})
+    declared = sorted({(tu_key(r[0]), r[1]) for r in sel if r[3] is not None})
+    if len(pairs) > 1 and len(declared) == 1:
+        # header COMDAT copies of other TUs (status rows only); the manifest declares the kept copy's TU
+        pairs = declared
+        sel = [r for r in sel if (tu_key(r[0]), r[1]) == declared[0]]
+    if not pairs:
+        raise ValueError('No reconstructed function matches %r (use a decorated symbol, obj!symbol or Module:0xRVA; '
+                         'a function not yet in the manifest needs --tu)' % func)
+    if len(pairs) > 1:
+        raise ValueError('Ambiguous %r; candidates:\n  ' % func + '\n  '.join('%s  %s' % p for p in pairs[:30]))
+    key, sym = pairs[0]
+    t = next(r[0] for r in sel)
+    mods = {}
+    for mod in t['modules']:
+        rv = t.get('functions', {}).get(mod, {}).get(sym)
+        mods[mod] = {'expected': int(rv, 16) if rv else None,
+                     'not_linked': sym in t.get('not_linked', {}).get(mod, [])}
+    return {'symbol': sym, 'tu': t, 'obj': tu_obj(t), 'modules': mods}
+
+
+def read_status(path=STATUS):
+    try:
+        return json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def status_complete(status, man=None):
+    """Is the (canonical, generated) status file a full build of every manifest TU of each module?
+    build_engine.py --tu overwrites a module's results with a partial set."""
+    man = man or manifest()
+    out = {}
+    for mod in man['modules']:
+        want = {tu_obj(t) for t in man['translation_units'] if mod in t['modules']}
+        have = {r['obj'] for r in status.get(mod, {}).get('results', [])}
+        out[mod] = want <= have
+    return out
+
+
+# ------------------------------------------------------------------------------------------------
+# C++ source scopes
+
+@functools.lru_cache(maxsize=16)
+def sanitized(text):
+    """Comments, string/char literals and preprocessor lines blanked (offsets preserved)."""
+    out = list(text)
+    i, n = 0, len(text)
+    line_start = True
+    while i < n:
+        c = text[i]
+        if line_start:
+            j = i
+            while j < n and text[j] in ' \t':
+                j += 1
+            if j < n and text[j] == '#':
+                # directive incl. backslash continuations
+                k = j
+                while k < n:
+                    if text[k] == '\n' and not (k > 0 and text[k - 1] == '\\') and not (
+                            k > 1 and text[k - 1] == '\r' and text[k - 2] == '\\'):
+                        break
+                    k += 1
+                for q in range(j, k):
+                    if out[q] not in '\r\n':
+                        out[q] = ' '
+                i = k
+                continue
+        line_start = False
+        if c == '\n':
+            line_start = True
+            i += 1
+        elif text.startswith('//', i):
+            k = text.find('\n', i)
+            k = n if k < 0 else k
+            for q in range(i, k):
+                out[q] = ' '
+            i = k
+        elif text.startswith('/*', i):
+            k = text.find('*/', i + 2)
+            k = n if k < 0 else k + 2
+            for q in range(i, k):
+                if out[q] not in '\r\n':
+                    out[q] = ' '
+            i = k
+        elif c in '"\'':
+            k = i + 1
+            while k < n and text[k] != c and text[k] != '\n':
+                k += 2 if text[k] == '\\' else 1
+            k = min(k + 1, n)
+            for q in range(i + 1, k - 1):
+                out[q] = ' '
+            i = k
+        else:
+            i += 1
+    return ''.join(out)
+
+
+def _match(s, i, o, c):
+    depth = 0
+    for k in range(i, len(s)):
+        if s[k] == o:
+            depth += 1
+        elif s[k] == c:
+            depth -= 1
+            if depth == 0:
+                return k
+    return -1
+
+
+def _params(full):
+    """Top-level parameter count of an undecorated signature ('...Foo(int,char *)const')."""
+    i = full.rfind(')')
+    if i < 0:
+        return None
+    depth, j = 0, i
+    while j >= 0:
+        depth += full[j] == ')'
+        depth -= full[j] == '('
+        if depth == 0:
+            break
+        j -= 1
+    inner = full[j + 1:i].strip()
+    if inner in ('', 'void'):
+        return 0
+    d, n = 0, 1
+    for ch in inner:
+        d += ch in '<('
+        d -= ch in '>)'
+        n += ch == ',' and d == 0
+    return n
+
+
+def _arg_count(s, lo, hi):
+    inner = s[lo + 1:hi].strip()
+    if inner in ('', 'void'):
+        return 0
+    d, n = 0, 1
+    for ch in inner:
+        d += ch in '<('
+        d -= ch in '>)'
+        n += ch == ',' and d == 0
+    return n
+
+
+def function_spans(text, sym):
+    """[(lo, hi)] of the braced body of each definition of decorated symbol SYM in TEXT (C++)."""
+    qual = undecorate(sym, True)
+    full = undecorate(sym)
+    if qual == sym:                                   # not a decorated name: plain C identifier
+        qual = sym.lstrip('_')
+    parts = [p for p in re.split(r'\s*::\s*', qual) if p]
+    if not parts:
+        return []
+    pat = r'\s*::\s*'.join(re.escape(p) for p in parts)
+    lead = r'(?<![\w~:.>])' if len(parts) == 1 else r'(?<![\w:])'
+    s = sanitized(text)
+    want = _params(full) if full != sym else None
+    out = []
+    for m in re.finditer(lead + pat + r'\s*\(', s):
+        po = m.end() - 1
+        pc = _match(s, po, '(', ')')
+        if pc < 0:
+            continue
+        k = pc + 1
+        # trailing qualifiers / exception spec / constructor initializer list
+        while True:
+            while k < len(s) and s[k].isspace():
+                k += 1
+            mm = re.match(r'const\b|throw\s*\(', s[k:])
+            if mm:
+                if mm.group(0).startswith('throw'):
+                    k = _match(s, k + mm.end() - 1, '(', ')') + 1
+                else:
+                    k += mm.end()
+                continue
+            break
+        if k < len(s) and s[k] == ':' and not s.startswith('::', k):
+            d = 0
+            while k < len(s):
+                if s[k] in '(':
+                    d += 1
+                elif s[k] == ')':
+                    d -= 1
+                elif s[k] == '{' and d == 0:
+                    break
+                elif s[k] == ';' and d == 0:
+                    k = -1
+                    break
+                k += 1
+        if k < 0 or k >= len(s) or s[k] != '{':
+            continue
+        if want is not None and _arg_count(s, po, pc) != want:
+            continue
+        hi = _match(s, k, '{', '}')
+        if hi > 0:
+            out.append((k, hi + 1))
+    return out
+
+
+def body_span(text, sym):
+    spans = function_spans(text, sym)
+    if len(spans) != 1:
+        raise ValueError('%d definitions of %s found in the TU text; use a JSON TU patch' % (len(spans), sym))
+    return spans[0]
+
+
+def fragment(path):
+    """A candidate body file: exactly one braced body (latin-1 text, no signature)."""
+    text = Path(path).read_bytes().decode('latin-1')
+    s = sanitized(text)
+    if not s.strip().startswith('{'):
+        raise ValueError('Candidate %s must be one braced function body; the signature stays in its TU' % path)
+    lo = s.index('{')
+    hi = _match(s, lo, '{', '}')
+    if hi < 0 or s[hi + 1:].strip():
+        raise ValueError('Expected exactly one braced body in %s' % path)
+    return text[lo:hi + 1]
+
+
+FORBIDDEN = re.compile(r'\b(?:__asm|_asm|asm|volatile|__declspec|__pragma|_Pragma)\b|#\s*pragma\b')
+
+
+def forbidden_tokens(text):
+    """Invented asm / volatile / pragma / declspec tokens (counted on comment-free text)."""
+    plain = re.sub(r'//[^\n]*|/\*.*?\*/', ' ', re.sub(r'\\\r?\n', '', text), flags=re.S)
+    return [m.group(0) for m in FORBIDDEN.finditer(plain)]
+
+
+def acceptance_syntax_body(body):
+    plain = re.sub(r'//[^\n]*|/\*.*?\*/', ' ', re.sub(r'\\\r?\n', '', body), flags=re.S)
+    if '#' in plain or forbidden_tokens(body):
+        raise ValueError('Candidate bodies may not contain preprocessor directives or invented asm/volatile/'
+                         'pragma/declspec: %s' % (forbidden_tokens(body) or ['#'])[:5])
+
+
+def acceptance_syntax_patch(edits):
+    """A patch may restructure (includes, declarations), but may not introduce asm/volatile/pragma tokens."""
+    for e in edits:
+        added = len(forbidden_tokens(e['new'])) - len(forbidden_tokens(e['old']))
+        if added > 0:
+            raise ValueError('Patch introduces asm/volatile/pragma/declspec tokens: %s' % forbidden_tokens(e['new'])[:5])
+
+
+# ------------------------------------------------------------------------------------------------
+# includes (private-header rule)
+
+INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^>"]+)[>"]', re.M)
+
+
+def include_closure(root, src, incdirs, cache=None):
+    """Files under ROOT reachable through #include from SRC (resolution: including file's directory for
+    "..." includes, then the include directories in order). Files outside ROOT are not followed."""
+    root = Path(root).resolve()
+    seen, todo = set(), [Path(src).resolve()]
+    while todo:
+        p = todo.pop()
+        if p in seen:
+            continue
+        seen.add(p)
+        try:
+            text = p.read_text(encoding='latin-1')
+        except OSError:
+            continue
+        for kind, name in INCLUDE.findall(text):
+            cands = ([p.parent] if kind == '"' else []) + [Path(d) for d in incdirs]
+            for d in cands:
+                q = (d / name)
+                if q.is_file():
+                    q = q.resolve()
+                    try:
+                        q.relative_to(root)
+                    except ValueError:
+                        break
+                    todo.append(q)
+                    break
+    return {q.relative_to(root).as_posix() for q in seen if _under(q, root)}
+
+
+def _under(p, root):
+    try:
+        p.relative_to(root)
+        return True
+    except ValueError:
+        return False
+
+
+def tu_include_dirs(root, man, tu):
+    root = Path(root)
+    dirs = [root / d for d in man['include_dirs']]
+    dirs += [root / 'build' / 'seeded' / u for u in tu.get('seeded_includes', [])]
+    if tu.get('seeded'):
+        dirs = [root / 'build' / 'seeded' / tu['seeded']] + dirs
+    return dirs
+
+
+def closures(root, man):
+    root = Path(root)
+    return {tu_key(t): include_closure(root, root / tu_text_path(t), tu_include_dirs(root, man, t))
+            for t in man['translation_units']}
+
+
+def private_files(root, man, tu):
+    """Files of the scratch tree included by TU and by no other TU (its source + private headers)."""
+    cl = closures(root, man)
+    mine = cl[tu_key(tu)]
+    others = set().union(*[v for k, v in cl.items() if k != tu_key(tu)])
+    return {f for f in mine if f not in others}
+
+
+# ------------------------------------------------------------------------------------------------
+# candidates
+
+def load_patch(path):
+    p = read_json(path)
+    if not isinstance(p.get('edits'), list) or not p['edits']:
+        raise ValueError('Empty TU patch')
+    for e in p['edits']:
+        if not all(isinstance(e.get(k), str) for k in ('file', 'old', 'new')):
+            raise ValueError('Each patch edit needs file/old/new strings (and base_sha256)')
+    return p
+
+
+def apply_patch(root, man, tu, patch):
+    """Apply a one-TU replacement patch to scratch ROOT: every edited file must be the TU's text or a
+    private header; each file's base_sha256 must identify the current text; each 'old' occurs once.
+    Returns {relpath: new bytes}."""
+    root = Path(root)
+    if patch.get('tu') and find_tu(man, patch['tu']) is not tu:
+        raise ValueError('Patch names TU %s, not the owning TU %s' % (patch['tu'], tu_key(tu)))
+    private = private_files(root, man, tu)
+    texts = {}
+    for e in patch['edits']:
+        rel = e['file'].replace('\\', '/')
+        if rel not in private:
+            raise ValueError('Patch edits %s, which is not the TU text or a header private to %s '
+                             '(shared/cross-TU edits need a reviewed gate extension)' % (rel, tu_key(tu)))
+        if rel not in texts:
+            data = (root / rel).read_bytes()
+            want = e.get('base_sha256')
+            if want != sha(data):
+                raise ValueError('Patch base_sha256 of %s does not identify the current text (%s)' % (rel, sha(data)))
+            texts[rel] = data.decode('latin-1')
+        if not e['old'] or texts[rel].count(e['old']) != 1:
+            raise ValueError('Patch old text must occur exactly once in %s' % rel)
+        texts[rel] = texts[rel].replace(e['old'], e['new'], 1)
+    return {rel: t.encode('latin-1') for rel, t in texts.items()}
+
+
+def locate_body(root, man, tu, sym):
+    """(relpath, lo, hi) of SYM's braced body: the TU text first, then its private headers."""
+    root = Path(root)
+    main = tu_text_path(tu)
+    text = (root / main).read_bytes().decode('latin-1')
+    spans = function_spans(text, sym)
+    if len(spans) == 1:
+        return main, spans[0][0], spans[0][1]
+    found = []
+    if not spans:
+        for rel in sorted(private_files(root, man, tu) - {main}):
+            t = (root / rel).read_bytes().decode('latin-1')
+            found += [(rel, lo, hi) for lo, hi in function_spans(t, sym)]
+    if len(found) == 1:
+        return found[0]
+    raise ValueError('%d definitions of %s found (TU text and private headers); use a JSON TU patch'
+                     % (len(spans) or len(found), sym))
+
+
+def overlay_body(root, man, tu, sym, body):
+    rel, lo, hi = locate_body(root, man, tu, sym)
+    text = (Path(root) / rel).read_bytes().decode('latin-1')
+    return {rel: (text[:lo] + body + text[hi:]).encode('latin-1')}

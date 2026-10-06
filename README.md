@@ -31,3 +31,20 @@ python scripts/atlas.py            # analysis/atlas.json, docs/atlas.md (reconst
 
 `scripts/mktree.py make --series b2_21` materialises pristine source + patches into `build/src/b2_21`;
 `scripts/build.py` builds one project/configuration with a chosen historical toolchain.
+
+## Agent workflow
+
+Parallel function-level work on the engine reconstruction ("many cheap agents, one strict gate";
+contract: [`AGENTS.md`](AGENTS.md), design: [`docs/agent_workflow.md`](docs/agent_workflow.md)):
+
+```
+python scripts/agent/context.py HNode::Load --body --diff --seed   # function-sized context packet
+python scripts/agent/search.py HNode::Load candidates/me/a.cpp candidates/me/b.cpp   # scratch only
+python scripts/agent/promote.py HNode::Load candidates/me/a.cpp --verify-only        # strict gate
+python scripts/agent/promote.py --recover                            # after an interrupted promotion
+python scripts/agent/test_agent_tools.py [--fast]                     # self-test (scratch only)
+```
+
+Searches build private scratch copies of the engine tree (both Server.dll and Client.exe, full-module
+engverify verification); only `promote.py` publishes, under one lock, with a rollback journal.
+`candidates/` and `experiments/` (history) are git-ignored.
