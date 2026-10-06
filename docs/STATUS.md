@@ -82,7 +82,7 @@ operand is counted by reason in `compare.json` (`functions.reasons`).
 | target | state | strict | effective (masked bytes only) |
 |---|---|---|---|
 | CRes 2.1 / NM | EXACT_EXCEPT_TIMESTAMP | - | - |
-| CShell 2.1 / NM | NEAR_MATCH | 96.09 % / 96.18 % | 99.30 % / 99.32 % |
+| CShell 2.1 / NM | NEAR_MATCH | 97.71 % / 97.76 % (with reconstructed LTGUIMgr) | 99.72 % / 99.73 % |
 | Object 2.1 / NM | PARTIAL | 87.46 % / 84.38 % | 95.56 % / 94.57 % |
 | Blood2Sv 2.1 / B2NmSrv NM | PARTIAL | 88.73 % / 83.84 % | 97.19 % / 93.60 % |
 
@@ -97,14 +97,41 @@ Reconstruction changes enter `recon/patches/<series>/` only through `scripts/gat
 at least one must be gained, and a second clean build must reproduce all objects and images
 (timestamps aside). Then `scripts/measure.py` refreshes `analysis/match_status.json`.
 
+## Source-available modules: further progress
+- LTGUIMgr: reconstructed source `recon/ltguimgr/` (14 TUs) reproduces the released `LTGUIMgr.lib`
+  for 225/232 code COMDATs (RTM back end; 222 with SP3), all data/.drectve sections identical; the
+  shipping revision (one CoolFont source difference + the recovered Dynarray.h) is linked into CShell
+  by `measure.py`: CShell 2.1 strict 97.71 %, NM 97.76 %. Some LTGUIMgr functions reproduce only
+  with RTM's back end and others only with SP3's -- further evidence for an unavailable intermediate
+  `c2.exe`.
+- BareList: NOLF 1.003's official `Shared/BareList.cpp` compiles to Blood II's `BareList.lib`
+  exactly (verified sibling source; referenced from `assets/external`, not redistributed).
+
+## Engine phase (no-source runtime)
+- Per-function evidence map: `scripts/engine_inventory.py` (10,357 functions; boundaries validated on
+  CShell/Object; CRT/MFC/StdLith identification; names with evidence; unique cross-build identity;
+  Shogo 2.2 debug server.dll source-file attribution; subsystem roles).
+- Reconstruction atlas: `scripts/atlas.py` -> `docs/atlas.md` (generated): coverage kinds kept
+  separate and a partition by best implementation guidance (GOALS addendum). Runtime first-party
+  code 1.07 MB; at the time of writing: original symbols recovered 13 %, named (>= medium) 18 %,
+  translation unit recovered 24 % (any confidence), near-binary ancestry in older snapshots 92 %,
+  currently unresolved 72 %.
+- Pilot: `recon/engine/DE/win/bindmgr.cpp` reconstructed from a Jupiter seed back-evolved to LT1:
+  4 functions EXACT_MATCH under strict engine verification (`scripts/engverify.py`), which also
+  pinned **Server.dll = /O1** and identified the error-reporting functions; that made every
+  `RETURN_ERROR` site name its enclosing function (`scripts/errnames.py`: Server 148, Client 318
+  single-name functions).
+- Sibling pass (Ozymandias, KISS, Sanity, TNN, Jupiter derivatives, pylt): measured; no material
+  reduction of the unresolved remainder (`docs/sibling_pass.md`).
+- In progress: Server.dll subsystem/TU closure campaign (`recon/engine/LOG.md`).
+
 ## Next steps
-1. Obtain link 5.10.7287 and the matching `c2.exe`; re-run `scripts/measure.py` over the compiler
-   matrix.
-2. Reconstruct the shipping LTGUIMgr objects (LIBRARY_ONLY, 4.8 KB) — check sibling SDK sources first.
-3. Close Object/Server residuals; then aim for byte-identical files (timestamps aside).
-4. Demo configurations vs the Blood II demo; 1.0/2.0 as differential evidence.
-5. Engine: catalogue sibling-source coverage (Shogo, LithTech SDKs) per engine module before any
-   decompilation.
+1. Server.dll TU closure (largest evidence density, flags pinned), then the same source with
+   Client.exe's speed flags (Client.exe contains the local server), then the client manager.
+2. Keep hunting the SP3 pre-release toolchain (link 5.10.7287 + its `c2.exe`); re-run
+   `measure.py` / `build_engine.py` over any new back end.
+3. Close the remaining source-module residuals (Object/server CRT-MFC revision skew).
+4. Renderers last (largest, least evidence, most platform plumbing).
 
 ## Known tool limitations
 - Function matching proves instruction bytes modulo relocations and rel32 targets; it does not yet
