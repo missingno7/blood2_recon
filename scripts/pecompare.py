@@ -240,15 +240,22 @@ def _sites(img, rva, size, md):
     out = []
     data = img.get(rva, size)
     offs = [r - rva for r in img.relocs if rva <= r <= rva + size - 4] if img.relocs else _pseudo_relocs(img, rva, data)
+    covered = set()
     for k in offs:
         out.append((k, (struct.unpack_from('<I', data, k)[0] - img.base) & 0xFFFFFFFF, 'abs'))
+        covered.update(range(k, k + 4))
     try:
         for insn in md.disasm(data, rva):
             b = insn.bytes
+            o = insn.address - rva
+            # linear sweep also walks jump tables embedded after the code: ignore "instructions"
+            # overlapping relocated dwords (they are table data, not branches)
+            if any(x in covered for x in range(o, o + insn.size)):
+                continue
             if (b[0] in (0xE8, 0xE9) and insn.size == 5) or (b[0] == 0x0F and 0x80 <= b[1] <= 0x8F and insn.size == 6):
                 tgt = (insn.address + insn.size + struct.unpack_from('<i', b, insn.size - 4)[0]) & 0xFFFFFFFF
                 if not (rva <= tgt < rva + size):
-                    out.append((insn.address - rva + insn.size - 4, tgt, 'rel32'))
+                    out.append((o + insn.size - 4, tgt, 'rel32'))
     except Exception:
         pass
     return sorted(out)
@@ -277,11 +284,13 @@ def verify_targets(orig, new, res, mapfile):
     for name, obj, rn, ro, size, cls in res:
         if ro is None:
             continue
-        sn, so = _sites(new, rn, size, md), _sites(orig, ro, size, md)
-        if [(k, kind) for k, _, kind in sn] != [(k, kind) for k, _, kind in so]:
-            pending[rn] = ('EFFECTIVE_MATCH', len(sn), len(sn), []); continue
+        sn = _sites(new, rn, size, md)
+        so = {k: (to, kind) for k, to, kind in _sites(orig, ro, size, md)}
         unver, refs = 0, []
-        for (k, tn, kind), (_, to, _) in zip(sn, so):
+        for k, tn, kind in sn:
+            if k not in so or so[k][1] != kind:
+                unver += 1; continue           # no corresponding address operand in the original
+            to = so[k][0]
             if tn in iat_n or to in iat_o:
                 unver += iat_n.get(tn) != iat_o.get(to) or tn not in iat_n
                 continue
@@ -299,6 +308,8 @@ def verify_targets(orig, new, res, mapfile):
             else:
                 refs.append((s_rva, tn, to, off))
                 data_pairs[s_rva].add(to - off)
+        nk = {k for k, _, _ in sn}
+        unver += sum(1 for k, (_, kind) in so.items() if kind == 'abs' and k not in nk)
         pending[rn] = ('?', len(sn), unver, refs)
     base_owner = collections.Counter(next(iter(v)) for v in data_pairs.values() if len(v) == 1)
     good_data = {s for s, v in data_pairs.items() if len(v) == 1 and base_owner[next(iter(v))] == 1}
