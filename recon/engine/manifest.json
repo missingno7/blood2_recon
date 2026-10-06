@@ -3457,7 +3457,8 @@
      "?GetObjectClassName@SMoveAbstract@@UAEPADPAVDObject@@@Z": "0x5d840",
      "?FullMoveObject@@YAXPAVCServerMgr@@PAVDObject@@PAV?$_CVector@M@@K@Z": "0x5d860",
      "?SetObjectChangeFlags@SMoveAbstract@@UAEXPAVDObject@@K@Z": "0x5d490",
-     "?MoveAttachments@SMoveAbstract@@UAEXPAUMoveState@@@Z": "0x5d660"
+     "?MoveAttachments@SMoveAbstract@@UAEXPAUMoveState@@@Z": "0x5d660",
+     "?IsServer@SMoveAbstract@@UAEHXZ": "0x6bdc0"
     }
    },
    "notes": "Managers seeded unit (base AVP2-Reconstructed src/server/smoveabstract.cpp, back-evolved to LT1). Server.dll 0x28be6..0x28e5e all EXACT (12 vtable methods + FullMoveObject; header COMDAT copies SetObjectChangeFlags 0x1f0ad and _CVector<float>::MagSqr 0x15aaa identical). The SLMessageHelper functions 0x28a96..0x28be5 before it are another TU (not reconstructed). TU context: impl_common.h (ours) puts MoveAttachments' x-add operand order right for Server.dll (window ~50..160 extra declarations); Client.exe needs the opposite order (residue: the server and client builds of the original had different header contexts). Client IsServer is folded at 0x6bdc0 with another return-1 body (ambiguous)."
