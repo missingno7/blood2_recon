@@ -35,7 +35,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 ANCESTRY_ORDER = ['b1.0', 'sdk24.2a', 'shogo_demo2.1', 'b2_demo', 'b2.0']   # oldest first
 GOOD = ('high', 'medium')
 LIBNAMES = ('first_party_library',)
-LOW_PRIORITY = ('Blood2.exe', 'Blood2.exe (NM)', 'Launch.dll', 'AutoRun.exe')
+# softsnd.dll: Blood II 2.x Client.exe imports mss32.dll (Miles) directly and never loads it (no
+# 'softsnd'/'SoundDLLSetup' reference); it ships as an unchanged 1.0 leftover -- not 2.1 runtime code.
+LOW_PRIORITY = ('Blood2.exe', 'Blood2.exe (NM)', 'Launch.dll', 'AutoRun.exe', 'softsnd.dll')
 
 
 def conf_ok(c):
@@ -63,12 +65,13 @@ def side_inputs():
         for m, r in json.load(open(p)).items():
             for rva, c in ((r or {}).get('functions') or {}).items():
                 err[(m, int(rva, 16))] = c
-    p = os.path.join(ROOT, 'analysis', 'engine_recon_status.json')
-    if os.path.exists(p):
-        for m, r in json.load(open(p)).items():
-            for x in r['results']:
-                if x.get('rva'):
-                    rec[(m, int(x['rva'], 16))] = (x['status'], x['obj'], x['func'])
+    for name in ('engine_recon_status.json', 'drivers_recon_status.json'):
+        p = os.path.join(ROOT, 'analysis', name)
+        if os.path.exists(p):
+            for m, r in json.load(open(p)).items():
+                for x in r.get('results', []):
+                    if x.get('rva'):
+                        rec[(m, int(x['rva'], 16))] = (x['status'], x['obj'], x['func'])
     return err, rec
 
 
