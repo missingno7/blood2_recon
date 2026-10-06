@@ -31,7 +31,9 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   → the original linker is **link.exe 5.10.7287**. Known builds: 5.00.7022 (RTM), 5.02.7132 (SP1/SP2,
   no Rich), 5.10.7168 (PSDK 11/97, no Rich), 5.010.7255 (CE beta1, no Rich), **5.10.7287 (target)**,
   5.10.7303 (SP3), 5.011.7351 (CE 2.0). Not found on any VS97/SP/MSDN/PSDK/CE medium searched
-  (`docs/toolchain_acquisition_log.md`). **[HYPOTHESIS]** an SP3 pre-release (≈Oct 1997) — which would
+  (`docs/toolchain_acquisition_log.md`; ~640 archive.org software items listed in the "Hunt 7287" pass:
+  MSDN 1997-99, PSDK/DDK, NT5 betas (c2 11.00.7156 = SP2-like, link 5.00.7168), CE toolkits
+  (link 5.02.7188), VS97/VS6, Fortran, Intel CDs). **[HYPOTHESIS]** an SP3 pre-release (≈Oct 1997) — which would
   also explain the SP3-adjacent compiler back end. Required for byte-exact import tables, Rich
   header (build number and entry order: 7303 emits the Cvtres entry first regardless of input order)
   and layout.
@@ -82,8 +84,14 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   d3d.ren 3,364 vs 3,622 pushes (Server.dll: 0 vs 8,820). VC5 does not emit `add esp, -N`.
 - **[EVIDENCE]** Their Rich headers contain only Unmarked objects + Linker510 7287 + Cvtres 1668: a
   compiler without `@comp.id`, linked with the same Microsoft linker.
-- **[HYPOTHESIS]** the Intel C/C++ Compiler (VC5 plug-in, 2.4/3.0 era), known for these idioms.
-  Renderer matching would need it; added to the toolchain hunt. The engine/game modules remain VC5.
+- **[EVIDENCE]** further Intel idioms: `lea esi,[esi+0]` padding (8D B4 26 00 00 00 00) d3d.ren 123,
+  soft.ren 125, Client/Server 0; `push edi,esi,ebp,ebx` prologues / `pop ebx,ebp,esi,edi` epilogues
+  ~50/~100 vs ~0. Intel C/C++ Compiler **2.4 (P98012, binaries 1998-01-13)** obtained from the Intel
+  Developers Insight CD (Aug 1998), statically unpacked, `scripts/env/intel_cc_2.4.cmd` (uses the
+  msvc5_sp3 headers/libs/link; `-Qvc5`): its output reproduces the d3d.ren call shape exactly
+  (`add esp,-0Ch`, `mov [esp+N]` argument stores, `call [reg+N]`), its objects carry no `@comp.id`
+  (= "Unmarked"). **[HYPOTHESIS, strong]** renderers = Intel C/C++; **[OPEN]** 2.4 vs 3.0 (late 1998;
+  not obtained) -- decide by matching real renderer functions. Engine/game modules remain VC5.
 
 ### Rich-header semantics (measured)
 - **[EVIDENCE]** The `Linker510` entry is not "the linker" in general: it is the linker-generated

@@ -62,3 +62,58 @@ c2.exe from VB5 SP3 payload (11.00.7182) is not a VC back end: it exits without 
 * VS97 SP1 standalone (SP2 contents obtained via the tech-preview CD; KB says SP1 and SP2 share link 5.02.7132). Not on archive.org / developr mirror.
 * A VC5 "Processor Pack" does not exist for x86 (only VC6 PP; archive.org item `vcpp5` holds VC6 PP + SP5 - not fetched, irrelevant to VC5).
 * link.exe 5.10.7287 / matching c2 (see above). Searched: VS97 Pro/Enterprise/Select discs, SP2 (tech preview CD), SP3 CD/web/MSDN, VB5 SP3, Platform SDK Nov 1997, MSDN Aug/Oct 1997, Jan 1998 Win32 SDK, Jul/Oct 1998 and 1999 dev-platform discs (listings), Win32/Platform SDK Apr/Jun 1999 (listings), CE toolkits (beta1, v2.0, VC6 CE), ftp.microsoft.com/developr mirror.
+
+## Hunt 7287 (2026-10-06): targeted search for link 5.10.7287 / unreleased VC5 back end, and the renderer compiler
+
+Provenance: `C:\tools\provenance\blood2_hunt7287.provenance.json` (hashes of every extracted file); downloads in `C:\tools\download\hunt7287\`
+(single files pulled out of archive.org ISOs over HTTP, small zips/7z; nothing installed; no downloaded installer was executed, only the extracted compilers).
+Method: archive.org advanced-search enumeration of ~670 software items (MSDN 1997-99, Platform SDK/DDK, VS97/VS6, CE, NT5 betas,
+BEP volumes, DirectX SDKs, Intel CDs) and listing of every ISO/ZIP via `view_archive` for `link.exe|c2.exe|c1xx.dll` (also `.ex_/.dl_` forms).
+Limit: tools hidden inside InstallShield/Wise CABs, `.7z`/`.rar`-packed items and raw `.BIN` images were not listed.
+
+### A. link 5.10.7287 / c2 between 7153 and 7303 - NOT FOUND
+New compiler/linker builds that were found (all measured; none is 7287):
+
+| source (archive.org item / file) | c1 | c1xx | c2 | link | cvtres |
+|---|---|---|---|---|---|
+| `cairo5.00.1592.1` (NT 5.0 beta 1 build 1592) `I386\MSTOOLS` (also items `5.00.1592.1-workstation`, `windows_nt_5.0_i_guess`, ...) | 11.00.7156 | 11.00.7156 (1997-07-05) | **11.00.7156** (1997-06-06) | 5.00.7168 (1997-07-04, sha 858a26bd0c18..) | 5.00.1591.1 |
+| `cairo5.00.1691.1` (NT 5.0 beta 1 build 1691, 1997-10-23) `I386\MSTOOLS` (also `5.00.1691.1-x-86fre-client-...`) | 11.00.7156 | 11.00.7156 (1997-10-22) | 11.00.7156 | 5.00.7168 (1997-10-19, sha aa43191f503e..) | 5.00.1687.1 |
+| `msvcceu.100` (Visual C++ for Windows CE 1.0) `wcedev\VC\BIN` | - | - | - | **5.02.7188** (1997-07-08) | 4.00 |
+| `wincetoolkits` (CE toolkits for VC5/VB5/VJ1.1) `VCCE\VC\BIN` | - | - | - | 5.011.7351 (= known CE 2.0) | 5.00.1720.1 |
+| `ms-wince30-studio-beta1/2` `WCE\wce200\BIN`, `COMMON\VCCE\BIN` | RTM / VC6 12.00.8168 | RTM / VC6 | RTM 11.00 / VC6 | 5.011.7351 / VC6 6.00.8168 | 5.00.1720.1 |
+| `vc-tech-pre` (Dec-1997 BETA VC++ Technology Preview, Japanese) `VSSP2\{ENU,DEU,JPN}\VC\BIN` | 7113 | 7149 | 7153 | 5.02.7132 | (DEU c1 599824 B / c2 636688 B / link 399872 B are localised variants of the same builds) |
+| `vc-5.0-ent-japanese-beta` (VS97ENT3.iso) | RTM | RTM | RTM | 5.00.7022 | 4.00 |
+| `101890` (MS Select Feb 1998, VS97 SP3 EN/FR/JA/ES; raw .mdf, 2448-byte sectors converted to ISO) | 7113 | 7303 | 7303 | 5.10.7303 | 5.00.1668.1 |
+| `cvf-61-alpha-pro` DVF-X86-50B/C/D.exe (DIGITAL Visual Fortran 5.0 updates) | EZPatch binary patches of DF\Bin, no linker | | | | |
+| `DEC_VisualFortran-6` (DVF 6.01) `X86\VC\BIN` | VC6 | | | 6.00.8168 | 5.00.1720.1 |
+
+Measured effect of the new back end (`build.py object Release --tc msvc5_cc_nt5_<n> --link-tc msvc5_sp3`, then `pecompare.py ... | grep functions`):
+- **c1xx/c2 11.00.7156 (NT5 beta; builds 1592 and 1691 give byte-identical Object.lto)**: located **94.42 %**, strict FUNCTION_MATCH **85.79 %**
+  (EXACT 17 968 B, UNMATCHED 40 720 B) vs SP3 95.56 % / 87.46 % and SP2 (7153) 94.06 %. 7156 behaves like SP2 (worse than SP3); it is not the missing back end.
+- link 5.00.7168 from NT5 1592/1691 (`--link-tc msvc5_link_nt5_<n>`, CShell Release): PE linker version 5.10, **no Rich header** (same as the PSDK 7168 link). Not useful.
+Env scripts: `scripts/env/msvc5_cc_nt5_{1592,1691}.cmd`, `scripts/env/msvc5_link_nt5_{1592,1691}.cmd`; trees `C:\tools\msvc5_cc_nt5_*`, `C:\tools\msvc5_link_nt5_*`.
+Link-build list is now: 7022, 7132, 7168 (PSDK 8/97; NT5 beta rebuilds 7/97 and 10/97 carry the same number), 7188 (VC for CE 1.0, 7/97), 7255 (CE 2.0 beta1), **7287 (target)**, 7303 (SP3), 7351 (CE 2.0).
+Build numbers are not date-monotonic across branches (7188 is dated 1997-07-08, 7168 1997-08-24), so the "7287 = late Oct 1997" estimate in `online_projects_survey.md` B.4 is weak.
+
+Checked, no new VC5 back end/linker (only the known RTM/SP2/SP3/PSDK/CE builds, or VC6): ~640 items incl. MSDN Oct/Nov/Dec-1997, Jan/Jun/Jul/Oct-1998 and 1999 development-platform discs, NT5 builds 1515-2195
+(only 1592 and 1691 carry `MSTOOLS`), Win98/NT5-beta2 DDKs, DirectX 5.0/5.2a/5.1 beta/6.0/6.1 SDKs, Beta Evaluation Program vols 4-43 (scan partly incomplete), VS6 beta/RC/Enterprise discs, Fortran PowerStation 4.0, DVF 6.01, CVF 6.5.
+Not covered: DVF 5.0 original media (not on archive.org), `.7z/.rar` items (NT 4.0 DDK 1/1997, Win95 DDK 7/98, CE 2.0 technical information beta CD `Disc01.rar`), raw `.BIN` Intel CDs of Nov 1998, some BEP volumes with very large listings.
+Remaining leads for 7287: BEP multi-ISO items not fully listed; `7z`/`rar` MSDN items; NT 4.0 SP4-era DDK/SDK; a VS97 SP3 beta is not on archive.org. Intel's ICL 2.4 does not ship link.exe (its `xilink.exe` is only a driver for Microsoft's link.exe).
+
+### B. The renderers (d3d.ren / soft.ren) were compiled with the Intel C/C++ Compiler - tool obtained
+Evidence (`.text` byte counts, `assets/b2.1`): `lea esi,[esi+0]` padding (8D B4 26 00 00 00 00) d3d.ren 123 / soft.ren 125 / Client.exe 0 / Server.dll 0;
+prologue `push edi,esi,ebp,ebx` (57 56 55 53) 50 / 48 / 1 / 0; epilogue `pop ebx,ebp,esi,edi` 106 / 70 / 9 / 0; `add esp,-12/-16/-24` (83 C4 F4/F0/E8) 235 / 62 / 52 in d3d.ren.
+All of these are what Intel C/C++ Compiler 2.4 emits (test below); none is MSVC code generation.
+- Item: archive.org `Intel_Developers_Insight_CD-ROM_Tools_and_Motherboards_August_1998` (also `intel-developer-insight-august-1998-1` disc 3, `intel-developers-insight-05-99` `support/perfor~1/c/icc98012.exe`),
+  file `DESIGN/PERFTOOL/ICL24/EXES/ICC98012.EXE` (5 520 406 B, sha256 510e2f2584c78371..., original Intel CD rip) = **Intel C/C++ Compiler 2.4 P98012** (plug-in for Visual C++ 4.x/5.0; binaries dated 1998-01-13;
+  `icl.exe`, `mcpcom.exe` 4 218 368 B, `xilink.exe` (driver for Microsoft link.exe, "2.4 Beta B97101"), `xicl.exe`, `profmerge`, `proforder`, `libirc*.lib`, `libm*.lib`, `mmintrin.h`, docs). No trial limit.
+  Packaging: InstallShield-3 single-exe. Unpacked **statically** (the installer was NOT executed): overlay records at 0xCC00; 2.8 MB IS3 `Z` archive (sig 8C655D13); members are consecutive PKWARE-DCL streams from 0xFF; plain directory at the end.
+  Script + DCL decoder: `C:\tools\intel_cc_2.4_icc98012\tools\{unpack_icc98012.py,blast.py}`. Tree `C:\tools\intel_cc_2.4_icc98012\{bin,include,lib,doc,samples}`; env script `scripts/env/intel_cc_2.4.cmd`
+  (Intel bin first, falls back to `msvc5_sp3` for headers/libs/link.exe/rc; use Intel option `-Qvc5` for VC5 header compatibility, `_MSC_VER=1100`).
+- Also fetched: `intel-developers-insight-05-99` / `Intel_Technologies_Developers_Insight_CD-ROM_May_1999` `design/perftool/icl/compeval.exe` = **Intel C/C++ Compiler 4.0 update 99100 TRIAL** (14-day, registry + date-window trial code,
+  "current time is not within the trial period"). Statically extracted (i5comp) to `C:\tools\intel_cc_4.0_trial99100`; **not run** (registry writes; expired). Contains `mcpcom.exe` (1999-04-10), `icl.exe`, `xilink*.exe`.
+- Test (`C:\tools\intel_test\t2.c`, `icl /nologo /G5 /O2 /c`; ICL 2.4 P98012 runs on Win11): a `__stdcall` call through a COM vtable compiles to
+  `add esp,0F4h ; mov edx,1Bh ; mov ecx,1 ; mov [esp+4],edx ; mov [esp+8],ecx ; mov edx,[eax] ; mov [esp],eax ; mov edx,[edx+58h] ; call edx` (i.e. `add esp,-12`, arguments stored with `mov [esp+N],reg`, no pushes) -
+  the same shape as the d3d.ren sequences `83 C4 F4 ... C7 44 24 08 .. C7 44 24 04 .. 89 04 24 FF 52 58`. A cdecl call (`t1.c`) shows the preallocated frame `sub esp,2Ch ... mov [esp+N]`, prologue `push edi/esi/ebp/ebx`,
+  epilogue `add esp / pop ebx,ebp,esi,edi / ret` and padding `lea esi,[esi+0]` (8D B4 26 00 00 00 00). The object has a `.comment` section and no `@comp.id` (-> "Unmarked" objects in the Rich header, as observed).
+- Open: ICL versions 2.4 (P97xxx..P98012, Jan 1998), 3.0 (late 1998), 4.0 (Apr 1999 trial) exist; d3d.ren of b1.0 (Nov 1998) probably used 2.4 or 3.0 - compare real instruction idioms against 2.4 output before adopting a version.
