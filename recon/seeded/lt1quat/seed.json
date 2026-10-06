@@ -1,0 +1,11 @@
+{
+ "name": "lt1quat",
+ "base_repo": "assets/external/gh_nolf_osgcc",
+ "base_commit": "dfbe22fb4cc01bf7e5f54a79174fa8f108dd2f54",
+ "files": {
+  "quat_lt1.h": {
+   "base": "LT2/sdk/inc/ltquatbase.cpp",
+   "sha256": "3a850cea8cec90142adab8bf6869ec405a0f66e9b444801fafdde67be9840eba"
+  }
+ }
+}

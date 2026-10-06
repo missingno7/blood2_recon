@@ -1,0 +1,19 @@
+{
+ "name": "packet",
+ "base_repo": "assets/external/gh_avp2_recon",
+ "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+ "files": {
+  "Packet.cpp": {
+   "base": "src/kernel/net/packet.cpp",
+   "sha256": "dc412415d7230e30559e1f84a8b065171a681dd5f728852303ab5e95bc9214b4"
+  },
+  "packet.h": {
+   "base": "include/packet.h",
+   "sha256": "788dabcfb723ef2614037a21dd68cab747452cb1c0673c5db1ffec361bf928bf"
+  },
+  "refobj.h": {
+   "base": "include/packet.h",
+   "sha256": "f09a828131061540bb86e00428feb2ffa762710184e81b6c3ae1605be1766d74"
+  }
+ }
+}
