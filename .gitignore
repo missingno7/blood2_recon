@@ -13,3 +13,10 @@
 *.res
 __pycache__/
 *.pyc
+# Auto-generated (regenerate with the scripts noted in README.md)
+/oracle/manifests/
+/analysis/pe_metadata.json
+/analysis/match_status.json
+/analysis/reconstruction_debt.json
+/docs/component_inventory.md
+/docs/reconstruction_debt.md
