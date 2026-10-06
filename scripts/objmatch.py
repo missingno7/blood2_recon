@@ -132,7 +132,7 @@ def main(argv):
     if not a.quiet:
         for r in results:
             if r['class'] == 'NOT_FOUND' and r['size'] >= 64:
-                print('  NOT_FOUND %6d %s %s' % (r['size'], r['obj'], r.get('func', 'sec%d' % r['section'])))
+                print('  NOT_FOUND %6d %s %s' % (r['size'], r['obj'], r['func'] if 'func' in r else 'sec%d' % r['section']))
     if a.json:
         # coverage as merged rva ranges
         ranges, k = [], 0

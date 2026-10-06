@@ -25,6 +25,7 @@ from measure import TARGETS
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 PY = sys.executable
 OK_STATES = ('EXACT', 'EXACT_EXCEPT_TIMESTAMP')
+STRICT = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
 
 
 def build_and_compare(src, out, targets, a):
@@ -104,11 +105,11 @@ def main(argv):
             d = {}
             for k, v in st.items():
                 n = k.split('|')[0]
-                d[n] = d.get(n) == 'FUNCTION_MATCH' and 'FUNCTION_MATCH' or v
+                d[n] = d.get(n) in STRICT and d[n] or v
             return d
         bn, cn = by_name(b['status']), by_name(c['status'])
-        lost += [(name, fn, cn.get(fn)) for fn, st in bn.items() if st == 'FUNCTION_MATCH' and cn.get(fn) != 'FUNCTION_MATCH']
-        gained += [(name, fn) for fn, st in cn.items() if st == 'FUNCTION_MATCH' and bn.get(fn) != 'FUNCTION_MATCH']
+        lost += [(name, fn, cn.get(fn)) for fn, st in bn.items() if st in STRICT and cn.get(fn) not in STRICT]
+        gained += [(name, fn) for fn, st in cn.items() if st in STRICT and bn.get(fn) not in STRICT]
         if c['state'] in OK_STATES and b['state'] not in OK_STATES:
             gained.append((name, c['state']))
         irreproducible = reproducible(c['dir'], C2[name]['dir'], c['out']) if 'dir' in C2[name] else ['second build failed']

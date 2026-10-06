@@ -1,5 +1,7 @@
 # Status
 
+Goals: see [GOALS.md](GOALS.md) (project constitution).
+
 Primary target: **Blood II 2.1** (+ Nightmare Levels as secondary oracle). Authoritative data:
 `analysis/match_status.json` (per-target match state, `scripts/measure.py`),
 `analysis/reconstruction_debt.json` / `docs/reconstruction_debt.md` (`scripts/debt.py`),
@@ -62,21 +64,32 @@ Same picture as 2.1: CRes exact; CShell 99.3 % of linked function bytes (all gam
 LTGUIMgr skew only); Object 94.6 %; B2NmSrv 93.6 %. The 2.1 and NM OBJECT.LTO were linked 20 s
 apart (1999-02-26 21:42) — one source tree, two configurations.
 
-## Current match state (toolchain msvc5_sp3, patches 0001–0002)
+## Current match state (toolchain msvc5_sp3, patches 0001-0002)
 
-`strict` = FUNCTION_MATCH: identical bytes **and** every relocation/call/import/data target proven to
-be the corresponding target (adopted from the icytower discipline: masked equality is never a match).
-`effective` = identical bytes after masking relocations only.
+Evidence classes (docs/GOALS.md section 6), per linked function, from `scripts/pecompare.py --map`:
+- `EXACT_MATCH`: strict, and raw-identical at the same RVA.
+- `FUNCTION_MATCH_STRICT`: identical code bytes; every relocation, call, import and data operand
+  proven to point at the corresponding target (code: the identified original location of the same
+  symbol; imports: same DLL!function; named data: one consistent original base per symbol, injective;
+  unnamed data: consistent bijective address mapping image-wide plus equal initialized contents).
+- `CONTENT_EQUIVALENT_AMBIGUOUS`: equivalent, but some target or the function's own identity is
+  only established up to duplicate content (identical copies; inconsistent address mapping).
+- `CODEGEN_EQUIVALENT`: identical bytes after masking addresses; some target unproven or different.
+- `UNPROVEN`: no relocation-normalized counterpart located.
+Strict % = EXACT_MATCH + FUNCTION_MATCH_STRICT bytes / linked function bytes. Each non-strict
+operand is counted by reason in `compare.json` (`functions.reasons`).
 
-| target | state | strict | effective |
+| target | state | strict | effective (masked bytes only) |
 |---|---|---|---|
-| CRes 2.1 / NM | EXACT_EXCEPT_TIMESTAMP | – | – |
-| CShell 2.1 / NM | NEAR_MATCH | 97.37 % / 97.43 % | 99.30 % / 99.32 % |
-| Object 2.1 / NM | NEAR_MATCH / PARTIAL | 90.95 % / 87.61 % | 95.56 % / 94.57 % |
-| Blood2Sv 2.1 / B2NmSrv NM | NEAR_MATCH / PARTIAL | 93.12 % / 87.46 % | 97.19 % / 93.60 % |
+| CRes 2.1 / NM | EXACT_EXCEPT_TIMESTAMP | - | - |
+| CShell 2.1 / NM | NEAR_MATCH | 96.09 % / 96.18 % | 99.30 % / 99.32 % |
+| Object 2.1 / NM | PARTIAL | 87.46 % / 84.38 % | 95.56 % / 94.57 % |
+| Blood2Sv 2.1 / B2NmSrv NM | PARTIAL | 88.73 % / 83.84 % | 97.19 % / 93.60 % |
 
-CShell's strict gap is almost entirely calls into the LTGUIMgr functions that do not match yet.
-Compiler matrix for Object (effective): SP3 95.56 %, SP2 94.06 %, RTM 64.9 % — none is the original back end.
+CShell's non-strict remainder: LTGUIMgr functions (UNPROVEN, 4.8 KB) and their callers
+(CODEGEN_EQUIVALENT), plus identical-copy ambiguity. Object's: the unidentified compiler back end
+(UNPROVEN 32 KB and callers of those functions). Compiler matrix for Object (effective):
+SP3 = SP3-JPN = SP3-DEU 95.56 %, SP2 94.06 %, RTM 66.0 % -- none is the original back end.
 
 ## Workflow (acceptance)
 Reconstruction changes enter `recon/patches/<series>/` only through `scripts/gate.py CANDIDATE.patch

@@ -187,7 +187,7 @@ def compare_functions(orig, new, mapfile):
         if core == 0:
             continue
         if orig.get(rva, core) == nb[:core] and o_start <= rva < o_start + o_size:
-            res.append((name, objname, rva, rva, core, 'SAME_ADDR_EXACT')); delta = 0; continue
+            res.append((name, objname, rva, rva, core, 'SAME_ADDR_EXACT', 1)); delta = 0; continue
         nm = mask_range(new, rva, core, md)
         found = None
         cands = []
@@ -206,14 +206,17 @@ def compare_functions(orig, new, mapfile):
                         break
         if best:
             cands += [p - best[0] for p in best[1][:256]]
-        for c in cands:
+        matches = []
+        for c in dict.fromkeys(cands):
             if c + core <= o_start + o_size and mask_range(orig, c, core, md) == nm:
-                found = c; break
-        if found is not None:
+                matches.append(c)
+        if matches:
+            # several byte-identical copies: prefer the one continuing the current layout delta
+            found = rva + delta if rva + delta in matches else matches[0]
             delta = found - rva
-            res.append((name, objname, rva, found, core, 'MASKED_MATCH'))
+            res.append((name, objname, rva, found, core, 'MASKED_MATCH', len(matches)))
         else:
-            res.append((name, objname, rva, None, core, 'UNMATCHED'))
+            res.append((name, objname, rva, None, core, 'UNMATCHED', 0))
     return res
 
 
@@ -261,77 +264,140 @@ def _sites(img, rva, size, md):
     return sorted(out)
 
 
-def _same_function(orig, new, rn, ro, size, md):
-    return bool(size) and ro >= 0 and mask_range(orig, ro, size, md) == mask_range(new, rn, size, md)
+STRICT_CLASSES = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
+
+
+def identification(res):
+    """How each located function is tied to its original counterpart:
+    'unique' (only one original location matches), 'same_address' (raw-identical at the same RVA),
+    'positional' (several identical copies; the chosen copy continues the layout delta of the
+    nearest preceding uniquely identified function), else 'ambiguous'."""
+    ident, last_delta = {}, None
+    for name, obj, rn, ro, size, cls, nm in res:
+        if ro is None:
+            continue
+        if cls == 'SAME_ADDR_EXACT':
+            ident[rn] = 'same_address'; last_delta = 0
+        elif nm == 1:
+            ident[rn] = 'unique'; last_delta = ro - rn
+        elif last_delta is not None and ro - rn == last_delta:
+            ident[rn] = 'positional'
+        else:
+            ident[rn] = 'ambiguous'
+    return ident
+
+
+def _count(hay, needle):
+    n, p = 0, hay.find(needle)
+    while p != -1 and n < 2:
+        n += 1; p = hay.find(needle, p + 1)
+    return n
+
+
+REASONS = collections.Counter()
 
 
 def verify_targets(orig, new, res, mapfile):
-    """Strict check (icytower discipline: masked equality is never a match).
-    For each located function, every address operand must resolve to the *corresponding* target:
-      - code targets: the original address of the same rebuilt symbol (+ same offset);
+    """Strict classification (docs/GOALS.md section 6; masked equality is never a match).
+    Every address operand of a located function must resolve to the *corresponding* target:
+      - code: the original location of the same rebuilt symbol (+ same offset), where that symbol
+        is itself identified (unique / same address / positional);
       - import slots: the same DLL!function in both import tables;
-      - data targets: per rebuilt data symbol, one consistent original base, injective across symbols.
-    Returns {rebuilt_rva: (status, n_sites, n_unverified)} with status FUNCTION_MATCH /
-    EFFECTIVE_MATCH (bytes equal under masking, targets not all proven) / DIFFER."""
+      - data with a map symbol: one consistent original base per symbol, injective across symbols;
+      - unnamed data (literals): identical referenced content occurring once in the original.
+    Classes: EXACT_MATCH (strict + raw-identical at the same RVA), FUNCTION_MATCH_STRICT,
+    CONTENT_EQUIVALENT_AMBIGUOUS (targets equivalent, but some only up to duplicate content, or the
+    function's own identity is ambiguous), CODEGEN_EQUIVALENT (bytes equal under masking, some
+    target unproven/different), UNPROVEN (not located).
+    Returns {rebuilt_rva: (class, n_sites, n_unverified, n_ambiguous)}."""
     md = Cs(CS_ARCH_X86, CS_MODE_32)
     syms = parse_map_all(mapfile, new.base)
     srva = [s[0] for s in syms]
     located = {r[2]: r[3] for r in res if r[3] is not None}
-    sizes = {r[2]: r[4] for r in res}
+    ident = identification(res)
     iat_n, iat_o = _iat(new), _iat(orig)
+    odata = b''.join(s.get_data() for s in orig.pe.sections if not s.Characteristics & 0x20)
     data_pairs = collections.defaultdict(set)
     pending = {}
-    for name, obj, rn, ro, size, cls in res:
+    for name, obj, rn, ro, size, cls, nmatch in res:
         if ro is None:
             continue
         sn = _sites(new, rn, size, md)
         so = {k: (to, kind) for k, to, kind in _sites(orig, ro, size, md)}
-        unver, refs = 0, []
+        unver, amb, refs = 0, int(ident[rn] == 'ambiguous'), []
         for k, tn, kind in sn:
             if k not in so or so[k][1] != kind:
-                unver += 1; continue           # no corresponding address operand in the original
+                unver += 1; REASONS['operand-missing'] += 1; continue
             to = so[k][0]
             if tn in iat_n or to in iat_o:
-                unver += iat_n.get(tn) != iat_o.get(to) or tn not in iat_n
+                bad = iat_n.get(tn) != iat_o.get(to) or tn not in iat_n
+                unver += bad; REASONS['iat-mismatch'] += bad
                 continue
             i = bisect.bisect_right(srva, tn) - 1
             if i < 0:
                 unver += 1; continue
             s_rva, s_name, s_sec = syms[i]
             off = tn - s_rva
-            if s_rva in located:                 # a located function (or code in it)
-                if located[s_rva] + off != to:
-                    # byte-identical duplicate functions: the reference itself disambiguates
-                    unver += not _same_function(orig, new, s_rva, to - off, sizes.get(s_rva), md)
+            if s_rva in located:                 # a located function (or code inside it)
+                if located[s_rva] + off == to:
+                    x = ident.get(s_rva) == 'ambiguous'; amb += x; REASONS['amb:callee-identity'] += x
+                elif s_rva != rn and to - off >= 0 and \
+                        mask_range(orig, to - off, 16, md) == mask_range(new, s_rva, 16, md):
+                    amb += 1; REASONS['amb:other-copy'] += 1
+                else:
+                    unver += 1; REASONS['code-target-differs'] += 1
             elif s_sec == 1:
-                unver += 1                       # code target not located in the original
+                unver += 1; REASONS['code-target-unlocated'] += 1
             else:
                 refs.append((s_rva, tn, to, off))
                 data_pairs[s_rva].add(to - off)
         nk = {k for k, _, _ in sn}
         unver += sum(1 for k, (_, kind) in so.items() if kind == 'abs' and k not in nk)
-        pending[rn] = ('?', len(sn), unver, refs)
+        pending[rn] = (len(sn), unver, amb, refs, cls)
     base_owner = collections.Counter(next(iter(v)) for v in data_pairs.values() if len(v) == 1)
     good_data = {s for s, v in data_pairs.items() if len(v) == 1 and base_owner[next(iter(v))] == 1}
+    # address-level correspondence for targets the map does not name (file-static data, literals):
+    # the original operand names its target, so a rebuilt address is proven to correspond when the
+    # rebuilt->original address mapping is a consistent bijection over every reference in the image
+    fwd, rev = collections.defaultdict(set), collections.defaultdict(set)
+    for _, _, _, refs, _ in pending.values():
+        for s_rva, tn, to, off in refs:
+            fwd[tn].add(to); rev[to].add(tn)
+
+    def initialized(img, rva, n):
+        for sec in img.pe.sections:
+            if sec.VirtualAddress <= rva and rva + n <= sec.VirtualAddress + sec.SizeOfRawData:
+                return True
+        return False
     out = {}
-    for rn, (st, n, unver, refs) in pending.items():
-        if st == '?':
-            for s_rva, tn, to, off in refs:
-                if s_rva in good_data:
-                    continue
-                # not resolvable through a map symbol (e.g. unnamed string literals): accept only
-                # if the referenced contents are identical up to the next map symbol / NUL / 64 bytes
-                j = bisect.bisect_right(srva, tn)
-                lim = min(64, (srva[j] - tn) if j < len(srva) else 64)
+    for rn, (n, unver, amb, refs, cls) in pending.items():
+        for s_rva, tn, to, off in refs:
+            if s_rva in good_data:
+                continue
+            j = bisect.bisect_right(srva, tn)
+            lim = min(64, (srva[j] - tn) if j < len(srva) else 64)
+            if initialized(new, tn, 1) and initialized(orig, to, 1):
                 a, b = new.get(tn, lim), orig.get(to, lim)
                 if a.find(b'\0') >= 0:
                     a = a[:a.find(b'\0') + 1]
-                unver += lim <= 0 or a != b[:len(a)]
-            st = 'FUNCTION_MATCH' if unver == 0 else 'EFFECTIVE_MATCH'
-        out[rn] = (st, n, unver)
+                same = lim > 0 and bool(a) and a == b[:len(a)]
+            else:
+                same = not initialized(new, tn, 1) and not initialized(orig, to, 1)   # both .bss
+            consistent = len(fwd[tn]) == 1 and len(rev[to]) == 1
+            if not same:
+                unver += 1; REASONS['data-differs'] += 1
+            elif not consistent:
+                amb += 1; REASONS['amb:data-mapping-inconsistent'] += 1
+        if unver:
+            st = 'CODEGEN_EQUIVALENT'
+        elif amb:
+            st = 'CONTENT_EQUIVALENT_AMBIGUOUS'
+        else:
+            st = 'EXACT_MATCH' if cls == 'SAME_ADDR_EXACT' else 'FUNCTION_MATCH_STRICT'
+        out[rn] = (st, n, unver, amb)
     for r in res:
         if r[3] is None:
-            out[r[2]] = ('DIFFER', 0, 0)
+            out[r[2]] = ('UNPROVEN', 0, 0, 0)
     return out
 
 
@@ -387,17 +453,18 @@ def main(argv):
         for f in fr:
             sb[strict[f[2]][0]] += f[4]
         rep['functions']['strict_bytes'] = dict(sb)
+        rep['functions']['reasons'] = dict(REASONS)
         rep['functions']['status'] = {'%s|%s' % (f[0], f[1]): strict[f[2]][0] for f in fr}
-        rep['functions']['strict_match_pct'] = round(100.0 * sb['FUNCTION_MATCH'] / max(tot, 1), 2)
-        rep['functions']['effective_only'] = [(f[0], f[1], f[4], strict[f[2]][2]) for f in fr
-                                              if strict[f[2]][0] == 'EFFECTIVE_MATCH']
+        rep['functions']['strict_match_pct'] = round(100.0 * sum(sb[c] for c in STRICT_CLASSES) / max(tot, 1), 2)
+        rep['functions']['effective_only'] = [(f[0], f[1], f[4], strict[f[2]][2], strict[f[2]][3]) for f in fr
+                                              if strict[f[2]][0] in ('CODEGEN_EQUIVALENT', 'CONTENT_EQUIVALENT_AMBIGUOUS')]
         # per object: [strict-matched bytes, total bytes, effective(masked)-matched bytes]
         per_obj = collections.defaultdict(lambda: [0, 0, 0])
         for f in fr:
             per_obj[f[1]][1] += f[4]
             if f[5] != 'UNMATCHED':
                 per_obj[f[1]][2] += f[4]
-            if strict[f[2]][0] == 'FUNCTION_MATCH':
+            if strict[f[2]][0] in STRICT_CLASSES:
                 per_obj[f[1]][0] += f[4]
         rep['functions']['per_object'] = {k: v for k, v in sorted(per_obj.items())}
         rep['functions']['unmatched'] = [(f[0], f[1], f[4]) for f in sorted(fr, key=lambda f: -f[4]) if f[5] == 'UNMATCHED']
