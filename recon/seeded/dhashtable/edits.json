@@ -1,0 +1,498 @@
+{
+"dhashtable.cpp": [
+[
+"text",
+[
+"// dhashtable.cpp -- hash table mapping keys to void pointers.\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: name/location OURS (Jupiter: runtime/shared/src/dhashtable.cpp; in Blood II 2.1 the\r\n",
+"//   code lies between de_mainworld.cpp and DPlayDriver2.cpp, consistent with alphabetical link order).\r\n",
+"// Seed: Jupiter Tools/shared/engine/dhashtable.cpp (gh_jupiter; later generation, provenance unclear)\r\n",
+"//   -- taken nearly verbatim; the Blood II 2.1 code (Server.dll 0x893d..0x8e5b) shows the same\r\n",
+"//   algorithm. Back-evolved: LT1 types (DLink, DDWORD), the element bank is the released StdLith\r\n",
+"//   ObjectBank<HashElement>(32, 64) (object_bank.h), dalloc/dfree from struct_bank.h.\r\n",
+"// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.\r\n",
+"// Ours: comment layout; everything that the seed did not name is noted inline.\r\n"
+]
+],
+[
+"copy",
+0,
+2
+],
+[
+"text",
+[
+"#include \"dlink.h\"\r\n",
+"#include \"object_bank.h\"        // released Blood II Misc (StdLith)\r\n"
+]
+],
+[
+"copy",
+2,
+3
+],
+[
+"copy",
+8,
+13
+],
+[
+"text",
+[
+"typedef DDWORD (*GetCodeFn)(const void *pData, DDWORD dataLen);\r\n",
+"typedef int (*CompareKeyFn)(void *pData1, void *pData2, DDWORD dataLen);\r\n"
+]
+],
+[
+"copy",
+15,
+21
+],
+[
+"text",
+[
+"\tDDWORD\tm_Index;\r\n",
+"\tDDWORD\tm_nElements;\r\n",
+"\tDLink\t\t\tm_Elements;\r\n"
+]
+],
+[
+"copy",
+24,
+28
+],
+[
+"text",
+[
+"\tDLink\t\t\tm_Link;\r\n"
+]
+],
+[
+"copy",
+29,
+38
+],
+[
+"text",
+[
+"\tDDWORD\tm_nCollisions;\r\n",
+"\tDDWORD\tm_MapSize;\r\n"
+]
+],
+[
+"copy",
+40,
+66
+],
+[
+"text",
+[
+"static DDWORD hs_GetCode_2ByteNumber(const void *pData, DDWORD dataLen)\r\n"
+]
+],
+[
+"copy",
+67,
+72
+],
+[
+"text",
+[
+"static DDWORD hs_GetCode_StringNoCase(const void *pData, DDWORD dataLen)\r\n"
+]
+],
+[
+"copy",
+73,
+75
+],
+[
+"text",
+[
+"\tDDWORD sum, i;\r\n"
+]
+],
+[
+"copy",
+76,
+82
+],
+[
+"text",
+[
+"\t\tsum += ((DDWORD)hs_Toupper(*pCurByte)) * i;\r\n"
+]
+],
+[
+"copy",
+83,
+89
+],
+[
+"text",
+[
+"static DDWORD hs_GetCode_Raw(const void *pData, DDWORD dataLen)\r\n"
+]
+],
+[
+"copy",
+90,
+92
+],
+[
+"text",
+[
+"\tDDWORD sum, i;\r\n"
+]
+],
+[
+"copy",
+93,
+99
+],
+[
+"text",
+[
+"\t\tsum += ((DDWORD)*pCurByte) * i;\r\n"
+]
+],
+[
+"copy",
+100,
+115
+],
+[
+"text",
+[
+"static DDWORD hs_GetCode_Filename(const void *pData, DDWORD dataLen)\r\n"
+]
+],
+[
+"copy",
+116,
+118
+],
+[
+"text",
+[
+"\tDDWORD sum, i;\r\n"
+]
+],
+[
+"copy",
+119,
+125
+],
+[
+"text",
+[
+"\t\tsum += ((DDWORD)hs_FilenameChar(*pCurByte)) * i;\r\n"
+]
+],
+[
+"copy",
+126,
+132
+],
+[
+"text",
+[
+"static int hs_CompareKey_2ByteNumber(void *pData1, void *pData2, DDWORD dataLen)\r\n"
+]
+],
+[
+"copy",
+133,
+142
+],
+[
+"text",
+[
+"static int hs_CompareKey_StringNoCase(void *pData1, void *pData2, DDWORD dataLen)\r\n"
+]
+],
+[
+"copy",
+143,
+162
+],
+[
+"text",
+[
+"static int hs_CompareKey_Raw(void *pData1, void *pData2, DDWORD dataLen)\r\n"
+]
+],
+[
+"copy",
+163,
+182
+],
+[
+"text",
+[
+"static int hs_CompareKey_Filename(void *pData1, void *pData2, DDWORD dataLen)\r\n"
+]
+],
+[
+"copy",
+183,
+204
+],
+[
+"text",
+[
+"// Back-evolved: LT1 loop form (early returns). The Jupiter for(;;)/continue/break form compiles to a\r\n",
+"// rotated loop that Blood II 2.1 does not have (0x8e0b).\r\n",
+"static DLink* hs_SeekToNext(MapEntry *pMapEntry, DLink *pCur)\r\n"
+]
+],
+[
+"copy",
+205,
+206
+],
+[
+"text",
+[
+"\twhile(1)\r\n"
+]
+],
+[
+"copy",
+207,
+209
+],
+[
+"copy",
+225,
+226
+],
+[
+"text",
+[
+"\t\t// If we're not at the end, that's the one.\r\n",
+"\t\tif(pCur != &pMapEntry->m_Elements)\r\n",
+"\t\t\treturn pCur;\r\n",
+"\r\n",
+"\t\t// All thru?\r\n",
+"\t\tif(pMapEntry->m_Index == (pMapEntry->m_pHashTable->m_MapSize-1))\r\n",
+"\t\t\treturn 0;\r\n",
+"\r\n",
+"\t\t// Seek to the next map entry.\r\n",
+"\t\t++pMapEntry;\r\n",
+"\t\tpCur = &pMapEntry->m_Elements;\r\n"
+]
+],
+[
+"copy",
+227,
+228
+],
+[
+"copy",
+230,
+233
+],
+[
+"text",
+[
+"static inline int hs_CompareKeys(HashTable *pTable, char *pKey1, char *pKey2, DDWORD len)\r\n"
+]
+],
+[
+"copy",
+234,
+239
+],
+[
+"text",
+[
+"static DDWORD hs_GetMapEntryIndex(HashTable *pTable, const void *pKey, DDWORD keyLen)\r\n"
+]
+],
+[
+"copy",
+240,
+241
+],
+[
+"text",
+[
+"\tDDWORD sum;\r\n"
+]
+],
+[
+"copy",
+242,
+253
+],
+[
+"text",
+[
+"HHASHTABLE hs_CreateHashTable(DDWORD mapSize, int hashType)\r\n"
+]
+],
+[
+"copy",
+254,
+256
+],
+[
+"text",
+[
+"\tDDWORD size, i;\r\n"
+]
+],
+[
+"copy",
+257,
+296
+],
+[
+"text",
+[
+"\tDLink *pCur, *pNext;\r\n",
+"\tDDWORD i;\r\n"
+]
+],
+[
+"copy",
+298,
+331
+],
+[
+"text",
+[
+"DDWORD hs_GetNumCollisions(HHASHTABLE hTable)\r\n"
+]
+],
+[
+"copy",
+332,
+340
+],
+[
+"text",
+[
+"HHASHELEMENT hs_AddElement(HHASHTABLE hTable, void *pKey, DDWORD keyLen)\r\n"
+]
+],
+[
+"copy",
+341,
+343
+],
+[
+"text",
+[
+"\tDDWORD mapEl;\r\n"
+]
+],
+[
+"copy",
+344,
+406
+],
+[
+"text",
+[
+"HHASHELEMENT hs_FindElement(HHASHTABLE hTable, void *pKey, DDWORD keyLen)\r\n"
+]
+],
+[
+"copy",
+407,
+409
+],
+[
+"text",
+[
+"\tDDWORD mapEl;\r\n"
+]
+],
+[
+"copy",
+410,
+412
+],
+[
+"text",
+[
+"\tDLink *pCur;\r\n"
+]
+],
+[
+"copy",
+413,
+440
+],
+[
+"text",
+[
+"HHASHELEMENT hs_FindNextElement(HHASHTABLE hTable, HHASHELEMENT hInElement, void *pKey, DDWORD keyLen)\r\n"
+]
+],
+[
+"copy",
+441,
+445
+],
+[
+"text",
+[
+"\tDLink *pCur;\r\n"
+]
+],
+[
+"copy",
+446,
+472
+],
+[
+"text",
+[
+"void* hs_GetElementKey(HHASHELEMENT hElement, DDWORD *pKeyLen)\r\n"
+]
+],
+[
+"copy",
+473,
+504
+],
+[
+"text",
+[
+"\tDLink *pIterator;\r\n"
+]
+],
+[
+"copy",
+505,
+518
+],
+[
+"text",
+[
+"\tDLink *pRet;\r\n"
+]
+],
+[
+"copy",
+519,
+523
+],
+[
+"text",
+[
+"\tpRet = (DLink*)(*pIterator);\r\n"
+]
+],
+[
+"copy",
+524,
+531
+]
+]
+}

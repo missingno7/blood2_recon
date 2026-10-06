@@ -16,7 +16,10 @@ For each function (COMDAT) in the objects:
   3. classify: EXACT_MATCH (raw bytes identical apart from relocation fields, all relocations
      verified), FUNCTION_MATCH_STRICT (same, function located by wildcard pattern), CODEGEN_EQUIVALENT
      (bytes match under masking, some relocation unverified / inconsistent), CONTENT_EQUIVALENT_AMBIGUOUS
-     (pattern hits several places and no expected RVA), UNPROVEN (not found).
+     (pattern hits several places and no expected RVA), UNPROVEN (not found), NOT_LINKED (declared in
+     the manifest as absent from the image and indeed not found; size not counted as reconstructed),
+     NOT_LINKED_UNCONFIRMED (declared absent, but the masked pattern occurs somewhere -- e.g. a one-
+     instruction tail jump; absence cannot be confirmed by pattern search).
 Bindings of reconstructed symbols to image addresses are reported (they name image functions and
 globals -- the *names* keep the provenance of the reconstruction that introduced them).
 """
@@ -36,12 +39,30 @@ def load_atlas_names(module):
         for f in json.load(open(p))['functions']:
             if f['module'] == module and f['state'] in ('THIRD_PARTY_EXTERNAL', 'FIRST_PARTY_LIBRARY'):
                 lib = [n['name'] for n in f['names'] if n.get('source') in ('library_symbol', 'first_party_library')]
+                # library objects whose code symbol the inventory recorded under a section/label name
+                for n in list(lib):
+                    for objname, aliases in LIB_OBJECT_ALIASES.items():
+                        if objname in n.replace('\\', '/'):
+                            lib += aliases
                 if lib:
-                    out[int(f['rva'], 16)] = lib[0]
+                    out[int(f['rva'], 16)] = lib
     return out
 
 
-def verify(image_path, module, objs, expected):
+# CRT objects whose public entry symbols are labels the library matcher does not report by name.
+LIB_OBJECT_ALIASES = {'/chkstk.obj': ['__chkstk', '__alloca_probe']}
+
+
+def lib_name_ok(names, sym):
+    """A reference to library code is verified when the symbol is one of the names recorded for the
+    image function. Several names occur only for byte-identical library entry points (e.g. the VC5
+    CRT's memcpy/memmove, strcpy/_mbscpy): only one copy is linked, so the call target is proven;
+    which of the identical names the image used is not decidable from that image alone."""
+    want = sym.lstrip('_').split('@')[0]
+    return any(n.lstrip('_').split('@')[0] == want for n in names)
+
+
+def verify(image_path, module, objs, expected, absent=()):
     pe = pefile.PE(image_path)
     base = pe.OPTIONAL_HEADER.ImageBase
     ts = next(s for s in pe.sections if s.Characteristics & 0x20)
@@ -63,27 +84,54 @@ def verify(image_path, module, objs, expected):
     for objpath in objs:
         o = coff.CoffObj(open(objpath, 'rb').read())
         sym_by_index = {s['index']: s for s in o.symbols}
+        ob = os.path.basename(objpath)
+        # file-local symbols (static functions/data, compiler-generated $E initializers) are only
+        # unique within their object: qualify them for expected-RVA lookup and bindings
+        statics = {s['name'] for s in o.symbols if s['class'] == 3 and s['section'] > 0
+                   and not s['name'].startswith('.') and not s['name'].startswith('$SG')}
+        qual = lambda n: '%s!%s' % (ob, n) if n in statics else n
         for i, sname, funcs, data, mask in patterns(o):
             fname = funcs[0][0] if funcs else '%s#%d' % (sname, i + 1)
             hits = find_all(text, data, mask, limit=16)
             hit_rvas = [trva + h for h in hits]
-            exp = expected.get(fname)
+            exp = expected.get((ob, fname), expected.get(fname))
+            if (ob, fname) in absent or fname in absent:
+                # declared not linked (unreferenced original function): confirm no copy exists
+                results.append({'obj': os.path.basename(objpath), 'func': fname, 'size': len(data),
+                                'status': 'NOT_LINKED' if not hit_rvas else 'NOT_LINKED_UNCONFIRMED',
+                                'hits': [hex(h) for h in hit_rvas][:8], 'expected': None,
+                                'problems': [] if not hit_rvas else
+                                ['declared not_linked, but its relocation-masked pattern occurs in the image '
+                                 '(%d hit(s); generic for tiny functions)' % len(hit_rvas)]})
+                continue
             if exp is not None:
-                where = exp if exp in hit_rvas else None
+                # check the expected location directly (tiny functions, e.g. an empty 'ret', match in
+                # far more places than find_all reports)
+                o0 = exp - trva
+                at_exp = 0 <= o0 and o0 + len(data) <= len(text) and all(
+                    text[o0 + k] == data[k] for k in range(len(data)) if mask[k])
+                where = exp if at_exp else None
                 ambiguous = False
             else:
                 where = hit_rvas[0] if len(hit_rvas) == 1 else None
                 ambiguous = len(hit_rvas) > 1
             if where is None:
+                problems = []
+                if exp is not None and trva <= exp < trva + len(text):
+                    # how far is the object from the expected location (masked byte differences)
+                    nd = sum(1 for k in range(len(data))
+                             if mask[k] and (exp - trva + k >= len(text) or text[exp - trva + k] != data[k]))
+                    problems.append('%d of %d unmasked bytes differ at expected rva' % (nd, sum(1 for m in mask if m)))
                 results.append({'obj': os.path.basename(objpath), 'func': fname, 'size': len(data),
                                 'status': 'CONTENT_EQUIVALENT_AMBIGUOUS' if ambiguous else 'UNPROVEN',
-                                'hits': [hex(h) for h in hit_rvas][:8], 'expected': hex(exp) if exp else None})
+                                'hits': [hex(h) for h in hit_rvas][:8], 'expected': hex(exp) if exp else None,
+                                'problems': problems})
                 continue
             raw_equal = all(text[where - trva + k] == data[k] for k in range(len(data)) if mask[k])
             checks = []
             for va, symidx, typ in o.relocs(i):
                 sym = sym_by_index.get(symidx, {'name': '?', 'section': 0, 'value': 0})
-                name = sym['name']
+                name = qual(sym['name']) if not sym['name'].startswith('??_C@') else sym['name']
                 if typ == 0x06:        # DIR32
                     inplace = struct.unpack_from('<I', data, va)[0]
                     val = struct.unpack_from('<I', img(where + va, 4) or b'\0\0\0\0')[0]
@@ -100,31 +148,53 @@ def verify(image_path, module, objs, expected):
                     checks.append((name, tgt, 'import ok' if ok else 'import mismatch: %s' % iat.get(tgt)))
                 elif name.startswith('??_C@') or name.startswith('$SG'):
                     sec = sym['section'] - 1
+                    if sec >= 0 and o.sections[sec]['flags'] & 0x80:
+                        # VC5 emits the empty string literal as an uninitialised (.bss) COMDAT: the
+                        # literal is proven when the image bytes there are zero
+                        n = o.sections[sec]['size']
+                        ok = n > 0 and img(tgt, n) == bytes(n)
+                        checks.append((name, tgt, 'literal ok (uninitialised)' if ok else 'literal differs'))
+                        continue
                     lit = o.section_data(sec)[sym['value']:] if sec >= 0 else b''
                     lit = lit[:lit.find(b'\0') + 1] if b'\0' in lit else lit
                     ok = bool(lit) and img(tgt, len(lit)) == lit
                     checks.append((name, tgt, 'literal ok' if ok else 'literal differs'))
                 else:
                     if tgt in libnames:
-                        ok = libnames[tgt].lstrip('_') == name.lstrip('_').split('@')[0]
-                        checks.append((name, tgt, 'library ok' if ok else 'library mismatch: %s' % libnames[tgt]))
+                        ok = lib_name_ok(libnames[tgt], name)
+                        checks.append((name, tgt, 'library ok' if ok else 'library mismatch: %s' % '|'.join(libnames[tgt][:3])))
                     else:
                         bindings[name].add(tgt)
                         checks.append((name, tgt, 'bind'))
-            pending.append({'obj': os.path.basename(objpath), 'func': fname, 'size': len(data),
+            pending.append({'obj': os.path.basename(objpath), 'func': fname, 'qfunc': qual(fname), 'size': len(data),
                             'rva': hex(where), 'raw_equal': raw_equal, 'checks': checks,
                             'unique_hit': len(hit_rvas) == 1})
     owner = collections.defaultdict(set)
     for s, addrs in bindings.items():
         for a in addrs:
             owner[a].add(s)
+    # Identical-COMDAT folding (link /OPT:ICF): several reconstructed functions may legitimately resolve
+    # to one image function (e.g. empty functions). Accepted only when every symbol bound to the address
+    # is a function of the verified objects that is itself located there with raw-equal bytes; the
+    # binding is then reported as folded (identity of the shared body, not of one name).
+    located = collections.defaultdict(set)
+    for p in pending:
+        if p['raw_equal']:
+            located[int(p['rva'], 16)].add(p['qfunc'])
+    folded = {}
+    for a, syms in owner.items():
+        if len(syms) > 1 and syms <= located[a]:
+            folded[a] = sorted(syms)
     for p in pending:
         bad = []
         for name, tgt, what in p['checks']:
             if what == 'bind':
-                if len(bindings[name]) != 1 or len(owner[tgt]) != 1:
+                if len(bindings[name]) != 1 or (len(owner[tgt]) != 1 and tgt not in folded
+                                                 and name not in located[tgt]):
+                    # a symbol whose own body is verified at the target stays proven even when other,
+                    # unverified symbols resolve to the same (folded) code; those others are flagged
                     bad.append('%s: binding not bijective' % name)
-            elif not what.endswith('ok'):
+            elif not (what.endswith('ok') or what == 'literal ok (uninitialised)'):
                 bad.append('%s: %s' % (name, what))
         if bad:
             st = 'CODEGEN_EQUIVALENT'
@@ -134,10 +204,127 @@ def verify(image_path, module, objs, expected):
         p['problems'] = bad
         p['checks'] = [(n, hex(t) if t is not None else None, w) for n, t, w in p['checks']]
         results.append(p)
-    bind_table = {s: hex(next(iter(a))) for s, a in bindings.items() if len(a) == 1 and len(owner[next(iter(a))]) == 1}
-    conflicts = {s: [hex(x) for x in a] for s, a in bindings.items() if len(a) != 1 or any(len(owner[x]) != 1 for x in a)}
+    ok1 = lambda s, a: len(owner[a]) == 1 or a in folded or s in located[a]
+    bind_table = {s: hex(next(iter(a))) for s, a in bindings.items() if len(a) == 1 and ok1(s, next(iter(a)))}
+    conflicts = {s: [hex(x) for x in a] for s, a in bindings.items() if len(a) != 1 or any(not ok1(s, x) for x in a)}
+    if folded:
+        bind_table['_folded'] = {hex(a): s for a, s in folded.items()}
     return results, bind_table, conflicts
 
+
+
+def funclet_layout(image_path, objs, window, link_order=()):
+    """Expected RVAs of the EH funclet sections (.text$x; named '<sec>#<n>' by verify) of a separately
+    built library: funclets of one object are linked contiguously and 16-byte aligned, objects in library
+    order (link_order: object base names) inside window (lo, hi). A funclet whose bytes are absent from
+    the window belongs to a function that is not linked. Returns ({(obj, name): rva}, {(obj, name)})."""
+    pe = pefile.PE(image_path, fast_load=True)
+    ts = next(sec for sec in pe.sections if sec.Characteristics & 0x20)
+    text = ts.get_data()[:ts.Misc_VirtualSize]
+    tv = ts.VirtualAddress
+    exp, absent = {}, set()
+    lo = [n.lower() for n in link_order]
+
+    def key(p):
+        n = os.path.splitext(os.path.basename(p))[0].lower()
+        return lo.index(n) if n in lo else 99
+
+    def match_at(rva, data, mask):
+        o0 = rva - tv
+        return 0 <= o0 and o0 + len(data) <= len(text) and all(
+            text[o0 + k] == data[k] for k in range(len(data)) if mask[k])
+    cursor = window[0]
+    for objpath in sorted(objs, key=key):
+        o = coff.CoffObj(open(objpath, 'rb').read())
+        ob = os.path.basename(objpath)
+        first = True
+        for i, sname, funcs, data, mask in patterns(o):
+            if funcs:
+                continue
+            name = '%s#%d' % (sname, i + 1)
+            here = (cursor + 15) & ~15
+            if match_at(here, data, mask):
+                exp[(ob, name)] = here
+                cursor = here + len(data)
+                first = False
+                continue
+            hits = [tv + h for h in find_all(text, data, mask, limit=64)]
+            hits = [h for h in hits if window[0] <= h < window[1] and h % 16 == 0 and h >= cursor]
+            if hits and first:
+                exp[(ob, name)] = hits[0]
+                cursor = hits[0] + len(data)
+                first = False
+            else:
+                absent.add((ob, name))
+    return exp, absent
+
+
+def check_vtables(image_path, objs, located, module):
+    """Verify the vtables (??_7...@6B@) the objects define: each is located in the image by its slots
+    that point at already verified functions (unique placement required); then every slot must point at
+    the verified address of its function. Returns [(vtable, rva | candidates | None, [(slot, sym, addr,
+    ok | None)])]. This proves the identity of virtual functions, including folded ones. The vector
+    deleting destructor ??_E of a class never allocated as an array is the scalar one (??_G) in VC5;
+    CRT entries (__purecall) are taken from the inventory's library names or recognised by their bytes."""
+    located = dict(located)
+    for k, v in list(located.items()):
+        if k.startswith('??_G'):
+            located.setdefault('??_E' + k[4:], v)
+    for rva, names in load_atlas_names(module).items():
+        for nm in names:
+            located.setdefault(nm if nm.startswith('_') else '_' + nm, rva)
+    pe = pefile.PE(image_path, fast_load=True)
+    base = pe.OPTIONAL_HEADER.ImageBase
+    rd = [sec for sec in pe.sections if not sec.Characteristics & 0x20 and sec.Characteristics & 0x40]
+    out, seen = [], set()
+    for objpath in objs:
+        o = coff.CoffObj(open(objpath, 'rb').read())
+        sym_by_index = {sy['index']: sy for sy in o.symbols}
+        for sy in o.symbols:
+            if not (sy['name'].startswith('??_7') and sy['section'] > 0) or sy['name'] in seen:
+                continue
+            seen.add(sy['name'])
+            si = sy['section'] - 1
+            slots = {}
+            for va, symidx, typ in o.relocs(si):
+                if typ == 0x06:
+                    slots[(va - sy['value']) // 4] = sym_by_index[symidx]['name']
+            n = max(slots) + 1 if slots else 0
+            known = {k: located[v] for k, v in slots.items() if v in located}
+            if not known:
+                out.append((sy['name'], None, []))
+                continue
+            k0, a0 = next(iter(known.items()))
+            pat = struct.pack('<I', base + a0)
+            cands = []
+            for sec in rd:
+                blob = sec.get_data()
+                pos = blob.find(pat)
+                while pos != -1:
+                    start = sec.VirtualAddress + pos - 4 * k0
+                    try:
+                        vals = struct.unpack('<%dI' % n, pe.get_data(start, 4 * n))
+                    except Exception:
+                        vals = None
+                    if vals and all(vals[k] - base == a for k, a in known.items()):
+                        cands.append((start, vals))
+                    pos = blob.find(pat, pos + 1)
+            if len(cands) != 1:
+                out.append((sy['name'], [hex(c[0]) for c in cands], []))
+                continue
+            start, vals = cands[0]
+            rows = []
+            for k in range(n):
+                sym = slots.get(k)
+                addr = vals[k] - base
+                if sym == '__purecall' and sym not in located:
+                    # VC5 CRT _purecall: push 19h; call _amsg_exit; add esp,4; ret (R6025)
+                    b = pe.get_data(addr, 11)
+                    rows.append((k, sym, hex(addr), b[:3] == b'\x6a\x19\xe8' and b[7:] == b'\x83\xc4\x04\xc3'))
+                    continue
+                rows.append((k, sym, hex(addr), (located.get(sym) == addr) if sym in located else None))
+            out.append((sy['name'], hex(start), rows))
+    return out
 
 def main(argv):
     ap = argparse.ArgumentParser()
@@ -147,8 +334,9 @@ def main(argv):
     man = json.load(open(os.path.join(ROOT, 'recon', 'engine', 'manifest.json')))
     expected = {}
     for tu in man['translation_units']:
+        ob = os.path.splitext(os.path.basename(tu['source']))[0] + '.obj'
         for fn, rv in tu.get('functions', {}).get(a.module, {}).items():
-            expected[fn] = int(rv, 16)
+            expected[(ob, fn)] = int(rv, 16)
     res, binds, conf = verify(a.image, a.module, a.objs, expected)
     c = collections.Counter(); b = collections.Counter()
     for r in res:

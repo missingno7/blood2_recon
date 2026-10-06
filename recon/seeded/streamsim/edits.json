@@ -1,0 +1,291 @@
+{
+"streamsim.cpp": [
+[
+"text",
+[
+"// streamsim.cpp -- DStream implementations over stdio files (SSFile) and growable memory (SSMemStream).\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Seeded unit (recon/seeded/streamsim): AVP2-Reconstructed src/kernel/sys/win/streamsim.cpp with our\r\n",
+"//   back-evolution edits. Original file name: streamsim.cpp (seed; Blood II 2.1 Server.dll 0x292ef..0x2966f\r\n",
+"//   between SoundTrack.cpp and stringmgr.cpp in link order). Names: streamsim_*, SSMemStream (Shogo Linux\r\n",
+"//   symbols); SSFile (seed).\r\n",
+"// Back-evolved to 2.1 (Server.dll code): the streams derive from DStream (released dstream.h); no\r\n",
+"//   SSBufStream / streamsim_MemStreamFromBuffer; SSMemStream has a parameterless constructor (cache 256),\r\n",
+"//   reads/writes without the zero-length shortcut, and grows by appending zero bytes; the Release()s are\r\n",
+"//   `delete this` (identical-code folded with RefObj::ShutdownRefObj at 0x2956c), SSMemStream::ErrorStatus\r\n",
+"//   and GetLen are folded with BaseFileStream::ErrorStatus / RezFileStream::GetPos.\r\n",
+"// Ours: the edits and comments.\r\n"
+]
+],
+[
+"copy",
+5,
+8
+],
+[
+"text",
+[
+"#include \"dstream.h\"\r\n",
+"#include \"Dynarray.h\"\r\n"
+]
+],
+[
+"copy",
+10,
+11
+],
+[
+"text",
+[
+"\r\n",
+"// LT1 spellings of the seed's Talon types (ours).\r\n",
+"#define LTRESULT        DRESULT\r\n",
+"#define LTBOOL          BOOL\r\n",
+"#define LTTRUE          TRUE\r\n",
+"#define LTFALSE         FALSE\r\n",
+"#define LTNULL          NULL\r\n",
+"#define ILTStream       DStream\r\n",
+"#define CGenLTStream    DStream\r\n",
+"#define uint8           BYTE\r\n"
+]
+],
+[
+"copy",
+11,
+38
+],
+[
+"text",
+[
+"\tLTRESULT\tRead(void *pData, unsigned long size)\r\n"
+]
+],
+[
+"copy",
+39,
+65
+],
+[
+"text",
+[
+"\tLTRESULT Write(void *pData, unsigned long size)\r\n"
+]
+],
+[
+"copy",
+66,
+96
+],
+[
+"text",
+[
+"\tLTRESULT\tSeekTo(unsigned long offset)\r\n"
+]
+],
+[
+"copy",
+97,
+111
+],
+[
+"text",
+[
+"\tLTRESULT\tGetPos(unsigned long *offset)\r\n"
+]
+],
+[
+"copy",
+112,
+126
+],
+[
+"text",
+[
+"\tLTRESULT\tGetLen(unsigned long *len)\r\n"
+]
+],
+[
+"copy",
+127,
+153
+],
+[
+"text",
+[
+"\t\t\t\tSSMemStream()\r\n"
+]
+],
+[
+"copy",
+154,
+155
+],
+[
+"text",
+[
+"\t\t\t\t\tm_Buffer.SetCacheSize(256);\r\n"
+]
+],
+[
+"copy",
+156,
+160
+],
+[
+"text",
+[
+"\tLTRESULT\tRead(void *pData, unsigned long dataLen)\r\n"
+]
+],
+[
+"copy",
+161,
+162
+],
+[
+"copy",
+166,
+179
+],
+[
+"text",
+[
+"\tLTRESULT\tWrite(void *pData, unsigned long dataLen)\r\n"
+]
+],
+[
+"copy",
+180,
+182
+],
+[
+"copy",
+186,
+201
+],
+[
+"text",
+[
+"\tLTRESULT\tSeekTo(unsigned long offset)\r\n"
+]
+],
+[
+"copy",
+202,
+210
+],
+[
+"text",
+[
+"\tLTRESULT\tGetPos(unsigned long *offset)\r\n"
+]
+],
+[
+"copy",
+211,
+216
+],
+[
+"text",
+[
+"\tLTRESULT\tGetLen(unsigned long *len)\r\n"
+]
+],
+[
+"copy",
+217,
+230
+],
+[
+"text",
+[
+"\tLTRESULT\t\t\tSize(unsigned long size)\r\n"
+]
+],
+[
+"copy",
+231,
+232
+],
+[
+"text",
+[
+"\t\twhile(m_Buffer.GetSize() < size)\r\n"
+]
+],
+[
+"copy",
+233,
+234
+],
+[
+"text",
+[
+"\t\t\tif(!m_Buffer.Append(0))\r\n",
+"\t\t\t\treturn LT_ERROR;\r\n"
+]
+],
+[
+"copy",
+343,
+348
+],
+[
+"text",
+[
+"\tCMoArray<uint8>\tm_Buffer;\t// 0x04\r\n",
+"\tunsigned long\t\t\tm_Pos;\t\t// 0x10\r\n",
+"\tLTBOOL\t\t\tm_bError;\t// 0x14\r\n"
+]
+],
+[
+"copy",
+352,
+359
+],
+[
+"copy",
+360,
+377
+],
+[
+"text",
+[
+"ILTStream* streamsim_OpenMemStream()\r\n"
+]
+],
+[
+"copy",
+379,
+380
+],
+[
+"text",
+[
+"\treturn new SSMemStream;\r\n"
+]
+],
+[
+"copy",
+381,
+384
+],
+[
+"copy",
+385,
+399
+],
+[
+"text",
+[
+"\t\tpRet = new SSMemStream;\r\n"
+]
+],
+[
+"copy",
+400,
+420
+]
+]
+}

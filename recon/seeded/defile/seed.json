@@ -1,0 +1,12 @@
+{
+ "name": "defile",
+ "base_repo": "assets/external/gh_avp2_recon",
+ "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+ "files": {
+  "de_file.cpp": {
+   "base": "src/kernel/io/sys/win/de_file.cpp",
+   "base_sha256": "7195231a5c1bb5412da8c26256102a3956bcad1811f46d3c64874b5430ed89da",
+   "sha256": "c53606dcacf381c752d94d25f8c319a94cbced299b2a2cd10ab379aae2269660"
+  }
+ }
+}

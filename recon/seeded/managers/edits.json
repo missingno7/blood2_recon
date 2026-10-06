@@ -746,6 +746,502 @@
 ]
 ]
 ],
+"S_Net.cpp": [
+[
+"text",
+[
+"// S_Net.cpp -- the server's network side: connection notifications, sending to clients, server events,\n",
+"// incoming packet dispatch and the packet handlers. PARTIAL (functions not reconstructed yet are listed\n",
+"// as comments at their place).\n",
+"//\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\n",
+"// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/s_net.cpp with our back-evolution\n",
+"//   edits. Original: C:\\proj\\DE\\MiniServ\\S_Net.cpp (Shogo 2.2 debug build path); Blood II 2.1 Server.dll\n",
+"//   0x1dbd5..0x1ed46 (between s_concommand.cpp and S_Object.cpp).\n",
+"// Names: SendServerMessage, SendToClient, sm_AddOrQueueClientMessage, SendToClientsInWorld,\n",
+"//   ProcessIncomingPackets (Shogo Linux symbols); the rest from the seed.\n",
+"// Back-evolved to 2.1 (Server.dll code): LT1 message IDs 35..41 (Talon 5..11); one-argument\n",
+"//   CNetMgr::GetPacket; CPacketRef (SmartPointer<CPacket>) locals instead of explicit Release; no send\n",
+"//   counters; HandleUnknownPacket only tells the server app; server events count the clients; the\n",
+"//   update and message handlers first call S_Object.cpp's 0x1fabc.\n",
+"// Ours: the edits and comments.\n",
+"#include <string.h>\n",
+"#include \"servermgr_lt1.h\"\n",
+"\n",
+"// LT1 client-to-server packet IDs (Talon's plus 30).\n",
+"#define CMSG_HELLO              35\n",
+"#define CMSG_GOODBYE            36\n",
+"#define CMSG_UPDATE             37\n",
+"#define CMSG_SOUNDUPDATE        38\n",
+"#define CMSG_CONNECTSTAGE       39\n",
+"#define CMSG_COMMANDSTRING      40\n",
+"#define CMSG_MESSAGE            41\n",
+"\n",
+"#define SMSG_PACKETGROUP        14\n",
+"#define MESSAGE_NAGGLEMASK      3\n",
+"\n",
+"#define DISCONNECTREASON_VOLUNTARY_SERVERSIDE   5\n",
+"#define OBJINFOSOUNDF_CLIENTDONE    (1<<0)\n",
+"#define PUTTINGINTOWORLD_LOADEDWORLD    1\n",
+"#define PUTTINGINTOWORLD_PRELOADED      3\n",
+"\n",
+"DRESULT sm_HandleCommand(ConsoleState *pState, char *pCommand);\n",
+"\n",
+"ServerPacketHandlerFn g_ServerHandlers[256];\n",
+"\n",
+"\n",
+"// ----------------------------------------------------------------------- //\n",
+"// These 2 are notification messages from CNetMgr.\n",
+"// ----------------------------------------------------------------------- //\n",
+"\n",
+"BOOL CServerMgr::NewConnectionNotify(CBaseConn *id, BOOL bIsLocal)\n",
+"{\n",
+"    SetupGlobals();\n",
+"    sm_OnNewConnection(this, id, bIsLocal);\n",
+"    return TRUE;\n",
+"}\n",
+"\n",
+"\n",
+"void CServerMgr::DisconnectNotify(CBaseConn *id)\n",
+"{\n",
+"    SetupGlobals();\n",
+"    sm_OnBrokenConnection(this, id);\n",
+"}\n",
+"\n",
+"\n",
+"void CServerMgr::HandleUnknownPacket(CPacket *pPacket, DBYTE senderAddr[4], D_WORD senderPort)\n",
+"{\n",
+"    if(m_pServerAppHandler)\n",
+"    {\n",
+"        m_pServerAppHandler->ProcessPacket((char*)pPacket->m_Data.GetArray(), pPacket->m_DataLen,\n",
+"            senderAddr, senderPort);\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"// 0x1dc35 (1139) FillPacketFromInfo -- not reconstructed yet.\n",
+"\n",
+"\n",
+"void SendServerMessage(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket, DDWORD packetFlags)\n",
+"{\n",
+"    DLink *pCur, *pListHead;\n",
+"    Client *pClient;\n",
+"\n",
+"    pPacket->m_Data[0] = msgID;\n",
+"\n",
+"    pListHead = &pServerMgr->m_Clients.m_Head;\n",
+"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pClient = (Client*)pCur->m_pData;\n",
+"\n",
+"        if(pClient->m_ConnectionID)\n",
+"        {\n",
+"            pServerMgr->m_NetMgr.SendPacket(pPacket, pClient->m_ConnectionID, packetFlags);\n",
+"        }\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"void SendToClient(CServerMgr *pServerMgr, Client *pClient, DBYTE msgID, CPacket *pPacket,\n",
+"    BOOL bSendToAttachments, DDWORD packetFlags)\n",
+"{\n",
+"    DLink *pCur;\n",
+"    Client *pAttachment;\n",
+"\n",
+"    pPacket->m_Data[0] = msgID;\n",
+"\n",
+"    if(pClient->m_ConnectionID)\n",
+"    {\n",
+"        pServerMgr->m_NetMgr.SendPacket(pPacket, pClient->m_ConnectionID, packetFlags);\n",
+"    }\n",
+"\n",
+"    // Send it to the clients attached to this one.\n",
+"    if(bSendToAttachments)\n",
+"    {\n",
+"        for(pCur=pClient->m_Attachments.m_pNext; pCur != &pClient->m_Attachments; pCur=pCur->m_pNext)\n",
+"        {\n",
+"            pAttachment = (Client*)pCur->m_pData;\n",
+"\n",
+"            if(pAttachment->m_ConnectionID)\n",
+"            {\n",
+"                pServerMgr->m_NetMgr.SendPacket(pPacket, pAttachment->m_ConnectionID, packetFlags);\n",
+"            }\n",
+"        }\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"// Sends the packet to the client, grouping small naggled packets into the client's packet buffers.\n",
+"DRESULT sm_AddOrQueueClientMessage(CServerMgr *pServerMgr, Client *pClient, DBYTE msgID, CPacket *pPacket, DDWORD packetFlags)\n",
+"{\n",
+"    ClientPacketBuf *pBuf;\n",
+"\n",
+"    if((pClient->m_ClientFlags & CFLAG_LOCAL) || !(packetFlags & MESSAGE_NAGGLEMASK) || pPacket->m_DataLen > 255)\n",
+"    {\n",
+"        SendToClient(g_pServerMgr, pClient, msgID, pPacket, TRUE, packetFlags);\n",
+"        return DE_OK;\n",
+"    }\n",
+"\n",
+"    pBuf = &pClient->m_PacketBufs[(packetFlags >> 7) & 1][(packetFlags >> 1) & 1];\n",
+"\n",
+"    // Flush the group if this one won't fit.\n",
+"    if(pPacket->m_DataLen + 1 > pBuf->m_pPacket->GetSpaceLeft())\n",
+"    {\n",
+"        SendToClient(g_pServerMgr, pClient, SMSG_PACKETGROUP, pBuf->m_pPacket, TRUE, pBuf->m_PacketFlags);\n",
+"        pBuf->m_pPacket->ResetWrite();\n",
+"    }\n",
+"\n",
+"    // Still too big?  Send it by itself.\n",
+"    if(pPacket->m_DataLen + 1 > pBuf->m_pPacket->GetSpaceLeft())\n",
+"    {\n",
+"        SendToClient(g_pServerMgr, pClient, SMSG_PACKETGROUP, pPacket, TRUE, packetFlags);\n",
+"        return DE_OK;\n",
+"    }\n",
+"\n",
+"    pPacket->m_Data[0] = msgID;\n",
+"    pBuf->m_pPacket->WriteType((DBYTE)pPacket->m_DataLen);\n",
+"    pBuf->m_pPacket->WriteRaw(pPacket->m_Data.GetArray(), pPacket->m_DataLen);\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"void SendToClientsInWorld(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket)\n",
+"{\n",
+"    DLink *pCur, *pListHead;\n",
+"    Client *pClient;\n",
+"\n",
+"    pPacket->m_Data[0] = msgID;\n",
+"\n",
+"    pListHead = &pServerMgr->m_Clients.m_Head;\n",
+"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pClient = (Client*)pCur->m_pData;\n",
+"\n",
+"        if(pClient->m_ConnectionID && pClient->m_State == CLIENT_INWORLD)\n",
+"        {\n",
+"            pServerMgr->m_NetMgr.SendPacket(pPacket, pClient->m_ConnectionID, MESSAGE_GUARANTEED);\n",
+"        }\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"// Creates an event of the specified type and adds it to the client's structures.\n",
+"CServerEvent* CreateServerEvent(CServerMgr *pServerMgr, int type)\n",
+"{\n",
+"    CServerEvent *pRet;\n",
+"    DLink *pCur, *pListHead;\n",
+"    Client *pClient;\n",
+"    ClientStructNode *pNode;\n",
+"\n",
+"    pRet = (CServerEvent*)sb_Allocate(&pServerMgr->m_ServerEventBank);\n",
+"    memset(pRet, 0, sizeof(*pRet));\n",
+"    dl_InitList(&pRet->m_ClientStructNodeList);\n",
+"\n",
+"    // Add the events to the client structs.\n",
+"    pListHead = &pServerMgr->m_Clients.m_Head;\n",
+"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pClient = (Client*)pCur->m_pData;\n",
+"        if(pClient->m_State != CLIENT_INWORLD)\n",
+"            continue;\n",
+"\n",
+"        pNode = (ClientStructNode*)sb_Allocate(&pServerMgr->m_ClientStructNodeBank);\n",
+"        dl_AddHead(&pRet->m_ClientStructNodeList, &pNode->m_Link, pNode);\n",
+"        dl_AddHead(&pClient->m_Events, &pNode->m_mllNode, pRet);\n",
+"    }\n",
+"\n",
+"    pRet->m_EventType = type;\n",
+"    pRet->m_RefCount = pServerMgr->m_Clients.m_nElements;\n",
+"    return pRet;\n",
+"}\n",
+"\n",
+"\n",
+"// 0x1e362 (529) FillSoundTrackPacketFromInfo -- not reconstructed yet.\n",
+"// 0x1e591 (17) CSoundTrack::AddRef (SoundTrack.h inline, COMDAT here) -- not reconstructed yet.\n",
+"\n",
+"\n",
+"// Set the change flags based on what's different...\n",
+"void GetSoundFileIDInfoFlags(FileIDInfo *pFileIDInfo, FileIDInfo *pCurrent)\n",
+"{\n",
+"    if(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_SOUNDPLAYSOUNDFLAGS || pFileIDInfo->m_wSoundPlaySoundFlags != pCurrent->m_wSoundPlaySoundFlags)\n",
+"    {\n",
+"        pFileIDInfo->m_nChangeFlags |= FILEIDINFOF_SOUNDPLAYSOUNDFLAGS;\n",
+"        pFileIDInfo->m_wSoundPlaySoundFlags = pCurrent->m_wSoundPlaySoundFlags;\n",
+"    }\n",
+"    if(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_SOUNDPRIORITY || pFileIDInfo->m_nSoundPriority != pCurrent->m_nSoundPriority)\n",
+"    {\n",
+"        pFileIDInfo->m_nChangeFlags |= FILEIDINFOF_SOUNDPRIORITY;\n",
+"        pFileIDInfo->m_nSoundPriority = pCurrent->m_nSoundPriority;\n",
+"    }\n",
+"    if(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_RADIUS || pFileIDInfo->m_nSoundOuterRadius != pCurrent->m_nSoundOuterRadius || pFileIDInfo->m_nSoundInnerRadius != pCurrent->m_nSoundInnerRadius)\n",
+"    {\n",
+"        pFileIDInfo->m_nChangeFlags |= FILEIDINFOF_RADIUS;\n",
+"        pFileIDInfo->m_nSoundOuterRadius = pCurrent->m_nSoundOuterRadius;\n",
+"        pFileIDInfo->m_nSoundInnerRadius = pCurrent->m_nSoundInnerRadius;\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"// Writes a server event into the update packet.\n",
+"void WriteEventToPacket(CServerMgr *pServerMgr, CServerEvent *pEvent, Client *pClient, CPacket *pPacket)\n",
+"{\n",
+"    if(pEvent->m_EventType == EVENT_PLAYSOUND)\n",
+"        FillInPlaysoundMessage(pEvent, pClient, pPacket);\n",
+"}\n",
+"\n",
+"\n",
+"// 0x1e62e (550) FillInPlaysoundMessage -- not reconstructed yet.\n",
+"\n",
+"\n",
+"// ----------------------------------------------------------------------- //\n",
+"// Reads in all packets from the net.\n",
+"// ----------------------------------------------------------------------- //\n",
+"\n",
+"DRESULT ProcessIncomingPackets(CServerMgr *pServerMgr)\n",
+"{\n",
+"    CPacketRef pPacket;\n",
+"    ServerPacketHandlerFn *pHandler;\n",
+"    Client *pClient;\n",
+"    DRESULT dResult;\n",
+"\n",
+"    pPacket = packet_Get();\n",
+"\n",
+"    pServerMgr->m_NetMgr.StartGettingPackets();\n",
+"\n",
+"    while(pServerMgr->m_NetMgr.GetPacket(pPacket))\n",
+"    {\n",
+"        pHandler = &g_ServerHandlers[pPacket->m_Data[0] & 0x3f];\n",
+"        if(*pHandler)\n",
+"        {\n",
+"            pClient = pPacket->m_pSender ? sm_FindClient(pServerMgr, (CBaseConn*)pPacket->m_pSender) : NULL;\n",
+"\n",
+"            dResult = (*pHandler)(pServerMgr, pPacket, pClient);\n",
+"            if(dResult != DE_OK)\n",
+"            {\n",
+"                pServerMgr->m_NetMgr.EndGettingPackets();\n",
+"                return dResult;\n",
+"            }\n",
+"        }\n",
+"        else\n",
+"        {\n",
+"            // Let the file transfer manager have the packet (including the ID...)\n",
+"            pClient = sm_FindClient(pServerMgr, (CBaseConn*)pPacket->m_pSender);\n",
+"            if(pClient)\n",
+"            {\n",
+"                fts_ProcessPacket(pClient->m_hFTServ, pPacket);\n",
+"            }\n",
+"        }\n",
+"    }\n",
+"\n",
+"    pServerMgr->m_NetMgr.EndGettingPackets();\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"// ----------------------------------------------------------------------- //\n",
+"// Just sets up some pointers to functions for packet receivers.\n",
+"// ----------------------------------------------------------------------- //\n",
+"\n",
+"static DRESULT OnClientDisconnectPacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient);\n",
+"static DRESULT OnClientUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient);\n",
+"static DRESULT OnSoundUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient);\n",
+"static DRESULT OnCommandStringPacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient);\n",
+"static DRESULT OnMessagePacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient);\n",
+"static DRESULT OnConnectStagePacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient);\n",
+"static DRESULT OnHelloPacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient);\n",
+"\n",
+"void InitServerNetHandlers()\n",
+"{\n",
+"    memset(g_ServerHandlers, 0, sizeof(g_ServerHandlers));\n",
+"\n",
+"    g_ServerHandlers[CMSG_GOODBYE] = OnClientDisconnectPacket;\n",
+"    g_ServerHandlers[CMSG_UPDATE] = OnClientUpdatePacket;\n",
+"    g_ServerHandlers[CMSG_SOUNDUPDATE] = OnSoundUpdatePacket;\n",
+"    g_ServerHandlers[CMSG_COMMANDSTRING] = OnCommandStringPacket;\n",
+"    g_ServerHandlers[CMSG_MESSAGE] = OnMessagePacket;\n",
+"    g_ServerHandlers[CMSG_CONNECTSTAGE] = OnConnectStagePacket;\n",
+"    g_ServerHandlers[CMSG_HELLO] = OnHelloPacket;\n",
+"}\n",
+"\n",
+"\n",
+"// ----------------------------------------------------------------------- //\n",
+"//   Packet handlers\n",
+"// ----------------------------------------------------------------------- //\n",
+"\n",
+"static DRESULT OnSoundUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient)\n",
+"{\n",
+"    D_WORD objectID;\n",
+"    DRecord *pRecord;\n",
+"    CSoundTrack *pSoundTrack;\n",
+"\n",
+"    if(!pClient)\n",
+"        return DE_OK;\n",
+"\n",
+"    // Client has sent the sounds it has finished playing...\n",
+"    while(sm_PacketBytesToRead(pPacket) != 0)\n",
+"    {\n",
+"        // Pull the sound track info out of the message...\n",
+"        objectID = pPacket->ReadType((D_WORD)0);\n",
+"        pRecord = sm_FindRecord(pServerMgr, objectID);\n",
+"        if(!pRecord || pRecord->m_nRecordType != RECORDTYPE_SOUNDTRACK)\n",
+"            continue;\n",
+"\n",
+"        pSoundTrack = (CSoundTrack*)pRecord->m_pRecordData;\n",
+"        if(!pSoundTrack)\n",
+"            continue;\n",
+"\n",
+"        // Skip it if the sound isn't done yet\n",
+"        if(pClient->m_ObjInfos[objectID].m_nSoundFlags & OBJINFOSOUNDF_CLIENTDONE)\n",
+"            continue;\n",
+"\n",
+"        pSoundTrack->Release(&pClient->m_ObjInfos[objectID].m_nSoundFlags);\n",
+"    }\n",
+"\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"static DRESULT OnClientUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient)\n",
+"{\n",
+"    DBYTE *pPrevCommands, *pCurCommands;\n",
+"    float fRate;\n",
+"    DDWORD i, nCommands;\n",
+"    int nChanged;\n",
+"    DBYTE changed[256];\n",
+"\n",
+"    if(!pClient)\n",
+"        return DE_OK;\n",
+"\n",
+"    sm_Fn1FABC(pServerMgr, pClient, pPacket);\n",
+"\n",
+"    // Swap the command buffers.\n",
+"    pPrevCommands = pClient->m_Commands[pClient->m_iCurCommands];\n",
+"    pCurCommands = pClient->m_Commands[!pClient->m_iCurCommands];\n",
+"    memset(pCurCommands, 0, 255);\n",
+"    pClient->m_iCurCommands = !pClient->m_iCurCommands;\n",
+"\n",
+"    fRate = (float)pPacket->ReadType((DBYTE)0);\n",
+"    if(fRate != pClient->m_Timer.GetUpdateRate())\n",
+"    {\n",
+"        pClient->m_Timer.SetUpdateRate(fRate);\n",
+"    }\n",
+"\n",
+"    // Read the commands that are on.\n",
+"    nCommands = pPacket->ReadType((DBYTE)0);\n",
+"    for(i=nCommands; i > 0; i--)\n",
+"    {\n",
+"        pCurCommands[pPacket->ReadType((DBYTE)0)] = 1;\n",
+"    }\n",
+"\n",
+"    // Tell the server about the ones that changed.\n",
+"    nChanged = 0;\n",
+"    for(i=0; i < 255; i++)\n",
+"    {\n",
+"        if(pCurCommands[i] != pPrevCommands[i])\n",
+"            changed[nChanged++] = (DBYTE)i;\n",
+"    }\n",
+"\n",
+"    pServerMgr->HandleCommandChanges(pClient, changed, nChanged);\n",
+"\n",
+"    if(pPacket->m_DataLen - pPacket->m_ReadWritePos > 0)\n",
+"    {\n",
+"        return OnSoundUpdatePacket(pServerMgr, pPacket, pClient);\n",
+"    }\n",
+"\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"static DRESULT OnClientDisconnectPacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient)\n",
+"{\n",
+"    if(pPacket->m_pSender)\n",
+"    {\n",
+"        // This will in turn call DisconnectNotify().\n",
+"        pServerMgr->m_NetMgr.Disconnect((CBaseConn*)pPacket->m_pSender, DISCONNECTREASON_VOLUNTARY_SERVERSIDE);\n",
+"    }\n",
+"\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"static DRESULT OnCommandStringPacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient)\n",
+"{\n",
+"    if(pClient->m_ClientFlags & CFLAG_LOCAL)\n",
+"    {\n",
+"        return sm_HandleCommand(&pServerMgr->m_ConsoleState, pPacket->ReadString());\n",
+"    }\n",
+"\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"// The message ID is the packet's last byte (Server.dll reads it with an out-of-line inline CPacket member\n",
+"// at 0x1ec44 that takes a dummy argument; that member is not in Packet.h yet -- spelled out here, so this\n",
+"// handler is not strict).\n",
+"static DRESULT OnMessagePacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient)\n",
+"{\n",
+"    DBYTE messageID;\n",
+"\n",
+"    if(pClient)\n",
+"    {\n",
+"        sm_Fn1FABC(pServerMgr, pClient, pPacket);\n",
+"\n",
+"        if(pServerMgr->m_ClassMgr.m_pServerShell)\n",
+"        {\n",
+"            pServerMgr->SetupPacket(pPacket);\n",
+"\n",
+"            if((DDWORD)(pPacket->m_DataLen - pPacket->m_ReadWritePos) >= 1)\n",
+"            {\n",
+"                messageID = pPacket->m_Data.GetArray()[pPacket->m_DataLen - 1];\n",
+"                pPacket->m_DataLen--;\n",
+"            }\n",
+"            else\n",
+"            {\n",
+"                messageID = 0;\n",
+"            }\n",
+"\n",
+"            pServerMgr->m_ClassMgr.m_pServerShell->OnMessage(pServerMgr->m_ClassMgr.m_pServerShell,\n",
+"                (HCLIENT)pClient, messageID, (HMESSAGEREAD)&pPacket->m_Message);\n",
+"        }\n",
+"    }\n",
+"\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"static DRESULT OnConnectStagePacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient)\n",
+"{\n",
+"    DBYTE type;\n",
+"\n",
+"    type = pPacket->ReadType((DBYTE)0);\n",
+"    if(type == 0)\n",
+"    {\n",
+"        pClient->m_PuttingIntoWorldStage = PUTTINGINTOWORLD_LOADEDWORLD;\n",
+"    }\n",
+"    else\n",
+"    {\n",
+"        pClient->m_PuttingIntoWorldStage = PUTTINGINTOWORLD_PRELOADED;\n",
+"    }\n",
+"\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"static DRESULT OnHelloPacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient)\n",
+"{\n",
+"    pClient->m_ClientDataLen = pPacket->ReadType((D_WORD)0);\n",
+"    if(pClient->m_ClientDataLen)\n",
+"    {\n",
+"        pClient->m_pClientData = new char[pClient->m_ClientDataLen];\n",
+"        pPacket->ReadRaw(pClient->m_pClientData, (D_WORD)pClient->m_ClientDataLen);\n",
+"    }\n",
+"\n",
+"    pClient->m_ClientFlags |= CFLAG_GOT_HELLO;\n",
+"    return DE_OK;\n",
+"}\n"
+]
+]
+],
 "S_Object_ids.cpp": [
 [
 "text",
@@ -898,2540 +1394,1760 @@
 [
 "text",
 [
-"// ServerMgr.cpp -- the server manager (C:\\proj\\DE\\MiniServ\\ServerMgr.cpp), staging reconstruction.\r\n",
+"// ServerMgr.cpp -- the server manager (C:\\proj\\DE\\MiniServ\\ServerMgr.cpp), staging reconstruction.\n",
+"//\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project, seed pass \"managers\"; NOT original source.\n",
+"// Original file: C:\\proj\\DE\\MiniServ\\ServerMgr.cpp (Shogo 2.2 debug server.dll source path; Blood II\n",
+"//   2.1 attribution by link order). Functions appear in their Blood II 2.1 order; functions of the TU\n",
+"//   that are not reconstructed yet are listed as comments at their place (RVA, size, identification).\n",
+"// Seeds (all later generations, names/structure are hypotheses unless noted):\n",
+"//   AVP2-Reconstructed src/server/servermgr.cpp (LT2.2 lithtech.exe, byte-matched under VC6) --\n",
+"//     primary: same explicit-CServerMgr* signatures, same member order, same function order;\n",
+"//   Jupiter runtime/server/src/servermgr.cpp (CREATED November 8 1996) -- the server-app functions\n",
+"//     (GetNumClients, GetPlayerName, GetPlayerInfo, BootPlayer, InternalGetPlayerName) that AVP2 lacks;\n",
+"//   Sudden Attack/Johnson servermgr.cpp -- identical to Jupiter for these functions (corroboration).\n",
+"// Back-evolution to LT1 (each step forced by the Blood II 2.1 code; see docs/seed_pass/managers.md):\n",
+"//   DLink/DList instead of LTLink/LTList, DRESULT, no LT_MEM_TRACK_ALLOC; ObjInfo without send times;\n",
+"//   no SetupGlobals() in Jupiter places where 2.1 has none and an extra one where it has one;\n",
+"//   sm_FinishUpdateFrame / sm_UpdateClientsInWorld without the LT2 change-list / packet-count resets;\n",
+"//   RemoveSounds without the m_wChangeFlags test; CSoundData touched flag is bit 0 of m_dwFlags;\n",
+"//   AddResources also loads the server binaries (AVP2/Jupiter split it into LoadBinaries).\n",
+"// Ours: comments, local names, CSoundTrack::Term's name.\n",
+"\n",
+"#include \"servermgr_lt1.h\"\n",
+"\n",
+"\n",
+"// ----------------------------------------------------------------------- //\n",
+"// Globals.\n",
+"// ----------------------------------------------------------------------- //\n",
+"\n",
+"// The server's DLink bank. Jupiter: '#ifdef DE_SERVER_COMPILE ObjectBank<LTLink> g_DLinkBank; #endif'\n",
+"// here, and 'ObjectBank<LTLink> g_DLinkBank(64, 1024);' in clientmgr.cpp. Blood II 2.1 shows exactly\n",
+"// that split: Server.dll defines it in this TU (default ctor sb_Init(&m_Bank, 12, 32), dtor\n",
+"// sb_Term2(&m_Bank, 1): 0x25d3a..0x25d70), while Client.exe has no definition here and initialises\n",
+"// its bank with sb_Init2(&m_Bank, 12, 64, 1024) in the ClientMgr.cpp TU (0xdf60..0xdfaf).\n",
+"// => Server.dll is built with DE_SERVER_COMPILE (Jupiter's macro name; the LT1 name is a hypothesis).\n",
+"#ifdef DE_SERVER_COMPILE\n",
+"ObjectBank<DLink> g_DLinkBank;\n",
+"#endif\n",
+"\n",
+"\n",
+"// ----------------------------------------------------------------------- //\n",
+"// IDs.\n",
+"// ----------------------------------------------------------------------- //\n",
+"\n",
+"// Allocates a new ID for the object.\n",
+"DRESULT sm_AllocateID(CServerMgr *pServerMgr, DLink **ppIDLink, WORD objectID)\n",
+"{\n",
+"    DLink *pListHead, *pCur;\n",
+"    ObjInfo *pInfo;\n",
+"    DRESULT dResult;\n",
+"    BOOL bFoundOne;\n",
+"\n",
+"    if(objectID == INVALID_OBJECTID)\n",
+"    {\n",
+"        // Look for an unblocked ID.\n",
+"        bFoundOne = FALSE;\n",
+"\n",
+"        pListHead = &pServerMgr->m_FreeIDs;\n",
+"        for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"        {\n",
+"            *ppIDLink = pCur;\n",
+"\n",
+"            if(!(GetLinkID(*ppIDLink) & IDFLAG_BLOCKEDID))\n",
+"            {\n",
+"                bFoundOne = TRUE;\n",
+"                break;\n",
+"            }\n",
+"        }\n",
+"\n",
+"        // If if didn't find one, create a new object\n",
+"        if(!bFoundOne)\n",
+"        {\n",
+"            if((dResult = sm_CreateNewID(pServerMgr, ppIDLink)) != DE_OK)\n",
+"                return dResult;\n",
+"        }\n",
+"    }\n",
+"    else\n",
+"    {\n",
+"        // If objects up to this ID haven't been created yet, generate them.\n",
+"        while(objectID >= pServerMgr->m_nAllocatedIDs)\n",
+"        {\n",
+"            if((dResult = sm_CreateNewID(pServerMgr, ppIDLink)) != DE_OK)\n",
+"                return dResult;\n",
+"        }\n",
+"\n",
+"        *ppIDLink = sm_FindInFreeList(pServerMgr, objectID);\n",
+"        if(!*ppIDLink)\n",
+"        {\n",
+"            RETURN_ERROR(1, sm_AllocateID, DE_ERROR);\n",
+"        }\n",
+"    }\n",
+"\n",
+"    // Unblock the ID.\n",
+"    SetLinkID(*ppIDLink, GetLinkID(*ppIDLink) & ~IDFLAG_BLOCKEDID);\n",
+"\n",
+"    // Take it out of the free list and put it in the allocated list.\n",
+"    dl_Remove(*ppIDLink);\n",
+"    dl_Insert(&pServerMgr->m_IDs, *ppIDLink);\n",
+"\n",
+"    // Resize the update infos if necessary.\n",
+"    if(pServerMgr->m_nAllocatedIDs > pServerMgr->m_nObjInfos)\n",
+"        pServerMgr->ResizeUpdateInfos(pServerMgr->m_nAllocatedIDs);\n",
+"\n",
+"    // Clear its object info flags.\n",
+"    pListHead = &pServerMgr->m_Clients.m_Head;\n",
+"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pInfo = &((Client*)pCur->m_pData)->m_ObjInfos[GetLinkID(*ppIDLink)];\n",
+"        pInfo->m_ChangeFlags = 0;\n",
+"        pInfo->m_nSoundFlags = 0;\n",
+"    }\n",
+"\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"void sm_FreeID(CServerMgr *pServerMgr, DLink *pIDLink)\n",
+"{\n",
+"    // Remove from its current list.\n",
+"    dl_Remove(pIDLink);\n",
+"\n",
+"    // Put it in the free list.\n",
+"    dl_Insert(&pServerMgr->m_FreeIDs, pIDLink);\n",
+"}\n",
+"\n",
+"\n",
+"// ----------------------------------------------------------------------- //\n",
+"// Init/term.\n",
+"// ----------------------------------------------------------------------- //\n",
+"\n",
+"// Compression tables loaded at startup (Server.dll 0x49ef8; names ours).\n",
+"char *g_CompressionTableNames[NUM_COMPRESSION_TABLES] =\n",
+"{\n",
+"    \"Net_G.tbl\",\n",
+"    \"Net_UG.tbl\"\n",
+"};\n",
+"\n",
+"\n",
+"// Engine strand: CServerMgr::Init / Term (Server.dll 0x25ee3 / 0x2631a). Statement order from the\n",
+"// Blood II code and the Shogo 2.2 debug build's Init (0x5aab0); the AVP2 seed's Init/Term for names.\n",
+"BOOL CServerMgr::Init()\n",
+"{\n",
+"    DDWORD i;\n",
+"    Huffman *pHuffman;\n",
+"\n",
+"    SetupGlobals();\n",
+"\n",
+"    if(om_Init(&m_ObjectMgr, FALSE) != DE_OK)\n",
+"        return FALSE;\n",
+"\n",
+"    m_pMessageHelper = new SLMessageHelper(this);\n",
+"    if(!m_pMessageHelper)\n",
+"        return FALSE;\n",
+"\n",
+"    m_NetMgr.Init(\"SERVER_PLAYER\");\n",
+"    m_NetMgr.m_pHandler = this;\n",
+"\n",
+"    m_pMoveAbstract = new SMoveAbstract(this);\n",
+"\n",
+"    dl_TieOff(&m_RemovedObjectHead);\n",
+"    m_pServerAppHandler = NULL;\n",
+"    m_pUnk_7A8 = NULL;\n",
+"    m_ErrorString[0] = 0;\n",
+"    m_ObjectMap.SetCacheSize(100);\n",
+"    m_pCurProps = NULL;\n",
+"    m_CacheList = NULL;\n",
+"    m_CacheListSize = m_CacheListAllocedSize = 0;\n",
+"\n",
+"    memset(m_SkyObjects, 0xFF, sizeof(m_SkyObjects));\n",
+"\n",
+"    m_nObjInfos = 200;\n",
+"    m_nAllocatedIDs = 0;\n",
+"\n",
+"    m_pGameInfo = NULL;\n",
+"    m_GameInfoLen = 0;\n",
+"\n",
+"    m_State = SERV_NOSTATE;\n",
+"    m_ServerFlags = 0;\n",
+"    m_InternalFlags = 0;\n",
+"\n",
+"    m_MemoryIO.SetCacheSize(5000);\n",
+"    m_pWorld = NULL;\n",
+"\n",
+"    g_ObjectMemory = 0;\n",
+"\n",
+"    m_Unk_324 = m_Unk_328 = 0;\n",
+"    m_Unk_808 = 0;\n",
+"    m_Unk_80C = m_Unk_810 = m_Unk_814 = 0;\n",
+"\n",
+"    // Init lists and structure banks and stuff.\n",
+"    sb_Init2(&m_ObjectListBank, 8, 16, 4);\n",
+"    sb_Init2(&m_ObjectLinkBank, 8, 128, 64);\n",
+"    sb_Init2(&m_InterLinkBank, sizeof(InterLink), 32, 32);\n",
+"    sb_Init2(&m_ServerEventBank, 0x158, 48, 32);\n",
+"    sb_Init2(&m_ClientStructNodeBank, 0x18, 32, 16);\n",
+"    sb_Init2(&m_SoundDataBank, sizeof(CSoundData), 16, 16);\n",
+"    sb_Init2(&m_SoundTrackBank, sizeof(CSoundTrack), 16, 16);\n",
+"    sb_Init2(&m_FileIDInfoBank, 0xc0, 16, 16);\n",
+"    sb_Init2(&m_BankCAC, 0xa, 32, 32);\n",
+"\n",
+"    m_SObjBank.SetCacheSize(64);\n",
+"\n",
+"    dl_TieOff(&m_FreeIDs);\n",
+"    dl_TieOff(&m_IDs);\n",
+"    dl_InitList(&m_Objects);\n",
+"    dl_InitList(&m_Clients);\n",
+"    dl_InitList(&m_ClientReferences);\n",
+"    dl_InitList(&m_SoundDataList);\n",
+"    dl_InitList(&m_SoundTrackList);\n",
+"\n",
+"    m_Unk_43C = 0;\n",
+"\n",
+"    VEC_SET(m_SkyDef.m_Min, -10.0f, -10.0f, -10.0f);\n",
+"    VEC_SET(m_SkyDef.m_Max, 10.0f, 10.0f, 10.0f);\n",
+"    VEC_INIT(m_SkyDef.m_ViewMin);\n",
+"    VEC_INIT(m_SkyDef.m_ViewMax);\n",
+"\n",
+"    m_bTrackChanges = FALSE;\n",
+"    m_pWorldFile = NULL;\n",
+"    m_pTracePacketFile = NULL;\n",
+"\n",
+"    m_FrameTime = 0.0f;\n",
+"    m_LastServerFPS = 0.0f;\n",
+"    m_TargetTimeBase = 0.0f;\n",
+"    m_TargetTime = 0.0f;\n",
+"    m_nTargetTimeSteps = 0;\n",
+"    m_LastTargetTimeBase = 0.0f;\n",
+"    m_GameTime = 0.0f;\n",
+"    m_FrameCode = 0;\n",
+"    m_TrueFrameTime = 0.0f;\n",
+"    m_LastTime = 0.0f;\n",
+"    m_TimeOffset = 0.0f;\n",
+"\n",
+"    m_hNameTable = hs_CreateHashTable(500, HASH_RAW);\n",
+"    m_hModelTable = hs_CreateHashTable(100, HASH_STRING_NOCASE);\n",
+"\n",
+"    sm_InitConsoleCommands(this, &m_ConsoleState);\n",
+"\n",
+"    m_pServerInterface = CreateLTServerDE(this);\n",
+"\n",
+"    sf_Init(&m_FileMgr, this);\n",
+"\n",
+"    m_ClassMgr.Init(this);\n",
+"    m_StringHolder.SetAllocSize(300);\n",
+"\n",
+"    // Load the packet compression tables.\n",
+"    for(i=0; i < NUM_COMPRESSION_TABLES; i++)\n",
+"    {\n",
+"        m_pCompressStreams[i] = NULL;\n",
+"        m_pCompressors[i] = NULL;\n",
+"\n",
+"        m_pCompressStreams[i] = streamsim_MemStreamFromFile(g_CompressionTableNames[i]);\n",
+"        if(m_pCompressStreams[i])\n",
+"        {\n",
+"            m_pCompressors[i] = new Huffman;\n",
+"            if(m_pCompressors[i])\n",
+"            {\n",
+"                if(!m_pCompressors[i]->Load(m_pCompressStreams[i]))\n",
+"                {\n",
+"                    pHuffman = m_pCompressors[i];\n",
+"                    delete pHuffman;\n",
+"                    m_pCompressors[i] = NULL;\n",
+"                }\n",
+"            }\n",
+"        }\n",
+"        else\n",
+"        {\n",
+"            dsi_PrintToConsole(\"Unable to find %s, packets won't be compressed.\", g_CompressionTableNames[i]);\n",
+"        }\n",
+"    }\n",
+"\n",
+"    m_Unk_1EC = 0;\n",
+"    InitServerNetHandlers();\n",
+"\n",
+"    return TRUE;\n",
+"}\n",
+"\n",
+"\n",
+"void CServerMgr::Term()\n",
+"{\n",
+"    DLink *pListHead, *pCur, *pNext;\n",
+"    int i;\n",
+"    Huffman *pHuffman;\n",
+"\n",
+"    SetupGlobals();\n",
+"\n",
+"    // Shutdown the world if it's running.\n",
+"    DoEndWorld(FALSE);\n",
+"    sm_Fn1F935(this);\n",
+"\n",
+"    // Free game info.\n",
+"    dfree(m_pGameInfo);\n",
+"    m_pGameInfo = NULL;\n",
+"    m_GameInfoLen = 0;\n",
+"\n",
+"    // Remove all the clients.\n",
+"    pListHead = &m_Clients.m_Head;\n",
+"    pCur = pListHead->m_pNext;\n",
+"    while(pCur != pListHead)\n",
+"    {\n",
+"        pNext = pCur->m_pNext;\n",
+"        sm_RemoveClient(this, (Client*)pCur->m_pData);\n",
+"        pCur = pNext;\n",
+"    }\n",
+"    dl_InitList(&m_Clients);\n",
+"\n",
+"    m_NetMgr.Term();\n",
+"\n",
+"    // All the objects better be cleared out.\n",
+"    sm_RemoveAllObjectsFromWorld(this, TRUE);\n",
+"\n",
+"    // Delete the sound data and instances.\n",
+"    sm_RemoveAllSounds(this);\n",
+"\n",
+"    // Free all the IDs.\n",
+"    for(pCur=m_FreeIDs.m_pNext; pCur != &m_FreeIDs; pCur=pNext)\n",
+"    {\n",
+"        pNext = pCur->m_pNext;\n",
+"        g_DLinkBank.Free(pCur);\n",
+"    }\n",
+"    dl_TieOff(&m_FreeIDs);\n",
+"\n",
+"    m_nAllocatedIDs = 0;\n",
+"    m_ObjectMap.Term();\n",
+"\n",
+"    // Destroy the world.\n",
+"    if(m_pWorld)\n",
+"    {\n",
+"        w_DestroyWorld(m_pWorld);\n",
+"        m_pWorld = NULL;\n",
+"    }\n",
+"\n",
+"    DeleteModels(this);\n",
+"    hs_DestroyHashTable(m_hModelTable);\n",
+"    m_hModelTable = NULL;\n",
+"\n",
+"    m_ClassMgr.Term();\n",
+"    df_Term();\n",
+"    sm_TermConsoleCommands(&m_ConsoleState);\n",
+"\n",
+"    // Whine about all the strings they didn't free.\n",
+"    str_ShowAllStringsAllocated(_ServerStringWhine, NULL);\n",
+"\n",
+"    // Get rid of the file trees.\n",
+"    sf_Term(&m_FileMgr);\n",
+"\n",
+"    // Get rid of the struct banks.\n",
+"    sb_Term(&m_ObjectListBank);\n",
+"    sb_Term(&m_ObjectLinkBank);\n",
+"    sb_Term(&m_InterLinkBank);\n",
+"    sb_Term(&m_ServerEventBank);\n",
+"    sb_Term(&m_ClientStructNodeBank);\n",
+"    sb_Term(&m_SoundDataBank);\n",
+"    sb_Term(&m_SoundTrackBank);\n",
+"    sb_Term(&m_FileIDInfoBank);\n",
+"    sb_Term(&m_BankCAC);\n",
+"\n",
+"    m_SObjBank.Term();\n",
+"\n",
+"    hs_DestroyHashTable(m_hNameTable);\n",
+"    m_hNameTable = NULL;\n",
+"\n",
+"    // Free the sprite list.\n",
+"    if(m_CacheList)\n",
+"    {\n",
+"        dfree(m_CacheList);\n",
+"        m_CacheList = NULL;\n",
+"    }\n",
+"    m_CacheListSize = m_CacheListAllocedSize = 0;\n",
+"\n",
+"    // Shut down the object manager.\n",
+"    om_Term(&m_ObjectMgr);\n",
+"\n",
+"    if(m_pMoveAbstract)\n",
+"    {\n",
+"        delete m_pMoveAbstract;\n",
+"        m_pMoveAbstract = NULL;\n",
+"    }\n",
+"\n",
+"    if(m_pServerInterface)\n",
+"    {\n",
+"        delete m_pServerInterface;\n",
+"        m_pServerInterface = NULL;\n",
+"    }\n",
+"\n",
+"    for(i=0; i < NUM_COMPRESSION_TABLES; i++)\n",
+"    {\n",
+"        if(m_pCompressStreams[i])\n",
+"        {\n",
+"            m_pCompressStreams[i]->Release();\n",
+"            m_pCompressStreams[i] = NULL;\n",
+"        }\n",
+"\n",
+"        if(m_pCompressors[i])\n",
+"        {\n",
+"            pHuffman = m_pCompressors[i];\n",
+"            delete pHuffman;\n",
+"            m_pCompressors[i] = NULL;\n",
+"        }\n",
+"    }\n",
+"\n",
+"    if(m_pTracePacketFile)\n",
+"    {\n",
+"        m_pTracePacketFile->Release();\n",
+"        m_pTracePacketFile = NULL;\n",
+"    }\n",
+"\n",
+"    if(m_pMessageHelper)\n",
+"    {\n",
+"        delete m_pMessageHelper;\n",
+"        m_pMessageHelper = NULL;\n",
+"    }\n",
+"\n",
+"    m_pServerAppHandler = NULL;\n",
+"    g_pServerMgr = NULL;\n",
+"    g_pClassMgr = NULL;\n",
+"}\n",
+"\n",
+"\n",
+"// Removes all objects (including inactive ones) from the world.\n",
+"void sm_RemoveAllObjectsFromWorld(CServerMgr *pServerMgr, BOOL bRemoveStaticObjects)\n",
+"{\n",
+"    DLink *pCur;\n",
+"    DObject *pObj;\n",
+"\n",
+"    pServerMgr->m_InternalFlags |= SIFLAG_REMOVINGALLOBJECTS;\n",
+"\n",
+"    // Get rid of the ones that were already going away.\n",
+"    sm_RemoveObjectsThatNeedToGetRemoved(pServerMgr);\n",
+"\n",
+"    pCur = pServerMgr->m_Objects.m_Head.m_pNext;\n",
+"    while(pCur != &pServerMgr->m_Objects.m_Head)\n",
+"    {\n",
+"        pObj = (DObject*)pCur->m_pData;\n",
+"\n",
+"        if(bRemoveStaticObjects)\n",
+"        {\n",
+"            sm_RemoveObjectFromWorld(pServerMgr, pObj->sd->m_pObject);\n",
+"        }\n",
+"        else if(!(pObj->sd->m_pClass->m_ClassFlags & CF_STATIC))\n",
+"        {\n",
+"            sm_RemoveObjectFromWorld(pServerMgr, pObj->sd->m_pObject);\n",
+"        }\n",
+"\n",
+"        pCur = pServerMgr->m_Objects.m_Head.m_pNext;\n",
+"    }\n",
+"\n",
+"    pServerMgr->m_InternalFlags &= ~SIFLAG_REMOVINGALLOBJECTS;\n",
+"}\n",
+"\n",
+"\n",
+"void _ServerStringWhine(char *pString, void *pUser)\n",
+"{\n",
+"    dsi_PrintToConsole(\"Unfreed (server) string: %s\", pString);\n",
+"}\n",
+"\n",
+"\n",
+"BOOL CServerMgr::AddResources(char **pResources, DDWORD nResources)\n",
+"{\n",
+"    TreeType treeTypes[50];\n",
+"    int nTreesLoaded;\n",
+"    int dResult;\n",
+"\n",
+"    SetupGlobals();\n",
+"\n",
+"    if(nResources == 0)\n",
+"    {\n",
+"        sm_SetupError(this, LT_NOGAMERESOURCES);\n",
+"        return FALSE;\n",
+"    }\n",
+"\n",
+"    sf_AddResources(&m_FileMgr, pResources, nResources, treeTypes, &nTreesLoaded);\n",
+"\n",
+"    // Must at least have loaded one tree.\n",
+"    if(nTreesLoaded == 0)\n",
+"    {\n",
+"        sm_SetupError(this, DE_CANTLOADGAMERESOURCES, pResources[0]);\n",
+"        return FALSE;\n",
+"    }\n",
+"\n",
+"    // Load all the server binaries.\n",
+"    dResult = LoadServerBinaries(&m_ClassMgr);\n",
+"    return dResult == DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"void CServerMgr::SetGameInfo(void *pData, DDWORD dataLen)\n",
+"{\n",
+"    dfree(m_pGameInfo);\n",
+"\n",
+"    m_pGameInfo = dalloc(dataLen);\n",
+"    if(m_pGameInfo)\n",
+"    {\n",
+"        memcpy(m_pGameInfo, pData, dataLen);\n",
+"        m_GameInfoLen = dataLen;\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"int CServerMgr::GetNumClients()\n",
+"{\n",
+"    return m_Clients.m_nElements;\n",
+"}\n",
+"\n",
+"\n",
+"BOOL CServerMgr::GetPlayerName(int index, char *pName, int nMaxLen)\n",
+"{\n",
+"    DLink *pCur;\n",
+"    Client *pStruct;\n",
+"    int i;\n",
+"\n",
+"    SetupGlobals();\n",
+"\n",
+"    pName[0] = 0;\n",
+"    if(index < (int)m_Clients.m_nElements)\n",
+"    {\n",
+"        pCur = m_Clients.m_Head.m_pNext;\n",
+"        for(i=0; i < index; i++)\n",
+"            pCur = pCur->m_pNext;\n",
+"\n",
+"        pStruct = (Client*)pCur->m_pData;\n",
+"\n",
+"        InternalGetPlayerName(pStruct, pName, nMaxLen);\n",
+"        return TRUE;\n",
+"    }\n",
+"\n",
+"    return FALSE;\n",
+"}\n",
+"\n",
+"\n",
+"BOOL CServerMgr::GetPlayerInfo(int index, ClientInfo *pCi)\n",
+"{\n",
+"    DLink *pCur;\n",
+"    Client *pStruct;\n",
+"    int i;\n",
+"\n",
+"    if(!pCi)\n",
+"        return FALSE;\n",
+"\n",
+"    SetupGlobals();\n",
+"\n",
+"    if(index < (int)m_Clients.m_nElements)\n",
+"    {\n",
+"        pCur = m_Clients.m_Head.m_pNext;\n",
+"        for(i=0; i < index; i++)\n",
+"            pCur = pCur->m_pNext;\n",
+"\n",
+"        pStruct = (Client*)pCur->m_pData;\n",
+"\n",
+"        InternalGetPlayerName(pStruct, pCi->m_sName, MAX_CLIENTINFO_NAME);\n",
+"        pCi->m_ClientID = pStruct->m_ClientID;\n",
+"\n",
+"        pCi->m_Ping = -1.0f;\n",
+"        if(pStruct->m_ConnectionID)\n",
+"        {\n",
+"            pCi->m_Ping = pStruct->m_ConnectionID->m_Ping;\n",
+"        }\n",
+"\n",
+"        return TRUE;\n",
+"    }\n",
+"\n",
+"    return FALSE;\n",
+"}\n",
+"\n",
+"\n",
+"BOOL CServerMgr::BootPlayer(DDWORD dwClientID)\n",
+"{\n",
+"    DLink *pCur;\n",
+"    Client *pClient;\n",
+"\n",
+"    for(pCur=m_Clients.m_Head.m_pNext; pCur != &m_Clients.m_Head; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pClient = (Client*)pCur->m_pData;\n",
+"\n",
+"        if(pClient->m_ClientID == dwClientID)\n",
+"        {\n",
+"            m_NetMgr.Disconnect(pClient->m_ConnectionID, DISCONNECTREASON_KICKED);\n",
+"            return TRUE;\n",
+"        }\n",
+"    }\n",
+"\n",
+"    return FALSE;\n",
+"}\n",
+"\n",
+"\n",
+"// ----------------------------------------------------------------------- //\n",
+"// Updating.\n",
+"// ----------------------------------------------------------------------- //\n",
+"\n",
+"// Clears the list of modified objects.\n",
+"void sm_ClearChangedObjectList(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DObject *pObj;\n",
+"\n",
+"    for(pObj=pServerMgr->m_pChangeListHead; pObj; pObj=pObj->sd->m_pChangeNext)\n",
+"    {\n",
+"        pObj->sd->m_ChangeFlags = 0;\n",
+"    }\n",
+"\n",
+"    pServerMgr->m_pChangeListHead = NULL;\n",
+"}\n",
+"\n",
+"\n",
+"// Clears the list of modified soundtracks.\n",
+"void sm_ClearChangedSoundTrackList(CServerMgr *pServerMgr)\n",
+"{\n",
+"    CSoundTrack *pSoundTrack;\n",
+"\n",
+"    for(pSoundTrack=pServerMgr->m_ChangedSoundTrackHead; pSoundTrack; pSoundTrack=pSoundTrack->m_pChangedNext)\n",
+"    {\n",
+"        pSoundTrack->m_wChangeFlags = 0;\n",
+"    }\n",
+"\n",
+"    pServerMgr->m_ChangedSoundTrackHead = NULL;\n",
+"}\n",
+"\n",
+"\n",
+"// 0x26845 (511) CServerMgr::UpdateObjects (class tick display) -- not reconstructed yet.\n",
+"\n",
+"\n",
+"void sm_FinishUpdateFrame(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DLink **ppNext;\n",
+"\n",
+"    sm_UpdateClientStates(pServerMgr);\n",
+"\n",
+"    // Merge the change lists into the client lists.\n",
+"    sm_MergeClientChangeLists(pServerMgr);\n",
+"\n",
+"    // Remove the objects that were waiting to go away.\n",
+"    // Codegen form (ours): only a pointer to m_pNext held across the loop reproduces 2.1's register\n",
+"    // assignment (edi = &head.m_pNext, ebx = &head); five plainer spellings differ (seed_mgr_try.py).\n",
+"    ppNext = &pServerMgr->m_RemovedObjectHead.m_pNext;\n",
+"    while(*ppNext != &pServerMgr->m_RemovedObjectHead)\n",
+"        sm_RemoveObjectsThatNeedToGetRemoved(pServerMgr);\n",
+"\n",
+"    sm_UpdateClientsInWorld(pServerMgr);\n",
+"}\n",
+"\n",
+"\n",
+"// Updates the client states (puts clients in the world if they\n",
+"// were waiting to enter and can enter).\n",
+"void sm_UpdateClientStates(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DLink *pCur, *pListHead;\n",
+"\n",
+"    pListHead = &pServerMgr->m_Clients.m_Head;\n",
+"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        sm_UpdateClientState(pServerMgr, (Client*)pCur->m_pData);\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"// Updates the client states for clients that are in the world.\n",
+"void sm_UpdateClientsInWorld(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DLink *pCur, *pListHead;\n",
+"\n",
+"    pListHead = &pServerMgr->m_Clients.m_Head;\n",
+"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        sm_UpdateClientInWorld(pServerMgr, (Client*)pCur->m_pData);\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"void sm_MergeClientChangeLists(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DLink *pCur, *pListHead;\n",
+"    Client *pClient;\n",
+"    DObject *pObj;\n",
+"    CSoundTrack *pSoundTrack;\n",
+"\n",
+"    pListHead = &pServerMgr->m_Clients.m_Head;\n",
+"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pClient = (Client*)pCur->m_pData;\n",
+"\n",
+"        if(pClient->m_State == CLIENT_INWORLD)\n",
+"        {\n",
+"            for(pObj=pServerMgr->m_pChangeListHead; pObj; pObj=pObj->sd->m_pChangeNext)\n",
+"            {\n",
+"                pClient->m_ObjInfos[pObj->m_ObjectID].m_ChangeFlags |= pObj->sd->m_ChangeFlags;\n",
+"            }\n",
+"\n",
+"            for(pSoundTrack=pServerMgr->m_ChangedSoundTrackHead; pSoundTrack; pSoundTrack=pSoundTrack->m_pChangedNext)\n",
+"            {\n",
+"                pClient->m_ObjInfos[(WORD)GetLinkID(pSoundTrack->m_pIDLink)].m_ChangeFlags |= pSoundTrack->m_wChangeFlags;\n",
+"            }\n",
+"        }\n",
+"    }\n",
+"\n",
+"    sm_ClearChangedObjectList(pServerMgr);\n",
+"    sm_ClearChangedSoundTrackList(pServerMgr);\n",
+"}\n",
+"\n",
+"\n",
+"void CServerMgr::UpdateSounds(float fDeltaTime)\n",
+"{\n",
+"    DLink *pCur, *pNext;\n",
+"    CSoundTrack *pSoundTrack;\n",
+"\n",
+"    pCur = m_SoundTrackList.m_Head.m_pNext;\n",
+"    while(pCur != &m_SoundTrackList.m_Head)\n",
+"    {\n",
+"        pSoundTrack = (CSoundTrack*)pCur->m_pData;\n",
+"        if(!pSoundTrack)\n",
+"            break;\n",
+"\n",
+"        pNext = pCur->m_pNext;\n",
+"\n",
+"        if(!pSoundTrack->GetRemove() || pSoundTrack->m_nClientRefs)\n",
+"            pSoundTrack->Update(fDeltaTime);\n",
+"\n",
+"        pCur = pNext;\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"void CServerMgr::RemoveSounds()\n",
+"{\n",
+"    DLink *pCur, *pNext;\n",
+"    CSoundTrack *pSoundTrack;\n",
+"    DObject *pObj;\n",
+"\n",
+"    pCur = m_SoundTrackList.m_Head.m_pNext;\n",
+"    while(pCur != &m_SoundTrackList.m_Head)\n",
+"    {\n",
+"        pSoundTrack = (CSoundTrack*)pCur->m_pData;\n",
+"        if(!pSoundTrack)\n",
+"            break;\n",
+"\n",
+"        pNext = pCur->m_pNext;\n",
+"\n",
+"        if(pSoundTrack->GetRemove() && pSoundTrack->m_nClientRefs == 0)\n",
+"        {\n",
+"            // Break the link to its object.\n",
+"            if(pSoundTrack->m_dwFlags & PLAYSOUND_ATTACHED)\n",
+"            {\n",
+"                if(pSoundTrack->GetObject())\n",
+"                {\n",
+"                    pObj = pSoundTrack->GetObject();\n",
+"                    if(pObj)\n",
+"                        DisconnectLinks(this, pObj, pSoundTrack);\n",
+"                }\n",
+"            }\n",
+"\n",
+"            dl_RemoveAt(&m_SoundTrackList, &pSoundTrack->m_Link);\n",
+"            pSoundTrack->Term();\n",
+"            sb_Free(&m_SoundTrackBank, pSoundTrack);\n",
+"        }\n",
+"\n",
+"        pCur = pNext;\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"// CSoundTrack::Term: inline in SoundTrack.h (layouts/servermgr_lt1.h); Server.dll /O1 keeps an\n",
+"// out-of-line COMDAT at 0x26c19, Client.exe /O2 inlines it.\n",
+"\n",
+"\n",
+"// 0x26c3b (867) CServerMgr::Update -- not reconstructed yet.\n",
+"\n",
+"\n",
+"void CServerMgr::SetupGlobals()\n",
+"{\n",
+"    g_pServerMgr = this;\n",
+"    g_pClassMgr = &m_ClassMgr;\n",
+"}\n",
+"\n",
+"\n",
+"int CServerMgr::GetErrorCode()\n",
+"{\n",
+"    return m_LastErrorCode;\n",
+"}\n",
+"\n",
+"\n",
+"void CServerMgr::GetErrorString(char *pStr, int maxLen)\n",
+"{\n",
+"    strncpy(pStr, m_ErrorString, maxLen);\n",
+"}\n",
+"\n",
+"\n",
+"// 0x26fcc (236) CServerMgr::LoadWorld -- not reconstructed yet.\n",
+"\n",
+"\n",
+"// ----------------------------------------------------------------------- //\n",
+"//    ROUTINE:      Internal stuff.\n",
+"// ----------------------------------------------------------------------- //\n",
+"void CServerMgr::ResizeUpdateInfos(DWORD nAllocatedIDs)\n",
+"{\n",
+"    DLink *pListHead, *pCur;\n",
+"    Client *pClient;\n",
+"    ObjInfo *pNew;\n",
+"\n",
+"    pListHead = &m_Clients.m_Head;\n",
+"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pClient = (Client*)pCur->m_pData;\n",
+"\n",
+"        pNew = (ObjInfo*)dalloc(sizeof(ObjInfo) * (nAllocatedIDs + UPDATEINFO_CACHESIZE));\n",
+"\n",
+"        memcpy(pNew, pClient->m_ObjInfos, sizeof(ObjInfo)*m_nObjInfos);\n",
+"        memset(&pNew[m_nObjInfos], 0, sizeof(ObjInfo)*UPDATEINFO_CACHESIZE); // Clear all the new object infos.\n",
+"\n",
+"        dfree(pClient->m_ObjInfos);\n",
+"        pClient->m_ObjInfos = pNew;\n",
+"    }\n",
+"\n",
+"    m_nObjInfos = nAllocatedIDs + UPDATEINFO_CACHESIZE;\n",
+"}\n",
+"\n",
+"\n",
+"// ----------------------------------------------------------------------- //\n",
+"// Creates and initializes a SObjData.\n",
+"// ----------------------------------------------------------------------- //\n",
+"DRESULT sm_CreateServerData(CServerMgr *pServerMgr, ObjectCreateStruct *pStruct, ClassDef *pClass,\n",
+"                            DObject *pObject, LPBASECLASS pBaseClass, SObjData **ppData)\n",
+"{\n",
+"    SObjData *pRet;\n",
+"\n",
+"    *ppData = NULL;\n",
+"\n",
+"    pRet = pServerMgr->m_SObjBank.Allocate();\n",
+"    if(!pRet)\n",
+"    {\n",
+"        RETURN_ERROR(1, sm_CreateServerData, DE_TRIEDTOREMOVECLIENTOBJECT);\n",
+"    }\n",
+"\n",
+"    // Init all the data.\n",
+"    pRet->m_pObject = NULL;\n",
+"    pRet->m_pSkin = NULL;\n",
+"    pRet->m_pFile = NULL;\n",
+"    pRet->m_pClass = pClass;\n",
+"    pRet->m_pClient = NULL;\n",
+"    pRet->m_NextUpdate = pStruct->m_NextUpdate;\n",
+"    pRet->m_fDeactivationTime = pStruct->m_fDeactivationTime;\n",
+"    pRet->m_fDeactivateTimer = pStruct->m_fDeactivationTime;\n",
+"    pRet->m_SFXMsg = NULL;\n",
+"    pRet->m_pIDLink = NULL;\n",
+"    pRet->m_ChangeFlags = 0;\n",
+"    pRet->m_NetFlags = 0;\n",
+"\n",
+"    pObject->m_Unk_64 = 1.0f;\n",
+"    pObject->m_Radius = 1.0f;\n",
+"\n",
+"    // Add its name to the hash table.\n",
+"    if(pStruct->m_Name[0] == 0)\n",
+"    {\n",
+"        // Don't waste memory for most of the objects..\n",
+"        pRet->m_hName = NULL;\n",
+"    }\n",
+"    else\n",
+"    {\n",
+"        pRet->m_hName = NULL;\n",
+"        pRet->m_hName = hs_AddElement(pServerMgr->m_hNameTable, pStruct->m_Name, strlen(pStruct->m_Name)+1);\n",
+"        hs_SetElementUserData(pRet->m_hName, pObject);\n",
+"    }\n",
+"\n",
+"    dl_TieOff(&pRet->m_Links);\n",
+"\n",
+"    dl_AddHead(&pServerMgr->m_Objects, &pRet->m_ListNode, pObject);\n",
+"\n",
+"    *ppData = pRet;\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"DRESULT sm_DestroyServerData(CServerMgr *pServerMgr, DObject *pObject)\n",
+"{\n",
+"    ClientRef *pClientRef;\n",
+"\n",
+"    sm_FreeObjectScript(pServerMgr, pObject);\n",
+"\n",
+"    // Get rid of its alpha list stuff.\n",
+"    if(pObject->sd->m_hName)\n",
+"    {\n",
+"        hs_RemoveElement(pServerMgr->m_hNameTable, pObject->sd->m_hName);\n",
+"    }\n",
+"\n",
+"    // If it has a client ref, get rid of it.\n",
+"    if(pObject->m_InternalFlags & IFLAG_HASCLIENTREF)\n",
+"    {\n",
+"        pClientRef = sm_FindClientRefFromObject(pServerMgr, pObject);\n",
+"        if(pClientRef)\n",
+"        {\n",
+"            dl_RemoveAt(&pServerMgr->m_ClientReferences, &pClientRef->m_Link);\n",
+"            dfree(pClientRef);\n",
+"        }\n",
+"    }\n",
+"\n",
+"    // Break all links.\n",
+"    BreakInterLinks(pServerMgr, pObject, LINKTYPE_INTERLINK, TRUE);\n",
+"    BreakInterLinks(pServerMgr, pObject, LINKTYPE_CONTAINER, FALSE);\n",
+"    BreakInterLinks(pServerMgr, pObject, LINKTYPE_SOUND, FALSE);\n",
+"\n",
+"    dl_RemoveAt(&pServerMgr->m_Objects, &pObject->sd->m_ListNode);\n",
+"    pServerMgr->m_SObjBank.Free(pObject->sd);\n",
+"    return DE_OK;\n",
+"}\n",
+"// Jupiter sm_FreeObjectScript (AVP2: sm_FreeObjectOfClass with an inline sm_DeleteObjectOfClass;\n",
+"// LT1 calls an out-of-line deleter, 0x23c27).\n",
+"void sm_FreeObjectScript(CServerMgr *pServerMgr, DObject *pObject)\n",
+"{\n",
+"    if(pObject->sd)\n",
+"    {\n",
+"        if(pObject->sd->m_pObject)\n",
+"        {\n",
+"            sm_DeleteObjectOfClass(pServerMgr, pObject->sd->m_pClass, pObject->sd->m_pObject);\n",
+"            pObject->sd->m_pObject = NULL;\n",
+"        }\n",
+"    }\n",
+"}\n",
+"DRESULT sm_AddObjectToWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass, ClassDef *pClass,\n",
+"    ObjectCreateStruct *pStruct, WORD objectID, float initialUpdateReason, DObject **ppOut)\n",
+"{\n",
+"    ObjectMgr *pObjectMgr;\n",
+"    DObject *pObject;\n",
+"    DLink *pIDLink;\n",
+"    DRESULT dResult;\n",
+"\n",
+"    *ppOut = NULL;\n",
+"\n",
+"    if(!pServerMgr->m_bTrackChanges)\n",
+"    {\n",
+"        RETURN_ERROR(1, sm_AddObjectToWorld, DE_NOTINWORLD);\n",
+"    }\n",
+"\n",
+"    // Create the object.\n",
+"    pObjectMgr = &pServerMgr->m_ObjectMgr;\n",
+"    dResult = om_CreateObject(pObjectMgr, pStruct, &pObject);\n",
+"    if(dResult != DE_OK)\n",
+"        return dResult;\n",
+"\n",
+"    pBaseClass->m_hObject = (HOBJECT)pObject;\n",
+"\n",
+"    dResult = sm_CreateServerData(pServerMgr, pStruct, pClass, pObject, pBaseClass, &pObject->sd);\n",
+"    if(dResult != DE_OK)\n",
+"    {\n",
+"        om_DestroyObject(pObjectMgr, pObject);\n",
+"        return dResult;\n",
+"    }\n",
+"\n",
+"    // Init extra data (like model, worldmodel, sprite, etc.)\n",
+"    dResult = sm_InitExtraData(pServerMgr, pObject, pStruct);\n",
+"    if(dResult != DE_OK)\n",
+"    {\n",
+"        sm_DestroyServerData(pServerMgr, pObject);\n",
+"        om_DestroyObject(pObjectMgr, pObject);\n",
+"        return dResult;\n",
+"    }\n",
+"\n",
+"    // Get an id...\n",
+"    dResult = sm_AllocateID(pServerMgr, &pIDLink, objectID);\n",
+"    if(dResult != DE_OK)\n",
+"    {\n",
+"        sm_DestroyServerData(pServerMgr, pObject);\n",
+"        om_DestroyObject(pObjectMgr, pObject);\n",
+"        return dResult;\n",
+"    }\n",
+"\n",
+"    pObject->m_InternalFlags = IFLAG_INWORLD | IFLAG_APPLYPHYSICS;\n",
+"\n",
+"    // Assign the id...\n",
+"    pObject->sd->m_pIDLink = pIDLink;\n",
+"    pObject->m_ObjectID = (WORD)GetLinkID(pIDLink);\n",
+"    pServerMgr->m_ObjectMap[pObject->m_ObjectID].m_nRecordType = RECORDTYPE_LTOBJECT;\n",
+"    pServerMgr->m_ObjectMap[pObject->m_ObjectID].m_pRecordData = pObject;\n",
+"\n",
+"    // This should be last so if an error returns, the caller needs to FreeObjectOfClass.\n",
+"    pObject->sd->m_pObject = pBaseClass;\n",
+"\n",
+"    // Transform it if it's a Worldmodel.\n",
+"    if(pObject->HasWorldModel())\n",
+"    {\n",
+"        InitialWorldModelRotate((WorldModelInstance_t*)pObject);\n",
+"    }\n",
+"\n",
+"    // Add it to the bsp...\n",
+"    sm_UpdateInBspStatus(pServerMgr, pObject);\n",
+"\n",
+"    // Call its initial update!\n",
+"    pClass->m_EngineMessageFn(pBaseClass, MID_INITIALUPDATE, pStruct, initialUpdateReason);\n",
+"\n",
+"    // Set its initial change flags..\n",
+"    SetObjectChangeFlags(pServerMgr, pObject, sm_GetNewObjectChangeFlags(pServerMgr, pObject));\n",
+"\n",
+"    g_ObjectMemory += sizeof(DObject) + sizeof(SObjData);\n",
+"    *ppOut = pObject;\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"DRESULT sm_RemoveObjectFromWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass)\n",
+"{\n",
+"    DObject *pObject, *pChild;\n",
+"    Attachment *pAttachment;\n",
+"\n",
+"    pObject = (DObject*)pBaseClass->m_hObject;\n",
+"    if(!pObject)\n",
+"    {\n",
+"        RETURN_ERROR(1, sm_RemoveObjectFromWorld, DE_ERROR);\n",
+"    }\n",
+"\n",
+"    // Make sure it's not a client object.\n",
+"    if(pObject->sd)\n",
+"    {\n",
+"        pObject->m_InternalFlags |= IFLAG_OBJECTGOINGAWAY;\n",
+"\n",
+"        // Send a detach message to the child attachments.\n",
+"        if(~pServerMgr->m_InternalFlags & SIFLAG_REMOVINGALLOBJECTS)\n",
+"        {\n",
+"            for(pAttachment=pObject->m_Attachments; pAttachment; pAttachment=pAttachment->m_pNext)\n",
+"            {\n",
+"                pChild = sm_FindObject(pServerMgr, pAttachment->m_nChildID);\n",
+"                if(pChild)\n",
+"                {\n",
+"                    pChild->sd->m_pClass->m_EngineMessageFn(pChild->sd->m_pObject, MID_PARENTATTACHMENTREMOVED, NULL, 0.0f);\n",
+"                }\n",
+"            }\n",
+"        }\n",
+"\n",
+"        // Tell clients to get it out of the sky if it's in there.\n",
+"        if(pObject->m_InternalFlags & IFLAG_INSKY)\n",
+"        {\n",
+"            sm_SetSendSkyDef(pServerMgr);\n",
+"            sm_RemoveObjectFromSky(pServerMgr, pObject);\n",
+"            pObject->m_InternalFlags &= ~IFLAG_INSKY;\n",
+"        }\n",
+"\n",
+"        if(pObject->sd->m_pClient)\n",
+"        {\n",
+"            RETURN_ERROR(1, sm_RemoveObjectFromWorld, DE_TRIEDTOREMOVECLIENTOBJECT);\n",
+"        }\n",
+"\n",
+"        if(pObject->sd->m_pIDLink)\n",
+"        {\n",
+"            sm_FreeID(pServerMgr, pObject->sd->m_pIDLink);\n",
+"\n",
+"            pServerMgr->m_ObjectMap[pObject->m_ObjectID].m_nRecordType = 0;\n",
+"            pServerMgr->m_ObjectMap[pObject->m_ObjectID].m_pRecordData = NULL;\n",
+"        }\n",
+"\n",
+"        // Detach it from whatever it's standing on.\n",
+"        DetachObjectStanding(pObject);\n",
+"        DetachObjectsStandingOn(pObject);\n",
+"        obj_RemoveNodeObjFromBsp(pObject);\n",
+"\n",
+"        sm_DestroyServerData(pServerMgr, pObject);\n",
+"        pObject->sd = NULL;\n",
+"    }\n",
+"\n",
+"    sm_TermExtraData(pServerMgr, pObject);\n",
+"\n",
+"    // Free the DObject.\n",
+"    g_ObjectMemory -= sizeof(DObject) + sizeof(SObjData);\n",
+"    return om_DestroyObject(&pServerMgr->m_ObjectMgr, pObject);\n",
+"}\n",
+"// ----------------------------------------------------------------------- //\n",
+"// Caching.\n",
+"// ----------------------------------------------------------------------- //\n",
+"\n",
+"DRESULT sm_StartCachingFiles(CServerMgr *pServerMgr, BOOL bBuildCacheList)\n",
+"{\n",
+"    HHASHITERATOR hIterator;\n",
+"    HHASHELEMENT hElement;\n",
+"    Model *pModel;\n",
+"\n",
+"    // Clear our 'wanted sprite' list.\n",
+"    pServerMgr->m_CacheListSize = 0;\n",
+"\n",
+"    // Clear all sounds and models as not needed.\n",
+"    pServerMgr->UntouchAllSoundData();\n",
+"\n",
+"    hIterator = hs_GetFirstElement(pServerMgr->m_hModelTable);\n",
+"    while(hIterator)\n",
+"    {\n",
+"        hElement = hs_GetNextElement(&hIterator);\n",
+"        pModel = (Model*)hs_GetElementUserData(hElement);\n",
+"        pModel->m_Flags &= ~MODELFLAG_CACHED;\n",
+"    }\n",
+"\n",
+"    // Ask the shell what it wants to have loaded.\n",
+"    if(bBuildCacheList)\n",
+"        pServerMgr->m_InternalFlags |= SFLAG_BUILDINGCACHELIST;\n",
+"    else\n",
+"        pServerMgr->m_InternalFlags &= ~SFLAG_BUILDINGCACHELIST;\n",
+"\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"DRESULT sm_EndCachingFiles(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DLink *pCur, *pListHead;\n",
+"    ModelInstance *pInstance;\n",
+"    Model *pModel;\n",
+"    HHASHITERATOR hIterator;\n",
+"    HHASHELEMENT hElement;\n",
+"\n",
+"    pServerMgr->m_ClassMgr.m_pServerShell->CacheFiles(pServerMgr->m_ClassMgr.m_pServerShell);\n",
+"    pServerMgr->m_InternalFlags &= ~SFLAG_BUILDINGCACHELIST;\n",
+"\n",
+"    // Mark the models the objects use.\n",
+"    pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;\n",
+"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pInstance = (ModelInstance*)pCur->m_pData;\n",
+"        ASSERT(pInstance->m_Object.m_ObjectType == OT_MODEL);   // (S) original ASSERT text (Mac Shogo)\n",
+"\n",
+"        pModel = pInstance->m_pModel;\n",
+"        if(pModel)\n",
+"            pModel->m_Flags |= MODELFLAG_CACHED;\n",
+"    }\n",
+"\n",
+"    // Client-side objects share the model cache in the client build (Client.exe 0x117e0; absent from\n",
+"    // Server.dll). Name (S): clienthack_TouchClientModels (Mac Shogo symbol, called from here).\n",
+"#ifndef DE_SERVER_COMPILE\n",
+"    clienthack_TouchClientModels();\n",
+"#endif\n",
+"\n",
+"    hIterator = hs_GetFirstElement(pServerMgr->m_hModelTable);\n",
+"    while(hIterator)\n",
+"    {\n",
+"        hElement = hs_GetNextElement(&hIterator);\n",
+"        pModel = (Model*)hs_GetElementUserData(hElement);\n",
+"\n",
+"        if(!(pModel->m_Flags & MODELFLAG_CACHED))\n",
+"        {\n",
+"            if(g_DebugLevel >= 2)\n",
+"                dsi_PrintToConsole(\"Debug: Server caching out model %s\", pModel->m_pFilename);\n",
+"\n",
+"            model_Destroy(pModel);\n",
+"            hs_RemoveElement(pServerMgr->m_hModelTable, hElement);\n",
+"        }\n",
+"    }\n",
+"\n",
+"    sm_RemoveAllUnusedSoundData(pServerMgr);\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"DRESULT sm_CacheEasyStuff(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DLink *pListHead, *pCur;\n",
+"    DObject *pObject;\n",
+"\n",
+"    // Cache models.\n",
+"    pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;\n",
+"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pObject = (DObject*)pCur->m_pData;\n",
+"\n",
+"        if(pObject->sd->m_pFile)\n",
+"            sm_CacheFile(pServerMgr, FT_MODEL, sf_GetUsedFilename(&pServerMgr->m_FileMgr, pObject->sd->m_pFile));\n",
+"\n",
+"        if(pObject->sd->m_pSkin)\n",
+"            sm_CacheFile(pServerMgr, FT_TEXTURE, sf_GetUsedFilename(&pServerMgr->m_FileMgr, pObject->sd->m_pSkin));\n",
+"    }\n",
+"\n",
+"    // Cache sprites.\n",
+"    pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_SPRITE].m_Head;\n",
+"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pObject = (DObject*)pCur->m_pData;\n",
+"\n",
+"        if(pObject->sd->m_pFile)\n",
+"            sm_CacheFile(pServerMgr, FT_SPRITE, sf_GetUsedFilename(&pServerMgr->m_FileMgr, pObject->sd->m_pFile));\n",
+"    }\n",
+"\n",
+"    return DE_OK;\n",
+"}\n",
+"// 0x27859  (654) CServerMgr::DoStartWorld -- not reconstructed yet.\n",
+"DRESULT CServerMgr::DoRunWorld()\n",
+"{\n",
+"    if(!m_pWorld)\n",
+"        RETURN_ERROR(1, CServerMgr::DoRunWorld, DE_NOTINWORLD);\n",
+"\n",
+"    sm_CacheEasyStuff(this);\n",
+"    sm_EndCachingFiles(this);\n",
+"\n",
+"    m_State = SERV_RUNNINGWORLD;\n",
+"    m_LastServerFPS = g_ServerFPS;\n",
+"\n",
+"    m_ClassMgr.m_pServerShell->PostStartWorld(m_ClassMgr.m_pServerShell);\n",
+"\n",
+"    sm_FinishUpdateFrame(this);\n",
+"    dsi_PrintToConsole(\"Running world\");\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)\n",
+"{\n",
+"    DLink *pCur, *pHead;\n",
+"    Client *pClient;\n",
+"    CPacket *pPacket;\n",
+"    int i, j;\n",
+"\n",
+"    // Reset the clients' outgoing packets.\n",
+"    for(pCur = m_Clients.m_Head.m_pNext; pCur != &m_Clients.m_Head; pCur = pCur->m_pNext)\n",
+"    {\n",
+"        pClient = (Client*)pCur->m_pData;\n",
+"        for(i=0; i < 2; i++)\n",
+"        {\n",
+"            for(j=0; j < 2; j++)\n",
+"            {\n",
+"                pPacket = pClient->m_PacketBufs[i][j].m_pPacket;\n",
+"                pPacket->m_ReadWritePos = 1;\n",
+"                pPacket->m_DataLen = 1;\n",
+"            }\n",
+"        }\n",
+"    }\n",
+"\n",
+"    // Get rid of any objects with client references laying around.\n",
+"    sm_RemoveOldClientRefObjects(this);\n",
+"\n",
+"    // Clear the client reference list.\n",
+"    sm_ClearClientReferenceList(this);\n",
+"\n",
+"    // All clients go into WAITINGTOENTERWORLD state.\n",
+"    pHead = &m_Clients.m_Head;\n",
+"    for(pCur = pHead->m_pNext; pCur != pHead; pCur = pCur->m_pNext)\n",
+"    {\n",
+"        sm_SetClientState(this, (Client*)pCur->m_pData, CLIENT_WAITINGTOENTERWORLD);\n",
+"    }\n",
+"\n",
+"    // Disassociate clients from their objects.\n",
+"    s_DisassociateClientsFromObjects(this);\n",
+"\n",
+"    // Remove all objects from the world.\n",
+"    sm_RemoveAllObjectsFromWorld(this, FALSE);\n",
+"\n",
+"    // Delete the sound data and instances\n",
+"    sm_RemoveAllUnusedSoundTracks(this);\n",
+"\n",
+"    sm_Fn1ED3B(this);\n",
+"\n",
+"    if(m_pWorld)\n",
+"    {\n",
+"        if(m_pWorld->m_pExtra)\n",
+"            m_pWorld->m_pExtra->ClearWorldData();\n",
+"\n",
+"        if(!bKeepGeometryAround)\n",
+"        {\n",
+"            w_DestroyWorld(m_pWorld);\n",
+"            m_pWorld = NULL;\n",
+"        }\n",
+"    }\n",
+"\n",
+"    m_bTrackChanges = FALSE;\n",
+"    m_State = SERV_NOSTATE;\n",
+"    dsi_PrintToConsole(\"World ended\");\n",
+"\n",
+"    sm_Fn1FA24(this);\n",
+"    sm_Fn1FCE7(this);\n",
+"}\n",
+"void s_DisassociateClientsFromObjects(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DLink *pListHead, *pCur;\n",
+"    Client *pClient;\n",
+"\n",
+"    pListHead = &pServerMgr->m_Clients.m_Head;\n",
+"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pClient = (Client*)pCur->m_pData;\n",
+"\n",
+"        if(pClient->m_pObject)\n",
+"        {\n",
+"            pClient->m_pObject->sd->m_pClient = NULL;\n",
+"            pClient->m_pObject = NULL;\n",
+"        }\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"void CServerMgr::HandleCommandChanges(Client *pClient, BYTE *pCommands, int nCommands)\n",
+"{\n",
+"    int i;\n",
+"    int command;\n",
+"\n",
+"    for(i=0; i < nCommands; i++)\n",
+"    {\n",
+"        command = pCommands[i];\n",
+"        if(pClient->m_Commands[pClient->m_iCurCommands][command])\n",
+"            m_ClassMgr.m_pServerShell->OnCommandOn(m_ClassMgr.m_pServerShell, (HCLIENT)pClient, command);\n",
+"        else\n",
+"            m_ClassMgr.m_pServerShell->OnCommandOff(m_ClassMgr.m_pServerShell, (HCLIENT)pClient, command);\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"void CServerMgr::InternalGetPlayerName(Client *pClient, char *pStr, int nMaxLen)\n",
+"{\n",
+"    strncpy(pStr, pClient->m_Name, nMaxLen);\n",
+"}\n",
+"\n",
+"\n",
+"// 0x27cff  (442) CServerMgr::PlaySound ('Missing sound file %s') -- not reconstructed yet.\n",
+"CSoundData* CServerMgr::FindSoundData(UsedFile *pFile)\n",
+"{\n",
+"    DLink *pCur;\n",
+"    CSoundData *pSoundData;\n",
+"\n",
+"    for(pCur=m_SoundDataList.m_Head.m_pNext; pCur != &m_SoundDataList.m_Head; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pSoundData = (CSoundData*)pCur->m_pData;\n",
+"        if(pSoundData->m_pFile == pFile)\n",
+"            return pSoundData;\n",
+"    }\n",
+"\n",
+"    return NULL;\n",
+"}\n",
+"\n",
+"\n",
+"CSoundData* CServerMgr::GetSoundData(UsedFile *pFile)\n",
+"{\n",
+"    CSoundData *pSoundData;\n",
+"    DStream *pStream;\n",
+"    char *pFilename;\n",
+"    DBOOL bResult;\n",
+"\n",
+"    // Already loaded?\n",
+"    pSoundData = FindSoundData(pFile);\n",
+"    if(!pSoundData)\n",
+"    {\n",
+"        pFilename = sf_GetUsedFilename(&m_FileMgr, pFile);\n",
+"        if(pFile)\n",
+"        {\n",
+"            pStream = sf_OpenFile(&m_FileMgr, pFilename);\n",
+"            if(pStream)\n",
+"            {\n",
+"                pSoundData = (CSoundData*)sb_Allocate(&m_SoundDataBank);\n",
+"                bResult = pSoundData->Init(pFile, pStream, pFile->m_FileSize);\n",
+"                pStream->Release();\n",
+"\n",
+"                if(!bResult)\n",
+"                {\n",
+"                    sb_Free(&m_SoundDataBank, pSoundData);\n",
+"                    return NULL;\n",
+"                }\n",
+"\n",
+"                dl_AddHead(&m_SoundDataList, &pSoundData->m_Link, pSoundData);\n",
+"            }\n",
+"        }\n",
+"    }\n",
+"\n",
+"    return pSoundData;\n",
+"}\n",
+"\n",
+"\n",
+"// 0x27f6e  (138) BPrint (vsprintf + packet to all clients) -- not reconstructed yet.\n",
+"\n",
+"\n",
+"DRESULT sm_CreateNewID(CServerMgr *pServerMgr, DLink **pID)\n",
+"{\n",
+"    DLink *pRet;\n",
+"    DRecord dRecord;\n",
+"\n",
+"    if(pServerMgr->m_nAllocatedIDs + 1 >= SM_MAX_ALLOCATED_IDS)\n",
+"        RETURN_ERROR(1, sm_CreateNewID, LT_ERROR);\n",
+"\n",
+"    *pID = NULL;\n",
+"    pRet = g_DLinkBank.Allocate();\n",
+"\n",
+"    pRet->m_pData = (void*)pServerMgr->m_nAllocatedIDs;\n",
+"    ++pServerMgr->m_nAllocatedIDs;\n",
+"\n",
+"    dl_Insert(&pServerMgr->m_FreeIDs, pRet);\n",
+"\n",
+"    // Make sure the object map has space.\n",
+"    dRecord.m_nRecordType = 0;\n",
+"    dRecord.m_pRecordData = NULL;\n",
+"    pServerMgr->m_ObjectMap.Append(dRecord);\n",
+"\n",
+"    *pID = pRet;\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"DRESULT sm_SetupError(CServerMgr *pServerMgr, DRESULT theError, ...)\n",
+"{\n",
+"    va_list marker;\n",
+"    DRESULT dResult;\n",
+"\n",
+"    va_start(marker, theError);\n",
+"    dResult = dsi_SetupMessage(pServerMgr->m_ErrorString, MAX_ERRORSTRING_LEN, theError, marker);\n",
+"    va_end(marker);\n",
+"\n",
+"    pServerMgr->m_LastErrorCode = theError;\n",
+"    return dResult;\n",
+"}\n",
+"\n",
+"\n",
+"DRESULT sm_CheckObjectIntegrity(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DLink *pListHead, *pCur;\n",
+"    DObject *pObj;\n",
+"\n",
+"    pListHead = &pServerMgr->m_Objects.m_Head;\n",
+"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pObj = (DObject*)pCur->m_pData;\n",
+"\n",
+"        if(pServerMgr->m_ObjectMap[pObj->m_ObjectID].m_nRecordType != RECORDTYPE_LTOBJECT ||\n",
+"            !pServerMgr->m_ObjectMap[pObj->m_ObjectID].m_pRecordData)\n",
+"        {\n",
+"            RETURN_ERROR_PARAM(1, sm_CheckObjectIntegrity, DE_ERROR, pObj->sd->m_pClass->m_ClassName);\n",
+"        }\n",
+"    }\n",
+"\n",
+"    return DE_OK;\n",
+"}\n",
+"\n",
+"\n",
+"void CServerMgr::UntouchAllSoundData()\n",
+"{\n",
+"    DLink *pCur, *pNext;\n",
+"    CSoundData *pSoundData;\n",
+"\n",
+"    pCur = m_SoundDataList.m_Head.m_pNext;\n",
+"    while(pCur != &m_SoundDataList.m_Head)\n",
+"    {\n",
+"        pNext = pCur->m_pNext;\n",
+"        pSoundData = (CSoundData*)pCur->m_pData;\n",
+"        pSoundData->m_dwFlags &= ~SOUNDDATAFLAG_TOUCHED;\n",
+"        pCur = pNext;\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"void sm_RemoveAllSounds(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DLink *pCur, *pNext;\n",
+"    CSoundData *pSoundData;\n",
+"\n",
+"    // Remove sound instances.\n",
+"    sm_RemoveAllSoundInstances(pServerMgr);\n",
+"\n",
+"    // Uninit sound stuff.\n",
+"    pCur = pServerMgr->m_SoundDataList.m_Head.m_pNext;\n",
+"    while(pCur != &pServerMgr->m_SoundDataList.m_Head)\n",
+"    {\n",
+"        pNext = pCur->m_pNext;\n",
+"        pSoundData = (CSoundData*)pCur->m_pData;\n",
+"        sb_Free(&pServerMgr->m_SoundDataBank, pSoundData);\n",
+"        pCur = pNext;\n",
+"    }\n",
+"    dl_InitList(&pServerMgr->m_SoundDataList);\n",
+"}\n",
+"\n",
+"\n",
+"void sm_RemoveAllUnusedSoundData(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DLink *pCur;\n",
+"    CSoundData *pSoundData;\n",
+"\n",
+"    // Remove untouched sounddata\n",
+"    pCur = pServerMgr->m_SoundDataList.m_Head.m_pNext;\n",
+"    while(pCur != &pServerMgr->m_SoundDataList.m_Head)\n",
+"    {\n",
+"        pSoundData = (CSoundData*)pCur->m_pData;\n",
+"        pCur = pCur->m_pNext;\n",
+"        if(pSoundData->m_dwFlags & SOUNDDATAFLAG_TOUCHED)\n",
+"            continue;\n",
+"\n",
+"        dl_RemoveAt(&pServerMgr->m_SoundDataList, &pSoundData->m_Link);\n",
+"        pSoundData->Term();\n",
+"        sb_Free(&pServerMgr->m_SoundDataBank, pSoundData);\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"void sm_RemoveAllUnusedSoundTracks(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DLink *pCurInstance;\n",
+"    CSoundTrack *pSoundInstance;\n",
+"\n",
+"    // Remove any sound instances that aren't being held onto by handles\n",
+"    pCurInstance = pServerMgr->m_SoundTrackList.m_Head.m_pNext;\n",
+"    while(pCurInstance != &pServerMgr->m_SoundTrackList.m_Head)\n",
+"    {\n",
+"        pSoundInstance = (CSoundTrack*)pCurInstance->m_pData;\n",
+"        pCurInstance = pCurInstance->m_pNext;\n",
+"\n",
+"        // Report instances that still have handles on them.\n",
+"        if(pSoundInstance->m_dwFlags & PLAYSOUND_GETHANDLE)\n",
+"        {\n",
+"            if(g_DebugLevel >= 3)\n",
+"            {\n",
+"                if(pSoundInstance->m_pFile)\n",
+"                {\n",
+"                    dsi_PrintToConsole(\"Unfreed sound file (server) %s\",\n",
+"                        sf_GetUsedFilename(&pServerMgr->m_FileMgr, pSoundInstance->m_pFile));\n",
+"                }\n",
+"            }\n",
+"        }\n",
+"\n",
+"        // Remove the instance...\n",
+"        dl_RemoveAt(&pServerMgr->m_SoundTrackList, &pSoundInstance->m_Link);\n",
+"        pSoundInstance->Term();\n",
+"        sb_Free(&pServerMgr->m_SoundTrackBank, pSoundInstance);\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"void sm_RemoveAllSoundInstances(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DLink *pCur, *pNext;\n",
+"    CSoundTrack *pSoundTrack;\n",
+"\n",
+"    pCur = pServerMgr->m_SoundTrackList.m_Head.m_pNext;\n",
+"    while(pCur != &pServerMgr->m_SoundTrackList.m_Head)\n",
+"    {\n",
+"        pNext = pCur->m_pNext;\n",
+"        pSoundTrack = (CSoundTrack*)pCur->m_pData;\n",
+"\n",
+"        pSoundTrack->Term();\n",
+"        sb_Free(&pServerMgr->m_SoundTrackBank, pSoundTrack);\n",
+"\n",
+"        pCur = pNext;\n",
+"    }\n",
+"    dl_InitList(&pServerMgr->m_SoundTrackList);\n",
+"}\n",
+"\n",
+"\n",
+"void sm_ClearAutoDeactivate(CServerMgr *pServerMgr)\n",
+"{\n",
+"    DLink *pCur;\n",
+"    DObject *pObj;\n",
+"\n",
+"    pCur = pServerMgr->m_Objects.m_Head.m_pNext;\n",
+"    while(pCur != &pServerMgr->m_Objects.m_Head)\n",
+"    {\n",
+"        pObj = (DObject*)pCur->m_pData;\n",
+"        pCur = pCur->m_pNext;\n",
+"\n",
+"        if(pObj->sd)\n",
+"        {\n",
+"            pObj->sd->m_fDeactivateTimer = pObj->sd->m_fDeactivationTime;\n",
+"\n",
+"            if(pObj->m_InternalFlags & IFLAG_AUTODEACTIVATED)\n",
+"                sm_SetObjectStateFlags(pServerMgr, pObj, pObj->m_InternalFlags & IFLAG_INACTIVE_TICK_MASK);\n",
+"\n",
+"            if(g_bAutoDeactivate && pObj->m_WTLink.m_pNext == &pObj->m_WTLink)\n",
+"                obj_AddNodeObjToBsp(pServerMgr->m_pWorld->m_pWorldBsp, pObj, &pObj->m_Pos, pObj->m_Radius);\n",
+"        }\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"// 0x2830a   (93) sm_ActivateObjectsNear (vis query with sm_ActivateObject) -- not reconstructed yet.\n",
+"\n",
+"\n",
+"// LT1: the vis-query callback gets the DObject directly and contains the timer reset (AVP2 splits\n",
+"// it into sm_ActivateObject + sm_ResetDeactivateTimer).\n",
+"void sm_ActivateObject(DObject *pObj, void *pUser)\n",
+"{\n",
+"    if(pObj->sd->m_fDeactivationTime > 0.0f)\n",
+"        pObj->sd->m_fDeactivateTimer = g_pServerMgr->m_FrameTime + pObj->sd->m_fDeactivationTime;\n",
+"    else\n",
+"        pObj->sd->m_fDeactivateTimer = pObj->sd->m_fDeactivationTime;\n",
+"\n",
+"    if(pObj->m_InternalFlags & IFLAG_AUTODEACTIVATED)\n",
+"        sm_SetObjectStateFlags(g_pServerMgr, pObj, pObj->m_InternalFlags & IFLAG_INACTIVE_TICK_MASK);\n",
+"}\n",
+"// 0x283b6 (275) sm_SetPortalFlags ('ServerDE::SetPortalFlags') -- not reconstructed yet.\n",
+"// 0x284c9 (109) 'ServerDE::sm_IterateVisList' -- not reconstructed yet.\n",
+"// 0x28536 .. 0x28628 -- not reconstructed yet.\n",
+"// 0x2864e (460) sm_CacheFile ('ServerDE::CacheFile') -- not reconstructed yet.\n",
+"\n",
+"\n",
+"DRESULT sm_CreateNewIDPlaceholderNeverDefined();   // (no-op declaration; keeps the list above readable)\n"
+]
+]
+],
+"SoundTrack.cpp": [
+[
+"text",
+[
+"// SoundTrack.cpp -- server sound tracks (sounds the server keeps and sends to the clients).\r\n",
 "//\r\n",
-"// RECONSTRUCTED SOURCE -- Blood II reconstruction project, seed pass \"managers\"; NOT original source.\r\n",
-"// Original file: C:\\proj\\DE\\MiniServ\\ServerMgr.cpp (Shogo 2.2 debug server.dll source path; Blood II\r\n",
-"//   2.1 attribution by link order). Functions appear in their Blood II 2.1 order; functions of the TU\r\n",
-"//   that are not reconstructed yet are listed as comments at their place (RVA, size, identification).\r\n",
-"// Seeds (all later generations, names/structure are hypotheses unless noted):\r\n",
-"//   AVP2-Reconstructed src/server/servermgr.cpp (LT2.2 lithtech.exe, byte-matched under VC6) --\r\n",
-"//     primary: same explicit-CServerMgr* signatures, same member order, same function order;\r\n",
-"//   Jupiter runtime/server/src/servermgr.cpp (CREATED November 8 1996) -- the server-app functions\r\n",
-"//     (GetNumClients, GetPlayerName, GetPlayerInfo, BootPlayer, InternalGetPlayerName) that AVP2 lacks;\r\n",
-"//   Sudden Attack/Johnson servermgr.cpp -- identical to Jupiter for these functions (corroboration).\r\n",
-"// Back-evolution to LT1 (each step forced by the Blood II 2.1 code; see docs/seed_pass/managers.md):\r\n",
-"//   DLink/DList instead of LTLink/LTList, DRESULT, no LT_MEM_TRACK_ALLOC; ObjInfo without send times;\r\n",
-"//   no SetupGlobals() in Jupiter places where 2.1 has none and an extra one where it has one;\r\n",
-"//   sm_FinishUpdateFrame / sm_UpdateClientsInWorld without the LT2 change-list / packet-count resets;\r\n",
-"//   RemoveSounds without the m_wChangeFlags test; CSoundData touched flag is bit 0 of m_dwFlags;\r\n",
-"//   AddResources also loads the server binaries (AVP2/Jupiter split it into LoadBinaries).\r\n",
-"// Ours: comments, local names, CSoundTrack::Term's name.\r\n"
-]
-],
-[
-"copy",
-35,
-36
-],
-[
-"text",
-[
-"#include \"servermgr_lt1.h\"\r\n"
-]
-],
-[
-"copy",
-189,
-192
-],
-[
-"text",
-[
-"// Globals.\r\n"
-]
-],
-[
-"copy",
-194,
-196
-],
-[
-"text",
-[
-"// The server's DLink bank. Jupiter: '#ifdef DE_SERVER_COMPILE ObjectBank<LTLink> g_DLinkBank; #endif'\r\n",
-"// here, and 'ObjectBank<LTLink> g_DLinkBank(64, 1024);' in clientmgr.cpp. Blood II 2.1 shows exactly\r\n",
-"// that split: Server.dll defines it in this TU (default ctor sb_Init(&m_Bank, 12, 32), dtor\r\n",
-"// sb_Term2(&m_Bank, 1): 0x25d3a..0x25d70), while Client.exe has no definition here and initialises\r\n",
-"// its bank with sb_Init2(&m_Bank, 12, 64, 1024) in the ClientMgr.cpp TU (0xdf60..0xdfaf).\r\n",
-"// => Server.dll is built with DE_SERVER_COMPILE (Jupiter's macro name; the LT1 name is a hypothesis).\r\n",
-"#ifdef DE_SERVER_COMPILE\r\n",
-"ObjectBank<DLink> g_DLinkBank;\r\n",
-"#endif\r\n"
-]
-],
-[
-"copy",
-206,
-213
-],
-[
-"text",
-[
-"DRESULT sm_AllocateID(CServerMgr *pServerMgr, DLink **ppIDLink, WORD objectID)\r\n"
-]
-],
-[
-"copy",
-215,
-216
-],
-[
-"text",
-[
-"    DLink *pListHead, *pCur;\r\n",
-"    ObjInfo *pInfo;\r\n",
-"    DRESULT dResult;\r\n",
-"    BOOL bFoundOne;\r\n"
-]
-],
-[
-"copy",
-219,
-220
-],
-[
-"text",
-[
-"    if(objectID == INVALID_OBJECTID)\r\n",
-"    {\r\n",
-"        // Look for an unblocked ID.\r\n",
-"        bFoundOne = FALSE;\r\n"
-]
-],
-[
-"copy",
-230,
-231
-],
-[
-"text",
-[
-"        pListHead = &pServerMgr->m_FreeIDs;\r\n",
-"        for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\r\n",
-"        {\r\n",
-"            *ppIDLink = pCur;\r\n"
-]
-],
-[
-"copy",
-243,
-244
-],
-[
-"text",
-[
-"            if(!(GetLinkID(*ppIDLink) & IDFLAG_BLOCKEDID))\r\n",
-"            {\r\n",
-"                bFoundOne = TRUE;\r\n",
-"                break;\r\n",
-"            }\r\n",
-"        }\r\n"
-]
-],
-[
-"copy",
-250,
-251
-],
-[
-"text",
-[
-"        // If if didn't find one, create a new object\r\n",
-"        if(!bFoundOne)\r\n",
-"        {\r\n",
-"            if((dResult = sm_CreateNewID(pServerMgr, ppIDLink)) != DE_OK)\r\n",
-"                return dResult;\r\n",
-"        }\r\n",
-"    }\r\n",
-"    else\r\n",
-"    {\r\n",
-"        // If objects up to this ID haven't been created yet, generate them.\r\n",
-"        while(objectID >= pServerMgr->m_nAllocatedIDs)\r\n",
-"        {\r\n",
-"            if((dResult = sm_CreateNewID(pServerMgr, ppIDLink)) != DE_OK)\r\n",
-"                return dResult;\r\n",
-"        }\r\n"
-]
-],
-[
-"copy",
-254,
-255
-],
-[
-"text",
-[
-"        *ppIDLink = sm_FindInFreeList(pServerMgr, objectID);\r\n",
-"        if(!*ppIDLink)\r\n",
-"        {\r\n",
-"            RETURN_ERROR(1, sm_AllocateID, DE_ERROR);\r\n",
-"        }\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-258,
-259
-],
-[
-"text",
-[
-"    // Unblock the ID.\r\n",
-"    SetLinkID(*ppIDLink, GetLinkID(*ppIDLink) & ~IDFLAG_BLOCKEDID);\r\n"
-]
-],
-[
-"copy",
-262,
-263
-],
-[
-"text",
-[
-"    // Take it out of the free list and put it in the allocated list.\r\n",
-"    dl_Remove(*ppIDLink);\r\n",
-"    dl_Insert(&pServerMgr->m_IDs, *ppIDLink);\r\n"
-]
-],
-[
-"copy",
-271,
-272
-],
-[
-"text",
-[
-"    // Resize the update infos if necessary.\r\n",
-"    if(pServerMgr->m_nAllocatedIDs > pServerMgr->m_nObjInfos)\r\n",
-"        pServerMgr->ResizeUpdateInfos(pServerMgr->m_nAllocatedIDs);\r\n",
-"\r\n",
-"    // Clear its object info flags.\r\n",
-"    pListHead = &pServerMgr->m_Clients.m_Head;\r\n",
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\r\n",
-"    {\r\n",
-"        pInfo = &((Client*)pCur->m_pData)->m_ObjInfos[GetLinkID(*ppIDLink)];\r\n",
-"        pInfo->m_ChangeFlags = 0;\r\n",
-"        pInfo->m_nSoundFlags = 0;\r\n",
-"    }\r\n",
-"\r\n",
-"    return DE_OK;\r\n"
-]
-],
-[
-"copy",
-273,
-275
-],
-[
-"text",
-[
-"\r\n",
-"void sm_FreeID(CServerMgr *pServerMgr, DLink *pIDLink)\r\n"
-]
-],
-[
-"copy",
-277,
-278
-],
-[
-"text",
-[
-"    // Remove from its current list.\r\n",
-"    dl_Remove(pIDLink);\r\n"
-]
-],
-[
-"copy",
-280,
-281
-],
-[
-"text",
-[
-"    // Put it in the free list.\r\n",
-"    dl_Insert(&pServerMgr->m_FreeIDs, pIDLink);\r\n"
-]
-],
-[
-"copy",
-283,
-290
-],
-[
-"text",
-[
-"// 0x25ee3 (1079) CServerMgr::Init -- not reconstructed yet (layout evidence [INIT] in the header).\r\n",
-"// 0x2631a  (696) CServerMgr::Term -- not reconstructed yet.\r\n",
-"\r\n",
-"\r\n",
-"// Removes all objects (including inactive ones) from the world.\r\n",
-"void sm_RemoveAllObjectsFromWorld(CServerMgr *pServerMgr, BOOL bRemoveStaticObjects)\r\n"
-]
-],
-[
-"copy",
-294,
-295
-],
-[
-"text",
-[
-"    DLink *pCur;\r\n",
-"    DObject *pObj;\r\n"
-]
-],
-[
-"copy",
-296,
-297
-],
-[
-"text",
-[
-"    pServerMgr->m_InternalFlags |= SIFLAG_REMOVINGALLOBJECTS;\r\n"
-]
-],
-[
-"copy",
-300,
-301
-],
-[
-"text",
-[
-"    // Get rid of the ones that were already going away.\r\n",
-"    sm_RemoveObjectsThatNeedToGetRemoved(pServerMgr);\r\n"
-]
-],
-[
-"copy",
-306,
-307
-],
-[
-"text",
-[
-"    pCur = pServerMgr->m_Objects.m_Head.m_pNext;\r\n",
-"    while(pCur != &pServerMgr->m_Objects.m_Head)\r\n",
-"    {\r\n",
-"        pObj = (DObject*)pCur->m_pData;\r\n"
-]
-],
-[
-"copy",
-310,
-311
-],
-[
-"text",
-[
-"        if(bRemoveStaticObjects)\r\n",
-"        {\r\n",
-"            sm_RemoveObjectFromWorld(pServerMgr, pObj->sd->m_pObject);\r\n",
-"        }\r\n",
-"        else if(!(pObj->sd->m_pClass->m_ClassFlags & CF_STATIC))\r\n",
-"        {\r\n",
-"            sm_RemoveObjectFromWorld(pServerMgr, pObj->sd->m_pObject);\r\n",
-"        }\r\n"
-]
-],
-[
-"copy",
-313,
-314
-],
-[
-"text",
-[
-"        pCur = pServerMgr->m_Objects.m_Head.m_pNext;\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-315,
-316
-],
-[
-"text",
-[
-"    pServerMgr->m_InternalFlags &= ~SIFLAG_REMOVINGALLOBJECTS;\r\n"
-]
-],
-[
-"copy",
-409,
-411
-],
-[
-"copy",
-413,
-414
-],
-[
-"text",
-[
-"void _ServerStringWhine(char *pString, void *pUser)\r\n"
-]
-],
-[
-"copy",
-416,
-417
-],
-[
-"text",
-[
-"    dsi_PrintToConsole(\"Unfreed (server) string: %s\", pString);\r\n"
-]
-],
-[
-"copy",
-541,
-543
-],
-[
-"text",
-[
-"\r\n",
-"BOOL CServerMgr::AddResources(char **pResources, DDWORD nResources)\r\n"
-]
-],
-[
-"copy",
-545,
-546
-],
-[
-"text",
-[
-"    TreeType treeTypes[50];\r\n",
-"    int nTreesLoaded;\r\n",
-"    int dResult;\r\n"
-]
-],
-[
-"copy",
-547,
-548
-],
-[
-"text",
-[
-"    SetupGlobals();\r\n"
-]
-],
-[
-"copy",
-549,
-550
-],
-[
-"text",
-[
-"    if(nResources == 0)\r\n",
-"    {\r\n",
-"        sm_SetupError(this, LT_NOGAMERESOURCES);\r\n",
-"        return FALSE;\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-552,
-553
-],
-[
-"text",
-[
-"    sf_AddResources(&m_FileMgr, pResources, nResources, treeTypes, &nTreesLoaded);\r\n"
-]
-],
-[
-"copy",
-556,
-557
-],
-[
-"text",
-[
-"    // Must at least have loaded one tree.\r\n",
-"    if(nTreesLoaded == 0)\r\n",
-"    {\r\n",
-"        sm_SetupError(this, DE_CANTLOADGAMERESOURCES, pResources[0]);\r\n",
-"        return FALSE;\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-566,
-567
-],
-[
-"text",
-[
-"    // Load all the server binaries.\r\n",
-"    dResult = LoadServerBinaries(&m_ClassMgr);\r\n",
-"    return dResult == DE_OK;\r\n"
-]
-],
-[
-"copy",
-568,
-570
-],
-[
-"text",
-[
-"\r\n",
-"void CServerMgr::SetGameInfo(void *pData, DDWORD dataLen)\r\n"
-]
-],
-[
-"copy",
-572,
-573
-],
-[
-"text",
-[
-"    dfree(m_pGameInfo);\r\n",
-"\r\n",
-"    m_pGameInfo = dalloc(dataLen);\r\n",
-"    if(m_pGameInfo)\r\n",
-"    {\r\n",
-"        memcpy(m_pGameInfo, pData, dataLen);\r\n",
-"        m_GameInfoLen = dataLen;\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-574,
-576
-],
-[
-"text",
-[
-"\r\n",
-"int CServerMgr::GetNumClients()\r\n"
-]
-],
-[
-"copy",
-578,
-579
-],
-[
-"text",
-[
-"    return m_Clients.m_nElements;\r\n"
-]
-],
-[
-"copy",
-589,
-591
-],
-[
-"text",
-[
-"\r\n",
-"BOOL CServerMgr::GetPlayerName(int index, char *pName, int nMaxLen)\r\n"
-]
-],
-[
-"copy",
-593,
-594
-],
-[
-"text",
-[
-"    DLink *pCur;\r\n",
-"    Client *pStruct;\r\n",
-"    int i;\r\n"
-]
-],
-[
-"copy",
-595,
-596
-],
-[
-"text",
-[
-"    SetupGlobals();\r\n"
-]
-],
-[
-"copy",
-599,
-600
-],
-[
-"text",
-[
-"    pName[0] = 0;\r\n",
-"    if(index < (int)m_Clients.m_nElements)\r\n",
-"    {\r\n",
-"        pCur = m_Clients.m_Head.m_pNext;\r\n",
-"        for(i=0; i < index; i++)\r\n",
-"            pCur = pCur->m_pNext;\r\n",
-"\r\n",
-"        pStruct = (Client*)pCur->m_pData;\r\n",
-"\r\n",
-"        InternalGetPlayerName(pStruct, pName, nMaxLen);\r\n",
-"        return TRUE;\r\n",
-"    }\r\n",
-"\r\n",
-"    return FALSE;\r\n"
-]
-],
-[
-"copy",
-604,
-606
-],
-[
-"text",
-[
-"\r\n",
-"BOOL CServerMgr::GetPlayerInfo(int index, ClientInfo *pCi)\r\n"
-]
-],
-[
-"copy",
-608,
-609
-],
-[
-"text",
-[
-"    DLink *pCur;\r\n",
-"    Client *pStruct;\r\n",
-"    int i;\r\n"
-]
-],
-[
-"copy",
-611,
-612
-],
-[
-"text",
-[
-"    if(!pCi)\r\n",
-"        return FALSE;\r\n"
-]
-],
-[
-"copy",
-613,
-614
-],
-[
-"text",
-[
-"    SetupGlobals();\r\n"
-]
-],
-[
-"copy",
-619,
-620
-],
-[
-"text",
-[
-"    if(index < (int)m_Clients.m_nElements)\r\n",
-"    {\r\n",
-"        pCur = m_Clients.m_Head.m_pNext;\r\n",
-"        for(i=0; i < index; i++)\r\n",
-"            pCur = pCur->m_pNext;\r\n"
-]
-],
-[
-"copy",
-626,
-627
-],
-[
-"text",
-[
-"        pStruct = (Client*)pCur->m_pData;\r\n",
-"\r\n",
-"        InternalGetPlayerName(pStruct, pCi->m_sName, MAX_CLIENTINFO_NAME);\r\n",
-"        pCi->m_ClientID = pStruct->m_ClientID;\r\n",
-"\r\n",
-"        pCi->m_Ping = -1.0f;\r\n",
-"        if(pStruct->m_ConnectionID)\r\n",
-"        {\r\n",
-"            pCi->m_Ping = pStruct->m_ConnectionID->m_Ping;\r\n",
-"        }\r\n",
-"\r\n",
-"        return TRUE;\r\n",
-"    }\r\n",
-"\r\n",
-"    return FALSE;\r\n"
-]
-],
-[
-"copy",
-628,
-630
-],
-[
-"text",
-[
-"\r\n",
-"BOOL CServerMgr::BootPlayer(DDWORD dwClientID)\r\n"
-]
-],
-[
-"copy",
-632,
-633
-],
-[
-"text",
-[
-"    DLink *pCur;\r\n",
-"    Client *pClient;\r\n"
-]
-],
-[
-"copy",
-636,
-637
-],
-[
-"text",
-[
-"    for(pCur=m_Clients.m_Head.m_pNext; pCur != &m_Clients.m_Head; pCur=pCur->m_pNext)\r\n",
-"    {\r\n",
-"        pClient = (Client*)pCur->m_pData;\r\n"
-]
-],
-[
-"copy",
-641,
-642
-],
-[
-"text",
-[
-"        if(pClient->m_ClientID == dwClientID)\r\n",
-"        {\r\n",
-"            m_NetMgr.Disconnect(pClient->m_ConnectionID, DISCONNECTREASON_KICKED);\r\n",
-"            return TRUE;\r\n",
-"        }\r\n",
-"    }\r\n",
-"\r\n",
-"    return FALSE;\r\n"
-]
-],
-[
-"copy",
-648,
-655
-],
-[
-"text",
-[
-"// Clears the list of modified objects.\r\n"
-]
-],
-[
-"copy",
-656,
-658
-],
-[
-"text",
-[
-"    DObject *pObj;\r\n"
-]
-],
-[
-"copy",
-659,
-660
-],
-[
-"text",
-[
-"    for(pObj=pServerMgr->m_pChangeListHead; pObj; pObj=pObj->sd->m_pChangeNext)\r\n",
-"    {\r\n",
-"        pObj->sd->m_ChangeFlags = 0;\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-664,
-665
-],
-[
-"text",
-[
-"    pServerMgr->m_pChangeListHead = NULL;\r\n"
-]
-],
-[
-"copy",
-1184,
-1187
-],
-[
-"text",
-[
-"// Clears the list of modified soundtracks.\r\n",
-"void sm_ClearChangedSoundTrackList(CServerMgr *pServerMgr)\r\n"
-]
-],
-[
-"copy",
-1189,
-1190
-],
-[
-"text",
-[
-"    CSoundTrack *pSoundTrack;\r\n"
-]
-],
-[
-"copy",
-1193,
-1194
-],
-[
-"text",
-[
-"    for(pSoundTrack=pServerMgr->m_ChangedSoundTrackHead; pSoundTrack; pSoundTrack=pSoundTrack->m_pChangedNext)\r\n",
-"    {\r\n",
-"        pSoundTrack->m_wChangeFlags = 0;\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-1197,
-1198
-],
-[
-"text",
-[
-"    pServerMgr->m_ChangedSoundTrackHead = NULL;\r\n"
-]
-],
-[
-"copy",
-1207,
-1210
-],
-[
-"text",
-[
-"// 0x26845 (511) CServerMgr::UpdateObjects (class tick display) -- not reconstructed yet.\r\n",
-"\r\n",
-"\r\n",
-"void sm_FinishUpdateFrame(CServerMgr *pServerMgr)\r\n"
-]
-],
-[
-"copy",
-1212,
-1213
-],
-[
-"text",
-[
-"    DLink **ppNext;\r\n",
-"\r\n",
-"    sm_UpdateClientStates(pServerMgr);\r\n",
-"\r\n",
-"    // Merge the change lists into the client lists.\r\n",
-"    sm_MergeClientChangeLists(pServerMgr);\r\n",
-"\r\n",
-"    // Remove the objects that were waiting to go away.\r\n",
-"    // Codegen form (ours): only a pointer to m_pNext held across the loop reproduces 2.1's register\r\n",
-"    // assignment (edi = &head.m_pNext, ebx = &head); five plainer spellings differ (seed_mgr_try.py).\r\n",
-"    ppNext = &pServerMgr->m_RemovedObjectHead.m_pNext;\r\n",
-"    while(*ppNext != &pServerMgr->m_RemovedObjectHead)\r\n",
-"        sm_RemoveObjectsThatNeedToGetRemoved(pServerMgr);\r\n",
-"\r\n",
-"    sm_UpdateClientsInWorld(pServerMgr);\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"// Updates the client states (puts clients in the world if they\r\n",
-"// were waiting to enter and can enter).\r\n",
-"void sm_UpdateClientStates(CServerMgr *pServerMgr)\r\n",
-"{\r\n",
-"    DLink *pCur, *pListHead;\r\n",
-"\r\n",
-"    pListHead = &pServerMgr->m_Clients.m_Head;\r\n",
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\r\n",
-"    {\r\n",
-"        sm_UpdateClientState(pServerMgr, (Client*)pCur->m_pData);\r\n",
-"    }\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"// Updates the client states for clients that are in the world.\r\n",
-"void sm_UpdateClientsInWorld(CServerMgr *pServerMgr)\r\n",
-"{\r\n",
-"    DLink *pCur, *pListHead;\r\n",
-"\r\n",
-"    pListHead = &pServerMgr->m_Clients.m_Head;\r\n",
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\r\n",
-"    {\r\n",
-"        sm_UpdateClientInWorld(pServerMgr, (Client*)pCur->m_pData);\r\n",
-"    }\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"void sm_MergeClientChangeLists(CServerMgr *pServerMgr)\r\n",
-"{\r\n",
-"    DLink *pCur, *pListHead;\r\n",
-"    Client *pClient;\r\n",
-"    DObject *pObj;\r\n",
-"    CSoundTrack *pSoundTrack;\r\n",
-"\r\n",
-"    pListHead = &pServerMgr->m_Clients.m_Head;\r\n",
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\r\n",
-"    {\r\n",
-"        pClient = (Client*)pCur->m_pData;\r\n",
-"\r\n",
-"        if(pClient->m_State == CLIENT_INWORLD)\r\n",
-"        {\r\n",
-"            for(pObj=pServerMgr->m_pChangeListHead; pObj; pObj=pObj->sd->m_pChangeNext)\r\n",
-"            {\r\n",
-"                pClient->m_ObjInfos[pObj->m_ObjectID].m_ChangeFlags |= pObj->sd->m_ChangeFlags;\r\n",
-"            }\r\n",
-"\r\n",
-"            for(pSoundTrack=pServerMgr->m_ChangedSoundTrackHead; pSoundTrack; pSoundTrack=pSoundTrack->m_pChangedNext)\r\n",
-"            {\r\n",
-"                pClient->m_ObjInfos[(WORD)GetLinkID(pSoundTrack->m_pIDLink)].m_ChangeFlags |= pSoundTrack->m_wChangeFlags;\r\n",
-"            }\r\n",
-"        }\r\n",
-"    }\r\n",
-"\r\n",
-"    sm_ClearChangedObjectList(pServerMgr);\r\n",
-"    sm_ClearChangedSoundTrackList(pServerMgr);\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"void CServerMgr::UpdateSounds(float fDeltaTime)\r\n",
-"{\r\n",
-"    DLink *pCur, *pNext;\r\n",
-"    CSoundTrack *pSoundTrack;\r\n",
-"\r\n",
-"    pCur = m_SoundTrackList.m_Head.m_pNext;\r\n",
-"    while(pCur != &m_SoundTrackList.m_Head)\r\n",
-"    {\r\n",
-"        pSoundTrack = (CSoundTrack*)pCur->m_pData;\r\n",
-"        if(!pSoundTrack)\r\n",
-"            break;\r\n",
-"\r\n",
-"        pNext = pCur->m_pNext;\r\n",
-"\r\n",
-"        if(!pSoundTrack->GetRemove() || pSoundTrack->m_nClientRefs)\r\n",
-"            pSoundTrack->Update(fDeltaTime);\r\n",
-"\r\n",
-"        pCur = pNext;\r\n",
-"    }\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"void CServerMgr::RemoveSounds()\r\n",
-"{\r\n",
-"    DLink *pCur, *pNext;\r\n",
-"    CSoundTrack *pSoundTrack;\r\n",
-"    DObject *pObj;\r\n",
-"\r\n",
-"    pCur = m_SoundTrackList.m_Head.m_pNext;\r\n",
-"    while(pCur != &m_SoundTrackList.m_Head)\r\n",
-"    {\r\n",
-"        pSoundTrack = (CSoundTrack*)pCur->m_pData;\r\n",
-"        if(!pSoundTrack)\r\n",
-"            break;\r\n",
-"\r\n",
-"        pNext = pCur->m_pNext;\r\n",
-"\r\n",
-"        if(pSoundTrack->GetRemove() && pSoundTrack->m_nClientRefs == 0)\r\n",
-"        {\r\n",
-"            // Break the link to its object.\r\n",
-"            if(pSoundTrack->m_dwFlags & PLAYSOUND_ATTACHED)\r\n",
-"            {\r\n",
-"                if(pSoundTrack->GetObject())\r\n",
-"                {\r\n",
-"                    pObj = pSoundTrack->GetObject();\r\n",
-"                    if(pObj)\r\n",
-"                        DisconnectLinks(this, pObj, pSoundTrack);\r\n",
-"                }\r\n",
-"            }\r\n",
-"\r\n",
-"            dl_RemoveAt(&m_SoundTrackList, &pSoundTrack->m_Link);\r\n",
-"            pSoundTrack->Term();\r\n",
-"            sb_Free(&m_SoundTrackBank, pSoundTrack);\r\n",
-"        }\r\n",
-"\r\n",
-"        pCur = pNext;\r\n",
-"    }\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"// CSoundTrack::Term: inline in SoundTrack.h (layouts/servermgr_lt1.h); Server.dll /O1 keeps an\r\n",
-"// out-of-line COMDAT at 0x26c19, Client.exe /O2 inlines it.\r\n",
-"\r\n",
-"\r\n",
-"// 0x26c3b (867) CServerMgr::Update -- not reconstructed yet.\r\n",
-"\r\n",
-"\r\n",
-"void CServerMgr::SetupGlobals()\r\n",
-"{\r\n",
-"    g_pServerMgr = this;\r\n",
-"    g_pClassMgr = &m_ClassMgr;\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"int CServerMgr::GetErrorCode()\r\n",
-"{\r\n",
-"    return m_LastErrorCode;\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"void CServerMgr::GetErrorString(char *pStr, int maxLen)\r\n",
-"{\r\n",
-"    strncpy(pStr, m_ErrorString, maxLen);\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"// 0x26fcc (236) CServerMgr::LoadWorld -- not reconstructed yet.\r\n",
-"\r\n",
-"\r\n",
-"// ----------------------------------------------------------------------- //\r\n",
-"//    ROUTINE:      Internal stuff.\r\n",
-"// ----------------------------------------------------------------------- //\r\n",
-"void CServerMgr::ResizeUpdateInfos(DWORD nAllocatedIDs)\r\n",
-"{\r\n",
-"    DLink *pListHead, *pCur;\r\n",
-"    Client *pClient;\r\n",
-"    ObjInfo *pNew;\r\n",
-"\r\n",
-"    pListHead = &m_Clients.m_Head;\r\n",
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\r\n",
-"    {\r\n",
-"        pClient = (Client*)pCur->m_pData;\r\n",
-"\r\n",
-"        pNew = (ObjInfo*)dalloc(sizeof(ObjInfo) * (nAllocatedIDs + UPDATEINFO_CACHESIZE));\r\n",
-"\r\n",
-"        memcpy(pNew, pClient->m_ObjInfos, sizeof(ObjInfo)*m_nObjInfos);\r\n",
-"        memset(&pNew[m_nObjInfos], 0, sizeof(ObjInfo)*UPDATEINFO_CACHESIZE); // Clear all the new object infos.\r\n",
-"\r\n",
-"        dfree(pClient->m_ObjInfos);\r\n",
-"        pClient->m_ObjInfos = pNew;\r\n",
-"    }\r\n",
-"\r\n",
-"    m_nObjInfos = nAllocatedIDs + UPDATEINFO_CACHESIZE;\r\n"
-]
-],
-[
-"copy",
-1218,
-1222
-],
-[
-"text",
-[
-"// Creates and initializes a SObjData.\r\n",
-"// ----------------------------------------------------------------------- //\r\n",
-"DRESULT sm_CreateServerData(CServerMgr *pServerMgr, ObjectCreateStruct *pStruct, ClassDef *pClass,\r\n",
-"                            DObject *pObject, LPBASECLASS pBaseClass, SObjData **ppData)\r\n",
-"{\r\n",
-"    SObjData *pRet;\r\n",
-"\r\n",
-"    *ppData = NULL;\r\n",
-"\r\n",
-"    pRet = pServerMgr->m_SObjBank.Allocate();\r\n",
-"    if(!pRet)\r\n",
-"    {\r\n",
-"        RETURN_ERROR(1, sm_CreateServerData, DE_TRIEDTOREMOVECLIENTOBJECT);\r\n",
-"    }\r\n",
-"\r\n",
-"    // Init all the data.\r\n",
-"    pRet->m_pObject = NULL;\r\n",
-"    pRet->m_pSkin = NULL;\r\n",
-"    pRet->m_pFile = NULL;\r\n",
-"    pRet->m_pClass = pClass;\r\n",
-"    pRet->m_pClient = NULL;\r\n",
-"    pRet->m_NextUpdate = pStruct->m_NextUpdate;\r\n",
-"    pRet->m_fDeactivationTime = pStruct->m_fDeactivationTime;\r\n",
-"    pRet->m_fDeactivateTimer = pStruct->m_fDeactivationTime;\r\n",
-"    pRet->m_SFXMsg = NULL;\r\n",
-"    pRet->m_pIDLink = NULL;\r\n",
-"    pRet->m_ChangeFlags = 0;\r\n",
-"    pRet->m_NetFlags = 0;\r\n",
-"\r\n",
-"    pObject->m_Unk_64 = 1.0f;\r\n",
-"    pObject->m_Radius = 1.0f;\r\n",
-"\r\n",
-"    // Add its name to the hash table.\r\n",
-"    if(pStruct->m_Name[0] == 0)\r\n",
-"    {\r\n",
-"        // Don't waste memory for most of the objects..\r\n",
-"        pRet->m_hName = NULL;\r\n",
-"    }\r\n",
-"    else\r\n",
-"    {\r\n",
-"        pRet->m_hName = NULL;\r\n",
-"        pRet->m_hName = hs_AddElement(pServerMgr->m_hNameTable, pStruct->m_Name, strlen(pStruct->m_Name)+1);\r\n",
-"        hs_SetElementUserData(pRet->m_hName, pObject);\r\n",
-"    }\r\n",
-"\r\n",
-"    dl_TieOff(&pRet->m_Links);\r\n",
-"\r\n",
-"    dl_AddHead(&pServerMgr->m_Objects, &pRet->m_ListNode, pObject);\r\n",
-"\r\n",
-"    *ppData = pRet;\r\n",
-"    return DE_OK;\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"DRESULT sm_DestroyServerData(CServerMgr *pServerMgr, DObject *pObject)\r\n",
-"{\r\n",
-"    ClientRef *pClientRef;\r\n",
-"\r\n",
-"    sm_FreeObjectScript(pServerMgr, pObject);\r\n",
-"\r\n",
-"    // Get rid of its alpha list stuff.\r\n",
-"    if(pObject->sd->m_hName)\r\n",
-"    {\r\n",
-"        hs_RemoveElement(pServerMgr->m_hNameTable, pObject->sd->m_hName);\r\n",
-"    }\r\n",
-"\r\n",
-"    // If it has a client ref, get rid of it.\r\n",
-"    if(pObject->m_InternalFlags & IFLAG_HASCLIENTREF)\r\n",
-"    {\r\n",
-"        pClientRef = sm_FindClientRefFromObject(pServerMgr, pObject);\r\n",
-"        if(pClientRef)\r\n",
-"        {\r\n",
-"            dl_RemoveAt(&pServerMgr->m_ClientReferences, &pClientRef->m_Link);\r\n",
-"            dfree(pClientRef);\r\n",
-"        }\r\n",
-"    }\r\n",
-"\r\n",
-"    // Break all links.\r\n",
-"    BreakInterLinks(pServerMgr, pObject, LINKTYPE_INTERLINK, TRUE);\r\n",
-"    BreakInterLinks(pServerMgr, pObject, LINKTYPE_CONTAINER, FALSE);\r\n",
-"    BreakInterLinks(pServerMgr, pObject, LINKTYPE_SOUND, FALSE);\r\n",
-"\r\n",
-"    dl_RemoveAt(&pServerMgr->m_Objects, &pObject->sd->m_ListNode);\r\n",
-"    pServerMgr->m_SObjBank.Free(pObject->sd);\r\n",
-"    return DE_OK;\r\n",
-"}\r\n",
-"// Jupiter sm_FreeObjectScript (AVP2: sm_FreeObjectOfClass with an inline sm_DeleteObjectOfClass;\r\n",
-"// LT1 calls an out-of-line deleter, 0x23c27).\r\n",
-"void sm_FreeObjectScript(CServerMgr *pServerMgr, DObject *pObject)\r\n",
-"{\r\n",
-"    if(pObject->sd)\r\n",
-"    {\r\n",
-"        if(pObject->sd->m_pObject)\r\n",
-"        {\r\n",
-"            sm_DeleteObjectOfClass(pServerMgr, pObject->sd->m_pClass, pObject->sd->m_pObject);\r\n",
-"            pObject->sd->m_pObject = NULL;\r\n",
-"        }\r\n",
-"    }\r\n",
-"}\r\n",
-"DRESULT sm_AddObjectToWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass, ClassDef *pClass,\r\n",
-"    ObjectCreateStruct *pStruct, WORD objectID, float initialUpdateReason, DObject **ppOut)\r\n",
-"{\r\n",
-"    ObjectMgr *pObjectMgr;\r\n",
-"    DObject *pObject;\r\n",
-"    DLink *pIDLink;\r\n",
-"    DRESULT dResult;\r\n",
-"\r\n",
-"    *ppOut = NULL;\r\n",
-"\r\n",
-"    if(!pServerMgr->m_bTrackChanges)\r\n",
-"    {\r\n",
-"        RETURN_ERROR(1, sm_AddObjectToWorld, DE_NOTINWORLD);\r\n",
-"    }\r\n",
-"\r\n",
-"    // Create the object.\r\n",
-"    pObjectMgr = &pServerMgr->m_ObjectMgr;\r\n",
-"    dResult = om_CreateObject(pObjectMgr, pStruct, &pObject);\r\n",
-"    if(dResult != DE_OK)\r\n",
-"        return dResult;\r\n",
-"\r\n",
-"    pBaseClass->m_hObject = (HOBJECT)pObject;\r\n",
-"\r\n",
-"    dResult = sm_CreateServerData(pServerMgr, pStruct, pClass, pObject, pBaseClass, &pObject->sd);\r\n",
-"    if(dResult != DE_OK)\r\n",
-"    {\r\n",
-"        om_DestroyObject(pObjectMgr, pObject);\r\n",
-"        return dResult;\r\n",
-"    }\r\n",
-"\r\n",
-"    // Init extra data (like model, worldmodel, sprite, etc.)\r\n",
-"    dResult = sm_InitExtraData(pServerMgr, pObject, pStruct);\r\n",
-"    if(dResult != DE_OK)\r\n",
-"    {\r\n",
-"        sm_DestroyServerData(pServerMgr, pObject);\r\n",
-"        om_DestroyObject(pObjectMgr, pObject);\r\n",
-"        return dResult;\r\n",
-"    }\r\n",
-"\r\n",
-"    // Get an id...\r\n",
-"    dResult = sm_AllocateID(pServerMgr, &pIDLink, objectID);\r\n",
-"    if(dResult != DE_OK)\r\n",
-"    {\r\n",
-"        sm_DestroyServerData(pServerMgr, pObject);\r\n",
-"        om_DestroyObject(pObjectMgr, pObject);\r\n",
-"        return dResult;\r\n",
-"    }\r\n",
-"\r\n",
-"    pObject->m_InternalFlags = IFLAG_INWORLD | IFLAG_APPLYPHYSICS;\r\n",
-"\r\n",
-"    // Assign the id...\r\n",
-"    pObject->sd->m_pIDLink = pIDLink;\r\n",
-"    pObject->m_ObjectID = (WORD)GetLinkID(pIDLink);\r\n",
-"    pServerMgr->m_ObjectMap[pObject->m_ObjectID].m_nRecordType = RECORDTYPE_LTOBJECT;\r\n",
-"    pServerMgr->m_ObjectMap[pObject->m_ObjectID].m_pRecordData = pObject;\r\n",
-"\r\n",
-"    // This should be last so if an error returns, the caller needs to FreeObjectOfClass.\r\n",
-"    pObject->sd->m_pObject = pBaseClass;\r\n",
-"\r\n",
-"    // Transform it if it's a Worldmodel.\r\n",
-"    if(pObject->HasWorldModel())\r\n",
-"    {\r\n",
-"        InitialWorldModelRotate((WorldModelInstance_t*)pObject);\r\n",
-"    }\r\n",
-"\r\n",
-"    // Add it to the bsp...\r\n",
-"    sm_UpdateInBspStatus(pServerMgr, pObject);\r\n",
-"\r\n",
-"    // Call its initial update!\r\n",
-"    pClass->m_EngineMessageFn(pBaseClass, MID_INITIALUPDATE, pStruct, initialUpdateReason);\r\n",
-"\r\n",
-"    // Set its initial change flags..\r\n",
-"    SetObjectChangeFlags(pServerMgr, pObject, sm_GetNewObjectChangeFlags(pServerMgr, pObject));\r\n",
-"\r\n",
-"    g_ObjectMemory += sizeof(DObject) + sizeof(SObjData);\r\n",
-"    *ppOut = pObject;\r\n",
-"    return DE_OK;\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"DRESULT sm_RemoveObjectFromWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass)\r\n",
-"{\r\n",
-"    DObject *pObject, *pChild;\r\n",
-"    Attachment *pAttachment;\r\n",
-"\r\n",
-"    pObject = (DObject*)pBaseClass->m_hObject;\r\n",
-"    if(!pObject)\r\n",
-"    {\r\n",
-"        RETURN_ERROR(1, sm_RemoveObjectFromWorld, DE_ERROR);\r\n",
-"    }\r\n",
-"\r\n",
-"    // Make sure it's not a client object.\r\n",
-"    if(pObject->sd)\r\n",
-"    {\r\n",
-"        pObject->m_InternalFlags |= IFLAG_OBJECTGOINGAWAY;\r\n",
-"\r\n",
-"        // Send a detach message to the child attachments.\r\n",
-"        if(~pServerMgr->m_InternalFlags & SIFLAG_REMOVINGALLOBJECTS)\r\n",
-"        {\r\n",
-"            for(pAttachment=pObject->m_Attachments; pAttachment; pAttachment=pAttachment->m_pNext)\r\n",
-"            {\r\n",
-"                pChild = sm_FindObject(pServerMgr, pAttachment->m_nChildID);\r\n",
-"                if(pChild)\r\n",
-"                {\r\n",
-"                    pChild->sd->m_pClass->m_EngineMessageFn(pChild->sd->m_pObject, MID_PARENTATTACHMENTREMOVED, NULL, 0.0f);\r\n",
-"                }\r\n",
-"            }\r\n",
-"        }\r\n",
-"\r\n",
-"        // Tell clients to get it out of the sky if it's in there.\r\n",
-"        if(pObject->m_InternalFlags & IFLAG_INSKY)\r\n",
-"        {\r\n",
-"            sm_SetSendSkyDef(pServerMgr);\r\n",
-"            sm_RemoveObjectFromSky(pServerMgr, pObject);\r\n",
-"            pObject->m_InternalFlags &= ~IFLAG_INSKY;\r\n",
-"        }\r\n",
-"\r\n",
-"        if(pObject->sd->m_pClient)\r\n",
-"        {\r\n",
-"            RETURN_ERROR(1, sm_RemoveObjectFromWorld, DE_TRIEDTOREMOVECLIENTOBJECT);\r\n",
-"        }\r\n",
-"\r\n",
-"        if(pObject->sd->m_pIDLink)\r\n",
-"        {\r\n",
-"            sm_FreeID(pServerMgr, pObject->sd->m_pIDLink);\r\n",
-"\r\n",
-"            pServerMgr->m_ObjectMap[pObject->m_ObjectID].m_nRecordType = 0;\r\n",
-"            pServerMgr->m_ObjectMap[pObject->m_ObjectID].m_pRecordData = NULL;\r\n",
-"        }\r\n",
-"\r\n",
-"        // Detach it from whatever it's standing on.\r\n",
-"        DetachObjectStanding(pObject);\r\n",
-"        DetachObjectsStandingOn(pObject);\r\n",
-"        obj_RemoveNodeObjFromBsp(pObject);\r\n",
-"\r\n",
-"        sm_DestroyServerData(pServerMgr, pObject);\r\n",
-"        pObject->sd = NULL;\r\n",
-"    }\r\n",
-"\r\n",
-"    sm_TermExtraData(pServerMgr, pObject);\r\n",
-"\r\n",
-"    // Free the DObject.\r\n",
-"    g_ObjectMemory -= sizeof(DObject) + sizeof(SObjData);\r\n",
-"    return om_DestroyObject(&pServerMgr->m_ObjectMgr, pObject);\r\n",
-"}\r\n",
-"// ----------------------------------------------------------------------- //\r\n"
-]
-],
-[
-"copy",
-1222,
-1225
-],
-[
-"text",
-[
-"DRESULT sm_StartCachingFiles(CServerMgr *pServerMgr, BOOL bBuildCacheList)\r\n"
-]
-],
-[
-"copy",
-1227,
-1228
-],
-[
-"text",
-[
-"    HHASHITERATOR hIterator;\r\n",
-"    HHASHELEMENT hElement;\r\n",
-"    Model *pModel;\r\n"
-]
-],
-[
-"copy",
-1230,
-1231
-],
-[
-"text",
-[
-"    // Clear our 'wanted sprite' list.\r\n",
-"    pServerMgr->m_CacheListSize = 0;\r\n"
-]
-],
-[
-"copy",
-1233,
-1234
-],
-[
-"text",
-[
-"    // Clear all sounds and models as not needed.\r\n",
-"    pServerMgr->UntouchAllSoundData();\r\n"
-]
-],
-[
-"copy",
-1236,
-1237
-],
-[
-"text",
-[
-"    hIterator = hs_GetFirstElement(pServerMgr->m_hModelTable);\r\n",
-"    while(hIterator)\r\n",
-"    {\r\n",
-"        hElement = hs_GetNextElement(&hIterator);\r\n",
-"        pModel = (Model*)hs_GetElementUserData(hElement);\r\n",
-"        pModel->m_Flags &= ~MODELFLAG_CACHED;\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-1243,
-1244
-],
-[
-"text",
-[
-"    // Ask the shell what it wants to have loaded.\r\n",
-"    if(bBuildCacheList)\r\n",
-"        pServerMgr->m_InternalFlags |= SFLAG_BUILDINGCACHELIST;\r\n",
-"    else\r\n",
-"        pServerMgr->m_InternalFlags &= ~SFLAG_BUILDINGCACHELIST;\r\n"
-]
-],
-[
-"copy",
-1249,
-1250
-],
-[
-"text",
-[
-"    return DE_OK;\r\n"
-]
-],
-[
-"copy",
-1305,
-1308
-],
-[
-"text",
-[
-"DRESULT sm_EndCachingFiles(CServerMgr *pServerMgr)\r\n",
-"{\r\n",
-"    DLink *pCur, *pListHead;\r\n",
-"    ModelInstance *pInstance;\r\n",
-"    Model *pModel;\r\n",
-"    HHASHITERATOR hIterator;\r\n",
-"    HHASHELEMENT hElement;\r\n"
-]
-],
-[
-"copy",
-1311,
-1312
-],
-[
-"text",
-[
-"    pServerMgr->m_ClassMgr.m_pServerShell->CacheFiles(pServerMgr->m_ClassMgr.m_pServerShell);\r\n",
-"    pServerMgr->m_InternalFlags &= ~SFLAG_BUILDINGCACHELIST;\r\n"
-]
-],
-[
-"copy",
-1315,
-1316
-],
-[
-"text",
-[
-"    // Mark the models the objects use.\r\n",
-"    pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;\r\n",
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\r\n",
-"    {\r\n",
-"        pInstance = (ModelInstance*)pCur->m_pData;\r\n",
-"        ASSERT(pInstance->m_Object.m_ObjectType == OT_MODEL);   // (S) original ASSERT text (Mac Shogo)\r\n"
-]
-],
-[
-"copy",
-1329,
-1330
-],
-[
-"text",
-[
-"        pModel = pInstance->m_pModel;\r\n",
-"        if(pModel)\r\n",
-"            pModel->m_Flags |= MODELFLAG_CACHED;\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-1335,
-1336
-],
-[
-"text",
-[
-"    // Client-side objects share the model cache in the client build (Client.exe 0x117e0; absent from\r\n",
-"    // Server.dll). Name (S): clienthack_TouchClientModels (Mac Shogo symbol, called from here).\r\n",
-"#ifndef DE_SERVER_COMPILE\r\n",
-"    clienthack_TouchClientModels();\r\n",
-"#endif\r\n"
-]
-],
-[
-"copy",
-1337,
-1338
-],
-[
-"text",
-[
-"    hIterator = hs_GetFirstElement(pServerMgr->m_hModelTable);\r\n",
-"    while(hIterator)\r\n",
-"    {\r\n",
-"        hElement = hs_GetNextElement(&hIterator);\r\n",
-"        pModel = (Model*)hs_GetElementUserData(hElement);\r\n"
-]
-],
-[
-"copy",
-1340,
-1341
-],
-[
-"text",
-[
-"        if(!(pModel->m_Flags & MODELFLAG_CACHED))\r\n",
-"        {\r\n",
-"            if(g_DebugLevel >= 2)\r\n",
-"                dsi_PrintToConsole(\"Debug: Server caching out model %s\", pModel->m_pFilename);\r\n",
-"\r\n",
-"            model_Destroy(pModel);\r\n",
-"            hs_RemoveElement(pServerMgr->m_hModelTable, hElement);\r\n",
-"        }\r\n",
-"    }\r\n",
-"\r\n",
-"    sm_RemoveAllUnusedSoundData(pServerMgr);\r\n",
-"    return DE_OK;\r\n"
-]
-],
-[
-"copy",
-1351,
-1354
-],
-[
-"text",
-[
-"DRESULT sm_CacheEasyStuff(CServerMgr *pServerMgr)\r\n"
-]
-],
-[
-"copy",
-1359,
-1360
-],
-[
-"text",
-[
-"    DLink *pListHead, *pCur;\r\n",
-"    DObject *pObject;\r\n"
-]
-],
-[
-"copy",
-1363,
-1364
-],
-[
-"text",
-[
-"    // Cache models.\r\n",
-"    pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;\r\n",
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\r\n",
-"    {\r\n",
-"        pObject = (DObject*)pCur->m_pData;\r\n"
-]
-],
-[
-"copy",
-1367,
-1368
-],
-[
-"text",
-[
-"        if(pObject->sd->m_pFile)\r\n",
-"            sm_CacheFile(pServerMgr, FT_MODEL, sf_GetUsedFilename(&pServerMgr->m_FileMgr, pObject->sd->m_pFile));\r\n"
-]
-],
-[
-"copy",
-1379,
-1380
-],
-[
-"text",
-[
-"        if(pObject->sd->m_pSkin)\r\n",
-"            sm_CacheFile(pServerMgr, FT_TEXTURE, sf_GetUsedFilename(&pServerMgr->m_FileMgr, pObject->sd->m_pSkin));\r\n",
-"    }\r\n",
-"\r\n",
-"    // Cache sprites.\r\n",
-"    pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_SPRITE].m_Head;\r\n",
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\r\n",
-"    {\r\n",
-"        pObject = (DObject*)pCur->m_pData;\r\n",
-"\r\n",
-"        if(pObject->sd->m_pFile)\r\n",
-"            sm_CacheFile(pServerMgr, FT_SPRITE, sf_GetUsedFilename(&pServerMgr->m_FileMgr, pObject->sd->m_pFile));\r\n",
-"    }\r\n",
-"\r\n",
-"    return DE_OK;\r\n",
-"}\r\n",
-"// 0x27859  (654) CServerMgr::DoStartWorld -- not reconstructed yet.\r\n",
-"DRESULT CServerMgr::DoRunWorld()\r\n",
-"{\r\n",
-"    if(!m_pWorld)\r\n",
-"        RETURN_ERROR(1, CServerMgr::DoRunWorld, DE_NOTINWORLD);\r\n",
-"\r\n",
-"    sm_CacheEasyStuff(this);\r\n",
-"    sm_EndCachingFiles(this);\r\n",
-"\r\n",
-"    m_State = SERV_RUNNINGWORLD;\r\n",
-"    m_LastServerFPS = g_ServerFPS;\r\n",
-"\r\n",
-"    m_ClassMgr.m_pServerShell->PostStartWorld(m_ClassMgr.m_pServerShell);\r\n",
-"\r\n",
-"    sm_FinishUpdateFrame(this);\r\n",
-"    dsi_PrintToConsole(\"Running world\");\r\n",
-"    return DE_OK;\r\n"
-]
-],
-[
-"copy",
-1387,
-1390
-],
-[
-"text",
-[
-"void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)\r\n",
-"{\r\n",
-"    DLink *pCur, *pHead;\r\n",
-"    Client *pClient;\r\n",
-"    CPacket *pPacket;\r\n",
-"    int i, j;\r\n"
-]
-],
-[
-"copy",
-1393,
-1394
-],
-[
-"text",
-[
-"    // Reset the clients' outgoing packets.\r\n",
-"    for(pCur = m_Clients.m_Head.m_pNext; pCur != &m_Clients.m_Head; pCur = pCur->m_pNext)\r\n",
-"    {\r\n",
-"        pClient = (Client*)pCur->m_pData;\r\n",
-"        for(i=0; i < 2; i++)\r\n",
-"        {\r\n",
-"            for(j=0; j < 2; j++)\r\n",
-"            {\r\n",
-"                pPacket = pClient->m_PacketBufs[i][j].m_pPacket;\r\n",
-"                pPacket->m_Pos = 1;\r\n",
-"                pPacket->m_DataLen = 1;\r\n",
-"            }\r\n",
-"        }\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-1399,
-1400
-],
-[
-"text",
-[
-"    // Get rid of any objects with client references laying around.\r\n",
-"    sm_RemoveOldClientRefObjects(this);\r\n"
-]
-],
-[
-"copy",
-1402,
-1403
-],
-[
-"text",
-[
-"    // Clear the client reference list.\r\n",
-"    sm_ClearClientReferenceList(this);\r\n"
-]
-],
-[
-"copy",
-1405,
-1406
-],
-[
-"text",
-[
-"    // All clients go into WAITINGTOENTERWORLD state.\r\n",
-"    pHead = &m_Clients.m_Head;\r\n",
-"    for(pCur = pHead->m_pNext; pCur != pHead; pCur = pCur->m_pNext)\r\n",
-"    {\r\n",
-"        sm_SetClientState(this, (Client*)pCur->m_pData, CLIENT_WAITINGTOENTERWORLD);\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-1407,
-1408
-],
-[
-"text",
-[
-"    // Disassociate clients from their objects.\r\n",
-"    s_DisassociateClientsFromObjects(this);\r\n",
-"\r\n",
-"    // Remove all objects from the world.\r\n",
-"    sm_RemoveAllObjectsFromWorld(this, FALSE);\r\n",
-"\r\n",
-"    // Delete the sound data and instances\r\n",
-"    sm_RemoveAllUnusedSoundTracks(this);\r\n",
-"\r\n",
-"    sm_Fn1ED3B(this);\r\n",
-"\r\n",
-"    if(m_pWorld)\r\n",
-"    {\r\n",
-"        if(m_pWorld->m_pExtra)\r\n",
-"            m_pWorld->m_pExtra->ClearWorldData();\r\n",
-"\r\n",
-"        if(!bKeepGeometryAround)\r\n",
-"        {\r\n",
-"            w_DestroyWorld(m_pWorld);\r\n",
-"            m_pWorld = NULL;\r\n",
-"        }\r\n",
-"    }\r\n",
-"\r\n",
-"    m_bTrackChanges = FALSE;\r\n",
-"    m_State = SERV_NOSTATE;\r\n",
-"    dsi_PrintToConsole(\"World ended\");\r\n",
-"\r\n",
-"    sm_Fn1FA24(this);\r\n",
-"    sm_Fn1FCE7(this);\r\n"
-]
-],
-[
-"copy",
-1411,
-1412
-],
-[
-"copy",
-1414,
-1416
-],
-[
-"text",
-[
-"    DLink *pListHead, *pCur;\r\n",
-"    Client *pClient;\r\n"
-]
-],
-[
-"copy",
-1418,
-1419
-],
-[
-"text",
-[
-"    pListHead = &pServerMgr->m_Clients.m_Head;\r\n",
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\r\n",
-"    {\r\n",
-"        pClient = (Client*)pCur->m_pData;\r\n"
-]
-],
-[
-"copy",
-1423,
-1424
-],
-[
-"text",
-[
-"        if(pClient->m_pObject)\r\n",
-"        {\r\n",
-"            pClient->m_pObject->sd->m_pClient = NULL;\r\n",
-"            pClient->m_pObject = NULL;\r\n",
-"        }\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-1504,
-1507
-],
-[
-"text",
-[
-"void CServerMgr::HandleCommandChanges(Client *pClient, BYTE *pCommands, int nCommands)\r\n",
-"{\r\n",
-"    int i;\r\n",
-"    int command;\r\n"
-]
-],
-[
-"copy",
-1510,
-1511
-],
-[
-"text",
-[
-"    for(i=0; i < nCommands; i++)\r\n",
-"    {\r\n",
-"        command = pCommands[i];\r\n",
-"        if(pClient->m_Commands[pClient->m_iCurCommands][command])\r\n",
-"            m_ClassMgr.m_pServerShell->OnCommandOn(m_ClassMgr.m_pServerShell, (HCLIENT)pClient, command);\r\n",
-"        else\r\n",
-"            m_ClassMgr.m_pServerShell->OnCommandOff(m_ClassMgr.m_pServerShell, (HCLIENT)pClient, command);\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-1713,
-1716
-],
-[
-"text",
-[
-"void CServerMgr::InternalGetPlayerName(Client *pClient, char *pStr, int nMaxLen)\r\n"
-]
-],
-[
-"copy",
-1722,
-1723
-],
-[
-"text",
-[
-"    strncpy(pStr, pClient->m_Name, nMaxLen);\r\n"
-]
-],
-[
-"copy",
-1824,
-1827
-],
-[
-"text",
-[
-"// 0x27cff  (442) CServerMgr::PlaySound ('Missing sound file %s') -- not reconstructed yet.\r\n",
-"CSoundData* CServerMgr::FindSoundData(UsedFile *pFile)\r\n"
-]
-],
-[
-"copy",
-1829,
-1830
-],
-[
-"text",
-[
-"    DLink *pCur;\r\n",
-"    CSoundData *pSoundData;\r\n",
-"\r\n",
-"    for(pCur=m_SoundDataList.m_Head.m_pNext; pCur != &m_SoundDataList.m_Head; pCur=pCur->m_pNext)\r\n",
-"    {\r\n",
-"        pSoundData = (CSoundData*)pCur->m_pData;\r\n",
-"        if(pSoundData->m_pFile == pFile)\r\n",
-"            return pSoundData;\r\n",
-"    }\r\n",
-"\r\n",
-"    return NULL;\r\n"
-]
-],
-[
-"copy",
-1832,
-1835
-],
-[
-"text",
-[
-"CSoundData* CServerMgr::GetSoundData(UsedFile *pFile)\r\n",
-"{\r\n",
-"    CSoundData *pSoundData;\r\n",
-"    DStream *pStream;\r\n",
-"    char *pFilename;\r\n",
-"    DBOOL bResult;\r\n"
-]
-],
-[
-"copy",
-1838,
-1839
-],
-[
-"text",
-[
-"    // Already loaded?\r\n",
-"    pSoundData = FindSoundData(pFile);\r\n",
-"    if(!pSoundData)\r\n",
-"    {\r\n",
-"        pFilename = sf_GetUsedFilename(&m_FileMgr, pFile);\r\n",
-"        if(pFile)\r\n",
-"        {\r\n",
-"            pStream = sf_OpenFile(&m_FileMgr, pFilename);\r\n",
-"            if(pStream)\r\n",
-"            {\r\n",
-"                pSoundData = (CSoundData*)sb_Allocate(&m_SoundDataBank);\r\n",
-"                bResult = pSoundData->Init(pFile, pStream, pFile->m_FileSize);\r\n",
-"                pStream->Release();\r\n"
-]
-],
-[
-"copy",
-1850,
-1851
-],
-[
-"text",
-[
-"                if(!bResult)\r\n",
-"                {\r\n",
-"                    sb_Free(&m_SoundDataBank, pSoundData);\r\n",
-"                    return NULL;\r\n",
-"                }\r\n"
-]
-],
-[
-"copy",
-1854,
-1855
-],
-[
-"text",
-[
-"                dl_AddHead(&m_SoundDataList, &pSoundData->m_Link, pSoundData);\r\n",
-"            }\r\n",
-"        }\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-1865,
-1866
-],
-[
-"text",
-[
-"    return pSoundData;\r\n"
-]
-],
-[
-"copy",
-1939,
-1942
-],
-[
-"text",
-[
-"// 0x27f6e  (138) BPrint (vsprintf + packet to all clients) -- not reconstructed yet.\r\n"
-]
-],
-[
-"copy",
-1945,
-1946
-],
-[
-"text",
-[
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/soundtrack.cpp with our\r\n",
+"//   back-evolution edits. Original: C:\\proj\\DE\\MiniServ\\SoundTrack.cpp (Shogo 2.2 debug build path\r\n",
+"//   of SoundTrack.h); Blood II 2.1 Server.dll 0x29038..0x292ee (between SoundData.cpp and\r\n",
+"//   stringmgr.cpp in link order).\r\n",
+"// Back-evolved to 2.1 (proven by Server.dll CSoundTrack::Init 0x29038 / Update 0x2922d):\r\n",
+"//   - Init: no m_Unknown5C, pitch shift, user sound type or user data; when the sound is not attached,\r\n",
+"//     pObj is not reset (its stack home is read uninitialised in 2.1, a parameter slot);\r\n",
+"//   - Init: SetSoundTrackChangeFlags takes the server manager (LT1 signature, Linux symbols);\r\n",
+"//   - Update: the position change is collected in a change-flag word and sent once (LT1 form).\r\n",
+"// Ours: the edits and comments.\r\n",
+"#include \"servermgr_lt1.h\"\r\n",
 "\r\n",
-"DRESULT sm_CreateNewID(CServerMgr *pServerMgr, DLink **pID)\r\n"
-]
-],
-[
-"copy",
-1954,
-1955
-],
-[
-"text",
-[
-"    DLink *pRet;\r\n",
-"    DRecord dRecord;\r\n"
-]
-],
-[
-"copy",
-1956,
-1957
-],
-[
-"text",
-[
-"    if(pServerMgr->m_nAllocatedIDs + 1 >= SM_MAX_ALLOCATED_IDS)\r\n",
-"        RETURN_ERROR(1, sm_CreateNewID, LT_ERROR);\r\n"
-]
-],
-[
-"copy",
-1958,
-1959
-],
-[
-"text",
-[
-"    *pID = NULL;\r\n",
-"    pRet = g_DLinkBank.Allocate();\r\n"
-]
-],
-[
-"copy",
-1964,
-1965
-],
-[
-"text",
-[
-"    pRet->m_pData = (void*)pServerMgr->m_nAllocatedIDs;\r\n",
-"    ++pServerMgr->m_nAllocatedIDs;\r\n"
-]
-],
-[
-"copy",
-1980,
-1981
-],
-[
-"text",
-[
-"    dl_Insert(&pServerMgr->m_FreeIDs, pRet);\r\n"
-]
-],
-[
-"copy",
-1993,
-1994
-],
-[
-"text",
-[
-"    // Make sure the object map has space.\r\n",
-"    dRecord.m_nRecordType = 0;\r\n",
-"    dRecord.m_pRecordData = NULL;\r\n",
-"    pServerMgr->m_ObjectMap.Append(dRecord);\r\n"
-]
-],
-[
-"copy",
-1995,
-1996
-],
-[
-"text",
-[
-"    *pID = pRet;\r\n",
-"    return DE_OK;\r\n"
-]
-],
-[
-"copy",
-2190,
-2193
-],
-[
-"text",
-[
-"DRESULT sm_SetupError(CServerMgr *pServerMgr, DRESULT theError, ...)\r\n",
-"{\r\n",
-"    va_list marker;\r\n",
-"    DRESULT dResult;\r\n"
-]
-],
-[
-"copy",
-2196,
-2197
-],
-[
-"text",
-[
-"    va_start(marker, theError);\r\n",
-"    dResult = dsi_SetupMessage(pServerMgr->m_ErrorString, MAX_ERRORSTRING_LEN, theError, marker);\r\n",
-"    va_end(marker);\r\n"
-]
-],
-[
-"copy",
-2197,
-2198
-],
-[
-"text",
-[
-"    pServerMgr->m_LastErrorCode = theError;\r\n",
-"    return dResult;\r\n"
-]
-],
-[
-"copy",
-2395,
-2398
-],
-[
-"text",
-[
-"DRESULT sm_CheckObjectIntegrity(CServerMgr *pServerMgr)\r\n",
-"{\r\n",
-"    DLink *pListHead, *pCur;\r\n",
-"    DObject *pObj;\r\n"
-]
-],
-[
-"copy",
-2401,
-2402
-],
-[
-"text",
-[
-"    pListHead = &pServerMgr->m_Objects.m_Head;\r\n",
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\r\n",
-"    {\r\n",
-"        pObj = (DObject*)pCur->m_pData;\r\n"
-]
-],
-[
-"copy",
-2408,
-2409
-],
-[
-"text",
-[
-"        if(pServerMgr->m_ObjectMap[pObj->m_ObjectID].m_nRecordType != RECORDTYPE_LTOBJECT ||\r\n",
-"            !pServerMgr->m_ObjectMap[pObj->m_ObjectID].m_pRecordData)\r\n",
-"        {\r\n",
-"            RETURN_ERROR_PARAM(1, sm_CheckObjectIntegrity, DE_ERROR, pObj->sd->m_pClass->m_ClassName);\r\n",
-"        }\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-2414,
-2415
-],
-[
-"text",
-[
-"    return DE_OK;\r\n"
-]
-],
-[
-"copy",
-2435,
-2438
-],
-[
-"text",
-[
-"void CServerMgr::UntouchAllSoundData()\r\n"
-]
-],
-[
-"copy",
-2440,
-2441
-],
-[
-"text",
-[
-"    DLink *pCur, *pNext;\r\n",
-"    CSoundData *pSoundData;\r\n"
-]
-],
-[
-"copy",
-2445,
-2446
-],
-[
-"text",
-[
-"    pCur = m_SoundDataList.m_Head.m_pNext;\r\n",
-"    while(pCur != &m_SoundDataList.m_Head)\r\n",
-"    {\r\n",
-"        pNext = pCur->m_pNext;\r\n",
-"        pSoundData = (CSoundData*)pCur->m_pData;\r\n",
-"        pSoundData->m_dwFlags &= ~SOUNDDATAFLAG_TOUCHED;\r\n",
-"        pCur = pNext;\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-2526,
-2529
-],
-[
-"text",
-[
-"void sm_RemoveAllSounds(CServerMgr *pServerMgr)\r\n"
-]
-],
-[
-"copy",
-2532,
-2533
-],
-[
-"text",
-[
-"    DLink *pCur, *pNext;\r\n",
-"    CSoundData *pSoundData;\r\n"
-]
-],
-[
-"copy",
-2537,
-2538
-],
-[
-"text",
-[
-"    // Remove sound instances.\r\n",
-"    sm_RemoveAllSoundInstances(pServerMgr);\r\n"
-]
-],
-[
-"copy",
-2545,
-2546
-],
-[
-"text",
-[
-"    // Uninit sound stuff.\r\n",
-"    pCur = pServerMgr->m_SoundDataList.m_Head.m_pNext;\r\n",
-"    while(pCur != &pServerMgr->m_SoundDataList.m_Head)\r\n",
-"    {\r\n",
-"        pNext = pCur->m_pNext;\r\n",
-"        pSoundData = (CSoundData*)pCur->m_pData;\r\n",
-"        sb_Free(&pServerMgr->m_SoundDataBank, pSoundData);\r\n",
-"        pCur = pNext;\r\n",
-"    }\r\n",
-"    dl_InitList(&pServerMgr->m_SoundDataList);\r\n"
+"// LT1 spellings of the seed's Talon types (ours).\r\n",
+"#define LTBOOL      BOOL\r\n",
+"#define LTTRUE      TRUE\r\n",
+"#define LTFALSE     FALSE\r\n",
+"#define LTNULL      NULL\r\n",
+"#define LTObject    DObject\r\n",
+"#define LTMIN(a, b) ((a) < (b) ? (a) : (b))\r\n",
+"#define CF_POSITION (1<<1)      // (ours: name; value 2 from Update, Shogo 2.2 debug build ORs 2 the same way)\r\n"
 ]
 ],
 [
 "copy",
-2575,
-2578
-],
-[
-"text",
-[
-"void sm_RemoveAllUnusedSoundData(CServerMgr *pServerMgr)\r\n",
-"{\r\n",
-"    DLink *pCur;\r\n",
-"    CSoundData *pSoundData;\r\n"
-]
+2,
+4
 ],
 [
 "copy",
-2581,
-2582
-],
-[
-"text",
-[
-"    // Remove untouched sounddata\r\n",
-"    pCur = pServerMgr->m_SoundDataList.m_Head.m_pNext;\r\n",
-"    while(pCur != &pServerMgr->m_SoundDataList.m_Head)\r\n",
-"    {\r\n",
-"        pSoundData = (CSoundData*)pCur->m_pData;\r\n",
-"        pCur = pCur->m_pNext;\r\n",
-"        if(pSoundData->m_dwFlags & SOUNDDATAFLAG_TOUCHED)\r\n",
-"            continue;\r\n"
-]
+6,
+18
 ],
 [
 "copy",
-2586,
-2587
-],
-[
-"text",
-[
-"        dl_RemoveAt(&pServerMgr->m_SoundDataList, &pSoundData->m_Link);\r\n",
-"        pSoundData->Term();\r\n",
-"        sb_Free(&pServerMgr->m_SoundDataBank, pSoundData);\r\n",
-"    }\r\n"
-]
+19,
+45
 ],
 [
 "copy",
-2631,
-2634
-],
-[
-"text",
-[
-"void sm_RemoveAllUnusedSoundTracks(CServerMgr *pServerMgr)\r\n",
-"{\r\n",
-"    DLink *pCurInstance;\r\n",
-"    CSoundTrack *pSoundInstance;\r\n"
-]
+46,
+52
 ],
 [
 "copy",
-2637,
-2638
+54,
+60
 ],
 [
 "text",
 [
-"    // Remove any sound instances that aren't being held onto by handles\r\n",
-"    pCurInstance = pServerMgr->m_SoundTrackList.m_Head.m_pNext;\r\n",
-"    while(pCurInstance != &pServerMgr->m_SoundTrackList.m_Head)\r\n",
-"    {\r\n",
-"        pSoundInstance = (CSoundTrack*)pCurInstance->m_pData;\r\n",
-"        pCurInstance = pCurInstance->m_pNext;\r\n"
+"\t\t\tVEC_COPY(m_vPosition, pPlaySoundInfo->m_vPosition);\r\n"
 ]
 ],
 [
 "copy",
-2646,
-2647
+61,
+68
 ],
 [
 "text",
 [
-"        // Report instances that still have handles on them.\r\n",
-"        if(pSoundInstance->m_dwFlags & PLAYSOUND_GETHANDLE)\r\n",
-"        {\r\n",
-"            if(g_DebugLevel >= 3)\r\n",
-"            {\r\n",
-"                if(pSoundInstance->m_pFile)\r\n",
-"                {\r\n",
-"                    dsi_PrintToConsole(\"Unfreed sound file (server) %s\",\r\n",
-"                        sf_GetUsedFilename(&pServerMgr->m_FileMgr, pSoundInstance->m_pFile));\r\n",
-"                }\r\n",
-"            }\r\n",
-"        }\r\n"
+"\t\t\tVEC_COPY(m_vPosition, pObj->m_Pos);\r\n"
 ]
 ],
 [
 "copy",
-2652,
-2653
-],
-[
-"text",
-[
-"        // Remove the instance...\r\n",
-"        dl_RemoveAt(&pServerMgr->m_SoundTrackList, &pSoundInstance->m_Link);\r\n",
-"        pSoundInstance->Term();\r\n",
-"        sb_Free(&pServerMgr->m_SoundTrackBank, pSoundInstance);\r\n",
-"    }\r\n"
-]
+69,
+71
 ],
 [
 "copy",
-2784,
-2787
+74,
+81
 ],
 [
 "text",
 [
-"void sm_RemoveAllSoundInstances(CServerMgr *pServerMgr)\r\n"
+"\t\tm_fDuration = m_pSoundData->m_fDuration;\r\n"
 ]
 ],
 [
 "copy",
-2791,
-2792
+82,
+98
 ],
 [
 "text",
 [
-"    DLink *pCur, *pNext;\r\n",
-"    CSoundTrack *pSoundTrack;\r\n"
+"\tif (sm_AllocateID(g_pServerMgr, &m_pIDLink, 0xFFFF) != LT_OK)\r\n"
 ]
 ],
 [
 "copy",
-2794,
-2795
+99,
+104
 ],
 [
 "text",
 [
-"    pCur = pServerMgr->m_SoundTrackList.m_Head.m_pNext;\r\n",
-"    while(pCur != &pServerMgr->m_SoundTrackList.m_Head)\r\n",
-"    {\r\n",
-"        pNext = pCur->m_pNext;\r\n",
-"        pSoundTrack = (CSoundTrack*)pCur->m_pData;\r\n"
+"\tg_pServerMgr->m_ObjectMap[GetLinkID(m_pIDLink)].m_nRecordType = RECORDTYPE_SOUNDTRACK;\r\n"
 ]
 ],
 [
 "copy",
-2800,
-2801
+105,
+107
 ],
 [
 "text",
 [
-"        pSoundTrack->Term();\r\n",
-"        sb_Free(&pServerMgr->m_SoundTrackBank, pSoundTrack);\r\n"
+"\tSetSoundTrackChangeFlags(g_pServerMgr, this, 3);\r\n"
 ]
 ],
 [
 "copy",
-2803,
-2804
-],
-[
-"text",
-[
-"        pCur = pNext;\r\n",
-"    }\r\n",
-"    dl_InitList(&pServerMgr->m_SoundTrackList);\r\n"
-]
+108,
+113
 ],
 [
 "copy",
-2813,
-2816
+114,
+117
 ],
 [
 "text",
 [
-"void sm_ClearAutoDeactivate(CServerMgr *pServerMgr)\r\n"
+"\tWORD changeFlags;\r\n"
 ]
 ],
 [
 "copy",
-2820,
-2821
+117,
+163
 ],
 [
 "text",
 [
-"    DLink *pCur;\r\n",
-"    DObject *pObj;\r\n"
+"\t\tchangeFlags = 0;\r\n",
+"\t\tif (pObj->m_Pos.x != m_vPosition.x ||\r\n",
+"\t\t\tpObj->m_Pos.y != m_vPosition.y ||\r\n",
+"\t\t\tpObj->m_Pos.z != m_vPosition.z)\r\n"
 ]
 ],
 [
 "copy",
-2822,
-2823
+166,
+167
 ],
 [
 "text",
 [
-"    pCur = pServerMgr->m_Objects.m_Head.m_pNext;\r\n",
-"    while(pCur != &pServerMgr->m_Objects.m_Head)\r\n",
-"    {\r\n",
-"        pObj = (DObject*)pCur->m_pData;\r\n",
-"        pCur = pCur->m_pNext;\r\n"
+"\t\t\tchangeFlags |= CF_POSITION;\r\n",
+"\t\t\tVEC_COPY(m_vPosition, pObj->m_Pos);\r\n"
 ]
 ],
 [
 "copy",
-2830,
-2831
+169,
+170
 ],
 [
 "text",
 [
-"        if(pObj->sd)\r\n",
-"        {\r\n",
-"            pObj->sd->m_fDeactivateTimer = pObj->sd->m_fDeactivationTime;\r\n",
-"\r\n",
-"            if(pObj->m_InternalFlags & IFLAG_AUTODEACTIVATED)\r\n",
-"                sm_SetObjectStateFlags(pServerMgr, pObj, pObj->m_InternalFlags & IFLAG_INACTIVE_TICK_MASK);\r\n",
 "\r\n",
-"            if(g_bAutoDeactivate && pObj->m_WTLink.m_pNext == &pObj->m_WTLink)\r\n",
-"                obj_AddNodeObjToBsp(pServerMgr->m_pWorld->m_pWorldBsp, pObj, &pObj->m_Pos, pObj->m_Radius);\r\n",
-"        }\r\n",
-"    }\r\n"
-]
-],
-[
-"copy",
-2835,
-2838
-],
-[
-"text",
-[
-"// 0x2830a   (93) sm_ActivateObjectsNear (vis query with sm_ActivateObject) -- not reconstructed yet.\r\n"
-]
-],
-[
-"copy",
-2854,
-2856
-],
-[
-"text",
-[
-"// LT1: the vis-query callback gets the DObject directly and contains the timer reset (AVP2 splits\r\n",
-"// it into sm_ActivateObject + sm_ResetDeactivateTimer).\r\n",
-"void sm_ActivateObject(DObject *pObj, void *pUser)\r\n"
-]
-],
-[
-"copy",
-2858,
-2859
-],
-[
-"text",
-[
-"    if(pObj->sd->m_fDeactivationTime > 0.0f)\r\n",
-"        pObj->sd->m_fDeactivateTimer = g_pServerMgr->m_FrameTime + pObj->sd->m_fDeactivationTime;\r\n",
-"    else\r\n",
-"        pObj->sd->m_fDeactivateTimer = pObj->sd->m_fDeactivationTime;\r\n"
-]
-],
-[
-"copy",
-2862,
-2863
-],
-[
-"text",
-[
-"    if(pObj->m_InternalFlags & IFLAG_AUTODEACTIVATED)\r\n",
-"        sm_SetObjectStateFlags(g_pServerMgr, pObj, pObj->m_InternalFlags & IFLAG_INACTIVE_TICK_MASK);\r\n"
-]
-],
-[
-"copy",
-2878,
-2879
-],
-[
-"text",
-[
-"// 0x283b6 (275) sm_SetPortalFlags ('ServerDE::SetPortalFlags') -- not reconstructed yet.\r\n",
-"// 0x284c9 (109) 'ServerDE::sm_IterateVisList' -- not reconstructed yet.\r\n",
-"// 0x28536 .. 0x28628 -- not reconstructed yet.\r\n",
-"// 0x2864e (460) sm_CacheFile ('ServerDE::CacheFile') -- not reconstructed yet.\r\n"
+"\t\tif (changeFlags)\r\n",
+"\t\t\tSetSoundTrackChangeFlags(g_pServerMgr, this, changeFlags);\r\n"
 ]
 ],
 [
 "copy",
-2879,
-2881
-],
-[
-"text",
-[
-"DRESULT sm_CreateNewIDPlaceholderNeverDefined();   // (no-op declaration; keeps the list above readable)\r\n"
-]
+170,
+172
 ]
 ],
 "clientmgr_lt1.h": [
@@ -3652,6 +3368,136 @@
 ]
 ]
 ],
+"interlink.cpp": [
+[
+"text",
+[
+"// interlink.cpp -- links between server objects (and from objects to sound tracks) that are broken\r\n",
+"// when either side goes away.\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/interlink.cpp with our back-evolution\r\n",
+"//   edits. Original file name: interlink.cpp (seed; Blood II 2.1 Server.dll 0x110ed..0x1134c between\r\n",
+"//   impl_common.cpp and lasm.cpp in link order). Names: DisconnectLinks, BreakInterLinks,\r\n",
+"//   CreateInterLink, DoesLinkExist (Shogo Linux symbols, with LT1 parameter lists).\r\n",
+"// Back-evolved to 2.1 (Server.dll code): no object-reference link type (no STL list); DisconnectLinks\r\n",
+"//   has no bDisconnectAll and walks the whole list; CreateInterLink always checks for an existing link\r\n",
+"//   and fills the link after both allocations; MID_LINKBROKEN goes through the C ClassDef engine\r\n",
+"//   message function without an object check.\r\n",
+"// Ours: the edits and comments.\r\n",
+"#include \"servermgr_lt1.h\"\r\n",
+"\r\n",
+"// LT1 spellings of the seed's Talon types (ours).\r\n",
+"#define LTRESULT        DRESULT\r\n",
+"#define LTBOOL          BOOL\r\n",
+"#define LTTRUE          TRUE\r\n",
+"#define LTFALSE         FALSE\r\n",
+"#define LTNULL          NULL\r\n",
+"#define LTLink          DLink\r\n",
+"#define LTObject        DObject\r\n",
+"#define uint32          DDWORD\r\n"
+]
+],
+[
+"copy",
+11,
+14
+],
+[
+"text",
+[
+"void DisconnectLinks(CServerMgr *pServerMgr, LTObject *pOwner, void *pOther)\r\n"
+]
+],
+[
+"copy",
+65,
+92
+],
+[
+"copy",
+96,
+103
+],
+[
+"copy",
+104,
+109
+],
+[
+"copy",
+110,
+131
+],
+[
+"copy",
+140,
+145
+],
+[
+"text",
+[
+"\t\t\t\t\tpLink->m_pOwner->sd->m_pClass->m_EngineMessageFn(pLink->m_pOwner->sd->m_pObject,\r\n",
+"\t\t\t\t\t\tMID_LINKBROKEN, pLink->m_pOther, 0.0f);\r\n"
+]
+],
+[
+"copy",
+150,
+172
+],
+[
+"copy",
+173,
+179
+],
+[
+"text",
+[
+"\tif (DoesLinkExist(pOwner, pOther, linkType))\r\n",
+"\t\treturn LT_OK;\r\n"
+]
+],
+[
+"copy",
+184,
+189
+],
+[
+"text",
+[
+"\tpOwnerLink = g_DLinkBank.Allocate();\r\n",
+"\tpOwnerLink->m_pData = pLink;\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+189,
+192
+],
+[
+"copy",
+195,
+202
+],
+[
+"text",
+[
+"\telse\r\n"
+]
+],
+[
+"copy",
+203,
+214
+],
+[
+"copy",
+215,
+234
+]
+],
 "netmgr_lt1.h": [
 [
 "text",
@@ -3704,8 +3550,11 @@
 "    virtual DRESULT     ConnectTCP(char *pAddress);\n",
 "    virtual DRESULT     SendTcpIp(const void *pData, DDWORD len, const char *sAddr, DDWORD port);\n",
 "    virtual DRESULT     Disconnect(CBaseConn *pConn, int reason);         // +0x5c [STRICT CNetMgr::Disconnect]\n",
+"    virtual DRESULT     SendPacket(void *pData, DDWORD len, DDWORD flags, CBaseConn *pConn);  // (engine strand: W order)\n",
+"    virtual DBOOL       GetPacket(CPacket *pPacket);\n",
 "\n",
-"    BYTE                m_Unk_004[0x48 - 4];\n",
+"    BYTE                m_Unk_004[0x44 - 4];\n",
+"    DDWORD              m_DriverFlags;  // +0x44 [STRICT engine strand MyServerInterface::SendTo] NETDRIVER_ (ours)\n",
 "    CNetMgr             *m_pNetMgr;     // +0x48 [STRICT AddDriver] (A,J)\n",
 "};\n",
 "\n",
@@ -3756,6 +3605,7 @@
 "struct LatentPacket { BYTE m_Data[0x14]; };    // (S) name; size unknown (ours)\n",
 "\n",
 "#define NETMGR_GETTINGPACKETS   1               // [STRICT StartGettingPackets] (A,J)\n",
+"#define NETDRIVER_TCPIP         (1<<0)          // CBaseDriver::m_DriverFlags (engine strand; name ours)\n",
 "\n",
 "class CNetMgr\n",
 "{\n",
@@ -3775,6 +3625,8 @@
 "    void        RemoveDriver(CBaseDriver *pDriver);                 // 0x18e50 [STRICT] (S)\n",
 "    void        Disconnect(CBaseConn *id, int reason);              // 0x18ea6 [STRICT] (S)\n",
 "    void        StartGettingPackets();                              // 0x18f2f [STRICT] (S)\n",
+"    BOOL        SendPacket(CPacket *pPacket, CBaseConn *idSendTo, DDWORD flags);   // 0x18ed1 (S) (engine strand)\n",
+"    BOOL        GetPacket(CPacket *pPacket);                        // 0x18f37 (S) (engine strand)\n",
 "    void        EndGettingPackets();                                // 0x18f33 [STRICT] (S)\n",
 "    void        IncRecvCounter(CBaseConn *id, DDWORD packetLen);    // 0x191a6 [STRICT] (S)\n",
 "    void        IncSendCounter(CBaseConn *id, DDWORD packetLen);    // 0x191d5 [STRICT] (S)\n",
@@ -3818,6 +3670,676 @@
 "\n",
 "#endif  // __NETMGR_LT1_H__\n"
 ]
+]
+],
+"s_concommand.cpp": [
+[
+"text",
+[
+"// s_concommand.cpp -- the server's console commands and console state setup.\n",
+"//\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\n",
+"// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/s_concommand.cpp with our\n",
+"//   back-evolution edits. Original file name: s_concommand.cpp is the seed's; in Blood II 2.1 Server.dll\n",
+"//   the unit lies between s_client.cpp and S_Net.cpp (alphabetical link order), 0x1d5e3..0x1dbd4.\n",
+"// Names: sc_Alloc, sc_Free, con_*, sm_NewVar, sm_VarChange, sm_InitConsoleCommands,\n",
+"//   sm_TermConsoleCommands, sm_HandleCommand, ServerIntersectSegment, _FindClassInList, BPrint,\n",
+"//   sm_SetPortalFlags, SendServerMessage, i_IntersectSegment, GetEngineVars: Shogo Linux symbols.\n",
+"// Back-evolved to 2.1 (Server.dll code): the console allocates through sc_Alloc/sc_Free (dalloc/dfree);\n",
+"//   PlayDemo / timedemo commands; the class name table is [500][50]; ServerIntersectSegment lives here;\n",
+"//   sm_NewVar sends SMSG_CONSOLEVAR through SendServerMessage with a CPacketRef.\n",
+"// Ours: the edits, sm_PlayDemo (name of Server.dll 0x1fb7e), comments.\n",
+"#include <stdlib.h>\n",
+"#include <string.h>\n",
+"#include \"servermgr_lt1.h\"\n",
+"#include \"server_de.h\"\n",
+"#include \"de_memory.h\"\n",
+"\n",
+"// LT1 spellings of the seed's Talon types (ours).\n",
+"#define LTRESULT        DRESULT\n",
+"#define LTBOOL          BOOL\n",
+"#define LTTRUE          TRUE\n",
+"#define LTFALSE         FALSE\n",
+"#define LTNULL          NULL\n",
+"#define LTLink          DLink\n",
+"#define LTObject        DObject\n",
+"#define LTCommandVar    DECommandVar\n",
+"#define LTCommandStruct DECommandStruct\n",
+"#define LTEngineVar     DEEngineVar\n",
+"#define HHashIterator   __hhashiterator\n",
+"#define HHashElement    __hhashelement\n",
+"#define dsi_ConsolePrint dsi_PrintToConsole\n",
+"\n",
+"extern LTEngineVar* GetEngineVars();\n",
+"extern int GetNumEngineVars();\n",
+"\n",
+"float time_GetTime();\n",
+"void BPrint(char *pMsg, ...);\n",
+"LTRESULT sm_SetPortalFlags(CServerMgr *pServerMgr, char *pPortalName, DDWORD flags);\n",
+"void sm_ClearAutoDeactivate(CServerMgr *pServerMgr);\n",
+"LTRESULT SendServerMessage(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket, DDWORD packetFlags);\n",
+"LTRESULT sm_PlayDemo(CServerMgr *pServerMgr, char *pFilename, BOOL bTimeDemo);      // Server.dll 0x1fb7e (ours: name)\n",
+"DBOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, struct WorldBsp_t *pWorldBsp, DBOOL bServer);\n",
+"\n",
+"#define SMSG_CONSOLEVAR\t\t\t\t\t0x10\n",
+"#define LOADWORLD_LOADWORLDOBJECTS\t\t(1<<0)\n",
+"#define LOADWORLD_RUNWORLD\t\t\t\t(1<<1)\n",
+"#define IFLAG_INACTIVE_MASK\t\t\t\t0x38\n",
+"\n",
+"// Each server console command can return a status by setting this.\n",
+"static LTRESULT g_CommandStatus;\n",
+"\n",
+"\n",
+"// ------------------------------------------------------------------ //\n",
+"// Console allocation (LT1: ConsoleState::Alloc/Free go through dalloc/dfree).\n",
+"// ------------------------------------------------------------------ //\n",
+"\n",
+"void* sc_Alloc(unsigned long size)\n",
+"{\n",
+"\treturn dalloc(size);\n",
+"}\n",
+"\n",
+"void sc_Free(void *ptr)\n",
+"{\n",
+"\tdfree(ptr);\n",
+"}\n",
+"\n",
+"\n",
+"// ------------------------------------------------------------------ //\n",
+"// Command functions.\n",
+"// ------------------------------------------------------------------ //\n",
+"\n",
+"static void con_Portal(int argc, char *argv[])\n",
+"{\n",
+"\tif (argc >= 2)\n",
+"\t{\n",
+"\t\tsm_SetPortalFlags(g_pServerMgr, argv[0], atoi(argv[1]));\n",
+"\t}\n",
+"}\n",
+"\n",
+"static void con_ShowUsedFiles(int argc, char *argv[])\n",
+"{\n",
+"\tHHashIterator *hIterator;\n",
+"\tHHashElement *hElement;\n",
+"\n",
+"\tif (g_pServerMgr)\n",
+"\t{\n",
+"\t\thIterator = hs_GetFirstElement(g_pServerMgr->m_FileMgr.m_hFileTable);\n",
+"\t\twhile (hIterator)\n",
+"\t\t{\n",
+"\t\t\thElement = hs_GetNextElement(&hIterator);\n",
+"\t\t\tBPrint(\"Used file: %s\", (char*)hs_GetElementKey(hElement, LTNULL));\n",
+"\t\t}\n",
+"\t}\n",
+"}\n",
+"\n",
+"static void con_ShowGameVars(int argc, char *argv[])\n",
+"{\n",
+"\tLTCommandVar *pCurVar;\n",
+"\tHHashIterator *hIterator;\n",
+"\tHHashElement *hElement;\n",
+"\tConsoleState *pState;\n",
+"\n",
+"\tif (g_pServerMgr)\n",
+"\t{\n",
+"\t\tpState = &g_pServerMgr->m_ConsoleState;\n",
+"\n",
+"\t\tdsi_ConsolePrint(\"Game vars --------------------\");\n",
+"\t\thIterator = hs_GetFirstElement(pState->m_VarHash);\n",
+"\t\twhile (hIterator)\n",
+"\t\t{\n",
+"\t\t\thElement = hs_GetNextElement(&hIterator);\n",
+"\t\t\tif (!hElement)\n",
+"\t\t\t\tcontinue;\n",
+"\n",
+"\t\t\tpCurVar = (LTCommandVar*)hs_GetElementUserData(hElement);\n",
+"\t\t\tcc_PrintVarDescription(pState, pCurVar);\n",
+"\t\t}\n",
+"\t}\n",
+"}\n",
+"\n",
+"static void con_ServerWorld(int argc, char *argv[])\n",
+"{\n",
+"\tDDWORD flags;\n",
+"\n",
+"\tif (argc >= 1)\n",
+"\t{\n",
+"\t\tflags = LOADWORLD_LOADWORLDOBJECTS | LOADWORLD_RUNWORLD;\n",
+"\t\tif (argc >= 2 && !atoi(argv[1]))\n",
+"\t\t\tflags &= ~LOADWORLD_LOADWORLDOBJECTS;\n",
+"\n",
+"\t\tg_CommandStatus = g_pServerMgr->DoStartWorld(argv[0], flags, time_GetTime());\n",
+"\t}\n",
+"}\n",
+"\n",
+"// LT1: demo playback commands (not in the seed).\n",
+"static void con_PlayDemo(int argc, char *argv[])\n",
+"{\n",
+"\tchar fileName[256];\n",
+"\n",
+"\tif (argc >= 1)\n",
+"\t{\n",
+"\t\tsprintf(fileName, \"%s.rec\", argv[0]);\n",
+"\t\tsm_PlayDemo(g_pServerMgr, fileName, FALSE);\n",
+"\t}\n",
+"}\n",
+"\n",
+"static void con_TimeDemo(int argc, char *argv[])\n",
+"{\n",
+"\tchar fileName[256];\n",
+"\n",
+"\tif (argc >= 1)\n",
+"\t{\n",
+"\t\tsprintf(fileName, \"%s.rec\", argv[0]);\n",
+"\t\tsm_PlayDemo(g_pServerMgr, fileName, TRUE);\n",
+"\t}\n",
+"}\n",
+"\n",
+"static LTBOOL _FindClassInList(char *pClassName, char classNames[500][50], int nClassNames, int *pIndex);\n",
+"\n",
+"static void con_ObjectInfo(int argc, char *argv[])\n",
+"{\n",
+"\tLTLink *pCur, *pListHead;\n",
+"\tLTObject *pObj;\n",
+"\tchar classNames[500][50];\n",
+"\tint classCounts[500], nActiveClassCounts[500], totalClassBytes[500];\n",
+"\tint totalBytes, nClassNames, index, i;\n",
+"\tDDWORD dwNumActiveObjects;\n",
+"\n",
+"\t// Count them up.\n",
+"\tnClassNames = 0;\n",
+"\tmemset(classCounts, 0, sizeof(classCounts));\n",
+"\tmemset(nActiveClassCounts, 0, sizeof(nActiveClassCounts));\n",
+"\tmemset(totalClassBytes, 0, sizeof(totalClassBytes));\n",
+"\tdwNumActiveObjects = 0;\n",
+"\n",
+"\tpListHead = &g_pServerMgr->m_Objects.m_Head;\n",
+"\tfor (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"\t{\n",
+"\t\tpObj = (LTObject*)pCur->m_pData;\n",
+"\n",
+"\t\tif (!_FindClassInList(pObj->sd->m_pClass->m_ClassName, classNames, nClassNames, &index))\n",
+"\t\t{\n",
+"\t\t\tif (nClassNames >= 500)\n",
+"\t\t\t\tcontinue;\n",
+"\n",
+"\t\t\tindex = nClassNames;\n",
+"\t\t\tstrncpy(classNames[nClassNames], pObj->sd->m_pClass->m_ClassName, 49);\n",
+"\t\t\t++nClassNames;\n",
+"\t\t}\n",
+"\n",
+"\t\t++classCounts[index];\n",
+"\t\ttotalClassBytes[index] += pObj->sd->m_pClass->m_ClassObjectSize;\n",
+"\n",
+"\t\tif (!(pObj->m_InternalFlags & IFLAG_INACTIVE_MASK))\n",
+"\t\t{\n",
+"\t\t\tnActiveClassCounts[index]++;\n",
+"\t\t\tdwNumActiveObjects++;\n",
+"\t\t}\n",
+"\t}\n",
+"\n",
+"\t// Show the list.\n",
+"\ttotalBytes = 0;\n",
+"\tfor (i=0; i < nClassNames; i++)\n",
+"\t{\n",
+"\t\ttotalBytes += totalClassBytes[i];\n",
+"\t\tdsi_ConsolePrint(\"%d (%d) instance(s) of '%s' (%d bytes)\", classCounts[i],\n",
+"\t\t\tnActiveClassCounts[i], classNames[i], totalClassBytes[i]);\n",
+"\t}\n",
+"\n",
+"\tdsi_ConsolePrint(\"--- Total objects: %d (Active: %d) (Bytes: %d) ---\",\n",
+"\t\tg_pServerMgr->m_Objects.m_nElements, dwNumActiveObjects, totalBytes);\n",
+"}\n",
+"\n",
+"static LTBOOL _FindClassInList(char *pClassName, char classNames[500][50], int nClassNames, int *pIndex)\n",
+"{\n",
+"\tint i;\n",
+"\n",
+"\tfor (i=0; i < nClassNames; i++)\n",
+"\t{\n",
+"\t\tif (strcmp(pClassName, classNames[i]) == 0)\n",
+"\t\t{\n",
+"\t\t\t*pIndex = i;\n",
+"\t\t\treturn LTTRUE;\n",
+"\t\t}\n",
+"\t}\n",
+"\n",
+"\treturn LTFALSE;\n",
+"}\n",
+"\n",
+"static void con_DisableWMPhysics(int argc, char **argv)\n",
+"{\n",
+"\tLTLink *pCur, *pListHead;\n",
+"\tLTObject *pObj;\n",
+"\n",
+"\tpListHead = &g_pServerMgr->m_Objects.m_Head;\n",
+"\tfor (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
+"\t{\n",
+"\t\tpObj = (LTObject*)pCur->m_pData;\n",
+"\t\tpObj->m_Flags |= FLAG_BOXPHYSICS;\n",
+"\t}\n",
+"}\n",
+"\n",
+"static void con_ExhaustMemory(int argc, char **argv)\n",
+"{\n",
+"}\n",
+"\n",
+"static void con_SpawnObject(int argc, char **argv)\n",
+"{\n",
+"\tHCLASS hClass;\n",
+"\tLPBASECLASS pRet;\n",
+"\tObjectCreateStruct theStruct;\n",
+"\tClient *pClient;\n",
+"\tchar *pSpawnArgs;\n",
+"\n",
+"\tif (argc == 0 || !g_pServerMgr || !g_pServerMgr->m_pServerInterface ||\n",
+"\t\tg_pServerMgr->m_Clients.m_nElements == 0)\n",
+"\t{\n",
+"\t\tdsi_ConsolePrint(\"SpawnObject <class name> \\\"spawn args\\\"\");\n",
+"\t\treturn;\n",
+"\t}\n",
+"\n",
+"\tif (argc >= 2)\n",
+"\t\tpSpawnArgs = argv[1];\n",
+"\telse\n",
+"\t\tpSpawnArgs = g_EmptyString;\n",
+"\n",
+"\thClass = g_pServerMgr->m_pServerInterface->GetClass(argv[0]);\n",
+"\tif (!hClass)\n",
+"\t{\n",
+"\t\tdsi_ConsolePrint(\"Can't find class %s\", argv[0]);\n",
+"\t\treturn;\n",
+"\t}\n",
+"\n",
+"\t// Put it near the first client.\n",
+"\tINIT_OBJECTCREATESTRUCT(theStruct);\n",
+"\n",
+"\tpClient = (Client*)g_pServerMgr->m_Clients.m_Head.m_pNext->m_pData;\n",
+"\ttheStruct.m_Pos = pClient->m_ViewPos;\n",
+"\ttheStruct.m_Pos.z += 200.0f;\n",
+"\n",
+"\tpRet = g_pServerMgr->m_pServerInterface->CreateObjectProps(hClass, &theStruct, pSpawnArgs);\n",
+"\tif (pRet)\n",
+"\t{\n",
+"\t\tdsi_ConsolePrint(\"%s spawned successfully\", argv[0]);\n",
+"\t}\n",
+"\telse\n",
+"\t{\n",
+"\t\tdsi_ConsolePrint(\"Error in CreateObjectProps\");\n",
+"\t}\n",
+"}\n",
+"\n",
+"\n",
+"// ------------------------------------------------------------------ //\n",
+"// Tables.\n",
+"// ------------------------------------------------------------------ //\n",
+"\n",
+"static LTCommandStruct g_ServerCommandStructs[] =\n",
+"{\n",
+"\t{ \"Portal\", con_Portal, 0 },\n",
+"\t{ \"ShowGameVars\", con_ShowGameVars, 0 },\n",
+"\t{ \"ShowUsedFiles\", con_ShowUsedFiles, 0 },\n",
+"\t{ \"world\", con_ServerWorld, 0 },\n",
+"\t{ \"PlayDemo\", con_PlayDemo, 0 },\n",
+"\t{ \"timedemo\", con_TimeDemo, 0 },\n",
+"\t{ \"objectinfo\", con_ObjectInfo, 0 },\n",
+"\t{ \"DisableWMPhysics\", con_DisableWMPhysics, 0 },\n",
+"\t{ \"ExhaustMemory\", con_ExhaustMemory, 0 },\n",
+"\t{ \"SpawnObject\", con_SpawnObject, 0 },\n",
+"};\n",
+"\n",
+"#define NUM_SERVERCOMMANDSTRUCTS\t(sizeof(g_ServerCommandStructs) / sizeof(LTCommandStruct))\n",
+"\n",
+"\n",
+"// The packet's write position and length go back to just after the packet ID (one pointer load in\n",
+"// 2.1: an inline taking the packet; LT1 later has CPacket::ResetWrite -- Shogo Linux). OURS: the name.\n",
+"inline void sc_ResetPacketWrite(CPacket *pPacket)\n",
+"{\n",
+"\tpPacket->m_ReadWritePos = 1;\n",
+"\tpPacket->m_DataLen = 1;\n",
+"}\n",
+"\n",
+"\n",
+"// Console callbacks.\n",
+"void sm_NewVar(ConsoleState *pState, LTCommandVar *pVar)\n",
+"{\n",
+"\tCPacketRef pPacket;\n",
+"\n",
+"\tif (!pState->m_Unknown38)\n",
+"\t\treturn;\n",
+"\n",
+"\tpPacket = packet_Get();\n",
+"\n",
+"\tif (stricmp(pVar->pVarName, \"AutoDeactivate\") == 0)\n",
+"\t{\n",
+"\t\tsm_ClearAutoDeactivate(g_pServerMgr);\n",
+"\t}\n",
+"\n",
+"\tsc_ResetPacketWrite(pPacket);\n",
+"\tpPacket->WriteString(pVar->pVarName);\n",
+"\tpPacket->WriteString(pVar->pStringVal);\n",
+"\tSendServerMessage((CServerMgr*)pState->m_Unknown38, SMSG_CONSOLEVAR, pPacket, MESSAGE_GUARANTEED);\n",
+"}\n",
+"\n",
+"void sm_VarChange(ConsoleState *pState, LTCommandVar *pVar)\n",
+"{\n",
+"\tsm_NewVar(pState, pVar);\n",
+"}\n",
+"\n",
+"\n",
+"// ------------------------------------------------------------------ //\n",
+"// Interface functions.\n",
+"// ------------------------------------------------------------------ //\n",
+"\n",
+"void sm_InitConsoleCommands(CServerMgr *pServerMgr, ConsoleState *pState)\n",
+"{\n",
+"\tmemset(pState, 0, sizeof(ConsoleState));\n",
+"\n",
+"\tpState->m_SaveFns = LTNULL;\n",
+"\tpState->m_nSaveFns = 0;\n",
+"\n",
+"\tpState->m_pEngineVars = GetEngineVars();\n",
+"\tpState->m_nEngineVars = GetNumEngineVars();\n",
+"\n",
+"\tpState->m_pCommandStructs = g_ServerCommandStructs;\n",
+"\tpState->m_nCommandStructs = NUM_SERVERCOMMANDSTRUCTS;\n",
+"\n",
+"\tpState->ConsolePrint = dsi_ConsolePrint;\n",
+"\n",
+"\tpState->Alloc = sc_Alloc;\n",
+"\tpState->Free = sc_Free;\n",
+"\n",
+"\tpState->NewVar = sm_NewVar;\n",
+"\tpState->VarChange = sm_VarChange;\n",
+"\tpState->m_Unknown38 = (DDWORD)pServerMgr;\n",
+"\n",
+"\tcc_InitState(pState);\n",
+"}\n",
+"\n",
+"void sm_TermConsoleCommands(ConsoleState *pState)\n",
+"{\n",
+"\tcc_TermState(pState);\n",
+"}\n",
+"\n",
+"LTRESULT sm_HandleCommand(ConsoleState *pState, char *pCommand)\n",
+"{\n",
+"\tg_CommandStatus = LT_OK;\n",
+"\tcc_HandleCommand(pState, pCommand);\n",
+"\treturn g_CommandStatus;\n",
+"}\n",
+"\n",
+"\n",
+"// LT1: the server side of ServerDE::IntersectSegment (Shogo Linux: ServerIntersectSegment).\n",
+"DBOOL ServerIntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo)\n",
+"{\n",
+"\tif (g_pServerMgr && g_pServerMgr->m_pWorld)\n",
+"\t\treturn i_IntersectSegment(pQuery, pInfo, g_pServerMgr->m_pWorld->m_pWorldBsp, TRUE);\n",
+"\n",
+"\treturn FALSE;\n",
+"}\n"
+]
+]
+],
+"server_filemgr.cpp": [
+[
+"text",
+[
+"// server_filemgr.cpp -- the server's file manager: resource trees and the used-file table (sf_*).\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Seeded unit (recon/seeded/managers): AVP2-Reconstructed src/server/server_filemgr.cpp with our\r\n",
+"//   back-evolution edits. Original file name: server_filemgr.cpp is the seed's (Blood II 2.1 Server.dll\r\n",
+"//   0x20486..0x2089a, before server_interface.cpp in link order). Names: sf_* and the struct names\r\n",
+"//   ServerFileMgr_t / ServerFileTree_t / UsedFile_t from the Shogo Linux symbols.\r\n",
+"// Back-evolved to 2.1 (Server.dll code): no sf_OpenFile3; sf_CloseFile (name ours) releases a stream;\r\n",
+"//   UsedFile file names come straight from the hash key.\r\n",
+"// Ours: the edits, sf_CloseFile's name, comments.\r\n",
+"#include <windows.h>\r\n"
+]
+],
+[
+"copy",
+4,
+5
+],
+[
+"text",
+[
+"#include \"servermgr_lt1.h\"\r\n",
+"#include \"de_file.h\"\r\n"
+]
+],
+[
+"copy",
+9,
+11
+],
+[
+"text",
+[
+"// LT1 spellings of the seed's Talon types (ours).\r\n",
+"#define LTRESULT        DRESULT\r\n",
+"#define LTBOOL          BOOL\r\n",
+"#define LTTRUE          TRUE\r\n",
+"#define LTFALSE         FALSE\r\n",
+"#define LTNULL          NULL\r\n",
+"#define LTLink          DLink\r\n",
+"#define ILTStream       DStream\r\n",
+"#define LTFindInfo      DFindInfo\r\n",
+"#define ResTree         ServerFileTree\r\n",
+"#define HHashIterator   __hhashiterator\r\n",
+"#define HHashElement    __hhashelement\r\n",
+"#define uint32          DDWORD\r\n",
+"#define MAX_FILETREES_TO_SEARCH 30\r\n",
+"\r\n",
+"struct FTServ_t;\r\n",
+"struct FileEntry_t;\r\n",
+"int fts_AddFile(struct FTServ_t *hServ, char *pFilename, DDWORD fileSize, DDWORD fileID, short flags);\r\n",
+"struct FileEntry_t* ic_GetFileList(void **pTrees, int nTrees, char *pDirName);\r\n",
+"void sf_ClearUsedFiles(ServerFileMgr *pMgr);\r\n"
+]
+],
+[
+"copy",
+12,
+14
+],
+[
+"copy",
+15,
+25
+],
+[
+"copy",
+26,
+51
+],
+[
+"text",
+[
+"void sf_AddResources(ServerFileMgr *pMgr, char **pTrees, int nTrees,\r\n"
+]
+],
+[
+"copy",
+53,
+56
+],
+[
+"text",
+[
+"\tHDEFILETREE hTree;\r\n"
+]
+],
+[
+"copy",
+57,
+62
+],
+[
+"text",
+[
+"\t\tif (df_OpenTree(pTrees[i], &hTree) != 0)\r\n"
+]
+],
+[
+"copy",
+63,
+79
+],
+[
+"text",
+[
+"ILTStream* sf_OpenFile(ServerFileMgr *pMgr, char *pFilename)\r\n"
+]
+],
+[
+"copy",
+81,
+85
+],
+[
+"text",
+[
+"ILTStream* sf_OpenFile2(ServerFileMgr *pMgr, char *pFilename, int bAddUsedFile, short flags)\r\n"
+]
+],
+[
+"copy",
+87,
+91
+],
+[
+"text",
+[
+"\tHDEFILETREE hTree;\r\n"
+]
+],
+[
+"copy",
+92,
+118
+],
+[
+"text",
+[
+"// LT1: closes a stream opened through the file manager (name ours).\r\n",
+"void sf_CloseFile(ServerFileMgr *pMgr, ILTStream *pStream)\r\n"
+]
+],
+[
+"copy",
+120,
+121
+],
+[
+"text",
+[
+"\tpStream->Release();\r\n"
+]
+],
+[
+"copy",
+125,
+127
+],
+[
+"text",
+[
+"LTRESULT sf_CopyFile(ServerFileMgr *pMgr, char *pSrc, char *pDest)\r\n"
+]
+],
+[
+"copy",
+129,
+131
+],
+[
+"text",
+[
+"\tHDEFILETREE hTree;\r\n"
+]
+],
+[
+"copy",
+132,
+147
+],
+[
+"text",
+[
+"\treturn DE_NOTFOUND;\r\n"
+]
+],
+[
+"copy",
+148,
+150
+],
+[
+"text",
+[
+"LTBOOL sf_DoesFileExist(ServerFileMgr *pMgr, char *pFilename, ResTree **ppTree, uint32 *pFileSize)\r\n"
+]
+],
+[
+"copy",
+152,
+175
+],
+[
+"text",
+[
+"struct FileEntry_t* sf_GetFileList(ServerFileMgr *pMgr, char *pDirName)\r\n"
+]
+],
+[
+"copy",
+177,
+178
+],
+[
+"text",
+[
+"\tHDEFILETREE trees[MAX_FILETREES_TO_SEARCH];\r\n"
+]
+],
+[
+"copy",
+179,
+197
+],
+[
+"text",
+[
+"int sf_AddUsedFile(ServerFileMgr *pMgr, char *pFilename, short flags, UsedFile **ppFile)\r\n"
+]
+],
+[
+"copy",
+199,
+249
+],
+[
+"copy",
+250,
+259
+],
+[
+"text",
+[
+"\t\thElement = hs_GetNextElement(&hIterator);\r\n"
+]
+],
+[
+"copy",
+260,
+268
+],
+[
+"copy",
+269,
+276
 ]
 ],
 "servermgr_lt1.h": [
@@ -3993,7 +4515,7 @@
 "// ---------------------------------------------------------------------------------------------\r\n",
 "// InterLink (interlink.cpp): only m_pOwner is used here.\r\n",
 "// ---------------------------------------------------------------------------------------------\r\n",
-"struct InterLink\r\n"
+"struct InterLink                    // 0x14 bytes [INIT sb_Init2(&m_InterLinkBank, 0x14, ..)]\r\n"
 ]
 ],
 [
@@ -4004,8 +4526,11 @@
 [
 "text",
 [
-"    DWORD       m_Type;         // +0x00 (A)\r\n",
-"    DObject    *m_pOwner;      // +0x04 [STRICT CSoundTrack::GetObject (0x1e573)] (A)\r\n"
+"    DWORD       m_Type;         // +0x00 [STRICT interlink.cpp] LINKTYPE_ (A)\r\n",
+"    DObject    *m_pOwner;      // +0x04 [STRICT CSoundTrack::GetObject (0x1e573), interlink.cpp] (A)\r\n",
+"    void        *m_pOther;      // +0x08 [STRICT interlink.cpp] (A)\r\n",
+"    DLink       *m_pOwnerLink;  // +0x0c [STRICT interlink.cpp] (A)\r\n",
+"    DLink       *m_pOtherLink;  // +0x10 [STRICT interlink.cpp] (A)\r\n"
 ]
 ],
 [
@@ -4029,8 +4554,13 @@
 "class CSoundTrack\r\n",
 "{\r\n",
 "public:\r\n",
-"    void        Update(float fDeltaTime);           // Server.dll 0x2922d (SoundTrack.cpp)\r\n",
-"    BOOL        GetRemove()     {return m_bRemove;}  // (A) inline\r\n"
+"    BOOL        Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime, UsedFile *pFile,\r\n",
+"                    CSoundData *pSoundData);        // Server.dll 0x29038 (SoundTrack.cpp) [STRICT]\r\n",
+"    void        Update(float fDeltaTime);           // Server.dll 0x2922d (SoundTrack.cpp) [STRICT]\r\n",
+"    BOOL        GetRemove()     {return m_bRemove;}  // (A) inline\r\n",
+"    void        Release(BYTE *pSoundFlags);         // Server.dll 0x1c2a7 (S) (engine strand)\r\n",
+"    void        SetRemove(BOOL bRemove) {m_bRemove = bRemove;}  // (A) inline (Linux: SetRemove__11CSoundTracki)\r\n",
+"    float       GetTimeLeft()   {return m_fTimeLeft;}           // (A) inline (Linux: GetTimeLeft__11CSoundTrack)\r\n"
 ]
 ],
 [
@@ -4122,9 +4652,18 @@
 "text",
 [
 "\r\n",
-"// CPacket (LT1 file unknown): reference counted (vtable slot 1 AddRef, slot 2 Release: CPacketRef\r\n",
-"// 0xe1c2, SObjData dtor 0x28974 [STRICT]); the two words DoEndWorld resets.\r\n",
-"class CPacket\r\n"
+"// CPacket / SmartPointer<CPacket>: the packet strand's Packet.h / refobj.h (seeded unit \"packet\",\r\n",
+"// verified EXACT there). Engine strand integration: the former stub class here (vtable slots, +0x34\r\n",
+"// m_DataLen, +0x38 m_Pos) is the real CPacket (m_Pos = m_ReadWritePos); CPacketRef (AVP2 name) is LT1's\r\n",
+"// SmartPointer<CPacket> (Shogo Linux symbols), whose operator=(CPacket*) is Server.dll 0xe1c2 [STRICT].\r\n",
+"#include \"packet.h\"\r\n",
+"typedef SmartPointer<CPacket> CPacketRef;\r\n",
+"\r\n",
+"// CPacket::ResetWrite (declared in packet.h): the write position and length go back to just after the\r\n",
+"// packet ID. Inline; one pointer load in Server.dll (sm_AddOrQueueClientMessage, sm_NewVar).\r\n",
+"// Unread bytes of a packet (LT1 has CPacket::NumBytesToRead -- Shogo Linux symbol; declaring it in\r\n",
+"// packet.h changes Client.exe Append's TU context, so it is spelled as a helper here; name OURS).\r\n",
+"inline int sm_PacketBytesToRead(CPacket *pPacket)\r\n"
 ]
 ],
 [
@@ -4135,10 +4674,8 @@
 [
 "text",
 [
-"public:\r\n",
-"    virtual void    Slot0();                // (AVP2 CPacketBase: destructor)\r\n",
-"    virtual void    AddRef();               // +4 [STRICT CPacketRef::operator=] (A)\r\n",
-"    virtual void    Release();              // +8 [STRICT] (A)\r\n"
+"    return pPacket->m_DataLen - pPacket->m_ReadWritePos;\r\n",
+"}\r\n"
 ]
 ],
 [
@@ -4149,80 +4686,19 @@
 [
 "text",
 [
-"    BYTE        m_Unk_04[0x34 - 4];\r\n",
-"    WORD        m_DataLen;          // +0x34 [STRICT DoEndWorld] (A) (store order: m_Pos, m_DataLen)\r\n",
-"    WORD        m_Unk_36;\r\n",
-"    WORD        m_Pos;              // +0x38 [STRICT DoEndWorld] (A)\r\n"
-]
-],
-[
-"copy",
-94,
-96
-],
-[
-"text",
-[
-"// CPacketRef (A) name (Jupiter CPacket_Read). Inline in the packet header; out-of-line COMDATs:\r\n",
-"// operator= at Server.dll 0xe1c2 [STRICT], the destructor inside SObjData's (0x28974).\r\n",
-"class CPacketRef\r\n"
-]
-],
-[
-"copy",
-98,
-99
-],
-[
-"text",
-[
-"public:\r\n",
-"                CPacketRef()    {m_pPacket = NULL;}\r\n",
-"                ~CPacketRef()   {if(m_pPacket) m_pPacket->Release();}\r\n",
+"inline void CPacket::ResetWrite()\r\n",
+"{\r\n",
+"    m_ReadWritePos = 1;\r\n",
+"    m_DataLen = 1;\r\n",
+"}\r\n",
 "\r\n",
-"    CPacket*    operator=(CPacket *pPacket)\r\n",
-"    {\r\n",
-"        if(m_pPacket)\r\n",
-"            m_pPacket->Release();\r\n",
 "\r\n",
-"        m_pPacket = pPacket;\r\n",
-"        if(m_pPacket)\r\n",
-"            m_pPacket->AddRef();\r\n",
-"\r\n",
-"        return m_pPacket;\r\n",
-"    }\r\n",
-"\r\n",
-"    CPacket     *m_pPacket;\r\n"
-]
-],
-[
-"copy",
-101,
-103
-],
-[
-"copy",
-104,
-105
-],
-[
-"text",
-[
 "// ---------------------------------------------------------------------------------------------\r\n",
 "// Server object data (AVP2 ServerData / Jupiter SObjData). 0x4c bytes [INIT ObjectBank Term:\r\n",
 "// sb_Init(&m_SObjBank.m_Bank, 0x4c, 32)].\r\n",
 "// ---------------------------------------------------------------------------------------------\r\n",
-"typedef struct SObjData_t\r\n"
-]
-],
-[
-"copy",
-107,
-108
-],
-[
-"text",
-[
+"typedef struct SObjData_t\r\n",
+"{\r\n",
 "    DLink       m_Links;            // +0x00 [STRICT sm_CreateServerData] (A)\r\n",
 "    HHASHELEMENT m_hName;           // +0x0c [STRICT sm_CreateServerData, sm_DestroyServerData] (A)\r\n",
 "    float       m_NextUpdate;       // +0x10 [STRICT sm_CreateServerData] (A)\r\n",
@@ -4256,7 +4732,9 @@
 "\r\n",
 "    DLink       m_WTLink;           // +0x00 [STRICT sm_ClearAutoDeactivate: m_pNext == &m_WTLink means\r\n",
 "                                    //        'not in the world tree'] (ours; AVP2 m_Link60 plays this role)\r\n",
-"    BYTE        m_Unk_00C[0x34 - 0xc];\r\n",
+"    BYTE        m_Unk_00C[0x28 - 0xc];\r\n",
+"    DDWORD      m_Flags;            // +0x28 [STRICT con_DisableWMPhysics: FLAG_BOXPHYSICS] (A) (engine strand)\r\n",
+"    BYTE        m_Unk_02C[0x34 - 0x2c];\r\n",
 "    struct Attachment_t *m_Attachments; // +0x34 [STRICT sm_RemoveObjectFromWorld] (A)\r\n",
 "    DVector     m_Pos;              // +0x38 [STRICT sm_ClearAutoDeactivate] (A)\r\n",
 "    BYTE        m_Unk_044[0x60 - 0x44];\r\n",
@@ -4273,8 +4751,8 @@
 ],
 [
 "copy",
-111,
-113
+94,
+96
 ],
 [
 "text",
@@ -4285,17 +4763,8 @@
 "#define IFLAG_INSKY                 (1<<8)              // [STRICT sm_RemoveObjectFromWorld] (A) name\r\n",
 "#define IFLAG_AUTODEACTIVATED       (1<<5)              // [STRICT] (A) name\r\n",
 "#define IFLAG_HASCLIENTREF          (1<<7)              // [STRICT sm_DestroyServerData] (A) name\r\n",
-"#define IFLAG_INACTIVE_TICK_MASK    0x18                // [STRICT] (A) name\r\n"
-]
-],
-[
-"copy",
-118,
-119
-],
-[
-"text",
-[
+"#define IFLAG_INACTIVE_TICK_MASK    0x18                // [STRICT] (A) name\r\n",
+"\r\n",
 "\r\n",
 "// Model (model.cpp): only what the caching code touches.\r\n",
 "typedef struct Model_t\r\n"
@@ -4303,8 +4772,8 @@
 ],
 [
 "copy",
-120,
-121
+98,
+99
 ],
 [
 "text",
@@ -4314,17 +4783,8 @@
 "    BYTE        m_Unk_10[0x44 - 0x10];\r\n",
 "    DDWORD      m_Flags;            // +0x44 [STRICT sm_StartCachingFiles, sm_EndCachingFiles] MODELFLAG_ (A)\r\n",
 "} Model;\r\n",
-"#define MODELFLAG_CACHED        (1<<0)                  // [STRICT] (A)\r\n"
-]
-],
-[
-"copy",
-122,
-123
-],
-[
-"text",
-[
+"#define MODELFLAG_CACHED        (1<<0)                  // [STRICT] (A)\r\n",
+"\r\n",
 "// ModelInstance_t: (S) name; a DObject of type OT_MODEL. The Mac Shogo ASSERT text\r\n",
 "// 'pInstance->m_Object.m_ObjectType == OT_MODEL' shows the DObject is the member m_Object (C-style).\r\n",
 "typedef struct ModelInstance_t\r\n",
@@ -4346,17 +4806,69 @@
 ],
 [
 "copy",
+101,
+103
+],
+[
+"text",
+[
+"struct ClientPacketBuf              // 0xc bytes [STRICT DoEndWorld]\r\n"
+]
+],
+[
+"copy",
+107,
+108
+],
+[
+"text",
+[
+"    CPacket     *m_pPacket;         // +0x00 (A)\r\n",
+"    BYTE        m_Unk_04[4];\r\n",
+"    DDWORD      m_PacketFlags;      // +0x08 [STRICT sm_AddOrQueueClientMessage] (A m_Unknown8) (engine strand)\r\n"
+]
+],
+[
+"copy",
+111,
+113
+],
+[
+"text",
+[
+"// Client update-rate timer (Client_t +0x14; methods out of line at Server.dll 0x1378e / 0x1377a; names ours).\r\n",
+"class CClientTimer\r\n"
+]
+],
+[
+"copy",
+120,
+121
+],
+[
+"text",
+[
+"public:\r\n",
+"    float       GetUpdateRate();\r\n",
+"    void        SetUpdateRate(float rate);\r\n",
+"    BYTE        m_Data[0x18];\r\n"
+]
+],
+[
+"copy",
 157,
 159
 ],
 [
 "text",
 [
-"struct ClientPacketBuf              // 0xc bytes [STRICT DoEndWorld]\r\n",
+"// Server events (engine strand; (A) names, LT1 layout from CreateServerEvent 0x1e291).\r\n",
+"#define EVENT_PLAYSOUND     0\r\n",
+"typedef struct ClientStructNode_t   // 0x18 [sb_Init2(&m_ClientStructNodeBank, 0x18, ..)]\r\n",
 "{\r\n",
-"    CPacket     *m_pPacket;         // +0x00 (A)\r\n",
-"    BYTE        m_Unk_04[8];\r\n",
-"};\r\n"
+"    DLink       m_mllNode;          // +0x00 in Client_t::m_Events, m_pData = the event\r\n",
+"    DLink       m_Link;             // +0x0c in CServerEvent::m_ClientStructNodeList, m_pData = this\r\n",
+"} ClientStructNode;\r\n"
 ]
 ],
 [
@@ -4367,11 +4879,40 @@
 [
 "text",
 [
+"class CServerEvent                  // 0x158 [sb_Init2(&m_ServerEventBank, 0x158, ..)]\r\n",
+"{\r\n",
+"public:\r\n",
+"    int         m_EventType;        // +0x000 EVENT_\r\n",
+"    BYTE        m_Unk_004[0x138 - 4];\r\n",
+"    DList       m_ClientStructNodeList; // +0x138\r\n",
+"    DDWORD      m_RefCount;         // +0x148 (= number of clients when created)\r\n",
+"    BYTE        m_Unk_14C[0x158 - 0x14c];\r\n",
+"};\r\n",
+"\r\n",
+"// Per-client file ID info (sound parameters last sent); LT1 layout from GetSoundFileIDInfoFlags 0x1e5a2.\r\n",
+"#define FILEIDINFOF_SOUNDPLAYSOUNDFLAGS (1<<0)\r\n",
+"#define FILEIDINFOF_SOUNDPRIORITY       (1<<1)\r\n",
+"#define FILEIDINFOF_RADIUS              (1<<2)\r\n",
+"typedef struct FileIDInfo_t\r\n",
+"{\r\n",
+"    BYTE        m_nChangeFlags;         // +0x0\r\n",
+"    WORD        m_wSoundPlaySoundFlags; // +0x2\r\n",
+"    BYTE        m_nSoundPriority;       // +0x4\r\n",
+"    WORD        m_nSoundOuterRadius;    // +0x6\r\n",
+"    BYTE        m_nSoundInnerRadius;    // +0x8\r\n",
+"} FileIDInfo;\r\n",
+"\r\n",
 "typedef struct Client_t\r\n",
 "{\r\n",
-"    BYTE        m_Unk_000[0x2c];\r\n",
+"    BYTE        m_Unk_000[0xc];\r\n",
+"    char        *m_pClientData;     // +0x0c [STRICT OnHelloPacket] (A)\r\n",
+"    DDWORD      m_ClientDataLen;    // +0x10 [STRICT OnHelloPacket] (A)\r\n",
+"    CClientTimer m_Timer;           // +0x14 [STRICT OnClientUpdatePacket] (A)\r\n",
 "    ClientPacketBuf m_PacketBufs[2][2]; // +0x2c [STRICT DoEndWorld] (A) (AVP2 +0x134)\r\n",
-"    BYTE        m_Unk_05C[0x88 - 0x5c];\r\n",
+"    BYTE        m_Unk_05C[0x6c - 0x5c];\r\n",
+"    DVector     m_ViewPos;          // +0x6c [STRICT con_SpawnObject] (A)\r\n",
+"    DLink       m_Attachments;      // +0x78 [STRICT SendToClient] (A)\r\n",
+"    struct FTServ_t *m_hFTServ;     // +0x84 [STRICT sf_AddUsedFile] (A)\r\n",
 "    ObjInfo     *m_ObjInfos;        // +0x88 [STRICT ResizeUpdateInfos, sm_AllocateID] (J)\r\n",
 "    BYTE        m_Unk_08C[0xa0 - 0x8c];\r\n",
 "    BYTE        m_Commands[2][255]; // +0xa0 [STRICT HandleCommandChanges] (A)\r\n",
@@ -4382,10 +4923,15 @@
 "    WORD        m_ClientID;         // +0x2ac [STRICT BootPlayer, GetPlayerInfo] (J)\r\n",
 "    BYTE        m_Unk_2AE[2];\r\n",
 "    DDWORD      m_State;            // +0x2b0 [STRICT sm_MergeClientChangeLists] CLIENT_ (A)\r\n",
-"    BYTE        m_Unk_2B4[0x2bc - 0x2b4];\r\n",
+"    DDWORD      m_PuttingIntoWorldStage;    // +0x2b4 [STRICT OnConnectStagePacket] (A)\r\n",
+"    DDWORD      m_ClientFlags;      // +0x2b8 [STRICT sm_AddOrQueueClientMessage] CFLAG_ (A)\r\n",
 "    char        *m_Name;            // +0x2bc [STRICT InternalGetPlayerName] (ours; Jupiter m_Name)\r\n",
 "    CBaseConn   *m_ConnectionID;    // +0x2c0 [STRICT BootPlayer, GetPlayerInfo] (J)\r\n",
+"    DList       m_Events;           // +0x2c4 [STRICT CreateServerEvent] (A)\r\n",
 "} Client;\r\n",
+"#define CFLAG_LOCAL         (1<<1)  // [STRICT] (A)\r\n",
+"#define CFLAG_GOT_HELLO     (1<<8)  // [STRICT OnHelloPacket] (A)\r\n",
+"#define CLIENT_INWORLD      3       // [STRICT SendToClientsInWorld] (A)\r\n",
 "\r\n",
 "\r\n",
 "// ---------------------------------------------------------------------------------------------\r\n",
@@ -4398,23 +4944,9 @@
 "// ---------------------------------------------------------------------------------------------\r\n",
 "// Embedded subsystem objects whose layout is outside this draft (sizes from CServerMgr offsets).\r\n",
 "// ---------------------------------------------------------------------------------------------\r\n",
-"class CClassMgr                     // +0x344, 0x34 bytes (C:\\proj\\DE\\MiniServ\\ClassMgr.cpp)\r\n",
-"{\r\n",
-"public:\r\n",
-"    BYTE        m_Unk_00[0x14];\r\n",
-"    ServerShellDE *m_pServerShell;  // +0x14 [STRICT HandleCommandChanges] (A)\r\n",
-"    BYTE        m_Unk_18[0x2c - 0x18];\r\n",
-"    DDWORD      m_ClassIndex;       // +0x2c [STRICT sm_DeleteObjectOfClass] (A)\r\n",
-"    BYTE        m_Unk_30[0x34 - 0x30];\r\n",
-"};\r\n",
-"\r\n",
-"class CClassData                    // (A) classmgr.h\r\n",
-"{\r\n",
-"public:\r\n",
-"    BYTE        m_Unk_00[8];\r\n",
-"    StructBank  m_ObjectBank;       // +0x08 [STRICT sm_DeleteObjectOfClass] (A)\r\n",
-"};\r\n",
-"DRESULT LoadServerBinaries(CClassMgr *pClassMgr);          // Server.dll 0x1695 (R) RETURN_ERROR name\r\n",
+"// CClassMgr / CClassData: the engine strand's ClassMgr.h (recon/engine/DE/MiniServ, ClassMgr.cpp EXACT):\r\n",
+"// m_pServerShell +0x14, m_ClassIndex +0x2c, CClassData::m_ObjectBank +0x08 as this draft had them.\r\n",
+"#include \"ClassMgr.h\"\r\n",
 "\r\n",
 "// ObjectMgr_t (objectmgr.cpp, om_*; (S) name ObjectMgr_t). 0x218 bytes at CServerMgr+0x548.\r\n",
 "typedef struct ObjectMgr_t\r\n",
@@ -4423,19 +4955,41 @@
 "    DList       m_ObjectLists[NUM_OBJECTTYPES]; // +0x178 [STRICT sm_CacheEasyStuff (OT_MODEL, OT_SPRITE),\r\n",
 "                                                //   sm_EndCachingFiles]; ends exactly at CServerMgr+0x760 (A)\r\n",
 "} ObjectMgr;\r\n",
-"struct ServerFileMgr_t { BYTE m_Data[0x7a8 - 0x770]; };      // +0x770 (sf_* functions)\r\n",
-"struct ConsoleState { BYTE m_Data[0x808 - 0x7b4]; };       // +0x7b4\r\n",
+"// Server file manager (server_filemgr.cpp; names: Shogo Linux ServerFileMgr_t / ServerFileTree_t /\r\n",
+"// UsedFile_t, members (A)); every offset [STRICT server_filemgr.cpp].\r\n",
+"typedef struct ServerFileTree_t     // a resource tree (dir or rez file); 0x10 bytes (dalloc(0x10))\r\n",
+"{\r\n",
+"    DLink       m_Link;             // +0x00 in ServerFileMgr::m_ResTrees, m_pData = this\r\n",
+"    void        *m_hFileTree;       // +0x0c df_* tree handle (also dsi _GetOrCopyFile)\r\n",
+"} ServerFileTree;\r\n",
+"\r\n",
+"struct ServerFileMgr_t                                      // +0x770 in CServerMgr, 0x38 bytes\r\n",
+"{\r\n",
+"    DLink       m_ResTrees;         // +0x00 list of ServerFileTree\r\n",
+"    DDWORD      m_CurrentFileID;    // +0x0c\r\n",
+"    HHASHTABLE  m_hFileTable;       // +0x10 [STRICT con_ShowUsedFiles] filename -> UsedFile\r\n",
+"    CServerMgr  *m_pServerMgr;      // +0x14\r\n",
+"    ObjectBank<struct UsedFile_t> m_UsedFileBank;   // +0x18 (Init(64, 512), 0x14-byte UsedFiles)\r\n",
+"};\r\n",
+"#include \"concommand.h\"         // engine strand: ConsoleState_t (0x4c; sm_InitConsoleCommands memsets 0x4c)\r\n",
 "\r\n",
 "// SkyDef: (R) released AppHeaders (basedefs_de.h), 0x30 bytes.\r\n",
 "\r\n",
 "// UsedFile (server file manager entry).\r\n",
 "typedef struct UsedFile_t\r\n",
 "{\r\n",
-"    void        *m_hElement;        // +0x00 (A, hypothesis)\r\n",
+"    // (A) inline: the file name is the hash key (sf_AddUsedFile evaluates it before the other\r\n",
+"    // fts_AddFile arguments, as an inline call does) [STRICT].\r\n",
+"    char*       GetFilename()   {return (char*)hs_GetElementKey(m_hElement, NULL);}\r\n",
+"\r\n",
+"    HHASHELEMENT m_hElement;        // +0x00 [STRICT sf_AddUsedFile] (A)\r\n",
 "    DDWORD      m_FileSize;         // +0x04 [STRICT GetSoundData] (A)\r\n",
+"    DDWORD      m_FileID;           // +0x08 [STRICT sf_AddUsedFile] (A)\r\n",
+"    short       m_Flags;            // +0x0c [STRICT sf_AddUsedFile] (A)\r\n",
+"    ServerFileTree *m_pTree;        // +0x10 [STRICT sf_OpenFile2] (A)\r\n",
 "} UsedFile;\r\n",
 "\r\n",
-"typedef int TreeType;               // rezmgr tree type enum (4 bytes) [STRICT AddResources: 50*4]\r\n",
+"#include \"de_file.h\"            // engine strand: TreeType enum (4 bytes) [STRICT AddResources: 50*4]\r\n",
 "\r\n",
 "// File manager entry points (server_filemgr.cpp in later generations; LT1 file unknown).\r\n",
 "void    sf_AddResources(ServerFileMgr *pMgr, char **pResources, DDWORD nResources,\r\n",
@@ -4443,6 +4997,22 @@
 "char*   sf_GetUsedFilename(ServerFileMgr *pMgr, UsedFile *pFile);         // Server.dll 0x20881\r\n",
 "class DStream;\r\n",
 "DStream* sf_OpenFile(ServerFileMgr *pMgr, char *pFilename);              // Server.dll 0x2059d\r\n",
+"void    sf_Init(ServerFileMgr *pMgr, CServerMgr *pServerMgr);            // 0x20486 (engine strand)\r\n",
+"void    sf_Term(ServerFileMgr *pMgr);                                     // 0x204d6\r\n",
+"DStream* sf_OpenFile2(ServerFileMgr *pMgr, char *pFilename, int bAddUsedFile, short flags);  // 0x205b2\r\n",
+"void    sf_CloseFile(ServerFileMgr *pMgr, DStream *pStream);             // 0x2063a (ours: name)\r\n",
+"DRESULT sf_CopyFile(ServerFileMgr *pMgr, char *pSrc, char *pDest);       // 0x20643\r\n",
+"BOOL    sf_DoesFileExist(ServerFileMgr *pMgr, char *pFilename, ServerFileTree **ppTree, DDWORD *pFileSize);  // 0x20695\r\n",
+"int     sf_AddUsedFile(ServerFileMgr *pMgr, char *pFilename, short flags, UsedFile **ppFile);  // 0x20738\r\n",
+"void    sf_ClearUsedFiles(ServerFileMgr *pMgr);                           // 0x20835\r\n",
+"void    sf_Init(ServerFileMgr *pMgr, CServerMgr *pServerMgr);            // 0x20486 (engine strand)\r\n",
+"void    sf_Term(ServerFileMgr *pMgr);                                     // 0x204d6\r\n",
+"DStream* sf_OpenFile2(ServerFileMgr *pMgr, char *pFilename, int bAddUsedFile, short flags);  // 0x205b2\r\n",
+"void    sf_CloseFile(ServerFileMgr *pMgr, DStream *pStream);             // 0x2063a (ours: name)\r\n",
+"DRESULT sf_CopyFile(ServerFileMgr *pMgr, char *pSrc, char *pDest);       // 0x20643\r\n",
+"BOOL    sf_DoesFileExist(ServerFileMgr *pMgr, char *pFilename, ServerFileTree **ppTree, DDWORD *pFileSize);  // 0x20695\r\n",
+"int     sf_AddUsedFile(ServerFileMgr *pMgr, char *pFilename, short flags, UsedFile **ppFile);  // 0x20738\r\n",
+"void    sf_ClearUsedFiles(ServerFileMgr *pMgr);                           // 0x20835\r\n",
 "\r\n",
 "DRESULT dsi_SetupMessage(char *pMsg, int maxMsgLen, DRESULT dResult, va_list marker);   // Server.dll 0xa8a7\r\n",
 "\r\n",
@@ -4452,11 +5022,56 @@
 "// Size >= 0x820 ([TRACK] max offset 0x81c). The vtable at +0 is CNetHandler's (Init stores 'this'\r\n",
 "// unadjusted into m_NetMgr.m_pHandler); LT1 has no ILTSoundMgr second vtable (AVP2 +0x04).\r\n",
 "// ---------------------------------------------------------------------------------------------\r\n",
+"// Engine strand: classes CServerMgr owns (Init/Term).\r\n",
+"#include \"MemoryIO.h\"               // released StdLith CMemoryIO\r\n",
+"#include \"Huffman.h\"                // engine strand Huffman.cpp\r\n",
+"#include \"streamsim.h\"              // engine strand streamsim.h\r\n",
+"#define NUM_COMPRESSION_TABLES  2   // Net_G.tbl, Net_UG.tbl (ours: name)\r\n",
+"\r\n",
+"// SMoveAbstract (SMoveAbstract.cpp; vtable Server.dll 0x42bc0, 12 slots named by the Shogo Linux\r\n",
+"// symbols; no virtual destructor: Term deletes it with a plain operator delete). Inline constructor.\r\n",
+"struct MoveState;\r\n",
+"class SMoveAbstract\r\n",
+"{\r\n",
+"public:\r\n",
+"                    SMoveAbstract(CServerMgr *pServerMgr)   {m_pServerMgr = pServerMgr;}\r\n",
+"\r\n",
+"    virtual DRESULT SetObjectChangeFlags(DObject *pObj, DDWORD flags);\r\n",
+"    virtual void*   GetCollisionInfo();\r\n",
+"    virtual void    DoTouchNotify(DObject *pObj1, DObject *pObj2, DVector &stopVel, float forceMag);\r\n",
+"    virtual void    PutObjectInContainer(DObject *pObj, DObject *pContainer);\r\n",
+"    virtual void    BreakContainerLinks(DObject *pObj);\r\n",
+"    virtual void    MoveAttachments(MoveState *pState);\r\n",
+"    virtual DBOOL   ShouldPushObject(MoveState *pState, DObject *pPusher, DObject *pPushee);\r\n",
+"    virtual void    DoCrush(DObject *pCrusher, DObject *pCrushee);\r\n",
+"    virtual void    CheckMaxPos(MoveState *pState, DVector *pPos);\r\n",
+"    virtual DBOOL   IsServer();\r\n",
+"    virtual DBOOL   CanOptimizeObject(DObject *pObj);\r\n",
+"    virtual char*   GetObjectClassName(DObject *pObj);\r\n",
+"\r\n",
+"    CServerMgr      *m_pServerMgr;  // +0x04\r\n",
+"};\r\n",
+"\r\n",
+"// SLMessageHelper (name: Mac order, ours otherwise): 8 bytes, out-of-line constructor 0x28a96\r\n",
+"// {vtable 0x42bf0, CServerMgr*}; no virtual destructor (Term: plain delete).\r\n",
+"class SLMessageHelper\r\n",
+"{\r\n",
+"public:\r\n",
+"                    SLMessageHelper(CServerMgr *pServerMgr);\r\n",
+"    virtual void    Slot0();        // OURS (placeholder for the vtable)\r\n",
+"    CServerMgr      *m_pServerMgr;  // +0x04\r\n",
+"};\r\n",
+"\r\n",
+"// Engine strand: vtable order dtor, NewConnectionNotify, DisconnectNotify, HandleUnknownPacket (Shogo Linux\r\n",
+"// __vt_10CServerMgr / __vt_11CNetHandler; Blood II 2.1 CServerMgr vtable at Server.dll 0x42868 =\r\n",
+"// {0x21052, 0x1dbd5, 0x1dbf5, 0x1dc0d}).\r\n",
 "class CNetHandler\r\n",
 "{\r\n",
 "public:\r\n",
-"    virtual BOOL    NewConnectionNotify(CBaseConn *id, BOOL bIsLocal);      // (A) s_net.cpp\r\n",
-"    virtual void    DisconnectNotify(CBaseConn *id);                        // (A)\r\n",
+"    virtual         ~CNetHandler() {}\r\n",
+"    virtual BOOL    NewConnectionNotify(CBaseConn *id, BOOL bIsLocal)=0;    // (A) s_net.cpp\r\n",
+"    virtual void    DisconnectNotify(CBaseConn *id)=0;                      // (A)\r\n",
+"    virtual void    HandleUnknownPacket(CPacket *pPacket, DBYTE senderAddr[4], D_WORD senderPort)=0;  // (S)\r\n",
 "};\r\n",
 "\r\n",
 "class CServerMgr : public CNetHandler\r\n",
@@ -4465,6 +5080,16 @@
 "    // Server app interface (server_interface.cpp wraps these; (R) ServerInterface method names\r\n",
 "    // GetNumClients/GetClientName/GetClientInfo/BootClient/GetErrorCode/GetErrorString; the\r\n",
 "    // CServerMgr member names are (J)).\r\n",
+"                CServerMgr();       // inline in the original (COMDAT at 0x20f30); not reconstructed (engine strand)\r\n",
+"    virtual     ~CServerMgr();      // inline in the original (COMDAT at 0x2106e); not reconstructed\r\n",
+"\r\n",
+"    virtual BOOL    NewConnectionNotify(CBaseConn *id, BOOL bIsLocal);     // 0x1dbd5 (S_Net.cpp)\r\n",
+"    virtual void    DisconnectNotify(CBaseConn *id);                       // 0x1dbf5\r\n",
+"    virtual void    HandleUnknownPacket(CPacket *pPacket, DBYTE senderAddr[4], D_WORD senderPort);  // 0x1dc0d\r\n",
+"\r\n",
+"    BOOL        Init();                                                     // 0x25ee3 (engine strand)\r\n",
+"    void        Term();                                                     // 0x2631a\r\n",
+"    DBOOL       Update(long flags, float curTime);                          // (engine strand: server_interface)\r\n",
 "    BOOL        AddResources(char **pResources, DDWORD nResources);         // 0x2663d [STRICT]\r\n",
 "    void        SetGameInfo(void *pData, DDWORD dataLen);                   // 0x266b5 [STRICT]\r\n",
 "    int         GetNumClients();                                            // 0x266f7 [STRICT]\r\n",
@@ -4478,6 +5103,8 @@
 "    void        GetErrorString(char *pStr, int maxLen);                     // 0x26fb5 [STRICT]\r\n",
 "    void        ResizeUpdateInfos(DWORD nAllocatedIDs);                     // 0x270b8 [STRICT]\r\n",
 "    DRESULT     DoRunWorld();                                               // 0x27ae7 [STRICT] (R) name\r\n",
+"    DRESULT     DoStartWorld(char *pWorldName, DDWORD flags, float curTime);  // 0x27859 (A) (engine strand)\r\n",
+"    void        SetupPacket(CPacket *pPacket);                              // 0x2886c (engine strand: name from the managers note)\r\n",
 "    void        DoEndWorld(BOOL bKeepGeometryAround);                       // 0x27b67 [STRICT] (A) name\r\n",
 "    void        InternalGetPlayerName(Client *pClient, char *pStr, int nMaxLen);  // 0x27ce2 [STRICT]\r\n",
 "    void        UntouchAllSoundData();                                      // 0x2813d [STRICT]\r\n",
@@ -4498,21 +5125,32 @@
 "    DDWORD      m_InternalFlags;    // +0x198 [STRICT sm_RemoveAllObjectsFromWorld] SIFLAG_ (A)\r\n",
 "    struct MainWorld_t *m_pWorld; // +0x19c [TRACK 29 fns; Term: if(x) fn_7a5c(x), x=0] (ours; AVP2 MainWorld m_World)\r\n",
 "    BOOL        m_bTrackChanges;     // +0x1a0 [STRICT DoEndWorld; LoadWorld sets 1] (A) (AVP2 0x664: \"changed objects go on m_pChangeListHead\")\r\n",
-"    BYTE        m_Unk_1A4[0x1e8 - 0x1a4];   // [TRACK] +0x1a4 ...\r\n",
-"    void        *m_pUnk_1E8;        // +0x1e8 [INIT new(8){vtable 0x42bc0, this}; Term: delete; TRACK\r\n",
-"                                    //        SPhysicsLT::SetObjectDims, ServerDE::SetObjectRotation] (ours:\r\n",
-"                                    //        hypothesis SMoveAbstract, AVP2 m_MoveAbstract)\r\n",
+"    DStream     *m_pWorldFile;      // +0x1a4 [STRICT Init] (A) (engine strand)\r\n",
+"    BYTE        m_Unk_1A8[0x1e8 - 0x1a8];   // [TRACK]\r\n",
+"    SMoveAbstract *m_pMoveAbstract; // +0x1e8 [STRICT Init: new(8){vtable 0x42bc0, this}; Term: delete] (A)\r\n",
 "    DDWORD      m_Unk_1EC;          // +0x1ec [INIT =0 last]\r\n",
 "    float       m_FrameTime;        // +0x1f0 [INIT 0.0] (A) (timing block, AVP2 0xabc..0xae4)\r\n",
 "    float       m_LastServerFPS;    // +0x1f4 [STRICT DoRunWorld] (A)\r\n",
-"    BYTE        m_Unk_1F8[0x220 - 0x1f8];   // [INIT] more timing floats, 0x1f8..0x218\r\n",
+"    float       m_TimeOffset;       // +0x1f8 [STRICT Init] (A) (engine strand: the timing block in the\r\n",
+"    float       m_TargetTimeBase;   // +0x1fc                     Shogo 2.2 debug Init's statement order,\r\n",
+"    float       m_TargetTime;       // +0x200                     names in AVP2's order)\r\n",
+"    DDWORD      m_nTargetTimeSteps; // +0x204\r\n",
+"    float       m_LastTargetTimeBase;   // +0x208\r\n",
+"    float       m_GameTime;         // +0x20c\r\n",
+"    DDWORD      m_FrameCode;        // +0x210\r\n",
+"    float       m_TrueFrameTime;    // +0x214\r\n",
+"    float       m_LastTime;         // +0x218\r\n",
+"    BYTE        m_Unk_21C[4];\r\n",
 "    CNetMgr     m_NetMgr;           // +0x220 [INIT m_NetMgr.Init(\"SERVER_PLAYER\"); STRICT BootPlayer] (A)\r\n",
 "    DList       m_Clients;          // +0x2f4 [STRICT] (A)\r\n",
-"    BYTE        m_Unk_304[0x344 - 0x304];   // [INIT] +0x31e word = 5000; +0x324/+0x328 = 0;\r\n",
-"                                            // +0x32c message helper (new(8) + ctor 0x28a96, Mac order\r\n",
-"                                            //   'SLMessageHelper'; CServerMgr::SetupPacket 0x2886c copies it\r\n",
-"                                            //   into CPacket+0xc) (ours); +0x330 compression modules[2];\r\n",
-"                                            // +0x338 compressors[2]; +0x340 = 0\r\n",
+"    CMemoryIO   m_MemoryIO;         // +0x304 [STRICT Init: SetCacheSize(5000) = word +0x31e] (ours: name)\r\n",
+"    DDWORD      m_Unk_324;          // +0x324 [STRICT Init = 0]\r\n",
+"    DDWORD      m_Unk_328;          // +0x328 [STRICT Init = 0]\r\n",
+"    SLMessageHelper *m_pMessageHelper;  // +0x32c [STRICT Init/Term] new(8) + ctor 0x28a96 (ours: name;\r\n",
+"                                    //   class name from the Mac order; SetupPacket 0x2886c copies it into CPacket+0xc)\r\n",
+"    DStream     *m_pCompressStreams[NUM_COMPRESSION_TABLES];    // +0x330 [STRICT Init/Term] (ours: name)\r\n",
+"    Huffman     *m_pCompressors[NUM_COMPRESSION_TABLES];        // +0x338 [STRICT Init/Term] (ours: name)\r\n",
+"    DStream     *m_pTracePacketFile;    // +0x340 [STRICT Init/Term] (A)\r\n",
 "    CClassMgr   m_ClassMgr;         // +0x344 [STRICT AddResources, SetupGlobals] (A)\r\n",
 "    void        *m_pCurProps;       // +0x378 [INIT =0] (A, hypothesis)\r\n",
 "    DLink       m_RemovedObjectHead;// +0x37c [STRICT sm_FinishUpdateFrame] (A)\r\n",
@@ -4535,7 +5173,7 @@
 "    void        *m_CacheList;       // +0x458 [INIT] (A)\r\n",
 "    DDWORD      m_CacheListSize;    // +0x45c [INIT] (A)\r\n",
 "    DDWORD      m_CacheListAllocedSize; // +0x460 [INIT] (A)\r\n",
-"    void        *m_pServerInterface;// +0x464 [INIT] (A)\r\n",
+"    ServerDE    *m_pServerInterface;// +0x464 [INIT; STRICT con_SpawnObject: ServerDE::GetClass, CreateObjectProps] (A)\r\n",
 "    SkyDef      m_SkyDef;           // +0x468 [INIT -10/10/0/0] (A)\r\n",
 "    WORD        m_SkyObjects[MAX_SKYOBJECTS];   // +0x498 [INIT memset 0xff] (A)\r\n",
 "    StructBank  m_ObjectListBank;   // +0x4d4 [INIT (.., 8, 16, 4)] (A)\r\n",
@@ -4549,7 +5187,13 @@
 "    void        *m_pGameInfo;       // +0x7ac [STRICT SetGameInfo] (J,A)\r\n",
 "    DDWORD      m_GameInfoLen;      // +0x7b0 [STRICT SetGameInfo] (J,A)\r\n",
 "    ConsoleState m_ConsoleState;    // +0x7b4 [INIT sm_InitConsoleCommands(this, &m_ConsoleState)] (A)\r\n",
-"    BYTE        m_Unk_808[0x81c - 0x808];   // [INIT] 0x808..0x814 = 0; [TRACK] +0x818 float\r\n",
+"                                    //   (engine strand: the real ConsoleState_t, 0x4c bytes)\r\n",
+"    BYTE        m_Unk_800[8];\r\n",
+"    DDWORD      m_Unk_808;          // +0x808 [STRICT Init = 0]\r\n",
+"    DDWORD      m_Unk_80C;          // +0x80c [STRICT Init = 0]\r\n",
+"    DDWORD      m_Unk_810;          // +0x810 [STRICT Init = 0]\r\n",
+"    DDWORD      m_Unk_814;          // +0x814 [STRICT Init = 0]\r\n",
+"    BYTE        m_Unk_818[4];       // [TRACK] float\r\n",
 "    ServerAppHandler *m_pServerAppHandler;  // +0x81c [INIT; TRACK dsi_PrintToConsole] (A)\r\n",
 "};\r\n",
 "\r\n",
@@ -4818,6 +5462,109 @@
 [
 "text",
 [
+"// SoundTrack.h (Linux: weak SetSoundTrackChangeFlags__FP10CServerMgrP11CSoundTrackUl): inline, out-of-line\r\n",
+"// COMDAT with SoundTrack.cpp at Server.dll 0x291b1 [STRICT]. The Linux build splits the change-list add\r\n",
+"// into sm_GetNewSoundTrackChangeFlags / AddSoundTrackToChangeList inlines (later form); LT1 adds the\r\n",
+"// track when its change flags were 0, like SetObjectChangeFlags.\r\n",
+"inline DRESULT SetSoundTrackChangeFlags(CServerMgr *pServerMgr, CSoundTrack *pSoundTrack, DDWORD flags)\r\n",
+"{\r\n",
+"    if(pServerMgr->m_ObjectMap[GetLinkID(pSoundTrack->m_pIDLink)].m_nRecordType != RECORDTYPE_SOUNDTRACK ||\r\n",
+"        !pServerMgr->m_ObjectMap[GetLinkID(pSoundTrack->m_pIDLink)].m_pRecordData)\r\n",
+"    {\r\n",
+"        RETURN_ERROR(1, SetSoundTrackChangeFlags, DE_ERROR);\r\n",
+"    }\r\n"
+]
+],
+[
+"copy",
+219,
+220
+],
+[
+"text",
+[
+"    if(pSoundTrack->m_wChangeFlags == 0)\r\n",
+"    {\r\n",
+"        pSoundTrack->m_pChangedNext = pServerMgr->m_ChangedSoundTrackHead;\r\n",
+"        pServerMgr->m_ChangedSoundTrackHead = pSoundTrack;\r\n",
+"    }\r\n"
+]
+],
+[
+"copy",
+224,
+225
+],
+[
+"text",
+[
+"    pSoundTrack->m_wChangeFlags |= flags;\r\n",
+"    return DE_OK;\r\n",
+"}\r\n"
+]
+],
+[
+"copy",
+251,
+252
+],
+[
+"text",
+[
+"// interlink.cpp (Server.dll 0x11269; name and parameter types: Shogo Linux symbols).\r\n",
+"DRESULT     CreateInterLink(CServerMgr *pServerMgr, DObject *pOwner, void *pOther, DDWORD linkType);\r\n"
+]
+],
+[
+"copy",
+331,
+332
+],
+[
+"text",
+[
+"// Engine strand (Init/Term callees).\r\n",
+"DRESULT     om_Init(ObjectMgr *pMgr, BOOL bClient);                     // objectmgr.cpp 0x1a8c9 (A)\r\n",
+"void        om_Term(ObjectMgr *pMgr);                                   // objectmgr.cpp 0x1aa46 (A)\r\n",
+"ServerDE*   CreateLTServerDE(CServerMgr *pServerMgr);                   // serverde_impl.cpp 0x215a7 (S)\r\n",
+"void        InitServerNetHandlers();                                    // S_Net.cpp 0x1e932 (A) name\r\n",
+"void        sm_RemoveClient(CServerMgr *pServerMgr, Client *pClient);   // s_client.cpp 0x1c1ea (S)\r\n",
+"void        DeleteModels(CServerMgr *pServerMgr);                       // S_Object.cpp 0x1ee88 (S)\r\n",
+"void        sm_Fn1F935(CServerMgr *pServerMgr);                         // S_Object.cpp 0x1f935 (unidentified, ours)\r\n",
+"void        sm_InitConsoleCommands(CServerMgr *pServerMgr, ConsoleState *pState);  // s_concommand.cpp\r\n",
+"void        sm_TermConsoleCommands(ConsoleState *pState);\r\n",
+"void        str_ShowAllStringsAllocated(void (*fn)(char *pString, void *pUser), void *pUser);  // stringmgr.cpp\r\n",
+"void        _ServerStringWhine(char *pString, void *pUser);             // ServerMgr.cpp 0x2662c (S)\r\n",
+"extern char *g_CompressionTableNames[NUM_COMPRESSION_TABLES];          // Server.dll 0x49ef8 (ours: name)\r\n"
+]
+],
+[
+"copy",
+350,
+351
+],
+[
+"text",
+[
+"// S_Net.cpp neighbours (engine strand).\r\n",
+"typedef DRESULT (*ServerPacketHandlerFn)(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient);\r\n",
+"struct FTServ_t;\r\n",
+"void        sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *id, BOOL bIsLocal);  // s_client.cpp 0x1babc (S)\r\n",
+"void        sm_OnBrokenConnection(CServerMgr *pServerMgr, CBaseConn *id);   // s_client.cpp 0x1c04b (A) name\r\n",
+"Client*     sm_FindClient(CServerMgr *pServerMgr, CBaseConn *id);           // s_client.cpp 0x1d3c6 (S)\r\n",
+"void        fts_ProcessPacket(struct FTServ_t *hServ, CPacket *pPacket);    // ftserv.cpp 0xb2f2 (S)\r\n",
+"void        sm_Fn1FABC(CServerMgr *pServerMgr, Client *pClient, CPacket *pPacket);   // S_Object.cpp 0x1fabc (unidentified, ours)\r\n",
+"void        FillInPlaysoundMessage(CServerEvent *pEvent, Client *pClient, CPacket *pPacket);  // S_Net.cpp 0x1e62e (A)\r\n"
+]
+],
+[
+"copy",
+353,
+354
+],
+[
+"text",
+[
 "// S_Object.cpp\r\n",
 "DObject*   sm_FindObject(CServerMgr *pServerMgr, WORD objectID);\r\n",
 "DRecord*   sm_FindRecord(CServerMgr *pServerMgr, WORD objectID);\r\n",
@@ -4826,8 +5573,8 @@
 ],
 [
 "copy",
-219,
-220
+356,
+357
 ],
 [
 "text",
