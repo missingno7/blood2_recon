@@ -24,6 +24,12 @@ compiler than ICL 2.4** (memory-operand indirect calls, hoisted `&&` operand loa
 from their strictly reproduced SDK 24.2a twins only in code generation (COMPILER_VARIANT_CANDIDATE, 1,184 B). The
 missing compiler (probably ICL 3.0), not missing source, is the main blocker for strict renderer reconstruction.
 
+**Update (2026-10, toolchain):** the missing compiler was found -- **Intel C/C++ 3.0 98309** (Plug-in V3.0 P98309 patch on the
+May-1999 Developers Insight CD, `scripts/env/intel_cc_3.0.cmd`, docs/toolchain.md / docs/toolchain_acquisition_log.md). With it
+the same source is strict for **18 of 20 d3d.ren 2.1 functions (2,144 B) and 21 of 23 soft.ren 2.1 functions (3,088 B)**;
+`recon/renderer/manifest.json` now pins the 2.1 modules to `intel_cc_3.0` and keeps the SDK 24.2a oracles on `intel_cc_2.4`.
+The seed sweep (section 3, hypothesis layer) still compiles the AVP2 seed with ICL 2.4.
+
 ## 2. Method and toolchain
 
 **Seed compile.** `SEEDS['avp2_d3dren']` in `scripts/seedsweep.py`: the 52 units of `src/d3dren` of
@@ -156,6 +162,11 @@ loop.
 | **soft.ren 2.1** | 23 | **7 symbols at 5 addresses** (GetSurfaceInfo, GetBufferFormat, dfree, CountSetBits; RenderCommand = DestroyTiles = ReadExtraConsoleVariables, the folded empty function 0x27c00) | **144** unique | inventory: 143 B |
 | d3d.ren SDK 24.2a (oracle) | 20 | 18 | 2,480 | SwapBuffers, CountSetBits not |
 | soft.ren SDK 24.2a (oracle) | 23 | 20 (18 addresses) | 2,848 unique | SwapBuffers, StrUpper, CountSetBits not |
+| **d3d.ren 2.1, ICL 3.0 98309** (2026-10 pin) | 20 | **18** | **2,144** | ReallyBlitToScreen (frame-slot order, 10 B), SwapBuffers (block layout, 19 B) not; inventory: 2,126 B strict |
+| **soft.ren 2.1, ICL 3.0 98309** (2026-10 pin) | 23 | **21** | **3,088** | ReallyBlitToScreen (174 B differ, NEAR_LOCAL vs SDK), StrUpper (`[ebp+esi]`/`[esi+ebp]`) not; inventory: 3,048 B strict |
+
+With ICL 3.0 the oracle cross-check leaves 1 COMPILER_VARIANT_CANDIDATE (d3d.ren ReallyBlitToScreen) and 0 in soft.ren
+(before: 8 / 784 B and 6 / 400 B). The rows above the pin are the ICL 2.4 measurement.
 
 Oracle cross-check (2.1 function UNPROVEN, SDK twin EXACT, shipping-vs-shipping delta): d3d.ren 8 COMPILER_VARIANT_CANDIDATE
 (DeleteSurface, UnlockSurface, LockScreen, UnlockScreen, ReallyBlitToScreen, BlitToScreen, dalloc, AddDebugMessage; 784 B),
@@ -202,7 +213,7 @@ with >= 10 verbatim seed lines.
 | 2 | soft.ren matrix / setup helpers (common_draw MatMul 532 B NEAR_CODEGEN_ONLY, perspective matrix, setupmodel/drawsprite/drawparticles helpers, ~1.9 KB) | NEAR, soft.ren is 93 % free of memory-operand calls | low-medium; FP scheduling may still differ in 2.1 |
 | 3 | common_init (GetHook, Term, GetSupportedModes, FreeModeList, RenderDLLSetup, Init: d3d.ren 0x15aa0-0x16430, soft.ren 0x3f70-0x4b31, ~5 KB) | NEAR_LOCAL / STRUCTURAL, slot identities proven, RETURN-code semantics in renderer.md | medium; DirectDraw enumeration uses COM calls -> SDK-oracle proof, 2.1 compiler-blocked |
 | 4 | d3d.ren optimized-surface unit (0x1ded0-0x1ed10: DestroyTiles, Optimize/Deoptimize, Start/EndOptimized2D, BlitToScreen3D) | same object as the surface unit in d3d.ren; Talon d3d_optimizedsurface STRUCTURAL/MAJOR | high (D3D3 vs D3D7 texture tiling) |
-| 5 | toolchain: obtain ICL 3.0 (Developer Insight Nov-1998/Feb-1999 "Tools/Motherboards" disc, VTune 3.0 CD) | section 4 | unlocks 2.1 strict for every SDK-proven function (today 1,184 B COMPILER_VARIANT_CANDIDATE in two units) |
+| 5 | toolchain: ~~obtain ICL 3.0~~ done (ICL 3.0 98309, 2026-10); optional: the VTune-3.0-CD builds B98121-B98171 or 4.0 P99026 for the four residues | section 4, docs/toolchain.md | 2.1 strict now follows the SDK oracle proof directly |
 
 ## Reproduce
 

@@ -142,3 +142,49 @@ and are rebuilt with `C:\tools\dx61sdk`.
   `design\perftool\icl` page refers to the separate "Tools/Motherboards" disc, which is not on archive.org; image deleted
   after inspection); `..._Products_Two_and_Tools_February_1999` (ISO lists only `perftool/icl24` HTML pages, build 1999-05).
   Lead: the Nov-1998 / Feb-1999 "Tools/Motherboards" Developer Insight discs or a VTune 3.0 CD.
+
+## Intel C/C++ 3.0 for the B2.0/2.1 renderers (2026-10-06) - tool obtained
+
+Provenance: `C:\tools\provenance\blood2_intel_cc_3.0_p98309.provenance.json` (+ entry `intel_cc_3.0_p98309` in
+`blood2_all_downloads.index.json`); downloads in `C:\tools\download\intel\`. Nothing executed except the extracted compiler.
+
+**Obtained: Intel C/C++ Compiler Plug-in V3.0 P98309 patch** = full `bin` + `lib` of **Intel C/C++ 3.0 build 98309**
+(banner `Intel C/C++ Compiler Version 3.0 98309`, `mcpcom.exe` "Intel C Compiler Version 3.0 98309", PE timestamps 1998-11-10).
+- Source: archive.org `Intel_Technologies_Developers_Insight_CD-ROM_May_1999`, ISO `Intel Technologies Developers Insight CD-ROM May 1999.ISO`
+  (675,715,072 B, md5 1cf1c54b62566e09c9bcfe4f46d221d6, sha1 50433de9ae2658cc71996f8ba08dfc73c38a5e7b; original Intel CD rip),
+  file `support/perfor~1/c/p98309.exe` fetched over HTTP through the ISO view
+  (`https://archive.org/download/Intel_Technologies_Developers_Insight_CD-ROM_May_1999/Intel%20Technologies%20Developers%20Insight%20CD-ROM%20May%201999.ISO/support%2Fperfor~1%2Fc%2Fp98309.exe`):
+  2,980,456 B, md5 a8287c062ed8ff1ab896585b0573ea0d, sha256 dfb09cd09bad8820c6cf8ee7bb9f5415bc14bb703d5e76b9a17371ce1ac6456b.
+  The disc's support page `p98309.htm` (Version 3.0 section): "Intel(R) C/C++ Compiler Plug-in P98309 Patch [P98309.EXE] Size: 2980456 Date: 12/18/98".
+  It was missed by the earlier hunts because it sits under `support\perfor~1\c\` (not `design\perftool\icl\`).
+- Packaging: Microsoft CAB self-extractor (7-Zip) -> InstallShield 5 `data1.cab` (`ISc(` 0x01000004, 18 files: icl.exe, mcpcom.exe
+  4,244,480 B, xicl.exe, xilink.exe, profmerge/proforder, pickcomp, icl.msg, libirc/libircmt/libkirc/libm*.lib, Iccnotes.wri).
+  Extracted **statically** with `C:\tools\intel_cc_3.0_p98309\tools\is5cab.py` (minimal IS5 reader after the unshield format;
+  this IS5 variant stores no per-file hash: exact sizes, clean inflate, valid PEs). The installer was not run.
+- Tree `C:\tools\intel_cc_3.0_p98309\{bin,lib,doc}` + `SHA256SUMS` (mcpcom.exe e91f52e238f84185..., icl.exe 52cf776fef327cff...).
+  No include directory in the patch: the env script `scripts/env/intel_cc_3.0.cmd` takes Intel's `mmintrin.h` from the 2.4 tree
+  and everything else (headers, libs, link.exe, rc.exe) from `msvc5_sp3`, as `intel_cc_2.4.cmd` does. Runs directly on Win11
+  (no trial/serial/licence check; nothing forged or patched).
+- Release history (Nov-1998 disc `design/perftool/icl/iclnws.htm`, 3.0 P98309 `Iccnotes.wri`, May-1999 `iccnotes4.htm`):
+  2.4 P97176 / P97241 / P98012; **3.0 B98121, B98152, B98171** (VTune 3.0 CD only, "VTune Performance Enhancement
+  Environment CD V3.0", US $429); **3.0 98309** (patch, VC6 IDE integration + `/Qvc6`, binaries 1998-11-10, released 12/18/98);
+  4.0 P99026 (release notes 1999-02-24); 4.0 99100 (trial, Apr 1999). Build numbers are YYDDD.
+
+**Searched, nothing usable** (2026-10-06):
+- archive.org `Intel_Tools_and_Motherboards_November_1998` (the "Tools/Motherboards" disc missing in the earlier hunt; public
+  2026-06-27): `Intel Tools and Motherboards November 1998.BIN` 775,395,600 B, md5 d77cf600be59597a4029c94ef8e5d243, sha1
+  56326e62846cf365bd6b10847b7bfbfac788a937, sha256 367670a68ff7d8c7...; MODE2/2352, read with `scripts/rawiso.py`. Its
+  `design/perftool/icl/` holds only HTML (ICL 3.0 "available as part of the VTune CD"); `vtune/exes/demo/VTDemo.exe` (VTune 3.0
+  demo, IS5) has no compiler. Image deleted after inspection; the ICL/VTune-CD HTML pages are kept in
+  `C:\tools\download\intel\nov1998_tools\x`.
+- Other Intel discs on archive.org (listed for `perftool|icl|vtune|mcpcom`): May-1998 Technology, Aug-1998 Tools/Products/
+  Technologies (`ICL24\EXES\ICC98012.EXE` only), Nov-1998 Technologies/Products, Feb-1999 Products Two and Tools (= the May-1999
+  set's `products 2 and tools.iso`), May-1999 Products One; `intel-software-developer-tools-trial` (2002: ICL 6.0, VTune 6.0);
+  no VTune 3.0 CD exists on archive.org (searched titles/descriptions: vtune, "Performance Enhancement Environment",
+  "Intel C/C++ Compiler", Developer Insight).
+- Wayback CDX of developer.intel.com/design/perftool, /vtune, download.intel.com, support.intel.com: HTML only, no compiler
+  executables archived. WinWorld, Vetusware: no Intel C/C++ for Win32. BetaArchive database: Cloudflare challenge (not queried).
+- **Found but out of scope:** ICL 4.0 99100 trial (`compeval.exe`, already in `C:\tools\intel_cc_4.0_trial99100`; trial
+  registry/date window, its installer ships `uninstC30.exe`); ICL 4.0 on the warez compilation archive.org `twilight-cd43`
+  (CD2 `Apps/IntelCom/IntelC++.exe` 5,016,112 B + replacement `icl.exe` 155,648 B = crack) - not downloaded. Other warez
+  compilations list VTune 2.0 / ICL 2.4 beta / 4.5+ only.

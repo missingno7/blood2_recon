@@ -11,6 +11,8 @@ Status markers: **[EVIDENCE]** measured fact, **[HYPOTHESIS]** not yet proven, *
 | `msvc5_rtm` | `C:\tools\msvc5_rtm` | `scripts/env/msvc5_rtm.cmd` | Visual C++ 5.0 RTM (tree lacks `rc.exe`; use `--link-tc msvc5_sp3`). |
 | `msvc6_rtm` | `C:\tools\msvc6_rtm` | `scripts/env/msvc6_rtm.cmd` | differential reference only. |
 | DirectX SDK | `C:\tools\dx6sdk`, `C:\tools\dx61sdk` | `B2_DXSDK=<name>` before calling an env script | `build.py --dx dx6sdk` (default). |
+| `intel_cc_2.4` | `C:\tools\intel_cc_2.4_icc98012` | `scripts/env/intel_cc_2.4.cmd` | Intel C/C++ 2.4 P98012 (+ msvc5_sp3 headers/libs/link): B1.0 / SDK 24.2a renderers. |
+| `intel_cc_3.0` | `C:\tools\intel_cc_3.0_p98309` | `scripts/env/intel_cc_3.0.cmd` | Intel C/C++ 3.0 98309 (+ msvc5_sp3): B2.0/2.1 renderers (`recon/renderer/manifest.json`). |
 
 Per-tree tool versions/hashes: `C:	ools\provenancelood2_toolchain_inventory.json`. Note: link.exe
 needs `msvcp50.dll` next to it (copied from `VC\REDIST` into `SHAREDIDE\BIN`).
@@ -129,6 +131,30 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   of non-static functions called inside the unit. **[HYPOTHESIS]** ICL 3.0; until it is found, ICL 2.4 reproduces B2.1 only
   where none of the new idioms occurs (64.5 % of d3d.ren's first-party bytes are in functions with memory-operand calls, 7.1 %
   of soft.ren's), and the SDK 24.2a builds serve as the second (ICL-2.4-era) oracle.
+- **[EVIDENCE] Renderer toolchain pin (2026-10): B2.0/2.1 d3d.ren and soft.ren = Intel C/C++ 3.0** (measured with build
+  **3.0 98309**, the "Plug-in V3.0 P98309 Patch" of 12/18/98, binaries 1998-11-10; `C:\tools\intel_cc_3.0_p98309`,
+  `scripts/env/intel_cc_3.0.cmd`; acquisition in docs/toolchain_acquisition_log.md). Probes: ICL 3.0 emits `call [reg+disp]`
+  through struct members/vtables, `(x-1)|(y-1)` for `x==1 && y==1`, `add r,r` chains for `*8`, where ICL 2.4 P98012 emits
+  `mov r,[r+disp]; call r`, two compares and `shl`/`lea [r*8]`. Strict (`build_renderer.py`, unchanged engverify) with the
+  same source and flags: **d3d.ren 2.1 18 of 20 functions EXACT_MATCH (2,144 B; ICL 2.4: 5 / 208 B), soft.ren 2.1 21 of 23
+  (3,088 B; ICL 2.4: 7 symbols / 176 B)**; the SDK 24.2a oracles stay ICL 2.4 (2.4: 18/20 and 20/23; 3.0: 4 and 6), so the
+  LithTech renderers switched compilers between the SDK build (1998-12-17) and B2.0 (1999-02-12). Flags unchanged: d3d.ren
+  `-O1 -Qip`, soft.ren `-O2 -Qip` (3.0 `-G6` = blend; `-G5`, `-Op`, `-O1`/`-O2` swapped all worse). The four soft.ren pin
+  functions match with both compilers (`B2_ICL_TC=intel_cc_3.0 scripts/iclpin.py`). Not proven to be the exact build:
+  the earlier 3.0 builds B98121/B98152/B98171 (VTune 3.0 CD only) and 4.0 P99026 (Jan 1999) are not obtained; the residues
+  (d3d.ren ReallyBlitToScreen frame-slot order, SwapBuffers block layout; soft.ren StrUpper `[ebp+esi]`/`[esi+ebp]` operand
+  order, ReallyBlitToScreen) may be source, TU context or build differences. Policy: nearby build ranked by measured output
+  -> intel_cc_3.0 for the 2.x renderers, intel_cc_2.4 for the B1.0 / SDK 24.2a / Shogo-1998 renderers.
+- **[EVIDENCE] Rich header / CRT do not constrain the Intel version:** every 2.x renderer object is "Unmarked" (Intel
+  objects carry no `@comp.id`; 261 / 276 entries, same as B1.0 260 / 273), plus `Linker512` 8034 (DirectX 6.x import libs),
+  `Cvtres500` 1668 and `Linker510` 7287; the only linked library code is Microsoft LIBCMT (incl. `chkstk`); no Intel
+  `libm`/`libirc` member is linked. Idiom census (`scripts/iclidioms.py`, non-esp memory-operand calls / `shl;sar 24`):
+  B1.0 and B2-demo d3d.ren (Oct/Nov 1998) 1-2 / 17, SDK 24.2a and Shogo smpr21u (Dec 1998) 1 / 11-16, ICL 2.4 objects 0 / 19;
+  B2.0 = B2.1 d3d.ren 552 / 0 (identical `.text`), soft.ren 62 / 0. **Shogo 2.214 soft.ren (1999-03-01) is the B2.1 soft.ren
+  build** (6 differing bytes, timestamps); Shogo 2.214 d3d.ren (1999-03-09) is still an ICL 2.4 build (the 2.4 objects of
+  the surface/common_stuff units match it 16 times, the 3.0 objects 4 times; 1 / 5 in the census). TNN Hunter 2 (1999-09)
+  and Sanity (2000-07) renderers mix ~55 Intel objects (memory-operand calls, no `shl;sar 24`, Intel padding) with ~110 VC6
+  objects: a 3.0-or-later Intel compiler, not datable from the census; Ozymandias and KISS renderers are VC6 only.
 
 ### Rich-header semantics (measured)
 - **[EVIDENCE]** The `Linker510` entry is not "the linker" in general: it is the linker-generated

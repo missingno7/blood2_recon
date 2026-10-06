@@ -1,9 +1,12 @@
-"""Compile the reconstructed renderer translation units (Intel C/C++ 2.4) and strictly verify them against the
-shipping renderers (d3d.ren, soft.ren).
+"""Compile the reconstructed renderer translation units (Intel C/C++; toolchain per module in the manifest: 2.1 = ICL 3.0 P98309,
+SDK 24.2a oracles = ICL 2.4 P98012) and strictly verify them against the shipping renderers (d3d.ren, soft.ren).
 
 Usage:
   python scripts/build_renderer.py [--module d3d.ren] [--tu d3d_surface] [--verbose]
   python scripts/build_renderer.py --rank [--variants "-O1 -Qip;-O2 -Qip;..."]   (compiler-flag ranking)
+  python scripts/build_renderer.py --rank --variants "intel_cc_2.4:-O1 -Qip;intel_cc_3.0:-O1 -Qip"
+                                   (a 'TOOLCHAIN:' prefix selects scripts/env/<TOOLCHAIN>.cmd for that variant only;
+                                    unprefixed variants use the module's manifest toolchain, as before)
 
 Reads recon/renderer/manifest.json:
   modules            image, toolchain (scripts/env/<toolchain>.cmd), dx (DirectX SDK tree for the env script),
@@ -82,9 +85,20 @@ def unit_dir(unit, cache={}):
     return dst
 
 
-def compile_module(mod, cfg, man, out, tus, flags_override=None, verbose=False):
-    """Compile the TUs of one module; returns [(tu, obj)] and the failures."""
-    env = toolchain_env(cfg['toolchain'], cfg.get('dx'))
+def parse_variant(v):
+    """A --rank variant is 'FLAGS' or 'TOOLCHAIN:FLAGS' (TOOLCHAIN = scripts/env/<name>.cmd, e.g.
+    'intel_cc_3.0:-O1 -Qip'); without a prefix the module's manifest toolchain is used (default behaviour)."""
+    v = v.strip()
+    head, sep, rest = v.partition(':')
+    if sep and head and not head.startswith('-') and not head.startswith('/') and ' ' not in head:
+        return head, rest.strip()
+    return None, v
+
+
+def compile_module(mod, cfg, man, out, tus, flags_override=None, verbose=False, toolchain=None):
+    """Compile the TUs of one module; returns [(tu, obj)] and the failures. `toolchain` overrides the
+    manifest's toolchain (env script name) for this compile only."""
+    env = toolchain_env(toolchain or cfg['toolchain'], cfg.get('dx'))
     cc = tool(env, cfg.get('compiler', 'icl.exe'))
     incs = []
     for d in man['include_dirs'] + cfg.get('include_dirs', []):
@@ -231,9 +245,14 @@ def main(argv):
             per_fn = collections.defaultdict(dict)
             print('%s: flag ranking over %d TU(s)' % (mod, len(tus)))
             for v in variants:
-                vout = os.path.join(out, 'rank_' + v.replace('-', '').replace(' ', '_'))
+                vtc, vflags = parse_variant(v)
+                if vtc and not os.path.exists(os.path.join(ROOT, 'scripts', 'env', vtc + '.cmd')):
+                    print('  %-16s no env script scripts/env/%s.cmd -- skipped' % (v, vtc)); continue
+                vout = os.path.join(out, 'rank_' + (vtc + '_' if vtc else '') +
+                                    vflags.replace('-', '').replace(' ', '_').replace('/', ''))
                 os.makedirs(vout, exist_ok=True)
-                done, failed = compile_module(mod, cfg, man, vout, tus, flags_override=' '.join(base + v.split()))
+                done, failed = compile_module(mod, cfg, man, vout, tus, flags_override=' '.join(base + vflags.split()),
+                                              toolchain=vtc)
                 if failed:
                     print('  %-16s compile failed: %s' % (v, failed[0][0])); continue
                 res, _, _, expected, _ = verify(mod, cfg, done)

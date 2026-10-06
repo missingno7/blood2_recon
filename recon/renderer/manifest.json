@@ -1,9 +1,9 @@
 {
- "_doc": "Renderer reconstruction (scripts/build_renderer.py). Intel C/C++ 2.4 P98012 (docs/toolchain.md) with the DirectX 6.1 SDK headers. Blood II 2.1 renderers are the authority; the '@sdk24.2a' modules are the LithTech SDK 24.2a (1998-12-17) builds of the same renderers, compiled by the ICL-2.4-era compiler (no memory-operand indirect calls), used as a second oracle that proves the source text where the 2.1 build differs only by its newer Intel compiler (docs/seed_pass/renderer_avp2.md). Their CRT call targets are bound by consistency only (no library inventory for those images).",
+ "_doc": "Renderer reconstruction (scripts/build_renderer.py) with the DirectX 6.1 SDK headers. Blood II 2.1 renderers are the authority, compiled by Intel C/C++ 3.0 P98309 (intel_cc_3.0; measured 2026-10, docs/toolchain.md: memory-operand indirect calls, (x-1)|(y-1), add chains); the '@sdk24.2a' modules are the LithTech SDK 24.2a (1998-12-17) builds of the same renderers, compiled by Intel C/C++ 2.4 P98012 (intel_cc_2.4; no memory-operand indirect calls), used as a second oracle that proves the source text independently of the 2.1 compiler (docs/seed_pass/renderer_avp2.md). Their CRT call targets are bound by consistency only (no library inventory for those images).",
  "modules": {
   "d3d.ren": {
    "image": "assets/b2.1/d3d.ren",
-   "toolchain": "intel_cc_2.4",
+   "toolchain": "intel_cc_3.0",
    "dx": "dx61sdk",
    "compiler": "icl.exe",
    "cflags": "-nologo -Qvc5 -O2 -Qip",
@@ -14,7 +14,7 @@
   },
   "soft.ren": {
    "image": "assets/b2.1/soft.ren",
-   "toolchain": "intel_cc_2.4",
+   "toolchain": "intel_cc_3.0",
    "dx": "dx61sdk",
    "compiler": "icl.exe",
    "cflags": "-nologo -Qvc5 -O2 -Qip",
