@@ -1,0 +1,42 @@
+{
+ "name": "renderer_jupiter",
+ "base_repo": "assets/external/jupiter_jsj2008",
+ "base_commit": "0eab18289bed72879eddb648d3311075b108cf46",
+ "files": {
+  "3d_ops.cpp": {
+   "base": "runtime/render_a/src/sys/d3d/3d_ops.cpp",
+   "base_sha256": "64f5f64c09ea9196859d2095f9689830b598bb080684b730d9cbc3e08fb70f5d",
+   "sha256": "d2a2fb235ddac497d285e5448284b97e3bd5e37556053355059c0322b59920ac"
+  },
+  "3d_ops.h": {
+   "base": "tools/shared/engine/3d_ops.h",
+   "base_sha256": "69ecff630f6e8eecc1a6b872bc343fef0b87d4a0f31ad248423093385a7f4be5",
+   "sha256": "a64152843161bc195d48fd68253de54604e7ca9d676c22d80bafd974d50887fa"
+  },
+  "d3d_clip.cpp": {
+   "base": null,
+   "sha256": "3d4679c49413548e66b2ed7ffe2a6ff7a8366db1f1245eb91555c00038ac2225"
+  },
+  "drawmodel.cpp": {
+   "base": null,
+   "sha256": "195fdadda394ea158a9766df29ad5cd3e41882e60b143af21f56c19a0bb938b2"
+  },
+  "drawsprite.cpp": {
+   "base": null,
+   "sha256": "fa6fa45f51ac26ab067896121f07dfaa18c967158ce19431e206c777522effdf"
+  },
+  "polyclip.h": {
+   "base": "runtime/render_a/src/sys/d3d/polyclip.h",
+   "base_sha256": "e358f9fca8ecfa99d57c5588d87d07111ce5bf83113c420f9497cef525a15a6f",
+   "sha256": "0f8c99e331ca003095e73767d0a6d9e381a0b444595cc5cef28a700b4a45134c"
+  },
+  "transform.cpp": {
+   "base": "runtime/render_a/src/sys/d3d/3d_ops.h",
+   "base_sha256": "da1683886e94ea2e6df943d7bfe98ee8d95d0a5079b0af6fd4aabbbdf8b05645",
+   "sha256": "0a94bcc65aa7e4798cd5c71ab4bafc1ef753121f3f502b62e0e8bee801176fb5",
+   "extra_bases": {
+    "sdk/inc/ltquatbase.cpp": "84e88a70034628919b96f28d6cee5edd484b0f411b8a798a76a82940fd394218"
+   }
+  }
+ }
+}

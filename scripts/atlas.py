@@ -65,7 +65,9 @@ def side_inputs():
         for m, r in json.load(open(p)).items():
             for rva, c in ((r or {}).get('functions') or {}).items():
                 err[(m, int(rva, 16))] = c
-    for name in ('engine_recon_status.json', 'drivers_recon_status.json'):
+    # renderer_recon_status.json also holds the '@sdk24.2a' oracle modules: keyed by their own module name,
+    # they never meet an atlas function
+    for name in ('engine_recon_status.json', 'drivers_recon_status.json', 'renderer_recon_status.json'):
         p = os.path.join(ROOT, 'analysis', name)
         if os.path.exists(p):
             for m, r in json.load(open(p)).items():

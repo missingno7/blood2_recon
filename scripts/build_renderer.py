@@ -14,17 +14,22 @@ Reads recon/renderer/manifest.json:
   include_dirs       repository-relative include directories
   translation_units  source (path under the repository, or a file of a seeded unit with "seeded": UNIT),
                      modules, functions {module: {name: rva}} (name = the plain function name or the decorated
-                     symbol), cflags {module: flags} (per-TU override), defines {module: [...]}, not_linked {module: [...]}
+                     symbol), cflags {module: flags} (per-TU override), defines {module: [...]}, not_linked {module: [...]},
+                     object (object file name when one source is compiled more than once, e.g. with different
+                     defines), include_dirs (TU-only include directories, searched after the manifest's)
 Strict verification is scripts/engverify.py verify() + check_vtables(), unchanged (the same rules as the engine:
 EXACT_MATCH / FUNCTION_MATCH_STRICT need identical bytes and every relocation proven -- imports by IAT name,
 literals by contents, other symbols by a bijective symbol <-> address binding across all verified objects).
 Objects go to build/renderer/<module>/; results to analysis/renderer_recon_status.json (generated).
+Verification uses copies of the objects (build/renderer/<module>/verify/) whose data-section symbols (.data1 = Intel's
+per-object FP constant pool, .data, .bss, .rdata) are renamed per object (qualified_copy): they are file-local symbols,
+which engverify qualifies by object except for '.'-names; nothing else changes.
 
 --rank compiles every TU of each module with each flag variant (default: VARIANTS) and reports the strict
 bytes per variant (the tcrank idea for the renderers: which measured nearby compiler setting reproduces each
 function); it writes nothing under analysis/.
 """
-import argparse, collections, glob, json, os, shutil, subprocess, sys
+import argparse, collections, glob, json, os, shutil, struct, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build import toolchain_env, tool
@@ -112,11 +117,13 @@ def compile_module(mod, cfg, man, out, tus, flags_override=None, verbose=False, 
         else:
             src = os.path.join(ROOT, tu['source'])
             tu_incs = list(incs)
+        for d in tu.get('include_dirs', []):
+            tu_incs += ['/I', os.path.join(ROOT, d)]
         flags = flags_override or tu.get('cflags', {}).get(mod, cfg['cflags'])
         defs = []
         for d in cfg.get('defines', []) + tu.get('defines', {}).get(mod, []):
             defs += ['/D' + d]
-        obj = os.path.join(out, os.path.splitext(os.path.basename(src))[0] + '.obj')
+        obj = os.path.join(out, (tu.get('object') or os.path.splitext(os.path.basename(src))[0]) + '.obj')
         if os.path.exists(obj):
             os.remove(obj)
         cmd = [cc] + flags.split() + defs + tu_incs + ['/c', '/Fo' + obj, os.path.basename(src)]
@@ -156,10 +163,42 @@ def expectations(mod, done):
     return expected, absent, missing
 
 
+def qualified_copy(obj, tag):
+    """A copy of OBJ whose data-section symbols (.data1, .data, .bss, .rdata: the section-definition symbols that
+    Intel C/C++ relocations use for its per-object FP constant pool '.data1' and file-local data) carry a name
+    unique to this object ('.<tag>' + section initial). These symbols are file-local (storage class 3) like the
+    statics engverify qualifies with the object name; engverify leaves '.'-names unqualified (VC5 objects never
+    reference such a section from two objects), so without this the one name '.data1' of several Intel objects
+    would have to bind to several image addresses. Each object's section still has to bind to exactly one image
+    address (bijection unchanged); code sections and every other symbol are untouched."""
+    data = bytearray(open(obj, 'rb').read())
+    _, nsec, _, symptr, nsym, opt, _ = struct.unpack_from('<HHIIIHH', data, 0)
+    secnames = []
+    for i in range(nsec):
+        secnames.append(bytes(data[20 + opt + i * 40:28 + opt + i * 40]).rstrip(b'\0'))
+    i = 0
+    while i < nsym:
+        o = symptr + i * 18
+        name = bytes(data[o:o + 8])
+        secnum, cls, naux = struct.unpack_from('<h', data, o + 12)[0], data[o + 16], data[o + 17]
+        nm = name.rstrip(b'\0')
+        if cls == 3 and secnum > 0 and nm in (b'.data1', b'.data', b'.bss', b'.rdata') and \
+                secnames[secnum - 1] == nm:
+            new = ('.%s%s' % (tag, nm[1:2].decode())).encode()[:8]
+            data[o:o + 8] = new.ljust(8, b'\0')
+        i += 1 + naux
+    out = os.path.join(os.path.dirname(obj), 'verify')
+    os.makedirs(out, exist_ok=True)
+    path = os.path.join(out, os.path.basename(obj))
+    open(path, 'wb').write(bytes(data))
+    return path
+
+
 def verify(mod, cfg, done):
     expected, absent, missing = expectations(mod, done)
     image = os.path.join(ROOT, cfg['image'])
-    res, binds, conf = engverify.verify(image, mod, [o for _, o in done], expected, absent)
+    objs = [qualified_copy(o, '%03d' % k) for k, (_, o) in enumerate(done)]
+    res, binds, conf = engverify.verify(image, mod, objs, expected, absent)
     return res, binds, conf, expected, missing
 
 

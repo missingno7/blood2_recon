@@ -9,29 +9,11 @@
 #include <windows.h>
 #include <ddraw.h>
 #include <d3d.h>
+#include "basedefs_de.h"		// released AppHeaders: LT1 base types (DVector, DLink, RMode, HCONSOLEVAR)
 
 typedef unsigned long uint32;
+typedef unsigned char uint8;
 
-// The engine/renderer interface (Client.exe fills +0x00..+0x30, the renderer +0x50..+0xd4; verified ABI,
-// docs/seed_pass/renderer.md A04). Only the engine callbacks the renderer calls are typed here.
-typedef void *HCONSOLEVAR;
-struct RenderStruct
-{
-	void		*m_pGetAttachmentObject;					// +0x00
-	void		*m_pGetTexture;								// +0x04
-	void		*m_pFreeTexture;							// +0x08
-	void		*m_pDLinkToPalette;							// +0x0c
-	void		*m_pGetPaletteColours;						// +0x10
-	void		*m_pGetPaletteUnknown;						// +0x14
-	void		*m_pSetPaletteUnknown;						// +0x18
-	void		(*RunConsoleString)(char *pStr);			// +0x1c
-	void		(*CPrint)(char *pMsg, ...);					// +0x20
-	HCONSOLEVAR	(*GetConsoleVar)(char *pName);				// +0x24
-	float		(*GetVarValueFloat)(HCONSOLEVAR hVar);		// +0x28
-	char		*(*GetVarValueString)(HCONSOLEVAR hVar);	// +0x2c
-	void		(*UnknownFunc_5)();							// +0x30
-};
-extern RenderStruct *g_pStruct;		// d3d.ren 0x10052cc4, soft.ren 0x1003bb64 (set by RenderDLLSetup)
 
 // The renderer's surface handle (CreateSurface allocates 0x88 bytes).
 struct RSurface
@@ -53,6 +35,80 @@ struct BlitRequest
 	LTRect		*m_pDestRect;			// +0x10
 };
 #define BLIT_TRANSPARENT	1
+
+struct SharedTexture;
+struct DEPalette;
+struct RenderContext;
+struct RenderContextInit;
+struct SceneDesc;
+struct RenderStructInit;
+
+// The interface struct (verified layout, docs/seed_pass/renderer.md A04): 13 engine callbacks, data members, 34
+// renderer slots, engine data.
+struct RenderStruct
+{
+	void		*(*GetAttachmentObject)(void *pParent, void *pAttachment);	// +0x00
+	void		*(*GetTexture)(SharedTexture *pTexture, void *pOut);	// +0x04
+	void		(*FreeTexture)(SharedTexture *pTexture);				// +0x08
+	DEPalette	*(*DLinkToPalette)(DLink *pLink);					// +0x0c
+	void		*(*GetPaletteColours)(DEPalette *pPalette);			// +0x10
+	void		*(*GetPaletteUnknown)(DEPalette *pPalette);			// +0x14 the renderer's per-palette data
+	void		(*SetPaletteUnknown)(DEPalette *pPalette, void *pData);	// +0x18
+	void		(*RunConsoleString)(char *pStr);			// +0x1c
+	void		(*CPrint)(char *pMsg, ...);					// +0x20
+	HCONSOLEVAR	(*GetConsoleVar)(char *pName);				// +0x24
+	float		(*GetVarValueFloat)(HCONSOLEVAR hVar);		// +0x28
+	char		*(*GetVarValueString)(HCONSOLEVAR hVar);	// +0x2c
+	void		(*UnknownFunc_5)();							// +0x30
+
+	uint32		m_Width;									// +0x34 screen width (the renderer divides it by its scale)
+	uint32		m_Height;									// +0x38
+	int			m_bInitted;									// +0x3c (engine)
+	uint32		m_Unknown40[4];								// +0x40 .. +0x4c (engine: state, memory statistics)
+
+	int			(*Init)(RenderStructInit *pInit);								// +0x50
+	void		(*Term)();														// +0x54
+	void		(*SetSoftSky)(SharedTexture **ppTextures);						// +0x58
+	void		(*BindTexture)(SharedTexture *pTexture);						// +0x5c
+	void		(*UnbindTexture)(SharedTexture *pTexture);						// +0x60
+	int			(*QueryDeletePalette)(DEPalette *pPalette);						// +0x64
+	int			(*SetMasterPalette)(SharedTexture *pTexture);					// +0x68
+	RenderContext *(*CreateContext)(RenderContextInit *pInit);					// +0x6c
+	void		(*DeleteContext)(RenderContext *pContext);						// +0x70
+	void		(*Clear)(LTRect *pRect, uint32 flags);							// +0x74
+	int			(*Start3D)();													// +0x78
+	int			(*End3D)();														// +0x7c
+	DBOOL		(*IsIn3D)();													// +0x80
+	int			(*StartOptimized2D)();											// +0x84
+	void		(*EndOptimized2D)();											// +0x88
+	DBOOL		(*IsInOptimized2D)();											// +0x8c
+	int			(*RenderScene)(SceneDesc *pScene);								// +0x90
+	void		(*RenderCommand)(int nArgs, char **ppArgs);						// +0x94
+	void		*(*GetHook)(char *pName);										// +0x98
+	void		(*SwapBuffers)();												// +0x9c
+	int			(*GetInfoFlags)();												// +0xa0
+	int			(*GetBufferFormat)();											// +0xa4
+	RSurface	*(*CreateSurface)(int width, int height);						// +0xa8
+	void		(*DeleteSurface)(RSurface *pSurface);							// +0xac
+	void		(*GetSurfaceInfo)(RSurface *pSurface, uint32 *pWidth, uint32 *pHeight, long *pPitch);	// +0xb0
+	void		*(*LockSurface)(RSurface *pSurface);							// +0xb4
+	void		(*UnlockSurface)(RSurface *pSurface);							// +0xb8
+	int			(*OptimizeSurface)(RSurface *pSurface, uint32 transparentColor);	// +0xbc
+	void		(*DeoptimizeSurface)(RSurface *pSurface);						// +0xc0
+	int			(*LockScreen)(int left, int top, int right, int bottom, void **pData, long *pPitch);	// +0xc4
+	void		(*UnlockScreen)();												// +0xc8
+	void		(*BlitToScreen)(BlitRequest *pRequest);							// +0xcc
+	void		(*MakeScreenShot)(const char *pFilename);						// +0xd0
+	void		(*ReadConsoleVariables)();										// +0xd4
+
+	uint32		m_Unknown_d8;												// +0xd8
+	SharedTexture *m_pEnvMapTexture;										// +0xdc
+	uint32		m_GlobalPans[10];											// +0xe0 (2 x 20 bytes)
+	HINSTANCE	m_hRenderDLL;												// +0x108
+	void		*m_pPaletteList;											// +0x10c
+};
+
+extern RenderStruct *g_pStruct;		// d3d.ren 0x10052cc4, soft.ren 0x1003bb64 (set by RenderDLLSetup)
 
 // DirectDraw objects of the device unit.
 extern LPDIRECTDRAW4		g_pDirectDraw;

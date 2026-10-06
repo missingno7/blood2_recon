@@ -43,12 +43,13 @@ SEEDS = {
         'flags': ['/c', '/nologo', '/MT', '/W3', '/DWIN32', '/DNDEBUG', '/D__forceinline=__inline', '/O2'],
     },
     # The AVP2 renderer (d3d.ren, LT2.2 Talon, DirectDraw7/Direct3D7) as a seed for Blood II's renderers.
-    # Compiled with Blood II's renderer compiler (Intel C/C++ 2.4 -O2 -Qip, docs/toolchain.md) where it
-    # accepts the code (46 of 52 units); the 6 units whose STLport headers its EDG front end rejects fall
-    # back to VC5 SP3 /O2 (deltaclass events are largely compiler-insensitive). DirectX 7 SDK headers
-    # (C:\tools\dx7sdk, docs/toolchain_acquisition_log.md) precede the VC5 tree, whose d3d.h is DX3.
+    # Compiled with Blood II 2.0/2.1's renderer compiler (Intel C/C++ 3.0 P98309 -O2 -Qip, pinned 2026-10,
+    # docs/toolchain.md; the sweep before the pin used ICL 2.4 P98012) where it accepts the code; units
+    # whose STLport headers its EDG front end rejects fall back to VC5 SP3 /O2 (deltaclass events are
+    # largely compiler-insensitive). DirectX 7 SDK headers (C:\tools\dx7sdk,
+    # docs/toolchain_acquisition_log.md) precede the VC5 tree, whose d3d.h is DX3.
     'avp2_d3dren': {
-        'desc': 'AVP2-Reconstructed d3d.ren (LT2.2 Talon renderer, DX7), ICL 2.4 -O2 -Qip (VC5 SP3 fallback)',
+        'desc': 'AVP2-Reconstructed d3d.ren (LT2.2 Talon renderer, DX7), ICL 3.0 P98309 -O2 -Qip (VC5 SP3 fallback)',
         'workspace': {'avp2': 'assets/external/gh_avp2_recon', 'build': 'build/seedpass/util/shim/avp2rel/build'},
         'root': 'build/seedsweep/ws/avp2',
         'srcs': 'src/d3dren/**/*.cpp',
@@ -56,7 +57,7 @@ SEEDS = {
         'include': ['build/seedpass/util/shim/avp2rel/build/proj/LT2/sdk/inc', 'build/seedsweep/ws/avp2/include',
                     'build/seedpass/util/shim/avp2rel/build/proj/LT2/lithshared/*'],
         'dx': 'dx7sdk',
-        'toolchain': 'intel_cc_2.4', 'compiler': 'icl.exe',
+        'toolchain': 'intel_cc_3.0', 'compiler': 'icl.exe',
         'flags': ['/c', '/nologo', '-Qvc5', '/DWIN32', '/DNDEBUG', '/D__forceinline=__inline', '-O2', '-Qip'],
         'fallback': {'toolchain': 'msvc5_sp3', 'compiler': 'cl.exe',
                      'flags': ['/c', '/nologo', '/MT', '/W3', '/DWIN32', '/DNDEBUG', '/D__forceinline=__inline', '/O2']},

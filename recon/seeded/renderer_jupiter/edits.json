@@ -1,0 +1,288 @@
+{
+"3d_ops.cpp": [
+[
+"text",
+[
+"// Blood II reconstruction -- LT1 renderer 3d_ops: the dynamic-light colour added to an object (sprites, models).\n",
+"// d3d.ren 2.1 0x12d40, soft.ren 2.1 0x1000 (ICL 3.0 -O2 -Qip); LithTech SDK 24.2a d3d.ren 0x14200, soft.ren 0x1000\n",
+"// (ICL 2.4 -O2 -Qip). SEEDED unit renderer_jupiter (base Jupiter jsj2008 runtime/render_a/src/sys/d3d/3d_ops.cpp):\n",
+"// d3d_CalcLightAdd is Jupiter's, back-evolved (ours): LT1 types, the AppHeaders VEC_DISTSQR (the binaries compute\n",
+"// the squared distance inline, without Jupiter's DistSqr temporary), the dynamic-light switch tested once before the\n",
+"// loop (no FLAG_ONLYLIGHTWORLD in LT1). Object layout: the verified header offsets (docs/seed_pass/renderer.md A10);\n",
+"// the light radius at +0x128 and the light list globals are ours.\n",
+"#include \"r_slots.h\"\n",
+"#include <math.h>\n"
+]
+],
+[
+"copy",
+0,
+1
+],
+[
+"text",
+[
+"struct LTObject\n",
+"{\n",
+"\tBYTE\t\t\tm_Unknown00[0x28];\n",
+"\tDDWORD\t\t\tm_Flags;\t\t\t// +0x28\n",
+"\tDDWORD\t\t\tm_Unknown2c;\n",
+"\tBYTE\t\t\tm_ColorR, m_ColorG, m_ColorB, m_ColorA;\t// +0x30\n",
+"\tvoid\t\t\t*m_pAttachments;\t// +0x34\n",
+"\tDVector\t\t\tm_Pos;\t\t\t\t// +0x38\n",
+"};\n"
+]
+],
+[
+"copy",
+8,
+9
+],
+[
+"text",
+[
+"struct DynamicLight : public LTObject\n",
+"{\n",
+"\tBYTE\t\t\tm_Unknown44[0x128 - 0x44];\n",
+"\tfloat\t\t\tm_LightRadius;\t\t// +0x128\n",
+"};\n"
+]
+],
+[
+"copy",
+15,
+16
+],
+[
+"text",
+[
+"extern int\t\t\t\tg_CV_DynamicLight;\t\t\t\t// soft.ren 0x10037158 (ours; d3d.ren: bound by the build)\n",
+"extern DDWORD\t\t\tg_nNumObjectDynamicLights;\t\t// soft.ren 0x1003b7d8\n",
+"extern DynamicLight\t\t*g_ObjectDynamicLights[];\t\t// soft.ren 0x1003b7dc\n",
+"\n",
+"void d3d_CalcLightAdd(LTObject *pObject, DVector *pLightAdd)\n"
+]
+],
+[
+"copy",
+17,
+18
+],
+[
+"text",
+[
+"\tDDWORD i;\n"
+]
+],
+[
+"copy",
+19,
+25
+],
+[
+"text",
+[
+"\tif(!g_CV_DynamicLight)\n",
+"\t\treturn;\n",
+"\n"
+]
+],
+[
+"copy",
+25,
+29
+],
+[
+"text",
+[
+"\t\tdistSquared = VEC_DISTSQR(pLight->m_Pos, pObject->m_Pos);\n"
+]
+],
+[
+"copy",
+33,
+43
+],
+[
+"text",
+[
+"\n",
+"\t\t\t// (LT1: a store of the light's flags word back to itself; its source form is not known)\n",
+"\t\t\tpLight->m_Flags = pLight->m_Flags;\n"
+]
+],
+[
+"copy",
+43,
+46
+]
+],
+"3d_ops.h": [
+[
+"copy",
+0,
+7
+],
+[
+"text",
+[
+"// Blood II reconstruction: LT1 (2.0/2.1 d3d.ren) form of the Jupiter tools/shared/engine 3d_ops.h vertex types.\r\n"
+]
+],
+[
+"copy",
+20,
+32
+],
+[
+"copy",
+38,
+53
+],
+[
+"copy",
+54,
+56
+],
+[
+"text",
+[
+"\t\tDVector m_Vec;\r\n"
+]
+],
+[
+"copy",
+103,
+114
+],
+[
+"copy",
+117,
+122
+],
+[
+"text",
+[
+"\r\n"
+]
+]
+],
+"polyclip.h": [
+[
+"copy",
+0,
+8
+],
+[
+"text",
+[
+"int iPrev, iCur;\t// Blood II: signed (jl/jle on the vertex loop)\r\n"
+]
+],
+[
+"copy",
+9,
+58
+]
+],
+"transform.cpp": [
+[
+"text",
+[
+"// Blood II reconstruction -- LT1 renderer object transform setup: d3d_SetupTransformation (quaternion rotation,\r\n",
+"// scale, translation into a DMatrix) and the quaternion-to-matrix routine it calls. d3d.ren 2.1 0xac10/0xad10,\r\n",
+"// soft.ren 2.1 0x95a0/0x1acf0 (ICL 3.0 -O2, no -Qip); LithTech SDK 24.2a d3d.ren 0xc480/0xc580, soft.ren\r\n",
+"// 0x9730/0x19cb0 (ICL 2.4 -O2). SEEDED unit renderer_xform (base Jupiter jsj2008): the bodies are Jupiter's\r\n",
+"// runtime/render_a d3d_SetupTransformation (an inline in 3d_ops.h there) and sdk/inc/ltquatbase.cpp quat_ConvertToMatrix,\r\n",
+"// back-evolved (ours): plain functions with LT1 types (DVector/DMatrix of the released AppHeaders, no const). In LT1\r\n",
+"// the quaternion routine is a plain function of this unit, defined before its caller and not inlined: d3d.ren keeps it\r\n",
+"// directly before d3d_SetupTransformation, both builds call it, and -Qip (dual stack/register entry) breaks it. The\r\n",
+"// file name is ours; the d3d.ren neighbours (0xaaf0..0xae40) are not reconstructed yet. soft.ren has the two in\r\n",
+"// different units (separate constant pools, not adjacent): XFORM_PART 1 = the quaternion routine only, 2 = the\r\n",
+"// transform setup only (manifest objects transform_q / transform_s).\r\n",
+"#include <windows.h>\r\n",
+"#include \"basetypes_de.h\"\r\n"
+]
+],
+[
+"copy",
+0,
+1
+],
+[
+"text",
+[
+"#if XFORM_PART != 2\r\n",
+"void quat_ConvertToMatrix(float *pQuat, float mat[4][4])\r\n"
+]
+],
+[
+"copy",
+16,
+18,
+"sdk/inc/ltquatbase.cpp"
+],
+[
+"copy",
+3,
+4
+],
+[
+"copy",
+6,
+7
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+21,
+66,
+"sdk/inc/ltquatbase.cpp"
+],
+[
+"text",
+[
+"\r\n",
+"#else\r\n",
+"void quat_ConvertToMatrix(float *pQuat, float mat[4][4]);\r\n"
+]
+],
+[
+"copy",
+9,
+11
+],
+[
+"text",
+[
+"#if XFORM_PART != 1\r\n"
+]
+],
+[
+"copy",
+16,
+18
+],
+[
+"text",
+[
+"void d3d_SetupTransformation(DVector *pPos, float *pRotation, DVector *pScale, DMatrix *pMat)\r\n"
+]
+],
+[
+"copy",
+126,
+157
+],
+[
+"copy",
+158,
+159
+]
+]
+}

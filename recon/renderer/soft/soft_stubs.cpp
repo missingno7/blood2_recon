@@ -17,3 +17,16 @@ void d3d_DestroyTiles(RSurface *pRSurf)
 void d3d_ReadExtraConsoleVariables()
 {
 }
+
+// soft.ren 0x142a0 (xor eax,eax; ret): the RenderStruct slot OptimizeSurface (+0xbc) points to the same code as
+// GetInfoFlags (soft_device.cpp; identical-code folding of two functions that return 0; the software renderer has no
+// optimized surfaces).
+int d3d_OptimizeSurface(RSurface *pSurface, uint32 transparentColor)
+{
+	return 0;
+}
+
+// soft.ren 0x27c00 (the folded empty function above) is also the DeoptimizeSurface slot (+0xc0).
+void d3d_DeoptimizeSurface(RSurface *pSurface)
+{
+}

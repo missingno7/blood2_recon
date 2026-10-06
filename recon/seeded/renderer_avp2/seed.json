@@ -1,0 +1,22 @@
+{
+ "name": "renderer_avp2",
+ "base_repo": "assets/external/gh_avp2_recon",
+ "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+ "files": {
+  "common_init.cpp": {
+   "base": "src/d3dren/sys/d3d/common_init.cpp",
+   "base_sha256": "af00f7a8550c2b911c497d6c340d5ae41012e8d5b0c7a0abb0655305103b8d52",
+   "sha256": "7d79d2ac1f22da9314017cd8c1e70542c6786e55f0e0ced40f31ac63cf42fbe6"
+  },
+  "d3d_draw.cpp": {
+   "base": "src/d3dren/sys/d3d/d3d_draw.cpp",
+   "base_sha256": "981383c266d4cf2f429ce41d77075fc8d350c653718940324fb6accd3b866eaf",
+   "sha256": "463b0d745b299c6df09586c68f4a937f9ea7134fe4fb71bf2d559ef2267f27bb"
+  },
+  "d3d_optimizedsurface.cpp": {
+   "base": "src/d3dren/sys/d3d/d3d_optimizedsurface.cpp",
+   "base_sha256": "f536de9857fe3a88900743661b73428902ab702c6fa492e4417e876c68670091",
+   "sha256": "135d550c79c744c661870e229d39331f6a6c2edffdc4b49343cf48ddb80c912b"
+  }
+ }
+}

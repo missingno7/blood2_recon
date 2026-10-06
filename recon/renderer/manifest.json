@@ -49,9 +49,235 @@
   }
  },
  "include_dirs": [
-  "recon/renderer/include"
+  "recon/renderer/include",
+  "assets/blood2src/AppHeaders"
  ],
  "translation_units": [
+  {
+   "source": "d3d_clip.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ClipNear": "0x40a0",
+     "ClipLeft": "0x4350",
+     "ClipTop": "0x4610",
+     "ClipRight": "0x48c0",
+     "ClipBottom": "0x4b70",
+     "ClipFar": "0x4e30"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ClipNear": "0x97b0",
+     "ClipLeft": "0x9a80",
+     "ClipTop": "0x9d50",
+     "ClipRight": "0xa010",
+     "ClipBottom": "0xa2d0",
+     "ClipFar": "0xa5a0"
+    }
+   },
+   "seeded": "renderer_jupiter"
+  },
+  {
+   "source": "3d_ops.cpp",
+   "seeded": "renderer_jupiter",
+   "modules": [
+    "d3d.ren",
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
+   ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O2 -Qip",
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip"
+   },
+   "functions": {
+    "d3d.ren": {
+     "d3d_CalcLightAdd": "0x12d40"
+    },
+    "soft.ren": {
+     "d3d_CalcLightAdd": "0x1000"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_CalcLightAdd": "0x14200"
+    },
+    "soft.ren@sdk24.2a": {
+     "d3d_CalcLightAdd": "0x1000"
+    }
+   }
+  },
+  {
+   "source": "recon/renderer/common/setupmodel.cpp",
+   "modules": [
+    "d3d.ren",
+    "soft.ren"
+   ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O2 -Qip"
+   },
+   "functions": {
+    "d3d.ren": {
+     "d3d_GetSphereClipFlags": "0x2a1c0"
+    },
+    "soft.ren": {
+     "d3d_GetSphereClipFlags": "0x1ac70"
+    }
+   }
+  },
+  {
+   "source": "drawmodel.cpp",
+   "seeded": "renderer_jupiter",
+   "modules": [
+    "d3d.ren",
+    "soft.ren"
+   ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O2 -Qip",
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd"
+   },
+   "functions": {
+    "d3d.ren": {
+     "d3d_TransformModelVert": "0x10c50",
+     "d3d_ResetModelWarble": "0x10cd0",
+     "d3d_TransformModelVertWarble": "0x10d10"
+    },
+    "soft.ren": {
+     "d3d_TransformModelVert": "0xf190",
+     "d3d_ResetModelWarble": "0xf210",
+     "d3d_TransformModelVertWarble": "0xf230"
+    }
+   }
+  },
+  {
+   "source": "drawsprite.cpp",
+   "seeded": "renderer_jupiter",
+   "modules": [
+    "d3d.ren",
+    "soft.ren"
+   ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O2 -Qip"
+   },
+   "functions": {
+    "d3d.ren": {
+     "d3d_TransformSpriteVerts": "0x2cbd0"
+    },
+    "soft.ren": {
+     "d3d_TransformSpriteVerts": "0x1ae20"
+    }
+   }
+  },
+  {
+   "source": "transform.cpp",
+   "seeded": "renderer_jupiter",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O2",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O2"
+   },
+   "functions": {
+    "d3d.ren": {
+     "quat_ConvertToMatrix": "0xac10",
+     "d3d_SetupTransformation": "0xad10"
+    },
+    "d3d.ren@sdk24.2a": {
+     "quat_ConvertToMatrix": "0xc480",
+     "d3d_SetupTransformation": "0xc580"
+    }
+   }
+  },
+  {
+   "source": "transform.cpp",
+   "seeded": "renderer_jupiter",
+   "object": "transform_q",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2"
+   },
+   "defines": {
+    "soft.ren": [
+     "XFORM_PART=1"
+    ],
+    "soft.ren@sdk24.2a": [
+     "XFORM_PART=1"
+    ]
+   },
+   "functions": {
+    "soft.ren": {
+     "quat_ConvertToMatrix": "0x95a0"
+    },
+    "soft.ren@sdk24.2a": {
+     "quat_ConvertToMatrix": "0x9730"
+    }
+   }
+  },
+  {
+   "source": "transform.cpp",
+   "seeded": "renderer_jupiter",
+   "object": "transform_s",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2"
+   },
+   "defines": {
+    "soft.ren": [
+     "XFORM_PART=2"
+    ],
+    "soft.ren@sdk24.2a": [
+     "XFORM_PART=2"
+    ]
+   },
+   "functions": {
+    "soft.ren": {
+     "d3d_SetupTransformation": "0x1acf0"
+    },
+    "soft.ren@sdk24.2a": {
+     "d3d_SetupTransformation": "0x19cb0"
+    }
+   }
+  },
+  {
+   "source": "d3d_optimizedsurface.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
+   },
+   "functions": {
+    "d3d.ren": {
+     "d3d_DestroyTiles": "0x1ded0",
+     "d3d_DeoptimizeSurface": "0x1e320",
+     "d3d_StartOptimized2D": "0x1e7f0",
+     "d3d_EndOptimized2D": "0x1e8c0",
+     "d3d_IsInOptimized2D": "0x1e980"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_DestroyTiles": "0x1c9a0",
+     "d3d_DeoptimizeSurface": "0x1ce50",
+     "d3d_StartOptimized2D": "0x1d330",
+     "d3d_EndOptimized2D": "0x1d410",
+     "d3d_IsInOptimized2D": "0x1d4d0"
+    }
+   },
+   "seeded": "renderer_avp2"
+  },
   {
    "source": "d3d_surface.cpp",
    "modules": [
@@ -125,6 +351,156 @@
    "seeded": "renderer_surface"
   },
   {
+   "source": "common_init.cpp",
+   "modules": [
+    "d3d.ren",
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
+   ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd",
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd"
+   },
+   "functions": {
+    "d3d.ren": {
+     "d3d_FreeDeviceList": "0x159d0",
+     "d3d_IsNullRenderOn": "0x15a20",
+     "d3d_ListDevices": "0x15a60",
+     "d3d_GetHook": "0x15aa0",
+     "d3d_FreeDDraw": "0x15af0",
+     "d3d_Term": "0x15be0",
+     "d3d_GetSurfaceFormat": "0x15c30",
+     "d3d_EnumModesCallback": "0x15d10",
+     "GetSupportedModes": "0x15db0",
+     "FreeModeList": "0x15ea0",
+     "RenderDLLSetup": "0x15ed0",
+     "d3d_Init": "0x16010"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_FreeDeviceList": "0x16f00",
+     "d3d_IsNullRenderOn": "0x16f50",
+     "d3d_ListDevices": "0x16f90",
+     "d3d_GetHook": "0x16fe0",
+     "d3d_FreeDDraw": "0x17030",
+     "d3d_Term": "0x17130",
+     "d3d_GetSurfaceFormat": "0x17180",
+     "d3d_EnumModesCallback": "0x17250",
+     "GetSupportedModes": "0x172f0",
+     "FreeModeList": "0x173f0",
+     "RenderDLLSetup": "0x17420",
+     "d3d_Init": "0x17560"
+    },
+    "soft.ren": {
+     "d3d_FreeDeviceList": "0x3ee0",
+     "d3d_IsNullRenderOn": "0x3f30",
+     "d3d_GetHook": "0x3f70",
+     "d3d_FreeDDraw": "0x4000",
+     "d3d_Term": "0x4110",
+     "d3d_EnumModesCallback": "0x4240",
+     "GetSupportedModes": "0x42f0",
+     "FreeModeList": "0x4410",
+     "RenderDLLSetup": "0x4440",
+     "d3d_GetSurfaceFormat": "0x4160",
+     "d3d_Init": "0x4580"
+    },
+    "soft.ren@sdk24.2a": {
+     "d3d_FreeDeviceList": "0x3e80",
+     "d3d_IsNullRenderOn": "0x3ed0",
+     "d3d_GetHook": "0x3f10",
+     "d3d_FreeDDraw": "0x3fa0",
+     "d3d_Term": "0x40c0",
+     "d3d_EnumModesCallback": "0x4200",
+     "GetSupportedModes": "0x42b0",
+     "FreeModeList": "0x43e0",
+     "RenderDLLSetup": "0x4410",
+     "d3d_GetSurfaceFormat": "0x4110",
+     "d3d_Init": "0x4550"
+    }
+   },
+   "not_linked": {
+    "soft.ren": [
+     "d3d_ListDevices"
+    ],
+    "soft.ren@sdk24.2a": [
+     "d3d_ListDevices"
+    ]
+   },
+   "seeded": "renderer_avp2"
+  },
+  {
+   "source": "d3d_draw.cpp",
+   "seeded": "renderer_avp2",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_Clear": "0x19650",
+     "d3d_ConvertMatrix": "0x197d0",
+     "d3d_SetD3DTransformStates": "0x198a0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_Clear": "0x18f70",
+     "d3d_ConvertMatrix": "0x190f0",
+     "d3d_SetD3DTransformStates": "0x191c0"
+    }
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_init.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   },
+   "functions": {
+    "d3d.ren": {
+     "d3d_DeleteContext": "0x1cea0",
+     "d3d_FreeDevice": "0x1ced0",
+     "d3d_TermDevice": "0x1cf90",
+     "d3d_RenderCommand": "0x1cfb0",
+     "d3d_GetInfoFlags": "0x1d0d0",
+     "d3d_Start3D": "0x1d0e0",
+     "d3d_End3D": "0x1d120",
+     "d3d_IsIn3D": "0x1d160",
+     "d3d_SetSoftSky": "0x1d170",
+     "d3d_InitFrameStuff": "0x1d180",
+     "d3d_CreateContext": "0x1d1a0",
+     "d3d_EnumAttachedSurfacesCallback": "0x1c9c0",
+     "d3d_SetDefaultRenderStates": "0x1c9e0",
+     "d3d_EnumZBufferFormatsCallback": "0x1cca0",
+     "d3d_IsConsoleVarString": "0x1cd10",
+     "d3d_CheckSpecialCards": "0x1cd60"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_DeleteContext": "0x1b970",
+     "d3d_FreeDevice": "0x1b9a0",
+     "d3d_TermDevice": "0x1ba60",
+     "d3d_RenderCommand": "0x1ba80",
+     "d3d_GetInfoFlags": "0x1bba0",
+     "d3d_Start3D": "0x1bbb0",
+     "d3d_End3D": "0x1bbf0",
+     "d3d_IsIn3D": "0x1bc30",
+     "d3d_SetSoftSky": "0x36360",
+     "d3d_InitFrameStuff": "0x1bc40",
+     "d3d_CreateContext": "0x1bc60",
+     "d3d_EnumAttachedSurfacesCallback": "0x1b4d0",
+     "d3d_SetDefaultRenderStates": "0x1b4e0",
+     "d3d_EnumZBufferFormatsCallback": "0x1b780",
+     "d3d_IsConsoleVarString": "0x1b7f0",
+     "d3d_CheckSpecialCards": "0x1b840"
+    }
+   }
+  },
+  {
    "source": "recon/renderer/common/common_stuff.cpp",
    "modules": [
     "d3d.ren",
@@ -188,6 +564,148 @@
    }
   },
   {
+   "source": "counter.cpp",
+   "seeded": "engine_avp2",
+   "include_dirs": [
+    "recon/engine/DE/win"
+   ],
+   "modules": [
+    "d3d.ren",
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
+   ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
+   },
+   "functions": {
+    "d3d.ren": {
+     "cnt_StartCounter": "0x16680",
+     "cnt_EndCounter": "0x16690",
+     "??0Counter@@QAE@K@Z": "0x166a0",
+     "?EndMicro@Counter@@QAEKXZ": "0x166d0"
+    },
+    "soft.ren": {
+     "cnt_StartCounter": "0x4e10",
+     "cnt_EndCounter": "0x4e30",
+     "??0Counter@@QAE@K@Z": "0x4e40",
+     "?EndMicro@Counter@@QAEKXZ": "0x4e80"
+    },
+    "d3d.ren@sdk24.2a": {
+     "cnt_StartCounter": "0x17c60",
+     "cnt_EndCounter": "0x17c80",
+     "??0Counter@@QAE@K@Z": "0x17c90",
+     "?EndMicro@Counter@@QAEKXZ": "0x17cc0"
+    },
+    "soft.ren@sdk24.2a": {
+     "cnt_StartCounter": "0x4e10",
+     "cnt_EndCounter": "0x4e30",
+     "??0Counter@@QAE@K@Z": "0x4e40",
+     "?EndMicro@Counter@@QAEKXZ": "0x4e80"
+    }
+   },
+   "not_linked": {
+    "d3d.ren": [
+     "?StartMS@Counter@@QAEXXZ",
+     "?EndMS@Counter@@QAEKXZ",
+     "?CountMS@Counter@@QAEKXZ",
+     "?StartMicro@Counter@@QAEXXZ",
+     "?CountMicro@Counter@@QAEKXZ"
+    ],
+    "soft.ren": [
+     "?StartMS@Counter@@QAEXXZ",
+     "?EndMS@Counter@@QAEKXZ",
+     "?CountMS@Counter@@QAEKXZ",
+     "?StartMicro@Counter@@QAEXXZ",
+     "?CountMicro@Counter@@QAEKXZ"
+    ],
+    "d3d.ren@sdk24.2a": [
+     "?StartMS@Counter@@QAEXXZ",
+     "?EndMS@Counter@@QAEKXZ",
+     "?CountMS@Counter@@QAEKXZ",
+     "?StartMicro@Counter@@QAEXXZ",
+     "?CountMicro@Counter@@QAEKXZ"
+    ],
+    "soft.ren@sdk24.2a": [
+     "?StartMS@Counter@@QAEXXZ",
+     "?EndMS@Counter@@QAEKXZ",
+     "?CountMS@Counter@@QAEKXZ",
+     "?StartMicro@Counter@@QAEXXZ",
+     "?CountMicro@Counter@@QAEKXZ"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/soft/soft_draw.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "d3d_BlitToScreen3D": "0x23ea0",
+     "d3d_Clear": "0x24000",
+     "d3d_InitFrameStuff": "0x240b0"
+    },
+    "soft.ren@sdk24.2a": {
+     "d3d_BlitToScreen3D": "0x20710",
+     "d3d_Clear": "0x20860",
+     "d3d_InitFrameStuff": "0x20910"
+    }
+   }
+  },
+  {
+   "source": "recon/renderer/soft/soft_device.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "d3d_DeleteContext": "0x14280",
+     "d3d_GetInfoFlags": "0x142a0",
+     "d3d_Start3D": "0x142b0",
+     "d3d_End3D": "0x142e0",
+     "d3d_IsIn3D": "0x14310",
+     "d3d_StartOptimized2D": "0x14320",
+     "d3d_EndOptimized2D": "0x14330",
+     "d3d_IsInOptimized2D": "0x14340",
+     "d3d_SetSoftSky": "0x14350"
+    },
+    "soft.ren@sdk24.2a": {
+     "d3d_DeleteContext": "0x147b0",
+     "d3d_GetInfoFlags": "0x14870",
+     "d3d_Start3D": "0x147d0",
+     "d3d_End3D": "0x14800",
+     "d3d_IsIn3D": "0x14830",
+     "d3d_StartOptimized2D": "0x14840",
+     "d3d_EndOptimized2D": "0x14850",
+     "d3d_IsInOptimized2D": "0x14860",
+     "d3d_SetSoftSky": "0x14880"
+    }
+   }
+  },
+  {
+   "source": "recon/renderer/soft/soft_texture.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "d3d_FreeTextureData": "0x255c0",
+     "d3d_UnbindTexture": "0x25620",
+     "d3d_QueryDeletePalette": "0x25640"
+    },
+    "soft.ren@sdk24.2a": {
+     "d3d_FreeTextureData": "0x21e20",
+     "d3d_UnbindTexture": "0x21e80",
+     "d3d_QueryDeletePalette": "0x21ea0"
+    }
+   }
+  },
+  {
    "source": "recon/renderer/soft/soft_stubs.cpp",
    "modules": [
     "soft.ren",
@@ -197,13 +715,160 @@
     "soft.ren": {
      "d3d_RenderCommand": "0x27c00",
      "d3d_DestroyTiles": "0x27c00",
-     "d3d_ReadExtraConsoleVariables": "0x27c00"
+     "d3d_ReadExtraConsoleVariables": "0x27c00",
+     "d3d_OptimizeSurface": "0x142a0",
+     "d3d_DeoptimizeSurface": "0x27c00"
     },
     "soft.ren@sdk24.2a": {
      "d3d_RenderCommand": "0x24120",
      "d3d_DestroyTiles": "0x24120",
-     "d3d_ReadExtraConsoleVariables": "0x24120"
+     "d3d_ReadExtraConsoleVariables": "0x24120",
+     "d3d_OptimizeSurface": "0x14870",
+     "d3d_DeoptimizeSurface": "0x24120"
     }
+   }
+  },
+  {
+   "source": "recon/renderer/common/appheaders_inl.cpp",
+   "object": "appheaders_inl_plain",
+   "modules": [
+    "d3d.ren",
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
+   ],
+   "defines": {
+    "d3d.ren": [
+     "INL_SET_PLAIN"
+    ],
+    "soft.ren": [
+     "INL_SET_PLAIN",
+     "INL_SOFT"
+    ],
+    "d3d.ren@sdk24.2a": [
+     "INL_SET_PLAIN"
+    ],
+    "soft.ren@sdk24.2a": [
+     "INL_SET_PLAIN",
+     "INL_SOFT"
+    ]
+   },
+   "functions": {
+    "d3d.ren": {
+     "Mat_Identity": "0x2a180",
+     "MatMul": "0xfb60",
+     "MatVMul": "0x2e460",
+     "MatVMul_3x3": "0xfd80",
+     "dl_Insert": "0x8f00"
+    },
+    "soft.ren": {
+     "Mat_Identity": "0x1ac30",
+     "MatMul": "0x13d0",
+     "MatVMul": "0x1dbf0",
+     "MatVMul_3x3": "0xe2a0",
+     "MatVMul_InPlace_3x3": "0xeb50"
+    },
+    "d3d.ren@sdk24.2a": {
+     "Mat_Identity": "0x281d0",
+     "MatMul": "0xfae0",
+     "MatVMul": "0x2a960",
+     "MatVMul_3x3": "0xfde0",
+     "dl_Insert": "0xb730"
+    },
+    "soft.ren@sdk24.2a": {
+     "Mat_Identity": "0x19c70",
+     "MatMul": "0x1450"
+    }
+   },
+   "not_linked": {
+    "soft.ren@sdk24.2a": [
+     "MatVMul",
+     "MatVMul_3x3",
+     "MatVMul_InPlace_3x3"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/common/appheaders_inl.cpp",
+   "object": "appheaders_inl_h",
+   "modules": [
+    "d3d.ren",
+    "soft.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "defines": {
+    "d3d.ren": [
+     "INL_SET_H"
+    ],
+    "soft.ren": [
+     "INL_SET_H"
+    ],
+    "d3d.ren@sdk24.2a": [
+     "INL_SET_H"
+    ]
+   },
+   "functions": {
+    "d3d.ren": {
+     "MatVMul_H": "0x1b940"
+    },
+    "soft.ren": {
+     "MatVMul_H": "0x14700"
+    },
+    "d3d.ren@sdk24.2a": {
+     "MatVMul_H": "0xfd40"
+    }
+   }
+  },
+  {
+   "source": "recon/renderer/common/appheaders_inl.cpp",
+   "object": "appheaders_inl_ih",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "defines": {
+    "d3d.ren": [
+     "INL_SET_IH"
+    ],
+    "d3d.ren@sdk24.2a": [
+     "INL_SET_IH"
+    ]
+   },
+   "functions": {
+    "d3d.ren": {
+     "MatVMul_InPlace_H": "0x26080"
+    },
+    "d3d.ren@sdk24.2a": {
+     "MatVMul_InPlace_H": "0x23ef0"
+    }
+   }
+  },
+  {
+   "source": "recon/renderer/common/appheaders_inl_o1.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
+   },
+   "functions": {
+    "d3d.ren": {
+     "MatVMul_InPlace_3x3": "0x105f0",
+     "sb_Allocate": "0x8ec0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "MatVMul_InPlace_3x3": "0x106a0"
+    }
+   },
+   "include_dirs": [
+    "assets/blood2src/Misc"
+   ],
+   "not_linked": {
+    "d3d.ren@sdk24.2a": [
+     "sb_Allocate"
+    ]
    }
   }
  ]
