@@ -76,6 +76,15 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   code does not distinguish 6.0 vs 6.1 headers so far (identical results). **[OPEN]** confirm with
   the engine modules once relevant.
 
+### Renderers: probably not MSVC (measured 2026-10)
+- **[EVIDENCE]** Idiom counts over whole code sections: `add esp, -N` d3d.ren 411, soft.ren 153 vs
+  Client.exe 2, Server.dll 0, Object.lto 0 (known VC5); stack-argument stores `mov dword ptr [esp+N]`
+  d3d.ren 3,364 vs 3,622 pushes (Server.dll: 0 vs 8,820). VC5 does not emit `add esp, -N`.
+- **[EVIDENCE]** Their Rich headers contain only Unmarked objects + Linker510 7287 + Cvtres 1668: a
+  compiler without `@comp.id`, linked with the same Microsoft linker.
+- **[HYPOTHESIS]** the Intel C/C++ Compiler (VC5 plug-in, 2.4/3.0 era), known for these idioms.
+  Renderer matching would need it; added to the toolchain hunt. The engine/game modules remain VC5.
+
 ### Rich-header semantics (measured)
 - **[EVIDENCE]** The `Linker510` entry is not "the linker" in general: it is the linker-generated
   export object and appears exactly when a module has exports (test: same object linked by SP3 link

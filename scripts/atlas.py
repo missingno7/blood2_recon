@@ -87,6 +87,24 @@ def sibling_symbol_inputs():
     return out
 
 
+def seed_name_inputs():
+    """analysis/seed_pass/*.json 'named_functions': names from verified seed passes (e.g. the renderer
+    ABI, class STRUCTURAL_ABI) with their own evidence class, confidence and signature."""
+    import glob
+    out = {}
+    for p in glob.glob(os.path.join(ROOT, 'analysis', 'seed_pass', '*.json')):
+        try:
+            d = json.load(open(p))
+        except ValueError:
+            continue
+        for n in d.get('named_functions', []) if isinstance(d, dict) else []:
+            try:
+                out.setdefault((n['module'], int(n['rva'], 16)), []).append(n)
+            except (KeyError, ValueError, TypeError):
+                pass
+    return out
+
+
 def near_inputs():
     import glob
     near = collections.defaultdict(list)
@@ -103,6 +121,7 @@ def engine_rows():
     errnames, recon = side_inputs()
     near = near_inputs()
     sibsym = sibling_symbol_inputs()
+    seednames = seed_name_inputs()
     rows = []
     for f in d['functions']:
         if f['module'] == 'DE_Msg.dll' and f['state'] == 'THIRD_PARTY_EXTERNAL':
@@ -129,6 +148,13 @@ def engine_rows():
             else:
                 name_conflict = 'RETURN_ERROR prints several names: %s' % sorted(en)
         rc = recon.get((f['module'], int(f['rva'], 16)))
+        sn_list = seednames.get((f['module'], int(f['rva'], 16))) or []
+        sn_best = next((x for x in sorted(sn_list, key=lambda x: {'high': 0, 'medium': 1, 'low': 2}.get(x.get('confidence'), 3))), None)
+        if sn_best and not (best and conf_ok(best.get('confidence'))) and conf_ok(sn_best.get('confidence')):
+            best = {'name': sn_best['name'], 'source': sn_best.get('evidence_class', 'seed_pass'),
+                    'confidence': sn_best.get('confidence'), 'original_symbol': False}
+        if sn_best and sn_best.get('signature') and conf_ok(sn_best.get('confidence')):
+            layout = True
         ss_list = sibsym.get((f['module'], int(f['rva'], 16))) or []
         ss_best = next((x for x in sorted(ss_list, key=lambda x: {'high': 0, 'medium': 1, 'low': 2}.get(x.get('confidence'), 3))), None)
         if ss_best and not (best and conf_ok(best.get('confidence'))) and conf_ok(ss_best.get('confidence')):
@@ -172,6 +198,7 @@ def engine_rows():
             'name_conflict': name_conflict,
             'near_siblings': near.get((f['module'], int(f['rva'], 16)), []),
             'sibling_symbol': ss_best,
+            'seed_name': {k: sn_best.get(k) for k in ('name', 'evidence_class', 'confidence', 'signature', 'slot')} if sn_best else None,
             'primary_seed': primary_seed(cls, depth, dbg, ss),
         })
     return rows
@@ -226,7 +253,8 @@ def main():
         ('original symbol recovered (Blood II itself)', lambda r: r['name_is_original_symbol']),
         ('sibling symbol, Shogo Linux (>= medium)', lambda r: bool(r.get('sibling_symbol')) and conf_ok(r['sibling_symbol'].get('confidence'))),
         ('sibling symbol (any)', lambda r: bool(r.get('sibling_symbol'))),
-        ('type/signature known (interface slot)', lambda r: r['layout_known']),
+        ('type/signature known (interface slot / verified ABI)', lambda r: r['layout_known']),
+        ('named via verified seed pass (e.g. renderer ABI, >= medium)', lambda r: bool(r.get('seed_name')) and conf_ok(r['seed_name'].get('confidence'))),
         ('translation unit recovered (>= medium)', lambda r: conf_ok(r['tu_confidence'])),
         ('translation unit recovered (any)', lambda r: bool(r['tu'])),
         ('strict reconstructed', lambda r: r['status'] in ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')),
