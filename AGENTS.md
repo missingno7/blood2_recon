@@ -51,6 +51,10 @@ through promote.py), `assets/**`, `build/seeded/**` (another agent's work-in-pro
    `{"tu": "managers:S_Net.cpp", "edits": [{"file": "build/seeded/managers/S_Net.cpp",
      "base_sha256": "<context --body file_sha256 / private_files>", "old": "...", "new": "..."}]}`
    Only the TU text and headers included by no other TU may be edited.
+   Start from the canonical body (`context.py --body`) and change only what the hypothesis needs: in
+   seeded files every reformatted line turns a copy range into our own text (licence hygiene and
+   provenance get worse for no codegen gain). If the canonical body is already right and only the
+   location is unproven (CONTENT_EQUIVALENT_AMBIGUOUS), promote the canonical body text with `--rva`.
 4. `python scripts/agent/search.py FUNC candidates/<you>/a.cpp candidates/<you>/b.cpp --meta round.json`
    (`--patch` for JSON patches; `--rva Client.exe=0x...` to try an expected RVA). One call = one
    reasoning round with as many variants as useful; `--meta` records round/parent/family/description/
