@@ -78,6 +78,29 @@ class Image:
         return out
 
 
+def normalized(img):
+    """File bytes with build-time-only fields zeroed: COFF TimeDateStamp, CheckSum, export/resource/
+    debug directory TimeDateStamps. Equality of normalized bytes == 'identical except timestamps'."""
+    b = bytearray(img.data)
+    pe = img.pe
+    def zero(off, n=4):
+        b[off:off + n] = b'\0' * n
+    zero(pe.FILE_HEADER.get_field_absolute_offset('TimeDateStamp'))
+    zero(pe.OPTIONAL_HEADER.get_field_absolute_offset('CheckSum'))
+    if hasattr(pe, 'DIRECTORY_ENTRY_EXPORT'):
+        zero(pe.DIRECTORY_ENTRY_EXPORT.struct.get_field_absolute_offset('TimeDateStamp'))
+    def rdir(d):
+        zero(d.struct.get_field_absolute_offset('TimeDateStamp'))
+        for e in d.entries:
+            if hasattr(e, 'directory'):
+                rdir(e.directory)
+    if hasattr(pe, 'DIRECTORY_ENTRY_RESOURCE'):
+        rdir(pe.DIRECTORY_ENTRY_RESOURCE)
+    for d in getattr(pe, 'DIRECTORY_ENTRY_DEBUG', []):
+        zero(d.struct.get_field_absolute_offset('TimeDateStamp'))
+    return bytes(b)
+
+
 def mask_range(img, rva, size, md):
     """Bytes of [rva, rva+size) with relocated dwords and external rel32 operands zeroed."""
     b = bytearray(img.get(rva, size))
@@ -140,13 +163,15 @@ def compare_functions(orig, new, mapfile):
         nm = mask_range(new, rva, core, md)
         found = None
         cands = []
-        if o_start <= rva + delta < o_start + o_size:
-            cands.append(rva + delta)
-        k = 0
-        while k < min(K, core) and nm[k] == nb[k]:
-            k += 1
-        if k == K:
-            cands += prefix_index.get(nb[:K], [])[:64]
+        for c in (rva + delta, rva):
+            if o_start <= c < o_start + o_size and c not in cands:
+                cands.append(c)
+        # anchor: first K-byte window of the function that contains no masked byte
+        live = [nm[k] == nb[k] for k in range(core)]
+        for k in range(0, max(core - K, 0) + 1):
+            if all(live[k:k + K]):
+                cands += [p - k for p in prefix_index.get(nb[k:k + K], [])[:64]]
+                break
         for c in cands:
             if c + core <= o_start + o_size and mask_range(orig, c, core, md) == nm:
                 found = c; break
@@ -166,6 +191,12 @@ def main(argv):
     o, n = Image(a.orig), Image(a.new)
     rep = {'orig': a.orig, 'new': a.new}
     rep['whole_file_identical'] = o.data == n.data
+    no, nn = normalized(o), normalized(n)
+    rep['identical_except_timestamps'] = no == nn
+    hs = o.hdr('SizeOfHeaders')
+    rep['header_region_identical'] = no[:hs] == nn[:hs]
+    ro_, rn_ = o.pe.parse_rich_header(), n.pe.parse_rich_header()
+    rep['rich_identical'] = (ro_ or {}).get('values') == (rn_ or {}).get('values')
     rep['header_diffs'] = {f: [o.hdr(f), n.hdr(f)] for f in HDR_FIELDS if o.hdr(f) != n.hdr(f)}
     rep['timestamp'] = [o.hdr('TimeDateStamp'), n.hdr('TimeDateStamp')]
     rep['checksum'] = [o.hdr('CheckSum'), n.hdr('CheckSum')]
@@ -209,7 +240,9 @@ def main(argv):
     if a.json:
         json.dump(rep, open(a.json, 'w'), indent=1)
     # human summary
-    print('orig %s\nnew  %s\nwhole-file identical: %s' % (a.orig, a.new, rep['whole_file_identical']))
+    print('orig %s\nnew  %s\nwhole-file identical: %s | identical except timestamps/checksum: %s | header region: %s | rich: %s' % (
+        a.orig, a.new, rep['whole_file_identical'], rep['identical_except_timestamps'],
+        rep['header_region_identical'], rep['rich_identical']))
     print('header diffs:', rep['header_diffs'] or 'none', '| timestamp differs:', rep['timestamp'][0] != rep['timestamp'][1])
     for k, v in secs.items():
         print('  %-8s %s' % (k, v))

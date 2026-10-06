@@ -15,7 +15,7 @@ Deviations (documented, codegen-neutral): /YX and /FD are dropped so TUs can com
 (auto-PCH and minimal-rebuild info do not affect object code); /Fo, /Fp redirect into build/.
 Outputs go to build/<tc>/<project>/<config>/ ; nothing is written under assets/.
 """
-import argparse, concurrent.futures as cf, os, re, subprocess, sys, time
+import argparse, concurrent.futures as cf, os, re, shutil, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(__file__))
 import dsp as dspmod
@@ -36,15 +36,22 @@ def toolchain_env(tc, dx):
         return _env_cache[key]
     script = os.path.join(ROOT, 'scripts', 'env', tc + '.cmd')
     cmd = 'call "%s" >nul && ' % script
-    if dx:
-        dxs = os.path.join(ROOT, 'scripts', 'env', dx + '.cmd')
-        cmd += 'call "%s" >nul && ' % dxs
-    out = subprocess.run('cmd /d /c "%s set"' % cmd, capture_output=True, text=True, shell=False)
+    base = dict(os.environ)
+    base['B2_DXSDK'] = dx or ''        # env scripts prepend C:\tools\<dx>\{INCLUDE,LIB} when set
+    out = subprocess.run('cmd /d /c "%s set"' % cmd, capture_output=True, text=True, shell=False, env=base)
     if out.returncode:
         raise SystemExit('env script failed: %s\n%s' % (cmd, out.stderr))
     env = dict(line.split('=', 1) for line in out.stdout.splitlines() if '=' in line and not line.startswith('='))
     _env_cache[key] = env
     return env
+
+
+def tool(env, name):
+    """Resolve a tool against the toolchain PATH (subprocess would use the parent PATH)."""
+    p = shutil.which(name, path=env['PATH'])
+    if not p:
+        raise SystemExit('%s not found on toolchain PATH' % name)
+    return p
 
 
 def unq(s):
@@ -54,12 +61,12 @@ def unq(s):
 def compile_tu(src, flags, objdir, cwd, env, pchfile):
     name = os.path.splitext(os.path.basename(src))[0]
     obj = os.path.join(objdir, name + '.obj')
-    args = ['cl']
+    args = [tool(env, 'cl')]
     for f in flags:
         if f in ('/YX', '/FD') or f.startswith('/YX'):
             continue
         if f.startswith(('/Yc', '/Yu')):
-            args += [f, '/Fp' + pchfile]
+            args += [f.replace('"', ''), '/Fp' + pchfile]
             continue
         args.append(unq(f) if not f.startswith('/') else f.replace('"', ''))
     args += ['/Fo' + obj, os.path.relpath(src, cwd)]
@@ -74,6 +81,7 @@ def main(argv):
     ap.add_argument('config')
     ap.add_argument('--tc', default='msvc5_sp3')
     ap.add_argument('--dx', default='dx6sdk')
+    ap.add_argument('--link-tc', default=None, help='toolchain for rc/link (default: same as --tc)')
     ap.add_argument('--src', default=os.path.join(ROOT, 'assets', 'blood2src'),
                     help='source tree root (default: pristine released source)')
     ap.add_argument('--out', default=None)
@@ -84,13 +92,15 @@ def main(argv):
     ap.add_argument('--extra-cflags', default='')
     a = ap.parse_args(argv)
 
+    a.src = os.path.abspath(a.src)
     d = dspmod.Dsp(os.path.join(a.src, PROJECTS[a.project]))
     cfg = d.configs[a.config]
     slug = a.config.replace(' ', '_')
-    out = a.out or os.path.join(ROOT, 'build', a.tc, a.project, slug)
+    out = os.path.abspath(a.out) if a.out else os.path.join(ROOT, 'build', a.tc, a.project, slug)
     objdir = os.path.join(out, 'obj')
     os.makedirs(objdir, exist_ok=True)
     env = dict(toolchain_env(a.tc, a.dx))
+    lenv = dict(toolchain_env(a.link_tc, a.dx)) if a.link_tc else env
     pchfile = os.path.join(objdir, d.name + '.pch')
 
     srcs = d.sources(a.config)
@@ -117,8 +127,9 @@ def main(argv):
             objs.append(os.path.join(objdir, base + '.obj'))
         elif k == 'rc':
             res = os.path.join(objdir, base + '.res')
-            args = ['rc'] + [x.replace('"', '') for x in f] + ['/fo' + res, os.path.relpath(p, d.dir)]
-            r = subprocess.run(args, cwd=d.dir, env=env, capture_output=True, text=True, errors='replace')
+            args = [tool(env, 'rc')] + [x.replace('"', '') for x in f] + ['/fo' + res, os.path.relpath(p, d.dir)]
+            args[0] = tool(lenv, 'rc')
+            r = subprocess.run(args, cwd=d.dir, env=lenv, capture_output=True, text=True, errors='replace')
             log.write('== %s rc=%d\n%s%s\n' % (p, r.returncode, r.stdout, r.stderr))
             if r.returncode: fails.append(p)
             objs.append(res)
@@ -154,7 +165,7 @@ def main(argv):
     with open(rsp, 'w') as g:
         g.write(' '.join(lflags + ['/out:"%s"' % target]) + '\n')
         g.write('\n'.join('"%s"' % o for o in objs) + '\n')
-    r = subprocess.run(['link', '@' + rsp], cwd=d.dir, env=env, capture_output=True, text=True, errors='replace')
+    r = subprocess.run([tool(lenv, 'link'), '@' + rsp], cwd=d.dir, env=lenv, capture_output=True, text=True, errors='replace')
     log.write('== LINK rc=%d\n%s%s\n' % (r.returncode, r.stdout, r.stderr))
     print('link rc=%d -> %s' % (r.returncode, target))
     if r.returncode:
