@@ -222,19 +222,22 @@
 [
 "text",
 [
-"\t\t\tif(!m_Buffer.Append(0))\r\n",
-"\t\t\t\treturn LT_ERROR;\r\n"
+"\t\t\tif(!m_Buffer.Append(0))\r\n"
 ]
 ],
 [
 "copy",
-343,
+342,
 348
+],
+[
+"copy",
+242,
+243
 ],
 [
 "text",
 [
-"\tCMoArray<uint8>\tm_Buffer;\t// 0x04\r\n",
 "\tunsigned long\t\t\tm_Pos;\t\t// 0x10\r\n",
 "\tLTBOOL\t\t\tm_bError;\t// 0x14\r\n"
 ]

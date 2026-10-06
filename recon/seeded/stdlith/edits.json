@@ -1,0 +1,243 @@
+{
+"Helpers.cpp": [
+[
+"text",
+[
+"// Helpers.cpp -- StdLith CHelpers: string and path helpers.\r\n"
+]
+],
+[
+"copy",
+6,
+7
+],
+[
+"text",
+[
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: StdLith Helpers.cpp (1996 file header from the seed); linked into Blood II 2.1\r\n",
+"//   Server.dll from StdLith.lib (0x2bf00..).\r\n",
+"// Seeds: AVP2-Reconstructed lithshared/stdlith/helpers.cpp (Jupiter text) and the released\r\n",
+"//   Misc/StdLith.lib member .\\Release\\Helpers.obj (VC6). Header: released Misc/Helpers.h.\r\n",
+"// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.\r\n",
+"// Ours: nothing beyond the seed text unless noted.\r\n"
+]
+],
+[
+"copy",
+16,
+23
+],
+[
+"text",
+[
+"#include \"Helpers.h\"\r\n",
+"#include \"StdLithDefs.h\"\r\n"
+]
+],
+[
+"copy",
+25,
+27
+],
+[
+"copy",
+29,
+34
+],
+[
+"copy",
+35,
+37
+],
+[
+"text",
+[
+"\tfor( WORD i=0; i < 256; i++ )\t\t\r\n"
+]
+],
+[
+"copy",
+38,
+42
+],
+[
+"copy",
+43,
+76
+],
+[
+"copy",
+77,
+117
+],
+[
+"copy",
+118,
+144
+],
+[
+"copy",
+145,
+188
+]
+],
+"StringHolder.cpp": [
+[
+"text",
+[
+"// StringHolder.cpp -- StdLith CStringHolder: pooled string storage.\r\n"
+]
+],
+[
+"copy",
+5,
+6
+],
+[
+"text",
+[
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: C:\\proj\\StdLith\\StringHolder.cpp (path in the Shogo 2.2 debug server.dll); linked\r\n",
+"//   into Blood II 2.1 Server.dll from StdLith.lib (0x2bda0..).\r\n",
+"// Seeds: AVP2-Reconstructed lithshared/stdlith/stringholder.cpp (Jupiter text, original 1996 file\r\n",
+"//   header) and the released Misc/StdLith.lib member .\\Release\\StringHolder.obj (VC6, 1999-03).\r\n",
+"//   Header: released Misc/StringHolder.h, DynArray.h.\r\n",
+"// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.\r\n",
+"// Ours: nothing beyond the seed text unless noted.\r\n"
+]
+],
+[
+"copy",
+15,
+18
+],
+[
+"text",
+[
+"#include \"StringHolder.h\"\r\n"
+]
+],
+[
+"copy",
+19,
+24
+],
+[
+"copy",
+25,
+37
+],
+[
+"copy",
+38,
+44
+],
+[
+"copy",
+45,
+52
+],
+[
+"copy",
+53,
+60
+],
+[
+"copy",
+61,
+127
+],
+[
+"copy",
+128,
+155
+],
+[
+"copy",
+156,
+171
+]
+],
+"struct_bank.cpp": [
+[
+"text",
+[
+"// struct_bank.cpp -- StdLith StructBank: fixed-size structure allocator (pages + free list).\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: C:\\proj\\StdLith\\struct_bank.cpp (path in the Shogo 2.2 debug server.dll); linked into\r\n",
+"//   Blood II 2.1 Server.dll as a library object (StdLith.lib, 0x2bc70..0x2bd9f).\r\n",
+"// Seeds: the released Blood II Misc/StdLith.lib member .\\Release\\struct_bank.obj (VC6 build of\r\n",
+"//   1999-03-18 -- same functions, dalloc/dfree page allocation) and AVP2-Reconstructed\r\n",
+"//   lithshared/stdlith/struct_bank.cpp (Jupiter text; g_DefAlloc replaced by dalloc/dfree as the VC6\r\n",
+"//   object shows). Header: the released Misc/struct_bank.h.\r\n",
+"// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.\r\n",
+"// Ours: nothing beyond the seed text; comments.\r\n"
+]
+],
+[
+"copy",
+4,
+5
+],
+[
+"text",
+[
+"#include \"StdLithDefs.h\"\r\n"
+]
+],
+[
+"copy",
+7,
+14
+],
+[
+"copy",
+15,
+36
+],
+[
+"copy",
+37,
+82
+],
+[
+"copy",
+83,
+109
+],
+[
+"text",
+[
+"\t\tdfree(pPage);\r\n"
+]
+],
+[
+"copy",
+110,
+120
+],
+[
+"copy",
+121,
+127
+],
+[
+"copy",
+128,
+140
+],
+[
+"text",
+[
+"\tpPage = (StructBankPage*)dalloc((pBank->m_AlignedStructSize*nAllocations) + (sizeof(StructBankPage)-sizeof(unsigned long)));\r\n"
+]
+],
+[
+"copy",
+141,
+197
+]
+]
+}

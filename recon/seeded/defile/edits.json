@@ -273,14 +273,8 @@
 397
 ],
 [
-"text",
-[
-"\tsprintf(fullName, \"%s\\\\%s\", pTree->m_BaseName, pName);\r\n"
-]
-],
-[
 "copy",
-401,
+400,
 403
 ],
 [
@@ -350,14 +344,8 @@
 561
 ],
 [
-"text",
-[
-"\t\t\tsprintf(filter, \"%s\\\\%s\\\\*.*\", pTree->m_BaseName, pDirName);\r\n"
-]
-],
-[
 "copy",
-565,
+564,
 566
 ],
 [
@@ -397,22 +385,26 @@
 "text",
 [
 "\t\t\tif(pFindData->m_Data.name[0] == '.')\r\n",
-"\t\t\t{\r\n",
-"\t\t\t\tcurRet = _findnext(pFindData->m_Handle, &pFindData->m_Data);\r\n",
-"\t\t\t\tcontinue;\r\n",
-"\t\t\t}\r\n"
+"\t\t\t{\r\n"
 ]
 ],
 [
 "copy",
-595,
-596
+576,
+577
 ],
 [
 "text",
 [
-"\t\t\tbreak;\r\n"
+"\t\t\t\tcontinue;\r\n",
+"\t\t\t}\r\n",
+"\r\n"
 ]
+],
+[
+"copy",
+594,
+595
 ],
 [
 "copy",

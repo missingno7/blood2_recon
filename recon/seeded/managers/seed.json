@@ -6,37 +6,42 @@
   "C_Util.cpp": {
    "base": "src/client/cutil.cpp",
    "base_sha256": "28cd5800f1dcc81a2ad6c5bebc07d4a4404f927fc2d5f0be85bd83d43551ed1e",
-   "sha256": "1223ad428a5220d346f4460b1d5210eaf96e3a7cf8163b8096d3f7232da7a934"
+   "sha256": "494e335ce7be6faed3b39c0e59a22511e9df0a7a2cb5e0dc0c769544e8cba046"
   },
   "ClientMgr.cpp": {
    "base": "src/client/clientmgr.cpp",
    "base_sha256": "3b4bf0c194e6e5c9fe0186ac08de590db71f240abd44353e0cce114ff12e92b9",
-   "sha256": "0ec5d703f6bde0bfdcca1d3276916d323d918809333539bc96a2e05e79305f0f"
+   "sha256": "ad7e0b6ad401f945e657b25bcffa9f9029f1d7549a9046acb8fc9c51655f6616"
   },
   "NetMgr.cpp": {
    "base": "src/kernel/net/netmgr.cpp",
    "base_sha256": "85020ad5045ddcfcad51a6f08ea9aeb13558b5559da2299b30973b0753d07a75",
-   "sha256": "c31979d162782c268187d3210ff0224cbc695d7e5089e7507e39ec4501717c25"
+   "sha256": "912b03402c97077173c09ad50457990b417e34afdb494c784782bd8d4b7a2cd6"
+  },
+  "SMoveAbstract.cpp": {
+   "base": "src/server/smoveabstract.cpp",
+   "base_sha256": "326d98a1a8db8eeef4ffac6f706cdeb8ff920b1bbf7ce41fa9672d294979248d",
+   "sha256": "d9c3127e94d634d6078ecc7539878fb69b885f7c80e85f08057e669dac7566c0"
   },
   "S_Net.cpp": {
    "base": "src/server/s_net.cpp",
    "base_sha256": "7433b6e5a3842b17a027004bffe024755613066f4563f091670f6d13b5abab45",
-   "sha256": "8f891bd1b0b79512852e70be773e6fdba5e65d76af3b2f6a408c548b02685974"
+   "sha256": "1989832b5cbc14062316c9133f8f662790061dcd37f4a1e24248b229a93459dd"
   },
-  "S_Object_ids.cpp": {
+  "S_Object.cpp": {
    "base": "src/server/s_object.cpp",
    "base_sha256": "e23ce80906b6aec6f88fde8d0d9f031eb9ff1a5444956f8e9e4f13832784e0e7",
-   "sha256": "9881b38d57096fd4797600dbff86dda90366e89859474985e38fe9e73ac6ef9a"
+   "sha256": "46e3a7606d4dc4a60d960f8da9aaaeb9113aad3898f83e487712f57b90b51586"
   },
   "ServerMgr.cpp": {
    "base": "src/server/servermgr.cpp",
    "base_sha256": "5ad68899bd2bca81bfca58f5dbf938c71ccaa3fcac3c5056fdfbd25998719c60",
-   "sha256": "056eeb94c0f67812b4b730c821ba01be4521ffb2459dbca936018c123baaf49a"
+   "sha256": "94abeaff16e17474944bd83f37a9dfcb021d8d678c052f528c98513739c0ac23"
   },
   "SoundTrack.cpp": {
    "base": "src/server/soundtrack.cpp",
    "base_sha256": "4c150f9d07f688ce2f55b71701f46e999186b77b22ea31a03035fb41d662e99f",
-   "sha256": "5b0a13b097e34c1bb615e58ddd38b5e42e1466298d2cefc500b5a56912bd032f"
+   "sha256": "75635f8170d61a473de6a471df168ddd72bba78d90f2066ebe701bd83545161c"
   },
   "clientmgr_lt1.h": {
    "base": "include/clientmgr.h",
@@ -46,17 +51,22 @@
   "interlink.cpp": {
    "base": "src/server/interlink.cpp",
    "base_sha256": "93398189cc15ce3c495101a942ebe005efbe0d1a7151bd2f6eda3580cac3e6b2",
-   "sha256": "eb2caae7700f9452e208c030c5497976c17576ddc323318c5610960ab1a0124b"
+   "sha256": "3b94b0d420b86846f59c8500e9e34a8549bbfb36d43b8353450df7af57b983c7"
   },
   "netmgr_lt1.h": {
    "base": "include/netmgr.h",
    "base_sha256": "d7dff19b0bcf5f97cc9fb4bc3f91bfc5be4a6e3a61bb3b135bdccc1df396eb58",
-   "sha256": "7cab52137d298712dbdf12777859ae20b2e8d4e94339b248708277dc9d7d50c9"
+   "sha256": "17517408ef780cca8d3d8da58e69cb65884ef2865618116679d2aa994b93613b"
   },
   "s_concommand.cpp": {
    "base": "src/server/s_concommand.cpp",
    "base_sha256": "a9bc221ae766e7ae5a240494ed4761f17a2525be3182a2f0e026ba4cc08b911c",
-   "sha256": "80199405a271e040518e03c8607e0c40efc99f6f6dfba35427e42071cfdc51b9"
+   "sha256": "7d42a3a93684b084f79804ce5611bcf924f096333693f7d3c7811850e6fd992f"
+  },
+  "server_extradata.cpp": {
+   "base": "src/server/server_extradata.cpp",
+   "base_sha256": "7153d81660f14cddffc5869b11413e2f4aa13127d82e718a4e99eae413ec319e",
+   "sha256": "e773a3771c2f829a653e3b0c69cc18c232d91b0cdc8e820334ac79183869326e"
   },
   "server_filemgr.cpp": {
    "base": "src/server/server_filemgr.cpp",
@@ -66,7 +76,12 @@
   "servermgr_lt1.h": {
    "base": "include/servermgr.h",
    "base_sha256": "4aa5ee8133e56d13c07156f1c1ad89ef0b3821c023df59c623f028e84e6818ab",
-   "sha256": "c87de9fa2f877f4e657a0936d68daa28fcb408e1e5450802cd99f018becef81c"
+   "sha256": "b831edf4677900feeff88bf0c416e5949cf3e3a9c0bf37f50904d2c48ec2487a",
+   "extra_bases": {
+    "include/s_object.h": "413c7928e8e9388dfa3737382d95e2585926dc81154dafd6342568d27395444e",
+    "include/soundtrack.h": "f5f4aaada8a5038f7cfecb0f4ab784b3d36b0cd2a27969a35cb0ba4994222d98",
+    "src/server/servermgr.cpp": "5ad68899bd2bca81bfca58f5dbf938c71ccaa3fcac3c5056fdfbd25998719c60"
+   }
   }
  }
 }

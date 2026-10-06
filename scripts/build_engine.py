@@ -25,15 +25,35 @@ def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument('--module', action='append')
     ap.add_argument('--tu', action='append')
+    ap.add_argument('--keep-seeded', action='store_true',
+                    help='work-in-progress: compile build/seeded/<unit> as it is (no re-materialization); '
+                         'store the result with materialize_seeded.py --recreate afterwards')
     a = ap.parse_args(argv)
     man = json.load(open(os.path.join(ROOT, 'recon', 'engine', 'manifest.json')))
     incs = []
-    for d in man['include_dirs']:
-        incs += ['/I', os.path.join(ROOT, d)]
-    status_path = os.path.join(ROOT, 'analysis', 'engine_recon_status.json')
-    status = json.load(open(status_path)) if os.path.exists(status_path) else {}
     rc = 0
     seeded_done = set()
+
+    def materialize(unit):
+        if unit in seeded_done:
+            return True
+        if not (a.keep_seeded and os.path.isdir(os.path.join(ROOT, 'build', 'seeded', unit))):
+            r = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'materialize_seeded.py'), unit],
+                               capture_output=True, text=True)
+            if r.returncode:
+                print('MATERIALIZE FAILED', unit); print(r.stdout[-2000:], r.stderr[-2000:])
+                return False
+        seeded_done.add(unit)
+        return True
+    for d in man['include_dirs']:
+        incs += ['/I', os.path.join(ROOT, d)]
+        # engine-wide headers kept as seeded units: build/seeded/<unit> in include_dirs is materialized
+        # here (recon/seeded/<unit>: pinned seed + our edits)
+        parts = d.replace('\\', '/').split('/')
+        if parts[:2] == ['build', 'seeded'] and len(parts) == 3 and not materialize(parts[2]):
+            return 1
+    status_path = os.path.join(ROOT, 'analysis', 'engine_recon_status.json')
+    status = json.load(open(status_path)) if os.path.exists(status_path) else {}
     for mod, cfg in man['modules'].items():
         if a.module and mod not in a.module:
             continue
@@ -50,22 +70,14 @@ def main(argv):
             tu_incs = list(incs)
             for unit in tu.get('seeded_includes', []):
                 # headers of a seeded unit (e.g. the RezMgr library interface) used by an engine TU
-                if unit not in seeded_done:
-                    r = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'materialize_seeded.py'), unit],
-                                       capture_output=True, text=True)
-                    if r.returncode:
-                        print('MATERIALIZE FAILED', unit); print(r.stdout[-2000:], r.stderr[-2000:]); rc = 1; continue
-                    seeded_done.add(unit)
+                if not materialize(unit):
+                    rc = 1; continue
                 tu_incs = tu_incs + ['/I', os.path.join(ROOT, 'build', 'seeded', unit)]
             if tu.get('seeded'):
                 # source text materialized from a seeded unit (recon/seeded/<unit>: pinned seed + our edits)
                 unit = tu['seeded']
-                if unit not in seeded_done:
-                    r = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'materialize_seeded.py'), unit],
-                                       capture_output=True, text=True)
-                    if r.returncode:
-                        print('MATERIALIZE FAILED', unit); print(r.stdout[-2000:], r.stderr[-2000:]); rc = 1; continue
-                    seeded_done.add(unit)
+                if not materialize(unit):
+                    rc = 1; continue
                 udir = os.path.join(ROOT, 'build', 'seeded', unit)
                 src = os.path.join(udir, tu['source'])
                 tu_incs = ['/I', udir] + tu_incs
@@ -81,8 +93,11 @@ def main(argv):
             defs = []
             for d in tu.get('defines', {}).get(mod, []):
                 defs += ['/D', d]
-            cmd = [tool(env, 'cl')] + cflags.split() + defs + tu_incs + ['/c', '/Fo' + obj, src]
-            r = subprocess.run(cmd, env=env, capture_output=True, text=True, errors='replace')
+            # compiled from the source's directory by base name: the object's .file record then holds
+            # only the file name, so an object does not depend on where its text lives (recon/engine or
+            # a materialized seeded unit) or on the checkout path
+            cmd = [tool(env, 'cl')] + cflags.split() + defs + tu_incs + ['/c', '/Fo' + obj, os.path.basename(src)]
+            r = subprocess.run(cmd, env=env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')
             if r.returncode:
                 print('COMPILE FAILED', tu['source']); print(r.stdout[-2000:]); rc = 1; continue
             objs.append(obj)
@@ -127,6 +142,9 @@ def main(argv):
         for r in res:
             if r['status'] not in ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT', 'NOT_LINKED', 'NOT_LINKED_UNCONFIRMED', 'IGNORED'):
                 print('   %-28s %s %s' % (r['status'], r['func'][:60], '; '.join(r.get('problems', []))[:150]))
+        for r in res:
+            for n in r.get('folded_empty', []):
+                print('   folded empty body accepted in %s: %s' % (r['func'][:40], n[:140]))
         nvt = sum(1 for v in vts if isinstance(v[1], str) and v[2] and all(x[3] for x in v[2]))
         print('   vtables: %d located and fully verified of %d' % (nvt, len(vts)))
         for name, where, rows in vts:

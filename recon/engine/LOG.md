@@ -35,39 +35,47 @@ Byte counts are object COMDAT sizes (Client.exe sizes include /O2 alignment padd
 
 Status as of the last `build_engine.py` run. Bytes = Server.dll object COMDAT sizes.
 
-| TU (recon/engine/...) | original | Server.dll | Client.exe |
+| TU (recon/engine/... or seeded unit) | original | Server.dll | Client.exe |
 |---|---|---|---|
-| DE/win/bindmgr.cpp | C:\proj\DE\winindmgr.cpp | 4 EXACT | 4 EXACT |
-| DE/Shared/classbind.cpp | ours (classbind.cpp) | 8 EXACT (incl. folded empty hook) | 8 EXACT |
-| DE/MiniServ/ClassMgr.cpp | C:\proj\DE\MiniServ\ClassMgr.cpp | 11 EXACT (incl. COMDATs sm_AllocateObjectOfClass, sb_Allocate) | 9 EXACT |
-| DE/win/counter.cpp | ours | 8 EXACT (StartMicro folded into StartMS) | 7 EXACT |
-| DE/Shared/CSBase.cpp | ours | 30 EXACT | 30 EXACT |
-| DE/win/de_memory.cpp | ours (Jupiter: de_memory.cpp) | 7 EXACT, 2 NOT_LINKED | 9 EXACT |
-| seeded dhashtable: dhashtable.cpp (+ DE/Shared/dhashtable.h) | ours (Jupiter: dhashtable.cpp) | 27 EXACT incl. static-init thunks | 27 EXACT |
+| seeded engine_avp2: bindmgr.cpp (+ DE/win/bindmgr.h, winbind.h) | C:\proj\DE\win\bindmgr.cpp | 4 EXACT | 4 EXACT |
+| seeded engine_jupiter: classbind.cpp (+ DE/Shared/classbind.h) | classbind.cpp (ours) | 8 EXACT (incl. folded empty hook) | 8 EXACT |
+| seeded engine_avp2: ClassMgr.cpp | C:\proj\DE\MiniServ\ClassMgr.cpp | 11 EXACT (incl. COMDATs sm_AllocateObjectOfClass, sb_Allocate) | 9 EXACT |
+| seeded engine_avp2: counter.cpp (+ DE/win/counter.h) | counter.cpp (ours) | 8 EXACT (StartMicro folded into StartMS) | 8 EXACT |
+| seeded engine_avp2: CSBase.cpp | CSBase.cpp (ours) | 30 EXACT | 30 EXACT |
+| seeded engine_avp2: de_memory.cpp (+ DE/win/de_memory.h) | de_memory.cpp (Jupiter name) | 7 EXACT, 2 NOT_LINKED | 11 EXACT |
+| seeded dhashtable: dhashtable.cpp (+ dhashtable.h in the unit) | dhashtable.cpp (Jupiter name) | 27 EXACT incl. static-init thunks | 25 EXACT |
 | DE/Shared/dstream.cpp | ours | 2 EXACT (ReadString needs TU context: server_de.h) | 2 EXACT |
 | DE/win/SoundData.cpp | C:\proj\DE\win\SoundData.cpp | 3 EXACT | 3 EXACT |
-| DE/win/stringmgr.cpp | C:\proj\DE\win\stringmgr.cpp | 13 EXACT, 2 NOT_LINKED | 14 EXACT |
-| StdLith/struct_bank.cpp | C:\proj\StdLith\struct_bank.cpp | 5 EXACT (/O2 /GX library) | 5 EXACT |
-| StdLith/StringHolder.cpp | C:\proj\StdLith\StringHolder.cpp | 6 EXACT (incl. EH funclet) | 10 EXACT |
-| StdLith/Helpers.cpp | StdLith | 4 EXACT | 4 EXACT |
+| seeded engine_jupiter: stringmgr.cpp (+ stringmgr.h in the unit) | C:\proj\DE\win\stringmgr.cpp | 13 EXACT, 2 NOT_LINKED | 14 EXACT |
+| seeded stdlith: struct_bank.cpp | C:\proj\StdLith\struct_bank.cpp | 5 EXACT (/O2 /GX library) | 5 EXACT |
+| seeded stdlith: StringHolder.cpp | C:\proj\StdLith\StringHolder.cpp | 6 EXACT (incl. EH funclet) | 10 EXACT |
+| seeded stdlith: Helpers.cpp | StdLith | 4 EXACT | 4 EXACT |
 | StdLith/AbstractIO.cpp | StdLith | 5 EXACT | 5 EXACT |
 | StdLith/MemoryIO.cpp | StdLith | 9 EXACT (Write needs TU context: <windows.h>) | 10 EXACT |
-| DE/Shared/conparse.cpp | ours (Jupiter: conparse.cpp) | 4 EXACT | 4 EXACT |
-| DE/Shared/concommand.cpp | ours (Jupiter: concommand.cpp) | 18 EXACT, 1 NOT_LINKED | 18 EXACT |
-| DE/win/server_interface.cpp | C:\proj\DE\win\server_interface.cpp | 36 EXACT (MyServerInterface, CreateServer/DeleteServer, static init) | not in Client.exe |
-| DE/win/dsys_interface.cpp (+ appresource.h) | C:\proj\DE\win\dsys_interface.cpp | 10 EXACT + g_StringMap; dsi_OnReturnError folded (0x25cdb); dsi_Term strict since de_file | not in Client.exe (client has its own) |
-| seeded defile: de_file.cpp (+ DE/win/de_file.h) | de_file.cpp (LT1; dir hypothesis) | 38 EXACT (df_*, Dos/Rez/BaseFileStream, banks + static init, ??_G x3 folded at 0x5b53, ErrorStatus folded at 0x2953f, df_Term at 0x25cdb) | 34 EXACT (df_Term 0x20b40, Write folded 0x1ec50) |
-| DE/Shared/Huffman.cpp (+ Huffman.h) | C:\proj\DE\Shared\Huffman.cpp | 22 EXACT (no seed; incl. CMoArray<HNode>/<HBNode*> COMDATs, 4 folded); HNode::Load 30 bytes differ | 15 EXACT; HNode::Load, Encode, PopSmallest differ (context) |
-| seeded managers (adopted): ServerMgr.cpp, NetMgr.cpp, S_Object_ids.cpp, C_Util.cpp, ClientMgr.cpp | C:\proj\DE\MiniServ / NewNet | 98 EXACT (managers seed pass) | 94 EXACT; sm_EndCachingFiles differs |
-| seeded managers + engine strand: SoundTrack.cpp | C:\proj\DE\MiniServ\SoundTrack.cpp | 4 EXACT (Init, Update, SetSoundTrackChangeFlags inline, GetObject COMDAT) | Update EXACT; Init differs (x87 order) |
-| seeded managers + engine strand: s_concommand.cpp | s_concommand.cpp (seed name) | 20 EXACT (sc_Alloc/Free, 10 con_* incl. PlayDemo/timedemo, sm_NewVar.., ServerIntersectSegment) | 19 EXACT (sc_Alloc/sc_Free folded with the client operator new/delete) |
-| seeded managers + engine strand: interlink.cpp | interlink.cpp (seed name) | 5 EXACT (DisconnectLinks, BreakInterLinks, CreateInterLink, DoesLinkExist + sb_Allocate COMDAT) | 4 EXACT |
-| seeded managers + engine strand: server_filemgr.cpp | server_filemgr.cpp (seed name) | 12 EXACT (sf_*, incl. sf_CloseFile, name ours) | 11 EXACT; sf_AddResources 11 bytes differ |
-| seeded streamsim: streamsim.cpp (+ DE/win/streamsim.h) | streamsim.cpp (seed name) | 22 EXACT (SSFile, SSMemStream, streamsim_Open/MemStreamFromFile; Release()s, ErrorStatus, GetLen folded) | 21 EXACT; SSMemStream::Write 1 byte |
-| seeded managers + engine strand: ServerMgr.cpp CServerMgr::Init / Term | C:\proj\DE\MiniServ\ServerMgr.cpp | 2 EXACT (1079 + 696 bytes) | 2 EXACT |
-| seeded managers + engine strand: S_Net.cpp (partial) | C:\proj\DE\MiniServ\S_Net.cpp | 16 EXACT (connection notifications, HandleUnknownPacket, SendServerMessage, SendToClient, SendToClientsInWorld, CreateServerEvent, GetSoundFileIDInfoFlags, WriteEventToPacket, ProcessIncomingPackets, InitServerNetHandlers, 5 handlers); sm_AddOrQueueClientMessage 5 bytes (index operand order), OnClientUpdatePacket (register allocation) and OnMessagePacket (helper 0x1ec44 missing) unproven; FillPacketFromInfo, FillSoundTrackPacketFromInfo, FillInPlaysoundMessage not done | not registered |
-| seeded packet: Packet.cpp | C:\proj\DE\NewNet\Packet.cpp | 24 EXACT + Append NOT_LINKED (adopted from the util seed pass; Insert copy IGNORED, kept copy 0xb6dd from another TU) | 19 EXACT; packet_Get, WriteRaw unproven |
-| seeded rezmgr: rezmgr/rezhash/basehash/dprintf/rezfile/baselist/virtlist | C:\proj\Rezmgr, Lith | 120 EXACT + EH funclets (adopted from the RezMgr seed pass) | 121 EXACT + funclets |
+| seeded engine_avp2: conparse.cpp | conparse.cpp (Jupiter name) | 4 EXACT | 4 EXACT |
+| seeded engine_jupiter: concommand.cpp (+ concommand.h in the unit) | concommand.cpp (Jupiter name) | 18 EXACT, 1 NOT_LINKED | 18 EXACT |
+| DE/win/server_interface.cpp | C:\proj\DE\win\server_interface.cpp | 33 EXACT (MyServerInterface, CreateServer/DeleteServer, static init) | not in Client.exe |
+| seeded engine_jupiter: dsys_interface.cpp (+ appresource.h in the unit) | C:\proj\DE\win\dsys_interface.cpp | 10 EXACT + g_StringMap; dsi_OnReturnError folded (0x25cdb) | not in Client.exe (client has its own) |
+| seeded defile: de_file.cpp (+ DE/win/de_file.h) | de_file.cpp (LT1; dir hypothesis) | 38 EXACT | 34 EXACT |
+| DE/Shared/Huffman.cpp (+ Huffman.h) | C:\proj\DE\Shared\Huffman.cpp | 22 EXACT; HNode::Load 30 bytes differ | 15 EXACT; HNode::Load, Encode, PopSmallest differ (context) |
+| seeded managers: ServerMgr.cpp, NetMgr.cpp, C_Util.cpp, ClientMgr.cpp | C:\proj\DE\MiniServ / NewNet | ServerMgr 65 + NetMgr 35 EXACT | ServerMgr 43 (sm_EndCachingFiles differs), NetMgr 28, C_Util 7, ClientMgr 16 EXACT |
+| seeded managers: SoundTrack.cpp | C:\proj\DE\MiniServ\SoundTrack.cpp | 4 EXACT | Update EXACT; Init differs (x87 order) |
+| seeded managers: s_concommand.cpp | s_concommand.cpp (seed name) | 20 EXACT | 19 EXACT |
+| seeded managers: interlink.cpp | interlink.cpp (seed name) | 5 EXACT | 4 EXACT |
+| seeded managers: server_filemgr.cpp | server_filemgr.cpp (seed name) | 13 EXACT | 11 EXACT; sf_AddResources 11 bytes differ |
+| seeded streamsim: streamsim.cpp (+ DE/win/streamsim.h) | streamsim.cpp (seed name) | 25 EXACT | 21 EXACT; SSMemStream::Write 1 byte |
+| seeded managers: **S_Net.cpp (complete)** | C:\proj\DE\MiniServ\S_Net.cpp | 32 EXACT (all of 0x1dfd5..0x1ec60 incl. FillPacketFromInfo 0x1e01a, FillSoundTrackPacketFromInfo, FillInPlaysoundMessage, OnMessagePacket, CPacket::PopType<DDWORD> 0x1ec44, CSoundTrack::AddRef 0x1e591), 2 IGNORED (NumBytesToWrite: out-of-line copy kept from ftserv.cpp 0xb204); sm_AddOrQueueClientMessage 5 bytes, OnClientUpdatePacket 89 bytes (TU context) | 20 EXACT; Fill* (WriteType inline decisions at /O2), OnClientUpdatePacket, sm_AddOrQueueClientMessage, 3 WriteType COMDATs unproven |
+| seeded managers: **S_Object.cpp** (was S_Object_ids.cpp) | C:\proj\DE\MiniServ\S_Object.cpp | 29 EXACT (the whole TU 0x1ec60..0x1f995), 1 IGNORED (CMoArray<BYTE>::Init copy) | 22 EXACT |
+| **DE/MiniServ/s_record.cpp** (demo record/playback; name ours) | unknown (TU between S_Object and server_extradata) | 12 EXACT (0x1f995..0x1feeb); sm_UpdateDemoPlayback 185 bytes (register allocation) | 10 EXACT; sm_DemoRecordPacket, sm_UpdateDemoPlayback differ |
+| seeded managers: **server_extradata.cpp** | server_extradata.cpp (seed name) | 10 EXACT (0x1feec..0x20485, whole TU) | 9 EXACT; se_InitModel (/O2 keeps `or byte ptr` RMW in the image, ours splits it) |
+| seeded managers: **SMoveAbstract.cpp** | SMoveAbstract.cpp (class name; hypothesis) | 13 EXACT (0x28be6..0x28e5e, the 12 vtable methods + FullMoveObject; vtable 0x42bc0 verified) | 10 EXACT; MoveAttachments (x-add operand order, context), IsServer folded at 0x6bdc0 (ambiguous) |
+| seeded packet: Packet.cpp | C:\proj\DE\NewNet\Packet.cpp | 24 EXACT + Append NOT_LINKED, 2 IGNORED | 19 EXACT; packet_Get, WriteRaw unproven |
+| seeded rezmgr: rezmgr/rezhash/basehash/dprintf/rezfile/baselist/virtlist | C:\proj\Rezmgr, Lith | 136 EXACT + EH funclets | 137 EXACT + funclets |
+
+Totals (EXACT bytes, build_engine): Server.dll 51430 -> 61333, Client.exe 53166 -> 63294 (this pass).
+Atlas (`python scripts/atlas.py`, docs/atlas.md, regenerated from the session-start status vs now):
+strict reconstructed Server.dll 48244 -> 57306, Client.exe 48162 -> 57621; currently unresolved
+Server.dll 52420 -> 49964, Client.exe 117748 -> 114207, runtime total 495459 -> 489462.
 
 ## Findings (back-evolution, structure)
 - **Original names for almost every engine function**: the symbolised Shogo Linux server.dll
@@ -162,6 +170,54 @@ Status as of the last `build_engine.py` run. Bytes = Server.dll object COMDAT si
   g_pDeFileLastRezItm 0x4eca8, g_CV_ShowFileAccess 0x4ee50.
 - Server globals: g_pServerMgr = 0x4f5c0 (CServerMgr*); CServerMgr+0x440 = object-ID table (8-byte
   entries: type byte, pointer) -- from CSoundTrack::Init (0x29038).
+- LT1 packet.h has inline members (Shogo 2.2 debug server.dll calls them out of line): SetPacketID,
+  GetPacketID, ResetWrite, NumBytesWritten, NumBytesToRead, NumBytesAvailableToWrite, GetData and the
+  template PopType<T> (pops from the END of the data: Server.dll 0x1ec44, PopType<DDWORD>, used by
+  OnMessagePacket). NumBytesToWrite is a multi-statement inline (max - pos - 7, clamped) that /O1 does
+  not inline: its out-of-line copy is kept from ftserv.cpp (0xb204), the S_Net/Packet copies are IGNORED.
+  CSoundTrack::AddRef/Release/GetStartTime are inline (AddRef COMDAT 0x1e591 placed with S_Net).
+- S_Net: FillPacketFromInfo packs colors into two DBYTEs, skips attachments when fewer than 30 bytes
+  remain (`continue`), reads the model's AnimTracker (m_pCurAnim +0x30, m_CurTime +0x38, AT_LOOPING
+  flag); FillInPlaysoundMessage uses VEC_DISTSQR and a BOOL local override. S_Net is very TU-context
+  sensitive (needs ~105..149 extra symbols): impl_common.h (ours; ic_* and CompWorldPos/CompRot
+  declarations restricted to functions present in 2.1) provides it; adding ci_IsPointInsideBSP broke
+  OnSoundUpdate, so it is excluded.
+- S_Object.cpp (whole TU 0x1ec60..0x1f995): CreateTheWorldObject returns DRESULT (INIT_OBJECTCREATESTRUCT,
+  then type/flags/VEC_INIT/ROT_INIT); sm_UpdateInBspStatus = `if(m_pWorld && !CanOptimizeObject(pObj))
+  {...} else RemoveFromBsp`; FLAG_OPTIMIZEMASK = 0x1612001; IFLAG_INACTIVE_MASK 0x38 (debug ASSERT
+  name); UpdateServerObjectStuff / UpdateObject are inlines defined before FullObjectUpdate;
+  GetPhysicsVector and CalcMotion return BOOL. DObject: m_pBspLinks +0x18, m_UserFlags +0x2c, colors
+  +0x30..+0x33, m_Rotation +0x44, m_Scale +0x54, m_BPriority +0x6f, m_Velocity +0x74, m_Acceleration
+  +0x80; **m_ObjectType (+0x6e) is a signed char** (movsx index loads in sm_InitExtraData/TermExtraData).
+- Demo TU (0x1f995..0x1feeb, name unknown -- alphabetically between S_Object and server_extradata;
+  recon/engine/DE/MiniServ/s_record.cpp, name ours): sm_ReadDemoData, sm_WriteDemoRecord,
+  sm_StopDemoRecord, the recorders sm_DemoRecordClientEnter/Exit/Packet/Frame (all no-ops in 2.1 --
+  nothing records), sm_PlayDemo, sm_FreeDemoBuffer, sm_StopDemoPlayback, sm_ReadDemoRecord,
+  sm_UpdateDemoPlayback. CServerMgr demo fields m_pDemoFile +0x808, m_pDemoBuffer +0x80c, m_pDemoPos
+  +0x810, m_pDemoEnd +0x814, m_DemoStartTime +0x818; server flags SIFLAG_PLAYINGDEMO 4, SIFLAG_TIMEDEMO
+  8; virtual clients CFLAG_VIRTUAL 0x40, Client::m_VirtualID +0x2ae.
+- server_extradata.cpp (0x1feec..0x20485): LT1 loads models synchronously (model_Load on the stream,
+  model_AddToStringList for the name); 0x20010 is find-or-load (the atlas name se_UnloadModel is wrong;
+  named se_GetModel after AVP2). The AnimTracker (0x44 bytes) is embedded at ModelInstance+0x12c
+  (m_Flags BYTE +0x1c, AT_DOCALLBACKS 4); ExtraDataBackup = {AnimTracker, m_pFile +0x44, m_pSkin
+  +0x48}; g_ExtraDataStructs at 0x49598 (all Term NULL); LT1 MoveState (0x64) with inline SetupBP;
+  WorldBsp m_pWorldObject +0xdc, m_MinBox/m_MaxBox +0xe0/+0xec, m_WorldTranslation +0x11c. Client.exe's
+  build calls clienthack_InheritModel(pModel) (Client 0x116e0, Mac Shogo symbol) after loading.
+- SMoveAbstract.cpp (0x28be6..0x28e5e): LT1 SMoveAbstract keeps m_pServerMgr (+4) like Talon; 12 virtuals in
+  AVP2 order; SetObjectChangeFlags is void (Client.exe inlines the s_Object.h function and drops its
+  result); ShouldPushObject / IsServer / CanOptimizeObject return int; DoTouchNotify sets only the stop
+  velocity and the object of CServerMgr::m_pCollisionInfo (+0x1ec, released CollisionInfo layout);
+  attachments move to parent position + offset, always teleported (flags 0xd), no rotation;
+  FullMoveObject has no counters. MoveState has inline Setup(bsp, abstract, obj, priority) and SetupBP
+  calling it (Shogo Linux bodies) -- the two-level inline is what gives MoveAttachments its register
+  allocation. CanOptimizeObject (with FLAG_OPTIMIZEMASK) moved to s_Object.h: Client.exe inlines it into
+  SMoveAbstract::CanOptimizeObject (0x5d810), so the original TU saw its body. The 4-slot vtable right
+  after (0x42bf0) is SLMessageHelper's: ctor 0x28a96, ReadObject 0x28aa8, WriteObject 0x28b38,
+  WriteHStringArgList 0x28b6d, GetWorld 0x28bd2 (Shogo Linux names) -- a separate TU between the
+  sb_* shell-binding functions (0x28997..0x28a95) and SMoveAbstract.cpp; not reconstructed (needs the
+  engine's LMessageImpl, CPacket* at +8, packet flag +0x40 bit 0 selects object lookup by list scan).
+- CServerMgr: m_MotionInfo +0x1a8, m_pWorldObject +0x378, m_pUnk43C +0x43c (object with Release at
+  slot 1), m_pCurProps +0x7a8.
 
 ## Seed text policy (coordinator)
 - Seed-derived source text is stored as seeded units (recon/seeded/<unit>: copy-range ops against the
@@ -188,12 +244,80 @@ Status as of the last `build_engine.py` run. Bytes = Server.dll object COMDAT si
 - Client.exe's de_memory.cpp defines operator new/delete as dalloc/dfree wrappers (0x1c720; delete
   folded at 0x17bf0), unlike Server.dll (CRT): `#ifdef DE_CLIENT_COMPILE` in de_memory.cpp (switch ours).
 
+## Licence hygiene conversion (all seed-derived engine text -> seeded units)
+- Rule (coordinator): every recon/engine file with >= 25% AND >= 10 verbatim seed lines becomes (part
+  of) a seeded unit; one base repo per unit, base file = dominant seed file. Units created:
+  `engine_jupiter` (base assets/external/gh_jupiter: classbind.cpp/.h, concommand.cpp/.h,
+  dsys_interface.cpp + appresource.h, stringmgr.cpp/.h), `engine_avp2` (base gh_avp2_recon: ClassMgr.cpp,
+  CSBase.cpp, conparse.cpp, bindmgr.cpp/.h, winbind.h, bdefs.h, de_memory.cpp/.h, counter.cpp/.h),
+  `stdlith` (base gh_jupiter: Helpers.cpp, StringHolder.cpp, struct_bank.cpp). Recreated with the new
+  copy-op matcher (more text expressed as copy ranges): dhashtable (+ dhashtable.h), defile, lt1quat,
+  managers, packet, rezmgr, streamsim. The 18 converted files were removed from recon/engine; 13 TUs now
+  compile from build/seeded/<unit> (`"seeded"` in the manifest), headers through `include_dirs` entries
+  build/seeded/engine_jupiter, build/seeded/dhashtable (placed LAST: a seeded dir before AppHeaders
+  reorders symbol tables in some objects).
+- Audit (`python scripts/seedtext_audit.py recon/engine`). Before: 27 files flagged; the 18 meeting the
+  rule (>= 10 verbatim lines):
+  ```
+   26.5%   22/83   DE/MiniServ/ClassMgr.cpp         29.8%   28/94   DE/Shared/CSBase.cpp
+   55.0%   11/20   DE/Shared/bdefs.h                80.0%   36/45   DE/Shared/classbind.cpp
+   61.0%   97/159  DE/Shared/concommand.cpp         35.1%   13/37   DE/Shared/concommand.h
+   61.5%   16/26   DE/Shared/conparse.cpp           70.0%   14/20   DE/Shared/dhashtable.h
+   96.8%   30/31   DE/win/appresource.h             73.7%   14/19   DE/win/bindmgr.cpp
+   96.0%   24/25   DE/win/counter.cpp               76.5%   26/34   DE/win/de_memory.cpp
+   46.2%   54/117  DE/win/dsys_interface.cpp        75.0%   60/80   DE/win/stringmgr.cpp
+   80.0%   12/15   DE/win/stringmgr.h               97.4%   37/38   StdLith/Helpers.cpp
+  100.0%   37/37   StdLith/StringHolder.cpp         98.0%   48/49   StdLith/struct_bank.cpp
+  ```
+  After (final run of this pass; flagged files are all below 10 verbatim lines):
+  ```
+   22.2%    4/18   recon\engine\DE\MiniServ\ClassMgr.h                          
+   50.0%    1/2    recon\engine\DE\MiniServ\ServerMgr.h                         SEEDED-UNIT
+   70.0%    7/10   recon\engine\DE\MiniServ\s_Object.h                          SEEDED-UNIT
+    3.1%    3/97   recon\engine\DE\MiniServ\s_record.cpp                        
+   30.0%    3/10   recon\engine\DE\MiniServ\server_extradata.h                  SEEDED-UNIT
+    0.0%    0/1    recon\engine\DE\NewNet\netmgr.h                              
+    0.0%    0/67   recon\engine\DE\Shared\Huffman.cpp                           
+    0.0%    0/20   recon\engine\DE\Shared\Huffman.h                             
+   75.0%    9/12   recon\engine\DE\Shared\classbind.h                           SEEDED-UNIT
+    0.0%    0/6    recon\engine\DE\Shared\dstream.cpp                           
+    9.3%    4/43   recon\engine\DE\Shared\impl_common.h                         
+   26.3%    5/19   recon\engine\DE\Shared\moveobject.h                          SEEDED-UNIT
+    0.0%    0/27   recon\engine\DE\win\SoundData.cpp                            
+   20.0%    1/5    recon\engine\DE\win\SoundData.h                              
+   40.0%    2/5    recon\engine\DE\win\bindmgr.h                                SEEDED-UNIT
+  100.0%    6/6    recon\engine\DE\win\counter.h                                SEEDED-UNIT
+    5.9%    1/17   recon\engine\DE\win\de_file.h                                
+   50.0%    3/6    recon\engine\DE\win\de_memory.h                              SEEDED-UNIT
+    8.8%   11/125  recon\engine\DE\win\server_interface.cpp                     
+   25.0%    1/4    recon\engine\DE\win\streamsim.h                              SEEDED-UNIT
+   50.0%    1/2    recon\engine\DE\win\winbind.h                                SEEDED-UNIT
+   27.8%    5/18   recon\engine\StdLith\AbstractIO.cpp                          SEEDED-UNIT
+   16.7%    3/18   recon\engine\StdLith\MemoryIO.cpp                            
+  files above threshold: 11
+  ```
+  Verbatim seed lines kept as "our" text inside the units' edits: 702 -> 124 (the matcher now copies
+  reordered runs and runs from extra base files; remaining largest: managers ServerMgr.cpp, rezmgr.cpp).
+- Identity proof: all 75 objects compiled before the conversion (obj0) and after (obj1) are identical in
+  canonical COFF form (only the .file record differs: build_engine now compiles by base name from the
+  source directory); obj1 vs. the converted build are byte-identical (raw). build_engine output and
+  analysis/engine_recon_status.json identical before/after.
+
 ## Unresolved (not strict, documented)
-- Client.exe CClientMgr::BindSharedTextures (managers ClientMgr.cpp, 80 bytes) is CODEGEN_EQUIVALENT:
-  its callee cm_OnTextureBound is identical-code folded at 0x20b40 with df_Term / con_ExhaustMemory,
-  which are verified there; cm_OnTextureBound itself is not reconstructed, so its binding is flagged.
-- Server.dll: nothing in the reconstructed TUs (all EXACT). The former residues CMemoryIO::Write and
-  DStream::ReadString were the shipping Dynarray.h and TU context (see Toolchain facts).
+- Client.exe CClientMgr::BindSharedTextures is now EXACT: engverify accepts a folded empty body
+  (`ret`) bound to several symbols when some of them are located there (cm_OnTextureBound with df_Term /
+  con_ExhaustMemory at 0x20b40) and reports it explicitly ("folded empty body accepted in ...").
+- Server.dll residues: sm_AddOrQueueClientMessage (5 bytes, [base+index] operand order, TU context;
+  present since the managers pass), OnClientUpdatePacket (89 bytes; register/operand order follows TU
+  symbol count -- sweeps of 0..160 extra declarations never reproduce it together with the other S_Net
+  functions), sm_UpdateDemoPlayback (s_record.cpp, register allocation; not count-sensitive), HNode::Load.
+- Client.exe S_Net Fill* functions: /O2 inlines CPacket::WriteType differently (the WriteType COMDATs
+  stay out of line in the image); Client sm_DemoRecordPacket / sm_UpdateDemoPlayback; Client
+  se_InitModel: the image keeps `or byte ptr [esi+0x148],4`, our /O2 build splits it into
+  load/or/store around the m_pUserData store (BYTE/char/DDWORD types, statement order, tracker pointer
+  tried; Server.dll is EXACT). Client SMoveAbstract::MoveAttachments: the image adds this.x + v.x, ours
+  v.x + this.x -- the same TU-context window (~50..160 extra declarations) that Server.dll needs flips
+  Client.exe the other way, so the original server and client builds saw different header contexts.
 - Client.exe Packet.cpp packet_Get (0x42700) and CPacket::WriteRaw (0x42ab0): seed-pass residues
   (inline budget / TU context), owned by the packet seeded unit. Adding any member to CPacket changes
   Client.exe CPacket::Append (context), so the LT1 ResetWrite inline is spelled as a helper in
@@ -222,3 +346,17 @@ Status as of the last `build_engine.py` run. Bytes = Server.dll object COMDAT si
   CRT entry (memcpy|memmove, strcpy|_mbscpy) plus CRT label aliases (chkstk.obj -> __chkstk /
   __alloca_probe); `not_linked` functions -> NOT_LINKED; non-matching functions with an expected RVA
   report the number of differing unmasked bytes there.
+- build_engine compiles each TU from its source directory by base name (`cwd` = source dir): the COFF
+  .file record holds only the file name, so objects no longer depend on where the text lives (recon/engine
+  or build/seeded/<unit>). `include_dirs` entries build/seeded/<unit> are materialized before compiling;
+  `--keep-seeded` compiles an existing build/seeded/<unit> as is (work in progress; store it afterwards
+  with `materialize_seeded.py --recreate`).
+- engverify: folded empty bodies -- an address bound to several symbols whose image bytes are `ret` /
+  `ret n` is accepted when some of the bound symbols are located there; reported per binding
+  (`folded_empty`) and in the bind table (`_folded_empty_unreconstructed`).
+- materialize_seeded: `--recreate UNIT --candidate DIR` re-derives a unit's edits from an edited
+  candidate (keeps the file mapping, own files and extra bases; `--map FILE=BASEPATH` adds files);
+  `--extra FILE=BASEPATH` lets a file copy runs from further base files of the same repo (recorded with
+  their sha256 in seed.json `extra_bases`); the copy-op matcher aligns on whitespace-normalized lines,
+  copies reordered runs in a second pass and reports the verbatim lines left in our text; `git_head`
+  tolerates a base repo that is not a git toplevel (warns only when a commit is pinned).

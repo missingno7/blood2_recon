@@ -6,7 +6,7 @@
   "de_file.cpp": {
    "base": "src/kernel/io/sys/win/de_file.cpp",
    "base_sha256": "7195231a5c1bb5412da8c26256102a3956bcad1811f46d3c64874b5430ed89da",
-   "sha256": "c53606dcacf381c752d94d25f8c319a94cbced299b2a2cd10ab379aae2269660"
+   "sha256": "e94611a9cd1e6c43f77b5a250645b1696642827c2bb5b1abbbff8ef5917a9f60"
   }
  }
 }

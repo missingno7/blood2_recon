@@ -182,13 +182,28 @@ def verify(image_path, module, objs, expected, absent=()):
         if p['raw_equal']:
             located[int(p['rva'], 16)].add(p['qfunc'])
     folded = {}
+    # Folded empty functions: an image function that is a bare 'ret' / 'ret n' and is the proven location
+    # of at least one reconstructed function may host further symbols that are not reconstructed (yet):
+    # the linker folds only identical COMDATs, so their bodies are that empty body too. Accepted, and
+    # reported per binding ('folded_empty'), when every other symbol bound there is located there.
+    folded_empty = {}
     for a, syms in owner.items():
         if len(syms) > 1 and syms <= located[a]:
             folded[a] = sorted(syms)
+        elif len(syms) > 1 and located[a] and (syms & located[a]):
+            body = img(a, 3)
+            if body[:1] == b'\xc3' or (body[:1] == b'\xc2' and len(body) == 3):
+                folded[a] = sorted(syms)
+                folded_empty[a] = sorted(syms - located[a])
     for p in pending:
         bad = []
+        notes = []
         for name, tgt, what in p['checks']:
             if what == 'bind':
+                if tgt in folded_empty and name in folded_empty[tgt] and len(bindings[name]) == 1:
+                    notes.append('%s: folded empty body at %s with %s (not reconstructed; identical code by '
+                                 'ICF)' % (name, hex(tgt), ', '.join(s for s in folded[tgt] if s != name)))
+                    continue
                 if len(bindings[name]) != 1 or (len(owner[tgt]) != 1 and tgt not in folded
                                                  and name not in located[tgt]):
                     # a symbol whose own body is verified at the target stays proven even when other,
@@ -196,6 +211,8 @@ def verify(image_path, module, objs, expected, absent=()):
                     bad.append('%s: binding not bijective' % name)
             elif not (what.endswith('ok') or what == 'literal ok (uninitialised)'):
                 bad.append('%s: %s' % (name, what))
+        if notes:
+            p['folded_empty'] = notes
         if bad:
             st = 'CODEGEN_EQUIVALENT'
         else:
@@ -209,6 +226,8 @@ def verify(image_path, module, objs, expected, absent=()):
     conflicts = {s: [hex(x) for x in a] for s, a in bindings.items() if len(a) != 1 or any(not ok1(s, x) for x in a)}
     if folded:
         bind_table['_folded'] = {hex(a): s for a, s in folded.items()}
+    if folded_empty:
+        bind_table['_folded_empty_unreconstructed'] = {hex(a): s for a, s in folded_empty.items()}
     return results, bind_table, conflicts
 
 

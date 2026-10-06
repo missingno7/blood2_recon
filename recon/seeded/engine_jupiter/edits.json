@@ -1,0 +1,2551 @@
+{
+"appresource.h": [
+[
+"text",
+[
+"// appresource.h -- string IDs of the engine message DLL (de_msg.dll).\n"
+]
+],
+[
+"copy",
+3,
+4
+],
+[
+"text",
+[
+"// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.\n",
+"// Names: Jupiter runtime/winbuild/ltmsg/resource.h (seed). Values verified against the result-code ->\n",
+"//   string-ID table of Blood II 2.1 Server.dll (g_StringMap, 0x47a18, 27 entries) -- all agree.\n",
+"// Ours: file name/location.\n",
+"\n",
+"#ifndef __APPRESOURCE_H__\n",
+"#define __APPRESOURCE_H__\n",
+"\n"
+]
+],
+[
+"copy",
+4,
+33
+],
+[
+"text",
+[
+"#endif  // __APPRESOURCE_H__\n"
+]
+]
+],
+"bdefs.h": [
+[
+"text",
+[
+"// bdefs.h -- engine-internal base definitions (LithTech 1.0 / DirectEngine, Blood II 2.1 engine).\r\n"
+]
+],
+[
+"copy",
+1,
+2
+],
+[
+"text",
+[
+"// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Location: the Shogo 2.2 debug server.dll records engine sources under C:\\proj\\DE\\Shared\\ (and a\r\n",
+"//   bdefs.h exists in the LithTech Jupiter descendant at runtime/shared/src/bdefs.h); the original\r\n",
+"//   LT1 file name/location is a hypothesis.\r\n",
+"// Seed: Jupiter runtime/shared/src/bdefs.h (later generation, provenance unclear) -- only the shape\r\n",
+"//   of the error-reporting macros was taken; every expansion below is verified against the code of\r\n",
+"//   Blood II 2.1 Server.dll (e.g. bm_SetInstanceHandle @ rva 0x13f6: dsi_OnReturnError(err);\r\n",
+"//   if (g_DebugLevel >= level) dsi_PrintToConsole(g_ReturnErrString, \"fn\", \"ERR\", \" \"); return err).\r\n",
+"// Ours: this file's layout, comments, and the subset of declarations present (grown on demand).\r\n"
+]
+],
+[
+"copy",
+11,
+15
+],
+[
+"text",
+[
+"#include <windows.h>\r\n",
+"#include <stdlib.h>\r\n",
+"// The engine compiles the released AppHeaders in their C form (basedefs_de.h: DIRECTENGINE_COMPILE\r\n",
+"// -> COMPILE_WITH_C; BaseClass_t = {vtable slot, m_pFirstAggregate +4, m_hObject +8}, verified by\r\n",
+"// sm_AllocateObjectOfClass, Server.dll 0x19ea).\r\n",
+"#define DIRECTENGINE_COMPILE\r\n",
+"\r\n",
+"#include \"basedefs_de.h\"        // released Blood II AppHeaders (DRESULT, DE_* codes via de_codes.h)\r\n",
+"\r\n",
+"// OURS: sized integer names as used by the Jupiter seeds. Whether the LT1 engine spelled them this way\r\n",
+"// (or DBYTE/D_WORD/DDWORD from basetypes_de.h) is unknown; codegen-neutral (they only appear in\r\n",
+"// mangled names, which the image does not record).\r\n",
+"typedef unsigned char   uint8;\r\n",
+"typedef unsigned short  uint16;\r\n",
+"typedef unsigned long   uint32;\r\n",
+"typedef char            int8;\r\n",
+"typedef short           int16;\r\n",
+"typedef long            int32;\r\n",
+"\r\n",
+"extern void dsi_PrintToConsole(char *pMsg, ...);\r\n"
+]
+],
+[
+"copy",
+155,
+157
+],
+[
+"text",
+[
+"extern int  g_DebugLevel;\r\n"
+]
+],
+[
+"copy",
+159,
+161
+],
+[
+"text",
+[
+"// ASSERT: the Shogo 2.2 debug build calls an assert handler (expr, __FILE__, __LINE__); in the release\r\n",
+"// build it expands to nothing. Expansion of the release form is ours (codegen-neutral).\r\n",
+"#ifndef ASSERT\r\n",
+"    #ifdef _DEBUG\r\n",
+"        extern void dsi_Assert(char *pExpr, char *pFile, int line);   // OURS: name of the debug handler\r\n",
+"        #define ASSERT(x) { if(!(x)) dsi_Assert(#x, __FILE__, __LINE__); }\r\n",
+"    #else\r\n",
+"        #define ASSERT(x)\r\n",
+"    #endif\r\n"
+]
+],
+[
+"copy",
+17,
+19
+],
+[
+"text",
+[
+"// LT1 form (back-evolved): RETURN_ERROR stringizes its own arguments. The Jupiter form forwards err\r\n",
+"// through RETURN_ERROR_NO_TOKEN_PASTE, which would stringize the *expanded* code (\"60\"); Blood II\r\n",
+"// 2.1 prints the code name (\"DE_INVALIDPARAMS\", string at Server.dll rva 0x47120).\r\n"
+]
+],
+[
+"copy",
+191,
+192
+],
+[
+"copy",
+182,
+186
+],
+[
+"text",
+[
+"        dsi_PrintToConsole(g_ReturnErrString, #fnName, #err, \" \"); \\\r\n"
+]
+],
+[
+"copy",
+187,
+191
+],
+[
+"text",
+[
+"// RETURN_ERROR_PARAM: as RETURN_ERROR with a parameter string printed in place of \" \" (verified:\r\n",
+"// LoadServerBinaries, Server.dll 0x1695, prints \"BaseClass\"/\"World\").\r\n",
+"#define RETURN_ERROR_PARAM(debugLevel, fnName, err, param) \\\r\n",
+"{ \\\r\n"
+]
+],
+[
+"copy",
+197,
+200
+],
+[
+"copy",
+178,
+179
+],
+[
+"text",
+[
+"    }\\\r\n",
+"    return (err); \\\r\n",
+"}\r\n",
+"\r\n",
+"// GENERATE_ERROR (name: Jupiter seed): report without returning (verified: CSBase::ReadFromMessage*,\r\n",
+"// Server.dll 0x4c6d.., which pass g_EmptyString as the parameter and then return a default).\r\n",
+"#define GENERATE_ERROR(debugLevel, fnName, err, param) \\\r\n"
+]
+],
+[
+"copy",
+182,
+186
+],
+[
+"copy",
+178,
+179
+],
+[
+"copy",
+201,
+204
+],
+[
+"text",
+[
+"extern char g_EmptyString[];    // name: seeds; Server.dll 0x4e924 (an initialized \"\" array)\r\n"
+]
+],
+[
+"copy",
+222,
+224
+]
+],
+"classbind.cpp": [
+[
+"text",
+[
+"// classbind.cpp -- binds the object module (object.lto) and fetches its ClassDefs.\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: name/location OURS. In the Shogo 2.2 debug server.dll these functions (0x5d80..0x5f17,\r\n",
+"//   string \"ObjectDLLSetup\") lie between bindmgr.cpp and ClassMgr.cpp; Blood II 2.1 links sources in\r\n",
+"//   alphabetical order, consistent with Jupiter's file name classbind.cpp.\r\n",
+"// Seeds: Jupiter Tools/shared/engine/classbind.cpp (gh_jupiter) -- names, ClassBindModule members,\r\n",
+"//   cb_VerifyClassDefProperties; Shogo 2.2 debug build -- LT1 order of operations and the extra empty\r\n",
+"//   call. Back-evolved to the 2.1 code: the module record is allocated after ObjectDLLSetup is found,\r\n",
+"//   it is 0x14 bytes (two leading dwords not touched by this file), and cb_LoadModule calls an empty\r\n",
+"//   function with the new record before returning (debug build 0x5ede, a 'ret' only).\r\n",
+"// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.\r\n",
+"// Ours: comments; m_Unknown0/4; the name and purpose of the empty hook; local names.\r\n"
+]
+],
+[
+"copy",
+0,
+2
+],
+[
+"text",
+[
+"#include \"bindmgr.h\"\r\n"
+]
+],
+[
+"copy",
+2,
+3
+],
+[
+"copy",
+5,
+9
+],
+[
+"text",
+[
+"    void            *m_Unknown0;    // OURS: 8 bytes not referenced by classbind.cpp\r\n",
+"    void            *m_Unknown4;\r\n",
+"    CBindModuleType *m_hModule;\r\n"
+]
+],
+[
+"copy",
+10,
+15
+],
+[
+"text",
+[
+"typedef ClassDef** (*ObjectDLLSetupFn)(int *nDefs, ServerDE *pServer, int *version);\r\n"
+]
+],
+[
+"copy",
+16,
+36
+],
+[
+"text",
+[
+"// OURS (name and purpose): empty in both the Shogo 2.2 debug build and Blood II 2.1. In 2.1 the call\r\n",
+"// resolves to a shared one-byte 'ret' at 0x1a356 (identical empty COMDATs folded by the linker).\r\n",
+"static void cb_OnModuleLoaded(ClassBindModule *pModule)\r\n",
+"{\r\n",
+"}\r\n"
+]
+],
+[
+"copy",
+39,
+40
+],
+[
+"text",
+[
+"\r\n",
+"int cb_LoadModule(char *pModuleName, void *pServerDE, HCLASSMODULE *phModule, int *version)\r\n"
+]
+],
+[
+"copy",
+41,
+43
+],
+[
+"text",
+[
+"    CBindModuleType *hModule;\r\n"
+]
+],
+[
+"copy",
+57,
+59
+],
+[
+"copy",
+60,
+74
+],
+[
+"copy",
+44,
+45
+],
+[
+"copy",
+74,
+75
+],
+[
+"text",
+[
+"    pModule->m_pClassDefs = theFunction(&pModule->m_nClassDefs, (ServerDE*)pServerDE, version);\r\n"
+]
+],
+[
+"copy",
+76,
+83
+],
+[
+"copy",
+84,
+87
+],
+[
+"text",
+[
+"    cb_OnModuleLoaded(pModule);\r\n"
+]
+],
+[
+"copy",
+87,
+116
+],
+[
+"text",
+[
+"ClassDef* cb_FindClass(HCLASSMODULE hModule, char *pClassName)\r\n"
+]
+],
+[
+"copy",
+117,
+126
+],
+[
+"text",
+[
+"    return NULL;\r\n"
+]
+],
+[
+"copy",
+127,
+130
+],
+[
+"text",
+[
+"// Finds if class flags are set in this or any parent class.\r\n",
+"ClassDef* cb_IsClassFlagSet(HCLASSMODULE hModule, ClassDef *pClass, DDWORD dwClassFlag)\r\n"
+]
+],
+[
+"copy",
+151,
+154
+],
+[
+"text",
+[
+"        if(pClass->m_ClassFlags & dwClassFlag)\r\n"
+]
+],
+[
+"copy",
+155,
+160
+],
+[
+"text",
+[
+"    return NULL;\r\n"
+]
+],
+[
+"copy",
+161,
+162
+]
+],
+"concommand.cpp": [
+[
+"text",
+[
+"// concommand.cpp -- console variables and commands.\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: name/location OURS (Jupiter: runtime/shared/src/concommand.cpp). In Blood II 2.1 the\r\n",
+"//   code (0x3e13..0x4607) precedes conparse.cpp, consistent with alphabetical link order.\r\n",
+"// Seed: AVP2-Reconstructed src/shared/concommand.cpp (Jupiter text) -- names, most statements.\r\n",
+"// Back-evolved to 2.1 (binary-guided): cc_HandleCommand3 has the LT1 LASM console: a leading '#' forces\r\n",
+"//   a console command, '$' toggles LASM mode, and in LASM mode the line goes to a LASM manager created\r\n",
+"//   on demand (lasm code, Server.dll 0x12005); cc_SetConsoleVariable clears the LASM-mode flag and does\r\n",
+"//   not mark a changed value as changed (only new variables reach the callbacks); cc_FindCommand is\r\n",
+"//   not linked into Server.dll (it is in Client.exe).\r\n",
+"// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.\r\n",
+"// The client build (DE_CLIENT_COMPILE, macro name from the Jupiter seed) prints LASM debug output on\r\n",
+"//   the console; verified against Client.exe (/O2), where cc_UpperStrcmp is inlined (it is an inline\r\n",
+"//   function that /O1 declines to inline in Server.dll).\r\n",
+"// Names: all function names, ConsoleState_t, DECommandVar_t, DEExtraCommandStruct_t, LAsmMgr_t,\r\n",
+"//   lasm_Create and cc_PrintStringColor agree with the symbolised Shogo Linux server.dll (SIBLING_SYMBOL,\r\n",
+"//   build/candidates/shogo_linux).\r\n",
+"// Ours: the LAsmMgr member names, comments.\r\n"
+]
+],
+[
+"copy",
+0,
+2
+],
+[
+"text",
+[
+"#include <stdarg.h>\r\n"
+]
+],
+[
+"copy",
+3,
+4
+],
+[
+"copy",
+5,
+6
+],
+[
+"copy",
+8,
+9
+],
+[
+"text",
+[
+"\r\n",
+"// The LASM manager as far as this file uses it (member names OURS).\r\n",
+"typedef void (*LAsmCommandFn)(LAsmMgr *pMgr, char *pCommand);\r\n",
+"struct LAsmMgr_t\r\n",
+"{\r\n",
+"    LAsmCommandFn   m_HandleCommand;                    // +0x00\r\n",
+"    DDWORD          m_Unknown4[2];\r\n",
+"    void            (*m_PrintFn)(char *pMsg, ...);      // +0x0C\r\n",
+"    void            (*m_DebugPrintFn)(DBYTE r, DBYTE g, DBYTE b, char *pMsg, ...);   // +0x10\r\n",
+"    void            *m_pUser;                           // +0x14\r\n",
+"};\r\n",
+"\r\n",
+"int lasm_Create(LAsmMgr **ppMgr);    // name: SIBLING_SYMBOL; Server.dll 0x12005, nonzero = failure\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+12,
+17
+],
+[
+"copy",
+12,
+13,
+"runtime/shared/src/concommand.cpp"
+],
+[
+"copy",
+18,
+25
+],
+[
+"text",
+[
+"inline int cc_UpperStrcmp(char *pStr1, char *pStr2)\r\n"
+]
+],
+[
+"copy",
+26,
+40
+],
+[
+"text",
+[
+"\r\n",
+"#ifdef DE_CLIENT_COMPILE\r\n",
+"    // The client's console (Client.exe 0x16bb0 is called with (CONRGB(r,g,b), 0, msg)).\r\n",
+"    typedef DDWORD CONCOLOR;\r\n",
+"    #define CONRGB(r,g,b) (((DDWORD)(b)<<16) | ((DDWORD)(g)<<8) | (DDWORD)(r))\r\n",
+"    void con_PrintString(CONCOLOR theColor, int filterLevel, char *pMsg);\r\n",
+"#endif\r\n",
+"\r\n",
+"// The LASM manager's colored print callback. Only the client build prints (the server build formats\r\n",
+"// the message and drops it: Server.dll 0x3e13).\r\n",
+"void cc_PrintStringColor(DBYTE r, DBYTE g, DBYTE b, char *pMsg, ...)\r\n"
+]
+],
+[
+"copy",
+41,
+42
+],
+[
+"text",
+[
+"    char msg[256];\r\n"
+]
+],
+[
+"copy",
+145,
+146
+],
+[
+"copy",
+147,
+149
+],
+[
+"copy",
+150,
+151
+],
+[
+"copy",
+154,
+161
+],
+[
+"text",
+[
+"\r\n",
+"static char *cc_AddString(ConsoleState *pState, char *pName);\r\n",
+"static DECommandVar* cc_AddConsoleVar(ConsoleState *pState, char *pName);\r\n",
+"static void cc_SetEngineVar(ConsoleState *pState, DECommandVar *pVar);\r\n",
+"static DEEngineVar* cc_FindEngineVar(ConsoleState *pState, char *pName);\r\n",
+"\r\n",
+"\r\n",
+"// ------------------------------------------------------------------ //\r\n",
+"// Main functions.\r\n",
+"// ------------------------------------------------------------------ //\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+161,
+166
+],
+[
+"text",
+[
+"void cc_HandleCommand2(ConsoleState *pState, char *pCommand, DDWORD flags)\r\n"
+]
+],
+[
+"copy",
+168,
+172
+],
+[
+"text",
+[
+"void cc_HandleCommand3(ConsoleState *pState, char *pCommand, DDWORD flags, DDWORD varFlags)\r\n"
+]
+],
+[
+"copy",
+174,
+176
+],
+[
+"text",
+[
+"    DECommandVar *pVar;\r\n",
+"    DLink *pCur;\r\n",
+"    DEExtraCommandStruct *pExtraCommand;\r\n"
+]
+],
+[
+"copy",
+179,
+182
+],
+[
+"text",
+[
+"    BOOL bForceNoSave;\r\n",
+"    DDWORD newFlags;\r\n"
+]
+],
+[
+"copy",
+184,
+186
+],
+[
+"text",
+[
+"\r\n",
+"    if(pCommand[0] == '#')\r\n",
+"    {\r\n",
+"        // Forced console command (even in LASM mode).\r\n",
+"        ++pCommand;\r\n",
+"    }\r\n",
+"    else if(pCommand[0] == '$')\r\n",
+"    {\r\n",
+"        pState->m_bLASMMode = !pState->m_bLASMMode;\r\n",
+"        if(pState->m_bLASMMode)\r\n",
+"            pState->ConsolePrint(\"---- Entering LASM mode ----\");\r\n",
+"        else\r\n",
+"            pState->ConsolePrint(\"---- Exiting LASM mode ----\");\r\n",
+"        return;\r\n",
+"    }\r\n",
+"    else if(pState->m_bLASMMode)\r\n",
+"    {\r\n",
+"        if(!pState->m_pLAsmMgr)\r\n",
+"        {\r\n",
+"            if(lasm_Create(&pState->m_pLAsmMgr))\r\n",
+"            {\r\n",
+"                pState->ConsolePrint(\"Unable to create LASM manager\");\r\n",
+"                return;\r\n",
+"            }\r\n",
+"\r\n",
+"            pState->m_pLAsmMgr->m_PrintFn = pState->ConsolePrint;\r\n",
+"            pState->m_pLAsmMgr->m_DebugPrintFn = cc_PrintStringColor;\r\n",
+"            pState->m_pLAsmMgr->m_pUser = pState;\r\n",
+"        }\r\n",
+"\r\n",
+"        pState->m_pLAsmMgr->m_HandleCommand(pState->m_pLAsmMgr, pCommand);\r\n",
+"        return;\r\n",
+"    }\r\n"
+]
+],
+[
+"copy",
+186,
+197
+],
+[
+"copy",
+199,
+202
+],
+[
+"text",
+[
+"                    pExtraCommand = (DEExtraCommandStruct*)pCur->m_pData;\r\n"
+]
+],
+[
+"copy",
+203,
+214
+],
+[
+"copy",
+215,
+217
+],
+[
+"text",
+[
+"            if(bFound)\r\n"
+]
+],
+[
+"copy",
+218,
+228
+],
+[
+"text",
+[
+"                bForceNoSave = FALSE;\r\n"
+]
+],
+[
+"copy",
+229,
+236
+],
+[
+"text",
+[
+"                    bForceNoSave = TRUE;\r\n"
+]
+],
+[
+"copy",
+237,
+321
+],
+[
+"copy",
+40,
+46
+],
+[
+"text",
+[
+"    nStrLen = strlen(pName);\r\n",
+"\r\n",
+"    // See if it's in the hash table.\r\n",
+"    hElement = hs_FindElement(pState->m_StringHash, pName, nStrLen + 1);\r\n",
+"    if(hElement)\r\n",
+"    {\r\n",
+"        pString = (char*)hs_GetElementKey(hElement, NULL);\r\n",
+"        return pString;\r\n",
+"    }\r\n",
+"\r\n",
+"    // Make a new one...\r\n",
+"    hElement = hs_AddElement(pState->m_StringHash, pName, nStrLen + 1);\r\n",
+"    if(!hElement)\r\n",
+"        return NULL;\r\n",
+"\r\n",
+"    pString = (char*)hs_GetElementKey(hElement, NULL);\r\n",
+"\r\n",
+"    return pString;\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"static DECommandVar* cc_AddConsoleVar(ConsoleState *pState, char *pName)\r\n",
+"{\r\n",
+"    DECommandVar *pVar;\r\n",
+"    HHASHELEMENT hElement;\r\n",
+"    int nStrLen;\r\n",
+"\r\n",
+"    nStrLen = strlen(pName);\r\n",
+"\r\n",
+"    // See if it's in the hash table.\r\n",
+"    hElement = hs_FindElement(pState->m_VarHash, pName, nStrLen + 1);\r\n",
+"    if(hElement)\r\n",
+"    {\r\n",
+"        return (DECommandVar*)hs_GetElementUserData(hElement);\r\n",
+"    }\r\n",
+"\r\n",
+"    // Make a new one...\r\n",
+"    pVar = (DECommandVar*)pState->Alloc(sizeof(DECommandVar));\r\n",
+"    if(!pVar)\r\n",
+"        return NULL;\r\n",
+"    memset(pVar, 0, sizeof(DECommandVar));\r\n",
+"\r\n",
+"    // Add to the var hash table...\r\n",
+"    hElement = hs_AddElement(pState->m_VarHash, pName, nStrLen + 1);\r\n",
+"    if(!hElement)\r\n",
+"    {\r\n",
+"        pState->Free(pVar);\r\n",
+"        return NULL;\r\n",
+"    }\r\n",
+"\r\n",
+"    // Setup member variables...\r\n",
+"    pVar->pVarName = (char*)hs_GetElementKey(hElement, NULL);\r\n"
+]
+],
+[
+"copy",
+98,
+99
+],
+[
+"text",
+[
+"    hs_SetElementUserData(hElement, pVar);\r\n",
+"\r\n",
+"    return pVar;\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"static void cc_SetEngineVar(ConsoleState *pState, DECommandVar *pVar)\r\n",
+"{\r\n",
+"    DEEngineVar *pEngineVar = cc_FindEngineVar(pState, pVar->pVarName);\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+121,
+130
+],
+[
+"text",
+[
+"            *pEngineVar->pValueAddressLong = (long)pVar->floatVal;\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+132,
+138
+],
+[
+"text",
+[
+"static DEEngineVar* cc_FindEngineVar(ConsoleState *pState, char *pName)\r\n"
+]
+],
+[
+"copy",
+105,
+114
+],
+[
+"text",
+[
+"    return NULL;\r\n",
+"}\r\n",
+"\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+321,
+322
+],
+[
+"text",
+[
+"void cc_SetConsoleVariable(ConsoleState *pState, char *pName, char *pValue)\r\n"
+]
+],
+[
+"copy",
+323,
+325
+],
+[
+"text",
+[
+"    DECommandVar *pVar;\r\n"
+]
+],
+[
+"copy",
+326,
+330
+],
+[
+"text",
+[
+"    pState->m_bLASMMode = FALSE;\r\n"
+]
+],
+[
+"copy",
+330,
+342
+],
+[
+"text",
+[
+"    if(pString != pVar->pStringVal)\r\n"
+]
+],
+[
+"copy",
+343,
+346
+],
+[
+"copy",
+347,
+367
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+367,
+381
+],
+[
+"text",
+[
+"}\r\n"
+]
+],
+[
+"copy",
+381,
+382
+],
+[
+"copy",
+384,
+387
+],
+[
+"text",
+[
+"    DECommandVar *pVar;\r\n"
+]
+],
+[
+"copy",
+388,
+391
+],
+[
+"text",
+[
+"    DLink *pCur, *pNext;\r\n"
+]
+],
+[
+"copy",
+392,
+399
+],
+[
+"text",
+[
+"            *pState->m_pEngineVars[i].pValueAddressString = NULL;\r\n"
+]
+],
+[
+"copy",
+400,
+407
+],
+[
+"text",
+[
+"        cc_RemoveCommand(pState, (DEExtraCommandStruct*)pCur->m_pData);\r\n"
+]
+],
+[
+"copy",
+408,
+416
+],
+[
+"text",
+[
+"        if(!hElement)\r\n"
+]
+],
+[
+"copy",
+417,
+419
+],
+[
+"text",
+[
+"        pString = (char*)hs_GetElementUserData(hElement);\r\n",
+"        pState->Free(pString);\r\n"
+]
+],
+[
+"copy",
+421,
+429
+],
+[
+"text",
+[
+"        if(!hElement)\r\n"
+]
+],
+[
+"copy",
+430,
+432
+],
+[
+"text",
+[
+"        pVar = (DECommandVar*)hs_GetElementUserData(hElement);\r\n",
+"        pState->Free(pVar);\r\n"
+]
+],
+[
+"copy",
+434,
+441
+],
+[
+"text",
+[
+"DEExtraCommandStruct* cc_AddCommand(ConsoleState *pState, char *pCmdName, LTCommandFn fn, DDWORD flags)\r\n"
+]
+],
+[
+"copy",
+443,
+444
+],
+[
+"text",
+[
+"    DEExtraCommandStruct *pCommand;\r\n"
+]
+],
+[
+"copy",
+445,
+446
+],
+[
+"text",
+[
+"    pCommand = (DEExtraCommandStruct*)pState->Alloc(sizeof(DEExtraCommandStruct));\r\n"
+]
+],
+[
+"copy",
+447,
+450
+],
+[
+"copy",
+451,
+454
+],
+[
+"copy",
+450,
+451
+],
+[
+"copy",
+454,
+460
+],
+[
+"text",
+[
+"void cc_RemoveCommand(ConsoleState *pState, DEExtraCommandStruct *pCommand)\r\n"
+]
+],
+[
+"copy",
+461,
+467
+],
+[
+"text",
+[
+"DEExtraCommandStruct* cc_FindCommand(ConsoleState *pState, char *pName)\r\n"
+]
+],
+[
+"copy",
+468,
+469
+],
+[
+"text",
+[
+"    DLink *pCur;\r\n",
+"    DEExtraCommandStruct *pCommand;\r\n"
+]
+],
+[
+"copy",
+471,
+475
+],
+[
+"text",
+[
+"        pCommand = (DEExtraCommandStruct*)pCur->m_pData;\r\n"
+]
+],
+[
+"copy",
+476,
+486
+],
+[
+"text",
+[
+"DECommandVar* cc_FindConsoleVar(ConsoleState *pState, char *pName)\r\n"
+]
+],
+[
+"copy",
+487,
+491
+],
+[
+"text",
+[
+"    hElement = hs_FindElement(pState->m_VarHash, pName, strlen(pName) + 1);\r\n",
+"    if(hElement)\r\n"
+]
+],
+[
+"copy",
+493,
+494
+],
+[
+"text",
+[
+"        return (DECommandVar*)hs_GetElementUserData(hElement);\r\n"
+]
+],
+[
+"copy",
+495,
+497
+],
+[
+"text",
+[
+"    return NULL;\r\n"
+]
+],
+[
+"copy",
+498,
+501
+],
+[
+"text",
+[
+"BOOL cc_RunConfigFile(ConsoleState *pState, char *pFilename, DDWORD flags, DDWORD varFlags)\r\n"
+]
+],
+[
+"copy",
+502,
+503
+],
+[
+"copy",
+538,
+542
+],
+[
+"text",
+[
+"    if(fp)\r\n",
+"    {\r\n"
+]
+],
+[
+"copy",
+545,
+551
+],
+[
+"text",
+[
+"        return TRUE;\r\n",
+"    }\r\n",
+"\r\n",
+"    return FALSE;\r\n"
+]
+],
+[
+"copy",
+553,
+556
+],
+[
+"text",
+[
+"BOOL cc_SaveConfigFile(ConsoleState *pState, char *pFilename)\r\n"
+]
+],
+[
+"copy",
+557,
+560
+],
+[
+"text",
+[
+"    DECommandVar *pVar;\r\n"
+]
+],
+[
+"copy",
+561,
+565
+],
+[
+"text",
+[
+"    if(fp)\r\n",
+"    {\r\n"
+]
+],
+[
+"copy",
+568,
+569
+],
+[
+"copy",
+425,
+426
+],
+[
+"copy",
+570,
+573
+],
+[
+"text",
+[
+"            if(!hElement)\r\n"
+]
+],
+[
+"copy",
+574,
+576
+],
+[
+"text",
+[
+"            pVar = (DECommandVar*)hs_GetElementUserData(hElement);\r\n"
+]
+],
+[
+"copy",
+577,
+590
+],
+[
+"text",
+[
+"        return TRUE;\r\n"
+]
+],
+[
+"copy",
+591,
+593
+],
+[
+"text",
+[
+"    return FALSE;\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"void cc_PrintVarDescription(ConsoleState *pState, DECommandVar *pVar)\r\n"
+]
+],
+[
+"copy",
+594,
+600
+]
+],
+"concommand.h": [
+[
+"text",
+[
+"// concommand.h -- console variables and commands (ConsoleState).\r\n",
+"//\r\n",
+"// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Seeds: AVP2-Reconstructed include/concommand.h (Talon layout, Jupiter names).\r\n",
+"// LT1 layout verified by Blood II 2.1 Server.dll concommand code (0x3e13..0x4607):\r\n",
+"//   ConsoleState is 0x4C bytes (cc_TermState memsets 0x4C); +0x00..+0x40 as in the seed\r\n",
+"//   (+0x38 unreferenced here: OURS m_Unknown38); +0x44 the LASM manager (created on demand by\r\n",
+"//   cc_HandleCommand3), +0x48 the LASM-mode flag ('$' toggles it) -- both names OURS.\r\n",
+"//   DECommandVar 0x24, DEEngineVar 0x14, DECommandStruct 0xC, DEExtraCommandStruct 0x18: as the seed.\r\n",
+"// The engine's DLink (AppHeaders dlink.h) stands where the seed has LTLink.\r\n",
+"// Type names ConsoleState_t, DECommandVar_t, DEExtraCommandStruct_t, LAsmMgr_t: SIBLING_SYMBOL (mangled\r\n",
+"//   parameter types in the symbolised Shogo Linux server.dll, build/candidates/shogo_linux); DEEngineVar\r\n",
+"//   and DECommandStruct are OURS by analogy (the seed's LT* names).\r\n"
+]
+],
+[
+"copy",
+3,
+7
+],
+[
+"text",
+[
+"#include <stdio.h>\r\n",
+"#include \"dlink.h\"\r\n",
+"#include \"dhashtable.h\"\r\n"
+]
+],
+[
+"copy",
+7,
+8
+],
+[
+"text",
+[
+"struct ConsoleState_t;\r\n",
+"struct LAsmMgr_t;\r\n",
+"typedef struct ConsoleState_t ConsoleState;\r\n",
+"typedef struct LAsmMgr_t LAsmMgr;\r\n"
+]
+],
+[
+"copy",
+25,
+32
+],
+[
+"copy",
+33,
+35
+],
+[
+"text",
+[
+"typedef void (*LTCommandFn)(int argc, char **argv);\r\n"
+]
+],
+[
+"copy",
+45,
+47
+],
+[
+"copy",
+48,
+49
+],
+[
+"text",
+[
+"typedef struct DECommandVar_t\r\n"
+]
+],
+[
+"copy",
+50,
+56
+],
+[
+"text",
+[
+"    DDWORD          m_VarFlags;             // Combination of VARFLAG_ stuff.\r\n",
+"} DECommandVar;\r\n"
+]
+],
+[
+"copy",
+58,
+59
+],
+[
+"text",
+[
+"// Engine vars are command vars bound to the address of a global.\r\n",
+"struct DEEngineVar\r\n"
+]
+],
+[
+"copy",
+63,
+66
+],
+[
+"text",
+[
+"    long            *pValueAddressLong;\r\n",
+"    DECommandVar    **pCommandVarAddress;\r\n"
+]
+],
+[
+"copy",
+68,
+71
+],
+[
+"text",
+[
+"// Only used in cc_InitState to register a list of commands.\r\n",
+"struct DECommandStruct\r\n"
+]
+],
+[
+"copy",
+75,
+78
+],
+[
+"text",
+[
+"    DDWORD          flags;\r\n"
+]
+],
+[
+"copy",
+79,
+81
+],
+[
+"text",
+[
+"// These are used for 'extra' commands registered with cc_AddCommand.\r\n",
+"typedef struct DEExtraCommandStruct_t\r\n"
+]
+],
+[
+"copy",
+83,
+86
+],
+[
+"text",
+[
+"    DLink           link;\r\n",
+"    DDWORD          flags;\r\n",
+"} DEExtraCommandStruct;\r\n",
+"\r\n",
+"// A console state is a global state for all your variables and functions.\r\n",
+"struct ConsoleState_t\r\n",
+"{\r\n",
+"    LTSaveFn        *m_SaveFns;\r\n",
+"    int             m_nSaveFns;\r\n",
+"    DEEngineVar     *m_pEngineVars;\r\n",
+"    int             m_nEngineVars;\r\n",
+"    DECommandStruct *m_pCommandStructs;\r\n",
+"    int             m_nCommandStructs;\r\n",
+"    DLink           m_ExtraCommands;\r\n"
+]
+],
+[
+"copy",
+112,
+113
+],
+[
+"text",
+[
+"    void*           (*Alloc)(unsigned long size);\r\n",
+"    void            (*Free)(void *ptr);\r\n",
+"    void            (*NewVar)(ConsoleState *pState, DECommandVar *pVar);\r\n",
+"    void            (*VarChange)(ConsoleState *pState, DECommandVar *pVar);\r\n",
+"    DDWORD          m_Unknown38;            // OURS (unreferenced here)\r\n",
+"    HHASHTABLE      m_VarHash;\r\n",
+"    HHASHTABLE      m_StringHash;\r\n",
+"    LAsmMgr         *m_pLAsmMgr;            // OURS (name)\r\n",
+"    BOOL            m_bLASMMode;            // OURS (name)\r\n"
+]
+],
+[
+"copy",
+88,
+90
+],
+[
+"copy",
+137,
+139
+],
+[
+"text",
+[
+"DEExtraCommandStruct*   cc_AddCommand(ConsoleState *pState, char *pCmdName, LTCommandFn fn, DDWORD flags);\r\n",
+"void                    cc_RemoveCommand(ConsoleState *pState, DEExtraCommandStruct *pCommand);\r\n",
+"DEExtraCommandStruct*   cc_FindCommand(ConsoleState *pState, char *pName);\r\n"
+]
+],
+[
+"copy",
+149,
+150
+],
+[
+"text",
+[
+"void                    cc_HandleCommand2(ConsoleState *pState, char *pCommand, DDWORD flags);\r\n",
+"void                    cc_HandleCommand3(ConsoleState *pState, char *pCommand, DDWORD flags, DDWORD varFlags);\r\n",
+"void                    cc_SetConsoleVariable(ConsoleState *pState, char *pName, char *pValue);\r\n",
+"DECommandVar*           cc_FindConsoleVar(ConsoleState *pState, char *pName);\r\n",
+"BOOL                    cc_RunConfigFile(ConsoleState *pState, char *pFilename, DDWORD flags, DDWORD varFlags);\r\n",
+"BOOL                    cc_SaveConfigFile(ConsoleState *pState, char *pFilename);\r\n",
+"void                    cc_PrintVarDescription(ConsoleState *pState, DECommandVar *pVar);\r\n"
+]
+],
+[
+"copy",
+174,
+176
+]
+],
+"dsys_interface.cpp": [
+[
+"text",
+[
+"// dsys_interface.cpp -- the server engine's system interface (dsi_*): startup/shutdown of the engine\r\n",
+"// subsystems, error messages from the message DLL, loading of the object module and server shell.\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: C:\\proj\\DE\\win\\dsys_interface.cpp (ASSERT path in the Shogo 2.2 debug server.dll).\r\n",
+"// Names: every function name and the globals g_StringMap/g_hResourceModule agree with the symbolised\r\n",
+"//   Shogo Linux server.dll (SIBLING_SYMBOL), whose dsi_LoadServerObjects has the same call sequence;\r\n",
+"//   RETURN_ERROR names are the original strings of Blood II 2.1 (note \"LoadObjectsInDirectory\").\r\n",
+"// Seed: Jupiter Tools/shared/engine/dsys_interface.cpp and runtime/kernel/src/sys/win/dsys_interface.cpp\r\n",
+"//   (later generation) -- dsi_SetupMessage, _GetOrCopyFile, dsi_LoadServerObjects statement shapes.\r\n",
+"// Back-evolved to 2.1 (binary-guided): de_msg.dll; the object module and the server shell come from\r\n",
+"//   object.lto (cb_LoadModule, then sb_LoadModule on the same file); sres.dll is bound as the server\r\n",
+"//   resource module; dsi_Init also initializes an extra subsystem (0x1a2f4/0x1a30a, not in the Linux\r\n",
+"//   build: names OURS); dsi_PrintToConsole/dsi_OnMemoryFailure report through the server\r\n",
+"//   application's ServerAppHandler; dsi_OnReturnError is empty (its body is folded with other empty\r\n",
+"//   functions at 0x25cdb, among them df_Term).\r\n",
+"// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.\r\n",
+"// Ours: comments, local names, the names of the extra init/term pair.\r\n"
+]
+],
+[
+"copy",
+2,
+4
+],
+[
+"text",
+[
+"#include <stdio.h>\r\n",
+"#include <objbase.h>\r\n",
+"#include \"bindmgr.h\"\r\n",
+"#include \"de_memory.h\"\r\n",
+"#include \"stringmgr.h\"\r\n",
+"#include \"ServerMgr.h\"\r\n",
+"#include \"appresource.h\"\r\n",
+"#include \"de_file.h\"\r\n"
+]
+],
+[
+"copy",
+7,
+10
+],
+[
+"text",
+[
+"void    obj_Init();\r\n",
+"void    obj_Term();\r\n",
+"void    packet_Init();\r\n",
+"void    packet_Term();\r\n",
+"int     ld_InitLeechBank();         // OURS (name): Server.dll 0x1a2f4\r\n",
+"int     ld_TermLeechBank();         // OURS (name): Server.dll 0x1a30a\r\n",
+"\r\n",
+"struct ShellBindModule;\r\n",
+"int     sb_LoadModule(char *pModuleName, char *pShellName, ShellBindModule **ppModule, int version, int *pVersion);\r\n",
+"void    sb_UnloadShellModule(ShellBindModule *pModule);\r\n",
+"void    sb_GetShellFunctions(ShellBindModule *pModule, CreateServerShellFn *pCreate, DeleteServerShellFn *pDelete);\r\n",
+"\r\n",
+"int     dsi_Init();\r\n",
+"void    dsi_Term();\r\n",
+"\r\n",
+"#define SB_CANTFINDMODULE   0       // OURS (names); values from dsi_LoadServerObjects\r\n",
+"#define SB_NOTSHELLMODULE   1\r\n",
+"#define SB_VERSIONMISMATCH  2\r\n"
+]
+],
+[
+"copy",
+19,
+21
+],
+[
+"text",
+[
+"BOOL g_bComInitialized = FALSE;\r\n",
+"HINSTANCE g_hResourceModule = NULL;\r\n"
+]
+],
+[
+"copy",
+22,
+23
+],
+[
+"copy",
+42,
+51
+],
+[
+"text",
+[
+"    DE_SERVERERROR,             IDS_SERVERERROR,\r\n",
+"    DE_ERRORLOADINGRENDERDLL,   IDS_ERRORLOADINGRENDERDLL,\r\n",
+"    DE_MISSINGWORLDMODEL,       IDS_MISSINGWORLDMODEL,\r\n",
+"    DE_CANTLOADGAMERESOURCES,   IDS_CANTLOADGAMERESOURCES,\r\n",
+"    DE_CANTINITIALIZEINPUT,     IDS_CANTINITIALIZEINPUT,\r\n",
+"    DE_MISSINGSHELLDLL,         IDS_MISSINGSHELLDLL,\r\n",
+"    DE_INVALIDSHELLDLL,         IDS_INVALIDSHELLDLL,\r\n",
+"    DE_INVALIDSHELLDLLVERSION,  IDS_INVALIDSHELLDLLVERSION,\r\n",
+"    DE_CANTCREATECLIENTSHELL,   IDS_CANTCREATECLIENTSHELL,\r\n",
+"    DE_UNABLETOINITSOUND,       IDS_UNABLETOINITSOUND,\r\n",
+"    DE_MISSINGWORLDFILE,        IDS_MISSINGWORLDFILE,\r\n",
+"    DE_INVALIDWORLDFILE,        IDS_INVALIDWORLDFILE,\r\n",
+"    DE_INVALIDSERVERPACKET,     IDS_INVALIDSERVERPACKET,\r\n",
+"    DE_MISSINGSPRITEFILE,       IDS_MISSINGSPRITEFILE,\r\n",
+"    DE_INVALIDSPRITEFILE,       IDS_INVALIDSPRITEFILE,\r\n",
+"    DE_MISSINGMODELFILE,        IDS_MISSINGMODELFILE,\r\n",
+"    DE_INVALIDMODELFILE,        IDS_INVALIDMODELFILE,\r\n",
+"    DE_UNABLETORESTOREVIDEO,    IDS_UNABLETORESTOREVIDEO,\r\n",
+"    DE_MISSINGCLASS,            IDS_MISSINGCLASS,\r\n",
+"    DE_CANTCREATESERVERSHELL,   IDS_CANTCREATESERVERSHELL,\r\n",
+"    DE_INVALIDOBJECTDLLVERSION, IDS_INVALIDOBJECTDLLVERSION,\r\n",
+"    DE_ERRORINITTINGNETDRIVER,  IDS_ERRORINITTINGNETDRIVER,\r\n",
+"    DE_USERCANCELED,            IDS_USERCANCELED,\r\n",
+"    DE_CANTRESTOREOBJECT,       IDS_CANTRESTOREOBJECT,\r\n",
+"    LT_NOGAMERESOURCES,         IDS_NOGAMERESOURCES,\r\n",
+"    LT_ERRORCOPYINGFILE,        IDS_ERRORCOPYINGFILE,\r\n",
+"    LT_INVALIDNETVERSION,       IDS_INVALIDNETVERSION\r\n"
+]
+],
+[
+"copy",
+78,
+82
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+10,
+12
+],
+[
+"text",
+[
+"}\r\n"
+]
+],
+[
+"copy",
+82,
+88
+],
+[
+"text",
+[
+"static BOOL dsi_LoadResourceModule()\r\n"
+]
+],
+[
+"copy",
+89,
+90
+],
+[
+"text",
+[
+"    g_hResourceModule = LoadLibrary(\"de_msg.dll\");\r\n"
+]
+],
+[
+"copy",
+93,
+101
+],
+[
+"text",
+[
+"        g_hResourceModule = NULL;\r\n"
+]
+],
+[
+"copy",
+102,
+106
+],
+[
+"text",
+[
+"DRESULT dsi_SetupMessage(char *pMsg, int maxMsgLen, DRESULT dResult, va_list marker)\r\n"
+]
+],
+[
+"copy",
+107,
+110
+],
+[
+"text",
+[
+"    BOOL bFound;\r\n",
+"    DDWORD args[4], nBytes;\r\n"
+]
+],
+[
+"copy",
+112,
+123
+],
+[
+"text",
+[
+"    bFound = FALSE;\r\n"
+]
+],
+[
+"copy",
+124,
+129
+],
+[
+"text",
+[
+"            bFound = TRUE;\r\n"
+]
+],
+[
+"copy",
+130,
+186
+],
+[
+"text",
+[
+"    hResult = CoInitialize(NULL);\r\n"
+]
+],
+[
+"copy",
+187,
+189
+],
+[
+"text",
+[
+"        g_bComInitialized = TRUE;\r\n"
+]
+],
+[
+"copy",
+190,
+197
+],
+[
+"text",
+[
+"    ld_InitLeechBank();\r\n"
+]
+],
+[
+"copy",
+197,
+220
+],
+[
+"text",
+[
+"    ld_TermLeechBank();\r\n"
+]
+],
+[
+"copy",
+220,
+227
+],
+[
+"text",
+[
+"        g_bComInitialized = FALSE;\r\n"
+]
+],
+[
+"copy",
+228,
+232
+],
+[
+"text",
+[
+"DRESULT _GetOrCopyFile(CServerMgr *pMgr, char *pTempPath, char *pFilename, char *pOutName, int outNameLen)\r\n"
+]
+],
+[
+"copy",
+239,
+242
+],
+[
+"text",
+[
+"    DRESULT dResult;\r\n"
+]
+],
+[
+"copy",
+243,
+245
+],
+[
+"text",
+[
+"    if(sf_DoesFileExist(&pMgr->m_FileMgr, pFilename, &pTree, NULL) && (df_GetTreeType(pTree->m_hFileTree) == DosTree))\r\n"
+]
+],
+[
+"copy",
+246,
+284
+],
+[
+"text",
+[
+"DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)\r\n"
+]
+],
+[
+"copy",
+285,
+300
+],
+[
+"text",
+[
+"    // Load the object module.\r\n"
+]
+],
+[
+"copy",
+300,
+301
+],
+[
+"copy",
+303,
+305
+],
+[
+"text",
+[
+"        status = cb_LoadModule(fileName, pMgr->m_pServerInterface, &pInfo->m_ClassModule, &version);\r\n",
+"        if(status == CB_NOERROR)\r\n",
+"        {\r\n",
+"            // Load the server shell (it's in the same module).\r\n",
+"            status = sb_LoadModule(fileName, \"ServerShell\", &pInfo->m_hShellModule, SERVERSHELL_VERSION, &version);\r\n"
+]
+],
+[
+"copy",
+318,
+320
+],
+[
+"text",
+[
+"                sm_SetupError(pMgr, DE_MISSINGSHELLDLL, fileName);\r\n",
+"                RETURN_ERROR_PARAM(1, LoadServerObjects, DE_MISSINGSHELLDLL, pDLLName);\r\n"
+]
+],
+[
+"copy",
+322,
+325
+],
+[
+"text",
+[
+"                sm_SetupError(pMgr, DE_INVALIDSHELLDLL, fileName);\r\n",
+"                RETURN_ERROR_PARAM(1, LoadServerObjects, DE_INVALIDSHELLDLL, pDLLName);\r\n"
+]
+],
+[
+"copy",
+327,
+330
+],
+[
+"text",
+[
+"                sm_SetupError(pMgr, DE_INVALIDSHELLDLLVERSION, fileName, version, SERVERSHELL_VERSION);\r\n",
+"                RETURN_ERROR_PARAM(1, LoadServerObjects, DE_INVALIDSHELLDLLVERSION, pDLLName);\r\n",
+"            }\r\n",
+"\r\n",
+"            sb_GetShellFunctions(pInfo->m_hShellModule, &pInfo->m_CreateServerShellFn, &pInfo->m_DeleteServerShellFn);\r\n",
+"\r\n",
+"            // Load the server resource module.\r\n",
+"            if(_GetOrCopyFile(pMgr, path, \"sres.dll\", fileName, sizeof(fileName)) == LT_OK)\r\n",
+"            {\r\n",
+"                if(bm_BindModule(fileName, &pInfo->m_hServerResourceModule) == BIND_NOERROR)\r\n",
+"                    return LT_OK;\r\n",
+"            }\r\n",
+"\r\n",
+"            sb_UnloadShellModule(pInfo->m_hShellModule);\r\n",
+"            pInfo->m_hShellModule = NULL;\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+348,
+351
+],
+[
+"copy",
+355,
+357
+],
+[
+"text",
+[
+"            sm_SetupError(pMgr, DE_INVALIDOBJECTDLL, pDLLName);\r\n",
+"            RETURN_ERROR_PARAM(1, LoadObjectsInDirectory, DE_INVALIDOBJECTDLL, pDLLName);\r\n"
+]
+],
+[
+"copy",
+359,
+362
+],
+[
+"text",
+[
+"            sm_SetupError(pMgr, DE_INVALIDOBJECTDLL, pDLLName);\r\n",
+"            RETURN_ERROR_PARAM(1, LoadObjectsInDirectory, DE_INVALIDOBJECTDLL, pDLLName);\r\n",
+"        }\r\n",
+"        else\r\n",
+"        {\r\n",
+"            sm_SetupError(pMgr, DE_INVALIDOBJECTDLLVERSION, pDLLName, version, SERVEROBJ_VERSION);\r\n",
+"            RETURN_ERROR_PARAM(1, LoadObjectsInDirectory, DE_INVALIDOBJECTDLLVERSION, pDLLName);\r\n",
+"        }\r\n"
+]
+],
+[
+"copy",
+305,
+311
+],
+[
+"copy",
+322,
+323
+],
+[
+"copy",
+821,
+831
+],
+[
+"text",
+[
+"        vsprintf(msg, pMsg, marker);\r\n"
+]
+],
+[
+"copy",
+832,
+838
+],
+[
+"copy",
+847,
+850
+],
+[
+"copy",
+851,
+856
+],
+[
+"copy",
+857,
+860
+]
+],
+"stringmgr.cpp": [
+[
+"text",
+[
+"// stringmgr.cpp -- engine string manager: reference-counted HSTRINGs and strings formatted from a\n",
+"// bound module's string table.\n",
+"//\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\n",
+"// Original file: C:\\proj\\DE\\win\\stringmgr.cpp (path from the ASSERTs of the Shogo 2.2 debug server.dll,\n",
+"//   whose stringmgr functions sit at 0x626e0..0x62c00 in the same order as below).\n",
+"// Seeds: Jupiter runtime/kernel/toport/src/stringmgr.cpp (later generation, provenance unclear) --\n",
+"//   names, StringWrapper layout, statement structure of the HSTRING functions; the Shogo 2.2 debug\n",
+"//   build (1999-01) -- the LT1 str_FormatString (LoadString + FormatMessage, 5000-byte buffer,\n",
+"//   bytes = n*3+1) and the str_CalcSize/AllocateStringWrapper helpers and the use of the <tchar.h>\n",
+"//   MBCS wrappers (_tcsinc/_tcscmp/_tcsicmp are emitted out of line there, calling _mbsinc/_mbscmp/\n",
+"//   _mbsicmp). Back-evolution to 2.1: the NULL checks of the Jupiter form are present in Blood II\n",
+"//   2.1 (CreateString/CreateStringAnsi/CopyString/Compare*/GetStringBytes), not yet in the Shogo\n",
+"//   debug build (which ASSERTs instead).\n",
+"// Verified (Blood II 2.1 Server.dll, strict): str_Init 0x29670 .. str_GetStringBytes 0x2991b.\n",
+"//   str_GetString and str_GetNumStringCharacters exist in the debug build but are not linked into\n",
+"//   2.1 (unreferenced; /O1 implies /Gy, link /OPT:REF).\n",
+"// Ours: comments, local variable names, g_bDebugStrings (Jupiter name of the global at 0x4eea0),\n",
+"//   the declaration order of the statics.\n"
+]
+],
+[
+"copy",
+4,
+6
+],
+[
+"text",
+[
+"#include <tchar.h>\n",
+"#include \"glink.h\"              // released Blood II Misc/glink.h (StdLith)\n",
+"#include \"bindmgr.h\"\n",
+"#include \"winbind.h\"\n"
+]
+],
+[
+"copy",
+7,
+8
+],
+[
+"copy",
+27,
+29
+],
+[
+"text",
+[
+"// StringWrapper: sizeof 0x18; offsets verified by str_CreateString (malloc(nBytes + 0x17),\n",
+"//   m_RefCount +0xC, m_StringLen +0x10, m_DataLen +0x12, m_Bytes +0x14, m_GLink.m_pData +8).\n"
+]
+],
+[
+"copy",
+63,
+67
+],
+[
+"text",
+[
+"    D_WORD  m_StringLen;    // Number of characters in the string.\n",
+"    D_WORD  m_DataLen;      // Length of m_Bytes, including the null terminator.\n"
+]
+],
+[
+"copy",
+69,
+73
+],
+[
+"text",
+[
+"extern int32 g_bDebugStrings;   // name and type: Jupiter; compared as a dword\n",
+"\n",
+"static GLink g_StringHead;      // All the strings.\n"
+]
+],
+[
+"copy",
+73,
+74
+],
+[
+"copy",
+75,
+83
+],
+[
+"copy",
+84,
+95
+],
+[
+"text",
+[
+"\n"
+]
+],
+[
+"copy",
+95,
+102
+],
+[
+"copy",
+105,
+137
+],
+[
+"copy",
+178,
+179
+],
+[
+"text",
+[
+"    char tempBuffer[5000];\n",
+"    uint32 nBytes;\n",
+"    uint8 *pRet;\n",
+"\n"
+]
+],
+[
+"copy",
+137,
+139
+],
+[
+"text",
+[
+"    nBytes = LoadString(pBind->m_hInstance, stringCode, tempBuffer, sizeof(tempBuffer));\n",
+"    if(nBytes == 0)\n",
+"    {\n",
+"        if(g_bDebugStrings)\n",
+"            dsi_PrintToConsole(\"Couldn't get string %d\", stringCode);\n"
+]
+],
+[
+"copy",
+141,
+142
+],
+[
+"text",
+[
+"        return NULL;\n"
+]
+],
+[
+"copy",
+147,
+149
+],
+[
+"text",
+[
+"    nBytes = FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER|FORMAT_MESSAGE_FROM_STRING,\n",
+"        tempBuffer, 0, 0, (char*)&pRet, 1, marker);\n",
+"    if(nBytes == 0)\n",
+"    {\n",
+"        if(g_bDebugStrings)\n",
+"            dsi_PrintToConsole(\"FormatMessage error on string %d\", stringCode);\n"
+]
+],
+[
+"copy",
+154,
+155
+],
+[
+"text",
+[
+"        return NULL;\n",
+"    }\n"
+]
+],
+[
+"copy",
+158,
+159
+],
+[
+"text",
+[
+"    // FormatMessage doesn't define its return value very well, so allow for\n",
+"    // multi-byte characters.\n",
+"    nBytes += nBytes*2 + 1;\n",
+"    *bufferLen = (int)nBytes;\n",
+"    return pRet;\n"
+]
+],
+[
+"copy",
+162,
+167
+],
+[
+"text",
+[
+"    if(pBuffer)\n",
+"        LocalFree(pBuffer);\n"
+]
+],
+[
+"copy",
+170,
+173
+],
+[
+"text",
+[
+"BOOL str_GetString(CBindModuleType *hModule, int stringCode,\n"
+]
+],
+[
+"copy",
+176,
+181
+],
+[
+"text",
+[
+"    nBytes = LoadString(pBind->m_hInstance, stringCode, (char*)pBuffer, bufferLen);\n"
+]
+],
+[
+"copy",
+183,
+186
+],
+[
+"text",
+[
+"            dsi_PrintToConsole(\"Couldn't get string %d\", stringCode);\n"
+]
+],
+[
+"copy",
+187,
+192
+],
+[
+"copy",
+195,
+200
+],
+[
+"copy",
+201,
+205
+],
+[
+"text",
+[
+"    return (StringWrapper*)malloc(sizeof(StringWrapper) + (nStringBytes-1));\n"
+]
+],
+[
+"copy",
+208,
+212
+],
+[
+"text",
+[
+"    free(pString);\n"
+]
+],
+[
+"copy",
+213,
+218
+],
+[
+"text",
+[
+"    char *pCur;\n",
+"\n",
+"    *pNumChars = 0;\n",
+"    pCur = (char*)pString;\n",
+"    while(*pCur)\n",
+"    {\n",
+"        ++(*pNumChars);\n",
+"        pCur = _tcsinc(pCur);\n",
+"    }\n",
+"\n",
+"    *pNumBytes = (pCur - (char*)pString) + 1;\n"
+]
+],
+[
+"copy",
+220,
+228
+],
+[
+"text",
+[
+"    if(!pBuffer)\n",
+"        return (HSTRING)NULL;\n"
+]
+],
+[
+"copy",
+230,
+231
+],
+[
+"text",
+[
+"    if(pBuffer[0] == 0)\n"
+]
+],
+[
+"copy",
+232,
+255
+],
+[
+"text",
+[
+"    if(!pStringData)\n",
+"        return (HSTRING)NULL;\n"
+]
+],
+[
+"copy",
+257,
+283
+],
+[
+"text",
+[
+"    if(!pString)\n",
+"        return (HSTRING)NULL;\n"
+]
+],
+[
+"copy",
+285,
+299
+],
+[
+"text",
+[
+"    if(!pString)\n"
+]
+],
+[
+"copy",
+300,
+311
+],
+[
+"text",
+[
+"BOOL str_CompareStrings(HSTRING hString1, HSTRING hString2)\n"
+]
+],
+[
+"copy",
+312,
+316
+],
+[
+"text",
+[
+"    if(!pString1 || !pString2)\n"
+]
+],
+[
+"copy",
+317,
+319
+],
+[
+"text",
+[
+"    return _tcscmp((char*)pString1->m_Bytes, (char*)pString2->m_Bytes) == 0;\n"
+]
+],
+[
+"copy",
+320,
+323
+],
+[
+"text",
+[
+"BOOL str_CompareStringsUpper(HSTRING hString1, HSTRING hString2)\n"
+]
+],
+[
+"copy",
+324,
+328
+],
+[
+"text",
+[
+"    if(!pString1 || !pString2)\n"
+]
+],
+[
+"copy",
+329,
+331
+],
+[
+"text",
+[
+"    return _tcsicmp((char*)pString1->m_Bytes, (char*)pString2->m_Bytes) == 0;\n"
+]
+],
+[
+"copy",
+332,
+339
+],
+[
+"text",
+[
+"    if(!pString)\n"
+]
+],
+[
+"copy",
+340,
+350
+],
+[
+"text",
+[
+"    if(!pString)\n"
+]
+],
+[
+"copy",
+351,
+361
+],
+[
+"text",
+[
+"    if(!pString)\n"
+]
+],
+[
+"copy",
+362,
+363
+],
+[
+"text",
+[
+"        if(pNumBytes)\n"
+]
+],
+[
+"copy",
+364,
+373
+]
+],
+"stringmgr.h": [
+[
+"text",
+[
+"// stringmgr.h -- engine string manager (HSTRING objects, formatted strings from bound modules).\n",
+"//\n",
+"// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.\n",
+"// Seed: LithTech Jupiter runtime/kernel/toport/src/stringmgr.h (later generation, provenance unclear)\n",
+"//   -- function names and parameter lists. Back-evolved to the LT1 form: no IStringMgr interface, no\n",
+"//   string lookup table (StringTableInit/Term/Lookup), str_GetString present\n",
+"//   (Shogo 2.2 debug server.dll) but not linked into Blood II 2.1 (unreferenced, /OPT:REF).\n",
+"// Ours: file layout, comments, the exact header location (stringmgr.cpp is C:\\proj\\DE\\win\\).\n"
+]
+],
+[
+"copy",
+3,
+6
+],
+[
+"copy",
+15,
+23
+],
+[
+"copy",
+24,
+25
+],
+[
+"text",
+[
+"// bufferLen is set to the number of bytes in the string (see str_FormatString).\n",
+"// The returned buffer must be freed with str_FreeStringBuffer.\n"
+]
+],
+[
+"copy",
+28,
+31
+],
+[
+"text",
+[
+"BOOL    str_GetString(CBindModuleType *hModule, int stringCode, uint8 *pBuffer, int bufferLen, int *pBufferLen);\n"
+]
+],
+[
+"copy",
+33,
+38
+],
+[
+"text",
+[
+"BOOL    str_CompareStrings(HSTRING hString1, HSTRING hString2);\n",
+"BOOL    str_CompareStringsUpper(HSTRING hString1, HSTRING hString2);\n"
+]
+],
+[
+"copy",
+40,
+41
+],
+[
+"copy",
+42,
+43
+],
+[
+"copy",
+48,
+50
+],
+[
+"copy",
+96,
+97
+]
+]
+}

@@ -1,0 +1,2392 @@
+{
+"CSBase.cpp": [
+[
+"text",
+[
+"// CSBase.cpp -- the obsolete HMESSAGE helpers of CSBase (base of ClientDE and ServerDE), forwarding to\n",
+"// the LMessage interface.\n",
+"//\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\n",
+"// Original file: name/location OURS. Released interface: AppHeaders CSBase.h / lmessage.h. Original\n",
+"//   function names: the RETURN_ERROR strings of Blood II 2.1 Server.dll (0x485f..0x5104); in link\n",
+"//   order the file lies between counter.cpp and the file manager (df_*), consistent with \"CSBase\".\n",
+"// Seed: AVP2-Reconstructed src/shared/csbase.cpp (ILTCSBase, later generation) -- statement shapes\n",
+"//   (CHECK_PARAMS / GENERATE_ERROR + default return).\n",
+"// Back-evolved to 2.1: LMessage vtable of the released lmessage.h; RETURN_ERROR level 2;\n",
+"//   WriteToLoadSaveMessageObject is not implemented here (not in this file in 2.1).\n",
+"// ReadFromMessageString: its RETURN_ERROR prints \"CSBase::ReadFromMessageWord\" (original copy-paste,\n",
+"//   kept), and it calls a NON-virtual string reader of the engine's LMessage implementation directly\n",
+"//   (Server.dll 0x12a5b: forwards to the packet). That class and method name are OURS\n",
+"//   (LMessageImpl::ReadStringPointer) until lmessage.cpp is reconstructed.\n",
+"// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.\n",
+"// Ours: comments, local names.\n",
+"\n",
+"#include \"bdefs.h\"\n"
+]
+],
+[
+"copy",
+4,
+5
+],
+[
+"text",
+[
+"#include \"lmessage.h\"\n",
+"#include \"CSBase.h\"\n"
+]
+],
+[
+"copy",
+8,
+9
+],
+[
+"text",
+[
+"\n",
+"// OURS (see header comment).\n",
+"class LMessageImpl : public LMessage\n",
+"{\n",
+"public:\n",
+"    char*   ReadStringPointer();\n",
+"};\n",
+"\n",
+"\n",
+"#define CHECK_PARAMS(condition, fnName) \\\n",
+"    if(!(condition)) \\\n",
+"    { RETURN_ERROR(2, fnName, DE_INVALIDPARAMS); }\n",
+"\n"
+]
+],
+[
+"copy",
+10,
+11
+],
+[
+"text",
+[
+"    GENERATE_ERROR(2, fnName, DE_INVALIDPARAMS, g_EmptyString)\n"
+]
+],
+[
+"copy",
+12,
+13
+],
+[
+"text",
+[
+"\n",
+"DRESULT CSBase::WriteToMessageFloat(HMESSAGEWRITE hMessage, float val)\n"
+]
+],
+[
+"copy",
+15,
+16
+],
+[
+"text",
+[
+"    CHECK_PARAMS(hMessage, CSBase::WriteToMessageFloat);\n"
+]
+],
+[
+"copy",
+17,
+20
+],
+[
+"text",
+[
+"DRESULT CSBase::WriteToMessageByte(HMESSAGEWRITE hMessage, DBYTE val)\n"
+]
+],
+[
+"copy",
+22,
+23
+],
+[
+"text",
+[
+"    CHECK_PARAMS(hMessage, CSBase::WriteToMessageByte);\n"
+]
+],
+[
+"copy",
+24,
+27
+],
+[
+"text",
+[
+"DRESULT CSBase::WriteToMessageWord(HMESSAGEWRITE hMessage, D_WORD val)\n"
+]
+],
+[
+"copy",
+29,
+30
+],
+[
+"text",
+[
+"    CHECK_PARAMS(hMessage, CSBase::WriteToMessageWord);\n"
+]
+],
+[
+"copy",
+31,
+34
+],
+[
+"text",
+[
+"DRESULT CSBase::WriteToMessageDWord(HMESSAGEWRITE hMessage, DDWORD val)\n"
+]
+],
+[
+"copy",
+36,
+37
+],
+[
+"text",
+[
+"    CHECK_PARAMS(hMessage, CSBase::WriteToMessageDWord);\n"
+]
+],
+[
+"copy",
+38,
+41
+],
+[
+"text",
+[
+"DRESULT CSBase::WriteToMessageString(HMESSAGEWRITE hMessage, char *pStr)\n"
+]
+],
+[
+"copy",
+43,
+44
+],
+[
+"text",
+[
+"    CHECK_PARAMS(hMessage, CSBase::WriteToMessageString);\n"
+]
+],
+[
+"copy",
+45,
+48
+],
+[
+"text",
+[
+"DRESULT CSBase::WriteToMessageVector(HMESSAGEWRITE hMessage, DVector *pVal)\n"
+]
+],
+[
+"copy",
+50,
+54
+],
+[
+"text",
+[
+"    RETURN_ERROR(2, CSBase::WriteToMessageVector, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+55,
+57
+],
+[
+"text",
+[
+"DRESULT CSBase::WriteToMessageCompVector(HMESSAGEWRITE hMessage, DVector *pVal)\n"
+]
+],
+[
+"copy",
+59,
+63
+],
+[
+"text",
+[
+"    RETURN_ERROR(2, CSBase::WriteToMessageCompVector, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+64,
+66
+],
+[
+"text",
+[
+"DRESULT CSBase::WriteToMessageCompPosition(HMESSAGEWRITE hMessage, DVector *pVal)\n"
+]
+],
+[
+"copy",
+68,
+72
+],
+[
+"text",
+[
+"    RETURN_ERROR(2, CSBase::WriteToMessageCompPosition, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+73,
+75
+],
+[
+"text",
+[
+"DRESULT CSBase::WriteToMessageRotation(HMESSAGEWRITE hMessage, DRotation *pVal)\n"
+]
+],
+[
+"copy",
+77,
+81
+],
+[
+"text",
+[
+"    RETURN_ERROR(2, CSBase::WriteToMessageRotation, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+82,
+84
+],
+[
+"text",
+[
+"DRESULT CSBase::WriteToMessageHString(HMESSAGEWRITE hMessage, HSTRING hString)\n"
+]
+],
+[
+"copy",
+86,
+87
+],
+[
+"text",
+[
+"    CHECK_PARAMS(hMessage, CSBase::WriteToMessageHString);\n"
+]
+],
+[
+"copy",
+88,
+91
+],
+[
+"text",
+[
+"DRESULT CSBase::WriteToMessageHMessageWrite(HMESSAGEWRITE hMessage, HMESSAGEWRITE hDataMessage)\n"
+]
+],
+[
+"copy",
+93,
+94
+],
+[
+"text",
+[
+"    CHECK_PARAMS(hMessage, CSBase::WriteToMessageHMessageWrite);\n"
+]
+],
+[
+"copy",
+95,
+98
+],
+[
+"text",
+[
+"DRESULT CSBase::WriteToMessageHMessageRead(HMESSAGEWRITE hMessage, HMESSAGEREAD hDataMessage)\n"
+]
+],
+[
+"copy",
+100,
+101
+],
+[
+"text",
+[
+"    CHECK_PARAMS(hMessage, CSBase::WriteToMessageHMessageRead);\n"
+]
+],
+[
+"copy",
+102,
+105
+],
+[
+"text",
+[
+"DRESULT CSBase::WriteToMessageFormattedHString(HMESSAGEWRITE hMessage, int messageCode, ...)\n"
+]
+],
+[
+"copy",
+107,
+110
+],
+[
+"text",
+[
+"    CHECK_PARAMS(hMessage, CSBase::WriteToMessageFormattedHString);\n"
+]
+],
+[
+"copy",
+111,
+115
+],
+[
+"text",
+[
+"    return DE_OK;\n"
+]
+],
+[
+"copy",
+116,
+118
+],
+[
+"text",
+[
+"DRESULT CSBase::WriteToMessageObject(HMESSAGEWRITE hMessage, HOBJECT hObj)\n"
+]
+],
+[
+"copy",
+120,
+121
+],
+[
+"text",
+[
+"    CHECK_PARAMS(hMessage, CSBase::WriteToMessageObject);\n"
+]
+],
+[
+"copy",
+122,
+125
+],
+[
+"text",
+[
+"\n",
+"float CSBase::ReadFromMessageFloat(HMESSAGEREAD hMessage)\n"
+]
+],
+[
+"copy",
+127,
+132
+],
+[
+"text",
+[
+"        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageFloat);\n"
+]
+],
+[
+"copy",
+133,
+140
+],
+[
+"text",
+[
+"DBYTE CSBase::ReadFromMessageByte(HMESSAGEREAD hMessage)\n"
+]
+],
+[
+"copy",
+142,
+143
+],
+[
+"text",
+[
+"    DBYTE val;\n"
+]
+],
+[
+"copy",
+144,
+147
+],
+[
+"text",
+[
+"        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageByte);\n"
+]
+],
+[
+"copy",
+148,
+155
+],
+[
+"text",
+[
+"D_WORD CSBase::ReadFromMessageWord(HMESSAGEREAD hMessage)\n"
+]
+],
+[
+"copy",
+157,
+158
+],
+[
+"text",
+[
+"    D_WORD val;\n"
+]
+],
+[
+"copy",
+159,
+162
+],
+[
+"text",
+[
+"        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageWord);\n"
+]
+],
+[
+"copy",
+163,
+170
+],
+[
+"text",
+[
+"DDWORD CSBase::ReadFromMessageDWord(HMESSAGEREAD hMessage)\n"
+]
+],
+[
+"copy",
+172,
+173
+],
+[
+"text",
+[
+"    DDWORD val;\n"
+]
+],
+[
+"copy",
+174,
+177
+],
+[
+"text",
+[
+"        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageDWord);\n"
+]
+],
+[
+"copy",
+178,
+185
+],
+[
+"text",
+[
+"char* CSBase::ReadFromMessageString(HMESSAGEREAD hMessage)\n",
+"{\n",
+"    if(!hMessage)\n",
+"    {\n",
+"        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageWord);    // sic (original)\n",
+"        return NULL;\n",
+"    }\n",
+"\n",
+"    return ((LMessageImpl*)hMessage)->ReadStringPointer();\n",
+"}\n",
+"\n",
+"void CSBase::ReadFromMessageVector(HMESSAGEREAD hMessage, DVector *pVal)\n"
+]
+],
+[
+"copy",
+187,
+189
+],
+[
+"copy",
+190,
+191
+],
+[
+"text",
+[
+"    else\n",
+"        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageVector);\n"
+]
+],
+[
+"copy",
+192,
+194
+],
+[
+"text",
+[
+"void CSBase::ReadFromMessageCompVector(HMESSAGEREAD hMessage, DVector *pVal)\n",
+"{\n",
+"    if(hMessage && pVal)\n"
+]
+],
+[
+"copy",
+202,
+203
+],
+[
+"text",
+[
+"    else\n",
+"        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageCompVector);\n"
+]
+],
+[
+"copy",
+195,
+197
+],
+[
+"text",
+[
+"void CSBase::ReadFromMessageCompPosition(HMESSAGEREAD hMessage, DVector *pVal)\n"
+]
+],
+[
+"copy",
+199,
+201
+],
+[
+"copy",
+214,
+215
+],
+[
+"text",
+[
+"    else\n",
+"        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageCompPosition);\n"
+]
+],
+[
+"copy",
+204,
+206
+],
+[
+"text",
+[
+"void CSBase::ReadFromMessageRotation(HMESSAGEREAD hMessage, DRotation *pVal)\n",
+"{\n",
+"    if(hMessage && pVal)\n"
+]
+],
+[
+"copy",
+226,
+227
+],
+[
+"text",
+[
+"    else\n",
+"        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageRotation);\n"
+]
+],
+[
+"copy",
+207,
+209
+],
+[
+"text",
+[
+"HOBJECT CSBase::ReadFromMessageObject(HMESSAGEREAD hMessage)\n"
+]
+],
+[
+"copy",
+235,
+240
+],
+[
+"text",
+[
+"        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageObject);\n",
+"        return NULL;\n"
+]
+],
+[
+"copy",
+242,
+248
+],
+[
+"text",
+[
+"HSTRING CSBase::ReadFromMessageHString(HMESSAGEREAD hMessage)\n"
+]
+],
+[
+"copy",
+250,
+255
+],
+[
+"text",
+[
+"        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageHString);\n",
+"        return NULL;\n"
+]
+],
+[
+"copy",
+257,
+263
+],
+[
+"text",
+[
+"DRESULT CSBase::ReadFromLoadSaveMessageObject(HMESSAGEREAD hMessage, HOBJECT *hObject)\n"
+]
+],
+[
+"copy",
+265,
+269
+],
+[
+"text",
+[
+"    RETURN_ERROR(2, CSBase::ReadFromLoadSaveMessageObject, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+270,
+272
+],
+[
+"text",
+[
+"HMESSAGEREAD CSBase::ReadFromMessageHMessageRead(HMESSAGEREAD hMessage)\n"
+]
+],
+[
+"copy",
+274,
+275
+],
+[
+"text",
+[
+"    LMessage *pMsg;\n"
+]
+],
+[
+"copy",
+276,
+279
+],
+[
+"text",
+[
+"        CHECK_PARAMS_NORETURN(CSBase::ReadFromMessageHMessageRead);\n",
+"        return NULL;\n"
+]
+],
+[
+"copy",
+281,
+283
+],
+[
+"text",
+[
+"    pMsg = NULL;\n"
+]
+],
+[
+"copy",
+284,
+288
+],
+[
+"text",
+[
+"void CSBase::EndHMessageRead(HMESSAGEREAD hMessage)\n"
+]
+],
+[
+"copy",
+290,
+293
+],
+[
+"text",
+[
+"        CHECK_PARAMS_NORETURN(CSBase::EndHMessageRead);\n"
+]
+],
+[
+"copy",
+294,
+300
+],
+[
+"text",
+[
+"void CSBase::EndHMessageWrite(HMESSAGEWRITE hMessage)\n"
+]
+],
+[
+"copy",
+302,
+305
+],
+[
+"text",
+[
+"        CHECK_PARAMS_NORETURN(CSBase::EndHMessageWrite);\n"
+]
+],
+[
+"copy",
+306,
+312
+],
+[
+"text",
+[
+"void CSBase::ResetRead(HMESSAGEREAD hRead)\n"
+]
+],
+[
+"copy",
+314,
+317
+],
+[
+"text",
+[
+"        CHECK_PARAMS_NORETURN(CSBase::ResetRead);\n"
+]
+],
+[
+"copy",
+318,
+323
+]
+],
+"ClassMgr.cpp": [
+[
+"text",
+[
+"// ClassMgr.cpp -- loads the server binaries (object module, server shell) and keeps per-class data.\n",
+"//\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\n",
+"// Original file: C:\\proj\\DE\\MiniServ\\ClassMgr.cpp (ASSERT path in the Shogo 2.2 debug server.dll,\n",
+"//   functions 0x5feb..0x676f there; RETURN_ERROR names LoadServerBinaries, InitExtraClassData).\n",
+"// Seeds: AVP2-Reconstructed src/server/classmgr.cpp (byte-matching decompilation of the later Talon\n",
+"//   engine, seeded from Jupiter) and Jupiter runtime/server/src/classmgr.cpp -- names, structure.\n",
+"// Back-evolved to Blood II 2.1: LT1 C-style objects (DIRECTENGINE_COMPILE), DE_* codes,\n",
+"//   RETURN_ERROR_PARAM; LoadServerBinaries also looks up the \"World\" class (m_pWorldClass, OURS) and\n",
+"//   passes CServerMgr::m_pServerInterface to CreateServerShell; SetupClassFunctions fills all four class\n",
+"//   function pointers; CreateStaticObjects passes PRECREATE_NORMAL (a float in LT1); the CClassData\n",
+"//   record has no constructor; CClassMgr::FindClassData (seed) is in neither Server.dll nor Client.exe\n",
+"//   2.1 and is omitted.\n",
+"// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.\n",
+"// Ours: comments; local variable names.\n"
+]
+],
+[
+"copy",
+6,
+7
+],
+[
+"text",
+[
+"#include \"bdefs.h\"\n",
+"#include \"bindmgr.h\"\n",
+"#include \"ClassMgr.h\"\n",
+"#include \"ServerMgr.h\"\n",
+"#include \"s_Object.h\"\n"
+]
+],
+[
+"copy",
+10,
+11
+],
+[
+"text",
+[
+"\n",
+"\n",
+"struct ShellBindModule;\n",
+"void sb_UnloadShellModule(ShellBindModule *pModule);\n",
+"\n",
+"DRESULT dsi_LoadServerObjects(CClassMgr *pInfo);\n",
+"\n",
+"static DRESULT InitExtraClassData(CClassMgr *pInfo);\n",
+"static void SetupClassFunctions(CClassMgr *pInfo);\n",
+"static DRESULT CreateStaticObjects(CClassMgr *pInfo);\n"
+]
+],
+[
+"copy",
+15,
+17
+],
+[
+"copy",
+21,
+27
+],
+[
+"copy",
+28,
+33
+],
+[
+"text",
+[
+"\n"
+]
+],
+[
+"copy",
+34,
+39
+],
+[
+"text",
+[
+"\n",
+"BOOL CClassMgr::Init(CServerMgr *pServerMgr)\n"
+]
+],
+[
+"copy",
+41,
+44
+],
+[
+"text",
+[
+"    return TRUE;\n"
+]
+],
+[
+"copy",
+45,
+47
+],
+[
+"text",
+[
+"\n"
+]
+],
+[
+"copy",
+48,
+52
+],
+[
+"text",
+[
+"    if(m_hClassNameHash)\n"
+]
+],
+[
+"copy",
+53,
+55
+],
+[
+"text",
+[
+"        m_hClassNameHash = NULL;\n"
+]
+],
+[
+"copy",
+56,
+58
+],
+[
+"text",
+[
+"    if(m_ClassDatas)\n"
+]
+],
+[
+"copy",
+59,
+60
+],
+[
+"text",
+[
+"        for(i=0; i < m_nClassDatas; i++)\n"
+]
+],
+[
+"copy",
+61,
+63
+],
+[
+"text",
+[
+"            m_ClassDatas[i].m_pClass->m_pInternal[m_ClassIndex] = NULL;\n"
+]
+],
+[
+"copy",
+64,
+67
+],
+[
+"text",
+[
+"        m_ClassDatas = NULL;\n"
+]
+],
+[
+"copy",
+68,
+70
+],
+[
+"text",
+[
+"    if(m_pServerShell)\n"
+]
+],
+[
+"copy",
+71,
+73
+],
+[
+"text",
+[
+"    if(m_hShellModule)\n"
+]
+],
+[
+"copy",
+74,
+76
+],
+[
+"text",
+[
+"    if(m_ClassModule)\n"
+]
+],
+[
+"copy",
+77,
+79
+],
+[
+"text",
+[
+"    if(m_hServerResourceModule)\n"
+]
+],
+[
+"copy",
+80,
+82
+],
+[
+"text",
+[
+"        m_hServerResourceModule = NULL;\n"
+]
+],
+[
+"copy",
+83,
+85
+],
+[
+"text",
+[
+"    m_hShellModule = NULL;\n",
+"    m_ClassModule = NULL;\n",
+"    m_pServerShell = NULL;\n"
+]
+],
+[
+"copy",
+103,
+110
+],
+[
+"text",
+[
+"DRESULT LoadServerBinaries(CClassMgr *pInfo)\n"
+]
+],
+[
+"copy",
+112,
+113
+],
+[
+"text",
+[
+"    DRESULT dResult;\n",
+"    HCLASSMODULE hModule;\n",
+"\n",
+"    ASSERT(!pInfo->m_hServerResourceModule);\n"
+]
+],
+[
+"copy",
+114,
+116
+],
+[
+"text",
+[
+"    if((dResult = dsi_LoadServerObjects(pInfo)) != DE_OK)\n"
+]
+],
+[
+"copy",
+117,
+119
+],
+[
+"text",
+[
+"    InitExtraClassData(pInfo);\n",
+"\n",
+"    hModule = pInfo->m_pServerMgr->m_ClassMgr.m_ClassModule;\n"
+]
+],
+[
+"copy",
+120,
+122
+],
+[
+"text",
+[
+"    pInfo->m_pBaseClass = cb_FindClass(hModule, \"BaseClass\");\n",
+"    if(!pInfo->m_pBaseClass)\n"
+]
+],
+[
+"copy",
+124,
+125
+],
+[
+"text",
+[
+"        sm_SetupError(pInfo->m_pServerMgr, DE_MISSINGCLASS, \"%s\", \"BaseClass\");\n",
+"        RETURN_ERROR_PARAM(1, LoadServerBinaries, DE_MISSINGCLASS, \"BaseClass\");\n"
+]
+],
+[
+"copy",
+127,
+129
+],
+[
+"text",
+[
+"    pInfo->m_pWorldClass = cb_FindClass(hModule, \"World\");\n",
+"    if(!pInfo->m_pWorldClass)\n",
+"    {\n",
+"        sm_SetupError(pInfo->m_pServerMgr, DE_MISSINGCLASS, \"%s\", \"World\");\n",
+"        RETURN_ERROR_PARAM(1, LoadServerBinaries, DE_MISSINGCLASS, \"World\");\n",
+"    }\n",
+"\n",
+"    SetupClassFunctions(pInfo);\n"
+]
+],
+[
+"copy",
+130,
+132
+],
+[
+"text",
+[
+"    pInfo->m_pServerShell = pInfo->m_CreateServerShellFn(pInfo->m_pServerMgr->m_pServerInterface);\n",
+"    if(!pInfo->m_pServerShell)\n"
+]
+],
+[
+"copy",
+134,
+135
+],
+[
+"text",
+[
+"        sm_SetupError(pInfo->m_pServerMgr, DE_CANTCREATESERVERSHELL, g_EmptyString);\n",
+"        RETURN_ERROR(1, LoadServerBinaries, DE_ERROR);\n"
+]
+],
+[
+"copy",
+137,
+139
+],
+[
+"text",
+[
+"    return CreateStaticObjects(pInfo);\n"
+]
+],
+[
+"copy",
+140,
+147
+],
+[
+"text",
+[
+"static DRESULT InitExtraClassData(CClassMgr *pInfo)\n"
+]
+],
+[
+"copy",
+149,
+153
+],
+[
+"text",
+[
+"    HHASHELEMENT hElement;\n"
+]
+],
+[
+"copy",
+154,
+155
+],
+[
+"text",
+[
+"    pClasses = cb_GetClassDefs(pInfo->m_ClassModule);\n",
+"    nClasses = cb_GetNumClassDefs(pInfo->m_ClassModule);\n"
+]
+],
+[
+"copy",
+157,
+158
+],
+[
+"text",
+[
+"    if(nClasses > 0)\n"
+]
+],
+[
+"copy",
+159,
+160
+],
+[
+"text",
+[
+"        if(pClasses[0]->m_pInternal[0])\n"
+]
+],
+[
+"copy",
+161,
+162
+],
+[
+"text",
+[
+"            if(pClasses[0]->m_pInternal[1])\n"
+]
+],
+[
+"copy",
+163,
+164
+],
+[
+"text",
+[
+"                RETURN_ERROR(1, InitExtraClassData, DE_ERROR);\n"
+]
+],
+[
+"copy",
+165,
+168
+],
+[
+"text",
+[
+"                pInfo->m_ClassIndex = 1;\n"
+]
+],
+[
+"copy",
+169,
+173
+],
+[
+"text",
+[
+"            pInfo->m_ClassIndex = 0;\n"
+]
+],
+[
+"copy",
+174,
+176
+],
+[
+"text",
+[
+"        pInfo->m_hClassNameHash = hs_CreateHashTable(50, HASH_RAW);\n"
+]
+],
+[
+"copy",
+177,
+178
+],
+[
+"text",
+[
+"        pInfo->m_ClassDatas = new CClassData[nClasses];\n",
+"        pInfo->m_nClassDatas = nClasses;\n"
+]
+],
+[
+"copy",
+180,
+181
+],
+[
+"text",
+[
+"        memset(pInfo->m_ClassDatas, 0, sizeof(CClassData)*nClasses);\n"
+]
+],
+[
+"copy",
+182,
+183
+],
+[
+"text",
+[
+"        for(i=0; i < nClasses; i++)\n"
+]
+],
+[
+"copy",
+184,
+187
+],
+[
+"text",
+[
+"            pClassData = &pInfo->m_ClassDatas[i];\n"
+]
+],
+[
+"copy",
+188,
+190
+],
+[
+"text",
+[
+"            pClassData->m_ClassID = (D_WORD)i;     // order fixed by Client.exe (/O2); /O1 is indifferent\n"
+]
+],
+[
+"copy",
+191,
+192
+],
+[
+"text",
+[
+"            pClass->m_pInternal[pInfo->m_ClassIndex] = pClassData;\n"
+]
+],
+[
+"copy",
+193,
+194
+],
+[
+"text",
+[
+"            hElement = hs_AddElement(pInfo->m_hClassNameHash, pClass->m_ClassName, strlen(pClass->m_ClassName));\n",
+"            if(!hElement)\n",
+"                RETURN_ERROR(1, InitExtraClassData, DE_ERROR);\n"
+]
+],
+[
+"copy",
+197,
+202
+],
+[
+"text",
+[
+"    return DE_ERROR;    // sic: returns DE_ERROR on success too (the caller ignores it)\n"
+]
+],
+[
+"copy",
+203,
+206
+],
+[
+"text",
+[
+"static void SetupClassNullFunctions(ClassDef *pClass, DDWORD offset)\n"
+]
+],
+[
+"copy",
+210,
+211
+],
+[
+"text",
+[
+"    if(FUNCTION_POINTER(pClass, offset) == NULL)\n"
+]
+],
+[
+"copy",
+219,
+220
+],
+[
+"text",
+[
+"        if(pClass->m_ParentClass)\n"
+]
+],
+[
+"copy",
+234,
+242
+],
+[
+"text",
+[
+"static void SetupClassFunctions(CClassMgr *pInfo)\n"
+]
+],
+[
+"copy",
+149,
+152
+],
+[
+"copy",
+242,
+243
+],
+[
+"text",
+[
+"    pClasses = cb_GetClassDefs(pInfo->m_ClassModule);\n",
+"    nClasses = cb_GetNumClassDefs(pInfo->m_ClassModule);\n",
+"\n",
+"    // Make any NULL functions go to their parent class.\n",
+"    for(i=0; i < nClasses; i++)\n"
+]
+],
+[
+"copy",
+219,
+224
+],
+[
+"text",
+[
+"        SetupClassNullFunctions(pClass, (char*)&pClass->m_EngineMessageFn - (char*)pClass);\n",
+"        SetupClassNullFunctions(pClass, (char*)&pClass->m_ObjectMessageFn - (char*)pClass);\n",
+"    }\n",
+"}\n",
+"\n",
+"\n",
+"static DRESULT CreateStaticObjects(CClassMgr *pInfo)\n"
+]
+],
+[
+"copy",
+245,
+250
+],
+[
+"text",
+[
+"    DRESULT dResult;\n"
+]
+],
+[
+"copy",
+251,
+252
+],
+[
+"text",
+[
+"    for(i=0; i < pInfo->m_nClassDatas; i++)\n"
+]
+],
+[
+"copy",
+253,
+254
+],
+[
+"text",
+[
+"        INIT_OBJECTCREATESTRUCT(theStruct);\n"
+]
+],
+[
+"copy",
+255,
+256
+],
+[
+"text",
+[
+"        pClass = pInfo->m_ClassDatas[i].m_pClass;\n"
+]
+],
+[
+"copy",
+257,
+258
+],
+[
+"text",
+[
+"        if(pClass->m_ClassFlags & CF_STATIC)\n"
+]
+],
+[
+"copy",
+259,
+260
+],
+[
+"text",
+[
+"            pObject = sm_AllocateObjectOfClass(pInfo->m_pServerMgr, pClass);\n",
+"            dResult = sm_AddObjectToWorld(pInfo->m_pServerMgr, pObject,\n",
+"                pClass, &theStruct, INVALID_OBJECTID, PRECREATE_NORMAL,\n",
+"                &pInfo->m_ClassDatas[i].m_pStaticObject);\n"
+]
+],
+[
+"copy",
+265,
+268
+],
+[
+"text",
+[
+"    return DE_OK;\n"
+]
+],
+[
+"copy",
+269,
+270
+]
+],
+"bindmgr.cpp": [
+[
+"text",
+[
+"// bindmgr.cpp -- engine module (DLL) binding, Windows.\n",
+"//\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\n",
+"// Original file: C:\\proj\\DE\\win\\bindmgr.cpp (source path recorded in the Shogo 2.2 debug server.dll;\n",
+"//   Blood II 2.1 Server.dll functions attributed by layout between functions of that file).\n",
+"// Seed: LithTech Jupiter runtime/kernel/src/sys/win/bindmgr.cpp (later generation; provenance\n",
+"//   unclear) -- function names and statement structure; back-evolved to the LT1 form shown by the\n",
+"//   Blood II 2.1 code (plain LoadLibrary/FreeLibrary/GetProcAddress, malloc/free, no temp files).\n",
+"// Targets (Blood II 2.1 Server.dll): bm_BindModule 0x13ab, bm_UnbindModule 0x13da,\n",
+"//   bm_SetInstanceHandle 0x13f6 (name also recovered from its own error string),\n",
+"//   bm_GetFunctionPointer 0x144c. Identical bodies back to Blood II 1.0 / SDK 24.2a.\n",
+"// Ours: comments, local variable names, whether the original spelled malloc/free directly or through\n",
+"//   an allocation macro (codegen is identical either way).\n",
+"\n"
+]
+],
+[
+"copy",
+3,
+5
+],
+[
+"text",
+[
+"#include \"winbind.h\"\n"
+]
+],
+[
+"copy",
+16,
+19
+],
+[
+"copy",
+22,
+23
+],
+[
+"text",
+[
+"int bm_BindModule(char *pModuleName, CBindModuleType **ppModule)\n"
+]
+],
+[
+"copy",
+25,
+33
+],
+[
+"text",
+[
+"    pBind = (WinBind*)malloc(sizeof(WinBind));\n"
+]
+],
+[
+"copy",
+34,
+37
+],
+[
+"text",
+[
+"    *ppModule = (CBindModuleType*)pBind;\n"
+]
+],
+[
+"copy",
+38,
+42
+],
+[
+"copy",
+43,
+48
+],
+[
+"copy",
+49,
+50
+],
+[
+"copy",
+51,
+52
+],
+[
+"text",
+[
+"    free(pBind);\n"
+]
+],
+[
+"copy",
+53,
+56
+],
+[
+"text",
+[
+"DRESULT bm_SetInstanceHandle(CBindModuleType *hModule)\n"
+]
+],
+[
+"copy",
+58,
+62
+],
+[
+"copy",
+63,
+66
+],
+[
+"text",
+[
+"        RETURN_ERROR(1, bm_SetInstanceHandle, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+67,
+75
+],
+[
+"text",
+[
+"    return DE_OK;\n"
+]
+],
+[
+"copy",
+76,
+79
+],
+[
+"text",
+[
+"void* bm_GetFunctionPointer(CBindModuleType *hModule, char *pFunctionName)\n"
+]
+],
+[
+"copy",
+97,
+102
+]
+],
+"conparse.cpp": [
+[
+"text",
+[
+"// conparse.cpp -- console command tokenizer (cp_Parse) and the ConParse helper class.\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: name/location OURS (Jupiter: runtime/shared/src/conparse.cpp). In Blood II 2.1 the\r\n",
+"//   code (0x4608..0x47ba) lies between the console command code and counter.cpp, consistent with\r\n",
+"//   alphabetical link order (concommand < conparse < counter).\r\n",
+"// Seed: AVP2-Reconstructed src/shared/conparse.cpp (Jupiter text) -- ConParse::Parse/ParseFind and\r\n",
+"//   cp_Parse taken over; class layout and limits from the released AppHeaders (basedefs_de.h ConParse,\r\n",
+"//   basetypes_de.h PARSE_MAXARGS/PARSE_MAXARGLEN).\r\n",
+"// Back-evolved to 2.1: cp_GetNextToken is the older, simpler tokenizer -- one optional quoted token\r\n",
+"//   (bInQuotes), no '%' escapes, no parenthesised tokens, no recursive helpers; cp_AddChar is inline.\r\n",
+"// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.\r\n",
+"// Ours: the LT1 cp_GetNextToken text (binary-guided), comments.\r\n",
+"\r\n",
+"#include \"bdefs.h\"\r\n"
+]
+],
+[
+"copy",
+2,
+3
+],
+[
+"copy",
+4,
+5
+],
+[
+"copy",
+6,
+7
+],
+[
+"text",
+[
+"#define QUOTE_CHAR      '\\\"'\r\n",
+"\r\n",
+"enum GNTResult\r\n",
+"{\r\n",
+"    GNT_NoToken=0,\r\n",
+"    GNT_GotToken,\r\n",
+"    GNT_GotSemicolon\r\n",
+"};\r\n",
+"\r\n",
+"\r\n",
+"BOOL cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);\r\n",
+"\r\n",
+"\r\n",
+"DBOOL ConParse::Parse()\r\n"
+]
+],
+[
+"copy",
+9,
+11
+],
+[
+"text",
+[
+"        return FALSE;\r\n"
+]
+],
+[
+"copy",
+12,
+13
+],
+[
+"text",
+[
+"    if(!cp_Parse(m_pCommandPos, &m_pCommandPos, m_ArgBuffer, m_Args, &m_nArgs))\r\n"
+]
+],
+[
+"copy",
+14,
+15
+],
+[
+"text",
+[
+"        m_pCommandPos = NULL;\r\n"
+]
+],
+[
+"copy",
+16,
+18
+],
+[
+"text",
+[
+"    return TRUE;\r\n"
+]
+],
+[
+"copy",
+19,
+21
+],
+[
+"text",
+[
+"\r\n",
+"DBOOL ConParse::ParseFind(char *pLookFor, DBOOL bCaseSensitive, DDWORD minTokens)\r\n"
+]
+],
+[
+"copy",
+23,
+24
+],
+[
+"text",
+[
+"    BOOL equal;\r\n"
+]
+],
+[
+"copy",
+25,
+41
+],
+[
+"text",
+[
+"                return TRUE;\r\n"
+]
+],
+[
+"copy",
+42,
+46
+],
+[
+"text",
+[
+"    return FALSE;\r\n"
+]
+],
+[
+"copy",
+47,
+50
+],
+[
+"text",
+[
+"static inline void cp_AddChar(char* &pTokenPos, char *pToken, char theChar)\r\n"
+]
+],
+[
+"copy",
+208,
+215
+],
+[
+"copy",
+52,
+53
+],
+[
+"text",
+[
+"    ++pTokenPos;\r\n",
+"}\r\n"
+]
+],
+[
+"copy",
+55,
+56
+],
+[
+"text",
+[
+"\r\n",
+"static int cp_GetNextToken(char* &pCurPos, char* &pTokenPos)\r\n"
+]
+],
+[
+"copy",
+57,
+58
+],
+[
+"text",
+[
+"    char *pToken;\r\n",
+"    char curChar;\r\n",
+"    BOOL bEnd, bInQuotes;\r\n"
+]
+],
+[
+"copy",
+62,
+63
+],
+[
+"text",
+[
+"    bInQuotes = FALSE;\r\n"
+]
+],
+[
+"copy",
+67,
+68
+],
+[
+"text",
+[
+"    // Skip spaces.\r\n",
+"    while(pCurPos[0] == ' ')\r\n",
+"        pCurPos++;\r\n",
+"\r\n",
+"    // Is there even a string?\r\n",
+"    if(pCurPos[0] == 0)\r\n",
+"        return GNT_NoToken;\r\n",
+"\r\n",
+"    if(pCurPos[0] == QUOTE_CHAR)\r\n"
+]
+],
+[
+"copy",
+70,
+71
+],
+[
+"text",
+[
+"        bInQuotes = TRUE;\r\n",
+"        pCurPos++;\r\n",
+"    }\r\n",
+"\r\n",
+"    pToken = pTokenPos;\r\n",
+"    while(1)\r\n",
+"    {\r\n",
+"        bEnd = FALSE;\r\n",
+"        curChar = *pCurPos;\r\n",
+"\r\n",
+"        if((curChar == ';' || iscntrl(curChar)) && !bInQuotes)\r\n",
+"        {\r\n",
+"            // If this is the first character, then return the fact that it's a semicolon.\r\n",
+"            *pTokenPos = 0;\r\n",
+"            ++pTokenPos;\r\n",
+"            if(pToken[0] == 0)\r\n",
+"            {\r\n",
+"                ++pCurPos;\r\n",
+"                return GNT_GotSemicolon;\r\n",
+"            }\r\n",
+"            else\r\n",
+"            {\r\n",
+"                return GNT_GotToken;\r\n",
+"            }\r\n",
+"        }\r\n",
+"\r\n",
+"        if(curChar == 0 || (curChar == ' ' && !bInQuotes))\r\n",
+"        {\r\n",
+"            bEnd = TRUE;\r\n",
+"        }\r\n",
+"        else if(curChar == QUOTE_CHAR && bInQuotes)\r\n",
+"        {\r\n",
+"            pCurPos++;\r\n",
+"            bEnd = TRUE;\r\n",
+"        }\r\n",
+"\r\n",
+"        if(bEnd)\r\n",
+"        {\r\n",
+"            *pTokenPos = 0;\r\n",
+"            ++pTokenPos;\r\n",
+"            return pToken[0] != 0;      // GNT_GotToken or GNT_NoToken\r\n",
+"        }\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+193,
+198
+],
+[
+"text",
+[
+"\r\n",
+"BOOL cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs)\r\n",
+"{\r\n",
+"    int status;\r\n"
+]
+],
+[
+"copy",
+72,
+73
+],
+[
+"text",
+[
+"    char *pCurPos;\r\n"
+]
+],
+[
+"copy",
+75,
+81
+],
+[
+"text",
+[
+"    while(1)\r\n"
+]
+],
+[
+"copy",
+82,
+89
+],
+[
+"text",
+[
+"            break;\r\n"
+]
+],
+[
+"copy",
+90,
+106
+],
+[
+"copy",
+107,
+110
+]
+],
+"counter.cpp": [
+[
+"text",
+[
+"// counter.cpp -- high-resolution profiling counters (QueryPerformanceCounter).\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: name/location OURS (Jupiter: runtime/kernel/src/sys/win/counter.cpp). In Blood II 2.1\r\n",
+"//   the code (0x47bb..0x485e) lies between the collision/console code and CSBase, consistent with\r\n",
+"//   alphabetical link order.\r\n",
+"// Seeds: AVP2-Reconstructed src/kernel/sys/win/counter.cpp and Jupiter counter.cpp -- names and\r\n",
+"//   statements. Back-evolved to 2.1: no g_CountDiv/CountDivSetter (Win2K-era addition), so\r\n",
+"//   EndMicro returns raw ticks; no cnt_NumTicksPerSecond, no CountPercent.\r\n",
+"// StartMicro and StartMS have identical code; the linker folded them (both resolve to 0x47e0).\r\n",
+"// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.\r\n",
+"// Ours: comments.\r\n",
+"\r\n",
+"#include \"bdefs.h\"\r\n"
+]
+],
+[
+"copy",
+5,
+8
+],
+[
+"copy",
+43,
+52
+],
+[
+"copy",
+53,
+61
+],
+[
+"copy",
+62,
+75
+],
+[
+"copy",
+76,
+82
+],
+[
+"copy",
+84,
+92
+],
+[
+"copy",
+93,
+100
+],
+[
+"text",
+[
+"    return (unsigned long)(curCount.QuadPart - pInCount->QuadPart);\r\n"
+]
+],
+[
+"copy",
+101,
+109
+],
+[
+"text",
+[
+"void cnt_StartCounter(Counter *pCounter)\r\n"
+]
+],
+[
+"copy",
+112,
+113
+],
+[
+"text",
+[
+"    pCounter->StartMicro();\r\n"
+]
+],
+[
+"copy",
+114,
+117
+],
+[
+"text",
+[
+"unsigned long cnt_EndCounter(Counter *pCounter)\r\n"
+]
+],
+[
+"copy",
+119,
+120
+],
+[
+"text",
+[
+"    return pCounter->EndMicro();\r\n"
+]
+],
+[
+"copy",
+121,
+122
+]
+],
+"de_memory.cpp": [
+[
+"text",
+[
+"// de_memory.cpp -- engine memory manager: dalloc/dfree with allocation counters and failure callbacks.\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: name/location OURS (Jupiter: runtime/kernel/mem/src/sys/win/de_memory.cpp). In Blood II\r\n",
+"//   2.1 the code lies between de_mainworld.cpp and dhashtable.cpp, consistent with alphabetical link\r\n",
+"//   order.\r\n",
+"// Seeds: AVP2-Reconstructed src/kernel/mem/sys/win/de_memory.cpp (gh_avp2_recon; a decompilation of\r\n",
+"//   the later Talon engine, itself seeded from Jupiter) -- names, statement structure. Back-evolved to\r\n",
+"//   the 2.1 code: no PlayDemo CountAdder profiling, LT1 types.\r\n",
+"// Globals (Blood II 2.1 Server.dll): g_MemoryUsage 0x4ece8, g_OldNewHandler 0x4ecec,\r\n",
+"//   g_nTotalFrees 0x4ecf0, g_pMemoryFailureCallbacks 0x4ecf4, g_nTotalAllocations 0x4ecf8,\r\n",
+"//   g_nAllocations 0x4ecfc, g_MemRefCount 0x4ed00 (names: seed).\r\n",
+"// Not linked into Server.dll 2.1 (unreferenced): dm_HeapCompact, dm_AddCleanupHandler.\r\n",
+"// Function names agree with the symbolised Shogo Linux server.dll (SIBLING_SYMBOL); the seed calls\r\n",
+"//   dm_AddCleanupHandler dm_AddMemoryFailureCallback.\r\n",
+"// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.\r\n",
+"// The two functions not linked into Server.dll are linked into Client.exe and verified strict there\r\n",
+"//   (Client.exe 0x1c520 dm_HeapCompact, 0x1c610 dm_AddCleanupHandler).\r\n",
+"// Ours: comments.\r\n",
+"\r\n",
+"#include \"bdefs.h\"\r\n"
+]
+],
+[
+"copy",
+4,
+5
+],
+[
+"copy",
+8,
+9
+],
+[
+"copy",
+10,
+11
+],
+[
+"copy",
+12,
+15
+],
+[
+"text",
+[
+"    MemoryFailureFn         m_Fn;\r\n",
+"    void                    *m_pUser;\r\n",
+"    MemoryFailureCallback   *m_pNext;\r\n"
+]
+],
+[
+"copy",
+18,
+21
+],
+[
+"text",
+[
+"static DDWORD g_MemoryUsage;\r\n",
+"static DDWORD g_nAllocations;\r\n"
+]
+],
+[
+"copy",
+25,
+26
+],
+[
+"text",
+[
+"DDWORD g_nTotalAllocations;\r\n",
+"DDWORD g_nTotalFrees;\r\n"
+]
+],
+[
+"copy",
+30,
+31
+],
+[
+"copy",
+32,
+33
+],
+[
+"copy",
+34,
+36
+],
+[
+"copy",
+37,
+39
+],
+[
+"copy",
+44,
+45
+],
+[
+"copy",
+47,
+54
+],
+[
+"copy",
+55,
+66
+],
+[
+"copy",
+67,
+71
+],
+[
+"text",
+[
+"        g_pMemoryFailureCallbacks = NULL;\r\n"
+]
+],
+[
+"copy",
+72,
+83
+],
+[
+"copy",
+84,
+108
+],
+[
+"text",
+[
+"void dm_AddCleanupHandler(MemoryFailureFn fn, void *pUser)\r\n"
+]
+],
+[
+"copy",
+110,
+126
+],
+[
+"text",
+[
+"void* dalloc(unsigned long size)\r\n"
+]
+],
+[
+"copy",
+128,
+132
+],
+[
+"text",
+[
+"        return NULL;\r\n"
+]
+],
+[
+"copy",
+135,
+137
+],
+[
+"copy",
+139,
+140
+],
+[
+"copy",
+142,
+160
+],
+[
+"copy",
+161,
+172
+],
+[
+"text",
+[
+"void* dalloc_z(unsigned long size)\r\n"
+]
+],
+[
+"copy",
+174,
+187
+],
+[
+"copy",
+188,
+196
+],
+[
+"copy",
+198,
+200
+],
+[
+"text",
+[
+"\r\n",
+"\r\n",
+"#ifdef DE_CLIENT_COMPILE\r\n",
+"// The client build routes C++ allocation through the engine allocator: Client.exe operator new\r\n",
+"// 0x1c720 (after dfree); operator delete is identical-code folded with another dfree wrapper at\r\n",
+"// 0x17bf0. Server.dll uses the CRT operators. Same definitions as Jupiter's de_memory.cpp; the\r\n",
+"// DE_CLIENT_COMPILE condition is OURS (the original's switch is unknown).\r\n",
+"void* operator new(size_t size)\r\n",
+"{\r\n",
+"    return dalloc(size);\r\n"
+]
+],
+[
+"copy",
+200,
+201
+],
+[
+"text",
+[
+"\r\n",
+"void operator delete(void *ptr)\r\n",
+"{\r\n",
+"    dfree(ptr);\r\n",
+"}\r\n",
+"#endif\r\n"
+]
+]
+]
+}

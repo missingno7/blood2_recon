@@ -1,0 +1,50 @@
+{
+ "name": "engine_jupiter",
+ "base_repo": "assets/external/jupiter_jsj2008",
+ "base_commit": "0eab18289bed72879eddb648d3311075b108cf46",
+ "files": {
+  "appresource.h": {
+   "base": "runtime/winbuild/ltmsg/resource.h",
+   "base_sha256": "be9c11c870f887f0a0881279117b59b092ba0a14b74062dbedf5b536ffec40c9",
+   "sha256": "14fad2066e39c342b34275f99d465023c7ab67dc13057a6522d6ac926765f63c"
+  },
+  "bdefs.h": {
+   "base": "runtime/shared/src/bdefs.h",
+   "base_sha256": "5bc4ccc59b31de3e9d570be709804396d51d273aedb07c86e197083ceb0715c7",
+   "sha256": "044e10db115d1da1859da3222e906b1c8776cf623bf001bdd566fe0355cba4ab"
+  },
+  "classbind.cpp": {
+   "base": "tools/shared/engine/classbind.cpp",
+   "base_sha256": "b207ed66f7cc278a95c3561486ee4d876f27186fa1df029bf62f1474ae37637b",
+   "sha256": "0fab99b009b7fb57b701b044e920daee39b442b8a6f20f01cad10a09ca32e189"
+  },
+  "concommand.cpp": {
+   "base": "tools/shared/engine/concommand.cpp",
+   "base_sha256": "589e3a18e4ab69c6782050dda1d8db0f5f0ef733130e8870373d91543731dd73",
+   "sha256": "02ebcd01c433c8b8e6f8b062ec080aa5b6b0761923e85b845834002b0abc4cba",
+   "extra_bases": {
+    "runtime/shared/src/concommand.cpp": "76f43473ea9d84f73475fa4400e2b5e33edc0b5088dcd55f817b0eeee5801272"
+   }
+  },
+  "concommand.h": {
+   "base": "tools/shared/engine/concommand.h",
+   "base_sha256": "0bba8fcbfef3d5cb5027ef54111d4960e1d31ba060fbfcc1eaa6a9e64d2954e3",
+   "sha256": "2cf8b05d8dfd6c3cf9d392cd385ee8aae842e218e6ecc2e1e9f60957526fd578"
+  },
+  "dsys_interface.cpp": {
+   "base": "tools/shared/engine/dsys_interface.cpp",
+   "base_sha256": "b5a4b3debe69caf2b1862f6a5292135a19797ba902929ff99db56d9e8e53a033",
+   "sha256": "1d21423cc2b73c9988d3ff7ace52d89ef5bdebd748d03a9e6d84f41fa33d56da"
+  },
+  "stringmgr.cpp": {
+   "base": "runtime/kernel/toport/src/stringmgr.cpp",
+   "base_sha256": "f91fbacb20a195e78e1560054ba58e1d2bea7ebe237c0bf710c8c316e4c5a999",
+   "sha256": "a24c7c908e3977d1f7d38ff5fa944588686efb8c46bad3e734a419df2e9735dd"
+  },
+  "stringmgr.h": {
+   "base": "runtime/kernel/toport/src/stringmgr.h",
+   "base_sha256": "338690586d30a8637d769b6dbbac110c87aa086ed8016717469e64b9a27ba17d",
+   "sha256": "2ded756240460dab144d40914d0952353165fdba52242f98ed32168a1abb7bbb"
+  }
+ }
+}

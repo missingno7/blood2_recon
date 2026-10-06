@@ -1,0 +1,37 @@
+{
+ "name": "engine_avp2",
+ "base_repo": "assets/external/gh_avp2_recon",
+ "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+ "files": {
+  "CSBase.cpp": {
+   "base": "src/shared/csbase.cpp",
+   "base_sha256": "edc6c6809e48673ab3f280cb0cd21c6a355f6b4c7a845cb8f36cf0567a1a1869",
+   "sha256": "c11c05dbeeffa1ffc83c8b406dca3e3d1ccf84764eca30ec3d1d4b217de0fc30"
+  },
+  "ClassMgr.cpp": {
+   "base": "src/server/classmgr.cpp",
+   "base_sha256": "1f5a1ca53889bb0860d310bcbb6dcba868cb5286d24a7a97ee057944cd43778c",
+   "sha256": "eff727e4410944c2088a3456ee7d91e336e76cbe14d074ae1a037bfe7734e694"
+  },
+  "bindmgr.cpp": {
+   "base": "src/kernel/sys/win/bindmgr.cpp",
+   "base_sha256": "9cc57afa67c59d820338dbbf84f3cb0ea5a97f62cf04c32356f880be7cb31e54",
+   "sha256": "64ac90d3f68afec1be02b6434692d0d369565345e2fd204b4634897efc41423b"
+  },
+  "conparse.cpp": {
+   "base": "src/shared/conparse.cpp",
+   "base_sha256": "dbf60e5327304ac20049beb12c14d37d466473dcd4d2f59f1e0ed73a2a519191",
+   "sha256": "d96e0dc03a9376ccf5642ff5df57fff4b9f04cf4057ced7f77abd633b9eae067"
+  },
+  "counter.cpp": {
+   "base": "src/kernel/sys/win/counter.cpp",
+   "base_sha256": "5027001a69ce64e407cd40a2606af0bc5cada1ac53c6a74369b8acc4148ab4d7",
+   "sha256": "e7339b8b7cc54251c3e5d57cb3edddf4c39e8395d8f4f8c6913aecfa7f16eefd"
+  },
+  "de_memory.cpp": {
+   "base": "src/kernel/mem/sys/win/de_memory.cpp",
+   "base_sha256": "773c8312ca188b746e3611c7a3407108957e0a3a48c48ad2fc84cf3e1a6b6a60",
+   "sha256": "3f42ee7d6bc364eef751ca180bd475aa1962a2d1ad45db59ab4dd17137720d9e"
+  }
+ }
+}

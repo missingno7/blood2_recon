@@ -1,12 +1,17 @@
 {
  "name": "dhashtable",
  "base_repo": "assets/external/gh_jupiter",
- "base_commit": "1eae181de632e18291e3a6cd7645ff7440a15678",
+ "base_commit": null,
  "files": {
   "dhashtable.cpp": {
    "base": "Jupiter/Tools/shared/engine/dhashtable.cpp",
    "base_sha256": "64b48f2964b6159b21f202f77d9227a20e24b118a4b6c9d66deaa0f9b54e4eda",
-   "sha256": "a16649885d6f5130ea9ab4cb2543567705596aa595715f2a6a96948c52bd13a0"
+   "sha256": "494f617753bfcee3c8230183a36fd7970d40ce616cf97ef89b4e13f7346f2f92"
+  },
+  "dhashtable.h": {
+   "base": "Jupiter/Tools/shared/engine/dhashtable.h",
+   "base_sha256": "c127f0292a610dda05418c106832ad52f8cb2edd602a9cf1d8d04bce1782a64d",
+   "sha256": "2c9fd118306a03320829d920eec8fe51b5b88899a2933f2869665c3713fc6f92"
   }
  }
 }

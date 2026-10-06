@@ -1,0 +1,22 @@
+{
+ "name": "stdlith",
+ "base_repo": "assets/external/gh_avp2_recon",
+ "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+ "files": {
+  "Helpers.cpp": {
+   "base": "src/lithshared/stdlith/helpers.cpp",
+   "base_sha256": "1a6a69a2129e7e5c064e9eb87a0e2c736436ca03705f5f7b4498ebac71135b76",
+   "sha256": "64229f330a349756ea5c0d4aaae5a2d9d5678dcb75895ded0b0f5ba164404578"
+  },
+  "StringHolder.cpp": {
+   "base": "src/lithshared/stdlith/stringholder.cpp",
+   "base_sha256": "ce4dbeda988a211baffd1eca87237ee3fec15d1cf9f34ee83f72b655ad8398eb",
+   "sha256": "5445f97f500fcce0ed355990b7a7be21efb7a28bc9c8424e000f45d38f9d429d"
+  },
+  "struct_bank.cpp": {
+   "base": "src/lithshared/stdlith/struct_bank.cpp",
+   "base_sha256": "8377d9e0080aebfca57830269c9eb133d2d68cc435f7dbc171faa0b1b8c51ff3",
+   "sha256": "1cf45239e0798d5bc03b8f0c41fbf1a9bdf66ab74170f297fe7042a0deecce5a"
+  }
+ }
+}
