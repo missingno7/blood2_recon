@@ -1,0 +1,75 @@
+{
+ "name": "rezmgr",
+ "base_repo": "assets/external/jupiter_jsj2008",
+ "base_commit": "0eab18289bed72879eddb648d3311075b108cf46",
+ "files": {
+  "basehash.cpp": {
+   "base": "libs/lith/basehash.cpp",
+   "sha256": "7cf2f18c1db1301cdd6f71095b3d19f2a80c11974c64ab445b4d87429ac13aed"
+  },
+  "basehash.h": {
+   "base": "libs/lith/basehash.h",
+   "sha256": "94e47b5e438619b667f42da237961cf4df936527a11bbcc61a4ae0eaa96bf496"
+  },
+  "baselist.cpp": {
+   "base": "libs/lith/baselist.cpp",
+   "sha256": "4f859e6d87d313c8a3178de81cb0b06f9a417639f705bd8e618e202a0c00f321"
+  },
+  "baselist.h": {
+   "base": "libs/lith/baselist.h",
+   "sha256": "a770782cb761652491282c7c926bf1c9ad6f87f63e12fecef1e5480f90a3ea46"
+  },
+  "dprintf.cpp": {
+   "base": "libs/lith/dprintf.cpp",
+   "sha256": "dff59143e956766f52403a1f7cea776e7693bd9c760e07c9f5bee062d5de1964"
+  },
+  "dprintf.h": {
+   "base": "libs/lith/dprintf.h",
+   "sha256": "88fdb8ea2a803fa631ba176c7df13ba2ccba71e80723fad2d6234faa5abf4f00"
+  },
+  "lith.h": {
+   "base": "libs/lith/lith.h",
+   "sha256": "abe435026aea2fb3d3f63a9c294229b042a984dcc5b448631b7a79c14539ec72"
+  },
+  "lithtypes.h": {
+   "base": "libs/lith/lithtypes.h",
+   "sha256": "092da9b58530ded59c596aff97405f3dc5acd97edf51a91e8dc2405856b97533"
+  },
+  "rezfile.cpp": {
+   "base": "libs/rezmgr/rezfile.cpp",
+   "sha256": "a5d341667fd8d16fa11da896e59e9a547dbd99e555e5eb7757eb1d62cbdd19ce"
+  },
+  "rezfile.h": {
+   "base": "libs/rezmgr/rezfile.h",
+   "sha256": "b3632945065184cb44be9080375a2900f345e3713936d124b1e195faf6e622d4"
+  },
+  "rezhash.cpp": {
+   "base": "libs/rezmgr/rezhash.cpp",
+   "sha256": "96e403261ee2faec9133256217adcef5a1f0cca16d189f155e1d17f82e2b52b1"
+  },
+  "rezhash.h": {
+   "base": "libs/rezmgr/rezhash.h",
+   "sha256": "57bc15363fa5da68b5f0232afda5e9b86950099580a0523fbba3bc4a607bb92b"
+  },
+  "rezmgr.cpp": {
+   "base": "libs/rezmgr/rezmgr.cpp",
+   "sha256": "9cf4fff7fe81d698acc5a18d7e94be0cee9cbd997a285342b89fb6783381b2cc"
+  },
+  "rezmgr.h": {
+   "base": "libs/rezmgr/rezmgr.h",
+   "sha256": "fb3d485f3de6827f66bdff3b35809762b4ffba441e15da5019bf7289c211c699"
+  },
+  "reztypes.h": {
+   "base": "libs/rezmgr/reztypes.h",
+   "sha256": "60de92865e6098f0af7c71c2ba619975363aa60492df30dbc0b49218a396e5da"
+  },
+  "virtlist.cpp": {
+   "base": "libs/lith/virtlist.cpp",
+   "sha256": "329a1c43e46c8df245974bb5024e1a5222eb9a7683e64d0ca6b98e6b0baaca46"
+  },
+  "virtlist.h": {
+   "base": "libs/lith/virtlist.h",
+   "sha256": "292528282a2dbfa93588493a5098e516c2a61f4562df33efc4cfa800ef594227"
+  }
+ }
+}
