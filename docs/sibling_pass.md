@@ -43,3 +43,22 @@ VC5-built, i.e. the one candidate that could be a closer snapshot than KISS/Sani
 publicly only as a retail ISO (archive.org `TNNHunter2`, 462 MB; engine files ~2 MB). It was not
 downloaded. Expected value is limited (another symbol-less snapshot) unless it turns out to carry
 debug data.
+
+## Integration of the DirectEngine dev pack (os_ltdev) and softdib.ren (2026-10, follow-up)
+- **os_ltdev debug DLLs** (`ima.dll`, `softsound.dll`, `cdaudio.dll`, `DirectExport.dll`; May 1998,
+  `/Od`, NB10 references to absent PDBs, no COFF symbols, a few FPO records): integrated as
+  *debug siblings* through structural matching in `scripts/engine_inventory.py` (strings, constants,
+  imports, call graph, link order). Source-file attribution: ima.dll 63 %, softsnd.dll 16 % of
+  first-party bytes. Instruction-level correspondence (`scripts/nearmap.py --abstract`) cannot add more:
+  release-vs-`/Od` results are indistinguishable from an unrelated control (0-1 %). `cdaudio.dll` has
+  no Blood II counterpart. The dev pack's `code/` tree is sample *game* code only.
+- **softdib.ren** (source release, VC6, 1999-02-20) is **not** a rebuild of soft.ren: it shares the
+  renderer framework (184 of its 207 strings, e.g. console variables) but only 5.3 % near-identical
+  code (`binsim`; Blood II's own d3d.ren: 26.6 %; identical source under VC6 would be ~50 %) and
+  ~2 % function-level correspondence. Integrated at that weight (atlas `near_siblings`).
+- **Cross-compiler sibling correspondence** (`scripts/nearmap.py`, now an atlas coverage kind, 21 % of
+  runtime first-party bytes): Server.dll<->Sanity server 43.6 %, Client.exe<->KISS client 28 %,
+  Client.exe<->Sanity client 23 % (unique, function level; Miles control ~0 %). Validated by names:
+  where both sides print a RETURN_ERROR name they agree (KISS 100/100, Sanity 88/89 and 71/75), but the
+  siblings add essentially no *new* names (`scripts/siblingnames.py`: 1 function). Value: verified
+  correspondence and a second-compiler (VC6) check for reconstructed TUs, not fewer unresolved bytes.
