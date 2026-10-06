@@ -123,7 +123,14 @@ def _pseudo_relocs(img, rva, b):
                 out.append(insn.address - rva + insn.imm_offset)
             elif op.type == X86_OP_MEM and lo <= (op.mem.disp & 0xFFFFFFFF) < hi and insn.disp_size == 4:
                 out.append(insn.address - rva + insn.disp_offset)
-    return out
+                # switch jump table inside this range (jmp [reg*4 + table]): its entries are absolute
+                # code addresses, i.e. relocations the stripped EXE no longer lists
+                t = (op.mem.disp & 0xFFFFFFFF) - lo - rva
+                if insn.mnemonic == 'jmp' and op.mem.scale == 4 and 0 <= t < len(b):
+                    while t + 4 <= len(b) and lo + rva <= struct.unpack_from('<I', b, t)[0] < lo + rva + len(b):
+                        out.append(t)
+                        t += 4
+    return sorted(set(out))
 
 
 def mask_range(img, rva, size, md):

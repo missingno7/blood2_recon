@@ -9,10 +9,15 @@ Usage:
 
 Mimics what Developer Studio 5.0 does for the configuration:
   * each translation unit compiled with the .dsp CPP flags, cwd = project dir
+  * /YX projects (default --pch ide): serial compilation in .dsp order with msdev's
+    /Fp"<objdir>/<project>.pch" /YX /Fd"<objdir>/" /FD, i.e. every TU creates the shared automatic PCH
+    (no two TUs share a header prefix, so each recreates it -- as in an IDE Rebuild All)
   * rc with the .dsp RSC flags
   * link with the .dsp LINK32 flags + IDE-implied /incremental:no and /implib, objects in .dsp order
-Deviations (documented, codegen-neutral): /YX and /FD are dropped so TUs can compile in parallel
-(auto-PCH and minimal-rebuild info do not affect object code); /Fo, /Fp redirect into build/.
+/YX is NOT codegen-neutral: VC5 code generation depends on the TU's symbol count (declarations +
+one per distinct source file), and compiling while creating an automatic PCH shifts that count
+(docs/object_residue.md). --pch drop reproduces the old parallel build without /YX /FD (diagnostics).
+/Fo, /Fp redirect into build/.
 Outputs go to build/<tc>/<project>/<config>/ ; nothing is written under assets/.
 """
 import argparse, concurrent.futures as cf, os, re, shutil, subprocess, sys, time
@@ -58,11 +63,15 @@ def unq(s):
     return s[1:-1] if len(s) >= 2 and s[0] == s[-1] == '"' else s
 
 
-def compile_tu(src, flags, objdir, cwd, env, pchfile):
+def compile_tu(src, flags, objdir, cwd, env, pchfile, keep_yx=False):
     name = os.path.splitext(os.path.basename(src))[0]
     obj = os.path.join(objdir, name + '.obj')
     args = [tool(env, 'cl')]
     for f in flags:
+        if keep_yx and (f == '/FD' or f.startswith('/YX')):
+            # msdev form: /Fp"$(IntDir)/<project>.pch" /YX /Fo"$(IntDir)/" /Fd"$(IntDir)/" /FD
+            args += [f.replace('"', '')] + (['/Fp' + pchfile] if f.startswith('/YX') else ['/Fd' + objdir + os.sep])
+            continue
         if f in ('/YX', '/FD') or f.startswith('/YX'):
             continue
         if f.startswith(('/Yc', '/Yu')):
@@ -93,6 +102,10 @@ def main(argv):
     ap.add_argument('--lib-first', action='append', default=[],
                     help='directory searched before the .dsp libpaths (e.g. a rebuilt LTGUIMgr.lib)')
     ap.add_argument('--drop-cflags', default='', help='space-separated flags to remove (flag-matrix testing)')
+    ap.add_argument('--pch', choices=['drop', 'ide'], default='ide',
+                    help="ide (default): keep /YX /FD and compile serially in .dsp order sharing one automatic PCH, "
+                         "as msdev does; drop: remove /YX and /FD and compile in parallel (pre-2026-10 procedure). "
+                         "/YX is NOT codegen-neutral (docs/object_residue.md)")
     a = ap.parse_args(argv)
 
     a.src = os.path.abspath(a.src)
@@ -116,8 +129,13 @@ def main(argv):
     # PCH creators first (serially), then everything else in parallel
     first = [c for c in cpps if any(x.startswith('/Yc') for x in c[1])]
     rest = [c for c in cpps if c not in first]
+    if a.pch == 'ide':
+        # one shared auto-PCH, serial, .dsp order (each TU reuses or recreates it, as in an IDE "Rebuild All")
+        if os.path.exists(pchfile):
+            os.remove(pchfile)
+        first, rest = first + rest, []
     for p, f in first:
-        r = compile_tu(p, f, objdir, d.dir, env, pchfile)
+        r = compile_tu(p, f, objdir, d.dir, env, pchfile, keep_yx=a.pch == 'ide')
         log.write('== %s rc=%d %.1fs\n%s\n' % (r[0], r[2], r[4], r[3]))
         if r[2]: fails.append(r[0])
     with cf.ThreadPoolExecutor(a.jobs) as ex:

@@ -142,3 +142,16 @@ at least one must be gained, and a second clean build must reproduce all objects
   library code is counted as missing (debt figures are upper bounds).
 - The released source must not be redistributed (EULA §8b): the repository stores only patches
   (`recon/patches/`), materialised onto `assets/blood2src` by `scripts/mktree.py`.
+
+## Residue characterisation 2026-10 (see [object_residue.md](object_residue.md))
+- VC5 code generation depends on the TU's **symbol count** (every declaration and every distinct
+  source file counts; names, comments, macros, paths do not). `/YX` shifts that count, so it is not
+  codegen-neutral: `scripts/build.py` now reproduces msdev's serial `/YX /FD` build (`--pch ide`,
+  default). The RTM front end is likewise only a count shift; SP2/NT5/SP3-DEU/JPN `c2.exe` reproduce
+  nothing SP3's misses -- the Object residue is TU context, not a missing back end.
+- `scripts/pecompare.py` masks switch jump tables in relocation-less EXEs; the Blood2Sv "CRT/MFC
+  revision skew" was this artefact.
+- Strict after `measure.py`: CShell 97.95 / 99.03 %, Object 90.53 / 86.85 %, Blood2Sv 93.31 %,
+  B2NmSrv 90.47 % (were 97.71 / 97.76, 87.46 / 84.38, 88.73, 83.84). Object UNPROVEN (33.4 / 34.6 KB)
+  is all context-type (operand order, registers, scheduling); 63-64 % reproducible by a per-TU count
+  shift common to 2.1 and NM. No shared header delta fits; no source/header patch was promoted.

@@ -132,8 +132,10 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   Details: `docs/online_projects_survey.md`.
 
 ## Build-procedure notes (deviations from the IDE that are codegen-neutral)
-- `/YX` (automatic PCH) and `/FD` are dropped to allow parallel compilation; CoolServ's explicit
-  `/Yc`/`/Yu` PCH is honoured.
+- **Corrected 2026-10:** `/YX` is *not* codegen-neutral (it shifts the TU symbol count, on which VC5
+  code generation depends; docs/object_residue.md). `build.py` now keeps `/YX /FD` and compiles
+  serially in `.dsp` order with one shared PCH (`--pch ide`, default; `--pch drop` = the old parallel
+  procedure without `/YX /FD`). CoolServ's explicit `/Yc`/`/Yu` PCH is honoured.
 - msdev adds `/incremental:no`, `/pdb:`, `/implib:` to Release links; `build.py` does the same.
 - Objects are passed to the linker in `.dsp` order (= msdev order). **[EVIDENCE, partial]** with the
   current patches 160 KB of CShell 2.1 functions sit at byte-identical RVAs and the rest match with
