@@ -16,7 +16,9 @@ Reads recon/renderer/manifest.json:
                      modules, functions {module: {name: rva}} (name = the plain function name or the decorated
                      symbol), cflags {module: flags} (per-TU override), defines {module: [...]}, not_linked {module: [...]},
                      object (object file name when one source is compiled more than once, e.g. with different
-                     defines), include_dirs (TU-only include directories, searched after the manifest's)
+                     defines), include_dirs (TU-only include directories, searched after the manifest's),
+                     toolchain {module: env script} + compiler {module: exe} (a first-party library object built by
+                     another compiler, e.g. StdLith's struct_bank.cpp by Visual C++ 5.0; default: the module's)
 Strict verification is scripts/engverify.py verify() + check_vtables(), unchanged (the same rules as the engine:
 EXACT_MATCH / FUNCTION_MATCH_STRICT need identical bytes and every relocation proven -- imports by IAT name,
 literals by contents, other symbols by a bijective symbol <-> address binding across all verified objects).
@@ -110,6 +112,15 @@ def compile_module(mod, cfg, man, out, tus, flags_override=None, verbose=False, 
         incs += ['/I', os.path.join(ROOT, d)]
     done, failed = [], []
     for tu in tus:
+        # A TU may name its own toolchain per module ('toolchain': {module: env script}, 'compiler': {module: exe}):
+        # first-party library objects the renderers link (StdLith.lib, built by Microsoft Visual C++ 5.0 like the
+        # engine's copy) are compiled with that toolchain; everything else uses the module's (Intel C/C++) one.
+        tu_tc = tu.get('toolchain', {}).get(mod)
+        if tu_tc and not flags_override:
+            tu_env = toolchain_env(tu_tc, cfg.get('dx'))
+            tu_cc = tool(tu_env, tu.get('compiler', {}).get(mod, 'cl.exe'))
+        else:
+            tu_env, tu_cc = env, cc
         if tu.get('seeded'):
             udir = unit_dir(tu['seeded'])
             src = os.path.join(udir, tu['source'])
@@ -126,8 +137,8 @@ def compile_module(mod, cfg, man, out, tus, flags_override=None, verbose=False, 
         obj = os.path.join(out, (tu.get('object') or os.path.splitext(os.path.basename(src))[0]) + '.obj')
         if os.path.exists(obj):
             os.remove(obj)
-        cmd = [cc] + flags.split() + defs + tu_incs + ['/c', '/Fo' + obj, os.path.basename(src)]
-        r = subprocess.run(cmd, env=env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')
+        cmd = [tu_cc] + flags.split() + defs + tu_incs + ['/c', '/Fo' + obj, os.path.basename(src)]
+        r = subprocess.run(cmd, env=tu_env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')
         if r.returncode or not os.path.exists(obj):
             failed.append((tu['source'], (r.stdout + r.stderr)[-3000:]))
             continue

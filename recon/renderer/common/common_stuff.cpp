@@ -34,7 +34,7 @@ extern int g_bFogDisabled;			// d3d.ren 0x10052c7c, soft.ren 0x1003bb1c (ours: m
 extern int g_FogEnableVar;			// d3d.ren 0x1004e188, soft.ren 0x10037178 (ours: meaning unverified)
 void d3d_ReadExtraConsoleVariables();	// d3d.ren 0x1bcf0 (Talon/Jupiter d3d_init name: fog / filter render states); soft.ren: empty
 
-void *dalloc(unsigned int size)
+void *dalloc(unsigned long size)
 {
 	void *ptr;
 
@@ -44,7 +44,7 @@ void *dalloc(unsigned int size)
 	return ptr;
 }
 
-void *dalloc_z(unsigned int size)
+void *dalloc_z(unsigned long size)
 {
 	void *ptr;
 

@@ -25,7 +25,8 @@ public:
 };
 
 extern int					g_NormalTextureStage;	// 0x1005307c (d3d_init.cpp)
-extern LPDIRECT3DTEXTURE2	g_pBoundTextures[2];	// 0x10053560 (ours: the texture bound to each stage)
+struct RTexture;
+extern RTexture				*g_pBoundTextures[2];	// 0x10053560 (ours: the texture bound to each stage; d3d_texture.cpp)
 extern int					g_CV_UseDX6Commands;	// 0x1004e11c "UseDX6Commands"
 extern TLVertex				*g_pTLVertexBuffer;		// 0x10053058 (ours)
 extern int					g_nTLVertexBuffer;		// 0x10053050 (ours: its size in vertices)

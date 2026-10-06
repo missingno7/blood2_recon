@@ -868,7 +868,11 @@
      "d3d_SetTexture": "0x25720",
      "d3d_SetTexturePolygon": "0x25790",
      "d3d_DisableTexture": "0x257f0",
-     "d3d_FreePaletteTables": "0x25800"
+     "d3d_FreePaletteTables": "0x25800",
+     "r_GetPaletteTable": "0x24f20",
+     "d3d_BindTexture": "0x24fd0",
+     "d3d_UpdatePaletteRamps": "0x25880",
+     "r_CalcRamps": "0x25900"
     },
     "soft.ren@sdk24.2a": {
      "d3d_FreeTextureData": "0x21e20",
@@ -877,8 +881,29 @@
      "d3d_SetTexture": "0x21f90",
      "d3d_SetTexturePolygon": "0x21ff0",
      "d3d_DisableTexture": "0x22050",
-     "d3d_FreePaletteTables": "0x22060"
+     "d3d_FreePaletteTables": "0x22060",
+     "r_GetPaletteTable": "0x217a0",
+     "d3d_BindTexture": "0x21850",
+     "d3d_UpdatePaletteRamps": "0x220e0",
+     "r_CalcRamps": "0x22160"
     }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd"
+   },
+   "include_dirs": [
+    "recon/engine/DE/win"
+   ],
+   "not_linked": {
+    "soft.ren": [
+     "?dl_Insert@@YAXPAVDLink@@0@Z",
+     "?dl_AddAfter@@YAXPAUDList_t@@PAVDLink@@1PAX@Z"
+    ],
+    "soft.ren@sdk24.2a": [
+     "?dl_Insert@@YAXPAVDLink@@0@Z",
+     "?dl_AddAfter@@YAXPAUDList_t@@PAVDLink@@1PAX@Z"
+    ]
    }
   },
   {
@@ -1076,6 +1101,141 @@
    "not_linked": {
     "d3d.ren@sdk24.2a": [
      "sb_Allocate"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_texture.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "include_dirs": [
+    "assets/blood2src/Misc",
+    "recon/engine/DE/win"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_AddToString": "0x1f5b0",
+     "d3d_GetPFFlagString": "0x1f600",
+     "d3d_PrintFormatInfo": "0x1f840",
+     "d3d_CalcShift": "0x1f8e0",
+     "d3d_EnumTextureFormatsCallback": "0x1f9d0",
+     "d3d_GetAlphaTextureFormat": "0x1fc20",
+     "d3d_GetInterfaceTextureFormat": "0x1fcb0",
+     "d3d_GetNormalTextureFormat": "0x1fd40",
+     "d3d_GetLightmapTextureFormat": "0x1feb0",
+     "d3d_GetPaletteData": "0x1ff40",
+     "d3d_FreePaletteData": "0x203f0",
+     "d3d_TransferTexture": "0x20460",
+     "d3d_CreateTextureSurface": "0x20bf0",
+     "d3d_CreateAndLoadTexture": "0x20fb0",
+     "d3d_InitLightmapPages": "0x21410",
+     "d3d_TermTextures": "0x218e0",
+     "d3d_FreeAllTextures": "0x21a50",
+     "d3d_FreeTexture": "0x21d70",
+     "d3d_ClearTextureUploadStats": "0x21e60",
+     "d3d_ShowTextureUploadStats": "0x21e80",
+     "d3d_ListTextureFormats": "0x21f20",
+     "d3d_LoadTexture": "0x22030",
+     "d3d_IsTextureFullbrite": "0x22400",
+     "d3d_BindTexture": "0x22430",
+     "d3d_UnbindTexture": "0x22450",
+     "d3d_QueryDeletePalette": "0x22530",
+     "d3d_SetMasterPalette": "0x22560",
+     "d3d_InitTextures": "0x225c0",
+     "d3d_BindLightmap": "0x220d0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_AddToString": "0x1e100",
+     "d3d_GetPFFlagString": "0x1e150",
+     "d3d_PrintFormatInfo": "0x1e380",
+     "d3d_CalcShift": "0x1e420",
+     "d3d_EnumTextureFormatsCallback": "0x1e520",
+     "d3d_GetAlphaTextureFormat": "0x1e770",
+     "d3d_GetInterfaceTextureFormat": "0x1e820",
+     "d3d_GetNormalTextureFormat": "0x1e8d0",
+     "d3d_GetLightmapTextureFormat": "0x1ea50",
+     "d3d_GetPaletteData": "0x1eb00",
+     "d3d_FreePaletteData": "0x1ef60",
+     "d3d_TransferTexture": "0x1efd0",
+     "d3d_CreateTextureSurface": "0x1f720",
+     "d3d_CreateAndLoadTexture": "0x1faf0",
+     "d3d_InitLightmapPages": "0x1ff30",
+     "d3d_TermTextures": "0x20400",
+     "d3d_FreeAllTextures": "0x20570",
+     "d3d_ClearTextureUploadStats": "0x20850",
+     "d3d_ShowTextureUploadStats": "0x20870",
+     "d3d_ListTextureFormats": "0x20910",
+     "d3d_LoadTexture": "0x20a20",
+     "d3d_BindTexture": "0x20df0",
+     "d3d_UnbindTexture": "0x20e00",
+     "d3d_QueryDeletePalette": "0x20ec0",
+     "d3d_SetMasterPalette": "0x20f00",
+     "d3d_InitTextures": "0x20f70",
+     "d3d_BindLightmap": "0x20aa0"
+    }
+   },
+   "not_linked": {
+    "d3d.ren": [
+     "?d3d_CreateLightmapTexture@@YAPAURTexture@@KK@Z",
+     "?dl_AddAfter@@YAXPAUDList_t@@PAVDLink@@1PAX@Z",
+     "?sb_Allocate_z@@YAPAXPAUStructBank_t@@@Z"
+    ],
+    "d3d.ren@sdk24.2a": [
+     "?d3d_CreateLightmapTexture@@YAPAURTexture@@KK@Z",
+     "?dl_AddAfter@@YAXPAUDList_t@@PAVDLink@@1PAX@Z",
+     "?sb_Allocate_z@@YAPAXPAUStructBank_t@@@Z"
+    ]
+   }
+  },
+  {
+   "source": "struct_bank.cpp",
+   "seeded": "stdlith",
+   "_doc": "StdLith.lib member linked into both renderers (identical bytes to the engine's Server.dll / Client.exe copies): the engine reconstruction's seeded struct_bank.cpp compiled unchanged with Visual C++ 5.0 SP3 and the engine's StdLith flags.",
+   "modules": [
+    "d3d.ren",
+    "soft.ren"
+   ],
+   "toolchain": {
+    "d3d.ren": "msvc5_sp3",
+    "soft.ren": "msvc5_sp3"
+   },
+   "compiler": {
+    "d3d.ren": "cl.exe",
+    "soft.ren": "cl.exe"
+   },
+   "cflags": {
+    "d3d.ren": "/nologo /MT /W3 /GX /O2 /D NDEBUG /D _WINDOWS /D _MBCS",
+    "soft.ren": "/nologo /MT /W3 /GX /O2 /D NDEBUG /D _WINDOWS /D _MBCS"
+   },
+   "include_dirs": [
+    "assets/blood2src/Misc"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "?sb_Init@@YAXPAUStructBank_t@@KK@Z": "0x41080",
+     "?sb_Init2@@YAHPAUStructBank_t@@KKK@Z": "0x410d0",
+     "?sb_Term2@@YAXPAUStructBank_t@@H@Z": "0x41100",
+     "?sb_Term@@YAXPAUStructBank_t@@@Z": "0x41140",
+     "?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z": "0x41150"
+    },
+    "soft.ren": {
+     "?sb_Init@@YAXPAUStructBank_t@@KK@Z": "0x284c0",
+     "?sb_Init2@@YAHPAUStructBank_t@@KKK@Z": "0x28510",
+     "?sb_Term2@@YAXPAUStructBank_t@@H@Z": "0x28580",
+     "?sb_Term@@YAXPAUStructBank_t@@@Z": "0x285c0",
+     "?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z": "0x285d0"
+    }
+   },
+   "not_linked": {
+    "d3d.ren": [
+     "?sb_FreeAll@@YAXPAUStructBank_t@@@Z",
+     "?sb_IsObjectAllocated@@YAHPAUStructBank_t@@PAX@Z"
+    ],
+    "soft.ren": [
+     "?sb_FreeAll@@YAXPAUStructBank_t@@@Z",
+     "?sb_IsObjectAllocated@@YAHPAUStructBank_t@@PAX@Z"
     ]
    }
   }
