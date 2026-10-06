@@ -62,3 +62,23 @@ debug data.
   where both sides print a RETURN_ERROR name they agree (KISS 100/100, Sanity 88/89 and 71/75), but the
   siblings add essentially no *new* names (`scripts/siblingnames.py`: 1 function). Value: verified
   correspondence and a second-compiler (VC6) check for reconstructed TUs, not fewer unresolved bytes.
+
+## TNN Outdoors Pro Hunter 2 and Elite Forces WWII (2026-10, follow-up)
+- **TNN Outdoors Pro Hunter 2** (Sept./Oct. 1999; engine files fetched individually from the retail
+  image with the owner's approval, provenance in `analysis/external_material.json`): all modules VC6,
+  no debug data, no PDB or source-path strings. It is the **closest sibling found**:
+  near-identity (binsim, first-party) Client.exe 52.6 %, Server.dll 64.0 % (above the ~50 % ceiling
+  of identical source under VC6, i.e. the code is largely unchanged); unique function-level
+  correspondence Server.dll 63.4 %, Client.exe 41.4 % (atlas `near_siblings`, build `tnn_*`);
+  renderers 1-2 % (no shared renderer code despite 53-58 pre-VC6 "Unmarked" objects in TNN's renderers).
+  RETURN_ERROR names agree with Blood II's own without a single conflict (Client 160/160, Server
+  102/102) -- strong validation of the correspondence -- but add **no new names**; its 22 TNN-only
+  identifiers belong to code added after Blood II (LVideoMgr, LThread/LThreadQueue, loader threads,
+  ServerDE::SetAttachmentRotation/ThreadLoadFile/UnloadFile, ClientDE::OpenFile/StartVideo), useful for
+  version-delta reasoning (what is *not* in 2.1).
+- **Elite Forces WWII: Normandy / Iwo Jima** (3LV/ValuSoft 2001, LT 1.5 "Talon" family): no demos;
+  Normandy's official v1.1 patch is an RTPatch delta (needs retail files); both exist only as retail
+  images and were not downloaded. Given that TNN -- a closer, earlier and largely unchanged sibling --
+  adds no names, the expected value of these later VC6 LT1.5 builds is low; not pursued.
+- **Net effect on the unresolved remainder: none.** The siblings strengthen correspondence and
+  provide second-compiler checks; they do not supply names, types or source for Blood II functions.

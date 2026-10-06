@@ -241,3 +241,35 @@ tools, so none of the new binaries is a same-toolchain sibling of B2 1.0-2.1. (2
 Engine/source verdict per item: no engine source in ozymandias, KISS, Sanity, pylt, TNN. Engine-side (Jupiter-gen) source: `gh_katana_lithtech`, `gh_ltjs`, `gh_jupiter_nolith`, `gh_nolf2_matzelocal` (client/server/kernel/render_a/render_b/model/physics/sound/world/ui/shared/info/esd/controlfilemgr/lithtemplate + libs stdlith/lith/ltmem/rezmgr/LTGUIMgr/ButeMgr/CryptMgr/dtxmgr/ltamgr).
 None of the four contains B2-generation `CompressedIO.cpp`, `CoolFont.cpp`, or `BareList.cpp` except `NOLF/Shared/BareList.cpp` (official NOLF release) in Katana-Steel; their StdLith has `zfstream.cpp` instead of CompressedIO.
 Tool provenance: InstallShield 5/6 cabs extracted with `i6comp.exe` v1.03b from the local Universal Extractor install (`C:\Program Files (x86)\Universal Extractor\bin\`; i3comp/i5comp also there); the Sanity IS3 image was a plain WinZip SFX readable by 7-Zip 22.01.
+
+### 8.1 Follow-up acquisition: TNN Pro Hunter 2 and the WWII Normandy / Iwo Jima titles (2026-10-06)
+
+Supersedes the "not obtained" rows above for TNN. Provenance records: `analysis/external_material.json` (items `tnn_pro_hunter2`, `elite_forces_wwii_normandy_patch11`, `elite_forces_wwii_iwo_jima`; 14 new `inner_binaries`), PE inventory `build/candidates/_pe_inventory_tnn_hunter2.json`.
+
+**TNN Outdoors Pro Hunter 2** (Monolith, XS Games/ASC, 1999; LT 1.x). Owner-approved retail exception, engine files only. archive.org serves files inside `TNN2.iso` individually
+(`https://archive.org/download/TNNHunter2/TNN2.iso/GAME/<file>`), so the 462 MB ISO (md5 8d2c54bf804da5fcd05a57c3df334aa4 per IA metadata) was not downloaded. `DATA/TNNPH2.REZ` (240,229,938 B, sha256 248e00af6d3a2b135be725428a55d8a2293fde30bfc6ee36cfa84880efff8c19,
+md5 cd971377efb9ed588091cf58f78a1431) had to be fetched whole (IA ignores Range) and was used only to extract CSHELL.DLL / OBJECT.LTO / CRES.DLL / SRES.DLL with `scripts/rez.py extract ... --filter dll,lto`; it was then discarded.
+Originals: `assets/external/tnn_hunter2/GAME/*` and `.../rez_extracted/*`; working copies `build/candidates/tnn_hunter2/`.
+
+| module | size | PE time (UTC) | hdr | Rich summary |
+|---|---:|---|---|---|
+| CLIENT.EXE | 585,728 | 1999-09-15 02:01 | 6.00 | Utc12_C/8168*148 Utc12_CPP/8168*141 Masm613/7299*38 Linker512/8034*17 Linker600/8168*63 AliasObj60*2 Unmarked*6 |
+| SERVER.DLL | 315,392 | 1999-09-14 22:41 | 6.00 | Utc12_C/8168*145 Utc12_CPP/8168*97 Masm613/7299*43 Linker512/8034*16 Unmarked*2 |
+| D3D.REN | 368,640 | 1999-09-16 21:52 | 6.00 | Utc12_C/8168*104 Utc12_CPP/8168*4 Masm613*20 Linker512/8034*11 Unmarked*53 |
+| SOFT.REN | 278,528 | 1999-09-15 02:06 | 6.00 | Utc12_C/8168*105 Utc12_CPP/8168*11 Masm613*21 Linker512/8034*9 Unmarked*58 |
+| IMA.DLL | 69,632 | 1999-08-05 18:12 | 6.00 | Utc12_C/8168*80 Utc12_CPP/8168*13 Linker512/8034*2 Unmarked*10 |
+| DE_MSG.DLL | 45,056 | 1999-08-05 18:11 | 6.00 | Utc12_C/8168*57 Linker512/8034*3 |
+| CDAUDIO.DLL | 102,400 | 1999-08-05 18:12 | 6.00 | Utc12_C/8168*76 Utc12_CPP/8168*51 Linker512/8034*17 |
+| TNNPH2.EXE (launcher) | 376,832 | 1999-10-03 21:49 | 6.00 | Utc12_C/8168*134 Utc12_CPP/8168*63 Linker512/8034*17 |
+| CSHELL.DLL (REZ) | 630,784 | 1999-10-11 17:50 | 6.00 | Utc12_C/8168*170 Utc12_CPP/8168*223 Linker512/8034*15 |
+| OBJECT.LTO (REZ) | 716,800 | 1999-10-08 23:22 | 6.00 | Utc12_C/8168*145 Utc12_CPP/8168*200 Linker512/8034*15 |
+| CRES.DLL / SRES.DLL (REZ) | 86,016 / 32,768 | 1999-10-06 / 1999-09-21 | 6.00 | resource stubs, Utc12 8168 |
+| MSS32.DLL / SMACKW32.DLL | 319,488 / 83,456 | 1999-02-03 / 1997-05-15 | 6.00 / 2.18 | Miles / RAD (third party) |
+
+Toolchain: **VC6** (Utc12 12.00.8168 + Linker512), not VC5 'Unmarked'/Utc11 as in Blood II; the "Unmarked" counts are objects without comp.id inside the same VC6 link (large in the two renderers). Debug directory is empty in every module and no PDB/source-path strings exist.
+Related note: IMA.DLL (ADPCM/IMA codec) is an extra engine module not present in the other siblings' lists.
+
+**WWII Normandy / Iwo Jima** (identified as *Elite Forces WWII: Normandy*, Third Law/3LV Games, ValuSoft, Feb 2001, and *Elite Forces: WWII - Iwo Jima*, 3LV Games/ValuSoft, 2001-09-30; LithTech 1.5, same engine family as KISS: Psycho Circus; Wikipedia lists them under "Talon" but secondary sources say 1.5).
+No free demo exists for either. The only official artifact is the Normandy patch v1.1, `assets/external/elite_forces_wwii/normandy11.exe` (2,726,823 B; sha256 7f71a6fc28c1ee5026191d37e698dde6cd76bcf472e949c0c1e053d568e8b9e6; md5 ab72d3280fcf873c075eec4701b2a644; ModDB "Official" tag and GamePressure copies are byte-identical;
+fetched through the browser pane because both sites gate curl). It is an RTPatch 5.21 (Pocket Soft) self-applying stub (PE 2000-03-06, linker 2.55) with a 2.5 MB binary-delta overlay for d3d.ren, soft.ren, client.exe, cshell.dll, object.lto -> **no engine PE module can be extracted** without the retail files, so nothing was placed in `build/candidates/`.
+Retail only (recorded, not downloaded; retail exception covers TNN only): IA `eliteforcesnormandy` (loose CD files, client.exe 720,950 / server.dll 335,872 / object.lto 827,392 / cshell.dll 925,750 / d3d.ren 344,064 / soft.ren 282,694, NORMANDY.REZ 88.9 MB), IA `elite-forces-wwii-iwo-jima` (NRG 660 MB) and `...-2001-3lv-games-valusoft-cd` (7z 1.08 GB). A community "Normandy 1.1 Hotfix" (compat DLLs, ModDB, Jan 2024) was not fetched.

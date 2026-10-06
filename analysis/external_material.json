@@ -767,14 +767,86 @@
   },
   {
    "id": "tnn_pro_hunter2",
-   "name": "TNN Outdoors Pro Hunter 2 (ASC Games / Monolith, 1999; PCGamingWiki: LithTech 1.2) - NOT OBTAINED",
-   "downloaded": false,
+   "name": "TNN Outdoors Pro Hunter 2 (Monolith / XS Games (ASC), 1999; LithTech 1.x) - engine files from the retail ISO (owner-approved exception)",
+   "downloaded": true,
+   "local_path": "assets/external/tnn_hunter2/ (GAME/* originals; rez_extracted/* = CSHELL.DLL/OBJECT.LTO/CRES.DLL/SRES.DLL from DATA/TNNPH2.REZ); working copies in build/candidates/tnn_hunter2/",
+   "url": "https://archive.org/details/TNNHunter2 (per-file: https://archive.org/download/TNNHunter2/TNN2.iso/<path inside iso>)",
    "retrieved": "2026-10-06",
-   "classification": "no legitimate free distribution found (retail ISO only)",
-   "notes": "No official demo, patch or tools exist on the web/Wayback: the official ASC Games site (Wayback 2000-03-05 http://www.ascgames.com/100-GAMES/tnn_hunter_2/downloads.html) offered only QuickTime intro/trailer movies (TOPH2a/b *.mov). PCGamingWiki lists no demo or patches for Pro Hunter 2, only a fan widescreen/FOV fix (patches client.exe). (TNN Outdoors Pro Hunter 1 is Unreal Engine 1, not LithTech.) The only copy of the game is the retail disc image https://archive.org/details/TNNHunter2 (TNN2.iso 462,700,544 B, md5 8d2c54bf804da5fcd05a57c3df334aa4, sha1 1c4cf157...) - skipped by the no-retail rule.",
-   "iso_listing_from_archive_org_view": "GAME/CLIENT.EXE 585,728 (1999-09-14 19:01), GAME/SERVER.DLL 315,392 (1999-09-14 15:41), GAME/D3D.REN 368,640 (1999-09-16), GAME/SOFT.REN 278,528 (1999-09-14), GAME/DE_MSG.DLL 45,056, GAME/IMA.DLL 69,632, GAME/CDAUDIO.DLL 102,400 (all 1999-08-05), GAME/MSS32.DLL 319,488, GAME/TNNPH2.EXE 376,832 (launcher), DATA/TNNPH2.REZ 240,229,938. Directory listing only; no content downloaded.",
-   "engine_code": "none obtained",
-   "recommendation": "If the owner decides a retail-disc exception is acceptable, the engine files above are small (~2 MB) and could be pulled individually from the IA ISO via https://archive.org/download/TNNHunter2/TNN2.iso/GAME/<file>."
+   "classification": "retail disc image (IA); fetched under the project owner's explicit one-off retail exception, engine files only",
+   "iso": {
+    "name": "TNN2.iso",
+    "size": 462700544,
+    "md5": "8d2c54bf804da5fcd05a57c3df334aa4",
+    "sha1_ia": "1c4cf157...",
+    "note": "ISO itself NOT downloaded; archive.org serves files inside the ISO individually. md5 is IA metadata."
+   },
+   "rez": {
+    "name": "DATA/TNNPH2.REZ",
+    "size": 240229938,
+    "sha256": "248e00af6d3a2b135be725428a55d8a2293fde30bfc6ee36cfa84880efff8c19",
+    "md5": "cd971377efb9ed588091cf58f78a1431",
+    "note": "IA ignored the HTTP Range header and streamed the whole REZ; used only to extract the 4 PE modules with scripts/rez.py (--filter dll,lto), then discarded (scratch only, not kept in the repo)."
+   },
+   "files_obtained": {
+    "GAME": [
+     "CLIENT.EXE",
+     "SERVER.DLL",
+     "D3D.REN",
+     "SOFT.REN",
+     "IMA.DLL",
+     "DE_MSG.DLL",
+     "CDAUDIO.DLL",
+     "TNNPH2.EXE (launcher)",
+     "MSS32.DLL",
+     "SMACKW32.DLL",
+     "README.TXT",
+     "AUTOEXEC.CFG",
+     "LITH.URL",
+     "ASC.URL"
+    ],
+    "rez_extracted": [
+     "CSHELL.DLL",
+     "OBJECT.LTO",
+     "CRES.DLL",
+     "SRES.DLL"
+    ]
+   },
+   "not_fetched": "MSS16.DLL, M3D providers, FONTDATA.FNT, HUNTERS/DEFAULT.PLR, help files, MOVIES/*.SMK, PREVIEWS/* (non-engine)",
+   "lithtech_generation": "1.x (PCGamingWiki: LithTech 1.2); client.exe PE 1999-09-15, same era as Ozymandias (Oct 1999)",
+   "toolchain": "VC6: Rich Utc12_C/Utc12_CPP 12.00.8168 + Linker512/8034 (+Linker600/8168); some objects without comp.id (Unmarked); debug directory empty in every module; no PDB/source-path strings",
+   "engine_code": "binaries only",
+   "pe_inventory": "build/candidates/_pe_inventory_tnn_hunter2.json",
+   "notes": "The earlier survey found no free distribution; the owner then approved the retail-image exception for this title only."
+  },
+  {
+   "id": "elite_forces_wwii_normandy_patch11",
+   "name": "Elite Forces WWII: Normandy (Third Law / 3LV Games, ValuSoft, Feb 2001; LithTech 1.5, KISS-engine family) - official patch v1.1 (normandy11.exe)",
+   "downloaded": true,
+   "local_path": "assets/external/elite_forces_wwii/normandy11.exe",
+   "filename": "normandy11.exe",
+   "size": 2726823,
+   "sha256": "7f71a6fc28c1ee5026191d37e698dde6cd76bcf472e949c0c1e053d568e8b9e6",
+   "md5": "ab72d3280fcf873c075eec4701b2a644",
+   "url": "https://www.moddb.com/games/elite-forces-wwii-normandy/downloads/elite-forces-wwii-normandy-patch-v11 (tagged Official; uploader johnkeel105, 2024-01-01); identical bytes (md5) from https://www.gamepressure.com/download/elite-forces-wwii-normandy-11-patch/za14bba",
+   "retrieved": "2026-10-06",
+   "classification": "official-mirror (official patch re-hosted by ModDB/GamePressure; fetched through the browser pane because both are Cloudflare/JS gated for curl)",
+   "pe": "RTPatch 5.21 (Pocket Soft) self-applying stub, PE 2000-03-06, linker 2.55; 2,507,175-byte overlay = binary delta",
+   "contents": "RTPatch delta (not extractable without the retail files) targeting d3d.ren, soft.ren, client.exe, cshell.dll, object.lto (+readme.txt, patch.txt, Patch11.rez); registry key Software\\3LV Games\\Normandy Launcher\\1.0",
+   "engine_code": "none usable (delta only); no PE engine module extracted",
+   "lithtech_generation": "1.5",
+   "notes": "ModDB also lists a community \"Normandy 1.1 Hotfix\" (compat DLLs, Jan 2024) - not fetched. Retail IA item https://archive.org/details/eliteforcesnormandy (CD files: client.exe 720,950; server.dll 335,872; object.lto 827,392; cshell.dll 925,750; d3d.ren 344,064; soft.ren 282,694; ima.dll 110,592; cres.dll 73,728; sres.dll 45,056; NORMANDY.REZ 88.9 MB; normandy.exe launcher 1,708,032) recorded, NOT downloaded (the retail exception covers TNN only)."
+  },
+  {
+   "id": "elite_forces_wwii_iwo_jima",
+   "name": "Elite Forces: WWII - Iwo Jima (3LV Games / ValuSoft, 2001-09-30; LithTech 1.5 per secondary sources) - NOT OBTAINED",
+   "downloaded": false,
+   "classification": "retail only; no official demo/patch located (no ModDB file section; PCGamingWiki lists only a community FOV-fix ASI plugin)",
+   "retail_on_ia": [
+    "https://archive.org/details/elite-forces-wwii-iwo-jima (IwoJima.nrg 659,787,894 + a no-CD crack rar, inappropriate)",
+    "https://archive.org/details/elite-forces-wwii-iwo-jima-2001-3lv-games-valusoft-cd (7z 1,084,469,998)"
+   ],
+   "retrieved": "2026-10-06",
+   "notes": "Recorded, not downloaded."
   }
  ],
  "inner_binaries": [
@@ -1784,6 +1856,188 @@
    "rich_linker": null,
    "rich": "Cvtres500/1735*1",
    "source_item": "lithtech_sibling_pass_2026_10"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:GAME",
+   "file": "CDAUDIO.DLL",
+   "size": 102400,
+   "sha256": "e0bd180bc5f30fad2053df601f658d41a99c9b58123abfe60a4452cacd2c7337",
+   "md5": "b98774e5aa704d8d296cac66e548aafe",
+   "pe_timestamp_utc": "1999-08-05T18:12Z",
+   "linker_header": "6.00",
+   "rich": "Utc12_C/8168*76 Masm613/7299*25 Unmarked/0*6 Linker512/8034*17 Utc12_CPP/8168*51 Linker600/8168*1",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/GAME/CDAUDIO.DLL",
+   "candidate_copy": "build/candidates/tnn_hunter2/CDAUDIO.DLL"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:GAME",
+   "file": "CLIENT.EXE",
+   "size": 585728,
+   "sha256": "879787340625d07047b056e345e1f3888182b42b28ab3c7ea72ff1e591dbb8d4",
+   "md5": "b45669b51d9fb558c564956919619018",
+   "pe_timestamp_utc": "1999-09-15T02:01Z",
+   "linker_header": "6.00",
+   "rich": "AliasObj60/7291*2 Masm613/7299*38 Utc12_C/8168*148 Unmarked/0*6 Linker512/8034*17 Linker600/8168*63 Utc12_CPP/8168*141 Cvtres500/1720*1",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/GAME/CLIENT.EXE",
+   "candidate_copy": "build/candidates/tnn_hunter2/CLIENT.EXE"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:DATA/TNNPH2.REZ",
+   "file": "CRES.DLL",
+   "size": 86016,
+   "sha256": "36a6527ab5747773f006c36398c986110880e01231cdb7fda4ffb930dd45a809",
+   "md5": "05d29b64aa162956891edc27ed3d1f67",
+   "pe_timestamp_utc": "1999-10-06T19:34Z",
+   "linker_header": "6.00",
+   "rich": "Utc12_C/8168*22 Masm613/7299*9 Linker512/8034*3 Utc12_CPP/8168*2 Cvtres500/1720*1",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/rez_extracted/CRES.DLL",
+   "candidate_copy": "build/candidates/tnn_hunter2/CRES.DLL"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:DATA/TNNPH2.REZ",
+   "file": "CSHELL.DLL",
+   "size": 630784,
+   "sha256": "a8eae6039077114027cae342438cca169baecc9ac2f5ecd48b7b290137efc6d3",
+   "md5": "bc0f133ad8f8fbaf8647e275fbfad657",
+   "pe_timestamp_utc": "1999-10-11T17:50Z",
+   "linker_header": "6.00",
+   "rich": "AliasObj60/7291*6 Masm613/7299*34 Utc12_C/8168*170 Unmarked/0*6 Linker512/8034*15 Utc12_CPP/8168*223 Linker600/8168*1",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/rez_extracted/CSHELL.DLL",
+   "candidate_copy": "build/candidates/tnn_hunter2/CSHELL.DLL"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:GAME",
+   "file": "D3D.REN",
+   "size": 368640,
+   "sha256": "2143280e159434f3a62cf7f8403422f5536376dcf6a06f35a4e74dee28f0bb6c",
+   "md5": "81610acbb40aaa8479f6ad3cd99e35eb",
+   "pe_timestamp_utc": "1999-09-16T21:52Z",
+   "linker_header": "6.00",
+   "rich": "AliasObj60/7291*1 Utc12_C/8168*104 Masm613/7299*20 Utc12_CPP/8168*4 Linker512/8034*11 Unmarked/0*53 Cvtres500/1720*1 Linker600/8168*1",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/GAME/D3D.REN",
+   "candidate_copy": "build/candidates/tnn_hunter2/D3D.REN"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:GAME",
+   "file": "DE_MSG.DLL",
+   "size": 45056,
+   "sha256": "1d2eae4513cdda17e57beeb7d6317523c47ffef4734f48d9c29719d10a05983c",
+   "md5": "27e19bb58b6d977b9d2b940a4f1ea9ca",
+   "pe_timestamp_utc": "1999-08-05T18:11Z",
+   "linker_header": "6.00",
+   "rich": "Masm613/7299*20 Utc12_C/8168*57 Linker512/8034*3 Utc12_CPP/8168*2 Cvtres500/1720*1",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/GAME/DE_MSG.DLL",
+   "candidate_copy": "build/candidates/tnn_hunter2/DE_MSG.DLL"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:GAME",
+   "file": "IMA.DLL",
+   "size": 69632,
+   "sha256": "5e72d9156a07a5570520069c90202507d2d8b24947e2dcac5cd5ae3fa631b2bb",
+   "md5": "022f213e1aec51fc4dd0e0a921be12ed",
+   "pe_timestamp_utc": "1999-08-05T18:12Z",
+   "linker_header": "6.00",
+   "rich": "AliasObj60/7291*1 Masm613/7299*21 Utc12_C/8168*80 Linker512/8034*2 Unmarked/0*10 Utc12_CPP/8168*13 Linker600/8168*1",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/GAME/IMA.DLL",
+   "candidate_copy": "build/candidates/tnn_hunter2/IMA.DLL"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:GAME",
+   "file": "MSS32.DLL",
+   "size": 319488,
+   "sha256": "bf9b9e297e5d29b8db1e28b275849f280c1232b2d92393f82a5af785ff27a23e",
+   "md5": "046e876753ae599d750b01684e3d80a5",
+   "pe_timestamp_utc": "1999-02-03T03:27Z",
+   "linker_header": "6.00",
+   "rich": "Linker512/8034*7 Masm613/7299*25 Cvtres500/1720*1 Cvtomf600/8168*1 Utc12_C/8168*105 Utc12_CPP/8168*16 Linker600/8168*1",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/GAME/MSS32.DLL",
+   "candidate_copy": "build/candidates/tnn_hunter2/MSS32.DLL"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:DATA/TNNPH2.REZ",
+   "file": "OBJECT.LTO",
+   "size": 716800,
+   "sha256": "f15625e2ccb2bdb4f8741d04f2a022455fd678fe50ba619e754a15ad93b4d21c",
+   "md5": "ae30ae0b890f53b756294d43bb746ac2",
+   "pe_timestamp_utc": "1999-10-08T23:22Z",
+   "linker_header": "6.00",
+   "rich": "AliasObj60/7291*5 Masm613/7299*38 Utc12_C/8168*145 Unmarked/0*6 Linker512/8034*15 Utc12_CPP/8168*200 Linker600/8168*1",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/rez_extracted/OBJECT.LTO",
+   "candidate_copy": "build/candidates/tnn_hunter2/OBJECT.LTO"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:GAME",
+   "file": "SERVER.DLL",
+   "size": 315392,
+   "sha256": "c2b5acb9e2ac031afc212772a90f204cdecef39e599fcb83549c63488f331f94",
+   "md5": "9793e7a2595629135ef47754467908fe",
+   "pe_timestamp_utc": "1999-09-14T22:41Z",
+   "linker_header": "6.00",
+   "rich": "AliasObj60/7291*2 Masm613/7299*43 Utc12_C/8168*145 Unmarked/0*2 Linker512/8034*16 Utc12_CPP/8168*97 Cvtres500/1720*1 Linker600/8168*1",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/GAME/SERVER.DLL",
+   "candidate_copy": "build/candidates/tnn_hunter2/SERVER.DLL"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:GAME",
+   "file": "SMACKW32.DLL",
+   "size": 83456,
+   "sha256": "ab21e93c78f8ffdd88585b5bcf71d846eb11ca72f274e17beac240bcc3334438",
+   "md5": "59a2674620f2c23691f3f4ca78de79fb",
+   "pe_timestamp_utc": "1997-05-15T20:36Z",
+   "linker_header": "2.18",
+   "rich": "",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/GAME/SMACKW32.DLL",
+   "candidate_copy": "build/candidates/tnn_hunter2/SMACKW32.DLL"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:GAME",
+   "file": "SOFT.REN",
+   "size": 278528,
+   "sha256": "f7cb458b816b3bf1c4fd8070862c85c9cdf6e478f922685abb03e9cd2097f7ee",
+   "md5": "d3177553bfe2ea676b3e9bbf14b6dc48",
+   "pe_timestamp_utc": "1999-09-15T02:06Z",
+   "linker_header": "6.00",
+   "rich": "AliasObj60/7291*1 Utc12_C/8168*105 Masm613/7299*21 Utc12_CPP/8168*11 Linker512/8034*9 Unmarked/0*58 Cvtres500/1720*1 Linker600/8168*1",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/GAME/SOFT.REN",
+   "candidate_copy": "build/candidates/tnn_hunter2/SOFT.REN"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:DATA/TNNPH2.REZ",
+   "file": "SRES.DLL",
+   "size": 32768,
+   "sha256": "7f17909a8f3c65122d388283e610353a4029a0f41d1687e397dddb34534e4495",
+   "md5": "14aa66de6207c2328598855fe7b082ae",
+   "pe_timestamp_utc": "1999-09-21T18:55Z",
+   "linker_header": "6.00",
+   "rich": "Utc12_CPP/8168*1 Utc12_C/8168*22 Masm613/7299*9 Linker512/8034*3 Utc12_CPP/8447*1 Cvtres500/1735*1",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/rez_extracted/SRES.DLL",
+   "candidate_copy": "build/candidates/tnn_hunter2/SRES.DLL"
+  },
+  {
+   "container": "TNNHunter2:TNN2.iso:GAME",
+   "file": "TNNPH2.EXE",
+   "size": 376832,
+   "sha256": "68bb3b191d1020d321bbe829c10f4c8891791f06c9a33b044c7aa173bd1f0f84",
+   "md5": "d8b94ed91d5deeb814ffda00900e1d2c",
+   "pe_timestamp_utc": "1999-10-03T21:49Z",
+   "linker_header": "6.00",
+   "rich": "AliasObj60/7291*4 Masm613/7299*27 Utc12_C/8168*134 Unmarked/0*20 Linker512/8034*17 Utc12_CPP/8168*63 Cvtres500/1720*1",
+   "debug_directory": "none (empty)",
+   "local_path": "assets/external/tnn_hunter2/GAME/TNNPH2.EXE",
+   "candidate_copy": "build/candidates/tnn_hunter2/TNNPH2.EXE"
   }
  ],
  "evidence": {
@@ -1913,13 +2167,21 @@
   "pylt source/binary archive (page is docs only; nothing on Wayback)",
   "TNN Outdoors Pro Hunter 2 demo/patches (none exist; retail ISO only)",
   "KISS Psycho Circus official SDK/source (only KPC Tools editor package); patches are RTPatch deltas",
-  "Sanity: Aiken's Artifact official patches/SDK"
+  "Sanity: Aiken's Artifact official patches/SDK",
+  "Elite Forces WWII Normandy / Iwo Jima official demos (none located); the Normandy official patch 1.1 is an RTPatch delta (no engine PE obtainable without retail files); Iwo Jima has no patch/demo",
+  "NOTE: TNN Outdoors Pro Hunter 2 engine files are now OBTAINED (owner-approved retail exception; see item tnn_pro_hunter2) - the earlier not_found entry about TNN is superseded"
  ],
  "side_effects": "Only assets/external/<name>/ (new), docs/external_material_survey.md and analysis/external_material.json were written. Scratch extraction in session scratchpad. Nothing committed.",
  "sibling_pass_2026_10": {
   "date": "2026-10-06",
   "scope": "Ozymandias/LithTech Film Producer, Jupiter-gen GitHub forks, pylt, KISS Psycho Circus, Sanity, TNN Pro Hunter 2",
   "pe_inventory": "build/candidates/_pe_inventory_lithtech_sibling.json",
-  "result": "No LT1/1.5/2.0 engine SOURCE found anywhere in this pass. Engine source exists only as Jupiter-gen (gh_katana_lithtech, gh_ltjs, gh_jupiter_nolith, gh_nolf2_matzelocal). New LT1.x-LT2.0 engine binaries: Ozymandias (VC6, Oct-1999), KPC demo (VC6, Jul-2000), Sanity demo (VC6, Jul-2000). TNN2 not obtained."
+  "result": "No LT1/1.5/2.0 engine SOURCE found anywhere in this pass. Engine source exists only as Jupiter-gen (gh_katana_lithtech, gh_ltjs, gh_jupiter_nolith, gh_nolf2_matzelocal). New LT1.x-LT2.0 engine binaries: Ozymandias (VC6, Oct-1999), KPC demo (VC6, Jul-2000), Sanity demo (VC6, Jul-2000). TNN2 not obtained.",
+  "acquisition_2": {
+   "date": "2026-10-06",
+   "tnn_hunter2": "obtained per-file from IA (assets/external/tnn_hunter2, build/candidates/tnn_hunter2): VC6 build, PE 1999-09-14..16, no debug data",
+   "elite_forces_wwii": "only official artifact is the RTPatch Normandy v1.1 delta (assets/external/elite_forces_wwii/normandy11.exe); no engine modules extractable; Iwo Jima retail only",
+   "pe_inventory": "build/candidates/_pe_inventory_tnn_hunter2.json"
+  }
  }
 }
