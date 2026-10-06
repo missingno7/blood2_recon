@@ -5,6 +5,7 @@
  "files": {
   "quat_lt1.h": {
    "base": "LT2/sdk/inc/ltquatbase.cpp",
+   "base_sha256": "842b107123c51882e8b9ed486ad7c85709c2a240cce8a100632fad4ae6425216",
    "sha256": "3a850cea8cec90142adab8bf6869ec405a0f66e9b444801fafdde67be9840eba"
   }
  }

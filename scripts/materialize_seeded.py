@@ -5,8 +5,8 @@ unit is stored as recon/seeded/<name>/:
   seed.json    base repository (local clone path under assets/external), pinned commit, and per
                output file: base file path (or null for files that are wholly ours) + SHA-256 of the
                materialized result
-  edits.patch  unified diff base -> result for derived files (our edits; header comments carry
-               provenance and evidence)
+  edits.json   per derived file: copy-range ops on the base and our own text (no base text stored;
+               our header comments carry provenance and evidence)
   own/         files that are wholly ours (no base)
 Materialized trees go to build/seeded/<name>/ (git-ignored). Any hash mismatch is an error, so a
 materialized unit is exactly the verified candidate.
@@ -63,7 +63,7 @@ def find_base(repo, fname):
 def create(name, base_repo, cand, explicit):
     out = os.path.join(SEEDED, name)
     os.makedirs(os.path.join(out, 'own'), exist_ok=True)
-    files, patch = {}, []
+    files, edits = {}, {}
     for f in sorted(os.listdir(cand)):
         cp = os.path.join(cand, f)
         if not os.path.isfile(cp):
@@ -79,16 +79,27 @@ def create(name, base_repo, cand, explicit):
                 if best is None or n < best[0]:
                     best = (n, h)
             base = os.path.relpath(best[1], base_repo).replace(os.sep, '/') if best else None
+        ops = None
         if base:
-            a, b = lines(os.path.join(base_repo, base)), lines(cp)
-            patch += udiff(a, b, 'a/' + f, 'b/' + f)
+            bp = os.path.join(base_repo, base)
+            a, b = lines(bp), lines(cp)
+            # copy-range ops: ["copy", i, j] copies base lines [i, j); ["text", [...]] is our text.
+            # No base text is stored (unlike a unified diff, whose context and '-' lines would carry it).
+            ops = []
+            for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+                if tag == 'equal':
+                    ops.append(['copy', i1, i2])
+                elif j2 > j1:
+                    ops.append(['text', b[j1:j2]])
+            files[f] = {'base': base, 'base_sha256': sha(bp), 'sha256': sha(cp)}
         else:
             shutil.copyfile(cp, os.path.join(out, 'own', f))
-        files[f] = {'base': base, 'sha256': sha(cp)}
+            files[f] = {'base': None, 'sha256': sha(cp)}
+        if ops is not None:
+            edits[f] = ops
     json.dump({'name': name, 'base_repo': os.path.relpath(base_repo, ROOT).replace(os.sep, '/'),
                'base_commit': git_head(base_repo), 'files': files}, open(os.path.join(out, 'seed.json'), 'w'), indent=1)
-    with open(os.path.join(out, 'edits.patch'), 'w', encoding='latin-1', newline='') as g:
-        g.writelines(patch)
+    json.dump(edits, open(os.path.join(out, 'edits.json'), 'w', encoding='latin-1'), indent=0)
     print('created', out, '(%d files, %d derived)' % (len(files), sum(1 for v in files.values() if v['base'])))
 
 
@@ -103,16 +114,19 @@ def materialize(name):
     if os.path.exists(dst):
         shutil.rmtree(dst)
     os.makedirs(dst)
+    edits = json.load(open(os.path.join(src, 'edits.json'), encoding='latin-1'))
     for f, info in meta['files'].items():
-        if info['base']:
-            shutil.copyfile(os.path.join(base_repo, info['base']), os.path.join(dst, f))
-        else:
+        if not info['base']:
             shutil.copyfile(os.path.join(src, 'own', f), os.path.join(dst, f))
-    p = os.path.join(src, 'edits.patch')
-    if os.path.getsize(p):
-        r = subprocess.run([GIT_PATCH, '-p1', '--binary', '-s', '-d', dst, '-i', p], capture_output=True, text=True)
-        if r.returncode:
-            raise SystemExit('patch failed for %s:\n%s%s' % (name, r.stdout, r.stderr))
+            continue
+        bp = os.path.join(base_repo, info['base'])
+        if sha(bp) != info['base_sha256']:
+            raise SystemExit('base file changed: %s' % bp)
+        a, out = lines(bp), []
+        for op in edits[f]:
+            out += a[op[1]:op[2]] if op[0] == 'copy' else op[1]
+        with open(os.path.join(dst, f), 'w', encoding='latin-1', newline='') as g:
+            g.writelines(out)
     bad = [f for f, info in meta['files'].items() if sha(os.path.join(dst, f)) != info['sha256']]
     if bad:
         raise SystemExit('materialized %s differs from the verified candidate: %s' % (name, bad))

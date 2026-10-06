@@ -1,0 +1,861 @@
+{
+"basehash.cpp": [
+[
+"text",
+[
+"// SEED PASS CANDIDATE (RezMgr strand) -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: C:\\proj\\Lith\\BASEHASH.CPP (Shogo 2.2 debug server.dll assertion paths / layout).\r\n",
+"// Seed: Jupiter libs/lith/basehash.cpp (later generation, provenance unclear: evidence/seed only, not redistributable).\r\n",
+"// Back-evolved to the Blood II 2.1 (LT1, Feb 1999) form: unchanged.\r\n",
+"// Verified: python scripts/seed_rezmgr_verify.py (VC5 SP3, /GX /O2) -- see docs/seed_pass/rezmgr.md.\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+0,
+89
+]
+],
+"basehash.h": [
+[
+"copy",
+0,
+52
+],
+[
+"text",
+[
+"        CBaseList m_lstItems;\r\n"
+]
+],
+[
+"copy",
+53,
+83
+]
+],
+"baselist.cpp": [
+[
+"text",
+[
+"// SEED PASS CANDIDATE (RezMgr strand) -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: C:\\proj\\Lith\\BASELIST.CPP (Shogo 2.2 debug server.dll assertion paths / layout).\r\n",
+"// Seed: Jupiter libs/lith/baselist.cpp (later generation, provenance unclear: evidence/seed only, not redistributable).\r\n",
+"// Back-evolved to the Blood II 2.1 (LT1, Feb 1999) form: class name CBaseList (official LT2 header name) instead of CLTBaseList.\r\n",
+"// Verified: python scripts/seed_rezmgr_verify.py (VC5 SP3, /GX /O2) -- see docs/seed_pass/rezmgr.md.\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+0,
+18
+],
+[
+"text",
+[
+"void CBaseList::InsertFirst(CBaseListItem* pItem) {\r\n"
+]
+],
+[
+"copy",
+19,
+27
+],
+[
+"text",
+[
+"void CBaseList::InsertLast(CBaseListItem* pItem) {\r\n"
+]
+],
+[
+"copy",
+28,
+36
+],
+[
+"text",
+[
+"void CBaseList::InsertAfter(CBaseListItem* pBeforeItem, CBaseListItem* pNewItem) {\r\n"
+]
+],
+[
+"copy",
+37,
+46
+],
+[
+"text",
+[
+"void CBaseList::InsertBefore(CBaseListItem* pAfterItem, CBaseListItem* pNewItem) {\r\n"
+]
+],
+[
+"copy",
+47,
+56
+],
+[
+"text",
+[
+"void CBaseList::Delete(CBaseListItem* pItem) {\r\n"
+]
+],
+[
+"copy",
+57,
+67
+]
+],
+"baselist.h": [
+[
+"copy",
+0,
+27
+],
+[
+"text",
+[
+"    friend class CBaseList;\r\n"
+]
+],
+[
+"copy",
+28,
+36
+],
+[
+"text",
+[
+"class CBaseList {\r\n"
+]
+],
+[
+"copy",
+37,
+39
+],
+[
+"text",
+[
+"    CBaseList() { m_pFirst = NULL; m_pLast = NULL; };\r\n",
+"    ~CBaseList() { };\r\n"
+]
+],
+[
+"copy",
+41,
+66
+]
+],
+"dprintf.cpp": [
+[
+"text",
+[
+"// SEED PASS CANDIDATE (RezMgr strand) -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: Lith library object (path not recorded; debug build places it after virtlist) (Shogo 2.2 debug server.dll assertion paths / layout).\r\n",
+"// Seed: Jupiter libs/lith/dprintf.cpp (later generation, provenance unclear: evidence/seed only, not redistributable).\r\n",
+"// Back-evolved to the Blood II 2.1 (LT1, Feb 1999) form: unchanged.\r\n",
+"// Verified: python scripts/seed_rezmgr_verify.py (VC5 SP3, /GX /O2) -- see docs/seed_pass/rezmgr.md.\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+0,
+894
+]
+],
+"dprintf.h": [
+[
+"copy",
+0,
+18
+]
+],
+"lith.h": [
+[
+"copy",
+0,
+33
+],
+[
+"copy",
+37,
+41
+],
+[
+"copy",
+43,
+44
+]
+],
+"lithtypes.h": [
+[
+"copy",
+0,
+92
+]
+],
+"rezfile.cpp": [
+[
+"text",
+[
+"// SEED PASS CANDIDATE (RezMgr strand) -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: C:\\proj\\Rezmgr\\RezFile.cpp (Shogo 2.2 debug server.dll assertion paths / layout).\r\n",
+"// Seed: Jupiter libs/rezmgr/rezfile.cpp (later generation, provenance unclear: evidence/seed only, not redistributable).\r\n",
+"// Back-evolved to the Blood II 2.1 (LT1, Feb 1999) form: no GetFileName virtual (LT1 vtables have 8 slots); CRezFile::Open copies the name with new[]+strcpy.\r\n",
+"// Verified: python scripts/seed_rezmgr_verify.py (VC5 SP3, /GX /O2) -- see docs/seed_pass/rezmgr.md.\r\n"
+]
+],
+[
+"copy",
+0,
+1
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+2,
+152
+],
+[
+"text",
+[
+"  m_sFileName = new char[strlen(sFileName)+1];\r\n",
+"  if (m_sFileName != NULL) strcpy(m_sFileName,sFileName);\r\n"
+]
+],
+[
+"copy",
+157,
+234
+],
+[
+"copy",
+238,
+305
+],
+[
+"copy",
+309,
+322
+],
+[
+"text",
+[
+"  m_sFileName = new char[strlen(sFileName)+1];\r\n"
+]
+],
+[
+"copy",
+323,
+487
+],
+[
+"copy",
+491,
+493
+]
+],
+"rezfile.h": [
+[
+"copy",
+0,
+60
+],
+[
+"copy",
+61,
+81
+],
+[
+"copy",
+82,
+103
+],
+[
+"copy",
+104,
+127
+],
+[
+"copy",
+128,
+141
+]
+],
+"rezhash.cpp": [
+[
+"text",
+[
+"// SEED PASS CANDIDATE (RezMgr strand) -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: C:\\proj\\Rezmgr\\REZHASH.CPP (Shogo 2.2 debug server.dll assertion paths / layout).\r\n",
+"// Seed: Jupiter libs/rezmgr/rezhash.cpp (later generation, provenance unclear: evidence/seed only, not redistributable).\r\n",
+"// Back-evolved to the Blood II 2.1 (LT1, Feb 1999) form: CRezItmHashByName::HashFunc ASSERT form (no NULL return); CRezItmHashByID::Next inline (header).\r\n",
+"// Verified: python scripts/seed_rezmgr_verify.py (VC5 SP3, /GX /O2) -- see docs/seed_pass/rezmgr.md.\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+0,
+8
+],
+[
+"copy",
+11,
+16
+],
+[
+"text",
+[
+"  ASSERT(m_pRezItm != NULL);\r\n",
+"  return GetParentHash()->HashFunc(m_pRezItm->GetName());\r\n"
+]
+],
+[
+"copy",
+18,
+59
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+61,
+136
+]
+],
+"rezhash.h": [
+[
+"copy",
+0,
+82
+],
+[
+"text",
+[
+"   \tCRezItmHashByID* Next() { return (CRezItmHashByID*)CBaseHashItem::Next(); };\r\n"
+]
+],
+[
+"copy",
+83,
+206
+]
+],
+"rezmgr.cpp": [
+[
+"text",
+[
+"// SEED PASS CANDIDATE (RezMgr strand) -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: C:\\proj\\Rezmgr\\REZMGR.CPP (Shogo 2.2 debug server.dll assertion paths / layout).\r\n",
+"// Seed: Jupiter libs/rezmgr/rezmgr.cpp (later generation, provenance unclear: evidence/seed only, not redistributable).\r\n",
+"// Back-evolved to the Blood II 2.1 (LT1, Feb 1999) form: Read: no 'past end' early return; Open: lite refuses !ReadOnly; Close: no Flush (lite); write functions (CRezItm::Create/Save/MarkCurTime, CRezMgr::Flush, CRezDir::WriteAllDirs/WriteDirBlock) under #ifndef REZMGRLITE; CRezDir::Load TRACE active; Jupiter memory tracking/LTStrCpy and non-Win32 stubs removed.\r\n",
+"// Verified: python scripts/seed_rezmgr_verify.py (VC5 SP3, /GX /O2) -- see docs/seed_pass/rezmgr.md.\r\n"
+]
+],
+[
+"copy",
+0,
+1
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+2,
+8
+],
+[
+"copy",
+10,
+11
+],
+[
+"copy",
+15,
+17
+],
+[
+"copy",
+18,
+24
+],
+[
+"copy",
+50,
+133
+],
+[
+"text",
+[
+"    m_sName = new char [strlen(sName)+1];\r\n"
+]
+],
+[
+"copy",
+134,
+193
+],
+[
+"text",
+[
+"    strcpy(Buf,\"\\\\\");\r\n"
+]
+],
+[
+"copy",
+194,
+201
+],
+[
+"text",
+[
+"\tTempBuf = new char[BufSize];\r\n"
+]
+],
+[
+"copy",
+202,
+246
+],
+[
+"text",
+[
+"  m_pData = new BYTE[m_nSize];\r\n"
+]
+],
+[
+"copy",
+247,
+323
+],
+[
+"copy",
+326,
+372
+],
+[
+"text",
+[
+"#ifndef REZMGRLITE  // SEED PASS: write support is not part of the read-only engine library\r\n"
+]
+],
+[
+"copy",
+372,
+389
+],
+[
+"text",
+[
+"  m_pData = new BYTE[m_nSize];\r\n"
+]
+],
+[
+"copy",
+390,
+472
+],
+[
+"text",
+[
+"#endif\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+472,
+536
+],
+[
+"text",
+[
+"  m_sDirName = new char[strlen(szDirName)+1];\r\n"
+]
+],
+[
+"copy",
+537,
+658
+],
+[
+"text",
+[
+"    TRACE(\"CRezDir::Load Failed! (File is not sorted!)\\n\");  // SEED PASS: active in LT1 (literal in the Shogo 2.2 debug server.dll; pulls Lith dprintf.obj into Blood II)\r\n"
+]
+],
+[
+"copy",
+659,
+666
+],
+[
+"text",
+[
+"    m_pMemBlock = new BYTE[m_nItemsSize];\r\n"
+]
+],
+[
+"copy",
+667,
+803
+],
+[
+"text",
+[
+"  pDir = new CRezDir(m_pRezMgr, this, sDir, 0, 0, m_pRezMgr->GetCurTime(), m_pRezMgr->m_nDirNumHashBins, m_pRezMgr->m_nTypNumHashBins);\r\n"
+]
+],
+[
+"copy",
+804,
+945
+],
+[
+"text",
+[
+"  pBlk = new BYTE[Size];\r\n"
+]
+],
+[
+"copy",
+946,
+987
+],
+[
+"text",
+[
+"        pDir = new CRezDir(m_pRezMgr, this, sDirName, Pos, Size, Time, m_pRezMgr->m_nDirNumHashBins, m_pRezMgr->m_nTypNumHashBins);\r\n"
+]
+],
+[
+"copy",
+988,
+1062
+],
+[
+"text",
+[
+"        pKeyAry = new REZKEYVAL[NumKeys];\r\n"
+]
+],
+[
+"copy",
+1063,
+1119
+],
+[
+"text",
+[
+"\t\tpTyp = new CRezTyp(nType, this, m_pRezMgr->m_nByIDNumHashBins, m_pRezMgr->m_nByNameNumHashBins);\r\n"
+]
+],
+[
+"copy",
+1120,
+1123
+],
+[
+"text",
+[
+"\t\tpTyp = new CRezTyp(nType, this, m_pRezMgr->m_nByNameNumHashBins);\r\n"
+]
+],
+[
+"copy",
+1124,
+1235
+],
+[
+"text",
+[
+"#ifdef REZMGRLITE\r\n",
+"  // SEED PASS: the read-only library refuses write access (Blood II 2.1 Server.dll 0x3e420; the same\r\n",
+"  // check is reconstructed for the LT2.2 Talon REZMGRLITE build by AVP2-Reconstructed)\r\n",
+"  if (!ReadOnly) return FALSE;\r\n",
+"#endif\r\n"
+]
+],
+[
+"copy",
+1235,
+1238
+],
+[
+"text",
+[
+"  m_sFileName = new char[strlen(FileName)+1];\r\n"
+]
+],
+[
+"copy",
+1239,
+1251
+],
+[
+"text",
+[
+"\tpRezFile = new CRezFileDirectoryEmulation(this,m_nMaxOpenFilesInEmulatedDir);\r\n"
+]
+],
+[
+"copy",
+1252,
+1267
+],
+[
+"text",
+[
+"    m_pRootDir = new CRezDir(this, NULL, \"\", 0, 0, GetCurTime(), m_nDirNumHashBins, m_nTypNumHashBins);\r\n"
+]
+],
+[
+"copy",
+1268,
+1278
+],
+[
+"text",
+[
+"  pRezFile = new CRezFile(this);\r\n"
+]
+],
+[
+"copy",
+1279,
+1298
+],
+[
+"text",
+[
+"    m_pRootDir = new CRezDir(this, NULL, \"\", 0, 0, GetCurTime(), m_nDirNumHashBins, m_nTypNumHashBins);\r\n"
+]
+],
+[
+"copy",
+1299,
+1344
+],
+[
+"text",
+[
+"    m_pRootDir = new CRezDir(this, NULL, \"\", m_nRootDirPos, m_nRootDirSize, m_nRootDirTime, m_nDirNumHashBins, m_nTypNumHashBins);\r\n"
+]
+],
+[
+"copy",
+1345,
+1371
+],
+[
+"text",
+[
+"  m_sFileName = new char[strlen(FileName)+1];\r\n"
+]
+],
+[
+"copy",
+1372,
+1380
+],
+[
+"text",
+[
+"\tpRezFile = new CRezFileDirectoryEmulation(this,m_nMaxOpenFilesInEmulatedDir);\r\n"
+]
+],
+[
+"copy",
+1381,
+1402
+],
+[
+"text",
+[
+"  pRezFile = new CRezFile(this);\r\n"
+]
+],
+[
+"copy",
+1403,
+1613
+],
+[
+"text",
+[
+"#ifndef REZMGRLITE\r\n"
+]
+],
+[
+"copy",
+1613,
+1615
+],
+[
+"text",
+[
+"#endif\r\n"
+]
+],
+[
+"copy",
+1615,
+1738
+],
+[
+"text",
+[
+"#ifndef REZMGRLITE  // SEED PASS: write support is not part of the read-only engine library\r\n"
+]
+],
+[
+"copy",
+1738,
+1892
+],
+[
+"text",
+[
+"#endif\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+1892,
+2017
+],
+[
+"text",
+[
+"\tm_sDirSeparators = new char[nLen+1];\r\n"
+]
+],
+[
+"copy",
+2018,
+2290
+],
+[
+"text",
+[
+"\t\tpNewChunk = new CRezItmChunk;\r\n"
+]
+],
+[
+"copy",
+2291,
+2293
+],
+[
+"text",
+[
+"\t\tpNewChunk->m_pRezItmAry = new CRezItm[m_nRezItmChunkSize];\r\n"
+]
+],
+[
+"copy",
+2294,
+2337
+]
+],
+"rezmgr.h": [
+[
+"copy",
+0,
+14
+],
+[
+"text",
+[
+"\r\n",
+"// SEED PASS: Blood II's engine library is a read-only (\"lite\") build: CRezMgr::Close does not Flush.\r\n",
+"#if !defined(REZMGRLITE) && !defined(REZMGRFULL)\r\n",
+"#define REZMGRLITE\r\n",
+"#endif\r\n"
+]
+],
+[
+"copy",
+14,
+86
+],
+[
+"copy",
+87,
+316
+],
+[
+"text",
+[
+"\tclass CRezItmChunkList : public CBaseList\r\n"
+]
+],
+[
+"copy",
+317,
+319
+],
+[
+"text",
+[
+"   \t  CRezItmChunk* GetFirst() { return (CRezItmChunk*)CBaseList::GetFirst(); };\r\n"
+]
+],
+[
+"copy",
+320,
+374
+]
+],
+"reztypes.h": [
+[
+"copy",
+0,
+33
+]
+],
+"virtlist.cpp": [
+[
+"text",
+[
+"// SEED PASS CANDIDATE (RezMgr strand) -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: C:\\proj\\Lith\u000birtlist.CPP (Shogo 2.2 debug server.dll assertion paths / layout).\r\n",
+"// Seed: Jupiter libs/lith/virtlist.cpp (later generation, provenance unclear: evidence/seed only, not redistributable).\r\n",
+"// Back-evolved to the Blood II 2.1 (LT1, Feb 1999) form: unchanged.\r\n",
+"// Verified: python scripts/seed_rezmgr_verify.py (VC5 SP3, /GX /O2) -- see docs/seed_pass/rezmgr.md.\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+0,
+67
+]
+],
+"virtlist.h": [
+[
+"copy",
+0,
+65
+]
+]
+}

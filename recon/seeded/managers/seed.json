@@ -1,0 +1,47 @@
+{
+ "name": "managers",
+ "base_repo": "assets/external/gh_avp2_recon",
+ "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+ "files": {
+  "C_Util.cpp": {
+   "base": "src/client/cutil.cpp",
+   "base_sha256": "28cd5800f1dcc81a2ad6c5bebc07d4a4404f927fc2d5f0be85bd83d43551ed1e",
+   "sha256": "1223ad428a5220d346f4460b1d5210eaf96e3a7cf8163b8096d3f7232da7a934"
+  },
+  "ClientMgr.cpp": {
+   "base": "src/client/clientmgr.cpp",
+   "base_sha256": "3b4bf0c194e6e5c9fe0186ac08de590db71f240abd44353e0cce114ff12e92b9",
+   "sha256": "0ec5d703f6bde0bfdcca1d3276916d323d918809333539bc96a2e05e79305f0f"
+  },
+  "NetMgr.cpp": {
+   "base": "src/kernel/net/netmgr.cpp",
+   "base_sha256": "85020ad5045ddcfcad51a6f08ea9aeb13558b5559da2299b30973b0753d07a75",
+   "sha256": "c31979d162782c268187d3210ff0224cbc695d7e5089e7507e39ec4501717c25"
+  },
+  "S_Object_ids.cpp": {
+   "base": "src/server/s_object.cpp",
+   "base_sha256": "e23ce80906b6aec6f88fde8d0d9f031eb9ff1a5444956f8e9e4f13832784e0e7",
+   "sha256": "9881b38d57096fd4797600dbff86dda90366e89859474985e38fe9e73ac6ef9a"
+  },
+  "ServerMgr.cpp": {
+   "base": "src/server/servermgr.cpp",
+   "base_sha256": "5ad68899bd2bca81bfca58f5dbf938c71ccaa3fcac3c5056fdfbd25998719c60",
+   "sha256": "7f9a720def3a6d8c79296325c68cd6fee9fcb1dda093878d40cfd83ad7e1cb6e"
+  },
+  "clientmgr_lt1.h": {
+   "base": "include/clientmgr.h",
+   "base_sha256": "2791cdaf374358b9594d8ad35b7f4c3b0aa43817e94ed6bd677ee93cdbcfd1e1",
+   "sha256": "801026a78045a66f52b064657d88e19df85c000c5fe2fba081865d5953658694"
+  },
+  "netmgr_lt1.h": {
+   "base": "include/netmgr.h",
+   "base_sha256": "d7dff19b0bcf5f97cc9fb4bc3f91bfc5be4a6e3a61bb3b135bdccc1df396eb58",
+   "sha256": "935fcc23cc293abbc662e98ef65d6829a7fd800ea7d61ec702a62ead92076e20"
+  },
+  "servermgr_lt1.h": {
+   "base": "include/servermgr.h",
+   "base_sha256": "4aa5ee8133e56d13c07156f1c1ad89ef0b3821c023df59c623f028e84e6818ab",
+   "sha256": "264fd7201248c82dbaf355ab68657358c30d60197cbb3d8db304cb38595353e7"
+  }
+ }
+}
