@@ -1,0 +1,12 @@
+{
+ "name": "renderer_surface",
+ "base_repo": "assets/external/gh_avp2_recon",
+ "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+ "files": {
+  "d3d_surface.cpp": {
+   "base": "src/d3dren/sys/d3d/d3d_surface.cpp",
+   "base_sha256": "b9c882239ddd132617cae7f7b562a290c1f9abc7ab48fb03b86aca1c9439b03a",
+   "sha256": "70db4544fcaa215c0ca894a9a335903db286806a780460816bb81dd78e886c5e"
+  }
+ }
+}

@@ -117,3 +117,28 @@ All of these are what Intel C/C++ Compiler 2.4 emits (test below); none is MSVC 
   the same shape as the d3d.ren sequences `83 C4 F4 ... C7 44 24 08 .. C7 44 24 04 .. 89 04 24 FF 52 58`. A cdecl call (`t1.c`) shows the preallocated frame `sub esp,2Ch ... mov [esp+N]`, prologue `push edi/esi/ebp/ebx`,
   epilogue `add esp / pop ebx,ebp,esi,edi / ret` and padding `lea esi,[esi+0]` (8D B4 26 00 00 00 00). The object has a `.comment` section and no `@comp.id` (-> "Unmarked" objects in the Rich header, as observed).
 - Open: ICL versions 2.4 (P97xxx..P98012, Jan 1998), 3.0 (late 1998), 4.0 (Apr 1999 trial) exist; d3d.ren of b1.0 (Nov 1998) probably used 2.4 or 3.0 - compare real instruction idioms against 2.4 output before adopting a version.
+
+## DirectX 7 SDK headers and the B2.0/2.1 renderer compiler (2026-10-06, renderer seed pass)
+Purpose: compile the AVP2-Reconstructed d3d.ren (LT2.2 Talon, DirectDraw7/Direct3D7) as a seed for Blood II's renderers
+(`scripts/seedsweep.py --seed avp2_d3dren`, docs/seed_pass/renderer_avp2.md). Blood II's own renderers use DX6 interfaces
+(IDirectDraw4 / IDirectDrawSurface4 / IDirect3D3 / IDirect3DDevice3 / IDirect3DTexture2: the IIDs referenced from their code)
+and are rebuilt with `C:\tools\dx61sdk`.
+- **DirectX 7.0 SDK headers** -> `C:\tools\dx7sdk\include` (38 files = the CD's `DXF\include` directory, headers only; no libs).
+  Source: archive.org item `ms-dx70-sdk`, file `Dx7.iso` (379,971,584 B, IA sha1 31041c5880f9b40c1b086a776e6610a5892007d9 --
+  the same sha1 as `cdrom-directx-7-sdk/Dx7.iso`, an independent upload of the official CD), fetched member by member through
+  archive.org's ISO view: `https://archive.org/download/ms-dx70-sdk/Dx7.iso/DXF%2Finclude%2F<file>`. Header dates 1999-09-08.
+  Per-file sha256: `C:\tools\dx7sdk\SHA256SUMS` (sha256 of that list aa9a1ab6d4fa7e222b87e4eeac8fd444e1da912e63a08d132990778fd3428cd6);
+  ddraw.h 48f1cb4499591694..., d3d.h 97cec9643e6e574c..., d3dtypes.h d5985c15c245110a..., d3dcaps.h ce8d3097538b03ab...,
+  d3dvec.inl f041f307b41aa6ca.... Used with ICL 2.4 and VC5 SP3 (`B2_DXSDK=dx7sdk`); all 52 AVP2 d3dren units compile.
+- **[EVIDENCE] B2.0/2.1 renderers were not compiled by ICL 2.4 P98012.** Indirect calls through a register+displacement operand
+  (`call dword ptr [reg+N]`): ICL 2.4 output (46 AVP2 d3dren units, 1,225 indirect calls) 0; renderers built up to 1998-12:
+  B1.0 d3d.ren 0 / soft.ren 1, SDK 24.2a d3d.ren 0 / soft.ren 1; renderers built 1999-02: B2.0 = B2.1 d3d.ren **546** (vs 87
+  `call reg`), B2.1 soft.ren 54; later LT1 licensees (TNN Hunter 2, Ozymandias, 1999-09/10) 631 / 545. The same source compiled by
+  ICL 2.4 reproduces the SDK 24.2a renderers byte for byte (surface + common_stuff units, `scripts/build_renderer.py`), while
+  the B2.1 copies differ by (1) memory-operand indirect calls, (2) both operands of `a && b` loaded before the first branch,
+  (3) `lea r,[esp+N]` instead of `mov r,N; add r,esp`, (4) `(x-1)|(y-1)` for `x==1 && y==1`, (5) `add r,r` chains instead of
+  `shl`. **[HYPOTHESIS]** Intel C/C++ 3.0 (late 1998). Not found: archive.org `Intel_Developers_Insight_CD-ROM_November_1998`
+  (`...November 1998.BIN`, 703,640,784 B, sha1 fe6567b9a4a490c3753ea06371f212341d122683, MODE2/2352 "TECHNOLOGIES" disc; its
+  `design\perftool\icl` page refers to the separate "Tools/Motherboards" disc, which is not on archive.org; image deleted
+  after inspection); `..._Products_Two_and_Tools_February_1999` (ISO lists only `perftool/icl24` HTML pages, build 1999-05).
+  Lead: the Nov-1998 / Feb-1999 "Tools/Motherboards" Developer Insight discs or a VTune 3.0 CD.

@@ -117,6 +117,18 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   `recon/renderer_pin/soft_slots.c`). `/G5` breaks StartOptimized2D; without `-Qip` UnbindTexture's
   call into the file-local helper 0x255c4 does not get Intel's register (eax) argument passing. ICL 3.0
   is therefore not required (policy: measured nearby build).
+- **[EVIDENCE] Correction (2026-10, docs/seed_pass/renderer_avp2.md): the B2.0/2.1 renderers come from a newer Intel
+  compiler than ICL 2.4 P98012.** ICL 2.4 never emits memory-operand indirect calls (`call [reg+N]`: 0 of 1,225 in 46 compiled
+  units); the renderers built up to Dec 1998 have none either (B1.0, LithTech SDK 24.2a), B2.0/2.1 d3d.ren has 546. One
+  reconstructed source compiled by ICL 2.4 reproduces the SDK 24.2a d3d.ren/soft.ren functions of the surface and common_stuff
+  units byte for byte (38 functions, `scripts/build_renderer.py`), while their B2.1 copies differ only in code generation
+  (memory-operand calls, hoisted `&&` operand loads, `lea` stack addresses). The four soft.ren pin functions contain none of
+  these constructs. Flags measured per module on those units (`build_renderer.py --rank`): **d3d.ren -O1 -Qip** (18 of 20
+  functions vs 4 with -O2; per-file settings -- d3d.ren also has -O2-style regions and mixes truncating `fldcw` conversions
+  with plain `fistp`), **soft.ren -O2 -Qip** (20 of 23 vs 7 with -O1); `-Qip` is needed for the dual (stack/register) entry
+  of non-static functions called inside the unit. **[HYPOTHESIS]** ICL 3.0; until it is found, ICL 2.4 reproduces B2.1 only
+  where none of the new idioms occurs (64.5 % of d3d.ren's first-party bytes are in functions with memory-operand calls, 7.1 %
+  of soft.ren's), and the SDK 24.2a builds serve as the second (ICL-2.4-era) oracle.
 
 ### Rich-header semantics (measured)
 - **[EVIDENCE]** The `Linker510` entry is not "the linker" in general: it is the linker-generated

@@ -1,0 +1,210 @@
+{
+ "_doc": "Renderer reconstruction (scripts/build_renderer.py). Intel C/C++ 2.4 P98012 (docs/toolchain.md) with the DirectX 6.1 SDK headers. Blood II 2.1 renderers are the authority; the '@sdk24.2a' modules are the LithTech SDK 24.2a (1998-12-17) builds of the same renderers, compiled by the ICL-2.4-era compiler (no memory-operand indirect calls), used as a second oracle that proves the source text where the 2.1 build differs only by its newer Intel compiler (docs/seed_pass/renderer_avp2.md). Their CRT call targets are bound by consistency only (no library inventory for those images).",
+ "modules": {
+  "d3d.ren": {
+   "image": "assets/b2.1/d3d.ren",
+   "toolchain": "intel_cc_2.4",
+   "dx": "dx61sdk",
+   "compiler": "icl.exe",
+   "cflags": "-nologo -Qvc5 -O2 -Qip",
+   "defines": [
+    "WIN32",
+    "RENDERER_D3D"
+   ]
+  },
+  "soft.ren": {
+   "image": "assets/b2.1/soft.ren",
+   "toolchain": "intel_cc_2.4",
+   "dx": "dx61sdk",
+   "compiler": "icl.exe",
+   "cflags": "-nologo -Qvc5 -O2 -Qip",
+   "defines": [
+    "WIN32",
+    "RENDERER_SOFT"
+   ]
+  },
+  "d3d.ren@sdk24.2a": {
+   "image": "build/engine_evidence/ltsdk242/data/core/d3d.ren",
+   "oracle_of": "d3d.ren",
+   "toolchain": "intel_cc_2.4",
+   "dx": "dx61sdk",
+   "compiler": "icl.exe",
+   "cflags": "-nologo -Qvc5 -O2 -Qip",
+   "defines": [
+    "WIN32",
+    "RENDERER_D3D"
+   ]
+  },
+  "soft.ren@sdk24.2a": {
+   "image": "build/engine_evidence/ltsdk242/data/core/soft.ren",
+   "oracle_of": "soft.ren",
+   "toolchain": "intel_cc_2.4",
+   "dx": "dx61sdk",
+   "compiler": "icl.exe",
+   "cflags": "-nologo -Qvc5 -O2 -Qip",
+   "defines": [
+    "WIN32",
+    "RENDERER_SOFT"
+   ]
+  }
+ },
+ "include_dirs": [
+  "recon/renderer/include"
+ ],
+ "translation_units": [
+  {
+   "source": "d3d_surface.cpp",
+   "modules": [
+    "d3d.ren",
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
+   ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
+   },
+   "functions": {
+    "d3d.ren": {
+     "d3d_CreateSurface": "0x1ed10",
+     "d3d_DeleteSurface": "0x1ee30",
+     "d3d_GetSurfaceInfo": "0x1ee60",
+     "d3d_LockSurface": "0x1ee90",
+     "d3d_UnlockSurface": "0x1eee0",
+     "d3d_LockScreen": "0x1ef00",
+     "d3d_UnlockScreen": "0x1efa0",
+     "d3d_ReallyBlitToScreen": "0x1efe0",
+     "d3d_BlitToScreen": "0x1f0f0",
+     "d3d_MakeScreenShot": "0x1f140",
+     "d3d_GetBufferFormat": "0x1f420",
+     "d3d_SwapBuffers": "0x1f430"
+    },
+    "soft.ren": {
+     "d3d_CreateSurface": "0x4eb0",
+     "d3d_DeleteSurface": "0x5000",
+     "d3d_GetSurfaceInfo": "0x5040",
+     "d3d_LockSurface": "0x5070",
+     "d3d_UnlockSurface": "0x50d0",
+     "d3d_LockScreen": "0x5100",
+     "d3d_UnlockScreen": "0x51d0",
+     "d3d_ReallyBlitToScreen": "0x5210",
+     "d3d_BlitToScreen": "0x5330",
+     "d3d_MakeScreenShot": "0x5380",
+     "d3d_GetBufferFormat": "0x5760",
+     "d3d_SwapBuffers": "0x5770"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_CreateSurface": "0x1d850",
+     "d3d_DeleteSurface": "0x1d980",
+     "d3d_GetSurfaceInfo": "0x1d9b0",
+     "d3d_LockSurface": "0x1d9e0",
+     "d3d_UnlockSurface": "0x1da30",
+     "d3d_LockScreen": "0x1da50",
+     "d3d_UnlockScreen": "0x1daf0",
+     "d3d_ReallyBlitToScreen": "0x1db30",
+     "d3d_BlitToScreen": "0x1dc30",
+     "d3d_MakeScreenShot": "0x1dc80",
+     "d3d_GetBufferFormat": "0x1df60",
+     "d3d_SwapBuffers": "0x1df70"
+    },
+    "soft.ren@sdk24.2a": {
+     "d3d_CreateSurface": "0x4eb0",
+     "d3d_DeleteSurface": "0x5000",
+     "d3d_GetSurfaceInfo": "0x5040",
+     "d3d_LockSurface": "0x5070",
+     "d3d_UnlockSurface": "0x50d0",
+     "d3d_LockScreen": "0x5100",
+     "d3d_UnlockScreen": "0x51e0",
+     "d3d_ReallyBlitToScreen": "0x5220",
+     "d3d_BlitToScreen": "0x5350",
+     "d3d_MakeScreenShot": "0x53a0",
+     "d3d_GetBufferFormat": "0x5770",
+     "d3d_SwapBuffers": "0x5780"
+    }
+   },
+   "seeded": "renderer_surface"
+  },
+  {
+   "source": "recon/renderer/common/common_stuff.cpp",
+   "modules": [
+    "d3d.ren",
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
+   ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
+   },
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "NUM_RCONVARS=94"
+    ],
+    "soft.ren@sdk24.2a": [
+     "NUM_RCONVARS=94"
+    ]
+   },
+   "functions": {
+    "d3d.ren": {
+     "dalloc": "0x16430",
+     "dalloc_z": "0x16460",
+     "dfree": "0x164a0",
+     "AddDebugMessage": "0x164c0",
+     "d3d_CreateConsoleVariables": "0x16500",
+     "d3d_ReadConsoleVariables": "0x16590",
+     "d3d_StrUpper": "0x16620",
+     "d3d_CountSetBits": "0x16660"
+    },
+    "soft.ren": {
+     "dalloc": "0x4b40",
+     "dalloc_z": "0x4b70",
+     "dfree": "0x4bc0",
+     "AddDebugMessage": "0x4be0",
+     "d3d_CreateConsoleVariables": "0x4c50",
+     "d3d_ReadConsoleVariables": "0x4ce0",
+     "d3d_StrUpper": "0x4d90",
+     "d3d_CountSetBits": "0x4df0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "dalloc": "0x179a0",
+     "dalloc_z": "0x179e0",
+     "dfree": "0x17a30",
+     "AddDebugMessage": "0x17a50",
+     "d3d_CreateConsoleVariables": "0x17aa0",
+     "d3d_ReadConsoleVariables": "0x17b40",
+     "d3d_StrUpper": "0x17be0",
+     "d3d_CountSetBits": "0x17c30"
+    },
+    "soft.ren@sdk24.2a": {
+     "dalloc": "0x4b40",
+     "dalloc_z": "0x4b80",
+     "dfree": "0x4bd0",
+     "AddDebugMessage": "0x4bf0",
+     "d3d_CreateConsoleVariables": "0x4c40",
+     "d3d_ReadConsoleVariables": "0x4cd0",
+     "d3d_StrUpper": "0x4d80",
+     "d3d_CountSetBits": "0x4de0"
+    }
+   }
+  },
+  {
+   "source": "recon/renderer/soft/soft_stubs.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "d3d_RenderCommand": "0x27c00",
+     "d3d_DestroyTiles": "0x27c00",
+     "d3d_ReadExtraConsoleVariables": "0x27c00"
+    },
+    "soft.ren@sdk24.2a": {
+     "d3d_RenderCommand": "0x24120",
+     "d3d_DestroyTiles": "0x24120",
+     "d3d_ReadExtraConsoleVariables": "0x24120"
+    }
+   }
+  }
+ ]
+}
