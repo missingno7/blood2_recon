@@ -3,6 +3,8 @@ how close the best seed function is (exploratory leverage layer; NOT a proof met
 
 Usage:
   python scripts/seedsweep.py --seed avp2 [--module Client.exe] [--module Server.dll] [--recompile]
+  python scripts/seedsweep.py --seed avp2_d3dren --module d3d.ren --module soft.ren [--features-only]
+  python scripts/seedsweep.py --seed jupiter            (per-module variants; objects shared with johnsonsweep.py)
 
 Seeds (SEEDS below): a source tree, how to compile it natively (its own headers), and the toolchain.
 AVP2-Reconstructed (LT2.2 "Talon", byte-matching VC6 decomp) compiles with Blood II's own VC5 SP3 /O2
@@ -40,7 +42,131 @@ SEEDS = {
         'toolchain': 'msvc5_sp3',
         'flags': ['/c', '/nologo', '/MT', '/W3', '/DWIN32', '/DNDEBUG', '/D__forceinline=__inline', '/O2'],
     },
+    # The AVP2 renderer (d3d.ren, LT2.2 Talon, DirectDraw7/Direct3D7) as a seed for Blood II's renderers.
+    # Compiled with Blood II's renderer compiler (Intel C/C++ 2.4 -O2 -Qip, docs/toolchain.md) where it
+    # accepts the code (46 of 52 units); the 6 units whose STLport headers its EDG front end rejects fall
+    # back to VC5 SP3 /O2 (deltaclass events are largely compiler-insensitive). DirectX 7 SDK headers
+    # (C:\tools\dx7sdk, docs/toolchain_acquisition_log.md) precede the VC5 tree, whose d3d.h is DX3.
+    'avp2_d3dren': {
+        'desc': 'AVP2-Reconstructed d3d.ren (LT2.2 Talon renderer, DX7), ICL 2.4 -O2 -Qip (VC5 SP3 fallback)',
+        'workspace': {'avp2': 'assets/external/gh_avp2_recon', 'build': 'build/seedpass/util/shim/avp2rel/build'},
+        'root': 'build/seedsweep/ws/avp2',
+        'srcs': 'src/d3dren/**/*.cpp',
+        'exclude': [],
+        'include': ['build/seedpass/util/shim/avp2rel/build/proj/LT2/sdk/inc', 'build/seedsweep/ws/avp2/include',
+                    'build/seedpass/util/shim/avp2rel/build/proj/LT2/lithshared/*'],
+        'dx': 'dx7sdk',
+        'toolchain': 'intel_cc_2.4', 'compiler': 'icl.exe',
+        'flags': ['/c', '/nologo', '-Qvc5', '/DWIN32', '/DNDEBUG', '/D__forceinline=__inline', '-O2', '-Qip'],
+        'fallback': {'toolchain': 'msvc5_sp3', 'compiler': 'cl.exe',
+                     'flags': ['/c', '/nologo', '/MT', '/W3', '/DWIN32', '/DNDEBUG', '/D__forceinline=__inline', '/O2']},
+        # Talon names the RenderStruct slot functions d3d_<Member> (Jupiter's rdll_RenderDLLSetup naming); the
+        # Blood II atlas names them by the verified LT1 slot (docs/seed_pass/renderer.md). Pair by the slot:
+        # strip the prefix, and map the two Talon member names that differ from the LT1 slot names (the
+        # 'alias in Talon/Jupiter header' column of that table).
+        'name_prefix_strip': ['d3d_'],
+        'name_alias': {'getscreenformat': 'getbufferformat', 'unoptimizesurface': 'deoptimizesurface'},
+    },
 }
+
+# Jupiter (jsj2008 tree, "Jupiter Ex build 69"): the closest surviving descendant for the parts of the LT1
+# engine that AVP2-Reconstructed does not cover or covers less closely (docs/suddenattack_johnson.md section 6,
+# docs/seed_pass/lineage_mining.md). Compiled per engine image, like the original: Client.exe variant with
+# DE_CLIENT_COMPILE + DE_LOCAL_SERVERBIND (runtime client/kernel/model/sound/server/shared/world/... units),
+# Server.dll variant with DE_SERVER_COMPILE, plus the separately built libraries (lith, stdlith, rezmgr, ltmem,
+# ButeMgr) -- the same compile setup as scripts/johnsonsweep.py (VC5 SP3 /O2 /GX, VC6 fallback, DX7 headers,
+# build/johnson_shim for the one VC5-incompatible header), whose objects (build/seedsweep/jupiter_<variant>,
+# jupiterlibs_<variant>) are reused. One seed name for both images so that leverage.py sees a function paired
+# with the same Jupiter function in both images as a dual-oracle function.
+SEEDS['jupiter'] = {
+    'desc': 'Jupiter (jsj2008) runtime per engine image (DE_CLIENT_COMPILE / DE_SERVER_COMPILE) + libs '
+            '(lith/stdlith/rezmgr/ltmem/ButeMgr), VC5 SP3 /O2 /GX (VC6 fallback)',
+    'per_module': {'Client.exe': 'client', 'Server.dll': 'server'},
+    'trees': ['jupiter', 'jupiterlibs'],
+    # normal runtime/* and libs/* implementation only: the legacy layers (runtime/kernel/toport, tools/shared/*)
+    # are a separate seed ('jupiter_legacy')
+    'exclude_units': ['kernel/toport/'],
+}
+
+# Jupiter legacy layers (docs/seed_pass/jupiter_legacy.md): older copies of engine files preserved inside the
+# Jupiter tree next to the live runtime -- runtime/kernel/toport/src (port templates; stringmgr/dutil/load_pcx/
+# stringhelper keep pre-Jupiter forms, bindmgr/text_mgr there are bodiless port stubs and are left out),
+# tools/shared/engine (the tools' private engine snapshot: classbind, concommand, conparse, dhashtable,
+# dsys_interface, bindmgr, streamsim, dtxmgr, load_pcx, ...; sys/win/streamsim.cpp is a byte copy of
+# engine/streamsim.cpp), tools/shared/model and tools/shared/world (DEdit/ModelEdit libraries). Compiled per
+# engine image with the 'jupiter' setup (scripts/johnsonsweep.py cfg_for(variant, 'jupiter'): VC5 SP3 /O2 /GX,
+# DE_CLIENT_COMPILE / DE_SERVER_COMPILE) twice: with the live runtime headers first and with the legacy
+# directories' own (older) headers first -- the layers were written against headers that are partly gone, and
+# each order compiles a different subset (toport/load_pcx.cpp needs tools/shared/engine/pixelformat.h); the
+# sweep keeps the better pairing per function. Objects: build/seedsweep/jupiter_legacy_<variant>[_lh].
+SEEDS['jupiter_legacy'] = {
+    'desc': 'Jupiter (jsj2008) legacy layers: runtime/kernel/toport/src + tools/shared/{engine,model,world}, '
+            'per engine image, VC5 SP3 /O2 /GX (VC6 fallback), runtime-headers-first and legacy-headers-first',
+    'per_module': {'Client.exe': 'client', 'Server.dll': 'server'},
+    'legacy_layers': {
+        'jlegacy_toport': 'assets/external/jupiter_jsj2008/runtime/kernel/toport/src',
+        'jlegacy_tengine': 'assets/external/jupiter_jsj2008/tools/shared/engine',
+        'jlegacy_tmodel': 'assets/external/jupiter_jsj2008/tools/shared/model',
+        'jlegacy_tworld': 'assets/external/jupiter_jsj2008/tools/shared/world',
+    },
+    'legacy_include': ['assets/external/jupiter_jsj2008/tools/shared/engine',
+                       'assets/external/jupiter_jsj2008/tools/shared/engine/sys/win',
+                       'assets/external/jupiter_jsj2008/tools/shared/world',
+                       'assets/external/jupiter_jsj2008/tools/shared/model'],
+    'legacy_exclude': ['jlegacy_toport/bindmgr.cpp', 'jlegacy_toport/text_mgr.cpp', 'jlegacy_tengine/sys/'],
+}
+
+
+def legacy_objects(cfg, module, recompile):
+    """Objects of the 'jupiter_legacy' seed: junctions build/seedsweep/ws/jlegacy_* -> the legacy directories,
+    compiled with the module's Jupiter variant in both header orders; unit names are the Jupiter paths
+    ('@legacy_headers' marks the legacy-headers-first build)."""
+    import johnsonsweep as JS                   # lazy: johnsonsweep imports this module
+    variant = cfg['per_module'][module]
+    for name, target in cfg['legacy_layers'].items():
+        link = os.path.normpath(os.path.join(ROOT, 'build', 'seedsweep', 'ws', name))
+        if not os.path.exists(link):
+            os.makedirs(os.path.dirname(link), exist_ok=True)
+            subprocess.run(['cmd', '/d', '/c', 'mklink', '/J', link, os.path.normpath(os.path.join(ROOT, target))],
+                           capture_output=True)
+    base, _ = JS.cfg_for(variant, 'jupiter')
+    objs = []
+    for suffix, include in (('', base['include'] + cfg['legacy_include']), ('_lh', cfg['legacy_include'] + base['include'])):
+        tcfg = dict(base, workspace={}, root='build/seedsweep/ws', srcs='jlegacy_*/**/*.cpp', exclude=cfg['legacy_exclude'],
+                    include=include)
+        for rel, path in compile_seed('jupiter_legacy_%s%s' % (variant, suffix), tcfg, recompile):
+            layer, rest = rel.split('/', 1)
+            unit = cfg['legacy_layers'][layer].split('jupiter_jsj2008/', 1)[1] + '/' + rest
+            objs.append((unit + ('@legacy_headers' if suffix else ''), path))
+    return objs
+
+
+def per_module_objects(cfg, module, recompile):
+    """Objects of a per-module seed (Jupiter): compile each tree's variant for the module (cached)."""
+    if cfg.get('legacy_layers'):
+        return legacy_objects(cfg, module, recompile)
+    import johnsonsweep as JS                   # lazy: johnsonsweep imports this module
+    variant = cfg['per_module'][module]
+    objs = []
+    for tree in cfg['trees']:
+        tcfg, _ = JS.cfg_for(variant, tree)
+        for rel, path in compile_seed('%s_%s' % (tree, variant), tcfg, recompile):
+            if any(rel.startswith(x) for x in cfg.get('exclude_units', [])):
+                continue
+            objs.append(((tree + '/' if tree != cfg['trees'][0] else '') + rel, path))
+    return objs
+
+
+def seed_key(cfg, fname):
+    """Name key of a seed function, with the seed's own naming conventions folded onto Blood II's."""
+    k = D.name_key(fname)
+    if not k:
+        return k
+    for p in cfg.get('name_prefix_strip', []):
+        if k.startswith(p) and '::' not in k:
+            k = k[len(p):]
+            break
+    return cfg.get('name_alias', {}).get(k, k)
 
 RANK = {c: k for k, c in enumerate(['STRICT_EXACT_CANDIDATE', 'NEAR_CODEGEN_ONLY', 'NEAR_LAYOUT_DELTA', 'NEAR_INLINE_OUTLINE',
                                     'NEAR_LOCAL_DELTA', 'STRUCTURALLY_RELATED', 'MAJOR_SOURCE_DELTA', 'NO_USEFUL_CORRESPONDENCE'])}
@@ -57,32 +183,44 @@ def ensure_workspace(cfg):
 def compile_seed(seed, cfg, recompile):
     from build import toolchain_env, tool
     ensure_workspace(cfg)
-    env = dict(toolchain_env(cfg['toolchain'], 'dx6'))
     inc = []
     for d in cfg['include']:
         inc += [p for p in glob.glob(os.path.join(ROOT, d)) if os.path.isdir(p)]
-    env['INCLUDE'] = ';'.join(inc + [env['INCLUDE']])
-    cl = tool(env, 'cl.exe')
+    chain = []                                  # (label, compiler, flags, env): primary, then fallback
+    for c in [cfg] + ([cfg['fallback']] if cfg.get('fallback') else []):
+        env = dict(toolchain_env(c['toolchain'], cfg.get('dx', 'dx6')))
+        env['INCLUDE'] = ';'.join(inc + [env['INCLUDE']])
+        chain.append((c['toolchain'], tool(env, c.get('compiler', 'cl.exe')), c['flags'], env))
     root = os.path.join(ROOT, cfg['root'])
     srcs = [p for p in glob.glob(os.path.join(root, cfg['srcs']), recursive=True)
             if not any(x in p.replace('\\', '/') for x in cfg['exclude'])]
     outdir = os.path.join(ROOT, 'build', 'seedsweep', seed, 'obj')
     os.makedirs(outdir, exist_ok=True)
+    used_path = os.path.join(outdir, '_toolchains.json')
+    used = json.load(open(used_path)) if os.path.exists(used_path) and not recompile else {}
 
     def one(p):
         rel = os.path.relpath(p, root).replace(os.sep, '/')
         out = os.path.join(outdir, rel.replace('/', '__')[:-4] + '.obj')
         if os.path.exists(out) and not recompile:
-            return rel, out, 0
-        r = subprocess.run([cl] + cfg['flags'] + ['/Fo' + out, p], capture_output=True, text=True, env=env, cwd=root)
-        return rel, out, r.returncode
+            return rel, out, 0, used.get(rel, chain[0][0])
+        rc = 1
+        for label, cc, flags, env in chain:
+            r = subprocess.run([cc] + flags + ['/Fo' + out, p], capture_output=True, text=True, env=env, cwd=root)
+            rc = r.returncode
+            if rc == 0 and os.path.exists(out):
+                return rel, out, 0, label
+        return rel, out, rc, None
     res = list(cf.ThreadPoolExecutor(8).map(one, srcs))
-    ok = [(rel, out) for rel, out, rc in res if rc == 0 and os.path.exists(out)]
-    print('%s: %d of %d units compiled' % (seed, len(ok), len(res)))
+    ok = [(rel, out) for rel, out, rc, _ in res if rc == 0 and os.path.exists(out)]
+    used = {rel: lab for rel, out, rc, lab in res if lab}
+    json.dump(used, open(used_path, 'w'), indent=0)
+    per = collections.Counter(used.values())
+    print('%s: %d of %d units compiled (%s)' % (seed, len(ok), len(res), ', '.join('%s %d' % kv for kv in sorted(per.items()))))
     return ok
 
 
-def seed_functions(objs):
+def seed_functions(objs, cfg=None):
     out = []
     for rel, path in objs:
         o = coff.CoffObj(open(path, 'rb').read())
@@ -90,7 +228,7 @@ def seed_functions(objs):
             if e0 - s0 < 6:
                 continue
             ins = D.insns_obj(o, i, s0, e0)
-            out.append({'unit': rel, 'name': fname, 'key': D.name_key(fname), 'size': e0 - s0, 'ins': ins})
+            out.append({'unit': rel, 'name': fname, 'key': seed_key(cfg or {}, fname), 'size': e0 - s0, 'ins': ins})
     return out
 
 
@@ -99,7 +237,8 @@ def grams(ins, k=4):
     return {'\n'.join(ev[j:j + k]) for j in range(max(len(ev) - k + 1, 1))} if ev else set()
 
 
-def sweep(seed, module, sfuncs):
+def sweep(seed, module, sfuncs, use_names=True):
+    """use_names=False: feature pairing only (precision checks against name-established truth)."""
     img = os.path.join(ROOT, 'assets', 'b2.1', module)
     names = D.atlas_names(module)
     inv = [f for f in json.load(open(os.path.join(ROOT, 'analysis', 'engine_functions.json')))['functions']
@@ -128,7 +267,7 @@ def sweep(seed, module, sfuncs):
         except Exception:
             continue
         cands = {}
-        keys = [x for x in names.get(rva, '').split('|') if x]
+        keys = [x for x in names.get(rva, '').split('|') if x] if use_names else []
         for key in keys:
             for k in by_key.get(key, []):
                 cands[k] = 'name'
@@ -167,16 +306,25 @@ def main(argv):
     ap.add_argument('--seed', default='avp2', choices=sorted(SEEDS))
     ap.add_argument('--module', action='append')
     ap.add_argument('--recompile', action='store_true')
+    ap.add_argument('--features-only', action='store_true',
+                    help='no name pairing (output analysis/seedsweep/features_only/; for precision checks)')
     a = ap.parse_args(argv)
     cfg = SEEDS[a.seed]
-    objs = compile_seed(a.seed, cfg, a.recompile)
-    sfuncs = seed_functions(objs)
-    print('%d seed functions' % len(sfuncs))
+    if not cfg.get('per_module'):
+        objs = compile_seed(a.seed, cfg, a.recompile)
+        sfuncs = seed_functions(objs, cfg)
+        print('%d seed functions' % len(sfuncs))
     os.makedirs(os.path.join(ROOT, 'analysis', 'seedsweep'), exist_ok=True)
     for module in a.module or ['Client.exe', 'Server.dll']:
-        inv, res = sweep(a.seed, module, sfuncs)
-        out = os.path.join(ROOT, 'analysis', 'seedsweep', '%s__%s.json' % (a.seed, module))
-        json.dump({'seed': a.seed, 'desc': cfg['desc'], 'module': module, 'functions': res}, open(out, 'w'), indent=0)
+        if cfg.get('per_module'):
+            sfuncs = seed_functions(per_module_objects(cfg, module, a.recompile), cfg)
+            print('%d seed functions (%s variant)' % (len(sfuncs), cfg['per_module'][module]))
+        inv, res = sweep(a.seed, module, sfuncs, use_names=not a.features_only)
+        sub = os.path.join(ROOT, 'analysis', 'seedsweep', *(['features_only'] if a.features_only else []))
+        os.makedirs(sub, exist_ok=True)
+        out = os.path.join(sub, '%s__%s.json' % (a.seed, module))
+        json.dump({'seed': a.seed, 'desc': cfg['desc'], 'module': module, 'features_only': a.features_only,
+                   'functions': res}, open(out, 'w'), indent=0)
         tot = sum(f['size'] for f in inv)
         byc = collections.Counter()
         for v in res.values():

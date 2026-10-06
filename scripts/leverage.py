@@ -33,6 +33,7 @@ import deltaclass as D
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 NEAR = ('STRICT_EXACT_CANDIDATE', 'NEAR_CODEGEN_ONLY', 'NEAR_LAYOUT_DELTA', 'NEAR_INLINE_OUTLINE', 'NEAR_LOCAL_DELTA')
+CLASS_ORDER = list(NEAR) + ['STRUCTURALLY_RELATED', 'MAJOR_SOURCE_DELTA', 'NO_USEFUL_CORRESPONDENCE']
 ROUTES = ['STRICT', 'SEED_NEAR', 'SEED_NEAR_UNCONFIRMED', 'SEED_RELATED', 'BINARY_GUIDED', 'NAMED', 'NO_PRACTICAL_ROUTE']
 WEIGHT = {'STRICT': 0.0, 'SEED_NEAR': 1.0, 'SEED_NEAR_UNCONFIRMED': 0.6, 'SEED_RELATED': 0.35, 'BINARY_GUIDED': 0.3,
           'NAMED': 0.12, 'NO_PRACTICAL_ROUTE': 0.0}
@@ -80,7 +81,11 @@ def main(argv):
         for rva, v in d['functions'].items():
             v = dict(v, seed=d['seed'])
             k = (d['module'], rva)
-            if k not in sw or (v['class'] in NEAR, v['pairing'] != 'features') > (sw[k]['class'] in NEAR, sw[k]['pairing'] != 'features'):
+            # best seed per function across seeds (AVP2, Jupiter, ...): near first, then name-paired, then the
+            # closer class, then the higher event ratio (ties keep the earlier seed file)
+            def pref(x):
+                return (x['class'] in NEAR, x['pairing'] != 'features', -CLASS_ORDER.index(x['class']), x.get('ratio_events') or 0)
+            if k not in sw or pref(v) > pref(sw[k]):
                 sw[k] = v
     # name keys per module (dual-oracle detection)
     keys = collections.defaultdict(lambda: collections.defaultdict(set))
