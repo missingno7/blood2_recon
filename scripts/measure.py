@@ -90,7 +90,8 @@ def main(argv):
         elif rep['identical_except_timestamps']:
             state = 'EXACT_EXCEPT_TIMESTAMP'
         elif f and f.get('strict_match_pct', 0) >= 99.999:
-            state = 'ALL_FUNCTIONS_MATCH'
+            # every function strict; remaining differences are linker layout/metadata (docs/toolchain.md)
+            state = 'CODE_CLOSED'
         else:
             state = 'NEAR_MATCH' if f.get('strict_match_pct', 0) >= 90 else 'PARTIAL'
         status[name] = {

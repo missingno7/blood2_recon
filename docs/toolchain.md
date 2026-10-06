@@ -20,6 +20,25 @@ details and per-file hashes: `docs/toolchain_acquisition_log.md`, `C:\tools\prov
 Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compiler tree> [--link-tc <linker tree>] --src build/src/b2_21 --map`
 (`scripts/measure.py` builds and measures all eight source-available targets).
 
+## Toolchain policy (owner, 2026-10)
+- The exact historical tool binary is **not** a prerequisite. Nearby builds are ranked by measured
+  output against Blood II (`scripts/tcrank.py`: per target and per function, which back ends reproduce
+  the shipping code strictly with the same linker). The best-measured back end is used; a function
+  reproduced only by another nearby back end is labelled COMPILER_VARIANT_MATCH (source proven, exact
+  back end not).
+- link.exe 5.10.7287 is desirable for whole-image identity only. A module is **CODE_CLOSED** when every
+  function is EXACT_MATCH/FUNCTION_MATCH_STRICT and the remaining image differences are deterministic
+  linker layout/metadata (Rich linker build, import/thunk order, section layout, timestamps);
+  whole-file identity stays a separate, higher state (EXACT / EXACT_EXCEPT_TIMESTAMP).
+- First ranking (same SP3 linker): CShell -- SP2 = NT5-beta 7156 = SP3 97.71 % strict, RTM 88.4 %;
+  Object -- SP3 87.46 % > NT5 85.79 % > SP2 85.34 % >> RTM 49.2 % >> VC6 15.7 %; Blood2Sv -- SP2 = NT5 =
+  SP3 88.73 % > RTM 86.1 %. Object union over back ends: +58 functions only other back ends reproduce.
+- **Caveat (measured):** VC5 code generation also depends on *TU context* (how many declarations /
+  functions precede a function). Crude context variants (forced-include fillers) reproduce 70 of the 261
+  Object functions SP3 misses -- including 40 of the 58 "other back end only" ones. So part of the
+  apparent back-end difference is header/TU-context difference (original header revisions), not a
+  different `c2.exe`; COMPILER_VARIANT_MATCH must be confirmed against the real TU context.
+
 ## Evidence
 
 ### Linker
