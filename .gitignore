@@ -29,3 +29,5 @@ __pycache__/
 /analysis/engine_errnames.json
 /analysis/nearmap/
 /analysis/sibling_names.json
+/analysis/sibling_symbols.json
+/analysis/tcrank.json

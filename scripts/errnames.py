@@ -81,8 +81,15 @@ def scan_path(path, funcs):
     for rva, p, g, fn, err in sites:
         if (p, g) == (P, G):
             names[rva][fn] += 1
+    # A printed name is the enclosing function's own name only if exactly one function prints it;
+    # a name printed by several functions belongs to an inlined callee (e.g. CPacket::WriteType
+    # templates inlined into dozens of callers) and is reported separately as a hint.
+    holders = collections.Counter(fn for c in names.values() for fn in c)
+    own = {hex(r): {fn: k for fn, k in c.items() if holders[fn] == 1} for r, c in names.items()}
+    inl = {hex(r): sorted(fn for fn in c if holders[fn] > 1) for r, c in names.items()}
     return {'print_fn_rva': hex(P - base), 'fmt_global_rva': hex(G - base), 'sites': n,
-            'functions': {hex(r): dict(c) for r, c in names.items()}}
+            'functions': {r: c for r, c in own.items() if c},
+            'inlined_callee_names': {r: v for r, v in inl.items() if v}}
 
 
 def main(argv):

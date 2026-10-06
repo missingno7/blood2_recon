@@ -156,6 +156,10 @@ def engine_rows():
         if sn_best and sn_best.get('signature') and conf_ok(sn_best.get('confidence')):
             layout = True
         ss_list = sibsym.get((f['module'], int(f['rva'], 16))) or []
+        ss_tu = next((x for x in ss_list if x.get('tu') and conf_ok(x.get('tu_confidence'))), None)
+        if ss_tu and not (tu and conf_ok(tu.get('confidence'))):
+            tu = {'file': ss_tu['tu'], 'confidence': ss_tu['tu_confidence'],
+                  'evidence': 'sibling %s: %s' % (ss_tu.get('source'), ss_tu.get('tu_evidence'))}
         ss_best = next((x for x in sorted(ss_list, key=lambda x: {'high': 0, 'medium': 1, 'low': 2}.get(x.get('confidence'), 3))), None)
         if ss_best and not (best and conf_ok(best.get('confidence'))) and conf_ok(ss_best.get('confidence')):
             best = {'name': ss_best.get('demangled') or ss_best.get('name'), 'source': 'sibling_symbol',
@@ -251,7 +255,7 @@ def main():
         ('source descendant (Jupiter, any)', lambda r: bool(r['source_descendant'])),
         ('named (>= medium, non-Jupiter)', lambda r: conf_ok(r['name_confidence'])),
         ('original symbol recovered (Blood II itself)', lambda r: r['name_is_original_symbol']),
-        ('sibling symbol, Shogo Linux (>= medium)', lambda r: bool(r.get('sibling_symbol')) and conf_ok(r['sibling_symbol'].get('confidence'))),
+        ('sibling symbol, Shogo Linux/Mac (>= medium)', lambda r: bool(r.get('sibling_symbol')) and conf_ok(r['sibling_symbol'].get('confidence'))),
         ('sibling symbol (any)', lambda r: bool(r.get('sibling_symbol'))),
         ('type/signature known (interface slot / verified ABI)', lambda r: r['layout_known']),
         ('named via verified seed pass (e.g. renderer ABI, >= medium)', lambda r: bool(r.get('seed_name')) and conf_ok(r['seed_name'].get('confidence'))),
