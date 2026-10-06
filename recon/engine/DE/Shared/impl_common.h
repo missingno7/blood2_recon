@@ -39,7 +39,7 @@ struct CompRot
 };
 
 struct IC_FileEntry_t;
-DBOOL	ic_FindModelNode(struct Model_t *pModel, char *pNodeName, DDWORD *pNodeIndex);
+BOOL	ic_FindModelNode(struct Model_t *pModel, char *pNodeName, DDWORD *pNodeIndex);	// int return [STRICT serverde_impl.cpp: test eax]
 DBOOL	ic_SetupModelNodeTransform(struct ModelInstance_t *pInstance, DDWORD iNode, DVector *pPos, DRotation *pRot);
 DRESULT	ic_GetModelNodeTransform(DObject *pObj, char *pNodeName, DVector *pPos, DRotation *pRot);
 DBOOL	ic_SetupModelNodeTransform2(struct ModelInstance_t *pInstance, DVector *pPos, DRotation *pRot,

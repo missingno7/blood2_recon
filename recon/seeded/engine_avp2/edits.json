@@ -2388,5 +2388,8050 @@
 "#endif\r\n"
 ]
 ]
+],
+"serverde_impl.cpp": [
+[
+"text",
+[
+"// serverde_impl.cpp -- the server's ServerDE interface: LTServerDE (the ServerDE object handed to the\n",
+"// game's object.dll), its PhysicsLT / CommonLT helper objects, and the si_* functions that fill the\n",
+"// ServerDE function pointer table. Blood II 2.1 Server.dll 0x211b4..0x25cda (the whole TU) and its\n",
+"// Client.exe copy (0x4e3c0..0x55100; the client links the server for local games).\n",
+"//\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\n",
+"// Original: C:\\proj\\DE\\MiniServ\\serverde_impl.cpp (path in the Shogo 2.2 debug server.dll; the Dreamcast\n",
+"//   KISS build names LITH\\DE\\MiniServ\\serverde_impl.cpp). Link position: after server_interface.cpp's\n",
+"//   neighbours, before ServerMgr.cpp.\n",
+"// Provenance: BINARY_DECOMPILED from Server.dll (statement order cross-checked against the Shogo 2.2\n",
+"//   debug build where it has the function). No seed text: the later generations (AVP2 CLTServer,\n",
+"//   Jupiter) restructured this file completely; AVP2-Reconstructed / Jupiter only supplied names\n",
+"//   (g_CV_DebugMaxDims, g_SphereFindCount, CLTServer method order).\n",
+"// Names: Shogo Linux server.dll symbols (LTServerDE, Eng_SPhysicsLT, ServerCommonLT, si_* with their\n",
+"//   parameter types, si_RecurseAndFindObjectsInSphere/Cone, si_AnyPointsOnFrontside/Backside,\n",
+"//   _FindProp, _SetNumProp, si_SetColorInfoChangeFlag, si_DoObjectRotation, _RecurseAndFindContainers,\n",
+"//   w_DoLightLookup, LightTable_t, DRGBColor, w_FindPortal, trk_Reset, du_UpperStrcmp); the ServerDE\n",
+"//   members and their prototypes are the released Blood II AppHeaders (server_de.h, physics_lt.h,\n",
+"//   common_de.h); RETURN_ERROR function names are the strings in the image. Everything else (struct views,\n",
+"//   local names, comments) is OURS.\n",
+"// Layout views: the parts of engine structures this TU reads that servermgr_lt1.h does not spell out are\n",
+"//   declared here as views (SI* types, OURS) instead of growing the shared header (TU-context: the shared\n",
+"//   header's declaration count shifts S_Net.cpp's code, recon/engine/LOG.md).\n",
+"#include <string.h>\n"
+]
+],
+[
+"copy",
+11,
+12
+],
+[
+"copy",
+14,
+15
+],
+[
+"text",
+[
+"#include <math.h>\n",
+"#include \"servermgr_lt1.h\"\n",
+"#include \"physics_lt.h\"\n",
+"#include \"common_de.h\"\n"
+]
+],
+[
+"copy",
+25,
+26
+],
+[
+"text",
+[
+"#include \"counter.h\"\n",
+"#include \"s_Object.h\"\n"
+]
+],
+[
+"copy",
+87,
+88
+],
+[
+"text",
+[
+"#include \"moveobject.h\"\n",
+"#include \"matrix_ops.h\"\n",
+"#include \"quat_lt1.h\"\n"
+]
+],
+[
+"copy",
+29,
+30
+],
+[
+"text",
+[
+"// ---------------------------------------------------------------------------------------------\n",
+"// Views (OURS) of engine structures; offsets [STRICT] from this TU's code.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"// Light table sample: b, g, r (+ pad), 4 bytes (w_DoLightLookup indexes by 4).\n",
+"struct DRGBColor\n",
+"{\n",
+"    DBYTE       b, g, r, a;\n",
+"};\n",
+"\n",
+"// The world's light grid (MainWorld_t +0x2c).\n",
+"typedef struct LightTable_t\n",
+"{\n",
+"    DRGBColor   *m_pData;           // +0x00\n",
+"    DDWORD      m_Unk_04;\n",
+"    DDWORD      m_Dims[3];          // +0x08\n",
+"    int         m_DimsMinus1[3];    // +0x14 (signed compares)\n",
+"    DDWORD      m_XSizeTimesYSize;  // +0x20\n",
+"    DVector     m_BlockSize;        // +0x24\n",
+"    DVector     m_InvBlockSize;     // +0x30\n",
+"    DVector     m_LookupStart;      // +0x3c\n",
+"} LightTable;\n",
+"\n",
+"// A world poly (0x34 bytes) and its surface / texture, as GetPolyTextureFlags reads them.\n",
+"struct SITexture\n",
+"{\n",
+"    BYTE        m_Unk_00[0x54];\n",
+"    D_WORD      m_Flags;            // +0x54\n",
+"};\n",
+"struct SISurface\n",
+"{\n",
+"    BYTE        m_Unk_00[0x10];\n",
+"    SITexture   *m_pTexture;        // +0x10\n",
+"};\n",
+"struct SIWorldPoly\n",
+"{\n",
+"    DDWORD      m_Unk_00;\n",
+"    SISurface   *m_pSurface;        // +0x04\n",
+"    BYTE        m_Unk_08[0x34 - 8];\n",
+"};\n",
+"\n",
+"// The BSP nodes (s_client.cpp has the same views).\n",
+"struct Node_t\n",
+"{\n",
+"    DDWORD      m_Flags;            // +0x00 (bit 0/1: in/out leaf)\n",
+"    DDWORD      m_Unk_04;\n",
+"    DPlane      *m_pPlane;          // +0x08\n",
+"    BYTE        m_Unk_0C[0x24 - 0xc];\n",
+"    float       m_Radius;           // +0x24 (the root node's bounding radius)\n",
+"};\n",
+"struct FastNode_t\n",
+"{\n",
+"    DLink       m_Objects;          // +0x00 objects in this node (m_pData = DObject)\n",
+"    Node_t      *m_pNode;           // +0x0c\n",
+"    FastNode_t  *m_Sides[2];        // +0x10 back, front\n",
+"};\n",
+"\n",
+"struct WorldPortal_t\n",
+"{\n",
+"    DDWORD      m_Unk_00;\n",
+"    D_WORD      m_Unk_04;\n",
+"    D_WORD      m_Flags;            // +0x06\n",
+"    BYTE        m_Unk_08[0x24 - 8];\n",
+"};\n",
+"\n",
+"struct SIWorldBsp\n",
+"{\n",
+"    BYTE        m_Unk_00[0x10];\n",
+"    SIWorldPoly *m_Polies;          // +0x10\n",
+"    DDWORD      m_nPolies;          // +0x14\n",
+"    BYTE        m_Unk_18[0x44 - 0x18];\n",
+"    Node_t      *m_RootNode;        // +0x44\n",
+"    FastNode_t  *m_FastRoot;        // +0x48\n",
+"};\n",
+"\n",
+"struct SIMainWorld\n",
+"{\n",
+"    DDWORD      m_Unk_00;\n",
+"    SIWorldBsp  *m_pWorldBsp;       // +0x04\n",
+"    BYTE        m_Unk_08[0x2c - 8];\n",
+"    LightTable  m_LightTable;       // +0x2c\n",
+"    BYTE        m_Unk_74[0xa0 - 0x74];\n",
+"    WorldData   **m_WorldModels;    // +0xa0\n",
+"    DDWORD      m_nWorldModels;     // +0xa4\n",
+"};\n",
+"#define SIWORLD(pWorld) ((SIMainWorld*)(pWorld))\n",
+"#define SIBSP(pBsp)     ((SIWorldBsp*)(pBsp))\n",
+"\n",
+"// WorldData (WorldModel data): the original and the transformed BSP.\n",
+"struct SIWorldData\n",
+"{\n",
+"    WorldBsp    *m_pOriginalBsp;    // +0x00\n",
+"    WorldBsp    *m_pWorldBsp;       // +0x04\n",
+"};\n",
+"\n",
+"// Model animation key frame (ModelAnim +0x34 points at the current one).\n",
+"struct SIKeyFrame\n",
+"{\n",
+"    DDWORD      m_Time;\n",
+"    DVector     m_BoxMin;           // +0x04\n",
+"    DVector     m_BoxMax;           // +0x10\n",
+"};\n",
+"\n",
+"// A model instance as this TU reads it (ModelInstance_t, with the tracker's word flags and key frame).\n",
+"struct SIModelInstance\n",
+"{\n",
+"    DObject     m_Object;\n",
+"    BYTE        m_Unk_128[4];\n",
+"    BYTE        m_TrkUnk_00[0x14];  // +0x12c AnimTracker\n",
+"    Model       *m_pModel;          // +0x140\n",
+"    BYTE        m_TrkUnk_18[4];\n",
+"    D_WORD      m_TrkFlags;         // +0x148 AT_\n",
+"    BYTE        m_TrkUnk_1E[6];\n",
+"    SIKeyFrame  *m_pCurKeyFrame;    // +0x150\n",
+"    BYTE        m_TrkUnk_28[8];\n",
+"    ModelAnim   *m_pCurAnim;        // +0x15c\n",
+"};\n",
+"#define SIMODEL(hObj) ((SIModelInstance*)(hObj))\n",
+"\n",
+"struct SIModel                      // Model_t\n",
+"{\n",
+"    BYTE        m_Unk_00[0x80];\n",
+"    char        ***m_Nodes;         // +0x80 node pointers (the first field of a node is its name)\n",
+"    DDWORD      m_nNodes;           // +0x84\n",
+"    BYTE        m_Unk_88[0xd0 - 0x88];\n",
+"    char        *m_CommandString;   // +0xd0\n",
+"};\n",
+"\n",
+"struct SIContainer                  // ContainerInstance_t\n",
+"{\n",
+"    DObject     m_Object;\n",
+"    WorldData   *m_pWorldData;      // +0x128\n",
+"    BYTE        m_Unk_12C[0x16c - 0x12c];\n",
+"    DMatrix     m_BackTransform;    // +0x16c world -> container space\n",
+"    D_WORD      m_ContainerCode;    // +0x1ac\n",
+"};\n",
+"\n",
+"struct SIClientRef                  // ClientRef\n",
+"{\n",
+"    DLink       m_Link;\n",
+"    DBYTE       m_ClientFlags;      // +0x0c CFLAG_\n",
+"    BYTE        m_Unk_0D[3];\n",
+"    D_WORD      m_ObjectID;         // +0x10\n",
+"    char        m_ClientName[1];    // +0x12\n",
+"};\n",
+"\n",
+"struct SIClient                     // Client_t: the user data the game stores\n",
+"{\n",
+"    BYTE        m_Unk_00[0x2a8];\n",
+"    void        *m_pUserData;       // +0x2a8\n",
+"};\n",
+"\n",
+"// What the server keeps for an LMessage (LMessageImpl::m_Unknown0C, packet.h).\n",
+"struct LMessageInfo\n",
+"{\n",
+"    DDWORD      m_MsgType;          // +0x0c MSGTYPE_\n",
+"    HCLIENT     m_hClient;          // +0x10\n",
+"    HOBJECT     m_hSender;          // +0x14\n",
+"    HOBJECT     m_hObject;          // +0x18\n",
+"    DDWORD      m_MsgID;            // +0x1c\n",
+"    DVector     m_Pos;              // +0x20\n",
+"};\n",
+"#define MSGINFO(pMsg)   ((LMessageInfo*)((LMessageImpl*)(pMsg))->m_Unknown0C)\n",
+"#define MSGPACKET(pMsg) (((LMessageImpl*)(pMsg))->m_pPacket)\n",
+"\n",
+"#define MSGTYPE_TOOBJECT        0\n",
+"#define MSGTYPE_TOCLIENT        1\n",
+"#define MSGTYPE_OBJECTSFX       2\n"
+]
+],
+[
+"copy",
+277,
+278,
+"include/serverde_impl.h"
+],
+[
+"text",
+[
+"#define MSGTYPE_TOSERVER        4\n",
+"\n",
+"// A world object property (the string props given to CreateObjectProps; 0xc0 bytes).\n",
+"typedef struct PropEntry_t\n",
+"{\n",
+"    int         m_Type;             // +0x00 PT_\n",
+"    char        m_Name[0x50];       // +0x04\n",
+"    struct PropEntry_t *m_pNext;    // +0x54\n",
+"    char        m_String[0x68];     // +0x58 the value: the string, or a vector / float / bool (below)\n",
+"} PropEntry;\n",
+"#define PROP_VEC(pEntry)    (*(DVector*)(pEntry)->m_String)\n",
+"#define PROP_FLOAT(pEntry)  (*(float*)(pEntry)->m_String)\n",
+"#define PROP_BOOL(pEntry)   (*(DBOOL*)(pEntry)->m_String)\n",
+"\n",
+"#define SMSG_MESSAGE            13\n",
+"#define SMSG_CHANGEOBJECTFILENAMES 15\n"
+]
+],
+[
+"copy",
+282,
+284,
+"include/serverde_impl.h"
+],
+[
+"copy",
+235,
+242,
+"include/serverde_impl.h"
+],
+[
+"text",
+[
+"#define CF_SENTINFO             (1<<12)\n",
+"\n"
+]
+],
+[
+"copy",
+245,
+247,
+"include/serverde_impl.h"
+],
+[
+"text",
+[
+"#define IFLAG_INACTIVE_MASK     (IFLAG_INACTIVE|IFLAG_INACTIVE_TOUCH|IFLAG_AUTODEACTIVATED)\n",
+"\n",
+"#define CFLAG_CLIENTINFOMASK    (CIF_FULLRES|CIF_SENDCOBJROTATION|CIF_FORCENEXTUPDATE)\n",
+"#define CFLAG_VIRTUAL           (1<<6)\n",
+"\n",
+"#define MO_SETCHANGEFLAG        (1<<1)\n",
+"\n",
+"#define SIFLAG_PLAYINGDEMO      (1<<2)  // CServerMgr::m_InternalFlags (as s_record.cpp)\n",
+"#define SIFLAG_CACHING          (1<<4)\n",
+"\n",
+"// The animation tracker's word flags (AnimTracker_t +0x1c; the Shogo 2.2 debug build reads a word).\n",
+"struct SIAnimTracker\n",
+"{\n",
+"    BYTE        m_Unk_00[0x1c];\n",
+"    D_WORD      m_Flags;            // +0x1c AT_\n",
+"};\n",
+"\n",
+"// Inline helpers (Shogo Linux ToModel cast; the tracker's current animation index and looping flag;\n",
+"// OURS: IsObjectInBsp, trk_SetLooping's name).\n",
+"inline void trk_SetLooping(SIAnimTracker *pTracker, DBOOL bLooping)\n",
+"{\n",
+"    if(bLooping)\n"
+]
+],
+[
+"copy",
+1331,
+1334
+],
+[
+"text",
+[
+"}\n",
+"\n",
+"inline ModelInstance* ToModel(DObject *pObj)    {return (ModelInstance*)pObj;}\n",
+"inline DDWORD trk_GetCurAnim(AnimTracker *pTracker) {return pTracker->m_pCurAnim - pTracker->m_pModel->m_Anims;}\n",
+"inline DBOOL IsObjectInBsp(DObject *pObj)       {return pObj->m_pBspLinks != NULL;}\n",
+"\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"// Externals.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"extern float    g_CV_DebugMaxDims;          // Server.dll 0x47ce8 \"DebugMaxDims\" (A name)\n",
+"extern int      g_bAutoDeactivate;          // Server.dll 0x4eec8\n",
+"\n",
+"int         ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint);         // impl_common.cpp 0xf351 (S)\n",
+"DDWORD      ic_EndCounter(DCounter *pCounter);                           // 0xf90f (S)\n",
+"float       ic_Random(float min, float max);                             // 0x10a55 (S)\n",
+"void        ic_FreeString(HSTRING hString);                              // 0x108c7 (S)\n",
+"void        ic_BuildFrameOfReference(DVector *pVec, DVector *pUp, DVector *pRight, DVector *pNewUp,\n",
+"                                     DVector *pForward);                 // 0xf1c7 (S)\n",
+"void        DebugOut(char *pMsg, ...);                                   // 0x890b (S)\n",
+"int         du_UpperStrcmp(const char *pStr1, const char *pStr2);       // 0xae5d (S name; TRUE when equal)\n",
+"WorldPortal_t*  w_FindPortal(WorldBsp *pBsp, char *pName);               // 0x7dcd (S)\n",
+"void        trk_Reset(AnimTracker *pTracker);                            // 0x115d (S)\n",
+"DBOOL       trk_IsStopped(AnimTracker *pTracker);                        // 0x106f (S)\n",
+"void        trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);  // 0x10e1 (S)\n",
+"DRESULT     om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, D_WORD childID, int iSocket,\n",
+"                                DVector *pOffset, DRotation *pRotOffset, Attachment **ppAttachment);  // 0x1addb (S)\n",
+"DRESULT     om_RemoveAttachment(ObjectMgr *pMgr, DObject *pParent, Attachment *pAttachment);  // 0x1ae6e (S)\n",
+"void        RotateWorldModel(MoveState *pState, DRotation *pRot);       // 0x17dfd (S)\n",
+"void        RetransformWorldModel(WorldModelInstance *pInstance);       // 0x15c43 (S)\n",
+"DBOOL       ServerIntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo);   // 0x1dba9\n",
+"void        FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pNewPos, DDWORD flags);  // SMoveAbstract.cpp\n",
+"void        SendToClient(CServerMgr *pServerMgr, Client *pClient, DBYTE packetID, CPacket *pPacket,\n",
+"                         BOOL bOnlyIfVisible, DDWORD flags);             // S_Net.cpp 0x1e0f2\n",
+"DDWORD      sm_AddOrQueueClientMessage(CServerMgr *pServerMgr, Client *pClient, DBYTE packetID,\n",
+"                                       CPacket *pPacket, DDWORD flags);  // S_Net.cpp 0x1e15d\n",
+"void        sm_SendToVisibleClients(CServerMgr *pServerMgr, DBYTE packetID, CPacket *pPacket,\n",
+"                                    BOOL bOnlyIfVisible, DVector *pPos, DDWORD flags);  // 0x28536 (S)\n",
+"void        sm_SetObjectSpecialEffectMessage(CServerMgr *pServerMgr, DObject *pObj, CPacket *pPacket);  // 0x1f79d\n",
+"void        AddObjectToRemoveList(CServerMgr *pServerMgr, DObject *pObj);   // 0x1f677\n",
+"DRESULT     sm_SetPortalFlags(CServerMgr *pServerMgr, char *pPortalName, DDWORD flags);   // 0x283b6\n",
+"void        sm_PingObjectsFromObject(CServerMgr *pServerMgr, DObject *pObj);   // 0x2830a (S)\n",
+"DRESULT     sm_AttachClient(CServerMgr *pServerMgr, Client *pParent, Client *pChild);   // s_client.cpp\n",
+"DRESULT     sm_DetachClient(CServerMgr *pServerMgr, Client *pClient);   // s_client.cpp\n",
+"DRESULT     sm_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList *pList, DDWORD dwParam,\n",
+"                           DDWORD flags);                                // 0xcc07 (S)\n",
+"DRESULT     sm_RestoreObjects(CServerMgr *pServerMgr, DStream *pStream, DDWORD dwParam, DDWORD flags);  // 0xd4b2 (S)\n",
+"FileEntry*  sf_GetFileList(ServerFileMgr *pMgr, char *pDirName);        // 0x206ed (S)\n",
+"void        BPrint(char *pMsg, ...);                                     // 0x27f6e (S)\n",
+"void        cc_HandleCommand(ConsoleState *pState, char *pCommand);\n",
+"void        cc_SetConsoleVariable(ConsoleState *pState, char *pName, char *pValue);\n",
+"DECommandVar* cc_FindConsoleVar(ConsoleState *pState, char *pName);\n",
+"int         cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);\n",
+"BYTE*       str_FormatString(CBindModuleType *hModule, int messageCode, va_list *pList, int *pLen);\n",
+"void        str_FreeStringBuffer(BYTE *pBuffer);\n",
+"HSTRING     str_CreateString(BYTE *pBuffer);\n",
+"HSTRING     str_CreateStringAnsi(char *pString);\n",
+"HSTRING     str_CopyString(HSTRING hString);\n",
+"int         str_CompareStrings(HSTRING hString1, HSTRING hString2);\n",
+"int         str_CompareStringsUpper(HSTRING hString1, HSTRING hString2);\n",
+"char*       str_GetStringData(HSTRING hString);\n",
+"\n",
+"// Sphere / cone searches (statics; the counters are reported by ServerMgr.cpp).\n",
+"DDWORD      g_SphereFindTicks;              // Server.dll 0x4f58c (ours: name)\n",
+"DDWORD      g_SphereFindCount;              // 0x4f590 (A name)\n",
+"\n",
+"static float        s_ConeAngle;\n",
+"static DVector      *s_pConePos;\n",
+"static DVector      *s_pSpherePos;\n",
+"static ObjectList   *s_pFindList;\n",
+"static DVector      s_ConeCenter;\n",
+"static float        s_ConeCos;\n",
+"static DVector      s_ConeDir;\n",
+"static DVector      s_ConePoints[5];\n",
+"static float        s_ConeRadius;\n",
+"static float        s_SphereRadius;\n",
+"static float        s_SphereDiameter;\n",
+"static float        s_SphereRadiusSqr;\n",
+"static float        s_ConeDiameter;\n",
+"\n",
+"void si_SetupServerDE(ServerDE *pServerDE);\n",
+"\n",
+"\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"// The interface classes.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"class Eng_SPhysicsLT : public PhysicsLT\n"
+]
+],
+[
+"copy",
+31,
+33
+],
+[
+"text",
+[
+"                    Eng_SPhysicsLT(CServerMgr *pServerMgr)\n"
+]
+],
+[
+"copy",
+42,
+47,
+"include/serverde_impl.h"
+],
+[
+"text",
+[
+"    virtual DRESULT SetVelocity(HOBJECT hObj, DVector *pVel);\n",
+"    virtual DRESULT SetAcceleration(HOBJECT hObj, DVector *pAccel);\n",
+"    virtual DRESULT MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags);\n",
+"    virtual DRESULT SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD flags);\n",
+"    virtual DRESULT GetWorldObject(HOBJECT *hObj);\n",
+"    virtual DRESULT GetGlobalForce(DVector &vec);\n",
+"    virtual DRESULT SetGlobalForce(DVector &vec);\n",
+"\n",
+"    CServerMgr      *m_pServerMgr;      // +0x08\n"
+]
+],
+[
+"copy",
+34,
+36
+],
+[
+"text",
+[
+"// The shared CommonLT implementation (impl_common.cpp: Parse, GetObjectType, GetModelAnimUserDims,\n",
+"// GetRotationVectors, SetupEuler).\n",
+"class SharedCommonLT : public CommonLT\n",
+"{\n",
+"public:\n",
+"    virtual DRESULT Parse(ConParse *pParse);\n",
+"    virtual DRESULT GetObjectType(HOBJECT hObj, DDWORD *type);\n",
+"    virtual DRESULT GetModelAnimUserDims(HOBJECT hObject, DVector *pDims, HMODELANIM hAnim);\n",
+"    virtual DRESULT GetRotationVectors(DRotation &rot, DVector &up, DVector &right, DVector &forward);\n",
+"    virtual DRESULT SetupEuler(DRotation &rot, float pitch, float yaw, float roll);\n",
+"};\n"
+]
+],
+[
+"copy",
+39,
+40
+],
+[
+"text",
+[
+"class ServerCommonLT : public SharedCommonLT\n",
+"{\n",
+"public:\n",
+"                    ServerCommonLT(CServerMgr *pServerMgr)  {m_pServerMgr = pServerMgr;}\n"
+]
+],
+[
+"copy",
+51,
+52
+],
+[
+"text",
+[
+"    virtual DRESULT CreateMessage(LMessage* &pMsg);\n",
+"    virtual DRESULT GetPointStatus(DVector *pPoint);\n",
+"    virtual DRESULT GetPointShade(DVector *pPoint, DVector *pColor);\n",
+"    virtual DRESULT GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags);\n"
+]
+],
+[
+"copy",
+53,
+54
+],
+[
+"text",
+[
+"    CServerMgr      *m_pServerMgr;      // +0x04\n",
+"};\n"
+]
+],
+[
+"copy",
+57,
+58
+],
+[
+"text",
+[
+"class LTServerDE : public ServerDE\n",
+"{\n",
+"public:\n",
+"    // Inline (Client.exe expands both; Server.dll /O1 keeps them out of line after their first user).\n",
+"    static ServerDE*        CreateLTServerDE(CServerMgr *pServerMgr)\n",
+"    {\n",
+"        LTServerDE *pRet;\n",
+"\n",
+"        pRet = new LTServerDE;\n",
+"        if(pRet)\n",
+"        {\n",
+"            pRet->m_pServerMgr = pServerMgr;\n",
+"            si_SetupServerDE(pRet);\n",
+"            pRet->m_pCommonLT = new ServerCommonLT(pServerMgr);\n",
+"            pRet->m_pPhysicsLT = new Eng_SPhysicsLT(pServerMgr);\n",
+"        }\n",
+"\n",
+"        return pRet;\n",
+"    }\n",
+"\n",
+"    virtual                 ~LTServerDE()\n",
+"    {\n",
+"        delete m_pPhysicsLT;\n",
+"        delete m_pCommonLT;\n",
+"    }\n",
+"\n"
+]
+],
+[
+"copy",
+130,
+131,
+"include/serverde_impl.h"
+],
+[
+"text",
+[
+"\n",
+"    virtual DRESULT         GetClientPing(HCLIENT hClient, float &ping);\n",
+"    virtual DRESULT         GetNetFlags(HOBJECT hObj, DDWORD &flags);\n",
+"    virtual DRESULT         SetNetFlags(HOBJECT hObj, DDWORD flags);\n",
+"    virtual DRESULT         GetWorldBox(DVector &min, DVector &max);\n"
+]
+],
+[
+"copy",
+189,
+191,
+"include/serverde_impl.h"
+],
+[
+"text",
+[
+"    virtual DRESULT         GetVelocity(HOBJECT hObj, DVector *pVel);\n",
+"    virtual DRESULT         SetVelocity(HOBJECT hObj, DVector *pVel);\n",
+"    virtual DRESULT         GetAcceleration(HOBJECT hObj, DVector *pAccel);\n",
+"    virtual DRESULT         SetAcceleration(HOBJECT hObj, DVector *pAccel);\n"
+]
+],
+[
+"copy",
+187,
+189,
+"include/serverde_impl.h"
+],
+[
+"text",
+[
+"    virtual DRESULT         MoveObject(HOBJECT hObj, DVector *pNewPos);\n",
+"    virtual DRESULT         GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo);\n",
+"    virtual void            GetObjectDims(HOBJECT hObj, DVector *pNewDims);\n",
+"    virtual DRESULT         SetObjectDims(HOBJECT hObj, DVector *pNewDims);\n",
+"    virtual DRESULT         SetObjectDims2(HOBJECT hObj, DVector *pNewDims);\n",
+"    virtual HOBJECT         GetWorldObject();\n",
+"    virtual DRESULT         GetGlobalForce(DVector *pVec);\n",
+"    virtual DRESULT         SetGlobalForce(DVector *pVec);\n",
+"    virtual DRESULT         SetFrictionCoefficient(HOBJECT hObj, float coeff);\n",
+"    virtual DRESULT         GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags);\n",
+"    virtual DRESULT         GetModelAnimUserDims(HOBJECT hObj, DVector *pDims, HMODELANIM hAnim);\n",
+"    virtual DRESULT         GetRotationVectors(DRotation *pRotation, DVector *pUp, DVector *pRight,\n",
+"                                DVector *pForward);\n",
+"    virtual DRESULT         SetupEuler(DRotation *pRotation, float pitch, float yaw, float roll);\n",
+"    virtual HMESSAGEWRITE   StartMessageToObject(LPBASECLASS pSender, HOBJECT hSendTo, DDWORD messageID);\n",
+"    virtual HMESSAGEWRITE   StartMessage(HCLIENT hSendTo, DBYTE messageID);\n",
+"    virtual DRESULT         StartMessageToServer(LPBASECLASS pSender, DDWORD messageID, HMESSAGEWRITE *hWrite);\n",
+"    virtual HMESSAGEWRITE   StartInstantSpecialEffectMessage(DVector *pPos);\n"
+]
+],
+[
+"copy",
+170,
+171,
+"include/serverde_impl.h"
+],
+[
+"text",
+[
+"    virtual DRESULT         EndMessage2(HMESSAGEWRITE hMessage, DDWORD flags);\n",
+"    virtual DRESULT         EndMessage(HMESSAGEWRITE hMessage);\n",
+"    virtual DRESULT         SendToClient(LMessage &msg, DBYTE msgID, HCLIENT hSendTo, DDWORD flags);\n",
+"    virtual DRESULT         SendToObject(LMessage &msg, DDWORD msgID, HOBJECT hSender, HOBJECT hSendTo,\n",
+"                                DDWORD flags);\n",
+"    virtual DRESULT         SetObjectSFXMessage(HOBJECT hObject, LMessage &msg);\n",
+"    virtual DRESULT         SendSFXMessage(LMessage &msg, DVector &pos, DDWORD flags);\n",
+"    virtual DRESULT         SendToServer(LMessage &msg, DDWORD msgID, HOBJECT hSender, DDWORD flags);\n",
+"\n",
+"    CServerMgr              *m_pServerMgr;      // +0x2ac\n",
+"};\n"
+]
+],
+[
+"copy",
+60,
+62
+],
+[
+"text",
+[
+"// ---------------------------------------------------------------------------------------------\n",
+"// Point shading.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"inline void w_DoLightLookup(LightTable *pTable, DVector *pPos, DRGBColor *pRGB)\n",
+"{\n",
+"    DVector samples[8];\n",
+"    DVector xySamples[2];\n",
+"    DVector fSamplePt;\n",
+"    DVector ySamples[2];\n",
+"    float invX, invY, invZ;\n",
+"    int x, y, z;\n",
+"    DRGBColor *pBase;\n",
+"\n",
+"    fSamplePt.x = (pPos->x - pTable->m_LookupStart.x) * pTable->m_InvBlockSize.x;\n",
+"    fSamplePt.y = (pPos->y - pTable->m_LookupStart.y) * pTable->m_InvBlockSize.y;\n",
+"    fSamplePt.z = (pPos->z - pTable->m_LookupStart.z) * pTable->m_InvBlockSize.z;\n",
+"\n",
+"    x = (int)fSamplePt.x;\n",
+"    y = (int)fSamplePt.y;\n",
+"    z = (int)fSamplePt.z;\n",
+"\n",
+"    if(x < 0)\n",
+"        x = 0;\n",
+"    else if(x > pTable->m_DimsMinus1[0])\n",
+"        x = pTable->m_DimsMinus1[0];\n",
+"\n",
+"    if(y < 0)\n",
+"        y = 0;\n",
+"    else if(y > pTable->m_DimsMinus1[1])\n",
+"        y = pTable->m_DimsMinus1[1];\n",
+"\n",
+"    if(z < 0)\n",
+"        z = 0;\n",
+"    else if(z > pTable->m_DimsMinus1[2])\n",
+"        z = pTable->m_DimsMinus1[2];\n",
+"\n",
+"    fSamplePt.x -= (float)floor(fSamplePt.x);\n",
+"    fSamplePt.y -= (float)floor(fSamplePt.y);\n",
+"    fSamplePt.z -= (float)floor(fSamplePt.z);\n",
+"\n",
+"    invX = 1.0f - fSamplePt.x;\n",
+"    invY = 1.0f - fSamplePt.y;\n",
+"    invZ = 1.0f - fSamplePt.z;\n",
+"\n",
+"    pBase = &pTable->m_pData[x + y*pTable->m_Dims[0] + z*pTable->m_XSizeTimesYSize];\n"
+]
+],
+[
+"copy",
+898,
+911,
+"src/client/clientde_impl.cpp"
+],
+[
+"text",
+[
+"    // Interpolate along Y, then X, in both Z layers, then along Z.\n",
+"    ySamples[0].x = samples[0].x*fSamplePt.y + samples[2].x*invY;\n",
+"    ySamples[0].y = samples[0].y*fSamplePt.y + samples[2].y*invY;\n",
+"    ySamples[0].z = samples[0].z*fSamplePt.y + samples[2].z*invY;\n",
+"    ySamples[1].x = samples[1].x*fSamplePt.y + samples[3].x*invY;\n",
+"    ySamples[1].y = samples[1].y*fSamplePt.y + samples[3].y*invY;\n",
+"    ySamples[1].z = samples[1].z*fSamplePt.y + samples[3].z*invY;\n",
+"    xySamples[0].x = ySamples[1].x*fSamplePt.x + ySamples[0].x*invX;\n",
+"    xySamples[0].y = ySamples[1].y*fSamplePt.x + ySamples[0].y*invX;\n",
+"    xySamples[0].z = ySamples[1].z*fSamplePt.x + ySamples[0].z*invX;\n",
+"\n",
+"\n"
+]
+],
+[
+"copy",
+911,
+925,
+"src/client/clientde_impl.cpp"
+],
+[
+"text",
+[
+"    ySamples[0].x = samples[4].x*fSamplePt.y + samples[6].x*invY;\n",
+"    ySamples[0].y = samples[4].y*fSamplePt.y + samples[6].y*invY;\n",
+"    ySamples[0].z = samples[4].z*fSamplePt.y + samples[6].z*invY;\n",
+"    ySamples[1].x = samples[5].x*fSamplePt.y + samples[7].x*invY;\n",
+"    ySamples[1].y = samples[5].y*fSamplePt.y + samples[7].y*invY;\n",
+"    ySamples[1].z = samples[5].z*fSamplePt.y + samples[7].z*invY;\n",
+"    xySamples[1].x = ySamples[1].x*fSamplePt.x + ySamples[0].x*invX;\n",
+"    xySamples[1].y = ySamples[1].y*fSamplePt.x + ySamples[0].y*invX;\n",
+"    xySamples[1].z = ySamples[1].z*fSamplePt.x + ySamples[0].z*invX;\n",
+"\n",
+"    ySamples[0].x = xySamples[1].x*fSamplePt.z + xySamples[0].x*invZ;\n",
+"    ySamples[0].y = xySamples[1].y*fSamplePt.z + xySamples[0].y*invZ;\n",
+"    ySamples[0].z = xySamples[1].z*fSamplePt.z + xySamples[0].z*invZ;\n",
+"    pRGB->r = (DBYTE)ySamples[0].x;\n",
+"    pRGB->g = (DBYTE)ySamples[0].y;\n",
+"    pRGB->b = (DBYTE)ySamples[0].z;\n",
+"}\n",
+"\n",
+"DBOOL si_GetPointShade(DVector *pPoint, DVector *pColor)\n",
+"{\n",
+"    DRGBColor color;\n",
+"\n",
+"    if(g_pServerMgr->m_pWorld)\n",
+"    {\n",
+"        w_DoLightLookup(&SIWORLD(g_pServerMgr->m_pWorld)->m_LightTable, pPoint, &color);\n",
+"        pColor->x = (float)color.r;\n",
+"        pColor->y = (float)color.g;\n",
+"        pColor->z = (float)color.b;\n",
+"        return TRUE;\n",
+"    }\n",
+"\n",
+"    return FALSE;\n",
+"}\n",
+"\n",
+"\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"// Creation.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"ServerDE* CreateLTServerDE(CServerMgr *pServerMgr)\n",
+"{\n",
+"    return LTServerDE::CreateLTServerDE(pServerMgr);\n",
+"}\n"
+]
+],
+[
+"copy",
+64,
+67
+],
+[
+"text",
+[
+"// ---------------------------------------------------------------------------------------------\n",
+"// Eng_SPhysicsLT.\n",
+"// ---------------------------------------------------------------------------------------------\n"
+]
+],
+[
+"copy",
+89,
+90
+],
+[
+"text",
+[
+"DRESULT Eng_SPhysicsLT::SetVelocity(HOBJECT hObj, DVector *pVel)\n"
+]
+],
+[
+"copy",
+99,
+100
+],
+[
+"text",
+[
+"    if(hObj && pVel)\n"
+]
+],
+[
+"copy",
+111,
+112
+],
+[
+"text",
+[
+"        if(VEC_DISTSQR(hObj->m_Velocity, *pVel) < 0.001f)\n"
+]
+],
+[
+"copy",
+204,
+207
+],
+[
+"text",
+[
+"        VEC_COPY(hObj->m_Velocity, *pVel);\n",
+"        return LT_OK;\n",
+"    }\n",
+"\n",
+"    RETURN_ERROR(1, ServerDE::SetVelocity, DE_INVALIDPARAMS);\n",
+"}\n",
+"\n",
+"DRESULT Eng_SPhysicsLT::SetAcceleration(HOBJECT hObj, DVector *pAccel)\n",
+"{\n",
+"    if(!hObj)\n",
+"        RETURN_ERROR(1, ServerDE::SetAcceleration, DE_INVALIDPARAMS);\n",
+"\n",
+"    if(VEC_DISTSQR(hObj->m_Acceleration, *pAccel) < 0.001f)\n"
+]
+],
+[
+"copy",
+204,
+207
+],
+[
+"text",
+[
+"    VEC_COPY(hObj->m_Acceleration, *pAccel);\n",
+"    return LT_OK;\n",
+"}\n",
+"\n",
+"DRESULT Eng_SPhysicsLT::MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags)\n",
+"{\n",
+"    if(!hObj)\n",
+"        RETURN_ERROR(1, ServerDE::MoveObject, DE_INVALIDPARAMS);\n",
+"\n",
+"    FullMoveObject(m_pServerMgr, hObj, pPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);\n",
+"    return LT_OK;\n",
+"}\n",
+"\n",
+"DRESULT Eng_SPhysicsLT::SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD flags)\n",
+"{\n",
+"    MoveState moveState;\n",
+"    DVector newDims;\n",
+"\n",
+"    newDims = *pNewDims;\n",
+"    if(!hObj || !pNewDims)\n",
+"        RETURN_ERROR(2, SPhysicsLT::SetObjectDims, DE_INVALIDPARAMS);\n",
+"\n",
+"    if(pNewDims->x > g_CV_DebugMaxDims || pNewDims->y > g_CV_DebugMaxDims || pNewDims->z > g_CV_DebugMaxDims)\n",
+"    {\n",
+"        dsi_PrintToConsole(\"ServerDE::SetObjectDims: dims larger than 'DebugMaxDims'\");\n",
+"        dsi_PrintToConsole(\"Object class: %s, dims (%.2f, %.2f, %.2f)\",\n",
+"            hObj->sd->m_pClass->m_ClassName, pNewDims->x, pNewDims->y, pNewDims->z);\n",
+"    }\n",
+"\n",
+"    if(hObj->m_ObjectType == OT_CONTAINER || hObj->m_ObjectType == OT_WORLDMODEL)\n",
+"        return DE_INVALIDPARAMS;\n",
+"\n",
+"    moveState.SetupBP((WorldBsp*)g_pServerMgr->m_pWorld->m_pWorldBsp, g_pServerMgr->m_pMoveAbstract, hObj);\n",
+"    if(ChangeObjectDimensions(&moveState, newDims, flags & SETDIMS_PUSHOBJECTS, TRUE))\n",
+"        return LT_OK;\n",
+"\n",
+"    *pNewDims = newDims;\n",
+"    return LT_ERROR;\n",
+"}\n",
+"\n",
+"DRESULT Eng_SPhysicsLT::GetWorldObject(HOBJECT *hObj)\n",
+"{\n",
+"    *hObj = m_pServerMgr->m_pWorldObject;\n",
+"    return LT_OK;\n",
+"}\n",
+"\n",
+"DRESULT Eng_SPhysicsLT::GetGlobalForce(DVector &vec)\n",
+"{\n",
+"    vec = m_pServerMgr->m_MotionInfo.m_Force;\n",
+"    return LT_OK;\n",
+"}\n",
+"\n",
+"DRESULT Eng_SPhysicsLT::SetGlobalForce(DVector &vec)\n",
+"{\n",
+"    m_pServerMgr->m_MotionInfo.SetForce(&vec);\n"
+]
+],
+[
+"copy",
+208,
+212
+],
+[
+"text",
+[
+"// ---------------------------------------------------------------------------------------------\n",
+"// ServerCommonLT.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"DRESULT ServerCommonLT::GetPointStatus(DVector *pPoint)\n"
+]
+],
+[
+"copy",
+214,
+215
+],
+[
+"text",
+[
+"    if(!m_pServerMgr->m_pWorld)\n",
+"        return DE_NOTINWORLD;\n",
+"\n",
+"    return ci_IsPointInsideBSP(SIWORLD(m_pServerMgr->m_pWorld)->m_pWorldBsp->m_RootNode, pPoint) ?\n",
+"        DE_INSIDE : DE_OUTSIDE;\n"
+]
+],
+[
+"copy",
+218,
+220
+],
+[
+"text",
+[
+"DRESULT ServerCommonLT::GetPointShade(DVector *pPoint, DVector *pColor)\n"
+]
+],
+[
+"copy",
+488,
+492
+],
+[
+"text",
+[
+"inline SISurface* w_GetSurfaceFromHPoly(SIMainWorld *pWorld, HPOLY hPoly)\n",
+"{\n",
+"    DDWORD iWorld, iPoly;\n",
+"    SIWorldBsp *pBsp;\n",
+"\n",
+"    iWorld = hPoly >> 16;\n",
+"    iPoly = hPoly & 0xFFFF;\n",
+"    if(iWorld == 0xFFFF)\n",
+"    {\n",
+"        pBsp = pWorld->m_pWorldBsp;\n",
+"    }\n",
+"    else\n",
+"    {\n",
+"        if(iWorld >= pWorld->m_nWorldModels)\n",
+"            return NULL;\n",
+"\n",
+"        pBsp = SIBSP(pWorld->m_WorldModels[iWorld]->m_pOriginalBsp);\n",
+"    }\n",
+"\n",
+"    if(iPoly >= pBsp->m_nPolies)\n",
+"        return NULL;\n",
+"\n",
+"    return pBsp->m_Polies[iPoly].m_pSurface;\n",
+"}\n",
+"\n",
+"DRESULT ServerCommonLT::GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)\n",
+"{\n",
+"    SISurface *pSurface;\n",
+"\n",
+"    if(!m_pServerMgr->m_pWorld)\n"
+]
+],
+[
+"copy",
+723,
+724,
+"src/client/clientde_impl.cpp"
+],
+[
+"text",
+[
+"\n",
+"    *pFlags = 0;\n",
+"    pSurface = w_GetSurfaceFromHPoly(SIWORLD(m_pServerMgr->m_pWorld), hPoly);\n",
+"    if(pSurface)\n",
+"    {\n",
+"        *pFlags = pSurface->m_pTexture->m_Flags;\n"
+]
+],
+[
+"copy",
+221,
+222
+],
+[
+"text",
+[
+"    }\n"
+]
+],
+[
+"copy",
+222,
+223
+],
+[
+"text",
+[
+"    RETURN_ERROR(2, CommonLT::GetPolyTextureFlags, DE_ERROR);\n",
+"}\n",
+"\n",
+"DRESULT ServerCommonLT::CreateMessage(LMessage* &pMsg)\n",
+"{\n",
+"    pMsg = &m_pServerMgr->GetPacket()->m_Message;\n"
+]
+],
+[
+"copy",
+225,
+229
+],
+[
+"text",
+[
+"// ---------------------------------------------------------------------------------------------\n",
+"// LTServerDE virtuals.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"DRESULT LTServerDE::GetClientPing(HCLIENT hClient, float &ping)\n"
+]
+],
+[
+"copy",
+231,
+232
+],
+[
+"text",
+[
+"    CBaseConn *pConn;\n"
+]
+],
+[
+"copy",
+233,
+234
+],
+[
+"text",
+[
+"    if(!hClient)\n",
+"        RETURN_ERROR(2, ServerDE::GetClientPing, DE_INVALIDPARAMS);\n",
+"\n",
+"    pConn = ((Client*)hClient)->m_ConnectionID;\n",
+"    if(pConn)\n"
+]
+],
+[
+"copy",
+235,
+236
+],
+[
+"text",
+[
+"        ping = pConn->m_Ping;\n"
+]
+],
+[
+"copy",
+247,
+250
+],
+[
+"text",
+[
+"    RETURN_ERROR(2, ServerDE::GetPing, LT_NOTINITIALIZED);\n"
+]
+],
+[
+"copy",
+266,
+268
+],
+[
+"text",
+[
+"DRESULT LTServerDE::GetNetFlags(HOBJECT hObj, DDWORD &flags)\n"
+]
+],
+[
+"copy",
+270,
+271
+],
+[
+"text",
+[
+"    if(!hObj)\n",
+"        RETURN_ERROR(2, GetNetFlags, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+287,
+288
+],
+[
+"copy",
+991,
+995
+],
+[
+"text",
+[
+"DRESULT LTServerDE::SetNetFlags(HOBJECT hObj, DDWORD flags)\n"
+]
+],
+[
+"copy",
+997,
+998
+],
+[
+"text",
+[
+"    if(!hObj)\n",
+"        RETURN_ERROR(2, SetNetFlags, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+999,
+1000
+],
+[
+"text",
+[
+"    // Only models can have unguaranteed animation info.\n",
+"    if(hObj->m_ObjectType != OT_MODEL)\n"
+]
+],
+[
+"copy",
+1002,
+1004
+],
+[
+"text",
+[
+"    hObj->sd->m_NetFlags = (WORD)flags;\n"
+]
+],
+[
+"copy",
+1005,
+1008
+],
+[
+"text",
+[
+"DRESULT LTServerDE::GetWorldBox(DVector &min, DVector &max)\n"
+]
+],
+[
+"copy",
+1009,
+1010
+],
+[
+"text",
+[
+"    if(m_pServerMgr->m_pWorld && m_pServerMgr->m_pWorld->m_pWorldBsp)\n"
+]
+],
+[
+"copy",
+1019,
+1020
+],
+[
+"text",
+[
+"        min = m_pServerMgr->m_pWorld->m_pWorldBsp->m_PosMin;\n",
+"        max = m_pServerMgr->m_pWorld->m_pWorldBsp->m_PosMax;\n"
+]
+],
+[
+"copy",
+1076,
+1079
+],
+[
+"text",
+[
+"    RETURN_ERROR(2, ServerDE::GetWorldBox, LT_NOTINITIALIZED);\n"
+]
+],
+[
+"copy",
+1090,
+1092
+],
+[
+"text",
+[
+"float LTServerDE::GetForceIgnoreLimit(HOBJECT hObj, float &limit)\n",
+"{\n",
+"    float ret;\n"
+]
+],
+[
+"copy",
+1095,
+1096
+],
+[
+"text",
+[
+"    ret = 0.0f;\n"
+]
+],
+[
+"copy",
+1618,
+1622
+],
+[
+"text",
+[
+"void LTServerDE::SetForceIgnoreLimit(HOBJECT hObj, float limit)\n"
+]
+],
+[
+"copy",
+1624,
+1628
+],
+[
+"text",
+[
+"DRESULT LTServerDE::GetVelocity(HOBJECT hObj, DVector *pVel)\n"
+]
+],
+[
+"copy",
+1630,
+1634
+],
+[
+"text",
+[
+"DRESULT LTServerDE::SetVelocity(HOBJECT hObj, DVector *pVel)\n"
+]
+],
+[
+"copy",
+1636,
+1640
+],
+[
+"text",
+[
+"DRESULT LTServerDE::GetAcceleration(HOBJECT hObj, DVector *pAccel)\n"
+]
+],
+[
+"copy",
+1642,
+1646
+],
+[
+"text",
+[
+"DRESULT LTServerDE::SetAcceleration(HOBJECT hObj, DVector *pAccel)\n"
+]
+],
+[
+"copy",
+1648,
+1652
+],
+[
+"text",
+[
+"float LTServerDE::GetObjectMass(HOBJECT hObj)\n"
+]
+],
+[
+"copy",
+1654,
+1656
+],
+[
+"text",
+[
+"\n"
+]
+],
+[
+"copy",
+1656,
+1660
+],
+[
+"text",
+[
+"void LTServerDE::SetObjectMass(HOBJECT hObj, float mass)\n"
+]
+],
+[
+"copy",
+1662,
+1666
+],
+[
+"text",
+[
+"DRESULT LTServerDE::MoveObject(HOBJECT hObj, DVector *pNewPos)\n"
+]
+],
+[
+"copy",
+1668,
+1672
+],
+[
+"text",
+[
+"DRESULT LTServerDE::GetStandingOn(HOBJECT hObj, CollisionInfo *pInfo)\n"
+]
+],
+[
+"copy",
+1674,
+1678
+],
+[
+"text",
+[
+"void LTServerDE::GetObjectDims(HOBJECT hObj, DVector *pNewDims)\n"
+]
+],
+[
+"copy",
+1680,
+1684
+],
+[
+"text",
+[
+"DRESULT LTServerDE::SetObjectDims(HOBJECT hObj, DVector *pNewDims)\n"
+]
+],
+[
+"copy",
+1686,
+1690
+],
+[
+"text",
+[
+"DRESULT LTServerDE::SetObjectDims2(HOBJECT hObj, DVector *pNewDims)\n"
+]
+],
+[
+"copy",
+1692,
+1696
+],
+[
+"text",
+[
+"HOBJECT LTServerDE::GetWorldObject()\n"
+]
+],
+[
+"copy",
+1698,
+1699
+],
+[
+"text",
+[
+"    HOBJECT hObj;\n",
+"\n",
+"    if(m_pPhysicsLT->GetWorldObject(&hObj) == LT_OK)\n",
+"        return hObj;\n",
+"\n",
+"    return NULL;\n"
+]
+],
+[
+"copy",
+1702,
+1704
+],
+[
+"text",
+[
+"DRESULT LTServerDE::GetGlobalForce(DVector *pVec)\n"
+]
+],
+[
+"copy",
+1706,
+1707
+],
+[
+"text",
+[
+"    if(!pVec)\n",
+"        RETURN_ERROR(2, ServerDE::GetGlobalForce, DE_INVALIDPARAMS);\n",
+"\n"
+]
+],
+[
+"copy",
+1708,
+1711
+],
+[
+"text",
+[
+"DRESULT LTServerDE::SetGlobalForce(DVector *pVec)\n"
+]
+],
+[
+"copy",
+1713,
+1714
+],
+[
+"text",
+[
+"    if(!pVec)\n",
+"        RETURN_ERROR(2, ServerDE::SetGlobalForce, DE_INVALIDPARAMS);\n",
+"\n"
+]
+],
+[
+"copy",
+1715,
+1718
+],
+[
+"text",
+[
+"DRESULT LTServerDE::SetFrictionCoefficient(HOBJECT hObj, float coeff)\n"
+]
+],
+[
+"copy",
+1720,
+1724
+],
+[
+"text",
+[
+"DRESULT LTServerDE::GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)\n"
+]
+],
+[
+"copy",
+1756,
+1760
+],
+[
+"text",
+[
+"DRESULT LTServerDE::GetModelAnimUserDims(HOBJECT hObj, DVector *pDims, HMODELANIM hAnim)\n"
+]
+],
+[
+"copy",
+1762,
+1766
+],
+[
+"text",
+[
+"DRESULT LTServerDE::GetRotationVectors(DRotation *pRotation, DVector *pUp, DVector *pRight, DVector *pForward)\n"
+]
+],
+[
+"copy",
+1768,
+1769
+],
+[
+"text",
+[
+"    if(pRotation && pUp && pRight && pForward)\n",
+"        return m_pCommonLT->GetRotationVectors(*pRotation, *pUp, *pRight, *pForward);\n"
+]
+],
+[
+"copy",
+1770,
+1771
+],
+[
+"text",
+[
+"    RETURN_ERROR(2, ServerDE::GetRotationVectors, DE_INVALIDPARAMS);\n",
+"}\n"
+]
+],
+[
+"copy",
+1773,
+1774
+],
+[
+"text",
+[
+"DRESULT LTServerDE::SetupEuler(DRotation *pRotation, float pitch, float yaw, float roll)\n",
+"{\n",
+"    if(!pRotation)\n",
+"        RETURN_ERROR(2, ServerDE::SetupEuler, DE_INVALIDPARAMS);\n",
+"\n",
+"    return m_pCommonLT->SetupEuler(*pRotation, pitch, yaw, roll);\n",
+"}\n",
+"\n",
+"HMESSAGEWRITE LTServerDE::StartMessageToObject(LPBASECLASS pSender, HOBJECT hSendTo, DDWORD messageID)\n",
+"{\n",
+"    LMessage *pMsg;\n",
+"\n",
+"    if(pSender && hSendTo)\n",
+"    {\n",
+"        pMsg = &m_pServerMgr->GetPacket()->m_Message;\n",
+"        MSGINFO(pMsg)->m_MsgType = MSGTYPE_TOOBJECT;\n",
+"        MSGINFO(pMsg)->m_hSender = pSender->m_hObject;\n",
+"        MSGINFO(pMsg)->m_hObject = hSendTo;\n",
+"        MSGINFO(pMsg)->m_MsgID = messageID;\n"
+]
+],
+[
+"copy",
+1779,
+1782
+],
+[
+"text",
+[
+"    RETURN_ERROR(2, ServerDE::StartMessageToObject, NULL);\n",
+"}\n",
+"\n",
+"HMESSAGEWRITE LTServerDE::StartMessage(HCLIENT hSendTo, DBYTE messageID)\n"
+]
+],
+[
+"copy",
+1784,
+1785
+],
+[
+"text",
+[
+"    LMessage *pMsg;\n"
+]
+],
+[
+"copy",
+1786,
+1787
+],
+[
+"text",
+[
+"    pMsg = &m_pServerMgr->GetPacket()->m_Message;\n",
+"    MSGINFO(pMsg)->m_MsgType = MSGTYPE_TOCLIENT;\n",
+"    MSGINFO(pMsg)->m_hClient = hSendTo;\n",
+"    MSGINFO(pMsg)->m_MsgID = messageID;\n"
+]
+],
+[
+"copy",
+1791,
+1794
+],
+[
+"text",
+[
+"DRESULT LTServerDE::StartMessageToServer(LPBASECLASS pSender, DDWORD messageID, HMESSAGEWRITE *hWrite)\n"
+]
+],
+[
+"copy",
+1796,
+1797
+],
+[
+"text",
+[
+"    LMessage *pMsg;\n"
+]
+],
+[
+"copy",
+1798,
+1799
+],
+[
+"text",
+[
+"    if(pSender && hWrite)\n",
+"    {\n",
+"        pMsg = &m_pServerMgr->GetPacket()->m_Message;\n",
+"        MSGINFO(pMsg)->m_MsgType = MSGTYPE_TOSERVER;\n",
+"        MSGINFO(pMsg)->m_MsgID = messageID;\n",
+"        MSGINFO(pMsg)->m_hSender = pSender->m_hObject;\n"
+]
+],
+[
+"copy",
+1806,
+1810
+],
+[
+"text",
+[
+"    RETURN_ERROR(2, ServerDE::StartMessageToServer, DE_INVALIDPARAMS);\n",
+"}\n",
+"\n",
+"HMESSAGEWRITE LTServerDE::StartInstantSpecialEffectMessage(DVector *pPos)\n"
+]
+],
+[
+"copy",
+1812,
+1813
+],
+[
+"text",
+[
+"    LMessage *pMsg;\n"
+]
+],
+[
+"copy",
+1814,
+1815
+],
+[
+"text",
+[
+"    if(!pPos)\n",
+"        RETURN_ERROR(2, ServerDE::StartInstantSpecialEffectMessage, NULL);\n"
+]
+],
+[
+"copy",
+1817,
+1818
+],
+[
+"text",
+[
+"    pMsg = &m_pServerMgr->GetPacket()->m_Message;\n",
+"    MSGINFO(pMsg)->m_MsgType = MSGTYPE_INSTANTSFX;\n",
+"    MSGINFO(pMsg)->m_Pos = *pPos;\n"
+]
+],
+[
+"copy",
+1821,
+1824
+],
+[
+"text",
+[
+"HMESSAGEWRITE LTServerDE::StartSpecialEffectMessage(LPBASECLASS pObject)\n"
+]
+],
+[
+"copy",
+1826,
+1827
+],
+[
+"text",
+[
+"    LMessage *pMsg;\n"
+]
+],
+[
+"copy",
+1828,
+1829
+],
+[
+"text",
+[
+"    if(!pObject)\n",
+"        RETURN_ERROR(2, ServerDE::StartSpecialEffectMessage, NULL);\n"
+]
+],
+[
+"copy",
+1831,
+1832
+],
+[
+"text",
+[
+"    pMsg = &m_pServerMgr->GetPacket()->m_Message;\n",
+"    MSGINFO(pMsg)->m_MsgType = MSGTYPE_OBJECTSFX;\n",
+"    MSGINFO(pMsg)->m_hObject = pObject->m_hObject;\n"
+]
+],
+[
+"copy",
+1835,
+1838
+],
+[
+"text",
+[
+"HMESSAGEWRITE LTServerDE::StartHMessageWrite()\n"
+]
+],
+[
+"copy",
+1840,
+1843
+],
+[
+"text",
+[
+"    pPacket = m_pServerMgr->GetPacket();\n",
+"    pPacket->Init(0x2000, 0x400);\n",
+"    return &pPacket->m_Message;\n"
+]
+],
+[
+"copy",
+1846,
+1848
+],
+[
+"text",
+[
+"DRESULT LTServerDE::EndMessage2(HMESSAGEWRITE hMessage, DDWORD flags)\n"
+]
+],
+[
+"copy",
+1850,
+1851
+],
+[
+"text",
+[
+"    DRESULT dResult;\n"
+]
+],
+[
+"copy",
+1854,
+1855
+],
+[
+"text",
+[
+"    if(!hMessage)\n",
+"        RETURN_ERROR(2, ServerDE::EndMessage2, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+1856,
+1857
+],
+[
+"text",
+[
+"    switch(MSGINFO(hMessage)->m_MsgType)\n"
+]
+],
+[
+"copy",
+1858,
+1859
+],
+[
+"text",
+[
+"        case MSGTYPE_TOCLIENT:\n"
+]
+],
+[
+"copy",
+1860,
+1861
+],
+[
+"text",
+[
+"            dResult = SendToClient(*hMessage, (DBYTE)MSGINFO(hMessage)->m_MsgID, MSGINFO(hMessage)->m_hClient, flags);\n",
+"            hMessage->Release();\n"
+]
+],
+[
+"copy",
+1863,
+1866
+],
+[
+"text",
+[
+"        case MSGTYPE_TOOBJECT:\n"
+]
+],
+[
+"copy",
+1867,
+1868
+],
+[
+"text",
+[
+"            dResult = SendToObject(*hMessage, MSGINFO(hMessage)->m_MsgID, MSGINFO(hMessage)->m_hSender,\n",
+"                MSGINFO(hMessage)->m_hObject, flags);\n",
+"            hMessage->Release();\n"
+]
+],
+[
+"copy",
+1870,
+1873
+],
+[
+"text",
+[
+"        case MSGTYPE_OBJECTSFX:\n"
+]
+],
+[
+"copy",
+1874,
+1875
+],
+[
+"text",
+[
+"            dResult = SetObjectSFXMessage(MSGINFO(hMessage)->m_hObject, *hMessage);\n",
+"            hMessage->Release();\n"
+]
+],
+[
+"copy",
+1877,
+1882
+],
+[
+"text",
+[
+"            SendSFXMessage(*hMessage, MSGINFO(hMessage)->m_Pos, flags);\n",
+"            hMessage->Release();\n"
+]
+],
+[
+"copy",
+1884,
+1887
+],
+[
+"text",
+[
+"        case MSGTYPE_TOSERVER:\n"
+]
+],
+[
+"copy",
+1888,
+1889
+],
+[
+"text",
+[
+"            SendToServer(*hMessage, MSGINFO(hMessage)->m_MsgID, MSGINFO(hMessage)->m_hSender, flags);\n",
+"            hMessage->Release();\n"
+]
+],
+[
+"copy",
+1891,
+1901
+],
+[
+"text",
+[
+"DRESULT LTServerDE::EndMessage(HMESSAGEWRITE hMessage)\n"
+]
+],
+[
+"copy",
+1903,
+1907
+],
+[
+"text",
+[
+"DRESULT LTServerDE::SendToClient(LMessage &msg, DBYTE msgID, HCLIENT hSendTo, DDWORD flags)\n"
+]
+],
+[
+"copy",
+1909,
+1910
+],
+[
+"text",
+[
+"    DLink *pCur;\n"
+]
+],
+[
+"copy",
+1912,
+1913
+],
+[
+"text",
+[
+"    MSGPACKET(&msg)->WriteType(msgID);\n",
+"    if(hSendTo)\n"
+]
+],
+[
+"copy",
+1919,
+1920
+],
+[
+"text",
+[
+"        sm_AddOrQueueClientMessage(m_pServerMgr, (Client*)hSendTo, SMSG_MESSAGE, MSGPACKET(&msg), flags);\n"
+]
+],
+[
+"copy",
+1921,
+1924
+],
+[
+"text",
+[
+"        for(pCur=m_pServerMgr->m_Clients.m_Head.m_pNext; pCur != &m_pServerMgr->m_Clients.m_Head; pCur=pCur->m_pNext)\n",
+"        {\n",
+"            sm_AddOrQueueClientMessage(m_pServerMgr, (Client*)pCur->m_pData, SMSG_MESSAGE, MSGPACKET(&msg), flags);\n",
+"        }\n"
+]
+],
+[
+"copy",
+1926,
+1931
+],
+[
+"text",
+[
+"DRESULT LTServerDE::SendToObject(LMessage &msg, DDWORD msgID, HOBJECT hSender, HOBJECT hSendTo, DDWORD flags)\n"
+]
+],
+[
+"copy",
+1933,
+1934
+],
+[
+"text",
+[
+"    if(!hSendTo)\n",
+"        RETURN_ERROR(2, ServerDE::SendToObject, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+1935,
+1936
+],
+[
+"text",
+[
+"    MSGPACKET(&msg)->m_ReadWritePos = 1;\n",
+"    MSGINFO(&msg)->m_MsgID = msgID;\n",
+"    hSendTo->sd->m_pClass->m_ObjectMessageFn(hSendTo->sd->m_pObject, hSender, msgID, &msg);\n"
+]
+],
+[
+"copy",
+1943,
+1946
+],
+[
+"text",
+[
+"DRESULT LTServerDE::SetObjectSFXMessage(HOBJECT hObject, LMessage &msg)\n"
+]
+],
+[
+"copy",
+1948,
+1949
+],
+[
+"text",
+[
+"    sm_SetObjectSpecialEffectMessage(m_pServerMgr, hObject, MSGPACKET(&msg));\n"
+]
+],
+[
+"copy",
+1955,
+1958
+],
+[
+"text",
+[
+"DRESULT LTServerDE::SendSFXMessage(LMessage &msg, DVector &pos, DDWORD flags)\n"
+]
+],
+[
+"copy",
+1960,
+1961
+],
+[
+"text",
+[
+"    sm_SendToVisibleClients(m_pServerMgr, SMSG_SFXMESSAGE, MSGPACKET(&msg), FALSE, &pos, flags);\n"
+]
+],
+[
+"copy",
+1967,
+1970
+],
+[
+"text",
+[
+"DRESULT LTServerDE::SendToServer(LMessage &msg, DDWORD msgID, HOBJECT hSender, DDWORD flags)\n"
+]
+],
+[
+"copy",
+1972,
+1973
+],
+[
+"text",
+[
+"    ServerShellDE *pShell;\n"
+]
+],
+[
+"copy",
+1978,
+1980
+],
+[
+"text",
+[
+"    if(pShell)\n"
+]
+],
+[
+"copy",
+1981,
+1982
+],
+[
+"text",
+[
+"        MSGPACKET(&msg)->m_ReadWritePos = 1;\n",
+"        pShell->OnObjectMessage(pShell, MSGINFO(&msg)->m_hSender->sd->m_pObject, MSGINFO(&msg)->m_MsgID, &msg);\n"
+]
+],
+[
+"copy",
+1984,
+1987
+],
+[
+"text",
+[
+"    RETURN_ERROR(2, ServerDE::SendToServer, LT_NOTINITIALIZED);\n"
+]
+],
+[
+"copy",
+1988,
+1991
+],
+[
+"copy",
+1994,
+1995
+],
+[
+"text",
+[
+"// ---------------------------------------------------------------------------------------------\n",
+"// Object lists.\n",
+"// ---------------------------------------------------------------------------------------------\n"
+]
+],
+[
+"copy",
+1995,
+1996
+],
+[
+"copy",
+2174,
+2178
+],
+[
+"copy",
+2181,
+2182
+],
+[
+"text",
+[
+"    while(pCur)\n"
+]
+],
+[
+"copy",
+2183,
+2192
+],
+[
+"copy",
+2193,
+2198
+],
+[
+"text",
+[
+"    pRet->m_pFirstLink = NULL;\n"
+]
+],
+[
+"copy",
+2199,
+2203
+],
+[
+"copy",
+2204,
+2216
+],
+[
+"copy",
+2217,
+2219
+],
+[
+"text",
+[
+"    ObjectLink **ppPrev, *pCur;\n",
+"\n",
+"    ppPrev = &pList->m_pFirstLink;\n"
+]
+],
+[
+"copy",
+2181,
+2182
+],
+[
+"text",
+[
+"    while(pCur)\n"
+]
+],
+[
+"copy",
+2222,
+2223
+],
+[
+"text",
+[
+"        if(pCur->m_hObject == hObj)\n"
+]
+],
+[
+"copy",
+2224,
+2226
+],
+[
+"text",
+[
+"            pList->m_nInList--;\n"
+]
+],
+[
+"copy",
+2228,
+2237
+],
+[
+"text",
+[
+"DRESULT si_GetModelFrameBox(HOBJECT hObj, DVector *pMin, DVector *pMax)\n"
+]
+],
+[
+"copy",
+2241,
+2242
+],
+[
+"text",
+[
+"    SIKeyFrame *pFrame;\n"
+]
+],
+[
+"copy",
+2244,
+2245
+],
+[
+"text",
+[
+"    if(hObj && hObj->m_ObjectType == OT_MODEL)\n"
+]
+],
+[
+"copy",
+2268,
+2269
+],
+[
+"text",
+[
+"        pFrame = SIMODEL(hObj)->m_pCurKeyFrame;\n",
+"        if(pFrame)\n",
+"        {\n",
+"            VEC_ADD(*pMin, pFrame->m_BoxMin, hObj->m_Pos);\n",
+"            VEC_ADD(*pMax, pFrame->m_BoxMax, hObj->m_Pos);\n",
+"            return LT_OK;\n"
+]
+],
+[
+"copy",
+2272,
+2274
+],
+[
+"text",
+[
+"        RETURN_ERROR(1, si_GetModelFrameBox, DE_ERROR);\n",
+"    }\n",
+"\n",
+"    RETURN_ERROR(1, ServerDE::GetModelFrameBox, DE_INVALIDPARAMS);\n",
+"}\n",
+"\n",
+"\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"// Save / load / session.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"DRESULT si_SaveObjects(char *pszSaveFileName, ObjectList *pList, DDWORD dwParam, DDWORD flags)\n"
+]
+],
+[
+"copy",
+2276,
+2277
+],
+[
+"text",
+[
+"    DStream *pStream;\n",
+"\n",
+"    pStream = streamsim_Open(pszSaveFileName, \"wb\");\n",
+"    if(!pStream)\n",
+"        RETURN_ERROR(2, ServerDE::SaveObjects, DE_ERROR);\n"
+]
+],
+[
+"copy",
+2280,
+2286
+],
+[
+"text",
+[
+"DRESULT si_RestoreObjects(char *pszRestoreFileName, DDWORD dwParam, DDWORD flags)\n"
+]
+],
+[
+"copy",
+2288,
+2289
+],
+[
+"text",
+[
+"    DStream *pStream;\n",
+"    DRESULT dResult;\n"
+]
+],
+[
+"copy",
+2292,
+2293
+],
+[
+"text",
+[
+"    pStream = streamsim_Open(pszRestoreFileName, \"rb\");\n",
+"    if(!pStream)\n",
+"        RETURN_ERROR(2, ServerDE::RestoreObjects, DE_ERROR);\n",
+"\n",
+"    dResult = sm_RestoreObjects(g_pServerMgr, pStream, dwParam, flags);\n"
+]
+],
+[
+"copy",
+2294,
+2295
+],
+[
+"text",
+[
+"    return dResult;\n"
+]
+],
+[
+"copy",
+2296,
+2298
+],
+[
+"text",
+[
+"DRESULT si_LoadWorld(char *pszWorldFileName, DDWORD flags)\n"
+]
+],
+[
+"copy",
+2300,
+2304
+],
+[
+"text",
+[
+"DRESULT si_RunWorld()\n"
+]
+],
+[
+"copy",
+2306,
+2310
+],
+[
+"text",
+[
+"DRESULT si_UpdateSessionName(const char *sName)\n"
+]
+],
+[
+"copy",
+2312,
+2313
+],
+[
+"text",
+[
+"    return g_pServerMgr->m_NetMgr.SetSessionName(sName);\n"
+]
+],
+[
+"copy",
+2314,
+2316
+],
+[
+"text",
+[
+"DRESULT si_GetSessionName(char *sName, DDWORD dwBufferSize)\n"
+]
+],
+[
+"copy",
+2318,
+2319
+],
+[
+"text",
+[
+"    if(!sName)\n",
+"        RETURN_ERROR(1, ServerDE::GetSessionName, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+2323,
+2327
+],
+[
+"text",
+[
+"DRESULT si_GetTcpIpAddress(char *sAddress, DDWORD dwBufferSize, D_WORD &hostPort)\n"
+]
+],
+[
+"copy",
+2329,
+2330
+],
+[
+"text",
+[
+"    if(!sAddress)\n",
+"        RETURN_ERROR(1, ServerDE::GetTcpIpAddress, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+2334,
+2338
+],
+[
+"text",
+[
+"DRESULT si_SendToServerApp(char *pMsg)\n"
+]
+],
+[
+"copy",
+2340,
+2341
+],
+[
+"text",
+[
+"    if(g_pServerMgr->m_pServerAppHandler)\n",
+"        return g_pServerMgr->m_pServerAppHandler->ShellMessageFn(pMsg);\n"
+]
+],
+[
+"copy",
+2343,
+2344
+],
+[
+"text",
+[
+"    return DE_NOTFOUND;\n"
+]
+],
+[
+"copy",
+2345,
+2347
+],
+[
+"text",
+[
+"\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"// The function table.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"static DRESULT si_GetGameInfo(void **ppData, DDWORD *pLen);\n",
+"static HCLASS si_GetClass(char *pName);\n",
+"static DRESULT si_GetStaticObject(HCLASS hClass, HOBJECT *obj);\n",
+"static HCLASS si_GetObjectClass(HOBJECT hObject);\n",
+"static DBOOL si_IsKindOf(HCLASS hClass, HCLASS hTest);\n",
+"static LPBASECLASS si_CreateObject(HCLASS hClass, ObjectCreateStruct *pStruct);\n",
+"static LPBASECLASS si_CreateObjectProps(HCLASS hClass, ObjectCreateStruct *pStruct, char *pszProps);\n",
+"static void si_RemoveObject(HOBJECT hObject);\n",
+"static float si_GetTime();\n",
+"static float si_GetFrameTime();\n",
+"static DDWORD si_GetServerFlags();\n",
+"static DDWORD si_SetServerFlags(DDWORD flags);\n",
+"static DRESULT si_CacheFile(DDWORD fileType, char *pFilename);\n",
+"static DRESULT si_GetNextPoly(HPOLY *hPoly);\n",
+"static int si_IntRandom(int min, int max);\n",
+"static float si_RandomScale(float scale);\n",
+"static void si_BPrint(char *pMsg, ...);\n",
+"static void si_CPrint(char *pMsg, ...);\n",
+"static DRESULT si_GetSkyDef(SkyDef *pDef);\n",
+"static DRESULT si_SetSkyDef(SkyDef *pDef);\n",
+"static DRESULT si_AddObjectToSky(HOBJECT hObj, DDWORD index);\n",
+"static DRESULT si_RemoveObjectFromSky(HOBJECT hObj);\n",
+"static HSTRING si_FormatString(int messageCode, ...);\n",
+"static HSTRING si_CopyString(HSTRING hString);\n",
+"static HSTRING si_CreateString(char *pString);\n",
+"static DBOOL si_CompareStrings(HSTRING hString1, HSTRING hString2);\n",
+"static DBOOL si_CompareStringsUpper(HSTRING hString1, HSTRING hString2);\n",
+"static char* si_GetStringData(HSTRING hString);\n",
+"static DRESULT si_GetPortalFlags(char *pPortalName, DDWORD *pFlags);\n",
+"static DRESULT si_SetPortalFlags(char *pPortalName, DDWORD flags);\n",
+"static DBOOL si_CastRay(IntersectQuery *pQuery, IntersectInfo *pInfo);\n",
+"static ObjectList* si_FindNamedObjects(char *pName);\n",
+"static ObjectList* si_FindObjectsTouchingSphere(DVector *pPosition, float radius);\n",
+"static ObjectList* si_FindObjectsTouchingCone(DVector *pPos, DVector *pDir, float angle, float dist);\n",
+"static DRESULT si_GetPropString(char *pPropName, char *pRet, int maxLen);\n",
+"static DRESULT si_GetPropVector(char *pPropName, DVector *pRet);\n",
+"static DRESULT si_GetPropReal(char *pPropName, float *pRet);\n",
+"static DRESULT si_GetPropFlags(char *pPropName, DDWORD *pRet);\n",
+"static DRESULT si_GetPropBool(char *pPropName, DBOOL *pRet);\n",
+"static DRESULT si_GetPropLongInt(char *pPropName, long *pRet);\n",
+"static DRESULT si_GetPropRotation(char *pPropName, DRotation *pRet);\n",
+"static DRESULT si_GetPropRotationEuler(char *pPropName, DVector *pAngles);\n",
+"static DRESULT si_GetPropGeneric(char *pPropName, GenericProp *pProp);\n",
+"static DRESULT si_DoesPropExist(char *pPropName, int *pPropType);\n",
+"static HOBJECT si_ObjectToHandle(LPBASECLASS pObject);\n",
+"static LPBASECLASS si_HandleToObject(HOBJECT hObject);\n",
+"static DRESULT si_AttachClient(HCLIENT hParent, HCLIENT hChild);\n",
+"static DRESULT si_DetachClient(HCLIENT hClient);\n",
+"static HCLIENT si_GetNextClient(HCLIENT hPrev);\n",
+"static HCLIENTREF si_GetNextClientRef(HCLIENTREF hRef);\n",
+"static DDWORD si_GetClientRefInfoFlags(HCLIENTREF hClient);\n",
+"static DBOOL si_GetClientRefName(HCLIENTREF hClient, char *pName, int maxLen);\n",
+"static HOBJECT si_GetClientRefObject(HCLIENTREF hClient);\n",
+"static DDWORD si_GetClientID(HCLIENT hClient);\n",
+"static DBOOL si_GetClientName(HCLIENT hClient, char *pName, int maxLen);\n",
+"static void si_SetClientInfoFlags(HCLIENT hClient, DDWORD dwClientFlags);\n",
+"static DDWORD si_GetClientInfoFlags(HCLIENT hClient);\n",
+"static void si_SetClientUserData(HCLIENT hClient, void *pData);\n",
+"static void* si_GetClientUserData(HCLIENT hClient);\n",
+"static void si_KickClient(HCLIENT hClient);\n",
+"static DRESULT si_SetClientViewPos(HCLIENT hClient, DVector *pPos);\n",
+"static void si_RunGameConString(char *pString);\n",
+"static void si_SetGameConVar(char *pName, char *pVal);\n",
+"static HCONVAR si_GetGameConVar(char *pName);\n",
+"static float si_GetVarValueFloat(HCONVAR hVar);\n",
+"static char* si_GetVarValueString(HCONVAR hVar);\n",
+"static DBOOL si_IsCommandOn(HCLIENT hClient, int command);\n",
+"static DRESULT si_GetLastCollision(CollisionInfo *pInfo);\n",
+"static void si_SetupRotationAroundPoint(DMatrix *pMat, DRotation *pRot, DVector *pPoint);\n",
+"static DRESULT si_PlaySound(PlaySoundInfo *pPlaySoundInfo);\n",
+"static DRESULT si_GetSoundDuration(HSOUNDDE hSound, DFLOAT *fDuration);\n",
+"static DRESULT si_IsSoundDone(HSOUNDDE hSound, DBOOL *bDone);\n",
+"static DRESULT si_KillSound(HSOUNDDE hSound);\n",
+"static DRESULT si_CreateInterObjectLink(HOBJECT hOwner, HOBJECT hLinked);\n",
+"static void si_BreakInterObjectLink(HOBJECT hOwner, HOBJECT hLinked);\n",
+"static DRESULT si_CreateAttachment(HOBJECT hParent, HOBJECT hChild, char *pNodeName, DVector *pOffset,\n",
+"    DRotation *pRotationOffset, HATTACHMENT *pAttachment);\n",
+"static DRESULT si_RemoveAttachment(HATTACHMENT hAttachment);\n",
+"static DRESULT si_FindAttachment(HOBJECT hParent, HOBJECT hChild, HATTACHMENT *hAttachment);\n",
+"static DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *pChildNodeName, DVector *pPos,\n",
+"    DRotation *pRot);\n",
+"static DBOOL si_GetObjectColor(HOBJECT hObject, float *r, float *g, float *b, float *a);\n",
+"static DBOOL si_SetObjectColor(HOBJECT hObject, float r, float g, float b, float a);\n",
+"static DDWORD si_GetObjectUserFlags(HOBJECT hObj);\n",
+"static DRESULT si_SetObjectUserFlags(HOBJECT hObj, DDWORD flags);\n",
+"static HOBJECT si_GetNextObject(HOBJECT hObj);\n",
+"static HOBJECT si_GetNextInactiveObject(HOBJECT hObj);\n",
+"static char* si_GetObjectName(HOBJECT hObject);\n",
+"static void si_SetNextUpdate(HOBJECT hObj, DFLOAT nextUpdate);\n",
+"static void si_SetDeactivationTime(HOBJECT hObj, DFLOAT fDeactivationTime);\n",
+"static void si_PingObjects(HOBJECT hObj);\n",
+"static void si_GetObjectPos(HOBJECT hObj, DVector *pos);\n",
+"static void si_SetObjectPos(HOBJECT hObj, DVector *pos);\n",
+"static void si_ScaleObject(HOBJECT hObj, DVector *pNewScale);\n",
+"static DRESULT si_GetObjectScale(HOBJECT hObj, DVector *pScale);\n",
+"static DRESULT si_TeleportObject(HOBJECT hObj, DVector *pNewPos);\n",
+"static DRESULT si_GetObjectRotation(HOBJECT hObj, DRotation *pRotation);\n",
+"static DRESULT si_SetObjectRotation(HOBJECT hObj, DRotation *pRotation);\n",
+"static DRESULT si_RotateObject(HOBJECT hObj, DRotation *pRotation);\n",
+"static void si_TiltToPlane(HOBJECT hObj, DVector *pNormal);\n",
+"static DDWORD si_GetObjectFlags(HOBJECT hObj);\n",
+"static void si_SetObjectFlags(HOBJECT hObj, DDWORD flags);\n",
+"static void si_SetObjectState(HOBJECT hObj, int state);\n",
+"static int si_GetObjectState(HOBJECT hObj);\n",
+"static void si_SetBlockingPriority(HOBJECT hObj, DBYTE pri);\n",
+"static DBYTE si_GetBlockingPriority(HOBJECT hObj);\n",
+"static DRESULT si_ClipSprite(HOBJECT hObj, HPOLY hPoly);\n",
+"static void si_GetLightColor(HOBJECT hObj, float *r, float *g, float *b);\n",
+"static void si_SetLightColor(HOBJECT hObj, float r, float g, float b);\n",
+"static float si_GetLightRadius(HOBJECT hObj);\n",
+"static void si_SetLightRadius(HOBJECT hObj, float radius);\n",
+"static DRESULT si_GetModelCommandString(HOBJECT hObj, char *pStr, DDWORD maxLen);\n",
+"static DRESULT si_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bHidden);\n",
+"static void si_SetModelAnimation(HOBJECT hObj, HMODELANIM hAnim);\n",
+"static HMODELANIM si_GetModelAnimation(HOBJECT hObj);\n",
+"static DRESULT si_ResetModelAnimation(HOBJECT hObj);\n",
+"static DDWORD si_GetModelPlaybackState(HOBJECT hObj);\n",
+"static void si_SetModelLooping(HOBJECT hObj, DBOOL bLoop);\n",
+"static DBOOL si_GetModelLooping(HOBJECT hObj);\n",
+"static DBOOL si_GetModelFilenames(HOBJECT hObj, char *pFilename, int fileBufLen, char *pSkinName, int skinBufLen);\n",
+"static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName);\n",
+"static int si_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);\n",
+"static DBOOL si_GetContainerCode(HOBJECT hObj, D_WORD *pCode);\n",
+"static DDWORD si_GetObjectContainers(HOBJECT hObj, HOBJECT *pContainerList, DDWORD *pFlagList, DDWORD maxListSize);\n",
+"static DDWORD si_GetContainedObjects(HOBJECT hContainer, HOBJECT *pObjectList, DDWORD *pFlagList, DDWORD maxListSize);\n",
+"static DDWORD si_GetPointContainers(DVector *pPoint, HOBJECT *pList, DDWORD maxListSize);\n",
+"static FileEntry* si_GetFileList(char *pDirName);\n",
+"\n",
+"void si_SetupServerDE(ServerDE *pServerDE)\n"
+]
+],
+[
+"copy",
+2349,
+2350
+],
+[
+"text",
+[
+"    pServerDE->GetGameInfo = si_GetGameInfo;\n",
+"    pServerDE->GetClass = si_GetClass;\n",
+"    pServerDE->GetStaticObject = si_GetStaticObject;\n",
+"    pServerDE->GetObjectClass = si_GetObjectClass;\n",
+"    pServerDE->IsKindOf = si_IsKindOf;\n",
+"    pServerDE->CreateObject = si_CreateObject;\n",
+"    pServerDE->CreateObjectProps = si_CreateObjectProps;\n",
+"    pServerDE->RemoveObject = si_RemoveObject;\n",
+"    pServerDE->GetTime = si_GetTime;\n",
+"    pServerDE->GetFrameTime = si_GetFrameTime;\n",
+"    pServerDE->GetServerFlags = si_GetServerFlags;\n",
+"    pServerDE->SetServerFlags = si_SetServerFlags;\n",
+"    pServerDE->CacheFile = si_CacheFile;\n",
+"    pServerDE->GetNextPoly = si_GetNextPoly;\n",
+"    pServerDE->StartCounter = ic_StartCounter;\n",
+"    pServerDE->EndCounter = ic_EndCounter;\n",
+"    pServerDE->Random = ic_Random;\n",
+"    pServerDE->IntRandom = si_IntRandom;\n",
+"    pServerDE->RandomScale = si_RandomScale;\n",
+"    pServerDE->BPrint = si_BPrint;\n",
+"    pServerDE->CPrint = si_CPrint;\n",
+"    pServerDE->DebugOut = DebugOut;\n",
+"    pServerDE->GetSkyDef = si_GetSkyDef;\n",
+"    pServerDE->SetSkyDef = si_SetSkyDef;\n",
+"    pServerDE->AddObjectToSky = si_AddObjectToSky;\n",
+"    pServerDE->RemoveObjectFromSky = si_RemoveObjectFromSky;\n",
+"    pServerDE->FormatString = si_FormatString;\n",
+"    pServerDE->CopyString = si_CopyString;\n",
+"    pServerDE->CreateString = si_CreateString;\n",
+"    pServerDE->FreeString = ic_FreeString;\n",
+"    pServerDE->CompareStrings = si_CompareStrings;\n",
+"    pServerDE->CompareStringsUpper = si_CompareStringsUpper;\n",
+"    pServerDE->GetStringData = si_GetStringData;\n",
+"    pServerDE->GetPortalFlags = si_GetPortalFlags;\n",
+"    pServerDE->SetPortalFlags = si_SetPortalFlags;\n",
+"    pServerDE->IntersectSegment = ServerIntersectSegment;\n",
+"    pServerDE->CastRay = si_CastRay;\n",
+"    pServerDE->GetPointShade = si_GetPointShade;\n",
+"    pServerDE->FindNamedObjects = si_FindNamedObjects;\n",
+"    pServerDE->FindObjectsTouchingSphere = si_FindObjectsTouchingSphere;\n",
+"    pServerDE->FindObjectsTouchingCone = si_FindObjectsTouchingCone;\n",
+"    pServerDE->RelinquishList = si_RelinquishList;\n",
+"    pServerDE->ObjectToHandle = si_ObjectToHandle;\n",
+"    pServerDE->HandleToObject = si_HandleToObject;\n",
+"    pServerDE->CreateObjectList = si_CreateObjectList;\n",
+"    pServerDE->AddObjectToList = si_AddObjectToList;\n",
+"    pServerDE->RemoveObjectFromList = si_RemoveObjectFromList;\n",
+"    pServerDE->GetPropString = si_GetPropString;\n",
+"    pServerDE->GetPropVector = si_GetPropVector;\n",
+"    pServerDE->GetPropColor = si_GetPropVector;\n",
+"    pServerDE->GetPropReal = si_GetPropReal;\n",
+"    pServerDE->GetPropFlags = si_GetPropFlags;\n",
+"    pServerDE->GetPropBool = si_GetPropBool;\n",
+"    pServerDE->GetPropLongInt = si_GetPropLongInt;\n",
+"    pServerDE->GetPropRotation = si_GetPropRotation;\n",
+"    pServerDE->GetPropRotationEuler = si_GetPropRotationEuler;\n",
+"    pServerDE->GetPropGeneric = si_GetPropGeneric;\n",
+"    pServerDE->DoesPropExist = si_DoesPropExist;\n",
+"    pServerDE->AttachClient = si_AttachClient;\n",
+"    pServerDE->DetachClient = si_DetachClient;\n",
+"    pServerDE->GetNextClient = si_GetNextClient;\n",
+"    pServerDE->GetNextClientRef = si_GetNextClientRef;\n",
+"    pServerDE->GetClientRefInfoFlags = si_GetClientRefInfoFlags;\n",
+"    pServerDE->GetClientRefName = si_GetClientRefName;\n",
+"    pServerDE->GetClientRefObject = si_GetClientRefObject;\n",
+"    pServerDE->GetClientID = si_GetClientID;\n",
+"    pServerDE->GetClientName = si_GetClientName;\n",
+"    pServerDE->SetClientInfoFlags = si_SetClientInfoFlags;\n",
+"    pServerDE->GetClientInfoFlags = si_GetClientInfoFlags;\n",
+"    pServerDE->SetClientUserData = si_SetClientUserData;\n",
+"    pServerDE->GetClientUserData = si_GetClientUserData;\n",
+"    pServerDE->KickClient = si_KickClient;\n",
+"    pServerDE->SetClientViewPos = si_SetClientViewPos;\n",
+"    pServerDE->RunGameConString = si_RunGameConString;\n",
+"    pServerDE->SetGameConVar = si_SetGameConVar;\n",
+"    pServerDE->GetGameConVar = si_GetGameConVar;\n",
+"    pServerDE->GetVarValueFloat = si_GetVarValueFloat;\n",
+"    pServerDE->GetVarValueString = si_GetVarValueString;\n",
+"    pServerDE->IsCommandOn = si_IsCommandOn;\n",
+"    pServerDE->GetRotationVectorsFromMatrix = ic_GetRotationVectorsFromMatrix;\n",
+"    pServerDE->UpperStrcmp = (DBOOL (*)(char*, char*))ic_UpperStrcmp;\n",
+"    pServerDE->RotateAroundAxis = ic_RotateAroundAxis;\n",
+"    pServerDE->EulerRotateX = ic_EulerRotateX;\n",
+"    pServerDE->EulerRotateY = ic_EulerRotateY;\n",
+"    pServerDE->EulerRotateZ = ic_EulerRotateZ;\n",
+"    pServerDE->AlignRotation = ic_AlignRotation;\n",
+"    pServerDE->InterpolateRotation = (DRESULT (*)(DRotation*, DRotation*, DRotation*, float))ic_InterpolateRotation;\n",
+"    pServerDE->GetLastCollision = si_GetLastCollision;\n",
+"    pServerDE->SetupTransformationMatrix = ic_SetupTransformationMatrix;\n",
+"    pServerDE->SetupTranslationMatrix = ic_SetupTranslationMatrix;\n",
+"    pServerDE->SetupRotationMatrix = ic_SetupRotationMatrix;\n",
+"    pServerDE->SetupTranslationFromMatrix = ic_SetupTranslationFromMatrix;\n",
+"    pServerDE->SetupRotationFromMatrix = ic_SetupRotationFromMatrix;\n",
+"    pServerDE->SetupRotationAroundPoint = si_SetupRotationAroundPoint;\n",
+"    pServerDE->PlaySound = si_PlaySound;\n",
+"    pServerDE->IsSoundDone = si_IsSoundDone;\n",
+"    pServerDE->GetSoundDuration = si_GetSoundDuration;\n",
+"    pServerDE->KillSound = si_KillSound;\n",
+"    pServerDE->CreateInterObjectLink = si_CreateInterObjectLink;\n",
+"    pServerDE->BreakInterObjectLink = si_BreakInterObjectLink;\n",
+"    pServerDE->CreateAttachment = si_CreateAttachment;\n",
+"    pServerDE->RemoveAttachment = si_RemoveAttachment;\n",
+"    pServerDE->FindAttachment = si_FindAttachment;\n",
+"    pServerDE->GetObjectColor = si_GetObjectColor;\n",
+"    pServerDE->SetObjectColor = si_SetObjectColor;\n",
+"    pServerDE->GetObjectUserFlags = si_GetObjectUserFlags;\n",
+"    pServerDE->SetObjectUserFlags = si_SetObjectUserFlags;\n",
+"    pServerDE->GetNextObject = si_GetNextObject;\n",
+"    pServerDE->GetNextInactiveObject = si_GetNextInactiveObject;\n",
+"    pServerDE->GetObjectName = si_GetObjectName;\n",
+"    pServerDE->SetNextUpdate = si_SetNextUpdate;\n",
+"    pServerDE->SetDeactivationTime = si_SetDeactivationTime;\n",
+"    pServerDE->PingObjects = si_PingObjects;\n",
+"    pServerDE->GetObjectPos = si_GetObjectPos;\n",
+"    pServerDE->SetObjectPos = si_SetObjectPos;\n",
+"    pServerDE->ScaleObject = si_ScaleObject;\n",
+"    pServerDE->GetObjectScale = si_GetObjectScale;\n",
+"    pServerDE->TeleportObject = si_TeleportObject;\n",
+"    pServerDE->GetObjectRotation = si_GetObjectRotation;\n",
+"    pServerDE->SetObjectRotation = si_SetObjectRotation;\n",
+"    pServerDE->RotateObject = si_RotateObject;\n",
+"    pServerDE->GetBlockingPriority = si_GetBlockingPriority;\n",
+"    pServerDE->SetBlockingPriority = si_SetBlockingPriority;\n",
+"    pServerDE->ClipSprite = si_ClipSprite;\n",
+"    pServerDE->TiltToPlane = si_TiltToPlane;\n",
+"    pServerDE->GetObjectFlags = si_GetObjectFlags;\n",
+"    pServerDE->SetObjectFlags = si_SetObjectFlags;\n",
+"    pServerDE->GetObjectState = si_GetObjectState;\n",
+"    pServerDE->SetObjectState = si_SetObjectState;\n",
+"    pServerDE->GetLightColor = si_GetLightColor;\n",
+"    pServerDE->SetLightColor = si_SetLightColor;\n",
+"    pServerDE->GetLightRadius = si_GetLightRadius;\n",
+"    pServerDE->SetLightRadius = si_SetLightRadius;\n",
+"    pServerDE->GetNextModelNode = ic_GetNextModelNode;\n",
+"    pServerDE->GetModelNodeName = ic_GetModelNodeName;\n",
+"    pServerDE->GetModelCommandString = si_GetModelCommandString;\n",
+"    pServerDE->GetModelNodeHideStatus = ic_GetModelNodeHideStatus;\n",
+"    pServerDE->SetModelNodeHideStatus = si_SetModelNodeHideStatus;\n",
+"    pServerDE->GetModelNodeTransform = (DBOOL (*)(HOBJECT, char*, DVector*, DRotation*))ic_GetModelNodeTransform;\n",
+"    pServerDE->GetAttachedModelNodeTransform = si_GetAttachedModelNodeTransform;\n",
+"    pServerDE->GetAnimIndex = ic_GetAnimIndex;\n",
+"    pServerDE->SetModelAnimation = si_SetModelAnimation;\n",
+"    pServerDE->GetModelAnimation = si_GetModelAnimation;\n",
+"    pServerDE->ResetModelAnimation = si_ResetModelAnimation;\n",
+"    pServerDE->GetModelPlaybackState = si_GetModelPlaybackState;\n",
+"    pServerDE->SetModelLooping = si_SetModelLooping;\n",
+"    pServerDE->GetModelLooping = si_GetModelLooping;\n",
+"    pServerDE->GetModelFilenames = si_GetModelFilenames;\n",
+"    pServerDE->SetModelFilenames = si_SetObjectFilenames;\n",
+"    pServerDE->SetObjectFilenames = si_SetObjectFilenames;\n",
+"    pServerDE->GetModelFrameBox = si_GetModelFrameBox;\n",
+"    pServerDE->Parse = si_Parse;\n",
+"    pServerDE->GetContainerCode = si_GetContainerCode;\n",
+"    pServerDE->GetObjectContainers = si_GetObjectContainers;\n",
+"    pServerDE->GetContainedObjects = si_GetContainedObjects;\n",
+"    pServerDE->GetPointContainers = si_GetPointContainers;\n",
+"    pServerDE->SaveObjects = si_SaveObjects;\n",
+"    pServerDE->RestoreObjects = si_RestoreObjects;\n",
+"    pServerDE->LoadWorld = si_LoadWorld;\n",
+"    pServerDE->RunWorld = si_RunWorld;\n",
+"    pServerDE->UpdateSessionName = si_UpdateSessionName;\n",
+"    pServerDE->GetSessionName = si_GetSessionName;\n",
+"    pServerDE->SendToServerApp = si_SendToServerApp;\n",
+"    pServerDE->GetTcpIpAddress = si_GetTcpIpAddress;\n",
+"    pServerDE->GetFileList = si_GetFileList;\n",
+"    pServerDE->FreeFileList = ic_FreeFileList;\n"
+]
+],
+[
+"copy",
+2354,
+2356
+],
+[
+"copy",
+2480,
+2481
+],
+[
+"text",
+[
+"// ---------------------------------------------------------------------------------------------\n",
+"// Classes and objects.\n",
+"// ---------------------------------------------------------------------------------------------\n"
+]
+],
+[
+"copy",
+2618,
+2619
+],
+[
+"text",
+[
+"static DRESULT si_GetGameInfo(void **ppData, DDWORD *pLen)\n"
+]
+],
+[
+"copy",
+2645,
+2651
+],
+[
+"text",
+[
+"static HCLASS si_GetClass(char *pName)\n"
+]
+],
+[
+"copy",
+2653,
+2654
+],
+[
+"text",
+[
+"    HHASHELEMENT hElement;\n",
+"\n",
+"    hElement = hs_FindElement(g_pServerMgr->m_ClassMgr.m_hClassNameHash, pName, strlen(pName));\n",
+"    if(hElement)\n"
+]
+],
+[
+"copy",
+2657,
+2658
+],
+[
+"text",
+[
+"\n",
+"    return NULL;\n"
+]
+],
+[
+"copy",
+2660,
+2662
+],
+[
+"text",
+[
+"static DRESULT si_GetStaticObject(HCLASS hClass, HOBJECT *obj)\n"
+]
+],
+[
+"copy",
+2664,
+2665
+],
+[
+"text",
+[
+"    CClassData *pClassData;\n"
+]
+],
+[
+"copy",
+2666,
+2667
+],
+[
+"text",
+[
+"    *obj = NULL;\n",
+"    pClassData = (CClassData*)hClass;\n",
+"    if(!pClassData)\n",
+"        RETURN_ERROR(1, ServerDE::GetStaticObject, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+2671,
+2672
+],
+[
+"text",
+[
+"    if(pClassData->m_pStaticObject)\n"
+]
+],
+[
+"copy",
+2674,
+2678
+],
+[
+"text",
+[
+"\n",
+"    RETURN_ERROR(1, ServerDE::GetStaticObject, DE_ERROR);\n"
+]
+],
+[
+"copy",
+2682,
+2684
+],
+[
+"text",
+[
+"static HCLASS si_GetObjectClass(HOBJECT hObject)\n"
+]
+],
+[
+"copy",
+2686,
+2687
+],
+[
+"text",
+[
+"    if(!hObject)\n",
+"        RETURN_ERROR(1, ServerDE::GetObjectClass, DNULL);\n"
+]
+],
+[
+"copy",
+2691,
+2695
+],
+[
+"text",
+[
+"static DBOOL si_IsKindOf(HCLASS hClass, HCLASS hTest)\n"
+]
+],
+[
+"copy",
+2697,
+2698
+],
+[
+"text",
+[
+"    ClassDef *pClass;\n"
+]
+],
+[
+"copy",
+2700,
+2701
+],
+[
+"text",
+[
+"    if(!hClass || !hTest)\n",
+"        return FALSE;\n"
+]
+],
+[
+"copy",
+2703,
+2704
+],
+[
+"text",
+[
+"    pClass = ((CClassData*)hClass)->m_pClass;\n",
+"    while(pClass)\n"
+]
+],
+[
+"copy",
+2706,
+2707
+],
+[
+"text",
+[
+"        if(pClass == ((CClassData*)hTest)->m_pClass)\n",
+"            return TRUE;\n"
+]
+],
+[
+"copy",
+2709,
+2710
+],
+[
+"text",
+[
+"        pClass = pClass->m_ParentClass;\n"
+]
+],
+[
+"copy",
+2711,
+2713
+],
+[
+"text",
+[
+"    return FALSE;\n"
+]
+],
+[
+"copy",
+2714,
+2716
+],
+[
+"text",
+[
+"static DRESULT si_GetPortalFlags(char *pPortalName, DDWORD *pFlags)\n"
+]
+],
+[
+"copy",
+2718,
+2719
+],
+[
+"text",
+[
+"    WorldPortal_t *pPortal;\n"
+]
+],
+[
+"copy",
+2720,
+2721
+],
+[
+"text",
+[
+"    if(!g_pServerMgr->m_pWorld)\n",
+"        RETURN_ERROR(1, ServerDE::GetPortalFlags, DE_NOTINWORLD);\n",
+"\n",
+"    pPortal = w_FindPortal(g_pServerMgr->m_pWorld->m_pWorldBsp, pPortalName);\n",
+"    if(!pPortal)\n",
+"        RETURN_ERROR(1, ServerDE::GetPortalFlags, DE_NOTFOUND);\n"
+]
+],
+[
+"copy",
+2726,
+2731
+],
+[
+"text",
+[
+"static DRESULT si_SetPortalFlags(char *pPortalName, DDWORD flags)\n"
+]
+],
+[
+"copy",
+2733,
+2737
+],
+[
+"text",
+[
+"static DBOOL si_CastRay(IntersectQuery *pQuery, IntersectInfo *pInfo)\n"
+]
+],
+[
+"copy",
+2739,
+2740
+],
+[
+"text",
+[
+"    float mag;\n"
+]
+],
+[
+"copy",
+2743,
+2744
+],
+[
+"text",
+[
+"    mag = VEC_MAG(pQuery->m_Direction);\n",
+"    if(mag < 0.00001f)\n",
+"        return FALSE;\n"
+]
+],
+[
+"copy",
+2748,
+2749
+],
+[
+"text",
+[
+"    mag = 10000.0f / mag;\n",
+"    VEC_ADDSCALED(pQuery->m_To, pQuery->m_From, pQuery->m_Direction, mag);\n"
+]
+],
+[
+"copy",
+2749,
+2752
+],
+[
+"text",
+[
+"static ObjectList* si_FindNamedObjects(char *pName)\n"
+]
+],
+[
+"copy",
+2755,
+2756
+],
+[
+"text",
+[
+"    ObjectList *pList;\n",
+"    ObjectLink *pLink;\n",
+"    HHASHELEMENT hElement;\n",
+"    DObject *pObj;\n",
+"    DDWORD nameLen;\n"
+]
+],
+[
+"copy",
+2757,
+2758
+],
+[
+"text",
+[
+"    pList = (ObjectList*)sb_Allocate(&g_pServerMgr->m_ObjectListBank);\n",
+"    pList->m_nInList = 0;\n",
+"    pList->m_pFirstLink = NULL;\n"
+]
+],
+[
+"copy",
+2761,
+2762
+],
+[
+"text",
+[
+"    nameLen = strlen(pName) + 1;\n",
+"    hElement = hs_FindElement(g_pServerMgr->m_hNameTable, pName, nameLen);\n",
+"    while(hElement)\n",
+"    {\n",
+"        pObj = (DObject*)hs_GetElementUserData(hElement);\n",
+"        if(!(pObj->m_InternalFlags & IFLAG_OBJECTGOINGAWAY))\n",
+"        {\n"
+]
+],
+[
+"copy",
+2208,
+2209
+],
+[
+"text",
+[
+"            pLink->m_hObject = pObj;\n"
+]
+],
+[
+"copy",
+2209,
+2211
+],
+[
+"text",
+[
+"            pList->m_nInList++;\n"
+]
+],
+[
+"copy",
+2783,
+2785
+],
+[
+"text",
+[
+"        hElement = hs_FindNextElement(g_pServerMgr->m_hNameTable, hElement, pName, nameLen);\n",
+"    }\n"
+]
+],
+[
+"copy",
+2786,
+2787
+],
+[
+"text",
+[
+"    return pList;\n",
+"}\n",
+"\n",
+"\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"// Sphere and cone searches through the world's fast-node tree.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"static void si_RecurseAndFindObjectsInSphere(FastNode_t *pNode)\n"
+]
+],
+[
+"copy",
+2789,
+2790
+],
+[
+"text",
+[
+"    FastNode_t *nodeStack[600];\n",
+"    FastNode_t **pStackPos;\n",
+"    DVector vTo;\n",
+"    DLink *pCur;\n",
+"    DObject *pObj;\n",
+"    ObjectLink *pLink;\n",
+"    float dist;\n",
+"\n",
+"    pStackPos = nodeStack;\n",
+"    for(;;)\n"
+]
+],
+[
+"copy",
+2792,
+2793
+],
+[
+"text",
+[
+"        if(pNode->m_pNode->m_Flags & 3)\n",
+"        {\n",
+"            if(pStackPos == nodeStack)\n",
+"                return;\n",
+"\n",
+"            pStackPos--;\n",
+"            pNode = *pStackPos;\n",
+"            continue;\n",
+"        }\n",
+"\n",
+"        for(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=pCur->m_pNext)\n",
+"        {\n",
+"            pObj = (DObject*)pCur->m_pData;\n",
+"            if(!pObj->sd)\n",
+"                break;\n",
+"\n",
+"            VEC_SUB(vTo, pObj->m_Pos, *s_pSpherePos);\n",
+"            if(VEC_MAGSQR(vTo) < pObj->m_Radius*s_SphereDiameter + pObj->m_Unk_64 + s_SphereRadiusSqr)\n",
+"            {\n"
+]
+],
+[
+"copy",
+2208,
+2209
+],
+[
+"text",
+[
+"                pLink->m_hObject = pObj;\n",
+"                pLink->m_pNext = s_pFindList->m_pFirstLink;\n",
+"                s_pFindList->m_pFirstLink = pLink;\n",
+"                s_pFindList->m_nInList++;\n",
+"            }\n",
+"        }\n",
+"\n",
+"        dist = DIST_TO_PLANE(*s_pSpherePos, *pNode->m_pNode->m_pPlane);\n",
+"        if(dist < -s_SphereRadius)\n"
+]
+],
+[
+"copy",
+2070,
+2072
+],
+[
+"text",
+[
+"        }\n",
+"        else if(dist > s_SphereRadius)\n"
+]
+],
+[
+"copy",
+2064,
+2066
+],
+[
+"text",
+[
+"        }\n",
+"        else\n",
+"        {\n",
+"            *pStackPos = pNode->m_Sides[0];\n",
+"            pStackPos++;\n"
+]
+],
+[
+"copy",
+2104,
+2107
+],
+[
+"text",
+[
+"}\n",
+"\n",
+"static ObjectList* si_FindObjectsTouchingSphere(DVector *pPosition, float radius)\n",
+"{\n",
+"    Counter cnt;\n",
+"\n",
+"    s_pFindList = (ObjectList*)sb_Allocate(&g_pServerMgr->m_ObjectListBank);\n",
+"    s_pFindList->m_nInList = 0;\n",
+"    s_pFindList->m_pFirstLink = NULL;\n",
+"\n",
+"    s_SphereRadiusSqr = radius * radius;\n",
+"    s_pSpherePos = pPosition;\n",
+"    s_SphereRadius = radius;\n",
+"    s_SphereDiameter = radius + radius;\n",
+"\n",
+"    cnt_StartCounter(&cnt);\n",
+"    si_RecurseAndFindObjectsInSphere(SIWORLD(g_pServerMgr->m_pWorld)->m_pWorldBsp->m_FastRoot);\n",
+"    g_SphereFindTicks += cnt_EndCounter(&cnt);\n",
+"    g_SphereFindCount += s_pFindList->m_nInList;\n",
+"\n",
+"    return s_pFindList;\n",
+"}\n",
+"\n",
+"inline BOOL si_AnyPointsOnFrontside(DVector *pPoints, int nPoints, DPlane *pPlane)\n",
+"{\n",
+"    float dot;\n",
+"\n",
+"    while(nPoints--)\n",
+"    {\n",
+"        dot = VEC_DOT(*pPoints, pPlane->m_Normal) - pPlane->m_Dist;\n",
+"        if(dot > 0.0f)\n",
+"            return TRUE;\n",
+"\n",
+"        pPoints++;\n",
+"    }\n",
+"\n",
+"    return FALSE;\n",
+"}\n",
+"\n",
+"// TU context: the plane layout these tests read (OURS; see recon/engine/LOG.md).\n",
+"LT1_CHECKOFFSET(DPlane, m_Dist, 0xc)\n",
+"LT1_CHECKSIZE(DPlane, 0x10)\n",
+"\n",
+"inline BOOL si_AnyPointsOnBackside(DVector *pPoints, int nPoints, DPlane *pPlane)\n",
+"{\n",
+"    float dot;\n",
+"\n",
+"    while(nPoints--)\n",
+"    {\n",
+"        dot = VEC_DOT(*pPoints, pPlane->m_Normal) - pPlane->m_Dist;\n",
+"        if(dot < 0.0f)\n",
+"            return TRUE;\n",
+"\n",
+"        pPoints++;\n",
+"    }\n",
+"\n",
+"    return FALSE;\n",
+"}\n",
+"\n",
+"static void si_RecurseAndFindObjectsInCone(FastNode_t *pNode)\n",
+"{\n",
+"    DVector vTo;\n",
+"    DLink *pCur;\n",
+"    DObject *pObj;\n",
+"    ObjectLink *pLink;\n",
+"    DPlane *pPlane;\n",
+"    float dist;\n",
+"\n",
+"    while(!(pNode->m_pNode->m_Flags & 3))\n",
+"    {\n",
+"        for(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=pCur->m_pNext)\n",
+"        {\n",
+"            pObj = (DObject*)pCur->m_pData;\n",
+"            if(!pObj->sd)\n",
+"                break;\n",
+"\n",
+"            VEC_SUB(vTo, pObj->m_Pos, s_ConeCenter);\n",
+"            if(VEC_MAGSQR(vTo) < pObj->m_Radius*s_ConeDiameter + pObj->m_Unk_64 + s_ConeRadius)\n",
+"            {\n"
+]
+],
+[
+"copy",
+2208,
+2209
+],
+[
+"text",
+[
+"                pLink->m_hObject = pObj;\n",
+"                pLink->m_pNext = s_pFindList->m_pFirstLink;\n",
+"                s_pFindList->m_pFirstLink = pLink;\n",
+"                s_pFindList->m_nInList++;\n",
+"            }\n",
+"        }\n",
+"\n",
+"        pPlane = pNode->m_pNode->m_pPlane;\n",
+"                if(DIST_TO_PLANE(s_ConeCenter, *pPlane) < -s_ConeRadius)\n",
+"        {\n",
+"            if(-VEC_DOT(s_ConeDir, pPlane->m_Normal) > s_ConeCos &&\n",
+"                si_AnyPointsOnBackside(s_ConePoints, 5, pPlane))\n"
+]
+],
+[
+"copy",
+2070,
+2072
+],
+[
+"text",
+[
+"            }\n",
+"            else\n",
+"            {\n",
+"                return;\n",
+"            }\n",
+"        }\n",
+"        else\n",
+"        {\n",
+"            if(DIST_TO_PLANE(s_ConeCenter, *pPlane) <= s_ConeRadius)\n",
+"            {\n",
+"                if(-VEC_DOT(s_ConeDir, pPlane->m_Normal) > s_ConeCos &&\n",
+"                    si_AnyPointsOnBackside(s_ConePoints, 5, pPlane))\n",
+"                {\n",
+"                    si_RecurseAndFindObjectsInCone(pNode->m_Sides[0]);\n",
+"                }\n",
+"            }\n",
+"\n",
+"            if(VEC_DOT(s_ConeDir, pPlane->m_Normal) > s_ConeCos &&\n",
+"                si_AnyPointsOnFrontside(s_ConePoints, 5, pPlane))\n"
+]
+],
+[
+"copy",
+2064,
+2066
+],
+[
+"text",
+[
+"            }\n",
+"            else\n",
+"            {\n",
+"                return;\n",
+"            }\n",
+"        }\n",
+"    }\n",
+"}\n",
+"\n",
+"static ObjectList* si_FindObjectsTouchingCone(DVector *pPos, DVector *pDir, float angle, float dist)\n",
+"{\n",
+"    DVector vSum, vB, vA, vEnd, vUp, vForward, vNewUp, vRight;\n",
+"    float fRadius, distSqr;\n",
+"    int i;\n",
+"\n",
+"    s_pFindList = (ObjectList*)sb_Allocate(&g_pServerMgr->m_ObjectListBank);\n",
+"    s_pFindList->m_nInList = 0;\n",
+"    s_pFindList->m_pFirstLink = NULL;\n",
+"\n",
+"    s_pConePos = pPos;\n",
+"    VEC_COPY(s_ConeDir, *pDir);\n",
+"    VEC_NORM(s_ConeDir);\n",
+"    s_ConeAngle = angle;\n",
+"    s_ConeCos = (float)cos(angle);\n",
+"\n",
+"    // The cone's end cap: four points around the end of the axis.\n",
+"    VEC_SET(vUp, 0.0f, 1.0f, 0.0f);\n",
+"    ic_BuildFrameOfReference(pDir, &vUp, &vRight, &vNewUp, &vForward);\n",
+"\n",
+"    angle *= 0.5f;\n",
+"    if(fabs(angle - MATH_HALFPI) < 0.0001f)\n",
+"        angle = MATH_HALFPI + 0.001f;\n",
+"\n",
+"    fRadius = (float)tan(angle);\n",
+"    VEC_MULSCALAR(vA, vForward, fRadius * dist);\n",
+"    VEC_MULSCALAR(vB, vNewUp, fRadius * dist);\n",
+"    VEC_ADDSCALED(vEnd, *pPos, s_ConeDir, dist);\n",
+"\n",
+"    VEC_COPY(s_ConePoints[0], *pPos);\n",
+"    s_ConePoints[1].x = vEnd.x + vA.x + vB.x;\n",
+"    s_ConePoints[1].y = vEnd.y + vA.y + vB.y;\n",
+"    s_ConePoints[1].z = vEnd.z + vA.z + vB.z;\n",
+"    s_ConePoints[2].x = vEnd.x + vA.x - vB.x;\n",
+"    s_ConePoints[2].y = vEnd.y + vA.y - vB.y;\n",
+"    s_ConePoints[2].z = vEnd.z + vA.z - vB.z;\n",
+"    s_ConePoints[3].x = vEnd.x - vA.x - vB.x;\n",
+"    s_ConePoints[3].y = vEnd.y - vA.y - vB.y;\n",
+"    s_ConePoints[3].z = vEnd.z - vA.z - vB.z;\n",
+"    s_ConePoints[4].x = vEnd.x - vA.x + vB.x;\n",
+"    s_ConePoints[4].y = vEnd.y - vA.y + vB.y;\n",
+"    s_ConePoints[4].z = vEnd.z - vA.z + vB.z;\n",
+"\n",
+"    VEC_INIT(vSum);\n",
+"    for(i=0; i < 5; i++)\n",
+"    {\n",
+"        VEC_ADD(vSum, vSum, s_ConePoints[i]);\n",
+"    }\n",
+"    VEC_MULSCALAR(s_ConeCenter, vSum, 0.2f);\n",
+"\n",
+"    s_ConeRadius = 0.0f;\n",
+"    for(i=0; i < 5; i++)\n",
+"    {\n",
+"        distSqr = VEC_DISTSQR(s_ConeCenter, s_ConePoints[i]);\n",
+"        if(distSqr > s_ConeRadius)\n",
+"            s_ConeRadius = distSqr;\n",
+"    }\n",
+"\n",
+"    s_ConeRadius = (float)sqrt(s_ConeRadius);\n",
+"    s_ConeDiameter = s_ConeRadius + s_ConeRadius;\n",
+"\n",
+"    si_RecurseAndFindObjectsInCone(SIWORLD(g_pServerMgr->m_pWorld)->m_pWorldBsp->m_FastRoot);\n",
+"    return s_pFindList;\n",
+"}\n",
+"\n",
+"\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"// Object properties (valid during an object's MID_PRECREATE from CreateObjectProps / the world load).\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"static PropEntry* _FindProp(char *pName);\n",
+"\n",
+"static DRESULT si_GetPropString(char *pPropName, char *pRet, int maxLen)\n",
+"{\n",
+"    PropEntry *pEntry;\n",
+"\n",
+"    pEntry = _FindProp(pPropName);\n",
+"    if(pEntry && pEntry->m_Type == PT_STRING)\n",
+"    {\n",
+"        strncpy(pRet, pEntry->m_String, maxLen-1);\n"
+]
+],
+[
+"copy",
+2794,
+2797
+],
+[
+"text",
+[
+"    return DE_NOTFOUND;\n"
+]
+],
+[
+"copy",
+2798,
+2800
+],
+[
+"text",
+[
+"static PropEntry* _FindProp(char *pName)\n"
+]
+],
+[
+"copy",
+2802,
+2805
+],
+[
+"text",
+[
+"    for(pCur=(PropEntry*)g_pServerMgr->m_pCurProps; pCur; pCur=pCur->m_pNext)\n"
+]
+],
+[
+"copy",
+2806,
+2807
+],
+[
+"text",
+[
+"        if(strcmp(pCur->m_Name, pName) == 0)\n"
+]
+],
+[
+"copy",
+2808,
+2811
+],
+[
+"text",
+[
+"    return NULL;\n"
+]
+],
+[
+"copy",
+2812,
+2814
+],
+[
+"text",
+[
+"static DRESULT si_GetPropVector(char *pPropName, DVector *pRet)\n",
+"{\n",
+"    PropEntry *pEntry;\n"
+]
+],
+[
+"copy",
+2814,
+2815
+],
+[
+"text",
+[
+"    pEntry = _FindProp(pPropName);\n",
+"    if(pEntry && (pEntry->m_Type == PT_VECTOR || pEntry->m_Type == PT_COLOR))\n"
+]
+],
+[
+"copy",
+2819,
+2820
+],
+[
+"text",
+[
+"        VEC_COPY(*pRet, PROP_VEC(pEntry));\n"
+]
+],
+[
+"copy",
+2824,
+2827
+],
+[
+"text",
+[
+"    return DE_NOTFOUND;\n"
+]
+],
+[
+"copy",
+2828,
+2830
+],
+[
+"text",
+[
+"static DRESULT si_GetPropReal(char *pPropName, float *pRet)\n"
+]
+],
+[
+"copy",
+2832,
+2833
+],
+[
+"text",
+[
+"    PropEntry *pEntry;\n",
+"\n",
+"    pEntry = _FindProp(pPropName);\n",
+"    if(pEntry && pEntry->m_Type == PT_REAL)\n"
+]
+],
+[
+"copy",
+2835,
+2836
+],
+[
+"text",
+[
+"        *pRet = PROP_FLOAT(pEntry);\n"
+]
+],
+[
+"copy",
+2837,
+2840
+],
+[
+"text",
+[
+"    return DE_NOTFOUND;\n"
+]
+],
+[
+"copy",
+2841,
+2843
+],
+[
+"text",
+[
+"static DRESULT si_GetPropFlags(char *pPropName, DDWORD *pRet)\n"
+]
+],
+[
+"copy",
+2845,
+2846
+],
+[
+"text",
+[
+"    PropEntry *pEntry;\n",
+"\n",
+"    pEntry = _FindProp(pPropName);\n",
+"    if(pEntry && pEntry->m_Type == PT_FLAGS)\n"
+]
+],
+[
+"copy",
+2848,
+2849
+],
+[
+"text",
+[
+"        *pRet = (DDWORD)PROP_FLOAT(pEntry);\n"
+]
+],
+[
+"copy",
+2850,
+2853
+],
+[
+"text",
+[
+"    return DE_NOTFOUND;\n"
+]
+],
+[
+"copy",
+2854,
+2856
+],
+[
+"text",
+[
+"static DRESULT si_GetPropBool(char *pPropName, DBOOL *pRet)\n"
+]
+],
+[
+"copy",
+2858,
+2859
+],
+[
+"text",
+[
+"    PropEntry *pEntry;\n",
+"\n",
+"    pEntry = _FindProp(pPropName);\n",
+"    if(pEntry && pEntry->m_Type == PT_BOOL)\n"
+]
+],
+[
+"copy",
+2861,
+2862
+],
+[
+"text",
+[
+"        *pRet = PROP_BOOL(pEntry);\n"
+]
+],
+[
+"copy",
+2863,
+2866
+],
+[
+"text",
+[
+"    return DE_NOTFOUND;\n"
+]
+],
+[
+"copy",
+2867,
+2869
+],
+[
+"text",
+[
+"static DRESULT si_GetPropLongInt(char *pPropName, long *pRet)\n"
+]
+],
+[
+"copy",
+2871,
+2872
+],
+[
+"text",
+[
+"    PropEntry *pEntry;\n",
+"\n",
+"    pEntry = _FindProp(pPropName);\n",
+"    if(pEntry && pEntry->m_Type == PT_LONGINT)\n"
+]
+],
+[
+"copy",
+2874,
+2875
+],
+[
+"text",
+[
+"        *pRet = (long)PROP_FLOAT(pEntry);\n"
+]
+],
+[
+"copy",
+2876,
+2879
+],
+[
+"text",
+[
+"    return DE_NOTFOUND;\n"
+]
+],
+[
+"copy",
+2880,
+2882
+],
+[
+"text",
+[
+"static DRESULT si_GetPropRotation(char *pPropName, DRotation *pRet)\n"
+]
+],
+[
+"copy",
+2885,
+2886
+],
+[
+"text",
+[
+"    PropEntry *pEntry;\n",
+"\n",
+"    pEntry = _FindProp(pPropName);\n",
+"    if(pEntry && pEntry->m_Type == PT_ROTATION)\n"
+]
+],
+[
+"copy",
+2888,
+2889
+],
+[
+"text",
+[
+"        ic_SetupEuler(pRet, PROP_VEC(pEntry).x, PROP_VEC(pEntry).y, PROP_VEC(pEntry).z);\n"
+]
+],
+[
+"copy",
+2894,
+2897
+],
+[
+"text",
+[
+"    return DE_NOTFOUND;\n"
+]
+],
+[
+"copy",
+2898,
+2900
+],
+[
+"text",
+[
+"static DRESULT si_GetPropRotationEuler(char *pPropName, DVector *pAngles)\n"
+]
+],
+[
+"copy",
+2904,
+2905
+],
+[
+"text",
+[
+"    PropEntry *pEntry;\n",
+"\n",
+"    pEntry = _FindProp(pPropName);\n",
+"    if(pEntry && pEntry->m_Type == PT_ROTATION)\n"
+]
+],
+[
+"copy",
+2907,
+2908
+],
+[
+"text",
+[
+"        VEC_COPY(*pAngles, PROP_VEC(pEntry));\n"
+]
+],
+[
+"copy",
+2910,
+2913
+],
+[
+"text",
+[
+"    return DE_NOTFOUND;\n"
+]
+],
+[
+"copy",
+2914,
+2916
+],
+[
+"text",
+[
+"static void _SetNumProp(GenericProp *pProp, float val);\n",
+"\n",
+"static DRESULT si_GetPropGeneric(char *pPropName, GenericProp *pProp)\n"
+]
+],
+[
+"copy",
+2918,
+2919
+],
+[
+"text",
+[
+"    PropEntry *pEntry;\n",
+"    DVector *pVec;\n",
+"    DRotation rot;\n"
+]
+],
+[
+"copy",
+2922,
+2923
+],
+[
+"text",
+[
+"    pEntry = _FindProp(pPropName);\n",
+"    if(!pEntry)\n",
+"        return DE_NOTFOUND;\n"
+]
+],
+[
+"copy",
+2924,
+2925
+],
+[
+"text",
+[
+"    VEC_INIT(pProp->m_Vec);\n",
+"    ROT_INIT(pProp->m_Rotation);\n",
+"    pProp->m_String[0] = 0;\n",
+"    pProp->m_Long = 0;\n",
+"    pProp->m_Float = 0.0f;\n",
+"    pProp->m_Bool = FALSE;\n",
+"\n",
+"    switch(pEntry->m_Type)\n"
+]
+],
+[
+"copy",
+2926,
+2929
+],
+[
+"text",
+[
+"            _SetNumProp(pProp, (float)atof(pEntry->m_String));\n",
+"            sscanf(pEntry->m_String, \"%f %f %f\", &pProp->m_Vec.x, &pProp->m_Vec.y, &pProp->m_Vec.z);\n",
+"            if(du_UpperStrcmp(pEntry->m_String, \"true\"))\n",
+"                _SetNumProp(pProp, 1.0f);\n",
+"            else if(du_UpperStrcmp(pEntry->m_String, \"false\"))\n",
+"                _SetNumProp(pProp, 0.0f);\n",
+"\n",
+"            strncpy(pProp->m_String, pEntry->m_String, MAX_GP_STRING_LEN);\n"
+]
+],
+[
+"copy",
+2931,
+2932
+],
+[
+"text",
+[
+"        break;\n"
+]
+],
+[
+"copy",
+2932,
+2936
+],
+[
+"text",
+[
+"            pVec = (DVector*)&PROP_VEC(pEntry);\n",
+"            sprintf(pProp->m_String, \"%f %f %f\", pVec->x, pVec->y, pVec->z);\n",
+"            pProp->m_Vec = *pVec;\n",
+"            pProp->m_Color = *pVec;\n"
+]
+],
+[
+"copy",
+2938,
+2939
+],
+[
+"text",
+[
+"        break;\n"
+]
+],
+[
+"copy",
+2939,
+2944
+],
+[
+"text",
+[
+"            _SetNumProp(pProp, PROP_FLOAT(pEntry));\n",
+"        }\n",
+"        break;\n",
+"\n",
+"        case PT_BOOL:\n",
+"        {\n",
+"            _SetNumProp(pProp, (float)PROP_BOOL(pEntry));\n",
+"        }\n",
+"        break;\n",
+"\n",
+"        case PT_ROTATION:\n",
+"        {\n",
+"            ROT_COPY(rot, *(DRotation*)pEntry->m_String);\n",
+"            VEC_COPY(pProp->m_Vec, rot.m_Vec);\n",
+"            ic_SetupEuler(&pProp->m_Rotation, pProp->m_Vec.x, pProp->m_Vec.y, pProp->m_Vec.z);\n",
+"        }\n",
+"        break;\n",
+"\n",
+"        default:\n",
+"        {\n",
+"            return DE_NOTFOUND;\n",
+"        }\n",
+"    }\n",
+"\n"
+]
+],
+[
+"copy",
+2945,
+2948
+],
+[
+"text",
+[
+"static void _SetNumProp(GenericProp *pProp, float val)\n"
+]
+],
+[
+"copy",
+2949,
+2950
+],
+[
+"text",
+[
+"    sprintf(pProp->m_String, \"%f\", val);\n",
+"    pProp->m_Float = val;\n",
+"    pProp->m_Long = (long)val;\n",
+"    pProp->m_Bool = (DBOOL)val;\n",
+"}\n",
+"\n",
+"static DRESULT si_DoesPropExist(char *pPropName, int *pPropType)\n",
+"{\n",
+"    PropEntry *pEntry;\n",
+"\n",
+"    pEntry = _FindProp(pPropName);\n",
+"    if(pEntry)\n",
+"    {\n",
+"        *pPropType = pEntry->m_Type;\n"
+]
+],
+[
+"copy",
+2951,
+2954
+],
+[
+"text",
+[
+"    return DE_NOTFOUND;\n"
+]
+],
+[
+"copy",
+2959,
+2961
+],
+[
+"text",
+[
+"static HOBJECT si_ObjectToHandle(LPBASECLASS pObject)\n"
+]
+],
+[
+"copy",
+2966,
+2967
+],
+[
+"text",
+[
+"    if(!pObject)\n",
+"        return NULL;\n"
+]
+],
+[
+"copy",
+2982,
+2986
+],
+[
+"text",
+[
+"static LPBASECLASS si_HandleToObject(HOBJECT hObject)\n"
+]
+],
+[
+"copy",
+2988,
+2989
+],
+[
+"text",
+[
+"    if(!hObject)\n",
+"        return NULL;\n"
+]
+],
+[
+"copy",
+2991,
+2995
+],
+[
+"text",
+[
+"static LPBASECLASS si_CreateObject(HCLASS hClass, ObjectCreateStruct *pStruct)\n"
+]
+],
+[
+"copy",
+2997,
+2998
+],
+[
+"text",
+[
+"    CClassData *pClassData;\n",
+"    LPBASECLASS pObject;\n",
+"    HOBJECT hObj;\n"
+]
+],
+[
+"copy",
+3000,
+3001
+],
+[
+"text",
+[
+"    pClassData = (CClassData*)hClass;\n",
+"    pObject = sm_AllocateObjectOfClass(g_pServerMgr, pClassData->m_pClass);\n",
+"    pClassData->m_pClass->m_EngineMessageFn(pObject, MID_PRECREATE, pStruct, 0.0f);\n",
+"    if(sm_AddObjectToWorld(g_pServerMgr, pObject, pClassData->m_pClass, pStruct, 0xFFFF, 0.0f, &hObj) == LT_OK)\n",
+"        return pObject;\n",
+"\n",
+"    sm_DeleteObjectOfClass(g_pServerMgr, pClassData->m_pClass, pObject);\n",
+"    return NULL;\n"
+]
+],
+[
+"copy",
+3002,
+3004
+],
+[
+"text",
+[
+"static LPBASECLASS si_CreateObjectProps(HCLASS hClass, ObjectCreateStruct *pStruct, char *pszProps)\n",
+"{\n",
+"    CClassData *pClassData;\n",
+"    LPBASECLASS pObject;\n",
+"    ConParse parse;\n",
+"    PropEntry *pEntry, *pNext;\n",
+"    HOBJECT hObj;\n",
+"    int i, totalLen;\n"
+]
+],
+[
+"copy",
+3006,
+3007
+],
+[
+"text",
+[
+"    pClassData = (CClassData*)hClass;\n",
+"    pObject = sm_AllocateObjectOfClass(g_pServerMgr, pClassData->m_pClass);\n"
+]
+],
+[
+"copy",
+3008,
+3009
+],
+[
+"text",
+[
+"    // Make the property list.\n",
+"    g_pServerMgr->m_pCurProps = NULL;\n",
+"    if(pszProps)\n"
+]
+],
+[
+"copy",
+3011,
+3012
+],
+[
+"text",
+[
+"        parse.Init(pszProps);\n",
+"        while(parse.Parse())\n"
+]
+],
+[
+"copy",
+3027,
+3028
+],
+[
+"text",
+[
+"            if(parse.m_nArgs <= 0)\n"
+]
+],
+[
+"copy",
+3032,
+3034
+],
+[
+"text",
+[
+"            pEntry = (PropEntry*)sb_Allocate(&g_pServerMgr->m_Bank3C0);\n",
+"            pEntry->m_Type = PT_STRING;\n",
+"            pEntry->m_Name[0] = 0;\n",
+"            pEntry->m_String[0] = 0;\n",
+"            strncpy(pEntry->m_Name, parse.m_Args[0], sizeof(pEntry->m_Name)-1);\n",
+"            pEntry->m_Name[sizeof(pEntry->m_Name)-1] = 0;\n"
+]
+],
+[
+"copy",
+3040,
+3041
+],
+[
+"text",
+[
+"            totalLen = 0;\n",
+"            for(i=1; i < parse.m_nArgs; i++)\n"
+]
+],
+[
+"copy",
+3043,
+3044
+],
+[
+"text",
+[
+"                totalLen += strlen(parse.m_Args[i]);\n",
+"                if(totalLen > 100)\n"
+]
+],
+[
+"copy",
+3046,
+3048
+],
+[
+"text",
+[
+"                if(i != 1)\n",
+"                    strcat(pEntry->m_String, \" \");\n"
+]
+],
+[
+"copy",
+3050,
+3051
+],
+[
+"text",
+[
+"                strcat(pEntry->m_String, parse.m_Args[i]);\n"
+]
+],
+[
+"copy",
+3052,
+3054
+],
+[
+"text",
+[
+"            pEntry->m_pNext = (PropEntry*)g_pServerMgr->m_pCurProps;\n",
+"            g_pServerMgr->m_pCurProps = pEntry;\n"
+]
+],
+[
+"copy",
+3056,
+3059
+],
+[
+"text",
+[
+"    pClassData->m_pClass->m_EngineMessageFn(pObject, MID_PRECREATE, pStruct, PRECREATE_STRINGPROP);\n"
+]
+],
+[
+"copy",
+3063,
+3065
+],
+[
+"text",
+[
+"    pEntry = (PropEntry*)g_pServerMgr->m_pCurProps;\n",
+"    while(pEntry)\n"
+]
+],
+[
+"copy",
+3067,
+3068
+],
+[
+"text",
+[
+"        pNext = pEntry->m_pNext;\n",
+"        sb_Free(&g_pServerMgr->m_Bank3C0, pEntry);\n",
+"        pEntry = pNext;\n"
+]
+],
+[
+"copy",
+3071,
+3072
+],
+[
+"text",
+[
+"    g_pServerMgr->m_pCurProps = NULL;\n"
+]
+],
+[
+"copy",
+3073,
+3074
+],
+[
+"text",
+[
+"    if(sm_AddObjectToWorld(g_pServerMgr, pObject, pClassData->m_pClass, pStruct, 0xFFFF, PRECREATE_STRINGPROP, &hObj) == LT_OK)\n",
+"        return pObject;\n"
+]
+],
+[
+"copy",
+3076,
+3077
+],
+[
+"text",
+[
+"    sm_DeleteObjectOfClass(g_pServerMgr, pClassData->m_pClass, pObject);\n",
+"    return NULL;\n"
+]
+],
+[
+"copy",
+3079,
+3081
+],
+[
+"text",
+[
+"static void si_RemoveObject(HOBJECT hObject)\n"
+]
+],
+[
+"copy",
+3083,
+3084
+],
+[
+"text",
+[
+"    if(hObject)\n",
+"        AddObjectToRemoveList(g_pServerMgr, hObject);\n",
+"}\n",
+"\n",
+"static float si_GetTime()\n"
+]
+],
+[
+"copy",
+1519,
+1523
+],
+[
+"text",
+[
+"static float si_GetFrameTime()\n"
+]
+],
+[
+"copy",
+1525,
+1529
+],
+[
+"text",
+[
+"static DDWORD si_GetServerFlags()\n",
+"{\n",
+"    DDWORD flags;\n",
+"\n",
+"    flags = g_pServerMgr->m_ServerFlags | ((g_pServerMgr->m_InternalFlags & SIFLAG_PLAYINGDEMO) ? SS_DEMOPLAYBACK : 0);\n",
+"\n",
+"    if(g_pServerMgr->m_InternalFlags & SIFLAG_CACHING)\n"
+]
+],
+[
+"copy",
+3087,
+3092
+],
+[
+"text",
+[
+"static DDWORD si_SetServerFlags(DDWORD flags)\n"
+]
+],
+[
+"copy",
+3094,
+3095
+],
+[
+"text",
+[
+"    g_pServerMgr->m_ServerFlags = flags & SS_PAUSED;\n"
+]
+],
+[
+"copy",
+3097,
+3100
+],
+[
+"text",
+[
+"static DRESULT si_CacheFile(DDWORD fileType, char *pFilename)\n"
+]
+],
+[
+"copy",
+3102,
+3106
+],
+[
+"text",
+[
+"static DRESULT si_GetNextPoly(HPOLY *hPoly)\n"
+]
+],
+[
+"copy",
+3108,
+3109
+],
+[
+"text",
+[
+"    SIMainWorld *pWorld;\n",
+"    DDWORD iWorld, iPoly;\n"
+]
+],
+[
+"copy",
+3112,
+3113
+],
+[
+"text",
+[
+"    if(!hPoly)\n",
+"        RETURN_ERROR(1, ServerDE::GetNextPoly, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+3115,
+3116
+],
+[
+"text",
+[
+"    pWorld = SIWORLD(g_pServerMgr->m_pWorld);\n",
+"    if(!pWorld)\n",
+"        RETURN_ERROR(1, ServerDE::GetNextPoly, LT_NOTINITIALIZED);\n"
+]
+],
+[
+"copy",
+3118,
+3119
+],
+[
+"text",
+[
+"    if(*hPoly == INVALID_HPOLY)\n"
+]
+],
+[
+"copy",
+3125,
+3126
+],
+[
+"text",
+[
+"        *hPoly = 0xFFFF0000;\n"
+]
+],
+[
+"copy",
+3127,
+3130
+],
+[
+"text",
+[
+"    iWorld = *hPoly >> 16;\n"
+]
+],
+[
+"copy",
+3130,
+3131
+],
+[
+"text",
+[
+"    if(iWorld == 0xFFFF)\n"
+]
+],
+[
+"copy",
+3132,
+3133
+],
+[
+"text",
+[
+"        if(iPoly >= pWorld->m_pWorldBsp->m_nPolies)\n",
+"        {\n",
+"            iWorld = 0;\n",
+"            iPoly = 0;\n"
+]
+],
+[
+"copy",
+3135,
+3136
+],
+[
+"copy",
+3139,
+3140
+],
+[
+"text",
+[
+"    else\n"
+]
+],
+[
+"copy",
+3143,
+3144
+],
+[
+"text",
+[
+"        if(iPoly >= SIBSP(pWorld->m_WorldModels[iWorld]->m_pOriginalBsp)->m_nPolies)\n"
+]
+],
+[
+"copy",
+3162,
+3166
+],
+[
+"text",
+[
+"    }\n"
+]
+],
+[
+"copy",
+3166,
+3167
+],
+[
+"text",
+[
+"    if(iWorld != 0xFFFF && iWorld >= pWorld->m_nWorldModels)\n",
+"        return DE_FINISHED;\n"
+]
+],
+[
+"copy",
+3169,
+3174
+],
+[
+"text",
+[
+"static int si_IntRandom(int min, int max)\n"
+]
+],
+[
+"copy",
+3176,
+3177
+],
+[
+"text",
+[
+"    return (rand() % (max - min + 1)) + min;\n"
+]
+],
+[
+"copy",
+3178,
+3180
+],
+[
+"text",
+[
+"static float si_RandomScale(float scale)\n"
+]
+],
+[
+"copy",
+3182,
+3183
+],
+[
+"text",
+[
+"    return ((float)rand() / RAND_MAX) * scale;\n"
+]
+],
+[
+"copy",
+3184,
+3186
+],
+[
+"text",
+[
+"static void si_BPrint(char *pMsg, ...)\n"
+]
+],
+[
+"copy",
+3188,
+3189
+],
+[
+"text",
+[
+"    char msg[500];\n"
+]
+],
+[
+"copy",
+3189,
+3190
+],
+[
+"copy",
+3191,
+3193
+],
+[
+"text",
+[
+"    vsprintf(msg, pMsg, marker);\n"
+]
+],
+[
+"copy",
+3194,
+3199
+],
+[
+"text",
+[
+"static void si_CPrint(char *pMsg, ...)\n",
+"{\n",
+"    char msg[500];\n",
+"    va_list marker;\n",
+"\n",
+"    va_start(marker, pMsg);\n",
+"    vsprintf(msg, pMsg, marker);\n",
+"    va_end(marker);\n",
+"\n",
+"    dsi_PrintToConsole(msg);\n",
+"}\n",
+"\n",
+"static DRESULT si_GetSkyDef(SkyDef *pDef)\n"
+]
+],
+[
+"copy",
+3201,
+3206
+],
+[
+"text",
+[
+"static DRESULT si_SetSkyDef(SkyDef *pDef)\n"
+]
+],
+[
+"copy",
+3208,
+3214
+],
+[
+"text",
+[
+"static DRESULT si_AddObjectToSky(HOBJECT hObj, DDWORD index)\n"
+]
+],
+[
+"copy",
+3216,
+3217
+],
+[
+"text",
+[
+"    if(!hObj)\n",
+"        RETURN_ERROR_PARAM(1, ServerDE::AddObjectToSky, DE_ERROR, \"object is NULL\");\n",
+"\n",
+"    if(index >= MAX_SKYOBJECTS)\n",
+"        RETURN_ERROR_PARAM(1, ServerDE::AddObjectToSky, DE_ERROR, \"invalid index\");\n",
+"\n",
+"    if(!(hObj->m_InternalFlags & IFLAG_INSKY))\n"
+]
+],
+[
+"copy",
+3219,
+3220
+],
+[
+"copy",
+3232,
+3235
+],
+[
+"text",
+[
+"    }\n",
+"\n"
+]
+],
+[
+"copy",
+3235,
+3238
+],
+[
+"text",
+[
+"static DRESULT si_RemoveObjectFromSky(HOBJECT hObj)\n"
+]
+],
+[
+"copy",
+3240,
+3241
+],
+[
+"text",
+[
+"    if(!hObj)\n",
+"        RETURN_ERROR_PARAM(1, ServerDE::RemoveObjectFromSky, DE_ERROR, \"object is NULL\");\n"
+]
+],
+[
+"copy",
+3246,
+3250
+],
+[
+"text",
+[
+"\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"// Strings.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"static HSTRING si_FormatString(int messageCode, ...)\n"
+]
+],
+[
+"copy",
+3252,
+3253
+],
+[
+"text",
+[
+"    va_list marker;\n",
+"    BYTE *pBuffer;\n",
+"    HSTRING hString;\n",
+"    int len;\n"
+]
+],
+[
+"copy",
+3255,
+3256
+],
+[
+"text",
+[
+"    if(g_pServerMgr->m_ClassMgr.m_hServerResourceModule)\n"
+]
+],
+[
+"copy",
+1446,
+1448
+],
+[
+"text",
+[
+"        pBuffer = str_FormatString(g_pServerMgr->m_ClassMgr.m_hServerResourceModule, messageCode, &marker, &len);\n",
+"        va_end(marker);\n",
+"\n",
+"        if(pBuffer)\n",
+"        {\n",
+"            hString = str_CreateString(pBuffer);\n"
+]
+],
+[
+"copy",
+1941,
+1942,
+"src/client/clientde_impl.cpp"
+],
+[
+"text",
+[
+"            return hString;\n",
+"        }\n"
+]
+],
+[
+"copy",
+3258,
+3260
+],
+[
+"text",
+[
+"    return NULL;\n"
+]
+],
+[
+"copy",
+3265,
+3267
+],
+[
+"text",
+[
+"static HSTRING si_CopyString(HSTRING hString)\n"
+]
+],
+[
+"copy",
+3269,
+3270
+],
+[
+"copy",
+1466,
+1467
+],
+[
+"copy",
+3274,
+3276
+],
+[
+"text",
+[
+"static HSTRING si_CreateString(char *pString)\n"
+]
+],
+[
+"copy",
+3278,
+3279
+],
+[
+"copy",
+1472,
+1473
+],
+[
+"copy",
+3283,
+3285
+],
+[
+"text",
+[
+"static DBOOL si_CompareStrings(HSTRING hString1, HSTRING hString2)\n"
+]
+],
+[
+"copy",
+3287,
+3288
+],
+[
+"copy",
+1484,
+1487
+],
+[
+"text",
+[
+"static DBOOL si_CompareStringsUpper(HSTRING hString1, HSTRING hString2)\n"
+]
+],
+[
+"copy",
+3289,
+3290
+],
+[
+"copy",
+1490,
+1492
+],
+[
+"copy",
+3293,
+3294
+],
+[
+"text",
+[
+"static char* si_GetStringData(HSTRING hString)\n"
+]
+],
+[
+"copy",
+1495,
+1499
+],
+[
+"text",
+[
+"\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"// Clients.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"static DRESULT si_AttachClient(HCLIENT hParent, HCLIENT hChild)\n",
+"{\n",
+"    if(hParent && hChild)\n"
+]
+],
+[
+"copy",
+3273,
+3274
+],
+[
+"text",
+[
+"\n",
+"    RETURN_ERROR(1, ServerDE::AttachClient, DE_INVALIDPARAMS);\n",
+"}\n",
+"\n",
+"static DRESULT si_DetachClient(HCLIENT hClient)\n",
+"{\n",
+"    if(!hClient)\n",
+"        RETURN_ERROR(1, ServerDE::DetachClient, DE_INVALIDPARAMS);\n",
+"\n",
+"    return sm_DetachClient(g_pServerMgr, (Client*)hClient);\n",
+"}\n",
+"\n",
+"static HCLIENT si_GetNextClient(HCLIENT hPrev)\n",
+"{\n",
+"    DLink *pLink;\n",
+"\n",
+"    if(hPrev)\n",
+"    {\n",
+"        pLink = ((Client*)hPrev)->m_Link.m_pNext;\n",
+"        if(pLink == &g_pServerMgr->m_Clients.m_Head)\n",
+"            return NULL;\n",
+"\n",
+"        return (HCLIENT)pLink->m_pData;\n"
+]
+],
+[
+"copy",
+3295,
+3298
+],
+[
+"text",
+[
+"        if(g_pServerMgr->m_Clients.m_nElements == 0)\n",
+"            return NULL;\n"
+]
+],
+[
+"copy",
+3300,
+3305
+],
+[
+"text",
+[
+"static HCLIENTREF si_GetNextClientRef(HCLIENTREF hRef)\n"
+]
+],
+[
+"copy",
+3307,
+3308
+],
+[
+"text",
+[
+"    DLink *pLink;\n"
+]
+],
+[
+"copy",
+3309,
+3310
+],
+[
+"text",
+[
+"    pLink = hRef ? &((SIClientRef*)hRef)->m_Link : &g_pServerMgr->m_ClientReferences.m_Head;\n",
+"    pLink = pLink->m_pNext;\n",
+"    if(pLink == &g_pServerMgr->m_ClientReferences.m_Head)\n",
+"        return NULL;\n",
+"\n",
+"    return (HCLIENTREF)pLink->m_pData;\n"
+]
+],
+[
+"copy",
+3319,
+3321
+],
+[
+"text",
+[
+"static DDWORD si_GetClientRefInfoFlags(HCLIENTREF hClient)\n",
+"{\n",
+"    if(!hClient)\n",
+"        return 0;\n",
+"\n",
+"    return (((SIClientRef*)hClient)->m_ClientFlags >> 1) & CIF_LOCAL;\n"
+]
+],
+[
+"copy",
+3325,
+3327
+],
+[
+"text",
+[
+"static DBOOL si_GetClientRefName(HCLIENTREF hClient, char *pName, int maxLen)\n"
+]
+],
+[
+"copy",
+3329,
+3330
+],
+[
+"text",
+[
+"    if(!hClient)\n",
+"    {\n",
+"        pName[0] = 0;\n",
+"        return FALSE;\n"
+]
+],
+[
+"copy",
+3338,
+3340
+],
+[
+"text",
+[
+"    strncpy(pName, ((SIClientRef*)hClient)->m_ClientName, maxLen-1);\n",
+"    return TRUE;\n"
+]
+],
+[
+"copy",
+3347,
+3349
+],
+[
+"text",
+[
+"static HOBJECT si_GetClientRefObject(HCLIENTREF hClient)\n",
+"{\n",
+"    if(!hClient)\n",
+"        return NULL;\n",
+"\n",
+"    return sm_FindObject(g_pServerMgr, ((SIClientRef*)hClient)->m_ObjectID);\n"
+]
+],
+[
+"copy",
+3352,
+3354
+],
+[
+"text",
+[
+"static DDWORD si_GetClientID(HCLIENT hClient)\n"
+]
+],
+[
+"copy",
+3356,
+3357
+],
+[
+"text",
+[
+"    if(!hClient)\n",
+"        return (DDWORD)-1;\n"
+]
+],
+[
+"copy",
+3369,
+3373
+],
+[
+"text",
+[
+"static DBOOL si_GetClientName(HCLIENT hClient, char *pName, int maxLen)\n"
+]
+],
+[
+"copy",
+3375,
+3376
+],
+[
+"text",
+[
+"    if(!hClient)\n",
+"        return FALSE;\n"
+]
+],
+[
+"copy",
+3378,
+3379
+],
+[
+"text",
+[
+"    strncpy(pName, ((Client*)hClient)->m_Name, maxLen-1);\n",
+"    return TRUE;\n"
+]
+],
+[
+"copy",
+3382,
+3384
+],
+[
+"text",
+[
+"static void si_SetClientInfoFlags(HCLIENT hClient, DDWORD dwClientFlags)\n"
+]
+],
+[
+"copy",
+3386,
+3387
+],
+[
+"text",
+[
+"    Client *pClient;\n",
+"\n",
+"    pClient = (Client*)hClient;\n",
+"    if(!pClient)\n"
+]
+],
+[
+"copy",
+3388,
+3390
+],
+[
+"text",
+[
+"    pClient->m_ClientFlags &= ~CFLAG_CLIENTINFOMASK;\n",
+"    if(dwClientFlags & CIF_FULLRES)\n",
+"        pClient->m_ClientFlags |= CIF_FULLRES;\n"
+]
+],
+[
+"copy",
+3391,
+3392
+],
+[
+"text",
+[
+"    if(dwClientFlags & CIF_SENDCOBJROTATION)\n",
+"        pClient->m_ClientFlags |= CIF_SENDCOBJROTATION;\n"
+]
+],
+[
+"copy",
+3393,
+3394
+],
+[
+"text",
+[
+"    if(dwClientFlags & CIF_FORCENEXTUPDATE)\n",
+"        pClient->m_ClientFlags |= CIF_FORCENEXTUPDATE;\n"
+]
+],
+[
+"copy",
+3405,
+3407
+],
+[
+"text",
+[
+"static DDWORD si_GetClientInfoFlags(HCLIENT hClient)\n"
+]
+],
+[
+"copy",
+3409,
+3410
+],
+[
+"text",
+[
+"    Client *pClient;\n",
+"    DDWORD flags;\n"
+]
+],
+[
+"copy",
+3411,
+3412
+],
+[
+"text",
+[
+"    pClient = (Client*)hClient;\n",
+"    if(!pClient)\n",
+"        return 0;\n"
+]
+],
+[
+"copy",
+3415,
+3416
+],
+[
+"text",
+[
+"    flags = 0;\n",
+"    if(pClient->m_ClientFlags & CFLAG_LOCAL)\n",
+"        flags |= CIF_LOCAL;\n",
+"\n",
+"    if(pClient->m_ClientFlags & CFLAG_VIRTUAL)\n"
+]
+],
+[
+"copy",
+3419,
+3420
+],
+[
+"text",
+[
+"\n",
+"    if(pClient->m_ClientFlags & CIF_FULLRES)\n"
+]
+],
+[
+"copy",
+3421,
+3422
+],
+[
+"text",
+[
+"\n",
+"    if(pClient->m_ClientFlags & CIF_SENDCOBJROTATION)\n"
+]
+],
+[
+"copy",
+3423,
+3424
+],
+[
+"text",
+[
+"\n",
+"    if(pClient->m_ClientFlags & CIF_FORCENEXTUPDATE)\n"
+]
+],
+[
+"copy",
+3425,
+3426
+],
+[
+"copy",
+3429,
+3433
+],
+[
+"text",
+[
+"static void si_SetClientUserData(HCLIENT hClient, void *pData)\n"
+]
+],
+[
+"copy",
+3435,
+3436
+],
+[
+"text",
+[
+"    if(hClient)\n",
+"        ((SIClient*)hClient)->m_pUserData = pData;\n"
+]
+],
+[
+"copy",
+3440,
+3442
+],
+[
+"text",
+[
+"static void* si_GetClientUserData(HCLIENT hClient)\n"
+]
+],
+[
+"copy",
+3444,
+3445
+],
+[
+"text",
+[
+"    if(!hClient)\n",
+"        return NULL;\n"
+]
+],
+[
+"copy",
+3447,
+3448
+],
+[
+"text",
+[
+"    return ((SIClient*)hClient)->m_pUserData;\n"
+]
+],
+[
+"copy",
+3449,
+3451
+],
+[
+"text",
+[
+"static void si_KickClient(HCLIENT hClient)\n"
+]
+],
+[
+"copy",
+3453,
+3454
+],
+[
+"text",
+[
+"    if(hClient)\n",
+"        sm_RemoveClient(g_pServerMgr, (Client*)hClient);\n"
+]
+],
+[
+"copy",
+3456,
+3458
+],
+[
+"text",
+[
+"static DRESULT si_SetClientViewPos(HCLIENT hClient, DVector *pPos)\n"
+]
+],
+[
+"copy",
+3460,
+3461
+],
+[
+"text",
+[
+"    if(!hClient)\n",
+"        RETURN_ERROR(0, SetClientViewPos, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+3463,
+3464
+],
+[
+"text",
+[
+"    VEC_COPY(((Client*)hClient)->m_ViewPos, *pPos);\n"
+]
+],
+[
+"copy",
+3465,
+3468
+],
+[
+"text",
+[
+"static void si_RunGameConString(char *pString)\n"
+]
+],
+[
+"copy",
+3470,
+3474
+],
+[
+"text",
+[
+"static void si_SetGameConVar(char *pName, char *pVal)\n"
+]
+],
+[
+"copy",
+3476,
+3477
+],
+[
+"copy",
+3480,
+3483
+],
+[
+"text",
+[
+"static HCONVAR si_GetGameConVar(char *pName)\n"
+]
+],
+[
+"copy",
+3485,
+3486
+],
+[
+"copy",
+3489,
+3492
+],
+[
+"text",
+[
+"static float si_GetVarValueFloat(HCONVAR hVar)\n"
+]
+],
+[
+"copy",
+3494,
+3495
+],
+[
+"text",
+[
+"    if(!hVar)\n",
+"        return 0.0f;\n"
+]
+],
+[
+"copy",
+3497,
+3498
+],
+[
+"text",
+[
+"    return ((DECommandVar*)hVar)->floatVal;\n"
+]
+],
+[
+"copy",
+3500,
+3502
+],
+[
+"text",
+[
+"static char* si_GetVarValueString(HCONVAR hVar)\n"
+]
+],
+[
+"copy",
+3504,
+3505
+],
+[
+"text",
+[
+"    if(!hVar)\n",
+"        return NULL;\n",
+"\n",
+"    return ((DECommandVar*)hVar)->pStringVal;\n"
+]
+],
+[
+"copy",
+3508,
+3510
+],
+[
+"text",
+[
+"static DBOOL si_IsCommandOn(HCLIENT hClient, int command)\n",
+"{\n",
+"    Client *pClient;\n"
+]
+],
+[
+"copy",
+3512,
+3513
+],
+[
+"text",
+[
+"    pClient = (Client*)hClient;\n",
+"    if(pClient && command < 255)\n"
+]
+],
+[
+"copy",
+3499,
+3500
+],
+[
+"text",
+[
+"\n",
+"    return FALSE;\n",
+"}\n",
+"\n",
+"\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"// Physics, math, sounds.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"static DRESULT si_GetLastCollision(CollisionInfo *pInfo)\n",
+"{\n",
+"    if(!pInfo)\n",
+"        RETURN_ERROR(1, ServerDE::GetLastCollision, DE_INVALIDPARAMS);\n",
+"\n",
+"    if(!g_pServerMgr->m_pCollisionInfo)\n",
+"        return DE_ERROR;\n",
+"\n",
+"    PLANE_COPY(pInfo->m_Plane, g_pServerMgr->m_pCollisionInfo->m_Plane);\n"
+]
+],
+[
+"copy",
+3514,
+3516
+],
+[
+"text",
+[
+"    VEC_COPY(pInfo->m_vStopVel, g_pServerMgr->m_pCollisionInfo->m_vStopVel);\n"
+]
+],
+[
+"copy",
+3517,
+3520
+],
+[
+"text",
+[
+"static void si_SetupRotationAroundPoint(DMatrix *pMat, DRotation *pRot, DVector *pPoint)\n"
+]
+],
+[
+"copy",
+3522,
+3523
+],
+[
+"text",
+[
+"    DMatrix mTranslation, mTemp, mRotation, mBackTranslation;\n",
+"\n",
+"    ic_SetupTranslationMatrix(&mTranslation, pPoint);\n",
+"    ic_SetupRotationMatrix(&mRotation, pRot);\n",
+"    MatMul(&mTemp, &mTranslation, &mRotation);\n",
+"    MatMul(pMat, &mTemp, &mBackTranslation);\n"
+]
+],
+[
+"copy",
+3525,
+3527
+],
+[
+"text",
+[
+"static DRESULT si_PlaySound(PlaySoundInfo *pPlaySoundInfo)\n"
+]
+],
+[
+"copy",
+3529,
+3530
+],
+[
+"text",
+[
+"    return g_pServerMgr->AddSound(pPlaySoundInfo) ? LT_OK : LT_ERROR;\n"
+]
+],
+[
+"copy",
+3531,
+3533
+],
+[
+"text",
+[
+"static DRESULT si_GetSoundDuration(HSOUNDDE hSound, DFLOAT *fDuration)\n"
+]
+],
+[
+"copy",
+3535,
+3536
+],
+[
+"text",
+[
+"    CSoundTrack *pSoundTrack;\n"
+]
+],
+[
+"copy",
+3538,
+3539
+],
+[
+"text",
+[
+"    pSoundTrack = (CSoundTrack*)hSound;\n",
+"    if(pSoundTrack && pSoundTrack->m_pSoundData)\n"
+]
+],
+[
+"copy",
+3541,
+3542
+],
+[
+"text",
+[
+"        *fDuration = pSoundTrack->m_fDuration;\n"
+]
+],
+[
+"copy",
+3593,
+3596
+],
+[
+"text",
+[
+"    RETURN_ERROR(1, ServerDE::GetSoundDuration, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+3612,
+3614
+],
+[
+"text",
+[
+"static DRESULT si_IsSoundDone(HSOUNDDE hSound, DBOOL *bDone)\n",
+"{\n",
+"    CSoundTrack *pSoundTrack;\n"
+]
+],
+[
+"copy",
+3615,
+3616
+],
+[
+"text",
+[
+"    pSoundTrack = (CSoundTrack*)hSound;\n",
+"    if(!pSoundTrack)\n",
+"        RETURN_ERROR(1, ServerDE::GetSoundDuration, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+3621,
+3622
+],
+[
+"text",
+[
+"    *bDone = !(!pSoundTrack->m_pSoundData || pSoundTrack->m_fTimeLeft > 0.0f);\n",
+"    return LT_OK;\n"
+]
+],
+[
+"copy",
+3638,
+3640
+],
+[
+"text",
+[
+"static DRESULT si_KillSound(HSOUNDDE hSound)\n",
+"{\n",
+"    CSoundTrack *pSoundTrack;\n",
+"\n",
+"    pSoundTrack = (CSoundTrack*)hSound;\n",
+"    if(pSoundTrack->m_dwFlags & PLAYSOUND_GETHANDLE)\n",
+"    {\n",
+"        pSoundTrack->m_fTimeLeft = 0.0f;\n",
+"        pSoundTrack->m_bRemove = TRUE;\n"
+]
+],
+[
+"copy",
+3641,
+3643
+],
+[
+"text",
+[
+"    return LT_OK;\n"
+]
+],
+[
+"copy",
+3647,
+3649
+],
+[
+"text",
+[
+"\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"// Links and attachments.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"static DRESULT si_CreateInterObjectLink(HOBJECT hOwner, HOBJECT hLinked)\n"
+]
+],
+[
+"copy",
+3651,
+3652
+],
+[
+"text",
+[
+"    if(hOwner && hLinked)\n"
+]
+],
+[
+"copy",
+3557,
+3558
+],
+[
+"text",
+[
+"\n",
+"    RETURN_ERROR(1, ServerDE::CreateInterObjectLink, DE_INVALIDPARAMS);\n",
+"}\n",
+"\n",
+"static void si_BreakInterObjectLink(HOBJECT hOwner, HOBJECT hLinked)\n",
+"{\n",
+"    if(hOwner && hLinked)\n",
+"        DisconnectLinks(g_pServerMgr, hOwner, hLinked);\n",
+"}\n",
+"\n",
+"static DRESULT si_CreateAttachment(HOBJECT hParent, HOBJECT hChild, char *pNodeName, DVector *pOffset,\n",
+"    DRotation *pRotationOffset, HATTACHMENT *pAttachment)\n",
+"{\n",
+"    DDWORD iNode;\n",
+"    Attachment *pAttach;\n",
+"    DRESULT dResult;\n",
+"\n",
+"    if(!hParent || !hChild)\n",
+"        RETURN_ERROR(1, ServerDE::CreateAttachment, DE_INVALIDPARAMS);\n",
+"\n",
+"    iNode = (DDWORD)-1;\n",
+"    if(hParent->m_ObjectType == OT_MODEL && pNodeName)\n",
+"    {\n",
+"        if(!ic_FindModelNode(SIMODEL(hParent)->m_pModel, pNodeName, &iNode))\n",
+"            RETURN_ERROR(1, ServerDE::CreateAttachment, DE_NODENOTFOUND);\n",
+"    }\n",
+"\n",
+"    dResult = om_CreateAttachment(&g_pServerMgr->m_ObjectMgr, hParent, hChild->m_ObjectID, iNode,\n",
+"        pOffset, pRotationOffset, &pAttach);\n",
+"    if(dResult != LT_OK)\n",
+"        return dResult;\n",
+"\n"
+]
+],
+[
+"copy",
+3965,
+3966
+],
+[
+"text",
+[
+"    if(pAttachment)\n",
+"        *pAttachment = (HATTACHMENT)pAttach;\n",
+"\n",
+"    return LT_OK;\n",
+"}\n",
+"\n",
+"static DRESULT si_RemoveAttachment(HATTACHMENT hAttachment)\n",
+"{\n",
+"    Attachment *pAttach;\n",
+"    DObject *pParent;\n",
+"\n",
+"    pAttach = (Attachment*)hAttachment;\n",
+"    if(!pAttach)\n",
+"        RETURN_ERROR(1, ServerDE::RemoveAttachment, DE_INVALIDPARAMS);\n",
+"\n",
+"    pParent = sm_FindObject(g_pServerMgr, pAttach->m_nParentID);\n",
+"    if(!pParent)\n",
+"        RETURN_ERROR(1, ServerDE::RemoveAttachment, DE_ERROR);\n",
+"\n",
+"    if(om_RemoveAttachment(&g_pServerMgr->m_ObjectMgr, pParent, pAttach) == LT_OK)\n"
+]
+],
+[
+"copy",
+3989,
+3991
+],
+[
+"text",
+[
+"        return LT_OK;\n",
+"    }\n",
+"\n",
+"    RETURN_ERROR(1, ServerDE::RemoveAttachment, DE_NOTFOUND);\n",
+"}\n",
+"\n",
+"static DRESULT si_FindAttachment(HOBJECT hParent, HOBJECT hChild, HATTACHMENT *hAttachment)\n",
+"{\n",
+"    Attachment *pCur;\n",
+"\n",
+"    if(hParent && hChild && hAttachment)\n",
+"    {\n",
+"        *hAttachment = NULL;\n",
+"        for(pCur=hParent->m_Attachments; pCur; pCur=pCur->m_pNext)\n",
+"        {\n",
+"            if(sm_FindObject(g_pServerMgr, pCur->m_nChildID) == hChild)\n",
+"            {\n",
+"                *hAttachment = (HATTACHMENT)pCur;\n",
+"                return LT_OK;\n",
+"            }\n",
+"        }\n",
+"\n",
+"        return DE_NOTFOUND;\n",
+"    }\n",
+"\n",
+"    RETURN_ERROR(1, ServerDE::FindAttachment, DE_INVALIDPARAMS);\n",
+"}\n",
+"\n",
+"static DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *pChildNodeName, DVector *pPos,\n",
+"    DRotation *pRot)\n",
+"{\n",
+"    Attachment *pAttach;\n",
+"    DObject *pParent, *pChild;\n",
+"    Model_t *pModel;\n",
+"    DDWORD iNode;\n",
+"    DVector forward, up, right, nodePos;\n",
+"    DRotation nodeRot;\n",
+"    DMatrix mParent, mOffset, mNode, mTemp;\n",
+"\n",
+"    pAttach = (Attachment*)hAttachment;\n",
+"    if(!pAttach)\n",
+"        return DE_ERROR;\n",
+"\n",
+"    pParent = sm_FindObject(g_pServerMgr, pAttach->m_nParentID);\n",
+"    if(!pParent)\n",
+"        return DE_ERROR;\n",
+"\n",
+"    pChild = sm_FindObject(g_pServerMgr, pAttach->m_nChildID);\n",
+"    if(!pChild)\n",
+"        return DE_ERROR;\n",
+"\n",
+"    pModel = SIMODEL(pChild)->m_pModel;\n",
+"    if(!SIMODEL(pChild)->m_pCurAnim)\n",
+"        return DE_ERROR;\n",
+"\n",
+"    if(!ic_FindModelNode(pModel, pChildNodeName, &iNode))\n",
+"        return DE_ERROR;\n",
+"\n",
+"    // The attachment point on the parent.\n",
+"    if(pParent->m_ObjectType == OT_MODEL)\n",
+"    {\n",
+"        if(!SIMODEL(pParent)->m_pCurAnim)\n",
+"            return DE_ERROR;\n",
+"\n",
+"        ic_SetupModelNodeTransform((ModelInstance*)pParent, pAttach->m_iSocket, pPos, pRot);\n",
+"    }\n",
+"    else\n",
+"    {\n",
+"        VEC_INIT(*pPos);\n",
+"        ROT_INIT(*pRot);\n",
+"    }\n",
+"\n",
+"    quat_GetVectors((float*)&pParent->m_Rotation, (float*)&right, (float*)&up, (float*)&forward);\n",
+"    VEC_ADDSCALED(*pPos, *pPos, right, pAttach->m_OffsetPos.x);\n",
+"    VEC_ADDSCALED(*pPos, *pPos, up, pAttach->m_OffsetPos.y);\n",
+"    VEC_ADDSCALED(*pPos, *pPos, forward, pAttach->m_OffsetPos.z);\n",
+"\n",
+"    quat_ConvertToMatrix((float*)pRot, mParent.m);\n",
+"    quat_ConvertToMatrix((float*)&pAttach->m_OffsetRot, mOffset.m);\n",
+"    MatMul(&mTemp, &mOffset, &mParent);\n",
+"    quat_ConvertFromMatrix((float*)pRot, mTemp.m);\n",
+"\n",
+"    // Back out the child's node.\n",
+"    ic_SetupModelNodeTransform2((ModelInstance*)pChild, NULL, NULL, &pParent->m_Scale, iNode, &mNode);\n",
+"    ic_SetupTranslationFromMatrix(&nodePos, &mNode);\n",
+"    ic_SetupRotationFromMatrix(&nodeRot, &mNode);\n",
+"\n",
+"    quat_GetVectors((float*)pRot, (float*)&right, (float*)&up, (float*)&forward);\n",
+"    pPos->x += right.x*nodePos.x + up.x*nodePos.y + forward.x*nodePos.z;\n",
+"    pPos->y += right.y*nodePos.x + up.y*nodePos.y + forward.y*nodePos.z;\n",
+"    pPos->z += right.z*nodePos.x + up.z*nodePos.y + forward.z*nodePos.z;\n",
+"\n",
+"    quat_ConvertToMatrix((float*)&nodeRot, mOffset.m);\n",
+"    MatMul(&mParent, &mOffset, &mTemp);\n",
+"    quat_ConvertFromMatrix((float*)pRot, mParent.m);\n",
+"    return LT_OK;\n",
+"}\n",
+"\n",
+"\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"// Object state.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"static DBOOL si_GetObjectColor(HOBJECT hObject, float *r, float *g, float *b, float *a)\n",
+"{\n",
+"    if(!hObject)\n",
+"        return FALSE;\n",
+"\n",
+"    if(r)\n",
+"        *r = (float)hObject->m_ColorR / 255.0f;\n",
+"\n",
+"    if(g)\n",
+"        *g = (float)hObject->m_ColorG / 255.0f;\n",
+"\n",
+"    if(b)\n",
+"        *b = (float)hObject->m_ColorB / 255.0f;\n",
+"\n",
+"    if(a)\n",
+"        *a = (float)hObject->m_ColorA / 255.0f;\n",
+"\n",
+"    return TRUE;\n",
+"}\n",
+"\n",
+"static void si_SetColorInfoChangeFlag(DObject *pObj);\n",
+"\n",
+"static DBOOL si_SetObjectColor(HOBJECT hObject, float r, float g, float b, float a)\n",
+"{\n",
+"    DBYTE color[4];\n",
+"\n",
+"    if(!hObject)\n",
+"        return FALSE;\n",
+"\n",
+"    color[0] = (DBYTE)(r * 255.0f);\n",
+"    color[1] = (DBYTE)(g * 255.0f);\n",
+"    color[2] = (DBYTE)(b * 255.0f);\n",
+"    color[3] = (DBYTE)(a * 255.0f);\n",
+"    if(hObject->m_ColorR != color[0] || hObject->m_ColorG != color[1] || hObject->m_ColorB != color[2] || hObject->m_ColorA != color[3])\n",
+"    {\n",
+"        hObject->m_ColorR = color[0];\n",
+"        hObject->m_ColorG = color[1];\n",
+"        hObject->m_ColorB = color[2];\n",
+"        hObject->m_ColorA = color[3];\n",
+"        si_SetColorInfoChangeFlag(hObject);\n",
+"    }\n",
+"\n",
+"    return TRUE;\n",
+"}\n",
+"\n",
+"static void si_SetColorInfoChangeFlag(DObject *pObj)\n",
+"{\n",
+"    SetObjectChangeFlags(g_pServerMgr, pObj, CF_RENDERINFO);\n",
+"}\n",
+"\n",
+"static DDWORD si_GetObjectUserFlags(HOBJECT hObj)\n",
+"{\n",
+"    if(!hObj)\n"
+]
+],
+[
+"copy",
+3653,
+3658
+],
+[
+"text",
+[
+"static DRESULT si_SetObjectUserFlags(HOBJECT hObj, DDWORD flags)\n"
+]
+],
+[
+"copy",
+3660,
+3661
+],
+[
+"text",
+[
+"    if(!hObj)\n",
+"        RETURN_ERROR(1, ServerDE::SetObjectUserFlags, DE_ERROR);\n"
+]
+],
+[
+"copy",
+3665,
+3666
+],
+[
+"text",
+[
+"    if(hObj->m_UserFlags != flags)\n"
+]
+],
+[
+"copy",
+3667,
+3675
+],
+[
+"text",
+[
+"static HOBJECT si_GetNextObject(HOBJECT hObj)\n"
+]
+],
+[
+"copy",
+3677,
+3678
+],
+[
+"text",
+[
+"    DLink *pLink;\n",
+"    DObject *pObj;\n"
+]
+],
+[
+"copy",
+3679,
+3680
+],
+[
+"text",
+[
+"    if(hObj)\n"
+]
+],
+[
+"copy",
+3681,
+3683
+],
+[
+"copy",
+3684,
+3685
+],
+[
+"text",
+[
+"        if(pLink == &g_pServerMgr->m_Objects.m_Head)\n",
+"            return NULL;\n"
+]
+],
+[
+"copy",
+3687,
+3691
+],
+[
+"text",
+[
+"        if(pLink == &g_pServerMgr->m_Objects.m_Head)\n",
+"            return NULL;\n"
+]
+],
+[
+"copy",
+3693,
+3695
+],
+[
+"text",
+[
+"    pObj = (DObject*)pLink->m_pData;\n",
+"    if(pObj->m_InternalFlags & IFLAG_INACTIVE_MASK)\n",
+"        return NULL;\n",
+"\n"
+]
+],
+[
+"copy",
+3702,
+3704
+],
+[
+"copy",
+3705,
+3706
+],
+[
+"text",
+[
+"static HOBJECT si_GetNextInactiveObject(HOBJECT hObj)\n"
+]
+],
+[
+"copy",
+3708,
+3709
+],
+[
+"text",
+[
+"    DLink *pLink;\n",
+"    DObject *pObj;\n"
+]
+],
+[
+"copy",
+3710,
+3711
+],
+[
+"text",
+[
+"    if(hObj)\n"
+]
+],
+[
+"copy",
+3714,
+3715
+],
+[
+"copy",
+3682,
+3683
+],
+[
+"text",
+[
+"        pLink = pLink->m_pPrev;\n",
+"        if(pLink == &g_pServerMgr->m_Objects.m_Head)\n",
+"            return NULL;\n"
+]
+],
+[
+"copy",
+3718,
+3722
+],
+[
+"text",
+[
+"        if(pLink == &g_pServerMgr->m_Objects.m_Head)\n",
+"            return NULL;\n"
+]
+],
+[
+"copy",
+3724,
+3726
+],
+[
+"text",
+[
+"    pObj = (DObject*)pLink->m_pData;\n",
+"    if(pObj->m_InternalFlags & IFLAG_INACTIVE_MASK)\n"
+]
+],
+[
+"copy",
+3728,
+3729
+],
+[
+"text",
+[
+"\n",
+"    return NULL;\n"
+]
+],
+[
+"copy",
+3731,
+3733
+],
+[
+"text",
+[
+"static char* si_GetObjectName(HOBJECT hObject)\n"
+]
+],
+[
+"copy",
+3735,
+3736
+],
+[
+"text",
+[
+"    if(hObject && hObject->sd->m_hName)\n",
+"        return (char*)hs_GetElementKey(hObject->sd->m_hName, NULL);\n"
+]
+],
+[
+"copy",
+3738,
+3739
+],
+[
+"text",
+[
+"    return g_EmptyString;\n",
+"}\n",
+"\n",
+"static void si_SetNextUpdate(HOBJECT hObj, DFLOAT nextUpdate)\n",
+"{\n",
+"    if(hObj)\n"
+]
+],
+[
+"copy",
+3739,
+3742
+],
+[
+"text",
+[
+"static void si_SetDeactivationTime(HOBJECT hObj, DFLOAT fDeactivationTime)\n"
+]
+],
+[
+"copy",
+3744,
+3745
+],
+[
+"text",
+[
+"    if(!hObj)\n"
+]
+],
+[
+"copy",
+3746,
+3750
+],
+[
+"text",
+[
+"    if(hObj->m_InternalFlags & IFLAG_AUTODEACTIVATED)\n",
+"        sm_SetObjectStateFlags(g_pServerMgr, hObj, hObj->m_InternalFlags & IFLAG_INACTIVE_TICK_MASK);\n"
+]
+],
+[
+"copy",
+3750,
+3751
+],
+[
+"text",
+[
+"    if(g_bAutoDeactivate && !IsObjectInBsp(hObj))\n",
+"    {\n",
+"        obj_AddNodeObjToBsp(g_pServerMgr->m_pWorld->m_pWorldBsp, hObj, &hObj->m_Pos, hObj->m_Radius);\n",
+"    }\n"
+]
+],
+[
+"copy",
+3757,
+3759
+],
+[
+"text",
+[
+"static void si_PingObjects(HOBJECT hObj)\n"
+]
+],
+[
+"copy",
+3761,
+3762
+],
+[
+"text",
+[
+"    if(hObj)\n",
+"        sm_PingObjectsFromObject(g_pServerMgr, hObj);\n"
+]
+],
+[
+"copy",
+3764,
+3766
+],
+[
+"text",
+[
+"static void si_GetObjectPos(HOBJECT hObj, DVector *pos)\n"
+]
+],
+[
+"copy",
+3768,
+3769
+],
+[
+"text",
+[
+"    if(!hObj)\n"
+]
+],
+[
+"copy",
+3770,
+3771
+],
+[
+"text",
+[
+"        VEC_INIT(*pos);\n"
+]
+],
+[
+"copy",
+3772,
+3775
+],
+[
+"text",
+[
+"    VEC_COPY(*pos, hObj->m_Pos);\n"
+]
+],
+[
+"copy",
+3776,
+3778
+],
+[
+"text",
+[
+"static void si_SetObjectPos(HOBJECT hObj, DVector *pos)\n"
+]
+],
+[
+"copy",
+3780,
+3781
+],
+[
+"text",
+[
+"    if(hObj)\n",
+"        FullMoveObject(g_pServerMgr, hObj, pos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS|MO_TELEPORT);\n",
+"}\n",
+"\n",
+"static DDWORD si_GetObjectFlags(HOBJECT hObj)\n",
+"{\n",
+"    if(hObj)\n",
+"        return hObj->m_Flags;\n",
+"\n",
+"    return 0;\n",
+"}\n",
+"\n",
+"static void si_SetObjectFlags(HOBJECT hObj, DDWORD flags)\n",
+"{\n",
+"    DDWORD oldFlags;\n",
+"\n",
+"    if(!hObj || hObj->m_Flags == flags)\n"
+]
+],
+[
+"copy",
+3782,
+3784
+],
+[
+"copy",
+206,
+207
+],
+[
+"text",
+[
+"    if((flags ^ hObj->m_Flags) & 0xFFFF)\n"
+]
+],
+[
+"copy",
+3669,
+3670
+],
+[
+"text",
+[
+"\n"
+]
+],
+[
+"copy",
+373,
+374
+],
+[
+"text",
+[
+"    hObj->m_Flags = flags;\n",
+"    if(hObj->HasWorldModel())\n",
+"    {\n",
+"        if((oldFlags & FLAG_BOXPHYSICS) && !(flags & FLAG_BOXPHYSICS))\n"
+]
+],
+[
+"copy",
+379,
+380
+],
+[
+"copy",
+3786,
+3788
+],
+[
+"text",
+[
+"    sm_UpdateInBspStatus(g_pServerMgr, hObj);\n",
+"}\n",
+"\n",
+"static void si_SetObjectState(HOBJECT hObj, int state)\n"
+]
+],
+[
+"copy",
+3790,
+3791
+],
+[
+"text",
+[
+"    DDWORD flags;\n",
+"\n",
+"    if(!hObj)\n"
+]
+],
+[
+"copy",
+3792,
+3794
+],
+[
+"text",
+[
+"    switch(state)\n"
+]
+],
+[
+"copy",
+3797,
+3798
+],
+[
+"text",
+[
+"        case OBJSTATE_INACTIVE:         flags = IFLAG_INACTIVE; break;\n",
+"        case OBJSTATE_INACTIVE_TOUCH:   flags = IFLAG_INACTIVE_TOUCH; break;\n"
+]
+],
+[
+"copy",
+3806,
+3807
+],
+[
+"text",
+[
+"        {\n",
+"            if(!g_bAutoDeactivate)\n",
+"                return;\n",
+"\n",
+"            flags = IFLAG_AUTODEACTIVATED;\n",
+"        }\n"
+]
+],
+[
+"copy",
+3800,
+3801
+],
+[
+"text",
+[
+"        default:                        flags = 0; break;\n"
+]
+],
+[
+"copy",
+3815,
+3817
+],
+[
+"text",
+[
+"    sm_SetObjectStateFlags(g_pServerMgr, hObj, flags);\n"
+]
+],
+[
+"copy",
+3818,
+3820
+],
+[
+"text",
+[
+"static int si_GetObjectState(HOBJECT hObj)\n"
+]
+],
+[
+"copy",
+3822,
+3823
+],
+[
+"text",
+[
+"    if(!hObj)\n"
+]
+],
+[
+"copy",
+3824,
+3826
+],
+[
+"text",
+[
+"    if(hObj->m_InternalFlags & IFLAG_INACTIVE)\n"
+]
+],
+[
+"copy",
+3827,
+3828
+],
+[
+"text",
+[
+"    else if(hObj->m_InternalFlags & IFLAG_INACTIVE_TOUCH)\n"
+]
+],
+[
+"copy",
+3829,
+3834
+],
+[
+"text",
+[
+"static DRESULT si_GetObjectRotation(HOBJECT hObj, DRotation *pRotation)\n"
+]
+],
+[
+"copy",
+3836,
+3837
+],
+[
+"text",
+[
+"    if(!hObj)\n"
+]
+],
+[
+"copy",
+3838,
+3839
+],
+[
+"text",
+[
+"        ROT_INIT(*pRotation);\n",
+"        RETURN_ERROR(1, ServerDE::GetObjectRotation, DE_ERROR);\n"
+]
+],
+[
+"copy",
+3841,
+3843
+],
+[
+"text",
+[
+"    ROT_COPY(*pRotation, hObj->m_Rotation);\n"
+]
+],
+[
+"copy",
+3844,
+3847
+],
+[
+"text",
+[
+"static DRESULT si_DoObjectRotation(HOBJECT hObj, DRotation *pRotation, BOOL bSnap)\n"
+]
+],
+[
+"copy",
+3857,
+3860
+],
+[
+"text",
+[
+"    if(!hObj)\n",
+"        RETURN_ERROR(1, ServerDE::SetObjectRotation, DE_ERROR);\n",
+"\n",
+"    if(hObj->m_Rotation.m_Vec.x == pRotation->m_Vec.x && hObj->m_Rotation.m_Vec.y == pRotation->m_Vec.y &&\n",
+"        hObj->m_Rotation.m_Vec.z == pRotation->m_Vec.z && hObj->m_Rotation.m_Spin == pRotation->m_Spin)\n"
+]
+],
+[
+"copy",
+3861,
+3862
+],
+[
+"text",
+[
+"        return LT_OK;\n"
+]
+],
+[
+"copy",
+3863,
+3865
+],
+[
+"text",
+[
+"    if(hObj->HasWorldModel())\n"
+]
+],
+[
+"copy",
+3870,
+3871
+],
+[
+"text",
+[
+"        moveState.SetupBP((WorldBsp*)g_pServerMgr->m_pWorld->m_pWorldBsp, g_pServerMgr->m_pMoveAbstract, hObj);\n",
+"        RotateWorldModel(&moveState, pRotation);\n"
+]
+],
+[
+"copy",
+3873,
+3876
+],
+[
+"text",
+[
+"        ROT_COPY(hObj->m_Rotation, *pRotation);\n"
+]
+],
+[
+"copy",
+3877,
+3879
+],
+[
+"text",
+[
+"    SetObjectChangeFlags(g_pServerMgr, hObj, CF_ROTATION | (bSnap ? CF_SNAPROTATION : 0));\n"
+]
+],
+[
+"copy",
+3880,
+3883
+],
+[
+"text",
+[
+"static DRESULT si_SetObjectRotation(HOBJECT hObj, DRotation *pRotation)\n"
+]
+],
+[
+"copy",
+3885,
+3886
+],
+[
+"text",
+[
+"    return si_DoObjectRotation(hObj, pRotation, TRUE);\n"
+]
+],
+[
+"copy",
+3887,
+3889
+],
+[
+"text",
+[
+"static DRESULT si_RotateObject(HOBJECT hObj, DRotation *pRotation)\n"
+]
+],
+[
+"copy",
+3891,
+3892
+],
+[
+"text",
+[
+"    return si_DoObjectRotation(hObj, pRotation, FALSE);\n",
+"}\n",
+"\n",
+"static void si_ScaleObject(HOBJECT hObj, DVector *pNewScale)\n",
+"{\n",
+"    VEC_COPY(hObj->m_Scale, *pNewScale);\n"
+]
+],
+[
+"copy",
+3893,
+3896
+],
+[
+"text",
+[
+"static DRESULT si_GetObjectScale(HOBJECT hObj, DVector *pScale)\n"
+]
+],
+[
+"copy",
+3898,
+3899
+],
+[
+"text",
+[
+"    if(hObj && pScale)\n",
+"    {\n"
+]
+],
+[
+"copy",
+3998,
+3999,
+"src/client/clientde_impl.cpp"
+],
+[
+"copy",
+3903,
+3906
+],
+[
+"text",
+[
+"    RETURN_ERROR(1, ServerDE::GetObjectScale, DE_ERROR);\n",
+"}\n",
+"\n",
+"static DRESULT si_TeleportObject(HOBJECT hObj, DVector *pNewPos)\n"
+]
+],
+[
+"copy",
+3908,
+3909
+],
+[
+"text",
+[
+"    if(!hObj)\n",
+"        RETURN_ERROR(1, ServerDE::TeleportObject, DE_INVALIDPARAMS);\n"
+]
+],
+[
+"copy",
+3913,
+3918
+],
+[
+"text",
+[
+"static DBYTE si_GetBlockingPriority(HOBJECT hObj)\n"
+]
+],
+[
+"copy",
+3921,
+3922
+],
+[
+"text",
+[
+"    if(hObj)\n"
+]
+],
+[
+"copy",
+4033,
+4034
+],
+[
+"copy",
+3924,
+3925
+],
+[
+"copy",
+4035,
+4038
+],
+[
+"text",
+[
+"static DRESULT si_ClipSprite(HOBJECT hObj, HPOLY hPoly)\n"
+]
+],
+[
+"copy",
+4040,
+4041
+],
+[
+"text",
+[
+"    if(!hObj)\n",
+"        return DE_ERROR;\n"
+]
+],
+[
+"copy",
+4043,
+4044
+],
+[
+"copy",
+4595,
+4596,
+"src/client/clientde_impl.cpp"
+],
+[
+"text",
+[
+"        return DE_ERROR;\n"
+]
+],
+[
+"copy",
+4046,
+4047
+],
+[
+"text",
+[
+"    if(((SpriteInstance*)hObj)->m_ClipperPoly != hPoly)\n"
+]
+],
+[
+"copy",
+4049,
+4057
+],
+[
+"text",
+[
+"static void si_SetBlockingPriority(HOBJECT hObj, DBYTE pri)\n"
+]
+],
+[
+"copy",
+4059,
+4060
+],
+[
+"text",
+[
+"    if(hObj)\n"
+]
+],
+[
+"copy",
+4061,
+4064
+],
+[
+"text",
+[
+"static void si_TiltToPlane(HOBJECT hObj, DVector *pNormal)\n"
+]
+],
+[
+"copy",
+4066,
+4067
+],
+[
+"text",
+[
+"    DVector forward, right;\n"
+]
+],
+[
+"copy",
+4068,
+4069
+],
+[
+"text",
+[
+"    VEC_CROSS(right, *pNormal, hObj->m_Acceleration);\n",
+"    if(VEC_MAGSQR(right) > 0.001f)\n"
+]
+],
+[
+"copy",
+4072,
+4073
+],
+[
+"text",
+[
+"        VEC_NORM(right);\n",
+"        VEC_CROSS(forward, right, *pNormal);\n",
+"        VEC_MULSCALAR(hObj->m_Acceleration, forward, VEC_MAG(hObj->m_Acceleration));\n"
+]
+],
+[
+"copy",
+4078,
+4081
+],
+[
+"text",
+[
+"static void si_GetLightColor(HOBJECT hObj, float *r, float *g, float *b)\n"
+]
+],
+[
+"copy",
+4083,
+4084
+],
+[
+"text",
+[
+"    if(hObj)\n",
+"        si_GetObjectColor(hObj, r, g, b, NULL);\n"
+]
+],
+[
+"copy",
+4088,
+4090
+],
+[
+"text",
+[
+"static void si_SetLightColor(HOBJECT hObj, float r, float g, float b)\n"
+]
+],
+[
+"copy",
+4092,
+4093
+],
+[
+"text",
+[
+"    if(hObj)\n",
+"        si_SetObjectColor(hObj, r, g, b, (float)hObj->m_ColorA * (1.0f / 255.0f));\n"
+]
+],
+[
+"copy",
+4097,
+4099
+],
+[
+"text",
+[
+"static float si_GetLightRadius(HOBJECT hObj)\n"
+]
+],
+[
+"copy",
+4101,
+4102
+],
+[
+"text",
+[
+"    if(hObj->m_ObjectType == OT_LIGHT)\n"
+]
+],
+[
+"copy",
+4103,
+4104
+],
+[
+"text",
+[
+"\n"
+]
+],
+[
+"copy",
+4105,
+4108
+],
+[
+"text",
+[
+"static void si_SetLightRadius(HOBJECT hObj, float radius)\n"
+]
+],
+[
+"copy",
+4110,
+4111
+],
+[
+"text",
+[
+"    if(hObj->m_ObjectType == OT_LIGHT)\n"
+]
+],
+[
+"copy",
+4112,
+4118
+],
+[
+"text",
+[
+"\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"// Models.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"static DRESULT si_GetModelCommandString(HOBJECT hObj, char *pStr, DDWORD maxLen)\n"
+]
+],
+[
+"copy",
+4120,
+4121
+],
+[
+"text",
+[
+"    char *pCommandString;\n"
+]
+],
+[
+"copy",
+4122,
+4123
+],
+[
+"text",
+[
+"    if(hObj && pStr && hObj->m_ObjectType == OT_MODEL)\n",
+"    {\n",
+"        pCommandString = ((SIModel*)SIMODEL(hObj)->m_pModel)->m_CommandString;\n",
+"        if(!pCommandString)\n",
+"            RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_ERROR);\n"
+]
+],
+[
+"copy",
+4125,
+4126
+],
+[
+"text",
+[
+"        strncpy(pStr, pCommandString, maxLen);\n"
+]
+],
+[
+"copy",
+4131,
+4134
+],
+[
+"text",
+[
+"    RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_INVALIDPARAMS);\n",
+"}\n",
+"\n",
+"static DRESULT si_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bHidden)\n"
+]
+],
+[
+"copy",
+4136,
+4137
+],
+[
+"text",
+[
+"    DRESULT dResult;\n"
+]
+],
+[
+"copy",
+4138,
+4139
+],
+[
+"text",
+[
+"    dResult = ic_SetModelNodeHideStatus(hObj, pNodeName, bHidden);\n",
+"    if(dResult == LT_OK)\n",
+"        SetObjectChangeFlags(g_pServerMgr, hObj, CF_ATTACHMENTS);\n",
+"\n",
+"    return dResult;\n",
+"}\n",
+"\n",
+"static void si_SetModelAnimation(HOBJECT hObj, HMODELANIM hAnim)\n"
+]
+],
+[
+"copy",
+4140,
+4141
+],
+[
+"text",
+[
+"    AnimTracker *pTracker;\n",
+"\n",
+"    if(hObj->m_ObjectType == OT_MODEL)\n"
+]
+],
+[
+"copy",
+4143,
+4144
+],
+[
+"text",
+[
+"        pTracker = &ToModel(hObj)->m_AnimTracker;\n",
+"        if(hAnim != trk_GetCurAnim(pTracker))\n",
+"        {\n",
+"            trk_SetCurAnim(pTracker, hAnim, (hObj->m_Flags & FLAG_ANIMTRANSITION) != 0);\n"
+]
+],
+[
+"copy",
+4051,
+4052
+],
+[
+"copy",
+4150,
+4154
+],
+[
+"text",
+[
+"static HMODELANIM si_GetModelAnimation(HOBJECT hObj)\n"
+]
+],
+[
+"copy",
+4156,
+4157
+],
+[
+"text",
+[
+"    if(hObj->m_ObjectType == OT_MODEL)\n",
+"        return trk_GetCurAnim(&ToModel(hObj)->m_AnimTracker);\n"
+]
+],
+[
+"copy",
+4158,
+4159
+],
+[
+"text",
+[
+"    return (HMODELANIM)-1;\n"
+]
+],
+[
+"copy",
+4163,
+4165
+],
+[
+"text",
+[
+"static DRESULT si_ResetModelAnimation(HOBJECT hObj)\n"
+]
+],
+[
+"copy",
+4167,
+4168
+],
+[
+"text",
+[
+"    if(hObj && hObj->m_ObjectType == OT_MODEL)\n"
+]
+],
+[
+"copy",
+4175,
+4176
+],
+[
+"text",
+[
+"        trk_Reset(&((ModelInstance*)hObj)->m_AnimTracker);\n"
+]
+],
+[
+"copy",
+4051,
+4052
+],
+[
+"text",
+[
+"        return LT_OK;\n"
+]
+],
+[
+"copy",
+4180,
+4182
+],
+[
+"text",
+[
+"    RETURN_ERROR(1, ServerDE::ResetModelAnimation, DE_ERROR);\n"
+]
+],
+[
+"copy",
+4188,
+4190
+],
+[
+"text",
+[
+"static DDWORD si_GetModelPlaybackState(HOBJECT hObj)\n",
+"{\n",
+"    if(hObj->m_ObjectType == OT_MODEL)\n",
+"    {\n",
+"        if(trk_IsStopped(&((ModelInstance*)hObj)->m_AnimTracker))\n",
+"            return MS_PLAYDONE;\n"
+]
+],
+[
+"copy",
+4191,
+4193
+],
+[
+"text",
+[
+"    return 0;\n"
+]
+],
+[
+"copy",
+4215,
+4217
+],
+[
+"text",
+[
+"static void si_SetModelLooping(HOBJECT hObj, DBOOL bLoop)\n",
+"{\n",
+"    SIAnimTracker *pTracker;\n"
+]
+],
+[
+"copy",
+4219,
+4220
+],
+[
+"text",
+[
+"    if(hObj->m_ObjectType == OT_MODEL)\n"
+]
+],
+[
+"copy",
+4222,
+4223
+],
+[
+"text",
+[
+"        pTracker = (SIAnimTracker*)&ToModel(hObj)->m_AnimTracker;\n",
+"        if(((pTracker->m_Flags & AT_LOOPING) != 0) != (bLoop != 0))\n"
+]
+],
+[
+"copy",
+4226,
+4227
+],
+[
+"text",
+[
+"            trk_SetLooping(pTracker, bLoop);\n"
+]
+],
+[
+"copy",
+4051,
+4052
+],
+[
+"copy",
+4241,
+4245
+],
+[
+"text",
+[
+"static DBOOL si_GetModelLooping(HOBJECT hObj)\n",
+"{\n",
+"    SIAnimTracker *pTracker;\n",
+"\n",
+"    if(hObj->m_ObjectType == OT_MODEL)\n",
+"    {\n",
+"        pTracker = (SIAnimTracker*)&ToModel(hObj)->m_AnimTracker;\n",
+"        return (pTracker->m_Flags & AT_LOOPING) != 0;\n"
+]
+],
+[
+"copy",
+4246,
+4248
+],
+[
+"text",
+[
+"    return FALSE;\n",
+"}\n",
+"\n",
+"static DBOOL si_GetModelFilenames(HOBJECT hObj, char *pFilename, int fileBufLen, char *pSkinName, int skinBufLen)\n"
+]
+],
+[
+"copy",
+4250,
+4251
+],
+[
+"text",
+[
+"    if(!hObj)\n",
+"        return FALSE;\n"
+]
+],
+[
+"copy",
+4252,
+4253
+],
+[
+"text",
+[
+"    if(hObj->m_ObjectType != OT_MODEL)\n",
+"        return FALSE;\n",
+"\n",
+"    if(hObj->sd->m_pFile)\n",
+"        strncpy(pFilename, sf_GetUsedFilename(&g_pServerMgr->m_FileMgr, hObj->sd->m_pFile), fileBufLen-1);\n",
+"    else\n",
+"        pFilename[0] = 0;\n",
+"\n",
+"    if(hObj->sd->m_pSkin)\n",
+"        strncpy(pSkinName, sf_GetUsedFilename(&g_pServerMgr->m_FileMgr, hObj->sd->m_pSkin), skinBufLen-1);\n",
+"    else\n",
+"        pSkinName[0] = 0;\n",
+"\n",
+"    return TRUE;\n",
+"}\n",
+"\n",
+"static DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName)\n"
+]
+],
+[
+"copy",
+4254,
+4255
+],
+[
+"text",
+[
+"    CPacketRef cPacket;\n"
+]
+],
+[
+"copy",
+1605,
+1606
+],
+[
+"text",
+[
+"    ExtraDataBackup backup;\n",
+"    SIModel *pOldModel, *pNewModel;\n",
+"    Attachment *pCur;\n",
+"    DLink *pLink, *pHead;\n",
+"    Client *pClient;\n",
+"    DDWORD iNode;\n",
+"    DRESULT dResult;\n",
+"\n",
+"    if(!hObj || (hObj->m_ObjectType != OT_MODEL && hObj->m_ObjectType != OT_SPRITE) || !pFilename)\n",
+"        RETURN_ERROR(0, SetObjectFilenames, DE_INVALIDPARAMS);\n",
+"\n",
+"    pOldModel = NULL;\n",
+"    if(hObj->m_ObjectType == OT_MODEL)\n",
+"        pOldModel = (SIModel*)SIMODEL(hObj)->m_pModel;\n",
+"\n",
+"    cPacket = packet_Get();\n",
+"\n",
+"    // Reinitialize the object's extra data with the new files.\n",
+"    memset(&theStruct, 0, sizeof(theStruct));\n",
+"    VEC_SET(theStruct.m_Scale, 1.0f, 1.0f, 1.0f);\n",
+"    theStruct.m_Rotation.m_Spin = 1.0f;\n",
+"    strncpy(theStruct.m_Filename, pFilename, MAX_CS_FILENAME_LEN);\n",
+"    strncpy(theStruct.m_SkinName, pSkinName ? pSkinName : g_EmptyString, MAX_CS_FILENAME_LEN);\n",
+"\n",
+"    BackupExtraData(hObj, &backup);\n",
+"    sm_TermExtraData(g_pServerMgr, hObj);\n",
+"    dResult = sm_InitExtraData(g_pServerMgr, hObj, &theStruct);\n",
+"    if(dResult != LT_OK)\n"
+]
+],
+[
+"copy",
+4257,
+4258
+],
+[
+"text",
+[
+"        RestoreExtraData(hObj, &backup);\n",
+"        return dResult;\n",
+"    }\n"
+]
+],
+[
+"copy",
+4259,
+4260
+],
+[
+"text",
+[
+"    // Tell the clients that know about the object.\n",
+"    cPacket->ResetWrite();\n",
+"    cPacket->WriteType((D_WORD)hObj->m_ObjectID);\n",
+"    cPacket->WriteType((D_WORD)hObj->sd->m_pFile->m_FileID);\n",
+"    cPacket->WriteType(hObj->sd->m_pSkin ? (D_WORD)hObj->sd->m_pSkin->m_FileID : (D_WORD)0xFFFF);\n",
+"    pHead = &g_pServerMgr->m_Clients.m_Head;\n",
+"    for(pLink=pHead->m_pNext; pLink != pHead; pLink=pLink->m_pNext)\n"
+]
+],
+[
+"copy",
+4262,
+4263
+],
+[
+"text",
+[
+"        pClient = (Client*)pLink->m_pData;\n",
+"        if(pClient->m_ObjInfos[hObj->m_ObjectID].m_ChangeFlags & CF_SENTINFO)\n",
+"            SendToClient(g_pServerMgr, pClient, SMSG_CHANGEOBJECTFILENAMES, cPacket, FALSE, MESSAGE_GUARANTEED);\n",
+"    }\n"
+]
+],
+[
+"copy",
+4265,
+4266
+],
+[
+"text",
+[
+"    // Move the attachments to the new model's nodes.\n",
+"    if(pOldModel)\n",
+"    {\n",
+"        pNewModel = (SIModel*)SIMODEL(hObj)->m_pModel;\n",
+"        for(pCur=hObj->m_Attachments; pCur; pCur=pCur->m_pNext)\n",
+"        {\n",
+"            if(pCur->m_iSocket != (DDWORD)-1 && pCur->m_iSocket < pOldModel->m_nNodes)\n",
+"            {\n",
+"                if(ic_FindModelNode((Model*)pNewModel, *pOldModel->m_Nodes[pCur->m_iSocket], &iNode))\n",
+"                    pCur->m_iSocket = iNode;\n"
+]
+],
+[
+"copy",
+4269,
+4273
+],
+[
+"text",
+[
+"    return LT_OK;\n",
+"}\n",
+"\n",
+"static int si_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs)\n",
+"{\n",
+"    return cp_Parse(pCommand, pNewCommandPos, argBuffer, argPointers, nArgs);\n"
+]
+],
+[
+"copy",
+4274,
+4277
+],
+[
+"text",
+[
+"// ---------------------------------------------------------------------------------------------\n",
+"// Containers.\n",
+"// ---------------------------------------------------------------------------------------------\n",
+"\n",
+"static DBOOL si_GetContainerCode(HOBJECT hObj, D_WORD *pCode)\n",
+"{\n",
+"    if(!hObj)\n",
+"        return FALSE;\n",
+"\n",
+"    if(hObj->m_ObjectType != OT_CONTAINER)\n",
+"        return FALSE;\n",
+"\n",
+"    *pCode = ((ContainerInstance*)hObj)->m_ContainerCode;\n",
+"    return TRUE;\n",
+"}\n",
+"\n",
+"static DDWORD si_GetObjectContainers(HOBJECT hObj, HOBJECT *pContainerList, DDWORD *pFlagList, DDWORD maxListSize)\n",
+"{\n",
+"    DLink *pCur, *pHead;\n",
+"    InterLink *pInterLink;\n",
+"    DDWORD nContainers;\n",
+"\n",
+"    if(!hObj)\n",
+"        return 0;\n",
+"\n",
+"    nContainers = 0;\n",
+"    pHead = &hObj->sd->m_Links;\n",
+"    for(pCur=pHead->m_pNext; pCur != pHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pInterLink = (InterLink*)pCur->m_pData;\n",
+"        if(pInterLink->m_Type == LINKTYPE_CONTAINER && hObj != pInterLink->m_pOwner)\n",
+"        {\n",
+"            if(nContainers >= maxListSize)\n",
+"                return nContainers;\n",
+"\n",
+"            pContainerList[nContainers] = pInterLink->m_pOwner;\n",
+"            pFlagList[nContainers] = 0;\n",
+"            nContainers++;\n",
+"        }\n",
+"    }\n",
+"\n",
+"    return nContainers;\n",
+"}\n",
+"\n",
+"static DDWORD si_GetContainedObjects(HOBJECT hContainer, HOBJECT *pObjectList, DDWORD *pFlagList, DDWORD maxListSize)\n",
+"{\n",
+"    DLink *pCur, *pHead;\n",
+"    InterLink *pInterLink;\n",
+"    DDWORD nObjects;\n",
+"\n",
+"    if(!hContainer)\n",
+"        return 0;\n",
+"\n",
+"    nObjects = 0;\n",
+"    pHead = &hContainer->sd->m_Links;\n",
+"    for(pCur=pHead->m_pNext; pCur != pHead; pCur=pCur->m_pNext)\n",
+"    {\n",
+"        pInterLink = (InterLink*)pCur->m_pData;\n",
+"        if(pInterLink->m_Type == LINKTYPE_CONTAINER && hContainer == pInterLink->m_pOwner)\n",
+"        {\n",
+"            if(nObjects >= maxListSize)\n",
+"                return nObjects;\n",
+"\n",
+"            pObjectList[nObjects] = (HOBJECT)pInterLink->m_pOther;\n",
+"            pFlagList[nObjects] = 0;\n",
+"            nObjects++;\n",
+"        }\n",
+"    }\n",
+"\n",
+"    return nObjects;\n",
+"}\n",
+"\n",
+"static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HOBJECT *pList, DDWORD maxListSize)\n",
+"{\n",
+"    DVector localPt;\n",
+"    DDWORD nFound;\n",
+"    DLink *pCur;\n",
+"    SIContainer *pContainer;\n",
+"    DObject *pObj;\n",
+"    float distSqr, radius;\n",
+"\n",
+"    nFound = 0;\n",
+"    while(1)\n",
+"    {\n",
+"        if(pNode->m_pNode->m_Flags & 3)\n",
+"            return nFound;\n",
+"\n",
+"        for(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=pCur->m_pNext)\n",
+"        {\n",
+"            pObj = (DObject*)pCur->m_pData;\n",
+"            if(!pObj->sd)\n",
+"                break;\n",
+"\n",
+"            if(pObj->m_ObjectType == OT_CONTAINER)\n",
+"            {\n",
+"                pContainer = (SIContainer*)pObj;\n",
+"                if(pContainer->m_pWorldData)\n",
+"                {\n",
+"                    distSqr = VEC_DISTSQR(*pPoint, pContainer->m_Object.m_Pos);\n",
+"                    radius = SIBSP(pContainer->m_pWorldData->m_pOriginalBsp)->m_RootNode->m_Radius;\n",
+"                    if(distSqr < radius*radius)\n",
+"                    {\n",
+"                        MatVMul_H(&localPt, &pContainer->m_BackTransform, pPoint);\n",
+"                        if(!ci_IsPointInsideBSP(SIBSP(((SIWorldData*)pContainer->m_pWorldData)->m_pWorldBsp)->m_RootNode, &localPt))\n",
+"                        {\n",
+"                            pList[nFound] = pObj;\n",
+"                            nFound++;\n",
+"                            pObj->m_Flags |= FLAG_INTERNAL2;\n",
+"                            if(nFound >= maxListSize)\n",
+"                                return nFound;\n",
+"                        }\n",
+"                    }\n",
+"                }\n",
+"            }\n",
+"        }\n",
+"\n",
+"        pNode = pNode->m_Sides[DIST_TO_PLANE(*pPoint, *pNode->m_pNode->m_pPlane) > 0.0f];\n",
+"    }\n",
+"}\n",
+"\n",
+"static DDWORD si_GetPointContainers(DVector *pPoint, HOBJECT *pList, DDWORD maxListSize)\n",
+"{\n",
+"    return _RecurseAndFindContainers(SIWORLD(g_pServerMgr->m_pWorld)->m_pWorldBsp->m_FastRoot, pPoint, pList, maxListSize);\n",
+"}\n",
+"\n",
+"static FileEntry* si_GetFileList(char *pDirName)\n",
+"{\n",
+"    if(!pDirName)\n",
+"        return NULL;\n",
+"\n"
+]
+],
+[
+"copy",
+2353,
+2355
+]
+],
+"shellbind.cpp": [
+[
+"text",
+[
+"// shellbind.cpp -- binds a game module's shell interface (ServerShell): looks up Get<Shell>Functions /\n",
+"// Get<Shell>Version in a module bound with bindmgr and keeps the create / delete functions.\n",
+"// Blood II 2.1 Server.dll 0x28997..0x28a95 (the whole TU).\n",
+"//\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\n",
+"// Seeded unit (recon/seeded/engine_avp2): decompiled from Server.dll; the text coincides largely with\n",
+"//   AVP2-Reconstructed src/shared/shellbind.cpp (same function, same names), so it is stored as edits\n",
+"//   against that file (licence hygiene). File name: the seed's (link order fits: between ServerMgr.cpp\n",
+"//   and slmessagehelper.cpp).\n",
+"// Names: the callers' declarations (dsys_interface.cpp, ClassMgr.cpp: sb_LoadModule, sb_UnloadShellModule,\n",
+"//   sb_GetShellFunctions, ShellBindModule) so every reference binds to one symbol; the Shogo Linux\n",
+"//   server.dll calls them sb_LoadModule(const char*, const char*, __HSCHELLMODULE**, int, int*),\n",
+"//   sb_UnloadModule(__HSCHELLMODULE*) and sb_GetBindModule (slmessagehelper.cpp's caller). Return codes:\n",
+"//   dsys_interface.cpp's SB_* values (0, 1, 2) and -1 on success [STRICT].\n",
+"// LT1 vs the seed: typed server shell functions (CreateServerShellFn / DeleteServerShellFn), char*\n",
+"//   parameters and the names above (seed: sb_LoadShellModule, sb_GetModule); bm_BindModule's result is\n",
+"//   compared with BIND_CANTFINDMODULE [STRICT test eax].\n"
+]
+],
+[
+"copy",
+3,
+5
+],
+[
+"text",
+[
+"#include \"de_codes.h\"\n",
+"#include \"basedefs_de.h\"\n",
+"#include \"serverobj_de.h\"\n",
+"#include \"servershell_de.h\"\n"
+]
+],
+[
+"copy",
+6,
+8
+],
+[
+"text",
+[
+"#define SB_NOERROR          -1      // OURS (names)\n"
+]
+],
+[
+"copy",
+9,
+13
+],
+[
+"text",
+[
+"typedef void (*GetShellFunctionsFn)(CreateServerShellFn *pCreate, DeleteServerShellFn *pDelete);\n"
+]
+],
+[
+"copy",
+17,
+19
+],
+[
+"text",
+[
+"// 12 bytes [STRICT malloc(0xc)].\n"
+]
+],
+[
+"copy",
+19,
+21
+],
+[
+"text",
+[
+"    CBindModuleType     *m_hModule;\n",
+"    CreateServerShellFn m_CreateFn;\n",
+"    DeleteServerShellFn m_DeleteFn;\n"
+]
+],
+[
+"copy",
+24,
+27
+],
+[
+"text",
+[
+"int sb_LoadModule(char *pModuleName, char *pShellName, ShellBindModule **ppModule, int version, int *pVersion)\n"
+]
+],
+[
+"copy",
+30,
+32
+],
+[
+"text",
+[
+"    char funcName[100];\n",
+"    GetShellFunctionsFn pGetFunctions;\n",
+"    GetShellVersionFn pGetVersion;\n",
+"    CreateServerShellFn createFn;\n",
+"    DeleteServerShellFn deleteFn;\n"
+]
+],
+[
+"copy",
+36,
+37
+],
+[
+"copy",
+38,
+39
+],
+[
+"text",
+[
+"    if(bm_BindModule(pModuleName, &hModule) == BIND_CANTFINDMODULE)\n"
+]
+],
+[
+"copy",
+40,
+45
+],
+[
+"text",
+[
+"    pGetFunctions = (GetShellFunctionsFn)bm_GetFunctionPointer(hModule, funcName);\n",
+"    if(!pGetFunctions)\n"
+]
+],
+[
+"copy",
+47,
+53
+],
+[
+"text",
+[
+"    pGetVersion = (GetShellVersionFn)bm_GetFunctionPointer(hModule, funcName);\n",
+"    if(!pGetVersion)\n"
+]
+],
+[
+"copy",
+55,
+60
+],
+[
+"text",
+[
+"    *pVersion = pGetVersion();\n",
+"    if(*pVersion != version)\n"
+]
+],
+[
+"copy",
+62,
+67
+],
+[
+"text",
+[
+"    pGetFunctions(&createFn, &deleteFn);\n"
+]
+],
+[
+"copy",
+68,
+73
+],
+[
+"copy",
+74,
+79
+],
+[
+"copy",
+80,
+87
+],
+[
+"text",
+[
+"void sb_GetShellFunctions(ShellBindModule *pModule, CreateServerShellFn *pCreate, DeleteServerShellFn *pDelete)\n"
+]
+],
+[
+"copy",
+89,
+95
+],
+[
+"text",
+[
+"CBindModuleType* sb_GetBindModule(ShellBindModule *pModule)\n"
+]
+],
+[
+"copy",
+97,
+100
+]
 ]
 }

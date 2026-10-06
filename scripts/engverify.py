@@ -62,7 +62,7 @@ def lib_name_ok(names, sym):
     return any(n.lstrip('_').split('@')[0] == want for n in names)
 
 
-def verify(image_path, module, objs, expected, absent=()):
+def verify(image_path, module, objs, expected, absent=(), ignore=()):
     pe = pefile.PE(image_path)
     base = pe.OPTIONAL_HEADER.ImageBase
     ts = next(s for s in pe.sections if s.Characteristics & 0x20)
@@ -163,6 +163,12 @@ def verify(image_path, module, objs, expected, absent=()):
                     if tgt in libnames:
                         ok = lib_name_ok(libnames[tgt], name)
                         checks.append((name, tgt, 'library ok' if ok else 'library mismatch: %s' % '|'.join(libnames[tgt][:3])))
+                    elif (ob, fname) in ignore or fname in ignore:
+                        # a declared 'ignore' copy (manifest): the linker kept another TU's compilation of
+                        # this COMDAT, so the image code at this location was linked against that TU's
+                        # symbols (e.g. its own compiler-generated $T constants); its targets are no
+                        # evidence about this object's symbols and do not enter the bijection
+                        checks.append((name, tgt, 'ignored copy: not bound'))
                     else:
                         bindings[name].add(tgt)
                         checks.append((name, tgt, 'bind'))
@@ -209,7 +215,7 @@ def verify(image_path, module, objs, expected, absent=()):
                     # a symbol whose own body is verified at the target stays proven even when other,
                     # unverified symbols resolve to the same (folded) code; those others are flagged
                     bad.append('%s: binding not bijective' % name)
-            elif not (what.endswith('ok') or what == 'literal ok (uninitialised)'):
+            elif not (what.endswith('ok') or what == 'literal ok (uninitialised)' or what.startswith('ignored copy')):
                 bad.append('%s: %s' % (name, what))
         if notes:
             p['folded_empty'] = notes

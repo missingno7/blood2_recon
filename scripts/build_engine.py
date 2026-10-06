@@ -123,7 +123,7 @@ def main(argv):
         if not objs:
             continue
         image = os.path.join(ROOT, cfg['image'])
-        res, binds, conf = engverify.verify(image, mod, objs, expected, absent)
+        res, binds, conf = engverify.verify(image, mod, objs, expected, absent, ignore)
         for r in res:
             if (r['obj'], r['func']) in ignore:
                 r['status'] = 'IGNORED'

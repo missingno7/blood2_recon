@@ -71,8 +71,15 @@ Status as of the last `build_engine.py` run. Bytes = Server.dll object COMDAT si
 | seeded managers: **SMoveAbstract.cpp** | SMoveAbstract.cpp (class name; hypothesis) | 13 EXACT (0x28be6..0x28e5e, the 12 vtable methods + FullMoveObject; vtable 0x42bc0 verified) | 10 EXACT; MoveAttachments (x-add operand order, context), IsServer folded at 0x6bdc0 (ambiguous) |
 | seeded packet: Packet.cpp | C:\proj\DE\NewNet\Packet.cpp | 24 EXACT + Append NOT_LINKED, 2 IGNORED | 19 EXACT; packet_Get, WriteRaw unproven |
 | seeded rezmgr: rezmgr/rezhash/basehash/dprintf/rezfile/baselist/virtlist | C:\proj\Rezmgr, Lith | 136 EXACT + EH funclets | 137 EXACT + funclets |
+| **DE/Shared/PacketCompress.cpp** (+ PacketCompress.h) | C:\proj\DE\Shared\PacketCompress.cpp | 8 EXACT (whole TU) | 8 EXACT |
+| seeded managers: **s_client.cpp** | C:\proj\DE\MiniServ\s_client.cpp | 57 EXACT (0x1b46b..0x1d5e2, whole TU) | 31 EXACT; /O2 WriteType inlining + register allocation residues |
+| **DE/MiniServ/serverde_impl.cpp** | C:\proj\DE\MiniServ\serverde_impl.cpp | 216 of 223 EXACT (0x211b4..0x25cda; 3 vtables) | 192 EXACT |
+| seeded engine_avp2: **shellbind.cpp** | seed name (not in LT1 evidence) | 4 EXACT (0x28997..0x28a95, whole TU) | 4 EXACT |
+| **DE/MiniServ/slmessagehelper.cpp** (+ lmessagehelper.h) | name ours | 5 EXACT + vtable 0x42bf0 (0x28a96..0x28be5, whole TU) | 5 EXACT |
 
 Totals (EXACT bytes, build_engine): Server.dll 51430 -> 61333, Client.exe 53166 -> 63294 (this pass).
+Totals after the 2026-10-06 pass: Server.dll 695 fns / 61333 B -> 988 fns / 89444 B, Client.exe 599 fns /
+63294 B -> 841 fns / 91966 B (no per-function regressions).
 Atlas (`python scripts/atlas.py`, docs/atlas.md, regenerated from the session-start status vs now):
 strict reconstructed Server.dll 48244 -> 57306, Client.exe 48162 -> 57621; currently unresolved
 Server.dll 52420 -> 49964, Client.exe 117748 -> 114207, runtime total 495459 -> 489462.
@@ -360,3 +367,110 @@ Server.dll 52420 -> 49964, Client.exe 117748 -> 114207, runtime total 495459 -> 
   their sha256 in seed.json `extra_bases`); the copy-op matcher aligns on whitespace-normalized lines,
   copies reordered runs in a second pass and reports the verbatim lines left in our text; `git_head`
   tolerates a base repo that is not a git toplevel (warns only when a commit is pinned).
+
+## 2026-10-06 pass: s_client.cpp, PacketCompress.cpp, serverde_impl.cpp, shellbind.cpp, slmessagehelper.cpp
+
+Result (full `materialize_seeded.py && build_engine.py`, per-function regression check against the
+session-start status: no losses): Server.dll 695 fns / 61333 B -> 988 fns / 89444 B, Client.exe 599 fns /
+63294 B -> 841 fns / 91966 B.
+
+| TU | Server.dll | Client.exe |
+|---|---|---|
+| s_client.cpp (managers seeded unit) | 57/57 EXACT, 9243 B | 31/47, 4960 B |
+| PacketCompress.cpp (own) | 8/8, 310 B | 8/8, 432 B |
+| serverde_impl.cpp (own) | 216/223, 17710 B | 192/210, 21072 B |
+| shellbind.cpp (engine_avp2 seeded unit) | 4/4, 255 B | 4/4, 384 B |
+| slmessagehelper.cpp (own) | 5/5 + 2 CPacket COMDATs located, vtable 0x42bf0 | 5/5 + 2 COMDATs |
+
+Layouts (all [STRICT] from the code; details in the files):
+- LTServerDE: ServerDE function table (released server_de.h member order) filled in CreateLTServerDE;
+  0x2b0 bytes, +0x2a4 ServerCommonLT* (8 bytes: vtable, CServerMgr*), +0x2a8 Eng_SPhysicsLT* (12 bytes:
+  PhysicsLT vtable, m_ClientServerType, CServerMgr*), +0x2ac CServerMgr*. Inline virtual destructor deletes
+  both helpers.
+- CServerMgr: GetPacket() (0x2881a), AddSound(PlaySoundInfo*) (0x27cff); MotionInfo force fields
+  (+0x14 m_Force, +0x20 m_ForceDir, +0x2c m_ForceMag, +0x34 offset) with inline SetForce.
+- LMessageImpl +0x0c..: message info (type, client, sender, object, message ID, position).
+- PropEntry (m_Type, name[0x50], m_pNext +0x54, string/value +0x58), LightTable_t, world / BSP / FastNode /
+  Node views, model instance tracker offsets (+0x140 model, +0x148 flags, +0x150 keyframe, +0x15c anim),
+  container back transform +0x16c and code +0x1ac, client-ref flags +0xc / ID +0x10 / name +0x12.
+- s_client.cpp: Client_t members used by the update, LTTimer, SentList_t, UpdateInfo, VisitPVSRequest;
+  PacketCompress.h: PacketMeasure.
+- SLMessageHelper (Shogo Linux names): 8 bytes {vtable, CServerMgr*}; vtable ReadObjectFL, WriteObject,
+  WriteHStringArgList, GetWorld. CPacket+0x40 bit 0 selects object references by serialize ID
+  (DObject +0x6a, list scan over ObjectMgr::m_ObjectLists[10]) instead of object ID (m_ObjectMap).
+- ShellBindModule: 12 bytes {module, create, delete}; sb_LoadModule returns 0/1/2 or -1.
+
+Findings (code generation):
+- Inline functions VC5 does not expand are emitted as COMDATs right after the first function that uses
+  them; Client.exe (/O2) shows which helpers were inline (expanded there) and which were static
+  non-inline (called): _FindProp, _SetNumProp, si_SetColorInfoChangeFlag are static, defined after users.
+- /O1 reorders independent stores, /O2 keeps source order: write the source in the Client.exe order.
+- DVector operators / MagSqr are not inlined by VC5 here; the VEC_* macros give the image's code.
+- x87 order: VEC_DISTSQR in a compare evaluates y, z, x; VEC_SUB into a local + VEC_MAGSQR keeps x, y, z;
+  assigning an intermediate to a float variable changes `fld st0; fmul m` vs `fld m; fmul st1`.
+- A loop-invariant list head pointer (si_SetObjectFilenames `pHead`) moves the cached constant 0 into ebx
+  (the image) instead of 1; `if(world) {...; return TRUE;} return FALSE;` (si_GetPointShade) gives the
+  image's branch layout; si_GetAttachedModelNodeTransform loads the model pointer before testing the
+  animation (`pModel = ...; if(!m_pCurAnim) return`) and its locals are declared forward, up, right.
+- TU context: the declaration count at a function's definition decides its commutative operand order.
+  si_AnyPointsOnFrontside and si_AnyPointsOnBackside (adjacent) need different counts: 5 or 6 extra units
+  between them make both EXACT (3, 4, 8 do not); spelled as LT1_CHECKOFFSET(DPlane, m_Dist, 0xc) +
+  LT1_CHECKSIZE(DPlane, 0x10) (OURS, labelled). si_TiltToPlane: 14+ extra declarations before it fix one of
+  its two operand-order spots, the other is not count-sensitive; si_GetAttachedModelNodeTransform's x87
+  multiply order is not count-sensitive at the file top (0..192) and ignores the source operand order.
+- servermgr_lt1.h's declaration count drives the S_Net.cpp windows (Server OnSoundUpdatePacket, Client
+  CMoArray<BYTE>::Insert): a duplicated sf_* declaration block was removed and three LT1_CHECKOFFSETs
+  restored to keep both. Declaring LMessageHelper/SLMessageHelper fully in servermgr_lt1.h breaks Client
+  Insert (0..16 extra declarations do not repair it, +256/+320/+384 do), so servermgr_lt1.h keeps a guarded
+  stand-in (#ifndef __LMESSAGEHELPER_H__) and lmessagehelper.h holds the real declaration (included first by
+  slmessagehelper.cpp only); preprocessor-excluded text does not count.
+
+Verifier change (engverify.verify(..., ignore=...), passed by build_engine): a COMDAT copy listed under a
+TU's `ignore` (a header copy whose kept instance in the image belongs to another TU) no longer contributes
+relocation bindings; its targets are reported as "ignored copy: not bound". Reason: the image copy was
+linked against the other TU's local symbols (e.g. quat_ConvertFromMatrix's `$T` float constants), so binding
+them in this TU produced false conflicts with this TU's own `$T` symbols. Nothing new is accepted: the copy
+is still IGNORED and the kept instance is verified in its own TU.
+
+Seeded units and licence hygiene:
+- managers recreated from the working copy (+ s_client.cpp mapped to AVP2 src/server/s_client.cpp;
+  servermgr_lt1.h changes above).
+- engine_avp2 recreated with shellbind.cpp (mapped to AVP2 src/shared/shellbind.cpp): written from the
+  binary, but the text coincides with the AVP2 file (66 lines), so it is stored as edits, not in recon/engine.
+- impl_common.h: ic_FindModelNode returns BOOL (int) [STRICT test eax].
+- Manifest: serverde_impl's Client.exe ignore of w_DoLightLookup fixed (mangled name lacked the final Z; the
+  client keeps its copy at RVA 0x5650 in the client world code).
+- Audit (`python scripts/seedtext_audit.py recon/engine`): 11 files flagged, none with 10 or more verbatim
+  lines (unchanged set: classbind.h 9/12, s_Object.h 7/10, counter.h 6/6, ...); new files: serverde_impl.cpp
+  201/1485 (13.5 %), slmessagehelper.cpp 3/34, lmessagehelper.h 0/14, PacketCompress.cpp 0/23.
+
+Residues (diagnosis):
+- Server.dll serverde_impl: w_DoLightLookup (the image keeps the first z layer's 12 samples in stack slots
+  and folds the second layer's loads into the interpolation; component-wise interpolation brings it from
+  1145 to 775 bytes, the image is 906; scheduling not reproduced), si_RecurseAndFindObjectsInCone (32 bytes,
+  x87 operand order, not count-sensitive as a whole), si_TiltToPlane (22), si_GetAttachedModelNodeTransform
+  (94, multiply operand order only), si_GetClientRefInfoFlags (movzx vs mov al; no source form found),
+  si_IsSoundDone (branch shape).
+- Client.exe serverde_impl: the same functions plus /O2 inlining differences: StartHMessageWrite (packet
+  Init), si_SetObjectFilenames (the image inlines only the third CPacket::WriteType, keeping the skin ID in a
+  stack temp), GetPropReal/Rotation/Generic and GetSoundDuration (int vs x87 float copy; an isolated compile
+  differs, so context), CastRay (fxch scheduling), sphere / cone / container recursion, GetModelCommandString;
+  ??_GServerCommonLT / ??_GCommonLT are content-ambiguous.
+- Client.exe s_client: /O2 CPacket::WriteType inlining and register allocation; near: WriteEndUpdateInfo
+  (1 byte), sm_ProcessNagledPackets (7), sm_UpdateClientInWorld (9).
+- Not attempted this pass: sm_AddOrQueueClientMessage, OnClientUpdatePacket, sm_UpdateDemoPlayback,
+  HNode::Load (see Unresolved).
+
+Next targets: parse_world_info (Server.dll 0x1b322) and ratetracker.cpp (0x1b411..0x1b46a) before
+s_client.cpp; 0x28964 / 0x28974 (sb_Allocate-based allocator + scalar deleting destructor at the end of the
+ServerMgr.cpp region); the LMessageImpl methods (the helper's callers); one focused study of Client.exe /O2
+CPacket::WriteType inlining (shared root cause of the S_Net Fill*, s_client and SetObjectFilenames
+residues).
+
+### Coordinator note (2026-10-06): serverde_impl.cpp stored as a seeded unit
+The phase-3 serverde_impl.cpp (own reconstruction, 1,485 substantive lines) shared 201 lines verbatim with
+seed trees (protocol #defines, one-line forwarding bodies; longest consecutive run 13). To keep the
+"no stored file with >= 10 verbatim seed lines" rule, it now lives in the engine_avp2 seeded unit
+(base src/server/serverde_impl.cpp, extra bases src/client/clientde_impl.cpp, include/serverde_impl.h):
+1,074 lines are copy ranges, our inserted text keeps 28 scattered single lines that also occur in some
+seed tree (Jupiter defines/declarations). Strict results unchanged (Server 89,444 B, Client 91,966 B).

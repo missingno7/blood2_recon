@@ -32,6 +32,20 @@
    "base": "src/kernel/mem/sys/win/de_memory.cpp",
    "base_sha256": "773c8312ca188b746e3611c7a3407108957e0a3a48c48ad2fc84cf3e1a6b6a60",
    "sha256": "3f42ee7d6bc364eef751ca180bd475aa1962a2d1ad45db59ab4dd17137720d9e"
+  },
+  "serverde_impl.cpp": {
+   "base": "src/server/serverde_impl.cpp",
+   "base_sha256": "6d337a85d5fbef15cd68ca7d2fd61224093cc41ebf54817ffb855a352535ec1e",
+   "sha256": "394dabfb3b41019493590ba45d96667659876be84a6d46527018e11031b88551",
+   "extra_bases": {
+    "include/serverde_impl.h": "916a9b663818f6a94abc843edf698a0f9774cc02cca38a6988085eed6ff535b1",
+    "src/client/clientde_impl.cpp": "c67797229d16ef00014e722e4517162fc251cbabe1bfae2d2c0eb3bf1d771277"
+   }
+  },
+  "shellbind.cpp": {
+   "base": "src/shared/shellbind.cpp",
+   "base_sha256": "852d5ff2d916b75ae4654c2d74d05f7c505f9a725f79230571dffc69d7037833",
+   "sha256": "359dec8378658d8a101ec99e3bd585a1b34375975e0632cee7bd8c4aae7c2bd2"
   }
  }
 }
