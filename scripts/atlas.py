@@ -72,6 +72,21 @@ def side_inputs():
     return err, rec
 
 
+def sibling_symbol_inputs():
+    """analysis/sibling_symbols.json: original LithTech names from symbol-bearing sibling builds
+    (e.g. the Shogo Linux port), aligned to Blood II functions by compiler-independent signals."""
+    p = os.path.join(ROOT, 'analysis', 'sibling_symbols.json')
+    out = {}
+    if os.path.exists(p):
+        for m, funcs in json.load(open(p)).items():
+            if not isinstance(funcs, dict):
+                continue
+            for rva, lst in funcs.items():
+                if isinstance(lst, list) and rva.startswith('0x'):
+                    out[(m, int(rva, 16))] = lst
+    return out
+
+
 def near_inputs():
     import glob
     near = collections.defaultdict(list)
@@ -87,6 +102,7 @@ def engine_rows():
     d = json.load(open(os.path.join(ROOT, 'analysis', 'engine_functions.json')))
     errnames, recon = side_inputs()
     near = near_inputs()
+    sibsym = sibling_symbol_inputs()
     rows = []
     for f in d['functions']:
         if f['module'] == 'DE_Msg.dll' and f['state'] == 'THIRD_PARTY_EXTERNAL':
@@ -113,6 +129,14 @@ def engine_rows():
             else:
                 name_conflict = 'RETURN_ERROR prints several names: %s' % sorted(en)
         rc = recon.get((f['module'], int(f['rva'], 16)))
+        ss_list = sibsym.get((f['module'], int(f['rva'], 16))) or []
+        ss_best = next((x for x in sorted(ss_list, key=lambda x: {'high': 0, 'medium': 1, 'low': 2}.get(x.get('confidence'), 3))), None)
+        if ss_best and not (best and conf_ok(best.get('confidence'))) and conf_ok(ss_best.get('confidence')):
+            best = {'name': ss_best.get('demangled') or ss_best.get('name'), 'source': 'sibling_symbol',
+                    'confidence': ss_best.get('confidence'), 'original_symbol': False}
+        elif ss_best and best and conf_ok(best.get('confidence')) and ss_best.get('demangled') and \
+                best['name'].split('::')[-1] != ss_best['demangled'].split('(')[0].split('::')[-1] and not name_conflict:
+            name_conflict = '%s (%s) vs sibling symbol %s' % (best['name'], best.get('source'), ss_best['demangled'])
         if f['state'] == 'THIRD_PARTY_EXTERNAL':
             cls = 'THIRD_PARTY'
         elif rc and rc[0] in ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT'):
@@ -147,6 +171,7 @@ def engine_rows():
             'reconstruction': {'tu_object': rc[1], 'symbol': rc[2]} if rc else None,
             'name_conflict': name_conflict,
             'near_siblings': near.get((f['module'], int(f['rva'], 16)), []),
+            'sibling_symbol': ss_best,
             'primary_seed': primary_seed(cls, depth, dbg, ss),
         })
     return rows
@@ -198,7 +223,9 @@ def main():
         ('debug-guided (any)', lambda r: bool(r['debug_sibling'])),
         ('source descendant (Jupiter, any)', lambda r: bool(r['source_descendant'])),
         ('named (>= medium, non-Jupiter)', lambda r: conf_ok(r['name_confidence'])),
-        ('original symbol recovered', lambda r: r['name_is_original_symbol']),
+        ('original symbol recovered (Blood II itself)', lambda r: r['name_is_original_symbol']),
+        ('sibling symbol, Shogo Linux (>= medium)', lambda r: bool(r.get('sibling_symbol')) and conf_ok(r['sibling_symbol'].get('confidence'))),
+        ('sibling symbol (any)', lambda r: bool(r.get('sibling_symbol'))),
         ('type/signature known (interface slot)', lambda r: r['layout_known']),
         ('translation unit recovered (>= medium)', lambda r: conf_ok(r['tu_confidence'])),
         ('translation unit recovered (any)', lambda r: bool(r['tu'])),
