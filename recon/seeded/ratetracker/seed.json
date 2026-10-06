@@ -1,0 +1,17 @@
+{
+ "name": "ratetracker",
+ "base_repo": "assets/external/jupiter_jsj2008",
+ "base_commit": "0eab18289bed72879eddb648d3311075b108cf46",
+ "files": {
+  "ratetracker.cpp": {
+   "base": "runtime/shared/src/ratetracker.cpp",
+   "base_sha256": "e4b76b834242324d440cd3ee6902c67939f050057be262440e8325306dee2be2",
+   "sha256": "e3896c6bc5ac99cc28c5dcf9d4af3312a2a9da58e72f36bd8654872344541fac"
+  },
+  "ratetracker.h": {
+   "base": "runtime/shared/src/ratetracker.h",
+   "base_sha256": "e25052a1fe6a40b434f9a50bb608bd43ad89bc71a901341792e31915fbf407bd",
+   "sha256": "e25052a1fe6a40b434f9a50bb608bd43ad89bc71a901341792e31915fbf407bd"
+  }
+ }
+}

@@ -9529,17 +9529,17 @@
 [
 "text",
 [
-"// clientmgr_lt1.h -- CClientMgr layout draft (LithTech 1.0, Blood II 2.1 Client.exe).\r\n",
-"//\r\n",
-"// RECONSTRUCTED HEADER DRAFT -- Blood II reconstruction project, seed pass \"managers\"; NOT original\r\n",
-"// Monolith source. Staging only (build/seedpass/managers). Provenance tags as in servermgr_lt1.h:\r\n",
-"//   [STRICT fn] offset used by a strictly matched function compiled from this header (Client.exe /O2)\r\n",
-"//   [TRACK]     offset seen through a g_pClientMgr-typed register (scripts/seed_mgr_fields.py)\r\n",
-"//   (A) AVP2-Reconstructed include/clientmgr.h name, (J) Jupiter clientmgr.h name,\r\n",
-"//   (S) original symbol of the Shogo Mac (PEF, 2000-11) / Linux (ELF) sibling builds -- name/type only,\r\n",
-"//   (R) released AppHeaders / RETURN_ERROR string, (ours) placeholder.\r\n",
-"// Original TU of the functions using it: C_Util.cpp ((S): Mac Shogo traceback TU name; Blood II link\r\n",
-"//   order puts it between bindmgr.cpp and classbind.cpp, which \"C_Util\" sorts into).\r\n"
+"// clientmgr_lt1.h -- CClientMgr layout draft (LithTech 1.0, Blood II 2.1 Client.exe).\n",
+"//\n",
+"// RECONSTRUCTED HEADER DRAFT -- Blood II reconstruction project, seed pass \"managers\"; NOT original\n",
+"// Monolith source. Staging only (build/seedpass/managers). Provenance tags as in servermgr_lt1.h:\n",
+"//   [STRICT fn] offset used by a strictly matched function compiled from this header (Client.exe /O2)\n",
+"//   [TRACK]     offset seen through a g_pClientMgr-typed register (scripts/seed_mgr_fields.py)\n",
+"//   (A) AVP2-Reconstructed include/clientmgr.h name, (J) Jupiter clientmgr.h name,\n",
+"//   (S) original symbol of the Shogo Mac (PEF, 2000-11) / Linux (ELF) sibling builds -- name/type only,\n",
+"//   (R) released AppHeaders / RETURN_ERROR string, (ours) placeholder.\n",
+"// Original TU of the functions using it: C_Util.cpp ((S): Mac Shogo traceback TU name; Blood II link\n",
+"//   order puts it between bindmgr.cpp and classbind.cpp, which \"C_Util\" sorts into).\n"
 ]
 ],
 [
@@ -9550,8 +9550,8 @@
 [
 "text",
 [
-"#ifndef __CLIENTMGR_LT1_H__\r\n",
-"#define __CLIENTMGR_LT1_H__\r\n"
+"#ifndef __CLIENTMGR_LT1_H__\n",
+"#define __CLIENTMGR_LT1_H__\n"
 ]
 ],
 [
@@ -9562,8 +9562,8 @@
 [
 "text",
 [
-"#include \"servermgr_lt1.h\"       // DRecord, DObject, RECORDTYPE_LTOBJECT, shared engine types\r\n",
-"#include \"clientshell_de.h\"      // (R) ClientShellDE (C function-pointer interface)\r\n"
+"#include \"servermgr_lt1.h\"       // DRecord, DObject, RECORDTYPE_LTOBJECT, shared engine types\n",
+"#include \"clientshell_de.h\"      // (R) ClientShellDE (C function-pointer interface)\n"
 ]
 ],
 [
@@ -9574,13 +9574,9 @@
 [
 "text",
 [
-"class CClientShell                  // (S) name (ClientShell.cpp)\r\n",
-"{\r\n",
-"public:\r\n",
-"    virtual         ~CClientShell();                    // slot 0 [STRICT cm_ProcessError, EndShell]\r\n",
-"    void            BindWorlds();                       // Client.exe 0x115a0 (A, S) name\r\n",
-"    void            UnbindWorlds();                     // Client.exe 0x11620 (A, S) name\r\n",
-"};\r\n"
+"class CBindModuleType;             // bindmgr.h\n",
+"struct ShellBindModule;             // shell binding (dsys_interface.cpp)\n",
+"struct ClientFileMgr_t;             // (S) client file manager\n"
 ]
 ],
 [
@@ -9591,20 +9587,71 @@
 [
 "text",
 [
-"class CSoundMgr;                    // (S) name; embedded at CClientMgr+0x284\r\n",
-"class CMusicMgr;                    // (ours); embedded at CClientMgr+0x8c8 (AVP2 m_MusicMgr)\r\n",
-"class DemoMgr                       // (S) name; embedded at CClientMgr+0x109c\r\n",
-"{\r\n",
-"public:\r\n",
-"    void            StopDemo();                         // Client.exe 0x1dee0 (A) name\r\n",
-"};\r\n",
-"struct SharedTexture;\r\n"
+"class CClientShell                  // (S) name (ClientShell.cpp)\n",
+"{\n",
+"public:\n",
+"    virtual         ~CClientShell();                    // slot 0 [STRICT cm_ProcessError, EndShell]\n",
+"    void            BindWorlds();                       // Client.exe 0x115a0 (A, S) name\n",
+"    void            UnbindWorlds();                     // Client.exe 0x11620 (A, S) name\n"
 ]
 ],
 [
 "copy",
 44,
 45
+],
+[
+"text",
+[
+"    DObject*        GetClientObject();                  // Client.exe 0x5ce20 (A) name [clientde_impl ci_GetClientObject]\n",
+"\n",
+"    BYTE            m_Unk_004[0x28 - 4];\n",
+"    float           m_GameTime;                         // +0x28 [clientde_impl ci_GetGameTime] (A)\n",
+"    float           m_GameFrameTime;                    // +0x2c [clientde_impl ci_GetGameFrameTime] (A)\n",
+"    BYTE            m_Unk_030[0x48 - 0x30];\n",
+"    WORD            m_ClientID;                         // +0x48 [clientde_impl ci_GetLocalClientID] (A)\n",
+"    BYTE            m_Unk_04A[0xa8 - 0x4a];\n",
+"    int             m_ShellMode;                        // +0xa8 [clientde_impl ci_GetGameMode] (A)\n",
+"};\n",
+"\n",
+"class CSoundMgr;                    // (S) name; embedded at CClientMgr+0x284\n",
+"class CMusicMgr;                    // (ours); embedded at CClientMgr+0x8c8 (AVP2 m_MusicMgr)\n",
+"class DemoMgr                       // (S) name; embedded at CClientMgr+0x109c\n",
+"{\n",
+"public:\n",
+"    void            StopDemo();                         // Client.exe 0x1dee0 (A) name\n",
+"};\n",
+"struct SharedTexture;\n",
+"\n",
+"struct ConsoleState_t;\n",
+"struct InputMgr                     // (J,A) name: LT1 input driver interface (C function table); slot\n",
+"{                                   //   offsets = AVP2 include/input.h, verified by clientde_impl users\n",
+"    BOOL            (*Init)(InputMgr *pMgr, struct ConsoleState_t *pState);                         // 0x00 (A)\n",
+"    void            (*Term)(InputMgr *pMgr);                                                        // 0x04 (A)\n",
+"    BOOL            (*IsInitted)(InputMgr *pMgr);                                                   // 0x08 (A)\n",
+"    void            (*ListDevices)(InputMgr *pMgr);                                                 // 0x0c (A)\n",
+"    void            (*PlayJoystickEffect)(InputMgr *pMgr, char *pEffectName, float x, float y);     // 0x10 [clientde_impl]\n",
+"    void            (*ReadInput)(InputMgr *pMgr, BYTE *pActionsOn, float axisOffsets[3]);           // 0x14 (A)\n",
+"    BOOL            (*FlushInputBuffers)(InputMgr *pMgr);                                           // 0x18 (A)\n",
+"    DRESULT         (*ClearInput)();                                                                // 0x1c (A)\n",
+"    void            (*AddAction)(InputMgr *pMgr, char *pActionName, int actionCode);                // 0x20 (A)\n",
+"    BOOL            (*EnableDevice)(InputMgr *pMgr, char *pDeviceName);                             // 0x24 [clientde_impl]\n",
+"    BOOL            (*ClearBindings)(InputMgr *pMgr, char *pDeviceName, char *pTriggerName);        // 0x28 (A)\n",
+"    BOOL            (*AddBinding)(InputMgr *pMgr, char *pDeviceName, char *pTriggerName,\n",
+"                        char *pActionName, float rangeLow, float rangeHigh);                        // 0x2c (A)\n",
+"    BOOL            (*ScaleTrigger)(InputMgr *pMgr, char *pDeviceName, char *pTriggerName, float scale);  // 0x30 (A; LT1 args unknown)\n",
+"    DeviceBinding*  (*GetDeviceBindings)(DDWORD nDevice);                                           // 0x34 [clientde_impl]\n",
+"    void            (*FreeDeviceBindings)(DeviceBinding *pBindings);                                // 0x38 [clientde_impl]\n",
+"    BOOL            (*StartDeviceTrack)(InputMgr *pMgr, DDWORD nDevices, DDWORD nBufferSize);       // 0x3c [clientde_impl]\n",
+"    BOOL            (*TrackDevice)(DeviceInput *pInputArray, DDWORD *pnInOut);                      // 0x40 [clientde_impl]\n",
+"    BOOL            (*EndDeviceTrack)();                                                            // 0x44 [clientde_impl]\n",
+"    DeviceObject*   (*GetDeviceObjects)(DDWORD nDeviceFlags);                                       // 0x48 [clientde_impl]\n",
+"    void            (*FreeDeviceObjects)(DeviceObject *pList);                                      // 0x4c [clientde_impl]\n",
+"    BOOL            (*GetDeviceName)(DDWORD nDeviceType, char *pStrBuffer, DDWORD nBufferSize);     // 0x50 [clientde_impl]\n",
+"    BOOL            (*IsDeviceEnabled)(char *pDeviceName);                                          // 0x54 [clientde_impl]\n",
+"};\n",
+"\n"
+]
 ],
 [
 "copy",
@@ -9614,17 +9661,20 @@
 [
 "text",
 [
-"    void        ForwardCommandChanges(int *pChanges, int nChanges);    // 0x1f00 [STRICT] (S) name\r\n",
-"    void        OnEnterWorld(CClientShell *pShell);                     // 0xe480 [STRICT] (S)\r\n",
-"    void        OnExitWorld(CClientShell *pShell);                      // 0xe4a0 [STRICT] (S)\r\n",
-"    void        EndShell();                                             // 0xea60 [STRICT] (S)\r\n",
-"    void        AppTermMusic();                                         // 0xec00 [STRICT] (S)\r\n",
-"    BOOL        BindClientShellWorlds();                                // 0xec10 [STRICT] (S)\r\n",
-"    void        UnbindClientShellWorlds();                              // 0xec30 [STRICT] (S)\r\n",
-"    void        BindSharedTextures();                                   // 0xec40 [STRICT] (S)\r\n",
-"    void        UnbindSharedTextures();                                 // 0xec90 [STRICT] (S)\r\n",
-"    void        TermConsole();                                          // 0xed10 [STRICT] (S)\r\n",
-"    void        SetupGlobals();                                         // 0xed20 [STRICT] (ours; Mac order: ClientMgrEntry)\r\n"
+"    DRESULT     ClearInput();                                           // 0xf160 (A) name [clientde_impl ci_ClearInput]\n",
+"    DRESULT     StartShell(StartGameRequest *pRequest);                 // 0xe4c0 (A,S) name [clientde_impl ci_StartGame]\n",
+"    void        ForwardCommandChanges(int *pChanges, int nChanges);    // 0x1f00 [STRICT] (S) name\n",
+"    void        OnEnterWorld(CClientShell *pShell);                     // 0xe480 [STRICT] (S)\n",
+"    void        OnExitWorld(CClientShell *pShell);                      // 0xe4a0 [STRICT] (S)\n",
+"    void        EndShell();                                             // 0xea60 [STRICT] (S)\n",
+"    DBOOL       AppInitMusic(char *pMusicDLL);                          // 0xea90 (A) name; return in eax, caller tests al (lineage pass)\n",
+"    void        AppTermMusic();                                         // 0xec00 [STRICT] (S)\n",
+"    BOOL        BindClientShellWorlds();                                // 0xec10 [STRICT] (S)\n",
+"    void        UnbindClientShellWorlds();                              // 0xec30 [STRICT] (S)\n",
+"    void        BindSharedTextures();                                   // 0xec40 [STRICT] (S)\n",
+"    void        UnbindSharedTextures();                                 // 0xec90 [STRICT] (S)\n",
+"    void        TermConsole();                                          // 0xed10 [STRICT] (S)\n",
+"    void        SetupGlobals();                                         // 0xed20 [STRICT] (ours; Mac order: ClientMgrEntry)\n"
 ]
 ],
 [
@@ -9635,24 +9685,39 @@
 [
 "text",
 [
-"    BYTE            m_Unk_000[0x12c];\r\n",
-"    ClientShellDE   *m_pClientShell;            // +0x12c [STRICT cm_ProcessError, ForwardCommandChanges] (A)\r\n",
-"    char            m_ErrorString[MAX_ERRORSTRING_LEN+1];  // +0x130 [STRICT cm_SetupError] (A)\r\n",
-"    BYTE            m_Unk_25D[0x284 - 0x25d];\r\n",
-"    BYTE            m_SoundMgr[0x8c8 - 0x284];  // +0x284 [STRICT GetSoundMgr] CSoundMgr (S type name)\r\n",
-"    BYTE            m_MusicMgr[0xa50 - 0x8c8];  // +0x8c8 [STRICT GetMusicMgr] (A) m_MusicMgr\r\n",
-"    DList           m_SharedTextures;           // +0xa50 [STRICT BindSharedTextures] (A)\r\n",
-"    BYTE            m_Unk_A60[0xd2c - 0xa60];\r\n",
-"    DRecord         *m_ObjectMap;               // +0xd2c [STRICT cm_AddToObjectMap .. cm_FindRecord] (A)\r\n",
-"    DDWORD          m_ObjectMapSize;            // +0xd30 [STRICT] (A)\r\n",
-"    BYTE            m_Unk_D34[0xda0 - 0xd34];\r\n",
-"    BYTE            m_Commands[2][255];         // +0xda0 [STRICT ForwardCommandChanges] (A)\r\n",
-"    BYTE            m_Unk_F9E[2];\r\n",
-"    DDWORD          m_iCurInputSlot;            // +0xfa0 [STRICT ForwardCommandChanges] (A)\r\n",
-"    BYTE            m_Unk_FA4[0x1000 - 0xfa4];\r\n",
-"    CClientShell    *m_pCurShell;               // +0x1000 [STRICT cm_ProcessError] (A)\r\n",
-"    BYTE            m_Unk_1004[0x109c - 0x1004];\r\n",
-"    DemoMgr         m_DemoMgr;                  // +0x109c [STRICT EndShell] (A)\r\n"
+"    BYTE            m_Unk_000[0x4];\n",
+"    void            *m_pClientDE;               // +0x004 ClientDE* [STRICT dsi_InitClientShellDE: CreateClientShell arg] (A)\n",
+"    BYTE            m_Unk_008[0x124 - 0x8];\n",
+"    CBindModuleType *m_hClientResourceModule;   // +0x124 [STRICT dsi_InitClientShellDE: cres.dll; ci_FormatString] (A,J)\n",
+"    struct ShellBindModule *m_hShellModule;     // +0x128 [STRICT dsi_InitClientShellDE: cshell.dll] (A,J)\n",
+"    ClientShellDE   *m_pClientShell;            // +0x12c [STRICT cm_ProcessError, ForwardCommandChanges] (A)\n",
+"    char            m_ErrorString[MAX_ERRORSTRING_LEN+1];  // +0x130 [STRICT cm_SetupError] (A)\n",
+"    BYTE            m_Unk_25D[0x278 - 0x25d];\n",
+"    DVector         m_GlobalLightScale;         // +0x278 [clientde_impl ci_GetGlobalLightScale] (A)\n",
+"    BYTE            m_SoundMgr[0x8c8 - 0x284];  // +0x284 [STRICT GetSoundMgr] CSoundMgr (S type name)\n",
+"    BYTE            m_MusicMgr[0xa50 - 0x8c8];  // +0x8c8 [STRICT GetMusicMgr] (A) m_MusicMgr\n",
+"    DList           m_SharedTextures;           // +0xa50 [STRICT BindSharedTextures] (A)\n",
+"    BYTE            m_Unk_A60[0xd2c - 0xa60];\n",
+"    DRecord         *m_ObjectMap;               // +0xd2c [STRICT cm_AddToObjectMap .. cm_FindRecord] (A)\n",
+"    DDWORD          m_ObjectMapSize;            // +0xd30 [STRICT] (A)\n",
+"    BYTE            m_Unk_D34[0xd44 - 0xd34];\n",
+"    float           m_FrameTime;                // +0xd44 [clientde_impl ci_GetFrameTime] (A)\n",
+"    float           m_CurTime;                  // +0xd48 [clientde_impl ci_GetTime] (A)\n",
+"    BYTE            m_Unk_D4C[0xda0 - 0xd4c];\n",
+"    BYTE            m_Commands[2][255];         // +0xda0 [STRICT ForwardCommandChanges] (A)\n",
+"    BYTE            m_Unk_F9E[2];\n",
+"    DDWORD          m_iCurInputSlot;            // +0xfa0 [STRICT ForwardCommandChanges] (A)\n",
+"    BYTE            m_Unk_FA4[0xff0 - 0xfa4];\n",
+"    float           m_AxisOffsets[3];           // +0xff0 [clientde_impl ci_GetAxisOffsets] (A)\n",
+"    InputMgr        *m_InputMgr;                // +0xffc [clientde_impl ci_PlayJoystickEffect] (A)\n",
+"    CClientShell    *m_pCurShell;               // +0x1000 [STRICT cm_ProcessError] (A)\n",
+"    BYTE            m_Unk_1004[0x1010 - 0x1004];\n",
+"    BOOL            m_bInputState;              // +0x1010 [clientde_impl ci_SetInputState] (A)\n",
+"    BOOL            m_bTrackingInputDevices;    // +0x1014 [clientde_impl ci_StartDeviceTrack] (A)\n",
+"    BYTE            m_Unk_1018[0x1044 - 0x1018];\n",
+"    struct ClientFileMgr_t *m_hFileMgr;         // +0x1044 [STRICT _GetOrCopyClientFile; ci_GetFileList] (A,J); type name (S)\n",
+"    BYTE            m_Unk_1048[0x109c - 0x1048];\n",
+"    DemoMgr         m_DemoMgr;                  // +0x109c [STRICT EndShell] (A)\n"
 ]
 ],
 [
@@ -9663,9 +9728,9 @@
 [
 "text",
 [
-"LT1_CHECKOFFSET(CClientMgr, m_pClientShell, 0x12c)\r\n",
-"LT1_CHECKOFFSET(CClientMgr, m_ObjectMap, 0xd2c)\r\n",
-"LT1_CHECKOFFSET(CClientMgr, m_pCurShell, 0x1000)\r\n"
+"LT1_CHECKOFFSET(CClientMgr, m_pClientShell, 0x12c)\n",
+"LT1_CHECKOFFSET(CClientMgr, m_ObjectMap, 0xd2c)\n",
+"LT1_CHECKOFFSET(CClientMgr, m_pCurShell, 0x1000)\n"
 ]
 ],
 [
@@ -9676,12 +9741,12 @@
 [
 "text",
 [
-"DRESULT     cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...);      // 0x1d90 (S)\r\n",
-"DRESULT     cm_ProcessError(CClientMgr *pClientMgr, DRESULT theError);         // 0x1dc0 (S)\r\n",
-"void        cm_AddToObjectMap(CClientMgr *pClientMgr, WORD id);                // 0x2380 (S)\r\n",
-"void        cm_ClearObjectMapEntry(CClientMgr *pClientMgr, WORD id);           // 0x2410 (S)\r\n",
-"DObject*    cm_FindObject(CClientMgr *pClientMgr, WORD id);                    // 0x2450 (S)\r\n",
-"DRecord*    cm_FindRecord(CClientMgr *pClientMgr, WORD id);                    // 0x2480 (S)\r\n"
+"DRESULT     cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...);      // 0x1d90 (S)\n",
+"DRESULT     cm_ProcessError(CClientMgr *pClientMgr, DRESULT theError);         // 0x1dc0 (S)\n",
+"void        cm_AddToObjectMap(CClientMgr *pClientMgr, WORD id);                // 0x2380 (S)\n",
+"void        cm_ClearObjectMapEntry(CClientMgr *pClientMgr, WORD id);           // 0x2410 (S)\n",
+"DObject*    cm_FindObject(CClientMgr *pClientMgr, WORD id);                    // 0x2450 (S)\n",
+"DRecord*    cm_FindRecord(CClientMgr *pClientMgr, WORD id);                    // 0x2480 (S)\n"
 ]
 ],
 [
@@ -9692,11 +9757,11 @@
 [
 "text",
 [
-"extern CClientMgr   *g_pClientMgr;              // Client.exe 0x8f918 [STRICT SetupGlobals] (J,A) name\r\n",
-"extern CClientMgr   *g_pClientMgr2;             // Client.exe 0x90044 [STRICT SetupGlobals] (ours)\r\n",
-"CSoundMgr*  GetSoundMgr();                      // 0xdfb0 [STRICT] (S)\r\n",
-"CMusicMgr*  GetMusicMgr();                      // 0xdfc0 [STRICT] (S)\r\n",
-"extern ObjectBank<DLink> g_DLinkBank;           // Client.exe 0x8f8f8 [STRICT ClientMgr.cpp $E] (J)\r\n"
+"extern CClientMgr   *g_pClientMgr;              // Client.exe 0x8f918 [STRICT SetupGlobals] (J,A) name\n",
+"extern CClientMgr   *g_pClientMgr2;             // Client.exe 0x90044 [STRICT SetupGlobals] (ours)\n",
+"CSoundMgr*  GetSoundMgr();                      // 0xdfb0 [STRICT] (S)\n",
+"CMusicMgr*  GetMusicMgr();                      // 0xdfc0 [STRICT] (S)\n",
+"extern ObjectBank<DLink> g_DLinkBank;           // Client.exe 0x8f8f8 [STRICT ClientMgr.cpp $E] (J)\n"
 ]
 ],
 [
@@ -9707,14 +9772,14 @@
 [
 "text",
 [
-"// Renderer glue (g_Render, the RenderStruct; LT1 layout not recovered here: absolute globals).\r\n",
-"extern BOOL g_RenderInitted;                    // Client.exe 0x91194 (ours; AVP2 g_Render.m_bInitted)\r\n",
-"extern void (*g_RenderReadConsoleVariables)();  // Client.exe 0x9122c (ours; AVP2 g_Render.ReadConsoleVariables)\r\n",
-"void        r_BindTexture(SharedTexture *pTexture);         // 0x45780 (A,S name; LT1 has one argument)\r\n",
-"void        r_UnbindTexture(SharedTexture *pTexture);       // 0x457a0 (A,S)\r\n",
-"void        cm_OnTextureBound(CClientMgr *pClientMgr);      // folded empty function 0x20b40 (A) name\r\n",
-"void        music_TermDriver();                             // 0x3e8a0 (A) name\r\n",
-"void        con_Term(BOOL bFull);                           // 0x16120 (A) name\r\n"
+"// Renderer glue (g_Render, the RenderStruct; LT1 layout not recovered here: absolute globals).\n",
+"extern BOOL g_RenderInitted;                    // Client.exe 0x91194 (ours; AVP2 g_Render.m_bInitted)\n",
+"extern void (*g_RenderReadConsoleVariables)();  // Client.exe 0x9122c (ours; AVP2 g_Render.ReadConsoleVariables)\n",
+"void        r_BindTexture(SharedTexture *pTexture);         // 0x45780 (A,S name; LT1 has one argument)\n",
+"void        r_UnbindTexture(SharedTexture *pTexture);       // 0x457a0 (A,S)\n",
+"void        cm_OnTextureBound(CClientMgr *pClientMgr);      // folded empty function 0x20b40 (A) name\n",
+"void        music_TermDriver();                             // 0x3e8a0 (A) name\n",
+"void        con_Term(BOOL bFull);                           // 0x16120 (A) name\n"
 ]
 ],
 [
@@ -9725,10 +9790,10 @@
 [
 "text",
 [
-"// Other TUs.\r\n",
-"DRESULT     r_TermRender(CClientMgr *pClientMgr, int bFull);                   // 0x45650 (S name; arg ours)\r\n",
-"void        dsi_DoErrorMessage(char *pMsg);                                    // 0x224c0 (S)\r\n",
-"void        dsi_OnClientShutdown(char *pMsg);                                  // 0x22410 (S)\r\n"
+"// Other TUs.\n",
+"DRESULT     r_TermRender(CClientMgr *pClientMgr, int bFull);                   // 0x45650 (S name; arg ours)\n",
+"DRESULT     dsi_DoErrorMessage(char *pMsg);                                    // 0x224c0 (S)\n",
+"void        dsi_OnClientShutdown(char *pMsg);                                  // 0x22410 (S)\n"
 ]
 ],
 [
@@ -9739,7 +9804,7 @@
 [
 "text",
 [
-"#endif  // __CLIENTMGR_LT1_H__\r\n"
+"#endif  // __CLIENTMGR_LT1_H__\n"
 ]
 ]
 ],
@@ -16295,12 +16360,14 @@
 "    D_WORD      m_WTFrameCode;      // +0x6c [STRICT ShouldSendToClients: != the current PVS visit's code] (A)\r\n",
 "    char        m_ObjectType;       // +0x6e [STRICT sm_AddObjectToWorld] OT_ (A); signed char: movsx index loads [STRICT sm_InitExtraData/sm_TermExtraData]\r\n",
 "    BYTE        m_BPriority;        // +0x6f [STRICT se_InitWorldModel] (A)\r\n",
-"    BYTE        m_Unk_070[0x74 - 0x70];\r\n",
+"    void        *m_pUserData;       // +0x70 [clientde_impl ci_Get/SetObjectUserData] (A)\r\n",
 "    DVector     m_Velocity;         // +0x74 [STRICT GetPhysicsVector] (A)\r\n",
 "    DVector     m_Acceleration;     // +0x80 [STRICT GetPhysicsVector, UpdateObject] (A)\r\n",
 "    BYTE        m_Unk_08C[0xdc - 0x8c];\r\n",
 "    DDWORD      m_InternalFlags;    // +0xdc [STRICT sm_ClearAutoDeactivate, sm_ActivateObject] IFLAG_ (A)\r\n",
-"    BYTE        m_Unk_0E0[0x124 - 0xe0];\r\n",
+"    BYTE        m_Unk_0E0[0x11c - 0xe0];\r\n",
+"    WORD        m_ClientFlags;      // +0x11c [clientde_impl ci_Get/SetObjectClientFlags] (A)\r\n",
+"    BYTE        m_Unk_11E[0x124 - 0x11e];\r\n",
 "    SObjData    *sd;                // +0x124 [STRICT] (A) (AVP2: +0x124 too)\r\n",
 "};\r\n",
 "\r\n",

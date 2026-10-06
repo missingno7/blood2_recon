@@ -1,0 +1,295 @@
+{
+"impl_common.cpp": [
+[
+"text",
+[
+"// impl_common.cpp -- helper routines shared by the client and server interface implementations\r\n",
+"// (slice: transform / rotation helpers), Blood II 2.1 Server.dll 0xf899..0xfb88 and the Client.exe copy.\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project, lineage-mining pass; NOT original source.\r\n",
+"// Original file: C:\\proj\\DE\\Shared\\impl_common.cpp (Shogo 2.2 debug build path; recon/engine impl_common.h).\r\n",
+"// Seeds: Jupiter runtime/shared/src/mathlt_impl.cpp (CLTMath methods, CREATED-era header-less; the same\r\n",
+"//   bodies as LT1's ic_ helpers: gr_SetupTransformation(pos, rot, NULL, mat), translation from the matrix,\r\n",
+"//   quaternion <-> matrix, Euler rotation via the rotation vectors + RotateAroundAxis); AVP2-Reconstructed\r\n",
+"//   src/shared/mathlt_impl.cpp (Talon ILTMath, same bodies).\r\n",
+"// Back-evolution: free ic_ functions with pointer arguments (LT1 ClientDE/ServerDE slot types, released\r\n",
+"//   client_de.h/server_de.h), LT1 quaternion routines (quat_lt1.h: float* quaternions, lineage pass of\r\n",
+"//   docs/seed_pass/util.md), Counter wrappers (counter.cpp), DMatrix element access (released basetypes).\r\n",
+"// Return types: the ServerDE / ClientDE slot types of the released server_de.h / client_de.h (the C++\r\n",
+"//   table assignments need them): EulerRotate* and RotateAroundAxis void, UpperStrcmp DBOOL.\r\n",
+"// Ours: comments, local names.\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+0,
+1
+],
+[
+"text",
+[
+"#include \"counter.h\"\r\n",
+"#include \"quat_lt1.h\"\r\n",
+"#include \"matrix_ops.h\"\r\n",
+"#include \"Helpers.h\"\r\n"
+]
+],
+[
+"copy",
+1,
+2
+],
+[
+"text",
+[
+"void\tgr_SetupTransformation(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);\t// Server.dll 0xe2c6 (debug-build name, atlas)\r\n",
+"void\tic_RotateAroundAxis(DRotation *pRot, DVector *pAxis, float amount);\r\n"
+]
+],
+[
+"copy",
+4,
+6
+],
+[
+"text",
+[
+"void ic_SetupTransformationMatrix(DMatrix *pMat, DVector *pPos, DRotation *pRot)\r\n"
+]
+],
+[
+"copy",
+32,
+33
+],
+[
+"text",
+[
+"\tgr_SetupTransformation(pPos, (float*)pRot, DNULL, pMat);\r\n"
+]
+],
+[
+"copy",
+35,
+37
+],
+[
+"text",
+[
+"void ic_SetupTranslationMatrix(DMatrix *pMat, DVector *pPos)\r\n"
+]
+],
+[
+"copy",
+38,
+39
+],
+[
+"text",
+[
+"\tgr_SetupTransformation(pPos, DNULL, DNULL, pMat);\r\n"
+]
+],
+[
+"copy",
+41,
+43
+],
+[
+"text",
+[
+"void ic_SetupRotationMatrix(DMatrix *pMat, DRotation *pRot)\r\n"
+]
+],
+[
+"copy",
+44,
+45
+],
+[
+"text",
+[
+"\tgr_SetupTransformation(DNULL, (float*)pRot, DNULL, pMat);\r\n"
+]
+],
+[
+"copy",
+47,
+49
+],
+[
+"text",
+[
+"void ic_SetupTranslationFromMatrix(DVector *pPos, DMatrix *pMat)\r\n"
+]
+],
+[
+"copy",
+50,
+51
+],
+[
+"text",
+[
+"\tpPos->x = pMat->m[0][3];\r\n",
+"\tpPos->y = pMat->m[1][3];\r\n",
+"\tpPos->z = pMat->m[2][3];\r\n"
+]
+],
+[
+"copy",
+53,
+55
+],
+[
+"text",
+[
+"void ic_SetupRotationFromMatrix(DRotation *pRot, DMatrix *pMat)\r\n"
+]
+],
+[
+"copy",
+56,
+57
+],
+[
+"text",
+[
+"\tquat_ConvertFromMatrix((float*)pRot, pMat->m);\r\n"
+]
+],
+[
+"copy",
+59,
+61
+],
+[
+"text",
+[
+"void ic_StartCounter(DCounter *pCounter)\r\n"
+]
+],
+[
+"copy",
+62,
+63
+],
+[
+"text",
+[
+"\tcnt_StartCounter((Counter*)pCounter);\r\n"
+]
+],
+[
+"copy",
+65,
+67
+],
+[
+"text",
+[
+"DDWORD ic_EndCounter(DCounter *pCounter)\r\n"
+]
+],
+[
+"copy",
+68,
+69
+],
+[
+"text",
+[
+"\treturn cnt_EndCounter((Counter*)pCounter);\r\n"
+]
+],
+[
+"copy",
+71,
+73
+],
+[
+"text",
+[
+"DRESULT ic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pRot2, float t)\r\n"
+]
+],
+[
+"copy",
+74,
+75
+],
+[
+"text",
+[
+"\tquat_Slerp((float*)pDest, (float*)pRot1, (float*)pRot2, t);\r\n"
+]
+],
+[
+"copy",
+149,
+153
+],
+[
+"text",
+[
+"// 0xfa37 ic_SetupEuler -- not reconstructed yet (Euler -> matrix helper unidentified).\r\n"
+]
+],
+[
+"copy",
+153,
+155
+],
+[
+"text",
+[
+"void ic_GetRotationVectorsFromMatrix(DMatrix *pMat, DVector *pUp, DVector *pRight, DVector *pForward)\r\n",
+"{\r\n",
+"\tMat_GetBasisVectors(pMat, pRight, pUp, pForward);\r\n",
+"}\r\n"
+]
+],
+[
+"copy",
+155,
+157
+],
+[
+"text",
+[
+"// 0xfa74 ic_RotateAroundAxis -- not reconstructed yet (DMatrix rotation helpers 0x10cd6 / 0x10edb).\r\n",
+"\r\n",
+"\r\n",
+"void ic_EulerRotateX(DRotation *pRot, float amount)\r\n",
+"{\r\n",
+"\tDVector up, right, forward;\r\n",
+"\r\n",
+"\tquat_GetVectors((float*)pRot, (float*)&right, (float*)&up, (float*)&forward);\r\n",
+"\tic_RotateAroundAxis(pRot, &right, amount);\r\n",
+"}\r\n",
+"\r\n",
+"void ic_EulerRotateY(DRotation *pRot, float amount)\r\n",
+"{\r\n",
+"\tDVector up, right, forward;\r\n",
+"\r\n",
+"\tquat_GetVectors((float*)pRot, (float*)&right, (float*)&up, (float*)&forward);\r\n",
+"\tic_RotateAroundAxis(pRot, &up, amount);\r\n",
+"}\r\n",
+"\r\n",
+"void ic_EulerRotateZ(DRotation *pRot, float amount)\r\n",
+"{\r\n",
+"\tDVector up, right, forward;\r\n",
+"\r\n",
+"\tquat_GetVectors((float*)pRot, (float*)&right, (float*)&up, (float*)&forward);\r\n",
+"\tic_RotateAroundAxis(pRot, &forward, amount);\r\n",
+"}\r\n",
+"\r\n",
+"DBOOL ic_UpperStrcmp(char *pStr1, char *pStr2)\r\n",
+"{\r\n",
+"\treturn CHelpers::UpperStrcmp(pStr1, pStr2);\r\n",
+"}\r\n"
+]
+]
+]
+}

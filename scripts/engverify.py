@@ -12,7 +12,11 @@ For each function (COMDAT) in the objects:
        ??_C@ / $SG literals -> referenced image contents equal the object's literal bytes
        other symbols        -> bound to the image address the operand resolves to; across ALL
                                verified objects a symbol must bind to one address and an address to
-                               one symbol (bijection); atlas library names (e.g. _malloc) must agree
+                               one symbol (bijection); atlas library names (e.g. _malloc) must agree,
+                               unless the referenced symbol is itself a function of the verified
+                               objects located (raw-equal) at that address: then the atlas label is
+                               a library-matcher false positive, the reference is bound like any
+                               other and the override is reported ('atlas_label_overridden')
   3. classify: EXACT_MATCH (raw bytes identical apart from relocation fields, all relocations
      verified), FUNCTION_MATCH_STRICT (same, function located by wildcard pattern), CODEGEN_EQUIVALENT
      (bytes match under masking, some relocation unverified / inconsistent), CONTENT_EQUIVALENT_AMBIGUOUS
@@ -81,6 +85,7 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
             return b''
     results, bindings = [], collections.defaultdict(set)
     pending = []
+    lib_mismatch = []           # (pending index, check index, symbol, target) of 'library mismatch' checks
     for objpath in objs:
         o = coff.CoffObj(open(objpath, 'rb').read())
         sym_by_index = {s['index']: s for s in o.symbols}
@@ -163,6 +168,10 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
                     if tgt in libnames:
                         ok = lib_name_ok(libnames[tgt], name)
                         checks.append((name, tgt, 'library ok' if ok else 'library mismatch: %s' % '|'.join(libnames[tgt][:3])))
+                        if not ok and not ((ob, fname) in ignore or fname in ignore):
+                            # resolved below: an atlas library label is overridden only when this very
+                            # symbol is a function of the verified objects located at the target
+                            lib_mismatch.append((len(pending), len(checks) - 1, name, tgt))
                     elif (ob, fname) in ignore or fname in ignore:
                         # a declared 'ignore' copy (manifest): the linker kept another TU's compilation of
                         # this COMDAT, so the image code at this location was linked against that TU's
@@ -175,10 +184,6 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
             pending.append({'obj': os.path.basename(objpath), 'func': fname, 'qfunc': qual(fname), 'size': len(data),
                             'rva': hex(where), 'raw_equal': raw_equal, 'checks': checks,
                             'unique_hit': len(hit_rvas) == 1})
-    owner = collections.defaultdict(set)
-    for s, addrs in bindings.items():
-        for a in addrs:
-            owner[a].add(s)
     # Identical-COMDAT folding (link /OPT:ICF): several reconstructed functions may legitimately resolve
     # to one image function (e.g. empty functions). Accepted only when every symbol bound to the address
     # is a function of the verified objects that is itself located there with raw-equal bytes; the
@@ -187,6 +192,22 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
     for p in pending:
         if p['raw_equal']:
             located[int(p['rva'], 16)].add(p['qfunc'])
+    # A reference whose target the atlas labels as library code, while the referenced symbol is a function
+    # of the verified objects located at that very address (raw-equal at its expected/unique location):
+    # the atlas label is a library-matcher false positive (e.g. Client.exe 0xaa50, ci_GetLightColor,
+    # labelled _strftime). The reference then enters the bijection like any other binding; the label is
+    # reported, never silently accepted.
+    for pi, ci, name, tgt in lib_mismatch:
+        if name in located[tgt]:
+            n, t, what = pending[pi]['checks'][ci]
+            pending[pi]['checks'][ci] = (n, t, 'bind')
+            pending[pi].setdefault('atlas_label_overridden', []).append(
+                '%s at %s: atlas library label %s; own verified body located there' % (name, hex(tgt), what.split(': ', 1)[1]))
+            bindings[name].add(tgt)
+    owner = collections.defaultdict(set)
+    for s, addrs in bindings.items():
+        for a in addrs:
+            owner[a].add(s)
     folded = {}
     # Folded empty functions: an image function that is a bare 'ret' / 'ret n' and is the proven location
     # of at least one reconstructed function may host further symbols that are not reconstructed (yet):

@@ -145,6 +145,8 @@ def main(argv):
         for r in res:
             for n in r.get('folded_empty', []):
                 print('   folded empty body accepted in %s: %s' % (r['func'][:40], n[:140]))
+            for n in r.get('atlas_label_overridden', []):
+                print('   atlas library label overridden in %s: %s' % (r['func'][:40], n[:160]))
         nvt = sum(1 for v in vts if isinstance(v[1], str) and v[2] and all(x[3] for x in v[2]))
         print('   vtables: %d located and fully verified of %d' % (nvt, len(vts)))
         for name, where, rows in vts:

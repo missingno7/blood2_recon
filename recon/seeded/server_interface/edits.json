@@ -1,0 +1,1199 @@
+{
+"server_interface.cpp": [
+[
+"text",
+[
+"// server_interface.cpp -- the ServerInterface given to the server application (CreateServer/DeleteServer).\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Original file: C:\\proj\\DE\\win\\server_interface.cpp (ASSERT path \"!m_bUpdating\" in the Shogo 2.2\r\n",
+"//   debug server.dll). Interface: the released Blood II Misc/server_interface.h.\r\n",
+"// Names: class MyServerInterface, global g_ServerInterface and every method/callee name agree with the\r\n",
+"//   symbolised Shogo Linux server.dll (SIBLING_SYMBOL); RETURN_ERROR names are the original strings of\r\n",
+"//   Blood II 2.1 Server.dll (they print \"ServerInterface::...\" and mix LT_ and DE_ code names).\r\n",
+"// Seed: Jupiter runtime/kernel/src/server_interface.cpp (later generation: CLTServerInterface with a\r\n",
+"//   global server manager and critical-section guard) -- statement shapes only. Back-evolved to 2.1:\r\n",
+"//   the interface object owns the CServerMgr pointer (m_pServerMgr, +4) and an m_bUpdating flag (+8);\r\n",
+"//   console calls go to the server's own ConsoleState; drivers come from the server's CNetMgr.\r\n",
+"// Verified (Blood II 2.1 Server.dll, strict): see manifest.json. CServerMgr's constructor/destructor\r\n",
+"//   (inline COMDATs first emitted by this file, 0x20f30/0x2106e) belong to ServerMgr.h and are not\r\n",
+"//   reconstructed here.\r\n",
+"// Ours: comments; member names m_pServerMgr/m_bUpdating (the ASSERT confirms m_bUpdating).\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+0,
+1
+],
+[
+"text",
+[
+"#include \"ServerMgr.h\"\r\n"
+]
+],
+[
+"copy",
+11,
+13
+],
+[
+"text",
+[
+"struct FileEntry_t;\r\n",
+"FileEntry_t* sf_GetFileList(ServerFileMgr *pFileMgr, char *pDirName);\r\n",
+"void ic_FreeFileList(FileEntry_t *pList);\r\n",
+"DRESULT sm_HandleCommand(ConsoleState *pState, char *pCommand);   // OURS (name, signature): Server.dll 0x1db8d\r\n",
+"float time_GetTime();\r\n"
+]
+],
+[
+"copy",
+18,
+19
+],
+[
+"text",
+[
+"int dsi_Init();\r\n",
+"void dsi_Term();\r\n"
+]
+],
+[
+"copy",
+34,
+36
+],
+[
+"text",
+[
+"class MyServerInterface : public ServerInterface\r\n"
+]
+],
+[
+"copy",
+46,
+49
+],
+[
+"text",
+[
+"                    MyServerInterface()\r\n"
+]
+],
+[
+"copy",
+50,
+51
+],
+[
+"text",
+[
+"                        m_bUpdating = FALSE;\r\n",
+"                        m_pServerMgr = NULL;\r\n"
+]
+],
+[
+"copy",
+52,
+54
+],
+[
+"text",
+[
+"                    ~MyServerInterface()\r\n"
+]
+],
+[
+"copy",
+55,
+58
+],
+[
+"text",
+[
+"    DRESULT         SetAppHandler(ServerAppHandler *pHandler);\r\n",
+"    DRESULT         RunConsoleString(char *pStr);\r\n",
+"    DRESULT         GetConsoleVar(char *pName, HCONSOLEVAR *hVar, char *pDefaultVal);\r\n",
+"    DRESULT         GetVarValueFloat(HCONSOLEVAR hVar, float *val);\r\n",
+"    DRESULT         GetVarValueString(HCONSOLEVAR hVar, char *pStr, DDWORD maxLen);\r\n",
+"    DRESULT         LoadConfigFile(char *pFilename);\r\n",
+"    DRESULT         SaveConfigFile(char *pFilename);\r\n",
+"    DRESULT         SendToServerShell(char *pInfo);\r\n",
+"    DBOOL           AddResources(char **pResources, DDWORD nResources);\r\n",
+"    FileEntry*      GetFileList(char *pDirName);\r\n",
+"    void            FreeFileList(FileEntry *pList);\r\n",
+"    DBOOL           StartWorld(StartGameRequest *pRequest);\r\n",
+"    int             GetNumClients();\r\n",
+"    DBOOL           GetClientName(int index, char *pName, int maxChars);\r\n",
+"    DBOOL           GetClientInfo(int index, ClientInfo* pInfo);\r\n",
+"    DBOOL           BootClient(DDWORD dwClientID);\r\n",
+"    int             GetErrorCode();\r\n",
+"    void            GetErrorString(char *pString, int maxLen);\r\n",
+"    DBOOL           Update(long flags);\r\n",
+"    DBOOL           InitNetworking(char *pDriver, DDWORD dwFlags);\r\n",
+"    DBOOL           GetServiceList(NetService *&pListHead);\r\n",
+"    DBOOL           FreeServiceList(NetService *pListHead);\r\n",
+"    DBOOL           SelectService(HNETSERVICE hNetService);\r\n",
+"    DBOOL           UpdateSessionName(const char* sName);\r\n",
+"    DBOOL           HostGame(NetHost* pHostInfo);\r\n",
+"    DBOOL           GetTcpIpAddress(char* sAddress, DDWORD dwBufferSize, unsigned short &hostPort);\r\n",
+"    DRESULT         SendTo(const void *pData, DDWORD len, const char *sAddr, DDWORD port);\r\n"
+]
+],
+[
+"copy",
+82,
+83
+],
+[
+"text",
+[
+"    CServerMgr      *m_pServerMgr;\r\n",
+"    BOOL            m_bUpdating;\r\n"
+]
+],
+[
+"copy",
+93,
+95
+],
+[
+"text",
+[
+"MyServerInterface g_ServerInterface;\r\n"
+]
+],
+[
+"copy",
+96,
+98
+],
+[
+"text",
+[
+"DRESULT MyServerInterface::RunConsoleString(char *pStr)\r\n"
+]
+],
+[
+"copy",
+99,
+100
+],
+[
+"text",
+[
+"    if(!m_pServerMgr)\r\n"
+]
+],
+[
+"copy",
+131,
+135
+],
+[
+"text",
+[
+"    return sm_HandleCommand(&m_pServerMgr->m_ConsoleState, pStr);\r\n"
+]
+],
+[
+"copy",
+136,
+138
+],
+[
+"text",
+[
+"\r\n",
+"DRESULT MyServerInterface::GetConsoleVar(char *pName, HCONSOLEVAR *hVar, char *pDefaultVal)\r\n"
+]
+],
+[
+"copy",
+139,
+140
+],
+[
+"text",
+[
+"    DECommandVar *pVar;\r\n",
+"    char tempStr[256];\r\n"
+]
+],
+[
+"copy",
+142,
+143
+],
+[
+"text",
+[
+"    if(!hVar)\r\n"
+]
+],
+[
+"copy",
+146,
+147
+],
+[
+"text",
+[
+"        RETURN_ERROR(1, ServerInterface::GetConsoleVar, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+148,
+150
+],
+[
+"text",
+[
+"    *hVar = NULL;\r\n",
+"    if(!m_pServerMgr)\r\n"
+]
+],
+[
+"copy",
+152,
+156
+],
+[
+"text",
+[
+"    if(pVar = cc_FindConsoleVar(&m_pServerMgr->m_ConsoleState, pName))\r\n"
+]
+],
+[
+"copy",
+157,
+161
+],
+[
+"text",
+[
+"    else if(pDefaultVal)\r\n"
+]
+],
+[
+"copy",
+162,
+163
+],
+[
+"text",
+[
+"        sprintf(tempStr, \"%s \\\"%s\\\"\", pName, pDefaultVal);\r\n",
+"        cc_HandleCommand2(&m_pServerMgr->m_ConsoleState, tempStr, CC_NOCOMMANDS);\r\n",
+"        if(pVar = cc_FindConsoleVar(&m_pServerMgr->m_ConsoleState, pName))\r\n"
+]
+],
+[
+"copy",
+166,
+168
+],
+[
+"text",
+[
+"            return DE_FINISHED;\r\n"
+]
+],
+[
+"copy",
+169,
+177
+],
+[
+"text",
+[
+"        return DE_NOTFOUND;\r\n"
+]
+],
+[
+"copy",
+178,
+181
+],
+[
+"text",
+[
+"\r\n",
+"DRESULT MyServerInterface::GetVarValueFloat(HCONSOLEVAR hVar, float *val)\r\n"
+]
+],
+[
+"copy",
+182,
+183
+],
+[
+"text",
+[
+"    DECommandVar *pVar;\r\n"
+]
+],
+[
+"copy",
+184,
+185
+],
+[
+"text",
+[
+"    if(hVar && val)\r\n"
+]
+],
+[
+"copy",
+188,
+189
+],
+[
+"text",
+[
+"        pVar = (DECommandVar*)hVar;\r\n"
+]
+],
+[
+"copy",
+193,
+197
+],
+[
+"text",
+[
+"    RETURN_ERROR(1, ServerInterface::GetVarValueFloat, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+206,
+208
+],
+[
+"text",
+[
+"\r\n",
+"DRESULT MyServerInterface::GetVarValueString(HCONSOLEVAR hVar, char *pStr, DDWORD maxLen)\r\n",
+"{\r\n",
+"    DECommandVar *pVar;\r\n",
+"\r\n",
+"    if(hVar && pStr && maxLen)\r\n",
+"    {\r\n",
+"        pVar = (DECommandVar*)hVar;\r\n",
+"        strncpy(pStr, pVar->pStringVal, maxLen-1);\r\n",
+"        pStr[maxLen-1] = 0;\r\n"
+]
+],
+[
+"copy",
+211,
+214
+],
+[
+"text",
+[
+"    RETURN_ERROR(1, ServerInterface::GetVarValueString, DE_INVALIDPARAMS);\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"DRESULT MyServerInterface::LoadConfigFile(char *pFilename)\r\n"
+]
+],
+[
+"copy",
+215,
+216
+],
+[
+"text",
+[
+"    if(!m_pServerMgr)\r\n"
+]
+],
+[
+"copy",
+219,
+223
+],
+[
+"text",
+[
+"    if(cc_RunConfigFile(&m_pServerMgr->m_ConsoleState, pFilename, 0, VARFLAG_SAVE))\r\n",
+"        return LT_OK;\r\n",
+"    else\r\n",
+"        return LT_ERROR;\r\n"
+]
+],
+[
+"copy",
+224,
+226
+],
+[
+"text",
+[
+"\r\n",
+"DRESULT MyServerInterface::SaveConfigFile(char *pFilename)\r\n"
+]
+],
+[
+"copy",
+227,
+228
+],
+[
+"text",
+[
+"    if(!m_pServerMgr)\r\n"
+]
+],
+[
+"copy",
+231,
+235
+],
+[
+"text",
+[
+"    if(cc_SaveConfigFile(&m_pServerMgr->m_ConsoleState, pFilename))\r\n",
+"        return LT_OK;\r\n",
+"    else\r\n",
+"        return LT_ERROR;\r\n"
+]
+],
+[
+"copy",
+236,
+238
+],
+[
+"text",
+[
+"\r\n",
+"DRESULT MyServerInterface::SetAppHandler(ServerAppHandler *pHandler)\r\n"
+]
+],
+[
+"copy",
+239,
+240
+],
+[
+"text",
+[
+"    if(!m_pServerMgr)\r\n"
+]
+],
+[
+"copy",
+243,
+247
+],
+[
+"text",
+[
+"    m_pServerMgr->m_pServerAppHandler = pHandler;\r\n"
+]
+],
+[
+"copy",
+248,
+251
+],
+[
+"text",
+[
+"\r\n",
+"DRESULT MyServerInterface::SendToServerShell(char *pInfo)\r\n"
+]
+],
+[
+"copy",
+252,
+253
+],
+[
+"text",
+[
+"    ServerShellDE *pShell;\r\n"
+]
+],
+[
+"copy",
+254,
+255
+],
+[
+"text",
+[
+"    if(!m_pServerMgr)\r\n"
+]
+],
+[
+"copy",
+256,
+260
+],
+[
+"text",
+[
+"    pShell = m_pServerMgr->m_ClassMgr.m_pServerShell;\r\n",
+"    if(pShell)\r\n"
+]
+],
+[
+"copy",
+261,
+262
+],
+[
+"text",
+[
+"        return pShell->ServerAppMessageFn(pShell, pInfo);\r\n"
+]
+],
+[
+"copy",
+263,
+266
+],
+[
+"text",
+[
+"        return DE_NOTFOUND;\r\n"
+]
+],
+[
+"copy",
+418,
+422
+],
+[
+"text",
+[
+"DBOOL MyServerInterface::AddResources(char **pResources, DDWORD nResources)\r\n"
+]
+],
+[
+"copy",
+423,
+424
+],
+[
+"text",
+[
+"    if(!m_pServerMgr)\r\n",
+"        return FALSE;\r\n"
+]
+],
+[
+"copy",
+429,
+430
+],
+[
+"text",
+[
+"    return m_pServerMgr->AddResources(pResources, nResources);\r\n"
+]
+],
+[
+"copy",
+437,
+440
+],
+[
+"text",
+[
+"FileEntry* MyServerInterface::GetFileList(char *pDirName)\r\n",
+"{\r\n",
+"    if(!m_pServerMgr)\r\n",
+"        return NULL;\r\n",
+"\r\n",
+"    return (FileEntry*)sf_GetFileList(&m_pServerMgr->m_FileMgr, pDirName);\r\n",
+"}\r\n"
+]
+],
+[
+"copy",
+440,
+442
+],
+[
+"text",
+[
+"void MyServerInterface::FreeFileList(FileEntry *pList)\r\n"
+]
+],
+[
+"copy",
+443,
+444
+],
+[
+"text",
+[
+"    ic_FreeFileList((FileEntry_t*)pList);\r\n"
+]
+],
+[
+"copy",
+450,
+452
+],
+[
+"text",
+[
+"\r\n",
+"DBOOL MyServerInterface::StartWorld(StartGameRequest *pRequest)\r\n"
+]
+],
+[
+"copy",
+453,
+454
+],
+[
+"text",
+[
+"    if(!m_pServerMgr)\r\n",
+"        return FALSE;\r\n"
+]
+],
+[
+"copy",
+455,
+456
+],
+[
+"text",
+[
+"    m_pServerMgr->SetGameInfo(pRequest->m_pGameInfo, pRequest->m_GameInfoLen);\r\n",
+"    return m_pServerMgr->DoStartWorld(pRequest->m_WorldName, 3, time_GetTime()) == LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"int MyServerInterface::GetNumClients()\r\n",
+"{\r\n",
+"    if(!m_pServerMgr)\r\n",
+"        return 0;\r\n",
+"\r\n",
+"    return m_pServerMgr->GetNumClients();\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"DBOOL MyServerInterface::GetClientName(int index, char *pName, int maxChars)\r\n",
+"{\r\n",
+"    if(!m_pServerMgr)\r\n",
+"        return FALSE;\r\n",
+"\r\n",
+"    return m_pServerMgr->GetPlayerName(index, pName, maxChars);\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"DBOOL MyServerInterface::GetClientInfo(int index, ClientInfo* pInfo)\r\n",
+"{\r\n",
+"    if(!m_pServerMgr)\r\n",
+"        return FALSE;\r\n",
+"\r\n",
+"    return m_pServerMgr->GetPlayerInfo(index, pInfo);\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"DBOOL MyServerInterface::BootClient(DDWORD dwClientID)\r\n",
+"{\r\n",
+"    if(!m_pServerMgr)\r\n",
+"        return FALSE;\r\n",
+"\r\n",
+"    return m_pServerMgr->BootPlayer(dwClientID);\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"int MyServerInterface::GetErrorCode()\r\n",
+"{\r\n",
+"    if(!m_pServerMgr)\r\n"
+]
+],
+[
+"copy",
+457,
+459
+],
+[
+"text",
+[
+"    return m_pServerMgr->GetErrorCode();\r\n"
+]
+],
+[
+"copy",
+460,
+462
+],
+[
+"text",
+[
+"\r\n",
+"void MyServerInterface::GetErrorString(char *pString, int maxLen)\r\n"
+]
+],
+[
+"copy",
+463,
+464
+],
+[
+"text",
+[
+"    if(!m_pServerMgr)\r\n"
+]
+],
+[
+"copy",
+467,
+472
+],
+[
+"text",
+[
+"    m_pServerMgr->GetErrorString(pString, maxLen);\r\n"
+]
+],
+[
+"copy",
+473,
+475
+],
+[
+"text",
+[
+"\r\n",
+"DBOOL MyServerInterface::Update(long flags)\r\n"
+]
+],
+[
+"copy",
+476,
+477
+],
+[
+"text",
+[
+"    DBOOL bRet;\r\n"
+]
+],
+[
+"copy",
+478,
+479
+],
+[
+"text",
+[
+"    if(!m_pServerMgr)\r\n",
+"        return FALSE;\r\n"
+]
+],
+[
+"copy",
+480,
+482
+],
+[
+"text",
+[
+"    m_bUpdating = TRUE;\r\n",
+"    bRet = m_pServerMgr->Update(flags, time_GetTime());\r\n",
+"    m_bUpdating = FALSE;\r\n"
+]
+],
+[
+"copy",
+488,
+492
+],
+[
+"text",
+[
+"\r\n",
+"DBOOL MyServerInterface::InitNetworking(char *pDriver, DDWORD dwFlags)\r\n"
+]
+],
+[
+"copy",
+493,
+494
+],
+[
+"text",
+[
+"    if(!m_pServerMgr)\r\n",
+"        return FALSE;\r\n"
+]
+],
+[
+"copy",
+495,
+496
+],
+[
+"text",
+[
+"    m_pServerMgr->m_NetMgr.InitDrivers();\r\n",
+"    return TRUE;\r\n"
+]
+],
+[
+"copy",
+505,
+507
+],
+[
+"text",
+[
+"\r\n",
+"DBOOL MyServerInterface::GetServiceList(NetService *&pListHead)\r\n"
+]
+],
+[
+"copy",
+508,
+509
+],
+[
+"text",
+[
+"    return m_pServerMgr->m_NetMgr.GetServiceList(pListHead) == LT_OK;\r\n"
+]
+],
+[
+"copy",
+512,
+514
+],
+[
+"text",
+[
+"\r\n",
+"DBOOL MyServerInterface::FreeServiceList(NetService *pListHead)\r\n"
+]
+],
+[
+"copy",
+515,
+516
+],
+[
+"text",
+[
+"    return m_pServerMgr->m_NetMgr.FreeServiceList(pListHead) == LT_OK;\r\n"
+]
+],
+[
+"copy",
+519,
+521
+],
+[
+"text",
+[
+"\r\n",
+"DBOOL MyServerInterface::SelectService(HNETSERVICE hNetService)\r\n"
+]
+],
+[
+"copy",
+522,
+523
+],
+[
+"text",
+[
+"    return m_pServerMgr->m_NetMgr.SelectService(hNetService) == LT_OK;\r\n"
+]
+],
+[
+"copy",
+526,
+528
+],
+[
+"text",
+[
+"\r\n",
+"DBOOL MyServerInterface::UpdateSessionName(const char* sName)\r\n"
+]
+],
+[
+"copy",
+529,
+530
+],
+[
+"text",
+[
+"    return m_pServerMgr->m_NetMgr.SetSessionName(sName) == LT_OK;\r\n"
+]
+],
+[
+"copy",
+533,
+535
+],
+[
+"text",
+[
+"\r\n",
+"DBOOL MyServerInterface::HostGame(NetHost* pHostInfo)\r\n"
+]
+],
+[
+"copy",
+536,
+537
+],
+[
+"text",
+[
+"    if(!m_pServerMgr)\r\n",
+"        return FALSE;\r\n",
+"\r\n",
+"    if(!pHostInfo)\r\n",
+"        return FALSE;\r\n",
+"\r\n",
+"    if(!m_pServerMgr->m_NetMgr.m_pMainDriver)\r\n",
+"        return FALSE;\r\n",
+"\r\n",
+"    if(m_pServerMgr->m_NetMgr.m_pMainDriver->HostSession(pHostInfo) != LT_OK)\r\n",
+"        return FALSE;\r\n",
+"\r\n",
+"    return TRUE;\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"DBOOL MyServerInterface::GetTcpIpAddress(char* sAddress, DDWORD dwBufferSize, unsigned short &hostPort)\r\n",
+"{\r\n",
+"    if(!m_pServerMgr)\r\n",
+"        return FALSE;\r\n",
+"\r\n",
+"    return m_pServerMgr->m_NetMgr.GetLocalIpAddress(sAddress, dwBufferSize, hostPort) == LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"DRESULT MyServerInterface::SendTo(const void *pData, DDWORD len, const char *sAddr, DDWORD port)\r\n",
+"{\r\n",
+"    DDWORD i;\r\n"
+]
+],
+[
+"copy",
+538,
+540
+],
+[
+"text",
+[
+"    for(i=0; i < m_pServerMgr->m_NetMgr.m_Drivers.GetSize(); i++)\r\n"
+]
+],
+[
+"copy",
+543,
+544
+],
+[
+"text",
+[
+"        pDriver = m_pServerMgr->m_NetMgr.m_Drivers[i];\r\n",
+"        if(pDriver->m_DriverFlags & NETDRIVER_TCPIP)\r\n"
+]
+],
+[
+"copy",
+547,
+548
+],
+[
+"text",
+[
+"            return pDriver->SendTcpIp(pData, len, sAddr, port);\r\n"
+]
+],
+[
+"copy",
+550,
+556
+],
+[
+"text",
+[
+"\r\n",
+"// ------------------------------------------------------------------------- //\r\n",
+"// Exported functions.\r\n",
+"// ------------------------------------------------------------------------- //\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+557,
+559
+],
+[
+"text",
+[
+"    __declspec(dllexport) SI_CREATESTATUS CreateServer(int version, DGUID &appGuid, ServerInterface **ppServer);\r\n",
+"    __declspec(dllexport) void DeleteServer();\r\n",
+"}\r\n"
+]
+],
+[
+"copy",
+560,
+562
+],
+[
+"text",
+[
+"SI_CREATESTATUS CreateServer(int version, DGUID &appGuid, ServerInterface **ppServer)\r\n"
+]
+],
+[
+"copy",
+574,
+577
+],
+[
+"text",
+[
+"    *ppServer = NULL;\r\n"
+]
+],
+[
+"copy",
+578,
+579
+],
+[
+"text",
+[
+"    if(g_ServerInterface.m_pServerMgr)\r\n"
+]
+],
+[
+"copy",
+582,
+583
+],
+[
+"copy",
+584,
+585
+],
+[
+"text",
+[
+"    if(version != SI_VERSION)\r\n"
+]
+],
+[
+"copy",
+588,
+589
+],
+[
+"copy",
+591,
+593
+],
+[
+"text",
+[
+"    if(status != 0)\r\n"
+]
+],
+[
+"copy",
+594,
+595
+],
+[
+"text",
+[
+"        if(status == 1)\r\n"
+]
+],
+[
+"copy",
+596,
+601
+],
+[
+"text",
+[
+"    g_ServerInterface.m_pServerMgr = new CServerMgr;\r\n",
+"    if(g_ServerInterface.m_pServerMgr)\r\n",
+"    {\r\n",
+"        if(g_ServerInterface.m_pServerMgr->Init())\r\n",
+"        {\r\n",
+"            g_ServerInterface.m_pServerMgr->m_NetMgr.m_guidApp = appGuid;\r\n",
+"            *ppServer = &g_ServerInterface;\r\n",
+"            return SI_OK;\r\n",
+"        }\r\n",
+"\r\n",
+"        if(g_ServerInterface.m_pServerMgr)\r\n",
+"            delete g_ServerInterface.m_pServerMgr;\r\n",
+"\r\n",
+"        g_ServerInterface.m_pServerMgr = NULL;\r\n",
+"    }\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+603,
+607
+],
+[
+"text",
+[
+"\r\n",
+"void DeleteServer()\r\n"
+]
+],
+[
+"copy",
+608,
+609
+],
+[
+"text",
+[
+"    if(g_ServerInterface.m_pServerMgr)\r\n"
+]
+],
+[
+"copy",
+614,
+615
+],
+[
+"text",
+[
+"        g_ServerInterface.m_pServerMgr->Term();\r\n",
+"        delete g_ServerInterface.m_pServerMgr;\r\n",
+"        g_ServerInterface.m_pServerMgr = NULL;\r\n"
+]
+],
+[
+"copy",
+632,
+635
+]
+]
+}

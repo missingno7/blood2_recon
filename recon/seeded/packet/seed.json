@@ -11,7 +11,7 @@
   "packet.h": {
    "base": "include/packet.h",
    "base_sha256": "58339728379e8104706da024bfa8002fe663717d29d498e4b965168df160935d",
-   "sha256": "c1158c763e4bc3d3e064aad04260d59bd5dfcdc8057ec2063dd825397b829e36"
+   "sha256": "dc6fe1bc50af89ad2f20cfafe8d55fce32a8316af07c2591704627a79ce01ed5"
   },
   "refobj.h": {
    "base": "include/packet.h",

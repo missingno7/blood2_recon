@@ -507,6 +507,19 @@
 ],
 [
 "copy",
+27,
+28
+],
+[
+"text",
+[
+"#ifdef __LMESSAGE_IMPL__    // lmessage.cpp only: not seen by the other TUs (their declaration context stays as it was)\r\n",
+"    char*               ReadStringPointer();    // Server.dll 0x12a5b (non-virtual; CSBase::ReadFromMessageString) OURS name\r\n",
+"#endif\r\n"
+]
+],
+[
+"copy",
 68,
 70
 ],

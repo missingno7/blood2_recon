@@ -1,0 +1,12 @@
+{
+ "name": "impl_common",
+ "base_repo": "assets/external/jupiter_jsj2008",
+ "base_commit": "0eab18289bed72879eddb648d3311075b108cf46",
+ "files": {
+  "impl_common.cpp": {
+   "base": "runtime/shared/src/mathlt_impl.cpp",
+   "base_sha256": "9168d8a0a9dcdf0898d03c49c1866aaf07ad270fba7d930bacd88eae5422b00d",
+   "sha256": "d2ac105a149da5d452f19cd89100703a41f30674d1bcb843fbcfe33a275cd476"
+  }
+ }
+}

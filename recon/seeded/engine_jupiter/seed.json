@@ -34,7 +34,12 @@
   "dsys_interface.cpp": {
    "base": "tools/shared/engine/dsys_interface.cpp",
    "base_sha256": "b5a4b3debe69caf2b1862f6a5292135a19797ba902929ff99db56d9e8e53a033",
-   "sha256": "1d21423cc2b73c9988d3ff7ace52d89ef5bdebd748d03a9e6d84f41fa33d56da"
+   "sha256": "5aa2159ea45a459c500e4b0b8412cca6417de5aa7efcaee05d7acbb08c1843eb"
+  },
+  "dsys_interface.h": {
+   "base": "tools/shared/engine/dsys_interface.h",
+   "base_sha256": "7a7d4ddfea6bf941403f52a842dbf570e31983ca965bc0f92dca95342b2096d6",
+   "sha256": "ca5301d2faaf0a462ffa6968862a353bc7ea701d4aa7480fa89ac37f2e3faa07"
   },
   "stringmgr.cpp": {
    "base": "runtime/kernel/toport/src/stringmgr.cpp",

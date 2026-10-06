@@ -1,0 +1,20 @@
+{
+ "name": "clientde_impl",
+ "base_repo": "assets/external/gh_avp2_recon",
+ "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+ "files": {
+  "clientde_impl.cpp": {
+   "base": "src/client/clientde_impl.cpp",
+   "base_sha256": "c67797229d16ef00014e722e4517162fc251cbabe1bfae2d2c0eb3bf1d771277",
+   "sha256": "60ad53242f87e7644f8ba75f6c85ac20ff10fb4e453b1c0323e144ee73b6f2a7"
+  },
+  "de_objects_lt1.h": {
+   "base": null,
+   "sha256": "2015d37bbfa393100a220fd97b868943c9ef87e6254f1c4b1ff50e9b37fccea4"
+  },
+  "musicmgr.h": {
+   "base": null,
+   "sha256": "287b95681f795fc1909df739be9a56477a9e6683b1fbf984bd4666009fe47285"
+  }
+ }
+}

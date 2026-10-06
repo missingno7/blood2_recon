@@ -44,9 +44,16 @@
      "?bm_BindModule@@YAHPADPAPAVCBindModuleType@@@Z": "0x14d0",
      "?bm_UnbindModule@@YAXPAVCBindModuleType@@@Z": "0x1510",
      "?bm_SetInstanceHandle@@YAKPAVCBindModuleType@@@Z": "0x1530",
-     "?bm_GetFunctionPointer@@YAPAXPAVCBindModuleType@@PAD@Z": "0x15e0"
+     "?bm_GetFunctionPointer@@YAPAXPAVCBindModuleType@@PAD@Z": "0x15e0",
+     "?bm_GetInstanceHandle@@YAKPAVCBindModuleType@@PAPAX@Z": "0x1590"
     }
-   }
+   },
+   "not_linked": {
+    "Server.dll": [
+     "?bm_GetInstanceHandle@@YAKPAVCBindModuleType@@PAPAX@Z"
+    ]
+   },
+   "notes": "bm_GetInstanceHandle (Client.exe 0x1590 only; not linked in Server.dll): AVP2 text, LT1 error name bm_SetInstanceHandle (Jupiter legacy seed pass, docs/seed_pass/jupiter_legacy.md section 4.4; integrated 2026-10-06)."
   },
   {
    "source": "stringmgr.cpp",
@@ -897,7 +904,58 @@
    "notes": "Binary-guided (no seed); names from Shogo Linux symbols. CMoArray<HBNode*> Init/Insert/Remove/SetSize are folded with other pointer-element CMoArray instances (0xa6b4, 0xa6e2, 0xe900, 0xe9cd). Server HNode::Load: 30 bytes differ (VC5 keeps 0 in eax across the if; the original stores immediates) - unresolved. Client.exe: Huffman.cpp also has Huffman::Decode (0x27920, not reconstructed: not in Server); Client HNode::Load/Encode/PopSmallest differ by TU-context operand order."
   },
   {
-   "source": "recon/engine/DE/win/server_interface.cpp",
+   "source": "impl_common.cpp",
+   "seeded": "impl_common",
+   "seeded_includes": [
+    "lt1quat"
+   ],
+   "original": "C:\\proj\\DE\\Shared\\impl_common.cpp (Shogo 2.2 debug build path) -- slice Server.dll 0xf899..0xfb88 / Client.exe 0x28f60..0x29d7f",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Server.dll": {
+     "?ic_SetupTransformationMatrix@@YAXPAUDMatrix@@PAV?$_CVector@M@@PAUDRotation_t@@@Z": "0xf899",
+     "?ic_SetupTranslationMatrix@@YAXPAUDMatrix@@PAV?$_CVector@M@@@Z": "0xf8b0",
+     "?ic_SetupRotationMatrix@@YAXPAUDMatrix@@PAUDRotation_t@@@Z": "0xf8c5",
+     "?ic_SetupTranslationFromMatrix@@YAXPAV?$_CVector@M@@PAUDMatrix@@@Z": "0xf8da",
+     "?ic_SetupRotationFromMatrix@@YAXPAUDRotation_t@@PAUDMatrix@@@Z": "0xf8f4",
+     "?ic_StartCounter@@YAXPAUDCounter_t@@@Z": "0xf904",
+     "?ic_EndCounter@@YAKPAUDCounter_t@@@Z": "0xf90f",
+     "?ic_InterpolateRotation@@YAKPAUDRotation_t@@00M@Z": "0xf91a",
+     "?ic_GetRotationVectorsFromMatrix@@YAXPAUDMatrix@@PAV?$_CVector@M@@11@Z": "0xfa5b",
+     "?ic_EulerRotateX@@YAXPAUDRotation_t@@M@Z": "0xfada",
+     "?ic_EulerRotateY@@YAXPAUDRotation_t@@M@Z": "0xfb0f",
+     "?ic_EulerRotateZ@@YAXPAUDRotation_t@@M@Z": "0xfb44",
+     "?ic_UpperStrcmp@@YADPAD0@Z": "0xfb79"
+    },
+    "Client.exe": {
+     "?ic_SetupTransformationMatrix@@YAXPAUDMatrix@@PAV?$_CVector@M@@PAUDRotation_t@@@Z": "0x28f60",
+     "?ic_SetupTranslationMatrix@@YAXPAUDMatrix@@PAV?$_CVector@M@@@Z": "0x28f80",
+     "?ic_SetupRotationMatrix@@YAXPAUDMatrix@@PAUDRotation_t@@@Z": "0x28fa0",
+     "?ic_SetupTranslationFromMatrix@@YAXPAV?$_CVector@M@@PAUDMatrix@@@Z": "0x28fc0",
+     "?ic_SetupRotationFromMatrix@@YAXPAUDRotation_t@@PAUDMatrix@@@Z": "0x28fe0",
+     "?ic_StartCounter@@YAXPAUDCounter_t@@@Z": "0x29130",
+     "?ic_EndCounter@@YAKPAUDCounter_t@@@Z": "0x29140",
+     "?ic_InterpolateRotation@@YAKPAUDRotation_t@@00M@Z": "0x29150",
+     "?ic_GetRotationVectorsFromMatrix@@YAXPAUDMatrix@@PAV?$_CVector@M@@11@Z": "0x29570",
+     "?ic_EulerRotateX@@YAXPAUDRotation_t@@M@Z": "0x29ad0",
+     "?ic_EulerRotateY@@YAXPAUDRotation_t@@M@Z": "0x29ba0",
+     "?ic_EulerRotateZ@@YAXPAUDRotation_t@@M@Z": "0x29c80",
+     "?ic_UpperStrcmp@@YADPAD0@Z": "0x29d60"
+    }
+   },
+   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.3; integrated 2026-10-06): transform slice, base Jupiter runtime/shared/src/mathlt_impl.cpp (CLTMath bodies = LT1 ic_ helpers), LT1 quaternions from the lt1quat unit; return types = released server_de.h / client_de.h slot types (impl_common.h). Server.dll 13/13 EXACT plus the header COMDAT copies the linker kept from this TU: quat_ConvertFromMatrix 0xf670, quat_Slerp 0xf939, quat_GetVectors 0xeb82, Mat_GetBasisVectors 0xf5c3 (EXACT); its quat_ConvertToMatrix copy is not the kept one (0x8532, earlier TU): ignored. Client.exe 9/13: ic_SetupRotationFromMatrix, ic_InterpolateRotation, ic_EulerRotateX/Y differ in commutative x87 operand order / local slots inside the inlined quaternion code (TU-context effect, docs/seed_pass/util.md section 2; including impl_common.h makes it worse: 8 of 13). Not reconstructed: ic_FindModelNode .. ic_GetModelNodeTransform (before the slice), ic_SetupEuler 0xfa37, ic_RotateAroundAxis 0xfa74 (DMatrix rotation helpers 0x10cd6 / 0x10edb / 0x10dc4), compressed position/rotation writers.",
+   "ignore": {
+    "Server.dll": [
+     "?quat_ConvertToMatrix@@YAXPAMQAY03M@Z"
+    ]
+   }
+  },
+  {
+   "source": "server_interface.cpp",
+   "seeded": "server_interface",
    "original": "C:\\proj\\DE\\win\\server_interface.cpp",
    "modules": [
     "Server.dll"
@@ -942,7 +1000,111 @@
    "seeded_includes": [
     "managers",
     "packet"
-   ]
+   ],
+   "notes": "Stored as the server_interface seeded unit (2026-10-06; base Jupiter runtime/kernel/src/server_interface.cpp, copy ranges + our text): the plain-text file held 11 lines verbatim in seed trees (RETURN_ERROR strings, SI_* returns). Text and object unchanged."
+  },
+  {
+   "source": "lmessage.cpp",
+   "seeded": "engine_avp2",
+   "original": "lmessage.cpp (AVP2-Reconstructed seed file name; link order between the lasm TU and LocalDriver.cpp) -- Server.dll 0x12a5b..0x13047, Client.exe 0x33920..",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Server.dll": {
+     "?ReadStringPointer@LMessageImpl@@QAEPADXZ": "0x12a5b",
+     "?CheckAutoReset@@YAXPAVLMessageImpl@@@Z": "0x12a8e",
+     "?Release@LMessageImpl@@UAEKXZ": "0x12a63",
+     "?ReadByteFL@LMessageImpl@@UAEKAAE@Z": "0x12a6e",
+     "?ReadWordFL@LMessageImpl@@UAEKAAG@Z": "0x12ab0",
+     "?ReadDWordFL@LMessageImpl@@UAEKAAK@Z": "0x12ad1",
+     "?ReadFloatFL@LMessageImpl@@UAEKAAM@Z": "0x12af1",
+     "?ReadStringFL@LMessageImpl@@UAEKPADK@Z": "0x12b15",
+     "?ReadHStringFL@LMessageImpl@@UAEKAAPAUHSTRING_t@@@Z": "0x12b8b",
+     "?ReadRawFL@LMessageImpl@@UAEKPAXK@Z": "0x12be7",
+     "?ReadVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z": "0x12c2b",
+     "?ReadCompVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z": "0x12c73",
+     "?ReadCompPosFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z": "0x12c91",
+     "?ReadRotationFL@LMessageImpl@@UAEKAAUDRotation_t@@@Z": "0x12cc3",
+     "?ReadCompRotationFL@LMessageImpl@@UAEKAAUDRotation_t@@@Z": "0x12d1c",
+     "?ReadMessageFL@LMessageImpl@@UAEKAAPAVLMessage@@@Z": "0x12d3a",
+     "?ReadObjectFL@LMessageImpl@@UAEKAAPAVDObject@@@Z": "0x12c07",
+     "?WriteByte@LMessageImpl@@UAEKE@Z": "0x12de6",
+     "?WriteWord@LMessageImpl@@UAEKG@Z": "0x12df7",
+     "?WriteDWord@LMessageImpl@@UAEKK@Z": "0x12e08",
+     "?WriteFloat@LMessageImpl@@UAEKM@Z": "0x12e19",
+     "?WriteString@LMessageImpl@@UAEKPAD@Z": "0x12e2e",
+     "?WriteVector@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z": "0x12e66",
+     "?WriteCompVector@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z": "0x12ea1",
+     "?WriteCompPos@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z": "0x12eb4",
+     "?WriteRotation@LMessageImpl@@UAEKAAUDRotation_t@@@Z": "0x12edf",
+     "?WriteCompRotation@LMessageImpl@@UAEKAAUDRotation_t@@@Z": "0x12f29",
+     "?WriteRaw@LMessageImpl@@UAEKPAXK@Z": "0x12e3f",
+     "?WriteMessage@LMessageImpl@@UAEKAAVLMessage@@@Z": "0x12f3c",
+     "?WriteHString@LMessageImpl@@UAEKPAUHSTRING_t@@@Z": "0x12fcc",
+     "?WriteHStringFormatted@LMessageImpl@@UAAKHZZ": "0x13017",
+     "?WriteHStringArgList@LMessageImpl@@UAEKHPAPAD@Z": "0x13032",
+     "?WriteObject@LMessageImpl@@UAEKPAVDObject@@@Z": "0x12e54",
+     "?ResetPos@LMessageImpl@@UAEKXZ": "0x12f99",
+     "?GetStatus@LMessageImpl@@UAEKAAK@Z": "0x12fa5",
+     "?ReadType@CPacket@@QAEEE@Z": "0x10a79",
+     "?ReadType@CPacket@@QAEGG@Z": "0xb548",
+     "?ReadType@CPacket@@QAEKK@Z": "0x10ae1",
+     "?ReadType@CPacket@@QAEMM@Z": "0x10b4b",
+     "?WriteType@CPacket@@QAEXE@Z": "0x10bb5",
+     "?WriteType@CPacket@@QAEXG@Z": "0xb5b5",
+     "?WriteType@CPacket@@QAEXK@Z": "0xb649",
+     "?WriteType@CPacket@@QAEXM@Z": "0x10c42",
+     "??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z": "0xb523"
+    },
+    "Client.exe": {
+     "?ReadStringPointer@LMessageImpl@@QAEPADXZ": "0x33920",
+     "?Release@LMessageImpl@@UAEKXZ": "0x33930",
+     "?ReadByteFL@LMessageImpl@@UAEKAAE@Z": "0x33940",
+     "?ReadWordFL@LMessageImpl@@UAEKAAG@Z": "0x339f0",
+     "?ReadDWordFL@LMessageImpl@@UAEKAAK@Z": "0x33aa0",
+     "?ReadFloatFL@LMessageImpl@@UAEKAAM@Z": "0x33b50",
+     "?ReadStringFL@LMessageImpl@@UAEKPADK@Z": "0x33c00",
+     "?ReadHStringFL@LMessageImpl@@UAEKAAPAUHSTRING_t@@@Z": "0x33ca0",
+     "?ReadRawFL@LMessageImpl@@UAEKPAXK@Z": "0x33d90",
+     "?ReadVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z": "0x33e10",
+     "?ReadCompVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z": "0x33fb0",
+     "?ReadCompPosFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z": "0x33ff0",
+     "?ReadRotationFL@LMessageImpl@@UAEKAAUDRotation_t@@@Z": "0x34050",
+     "?ReadCompRotationFL@LMessageImpl@@UAEKAAUDRotation_t@@@Z": "0x34260",
+     "?ReadMessageFL@LMessageImpl@@UAEKAAPAVLMessage@@@Z": "0x342a0",
+     "?ReadObjectFL@LMessageImpl@@UAEKAAPAVDObject@@@Z": "0x33dd0",
+     "?WriteByte@LMessageImpl@@UAEKE@Z": "0x34380",
+     "?WriteWord@LMessageImpl@@UAEKG@Z": "0x344d0",
+     "?WriteDWord@LMessageImpl@@UAEKK@Z": "0x34630",
+     "?WriteFloat@LMessageImpl@@UAEKM@Z": "0x34780",
+     "?WriteString@LMessageImpl@@UAEKPAD@Z": "0x348d0",
+     "?WriteVector@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z": "0x34930",
+     "?WriteCompVector@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z": "0x34b60",
+     "?WriteCompPos@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z": "0x34b80",
+     "?WriteRotation@LMessageImpl@@UAEKAAUDRotation_t@@@Z": "0x34bb0",
+     "?WriteCompRotation@LMessageImpl@@UAEKAAUDRotation_t@@@Z": "0x34e80",
+     "?WriteRaw@LMessageImpl@@UAEKPAXK@Z": "0x348f0",
+     "?WriteMessage@LMessageImpl@@UAEKAAVLMessage@@@Z": "0x34ea0",
+     "?WriteHString@LMessageImpl@@UAEKPAUHSTRING_t@@@Z": "0x35140",
+     "?WriteHStringFormatted@LMessageImpl@@UAAKHZZ": "0x35380",
+     "?WriteHStringArgList@LMessageImpl@@UAEKHPAPAD@Z": "0x353a0",
+     "?WriteObject@LMessageImpl@@UAEKPAVDObject@@@Z": "0x34910",
+     "?ResetPos@LMessageImpl@@UAEKXZ": "0x35100",
+     "?GetStatus@LMessageImpl@@UAEKAAK@Z": "0x35110"
+    }
+   },
+   "seeded_includes": [
+    "packet",
+    "managers"
+   ],
+   "ignore": {
+    "Server.dll": [
+     "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"
+    ]
+   },
+   "notes": "2026-10-06: LMessageImpl (vtable Server.dll 0x426a0, Client.exe 0x7fbf8; released lmessage.h slot order), base AVP2 src/shared/lmessage.cpp; LT1 methods call the CPacket directly, an out-of-line inline CheckAutoReset(LMessageImpl*) after every read (Server 0x12a8e; flag bit 0 = saving suppresses the reset), helper LMessageHelper at +0x04. packet.h declares the non-virtual ReadStringPointer only under __LMESSAGE_IMPL__ (this TU). Server.dll 35/35 + 9 packet COMDATs, vtable 33/33. Client.exe 25/36: ReadByteFL, ReadWordFL, ReadObjectFL, ReadVectorFL, ReadCompVectorFL, ReadCompPosFL, WriteByte, WriteWord, WriteDWord, WriteFloat differ by 3-4 bytes of [base+index] operand order in the inlined packet code (TU context, count-sensitive); ReadMessageFL: the image calls ReadType<D_WORD>, ReadType<DBYTE>, WriteType<DBYTE> out of line (0x234d0, 0x2c300, 0x1820) where our compile inlines them (LOG.md 2026-10-06 study)."
   },
   {
    "source": "rezmgr.cpp",
@@ -1427,7 +1589,8 @@
    "seeded": "engine_jupiter",
    "original": "C:\\proj\\DE\\win\\dsys_interface.cpp",
    "modules": [
-    "Server.dll"
+    "Server.dll",
+    "Client.exe"
    ],
    "functions": {
     "Server.dll": {
@@ -1441,12 +1604,85 @@
      "?dsi_OnReturnError@@YAXH@Z": "0x25cdb",
      "?dsi_LoadServerObjects@@YAKPAVCClassMgr@@@Z": "0xaaff",
      "?dsi_Term@@YAXXZ": "0xa9e4"
+    },
+    "Client.exe": {
+     "?dsi_OnReturnError@@YAXH@Z": "0x21490",
+     "?dsi_SetupMessage@@YAKPADHK0@Z": "0x214a0",
+     "?dsi_Init@@YAHXZ": "0x215b0",
+     "?dsi_LoadResourceModule@@YAHXZ": "0x21600",
+     "?dsi_Term@@YAXXZ": "0x21620",
+     "?dsi_UnloadResourceModule@@YAXXZ": "0x21660",
+     "?_GetOrCopyFile@@YAKPAVCServerMgr@@PAD11H@Z": "0x21680",
+     "?dsi_LoadServerObjects@@YAKPAVCClassMgr@@@Z": "0x21790",
+     "?dsi_GetRenderModes@@YAPAURMode_t@@XZ": "0x21b60",
+     "?dsi_GetDLLModes@@YAXPADPAPAURMode_t@@@Z": "0x21bd0",
+     "?dsi_RelinquishRenderModes@@YAXPAURMode_t@@@Z": "0x21c90",
+     "?dsi_GetRenderMode@@YAKPAURMode_t@@@Z": "0x21cb0",
+     "?dsi_SetRenderMode@@YAKPAURMode_t@@@Z": "0x21cd0",
+     "?dsi_ShutdownRender@@YAKK@Z": "0x21e40",
+     "?_GetOrCopyClientFile@@YAKPAVCClientMgr@@PAD11H@Z": "0x21e90",
+     "?dsi_InitClientShellDE@@YAKPAVCClientMgr@@@Z": "0x21fb0",
+     "?dsi_OnMemoryFailure@@YAXXZ": "0x222d0",
+     "?dsi_ClientSleep@@YAXK@Z": "0x222e0",
+     "?dsi_IsInputEnabled@@YAHXZ": "0x222f0",
+     "?dsi_NumKeyDowns@@YAGXZ": "0x22300",
+     "?dsi_NumKeyUps@@YAGXZ": "0x22310",
+     "?dsi_GetKeyDown@@YAKK@Z": "0x22320",
+     "?dsi_GetKeyDownRep@@YAKK@Z": "0x22330",
+     "?dsi_GetKeyUp@@YAKK@Z": "0x22340",
+     "?dsi_ClearKeyDowns@@YAXXZ": "0x22350",
+     "?dsi_ClearKeyUps@@YAXXZ": "0x22360",
+     "?dsi_ClearKeyMessages@@YAXXZ": "0x22370",
+     "?dsi_IsConsoleUp@@YAHXZ": "0x223e0",
+     "?dsi_SetConsoleUp@@YAXH@Z": "0x223f0",
+     "?dsi_IsClientActive@@YAHXZ": "0x22400",
+     "?dsi_OnClientShutdown@@YAXPAD@Z": "0x22410",
+     "?dsi_PrintToConsole@@YAXPADZZ": "0x22460",
+     "?dsi_GetInstanceHandle@@YAPAXXZ": "0x224a0",
+     "?dsi_GetMainWindow@@YAPAXXZ": "0x224b0",
+     "?dsi_DoErrorMessage@@YAKPAD@Z": "0x224c0",
+     "?dsi_MessageBox@@YAXPBD0@Z": "0x22500"
     }
    },
    "seeded_includes": [
     "managers",
     "packet"
-   ]
+   ],
+   "notes": "Client.exe (DE_CLIENT_COMPILE) branch: Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.1), back-evolved from tools/shared/engine/dsys_interface.cpp (the tools copy is the closest text: 0.69 vs AVP2 0.47, runtime 0.28); new dsys_interface.h (ClientGlob, g_ClientGlob = Client.exe 0x48eda0); managers clientmgr_lt1.h CClientMgr m_pClientDE +0x4, m_hClientResourceModule +0x124, m_hShellModule +0x128, m_hFileMgr +0x1044. Server.dll object unchanged. dsi_GetDLLModes (static) is emitted after its caller. Integrated 2026-10-06."
+  },
+  {
+   "source": "dutil.cpp",
+   "seeded": "dutil",
+   "original": "dutil.cpp (Jupiter name; LT1 header guard __D_UTIL_H__)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?du_UpperStrcmp@@YAHPBD0@Z": "0x22a50"
+    }
+   },
+   "not_linked": {
+    "Client.exe": [
+     "?du_strupr@@YAXPAD@Z"
+    ]
+   },
+   "notes": "Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.2): seed runtime/kernel/toport/src/dutil.cpp (LT1 forms while(1), __D_UTIL_H__). Client.exe only (Server.dll links no dutil.cpp). Link order: after dtxmgr.cpp. Integrated 2026-10-06."
+  },
+  {
+   "source": "load_pcx.cpp",
+   "seeded": "load_pcx",
+   "original": "load_pcx.cpp (Jupiter name; LT1 one-block LoadedBitmap)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?pcx_Create@@YAPAULoadedBitmap_s@@PAVDStream@@@Z": "0x353c0",
+     "?pcx_Destroy@@YAXPAULoadedBitmap_s@@@Z": "0x35550"
+    }
+   },
+   "notes": "Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.3; integrated 2026-10-06); seed runtime/kernel/toport/src/load_pcx.cpp, back-evolved binary-guided. Link order: load_pcx.cpp sorts directly before LocalDriver.cpp (the atlas currently labels these two functions LocalDriver.cpp, low confidence). Caller: con_LoadBackground 0x162c0."
   },
   {
    "source": "Packet.cpp",
@@ -1765,6 +2001,112 @@
    ]
   },
   {
+   "source": "clientde_impl.cpp",
+   "seeded": "clientde_impl",
+   "seeded_includes": [
+    "managers",
+    "packet"
+   ],
+   "original": "clientde_impl.cpp (Jupiter/AVP2 file name; atlas TU) -- Client.exe ~0x4c40..0xafa0 (slice: ci_Init 0x6e00 + 88 ClientDE functions)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?ci_Init@@YAXPAVClientDE@@@Z": "0x6e00",
+     "?ci_StartGame@@YAKPAVStartGameRequest@@@Z": "0x7560",
+     "?ci_GetGameMode@@YAKPAH@Z": "0x7580",
+     "?ci_GetLocalClientID@@YAKPAK@Z": "0x75b0",
+     "?ci_IsConnected@@YADXZ": "0x75f0",
+     "?ci_Disconnect@@YAXXZ": "0x7610",
+     "?ci_ShutdownWithMessage@@YAXPADZZ": "0x7640",
+     "?ci_Shutdown@@YAXXZ": "0x7680",
+     "?ci_GetFileList@@YAPAUFileEntry_t@@PAD@Z": "0x7c50",
+     "?ci_ReadConfigFile@@YAKPAD@Z": "0x7d50",
+     "?ci_WriteConfigFile@@YAKPAD@Z": "0x7d70",
+     "?ci_GetAxisOffsets@@YAXPAM@Z": "0x7d90",
+     "?ci_PlayJoystickEffect@@YAXPADMM@Z": "0x7dc0",
+     "?ci_InitMusic@@YADPAD@Z": "0x7df0",
+     "?ci_SetMusicDirectory@@YADPAD@Z": "0x7e10",
+     "?ci_InitInstruments@@YADPAD0@Z": "0x7e40",
+     "?ci_LoadSong@@YADPAD@Z": "0x7e80",
+     "?ci_DestroyAllSongs@@YAXXZ": "0x7ec0",
+     "?ci_PlayBreak@@YADPADK@Z": "0x7ee0",
+     "?ci_StopMusic@@YAXK@Z": "0x7f40",
+     "?ci_PauseMusic@@YADXZ": "0x7f60",
+     "?ci_ResumeMusic@@YADXZ": "0x7f80",
+     "?ci_AddSongToPlayList@@YADPAD0@Z": "0x7fa0",
+     "?ci_DeletePlayList@@YAXPAD@Z": "0x8020",
+     "?ci_PlayList@@YADPAD0DK@Z": "0x8060",
+     "?ci_PlayMotif@@YADPADD@Z": "0x80f0",
+     "?ci_StopMotif@@YAXPAD@Z": "0x8130",
+     "?ci_GetMusicVolume@@YAFXZ": "0x8160",
+     "?ci_SetMusicVolume@@YAXF@Z": "0x8190",
+     "?ci_StartVideo@@YAKPADK@Z": "0x8940",
+     "?ci_StopVideo@@YAKXZ": "0x8960",
+     "?ci_UpdateVideo@@YAKXZ": "0x8970",
+     "?ci_IsVideoPlaying@@YAKXZ": "0x8980",
+     "?ci_FormatString@@YAPAUHSTRING_t@@HZZ": "0x8990",
+     "?ci_CopyString@@YAPAUHSTRING_t@@PAU1@@Z": "0x8a00",
+     "?ci_CreateString@@YAPAUHSTRING_t@@PAD@Z": "0x8a20",
+     "?ci_CompareStrings@@YADPAUHSTRING_t@@0@Z": "0x8a40",
+     "?ci_CompareStringsUpper@@YADPAUHSTRING_t@@0@Z": "0x8a70",
+     "?ci_GetStringData@@YAPADPAUHSTRING_t@@@Z": "0x8aa0",
+     "?ci_GetVarValueFloat@@YAMPAUHCONSOLEVAR_t@@@Z": "0x8ea0",
+     "?ci_GetVarValueString@@YAPADPAUHCONSOLEVAR_t@@@Z": "0x8ec0",
+     "?ci_AddSurfaceEffect@@YAKPAUSurfaceEffectDesc_t@@@Z": "0x9010",
+     "?ci_SetInputState@@YAXD@Z": "0x9030",
+     "?ci_ClearInput@@YAKXZ": "0x9050",
+     "?ci_GetDeviceBindings@@YAPAUDeviceBinding_t@@K@Z": "0x9060",
+     "?ci_FreeDeviceBindings@@YAXPAUDeviceBinding_t@@@Z": "0x9080",
+     "?ci_StartDeviceTrack@@YAKKK@Z": "0x90a0",
+     "?ci_TrackDevice@@YAKPAUDeviceInput_t@@PAK@Z": "0x90f0",
+     "?ci_EndDeviceTrack@@YAKXZ": "0x9130",
+     "?ci_GetDeviceObjects@@YAPAUDeviceObject_t@@K@Z": "0x9170",
+     "?ci_FreeDeviceObjects@@YAXPAUDeviceObject_t@@@Z": "0x9190",
+     "?ci_GetDeviceName@@YAKKPADK@Z": "0x91b0",
+     "?ci_IsDeviceEnabled@@YAKPAD0@Z": "0x91f0",
+     "?ci_EnableDevice@@YAKPAD@Z": "0x9220",
+     "?ci_GetTime@@YAMXZ": "0x9250",
+     "?ci_GetFrameTime@@YAMXZ": "0x9260",
+     "?ci_GetGameTime@@YAMXZ": "0x9270",
+     "?ci_GetGameFrameTime@@YAMXZ": "0x9290",
+     "?ci_CPrint@@YAXPADZZ": "0x92b0",
+     "?ci_IsCommandOn@@YADH@Z": "0x92f0",
+     "?ci_RunConsoleString@@YAXPAD@Z": "0x9330",
+     "?ci_GetClientShell@@YAPAUClientShellDE_t@@XZ": "0x9340",
+     "?ci_GetClientObject@@YAPAVDObject@@XZ": "0x9350",
+     "?ci_GetGlobalLightScale@@YAXPAV?$_CVector@M@@@Z": "0x9370",
+     "?ci_SetObjectPosAndRotation@@YAXPAVDObject@@PAV?$_CVector@M@@PAUDRotation_t@@@Z": "0x97a0",
+     "?ci_GetObjectFlags@@YAKPAVDObject@@@Z": "0x9970",
+     "?ci_SetObjectFlags@@YAXPAVDObject@@K@Z": "0x9980",
+     "?ci_GetObjectUserFlags@@YAKPAVDObject@@PAK@Z": "0x9990",
+     "?ci_SetObjectUserFlags@@YAKPAVDObject@@K@Z": "0x99e0",
+     "?ci_GetObjectClientFlags@@YAKPAVDObject@@@Z": "0x9a70",
+     "?ci_SetObjectClientFlags@@YAXPAVDObject@@K@Z": "0x9a90",
+     "?ci_GetObjectUserData@@YAPAXPAVDObject@@@Z": "0x9ab0",
+     "?ci_SetObjectUserData@@YAXPAVDObject@@PAX@Z": "0x9ac0",
+     "?ci_GetObjectPos@@YAXPAVDObject@@PAV?$_CVector@M@@@Z": "0x9ad0",
+     "?ci_SetObjectPos@@YAXPAVDObject@@PAV?$_CVector@M@@@Z": "0x9b00",
+     "?ci_GetObjectRotation@@YAXPAVDObject@@PAUDRotation_t@@@Z": "0x9b30",
+     "?ci_SetObjectRotation@@YAXPAVDObject@@PAUDRotation_t@@@Z": "0x9b60",
+     "?ci_GetObjectType@@YAKPAVDObject@@@Z": "0x9b90",
+     "?ci_GetCameraFOV@@YAXPAVDObject@@PAM1@Z": "0x9f90",
+     "?ci_GetCameraRect@@YAXPAVDObject@@PADPAH222@Z": "0xa070",
+     "?ci_SetCameraRect@@YAXPAVDObject@@DHHHH@Z": "0xa0e0",
+     "?ci_GetCameraLightAdd@@YADPAVDObject@@PAV?$_CVector@M@@@Z": "0xa130",
+     "?ci_SetCameraLightAdd@@YADPAVDObject@@PAV?$_CVector@M@@@Z": "0xa170",
+     "?ci_GetLightColor@@YAXPAVDObject@@PAM11@Z": "0xaa50",
+     "?ci_SetLightColor@@YAXPAVDObject@@MMM@Z": "0xaa70",
+     "?ci_GetLightRadius@@YAMPAVDObject@@@Z": "0xaab0",
+     "?ci_SetLightRadius@@YAXPAVDObject@@M@Z": "0xaad0",
+     "?ci_GetContainerCode@@YADPAVDObject@@PAG@Z": "0xab10",
+     "?ci_Parse@@YAHPADPAPAD01PAH@Z": "0xaf60"
+    }
+   },
+   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.1; integrated 2026-10-06): base AVP2 src/client/clientde_impl.cpp (ci_Init slot order and the ClientDE function set/order). Client.exe 0x6e00 is ci_Init(ClientDE*) (196 slot stores, ends calling cis_Init 0xb7e0). LT1 deltas: DBOOL/DRESULT types, vsprintf, VEC_COPY/ROT_COPY component copies, ci_SetObjectPos checks m_pCurShell (2-arg slot), one resource module for FormatString, LT1 Smacker video glue, DECommandVar offsets 0x14/0x18; CClientMgr::AppInitMusic returns DBOOL (caller tests al). Layout additions in managers clientmgr_lt1.h / servermgr_lt1.h (CClientShell +0x28/+0x2c/+0x48/+0xa8, CClientMgr +0x124/+0x278/+0xd44/+0xd48/+0xff0/+0xffc/+0x1010/+0x1014/+0x1044, InputMgr table, DObject +0x70/+0x11c). Not yet reconstructed in the TU: sound slice, render/2D glue, particles, polygrid, model animation, Get3DCameraPt, queries. Integration: 89/89 EXACT; DebugOut (Shogo name, shared with serverde_impl.cpp; proposal: dsi_DebugOut); ci_Init stores ci_GetLightColor 0xaa50, which the atlas labels LIBCMT _strftime (engverify reports the label as overridden: the own body is verified there)."
+  },
+  {
    "source": "ClientMgr.cpp",
    "seeded": "managers",
    "original": "ClientMgr.cpp (slice)",
@@ -1796,6 +2138,31 @@
    "seeded_includes": [
     "packet"
    ]
+  },
+  {
+   "source": "clientde_impl_sys.cpp",
+   "seeded": "clientde_impl_sys",
+   "original": "UNKNOWN (clientde_impl_sys.cpp: atlas TU label; sorts between clientde_impl.cpp and ClientMgr.cpp as the link order requires) -- Client.exe ~0xafa0..0xdab0 (slice)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?cis_Init@@YAXPAVClientDE@@@Z": "0xb7e0",
+     "?cis_CreateColor@@YAKMMMD@Z": "0xb9b0",
+     "?cis_SetupColor1@@YAKMMMD@Z": "0xba00",
+     "?cis_SetupColor2@@YAKMMMD@Z": "0xba20",
+     "?cis_UnoptimizeSurface@@YAKPAUHSURFACE_t@@@Z": "0xbe00",
+     "?cis_GetScreenSurface@@YAPAUHSURFACE_t@@XZ": "0xbe70",
+     "?cis_CreateSurface@@YAPAUHSURFACE_t@@KK@Z": "0xbf10",
+     "?cis_GetSurfaceUserData@@YAPAXPAUHSURFACE_t@@@Z": "0xbf30",
+     "?cis_SetSurfaceUserData@@YAXPAUHSURFACE_t@@PAX@Z": "0xbf40",
+     "?cis_GetSurfaceDims@@YAXPAUHSURFACE_t@@PAK1@Z": "0xbf50",
+     "?cis_DrawSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDRect_t@@HH@Z": "0xc940",
+     "?cis_WarpSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@H@Z": "0xcf10"
+    }
+   },
+   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.2; integrated 2026-10-06): base AVP2 src/client/sys/win/winclientde_impl.cpp; LT1 prologue (32-entry 5->8 bit colour table), no CreateSurfaceFromString/alpha slots, CisSurface 0x28 bytes. Globals defined in the TU: g_ColorScale5To8 0x8f700, g_SurfaceBank 0x8f790, g_ScreenSurface 0x8f7b0, g_MaskLookup 0x8f7d8. struct_bank.h from build/src/b2_21/Misc."
   },
   {
    "source": "NetMgr.cpp",
@@ -1945,6 +2312,54 @@
    },
    "not_linked": {},
    "notes": "Own text. Server.dll and Client.exe: all 8 functions EXACT (pc_CompressPacket and helpers; Shogo Linux names)."
+  },
+  {
+   "source": "parse_world_info.cpp",
+   "seeded": "parse_world_info",
+   "original": "parse_world_info.cpp (Jupiter / AVP2 file name; Server.dll link order PacketCompress.cpp < parse_world_info.cpp < ratetracker.cpp)",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Server.dll": {
+     "?ParseAmbientLight@@YAHPADPAV?$_CVector@M@@@Z": "0x1b322"
+    },
+    "Client.exe": {
+     "?ParseAmbientLight@@YAHPADPAV?$_CVector@M@@@Z": "0x43040"
+    }
+   },
+   "notes": "2026-10-06: base Jupiter tools/shared/engine/parse_world_info.cpp (LT1-era tools snapshot); LT1 types (DVector, VEC_INIT/VEC_CLAMP, BOOL result); ParseLightTableRes is not in this TU. Both modules EXACT."
+  },
+  {
+   "source": "ratetracker.cpp",
+   "seeded": "ratetracker",
+   "original": "ratetracker.cpp (Jupiter / AVP2 file name)",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Server.dll": {
+     "??0RateTracker@@QAE@XZ": "0x1b411",
+     "?Update@RateTracker@@QAEXM@Z": "0x1b426",
+     "?Cycle@RateTracker@@QAEXXZ": "0x1b452"
+    },
+    "Client.exe": {
+     "??0RateTracker@@QAE@XZ": "0x443d0",
+     "?Update@RateTracker@@QAEXM@Z": "0x443f0",
+     "?Cycle@RateTracker@@QAEXXZ": "0x44430"
+    }
+   },
+   "not_linked": {
+    "Server.dll": [
+     "?Init@RateTracker@@QAEXM@Z"
+    ],
+    "Client.exe": [
+     "?Init@RateTracker@@QAEXM@Z"
+    ]
+   },
+   "notes": "2026-10-06: Jupiter runtime/shared/src/ratetracker.cpp/.h unchanged (code identical to LT1); RateTracker::Init(float) not linked. The class is also declared (partially) in managers netmgr_lt1.h for the net TUs; same layout."
   },
   {
    "source": "s_client.cpp",

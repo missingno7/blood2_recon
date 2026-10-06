@@ -46,7 +46,7 @@
   "clientmgr_lt1.h": {
    "base": "include/clientmgr.h",
    "base_sha256": "2791cdaf374358b9594d8ad35b7f4c3b0aa43817e94ed6bd677ee93cdbcfd1e1",
-   "sha256": "801026a78045a66f52b064657d88e19df85c000c5fe2fba081865d5953658694"
+   "sha256": "641c2a71b99f462a550a1e87f685734811e0b5fdb02e9eb0a8b587f249749a1d"
   },
   "interlink.cpp": {
    "base": "src/server/interlink.cpp",
@@ -81,7 +81,7 @@
   "servermgr_lt1.h": {
    "base": "include/servermgr.h",
    "base_sha256": "4aa5ee8133e56d13c07156f1c1ad89ef0b3821c023df59c623f028e84e6818ab",
-   "sha256": "7ae31028480cf40fcdddef75902091b7160cb6141bebc9e944731276c0191cba",
+   "sha256": "15e92203888c63b51bb218cd2ff67d6d0bf0c14d03d30ab27cb78ee4500d80f2",
    "extra_bases": {
     "include/s_object.h": "413c7928e8e9388dfa3737382d95e2585926dc81154dafd6342568d27395444e",
     "include/soundtrack.h": "f5f4aaada8a5038f7cfecb0f4ab784b3d36b0cd2a27969a35cb0ba4994222d98",

@@ -1568,7 +1568,8 @@
 "//   Blood II 2.1 code (plain LoadLibrary/FreeLibrary/GetProcAddress, malloc/free, no temp files).\n",
 "// Targets (Blood II 2.1 Server.dll): bm_BindModule 0x13ab, bm_UnbindModule 0x13da,\n",
 "//   bm_SetInstanceHandle 0x13f6 (name also recovered from its own error string),\n",
-"//   bm_GetFunctionPointer 0x144c. Identical bodies back to Blood II 1.0 / SDK 24.2a.\n",
+"//   bm_GetFunctionPointer 0x144c. Identical bodies back to Blood II 1.0 / SDK 24.2a.\r\n",
+"//   Client.exe also links bm_GetInstanceHandle (0x1590, proposed by the Jupiter legacy seed pass).\n",
 "// Ours: comments, local variable names, whether the original spelled malloc/free directly or through\n",
 "//   an allocation macro (codegen is identical either way).\n",
 "\n"
@@ -1691,6 +1692,42 @@
 "copy",
 76,
 79
+],
+[
+"text",
+[
+"// Client.exe only (0x1590; not linked in Server.dll). The LT1 code reports the error under the name\r\n",
+"// bm_SetInstanceHandle (copy-paste in the original, kept by AVP2/Talon; Jupiter's runtime and tools copies\r\n",
+"// print bm_GetInstanceHandle).\r\n",
+"DRESULT bm_GetInstanceHandle(CBindModuleType *hModule, void **pHandle)\r\n"
+]
+],
+[
+"copy",
+81,
+87
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, bm_SetInstanceHandle, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+88,
+91
+],
+[
+"text",
+[
+"\treturn DE_OK;\r\n"
+]
+],
+[
+"copy",
+92,
+94
 ],
 [
 "text",
@@ -2387,6 +2424,593 @@
 "}\r\n",
 "#endif\r\n"
 ]
+]
+],
+"lmessage.cpp": [
+[
+"text",
+[
+"// lmessage.cpp -- LMessageImpl, the engine's LMessage implementation embedded in every CPacket.\r\n",
+"// Blood II 2.1 Server.dll 0x12a5b..0x13047 (the whole TU; vtable 0x426a0), between the lasm and\r\n",
+"// LocalDriver.cpp TUs in link order.\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\r\n",
+"// Seeded unit (recon/seeded/engine_avp2): AVP2-Reconstructed src/shared/lmessage.cpp (Talon's ILTMessage\r\n",
+"//   implementation; file name from there) -- method set and most bodies; the vtable order is the\r\n",
+"//   released AppHeaders lmessage.h (LT1).\r\n",
+"// LT1 vs the seed: the methods call the packet directly (ReadType / WriteType / ReadRaw / WriteRaw /\r\n",
+"//   ReadString / WriteString of CPacket, not the LMessage helpers); after every read an out-of-line\r\n",
+"//   auto-reset check taking the message (CheckAutoReset, name OURS) resets the read position at the end of\r\n",
+"//   a message unless the packet's flag bit 0 (saving, slmessagehelper.cpp) is set; ReadStringFL copies the\r\n",
+"//   packet's string (strncpy) and reports errors as \"LMessage::ReadStringFL\"; ReadHStringFL creates the\r\n",
+"//   string from the packet data in place; ReadMessageFL builds the copy through SmartPointer<CPacket>;\r\n",
+"//   WriteHString / WriteMessage write through the packet; object references, the world and string\r\n",
+"//   resources come from the LMessageHelper at +0x04 (lmessagehelper.h).\r\n",
+"// Names: class and methods (Shogo Linux ReadStringFL__12LMessageImplPcUl; released lmessage.h);\r\n",
+"//   ReadStringPointer (the non-virtual string reader CSBase::ReadFromMessageString calls, 0x12a5b) OURS\r\n",
+"//   as in CSBase.cpp; ic_ReadCompressVector / ic_ReadCompressWorldPosition: Shogo Linux names\r\n",
+"//   (impl_common.h lists them as not located before this TU).\r\n",
+"// Ours: the edits and comments.\r\n",
+"#define __LMESSAGE_IMPL__        // packet.h: declares the non-virtual ReadStringPointer for this TU\r\n"
+]
+],
+[
+"copy",
+5,
+6
+],
+[
+"text",
+[
+"#include <stdarg.h>\r\n"
+]
+],
+[
+"copy",
+6,
+9
+],
+[
+"text",
+[
+"#include \"lmessagehelper.h\"\r\n"
+]
+],
+[
+"copy",
+9,
+14
+],
+[
+"text",
+[
+"void\tic_ReadCompressVector(CPacket *pPacket, DVector *pVec);\t\t\t\t\t\t\t\t// Server.dll 0xfd04 (S)\r\n",
+"void\tic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pVec, struct MainWorld_t *pWorld);\t// 0xfea7 (S)\r\n",
+"\r\n",
+"// Reading past the end of a message resets it so it can be read again (not while saving / loading).\r\n",
+"inline void CheckAutoReset(LMessageImpl *pMsg)\r\n"
+]
+],
+[
+"copy",
+18,
+19
+],
+[
+"text",
+[
+"\tCPacket *pPacket = pMsg->m_pPacket;\r\n",
+"\r\n",
+"\tif((int)(pPacket->m_DataLen - pPacket->m_ReadWritePos) <= 0 && !(pPacket->m_ErrorFlags & 1))\r\n",
+"\t\tpPacket->m_ReadWritePos = 1;\r\n"
+]
+],
+[
+"copy",
+20,
+22
+],
+[
+"copy",
+26,
+27
+],
+[
+"text",
+[
+"char* LMessageImpl::ReadStringPointer()\r\n"
+]
+],
+[
+"copy",
+30,
+31
+],
+[
+"text",
+[
+"\treturn m_pPacket->ReadString();\r\n"
+]
+],
+[
+"copy",
+32,
+34
+],
+[
+"text",
+[
+"DRESULT LMessageImpl::Release()\r\n"
+]
+],
+[
+"copy",
+36,
+37
+],
+[
+"text",
+[
+"\tm_pPacket->Release();\r\n"
+]
+],
+[
+"copy",
+65,
+68
+],
+[
+"text",
+[
+"DRESULT LMessageImpl::ReadByteFL(DBYTE &val)\r\n"
+]
+],
+[
+"copy",
+71,
+72
+],
+[
+"text",
+[
+"\tval = m_pPacket->ReadType((DBYTE)0);\r\n",
+"\tCheckAutoReset(this);\r\n"
+]
+],
+[
+"copy",
+76,
+79
+],
+[
+"text",
+[
+"DRESULT LMessageImpl::ReadWordFL(D_WORD &val)\r\n"
+]
+],
+[
+"copy",
+81,
+82
+],
+[
+"text",
+[
+"\tval = m_pPacket->ReadType((D_WORD)0);\r\n",
+"\tCheckAutoReset(this);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n"
+]
+],
+[
+"copy",
+85,
+86
+],
+[
+"text",
+[
+"DRESULT LMessageImpl::ReadDWordFL(DDWORD &val)\r\n",
+"{\r\n",
+"\tval = m_pPacket->ReadType((DDWORD)0);\r\n",
+"\tCheckAutoReset(this);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n"
+]
+],
+[
+"copy",
+87,
+88
+],
+[
+"text",
+[
+"DRESULT LMessageImpl::ReadFloatFL(float &val)\r\n",
+"{\r\n",
+"\tval = m_pPacket->ReadType((float)0);\r\n",
+"\tCheckAutoReset(this);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::ReadStringFL(char *pData, DDWORD maxBytes)\r\n",
+"{\r\n",
+"\tchar *pStr;\r\n",
+"\r\n",
+"\tif(pData && maxBytes > 0)\r\n",
+"\t{\r\n",
+"\t\tpData[0] = 0;\r\n",
+"\t\tpStr = m_pPacket->ReadString();\r\n",
+"\t\tif(pStr)\r\n",
+"\t\t{\r\n",
+"\t\t\tstrncpy(pData, pStr, maxBytes);\r\n",
+"\t\t\tpData[maxBytes-1] = 0;\r\n",
+"\t\t}\r\n",
+"\r\n",
+"\t\tCheckAutoReset(this);\r\n",
+"\t\treturn LT_OK;\r\n",
+"\t}\r\n",
+"\r\n",
+"\tRETURN_ERROR(2, LMessage::ReadStringFL, DE_INVALIDPARAMS);\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::ReadHStringFL(HSTRING &hString)\r\n",
+"{\r\n",
+"\tD_WORD len;\r\n",
+"\r\n",
+"\thString = NULL;\r\n",
+"\r\n",
+"\tlen = m_pPacket->ReadType((D_WORD)0);\r\n"
+]
+],
+[
+"copy",
+91,
+95
+],
+[
+"text",
+[
+"\t\t\thString = str_CreateString((DBYTE*)g_EmptyString);\r\n"
+]
+],
+[
+"copy",
+96,
+99
+],
+[
+"text",
+[
+"\t\t\tCPacket *pPacket = m_pPacket;\t// [STRICT] add ecx, [array]\r\n",
+"\t\t\thString = str_CreateString(&pPacket->m_Data[pPacket->m_ReadWritePos]);\r\n",
+"\t\t\tm_pPacket->m_ReadWritePos += len;\r\n"
+]
+],
+[
+"copy",
+102,
+103
+],
+[
+"copy",
+107,
+109
+],
+[
+"text",
+[
+"\tCheckAutoReset(this);\r\n",
+"\treturn LT_OK;\r\n"
+]
+],
+[
+"copy",
+116,
+118
+],
+[
+"text",
+[
+"DRESULT LMessageImpl::ReadRawFL(void *pData, DDWORD len)\r\n",
+"{\r\n",
+"\tm_pPacket->ReadRaw(pData, (D_WORD)len);\r\n",
+"\tCheckAutoReset(this);\r\n",
+"\treturn LT_OK;\r\n"
+]
+],
+[
+"copy",
+119,
+120
+],
+[
+"text",
+[
+"\r\n",
+"DRESULT LMessageImpl::ReadObjectFL(HOBJECT &hObj)\r\n",
+"{\r\n",
+"\tDRESULT dResult;\r\n",
+"\r\n",
+"\tdResult = GetHelper()->ReadObjectFL(this, hObj);\r\n",
+"\tif(dResult == LT_OK)\r\n",
+"\t\tCheckAutoReset(this);\r\n",
+"\r\n",
+"\treturn dResult;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::ReadVectorFL(DVector &vec)\r\n",
+"{\r\n",
+"\tvec.x = m_pPacket->ReadType((float)0);\r\n",
+"\tvec.y = m_pPacket->ReadType((float)0);\r\n",
+"\tvec.z = m_pPacket->ReadType((float)0);\r\n",
+"\tCheckAutoReset(this);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::ReadCompVectorFL(DVector &vec)\r\n",
+"{\r\n",
+"\tic_ReadCompressVector(m_pPacket, &vec);\r\n",
+"\tCheckAutoReset(this);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::ReadCompPosFL(DVector &vec)\r\n",
+"{\r\n",
+"\tstruct MainWorld_t *pWorld;\r\n",
+"\r\n",
+"\tGetHelper()->GetWorld(pWorld);\r\n",
+"\tic_ReadCompressWorldPosition(m_pPacket, &vec, pWorld);\r\n",
+"\tCheckAutoReset(this);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::ReadRotationFL(DRotation &rot)\r\n",
+"{\r\n",
+"\trot.m_Vec.x = m_pPacket->ReadType((float)0);\r\n",
+"\trot.m_Vec.y = m_pPacket->ReadType((float)0);\r\n",
+"\trot.m_Vec.z = m_pPacket->ReadType((float)0);\r\n",
+"\trot.m_Spin = m_pPacket->ReadType((float)0);\r\n",
+"\tCheckAutoReset(this);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::ReadCompRotationFL(DRotation &rot)\r\n",
+"{\r\n",
+"\tic_ReadCompressRotation(m_pPacket, &rot);\r\n",
+"\tCheckAutoReset(this);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::ReadMessageFL(LMessage* &pMsg)\r\n",
+"{\r\n",
+"\tSmartPointer<CPacket> pPacket;\r\n",
+"\tD_WORD len;\r\n",
+"\tDBYTE theByte;\r\n",
+"\r\n",
+"\tpPacket = packet_Get();\r\n"
+]
+],
+[
+"copy",
+254,
+256
+],
+[
+"text",
+[
+"\tlen = m_pPacket->ReadType((D_WORD)0);\r\n",
+"\tif(len == 0xFFFF)\r\n",
+"\t{\r\n",
+"\t\tpMsg = NULL;\r\n",
+"\t\treturn LT_OK;\r\n",
+"\t}\r\n",
+"\r\n",
+"\twhile(len--)\r\n",
+"\t{\r\n",
+"\t\tCPacket *pDest = pPacket;\t// [STRICT] the smart pointer is converted before the read, every byte\r\n",
+"\t\ttheByte = m_pPacket->ReadType((DBYTE)0);\r\n",
+"\t\tpDest->WriteType(theByte);\r\n",
+"\t}\r\n",
+"\r\n",
+"\tpPacket->AddRef();\r\n",
+"\tpPacket->m_ReadWritePos = 1;\r\n",
+"\tCheckAutoReset(this);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteByte(DBYTE val)\r\n",
+"{\r\n",
+"\tm_pPacket->WriteType(val);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteWord(D_WORD val)\r\n",
+"{\r\n",
+"\tm_pPacket->WriteType(val);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteDWord(DDWORD val)\r\n",
+"{\r\n",
+"\tm_pPacket->WriteType(val);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteFloat(float val)\r\n",
+"{\r\n",
+"\tm_pPacket->WriteType(val);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteString(char *pData)\r\n",
+"{\r\n",
+"\tm_pPacket->WriteString(pData);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteRaw(void *pData, DDWORD len)\r\n",
+"{\r\n",
+"\tm_pPacket->WriteRaw(pData, (D_WORD)len);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteObject(HOBJECT hObj)\r\n",
+"{\r\n",
+"\treturn GetHelper()->WriteObject(this, hObj);\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteVector(DVector &vec)\r\n",
+"{\r\n",
+"\tm_pPacket->WriteType(vec.x);\r\n",
+"\tm_pPacket->WriteType(vec.y);\r\n",
+"\tm_pPacket->WriteType(vec.z);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteCompVector(DVector &vec)\r\n",
+"{\r\n",
+"\tic_WriteCompressVector(m_pPacket, &vec);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteCompPos(DVector &vec)\r\n",
+"{\r\n",
+"\tstruct MainWorld_t *pWorld;\r\n",
+"\r\n",
+"\tGetHelper()->GetWorld(pWorld);\r\n",
+"\tic_WriteCompressWorldPosition(m_pPacket, &vec, pWorld);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteRotation(DRotation &rot)\r\n",
+"{\r\n",
+"\tm_pPacket->WriteType(rot.m_Vec.x);\r\n",
+"\tm_pPacket->WriteType(rot.m_Vec.y);\r\n",
+"\tm_pPacket->WriteType(rot.m_Vec.z);\r\n",
+"\tm_pPacket->WriteType(rot.m_Spin);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteCompRotation(DRotation &rot)\r\n",
+"{\r\n",
+"\tic_WriteCompressRotation(m_pPacket, &rot);\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteMessage(LMessage &msg)\r\n",
+"{\r\n",
+"\tLMessageImpl *pMsg;\r\n",
+"\tCPacket *pPacket;\r\n"
+]
+],
+[
+"copy",
+381,
+384
+],
+[
+"text",
+[
+"\tif(!pMsg)\r\n",
+"\t{\r\n",
+"\t\tm_pPacket->WriteType((D_WORD)0xFFFF);\r\n",
+"\t\treturn LT_OK;\r\n",
+"\t}\r\n",
+"\r\n",
+"\tpPacket = pMsg->m_pPacket;\r\n",
+"\tm_pPacket->WriteType((D_WORD)(pPacket->m_DataLen - 1));\r\n",
+"\tfor(i=0; i < pPacket->m_DataLen - 1; i++)\r\n",
+"\t{\r\n",
+"\t\tm_pPacket->WriteType(pPacket->m_Data[i+1]);\r\n"
+]
+],
+[
+"copy",
+120,
+125
+],
+[
+"text",
+[
+"DRESULT LMessageImpl::ResetPos()\r\n"
+]
+],
+[
+"copy",
+127,
+128
+],
+[
+"text",
+[
+"\tm_pPacket->m_ReadWritePos = 1;\r\n"
+]
+],
+[
+"copy",
+151,
+154
+],
+[
+"text",
+[
+"DRESULT LMessageImpl::GetStatus(DDWORD &flags)\r\n"
+]
+],
+[
+"copy",
+484,
+495
+],
+[
+"text",
+[
+"\r\n",
+"DRESULT LMessageImpl::WriteHString(HSTRING hString)\r\n",
+"{\r\n",
+"\tint nBytes;\r\n",
+"\tDBYTE *pBytes;\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+405,
+408
+],
+[
+"text",
+[
+"\t\tm_pPacket->WriteType((D_WORD)nBytes);\r\n",
+"\t\tm_pPacket->WriteRaw(pBytes, (D_WORD)nBytes);\r\n",
+"\t}\r\n",
+"\telse\r\n",
+"\t{\r\n",
+"\t\tm_pPacket->WriteType((D_WORD)0xFFFF);\r\n",
+"\t}\r\n",
+"\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LMessageImpl::WriteHStringFormatted(int messageCode, ...)\r\n"
+]
+],
+[
+"copy",
+421,
+428
+],
+[
+"text",
+[
+"DRESULT LMessageImpl::WriteHStringArgList(int messageCode, va_list *pList)\r\n"
+]
+],
+[
+"copy",
+430,
+433
 ]
 ],
 "serverde_impl.cpp": [

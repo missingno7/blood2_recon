@@ -474,3 +474,111 @@ seed trees (protocol #defines, one-line forwarding bodies; longest consecutive r
 (base src/server/serverde_impl.cpp, extra bases src/client/clientde_impl.cpp, include/serverde_impl.h):
 1,074 lines are copy ranges, our inserted text keeps 28 scattered single lines that also occur in some
 seed tree (Jupiter defines/declarations). Strict results unchanged (Server 89,444 B, Client 91,966 B).
+
+## 2026-10-06 integration pass: lineage-mining + Jupiter-legacy proposals, parse_world_info, ratetracker, lmessage
+
+Strict totals (scripts/build_engine.py -> engverify; function sizes as engverify counts them):
+
+| module | before (HEAD cbcd301) | after |
+|---|---|---|
+| Server.dll | 988 functions / 89,444 B | 1,053 / 93,412 B (+65 / +3,968) |
+| Client.exe | 841 functions / 91,966 B | 1,020 / 109,278 B (+179 / +17,312) |
+
+No function that was EXACT_MATCH before is lost in either module (per-function comparison against the saved
+HEAD status). Proposals came from docs/seed_pass/lineage_mining.md (build/candidates/clientde_impl,
+clientde_impl_sys, impl_common) and docs/seed_pass/jupiter_legacy.md (build/candidates/legacy_*); they were
+rebased onto the phase-3 state (units recreated with materialize_seeded.py --recreate from merged candidate
+directories; manifest fragments merged by hand).
+
+| TU (unit) | Server.dll | Client.exe | notes |
+|---|---|---|---|
+| bindmgr.cpp (engine_avp2) | 4/4 (GetInstanceHandle NOT_LINKED) | 5/5 (+bm_GetInstanceHandle 0x1590) | AVP2 text, LT1 error name bm_SetInstanceHandle |
+| dutil.cpp (new unit dutil, Jupiter toport) | -- | 1/1 du_UpperStrcmp 0x22a50 (du_strupr NOT_LINKED) | |
+| load_pcx.cpp (new unit load_pcx, Jupiter toport) | -- | 2/2 pcx_Create 0x353c0, pcx_Destroy 0x35550 | |
+| dsys_interface.cpp (engine_jupiter: client branch + new dsys_interface.h) | 10/10 (unchanged) | 36/36 | see shell binding below |
+| clientde_impl_sys.cpp (new unit, AVP2 winclientde_impl.cpp) | -- | 12/12 incl. cis_Init 0xb7e0 | |
+| impl_common.cpp (new unit, Jupiter mathlt_impl.cpp) | 13/13 + 4 header COMDATs (quat_ConvertFromMatrix 0xf670, quat_Slerp 0xf939, quat_GetVectors 0xeb82, Mat_GetBasisVectors 0xf5c3) | 9/13 | quat_ConvertToMatrix copy IGNORED (kept copy 0x8532 is another TU's) |
+| clientde_impl.cpp (new unit, AVP2 clientde_impl.cpp) | -- | 89/89 incl. ci_Init 0x6e00 | DebugOut renamed, library-label override (below) |
+| parse_world_info.cpp (new unit, Jupiter tools/shared/engine) | 1/1 ParseAmbientLight 0x1b322 | 1/1 0x43040 | |
+| ratetracker.cpp (new unit, Jupiter runtime) | 3/3 0x1b411 / 0x1b426 / 0x1b452 | 3/3 0x443d0 / 0x443f0 / 0x44430 | Init(float) NOT_LINKED in both |
+| lmessage.cpp (engine_avp2, AVP2 src/shared/lmessage.cpp) | 35/35 + 9 packet COMDATs; vtable 0x426a0 33/33 verified | 25/36 (22 of 33 vtable slots verified) | residues below |
+| server_interface.cpp (now unit server_interface) | 33/33 unchanged | -- | licence hygiene only |
+
+Header merges and layouts:
+- managers clientmgr_lt1.h = both strands merged: CClientMgr m_pClientDE +0x4, m_hClientResourceModule +0x124
+  (CBindModuleType*; dsi_InitClientShellDE and ci_FormatString), m_hShellModule +0x128, m_GlobalLightScale
+  +0x278, m_FrameTime / m_CurTime +0xd44 / +0xd48, m_AxisOffsets +0xff0, m_InputMgr +0xffc, m_bInputState
+  +0x1010, m_bTrackingInputDevices +0x1014, m_hFileMgr +0x1044 (struct ClientFileMgr_t*); InputMgr function
+  table (0x00..0x54); CClientShell +0x28 / +0x2c game times, +0x48 client ID, +0xa8 shell mode,
+  GetClientObject (0x5ce20); CClientMgr::ClearInput (0xf160), StartShell (0xe4c0), AppInitMusic returning
+  DBOOL (0xea90; caller tests al); dsi_DoErrorMessage returns DRESULT. No existing offset moved.
+- managers servermgr_lt1.h: DObject m_pUserData +0x70, m_ClientFlags +0x11c (next to phase 3's
+  m_WTFrameCode +0x6c). Neither header change cost a match in any TU.
+- impl_common.h: ic_GetModelNodeTransform DBOOL, ic_InterpolateRotation DRESULT, ic_UpperStrcmp DBOOL (the
+  released client_de.h / server_de.h slot types; ic_FindModelNode stays BOOL from phase 3 -- it is not a
+  slot function). serverde_impl.cpp keeps its (now identity) casts on these three table assignments:
+  removing them changes its TU context and costs Server si_AnyPointsOnBackside / si_AnyPointsOnFrontside
+  (2 and 4 bytes of operand order) -- another instance of the declaration-count effect.
+- packet.h (packet unit): LMessageImpl declares the non-virtual ReadStringPointer (0x12a5b; CSBase calls it)
+  only under #ifdef __LMESSAGE_IMPL__, defined by lmessage.cpp: the other TUs keep their declaration context.
+- Shell binding: shellbind.cpp is one TU for both shells; dsys_interface.cpp's client branch now calls the
+  phase-3 names sb_UnloadShellModule / sb_GetShellFunctions (server-typed declaration, client create/delete
+  function pointers cast) -- the proposal's own sb_UnloadModule / client-typed declaration made the
+  bindings non-bijective (dsi_InitClientShellDE CODEGEN_EQUIVALENT).
+- DebugOut: clientde_impl's ci_Init table and serverde_impl's both store the same function (Client.exe);
+  the proposal's dsi_DebugOut was renamed to the Shogo name DebugOut used by serverde_impl.cpp.
+- LMessageImpl (LT1): vtable, LMessageHelper* +0x04 (object references, world, string resources; slots
+  ReadObjectFL / WriteObject / WriteHStringArgList / GetWorld), CPacket* +0x08. Methods call the packet
+  directly; after reads an out-of-line inline CheckAutoReset(LMessageImpl*) (Server 0x12a8e; Client
+  inlines it) resets the read position at the end unless packet flag bit 0 (saving) is set. Read/Write of
+  compressed vectors / positions / rotations go to ic_Read/WriteCompressVector (0xfd04 / 0xfb89),
+  ic_Read/WriteCompressWorldPosition (0xfea7 / 0xfe80) and ic_Read/WriteCompressRotation (0x101cd /
+  0x101aa) with the world from the helper.
+
+Verifier change (scripts/engverify.py, reported by build_engine.py): a relocation whose target the atlas
+labels as library code no longer fails when the referenced symbol is itself a function of the verified
+objects located raw-equal at that very address; the reference then enters the normal bijection and the
+override is listed ('atlas_label_overridden'). Only case: ci_Init's store of ci_GetLightColor at Client.exe
+0xaa50, which analysis/engine_functions.json labels LIBCMT _strftime (library-matcher false positive; the
+same entry also carries the AppHeaders slot name ClientDE::GetLightColor). Nothing else changes: other
+library mismatches still fail, and the overriding symbol's own body must be located at the target.
+
+Residues (diagnosis):
+- Client.exe impl_common.cpp: ic_SetupRotationFromMatrix (2 bytes), ic_InterpolateRotation (16),
+  ic_EulerRotateX (87), ic_EulerRotateY (67): commutative x87 operand order / stack slots inside the inlined
+  quaternion code (TU context). Including impl_common.h in the TU makes it worse (8 of 13); the TU slice
+  lacks the functions before 0xf899 (ic_FindModelNode .. ic_GetModelNodeTransform) and ic_SetupEuler /
+  ic_RotateAroundAxis (need the DMatrix rotation helpers 0x10cd6 / 0x10edb / 0x10dc4).
+- Client.exe lmessage.cpp: 10 functions with 3-4 bytes of [base+index] operand order inside the inlined
+  CPacket::ReadType / WriteType / CMoArray code (ReadByteFL, ReadWordFL, ReadObjectFL, ReadVectorFL,
+  ReadCompVectorFL, ReadCompPosFL, WriteByte, WriteWord, WriteDWord, WriteFloat). Count-sensitive: e.g.
+  27/30/42/45 extra declarations at the file top make WriteDWord EXACT while other functions flip; no
+  padding was added (no evidence for the real header set). ReadMessageFL: see the WriteType study.
+- Server.dll lmessage.cpp: ReadMessageFL needs the smart pointer converted inside the loop before the read
+  (`CPacket *pDest = pPacket;`), ReadHStringFL a local packet pointer -- both [STRICT], both written as such.
+
+/O2 CPacket::ReadType / WriteType inlining study (Client.exe):
+- Facts: Client.exe keeps out-of-line copies of ReadType<D_WORD> (0x234d0, 10 call sites), ReadType<DBYTE>
+  (0x2c300, 21), WriteType<DBYTE> (0x1820, 50) and more; most callers are client-side packet handlers
+  (0x59xxx..0x5cxxx), 0x40a50, and LMessageImpl::ReadMessageFL. Within lmessage.cpp the image inlines
+  ReadType / WriteType in every reader / writer (EXACT here: ReadDWordFL, ReadFloatFL, ReadHStringFL,
+  ReadRotationFL, WriteVector, WriteRotation, WriteMessage with three inlined WriteTypes, WriteHString),
+  which proves the packet.h template bodies; but ReadMessageFL calls all three out of line while it inlines
+  SmartPointer::operator=, the temporaries' destructors and CheckAutoReset.
+- Our compile of ReadMessageFL inlines all of them, and that does not change with: the rest of the TU
+  removed or present, a goto / do-while loop form, no CheckAutoReset, a raw CPacket* instead of the smart
+  pointer, /Ob2, /Ox, /Og /Oi /Ot /Oy /Ob1 spelled out (/Os stops ReadType inlining everywhere, so the TU is
+  not /Os). `#pragma inline_depth(0)` gives the image's size but also stops the operator= / CheckAutoReset
+  inlining the image has. So it is not TU context and not the flags: the original function differs in a
+  way that withholds exactly the packet templates (consistent with the phase-3 observation that
+  si_SetObjectFilenames inlines only its last WriteType). Open; AVP2-Reconstructed met the same pattern in
+  Talon and forced it with a pointer-to-member call (not adopted here: no evidence it is the source form).
+
+Also: Server.dll 0x28964 / 0x28974 (ObjectBank<SObjData>::Allocate, SObjData scalar deleting destructor),
+listed as next targets in the phase-3 section, were already EXACT at HEAD (ServerMgr.cpp).
+
+Licence hygiene: `python scripts/seedtext_audit.py recon/engine` -- no file with 10 or more verbatim seed
+lines (maximum classbind.h 9/12); server_interface.cpp (11/125 at HEAD) moved into the server_interface
+seeded unit (Jupiter runtime/kernel/src/server_interface.cpp base; object unchanged). New units' own text:
+materialize_seeded reported no verbatim base lines; the inserted text keeps scattered one-line
+declarations / idioms that also occur in other seed trees (as in the existing units).

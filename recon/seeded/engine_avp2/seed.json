@@ -16,7 +16,7 @@
   "bindmgr.cpp": {
    "base": "src/kernel/sys/win/bindmgr.cpp",
    "base_sha256": "9cc57afa67c59d820338dbbf84f3cb0ea5a97f62cf04c32356f880be7cb31e54",
-   "sha256": "64ac90d3f68afec1be02b6434692d0d369565345e2fd204b4634897efc41423b"
+   "sha256": "e39781e4710fa1623183702153b7de2762ca1ee13802722da84b14dd55663f46"
   },
   "conparse.cpp": {
    "base": "src/shared/conparse.cpp",
@@ -32,6 +32,11 @@
    "base": "src/kernel/mem/sys/win/de_memory.cpp",
    "base_sha256": "773c8312ca188b746e3611c7a3407108957e0a3a48c48ad2fc84cf3e1a6b6a60",
    "sha256": "3f42ee7d6bc364eef751ca180bd475aa1962a2d1ad45db59ab4dd17137720d9e"
+  },
+  "lmessage.cpp": {
+   "base": "src/shared/lmessage.cpp",
+   "base_sha256": "1c54c3b17020e7be46008ef7e6669da1c5f35d3768ea92f8b30d54bbefda807f",
+   "sha256": "562624e5ac08dd08fc45ef4323909c6cbb84264a7e4b97fca604f79ccbb067b9"
   },
   "serverde_impl.cpp": {
    "base": "src/server/serverde_impl.cpp",

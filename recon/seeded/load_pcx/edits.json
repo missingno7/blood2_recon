@@ -1,0 +1,359 @@
+{
+"load_pcx.cpp": [
+[
+"text",
+[
+"// load_pcx.cpp -- PCX loading for the client (console background \"console.pcx\", con_LoadBackground).\n",
+"//\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project; NOT original Monolith source.\n",
+"// Seeded unit (proposed, Jupiter legacy seed pass docs/seed_pass/jupiter_legacy.md): Jupiter\n",
+"//   runtime/kernel/toport/src/load_pcx.cpp (statement shapes of the header read, palette read and RLE\n",
+"//   loop). Of the Jupiter-family copies it is the closest to Blood II (deltaclass pcx_Create2 vs\n",
+"//   Client.exe 0x353c0: toport 0.61, tools/shared/engine 0.46, runtime 0.43 event ratio).\n",
+"// Back-evolved to 2.1 (binary-guided, Client.exe 0x353c0 / 0x35550, between the lasm/lithtech TUs and\n",
+"//   LocalDriver.cpp in link order): one dalloc'd block instead of new + CMoArray; 8-bit palettized only\n",
+"//   (no PFormat, no 24-bit planes, no TGA loader); the palette is copied as read; pcx_Destroy dfree's.\n",
+"// Names: pcx_Create / pcx_Destroy / LoadedBitmap / REZ_PCXHDR (seed); the image has no symbols here.\n",
+"// Ours: the edits and comments.\n"
+]
+],
+[
+"copy",
+0,
+9
+],
+[
+"text",
+[
+"LoadedBitmap* pcx_Create(DStream *pStream)\n"
+]
+],
+[
+"copy",
+43,
+45
+],
+[
+"text",
+[
+"\tLoadedBitmap *pBitmap;\n",
+"\tDBYTE *pDestBuffer, *pDestPos;\n"
+]
+],
+[
+"copy",
+46,
+49
+],
+[
+"text",
+[
+"\tunsigned long curPos;\n"
+]
+],
+[
+"copy",
+54,
+55
+],
+[
+"copy",
+57,
+60
+],
+[
+"text",
+[
+"\tif(pcxHdr.bitsPerPixel != 8 || pcxHdr.planes != 1)\n"
+]
+],
+[
+"copy",
+61,
+62
+],
+[
+"text",
+[
+"\t\treturn NULL;\n"
+]
+],
+[
+"copy",
+63,
+64
+],
+[
+"copy",
+83,
+88
+],
+[
+"text",
+[
+"\tpBitmap = (LoadedBitmap*)dalloc(sizeof(LoadedBitmap) - 1 + width*height);\n"
+]
+],
+[
+"copy",
+95,
+97
+],
+[
+"text",
+[
+"\tpBitmap->m_Pitch = width;\n"
+]
+],
+[
+"copy",
+99,
+103
+],
+[
+"text",
+[
+"\tpStream->Read(pBitmap->m_Palette, sizeof(pBitmap->m_Palette));\n"
+]
+],
+[
+"copy",
+104,
+105
+],
+[
+"copy",
+113,
+116
+],
+[
+"text",
+[
+"\tpDestBuffer = pBitmap->m_Data;\n"
+]
+],
+[
+"copy",
+117,
+121
+],
+[
+"text",
+[
+"\t\t\tpDestPos = &pDestBuffer[y*pBitmap->m_Pitch];\n"
+]
+],
+[
+"copy",
+123,
+124
+],
+[
+"text",
+[
+"\t\t\tbytesLeft = pcxHdr.bytesPerLine;\n"
+]
+],
+[
+"copy",
+127,
+137
+],
+[
+"text",
+[
+"\n"
+]
+],
+[
+"copy",
+152,
+153
+],
+[
+"text",
+[
+"\t\t\t\t\t\t*pDestPos++ = temp;\n",
+"\n",
+"\t\t\t\t\tbytesLeft -= nInSpan;\n"
+]
+],
+[
+"copy",
+137,
+140
+],
+[
+"text",
+[
+"\t\t\t\t\t*pDestPos++ = temp;\n"
+]
+],
+[
+"copy",
+160,
+161
+],
+[
+"copy",
+191,
+198
+],
+[
+"text",
+[
+"\t\tdfree(pBitmap);\n",
+"\t\treturn NULL;\n"
+]
+],
+[
+"copy",
+200,
+202
+],
+[
+"text",
+[
+"\treturn pBitmap;\n"
+]
+],
+[
+"copy",
+241,
+246
+],
+[
+"text",
+[
+"\tif(pBitmap)\n",
+"\t\tdfree(pBitmap);\n"
+]
+],
+[
+"copy",
+247,
+248
+]
+],
+"load_pcx.h": [
+[
+"text",
+[
+"// load_pcx.h -- PCX loading (LT1 form: one-block LoadedBitmap, 8-bit palettized only).\n",
+"//\n",
+"// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.\n",
+"// Seed: Jupiter runtime/kernel/toport/src/load_pcx.h (port template; its comment \"LoadedBitmaps are just\n",
+"//   malloc()'d into one big block of memory\" describes the LT1 layout that Blood II still has).\n",
+"// Verified (Blood II 2.1 Client.exe /O2, pcx_Create 0x353c0): REZ_PCXHDR = 0x80 bytes (bitsPerPixel +3,\n",
+"//   x0..y1 +4..+0xb, planes +0x41, bytesPerLine +0x42); LoadedBitmap = {width, height, pitch, palette[768],\n",
+"//   data} allocated as sizeof(LoadedBitmap)-1 + width*height bytes (0x30f + w*h).\n",
+"// Ours: the LT1 LoadedBitmap, types, comments.\n"
+]
+],
+[
+"copy",
+2,
+7
+],
+[
+"text",
+[
+"\t#include \"dstream.h\"\n"
+]
+],
+[
+"copy",
+10,
+15
+],
+[
+"text",
+[
+"\t\tDBYTE r, g, b;\n"
+]
+],
+[
+"copy",
+16,
+20
+],
+[
+"text",
+[
+"\t\tchar \t\t\tmanufacturer;\n",
+"\t\tchar\t\t\tversion;\n",
+"\t\tchar \t\t\tencoding;\n",
+"\t\tchar\t\t\tbitsPerPixel;\n",
+"\t\tshort \t\t\tx0, y0, x1, y1;\n",
+"\t\tshort\t\t\txDPI, yDPI;\n"
+]
+],
+[
+"copy",
+26,
+27
+],
+[
+"text",
+[
+"\t\tchar\t\t \treserved;\n",
+"\t\tchar\t\t\tplanes;\n",
+"\t\tshort \t\t\tbytesPerLine;\n",
+"\t\tshort\t\t\tpaletteInfo;\n",
+"\t\tshort\t\t\txScreenSize, yScreenSize;\n",
+"\t\tchar \t\t\tfiller[54];\n"
+]
+],
+[
+"copy",
+33,
+34
+],
+[
+"copy",
+56,
+60
+],
+[
+"text",
+[
+"\ttypedef struct LoadedBitmap_s\n"
+]
+],
+[
+"copy",
+61,
+62
+],
+[
+"text",
+[
+"\t\tDDWORD\tm_Width, m_Height, m_Pitch;\n",
+"\t\tDBYTE\tm_Palette[768];\n",
+"\t\tDBYTE\tm_Data[1];\n",
+"\t} LoadedBitmap;\n"
+]
+],
+[
+"copy",
+68,
+70
+],
+[
+"text",
+[
+"\tLoadedBitmap* pcx_Create(DStream *pStream);\n"
+]
+],
+[
+"copy",
+81,
+84
+],
+[
+"copy",
+87,
+88
+]
+]
+}

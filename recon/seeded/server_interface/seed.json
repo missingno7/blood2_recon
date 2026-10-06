@@ -1,0 +1,12 @@
+{
+ "name": "server_interface",
+ "base_repo": "assets/external/jupiter_jsj2008",
+ "base_commit": "0eab18289bed72879eddb648d3311075b108cf46",
+ "files": {
+  "server_interface.cpp": {
+   "base": "runtime/kernel/src/server_interface.cpp",
+   "base_sha256": "8da3f8251af9882aab5fa37f704fe37ca8a84adfe53d6d9b9eeca60c25a74cd7",
+   "sha256": "23547a9c9216f13e5b8b17ad0eeb5041fec21b6444f66cacfe0fbd42701af520"
+  }
+ }
+}

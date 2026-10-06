@@ -6,7 +6,11 @@
 //   (AVP2-Reconstructed and Jupiter include "impl_common.h" from s_net.cpp).
 // Declarations: every name and parameter list is a Shogo Linux server.dll symbol (GCC 2.95 mangling,
 //   analysis/sibling_symbols.json), in that build's address order; return types are ours where the
-//   mangling does not carry them (from the Blood II callers: void unless a result is used). Only the
+//   mangling does not carry them (from the Blood II callers: void unless a result is used), except that
+//   functions stored in the ClientDE / ServerDE tables take the slot types of the released client_de.h /
+//   server_de.h (GetModelNodeTransform and UpperStrcmp DBOOL, InterpolateRotation DRESULT [STRICT
+//   impl_common.cpp; ci_Init assigns them without casts]; serverde_impl.cpp keeps its identity casts:
+//   without them its TU context shifts and si_AnyPointsOnBackside/Frontside stop matching). Only the
 //   functions the atlas finds in Blood II 2.1 (Server.dll or Client.exe) are declared; the Linux build
 //   also has ic_GetPerpendicularVector, ic_BuildFrameOfReference, ci_GetSphereBSPStatus,
 //   ic_FindNodeByPoint, ic_EndCounter, ic_ReadCompressVector, ic_ReadCompressWorldPosition,
@@ -41,7 +45,7 @@ struct CompRot
 struct IC_FileEntry_t;
 BOOL	ic_FindModelNode(struct Model_t *pModel, char *pNodeName, DDWORD *pNodeIndex);	// int return [STRICT serverde_impl.cpp: test eax]
 DBOOL	ic_SetupModelNodeTransform(struct ModelInstance_t *pInstance, DDWORD iNode, DVector *pPos, DRotation *pRot);
-DRESULT	ic_GetModelNodeTransform(DObject *pObj, char *pNodeName, DVector *pPos, DRotation *pRot);
+DBOOL	ic_GetModelNodeTransform(DObject *pObj, char *pNodeName, DVector *pPos, DRotation *pRot);	// DBOOL: released client_de.h / server_de.h slot type
 DBOOL	ic_SetupModelNodeTransform2(struct ModelInstance_t *pInstance, DVector *pPos, DRotation *pRot,
 			DVector *pScale, DDWORD iNode, DMatrix *pMat);
 void	ic_SetupTransformationMatrix(DMatrix *pMat, DVector *pPos, DRotation *pRot);
@@ -50,14 +54,14 @@ void	ic_SetupRotationMatrix(DMatrix *pMat, DRotation *pRot);
 void	ic_SetupTranslationFromMatrix(DVector *pPos, DMatrix *pMat);
 void	ic_SetupRotationFromMatrix(DRotation *pRot, DMatrix *pMat);
 void	ic_StartCounter(struct DCounter_t *pCounter);
-void	ic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pRot2, float t);
+DRESULT	ic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pRot2, float t);	// DRESULT: slot type [STRICT impl_common.cpp]
 void	ic_SetupEuler(DRotation *pRot, float pitch, float yaw, float roll);
 void	ic_GetRotationVectorsFromMatrix(DMatrix *pMat, DVector *pUp, DVector *pRight, DVector *pForward);
 void	ic_RotateAroundAxis(DRotation *pRot, DVector *pAxis, float amount);
 void	ic_EulerRotateX(DRotation *pRot, float amount);
 void	ic_EulerRotateY(DRotation *pRot, float amount);
 void	ic_EulerRotateZ(DRotation *pRot, float amount);
-int		ic_UpperStrcmp(char *pStr1, char *pStr2);
+DBOOL	ic_UpperStrcmp(char *pStr1, char *pStr2);						// DBOOL: slot type [STRICT impl_common.cpp]
 void	ic_WriteCompressVector(CPacket *pPacket, DVector *pVec);
 void	ic_EncodeCompressWorldPosition(CompWorldPos *pPos, DVector *pVec, struct MainWorld_t *pWorld);     // 0xfddd
 void	ic_ReallyWriteCompressWorldPosition(CPacket *pPacket, CompWorldPos *pPos);                        // 0xfe50

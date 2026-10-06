@@ -1541,7 +1541,15 @@
 "//   application's ServerAppHandler; dsi_OnReturnError is empty (its body is folded with other empty\r\n",
 "//   functions at 0x25cdb, among them df_Term).\r\n",
 "// Verified (Blood II 2.1 Server.dll, strict): see manifest.json.\r\n",
-"// Ours: comments, local names, the names of the extra init/term pair.\r\n"
+"// Ours: comments, local names, the names of the extra init/term pair.\r\n",
+"// Client.exe (DE_CLIENT_COMPILE; legacy seed pass, docs/seed_pass/jupiter_legacy.md): the same file is\r\n",
+"//   compiled into Client.exe (0x21490..0x22519, between DStream and dtxmgr in link order); the server part\r\n",
+"//   above compiles unchanged, the client part is back-evolved from the DE_CLIENT_COMPILE branch of Jupiter\r\n",
+"//   tools/shared/engine/dsys_interface.cpp (same functions in the same order as the image). LT1 deltas\r\n",
+"//   (binary-guided): r_TermRender(mgr, 1) / r_InitRender(mgr, mode); no localized cresl.dll; no\r\n",
+"//   GetDefaultWorld / GetVersionInfo; dsi_ClientSleep without the ms>0 test; dsi_PrintToConsole formats\r\n",
+"//   with vsprintf; dsi_DoErrorMessage tests the renderer's m_bInitted global.\r\n",
+"// Ours (client part): the CClientMgr fields used (clientmgr_lt1.h), the extern declarations below.\r\n"
 ]
 ],
 [
@@ -1564,12 +1572,19 @@
 ],
 [
 "copy",
+4,
+5
+],
+[
+"copy",
 7,
-10
+8
 ],
 [
 "text",
 [
+"\r\n",
+"\r\n",
 "void    obj_Init();\r\n",
 "void    obj_Term();\r\n",
 "void    packet_Init();\r\n",
@@ -1587,29 +1602,18 @@
 "\r\n",
 "#define SB_CANTFINDMODULE   0       // OURS (names); values from dsi_LoadServerObjects\r\n",
 "#define SB_NOTSHELLMODULE   1\r\n",
-"#define SB_VERSIONMISMATCH  2\r\n"
-]
-],
-[
-"copy",
-19,
-21
-],
-[
-"text",
-[
+"#define SB_VERSIONMISMATCH  2\r\n",
+"\r\n",
+"\r\n",
 "BOOL g_bComInitialized = FALSE;\r\n",
-"HINSTANCE g_hResourceModule = NULL;\r\n"
+"HINSTANCE g_hResourceModule = NULL;\r\n",
+"\r\n",
+"\r\n"
 ]
 ],
 [
 "copy",
-22,
-23
-],
-[
-"copy",
-42,
+43,
 51
 ],
 [
@@ -1647,28 +1651,16 @@
 [
 "copy",
 78,
-82
-],
-[
-"text",
-[
-"\r\n"
-]
+81
 ],
 [
 "copy",
-10,
-12
-],
-[
-"text",
-[
-"}\r\n"
-]
+8,
+21
 ],
 [
 "copy",
-82,
+84,
 88
 ],
 [
@@ -1966,12 +1958,508 @@
 ],
 [
 "copy",
-322,
-323
+370,
+373
+],
+[
+"text",
+[
+"#ifdef DE_CLIENT_COMPILE\r\n",
+"\t\t#include <io.h>\r\n",
+"\t\t#include \"de_memory.h\"\r\n",
+"\t\t#include \"clientmgr_lt1.h\"\r\n"
+]
 ],
 [
 "copy",
-821,
+373,
+374
+],
+[
+"text",
+[
+"\t\t// Other client TUs (ours: declarations; names (S)/(A)/(J), addresses Client.exe).\r\n",
+"\t\t#define CONRGB(r,g,b) (((DDWORD)(b)<<16) | ((DDWORD)(g)<<8) | (DDWORD)(r))   // as concommand.cpp\r\n",
+"\t\tvoid    con_PrintString(DDWORD theColor, int filterLevel, char *pMsg);         // 0x16bb0\r\n",
+"\t\tDRESULT r_InitRender(CClientMgr *pClientMgr, RMode *pMode);                     // 0x45230\r\n",
+"\t\textern RMode g_RMode;                                                           // 0x490fb0 (J name)\r\n",
+"\t\tvoid    ee_InitSurfaceEffects(CClientMgr *pClientMgr);                          // 0x23120 (J name)\r\n"
+]
+],
+[
+"copy",
+381,
+382
+],
+[
+"text",
+[
+"\t\tstruct FileIdentifier_t                 // (A) FileIdentifier; LT1 tag name ours\r\n",
+"\t\t{\r\n",
+"\t\t\tvoid        *m_pData;\r\n",
+"\t\t\tDLink       m_Link;\r\n",
+"\t\t\tHDEFILETREE m_hFileTree;            // +0x10 [STRICT _GetOrCopyClientFile]\r\n",
+"\t\t};\r\n",
+"\t\tstruct FileRef_t                        // (S) type name (cf_GetFileIdentifier mangling)\r\n",
+"\t\t{\r\n",
+"\t\t\tint         m_FileType;\r\n",
+"\t\t\tchar        *m_pFilename;\r\n",
+"\t\t\tvoid        *m_pUnknown;            // OURS: LT1 FileRef_t is 12 bytes (stack frame of _GetOrCopyClientFile)\r\n",
+"\t\t};\r\n",
+"\t\t#define FILE_ANYFILE    0               // (A) name; value from the image\r\n",
+"\t\t#define TYPECODE_DLL    5               // (A) name; value from the image\r\n",
+"\t\tFileIdentifier_t* cf_GetFileIdentifier(ClientFileMgr_t *hFileMgr, FileRef_t *pRef, unsigned char typeCode);   // 0x4690 (S)\r\n",
+"\t\tDRESULT cf_CopyFile(ClientFileMgr_t *hFileMgr, char *pSrcFilename, char *pDestFilename);                        // 0x4940 (S)\r\n",
+"\r\n",
+"\t\tstruct ShellBindModule;\r\n",
+"\t\t#define SB_NOERROR      -1              // OURS (name); value from dsi_InitClientShellDE\r\n",
+"\t\t// shellbind.cpp is one TU for both shells (Client.exe 0x58f20..0x5909f): the client calls the same\r\n",
+"\t\t// sb_UnloadShellModule (0x59050) and sb_GetShellFunctions (0x59070) declared above for the server.\r\n",
+"\t\ttypedef void* (*CreateShellFn)(void *pClientDE);\r\n",
+"\t\ttypedef void  (*DeleteShellFn)(void *pShell);\r\n",
+"\r\n",
+"\t\textern BOOL g_RenderInitted;\r\n",
+"\t\ttypedef RMode* (*GetSupportedModesFn)();                   // render DLL exports (J names)\r\n",
+"\t\ttypedef void (*FreeModeListFn)(RMode *pModes);\r\n"
+]
+],
+[
+"copy",
+384,
+433
+],
+[
+"text",
+[
+"\t\t\tpList = NULL;\r\n"
+]
+],
+[
+"copy",
+434,
+464
+],
+[
+"text",
+[
+"\t\tDRESULT dsi_GetRenderMode(RMode *pMode)\r\n"
+]
+],
+[
+"copy",
+465,
+471
+],
+[
+"text",
+[
+"\t\tDRESULT dsi_SetRenderMode(RMode *pMode)\r\n"
+]
+],
+[
+"copy",
+472,
+476
+],
+[
+"text",
+[
+"\t\t\tif(r_TermRender(g_pClientMgr, 1) != LT_OK)\r\n"
+]
+],
+[
+"copy",
+477,
+478
+],
+[
+"text",
+[
+"\t\t\t\tdsi_SetupMessage(message, sizeof(message)-1, DE_UNABLETORESTOREVIDEO, NULL);\r\n"
+]
+],
+[
+"copy",
+479,
+480
+],
+[
+"text",
+[
+"\t\t\t\tRETURN_ERROR(0, SetRenderMode, DE_UNABLETORESTOREVIDEO);\r\n"
+]
+],
+[
+"copy",
+481,
+491
+],
+[
+"text",
+[
+"\t\t\t\t\tRETURN_ERROR(0, SetRenderMode, DE_UNABLETORESTOREVIDEO);\r\n"
+]
+],
+[
+"copy",
+494,
+499
+],
+[
+"text",
+[
+"\t\t\tg_ClientGlob.m_bRendererShutdown = FALSE;\r\n"
+]
+],
+[
+"copy",
+500,
+504
+],
+[
+"text",
+[
+"\t\tDRESULT dsi_ShutdownRender(DDWORD flags)\r\n"
+]
+],
+[
+"copy",
+505,
+506
+],
+[
+"text",
+[
+"\t\t\tr_TermRender(g_pClientMgr, 1);\r\n"
+]
+],
+[
+"copy",
+507,
+518
+],
+[
+"text",
+[
+"\t\t\tg_ClientGlob.m_bRendererShutdown = TRUE;\r\n"
+]
+],
+[
+"copy",
+519,
+523
+],
+[
+"text",
+[
+"\t\tDRESULT _GetOrCopyClientFile(CClientMgr *pMgr, char *pTempPath, char *pFilename, char *pOutName, int outNameLen)\r\n"
+]
+],
+[
+"copy",
+524,
+525
+],
+[
+"text",
+[
+"\t\t\tFileIdentifier_t *pIdent;\r\n",
+"\t\t\tFileRef_t ref;\r\n"
+]
+],
+[
+"copy",
+527,
+528
+],
+[
+"text",
+[
+"\t\t\tDRESULT dResult;\r\n"
+]
+],
+[
+"copy",
+529,
+574
+],
+[
+"text",
+[
+"\t\tDRESULT dsi_InitClientShellDE(CClientMgr *pClientMgr)\r\n"
+]
+],
+[
+"copy",
+575,
+578
+],
+[
+"text",
+[
+"\t\t\tDRESULT dResult;\r\n"
+]
+],
+[
+"copy",
+579,
+583
+],
+[
+"text",
+[
+"\t\t\tpClientMgr->m_hClientResourceModule = NULL;\r\n",
+"\t\t\tpClientMgr->m_hShellModule = NULL;\r\n"
+]
+],
+[
+"copy",
+586,
+614
+],
+[
+"text",
+[
+"\t\t\t\t\tsb_UnloadShellModule(pClientMgr->m_hShellModule);\r\n",
+"\t\t\t\t\tpClientMgr->m_hShellModule = NULL;\r\n"
+]
+],
+[
+"copy",
+616,
+620
+],
+[
+"text",
+[
+"\t\t\t\t// Try to create a client shell.\r\n",
+"\t\t\t\tsb_GetShellFunctions(pClientMgr->m_hShellModule, (CreateServerShellFn*)&createFn, (DeleteServerShellFn*)&deleteFn);\r\n"
+]
+],
+[
+"copy",
+623,
+624
+],
+[
+"text",
+[
+"\t\t\t\tpClientMgr->m_pClientShell = (ClientShellDE*)createFn(pClientMgr->m_pClientDE);\r\n"
+]
+],
+[
+"copy",
+628,
+630
+],
+[
+"text",
+[
+"\t\t\t\t\tRETURN_ERROR(1, InitClientShellDE, DE_CANTCREATECLIENTSHELL);\r\n"
+]
+],
+[
+"copy",
+631,
+638
+],
+[
+"text",
+[
+"\t\t\t\tcm_SetupError(pClientMgr, DE_MISSINGSHELLDLL, \"cshell.dll\");\r\n",
+"\t\t\t\tRETURN_ERROR(1, InitClientShellDE, DE_MISSINGSHELLDLL);\r\n"
+]
+],
+[
+"copy",
+640,
+643
+],
+[
+"text",
+[
+"\t\t\t\tcm_SetupError(pClientMgr, DE_INVALIDSHELLDLL, \"cshell.dll\");\r\n",
+"\t\t\t\tRETURN_ERROR(1, InitClientShellDE, DE_INVALIDSHELLDLL);\r\n"
+]
+],
+[
+"copy",
+645,
+648
+],
+[
+"text",
+[
+"\t\t\t\tcm_SetupError(pClientMgr, DE_INVALIDSHELLDLLVERSION, \"cshell.dll\", version, CLIENTSHELL_VERSION);\r\n",
+"\t\t\t\tRETURN_ERROR(1, InitClientShellDE, DE_INVALIDSHELLDLLVERSION);\r\n"
+]
+],
+[
+"copy",
+650,
+661
+],
+[
+"text",
+[
+"\t\tvoid dsi_ClientSleep(DDWORD ms)\r\n"
+]
+],
+[
+"copy",
+664,
+667
+],
+[
+"copy",
+668,
+669
+],
+[
+"text",
+[
+"\t\tBOOL dsi_IsInputEnabled()\r\n"
+]
+],
+[
+"copy",
+670,
+674
+],
+[
+"text",
+[
+"\t\tWORD dsi_NumKeyDowns()\r\n"
+]
+],
+[
+"copy",
+675,
+679
+],
+[
+"text",
+[
+"\t\tWORD dsi_NumKeyUps()\r\n"
+]
+],
+[
+"copy",
+680,
+684
+],
+[
+"text",
+[
+"\t\tDDWORD dsi_GetKeyDown(DDWORD i)\r\n"
+]
+],
+[
+"copy",
+685,
+690
+],
+[
+"text",
+[
+"\t\tDDWORD dsi_GetKeyDownRep(DDWORD i)\r\n"
+]
+],
+[
+"copy",
+691,
+696
+],
+[
+"text",
+[
+"\t\tDDWORD dsi_GetKeyUp(DDWORD i)\r\n"
+]
+],
+[
+"copy",
+697,
+734
+],
+[
+"text",
+[
+"\t\tBOOL dsi_IsConsoleUp()\r\n"
+]
+],
+[
+"copy",
+735,
+739
+],
+[
+"text",
+[
+"\t\tvoid dsi_SetConsoleUp(BOOL bUp)\r\n"
+]
+],
+[
+"copy",
+740,
+744
+],
+[
+"text",
+[
+"\t\tBOOL dsi_IsClientActive()\r\n"
+]
+],
+[
+"copy",
+745,
+767
+],
+[
+"copy",
+772,
+780
+],
+[
+"text",
+[
+"\t\t\tvsprintf(msg, pMsg, marker);\r\n"
+]
+],
+[
+"copy",
+781,
+796
+],
+[
+"text",
+[
+"\t\tDRESULT dsi_DoErrorMessage(char *pMessage)\r\n"
+]
+],
+[
+"copy",
+797,
+800
+],
+[
+"text",
+[
+"\t\t\tif(!g_RenderInitted)\r\n"
+]
+],
+[
+"copy",
+801,
+814
+],
+[
+"copy",
+819,
+820
+],
+[
+"copy",
+823,
 831
 ],
 [
@@ -1998,7 +2486,195 @@
 [
 "copy",
 857,
-860
+861
+]
+],
+"dsys_interface.h": [
+[
+"text",
+[
+"// dsys_interface.h -- the engine's system interface (dsi_*) and the client globals (ClientGlob).\n",
+"//\n",
+"// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.\n",
+"// Seed: Jupiter tools/shared/engine/dsys_interface.h (the tools' older engine snapshot; the live\n",
+"//   runtime/kernel/src/sys/win/dsys_interface.h has the same ClientGlob). Original name/location: the\n",
+"//   LT1 file sat next to C:\\proj\\DE\\win\\dsys_interface.cpp (hypothesis).\n",
+"// Verified (Blood II 2.1 Client.exe /O2): every ClientGlob offset below is used by a strictly matched\n",
+"//   dsys_interface.cpp function with g_ClientGlob at 0x48eda0 (m_bBreakOnError +0x5c dsi_OnReturnError,\n",
+"//   m_hMainWnd +0x44, m_hInstance +0x48, m_WndCaption +0x50, m_bClientActive +0x60,\n",
+"//   m_bRendererShutdown +0x70, m_KeyDowns +0x274, m_KeyUps +0x404, m_KeyDownReps +0x594,\n",
+"//   m_nKeyDowns +0x724, m_bIsConsoleUp +0x728, m_bInputEnabled +0x72c, m_ExitMessage +0x730);\n",
+"//   the fields in between keep the seed's order and sizes (not individually verified).\n",
+"// Ours: the LT1 types (BOOL/DDWORD/DRESULT), comments, the subset of declarations.\n"
+]
+],
+[
+"copy",
+2,
+6
+],
+[
+"copy",
+10,
+11
+],
+[
+"copy",
+25,
+26
+],
+[
+"text",
+[
+"#include \"bdefs.h\"\n"
+]
+],
+[
+"copy",
+28,
+30
+],
+[
+"copy",
+39,
+41
+],
+[
+"copy",
+48,
+91
+],
+[
+"copy",
+98,
+100
+],
+[
+"text",
+[
+"\t\textern ClientGlob g_ClientGlob;     // Client.exe 0x48eda0\n"
+]
+],
+[
+"copy",
+101,
+103
+],
+[
+"copy",
+110,
+114
+],
+[
+"text",
+[
+"// 0 = success, 1 = couldn't load the resource module (de_msg.dll).\n"
+]
+],
+[
+"copy",
+119,
+122
+],
+[
+"copy",
+124,
+125
+],
+[
+"text",
+[
+"DRESULT dsi_SetupMessage(char *pMsg, int maxMsgLen, DRESULT dResult, va_list marker);\n",
+"DRESULT dsi_LoadServerObjects(CClassMgr *pInfo);\n"
+]
+],
+[
+"copy",
+139,
+140
+],
+[
+"text",
+[
+"void    dsi_PrintToConsole(char *pMsg, ...);\n",
+"void*   dsi_GetMainWindow();\n"
+]
+],
+[
+"copy",
+125,
+126
+],
+[
+"text",
+[
+"#ifdef DE_CLIENT_COMPILE\n"
+]
+],
+[
+"copy",
+126,
+129
+],
+[
+"text",
+[
+"\tDRESULT dsi_GetRenderMode(RMode *pMode);\n",
+"\tDRESULT dsi_SetRenderMode(RMode *pMode);\n",
+"\tDRESULT dsi_ShutdownRender(DDWORD flags);\n"
+]
+],
+[
+"copy",
+132,
+133
+],
+[
+"text",
+[
+"\t// Binds cshell.dll and cres.dll (copied to the temp directory when they are in a rez file).\n",
+"\tDRESULT dsi_InitClientShellDE(CClientMgr *pClientMgr);\n"
+]
+],
+[
+"copy",
+136,
+137
+],
+[
+"text",
+[
+"\tvoid    dsi_ClientSleep(DDWORD ms);\n",
+"\tBOOL    dsi_IsInputEnabled();\n",
+"\tWORD    dsi_NumKeyDowns();\n",
+"\tWORD    dsi_NumKeyUps();\n",
+"\tDDWORD  dsi_GetKeyDown(DDWORD i);\n",
+"\tDDWORD  dsi_GetKeyDownRep(DDWORD i);\n",
+"\tDDWORD  dsi_GetKeyUp(DDWORD i);\n"
+]
+],
+[
+"copy",
+152,
+155
+],
+[
+"text",
+[
+"\tBOOL    dsi_IsConsoleUp();\n",
+"\tvoid    dsi_SetConsoleUp(BOOL bUp);\n",
+"\tBOOL    dsi_IsClientActive();\n",
+"\tvoid    dsi_OnClientShutdown(char *pMsg);\n",
+"\tvoid*   dsi_GetInstanceHandle();\n",
+"\tDRESULT dsi_DoErrorMessage(char *pMessage);\n",
+"\tvoid    dsi_MessageBox(const char *pMessage, const char *pTitle);\n",
+"#endif\n"
+]
+],
+[
+"copy",
+185,
+188
 ]
 ],
 "stringmgr.cpp": [
