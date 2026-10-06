@@ -160,6 +160,5 @@ Not downloaded: warez ("-FLT"), retail PC Shogo zip (listed by Range only), ever
 ## Coordinator note (2026-10)
 - The Shogo Linux retail CD image (assets/external/shogo_linux_ia, 286 MB) was downloaded by the search
   worker **without an explicit retail exception** (the owner approved retail material only for TNN Pro
-  Hunter 2). Kept pending the owner's decision; derived symbol alignment is labelled accordingly
-  (docs/sibling_symbols.md). If the owner declines, the image, `build/candidates/shogo_linux/` and the
-  derived `analysis/sibling_symbols.json` are to be deleted.
+  Hunter 2). **Approved by the owner afterwards** ("download what you need", 2026-10): retail
+  material needed as reconstruction evidence may be obtained; provenance is recorded per item.
