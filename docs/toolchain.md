@@ -111,6 +111,12 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   (`add esp,-0Ch`, `mov [esp+N]` argument stores, `call [reg+N]`), its objects carry no `@comp.id`
   (= "Unmarked"). **[HYPOTHESIS, strong]** renderers = Intel C/C++; **[OPEN]** 2.4 vs 3.0 (late 1998;
   not obtained) -- decide by matching real renderer functions. Engine/game modules remain VC5.
+- **[EVIDENCE] Renderer toolchain pinned:** Intel C/C++ **2.4, `-O2 -Qip`** (default blend scheduling)
+  reproduces soft.ren StartOptimized2D 0x14320, EndOptimized2D 0x14330, DeleteContext 0x14280 and
+  UnbindTexture 0x25620 byte-for-byte at their RVAs (`scripts/iclpin.py`, candidate C in
+  `recon/renderer_pin/soft_slots.c`). `/G5` breaks StartOptimized2D; without `-Qip` UnbindTexture's
+  call into the file-local helper 0x255c4 does not get Intel's register (eax) argument passing. ICL 3.0
+  is therefore not required (policy: measured nearby build).
 
 ### Rich-header semantics (measured)
 - **[EVIDENCE]** The `Linker510` entry is not "the linker" in general: it is the linker-generated
