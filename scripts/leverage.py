@@ -1,0 +1,197 @@
+"""Leverage view: reconstruction *potential*, not only status (exploratory; NOT a proof metric).
+
+Usage: python scripts/leverage.py [--top 40]
+Inputs (generated): analysis/atlas.json (scripts/atlas.py), analysis/seedsweep/*.json (scripts/seedsweep.py),
+analysis/engine_recon_status.json (scripts/build_engine.py).
+Outputs (generated, git-ignored): analysis/leverage.json, docs/leverage.md
+
+Per runtime function the best practical *route* to strict source (first that applies):
+  STRICT                     already EXACT_MATCH / FUNCTION_MATCH_STRICT
+  SEED_NEAR                  a compiled descendant-source function paired by NAME is near (deltaclass:
+                             exact-candidate / codegen-only / layout / inline-outline / local delta) --
+                             back-evolve it
+  SEED_NEAR_UNCONFIRMED      a near seed function paired by features only (identity unconfirmed: ~50 %
+                             precision on strict functions -- often a sibling method of the same class/TU)
+  SEED_RELATED               a name-paired seed function exists but the delta is structural/major --
+                             rewrite guided by the seed
+  BINARY_GUIDED              near-identical function in a sibling/debug binary (atlas DEBUG_GUIDED,
+                             KNOWN_NEAR_EXACT_ANCESTOR or a unique near sibling) -- decompile guided by it
+  NAMED                      name (>= medium) or type/signature known, no implementation guidance
+  NO_PRACTICAL_ROUTE         nothing usable yet
+
+Clusters approximate translation units: consecutive functions (link order = source order) labelled by
+their recovered TU (>= medium) or by the seed unit of their name-paired seed function; unlabelled runs
+between two equal labels join that cluster. Cluster leverage = sum over non-strict bytes of a route weight,
+x product-route priority of the module (docs/GOALS.md: Client.exe runtime first; Server.dll is an oracle),
+x 1.3 when the cluster is also present in the other engine image (two independent compile oracles),
++ a closure bonus when the cluster is already partly strict (finishing a TU fixes its context/layout).
+"""
+import argparse, collections, glob, json, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import deltaclass as D
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+NEAR = ('STRICT_EXACT_CANDIDATE', 'NEAR_CODEGEN_ONLY', 'NEAR_LAYOUT_DELTA', 'NEAR_INLINE_OUTLINE', 'NEAR_LOCAL_DELTA')
+ROUTES = ['STRICT', 'SEED_NEAR', 'SEED_NEAR_UNCONFIRMED', 'SEED_RELATED', 'BINARY_GUIDED', 'NAMED', 'NO_PRACTICAL_ROUTE']
+WEIGHT = {'STRICT': 0.0, 'SEED_NEAR': 1.0, 'SEED_NEAR_UNCONFIRMED': 0.6, 'SEED_RELATED': 0.35, 'BINARY_GUIDED': 0.3,
+          'NAMED': 0.12, 'NO_PRACTICAL_ROUTE': 0.0}
+# product route (docs/GOALS.md, owner 2026-10): singleplayer runtime first
+PRIORITY = {'Client.exe': 1.0, 'd3d.ren': 0.8, 'soft.ren': 0.6, 'ima.dll': 0.5, 'Server.dll': 0.5, 'DE_Msg.dll': 0.2,
+            'softsnd.dll': 0.1}
+NOTE = {'softsnd.dll': 'not loaded by Blood II 2.x Client.exe (imports mss32.dll; no softsnd string) -- 1.0 leftover'}
+
+
+def tu_label(path):
+    """'C:\proj\DE\MiniServ\s_client.cpp' / 'S_CLIENT.CPP' / 'src/server/s_client.cpp' -> 's_client'."""
+    if not path:
+        return None
+    return re.split(r'[\\/]', path)[-1].rsplit('.', 1)[0].lower()
+
+
+def route(f, sw):
+    if f['class'] == 'STRICT_RECONSTRUCTED':
+        return 'STRICT', None
+    s = sw.get((f['module'], f['rva']))
+    if s:
+        if s['class'] in NEAR and s['pairing'] in ('name', 'short_name'):
+            return 'SEED_NEAR', s
+        if s['class'] in NEAR:
+            return 'SEED_NEAR_UNCONFIRMED', s
+        if s['pairing'] in ('name', 'short_name'):
+            return 'SEED_RELATED', s
+    if f['class'] in ('DEBUG_GUIDED', 'KNOWN_NEAR_EXACT_ANCESTOR') or \
+            any(n.get('class') == 'NEAR_UNIQUE' for n in f.get('near_siblings') or []):
+        return 'BINARY_GUIDED', s
+    if f.get('name_confidence') in ('medium', 'high') or f.get('layout_known'):
+        return 'NAMED', s
+    return 'NO_PRACTICAL_ROUTE', s
+
+
+def main(argv):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--top', type=int, default=40)
+    a = ap.parse_args(argv)
+    atlas = [f for f in json.load(open(os.path.join(ROOT, 'analysis', 'atlas.json')))['functions']
+             if f['scope'] == 'RUNTIME' and f['class'] != 'THIRD_PARTY']
+    sw = {}
+    for p in sorted(glob.glob(os.path.join(ROOT, 'analysis', 'seedsweep', '*__*.json'))):
+        d = json.load(open(p))
+        for rva, v in d['functions'].items():
+            v = dict(v, seed=d['seed'])
+            k = (d['module'], rva)
+            if k not in sw or (v['class'] in NEAR, v['pairing'] != 'features') > (sw[k]['class'] in NEAR, sw[k]['pairing'] != 'features'):
+                sw[k] = v
+    # name keys per module (dual-oracle detection)
+    keys = collections.defaultdict(lambda: collections.defaultdict(set))
+    for mod in ('Client.exe', 'Server.dll'):
+        for rva, n in D.atlas_names(mod).items():
+            for k in n.split('|'):
+                if k and len(D.short_key(k)) > 5:
+                    keys[mod][k].add(rva)
+    funcs = []
+    for f in atlas:
+        r, s = route(f, sw)
+        other = {'Client.exe': 'Server.dll', 'Server.dll': 'Client.exe'}.get(f['module'])
+        dual = False
+        if other:
+            mine = [k for k in D.atlas_names(f['module']).get(int(f['rva'], 16), '').split('|') if k and len(D.short_key(k)) > 5]
+            dual = any(k in keys[other] for k in mine)
+            if not dual and s and s['pairing'] != 'features':
+                o = sw.get((other, None))
+        funcs.append({'module': f['module'], 'rva': f['rva'], 'size': f['size'], 'route': r, 'dual': dual,
+                      'name': f.get('name'), 'tu': f['tu'] if f.get('tu_confidence') in ('medium', 'high') else None,
+                      'seed': s and {k: s[k] for k in ('seed', 'seed_unit', 'seed_func', 'pairing', 'class', 'flags', 'ratio_events')}})
+    # dual via the same seed function paired by name in both images
+    seedmap = collections.defaultdict(set)
+    for g in funcs:
+        if g['seed'] and g['seed']['pairing'] != 'features':
+            seedmap[(g['seed']['seed'], g['seed']['seed_func'])].add(g['module'])
+    for g in funcs:
+        if g['seed'] and len(seedmap.get((g['seed']['seed'], g['seed']['seed_func']), ())) > 1:
+            g['dual'] = True
+    # clusters
+    clusters = []
+    for mod in sorted({g['module'] for g in funcs}):
+        F = sorted((g for g in funcs if g['module'] == mod), key=lambda g: int(g['rva'], 16))
+        lab = [tu_label(g['tu']) or (tu_label(g['seed']['seed_unit']) if g['seed'] and g['seed']['pairing'] != 'features' else None)
+               for g in F]
+        # fill gaps between equal labels
+        last = {}
+        for k, l in enumerate(lab):
+            if l:
+                if l in last and all(lab[j] is None for j in range(last[l] + 1, k)) and k - last[l] <= 12:
+                    for j in range(last[l] + 1, k):
+                        lab[j] = l
+                last[l] = k
+        cur = None
+        for g, l in zip(F, lab):
+            if l is None:
+                l = '(unlabelled %s 0x%05x)' % (mod, int(g['rva'], 16) & ~0xfff)
+            if cur is None or cur['label'] != l:
+                cur = {'module': mod, 'label': l, 'start': g['rva'], 'funcs': []}
+                clusters.append(cur)
+            cur['funcs'].append(g)
+            g['cluster'] = l
+    # merge same-label clusters per module (a TU label can be interrupted)
+    merged = collections.OrderedDict()
+    for c in clusters:
+        k = (c['module'], c['label'])
+        if k in merged:
+            merged[k]['funcs'] += c['funcs']
+        else:
+            merged[k] = c
+    out = []
+    for (mod, label), c in merged.items():
+        by = collections.Counter()
+        for g in c['funcs']:
+            by[g['route']] += g['size']
+        total = sum(by.values())
+        nonstrict = total - by['STRICT']
+        dual = sum(g['size'] for g in c['funcs'] if g['dual'])
+        lev = sum(WEIGHT[g['route']] * g['size'] for g in c['funcs'])
+        lev *= PRIORITY.get(mod, 0.3)
+        if dual > 0.4 * total:
+            lev *= 1.3
+        if by['STRICT'] and nonstrict:
+            lev += 0.25 * min(by['STRICT'], nonstrict) * PRIORITY.get(mod, 0.3)
+        out.append({'module': mod, 'label': label, 'functions': len(c['funcs']), 'bytes': total, 'routes': dict(by),
+                    'dual_bytes': dual, 'leverage': round(lev), 'note': NOTE.get(mod)})
+    out.sort(key=lambda c: -c['leverage'])
+    json.dump({'_doc': __doc__, 'functions': funcs, 'clusters': out}, open(os.path.join(ROOT, 'analysis', 'leverage.json'), 'w'), indent=0)
+    # report
+    L = ['# Reconstruction leverage (generated by `scripts/leverage.py`; exploratory, not a proof metric)', '',
+         'Route definitions and weights: see the script docstring. Strict status comes only from the verifiers.', '',
+         '## Runtime bytes by best practical route', '',
+         '| module | ' + ' | '.join(ROUTES) + ' | total |', '|---' * (len(ROUTES) + 2) + '|']
+    tot = collections.Counter()
+    for mod in sorted({g['module'] for g in funcs}, key=lambda m: -PRIORITY.get(m, 0)):
+        by = collections.Counter()
+        for g in funcs:
+            if g['module'] == mod:
+                by[g['route']] += g['size']
+        t = sum(by.values())
+        tot.update(by)
+        L.append('| %s%s | ' % (mod, ' *' if mod in NOTE else '') + ' | '.join('%d (%d%%)' % (by[r], round(100 * by[r] / t)) for r in ROUTES) + ' | %d |' % t)
+    t = sum(tot.values())
+    L.append('| **all** | ' + ' | '.join('%d (%d%%)' % (tot[r], round(100 * tot[r] / t)) for r in ROUTES) + ' | %d |' % t)
+    for m, n in NOTE.items():
+        L.append('')
+        L.append('\\* %s: %s' % (m, n))
+    L += ['', '"No practical route" is the honest measure of blind work left; "unmatched" bytes overstate it.', '',
+          '## Top clusters by leverage', '',
+          '| # | module | cluster (TU / seed unit) | funcs | bytes | strict | seed near | near unconf. | seed related | binary | named | none | dual | leverage |',
+          '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+    for k, c in enumerate(out[:a.top], 1):
+        r = c['routes']
+        L.append('| %d | %s | `%s` | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d |' % (
+            k, c['module'], c['label'], c['functions'], c['bytes'], r.get('STRICT', 0), r.get('SEED_NEAR', 0),
+            r.get('SEED_NEAR_UNCONFIRMED', 0), r.get('SEED_RELATED', 0), r.get('BINARY_GUIDED', 0), r.get('NAMED', 0),
+            r.get('NO_PRACTICAL_ROUTE', 0), c['dual_bytes'], c['leverage']))
+    open(os.path.join(ROOT, 'docs', 'leverage.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
+    print('\n'.join(L[:16 + len(PRIORITY)]))
+    print('\n'.join(L[-a.top - 2:][:25]))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

@@ -31,3 +31,7 @@ __pycache__/
 /analysis/sibling_names.json
 /analysis/sibling_symbols.json
 /analysis/tcrank.json
+/analysis/seedsweep/
+/analysis/leverage.json
+/docs/leverage.md
+/analysis/drivers_recon_status.json
