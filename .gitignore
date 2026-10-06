@@ -35,3 +35,7 @@ __pycache__/
 /analysis/leverage.json
 /docs/leverage.md
 /analysis/drivers_recon_status.json
+/analysis/kiss_dc_evidence.json
+/analysis/suddenattack/
+/analysis/suddenattack_*.json
+/analysis/renderer_recon_status.json

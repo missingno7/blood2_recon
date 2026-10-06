@@ -1,0 +1,152 @@
+{
+ "_doc": "ima.dll (LithTech IMA music driver) reconstruction fragment; merged by scripts/build_drivers.py. See recon/drivers/LOG_ima.md.",
+ "modules": {
+  "ima.dll": {
+   "image": "assets/b2.1/ima.dll",
+   "toolchain": "msvc5_sp3",
+   "dx": "dx6sdk",
+   "cflags": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS",
+   "include_dirs": [
+    "recon/drivers/DE/Build/ima",
+    "recon/drivers/ImaMgr",
+    "build/src/b2_21/Misc",
+    "assets/blood2src/AppHeaders"
+   ],
+   "crt_objects": [
+    "C:/tools/msvc5_sp3/VC/LIB/LIBCMT.LIB:delete.obj",
+    "C:/tools/msvc5_sp3/VC/LIB/LIBCMT.LIB:new.obj"
+   ],
+   "crt_functions": {
+    "??3@YAXPAX@Z": "0x2da0",
+    "??2@YAPAXI@Z": "0x2db0"
+   }
+  }
+ },
+ "translation_units": [
+  {
+   "source": "recon/drivers/DE/Build/ima/ima.cpp",
+   "original": "C:\\proj\\de\\build\\ima\\ima.cpp (debug ima.dll __FILE__)",
+   "modules": [
+    "ima.dll"
+   ],
+   "functions": {
+    "ima.dll": {
+     "_$E4": "0x1000",
+     "_$E1": "0x1010",
+     "_$E3": "0x1020",
+     "_$E2": "0x1030",
+     "_$E9": "0x1040",
+     "_$E6": "0x1050",
+     "_$E8": "0x1070",
+     "_$E7": "0x1080",
+     "_MusicDLLSetup": "0x10e0",
+     "?ima_Term@@YAXXZ": "0x1180",
+     "?ima_Init@@YADPAUSMusicMgr_t@@@Z": "0x1200",
+     "?ima_SetDataDirectory@@YADPAD@Z": "0x1280",
+     "?ima_InitInstruments@@YADPAD0@Z": "0x12a0",
+     "?ima_CreateSong@@YAPAXPAD@Z": "0x12f0",
+     "?ima_GetSong@@YAPAXPAD@Z": "0x1340",
+     "?ima_DestroySong@@YAXPAX@Z": "0x1370",
+     "?ima_PlayBreak@@YADPAXK@Z": "0x1380",
+     "?ima_ConvertBoundaryFlags@@YAKK@Z": "0x13d0",
+     "?ima_CreatePlayList@@YAPAXPAD@Z": "0x1410",
+     "?ima_GetPlayList@@YAPAXPAD@Z": "0x1440",
+     "?ima_AddSongToList@@YADPAX0@Z": "0x14c0",
+     "?ima_GetSongFromList@@YAPAXPAXK@Z": "0x15f0",
+     "?ima_RemoveList@@YAXPAX@Z": "0x1600",
+     "?ima_PlayList@@YADPAX0DK@Z": "0x1640",
+     "?ima_Stop@@YAXK@Z": "0x1730",
+     "?ima_Pause@@YADK@Z": "0x1780",
+     "?ima_Resume@@YADXZ": "0x17c0",
+     "?ima_PlayMotif@@YADPADD@Z": "0x1800",
+     "?ima_StopMotif@@YADPAD@Z": "0x1890",
+     "?ima_DestroyAllSongs@@YAXXZ": "0x18c0",
+     "?ima_GetVolume@@YAGXZ": "0x1960",
+     "?ima_SetVolume@@YAXG@Z": "0x1990",
+     "?ima_OnSectionEnded@@YAXPAX@Z": "0x19c0",
+     "?ima_OnMotifEnded@@YAXPAX@Z": "0x1370",
+     "??0CImaMgr@@QAE@XZ": "0x1a50",
+     "??1CImaMgr@@QAE@XZ": "0x1a90",
+     "??1?$CGLinkedList@PAVCSection@@@@QAE@XZ": "0x1ae0",
+     "??1?$CGLinkedList@PAVCMotif@@@@QAE@XZ": "0x1ae0",
+     "?AddPlayList@CJukeBox@@QAEPAVCPlayList@@PAD@Z": "0x1af0",
+     "?SetSize@?$CMoArray@PAXVDefaultCache@@@@QAEHK@Z": "0x1c20",
+     "??1CPlayList@@QAE@XZ": "0x1c80",
+     "??1?$CMoArray@PAXVDefaultCache@@@@QAE@XZ": "0x1d20"
+    }
+   }
+  },
+  {
+   "source": "recon/drivers/ImaMgr/ImaMgr.cpp",
+   "original": "C:\\proj\\imamgr\\ImaMgr.cpp (debug ima.dll __FILE__)",
+   "modules": [
+    "ima.dll"
+   ],
+   "functions": {
+    "ima.dll": {
+     "?MusicEngineSimpleInitNT@@YGJPAPAUIAAEngine@@PAUIAANotifySink@@PAUIAALoader@@@Z": "0x1d50",
+     "?Init@CImaMgr@@QAEHPAXHP6AX0@Z1@Z": "0x1ef0",
+     "?SetDataDirectory@CImaMgr@@QAEHPAD@Z": "0x2000",
+     "?Term@CImaMgr@@QAEXXZ": "0x20d0",
+     "?DestroyAllSections@CImaMgr@@QAEXXZ": "0x2170",
+     "?DestroyAllMotifs@CImaMgr@@QAEXXZ": "0x21d0",
+     "?LoadSection@CImaMgr@@QAEPAVCSection@@PAD@Z": "0x2230",
+     "?AddSection@CImaMgr@@QAEXPAVCSection@@@Z": "0x22f0",
+     "?GetSection@CImaMgr@@QAEPAVCSection@@PAD@Z": "0x2390",
+     "?PlaySection@CImaMgr@@QAEHPADHK@Z": "0x2420",
+     "?Stop@CImaMgr@@QAEHK@Z": "0x2460",
+     "?InitInstruments@CImaMgr@@QAEHPAD0@Z": "0x24b0",
+     "?OnSectionEnded@CImaMgr@@QAEHPAUIAASection@@@Z": "0x2640",
+     "?OnSectionStarted@CImaMgr@@QAEHPAUIAASection@@@Z": "0x26c0",
+     "?OnMotifEnded@CImaMgr@@QAEHPAUIAAMotif@@@Z": "0x26d0",
+     "?GetVolume@CImaMgr@@QAEGXZ": "0x2750",
+     "?SetVolume@CImaMgr@@QAEHG@Z": "0x2760",
+     "?LoadMotif@CImaMgr@@QAEPAVCMotif@@PAD@Z": "0x2780",
+     "?PlayMotif@CImaMgr@@QAEHPADH@Z": "0x28d0",
+     "?StopMotif@CImaMgr@@QAEHPAD@Z": "0x2940",
+     "??_GCSection@@UAEPAXI@Z": "0x2980",
+     "?QueryInterface@CImaNotifySink@@UAGJABU_GUID@@PAPAX@Z": "0x29b0",
+     "?AddRef@CImaNotifySink@@UAGKXZ": "0x2a00",
+     "?Release@CImaNotifySink@@UAGKXZ": "0x2a10",
+     "??0CImaNotifySink@@QAE@PAVCImaMgr@@@Z": "0x2a40",
+     "??1CImaNotifySink@@QAE@XZ": "0x2a60",
+     "?OnSectionEnded@CImaNotifySink@@UAGJKPAUIAASection@@K@Z": "0x2a70",
+     "?OnSectionStarted@CImaNotifySink@@UAGJKPAUIAASection@@K@Z": "0x2aa0",
+     "?OnMotifEnded@CImaNotifySink@@UAGJKPAUIAAMotif@@K@Z": "0x2ad0",
+     "?Notify16@CImaNotifySink@@UAGJKK@Z": "0x2b00",
+     "?Notify03@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify04@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify05@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify07@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify11@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify14@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify15@CImaNotifySink@@UAGJKKK@Z": "0x2b10",
+     "?Notify10@CImaNotifySink@@UAGJKKKK@Z": "0x2b20",
+     "?Notify13@CImaNotifySink@@UAGJKKKK@Z": "0x2b20",
+     "?Notify08@CImaNotifySink@@UAGJK@Z": "0x2b30",
+     "?Notify17@CImaNotifySink@@UAGJK@Z": "0x2b30"
+    }
+   },
+   "not_linked": {
+    "ima.dll": [
+     "?IsMotifPlaying@CImaMgr@@QAEHPAD@Z"
+    ]
+   }
+  },
+  {
+   "source": "recon/drivers/ImaMgr/Section.cpp",
+   "original": "C:\\proj\\imamgr\\Section.cpp (debug ima.dll __FILE__)",
+   "modules": [
+    "ima.dll"
+   ],
+   "functions": {
+    "ima.dll": {
+     "?Load@CSection@@QAEHPAD@Z": "0x2b40",
+     "?Term@CSection@@QAEXXZ": "0x2bb0",
+     "?Play@CSection@@QAEHHK@Z": "0x2be0",
+     "?Stop@CSection@@QAEHK@Z": "0x2c50"
+    }
+   }
+  }
+ ]
+}
