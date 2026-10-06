@@ -25,11 +25,18 @@ def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument('--module', action='append')
     ap.add_argument('--tu', action='append')
+    ap.add_argument('--root', help='tree root holding recon/engine, build/seeded/<unit> and the include dirs (a '
+                    'private scratch copy, e.g. scripts/agent); objects and the status file are written under it; '
+                    'requires --keep-seeded (seeded units must already be materialized there); images are read from '
+                    'the repository')
     ap.add_argument('--keep-seeded', action='store_true',
                     help='work-in-progress: compile build/seeded/<unit> as it is (no re-materialization); '
                          'store the result with materialize_seeded.py --recreate afterwards')
     a = ap.parse_args(argv)
-    man = json.load(open(os.path.join(ROOT, 'recon', 'engine', 'manifest.json')))
+    root = os.path.abspath(a.root) if a.root else ROOT
+    if a.root and not a.keep_seeded:
+        ap.error('--root requires --keep-seeded (materialize_seeded.py writes the repository build/seeded)')
+    man = json.load(open(os.path.join(root, 'recon', 'engine', 'manifest.json')))
     incs = []
     rc = 0
     seeded_done = set()
@@ -37,7 +44,10 @@ def main(argv):
     def materialize(unit):
         if unit in seeded_done:
             return True
-        if not (a.keep_seeded and os.path.isdir(os.path.join(ROOT, 'build', 'seeded', unit))):
+        if not (a.keep_seeded and os.path.isdir(os.path.join(root, 'build', 'seeded', unit))):
+            if a.root:
+                print('MATERIALIZE FAILED', unit, '(not materialized under --root)')
+                return False
             r = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'materialize_seeded.py'), unit],
                                capture_output=True, text=True)
             if r.returncode:
@@ -46,19 +56,19 @@ def main(argv):
         seeded_done.add(unit)
         return True
     for d in man['include_dirs']:
-        incs += ['/I', os.path.join(ROOT, d)]
+        incs += ['/I', os.path.join(root, d)]
         # engine-wide headers kept as seeded units: build/seeded/<unit> in include_dirs is materialized
         # here (recon/seeded/<unit>: pinned seed + our edits)
         parts = d.replace('\\', '/').split('/')
         if parts[:2] == ['build', 'seeded'] and len(parts) == 3 and not materialize(parts[2]):
             return 1
-    status_path = os.path.join(ROOT, 'analysis', 'engine_recon_status.json')
+    status_path = os.path.join(root, 'analysis', 'engine_recon_status.json')
     status = json.load(open(status_path)) if os.path.exists(status_path) else {}
     for mod, cfg in man['modules'].items():
         if a.module and mod not in a.module:
             continue
         env = toolchain_env(cfg['toolchain'], None)
-        out = os.path.join(ROOT, 'build', 'engine', mod)
+        out = os.path.join(root, 'build', 'engine', mod)
         os.makedirs(out, exist_ok=True)
         objs, expected, absent, ignore = [], {}, set(), set()
         lib_objs = {}                                   # library key -> [obj] (funclet layout)
@@ -72,17 +82,17 @@ def main(argv):
                 # headers of a seeded unit (e.g. the RezMgr library interface) used by an engine TU
                 if not materialize(unit):
                     rc = 1; continue
-                tu_incs = tu_incs + ['/I', os.path.join(ROOT, 'build', 'seeded', unit)]
+                tu_incs = tu_incs + ['/I', os.path.join(root, 'build', 'seeded', unit)]
             if tu.get('seeded'):
                 # source text materialized from a seeded unit (recon/seeded/<unit>: pinned seed + our edits)
                 unit = tu['seeded']
                 if not materialize(unit):
                     rc = 1; continue
-                udir = os.path.join(ROOT, 'build', 'seeded', unit)
+                udir = os.path.join(root, 'build', 'seeded', unit)
                 src = os.path.join(udir, tu['source'])
                 tu_incs = ['/I', udir] + tu_incs
             else:
-                src = os.path.join(ROOT, tu['source'])
+                src = os.path.join(root, tu['source'])
             obj = os.path.join(out, os.path.splitext(os.path.basename(src))[0] + '.obj')
             # a TU (or the library it belongs to) may override the module flags: first-party library
             # objects are built separately (StdLith, RezMgr/Lith: /GX /O2)
