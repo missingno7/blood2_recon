@@ -41,7 +41,40 @@ def tok(code, va, base, size_img):
     return out
 
 
+REG = re.compile(r'\b(e?[abcd]x|[abcd][lh]|e?[sd]i|e?[sb]p)\b')
+ABSTRACT = False
+
+
+def abstract_features(toks, k):
+    """Compiler-robust features: mnemonic k-grams with operands reduced to kinds (register R, memory M,
+    immediate I, address/branch A), plus the bag of non-address constants and memory displacements
+    (structure offsets and constants survive a change of compiler/optimizer)."""
+    feats, kinds = set(), []
+    for t in toks:
+        m, _, ops = t.partition(' ')
+        kd = []
+        for o in [x.strip() for x in ops.split(',') if x.strip()]:
+            if '[' in o:
+                kd.append('M')
+                for c in re.findall(r'[+-] (0x[0-9a-f]+|\d+)\]', o):
+                    feats.add(hash('D' + c))
+            elif o in ('A', 'F', 'J'):
+                kd.append('A')
+            elif HEX.fullmatch(o) or o.lstrip('-').isdigit():
+                kd.append('I')
+                v = int(o, 16) if o.startswith('0x') else int(o)
+                if abs(v) > 2:
+                    feats.add(hash('C%d' % v))
+            else:
+                kd.append('R')
+        kinds.append(m + ' ' + ','.join(kd))
+    feats |= {hash('\n'.join(kinds[i:i + k])) for i in range(max(len(kinds) - k + 1, 1))}
+    return feats
+
+
 def shingles(toks, k):
+    if ABSTRACT:
+        return abstract_features(toks, k)
     return {hash('\n'.join(toks[i:i + k])) for i in range(max(len(toks) - k + 1, 1))} if toks else set()
 
 

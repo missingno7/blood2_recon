@@ -82,3 +82,24 @@ debug data.
   adds no names, the expected value of these later VC6 LT1.5 builds is low; not pursued.
 - **Net effect on the unresolved remainder: none.** The siblings strengthen correspondence and
   provide second-compiler checks; they do not supply names, types or source for Blood II functions.
+
+## Correction (2026-10): cross-compiler correspondence numbers
+The first `scripts/nearmap.py --abstract` runs silently used plain k=3 instruction shingles (the
+compiler-robust feature function had been lost to a shell-quoting error while the flag was accepted).
+Re-run with the real features (mnemonic k-grams over operand kinds + constants + memory displacements);
+controls (unrelated Miles DLL) stay at 0-0.7 %. Unique function-level correspondence of first-party
+bytes:
+
+| 2.1 module | TNN | Sanity | KISS | softdib |
+|---|---|---|---|---|
+| Server.dll | **82.7 %** | 73.7 % | 12.0 % | - |
+| Client.exe | **67.7 %** | 53.4 % | 61.9 % | - |
+| soft.ren | 9.2 % | - | - | 13.3 % |
+| d3d.ren | 6.1 % | 5.4 % | - | - |
+
+Precision check by names (sibling RETURN_ERROR name vs Blood II's own, where both exist): 620 of 625
+agree (KISS 151/151, Sanity client 125/127, Sanity server 81/82, TNN client 168/168, TNN server 95/95).
+New names contributed: ~2.4 KB in total. Atlas coverage kind "cross-compiler sibling correspondence":
+46 % of runtime first-party bytes. Conclusion unchanged: strong, validated correspondence (and
+second-compiler checks), negligible naming gain; the earlier per-sibling percentages in this document
+are superseded by this table.
