@@ -7,8 +7,8 @@
 #include "r_slots.h"
 
 void d3d_ReallyBlitToScreen(BlitRequest *pRequest);		// surface unit
-void d3d_InitPolyDrawPools();							// soft.ren 0x10019a40 (ours)
-void d3d_InitObjectModules();							// soft.ren 0x100019c0 (ours)
+void d3d_InitObjectModules();							// soft.ren 0x10019a40 (drawobjects.cpp)
+void d3d_InitPolyDrawPools();							// soft.ren 0x100019c0 (ours: the struct banks of the draw code)
 void d3d_NullPreFrameCallback();						// soft.ren 0x10027c00 (the folded empty function)
 
 void d3d_BlitToScreen3D(BlitRequest *pRequest)
@@ -38,8 +38,8 @@ void d3d_Clear(LTRect *pRect, uint32 flags)
 
 int d3d_InitFrameStuff()
 {
-	d3d_InitPolyDrawPools();
 	d3d_InitObjectModules();
+	d3d_InitPolyDrawPools();
 	d3d_NullPreFrameCallback();
 	return 0;
 }

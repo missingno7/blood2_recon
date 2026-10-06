@@ -13,6 +13,11 @@
    "base_sha256": "981383c266d4cf2f429ce41d77075fc8d350c653718940324fb6accd3b866eaf",
    "sha256": "463b0d745b299c6df09586c68f4a937f9ea7134fe4fb71bf2d559ef2267f27bb"
   },
+  "d3d_init.cpp": {
+   "base": "src/d3dren/sys/d3d/d3d_init.cpp",
+   "base_sha256": "8792558e5906bfd61094d8a67b6770af6a8abfd5e5284b70eb076d4215a4324c",
+   "sha256": "2887f653d6060e0619dfa681948ca61a1cf63bf2f8cd1aae797506ff8a35f1ea"
+  },
   "d3d_optimizedsurface.cpp": {
    "base": "src/d3dren/sys/d3d/d3d_optimizedsurface.cpp",
    "base_sha256": "f536de9857fe3a88900743661b73428902ab702c6fa492e4417e876c68670091",

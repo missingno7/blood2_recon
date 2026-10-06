@@ -989,6 +989,1549 @@
 943
 ]
 ],
+"d3d_init.cpp": [
+[
+"text",
+[
+"// Blood II reconstruction -- LT1 Direct3D renderer: device unit, complete (d3d.ren 2.1 0x1c6e0-0x1decb, LithTech SDK\r\n",
+"// 24.2a 0x1b1f0-0x1c991): the caps reader d3d_GetDeviceCaps (static, -Qip register entry), the device creation\r\n",
+"// d3d_InitDevice, the RenderStruct slots CreateContext, DeleteContext, RenderCommand, GetInfoFlags, Start3D, End3D,\r\n",
+"// IsIn3D, SetSoftSky; the device release and frame set-up called by common_init; the device helpers\r\n",
+"// EnumAttachedSurfacesCallback, SetDefaultRenderStates, EnumZBufferFormatsCallback, IsConsoleVarString and\r\n",
+"// CheckSpecialCards.\r\n",
+"// OURS: written from the binary; the unit's shape and most names are those of the Talon/Jupiter sys/d3d/d3d_init.cpp\r\n",
+"// (AVP2-Reconstructed is its LT2.2 form: SIBLING_SOURCE_GUIDED); d3d_InitDevice follows the AVP2-Reconstructed device\r\n",
+"// creation (FUN_1001acc0) closely enough that its DirectDraw/Direct3D call lines coincide, hence this seeded unit\r\n",
+"// (renderer_avp2, stored as copy ranges). LT1 differences measured: DirectDrawCreate + IDirectDraw4 / IDirect3D3,\r\n",
+"// Direct3D3 device objects (an IDirect3DViewport3 with a black background material, the back buffer's colour control;\r\n",
+"// six COM objects released by d3d_FreeDevice), the caps kept in one global struct, the four LT1 console commands of\r\n",
+"// RenderCommand, no DDERR_SURFACELOST recovery in End3D, DBOOL (char) IsIn3D. Compiled -O2 -Qip (inline strcmp).\r\n",
+"// Version deltas measured on the SDK 24.2a oracle (D3D_SDK242): its RenderContext is 0x434 bytes with a member at\r\n",
+"// +0x10 that CreateContext sets to 1, SetDefaultRenderStates has no D3DTSS_TEXCOORDINDEX stage set-up, InitDevice\r\n",
+"// computes the cooperative level in a local and sets the one-pass lightmap stage without validating it\r\n",
+"// (docs/seed_pass/renderer_phase3.md).\r\n",
+"#include \"r_slots.h\"\r\n"
+]
+],
+[
+"copy",
+11,
+12
+],
+[
+"text",
+[
+"// The renderer context (CreateContext dalloc_z's 0x430 bytes; docs/seed_pass/renderer.md A06: the world at +8, the\r\n",
+"// frame code word 0xffff at +0xc; the rest is not typed yet).\r\n",
+"struct RenderContextInit\r\n",
+"{\r\n",
+"\tvoid\t\t*m_pMainWorld;\r\n",
+"};\r\n"
+]
+],
+[
+"copy",
+28,
+29
+],
+[
+"text",
+[
+"struct RenderContext\r\n",
+"{\r\n",
+"\tuint32\t\tm_Unknown00[2];\r\n",
+"\tvoid\t\t*m_pMainWorld;\t\t\t// +0x08\r\n",
+"\tWORD\t\tm_CurFrameCode;\t\t\t// +0x0c\r\n",
+"#ifdef D3D_SDK242\r\n",
+"\tint\t\t\tm_Unknown10;\t\t\t// LithTech SDK 24.2a only: set to 1 by CreateContext (0x434-byte context)\r\n",
+"\tBYTE\t\tm_Unknown14[0x434 - 0x14];\r\n",
+"#else\r\n",
+"\tBYTE\t\tm_Unknown0e[0x430 - 0x0e];\r\n",
+"#endif\r\n",
+"};\r\n"
+]
+],
+[
+"copy",
+42,
+43
+],
+[
+"text",
+[
+"// The DirectDraw / Direct3D objects of the device, created by d3d_InitDevice and released in this order by\r\n",
+"// d3d_FreeDevice (names ours; the Talon release order with LT1's colour control, viewport and material). The colour\r\n",
+"// control is the back buffer's IDirectDrawColorControl (QueryInterface with IID_IDirectDrawColorControl; NULL if the\r\n",
+"// driver has none); the viewport is the one Clear uses (IDirect3DViewport3::Clear); the material is the viewport's\r\n",
+"// black background.\r\n",
+"extern LPDIRECTDRAWCOLORCONTROL\tg_pColorControl;\t// 0x10052af4\r\n",
+"extern LPDIRECT3DVIEWPORT3\tg_pD3DViewport;\t// 0x10053228\r\n",
+"extern LPDIRECT3DMATERIAL3\tg_pD3DMaterial;\t// 0x1005322c\r\n",
+"extern LPDIRECTDRAWSURFACE4\tg_pZBuffer;\t\t// 0x10052af8\r\n",
+"extern LPDIRECT3D3\t\t\tg_pDirect3D;\t// 0x10053230\r\n",
+"extern int\t\t\tg_bLightmapping;\t\t// 0x10053224\r\n",
+"extern int\t\t\tg_bShadows;\t\t\t\t// 0x10053210 (ours: cleared for the PowerVR / Permedia 2 cards)\r\n",
+"extern int\t\t\tg_bNoFullbrites;\t\t// 0x1005320c (ours: set for the PowerVR)\r\n",
+"extern int\t\t\tg_bZBufferEnable;\t\t// 0x10053234 (ours: the ZENABLE value of the device)\r\n",
+"extern DWORD\t\tg_MipMapBias;\t\t\t// 0x10052b70 (ours: the MIPMAPLODBIAS value)\r\n",
+"extern int\t\t\tg_bWantZBufferFormat;\t// 0x100530a0 (ours)\r\n",
+"extern DDPIXELFORMAT\tg_ZBufferFormat;\t// 0x10053080\r\n",
+"void\td3d_SetTextureStates2D();\t\t\t// 0x10016750 (d3d_optimizedsurface.cpp)\r\n"
+]
+],
+[
+"copy",
+81,
+82
+],
+[
+"text",
+[
+"void\td3d_TermTextures();\t\t\t\t\t// 0x100218e0 (d3d_texture)\r\n",
+"void\td3d_ListTextureFormats();\t\t\t// 0x10021f20 (d3d_texture: LISTTEXTUREFORMATS)\r\n",
+"void\td3d_FreeAllTextures();\t\t\t\t// 0x10021a50 (d3d_texture: FREETEXTURES)\r\n",
+"void\td3d_ListDeviceCaps();\t\t\t\t// 0x1001c2d0 (this unit: LISTDEVICECAPS)\r\n",
+"void\td3d_ListDevices();\t\t\t\t\t// common_init: LISTDEVICES\r\n",
+"void\td3d_TermPolyDrawPools();\t\t\t// 0x1001a350\r\n",
+"void\td3d_InitPolyDrawPools();\t\t\t// 0x1001a3c0\r\n",
+"void\td3d_NullPreFrameCallback();\t\t\t// 0x1001d170: an empty function (folded with d3d_SetSoftSky)\r\n",
+"void\td3d_TermObjectModules();\t\t\t// 0x10029d40\r\n",
+"void\td3d_InitObjectModules();\t\t\t// 0x10029e30\r\n",
+"int\t\td3d_PageInLightmaps(RenderContext *pContext);\t// 0x10036c30\r\n",
+"void\td3d_FreeLightmapPages(RenderContext *pContext);\t// 0x10037670\r\n",
+"void\td3d_StrUpper(char *pStr);\t\t\t// common_stuff\r\n",
+"void\td3d_FreeDDraw();\t\t\t\t\t// common_init\r\n",
+"int\t\td3d_InitTextures();\t\t\t\t\t// 0x100225c0 (d3d_texture)\r\n",
+"void\td3d_SetLightmapStageStates();\t\t// 0x1003e0a0 (ours: the one-pass lightmapping texture stage set-up)\r\n",
+"\r\n",
+"// One enumerated DirectDraw device (common_init: the enumeration callback fills it; the same layout).\r\n",
+"struct D3DDeviceNode\r\n"
+]
+],
+[
+"copy",
+90,
+91
+],
+[
+"text",
+[
+"\tDLink\t\tm_Link;\t\t\t\t\t// +0x00\r\n",
+"\tint\t\t\tm_bHardware;\t\t\t// +0x0c\r\n",
+"\tGUID\t\tm_Guid;\t\t\t\t\t// +0x10\r\n",
+"\tGUID\t\t*m_pGuid;\t\t\t\t// +0x20 &m_Guid, or NULL for the primary display driver\r\n",
+"\tchar\t\tm_Name[100];\t\t\t// +0x24\r\n",
+"\tchar\t\tm_Description[100];\t\t// +0x88\r\n",
+"};\r\n",
+"\r\n",
+"// The renderer console variables the device creation reads (linked by common_stuff's table).\r\n",
+"extern int\t\t\tg_CV_MMXRast;\t\t\t// 0x10052be0 \"MMXRast\"\r\n",
+"extern int\t\t\tg_CV_RefRast;\t\t\t// 0x10052be4 \"RefRast\"\r\n",
+"extern int\t\t\tg_CV_RGBRast;\t\t\t// 0x10052be8 \"RGBRast\"\r\n",
+"extern int\t\t\tg_CV_Force1Pass;\t\t// 0x10052bf4 \"Force1Pass\"\r\n",
+"extern int\t\t\tg_CV_TripleBuffer;\t\t// 0x10052bfc \"TripleBuffer\"\r\n",
+"extern int\t\t\tg_TextureMemory;\t\t// 0x10052c8c (common_init: DDSCAPS_VIDEOMEMORY; system memory for the\r\n",
+"\t\t\t\t\t\t\t\t\t\t\t// software rasterizers)\r\n",
+"extern int\t\t\tg_TexturePageSize;\t\t// 0x10052c94 (common_init; the bit depth SetDisplayMode is given)\r\n",
+"extern int\t\t\tg_bFogDisabled;\t\t\t// 0x10052c7c (common_stuff; also selects the windowed surface set-up)\r\n",
+"\r\n",
+"// What d3d_GetDeviceCaps reads from the device (0x100530a4-0x1005320b; names and field meanings ours, from the\r\n",
+"// D3DDEVICEDESC / D3DPRIMCAPS bits tested).\r\n",
+"struct D3DDeviceCaps\r\n"
+]
+],
+[
+"copy",
+92,
+93
+],
+[
+"text",
+[
+"\tint\t\t\t\tm_bSrcBlendSrcColor;\t// +0x00 dpcTriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_SRCCOLOR\r\n",
+"\tint\t\t\t\tm_bDestBlendSrcAlpha;\t// +0x04 dpcTriCaps.dwDestBlendCaps & D3DPBLENDCAPS_SRCALPHA\r\n",
+"\tint\t\t\t\tm_bTexBlendAdd;\t\t\t// +0x08 dpcTriCaps.dwTextureBlendCaps & D3DPTBLENDCAPS_ADD\r\n",
+"\tint\t\t\t\tm_bTexBlendModulate;\t// +0x0c dpcTriCaps.dwTextureBlendCaps & D3DPTBLENDCAPS_MODULATE\r\n",
+"\tint\t\t\t\tm_bDither;\t\t\t\t// +0x10 dpcTriCaps.dwRasterCaps & D3DPRASTERCAPS_DITHER\r\n",
+"\tint\t\t\t\tm_bDrawPrimTLVertex;\t// +0x14 dwDevCaps & D3DDEVCAPS_DRAWPRIMTLVERTEX\r\n",
+"\tint\t\t\t\tm_bTexVideoMemory;\t\t// +0x18 dwDevCaps & D3DDEVCAPS_TEXTUREVIDEOMEMORY\r\n",
+"\tint\t\t\t\tm_bTexSystemMemory;\t\t// +0x1c dwDevCaps & D3DDEVCAPS_TEXTURESYSTEMMEMORY\r\n",
+"\tint\t\t\t\tm_bTexNonLocalVidMem;\t// +0x20 dwDevCaps & D3DDEVCAPS_TEXTURENONLOCALVIDMEM\r\n",
+"\tint\t\t\t\tm_ZBufferBitDepth;\t\t// +0x24 (-1: none of 8/16/24/32)\r\n",
+"\tint\t\t\t\tm_RenderBitDepth;\t\t// +0x28\r\n",
+"\tDWORD\t\t\tm_TextureMemory;\t\t// +0x2c GetAvailableVidMem(DDSCAPS_TEXTURE) total\r\n",
+"\tDWORD\t\t\tm_VideoMemory;\t\t\t// +0x30 GetAvailableVidMem(DDSCAPS_VIDEOMEMORY) total\r\n",
+"\tD3DDEVICEDESC\tm_Desc;\t\t\t\t\t// +0x34\r\n",
+"\tD3DPRIMCAPS\t\tm_TriCaps;\t\t\t\t// +0x130\r\n",
+"};\r\n",
+"extern D3DDeviceCaps\tg_DeviceCaps;\t\t// 0x100530a4\r\n"
+]
+],
+[
+"copy",
+97,
+98
+],
+[
+"text",
+[
+"// Set by d3d_InitDevice from the device caps (names ours).\r\n",
+"extern int\t\t\tg_bZBufferHSR;\t\t\t// 0x10053214 (the card is not D3DPRASTERCAPS_ZBUFFERLESSHSR)\r\n",
+"extern int\t\t\tg_bAlphaBlend;\t\t\t// 0x10053220 (... and blends with SRCALPHA)\r\n",
+"extern int\t\t\tg_bAdditiveBlend;\t\t// 0x10053218 (ONE / ONE blending)\r\n",
+"extern int\t\t\tg_bOnePassLightmapping;\t// 0x1005321c (\"Force1Pass\", cleared when the device can't do it)\r\n",
+"extern int\t\t\tg_NormalTextureStage;\t// 0x1005307c\r\n",
+"extern int\t\t\tg_LightmapTextureStage;\t// 0x10053078 (1 when lightmaps go to the second stage)\r\n",
+"\r\n",
+"// Read the device's capabilities into g_DeviceCaps (the HEL description for the software rasterizers).\r\n",
+"static void d3d_GetDeviceCaps(LPDIRECT3DDEVICE3 pDevice, D3DDeviceCaps *pCaps)\r\n"
+]
+],
+[
+"copy",
+101,
+102
+],
+[
+"text",
+[
+"\tD3DDEVICEDESC hwDesc, helDesc;\r\n",
+"\tD3DDEVICEDESC *pDesc;\r\n",
+"\tD3DPRIMCAPS *pTriCaps;\r\n",
+"\tDDSCAPS2 ddsCaps;\r\n",
+"\tDWORD dwTotal, dwFree, dwVidTotal, dwVidFree;\r\n",
+"\r\n",
+"\tmemset(&hwDesc, 0, sizeof(hwDesc));\r\n",
+"\tmemset(&helDesc, 0, sizeof(helDesc));\r\n",
+"\thelDesc.dwSize = hwDesc.dwSize = sizeof(D3DDEVICEDESC);\r\n",
+"\tpDevice->GetCaps(&hwDesc, &helDesc);\r\n",
+"\r\n",
+"\tpDesc = &hwDesc;\r\n",
+"\tif(g_CV_RefRast || g_CV_MMXRast || g_CV_RGBRast)\r\n",
+"\t\tpDesc = &helDesc;\r\n",
+"\r\n",
+"\tddsCaps.dwCaps = DDSCAPS_TEXTURE;\r\n",
+"\tg_pDirectDraw->GetAvailableVidMem(&ddsCaps, &dwTotal, &dwFree);\r\n",
+"\tddsCaps.dwCaps = DDSCAPS_VIDEOMEMORY;\r\n",
+"\tg_pDirectDraw->GetAvailableVidMem(&ddsCaps, &dwVidTotal, &dwVidFree);\r\n",
+"\r\n",
+"\tpCaps->m_bDrawPrimTLVertex = !!(pDesc->dwDevCaps & D3DDEVCAPS_DRAWPRIMTLVERTEX);\r\n",
+"\tpCaps->m_bTexVideoMemory = !!(pDesc->dwDevCaps & D3DDEVCAPS_TEXTUREVIDEOMEMORY);\r\n",
+"\tpCaps->m_bTexSystemMemory = !!(pDesc->dwDevCaps & D3DDEVCAPS_TEXTURESYSTEMMEMORY);\r\n",
+"\tpCaps->m_bTexNonLocalVidMem = !!(pDesc->dwDevCaps & D3DDEVCAPS_TEXTURENONLOCALVIDMEM);\r\n",
+"\r\n",
+"\tif(pDesc->dwDeviceZBufferBitDepth == DDBD_8)\r\n",
+"\t\tpCaps->m_ZBufferBitDepth = 8;\r\n",
+"\telse if(pDesc->dwDeviceZBufferBitDepth == DDBD_16)\r\n",
+"\t\tpCaps->m_ZBufferBitDepth = 16;\r\n",
+"\telse if(pDesc->dwDeviceZBufferBitDepth == DDBD_24)\r\n",
+"\t\tpCaps->m_ZBufferBitDepth = 24;\r\n",
+"\telse if(pDesc->dwDeviceZBufferBitDepth == DDBD_32)\r\n",
+"\t\tpCaps->m_ZBufferBitDepth = 32;\r\n"
+]
+],
+[
+"copy",
+104,
+105
+],
+[
+"text",
+[
+"\t\tpCaps->m_ZBufferBitDepth = -1;\r\n"
+]
+],
+[
+"copy",
+114,
+115
+],
+[
+"text",
+[
+"\tswitch(pDesc->dwDeviceRenderBitDepth)\r\n",
+"\t{\r\n",
+"\t\tcase DDBD_8:\tpCaps->m_RenderBitDepth = 8; break;\r\n",
+"\t\tcase DDBD_16:\tpCaps->m_RenderBitDepth = 16; break;\r\n",
+"\t\tcase DDBD_24:\tpCaps->m_RenderBitDepth = 24; break;\r\n",
+"\t\tcase DDBD_32:\tpCaps->m_RenderBitDepth = 32; break;\r\n",
+"\t\tdefault:\t\tpCaps->m_RenderBitDepth = -1; break;\r\n"
+]
+],
+[
+"copy",
+136,
+138
+],
+[
+"text",
+[
+"\tpTriCaps = &pDesc->dpcTriCaps;\r\n",
+"\tpCaps->m_bDither = !!(pTriCaps->dwRasterCaps & D3DPRASTERCAPS_DITHER);\r\n",
+"\tpCaps->m_bSrcBlendSrcColor = !!(pTriCaps->dwSrcBlendCaps & D3DPBLENDCAPS_SRCCOLOR);\r\n",
+"\tpCaps->m_bDestBlendSrcAlpha = !!(pTriCaps->dwDestBlendCaps & D3DPBLENDCAPS_SRCALPHA);\r\n",
+"\tpCaps->m_bTexBlendAdd = !!(pTriCaps->dwTextureBlendCaps & D3DPTBLENDCAPS_ADD);\r\n",
+"\tpCaps->m_bTexBlendModulate = !!(pTriCaps->dwTextureBlendCaps & D3DPTBLENDCAPS_MODULATE);\r\n",
+"\tpCaps->m_TextureMemory = dwTotal;\r\n",
+"\tpCaps->m_VideoMemory = dwVidTotal;\r\n",
+"\tmemcpy(&pCaps->m_Desc, pDesc, sizeof(D3DDEVICEDESC));\r\n",
+"\tmemcpy(&pCaps->m_TriCaps, pTriCaps, sizeof(D3DPRIMCAPS));\r\n",
+"\tg_bZBufferEnable = 1;\r\n"
+]
+],
+[
+"copy",
+145,
+147
+],
+[
+"text",
+[
+"HRESULT WINAPI d3d_EnumAttachedSurfacesCallback(LPDIRECTDRAWSURFACE4 pSurface, LPDDSURFACEDESC2 pDesc, LPVOID pUser)\r\n"
+]
+],
+[
+"copy",
+148,
+149
+],
+[
+"text",
+[
+"\tg_pOffscreen = pSurface;\r\n",
+"\treturn DDENUMRET_CANCEL;\r\n",
+"}\r\n",
+"\r\n",
+"// (ours: the device is re-read for every call, as in the binary)\r\n",
+"#define SETRS(state, value)\t\t\t\tg_pD3DDevice->SetRenderState(state, value)\r\n",
+"#define SETTSS(stage, state, value)\t\tg_pD3DDevice->SetTextureStageState(stage, state, value)\r\n",
+"\r\n",
+"void d3d_SetDefaultRenderStates()\r\n"
+]
+],
+[
+"copy",
+150,
+151
+],
+[
+"text",
+[
+"#ifndef D3D_SDK242\r\n",
+"\tSETTSS(0, D3DTSS_TEXCOORDINDEX, 0);\r\n",
+"\tSETTSS(1, D3DTSS_TEXCOORDINDEX, 1);\r\n",
+"#endif\r\n",
+"\tSETRS(D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_LINEAR);\r\n",
+"\tSETRS(D3DRENDERSTATE_FOGENABLE, FALSE);\r\n",
+"\tSETRS(D3DRENDERSTATE_ANTIALIAS, D3DANTIALIAS_NONE);\r\n",
+"\tSETRS(D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);\r\n",
+"\tSETRS(D3DRENDERSTATE_COLORKEYENABLE, FALSE);\r\n",
+"\tSETRS(D3DRENDERSTATE_ZENABLE, g_bZBufferEnable);\r\n",
+"\tSETRS(D3DRENDERSTATE_ZWRITEENABLE, TRUE);\r\n",
+"\tSETRS(D3DRENDERSTATE_ZFUNC, D3DCMP_LESSEQUAL);\r\n",
+"\tSETRS(D3DRENDERSTATE_SPECULARENABLE, FALSE);\r\n",
+"\tSETRS(D3DRENDERSTATE_SUBPIXEL, TRUE);\r\n",
+"\tSETRS(D3DRENDERSTATE_SHADEMODE, D3DSHADE_GOURAUD);\r\n",
+"\tSETRS(D3DRENDERSTATE_TEXTUREPERSPECTIVE, TRUE);\r\n",
+"\tSETRS(D3DRENDERSTATE_DITHERENABLE, TRUE);\r\n",
+"\tSETRS(D3DRENDERSTATE_TEXTUREADDRESSU, D3DTADDRESS_WRAP);\r\n",
+"\tSETRS(D3DRENDERSTATE_TEXTUREADDRESSV, D3DTADDRESS_WRAP);\r\n",
+"\td3d_SetTextureStates2D();\r\n",
+"\tSETRS(D3DRENDERSTATE_WRAPU, FALSE);\r\n",
+"\tSETRS(D3DRENDERSTATE_WRAPV, FALSE);\r\n",
+"\tSETRS(D3DRENDERSTATE_FILLMODE, D3DFILL_SOLID);\r\n",
+"\tSETRS(D3DRENDERSTATE_MIPMAPLODBIAS, g_MipMapBias);\r\n"
+]
+],
+[
+"copy",
+157,
+158
+],
+[
+"text",
+[
+"\r\n",
+"HRESULT WINAPI d3d_EnumZBufferFormatsCallback(LPDDPIXELFORMAT pFormat, LPVOID pUser)\r\n"
+]
+],
+[
+"copy",
+159,
+160
+],
+[
+"text",
+[
+"\tif(g_bWantZBufferFormat)\r\n",
+"\t{\r\n",
+"\t\tmemcpy(&g_ZBufferFormat, pFormat, sizeof(DDPIXELFORMAT));\r\n",
+"\t\tg_bWantZBufferFormat = 0;\r\n"
+]
+],
+[
+"copy",
+164,
+165
+],
+[
+"text",
+[
+"\r\n",
+"\treturn D3DENUMRET_OK;\r\n"
+]
+],
+[
+"copy",
+171,
+172
+],
+[
+"text",
+[
+"\r\n",
+"int d3d_IsConsoleVarString(char *pVarName, char *pValue)\r\n",
+"{\r\n",
+"\tHCONSOLEVAR hVar;\r\n",
+"\r\n",
+"\thVar = g_pStruct->GetConsoleVar(pVarName);\r\n",
+"\tif(!hVar)\r\n",
+"\t\treturn 0;\r\n",
+"\r\n",
+"\tif(stricmp(g_pStruct->GetVarValueString(hVar), pValue) != 0)\r\n",
+"\t\treturn 0;\r\n",
+"\r\n",
+"\treturn 1;\r\n",
+"}\r\n",
+"\r\n",
+"void d3d_CheckSpecialCards()\r\n",
+"{\r\n",
+"\tDDDEVICEIDENTIFIER ident;\r\n",
+"\tint bPowerVR, bPermedia2;\r\n",
+"\r\n",
+"\tif(!g_pDirectDraw || !g_pStruct)\r\n",
+"\t\treturn;\r\n",
+"\r\n",
+"\tg_bShadows = 1;\r\n",
+"\tg_bNoFullbrites = 0;\r\n",
+"\tmemset(&ident, 0, sizeof(ident));\r\n",
+"\tif(g_pDirectDraw->GetDeviceIdentifier(&ident, 0) != DD_OK)\r\n",
+"\t\treturn;\r\n",
+"\r\n",
+"\tbPowerVR = bPermedia2 = 0;\r\n",
+"\tif(d3d_IsConsoleVarString(\"ForceMode\", \"PowerVR\"))\r\n",
+"\t\tbPowerVR = 1;\r\n",
+"\telse if(d3d_IsConsoleVarString(\"ForceMode\", \"Permedia2\"))\r\n",
+"\t\tbPermedia2 = 1;\r\n",
+"\r\n",
+"\tif(!bPowerVR && !bPermedia2)\r\n",
+"\t{\r\n",
+"\t\tif(ident.dwVendorId == 0x104C)\r\n",
+"\t\t\tbPermedia2 = 1;\r\n",
+"\t\telse if(ident.dwVendorId == 0x1033 && (ident.dwDeviceId == 0x46 || ident.dwDeviceId == 0x2A))\r\n",
+"\t\t\tbPowerVR = 1;\r\n",
+"\t}\r\n",
+"\r\n",
+"\tif(bPowerVR)\r\n",
+"\t{\r\n",
+"\t\tg_pStruct->CPrint(\"POWERVR DETECTED: disabling shadows and fullbrites\");\r\n",
+"\t\tg_bNoFullbrites = 1;\r\n",
+"\t\tg_bShadows = 0;\r\n",
+"\t}\r\n",
+"\telse if(bPermedia2)\r\n",
+"\t{\r\n",
+"\t\tg_pStruct->CPrint(\"PERMEDIA 2 DETECTED: disabling lightmapping and shadows\");\r\n",
+"\t\tg_bLightmapping = 0;\r\n",
+"\t\tg_bShadows = 0;\r\n"
+]
+],
+[
+"copy",
+172,
+175
+],
+[
+"text",
+[
+"void d3d_DeleteContext(RenderContext *pContext)\r\n"
+]
+],
+[
+"copy",
+186,
+187
+],
+[
+"text",
+[
+"\tif(pContext)\r\n"
+]
+],
+[
+"copy",
+193,
+194
+],
+[
+"text",
+[
+"\t\td3d_FreeLightmapPages(pContext);\r\n",
+"\t\tdfree(pContext);\r\n"
+]
+],
+[
+"copy",
+246,
+249
+],
+[
+"text",
+[
+"void d3d_FreeDevice()\r\n"
+]
+],
+[
+"copy",
+253,
+254
+],
+[
+"text",
+[
+"\td3d_TermTextures();\r\n",
+"\r\n",
+"\tif(g_pColorControl)\r\n"
+]
+],
+[
+"copy",
+257,
+258
+],
+[
+"text",
+[
+"\t\tg_pColorControl->Release();\r\n",
+"\t\tg_pColorControl = 0;\r\n"
+]
+],
+[
+"copy",
+268,
+270
+],
+[
+"text",
+[
+"\tif(g_pD3DViewport)\r\n"
+]
+],
+[
+"copy",
+273,
+274
+],
+[
+"text",
+[
+"\t\tg_pD3DViewport->Release();\r\n",
+"\t\tg_pD3DViewport = 0;\r\n",
+"\t}\r\n",
+"\r\n",
+"\tif(g_pD3DMaterial)\r\n"
+]
+],
+[
+"copy",
+276,
+277
+],
+[
+"text",
+[
+"\t\tg_pD3DMaterial->Release();\r\n",
+"\t\tg_pD3DMaterial = 0;\r\n"
+]
+],
+[
+"copy",
+279,
+280
+],
+[
+"text",
+[
+"\r\n",
+"\tif(g_pD3DDevice)\r\n"
+]
+],
+[
+"copy",
+281,
+285
+],
+[
+"text",
+[
+"\r\n",
+"\tif(g_pZBuffer)\r\n"
+]
+],
+[
+"copy",
+286,
+290
+],
+[
+"text",
+[
+"\r\n",
+"\tif(g_pDirect3D)\r\n"
+]
+],
+[
+"copy",
+291,
+292
+],
+[
+"text",
+[
+"\t\tg_pDirect3D->Release();\r\n",
+"\t\tg_pDirect3D = 0;\r\n"
+]
+],
+[
+"copy",
+294,
+297
+],
+[
+"text",
+[
+"void d3d_TermDevice()\r\n"
+]
+],
+[
+"copy",
+306,
+307
+],
+[
+"copy",
+308,
+311
+],
+[
+"copy",
+314,
+316
+],
+[
+"text",
+[
+"void d3d_RenderCommand(int nArgs, char **ppArgs)\r\n"
+]
+],
+[
+"copy",
+318,
+319
+],
+[
+"text",
+[
+"\tif(nArgs > 0)\r\n",
+"\t{\r\n",
+"\t\td3d_StrUpper(ppArgs[0]);\r\n",
+"\r\n",
+"\t\tif(strcmp(ppArgs[0], \"LISTDEVICES\") == 0)\r\n",
+"\t\t\td3d_ListDevices();\r\n",
+"\t\telse if(strcmp(ppArgs[0], \"LISTTEXTUREFORMATS\") == 0)\r\n"
+]
+],
+[
+"copy",
+918,
+919
+],
+[
+"text",
+[
+"\t\telse if(strcmp(ppArgs[0], \"LISTDEVICECAPS\") == 0)\r\n",
+"\t\t\td3d_ListDeviceCaps();\r\n",
+"\t\telse if(strcmp(ppArgs[0], \"FREETEXTURES\") == 0)\r\n",
+"\t\t\td3d_FreeAllTextures();\r\n",
+"\t}\r\n"
+]
+],
+[
+"copy",
+324,
+326
+],
+[
+"copy",
+329,
+334
+],
+[
+"copy",
+337,
+339
+],
+[
+"text",
+[
+"\tif(g_bIn3D || !g_pD3DDevice)\r\n",
+"\t\treturn 0;\r\n",
+"\r\n",
+"\tif(g_pD3DDevice->BeginScene() == D3D_OK)\r\n"
+]
+],
+[
+"copy",
+342,
+346
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+347,
+350
+],
+[
+"copy",
+352,
+354
+],
+[
+"text",
+[
+"\tif(!g_bIn3D || !g_pD3DDevice)\r\n",
+"\t\treturn 0;\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+358,
+359
+],
+[
+"text",
+[
+"\tg_pD3DDevice->EndScene();\r\n"
+]
+],
+[
+"copy",
+368,
+370
+],
+[
+"copy",
+372,
+373
+],
+[
+"text",
+[
+"DBOOL d3d_IsIn3D()\r\n"
+]
+],
+[
+"copy",
+376,
+380
+],
+[
+"text",
+[
+"void d3d_SetSoftSky(SharedTexture **ppTextures)\r\n"
+]
+],
+[
+"copy",
+383,
+384
+],
+[
+"text",
+[
+"}\r\n"
+]
+],
+[
+"copy",
+387,
+388
+],
+[
+"text",
+[
+"int d3d_InitFrameStuff()\r\n"
+]
+],
+[
+"copy",
+318,
+322
+],
+[
+"text",
+[
+"\treturn 1;\r\n",
+"}\r\n",
+"\r\n",
+"RenderContext* d3d_CreateContext(RenderContextInit *pInit)\r\n",
+"{\r\n",
+"\tRenderContext *pContext;\r\n",
+"\r\n",
+"\tpContext = (RenderContext*)dalloc_z(sizeof(RenderContext));\r\n",
+"\tif(!pContext)\r\n"
+]
+],
+[
+"copy",
+389,
+391
+],
+[
+"text",
+[
+"\tpContext->m_pMainWorld = pInit->m_pMainWorld;\r\n"
+]
+],
+[
+"copy",
+221,
+222
+],
+[
+"text",
+[
+"#ifdef D3D_SDK242\r\n",
+"\tpContext->m_Unknown10 = 1;\r\n",
+"#endif\r\n"
+]
+],
+[
+"copy",
+394,
+395
+],
+[
+"text",
+[
+"\tif(g_bLightmapping)\r\n"
+]
+],
+[
+"copy",
+396,
+397
+],
+[
+"text",
+[
+"\t\tif(!d3d_PageInLightmaps(pContext))\r\n"
+]
+],
+[
+"copy",
+230,
+232
+],
+[
+"text",
+[
+"\t\t\tg_bLightmapping = 0;\r\n"
+]
+],
+[
+"copy",
+399,
+400
+],
+[
+"text",
+[
+"\t}\r\n"
+]
+],
+[
+"copy",
+401,
+402
+],
+[
+"text",
+[
+"\treturn pContext;\r\n",
+"}\r\n",
+"\r\n",
+"// Create the DirectDraw / Direct3D objects for one enumerated device in the mode pInit asks for (d3d_Init tries the\r\n",
+"// requested device, then every device in turn). LT1's DX6 form of the Talon device creation: DirectDrawCreate +\r\n",
+"// IDirectDraw4, cooperative level and display mode, a flipping primary (triple buffered on request) or, windowed, a\r\n",
+"// primary plus an offscreen render target, four cleared frames, the Z buffer in the first format the enumeration\r\n",
+"// offers, the device, an IDirect3DViewport3 with a black background material, the caps, the default render states\r\n",
+"// and the lightmapping mode.\r\n",
+"int d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit *pInit)\r\n"
+]
+],
+[
+"copy",
+403,
+404
+],
+[
+"text",
+[
+"\tGUID deviceGuid;\r\n",
+"\tLPDIRECTDRAW pDD;\r\n",
+"\tDDSURFACEDESC2 ddsd;\r\n",
+"\tDDBLTFX bltFx;\r\n",
+"\tD3DVIEWPORT2 viewport;\r\n",
+"\tD3DMATERIAL material;\r\n",
+"\tD3DMATERIALHANDLE hMaterial;\r\n",
+"#ifdef D3D_SDK242\r\n",
+"\tDWORD dwCoopFlags;\r\n",
+"#else\r\n",
+"\tDWORD nPasses;\r\n",
+"#endif\r\n",
+"\tDWORD i;\r\n",
+"\tHRESULT hResult;\r\n",
+"\r\n",
+"\tShowCursor(FALSE);\r\n",
+"\r\n",
+"\tif(g_CV_RefRast)\r\n",
+"\t{\r\n",
+"\t\tg_pStruct->CPrint(\"USING DIRECT3D REFERENCE RASTERIZER (SLOOOOOOOW!)\");\r\n",
+"\t\tdeviceGuid = IID_IDirect3DRefDevice;\r\n",
+"\t\tg_TextureMemory = DDSCAPS_SYSTEMMEMORY;\r\n",
+"\t}\r\n",
+"\telse if(g_CV_RGBRast)\r\n",
+"\t{\r\n",
+"\t\tdeviceGuid = IID_IDirect3DRGBDevice;\r\n",
+"\t\tg_TextureMemory = DDSCAPS_SYSTEMMEMORY;\r\n",
+"\t}\r\n",
+"\telse if(g_CV_MMXRast)\r\n",
+"\t{\r\n",
+"\t\tdeviceGuid = IID_IDirect3DMMXDevice;\r\n",
+"\t\tg_TextureMemory = DDSCAPS_SYSTEMMEMORY;\r\n"
+]
+],
+[
+"copy",
+406,
+409
+],
+[
+"text",
+[
+"\t\tdeviceGuid = IID_IDirect3DHALDevice;\r\n"
+]
+],
+[
+"copy",
+413,
+415
+],
+[
+"text",
+[
+"\tg_pDirectDraw = 0;\r\n",
+"\tif(DirectDrawCreate(pDevice->m_pGuid, &pDD, 0) != DD_OK)\r\n"
+]
+],
+[
+"copy",
+426,
+427
+],
+[
+"text",
+[
+"\t\tAddDebugMessage(1, \"DirectDrawCreate failed.\");\r\n"
+]
+],
+[
+"copy",
+632,
+636
+],
+[
+"text",
+[
+"\thResult = pDD->QueryInterface(IID_IDirectDraw4, (void**)&g_pDirectDraw);\r\n",
+"\tpDD->Release();\r\n",
+"\tif(hResult != DD_OK)\r\n",
+"\t{\r\n",
+"\t\tAddDebugMessage(1, \"Unable to get IDirectDraw4 interface.\");\r\n",
+"\t\td3d_FreeDDraw();\r\n",
+"\t\treturn 0;\r\n",
+"\t}\r\n",
+"\r\n",
+"#ifdef D3D_SDK242\r\n",
+"\tif(g_bRunWindowed)\r\n",
+"\t\tdwCoopFlags = DDSCL_NORMAL;\r\n",
+"\telse\r\n",
+"\t\tdwCoopFlags = DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN;\r\n",
+"\tif(g_pDirectDraw->SetCooperativeLevel(pInit->m_hWnd, dwCoopFlags) != DD_OK)\r\n",
+"#else\r\n",
+"\tif(g_pDirectDraw->SetCooperativeLevel(pInit->m_hWnd,\r\n",
+"\t\tg_bRunWindowed ? DDSCL_NORMAL : DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN) != DD_OK)\r\n",
+"#endif\r\n"
+]
+],
+[
+"copy",
+641,
+647
+],
+[
+"text",
+[
+"\tif(!g_bRunWindowed)\r\n"
+]
+],
+[
+"copy",
+648,
+649
+],
+[
+"text",
+[
+"\t\tif(g_pDirectDraw->SetDisplayMode(pInit->m_Mode.m_Width, pInit->m_Mode.m_Height, g_TexturePageSize, 0, 0) != DD_OK)\r\n"
+]
+],
+[
+"copy",
+650,
+657
+],
+[
+"text",
+[
+"\tif(g_pDirectDraw->QueryInterface(IID_IDirect3D3, (void**)&g_pDirect3D) != DD_OK)\r\n"
+]
+],
+[
+"copy",
+658,
+659
+],
+[
+"text",
+[
+"\t\tAddDebugMessage(1, \"QueryInterface(IID_IDirect3D3) failed.. are you running NT 4.0?\");\r\n"
+]
+],
+[
+"copy",
+660,
+664
+],
+[
+"text",
+[
+"\tif(g_bRunWindowed || g_bFogDisabled)\r\n"
+]
+],
+[
+"copy",
+698,
+703
+],
+[
+"text",
+[
+"\t\tif(g_pDirectDraw->CreateSurface(&ddsd, &g_pPrimary, 0) != DD_OK)\r\n"
+]
+],
+[
+"copy",
+704,
+711
+],
+[
+"text",
+[
+"\t\tddsd.ddsCaps.dwCaps = g_TextureMemory | DDSCAPS_3DDEVICE;\r\n",
+"\t\tddsd.dwBackBufferCount = 0;\r\n"
+]
+],
+[
+"copy",
+457,
+458
+],
+[
+"text",
+[
+"\t\tddsd.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT;\r\n"
+]
+],
+[
+"copy",
+460,
+461
+],
+[
+"copy",
+711,
+712
+],
+[
+"text",
+[
+"\t\tif(g_pDirectDraw->CreateSurface(&ddsd, &g_pBackBuffer, 0) != DD_OK)\r\n"
+]
+],
+[
+"copy",
+717,
+722
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+722,
+723
+],
+[
+"text",
+[
+"\t}\r\n",
+"\telse\r\n"
+]
+],
+[
+"copy",
+724,
+725
+],
+[
+"copy",
+666,
+670
+],
+[
+"text",
+[
+"\t\tddsd.dwBackBufferCount = g_CV_TripleBuffer ? 2 : 1;\r\n",
+"\t\tif(g_pDirectDraw->CreateSurface(&ddsd, &g_pBackBuffer, 0) != DD_OK)\r\n"
+]
+],
+[
+"copy",
+733,
+734
+],
+[
+"text",
+[
+"\t\t\tif(ddsd.dwBackBufferCount != 2)\r\n"
+]
+],
+[
+"copy",
+739,
+740
+],
+[
+"copy",
+675,
+676
+],
+[
+"copy",
+756,
+760
+],
+[
+"copy",
+679,
+681
+],
+[
+"text",
+[
+"\t\t\tif(g_pDirectDraw->CreateSurface(&ddsd, &g_pBackBuffer, 0) != DD_OK)\r\n"
+]
+],
+[
+"copy",
+770,
+771
+],
+[
+"copy",
+675,
+679
+],
+[
+"copy",
+811,
+813
+],
+[
+"copy",
+688,
+690
+],
+[
+"text",
+[
+"\t\tif(!g_pOffscreen)\r\n"
+]
+],
+[
+"copy",
+835,
+836
+],
+[
+"copy",
+692,
+696
+],
+[
+"copy",
+846,
+848
+],
+[
+"text",
+[
+"\tif(g_pBackBuffer->QueryInterface(IID_IDirectDrawColorControl, (void**)&g_pColorControl) < 0)\r\n",
+"\t\tg_pColorControl = 0;\r\n",
+"\r\n",
+"\t// Clear all the buffers.\r\n",
+"\tmemset(&bltFx, 0, sizeof(bltFx));\r\n",
+"\tbltFx.dwSize = sizeof(bltFx);\r\n",
+"\tfor(i=0; i < 4; i++)\r\n",
+"\t{\r\n",
+"\t\tg_pOffscreen->Blt(0, 0, 0, DDBLT_COLORFILL | DDBLT_WAIT, &bltFx);\r\n"
+]
+],
+[
+"copy",
+735,
+738
+],
+[
+"text",
+[
+"\t// The Z buffer.\r\n",
+"\tg_bWantZBufferFormat = 1;\r\n",
+"\tif(g_pDirect3D->EnumZBufferFormats(deviceGuid, d3d_EnumZBufferFormatsCallback, 0) != D3D_OK || g_bWantZBufferFormat)\r\n"
+]
+],
+[
+"copy",
+439,
+441
+],
+[
+"copy",
+706,
+711
+],
+[
+"copy",
+457,
+458
+],
+[
+"text",
+[
+"\tddsd.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT;\r\n"
+]
+],
+[
+"copy",
+460,
+461
+],
+[
+"copy",
+459,
+460
+],
+[
+"text",
+[
+"\tddsd.ddsCaps.dwCaps = g_TextureMemory | DDSCAPS_ZBUFFER;\r\n",
+"\tmemcpy(&ddsd.ddpfPixelFormat, &g_ZBufferFormat, sizeof(DDPIXELFORMAT));\r\n",
+"\tif(g_pDirectDraw->CreateSurface(&ddsd, &g_pZBuffer, 0) != DD_OK)\r\n"
+]
+],
+[
+"copy",
+464,
+469
+],
+[
+"text",
+[
+"\r\n",
+"\tg_pOffscreen->AddAttachedSurface(g_pZBuffer);\r\n",
+"\r\n",
+"\t// The device and its viewport.\r\n",
+"\tif(g_pDirect3D->CreateDevice(deviceGuid, g_pOffscreen, &g_pD3DDevice, 0) != D3D_OK)\r\n"
+]
+],
+[
+"copy",
+739,
+742
+],
+[
+"text",
+[
+"\t\treturn 0;\r\n",
+"\t}\r\n",
+"\r\n",
+"\tif(g_pDirect3D->CreateViewport(&g_pD3DViewport, 0) != D3D_OK)\r\n",
+"\t{\r\n",
+"\t\tAddDebugMessage(1, \"Unable to create Direct3D viewport.\");\r\n",
+"\t\td3d_FreeDDraw();\r\n",
+"\t\treturn 0;\r\n",
+"\t}\r\n",
+"\r\n",
+"\tif(g_pD3DDevice->AddViewport(g_pD3DViewport) != D3D_OK)\r\n",
+"\t{\r\n",
+"\t\tAddDebugMessage(1, \"IDirect3DDevice2::AddViewport failed.\");\r\n",
+"\t\td3d_FreeDDraw();\r\n",
+"\t\treturn 0;\r\n",
+"\t}\r\n",
+"\r\n",
+"\tmemset(&viewport, 0, sizeof(viewport));\r\n",
+"\tviewport.dwSize = sizeof(viewport);\r\n",
+"\tviewport.dwX = 0;\r\n",
+"\tviewport.dwY = 0;\r\n",
+"\tviewport.dwWidth = pInit->m_Mode.m_Width;\r\n",
+"\tviewport.dwHeight = pInit->m_Mode.m_Height;\r\n",
+"\tviewport.dvClipX = -1.0f;\r\n",
+"\tviewport.dvClipY = 1.0f;\r\n",
+"\tviewport.dvClipWidth = 2.0f;\r\n",
+"\tviewport.dvClipHeight = 2.0f;\r\n",
+"\tviewport.dvMinZ = 0.0f;\r\n",
+"\tviewport.dvMaxZ = 1.0f;\r\n",
+"\tg_pD3DViewport->SetViewport2(&viewport);\r\n",
+"\r\n",
+"\tif(g_pD3DDevice->SetCurrentViewport(g_pD3DViewport) != D3D_OK)\r\n",
+"\t{\r\n",
+"\t\tAddDebugMessage(1, \"IDirect3DDevice2::SetCurrentViewport failed.\");\r\n",
+"\t\td3d_FreeDDraw();\r\n",
+"\t\treturn 0;\r\n",
+"\t}\r\n",
+"\r\n",
+"\t// The background material (black).\r\n",
+"\tif(g_pDirect3D->CreateMaterial(&g_pD3DMaterial, 0) != D3D_OK)\r\n",
+"\t{\r\n",
+"\t\tAddDebugMessage(1, \"IDirect3D2::CreateMaterial failed.\");\r\n",
+"\t\td3d_FreeDDraw();\r\n",
+"\t\treturn 0;\r\n",
+"\t}\r\n",
+"\r\n",
+"\tmemset(&material, 0, sizeof(material));\r\n",
+"\tmaterial.dwSize = sizeof(material);\r\n",
+"\tmaterial.diffuse.r = material.diffuse.g = material.diffuse.b = 0.0f;\r\n",
+"\tmaterial.ambient.r = material.ambient.g = material.ambient.b = 0.0f;\r\n",
+"\tg_pD3DMaterial->SetMaterial(&material);\r\n",
+"\r\n",
+"\tif(g_pD3DMaterial->GetHandle(g_pD3DDevice, &hMaterial) != D3D_OK)\r\n",
+"\t{\r\n",
+"\t\tAddDebugMessage(1, \"IDirect3DMaterial::GetHandle failed.\");\r\n",
+"\t\td3d_FreeDDraw();\r\n",
+"\t\treturn 0;\r\n",
+"\t}\r\n",
+"\r\n",
+"\tg_pD3DViewport->SetBackground(hMaterial);\r\n",
+"\r\n",
+"\td3d_GetDeviceCaps(g_pD3DDevice, &g_DeviceCaps);\r\n",
+"\td3d_SetDefaultRenderStates();\r\n",
+"\r\n",
+"\t// What the blending caps allow.\r\n",
+"\tg_bZBufferHSR = !(g_DeviceCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_ZBUFFERLESSHSR);\r\n",
+"\r\n",
+"\tif(g_bZBufferHSR && (g_DeviceCaps.m_TriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_SRCALPHA))\r\n",
+"\t\tg_bAlphaBlend = 1;\r\n"
+]
+],
+[
+"copy",
+851,
+852
+],
+[
+"text",
+[
+"\t\tg_bAlphaBlend = 0;\r\n",
+"\r\n",
+"\tif((g_DeviceCaps.m_TriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_ZERO) && (g_DeviceCaps.m_TriCaps.dwDestBlendCaps & D3DPBLENDCAPS_SRCCOLOR))\r\n",
+"\t\tg_bLightmapping = 1;\r\n"
+]
+],
+[
+"copy",
+855,
+856
+],
+[
+"text",
+[
+"\t\tg_bLightmapping = 0;\r\n",
+"\r\n",
+"\tif((g_DeviceCaps.m_TriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_ONE) && (g_DeviceCaps.m_TriCaps.dwDestBlendCaps & D3DPBLENDCAPS_ONE))\r\n",
+"\t\tg_bAdditiveBlend = 1;\r\n"
+]
+],
+[
+"copy",
+859,
+860
+],
+[
+"text",
+[
+"\t\tg_bAdditiveBlend = 0;\r\n"
+]
+],
+[
+"copy",
+861,
+862
+],
+[
+"text",
+[
+"\t// Lightmapping mode.\r\n",
+"\tg_LightmapTextureStage = 0;\r\n"
+]
+],
+[
+"copy",
+863,
+864
+],
+[
+"text",
+[
+"\tg_bOnePassLightmapping = g_CV_Force1Pass;\r\n",
+"\tif(g_bOnePassLightmapping)\r\n"
+]
+],
+[
+"copy",
+866,
+867
+],
+[
+"text",
+[
+"#ifdef D3D_SDK242\r\n",
+"\t\t// LithTech SDK 24.2a: no validation of the two-stage set-up yet.\r\n",
+"\t\tg_pD3DDevice->SetTextureStageState(1, D3DTSS_MINFILTER, D3DTFN_LINEAR);\r\n",
+"\t\tg_pD3DDevice->SetTextureStageState(1, D3DTSS_MAGFILTER, D3DTFG_LINEAR);\r\n",
+"\t\tg_pD3DDevice->SetTextureStageState(1, D3DTSS_MIPFILTER, D3DTFP_POINT);\r\n",
+"\t\tg_LightmapTextureStage = 1;\r\n"
+]
+],
+[
+"copy",
+873,
+874
+],
+[
+"text",
+[
+"#else\r\n",
+"\t\td3d_SetLightmapStageStates();\r\n",
+"\t\tif(g_pD3DDevice->ValidateDevice(&nPasses) == D3D_OK && g_DeviceCaps.m_Desc.wMaxSimultaneousTextures > 1)\r\n"
+]
+],
+[
+"copy",
+871,
+872
+],
+[
+"text",
+[
+"\t\t\tg_pD3DDevice->SetTextureStageState(1, D3DTSS_MINFILTER, D3DTFN_LINEAR);\r\n",
+"\t\t\tg_pD3DDevice->SetTextureStageState(1, D3DTSS_MAGFILTER, D3DTFG_LINEAR);\r\n",
+"\t\t\tg_pD3DDevice->SetTextureStageState(1, D3DTSS_MIPFILTER, D3DTFP_POINT);\r\n",
+"\t\t\tg_LightmapTextureStage = 1;\r\n"
+]
+],
+[
+"copy",
+873,
+877
+],
+[
+"text",
+[
+"\t\t\tg_bOnePassLightmapping = 0;\r\n",
+"\t\t\tAddDebugMessage(0, \"Force1Pass doesn't work on this card.  Using 2 pass lightmapping.\");\r\n"
+]
+],
+[
+"copy",
+879,
+880
+],
+[
+"text",
+[
+"#endif\r\n"
+]
+],
+[
+"copy",
+880,
+886
+],
+[
+"text",
+[
+"\td3d_CheckSpecialCards();\r\n",
+"\r\n",
+"\tif(!d3d_InitTextures())\r\n"
+]
+],
+[
+"copy",
+889,
+893
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+894,
+896
+]
+],
 "d3d_optimizedsurface.cpp": [
 [
 "text",

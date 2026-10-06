@@ -131,7 +131,11 @@ void d3d_StrUpper(char *pStr)
 
 int d3d_CountSetBits(uint32 mask)
 {
+#ifdef D3D_SDK242
+	WORD i, count;		// LithTech SDK 24.2a: 16-bit counters (and 0xffff after each increment)
+#else
 	int i, count;
+#endif
 
 	count = 0;
 	for (i = 0; i < 32; i++)

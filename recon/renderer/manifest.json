@@ -80,6 +80,21 @@
    "seeded": "renderer_jupiter"
   },
   {
+   "source": "recon/renderer/d3d/d3d_clippoly.cpp",
+   "modules": [
+    "d3d.ren"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_ClipPolygon": "0x9290",
+     "d3d_GetPolyVertices": "0x8f20"
+    }
+   },
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip"
+   }
+  },
+  {
    "source": "3d_ops.cpp",
    "seeded": "renderer_jupiter",
    "modules": [
@@ -167,6 +182,42 @@
     },
     "soft.ren": {
      "d3d_TransformSpriteVerts": "0x1ae20"
+    }
+   }
+  },
+  {
+   "source": "drawobjects.cpp",
+   "seeded": "renderer_jupiter",
+   "modules": [
+    "d3d.ren",
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_TermObjectModules": "0x29d40",
+     "d3d_FlushObjectQueues": "0x29d80",
+     "d3d_InitObjectQueues": "0x29e10",
+     "d3d_InitObjectModules": "0x29e30"
+    },
+    "soft.ren": {
+     "d3d_TermObjectModules": "0x199b0",
+     "d3d_FlushObjectQueues": "0x199f0",
+     "d3d_InitObjectQueues": "0x19a20",
+     "d3d_InitObjectModules": "0x19a40"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_TermObjectModules": "0x27d30",
+     "d3d_FlushObjectQueues": "0x27d70",
+     "d3d_InitObjectQueues": "0x27e10",
+     "d3d_InitObjectModules": "0x27e30"
+    },
+    "soft.ren@sdk24.2a": {
+     "d3d_TermObjectModules": "0x18890",
+     "d3d_FlushObjectQueues": "0x188d0",
+     "d3d_InitObjectQueues": "0x18900",
+     "d3d_InitObjectModules": "0x18920"
     }
    }
   },
@@ -451,7 +502,36 @@
    }
   },
   {
-   "source": "recon/renderer/d3d/d3d_init.cpp",
+   "source": "recon/renderer/d3d/d3d_drawstate.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_DisableTexture": "0x16700",
+     "d3d_SetTextureStates2D": "0x16750",
+     "d3d_SetTranslucentObjectStates": "0x16880",
+     "d3d_UnsetTranslucentObjectStates": "0x16910",
+     "d3d_SetTLVertexBufferSize": "0x16970",
+     "d3d_FreeObjectQueue": "0x190d0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_DisableTexture": "0x18b10",
+     "d3d_SetTextureStates2D": "0x17cf0",
+     "d3d_SetTranslucentObjectStates": "0x17e30",
+     "d3d_UnsetTranslucentObjectStates": "0x17ec0",
+     "d3d_SetTLVertexBufferSize": "0x17f20",
+     "d3d_FreeObjectQueue": "0x18a00"
+    }
+   },
+   "include_dirs": [
+    "assets/blood2src/Misc"
+   ]
+  },
+  {
+   "source": "d3d_init.cpp",
+   "seeded": "renderer_avp2",
    "modules": [
     "d3d.ren",
     "d3d.ren@sdk24.2a"
@@ -478,7 +558,9 @@
      "d3d_SetDefaultRenderStates": "0x1c9e0",
      "d3d_EnumZBufferFormatsCallback": "0x1cca0",
      "d3d_IsConsoleVarString": "0x1cd10",
-     "d3d_CheckSpecialCards": "0x1cd60"
+     "d3d_CheckSpecialCards": "0x1cd60",
+     "d3d_GetDeviceCaps": "0x1c6e0",
+     "d3d_InitDevice": "0x1d210"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_DeleteContext": "0x1b970",
@@ -496,7 +578,80 @@
      "d3d_SetDefaultRenderStates": "0x1b4e0",
      "d3d_EnumZBufferFormatsCallback": "0x1b780",
      "d3d_IsConsoleVarString": "0x1b7f0",
-     "d3d_CheckSpecialCards": "0x1b840"
+     "d3d_CheckSpecialCards": "0x1b840",
+     "d3d_GetDeviceCaps": "0x1b1f0",
+     "d3d_InitDevice": "0x1bcd0"
+    }
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_lightadd.cpp",
+   "modules": [
+    "d3d.ren"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_SetLightAddStates": "0x240e0",
+     "d3d_UnsetLightAddStates": "0x24130"
+    }
+   },
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip"
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_objectqueues.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "include_dirs": [
+    "assets/blood2src/Misc"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_SpritePreFrame": "0x30580",
+     "d3d_ProcessSprite": "0x305b0",
+     "d3d_WorldModelPreFrame": "0x32c60",
+     "d3d_ProcessWorldModel": "0x32c90",
+     "d3d_PolyGridPreFrame": "0x2a240",
+     "d3d_ProcessPolyGrid": "0x2a270",
+     "d3d_LineSystemPreFrame": "0x247b0",
+     "d3d_ProcessLineSystem": "0x247c0",
+     "d3d_ProcessModel": "0x29b80"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_SpritePreFrame": "0x2c360",
+     "d3d_ProcessSprite": "0x2c390",
+     "d3d_WorldModelPreFrame": "0x2dad0",
+     "d3d_ProcessWorldModel": "0x2db00",
+     "d3d_PolyGridPreFrame": "0x28210",
+     "d3d_ProcessPolyGrid": "0x28240",
+     "d3d_LineSystemPreFrame": "0x225e0",
+     "d3d_ProcessLineSystem": "0x225f0",
+     "d3d_ProcessModel": "0x27b60"
+    }
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_drawqueues.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "include_dirs": [
+    "assets/blood2src/Misc"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_DrawSolidModels": "0x29c10",
+     "d3d_DrawTranslucentModels": "0x29cd0",
+     "d3d_DrawParticleSystems": "0x2a0b0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_DrawSolidModels": "0x27c00",
+     "d3d_DrawTranslucentModels": "0x27cc0",
+     "d3d_DrawParticleSystems": "0x28040"
     }
    }
   },
@@ -514,10 +669,12 @@
    },
    "defines": {
     "d3d.ren@sdk24.2a": [
-     "NUM_RCONVARS=94"
+     "NUM_RCONVARS=94",
+     "D3D_SDK242"
     ],
     "soft.ren@sdk24.2a": [
-     "NUM_RCONVARS=94"
+     "NUM_RCONVARS=94",
+     "D3D_SDK242"
     ]
    },
    "functions": {
@@ -671,7 +828,8 @@
      "d3d_StartOptimized2D": "0x14320",
      "d3d_EndOptimized2D": "0x14330",
      "d3d_IsInOptimized2D": "0x14340",
-     "d3d_SetSoftSky": "0x14350"
+     "d3d_SetSoftSky": "0x14350",
+     "d3d_CreateContext": "0x14390"
     },
     "soft.ren@sdk24.2a": {
      "d3d_DeleteContext": "0x147b0",
@@ -682,8 +840,18 @@
      "d3d_StartOptimized2D": "0x14840",
      "d3d_EndOptimized2D": "0x14850",
      "d3d_IsInOptimized2D": "0x14860",
-     "d3d_SetSoftSky": "0x14880"
+     "d3d_SetSoftSky": "0x14880",
+     "d3d_CreateContext": "0x148c0"
     }
+   },
+   "defines": {
+    "soft.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd"
    }
   },
   {
@@ -696,12 +864,52 @@
     "soft.ren": {
      "d3d_FreeTextureData": "0x255c0",
      "d3d_UnbindTexture": "0x25620",
-     "d3d_QueryDeletePalette": "0x25640"
+     "d3d_QueryDeletePalette": "0x25640",
+     "d3d_SetTexture": "0x25720",
+     "d3d_SetTexturePolygon": "0x25790",
+     "d3d_DisableTexture": "0x257f0",
+     "d3d_FreePaletteTables": "0x25800"
     },
     "soft.ren@sdk24.2a": {
      "d3d_FreeTextureData": "0x21e20",
      "d3d_UnbindTexture": "0x21e80",
-     "d3d_QueryDeletePalette": "0x21ea0"
+     "d3d_QueryDeletePalette": "0x21ea0",
+     "d3d_SetTexture": "0x21f90",
+     "d3d_SetTexturePolygon": "0x21ff0",
+     "d3d_DisableTexture": "0x22050",
+     "d3d_FreePaletteTables": "0x22060"
+    }
+   }
+  },
+  {
+   "source": "recon/renderer/soft/soft_objectqueues.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "include_dirs": [
+    "assets/blood2src/Misc"
+   ],
+   "functions": {
+    "soft.ren": {
+     "d3d_SpritePreFrame": "0x21850",
+     "d3d_ProcessSprite": "0x21880",
+     "d3d_PolyGridPreFrame": "0x1b120",
+     "d3d_ProcessPolyGrid": "0x1b150",
+     "d3d_ParticleSystemPreFrame": "0x1a410",
+     "d3d_ProcessModel": "0x15e90",
+     "d3d_ProcessWorldModel": "0x21a20",
+     "d3d_DrawModels": "0x15f10"
+    },
+    "soft.ren@sdk24.2a": {
+     "d3d_SpritePreFrame": "0x1ec90",
+     "d3d_ProcessSprite": "0x1ecc0",
+     "d3d_PolyGridPreFrame": "0x1a040",
+     "d3d_ProcessPolyGrid": "0x1a070",
+     "d3d_ParticleSystemPreFrame": "0x19370",
+     "d3d_ProcessModel": "0x16360",
+     "d3d_ProcessWorldModel": "0x1ee70",
+     "d3d_DrawModels": "0x163e0"
     }
    }
   },

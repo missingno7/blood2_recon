@@ -21,6 +21,11 @@
    "base": null,
    "sha256": "195fdadda394ea158a9766df29ad5cd3e41882e60b143af21f56c19a0bb938b2"
   },
+  "drawobjects.cpp": {
+   "base": "runtime/render_a/src/sys/d3d/drawobjects.cpp",
+   "base_sha256": "2fe5e35c8999416d21fa811db36f7d2d2840b1541bb79a1220c7fc4d0c0b7569",
+   "sha256": "32d87a7cf4a1df8ab20fa2bd6970d002de421d3c22fda0487c8ef8c6eb5a95ad"
+  },
   "drawsprite.cpp": {
    "base": null,
    "sha256": "fa6fa45f51ac26ab067896121f07dfaa18c967158ce19431e206c777522effdf"
