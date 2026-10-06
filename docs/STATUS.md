@@ -64,12 +64,25 @@ apart (1999-02-26 21:42) — one source tree, two configurations.
 
 ## Current match state (toolchain msvc5_sp3, patches 0001–0002)
 
-| target | state | linked function bytes matching |
-|---|---|---|
-| CRes 2.1 / NM | EXACT_EXCEPT_TIMESTAMP | – |
-| CShell 2.1 / NM | NEAR_MATCH | 99.30 % / 99.32 % (game code 100 %) |
-| Object 2.1 / NM | NEAR_MATCH | 95.56 % / 94.57 % |
-| Blood2Sv 2.1 / B2NmSrv NM | NEAR_MATCH | 97.19 % / 93.60 % |
+`strict` = FUNCTION_MATCH: identical bytes **and** every relocation/call/import/data target proven to
+be the corresponding target (adopted from the icytower discipline: masked equality is never a match).
+`effective` = identical bytes after masking relocations only.
+
+| target | state | strict | effective |
+|---|---|---|---|
+| CRes 2.1 / NM | EXACT_EXCEPT_TIMESTAMP | – | – |
+| CShell 2.1 / NM | NEAR_MATCH | 97.37 % / 97.43 % | 99.30 % / 99.32 % |
+| Object 2.1 / NM | NEAR_MATCH / PARTIAL | 90.95 % / 87.61 % | 95.56 % / 94.57 % |
+| Blood2Sv 2.1 / B2NmSrv NM | NEAR_MATCH / PARTIAL | 93.12 % / 87.46 % | 97.19 % / 93.60 % |
+
+CShell's strict gap is almost entirely calls into the LTGUIMgr functions that do not match yet.
+Compiler matrix for Object (effective): SP3 95.56 %, SP2 94.06 %, RTM 64.9 % — none is the original back end.
+
+## Workflow (acceptance)
+Reconstruction changes enter `recon/patches/<series>/` only through `scripts/gate.py CANDIDATE.patch
+--name NNNN-title --promote`: fresh baseline and candidate builds, no FUNCTION_MATCH may regress,
+at least one must be gained, and a second clean build must reproduce all objects and images
+(timestamps aside). Then `scripts/measure.py` refreshes `analysis/match_status.json`.
 
 ## Next steps
 1. Obtain link 5.10.7287 and the matching `c2.exe`; re-run `scripts/measure.py` over the compiler

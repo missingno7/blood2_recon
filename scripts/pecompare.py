@@ -387,6 +387,7 @@ def main(argv):
         for f in fr:
             sb[strict[f[2]][0]] += f[4]
         rep['functions']['strict_bytes'] = dict(sb)
+        rep['functions']['status'] = {'%s|%s' % (f[0], f[1]): strict[f[2]][0] for f in fr}
         rep['functions']['strict_match_pct'] = round(100.0 * sb['FUNCTION_MATCH'] / max(tot, 1), 2)
         rep['functions']['effective_only'] = [(f[0], f[1], f[4], strict[f[2]][2]) for f in fr
                                               if strict[f[2]][0] == 'EFFECTIVE_MATCH']
