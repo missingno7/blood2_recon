@@ -23,6 +23,7 @@ python scripts/inventory.py      # oracle/manifests/*, analysis/pe_metadata.json
 python scripts/components.py     # docs/component_inventory.md
 python scripts/measure.py        # build all source-available targets -> analysis/match_status.json
 python scripts/debt.py           # analysis/reconstruction_debt.json, docs/reconstruction_debt.md
+python scripts/engine_inventory.py  # analysis/engine_functions.json, docs/engine_function_inventory.md (no-source modules)
 ```
 
 `scripts/mktree.py make --series b2_21` materialises pristine source + patches into `build/src/b2_21`;
