@@ -72,9 +72,21 @@ def side_inputs():
     return err, rec
 
 
+def near_inputs():
+    import glob
+    near = collections.defaultdict(list)
+    for p in glob.glob(os.path.join(ROOT, 'analysis', 'nearmap', '*.json')):
+        d = json.load(open(p))
+        for rva, m in d['functions'].items():
+            near[(d['module'], int(rva, 16))].append({'build': d['build'], 'class': m['class'],
+                                                      'sibling_rva': m['sibling_rva'], 'score': m['score']})
+    return near
+
+
 def engine_rows():
     d = json.load(open(os.path.join(ROOT, 'analysis', 'engine_functions.json')))
     errnames, recon = side_inputs()
+    near = near_inputs()
     rows = []
     for f in d['functions']:
         if f['module'] == 'DE_Msg.dll' and f['state'] == 'THIRD_PARTY_EXTERNAL':
@@ -134,6 +146,7 @@ def engine_rows():
             'status': rc[0] if rc else 'NOT_RECONSTRUCTED',
             'reconstruction': {'tu_object': rc[1], 'symbol': rc[2]} if rc else None,
             'name_conflict': name_conflict,
+            'near_siblings': near.get((f['module'], int(f['rva'], 16)), []),
             'primary_seed': primary_seed(cls, depth, dbg, ss),
         })
     return rows
@@ -179,6 +192,8 @@ def main():
     kinds = collections.OrderedDict([
         ('near-binary ancestry (any older snapshot, unique)', lambda r: r['ancestry_depth'] is not None),
         ('  ... back to SDK 24.2a / Shogo demo / 1.0', lambda r: r['ancestry_depth'] in ('b1.0', 'sdk24.2a', 'shogo_demo2.1')),
+        ('cross-compiler sibling correspondence (unique, function-level)',
+         lambda r: any(n['class'] == 'NEAR_UNIQUE' for n in r['near_siblings'])),
         ('debug-guided (>= medium)', lambda r: r['debug_sibling'] and conf_ok(r['debug_sibling']['confidence'])),
         ('debug-guided (any)', lambda r: bool(r['debug_sibling'])),
         ('source descendant (Jupiter, any)', lambda r: bool(r['source_descendant'])),

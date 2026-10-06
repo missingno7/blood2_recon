@@ -35,7 +35,11 @@ def cstr(pe, va):
 
 
 def scan(module, funcs):
-    pe = pefile.PE(os.path.join(ROOT, 'assets', 'b2.1', module))
+    return scan_path(os.path.join(ROOT, 'assets', 'b2.1', module), funcs)
+
+
+def scan_path(path, funcs):
+    pe = pefile.PE(path)
     base = pe.OPTIONAL_HEADER.ImageBase
     md = Cs(CS_ARCH_X86, CS_MODE_32); md.detail = True
     sites = []                      # (func_rva, P, G, fnName, err)
