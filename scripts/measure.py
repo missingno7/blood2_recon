@@ -73,15 +73,16 @@ def main(argv):
         for k, v in f.get('per_object', {}).items():
             o = k.split(':')[0] if ':' in k else 'game'
             origin.setdefault(o, [0, 0])
-            origin[o][0] += v[0]; origin[o][1] += v[1]
+            origin.setdefault(o, [0, 0])
+            origin[o][0] += v[0]; origin[o][1] += v[1]   # [strict FUNCTION_MATCH bytes, total]
         if rep['whole_file_identical']:
             state = 'EXACT'
         elif rep['identical_except_timestamps']:
             state = 'EXACT_EXCEPT_TIMESTAMP'
-        elif f and f.get('matched_byte_pct', 0) >= 99.999:
-            state = 'CODE_MATCH_LAYOUT_DIFFERS'
+        elif f and f.get('strict_match_pct', 0) >= 99.999:
+            state = 'ALL_FUNCTIONS_MATCH'
         else:
-            state = 'NEAR_MATCH' if f.get('matched_byte_pct', 0) >= 90 else 'PARTIAL'
+            state = 'NEAR_MATCH' if f.get('strict_match_pct', 0) >= 90 else 'PARTIAL'
         status[name] = {
             'project': proj, 'config': cfg, 'oracle': os.path.relpath(oracle, ROOT).replace('\\', '/'),
             'toolchain': tag, 'state': state,
@@ -91,12 +92,15 @@ def main(argv):
             'imports_identical': rep['imports']['identical'], 'resources_differ': rep['resources']['data_differs'],
             'relocs': rep['relocs'],
             'function_bytes': f.get('bytes'), 'function_bytes_by_class': f.get('bytes_by_class'),
-            'matched_byte_pct': f.get('matched_byte_pct'),
+            'strict_match_pct': f.get('strict_match_pct'),          # FUNCTION_MATCH: bytes + targets proven
+            'effective_match_pct': f.get('matched_byte_pct'),      # equal under relocation masking only
+            'function_bytes_strict': f.get('strict_bytes'),
+            'effective_only_functions': f.get('effective_only', []),
             'bytes_by_origin': origin,
             'unmatched_bytes_by_object': dict(sorted(per_obj.items(), key=lambda kv: -kv[1])),
             'unmatched_functions': f.get('unmatched', []),
         }
-        print('%-13s %-26s matched=%s%%' % (name, state, f.get('matched_byte_pct', '-')))
+        print('%-13s %-22s strict=%s%% effective=%s%%' % (name, state, f.get('strict_match_pct', '-'), f.get('matched_byte_pct', '-')))
     json.dump(status, open(a.out, 'w'), indent=1)
 
 

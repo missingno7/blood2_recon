@@ -51,7 +51,10 @@ class Image:
         return self.data[s.PointerToRawData:s.PointerToRawData + s.SizeOfRawData]
 
     def get(self, rva, n):
-        return self.pe.get_data(rva, n)
+        try:
+            return self.pe.get_data(rva, n)
+        except pefile.PEFormatError:
+            return b''          # e.g. uninitialized data (.bss tail) or an out-of-image value
 
     def imports(self):
         out = []
@@ -214,6 +217,113 @@ def compare_functions(orig, new, mapfile):
     return res
 
 
+def parse_map_all(path, image_base):
+    """Every public and static symbol in the map: sorted [(rva, name, section_index)]."""
+    out = set()
+    for ln in open(path, encoding='latin-1'):
+        m = re.match(r'\s*(000[1-9]):([0-9a-fA-F]{8})\s+(\S+)\s+([0-9a-fA-F]{8})\s', ln)
+        if m and int(m.group(4), 16) >= image_base:
+            out.add((int(m.group(4), 16) - image_base, m.group(3), int(m.group(1))))
+    return sorted(out)
+
+
+def _iat(img):
+    d = {}
+    for imp in getattr(img.pe, 'DIRECTORY_ENTRY_IMPORT', []):
+        for i in imp.imports:
+            d[i.address - img.base] = '%s!%s' % (imp.dll.decode().lower(), i.name.decode() if i.name else '#%d' % i.ordinal)
+    return d
+
+
+def _sites(img, rva, size, md):
+    """(offset, target_rva, kind) of every address-bearing operand in [rva, rva+size)."""
+    out = []
+    data = img.get(rva, size)
+    offs = [r - rva for r in img.relocs if rva <= r <= rva + size - 4] if img.relocs else _pseudo_relocs(img, rva, data)
+    for k in offs:
+        out.append((k, (struct.unpack_from('<I', data, k)[0] - img.base) & 0xFFFFFFFF, 'abs'))
+    try:
+        for insn in md.disasm(data, rva):
+            b = insn.bytes
+            if (b[0] in (0xE8, 0xE9) and insn.size == 5) or (b[0] == 0x0F and 0x80 <= b[1] <= 0x8F and insn.size == 6):
+                tgt = (insn.address + insn.size + struct.unpack_from('<i', b, insn.size - 4)[0]) & 0xFFFFFFFF
+                if not (rva <= tgt < rva + size):
+                    out.append((insn.address - rva + insn.size - 4, tgt, 'rel32'))
+    except Exception:
+        pass
+    return sorted(out)
+
+
+def _same_function(orig, new, rn, ro, size, md):
+    return bool(size) and ro >= 0 and mask_range(orig, ro, size, md) == mask_range(new, rn, size, md)
+
+
+def verify_targets(orig, new, res, mapfile):
+    """Strict check (icytower discipline: masked equality is never a match).
+    For each located function, every address operand must resolve to the *corresponding* target:
+      - code targets: the original address of the same rebuilt symbol (+ same offset);
+      - import slots: the same DLL!function in both import tables;
+      - data targets: per rebuilt data symbol, one consistent original base, injective across symbols.
+    Returns {rebuilt_rva: (status, n_sites, n_unverified)} with status FUNCTION_MATCH /
+    EFFECTIVE_MATCH (bytes equal under masking, targets not all proven) / DIFFER."""
+    md = Cs(CS_ARCH_X86, CS_MODE_32)
+    syms = parse_map_all(mapfile, new.base)
+    srva = [s[0] for s in syms]
+    located = {r[2]: r[3] for r in res if r[3] is not None}
+    sizes = {r[2]: r[4] for r in res}
+    iat_n, iat_o = _iat(new), _iat(orig)
+    data_pairs = collections.defaultdict(set)
+    pending = {}
+    for name, obj, rn, ro, size, cls in res:
+        if ro is None:
+            continue
+        sn, so = _sites(new, rn, size, md), _sites(orig, ro, size, md)
+        if [(k, kind) for k, _, kind in sn] != [(k, kind) for k, _, kind in so]:
+            pending[rn] = ('EFFECTIVE_MATCH', len(sn), len(sn), []); continue
+        unver, refs = 0, []
+        for (k, tn, kind), (_, to, _) in zip(sn, so):
+            if tn in iat_n or to in iat_o:
+                unver += iat_n.get(tn) != iat_o.get(to) or tn not in iat_n
+                continue
+            i = bisect.bisect_right(srva, tn) - 1
+            if i < 0:
+                unver += 1; continue
+            s_rva, s_name, s_sec = syms[i]
+            off = tn - s_rva
+            if s_rva in located:                 # a located function (or code in it)
+                if located[s_rva] + off != to:
+                    # byte-identical duplicate functions: the reference itself disambiguates
+                    unver += not _same_function(orig, new, s_rva, to - off, sizes.get(s_rva), md)
+            elif s_sec == 1:
+                unver += 1                       # code target not located in the original
+            else:
+                refs.append((s_rva, tn, to, off))
+                data_pairs[s_rva].add(to - off)
+        pending[rn] = ('?', len(sn), unver, refs)
+    base_owner = collections.Counter(next(iter(v)) for v in data_pairs.values() if len(v) == 1)
+    good_data = {s for s, v in data_pairs.items() if len(v) == 1 and base_owner[next(iter(v))] == 1}
+    out = {}
+    for rn, (st, n, unver, refs) in pending.items():
+        if st == '?':
+            for s_rva, tn, to, off in refs:
+                if s_rva in good_data:
+                    continue
+                # not resolvable through a map symbol (e.g. unnamed string literals): accept only
+                # if the referenced contents are identical up to the next map symbol / NUL / 64 bytes
+                j = bisect.bisect_right(srva, tn)
+                lim = min(64, (srva[j] - tn) if j < len(srva) else 64)
+                a, b = new.get(tn, lim), orig.get(to, lim)
+                if a.find(b'\0') >= 0:
+                    a = a[:a.find(b'\0') + 1]
+                unver += lim <= 0 or a != b[:len(a)]
+            st = 'FUNCTION_MATCH' if unver == 0 else 'EFFECTIVE_MATCH'
+        out[rn] = (st, n, unver)
+    for r in res:
+        if r[3] is None:
+            out[r[2]] = ('DIFFER', 0, 0)
+    return out
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument('orig'); ap.add_argument('new')
@@ -261,10 +371,21 @@ def main(argv):
             by[f[5]] += 1; byb[f[5]] += f[4]
         rep['functions'] = {'count': len(fr), 'bytes': tot, 'by_class': dict(by), 'bytes_by_class': dict(byb),
                             'matched_byte_pct': round(100.0 * (byb['SAME_ADDR_EXACT'] + byb['MASKED_MATCH']) / max(tot, 1), 2)}
-        per_obj = collections.defaultdict(lambda: [0, 0])
+        strict = verify_targets(o, n, fr, a.map)
+        sb = collections.Counter()
+        for f in fr:
+            sb[strict[f[2]][0]] += f[4]
+        rep['functions']['strict_bytes'] = dict(sb)
+        rep['functions']['strict_match_pct'] = round(100.0 * sb['FUNCTION_MATCH'] / max(tot, 1), 2)
+        rep['functions']['effective_only'] = [(f[0], f[1], f[4], strict[f[2]][2]) for f in fr
+                                              if strict[f[2]][0] == 'EFFECTIVE_MATCH']
+        # per object: [strict-matched bytes, total bytes, effective(masked)-matched bytes]
+        per_obj = collections.defaultdict(lambda: [0, 0, 0])
         for f in fr:
             per_obj[f[1]][1] += f[4]
             if f[5] != 'UNMATCHED':
+                per_obj[f[1]][2] += f[4]
+            if strict[f[2]][0] == 'FUNCTION_MATCH':
                 per_obj[f[1]][0] += f[4]
         rep['functions']['per_object'] = {k: v for k, v in sorted(per_obj.items())}
         rep['functions']['unmatched'] = [(f[0], f[1], f[4]) for f in sorted(fr, key=lambda f: -f[4]) if f[5] == 'UNMATCHED']
@@ -283,7 +404,7 @@ def main(argv):
     print('relocs:', rep['relocs'])
     if a.map:
         f = rep['functions']
-        print('functions: %d, %d bytes, classes %s, matched %.2f%% of function bytes' % (f['count'], f['bytes'], f['bytes_by_class'], f['matched_byte_pct']))
+        print('functions: %d, %d bytes, located %s (%.2f%%) | strict %s -> FUNCTION_MATCH %.2f%%' % (f['count'], f['bytes'], f['bytes_by_class'], f['matched_byte_pct'], f['strict_bytes'], f['strict_match_pct']))
         for u in f['unmatched'][:a.list_unmatched]:
             print('   UNMATCHED %6d %s (%s)' % (u[2], u[0], u[1]))
 
