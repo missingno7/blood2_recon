@@ -1,0 +1,15 @@
+# Retail/oracle material and preserved archives are never committed
+/assets/
+# Generated/temporary outputs
+/build/
+/oracle/extracted/
+/analysis/cache/
+/analysis/disasm/
+*.obj
+*.pch
+*.pdb
+*.idb
+*.ilk
+*.res
+__pycache__/
+*.pyc

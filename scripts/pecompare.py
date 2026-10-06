@@ -1,0 +1,228 @@
+"""Structural PE comparison: original (oracle) vs rebuilt.
+
+Usage:
+  python scripts/pecompare.py ORIG REBUILT [--map REBUILT.map] [--json OUT.json] [--list-unmatched N]
+
+Reports, independently:
+  headers   - differing optional/file header fields (timestamp/checksum reported separately)
+  sections  - per section: size, raw identity, % identical bytes at same offset, reloc-masked identity
+  imports   - DLL/function set + order differences
+  exports   - differences
+  resources - (type,name,lang) entries and data hashes
+  relocs    - count and set differences
+  functions - with --map: each rebuilt function's bytes, with relocated dwords and out-of-function
+              rel32 branch operands masked, is located in the original .text. Classes:
+                SAME_ADDR_EXACT  identical raw bytes at identical RVA
+                MASKED_MATCH     identical after masking (layout/address differences only)
+                UNMATCHED        no reloc-normalized match found
+"""
+import argparse, bisect, collections, hashlib, json, re, struct, sys
+import pefile
+from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+
+HDR_FIELDS = ['Machine', 'Characteristics', 'MajorLinkerVersion', 'MinorLinkerVersion', 'SizeOfCode',
+              'SizeOfInitializedData', 'SizeOfUninitializedData', 'AddressOfEntryPoint', 'BaseOfCode',
+              'BaseOfData', 'ImageBase', 'SectionAlignment', 'FileAlignment', 'MajorOperatingSystemVersion',
+              'MinorOperatingSystemVersion', 'MajorImageVersion', 'MinorImageVersion',
+              'MajorSubsystemVersion', 'MinorSubsystemVersion', 'SizeOfImage', 'SizeOfHeaders',
+              'Subsystem', 'DllCharacteristics', 'SizeOfStackReserve', 'SizeOfStackCommit',
+              'SizeOfHeapReserve', 'SizeOfHeapCommit', 'NumberOfRvaAndSizes', 'NumberOfSections']
+
+
+class Image:
+    def __init__(self, path):
+        self.path = path
+        self.data = open(path, 'rb').read()
+        self.pe = pefile.PE(data=self.data)
+        self.base = self.pe.OPTIONAL_HEADER.ImageBase
+        self.relocs = set()
+        for b in getattr(self.pe, 'DIRECTORY_ENTRY_BASERELOC', []):
+            for e in b.entries:
+                if e.type == 3:
+                    self.relocs.add(e.rva)
+        self.sections = {s.Name.rstrip(b'\0').decode('latin-1'): s for s in self.pe.sections}
+
+    def hdr(self, f):
+        for st in (self.pe.FILE_HEADER, self.pe.OPTIONAL_HEADER):
+            if hasattr(st, f):
+                return getattr(st, f)
+
+    def sec_bytes(self, s):
+        return self.data[s.PointerToRawData:s.PointerToRawData + s.SizeOfRawData]
+
+    def get(self, rva, n):
+        return self.pe.get_data(rva, n)
+
+    def imports(self):
+        out = []
+        for d in getattr(self.pe, 'DIRECTORY_ENTRY_IMPORT', []):
+            out.append((d.dll.decode().lower(), [i.name.decode() if i.name else '#%d' % i.ordinal for i in d.imports]))
+        return out
+
+    def exports(self):
+        e = getattr(self.pe, 'DIRECTORY_ENTRY_EXPORT', None)
+        return [(x.ordinal, x.name.decode() if x.name else None) for x in e.symbols] if e else []
+
+    def resources(self):
+        out = {}
+        def walk(d, path):
+            for e in d.entries:
+                k = path + [str(e.name) if e.name else str(e.id)]
+                if hasattr(e, 'directory'):
+                    walk(e.directory, k)
+                else:
+                    ds = e.data.struct
+                    out['/'.join(k)] = hashlib.sha256(self.pe.get_data(ds.OffsetToData, ds.Size)).hexdigest()[:16]
+        if hasattr(self.pe, 'DIRECTORY_ENTRY_RESOURCE'):
+            walk(self.pe.DIRECTORY_ENTRY_RESOURCE, [])
+        return out
+
+
+def mask_range(img, rva, size, md):
+    """Bytes of [rva, rva+size) with relocated dwords and external rel32 operands zeroed."""
+    b = bytearray(img.get(rva, size))
+    for r in range(rva - 3, rva + size):
+        if r in img.relocs:
+            for k in range(4):
+                if 0 <= r - rva + k < size:
+                    b[r - rva + k] = 0
+    try:
+        for insn in md.disasm(bytes(b), rva):
+            op = insn.bytes
+            rel32 = (op[0] in (0xE8, 0xE9) and insn.size == 5) or (op[0] == 0x0F and 0x80 <= op[1] <= 0x8F and insn.size == 6)
+            if rel32:
+                tgt = (insn.address + insn.size + struct.unpack_from('<i', op, insn.size - 4)[0]) & 0xFFFFFFFF
+                if not (rva <= tgt < rva + size):
+                    o = insn.address - rva + insn.size - 4
+                    b[o:o + 4] = b'\0\0\0\0'
+    except Exception:
+        pass
+    return bytes(b)
+
+
+def parse_map(path, image_base):
+    funcs = []
+    for ln in open(path, encoding='latin-1'):
+        m = re.match(r'\s*0001:([0-9a-fA-F]{8})\s+(\S+)\s+([0-9a-fA-F]{8})\s+(f\s+)?(i\s+)?(\S+)?', ln)
+        if m:
+            va = int(m.group(3), 16)
+            funcs.append((va - image_base, m.group(2), m.group(6) or ''))
+    funcs = sorted(set(funcs))
+    return funcs
+
+
+def compare_functions(orig, new, mapfile):
+    md = Cs(CS_ARCH_X86, CS_MODE_32)
+    syms = parse_map(mapfile, new.base)
+    t_new, t_orig = new.sections['.text'], orig.sections['.text']
+    end_new = t_new.VirtualAddress + t_new.Misc_VirtualSize
+    o_start, o_size = t_orig.VirtualAddress, t_orig.Misc_VirtualSize
+    # masked original text, computed lazily per candidate
+    otext = orig.get(o_start, o_size)
+    prefix_index = collections.defaultdict(list)
+    K = 8
+    for i in range(0, o_size - K):
+        prefix_index[otext[i:i + K]].append(o_start + i)
+    res = []
+    delta = 0
+    for idx, (rva, name, objname) in enumerate(syms):
+        nxt = syms[idx + 1][0] if idx + 1 < len(syms) else end_new
+        size = nxt - rva
+        if size <= 0:
+            continue
+        nb = new.get(rva, size)
+        # trim int3/nop padding at tail
+        core = len(nb.rstrip(b'\xcc'))
+        if core == 0:
+            continue
+        if orig.get(rva, core) == nb[:core] and o_start <= rva < o_start + o_size:
+            res.append((name, objname, rva, rva, core, 'SAME_ADDR_EXACT')); delta = 0; continue
+        nm = mask_range(new, rva, core, md)
+        found = None
+        cands = []
+        if o_start <= rva + delta < o_start + o_size:
+            cands.append(rva + delta)
+        k = 0
+        while k < min(K, core) and nm[k] == nb[k]:
+            k += 1
+        if k == K:
+            cands += prefix_index.get(nb[:K], [])[:64]
+        for c in cands:
+            if c + core <= o_start + o_size and mask_range(orig, c, core, md) == nm:
+                found = c; break
+        if found is not None:
+            delta = found - rva
+            res.append((name, objname, rva, found, core, 'MASKED_MATCH'))
+        else:
+            res.append((name, objname, rva, None, core, 'UNMATCHED'))
+    return res
+
+
+def main(argv):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('orig'); ap.add_argument('new')
+    ap.add_argument('--map'); ap.add_argument('--json'); ap.add_argument('--list-unmatched', type=int, default=0)
+    a = ap.parse_args(argv)
+    o, n = Image(a.orig), Image(a.new)
+    rep = {'orig': a.orig, 'new': a.new}
+    rep['whole_file_identical'] = o.data == n.data
+    rep['header_diffs'] = {f: [o.hdr(f), n.hdr(f)] for f in HDR_FIELDS if o.hdr(f) != n.hdr(f)}
+    rep['timestamp'] = [o.hdr('TimeDateStamp'), n.hdr('TimeDateStamp')]
+    rep['checksum'] = [o.hdr('CheckSum'), n.hdr('CheckSum')]
+    secs = {}
+    for name in sorted(set(o.sections) | set(n.sections)):
+        so, sn = o.sections.get(name), n.sections.get(name)
+        if not so or not sn:
+            secs[name] = {'present': [bool(so), bool(sn)]}; continue
+        bo, bn = o.sec_bytes(so), n.sec_bytes(sn)
+        L = min(len(bo), len(bn))
+        same = sum(1 for i in range(L) if bo[i] == bn[i]) if L < 4_000_000 else None
+        secs[name] = {'vsize': [so.Misc_VirtualSize, sn.Misc_VirtualSize], 'raw': [len(bo), len(bn)],
+                      'rva': [hex(so.VirtualAddress), hex(sn.VirtualAddress)],
+                      'identical': bo == bn, 'same_offset_pct': round(100.0 * same / max(len(bo), 1), 2) if same is not None else None}
+    rep['sections'] = secs
+    io, inn = o.imports(), n.imports()
+    rep['imports'] = {'identical': io == inn,
+                      'only_orig': sorted({(d, f) for d, fs in io for f in fs} - {(d, f) for d, fs in inn for f in fs}),
+                      'only_new': sorted({(d, f) for d, fs in inn for f in fs} - {(d, f) for d, fs in io for f in fs}),
+                      'dll_order': [[d for d, _ in io], [d for d, _ in inn]]}
+    rep['exports'] = {'identical': o.exports() == n.exports(), 'orig': o.exports(), 'new': n.exports()} if o.exports() != n.exports() else {'identical': True}
+    ro, rn = o.resources(), n.resources()
+    rep['resources'] = {'count': [len(ro), len(rn)], 'only_orig': sorted(set(ro) - set(rn)), 'only_new': sorted(set(rn) - set(ro)),
+                        'data_differs': sorted(k for k in set(ro) & set(rn) if ro[k] != rn[k])}
+    rep['relocs'] = {'count': [len(o.relocs), len(n.relocs)], 'identical_set': o.relocs == n.relocs}
+    if a.map:
+        fr = compare_functions(o, n, a.map)
+        tot = sum(f[4] for f in fr)
+        by = collections.Counter(); byb = collections.Counter()
+        for f in fr:
+            by[f[5]] += 1; byb[f[5]] += f[4]
+        rep['functions'] = {'count': len(fr), 'bytes': tot, 'by_class': dict(by), 'bytes_by_class': dict(byb),
+                            'matched_byte_pct': round(100.0 * (byb['SAME_ADDR_EXACT'] + byb['MASKED_MATCH']) / max(tot, 1), 2)}
+        per_obj = collections.defaultdict(lambda: [0, 0])
+        for f in fr:
+            per_obj[f[1]][1] += f[4]
+            if f[5] != 'UNMATCHED':
+                per_obj[f[1]][0] += f[4]
+        rep['functions']['per_object'] = {k: v for k, v in sorted(per_obj.items())}
+        rep['functions']['unmatched'] = [(f[0], f[1], f[4]) for f in sorted(fr, key=lambda f: -f[4]) if f[5] == 'UNMATCHED']
+    if a.json:
+        json.dump(rep, open(a.json, 'w'), indent=1)
+    # human summary
+    print('orig %s\nnew  %s\nwhole-file identical: %s' % (a.orig, a.new, rep['whole_file_identical']))
+    print('header diffs:', rep['header_diffs'] or 'none', '| timestamp differs:', rep['timestamp'][0] != rep['timestamp'][1])
+    for k, v in secs.items():
+        print('  %-8s %s' % (k, v))
+    print('imports identical:', rep['imports']['identical'], '| only_orig', rep['imports']['only_orig'][:10], '| only_new', rep['imports']['only_new'][:10])
+    print('exports identical:', rep['exports']['identical'])
+    print('resources:', {k: (v if isinstance(v, list) and len(v) < 8 else (len(v) if isinstance(v, list) else v)) for k, v in rep['resources'].items()})
+    print('relocs:', rep['relocs'])
+    if a.map:
+        f = rep['functions']
+        print('functions: %d, %d bytes, classes %s, matched %.2f%% of function bytes' % (f['count'], f['bytes'], f['bytes_by_class'], f['matched_byte_pct']))
+        for u in f['unmatched'][:a.list_unmatched]:
+            print('   UNMATCHED %6d %s (%s)' % (u[2], u[0], u[1]))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

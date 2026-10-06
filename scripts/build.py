@@ -1,0 +1,166 @@
+"""Command-line rebuild of the released Blood II projects with a historical toolchain.
+
+Usage:
+  python scripts/build.py PROJECT CONFIG [--tc msvc5_sp3] [--dx dx6sdk] [--src DIR] [--jobs N]
+                          [--only NAME.cpp] [--no-link] [--serial-pch] [--map]
+
+  PROJECT: cshell | object | cres | serv
+  CONFIG:  dsp configuration short name, e.g. "Release", "Release AddOn"
+
+Mimics what Developer Studio 5.0 does for the configuration:
+  * each translation unit compiled with the .dsp CPP flags, cwd = project dir
+  * rc with the .dsp RSC flags
+  * link with the .dsp LINK32 flags + IDE-implied /incremental:no and /implib, objects in .dsp order
+Deviations (documented, codegen-neutral): /YX and /FD are dropped so TUs can compile in parallel
+(auto-PCH and minimal-rebuild info do not affect object code); /Fo, /Fp redirect into build/.
+Outputs go to build/<tc>/<project>/<config>/ ; nothing is written under assets/.
+"""
+import argparse, concurrent.futures as cf, os, re, subprocess, sys, time
+
+sys.path.insert(0, os.path.dirname(__file__))
+import dsp as dspmod
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+PROJECTS = {
+    'cshell': 'ClientShellDLL/ClientShellDLL.dsp',
+    'object': 'ObjectDLL/ObjectDLL.dsp',
+    'cres':   'ClientRes/ClientRes.dsp',
+    'serv':   'Blood2Serv/CoolServ.dsp',
+}
+_env_cache = {}
+
+
+def toolchain_env(tc, dx):
+    key = (tc, dx)
+    if key in _env_cache:
+        return _env_cache[key]
+    script = os.path.join(ROOT, 'scripts', 'env', tc + '.cmd')
+    cmd = 'call "%s" >nul && ' % script
+    if dx:
+        dxs = os.path.join(ROOT, 'scripts', 'env', dx + '.cmd')
+        cmd += 'call "%s" >nul && ' % dxs
+    out = subprocess.run('cmd /d /c "%s set"' % cmd, capture_output=True, text=True, shell=False)
+    if out.returncode:
+        raise SystemExit('env script failed: %s\n%s' % (cmd, out.stderr))
+    env = dict(line.split('=', 1) for line in out.stdout.splitlines() if '=' in line and not line.startswith('='))
+    _env_cache[key] = env
+    return env
+
+
+def unq(s):
+    return s[1:-1] if len(s) >= 2 and s[0] == s[-1] == '"' else s
+
+
+def compile_tu(src, flags, objdir, cwd, env, pchfile):
+    name = os.path.splitext(os.path.basename(src))[0]
+    obj = os.path.join(objdir, name + '.obj')
+    args = ['cl']
+    for f in flags:
+        if f in ('/YX', '/FD') or f.startswith('/YX'):
+            continue
+        if f.startswith(('/Yc', '/Yu')):
+            args += [f, '/Fp' + pchfile]
+            continue
+        args.append(unq(f) if not f.startswith('/') else f.replace('"', ''))
+    args += ['/Fo' + obj, os.path.relpath(src, cwd)]
+    t = time.time()
+    p = subprocess.run(args, cwd=cwd, env=env, capture_output=True, text=True, errors='replace')
+    return src, obj, p.returncode, p.stdout + p.stderr, time.time() - t
+
+
+def main(argv):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('project', choices=PROJECTS)
+    ap.add_argument('config')
+    ap.add_argument('--tc', default='msvc5_sp3')
+    ap.add_argument('--dx', default='dx6sdk')
+    ap.add_argument('--src', default=os.path.join(ROOT, 'assets', 'blood2src'),
+                    help='source tree root (default: pristine released source)')
+    ap.add_argument('--out', default=None)
+    ap.add_argument('--jobs', type=int, default=os.cpu_count())
+    ap.add_argument('--only', action='append')
+    ap.add_argument('--no-link', action='store_true')
+    ap.add_argument('--map', action='store_true', help='also emit a .map (does not alter the image)')
+    ap.add_argument('--extra-cflags', default='')
+    a = ap.parse_args(argv)
+
+    d = dspmod.Dsp(os.path.join(a.src, PROJECTS[a.project]))
+    cfg = d.configs[a.config]
+    slug = a.config.replace(' ', '_')
+    out = a.out or os.path.join(ROOT, 'build', a.tc, a.project, slug)
+    objdir = os.path.join(out, 'obj')
+    os.makedirs(objdir, exist_ok=True)
+    env = dict(toolchain_env(a.tc, a.dx))
+    pchfile = os.path.join(objdir, d.name + '.pch')
+
+    srcs = d.sources(a.config)
+    cpps = [(p, f + a.extra_cflags.split()) for p, k, f in srcs if k == 'cpp']
+    if a.only:
+        cpps = [(p, f) for p, f in cpps if os.path.basename(p).lower() in [x.lower() for x in a.only]]
+    log = open(os.path.join(out, 'build.log'), 'w')
+    fails = []
+    # PCH creators first (serially), then everything else in parallel
+    first = [c for c in cpps if any(x.startswith('/Yc') for x in c[1])]
+    rest = [c for c in cpps if c not in first]
+    for p, f in first:
+        r = compile_tu(p, f, objdir, d.dir, env, pchfile)
+        log.write('== %s rc=%d %.1fs\n%s\n' % (r[0], r[2], r[4], r[3]))
+        if r[2]: fails.append(r[0])
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        for r in ex.map(lambda c: compile_tu(c[0], c[1], objdir, d.dir, env, pchfile), rest):
+            log.write('== %s rc=%d %.1fs\n%s\n' % (r[0], r[2], r[4], r[3]))
+            if r[2]: fails.append(r[0])
+    objs = []
+    for p, k, f in srcs:
+        base = os.path.splitext(os.path.basename(p))[0]
+        if k == 'cpp':
+            objs.append(os.path.join(objdir, base + '.obj'))
+        elif k == 'rc':
+            res = os.path.join(objdir, base + '.res')
+            args = ['rc'] + [x.replace('"', '') for x in f] + ['/fo' + res, os.path.relpath(p, d.dir)]
+            r = subprocess.run(args, cwd=d.dir, env=env, capture_output=True, text=True, errors='replace')
+            log.write('== %s rc=%d\n%s%s\n' % (p, r.returncode, r.stdout, r.stderr))
+            if r.returncode: fails.append(p)
+            objs.append(res)
+        elif k == 'lib':
+            objs.append(p)
+    print('%s %s [%s]: compiled %d TUs, %d failures' % (a.project, a.config, a.tc, len(cpps), len(fails)))
+    for f in fails:
+        print('  FAIL', os.path.relpath(f, a.src))
+    if a.no_link or a.only or fails:
+        return 1 if fails else 0
+
+    lflags = []
+    outname = None
+    for x in cfg['link']:
+        if x.startswith('/out:'):
+            outname = os.path.basename(unq(x[5:]))
+            continue
+        if x.startswith('/libpath:'):
+            lflags.append('/libpath:' + os.path.normpath(os.path.join(d.dir, unq(x[9:]))))
+            continue
+        lflags.append(x.replace('"', ''))
+    lflags = [x for x in lflags if x not in cfg['link_sub']]
+    target = os.path.join(out, outname)
+    if '/debug' not in lflags:
+        lflags.append('/incremental:no')
+    if '/pdb:none' not in lflags:
+        lflags.append('/pdb:' + os.path.join(out, os.path.splitext(outname)[0] + '.pdb'))
+    if '/dll' in lflags:
+        lflags.append('/implib:' + os.path.join(objdir, os.path.splitext(outname)[0] + '.lib'))
+    if a.map:
+        lflags.append('/map:' + os.path.join(out, os.path.splitext(outname)[0] + '.map'))
+    rsp = os.path.join(out, 'link.rsp')
+    with open(rsp, 'w') as g:
+        g.write(' '.join(lflags + ['/out:"%s"' % target]) + '\n')
+        g.write('\n'.join('"%s"' % o for o in objs) + '\n')
+    r = subprocess.run(['link', '@' + rsp], cwd=d.dir, env=env, capture_output=True, text=True, errors='replace')
+    log.write('== LINK rc=%d\n%s%s\n' % (r.returncode, r.stdout, r.stderr))
+    print('link rc=%d -> %s' % (r.returncode, target))
+    if r.returncode:
+        print(r.stdout[-3000:], r.stderr[-2000:])
+    return r.returncode
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
