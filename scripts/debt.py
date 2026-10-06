@@ -38,6 +38,9 @@ MODULES = [
     ('Launch.dll',         os.path.join(A, 'b2.1', 'Launch.dll'), None),
     ('AutoRun.exe',        os.path.join(A, 'b2.1', 'AutoRun.exe'), None),
 ]
+# docs/GOALS.md section 5: launchers/autorun are documented and classified, reconstructed only when
+# their value justifies it; everything else is first-party runtime the port needs as source.
+LOW_PRIORITY = ('Blood2.exe (2.1)', 'Blood2.exe (NM)', 'Launch.dll', 'AutoRun.exe')
 LIBS = ['VC/LIB/LIBCMT.LIB', 'VC/LIB/LIBC.LIB', 'VC/MFC/LIB/NAFXCW.LIB',
         'VC/LIB/LIBCMTD.LIB', 'VC/LIB/LIBCD.LIB', 'VC/MFC/LIB/NAFXCWD.LIB']
 
@@ -78,7 +81,8 @@ def main(argv):
     rows = []
     for name, path, key in MODULES:
         t = text_size(path)
-        row = {'module': name, 'oracle': os.path.relpath(path, ROOT).replace('\\', '/'), 'text_bytes': t}
+        row = {'module': name, 'oracle': os.path.relpath(path, ROOT).replace('\\', '/'), 'text_bytes': t,
+               'scope': 'LOW_PRIORITY' if name in LOW_PRIORITY else 'RUNTIME'}
         cols = dict.fromkeys(COLS, 0)
         if key:
             st = status.get(key, {})
@@ -139,7 +143,11 @@ def render(rows, tot, meta):
           '- no-source modules, not Microsoft library code: **%d** (%.1f%%) -- the genuine reverse-engineering debt (upper bound)'
           % (tot['missing'], 100.0 * tot['missing'] / fp_total),
           '- Microsoft library code (out of reconstruction scope, supplied by the toolchain): %d matched, %d not yet matched'
-          % (tot['thirdparty_matched'], tot['thirdparty_unmatched'])]
+          % (tot['thirdparty_matched'], tot['thirdparty_unmatched']),
+          '- of the missing bytes, runtime modules (engine/renderers/sound; must become source): **%d**; '
+          'low-priority launchers/autorun (classify only): %d'
+          % (sum(r['missing'] for r in rows if r['scope'] == 'RUNTIME' and not r['module'].endswith('(NM)')),
+             sum(r['missing'] for r in rows if r['scope'] == 'LOW_PRIORITY' and not r['module'].endswith('(NM)')))]
     open(os.path.join(ROOT, 'docs', 'reconstruction_debt.md'), 'w', newline='\n').write('\n'.join(L) + '\n')
 
 
