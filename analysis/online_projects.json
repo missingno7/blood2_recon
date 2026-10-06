@@ -1,0 +1,113 @@
+{
+  "survey_date": "2026-10-06",
+  "doc": "docs/online_projects_survey.md",
+  "method": "GitHub API (gh), web search/fetch, HTTP range reads of PE headers (first 1 KB + last 20 KB) of archaic-msvc blobs, local git-blob-SHA comparison against C:/tools/msvc5_*; nothing downloaded",
+  "markers": {"EVIDENCE": "read or measured", "HYPOTHESIS": "inference", "OPEN": "unresolved"},
+  "A_projects": [
+    {"id": "ltrenderer", "name": "LithTech-1-Renderer", "url": "https://github.com/Five-Damned-Dollarz/LithTech-1-Renderer", "owner": "Five-Damned-Dollarz", "last_push": "2022-09-19", "license": "none", "lt_generation": "1.0", "class": "RE", "contents": "D language Vulkan renderer for the LT1 .ren interface; renderer_interface.d, worldbsp.d, object/{baseobject,model}.d, texture.d, ltcore.d with static-assert struct sizes", "structs": {"RenderStructInit": 424, "Mode(RMode_t)": 420, "SceneDesc": 240, "MainWorld": 204, "WorldBsp.Node": 52, "WorldBsp.Surface": 92, "WorldBsp.Leaf": 48, "WorldBsp.Object": 296, "ModelNode": 56, "ModelVertex": 28, "ModelFace": 10, "ModelAnim": 116, "ModelData_min": 252, "DEPalette": 1048, "LTAllocation": 28, "LTFileStream": 32, "ObjectList": 24, "SoftSky": 24}, "relevance": "high: struct sizes for d3d.ren/Client.exe boundary", "risk": "low; hobbyist RE of retail binaries; no licence; target build (B2 1.0 vs 2.x) not stated"},
+    {"id": "lt15iface", "name": "LithTech-1.5-Interface", "url": "https://github.com/Five-Damned-Dollarz/LithTech-1.5-Interface", "owner": "Five-Damned-Dollarz", "last_push": "2021-10-06", "license": "none (contains Monolith EULA.txt)", "lt_generation": "1.0->1.5", "class": "derived-from-official", "contents": "AppHeaders updated using AVP2 SDK headers (client_de.h 51153 B vs 48295 B in B2) + Misc headers/libs", "relevance": "medium: diff of ClientDE/ServerDE between LT1.0 and 1.5", "risk": "Monolith EULA applies"},
+    {"id": "b2vs2019", "name": "Blood2 (VS2019)", "url": "https://github.com/Five-Damned-Dollarz/Blood2", "owner": "Five-Damned-Dollarz", "last_push": "2021-11-04", "license": "none (Monolith EULA)", "class": "derived-from-official", "contents": "official B2 source + VS2019 projects; README lists modern-compiler fixes", "fixes": ["B2_LITE unset (Shared/SharedDefs.h)", "CWeaponFX::GetImpactSound rewritten (AV)", "CCheatMgr::Check/Decrypt changed/stubbed (AV)", "switch fall-throughs in ClientShellDLL/*FX.cpp", "FlagStand '=' vs '=='", "CPolyGridFX loop stride", "CNewStatusBar array delete", "Script ctor out-of-bounds init", "CGameSpyMgr stubbed", "NM needs _ADD_ON and _ADDON; demo _DEMO", "_CRT_SECURE_NO_WARNINGS, NO_STRICT"], "relevance": "medium: latent bugs in released source"},
+    {"id": "ltel", "name": "ltel / ltel-shogo", "url": "https://github.com/haekb/ltel", "owner": "haekb", "last_push": "2021-08-05", "license": "none", "class": "clean-room API host", "contents": "Godot-hosted engine implementing LT1 ClientDE/ServerDE vtables (client_impl, client_render_impl, client_object_impl, client_physics...) to load original Shogo CShell/Object.lto; repo commits prebuilt Shogo DLLs", "relevance": "medium-high: what the engine must provide to game DLLs", "risk": "do not take committed binaries"},
+    {"id": "lithfix", "name": "LithFix", "url": "https://github.com/haekb/LithFix", "owner": "haekb", "last_push": "2020-02-16", "license": "none", "class": "tool", "contents": "NOLF detour/proxy; vendors official NOLF lithshared (ButeMgr.cpp, CryptMgr, blowfish, MFCStub cpp)", "relevance": "low: confirms no StdLith/LTGUIMgr .cpp in NOLF release"},
+    {"id": "blood2talon", "name": "Blood2Talon", "url": "https://github.com/burmaraider/Blood2Talon", "owner": "burmaraider", "last_push": "2022-09-18", "license": "none", "class": "tool", "contents": "B2 object classes in Talon DEdit with LT2 compat/*_de.h headers", "relevance": "low"},
+    {"id": "openblood2", "name": "OpenBlood2 / NoMadEngine", "url": "https://x.com/cyannick/status/2002296292408426577", "owner": "Yannick Comte (demonixis)", "last_push": "2026-01 (announcements)", "license": "no public repo found", "class": "clean-room (claimed)", "contents": "remake linking original gameplay code to SDL3/OpenGL 'OpenLithTech' wrapper; loads levels/textures/models; VR; Shogo too", "relevance": "watch for release; potential LT1 format/API docs", "risk": "unverified"},
+    {"id": "jmarshall23_blood2", "name": "jmarshall23/Blood2 (DeepWiki only)", "url": "https://deepwiki.com/jmarshall23/Blood2", "owner": "jmarshall23", "license": "unknown", "class": "unknown", "contents": "DeepWiki claims recreated 64-bit Vulkan engine + ObjectDLL/ClientShellDLL + editor; github.com/jmarshall23 and the repo return 404 on 2026-10-06", "relevance": "unverifiable", "risk": "unknown provenance; do not rely"},
+    {"id": "matt105_port", "name": "Blood-2-Port-VC-", "url": "https://github.com/matt105/Blood-2-Port-VC-", "owner": "matt105", "last_push": "2017-11-17", "license": "GPL-3.0", "class": "empty", "contents": "LICENSE + 1-line README only", "relevance": "none"},
+    {"id": "vgp_blood2", "name": "videogamepreservation/blood2", "url": "https://github.com/videogamepreservation/blood2", "owner": "videogamepreservation", "last_push": "2014-10-27", "license": "none (Monolith EULA)", "class": "official mirror", "contents": "official B2 source tree incl. softdib.ren", "relevance": "none beyond our assets/blood2src"},
+    {"id": "jsj2008_lithtech", "name": "jsj2008/lithtech", "url": "https://github.com/jsj2008/lithtech", "owner": "jsj2008", "last_push": "2015-09-01", "license": "none in repo; README claims apparent GPL release of Jupiter Ex Enterprise Edition Build 69", "lt_generation": "Jupiter Ex (+official Blood2/Shogo/NOLF/FEAR game trees)", "class": "leak/unclear", "contents": "CMake port of Jupiter engine (runtime, libs/stdlith,lith,ltmem,LTGUIMgr,rezmgr, sdk, tools); author ported Shogo game tree to the engine", "relevance": "structural cross-reference only", "risk": "HIGH provenance; do not use as source (forks: MWisBest, Lastnote, Katana-Steel, poz1, pauliver, branung)"},
+    {"id": "avp2_reconstructed", "name": "AVP2-Reconstructed", "url": "https://github.com/lemiur/AVP2-Reconstructed", "owner": "lemiur", "last_push": "2026-10-06", "created": "2026-10-03", "license": "none", "lt_generation": "2.2 Talon", "class": "RE (matching decompilation)", "contents": "lithtech.exe 1.0.9.6 4558/4774 functions matched, VC6 SP5+Processor Pack /MT /O2; d3d.ren with VC6 RTM 12.00.8168 (48.9% by bytes); reccmp-style annotations; objdiff reports on decomp.dev; tools/ build.py mktarget.py libmatch.py relink.py icfscan.py permute.py hillclimb.py inline_scan.py flagscan.py pefacts.py + Ghidra scripts", "relevance": "method reference very high; LT2 structures medium", "risk": "README states LithTech Jupiter source used as reference for some headers; do not import names/headers wholesale"},
+    {"id": "avp2_reconstructed_burmaraider", "name": "burmaraider/AVP2-Reconstructed", "url": "https://github.com/burmaraider/AVP2-Reconstructed", "last_push": "2026-10-05", "class": "RE fork", "contents": "renderer names"}
+  ],
+  "A_format_tools": [
+    {"name": "LTWorldConverter (branch shogo)", "url": "https://github.com/thecanonmaster/LTWorldConverter", "formats": "DAT v56 (Blood II/Shogo) reader + LTA/ED exporter; master = v70", "last_push": "2024-07-17", "license": "none"},
+    {"name": "thecanonmaster tools", "url": "https://github.com/thecanonmaster", "formats": "REZ, ABC->LTA, ED unpack, AVP2 d3d wrappers"},
+    {"name": "gorez", "url": "https://github.com/K4rian/gorez", "formats": "REZ", "license": "MIT"},
+    {"name": "io_scene_lithtech / io_scene_abc", "url": "https://github.com/haekb/io_scene_lithtech", "formats": "ABC v6 (Shogo), v13 (NOLF)", "license": "GPL-2.0", "upstream": "https://github.com/cmbasnett/io_scene_abc"},
+    {"name": "DAT-Reader", "url": "https://github.com/burmaraider/DAT-Reader", "formats": "DAT 66/70 viewer (Unity)"},
+    {"name": "godot-dat/abc/dtx-reader", "url": "https://github.com/haekb/godot-dtx-reader", "formats": "DAT, ABC, DTX", "license": "MIT/none"},
+    {"name": "kaitai_lithtech_dat_struct", "url": "https://github.com/leoschur/kaitai_lithtech_dat_struct", "formats": "DAT v85 only"},
+    {"name": "DTX-EYES / LithtechDTX / DTXTool", "url": "https://github.com/nnerdcs/DTX-EYES", "formats": "DTX"},
+    {"name": "msLTBImporter", "url": "https://github.com/crskycode/msLTBImporter", "formats": "LTB", "license": "MIT"},
+    {"name": "LTDeditDocs", "url": "https://github.com/acegoibniu/LTDeditDocs", "license": "CC-BY-4.0"},
+    {"name": "gsmaster", "url": "https://github.com/maraakate/gsmaster", "formats": "GameSpy master emulation"},
+    {"name": "Blood Wiki LithTech", "url": "https://blood-wiki.org/index.php/LithTech", "formats": "LT1.0: DAT v56, DTX v1, REZ; LT1.5: DAT v66"}
+  ],
+  "A_other_generation": [
+    {"name": "relith", "url": "https://github.com/alex-nax/relith", "note": "LT2.x engine replacement, NOLF1 playable"},
+    {"name": "ltjs", "url": "https://github.com/bibendovsky/ltjs", "note": "NOLF2 port on Jupiter source (leak-derived)"},
+    {"name": "lithtech-singularity", "url": "https://github.com/Open-FoM/lithtech-singularity", "note": "Jupiter revamp (leak-derived)"},
+    {"name": "globalops-modernization", "url": "https://github.com/ColettesCorvette/globalops-modernization", "note": "Talon game RE"}
+  ],
+  "B_tools": [
+    {"id": "reccmp", "url": "https://github.com/isledecomp/reccmp", "license": "AGPL-3.0", "last_push": "2026-10-05", "capability": "annotation-driven (FUNCTION/STUB/TEMPLATE/SYNTHETIC/LIBRARY/VTABLE/GLOBAL/STRING/LINE, FOLDED for ICF); compares original PE to recompiled PE via recompiled PDB (bundled cvdump.exe); stackcmp/vtable/datacmp/verexp; HTML/JSON; Ghidra import; README: MSVC 4.20 supported, newer in progress", "vc5_status": "HYPOTHESIS: PDB v5 compat untested"},
+    {"id": "objdiff", "url": "https://github.com/encounter/objdiff", "license": "Apache-2.0", "last_push": "2026-09-29", "capability": "relocatable object diff incl x86/x86_64 COFF, MSVC demangling, objdiff.json, decomp.dev reports; needs target objects (delink or synthesize from PE)"},
+    {"id": "decomp.me", "url": "https://github.com/decompme/compilers", "license": "MIT", "capability": "cl.exe /c via wibo; compile only", "vc5": "NONE (no msvc5.x ids)", "win32_ids": ["msvc4.0", "msvc4.1", "msvc4.2", "msvc6.0", "msvc6.3(SP3)", "msvc6.4(SP4)", "msvc6.5(SP5)", "msvc6.5pp(SP5+PP)", "msvc6.6(SP6)", "msvc7.0", "msvc7.1", "msvc8.0", "msvc8.0p", "icc5.0.1-010525z"], "sources": {"msvc4.0": "itsmattkc/MSVC400@821e942", "msvc4.1": "decompme/compilers release msvc4.1.tar.gz", "msvc4.2": "itsmattkc/MSVC420@df2c13a", "msvc6.x": "OmniBlade/decomp.me release msvcwin9x (2023-07-04) msvc6.0/6.3/6.4/6.5/6.5pp/6.6.tar.gz, 6.2-6.7 MB each", "msvc7.0": "roblabla/MSVC-7.0-Portable", "msvc7.1": "Dockerfile fetches msvc7.0.tar.gz URL (possible quirk)", "msvc8.0": "widberg/msvc8.0"}},
+    {"id": "decomp-permuter", "url": "https://github.com/simonlindholm/decomp-permuter", "license": "MIT", "capability": "MIPS/PPC/ARM32 only; no x86 MSVC", "alternative": "lemiur tools/permute.py, hillclimb.py, inline_scan.py, flagscan.py (VC6 C++)"},
+    {"id": "ghidra-delinker", "url": "https://github.com/boricj/ghidra-delinker-extension", "license": "Apache-2.0", "capability": "export Ghidra ranges as relocatable x86/x86_64 COFF (also ELF, OMF) with relocation synthesizer"},
+    {"id": "wibo", "url": "https://github.com/decompals/wibo", "license": "MIT", "capability": "Win32 loader on Linux/macOS used by decomp.me for MSVC cl.exe; closed issues for MSVC 4.2/6 crashes; open #105 lstrcmpiW for MSVC linker"},
+    {"id": "reprobit", "url": "https://github.com/isledecomp/reprobit", "license": "LGPL-3.0", "last_push": "2026-09-10", "capability": "byte-identity framework with intervention/authenticity cost ledger; toolchain profiles for MSVC 4.2 and 5.0 RTM/SP1/SP2/SP3 pinned to archaic-msvc revisions; 5.0 'modeled' not proven"},
+    {"id": "archaic-msvc", "url": "https://github.com/archaic-msvc", "license": "none (Microsoft binaries)", "repos": ["msvc500", "msvc500sp1", "msvc500sp2", "msvc500sp3", "msvc420", "msvc410", "msvc400", "msvc200", "msvc210", "msvc220", "msvc600", "msvc600_sp3", "msvc600_sp4", "msvc600_sp5", "msvc600_sp5_vcpp", "msvc600_sp6", "msvc700", "msvc700_sp1", "msvc710", "msvc710_sp1", "msvc800", "msvc800_sp1", "msvc900", "msvc1000", "msvc1000_sp1", "msvc1100"]},
+    {"id": "itsmattkc-msvc", "url": "https://github.com/itsmattkc/MSVC420", "also": ["https://github.com/itsmattkc/MSVC400", "https://github.com/itsmattkc/MSVC600", "https://github.com/isledecomp/MSVC600-8168", "https://github.com/isledecomp/MSVC600-8447"]}
+  ],
+  "B_vc5_public_builds": {
+    "source": "https://github.com/archaic-msvc/msvc500 (+sp1, sp2, sp3)",
+    "pinned_commits_reprobit": {"rtm": "8abf95ce980161ad87b0b02402269cce76988953", "sp1": "401174749393c9991a6b91425a795e04e8bdeedb", "sp2": "4ebf02022705b4c9e9108d3ed3f286ed80ba2ed9", "sp3": "259a03f0bc863de5baf657ec064cb60cb20a2cdc"},
+    "files": {
+      "cl.exe": {"rtm": {"size": 46080, "ver": "11.00.7022"}, "sp1": {"size": 46080, "ver": "11.00.7022"}, "sp2": {"size": 46080, "ver": "11.00.7022"}, "sp3": {"size": 46080, "ver": "11.00.7022"}, "note": "identical in all four; not an SP indicator"},
+      "c1.dll": {"rtm": {"size": 563984, "ver": "11.00", "ts": "1997-01-23"}, "sp1=sp2=sp3": {"size": 565008, "ver": "11.00.7113", "ts": "1997-04-24"}},
+      "c1xx.dll": {"rtm": {"size": 1047312, "ver": "11.00", "ts": "1997-01-23"}, "sp1=sp2": {"size": 1049360, "ver": "11.00.7149", "ts": "1997-05-30"}, "sp3": {"size": 1051408, "ver": "11.00.7303", "ts": "1997-11-04"}},
+      "c2.exe": {"rtm": {"size": 630544, "ver": "11.00", "ts": "1997-01-23"}, "sp1=sp2": {"size": 633616, "ver": "11.00.7153", "ts": "1997-06-05"}, "sp3": {"size": 660240, "ver": "11.00.7303", "ts": "1997-11-04"}},
+      "link.exe": {"rtm": {"size": 359424, "ver": "5.00.7022", "ts": "1997-01-23"}, "sp1=sp2": {"size": 392704, "ver": "5.02.7132", "ts": "1997-05-13"}, "sp3": {"size": 464896, "ver": "5.10.7303", "ts": "1997-11-04", "rich": "Linker510 7303, Cvtres 1668"}},
+      "cvtres.exe": {"rtm=sp1=sp2": {"size": 16144, "ver": "4.00"}, "sp3": {"size": 15120, "ver": "5.00.1668.1", "ts": "1997-09-20"}},
+      "mspdb50.dll": {"rtm": 167424, "sp1=sp2=sp3": 174592},
+      "msdis100.dll": {"rtm": 117520, "sp1=sp2=sp3": 127760},
+      "libcmt.lib": {"rtm": 951142, "sp1=sp2": 952760, "sp3": 952914}
+    },
+    "sp1_equals_sp2": "c1/c1xx/c2/link/cvtres/mspdb50/msdis100 blobs identical (git SHA); MS KB: SP2 changed only eecxx.dll for VC++",
+    "local_trees_identical_to_archaic": {"msvc5_rtm": "msvc500", "msvc5_sp2": "msvc500sp1 and msvc500sp2", "msvc5_sp3": "msvc500sp3", "method": "git blob SHA-1 compare of cl,c1,c1xx,c2,link,cvtres,mspdb50,msdis100,lib"},
+    "other_vc5_family_binaries_local": {"vb5_cce_c2": "11.00.7182 (1997-07-02)", "psdk_nov1997_link": "5.00.7168 / 5.00.1641.1 (1997-08-24, no Rich header)", "german_sp3_c1xx": "1086736 B, c2 7303"},
+    "crt_sources": "crt/src (98 files) present in sp1/sp2/sp3 repos; mfc/src in all",
+    "ms_kb_link_versions": {"RTM": "5.00.7022", "SP1": "5.02.7132", "SP2": "5.02.7132", "SP3": "5.10.7303", "eecxx": "5.00.7122 / - / 5.00.7198 / 5.00.7198", "kb": ["Q170367", "Q172610", "Q170365"]},
+    "processor_pack": "no VC5 Processor Pack found; vcpp5.exe is the VC6 SP5 Processor Pack (Rich prodid 48/49, build 9044)",
+    "codegen_differences_between_sps": "no public documentation found; local measurement only (Object /G5 /O2: RTM 64.9%, SP3 95.6%)"
+  },
+  "B_link_5_10_7287": {
+    "status": "OPEN",
+    "evidence": [
+      "no public mention of 5.10.7287 in KB, richprint comp_id.txt, binref rich.json, DiE, GitHub code search",
+      "MS KB: SP3 link = 5.10.7303; SP1/SP2 = 5.02.7132; RTM 5.00.7022",
+      "SP3 cvtres 5.00.1668.1 dated 1997-09-20 is the cvtres in all Blood II modules",
+      "local assets: 7287 is Linker510 of Launch.dll (1998-09-13), ima.dll, softsnd.dll, d3d.ren, soft.ren, Client.exe 1.0, Server.dll 1.0-2.1, DEdit.exe (1999-01-14)",
+      "Client.exe 2.0/2.1 Rich: Cvtres 1668, Import0 x60, Linker600 8168 x3, Linker512 8034 x5, NO Linker510 entry (PE header 5.10)",
+      "Rich database: build 7291 = VS6 OLDNAMES.LIB, 7299 = MASM 6.13"
+    ],
+    "hypotheses": [
+      "build ~1.9/day between 7168 (1997-08-24) and 7303 (1997-11-04) puts 7287 at about late Oct 1997: VS97 SP3 pre-release (beta/RC) or early drop",
+      "shared Monolith toolchain image since at least 1998-09",
+      "Client.exe 2.x linked by a VC6-family linker in a compat mode (to verify)"
+    ],
+    "places_to_look": ["MSDN/VS97 media Q4 1997-Q1 1998", "IA Microsoft_Visual_Studio_97_Service_Pack_3_X03-50158_1997 and vs97sp3 (compare link.exe with 7303)", "Platform SDK bin dirs 1998", "Visual J++ 1.1/InterDev SP3 CDs"]
+  },
+  "B_other_projects": [
+    {"name": "Devilution (Diablo 1)", "url": "https://github.com/diasurgical/devilution", "toolchain": "VC6 SP3-class compiler /O1 + VC5 SP3 linker 5.10.7303 via lib /LINK50COMPAT", "learnings": "Rich header table; SP exclusion by output size; page-size rounding; mixed toolchain"},
+    {"name": "mk4decomp (Mortal Kombat 4 PC)", "url": "https://github.com/nathan-casabieille/mk4decomp", "toolchain": "VC5 (claims SP3, cl 11.00.7022 which is only the driver)", "learnings": "100% function match, ~49% pure C, rest __asm non-coaxable; overlay mini-linker; Standard vs Optimizing compiler pitfall", "caution": "SP identification not rigorous"},
+    {"name": "sdw-decomp", "url": "https://github.com/SheepStealer2001/sdw-decomp", "toolchain": "VC6 SP5+PP, link 6.00.8447", "learnings": "stand-in objects for discarded code; ICF survivor via MSVCRT qsort; .bss order by name hash; /Ob1 inline budget; literal order"},
+    {"name": "CMR2Decomp", "url": "https://github.com/pablocpas/CMR2Decomp", "toolchain": "VC6 SP3 (Rich 8447) overlay on VC6"},
+    {"name": "isle / racers", "url": "https://github.com/isledecomp/isle", "toolchain": "VC4.20 / VC6", "learnings": "reccmp origin; compiler entropy; short paths"},
+    {"name": "SummonerDecomp", "url": "https://github.com/AARosson48/SummonerDecomp", "toolchain": "MSVC6 cl 12.00.8804 /O2"},
+    {"name": "oregontrail-win32-decomp", "url": "https://github.com/emoluvjd2/oregontrail-win32-decomp", "toolchain": "VC4.0"},
+    {"name": "OpenRCT2 / fallout-ce / CorsixTH / StarCraft / FF7", "note": "reimplementations or not examined; no compiler learnings gathered"}
+  ],
+  "recommended_adoptions": [
+    "Pin archaic-msvc msvc500* commits + blob SHAs as canonical public VC5 source; local trees already identical; msvc5_sp2 == SP1",
+    "Bracket the missing c2/link: measure with c2 7153 and 7182; hunt SP3 pre-release media (link 7287 between cvtres 1668 and 7303)",
+    "objdiff + PE-to-COFF target objects (lemiur mktarget idea)",
+    "reccmp annotations for no-source engine modules after PDB-v5 smoke test",
+    "LithTech-1-Renderer struct sizes vs d3d.ren/Client.exe; 22-beta debug server.dll names",
+    "sdw-decomp compiler rules and lemiur libmatch/relink/icfscan/permute tooling (verify on VC5)",
+    "ReproBit for final certification ledger",
+    "Investigate Client.exe 2.x linker anomaly",
+    "Keep jsj2008/lithtech and jmarshall23/Blood2 out of source tree (leak/unknown provenance)",
+    "Optional: contribute VC5 to decomp.me compilers"
+  ]
+}

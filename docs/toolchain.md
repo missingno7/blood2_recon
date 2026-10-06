@@ -76,6 +76,25 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   code does not distinguish 6.0 vs 6.1 headers so far (identical results). **[OPEN]** confirm with
   the engine modules once relevant.
 
+### Rich-header semantics (measured)
+- **[EVIDENCE]** The `Linker510` entry is not "the linker" in general: it is the linker-generated
+  export object and appears exactly when a module has exports (test: same object linked by SP3 link
+  with a `dllexport` -> `Linker510 7303 x1`; without -> no entry). Hence Client.exe 1.0 (2 exports)
+  shows `Linker510 7287`, Client.exe 2.x (0 exports) and Blood2sv.exe show none. It still identifies
+  the linker build used for every exporting module: 5.10.7287.
+- **[EVIDENCE]** VC6 `link.exe` stamps PE linker version 6.00 even with `/LINK50COMPAT`, so no shipping
+  module (all 5.10) was linked by VC6's linker.
+
+### Public VC5 compiler sources (cross-check)
+- GitHub org `archaic-msvc` hosts VC 5.0 RTM / SP1 / SP2 / SP3 trees (commits pinned by
+  isledecomp/reprobit: RTM `8abf95ce980161ad87b0b02402269cce76988953`, SP1
+  `401174749393c9991a6b91425a795e04e8bdeedb`, SP2 `4ebf02022705b4c9e9108d3ed3f286ed80ba2ed9`, SP3
+  `259a03f0bc863de5baf657ec064cb60cb20a2cdc`). Our RTM/SP2/SP3 compiler and linker files are
+  blob-identical to them. **SP1 and SP2 ship the same compiler and linker** (only `eecxx.dll`
+  changed), so `msvc5_sp2` = the SP1/SP2 toolchain. c2 builds: RTM 11.00 (1997-01-23), SP1/SP2
+  11.00.7153 (1997-06-05), SP3 11.00.7303 (1997-11-04). decomp.me hosts no VC 5.0 at all.
+  Details: `docs/online_projects_survey.md`.
+
 ## Build-procedure notes (deviations from the IDE that are codegen-neutral)
 - `/YX` (automatic PCH) and `/FD` are dropped to allow parallel compilation; CoolServ's explicit
   `/Yc`/`/Yu` PCH is honoured.
