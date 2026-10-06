@@ -183,6 +183,16 @@ def pe_size(path, rva):
     raise SystemExit('no size for %s 0x%x' % (path, rva))
 
 
+def _stack_addr_fix(out):
+    """Intel C/C++ forms stack addresses as `mov r,N` + `add r,esp`: N is a stack slot, not a constant."""
+    for x, y in zip(out, out[1:]):
+        if x.mn == 'mov' and y.mn == 'add' and y.text.split(None, 1)[-1].replace(' ', '').endswith(',esp'):
+            reg = x.text.split(None, 1)[-1].split(',')[0].strip()
+            if y.text.split(None, 1)[-1].split(',')[0].strip() == reg:
+                x.events = [e for e in x.events if not e.startswith('I')]
+    return out
+
+
 def insns_pe(path, rva, size, names=None):
     """names: {rva: name} for call-target keys (e.g. atlas names of a Blood II image)."""
     img = _pe(path)
@@ -214,7 +224,7 @@ def insns_pe(path, rva, size, names=None):
                 if mm and int(mm.group(1), 16) - base in img.iat:
                     callee = name_key(img.iat[int(mm.group(1), 16) - base].split('!')[-1])
         out.append(_mk(insn, off, addr_like, callee))
-    return out
+    return _stack_addr_fix(out)
 
 
 def insns_obj(o, secidx, start, end):
@@ -238,7 +248,7 @@ def insns_obj(o, secidx, start, end):
         def addr_like(h, r=r, relvals=relvals):
             return bool(r) and int(h.group(), 16) in relvals
         out.append(_mk(insn, insn.address - start, addr_like, callee))
-    return out
+    return _stack_addr_fix(out)
 
 
 def obj_functions(o):
