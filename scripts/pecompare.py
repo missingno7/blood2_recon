@@ -101,9 +101,34 @@ def normalized(img):
     return bytes(b)
 
 
+_MDD = None
+
+
+def _pseudo_relocs(img, rva, b):
+    """For images without a .reloc table (EXEs): offsets of imm/disp operands that hold an
+    absolute address inside the image -- the bytes a relocation would have covered."""
+    global _MDD
+    from capstone.x86 import X86_OP_IMM, X86_OP_MEM
+    if _MDD is None:
+        _MDD = Cs(CS_ARCH_X86, CS_MODE_32)
+        _MDD.detail = True
+    lo, hi = img.base, img.base + img.pe.OPTIONAL_HEADER.SizeOfImage
+    out = []
+    for insn in _MDD.disasm(bytes(b), rva):
+        for op in insn.operands:
+            if op.type == X86_OP_IMM and lo <= (op.imm & 0xFFFFFFFF) < hi and insn.imm_size == 4:
+                out.append(insn.address - rva + insn.imm_offset)
+            elif op.type == X86_OP_MEM and lo <= (op.mem.disp & 0xFFFFFFFF) < hi and insn.disp_size == 4:
+                out.append(insn.address - rva + insn.disp_offset)
+    return out
+
+
 def mask_range(img, rva, size, md):
     """Bytes of [rva, rva+size) with relocated dwords and external rel32 operands zeroed."""
     b = bytearray(img.get(rva, size))
+    if not img.relocs:
+        for o in _pseudo_relocs(img, rva, b):
+            b[o:o + 4] = b'\0\0\0\0'
     for r in range(rva - 3, rva + size):
         if r in img.relocs:
             for k in range(4):

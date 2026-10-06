@@ -90,6 +90,7 @@ def main(argv):
     ap.add_argument('--no-link', action='store_true')
     ap.add_argument('--map', action='store_true', help='also emit a .map (does not alter the image)')
     ap.add_argument('--extra-cflags', default='')
+    ap.add_argument('--drop-cflags', default='', help='space-separated flags to remove (flag-matrix testing)')
     a = ap.parse_args(argv)
 
     a.src = os.path.abspath(a.src)
@@ -104,7 +105,8 @@ def main(argv):
     pchfile = os.path.join(objdir, d.name + '.pch')
 
     srcs = d.sources(a.config)
-    cpps = [(p, f + a.extra_cflags.split()) for p, k, f in srcs if k == 'cpp']
+    drop = set(a.drop_cflags.split())
+    cpps = [(p, [x for x in f if x not in drop] + a.extra_cflags.split()) for p, k, f in srcs if k == 'cpp']
     if a.only:
         cpps = [(p, f) for p, f in cpps if os.path.basename(p).lower() in [x.lower() for x in a.only]]
     log = open(os.path.join(out, 'build.log'), 'w')

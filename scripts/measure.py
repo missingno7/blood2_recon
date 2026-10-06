@@ -69,6 +69,11 @@ def main(argv):
         rep = json.load(open(js))
         f = rep.get('functions', {})
         per_obj = {k: v[1] - v[0] for k, v in f.get('per_object', {}).items() if v[0] < v[1]}
+        origin = {}
+        for k, v in f.get('per_object', {}).items():
+            o = k.split(':')[0] if ':' in k else 'game'
+            origin.setdefault(o, [0, 0])
+            origin[o][0] += v[0]; origin[o][1] += v[1]
         if rep['whole_file_identical']:
             state = 'EXACT'
         elif rep['identical_except_timestamps']:
@@ -87,6 +92,7 @@ def main(argv):
             'relocs': rep['relocs'],
             'function_bytes': f.get('bytes'), 'function_bytes_by_class': f.get('bytes_by_class'),
             'matched_byte_pct': f.get('matched_byte_pct'),
+            'bytes_by_origin': origin,
             'unmatched_bytes_by_object': dict(sorted(per_obj.items(), key=lambda kv: -kv[1])),
             'unmatched_functions': f.get('unmatched', []),
         }
