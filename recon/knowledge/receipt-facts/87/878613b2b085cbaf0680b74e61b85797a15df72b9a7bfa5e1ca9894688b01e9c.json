@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Oracle rva b9b0 and scratch assembly show compiler reassociation of the expanded SETRGB_F macro; explicit sequential assignments were optimized to the same commuted tree"}

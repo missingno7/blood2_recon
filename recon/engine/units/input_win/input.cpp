@@ -1,11 +1,13 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original file: input.cpp; LT1 directory and complete native contents are unconfirmed.
-// Seed licence: unclear; Jupiter text is stored only as copy ranges.
+// Seed: pinned AVP2-Reconstructed src/kernel/sys/win/input.cpp; back-evolved to LT1.
+// Region recovery adds the absent binding, lifecycle, tracking and reading algorithms.
 // Names: input_Init and input_IsInitted follow a Jupiter naming hypothesis; native symbols are not recovered.
 // OURS: input_Init's int return type is inferred from the verified full-EAX return bytes; the original declaration type remains uncertain.
-// OURS: DeviceEnumCallback is declaration-only. Its target binding is supported by the callback address passed to DirectInput EnumDevices; native name and scope are uncertain.
+// OURS: callback identity follows seed ancestry and the target DirectInput EnumDevices pointer; native scope is uncertain.
 // Verification: Client.exe input_Init EXACT_MATCH at 0x2c940 and input_IsInitted EXACT_MATCH at 0x2ca70. Server.dll does not compile this TU.
 #include "input_lt1.h"
+#include <stdio.h>
 #include <new.h>
 #include <string.h>
 #include <ctype.h>
@@ -89,20 +91,33 @@ static BOOL CALLBACK DeviceObjectEnumCallback( LPCDIDEVICEOBJECTINSTANCE pObj, L
 
 
 
-// OURS: measured prefix only (+0/+4 cleared, +8 list link); native class name and full allocation size are unknown.
+// OURS: measured 0x0c-byte console-variable node; the native class spelling is unknown.
+struct TriggerAction;
+struct DECommandVar_t { char m_Buffer[16]; char *pVarName,*pStringVal; float floatVal; void *hElement; unsigned long m_VarFlags; };
+struct ConsoleState_t;
+DECommandVar_t *cc_FindConsoleVar(ConsoleState_t*,char*);
+void cc_SetConsoleVariable(ConsoleState_t*,char*,char*);
+void cc_HandleCommand(ConsoleState_t*,char*);
+// The accepted OURS InputMgr tag at 0x2c8e0 is the console-variable node in the
+// AVP2 ancestry, not the public interface table. Preserve its ledger identity.
 struct InputMgr {
-    void *field0;
-    void *field4;
+    TriggerAction *field0;
+    DECommandVar_t *field4;
     InputMgr *next;
     InputMgr *Term(unsigned long flags);
+    InputMgr() { field0=0; field4=0; }
+    char *GetCommandName();
+    void InitCommandVar();
+    void SetFloat(float);
+    float GetFloat();
 };
 // OURS: head label bound to Client RVA 0x90670; native variable name unknown.
 static InputMgr *g_pInputMgrHead;
 
 // OURS: measured Blood II input-device view for the debug/device-list tail.
-// Only these offsets are supported by the inspected Client.exe bodies: device +0,
-// instance name +0x0c, device type +0x80, and next link +0x2fc. The native class
-// name, intervening members, and complete layout are unknown.
+// DeviceDef: the recovered region supports the 0x300-byte LT1 layout below.
+// Trigger state names and the CV-node/public-manager distinction are OURS; native
+// spellings remain uncertain. State fields are constrained by Client oracle accesses.
 struct DeviceObject;
 enum InputType { Input_PushButton=0, Input_ToggleButton=1, Input_AbsAxis=2, Input_RelAxis=3, Input_Pov=4 };
 #define INPUTNAME_LEN 100
@@ -112,7 +127,7 @@ typedef unsigned long uint32;
 #define INPUT_BUFFER_SIZE 64
 #define DIDEVTYPE_JOYSTICK 4
 typedef int LTBOOL;
-class CTriggerActionConsoleVar;
+typedef InputMgr CTriggerActionConsoleVar;
 struct TriggerAction {
     float m_RangeLow, m_RangeHigh;
     char *m_pConsoleString;
@@ -120,6 +135,8 @@ struct TriggerAction {
     TriggerAction *m_pNext;
     CTriggerActionConsoleVar *m_pConsoleVar;
     TriggerAction() : m_pConsoleString(0), m_pAction(0), m_pNext(0), m_pConsoleVar(0) {}
+    ~TriggerAction() { if(m_pConsoleString) delete m_pConsoleString;
+      if(m_pConsoleVar) { m_pConsoleVar->Term(1); m_pConsoleVar=0; } }
 };
 struct DeviceDef;
 struct TriggerObject : CGLLNode {
@@ -129,9 +146,11 @@ struct TriggerObject : CGLLNode {
     GUID m_diGuid;
     InputType m_InputType;
     unsigned long m_StateIndex;
-    float m_State, m_PrevState, m_BaseState;
-    unsigned long m_dwUpdateTime, m_dwPrevUpdateTime, m_dwBaseUpdateTime;
-    int m_bJustWentDown;
+    long m_State;
+    int m_bJustWentDown, m_bRateInitialized;
+    long m_LastSample;
+    unsigned long m_LastSampleTime, m_AccumulatedTime;
+    float m_Rate;
     float m_Scale;
     float m_fRangeScaleMin, m_fRangeScaleMax, m_fRangeScaleMultiplier, m_fRangeScaleOffset;
     float m_fRangeScaleMultiplierLo, m_fRangeScaleOffsetLo, m_fRangeScaleMultiplierHi, m_fRangeScaleOffsetHi;
@@ -139,20 +158,16 @@ struct TriggerObject : CGLLNode {
     DeviceDef *m_pDevice;
     TriggerAction *m_pActionHead;
     float m_DataMin, m_DataMax;
-    TriggerObject() {
-        m_State = m_PrevState = m_BaseState = 0.0f;
-        m_bJustWentDown = TRUE;
-        m_dwUpdateTime = m_dwPrevUpdateTime = m_dwBaseUpdateTime = 0;
-        m_Scale = 1.0f;
-    }
+    TriggerObject() { m_State=0; m_bJustWentDown=TRUE; }
     ~TriggerObject() {
         TriggerAction *pCur = m_pActionHead, *pNext;
         while (pCur) { pNext = pCur->m_pNext; delete pCur; pCur = pNext; }
     }
 };
+struct TrackObjectInfo { GUID guidType; unsigned long dwOfs,dwType; char tszName[MAX_PATH]; };
 struct DeviceDef {
-    LPDIRECTINPUTDEVICE m_pDevice;
-    void *m_pSpecialName;
+    LPDIRECTINPUTDEVICE2 m_pDevice;
+    char *m_pSpecialName;
     unsigned long m_StateReadSize;
     char m_InstanceName[100];
     GUID m_InstanceGuid;
@@ -161,11 +176,15 @@ struct DeviceDef {
     TriggerObject *m_TriggerTable[MAX_OBJECT_BINDINGS];
     unsigned long m_bTracking;
     unsigned long m_bTrackingOnly;
-    void *m_pTrackObjects;
+    TrackObjectInfo *m_pTrackObjects;
     unsigned long m_nTrackObjects;
     unsigned long m_dwLastTime;
     unsigned long m_bSysMouse;
     DeviceDef *m_pNext;
+    DeviceDef() { m_pDevice=0; m_bTrackingOnly=m_bTracking=FALSE;
+      m_dwLastTime=GetTickCount(); m_bSysMouse=FALSE; m_pTrackObjects=0; m_nTrackObjects=0; }
+    ~DeviceDef() { GPOS pos; for(pos=m_Triggers;pos;) delete m_Triggers.GetNext(pos); m_Triggers.RemoveAll(); }
+    int IsEnabled() {return !!m_pDevice;}
     int IsJoystick() { return (unsigned char)m_DeviceType == DIDEVTYPE_JOYSTICK; }
 };
 // OURS: method name; unlink/delete behavior is binary-guided, resembling a deleting destructor.
@@ -216,7 +235,7 @@ bool input_IsInitted(InputMgr *pMgr)
 }
 
 // OURS: Jupiter-derived input_ListDevices body; callback declaration is a seed-guided
-// binding hypothesis and remains declaration-only.
+// binding hypothesis; its body is recovered below.
 void dsi_PrintToConsole(char *format, ...);
 static BOOL CALLBACK ListDevicesEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID);
 void input_ListDevices(InputMgr *pMgr)
@@ -229,7 +248,8 @@ void input_ListDevices(InputMgr *pMgr)
 
 // OURS: measured link-only object view; the next link is at +0xd0.
 struct DeviceObject {
-    unsigned char unknown_0_cc[0xd0];
+    unsigned long m_DeviceType; char m_DeviceName[128];
+    unsigned long m_ObjectType; char m_ObjectName[64]; float m_RangeLow,m_RangeHigh;
     DeviceObject *m_pNext;
 };
 
@@ -383,13 +403,13 @@ DeviceDef *input_FindDeviceByName(const char *pName)
     if (stricmp(pName, "##mouse") == 0) {
         pDevice = input_FindDeviceByType(2);
         if (pDevice)
-            pDevice->m_pSpecialName = (void *)"##mouse";
+            pDevice->m_pSpecialName = (char *)"##mouse";
         return pDevice;
     }
     if (stricmp(pName, "##keyboard") == 0) {
         pDevice = input_FindDeviceByType(3);
         if (pDevice)
-            pDevice->m_pSpecialName = (void *)"##keyboard";
+            pDevice->m_pSpecialName = (char *)"##keyboard";
         return pDevice;
     }
     return 0;
@@ -593,165 +613,122 @@ TriggerObject* input_AddTrigger(DeviceDef *pDevice, const char *pTriggerName)
 }
 
 // OURS: AVP2/LT1 SetupDeviceFormats hypothesis; field view is measured, body is under test.
-int input_SetupDeviceFormats( DeviceDef *pDevice )
+// OURS: Blood II Client.exe setup path, back-evolved from the AVP2/LT1 body.
+// The format/property prefix follows that seed. The state tail follows the
+// target listings and corrected TriggerObject field map supplied by the lead.
+// Client data constants: 0x47fa3c = 0.5f; 0x47fa08 = 0.0001f.
+int input_SetupDeviceFormats(DeviceDef *pDevice)
 {
-	DIOBJECTDATAFORMAT objectFormats[MAX_OBJECT_BINDINGS];
-	DIDATAFORMAT format;
-	DIPROPDWORD prop;
-	TriggerObject *pTrigger;
-	int iTrigger;
-	HRESULT hResult;
-	uint32 curOffset;
-	uint32 dwStates[MAX_OBJECT_BINDINGS];
-	LTBOOL bDuplicate;
-	TriggerObject *ptr;
-	GPOS pos, pos2;
+    DIOBJECTDATAFORMAT objectFormats[MAX_OBJECT_BINDINGS];
+    DIDATAFORMAT format;
+    DIPROPDWORD prop;
+    TriggerObject *pTrigger;
+    int iTrigger;
+    HRESULT hResult;
+    uint32 curOffset;
+    uint32 dwStates[MAX_OBJECT_BINDINGS];
+    LTBOOL bDuplicate;
+    TriggerObject *ptr;
+    GPOS pos, pos2;
 
+    pDevice->m_pDevice->Unacquire();
+    memset(pDevice->m_TriggerTable, 0,
+           sizeof(TriggerObject *) * MAX_OBJECT_BINDINGS);
+    memset(objectFormats, 0,
+           sizeof(DIOBJECTDATAFORMAT) * MAX_OBJECT_BINDINGS);
 
-	// Unacquire it.
-	pDevice->m_pDevice->Unacquire();
+    iTrigger = 0;
+    curOffset = 0;
+    for (pos = pDevice->m_Triggers; pos; ) {
+        pTrigger = pDevice->m_Triggers.GetNext(pos);
+        if (iTrigger >= MAX_OBJECT_BINDINGS)
+            break;
 
-	// Reset the TriggerTable
-	memset( pDevice->m_TriggerTable, 0, sizeof(TriggerObject*) * MAX_OBJECT_BINDINGS );
+        bDuplicate = FALSE;
+        for (pos2 = pDevice->m_Triggers; pos2; ) {
+            ptr = pDevice->m_Triggers.GetNext(pos2);
+            if (ptr == pTrigger)
+                break;
+            if (stricmp(ptr->m_TriggerName, pTrigger->m_TriggerName) == 0) {
+                pTrigger->m_StateIndex = ptr->m_StateIndex;
+                bDuplicate = TRUE;
+                break;
+            }
+        }
+        if (bDuplicate)
+            continue;
 
-	// Setup the object formats.
-	memset( objectFormats, 0, sizeof(DIOBJECTDATAFORMAT)*MAX_OBJECT_BINDINGS );
+        objectFormats[iTrigger].pguid = &pTrigger->m_diGuid;
+        objectFormats[iTrigger].dwOfs = curOffset;
+        objectFormats[iTrigger].dwType = pTrigger->m_diType;
+        pTrigger->m_StateIndex = iTrigger;
+        pDevice->m_TriggerTable[curOffset >> 2] = pTrigger;
+        ++iTrigger;
+        curOffset += 4;
+    }
 
-	iTrigger = 0;
-	curOffset = 0;
+    memset(&format, 0, sizeof(format));
+    format.dwSize = sizeof(DIDATAFORMAT);
+    format.dwObjSize = sizeof(DIOBJECTDATAFORMAT);
+    format.rgodf = objectFormats;
+    format.dwNumObjs = iTrigger;
+    format.dwFlags = pDevice->IsJoystick() ? DIDF_ABSAXIS : DIDF_RELAXIS;
+    format.dwDataSize = curOffset;
+    hResult = pDevice->m_pDevice->SetDataFormat(&format);
+    if (hResult != DI_OK)
+        return FALSE;
 
-	for(pos=pDevice->m_Triggers; pos; )
-	{
-		pTrigger = pDevice->m_Triggers.GetNext(pos);
+    pDevice->m_StateReadSize = curOffset;
+    prop.diph.dwSize = sizeof(DIPROPDWORD);
+    prop.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+    prop.diph.dwObj = 0;
+    prop.diph.dwHow = DIPH_DEVICE;
+    prop.dwData = INPUT_BUFFER_SIZE;
+    hResult = pDevice->m_pDevice->SetProperty(DIPROP_BUFFERSIZE, &prop.diph);
+    hResult = pDevice->m_pDevice->GetProperty(DIPROP_BUFFERSIZE, &prop.diph);
+    if (prop.dwData == 0)
+        return FALSE;
 
-		if( iTrigger >= MAX_OBJECT_BINDINGS )
-			break;
+    // Seed the fixed-point state and the rate sampler before Acquire.
+    for (pos = pDevice->m_Triggers; pos; ) {
+        pTrigger = pDevice->m_Triggers.GetNext(pos);
+        if (pTrigger->m_InputType == Input_RelAxis ||
+            pTrigger->m_InputType == Input_AbsAxis) {
+            int nPreCenterOffset = (int)pTrigger->m_fRangeScalePreCenterOffset;
+            int nInitialSample = (int)(((pTrigger->m_DataMax - pTrigger->m_DataMin) * 0.5f) +
+                                       nPreCenterOffset);
+            pTrigger->m_State = (int)((uint32)nInitialSample * 10000);
+            pTrigger->m_LastSample = (int)((double)(uint32)pTrigger->m_State * 0.0001f);
+            pTrigger->m_bRateInitialized = FALSE;
+            pTrigger->m_AccumulatedTime = 0;
+        } else {
+            pTrigger->m_State = 0;
+            pTrigger->m_LastSample = 0;
+        }
+    }
 
-		// make sure we haven't already created on object data instance for this object
-		bDuplicate = FALSE;
-		for(pos2=pDevice->m_Triggers; pos2; )
-		{
-			ptr = pDevice->m_Triggers.GetNext(pos2);
+    hResult = pDevice->m_pDevice->Acquire();
+    if (hResult != DI_OK) {
+        if (hResult == DIERR_OTHERAPPHASPRIO)
+            return TRUE;
+        return FALSE;
+    }
 
-			if( ptr == pTrigger )
-				break;
-
-			if(stricmp(ptr->m_TriggerName, pTrigger->m_TriggerName) == 0)
-			{
-				pTrigger->m_StateIndex = ptr->m_StateIndex;
-				bDuplicate = TRUE;
-				break;
-			}
-		}
-
-		if( bDuplicate )
-		{
-			continue;
-		}
-
-		// create the object data instance
-		objectFormats[iTrigger].pguid = &pTrigger->m_diGuid;
-		objectFormats[iTrigger].dwOfs = curOffset;
-		objectFormats[iTrigger].dwType = pTrigger->m_diType;
-		pTrigger->m_StateIndex = iTrigger;
-
-		// put the pointer to this trigger in the TriggerTable
-		pDevice->m_TriggerTable[curOffset >> 2] = pTrigger;
-
-		++iTrigger;
-		curOffset += 4;
-	}
-
-
-	// Set format.
-	memset( &format, 0, sizeof(format) );
-	format.dwSize = sizeof(DIDATAFORMAT);
-	format.dwObjSize = sizeof(DIOBJECTDATAFORMAT);
-	format.rgodf = objectFormats;
-	format.dwNumObjs = iTrigger;
-	format.dwFlags = pDevice->IsJoystick() ? DIDF_ABSAXIS : DIDF_RELAXIS;
-	format.dwDataSize = curOffset;
-
-	hResult = pDevice->m_pDevice->SetDataFormat( &format );
-	if( hResult != DI_OK )
-		return FALSE;
-
-	pDevice->m_StateReadSize = curOffset;
-
-	// Set the device properties
-	prop.diph.dwSize = sizeof (DIPROPDWORD);
-	prop.diph.dwHeaderSize = sizeof (DIPROPHEADER);
-	prop.diph.dwObj = 0;
-	prop.diph.dwHow = DIPH_DEVICE;
-	prop.dwData = INPUT_BUFFER_SIZE;
-
-	hResult = pDevice->m_pDevice->SetProperty (DIPROP_BUFFERSIZE, &prop.diph);
-	hResult = pDevice->m_pDevice->GetProperty (DIPROP_BUFFERSIZE, &prop.diph);
-	if( prop.dwData == 0 )
-	{
-		return FALSE;
-	}
-
-
-	// Init some data in case we can't read the current state.
-	for(pos=pDevice->m_Triggers; pos; )
-	{
-		pTrigger = pDevice->m_Triggers.GetNext(pos);
-
-		if ((pTrigger->m_InputType == Input_RelAxis) || (pTrigger->m_InputType == Input_AbsAxis))
-		{
-			pTrigger->m_State = ((pTrigger->m_DataMax - pTrigger->m_DataMin) / 2.0f) + pTrigger->m_fRangeScalePreCenterOffset;
-			pTrigger->m_PrevState = pTrigger->m_State;
-			pTrigger->m_BaseState = pTrigger->m_PrevState;
-		}
-		else
-		{
-			pTrigger->m_State = 0.0f;
-			pTrigger->m_PrevState = 0.0f;
-			pTrigger->m_BaseState = 0.0f;
-		}
-	}
-
-
-	// Re-acquire it.
-	hResult = pDevice->m_pDevice->Acquire();
-	if(hResult != DI_OK)
-	{
-		if(hResult == DIERR_OTHERAPPHASPRIO)
-		{
-			// Not a big deal, we just don't have focus.
-			return TRUE;
-		}
-		else
-		{
-			// Some bad error..
-			return FALSE;
-		}
-	}
-
-	// Init the states of all the triggers for this device
-	hResult = pDevice->m_pDevice->GetDeviceState( pDevice->m_StateReadSize, dwStates );
-	if( hResult == DI_OK )
-	{
-		for(pos=pDevice->m_Triggers; pos; )
-		{
-			pTrigger = pDevice->m_Triggers.GetNext(pos);
-			if ((pTrigger->m_InputType == Input_RelAxis) || (pTrigger->m_InputType == Input_AbsAxis))
-			{
-				pTrigger->m_State = (float)dwStates[pTrigger->m_StateIndex];
-				pTrigger->m_PrevState = pTrigger->m_State;
-				pTrigger->m_BaseState = pTrigger->m_State;
-			}
-			else
-			{
-				pTrigger->m_State = (float)dwStates[pTrigger->m_StateIndex];
-				pTrigger->m_PrevState = pTrigger->m_State;
-				pTrigger->m_BaseState = pTrigger->m_State;
-			}
-		}
-	}
-
-	return TRUE;
+    hResult = pDevice->m_pDevice->GetDeviceState(pDevice->m_StateReadSize, dwStates);
+    if (hResult == DI_OK) {
+        for (pos = pDevice->m_Triggers; pos; ) {
+            pTrigger = pDevice->m_Triggers.GetNext(pos);
+            if (pTrigger->m_InputType == Input_RelAxis ||
+                pTrigger->m_InputType == Input_AbsAxis) {
+                pTrigger->m_State = (int)(dwStates[pTrigger->m_StateIndex] * 10000);
+                pTrigger->m_LastSample =
+                    (int)((double)(uint32)pTrigger->m_State * 0.0001f);
+            } else {
+                pTrigger->m_State = (int)dwStates[pTrigger->m_StateIndex];
+            }
+        }
+    }
+    return TRUE;
 }
 
 // OURS: AVP2/LT1 trigger list lookup hypothesis.
@@ -770,4 +747,1324 @@ TriggerObject* input_FindTrigger(DeviceDef *pDef, const char *pName)
 	}
 
 	return LTNULL;
+}
+
+
+// Released LT1 API records from basedefs_de.h, reproduced locally to retain the
+// accepted OURS DeviceObject tag. Field spelling is released source; comments ours.
+typedef unsigned char uint8;
+typedef unsigned short uint16;
+typedef long int32;
+typedef struct GameAction_t { int nActionCode; char strActionName[30]; float nRangeLow,nRangeHigh; GameAction_t *pNext; } GameAction;
+typedef struct DeviceBinding_t { char strDeviceName[100],strTriggerName[100]; float nScale,nRangeScaleMin,nRangeScaleMax,nRangeScalePreCenterOffset; GameAction *pActionHead; DeviceBinding_t *pNext; } DeviceBinding;
+typedef struct DeviceInput_t { unsigned long m_DeviceType; char m_DeviceName[128]; unsigned long m_ControlType; char m_ControlName[64]; unsigned long m_InputValue; } DeviceInput;
+#define MAX_INPUT_BUFFER_SIZE 32
+#define DEVICETYPE_KEYBOARD 1
+#define DEVICETYPE_MOUSE 2
+#define DEVICETYPE_JOYSTICK 4
+#define DEVICETYPE_UNKNOWN 8
+#define CONTROLTYPE_UNKNOWN 0
+#define CONTROLTYPE_XAXIS 1
+#define CONTROLTYPE_YAXIS 2
+#define CONTROLTYPE_ZAXIS 3
+#define CONTROLTYPE_RXAXIS 4
+#define CONTROLTYPE_RYAXIS 5
+#define CONTROLTYPE_RZAXIS 6
+#define CONTROLTYPE_SLIDER 7
+#define CONTROLTYPE_BUTTON 8
+#define CONTROLTYPE_KEY 9
+#define CONTROLTYPE_POV 10
+#define MAX_ACTIONNAME_LEN 30
+#define LT_OK 0
+#define LTCLAMP(v,lo,hi) ((v)<(lo)?(lo):((v)>(hi)?(hi):(v)))
+#define LTLERP(a,b,t) ((a)+((b)-(a))*(t))
+#define SAFE_STRCPY(d,s) {strncpy(d,s,sizeof(d)-1); (d)[sizeof(d)-1]=0;}
+extern int g_DebugLevel;
+// CV names follow seed ancestry; InputRate DWORD identity at 0x90290 remains provisional.
+extern int32 g_CV_InputRate,g_CV_JoystickDisable,g_CV_InputDebug;
+struct CJoystickEffect { char m_EffectName[256]; LPDIRECTINPUTEFFECT m_pEffect; CJoystickEffect *m_pNext; };
+static CJoystickEffect *g_pJoystickEffects;
+static DeviceDef *g_pCurrentEnumDevice;
+static TriggerObject g_TriggerHead;
+int input_EnableDevice(InputMgr*,char*);
+int input_ClearInput();
+void input_Term(InputMgr*);
+int input_ClearBindings(InputMgr*,char*,char*);
+int input_AddBinding(InputMgr*,char*,char*,char*,float,float);
+int input_ScaleTrigger(InputMgr*,char*,char*,float,float,float,float);
+void input_ReadInput(InputMgr*,uint8*,float[3]);
+void input_SaveBindings(FILE*);
+DeviceBinding *input_GetDeviceBindings(uint32);
+void input_FreeDeviceBindings(DeviceBinding*);
+int input_StartDeviceTrack(InputMgr*,uint32,uint32);
+int input_TrackDevice(DeviceInput*,uint32*);
+DeviceObject *input_GetDeviceObjects(uint32);
+int input_GetDeviceName(uint32,char*,uint32);
+int input_IsDeviceEnabled(char*);
+int input_ShowDeviceObjects(char*);
+// AVP2 node methods; the local InputMgr spelling is retained solely for provenance
+// continuity with the accepted deleting-destructor reconstruction.
+inline char *InputMgr::GetCommandName() { return field0 ? field0->m_pAction->m_ActionName : 0; }
+inline void InputMgr::InitCommandVar() {field4=cc_FindConsoleVar((ConsoleState_t*)g_pInputConsoleState,GetCommandName());}
+inline float InputMgr::GetFloat() { return field4 ? field4->floatVal : 0.0f; }
+inline void InputMgr::SetFloat(float val) {
+ char text[100]; if(field0) { _snprintf(text,sizeof(text),"%f",val); text[99]=0;
+ cc_SetConsoleVariable((ConsoleState_t*)g_pInputConsoleState,GetCommandName(),text); }
+}
+
+
+// Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
+void input_Term(InputMgr *pMgr)
+{
+	DeviceDef		*pDef, *pNext;
+	ActionDef		*pCurAction, *pNextAction;
+
+	g_pInputConsoleState = LTNULL;
+
+	// Clear the device defs.
+	pDef = g_pDeviceHead;
+	while( pDef )
+	{
+		pNext = pDef->m_pNext;
+
+		if( pDef->m_pDevice )
+		{
+			pDef->m_pDevice->Unacquire();
+			pDef->m_pDevice->Release();
+		}
+
+		delete pDef;
+
+		pDef = pNext;
+	}
+	g_pDeviceHead = LTNULL;
+
+	// clear the effects
+	CJoystickEffect* pEffect = g_pJoystickEffects;
+	CJoystickEffect* pPrev = LTNULL;
+	while (pEffect)
+	{
+		if (pEffect->m_pEffect)
+		{
+			pEffect->m_pEffect->Unload();
+			pEffect->m_pEffect->Release();
+		}
+		pEffect->m_pEffect = LTNULL;
+		pPrev = pEffect;
+		pEffect = pEffect->m_pNext;
+		delete pPrev;
+	}
+	g_pJoystickEffects = LTNULL;
+
+
+	// Free DirectInput stuff.
+	if( g_pDirectInput )
+	{
+		g_pDirectInput->Release();
+		g_pDirectInput = LTNULL;
+	}
+
+
+	// Free all action defs.
+	pCurAction = g_ActionDefHead.m_pNext;
+	while(pCurAction != &g_ActionDefHead)
+	{
+		pNextAction = pCurAction->m_pNext;
+		delete pCurAction;
+		pCurAction = pNextAction;
+	}
+
+	g_ActionDefHead.m_pPrev = g_ActionDefHead.m_pNext = &g_ActionDefHead;
+}
+
+// Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
+int input_ClearInput()
+{
+	DeviceDef *pDevice;
+
+	pDevice = g_pDeviceHead;
+	while( pDevice )
+	{
+		if( pDevice->IsEnabled() )
+		{
+			input_SetupDeviceFormats(pDevice);
+		}
+		pDevice = pDevice->m_pNext;
+	}
+	return LT_OK;
+}
+
+// Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
+int input_ClearBindings( InputMgr *pMgr, char *pDeviceName, char *pTriggerName )
+{
+	DeviceDef *pDef = input_FindDeviceByName(pDeviceName);
+	if(!pDef)
+		return FALSE;
+
+	if(!pDef->IsEnabled())
+		return FALSE;
+
+	TriggerObject *pTrigger = input_FindTrigger(pDef, pTriggerName);
+	if(!pTrigger)
+		return FALSE;
+
+	// Delete the trigger and remove it from the list.
+	pDef->m_Triggers.RemoveAt(pTrigger);
+	delete pTrigger;
+
+	if(g_DebugLevel > 10)
+		dsi_PrintToConsole("Cleared bindings for %s (on %s)", pTriggerName, pDeviceName);
+
+	// Re-setup the device data formats / possibly acquire the device.
+	return input_SetupDeviceFormats(pDef);
+}
+
+// Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
+int input_AddBinding(InputMgr *pMgr,
+	char *pDeviceName, char *pTriggerName, char *pActionName,
+	float rangeLow, float rangeHigh)
+{
+	TriggerObject				*pTrigger;
+	TriggerAction				*pAction;
+	CTriggerActionConsoleVar	*pConVar = LTNULL;
+	ActionDef					*pActionDef;
+	DeviceDef					*pDevice;
+	float temp;
+
+
+	if(rangeLow > rangeHigh)
+	{
+		temp = rangeLow;
+		rangeLow = rangeHigh;
+		rangeHigh = temp;
+	}
+
+	if (stricmp(pDeviceName, "Joystick 1") == 0)
+	{
+	}
+
+
+	pDevice = input_FindDeviceByName(pDeviceName);
+	if( !pDevice )
+		return FALSE;
+
+	if( !pDevice->IsEnabled() )
+		return FALSE;
+
+	pTrigger = input_FindTrigger(pDevice, pTriggerName);
+	if(!pTrigger)
+	{
+		pTrigger = input_AddTrigger(pDevice, pTriggerName);
+		if(!pTrigger)
+			return FALSE;
+	}
+
+	if(strlen(pActionName) > 1 && pActionName[0] == '*')
+	{
+		pActionDef = LTNULL;
+	}
+	else
+	{
+		// find the action
+		pActionDef = input_FindAction(pActionName);
+		if( !pActionDef )
+			return FALSE;
+
+	    // If we are using a console variable to send input data to the game set it up
+		if (pActionDef->m_ActionCode <= -10000)
+		{
+			// make a new console var
+			pConVar = new CTriggerActionConsoleVar;
+
+			// add to list of console vars for trigger actions
+			pConVar->next = g_pInputMgrHead;
+			g_pInputMgrHead = pConVar;
+		}
+	}
+
+	// Add the action.
+	pAction = new TriggerAction;
+	pAction->m_pNext = pTrigger->m_pActionHead;
+	pAction->m_RangeLow = rangeLow;
+	pAction->m_RangeHigh = rangeHigh;
+	pAction->m_pConsoleVar = pConVar;
+
+    if (pConVar != LTNULL) pConVar->field0 = pAction;
+
+	// If pActionDef is LTNULL then it's a console string.
+	pAction->m_pAction = pActionDef;
+	if(!pActionDef)
+	{
+		pAction->m_pConsoleString = new char[strlen(pActionName)];
+		if(!pAction->m_pConsoleString)
+		{
+			delete pAction;
+			return FALSE;
+		}
+		strcpy(pAction->m_pConsoleString, &pActionName[1]);
+	}
+
+	pTrigger->m_pActionHead = pAction;
+
+	// Re-setup the device data formats / possibly acquire the device.
+	if(!input_SetupDeviceFormats(pDevice))
+	{
+		// Get rid of the trigger we just tried to add.
+		if(pTrigger->m_pActionHead == pAction)
+		{
+			pTrigger->m_pActionHead = pAction->m_pNext;
+			delete pAction;
+		}
+
+		input_SetupDeviceFormats(pDevice);
+		return FALSE;
+	}
+
+	if(g_DebugLevel > 10)
+		dsi_PrintToConsole("Bound %s (on %s) to action %s", pTriggerName, pDeviceName, pActionName);
+
+	return TRUE;
+}
+
+// Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
+int input_ScaleTrigger( InputMgr *pMgr, char *pDeviceName, char *pTriggerName, float scale, float fRangeScaleMin, float fRangeScaleMax, float fRangeScalePreCenterOffset )
+{
+	DeviceDef		*pDevice;
+	TriggerObject	*pTrigger;
+
+	scale = LTCLAMP(scale, -500.0f, 500.0f);
+
+	pDevice = input_FindDeviceByName(pDeviceName);
+	if( !pDevice )
+		return FALSE;
+
+	pTrigger = input_FindTrigger(pDevice, pTriggerName);
+	if( !pTrigger )
+		return FALSE;
+
+	pTrigger->m_Scale = scale;
+
+	if ((fRangeScaleMin != 0.0f) || (fRangeScaleMax != 0.0f))
+	{
+		pTrigger->m_fRangeScaleMin = fRangeScaleMin;
+		pTrigger->m_fRangeScaleMax = fRangeScaleMax;
+
+		float fDataMinMinusMax = pTrigger->m_DataMin - pTrigger->m_DataMax;
+		if (fDataMinMinusMax != 0.0f) pTrigger->m_fRangeScaleMultiplier = (fRangeScaleMin - fRangeScaleMax) / fDataMinMinusMax;
+		else pTrigger->m_fRangeScaleMultiplier = 1.0f;
+		pTrigger->m_fRangeScaleOffset = fRangeScaleMin - (pTrigger->m_fRangeScaleMultiplier * pTrigger->m_DataMin);
+
+		pTrigger->m_fRangeScalePreCenterOffset = fRangeScalePreCenterOffset;
+		if (fRangeScalePreCenterOffset != 0.0f)
+		{
+			float fDataCenter = ((pTrigger->m_DataMax - pTrigger->m_DataMin) / 2.0f) + fRangeScalePreCenterOffset + pTrigger->m_DataMin;
+			float fRangeScaleCenter = ((fRangeScaleMax - fRangeScaleMin) / 2.0f) + fRangeScaleMin;
+
+			float fDataMinMinusMaxHi = (fDataCenter - pTrigger->m_DataMax);
+			if (fDataMinMinusMaxHi != 0.0f) pTrigger->m_fRangeScaleMultiplierHi = (fRangeScaleCenter - fRangeScaleMax) / fDataMinMinusMaxHi;
+			else pTrigger->m_fRangeScaleMultiplierHi = 1.0f;
+			pTrigger->m_fRangeScaleOffsetHi = fRangeScaleCenter - (pTrigger->m_fRangeScaleMultiplierHi * fDataCenter);
+
+			float fDataMinMinusMaxLo = (pTrigger->m_DataMin - fDataCenter);
+			if (fDataMinMinusMaxLo != 0.0f) pTrigger->m_fRangeScaleMultiplierLo = (fRangeScaleMin - fRangeScaleCenter) / fDataMinMinusMaxLo;
+			else pTrigger->m_fRangeScaleMultiplierLo = 1.0f;
+			pTrigger->m_fRangeScaleOffsetLo = fRangeScaleMin - (pTrigger->m_fRangeScaleMultiplierLo * pTrigger->m_DataMin);
+
+			pTrigger->m_fRangeScalePreCenter = fDataCenter;
+		}
+	}
+
+	return TRUE;
+}
+
+// Source-guided LT1 recovery; donor algorithm constrained by this region oracle.
+void input_SaveBindings( FILE *fp )
+{
+	DeviceDef *pDevice;
+	TriggerObject *pTrigger;
+	TriggerAction *pAction;
+	ActionDef *pCurActionDef;
+	char str[1024], str2[1024];
+	char *pDeviceName;
+	GPOS triggerPos;
+
+
+	// Save all action defs.
+	pCurActionDef = g_ActionDefHead.m_pNext;
+	while(pCurActionDef != &g_ActionDefHead)
+	{
+		fprintf(fp, "AddAction %s %d\n", pCurActionDef->m_ActionName, pCurActionDef->m_ActionCode);
+		pCurActionDef = pCurActionDef->m_pNext;
+	}
+
+
+	fprintf(fp, "\n");
+
+
+	// Save all the active devices.
+	pDevice = g_pDeviceHead;
+	while( pDevice )
+	{
+		if(pDevice->IsEnabled() && pDevice->m_Triggers.GetSize() > 0)
+		{
+			pDeviceName = pDevice->m_pSpecialName ? pDevice->m_pSpecialName : pDevice->m_InstanceName;
+			fprintf( fp, "enabledevice \"%s\"\n", pDeviceName );
+
+			// Save all the triggers.
+			for(triggerPos=pDevice->m_Triggers; triggerPos; )
+			{
+				pTrigger = pDevice->m_Triggers.GetNext(triggerPos);
+
+				sprintf(str, "rangebind \"%s\" \"%s\" ", pDeviceName, pTrigger->m_RealName);
+
+				pAction = pTrigger->m_pActionHead;
+				while( pAction )
+				{
+					if(pAction->m_pAction)
+						sprintf( str2, "%f %f \"%s\" ", pAction->m_RangeLow, pAction->m_RangeHigh, pAction->m_pAction->m_ActionName );
+					else if(pAction->m_pConsoleString)
+						sprintf( str2, "%f %f \"*%s\" ", pAction->m_RangeLow, pAction->m_RangeHigh, pAction->m_pConsoleString );
+					else
+						str2[0] = 0;
+
+					strcat( str, str2 );
+					pAction = pAction->m_pNext;
+				}
+
+				strcat( str, "\n" );
+				fprintf( fp, str );
+
+				if( (pTrigger->m_fRangeScaleMin != 0.0f) || (pTrigger->m_fRangeScaleMax != 0.0f)  || (pTrigger->m_fRangeScalePreCenterOffset != 0.0f))
+					fprintf( fp, "rangescale \"%s\" \"%s\" %f %f %f %f\n", pDeviceName, pTrigger->m_RealName, pTrigger->m_Scale, pTrigger->m_fRangeScaleMin, pTrigger->m_fRangeScaleMax, pTrigger->m_fRangeScalePreCenterOffset );
+				else if( pTrigger->m_Scale != 1.0f )
+					fprintf( fp, "scale \"%s\" \"%s\" %f\n", pDeviceName, pTrigger->m_RealName, pTrigger->m_Scale );
+
+			}
+		}
+
+		pDevice = pDevice->m_pNext;
+	}
+}
+// OURS: AVP2/LT1 input functions back-evolved against Blood II Client.exe.
+// Seed-derived names and algorithm family are hypotheses; the Blood II listings
+// support the listed field accesses and control flow. DeviceDef, DeviceObject,
+// TrackObjectInfo, DeviceBinding, GameAction and DeviceInput layouts are supplied
+// by the input TU owner; see the handoff for measured offsets and remaining ABI notes.
+
+
+
+LTBOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName);
+
+
+// FUNCTION: Client.exe 0x2ee70
+void input_FreeDeviceBindings(DeviceBinding *pBindings)
+{
+    DeviceBinding *pBinding = pBindings;
+    while (pBinding) {
+        GameAction *pAction = pBinding->pActionHead;
+        while (pAction) {
+            GameAction *pNext = pAction->pNext;
+            delete pAction;
+            pAction = pNext;
+        }
+        DeviceBinding *pNext = pBinding->pNext;
+        delete pBinding;
+        pBinding = pNext;
+    }
+}
+
+// FUNCTION: Client.exe 0x2eeb0
+DeviceBinding *input_GetDeviceBindings(uint32 nDevice)
+{
+    DeviceDef *pDevice = LTNULL;
+    DeviceBinding *pBindingsHead = LTNULL;
+    TriggerObject *pTrigger = LTNULL;
+    GPOS triggerPos;
+
+    if (nDevice == DEVICETYPE_KEYBOARD)
+        pDevice = input_FindDeviceByType(DIDEVTYPE_KEYBOARD);
+    else if (nDevice & DEVICETYPE_MOUSE)
+        pDevice = input_FindDeviceByType(DIDEVTYPE_MOUSE);
+    else if (nDevice & DEVICETYPE_JOYSTICK)
+        pDevice = input_FindDeviceByType(DIDEVTYPE_JOYSTICK);
+    else if (nDevice & DEVICETYPE_UNKNOWN)
+        pDevice = input_FindDeviceByType(DIDEVTYPE_DEVICE);
+
+    if (!pDevice)
+        return LTNULL;
+
+    for (triggerPos = pDevice->m_Triggers; triggerPos; ) {
+        pTrigger = pDevice->m_Triggers.GetNext(triggerPos);
+
+        DeviceBinding *pBinding = new DeviceBinding;
+        if (!pBinding) {
+            input_FreeDeviceBindings(pBindingsHead);
+            return LTNULL;
+        }
+        memset(pBinding, 0, sizeof(DeviceBinding));
+
+        strncpy(pBinding->strDeviceName, pDevice->m_InstanceName, 0x63);
+        pBinding->strDeviceName[0x63] = 0;
+        strncpy(pBinding->strTriggerName, pTrigger->m_TriggerName, 0x63);
+        pBinding->strTriggerName[0x63] = 0;
+
+        pBinding->nScale = pTrigger->m_Scale;
+        pBinding->nRangeScaleMin = pTrigger->m_fRangeScaleMin;
+        pBinding->nRangeScaleMax = pTrigger->m_fRangeScaleMax;
+        pBinding->nRangeScalePreCenterOffset = pTrigger->m_fRangeScalePreCenterOffset;
+
+        GameAction *pActionHead = LTNULL;
+        TriggerAction *pTriggerAction = pTrigger->m_pActionHead;
+        while (pTriggerAction) {
+            if (pTriggerAction->m_pAction) {
+                GameAction *pNewAction = new GameAction;
+                if (!pNewAction) {
+                    input_FreeDeviceBindings(pBindingsHead);
+                    return LTNULL;
+                }
+                memset(pNewAction, 0, sizeof(GameAction));
+                pNewAction->nActionCode = pTriggerAction->m_pAction->m_ActionCode;
+                strncpy(pNewAction->strActionName,
+                        pTriggerAction->m_pAction->m_ActionName, 0x1d);
+                pNewAction->strActionName[0x1d] = 0;
+                pNewAction->nRangeLow = pTriggerAction->m_RangeLow;
+                pNewAction->nRangeHigh = pTriggerAction->m_RangeHigh;
+                pNewAction->pNext = pActionHead;
+                pActionHead = pNewAction;
+            }
+            pTriggerAction = pTriggerAction->m_pNext;
+        }
+
+        pBinding->pActionHead = pActionHead;
+        pBinding->pNext = pBindingsHead;
+        pBindingsHead = pBinding;
+    }
+
+    return pBindingsHead;
+}
+
+// FUNCTION: Client.exe 0x2f330
+static BOOL CALLBACK DeviceObjectCountProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID pvRef)
+{
+    uint32 *pCount = (uint32 *)pvRef;
+    ++(*pCount);
+    return DIENUM_CONTINUE;
+}
+
+// FUNCTION: Client.exe 0x2f350
+static BOOL CALLBACK EnumTrackObjectProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID pvRef)
+{
+    TrackObjectInfo **ppInfo = (TrackObjectInfo **)pvRef;
+    memcpy(&(*ppInfo)->guidType, &pObj->guidType, sizeof(GUID));
+    (*ppInfo)->dwType = pObj->dwType;
+    strncpy((*ppInfo)->tszName, pObj->tszName, sizeof((*ppInfo)->tszName) - 1);
+    (*ppInfo)->tszName[sizeof((*ppInfo)->tszName) - 1] = 0;
+    ++(*ppInfo);
+    return DIENUM_CONTINUE;
+}
+
+// FUNCTION: Client.exe 0x2f090
+LTBOOL input_StartDeviceTrack(InputMgr *pMgr, uint32 nDevices, uint32 nBufferSize)
+{
+    if (nBufferSize > MAX_INPUT_BUFFER_SIZE)
+        return FALSE;
+
+    int i;
+    for (i = 0; i < 4; ++i) {
+        DeviceDef *pDevice = LTNULL;
+        HRESULT hResult = DI_OK;
+        uint32 nObjects = 0;
+        TrackObjectInfo *pInfo = LTNULL;
+        DIOBJECTDATAFORMAT *pObjectDataFormats = LTNULL;
+        DIDATAFORMAT deviceDataFormat;
+        DIPROPDWORD prop;
+
+        if (i == 0) {
+            if (nDevices & DEVICETYPE_KEYBOARD)
+                pDevice = input_FindDeviceByType(DIDEVTYPE_KEYBOARD);
+            else
+                continue;
+        } else if (i == 1) {
+            if (nDevices & DEVICETYPE_MOUSE)
+                pDevice = input_FindDeviceByType(DIDEVTYPE_MOUSE);
+            else
+                continue;
+        } else if (i == 2) {
+            if (nDevices & DEVICETYPE_JOYSTICK)
+                pDevice = input_FindDeviceByType(DIDEVTYPE_JOYSTICK);
+            else
+                continue;
+        } else if (i == 3) {
+            if (nDevices & DEVICETYPE_UNKNOWN)
+                pDevice = input_FindDeviceByType(DIDEVTYPE_DEVICE);
+            else
+                continue;
+        }
+
+        if (!pDevice)
+            continue;
+
+        if (!pDevice->IsEnabled()) {
+            input_EnableDevice(pMgr, pDevice->m_InstanceName);
+            if (!pDevice->IsEnabled())
+                break;
+            pDevice->m_bTrackingOnly = TRUE;
+        }
+
+        pDevice->m_pDevice->Unacquire();
+        hResult = pDevice->m_pDevice->EnumObjects(
+            DeviceObjectCountProc, &nObjects, DIDFT_ALL);
+        if (hResult != DI_OK || nObjects == 0)
+            break;
+
+        pDevice->m_pTrackObjects = new TrackObjectInfo[nObjects];
+        if (!pDevice->m_pTrackObjects)
+            break;
+
+        pInfo = pDevice->m_pTrackObjects;
+        hResult = pDevice->m_pDevice->EnumObjects(
+            EnumTrackObjectProc, &pInfo, DIDFT_ALL);
+        if (hResult != DI_OK) {
+            delete [] pDevice->m_pTrackObjects;
+            pDevice->m_pTrackObjects = LTNULL;
+            break;
+        }
+
+        pObjectDataFormats = new DIOBJECTDATAFORMAT[nObjects];
+        if (!pObjectDataFormats) {
+            delete [] pDevice->m_pTrackObjects;
+            pDevice->m_pTrackObjects = LTNULL;
+            break;
+        }
+        for (uint32 objectIndex = 0; objectIndex < nObjects; ++objectIndex) {
+            pObjectDataFormats[objectIndex].pguid = &pDevice->m_pTrackObjects[objectIndex].guidType;
+            pObjectDataFormats[objectIndex].dwOfs = objectIndex << 2;
+            pObjectDataFormats[objectIndex].dwType = pDevice->m_pTrackObjects[objectIndex].dwType;
+            pObjectDataFormats[objectIndex].dwFlags = 0;
+        }
+
+        deviceDataFormat.dwSize = sizeof(DIDATAFORMAT);
+        deviceDataFormat.dwObjSize = sizeof(DIOBJECTDATAFORMAT);
+        deviceDataFormat.dwFlags = pDevice->IsJoystick() ? DIDF_ABSAXIS : DIDF_RELAXIS;
+        deviceDataFormat.dwDataSize = nObjects << 2;
+        deviceDataFormat.dwNumObjs = nObjects;
+        deviceDataFormat.rgodf = pObjectDataFormats;
+        hResult = pDevice->m_pDevice->SetDataFormat(&deviceDataFormat);
+
+        delete [] pObjectDataFormats;
+        if (hResult != DI_OK) {
+            delete [] pDevice->m_pTrackObjects;
+            pDevice->m_pTrackObjects = LTNULL;
+            break;
+        }
+
+        prop.diph.dwSize = sizeof(DIPROPDWORD);
+        prop.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+        prop.diph.dwObj = 0;
+        prop.diph.dwHow = DIPH_DEVICE;
+        prop.dwData = 8;
+        hResult = pDevice->m_pDevice->SetProperty(DIPROP_BUFFERSIZE, &prop.diph);
+
+        pDevice->m_bTracking = TRUE;
+        pDevice->m_nTrackObjects = nObjects;
+        hResult = pDevice->m_pDevice->Acquire();
+    }
+
+    if (i < 4)
+        return FALSE;
+    return TRUE;
+}
+
+// FUNCTION: Client.exe 0x2f3b0
+LTBOOL input_TrackDevice(DeviceInput *pInputArray, uint32 *pnInOut)
+{
+    HRESULT hResult;
+    DIDEVICEOBJECTDATA data[MAX_INPUT_BUFFER_SIZE];
+    unsigned long nEvents;
+    uint32 nArraySize = *pnInOut;
+    *pnInOut = 0;
+
+    DeviceDef *pDevice = g_pDeviceHead;
+    while (pDevice) {
+        if (pDevice->m_bTracking && pDevice->m_pTrackObjects) {
+            if (pDevice->IsJoystick())
+                hResult = pDevice->m_pDevice->Poll();
+
+            memset(data, 0, sizeof(DIDEVICEOBJECTDATA) * MAX_INPUT_BUFFER_SIZE);
+            nEvents = MAX_INPUT_BUFFER_SIZE;
+            hResult = pDevice->m_pDevice->GetDeviceData(
+                sizeof(DIDEVICEOBJECTDATA), data, &nEvents, 0);
+            if (hResult != DI_OK) {
+                if (hResult == DI_BUFFEROVERFLOW) {
+                    dsi_PrintToConsole("Input buffer overflow on %s", pDevice->m_InstanceName);
+                } else {
+                    hResult = pDevice->m_pDevice->Acquire();
+                    hResult = pDevice->m_pDevice->GetDeviceData(
+                        sizeof(DIDEVICEOBJECTDATA), data, &nEvents, 0);
+                }
+            }
+
+            if (hResult == DI_OK || hResult == DI_BUFFEROVERFLOW) {
+                for (uint32 i = 0; i < nEvents; ++i) {
+                    if (*pnInOut == nArraySize)
+                        return TRUE;
+
+                    switch (GET_DIDEVICE_TYPE(pDevice->m_DeviceType)) {
+                    case DIDEVTYPE_KEYBOARD:
+                        pInputArray[*pnInOut].m_DeviceType = DEVICETYPE_KEYBOARD;
+                        break;
+                    case DIDEVTYPE_MOUSE:
+                        pInputArray[*pnInOut].m_DeviceType = DEVICETYPE_MOUSE;
+                        break;
+                    case DIDEVTYPE_JOYSTICK:
+                        pInputArray[*pnInOut].m_DeviceType = DEVICETYPE_JOYSTICK;
+                        break;
+                    case DIDEVTYPE_DEVICE:
+                        pInputArray[*pnInOut].m_DeviceType = DEVICETYPE_UNKNOWN;
+                        break;
+                    }
+                    strncpy(pInputArray[*pnInOut].m_DeviceName,
+                            pDevice->m_InstanceName,
+                            sizeof(pInputArray[*pnInOut].m_DeviceName) - 1);
+
+                    uint32 nOffset = data[i].dwOfs >> 2;
+                    if (nOffset < pDevice->m_nTrackObjects) {
+                        TrackObjectInfo *pTrackObject = &pDevice->m_pTrackObjects[nOffset];
+                        if (pTrackObject->guidType == GUID_XAxis)
+                            pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_XAXIS;
+                        else if (pTrackObject->guidType == GUID_YAxis)
+                            pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_YAXIS;
+                        else if (pTrackObject->guidType == GUID_ZAxis)
+                            pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_ZAXIS;
+                        else if (pTrackObject->guidType == GUID_RxAxis)
+                            pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_RXAXIS;
+                        else if (pTrackObject->guidType == GUID_RyAxis)
+                            pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_RYAXIS;
+                        else if (pTrackObject->guidType == GUID_RzAxis)
+                            pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_RZAXIS;
+                        else if (pTrackObject->guidType == GUID_Slider)
+                            pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_SLIDER;
+                        else if (pTrackObject->guidType == GUID_Button)
+                            pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_BUTTON;
+                        else if (pTrackObject->guidType == GUID_Key)
+                            pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_KEY;
+                        else if (pTrackObject->guidType == GUID_POV)
+                            pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_POV;
+                        else if (pTrackObject->guidType == GUID_Unknown)
+                            pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_UNKNOWN;
+
+                        strncpy(pInputArray[*pnInOut].m_ControlName,
+                                pTrackObject->tszName,
+                                sizeof(pInputArray[*pnInOut].m_ControlName) - 1);
+                        pInputArray[*pnInOut].m_InputValue = data[i].dwData;
+                        ++(*pnInOut);
+                    }
+                }
+            }
+        }
+        pDevice = pDevice->m_pNext;
+    }
+    return TRUE;
+}
+
+// FUNCTION: Client.exe 0x2f9c0
+static BOOL CALLBACK DeviceObjectListProc(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID pvRef)
+{
+    HRESULT hResult;
+    DIPROPRANGE dipr;
+    DeviceObject ***pppList = (DeviceObject ***)pvRef;
+
+    **pppList = new DeviceObject;
+    memset(**pppList, 0, sizeof(DeviceObject));
+
+    if (pObj->guidType == GUID_XAxis)
+        (**pppList)->m_ObjectType = CONTROLTYPE_XAXIS;
+    else if (pObj->guidType == GUID_YAxis)
+        (**pppList)->m_ObjectType = CONTROLTYPE_YAXIS;
+    else if (pObj->guidType == GUID_ZAxis)
+        (**pppList)->m_ObjectType = CONTROLTYPE_ZAXIS;
+    else if (pObj->guidType == GUID_RxAxis)
+        (**pppList)->m_ObjectType = CONTROLTYPE_RXAXIS;
+    else if (pObj->guidType == GUID_RyAxis)
+        (**pppList)->m_ObjectType = CONTROLTYPE_RYAXIS;
+    else if (pObj->guidType == GUID_RzAxis)
+        (**pppList)->m_ObjectType = CONTROLTYPE_RZAXIS;
+    else if (pObj->guidType == GUID_Slider)
+        (**pppList)->m_ObjectType = CONTROLTYPE_SLIDER;
+    else if (pObj->guidType == GUID_Button)
+        (**pppList)->m_ObjectType = CONTROLTYPE_BUTTON;
+    else if (pObj->guidType == GUID_Key)
+        (**pppList)->m_ObjectType = CONTROLTYPE_KEY;
+    else if (pObj->guidType == GUID_POV)
+        (**pppList)->m_ObjectType = CONTROLTYPE_POV;
+    else
+        (**pppList)->m_ObjectType = CONTROLTYPE_UNKNOWN;
+
+    strncpy((**pppList)->m_ObjectName, pObj->tszName,
+            sizeof((**pppList)->m_ObjectName) - 1);
+
+    if (g_pCurrentEnumDevice) {
+        dipr.diph.dwSize = sizeof(DIPROPRANGE);
+        dipr.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+        dipr.diph.dwObj = pObj->dwType;
+        dipr.diph.dwHow = DIPH_BYID;
+        hResult = g_pCurrentEnumDevice->m_pDevice->GetProperty(DIPROP_RANGE, &dipr.diph);
+        if (hResult == DI_OK) {
+            (**pppList)->m_RangeLow = (float)dipr.lMin;
+            (**pppList)->m_RangeHigh = (float)dipr.lMax;
+        }
+    }
+
+    *pppList = &((**pppList)->m_pNext);
+    return DIENUM_CONTINUE;
+}
+
+// FUNCTION: Client.exe 0x2f890
+DeviceObject *input_GetDeviceObjects(uint32 nDeviceFlags)
+{
+    HRESULT hResult = DI_OK;
+    uint32 nCurrentDeviceType = 0;
+    DeviceDef *pDevice = LTNULL;
+    DeviceObject *pList = LTNULL;
+    DeviceObject *pListPtr = LTNULL;
+    int nJoysticksFound = 0;
+
+    for (;;) {
+        pDevice = LTNULL;
+        if (nDeviceFlags & DEVICETYPE_KEYBOARD) {
+            nDeviceFlags &= ~DEVICETYPE_KEYBOARD;
+            nCurrentDeviceType = DEVICETYPE_KEYBOARD;
+            pDevice = input_FindDeviceByType(DIDEVTYPE_KEYBOARD);
+        } else if (nDeviceFlags & DEVICETYPE_MOUSE) {
+            nDeviceFlags &= ~DEVICETYPE_MOUSE;
+            nCurrentDeviceType = DEVICETYPE_MOUSE;
+            pDevice = input_FindDeviceByType(DIDEVTYPE_MOUSE);
+        } else if (nDeviceFlags & DEVICETYPE_JOYSTICK) {
+            nCurrentDeviceType = DEVICETYPE_JOYSTICK;
+            pDevice = FindDeviceByTypeWithSkip(DIDEVTYPE_JOYSTICK, nJoysticksFound);
+            if (pDevice != LTNULL)
+                ++nJoysticksFound;
+            else
+                nDeviceFlags &= ~DEVICETYPE_JOYSTICK;
+        } else if (nDeviceFlags & DEVICETYPE_UNKNOWN) {
+            nDeviceFlags &= ~DEVICETYPE_UNKNOWN;
+            nCurrentDeviceType = DEVICETYPE_UNKNOWN;
+            pDevice = input_FindDeviceByType(DIDEVTYPE_DEVICE);
+        }
+
+        if (!pDevice)
+            return pList;
+
+        if (pDevice->m_pDevice) {
+            g_pCurrentEnumDevice = pDevice;
+            DeviceObject **ppList = &pList;
+            hResult = pDevice->m_pDevice->EnumObjects(DeviceObjectListProc, &ppList, DIDFT_ALL);
+            g_pCurrentEnumDevice = LTNULL;
+        }
+
+        pListPtr = pList;
+        while (pListPtr) {
+            if (pListPtr->m_DeviceType == 0) {
+                pListPtr->m_DeviceType = nCurrentDeviceType;
+                strncpy(pListPtr->m_DeviceName, pDevice->m_InstanceName,
+                        sizeof(pListPtr->m_DeviceName) - 1);
+            }
+            pListPtr = pListPtr->m_pNext;
+        }
+    }
+}
+
+// FUNCTION: Client.exe 0x2fc10
+LTBOOL input_GetDeviceName(uint32 nDeviceType, char *pStrBuffer, uint32 nBufferSize)
+{
+    if (!pStrBuffer)
+        return FALSE;
+
+    DeviceDef *pDevice = LTNULL;
+    if (nDeviceType == DEVICETYPE_KEYBOARD)
+        pDevice = input_FindDeviceByType(DIDEVTYPE_KEYBOARD);
+    else if (nDeviceType & DEVICETYPE_MOUSE)
+        pDevice = input_FindDeviceByType(DIDEVTYPE_MOUSE);
+    else if (nDeviceType & DEVICETYPE_JOYSTICK)
+        pDevice = input_FindDeviceByType(DIDEVTYPE_JOYSTICK);
+    else if (nDeviceType & DEVICETYPE_UNKNOWN)
+        pDevice = input_FindDeviceByType(DIDEVTYPE_DEVICE);
+
+    if (!pDevice)
+        return FALSE;
+    strncpy(pStrBuffer, pDevice->m_InstanceName, nBufferSize - 1);
+    return TRUE;
+}
+
+// FUNCTION: Client.exe 0x2fc70
+LTBOOL input_IsDeviceEnabled(char *pDeviceName)
+{
+    DeviceDef *pDevice = input_FindDeviceByName(pDeviceName);
+    if (!pDevice)
+        return FALSE;
+    return pDevice->IsEnabled();
+}
+
+// FUNCTION: Client.exe 0x2fc90
+LTBOOL input_ShowDeviceObjects(char *sDeviceName)
+{
+    HRESULT hResult = DI_OK;
+    DeviceDef *pDevice = LTNULL;
+    DeviceObject *pList = LTNULL;
+    DeviceObject *pListPtr = LTNULL;
+
+    if (sDeviceName == LTNULL)
+        return FALSE;
+
+    pDevice = input_FindDeviceByName(sDeviceName);
+    if (pDevice == LTNULL)
+        return FALSE;
+    if (pDevice->m_pDevice == LTNULL)
+        return FALSE;
+
+    g_pCurrentEnumDevice = pDevice;
+    DeviceObject **ppList = &pList;
+    hResult = pDevice->m_pDevice->EnumObjects(DeviceObjectListProc, &ppList, DIDFT_ALL);
+    if (hResult != DI_OK)
+        return FALSE;
+    g_pCurrentEnumDevice = LTNULL;
+
+    pListPtr = pList;
+    while (pListPtr) {
+        dsi_PrintToConsole("Device = %s  Control = %s Type = %i",
+                         pDevice->m_InstanceName, pListPtr->m_ObjectName,
+                         (int)pListPtr->m_ObjectType);
+        pListPtr = pListPtr->m_pNext;
+    }
+
+    DeviceObject *pObject = pList;
+    while (pObject != LTNULL) {
+        DeviceObject *pNext = pObject->m_pNext;
+        delete pObject;
+        pObject = pNext;
+    }
+    return TRUE;
+}
+
+// PRIVATE WORKER FRAGMENT -- bounded Blood II input.cpp recovery.
+// Seed ancestry: AVP2-Reconstructed kernel/sys/win/input.cpp, adapted to the existing LT1 views.
+// DirectInputDevice2 QueryInterface and Poll are supported by Client.exe oracle calls.
+// Integrator supplies CTriggerActionConsoleVar alias/methods, InputMgr globals, and prototypes.
+
+BOOL CALLBACK DeviceEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID pvRef)
+{
+	DeviceDef *pDef;
+
+	pDef = new DeviceDef;
+	memset(pDef, 0, sizeof(DeviceDef));
+	strncpy(pDef->m_InstanceName, pDevice->tszInstanceName, INPUTNAME_LEN);
+	memcpy(&pDef->m_InstanceGuid, &pDevice->guidInstance, sizeof(GUID));
+	pDef->m_DeviceType = pDevice->dwDevType;
+	
+
+	pDef->m_pNext = g_pDeviceHead;
+	g_pDeviceHead = pDef;
+
+	return DIENUM_CONTINUE;
+}
+
+
+LTBOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName)
+{
+	DeviceDef *pDevice;
+	HRESULT hResult;
+	DIDATAFORMAT format;
+	GUID theGuid;
+	LPDIRECTINPUTDEVICE pDIDevice;
+
+	if(!input_IsInitted(pMgr))
+		goto Failed;
+
+	pDevice = input_FindDeviceByName(pDeviceName);
+	if(!pDevice)
+		goto Failed;
+
+	if(!pDevice->m_pDevice)
+	{
+		theGuid = pDevice->m_InstanceGuid;
+		pDevice->m_bSysMouse = FALSE;
+		if(stricmp(pDeviceName, "##mouse") == 0)
+		{
+			pDevice->m_bSysMouse = TRUE;
+			theGuid = GUID_SysMouse;
+		}
+		else if(stricmp(pDeviceName, "##keyboard") == 0)
+		{
+			theGuid = GUID_SysKeyboard;
+		}
+
+		hResult = g_pDirectInput->CreateDevice(theGuid, &pDIDevice, LTNULL);
+		if(hResult != DI_OK)
+			goto Failed;
+
+		hResult = pDIDevice->QueryInterface(IID_IDirectInputDevice2, (void**)&pDevice->m_pDevice);
+		if(hResult != DI_OK)
+		{
+			pDIDevice->Release();
+			return FALSE;
+		}
+
+		if(pDevice->IsJoystick())
+			hResult = pDevice->m_pDevice->SetCooperativeLevel(g_InputHWND, DISCL_EXCLUSIVE | DISCL_FOREGROUND);
+		else
+			hResult = pDevice->m_pDevice->SetCooperativeLevel(g_InputHWND, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);
+
+		if(hResult != DI_OK)
+		{
+			pDevice->m_pDevice->Release();
+			pDevice->m_pDevice = LTNULL;
+			return FALSE;
+		}
+
+		memset(&format, 0, sizeof(format));
+		format.dwSize = sizeof(DIDATAFORMAT);
+		format.dwObjSize = sizeof(DIOBJECTDATAFORMAT);
+		format.dwFlags = DIDF_RELAXIS;
+
+		if(pDevice->IsJoystick())
+			hResult = pDevice->m_pDevice->SetDataFormat(&c_dfDIJoystick);
+		else
+			hResult = pDevice->m_pDevice->SetDataFormat(&format);
+
+		if(hResult != DI_OK)
+		{
+			pDevice->m_pDevice->Release();
+			pDevice->m_pDevice = LTNULL;
+			goto Failed;
+		}
+
+		// Client.exe ignores Acquire's result at this point.
+		pDevice->m_pDevice->Acquire();
+	}
+
+	return TRUE;
+
+Failed:
+	return FALSE;
+}
+
+
+// ReadInput recovery from Client.exe 0x2cf10.
+// The target uses integer fixed-point state (scale 10000) and a per-trigger
+// elapsed-time rate accumulator; the AVP2 three-sample float average is not used.
+void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
+{
+	DeviceDef *pDevice;
+	TriggerObject *pTrigger;
+	TriggerAction *pAction;
+	DIDEVICEOBJECTDATA data[INPUT_BUFFER_SIZE];
+	HRESULT hResult;
+	uint32 i;
+	uint32 nEvents;
+	int actionCode;
+	float addAmt;
+	uint32 dwTickCount;
+	uint32 dwFrameDelta;
+	uint32 nEventDelta;
+	uint32 nMinimumSampleInterval;
+	uint32 nAppliedTime;
+	int32 nSample;
+	int32 nSampleDelta;
+	int32 nFixedDelta;
+	GPOS pos;
+	CTriggerActionConsoleVar *pTrigConVar;
+
+	axisOffsets[0] = 0.0f;
+	axisOffsets[1] = 0.0f;
+	axisOffsets[2] = 0.0f;
+
+	pTrigConVar = g_pInputMgrHead;
+	while (pTrigConVar != LTNULL) {
+		pTrigConVar->SetFloat(0.0f);
+		pTrigConVar->InitCommandVar();
+		pTrigConVar = pTrigConVar->next;
+	}
+
+	dwTickCount = GetTickCount();
+	pDevice = g_pDeviceHead;
+	while (pDevice != LTNULL) {
+		while (pDevice->m_pDevice != LTNULL) {
+			dwFrameDelta = dwTickCount - pDevice->m_dwLastTime;
+
+			if (pDevice->IsJoystick()) {
+				if (g_CV_JoystickDisable)
+					break;
+				pDevice->m_pDevice->Poll();
+			}
+
+			memset(data, 0, sizeof(data));
+			if (pDevice->m_bSysMouse)
+				nEvents = 1;
+			else
+				nEvents = INPUT_BUFFER_SIZE;
+
+			hResult = pDevice->m_pDevice->GetDeviceData(
+				sizeof(DIDEVICEOBJECTDATA), data, &nEvents, 0);
+			if (hResult != DI_OK) {
+				if (hResult == DI_BUFFEROVERFLOW) {
+					dsi_PrintToConsole("Input buffer overflow on %s",
+						pDevice->m_InstanceName);
+				} else {
+					pDevice->m_pDevice->Acquire();
+					hResult = pDevice->m_pDevice->GetDeviceData(
+						sizeof(DIDEVICEOBJECTDATA), data, &nEvents, 0);
+				}
+			}
+			if (hResult != DI_OK && hResult != DI_BUFFEROVERFLOW)
+				break;
+
+			for (i = 0; i < nEvents; ++i) {
+				if ((data[i].dwOfs >> 2) >= pDevice->m_Triggers.GetSize())
+					continue;
+				pTrigger = pDevice->m_TriggerTable[data[i].dwOfs >> 2];
+
+				if (g_CV_InputDebug) {
+					dsi_PrintToConsole("%s (%s) generated %d",
+						pTrigger->m_TriggerName, pTrigger->m_RealName,
+						data[i].dwData);
+				}
+
+				if (pTrigger->m_InputType == Input_PushButton) {
+					if (data[i].dwData != 0) {
+						if (!pTrigger->m_State)
+							pTrigger->m_bJustWentDown = TRUE;
+						pTrigger->m_State = (int32)data[i].dwData;
+					}
+					continue;
+				}
+
+				if (pTrigger->m_InputType == Input_Pov) {
+					pTrigger->m_State =
+						(int32)(data[i].dwData * (uint32)10000);
+					continue;
+				}
+
+				if (!pTrigger->m_bRateInitialized) {
+					pTrigger->m_bRateInitialized = TRUE;
+					pTrigger->m_Rate = 0.0f;
+					pTrigger->m_AccumulatedTime = 0;
+					pTrigger->m_LastSampleTime = pDevice->m_dwLastTime;
+				}
+
+				// Preserve the accumulated rate numerator before adding this sample.
+				pTrigger->m_Rate =
+					(float)pTrigger->m_AccumulatedTime * pTrigger->m_Rate;
+
+				nEventDelta = data[i].dwTimeStamp - pTrigger->m_LastSampleTime;
+				if (pTrigger->m_AccumulatedTime < (dwFrameDelta + dwFrameDelta)) {
+                    nMinimumSampleInterval = (uint32)g_CV_InputRate;
+					if (nEventDelta <= nMinimumSampleInterval)
+						nEventDelta = nMinimumSampleInterval;
+					nEventDelta -= nMinimumSampleInterval;
+				}
+				pTrigger->m_AccumulatedTime += nEventDelta;
+				pTrigger->m_LastSampleTime = data[i].dwTimeStamp;
+
+				if (pTrigger->m_InputType == Input_RelAxis) {
+					nFixedDelta = (int32)(data[i].dwData * (uint32)10000);
+				} else {
+					nSample = (int32)data[i].dwData;
+					nSampleDelta = nSample - pTrigger->m_LastSample;
+					pTrigger->m_LastSample = nSample;
+					nFixedDelta = (int32)((uint32)nSampleDelta * (uint32)10000);
+				}
+
+				pTrigger->m_Rate += (float)nFixedDelta;
+				pTrigger->m_Rate /= (float)(int32)pTrigger->m_AccumulatedTime;
+			}
+
+			for (pos = pDevice->m_Triggers; pos; ) {
+				pTrigger = pDevice->m_Triggers.GetNext(pos);
+
+				if (pTrigger->m_InputType == Input_PushButton) {
+					addAmt = (float)pTrigger->m_State * pTrigger->m_Scale;
+				} else {
+					if (pTrigger->m_InputType != Input_Pov &&
+						pTrigger->m_bRateInitialized) {
+						nAppliedTime = pTrigger->m_AccumulatedTime;
+						if (nAppliedTime > dwFrameDelta)
+							nAppliedTime = dwFrameDelta;
+						pTrigger->m_State += (int32)
+							(pTrigger->m_Rate * (float)nAppliedTime);
+
+						if (pTrigger->m_AccumulatedTime <= dwFrameDelta) {
+							pTrigger->m_bRateInitialized = FALSE;
+							pTrigger->m_LastSample = (int32)
+								((double)(uint32)pTrigger->m_State * 0.0001f);
+							pTrigger->m_Rate = 0.0f;
+							pTrigger->m_AccumulatedTime = 0;
+						} else {
+							pTrigger->m_AccumulatedTime -= dwFrameDelta;
+						}
+					}
+
+					addAmt = (float)pTrigger->m_State * 0.0001f;
+					if (addAmt < pTrigger->m_DataMin)
+						addAmt = pTrigger->m_DataMin;
+					else if (addAmt > pTrigger->m_DataMax)
+						addAmt = pTrigger->m_DataMax;
+
+					if (pTrigger->m_fRangeScalePreCenterOffset != 0.0f) {
+						if (addAmt <= pTrigger->m_fRangeScalePreCenter) {
+							addAmt = pTrigger->m_fRangeScaleOffsetLo +
+								pTrigger->m_fRangeScaleMultiplierLo * addAmt;
+						} else {
+							addAmt = pTrigger->m_fRangeScaleOffsetHi +
+								pTrigger->m_fRangeScaleMultiplierHi * addAmt;
+						}
+					} else {
+						addAmt = pTrigger->m_fRangeScaleOffset +
+							pTrigger->m_fRangeScaleMultiplier * addAmt;
+					}
+					addAmt *= pTrigger->m_Scale;
+				}
+
+				pAction = pTrigger->m_pActionHead;
+				while (pAction != LTNULL) {
+					if (pAction->m_pConsoleString &&
+						pTrigger->m_bJustWentDown && g_pInputConsoleState) {
+						cc_HandleCommand((ConsoleState_t *)g_pInputConsoleState,
+							pAction->m_pConsoleString);
+					} else if (pAction->m_pAction != LTNULL) {
+						actionCode = pAction->m_pAction->m_ActionCode;
+						if (pTrigger->m_InputType == Input_RelAxis &&
+							actionCode < 0) {
+							if (actionCode == -1)
+								axisOffsets[0] += addAmt;
+							else if (actionCode == -2)
+								axisOffsets[1] += addAmt;
+							else if (actionCode == -3)
+								axisOffsets[2] += addAmt;
+							else if (pAction->m_pConsoleVar != LTNULL) {
+								pAction->m_pConsoleVar->SetFloat(
+									pAction->m_pConsoleVar->GetFloat() + addAmt);
+								if (g_CV_InputDebug)
+									dsi_PrintToConsole("rel Trigger %s set console var %s to %22.12f",
+										pTrigger->m_TriggerName,
+										pAction->m_pConsoleVar->GetCommandName(),
+										(double)pAction->m_pConsoleVar->GetFloat());
+							}
+						} else if (pTrigger->m_InputType == Input_AbsAxis) {
+							if (actionCode < 0) {
+								if (actionCode == -1)
+									axisOffsets[0] += addAmt;
+								else if (actionCode == -2)
+									axisOffsets[1] += addAmt;
+								else if (actionCode == -3)
+									axisOffsets[2] += addAmt;
+								else if (pAction->m_pConsoleVar != LTNULL) {
+									pAction->m_pConsoleVar->SetFloat(
+										pAction->m_pConsoleVar->GetFloat() + addAmt);
+									if (g_CV_InputDebug)
+										dsi_PrintToConsole("abs Trigger %s set console var %s to %22.12f",
+											pTrigger->m_TriggerName,
+											pAction->m_pConsoleVar->GetCommandName(),
+											(double)pAction->m_pConsoleVar->GetFloat());
+								}
+							} else if (addAmt >= pAction->m_RangeLow &&
+								addAmt <= pAction->m_RangeHigh) {
+								pActionsOn[actionCode] |= 1;
+							}
+						} else if (pTrigger->m_InputType == Input_Pov &&
+							pAction->m_pConsoleVar != LTNULL) {
+							pAction->m_pConsoleVar->SetFloat(
+								pAction->m_pConsoleVar->GetFloat() + addAmt);
+						} else if (pTrigger->m_InputType == Input_Pov &&
+							actionCode < 0 && addAmt != 65536.0f) {
+							if (addAmt >= 4500.0f && addAmt <= 13500.0f)
+								axisOffsets[0] += 30.0f;
+							else if (addAmt >= 22500.0f && addAmt <= 31500.0f)
+								axisOffsets[0] -= 30.0f;
+
+							if ((addAmt >= 31500.0f && addAmt <= 36000.0f) ||
+								(addAmt <= 4500.0f && addAmt >= 0.0f))
+								axisOffsets[1] -= 30.0f;
+
+							if (addAmt >= 13500.0f && addAmt <= 22500.0f)
+								axisOffsets[1] += 30.0f;
+						} else if (pAction->m_RangeLow != 0.0f ||
+							pAction->m_RangeHigh != 0.0f) {
+							if (addAmt >= pAction->m_RangeLow &&
+								addAmt <= pAction->m_RangeHigh)
+								pActionsOn[actionCode] |= 1;
+						} else if (actionCode >= 0) {
+							pActionsOn[actionCode] |= pTrigger->m_State != 0;
+						}
+					}
+					pAction = pAction->m_pNext;
+				}
+				if (pTrigger->m_InputType == Input_RelAxis)
+					pTrigger->m_State = 0;
+				pTrigger->m_bJustWentDown = FALSE;
+			}
+
+			for (i = 0; i < nEvents; ++i) {
+				if ((data[i].dwOfs >> 2) >= pDevice->m_Triggers.GetSize())
+					continue;
+				pTrigger = pDevice->m_TriggerTable[data[i].dwOfs >> 2];
+				if (pTrigger->m_InputType == Input_PushButton &&
+					data[i].dwData == 0) {
+					pTrigger->m_State = (int32)data[i].dwData;
+				}
+			}
+
+			if (nEvents == 0 || !pDevice->m_bSysMouse)
+				break;
+		}
+
+		pDevice->m_dwLastTime = dwTickCount;
+		pDevice = pDevice->m_pNext;
+	}
+}
+
+// OURS: recovered 24-slot interface at Client.exe 0x488430; names follow
+// the AVP2 InputMgr table. The accepted local InputMgr tag denotes a CV node.
+long input_PlayJoystickEffect(InputMgr *pMgr,char *name,float x,float y)
+{
+    return DI_OK; // Seed no-op; retail table points to folded return-zero code.
+}
+struct InputInterface {
+    int (*Init)(InputMgr*,ConsoleState*);
+    void (*Term)(InputMgr*);
+    bool (*IsInitted)(InputMgr*);
+    void (*ListDevices)(InputMgr*);
+    long (*PlayJoystickEffect)(InputMgr*,char*,float,float);
+    void (*ReadInput)(InputMgr*,uint8*,float*);
+    int (*FlushInputBuffers)(InputMgr*);
+    int (*ClearInput)();
+    void (*AddAction)(InputMgr*,const char*,int);
+    int (*EnableDevice)(InputMgr*,char*);
+    int (*ClearBindings)(InputMgr*,char*,char*);
+    int (*AddBinding)(InputMgr*,char*,char*,char*,float,float);
+    int (*ScaleTrigger)(InputMgr*,char*,char*,float,float,float,float);
+    DeviceBinding *(*GetDeviceBindings)(uint32);
+    void (*FreeDeviceBindings)(DeviceBinding*);
+    int (*StartDeviceTrack)(InputMgr*,uint32,uint32);
+    int (*TrackDevice)(DeviceInput*,uint32*);
+    int (*EndDeviceTrack)();
+    DeviceObject *(*GetDeviceObjects)(uint32);
+    void (*FreeDeviceObjects)(DeviceObject*);
+    int (*GetDeviceName)(uint32,char*,uint32);
+    int (*IsDeviceEnabled)(char*);
+    int (*ShowDeviceObjects)(char*);
+    int (*ShowInputDevices)();
+};
+InputInterface g_MainInputMgr = {
+    input_Init,input_Term,input_IsInitted,input_ListDevices,input_PlayJoystickEffect,
+    input_ReadInput,input_FlushInputBuffers,input_ClearInput,input_AddAction,
+    input_EnableDevice,input_ClearBindings,input_AddBinding,input_ScaleTrigger,
+    input_GetDeviceBindings,input_FreeDeviceBindings,input_StartDeviceTrack,
+    input_TrackDevice,input_EndDeviceTrack,input_GetDeviceObjects,
+    input_FreeDeviceObjects,input_GetDeviceName,input_IsDeviceEnabled,
+    input_ShowDeviceObjects,input_ShowInputDevices
+};
+int input_GetManager(InputMgr **pMgr)
+{
+    *pMgr=(InputMgr*)&g_MainInputMgr;
+    return LT_OK;
 }

@@ -790,6 +790,13 @@
       "Client.exe"
      ]
     }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-07",
+     "worker": "region-lead-2",
+     "note": "Own ordinary-source bodies for dm_GetBytesAllocated and dm_GetNumAllocations, Shogo sibling symbols and Client1c5f0/1c600 direct static counter loads. Existing AVP2 base preserved; no allocation accounting altered. Server direct-load patterns absent, getters unreferenced/not linked."
+    }
    ]
   },
   "recon/engine/include/engine_avp2/de_world_lt1.h": {
@@ -2059,7 +2066,15 @@
      "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
      "base_path": "src/kernel/sys/win/input.cpp",
      "base_sha256": "fc54b3006d25ad73669b0f9d98ef6260bb1cec46f2a71ef1919941623ab58e15",
-     "scope": "ListDevices and enumeration callbacks; native helper names/scopes remain hypotheses; wave2 lookup/action algorithm and types, with measured LT1 layout corrections; wave3 DeviceObjectEnumCallback, FindTrigger, AddTrigger and device-format algorithm ancestry with measured LT1 views"
+     "scope": "ListDevices and enumeration callbacks; native helper names/scopes remain hypotheses; wave2 lookup/action algorithm and types, with measured LT1 layout corrections; wave3 DeviceObjectEnumCallback, FindTrigger, AddTrigger and device-format algorithm ancestry with measured LT1 views; region-lead-2 complete lifecycle/binding/read/tracking/interface recovery, with fixed-point state and event-rate algorithm back-evolved directly from the Client oracle"
+    },
+    {
+     "origin": "Blood II released source",
+     "base_repo": "assets/blood2src",
+     "base_commit": null,
+     "base_path": "AppHeaders/basedefs_de.h",
+     "base_sha256": "10f543764aa94339f2e48edcba384dda3cdce2d738f0be2731dcff3a1117fb72",
+     "scope": "DeviceInput, DeviceBinding, GameAction and DeviceObject records reproduced locally; accepted OURS DeviceObject tag retained"
     }
    ],
    "reconstruction_notes": [
@@ -2072,6 +2087,11 @@
      "date": "2026-10-07",
      "worker": "engine-newtu-3",
      "note": "AVP2/LT1 DeviceObjectEnumCallback and FindTrigger new bodies are strict. AddTrigger and SetupDeviceFormats new bodies remain UNPROVEN; larger read/bind/track closure unresolved. Natural COMDAT NOP tails validated against next-function boundaries."
+    },
+    {
+     "date": "2026-10-07",
+     "worker": "region-lead-2",
+     "note": "Complete input region source added from pinned AVP2 ancestry and released API records, constrained by Client.exe 0x2c660..0x2fd9c. LT1 TriggerObject uses integer 10000-scale state and elapsed-time rate integration, not donor moving-average fields. DeviceDef is 0x300, trigger 0x144, tracking record 0x11c, public records 0xe0/0xcc/0xd4. Existing InputMgr tag denotes the CV node; new InputInterface spelling is OURS. CV_InputRate identity at 0x90290 remains provisional. Unproven functions stay unproven; publication only through unchanged all-eight gate."
     }
    ]
   },
@@ -5050,8 +5070,23 @@
      "base_path": "runtime/kernel/net/src/sys/win/udpdriver.cpp",
      "base_sha256": "8b2a1be9896db619605f67832e62a7643c1546bded10963f7ed7b87adb0ffca3",
      "scope": "Later-generation CUDPSession result allocation/flow evidence only; no donor text copied verbatim. QueryResults body is own binary-guided text, native subclass identity uncertain."
+    },
+    {
+     "origin": "AVP2-Reconstructed",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_path": "src/kernel/net/sys/win/udpdriver.cpp",
+     "base_sha256": "22261fa6b654e63e53f057f6e7e483d7e13769acf6c2b6b54f9400192aade268",
+     "scope": "region-lead-2 four complete socket/address helper bodies; binary-guided LT1 back-evolution, existing udp aliases retained"
+    },
+    {
+     "origin": "Jupiter",
+     "base_repo": "assets/external/gh_jupiter",
+     "base_path": "Jupiter/Engine/runtime/kernel/net/src/sys/win/udpdriver.cpp",
+     "base_sha256": "df52824036eaa1b6085a77207e8ee1b4ec9041d566907cc08149ba4dd6615821",
+     "scope": "region-lead-2 four complete socket/address helper bodies; binary-guided LT1 back-evolution, existing udp aliases retained"
     }
-   ]
+   ],
+   "notes": " region-lead-2: four helper bodies are binary-guided ordinary source; udp names remain provisional Jupiter-compatible aliases for Shogo tcp family. AVP2 src/net/udpdriver.cpp supporting seed sha25622261fa6b654e63e53f057f6e7e483d7e13769acf6c2b6b54f9400192aade268; Jupiter udpdriver.cpp supporting seed sha256df52824036eaa1b6085a77207e8ee1b4ec9041d566907cc08149ba4dd6615821. No new driver/connection layout claims."
   },
   "recon/engine/DE/Common/World/visit_pvs.cpp": {
    "origin": "binary-guided own",
@@ -20872,6 +20907,36 @@
     }
    ],
    "notes": "Measured LT1 flat single-video ownership, genuine Win32/DirectDraw SDK ABI. Existing canonical vid_StartVideo/StopVideo/IsVideoPlaying names are OURS and reused consistently. Init/Term names OURS. StartVideo remains UNPROVEN, UpdateVideo absent. Partial sound view agrees with canonical +0x120/+0x12c fields; full sound class not redefined."
+  },
+  "recon/engine/units/engine_avp2/motion.cpp": {
+   "origin": "AVP2-Reconstructed",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/shared/motion.cpp",
+   "base_sha256": "541da8654a68ffb8879fb6013f384c375ad63d8560c1a76d29332c4db3eaf607",
+   "historical_unit": "engine_avp2",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_avp2/motion.cpp",
+     "modules": [
+      "Server.dll",
+      "Client.exe"
+     ]
+    }
+   ],
+   "notes": "Back-evolved to LT1 using static Blood II dual oracles, Shogo CalcMotion signature and existing proven MotionInfo/DObject layouts. Seed locals retained; invented Node partial view/comments explicitly labelled OURS. No original source claimed."
+  },
+  "recon/engine/units/engine_avp2/de_objects.cpp": {
+   "origin": "AVP2-Reconstructed",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/world/de_nodes.cpp",
+   "base_sha256": "bccc9fb37c424f475612b7f78a74087ffff06d6b627aaf8f2449555143c90fbf",
+   "notes": "region-lead-2: ordinary source back-evolved to two LT1 retail peers. Full Node/FastNode/Leaf views supported by existing de_world_lt1.h; local aliases, ownership hypothesis and comments OURS. Five-argument recursive leaf linker, direct Node leaf pointer, no later allocation guard; protected void object-add ABI retained. Seed instructions/comments with later source addresses are not proof for this image. LT1 full ownership working hypothesis from Shogo link order and existing header markers; include later de_objects.cpp transform in same TU, do not reproduce later split. Published source-safe leaf subset only; complete two matrix-dependent functions stay private because the unchanged gate reports a protected constant binding conflict. No helper ignore added to hide that conflict; fresh already-proven generic ctor/bank helper copies alone ignored.",
+   "extra_bases": {
+    "src/world/de_objects.cpp": "bbaa0eb4f06525029bbc00d40bcbe50031abbe464be3bc4332289206a273dfd5"
+   }
   }
  },
  "process_evidence": {

@@ -254,3 +254,210 @@ DRESULT TCPDriver::StartQuery(char *pInfo)
     }
     return 0;
 }
+
+
+// OURS helper reconstruction.  Shogo Linux/Mac identify the target entry as
+// tcp_GetLastError; the strings and WSA-code ordering below are recovered from
+// the Client.exe/Server.dll table and corroborated by the AVP2 UDP-driver seed.
+struct TCPErrorText
+{
+    int m_ErrorCode;
+    char *m_ErrorString;
+};
+
+static TCPErrorText s_TCPErrorTexts[] =
+{
+    { WSAEINTR, "WSAEINTR" },
+    { WSAEBADF, "WSAEBADF" },
+    { WSAEACCES, "WSAEACCES" },
+    { WSAEFAULT, "WSAEFAULT" },
+    { WSAEINVAL, "WSAEINVAL" },
+    { WSAEMFILE, "WSAEMFILE" },
+    { WSAEWOULDBLOCK, "WSAEWOULDBLOCK" },
+    { WSAEINPROGRESS, "WSAEINPROGRESS" },
+    { WSAEALREADY, "WSAEALREADY" },
+    { WSAENOTSOCK, "WSAENOTSOCK" },
+    { WSAEDESTADDRREQ, "WSAEDESTADDRREQ" },
+    { WSAEMSGSIZE, "WSAEMSGSIZE" },
+    { WSAEPROTOTYPE, "WSAEPROTOTYPE" },
+    { WSAENOPROTOOPT, "WSAENOPROTOOPT" },
+    { WSAEPROTONOSUPPORT, "WSAEPROTONOSUPPORT" },
+    { WSAESOCKTNOSUPPORT, "WSAESOCKTNOSUPPORT" },
+    { WSAEOPNOTSUPP, "WSAEOPNOTSUPP" },
+    { WSAEPFNOSUPPORT, "WSAEPFNOSUPPORT" },
+    { WSAEAFNOSUPPORT, "WSAEAFNOSUPPORT" },
+    { WSAEADDRINUSE, "WSAEADDRINUSE" },
+    { WSAEADDRNOTAVAIL, "WSAEADDRNOTAVAIL" },
+    { WSAENETDOWN, "WSAENETDOWN" },
+    { WSAENETUNREACH, "WSAENETUNREACH" },
+    { WSAENETRESET, "WSAENETRESET" },
+    { WSAECONNABORTED, "WSAECONNABORTED" },
+    { WSAECONNRESET, "WSAECONNRESET" },
+    { WSAENOBUFS, "WSAENOBUFS" },
+    { WSAEISCONN, "WSAEISCONN" },
+    { WSAENOTCONN, "WSAENOTCONN" },
+    { WSAESHUTDOWN, "WSAESHUTDOWN" },
+    { WSAETOOMANYREFS, "WSAETOOMANYREFS" },
+    { WSAETIMEDOUT, "WSAETIMEDOUT" },
+    { WSAECONNREFUSED, "WSAECONNREFUSED" },
+    { WSAELOOP, "WSAELOOP" },
+    { WSAENAMETOOLONG, "WSAENAMETOOLONG" },
+    { WSAEHOSTDOWN, "WSAEHOSTDOWN" },
+    { WSAEHOSTUNREACH, "WSAEHOSTUNREACH" },
+    { WSAENOTEMPTY, "WSAENOTEMPTY" },
+    { WSAEPROCLIM, "WSAEPROCLIM" },
+    { WSAEUSERS, "WSAEUSERS" },
+    { WSAEDQUOT, "WSAEDQUOT" },
+    { WSAESTALE, "WSAESTALE" },
+    { WSAEREMOTE, "WSAEREMOTE" },
+    { WSAEDISCON, "WSAEDISCON" },
+    { WSASYSNOTREADY, "WSASYSNOTREADY" },
+    { WSAVERNOTSUPPORTED, "WSAVERNOTSUPPORTED" },
+    { WSANOTINITIALISED, "WSANOTINITIALISED" }
+};
+
+char *tcp_GetLastError()
+{
+    int lastError = WSAGetLastError();
+    unsigned int i;
+    for (i = 0; i < sizeof(s_TCPErrorTexts) / sizeof(s_TCPErrorTexts[0]); ++i)
+    {
+        if (s_TCPErrorTexts[i].m_ErrorCode == lastError)
+            return s_TCPErrorTexts[i].m_ErrorString;
+    }
+    return "<unknown>";
+}
+
+
+// OURS helper name follows the already-declared Jupiter-compatible call site;
+// the binary/sibling identity is Shogo tcp_BuildSockaddrFromString.
+extern void DebugOut(char *pMsg, ...);
+int udp_BuildSockaddrFromString(const char *pCmdData, sockaddr_in *pSockInfo)
+{
+    hostent *pHostName;
+    unsigned char *pAddrList;
+    unsigned long longAddr, curPart, i;
+    unsigned short port;
+    char ip[256];
+    const char *pTest;
+
+    pTest = strchr(pCmdData, ':');
+    if (pTest)
+    {
+        memcpy(ip, pCmdData, pTest - pCmdData);
+        ip[pTest - pCmdData] = 0;
+        port = (unsigned short)atoi(pTest + 1);
+    }
+    else
+    {
+        port = 0x6cf0;
+        strncpy(ip, pCmdData, 0xff);
+        ip[0xff] = 0;
+    }
+
+    if (ip[0] >= '0' && ip[0] <= '9')
+    {
+        longAddr = ntohl(inet_addr(ip));
+    }
+    else
+    {
+        pHostName = gethostbyname(ip);
+        if (!pHostName)
+        {
+            DebugOut("gethostbyname() returned NULL in tcp_BuildSockaddrFromString\n");
+            return 0;
+        }
+
+        pAddrList = (unsigned char *)pHostName->h_addr_list[0];
+        longAddr = 0;
+        for (i = 0; i < 4; ++i)
+        {
+            curPart = pAddrList[i];
+            curPart <<= (3 - i) * 8;
+            longAddr |= curPart;
+        }
+    }
+
+    memset(pSockInfo, 0, sizeof(*pSockInfo));
+    pSockInfo->sin_family = AF_INET;
+    pSockInfo->sin_addr.s_addr = htonl(longAddr);
+    pSockInfo->sin_port = htons(port);
+    return 1;
+}
+
+
+// OURS signature is grounded by matching Shogo Linux/Mac symbols.  pDriver is
+// unused in both retail implementations; the operation is a zero-timeout poll.
+extern int32 g_CV_IPDebug;
+int tcp_RecvFromSocket(TCPDriver *, int theSocket, void *pData, int dataLen,
+                       sockaddr_in *pSender)
+{
+    fd_set readSet;
+    timeval timeout;
+    int fromSize;
+    int status;
+
+    readSet.fd_count = 1;
+    readSet.fd_array[0] = (SOCKET)theSocket;
+    timeout.tv_sec = 0;
+    timeout.tv_usec = 0;
+    status = select(0, &readSet, 0, 0, &timeout);
+    if (!status || status == SOCKET_ERROR)
+        return -1;
+
+    fromSize = sizeof(sockaddr_in);
+    status = recvfrom(theSocket, (char *)pData, dataLen, 0,
+                      (sockaddr *)pSender, &fromSize);
+    if (status != 0 && status != SOCKET_ERROR)
+        return status;
+
+    if (g_CV_IPDebug > 1)
+        dsi_PrintToConsole("recvfrom returned error %d", status);
+    return -1;
+}
+
+
+// OURS name/signature preserve the existing StartQuery declaration and symbol
+// bindings.  The body follows Client/Server socket calls and the AVP2 helper.
+extern void dsi_PrintToConsole(char *pMsg, ...);
+SOCKET udp_BindToPort(TCPDriver *, sockaddr_in *pAddress,
+                      sockaddr_in *pFinalAddress)
+{
+    SOCKET socketHandle;
+    int status;
+    int nameBufSize;
+    unsigned long nonblocking;
+
+    socketHandle = socket(AF_INET, SOCK_DGRAM, 0);
+    if (socketHandle == INVALID_SOCKET)
+    {
+        DebugOut("socket() returned SOCKET_ERROR.  Last error: %s\n",
+                 tcp_GetLastError());
+        return 0;
+    }
+
+    nonblocking = 1;
+    status = ioctlsocket(socketHandle, FIONBIO, &nonblocking);
+    if (status != 0)
+    {
+        dsi_PrintToConsole("ioctlsocket FIONBIO (nonblocking) returned %d", status);
+        closesocket(socketHandle);
+        return 0;
+    }
+
+    status = bind(socketHandle, (sockaddr *)pAddress, sizeof(*pAddress));
+    if (status == 0)
+    {
+        if (pFinalAddress)
+        {
+            nameBufSize = sizeof(*pFinalAddress);
+            getsockname(socketHandle, (sockaddr *)pFinalAddress, &nameBufSize);
+        }
+        return socketHandle;
+    }
+
+    DebugOut("bind() returned %d.  Last error: %s.\n", status,
+             tcp_GetLastError());
+    closesocket(socketHandle);
+    return 0;
+}

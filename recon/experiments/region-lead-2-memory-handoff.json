@@ -1,0 +1,63 @@
+{
+ "version": 1,
+ "kind": "handoff",
+ "scope": "recon/engine/units/engine_avp2/de_memory.cpp",
+ "lane": "region-lead-2",
+ "source_identity": {
+  "recon/engine/units/engine_avp2/de_memory.cpp": "c5ba07f08718cad4629ac03a2371d92ae20d5c93a83aabbb5114dbe57783b22d"
+ },
+ "handoff": {
+  "claimed_region": "recon/engine/units/engine_avp2/de_memory.cpp",
+  "owner": "region-lead-2",
+  "status": "returned",
+  "last_verified_checkpoint": "PROMOTED: three clean all-eight builds, receipt recon/results/20261007T211137895151Z-worker-150ba73d56d7.json",
+  "winner": "candidates/region-lead-2-memory/de_memory.cpp",
+  "previously_unwritten_native_extents": 2,
+  "previously_unwritten_native_bytes": 12,
+  "new_native_strict_bytes": 12,
+  "written_unproven_native_bytes": 0,
+  "ledger_Client_gain": {
+   "functions": 2,
+   "bytes": 32
+  },
+  "all_other_images_gain": 0,
+  "regressions": 0,
+  "first_region_compile": {
+   "receipt": "recon/results/20261007T210923757951Z-region-lead-2-1c78ce964dec.json",
+   "Client_newly_strict": 2,
+   "Client_old_strict_retained": 11,
+   "Server_old_strict_retained": 7,
+   "protected_failures": 0
+  },
+  "compile_cycles": {
+   "root_searches": 1,
+   "failed": 0,
+   "successful": 1,
+   "gate_clean_all_eight_builds": 3
+  },
+  "tested_family": {
+   "hypothesis": "Direct loads from the established static memory counters recover the complete two-body gap",
+   "prediction": "Both Client getters strict, no allocator or Server flag regressions",
+   "falsifier": "Wrong counter binding, any protected loss, or matching direct load/return Server bodies",
+   "observed": "Both strict on first compile; all parent facts retained; Server direct load/return patterns for counter addresses absent and getter copies NOT_LINKED"
+  },
+  "functions": [
+   {
+    "name": "dm_GetBytesAllocated",
+    "rva": "0x1c5f0",
+    "native_size": 6,
+    "ledger_size": 16,
+    "status": "EXACT_MATCH"
+   },
+   {
+    "name": "dm_GetNumAllocations",
+    "rva": "0x1c600",
+    "native_size": 6,
+    "ledger_size": 16,
+    "status": "EXACT_MATCH"
+   }
+  ],
+  "diagnosis": "The apparent memory-stat gap in the coarse 0x1c000 atlas bucket is only 12 bytes, not a whole missing memory TU. g_MemoryUsage is initialized/reset but not updated by strict dalloc/dfree; preserve this observed behavior rather than invent accounting.",
+  "next_discriminator": "Source-absent BSP leaf group adjacent to memory TU, not allocator byte tails."
+ }
+}

@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "kind": "handoff",
+  "scope": "recon/engine/units/input_win/input.cpp",
+  "lane": "region-lead-2",
+  "source_identity": {
+    "recon/engine/units/input_win/input.cpp": "7e3d32c41702f602334b3a76275054c5af5f15cfc51809b1a474362ce90dff6d"
+  },
+  "handoff": {
+    "claimed_region": "recon/engine/units/input_win/input.cpp",
+    "owner": "region-lead-2",
+    "status": "returned",
+    "last_verified_checkpoint": "PROMOTED: three clean all-eight builds, receipt recon/results/20261007T204828338222Z-worker-da7b9a685f5d.json",
+    "winner": "candidates/region-lead-2-input/input.cpp",
+    "previously_unwritten_native_extents": 25,
+    "previously_unwritten_native_bytes": 9638,
+    "new_native_strict_bytes": 3844,
+    "written_unproven_native_bytes": 5794,
+    "ledger_Client_gain": {
+      "functions": 21,
+      "bytes": 4000
+    },
+    "other_seven_images_gain": 0,
+    "regressions": 0,
+    "first_successful_region_compile": {
+      "receipt": "recon/results/20261007T203518614183Z-region-lead-2-079165a886c0.json",
+      "newly_strict": 13,
+      "old_strict_retained": 18,
+      "regressions": 0
+    },
+    "final_search": "recon/results/20261007T204631757281Z-region-lead-2-84675bc7b973.json",
+    "compile_cycles": {
+      "root_searches": 7,
+      "failed": 3,
+      "successful": 4,
+      "gate_clean_all_eight_builds": 3
+    },
+    "residuals": [
+      {
+        "function": "?input_AddTrigger@@YAPAUTriggerObject@@PAUDeviceDef@@PBD@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 1641,
+        "candidate_size": 1648,
+        "differing_bytes": 412,
+        "first_difference": 1134,
+        "exact_prefix": 1134,
+        "exact_suffix": 7,
+        "problems": [
+          "412 of 996 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "layout_or_constant_delta(9)",
+            "duplication",
+            "callee_mismatch(1)"
+          ]
+        }
+      },
+      {
+        "function": "?input_SetupDeviceFormats@@YAHPAUDeviceDef@@@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 876,
+        "candidate_size": 880,
+        "differing_bytes": 29,
+        "first_difference": 545,
+        "exact_prefix": 545,
+        "exact_suffix": 22,
+        "problems": [
+          "29 of 848 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_CODEGEN_ONLY",
+          "flags": [
+            "layout_or_constant_delta(2)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "_$E5",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 127,
+        "candidate_size": 80,
+        "differing_bytes": 88,
+        "first_difference": 0,
+        "exact_prefix": 0,
+        "exact_suffix": 0,
+        "problems": [
+          "41 of 64 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_LOCAL_DELTA",
+          "flags": [
+            "callee_mismatch(3)",
+            "containment"
+          ]
+        }
+      },
+      {
+        "function": "?input_ClearBindings@@YAHPAUInputMgr@@PAD1@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 311,
+        "candidate_size": 272,
+        "differing_bytes": 242,
+        "first_difference": 16,
+        "exact_prefix": 16,
+        "exact_suffix": 0,
+        "problems": [
+          "203 of 232 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_LOCAL_DELTA",
+          "flags": [
+            "duplication",
+            "callee_mismatch(4)",
+            "containment"
+          ]
+        }
+      },
+      {
+        "function": "?input_AddBinding@@YAHPAUInputMgr@@PAD11MM@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 723,
+        "candidate_size": 624,
+        "differing_bytes": 344,
+        "first_difference": 327,
+        "exact_prefix": 327,
+        "exact_suffix": 0,
+        "problems": [
+          "245 of 536 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_LOCAL_DELTA",
+          "flags": [
+            "layout_or_constant_delta(1)",
+            "duplication",
+            "callee_mismatch(10)",
+            "containment"
+          ]
+        }
+      },
+      {
+        "function": "?input_GetDeviceBindings@@YAPAUDeviceBinding_t@@K@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 479,
+        "candidate_size": 480,
+        "differing_bytes": 419,
+        "first_difference": 10,
+        "exact_prefix": 10,
+        "exact_suffix": 1,
+        "problems": [
+          "419 of 448 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_LOCAL_DELTA",
+          "flags": [
+            "layout_or_constant_delta(12)",
+            "duplication",
+            "callee_mismatch(2)"
+          ]
+        }
+      },
+      {
+        "function": "?input_TrackDevice@@YAHPAUDeviceInput_t@@PAK@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 1112,
+        "candidate_size": 1088,
+        "differing_bytes": 916,
+        "first_difference": 2,
+        "exact_prefix": 2,
+        "exact_suffix": 0,
+        "problems": [
+          "892 of 1004 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "layout_or_constant_delta(5)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?input_EnableDevice@@YAHPAUInputMgr@@PAD@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 451,
+        "candidate_size": 448,
+        "differing_bytes": 335,
+        "first_difference": 18,
+        "exact_prefix": 18,
+        "exact_suffix": 0,
+        "problems": [
+          "332 of 376 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_CODEGEN_ONLY",
+          "flags": [
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?input_ReadInput@@YAXPAUInputMgr@@PAEQAM@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 2591,
+        "candidate_size": 2544,
+        "differing_bytes": 2146,
+        "first_difference": 8,
+        "exact_prefix": 8,
+        "exact_suffix": 0,
+        "problems": [
+          "2099 of 2292 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_LOCAL_DELTA",
+          "flags": [
+            "layout_or_constant_delta(14)",
+            "duplication"
+          ]
+        }
+      }
+    ],
+    "layout_facts": [
+      "TriggerObject0x144 integer10000 state ec, justWentDown f0, rateInitialized f4, integerlastsample f8, time fc, accumulatedtime100, rate104",
+      "DeviceDef0x300 DirectInputDevice2; no post-memset GetTickCount in callback; corrected SetupDeviceFormats clears rateInitialized atf4",
+      "InputMgr accepted tag is CV cleanup node; separate24slot InputInterface. No parent symbol renamed.",
+      "ReadInput uses minimum event interval DWORD consolevar atRVA90290; seed name InputRate provisional; unsigned numerator/sign denominator andrelative reset restored",
+      "Released Blood2 GameAction0x30, DeviceBinding0xe0, DeviceInput0xcc, DeviceObject0xd4."
+    ],
+    "next_discriminator": "Return to remaining first-party source gaps. Re-enter byte tails only with new whole-TU include/inline evidence; EnableDevice/ClearBindings/generated Trigger destructor structural families are recorded, not proof."
+  }
+}

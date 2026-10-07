@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":["de_memory.obj!?dm_GetBytesAllocated@@YAKXZ","de_memory.obj!?dm_GetNumAllocations@@YAKXZ"],"losses":[]},"Server.dll":{"gains":[],"losses":[]}}}

@@ -1,0 +1,135 @@
+{
+ "version": 1,
+ "kind": "handoff",
+ "scope": "recon/engine/units/engine_avp2/motion.cpp",
+ "lane": "region-lead-2",
+ "source_identity": {
+  "recon/engine/units/engine_avp2/motion.cpp": "697e0030a0b774eace543ed5d2dc91e69954ca88af8ba6cd4202d30d0c23f35f"
+ },
+ "handoff": {
+  "claimed_region": "recon/engine/units/engine_avp2/motion.cpp",
+  "owner": "region-lead-2",
+  "status": "returned",
+  "last_verified_checkpoint": "PROMOTED neutral source consolidation: all three clean all-eight builds and protected ledger; receipt recon/results/20261007T210118659336Z-worker-4c2ab090fa1a.json",
+  "winner": "candidates/region-lead-2-motion/motion.cpp",
+  "published_native_extents": {
+   "Client.exe": {
+    "functions": 1,
+    "bytes": 2921,
+    "new_strict_bytes": 0,
+    "written_unproven_bytes": 2921
+   },
+   "Server.dll": {
+    "functions": 2,
+    "bytes": 1905,
+    "new_strict_bytes": 0,
+    "written_unproven_bytes": 1905
+   }
+  },
+  "ledger_gain_all_eight": 0,
+  "accepted_regressions": 0,
+  "first_region_compile": {
+   "receipt": "recon/results/20261007T205633589819Z-region-lead-2-1ad827c8043d.json",
+   "native_new_strict": 0,
+   "raw_duplicate_header_candidates": {
+    "Client.exe": 3,
+    "Server.dll": 1
+   },
+   "protected_peer_losses": 3,
+   "source_failure": "Out-of-line Norm emitted duplicateconstant binding atServer4264c; causes3 parent MoveObject CODEGEN_EQUIVALENT losses. Recovered released VEC_NORM removes unwanted Normcall/binding collision."
+  },
+  "compile_cycles": {
+   "root_searches": 3,
+   "failed": 1,
+   "successful": 2,
+   "gate_clean_all_eight_builds": 3
+  },
+  "tested_families": [
+   {
+    "family": "complete back-evolved LT1 algorithm with vector methods",
+    "falsifier": "Extra out-of-line Norm/helper data binding collision; firstpassblocker not published."
+   },
+   {
+    "family": "oracle-supported VEC_NORM/VEC_INIT and frictionzero correction",
+    "prediction": "No out-of-line Norm, preserve parent bindings/ledger",
+    "falsifier": "Parent binding losses persist",
+    "observed": "wholemodule search3 safe; all8 neutralgatepassed0regressions"
+   }
+  ],
+  "semantic_facts": [
+   "MotionInfo0x40 and DObject proven sharedlayouts; local Nodepartialview labels unknowns OURS; planeat+8",
+   "DirectreverseCross tangent accel n cross(a crossn) normalizedtangent timesoriginalaccelmag; earlyzero thresholds andstanding-disableflagsfollowdualoracles",
+   "Velocitynormal dot<-threshold path clamps onlyvn<=-10 withv-=n*(vn+10); projectionenergy>1 triggersfrictionelsezero",
+   "Forceclassification aftervelocity>=.1 andforceMag>.001 selects n*forceDotbelow slideRatio*forceMag,elsefullforce; independentaccelDelta addedaftergravity",
+   "Frictionthreshold0.0, writesonlypObjVelocity; nonfrictionwritesobjecttheninputvelocity; preservesquarterdt? displacementfrombothoracles",
+   "ServerMagSqr31 existingparentstrict retained; Clientconstructor/op+= duplicates ignored withparentkeptMoveObject claimsunchanged"
+  ],
+  "residuals": [
+   {
+    "function": "?CalcMotion@@YAHPAUMotionInfo_t@@@Z",
+    "image": "Client.exe",
+    "status": "UNPROVEN",
+    "original_size": 2921,
+    "candidate_size": 2976,
+    "differing_bytes": 2704,
+    "first_difference": 2,
+    "problems": [
+     "2704 of 2856 unmasked bytes differ at expected rva"
+    ],
+    "deltaclass": {
+     "class": "NEAR_LOCAL_DELTA",
+     "flags": [
+      "layout_or_constant_delta(7)",
+      "duplication"
+     ]
+    }
+   },
+   {
+    "function": "?CalcMotion@@YAHPAUMotionInfo_t@@@Z",
+    "image": "Server.dll",
+    "status": "UNPROVEN",
+    "original_size": 1847,
+    "candidate_size": 1739,
+    "differing_bytes": 1534,
+    "first_difference": 5,
+    "problems": [
+     "1426 of 1607 unmasked bytes differ at expected rva"
+    ],
+    "deltaclass": {
+     "class": "NEAR_LOCAL_DELTA",
+     "flags": [
+      "layout_or_constant_delta(11)",
+      "duplication"
+     ]
+    }
+   },
+   {
+    "function": "?Cross@?$_CVector@M@@QBE?AV1@V1@@Z",
+    "image": "Server.dll",
+    "status": "UNPROVEN",
+    "original_size": 58,
+    "candidate_size": 58,
+    "differing_bytes": 8,
+    "first_difference": 10,
+    "problems": [
+     "8 of 58 unmasked bytes differ at expected rva"
+    ],
+    "deltaclass": {
+     "class": "NEAR_CODEGEN_ONLY",
+     "flags": [
+      "codegen"
+     ]
+    }
+   }
+  ],
+  "next_discriminator": "Full original LT1 motion.h/include and vector macro source evidence, to explain inlining/frame choice. Cross8B x87operandorder not ground; semantic completeness source published with no strict nativeclaim.",
+  "conservative_new_body_bytes": {
+   "Client.exe": 2921,
+   "Server.dll": 1847
+  },
+  "already_written_header_context_bytes": {
+   "Server.dll": 58
+  },
+  "coverage_note": "published_native_extents records1905 linked Server bytes including the58B already-written released CVector Cross header body newly associated with this TU. Conservative newly-written first-party source measurement excludes that58B; only1847B CalcMotion counts as new Server body source."
+ }
+}

@@ -1,0 +1,512 @@
+{
+  "version": 1,
+  "kind": "handoff",
+  "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+  "lane": "region-lead-2",
+  "source_identity": {
+    "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp": "ead0e1a0e04709db75c2a421ad1c379e9cd7c50a610ba12d9c7425eb64ae1924"
+  },
+  "handoff": {
+    "claimed_region": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+    "owner": "region-lead-2",
+    "status": "returned",
+    "last_verified_checkpoint": "PRIVATE ONLY: search7 whole-module gate rejects candidate because old CreateColor EXACT_MATCH->UNPROVEN. Earlier full promotion attempt refused before publication; no journal pending.",
+    "winner": "candidates/region-lead-2/clientde_impl_sys.cpp",
+    "winner_sha256": "ea093ef3dcc045fdcef4f77a28bbc857f1bbddaf3bdbe01908ff592fafb3ef3f",
+    "immutable_source_patch": "recon/experiments/patches/7da181db4c6ca2d47fa603fa69ebcd260d4d5a9a9b82fe05119362fd6df73a47.json",
+    "pending_reviewed_registration": "candidates/region-lead-2/surface-registration.json",
+    "canonical_registration_restored": true,
+    "private_previously_unwritten_extents": 37,
+    "private_previously_unwritten_native_bytes": 9052,
+    "private_first_pass_strict_bytes": 780,
+    "private_written_unproven_bytes": 8272,
+    "published_native_bytes": 0,
+    "final_search": "recon/results/20261007T204040802223Z-region-lead-2-bc48bf02360b.json",
+    "first_successful_region_compile": {
+      "newly_strict": 8,
+      "old_strict_retained": 15,
+      "old_strict_losses": 2
+    },
+    "final_exploratory": {
+      "newly_strict": 15,
+      "old_strict_retained": 16,
+      "old_strict_losses": 1
+    },
+    "gate_attempt": {
+      "result": "REFUSED",
+      "clean_all_eight_builds": 2,
+      "log": "candidates/region-lead-2/promote-surface.log",
+      "reason": "CreateColor and GetEngineHook strict losses; Hook later corrected by separate g_pClientMgr declaration atRVA8f918, distinct from ClientGlob8edf4. CreateColor remains."
+    },
+    "compile_cycles": {
+      "root_searches": 7,
+      "root_compile_failed": 1,
+      "root_successful": 6,
+      "bounded_worker_local_color_compiles": 10,
+      "gate_clean_all_eight_builds": 2
+    },
+    "tested_falsified_families": [
+      {
+        "family": "CreateColor ordinary signed/unsigned locals, OR-tree orders, shift/recurrence, source supported static linkage",
+        "prediction": "Preserve baseline r,g,b ftol order after whole TU expansion",
+        "falsifier_observed": "Expanded TU VC5 schedules g,r,b; 80B same length,12 unmaskedbyte differences,firstoffset3. All six OR permutations same outputidentity."
+      },
+      {
+        "family": "seed conditional pixel format colorpack",
+        "prediction": "Seed expression structure restores ordered conversion",
+        "falsifier_observed": "Emits112B rather than80B; worse. No unjustified context ballast, splitting or verifier changes attempted."
+      }
+    ],
+    "layout_facts": [
+      "CisSurface0x28 derives CGLLNode; RenderStruct targetcallback offsets3c/a4..c8.",
+      "565/555 16bitpackedpixel,pitches in pixels; LTWarpPt/LTRect tags and draw callback argument order source,dest,sourcePitch,destPitch,sourceRect,destRect.",
+      "Warp rowarray1000,pointcap10; resize/recolor/pixel/border helper algorithms complete ordinarysource.",
+      "DStream/ClientFileMgr/FileRef tags exact; LoadPcx uses standalone g_pClientMgr at8f918; GetEngineHook ClientGlob reads8edf4."
+    ],
+    "residuals": [
+      {
+        "function": "?cis_CreateColor@@YAKMMMD@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 76,
+        "candidate_size": 80,
+        "differing_bytes": 12,
+        "first_difference": 3,
+        "problems": [
+          "12 of 56 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_InternalBitmapToSurface@@YAXPAVCisSurface@@PAULoadedBitmap_s@@PAUDRect_t@@HH@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 536,
+        "candidate_size": 544,
+        "differing_bytes": 35,
+        "first_difference": 279,
+        "problems": [
+          "35 of 484 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_LOCAL_DELTA",
+          "flags": [
+            "layout_or_constant_delta(4)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_GetPixel@@YAKPAUHSURFACE_t@@KKPAK@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 327,
+        "candidate_size": 336,
+        "differing_bytes": 135,
+        "first_difference": 2,
+        "problems": [
+          "135 of 252 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_LOCAL_DELTA",
+          "flags": []
+        }
+      },
+      {
+        "function": "?cis_SetPixel@@YAKPAUHSURFACE_t@@KKK@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 308,
+        "candidate_size": 320,
+        "differing_bytes": 115,
+        "first_difference": 12,
+        "problems": [
+          "115 of 252 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "layout_or_constant_delta(10)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_GetBorderSize@@YAKPAUHSURFACE_t@@KPAUDRect_t@@@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 594,
+        "candidate_size": 608,
+        "differing_bytes": 19,
+        "first_difference": 233,
+        "problems": [
+          "19 of 496 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_LOCAL_DELTA",
+          "flags": [
+            "layout_or_constant_delta(10)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_OptimizeSurface@@YAKPAUHSURFACE_t@@K@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 222,
+        "candidate_size": 224,
+        "differing_bytes": 95,
+        "first_difference": 91,
+        "problems": [
+          "95 of 188 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_LOCAL_DELTA",
+          "flags": [
+            "layout_or_constant_delta(10)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_DrawSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDRect_t@@HHKK@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 270,
+        "candidate_size": 288,
+        "differing_bytes": 176,
+        "first_difference": 79,
+        "problems": [
+          "176 of 236 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "layout_or_constant_delta(10)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_SolidDraw@@YAKPAG0KKPAUDRect_t@@1@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 152,
+        "candidate_size": 144,
+        "differing_bytes": 136,
+        "first_difference": 5,
+        "problems": [
+          "128 of 136 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_LOCAL_DELTA",
+          "flags": [
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_DoDrawSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDRect_t@@HHP6AKPAG2KK11@Z@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 750,
+        "candidate_size": 752,
+        "differing_bytes": 470,
+        "first_difference": 4,
+        "problems": [
+          "470 of 612 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "layout_or_constant_delta(7)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_OpaqueDraw@@YAKPAG0KKPAUDRect_t@@1@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 139,
+        "candidate_size": 144,
+        "differing_bytes": 120,
+        "first_difference": 5,
+        "problems": [
+          "120 of 144 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_CODEGEN_ONLY",
+          "flags": [
+            "layout_or_constant_delta(3)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_TransparentDraw@@YAKPAG0KKPAUDRect_t@@1@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 146,
+        "candidate_size": 144,
+        "differing_bytes": 131,
+        "first_difference": 5,
+        "problems": [
+          "129 of 140 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_CODEGEN_ONLY",
+          "flags": [
+            "layout_or_constant_delta(4)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_DrawSurfaceMasked@@YAKPAUHSURFACE_t@@00PAUDRect_t@@HHK@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 194,
+        "candidate_size": 208,
+        "differing_bytes": 87,
+        "first_difference": 89,
+        "problems": [
+          "87 of 160 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "layout_or_constant_delta(10)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_MaskedDraw@@YAKPAG0KKPAUDRect_t@@1@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 694,
+        "candidate_size": 624,
+        "differing_bytes": 543,
+        "first_difference": 2,
+        "problems": [
+          "473 of 496 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "layout_or_constant_delta(5)",
+            "duplication",
+            "callee_mismatch(1)"
+          ]
+        }
+      },
+      {
+        "function": "?cis_DrawSurfaceToSurfaceTransparent@@YAKPAUHSURFACE_t@@0PAUDRect_t@@HHK@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 184,
+        "candidate_size": 192,
+        "differing_bytes": 72,
+        "first_difference": 79,
+        "problems": [
+          "72 of 148 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "layout_or_constant_delta(10)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_InternalScaleSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1HKK@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 761,
+        "candidate_size": 752,
+        "differing_bytes": 511,
+        "first_difference": 23,
+        "problems": [
+          "502 of 696 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_CODEGEN_ONLY",
+          "flags": [
+            "layout_or_constant_delta(1)",
+            "duplication",
+            "callee_mismatch(1)"
+          ]
+        }
+      },
+      {
+        "function": "?cis_ScaleSurfaceToSurfaceTransparent@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1K@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 183,
+        "candidate_size": 192,
+        "differing_bytes": 77,
+        "first_difference": 79,
+        "problems": [
+          "77 of 152 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "layout_or_constant_delta(10)",
+            "duplication",
+            "callee_mismatch(1)"
+          ]
+        }
+      },
+      {
+        "function": "?cis_InternalWarpSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@HP6AKPAVCisSurface@@2PAUWarpCoords@@3KK@Z@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 519,
+        "candidate_size": 480,
+        "differing_bytes": 377,
+        "first_difference": 1,
+        "problems": [
+          "338 of 420 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "layout_or_constant_delta(5)",
+            "duplication",
+            "callee_mismatch(1)"
+          ]
+        }
+      },
+      {
+        "function": "?cis_WarpSurfaceToSurfaceTransparent@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@HK@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 179,
+        "candidate_size": 192,
+        "differing_bytes": 67,
+        "first_difference": 79,
+        "problems": [
+          "67 of 148 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "layout_or_constant_delta(10)",
+            "duplication",
+            "callee_mismatch(1)"
+          ]
+        }
+      },
+      {
+        "function": "?cis_WarpSurfaceToSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@HKK@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 265,
+        "candidate_size": 288,
+        "differing_bytes": 167,
+        "first_difference": 79,
+        "problems": [
+          "167 of 236 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "layout_or_constant_delta(10)",
+            "duplication",
+            "callee_mismatch(1)"
+          ]
+        }
+      },
+      {
+        "function": "?cis_InternalTransformSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDFloatPt_t@@HHMMMHK@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 773,
+        "candidate_size": 736,
+        "differing_bytes": 645,
+        "first_difference": 2,
+        "problems": [
+          "608 of 680 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_LOCAL_DELTA",
+          "flags": [
+            "layout_or_constant_delta(4)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_TransformSurfaceToSurfaceTransparent@@YAKPAUHSURFACE_t@@0PAUDFloatPt_t@@HHMMMK@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 201,
+        "candidate_size": 208,
+        "differing_bytes": 92,
+        "first_difference": 79,
+        "problems": [
+          "92 of 168 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "layout_or_constant_delta(10)",
+            "duplication",
+            "callee_mismatch(1)"
+          ]
+        }
+      },
+      {
+        "function": "?cis_FillRect@@YAKPAUHSURFACE_t@@PAUDRect_t@@K@Z",
+        "image": "Client.exe",
+        "status": "UNPROVEN",
+        "original_size": 645,
+        "candidate_size": 640,
+        "differing_bytes": 218,
+        "first_difference": 9,
+        "problems": [
+          "213 of 520 unmasked bytes differ at expected rva"
+        ],
+        "deltaclass": {
+          "class": "NEAR_LOCAL_DELTA",
+          "flags": [
+            "layout_or_constant_delta(10)",
+            "duplication"
+          ]
+        }
+      },
+      {
+        "function": "?cis_DeleteSurface@@YAKPAUHSURFACE_t@@@Z",
+        "image": "Client.exe",
+        "status": "CODEGEN_EQUIVALENT",
+        "original_size": 230,
+        "candidate_size": 240,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "problems": [
+          "??_C@_08KOFG@LT_ERROR?$AA@: literal differs",
+          "??_C@_08KOFG@LT_ERROR?$AA@: literal differs"
+        ],
+        "deltaclass": {
+          "class": "STRUCTURALLY_RELATED",
+          "flags": [
+            "duplication"
+          ]
+        }
+      }
+    ],
+    "blockers": [
+      "Existing CreateColor strict result is sensitive to whole-TU optimizer operand order. Private candidate cannot be published without preserving it."
+    ],
+    "next_discriminator": "New documentary evidence about the original color declaration/TU include context. This falsified family must not be repeated merely to grind bytes. Source candidate and registration preserved for coordinator."
+  }
+}

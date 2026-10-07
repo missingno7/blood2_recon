@@ -1,0 +1,385 @@
+{
+ "version": 1,
+ "kind": "handoff",
+ "scope": "recon/engine/units/engine_avp2/de_objects.cpp",
+ "lane": "region-lead-2",
+ "source_identity": {
+  "recon/engine/units/engine_avp2/de_objects.cpp": "a76e30978e79f7539c85b276a87d5eb910fbb5314d97000451b8c8ef65d514e2"
+ },
+ "handoff": {
+  "claimed_region": "recon/engine/units/engine_avp2/de_objects.cpp",
+  "owner": "region-lead-2",
+  "status": "returned",
+  "winner": "candidates/region-lead-2-world/de_objects-safe.cpp",
+  "complete_private_candidate": "candidates/region-lead-2-world/de_objects.cpp",
+  "complete_immutable_patch": "recon/experiments/patches/177df41c78433410e8b1fd349e394513e7c9c23f3b9575ab778b6d34ff7d5574.json",
+  "pending_full_registration": "candidates/region-lead-2-world/full-registration.json",
+  "full_source_compile": "recon/results/20261007T213350586321Z-region-lead-2-0207791b76a6.json",
+  "source_safe_compile": "recon/results/20261007T213715720390Z-region-lead-2-4b1e6eead256.json",
+  "first_successful_leaf_compile": "recon/results/20261007T212801252179Z-region-lead-2-ea3f55042088.json",
+  "first_leaf_new_strict": {
+   "Client.exe": 4,
+   "Server.dll": 4
+  },
+  "first_leaf_protected_loss": "Server geomroutines quaternion 1.0 literal42334 binding collision (no publication)",
+  "first_full_LT1_TU_new_strict": {
+   "Client.exe": 7,
+   "Server.dll": 7
+  },
+  "source_safe_new_strict": {
+   "Client.exe": 7,
+   "Server.dll": 8
+  },
+  "full_native_first_party_bytes": {
+   "Client.exe": 2870,
+   "Server.dll": 1538
+  },
+  "source_safe_native_bytes": {
+   "Client.exe": {
+    "total": 997,
+    "strict": 269,
+    "written_unproven": 728,
+    "written_not_emitted_subset": 399
+   },
+   "Server.dll": {
+    "total": 832,
+    "strict": 192,
+    "written_unproven": 640,
+    "written_not_emitted_subset": 344
+   }
+  },
+  "private_unpublished_native_bytes": {
+   "Client.exe": 1873,
+   "Server.dll": 706
+  },
+  "private_functions": [
+   {
+    "name": "obj_AddPolyGridToLeaves",
+    "Client_rva": "0x1c9d0",
+    "Client_size": 667,
+    "Server_rva": "0x811b",
+    "Server_size": 282
+   },
+   {
+    "name": "obj_SetupWorldModelTransform",
+    "Client_rva": "0x1ce10",
+    "Client_size": 1206,
+    "Server_rva": "0x838a",
+    "Server_size": 424
+   }
+  ],
+  "source_safe_residuals": [
+   {
+    "function": "?obj_RemovePolyGridFromLeaves@@YAXPAUPolyGrid_t@@@Z",
+    "image": "Client.exe",
+    "status": "UNPROVEN",
+    "original_size": 82,
+    "candidate_size": 96,
+    "first_difference": 1,
+    "differing_bytes": 7,
+    "residual": {
+     "class": "scheduling",
+     "classification": "heuristic",
+     "differing_bytes": 7,
+     "first_difference": 1,
+     "first_island_pattern": [
+      [
+       "mov R, dword ptr [R + 4]",
+       "mov R, dword ptr [R + 0x168]",
+       "lea R, [R + 0x164]"
+      ],
+      [
+       "mov R, dword ptr [R + 4]",
+       "lea R, [R + 0x164]",
+       "mov R, dword ptr [R + 0x168]"
+      ]
+     ],
+     "islands": 3,
+     "shape_hash": "3cc7d83b3ea461e35d82",
+     "size_delta": 14
+    }
+   },
+   {
+    "function": "?obj_RemovePolyGridFromLeaves@@YAXPAUPolyGrid_t@@@Z",
+    "image": "Server.dll",
+    "status": "UNPROVEN",
+    "original_size": 82,
+    "candidate_size": 82,
+    "first_difference": 1,
+    "differing_bytes": 11,
+    "residual": {
+     "class": "scheduling",
+     "classification": "heuristic",
+     "differing_bytes": 11,
+     "first_difference": 1,
+     "first_island_pattern": [
+      [
+       "mov R, dword ptr [R + 4]",
+       "mov R, dword ptr [R + 0x168]",
+       "lea R, [R + 0x164]"
+      ],
+      [
+       "mov R, dword ptr [R + 4]",
+       "lea R, [R + 0x164]",
+       "mov R, dword ptr [R + 0x168]"
+      ]
+     ],
+     "islands": 7,
+     "shape_hash": "3cc7d83b3ea461e35d82",
+     "size_delta": 0
+    }
+   },
+   {
+    "function": "?obj_AddNodeObjToBsp@@YAXPAUWorldBsp_t@@PAVDObject@@PAV?$_CVector@M@@M@Z",
+    "image": "Client.exe",
+    "status": "UNPROVEN",
+    "original_size": 128,
+    "candidate_size": 128,
+    "first_difference": 2,
+    "differing_bytes": 64,
+    "residual": {
+     "class": "structural source",
+     "classification": "heuristic",
+     "differing_bytes": 64,
+     "first_difference": 2,
+     "first_island_pattern": [
+      [
+       "push R",
+       "push R",
+       "mov R, dword ptr [R + 0x10]",
+       "push R",
+       "push R"
+      ],
+      [
+       "push R",
+       "push R",
+       "push R",
+       "mov R, dword ptr [R + 0x14]",
+       "push R"
+      ]
+     ],
+     "islands": 12,
+     "shape_hash": "5ce5eb726b7b4818f2d4",
+     "size_delta": 0
+    }
+   },
+   {
+    "function": "?obj_AddNodeObjToBsp@@YAXPAUWorldBsp_t@@PAVDObject@@PAV?$_CVector@M@@M@Z",
+    "image": "Server.dll",
+    "status": "UNPROVEN",
+    "original_size": 117,
+    "candidate_size": 115,
+    "first_difference": 111,
+    "differing_bytes": 6,
+    "residual": {
+     "class": "unknown",
+     "classification": "heuristic",
+     "differing_bytes": 6,
+     "first_difference": 111,
+     "first_island_pattern": [
+      [
+       "pop R",
+       "mov dword ptr [R + 0x18], R",
+       "mov R, R",
+       "pop R",
+       "pop R"
+      ],
+      [
+       "pop R",
+       "mov dword ptr [R + 0x18], R",
+       "pop R",
+       "pop R",
+       "pop R"
+      ]
+     ],
+     "islands": 1,
+     "shape_hash": "f442ceb59873e216e5ab",
+     "size_delta": -2
+    }
+   },
+   {
+    "function": "?obj_FindMinimumNode@@YAPAUFastNode_t@@PAU1@PAV?$_CVector@M@@M@Z",
+    "image": "Client.exe",
+    "status": "UNPROVEN",
+    "original_size": 119,
+    "candidate_size": 128,
+    "first_difference": 25,
+    "differing_bytes": 91,
+    "residual": {
+     "class": "prototype/type",
+     "classification": "heuristic",
+     "differing_bytes": 91,
+     "first_difference": 25,
+     "first_island_pattern": [
+      [
+       "mov R, dword ptr [A]",
+       "mov R, dword ptr [R + 0xc]",
+       "fld dword ptr [R]",
+       "mov R, dword ptr [R + 8]",
+       "fld dword ptr [R + 4]"
+      ],
+      [
+       "mov R, dword ptr [0]",
+       "mov R, dword ptr [R + 0xc]",
+       "mov R, dword ptr [R + 8]",
+       "fld dword ptr [R + 4]",
+       "fld dword ptr [R + 8]"
+      ]
+     ],
+     "islands": 3,
+     "shape_hash": "780a845e506d2b35ca3c",
+     "size_delta": 9
+    }
+   },
+   {
+    "function": "?obj_FindMinimumNode@@YAPAUFastNode_t@@PAU1@PAV?$_CVector@M@@M@Z",
+    "image": "Server.dll",
+    "status": "UNPROVEN",
+    "original_size": 97,
+    "candidate_size": 97,
+    "first_difference": 11,
+    "differing_bytes": 21,
+    "residual": {
+     "class": "prototype/type",
+     "classification": "heuristic",
+     "differing_bytes": 21,
+     "first_difference": 11,
+     "first_island_pattern": [
+      [
+       "mov R, dword ptr [R + 4]",
+       "mov R, dword ptr [R + 0xc]",
+       "fld dword ptr [R]",
+       "mov R, dword ptr [R + 8]",
+       "fmul dword ptr [R]"
+      ],
+      [
+       "mov R, dword ptr [R + 4]",
+       "mov R, dword ptr [R + 0xc]",
+       "mov R, dword ptr [R + 8]",
+       "fld dword ptr [R + 8]",
+       "fmul dword ptr [R + 8]"
+      ]
+     ],
+     "islands": 1,
+     "shape_hash": "47b1d1585fe3ee0941c7",
+     "size_delta": 0
+    }
+   },
+   {
+    "function": "?obj_RecurseAndAddObjectToLeaves@@YAXPAUNode_t@@PAV?$_CVector@M@@HPAVDObject@@PAVDLink@@@Z",
+    "image": "Client.exe",
+    "checkpoint_status": "written, not emitted without private AddPolyGrid caller",
+    "original_size": 399,
+    "candidate_size": 400,
+    "first_difference": 13,
+    "differing_bytes": 219,
+    "residual": {
+     "class": "prototype/type",
+     "classification": "heuristic",
+     "differing_bytes": 219,
+     "first_difference": 13,
+     "first_island_pattern": [
+      [
+       "push R",
+       "test byte ptr [R], 3",
+       "jne J",
+       "mov R, dword ptr [R + 0x1c]",
+       "mov R, dword ptr [R + 0x18]"
+      ],
+      [
+       "push R",
+       "test byte ptr [R], 3",
+       "jne J",
+       "mov R, dword ptr [R + 0x1c]",
+       "mov R, dword ptr [R + 0x18]"
+      ]
+     ],
+     "islands": 33,
+     "shape_hash": "8176a8bf9f587d46d8fb",
+     "size_delta": 1
+    }
+   },
+   {
+    "function": "?obj_RecurseAndAddObjectToLeaves@@YAXPAUNode_t@@PAV?$_CVector@M@@HPAVDObject@@PAVDLink@@@Z",
+    "image": "Server.dll",
+    "checkpoint_status": "written, not emitted without private AddPolyGrid caller",
+    "original_size": 344,
+    "candidate_size": 333,
+    "first_difference": 14,
+    "differing_bytes": 221,
+    "residual": {
+     "class": "prototype/type",
+     "classification": "heuristic",
+     "differing_bytes": 221,
+     "first_difference": 14,
+     "first_island_pattern": [
+      [
+       "push R",
+       "test byte ptr [R], 3",
+       "jne J",
+       "mov R, dword ptr [R + 0x18]",
+       "mov R, dword ptr [R + 0xc]"
+      ],
+      [
+       "push R",
+       "test byte ptr [R], 3",
+       "jne J",
+       "mov R, dword ptr [R + 0x18]",
+       "mov R, dword ptr [R + 0xc]"
+      ]
+     ],
+     "islands": 31,
+     "shape_hash": "2ccb9e5686f2fd60d0df",
+     "size_delta": -11
+    }
+   }
+  ],
+  "compile_cycles": {
+   "root_searches": 5,
+   "failed": 2,
+   "successful": 3,
+   "gate_clean_all_eight_builds": 3
+  },
+  "tested_families": [
+   {
+    "hypothesis": "Later AVP2 split maps LT1 leaf TU independently",
+    "prediction": "Whole leaf unit safe",
+    "falsifier_observed": "Lost protected quaternion literal ownership; original ownership evidence leans shared LT1 de_objects. Do not split for byte placement."
+   },
+   {
+    "hypothesis": "Whole LT1 leaf+transform TU naturally restores helper ownership",
+    "prediction": "Full source protects old math helper",
+    "falsifier_observed": "Seven strict each image, protected float ownership collision persists; entire candidate private."
+   },
+   {
+    "hypothesis": "Constructor pointer initialization is a chained source assignment",
+    "prediction": "Matches side1 then side0 zeroing without relocation bijection failure",
+    "observed": "Two Client E bodies and Server Node ctor strict. Original separate statements caused inferred base addresses900ec/900f0/900f4 despite byte equality."
+   },
+   {
+    "hypothesis": "Same TU partial checkpoint excluding both matrix-dependent bodies preserves parents",
+    "prediction": "Seven Client/eight Server gains; no protected regression or binding conflict",
+    "observed": "Search5 safe and three clean all-eight gate passed; seven Client/eight Server gains; zero regression, all RVA/size/NOT_LINKED/IGNORED/vtable/relocation/linker facts retained."
+   }
+  ],
+  "ownership_uncertainty": "No surviving original LT1 PDB/line evidence. Contiguous Shogo family, protected header marker attribution and low-confidence Dreamcast __FILE__ lean de_objects.cpp; later AVP2 split is not original LT1 boundary. Earlier de_nodes claim superseded by full-TU working ownership.",
+  "blockers": [
+   "MatVMul_InPlace_H shares native 1.0 atServer42334 with strict quaternion helper kept in geomroutines_includes.cpp; unchanged verifier rejects distinct TU-local $T symbols. No canonical keeper migrated, helper ignore used to conceal this, source placement trick, or tooling change.",
+   "AddNode protected void ABI differs from native returned pointer residue: Server first111/6byte diff; retain void call contract until documentary signature evidence.",
+   "Recursion ordinary real recovered body is compiled/tested in full searches3/4, but not emitted in safe checkpoint without private AddPolyGrid caller. Count as written-unproven, never NOT_LINKED or strict."
+  ],
+  "next_discriminator": "Coordinator: resolve original COMDAT/literal keeper ownership without weakening protected parent math claims. Rebase only the two missing bodies from the immutable whole-TU patch into current canonical de_objects.cpp; merge their pending RVA maps into current registration while preserving all now-strict sentinel maps and existing IGNORED facts. Do not overwrite current registration with the earlier full-registration snapshot. No tail grinding.",
+  "last_verified_checkpoint": "PROMOTED: three clean all-eight builds; recon/results/20261007T214005534098Z-worker-69b9f4c4db7e.json",
+  "ledger_gains": {
+   "Client.exe": {
+    "functions": 7,
+    "bytes": 336
+   },
+   "Server.dll": {
+    "functions": 8,
+    "bytes": 192
+   }
+  },
+  "regressions": 0
+ }
+}

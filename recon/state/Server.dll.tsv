@@ -609,6 +609,14 @@ de_memory.obj	?dm_CallMemoryFailureCallbacks@@YAXXZ	0x7ed6	24	EXACT_MATCH	recon/
 de_memory.obj	?dm_Init@@YAXXZ	0x7e0c	65	EXACT_MATCH	recon/engine/units/engine_avp2/de_memory.cpp
 de_memory.obj	?dm_NewHandler@@YAHI@Z	0x7e4d	8	EXACT_MATCH	recon/engine/units/engine_avp2/de_memory.cpp
 de_memory.obj	?dm_Term@@YAXXZ	0x7e55	62	EXACT_MATCH	recon/engine/units/engine_avp2/de_memory.cpp
+de_objects.obj	??0Node_t@@QAE@K@Z	0x7f42	58	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
+de_objects.obj	?obj_Init@@YAXXZ	0x7f8e	33	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
+de_objects.obj	?obj_RemoveNodeObjFromBsp@@YAXPAVDObject@@@Z	0x835d	45	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
+de_objects.obj	?obj_Term@@YAXXZ	0x7faf	20	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
+de_objects.obj	_$E1	0x7f35	13	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
+de_objects.obj	_$E2	0x7f30	5	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
+de_objects.obj	_$E4	0x7f81	13	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
+de_objects.obj	_$E5	0x7f7c	5	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 dhashtable.obj	?hs_AddElement@@YAPAU__hhashelement@@PAU__hhashtable@@PAXK@Z	0x8c05	139	EXACT_MATCH	recon/libs/dhashtable/dhashtable.cpp
 dhashtable.obj	?hs_CompareKey_2ByteNumber@@YAHPAX0K@Z	0x8ad1	21	EXACT_MATCH	recon/libs/dhashtable/dhashtable.cpp
 dhashtable.obj	?hs_CompareKey_Filename@@YAHPAX0K@Z	0x8b57	76	EXACT_MATCH	recon/libs/dhashtable/dhashtable.cpp
@@ -1405,7 +1413,10 @@ tcpdriver.obj	?StartQuery@TCPDriver@@UAEKPAD@Z	0x29dd1	402	EXACT_MATCH	recon/eng
 tcpdriver.obj	?_AllocateTArray@?$CMoArray@VTCPQuery@@VDefaultCache@@@@AAEPAVTCPQuery@@K@Z	0x2b795	74	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?_DeleteAndDestroyArray@?$CMoArray@VTCPQuery@@VDefaultCache@@@@AAEXXZ	0x2b77b	26	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?tcp_FindQueryByAddress@@YAHPBUsockaddr_in@@PAUTCPQueryListView@@@Z	0x2a43e	67	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	?tcp_GetLastError@@YAPADXZ	0x2a08b	43	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?tcp_SetupLocalSockaddr@@YAHPAUsockaddr_in@@G@Z	0x29f9f	67	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	?udp_BindToPort@@YAIPAVTCPDriver@@PAUsockaddr_in@@1@Z	0x29fe2	169	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	?udp_BuildSockaddrFromString@@YAHPBDPAUsockaddr_in@@@Z	0x29943	264	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 virtlist.obj	?Delete@CVirtBaseList@@QAEXPAVCVirtBaseListItem@@@Z	0x40690	64	EXACT_MATCH	recon/libs/rezmgr/virtlist.cpp
 virtlist.obj	?InsertFirst@CVirtBaseList@@QAEXPAVCVirtBaseListItem@@@Z	0x40660	48	EXACT_MATCH	recon/libs/rezmgr/virtlist.cpp
 visit_pvs.obj	?pv_ReadVisBit@@YAEXZ	0x2bb31	38	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp

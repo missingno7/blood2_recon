@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Client1c5f0 mov eax,[4900d0] ret and1c600 mov eax,[4900e4] ret; both established dm_Init/dalloc/dfree counter slots; Server expected direct load/return patterns absent"}

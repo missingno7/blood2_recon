@@ -1,0 +1,136 @@
+{
+ "version": 1,
+ "kind": "handoff",
+ "scope": "recon/engine/DE/NewNet/tcpdriver.cpp",
+ "lane": "region-lead-2",
+ "source_identity": {
+  "recon/engine/DE/NewNet/tcpdriver.cpp": "8562d9c0b7061d80863f9ee909490d8d6cdf458741e96d5f2fe146080fc8aaa7"
+ },
+ "handoff": {
+  "claimed_region": "recon/engine/DE/NewNet/tcpdriver.cpp",
+  "owner": "region-lead-2",
+  "status": "returned",
+  "last_verified_checkpoint": "PROMOTED: three clean all-eight builds; recon/results/20261007T212220500987Z-worker-da1167327517.json",
+  "winner": "candidates/region-lead-2-tcp/tcpdriver.cpp",
+  "first_region_compile": "recon/results/20261007T211545372358Z-region-lead-2-tcp-helpers-13fd6fd65ea2.json",
+  "first_compile_Client": {
+   "new_strict": 3,
+   "retained_strict": 13,
+   "protected_failures": 0
+  },
+  "first_compile_Server": {
+   "new_strict": 3,
+   "retained_strict": 15,
+   "protected_failures": 0
+  },
+  "new_source_native_bytes": {
+   "Client.exe": {
+    "total": 688,
+    "strict": 526,
+    "written_unproven": 162
+   },
+   "Server.dll": {
+    "total": 609,
+    "strict": 476,
+    "written_unproven": 133
+   }
+  },
+  "ledger_gains": {
+   "Client.exe": {
+    "functions": 3,
+    "bytes": 544
+   },
+   "Server.dll": {
+    "functions": 3,
+    "bytes": 476
+   }
+  },
+  "compile_cycles": {
+   "worker_searches": 1,
+   "root_searches": 0,
+   "gate_clean_all_eight_builds": 3
+  },
+  "regressions": 0,
+  "functions": [
+   {
+    "name": "udp_BuildSockaddrFromString",
+    "Client_RVA": "0x646e0",
+    "Client_size": 282,
+    "Server_RVA": "0x29943",
+    "Server_size": 264,
+    "status": "EXACT_MATCH"
+   },
+   {
+    "name": "tcp_RecvFromSocket",
+    "Client_RVA": "0x64800",
+    "Client_size": 162,
+    "Server_RVA": "0x29a4b",
+    "Server_size": 133,
+    "status": "UNPROVEN"
+   },
+   {
+    "name": "udp_BindToPort",
+    "Client_RVA": "0x650a0",
+    "Client_size": 201,
+    "Server_RVA": "0x29fe2",
+    "Server_size": 169,
+    "status": "EXACT_MATCH"
+   },
+   {
+    "name": "tcp_GetLastError",
+    "Client_RVA": "0x65170",
+    "Client_size": 43,
+    "Server_RVA": "0x2a08b",
+    "Server_size": 43,
+    "status": "EXACT_MATCH"
+   }
+  ],
+  "tested_family": {
+   "hypothesis": "Complete ordinary socket helper bodies with original extents, Shogo identity and AVP2/Jupiter ancestry",
+   "prediction": "Dual strict helper gains without driver layout claims or parent losses",
+   "falsifier": "Binding conflicts, field-offset assumptions or strict parent regression",
+   "observed": "Three exact each image first-pass and gate; RecvFromSocket complete unproven. Both error tables match all47 entries. Existing udp symbol spellings preserved to bind old StartQuery."
+  },
+  "diagnosis": "Complete bounded stateless socket/address helper cluster. Larger lifecycle/connection remainder needs measured TCPConn/protocol layouts; no fields inferred here. StartQuery existing Client residue untouched; udp names provisional Jupiter-compatible aliases for native Shogo tcp family. First non-strict receive comparison requested via HOT --diff; no tail grind. Receive Server133/133 only2 unmasked bytes differ, first48; Client176/162 only2 unmasked bytes differ, first45; heuristic duplication flag, exact cause unclassified. Do not grind tails without source-context evidence.",
+  "first_non_strict_receive_response": {
+   "Server.dll": {
+    "candidate_size": 133,
+    "original_size": 133,
+    "differing_bytes": 2,
+    "first_difference": 48,
+    "mismatch_islands": [
+     [
+      48,
+      49
+     ],
+     [
+      51,
+      52
+     ]
+    ],
+    "deltaclass_flags": [
+     "duplication"
+    ]
+   },
+   "Client.exe": {
+    "candidate_size": 176,
+    "original_size": 162,
+    "differing_bytes": 2,
+    "first_difference": 45,
+    "mismatch_islands": [
+     [
+      45,
+      46
+     ],
+     [
+      53,
+      54
+     ]
+    ],
+    "deltaclass_flags": [
+     "duplication"
+    ]
+   }
+  }
+ }
+}
