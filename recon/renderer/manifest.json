@@ -10,7 +10,8 @@
    "defines": [
     "WIN32",
     "RENDERER_D3D"
-   ]
+   ],
+   "include_dirs": []
   },
   "soft.ren": {
    "image": "assets/b2.1/soft.ren",
@@ -21,7 +22,8 @@
    "defines": [
     "WIN32",
     "RENDERER_SOFT"
-   ]
+   ],
+   "include_dirs": []
   },
   "d3d.ren@sdk24.2a": {
    "image": "build/engine_evidence/ltsdk242/data/core/d3d.ren",
@@ -33,7 +35,8 @@
    "defines": [
     "WIN32",
     "RENDERER_D3D"
-   ]
+   ],
+   "include_dirs": []
   },
   "soft.ren@sdk24.2a": {
    "image": "build/engine_evidence/ltsdk242/data/core/soft.ren",
@@ -45,16 +48,17 @@
    "defines": [
     "WIN32",
     "RENDERER_SOFT"
-   ]
+   ],
+   "include_dirs": []
   }
  },
  "include_dirs": [
   "recon/renderer/include",
-  "assets/blood2src/AppHeaders"
+  "recon/libs/appheaders"
  ],
  "translation_units": [
   {
-   "source": "d3d_clip.cpp",
+   "source": "recon/renderer/d3d/d3d_clip.cpp",
    "modules": [
     "d3d.ren",
     "d3d.ren@sdk24.2a"
@@ -81,7 +85,11 @@
      "ClipFar": "0xa5a0"
     }
    },
-   "seeded": "renderer_jupiter"
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/d3d/d3d_clippoly.cpp",
@@ -96,11 +104,14 @@
    },
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O1 -Qip"
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
-   "source": "3d_ops.cpp",
-   "seeded": "renderer_jupiter",
+   "source": "recon/renderer/common/3d_ops.cpp",
    "modules": [
     "d3d.ren",
     "soft.ren",
@@ -126,7 +137,12 @@
     "soft.ren@sdk24.2a": {
      "d3d_CalcLightAdd": "0x1000"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/common/setupmodel.cpp",
@@ -137,11 +153,14 @@
     "soft.ren": {
      "d3d_GetSphereClipFlags": "0x1ac70"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
-   "source": "drawmodel.cpp",
-   "seeded": "renderer_jupiter",
+   "source": "recon/renderer/common/drawmodel.cpp",
    "modules": [
     "d3d.ren",
     "soft.ren"
@@ -161,11 +180,15 @@
      "d3d_ResetModelWarble": "0xf210",
      "d3d_TransformModelVertWarble": "0xf230"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
-   "source": "drawsprite.cpp",
-   "seeded": "renderer_jupiter",
+   "source": "recon/renderer/common/drawsprite.cpp",
    "modules": [
     "d3d.ren",
     "soft.ren"
@@ -181,11 +204,15 @@
     "soft.ren": {
      "d3d_TransformSpriteVerts": "0x1ae20"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
-   "source": "drawobjects.cpp",
-   "seeded": "renderer_jupiter",
+   "source": "recon/renderer/common/drawobjects.cpp",
    "modules": [
     "d3d.ren",
     "soft.ren",
@@ -217,11 +244,15 @@
      "d3d_InitObjectQueues": "0x18900",
      "d3d_InitObjectModules": "0x18920"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
-   "source": "transform.cpp",
-   "seeded": "renderer_jupiter",
+   "source": "recon/renderer/common/transform.cpp",
    "modules": [
     "d3d.ren",
     "d3d.ren@sdk24.2a"
@@ -239,11 +270,15 @@
      "quat_ConvertToMatrix": "0xc480",
      "d3d_SetupTransformation": "0xc580"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
-   "source": "transform.cpp",
-   "seeded": "renderer_jupiter",
+   "source": "recon/renderer/common/transform.cpp",
    "object": "transform_q",
    "modules": [
     "soft.ren",
@@ -268,11 +303,15 @@
     "soft.ren@sdk24.2a": {
      "quat_ConvertToMatrix": "0x9730"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
-   "source": "transform.cpp",
-   "seeded": "renderer_jupiter",
+   "source": "recon/renderer/common/transform.cpp",
    "object": "transform_s",
    "modules": [
     "soft.ren",
@@ -297,10 +336,15 @@
     "soft.ren@sdk24.2a": {
      "d3d_SetupTransformation": "0x19cb0"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
-   "source": "d3d_optimizedsurface.cpp",
+   "source": "recon/renderer/d3d/d3d_optimizedsurface.cpp",
    "modules": [
     "d3d.ren",
     "d3d.ren@sdk24.2a"
@@ -325,10 +369,14 @@
      "d3d_IsInOptimized2D": "0x1d4d0"
     }
    },
-   "seeded": "renderer_avp2"
+   "include_dirs": [
+    "recon/renderer/include/renderer_avp2",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
-   "source": "d3d_surface.cpp",
+   "source": "recon/renderer/d3d/d3d_surface.cpp",
    "modules": [
     "d3d.ren",
     "soft.ren",
@@ -397,10 +445,14 @@
      "d3d_SwapBuffers": "0x5780"
     }
    },
-   "seeded": "renderer_surface"
+   "include_dirs": [
+    "recon/renderer/include/renderer_surface",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
-   "source": "common_init.cpp",
+   "source": "recon/renderer/common/common_init.cpp",
    "modules": [
     "d3d.ren",
     "soft.ren",
@@ -477,11 +529,14 @@
      "d3d_ListDevices"
     ]
    },
-   "seeded": "renderer_avp2"
+   "include_dirs": [
+    "recon/renderer/include/renderer_avp2",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
-   "source": "d3d_draw.cpp",
-   "seeded": "renderer_avp2",
+   "source": "recon/renderer/d3d/d3d_draw.cpp",
    "modules": [
     "d3d.ren",
     "d3d.ren@sdk24.2a"
@@ -516,7 +571,11 @@
     }
    },
    "include_dirs": [
-    "assets/blood2src/Misc",
+    "recon/renderer/include/renderer_avp2",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common",
     "recon/engine/DE/win"
    ],
    "defines": {
@@ -550,12 +609,14 @@
     }
    },
    "include_dirs": [
-    "assets/blood2src/Misc"
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common"
    ]
   },
   {
-   "source": "d3d_init.cpp",
-   "seeded": "renderer_avp2",
+   "source": "recon/renderer/d3d/d3d_init.cpp",
    "modules": [
     "d3d.ren",
     "d3d.ren@sdk24.2a"
@@ -606,7 +667,12 @@
      "d3d_GetDeviceCaps": "0x1b1f0",
      "d3d_InitDevice": "0x1bcd0"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_avp2",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/d3d/d3d_lightadd.cpp",
@@ -621,7 +687,11 @@
    },
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O1 -Qip"
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/d3d/d3d_objectqueues.cpp",
@@ -630,7 +700,10 @@
     "d3d.ren@sdk24.2a"
    ],
    "include_dirs": [
-    "assets/blood2src/Misc"
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common"
    ],
    "functions": {
     "d3d.ren": {
@@ -664,7 +737,10 @@
     "d3d.ren@sdk24.2a"
    ],
    "include_dirs": [
-    "assets/blood2src/Misc"
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common"
    ],
    "functions": {
     "d3d.ren": {
@@ -740,12 +816,18 @@
      "d3d_StrUpper": "0x4d80",
      "d3d_CountSetBits": "0x4de0"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
-   "source": "counter.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/units/engine_avp2/counter.cpp",
    "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
     "recon/engine/DE/win"
    ],
    "modules": [
@@ -834,7 +916,11 @@
      "d3d_InitFrameStuff": "0x20910",
      "d3d_RenderScene": "0x20730"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/soft/soft_device.cpp",
@@ -876,7 +962,11 @@
    "cflags": {
     "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd",
     "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd"
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/soft/soft_texture.cpp",
@@ -917,6 +1007,8 @@
     "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qrcd"
    },
    "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders",
     "recon/engine/DE/win"
    ],
    "not_linked": {
@@ -937,7 +1029,10 @@
     "soft.ren@sdk24.2a"
    ],
    "include_dirs": [
-    "assets/blood2src/Misc"
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common"
    ],
    "functions": {
     "soft.ren": {
@@ -983,7 +1078,11 @@
      "d3d_OptimizeSurface": "0x14870",
      "d3d_DeoptimizeSurface": "0x24120"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/common/appheaders_inl.cpp",
@@ -1043,7 +1142,11 @@
      "MatVMul_3x3",
      "MatVMul_InPlace_3x3"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/common/appheaders_inl.cpp",
@@ -1074,7 +1177,11 @@
     "d3d.ren@sdk24.2a": {
      "MatVMul_H": "0xfd40"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/common/appheaders_inl.cpp",
@@ -1098,7 +1205,11 @@
     "d3d.ren@sdk24.2a": {
      "MatVMul_InPlace_H": "0x23ef0"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/common/appheaders_inl_o1.cpp",
@@ -1120,7 +1231,10 @@
     }
    },
    "include_dirs": [
-    "assets/blood2src/Misc"
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common"
    ],
    "not_linked": {
     "d3d.ren@sdk24.2a": [
@@ -1140,7 +1254,10 @@
     ]
    },
    "include_dirs": [
-    "assets/blood2src/Misc",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common",
     "recon/engine/DE/win"
    ],
    "functions": {
@@ -1219,8 +1336,7 @@
    }
   },
   {
-   "source": "struct_bank.cpp",
-   "seeded": "stdlith",
+   "source": "recon/libs/stdlith/struct_bank.cpp",
    "_doc": "StdLith.lib member linked into both renderers (identical bytes to the engine's Server.dll / Client.exe copies): the engine reconstruction's seeded struct_bank.cpp compiled unchanged with Visual C++ 5.0 SP3 and the engine's StdLith flags.",
    "modules": [
     "d3d.ren",
@@ -1239,7 +1355,11 @@
     "soft.ren": "/nologo /MT /W3 /GX /O2 /D NDEBUG /D _WINDOWS /D _MBCS"
    },
    "include_dirs": [
-    "assets/blood2src/Misc"
+    "recon/libs/stdlith",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common"
    ],
    "functions": {
     "d3d.ren": {
@@ -1275,7 +1395,11 @@
     "d3d.ren@sdk24.2a"
    ],
    "include_dirs": [
-    "assets/blood2src/Misc"
+    "recon/libs/misc/renderer",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common"
    ],
    "functions": {
     "d3d.ren": {
@@ -1318,14 +1442,10 @@
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
     ]
-   },
-   "seeded_includes": [
-    "renderer_misc"
-   ]
+   }
   },
   {
-   "source": "common_draw.cpp",
-   "seeded": "renderer_avp2",
+   "source": "recon/renderer/common/common_draw.cpp",
    "modules": [
     "d3d.ren",
     "soft.ren",
@@ -1333,7 +1453,11 @@
     "soft.ren@sdk24.2a"
    ],
    "include_dirs": [
-    "assets/blood2src/Misc"
+    "recon/renderer/include/renderer_avp2",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common"
    ],
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
@@ -1404,9 +1528,6 @@
     "d3d.ren@sdk24.2a",
     "soft.ren@sdk24.2a"
    ],
-   "seeded_includes": [
-    "renderer_jupiter"
-   ],
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O2 -Qip",
     "soft.ren": "-nologo -Qvc5 -O2 -Qip",
@@ -1423,7 +1544,12 @@
     "d3d.ren@sdk24.2a": {
      "ProjectVertexToScreen": "0x22450"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/common/world_visibility.cpp",
@@ -1434,7 +1560,10 @@
     "soft.ren@sdk24.2a"
    ],
    "include_dirs": [
-    "assets/blood2src/Misc",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common",
     "recon/engine/DE/win"
    ],
    "defines": {
@@ -1497,7 +1626,11 @@
    "cflags": {
     "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qmem"
    },
-   "_doc": "OURS binary-derived software stipple unit. Class names: Shogo Linux symbols. Constructors/destructors strict on both soft images; initializer remains UNPROVEN. SDK-only -Qmem reproduces the measured three-wide unrolled constructor loops (see renderer_phase7.md)."
+   "_doc": "OURS binary-derived software stipple unit. Class names: Shogo Linux symbols. Constructors/destructors strict on both soft images; initializer remains UNPROVEN. SDK-only -Qmem reproduces the measured three-wide unrolled constructor loops (see renderer_phase7.md).",
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/soft/soft_scanline.cpp",
@@ -1530,7 +1663,11 @@
      "SLPolygonInit": "0x13b90",
      "??0CSLActiveEdgeTable@@QAE@XZ": "0x125f0"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/soft/soft_sky.cpp",
@@ -1545,7 +1682,11 @@
     "soft.ren@sdk24.2a": {
      "r_InitSkyClipperPolies": "0x7680"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   },
   {
    "source": "recon/renderer/soft/soft_polyraster.cpp",
@@ -1572,7 +1713,11 @@
    "cflags": {
     "soft.ren": "-nologo -Qvc5 -O2 -Qip -GX",
     "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -GX"
-   }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
   }
  ]
 }

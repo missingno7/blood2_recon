@@ -9,8 +9,9 @@
    "include_dirs": [
     "recon/drivers/DE/Build/ima",
     "recon/drivers/ImaMgr",
-    "build/src/b2_21/Misc",
-    "assets/blood2src/AppHeaders"
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/libs/appheaders"
    ],
    "crt_objects": [
     "C:/tools/msvc5_sp3/VC/LIB/LIBCMT.LIB:delete.obj",
@@ -74,7 +75,8 @@
      "??1CPlayList@@QAE@XZ": "0x1c80",
      "??1?$CMoArray@PAXVDefaultCache@@@@QAE@XZ": "0x1d20"
     }
-   }
+   },
+   "include_dirs": []
   },
   {
    "source": "recon/drivers/ImaMgr/ImaMgr.cpp",
@@ -131,7 +133,8 @@
     "ima.dll": [
      "?IsMotifPlaying@CImaMgr@@QAEHPAD@Z"
     ]
-   }
+   },
+   "include_dirs": []
   },
   {
    "source": "recon/drivers/ImaMgr/Section.cpp",
@@ -146,7 +149,9 @@
      "?Play@CSection@@QAEHHK@Z": "0x2be0",
      "?Stop@CSection@@QAEHK@Z": "0x2c50"
     }
-   }
+   },
+   "include_dirs": []
   }
- ]
+ ],
+ "include_dirs": []
 }

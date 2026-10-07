@@ -1,17 +1,5 @@
-"""Audit reconstructed sources for verbatim seed text (licence hygiene for the public repository).
-
-Usage: python scripts/seedtext_audit.py [DIR ...] [--threshold 0.25]
-       python scripts/seedtext_audit.py --edits
-For every .c/.cpp/.h under the given dirs (default recon/engine, recon/ltguimgr) count substantive
-lines (>= 25 chars after stripping, not comments-only) that occur verbatim (whitespace-normalized) in
-any seed tree under assets/external (Jupiter derivatives, AVP2-Reconstructed, Sudden Attack, NOLF,
-FEAR SDK, Shogo source). Files above the threshold should become seeded units
-(scripts/materialize_seeded.py) instead of being stored as plain text.
-
-For --edits, inserted text is presumed to be our own: isolated lines also found in a seed tree are
-acceptable. The audit flags only a contiguous run of at least 10 substantive inserted lines that
-match seed text. It reports the number of substantive matches and the longest run per entry. Matches
-to that unit file's own base are listed separately as informational missed copy-range opportunities.
+"""Optional sanitized-export check; not part of private compilation or promotion.
+Use --edits EXPORT_DIR for copy-range ops, or EXPORT_DIR to inspect ordinary exported files.
 """
 import argparse, json, os, re, sys
 
@@ -76,9 +64,10 @@ def _source_label(files, limit=3):
     return ','.join(files[:limit]) + ',... (+%d files)' % (len(files) - limit)
 
 
-def audit_edits():
+def audit_edits(root=None):
     """Audit inserted text ops only; copied ranges intentionally remain references."""
-    root = os.path.join(ROOT, 'recon', 'seeded')
+    if root is None:
+        raise ValueError('Supply an export directory; private source is not audited for distribution')
     # Restrict the provenance index to normalized lines that actually occur in text ops. This avoids
     # retaining millions of unrelated seed lines while preserving every matching file for these keys.
     wanted = set()
@@ -184,36 +173,37 @@ def audit_edits():
     print('inserted text entries: %d; maximum contiguous run: %d; entries with run >=10: %d; malformed: %d' %
           (entries, max_run, flagged, malformed))
     # Malformed entries are reported, but policy failure is solely a contiguous 10-line run.
-    return 1 if flagged else 0
+    return 1 if flagged or malformed else 0
+
+
+def audit_plain(dirs):
+    seed = set(seed_index())
+    flagged = 0
+    for d in dirs:
+        for dp, dn, fn in os.walk(os.path.join(ROOT, d)):
+            for n in sorted(fn):
+                if not n.lower().endswith(EXT): continue
+                p = os.path.join(dp, n)
+                run = longest = 0
+                for line in open(p, encoding='latin-1'):
+                    run = run + 1 if substantive(line) and norm(line) in seed else 0
+                    longest = max(longest, run)
+                if longest >= 10:
+                    print('EXPORT AUDIT: %s contiguous seed lines=%d' % (p,longest))
+                    flagged += 1
+    print('Optional export plain-file check: %d flagged files' % flagged)
+    return int(bool(flagged))
 
 
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument('dirs', nargs='*')
-    ap.add_argument('--threshold', type=float, default=0.25,
-                    help='whole-file seed-match fraction threshold (not used with --edits)')
-    ap.add_argument('--edits', action='store_true', help='audit text ops in recon/seeded/*/edits.json')
+    ap.add_argument('--edits', action='store_true', help='audit copy-range text ops under export DIR')
     a = ap.parse_args(argv)
     if a.edits:
-        return audit_edits()
-    seed = set(seed_index())
-    flagged = 0
-    for d in a.dirs or ['recon/engine', 'recon/ltguimgr']:
-        for dp, dn, fn in os.walk(os.path.join(ROOT, d)):
-            for n in sorted(fn):
-                if not n.lower().endswith(EXT):
-                    continue
-                p = os.path.join(dp, n)
-                L = [norm(l) for l in open(p, encoding='latin-1') if substantive(l)]
-                if not L:
-                    continue
-                v = sum(1 for l in L if l in seed)
-                r = v / len(L)
-                mark = 'SEEDED-UNIT' if r >= a.threshold else ''
-                flagged += bool(mark)
-                print('%5.1f%% %4d/%-4d %-60s %s' % (100 * r, v, len(L), os.path.relpath(p, ROOT), mark))
-    print('files above threshold: %d' % flagged)
-    return 0
+        if len(a.dirs) != 1: ap.error('--edits requires one export directory')
+        return audit_edits(os.path.join(ROOT, a.dirs[0]))
+    return audit_plain(a.dirs)
 
 
 if __name__ == '__main__':

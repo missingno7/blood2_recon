@@ -1,3 +1,5 @@
+> Historical pass report. One-off helpers cited below were retired by the private workflow migration; recover them from commit 369fe26 for historical pass reproduction. Current builds and experiments use [WORKFLOW.md](../WORKFLOW.md).
+
 # Seed-ancestry pass: RezMgr (REZ resource manager) + Lith base library
 
 Strand of the seed-ancestry work (docs/GOALS.md section 4 and the engine addendum: a descendant

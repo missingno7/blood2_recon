@@ -1,28 +1,4 @@
-"""Function-sized context packet for one reconstructed Blood II engine function.
-
-Usage:
-  python scripts/agent/context.py FUNC [--module M] [--tu TU] [--asm] [--seed] [--other-module]
-                                       [--callers] [--history] [--body] [--diff] [--no-build]
-
-FUNC: decorated symbol ('?bm_BindModule@@YAHPADPAPAVCBindModuleType@@@Z'), 'obj!symbol',
-'Module:0xRVA' (e.g. Server.dll:0x13ab), or a unique name ('bm_BindModule', 'CPacket::Init').
-
-Default packet: symbol/undecorated name, owning TU (manifest entry, storage, flags per module, private
-files), per module the expected RVA, the FRESH strict status (scratch build of the canonical tree,
-cached per canonical-input digest; the generated analysis/engine_recon_status.json is shown only as
-'status_file' because build_engine.py --tu runs leave it partial), byte response (differing bytes, first
-difference, islands, deltaclass class), atlas row (name, evidence, TU, Shogo sibling symbol/signature),
-leverage route and the best seed function per seed sweep.
-  --module M        restrict to one engine module (--other-module adds the other one back)
-  --asm             oracle disassembly (and the current object's) per module
-  --seed            deltaclass --show of the oracle function vs the best seed function (per module)
-  --diff            deltaclass --show of the oracle function vs the current canonical object
-  --callers         callers / callees in the oracle image (direct calls)
-  --history         grouped experiment history (experiments/functions/<slug>.jsonl)
-  --body            current text of the function body (materialized TU text)
-  --no-build        do not build a baseline; use a cached one if present
-  --pin-rev REV     use build_engine.py/engverify.py as committed at REV (e.g. HEAD)
-"""
+"""Fresh function context and provenance from an ordinary source tree. Use --suite engine|renderer|drivers."""
 import argparse, json, os, sys
 from pathlib import Path
 
@@ -33,21 +9,17 @@ import evidence as E
 
 
 def flags(man, tu, mod):
+    if mod not in man['modules']:
+        man=next(A.suites.manifest(s) for s in A.suites.SUITES if mod in A.suites.manifest(s)['modules'])
+        tu=next(t for t in man['translation_units'] if t['source']==tu['source'] and A.tu_obj(t)==A.tu_obj(tu))
     lib = man.get('libraries', {}).get(tu.get('lib'), {})
     return {'cflags': tu.get('cflags', {}).get(mod, lib.get('cflags', man['modules'][mod]['cflags'])),
-            'defines': tu.get('defines', {}).get(mod, []), 'seeded_includes': tu.get('seeded_includes', [])}
+            'defines': tu.get('defines', {}).get(mod, []), 'include_dirs': tu.get('include_dirs', [])}
 
 
 def storage(tu):
-    if tu.get('seeded'):
-        meta = json.loads((A.SEEDED / tu['seeded'] / 'seed.json').read_text())
-        info = meta['files'].get(tu['source'], {})
-        return {'kind': 'seeded', 'unit': tu['seeded'], 'stored_as': 'recon/seeded/%s/edits.json (copy-range ops + our text)'
-                % tu['seeded'] if info.get('base') else 'recon/seeded/%s/own/%s' % (tu['seeded'], tu['source']),
-                'base_repo': meta['base_repo'], 'base_commit': meta.get('base_commit'), 'base_file': info.get('base'),
-                'note': 'seed text is never stored verbatim; promote.py re-derives edits.json'}
-    return {'kind': 'plain', 'stored_as': tu['source']}
-
+    provenance = A.read_json(A.ROOT / 'recon/provenance.json')['files'].get(tu['source'], {})
+    return {'kind': 'plain', 'stored_as': tu['source'], 'provenance': provenance}
 
 def packet(func, module=None, tu_hint=None, other=False, build=True, pin_rev=None):
     A.ensure_consistent()
@@ -92,7 +64,7 @@ def packet(func, module=None, tu_hint=None, other=False, build=True, pin_rev=Non
             m['status'] = 'MISSING' if base else None
         m['tu_counts'] = E.module_counts(base['status'], mod, fn['obj']) if base else None
         m['status_file'] = {'status': crow['status'] if crow else None, 'complete': complete.get(mod)}
-        image = A.ROOT / man['modules'][mod]['image']
+        image = Path(A.suites.input_path(A.module_config(mod)['image']))
         objpath = base['objects'].get(mod, {}).get(fn['obj']) if base else None
         if objpath and rva is not None:
             m['response'] = S.compare(mod, str(image), objpath, sym, rva)
@@ -118,13 +90,15 @@ def main(argv):
     ap.add_argument('--pin-rev', help='baseline with build_engine.py/engverify.py as committed at this revision')
     for f in ['asm', 'seed', 'other-module', 'callers', 'history', 'body', 'diff', 'no-build']:
         ap.add_argument('--' + f, action='store_true')
+    ap.add_argument('--suite', choices=A.suites.SUITES, default='engine')
     a = ap.parse_args(argv)
+    A.configure(a.suite)
     res = packet(a.function, a.module, a.tu, a.other_module, not a.no_build, a.pin_rev)
     fn, base = res.pop('_fn'), res.pop('_base')
     man = A.manifest()
     sym = fn['symbol']
     for mod, m in res['modules'].items():
-        image = str(A.ROOT / man['modules'][mod]['image'])
+        image = A.suites.input_path(A.module_config(mod)['image'])
         rva = int(m['located_rva'] or m['expected_rva'], 16) if (m['located_rva'] or m['expected_rva']) else None
         objpath = base['objects'].get(mod, {}).get(fn['obj']) if base else None
         if a.asm and rva is not None:

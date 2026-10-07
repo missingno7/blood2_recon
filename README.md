@@ -6,13 +6,15 @@ Levels addon, as the verified basis for a native SDL3 port ([`docs/GOALS.md`](do
 [`docs/toolchain.md`](docs/toolchain.md); evidence provenance: [`docs/provenance.md`](docs/provenance.md);
 external material: [`docs/external_material_survey.md`](docs/external_material_survey.md).
 
-## What is (not) in this repository
+## What is in this private repository
 
-- **Not included:** retail game data, disc images, the released Blood II source (its EULA forbids
-  redistribution), toolchains, and anything auto-generated. Oracle material is expected under
+- **Private working repository:** normal reconstructed source, including source-derived headers and
+  seeded ancestry with a pinned provenance index. Retail game data, disc images, toolchains and
+  auto-generated build output remain external. Oracle material is expected under
   `assets/` (see `docs/provenance.md` for the expected layout and hashes); toolchains under `C:\tools`
   (`docs/toolchain.md`).
-- **Included:** scripts, curated classification (`analysis/components.json`), the external-material
+- **Included:** ordinary reconstructed source, its provenance index, strict ledger and compact experiment
+  history; scripts, curated classification (`analysis/components.json`), the external-material
   record (`analysis/external_material.json`), documentation, and reconstruction changes as
   evidence-annotated patches against the released source (`recon/patches/<series>/`).
 
@@ -33,7 +35,8 @@ python scripts/build_drivers.py     # compile and strictly verify sound/music dr
 python scripts/build_renderer.py    # compile and strictly verify renderer TUs
 python scripts/deltaclass.py pe:assets/b2.1/Server.dll:0x13ab pe:assets/b2.1/Client.exe:0x14d0
 python scripts/deltacalib.py [--min-size N] [--exclude-ifdef] # raw and filtered cross-module calibration
-python scripts/seedtext_audit.py --edits # audit inserted text in recon/seeded/*/edits.json
+python scripts/ledgercheck.py --baseline build/refactor_baseline # per-function migration check
+python scripts/provenance.py diff recon/engine/DE/win/bindmgr.cpp # current vs pinned base
 ```
 
 `analysis/atlas_corrections.json` is reviewed evidence and is committed; the atlas JSON and Markdown
@@ -64,32 +67,29 @@ python scripts/agent/test_agent_tools.py [--fast]
 
 Generated scratch output stays under ignored `build/`; transient `analysis/` reports are listed
 explicitly in `.gitignore`. Checked-in evidence inputs, including seed-pass JSON and
-`analysis/atlas_corrections.json`, remain tracked. `candidates/` and `experiments/` remain ignored
-scratch/history because they may contain seed-derived text.
+`analysis/atlas_corrections.json`, remain tracked. `candidates/` and legacy `experiments/` remain scratch-only; useful experiment records are tracked
+under `recon/experiments/`.
 
 `scripts/mktree.py make --series b2_21` materialises pristine source + patches into `build/src/b2_21`;
 `scripts/build.py` builds one project/configuration with a chosen historical toolchain.
 
-## Licence hygiene and audits
+## Reconstruction workflow
 
-Licence hygiene for seeded units is checked with `python scripts/seedtext_audit.py --edits`. Inserted
-text is our own: isolated lines that also occur in a seed tree are acceptable, while a contiguous run
-of 10 or more substantive seed-matching lines is flagged. Matches to a unit's own base file are listed
-separately as informational missed copy-range opportunities.
+Read [AGENTS.md](AGENTS.md) and [docs/WORKFLOW.md](docs/WORKFLOW.md). All three historical suites build
+directly from ordinary source; full builds regenerate the committed strict ledger. Engine, four
+renderer images (including SDK oracles), and both drivers share the same scratch/search/promotion gate.
+Promotion protects all eight images and proves a clean rebuild before journaled source/ledger publication.
+The coordinator reviews and commits. Public copy-range export and its audit are optional tooling.
 
-## Agent workflow
-
-Parallel function-level work on the engine reconstruction ("many cheap agents, one strict gate";
-contract: [`AGENTS.md`](AGENTS.md), design: [`docs/agent_workflow.md`](docs/agent_workflow.md)):
-
-```
-python scripts/agent/context.py HNode::Load --body --diff --seed   # function-sized context packet
-python scripts/agent/search.py HNode::Load candidates/me/a.cpp candidates/me/b.cpp   # scratch only
-python scripts/agent/promote.py HNode::Load candidates/me/a.cpp --verify-only        # strict gate
-python scripts/agent/promote.py --recover                            # after an interrupted promotion
-python scripts/agent/test_agent_tools.py [--fast]                     # self-test (scratch only)
+```powershell
+python scripts/agent/context.py FUNC --suite engine --body --diff --history
+python scripts/agent/search.py FUNC candidates/me/file.cpp --suite engine
+python scripts/agent/promote.py FUNC candidates/me/file.cpp --suite engine --verify-only
+python scripts/agent/promote.py --recover
+python scripts/agent/test_agent_tools.py
 ```
 
-Searches build private scratch copies of the engine tree (both Server.dll and Client.exe, full-module
-engverify verification); only `promote.py` publishes, under one lock, with a rollback journal.
-`candidates/` and `experiments/` (history) are git-ignored.
+The suite registry can locate ignored oracle images in the main checkout when using a Git worktree;
+set BLOOD2_ORACLE_ROOT explicitly when needed. Historical include order and compiler flags are evidence,
+not formatting preferences. See WORKFLOW.md for source candidates, private headers, neutral maintenance,
+rollback, the ledger, and provenance diff/export.

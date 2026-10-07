@@ -1,58 +1,16 @@
-"""Compile the reconstructed sound / music driver translation units and strictly verify them against the
-shipping driver DLLs (softsnd.dll, ima.dll).
-
-Usage: python scripts/build_drivers.py [--module softsnd.dll] [--tu dsndmgr] [--verbose]
-
-Reads recon/drivers/manifest*.json (fragments merged; same schema as recon/engine/manifest.json, see scripts/build_engine.py):
-  modules            image, toolchain, dx (DirectX SDK tree for the env script), cflags, include_dirs
-  libraries          first-party static libraries built separately (cflags per library)
-  translation_units  source (path under the repository, or a file of a seeded unit with "seeded": UNIT),
-                     modules, functions {module: {symbol: rva}}, not_linked, ignore, defines, lib, cflags
-Seeded units (recon/seeded/<unit>, scripts/materialize_seeded.py) are materialized into
-build/drivers/seeded/<unit> (not build/seeded: that tree belongs to the engine worker's build).
-Objects go to build/drivers/<module>/; verification (scripts/engverify.py: verify, check_vtables) results
-to analysis/drivers_recon_status.json (generated).
+"""Compile ordinary recon/drivers sources with the pinned historical compiler; strict whole-module verification.
+Full successful builds regenerate recon/strict_ledger.json; analysis details remain generated.
+Use --root for private source trees, --module to select an image, --tu for partial builds.
 """
 import argparse, glob, json, os, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from build import toolchain_env, tool
 import coff, engverify
-import materialize_seeded as ms
+import suites, ledgercheck
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 STRICT = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
-
-
-def materialize_to(name, dst):
-    """scripts/materialize_seeded.py materialize() with another destination directory."""
-    src = os.path.join(ms.SEEDED, name)
-    meta = json.load(open(os.path.join(src, 'seed.json')))
-    base_repo = os.path.join(ROOT, meta['base_repo'])
-    if os.path.exists(dst):
-        shutil.rmtree(dst)
-    os.makedirs(dst)
-    edits = json.load(open(os.path.join(src, 'edits.json'), encoding='latin-1'))
-    for f, info in meta['files'].items():
-        if not info['base']:
-            shutil.copyfile(os.path.join(src, 'own', f), os.path.join(dst, f))
-            continue
-        bp = os.path.join(base_repo, info['base'])
-        if ms.sha(bp) != info['base_sha256']:
-            raise SystemExit('base file changed: %s' % bp)
-        ex = {}
-        for ep_rel, h in info.get('extra_bases', {}).items():
-            ep = os.path.join(base_repo, ep_rel)
-            if ms.sha(ep) != h:
-                raise SystemExit('base file changed: %s' % ep)
-            ex[ep_rel] = ms.lines(ep)
-        out = ms.apply_ops(ms.lines(bp), edits[f], ex)
-        with open(os.path.join(dst, f), 'w', encoding='latin-1', newline='') as g:
-            g.writelines(out)
-    bad = [f for f, info in meta['files'].items() if ms.sha(os.path.join(dst, f)) != info['sha256']]
-    if bad:
-        raise SystemExit('materialized %s differs from the verified candidate: %s' % (name, bad))
-    return dst
 
 
 def engverify_purecall(image):
@@ -65,13 +23,17 @@ def engverify_purecall(image):
 
 
 def main(argv):
+    global ROOT
     ap = argparse.ArgumentParser()
+    ap.add_argument('--root')
     ap.add_argument('--module', action='append')
     ap.add_argument('--tu', action='append')
     ap.add_argument('--verbose', action='store_true')
     ap.add_argument('--manifest', action='append',
                     help='default: recon/drivers/manifest*.json (one fragment per driver, merged)')
     a = ap.parse_args(argv)
+    engverify.ROOT = str(suites.oracle_root())
+    if a.root: ROOT = os.path.abspath(a.root)
     paths = a.manifest or sorted(glob.glob(os.path.join(ROOT, 'recon', 'drivers', 'manifest*.json')))
     man = {'modules': {}, 'include_dirs': [], 'libraries': {}, 'translation_units': []}
     for p in paths:
@@ -81,12 +43,6 @@ def main(argv):
         man['libraries'].update(m.get('libraries', {}))
         man['translation_units'] += m.get('translation_units', [])
     rc = 0
-    seeded = {}
-
-    def unit_dir(unit):
-        if unit not in seeded:
-            seeded[unit] = materialize_to(unit, os.path.join(ROOT, 'build', 'drivers', 'seeded', unit))
-        return seeded[unit]
     status_path = os.path.join(ROOT, 'analysis', 'drivers_recon_status.json')
     status = json.load(open(status_path)) if os.path.exists(status_path) else {}
     for mod, cfg in man['modules'].items():
@@ -95,12 +51,6 @@ def main(argv):
         env = toolchain_env(cfg['toolchain'], cfg.get('dx'))
         out = os.path.join(ROOT, 'build', 'drivers', mod)
         os.makedirs(out, exist_ok=True)
-        incs = []
-        for d in cfg.get('include_dirs', []) + man.get('include_dirs', []):
-            if d.startswith('seeded:'):
-                incs += ['/I', unit_dir(d[len('seeded:'):])]
-            else:
-                incs += ['/I', os.path.join(ROOT, d)]
         objs, expected, absent, ignore = [], {}, set(), set()
         lib_objs = {}                                   # library key -> [obj] (EH funclet layout)
         for tu in man['translation_units']:
@@ -108,15 +58,9 @@ def main(argv):
                 continue
             if a.tu and not any(t.lower() in tu['source'].lower() for t in a.tu):
                 continue
-            tu_incs = list(incs)
-            for unit in tu.get('seeded_includes', []):
-                tu_incs += ['/I', unit_dir(unit)]
-            if tu.get('seeded'):
-                udir = unit_dir(tu['seeded'])
-                src = os.path.join(udir, tu['source'])
-                tu_incs = ['/I', udir] + tu_incs
-            else:
-                src = os.path.join(ROOT, tu['source'])
+            dirs = cfg.get('include_dirs', []) + tu.get('include_dirs', man.get('include_dirs', []))
+            tu_incs = [x for d in dirs for x in ('/I', suites.include_path(ROOT, d))]
+            src = os.path.join(ROOT, tu['source'])
             lib = man.get('libraries', {}).get(tu.get('lib'), {})
             cflags = tu.get('cflags', {}).get(mod, lib.get('cflags', cfg['cflags']))
             for d in lib.get('include_dirs', []):
@@ -145,7 +89,7 @@ def main(argv):
             lib = man['libraries'].get(key, {})
             win = lib.get('funclet_window', {}).get(mod)
             if win:
-                fexp, fabs = engverify.funclet_layout(os.path.join(ROOT, cfg['image']), lobjs,
+                fexp, fabs = engverify.funclet_layout(suites.input_path(cfg['image']), lobjs,
                                                       (int(win[0], 16), int(win[1], 16)), lib.get('link_order', []))
                 for k, v in fexp.items():
                     expected.setdefault(k, v)
@@ -155,7 +99,7 @@ def main(argv):
         # with first-party free() wrappers), so that folded bindings can be accepted
         for spec in cfg.get('crt_objects', []):
             libp, member = spec.rsplit(':', 1)
-            lib = os.path.join(ROOT, libp) if not os.path.isabs(libp) else libp
+            lib = suites.input_path(libp)
             for name, body in coff.read_archive(open(lib, 'rb').read()):
                 if name.replace(chr(92), '/').lower().endswith('/' + member.lower()):
                     crt = os.path.join(out, 'crt_' + member)
@@ -168,7 +112,7 @@ def main(argv):
                 print('CRT member not found:', spec); rc = 1
         if not objs:
             continue
-        image = os.path.join(ROOT, cfg['image'])
+        image = suites.input_path(cfg['image'])
         # The inventory's library matcher can name a first-party function after a byte-similar CRT
         # function (softsnd.dll 0x19a0 'is' __getmbcp). A library name is dropped where the manifest
         # places a first-party function of a verified object and that name is not the function's own
@@ -267,6 +211,8 @@ def main(argv):
     cur = json.load(open(status_path)) if os.path.exists(status_path) else {}
     cur.update({k: v for k, v in status.items() if not a.module or k in a.module})
     json.dump(cur, open(status_path, 'w'), indent=1)
+    if not rc and not a.tu and not a.root:
+        ledgercheck.write_build(ROOT, 'drivers', {m:v for m,v in status.items() if not a.module or m in a.module})
     return rc
 
 

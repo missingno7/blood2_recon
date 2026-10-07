@@ -1,0 +1,1423 @@
+// NetMgr.cpp -- the network manager (slice), C:\proj\DE\NewNet\NetMgr.cpp.
+//
+// RECONSTRUCTED SOURCE -- Blood II reconstruction project, seed pass "managers"; NOT original source.
+// Original file: C:\proj\DE\NewNet\NetMgr.cpp (Shogo 2.2 debug server.dll path); Blood II 2.1
+//   Server.dll 0x1872a..0x1a0d0 (Client.exe has the same TU, /O2).
+// Seeds: AVP2-Reconstructed src/kernel/net/netmgr.cpp (LT2.2; primary: same function set and order
+//   for the driver/service/session part), Jupiter runtime/kernel/net/src/netmgr.cpp (a later rewrite;
+//   only these simple functions survive), Shogo Linux/Mac symbols (LT1 names, types and order).
+// Back-evolution: no fragment groups (LT1 keeps CQueuedPacket lists: DeletePacketList in Term); the
+//   "dplay2" driver; CNetMgr::Disconnect without RemoveConnFragments and with the LT1 message;
+//   IncSendCounter without the global send rate; NetDebugOut with vsprintf; RateTracker::Add only adds.
+// Ours: comments, the three driver factory names.
+
+#include <stdlib.h>
+#define __PACKET_ACCESSORS__       // OURS: LT1 CPacket typed inline accessors for selected packet callers
+#define __NETMGR_PACKET_ACCESSORS__ // OURS: NetMgr-only LT1 typed writes
+#define __NETMGR_DRIVER_CALLS__     // OURS: netmgr_lt1.h's network-implementation declarations (see there)
+#include "servermgr_lt1.h"
+
+extern int  g_CV_ShowThruput;               // Server.dll 0x4ee84 (A) name
+void DebugOut(char *pMsg, ...);             // serverde_impl.cpp (Server.dll 0x890b)
+extern int  g_CV_ConnTroubleCount2;         // Server.dll 0x47c3c (A) name (initialized 70)
+extern float g_CV_LatencySim;               // Server.dll 0x4ee60 (A) name
+extern int  g_CV_AllowTimeout;              // Server.dll 0x47c44 (A) name (initialized 1)
+extern int  g_CV_ShowConnStats;             // Server.dll 0x4ee54 (A) name
+extern int  g_DebugLevel;                   // Server.dll 0x4e920
+extern float g_CV_DropRate;                // Server.dll 0x4ee64 (A) name
+extern int  g_CV_SendBandwidth;             // Server.dll 0x4ee30 "SendBandwidth"
+
+// How long a connection waits before piggybacking an ack on an outgoing packet.
+float g_PiggybackAckTime = 0.125f;          // Server.dll 0x48c3c (A) name
+
+// How long a connection waits before sending an ack on its own.
+float g_AckSendTime = 1.0f / 3.0f;          // Server.dll 0x48c40 (A) name
+
+float g_OutOfOrderAckTime = 2.0f;           // Server.dll 0x48c44 (name ours) [STRICT HandleReceivedPacket: forces an ack]
+float g_MaxDropChance = 0.7f;               // Server.dll 0x48c48 (name ours) [STRICT ReallySendPacket]
+float g_PingFrameTimeScale = 0.75f;         // Server.dll 0x48c4c (name ours) [STRICT CheckUnguaranteedInternal]
+
+#define PACKETERR_FRAGMENTED    (1<<3)      // CPacket::m_ErrorFlags (A) names; values [STRICT ReallySendPacket]
+#define PACKETERR_GROUPED       (1<<4)
+
+// Just used for the timestamp in debug output (this is a global so when debugging
+// local games, the time frame is the same between client and server).
+Counter g_NMTimeCounter(CSTART_MILLI);
+
+
+
+// ------------------------------------------------------------------------ //
+// Helpers
+// ------------------------------------------------------------------------ //
+
+WORD GetWordCRC(DBYTE *pData, WORD dataLen)
+{
+	WORD crc, nWords, nBytes;
+
+	crc = 0;
+	nWords = dataLen >> 1;
+	nBytes = dataLen - (nWords << 1);
+
+	while(nWords--)
+	{
+		crc += *((WORD*)pData);
+		pData += 2;
+	}
+
+	while(nBytes--)
+	{
+		crc += *((char*)pData);
+		pData++;
+	}
+
+	return crc;
+}
+
+
+// Is this one of our group packets?
+BOOL IsGroupPacket(CPacket *pPacket)
+{
+	if((pPacket->m_Data[0] & 0x3F) == 1 && pPacket->m_Data[1] == 3)
+		return TRUE;
+
+	return FALSE;
+}
+
+
+// ------------------------------------------------------------------------ //
+// CBaseConn
+// ------------------------------------------------------------------------ //
+
+CBaseConn::CBaseConn()
+{
+	m_Unk_58 = 0;
+	m_Unk_54 = 0;
+	m_ConnFlags = 0;
+}
+
+
+CBaseConn::~CBaseConn()
+{
+	m_pDriver->m_pNetMgr->DeletePacketList(m_SentQueue);
+	m_pDriver->m_pNetMgr->DeletePacketList(m_SendQueue);
+	m_pDriver->m_pNetMgr->DeletePacketList(m_Unk4CQueue);
+
+	// Remove all queued packets.
+	GDeleteAndRemoveElementsOB(m_Latent, m_pDriver->m_pNetMgr->m_LatentPacketBank);
+
+	if(g_TransportDebug > 0)
+	{
+		dsi_PrintToConsole("Conn %p closing - total sent: %d, resent: %d, ratio: %.2f",
+			this, m_OutgoingFrame, m_nResent, (float)m_nResent / (float)m_OutgoingFrame);
+	}
+}
+
+
+BOOL CBaseConn::IsInTrouble()
+{
+	if(!(m_ConnFlags & CONNFLAG_LOCAL) && m_AckWait > 1.5f)
+	{
+		if(g_CV_ShowThruput > 0)
+			dsi_PrintToConsole("Ack timeout (%.3f)", m_AckWait);
+
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
+
+// ------------------------------------------------------------------------ //
+// CNetMgr
+// ------------------------------------------------------------------------ //
+
+CNetMgr::CNetMgr()
+{
+	m_pMainDriver = NULL;
+	m_FrameTime = 0.0f;
+	memset(&m_guidApp, 0, sizeof(m_guidApp));
+	m_Flags = 0;
+}
+
+
+CNetMgr::~CNetMgr()
+{
+	Term();
+}
+
+
+BOOL CNetMgr::Init(char *pPlayerName)
+{
+	m_nGPacketBytes = 0;
+	m_PlayerName[0] = 0;
+
+	m_LatentPacketBank.SetCacheSize(256);
+	m_nDroppedPackets = 0;
+	m_pCurPrefix = g_EmptyString;
+
+	strncpy(m_PlayerName, pPlayerName, sizeof(m_PlayerName));
+	m_fLastTime = time_GetTime();
+
+    SetAppGuid(NULL);
+    m_pMainDriver = NULL;
+
+	return TRUE;
+}
+
+
+void CNetMgr::Term()
+{
+	TermDrivers();
+
+	m_PlayerName[0] = 0;
+    m_pHandler = NULL;
+	m_nGPacketBytes = 0;
+
+    DeletePacketList(m_FreeQueuedPackets);
+}
+
+
+DRESULT CNetMgr::InitDrivers()
+{
+	TermDrivers();
+	AddDriver("dplay2");
+	AddDriver("internet");
+    return DE_OK;
+}
+
+
+void CNetMgr::TermDrivers()
+{
+    DDWORD prevSize;
+
+	while(m_Drivers.GetSize() > 0)
+	{
+		prevSize = m_Drivers.GetSize();
+		RemoveDriver(m_Drivers[0]);
+		if(prevSize == m_Drivers.GetSize())
+			break;
+	}
+}
+
+
+DRESULT CNetMgr::GetServiceList(NetService* &pListHead)
+{
+    DDWORD i;
+
+    pListHead = NULL;
+	for(i=0; i < m_Drivers; i++)
+	{
+		m_Drivers[i]->GetServiceList(pListHead);
+	}
+
+    return DE_OK;
+}
+
+
+DRESULT CNetMgr::FreeServiceList(NetService *pListHead)
+{
+	NetService *pCur, *pNext;
+
+	for(pCur=pListHead; pCur; pCur=pNext)
+	{
+		pNext = pCur->m_pNext;
+		delete pCur;
+	}
+    return DE_OK;
+}
+
+
+DRESULT CNetMgr::SelectService(HNETSERVICE hService)
+{
+	BaseService *pService;
+
+	pService = (BaseService*)hService;
+	if(m_Drivers.FindElement(pService->m_pDriver) == BAD_INDEX)
+	{
+		return LT_NOTINITIALIZED;
+	}
+	else
+	{
+        if(pService->m_pDriver->SelectService(pService) == DE_OK)
+		{
+			m_pMainDriver = pService->m_pDriver;
+            return DE_OK;
+		}
+		else
+		{
+            return DE_ERROR;
+		}
+	}
+}
+
+
+// 0x?? GetSessionList / FreeSessionList: not linked into Server.dll (Mac order has them here).
+
+
+DRESULT CNetMgr::GetSessionName(char *pName, DDWORD bufLen)
+{
+	if(!m_pMainDriver)
+	{
+		pName[0] = 0;
+		return LT_NOTINITIALIZED;
+	}
+	return m_pMainDriver->GetSessionName(pName, bufLen);
+}
+
+
+DRESULT CNetMgr::SetSessionName(const char *pName)
+{
+	if(!m_pMainDriver)
+	{
+		return LT_NOTINITIALIZED;
+	}
+	return m_pMainDriver->SetSessionName(pName);
+}
+
+
+DRESULT CNetMgr::GetLocalIpAddress(char *pAddress, DDWORD bufLen, unsigned short &hostPort)
+{
+	if(!m_pMainDriver)
+	{
+		pAddress[0] = 0;
+		return LT_NOTINITIALIZED;
+	}
+	return m_pMainDriver->GetLocalIpAddress(pAddress, bufLen, hostPort);
+}
+
+
+// 0x18941 (841) CNetMgr::Update, 0x18c8a (302) CNetMgr::BuildAckPacket -- not reconstructed yet.
+
+
+void CNetMgr::Update(char *pPrefix, float curTime, BOOL bAllowTimeout)
+{
+	DDWORD i;
+	float timeDelta;
+	CBaseConn *pConn;
+	GPOS pos;
+	LatentPacket *pLatent;
+	CPacketRef cPacket;
+
+	m_pCurPrefix = pPrefix;
+
+	timeDelta = curTime - m_fLastTime;
+	if(timeDelta < 0.001f)
+		timeDelta = 0.001f;
+	else if(timeDelta > 0.3f)
+		timeDelta = 0.3f;
+
+	m_fLastTime = curTime;
+	m_FrameTime = timeDelta;
+
+	cPacket = packet_Get();
+
+	for(i=0; i < m_Connections; i++)
+	{
+		pConn = m_Connections[i];
+
+		if(pConn->m_ConnFlags & CONNFLAG_FORCEDISCONNECT)
+		{
+			cPacket->ResetWrite();
+			cPacket->SetPacketID(1);
+			cPacket->WriteByte(1);
+			LagOrSend(cPacket, pConn, 0);
+			LagOrSend(cPacket, pConn, 0);
+			LagOrSend(cPacket, pConn, 0);
+			Disconnect(pConn, DISCONNECTREASON_FORCED);
+			i = (DDWORD)-1;
+			continue;
+		}
+
+		// Countdown the latent packets and ship them off.
+		for(pos=pConn->m_Latent.GetHeadPosition(); pos; )
+		{
+			pLatent = pConn->m_Latent.GetNext(pos);
+
+			pLatent->m_SendTimeCounter += timeDelta;
+			if(pLatent->m_SendTimeCounter >= g_CV_LatencySim)
+			{
+				ReallySendPacket(&pLatent->m_Packet, pConn);
+
+				pConn->m_Latent.RemoveAt(pLatent);
+				m_LatentPacketBank.Free(pLatent);
+			}
+		}
+
+		// Update timers and do guaranteed delivery stuff...
+		pConn->m_SendPPS.Update(timeDelta);
+		pConn->m_SendBPS.Update(timeDelta);
+		pConn->m_RecvPPS.Update(timeDelta);
+		pConn->m_RecvBPS.Update(timeDelta);
+
+		pConn->m_AckWait += timeDelta;
+		pConn->m_AckTimer += timeDelta;
+		pConn->m_PingTimer -= timeDelta;
+		pConn->m_RecvWait += timeDelta;
+
+		if(!(pConn->m_ConnFlags & CONNFLAG_LOCAL) && pConn->m_AckTimer > g_AckSendTime)
+		{
+			NetDebugOut2(pConn, 2, "Sending ack on packet %d.", pConn->m_AckFrame);
+
+			cPacket = packet_Get();
+			BuildAckPacket(pConn, cPacket);
+			LagOrSend(cPacket, pConn, 0);
+		}
+
+		if(bAllowTimeout && g_CV_AllowTimeout)
+		{
+			if(pConn->m_RecvWait > pConn->m_pDriver->m_Bandwidth)
+			{
+				--i;
+
+				if(g_DebugLevel > 0)
+					dsi_PrintToConsole("Connection dead (timed out).");
+
+				pConn->m_pDriver->Disconnect(pConn, DISCONNECTREASON_DEAD);
+			}
+		}
+		else
+		{
+			pConn->m_RecvWait = 0.0f;
+		}
+	}
+
+	// Output stats on stuff.
+	if(g_CV_ShowConnStats)
+	{
+		for(i=0; i < m_Connections; i++)
+		{
+			pConn = m_Connections[i];
+
+			NetDebugOut2(pConn, 0, "Conn %d Info - Ping: %.2f", i, pConn->m_Ping);
+
+			NetDebugOut2(pConn, 0, "Conn %d Recv - Wait: %.1f, Q Size: %d, PPS: %.1f, BPS: %.1f",
+				i, pConn->m_RecvWait, pConn->m_SentQueue.GetSize(), pConn->m_RecvPPS.GetRate(), pConn->m_RecvBPS.GetRate());
+
+			NetDebugOut2(pConn, 0, "Conn %d Send - Wait: %.1f, Q Size: %d, PPS: %.1f, BPS: %.1f",
+				i, pConn->m_SendWait, pConn->m_SendQueue.GetSize(), pConn->m_SendPPS.GetRate(), pConn->m_SendBPS.GetRate());
+		}
+	}
+
+	// Update the drivers.
+	for(i=0; i < m_Drivers; i++)
+		m_Drivers[i]->Update();
+}
+
+
+void CNetMgr::BuildAckPacket(CBaseConn *pConn, CPacket *pPacket)
+{
+	DDWORD nNaks, frame, i;
+	GPOS pos;
+	CQueuedPacket *pQueued;
+
+	pPacket->ResetWrite();
+	pPacket->SetPacketID(0x41);
+	pPacket->WriteType((DBYTE)0);
+
+	// Ask for a ping every few seconds.
+	if(pConn->m_PingTimer < 0.0f)
+	{
+		++pConn->m_PingID;
+		pConn->m_PingCounter.StartMS();
+		pConn->m_PingTimer = ((float)rand() / RAND_MAX) * 3.0f;
+
+		pPacket->WriteType((DBYTE)1);
+		pPacket->WriteType(pConn->m_PingID);
+	}
+	else
+	{
+		pPacket->WriteType((DBYTE)0);
+	}
+
+	// The last frame we got in order and the next one we'll send.
+	pPacket->WriteType(pConn->m_AckFrame ? pConn->m_AckFrame - 1 : (DDWORD)-1);
+	pPacket->WriteType(pConn->m_OutgoingFrame);
+
+	// NAK the frames missing between the ones we have.
+	nNaks = 0;
+	frame = pConn->m_AckFrame;
+	for(pos=pConn->m_SentQueue; pos; )
+	{
+		pQueued = pConn->m_SentQueue.GetNext(pos);
+
+		if(pos)
+		{
+			for(i=pQueued->m_FrameCode+1; i < ((CQueuedPacket*)pos)->m_FrameCode; i++)
+			{
+				frame = i;
+				pPacket->WriteType(i);
+				if(++nNaks >= 8)
+			break;
+		}
+	}
+
+		if(nNaks >= 8)
+			break;
+	}
+
+	if(nNaks < 8)
+	{
+		for(i=frame; i < pConn->m_HighestFrame; i++)
+		{
+			pPacket->WriteType(i);
+			if(++nNaks >= 8)
+			break;
+		}
+	}
+
+	pConn->m_AckTimer = 0.0f;
+}
+
+
+CBaseDriver* CNetMgr::AddDriver(char *pInfo)
+{
+    CBaseDriver *pDriver = NULL;
+
+	if(strcmp(pInfo, "local") == 0)
+	{
+		pDriver = ld_CreateDriver();
+	}
+	else if(strcmp(pInfo, "internet") == 0)
+	{
+        pDriver = tcp_CreateDriver();
+    }
+    else if(strcmp(pInfo, "dplay2") == 0)
+    {
+        pDriver = dp2_CreateDriver();
+	}
+
+	if(pDriver)
+	{
+		pDriver->m_pNetMgr = this;
+
+		if(!pDriver->Init())
+		{
+			delete pDriver;
+            return NULL;
+		}
+
+		m_Drivers.Append(pDriver);
+	}
+
+	return pDriver;
+}
+
+
+void CNetMgr::RemoveDriver(CBaseDriver *pDriver)
+{
+    DDWORD index = m_Drivers.FindElement(pDriver);
+
+	if(pDriver == m_pMainDriver)
+        m_pMainDriver = NULL;
+
+	delete pDriver;
+	m_Drivers.Remove(index);
+}
+
+
+void CNetMgr::Disconnect(CBaseConn *id, int reason)
+{
+	if(!id)
+	{
+		return;
+	}
+
+    NetDebugOut2(id, 1, "CNetMgr::Disconnect called.");
+	id->m_pDriver->Disconnect(id, reason);
+}
+
+
+// 0x18ed1 (94) CNetMgr::SendPacket -- not reconstructed yet.
+
+
+BOOL CNetMgr::SendPacket(CPacket *pPacket, CBaseConn *idSendTo, DDWORD packetFlags)
+{
+	DBYTE oldID;
+
+	if(!idSendTo)
+		return FALSE;
+
+	packetFlags &= (MESSAGE_GUARANTEED|0x40);
+
+	// Drop unguaranteed packets if the connection is backed up.
+	if(!((DBYTE)packetFlags & MESSAGE_GUARANTEED) && !(idSendTo->m_ConnFlags & CONNFLAG_LOCAL))
+	{
+		if(idSendTo->m_SentQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount2 ||
+			idSendTo->m_SendQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount2)
+		{
+			return TRUE;
+		}
+	}
+
+	idSendTo->m_SendWait = 0.0f;
+
+	oldID = pPacket->m_Data[0];
+	pPacket->m_Data[0] = (oldID & 0x3F) | (DBYTE)packetFlags;
+	return LagOrSend(pPacket, idSendTo, oldID);
+}
+
+
+void CNetMgr::StartGettingPackets()
+{
+	m_Flags |= NETMGR_GETTINGPACKETS;
+}
+
+
+void CNetMgr::EndGettingPackets()
+{
+	m_Flags &= ~NETMGR_GETTINGPACKETS;
+}
+
+
+BOOL CNetMgr::GetPacket(CPacket *pPacket)
+{
+	DDWORD i, headerLen;
+	CBaseDriver *pDriver;
+	CBaseConn *pConn;
+	CQueuedPacket *pQueued;
+	GPOS pos;
+	BOOL bRet;
+
+	// Check the drivers.
+	for(i=0; i < m_Drivers; i++)
+	{
+		pDriver = m_Drivers[i];
+
+		if(pDriver->GetPacket(pPacket))
+		{
+			IncRecvCounter((CBaseConn*)pPacket->m_pSender, pPacket->m_DataLen);
+
+			pPacket->m_ReadWritePos = 1;
+			if(HandleReceivedPacket(pPacket, (CBaseConn*)pPacket->m_pSender, TRUE))
+				return TRUE;
+
+			// Get the next packet from the same driver.
+			i--;
+		}
+	}
+
+	// Hand out the packets waiting on the connections.
+	for(i=0; i < m_Connections; i++)
+	{
+		pConn = m_Connections[i];
+
+		for(pos=pConn->m_Unk4CQueue; pos; )
+		{
+			pQueued = pConn->m_Unk4CQueue.GetNext(pos);
+
+			memcpy(pPacket->m_Data.GetArray(), pQueued->m_pData, pQueued->m_Unk_10);
+			pPacket->m_DataLen = (D_WORD)pQueued->m_Unk_10;
+			pPacket->m_ReadWritePos = 1;
+			pPacket->m_pSender = pConn;
+
+			bRet = HandleReceivedPacket(pPacket, pConn, FALSE);
+			pConn->m_Unk4CQueue.RemoveAt(pQueued);
+			AddPacketToFreeList(pQueued);
+
+			if(bRet)
+				return TRUE;
+		}
+
+		if(!(pConn->m_ConnFlags & CONNFLAG_LOCAL))
+		{
+			pQueued = FindFrameInList(pConn->m_SentQueue, pConn->m_AckFrame);
+			if(pQueued)
+			{
+			pPacket->m_pSender = pConn;
+
+				headerLen = 4;
+				if(pConn->m_ConnFlags & CONNFLAG_CRC)
+					headerLen = 6;
+
+				pPacket->m_DataLen = (D_WORD)(pQueued->m_Unk_10 - headerLen);
+				memcpy(pPacket->m_Data.GetArray(), pQueued->m_pData, pPacket->m_DataLen);
+
+				pConn->m_SentQueue.RemoveAt(pQueued);
+				AddPacketToFreeList(pQueued);
+				OnRecvGuaranteedPacket(pConn);
+
+				pPacket->m_ReadWritePos = 1;
+				if(!CheckGuaranteedInternal(pConn, pPacket))
+					return TRUE;
+			}
+		}
+	}
+
+	return FALSE;
+}
+
+
+void CNetMgr::ResendConnQueues(CBaseConn *pConn)
+{
+	GPOS pos;
+	CQueuedPacket *pPacket;
+
+	if(!pConn)
+		return;
+
+	for(pos=pConn->m_SendQueue; pos; )
+	{
+		pPacket = pConn->m_SendQueue.GetNext(pos);
+		pConn->m_pDriver->SendPacket(pPacket->m_pData, pPacket->m_Unk_10, pPacket->m_nBytes - pPacket->m_Unk_10, pConn);
+	}
+}
+
+
+BOOL CNetMgr::LagOrSend(CPacket *pPacket, CBaseConn *idSendTo, DBYTE oldPacketID)
+{
+	LatentPacket *pLatent;
+	BOOL bRet;
+
+	if(g_CV_LatencySim > 0.001f)
+	{
+		// Add it as a latent packet on this connection
+		pLatent = m_LatentPacketBank.Allocate();
+		pLatent->m_Packet.Init(pPacket->m_DataLen + 50, MAX_PACKET_LEN);
+		memcpy(pLatent->m_Packet.m_Data.GetArray(), pPacket->m_Data.GetArray(), pPacket->m_DataLen);
+		pLatent->m_Packet.m_DataLen = pPacket->m_DataLen;
+		pLatent->m_Packet.m_ReadWritePos = pPacket->m_ReadWritePos;
+		idSendTo->m_Latent.AddTail(pLatent);
+		pLatent->m_SendTimeCounter = 0.0f;
+
+		pPacket->m_Data[0] = oldPacketID;
+		return TRUE;
+	}
+
+	bRet = ReallySendPacket(pPacket, idSendTo);
+	if(bRet)
+	{
+		IncSendCounter(idSendTo, pPacket->m_DataLen);
+	}
+
+	pPacket->m_Data[0] = oldPacketID;
+	return bRet;
+}
+
+
+void CNetMgr::IncRecvCounter(CBaseConn *id, DDWORD packetLen)
+{
+	if(!id)
+		return;
+
+	id->m_RecvPPS.Add(1.0f);
+	id->m_RecvBPS.Add((float)packetLen);
+}
+
+
+void CNetMgr::IncSendCounter(CBaseConn *id, DDWORD packetLen)
+{
+	if(!id)
+		return;
+
+	id->m_SendPPS.Add(1.0f);
+	id->m_SendBPS.Add((float)packetLen);
+}
+
+
+void CNetMgr::OnRecvGuaranteedPacket(CBaseConn *id)
+{
+    if(!id)
+        return;
+
+    AddQueueToFreeList(id->m_SentQueue, id->m_AckFrame);
+    id->m_AckFrame++;
+}
+
+
+// 0x1921e (192) NewConnectionNotify, 0x192de (97) DisconnectNotify, 0x1933f (903) ReallySendPacket,
+//   0x196c6 (660) HandleReceivedPacket, 0x1995a (1050) CheckUnguaranteedInternal -- not yet.
+
+
+BOOL CNetMgr::NewConnectionNotify(CBaseConn *id)
+{
+	DebugOut("NewConnectionNotify\n");
+
+	if(m_pHandler)
+	{
+		// Init the connection.
+		id->m_HighestFrame = 0;
+		id->m_AckFrame = 0;
+		id->m_OutgoingFrame = 0;
+		id->m_SendWait = 0.0f;
+		id->m_RecvWait = 0.0f;
+		id->m_Unk_5C = 0;
+		id->m_PingTimer = 0.0f;
+		id->m_Ping = 0.0f;
+		id->m_AckWait = 0.0f;
+		id->m_AckTimer = 0.0f;
+		id->m_nResent = 0;
+
+		m_Connections.Append(id);
+
+		if(m_pHandler->NewConnectionNotify(id, id->m_ConnFlags & CONNFLAG_LOCAL))
+		{
+			return TRUE;
+		}
+		else
+		{
+			m_Connections.Remove(m_Connections.LastI());
+		}
+	}
+
+	return FALSE;
+}
+
+
+void CNetMgr::DisconnectNotify(CBaseConn *id)
+{
+	DWORD index = m_Connections.FindElement(id);
+
+	DebugOut("DisconnectNotify\n");
+
+	// Remove the connection.
+	if(index != BAD_INDEX)
+	{
+		if(m_pHandler)
+			m_pHandler->DisconnectNotify(id);
+
+		m_Connections.Remove(index);
+	}
+}
+
+
+// OURS (name): the caller's packet, restored when ReallySendPacket returns (a guaranteed packet gets its
+// frame number appended). A local object with an inline destructor: the image has the restore at every
+// return, scheduled into the preceding code [STRICT].
+class CPacketRestore
+{
+public:
+			CPacketRestore()
+	{
+				m_Pos = m_DataLen = 0;
+				m_pPacket = NULL;
+		}
+
+			~CPacketRestore()
+		{
+				if(m_pPacket)
+				{
+					m_pPacket->m_DataLen = (D_WORD)m_DataLen;
+					m_pPacket->m_ReadWritePos = (D_WORD)m_Pos;
+				}
+		}
+
+	CPacket	*m_pPacket;
+	DDWORD	m_DataLen, m_Pos;
+};
+
+
+BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
+{
+	CPacketRef cGroup, cAck;
+	CQueuedPacket *pQueued, *pCur;
+	GPOS pos;
+	DDWORD dataLen;
+	float rate, limit, dropChance;
+	CPacketRestore restore;
+
+	pQueued = NULL;
+
+	// Guaranteed packets get their frame number at the end.
+	if(pPacket->m_Data[0] & MESSAGE_GUARANTEED)
+	{
+		restore.m_pPacket = pPacket;
+		restore.m_DataLen = pPacket->m_DataLen;
+		restore.m_Pos = pPacket->m_ReadWritePos;
+		pPacket->WriteType(idSendTo->m_OutgoingFrame);
+	}
+
+	if(pPacket->m_ErrorFlags & (PACKETERR_READOVERFLOW|PACKETERR_WRITEOVERFLOW))
+	{
+		if(pPacket->m_ErrorFlags & PACKETERR_READOVERFLOW)
+			dsi_PrintToConsole("*** Packet read overflow, disconnecting ***");
+		else
+			dsi_PrintToConsole("*** Packet write overflow, disconnecting ***");
+
+		idSendTo->m_ConnFlags |= CONNFLAG_FORCEDISCONNECT;
+		pPacket->m_ErrorFlags &= ~(PACKETERR_READOVERFLOW|PACKETERR_WRITEOVERFLOW);
+		return FALSE;
+	}
+
+	if(pPacket->m_Data[0] & MESSAGE_GUARANTEED)
+	{
+		// Keep it until it's acked.
+		if(!(idSendTo->m_ConnFlags & CONNFLAG_LOCAL))
+		{
+			pQueued = GetFreeQueuedPacket(pPacket->m_DataLen);
+			memcpy(pQueued->m_pData, pPacket->m_Data.GetArray(), pPacket->m_DataLen);
+			pQueued->m_Unk_10 = pPacket->m_DataLen;
+			pQueued->m_FrameCode = idSendTo->m_OutgoingFrame;
+			idSendTo->m_SendQueue.AddTail(pQueued);
+		}
+
+		++idSendTo->m_OutgoingFrame;
+	}
+
+	if((pPacket->m_ErrorFlags & PACKETERR_FRAGMENTED) && pQueued)
+	{
+		pQueued->m_Unk_1C = TRUE;
+		return TRUE;
+	}
+
+	NetDebugOut2(idSendTo, 5, "Sent packet %d to connection %p (packet ID %d (%d), length %d).",
+		idSendTo->m_OutgoingFrame, idSendTo, pPacket->m_Data[0] & 0x3F, pPacket->m_Data[0], pPacket->m_DataLen);
+
+	// Throttle to the send bandwidth: drop unguaranteed packets, and guaranteed ones by chance.
+	if(g_CV_SendBandwidth)
+	{
+		rate = idSendTo->m_SendBPS.GetRate();
+		limit = (float)g_CV_SendBandwidth;
+		if(!(pPacket->m_Data[0] & 0x40) && rate > limit)
+		{
+			dropChance = (rate - limit) / limit;
+			if(dropChance < 0.0f)
+				dropChance = 0.0f;
+			else if(dropChance > g_MaxDropChance)
+				dropChance = g_MaxDropChance;
+
+			if(((float)rand() / RAND_MAX) < dropChance || !(pPacket->m_Data[0] & MESSAGE_GUARANTEED))
+				return FALSE;
+		}
+	}
+
+	// Send along any guaranteed packets waiting to go out.
+	if((pPacket->m_ErrorFlags & PACKETERR_GROUPED) && idSendTo->m_SendQueue.GetHeadPosition())
+	{
+		for(pos=idSendTo->m_SendQueue.GetHeadPosition(); pos; )
+		{
+			pCur = idSendTo->m_SendQueue.GetNext(pos);
+			if(!pCur->m_Unk_1C)
+				continue;
+
+			dataLen = pCur->m_Unk_10;
+			if((int)(dataLen + 4) < pPacket->NumBytesToWrite())
+			{
+				if(!IsGroupPacket(pPacket))
+				{
+					CreateGroupPacket(cGroup);
+					AddToGroup(cGroup, pPacket);
+					pPacket = cGroup;
+				}
+
+				AddToGroup2(pPacket, pCur->m_pData, pCur->m_Unk_10);
+			}
+			else
+			{
+				idSendTo->m_pDriver->SendPacket(pCur->m_pData, dataLen, pCur->m_nBytes - dataLen, idSendTo);
+				pCur->m_Unk_1C = FALSE;
+			}
+		}
+	}
+
+	// Piggyback an ack if it is time.
+	if(idSendTo->m_AckTimer > g_PiggybackAckTime && !(m_Flags & NETMGR_GETTINGPACKETS) &&
+		!(idSendTo->m_ConnFlags & CONNFLAG_LOCAL) && pPacket->NumBytesToWrite() >= 44)
+	{
+		NetDebugOut2(idSendTo, 2, "Piggybacking ack on packet %d.", idSendTo->m_AckFrame);
+
+		cAck = packet_Get();
+		BuildAckPacket(idSendTo, cAck);
+
+			if(IsGroupPacket(pPacket))
+			{
+			AddToGroup(pPacket, cAck);
+			}
+			else
+			{
+			CreateGroupPacket(cGroup);
+			AddToGroup(cGroup, pPacket);
+			AddToGroup(cGroup, cAck);
+				pPacket = cGroup;
+			}
+		}
+
+	return idSendTo->m_pDriver->SendPacket(pPacket->m_Data.GetArray(), pPacket->m_DataLen,
+			pPacket->m_Data.GetSize() - pPacket->m_DataLen, idSendTo);
+}
+
+
+BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bMaybeDrop)
+{
+	DDWORD frame;
+	D_WORD dataLen, trailer, crc;
+	CQueuedPacket *pQueued;
+
+	if(g_CV_DropRate > 0.0001f && bMaybeDrop)
+	{
+		if(pSender->m_ConnFlags & CONNFLAG_LOCAL)
+		{
+			dsi_PrintToConsole("Warning: using DropRate on local connection");
+			dsi_PrintToConsole("         MUST use ForceRemote in addition");
+		}
+
+		// Ok, maybe drop the packet.
+		if(((float)rand() / RAND_MAX) * 100.0f < g_CV_DropRate)
+		{
+			++m_nDroppedPackets;
+
+			frame = (DDWORD)-1;
+			if(pPacket->m_Data[0] & MESSAGE_GUARANTEED)
+				frame = *((DDWORD*)&pPacket->m_Data[pPacket->m_DataLen - 4]);
+
+			NetDebugOut2(pSender, 1, "Dropping packet %lu", frame);
+			return FALSE;
+		}
+	}
+
+	pSender->m_RecvWait = 0.0f;
+
+	if(pSender->m_ConnFlags & CONNFLAG_LOCAL)
+	{
+		++pSender->m_nPacketsReceived;
+		NetDebugOut2(pSender, 4, "Got packet %d from connection %p (packet ID %d, length %d).",
+			pSender->m_nPacketsReceived, pSender, pPacket->m_Data[0] & 0x3F, pPacket->m_DataLen);
+
+		if(CheckGuaranteedInternal(pSender, pPacket) || CheckUnguaranteedInternal(pSender, pPacket))
+			return FALSE;
+
+		if(pPacket->m_Data[0] & MESSAGE_GUARANTEED)
+			pPacket->m_DataLen -= 4;
+
+		return TRUE;
+	}
+
+	if(pSender->m_ConnFlags & CONNFLAG_CRC)
+	{
+		dataLen = pPacket->m_DataLen;
+		if(dataLen < 2)
+			return FALSE;
+
+		crc = *((D_WORD*)&pPacket->m_Data[dataLen - 2]);
+		if(crc != GetWordCRC(pPacket->m_Data.GetArray(), dataLen - 2))
+		{
+			NetDebugOut2(pSender, 1, "Bad CRC packet .. first byte %d.", (char)pPacket->m_Data[0]);
+			return FALSE;
+		}
+	}
+
+	if(CheckUnguaranteedInternal(pSender, pPacket))
+		return FALSE;
+
+	if(pPacket->m_Data[0] & MESSAGE_GUARANTEED)
+	{
+		trailer = 4;
+		if(pSender->m_ConnFlags & CONNFLAG_CRC)
+			trailer = 6;
+		if(pPacket->m_DataLen < trailer)
+			return FALSE;
+
+		frame = *((DDWORD*)&pPacket->m_Data[pPacket->m_DataLen - trailer]);
+		if(frame == pSender->m_AckFrame)
+		{
+			OnRecvGuaranteedPacket(pSender);
+		}
+		else if(frame < pSender->m_AckFrame)
+		{
+			return FALSE;
+		}
+		else if(frame > pSender->m_AckFrame)
+		{
+			if(!FindFrameInList(pSender->m_SentQueue, frame))
+			{
+				// Hold onto it until we get the frames before it.
+				pQueued = GetFreeQueuedPacket(pPacket->m_DataLen);
+				pQueued->m_Unk_10 = pPacket->m_DataLen;
+				memcpy(pQueued->m_pData, pPacket->m_Data.GetArray(), pPacket->m_DataLen);
+				pQueued->m_FrameCode = frame;
+				SortPacketIntoList(pSender->m_SentQueue, pQueued);
+			}
+
+			pSender->m_AckTimer += g_OutOfOrderAckTime;
+			return FALSE;
+		}
+
+		NetDebugOut2(pSender, 4, "Got packet %d from %p (packet ID %d (%d), length %d).",
+			pSender->m_AckFrame, pSender, pPacket->m_Data[0] & 0x3F, pPacket->m_Data[0], pPacket->m_DataLen);
+
+		if(CheckGuaranteedInternal(pSender, pPacket))
+			return FALSE;
+
+		trailer = 4;
+		if(pSender->m_ConnFlags & CONNFLAG_CRC)
+			trailer = 6;
+
+		if(pPacket->m_DataLen < trailer)
+			return FALSE;
+
+		pPacket->m_DataLen -= trailer;
+		++pSender->m_nPacketsReceived;
+		return TRUE;
+	}
+	else
+	{
+		NetDebugOut2(pSender, 4, "Got packet from %p (packet ID %d, length %d).",
+			pSender, pPacket->m_Data[0] & 0x3F, pPacket->m_DataLen);
+
+		trailer = 0;
+		if(pSender->m_ConnFlags & CONNFLAG_CRC)
+			trailer = 2;
+
+		if(pPacket->m_DataLen < trailer)
+			return FALSE;
+
+		pPacket->m_DataLen -= trailer;
+		++pSender->m_nPacketsReceived;
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
+
+// The NetMgr's own packets (packet ID 1): acks with resend requests, forced disconnects, ping replies
+// and packet groups. Returns TRUE if the packet was one of them.
+BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
+{
+	CPacketRef cPong, cResend;
+	DBYTE subType;
+	D_WORD pingID, groupLen;
+	DDWORD ackFrame, nRequested, i, frame;
+	DDWORD requested[16];
+	CQueuedPacket *pQueued;
+
+	if((pPacket->m_Data[0] & 0x3F) != 1)
+		return FALSE;
+
+	subType = pPacket->ReadType((DBYTE)0);
+	if(subType == 0)
+	{
+		// Ack.
+		id->m_AckWait = 0.0f;
+
+		// Ping request?
+		if(pPacket->ReadType((DBYTE)0))
+		{
+			pingID = pPacket->ReadType((D_WORD)0);
+
+			cPong = packet_Get();
+			cPong->ResetWrite();
+			cPong->SetPacketID(1);
+			cPong->WriteType((DBYTE)2);
+			cPong->WriteType(pingID);
+			SendPacket(cPong, id, 0);
+	}
+
+		ackFrame = pPacket->ReadType((DDWORD)0);
+		id->m_HighestFrame = pPacket->ReadType((DDWORD)0);
+
+		// The frames the other side is missing.
+		nRequested = 0;
+		while(pPacket->NumBytesToRead() >= sizeof(DDWORD))
+		{
+			requested[nRequested++] = pPacket->ReadType((DDWORD)0);
+			if(nRequested >= 8)
+				break;
+}
+
+		if(ackFrame != (DDWORD)-1)
+{
+			AddQueueToFreeList(id->m_SendQueue, ackFrame);
+			NetDebugOut2(id, 2, "Got an ack on frame %d", ackFrame);
+}
+
+		cResend = packet_Get();
+		cResend->SetPacketID(1);
+		cResend->WriteType((DBYTE)3);
+
+		for(i=0; i < nRequested; i++)
+{
+			frame = requested[i];
+
+			pQueued = FindFrameInList(id->m_SendQueue, frame);
+			if(pQueued)
+			{
+				// Only every other request is answered.
+				if(!(pQueued->m_Unk_14 & 1))
+				{
+					NetDebugOut2(id, 2, "Resending frame %d (%s)", frame, (i >= nRequested) ? "extra" : "requested");
+					++id->m_nResent;
+
+					if(cResend->NumBytesToWrite() <= (int)(pQueued->m_Unk_10 + 2))
+					{
+						id->m_pDriver->SendPacket(cResend->m_Data.GetArray(), cResend->m_DataLen, cResend->NumBytesToWrite(), id);
+						cResend->ResetWrite();
+						cResend->WriteType((DBYTE)3);
+}
+
+					if(cResend->NumBytesToWrite() >= (int)(pQueued->m_Unk_10 + 2))
+					{
+						cResend->WriteType((D_WORD)pQueued->m_Unk_10);
+						cResend->WriteRaw(pQueued->m_pData, (D_WORD)pQueued->m_Unk_10);
+					}
+					else
+					{
+						id->m_pDriver->SendPacket(pQueued->m_pData, pQueued->m_Unk_10, pQueued->m_nBytes - pQueued->m_Unk_10, id);
+					}
+				}
+
+				++pQueued->m_Unk_14;
+			}
+			else
+{
+				NetDebugOut(2, "Error in SUB_ACK: missing requested packet %d", frame);
+			}
+		}
+
+		if(cResend->NumBytesWritten() > 0)
+			id->m_pDriver->SendPacket(cResend->m_Data.GetArray(), cResend->m_DataLen, cResend->NumBytesToWrite(), id);
+	}
+	else if(subType == 1)
+	{
+		NetDebugOut2(id, 1, "Forced disconnect!");
+		id->m_pDriver->Disconnect(id, 4);
+	}
+	else if(subType == 2)
+	{
+		// Ping reply.
+		if(pPacket->ReadType((D_WORD)0) == id->m_PingID)
+		{
+			id->m_Ping = id->m_PingCounter.EndMS() / 1000.0f;
+			id->m_Ping -= m_FrameTime * g_PingFrameTimeScale;
+			if(id->m_Ping < 0.0f)
+				id->m_Ping = 0.0f;
+		}
+	}
+	else if(subType == 3)
+	{
+		// Packet group: unpack the subpackets into the ready queue.
+		while(pPacket->NumBytesToRead() >= sizeof(D_WORD))
+		{
+			groupLen = pPacket->ReadType((D_WORD)0);
+			if((int)groupLen <= pPacket->NumBytesToRead())
+			{
+				pQueued = GetFreeQueuedPacket(groupLen);
+				pPacket->ReadRaw(pQueued->m_pData, groupLen);
+				pQueued->m_Unk_10 = groupLen;
+				id->m_Unk4CQueue.AddTail(pQueued);
+			}
+			else
+			{
+				NetDebugOut(0, "Invalid PACKETGROUP subpacket length");
+			}
+		}
+	}
+	else
+	{
+		NetDebugOut2(id, 2, "Got an invalid internal packet!");
+	}
+
+	return TRUE;
+}
+
+
+BOOL CNetMgr::CheckGuaranteedInternal(CBaseConn *id, CPacket *pPacket)
+{
+	return FALSE;
+}
+
+
+void CNetMgr::AddQueueToFreeList(CGLinkedList<CQueuedPacket*> &list, DDWORD frame)
+{
+	GPOS pos;
+    CQueuedPacket *pPacket;
+
+    pos = list.GetHeadPosition();
+    while(pos)
+	{
+        pPacket = list.GetNext(pos);
+        if(pPacket->m_FrameCode > frame)
+			return;
+
+        list.RemoveAt(pPacket);
+        AddPacketToFreeList(pPacket);
+	}
+}
+
+
+void CNetMgr::SortPacketIntoList(CGLinkedList<CQueuedPacket*> &list, CQueuedPacket *pPacket)
+{
+	GPOS pos;
+    CQueuedPacket *pCur;
+
+    pos = list.GetHeadPosition();
+    while(pos)
+	{
+        pCur = list.GetNext(pos);
+        if(pPacket->m_FrameCode < pCur->m_FrameCode)
+		{
+            list.InsertBefore(pCur, pPacket);
+            return;
+	}
+}
+
+    list.AddTail(pPacket);
+}
+
+
+void CNetMgr::AddPacketToFreeList(CQueuedPacket *pPacket)
+{
+	GPOS pos;
+    CQueuedPacket *pCur, *pPrev;
+
+    pPacket->m_Unk_10 = 0;
+
+    pPrev = NULL;
+    pos = m_FreeQueuedPackets.GetHeadPosition();
+    while(pos)
+	{
+        pCur = m_FreeQueuedPackets.GetNext(pos);
+        if(pPacket->m_nBytes <= pCur->m_nBytes)
+			break;
+
+        pPrev = pCur;
+	}
+
+    if(pPrev)
+        m_FreeQueuedPackets.InsertAfter(pPrev, pPacket);
+	else
+        m_FreeQueuedPackets.AddTail(pPacket);
+}
+
+
+CQueuedPacket* CNetMgr::FindFrameInList(CGLinkedList<CQueuedPacket*> &list, DDWORD frame)
+		{
+	GPOS pos;
+    CQueuedPacket *pCur;
+
+    pos = list.GetHeadPosition();
+    while(pos)
+	{
+        pCur = list.GetNext(pos);
+        if(pCur->m_FrameCode == frame)
+            return pCur;
+        else if(pCur->m_FrameCode > frame)
+            return NULL;
+	}
+
+    return NULL;
+}
+
+
+// 0x19eaa (115) GetFreeQueuedPacket -- not reconstructed yet.
+
+
+CQueuedPacket* CNetMgr::GetFreeQueuedPacket(DDWORD size)
+{
+	GPOS pos;
+	CQueuedPacket *pPacket;
+
+	size += sizeof(WORD);	// OURS (comment): room for the packet CRC word (GetWordCRC)
+
+	for(pos=m_FreeQueuedPackets; pos; )
+	{
+		pPacket = m_FreeQueuedPackets.GetNext(pos);
+		if(pPacket->m_nBytes >= (int)size)
+		{
+			m_FreeQueuedPackets.RemoveAt(pPacket);
+			pPacket->m_Unk_14 = 0;
+			pPacket->m_Unk_1C = 0;
+			return pPacket;
+		}
+	}
+
+	pPacket = new CQueuedPacket;
+	memset(pPacket, 0, sizeof(CQueuedPacket));
+	pPacket->m_pData = new BYTE[size];
+	pPacket->m_nBytes = size;
+	m_nGPacketBytes += size;
+	return pPacket;
+}
+
+
+void CNetMgr::DeletePacketList(CGLinkedList<CQueuedPacket*> &list)
+{
+	GPOS pos;
+    CQueuedPacket *pPacket;
+
+    pos = list.GetHeadPosition();
+    while(pos)
+	{
+        pPacket = list.GetNext(pos);
+        if(pPacket->m_pData)
+		{
+            delete pPacket->m_pData;
+            m_nGPacketBytes -= pPacket->m_nBytes;
+	}
+
+        delete pPacket;
+    }
+
+    list.RemoveAll();
+}
+
+
+// 0x19f74 (60) CreateGroupPacket, 0x19fb0 (24) AddToGroup, 0x19fc8 (32) AddToGroup2 -- not yet.
+
+
+void CNetMgr::CreateGroupPacket(CPacketRef &pPacket)
+{
+	pPacket = packet_Get();
+	pPacket->SetPacketID(1);
+	pPacket->WriteType((DBYTE)3);
+}
+
+
+void CNetMgr::AddToGroup(CPacket *pGroup, CPacket *pPacket)
+{
+	AddToGroup2(pGroup, pPacket->GetData(), pPacket->m_DataLen);
+}
+
+
+void CNetMgr::AddToGroup2(CPacket *pGroup, void *pData, int dataLen)
+{
+	pGroup->WriteType((D_WORD)dataLen);
+	pGroup->WriteRaw(pData, (D_WORD)dataLen);
+}
+
+
+void CNetMgr::SetAppGuid(DGUID *pAppGuid)
+{
+	if(pAppGuid)
+	{
+		memcpy(&m_guidApp, pAppGuid, sizeof(m_guidApp));
+	}
+	else
+	{
+		memset(&m_guidApp, 0, sizeof(m_guidApp));
+	}
+}
+
+
+void CNetMgr::NetDebugOut(int debugLevel, char *pMsg, ...)
+{
+	char msg[500];
+	va_list marker;
+
+	if(debugLevel > g_TransportDebug)
+		return;
+
+	va_start(marker, pMsg);
+    vsprintf(msg, pMsg, marker);
+	va_end(marker);
+
+    dsi_PrintToConsole("(%d) %s%s", g_NMTimeCounter.CountMS(), m_pCurPrefix, msg);
+}
+
+
+void CNetMgr::NetDebugOut2(CBaseConn *pConn, int debugLevel, char *pMsg, ...)
+{
+	char msg[500];
+	va_list marker;
+
+	if(debugLevel > g_TransportDebug)
+		return;
+
+	if(!g_bLocalDebug && ((pConn->m_ConnFlags & CONNFLAG_LOCAL) != 0))
+		return;
+
+	va_start(marker, pMsg);
+    vsprintf(msg, pMsg, marker);
+	va_end(marker);
+
+    dsi_PrintToConsole("(%d) %s%s", g_NMTimeCounter.CountMS(), m_pCurPrefix, msg);
+}

@@ -50,44 +50,17 @@ def source_lines(path):
 
 
 def translation_sources():
-    """Map compiler object names to TU sources, reconstructing seeded sources in memory only."""
-    manifest = json.load(open(os.path.join(ROOT, 'recon', 'engine', 'manifest.json'), encoding='utf-8'))
+    """Map compiler objects directly to ordinary reconstructed TU text."""
+    import suites
     result = {}
-    for tu in manifest['translation_units']:
+    for tu in suites.manifest('engine')['translation_units']:
+        obj = suites.object_name(tu).lower()
         source = tu['source']
-        obj = os.path.splitext(os.path.basename(source))[0].lower() + '.obj'
         if obj in result:
             result[obj] = None
             continue
-        if not tu.get('seeded'):
-            p = source if os.path.isabs(source) else os.path.join(ROOT, source.replace('/', os.sep))
-            result[obj] = (source, source_lines(p) if os.path.isfile(p) else None)
-            continue
-        unit_dir = os.path.join(ROOT, 'recon', 'seeded', tu['seeded'])
-        try:
-            meta = json.load(open(os.path.join(unit_dir, 'seed.json'), encoding='utf-8'))
-            edits = json.load(open(os.path.join(unit_dir, 'edits.json'), encoding='utf-8'))
-            info = meta.get('files', {}).get(source, {})
-            ops = edits.get(source, [])
-            if not info.get('base'):
-                lines = source_lines(os.path.join(unit_dir, 'own', source))
-            else:
-                repo = os.path.join(ROOT, meta['base_repo'].replace('/', os.sep))
-                primary = source_lines(os.path.join(repo, info['base'].replace('/', os.sep)))
-                extras = {p: source_lines(os.path.join(repo, p.replace('/', os.sep)))
-                          for p in info.get('extra_bases', {})}
-                lines = []
-                for op in ops:
-                    if op[0] == 'copy':
-                        src = primary if len(op) == 3 else extras[op[3]]
-                        lines.extend(src[op[1]:op[2]])
-                    elif op[0] == 'text':
-                        lines.extend(op[1])
-                    else:
-                        raise ValueError('unknown seeded edit operation')
-            result[obj] = (source, lines)
-        except (OSError, ValueError, KeyError, TypeError):
-            result[obj] = (source, None)
+        path = os.path.join(ROOT, source)
+        result[obj] = (source, source_lines(path) if os.path.isfile(path) else None)
     return result
 
 

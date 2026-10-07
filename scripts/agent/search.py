@@ -1,31 +1,4 @@
-"""Isolated scratch experiments on one engine function, with content-addressed per-function history.
-
-Usage:
-  python scripts/agent/search.py FUNC CAND [CAND ...] [--patch] [--tu TU] [--meta round.json]
-                                 [--insight TEXT] [--rva MODULE=0xRVA ...] [--keep] [--pin-rev REV]
-
-CAND: a file holding ONE braced function body (no signature; overlaid on FUNC's definition in the owning
-TU text or a private header), or with --patch a compact JSON replacement patch for the owning TU:
-  {"tu": "managers:S_Net.cpp",
-   "edits": [{"file": "build/seeded/managers/S_Net.cpp", "base_sha256": "<sha of current text>",
-              "old": "exact text, occurring once", "new": "replacement"}]}
-'file' is the scratch-relative text path printed by context.py (tu_text / private_files); only the TU's
-own text and headers included by no other TU may be edited. A directory CAND expands to its *.cpp
-(bodies) or *.json (patches).
-
-Every variant: a private scratch tree (recon/engine copy, seeded units materialized from recon/seeded,
-include dirs), the candidate applied there, build_engine.py run for each module the TU belongs to (only
-the owning TU recompiles; other objects come from the content-keyed object cache) and full-module
-engverify verification. Reported per module: strict status of FUNC, differing bytes / first difference /
-islands against the expected RVA, deltaclass class, peer gains/losses (module-wide strict set vs the
-canonical baseline). Canonical files are never written; the search refuses if canonical inputs change
-while it runs. One lock per function; other functions can be searched concurrently.
-
---meta JSON: {"round", "parent", "family", "description", "prediction", "falsifier"} for the round.
---insight: new reasoning evidence even when outputs repeat (marks the round productive).
---rva MODULE=0xRVA: add/override FUNC's expected RVA in the scratch manifest (promote.py --rva publishes it).
-History: experiments/functions/<slug>.jsonl (+ bodies/, patches/, environments/), git-ignored.
-"""
+"""Private ordinary-source or function-body experiments; compact tracked history; whole-module verification. Use --suite engine|renderer|drivers."""
 import argparse, json, os, sys
 from pathlib import Path
 
@@ -41,6 +14,8 @@ def parse_rvas(items, fn):
         mod, _, rv = it.partition('=')
         if mod not in fn['modules']:
             raise ValueError('--rva module %s: the TU is not compiled into it' % mod)
+        if mod not in A.manifest()['modules']:
+            raise ValueError('--rva %s belongs to another suite; select that suite for location publication' % mod)
         out[mod] = int(rv, 16)
     return out
 
@@ -61,9 +36,13 @@ def candidate_tree(root, man, tu, sym, path, patch):
         files = A.apply_patch(root, man, tu, p)
         data, kind = Path(path).read_bytes(), 'tu_patch'
     else:
-        body = A.fragment(path)
-        files = A.overlay_body(root, man, tu, sym, body)
-        data, kind = body.encode('latin-1'), 'body'
+        data = Path(path).read_bytes()
+        if A.sanitized(data.decode('latin-1')).strip().startswith('{'):
+            body = A.fragment(path)
+            files = A.overlay_body(root, man, tu, sym, body)
+            data, kind = body.encode('latin-1'), 'body'
+        else:
+            files, kind = {A.tu_text_path(tu): data}, 'source'
     files = {rel: b for rel, b in files.items() if (Path(root) / rel).read_bytes() != b}   # no-op edits dropped
     for rel, b in files.items():
         (Path(root) / rel).write_bytes(b)
@@ -76,6 +55,11 @@ def respond(build, base, fn, man, sym, scratch_man):
     out = {}
     for mod in fn['modules']:
         exp = next(x for x in scratch_man['translation_units'] if A.tu_key(x) == A.tu_key(tu)).get('functions', {}).get(mod, {}).get(sym)
+        if mod not in man['modules']:
+            peer_suite=next(s for s in A.suites.SUITES if mod in A.suites.manifest(s)['modules'])
+            image=A.suites.manifest(peer_suite)['modules'][mod]['image']
+        else:
+            image=man['modules'][mod]['image']
         row = E.result_row(build['status'], mod, fn['obj'], sym)
         brow = E.result_row(base['status'], mod, fn['obj'], sym)
         rva = int(exp, 16) if exp else (int(row['rva'], 16) if row and row.get('rva') else None)
@@ -83,7 +67,7 @@ def respond(build, base, fn, man, sym, scratch_man):
              'expected_rva': exp, 'problems': (row or {}).get('problems', [])[:6]}
         objpath = build['objects'].get(mod, {}).get(fn['obj'])
         if objpath and rva is not None:
-            m.update(S.compare(mod, str(A.ROOT / man['modules'][mod]['image']), objpath, sym, rva))
+            m.update(S.compare(mod, A.suites.input_path(image), objpath, sym, rva))
         gains, losses = S.peer_delta(base['status'], build['status'], mod)
         me = '%s!%s' % (fn['obj'], sym)
         m['peer_gains'] = [g for g in gains if g != me]
@@ -211,7 +195,9 @@ def main(argv):
     ap.add_argument('--rva', action='append')
     ap.add_argument('--keep', action='store_true', help='keep the scratch trees (paths in the history record)')
     ap.add_argument('--pin-rev', help='use build_engine.py/engverify.py as committed at this git revision')
+    ap.add_argument('--suite', choices=A.suites.SUITES, default='engine')
     a = ap.parse_args(argv)
+    A.configure(a.suite)
     paths = []
     for p in a.candidates:
         paths.extend(sorted(p.glob('*.json' if a.patch else '*.cpp')) if p.is_dir() else [p])

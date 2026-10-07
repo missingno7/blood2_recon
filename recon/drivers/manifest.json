@@ -22,13 +22,15 @@
   "stdlith": {
    "cflags": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
    "include_dirs": [
-    "build/src/b2_21/Misc"
+    "recon/libs/misc/game",
+    "recon/libs/misc/common"
    ],
    "evidence": "StdLith (C:\\proj\\StdLith) as linked into the engine (recon/engine manifest, seeded unit stdlith)"
   },
   "lith": {
    "cflags": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
-   "evidence": "Lith library (baselist, dprintf) as linked into the engine (seeded unit rezmgr)"
+   "evidence": "Lith library (baselist, dprintf) as linked into the engine (seeded unit rezmgr)",
+   "include_dirs": []
   },
   "dsndmgr": {
    "cflags": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS",
@@ -52,7 +54,8 @@
   "softsound": {
    "cflags": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS",
    "include_dirs": [
-    "build/src/b2_21/Misc",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
     "build/src/b2_21/AppHeaders",
     "build/engine_evidence/os_ltdev/image/appheaders",
     "recon/drivers/DSndMgr"
@@ -74,8 +77,7 @@
  },
  "translation_units": [
   {
-   "source": "struct_bank.cpp",
-   "seeded": "stdlith",
+   "source": "recon/libs/stdlith/struct_bank.cpp",
    "lib": "stdlith",
    "original": "D:\\proj\\StdLith\\struct_bank.cpp (debug SoftSnd __FILE__)",
    "modules": [
@@ -95,11 +97,13 @@
      "?sb_FreeAll@@YAXPAUStructBank_t@@@Z",
      "?sb_IsObjectAllocated@@YAHPAUStructBank_t@@PAX@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/stdlith"
+   ]
   },
   {
-   "source": "baselist.cpp",
-   "seeded": "rezmgr",
+   "source": "recon/libs/rezmgr/baselist.cpp",
    "lib": "lith",
    "original": "D:\\proj\\Shared\\BASELIST.CPP (debug SoftSnd __FILE__)",
    "modules": [
@@ -117,11 +121,13 @@
      "?InsertAfter@CBaseList@@QAEXPAVCBaseListItem@@0@Z",
      "?InsertBefore@CBaseList@@QAEXPAVCBaseListItem@@0@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr"
+   ]
   },
   {
-   "source": "dprintf.cpp",
-   "seeded": "rezmgr",
+   "source": "recon/libs/rezmgr/dprintf.cpp",
    "lib": "lith",
    "original": "Lith dprintf.cpp",
    "modules": [
@@ -155,15 +161,15 @@
      "?dclrscr@@YAXXZ",
      "?dclrscr@@YAXI@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr"
+   ]
   },
   {
    "source": "recon/drivers/DSndMgr/DSNDMGR.CPP",
    "original": "C:\\proj\\DSndMgr\\DSNDMGR.CPP",
    "lib": "dsndmgr",
-   "seeded_includes": [
-    "rezmgr"
-   ],
    "modules": [
     "softsnd.dll"
    ],
@@ -259,15 +265,15 @@
      "?GetPrimaryBuffer@CDirectSoundMgr@@QAEPAUIDirectSoundBuffer@@XZ",
      "??_7CDirectSoundMgrVolumeFade@@6B@"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr"
+   ]
   },
   {
    "source": "recon/drivers/DSndMgr/DSMStrmThread.cpp",
    "original": "D:\\proj\\DSndMgr\\DSMStrmThread.cpp",
    "lib": "dsndmgr",
-   "seeded_includes": [
-    "rezmgr"
-   ],
    "modules": [
     "softsnd.dll"
    ],
@@ -285,15 +291,15 @@
      "?Term@CDirectSoundMgrStreamThread@@QAEXH@Z": "0x103d0",
      "?StreamThreadProc@@YGKPAX@Z": "0x10430"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr"
+   ]
   },
   {
    "source": "recon/drivers/DSndMgr/DSMStrm.cpp",
    "original": "D:\\proj\\DSndMgr\\DSMStrm.cpp",
    "lib": "dsndmgr",
-   "seeded_includes": [
-    "rezmgr"
-   ],
    "modules": [
     "softsnd.dll"
    ],
@@ -311,15 +317,15 @@
      "?FillBuffer@CDirectSoundMgrStream@@QAEHKK@Z": "0x10700",
      "?Start@CDirectSoundMgrStream@@QAEHK@Z": "0x108a0"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr"
+   ]
   },
   {
    "source": "recon/drivers/DSndMgr/dsnderr.cpp",
    "original": "D:\\proj\\DSndMgr\\dsnderr.cpp",
    "lib": "dsndmgr",
-   "seeded_includes": [
-    "rezmgr"
-   ],
    "modules": [
     "softsnd.dll"
    ],
@@ -332,15 +338,15 @@
     "softsnd.dll": [
      "?DSoundMgrSetErrorOutput@@YAXHHHH@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr"
+   ]
   },
   {
    "source": "recon/drivers/DE/Build/SoftSound/softsound.cpp",
    "original": "D:\\proj\\DE\\Build\\SoftSound\\softsound.cpp (debug SoftSnd.dll __FILE__; release built from \\proj\\DE\\Build\\SoftSound)",
    "lib": "softsound",
-   "seeded_includes": [
-    "rezmgr"
-   ],
    "modules": [
     "softsnd.dll"
    ],
@@ -386,15 +392,15 @@
      "??0CSoundStream@@QAE@XZ": "0x1a20",
      "??1CSoundStream@@QAE@XZ": "0x1a40"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr"
+   ]
   },
   {
    "source": "recon/drivers/DE/Build/SoftSound/sound.cpp",
    "original": "D:\\proj\\DE\\Build\\SoftSound\\sound.cpp (debug SoftSnd.dll __FILE__; release built from \\proj\\DE\\Build\\SoftSound)",
    "lib": "softsound",
-   "seeded_includes": [
-    "rezmgr"
-   ],
    "modules": [
     "softsnd.dll"
    ],
@@ -418,15 +424,15 @@
      "?si_Update3D@@YAXPAUSoundInstance@@PAUSListener@@K@Z": "0x27b0",
      "?si_CalcStreamBufSize@@YAKKK@Z": "0x2fa0"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr"
+   ]
   },
   {
    "source": "recon/drivers/DE/Build/SoftSound/soundbuffer.cpp",
    "original": "D:\\proj\\DE\\Build\\SoftSound\\soundbuffer.cpp (debug SoftSnd.dll __FILE__; release built from \\proj\\DE\\Build\\SoftSound)",
    "lib": "softsound",
-   "seeded_includes": [
-    "rezmgr"
-   ],
    "modules": [
     "softsnd.dll"
    ],
@@ -436,15 +442,15 @@
      "?ReadLooped@CSoundStream@@QAEXPAXKPAK@Z": "0x3050",
      "?ReadData@CSoundStream@@UAEHPAXKPAK0K1@Z": "0x30b0"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr"
+   ]
   },
   {
    "source": "recon/drivers/DE/Build/SoftSound/voicemgr.cpp",
    "original": "D:\\proj\\DE\\Build\\SoftSound\\voicemgr.cpp (debug SoftSnd.dll __FILE__; release built from \\proj\\DE\\Build\\SoftSound)",
    "lib": "softsound",
-   "seeded_includes": [
-    "rezmgr"
-   ],
    "modules": [
     "softsnd.dll"
    ],
@@ -470,7 +476,10 @@
     "softsnd.dll": [
      "??_ECVoiceSlot@@QAEPAXI@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr"
+   ]
   }
  ]
 }

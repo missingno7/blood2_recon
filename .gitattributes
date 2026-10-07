@@ -2,3 +2,9 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 *.patch -text
+# Historical TU bytes and pinned source hashes must survive checkout unchanged.
+recon/**/*.cpp -text
+recon/**/*.c -text
+recon/**/*.h -text
+recon/**/*.hpp -text
+recon/**/*.inl -text

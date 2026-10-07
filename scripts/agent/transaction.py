@@ -1,20 +1,12 @@
-"""Atomic multi-file publication with a durable rollback journal; fail-closed readers; --recover.
-
-Ported from icytower_rerecon tools/transaction.py. A promotion publishes several files at once (a plain
-TU source or a seeded unit's seed.json/edits.json/own files, optionally the manifest, and the generated
-status file). Before the first write a journal holding every file's before/after bytes is written
-durably; any failure rolls all files back; a crashed process leaves the journal, which every reader
-(context/search/promote) refuses until `promote.py --recover` rolls it back. Rollback refuses to
-overwrite a file whose current bytes are neither the before nor the after version (a concurrent edit is
-preserved for manual resolution).
-"""
+"""Journaled ordinary-source and ledger publication; fail-closed readers and concurrent-edit-safe recovery."""
 import base64, ctypes, json, os
 from pathlib import Path
 
 import agentlib as A
 
-ALLOWED_PREFIXES = ('recon/engine/', 'recon/seeded/')
-ALLOWED_FILES = ('analysis/engine_recon_status.json',)
+ALLOWED_PREFIXES = ('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/libs/')
+ALLOWED_FILES = ('recon/strict_ledger.json', 'analysis/engine_recon_status.json',
+                 'analysis/renderer_recon_status.json', 'analysis/drivers_recon_status.json')
 
 
 def safe(root, rel):

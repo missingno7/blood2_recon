@@ -1,3 +1,5 @@
+> Historical pass report. One-off helpers cited below were retired by the private workflow migration; recover them from commit 369fe26 for historical pass reproduction. Current builds and experiments use [WORKFLOW.md](WORKFLOW.md).
+
 # Sudden Attack "Johnson" engine tree: catalogue and differential mining
 
 Survey date: 2026-10-06. Evidence only (see section 1, provenance). No text of this tree is stored in the repository: this

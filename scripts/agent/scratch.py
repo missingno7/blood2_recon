@@ -1,21 +1,4 @@
-"""Private scratch engine trees and builds; canonical files are never touched.
-
-A scratch tree is a temporary root under build/agent/tmp/ holding a private copy of everything the
-engine build reads: recon/engine (sources + manifest), every seeded unit the manifest uses,
-materialized from recon/seeded (or from a candidate's re-derived unit) into build/seeded/<unit>, and
-the external include directories (AppHeaders, shipping Misc). The oracle images stay where they are
-(read-only; the scratch manifest names them by absolute path).
-
-The build itself is scripts/build_engine.py, unmodified, run in a worker process whose build_engine.ROOT
-points at the scratch root (--keep-seeded: compile the scratch's materialized units as they are). Its
-subprocess module is replaced by a guard that only lets cl.exe run; with an object cache, a cl call whose
-command line, compiled file and every non-TU file of the tree (headers) are unchanged reuses the object
-of an earlier identical compile. Each TU source is compiled from its own directory by base name, so its
-object does not depend on where the tree lives (verified by test_agent_tools.py: scratch objects equal
-canonical-tree objects modulo the COFF timestamp). Promotion builds never use the cache.
-
-Usage (worker, internal): python scripts/agent/scratch.py --worker ROOT OUT.json [--cache DIR] [--module M]
-"""
+"""Private copies of ordinary sources; guarded historical compilation and whole-module verification."""
 import argparse, contextlib, io, json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
@@ -23,48 +6,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import agentlib as A
 
 
-# ------------------------------------------------------------------------------------------------
-# seeded units
-
-def materialize_unit(unit, dst, src=None):
-    """materialize_seeded.materialize() into DST from unit directory SRC (default recon/seeded/<unit>);
-    every base file and every result is hash-checked."""
-    import materialize_seeded as ms
-    src = Path(src or (A.SEEDED / unit))
-    meta = json.loads((src / 'seed.json').read_text())
-    base_repo = A.ROOT / meta['base_repo']
-    edits = json.loads((src / 'edits.json').read_text(encoding='latin-1'))
-    dst = Path(dst)
-    dst.mkdir(parents=True, exist_ok=True)
-    for f, info in meta['files'].items():
-        if not info['base']:
-            shutil.copyfile(src / 'own' / f, dst / f)
-            continue
-        bp = base_repo / info['base']
-        if ms.sha(str(bp)) != info['base_sha256']:
-            raise RuntimeError('seed base file changed: %s' % bp)
-        ex = {}
-        for ep, h in info.get('extra_bases', {}).items():
-            if ms.sha(str(base_repo / ep)) != h:
-                raise RuntimeError('seed base file changed: %s' % (base_repo / ep))
-            ex[ep] = ms.lines(str(base_repo / ep))
-        out = ms.apply_ops(ms.lines(str(bp)), edits[f], ex)
-        with open(dst / f, 'w', encoding='latin-1', newline='') as g:
-            g.writelines(out)
-    bad = [f for f, info in meta['files'].items() if A.sha((dst / f).read_bytes()) != info['sha256']]
-    if bad:
-        raise RuntimeError('materialized %s differs from its recorded sha256: %s' % (unit, bad))
-    return dst
-
-
-# ------------------------------------------------------------------------------------------------
-# scratch trees
-
 @contextlib.contextmanager
-def tree(overrides=None, seeded_dirs=None, man=None, keep=False, label='scratch'):
+def tree(overrides=None, man=None, keep=False, label='scratch'):
     """Yield a populated scratch root. overrides: {scratch-relative path: bytes} applied last;
-    seeded_dirs: {unit: directory holding seed.json/edits.json/own} replacing recon/seeded/<unit>;
-    man: manifest dict replacing the canonical one."""
+    man: manifest dict replacing the selected suite's canonical manifests."""
     A.TMP.mkdir(parents=True, exist_ok=True)
     # Every scratch root has the same path length: VC5's symbol-table order (not its code) depends on the
     # length of the include paths it probes (recon/engine/LOG.md; observed: vtable relocation symbol
@@ -73,25 +18,26 @@ def tree(overrides=None, seeded_dirs=None, man=None, keep=False, label='scratch'
     root = Path(folder)
     try:
         (root / '.label').write_text(label)
-        populate(root, overrides, seeded_dirs, man)
+        populate(root, overrides, man)
         yield root
     finally:
         if not keep:
             shutil.rmtree(folder, ignore_errors=True)
 
 
-def populate(root, overrides=None, seeded_dirs=None, man=None):
+def populate(root, overrides=None, man=None):
     root = Path(root)
-    # copies only: no links/junctions to canonical files (a scratch edit can never reach them)
-    shutil.copytree(A.ROOT / 'recon' / 'engine', root / 'recon' / 'engine')
-    man = json.loads(json.dumps(man)) if man is not None else A.manifest()
-    for unit in A.seeded_units(man):
-        materialize_unit(unit, root / 'build' / 'seeded' / unit, (seeded_dirs or {}).get(unit))
-    for d in A.external_include_dirs(man):
-        shutil.copytree(A.ROOT / d, root / d)
-    for cfg in man['modules'].values():
-        cfg['image'] = str((A.ROOT / cfg['image']).resolve())
-    (root / 'recon' / 'engine' / 'manifest.json').write_text(json.dumps(man, indent=1), encoding='utf-8')
+    shutil.copytree(A.ROOT / 'recon', root / 'recon', ignore=shutil.ignore_patterns('experiments'))
+    # The selected suite can override its manifest (e.g. an evidence-supported RVA).
+    if man is not None:
+        for p in (root / 'recon' / A.SUITE).glob('manifest*.json'): p.unlink()
+        (root / 'recon' / A.SUITE / 'manifest.json').write_text(json.dumps(man, indent=1))
+    dirs = set()
+    for suite in A.suites.SUITES:
+        dirs.update(A.external_include_dirs(A.suites.manifest(suite, root)))
+    for d in sorted(dirs, key=len):
+        if not (root / d).exists():
+            shutil.copytree(A.suites.input_path(d), root / d, dirs_exist_ok=True)
     (root / 'analysis').mkdir(exist_ok=True)
     for rel, data in (overrides or {}).items():
         p = root / rel
@@ -102,7 +48,7 @@ def populate(root, overrides=None, seeded_dirs=None, man=None):
     return root
 
 
-PINNED = ('build_engine.py', 'engverify.py')
+PINNED = ('build_engine.py', 'build_renderer.py', 'build_drivers.py', 'engverify.py', 'suites.py', 'ledgercheck.py')
 
 
 def pin_tools(root, rev):
@@ -112,7 +58,7 @@ def pin_tools(root, rev):
     d.mkdir(exist_ok=True)
     out = {}
     for f in PINNED:
-        r = subprocess.run(['git', '-C', str(A.ROOT), 'show', '%s:scripts/%s' % (rev, f)], capture_output=True)
+        r = subprocess.run(['git', '-c', 'safe.directory=' + str(A.ROOT), '-C', str(A.ROOT), 'show', '%s:scripts/%s' % (rev, f)], capture_output=True)
         if r.returncode:
             raise RuntimeError('cannot pin scripts/%s at %s: %s' % (f, rev, r.stderr.decode(errors='replace')))
         (d / f).write_bytes(r.stdout)
@@ -149,10 +95,13 @@ def build(root, modules=None, cache=None, timeout=3600, pin_rev=None):
     res = json.loads(out.read_text())
     res['seconds'] = round(time.time() - t0, 1)
     res['tools'] = tool_identity(root)
-    res['status'] = A.read_status(Path(root) / 'analysis' / 'engine_recon_status.json')
+    res['status'] = {}
+    for suite in A.suites.SUITES:
+        res['status'].update(A.read_status(Path(root) / 'analysis' / (suite + '_recon_status.json')))
     res['objects'] = {}
     for mod in res['status']:
-        d = Path(root) / 'build' / 'engine' / mod
+        suite = next(k for k in A.suites.SUITES if mod in A.suites.manifest(k, root)['modules'])
+        d = Path(root) / 'build' / suite / mod
         res['objects'][mod] = {p.name: str(p) for p in sorted(d.glob('*.obj'))} if d.exists() else {}
     return res
 
@@ -166,7 +115,7 @@ def _tree_key(root, man):
     root = Path(root)
     srcs = {(root / A.tu_text_path(t)).resolve() for t in man['translation_units']}
     files = []
-    for base in [root / 'recon', root / 'build' / 'seeded', *[root / d for d in A.external_include_dirs(man)]]:
+    for base in [root / 'recon', *[root / d for d in A.external_include_dirs(man)]]:
         files += A._files(base)
     included = set()
     for p in files:
@@ -185,7 +134,7 @@ def _tree_key(root, man):
 
 
 class _Guard:
-    """Stands in for build_engine's subprocess module: only cl.exe may run; optional object cache."""
+    """Stands in for build_engine's subprocess module: only cl.exe/icl.exe may run; optional object cache."""
     CompletedProcess = subprocess.CompletedProcess
 
     def __init__(self, root, cache, tree_key):
@@ -200,8 +149,8 @@ class _Guard:
 
     def run(self, cmd, **kw):
         exe = os.path.basename(str(cmd[0])).lower()
-        if exe != 'cl.exe':
-            raise RuntimeError('agent scratch build refuses to run %s (only cl.exe)' % cmd[0])
+        if exe not in ('cl.exe', 'icl.exe'):
+            raise RuntimeError('agent scratch build refuses to run %s (only cl.exe/icl.exe)' % cmd[0])
         cwd = kw.get('cwd') or os.getcwd()
         fo = next(a for a in cmd if str(a).startswith('/Fo'))[3:]
         src = os.path.join(cwd, str(cmd[-1]))
@@ -230,34 +179,30 @@ class _Guard:
 def worker(root, out, cache=None, modules=None, pin=None):
     if pin:
         sys.path.insert(0, os.path.abspath(pin))
-    import build_engine as be
-    import engverify
-    engverify.ROOT = str(A.ROOT)                     # pinned copy: analysis inputs stay the repository's
+    import importlib, engverify
+    engverify.ROOT = A.suites.input_path('.')
     root = os.path.abspath(root)
-    man = json.loads(Path(root, 'recon', 'engine', 'manifest.json').read_text(encoding='utf-8'))
-    guard = _Guard(root, cache, _tree_key(root, man) if cache else None)
-    import inspect
-    native_root = "'--root'" in inspect.getsource(be.main)   # build/agent_tools/build_engine.patch applied
-    if not native_root:
-        be.ROOT = root                               # every path build_engine derives is now in scratch
-    be.subprocess = guard
-    buf = io.StringIO()
-    argv = (['--root', root] if native_root else []) + ['--keep-seeded'] + [x for m in (modules or []) for x in ('--module', m)]
+    combined = {'translation_units': [], 'include_dirs': []}
+    for suite in A.suites.SUITES:
+        man = A.suites.manifest(suite, root)
+        combined['translation_units'] += man['translation_units']
+        combined['include_dirs'] += A.external_include_dirs(man)
+    guard = _Guard(root, cache, _tree_key(root, combined) if cache else None)
+    buf = io.StringIO(); rc = 0
     with contextlib.redirect_stdout(buf):
-        try:
-            rc = be.main(argv)
-        except SystemExit as e:                      # toolchain/env failures inside build.py
-            rc = e.code if isinstance(e.code, int) else 1
-            print('SystemExit:', e.code)
-        except Exception as e:
-            rc = 1
-            print('worker exception: %r' % (e,))
+        for suite in A.suites.SUITES:
+            man = A.suites.manifest(suite, root)
+            selected = [m for m in (modules or []) if m in man['modules']]
+            if modules and not selected: continue
+            be = importlib.import_module('build_' + suite)
+            be.subprocess = guard
+            argv = ['--root', root] + [x for m in selected for x in ('--module', m)]
+            try:
+                rc |= be.main(argv) or 0
+            except Exception as e:
+                rc = 1; print('worker exception: %r' % (e,))
     if not guard.compiled and not rc:
-        # fail closed: build_engine.py no longer compiles through its 'subprocess' module (refactored);
-        # objects might then come from somewhere else than this scratch tree
-        rc = 1
-        buf.write('\nagent worker: build_engine.py made no cl.exe call through the guarded subprocess module; '
-                  'update scripts/agent/scratch.py (or apply build/agent_tools/build_engine.patch)\n')
+        rc = 1; buf.write('No guarded historical compiler calls made.\n')
     Path(out).write_text(json.dumps({'rc': rc or 0, 'log': buf.getvalue(), 'cache': {'hits': guard.hits, 'misses': guard.misses},
                                      'compiled': guard.compiled}))
 
@@ -295,7 +240,7 @@ def obj_function(objpath, sym):
     o = coff.CoffObj(Path(objpath).read_bytes())
     by = {s['index']: s for s in o.symbols}
     for i, sname, funcs, data, mask in patterns(o):
-        if funcs and funcs[0][0] == sym:
+        if funcs and (funcs[0][0] == sym or A.ledgercheck.stable_symbol(Path(objpath).parent.name,Path(objpath).name,funcs[0][0]) == A.ledgercheck.stable_symbol(Path(objpath).parent.name,Path(objpath).name,sym)):
             rel = [(va, by.get(si, {'name': '?'})['name']) for va, si, typ in o.relocs(i)]
             return o, i, data, mask, rel
     return None
@@ -385,7 +330,7 @@ def delta_show(module, image, objpath, sym, rva):
 # status helpers
 
 def rows(status, module):
-    return {(r['obj'], r['func']): r for r in status.get(module, {}).get('results', [])}
+    return {(r['obj'], A.ledgercheck.stable_symbol(module,r['obj'],r['func'])): r for r in status.get(module, {}).get('results', [])}
 
 
 def strict_set(status, module):

@@ -5,13 +5,15 @@
    "image": "assets/b2.1/Server.dll",
    "toolchain": "msvc5_sp3",
    "cflags": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
-   "flags_evidence": "bindmgr.cpp: all functions match only with /O1 (not /O2, /Os+/Oy+/Ob1+/Gy, /Od); /G5 indistinguishable so far; _MBCS: stringmgr.cpp uses the <tchar.h> MBCS mappings (Shogo 2.2 debug build calls the out-of-line _tcsinc/_tcscmp/_tcsicmp inline wrappers); assumed project-wide (AppWizard default), codegen-neutral elsewhere so far"
+   "flags_evidence": "bindmgr.cpp: all functions match only with /O1 (not /O2, /Os+/Oy+/Ob1+/Gy, /Od); /G5 indistinguishable so far; _MBCS: stringmgr.cpp uses the <tchar.h> MBCS mappings (Shogo 2.2 debug build calls the out-of-line _tcsinc/_tcscmp/_tcsicmp inline wrappers); assumed project-wide (AppWizard default), codegen-neutral elsewhere so far",
+   "include_dirs": []
   },
   "Client.exe": {
    "image": "assets/b2.1/Client.exe",
    "toolchain": "msvc5_sp3",
    "cflags": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
-   "flags_evidence": "bindmgr.cpp: all 4 functions match Client.exe only with /O2 (not /O1, not /Ot /Oi /Oy /Ob1); /G5 indistinguishable so far (coordinator, 2026-10); DE_CLIENT_COMPILE (name: Jupiter seed): shared engine sources print/do client-only work in Client.exe (concommand.cpp cc_LASMDebugPrint calls the console at Client 0x16bb0, the Server.dll copy does not)"
+   "flags_evidence": "bindmgr.cpp: all 4 functions match Client.exe only with /O2 (not /O1, not /Ot /Oi /Oy /Ob1); /G5 indistinguishable so far (coordinator, 2026-10); DE_CLIENT_COMPILE (name: Jupiter seed): shared engine sources print/do client-only work in Client.exe (concommand.cpp cc_LASMDebugPrint calls the console at Client 0x16bb0, the Server.dll copy does not)",
+   "include_dirs": []
   }
  },
  "include_dirs": [
@@ -19,15 +21,15 @@
   "recon/engine/DE/win",
   "recon/engine/DE/MiniServ",
   "recon/engine/DE/NewNet",
-  "assets/blood2src/AppHeaders",
-  "build/src/b2_21/Misc",
-  "build/seeded/engine_jupiter",
-  "build/seeded/dhashtable"
+  "recon/libs/appheaders",
+  "recon/libs/misc/game",
+  "recon/libs/misc/common",
+  "recon/engine/include/engine_jupiter",
+  "recon/libs/dhashtable"
  ],
  "translation_units": [
   {
-   "source": "bindmgr.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/DE/win/bindmgr.cpp",
    "original": "C:\\proj\\DE\\win\\bindmgr.cpp",
    "modules": [
     "Server.dll",
@@ -53,11 +55,22 @@
      "?bm_GetInstanceHandle@@YAKPAVCBindModuleType@@PAPAX@Z"
     ]
    },
-   "notes": "bm_GetInstanceHandle (Client.exe 0x1590 only; not linked in Server.dll): AVP2 text, LT1 error name bm_SetInstanceHandle (Jupiter legacy seed pass, docs/seed_pass/jupiter_legacy.md section 4.4; integrated 2026-10-06)."
+   "notes": "bm_GetInstanceHandle (Client.exe 0x1590 only; not linked in Server.dll): AVP2 text, LT1 error name bm_SetInstanceHandle (Jupiter legacy seed pass, docs/seed_pass/jupiter_legacy.md section 4.4; integrated 2026-10-06).",
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "stringmgr.cpp",
-   "seeded": "engine_jupiter",
+   "source": "recon/engine/DE/win/stringmgr.cpp",
    "original": "C:\\proj\\DE\\win\\stringmgr.cpp",
    "modules": [
     "Server.dll",
@@ -104,7 +117,19 @@
     "Client.exe": [
      "?str_GetString@@YAHPAVCBindModuleType@@HPAEHPAH@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_jupiter",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
    "source": "recon/engine/DE/win/SoundData.cpp",
@@ -124,16 +149,21 @@
      "?Term@CSoundData@@QAEXXZ": "0x5e830",
      "?GetWaveInfo@CSoundData@@QAEHPAVDStream@@PAXPAK@Z": "0x5e840"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "SoundMgr.cpp",
-   "seeded": "engine_avp2",
-   "seeded_includes": [
-    "managers",
-    "packet",
-    "lt1quat"
-   ],
+   "source": "recon/engine/units/engine_avp2/SoundMgr.cpp",
    "original": "SoundMgr.cpp (Shogo Mac traceback TU name; link order between SoundInstance.cpp and SoundTrack.cpp) -- Client.exe 0x60760..0x636a1",
    "modules": [
     "Client.exe"
@@ -190,7 +220,22 @@
      "?sb_Allocate@@YAPAXPAUStructBank_t@@@Z",
      "??_GCLocalSoundInstance@@UAEPAXI@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet",
+    "recon/libs/lt1quat"
+   ]
   },
   {
    "source": "recon/engine/DE/Shared/dstream.cpp",
@@ -208,11 +253,21 @@
      "?ReadString@DStream@@UAEKPADK@Z": "0x21350",
      "?WriteString@DStream@@UAEKPAD@Z": "0x21450"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "classbind.cpp",
-   "seeded": "engine_jupiter",
+   "source": "recon/engine/units/engine_jupiter/classbind.cpp",
    "original": "UNKNOWN (classbind.cpp, ours; between bindmgr and ClassMgr)",
    "modules": [
     "Server.dll",
@@ -239,10 +294,22 @@
      "?cb_FindClass@@YAPAUClassDef_t@@PAXPAD@Z": "0x2af0",
      "?cb_IsClassFlagSet@@YAPAUClassDef_t@@PAXPAU1@K@Z": "0x2b70"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_jupiter",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "dhashtable.cpp",
+   "source": "recon/libs/dhashtable/dhashtable.cpp",
    "original": "UNKNOWN (dhashtable.cpp, ours; between de_mainworld and DPlayDriver2)",
    "modules": [
     "Server.dll",
@@ -314,11 +381,22 @@
      "?hs_GetNumCollisions@@YAKPAU__hhashtable@@@Z"
     ]
    },
-   "seeded": "dhashtable",
-   "notes": "Source stored as seeded unit recon/seeded/dhashtable (base: gh_jupiter Jupiter/Tools/shared/engine/dhashtable.cpp; near-verbatim seed text is not stored in recon/engine)."
+   "notes": "Source stored as seeded unit recon/seeded/dhashtable (base: gh_jupiter Jupiter/Tools/shared/engine/dhashtable.cpp; near-verbatim seed text is not stored in recon/engine).",
+   "include_dirs": [
+    "recon/libs/dhashtable",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "de_file.cpp",
+   "source": "recon/engine/units/defile/de_file.cpp",
    "original": "de_file.cpp (LT1 engine, C:\\proj\\DE\\win\\ hypothesis)",
    "modules": [
     "Server.dll",
@@ -403,15 +481,23 @@
     }
    },
    "not_linked": {},
-   "seeded_includes": [
-    "rezmgr"
-   ],
    "notes": "Seed AVP2-Reconstructed de_file.cpp back-evolved; names from Shogo Linux symbols. ErrorStatus folded with a later identical function (0x2953f); the three scalar deleting destructors folded (0x5b53); df_Term folded into the empty-function body 0x25cdb. Source stored as seeded unit recon/seeded/defile (base: AVP2-Reconstructed src/kernel/io/sys/win/de_file.cpp).",
-   "seeded": "defile"
+   "include_dirs": [
+    "recon/engine/include/defile",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/rezmgr"
+   ]
   },
   {
-   "source": "de_mainworld.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/DE/Common/World/de_mainworld.cpp",
    "original": "C:\\proj\\DE\\Common\\World\\de_mainworld.cpp (Shogo 2.2 debug build path) -- Server.dll 0x5b6f..0x7e0b, Client.exe 0x19560..0x1c513",
    "modules": [
     "Server.dll",
@@ -481,11 +567,22 @@
      "?w_FreeLightmapData@@YAXPAUMainWorld_t@@@Z": "0x1c010"
     }
    },
-   "notes": "wave 4 (mw): BINARY_DECOMPILED with the Shogo 2.2 debug server.dll for statement order and AVP2-Reconstructed de_mainworld.cpp for statement shapes; LT1 C-style world structs in de_world_lt1.h (ours, only this TU). Lightmap reader (w_ReadClientData, w_GetInfoString, w_ReadLightmapData, w_Free*LightmapData) compiled under DE_CLIENT_COMPILE (hypothesis). w_DefaultPingFn is an empty function folded with cb_OnModuleLoaded (Server 0x1a356, Client 0x4480). TU context (static prototype block, LT1_CHECKOFFSET layout checks, w_ReadClientData placed before its user) labelled OURS. Open: Server w_LightLightTable (prologue load order + one fsubr placement), MatVMul COMDAT (x87 operand order; needs symbols before matrix_ops.h); Client w_LightLightTable (conversion temp / frame +4), w_TransformWorldModel (x87 order of the inlined MatVMul_InPlace)."
+   "notes": "wave 4 (mw): BINARY_DECOMPILED with the Shogo 2.2 debug server.dll for statement order and AVP2-Reconstructed de_mainworld.cpp for statement shapes; LT1 C-style world structs in de_world_lt1.h (ours, only this TU). Lightmap reader (w_ReadClientData, w_GetInfoString, w_ReadLightmapData, w_Free*LightmapData) compiled under DE_CLIENT_COMPILE (hypothesis). w_DefaultPingFn is an empty function folded with cb_OnModuleLoaded (Server 0x1a356, Client 0x4480). TU context (static prototype block, LT1_CHECKOFFSET layout checks, w_ReadClientData placed before its user) labelled OURS. Open: Server w_LightLightTable (prologue load order + one fsubr placement), MatVMul COMDAT (x87 operand order; needs symbols before matrix_ops.h); Client w_LightLightTable (conversion temp / frame +4), w_TransformWorldModel (x87 order of the inlined MatVMul_InPlace).",
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "de_memory.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/units/engine_avp2/de_memory.cpp",
    "original": "UNKNOWN (de_memory.cpp, ours; between de_mainworld and dhashtable)",
    "modules": [
     "Server.dll",
@@ -520,11 +617,22 @@
      "?dm_HeapCompact@@YAXXZ",
      "?dm_AddCleanupHandler@@YAXP6AXPAX@Z0@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "ClassMgr.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/DE/MiniServ/ClassMgr.cpp",
    "original": "C:\\proj\\DE\\MiniServ\\ClassMgr.cpp",
    "modules": [
     "Server.dll",
@@ -556,14 +664,23 @@
      "??1CClassMgr@@QAE@XZ": "0x2bb0"
     }
    },
-   "seeded_includes": [
-    "managers",
-    "packet"
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
    ]
   },
   {
-   "source": "collision.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/units/engine_avp2/collision.cpp",
    "original": "collision.cpp (AVP2/Jupiter file name; Shogo Linux static constructor keyed to ReallyClassifyPointsGeneric) -- Server.dll 0x1c7e..0x3e12, Client.exe 0x122b0..0x14f2f",
    "modules": [
     "Server.dll",
@@ -649,11 +766,22 @@
      "?FindMinimumSubtree@@YAPAUNode_t@@PAU1@AAV?$_CVector@M@@M@Z"
     ]
    },
-   "notes": "wave 4 (col): new TU. engine_avp2 seeded unit, base AVP2-Reconstructed src/shared/collision.cpp, back-evolved to LT1 from the binaries (Shogo Linux server.dll names/types and operator-vs-macro evidence: the Linux build expands no inline). Whole TU 0x1c7e..0x3e12 (Server) / 0x122b0..0x14f2f (Client) incl. 5 static-initializer pairs (g_MovePlanes init); FindMinimumSubtree compiled, not linked (Linux evidence); ??_H not linked in Server. Kept Mag COMDAT 0x3de8 is this TU (MoveObject.cpp copy now IGNORED). ClipPolyIntoBox (0x1a43) belongs to the previous TU. Residues: commutative x87 operand/term order (TU context) in SimpleBoxBSPIntersect, DoPointCollision, ClipBoxIntoTree2, FitIntoPushawayPlanes, AddAndMoveBack, StairStepCollide2, DoInterObjectCollisionResponse; CollideWithWorld stack slots of the PBlock indices (image shares them with vSavedPos)."
+   "notes": "wave 4 (col): new TU. engine_avp2 seeded unit, base AVP2-Reconstructed src/shared/collision.cpp, back-evolved to LT1 from the binaries (Shogo Linux server.dll names/types and operator-vs-macro evidence: the Linux build expands no inline). Whole TU 0x1c7e..0x3e12 (Server) / 0x122b0..0x14f2f (Client) incl. 5 static-initializer pairs (g_MovePlanes init); FindMinimumSubtree compiled, not linked (Linux evidence); ??_H not linked in Server. Kept Mag COMDAT 0x3de8 is this TU (MoveObject.cpp copy now IGNORED). ClipPolyIntoBox (0x1a43) belongs to the previous TU. Residues: commutative x87 operand/term order (TU context) in SimpleBoxBSPIntersect, DoPointCollision, ClipBoxIntoTree2, FitIntoPushawayPlanes, AddAndMoveBack, StairStepCollide2, DoInterObjectCollisionResponse; CollideWithWorld stack slots of the PBlock indices (image shares them with vSavedPos).",
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "counter.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/units/engine_avp2/counter.cpp",
    "original": "UNKNOWN (counter.cpp, ours)",
    "modules": [
     "Server.dll",
@@ -688,11 +816,22 @@
     "Client.exe": [
      "?CountMicro@Counter@@QAEKXZ"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "CSBase.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/units/engine_avp2/CSBase.cpp",
    "original": "UNKNOWN (CSBase.cpp, ours)",
    "modules": [
     "Server.dll",
@@ -763,11 +902,22 @@
      "?EndHMessageRead@CSBase@@UAEXPAVLMessage@@@Z": "0x186c0",
      "?EndHMessageWrite@CSBase@@UAEXPAVLMessage@@@Z": "0x18710"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "struct_bank.cpp",
-   "seeded": "stdlith",
+   "source": "recon/libs/stdlith/struct_bank.cpp",
    "original": "C:\\proj\\StdLith\\struct_bank.cpp",
    "library": "StdLith.lib (first-party library built separately: /O2 /GX; evidence: struct_bank needs /O2 (16-byte alignment); ~CStringHolder has an EH frame (/GX), as in the Talon build of the same library)",
    "cflags": {
@@ -803,11 +953,22 @@
      "?sb_FreeAll@@YAXPAUStructBank_t@@@Z",
      "?sb_IsObjectAllocated@@YAHPAUStructBank_t@@PAX@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/stdlith",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "StringHolder.cpp",
-   "seeded": "stdlith",
+   "source": "recon/libs/stdlith/StringHolder.cpp",
    "original": "C:\\proj\\StdLith\\StringHolder.cpp",
    "library": "StdLith.lib",
    "cflags": {
@@ -852,11 +1013,22 @@
     "Client.exe": [
      "??0CStringHolder@@QAE@G@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/stdlith",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "Helpers.cpp",
-   "seeded": "stdlith",
+   "source": "recon/libs/stdlith/Helpers.cpp",
    "original": "C:\\proj\\StdLith\\Helpers.cpp (path: ours, by analogy with the debug paths of StdLith files)",
    "library": "StdLith.lib",
    "cflags": {
@@ -896,10 +1068,22 @@
      "?ExtractNames@CHelpers@@SAHPBDPAD111@Z",
      "?GetNextDirName@CHelpers@@SAPADPAD0@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/stdlith",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "recon/engine/StdLith/AbstractIO.cpp",
+   "source": "recon/libs/stdlith/AbstractIO.cpp",
    "original": "StdLith AbstractIO.cpp",
    "library": "StdLith.lib",
    "cflags": {
@@ -941,10 +1125,21 @@
      "?ReadString@CAbstractIO@@QAEHPADK@Z",
      "?ReadTextString@CAbstractIO@@QAEHPADK@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "recon/engine/StdLith/MemoryIO.cpp",
+   "source": "recon/libs/stdlith/MemoryIO.cpp",
    "original": "StdLith MemoryIO.cpp",
    "library": "StdLith.lib",
    "cflags": {
@@ -991,11 +1186,21 @@
    },
    "notes": {
     "Server.dll": "CMoArray<BYTE>::SetSize: the linker kept the /O1 COMDAT of an engine object (0xe213), so this object's /O2 copy is discarded (listed as not_linked). CMemoryIO::Write is not strict: the 2.1 (and Client.exe) code keeps the loop counter in ebx and stores immediate 0 where VC5 SP2/SP3 and the VC6 lib keep 0 in ebx and the counter on the stack -- source not found (4 variants tried); 324 bytes."
-   }
+   },
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "conparse.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/units/engine_avp2/conparse.cpp",
    "original": "UNKNOWN (conparse.cpp, ours)",
    "modules": [
     "Server.dll",
@@ -1014,11 +1219,22 @@
      "?cp_GetNextToken@@YAHAAPAD0@Z": "0x15bc0",
      "?cp_Parse@@YAHPADPAPAD01PAH@Z": "0x15b40"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "concommand.cpp",
-   "seeded": "engine_jupiter",
+   "source": "recon/engine/units/engine_jupiter/concommand.cpp",
    "original": "UNKNOWN (concommand.cpp, ours)",
    "modules": [
     "Server.dll",
@@ -1070,11 +1286,22 @@
     "Server.dll": [
      "?cc_FindCommand@@YAPAUDEExtraCommandStruct_t@@PAUConsoleState_t@@PAD@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_jupiter",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "FullIntersectLine.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/DE/Common/World/FullIntersectLine.cpp",
    "original": "C:\\proj\\DE\\Common\\World\\FullIntersectLine.cpp (Shogo 2.2 debug build path) -- Server.dll 0xb77f..0xcc06, Client.exe 0x240c0..0x2570f",
    "modules": [
     "Server.dll",
@@ -1145,15 +1372,22 @@
      "??_H@YGXPAXIHP6EX0@Z@Z"
     ]
    },
-   "notes": "wave 4 (fil): whole TU EXACT in both modules (Server 0xb77f..0xcc06, Client 0x240c0..0x2570a). AVP2 fullintersectline.cpp back-evolved to LT1 (BSP-walk node callback i_CheckNodeObjectsServer/Client, deferred world-model list, one DO_PLANE_TEST macro that always builds the plane on x); '#pragma optimize(\"\", off) / (\"as\", on)' from the seed gives the frame-pointer code; Client.exe per-TU /O1 (the /O2 intrinsic sqrt would replace the image's _sqrt call; the TU is unaligned in Client.exe). Names: Shogo Linux symbols incl. data. Server copies of sb_Allocate / MatVMul_InPlace_H / MatVMul_3x3 IGNORED (kept copies 0x1a1c / 0x8884 / 0x7d0b belong to earlier TUs); the unreferenced vector-constructor-iterator COMDAT is NOT_LINKED. $E pairs bound in emission order."
+   "notes": "wave 4 (fil): whole TU EXACT in both modules (Server 0xb77f..0xcc06, Client 0x240c0..0x2570a). AVP2 fullintersectline.cpp back-evolved to LT1 (BSP-walk node callback i_CheckNodeObjectsServer/Client, deferred world-model list, one DO_PLANE_TEST macro that always builds the plane on x); '#pragma optimize(\"\", off) / (\"as\", on)' from the seed gives the frame-pointer code; Client.exe per-TU /O1 (the /O2 intrinsic sqrt would replace the image's _sqrt call; the TU is unaligned in Client.exe). Names: Shogo Linux symbols incl. data. Server copies of sb_Allocate / MatVMul_InPlace_H / MatVMul_3x3 IGNORED (kept copies 0x1a1c / 0x8884 / 0x7d0b belong to earlier TUs); the unreferenced vector-constructor-iterator COMDAT is NOT_LINKED. $E pairs bound in emission order.",
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "game_serialize.cpp",
-   "seeded": "engine_avp2",
-   "seeded_includes": [
-    "managers",
-    "packet"
-   ],
+   "source": "recon/engine/units/engine_avp2/game_serialize.cpp",
    "original": "game_serialize.cpp (AVP2/Jupiter name; link position FullIntersectLine.cpp < game_serialize.cpp < geomroutines.cpp/Huffman.cpp) -- Server.dll 0xcc07..0xe260, Client.exe 0x25710..0x2721f",
    "modules": [
     "Server.dll",
@@ -1164,7 +1398,21 @@
      "?Init@?$CMoArray@EVDefaultCache@@@@QAEHKG@Z": "0xe1e5"
     },
     "Client.exe": {}
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
    "source": "recon/engine/DE/Shared/Huffman.cpp",
@@ -1225,15 +1473,21 @@
      "??_H@YGXPAXIHP6EX0@Z@Z"
     ]
    },
-   "notes": "Binary-guided (no seed); names from Shogo Linux symbols. CMoArray<HBNode*> Init/Insert/Remove/SetSize are folded with other pointer-element CMoArray instances (0xa6b4, 0xa6e2, 0xe900, 0xe9cd). Server HNode::Load: 30 bytes differ (VC5 keeps 0 in eax across the if; the original stores immediates) - unresolved. Client.exe: Huffman.cpp also has Huffman::Decode (0x27920, not reconstructed: not in Server); Client HNode::Load/Encode/PopSmallest differ by TU-context operand order."
+   "notes": "Binary-guided (no seed); names from Shogo Linux symbols. CMoArray<HBNode*> Init/Insert/Remove/SetSize are folded with other pointer-element CMoArray instances (0xa6b4, 0xa6e2, 0xe900, 0xe9cd). Server HNode::Load: 30 bytes differ (VC5 keeps 0 in eax across the if; the original stores immediates) - unresolved. Client.exe: Huffman.cpp also has Huffman::Decode (0x27920, not reconstructed: not in Server); Client HNode::Load/Encode/PopSmallest differ by TU-context operand order.",
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "impl_common.cpp",
-   "seeded": "impl_common",
-   "seeded_includes": [
-    "lt1quat",
-    "packet"
-   ],
+   "source": "recon/engine/DE/Shared/impl_common.cpp",
    "original": "C:\\proj\\DE\\Shared\\impl_common.cpp (Shogo 2.2 debug build path) -- whole TU: Server.dll 0xea5c..0x110ec, Client.exe 0x27d80..0x2c65f",
    "modules": [
     "Server.dll",
@@ -1400,11 +1654,24 @@
      "?CreateMessage@SharedCommonLT@@UAEKAAPAVLMessage@@@Z",
      "?ic_ReadYRotation@@YAXPAVCPacket@@PAUDRotation_t@@@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/impl_common",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/lt1quat",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "server_interface.cpp",
-   "seeded": "server_interface",
+   "source": "recon/engine/DE/win/server_interface.cpp",
    "original": "C:\\proj\\DE\\win\\server_interface.cpp",
    "modules": [
     "Server.dll"
@@ -1446,15 +1713,24 @@
      "_$E2": "0x208ca"
     }
    },
-   "seeded_includes": [
-    "managers",
-    "packet"
-   ],
-   "notes": "Stored as the server_interface seeded unit (2026-10-06; base Jupiter runtime/kernel/src/server_interface.cpp, copy ranges + our text): the plain-text file held 11 lines verbatim in seed trees (RETURN_ERROR strings, SI_* returns). Text and object unchanged."
+   "notes": "Stored as the server_interface seeded unit (2026-10-06; base Jupiter runtime/kernel/src/server_interface.cpp, copy ranges + our text): the plain-text file held 11 lines verbatim in seed trees (RETURN_ERROR strings, SI_* returns). Text and object unchanged.",
+   "include_dirs": [
+    "recon/engine/include/server_interface",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "lmessage.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/units/engine_avp2/lmessage.cpp",
    "original": "lmessage.cpp (AVP2-Reconstructed seed file name; link order between the lasm TU and LocalDriver.cpp) -- Server.dll 0x12a5b..0x13047, Client.exe 0x33920..",
    "modules": [
     "Server.dll",
@@ -1544,24 +1820,29 @@
      "?GetStatus@LMessageImpl@@UAEKAAK@Z": "0x35110"
     }
    },
-   "seeded_includes": [
-    "packet",
-    "managers"
-   ],
    "ignore": {
     "Server.dll": [
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"
     ]
    },
-   "notes": "2026-10-06: LMessageImpl (vtable Server.dll 0x426a0, Client.exe 0x7fbf8; released lmessage.h slot order), base AVP2 src/shared/lmessage.cpp; LT1 methods call the CPacket directly, an out-of-line inline CheckAutoReset(LMessageImpl*) after every read (Server 0x12a8e; flag bit 0 = saving suppresses the reset), helper LMessageHelper at +0x04. packet.h declares the non-virtual ReadStringPointer only under __LMESSAGE_IMPL__ (this TU). Server.dll 35/35 + 9 packet COMDATs, vtable 33/33. Client.exe 25/36: ReadByteFL, ReadWordFL, ReadObjectFL, ReadVectorFL, ReadCompVectorFL, ReadCompPosFL, WriteByte, WriteWord, WriteDWord, WriteFloat differ by 3-4 bytes of [base+index] operand order in the inlined packet code (TU context, count-sensitive); ReadMessageFL: the image calls ReadType<D_WORD>, ReadType<DBYTE>, WriteType<DBYTE> out of line (0x234d0, 0x2c300, 0x1820) where our compile inlines them (LOG.md 2026-10-06 study)."
+   "notes": "2026-10-06: LMessageImpl (vtable Server.dll 0x426a0, Client.exe 0x7fbf8; released lmessage.h slot order), base AVP2 src/shared/lmessage.cpp; LT1 methods call the CPacket directly, an out-of-line inline CheckAutoReset(LMessageImpl*) after every read (Server 0x12a8e; flag bit 0 = saving suppresses the reset), helper LMessageHelper at +0x04. packet.h declares the non-virtual ReadStringPointer only under __LMESSAGE_IMPL__ (this TU). Server.dll 35/35 + 9 packet COMDATs, vtable 33/33. Client.exe 25/36: ReadByteFL, ReadWordFL, ReadObjectFL, ReadVectorFL, ReadCompVectorFL, ReadCompPosFL, WriteByte, WriteWord, WriteDWord, WriteFloat differ by 3-4 bytes of [base+index] operand order in the inlined packet code (TU context, count-sensitive); ReadMessageFL: the image calls ReadType<D_WORD>, ReadType<DBYTE>, WriteType<DBYTE> out of line (0x234d0, 0x2c300, 0x1820) where our compile inlines them (LOG.md 2026-10-06 study).",
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet",
+    "recon/engine/include/managers"
+   ]
   },
   {
-   "source": "LocalDriver.cpp",
-   "seeded": "engine_avp2",
-   "seeded_includes": [
-    "managers",
-    "packet"
-   ],
+   "source": "recon/engine/DE/NewNet/LocalDriver.cpp",
    "original": "C:\\proj\\DE\\NewNet\\LocalDriver.cpp (Shogo 2.2 debug build path) -- Server.dll 0x13048..0x1375f, Client.exe 0x35570..",
    "modules": [
     "Server.dll",
@@ -1574,15 +1855,24 @@
     "Client.exe": {
      "?GetArray@?$CMoArray@EVDefaultCache@@@@QAEPAEXZ": "0x35dd0"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "lttimer.cpp",
-   "seeded": "engine_avp2",
-   "seeded_includes": [
-    "managers",
-    "packet"
-   ],
+   "source": "recon/engine/units/engine_avp2/lttimer.cpp",
    "original": "lttimer.cpp (Jupiter / AVP2 file name; link order LocalDriver.cpp < lttimer.cpp < model_load.cpp) -- Server.dll 0x13762..0x137ff, Client.exe 0x35de0..0x35ea7",
    "modules": [
     "Server.dll",
@@ -1601,11 +1891,24 @@
      "?GetUpdateRate@LTTimer@@QAEMXZ": "0x35e20",
      "?Update@LTTimer@@QAEHXZ": "0x35e30"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "rezmgr.cpp",
-   "seeded": "rezmgr",
+   "source": "recon/libs/rezmgr/rezmgr.cpp",
    "lib": "rezmgr",
    "original": "C:\\proj\\Rezmgr\\rezmgr.cpp (RezMgr/Lith library; see docs/seed_pass/rezmgr.md)",
    "modules": [
@@ -1771,11 +2074,22 @@
      "?Reset@CRezMgr@@QAEHXZ",
      "?SetUserTitle@CRezMgr@@QAEXPBD@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "rezhash.cpp",
-   "seeded": "rezmgr",
+   "source": "recon/libs/rezmgr/rezhash.cpp",
    "lib": "rezmgr",
    "original": "C:\\proj\\Rezmgr\\rezhash.cpp (RezMgr/Lith library; see docs/seed_pass/rezmgr.md)",
    "modules": [
@@ -1809,11 +2123,22 @@
    "not_linked": {
     "Server.dll": [],
     "Client.exe": []
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "basehash.cpp",
-   "seeded": "rezmgr",
+   "source": "recon/libs/rezmgr/basehash.cpp",
    "lib": "rezmgr",
    "original": "C:\\proj\\Lith\\basehash.cpp (RezMgr/Lith library; see docs/seed_pass/rezmgr.md)",
    "modules": [
@@ -1857,11 +2182,22 @@
      "??_ECHashBin@CBaseHash@@QAEPAXI@Z",
      "?GetLast@CBaseHash@@QAEPAVCBaseHashItem@@XZ"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "dprintf.cpp",
-   "seeded": "rezmgr",
+   "source": "recon/libs/rezmgr/dprintf.cpp",
    "lib": "rezmgr",
    "original": "C:\\proj\\Lith\\dprintf.cpp (RezMgr/Lith library; see docs/seed_pass/rezmgr.md)",
    "modules": [
@@ -1921,11 +2257,22 @@
      "?dclrscr@@YAXXZ",
      "?dclrscr@@YAXI@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "rezfile.cpp",
-   "seeded": "rezmgr",
+   "source": "recon/libs/rezmgr/rezfile.cpp",
    "lib": "rezmgr",
    "original": "C:\\proj\\Rezmgr\\rezfile.cpp (RezMgr/Lith library; see docs/seed_pass/rezmgr.md)",
    "modules": [
@@ -2015,11 +2362,22 @@
    "not_linked": {
     "Server.dll": [],
     "Client.exe": []
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "baselist.cpp",
-   "seeded": "rezmgr",
+   "source": "recon/libs/rezmgr/baselist.cpp",
    "lib": "rezmgr",
    "original": "C:\\proj\\Lith\\baselist.cpp (RezMgr/Lith library; see docs/seed_pass/rezmgr.md)",
    "modules": [
@@ -2047,11 +2405,22 @@
      "?InsertAfter@CBaseList@@QAEXPAVCBaseListItem@@0@Z",
      "?InsertBefore@CBaseList@@QAEXPAVCBaseListItem@@0@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "virtlist.cpp",
-   "seeded": "rezmgr",
+   "source": "recon/libs/rezmgr/virtlist.cpp",
    "lib": "rezmgr",
    "original": "C:\\proj\\Lith\\virtlist.cpp (RezMgr/Lith library; see docs/seed_pass/rezmgr.md)",
    "modules": [
@@ -2079,11 +2448,22 @@
      "?InsertAfter@CVirtBaseList@@QAEXPAVCVirtBaseListItem@@0@Z",
      "?InsertBefore@CVirtBaseList@@QAEXPAVCVirtBaseListItem@@0@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/libs/rezmgr",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "dsys_interface.cpp",
-   "seeded": "engine_jupiter",
+   "source": "recon/engine/DE/win/dsys_interface.cpp",
    "original": "C:\\proj\\DE\\win\\dsys_interface.cpp",
    "modules": [
     "Server.dll",
@@ -2141,15 +2521,24 @@
      "?dsi_MessageBox@@YAXPBD0@Z": "0x22500"
     }
    },
-   "seeded_includes": [
-    "managers",
-    "packet"
-   ],
-   "notes": "Client.exe (DE_CLIENT_COMPILE) branch: Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.1), back-evolved from tools/shared/engine/dsys_interface.cpp (the tools copy is the closest text: 0.69 vs AVP2 0.47, runtime 0.28); new dsys_interface.h (ClientGlob, g_ClientGlob = Client.exe 0x48eda0); managers clientmgr_lt1.h CClientMgr m_pClientDE +0x4, m_hClientResourceModule +0x124, m_hShellModule +0x128, m_hFileMgr +0x1044. Server.dll object unchanged. dsi_GetDLLModes (static) is emitted after its caller. Integrated 2026-10-06."
+   "notes": "Client.exe (DE_CLIENT_COMPILE) branch: Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.1), back-evolved from tools/shared/engine/dsys_interface.cpp (the tools copy is the closest text: 0.69 vs AVP2 0.47, runtime 0.28); new dsys_interface.h (ClientGlob, g_ClientGlob = Client.exe 0x48eda0); managers clientmgr_lt1.h CClientMgr m_pClientDE +0x4, m_hClientResourceModule +0x124, m_hShellModule +0x128, m_hFileMgr +0x1044. Server.dll object unchanged. dsi_GetDLLModes (static) is emitted after its caller. Integrated 2026-10-06.",
+   "include_dirs": [
+    "recon/engine/include/engine_jupiter",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "dutil.cpp",
-   "seeded": "dutil",
+   "source": "recon/engine/units/dutil/dutil.cpp",
    "original": "dutil.cpp (Jupiter name; LT1 header guard __D_UTIL_H__)",
    "modules": [
     "Client.exe"
@@ -2164,11 +2553,22 @@
      "?du_strupr@@YAXPAD@Z"
     ]
    },
-   "notes": "Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.2): seed runtime/kernel/toport/src/dutil.cpp (LT1 forms while(1), __D_UTIL_H__). Client.exe only (Server.dll links no dutil.cpp). Link order: after dtxmgr.cpp. Integrated 2026-10-06."
+   "notes": "Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.2): seed runtime/kernel/toport/src/dutil.cpp (LT1 forms while(1), __D_UTIL_H__). Client.exe only (Server.dll links no dutil.cpp). Link order: after dtxmgr.cpp. Integrated 2026-10-06.",
+   "include_dirs": [
+    "recon/engine/include/dutil",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "load_pcx.cpp",
-   "seeded": "load_pcx",
+   "source": "recon/engine/units/load_pcx/load_pcx.cpp",
    "original": "load_pcx.cpp (Jupiter name; LT1 one-block LoadedBitmap)",
    "modules": [
     "Client.exe"
@@ -2179,11 +2579,22 @@
      "?pcx_Destroy@@YAXPAULoadedBitmap_s@@@Z": "0x35550"
     }
    },
-   "notes": "Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.3; integrated 2026-10-06); seed runtime/kernel/toport/src/load_pcx.cpp, back-evolved binary-guided. Link order: load_pcx.cpp sorts directly before LocalDriver.cpp (the atlas currently labels these two functions LocalDriver.cpp, low confidence). Caller: con_LoadBackground 0x162c0."
+   "notes": "Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.3; integrated 2026-10-06); seed runtime/kernel/toport/src/load_pcx.cpp, back-evolved binary-guided. Link order: load_pcx.cpp sorts directly before LocalDriver.cpp (the atlas currently labels these two functions LocalDriver.cpp, low confidence). Caller: con_LoadBackground 0x162c0.",
+   "include_dirs": [
+    "recon/engine/include/load_pcx",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "Packet.cpp",
-   "seeded": "packet",
+   "source": "recon/libs/packet/Packet.cpp",
    "original": "C:\\proj\\DE\\NewNet\\Packet.cpp + inline members of Packet.h (seed pass: docs/seed_pass/util.md; recon/seeded/packet)",
    "modules": [
     "Server.dll",
@@ -2251,11 +2662,22 @@
      "?NumBytesToWrite@CPacket@@QAEHXZ"
     ]
    },
-   "notes": "Adopted from the packet seed pass (build/seedpass/util/plan.json). The Server CMoArray<DBYTE>::Insert copy of this object is not the kept one (0xb6dd, proven by the seed-pass harness; placed with its real TU later). Client packet_Get 0x42700 / WriteRaw 0x42ab0 unproven (TU context / inline budget). CPacket::ReadType/WriteType copies and lt1quat (quat_lt1.h) are header inlines placed with the TUs that emit them."
+   "notes": "Adopted from the packet seed pass (build/seedpass/util/plan.json). The Server CMoArray<DBYTE>::Insert copy of this object is not the kept one (0xb6dd, proven by the seed-pass harness; placed with its real TU later). Client packet_Get 0x42700 / WriteRaw 0x42ab0 unproven (TU context / inline budget). CPacket::ReadType/WriteType copies and lt1quat (quat_lt1.h) are header inlines placed with the TUs that emit them.",
+   "include_dirs": [
+    "recon/libs/packet",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "S_Object.cpp",
-   "seeded": "managers",
+   "source": "recon/engine/DE/MiniServ/S_Object.cpp",
    "original": "C:\\proj\\DE\\MiniServ\\S_Object.cpp",
    "modules": [
     "Server.dll",
@@ -2320,18 +2742,27 @@
    },
    "not_linked": {},
    "notes": "Managers seeded unit (base AVP2-Reconstructed src/server/s_object.cpp). Complete for Server.dll 0x1ec6f..0x1f994 (the demo record/playback functions from 0x1f995 are another TU): all functions EXACT in Server.dll and Client.exe (Client inlines UpdateServerObjectStuff/UpdateObject into FullObjectUpdate 0x4c3c0). Header COMDATs: CanOptimizeObject 0x1ed95, SetObjectChangeFlags 0x1f0ad, CPacket::Init 0xd30a; CMoArray<BYTE>::Init copy IGNORED (kept copy 0xe1e5 proven from Packet.cpp).",
-   "seeded_includes": [
-    "packet"
-   ],
    "ignore": {
     "Server.dll": [
      "?Init@?$CMoArray@EVDefaultCache@@@@QAEHKG@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "ServerMgr.cpp",
-   "seeded": "managers",
+   "source": "recon/engine/DE/MiniServ/ServerMgr.cpp",
    "original": "C:\\proj\\DE\\MiniServ\\ServerMgr.cpp (slice)",
    "modules": [
     "Server.dll",
@@ -2487,19 +2918,28 @@
      "DE_SERVER_COMPILE"
     ]
    },
-   "seeded_includes": [
-    "packet"
-   ],
    "ignore": {
     "Server.dll": [
      "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z",
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "C_Util.cpp",
-   "seeded": "managers",
+   "source": "recon/engine/units/managers/C_Util.cpp",
    "original": "C_Util.cpp (slice; name SIBLING_SYMBOL Mac Shogo)",
    "modules": [
     "Client.exe"
@@ -2517,19 +2957,22 @@
    },
    "not_linked": {},
    "notes": "Adopted from the managers seed pass (docs/seed_pass/managers.md; plan build/seedpass/managers/manifest.json). Slice of the original file.",
-   "seeded_includes": [
-    "packet"
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
    ]
   },
   {
-   "source": "clientde_impl.cpp",
-   "seeded": "clientde_impl",
-   "seeded_includes": [
-    "managers",
-    "packet",
-    "engine_avp2",
-    "lt1quat"
-   ],
+   "source": "recon/engine/units/clientde_impl/clientde_impl.cpp",
    "original": "clientde_impl.cpp (Jupiter/AVP2 file name; Shogo Mac TU) -- Client.exe 0x49c0..0xaf94 (whole TU: link order client_filemgr.cpp < clientde_impl.cpp < clientde_impl_sys.cpp)",
    "modules": [
     "Client.exe"
@@ -2752,11 +3195,26 @@
      "?ci_Get3DCameraPt@@YAKPAVDObject@@HHPAV?$_CVector@M@@@Z": "0x9ba0"
     }
    },
-   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.1; integrated 2026-10-06): base AVP2 src/client/clientde_impl.cpp (ci_Init slot order and the ClientDE function set/order). Client.exe 0x6e00 is ci_Init(ClientDE*) (196 slot stores, ends calling cis_Init 0xb7e0). LT1 deltas: DBOOL/DRESULT types, vsprintf, VEC_COPY/ROT_COPY component copies, ci_SetObjectPos checks m_pCurShell (2-arg slot), one resource module for FormatString, LT1 Smacker video glue, DECommandVar offsets 0x14/0x18; CClientMgr::AppInitMusic returns DBOOL (caller tests al). Layout additions in managers clientmgr_lt1.h / servermgr_lt1.h (CClientShell +0x28/+0x2c/+0x48/+0xa8, CClientMgr +0x124/+0x278/+0xd44/+0xd48/+0xff0/+0xffc/+0x1010/+0x1014/+0x1044, InputMgr table, DObject +0x70/+0x11c). Not yet reconstructed in the TU: sound slice, render/2D glue, particles, polygrid, model animation, Get3DCameraPt, queries. Integration: 89/89 EXACT; DebugOut (Shogo name, shared with serverde_impl.cpp; proposal: dsi_DebugOut); ci_Init stores ci_GetLightColor 0xaa50, which the atlas labels LIBCMT _strftime (engverify reports the label as overridden: the own body is verified there). Wave 4 (cdi): the whole TU 0x49c0..0xaf94: ci_IntersectSegment + client tick counters (ctik_ResetCounters/ShowTickStatus, as AVP2's object starts), CreateLTClientDE, Eng_CPhysicsLT (vtable 0x7f3c0), ClientCommonLT : SharedCommonLT (vtable 0x7f410; SharedCommonLT::CreateMessage = 0x28070, another TU), LTClientDE (vtable 0x7f438, 0x3b0 bytes; ClientDE vtable 0x7f570, CommonLT vtable 0x7f548), w_DoLightLookup COMDAT (kept copy 0x5650; the same inline as serverde_impl.cpp), the ci_ functions before ci_Init (surface/poly, networking), renderer glue, GetWorldInfoString, sound (soundmgr.h of engine_avp2 + quat_lt1.h), cast/sphere/console, pans, light scale/objects, camera, particles/polygrids, containers, model animation, ci_Term (0xaf90). Residues: w_DoLightLookup (FP scheduling, as serverde_impl), StartHMessageWrite (inline CPacket::Init: image calls _DeleteAndDestroyArray/SetSize, as serverde_impl), ci_SetListener / ci_Get3DCameraPt (x87 scheduling inside the inlined quat_GetVectors), _RecurseAndFindContainers (x87 operand order in the distance test and the inlined MatVMul_H), ci_FitPolyGrid (TU-context: EXACT without the sound headers or with ~100 more macro definitions; not count-sensitive to declarations). Header changes: clientmgr_lt1.h (m_MotionInfo +0x8, m_MoveAbstract +0x4c, m_pWorldObject +0xd24, m_ModelHookFn/User +0x1034, GetPacket(); ShowDrawSurface() guarded), netmgr_lt1.h (GetDriver/GetSessionList/FreeSessionList guarded __CLIENTDE_IMPL_CPP__; IsLobbyLaunched returns BOOL), soundmgr.h (GetLastListenerPosition accessor)."
+   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.1; integrated 2026-10-06): base AVP2 src/client/clientde_impl.cpp (ci_Init slot order and the ClientDE function set/order). Client.exe 0x6e00 is ci_Init(ClientDE*) (196 slot stores, ends calling cis_Init 0xb7e0). LT1 deltas: DBOOL/DRESULT types, vsprintf, VEC_COPY/ROT_COPY component copies, ci_SetObjectPos checks m_pCurShell (2-arg slot), one resource module for FormatString, LT1 Smacker video glue, DECommandVar offsets 0x14/0x18; CClientMgr::AppInitMusic returns DBOOL (caller tests al). Layout additions in managers clientmgr_lt1.h / servermgr_lt1.h (CClientShell +0x28/+0x2c/+0x48/+0xa8, CClientMgr +0x124/+0x278/+0xd44/+0xd48/+0xff0/+0xffc/+0x1010/+0x1014/+0x1044, InputMgr table, DObject +0x70/+0x11c). Not yet reconstructed in the TU: sound slice, render/2D glue, particles, polygrid, model animation, Get3DCameraPt, queries. Integration: 89/89 EXACT; DebugOut (Shogo name, shared with serverde_impl.cpp; proposal: dsi_DebugOut); ci_Init stores ci_GetLightColor 0xaa50, which the atlas labels LIBCMT _strftime (engverify reports the label as overridden: the own body is verified there). Wave 4 (cdi): the whole TU 0x49c0..0xaf94: ci_IntersectSegment + client tick counters (ctik_ResetCounters/ShowTickStatus, as AVP2's object starts), CreateLTClientDE, Eng_CPhysicsLT (vtable 0x7f3c0), ClientCommonLT : SharedCommonLT (vtable 0x7f410; SharedCommonLT::CreateMessage = 0x28070, another TU), LTClientDE (vtable 0x7f438, 0x3b0 bytes; ClientDE vtable 0x7f570, CommonLT vtable 0x7f548), w_DoLightLookup COMDAT (kept copy 0x5650; the same inline as serverde_impl.cpp), the ci_ functions before ci_Init (surface/poly, networking), renderer glue, GetWorldInfoString, sound (soundmgr.h of engine_avp2 + quat_lt1.h), cast/sphere/console, pans, light scale/objects, camera, particles/polygrids, containers, model animation, ci_Term (0xaf90). Residues: w_DoLightLookup (FP scheduling, as serverde_impl), StartHMessageWrite (inline CPacket::Init: image calls _DeleteAndDestroyArray/SetSize, as serverde_impl), ci_SetListener / ci_Get3DCameraPt (x87 scheduling inside the inlined quat_GetVectors), _RecurseAndFindContainers (x87 operand order in the distance test and the inlined MatVMul_H), ci_FitPolyGrid (TU-context: EXACT without the sound headers or with ~100 more macro definitions; not count-sensitive to declarations). Header changes: clientmgr_lt1.h (m_MotionInfo +0x8, m_MoveAbstract +0x4c, m_pWorldObject +0xd24, m_ModelHookFn/User +0x1034, GetPacket(); ShowDrawSurface() guarded), netmgr_lt1.h (GetDriver/GetSessionList/FreeSessionList guarded __CLIENTDE_IMPL_CPP__; IsLobbyLaunched returns BOOL), soundmgr.h (GetLastListenerPosition accessor).",
+   "include_dirs": [
+    "recon/engine/include/clientde_impl",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet",
+    "recon/engine/include/engine_avp2",
+    "recon/libs/lt1quat"
+   ]
   },
   {
-   "source": "ClientMgr.cpp",
-   "seeded": "managers",
+   "source": "recon/engine/units/managers/ClientMgr.cpp",
    "original": "ClientMgr.cpp -- Client.exe 0xdf60..0x1037f (client only; link order C_Util.cpp .. ClientMgr.cpp < ClientShell.cpp)",
    "modules": [
     "Client.exe"
@@ -2822,18 +3280,23 @@
    },
    "not_linked": {},
    "notes": "Adopted from the managers seed pass (base AVP2 src/client/clientmgr.cpp); completed in wave 4 (cm): the whole TU Client.exe 0xdf60..0x1037f (Mac Shogo ClientMgr.cpp order; SetForce COMDAT 0xf620 after cm_Init; the CMoArray<BYTE>::Insert copy kept at 0x102c0 is this TU (first user StartShell; located EXACT, claimed by s_client.cpp in the manifest)). TU-context guards __CLIENTSHELL_METHODS__ / __CLIENTMGR_IMPL__ / __CLIENTSHELL_WORLD__ (clientmgr_lt1.h / servermgr_lt1.h / netmgr_lt1.h; method declarations and the typed member objects). Folded empty bodies: cm_MemoryCleanup (0x4480), cm_Ping (0x20b40); SkyDef_t implicit ctor folded at 0x3b960. AppInitMusic returns DRESULT (32-bit returns; clientde_impl ci_InitMusic truncates to DBOOL). Residue: cm_Init (45 bytes: Pentium scheduling of the dm_AddCleanupHandler argument pushes and of the inlined strcpy setup; not declaration-count sensitive 0..128; statement orders and inline forms tried).",
-   "seeded_includes": [
-    "packet",
-    "clientde_impl"
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet",
+    "recon/engine/include/clientde_impl"
    ]
   },
   {
-   "source": "ClientShell.cpp",
-   "seeded": "engine_avp2",
-   "seeded_includes": [
-    "managers",
-    "packet"
-   ],
+   "source": "recon/engine/units/engine_avp2/ClientShell.cpp",
    "original": "ClientShell.cpp (Mac Shogo traceback TU name; link order ClientMgr.cpp < ClientShell.cpp) -- Client.exe 0x10380..0x1198f (client only)",
    "modules": [
     "Client.exe"
@@ -2883,11 +3346,24 @@
      "?SetForce@MotionInfo_t@@QAEXPAV?$_CVector@M@@@Z"
     ]
    },
-   "notes": "Wave 4 (cm): new TU, base AVP2 src/client/clientshell.cpp back-evolved to LT1; Mac Shogo ClientShell.cpp names/order (static SetWorldBspTexturePointers .. cs_UpdateSurfaceEffects first, emitted after their first users). All 35 functions of 0x10380..0x1198f EXACT incl. the inline CServerMgr ctor/dtor (CreateServerMgr, ??_GCServerMgr 0x108e0), ??_GCClientShell/??1/??_GCNetHandler and the CMoArray<DRecord>::Init COMDAT 0x11900. Inline budget: MotionInfo ctor with VEC_SET and CNetMgr::GetAppGuid() inline (CreateServerMgr). TU-context guards __CLIENTSHELL_METHODS__ / __CLIENTSHELL_WORLD__ (method declarations; WorldBsp/MainWorld/Model/WorldData client view). clienthack_PreLoadWorld keeps the ServerMgr.cpp name (Mac Shogo symbol confirms it)."
+   "notes": "Wave 4 (cm): new TU, base AVP2 src/client/clientshell.cpp back-evolved to LT1; Mac Shogo ClientShell.cpp names/order (static SetWorldBspTexturePointers .. cs_UpdateSurfaceEffects first, emitted after their first users). All 35 functions of 0x10380..0x1198f EXACT incl. the inline CServerMgr ctor/dtor (CreateServerMgr, ??_GCServerMgr 0x108e0), ??_GCClientShell/??1/??_GCNetHandler and the CMoArray<DRecord>::Init COMDAT 0x11900. Inline budget: MotionInfo ctor with VEC_SET and CNetMgr::GetAppGuid() inline (CreateServerMgr). TU-context guards __CLIENTSHELL_METHODS__ / __CLIENTSHELL_WORLD__ (method declarations; WorldBsp/MainWorld/Model/WorldData client view). clienthack_PreLoadWorld keeps the ServerMgr.cpp name (Mac Shogo symbol confirms it).",
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "clientde_impl_sys.cpp",
-   "seeded": "clientde_impl_sys",
+   "source": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
    "original": "UNKNOWN (clientde_impl_sys.cpp: atlas TU label; sorts between clientde_impl.cpp and ClientMgr.cpp as the link order requires) -- Client.exe ~0xafa0..0xdab0 (slice)",
    "modules": [
     "Client.exe"
@@ -2908,16 +3384,22 @@
      "?cis_WarpSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@H@Z": "0xcf10"
     }
    },
-   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.2; integrated 2026-10-06): base AVP2 src/client/sys/win/winclientde_impl.cpp; LT1 prologue (32-entry 5->8 bit colour table), no CreateSurfaceFromString/alpha slots, CisSurface 0x28 bytes. Globals defined in the TU: g_ColorScale5To8 0x8f700, g_SurfaceBank 0x8f790, g_ScreenSurface 0x8f7b0, g_MaskLookup 0x8f7d8. struct_bank.h from build/src/b2_21/Misc."
+   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.2; integrated 2026-10-06): base AVP2 src/client/sys/win/winclientde_impl.cpp; LT1 prologue (32-entry 5->8 bit colour table), no CreateSurfaceFromString/alpha slots, CisSurface 0x28 bytes. Globals defined in the TU: g_ColorScale5To8 0x8f700, g_SurfaceBank 0x8f790, g_ScreenSurface 0x8f7b0, g_MaskLookup 0x8f7d8. struct_bank.h from recon/libs/misc/game.",
+   "include_dirs": [
+    "recon/engine/include/clientde_impl_sys",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "MoveObject.cpp",
-   "seeded": "engine_avp2",
-   "seeded_includes": [
-    "managers",
-    "packet",
-    "lt1quat"
-   ],
+   "source": "recon/engine/DE/Shared/MoveObject.cpp",
    "original": "C:\\proj\\DE\\Shared\\MoveObject.cpp (Shogo 2.2 beta debug server.dll ASSERT path) -- Server.dll 0x15b03..0x18505",
    "modules": [
     "Server.dll",
@@ -2951,11 +3433,25 @@
      "??_H@YGXPAXIHP6EX0@Z@Z"
     ]
    },
-   "notes": "engine_avp2 seeded unit (base AVP2-Reconstructed src/shared/moveobject.cpp, back-evolved to LT1 with the Shogo 2.2 beta debug server.dll as statement-order guide). Server.dll 0x15b03..0x18505: all functions EXACT except CollideAgainstObjects (radius: VC5 emits fmul -0.5/fsubr where the image has fmul 0.5/fadd; isolated tests always negate x+y*c, form not found), GrowDim (two spill slots swapped: fDiff/&vNewPos[nDim] in the dead pState/nDim argument slots; not declaration-count sensitive; Client.exe GrowDim EXACT) and the Norm COMDAT 0x184d3 (x-term operand order, TU context: impl_common.h fixes it but breaks ChangeObjectDimensions Dot order). Header COMDAT copies MatVMul_InPlace_H/MatMul/MatVMul_H/quat_ConvertToMatrix IGNORED (kept copies are other TUs). Client.exe: MoveObject, CollideAgainstObjects, DoSolidWMCollision, CheckIntersectOnMovement, RotateWorldModel, MaybeCollideWorldModel differ in /O2 x87 scheduling / stack temps of inlined code (SetObjectBoundingBox, quat_ConvertToMatrix, MatVMul_H, IsWorldModel) - TU context. physics_lt.h include is a TU-context hypothesis (OURS)."
+   "notes": "engine_avp2 seeded unit (base AVP2-Reconstructed src/shared/moveobject.cpp, back-evolved to LT1 with the Shogo 2.2 beta debug server.dll as statement-order guide). Server.dll 0x15b03..0x18505: all functions EXACT except CollideAgainstObjects (radius: VC5 emits fmul -0.5/fsubr where the image has fmul 0.5/fadd; isolated tests always negate x+y*c, form not found), GrowDim (two spill slots swapped: fDiff/&vNewPos[nDim] in the dead pState/nDim argument slots; not declaration-count sensitive; Client.exe GrowDim EXACT) and the Norm COMDAT 0x184d3 (x-term operand order, TU context: impl_common.h fixes it but breaks ChangeObjectDimensions Dot order). Header COMDAT copies MatVMul_InPlace_H/MatMul/MatVMul_H/quat_ConvertToMatrix IGNORED (kept copies are other TUs). Client.exe: MoveObject, CollideAgainstObjects, DoSolidWMCollision, CheckIntersectOnMovement, RotateWorldModel, MaybeCollideWorldModel differ in /O2 x87 scheduling / stack temps of inlined code (SetObjectBoundingBox, quat_ConvertToMatrix, MatVMul_H, IsWorldModel) - TU context. physics_lt.h include is a TU-context hypothesis (OURS).",
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet",
+    "recon/libs/lt1quat"
+   ]
   },
   {
-   "source": "NetMgr.cpp",
-   "seeded": "managers",
+   "source": "recon/engine/DE/NewNet/NetMgr.cpp",
    "original": "C:\\proj\\DE\\NewNet\\NetMgr.cpp (slice)",
    "modules": [
     "Server.dll",
@@ -3056,9 +3552,6 @@
    },
    "not_linked": {},
    "notes": "Adopted from the managers seed pass (docs/seed_pass/managers.md; plan build/seedpass/managers/manifest.json). Slice of the original file.",
-   "seeded_includes": [
-    "packet"
-   ],
    "ignore": {
     "Server.dll": [
      "?AddRef@RefObj@@UAEXXZ",
@@ -3076,11 +3569,23 @@
      "?Release@RefObj@@UAEXXZ",
      "?ShutdownRefObj@RefObj@@UAEXXZ"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "SoundTrack.cpp",
-   "seeded": "managers",
+   "source": "recon/engine/DE/MiniServ/SoundTrack.cpp",
    "original": "C:\\proj\\DE\\MiniServ\\SoundTrack.cpp (+ inline SetSoundTrackChangeFlags of SoundTrack.h)",
    "modules": [
     "Server.dll",
@@ -3105,16 +3610,23 @@
    },
    "not_linked": {},
    "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/soundtrack.cpp); statement order cross-checked with the Shogo 2.2 debug build (0x613d0 Init, 0x6181e Update): LT1 VEC_COPY member copies, change flags collected in a WORD in Update. Client.exe: Update EXACT; Init (0x636b0) differs in x87 operand order (TU context).",
-   "seeded_includes": [
-    "packet"
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
    ]
   },
   {
    "source": "recon/engine/DE/Shared/PacketCompress.cpp",
    "original": "C:\\proj\\DE\\Shared\\PacketCompress.cpp",
-   "seeded_includes": [
-    "packet"
-   ],
    "modules": [
     "Server.dll",
     "Client.exe"
@@ -3142,11 +3654,22 @@
     }
    },
    "not_linked": {},
-   "notes": "Own text. Server.dll and Client.exe: all 8 functions EXACT (pc_CompressPacket and helpers; Shogo Linux names)."
+   "notes": "Own text. Server.dll and Client.exe: all 8 functions EXACT (pc_CompressPacket and helpers; Shogo Linux names).",
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "parse_world_info.cpp",
-   "seeded": "parse_world_info",
+   "source": "recon/engine/units/parse_world_info/parse_world_info.cpp",
    "original": "parse_world_info.cpp (Jupiter / AVP2 file name; Server.dll link order PacketCompress.cpp < parse_world_info.cpp < ratetracker.cpp)",
    "modules": [
     "Server.dll",
@@ -3160,11 +3683,22 @@
      "?ParseAmbientLight@@YAHPADPAV?$_CVector@M@@@Z": "0x43040"
     }
    },
-   "notes": "2026-10-06: base Jupiter tools/shared/engine/parse_world_info.cpp (LT1-era tools snapshot); LT1 types (DVector, VEC_INIT/VEC_CLAMP, BOOL result); ParseLightTableRes is not in this TU. Both modules EXACT."
+   "notes": "2026-10-06: base Jupiter tools/shared/engine/parse_world_info.cpp (LT1-era tools snapshot); LT1 types (DVector, VEC_INIT/VEC_CLAMP, BOOL result); ParseLightTableRes is not in this TU. Both modules EXACT.",
+   "include_dirs": [
+    "recon/engine/include/parse_world_info",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "ratetracker.cpp",
-   "seeded": "ratetracker",
+   "source": "recon/libs/ratetracker/ratetracker.cpp",
    "original": "ratetracker.cpp (Jupiter / AVP2 file name)",
    "modules": [
     "Server.dll",
@@ -3190,14 +3724,22 @@
      "?Init@RateTracker@@QAEXM@Z"
     ]
    },
-   "notes": "2026-10-06: Jupiter runtime/shared/src/ratetracker.cpp/.h unchanged (code identical to LT1); RateTracker::Init(float) not linked. The class is also declared (partially) in managers netmgr_lt1.h for the net TUs; same layout."
+   "notes": "2026-10-06: Jupiter runtime/shared/src/ratetracker.cpp/.h unchanged (code identical to LT1); RateTracker::Init(float) not linked. The class is also declared (partially) in managers netmgr_lt1.h for the net TUs; same layout.",
+   "include_dirs": [
+    "recon/libs/ratetracker",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "s_client.cpp",
-   "seeded": "managers",
-   "seeded_includes": [
-    "packet"
-   ],
+   "source": "recon/engine/DE/MiniServ/s_client.cpp",
    "original": "C:\\proj\\DE\\MiniServ\\s_client.cpp (Shogo 2.2 debug build path) -- Server.dll 0x1b46b..0x1d5e2",
    "modules": [
     "Server.dll",
@@ -3327,14 +3869,23 @@
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"
     ]
    },
-   "notes": "Managers seeded unit (structural seed AVP2-Reconstructed src/server/s_client.cpp, bodies back-evolved / decompiled to LT1). Server.dll 0x1b46b..0x1d5e2: all 57 functions EXACT. Client.exe (/O2): 31 EXACT; the rest differ by /O2 inlining of CPacket::WriteType and register allocation (UpdatePuttingInWorld, TellClientToPreloadStuff, SendCompressionTables, ...); WriteEndUpdateInfo (1 byte), sm_ProcessNagledPackets (7) and sm_UpdateClientInWorld (9) are near."
+   "notes": "Managers seeded unit (structural seed AVP2-Reconstructed src/server/s_client.cpp, bodies back-evolved / decompiled to LT1). Server.dll 0x1b46b..0x1d5e2: all 57 functions EXACT. Client.exe (/O2): 31 EXACT; the rest differ by /O2 inlining of CPacket::WriteType and register allocation (UpdatePuttingInWorld, TellClientToPreloadStuff, SendCompressionTables, ...); WriteEndUpdateInfo (1 byte), sm_ProcessNagledPackets (7) and sm_UpdateClientInWorld (9) are near.",
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "s_concommand.cpp",
-   "seeded": "managers",
-   "seeded_includes": [
-    "packet"
-   ],
+   "source": "recon/engine/units/managers/s_concommand.cpp",
    "original": "s_concommand.cpp (seed name; Server.dll 0x1d5e3..0x1dbd4 between s_client.cpp and S_Net.cpp)",
    "modules": [
     "Server.dll",
@@ -3391,14 +3942,23 @@
     }
    },
    "not_linked": {},
-   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/s_concommand.cpp). Command table g_ServerCommandStructs at 0x49288 (10 entries). SmartPointer<CPacket> copy assignment (0xb523) is emitted by several objects; this one is registered here (kept copy placement unproven). Client.exe: sc_Alloc/sc_Free are folded (ICF) with the client engine's operator new/delete (0x1c720/0x17bf0, dalloc/dfree wrappers); both names are verified there (folded)."
+   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/s_concommand.cpp). Command table g_ServerCommandStructs at 0x49288 (10 entries). SmartPointer<CPacket> copy assignment (0xb523) is emitted by several objects; this one is registered here (kept copy placement unproven). Client.exe: sc_Alloc/sc_Free are folded (ICF) with the client engine's operator new/delete (0x1c720/0x17bf0, dalloc/dfree wrappers); both names are verified there (folded).",
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "interlink.cpp",
-   "seeded": "managers",
-   "seeded_includes": [
-    "packet"
-   ],
+   "source": "recon/engine/units/managers/interlink.cpp",
    "original": "interlink.cpp (seed name; Server.dll 0x110ed..0x1134c)",
    "modules": [
     "Server.dll",
@@ -3425,14 +3985,23 @@
     }
    },
    "not_linked": {},
-   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/interlink.cpp)."
+   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/interlink.cpp).",
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "server_filemgr.cpp",
-   "seeded": "managers",
-   "seeded_includes": [
-    "packet"
-   ],
+   "source": "recon/engine/units/managers/server_filemgr.cpp",
    "original": "server_filemgr.cpp (seed name; Server.dll 0x20486..0x2089a)",
    "modules": [
     "Server.dll",
@@ -3474,11 +4043,23 @@
     }
    },
    "not_linked": {},
-   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/server_filemgr.cpp)."
+   "notes": "Added to the managers seeded unit (base AVP2-Reconstructed src/server/server_filemgr.cpp).",
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "streamsim.cpp",
-   "seeded": "streamsim",
+   "source": "recon/engine/units/streamsim/streamsim.cpp",
    "original": "streamsim.cpp (seed name; Server.dll 0x292ef..0x2966f)",
    "modules": [
     "Server.dll",
@@ -3542,11 +4123,22 @@
      "?streamsim_OpenMemStream@@YAPAVDStream@@XZ"
     ]
    },
-   "notes": "New seeded unit (base AVP2-Reconstructed src/kernel/sys/win/streamsim.cpp). Release()s folded with RefObj::ShutdownRefObj (0x2956c); SSMemStream::ErrorStatus with BaseFileStream::ErrorStatus (0x2953f); SSMemStream::GetLen with RezFileStream::GetPos (0x5a78). streamsim_OpenMemStream not linked in Server.dll."
+   "notes": "New seeded unit (base AVP2-Reconstructed src/kernel/sys/win/streamsim.cpp). Release()s folded with RefObj::ShutdownRefObj (0x2956c); SSMemStream::ErrorStatus with BaseFileStream::ErrorStatus (0x2953f); SSMemStream::GetLen with RezFileStream::GetPos (0x5a78). streamsim_OpenMemStream not linked in Server.dll.",
+   "include_dirs": [
+    "recon/engine/include/streamsim",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "text_mgr.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/units/engine_avp2/text_mgr.cpp",
    "original": "text_mgr.cpp (AVP2 / Jupiter file name; Client.exe link order visit_pvs.cpp < text_mgr.cpp < timemgr.cpp) -- Client.exe 0x67090..0x67b72 (client only)",
    "modules": [
     "Client.exe"
@@ -3561,14 +4153,22 @@
      "?tmgr_DeleteFont@@YAXPAUHDEFONT_t@@@Z": "0x67240",
      "?tmgr_DrawTextToSurface@@YAXPAVCisSurface@@PAUDRect_t@@1KK@Z": "0x67630"
     }
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "S_Net.cpp",
-   "seeded": "managers",
-   "seeded_includes": [
-    "packet"
-   ],
+   "source": "recon/engine/DE/MiniServ/S_Net.cpp",
    "original": "C:\\proj\\DE\\MiniServ\\S_Net.cpp",
    "modules": [
     "Server.dll",
@@ -3627,7 +4227,20 @@
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z",
      "?NumBytesToWrite@CPacket@@QAEHXZ"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
+   ]
   },
   {
    "source": "recon/engine/DE/MiniServ/s_record.cpp",
@@ -3635,10 +4248,6 @@
    "modules": [
     "Server.dll",
     "Client.exe"
-   ],
-   "seeded_includes": [
-    "managers",
-    "packet"
    ],
    "defines": {
     "Server.dll": [
@@ -3676,20 +4285,27 @@
      "?sm_ReadDemoRecord@@YAKPAVCServerMgr@@PAXPAEPAG@Z": "0x4d590"
     }
    },
-   "notes": "No seed (BINARY_DECOMPILED); names ours except sm_PlayDemo (used by s_concommand.cpp). Server.dll 0x1f995..0x1feeb: 11 of 12 functions EXACT; sm_UpdateDemoPlayback differs by register allocation (zero/dResult registers, pFrameTime kept in a register; no count shift or declaration order reproduces it). Client.exe: 10 EXACT; sm_DemoRecordPacket and sm_UpdateDemoPlayback differ (/O2 inline/loop layout)."
+   "notes": "No seed (BINARY_DECOMPILED); names ours except sm_PlayDemo (used by s_concommand.cpp). Server.dll 0x1f995..0x1feeb: 11 of 12 functions EXACT; sm_UpdateDemoPlayback differs by register allocation (zero/dResult registers, pFrameTime kept in a register; no count shift or declaration order reproduces it). Client.exe: 10 EXACT; sm_DemoRecordPacket and sm_UpdateDemoPlayback differ (/O2 inline/loop layout).",
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "serverde_impl.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/DE/MiniServ/serverde_impl.cpp",
    "original": "C:\\proj\\DE\\MiniServ\\serverde_impl.cpp (Shogo 2.2 debug build path) -- Server.dll 0x211b4..0x25cda",
    "modules": [
     "Server.dll",
     "Client.exe"
-   ],
-   "seeded_includes": [
-    "managers",
-    "packet",
-    "lt1quat"
    ],
    "defines": {
     "Server.dll": [
@@ -4150,14 +4766,25 @@
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z",
      "?w_DoLightLookup@@YAXPAULightTable_t@@PAV?$_CVector@M@@PAUDRGBColor@@@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet",
+    "recon/libs/lt1quat"
+   ]
   },
   {
-   "source": "server_extradata.cpp",
-   "seeded": "managers",
-   "seeded_includes": [
-    "packet"
-   ],
+   "source": "recon/engine/units/managers/server_extradata.cpp",
    "original": "server_extradata.cpp (AVP2/Jupiter seed name; the LT1 TU between the demo TU and server_filemgr.cpp)",
    "modules": [
     "Server.dll",
@@ -4194,11 +4821,23 @@
      "?se_InitModel@@YAKPAVCServerMgr@@PAVDObject@@PAUObjectCreateStruct_t@@@Z": "0x4d9b0"
     }
    },
-   "notes": "Managers seeded unit (base AVP2-Reconstructed src/server/server_extradata.cpp, back-evolved to LT1). Server.dll 0x1feec..0x20485 all EXACT. Client.exe build (no DE_SERVER_COMPILE): se_LoadModel calls clienthack_InheritModel(pModel) (Client 0x116e0; Mac Shogo symbol name) before storing *ppModel. Residue: Client se_InitModel (/O2 splits the AT_DOCALLBACKS byte or into load/or/store across the m_pUserData store; the image keeps or byte ptr [esi+0x148],4 -- not reproduced; BYTE/char/DDWORD m_Flags, statement order and a tracker pointer tried)."
+   "notes": "Managers seeded unit (base AVP2-Reconstructed src/server/server_extradata.cpp, back-evolved to LT1). Server.dll 0x1feec..0x20485 all EXACT. Client.exe build (no DE_SERVER_COMPILE): se_LoadModel calls clienthack_InheritModel(pModel) (Client 0x116e0; Mac Shogo symbol name) before storing *ppModel. Residue: Client se_InitModel (/O2 splits the AT_DOCALLBACKS byte or into load/or/store across the m_pUserData store; the image keeps or byte ptr [esi+0x148],4 -- not reproduced; BYTE/char/DDWORD m_Flags, statement order and a tracker pointer tried).",
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "shellbind.cpp",
-   "seeded": "engine_avp2",
+   "source": "recon/engine/units/engine_avp2/shellbind.cpp",
    "original": "shellbind.cpp (AVP2-Reconstructed seed name; file not named by the LT1 evidence; link order between ServerMgr.cpp and slmessagehelper.cpp) -- Server.dll 0x28997..0x28a95",
    "modules": [
     "Server.dll",
@@ -4223,15 +4862,22 @@
     "Server.dll": [
      "DE_SERVER_COMPILE"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "shellnet.cpp",
-   "seeded": "engine_avp2",
-   "seeded_includes": [
-    "managers",
-    "packet"
-   ],
+   "source": "recon/engine/units/engine_avp2/shellnet.cpp",
    "original": "shellnet.cpp (Jupiter / AVP2 file name; link order shellbind.cpp < shellnet.cpp < slmessagehelper.cpp) -- Client.exe 0x590a0..0x5ce4f (client only)",
    "modules": [
     "Client.exe"
@@ -4265,7 +4911,21 @@
      "??0ObjectCreateStruct_t@@QAE@XZ"
     ]
    },
-   "notes": "Wave 4 (sn): CClientShell's network side, base AVP2 src/client/shellnet.cpp back-evolved to LT1; names from the Mac Shogo client symbols (function order = Mac order). Client.exe 35 of 38 TU functions EXACT (+ header COMDAT copies SetSize, _InitArray, ReadType<BYTE/WORD/DWORD>, ~SmartPointer located at their kept copies). Inline budget: handlers read through the LT1 CPacket accessors ReadByte/ReadWord/ReadDWord/ReadFloat/WriteByte (Shogo Linux symbols; packet.h under __PACKET_ACCESSORS__), packet.h ReadType/WriteType keep the debug-build ASSERT as an expression (GoodLinkList.h's empty release ASSERT), CClientMgr::SetupError and CClientShell::GetWorld are inline. Residues: OnLoadWorldPacket 1 byte ([base+index] order in the inlined WriteType, TU context), OnFogLightPacket (loop counter x not kept in ebx), RelightWorldPoints (inlined w_DoFogLookup x87 scheduling / frame)."
+   "notes": "Wave 4 (sn): CClientShell's network side, base AVP2 src/client/shellnet.cpp back-evolved to LT1; names from the Mac Shogo client symbols (function order = Mac order). Client.exe 35 of 38 TU functions EXACT (+ header COMDAT copies SetSize, _InitArray, ReadType<BYTE/WORD/DWORD>, ~SmartPointer located at their kept copies). Inline budget: handlers read through the LT1 CPacket accessors ReadByte/ReadWord/ReadDWord/ReadFloat/WriteByte (Shogo Linux symbols; packet.h under __PACKET_ACCESSORS__), packet.h ReadType/WriteType keep the debug-build ASSERT as an expression (GoodLinkList.h's empty release ASSERT), CClientMgr::SetupError and CClientShell::GetWorld are inline. Residues: OnLoadWorldPacket 1 byte ([base+index] order in the inlined WriteType, TU context), OnFogLightPacket (loop counter x not kept in ebx), RelightWorldPoints (inlined w_DoFogLookup x87 scheduling / frame).",
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
    "source": "recon/engine/DE/MiniServ/slmessagehelper.cpp",
@@ -4273,10 +4933,6 @@
    "modules": [
     "Server.dll",
     "Client.exe"
-   ],
-   "seeded_includes": [
-    "managers",
-    "packet"
    ],
    "defines": {
     "Server.dll": [
@@ -4304,14 +4960,23 @@
     "Server.dll": [
      "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"
     ]
-   }
+   },
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "SMoveAbstract.cpp",
-   "seeded": "managers",
-   "seeded_includes": [
-    "packet"
-   ],
+   "source": "recon/engine/units/managers/SMoveAbstract.cpp",
    "original": "SMoveAbstract.cpp (class name; hypothesis) -- Server.dll 0x28be6..0x28e5e",
    "modules": [
     "Server.dll",
@@ -4355,7 +5020,20 @@
      "?IsServer@SMoveAbstract@@UAEHXZ": "0x6bdc0"
     }
    },
-   "notes": "Managers seeded unit (base AVP2-Reconstructed src/server/smoveabstract.cpp, back-evolved to LT1). Server.dll 0x28be6..0x28e5e all EXACT (12 vtable methods + FullMoveObject; header COMDAT copies SetObjectChangeFlags 0x1f0ad and _CVector<float>::MagSqr 0x15aaa identical). The SLMessageHelper functions 0x28a96..0x28be5 before it are another TU (not reconstructed). TU context: impl_common.h (ours) puts MoveAttachments' x-add operand order right for Server.dll (window ~50..160 extra declarations); Client.exe needs the opposite order (residue: the server and client builds of the original had different header contexts). Client IsServer is folded at 0x6bdc0 with another return-1 body (ambiguous)."
+   "notes": "Managers seeded unit (base AVP2-Reconstructed src/server/smoveabstract.cpp, back-evolved to LT1). Server.dll 0x28be6..0x28e5e all EXACT (12 vtable methods + FullMoveObject; header COMDAT copies SetObjectChangeFlags 0x1f0ad and _CVector<float>::MagSqr 0x15aaa identical). The SLMessageHelper functions 0x28a96..0x28be5 before it are another TU (not reconstructed). TU context: impl_common.h (ours) puts MoveAttachments' x-add operand order right for Server.dll (window ~50..160 extra declarations); Client.exe needs the opposite order (residue: the server and client builds of the original had different header contexts). Client IsServer is folded at 0x6bdc0 with another return-1 body (ambiguous).",
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
+   ]
   },
   {
    "source": "recon/engine/DE/Client/console.cpp",
@@ -4373,7 +5051,18 @@
     }
    },
    "original": "console.cpp (AVP2 filename and Shogo client console-function cluster; partial TU reconstruction)",
-   "notes": "Wave 5: own binary-guided console history and variadic output wrappers, Client.exe 0x16730..0x167cf and 0x16ca0..0x16d3f; con_PrintString 0x16bb0 remains a measured source-form residue. Layout offsets from retail code and Shogo names. See LOG.md."
+   "notes": "Wave 5: own binary-guided console history and variadic output wrappers, Client.exe 0x16730..0x167cf and 0x16ca0..0x16d3f; con_PrintString 0x16bb0 remains a measured source-form residue. Layout offsets from retail code and Shogo names. See LOG.md.",
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
    "source": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
@@ -4381,10 +5070,6 @@
    "modules": [
     "Server.dll",
     "Client.exe"
-   ],
-   "seeded_includes": [
-    "managers",
-    "packet"
    ],
    "functions": {
     "Server.dll": {
@@ -4430,17 +5115,26 @@
      "?SendTcpIp@CBaseDriver@@UAEKPBXKPBDK@Z": "0x1eca0"
     }
    },
-   "notes": "Partial TU: CBaseDriver default virtuals only. Names/signatures from recovered manager header and Shogo Linux symbols; byte forms / return values from retail CLocalDriver vtable targets. Exact-only status per scratch build; other DPlay bodies remain unresolved."
+   "notes": "Partial TU: CBaseDriver default virtuals only. Names/signatures from recovered manager header and Shogo Linux symbols; byte forms / return values from retail CLocalDriver vtable targets. Exact-only status per scratch build; other DPlay bodies remain unresolved.",
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "client_filemgr.cpp",
+   "source": "recon/engine/units/client_filemgr/client_filemgr.cpp",
    "original": "client_filemgr.cpp (Shogo Mac TU name evidence; new LT1 implementation)",
    "modules": [
     "Client.exe"
-   ],
-   "seeded_includes": [
-    "managers",
-    "packet"
    ],
    "functions": {
     "Client.exe": {
@@ -4457,7 +5151,20 @@
     }
    },
    "notes": "Wave 5 partial TU: ten exact functions with LT1 CStringHolder and StructBank layout, verified both full engine baseline protection and stored-form reproduction. cf_GetFileIdentifier remains scratch-only. Names from Shogo Mac, layout and branches from retail disassembly; see LOG.md.",
-   "seeded": "client_filemgr"
+   "include_dirs": [
+    "recon/engine/include/client_filemgr",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
    "source": "recon/engine/DE/NewNet/tcpdriver.cpp",
@@ -4474,21 +5181,26 @@
      "?SendTo@TCPDriver@@QAEHHPAXKPAUsockaddr_in@@@Z": "0x64b60"
     }
    },
-   "seeded_includes": [
-    "managers",
-    "packet"
-   ],
-   "notes": "Wave 5: Client SendTo exact with the pinned VC5 SP3 imported WinSock2 declaration. Server remains UNPROVEN (12/33 differing bytes); natural length cast/comparison variants leave it unchanged. No compiler environment changes. See LOG.md."
+   "notes": "Wave 5: Client SendTo exact with the pinned VC5 SP3 imported WinSock2 declaration. Server remains UNPROVEN (12/33 differing bytes); natural length cast/comparison variants leave it unchanged. No compiler environment changes. See LOG.md.",
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
-   "source": "objectmgr.cpp",
+   "source": "recon/engine/units/objectmgr/objectmgr.cpp",
    "modules": [
     "Server.dll",
     "Client.exe"
-   ],
-   "seeded_includes": [
-    "managers",
-    "packet"
    ],
    "original": "objectmgr.cpp -- LT1 engine object manager; evidence: retail addresses and Shogo sibling signatures",
    "functions": {
@@ -4504,7 +5216,20 @@
     }
    },
    "notes": "Wave 5 partial LT1 object manager: om_Init and om_CreateAttachment exact in both images; om_Term remains measured unproven. Genuine StructBank and DList offsets, retail self-linked global sentinel; names/layout uncertainty stated in source and LOG.md.",
-   "seeded": "objectmgr"
+   "include_dirs": [
+    "recon/engine/include/objectmgr",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
    "source": "recon/engine/DE/Common/World/visit_pvs.cpp",
@@ -4527,9 +5252,18 @@
     }
    },
    "notes": "Wave 5 measured partial VisitPVS TU. Server pv_ReadVisBit exact; traversal and object filters remain unproven both images. Request view-pointer semantic type is unresolved and explicitly documented using private offset views, not a global layout change. See LOG.md.",
-   "seeded_includes": [
-    "managers",
-    "packet"
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
    ]
   },
   {
@@ -4557,19 +5291,25 @@
      "?model_BuildNodePointerArray@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z": "0x376a0"
     }
    },
-   "notes": "Private wave-6 reconstruction. Symbols and field/type view names are OURS, not recovered attribution. Release helper recurses over measured child stride 0x34; array helper copies count, frees/reallocates count*0x40 storage and updates the measured allocation counter. Both exact in both modules under strict engverify. Includes OURS BuildNodePointerArray strict body; FillNodePointerArray remains an external declaration used by it, with RVA mapping retained for relocation verification, but no body is claimed for Fill."
+   "notes": "Private wave-6 reconstruction. Symbols and field/type view names are OURS, not recovered attribution. Release helper recurses over measured child stride 0x34; array helper copies count, frees/reallocates count*0x40 storage and updates the measured allocation counter. Both exact in both modules under strict engverify. Includes OURS BuildNodePointerArray strict body; FillNodePointerArray remains an external declaration used by it, with RVA mapping retained for relocation verification, but no body is claimed for Fill.",
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "clippoly.cpp",
+   "source": "recon/engine/DE/Common/World/clippoly.cpp",
    "original": "C:/proj/DE/Common/World/clippoly.cpp (filename from Shogo, directory inferred)",
    "modules": [
     "Server.dll",
     "Client.exe"
-   ],
-   "seeded_includes": [
-    "engine_avp2",
-    "managers",
-    "packet"
    ],
    "functions": {
     "Server.dll": {
@@ -4580,7 +5320,21 @@
     }
    },
    "notes": "Wave5 own LT1 polygon clip body, Server exact; Client 595/716 unmasked bytes differ (781 vs755B), near codegen only. Live buffer initialization order resolves Server. No placement or instruction escape. See LOG.md.",
-   "seeded": "clippoly"
+   "include_dirs": [
+    "recon/engine/include/clippoly",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/engine_avp2",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ]
   },
   {
    "source": "recon/engine/DE/Shared/lasm.cpp",
@@ -4617,10 +5371,21 @@
      "?lasm_OURSPushFloatConstant@@YAXPAULAsmMgr_t@@@Z": "0x31b00"
     }
    },
-   "notes": "OURS immediate-float opcode helper; direct typed literal forwarding is strict in both modules from a minimal TU overlay. The bytecode float is forwarded unchanged and the cursor advances by four bytes."
+   "notes": "OURS immediate-float opcode helper; direct typed literal forwarding is strict in both modules from a minimal TU overlay. The bytecode float is forwarded unchanged and the cursor advances by four bytes.",
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "sprite.cpp",
+   "source": "recon/engine/units/sprite/sprite.cpp",
    "original": "sprite.cpp; sibling symbol evidence, directory uncertain",
    "modules": [
     "Client.exe"
@@ -4634,10 +5399,21 @@
     }
    },
    "notes": "Four sprite functions strict in Client.exe. AVP2 loader back-evolved to LT1 DStream/FileRef layouts; null animation leaves current frame, zero length clears it. Keyed/translucent flags are byte fields at +0x30/+0x38.",
-   "seeded": "sprite"
+   "include_dirs": [
+    "recon/engine/include/sprite",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "cobject_wave.cpp",
+   "source": "recon/engine/units/cobject/cobject_wave.cpp",
    "modules": [
     "Client.exe"
    ],
@@ -4647,14 +5423,21 @@
     }
    },
    "tu_confidence": "unknown; ClientMgr relationship only, RVA is outside main ClientMgr region",
-   "seeded": "cobject"
+   "include_dirs": [
+    "recon/engine/include/cobject",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ]
   },
   {
-   "source": "input.cpp",
-   "seeded": "input_win",
-   "seeded_includes": [
-    "input_win"
-   ],
+   "source": "recon/engine/units/input_win/input.cpp",
    "modules": [
     "Client.exe"
    ],
@@ -4669,7 +5452,20 @@
      "?Term@InputMgr@@QAEPAU1@K@Z": "0x2c8e0"
     }
    },
-   "notes": "Init and IsInitted are strict. DirectInput 5 creation retries version 0x300 after failure of 0x500. Enumeration callback is a declaration-only dependency, native scope/name uncertain. OURS InputMgr::Term is a strict 96-byte unlink/delete helper at 0x2c8e0; native class/method names and full object extent are unknown. Larger input_Term remains unreconstructed."
+   "notes": "Init and IsInitted are strict. DirectInput 5 creation retries version 0x300 after failure of 0x500. Enumeration callback is a declaration-only dependency, native scope/name uncertain. OURS InputMgr::Term is a strict 96-byte unlink/delete helper at 0x2c8e0; native class/method names and full object extent are unknown. Larger input_Term remains unreconstructed.",
+   "include_dirs": [
+    "recon/engine/include/input_win",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/input_win"
+   ]
   }
  ],
  "libraries": {
@@ -4694,7 +5490,8 @@
      "0x7e300"
     ]
    },
-   "evidence": "RezMgr + Lith: separately built static library, byte-identical in Server.dll and Client.exe; reproduces only with /GX /O2 (VC5 SP3). Seed pass: docs/seed_pass/rezmgr.md; source as seeded unit recon/seeded/rezmgr (scripts/materialize_seeded.py); expected RVAs from build/seedpass/rezmgr/mk_expected.py."
+   "evidence": "RezMgr + Lith: separately built static library, byte-identical in Server.dll and Client.exe; reproduces only with /GX /O2 (VC5 SP3). Seed pass: docs/seed_pass/rezmgr.md; source as seeded unit recon/seeded/rezmgr (scripts/materialize_seeded.py); expected RVAs from build/seedpass/rezmgr/mk_expected.py.",
+   "include_dirs": []
   }
  },
  "_doc_include_dirs": "build/seeded/<unit> entries are materialized seeded units (scripts/materialize_seeded.py; build_engine.py materializes them first): engine-wide headers whose text derives from a seed (bdefs.h, concommand.h, stringmgr.h, appresource.h: engine_jupiter; dhashtable.h: dhashtable). Their original locations were DE/Shared and DE/win. They come last: VC5's external-symbol order in the object depends on the include-path search (failed probes allocate), so inserting directories before AppHeaders/Misc reorders the symbol tables of TUs whose headers live there (codegen unchanged); at the end every object stays byte-identical to the build from recon/engine."

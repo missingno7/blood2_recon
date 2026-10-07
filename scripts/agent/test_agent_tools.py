@@ -1,24 +1,4 @@
-"""Self-test of the agent tools. Runs only in scratch: no canonical file is written, promotion runs only
-with --verify-only semantics and with publication disabled, experiment history goes to a temporary
-directory. Uses build_engine.py / engverify.py as committed at HEAD (--pin-rev HEAD), so the test does
-not depend on work in progress in the working tree.
-
-Usage: python scripts/agent/test_agent_tools.py [-v] [-k PATTERN] [--fast]
-  --fast   skip the clean multi-build tests (location independence, promote --verify-only runs)
-
-Covered:
-  scratch builds are location independent (two equal-length roots: identical objects modulo the COFF
-    timestamp) and the object cache reproduces cold statuses
-  search on an EXACT function with its canonical body: EXACT_MATCH in both modules, no peer loss
-  search on a deliberately wrong body: the regression is reported per module
-  promote --verify-only: refuses the wrong body (target weakens) and accepts a real pending candidate
-    (manifest RVA from vtable evidence) without publishing
-  publication journal: failpoint rollback, crash recovery (--recover), concurrent-edit preservation,
-    fail-closed readers
-  locks: per-function search lock, global promotion lock, recovery refusing a live promotion
-  acceptance syntax (asm/volatile/pragma) and the private-header rule for TU patches
-  seeded re-derivation: no-op publishes nothing; an edit materializes back to the candidate text
-"""
+"""Scratch-only self-test of current ordinary-source gate, locks, rollback, and historical clean builds."""
 import json, os, shutil, sys, tempfile, time, unittest
 from pathlib import Path
 
@@ -28,10 +8,9 @@ import scratch as S
 import evidence as E
 import search as SE
 import promote as P
-import seeded as SD
 import transaction as T
 
-PIN = 'HEAD'
+PIN = None
 FUNC = '?bm_BindModule@@YAHPADPAPAVCBindModuleType@@@Z'     # seeded engine_avp2 bindmgr.cpp, EXACT in both modules
 FAST = '--fast' in sys.argv
 
@@ -155,7 +134,7 @@ class LockTests(Base):
 class JournalTests(Base):
     def fake_root(self):
         root = Path(tempfile.mkdtemp(prefix='jroot-', dir=self.tmp))
-        files = {'recon/engine/DE/x.cpp': b'old source\r\n', 'recon/seeded/u/edits.json': b'[old]',
+        files = {'recon/engine/DE/x.cpp': b'old source\r\n', 'recon/libs/u/file.cpp': b'[old]',
                  'analysis/engine_recon_status.json': b'{"old": 1}'}
         for rel, data in files.items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -166,7 +145,7 @@ class JournalTests(Base):
         root, files = self.fake_root()
         journal = root / 'journal.json'
         changes = [(rel, data, data.replace(b'old', b'new')) for rel, data in files.items()]
-        changes.append(('recon/seeded/u/own/new.h', None, b'new file'))
+        changes.append(('recon/libs/u/new.h', None, b'new file'))
         seen = []
 
         def failpoint(rel):
@@ -177,7 +156,7 @@ class JournalTests(Base):
             T.publish(changes, root=root, journal=journal, failpoint=failpoint)
         for rel, data in files.items():
             self.assertEqual((root / rel).read_bytes(), data)
-        self.assertFalse((root / 'recon/seeded/u/own/new.h').exists())
+        self.assertFalse((root / 'recon/libs/u/new.h').exists())
         self.assertFalse(journal.exists())
         T.publish(changes, root=root, journal=journal)          # and a clean publication commits all files
         for rel, before, after in changes:
@@ -235,27 +214,6 @@ class JournalTests(Base):
                 T.publish([(rel, None, b'x')], root=root, journal=root / 'j.json')
 
 
-class SeededTests(Base):
-    def test_rederive(self):
-        man = A.manifest()
-        fn = A.resolve(FUNC, man=man)
-        unit, fname = fn['tu']['seeded'], fn['tu']['source']
-        with S.tree(label='test') as root:
-            text = (root / 'build' / 'seeded' / unit / fname).read_bytes()
-        d0, pub0, _ = SD.rederive(unit, {fname: text})
-        self.assertEqual(pub0, {}, 'a no-op re-derivation must not change the stored form')
-        new = text.replace(b'return BIND_CANTFINDMODULE;', b'return BIND_CANTFINDMODULE; // OURS: test', 1)
-        d1, pub1, rep = SD.rederive(unit, {fname: new})
-        self.assertEqual(sorted(pub1), ['recon/seeded/%s/edits.json' % unit, 'recon/seeded/%s/seed.json' % unit])
-        out = Path(tempfile.mkdtemp(dir=self.tmp))
-        S.materialize_unit(unit, out, d1)
-        self.assertEqual((out / fname).read_bytes(), new)
-        stored = pub1['recon/seeded/%s/edits.json' % unit].decode('latin-1')
-        self.assertIn('OURS: test', stored)
-        # the edit stores our line only, not the seed text around it
-        self.assertNotIn('LoadLibrary(pModuleName)', stored.split('OURS: test')[0][-200:])
-
-
 @unittest.skipIf(FAST, '--fast')
 class CleanBuildTests(Base):
     def test_location_independence_and_cache(self):
@@ -311,7 +269,53 @@ class CleanBuildTests(Base):
             P.T.publish = real
         self.assertEqual(r['verdict']['gained_in'], ['Client.exe'])
         self.assertEqual(r['target']['Client.exe']['candidate'], 'EXACT_MATCH')
-        self.assertEqual(r['publish'], ['recon/engine/manifest.json', 'analysis/engine_recon_status.json'])
+        self.assertIn('recon/engine/manifest.json', r['publish'])
+        self.assertIn('recon/strict_ledger.json', r['publish'])
+
+    def test_renderer_driver_gate_smoke(self):
+        """Ordinary-source neutral maintenance traverses the real eight-image gate, never publishing."""
+        ledger = A.ledgercheck.expand(A.read_json(A.LEDGER))
+        original_suite = A.SUITE
+        real = P.T.publish
+        P.T.publish = lambda *a, **k: self.fail('smoke test must never publish')
+        try:
+            for suite, module in [('renderer', 'd3d.ren'), ('drivers', 'softsnd.dll'), ('drivers', 'ima.dll')]:
+                A.configure(suite)
+                man = A.manifest()
+                owners = {A.tu_obj(t): t for t in man['translation_units']}
+                row = next(r for r in ledger[module]['results'] if r['obj'] in owners and
+                           r['func'] in owners[r['obj']].get('functions', {}).get(module, {}))
+                tu = owners[row['obj']]
+                candidate = self.tmp / (suite + '-' + module + '.cpp')
+                candidate.write_bytes((A.ROOT / tu['source']).read_bytes() + b'\n// OURS: ordinary-source gate smoke test.\n')
+                before = A.canonical_inputs()
+                result = P.promote(row['obj'] + '!' + row['func'], candidate, verify_only=True, allow_neutral=True)
+                self.assertIn('Strict acceptance passed', result['result'])
+                self.assertIn(tu['source'], result['publish'])
+                self.assertEqual(before, A.canonical_inputs())
+            # Actual Intel generated-symbol normalization must still reject a code-byte edit.
+            import coff
+            original=A.ROOT/'build/renderer/d3d.ren/d3d_particles.obj'
+            left=self.tmp/'intel-a/build/renderer/d3d.ren/d3d_particles.obj'
+            right=self.tmp/'intel-b/build/renderer/d3d.ren/d3d_particles.obj'
+            for p in (left,right): p.parent.mkdir(parents=True); p.write_bytes(original.read_bytes())
+            self.assertTrue(P.same_object(left,right))
+            data=bytearray(right.read_bytes()); obj=coff.CoffObj(data)
+            section=next(s for s in obj.sections if s['flags'] & 0x20 and s['size'])
+            data[section['ptr']] ^= 1; right.write_bytes(data)
+            self.assertFalse(P.same_object(left,right))
+        finally:
+            P.T.publish = real
+            A.configure(original_suite)
+
+
+class LedgerTests(Base):
+    def test_rva_size_and_missing_rows_refuse(self):
+        base = {'m': {'results': [{'obj': 'x.obj', 'func': 'f', 'status': 'EXACT_MATCH', 'rva': '0x10', 'size': 8}]}}
+        for field, value in [('rva', '0x20'), ('size', 7), ('status', 'FUNCTION_MATCH_STRICT')]:
+            changed = json.loads(json.dumps(base)); changed['m']['results'][0][field] = value
+            self.assertTrue(A.ledgercheck.compare(base, changed))
+        self.assertTrue(A.ledgercheck.compare(base, {}))
 
 
 if __name__ == '__main__':

@@ -14,10 +14,18 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 AGENT = ROOT / 'build' / 'agent'                   # ignored: scratch trees, caches, locks, journal
 TMP = AGENT / 'tmp'
-EXPERIMENTS = ROOT / 'experiments'                # ignored: content-addressed experiment history
+EXPERIMENTS = ROOT / 'recon' / 'experiments'       # tracked compact reasoning and winning source
 MANIFEST = ROOT / 'recon' / 'engine' / 'manifest.json'
 STATUS = ROOT / 'analysis' / 'engine_recon_status.json'
-SEEDED = ROOT / 'recon' / 'seeded'
+import suites, ledgercheck
+SUITE = 'engine'
+LEDGER = ROOT / 'recon' / 'strict_ledger.json'
+
+def configure(suite):
+    global SUITE, MANIFEST, STATUS
+    SUITE = suite
+    MANIFEST = ROOT / 'recon' / suite / 'manifest.json'
+    STATUS = ROOT / 'analysis' / (suite + '_recon_status.json')
 LOCK = AGENT / 'promotion.lock'
 JOURNAL = AGENT / 'promotion.json'
 RECOVERY_LOCK = AGENT / 'promotion-recovery.lock'
@@ -27,8 +35,8 @@ STRICT = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
 RANK = {'EXACT_MATCH': 5, 'FUNCTION_MATCH_STRICT': 4, 'CODEGEN_EQUIVALENT': 3,
         'CONTENT_EQUIVALENT_AMBIGUOUS': 2, 'UNPROVEN': 1, 'MISSING': 0}
 # scripts whose behaviour defines a build/verification result (part of the environment identity)
-PROOF_SCRIPTS = ['build_engine.py', 'engverify.py', 'materialize_seeded.py', 'coff.py', 'objmatch.py', 'build.py',
-                 'seedtext_audit.py', 'agent/agentlib.py', 'agent/scratch.py', 'agent/promote.py',
+PROOF_SCRIPTS = ['build_engine.py', 'build_renderer.py', 'build_drivers.py', 'engverify.py', 'suites.py', 'ledgercheck.py', 'coff.py', 'objmatch.py', 'build.py',
+                 'agent/agentlib.py', 'agent/scratch.py', 'agent/promote.py',
                  'agent/transaction.py']
 
 
@@ -106,23 +114,18 @@ def ensure_consistent():
 # ------------------------------------------------------------------------------------------------
 # manifest, canonical inputs
 
-def manifest(path=MANIFEST):
-    return json.loads(Path(path).read_text(encoding='utf-8'))
+def manifest(path=None):
+    return suites.manifest(SUITE) if path is None else read_json(path)
 
+def module_config(module):
+    for suite in suites.SUITES:
+        man=suites.manifest(suite)
+        if module in man['modules']: return man['modules'][module]
+    raise ValueError('Unknown image: '+module)
 
-def tu_obj(tu):
-    return os.path.splitext(os.path.basename(tu['source']))[0] + '.obj'
-
-
-def tu_key(tu):
-    """Stable TU identifier: seeded 'unit:file' or the repository path."""
-    return '%s:%s' % (tu['seeded'], tu['source']) if tu.get('seeded') else tu['source']
-
-
-def tu_text_path(tu):
-    """Path of the TU's compiled text relative to a (scratch) root."""
-    return ('build/seeded/%s/%s' % (tu['seeded'], tu['source'])) if tu.get('seeded') else tu['source'].replace('\\', '/')
-
+def tu_obj(tu): return suites.object_name(tu)
+def tu_key(tu): return tu['source'] + ('@' + tu_obj(tu) if tu.get('object') or tu.get('obj') else '')
+def tu_text_path(tu): return tu['source'].replace(chr(92), '/')
 
 def find_tu(man, key):
     hits = [t for t in man['translation_units'] if key in (tu_key(t), t['source'], tu_obj(t), tu_text_path(t))
@@ -132,29 +135,7 @@ def find_tu(man, key):
     return hits[0]
 
 
-def seeded_units(man):
-    """Seeded units the engine build reads (TU sources, seeded_includes, include_dirs)."""
-    units = set()
-    for t in man['translation_units']:
-        if t.get('seeded'):
-            units.add(t['seeded'])
-        units.update(t.get('seeded_includes', []))
-    for d in man['include_dirs']:
-        parts = d.replace('\\', '/').split('/')
-        if parts[:2] == ['build', 'seeded'] and len(parts) == 3:
-            units.add(parts[2])
-    return sorted(units)
-
-
-def external_include_dirs(man):
-    """Include directories outside recon/ and build/seeded/ (read-only inputs copied into scratch)."""
-    out = []
-    for d in man['include_dirs']:
-        p = d.replace('\\', '/')
-        if not (p.startswith('recon/') or p.startswith('build/seeded/')):
-            out.append(p)
-    return out
-
+def external_include_dirs(man): return suites.external_dirs(man)
 
 def _files(base):
     base = Path(base)
@@ -167,16 +148,19 @@ def canonical_inputs(pin_rev=None):
     """Identity of everything a scratch build or a promotion reads: engine sources + manifest, seeded
     units, external include dirs, the oracle images and the proof scripts. Any change while a search
     or promotion runs makes it refuse (concurrent canonical edits are never mixed into a result)."""
-    man = manifest()
     out = {}
-    # seeded units the engine manifest does not reference (renderer units, units being created) are not
-    # inputs; a manifest change that starts using one is itself an input change
-    units = [SEEDED / u for u in seeded_units(man)]
-    for base in [ROOT / 'recon' / 'engine', *units, *[ROOT / d for d in external_include_dirs(man)]]:
-        for p in _files(base):
+    for p in _files(ROOT / 'recon'):
+        if 'experiments' not in p.parts:
             out[p.relative_to(ROOT).as_posix()] = sha(p.read_bytes())
-    for cfg in man['modules'].values():
-        out[cfg['image']] = image_identity(ROOT / cfg['image'])
+    for suite in suites.SUITES:
+        man = suites.manifest(suite)
+        for d in external_include_dirs(man):
+            for p in _files(suites.input_path(d)):
+                out[d + '/' + p.relative_to(suites.input_path(d)).as_posix()] = sha(p.read_bytes())
+        for cfg in man['modules'].values():
+            out[cfg['image']] = image_identity(suites.input_path(cfg['image']))
+    inventory = Path(suites.input_path('analysis/engine_functions.json'))
+    if inventory.exists(): out['analysis/engine_functions.json'] = sha(inventory.read_bytes())
     for s in PROOF_SCRIPTS:
         if pin_rev and s in ('build_engine.py', 'engverify.py'):
             out['scripts/' + s] = 'pinned:' + pin_rev     # the build reads the committed copy
@@ -256,7 +240,7 @@ def resolve(func, module=None, tu_hint=None, man=None):
             if t is not None and mod in t['modules']:
                 rows.append((t, r['func'], mod, None, False))
     sel = None
-    m = re.fullmatch(r'([\w.]+):(0x[0-9a-fA-F]+)', func)
+    m = re.fullmatch(r'([\w.@]+):(0x[0-9a-fA-F]+)', func)
     if m:
         mod, rva = m.group(1), int(m.group(2), 16)
         sel = [r for r in rows if r[2] == mod and r[3] == rva]
@@ -295,10 +279,19 @@ def resolve(func, module=None, tu_hint=None, man=None):
         rv = t.get('functions', {}).get(mod, {}).get(sym)
         mods[mod] = {'expected': int(rv, 16) if rv else None,
                      'not_linked': sym in t.get('not_linked', {}).get(mod, [])}
+    # A shared ordinary TU can be used by more than one suite. Report all its images.
+    for suite in suites.SUITES:
+        for peer in suites.manifest(suite)['translation_units']:
+            if peer['source'] != t['source'] or tu_obj(peer) != tu_obj(t): continue
+            for mod in peer['modules']:
+                rv = peer.get('functions',{}).get(mod,{}).get(sym)
+                mods.setdefault(mod, {'expected':int(rv,16) if rv else None,
+                                      'not_linked':sym in peer.get('not_linked',{}).get(mod,[])})
     return {'symbol': sym, 'tu': t, 'obj': tu_obj(t), 'modules': mods}
 
 
-def read_status(path=STATUS):
+def read_status(path=None):
+    path = path or STATUS
     try:
         return json.loads(Path(path).read_text())
     except (OSError, ValueError):
@@ -565,13 +558,11 @@ def _under(p, root):
 
 
 def tu_include_dirs(root, man, tu):
-    root = Path(root)
-    dirs = [root / d for d in man['include_dirs']]
-    dirs += [root / 'build' / 'seeded' / u for u in tu.get('seeded_includes', [])]
-    if tu.get('seeded'):
-        dirs = [root / 'build' / 'seeded' / tu['seeded']] + dirs
-    return dirs
-
+    dirs=list(tu.get('include_dirs',man['include_dirs']))
+    for module in tu['modules']:
+        dirs += man['modules'][module].get('include_dirs',[])
+    for d in man.get('libraries',{}).get(tu.get('lib'),{}).get('include_dirs',[]): dirs.insert(0,d)
+    return [Path(root) / d for d in dict.fromkeys(dirs)]
 
 def closures(root, man):
     root = Path(root)
@@ -584,7 +575,12 @@ def private_files(root, man, tu):
     cl = closures(root, man)
     mine = cl[tu_key(tu)]
     others = set().union(*[v for k, v in cl.items() if k != tu_key(tu)])
-    return {f for f in mine if f not in others}
+    for suite in suites.SUITES:
+        peer_man=suites.manifest(suite,root)
+        for peer in peer_man['translation_units']:
+            if peer['source']==tu['source']: continue
+            others |= include_closure(root,Path(root)/peer['source'],tu_include_dirs(root,peer_man,peer))
+    return {f for f in mine if f not in others} | {tu_text_path(tu)}
 
 
 # ------------------------------------------------------------------------------------------------

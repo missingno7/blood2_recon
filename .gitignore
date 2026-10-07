@@ -39,7 +39,6 @@ __pycache__/
 /analysis/suddenattack/
 /analysis/suddenattack_*.json
 /analysis/renderer_recon_status.json
-# Agent workflow (scripts/agent): candidate bodies/patches and experiment history may hold seed-derived
-# text (licence hygiene) and are local working material
+# Private candidates stay scratch-only; useful history lives in tracked recon/experiments/.
 /candidates/
 /experiments/

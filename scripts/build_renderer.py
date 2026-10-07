@@ -1,42 +1,12 @@
-"""Compile the reconstructed renderer translation units (Intel C/C++; toolchain per module in the manifest: 2.1 = ICL 3.0 P98309,
-SDK 24.2a oracles = ICL 2.4 P98012) and strictly verify them against the shipping renderers (d3d.ren, soft.ren).
-
-Usage:
-  python scripts/build_renderer.py [--module d3d.ren] [--tu d3d_surface] [--verbose]
-  python scripts/build_renderer.py --rank [--variants "-O1 -Qip;-O2 -Qip;..."]   (compiler-flag ranking)
-  python scripts/build_renderer.py --rank --variants "intel_cc_2.4:-O1 -Qip;intel_cc_3.0:-O1 -Qip"
-                                   (a 'TOOLCHAIN:' prefix selects scripts/env/<TOOLCHAIN>.cmd for that variant only;
-                                    unprefixed variants use the module's manifest toolchain, as before)
-
-Reads recon/renderer/manifest.json:
-  modules            image, toolchain (scripts/env/<toolchain>.cmd), dx (DirectX SDK tree for the env script),
-                     compiler (icl.exe), cflags, defines
-  include_dirs       repository-relative include directories
-  translation_units  source (path under the repository, or a file of a seeded unit with "seeded": UNIT),
-                     modules, functions {module: {name: rva}} (name = the plain function name or the decorated
-                     symbol, or 're:REGEX' for the one object symbol matching it -- compiler-generated names
-                     with a hash such as Intel's static initialiser / atexit destructor stubs), cflags {module: flags} (per-TU override), defines {module: [...]}, not_linked {module: [...]},
-                     object (object file name when one source is compiled more than once, e.g. with different
-                     defines), include_dirs (TU-only include directories, searched after the manifest's),
-                     seeded_includes ([UNIT]: a seeded unit of headers, materialized and searched first),
-                     toolchain {module: env script} + compiler {module: exe} (a first-party library object built by
-                     another compiler, e.g. StdLith's struct_bank.cpp by Visual C++ 5.0; default: the module's)
-Strict verification is scripts/engverify.py verify() + check_vtables(), unchanged (the same rules as the engine:
-EXACT_MATCH / FUNCTION_MATCH_STRICT need identical bytes and every relocation proven -- imports by IAT name,
-literals by contents, other symbols by a bijective symbol <-> address binding across all verified objects).
-Objects go to build/renderer/<module>/; results to analysis/renderer_recon_status.json (generated).
-Verification uses copies of the objects (build/renderer/<module>/verify/) whose data-section symbols (.data1 = Intel's
-per-object FP constant pool, .data, .bss, .rdata) are renamed per object (qualified_copy): they are file-local symbols,
-which engverify qualifies by object except for '.'-names; nothing else changes.
-
---rank compiles every TU of each module with each flag variant (default: VARIANTS) and reports the strict
-bytes per variant (the tcrank idea for the renderers: which measured nearby compiler setting reproduces each
-function); it writes nothing under analysis/.
+"""Compile ordinary recon/renderer sources with the pinned historical compiler; strict whole-module verification.
+Full successful builds regenerate recon/strict_ledger.json; analysis details remain generated.
+Use --root for private source trees, --module to select an image, --tu for partial builds.
 """
 import argparse, collections, glob, json, os, shutil, struct, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build import toolchain_env, tool
+import suites, ledgercheck
 import coff, engverify
 import deltaclass as D
 from objmatch import patterns
@@ -55,43 +25,6 @@ def load_manifest(paths=None):
         man['include_dirs'] += m.get('include_dirs', [])
         man['translation_units'] += m.get('translation_units', [])
     return man
-
-
-def unit_dir(unit, cache={}):
-    """Materialize recon/seeded/<unit> into build/renderer/seeded/<unit> (not build/seeded: that tree belongs
-    to the engine build); same procedure as scripts/materialize_seeded.py materialize()."""
-    if unit in cache:
-        return cache[unit]
-    import materialize_seeded as ms
-    src = os.path.join(ms.SEEDED, unit)
-    dst = os.path.join(ROOT, 'build', 'renderer', 'seeded', unit)
-    meta = json.load(open(os.path.join(src, 'seed.json')))
-    base_repo = os.path.join(ROOT, meta['base_repo'])
-    if os.path.exists(dst):
-        shutil.rmtree(dst)
-    os.makedirs(dst)
-    edits = json.load(open(os.path.join(src, 'edits.json'), encoding='latin-1'))
-    for f, info in meta['files'].items():
-        os.makedirs(os.path.dirname(os.path.join(dst, f)) or dst, exist_ok=True)
-        if not info['base']:
-            shutil.copyfile(os.path.join(src, 'own', f), os.path.join(dst, f))
-            continue
-        bp = os.path.join(base_repo, info['base'])
-        if ms.sha(bp) != info['base_sha256']:
-            raise SystemExit('base file changed: %s' % bp)
-        ex = {}
-        for ep_rel, h in info.get('extra_bases', {}).items():
-            ep = os.path.join(base_repo, ep_rel)
-            if ms.sha(ep) != h:
-                raise SystemExit('base file changed: %s' % ep)
-            ex[ep_rel] = ms.lines(ep)
-        with open(os.path.join(dst, f), 'w', encoding='latin-1', newline='') as g:
-            g.writelines(ms.apply_ops(ms.lines(bp), edits[f], ex))
-    bad = [f for f, info in meta['files'].items() if ms.sha(os.path.join(dst, f)) != info['sha256']]
-    if bad:
-        raise SystemExit('materialized %s differs from the verified candidate: %s' % (unit, bad))
-    cache[unit] = dst
-    return dst
 
 
 def parse_variant(v):
@@ -123,17 +56,9 @@ def compile_module(mod, cfg, man, out, tus, flags_override=None, verbose=False, 
             tu_cc = tool(tu_env, tu.get('compiler', {}).get(mod, 'cl.exe'))
         else:
             tu_env, tu_cc = env, cc
-        if tu.get('seeded'):
-            udir = unit_dir(tu['seeded'])
-            src = os.path.join(udir, tu['source'])
-            tu_incs = ['/I', udir] + incs
-        else:
-            src = os.path.join(ROOT, tu['source'])
-            tu_incs = list(incs)
-        for d in tu.get('include_dirs', []):
-            tu_incs += ['/I', os.path.join(ROOT, d)]
-        for u in tu.get('seeded_includes', []):
-            tu_incs = ['/I', unit_dir(u)] + tu_incs
+        src = os.path.join(ROOT, tu['source'])
+        dirs = tu.get('include_dirs', man['include_dirs']) + cfg.get('include_dirs', [])
+        tu_incs = [x for d in dirs for x in ('/I', suites.include_path(ROOT, d))]
         flags = flags_override or tu.get('cflags', {}).get(mod, cfg['cflags'])
         defs = []
         for d in cfg.get('defines', []) + tu.get('defines', {}).get(mod, []):
@@ -218,7 +143,7 @@ def qualified_copy(obj, tag):
 
 def verify(mod, cfg, done):
     expected, absent, missing = expectations(mod, done)
-    image = os.path.join(ROOT, cfg['image'])
+    image = suites.input_path(cfg['image'])
     objs = [qualified_copy(o, '%03d' % k) for k, (_, o) in enumerate(done)]
     res, binds, conf = engverify.verify(image, mod, objs, expected, absent)
     return res, binds, conf, expected, missing
@@ -248,8 +173,8 @@ def oracle_crosscheck(man, status):
             continue
         tcfg = man['modules'][tmod]
         tres = {r['func']: r for r in status[tmod]['results']}
-        timg = os.path.join(ROOT, tcfg['image'])
-        oimg = os.path.join(ROOT, ocfg['image'])
+        timg = suites.input_path(tcfg['image'])
+        oimg = suites.input_path(ocfg['image'])
         rows = []
         for r in status[omod]['results']:
             t = tres.get(r['func'])
@@ -279,13 +204,17 @@ def oracle_crosscheck(man, status):
 
 
 def main(argv):
+    global ROOT
     ap = argparse.ArgumentParser()
+    ap.add_argument('--root')
     ap.add_argument('--module', action='append')
     ap.add_argument('--tu', action='append')
     ap.add_argument('--verbose', action='store_true')
     ap.add_argument('--rank', action='store_true', help='rank compiler flag variants (no status written)')
     ap.add_argument('--variants', help='";"-separated flag variants for --rank')
     a = ap.parse_args(argv)
+    engverify.ROOT = str(suites.oracle_root())
+    if a.root: ROOT = os.path.abspath(a.root)
     man = load_manifest()
     rc = 0
     status_path = os.path.join(ROOT, 'analysis', 'renderer_recon_status.json')
@@ -339,7 +268,7 @@ def main(argv):
             continue
         res, binds, conf, expected, missing = verify(mod, cfg, done)
         located = {r['func']: int(r['rva'], 16) for r in res if r['status'] in STRICT and r.get('rva')}
-        vts = engverify.check_vtables(os.path.join(ROOT, cfg['image']), [o for _, o in done], located, mod)
+        vts = engverify.check_vtables(suites.input_path(cfg['image']), [o for _, o in done], located, mod)
         by, n = collections.Counter(), collections.Counter()
         for r in res:
             by[r['status']] += r['size']
@@ -369,6 +298,8 @@ def main(argv):
         cur.update(status)
         os.makedirs(os.path.dirname(status_path), exist_ok=True)
         json.dump(cur, open(status_path, 'w'), indent=1)
+    if not rc and not a.tu and not a.rank and not a.root:
+        ledgercheck.write_build(ROOT, 'renderer', status)
     return rc
 
 

@@ -78,7 +78,7 @@ def _baseline(inputs, build, pin_rev):
 
 def result_row(status, module, obj, sym):
     for r in status.get(module, {}).get('results', []):
-        if r['obj'] == obj and r['func'] == sym:
+        if r['obj'] == obj and A.ledgercheck.stable_symbol(module,obj,r['func']) == A.ledgercheck.stable_symbol(module,obj,sym):
             return r
     return None
 
@@ -235,7 +235,7 @@ def describe(module, rva_hex):
 # experiment history (content-addressed, per function)
 
 def history_path(sym):
-    return A.EXPERIMENTS / 'functions' / (A.slug(sym) + '.jsonl')
+    return A.EXPERIMENTS / A.SUITE / (A.slug(sym) + '.jsonl')
 
 
 def history(sym):

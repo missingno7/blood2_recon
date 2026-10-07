@@ -1,0 +1,90 @@
+// bdefs.h -- engine-internal base definitions (LithTech 1.0 / DirectEngine, Blood II 2.1 engine).
+//
+// RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.
+// Location: the Shogo 2.2 debug server.dll records engine sources under C:\proj\DE\Shared\ (and a
+//   bdefs.h exists in the LithTech Jupiter descendant at runtime/shared/src/bdefs.h); the original
+//   LT1 file name/location is a hypothesis.
+// Seed: Jupiter runtime/shared/src/bdefs.h (later generation, provenance unclear) -- only the shape
+//   of the error-reporting macros was taken; every expansion below is verified against the code of
+//   Blood II 2.1 Server.dll (e.g. bm_SetInstanceHandle @ rva 0x13f6: dsi_OnReturnError(err);
+//   if (g_DebugLevel >= level) dsi_PrintToConsole(g_ReturnErrString, "fn", "ERR", " "); return err).
+// Ours: this file's layout, comments, and the subset of declarations present (grown on demand).
+
+#ifndef __BDEFS_H__
+#define __BDEFS_H__
+
+#include <windows.h>
+#include <stdlib.h>
+// The engine compiles the released AppHeaders in their C form (basedefs_de.h: DIRECTENGINE_COMPILE
+// -> COMPILE_WITH_C; BaseClass_t = {vtable slot, m_pFirstAggregate +4, m_hObject +8}, verified by
+// sm_AllocateObjectOfClass, Server.dll 0x19ea).
+#define DIRECTENGINE_COMPILE
+
+#include "basedefs_de.h"        // released Blood II AppHeaders (DRESULT, DE_* codes via de_codes.h)
+
+// OURS: sized integer names as used by the Jupiter seeds. Whether the LT1 engine spelled them this way
+// (or DBYTE/D_WORD/DDWORD from basetypes_de.h) is unknown; codegen-neutral (they only appear in
+// mangled names, which the image does not record).
+typedef unsigned char   uint8;
+typedef unsigned short  uint16;
+typedef unsigned long   uint32;
+typedef char            int8;
+typedef short           int16;
+typedef long            int32;
+
+extern void dsi_PrintToConsole(char *pMsg, ...);
+extern void dsi_OnReturnError(int err);
+
+extern int  g_DebugLevel;
+extern char *g_ReturnErrString;
+
+// ASSERT: the Shogo 2.2 debug build calls an assert handler (expr, __FILE__, __LINE__); in the release
+// build it expands to nothing. Expansion of the release form is ours (codegen-neutral).
+#ifndef ASSERT
+    #ifdef _DEBUG
+        extern void dsi_Assert(char *pExpr, char *pFile, int line);   // OURS: name of the debug handler
+        #define ASSERT(x) { if(!(x)) dsi_Assert(#x, __FILE__, __LINE__); }
+    #else
+        #define ASSERT(x)
+    #endif
+#endif
+
+// LT1 form (back-evolved): RETURN_ERROR stringizes its own arguments. The Jupiter form forwards err
+// through RETURN_ERROR_NO_TOKEN_PASTE, which would stringize the *expanded* code ("60"); Blood II
+// 2.1 prints the code name ("DE_INVALIDPARAMS", string at Server.dll rva 0x47120).
+#define RETURN_ERROR(debugLevel, fnName, err) \
+{ \
+    dsi_OnReturnError(err);\
+    if (g_DebugLevel >= debugLevel)\
+    {\
+        dsi_PrintToConsole(g_ReturnErrString, #fnName, #err, " "); \
+    }\
+    return (err); \
+}
+
+// RETURN_ERROR_PARAM: as RETURN_ERROR with a parameter string printed in place of " " (verified:
+// LoadServerBinaries, Server.dll 0x1695, prints "BaseClass"/"World").
+#define RETURN_ERROR_PARAM(debugLevel, fnName, err, param) \
+{ \
+    dsi_OnReturnError(err);\
+    if (g_DebugLevel >= debugLevel)\
+    {\
+        dsi_PrintToConsole(g_ReturnErrString, #fnName, #err, param); \
+    }\
+    return (err); \
+}
+
+// GENERATE_ERROR (name: Jupiter seed): report without returning (verified: CSBase::ReadFromMessage*,
+// Server.dll 0x4c6d.., which pass g_EmptyString as the parameter and then return a default).
+#define GENERATE_ERROR(debugLevel, fnName, err, param) \
+{ \
+    dsi_OnReturnError(err);\
+    if (g_DebugLevel >= debugLevel)\
+    {\
+        dsi_PrintToConsole(g_ReturnErrString, #fnName, #err, param); \
+    }\
+}
+
+extern char g_EmptyString[];    // name: seeds; Server.dll 0x4e924 (an initialized "" array)
+
+#endif  // __BDEFS_H__
