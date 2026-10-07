@@ -4787,5 +4787,52 @@
       "evidence": "recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
       "tu": null
     }
+  },
+  "soft.ren": {
+    "0x26820": {
+      "name": "CSWStipple::scalar deleting destructor",
+      "tu": "software stipple unit (original filename unknown)",
+      "evidence": "docs/seed_pass/renderer_phase7.md: Shogo Linux class/name evidence; unchanged build_renderer strict constructors/destructors and vtable relocation closure on Blood II and SDK. "
+    },
+    "0x26850": {
+      "name": "CSWStipple::CSWStipple",
+      "tu": "software stipple unit (original filename unknown)",
+      "evidence": "docs/seed_pass/renderer_phase7.md: Shogo Linux class/name evidence; unchanged build_renderer strict constructors/destructors and vtable relocation closure on Blood II and SDK. "
+    },
+    "0x26b60": {
+      "name": "CSWStipple::~CSWStipple",
+      "tu": "software stipple unit (original filename unknown)",
+      "evidence": "docs/seed_pass/renderer_phase7.md: Shogo Linux class/name evidence; unchanged build_renderer strict constructors/destructors and vtable relocation closure on Blood II and SDK. "
+    },
+    "0x26b70": {
+      "name": "CSWStippleSkip::scalar deleting destructor",
+      "tu": "software stipple unit (original filename unknown)",
+      "evidence": "docs/seed_pass/renderer_phase7.md: Shogo Linux class/name evidence; unchanged build_renderer strict constructors/destructors and vtable relocation closure on Blood II and SDK. "
+    },
+    "0x26ba0": {
+      "name": "CSWStippleSkip::CSWStippleSkip",
+      "tu": "software stipple unit (original filename unknown)",
+      "evidence": "docs/seed_pass/renderer_phase7.md: Shogo Linux class/name evidence; unchanged build_renderer strict constructors/destructors and vtable relocation closure on Blood II and SDK. "
+    },
+    "0x26ea0": {
+      "name": "CSWStippleSkip::~CSWStippleSkip",
+      "tu": "software stipple unit (original filename unknown)",
+      "evidence": "docs/seed_pass/renderer_phase7.md: Shogo Linux class/name evidence; unchanged build_renderer strict constructors/destructors and vtable relocation closure on Blood II and SDK. "
+    },
+    "0x26eb0": {
+      "name": "CSWStippleSkip::InitStipplePatterns",
+      "tu": "software stipple unit (original filename unknown)",
+      "evidence": "docs/seed_pass/renderer_phase7.md: Shogo Linux class/name evidence; unchanged build_renderer strict constructors/destructors and vtable relocation closure on Blood II and SDK. Initializer remains UNPROVEN (24/2816 unmasked-byte differences); constructor call establishes its RVA."
+    },
+    "0x23ec0": {
+      "name": "r_RenderScene",
+      "tu": "software draw/device unit (original filename unknown)",
+      "evidence": "docs/seed_pass/renderer_phase7.md: RenderStruct slot 0x90 and Shogo Linux r_RenderScene; own d3d_RenderScene body EXACT_MATCH on Blood II 0x23ec0 and SDK 0x20730."
+    },
+    "0x15ac0": {
+      "name": "r_SoftwareDraw",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase7.md: strict RenderScene call relocations locate r_SoftwareDraw at 0x15ac0 and SDK 0x16000; Shogo Linux counterpart is r_RenderScene -> r_SoftwareDraw. No strict body claim."
+    }
   }
 }

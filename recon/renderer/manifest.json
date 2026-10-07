@@ -822,12 +822,14 @@
     "soft.ren": {
      "d3d_BlitToScreen3D": "0x23ea0",
      "d3d_Clear": "0x24000",
-     "d3d_InitFrameStuff": "0x240b0"
+     "d3d_InitFrameStuff": "0x240b0",
+     "d3d_RenderScene": "0x23ec0"
     },
     "soft.ren@sdk24.2a": {
      "d3d_BlitToScreen3D": "0x20710",
      "d3d_Clear": "0x20860",
-     "d3d_InitFrameStuff": "0x20910"
+     "d3d_InitFrameStuff": "0x20910",
+     "d3d_RenderScene": "0x20730"
     }
    }
   },
@@ -1453,6 +1455,38 @@
      "r_VLTagPolies": "0x35f20"
     }
    }
+  },
+  {
+   "source": "recon/renderer/soft/soft_stipple.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "?InitStipplePatterns@CSWStippleSkip@@QAEXXZ": "0x26eb0",
+     "??0CSWStippleSkip@@QAE@XZ": "0x26ba0",
+     "??1CSWStippleSkip@@UAE@XZ": "0x26ea0",
+     "??_GCSWStippleSkip@@UAEPAXI@Z": "0x26b70",
+     "??0CSWStipple@@QAE@XZ": "0x26850",
+     "??1CSWStipple@@UAE@XZ": "0x26b60",
+     "??_GCSWStipple@@UAEPAXI@Z": "0x26820"
+    },
+    "soft.ren@sdk24.2a": {
+     "?InitStipplePatterns@CSWStippleSkip@@QAEXXZ": "0x234a0",
+     "??0CSWStippleSkip@@QAE@XZ": "0x232e0",
+     "??1CSWStippleSkip@@UAE@XZ": "0x23490",
+     "??_GCSWStippleSkip@@UAEPAXI@Z": "0x232b0",
+     "??0CSWStipple@@QAE@XZ": "0x230e0",
+     "??1CSWStipple@@UAE@XZ": "0x232a0",
+     "??_GCSWStipple@@UAEPAXI@Z": "0x230b0"
+    }
+   },
+   "object": "soft_stipple",
+   "cflags": {
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qmem"
+   },
+   "_doc": "OURS binary-derived software stipple unit. Class names: Shogo Linux symbols. Constructors/destructors strict on both soft images; initializer remains UNPROVEN. SDK-only -Qmem reproduces the measured three-wide unrolled constructor loops (see renderer_phase7.md)."
   }
  ]
 }
