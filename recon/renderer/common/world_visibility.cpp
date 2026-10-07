@@ -82,7 +82,7 @@ struct TagDrawContext // OURS: stack context layout from target stores at +0x00.
 // These call-target labels remain provisional; each address is binary-observed, names are OURS.
 extern void d3d_SetSoftSky(); // callbacks initialized at +0x08 and +0x0c.
 extern void r_CollectVisibleObjects(); // OURS: callback target 0x407e0.
-extern int r_AlwaysTrue(); // OURS: callback target 0x40850.
+static int r_AlwaysTrue() { return 1; } // OURS: observed unconditional visibility callback.
 extern void r_RenderWorldBlocks(TagDrawContext *pContext); // OURS: target 0x40860.
 extern void r_ProcessObjectAttachments(LTObject *pObject); // OURS: callback target 0x3f370.
 extern void r_TagLeafObjects(void *pLeafList, LTObject **ppObjects, uint32 *pCount); // OURS: callback target 0x3f490.

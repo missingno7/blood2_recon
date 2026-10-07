@@ -182,3 +182,27 @@ void ProjectVertexWithBias(TLVertex *pDest, DVector *pSrc, float fBias)
     pDest->m_Vec.x = vProjected.x;
     pDest->m_Vec.y = vProjected.y;
 }
+
+// OURS: no-extra-copy callback label; original spelling unknown.
+// B2 0x6c38/0x6c76 supply 0x5200 in callback slot 4; consumers pass dst in ECX and src in EDX.
+// The oracle body is empty. SDK identity is unresolved and remains ambiguous.
+void __fastcall d3d_CopyNoExtra(TLVertex *pDest, TLVertex *pSource)
+{
+}
+
+// OURS: UV-copy callback labels from B2 0x51d0 and 0x51f0; member form models the observed ECX destination.
+// The vertex callback consumes an unused UV-pointer stack slot (ret 4), as supplied at 0x6515 and 0x2d52.
+void TLVertex::OURS_CopyUVFromPair(float *pUV)
+{
+ float u=pUV[0];
+ float v=pUV[1];
+ tu=u;
+ tv=v;
+}
+void __fastcall TLVertex::OURS_CopyUVFromVertex(TLVertex *pSrc, void *)
+{
+ float u=pSrc->tu;
+ float v=pSrc->tv;
+ tu=u;
+ tv=v;
+}

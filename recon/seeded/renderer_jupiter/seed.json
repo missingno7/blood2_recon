@@ -11,11 +11,11 @@
   "3d_ops.h": {
    "base": "tools/shared/engine/3d_ops.h",
    "base_sha256": "69ecff630f6e8eecc1a6b872bc343fef0b87d4a0f31ad248423093385a7f4be5",
-   "sha256": "a64152843161bc195d48fd68253de54604e7ca9d676c22d80bafd974d50887fa"
+   "sha256": "f70c4e224bc8fe58d4501c62a46a06bb669e1d60a152703d78f801a250b706bb"
   },
   "d3d_clip.cpp": {
    "base": null,
-   "sha256": "e8782c598dcc2f31f62e7bb15127bfe0a14391a9dfec4542627daf418f46fb34"
+   "sha256": "9636cc7e7b80680c7d5d15b0450362d9dad67a21cc6db70d881743d309e8d872"
   },
   "drawmodel.cpp": {
    "base": null,

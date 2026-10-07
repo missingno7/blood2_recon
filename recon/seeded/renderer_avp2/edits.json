@@ -1700,8 +1700,38 @@
 "text",
 [
 "// The engine's scene description (240 bytes; docs/seed_pass/renderer.md A05; names ours).\r\n",
-"struct SceneDesc\r\n",
+"// OURS: use the shared scene identity already bound by common_draw and the lightmap binder.\r\n",
+"struct LMSceneDesc\r\n",
 "{\r\n",
+"\tint m_DrawMode; // +0x00\r\n",
+"\tuint32 *m_pTicks_RenderObjects; // +0x04\r\n",
+"\tuint8 m_Unknown08[0x60];\r\n",
+"\tfloat m_FrameTime; // +0x68\r\n",
+"\tuint8 m_Unknown6c[0x74];\r\n",
+"\tLTObject **m_pObjectList; // +0xe0\r\n",
+"\tint m_ObjectListSize; // +0xe4\r\n",
+"};\r\n"
+]
+],
+[
+"copy",
+105,
+106
+],
+[
+"text",
+[
+"struct SceneDesc\r\n"
+]
+],
+[
+"copy",
+111,
+112
+],
+[
+"text",
+[
 "\tint\t\t\tm_DrawMode;\t\t\t\t\t// +0x00 DRAWMODE_*\r\n",
 "\tuint32\t\t*m_pTicks_RenderObjects;\t// +0x04 profiling counters of the engine\r\n",
 "\tuint32\t\t*m_pTicks_Unknown[5];\t\t// +0x08\r\n",
@@ -1725,32 +1755,14 @@
 "\tint\t\t\tm_ObjectListSize;\t\t\t// +0xe4\r\n",
 "\tvoid\t\t*m_ModelHookFn;\t\t\t\t// +0xe8\r\n",
 "\tvoid\t\t*m_ModelHookUser;\t\t\t// +0xec\r\n",
-"};\r\n"
-]
-],
-[
-"copy",
-105,
-106
-],
-[
-"text",
-[
+"};\r\n",
+"\r\n",
 "#define DRAWMODE_NORMAL\t\t1\r\n",
 "#define DRAWMODE_OBJECTLIST\t2\r\n",
 "\r\n",
 "// The view state of the frame (d3d.ren 0x1005255c, filled by r_InitFrame; layout from the binary; names ours).\r\n",
-"struct ViewParams\r\n"
-]
-],
-[
-"copy",
-111,
-112
-],
-[
-"text",
-[
+"struct ViewParams\r\n",
+"{\r\n",
 "\tuint32\t\tm_Unknown00[7];\r\n",
 "\tLTRect\t\tm_Rect;\t\t\t\t\t// +0x1c the screen rectangle\r\n",
 "};\r\n",
@@ -1805,7 +1817,7 @@
 "\r\n",
 "extern LPDIRECTDRAWSURFACE4\tg_pZBuffer;\t// 0x10052af8 (d3d_init)\r\n",
 "extern ViewParams\t\tg_ViewParams;\t\t\t// 0x1005255c\r\n",
-"extern SceneDesc\t\t*g_pSceneDesc;\t\t\t// 0x10052a68 (set by r_InitFrame)\r\n",
+"extern LMSceneDesc\t*g_pSceneDesc;\t\t\t// 0x10052a68 (set by r_InitFrame)\r\n",
 "extern WorldBsp\t\t\t*g_pWorldBsp;\t\t\t// 0x10052a64\r\n",
 "extern PanningSkyInfo\t*g_pPanningSkyInfo;\t\t// 0x10052a70\r\n",
 "extern ObjectHandler\tg_ObjectHandlers[NUM_OBJECTTYPES];\t// 0x1004e9a0 (drawobjects.cpp)\r\n",
@@ -2332,7 +2344,7 @@
 [
 "\tSharedTexture *pCloudMap;\r\n",
 "\tTextureData *pData;\r\n",
-"\tTextureMipData *pMip;\r\n",
+"\tTextureMipData (*pMip)[4]; // OURS: address of the four-mip array, live across dalloc.\r\n",
 "\tuint32 unused, x, y;\r\n",
 "\tuint8 *pSrcLine, *pDestLine, *pSrc, *pDest;\r\n",
 "\tDEPalette *pPalette;\r\n"
@@ -2373,8 +2385,8 @@
 "\tif(!pData)\r\n",
 "\t\treturn;\r\n",
 "\r\n",
-"\tpMip = &pData->m_Mips[0];\r\n",
-"\tg_pCloudMapIntensity = (uint8*)dalloc(pMip->m_Width * pMip->m_Height);\r\n",
+"\tpMip = (TextureMipData (*)[4])&pData->m_Mips;\r\n",
+"\tg_pCloudMapIntensity = (uint8*)dalloc((*pMip)[0].m_Width * (*pMip)[0].m_Height);\r\n",
 "\tif(g_pCloudMapIntensity)\r\n"
 ]
 ],
@@ -2387,8 +2399,8 @@
 "text",
 [
 "\t\tpDestLine = g_pCloudMapIntensity;\r\n",
-"\t\tpSrcLine = pMip->m_Data;\r\n",
-"\t\ty = pMip->m_Height;\r\n",
+"\t\tpSrcLine = (*pMip)[0].m_Data;\r\n",
+"\t\ty = (*pMip)[0].m_Height;\r\n",
 "\t\twhile(y--)\r\n"
 ]
 ],
@@ -2402,7 +2414,7 @@
 [
 "\t\t\tpSrc = pSrcLine;\r\n",
 "\t\t\tpDest = pDestLine;\r\n",
-"\t\t\tx = pMip->m_Width;\r\n",
+"\t\t\tx = (*pMip)[0].m_Width;\r\n",
 "\t\t\twhile(x--)\r\n",
 "\t\t\t{\r\n",
 "\t\t\t\tpPalette = pData->m_pPalette;\r\n",
@@ -2420,8 +2432,8 @@
 "text",
 [
 "\r\n",
-"\t\t\tpDestLine += pMip->m_Width;\r\n",
-"\t\t\tpSrcLine += pMip->m_Pitch;\r\n"
+"\t\t\tpDestLine += (*pMip)[0].m_Width;\r\n",
+"\t\t\tpSrcLine += (*pMip)[0].m_Pitch;\r\n"
 ]
 ],
 [
@@ -2432,10 +2444,10 @@
 [
 "text",
 [
-"\tg_CloudMapSize[0] = pMip->m_Width;\r\n",
-"\tg_CloudMapSize[1] = pMip->m_Height;\r\n",
-"\tg_CloudMapMask[0] = pMip->m_Width - 1;\r\n",
-"\tg_CloudMapMask[1] = pMip->m_Height - 1;\r\n",
+"\tg_CloudMapSize[0] = (*pMip)[0].m_Width;\r\n",
+"\tg_CloudMapSize[1] = (*pMip)[0].m_Height;\r\n",
+"\tg_CloudMapMask[0] = (*pMip)[0].m_Width - 1;\r\n",
+"\tg_CloudMapMask[1] = (*pMip)[0].m_Height - 1;\r\n",
 "\tg_pLastCloudMap = g_pPanningSkyInfo->m_pCloudMap;\r\n",
 "\tg_pStruct->FreeTexture(g_pPanningSkyInfo->m_pCloudMap);\r\n"
 ]
@@ -2606,7 +2618,8 @@
 "\t\t\tpMap = g_LightScaleMaps[0];\r\n",
 "\t\t\tstep = (uint32)(g_GlobalLightScale.x * 65536.0f);\r\n",
 "\t\t\tval = 0;\r\n",
-"\t\t\tfor(i=256; i; i--)\r\n",
+"\t\t\ti=256;\r\n",
+"\t\t\twhile(i--)\r\n",
 "\t\t\t{\r\n",
 "\t\t\t\t*pMap++ = (uint8)(val >> 16);\r\n",
 "\t\t\t\tval += step;\r\n"
@@ -2623,7 +2636,8 @@
 "\t\t\tpMap = g_LightScaleMaps[1];\r\n",
 "\t\t\tstep = (uint32)(g_GlobalLightScale.y * 65536.0f);\r\n",
 "\t\t\tval = 0;\r\n",
-"\t\t\tfor(i=256; i; i--)\r\n",
+"\t\t\ti=256;\r\n",
+"\t\t\twhile(i--)\r\n",
 "\t\t\t{\r\n",
 "\t\t\t\t*pMap++ = (uint8)(val >> 16);\r\n",
 "\t\t\t\tval += step;\r\n"
@@ -2640,7 +2654,8 @@
 "\t\t\tpMap = g_LightScaleMaps[2];\r\n",
 "\t\t\tstep = (uint32)(g_GlobalLightScale.z * 65536.0f);\r\n",
 "\t\t\tval = 0;\r\n",
-"\t\t\tfor(i=256; i; i--)\r\n"
+"\t\t\ti=256;\r\n",
+"\t\t\twhile(i--)\r\n"
 ]
 ],
 [

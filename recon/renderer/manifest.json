@@ -67,7 +67,10 @@
      "ClipRight": "0x48c0",
      "ClipBottom": "0x4b70",
      "ClipFar": "0x4e30",
-     "ProjectVertexWithBias": "0x50f0"
+     "ProjectVertexWithBias": "0x50f0",
+     "d3d_CopyNoExtra": "0x5200",
+     "?OURS_CopyUVFromPair@TLVertex@@QAEXPAM@Z": "0x51d0",
+     "?OURS_CopyUVFromVertex@TLVertex@@QAIXPAV1@PAX@Z": "0x51f0"
     },
     "d3d.ren@sdk24.2a": {
      "ClipNear": "0x97b0",
@@ -1448,11 +1451,19 @@
    "functions": {
     "d3d.ren": {
      "r_VLTagPolies": "0x40340",
-     "r_TagVisibleLeaves": "0x40720"
+     "r_TagVisibleLeaves": "0x40720",
+     "r_AlwaysTrue": "0x40850"
     },
     "d3d.ren@sdk24.2a": {
      "r_TagVisibleLeaves": "0x36320",
-     "r_VLTagPolies": "0x35f20"
+     "r_VLTagPolies": "0x35f20",
+     "r_AlwaysTrue": "0x364f0"
+    },
+    "soft.ren": {
+     "r_AlwaysTrue": "0x27c10"
+    },
+    "soft.ren@sdk24.2a": {
+     "r_AlwaysTrue": "0x21f80"
     }
    }
   },
@@ -1487,6 +1498,81 @@
     "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -Qmem"
    },
    "_doc": "OURS binary-derived software stipple unit. Class names: Shogo Linux symbols. Constructors/destructors strict on both soft images; initializer remains UNPROVEN. SDK-only -Qmem reproduces the measured three-wide unrolled constructor loops (see renderer_phase7.md)."
+  },
+  {
+   "source": "recon/renderer/soft/soft_scanline.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "??0CSLEdgeTable@@QAE@XZ": "0x11350",
+     "re:^\\?\\?_GCSLEdgeTable": "0x11310",
+     "?Clear@CSLEdgeTable@@QAEXXZ": "0x11450",
+     "?Init@CSLEdgeTable@@QAEHH@Z": "0x13590",
+     "??0CSLRenderer@@QAE@XZ": "0x13650",
+     "??1CSLRenderer@@UAE@XZ": "0x13660",
+     "re:^\\?\\?_GCSLRenderer": "0x13620",
+     "?Init@CSLRenderer@@QAEHXZ": "0x141c0",
+     "SLPolygonInit": "0x13600",
+     "??0CSLActiveEdgeTable@@QAE@XZ": "0x11030"
+    },
+    "soft.ren@sdk24.2a": {
+     "??0CSLEdgeTable@@QAE@XZ": "0x128f0",
+     "re:^\\?\\?_GCSLEdgeTable": "0x128b0",
+     "?Clear@CSLEdgeTable@@QAEXXZ": "0x129f0",
+     "?Init@CSLEdgeTable@@QAEHH@Z": "0x13b10",
+     "??0CSLRenderer@@QAE@XZ": "0x13be0",
+     "??1CSLRenderer@@UAE@XZ": "0x13bf0",
+     "re:^\\?\\?_GCSLRenderer": "0x13bb0",
+     "?Init@CSLRenderer@@QAEHXZ": "0x146f0",
+     "SLPolygonInit": "0x13b90",
+     "??0CSLActiveEdgeTable@@QAE@XZ": "0x125f0"
+    }
+   }
+  },
+  {
+   "source": "recon/renderer/soft/soft_sky.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "r_InitSkyClipperPolies": "0x7490"
+    },
+    "soft.ren@sdk24.2a": {
+     "r_InitSkyClipperPolies": "0x7680"
+    }
+   }
+  },
+  {
+   "source": "recon/renderer/soft/soft_polyraster.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "??0CPolyRasterize@@QAE@XZ": "0xa0f0",
+     "??1CPolyRasterize@@QAE@XZ": "0xa170",
+     "?SetDestBuffer@CPolyRasterize@@QAEXPAGHHH@Z": "0xa200",
+     "?SetTexture@CPolyRasterize@@QAEXPAUSoftTextureRef@@@Z": "0xa230",
+     "?SetAlpha@CPolyRasterize@@QAEXE@Z": "0xa290"
+    },
+    "soft.ren@sdk24.2a": {
+     "??0CPolyRasterize@@QAE@XZ": "0xa2c0",
+     "??1CPolyRasterize@@QAE@XZ": "0xa330",
+     "?SetDestBuffer@CPolyRasterize@@QAEXPAGHHH@Z": "0xa3b0",
+     "?SetTexture@CPolyRasterize@@QAEXPAUSoftTextureRef@@@Z": "0xa3e0",
+     "?SetAlpha@CPolyRasterize@@QAEXE@Z": "0xa440"
+    }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -GX",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -GX"
+   }
   }
  ]
 }

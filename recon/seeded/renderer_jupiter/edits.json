@@ -132,11 +132,25 @@
 [
 "copy",
 20,
-32
+33
 ],
 [
 "copy",
-38,
+39,
+44
+],
+[
+"text",
+[
+"\r\n",
+"\t\t// OURS: callback ABI declarations from B2 callers; original method spelling is unknown.\r\n",
+"\t\tvoid OURS_CopyUVFromPair(float *pUV);\r\n",
+"\t\tvoid __fastcall OURS_CopyUVFromVertex(TLVertex *pSrc, void *pUnused);\r\n"
+]
+],
+[
+"copy",
+44,
 53
 ],
 [
