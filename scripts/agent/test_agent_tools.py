@@ -210,6 +210,53 @@ class ObjectCacheTests(Base):
         self.assertEqual((guard.hits, guard.misses), (0, 2))
 
 
+class NextTaskRankingTests(Base):
+    def test_next_prioritizes_supported_unwritten_regions_then_clusters_then_discriminators(self):
+        targets = {
+            'regions/client': {'kind':'region','modules':['Client.exe'],'tu':'client_src',
+                'seed_support':{'routes':{'SEED_NEAR':1}},'members':[{'rva':'0x100'}],'sources':[]},
+            'regions/d3d': {'kind':'region','modules':['d3d.ren'],'tu':'d3d_src',
+                'seed_support':{'routes':{'BINARY_GUIDED':1}},'members':[{'rva':'0x200'}],'sources':[]},
+            'regions/server': {'kind':'region','modules':['Server.dll'],'tu':'server_src',
+                'seed_support':{'routes':{'SEED_RELATED':1}},'members':[{'rva':'0x300'}],'sources':[]},
+            'regions/soft': {'kind':'region','modules':['soft.ren'],'tu':'soft_src',
+                'seed_support':{'routes':{'BINARY_GUIDED':1}},'members':[{'rva':'0x400'}],'sources':[]},
+            'regions/written': {'kind':'region','modules':['Client.exe'],'tu':'written_src',
+                'seed_support':{'routes':{'SEED_NEAR':1}},'members':[{'rva':'0x500'}],'sources':['recon/written.cpp']},
+            'regions/unowned': {'kind':'region','modules':['Client.exe'],'tu':'(unlabelled Client.exe 0x9000)',
+                'seed_support':{'routes':{'BINARY_GUIDED':1}},'members':[{'rva':'0x600'}],'sources':[]},
+            'engine/a': {'kind':'function','tu':'shared.cpp'},
+            'engine/b': {'kind':'function','tu':'shared.cpp'},
+            'engine/bounded': {'kind':'function','bounded_discriminator':'Try the alternate tail expression'},
+        }
+        idx = {'targets':targets,'clusters':{'shared':{'members':[{'target':'engine/a','module':'Client.exe'},
+            {'target':'engine/b','module':'Server.dll'}]}},'claims':{}}
+        cluster_bytes = {
+            ('Client.exe','client_src'):[(0x100,3500)],
+            ('d3d.ren','d3d_src'):[(0x200,3000)],
+            ('Server.dll','server_src'):[(0x300,4000)],
+            ('soft.ren','soft_src'):[(0x400,6000)],
+            ('Client.exe','written_src'):[(0x500,800)],
+            ('Client.exe','(unlabelled Client.exe 0x9000)'):[(0x600,1200)],
+        }
+        route = {'capabilities':{name:{} for name in ('deep','synthesis','cheap','brute_force')}}
+        with mock.patch.object(K,'index',return_value=idx), \
+             mock.patch.object(K,'_next_ranking_evidence',return_value=(cluster_bytes,{('Client.exe',0x500)},
+                {'Client.exe':1.0,'d3d.ren':0.8,'Server.dll':0.5,'soft.ren':0.3})), \
+             mock.patch.object(A,'read_json',return_value=route), \
+             mock.patch.object(A.ledgercheck,'load',return_value={'images':{}}):
+            tasks=K.next_tasks()
+        scopes=[t['scope'] for t in tasks]
+        self.assertEqual(scopes[:4],['regions/client','regions/d3d','regions/server','regions/soft'])
+        self.assertLess(scopes.index('shared'),scopes.index('regions/written'))
+        self.assertGreater(scopes.index('regions/unowned'),scopes.index('regions/written'))
+        self.assertEqual(scopes[-1],'engine/bounded')
+        self.assertEqual(tasks[0]['no_source_bytes'],3500)
+        self.assertIn('ownership and ancestry/layout support',tasks[0]['why'])
+        self.assertIn('no-source native bytes: 3500',tasks[0]['why'])
+        self.assertEqual(next(t for t in tasks if t['scope']=='regions/written')['no_source_bytes'],0)
+
+
 class HistoryTests(Base):
     def test_warm_budget_preserves_every_json_fact(self):
         import receipts as R
