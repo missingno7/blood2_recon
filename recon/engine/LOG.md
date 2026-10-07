@@ -1593,3 +1593,135 @@ Next: supported inline/container context for SoundMgr's safe three-byte candidat
 stronger native declaration evidence for the one-byte stream/Huffman and x87 residues.
 Do not repeat the falsified wrappers, single-oracle closures or shared-header attempts
 through the TU-private gate. No commits, staging, push, reset, stash or history rewrites.
+## Engine new-TU lane -- 2026-10-07 (engine-newtu, baseline 91f13fd)
+
+Dedicated worktree D:\Prog\blood2_recon_wt_engine, branch engine-newtu; read-only oracle
+root D:\Prog\blood2_recon. Luna workers used private scratch copies; only the root
+integrator published. No commit, staging, push, reset, stash, or history rewrite.
+
+Fresh baseline saved in build/engine_newtu/baseline before work. Strict statuses only:
+EXACT_MATCH / FUNCTION_MATCH_STRICT. Per-object/header COMDAT counting follows the
+existing ledger; these totals are not unique original-address coverage.
+
+| Image | Baseline strict functions / B | Final | Gain |
+| --- | ---: | ---: | ---: |
+| Server.dll | 1,358 / 149,225 | 1,389 / 151,439 | +31 / +2,214 |
+| Client.exe | 1,631 / 235,962 | 1,686 / 243,898 | +55 / +7,936 |
+
+Zero per-function strict/status/RVA/size regressions against the saved baseline and
+compact ledger. NOT_LINKED/IGNORED, verified vtables and binding conflicts protected.
+Both renderer versions (four images) and both drivers have unchanged strict totals
+and zero exact per-function differences. No proof/build/gate script was changed.
+
+### Integrated source and owning-TU gains
+
+| Owning ordinary source | Server gain rows / B | Client gain rows / B |
+| --- | ---: | ---: |
+| recon/engine/DE/NewNet/tcpdriver.cpp | 6 / 369 | 7 / 560 |
+| recon/engine/DE/Shared/lasm.cpp | 4 / 209 | 5 / 320 |
+| recon/engine/DE/Shared/ftserv.cpp | 18 / 1134 | 10 / 544 |
+| recon/engine/DE/Shared/geomroutines_includes.cpp | 3 / 502 | 0 / 0 |
+| recon/engine/units/input_win/input.cpp | 0 / 0 | 9 / 864 |
+| recon/engine/units/engine_avp2/interface_helpers.cpp | 0 / 0 | 7 / 2816 |
+| recon/engine/units/engine_avp2/effects.cpp | 0 / 0 | 1 / 80 |
+| recon/engine/units/engine_avp2/client_args.cpp | 0 / 0 | 2 / 208 |
+| recon/engine/DE/win/render.cpp | 0 / 0 | 1 / 32 |
+| recon/engine/units/clientde_impl/polygrid.cpp | 0 / 0 | 2 / 416 |
+| recon/engine/units/demomgr/DemoMgr.cpp | 0 / 0 | 11 / 2096 |
+
+Eight new source files plus two private headers were added. FTServ, DemoMgr,
+interface helpers, PolyGrid, startup argument helpers, render cache and surface pan
+are source-absent lanes; geometry adds a Server-strict source with a Client residue.
+Existing LASM/input/TCP partial TUs gained real previously absent bodies. FTServ
+includes 12 Server source rows /491 B plus six incidental header COMDAT rows /643 B;
+geometry includes the 141-B setup body plus two header helpers /361 B. Native filenames,
+class/field views and function-name uncertainty remain explicit in source/provenance.
+
+Only necessary interface maintenance touched covered code: pg_Init returns full EAX
+BOOL/int and its ClientDE declaration agrees; shared DemoMgr GatherInput/UpdateFrameTime
+declarations use full-word results, matching their new bodies (native typedef unknown).
+All covered function bytes/relocations remain strictly verified. StopDemo is the existing
+source API spelling for the sibling Term hypothesis; console output uses canonical
+dsi_PrintToConsole(char*, ...). A private DemoMgr header avoids changing shared layouts.
+
+### Gates, failures, and reproducibility
+
+The ignored owner harness build/engine_newtu/integrate.py supports new TUs/private
+headers outside the single-function patch interface. It reuses the unchanged official
+scratch/build, protect, ledger, same_object and journaled transaction helpers. Each
+publication passed verify-only then an independent repeated fresh baseline, candidate
+and clean reproduction, building and strictly verifying all eight images. Sources,
+manifests, ledger and generated status details published together; no journal was deleted.
+Receipts: lasm_pow_spec_published.json, tcp_query_spec_published.json,
+group1_spec_published.json, group2_final_spec_published.json under build/engine_newtu.
+
+The first final-batch gate correctly refused: private Term/StopDemo and const
+ConsolePrint/char* PrintToConsole identities bound the same targets, weakening
+ClientMgr::EndShell to CODEGEN_EQUIVALENT and adding binding conflicts. Ordinary
+source/API unification fixed this; verifier bijection was never relaxed. The repaired
+gate then refused the InitPan row because the unused static candidate was not emitted.
+The final partial source keeps the real source-backed externally declared InitPan
+entry and only a declared factory dependency; original linkage is explicitly unknown,
+and no artificial caller/registration or unproven factory body was added to force it.
+All failures preceded publication. Scratch metadata packaging also corrected a literal
+JSON suffix/BOM and an unavailable optional seed-header reference; no proof input changed.
+
+A stale manifest note caused an integrator warning that Server SendTo was unproven.
+Saved baseline/status/ledger show it already EXACT (39 B Server,48 B Client); corrected
+before authoritative gate reporting. Child projections using target extents (e.g. Flush
+77 B) or old snapshots are exploratory. Final ledger counts Flush as an 80-B object row,
+including matching compiler alignment; no manual padding or placement was introduced.
+
+### Residues and falsified routes
+
+- The 0x64000 bucket mixes streamsim, stringmgr and TCPDriver. Streamsim/stringmgr
+  were already covered. LocalDriver has all 18 kept methods strict; collision/MoveObject
+  linked bodies already exist; shared_iltcommon 0x52950 is an existing ServerDE body.
+  Those stale no-source interpretations were falsified and no old residue was promoted.
+- Interface helper warp functions remain broad UNPROVEN: original frozen compare first
+  offset 0, 590/620,614/632,614/632 differences. Pixel inline definitions improve them but
+  do not close; accessor changes lose a strict peer. Jupiter cis_RectIntersection privately
+  matches 0x2fda0 /112 B but loses NonScaled at offsets93/95; excluded. Canonical rect
+  remains UNPROVEN. This supports the boundary before 0x2fe10, not an input body.
+- Geometry Client remains two x87 operand-order bytes off, first461 (also463), 576-B
+  object versus574-B inventory extent. A genuine helper-prefix variant raw-matches Client
+  but loses seven old Server peers and has ambiguous data references; excluded. Include-only
+  source is Server-strict with all old peers retained; no raw equality is called strict.
+- CalcMotion remains absent/unpublished: best private Server1629/1719 unmasked differences,
+  first5; Client2319/2492, first2. Pointer-normal form improves Client47 bytes but worsens
+  Server3. Both Client target/candidate have no direct calls; helper inlining alone is
+  falsified. Target frame0x58 versus candidate0x54 is a diagnosis, not padding permission.
+- MatMul/transformmaker owns an existing released inline body; original emitting TU/caller
+  remains unsupported. No fabricated caller/de-inline was used. Full LT2 startup has
+  incompatible dependency closure and broad RunClientApp/StartClient differences; excluded
+  in favor of the two source-backed argument helpers. Render bind/unbind wrappers fail
+  23/24 and22/24 bytes; only sc_Init is published.
+- FTServ larger Init/AddFile/Flush/Stop/ProcessPacket/MaybeSendDataBlock bodies remain
+  UNPROVEN; detailed dual-image first differences are in engine-newtu-common.jsonl.
+  TCP Server query dtor, array deleting dtor and SetSize remain unproven; EndQuery
+  references the correctly identified helper without claiming its body strict. Larger
+  TCP query/packet/host/join and input read/bind/track/format paths remain source-absent.
+  Server LASM Pow has no mapped strict target; stack/bytecode backing extent unknown.
+
+### Evidence and next steps
+
+recon/provenance.json indexes every new source/header with origin and pinned base. All
+15 touched source/header ancestry entries validate their pinned bases; private DemoMgr
+header pins the existing 91f13fd reconstructed header plus AVP2 support. Atlas corrections
+record strict owning-source facts and bucket diagnoses, preserving native-TU attribution
+for header/previously covered address copies. Atlas/leverage regenerated as exploratory
+routing, not proof totals. Compact tracked histories are recon/experiments/engine-newtu-*;
+bulky objects/status/build receipts remain ignored build/engine_newtu.
+
+Final checks and per-image numbers: recon/experiments/engine-newtu-final.json and
+build/engine_newtu/final_report.json. Next: LT1 motion source/control-flow recovery;
+input formats/read/track ownership; TCP query/packet/session closure; FTServ send/packet
+routines; genuine interface pixel/rectangle context with NonScaled protected; safe dual
+geometry x87 closure. Source facts and strict protection remain stronger than raw-byte gains.
+
+Final canonical build_engine.py exits 0. Unmodified ledgercheck.py reports 118 new
+engine rows and zero old-row changes; it exits 1 because exact equality intentionally
+rejects additions. Renderer/drivers each report zero exact differences. The strict
+regression/protected-fact comparison remains zero for all eight images; no pending
+promotion journal. ClientDE has only the pg_Init semantic prototype edit plus three
+incidental LF-to-CRLF declaration-line normalizations; all old row facts are identical.

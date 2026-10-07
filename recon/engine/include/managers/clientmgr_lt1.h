@@ -104,8 +104,8 @@ public:
     BOOL            IsConsoleUp();                      // Client.exe 0x1dc10 (S)
     DRESULT         StartRecord(char *pWorldName, char *pFilename);                 // 0x1dc90 (S)
     DRESULT         StartPlayback(char *pFilename, char *pWorldName, DDWORD maxLen); // 0x1dd70 (S)
-    void            GatherInput(int *pChanges, int &nChanges, int *pOn, int &nOn, BOOL bClear);  // 0x1df60 (S)
-    void            UpdateFrameTime();                  // Client.exe 0x1e250 (S)
+    unsigned long   GatherInput(int *pChanges, int &nChanges, int *pOn, int &nOn, BOOL bClear);  // 0x1df60 (S)
+    unsigned long   UpdateFrameTime();                  // Client.exe 0x1e250 (S)
     void            SetClientMgr(class CClientMgr *pClientMgr)  {m_pClientMgr = pClientMgr;}    // (S) inline
     void            IncFramesDrawn()                    {++m_nFramesDrawn;}                    // (S) inline
 #endif

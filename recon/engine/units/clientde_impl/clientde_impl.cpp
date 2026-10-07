@@ -3264,7 +3264,7 @@ void		ps_AddParticles(ParticleSystem *pSystem, DDWORD nParticles,
 				DVector *pMinOffset, DVector *pMaxOffset, DVector *pMinVelocity, DVector *pMaxVelocity,
 				DVector *pMinColor, DVector *pMaxColor, float minLifetime, float maxLifetime);	// 0x43280 (S)
 void		ps_OptimizeParticles(ParticleSystem *pSystem);			// 0x43a40 (S)
-DBOOL		pg_Init(PolyGrid *pGrid, DDWORD width, DDWORD height, BOOL bHalfTriangles);	// 0x43b80 (S)
+BOOL		pg_Init(PolyGrid *pGrid, DDWORD width, DDWORD height, BOOL bHalfTriangles);	// 0x43b80 (S)
 DRESULT		LoadSprite(CClientMgr *pClientMgr, FileRef *pFilename, struct Sprite_t **ppSprite);	// 0x58970 (A,S)
 void		spr_InitTracker(struct SpriteTracker_t *pTracker, struct Sprite_t *pSprite);	// 0x63c60 (S)
 
