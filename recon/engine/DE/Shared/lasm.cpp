@@ -351,3 +351,104 @@ void lasm_OURSCallBytecodeFunction()
     g_lasm_code = (unsigned short *)((char *)g_lasm_code + 4);
     lasm_RunFunction(function);
 }
+#include <ctype.h>
+#undef isalnum
+extern "C" int isalnum(int);
+extern "C" int strcmp(const char *, const char *);
+extern "C" void *memmove(void *, const void *, unsigned int);
+typedef unsigned long TypeOfToken;
+
+static inline int lasm_OURSTokenCharacter(char c)
+{
+    if (isalnum(c))
+        return 1;
+    static const char punctuation[] = "[]+-/*^=.";
+    for (unsigned long i = 0; i < 9; ++i)
+        if (punctuation[i] == c)
+            return 1;
+    return 0;
+}
+
+// OURS binary-decompiled tokenizer; name/signature supported by high-confidence Shogo sibling symbols.
+int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
+{
+    char *p = *text;
+    if (lasm_SkipPast(&p, ' '))
+        return 61;
+
+    if (p[0] == '(' && p[1] == ')')
+    {
+        p += 2;
+        char *out = token;
+        while (lasm_OURSTokenCharacter((unsigned char)*p) && out - token < 99)
+            *out++ = *p++;
+        *out = 0;
+        *text = p;
+        *type = 6;
+        return *token ? 0 : 61;
+    }
+
+    if (lasm_SkipPast(&p, '(') || lasm_SkipPast(&p, ')') || lasm_SkipPast(&p, ' '))
+    {
+        *text = p;
+        return 61;
+    }
+
+    if (*p == '"')
+    {
+        ++p;
+        char *out = token;
+        while (*p && *p != '\n' && *p != '"')
+            *out++ = *p++;
+        if (*p == '"')
+            ++p;
+        *out = 0;
+        *text = p;
+        *type = 2;
+        return 0;
+    }
+
+    char *out = token;
+    while (lasm_OURSTokenCharacter((unsigned char)*p) && out - token < 99)
+        *out++ = *p++;
+    *out = 0;
+    if (!*token)
+        return 61;
+    *text = p;
+
+    if (p[0] == '(' && p[1] == ')')
+    {
+        *text = p + 2;
+        *type = 0;
+        return 0;
+    }
+    if (strcmp(token, "end") == 0)
+    {
+        *type = 7;
+        return 0;
+    }
+
+    if ((*token >= '0' && *token <= '9') || *token == '.' ||
+        (*token == '-' && ((token[1] >= '0' && token[1] <= '9') || token[1] == '.')))
+    {
+        *type = (*p == ':') ? 8 : 3;
+        return 0;
+    }
+
+    if (*token == '[')
+    {
+        char *close = token + strlen(token);
+        if (close > token + 1 && close[-1] == ']')
+        {
+            --close;
+            *close = 0;
+            memmove(token, token + 1, (unsigned int)(close - token));
+        }
+        *type = 5;
+        return 0;
+    }
+
+    LFunction_t *function = lasm_FindFunction(mgr, token);
+    *type = (function && function->type == 1) ? 0 : 4;
+    return 0;
+}

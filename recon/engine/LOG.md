@@ -1869,3 +1869,107 @@ Git diff check passes with cr-at-eol to honor existing preserved CRLF source byt
 Final FTServ Server Flush direct compare:224-B candidate versus204-B target,150
 differing compare bytes, first18,9 islands; callee-mismatch flags2. Client is exact272 B.
 This remaining Server body is a TU-context residue, not a strict gain.
+
+## 2026-10-07 engine-newtu-3: missing-TU lane, verified increments (6161b65)
+
+Baseline: Server.dll 1,404 / 152,808 B; Client.exe 1,712 / 247,754 B strict.
+Published: Server.dll 1,410 / 153,618 B (+6 / 810 B); Client.exe 1,725 /
+249,098 B (+13 / 1,344 B). Strict means EXACT_MATCH / FUNCTION_MATCH_STRICT only.
+Renderer/driver baselines from the synced coordinator tree are preserved: d3d.ren
+183 / 39,264 B, soft.ren 130 / 15,888 B; SDK d3d 158 / 35,760 B, SDK soft
+112 / 13,712 B; softsnd 182 / 21,462 B; ima 90 / 7,055 B.
+
+Publication used the same owner whole-TU harness accepted in the preceding coordinator
+review: unchanged official scratch builds, promote.protect, ledgercheck.compare,
+clean all-eight status/object reproduction, and transaction.publish. Five increments:
+model animation table; model flagged tables plus input; LASM token predicate;
+TCP StartQuery; then startup/video/renderer initializer. No verifier/build/gate edits.
+Saved baseline and receipts: build/engine_newtu3/baseline and *_verified.json /
+*_published.json under build/engine_newtu3 or the model candidate directory.
+No single-function near-residue work in the coordinator's protected existing-TU lanes.
+
+### Accepted ordinary source and source ownership
+
+- Existing model_construct.cpp: BuildAnimNodeTable strict Server78 / Client96 B;
+  BuildFlaggedNodeArray Server100 / Client128 B; FillFlaggedNodeArray Server78 /
+  Client96 B. Names and LT1 offset views are OURS; native model TU split unresolved.
+- Existing input.cpp: DeviceObjectEnumCallback Client224 B and FindTrigger112 B.
+  Function tails include only native NOP alignment (9 / 10 B); next live functions
+  begin at 0x2e9b0 / 0x2df80. AddTrigger and SetupDeviceFormats remain UNPROVEN.
+- Existing LASM.cpp: token-character predicate Server42 B. OURS low-confidence name,
+  native punctuation literal and CRT isalnum bindings verified. ParseToken is mapped
+  truthfully but remains UNPROVEN; Process still has no body.
+- Existing tcpdriver.cpp: Server StartQuery402 B; natural TCPQuery vector deleting
+  body Server110 / Client144 B. Client StartQuery is not a strict body gain.
+- New partial startup client.cpp: cl_FindArg176 / cl_FindCommandLineArg32 B, Client.
+  Pinned AVP2 helper sequence with genuine UpperStrcmp, sprintf, empty-string and CRT
+  argc/argv dependencies. Native LT1 file path/split remains a hypothesis.
+- New partial de_video.cpp: Client Init64 / Term16 / Stop80 / IsVideoPlaying16 B.
+  Real Win32/DirectDraw API and flat single-movie ownership; DLL/export strings identify
+  the cluster. Init/Term/TU names OURS; Start/Stop/IsVideoPlaying reuse pre-existing
+  canonical OURS declarations. Larger StartVideo remains UNPROVEN; Update absent.
+- Existing render.cpp: r_InitRenderStruct Client160 B; native 13 callback slots,
+  full0x108 / partial0xd8 clears. Reuse canonical r_ProcessAttachment, ci_GetConsoleVar
+  and ci_GetVarValueString ABI symbols; no fake callback bodies. sc_Init stays exact.
+
+### Falsifiers, failures, and remaining whole-TU work
+
+The leverage inventory overstates source absence: MoveObject/collision/sound/serialize
+and several large clusters already have bodies. Prioritize actual missing definitions.
+Model count helper differs at Client5 / Server3; animation recursive fill at Client0 /
+Server5. Later AVP2 node layout (flags+0x12/children+0x18/stride0xb4) contradicts LT1
+flags+0x2e/children+0x30/count+0x34/stride0x38. Constructor radius+b4 versus loader+30
+remain function-local conflicts, not a unified Model declaration. InternalLoad and
+large0x37940/0x382f0 paths lack a closed LT1 loader/node-transform implementation.
+
+Input AddTrigger1696/1641, first3; SetupDeviceFormats816/876, first67. Later Jupiter
+format port worsens the match; read/bind/track closures remain unresolved. LASM parser
+Server534/539, first31,290 differing bytes; Client736/747, first35,449 differences.
+Server/Client typing, bracket-copy and callee/control-flow context remain unresolved.
+TCP Client StartQuery816/872, first1 (frame immediate0x15b8 vs0x15bc); Server is strict.
+UpdateQuery only surveyed: native query stride0xa4, fields/count/socket/timing/name/ping
+recorded, but packet/session helper and larger Client implementation not closed.
+
+World-model transform prototype Server428/424, first159; Client1232/1206, first6.
+Pos-first versus pivot-first expression trial emits identical objects. Real duplicate
+quaternion header emission creates two non-bijective literal bindings and regresses a
+protected strict copy; refused, not published. No float/placement/frame hacks.
+Video first trial's equivalent CloseVideo name conflicted with the canonical StopVideo
+binding; reuse of the existing declaration removes the protected ci_StopVideo loss.
+The SDK flags decode native0xc00 as COLORFILL|DDFX, not WAIT; semantic correction made.
+StartVideo800/795 still differs226 bytes, first19,53 islands. Update's explicit EAX
+result paths conflict with certainty about the existing void declaration; ABI remains
+open, no forced void-body result. Actual NOP tails are included in small strict bodies.
+
+CIS DoDraw800/750 first15; Scale768/761 first23; Transform736/773 first2. All existing
+17 CIS strict rows preserved; no CIS winner published. Warp/extended BlitRequest path
+still unestablished. Motion survey corroborates standing+98/node+9c/plane pointer+8;
+prior ordinary body already modeled these, so no supported correction/new match.
+DTX partial Alloc368/343 first2 / Destroy160/146 first9; zero Client strict losses,
+but inferred argument/layout/compression mapping not closed. Create's separate record
+read remains unresolved. These prototypes stay private, no manifest/strict claims.
+
+Broad startup seed compilation failed on later-generation header closure and VC5-
+incompatible SDK assembler; excluded in favor of the actual ordinary helper closure.
+TCP first publication rerun hit Intel compiler internal illegal READ0x24 in unchanged
+renderer/common/drawmodel.cpp after a successful full verification. Publication stopped;
+clean unchanged retry passed all eight images and reproduced before publication.
+
+Provenance preserves old origins/bases, adds pinned model algorithm ancestry and both
+new files, and explicitly distinguishes later SDK support from LT1 views. Atlas facts
+record the new strict bodies, source owners and NOP tails while native path/name
+uncertainty remains explicit. Compact hypotheses and dead ends: engine-newtu3-*.jsonl.
+Next: TCP Client StartQuery/UpdateQuery packet closure; LT1 model load/transform helpers;
+startup main-loop dependency closure; video Start/Update ABI; input read/bind/track;
+LASM Process/parser types; LT1 motion and DTX stream/layout ownership; CIS/render
+attachment callback native implementation. Changes left uncommitted for coordinator.
+
+Final handoff: fresh stored-source all-eight build exits0 after four official
+--allow-neutral verify/publication gates restored source line endings. All old strict
+status/RVA/size/compact rows unchanged;19 new strict ledger rows. Pinned ancestry and
+proof-script hashes validated; no journal. Unmodified ledgercheck exits1 for28 added
+full-status rows and3 old non-strict changes: the unproven Server TCPQuery destructor
+is inlined/not emitted, and its deleting helpers upgrade in both modules. All six
+renderer/driver images have zero exact row differences. Git whitespace check passes
+with cr-at-eol;28 experiment records/12 files parse after removing worker UTF8 BOM
+prefixes (final integration record adds one). Changes remain uncommitted.

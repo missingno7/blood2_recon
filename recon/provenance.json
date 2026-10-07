@@ -2059,7 +2059,7 @@
      "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
      "base_path": "src/kernel/sys/win/input.cpp",
      "base_sha256": "fc54b3006d25ad73669b0f9d98ef6260bb1cec46f2a71ef1919941623ab58e15",
-     "scope": "ListDevices and enumeration callbacks; native helper names/scopes remain hypotheses; wave2 lookup/action algorithm and types, with measured LT1 layout corrections"
+     "scope": "ListDevices and enumeration callbacks; native helper names/scopes remain hypotheses; wave2 lookup/action algorithm and types, with measured LT1 layout corrections; wave3 DeviceObjectEnumCallback, FindTrigger, AddTrigger and device-format algorithm ancestry with measured LT1 views"
     }
    ],
    "reconstruction_notes": [
@@ -2067,6 +2067,11 @@
      "date": "2026-10-07",
      "worker": "engine-newtu",
      "note": "Wave2: device/name/action lookup and action insertion source back-evolved from pinned Jupiter and AVP2 input lineage. DeviceDef and ActionDef remain partial measured views. Larger ReadInput candidate rejected for broad differences and four peer losses."
+    },
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu-3",
+     "note": "AVP2/LT1 DeviceObjectEnumCallback and FindTrigger new bodies are strict. AddTrigger and SetupDeviceFormats new bodies remain UNPROVEN; larger read/bind/track closure unresolved. Natural COMDAT NOP tails validated against next-function boundaries."
     }
    ]
   },
@@ -5023,6 +5028,11 @@
      "date": "2026-10-07",
      "worker": "engine-newtu",
      "note": "Final QueryResults ordinary full-TU body strict Server334 B and Client400 B, Shogo method identity high confidence; session subclass name/type view OURS. Supporting Jupiter UDP file hash pinned, no verbatim donor text. Clear header-copy gain recorded without claiming new native coverage. BindToPort CODEGEN_EQUIVALENT trial excluded for relocation binding failure."
+    },
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu-3",
+     "note": "StartQuery body strict Server402 B; Client UNPROVEN816 vs872, first1. Generated TCPQuery deleting helper gains in both modules arise naturally in this whole-TU context. Query send/receive helper/layout closure remains unresolved; no UpdateQuery body claimed."
     }
    ],
    "supporting_sources": [
@@ -5068,12 +5078,27 @@
      "date": "2026-10-07",
      "worker": "engine-newtu",
      "note": "Wave2: model_SeekToSection added in existing complete partial TU context, strict in both images. Shogo helper identity medium confidence; native TU split remains unknown. Scan shape back-evolved from AVP2 FindSection and released DStream API. Existing storage views are partial and do not establish full model-load layout."
+    },
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu-3",
+     "note": "Three new node/animation table helpers strict in Server and Client. Flag count and recursive animation fill remain UNPROVEN; function-local LT1 views are OURS. Constructor radius +0xb4 versus loader +0x30 conflict remains unresolved. Native file split not established."
     }
    ],
    "base_repo": "assets/external/gh_avp2_recon",
    "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
    "base_path": "src/model/model_load.cpp",
-   "base_sha256": "64ed279dcec34c2786f7c4b1e0915e51111b15421b0ffa34dc89e0ec8d3e4174"
+   "base_sha256": "64ed279dcec34c2786f7c4b1e0915e51111b15421b0ffa34dc89e0ec8d3e4174",
+   "supporting_sources": [
+    {
+     "origin": "AVP2-Reconstructed",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "src/model/model.cpp",
+     "base_sha256": "1652f36586a4f042fa9a02e9175645abd2db63fcb6ded0bc4d8fa52dd1d9f781",
+     "scope": "AnimNode::FillNodeList and ModelAnim::PrecalcNodeLists algorithm ancestry; measured LT1 flags/children/count/table views differ from later ModelNode layout."
+    }
+   ]
   },
   "recon/engine/DE/Shared/lasm.cpp": {
    "origin": "binary-guided own",
@@ -5098,6 +5123,11 @@
      "date": "2026-10-07",
      "worker": "engine-newtu",
      "note": "Final wave2 bytecode-call helper strict Server22 B, Client32 B; OURS low-confidence native name, cursor and RunFunction callee bindings verified. Larger dispatch body/opcodes excluded."
+    },
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu-3",
+     "note": "Token-character helper strict Server42 B, name OURS/low confidence. Ordinary parser mapped truthfully in both modules remains UNPROVEN (first Server31/Client35); Process remains absent."
     }
    ]
   },
@@ -20676,7 +20706,14 @@
      ]
     }
    ],
-   "notes": "Only sc_Init is implemented/strict. Native TU/path and SysCache spelling remain hypotheses. List ABI follows released dlink.h."
+   "notes": "sc_Init and r_InitRenderStruct implemented/strict; remaining native callback dependencies are genuine unresolved declarations, role names marked OURS. Exact Windows source filename remains hypothesis.",
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu-3",
+     "note": "LT1 r_InitRenderStruct strict Client160 B. Own body guided by measured SDK callback ABI and native clear spans; native callback declarations reuse canonical bindings. Full attachment callback remains absent; AVP2 version differs substantially."
+    }
+   ]
   },
   "recon/engine/units/clientde_impl/polygrid.cpp": {
    "origin": "AVP2-Reconstructed; LT1 binary-guided adaptation",
@@ -20783,6 +20820,51 @@
     }
    ],
    "notes": "Source-local private copy; shared callers and private definition agree on return widths. Real DemoMgr fields/methods are added, other inherited layout uncertainty labels retained."
+  },
+  "recon/engine/units/engine_jupiter/client.cpp": {
+   "origin": "AVP2-Reconstructed source-guided partial LT1 reconstruction",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/kernel/sys/win/client.cpp",
+   "base_sha256": "64a22dd488792c9b97034cb9773aa95b32a177afc61a7867ba58b0b0587bf16b",
+   "historical_unit": "client.cpp / LT1 Windows startup cluster; exact path/TU boundary uncertain",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_jupiter/client.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu-3",
+     "note": "Only command-line lookup helpers recovered. Later startup dependency transplant failed compilation and is excluded. Jupiter client.cpp hash821ae98320e88c5ee124ab970af555d803e52aa333a988fb923a17768edd7d96 is supporting lineage only; exact primary source above is AVP2."
+    }
+   ]
+  },
+  "recon/engine/DE/win/de_video.cpp": {
+   "origin": "binary-guided own; AVP2-Reconstructed Smacker algorithm/API ancestry",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/kernel/sys/win/smackvideomgrimpl.cpp",
+   "base_sha256": "eab943135f92cd8a3bb7eaefa2d8ad56ce0a2f9b2a8a4a5725f3b43645836db6",
+   "extra_bases": {
+    "include/smackvideomgrimpl.h": "3adab311f2876645dbe1e5a122c61dd73f3f6fb5a178063ba171ecc48f724947"
+   },
+   "historical_unit": "OURS de_video.cpp from diagnostic prefix; native TU filename/path unresolved",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/DE/win/de_video.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "notes": "Measured LT1 flat single-video ownership, genuine Win32/DirectDraw SDK ABI. Existing canonical vid_StartVideo/StopVideo/IsVideoPlaying names are OURS and reused consistently. Init/Term names OURS. StartVideo remains UNPROVEN, UpdateVideo absent. Partial sound view agrees with canonical +0x120/+0x12c fields; full sound class not redefined."
   }
  }
 }
