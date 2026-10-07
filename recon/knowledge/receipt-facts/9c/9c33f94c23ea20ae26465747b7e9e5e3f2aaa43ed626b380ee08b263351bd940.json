@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":["d3d_model_core.obj!?MatMul@@YAXPAUDMatrix@@00@Z"],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":{"__warm_fact__":"436831eed28882e4dca6e8c25366a7824217b76179a47c23269ccd9862972aca"},"unchanged_strict":[]}}

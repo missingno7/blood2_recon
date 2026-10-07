@@ -1,0 +1,2658 @@
+{
+  "version": 1,
+  "lane": "renderer-source-3",
+  "baseline_commit": "761a74d5fb2daad912c63f082007d277659a8449",
+  "started_utc": "2026-10-07T21:46:35+00:00",
+  "recorded_utc": "2026-10-07T23:17:02.463885+00:00",
+  "wall_minutes": 90.45773141666668,
+  "units": [
+    {
+      "unit": "Translucent world-model driver32d40/wrapper35fa0",
+      "source": "recon/renderer/d3d/d3d_worldmodel_queues.cpp",
+      "sha256": "9a6b0225bac062b53f8d705cd205c82e550684fdb5ee5522b717e41a5200059c",
+      "native_b2_newly_covered": 2675,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 2675,
+      "first_search": "recon/results/20261007T215624514745Z-region-owner-478c78d5a62d.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 2,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_worldmodel_queues.obj!?ours_DrawTranslucentWorldModelsList@@YAXXZ",
+              "d3d_worldmodel_queues.obj!?d3d_DrawTranslucentWorldModels@@YAXXZ"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 2,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_worldmodel_queues.obj!?ours_DrawTranslucentWorldModelsList@@YAXXZ",
+              "d3d_worldmodel_queues.obj!?d3d_DrawTranslucentWorldModels@@YAXXZ"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        }
+      },
+      "searches": [
+        "recon/results/20261007T215624514745Z-region-owner-478c78d5a62d.json"
+      ],
+      "gate_runs": 1,
+      "last_gate": "recon/results/20261007T215857182040Z-worker-b88ab95f718f.json",
+      "residuals": [
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_worldmodel_queues.obj!?ours_DrawTranslucentWorldModelsList@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 6,
+          "differing_bytes": 2031
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_worldmodel_queues.obj!?d3d_DrawTranslucentWorldModels@@YAXXZ"
+          ],
+          "class_heuristic": "unknown",
+          "first_difference": 1,
+          "differing_bytes": 11
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_worldmodel_queues.obj!?ours_DrawTranslucentWorldModelsList@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 2060
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_worldmodel_queues.obj!?d3d_DrawTranslucentWorldModels@@YAXXZ"
+          ],
+          "class_heuristic": "unknown",
+          "first_difference": 1,
+          "differing_bytes": 11
+        }
+      ],
+      "recorded_gate_wall_seconds": 0,
+      "search_build_seconds": [
+        24.6
+      ]
+    },
+    {
+      "unit": "Translucent world-model BSP/lighting/geometry337a0",
+      "source": "recon/renderer/d3d/d3d_translucent_world_tree.cpp",
+      "sha256": "e8942c4dff26b87c93a5c025ba1d3a0d42c1c5d87eeace64c93d23f86caf881b",
+      "native_b2_newly_covered": 6511,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 6511,
+      "first_search": "recon/results/20261007T220350127957Z-region-owner-51917386890c.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 1,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_translucent_world_tree.obj!?ours_DrawTranslucentWorldModelTree@@YAXPAUNode@@@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 1,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_translucent_world_tree.obj!?ours_DrawTranslucentWorldModelTree@@YAXPAUNode@@@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        }
+      },
+      "searches": [
+        "recon/results/20261007T220350127957Z-region-owner-51917386890c.json"
+      ],
+      "gate_runs": 1,
+      "last_gate": "recon/results/20261007T221419310240Z-worker-ef4340ec7a39.json",
+      "residuals": [
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_translucent_world_tree.obj!?ours_DrawTranslucentWorldModelTree@@YAXPAUNode@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 4,
+          "differing_bytes": 1443
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_translucent_world_tree.obj!?ours_DrawTranslucentWorldModelTree@@YAXPAUNode@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 1457
+        }
+      ],
+      "recorded_gate_wall_seconds": 133.254873,
+      "search_build_seconds": [
+        27.299999999999997
+      ]
+    },
+    {
+      "unit": "Solid world-model BSP/material callbacks35110",
+      "source": "recon/renderer/d3d/d3d_solid_worldmodels.cpp",
+      "sha256": "5a6918429e66e9cceb6697a98cb358ac1de5f348e3f420462ec4443da0be7128",
+      "native_b2_newly_covered": 3713,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 3713,
+      "first_search": "recon/results/20261007T220350151483Z-region-owner-ce087756e4ff.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 1,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_solid_worldmodels.obj!?d3d_DrawSolidWorldModels@@YAXXZ"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 1,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_solid_worldmodels.obj!?d3d_DrawSolidWorldModels@@YAXXZ"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        }
+      },
+      "searches": [
+        "recon/results/20261007T220350151483Z-region-owner-ce087756e4ff.json"
+      ],
+      "gate_runs": 1,
+      "last_gate": "recon/results/20261007T221629430273Z-worker-7ad023a961c5.json",
+      "residuals": [
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_solid_worldmodels.obj!?d3d_DrawSolidWorldModels@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 5,
+          "differing_bytes": 2953
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_solid_worldmodels.obj!?d3d_DrawSolidWorldModels@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 5,
+          "differing_bytes": 3293
+        }
+      ],
+      "recorded_gate_wall_seconds": 130.117516,
+      "search_build_seconds": [
+        27.299999999999997
+      ]
+    },
+    {
+      "unit": "Sky portal lifecycle/extents/cropped frustum",
+      "source": "recon/renderer/d3d/d3d_sky.cpp",
+      "sha256": "466b4fa9fbe218411096ee5cbf3547bfee046bdf35a086d5e205181b074e973e",
+      "native_b2_newly_covered": 5839,
+      "native_b2_new_strict": 99,
+      "native_b2_written_unproven": 5740,
+      "first_search": "recon/results/20261007T220738192755Z-region-owner-2d78cfefc1d1.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 3,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 4,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [
+              "d3d_sky.obj!??0ViewBoxDef@@QAE@XZ",
+              "d3d_sky.obj!?r_TermSkyClipperPolies@@YAXXZ",
+              "d3d_sky.obj!?r_InitSkyClipperPolies@@YAXXZ"
+            ],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_sky.obj!?r_AddSkyPoly@@YAXPAUWorldPoly@@@Z",
+              "d3d_sky.obj!?r_CalcSkyExtents@@YAHXZ",
+              "d3d_sky.obj!?r_DrawSky@@YAXXZ",
+              "d3d_sky.obj!___sti__d3d_sky_cpp_a50f668c"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [
+            "d3d_sky.obj!??0ViewBoxDef@@QAE@XZ",
+            "d3d_sky.obj!?r_InitSkyClipperPolies@@YAXXZ",
+            "d3d_sky.obj!?r_TermSkyClipperPolies@@YAXXZ"
+          ],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 3,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 4,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [
+              "d3d_sky.obj!??0ViewBoxDef@@QAE@XZ",
+              "d3d_sky.obj!?r_TermSkyClipperPolies@@YAXXZ",
+              "d3d_sky.obj!?r_InitSkyClipperPolies@@YAXXZ"
+            ],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_sky.obj!?r_AddSkyPoly@@YAXPAUWorldPoly@@@Z",
+              "d3d_sky.obj!?r_CalcSkyExtents@@YAHXZ",
+              "d3d_sky.obj!?r_DrawSky@@YAXXZ",
+              "d3d_sky.obj!___sti__d3d_sky_cpp____7DStream__6B_"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [
+            "d3d_sky.obj!??0ViewBoxDef@@QAE@XZ",
+            "d3d_sky.obj!?r_InitSkyClipperPolies@@YAXXZ",
+            "d3d_sky.obj!?r_TermSkyClipperPolies@@YAXXZ"
+          ],
+          "whole_module_losses": []
+        }
+      },
+      "searches": [
+        "recon/results/20261007T220738192755Z-region-owner-2d78cfefc1d1.json"
+      ],
+      "gate_runs": 1,
+      "last_gate": "recon/results/20261007T221835441300Z-worker-d4b4b0e008a6.json",
+      "residuals": [
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_sky.obj!?r_AddSkyPoly@@YAXPAUWorldPoly@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 3,
+          "differing_bytes": 53
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_sky.obj!?r_DrawSky@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 3,
+          "differing_bytes": 301
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_sky.obj!?r_CalcSkyExtents@@YAHXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 6,
+          "differing_bytes": 806
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_sky.obj!?r_CalcSkyExtents@@YAHXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 815
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_sky.obj!?r_AddSkyPoly@@YAXPAUWorldPoly@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 3,
+          "differing_bytes": 53
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_sky.obj!?r_DrawSky@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 3,
+          "differing_bytes": 317
+        }
+      ],
+      "recorded_gate_wall_seconds": 126.00384,
+      "search_build_seconds": [
+        21.2
+      ]
+    },
+    {
+      "unit": "Ordered sky-object dispatch/state/BSP",
+      "source": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "sha256": "cd02a0f9a83748469a71725f7d2002909389a251d80d46a47d72bb4f88be9370",
+      "native_b2_newly_covered": 806,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 806,
+      "first_search": "recon/results/20261007T220349525658Z-region-owner-8a793c51b8c0.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 1,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_sky_objects.obj!?ours_DrawSkyObjects@@YAXXZ"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 1,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_sky_objects.obj!?ours_DrawSkyObjects@@YAXXZ"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        }
+      },
+      "searches": [
+        "recon/results/20261007T220349525658Z-region-owner-8a793c51b8c0.json",
+        "recon/results/20261007T220738170736Z-region-owner-a4130c7c612a.json"
+      ],
+      "gate_runs": 1,
+      "last_gate": "recon/results/20261007T222042411144Z-worker-669fcca5e3a3.json",
+      "residuals": [
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_sky_objects.obj!?ours_DrawSkyObjects@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 994
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_sky_objects.obj!?ours_DrawSkyObjects@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 1001
+        }
+      ],
+      "recorded_gate_wall_seconds": 126.96382,
+      "search_build_seconds": [
+        27.099999999999998,
+        21.099999999999998
+      ]
+    },
+    {
+      "unit": "World-model sky polygon geometry1a448",
+      "source": "recon/renderer/d3d/d3d_sky_world.cpp",
+      "sha256": "42a11fa6ea1b0d3d0bdba3e3d9d9126c3578faaa45803e9985c2cabe290a26f8",
+      "native_b2_newly_covered": 5366,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 5366,
+      "first_search": "recon/results/20261007T221140261893Z-region-owner-39df6fc3935b.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 1,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_sky_world.obj!?ours_DrawSkyWorldPoly@@YAXPAUWorldPoly@@PAUDMatrix@@@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 1,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_sky_world.obj!?ours_DrawSkyWorldPoly@@YAXPAUWorldPoly@@PAUDMatrix@@@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        }
+      },
+      "searches": [
+        "recon/results/20261007T221140261893Z-region-owner-39df6fc3935b.json"
+      ],
+      "gate_runs": 1,
+      "last_gate": "recon/results/20261007T222452414162Z-worker-61630f22d5a9.json",
+      "residuals": [
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_sky_world.obj!?ours_DrawSkyWorldPoly@@YAXPAUWorldPoly@@PAUDMatrix@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 1133
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_sky_world.obj!?ours_DrawSkyWorldPoly@@YAXPAUWorldPoly@@PAUDMatrix@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 1154
+        }
+      ],
+      "recorded_gate_wall_seconds": 123.859213,
+      "search_build_seconds": [
+        22.9
+      ]
+    },
+    {
+      "unit": "PolyGrid geometry2a36c plus both queue drivers",
+      "source": "recon/renderer/d3d/d3d_polygrid_queues.cpp",
+      "sha256": "8e7aa304d57561bce5e36b56a3d719d4fdf93bf11879da458d4c4243b7c848d1",
+      "native_b2_newly_covered": 9640,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 9640,
+      "first_search": "recon/results/20261007T220349854278Z-region-owner-cd0ea4c18ad5.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 2,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_polygrid_queues.obj!?d3d_DrawSolidPolyGrids@@YAXXZ",
+              "d3d_polygrid_queues.obj!?d3d_DrawTranslucentPolyGrids@@YAXXZ"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 2,
+            "unchanged": 2,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [
+              "d3d_polygrid_queues.obj!?d3d_DrawSolidPolyGrids@@YAXXZ",
+              "d3d_polygrid_queues.obj!?d3d_DrawTranslucentPolyGrids@@YAXXZ"
+            ],
+            "unchanged": [
+              "d3d_polygrid_queues.obj!?d3d_DrawSolidPolyGrids@@YAXXZ",
+              "d3d_polygrid_queues.obj!?d3d_DrawTranslucentPolyGrids@@YAXXZ"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        }
+      },
+      "searches": [
+        "recon/results/20261007T220349854278Z-region-owner-cd0ea4c18ad5.json",
+        "recon/results/20261007T222658254332Z-region-owner-e04b1a52988a.json",
+        "recon/results/20261007T223015505752Z-region-owner-95cff44aa9af.json"
+      ],
+      "gate_runs": 1,
+      "last_gate": "recon/results/20261007T223620216622Z-worker-d950c88ed96c.json",
+      "residuals": [
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_polygrid_queues.obj!?d3d_DrawSolidPolyGrids@@YAXXZ",
+            "d3d_polygrid_queues.obj!?d3d_DrawTranslucentPolyGrids@@YAXXZ"
+          ],
+          "class_heuristic": "unknown",
+          "first_difference": 18,
+          "differing_bytes": 46
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_polygrid_queues.obj!?r_DrawPolyGrid@@YAXPAUPolyGrid_t@@PAUViewParams@@H@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 18,
+          "differing_bytes": 1716
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_polygrid_queues.obj!?d3d_DrawSolidPolyGrids@@YAXXZ",
+            "d3d_polygrid_queues.obj!?d3d_DrawTranslucentPolyGrids@@YAXXZ"
+          ],
+          "class_heuristic": "unknown",
+          "first_difference": 18,
+          "differing_bytes": 46
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_polygrid_queues.obj!?r_DrawPolyGrid@@YAXPAUPolyGrid_t@@PAUViewParams@@H@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 12,
+          "differing_bytes": 1649
+        }
+      ],
+      "recorded_gate_wall_seconds": 127.451378,
+      "search_build_seconds": [
+        27.2,
+        21.900000000000002,
+        26.7
+      ]
+    },
+    {
+      "unit": "Model per-object LOD/pose/lighting/cull/counter",
+      "source": "recon/renderer/d3d/d3d_model_core.cpp",
+      "sha256": "aebb7126909e81e281a328ed2d89362020781d5aaa286ae5c415357bdbbad6aa",
+      "native_b2_newly_covered": 5264,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 5264,
+      "first_search": "recon/results/20261007T223015852533Z-region-owner-beb5ae5dfa9c.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 1,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 5,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [
+              "d3d_model_core.obj!?MatMul@@YAXPAUDMatrix@@00@Z"
+            ],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_model_core.obj!?ours_IsModelVisible@@YAHPAULTObject@@PAK@Z",
+              "d3d_model_core.obj!?ours_ResizeModelBuffer@@YAHPAPAXK@Z",
+              "d3d_model_core.obj!?ours_BuildObjectMatrix@@YAXPAXPAUDMatrix@@@Z",
+              "d3d_model_core.obj!?ours_DrawModelBody@@YAXPAULTObject@@@Z",
+              "d3d_model_core.obj!?d3d_DrawModel@@YAXPAULTObject@@@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [
+            "d3d_model_core.obj!?MatMul@@YAXPAUDMatrix@@00@Z"
+          ],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 1,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 5,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [
+              "d3d_model_core.obj!?MatMul@@YAXPAUDMatrix@@00@Z"
+            ],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_model_core.obj!?ours_IsModelVisible@@YAHPAULTObject@@PAK@Z",
+              "d3d_model_core.obj!?ours_ResizeModelBuffer@@YAHPAPAXK@Z",
+              "d3d_model_core.obj!?ours_BuildObjectMatrix@@YAXPAXPAUDMatrix@@@Z",
+              "d3d_model_core.obj!?ours_DrawModelBody@@YAXPAULTObject@@@Z",
+              "d3d_model_core.obj!?d3d_DrawModel@@YAXPAULTObject@@@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [
+            "d3d_model_core.obj!?MatMul@@YAXPAUDMatrix@@00@Z"
+          ],
+          "whole_module_losses": []
+        }
+      },
+      "searches": [
+        "recon/results/20261007T223015852533Z-region-owner-beb5ae5dfa9c.json",
+        "recon/results/20261007T223105323954Z-region-owner-d3fda8aa8769.json",
+        "recon/results/20261007T223253730383Z-region-owner-c59c779ba5db.json"
+      ],
+      "gate_runs": 2,
+      "last_gate": "recon/results/20261007T224336614667Z-worker-c54890912c23.json",
+      "residuals": [
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_model_core.obj!?d3d_DrawModel@@YAXPAULTObject@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 250
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_model_core.obj!?ours_IsModelVisible@@YAHPAULTObject@@PAK@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 197
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_model_core.obj!?ours_DrawModelBody@@YAXPAULTObject@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 3429
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_model_core.obj!?ours_IsModelVisible@@YAHPAULTObject@@PAK@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 240
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_model_core.obj!?d3d_DrawModel@@YAXPAULTObject@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 283
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_model_core.obj!?ours_DrawModelBody@@YAXPAULTObject@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 3254
+        }
+      ],
+      "recorded_gate_wall_seconds": 126.826713,
+      "search_build_seconds": [
+        26.9,
+        21.9,
+        23.3
+      ]
+    },
+    {
+      "unit": "Model texture/cache/state orchestration29190",
+      "source": "recon/renderer/d3d/d3d_model_backend.cpp",
+      "sha256": "0de9d821441e50395bd031f6fea2cc35a1d820d7524da6aea3db7019047d35c3",
+      "native_b2_newly_covered": 2481,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 2481,
+      "first_search": "recon/results/20261007T223015781425Z-region-owner-22de6326c36d.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 6,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_model_backend.obj!?ours_BindModelTexture@@YAPAURTexture@@PAUSharedTexture@@KH@Z",
+              "d3d_model_backend.obj!?ours_ReadModelState27@@YAKXZ",
+              "d3d_model_backend.obj!?ours_ModelPassHint@@YAKPAURTexture@@KPAH@Z",
+              "d3d_model_backend.obj!?ours_ClearCurrentModelStage@@YAXK@Z",
+              "d3d_model_backend.obj!?ours_BindEligibleModelTexture@@YAPAURTexture@@PAUSharedTexture@@K@Z",
+              "d3d_model_backend.obj!?ours_DrawModelMeshes@@YAXPAX@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 7,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_model_backend.obj!?ours_ModelTextureForStage@@YAPAURTexture@@PAUSharedTexture@@K@Z",
+              "d3d_model_backend.obj!?ours_BindModelTexture@@YAPAURTexture@@PAUSharedTexture@@KH@Z",
+              "d3d_model_backend.obj!?ours_ReadModelState27@@YAKXZ",
+              "d3d_model_backend.obj!?ours_ModelPassHint@@YAKPAURTexture@@KPAH@Z",
+              "d3d_model_backend.obj!?ours_ClearCurrentModelStage@@YAXK@Z",
+              "d3d_model_backend.obj!?ours_BindEligibleModelTexture@@YAPAURTexture@@PAUSharedTexture@@K@Z",
+              "d3d_model_backend.obj!?ours_DrawModelMeshes@@YAXPAX@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        }
+      },
+      "searches": [
+        "recon/results/20261007T223015781425Z-region-owner-22de6326c36d.json"
+      ],
+      "gate_runs": 2,
+      "last_gate": "recon/results/20261007T225021154226Z-worker-111c78dea585.json",
+      "residuals": [
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_model_backend.obj!?ours_DrawModelMeshes@@YAXPAX@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 559
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_model_backend.obj!?ours_DrawModelMeshes@@YAXPAX@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 10,
+          "differing_bytes": 564
+        }
+      ],
+      "recorded_gate_wall_seconds": 269.984062,
+      "search_build_seconds": [
+        26.8
+      ]
+    },
+    {
+      "unit": "Model mesh submission5250; mapped body through6d02",
+      "source": "recon/renderer/d3d/d3d_model_mesh.cpp",
+      "sha256": "0be0106a3ad3d358bc534a098e3af60c873d69480b87cf20baecc0eea9580662",
+      "native_b2_newly_covered": 6834,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 6834,
+      "first_search": "recon/results/20261007T224550606100Z-region-owner-790c478b4a38.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 10,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_model_mesh.obj!?ours_MeshCopyUVPair@@YAXPAVTLVertex@@0PAM@Z",
+              "d3d_model_mesh.obj!?ours_MeshCopyUVVertex@@YAXPAVTLVertex@@0PAM@Z",
+              "d3d_model_mesh.obj!?ours_MeshCompletion@@YAXPAVTLVertex@@0@Z",
+              "d3d_model_mesh.obj!?ours_MeshDrawPrimitive@@YAXPAVTLVertex@@K@Z",
+              "d3d_model_mesh.obj!?ours_MeshDrawIndexed@@YAXPAVTLVertex@@KPAGK@Z",
+              "d3d_model_mesh.obj!?ours_MeshSecondPassStates@@YAXK@Z",
+              "d3d_model_mesh.obj!?ours_MeshDrawStreamBatch@@YAXPAVTLVertex@@KKPAUOursMeshModelObjectColorView@@@Z",
+              "d3d_model_mesh.obj!?ours_MeshDrawIndexedPasses@@YAXKKKPAUOursMeshModelObjectColorView@@@Z",
+              "d3d_model_mesh.obj!?ours_MeshSubmitStreamedFaces@@YAXPAUOursMeshModelData@@KKPAUOursMeshModelObjectColorView@@@Z",
+              "d3d_model_mesh.obj!?ours_ModelMeshSubmit_05250@@YAXKKK@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 10,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_model_mesh.obj!?ours_MeshCopyUVPair@@YAXPAVTLVertex@@0PAM@Z",
+              "d3d_model_mesh.obj!?ours_MeshCopyUVVertex@@YAXPAVTLVertex@@0PAM@Z",
+              "d3d_model_mesh.obj!?ours_MeshCompletion@@YAXPAVTLVertex@@0@Z",
+              "d3d_model_mesh.obj!?ours_MeshDrawPrimitive@@YAXPAVTLVertex@@K@Z",
+              "d3d_model_mesh.obj!?ours_MeshDrawIndexed@@YAXPAVTLVertex@@KPAGK@Z",
+              "d3d_model_mesh.obj!?ours_MeshSecondPassStates@@YAXK@Z",
+              "d3d_model_mesh.obj!?ours_MeshDrawStreamBatch@@YAXPAVTLVertex@@KKPAUOursMeshModelObjectColorView@@@Z",
+              "d3d_model_mesh.obj!?ours_MeshDrawIndexedPasses@@YAXKKKPAUOursMeshModelObjectColorView@@@Z",
+              "d3d_model_mesh.obj!?ours_MeshSubmitStreamedFaces@@YAXPAUOursMeshModelData@@KKPAUOursMeshModelObjectColorView@@@Z",
+              "d3d_model_mesh.obj!?ours_ModelMeshSubmit_05250@@YAXKKK@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        }
+      },
+      "searches": [
+        "recon/results/20261007T224550606100Z-region-owner-790c478b4a38.json"
+      ],
+      "gate_runs": 1,
+      "last_gate": "recon/results/20261007T224810318224Z-worker-0db7619c3b61.json",
+      "residuals": [
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_model_mesh.obj!?ours_ModelMeshSubmit_05250@@YAXKKK@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 4,
+          "differing_bytes": 410
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_model_mesh.obj!?ours_ModelMeshSubmit_05250@@YAXKKK@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 473
+        }
+      ],
+      "recorded_gate_wall_seconds": 130.647083,
+      "search_build_seconds": [
+        23.7
+      ]
+    },
+    {
+      "unit": "Clipped model-face fallback26d0; mapped body through4092",
+      "source": "recon/renderer/d3d/d3d_model_fallback.cpp",
+      "sha256": "c1923810ae6948ff4a8fe3741fed2469de1bb32d397dd5c24182b5f435130840",
+      "native_b2_newly_covered": 6594,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 6594,
+      "first_search": "recon/results/20261007T225743622471Z-region-owner-d7ff9821935b.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 5,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_model_fallback.obj!?ours_ProjectFallbackVertex@@YAXPAVTLVertex@@0@Z",
+              "d3d_model_fallback.obj!?ours_FallbackColorShift@@YAIE@Z",
+              "d3d_model_fallback.obj!?ours_DrawFallbackPrimitive@@YAXPAVTLVertex@@K@Z",
+              "d3d_model_fallback.obj!?ours_DrawFallbackPasses@@YAXPAVTLVertex@@KK@Z",
+              "d3d_model_fallback.obj!?ours_ModelFallback_026d0@@YAXKP6AXPAVTLVertex@@0PAM@Z2P6AX00@ZPAX@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 5,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_model_fallback.obj!?ours_ProjectFallbackVertex@@YAXPAVTLVertex@@0@Z",
+              "d3d_model_fallback.obj!?ours_FallbackColorShift@@YAIE@Z",
+              "d3d_model_fallback.obj!?ours_DrawFallbackPrimitive@@YAXPAVTLVertex@@K@Z",
+              "d3d_model_fallback.obj!?ours_DrawFallbackPasses@@YAXPAVTLVertex@@KK@Z",
+              "d3d_model_fallback.obj!?ours_ModelFallback_026d0@@YAXKP6AXPAVTLVertex@@0PAM@Z2P6AX00@ZPAX@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        }
+      },
+      "searches": [
+        "recon/results/20261007T225743622471Z-region-owner-d7ff9821935b.json"
+      ],
+      "gate_runs": 1,
+      "last_gate": "recon/results/20261007T230009398126Z-worker-6e7977a965b5.json",
+      "residuals": [
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_model_fallback.obj!?ours_ModelFallback_026d0@@YAXKP6AXPAVTLVertex@@0PAM@Z2P6AX00@ZPAX@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 5,
+          "differing_bytes": 3601
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_model_fallback.obj!?ours_ModelFallback_026d0@@YAXKP6AXPAVTLVertex@@0PAM@Z2P6AX00@ZPAX@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 5,
+          "differing_bytes": 3320
+        }
+      ],
+      "recorded_gate_wall_seconds": 131.054233,
+      "search_build_seconds": [
+        26.099999999999998
+      ]
+    },
+    {
+      "unit": "Biased model-face fallback1000; mapped body through26c5",
+      "source": "recon/renderer/d3d/d3d_model_biased_fallback.cpp",
+      "sha256": "16c35e1b8519dd4a2a5a51d65d7dbe173b60c44a03db9a804df9a776c520520f",
+      "native_b2_newly_covered": 5829,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 5829,
+      "first_search": "recon/results/20261007T231303764677Z-region-owner-57272c64e6f8.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 5,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_model_biased_fallback.obj!?ours_ProjectFallbackVertex@@YAXPAVTLVertex@@0@Z",
+              "d3d_model_biased_fallback.obj!?ours_FallbackColorShift@@YAIE@Z",
+              "d3d_model_biased_fallback.obj!?ours_DrawFallbackPrimitive@@YAXPAVTLVertex@@K@Z",
+              "d3d_model_biased_fallback.obj!?ours_DrawFallbackPasses@@YAXPAVTLVertex@@KK@Z",
+              "d3d_model_biased_fallback.obj!?ours_ModelFallback_01000@@YAXKP6AXPAVTLVertex@@0PAM@Z2P6AX00@ZPAX@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 5,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_model_biased_fallback.obj!?ours_ProjectFallbackVertex@@YAXPAVTLVertex@@0@Z",
+              "d3d_model_biased_fallback.obj!?ours_FallbackColorShift@@YAIE@Z",
+              "d3d_model_biased_fallback.obj!?ours_DrawFallbackPrimitive@@YAXPAVTLVertex@@K@Z",
+              "d3d_model_biased_fallback.obj!?ours_DrawFallbackPasses@@YAXPAVTLVertex@@KK@Z",
+              "d3d_model_biased_fallback.obj!?ours_ModelFallback_01000@@YAXKP6AXPAVTLVertex@@0PAM@Z2P6AX00@ZPAX@Z"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        }
+      },
+      "searches": [
+        "recon/results/20261007T231303764677Z-region-owner-57272c64e6f8.json"
+      ],
+      "gate_runs": 1,
+      "last_gate": "recon/results/20261007T231520032177Z-worker-b85feee1e559.json",
+      "residuals": [
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_model_biased_fallback.obj!?ours_ModelFallback_01000@@YAXKP6AXPAVTLVertex@@0PAM@Z2P6AX00@ZPAX@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 6,
+          "differing_bytes": 3514
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_model_biased_fallback.obj!?ours_ModelFallback_01000@@YAXKP6AXPAVTLVertex@@0PAM@Z2P6AX00@ZPAX@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 5,
+          "differing_bytes": 3246
+        }
+      ],
+      "recorded_gate_wall_seconds": 126.081934,
+      "search_build_seconds": [
+        24.9
+      ]
+    }
+  ],
+  "new_native_b2_bytes": {
+    "strict": 99,
+    "written_unproven": 61453,
+    "total": 61552
+  },
+  "strict_state_all_eight": {
+    "Client.exe": {
+      "before": {
+        "strict_rows": 1759,
+        "distinct_rvas": 1647,
+        "distinct_rva_coff_bytes": 247962,
+        "strict_row_coff_bytes": 254474
+      },
+      "after": {
+        "strict_rows": 1759,
+        "distinct_rvas": 1647,
+        "distinct_rva_coff_bytes": 247962,
+        "strict_row_coff_bytes": 254474
+      },
+      "unchanged_file": true
+    },
+    "d3d.ren": {
+      "before": {
+        "strict_rows": 185,
+        "distinct_rvas": 177,
+        "distinct_rva_coff_bytes": 38320,
+        "strict_row_coff_bytes": 39360
+      },
+      "after": {
+        "strict_rows": 189,
+        "distinct_rvas": 179,
+        "distinct_rva_coff_bytes": 38432,
+        "strict_row_coff_bytes": 40032
+      },
+      "unchanged_file": false
+    },
+    "d3d.ren@sdk24.2a": {
+      "before": {
+        "strict_rows": 159,
+        "distinct_rvas": 152,
+        "distinct_rva_coff_bytes": 34736,
+        "strict_row_coff_bytes": 35776
+      },
+      "after": {
+        "strict_rows": 163,
+        "distinct_rvas": 154,
+        "distinct_rva_coff_bytes": 34816,
+        "strict_row_coff_bytes": 36480
+      },
+      "unchanged_file": false
+    },
+    "ima.dll": {
+      "before": {
+        "strict_rows": 90,
+        "distinct_rvas": 80,
+        "distinct_rva_coff_bytes": 6895,
+        "strict_row_coff_bytes": 7055
+      },
+      "after": {
+        "strict_rows": 90,
+        "distinct_rvas": 80,
+        "distinct_rva_coff_bytes": 6895,
+        "strict_row_coff_bytes": 7055
+      },
+      "unchanged_file": true
+    },
+    "Server.dll": {
+      "before": {
+        "strict_rows": 1421,
+        "distinct_rvas": 1280,
+        "distinct_rva_coff_bytes": 144840,
+        "strict_row_coff_bytes": 154286
+      },
+      "after": {
+        "strict_rows": 1421,
+        "distinct_rvas": 1280,
+        "distinct_rva_coff_bytes": 144840,
+        "strict_row_coff_bytes": 154286
+      },
+      "unchanged_file": true
+    },
+    "soft.ren": {
+      "before": {
+        "strict_rows": 132,
+        "distinct_rvas": 125,
+        "distinct_rva_coff_bytes": 15408,
+        "strict_row_coff_bytes": 16176
+      },
+      "after": {
+        "strict_rows": 132,
+        "distinct_rvas": 125,
+        "distinct_rva_coff_bytes": 15408,
+        "strict_row_coff_bytes": 16176
+      },
+      "unchanged_file": true
+    },
+    "soft.ren@sdk24.2a": {
+      "before": {
+        "strict_rows": 114,
+        "distinct_rvas": 108,
+        "distinct_rva_coff_bytes": 13264,
+        "strict_row_coff_bytes": 14000
+      },
+      "after": {
+        "strict_rows": 114,
+        "distinct_rvas": 108,
+        "distinct_rva_coff_bytes": 13264,
+        "strict_row_coff_bytes": 14000
+      },
+      "unchanged_file": true
+    },
+    "softsnd.dll": {
+      "before": {
+        "strict_rows": 182,
+        "distinct_rvas": 176,
+        "distinct_rva_coff_bytes": 21254,
+        "strict_row_coff_bytes": 21462
+      },
+      "after": {
+        "strict_rows": 182,
+        "distinct_rvas": 176,
+        "distinct_rva_coff_bytes": 21254,
+        "strict_row_coff_bytes": 21462
+      },
+      "unchanged_file": true
+    }
+  },
+  "gate_runs": 17,
+  "successful_gates": [
+    "recon/results/20261007T215857182040Z-worker-b88ab95f718f.json",
+    "recon/results/20261007T220111692428Z-worker-b7dd81d440b6.json",
+    "recon/results/20261007T221419310240Z-worker-ef4340ec7a39.json",
+    "recon/results/20261007T221629430273Z-worker-7ad023a961c5.json",
+    "recon/results/20261007T221835441300Z-worker-d4b4b0e008a6.json",
+    "recon/results/20261007T222042411144Z-worker-669fcca5e3a3.json",
+    "recon/results/20261007T222248542765Z-worker-816b26ca86ea.json",
+    "recon/results/20261007T222452414162Z-worker-61630f22d5a9.json",
+    "recon/results/20261007T223620216622Z-worker-d950c88ed96c.json",
+    "recon/results/20261007T223827017409Z-worker-7e2922260c52.json",
+    "recon/results/20261007T224046198269Z-worker-5eb3c1ca975e.json",
+    "recon/results/20261007T224336614667Z-worker-c54890912c23.json",
+    "recon/results/20261007T224810318224Z-worker-0db7619c3b61.json",
+    "recon/results/20261007T225021154226Z-worker-111c78dea585.json",
+    "recon/results/20261007T230009398126Z-worker-6e7977a965b5.json",
+    "recon/results/20261007T230540177232Z-worker-b22572ab472b.json",
+    "recon/results/20261007T231520032177Z-worker-b85feee1e559.json"
+  ],
+  "gate_timing": [
+    {
+      "tu": "d3d_translucent_world_tree.cpp",
+      "start": "2026-10-07T22:12:06.245653+00:00",
+      "end": "2026-10-07T22:14:19.500526+00:00",
+      "seconds": 133.254873,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-d3d_translucent_world_tree.cpp.log"
+    },
+    {
+      "tu": "d3d_solid_worldmodels.cpp",
+      "start": "2026-10-07T22:14:19.501026+00:00",
+      "end": "2026-10-07T22:16:29.618542+00:00",
+      "seconds": 130.117516,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-d3d_solid_worldmodels.cpp.log"
+    },
+    {
+      "tu": "d3d_sky.cpp",
+      "start": "2026-10-07T22:16:29.619042+00:00",
+      "end": "2026-10-07T22:18:35.622882+00:00",
+      "seconds": 126.00384,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-d3d_sky.cpp.log"
+    },
+    {
+      "tu": "d3d_sky_objects.cpp",
+      "start": "2026-10-07T22:18:35.623382+00:00",
+      "end": "2026-10-07T22:20:42.587202+00:00",
+      "seconds": 126.96382,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-d3d_sky_objects.cpp.log"
+    },
+    {
+      "tu": "d3d_world_dispatch.cpp",
+      "start": "2026-10-07T22:20:42.587702+00:00",
+      "end": "2026-10-07T22:22:48.727000+00:00",
+      "seconds": 126.139298,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-d3d_world_dispatch.cpp.log"
+    },
+    {
+      "tu": "d3d_sky_world.cpp",
+      "start": "2026-10-07T22:22:48.728504+00:00",
+      "end": "2026-10-07T22:24:52.587717+00:00",
+      "seconds": 123.859213,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-d3d_sky_world.cpp.log"
+    },
+    {
+      "tu": "d3d_polygrid_queues.cpp",
+      "start": "2026-10-07T22:34:12.931913+00:00",
+      "end": "2026-10-07T22:36:20.383291+00:00",
+      "seconds": 127.451378,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-d3d_polygrid_queues.cpp.log"
+    },
+    {
+      "tu": "d3d_model_core.cpp",
+      "start": "2026-10-07T22:36:20.383793+00:00",
+      "end": "2026-10-07T22:38:27.210506+00:00",
+      "seconds": 126.826713,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-d3d_model_core.cpp.log"
+    },
+    {
+      "tu": "d3d_model_backend.cpp",
+      "start": "2026-10-07T22:38:27.211005+00:00",
+      "end": "2026-10-07T22:40:46.377529+00:00",
+      "seconds": 139.166524,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-d3d_model_backend.cpp.log"
+    },
+    {
+      "tu": "d3d_model_mesh.cpp",
+      "start": "2026-10-07T22:45:59.855208+00:00",
+      "end": "2026-10-07T22:48:10.502291+00:00",
+      "seconds": 130.647083,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-d3d_model_mesh.cpp.log"
+    },
+    {
+      "tu": "d3d_model_backend.cpp",
+      "start": "2026-10-07T22:48:10.502790+00:00",
+      "end": "2026-10-07T22:50:21.320328+00:00",
+      "seconds": 130.817538,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-d3d_model_backend.cpp.log"
+    },
+    {
+      "tu": "d3d_model_fallback.cpp",
+      "start": "2026-10-07T22:57:58.535007+00:00",
+      "end": "2026-10-07T23:00:09.589240+00:00",
+      "seconds": 131.054233,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-d3d_model_fallback.cpp.log"
+    },
+    {
+      "tu": "drawsprite.cpp",
+      "start": "2026-10-07T23:03:35.127047+00:00",
+      "end": "2026-10-07T23:05:40.357353+00:00",
+      "seconds": 125.230306,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-drawsprite.cpp.log"
+    },
+    {
+      "tu": "d3d_model_biased_fallback.cpp",
+      "start": "2026-10-07T23:13:14.106845+00:00",
+      "end": "2026-10-07T23:15:20.188779+00:00",
+      "seconds": 126.081934,
+      "exit": 0,
+      "log": "candidates/renderer-source-3/gate-d3d_model_biased_fallback.cpp.log"
+    }
+  ],
+  "regressions_strict_all_eight": 0,
+  "gate_refusals": [],
+  "measurement_limits": [
+    "Native body extents and COFF ledger bytes are separate measures.",
+    "Receipt/search/gate wall windows overlap private worker evidence and are not exclusive CPU time.",
+    "SDK compile/oracle comparison of a recovered B2 algorithm does not establish SDK source-equivalent behavior.",
+    "New software body source bytes:0; existing strict software facts protected.",
+    "Early driver/visibility and one model callback maintenance gate were not separately timed; later per-unit gate durations and total lane wall time are recorded.",
+    "Earlier no-source map1000/5830 included one trailing alignment byte; mapped-through-RET source credit is5829 B, reachable instructions5744 B."
+  ],
+  "maintenance_without_new_byte_credit": [
+    "world_visibility.cpp corrects DrawSky semantic binding at2e280, distinct from Term2cdd0.",
+    "d3d_world_dispatch.cpp SDK normal-stage U/V scales4954c/49548 corrected; B2 code unchanged.",
+    "drawsprite.cpp corrects D3D half-texel/scaled UV endpoints and SDK node dimensions; large bodies were already provisional source. Rotatable binder scale-cache population remains unresolved."
+  ],
+  "duplicate_strict_excluded_from_native_credit": [
+    "Sky ViewBoxDef empty constructor at an already-covered RVA",
+    "Model core MatMul fb60/SDKfae0 already covered elsewhere"
+  ],
+  "tested_family": {
+    "hypothesis": "Native instruction/call-chain/structure constraints support coherent ordinary whole-unit source while preserving all strict peers.",
+    "prediction": "Both pinned compiler contexts compile; simple lifecycle helpers may match naturally; factored large bodies retain inline/ABI/FP differences.",
+    "falsifier": "Any protected loss, binding conflict, reproducibility refusal, or source branch/state/layout contradiction."
+  },
+  "failures_and_corrections": [
+    "PolyGrid descendant double-transform, derivative envUV, object-scale ratio and blend/fog behavior were falsified and corrected before publication.",
+    "PolyGrid classifier mask/global clip distances, index scratch leak, reservation order and global clipped-projection asymmetry corrected from native instructions.",
+    "Model private first drafts had wrong clamp/pose predicates/output buffers/three-vector allocation and state/texture gates; corrected before publication.",
+    "Root initially mislabeled native object-matrix+38 as bottom-right; corrected third-column cell and retained m33=+1 before any model gate.",
+    "OOM vector allocation preserves the native already-published pair capacity, unlike the initial candidate reset.",
+    "Model mesh first argument is a scalar hint, not a local address; call graph/stack accesses falsified the pointer interpretation.",
+    "Software sky helper reuse rejected because plane predicates/counter/clip organization differ; no helper weakened.",
+    "Mesh pointer-array UV payload, hexadecimal stride/corner rotation and OOM return were contradicted by native arithmetic and corrected before publication.",
+    "Transient push/ret4 tracing falsified the first-UV-unused claim; canonical adapters preserve all three UV inputs.",
+    "Early95a0 model attribution was falsified by world vertex layout/queue9572; e680 classified as cached world-polygon batch.",
+    "Fallback conventional camera winding, full-scan/mixed-only classifier, temporary callback destinations and capacity > instead of >= were falsified; root corrected all before first search/gate.",
+    "Fallback fan expansion copies all32 bytes including specular; DrawPrimitive final1c is flags, not stride.",
+    "Sprite UV/layout maintenance worsens similarity of both unproven D3D bodies in each context and has one already-unproven B2 bias-helper structural mismatch; strict peers and all bindings remain protected. Native operands, not similarity, justify the correction."
+  ],
+  "diagnoses": [
+    "No compiler frame-slot/operand-order permutations attempted.",
+    "Large factored clip/matrix/lighting bodies differ from native inline/internal-call context; first residuals are heuristic only.",
+    "Partial layout views are instruction-constrained and still need shared port-header ownership.",
+    "Unwritten model geometry/lighting callbacks and world lightmap bodies remain named external seams; this is not a standalone linked SDL3 renderer."
+  ],
+  "next_discriminator": "Recover model6d10/6160 via ModelA0/A4 and caller29031, then world cb80/5930,95a0/5444 and e680/5309 by producer/material calls; recover shared port headers and opaque dependencies before compiler-byte refinement.",
+  "maintenance_validation": [
+    {
+      "source": "recon/renderer/common/world_visibility.cpp",
+      "last_gate": "recon/results/20261007T220111692428Z-worker-b7dd81d440b6.json",
+      "first_search": "recon/results/20261007T215638110830Z-region-owner-c6b7cba52e76.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 12,
+            "unchanged_strict": 4
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "world_visibility.obj!?r_VLTagPolies@@YAXH@Z",
+              "world_visibility.obj!?r_WalkVisibleFastNode@@YAXPAUFastNode@@PAPAULTObject@@K@Z",
+              "world_visibility.obj!?r_ProcessObjectAttachments@@YAXPAULTObject@@K@Z",
+              "world_visibility.obj!?r_TagLeafObjects@@YAXPAULeaf@@K@Z",
+              "world_visibility.obj!?r_QueueWorldPoly@@YAXPAUWorldPoly@@@Z",
+              "world_visibility.obj!?r_WorldPlaneDistance@@YAMPAUPlane@@PAV?$_CVector@M@@@Z",
+              "world_visibility.obj!?r_DrawBspPrepass@@YAXPAUNode@@@Z",
+              "world_visibility.obj!?r_DrawWorldRoot@@YAXPAUNode@@@Z",
+              "world_visibility.obj!?r_RenderWorldBlocks@@YAXPAUTagDrawContext@@@Z",
+              "world_visibility.obj!?_AllocateTArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEPAPAUWorldPoly@@K@Z",
+              "world_visibility.obj!?_DeleteAndDestroyArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEXXZ",
+              "world_visibility.obj!?Insert@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@QAEHKABQAUWorldPoly@@@Z"
+            ],
+            "unchanged_strict": [
+              "world_visibility.obj!?r_AlwaysTrue@@YAHXZ",
+              "world_visibility.obj!?r_TagVisibleLeaves@@YAXXZ",
+              "world_visibility.obj!?r_CollectLeafObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z",
+              "world_visibility.obj!?r_CollectVisibleObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z"
+            ]
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 12,
+            "unchanged_strict": 4
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "world_visibility.obj!?r_VLTagPolies@@YAXH@Z",
+              "world_visibility.obj!?r_WalkVisibleFastNode@@YAXPAUFastNode@@PAPAULTObject@@K@Z",
+              "world_visibility.obj!?r_ProcessObjectAttachments@@YAXPAULTObject@@K@Z",
+              "world_visibility.obj!?r_QueueWorldPoly@@YAXPAUWorldPoly@@@Z",
+              "world_visibility.obj!?r_TagLeafObjects@@YAXPAULeaf@@K@Z",
+              "world_visibility.obj!?r_WorldPlaneDistance@@YAMPAUPlane@@PAV?$_CVector@M@@@Z",
+              "world_visibility.obj!?r_DrawBspPrepass@@YAXPAUNode@@@Z",
+              "world_visibility.obj!?r_DrawWorldRoot@@YAXPAUNode@@@Z",
+              "world_visibility.obj!?r_RenderWorldBlocks@@YAXPAUTagDrawContext@@@Z",
+              "world_visibility.obj!?_AllocateTArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEPAPAUWorldPoly@@K@Z",
+              "world_visibility.obj!?_DeleteAndDestroyArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEXXZ",
+              "world_visibility.obj!?Insert@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@QAEHKABQAUWorldPoly@@@Z"
+            ],
+            "unchanged_strict": [
+              "world_visibility.obj!?r_AlwaysTrue@@YAHXZ",
+              "world_visibility.obj!?r_TagVisibleLeaves@@YAXXZ",
+              "world_visibility.obj!?r_CollectLeafObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z",
+              "world_visibility.obj!?r_CollectVisibleObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z"
+            ]
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "soft.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 14,
+            "unchanged_strict": 2
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "world_visibility.obj!?r_VLTagPolies@@YAXH@Z",
+              "world_visibility.obj!?r_WalkVisibleFastNode@@YAXPAUFastNode@@PAPAULTObject@@K@Z",
+              "world_visibility.obj!?r_TagVisibleLeaves@@YAXXZ",
+              "world_visibility.obj!?r_CollectLeafObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z",
+              "world_visibility.obj!?r_ProcessObjectAttachments@@YAXPAULTObject@@K@Z",
+              "world_visibility.obj!?r_TagLeafObjects@@YAXPAULeaf@@K@Z",
+              "world_visibility.obj!?r_QueueWorldPoly@@YAXPAUWorldPoly@@@Z",
+              "world_visibility.obj!?r_WorldPlaneDistance@@YAMPAUPlane@@PAV?$_CVector@M@@@Z",
+              "world_visibility.obj!?r_DrawBspPrepass@@YAXPAUNode@@@Z",
+              "world_visibility.obj!?r_DrawWorldRoot@@YAXPAUNode@@@Z",
+              "world_visibility.obj!?r_RenderWorldBlocks@@YAXPAUTagDrawContext@@@Z",
+              "world_visibility.obj!?_AllocateTArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEPAPAUWorldPoly@@K@Z",
+              "world_visibility.obj!?_DeleteAndDestroyArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEXXZ",
+              "world_visibility.obj!?Insert@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@QAEHKABQAUWorldPoly@@@Z"
+            ],
+            "unchanged_strict": [
+              "world_visibility.obj!?r_AlwaysTrue@@YAHXZ",
+              "world_visibility.obj!?r_CollectVisibleObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z"
+            ]
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "soft.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 14,
+            "unchanged_strict": 2
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "world_visibility.obj!?r_VLTagPolies@@YAXH@Z",
+              "world_visibility.obj!?r_WalkVisibleFastNode@@YAXPAUFastNode@@PAPAULTObject@@K@Z",
+              "world_visibility.obj!?r_TagVisibleLeaves@@YAXXZ",
+              "world_visibility.obj!?r_CollectLeafObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z",
+              "world_visibility.obj!?r_ProcessObjectAttachments@@YAXPAULTObject@@K@Z",
+              "world_visibility.obj!?r_QueueWorldPoly@@YAXPAUWorldPoly@@@Z",
+              "world_visibility.obj!?r_TagLeafObjects@@YAXPAULeaf@@K@Z",
+              "world_visibility.obj!?r_WorldPlaneDistance@@YAMPAUPlane@@PAV?$_CVector@M@@@Z",
+              "world_visibility.obj!?r_DrawBspPrepass@@YAXPAUNode@@@Z",
+              "world_visibility.obj!?r_DrawWorldRoot@@YAXPAUNode@@@Z",
+              "world_visibility.obj!?r_RenderWorldBlocks@@YAXPAUTagDrawContext@@@Z",
+              "world_visibility.obj!?_AllocateTArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEPAPAUWorldPoly@@K@Z",
+              "world_visibility.obj!?_DeleteAndDestroyArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEXXZ",
+              "world_visibility.obj!?Insert@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@QAEHKABQAUWorldPoly@@@Z"
+            ],
+            "unchanged_strict": [
+              "world_visibility.obj!?r_AlwaysTrue@@YAHXZ",
+              "world_visibility.obj!?r_CollectVisibleObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z"
+            ]
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        }
+      },
+      "residual_groups": {
+        "23f354f8443153a2": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren",
+          "members": [
+            "world_visibility.obj!?r_VLTagPolies@@YAXH@Z"
+          ],
+          "object": "world_visibility.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 1169,
+            "first_difference": 4,
+            "first_island_pattern": [
+              [
+                "push R",
+                "push R",
+                "sub R, 0x3c",
+                "xor R, R",
+                "mov dword ptr [R + 0x20], A"
+              ],
+              [
+                "push R",
+                "push R",
+                "push R",
+                "mov R, 0x4e60",
+                "call F"
+              ]
+            ],
+            "islands": 81,
+            "shape_hash": "40432e96370e89d6084f",
+            "size_delta": null
+          }
+        },
+        "acfdc1fb4c3e396d": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "world_visibility.obj!?r_VLTagPolies@@YAXH@Z"
+          ],
+          "object": "world_visibility.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 1138,
+            "first_difference": 4,
+            "first_island_pattern": [
+              [
+                "push R",
+                "push R",
+                "sub R, 0x3c",
+                "xor R, R",
+                "test R, R"
+              ],
+              [
+                "push R",
+                "push R",
+                "push R",
+                "mov R, 0x4e60",
+                "call F"
+              ]
+            ],
+            "islands": 98,
+            "shape_hash": "1081695770aafebb71c6",
+            "size_delta": null
+          }
+        }
+      },
+      "new_native_byte_credit": 0
+    },
+    {
+      "source": "recon/renderer/d3d/d3d_world_dispatch.cpp",
+      "last_gate": "recon/results/20261007T222248542765Z-worker-816b26ca86ea.json",
+      "first_search": "recon/results/20261007T221139779788Z-region-owner-4a1ec36cd0f9.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 1,
+            "unchanged": 5,
+            "unchanged_strict": 1
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [
+              "d3d_world_dispatch.obj!?r_UnsetSinglePassLMStates@@YAXXZ"
+            ],
+            "unchanged": [
+              "d3d_world_dispatch.obj!?d3d_BindWorldTexture@@YAPAURTexture@@PAUSharedTexture@@H@Z",
+              "d3d_world_dispatch.obj!?r_QueueLMSinglePass@@YAXPAUWorldPoly@@@Z",
+              "d3d_world_dispatch.obj!?d3d_SetLightmapStageStates@@YAXXZ",
+              "d3d_world_dispatch.obj!?r_UnsetSinglePassLMStates@@YAXXZ",
+              "d3d_world_dispatch.obj!?r_DrawSinglePassLMPolies@@YAXXZ"
+            ],
+            "unchanged_strict": [
+              "d3d_world_dispatch.obj!?r_UpdatePanningSkyUV@@YAXXZ"
+            ]
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 6,
+            "unchanged_strict": 0
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "d3d_world_dispatch.obj!?r_UpdatePanningSkyUV@@YAXXZ",
+              "d3d_world_dispatch.obj!?d3d_BindWorldTexture@@YAPAURTexture@@PAUSharedTexture@@H@Z",
+              "d3d_world_dispatch.obj!?r_QueueLMSinglePass@@YAXPAUWorldPoly@@@Z",
+              "d3d_world_dispatch.obj!?d3d_SetLightmapStageStates@@YAXXZ",
+              "d3d_world_dispatch.obj!?r_UnsetSinglePassLMStates@@YAXXZ",
+              "d3d_world_dispatch.obj!?r_DrawSinglePassLMPolies@@YAXXZ"
+            ],
+            "unchanged_strict": []
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        }
+      },
+      "residual_groups": {
+        "002de5a8f6f7829b": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren",
+          "members": [
+            "d3d_world_dispatch.obj!?d3d_SetLightmapStageStates@@YAXXZ"
+          ],
+          "object": "d3d_world_dispatch.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 318,
+            "first_difference": 3,
+            "first_island_pattern": [
+              [
+                "sub R, 0x14",
+                "mov R, dword ptr [A]",
+                "push 4",
+                "mov R, dword ptr [R]"
+              ],
+              [
+                "sub R, 0x14",
+                "add R, -0x10",
+                "mov R, dword ptr [0]",
+                "mov dword ptr [R + 0xc], 4"
+              ]
+            ],
+            "islands": 26,
+            "shape_hash": "fb03bd9d91c72d1aaf52",
+            "size_delta": null
+          }
+        },
+        "8a86359ad96bbe33": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_world_dispatch.obj!?r_QueueLMSinglePass@@YAXPAUWorldPoly@@@Z"
+          ],
+          "object": "d3d_world_dispatch.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 102,
+            "first_difference": 3,
+            "first_island_pattern": [
+              [
+                "push R",
+                "push R",
+                "mov R, dword ptr [R + 0xc]",
+                "sub R, 0xc",
+                "mov R, dword ptr [R + 0x10]"
+              ],
+              [
+                "push R",
+                "push R",
+                "mov R, dword ptr [R + 0xc]",
+                "sub R, 0xc",
+                "mov R, dword ptr [R + 0x10]"
+              ]
+            ],
+            "islands": 24,
+            "shape_hash": "91164bedfe78abeb4f41",
+            "size_delta": null
+          }
+        },
+        "8ab32b93f65c48c0": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren",
+          "members": [
+            "d3d_world_dispatch.obj!?r_DrawSinglePassLMPolies@@YAXXZ"
+          ],
+          "object": "d3d_world_dispatch.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 1185,
+            "first_difference": 0,
+            "first_island_pattern": [
+              [
+                "push R",
+                "mov R, R",
+                "mov R, 0x4828"
+              ],
+              [
+                "push R",
+                "push R",
+                "push R"
+              ]
+            ],
+            "islands": 96,
+            "shape_hash": "36a0aac3d69a01b7c7b8",
+            "size_delta": null
+          }
+        },
+        "ae3855bb1ebf1300": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_world_dispatch.obj!?r_UnsetSinglePassLMStates@@YAXXZ"
+          ],
+          "object": "d3d_world_dispatch.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 82,
+            "first_difference": 3,
+            "first_island_pattern": [
+              [
+                "sub R, 0x14",
+                "mov R, 1",
+                "mov R, dword ptr [A]",
+                "push R"
+              ],
+              [
+                "sub R, 0x14",
+                "mov R, dword ptr [0]",
+                "add R, -0x10",
+                "mov R, 1"
+              ]
+            ],
+            "islands": 5,
+            "shape_hash": "b04387ce08638791dcdc",
+            "size_delta": null
+          }
+        },
+        "af972fc47bd08b2e": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren",
+          "members": [
+            "d3d_world_dispatch.obj!?r_QueueLMSinglePass@@YAXPAUWorldPoly@@@Z"
+          ],
+          "object": "d3d_world_dispatch.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 103,
+            "first_difference": 3,
+            "first_island_pattern": [
+              [
+                "push R",
+                "push R",
+                "mov R, dword ptr [R + 0xc]",
+                "sub R, 0xc",
+                "mov R, dword ptr [R + 0x10]"
+              ],
+              [
+                "push R",
+                "push R",
+                "mov R, dword ptr [R + 0xc]",
+                "sub R, 0xc",
+                "mov R, dword ptr [R + 0x10]"
+              ]
+            ],
+            "islands": 23,
+            "shape_hash": "91164bedfe78abeb4f41",
+            "size_delta": null
+          }
+        },
+        "c491f5f46c1bf80a": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren",
+          "members": [
+            "d3d_world_dispatch.obj!?r_UnsetSinglePassLMStates@@YAXXZ"
+          ],
+          "object": "d3d_world_dispatch.obj",
+          "residual": {
+            "class": "structural source",
+            "classification": "heuristic",
+            "differing_bytes": 78,
+            "first_difference": 3,
+            "first_island_pattern": [
+              [
+                "sub R, 0x14",
+                "mov R, 1",
+                "mov R, dword ptr [A]",
+                "push R"
+              ],
+              [
+                "sub R, 0x14",
+                "add R, -0x10",
+                "mov R, dword ptr [0]",
+                "mov R, 1"
+              ]
+            ],
+            "islands": 8,
+            "shape_hash": "7910eea942a331c685eb",
+            "size_delta": null
+          }
+        },
+        "fb65c951d57b449c": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_world_dispatch.obj!?d3d_SetLightmapStageStates@@YAXXZ"
+          ],
+          "object": "d3d_world_dispatch.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 417,
+            "first_difference": 3,
+            "first_island_pattern": [
+              [
+                "sub R, 0x14",
+                "xor R, R",
+                "mov R, dword ptr [A]",
+                "push R"
+              ],
+              [
+                "sub R, 0x14",
+                "mov R, dword ptr [0]",
+                "add R, -0x10",
+                "xor R, R"
+              ]
+            ],
+            "islands": 27,
+            "shape_hash": "f3b1f58fc4d935003ad7",
+            "size_delta": null
+          }
+        }
+      },
+      "new_native_byte_credit": 0
+    },
+    {
+      "source": "recon/renderer/common/drawsprite.cpp",
+      "last_gate": "recon/results/20261007T230540177232Z-worker-b22572ab472b.json",
+      "first_search": "recon/results/20261007T230327983753Z-region-owner-efa4a9b41b28.json",
+      "first_search_images": {
+        "d3d.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 2,
+            "structural_mismatches": 1,
+            "unchanged": 9,
+            "unchanged_strict": 6
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [
+              "drawsprite.obj!?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z",
+              "drawsprite.obj!?r_DrawSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@@Z"
+            ],
+            "structural_mismatches": [
+              "drawsprite.obj!?OURS_D3D_BiasProjectSpriteVertex@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z"
+            ],
+            "unchanged": [
+              "drawsprite.obj!?r_ClipSprite@@YAHPAUSpriteViewParams@@PAUSpriteInstance@@PAPAVTLVertex@@PAKPAV3@@Z",
+              "drawsprite.obj!?Mag@?$_CVector@M@@QBEMXZ",
+              "drawsprite.obj!?r_SpriteUVBounds@@YAXMMPAM000@Z",
+              "drawsprite.obj!?r_SpriteRecordLoadedUVScale@@YAXPAX@Z",
+              "drawsprite.obj!?r_SpriteBindTexture@@YAHPAUSpriteTexture@@@Z",
+              "drawsprite.obj!?r_SpriteColor@@YAKPAUSpriteInstance@@@Z",
+              "drawsprite.obj!?r_SpriteDrawFan@@YAXPAVTLVertex@@K@Z",
+              "drawsprite.obj!?d3d_DrawSprites@@YAXXZ",
+              "drawsprite.obj!?OURS_D3D_BiasProjectSpriteVertex@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z"
+            ],
+            "unchanged_strict": [
+              "drawsprite.obj!?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+              "drawsprite.obj!?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+              "drawsprite.obj!?ClipExtra@TLVertex@@SAXPAV1@00M@Z",
+              "drawsprite.obj!??_HTLVertex@@QAEPAV0@H@Z",
+              "drawsprite.obj!?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z",
+              "drawsprite.obj!?r_ProjectSpriteVerts@@YAXPAVTLVertex@@H@Z"
+            ]
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 2,
+            "structural_mismatches": 0,
+            "unchanged": 12,
+            "unchanged_strict": 1
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [
+              "drawsprite.obj!?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z",
+              "drawsprite.obj!?r_DrawSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@@Z"
+            ],
+            "structural_mismatches": [],
+            "unchanged": [
+              "drawsprite.obj!??G?$_CVector@M@@QBE?AV0@V0@@Z",
+              "drawsprite.obj!?Cross@?$_CVector@M@@QBE?AV1@V1@@Z",
+              "drawsprite.obj!?Norm@?$_CVector@M@@QAEXM@Z",
+              "drawsprite.obj!?Mag@?$_CVector@M@@QBEMXZ",
+              "drawsprite.obj!?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z",
+              "drawsprite.obj!?r_ProjectSpriteVerts@@YAXPAVTLVertex@@H@Z",
+              "drawsprite.obj!?r_SpriteUVBounds@@YAXMMPAM000@Z",
+              "drawsprite.obj!?r_SpriteBindTexture@@YAHPAUSpriteTexture@@@Z",
+              "drawsprite.obj!?r_SpriteColor@@YAKPAUSpriteInstance@@@Z",
+              "drawsprite.obj!?r_SpriteDrawFan@@YAXPAVTLVertex@@K@Z",
+              "drawsprite.obj!?OURS_D3D_BiasProjectSpriteVertex@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z",
+              "drawsprite.obj!?d3d_DrawSprites@@YAXXZ"
+            ],
+            "unchanged_strict": [
+              "drawsprite.obj!?ClipExtra@TLVertex@@SAXPAV1@00M@Z"
+            ]
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "soft.ren": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 9,
+            "unchanged_strict": 3
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "drawsprite.obj!?Mag@?$_CVector@M@@QBEMXZ",
+              "drawsprite.obj!?r_ProjectSpriteVerts@@YAXPAVTLVertex@@H@Z",
+              "drawsprite.obj!?r_SoftClipPlane@@YAHAAPAVTLVertex@@AAKPAV1@H@Z",
+              "drawsprite.obj!?r_SoftBindSprite@@YAHPAUSpriteTexture@@@Z",
+              "drawsprite.obj!?r_SoftDrawTriangle@@YAXPAVTLVertex@@00KE@Z",
+              "drawsprite.obj!?r_SoftClipWorld@@YAHPAUSpriteInstance@@PAUSpriteViewParams@@PAPAVTLVertex@@PAKPAV3@@Z",
+              "drawsprite.obj!?r_SoftSpriteColor@@YAKPAUSpriteInstance@@@Z",
+              "drawsprite.obj!?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z",
+              "drawsprite.obj!?r_DrawSprite@@YAXPAUSpriteInstance@@@Z"
+            ],
+            "unchanged_strict": [
+              "drawsprite.obj!?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z",
+              "drawsprite.obj!?d3d_DrawSolidSprites@@YAXXZ",
+              "drawsprite.obj!?d3d_DrawTranslucentSprites@@YAXXZ"
+            ]
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        },
+        "soft.ren@sdk24.2a": {
+          "binding_conflicts": {},
+          "counts": {
+            "improved_non_strict": 0,
+            "newly_strict": 0,
+            "reference_failures": 0,
+            "regressed": 0,
+            "structural_mismatches": 0,
+            "unchanged": 10,
+            "unchanged_strict": 2
+          },
+          "items": {
+            "improved_non_strict": [],
+            "newly_strict": [],
+            "reference_failures": [],
+            "regressed": [],
+            "structural_mismatches": [],
+            "unchanged": [
+              "drawsprite.obj!?Mag@?$_CVector@M@@QBEMXZ",
+              "drawsprite.obj!?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z",
+              "drawsprite.obj!?r_ProjectSpriteVerts@@YAXPAVTLVertex@@H@Z",
+              "drawsprite.obj!?r_SoftClipFrustum@@YAHAAPAVTLVertex@@AAKPAV1@@Z",
+              "drawsprite.obj!?r_SoftBindSprite@@YAHPAUSpriteTexture@@@Z",
+              "drawsprite.obj!?r_SoftDrawTriangle@@YAXPAVTLVertex@@00KE@Z",
+              "drawsprite.obj!?r_SoftClipWorld@@YAHPAUSpriteInstance@@PAUSpriteViewParams@@PAPAVTLVertex@@PAKPAV3@@Z",
+              "drawsprite.obj!?r_SoftSpriteColor@@YAKPAUSpriteInstance@@@Z",
+              "drawsprite.obj!?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z",
+              "drawsprite.obj!?r_DrawSprite@@YAXPAUSpriteInstance@@@Z"
+            ],
+            "unchanged_strict": [
+              "drawsprite.obj!?d3d_DrawSolidSprites@@YAXXZ",
+              "drawsprite.obj!?d3d_DrawTranslucentSprites@@YAXXZ"
+            ]
+          },
+          "whole_module_gains": [],
+          "whole_module_losses": []
+        }
+      },
+      "residual_groups": {
+        "1976d8fc32b6ce6b": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren",
+          "members": [
+            "drawsprite.obj!?r_DrawSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@@Z"
+          ],
+          "object": "drawsprite.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 5337,
+            "first_difference": 0,
+            "first_island_pattern": [
+              [
+                "push R",
+                "mov R, R",
+                "sub R, 0x920"
+              ],
+              [
+                "mov R, dword ptr [R + 4]",
+                "mov R, dword ptr [R + 8]",
+                "push R"
+              ]
+            ],
+            "islands": 216,
+            "shape_hash": "676d8101a4ef069d9d96",
+            "size_delta": null
+          }
+        },
+        "6972afb3c644a3cb": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "soft.ren",
+          "members": [
+            "drawsprite.obj!?r_DrawSprite@@YAXPAUSpriteInstance@@@Z"
+          ],
+          "object": "drawsprite.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 1266,
+            "first_difference": 0,
+            "first_island_pattern": [
+              [
+                "push R",
+                "mov R, R",
+                "sub R, 0x8d0"
+              ],
+              [
+                "mov R, dword ptr [R + 4]",
+                "push R",
+                "push R"
+              ]
+            ],
+            "islands": 67,
+            "shape_hash": "e6d7dcc36c52d2fc13d8",
+            "size_delta": null
+          }
+        },
+        "6ea06b0655cf8386": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "drawsprite.obj!?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z"
+          ],
+          "object": "drawsprite.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 2848,
+            "first_difference": 0,
+            "first_island_pattern": [
+              [
+                "push R",
+                "mov R, R",
+                "push R"
+              ],
+              [
+                "mov R, dword ptr [R + 4]",
+                "mov R, dword ptr [R + 8]",
+                "mov R, dword ptr [R + 0xc]"
+              ]
+            ],
+            "islands": 154,
+            "shape_hash": "1d46330682d8340d43d7",
+            "size_delta": null
+          }
+        },
+        "75c8e6da7b197ca5": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "soft.ren",
+          "members": [
+            "drawsprite.obj!?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z"
+          ],
+          "object": "drawsprite.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 1394,
+            "first_difference": 0,
+            "first_island_pattern": [
+              [
+                "push R",
+                "mov R, R",
+                "push R"
+              ],
+              [
+                "mov R, dword ptr [R + 4]",
+                "mov R, dword ptr [R + 8]",
+                "mov R, dword ptr [R + 0xc]"
+              ]
+            ],
+            "islands": 36,
+            "shape_hash": "1d46330682d8340d43d7",
+            "size_delta": null
+          }
+        },
+        "7ae187bf3595490e": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "soft.ren@sdk24.2a",
+          "members": [
+            "drawsprite.obj!?r_DrawSprite@@YAXPAUSpriteInstance@@@Z"
+          ],
+          "object": "drawsprite.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 1150,
+            "first_difference": 0,
+            "first_island_pattern": [
+              [
+                "push R",
+                "push R",
+                "push R"
+              ],
+              [
+                "mov R, dword ptr [R + 4]",
+                "push R",
+                "push R"
+              ]
+            ],
+            "islands": 89,
+            "shape_hash": "910fcd8bbcdedf664bc4",
+            "size_delta": null
+          }
+        },
+        "8263cf3cc7191cfc": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "drawsprite.obj!?d3d_DrawSprites@@YAXXZ"
+          ],
+          "object": "drawsprite.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 2,
+            "first_difference": 44,
+            "first_island_pattern": [
+              [
+                "push R",
+                "mov R, R",
+                "add R, 0x18",
+                "mov dword ptr [R], 0",
+                "mov R, R"
+              ],
+              [
+                "push R",
+                "mov R, R",
+                "add R, 0x10",
+                "mov dword ptr [R], 0",
+                "mov R, R"
+              ]
+            ],
+            "islands": 2,
+            "shape_hash": "5f6f01dee6f574845407",
+            "size_delta": null
+          }
+        },
+        "85c741a2933c30fd": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "soft.ren@sdk24.2a",
+          "members": [
+            "drawsprite.obj!?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z"
+          ],
+          "object": "drawsprite.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 1239,
+            "first_difference": 0,
+            "first_island_pattern": [
+              [
+                "push R",
+                "push R",
+                "push R"
+              ],
+              [
+                "mov R, dword ptr [R + 4]",
+                "mov R, dword ptr [R + 8]",
+                "mov R, dword ptr [R + 0xc]"
+              ]
+            ],
+            "islands": 81,
+            "shape_hash": "58c149ba575777819e93",
+            "size_delta": null
+          }
+        },
+        "a86bbb7a12deaf49": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "drawsprite.obj!?r_DrawSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@@Z"
+          ],
+          "object": "drawsprite.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 2483,
+            "first_difference": 0,
+            "first_island_pattern": [
+              [
+                "push R",
+                "mov R, R",
+                "sub R, 0x318"
+              ],
+              [
+                "mov R, dword ptr [R + 4]",
+                "mov R, dword ptr [R + 8]",
+                "push R"
+              ]
+            ],
+            "islands": 113,
+            "shape_hash": "5994d8fd8008aad54f59",
+            "size_delta": null
+          }
+        },
+        "ad7dd82fb21aed24": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren",
+          "members": [
+            "drawsprite.obj!?OURS_D3D_BiasProjectSpriteVertex@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z"
+          ],
+          "object": "drawsprite.obj",
+          "residual": {
+            "class": "structural source",
+            "classification": "heuristic",
+            "differing_bytes": 140,
+            "first_difference": 3,
+            "first_island_pattern": [
+              [
+                "mov R, dword ptr [R + 8]",
+                "mov R, dword ptr [R + 4]",
+                "fld dword ptr [R]"
+              ],
+              [
+                "mov R, dword ptr [R + 4]",
+                "mov R, dword ptr [R + 8]",
+                "fld dword ptr [R + 0xc]"
+              ]
+            ],
+            "islands": 29,
+            "shape_hash": "8410023a697d857985c7",
+            "size_delta": null
+          }
+        },
+        "b4548689ae90548b": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren",
+          "members": [
+            "drawsprite.obj!?d3d_DrawSprites@@YAXXZ"
+          ],
+          "object": "drawsprite.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 2,
+            "first_difference": 44,
+            "first_island_pattern": [
+              [
+                "push R",
+                "mov R, R",
+                "add R, 0x18",
+                "mov dword ptr [R], 0",
+                "mov R, R"
+              ],
+              [
+                "push R",
+                "mov R, R",
+                "add R, 0x10",
+                "mov dword ptr [R], 0",
+                "mov R, R"
+              ]
+            ],
+            "islands": 2,
+            "shape_hash": "5f6f01dee6f574845407",
+            "size_delta": null
+          }
+        },
+        "ca65aeb138d87028": {
+          "classification": "heuristic guidance",
+          "compiler_mode": "-nologo -Qvc5 -O2 -Qip",
+          "image": "d3d.ren",
+          "members": [
+            "drawsprite.obj!?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z"
+          ],
+          "object": "drawsprite.obj",
+          "residual": {
+            "class": "prototype/type",
+            "classification": "heuristic",
+            "differing_bytes": 5006,
+            "first_difference": 0,
+            "first_island_pattern": [
+              [
+                "push R",
+                "mov R, R",
+                "push R"
+              ],
+              [
+                "mov R, dword ptr [R + 4]",
+                "mov R, dword ptr [R + 8]",
+                "mov R, dword ptr [R + 0xc]"
+              ]
+            ],
+            "islands": 178,
+            "shape_hash": "1d46330682d8340d43d7",
+            "size_delta": null
+          }
+        }
+      },
+      "new_native_byte_credit": 0
+    }
+  ]
+}

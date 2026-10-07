@@ -143,6 +143,19 @@ struct SpriteViewParams
     DVector m_Position;
     DVector m_SkyPosition;
 };
+#ifdef D3D_SDK242
+// OURS: SDK 24.2a's engine render-data slot points at the SDK RTextureNode:
+// dimensions at +0x0c/+0x0e and the embedded renderer texture at +0x18.
+struct SpriteTextureData
+{
+    uint8 m_Unknown00[0x0c];
+    WORD m_Width, m_Height;
+    uint8 m_Unknown10[8];
+    float m_UScale, m_VScale;
+    LPDIRECT3DTEXTURE2 m_pD3DTexture;
+};
+#else
+// OURS: B2.1 RTexture dimensions are at +0x28/+0x2a; COM texture at +8.
 struct SpriteTextureData
 {
     uint8 m_Unknown00[8];
@@ -150,6 +163,7 @@ struct SpriteTextureData
     uint8 m_Unknown0c[0x1c];
     WORD m_Width, m_Height;
 };
+#endif
 struct SpriteTexture { uint8 m_Unknown00[8]; SpriteTextureData *m_pRenderData; };
 struct SpriteFrame { SpriteTexture *m_pTexture; };
 struct SpriteAnimation { uint8 m_Unknown00[0x3c]; };
@@ -183,6 +197,45 @@ struct SpriteInstance
 extern int g_NormalTextureStage;
 extern void d3d_BindTexture(SharedTexture *pTexture);
 extern void d3d_SetupTransformation(DVector *, float *, DVector *, DMatrix *);
+#ifdef D3D_SDK242
+extern float g_NormalTextureUScale, g_NormalTextureVScale;
+#else
+extern float g_TextureUVScale[2][2];
+#endif
+
+// OURS, from the native half-texel endpoints: UV bounds use the active texture
+// surface size and scale. B2.1's draw bodies read table slot 0 directly; SDK
+// 24.2a keeps the normal-stage pair in dedicated globals.
+static void r_SpriteUVBounds(float width, float height,
+                             float *uMin, float *vMin,
+                             float *uMax, float *vMax)
+{
+    float uScale, vScale;
+#ifdef D3D_SDK242
+    uScale = g_NormalTextureUScale;
+    vScale = g_NormalTextureVScale;
+#else
+    uScale = g_TextureUVScale[0][0];
+    vScale = g_TextureUVScale[0][1];
+#endif
+    *uMin = 0.5f * uScale;
+    *vMin = 0.5f * vScale;
+    *uMax = (width - 0.5f) * uScale;
+    *vMax = (height - 0.5f) * vScale;
+}
+
+static void r_SpriteRecordLoadedUVScale(void *pLoadedTexture)
+{
+#ifdef D3D_SDK242
+    SpriteTextureData *pNode = (SpriteTextureData *)pLoadedTexture;
+    g_NormalTextureUScale = pNode->m_UScale;
+    g_NormalTextureVScale = pNode->m_VScale;
+#else
+    float *pScale = (float *)pLoadedTexture;
+    g_TextureUVScale[g_NormalTextureStage][0] = pScale[0];
+    g_TextureUVScale[g_NormalTextureStage][1] = pScale[1];
+#endif
+}
 
 // Provisional renderer-side views of released LT1 world poly records. Offsets
 // are corroborated by de_world_lt1.h and d3d_clippoly.cpp; world-model lookup
@@ -226,7 +279,8 @@ static int r_SpriteBindTexture(SpriteTexture *pTexture)
     if(!pTexture)
         return 0;
     // SharedTexture's renderer slot is at +8 in both the engine layout and
-    // this local view. Binding performs the renderer's normal-stage cache walk.
+    // this local view. OURS/provisional: the native binding helper also updates
+    // the UV scale cache; that dependency is not yet recovered in this helper.
     d3d_BindTexture((SharedTexture *)pTexture);
     if(!pTexture->m_pRenderData || !pTexture->m_pRenderData->m_pD3DTexture)
         return 0;
@@ -395,7 +449,7 @@ void r_DrawRotatableSprite(SpriteViewParams *pParams, SpriteInstance *pInstance,
     DMatrix rotation;
     DVector forward, facing;
     uint32 color, nVerts;
-    float width, height;
+    float width, height, uMin, vMin, uMax, vMax;
     int order[4] = {0, 1, 2, 3};
     int i;
     (void)fScaleX; (void)fScaleY;
@@ -403,6 +457,7 @@ void r_DrawRotatableSprite(SpriteViewParams *pParams, SpriteInstance *pInstance,
         return;
     width = (float)pTexture->m_pRenderData->m_Width;
     height = (float)pTexture->m_pRenderData->m_Height;
+    r_SpriteUVBounds(width, height, &uMin, &vMin, &uMax, &vMax);
     d3d_SetupTransformation(pPos, pInstance->m_Rotation, &pInstance->m_Scale, &rotation);
     forward.Init(0.0f, 0.0f, -1.0f);
     MatVMul_3x3(&facing, &rotation, &forward);
@@ -419,8 +474,8 @@ void r_DrawRotatableSprite(SpriteViewParams *pParams, SpriteInstance *pInstance,
         aVerts[n].m_Vec.z = 0.0f;
         aVerts[n].color = color;
         aVerts[n].specular.color = 0;
-        aVerts[n].tu = (i == 0 || i == 3) ? 0.0f : 1.0f;
-        aVerts[n].tv = i < 2 ? 0.0f : 1.0f;
+        aVerts[n].tu = (i == 0 || i == 3) ? uMin : uMax;
+        aVerts[n].tv = i < 2 ? vMin : vMax;
     }
     d3d_TransformSpriteVerts(aVerts, 4, &rotation);
     pVerts = aVerts; nVerts = 4;
@@ -492,6 +547,7 @@ void r_DrawSprite(SpriteViewParams *pParams, SpriteInstance *pInstance)
         void *pLoadedTexture;
         LPDIRECT3DTEXTURE2 pD3DTexture;
         uint32 color;
+        float uMin, vMin, uMax, vMax;
         uint32 nVerts = 4;
         int clipped = 1;
 #ifdef D3D_SDK242
@@ -503,6 +559,7 @@ void r_DrawSprite(SpriteViewParams *pParams, SpriteInstance *pInstance)
         if(!pLoadedTexture) goto sprite_restore_states;
         pD3DTexture=*(LPDIRECT3DTEXTURE2 *)((uint8 *)pLoadedTexture+8);
 #endif
+        r_SpriteRecordLoadedUVScale(pLoadedTexture);
         g_pD3DDevice->SetTexture(g_NormalTextureStage,pD3DTexture);
         MatVMul(&vCam, &pParams->m_View, &pInstance->m_Position);
         if(vCam.z <= 7.0f)
@@ -518,6 +575,9 @@ void r_DrawSprite(SpriteViewParams *pParams, SpriteInstance *pInstance)
             fHalfX *= factor; fHalfY *= factor;
         }
         color = r_SpriteColor(pInstance);
+        r_SpriteUVBounds((float)pTexture->m_pRenderData->m_Width,
+                         (float)pTexture->m_pRenderData->m_Height,
+                         &uMin, &vMin, &uMax, &vMax);
         aVerts[0].m_Vec.Init(vCam.x - fHalfX, vCam.y + fHalfY, vCam.z);
         aVerts[1].m_Vec.Init(vCam.x + fHalfX, vCam.y + fHalfY, vCam.z);
         aVerts[2].m_Vec.Init(vCam.x + fHalfX, vCam.y - fHalfY, vCam.z);
@@ -526,8 +586,8 @@ void r_DrawSprite(SpriteViewParams *pParams, SpriteInstance *pInstance)
         {
             aVerts[i].color = color;
             aVerts[i].specular.color = 0;
-            aVerts[i].tu = (i == 1 || i == 2) ? 1.0f : 0.0f;
-            aVerts[i].tv = i >= 2 ? 1.0f : 0.0f;
+            aVerts[i].tu = (i == 1 || i == 2) ? uMax : uMin;
+            aVerts[i].tv = i >= 2 ? vMax : vMin;
         }
         pVerts = aVerts;
         clipped = r_ClipSpriteFrustum(pVerts,nVerts);

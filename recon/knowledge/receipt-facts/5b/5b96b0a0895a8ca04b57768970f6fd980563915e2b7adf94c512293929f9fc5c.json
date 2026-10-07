@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"binding_conflicts":{},"counts":{"improved_non_strict":0,"newly_strict":0,"reference_failures":0,"regressed":0,"structural_mismatches":0,"unchanged":5,"unchanged_strict":0},"items":{"__warm_fact__":"5c7fda8a4c33215fa5af4cf3da4b24c2b46bb0d234e61d2ad8f4cda00f7f16b6"},"whole_module_gains":[],"whole_module_losses":[]}}

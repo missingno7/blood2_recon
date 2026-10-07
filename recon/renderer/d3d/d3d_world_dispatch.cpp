@@ -46,6 +46,8 @@ extern PanningSkyInfo *g_pPanningSkyInfo;
 WorldLMVertex *g_pWorldLMClipVerts; // B2 +54f10, points into dispatcher scratch.
 #ifdef D3D_SDK242
 extern float g_LightmapUVScale[2];
+// OURS labels: SDK normal-stage scales, V at49548 and U at4954c.
+float g_NormalTextureUScale,g_NormalTextureVScale;
 extern RTextureNode *d3d_LoadTexture(SharedTexture *);
 #else
 extern float g_TextureUVScale[2][2];
@@ -106,6 +108,8 @@ RTexture *d3d_BindWorldTexture(SharedTexture *shared,int stage)
 #ifdef D3D_SDK242
     if (stage==g_LightmapTextureStage) {
         g_LightmapUVScale[0]=tex->uScale; g_LightmapUVScale[1]=tex->vScale;
+    } else {
+        g_NormalTextureUScale=tex->uScale; g_NormalTextureVScale=tex->vScale;
     }
 #else
     g_TextureUVScale[stage][0]=tex->uScale;
