@@ -1,130 +1,86 @@
 {
-  "version": 1,
+  "version": 2,
+  "principle": "Luna does the volume. Sol does the leverage. The binary oracle decides correctness.",
+  "defaults": {
+    "worker": {
+      "model": "gpt-6-luna",
+      "reasoning": "xhigh",
+      "use_for": "bounded functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; mechanical cleanup; non-ambiguous symbol/type/prototype work; parallel independent targets. Keep going while it makes real progress; a first non-match is not a reason to escalate."
+    },
+    "hard": {
+      "model": "gpt-6.1-sol",
+      "reasoning": "high",
+      "use_for": "structural problems: genuine Luna plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets, TU/subsystem leads needing architecture. Solve the hard part, then return the remaining straightforward work to Luna."
+    }
+  },
+  "not_escalation_reasons": [
+    "task is large",
+    "task took time",
+    "first candidate did not match",
+    "many bytes remain",
+    "Sol is available"
+  ],
+  "exceptions": "Sol xhigh/max only exceptionally; a cheaper Luna effort only for trivial bulk work. No review of oracle-verified results by Sol: build + binary comparison + original binary are the reviewer.",
+  "parallelism": "Parallel Luna workers only on isolated ownership (separate functions/files/evidence tasks/hypotheses). Shared global assumptions (central structs, common headers, ABI, compiler config, global symbol/type ownership, build fundamentals) get one strong pass, not many workers.",
+  "not_used": [
+    "gpt-6-astra"
+  ],
+  "evidence": "Retrobench (matching-decompilation benchmark: Luna strong and cheap on bounded matching, Sol far stronger on long-horizon/coupled/optimizer-sensitive work); Artificial Analysis index 2026-10 (Sol low 42 > Luna max 38). Adjust only on repeated evidence from this repository.",
   "capabilities": {
     "cheap": {
-      "role": "cheap bounded reasoning",
+      "model": "gpt-6-luna",
+      "reasoning": "xhigh",
+      "use_for": "bounded functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; mechanical cleanup; non-ambiguous symbol/type/prototype work; parallel independent targets. Keep going while it makes real progress; a first non-match is not a reason to escalate.",
       "tool": "scripts/agent/search.py",
-      "model": "gpt-6.1-sol",
-      "reasoning": "low",
-      "why": "bounded codegen hypotheses; Sol low (index 42) > Luna max (38); fewer wasted compile cycles"
+      "default": "worker"
     },
     "medium": {
-      "role": "TU/cluster reconstruction",
+      "model": "gpt-6-luna",
+      "reasoning": "xhigh",
+      "use_for": "bounded functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; mechanical cleanup; non-ambiguous symbol/type/prototype work; parallel independent targets. Keep going while it makes real progress; a first non-match is not a reason to escalate.",
       "tool": "scripts/agent/context.py --tu NAME --more",
-      "model": "gpt-6.1-sol",
-      "reasoning": "high",
-      "why": "TU/cluster lead: highest leverage per run"
-    },
-    "deep": {
-      "role": "deep shared-blocker reasoning",
-      "tool": "scripts/agent/context.py similar",
-      "model": "gpt-6.1-sol",
-      "reasoning": "xhigh",
-      "why": "shared blockers; max only as last escalation (+1 index for 1.85x cost, ~5 min TTFT)"
-    },
-    "synthesis": {
-      "role": "very-large-context cross-file analysis",
-      "tool": "scripts/agent/context.py --more --seed --callers",
-      "model": "gpt-6.1-sol",
-      "reasoning": "xhigh",
-      "why": "large cross-file synthesis"
+      "default": "worker",
+      "note": "TU leads: start with Luna xhigh when the module/context is understood; use Sol high when the region needs architectural/coupled reasoning"
     },
     "brute_force": {
-      "role": "deterministic compiler/permutation search",
-      "tool": "scripts/agent/search.py",
       "model": "gpt-6-luna",
-      "requires": "explicit discriminator and falsifier",
-      "reasoning": "high",
-      "why": "deterministic permutation/compiler search with a stated discriminator"
-    },
-    "verification": {
-      "role": "deterministic verification",
-      "tool": "scripts/agent/promote.py",
-      "model": null
+      "reasoning": "xhigh",
+      "use_for": "bounded functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; mechanical cleanup; non-ambiguous symbol/type/prototype work; parallel independent targets. Keep going while it makes real progress; a first non-match is not a reason to escalate.",
+      "tool": "scripts/agent/search.py",
+      "default": "worker"
     },
     "mechanical": {
-      "role": "mechanical/local experiment",
-      "tool": "scripts/agent/search.py",
       "model": "gpt-6-luna",
-      "reasoning": "high",
-      "why": "execute compile/compare loops, bookkeeping; reasoning depth not the bottleneck"
+      "reasoning": "xhigh",
+      "use_for": "bounded functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; mechanical cleanup; non-ambiguous symbol/type/prototype work; parallel independent targets. Keep going while it makes real progress; a first non-match is not a reason to escalate.",
+      "tool": "scripts/agent/search.py",
+      "default": "worker"
     },
     "residual": {
-      "role": "shared-residual / cluster investigation, sub-agent work inside a TU",
+      "model": "gpt-6-luna",
+      "reasoning": "xhigh",
+      "use_for": "bounded functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; mechanical cleanup; non-ambiguous symbol/type/prototype work; parallel independent targets. Keep going while it makes real progress; a first non-match is not a reason to escalate.",
       "tool": "scripts/agent/context.py similar",
+      "default": "worker"
+    },
+    "deep": {
       "model": "gpt-6.1-sol",
-      "reasoning": "medium",
-      "why": "index 48 at 66% of high cost and ~1/8 latency"
-    }
-  },
-  "escalation": [
-    {
-      "when": "shared residual shape",
-      "to": "deep"
+      "reasoning": "high",
+      "use_for": "structural problems: genuine Luna plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets, TU/subsystem leads needing architecture. Solve the hard part, then return the remaining straightforward work to Luna.",
+      "tool": "scripts/agent/context.py similar",
+      "default": "hard"
     },
-    {
-      "when": "TU/global declaration reasoning required",
-      "to": "synthesis"
+    "synthesis": {
+      "model": "gpt-6.1-sol",
+      "reasoning": "high",
+      "use_for": "structural problems: genuine Luna plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets, TU/subsystem leads needing architecture. Solve the hard part, then return the remaining straightforward work to Luna.",
+      "tool": "scripts/agent/context.py --more --seed --callers",
+      "default": "hard"
     },
-    {
-      "when": "repeated convergence without new evidence",
-      "to": "blocked; request evidence"
-    }
-  ],
-  "basis": {
-    "models": "Configurable bindings from this coordinator runtime; no reconstruction benchmark yet",
-    "guidance": "https://developers.openai.com/api/docs/guides/model-selection",
-    "reviewed": "2026-10-07"
-  },
-  "model_policy": {
-    "allowed": [
-      "gpt-6.1-sol",
-      "gpt-6-luna"
-    ],
-    "not_used": [
-      "gpt-6-astra"
-    ],
-    "gpt-6.1-sol": "any reasoning level by difficulty; medium is the cost/latency sweet spot; max only as a last escalation after xhigh fails",
-    "gpt-6-luna": "reasoning high or xhigh only; mechanical / loop-execution work where reasoning depth is not the bottleneck",
-    "ordering": "Sol low (42) > Luna max (38) > Luna xhigh (35) > Luna high (33)",
-    "source": "Artificial Analysis Intelligence Index v4.3.2 / cost per task, 2026-10 (general agentic evals, not decompilation: refine with recon/results yield data)",
-    "index": {
-      "sol": {
-        "max": [
-          52,
-          0.72
-        ],
-        "xhigh": [
-          51,
-          0.39
-        ],
-        "high": [
-          50,
-          0.32
-        ],
-        "medium": [
-          48,
-          0.21
-        ],
-        "low": [
-          42,
-          0.13
-        ]
-      },
-      "luna": {
-        "max": [
-          38,
-          0.07
-        ],
-        "xhigh": [
-          35,
-          0.04
-        ],
-        "high": [
-          33,
-          0.03
-        ]
-      }
+    "verification": {
+      "tool": "scripts/agent/promote.py",
+      "model": null,
+      "default": "oracle"
     }
   }
 }
