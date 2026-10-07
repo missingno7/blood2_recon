@@ -11,12 +11,12 @@
   "ClientMgr.cpp": {
    "base": "src/client/clientmgr.cpp",
    "base_sha256": "3b4bf0c194e6e5c9fe0186ac08de590db71f240abd44353e0cce114ff12e92b9",
-   "sha256": "ad7e0b6ad401f945e657b25bcffa9f9029f1d7549a9046acb8fc9c51655f6616"
+   "sha256": "1efdac47f82cfd1277da6ec02f36407da4e7ae5e13f6c8b270d19b46f9c4d127"
   },
   "NetMgr.cpp": {
    "base": "src/kernel/net/netmgr.cpp",
    "base_sha256": "85020ad5045ddcfcad51a6f08ea9aeb13558b5559da2299b30973b0753d07a75",
-   "sha256": "912b03402c97077173c09ad50457990b417e34afdb494c784782bd8d4b7a2cd6"
+   "sha256": "47222c8ab760294a75f61b7b6ab8850e5053aaeff967bb29346530c2ec28781e"
   },
   "SMoveAbstract.cpp": {
    "base": "src/server/smoveabstract.cpp",
@@ -36,7 +36,7 @@
   "ServerMgr.cpp": {
    "base": "src/server/servermgr.cpp",
    "base_sha256": "5ad68899bd2bca81bfca58f5dbf938c71ccaa3fcac3c5056fdfbd25998719c60",
-   "sha256": "dbd7c1b516b0e70de3d979bc040fa49a14f44baec95b8ccc7e19760f5ad9d0eb"
+   "sha256": "0cae0f7cb3c00f7ea98138b47243b1871eaaeca1b0b758b5c8ce175212761ae9"
   },
   "SoundTrack.cpp": {
    "base": "src/server/soundtrack.cpp",
@@ -46,7 +46,7 @@
   "clientmgr_lt1.h": {
    "base": "include/clientmgr.h",
    "base_sha256": "2791cdaf374358b9594d8ad35b7f4c3b0aa43817e94ed6bd677ee93cdbcfd1e1",
-   "sha256": "641c2a71b99f462a550a1e87f685734811e0b5fdb02e9eb0a8b587f249749a1d"
+   "sha256": "030752b23b1fd1548ff55a1e42c54872a55660f2011b37304362e97d49b4f938"
   },
   "interlink.cpp": {
    "base": "src/server/interlink.cpp",
@@ -56,17 +56,17 @@
   "netmgr_lt1.h": {
    "base": "include/netmgr.h",
    "base_sha256": "d7dff19b0bcf5f97cc9fb4bc3f91bfc5be4a6e3a61bb3b135bdccc1df396eb58",
-   "sha256": "02b5cadc3e8699418bd6c96227497d34975b471a399f311bf8cc803f147e02fd"
+   "sha256": "030923b488e62cad53540e12b5bb83e1b1817ccbf582ab13f44746938d28c9cb"
   },
   "s_client.cpp": {
    "base": "src/server/s_client.cpp",
    "base_sha256": "56a096b5fc54975ff22b3349c48b653e4bf8cdf65203ddd71c73aa1f1fa999b0",
-   "sha256": "803d606e2c784235cd0f712ecae65daae5f7d6e3871df90723534457e3ce30e2"
+   "sha256": "6d905920a7e839b97a7e3825f54cc23174436d157f8112b52c5846b6134852cc"
   },
   "s_concommand.cpp": {
    "base": "src/server/s_concommand.cpp",
    "base_sha256": "a9bc221ae766e7ae5a240494ed4761f17a2525be3182a2f0e026ba4cc08b911c",
-   "sha256": "7d42a3a93684b084f79804ce5611bcf924f096333693f7d3c7811850e6fd992f"
+   "sha256": "300c18c58f4557c91a54243d50a07b714b3c258aaa691abd980eb275cf4df844"
   },
   "server_extradata.cpp": {
    "base": "src/server/server_extradata.cpp",
@@ -81,7 +81,7 @@
   "servermgr_lt1.h": {
    "base": "include/servermgr.h",
    "base_sha256": "4aa5ee8133e56d13c07156f1c1ad89ef0b3821c023df59c623f028e84e6818ab",
-   "sha256": "15e92203888c63b51bb218cd2ff67d6d0bf0c14d03d30ab27cb78ee4500d80f2",
+   "sha256": "c6e7dabd82e26b758d7fa16ce8fd849de88357704aa79774a890c6d6b425edbf",
    "extra_bases": {
     "include/s_object.h": "413c7928e8e9388dfa3737382d95e2585926dc81154dafd6342568d27395444e",
     "include/soundtrack.h": "f5f4aaada8a5038f7cfecb0f4ab784b3d36b0cd2a27969a35cb0ba4994222d98",

@@ -127,6 +127,72 @@
    }
   },
   {
+   "source": "SoundMgr.cpp",
+   "seeded": "engine_avp2",
+   "seeded_includes": [
+    "managers",
+    "packet",
+    "lt1quat"
+   ],
+   "original": "SoundMgr.cpp (Shogo Mac traceback TU name; link order between SoundInstance.cpp and SoundTrack.cpp) -- Client.exe 0x60760..0x636a1",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "??0CSoundMgr@@QAE@XZ": "0x60760",
+     "??1CSoundMgr@@QAE@XZ": "0x60a60",
+     "?SetPreferences@CSoundMgr@@AAEXXZ": "0x60af0",
+     "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z": "0x60b30",
+     "?StreamingThreadProc@@YGKPAX@Z": "0x61290",
+     "?Term@CSoundMgr@@QAEXH@Z": "0x61350",
+     "?ReleaseProviderList@CSoundMgr@@QAEXPAUCProvider@@@Z": "0x615e0",
+     "?Get3DProviderLists@CSoundMgr@@QAEKAAPAUCProvider@@H@Z": "0x61610",
+     "?Set3DProvider@CSoundMgr@@AAEKPAD@Z": "0x61910",
+     "?Create3DSamples@CSoundMgr@@AAEKXZ": "0x619e0",
+     "?Remove3DSamples@CSoundMgr@@AAEKXZ": "0x61b20",
+     "?CreateSWSamples@CSoundMgr@@AAEKXZ": "0x61be0",
+     "?RemoveSWSamples@CSoundMgr@@AAEKXZ": "0x61d20",
+     "?CreateBuffer@CSoundMgr@@QAEPAVCSoundBuffer@@AAUFileIdentifier_t@@K@Z": "0x61de0",
+     "?RemoveBuffer@CSoundMgr@@AAEKAAVCSoundBuffer@@@Z": "0x61f40",
+     "?RemoveInstance@CSoundMgr@@QAEKAAVCSoundInstance@@@Z": "0x62010",
+     "?StopAllSounds@CSoundMgr@@QAEKXZ": "0x62100",
+     "?FindSoundInstance@CSoundMgr@@QAEPAVCSoundInstance@@PAUHSOUNDDE_t@@H@Z": "0x62140",
+     "?Update@CSoundMgr@@QAEKXZ": "0x621a0",
+     "?SetVolume@CSoundMgr@@QAEXE@Z": "0x62a00",
+     "?CompareSoundInstances@CSoundMgr@@SAHPBX0@Z": "0x62a70",
+     "?GetVolume@CSoundMgr@@QAEEXZ": "0x62b60",
+     "?PlaySoundA@CSoundMgr@@QAEKAAUPlaySoundInfo_t@@AAUFileIdentifier_t@@K@Z": "0x62bd0",
+     "?LinkSampleSoundInstance@CSoundMgr@@QAEKPAXPAVCSoundInstance@@@Z": "0x62de0",
+     "?GetLinkSampleSoundInstance@CSoundMgr@@QAEPAVCSoundInstance@@PAX@Z": "0x62e20",
+     "?Link3DSampleSoundInstance@CSoundMgr@@QAEKPAXPAVCSoundInstance@@@Z": "0x62e50",
+     "?GetLink3DSampleSoundInstance@CSoundMgr@@QAEPAVCSoundInstance@@PAX@Z": "0x62e90",
+     "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ": "0x62ec0",
+     "?GetFree3DSample@CSoundMgr@@QAEPAXXZ": "0x62f00",
+     "?ReleaseSWSample@CSoundMgr@@QAEXPAX@Z": "0x62f40",
+     "?Release3DSample@CSoundMgr@@QAEXPAX@Z": "0x62fa0",
+     "?UpdateStreamingSounds@CSoundMgr@@QAEXXZ": "0x63000",
+     "?UntagAllSoundBuffers@CSoundMgr@@QAEKXZ": "0x63070",
+     "?RemoveAllUntaggedSoundBuffers@CSoundMgr@@QAEKXZ": "0x630b0",
+     "?SetListener@CSoundMgr@@QAEKHPAV?$_CVector@M@@00H@Z": "0x63150",
+     "?ReleaseDigitalHandle@CSoundMgr@@QAEKXZ": "0x63260",
+     "?ReacquireDigitalHandle@CSoundMgr@@QAEKXZ": "0x632e0",
+     "?Pause@CSoundMgr@@QAEKXZ": "0x63360",
+     "?Resume@CSoundMgr@@QAEKXZ": "0x633b0",
+     "?SetReverbProperties@CSoundMgr@@QAEKPAUReverbProperties@@@Z": "0x63400",
+     "?GetReverbProperties@CSoundMgr@@QAEKPAUReverbProperties@@@Z": "0x63610",
+     "??0CLocalSoundInstance@@QAE@XZ": "0x63690"
+    }
+   },
+   "ignore": {
+    "Client.exe": [
+     "?quat_ConvertToMatrix@@YAXPAMQAY03M@Z",
+     "?sb_Allocate@@YAPAXPAUStructBank_t@@@Z",
+     "??_GCLocalSoundInstance@@UAEPAXI@Z"
+    ]
+   }
+  },
+  {
    "source": "recon/engine/DE/Shared/dstream.cpp",
    "original": "UNKNOWN (dstream.cpp, ours)",
    "modules": [
@@ -344,6 +410,80 @@
    "seeded": "defile"
   },
   {
+   "source": "de_mainworld.cpp",
+   "seeded": "engine_avp2",
+   "original": "C:\\proj\\DE\\Common\\World\\de_mainworld.cpp (Shogo 2.2 debug build path) -- Server.dll 0x5b6f..0x7e0b, Client.exe 0x19560..0x1c513",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Server.dll": {
+     "_$E2": "0x5b6f",
+     "_$E1": "0x5b74",
+     "_$E5": "0x5b8d",
+     "_$E4": "0x5b92",
+     "?w_LoadWorld@@YAKPAULoadWorldRequest_t@@@Z": "0x5bab",
+     "?w_LoadWorldBsp@@YAKPAULoadWorldRequest_t@@PAUMainWorld_t@@HPAPAUWorldBsp_t@@PAK3H@Z": "0x5f3c",
+     "?w_NodeForIndex@@YAPAUNode_t@@PAUWorldBsp_t@@H@Z": "0x6d0e",
+     "?w_CalcBoundingSpheres@@YAXPAUWorldBsp_t@@@Z": "0x6d3b",
+     "?w_BuildSurfacePolyLists@@YAXPAUWorldBsp_t@@@Z": "0x6f92",
+     "?w_DestroyWorldBsp@@YAXPAUWorldBsp_t@@@Z": "0x6fdd",
+     "?w_FindEffect@@YAPAUSurfaceEffectReg_t@@PAU1@PAD@Z": "0x7129",
+     "?w_InitFogTable@@YAXPAUFogTable_t@@PAUWorldBsp_t@@@Z": "0x7152",
+     "?w_CreateLightTable@@YAXPAULightTable_t@@PAUWorldBsp_t@@PAV?$_CVector@M@@@Z": "0x723c",
+     "?w_InitLightTableFromLightObjects@@YAXPAVDStream@@PAUWorldBsp_t@@PAULightTable_t@@@Z": "0x73b1",
+     "?w_LightLightTable@@YAXPAV?$_CVector@M@@0MPAULightTable_t@@@Z": "0x763f",
+     "?w_SetupFastNodes@@YAXPAUWorldBsp_t@@@Z": "0x78d4",
+     "?w_FixNode@@YAPAUFastNode_t@@PAU1@@Z": "0x791c",
+     "?w_RecurseAndSetupFastNodes@@YAPAUFastNode_t@@PAUNode_t@@PAPAU1@PAU1@@Z": "0x7951",
+     "?w_CountFastNodes@@YAKPAUNode_t@@@Z": "0x79fe",
+     "?w_DefaultPingFn@@YAXPAX@Z": "0x1a356",
+     "?w_DestroyWorld@@YAXPAUMainWorld_t@@@Z": "0x7a5c",
+     "?w_TermSurfaceEffects@@YAXPAUMainWorld_t@@@Z": "0x7afa",
+     "?w_FindWorldModel@@YAPAUWorldData_t@@PAVDLink@@PAD@Z": "0x7b28",
+     "?w_TransformWorldModel@@YAXPAUWorldModelInstance_t@@PAUDMatrix@@@Z": "0x7b5d",
+     "?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z": "0x7caf",
+     "?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z": "0x7d0b",
+     "?w_GenerateTextureCoordinates@@YAXPAUWorldPoly_t@@@Z": "0x7d5e",
+     "?w_FindPortal@@YAPAUWorldPortal_t@@PAUWorldBsp_t@@PAD@Z": "0x7dcd"
+    },
+    "Client.exe": {
+     "_$E2": "0x19560",
+     "_$E1": "0x19570",
+     "_$E5": "0x19590",
+     "_$E4": "0x195a0",
+     "?w_LoadWorld@@YAKPAULoadWorldRequest_t@@@Z": "0x195c0",
+     "?w_LoadWorldBsp@@YAKPAULoadWorldRequest_t@@PAUMainWorld_t@@HPAPAUWorldBsp_t@@PAK3H@Z": "0x19a20",
+     "?w_NodeForIndex@@YAPAUNode_t@@PAUWorldBsp_t@@H@Z": "0x1ab50",
+     "?w_CalcBoundingSpheres@@YAXPAUWorldBsp_t@@@Z": "0x1ab90",
+     "?w_BuildSurfacePolyLists@@YAXPAUWorldBsp_t@@@Z": "0x1ae50",
+     "?w_DestroyWorldBsp@@YAXPAUWorldBsp_t@@@Z": "0x1aeb0",
+     "?w_FindEffect@@YAPAUSurfaceEffectReg_t@@PAU1@PAD@Z": "0x1b040",
+     "?w_InitFogTable@@YAXPAUFogTable_t@@PAUWorldBsp_t@@@Z": "0x1b080",
+     "?w_CreateLightTable@@YAXPAULightTable_t@@PAUWorldBsp_t@@PAV?$_CVector@M@@@Z": "0x1b1a0",
+     "?w_InitLightTableFromLightObjects@@YAXPAVDStream@@PAUWorldBsp_t@@PAULightTable_t@@@Z": "0x1b380",
+     "?w_LightLightTable@@YAXPAV?$_CVector@M@@0MPAULightTable_t@@@Z": "0x1b780",
+     "?w_SetupFastNodes@@YAXPAUWorldBsp_t@@@Z": "0x1bab0",
+     "?w_RecurseAndSetupFastNodes@@YAPAUFastNode_t@@PAUNode_t@@PAPAU1@PAU1@@Z": "0x1bb30",
+     "?w_CountFastNodes@@YAKPAUNode_t@@@Z": "0x1bc50",
+     "?w_DefaultPingFn@@YAXPAX@Z": "0x4480",
+     "?w_DestroyWorld@@YAXPAUMainWorld_t@@@Z": "0x1bcc0",
+     "?w_TermSurfaceEffects@@YAXPAUMainWorld_t@@@Z": "0x1c050",
+     "?w_FindWorldModel@@YAPAUWorldData_t@@PAVDLink@@PAD@Z": "0x1c090",
+     "?w_TransformWorldModel@@YAXPAUWorldModelInstance_t@@PAUDMatrix@@@Z": "0x1c100",
+     "?w_GenerateTextureCoordinates@@YAXPAUWorldPoly_t@@@Z": "0x1c410",
+     "?w_FindPortal@@YAPAUWorldPortal_t@@PAUWorldBsp_t@@PAD@Z": "0x1c4a0",
+     "?w_GetInfoString@@YAKPAVDStream@@PADKPAK@Z": "0x1bd80",
+     "?w_ReadLightmapData@@YAKPAUMainWorld_t@@PAVDStream@@@Z": "0x1be20",
+     "?w_ReadClientData@@YAXPAVDStream@@PAUWorldBsp_t@@@Z": "0x1be90",
+     "?w_FreeWorldLightmapData@@YAXPAUWorldBsp_t@@@Z": "0x1bfd0",
+     "?w_FreeLightmapData@@YAXPAUMainWorld_t@@@Z": "0x1c010"
+    }
+   },
+   "notes": "wave 4 (mw): BINARY_DECOMPILED with the Shogo 2.2 debug server.dll for statement order and AVP2-Reconstructed de_mainworld.cpp for statement shapes; LT1 C-style world structs in de_world_lt1.h (ours, only this TU). Lightmap reader (w_ReadClientData, w_GetInfoString, w_ReadLightmapData, w_Free*LightmapData) compiled under DE_CLIENT_COMPILE (hypothesis). w_DefaultPingFn is an empty function folded with cb_OnModuleLoaded (Server 0x1a356, Client 0x4480). TU context (static prototype block, LT1_CHECKOFFSET layout checks, w_ReadClientData placed before its user) labelled OURS. Open: Server w_LightLightTable (prologue load order + one fsubr placement), MatVMul COMDAT (x87 operand order; needs symbols before matrix_ops.h); Client w_LightLightTable (conversion temp / frame +4), w_TransformWorldModel (x87 order of the inlined MatVMul_InPlace)."
+  },
+  {
    "source": "de_memory.cpp",
    "seeded": "engine_avp2",
    "original": "UNKNOWN (de_memory.cpp, ours; between de_mainworld and dhashtable)",
@@ -420,6 +560,96 @@
     "managers",
     "packet"
    ]
+  },
+  {
+   "source": "collision.cpp",
+   "seeded": "engine_avp2",
+   "original": "collision.cpp (AVP2/Jupiter file name; Shogo Linux static constructor keyed to ReallyClassifyPointsGeneric) -- Server.dll 0x1c7e..0x3e12, Client.exe 0x122b0..0x14f2f",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Server.dll": {
+     "_$E2": "0x1c7e",
+     "_$E1": "0x1c83",
+     "_$E5": "0x1c84",
+     "_$E4": "0x1c89",
+     "_$E8": "0x1c8a",
+     "_$E7": "0x1c8f",
+     "_$E11": "0x1c90",
+     "_$E10": "0x1c95",
+     "_$E14": "0x1c96",
+     "_$E13": "0x1c9b",
+     "?ReallyClassifyPointsGeneric@@YAHPAUClassifyPoints@@@Z": "0x1d5c",
+     "?ClassifyPointsGeneric@@YAHPAUClassifyPoints@@@Z": "0x1ddd",
+     "?ClassifyHighX@@YAHPAUClassifyPoints@@@Z": "0x1e37",
+     "?ClassifyLowX@@YAHPAUClassifyPoints@@@Z": "0x1e83",
+     "?ClassifyHighY@@YAHPAUClassifyPoints@@@Z": "0x1ed3",
+     "?ClassifyLowY@@YAHPAUClassifyPoints@@@Z": "0x1f1f",
+     "?ClassifyHighZ@@YAHPAUClassifyPoints@@@Z": "0x1f6f",
+     "?ClassifyLowZ@@YAHPAUClassifyPoints@@@Z": "0x1fbb",
+     "?SetupBox@@YAHXZ": "0x200b",
+     "?DoesBoxIntersectBSP@@YAHPAUNode_t@@PAV?$_CVector@M@@1@Z": "0x2393",
+     "?SetupBoxMinMax@@YAXPAV?$_CVector@M@@0@Z": "0x24e0",
+     "?SimpleBoxBSPIntersect@@YAHPAUNode_t@@PAUPhysicsSphere@@@Z": "0x2706",
+     "?DoPointCollision@@YAXPAUCollideRequest@@PAUCollideInfo@@@Z": "0x279a",
+     "?CollideWithWorld@@YAXPAUCollideRequest@@PAUCollideInfo@@@Z": "0x294f",
+     "?SetupAxisAlignedBox@@YAXAAV?$_CVector@M@@0@Z": "0x2d15",
+     "?ClipBoxIntoTree2@@YAHGPAUCollideInfo@@H@Z": "0x2ee8",
+     "?MoveToFrontside@@YAHPAUNode_t@@PAUCollideInfo@@PAUClassifyPoints@@@Z": "0x3371",
+     "?AddAndPushAway@@YAXPAUDPlane_t@@0M@Z": "0x341b",
+     "?FitIntoPushawayPlanes@@YAXXZ": "0x3503",
+     "?AddAndMoveBack@@YAXPAUDPlane_t@@0M@Z": "0x36bb",
+     "?StairStepCollide2@@YAXGPAUCollideInfo@@@Z": "0x37b0",
+     "?DoObjectCollisionResponse@@YAXPAVCollisionInfo@@PAUCollideInfo@@PAVDObject@@2PAUNode_t@@@Z": "0x3a7c",
+     "?CalculateCollisionResponse@@YAHPAVDObject@@PAV?$_CVector@M@@111@Z": "0x3b55",
+     "?DoInterObjectCollisionResponse@@YAXPAVSMoveAbstract@@PAVDObject@@1PAV?$_CVector@M@@M@Z": "0x3c19",
+     "?Mag@?$_CVector@M@@QBEMXZ": "0x3de8"
+    },
+    "Client.exe": {
+     "_$E2": "0x122b0",
+     "_$E1": "0x122c0",
+     "_$E5": "0x122d0",
+     "_$E4": "0x122e0",
+     "_$E8": "0x122f0",
+     "_$E7": "0x12300",
+     "_$E11": "0x12310",
+     "_$E10": "0x12320",
+     "_$E14": "0x12330",
+     "_$E13": "0x12340",
+     "?ReallyClassifyPointsGeneric@@YAHPAUClassifyPoints@@@Z": "0x12440",
+     "?ClassifyPointsGeneric@@YAHPAUClassifyPoints@@@Z": "0x124f0",
+     "?ClassifyHighX@@YAHPAUClassifyPoints@@@Z": "0x12570",
+     "?ClassifyLowX@@YAHPAUClassifyPoints@@@Z": "0x125d0",
+     "?ClassifyHighY@@YAHPAUClassifyPoints@@@Z": "0x12640",
+     "?ClassifyLowY@@YAHPAUClassifyPoints@@@Z": "0x126a0",
+     "?ClassifyHighZ@@YAHPAUClassifyPoints@@@Z": "0x12710",
+     "?ClassifyLowZ@@YAHPAUClassifyPoints@@@Z": "0x12770",
+     "?SetupBox@@YAHXZ": "0x127e0",
+     "?DoesBoxIntersectBSP@@YAHPAUNode_t@@PAV?$_CVector@M@@1@Z": "0x12c90",
+     "?SimpleBoxBSPIntersect@@YAHPAUNode_t@@PAUPhysicsSphere@@@Z": "0x13000",
+     "?DoPointCollision@@YAXPAUCollideRequest@@PAUCollideInfo@@@Z": "0x130c0",
+     "?CollideWithWorld@@YAXPAUCollideRequest@@PAUCollideInfo@@@Z": "0x132d0",
+     "?SetupAxisAlignedBox@@YAXAAV?$_CVector@M@@0@Z": "0x13700",
+     "?SetupBoxMinMax@@YAXPAV?$_CVector@M@@0@Z": "0x139d0",
+     "?ClipBoxIntoTree2@@YAHGPAUCollideInfo@@H@Z": "0x13c00",
+     "?FitIntoPushawayPlanes@@YAXXZ": "0x14500",
+     "?StairStepCollide2@@YAXGPAUCollideInfo@@@Z": "0x14780",
+     "?DoObjectCollisionResponse@@YAXPAVCollisionInfo@@PAUCollideInfo@@PAVDObject@@2PAUNode_t@@@Z": "0x14af0",
+     "?DoInterObjectCollisionResponse@@YAXPAVSMoveAbstract@@PAVDObject@@1PAV?$_CVector@M@@M@Z": "0x14cb0"
+    }
+   },
+   "not_linked": {
+    "Server.dll": [
+     "??_H@YGXPAXIHP6EX0@Z@Z",
+     "?FindMinimumSubtree@@YAPAUNode_t@@PAU1@AAV?$_CVector@M@@M@Z"
+    ],
+    "Client.exe": [
+     "?FindMinimumSubtree@@YAPAUNode_t@@PAU1@AAV?$_CVector@M@@M@Z"
+    ]
+   },
+   "notes": "wave 4 (col): new TU. engine_avp2 seeded unit, base AVP2-Reconstructed src/shared/collision.cpp, back-evolved to LT1 from the binaries (Shogo Linux server.dll names/types and operator-vs-macro evidence: the Linux build expands no inline). Whole TU 0x1c7e..0x3e12 (Server) / 0x122b0..0x14f2f (Client) incl. 5 static-initializer pairs (g_MovePlanes init); FindMinimumSubtree compiled, not linked (Linux evidence); ??_H not linked in Server. Kept Mag COMDAT 0x3de8 is this TU (MoveObject.cpp copy now IGNORED). ClipPolyIntoBox (0x1a43) belongs to the previous TU. Residues: commutative x87 operand/term order (TU context) in SimpleBoxBSPIntersect, DoPointCollision, ClipBoxIntoTree2, FitIntoPushawayPlanes, AddAndMoveBack, StairStepCollide2, DoInterObjectCollisionResponse; CollideWithWorld stack slots of the PBlock indices (image shares them with vSavedPos)."
   },
   {
    "source": "counter.cpp",
@@ -843,6 +1073,100 @@
    }
   },
   {
+   "source": "FullIntersectLine.cpp",
+   "seeded": "engine_avp2",
+   "original": "C:\\proj\\DE\\Common\\World\\FullIntersectLine.cpp (Shogo 2.2 debug build path) -- Server.dll 0xb77f..0xcc06, Client.exe 0x240c0..0x2570f",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Server.dll": {
+     "_$E2": "0xb77f",
+     "_$E1": "0xb789",
+     "_$E5": "0xb78e",
+     "_$E4": "0xb798",
+     "_$E8": "0xb79d",
+     "_$E7": "0xb7a7",
+     "_$E11": "0xb7ac",
+     "_$E10": "0xb7b6",
+     "?i_IntersectSegment@@YAHPAVIntersectQuery@@PAUIntersectInfo_t@@PAUWorldBsp_t@@H@Z": "0xb7bb",
+     "?i_CheckNodeObjectsServer@@YAXPAUNode_t@@@Z": "0xbb83",
+     "?i_HandlePossibleIntersection@@YAXPAV?$_CVector@M@@0PAVDObject@@@Z": "0xbc0b",
+     "?i_BoundingBoxTest@@YAHPAV?$_CVector@M@@0PAVDObject@@0PAUDPlane_t@@@Z": "0xbdf0",
+     "?i_QuickSphereTest@@YAHPAV?$_CVector@M@@0PAVDObject@@@Z": "0xc4ce",
+     "?i_CheckNodeObjectsClient@@YAXPAUNode_t@@@Z": "0xc5c2",
+     "?i_FindIntersectionsHPoly@@YAXPAUWorldBsp_t@@PAPAUNode_t@@PAV?$_CVector@M@@PAMPAK22H@Z": "0xc648",
+     "?i_FindIntersections@@YAXPAUWorldBsp_t@@PAPAUNode_t@@PAV?$_CVector@M@@PAMPAK22H@Z": "0xc740",
+     "?i_TestWorldModels@@YAXXZ": "0xc7f5",
+     "?MatVMul_H@@YAMPAV?$_CVector@M@@PAUDMatrix@@0@Z": "0xcaea",
+     "?i_FreeLinks@@YAXPAVDLink@@@Z": "0xcbc9"
+    },
+    "Client.exe": {
+     "_$E2": "0x240c0",
+     "_$E1": "0x240ca",
+     "_$E5": "0x240cf",
+     "_$E4": "0x240d9",
+     "_$E8": "0x240de",
+     "_$E7": "0x240e8",
+     "_$E11": "0x240ed",
+     "_$E10": "0x240f7",
+     "?i_IntersectSegment@@YAHPAVIntersectQuery@@PAUIntersectInfo_t@@PAUWorldBsp_t@@H@Z": "0x240fc",
+     "?i_CheckNodeObjectsServer@@YAXPAUNode_t@@@Z": "0x244c4",
+     "?i_HandlePossibleIntersection@@YAXPAV?$_CVector@M@@0PAVDObject@@@Z": "0x2454c",
+     "?sb_Allocate@@YAPAXPAUStructBank_t@@@Z": "0x24731",
+     "?i_BoundingBoxTest@@YAHPAV?$_CVector@M@@0PAVDObject@@0PAUDPlane_t@@@Z": "0x24777",
+     "?i_QuickSphereTest@@YAHPAV?$_CVector@M@@0PAVDObject@@@Z": "0x24e55",
+     "?i_CheckNodeObjectsClient@@YAXPAUNode_t@@@Z": "0x24f49",
+     "?i_FindIntersectionsHPoly@@YAXPAUWorldBsp_t@@PAPAUNode_t@@PAV?$_CVector@M@@PAMPAK22H@Z": "0x24fcf",
+     "?i_FindIntersections@@YAXPAUWorldBsp_t@@PAPAUNode_t@@PAV?$_CVector@M@@PAMPAK22H@Z": "0x250c7",
+     "?i_TestWorldModels@@YAXXZ": "0x2517c",
+     "?MatVMul_H@@YAMPAV?$_CVector@M@@PAUDMatrix@@0@Z": "0x25471",
+     "?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@M@@@Z": "0x25550",
+     "?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z": "0x25643",
+     "?i_FreeLinks@@YAXPAVDLink@@@Z": "0x256cd"
+    }
+   },
+   "cflags": {
+    "Client.exe": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE"
+   },
+   "ignore": {
+    "Server.dll": [
+     "?sb_Allocate@@YAPAXPAUStructBank_t@@@Z",
+     "?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@M@@@Z",
+     "?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z"
+    ]
+   },
+   "not_linked": {
+    "Server.dll": [
+     "??_H@YGXPAXIHP6EX0@Z@Z"
+    ],
+    "Client.exe": [
+     "??_H@YGXPAXIHP6EX0@Z@Z"
+    ]
+   },
+   "notes": "wave 4 (fil): whole TU EXACT in both modules (Server 0xb77f..0xcc06, Client 0x240c0..0x2570a). AVP2 fullintersectline.cpp back-evolved to LT1 (BSP-walk node callback i_CheckNodeObjectsServer/Client, deferred world-model list, one DO_PLANE_TEST macro that always builds the plane on x); '#pragma optimize(\"\", off) / (\"as\", on)' from the seed gives the frame-pointer code; Client.exe per-TU /O1 (the /O2 intrinsic sqrt would replace the image's _sqrt call; the TU is unaligned in Client.exe). Names: Shogo Linux symbols incl. data. Server copies of sb_Allocate / MatVMul_InPlace_H / MatVMul_3x3 IGNORED (kept copies 0x1a1c / 0x8884 / 0x7d0b belong to earlier TUs); the unreferenced vector-constructor-iterator COMDAT is NOT_LINKED. $E pairs bound in emission order."
+  },
+  {
+   "source": "game_serialize.cpp",
+   "seeded": "engine_avp2",
+   "seeded_includes": [
+    "managers",
+    "packet"
+   ],
+   "original": "game_serialize.cpp (AVP2/Jupiter name; link position FullIntersectLine.cpp < game_serialize.cpp < geomroutines.cpp/Huffman.cpp) -- Server.dll 0xcc07..0xe260, Client.exe 0x25710..0x2721f",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Server.dll": {
+     "?Init@?$CMoArray@EVDefaultCache@@@@QAEHKG@Z": "0xe1e5"
+    },
+    "Client.exe": {}
+   }
+  },
+  {
    "source": "recon/engine/DE/Shared/Huffman.cpp",
    "original": "C:\\proj\\DE\\Shared\\Huffman.cpp",
    "modules": [
@@ -1105,6 +1429,54 @@
     ]
    },
    "notes": "2026-10-06: LMessageImpl (vtable Server.dll 0x426a0, Client.exe 0x7fbf8; released lmessage.h slot order), base AVP2 src/shared/lmessage.cpp; LT1 methods call the CPacket directly, an out-of-line inline CheckAutoReset(LMessageImpl*) after every read (Server 0x12a8e; flag bit 0 = saving suppresses the reset), helper LMessageHelper at +0x04. packet.h declares the non-virtual ReadStringPointer only under __LMESSAGE_IMPL__ (this TU). Server.dll 35/35 + 9 packet COMDATs, vtable 33/33. Client.exe 25/36: ReadByteFL, ReadWordFL, ReadObjectFL, ReadVectorFL, ReadCompVectorFL, ReadCompPosFL, WriteByte, WriteWord, WriteDWord, WriteFloat differ by 3-4 bytes of [base+index] operand order in the inlined packet code (TU context, count-sensitive); ReadMessageFL: the image calls ReadType<D_WORD>, ReadType<DBYTE>, WriteType<DBYTE> out of line (0x234d0, 0x2c300, 0x1820) where our compile inlines them (LOG.md 2026-10-06 study)."
+  },
+  {
+   "source": "LocalDriver.cpp",
+   "seeded": "engine_avp2",
+   "seeded_includes": [
+    "managers",
+    "packet"
+   ],
+   "original": "C:\\proj\\DE\\NewNet\\LocalDriver.cpp (Shogo 2.2 debug build path) -- Server.dll 0x13048..0x1375f, Client.exe 0x35570..",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Server.dll": {
+     "?GetArray@?$CMoArray@EVDefaultCache@@@@QAEPAEXZ": "0x1375f"
+    },
+    "Client.exe": {
+     "?GetArray@?$CMoArray@EVDefaultCache@@@@QAEPAEXZ": "0x35dd0"
+    }
+   }
+  },
+  {
+   "source": "lttimer.cpp",
+   "seeded": "engine_avp2",
+   "seeded_includes": [
+    "managers",
+    "packet"
+   ],
+   "original": "lttimer.cpp (Jupiter / AVP2 file name; link order LocalDriver.cpp < lttimer.cpp < model_load.cpp) -- Server.dll 0x13762..0x137ff, Client.exe 0x35de0..0x35ea7",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Server.dll": {
+     "??0LTTimer@@QAE@XZ": "0x13762",
+     "?SetUpdateRate@LTTimer@@QAEXM@Z": "0x1377a",
+     "?GetUpdateRate@LTTimer@@QAEMXZ": "0x1378e",
+     "?Update@LTTimer@@QAEHXZ": "0x13792"
+    },
+    "Client.exe": {
+     "??0LTTimer@@QAE@XZ": "0x35de0",
+     "?SetUpdateRate@LTTimer@@QAEXM@Z": "0x35e00",
+     "?GetUpdateRate@LTTimer@@QAEMXZ": "0x35e20",
+     "?Update@LTTimer@@QAEHXZ": "0x35e30"
+    }
+   }
   },
   {
    "source": "rezmgr.cpp",
@@ -1904,7 +2276,21 @@
      "?sm_CacheEasyStuff@@YAKPAVCServerMgr@@@Z": "0x2779e",
      "??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@PAV1@@Z": "0xe1c2",
      "?Init@CServerMgr@@QAEHXZ": "0x25ee3",
-     "?Term@CServerMgr@@QAEXXZ": "0x2631a"
+     "?Term@CServerMgr@@QAEXXZ": "0x2631a",
+     "?sm_PingObjectsFromObject@@YAXPAVCServerMgr@@PAVDObject@@@Z": "0x2830a",
+     "?sm_SetPortalFlags@@YAKPAVCServerMgr@@PADK@Z": "0x283b6",
+     "?sm_IterateVisList@@YAKPAVCServerMgr@@PAUVisitPVSRequest@@@Z": "0x284c9",
+     "?sm_AddObjectsWithClients@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z": "0x285db",
+     "?sm_SendClientInfo@@YAXPAVDObject@@PAX@Z": "0x28628",
+     "?sm_CacheFile@@YAKPAVCServerMgr@@KPAD@Z": "0x2864e",
+     "?GetPacket@CServerMgr@@QAEPAVCPacket@@XZ": "0x2881a",
+     "?SetupPacket@CServerMgr@@QAEXPAVCPacket@@@Z": "0x2886c",
+     "?sm_SendToVisibleClients@@YAKPAVCServerMgr@@EPAVCPacket@@HPAV?$_CVector@M@@K@Z": "0x28536",
+     "?BPrint@@YAXPADZZ": "0x27f6e",
+     "?LoadWorld@CServerMgr@@QAEKPAVDStream@@PAD@Z": "0x26fcc",
+     "?AddSound@CServerMgr@@QAEDPAUPlaySoundInfo_t@@@Z": "0x27cff",
+     "?DoStartWorld@CServerMgr@@QAEKPADKM@Z": "0x27859",
+     "?Update@CServerMgr@@QAEHJM@Z": "0x26c3b"
     },
     "Client.exe": {
      "?sm_AllocateID@@YAKPAVCServerMgr@@PAPAVDLink@@G@Z": "0x55190",
@@ -1950,7 +2336,11 @@
      "?sm_StartCachingFiles@@YAKPAVCServerMgr@@H@Z": "0x57020",
      "?sm_EndCachingFiles@@YAKPAVCServerMgr@@@Z": "0x570b0",
      "?Init@CServerMgr@@QAEHXZ": "0x55330",
-     "?Term@CServerMgr@@QAEXXZ": "0x55790"
+     "?Term@CServerMgr@@QAEXXZ": "0x55790",
+     "?sm_LoadWorldProgress@@YAXXZ": "0x566f0",
+     "?DoStartWorld@CServerMgr@@QAEKPADKM@Z": "0x57250",
+     "?PreUpdateObjects@CServerMgr@@QAEXXZ": "0x55e40",
+     "?Update@CServerMgr@@QAEHJM@Z": "0x562c0"
     }
    },
    "not_linked": {
@@ -1974,7 +2364,13 @@
    },
    "seeded_includes": [
     "packet"
-   ]
+   ],
+   "ignore": {
+    "Server.dll": [
+     "?FindPointInTree@@YAPAUFastNode_t@@PAUNode_t@@PAV?$_CVector@M@@@Z",
+     "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"
+    ]
+   }
   },
   {
    "source": "C_Util.cpp",
@@ -2005,9 +2401,11 @@
    "seeded": "clientde_impl",
    "seeded_includes": [
     "managers",
-    "packet"
+    "packet",
+    "engine_avp2",
+    "lt1quat"
    ],
-   "original": "clientde_impl.cpp (Jupiter/AVP2 file name; atlas TU) -- Client.exe ~0x4c40..0xafa0 (slice: ci_Init 0x6e00 + 88 ClientDE functions)",
+   "original": "clientde_impl.cpp (Jupiter/AVP2 file name; Shogo Mac TU) -- Client.exe 0x49c0..0xaf94 (whole TU: link order client_filemgr.cpp < clientde_impl.cpp < clientde_impl_sys.cpp)",
    "modules": [
     "Client.exe"
    ],
@@ -2101,15 +2499,140 @@
      "?ci_GetLightRadius@@YAMPAVDObject@@@Z": "0xaab0",
      "?ci_SetLightRadius@@YAXPAVDObject@@M@Z": "0xaad0",
      "?ci_GetContainerCode@@YADPAVDObject@@PAG@Z": "0xab10",
-     "?ci_Parse@@YAHPADPAPAD01PAH@Z": "0xaf60"
+     "?ci_Parse@@YAHPADPAPAD01PAH@Z": "0xaf60",
+     "?CreateLTClientDE@@YAPAVClientDE@@PAVCClientMgr@@@Z": "0x4c40",
+     "?SetVelocity@Eng_CPhysicsLT@@UAEKPAVDObject@@PAV?$_CVector@M@@@Z": "0x4cd0",
+     "?SetAcceleration@Eng_CPhysicsLT@@UAEKPAVDObject@@PAV?$_CVector@M@@@Z": "0x4d40",
+     "?MoveObject@Eng_CPhysicsLT@@UAEKPAVDObject@@PAV?$_CVector@M@@K@Z": "0x4dc0",
+     "?UpdateMovement@Eng_CPhysicsLT@@UAEKPAVMoveInfo@@@Z": "0x4ed0",
+     "?SetObjectDims@Eng_CPhysicsLT@@UAEKPAVDObject@@PAV?$_CVector@M@@K@Z": "0x4f90",
+     "?GetWorldObject@Eng_CPhysicsLT@@UAEKPAPAVDObject@@@Z": "0x50f0",
+     "?GetGlobalForce@Eng_CPhysicsLT@@UAEKAAV?$_CVector@M@@@Z": "0x5110",
+     "?SetGlobalForce@Eng_CPhysicsLT@@UAEKAAV?$_CVector@M@@@Z": "0x5130",
+     "?MovePushObjects@Eng_CPhysicsLT@@UAEKPAVDObject@@AAV?$_CVector@M@@PAPAV2@K@Z": "0x51e0",
+     "?RotatePushObjects@Eng_CPhysicsLT@@UAEKPAVDObject@@AAUDRotation_t@@PAPAV2@K@Z": "0x52f0",
+     "?GetPolyTextureFlags@ClientCommonLT@@UAEKKPAK@Z": "0x5420",
+     "?GetPointStatus@ClientCommonLT@@UAEKPAV?$_CVector@M@@@Z": "0x5530",
+     "?GetPointShade@ClientCommonLT@@UAEKPAV?$_CVector@M@@0@Z": "0x5570",
+     "?w_DoLightLookup@@YAXPAULightTable_t@@PAV?$_CVector@M@@PAUDRGBColor@@@Z": "0x5650",
+     "??_GClientCommonLT@@UAEPAXI@Z": "0x5b50",
+     "??_GCommonLT@@UAEPAXI@Z": "0x5b50",
+     "?OpenFile@LTClientDE@@UAEKPADPAPAVDStream@@@Z": "0x5b70",
+     "?AddParticle@LTClientDE@@UAEPAUDEParticle_t@@PAVDObject@@PAV?$_CVector@M@@11M@Z": "0x5c40",
+     "?StartQuery@LTClientDE@@UAEKPAD@Z": "0x5da0",
+     "?UpdateQuery@LTClientDE@@UAEKXZ": "0x5e00",
+     "?GetQueryResults@LTClientDE@@UAEKAAPAVNetSession@@@Z": "0x5e50",
+     "?EndQuery@LTClientDE@@UAEKXZ": "0x5eb0",
+     "?GetSConValueFloat@LTClientDE@@UAEKPADAAM@Z": "0x5f00",
+     "?GetSConValueString@LTClientDE@@UAEKPAD0K@Z": "0x5fb0",
+     "?GetServerConVarValueFloat@LTClientDE@@UAEMPAD@Z": "0x6080",
+     "?GetServerConVarValueString@LTClientDE@@UAEPADPAD@Z": "0x60b0",
+     "?SendToServer@LTClientDE@@UAEKAAVLMessage@@EK@Z": "0x60e0",
+     "?ProcessAttachments@LTClientDE@@UAEKPAVDObject@@@Z": "0x62b0",
+     "?GetSpriteControl@LTClientDE@@UAEKPAVDObject@@AAPAVSpriteControl@@@Z": "0x6320",
+     "?GetPointStatus@LTClientDE@@UAEKPAV?$_CVector@M@@@Z": "0x6380",
+     "?GetPointShade@LTClientDE@@UAEKPAV?$_CVector@M@@0@Z": "0x63a0",
+     "?GetRotationVectors@LTClientDE@@UAEKPAUDRotation_t@@PAV?$_CVector@M@@11@Z": "0x63c0",
+     "?SetupEuler@LTClientDE@@UAEKPAUDRotation_t@@MMM@Z": "0x6440",
+     "?StartMessage@LTClientDE@@UAEPAVLMessage@@E@Z": "0x64b0",
+     "?EndMessage2@LTClientDE@@UAEKPAVLMessage@@K@Z": "0x64e0",
+     "?EndMessage@LTClientDE@@UAEKPAVLMessage@@@Z": "0x6550",
+     "?StartHMessageWrite@LTClientDE@@UAEPAVLMessage@@XZ": "0x6570",
+     "??_GLTClientDE@@UAEPAXI@Z": "0x6600",
+     "??_GClientDE@@MAEPAXI@Z": "0x6650",
+     "?ci_GetSurfaceBounds@@YADPAUSurfaceData_t@@PAV?$_CVector@M@@1@Z": "0x6670",
+     "?ci_SetPolyHideStatus@@YAKKD@Z": "0x67d0",
+     "?ci_GetPolyIndex@@YAKKPAK@Z": "0x68d0",
+     "?ci_GetPolyTextureFlags@@YAKKPAK@Z": "0x69f0",
+     "?ci_SetModelHook@@YAKP6AXPAUModelHookData_t@@PAX@Z1@Z": "0x6af0",
+     "?ci_InitNetworking@@YAKPADK@Z": "0x6b20",
+     "?ci_GetServiceList@@YAKAAPAVNetService@@@Z": "0x6b60",
+     "?ci_FreeServiceList@@YAKPAVNetService@@@Z": "0x6b80",
+     "?ci_SelectService@@YAKPAUHNETSERVICE_t@@@Z": "0x6bd0",
+     "?ci_GetSessionList@@YAKAAPAVNetSession@@PAD@Z": "0x6c20",
+     "?ci_FreeSessionList@@YAKPAVNetSession@@@Z": "0x6c40",
+     "?ci_GetTcpIpAddress@@YAKPADK@Z": "0x6c60",
+     "?ci_IsLobbyLaunched@@YAKPAD@Z": "0x6cc0",
+     "?ci_GetLobbyLaunchInfo@@YAKPADPAPAX@Z": "0x6d40",
+     "?ci_Term@@YAXXZ": "0xaf90",
+     "?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z": "0xafa0",
+     "?ci_FlipScreen@@YAKK@Z": "0x7690",
+     "?ci_ClearScreen@@YAKPAUDRect_t@@K@Z": "0x76f0",
+     "?ci_Start3D@@YAKXZ": "0x7800",
+     "?ci_RenderCamera@@YAKPAVDObject@@@Z": "0x7890",
+     "?ci_RenderObjects@@YAKPAVDObject@@PAPAV1@H@Z": "0x7970",
+     "?ci_StartOptimized2D@@YAKXZ": "0x7aa0",
+     "?ci_EndOptimized2D@@YAKXZ": "0x7b30",
+     "?ci_End3D@@YAKXZ": "0x7bc0",
+     "?ci_GetWorldInfoString@@YAKPAD0KPAK@Z": "0x7c70",
+     "?ci_CastRay@@YADPAVIntersectQuery@@PAUIntersectInfo_t@@@Z": "0x8ac0",
+     "?ci_FindObjectsInSphere@@YAKPAV?$_CVector@M@@MPAPAVDObject@@KPAK2@Z": "0x8b50",
+     "?ci_RegisterConsoleProgram@@YAKPADP6AXHPAPAD@Z@Z": "0x8db0",
+     "?ci_UnregisterConsoleProgram@@YAKPAD@Z": "0x8e20",
+     "?ci_SetGlobalPanTexture@@YAKKPAD@Z": "0x8ed0",
+     "?ci_SetGlobalPanInfo@@YAKKMMMM@Z": "0x8fa0",
+     "?ci_SetGlobalLightScale@@YAXPAV?$_CVector@M@@@Z": "0x93a0",
+     "?ci_OffsetGlobalLightScale@@YAXPAV?$_CVector@M@@@Z": "0x94c0",
+     "?ci_CreateObject@@YAPAVDObject@@PAUObjectCreateStruct_t@@@Z": "0x95f0",
+     "?ci_DeleteObject@@YAKPAVDObject@@@Z": "0x9650",
+     "?ci_GetAttachments@@YAKPAVDObject@@PAPAV1@KPAK2@Z": "0x96e0",
+     "?ci_GetObjectScale@@YAKPAVDObject@@PAV?$_CVector@M@@@Z": "0x97d0",
+     "?ci_SetObjectScale@@YAKPAVDObject@@PAV?$_CVector@M@@@Z": "0x9830",
+     "?ci_GetObjectColor@@YAXPAVDObject@@PAM111@Z": "0x9890",
+     "?ci_SetObjectColor@@YAXPAVDObject@@MMMM@Z": "0x9910",
+     "?ci_SetCameraFOV@@YAXPAVDObject@@MM@Z": "0x9fd0",
+     "?ci_SetupParticleSystem@@YAKPAVDObject@@PADMKM@Z": "0xa1b0",
+     "?ci_SetSoftwarePSColor@@YAKPAVDObject@@MMM@Z": "0xa270",
+     "?ci_AddParticles@@YAXPAVDObject@@KPAV?$_CVector@M@@11111MM@Z": "0xa300",
+     "?ci_GetParticles@@YADPAVDObject@@PAPAUDEParticle_t@@1@Z": "0xa350",
+     "?ci_GetParticlePos@@YAXPAVDObject@@PAUDEParticle_t@@PAV?$_CVector@M@@@Z": "0xa380",
+     "?ci_SetParticlePos@@YAXPAVDObject@@PAUDEParticle_t@@PAV?$_CVector@M@@@Z": "0xa3b0",
+     "?ci_RemoveParticle@@YAXPAVDObject@@PAUDEParticle_t@@@Z": "0xa490",
+     "?ci_OptimizeParticles@@YAKPAVDObject@@@Z": "0xa4e0",
+     "?ci_SetupPolyGrid@@YADPAVDObject@@KKD@Z": "0xa550",
+     "?ci_SetPolyGridTexture@@YAKPAVDObject@@PAD@Z": "0xa580",
+     "?ci_SetPolyGridEnvMap@@YAKPAVDObject@@PAD@Z": "0xa620",
+     "?ci_GetPolyGridTextureInfo@@YAKPAVDObject@@PAM111@Z": "0xa700",
+     "?ci_SetPolyGridTextureInfo@@YAKPAVDObject@@MMMM@Z": "0xa7e0",
+     "?ci_GetPolyGridInfo@@YAKPAVDObject@@PAPADPAK2PAPAUPGColor@@@Z": "0xa850",
+     "?ci_FitPolyGrid@@YAKPAVDObject@@PAV?$_CVector@M@@111@Z": "0xa8e0",
+     "?ci_GetPointContainers@@YAKPAV?$_CVector@M@@PAPAVDObject@@K@Z": "0xab40",
+     "?_RecurseAndFindContainers@@YAKPAUFastNode_t@@PAV?$_CVector@M@@PAPAVDObject@@K@Z": "0xab90",
+     "?ci_ClipSprite@@YAKPAVDObject@@K@Z": "0xadd0",
+     "?ci_SetModelAnimation@@YAXPAVDObject@@K@Z": "0xae00",
+     "?ci_GetModelAnimation@@YAKPAVDObject@@@Z": "0xae40",
+     "?ci_ResetModelAnimation@@YAKPAVDObject@@@Z": "0xae80",
+     "?ci_GetModelPlaybackState@@YAKPAVDObject@@@Z": "0xaee0",
+     "?ci_GetModelLooping@@YADPAVDObject@@@Z": "0xaf10",
+     "?ci_SetModelLooping@@YAXPAVDObject@@D@Z": "0xaf30",
+     "?ci_IntersectSegment@@YADPAVIntersectQuery@@PAUIntersectInfo_t@@@Z": "0x49c0",
+     "?ctik_ResetCounters@@YAXXZ": "0x4a00",
+     "?ctik_ShowTickStatus@@YAXXZ": "0x4a40",
+     "?ci_GetSound3DProviderLists@@YAKAAPAUSound3DProvider@@D@Z": "0x81c0",
+     "?ci_ReleaseSound3DProviderList@@YAXPAUSound3DProvider@@@Z": "0x8250",
+     "?ci_InitSound@@YAKPAUInitSoundInfo_t@@@Z": "0x8270",
+     "?ci_GetSoundVolume@@YAGXZ": "0x82c0",
+     "?ci_SetSoundVolume@@YAXG@Z": "0x82f0",
+     "?ci_SetReverbProperties@@YAKPAUReverbProperties@@@Z": "0x8320",
+     "?ci_GetReverbProperties@@YAKPAUReverbProperties@@@Z": "0x8370",
+     "?ci_PlaySound@@YAKPAUPlaySoundInfo_t@@@Z": "0x83c0",
+     "?ci_SetSoundPosition@@YAKPAUHSOUNDDE_t@@PAV?$_CVector@M@@@Z": "0x8410",
+     "?ci_GetSoundPosition@@YAKPAUHSOUNDDE_t@@PAV?$_CVector@M@@@Z": "0x84c0",
+     "?ci_PauseSounds@@YAXXZ": "0x8570",
+     "?ci_ResumeSounds@@YAXXZ": "0x8580",
+     "?ci_GetSoundDuration@@YAKPAUHSOUNDDE_t@@PAM@Z": "0x8590",
+     "?ci_IsDone@@YADPAUHSOUNDDE_t@@@Z": "0x8690",
+     "?ci_KillSound@@YAXPAUHSOUNDDE_t@@@Z": "0x86c0",
+     "?ci_SetListener@@YAXDPAV?$_CVector@M@@PAUDRotation_t@@@Z": "0x86f0",
+     "?ci_Get3DCameraPt@@YAKPAVDObject@@HHPAV?$_CVector@M@@@Z": "0x9ba0"
     }
    },
-   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.1; integrated 2026-10-06): base AVP2 src/client/clientde_impl.cpp (ci_Init slot order and the ClientDE function set/order). Client.exe 0x6e00 is ci_Init(ClientDE*) (196 slot stores, ends calling cis_Init 0xb7e0). LT1 deltas: DBOOL/DRESULT types, vsprintf, VEC_COPY/ROT_COPY component copies, ci_SetObjectPos checks m_pCurShell (2-arg slot), one resource module for FormatString, LT1 Smacker video glue, DECommandVar offsets 0x14/0x18; CClientMgr::AppInitMusic returns DBOOL (caller tests al). Layout additions in managers clientmgr_lt1.h / servermgr_lt1.h (CClientShell +0x28/+0x2c/+0x48/+0xa8, CClientMgr +0x124/+0x278/+0xd44/+0xd48/+0xff0/+0xffc/+0x1010/+0x1014/+0x1044, InputMgr table, DObject +0x70/+0x11c). Not yet reconstructed in the TU: sound slice, render/2D glue, particles, polygrid, model animation, Get3DCameraPt, queries. Integration: 89/89 EXACT; DebugOut (Shogo name, shared with serverde_impl.cpp; proposal: dsi_DebugOut); ci_Init stores ci_GetLightColor 0xaa50, which the atlas labels LIBCMT _strftime (engverify reports the label as overridden: the own body is verified there)."
+   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.1; integrated 2026-10-06): base AVP2 src/client/clientde_impl.cpp (ci_Init slot order and the ClientDE function set/order). Client.exe 0x6e00 is ci_Init(ClientDE*) (196 slot stores, ends calling cis_Init 0xb7e0). LT1 deltas: DBOOL/DRESULT types, vsprintf, VEC_COPY/ROT_COPY component copies, ci_SetObjectPos checks m_pCurShell (2-arg slot), one resource module for FormatString, LT1 Smacker video glue, DECommandVar offsets 0x14/0x18; CClientMgr::AppInitMusic returns DBOOL (caller tests al). Layout additions in managers clientmgr_lt1.h / servermgr_lt1.h (CClientShell +0x28/+0x2c/+0x48/+0xa8, CClientMgr +0x124/+0x278/+0xd44/+0xd48/+0xff0/+0xffc/+0x1010/+0x1014/+0x1044, InputMgr table, DObject +0x70/+0x11c). Not yet reconstructed in the TU: sound slice, render/2D glue, particles, polygrid, model animation, Get3DCameraPt, queries. Integration: 89/89 EXACT; DebugOut (Shogo name, shared with serverde_impl.cpp; proposal: dsi_DebugOut); ci_Init stores ci_GetLightColor 0xaa50, which the atlas labels LIBCMT _strftime (engverify reports the label as overridden: the own body is verified there). Wave 4 (cdi): the whole TU 0x49c0..0xaf94: ci_IntersectSegment + client tick counters (ctik_ResetCounters/ShowTickStatus, as AVP2's object starts), CreateLTClientDE, Eng_CPhysicsLT (vtable 0x7f3c0), ClientCommonLT : SharedCommonLT (vtable 0x7f410; SharedCommonLT::CreateMessage = 0x28070, another TU), LTClientDE (vtable 0x7f438, 0x3b0 bytes; ClientDE vtable 0x7f570, CommonLT vtable 0x7f548), w_DoLightLookup COMDAT (kept copy 0x5650; the same inline as serverde_impl.cpp), the ci_ functions before ci_Init (surface/poly, networking), renderer glue, GetWorldInfoString, sound (soundmgr.h of engine_avp2 + quat_lt1.h), cast/sphere/console, pans, light scale/objects, camera, particles/polygrids, containers, model animation, ci_Term (0xaf90). Residues: w_DoLightLookup (FP scheduling, as serverde_impl), StartHMessageWrite (inline CPacket::Init: image calls _DeleteAndDestroyArray/SetSize, as serverde_impl), ci_SetListener / ci_Get3DCameraPt (x87 scheduling inside the inlined quat_GetVectors), _RecurseAndFindContainers (x87 operand order in the distance test and the inlined MatVMul_H), ci_FitPolyGrid (TU-context: EXACT without the sound headers or with ~100 more macro definitions; not count-sensitive to declarations). Header changes: clientmgr_lt1.h (m_MotionInfo +0x8, m_MoveAbstract +0x4c, m_pWorldObject +0xd24, m_ModelHookFn/User +0x1034, GetPacket(); ShowDrawSurface() guarded), netmgr_lt1.h (GetDriver/GetSessionList/FreeSessionList guarded __CLIENTDE_IMPL_CPP__; IsLobbyLaunched returns BOOL), soundmgr.h (GetLastListenerPosition accessor)."
   },
   {
    "source": "ClientMgr.cpp",
    "seeded": "managers",
-   "original": "ClientMgr.cpp (slice)",
+   "original": "ClientMgr.cpp -- Client.exe 0xdf60..0x1037f (client only; link order C_Util.cpp .. ClientMgr.cpp < ClientShell.cpp)",
    "modules": [
     "Client.exe"
    ],
@@ -2130,14 +2653,112 @@
      "?UnbindClientShellWorlds@CClientMgr@@QAEXXZ": "0xec30",
      "?BindSharedTextures@CClientMgr@@QAEXXZ": "0xec40",
      "?UnbindSharedTextures@CClientMgr@@QAEXXZ": "0xec90",
-     "?SetupGlobals@CClientMgr@@QAEXXZ": "0xed20"
+     "?SetupGlobals@CClientMgr@@QAEXXZ": "0xed20",
+     "?_GetRModeFromConsoleVariables@@YAXPAURMode_t@@@Z": "0xdfd0",
+     "?MaybeDrawConsole@@YAXPAVCClientMgr@@@Z": "0xe090",
+     "?Init@CClientMgr@@QAEKPAPADKPAD@Z": "0xe0b0",
+     "?TermClientShellDE@CClientMgr@@QAEXXZ": "0xe3c0",
+     "?StartShell@CClientMgr@@QAEKPAVStartGameRequest@@@Z": "0xe4c0",
+     "?AppInitMusic@CClientMgr@@QAEKPAD@Z": "0xea90",
+     "?InitConsole@CClientMgr@@QAEXXZ": "0xecc0",
+     "?cm_HandleMaxFPS@@YAXK@Z": "0xed30",
+     "?Update@CClientMgr@@QAEKXZ": "0xee20",
+     "?ProcessAllInput@CClientMgr@@QAEXH@Z": "0xf0c0",
+     "?ClearInput@CClientMgr@@QAEKXZ": "0xf160",
+     "?ShowDrawSurface@CClientMgr@@QAEXH@Z": "0xf190",
+     "?PlaySoundA@CClientMgr@@QAEKPAUPlaySoundInfo_t@@PAUFileRef_t@@M@Z": "0xf1e0",
+     "?UpdateAllSounds@CClientMgr@@QAEXM@Z": "0xf2a0",
+     "?cm_MemoryCleanup@@YAXPAX@Z": "0x4480",
+     "?cm_Init@@YAPAVCClientMgr@@XZ": "0xf300",
+     "?SetForce@MotionInfo_t@@QAEXPAV?$_CVector@M@@@Z": "0xf620",
+     "??0SkyDef_t@@QAE@XZ": "0x3b960",
+     "??1CClientMgr@@QAE@XZ": "0xf6d0",
+     "?ClientStringWhine@@YAXPADPAX@Z": "0xf8a0",
+     "?FreeModelList@@YAXPAVDLink@@@Z": "0xf8c0",
+     "?FreeSpriteList@@YAXPAUDList_t@@@Z": "0xf8f0",
+     "?GetPacket@CClientMgr@@QAEPAVCPacket@@XZ": "0xf930",
+     "?SetupPacket@CClientMgr@@QAEXPAVCPacket@@@Z": "0xf980",
+     "?cm_OnEnterServer@@YAXPAVCClientMgr@@@Z": "0xf990",
+     "?cm_OnExitServer@@YAXPAVCClientMgr@@PAVCClientShell@@@Z": "0xf9f0",
+     "?cm_RunCommandLine@@YAXPAVCClientMgr@@K@Z": "0xfa40",
+     "?cm_RunAutoConfig@@YAXPAVCClientMgr@@PADK@Z": "0xfab0",
+     "?cm_SaveAutoConfig@@YAXPAVCClientMgr@@PAD@Z": "0xfae0",
+     "?cm_StartRenderFromGlobals@@YAKPAVCClientMgr@@@Z": "0xfb10",
+     "?cm_Render@@YAHPAVCClientMgr@@PAUCameraInstance_t@@HPAPAVDObject@@H@Z": "0xfb40",
+     "?cm_RebindTextures@@YAXPAVCClientMgr@@@Z": "0xfe90",
+     "?cm_AddObjectToClientWorld@@YAKPAVCClientMgr@@GPAUInternalObjectSetup_t@@PAPAVDObject@@HH@Z": "0xfeb0",
+     "?cm_RemoveObjectFromClientWorld@@YAKPAVCClientMgr@@PAVDObject@@@Z": "0x10050",
+     "?cm_RemoveObjectsInList@@YAXPAVCClientMgr@@PAUDList_t@@H@Z": "0x100e0",
+     "?cm_TermSpriteSurfaces@@YAXPAVCClientMgr@@@Z": "0x10130",
+     "?ModelInheritDestroy@@YAKPAUNexus_t@@PAVLeech@@HPAX@Z": "0x10160",
+     "?cm_Ping@@YAXPAVCClientMgr@@@Z": "0x20b40",
+     "?cm_SetMasterPalette@@YAXPAVCClientMgr@@PAD@Z": "0x101c0"
     }
    },
    "not_linked": {},
-   "notes": "Adopted from the managers seed pass (docs/seed_pass/managers.md; plan build/seedpass/managers/manifest.json). Slice of the original file.",
+   "notes": "Adopted from the managers seed pass (base AVP2 src/client/clientmgr.cpp); completed in wave 4 (cm): the whole TU Client.exe 0xdf60..0x1037f (Mac Shogo ClientMgr.cpp order; SetForce COMDAT 0xf620 after cm_Init; the CMoArray<BYTE>::Insert copy kept at 0x102c0 is this TU (first user StartShell; located EXACT, claimed by s_client.cpp in the manifest)). TU-context guards __CLIENTSHELL_METHODS__ / __CLIENTMGR_IMPL__ / __CLIENTSHELL_WORLD__ (clientmgr_lt1.h / servermgr_lt1.h / netmgr_lt1.h; method declarations and the typed member objects). Folded empty bodies: cm_MemoryCleanup (0x4480), cm_Ping (0x20b40); SkyDef_t implicit ctor folded at 0x3b960. AppInitMusic returns DRESULT (32-bit returns; clientde_impl ci_InitMusic truncates to DBOOL). Residue: cm_Init (45 bytes: Pentium scheduling of the dm_AddCleanupHandler argument pushes and of the inlined strcpy setup; not declaration-count sensitive 0..128; statement orders and inline forms tried).",
    "seeded_includes": [
-    "packet"
+    "packet",
+    "clientde_impl"
    ]
+  },
+  {
+   "source": "ClientShell.cpp",
+   "seeded": "engine_avp2",
+   "seeded_includes": [
+    "managers",
+    "packet"
+   ],
+   "original": "ClientShell.cpp (Mac Shogo traceback TU name; link order ClientMgr.cpp < ClientShell.cpp) -- Client.exe 0x10380..0x1198f (client only)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "??0CClientShell@@QAE@XZ": "0x10380",
+     "??_GCClientShell@@UAEPAXI@Z": "0x10440",
+     "??1CClientShell@@UAE@XZ": "0x10460",
+     "??_GCNetHandler@@UAEPAXI@Z": "0x10480",
+     "?Init@CClientShell@@QAEHPAVCClientMgr@@@Z": "0x104a0",
+     "?Term@CClientShell@@QAEXXZ": "0x104e0",
+     "?StartupClient@CClientShell@@QAEKPAVCBaseDriver@@@Z": "0x10620",
+     "?StartupLocal@CClientShell@@QAEKPAVStartGameRequest@@HPAVCBaseDriver@@@Z": "0x10630",
+     "?CreateServerMgr@CClientShell@@QAEKXZ": "0x10780",
+     "??_GCServerMgr@@UAEPAXI@Z": "0x108e0",
+     "?Update@CClientShell@@QAEKXZ": "0x109b0",
+     "?cs_UpdateSurfaceEffects@@YAXPAVCClientShell@@@Z": "0x10c10",
+     "?SendCommandToServer@CClientShell@@QAEXPAD@Z": "0x10c90",
+     "?SendPacketToServer@CClientShell@@QAEXPAVCPacket@@@Z": "0x10cf0",
+     "?RemoveAllObjects@CClientShell@@QAEXXZ": "0x10d10",
+     "?_CShellLoadWorldPing@@YAXPAX@Z": "0x10d40",
+     "?cs_MaybeSetMasterPalette@@YAXPAVCClientShell@@PAUMainWorld_t@@@Z": "0x10d50",
+     "?DoLoadWorld@CClientShell@@QAEKPAVCPacket@@H@Z": "0x10db0",
+     "?SetPolyTexturePointers@@YAXPAVCClientMgr@@PAUMainWorld_t@@@Z": "0x11250",
+     "?SetWorldBspTexturePointers@@YAXPAVCClientMgr@@PAUWorldBsp_t@@@Z": "0x11290",
+     "?AddAllObjectsToBSP@@YAXPAVCClientShell@@PAUDList_t@@@Z": "0x113c0",
+     "?cs_UnloadWorld@@YAXPAVCClientShell@@@Z": "0x11430",
+     "?NotifyWorldClosing@CClientShell@@QAEXXZ": "0x11450",
+     "?CloseWorlds@CClientShell@@QAEXXZ": "0x11480",
+     "?RemoveAllObjectsFromBSP@@YAXPAVCClientShell@@PAUDList_t@@@Z": "0x11570",
+     "?BindWorlds@CClientShell@@QAEHXZ": "0x115a0",
+     "?UnbindWorlds@CClientShell@@QAEXXZ": "0x11620",
+     "?clienthack_PreLoadWorld@@YAXPAD@Z": "0x11670",
+     "?clienthack_UnloadWorld@@YAXXZ": "0x116a0",
+     "?clienthack_GetEffects@@YAPAXXZ": "0x116d0",
+     "?clienthack_InheritModel@@YAXPAUModel_t@@@Z": "0x116e0",
+     "?clienthack_Ping@@YAXH@Z": "0x117c0",
+     "?clienthack_TouchClientModels@@YAXXZ": "0x117e0",
+     "?GetClientFileIDInfo@CClientShell@@QAEPAUFileIDInfo_t@@G@Z": "0x11830",
+     "?Init@?$CMoArray@UDRecord_t@@VDefaultCache@@@@QAEHKG@Z": "0x11900"
+    }
+   },
+   "ignore": {
+    "Client.exe": [
+     "??_H@YGXPAXIHP6EX0@Z@Z",
+     "?SetForce@MotionInfo_t@@QAEXPAV?$_CVector@M@@@Z"
+    ]
+   },
+   "notes": "Wave 4 (cm): new TU, base AVP2 src/client/clientshell.cpp back-evolved to LT1; Mac Shogo ClientShell.cpp names/order (static SetWorldBspTexturePointers .. cs_UpdateSurfaceEffects first, emitted after their first users). All 35 functions of 0x10380..0x1198f EXACT incl. the inline CServerMgr ctor/dtor (CreateServerMgr, ??_GCServerMgr 0x108e0), ??_GCClientShell/??1/??_GCNetHandler and the CMoArray<DRecord>::Init COMDAT 0x11900. Inline budget: MotionInfo ctor with VEC_SET and CNetMgr::GetAppGuid() inline (CreateServerMgr). TU-context guards __CLIENTSHELL_METHODS__ / __CLIENTSHELL_WORLD__ (method declarations; WorldBsp/MainWorld/Model/WorldData client view). clienthack_PreLoadWorld keeps the ServerMgr.cpp name (Mac Shogo symbol confirms it)."
   },
   {
    "source": "clientde_impl_sys.cpp",
@@ -2163,6 +2784,49 @@
     }
    },
    "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.2; integrated 2026-10-06): base AVP2 src/client/sys/win/winclientde_impl.cpp; LT1 prologue (32-entry 5->8 bit colour table), no CreateSurfaceFromString/alpha slots, CisSurface 0x28 bytes. Globals defined in the TU: g_ColorScale5To8 0x8f700, g_SurfaceBank 0x8f790, g_ScreenSurface 0x8f7b0, g_MaskLookup 0x8f7d8. struct_bank.h from build/src/b2_21/Misc."
+  },
+  {
+   "source": "MoveObject.cpp",
+   "seeded": "engine_avp2",
+   "seeded_includes": [
+    "managers",
+    "packet",
+    "lt1quat"
+   ],
+   "original": "C:\\proj\\DE\\Shared\\MoveObject.cpp (Shogo 2.2 beta debug server.dll ASSERT path) -- Server.dll 0x15b03..0x18505",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Server.dll": {
+     "_$E2": "0x15b03",
+     "?Norm@?$_CVector@M@@QAEXM@Z": "0x184d3"
+    },
+    "Client.exe": {
+     "_$E2": "0x39790",
+     "??0CollideInfo@@QAE@XZ": "0x3b960",
+     "?Norm@?$_CVector@M@@QAEXM@Z": "0x3e730"
+    }
+   },
+   "ignore": {
+    "Server.dll": [
+     "?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@M@@@Z",
+     "?MatMul@@YAXPAUDMatrix@@00@Z",
+     "?MatVMul_H@@YAMPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+     "?quat_ConvertToMatrix@@YAXPAMQAY03M@Z",
+     "?Mag@?$_CVector@M@@QBEMXZ"
+    ],
+    "Client.exe": [
+     "?MatMul@@YAXPAUDMatrix@@00@Z"
+    ]
+   },
+   "not_linked": {
+    "Server.dll": [
+     "??_H@YGXPAXIHP6EX0@Z@Z"
+    ]
+   },
+   "notes": "engine_avp2 seeded unit (base AVP2-Reconstructed src/shared/moveobject.cpp, back-evolved to LT1 with the Shogo 2.2 beta debug server.dll as statement-order guide). Server.dll 0x15b03..0x18505: all functions EXACT except CollideAgainstObjects (radius: VC5 emits fmul -0.5/fsubr where the image has fmul 0.5/fadd; isolated tests always negate x+y*c, form not found), GrowDim (two spill slots swapped: fDiff/&vNewPos[nDim] in the dead pState/nDim argument slots; not declaration-count sensitive; Client.exe GrowDim EXACT) and the Norm COMDAT 0x184d3 (x-term operand order, TU context: impl_common.h fixes it but breaks ChangeObjectDimensions Dot order). Header COMDAT copies MatVMul_InPlace_H/MatMul/MatVMul_H/quat_ConvertToMatrix IGNORED (kept copies are other TUs). Client.exe: MoveObject, CollideAgainstObjects, DoSolidWMCollision, CheckIntersectOnMovement, RotateWorldModel, MaybeCollideWorldModel differ in /O2 x87 scheduling / stack temps of inlined code (SetObjectBoundingBox, quat_ConvertToMatrix, MatVMul_H, IsWorldModel) - TU context. physics_lt.h include is a TU-context hypothesis (OURS)."
   },
   {
    "source": "NetMgr.cpp",
@@ -2208,7 +2872,29 @@
      "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ": "0x1a06b",
      "?AddTail@?$CGLinkedList@PAUCQueuedPacket@@@@QAEPAVCGLLNode@@PAUCQueuedPacket@@@Z": "0x1a10d",
      "?RemoveAt@?$CGLinkedList@PAUCQueuedPacket@@@@QAEXPAVCGLLNode@@@Z": "0x2b719",
-     "?AddHead@?$CGLinkedList@PAUCQueuedPacket@@@@QAEPAVCGLLNode@@PAUCQueuedPacket@@@Z": "0x1a28d"
+     "?AddHead@?$CGLinkedList@PAUCQueuedPacket@@@@QAEPAVCGLLNode@@PAUCQueuedPacket@@@Z": "0x1a28d",
+     "_$E2": "0x18506",
+     "_$E1": "0x1850b",
+     "??0?$CMoArray@PAVCBaseConn@@VDefaultCache@@@@QAE@XZ": "0x1a0d1",
+     "??0?$CMoArray@PAVCBaseDriver@@VDefaultCache@@@@QAE@XZ": "0x1a0ef",
+     "?Init@?$CMoArray@PAVCBaseConn@@VDefaultCache@@@@QAEHKG@Z": "0xa6b4",
+     "?Init@?$CMoArray@PAVCBaseDriver@@VDefaultCache@@@@QAEHKG@Z": "0xa6b4",
+     "?GDeleteAndRemoveElementsOB@@YAXAAV?$CGLinkedList@PAULatentPacket@@@@AAV?$ObjectBank@ULatentPacket@@VNullCS@@@@@Z": "0x1a223",
+     "?NewConnectionNotify@CNetMgr@@QAEHPAVCBaseConn@@@Z": "0x1921e",
+     "?DisconnectNotify@CNetMgr@@QAEXPAVCBaseConn@@@Z": "0x192de",
+     "?ResendConnQueues@CNetMgr@@QAEXPAVCBaseConn@@@Z": "0x190b0",
+     "?GetFreeQueuedPacket@CNetMgr@@QAEPAUCQueuedPacket@@K@Z": "0x19eaa",
+     "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z": "0x19f74",
+     "?AddToGroup@CNetMgr@@QAEXPAVCPacket@@0@Z": "0x19fb0",
+     "?AddToGroup2@CNetMgr@@QAEXPAVCPacket@@PAXH@Z": "0x19fc8",
+     "?SendPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@K@Z": "0x18ed1",
+     "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z": "0x190f5",
+     "?GetPacket@CNetMgr@@QAEHPAVCPacket@@@Z": "0x18f37",
+     "?Update@CNetMgr@@QAEXPADMH@Z": "0x18941",
+     "?BuildAckPacket@CNetMgr@@QAEXPAVCBaseConn@@PAVCPacket@@@Z": "0x18c8a",
+     "?ReallySendPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@@Z": "0x1933f",
+     "?HandleReceivedPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@H@Z": "0x196c6",
+     "?CheckUnguaranteedInternal@CNetMgr@@QAEHPAVCBaseConn@@PAVCPacket@@@Z": "0x1995a"
     },
     "Client.exe": {
      "??1CNetMgr@@QAE@XZ": "0x3ebe0",
@@ -2238,14 +2924,34 @@
      "?FindFrameInList@CNetMgr@@QAEPAUCQueuedPacket@@AAV?$CGLinkedList@PAUCQueuedPacket@@@@K@Z": "0x411b0",
      "?DeletePacketList@CNetMgr@@QAEXAAV?$CGLinkedList@PAUCQueuedPacket@@@@@Z": "0x412b0",
      "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ": "0x416a0",
-     "?CheckGuaranteedInternal@CNetMgr@@QAEHPAVCBaseConn@@PAVCPacket@@@Z": "0x40fe0"
+     "?CheckGuaranteedInternal@CNetMgr@@QAEHPAVCBaseConn@@PAVCPacket@@@Z": "0x40fe0",
+     "_$E2": "0x3e8e0",
+     "_$E1": "0x3e8f0"
     }
    },
    "not_linked": {},
    "notes": "Adopted from the managers seed pass (docs/seed_pass/managers.md; plan build/seedpass/managers/manifest.json). Slice of the original file.",
    "seeded_includes": [
     "packet"
-   ]
+   ],
+   "ignore": {
+    "Server.dll": [
+     "?AddRef@RefObj@@UAEXXZ",
+     "??_GRefObj@@UAEPAXI@Z",
+     "?Release@RefObj@@UAEXXZ",
+     "?ShutdownRefObj@RefObj@@UAEXXZ",
+     "?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z",
+     "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z",
+     "?Init@?$CMoArray@EVDefaultCache@@@@QAEHKG@Z",
+     "??0?$CMoArray@EVDefaultCache@@@@QAE@XZ"
+    ],
+    "Client.exe": [
+     "?AddRef@RefObj@@UAEXXZ",
+     "??_GRefObj@@UAEPAXI@Z",
+     "?Release@RefObj@@UAEXXZ",
+     "?ShutdownRefObj@RefObj@@UAEXXZ"
+    ]
+   }
   },
   {
    "source": "SoundTrack.cpp",
@@ -2712,6 +3418,25 @@
     ]
    },
    "notes": "New seeded unit (base AVP2-Reconstructed src/kernel/sys/win/streamsim.cpp). Release()s folded with RefObj::ShutdownRefObj (0x2956c); SSMemStream::ErrorStatus with BaseFileStream::ErrorStatus (0x2953f); SSMemStream::GetLen with RezFileStream::GetPos (0x5a78). streamsim_OpenMemStream not linked in Server.dll."
+  },
+  {
+   "source": "text_mgr.cpp",
+   "seeded": "engine_avp2",
+   "original": "text_mgr.cpp (AVP2 / Jupiter file name; Client.exe link order visit_pvs.cpp < text_mgr.cpp < timemgr.cpp) -- Client.exe 0x67090..0x67b72 (client only)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?tmgr_Init@@YAXPAVClientDE@@@Z": "0x670d0",
+     "_$E4": "0x67090",
+     "_$E1": "0x670a0",
+     "_$E3": "0x670b0",
+     "_$E2": "0x670c0",
+     "?tmgr_DeleteFont@@YAXPAUHDEFONT_t@@@Z": "0x67240",
+     "?tmgr_DrawTextToSurface@@YAXPAVCisSurface@@PAUDRect_t@@1KK@Z": "0x67630"
+    }
+   }
   },
   {
    "source": "S_Net.cpp",
@@ -3372,6 +4097,48 @@
      "DE_SERVER_COMPILE"
     ]
    }
+  },
+  {
+   "source": "shellnet.cpp",
+   "seeded": "engine_avp2",
+   "seeded_includes": [
+    "managers",
+    "packet"
+   ],
+   "original": "shellnet.cpp (Jupiter / AVP2 file name; link order shellbind.cpp < shellnet.cpp < slmessagehelper.cpp) -- Client.exe 0x590a0..0x5ce4f (client only)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?HandleUnknownPacket@CClientShell@@UAEXPAVCPacket@@QAEG@Z": "0x59100",
+     "?OnLoadWorldPacket@@YAKPAVCClientShell@@PAVCPacket@@@Z": "0x59300",
+     "?OnPacketGroupPacket@@YAKPAVCClientShell@@PAVCPacket@@@Z": "0x59440",
+     "?OnUpdatePacket@@YAKPAVCClientShell@@PAVCPacket@@@Z": "0x59620",
+     "?UnpackObjectChange@@YAKPAVCClientShell@@GPAVDObject@@PAVCPacket@@@Z": "0x59a40",
+     "?ReadNewObjectInfo@@YAKPAVCPacket@@PAUInternalObjectSetup_t@@0@Z": "0x5a560",
+     "?ReadPlaySound@@YAKPAVCClientShell@@PAVCPacket@@@Z": "0x5a900",
+     "?ReadNewSoundInfo@@YAKPAVCClientShell@@PAVCPacket@@PAUPlaySoundInfo_t@@PAUFileRef_t@@PAM@Z": "0x5ae20",
+     "?OnUpdatePacket_C@@YAKPAVCClientShell@@PAVCPacket@@@Z": "0x5b370",
+     "?OnUnguaranteedUpdatePacket@@YAKPAVCClientShell@@PAVCPacket@@@Z": "0x5b410",
+     "?OnUnguaranteedUpdatePacket_C@@YAKPAVCClientShell@@PAVCPacket@@@Z": "0x5b6e0",
+     "?OnPortalFlagsPacket@@YAKPAVCClientShell@@PAVCPacket@@@Z": "0x5bcb0",
+     "?OnFogLightPacket@@YAKPAVCClientShell@@PAVCPacket@@@Z": "0x5be40",
+     "?RelightWorldPoints@@YAXPAUWorldBsp_t@@PAUFogTable_t@@@Z": "0x5c0d0",
+     "?OnPreloadListPacket@@YAKPAVCClientShell@@PAVCPacket@@@Z": "0x5c360",
+     "?SwitchModelAnim@@YAKPAVCClientShell@@PAUModelInstance_t@@KKHH@Z": "0x5a320",
+     "??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z": "0x5cd70",
+     "?ReadType@CPacket@@QAEMM@Z": "0x5cda0"
+    }
+   },
+   "ignore": {
+    "Client.exe": [
+     "?WriteType@CPacket@@QAEXE@Z",
+     "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z",
+     "??0ObjectCreateStruct_t@@QAE@XZ"
+    ]
+   },
+   "notes": "Wave 4 (sn): CClientShell's network side, base AVP2 src/client/shellnet.cpp back-evolved to LT1; names from the Mac Shogo client symbols (function order = Mac order). Client.exe 35 of 38 TU functions EXACT (+ header COMDAT copies SetSize, _InitArray, ReadType<BYTE/WORD/DWORD>, ~SmartPointer located at their kept copies). Inline budget: handlers read through the LT1 CPacket accessors ReadByte/ReadWord/ReadDWord/ReadFloat/WriteByte (Shogo Linux symbols; packet.h under __PACKET_ACCESSORS__), packet.h ReadType/WriteType keep the debug-build ASSERT as an expression (GoodLinkList.h's empty release ASSERT), CClientMgr::SetupError and CClientShell::GetWorld are inline. Residues: OnLoadWorldPacket 1 byte ([base+index] order in the inlined WriteType, TU context), OnFogLightPacket (loop counter x not kept in ebx), RelightWorldPoints (inlined w_DoFogLookup x87 scheduling / frame)."
   },
   {
    "source": "recon/engine/DE/MiniServ/slmessagehelper.cpp",

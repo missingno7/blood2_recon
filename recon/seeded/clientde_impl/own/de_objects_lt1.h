@@ -5,6 +5,8 @@
 // accessors (ClientDE functions of clientde_impl.cpp, cited per member). DObject (servermgr_lt1.h) is
 // 0x128 bytes; the subclass members follow it directly (the camera rect at +0x128 confirms the size).
 // Original file: de_objects.h (later-generation name; LT1 location unknown).
+// Wave 4 (clientde_impl.cpp 0x4c40..0x6e00, 0xa1b0..0xaf30): PSParticle_t / ParticleSystem_t / PolyGrid_t (Shogo
+// Mac type names; AVP2 members), SpriteObject (name ours), ContainerObject's world data / back transform.
 
 #ifndef __DE_OBJECTS_LT1_H__
 #define __DE_OBJECTS_LT1_H__
@@ -28,11 +30,69 @@ public:
     float       m_LightRadius;      // +0x128 [ci_GetLightRadius/SetLightRadius]
 };
 
+struct CIWorldData;                 // OURS: clientde_impl.cpp's view of WorldData_t (original, transformed BSP)
+
 class ContainerObject : public DObject // name ours (AVP2 ContainerInstance; released AppHeaders tag)
 {
 public:
-    BYTE        m_Unk_128[0x1ac - 0x128];   // (AVP2: WorldModelInstance members)
+    struct CIWorldData *m_pWorldData;   // +0x128 [_RecurseAndFindContainers] (A WorldModelInstance; view in clientde_impl.cpp)
+    BYTE        m_Unk_12C[0x16c - 0x12c];
+    DMatrix     m_BackTransform;    // +0x16c world -> container space [_RecurseAndFindContainers] (A)
     WORD        m_ContainerCode;    // +0x1ac [ci_GetContainerCode]
+};
+
+// A particle (Mac Shogo PSParticle_t; AVP2 PSParticle): the released DEParticle (velocity, color, next)
+// followed by the engine's members. Offsets [LTClientDE::AddParticle].
+typedef struct PSParticle_t : public DEParticle
+{
+    DVector     m_Pos;              // +0x1c
+    float       m_Lifetime;         // +0x28
+    struct PSParticle_t *m_pPrev;   // +0x2c
+} PSParticle;
+
+typedef struct ParticleSystem_t : public DObject  // (S) ParticleSystem_t; AVP2 LTParticleSystem
+{
+    PSParticle  m_ParticleHead;     // +0x128 list head [LTClientDE::AddParticle, ci_GetParticles]
+    StructBank  *m_pParticleBank;   // +0x158 [LTClientDE::AddParticle: sb_Allocate; ci_RemoveParticle]
+    BYTE        m_Unk_15C[0x160 - 0x15c];
+    DBYTE       m_SoftwareR;        // +0x160 [ci_SetSoftwarePSColor] (A)
+    DBYTE       m_SoftwareG;        // +0x161 (A)
+    DBYTE       m_SoftwareB;        // +0x162 (A)
+    BYTE        m_Unk_163[0x19c - 0x163];
+    DDWORD      m_nParticles;       // +0x19c (A)
+    DDWORD      m_nChangedParticles;    // +0x1a0 (A)
+    DVector     m_MinPos;           // +0x1a4 (A)
+    DVector     m_MaxPos;           // +0x1b0 (A)
+    float       m_GravityAccel;     // +0x1bc [ci_SetupParticleSystem] (A)
+    float       m_ParticleRadius;   // +0x1c0 (A)
+    DDWORD      m_PSFlags;          // +0x1c4 PS_ flags (name ours; AVP2 m_Unknown260)
+} ParticleSystem;
+
+struct Sprite_t;                    // (S) sprite.h types (LoadSprite, spr_InitTracker)
+struct SpriteTracker_t;
+
+typedef struct PolyGrid_t : public DObject     // (S) PolyGrid_t; AVP2 LTPolyGrid
+{
+    char        *m_Data;            // +0x128 [ci_GetPolyGridInfo] (A)
+    BYTE        m_Unk_12C[4];
+    struct Sprite_t *m_pSprite;     // +0x130 [ci_SetPolyGridTexture] (A)
+    BYTE        m_SpriteTracker[0x148 - 0x134];  // +0x134 SpriteTracker (A)
+    SharedTexture *m_pEnvMap;       // +0x148 [ci_SetPolyGridEnvMap] (A)
+    float       m_xPan;             // +0x14c [ci_Get/SetPolyGridTextureInfo] (A)
+    float       m_yPan;             // +0x150 (A)
+    float       m_xScale;           // +0x154 (A)
+    float       m_yScale;           // +0x158 (A)
+    BYTE        m_Unk_15C[0x170 - 0x15c];
+    DDWORD      m_Width;            // +0x170 [ci_GetPolyGridInfo, ci_FitPolyGrid] (A)
+    DDWORD      m_Height;           // +0x174 (A)
+    PGColor     m_ColorTable[256];  // +0x178 (A)
+} PolyGrid;
+
+class SpriteObject : public DObject    // name ours (A SpriteInstance; that tag is servermgr_lt1.h's server view)
+{
+public:
+    BYTE        m_Unk_128[0x140 - 0x128];
+    DDWORD      m_SCImpl;           // +0x140 the embedded SpriteControl implementation (A m_SCImpl) [LTClientDE::GetSpriteControl]
 };
 
 #endif  // __DE_OBJECTS_LT1_H__

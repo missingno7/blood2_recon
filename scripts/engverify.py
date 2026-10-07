@@ -149,7 +149,9 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
                     checks.append((name, None, 'unsupported reloc type %#x' % typ)); continue
                 if name.startswith('__imp_'):
                     want = name[len('__imp_'):].lstrip('_').split('@')[0]
-                    ok = iat.get(tgt) == want
+                    # imports by decorated name (e.g. Client.exe's mss32 imports '_AIL_lock@0'): the IAT
+                    # holds the full decorated name, which must then equal ours exactly
+                    ok = iat.get(tgt) in (want, name[len('__imp_'):])
                     checks.append((name, tgt, 'import ok' if ok else 'import mismatch: %s' % iat.get(tgt)))
                 elif name.startswith('??_C@') or name.startswith('$SG'):
                     sec = sym['section'] - 1

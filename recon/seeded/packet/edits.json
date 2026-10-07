@@ -368,28 +368,28 @@
 [
 "text",
 [
-"// packet.h -- engine network packet (LithTech 1.0 / Blood II 2.1 engine).\r\n",
-"//\r\n",
-"// SEED-PASS CANDIDATE HEADER (Blood II reconstruction, packet strand) -- NOT original Monolith source.\r\n",
-"// Original: C:\\proj\\DE\\NewNet\\Packet.h (referenced as \\Proj\\De\\NewNet\\Packet.h / packet.h by the Shogo 2.2\r\n",
-"//   debug server.dll, Jan 1999, whose ASSERTs at lines 148 and 166 read\r\n",
-"//   \"( m_ReadWritePos + sizeof( T )) <= m_wMaxPacketLen\" -> original member names m_ReadWritePos, m_wMaxPacketLen).\r\n",
-"// Seed: AVP2-Reconstructed include/packet.h (community byte-matching reconstruction of LithTech 2.2 \"Talon\"\r\n",
-"//   lithtech.exe), back-evolved to the LT1 form shown by Blood II 2.1 Server.dll / Client.exe:\r\n",
-"//   - layout identical to Talon at every offset Blood II code touches: vtable 0x00, m_RefCount 0x04,\r\n",
-"//     embedded LMessage implementation 0x08 (its vtable at 0x08, m_pPacket at 0x10), m_DataLen 0x34,\r\n",
-"//     m_wMaxPacketLen 0x36, m_ReadWritePos 0x38, 0x3a (=1 in ctor/Init), m_ErrorFlags 0x40, m_FreeLink 0x44\r\n",
-"//     (released StdLith CMLLNode), m_Data 0x50 (CMoArray<DBYTE>), sizeof 0x5c (operator new(0x5c) in packet_Get);\r\n",
-"//   - base class RefObj (refobj.h; vtable 0 deleting dtor, 1 AddRef, 2 Release -> slot 3, 3 ShutdownRefObj);\r\n",
-"//   - LT1 names from the unstripped Shogo Linux server.dll (GCC 2.95.2): RefObj, SmartPointer<CPacket>, LMessageImpl,\r\n",
-"//     CPacket::ShutdownRefObj / Append / WriteRaw (out of line) / ReadType<T>(T) / Init(unsigned short, unsigned short),\r\n",
-"//     packet_Init / packet_Term / packet_Get();\r\n",
-"//   - MAX_PACKET_LEN = 1024 (ctor 0x1a156 and packet_Get pass 0x400, 0x400; Talon: 1100);\r\n",
-"//   - GENERATE_ERROR(1, CPacket::WriteType/ReadType, LT_ERROR, \"ERROR: Packet write/read overrun!\");\r\n",
-"//   - LT1 has no WriteType->WriteTypeImpl double wrapper (not needed by any verified copy).\r\n",
-"// Ours / unknown: names of 0x3a, 0x3c, the LMessage implementation's class and fields beyond m_pPacket, the\r\n",
-"//   order of declarations, the line layout (the debug build puts WriteType's ASSERT at line 148).\r\n",
-"\r\n"
+"// packet.h -- engine network packet (LithTech 1.0 / Blood II 2.1 engine).\n",
+"//\n",
+"// SEED-PASS CANDIDATE HEADER (Blood II reconstruction, packet strand) -- NOT original Monolith source.\n",
+"// Original: C:\\proj\\DE\\NewNet\\Packet.h (referenced as \\Proj\\De\\NewNet\\Packet.h / packet.h by the Shogo 2.2\n",
+"//   debug server.dll, Jan 1999, whose ASSERTs at lines 148 and 166 read\n",
+"//   \"( m_ReadWritePos + sizeof( T )) <= m_wMaxPacketLen\" -> original member names m_ReadWritePos, m_wMaxPacketLen).\n",
+"// Seed: AVP2-Reconstructed include/packet.h (community byte-matching reconstruction of LithTech 2.2 \"Talon\"\n",
+"//   lithtech.exe), back-evolved to the LT1 form shown by Blood II 2.1 Server.dll / Client.exe:\n",
+"//   - layout identical to Talon at every offset Blood II code touches: vtable 0x00, m_RefCount 0x04,\n",
+"//     embedded LMessage implementation 0x08 (its vtable at 0x08, m_pPacket at 0x10), m_DataLen 0x34,\n",
+"//     m_wMaxPacketLen 0x36, m_ReadWritePos 0x38, 0x3a (=1 in ctor/Init), m_ErrorFlags 0x40, m_FreeLink 0x44\n",
+"//     (released StdLith CMLLNode), m_Data 0x50 (CMoArray<DBYTE>), sizeof 0x5c (operator new(0x5c) in packet_Get);\n",
+"//   - base class RefObj (refobj.h; vtable 0 deleting dtor, 1 AddRef, 2 Release -> slot 3, 3 ShutdownRefObj);\n",
+"//   - LT1 names from the unstripped Shogo Linux server.dll (GCC 2.95.2): RefObj, SmartPointer<CPacket>, LMessageImpl,\n",
+"//     CPacket::ShutdownRefObj / Append / WriteRaw (out of line) / ReadType<T>(T) / Init(unsigned short, unsigned short),\n",
+"//     packet_Init / packet_Term / packet_Get();\n",
+"//   - MAX_PACKET_LEN = 1024 (ctor 0x1a156 and packet_Get pass 0x400, 0x400; Talon: 1100);\n",
+"//   - GENERATE_ERROR(1, CPacket::WriteType/ReadType, LT_ERROR, \"ERROR: Packet write/read overrun!\");\n",
+"//   - LT1 has no WriteType->WriteTypeImpl double wrapper (not needed by any verified copy).\n",
+"// Ours / unknown: names of 0x3a, 0x3c, the LMessage implementation's class and fields beyond m_pPacket, the\n",
+"//   order of declarations, the line layout (the debug build puts WriteType's ASSERT at line 148).\n",
+"\n"
 ]
 ],
 [
@@ -405,10 +405,10 @@
 [
 "text",
 [
-"#include \"lmessage.h\"           // released AppHeaders: LMessage interface (DRESULT, DVector, DRotation, HSTRING, HOBJECT)\r\n",
-"#include \"Dynarray.h\"           // StdLith CMoArray -- the SHIPPING revision (recon/patches/b2_21 0001+0002)\r\n",
-"#include \"MultiLinkList.h\"      // StdLith CMLLNode / CMultiLinkList\r\n",
-"#include \"refobj.h\"             // RefObj, SmartPointer (LT1 names)\r\n"
+"#include \"lmessage.h\"           // released AppHeaders: LMessage interface (DRESULT, DVector, DRotation, HSTRING, HOBJECT)\n",
+"#include \"Dynarray.h\"           // StdLith CMoArray -- the SHIPPING revision (recon/patches/b2_21 0001+0002)\n",
+"#include \"MultiLinkList.h\"      // StdLith CMLLNode / CMultiLinkList\n",
+"#include \"refobj.h\"             // RefObj, SmartPointer (LT1 names)\n"
 ]
 ],
 [
@@ -419,16 +419,16 @@
 [
 "text",
 [
-"#ifndef GENERATE_ERROR          // normally from recon/engine bdefs.h (identical expansion)\r\n",
-"#define GENERATE_ERROR(debugLevel, fnName, err, msg) \\\r\n",
-"{ \\\r\n",
-"    dsi_OnReturnError(err);\\\r\n",
-"    if (g_DebugLevel >= debugLevel)\\\r\n",
-"    {\\\r\n",
-"        dsi_PrintToConsole(g_ReturnErrString, #fnName, #err, msg); \\\r\n",
-"    }\\\r\n",
-"}\r\n",
-"#endif\r\n"
+"#ifndef GENERATE_ERROR          // normally from recon/engine bdefs.h (identical expansion)\n",
+"#define GENERATE_ERROR(debugLevel, fnName, err, msg) \\\n",
+"{ \\\n",
+"    dsi_OnReturnError(err);\\\n",
+"    if (g_DebugLevel >= debugLevel)\\\n",
+"    {\\\n",
+"        dsi_PrintToConsole(g_ReturnErrString, #fnName, #err, msg); \\\n",
+"    }\\\n",
+"}\n",
+"#endif\n"
 ]
 ],
 [
@@ -439,9 +439,9 @@
 [
 "text",
 [
-"#define MAX_PACKET_LEN          1024\r\n",
-"\r\n",
-"// CPacket::m_ErrorFlags (bit values verified; names from Talon)\r\n"
+"#define MAX_PACKET_LEN          1024\n",
+"\n",
+"// CPacket::m_ErrorFlags (bit values verified; names from Talon)\n"
 ]
 ],
 [
@@ -457,9 +457,9 @@
 [
 "text",
 [
-"// The LMessage implementation embedded in every packet (vtable Server.dll 0x426a0; methods elsewhere).\r\n",
-"// Class and field names are Talon's (hypotheses); only m_pPacket (+0x08 here, packet +0x10) is verified.\r\n",
-"class LMessageImpl : public LMessage\r\n"
+"// The LMessage implementation embedded in every packet (vtable Server.dll 0x426a0; methods elsewhere).\n",
+"// Class and field names are Talon's (hypotheses); only m_pPacket (+0x08 here, packet +0x10) is verified.\n",
+"class LMessageImpl : public LMessage\n"
 ]
 ],
 [
@@ -470,39 +470,39 @@
 [
 "text",
 [
-"    virtual DRESULT     Release();\r\n",
-"    virtual DRESULT     ReadByteFL(DBYTE &val);\r\n",
-"    virtual DRESULT     ReadWordFL(D_WORD &val);\r\n",
-"    virtual DRESULT     ReadDWordFL(DDWORD &val);\r\n",
-"    virtual DRESULT     ReadFloatFL(float &val);\r\n",
-"    virtual DRESULT     ReadStringFL(char *pData, DDWORD maxBytes);\r\n",
-"    virtual DRESULT     ReadHStringFL(HSTRING &hString);\r\n",
-"    virtual DRESULT     ReadRawFL(void *pData, DDWORD len);\r\n",
-"    virtual DRESULT     ReadVectorFL(DVector &vec);\r\n",
-"    virtual DRESULT     ReadCompVectorFL(DVector &vec);\r\n",
-"    virtual DRESULT     ReadCompPosFL(DVector &vec);\r\n",
-"    virtual DRESULT     ReadRotationFL(DRotation &rot);\r\n",
-"    virtual DRESULT     ReadCompRotationFL(DRotation &rot);\r\n",
-"    virtual DRESULT     ReadMessageFL(LMessage* &pMsg);\r\n",
-"    virtual DRESULT     ReadObjectFL(HOBJECT &hObj);\r\n",
-"    virtual DRESULT     WriteByte(DBYTE val);\r\n",
-"    virtual DRESULT     WriteWord(D_WORD val);\r\n",
-"    virtual DRESULT     WriteDWord(DDWORD val);\r\n",
-"    virtual DRESULT     WriteFloat(float val);\r\n",
-"    virtual DRESULT     WriteString(char *pData);\r\n",
-"    virtual DRESULT     WriteVector(DVector &vec);\r\n",
-"    virtual DRESULT     WriteCompVector(DVector &vec);\r\n",
-"    virtual DRESULT     WriteCompPos(DVector &vec);\r\n",
-"    virtual DRESULT     WriteRotation(DRotation &rot);\r\n",
-"    virtual DRESULT     WriteCompRotation(DRotation &rot);\r\n",
-"    virtual DRESULT     WriteRaw(void *pData, DDWORD len);\r\n",
-"    virtual DRESULT     WriteMessage(LMessage &msg);\r\n",
-"    virtual DRESULT     WriteHString(HSTRING hString);\r\n",
-"    virtual DRESULT     WriteHStringFormatted(int messageCode, ...);\r\n",
-"    virtual DRESULT     WriteHStringArgList(int messageCode, va_list *pList);\r\n",
-"    virtual DRESULT     WriteObject(HOBJECT hObj);\r\n",
-"    virtual DRESULT     ResetPos();\r\n",
-"    virtual DRESULT     GetStatus(DDWORD &flags);\r\n"
+"    virtual DRESULT     Release();\n",
+"    virtual DRESULT     ReadByteFL(DBYTE &val);\n",
+"    virtual DRESULT     ReadWordFL(D_WORD &val);\n",
+"    virtual DRESULT     ReadDWordFL(DDWORD &val);\n",
+"    virtual DRESULT     ReadFloatFL(float &val);\n",
+"    virtual DRESULT     ReadStringFL(char *pData, DDWORD maxBytes);\n",
+"    virtual DRESULT     ReadHStringFL(HSTRING &hString);\n",
+"    virtual DRESULT     ReadRawFL(void *pData, DDWORD len);\n",
+"    virtual DRESULT     ReadVectorFL(DVector &vec);\n",
+"    virtual DRESULT     ReadCompVectorFL(DVector &vec);\n",
+"    virtual DRESULT     ReadCompPosFL(DVector &vec);\n",
+"    virtual DRESULT     ReadRotationFL(DRotation &rot);\n",
+"    virtual DRESULT     ReadCompRotationFL(DRotation &rot);\n",
+"    virtual DRESULT     ReadMessageFL(LMessage* &pMsg);\n",
+"    virtual DRESULT     ReadObjectFL(HOBJECT &hObj);\n",
+"    virtual DRESULT     WriteByte(DBYTE val);\n",
+"    virtual DRESULT     WriteWord(D_WORD val);\n",
+"    virtual DRESULT     WriteDWord(DDWORD val);\n",
+"    virtual DRESULT     WriteFloat(float val);\n",
+"    virtual DRESULT     WriteString(char *pData);\n",
+"    virtual DRESULT     WriteVector(DVector &vec);\n",
+"    virtual DRESULT     WriteCompVector(DVector &vec);\n",
+"    virtual DRESULT     WriteCompPos(DVector &vec);\n",
+"    virtual DRESULT     WriteRotation(DRotation &rot);\n",
+"    virtual DRESULT     WriteCompRotation(DRotation &rot);\n",
+"    virtual DRESULT     WriteRaw(void *pData, DDWORD len);\n",
+"    virtual DRESULT     WriteMessage(LMessage &msg);\n",
+"    virtual DRESULT     WriteHString(HSTRING hString);\n",
+"    virtual DRESULT     WriteHStringFormatted(int messageCode, ...);\n",
+"    virtual DRESULT     WriteHStringArgList(int messageCode, va_list *pList);\n",
+"    virtual DRESULT     WriteObject(HOBJECT hObj);\n",
+"    virtual DRESULT     ResetPos();\n",
+"    virtual DRESULT     GetStatus(DDWORD &flags);\n"
 ]
 ],
 [
@@ -513,9 +513,9 @@
 [
 "text",
 [
-"#ifdef __LMESSAGE_IMPL__    // lmessage.cpp only: not seen by the other TUs (their declaration context stays as it was)\r\n",
-"    char*               ReadStringPointer();    // Server.dll 0x12a5b (non-virtual; CSBase::ReadFromMessageString) OURS name\r\n",
-"#endif\r\n"
+"#ifdef __LMESSAGE_IMPL__    // lmessage.cpp only: not seen by the other TUs (their declaration context stays as it was)\n",
+"    char*               ReadStringPointer();    // Server.dll 0x12a5b (non-virtual; CSBase::ReadFromMessageString) OURS name\n",
+"#endif\n"
 ]
 ],
 [
@@ -526,9 +526,9 @@
 [
 "text",
 [
-"    DDWORD      m_Unknown04;        // +0x04\r\n",
-"    CPacket     *m_pPacket;         // +0x08 (verified: CPacket::Init stores this at packet +0x10)\r\n",
-"    DDWORD      m_Unknown0C[8];     // +0x0c..+0x2b (Talon: message type, client, sender, object, id, position)\r\n"
+"    DDWORD      m_Unknown04;        // +0x04\n",
+"    CPacket     *m_pPacket;         // +0x08 (verified: CPacket::Init stores this at packet +0x10)\n",
+"    DDWORD      m_Unknown0C[8];     // +0x0c..+0x2b (Talon: message type, client, sender, object, id, position)\n"
 ]
 ],
 [
@@ -539,8 +539,8 @@
 [
 "text",
 [
-"// vtable Server.dll 0x42690\r\n",
-"class CPacket : public RefObj\r\n"
+"// vtable Server.dll 0x42690\n",
+"class CPacket : public RefObj\n"
 ]
 ],
 [
@@ -551,7 +551,7 @@
 [
 "text",
 [
-"        m_ErrorFlags = 0;\r\n"
+"        m_ErrorFlags = 0;\n"
 ]
 ],
 [
@@ -567,7 +567,7 @@
 [
 "text",
 [
-"    virtual void    ShutdownRefObj();   // returns the packet to the free list (Packet.cpp); Talon: Free\r\n"
+"    virtual void    ShutdownRefObj();   // returns the packet to the free list (Packet.cpp); Talon: Free\n"
 ]
 ],
 [
@@ -578,7 +578,7 @@
 [
 "text",
 [
-"    void    Init(D_WORD maxSize, D_WORD cacheSize);\r\n"
+"    void    Init(D_WORD maxSize, D_WORD cacheSize);\n"
 ]
 ],
 [
@@ -589,7 +589,7 @@
 [
 "text",
 [
-"    BOOL    Append(CPacket &packet);    // LT1 name (Shogo Linux); Talon: WritePacket. Returns int (Client.exe: eax)\r\n"
+"    BOOL    Append(CPacket &packet);    // LT1 name (Shogo Linux); Talon: WritePacket. Returns int (Client.exe: eax)\n"
 ]
 ],
 [
@@ -600,7 +600,7 @@
 [
 "text",
 [
-"    void    ReadRaw(void *pData, D_WORD len);\r\n"
+"    void    ReadRaw(void *pData, D_WORD len);\n"
 ]
 ],
 [
@@ -611,7 +611,7 @@
 [
 "text",
 [
-"    void    WriteRaw(void *pData, D_WORD len);  // out of line in LT1 (Shogo Linux symbol); Talon: WriteData\r\n"
+"    void    WriteRaw(void *pData, D_WORD len);  // out of line in LT1 (Shogo Linux symbol); Talon: WriteData\n"
 ]
 ],
 [
@@ -622,30 +622,56 @@
 [
 "text",
 [
-"    // Inline helpers. Names: Shogo Linux symbols (GCC -O0 keeps them out of line); existence in LT1:\r\n",
-"    // the Shogo 2.2 debug server.dll (Jan 1999, -Od) has out-of-line copies of SetPacketID, ResetWrite,\r\n",
-"    // NumBytesWritten, NumBytesAvailableToWrite -> NumBytesToWrite, GetPacketID and NumBytesToRead\r\n",
-"    // (0x1d5d0..0x1d7e0, its older packet layout). Bodies: Blood II code / Linux bodies.\r\n",
-"    void    SetPacketID(DBYTE id) { m_Data[0] = id; }\r\n",
-"    DBYTE   GetPacketID()       { return m_Data[0] & 0x3f; }\r\n",
-"    void    ResetWrite()        { m_ReadWritePos = 1; m_DataLen = 1; }\r\n",
-"    int     NumBytesWritten()   { return m_DataLen - 1; }\r\n",
-"    int     NumBytesToRead()    { return m_DataLen - m_ReadWritePos; }   // Server.dll S_Net.cpp handlers\r\n",
-"    // Clamped in 2.1 (Client.exe Append 0x42950; the Jan 1999 debug copy has no clamp).\r\n",
-"    int     NumBytesToWrite()\r\n",
-"    {\r\n",
-"        int nBytes;\r\n",
-"\r\n",
-"        nBytes = m_wMaxPacketLen - m_ReadWritePos;\r\n",
-"        nBytes -= 7;\r\n",
-"        if(nBytes < 0)\r\n",
-"            nBytes = 0;\r\n",
-"\r\n",
-"        return nBytes;\r\n",
-"    }\r\n",
-"    // Not inlined by Server.dll /O1: the out-of-line copy is 0xb204 (emitted by an earlier TU).\r\n",
-"    int     NumBytesAvailableToWrite() { return NumBytesToWrite(); }\r\n",
-"    DBYTE*  GetData()           { return m_Data.GetArray(); }\r\n"
+"    // Inline helpers. Names: Shogo Linux symbols (GCC -O0 keeps them out of line); existence in LT1:\n",
+"    // the Shogo 2.2 debug server.dll (Jan 1999, -Od) has out-of-line copies of SetPacketID, ResetWrite,\n",
+"    // NumBytesWritten, NumBytesAvailableToWrite -> NumBytesToWrite, GetPacketID and NumBytesToRead\n",
+"    // (0x1d5d0..0x1d7e0, its older packet layout). Bodies: Blood II code / Linux bodies.\n",
+"    void    SetPacketID(DBYTE id) { m_Data[0] = id; }\n",
+"    DBYTE   GetPacketID()       { return m_Data[0] & 0x3f; }\n",
+"    void    ResetWrite()        { m_ReadWritePos = 1; m_DataLen = 1; }\n",
+"    int     NumBytesWritten()   { return m_DataLen - 1; }\n",
+"    int     NumBytesToRead()    { return m_DataLen - m_ReadWritePos; }   // Server.dll S_Net.cpp handlers\n",
+"    // Clamped in 2.1 (Client.exe Append 0x42950; the Jan 1999 debug copy has no clamp).\n",
+"    int     NumBytesToWrite()\n",
+"    {\n",
+"        int nBytes;\n",
+"\n",
+"        nBytes = m_wMaxPacketLen - m_ReadWritePos;\n",
+"        nBytes -= 7;\n",
+"        if(nBytes < 0)\n",
+"            nBytes = 0;\n",
+"\n",
+"        return nBytes;\n",
+"    }\n",
+"    // Not inlined by Server.dll /O1: the out-of-line copy is 0xb204 (emitted by an earlier TU).\n",
+"    int     NumBytesAvailableToWrite() { return NumBytesToWrite(); }\n",
+"    DBYTE*  GetData()           { return m_Data.GetArray(); }\n",
+"    // LT1 inline accessors (names: Shogo Linux CPacket::GetFlags / SetFlags / SetExtraHeaderBytes /\n",
+"    // GetLMessage, which its unoptimized build calls from sm_SaveObjectData, sm_RestoreNextObject,\n",
+"    // OnMessagePacket, MaybeResetRead, the LTServerDE Start*Message functions, ...). Their use in\n",
+"    // game_serialize.cpp is [STRICT]: Client.exe's /O2 inline decisions there (CMoArray<BYTE>::_InitArray and\n",
+"    // ::Init kept out of line) need these inline expansions.\n",
+"    // OURS: TU-context guard -- declared for every TU they change the declaration context of TUs verified\n",
+"    // without them (Client CMoArray<BYTE>::Insert, Server OnSoundUpdatePacket, si_AnyPointsOnFront/Backside,\n",
+"    // NumBytesToWrite); only game_serialize.cpp defines __GAME_SERIALIZE__.\n",
+"#ifdef __GAME_SERIALIZE__\n",
+"    DDWORD  GetFlags()          { return m_ErrorFlags; }\n",
+"    void    SetFlags(DDWORD flags) { m_ErrorFlags = flags; }\n",
+"    void    SetExtraHeaderBytes(D_WORD n) { m_Unknown3A = n; }\n",
+"    LMessage* GetLMessage()     { return &m_Message; }\n",
+"#endif\n",
+"\n",
+"#ifdef __PACKET_ACCESSORS__     // OURS: TU-context guard (shellnet.cpp only). The typed accessors are LT1 CPacket\n",
+"                                //   members (Shogo Linux symbols CPacket::ReadByte() .. WriteFloat(float)), one-line\n",
+"                                //   inlines over ReadType / WriteType; declaring them for every TU moves the\n",
+"                                //   declaration-count windows of S_Net.cpp, serverde_impl.cpp, SMoveAbstract.cpp,\n",
+"                                //   lmessage.cpp, ... (recon/engine/LOG.md), so only shellnet.cpp sees them.\n",
+"    DBYTE   ReadByte()              {return ReadType((DBYTE)0);}\n",
+"    D_WORD  ReadWord()              {return ReadType((D_WORD)0);}\n",
+"    DDWORD  ReadDWord()             {return ReadType((DDWORD)0);}\n",
+"    float   ReadFloat()             {return ReadType((float)0);}\n",
+"    void    WriteByte(DBYTE val)    {WriteType(val);}\n",
+"#endif\n"
 ]
 ],
 [
@@ -656,7 +682,7 @@
 [
 "text",
 [
-"    void    WriteType(T val)\r\n"
+"    void    WriteType(T val)\n"
 ]
 ],
 [
@@ -667,7 +693,9 @@
 [
 "text",
 [
-"        if(m_ReadWritePos + sizeof(T) < m_wMaxPacketLen)\r\n"
+"        ASSERT(( m_ReadWritePos + sizeof( T )) <= m_wMaxPacketLen);   // Shogo 2.2 debug build: packet.h line 148\n",
+"\n",
+"        if(m_ReadWritePos + sizeof(T) < m_wMaxPacketLen)\n"
 ]
 ],
 [
@@ -678,8 +706,8 @@
 [
 "text",
 [
-"            *((T*)&m_Data[m_ReadWritePos]) = val;\r\n",
-"            m_ReadWritePos += sizeof(T);\r\n"
+"            *((T*)&m_Data[m_ReadWritePos]) = val;\n",
+"            m_ReadWritePos += sizeof(T);\n"
 ]
 ],
 [
@@ -690,7 +718,7 @@
 [
 "text",
 [
-"    T       ReadType(T dummy)       // by value in LT1 (Shogo Linux: CPacket::ReadType<unsigned char>(unsigned char))\r\n"
+"    T       ReadType(T dummy)       // by value in LT1 (Shogo Linux: CPacket::ReadType<unsigned char>(unsigned char))\n"
 ]
 ],
 [
@@ -701,7 +729,9 @@
 [
 "text",
 [
-"        if(m_ReadWritePos + sizeof(T) < m_Data.GetSize() && m_ReadWritePos + sizeof(T) <= m_DataLen)\r\n"
+"        ASSERT(( m_ReadWritePos + sizeof( T )) <= m_wMaxPacketLen);   // Shogo 2.2 debug build: packet.h line 166\n",
+"\n",
+"        if(m_ReadWritePos + sizeof(T) < m_Data.GetSize() && m_ReadWritePos + sizeof(T) <= m_DataLen)\n"
 ]
 ],
 [
@@ -712,8 +742,8 @@
 [
 "text",
 [
-"            val = *((T*)&m_Data[m_ReadWritePos]);\r\n",
-"            m_ReadWritePos += sizeof(T);\r\n"
+"            val = *((T*)&m_Data[m_ReadWritePos]);\n",
+"            m_ReadWritePos += sizeof(T);\n"
 ]
 ],
 [
@@ -724,12 +754,12 @@
 [
 "text",
 [
-"    // Removes a value from the end of the written data (LT1 name: Shogo Linux CPacket::PopType<unsigned char>;\r\n",
-"    // Server.dll 0x1ec44, out of line, used by OnMessagePacket for the message ID).\r\n",
-"\ttemplate<class T>\r\n",
-"    T       PopType(T dummy)\r\n",
-"\t{\r\n",
-"\t\tT val;\r\n"
+"    // Removes a value from the end of the written data (LT1 name: Shogo Linux CPacket::PopType<unsigned char>;\n",
+"    // Server.dll 0x1ec44, out of line, used by OnMessagePacket for the message ID).\n",
+"\ttemplate<class T>\n",
+"    T       PopType(T dummy)\n",
+"\t{\n",
+"\t\tT val;\n"
 ]
 ],
 [
@@ -740,7 +770,7 @@
 [
 "text",
 [
-"        if((DDWORD)(m_DataLen - m_ReadWritePos) >= sizeof(T))\r\n"
+"        if((DDWORD)(m_DataLen - m_ReadWritePos) >= sizeof(T))\n"
 ]
 ],
 [
@@ -751,9 +781,9 @@
 [
 "text",
 [
-"            val = *((T*)&m_Data.GetArray()[m_DataLen - sizeof(T)]);\r\n",
-"            m_DataLen -= sizeof(T);\r\n",
-"\t\t\treturn val;\r\n"
+"            val = *((T*)&m_Data.GetArray()[m_DataLen - sizeof(T)]);\n",
+"            m_DataLen -= sizeof(T);\n",
+"\t\t\treturn val;\n"
 ]
 ],
 [
@@ -764,8 +794,8 @@
 [
 "text",
 [
-"\t\treturn 0;\r\n",
-"\t}\r\n"
+"\t\treturn 0;\n",
+"\t}\n"
 ]
 ],
 [
@@ -776,12 +806,12 @@
 [
 "text",
 [
-"    D_WORD          m_DataLen;          // 0x34 bytes written (byte 0 is the packet ID)\r\n",
-"    D_WORD          m_wMaxPacketLen;    // 0x36 (original name: debug ASSERT)\r\n",
-"    D_WORD          m_ReadWritePos;     // 0x38 (original name: debug ASSERT)\r\n",
-"    D_WORD          m_Unknown3A;        // 0x3a\r\n",
-"    void            *m_pSender;         // 0x3c (Talon: CBaseConn*)\r\n",
-"    DDWORD          m_ErrorFlags;       // 0x40\r\n"
+"    D_WORD          m_DataLen;          // 0x34 bytes written (byte 0 is the packet ID)\n",
+"    D_WORD          m_wMaxPacketLen;    // 0x36 (original name: debug ASSERT)\n",
+"    D_WORD          m_ReadWritePos;     // 0x38 (original name: debug ASSERT)\n",
+"    D_WORD          m_Unknown3A;        // 0x3a\n",
+"    void            *m_pSender;         // 0x3c (Talon: CBaseConn*)\n",
+"    DDWORD          m_ErrorFlags;       // 0x40\n"
 ]
 ],
 [
@@ -792,7 +822,7 @@
 [
 "text",
 [
-"    CMoArray<DBYTE> m_Data;             // 0x50\r\n"
+"    CMoArray<DBYTE> m_Data;             // 0x50\n"
 ]
 ],
 [
@@ -803,7 +833,7 @@
 [
 "text",
 [
-"inline void CPacket::Init(D_WORD maxSize, D_WORD cacheSize)\r\n"
+"inline void CPacket::Init(D_WORD maxSize, D_WORD cacheSize)\n"
 ]
 ],
 [
@@ -814,8 +844,8 @@
 [
 "text",
 [
-"    m_wMaxPacketLen = maxSize;\r\n",
-"    m_ReadWritePos = 1;\r\n"
+"    m_wMaxPacketLen = maxSize;\n",
+"    m_ReadWritePos = 1;\n"
 ]
 ],
 [
@@ -831,7 +861,7 @@
 [
 "text",
 [
-"SmartPointer<CPacket>  packet_Get();\r\n"
+"SmartPointer<CPacket>  packet_Get();\n"
 ]
 ],
 [

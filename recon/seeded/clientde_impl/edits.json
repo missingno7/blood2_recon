@@ -3,44 +3,54 @@
 [
 "text",
 [
-"// clientde_impl.cpp -- the ClientDE function table implementation (slice: music), Blood II 2.1 Client.exe.\n",
-"//\n",
-"// RECONSTRUCTED SOURCE -- Blood II reconstruction project, lineage-mining pass; NOT original source.\n",
-"// Original file name: clientde_impl.cpp (Jupiter / AVP2 file name; atlas TU attribution). Slice\n",
-"//   Client.exe 0x7df0..0x81b7 (music functions), original function order.\n",
-"// Seeds: AVP2-Reconstructed src/client/clientde_impl.cpp (LT2.2 Talon, byte-matched; the LT1 function\n",
-"//   set incl. SetMusicDirectory/InitInstruments/PlayMotif/StopMotif, same order); Jupiter\n",
-"//   runtime/client/src/clientde_impl.cpp (same bodies; compiles to identical code for 10 of them).\n",
-"// Back-evolution: LT1 types (DBOOL/DDWORD/char*), SMusicMgr from the LT1 driver interface\n",
-"//   (musicmgr.h, recovered from ima.dll), GetMusicMgr() of ClientMgr.cpp.\n",
-"// Ours: comments.\n",
-"\n",
-"#include \"clientmgr_lt1.h\"\n"
+"// clientde_impl.cpp -- the client's ClientDE implementation (LTClientDE and its CommonLT / CPhysicsLT helpers,\r\n",
+"// the ci_ function table, the client tick counters), Blood II 2.1 Client.exe.\r\n",
+"//\r\n",
+"// RECONSTRUCTED SOURCE -- Blood II reconstruction project (lineage-mining pass + wave 4); NOT original source.\r\n",
+"// Original file name: clientde_impl.cpp (Jupiter / AVP2 file name; Shogo Mac traceback TU). Extent: Client.exe\r\n",
+"//   0x49c0..0xaf94 (link order client_filemgr.cpp (cf_CopyFile ends 0x49b7) < clientde_impl.cpp <\r\n",
+"//   clientde_impl_sys.cpp); original function order (the image order; as AVP2: classes, the ci_ functions\r\n",
+"//   defined before ci_Init, ci_Init, the rest). ci_IntersectSegment and the ctik_ tick functions (Jupiter:\r\n",
+"//   client_ticks.cpp) are the first functions of the object, as in AVP2's clientde_impl.obj.\r\n",
+"// Seeds: AVP2-Reconstructed src/client/clientde_impl.cpp (LT2.2 Talon, byte-matched; class layout, the ci_\r\n",
+"//   function set/order and most bodies) and src/sound/soundmgr.cpp (the LT1 sound ci_ bodies: AVP2's CSoundMgr\r\n",
+"//   ILTSoundMgr methods); Jupiter runtime/client/src/clientde_impl.cpp and client_ticks.cpp (names).\r\n",
+"// Names: Shogo Mac (PEF) / Linux (ELF) symbols: LTClientDE, ClientCommonLT : SharedCommonLT, Eng_CPhysicsLT,\r\n",
+"//   CreateLTClientDE, ps_AddParticle, _RecurseAndFindContainers, ci_Term, cf_OpenFile, cm_Render,\r\n",
+"//   w_GetInfoString, LoadSprite, spr_InitTracker, pg_Init, ps_SetTexture/AddParticles/OptimizeParticles,\r\n",
+"//   trk_*, cm_UpdateModelDims, CSoundMgr::GetLastListenerPosition; the ClientDE / CommonLT / PhysicsLT\r\n",
+"//   members: the released AppHeaders; RETURN_ERROR names: the strings in the image (the original's copy-paste\r\n",
+"//   names are kept, e.g. SPhysicsLT::SetObjectDims, ClientDE::OpenFile in ClientCommonLT::GetPointShade).\r\n",
+"// Back-evolution: LT1 types (DBOOL/DDWORD/char*), SMusicMgr from the LT1 driver interface (musicmgr.h,\r\n",
+"//   recovered from ima.dll), GetMusicMgr() of ClientMgr.cpp; LT1 C function table + C++ LTClientDE; BSP\r\n",
+"//   (FastNode) walks instead of the world tree; one skin per object; Smacker video glue.\r\n",
+"// Ours: comments, the CI* world views, the g_Render member globals' names, g_Ticks_Lighting.\r\n",
+"\r\n",
+"#define __CLIENTDE_IMPL_CPP__\t\t// OURS: TU-context guard (netmgr_lt1.h CNetMgr / clientmgr_lt1.h CClientMgr members only this TU calls)\r\n",
+"#include \"clientmgr_lt1.h\"\r\n",
+"#include \"musicmgr.h\"\r\n",
+"#include \"soundmgr.h\"\r\n",
+"#include \"quat_lt1.h\"\r\n",
+"#include \"cpp_client_de.h\"\r\n",
+"#include \"concommand.h\"\r\n",
+"#include \"stringmgr.h\"\r\n",
+"#include \"physics_lt.h\"\r\n",
+"#include \"moveobject.h\"\r\n",
+"#include \"struct_bank.h\"\r\n",
+"#include \"de_objects_lt1.h\"\r\n",
+"#include <stdio.h>\r\n",
+"#include <stdarg.h>\r\n"
 ]
 ],
 [
 "copy",
-33,
-34
+7,
+8
 ],
 [
 "text",
 [
-"#include \"cpp_client_de.h\"\n",
-"#include \"concommand.h\"\n"
-]
-],
-[
-"copy",
-37,
-38
-],
-[
-"text",
-[
-"#include \"de_objects_lt1.h\"\n",
-"#include <stdio.h>\n",
-"#include <stdarg.h>\n"
+"#include <math.h>\r\n"
 ]
 ],
 [
@@ -51,7 +61,7 @@
 [
 "text",
 [
-"class CMusicMgr : public SMusicMgr {};      // GetMusicMgr() (ClientMgr.cpp) returns the embedded driver struct\n"
+"class CMusicMgr : public SMusicMgr {};      // GetMusicMgr() (ClientMgr.cpp) returns the embedded driver struct\r\n"
 ]
 ],
 [
@@ -62,49 +72,55 @@
 [
 "text",
 [
-"#define MUSIC_IMMEDIATE\t\t\t0\n"
+"#define MUSIC_IMMEDIATE\t\t\t0\r\n"
 ]
 ],
 [
 "copy",
-92,
-94
+56,
+57
+],
+[
+"copy",
+67,
+68
 ],
 [
 "text",
 [
-"extern ConsoleState g_ClientConsoleState;    // Client.exe 0x8fff8 (J,A) name\n",
-"FileEntry*\tcf_GetFileList(ClientFileMgr_t *pMgr, char *pDirName);\t// Client.exe 0x4620 (A,S) name\n",
-"BOOL\tvid_StartVideo(char *pFilename, DDWORD flags);\t\t// Client.exe 0x1d5f0 (name ours; Smacker glue)\n",
-"void\tvid_StopVideo();\t\t\t\t\t\t\t\t\t// Client.exe 0x1d910 (name ours)\n",
-"BOOL\tvid_IsVideoPlaying();\t\t\t\t\t\t\t\t// Client.exe 0x1d960 (name ours)\n",
-"void\tvid_UpdateVideo();\t\t\t\t\t\t\t\t\t// Client.exe 0x1d970 (name ours)\n",
-"DRESULT\tcm_AddSurfaceEffect(CClientMgr *pClientMgr, SurfaceEffectDesc *pDesc);\t// Client.exe 0x1d20 (A) name (C_Util.cpp)\n",
-"void\tcon_PrintString(DDWORD color, int filterLevel, char *pMsg);\t\t// Client.exe 0x16bb0 (A) name\n",
-"void\tc_CommandHandler(char *pCommand);\t\t\t\t\t\t\t\t// Client.exe 0x17c90 (A) name\n",
-"#define CONRGB(r, g, b)\t\t(((r)<<16) | ((g)<<8) | (b))\t\t// (A) form; value 0xffffff verified\n",
-"#define MAX_CLIENT_COMMANDS\t255\t\t\t\t\t\t\t\t// (A) name; value verified (cmp 0xff)\n",
-"DRESULT\tcm_MoveObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DBOOL bForce);\t// Client.exe 0x26b0 (A,S) name\n",
-"DRESULT\tcm_RotateObject(CClientMgr *pClientMgr, DObject *pObj, DRotation *pNewRot);\t\t\t// Client.exe 0x2860 (A,S) name\n",
-"DRESULT\tcm_MoveAndRotateObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DRotation *pNewRot);\t// Client.exe 0x28c0 (A) name\n",
-"DRESULT\tcm_RelocateObject(CClientMgr *pClientMgr, DObject *pObj);\t\t\t// Client.exe 0x25d0 (A,S) name\n",
-"int\t\tcp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);\t// Client.exe 0x15b40 [STRICT conparse.cpp]\n",
-"void\tcis_Init(ClientDE *pClientDE);\t\t\t// Client.exe 0xb7e0 (clientde_impl_sys)\n"
+"extern ConsoleState g_ClientConsoleState;    // Client.exe 0x8fff8 (J,A) name\r\n",
+"FileEntry*\tcf_GetFileList(ClientFileMgr_t *pMgr, char *pDirName);\t// Client.exe 0x4620 (A,S) name\r\n",
+"BOOL\tvid_StartVideo(char *pFilename, DDWORD flags);\t\t// Client.exe 0x1d5f0 (name ours; Smacker glue)\r\n",
+"void\tvid_StopVideo();\t\t\t\t\t\t\t\t\t// Client.exe 0x1d910 (name ours)\r\n",
+"BOOL\tvid_IsVideoPlaying();\t\t\t\t\t\t\t\t// Client.exe 0x1d960 (name ours)\r\n",
+"void\tvid_UpdateVideo();\t\t\t\t\t\t\t\t\t// Client.exe 0x1d970 (name ours)\r\n",
+"DRESULT\tcm_AddSurfaceEffect(CClientMgr *pClientMgr, SurfaceEffectDesc *pDesc);\t// Client.exe 0x1d20 (A) name (C_Util.cpp)\r\n",
+"void\tcon_PrintString(DDWORD color, int filterLevel, char *pMsg);\t\t// Client.exe 0x16bb0 (A) name\r\n",
+"void\tc_CommandHandler(char *pCommand);\t\t\t\t\t\t\t\t// Client.exe 0x17c90 (A) name\r\n",
+"#define CONRGB(r, g, b)\t\t(((r)<<16) | ((g)<<8) | (b))\t\t// (A) form; value 0xffffff verified\r\n",
+"#define MAX_CLIENT_COMMANDS\t255\t\t\t\t\t\t\t\t// (A) name; value verified (cmp 0xff)\r\n",
+"DRESULT\tcm_MoveObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DBOOL bForce);\t// Client.exe 0x26b0 (A,S) name\r\n",
+"DRESULT\tcm_RotateObject(CClientMgr *pClientMgr, DObject *pObj, DRotation *pNewRot);\t\t\t// Client.exe 0x2860 (A,S) name\r\n",
+"DRESULT\tcm_MoveAndRotateObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DRotation *pNewRot);\t// Client.exe 0x28c0 (A) name\r\n",
+"DRESULT\tcm_RelocateObject(CClientMgr *pClientMgr, DObject *pObj);\t\t\t// Client.exe 0x25d0 (A,S) name\r\n",
+"int\t\tcp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);\t// Client.exe 0x15b40 [STRICT conparse.cpp]\r\n",
+"void\tcis_Init(ClientDE *pClientDE);\t\t\t// Client.exe 0xb7e0 (clientde_impl_sys)\r\n",
+"void\tcis_Term();\t\t\t\t\t\t\t\t// Client.exe 0xdab0 (clientde_impl_sys)\r\n"
 ]
 ],
 [
 "copy",
-97,
-98
+78,
+79
 ],
 [
 "text",
 [
-"// Slot functions (types of the released client_de.h ClientDE members).\n",
-"DRESULT\tci_StartGame(StartGameRequest *pRequest);\n",
-"DRESULT\tci_GetGameMode(int *mode);\n",
-"DRESULT\tci_GetLocalClientID(DDWORD *pID);\n",
-"DBOOL\tci_IsConnected();\n"
+"// Slot functions (types of the released client_de.h ClientDE members).\r\n",
+"DRESULT\tci_StartGame(StartGameRequest *pRequest);\r\n",
+"DRESULT\tci_GetGameMode(int *mode);\r\n",
+"DRESULT\tci_GetLocalClientID(DDWORD *pID);\r\n",
+"DBOOL\tci_IsConnected();\r\n"
 ]
 ],
 [
@@ -115,19 +131,19 @@
 [
 "text",
 [
-"DRESULT\tci_FlipScreen(DDWORD flags);\n",
-"DRESULT\tci_ClearScreen(DRect *pClearRect, DDWORD flags);\n",
-"DRESULT\tci_Start3D();\n",
-"DRESULT\tci_RenderCamera(HLOCALOBJ hCamera);\n",
-"DRESULT\tci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects);\n",
-"DRESULT\tci_StartOptimized2D();\n",
-"DRESULT\tci_EndOptimized2D();\n",
-"DRESULT\tci_End3D();\n",
-"RMode*\tdsi_GetRenderModes();\n",
-"void\tdsi_RelinquishRenderModes(RMode *pModes);\n",
-"DRESULT\tdsi_SetRenderMode(RMode *pMode);\n",
-"DRESULT\tdsi_GetRenderMode(RMode *pMode);\n",
-"DRESULT\tdsi_ShutdownRender(DDWORD flags);\n"
+"DRESULT\tci_FlipScreen(DDWORD flags);\r\n",
+"DRESULT\tci_ClearScreen(DRect *pClearRect, DDWORD flags);\r\n",
+"DRESULT\tci_Start3D();\r\n",
+"DRESULT\tci_RenderCamera(HLOCALOBJ hCamera);\r\n",
+"DRESULT\tci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects);\r\n",
+"DRESULT\tci_StartOptimized2D();\r\n",
+"DRESULT\tci_EndOptimized2D();\r\n",
+"DRESULT\tci_End3D();\r\n",
+"RMode*\tdsi_GetRenderModes();\r\n",
+"void\tdsi_RelinquishRenderModes(RMode *pModes);\r\n",
+"DRESULT\tdsi_SetRenderMode(RMode *pMode);\r\n",
+"DRESULT\tdsi_GetRenderMode(RMode *pMode);\r\n",
+"DRESULT\tdsi_ShutdownRender(DDWORD flags);\r\n"
 ]
 ],
 [
@@ -138,11 +154,11 @@
 [
 "text",
 [
-"void\tic_FreeFileList(FileEntry *pHead);\n",
-"DRESULT\tci_GetWorldInfoString(char *pFilename, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);\n",
-"DRESULT\tci_ReadConfigFile(char *pFilename);\n",
-"DRESULT\tci_WriteConfigFile(char *pFilename);\n",
-"void\tci_GetAxisOffsets(DFLOAT *offsets);\n"
+"void\tic_FreeFileList(FileEntry *pHead);\r\n",
+"DRESULT\tci_GetWorldInfoString(char *pFilename, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);\r\n",
+"DRESULT\tci_ReadConfigFile(char *pFilename);\r\n",
+"DRESULT\tci_WriteConfigFile(char *pFilename);\r\n",
+"void\tci_GetAxisOffsets(DFLOAT *offsets);\r\n"
 ]
 ],
 [
@@ -153,10 +169,10 @@
 [
 "text",
 [
-"DBOOL\tci_InitMusic(char *szMusicDLL);\n",
-"DBOOL\tci_SetMusicDirectory(char *szMusicDirectory);\n",
-"DBOOL\tci_InitInstruments(char *szDLSFile, char *szStyleFile);\n",
-"DBOOL\tci_LoadSong(char *szSong);\n"
+"DBOOL\tci_InitMusic(char *szMusicDLL);\r\n",
+"DBOOL\tci_SetMusicDirectory(char *szMusicDirectory);\r\n",
+"DBOOL\tci_InitInstruments(char *szDLSFile, char *szStyleFile);\r\n",
+"DBOOL\tci_LoadSong(char *szSong);\r\n"
 ]
 ],
 [
@@ -167,11 +183,11 @@
 [
 "text",
 [
-"DBOOL\tci_PlayBreak(char *szSong, DDWORD dwBoundaryFlags);\n",
-"void\tci_StopMusic(DDWORD dwBoundaryFlags);\n",
-"DBOOL\tci_PauseMusic();\n",
-"DBOOL\tci_ResumeMusic();\n",
-"DBOOL\tci_AddSongToPlayList(char *szPlayList, char *szSong);\n"
+"DBOOL\tci_PlayBreak(char *szSong, DDWORD dwBoundaryFlags);\r\n",
+"void\tci_StopMusic(DDWORD dwBoundaryFlags);\r\n",
+"DBOOL\tci_PauseMusic();\r\n",
+"DBOOL\tci_ResumeMusic();\r\n",
+"DBOOL\tci_AddSongToPlayList(char *szPlayList, char *szSong);\r\n"
 ]
 ],
 [
@@ -182,8 +198,8 @@
 [
 "text",
 [
-"DBOOL\tci_PlayList(char *szPlayList, char *szTransition, DBOOL bLoop, DDWORD dwBoundaryFlags);\n",
-"DBOOL\tci_PlayMotif(char *szMotif, DBOOL bLoop);\n"
+"DBOOL\tci_PlayList(char *szPlayList, char *szTransition, DBOOL bLoop, DDWORD dwBoundaryFlags);\r\n",
+"DBOOL\tci_PlayMotif(char *szMotif, DBOOL bLoop);\r\n"
 ]
 ],
 [
@@ -194,8 +210,8 @@
 [
 "text",
 [
-"DRESULT\tci_InitSound(InitSoundInfo *pSoundInfo);\n",
-"DRESULT\tci_GetSound3DProviderLists(Sound3DProvider *&pSound3DProviderList, DBOOL bVerify);\n"
+"DRESULT\tci_InitSound(InitSoundInfo *pSoundInfo);\r\n",
+"DRESULT\tci_GetSound3DProviderLists(Sound3DProvider *&pSound3DProviderList, DBOOL bVerify);\r\n"
 ]
 ],
 [
@@ -206,41 +222,33 @@
 [
 "text",
 [
-"DRESULT\tci_SetReverbProperties(ReverbProperties *pReverbProperties);\n",
-"DRESULT\tci_GetReverbProperties(ReverbProperties *pReverbProperties);\n",
-"DRESULT\tci_PlaySound(PlaySoundInfo *pPlaySoundInfo);\n",
-"DRESULT\tci_SetSoundPosition(HSOUNDDE hSound, DVector *pPos);\n",
-"DRESULT\tci_GetSoundPosition(HSOUNDDE hSound, DVector *pPos);\n"
-]
-],
-[
-"copy",
-2451,
-2453
-],
-[
-"text",
-[
-"DRESULT\tci_GetSoundDuration(HSOUNDDE hSound, DFLOAT *fDuration);\n",
-"DBOOL\tci_IsDone(HSOUNDDE pSoundHandle);\n",
-"void\tci_KillSound(HSOUNDDE pSoundHandle);\n",
-"void\tci_SetListener(DBOOL bListenerInClient, DVector *pPos, DRotation *pRot);\n",
-"DRESULT\tci_StartVideo(char *pFilename, DDWORD flags);\n",
-"DRESULT\tci_StopVideo();\n",
-"DRESULT\tci_UpdateVideo();\n",
-"DRESULT\tci_IsVideoPlaying();\n",
-"HSTRING\tci_FormatString(int messageCode, ...);\n",
-"HSTRING\tci_CopyString(HSTRING hString);\n",
-"HSTRING\tci_CreateString(char *pString);\n",
-"void\tic_FreeString(HSTRING hString);\n",
-"DBOOL\tci_CompareStrings(HSTRING hString1, HSTRING hString2);\n",
-"DBOOL\tci_CompareStringsUpper(HSTRING hString1, HSTRING hString2);\n",
-"char*\tci_GetStringData(HSTRING hString);\n",
-"DBOOL\tci_IntersectSegment(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo);\n",
-"DBOOL\tci_CastRay(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo);\n",
-"DRESULT\tci_FindObjectsInSphere(DVector *pCenter, float radius, HLOCALOBJ *inObjects, DDWORD nInObjects, DDWORD *nOutObjects, DDWORD *nFound);\n",
-"DRESULT\tci_RegisterConsoleProgram(char *pName, ConsoleProgramFn fn);\n",
-"DRESULT\tci_UnregisterConsoleProgram(char *pName);\n"
+"DRESULT\tci_SetReverbProperties(ReverbProperties *pReverbProperties);\r\n",
+"DRESULT\tci_GetReverbProperties(ReverbProperties *pReverbProperties);\r\n",
+"DRESULT\tci_PlaySound(PlaySoundInfo *pPlaySoundInfo);\r\n",
+"DRESULT\tci_SetSoundPosition(HSOUNDDE hSound, DVector *pPos);\r\n",
+"DRESULT\tci_GetSoundPosition(HSOUNDDE hSound, DVector *pPos);\r\n",
+"void\t\tci_PauseSounds();\r\n",
+"void\t\tci_ResumeSounds();\r\n",
+"DRESULT\tci_GetSoundDuration(HSOUNDDE hSound, DFLOAT *fDuration);\r\n",
+"DBOOL\tci_IsDone(HSOUNDDE pSoundHandle);\r\n",
+"void\tci_KillSound(HSOUNDDE pSoundHandle);\r\n",
+"void\tci_SetListener(DBOOL bListenerInClient, DVector *pPos, DRotation *pRot);\r\n",
+"DRESULT\tci_StartVideo(char *pFilename, DDWORD flags);\r\n",
+"DRESULT\tci_StopVideo();\r\n",
+"DRESULT\tci_UpdateVideo();\r\n",
+"DRESULT\tci_IsVideoPlaying();\r\n",
+"HSTRING\tci_FormatString(int messageCode, ...);\r\n",
+"HSTRING\tci_CopyString(HSTRING hString);\r\n",
+"HSTRING\tci_CreateString(char *pString);\r\n",
+"void\tic_FreeString(HSTRING hString);\r\n",
+"DBOOL\tci_CompareStrings(HSTRING hString1, HSTRING hString2);\r\n",
+"DBOOL\tci_CompareStringsUpper(HSTRING hString1, HSTRING hString2);\r\n",
+"char*\tci_GetStringData(HSTRING hString);\r\n",
+"DBOOL\tci_IntersectSegment(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo);\r\n",
+"DBOOL\tci_CastRay(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo);\r\n",
+"DRESULT\tci_FindObjectsInSphere(DVector *pCenter, float radius, HLOCALOBJ *inObjects, DDWORD nInObjects, DDWORD *nOutObjects, DDWORD *nFound);\r\n",
+"DRESULT\tci_RegisterConsoleProgram(char *pName, ConsoleProgramFn fn);\r\n",
+"DRESULT\tci_UnregisterConsoleProgram(char *pName);\r\n"
 ]
 ],
 [
@@ -251,27 +259,27 @@
 [
 "text",
 [
-"float\tci_GetVarValueFloat(HCONSOLEVAR hVar);\n",
-"char*\tci_GetVarValueString(HCONSOLEVAR hVar);\n",
-"void\tic_StartCounter(struct DCounter_t *pCounter);\n",
-"DDWORD\tic_EndCounter(struct DCounter_t *pCounter);\n",
-"DRESULT\tci_SetGlobalPanTexture(DDWORD index, char *pFilename);\n",
-"DRESULT\tci_SetGlobalPanInfo(DDWORD index, float xOffset, float zOffset, float xScale, float zScale);\n",
-"DRESULT\tci_AddSurfaceEffect(SurfaceEffectDesc *pDesc);\n",
-"void\tci_SetInputState(DBOOL bOn);\n",
-"DRESULT\tci_ClearInput();\n",
-"DeviceBinding*\tci_GetDeviceBindings(DDWORD nDevice);\n",
-"void\tci_FreeDeviceBindings(DeviceBinding* pBindings);\n",
-"DRESULT\tci_StartDeviceTrack(DDWORD nDevices, DDWORD nBufferSize);\n",
-"DRESULT\tci_TrackDevice(DeviceInput* pInputArray, DDWORD* pnInOut);\n",
-"DRESULT\tci_EndDeviceTrack();\n",
-"DeviceObject*\tci_GetDeviceObjects(DDWORD nDeviceFlags);\n",
-"void\tci_FreeDeviceObjects(DeviceObject* pList);\n",
-"DRESULT\tci_GetDeviceName(DDWORD nDeviceType, char* pStrBuffer, DDWORD nBufferSize);\n",
-"DRESULT\tci_IsDeviceEnabled(char* strDeviceName, DBOOL* pIsEnabled);\n",
-"DRESULT\tci_EnableDevice(char* strDeviceName);\n",
-"float\tci_GetTime();\n",
-"float\tci_GetFrameTime();\n"
+"float\tci_GetVarValueFloat(HCONSOLEVAR hVar);\r\n",
+"char*\tci_GetVarValueString(HCONSOLEVAR hVar);\r\n",
+"void\tic_StartCounter(struct DCounter_t *pCounter);\r\n",
+"DDWORD\tic_EndCounter(struct DCounter_t *pCounter);\r\n",
+"DRESULT\tci_SetGlobalPanTexture(DDWORD index, char *pFilename);\r\n",
+"DRESULT\tci_SetGlobalPanInfo(DDWORD index, float xOffset, float zOffset, float xScale, float zScale);\r\n",
+"DRESULT\tci_AddSurfaceEffect(SurfaceEffectDesc *pDesc);\r\n",
+"void\tci_SetInputState(DBOOL bOn);\r\n",
+"DRESULT\tci_ClearInput();\r\n",
+"DeviceBinding*\tci_GetDeviceBindings(DDWORD nDevice);\r\n",
+"void\tci_FreeDeviceBindings(DeviceBinding* pBindings);\r\n",
+"DRESULT\tci_StartDeviceTrack(DDWORD nDevices, DDWORD nBufferSize);\r\n",
+"DRESULT\tci_TrackDevice(DeviceInput* pInputArray, DDWORD* pnInOut);\r\n",
+"DRESULT\tci_EndDeviceTrack();\r\n",
+"DeviceObject*\tci_GetDeviceObjects(DDWORD nDeviceFlags);\r\n",
+"void\tci_FreeDeviceObjects(DeviceObject* pList);\r\n",
+"DRESULT\tci_GetDeviceName(DDWORD nDeviceType, char* pStrBuffer, DDWORD nBufferSize);\r\n",
+"DRESULT\tci_IsDeviceEnabled(char* strDeviceName, DBOOL* pIsEnabled);\r\n",
+"DRESULT\tci_EnableDevice(char* strDeviceName);\r\n",
+"float\tci_GetTime();\r\n",
+"float\tci_GetFrameTime();\r\n"
 ]
 ],
 [
@@ -282,9 +290,9 @@
 [
 "text",
 [
-"void\tci_CPrint(char *pMsg, ...);\n",
-"void\tDebugOut(char *pMsg, ...);\t\t\t// (S) Shogo name, as serverde_impl.cpp (one function for both tables)\n",
-"DBOOL\tci_IsCommandOn(int commandNum);\n"
+"void\tci_CPrint(char *pMsg, ...);\r\n",
+"void\tDebugOut(char *pMsg, ...);\t\t\t// (S) Shogo name, as serverde_impl.cpp (one function for both tables)\r\n",
+"DBOOL\tci_IsCommandOn(int commandNum);\r\n"
 ]
 ],
 [
@@ -295,7 +303,7 @@
 [
 "text",
 [
-"LPCLIENTSHELLDE\tci_GetClientShell();\n"
+"LPCLIENTSHELLDE\tci_GetClientShell();\r\n"
 ]
 ],
 [
@@ -306,15 +314,15 @@
 [
 "text",
 [
-"void\tic_EulerRotateX(DRotation *pRotation, float amount);\n",
-"void\tic_EulerRotateY(DRotation *pRotation, float amount);\n",
-"void\tic_EulerRotateZ(DRotation *pRotation, float amount);\n",
-"void\tic_RotateAroundAxis(DRotation *pRotation, DVector *pAxis, float amount);\n",
-"void\tic_AlignRotation(DRotation *pRotation, DVector *pVector, DVector *pUp);\n",
-"DRESULT\tic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pRot2, float t);\n",
-"void\tci_GetGlobalLightScale(DVector *pScale);\n",
-"void\tci_SetGlobalLightScale(DVector *pScale);\n",
-"void\tci_OffsetGlobalLightScale(DVector *pOffset);\n"
+"void\tic_EulerRotateX(DRotation *pRotation, float amount);\r\n",
+"void\tic_EulerRotateY(DRotation *pRotation, float amount);\r\n",
+"void\tic_EulerRotateZ(DRotation *pRotation, float amount);\r\n",
+"void\tic_RotateAroundAxis(DRotation *pRotation, DVector *pAxis, float amount);\r\n",
+"void\tic_AlignRotation(DRotation *pRotation, DVector *pVector, DVector *pUp);\r\n",
+"DRESULT\tic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pRot2, float t);\r\n",
+"void\tci_GetGlobalLightScale(DVector *pScale);\r\n",
+"void\tci_SetGlobalLightScale(DVector *pScale);\r\n",
+"void\tci_OffsetGlobalLightScale(DVector *pOffset);\r\n"
 ]
 ],
 [
@@ -325,15 +333,15 @@
 [
 "text",
 [
-"DRESULT\tci_DeleteObject(HLOCALOBJ hObj);\n",
-"DRESULT\tci_GetAttachments(HLOCALOBJ hObj, HLOCALOBJ *inList, DDWORD inListSize, DDWORD *outListSize, DDWORD *outNumAttachments);\n",
-"DRESULT\tci_GetObjectScale(HLOCALOBJ hObj, DVector *pScale);\n",
-"DRESULT\tci_SetObjectScale(HLOCALOBJ hObj, DVector *pScale);\n",
-"void\tci_GetObjectPos(HLOCALOBJ hObj, DVector *pPos);\n",
-"void\tci_SetObjectPos(HLOCALOBJ hObj, DVector *pPos);\n",
-"void\tci_GetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation);\n",
-"void\tci_SetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation);\n",
-"void\tci_SetObjectPosAndRotation(HLOCALOBJ hObj, DVector *pPos, DRotation *pRotation);\n"
+"DRESULT\tci_DeleteObject(HLOCALOBJ hObj);\r\n",
+"DRESULT\tci_GetAttachments(HLOCALOBJ hObj, HLOCALOBJ *inList, DDWORD inListSize, DDWORD *outListSize, DDWORD *outNumAttachments);\r\n",
+"DRESULT\tci_GetObjectScale(HLOCALOBJ hObj, DVector *pScale);\r\n",
+"DRESULT\tci_SetObjectScale(HLOCALOBJ hObj, DVector *pScale);\r\n",
+"void\tci_GetObjectPos(HLOCALOBJ hObj, DVector *pPos);\r\n",
+"void\tci_SetObjectPos(HLOCALOBJ hObj, DVector *pPos);\r\n",
+"void\tci_GetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation);\r\n",
+"void\tci_SetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation);\r\n",
+"void\tci_SetObjectPosAndRotation(HLOCALOBJ hObj, DVector *pPos, DRotation *pRotation);\r\n"
 ]
 ],
 [
@@ -344,12 +352,12 @@
 [
 "text",
 [
-"DDWORD\tci_GetObjectFlags(HLOCALOBJ hObj);\n",
-"void\tci_SetObjectFlags(HLOCALOBJ hObj, DDWORD flags);\n",
-"DRESULT\tci_GetObjectUserFlags(HLOCALOBJ hObj, DDWORD *pFlags);\n",
-"DRESULT\tci_SetObjectUserFlags(HLOCALOBJ hObj, DDWORD flags);\n",
-"DDWORD\tci_GetObjectClientFlags(HLOCALOBJ hObj);\n",
-"void\tci_SetObjectClientFlags(HLOCALOBJ hObj, DDWORD flags);\n"
+"DDWORD\tci_GetObjectFlags(HLOCALOBJ hObj);\r\n",
+"void\tci_SetObjectFlags(HLOCALOBJ hObj, DDWORD flags);\r\n",
+"DRESULT\tci_GetObjectUserFlags(HLOCALOBJ hObj, DDWORD *pFlags);\r\n",
+"DRESULT\tci_SetObjectUserFlags(HLOCALOBJ hObj, DDWORD flags);\r\n",
+"DDWORD\tci_GetObjectClientFlags(HLOCALOBJ hObj);\r\n",
+"void\tci_SetObjectClientFlags(HLOCALOBJ hObj, DDWORD flags);\r\n"
 ]
 ],
 [
@@ -360,8 +368,8 @@
 [
 "text",
 [
-"DDWORD\tci_GetObjectType(HLOCALOBJ hObj);\n",
-"DRESULT\tci_Get3DCameraPt(HLOCALOBJ hCamera, int sx, int sy, DVector *pOut);\n"
+"DDWORD\tci_GetObjectType(HLOCALOBJ hObj);\r\n",
+"DRESULT\tci_Get3DCameraPt(HLOCALOBJ hCamera, int sx, int sy, DVector *pOut);\r\n"
 ]
 ],
 [
@@ -372,30 +380,30 @@
 [
 "text",
 [
-"void\tci_GetCameraRect(HLOCALOBJ hObj, DBOOL *bFullscreen, int *left, int *top, int *right, int *bottom);\n",
-"void\tci_SetCameraRect(HLOCALOBJ hObj, DBOOL bFullscreen, int left, int top, int right, int bottom);\n",
-"DBOOL\tci_GetCameraLightAdd(HLOCALOBJ hCamera, DVector *pAdd);\n",
-"DBOOL\tci_SetCameraLightAdd(HLOCALOBJ hCamera, DVector *pAdd);\n",
-"DRESULT\tci_SetupParticleSystem(HLOCALOBJ hObj, char *pTextureName, float gravityAccel, DDWORD flags, float particleRadius);\n",
-"DRESULT\tci_SetSoftwarePSColor(HLOCALOBJ hObj, float r, float g, float b);\n",
-"void\tci_AddParticles(HLOCALOBJ hObj, DDWORD nParticles, DVector *pMinOffset, DVector *pMaxOffset, DVector *pMinVelocity, DVector *pMaxVelocity, DVector *pMinColor, DVector *pMaxColor, float minLifetime, float maxLifetime);\n",
-"DBOOL\tci_GetParticles(HLOCALOBJ hObj, DEParticle **pHead, DEParticle **pTail);\n",
-"void\tci_GetParticlePos(HLOCALOBJ hSystem, DEParticle *pParticle, DVector *pPos);\n",
-"void\tci_SetParticlePos(HLOCALOBJ hSystem, DEParticle *pParticle, DVector *pPos);\n",
-"void\tci_RemoveParticle(HLOCALOBJ hSystem, DEParticle *pParticle);\n",
-"DRESULT\tci_OptimizeParticles(HLOCALOBJ hSystem);\n",
-"HDELINE\tlinesystem_GetNextLine(HLOCALOBJ hObj, HDELINE hPrev);\n",
-"void\tlinesystem_GetLineInfo(HDELINE hLine, DELine *pLine);\n",
-"void\tlinesystem_SetLineInfo(HDELINE hLine, DELine *pLine);\n",
-"HDELINE\tlinesystem_AddLine(HLOCALOBJ hObj, DELine *pLine);\n",
-"void\tlinesystem_RemoveLine(HLOCALOBJ hObj, HDELINE hLine);\n",
-"DBOOL\tci_SetupPolyGrid(HLOCALOBJ hObj, DDWORD width, DDWORD height, DBOOL bHalfTrianges);\n",
-"DRESULT\tci_SetPolyGridEnvMap(HLOCALOBJ hObj, char *pFilename);\n",
-"DRESULT\tci_SetPolyGridTexture(HLOCALOBJ hObj, char *pFilename);\n",
-"DRESULT\tci_GetPolyGridTextureInfo(HLOCALOBJ hObj, float *xPan, float *yPan, float *xScale, float *yScale);\n",
-"DRESULT\tci_SetPolyGridTextureInfo(HLOCALOBJ hObj, float xPan, float yPan, float xScale, float yScale);\n",
-"DRESULT\tci_GetPolyGridInfo(HLOCALOBJ hObj, char **pBytes, DDWORD *pWidth, DDWORD *pHeight, PGColor **pColorTable);\n",
-"DRESULT\tci_FitPolyGrid(HLOCALOBJ hObj, DVector *pMin, DVector *pMax, DVector *pPos, DVector *pScale);\n"
+"void\tci_GetCameraRect(HLOCALOBJ hObj, DBOOL *bFullscreen, int *left, int *top, int *right, int *bottom);\r\n",
+"void\tci_SetCameraRect(HLOCALOBJ hObj, DBOOL bFullscreen, int left, int top, int right, int bottom);\r\n",
+"DBOOL\tci_GetCameraLightAdd(HLOCALOBJ hCamera, DVector *pAdd);\r\n",
+"DBOOL\tci_SetCameraLightAdd(HLOCALOBJ hCamera, DVector *pAdd);\r\n",
+"DRESULT\tci_SetupParticleSystem(HLOCALOBJ hObj, char *pTextureName, float gravityAccel, DDWORD flags, float particleRadius);\r\n",
+"DRESULT\tci_SetSoftwarePSColor(HLOCALOBJ hObj, float r, float g, float b);\r\n",
+"void\tci_AddParticles(HLOCALOBJ hObj, DDWORD nParticles, DVector *pMinOffset, DVector *pMaxOffset, DVector *pMinVelocity, DVector *pMaxVelocity, DVector *pMinColor, DVector *pMaxColor, float minLifetime, float maxLifetime);\r\n",
+"DBOOL\tci_GetParticles(HLOCALOBJ hObj, DEParticle **pHead, DEParticle **pTail);\r\n",
+"void\tci_GetParticlePos(HLOCALOBJ hSystem, DEParticle *pParticle, DVector *pPos);\r\n",
+"void\tci_SetParticlePos(HLOCALOBJ hSystem, DEParticle *pParticle, DVector *pPos);\r\n",
+"void\tci_RemoveParticle(HLOCALOBJ hSystem, DEParticle *pParticle);\r\n",
+"DRESULT\tci_OptimizeParticles(HLOCALOBJ hSystem);\r\n",
+"HDELINE\tlinesystem_GetNextLine(HLOCALOBJ hObj, HDELINE hPrev);\r\n",
+"void\tlinesystem_GetLineInfo(HDELINE hLine, DELine *pLine);\r\n",
+"void\tlinesystem_SetLineInfo(HDELINE hLine, DELine *pLine);\r\n",
+"HDELINE\tlinesystem_AddLine(HLOCALOBJ hObj, DELine *pLine);\r\n",
+"void\tlinesystem_RemoveLine(HLOCALOBJ hObj, HDELINE hLine);\r\n",
+"DBOOL\tci_SetupPolyGrid(HLOCALOBJ hObj, DDWORD width, DDWORD height, DBOOL bHalfTrianges);\r\n",
+"DRESULT\tci_SetPolyGridEnvMap(HLOCALOBJ hObj, char *pFilename);\r\n",
+"DRESULT\tci_SetPolyGridTexture(HLOCALOBJ hObj, char *pFilename);\r\n",
+"DRESULT\tci_GetPolyGridTextureInfo(HLOCALOBJ hObj, float *xPan, float *yPan, float *xScale, float *yScale);\r\n",
+"DRESULT\tci_SetPolyGridTextureInfo(HLOCALOBJ hObj, float xPan, float yPan, float xScale, float yScale);\r\n",
+"DRESULT\tci_GetPolyGridInfo(HLOCALOBJ hObj, char **pBytes, DDWORD *pWidth, DDWORD *pHeight, PGColor **pColorTable);\r\n",
+"DRESULT\tci_FitPolyGrid(HLOCALOBJ hObj, DVector *pMin, DVector *pMax, DVector *pPos, DVector *pScale);\r\n"
 ]
 ],
 [
@@ -406,21 +414,21 @@
 [
 "text",
 [
-"DBOOL\tci_GetContainerCode(HLOCALOBJ hObj, D_WORD *pCode);\n",
-"DDWORD\tci_GetPointContainers(DVector *pPoint, HLOCALOBJ *pList, DDWORD maxListSize);\n",
-"DRESULT\tci_ClipSprite(HLOCALOBJ hObj, HPOLY hPoly);\n",
-"DRESULT\tic_GetNextModelNode(HLOCALOBJ hObject, HMODELNODE hNode, HMODELNODE *pNext);\n",
-"DRESULT\tic_GetModelNodeName(HLOCALOBJ hObject, HMODELNODE hNode, char *pName, DDWORD maxLen);\n",
-"DRESULT\tic_GetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL *bHidden);\n",
-"DRESULT\tic_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bHidden);\n",
-"DBOOL\tic_GetModelNodeTransform(HOBJECT hObj, char *pNodeName, DVector *pPos, DRotation *pRot);\n",
-"DDWORD\tci_GetModelAnimation(HLOCALOBJ hObj);\n",
-"void\tci_SetModelAnimation(HLOCALOBJ hObj, DDWORD iAnim);\n",
-"HMODELANIM\tic_GetAnimIndex(HOBJECT hObj, char *pAnimName);\n",
-"DRESULT\tci_ResetModelAnimation(HLOCALOBJ hObj);\n",
-"DDWORD\tci_GetModelPlaybackState(HLOCALOBJ hObj);\n",
-"DBOOL\tci_GetModelLooping(HLOCALOBJ hObj);\n",
-"void\tci_SetModelLooping(HLOCALOBJ hObj, DBOOL bLoop);\n"
+"DBOOL\tci_GetContainerCode(HLOCALOBJ hObj, D_WORD *pCode);\r\n",
+"DDWORD\tci_GetPointContainers(DVector *pPoint, HLOCALOBJ *pList, DDWORD maxListSize);\r\n",
+"DRESULT\tci_ClipSprite(HLOCALOBJ hObj, HPOLY hPoly);\r\n",
+"DRESULT\tic_GetNextModelNode(HLOCALOBJ hObject, HMODELNODE hNode, HMODELNODE *pNext);\r\n",
+"DRESULT\tic_GetModelNodeName(HLOCALOBJ hObject, HMODELNODE hNode, char *pName, DDWORD maxLen);\r\n",
+"DRESULT\tic_GetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL *bHidden);\r\n",
+"DRESULT\tic_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bHidden);\r\n",
+"DBOOL\tic_GetModelNodeTransform(HOBJECT hObj, char *pNodeName, DVector *pPos, DRotation *pRot);\r\n",
+"DDWORD\tci_GetModelAnimation(HLOCALOBJ hObj);\r\n",
+"void\tci_SetModelAnimation(HLOCALOBJ hObj, DDWORD iAnim);\r\n",
+"HMODELANIM\tic_GetAnimIndex(HOBJECT hObj, char *pAnimName);\r\n",
+"DRESULT\tci_ResetModelAnimation(HLOCALOBJ hObj);\r\n",
+"DDWORD\tci_GetModelPlaybackState(HLOCALOBJ hObj);\r\n",
+"DBOOL\tci_GetModelLooping(HLOCALOBJ hObj);\r\n",
+"void\tci_SetModelLooping(HLOCALOBJ hObj, DBOOL bLoop);\r\n"
 ]
 ],
 [
@@ -431,33 +439,2588 @@
 [
 "text",
 [
-"DBOOL\tci_GetSurfaceBounds(SurfaceData *pSurface, DVector *pMin, DVector *pMax);\n",
-"DRESULT\tci_SetPolyHideStatus(HPOLY hPoly, DBOOL bHide);\n",
-"DRESULT\tci_GetPolyIndex(HPOLY hPoly, DDWORD *pIndex);\n",
-"DRESULT\tci_GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags);\n",
-"DRESULT\tci_SetModelHook(ModelHookFn fn, void *pUser);\n",
-"DRESULT\tci_InitNetworking(char *pDriver, DDWORD dwFlags);\n",
-"DRESULT\tci_GetServiceList(NetService* &pListHead);\n",
-"DRESULT\tci_FreeServiceList(NetService *pListHead);\n",
-"DRESULT\tci_SelectService(HNETSERVICE hNetService);\n",
-"DRESULT\tci_GetSessionList(NetSession* &pListHead, char *pInfo);\n",
-"DRESULT\tci_FreeSessionList(NetSession *pListHead);\n",
-"DRESULT\tci_GetLobbyLaunchInfo(char* sDriver, void** ppLobbyLaunchData);\n",
-"DRESULT\tci_IsLobbyLaunched(char* sDriver);\n",
-"DRESULT\tci_GetTcpIpAddress(char* sAddress, DDWORD dwBufferSize);\n"
+"DBOOL\tci_GetSurfaceBounds(SurfaceData *pSurface, DVector *pMin, DVector *pMax);\r\n",
+"DRESULT\tci_SetPolyHideStatus(HPOLY hPoly, DBOOL bHide);\r\n",
+"DRESULT\tci_GetPolyIndex(HPOLY hPoly, DDWORD *pIndex);\r\n",
+"DRESULT\tci_GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags);\r\n",
+"DRESULT\tci_SetModelHook(ModelHookFn fn, void *pUser);\r\n",
+"DRESULT\tci_InitNetworking(char *pDriver, DDWORD dwFlags);\r\n",
+"DRESULT\tci_GetServiceList(NetService* &pListHead);\r\n",
+"DRESULT\tci_FreeServiceList(NetService *pListHead);\r\n",
+"DRESULT\tci_SelectService(HNETSERVICE hNetService);\r\n",
+"DRESULT\tci_GetSessionList(NetSession* &pListHead, char *pInfo);\r\n",
+"DRESULT\tci_FreeSessionList(NetSession *pListHead);\r\n",
+"DRESULT\tci_GetLobbyLaunchInfo(char* sDriver, void** ppLobbyLaunchData);\r\n",
+"DRESULT\tci_IsLobbyLaunched(char* sDriver);\r\n",
+"DRESULT\tci_GetTcpIpAddress(char* sAddress, DDWORD dwBufferSize);\r\n"
 ]
 ],
 [
 "copy",
-2544,
-2545
+92,
+95
 ],
 [
 "text",
 [
-"\n",
-"// Client.exe 0x6e00: fills the ClientDE function table (AVP2: ci_Init(ILTClient*); store order = source order).\n",
-"void ci_Init(ClientDE *pClientDE)\n"
+"// The first functions of the object (Client.exe 0x49c0..0x4c3c): ci_IntersectSegment and the client tick\r\n",
+"// counters (Jupiter keeps the counters in client_ticks.cpp; in 2.1 they sit between ci_IntersectSegment and\r\n",
+"// CreateLTClientDE, so this TU -- as in AVP2, whose clientde_impl.cpp starts with ci_IntersectSegment and\r\n",
+"// the tick counter global).\r\n"
+]
+],
+[
+"copy",
+96,
+98
+],
+[
+"text",
+[
+"BOOL\t\ti_IntersectSegment(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo,\r\n",
+"\t\t\t\tstruct WorldBsp_t *pWorldBsp, int bServer);\t\t// FullIntersectLine.cpp, Client.exe 0x240fc (S: int bServer; returns int)\r\n"
+]
+],
+[
+"copy",
+102,
+103
+],
+[
+"text",
+[
+"DBOOL ci_IntersectSegment(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo)\r\n",
+"{\r\n",
+"\tif(g_pClientMgr && g_pClientMgr->m_pCurShell && g_pClientMgr->m_pCurShell->m_pWorld &&\r\n",
+"\t\tg_pClientMgr->m_pCurShell->m_pWorld->m_pWorldBsp)\r\n",
+"\t{\r\n",
+"\t\treturn i_IntersectSegment(pQuery, pInfo, g_pClientMgr->m_pCurShell->m_pWorld->m_pWorldBsp, DFALSE);\r\n",
+"\t}\r\n"
+]
+],
+[
+"copy",
+103,
+104
+],
+[
+"text",
+[
+"\treturn DFALSE;\r\n"
+]
+],
+[
+"copy",
+116,
+119
+],
+[
+"text",
+[
+"// The client tick counters (Jupiter client_ticks.cpp names; OURS: g_Ticks_Lighting).\r\n",
+"DDWORD\tg_Ticks_Total;\r\n",
+"DDWORD\tg_Ticks_ServerUpdate;\r\n",
+"DDWORD\tg_Ticks_ClientShell;\r\n",
+"DDWORD\tg_Ticks_NetUpdate;\r\n",
+"DDWORD\tg_Ticks_Render;\r\n",
+"DDWORD\tg_Ticks_Render_Objects;\r\n",
+"DDWORD\tg_Ticks_Render_ParticleSystems;\r\n",
+"DDWORD\tg_Ticks_Render_Sprites;\r\n",
+"DDWORD\tg_Ticks_Render_WorldModels;\r\n",
+"DDWORD\tg_Ticks_Render_Models;\r\n",
+"DDWORD\tg_Ticks_Lighting;\r\n",
+"DDWORD\tg_Ticks_Sound;\r\n"
+]
+],
+[
+"copy",
+122,
+123
+],
+[
+"text",
+[
+"extern int\t\tg_ShowTickCounts;\t\t// Client.exe 0x902c0 (J) name (console variable)\r\n",
+"extern DDWORD\tg_Ticks_MoveObject;\t\t// MoveObject.cpp (A)\r\n",
+"extern DDWORD\tg_nMoveObjectCalls;\t\t// MoveObject.cpp (A)\r\n",
+"extern DDWORD\tg_IntersectTicks;\t\t// (A) names, as ServerMgr.cpp\r\n",
+"extern DDWORD\tg_nIntersectCalls;\r\n",
+"extern float\tg_IntersectLineLen;\r\n",
+"void\t\tcon_WhitePrintf(char *pMsg, ...);\t// Client.exe 0x16d00 (S)\r\n",
+"DDWORD\t\tcnt_NumTicksPerSecond();\t\t\t// Client.exe 0x17cb0 (J) name (counter.cpp: QueryPerformanceFrequency)\r\n",
+"\r\n",
+"void ctik_ResetCounters()\r\n"
+]
+],
+[
+"copy",
+125,
+126
+],
+[
+"text",
+[
+"\tg_Ticks_Total = 0;\r\n",
+"\tg_Ticks_ServerUpdate = 0;\r\n",
+"\tg_Ticks_ClientShell = 0;\r\n",
+"\tg_Ticks_NetUpdate = 0;\r\n",
+"\tg_Ticks_Render = 0;\r\n",
+"\tg_Ticks_Render_Objects = 0;\r\n",
+"\tg_Ticks_Render_ParticleSystems = 0;\r\n",
+"\tg_Ticks_Render_Sprites = 0;\r\n",
+"\tg_Ticks_Render_WorldModels = 0;\r\n",
+"\tg_Ticks_Render_Models = 0;\r\n",
+"\tg_Ticks_Lighting = 0;\r\n",
+"\tg_Ticks_Sound = 0;\r\n",
+"}\r\n"
+]
+],
+[
+"copy",
+128,
+129
+],
+[
+"text",
+[
+"#define TICK_PERCENT(ticks)\t\t((ticks) * 100 / g_Ticks_Total)\t\t// OURS: macro name\r\n"
+]
+],
+[
+"copy",
+129,
+130
+],
+[
+"text",
+[
+"void ctik_ShowTickStatus()\r\n",
+"{\r\n",
+"\tif(g_ShowTickCounts <= 0)\r\n",
+"\t\treturn;\r\n"
+]
+],
+[
+"copy",
+133,
+134
+],
+[
+"text",
+[
+"\tcon_WhitePrintf(\"--------- Tick Counts (percent / ticks) (%lu ticks per second) ----------\", cnt_NumTicksPerSecond());\r\n",
+"\tcon_WhitePrintf(\"- Render: (%d%% / %lu)  Net: (%d%% / %lu)\",\r\n",
+"\t\tTICK_PERCENT(g_Ticks_Render), g_Ticks_Render, TICK_PERCENT(g_Ticks_NetUpdate), g_Ticks_NetUpdate);\r\n",
+"\tcon_WhitePrintf(\"- Client Shell: (%d%% / %lu)  Server: (%d%% / %lu)\",\r\n",
+"\t\tTICK_PERCENT(g_Ticks_ClientShell), g_Ticks_ClientShell, TICK_PERCENT(g_Ticks_ServerUpdate), g_Ticks_ServerUpdate);\r\n",
+"\tcon_WhitePrintf(\"- Sound: %d%%, %lu ticks  Object Render: (%d%% / %lu)\",\r\n",
+"\t\tTICK_PERCENT(g_Ticks_Sound), g_Ticks_Sound, TICK_PERCENT(g_Ticks_Render_Objects), g_Ticks_Render_Objects);\r\n"
+]
+],
+[
+"copy",
+134,
+135
+],
+[
+"text",
+[
+"\tif(g_ShowTickCounts > 2)\r\n",
+"\t{\r\n",
+"\t\tcon_WhitePrintf(\"- Model Render: (%d%% / %lu)  Sprite Render: (%d%% / %lu)\",\r\n",
+"\t\t\tTICK_PERCENT(g_Ticks_Render_Models), g_Ticks_Render_Models, TICK_PERCENT(g_Ticks_Render_Sprites), g_Ticks_Render_Sprites);\r\n",
+"\t\tcon_WhitePrintf(\"- Particle Render: (%d%% / %lu)  WorldModel Render: (%d%% / %lu)\",\r\n",
+"\t\t\tTICK_PERCENT(g_Ticks_Render_ParticleSystems), g_Ticks_Render_ParticleSystems,\r\n",
+"\t\t\tTICK_PERCENT(g_Ticks_Render_WorldModels), g_Ticks_Render_WorldModels);\r\n",
+"\t}\r\n"
+]
+],
+[
+"copy",
+135,
+136
+],
+[
+"text",
+[
+"\tif(g_ShowTickCounts > 3)\r\n",
+"\t{\r\n",
+"\t\tcon_WhitePrintf(\"- Lighting: (%d%% / %lu)\", TICK_PERCENT(g_Ticks_Lighting), g_Ticks_Lighting);\r\n",
+"\t}\r\n"
+]
+],
+[
+"copy",
+137,
+138
+],
+[
+"text",
+[
+"\tif(g_ShowTickCounts > 4)\r\n"
+]
+],
+[
+"copy",
+140,
+141
+],
+[
+"text",
+[
+"\t\tcon_WhitePrintf(\"- MoveObject: (%d%% / %lu) (%d calls)\",\r\n",
+"\t\t\tTICK_PERCENT(g_Ticks_MoveObject), g_Ticks_MoveObject, g_nMoveObjectCalls);\r\n",
+"\t\tcon_WhitePrintf(\"- Intersect: ticks=%d, calls=%d, avg. length=%.2f\",\r\n",
+"\t\t\tg_IntersectTicks, g_nIntersectCalls, g_IntersectLineLen / (float)g_nIntersectCalls);\r\n",
+"\t}\r\n"
+]
+],
+[
+"copy",
+148,
+149
+],
+[
+"text",
+[
+"\tcon_WhitePrintf(g_EmptyString);\r\n",
+"}\r\n"
+]
+],
+[
+"copy",
+167,
+170
+],
+[
+"text",
+[
+"// The interface objects (Client.exe 0x4c40..0x6e00): LTClientDE (the ClientDE object the client shell\r\n",
+"// gets), its CommonLT / CPhysicsLT helpers, created by CreateLTClientDE. Class names: Shogo Mac / Linux\r\n",
+"// symbols (LTClientDE, ClientCommonLT : SharedCommonLT, Eng_CPhysicsLT); members: the released AppHeaders\r\n",
+"// (client_de.h, common_de.h, physics_lt.h); RETURN_ERROR names: the strings in the image (original\r\n",
+"// copy-paste names kept: SPhysicsLT::SetObjectDims, ClientDE::OpenFile in GetPointShade,\r\n",
+"// CPhysicsLT::MovePushObjects in RotatePushObjects, ClientDE::GetServiceList in FreeServiceList).\r\n"
+]
+],
+[
+"copy",
+171,
+172
+],
+[
+"copy",
+178,
+179
+],
+[
+"text",
+[
+"void ci_Init(ClientDE *pClientDE);\r\n",
+"\r\n",
+"#define CHECK_PARAMS(condition, fnName) \\\r\n",
+"\tif(!(condition)) \\\r\n",
+"\t{ RETURN_ERROR(2, fnName, DE_INVALIDPARAMS); }\r\n",
+"\r\n",
+"#define CMSG_MESSAGE\t41\t\t// LT1 client->server message packet ID (S_Net.cpp: Talon + 30)\r\n",
+"#define FILE_ANYFILE\t0\t\t// (A) name\r\n",
+"#define FILE_CLIENTFILE\t1\t\t// (A) name\r\n",
+"\r\n",
+"// OURS: views of the world structures (layouts [STRICT] from this TU's code; serverde_impl.cpp has the\r\n",
+"// same shapes under its own names).\r\n",
+"struct DRGBColor\r\n",
+"{\r\n",
+"\tDBYTE\t\tb, g, r, a;\r\n",
+"};\r\n",
+"\r\n",
+"typedef struct LightTable_t\r\n",
+"{\r\n",
+"\tDRGBColor\t*m_pData;\t\t\t// +0x00\r\n",
+"\tDDWORD\t\tm_Unk_04;\r\n",
+"\tDDWORD\t\tm_Dims[3];\t\t\t// +0x08\r\n",
+"\tint\t\t\tm_DimsMinus1[3];\t// +0x14\r\n",
+"\tDDWORD\t\tm_XSizeTimesYSize;\t// +0x20\r\n",
+"\tDVector\t\tm_BlockSize;\t\t// +0x24\r\n",
+"\tDVector\t\tm_InvBlockSize;\t\t// +0x30\r\n",
+"\tDVector\t\tm_LookupStart;\t\t// +0x3c\r\n",
+"} LightTable;\r\n",
+"\r\n",
+"struct Surface\t\t\t\t\t\t// (A) name: the internal surface behind SurfaceData\r\n",
+"{\r\n",
+"\tBYTE\t\tm_Unk_00[0x50];\r\n",
+"\tDDWORD\t\tm_Flags;\t\t\t// +0x50 SURF_ [ci_SetPolyHideStatus]\r\n",
+"\tD_WORD\t\tm_TextureFlags;\t\t// +0x54 [GetPolyTextureFlags]\r\n",
+"\tD_WORD\t\tm_Unk_56;\r\n",
+"\tD_WORD\t\tm_iFirstPoly;\t\t// +0x58 [ci_GetSurfaceBounds]\r\n",
+"};\r\n",
+"#define SURF_INVISIBLE\t\t(1<<2)\r\n",
+"\r\n",
+"struct SPolyVertex\t\t\t\t\t// (A) name, 0x18 bytes\r\n",
+"{\r\n",
+"\tDVector\t\t*m_Vec;\t\t\t\t// +0x00\r\n",
+"\tBYTE\t\tm_Unk_04[0x18 - 4];\r\n",
+"};\r\n",
+"\r\n",
+"struct WorldPoly\t\t\t\t\t// (A) name\r\n",
+"{\r\n",
+"\tBYTE\t\tm_Unk_00[0x10];\r\n",
+"\tSurface\t\t*m_pSurface;\t\t// +0x10\r\n",
+"\tBYTE\t\tm_Unk_14[0x38 - 0x14];\r\n",
+"\tD_WORD\t\tm_iNextSurfacePoly;\t// +0x38\r\n",
+"\tBYTE\t\tm_Unk_3A[0x40 - 0x3a];\r\n",
+"\tD_WORD\t\tm_nVertices;\t\t// +0x40\r\n",
+"\tBYTE\t\tm_Unk_42[2];\r\n",
+"\tSPolyVertex\tm_Vertices[1];\t\t// +0x44\r\n",
+"};\r\n",
+"\r\n",
+"struct WorldPolyRef\t\t\t\t\t// OURS: the BSP's 0x34-byte poly records (HPOLY index)\r\n",
+"{\r\n",
+"\tDDWORD\t\tm_Unk_00;\r\n",
+"\tWorldPoly\t*m_pPoly;\t\t\t// +0x04\r\n",
+"\tBYTE\t\tm_Unk_08[0x34 - 8];\r\n",
+"};\r\n",
+"\r\n",
+"// The BSP nodes (as serverde_impl.cpp / s_client.cpp).\r\n",
+"struct Node_t\r\n",
+"{\r\n",
+"\tDDWORD\t\tm_Flags;\t\t\t// +0x00 (bit 0/1: in/out leaf)\r\n",
+"\tDDWORD\t\tm_Unk_04;\r\n",
+"\tDPlane\t\t*m_pPlane;\t\t\t// +0x08\r\n",
+"\tBYTE\t\tm_Unk_0C[0x24 - 0xc];\r\n",
+"\tfloat\t\tm_Radius;\t\t\t// +0x24 (the root node's bounding radius)\r\n",
+"};\r\n",
+"struct FastNode_t\r\n",
+"{\r\n",
+"\tDLink\t\tm_Objects;\t\t\t// +0x00 objects in this node (m_pData = DObject)\r\n",
+"\tNode_t\t\t*m_pNode;\t\t\t// +0x0c\r\n",
+"\tFastNode_t\t*m_Sides[2];\t\t// +0x10 back, front\r\n",
+"};\r\n",
+"\r\n",
+"struct CIWorldBsp\r\n",
+"{\r\n",
+"\tBYTE\t\tm_Unk_00[0x10];\r\n",
+"\tWorldPolyRef *m_PolyRefs;\t\t// +0x10\r\n",
+"\tDDWORD\t\tm_nPolyRefs;\t\t// +0x14\r\n",
+"\tBYTE\t\tm_Unk_18[0x44 - 0x18];\r\n",
+"\tNode_t\t\t*m_RootNode;\t\t// +0x44\r\n",
+"\tFastNode_t\t*m_FastRoot;\t\t// +0x48\r\n",
+"\tWorldPoly\t**m_Polies;\t\t\t// +0x4c\r\n",
+"\tDDWORD\t\tm_nPolies;\t\t\t// +0x50\r\n",
+"};\r\n",
+"\r\n",
+"struct CIWorldData\r\n",
+"{\r\n",
+"\tCIWorldBsp\t*m_pOriginalBsp;\t// +0x00\r\n",
+"\tCIWorldBsp\t*m_pWorldBsp;\t\t// +0x04 (transformed)\r\n",
+"};\r\n",
+"\r\n",
+"struct CIMainWorld\r\n",
+"{\r\n",
+"\tDDWORD\t\tm_Unk_00;\r\n",
+"\tCIWorldBsp\t*m_pWorldBsp;\t\t// +0x04\r\n",
+"\tBYTE\t\tm_Unk_08[0x2c - 8];\r\n",
+"\tLightTable\tm_LightTable;\t\t// +0x2c\r\n",
+"\tBYTE\t\tm_Unk_74[0xa0 - 0x74];\r\n",
+"\tCIWorldData\t**m_WorldModels;\t// +0xa0\r\n",
+"\tDDWORD\t\tm_nWorldModels;\t\t// +0xa4\r\n",
+"};\r\n",
+"#define CIWORLD(pWorld)\t((CIMainWorld*)(pWorld))\r\n",
+"\r\n",
+"// What the client keeps for an LMessage (LMessageImpl::m_Unknown0C, packet.h; as serverde_impl.cpp).\r\n",
+"struct LMessageInfo\r\n",
+"{\r\n",
+"\tDDWORD\t\tm_MsgType;\t\t\t// +0x0c\r\n",
+"\tDDWORD\t\tm_Unk_10[3];\r\n",
+"\tDDWORD\t\tm_MsgID;\t\t\t// +0x1c\r\n",
+"};\r\n",
+"#define MSGINFO(pMsg)\t((LMessageInfo*)((LMessageImpl*)(pMsg))->m_Unknown0C)\r\n",
+"\r\n",
+"typedef struct FileRef_t\t\t\t// (S) name\r\n",
+"{\r\n",
+"\tint\t\t\tm_FileType;\t\t\t// +0x00\r\n",
+"\tchar\t\t*m_pFilename;\t\t// +0x04\r\n",
+"\tD_WORD\t\tm_FileID;\t\t\t// +0x08 (A; sizeof 12 [LTClientDE::OpenFile frame])\r\n",
+"} FileRef;\r\n",
+"\r\n",
+"int\t\t\tci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint);\t\t// Client.exe 0x28980 (S)\r\n",
+"BOOL\t\tCalcMotion(MotionInfo *pInfo);\t\t\t\t\t\t\t\t// 0x38c20 (S)\r\n",
+"void\t\tRotateWorldModel(MoveState *pState, DRotation *pRot);\t\t// 0x3d570 (S)\r\n",
+"DStream*\tcf_OpenFile(ClientFileMgr_t *pMgr, FileRef *pRef);\t\t\t// 0x48b0 (S)\r\n",
+"void\t\tr_ProcessAttachment(DObject *pObj, Attachment *pAttachment);\t// 0x44450 (S)\r\n",
+"\r\n",
+"#define MO_GOTHRUWORLD\t\t(1<<4)\t\t// (A) name\r\n"
+]
+],
+[
+"copy",
+180,
+182
+],
+[
+"text",
+[
+"// Eng_CPhysicsLT (vtable Client.exe 0x7f3c0, 12 bytes).\r\n",
+"class Eng_CPhysicsLT : public CPhysicsLT\r\n"
+]
+],
+[
+"copy",
+184,
+186
+],
+[
+"text",
+[
+"\t\t\t\t\tEng_CPhysicsLT(CClientMgr *pClientMgr)\r\n"
+]
+],
+[
+"copy",
+187,
+192
+],
+[
+"text",
+[
+"\tvirtual DRESULT\tSetVelocity(HOBJECT hObj, DVector *pVel);\r\n",
+"\tvirtual DRESULT\tSetAcceleration(HOBJECT hObj, DVector *pAccel);\r\n",
+"\tvirtual DRESULT\tMoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags);\r\n",
+"\tvirtual DRESULT\tUpdateMovement(MoveInfo *pInfo);\r\n",
+"\tvirtual DRESULT\tSetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD flags);\r\n",
+"\tvirtual DRESULT\tGetWorldObject(HOBJECT *hObj);\r\n",
+"\tvirtual DRESULT\tGetGlobalForce(DVector &vec);\r\n",
+"\tvirtual DRESULT\tSetGlobalForce(DVector &vec);\r\n",
+"\tvirtual DRESULT\tMovePushObjects(HOBJECT hToMove, DVector &newPos,\r\n",
+"\t\tHOBJECT *hPushObjects, DDWORD nPushObjects);\r\n",
+"\tvirtual DRESULT\tRotatePushObjects(HOBJECT hToMove, DRotation &newRot,\r\n",
+"\t\tHOBJECT *hPushObjects, DDWORD nPushObjects);\r\n"
+]
+],
+[
+"copy",
+205,
+206
+],
+[
+"text",
+[
+"\tCClientMgr\t\t*m_pClientMgr;\t\t// +0x08\r\n"
+]
+],
+[
+"copy",
+208,
+211
+],
+[
+"text",
+[
+"// The shared CommonLT implementation (Parse .. CreateMessage: Client.exe 0x27d80..0x2809f, another TU).\r\n",
+"class SharedCommonLT : public CommonLT\r\n"
+]
+],
+[
+"copy",
+213,
+215
+],
+[
+"text",
+[
+"\tvirtual DRESULT\tParse(ConParse *pParse);\r\n",
+"\tvirtual DRESULT\tGetObjectType(HOBJECT hObj, DDWORD *type);\r\n",
+"\tvirtual DRESULT\tGetModelAnimUserDims(HOBJECT hObject, DVector *pDims, HMODELANIM hAnim);\r\n",
+"\tvirtual DRESULT\tGetRotationVectors(DRotation &rot, DVector &up, DVector &right, DVector &forward);\r\n",
+"\tvirtual DRESULT\tSetupEuler(DRotation &rot, float pitch, float yaw, float roll);\r\n",
+"\tvirtual DRESULT\tCreateMessage(LMessage* &pMsg);\r\n",
+"};\r\n"
+]
+],
+[
+"copy",
+216,
+217
+],
+[
+"text",
+[
+"// ClientCommonLT (vtable Client.exe 0x7f410, 8 bytes).\r\n",
+"class ClientCommonLT : public SharedCommonLT\r\n",
+"{\r\n",
+"public:\r\n",
+"\t\t\t\t\tClientCommonLT(CClientMgr *pClientMgr)\t{m_pClientMgr = pClientMgr;}\r\n"
+]
+],
+[
+"copy",
+226,
+227
+],
+[
+"text",
+[
+"\tvirtual DRESULT\tGetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags);\r\n",
+"\tvirtual DRESULT\tGetPointStatus(DVector *pPoint);\r\n",
+"\tvirtual DRESULT\tGetPointShade(DVector *pPoint, DVector *pColor);\r\n",
+"\r\n",
+"\tCClientMgr\t\t*m_pClientMgr;\t\t// +0x04\r\n"
+]
+],
+[
+"copy",
+228,
+231
+],
+[
+"text",
+[
+"// LTClientDE (vtable Client.exe 0x7f438, 0x3b0 bytes).\r\n",
+"class LTClientDE : public ClientDE\r\n"
+]
+],
+[
+"copy",
+233,
+235
+],
+[
+"text",
+[
+"\t// Inline (Client.exe expands it into CreateLTClientDE).\r\n",
+"\tstatic ClientDE*\t\tCreateLTClientDE(CClientMgr *pClientMgr)\r\n"
+]
+],
+[
+"copy",
+236,
+237
+],
+[
+"text",
+[
+"\t\tLTClientDE *pRet;\r\n",
+"\r\n",
+"\t\tpRet = new LTClientDE;\r\n",
+"\t\tci_Init(pRet);\r\n",
+"\t\tpRet->m_pClientMgr = pClientMgr;\r\n",
+"\t\tpRet->m_pCommonLT = new ClientCommonLT(pClientMgr);\r\n",
+"\t\tpRet->m_pPhysicsLT = new Eng_CPhysicsLT(pClientMgr);\r\n",
+"\t\treturn pRet;\r\n"
+]
+],
+[
+"copy",
+238,
+240
+],
+[
+"text",
+[
+"\tvirtual\t\t\t\t\t~LTClientDE()\r\n"
+]
+],
+[
+"copy",
+255,
+256
+],
+[
+"text",
+[
+"\t\tdelete m_pCommonLT;\r\n",
+"\t\tdelete m_pPhysicsLT;\r\n"
+]
+],
+[
+"copy",
+260,
+262
+],
+[
+"copy",
+315,
+316
+],
+[
+"copy",
+268,
+269
+],
+[
+"text",
+[
+"\tvirtual DRESULT\t\t\tOpenFile(char *pFilename, DStream **pStream);\r\n",
+"\tvirtual DEParticle*\t\tAddParticle(HLOCALOBJ hObj, DVector *pPos, DVector *pVelocity, DVector *pColor, float lifeTime);\r\n",
+"\tvirtual DRESULT\t\t\tStartQuery(char *pInfo);\r\n",
+"\tvirtual DRESULT\t\t\tUpdateQuery();\r\n",
+"\tvirtual DRESULT\t\t\tGetQueryResults(NetSession* &pListHead);\r\n",
+"\tvirtual DRESULT\t\t\tEndQuery();\r\n",
+"\tvirtual DRESULT\t\t\tGetSConValueFloat(char *pName, float &val);\r\n",
+"\tvirtual DRESULT\t\t\tGetSConValueString(char *pName, char *valBuf, DDWORD bufLen);\r\n"
+]
+],
+[
+"copy",
+347,
+349
+],
+[
+"text",
+[
+"\tvirtual DRESULT\t\t\tSendToServer(LMessage &msg, DBYTE msgID, DDWORD flags);\r\n",
+"\tvirtual DRESULT\t\t\tProcessAttachments(HOBJECT hObj);\r\n",
+"\tvirtual DRESULT\t\t\tGetSpriteControl(HLOCALOBJ hObj, SpriteControl* &pControl);\r\n",
+"\tvirtual DRESULT\t\t\tGetPointStatus(DVector *pPoint);\r\n",
+"\tvirtual DRESULT\t\t\tGetPointShade(DVector *pPoint, DVector *pColor);\r\n",
+"\tvirtual DRESULT\t\t\tGetRotationVectors(DRotation *pRotation, DVector *pUp, DVector *pRight, DVector *pForward);\r\n",
+"\tvirtual DRESULT\t\t\tSetupEuler(DRotation *pRotation, float pitch, float yaw, float roll);\r\n",
+"\tvirtual HMESSAGEWRITE\tStartMessage(DBYTE messageID);\r\n",
+"\tvirtual DRESULT\t\t\tEndMessage2(HMESSAGEWRITE hMessage, DDWORD flags);\r\n",
+"\tvirtual DRESULT\t\t\tEndMessage(HMESSAGEWRITE hMessage);\r\n"
+]
+],
+[
+"copy",
+382,
+383
+],
+[
+"text",
+[
+"\tCClientMgr\t\t\t\t*m_pClientMgr;\t\t// +0x3ac\r\n"
+]
+],
+[
+"copy",
+394,
+395
+],
+[
+"copy",
+430,
+436
+],
+[
+"text",
+[
+"// Client.exe 0x4c40 (S) name; called by CClientMgr::Init.\r\n",
+"ClientDE* CreateLTClientDE(CClientMgr *pClientMgr)\r\n"
+]
+],
+[
+"copy",
+438,
+439
+],
+[
+"text",
+[
+"\treturn LTClientDE::CreateLTClientDE(pClientMgr);\r\n"
+]
+],
+[
+"copy",
+440,
+441
+],
+[
+"copy",
+443,
+446
+],
+[
+"text",
+[
+"// Eng_CPhysicsLT.\r\n"
+]
+],
+[
+"copy",
+447,
+449
+],
+[
+"text",
+[
+"DRESULT Eng_CPhysicsLT::SetVelocity(HOBJECT hObj, DVector *pVel)\r\n"
+]
+],
+[
+"copy",
+451,
+459
+],
+[
+"text",
+[
+"DRESULT Eng_CPhysicsLT::SetAcceleration(HOBJECT hObj, DVector *pAccel)\r\n"
+]
+],
+[
+"copy",
+461,
+469
+],
+[
+"text",
+[
+"DRESULT Eng_CPhysicsLT::MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags)\r\n"
+]
+],
+[
+"copy",
+471,
+473
+],
+[
+"text",
+[
+"\tDDWORD moFlags;\r\n"
+]
+],
+[
+"copy",
+478,
+481
+],
+[
+"text",
+[
+"\tif(!m_pClientMgr->m_pCurShell || !m_pClientMgr->m_pCurShell->m_pWorld)\r\n"
+]
+],
+[
+"copy",
+483,
+487
+],
+[
+"text",
+[
+"\tmoveState.SetupBP(m_pClientMgr->m_pCurShell->m_pWorld->m_pWorldBsp, m_pClientMgr->m_MoveAbstract, hObj);\r\n"
+]
+],
+[
+"copy",
+488,
+493
+],
+[
+"copy",
+496,
+500
+],
+[
+"text",
+[
+"DRESULT Eng_CPhysicsLT::UpdateMovement(MoveInfo *pMoveInfo)\r\n"
+]
+],
+[
+"copy",
+502,
+503
+],
+[
+"text",
+[
+"\tMotionInfo *pState;\r\n"
+]
+],
+[
+"copy",
+504,
+507
+],
+[
+"text",
+[
+"\tpState = &m_pClientMgr->m_MotionInfo;\r\n"
+]
+],
+[
+"copy",
+508,
+525
+],
+[
+"text",
+[
+"DRESULT Eng_CPhysicsLT::SetObjectDims(HOBJECT hObj, DVector *pNewDims, DDWORD flags)\r\n"
+]
+],
+[
+"copy",
+527,
+528
+],
+[
+"text",
+[
+"\tDVector newDims;\r\n"
+]
+],
+[
+"copy",
+529,
+530
+],
+[
+"copy",
+531,
+534
+],
+[
+"text",
+[
+"\tif(!m_pClientMgr->m_pCurShell || !m_pClientMgr->m_pCurShell->m_pWorld)\r\n"
+]
+],
+[
+"copy",
+536,
+537
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, CPhysicsLT::SetObjectDims, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+538,
+545
+],
+[
+"text",
+[
+"\t\tmoveState.SetupBP(m_pClientMgr->m_pCurShell->m_pWorld->m_pWorldBsp, m_pClientMgr->m_MoveAbstract, hObj);\r\n",
+"\t\tif(ChangeObjectDimensions(&moveState, newDims, flags & SETDIMS_PUSHOBJECTS, TRUE))\r\n"
+]
+],
+[
+"copy",
+547,
+558
+],
+[
+"text",
+[
+"\t\treturn DE_INVALIDPARAMS;\r\n"
+]
+],
+[
+"copy",
+559,
+562
+],
+[
+"text",
+[
+"DRESULT Eng_CPhysicsLT::GetWorldObject(HOBJECT *hObj)\r\n"
+]
+],
+[
+"copy",
+564,
+565
+],
+[
+"text",
+[
+"\t*hObj = m_pClientMgr->m_pWorldObject;\r\n"
+]
+],
+[
+"copy",
+566,
+569
+],
+[
+"text",
+[
+"DRESULT Eng_CPhysicsLT::GetGlobalForce(DVector &vec)\r\n"
+]
+],
+[
+"copy",
+571,
+572
+],
+[
+"text",
+[
+"\tvec = m_pClientMgr->m_MotionInfo.m_Force;\r\n"
+]
+],
+[
+"copy",
+587,
+590
+],
+[
+"text",
+[
+"DRESULT Eng_CPhysicsLT::SetGlobalForce(DVector &vec)\r\n"
+]
+],
+[
+"copy",
+593,
+594
+],
+[
+"text",
+[
+"\tm_pClientMgr->m_MotionInfo.SetForce(&vec);\r\n",
+"\treturn LT_OK;\r\n"
+]
+],
+[
+"copy",
+604,
+606
+],
+[
+"text",
+[
+"DRESULT Eng_CPhysicsLT::MovePushObjects(HOBJECT hToMove, DVector &newPos,\r\n",
+"\tHOBJECT *hPushObjects, DDWORD nPushObjects)\r\n",
+"{\r\n",
+"\tMoveState moveState;\r\n",
+"\r\n",
+"\tCHECK_PARAMS(hToMove && hPushObjects, CPhysicsLT::MovePushObjects);\r\n",
+"\r\n",
+"\tif(!m_pClientMgr->m_pCurShell || !m_pClientMgr->m_pCurShell->m_pWorld)\r\n",
+"\t{\r\n",
+"\t\tRETURN_ERROR(3, CPhysicsLT::MovePushObjects, LT_NOTINITIALIZED);\r\n",
+"\t}\r\n",
+"\r\n",
+"\tmoveState.SetupBP(m_pClientMgr->m_pCurShell->m_pWorld->m_pWorldBsp, m_pClientMgr->m_MoveAbstract, hToMove);\r\n"
+]
+],
+[
+"copy",
+607,
+613
+],
+[
+"text",
+[
+"DRESULT Eng_CPhysicsLT::RotatePushObjects(HOBJECT hToMove, DRotation &newRot,\r\n",
+"\tHOBJECT *hPushObjects, DDWORD nPushObjects)\r\n"
+]
+],
+[
+"copy",
+616,
+617
+],
+[
+"copy",
+618,
+619
+],
+[
+"copy",
+620,
+621
+],
+[
+"text",
+[
+"\tCHECK_PARAMS(hToMove && hPushObjects, CPhysicsLT::MovePushObjects);\r\n"
+]
+],
+[
+"copy",
+622,
+623
+],
+[
+"text",
+[
+"\tif(!m_pClientMgr->m_pCurShell || !m_pClientMgr->m_pCurShell->m_pWorld)\r\n"
+]
+],
+[
+"copy",
+625,
+626
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(3, CPhysicsLT::RotatePushObjects, LT_NOTINITIALIZED);\r\n"
+]
+],
+[
+"copy",
+627,
+631
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(3, CPhysicsLT::RotatePushObjects, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+632,
+634
+],
+[
+"text",
+[
+"\tmoveState.SetupBP(m_pClientMgr->m_pCurShell->m_pWorld->m_pWorldBsp, m_pClientMgr->m_MoveAbstract, hToMove);\r\n"
+]
+],
+[
+"copy",
+635,
+637
+],
+[
+"text",
+[
+"\tRotateWorldModel(&moveState, &newRot);\r\n"
+]
+],
+[
+"copy",
+652,
+657
+],
+[
+"text",
+[
+"// ClientCommonLT.\r\n"
+]
+],
+[
+"copy",
+658,
+660
+],
+[
+"text",
+[
+"// The poly an HPOLY names (world model index in the high word, 0xFFFF = the main BSP).\r\n"
+]
+],
+[
+"copy",
+661,
+663
+],
+[
+"text",
+[
+"\tCIMainWorld *pWorld;\r\n",
+"\tCIWorldBsp *pBsp;\r\n",
+"\tDDWORD iWorld, iPoly;\r\n"
+]
+],
+[
+"copy",
+665,
+666
+],
+[
+"text",
+[
+"\tpWorld = CIWORLD(pClientMgr->m_pCurShell->m_pWorld);\r\n",
+"\tiWorld = hPoly >> 16;\r\n",
+"\tiPoly = hPoly & 0xFFFF;\r\n",
+"\tif(iWorld == 0xFFFF)\r\n",
+"\t{\r\n",
+"\t\tpBsp = pWorld->m_pWorldBsp;\r\n",
+"\t}\r\n",
+"\telse\r\n",
+"\t{\r\n",
+"\t\tif(iWorld >= pWorld->m_nWorldModels)\r\n",
+"\t\t\treturn DNULL;\r\n"
+]
+],
+[
+"copy",
+669,
+670
+],
+[
+"text",
+[
+"\t\tpBsp = pWorld->m_WorldModels[iWorld]->m_pOriginalBsp;\r\n"
+]
+],
+[
+"copy",
+675,
+677
+],
+[
+"text",
+[
+"\tif(iPoly >= pBsp->m_nPolyRefs)\r\n",
+"\t\treturn DNULL;\r\n"
+]
+],
+[
+"copy",
+683,
+684
+],
+[
+"text",
+[
+"\treturn pBsp->m_PolyRefs[iPoly].m_pPoly;\r\n"
+]
+],
+[
+"copy",
+691,
+693
+],
+[
+"text",
+[
+"DRESULT ClientCommonLT::GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)\r\n"
+]
+],
+[
+"copy",
+718,
+721
+],
+[
+"text",
+[
+"\tif(!m_pClientMgr->m_pCurShell || !m_pClientMgr->m_pCurShell->m_pWorld)\r\n"
+]
+],
+[
+"copy",
+722,
+731
+],
+[
+"text",
+[
+"\t\t*pFlags = pPoly->m_pSurface->m_TextureFlags;\r\n"
+]
+],
+[
+"copy",
+732,
+736
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(2, CommonLT::GetPolyTextureFlags, DE_ERROR);\r\n"
+]
+],
+[
+"copy",
+737,
+740
+],
+[
+"text",
+[
+"DRESULT ClientCommonLT::GetPointStatus(DVector *pPoint)\r\n"
+]
+],
+[
+"copy",
+745,
+746
+],
+[
+"text",
+[
+"\tif(!m_pClientMgr->m_pCurShell || !m_pClientMgr->m_pCurShell->m_pWorld)\r\n",
+"\t\treturn DE_NOTINWORLD;\r\n"
+]
+],
+[
+"copy",
+748,
+749
+],
+[
+"text",
+[
+"\treturn ci_IsPointInsideBSP(CIWORLD(m_pClientMgr->m_pCurShell->m_pWorld)->m_pWorldBsp->m_RootNode, pPoint) ?\r\n",
+"\t\tDE_INSIDE : DE_OUTSIDE;\r\n"
+]
+],
+[
+"copy",
+752,
+754
+],
+[
+"text",
+[
+"inline void w_DoLightLookup(LightTable *pTable, DVector *pPos, DRGBColor *pRGB);\r\n",
+"\r\n",
+"DRESULT ClientCommonLT::GetPointShade(DVector *pPoint, DVector *pColor)\r\n"
+]
+],
+[
+"copy",
+756,
+757
+],
+[
+"text",
+[
+"\tDRGBColor rgb;\r\n"
+]
+],
+[
+"copy",
+820,
+822
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, ClientDE::OpenFile, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+823,
+824
+],
+[
+"text",
+[
+"\tif(!m_pClientMgr->m_pCurShell || !m_pClientMgr->m_pCurShell->m_pWorld)\r\n",
+"\t\treturn DE_NOTINWORLD;\r\n"
+]
+],
+[
+"copy",
+826,
+827
+],
+[
+"text",
+[
+"\tw_DoLightLookup(&CIWORLD(m_pClientMgr->m_pCurShell->m_pWorld)->m_LightTable, pPoint, &rgb);\r\n"
+]
+],
+[
+"copy",
+828,
+835
+],
+[
+"text",
+[
+"// The light grid lookup (Shogo Linux name and parameter types; the same inline as serverde_impl.cpp's\r\n",
+"// -- the kept Client.exe copy is this TU's, 0x5650).\r\n",
+"inline void w_DoLightLookup(LightTable *pTable, DVector *pPos, DRGBColor *pRGB)\r\n"
+]
+],
+[
+"copy",
+839,
+840
+],
+[
+"text",
+[
+"    DVector samples[8];\r\n",
+"    DVector xySamples[2];\r\n",
+"    DVector fSamplePt;\r\n",
+"    DVector ySamples[2];\r\n",
+"    float invX, invY, invZ;\r\n",
+"    int x, y, z;\r\n",
+"    DRGBColor *pBase;\r\n"
+]
+],
+[
+"copy",
+848,
+849
+],
+[
+"text",
+[
+"    fSamplePt.x = (pPos->x - pTable->m_LookupStart.x) * pTable->m_InvBlockSize.x;\r\n",
+"    fSamplePt.y = (pPos->y - pTable->m_LookupStart.y) * pTable->m_InvBlockSize.y;\r\n",
+"    fSamplePt.z = (pPos->z - pTable->m_LookupStart.z) * pTable->m_InvBlockSize.z;\r\n"
+]
+],
+[
+"copy",
+853,
+854
+],
+[
+"text",
+[
+"    x = (int)fSamplePt.x;\r\n",
+"    y = (int)fSamplePt.y;\r\n",
+"    z = (int)fSamplePt.z;\r\n"
+]
+],
+[
+"copy",
+860,
+861
+],
+[
+"text",
+[
+"    if(x < 0)\r\n",
+"        x = 0;\r\n",
+"    else if(x > pTable->m_DimsMinus1[0])\r\n",
+"        x = pTable->m_DimsMinus1[0];\r\n"
+]
+],
+[
+"copy",
+872,
+873
+],
+[
+"text",
+[
+"    if(y < 0)\r\n",
+"        y = 0;\r\n",
+"    else if(y > pTable->m_DimsMinus1[1])\r\n",
+"        y = pTable->m_DimsMinus1[1];\r\n"
+]
+],
+[
+"copy",
+884,
+885
+],
+[
+"text",
+[
+"    if(z < 0)\r\n",
+"        z = 0;\r\n",
+"    else if(z > pTable->m_DimsMinus1[2])\r\n",
+"        z = pTable->m_DimsMinus1[2];\r\n"
+]
+],
+[
+"copy",
+896,
+897
+],
+[
+"text",
+[
+"    fSamplePt.x -= (float)floor(fSamplePt.x);\r\n",
+"    fSamplePt.y -= (float)floor(fSamplePt.y);\r\n",
+"    fSamplePt.z -= (float)floor(fSamplePt.z);\r\n",
+"\r\n",
+"    invX = 1.0f - fSamplePt.x;\r\n",
+"    invY = 1.0f - fSamplePt.y;\r\n",
+"    invZ = 1.0f - fSamplePt.z;\r\n",
+"\r\n",
+"    pBase = &pTable->m_pData[x + y*pTable->m_Dims[0] + z*pTable->m_XSizeTimesYSize];\r\n"
+]
+],
+[
+"copy",
+898,
+910
+],
+[
+"text",
+[
+"\r\n",
+"    // Interpolate along Y, then X, in both Z layers, then along Z.\r\n",
+"    ySamples[0].x = samples[0].x*fSamplePt.y + samples[2].x*invY;\r\n",
+"    ySamples[0].y = samples[0].y*fSamplePt.y + samples[2].y*invY;\r\n",
+"    ySamples[0].z = samples[0].z*fSamplePt.y + samples[2].z*invY;\r\n",
+"    ySamples[1].x = samples[1].x*fSamplePt.y + samples[3].x*invY;\r\n",
+"    ySamples[1].y = samples[1].y*fSamplePt.y + samples[3].y*invY;\r\n",
+"    ySamples[1].z = samples[1].z*fSamplePt.y + samples[3].z*invY;\r\n",
+"    xySamples[0].x = ySamples[1].x*fSamplePt.x + ySamples[0].x*invX;\r\n",
+"    xySamples[0].y = ySamples[1].y*fSamplePt.x + ySamples[0].y*invX;\r\n",
+"    xySamples[0].z = ySamples[1].z*fSamplePt.x + ySamples[0].z*invX;\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+910,
+925
+],
+[
+"text",
+[
+"    ySamples[0].x = samples[4].x*fSamplePt.y + samples[6].x*invY;\r\n",
+"    ySamples[0].y = samples[4].y*fSamplePt.y + samples[6].y*invY;\r\n",
+"    ySamples[0].z = samples[4].z*fSamplePt.y + samples[6].z*invY;\r\n",
+"    ySamples[1].x = samples[5].x*fSamplePt.y + samples[7].x*invY;\r\n",
+"    ySamples[1].y = samples[5].y*fSamplePt.y + samples[7].y*invY;\r\n",
+"    ySamples[1].z = samples[5].z*fSamplePt.y + samples[7].z*invY;\r\n",
+"    xySamples[1].x = ySamples[1].x*fSamplePt.x + ySamples[0].x*invX;\r\n",
+"    xySamples[1].y = ySamples[1].y*fSamplePt.x + ySamples[0].y*invX;\r\n",
+"    xySamples[1].z = ySamples[1].z*fSamplePt.x + ySamples[0].z*invX;\r\n"
+]
+],
+[
+"copy",
+971,
+972
+],
+[
+"text",
+[
+"    ySamples[0].x = xySamples[1].x*fSamplePt.z + xySamples[0].x*invZ;\r\n",
+"    ySamples[0].y = xySamples[1].y*fSamplePt.z + xySamples[0].y*invZ;\r\n",
+"    ySamples[0].z = xySamples[1].z*fSamplePt.z + xySamples[0].z*invZ;\r\n",
+"    pRGB->r = (DBYTE)ySamples[0].x;\r\n",
+"    pRGB->g = (DBYTE)ySamples[0].y;\r\n",
+"    pRGB->b = (DBYTE)ySamples[0].z;\r\n"
+]
+],
+[
+"copy",
+1077,
+1081
+],
+[
+"text",
+[
+"// LTClientDE.\r\n"
+]
+],
+[
+"copy",
+1082,
+1084
+],
+[
+"text",
+[
+"DRESULT LTClientDE::OpenFile(char *pFilename, DStream **pStream)\r\n"
+]
+],
+[
+"copy",
+1268,
+1273
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, ClientDE::OpenFile, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+1274,
+1285
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(3, ClientDE::OpenFile, DE_NOTFOUND);\r\n"
+]
+],
+[
+"copy",
+1286,
+1289
+],
+[
+"text",
+[
+"// Add a particle (Mac Shogo ps_AddParticle; AVP2 particlesystem.h).\r\n",
+"inline PSParticle* ps_AddParticle(ParticleSystem *pSystem, DVector *pPos, DVector *pColor, DVector *pVel, float lifeTime)\r\n"
+]
+],
+[
+"copy",
+1315,
+1320
+],
+[
+"text",
+[
+"\t\treturn DNULL;\r\n"
+]
+],
+[
+"copy",
+1321,
+1330
+],
+[
+"text",
+[
+"\tVEC_COPY(pParticle->m_Pos, *pPos);\r\n",
+"\tVEC_COPY(pParticle->m_Color, *pColor);\r\n",
+"\tVEC_COPY(pParticle->m_Velocity, *pVel);\r\n"
+]
+],
+[
+"copy",
+1334,
+1335
+],
+[
+"copy",
+1337,
+1341
+],
+[
+"text",
+[
+"\t((PSParticle*)pParticle->m_pNext)->m_pPrev = pParticle;\r\n"
+]
+],
+[
+"copy",
+1342,
+1349
+],
+[
+"text",
+[
+"DEParticle* LTClientDE::AddParticle(HLOCALOBJ hObj, DVector *pPos, DVector *pVelocity, DVector *pColor, float lifeTime)\r\n"
+]
+],
+[
+"copy",
+1351,
+1352
+],
+[
+"text",
+[
+"\tParticleSystem *pSystem = (ParticleSystem*)hObj;\r\n"
+]
+],
+[
+"copy",
+1353,
+1356
+],
+[
+"text",
+[
+"\t\treturn ps_AddParticle(pSystem, pPos, pColor, pVelocity, lifeTime);\r\n"
+]
+],
+[
+"copy",
+1357,
+1360
+],
+[
+"text",
+[
+"\t\treturn DNULL;\r\n"
+]
+],
+[
+"copy",
+1361,
+1364
+],
+[
+"text",
+[
+"DRESULT LTClientDE::StartQuery(char *pInfo)\r\n"
+]
+],
+[
+"copy",
+1367,
+1376
+],
+[
+"text",
+[
+"DRESULT LTClientDE::UpdateQuery()\r\n"
+]
+],
+[
+"copy",
+1378,
+1387
+],
+[
+"text",
+[
+"DRESULT LTClientDE::GetQueryResults(NetSession* &pListHead)\r\n"
+]
+],
+[
+"copy",
+1389,
+1390
+],
+[
+"text",
+[
+"\tCBaseDriver *pDriver;\r\n"
+]
+],
+[
+"copy",
+1391,
+1392
+],
+[
+"text",
+[
+"\tpListHead = DNULL;\r\n",
+"\tpDriver = m_pClientMgr->m_NetMgr.m_pMainDriver;\r\n"
+]
+],
+[
+"copy",
+1393,
+1399
+],
+[
+"text",
+[
+"DRESULT LTClientDE::EndQuery()\r\n"
+]
+],
+[
+"copy",
+1401,
+1410
+],
+[
+"text",
+[
+"DRESULT LTClientDE::GetSConValueFloat(char *pName, float &val)\r\n"
+]
+],
+[
+"copy",
+1412,
+1413
+],
+[
+"text",
+[
+"\tDECommandVar *pVar;\r\n"
+]
+],
+[
+"copy",
+1414,
+1416
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(2, ClientDE::GetSConValueFloat, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+1417,
+1419
+],
+[
+"text",
+[
+"\tpVar = cc_FindConsoleVar(&m_pClientMgr->m_ConsoleState, pName);\r\n"
+]
+],
+[
+"copy",
+1420,
+1427
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR_PARAM(2, ClientDE::GetSConValueFloat, DE_NOTFOUND, pName);\r\n"
+]
+],
+[
+"copy",
+1428,
+1431
+],
+[
+"text",
+[
+"DRESULT LTClientDE::GetSConValueString(char *pName, char *valBuf, DDWORD bufLen)\r\n"
+]
+],
+[
+"copy",
+1433,
+1434
+],
+[
+"text",
+[
+"\tDECommandVar *pVar;\r\n"
+]
+],
+[
+"copy",
+1435,
+1437
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(2, ClientDE::GetSConValueString, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+1438,
+1440
+],
+[
+"text",
+[
+"\tpVar = cc_FindConsoleVar(&m_pClientMgr->m_ConsoleState, pName);\r\n"
+]
+],
+[
+"copy",
+1441,
+1449
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR_PARAM(2, ClientDE::GetSConValueString, DE_NOTFOUND, pName);\r\n"
+]
+],
+[
+"copy",
+1450,
+1453
+],
+[
+"text",
+[
+"float LTClientDE::GetServerConVarValueFloat(char *pName)\r\n"
+]
+],
+[
+"copy",
+1455,
+1456
+],
+[
+"text",
+[
+"\tDECommandVar *pVar;\r\n"
+]
+],
+[
+"copy",
+1457,
+1460
+],
+[
+"text",
+[
+"\t\tpVar = cc_FindConsoleVar(&m_pClientMgr->m_ConsoleState, pName);\r\n"
+]
+],
+[
+"copy",
+1461,
+1468
+],
+[
+"text",
+[
+"char* LTClientDE::GetServerConVarValueString(char *pName)\r\n"
+]
+],
+[
+"copy",
+1470,
+1471
+],
+[
+"text",
+[
+"\tDECommandVar *pVar;\r\n"
+]
+],
+[
+"copy",
+1472,
+1475
+],
+[
+"text",
+[
+"\t\tpVar = cc_FindConsoleVar(&m_pClientMgr->m_ConsoleState, pName);\r\n"
+]
+],
+[
+"copy",
+1476,
+1480
+],
+[
+"text",
+[
+"\treturn DNULL;\r\n"
+]
+],
+[
+"copy",
+1481,
+1483
+],
+[
+"text",
+[
+"DRESULT LTClientDE::SendToServer(LMessage &msg, DBYTE msgID, DDWORD flags)\r\n"
+]
+],
+[
+"copy",
+1485,
+1486
+],
+[
+"copy",
+1487,
+1488
+],
+[
+"copy",
+1490,
+1500
+],
+[
+"text",
+[
+"\tRETURN_ERROR(2, ClientDE::SendToServer, LT_NOTINITIALIZED);\r\n"
+]
+],
+[
+"copy",
+1502,
+1504
+],
+[
+"text",
+[
+"DRESULT LTClientDE::ProcessAttachments(HOBJECT hObj)\r\n"
+]
+],
+[
+"copy",
+1506,
+1510
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(2, ClientDE::ProcessAttachments, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+1511,
+1522
+],
+[
+"text",
+[
+"DRESULT LTClientDE::GetSpriteControl(HLOCALOBJ hObj, SpriteControl* &pControl)\r\n"
+]
+],
+[
+"copy",
+1524,
+1527
+],
+[
+"text",
+[
+"\t\tpControl = (SpriteControl*)&((SpriteObject*)hObj)->m_SCImpl;\r\n"
+]
+],
+[
+"copy",
+1528,
+1531
+],
+[
+"text",
+[
+"\tRETURN_ERROR(2, ClientDE::GetSpriteControl, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+1532,
+1534
+],
+[
+"text",
+[
+"DRESULT LTClientDE::GetPointStatus(DVector *pPoint)\r\n"
+]
+],
+[
+"copy",
+1699,
+1703
+],
+[
+"text",
+[
+"DRESULT LTClientDE::GetPointShade(DVector *pPoint, DVector *pColor)\r\n"
+]
+],
+[
+"copy",
+1705,
+1709
+],
+[
+"text",
+[
+"DRESULT LTClientDE::GetRotationVectors(DRotation *pRotation, DVector *pUp, DVector *pRight, DVector *pForward)\r\n",
+"{\r\n",
+"\tif(pRotation && pUp && pRight && pForward)\r\n",
+"\t\treturn m_pCommonLT->GetRotationVectors(*pRotation, *pUp, *pRight, *pForward);\r\n",
+"\r\n",
+"\tRETURN_ERROR(2, ClientDE::GetRotationVectors, DE_INVALIDPARAMS);\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT LTClientDE::SetupEuler(DRotation *pRotation, float pitch, float yaw, float roll)\r\n",
+"{\r\n",
+"\tif(!pRotation)\r\n",
+"\t\tRETURN_ERROR(2, ClientDE::SetupEuler, DE_INVALIDPARAMS);\r\n",
+"\r\n",
+"\treturn m_pCommonLT->SetupEuler(*pRotation, pitch, yaw, roll);\r\n",
+"}\r\n",
+"\r\n",
+"HMESSAGEWRITE LTClientDE::StartMessage(DBYTE messageID)\r\n"
+]
+],
+[
+"copy",
+1711,
+1714
+],
+[
+"text",
+[
+"\tpPacket = m_pClientMgr->GetPacket();\r\n"
+]
+],
+[
+"copy",
+1715,
+1718
+],
+[
+"text",
+[
+"\t\tMSGINFO(pMsg)->m_MsgID = messageID;\r\n"
+]
+],
+[
+"copy",
+1719,
+1722
+],
+[
+"text",
+[
+"\treturn DNULL;\r\n"
+]
+],
+[
+"copy",
+1723,
+1725
+],
+[
+"text",
+[
+"DRESULT LTClientDE::EndMessage2(HMESSAGEWRITE hMessage, DDWORD flags)\r\n"
+]
+],
+[
+"copy",
+1727,
+1728
+],
+[
+"text",
+[
+"\tDRESULT dResult;\r\n"
+]
+],
+[
+"copy",
+1729,
+1730
+],
+[
+"text",
+[
+"\tif(!hMessage)\r\n",
+"\t\tRETURN_ERROR(2, ClientDE::EndMessage2, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+1732,
+1733
+],
+[
+"text",
+[
+"\tdResult = SendToServer(*hMessage, (DBYTE)MSGINFO(hMessage)->m_MsgID, flags);\r\n"
+]
+],
+[
+"copy",
+1734,
+1738
+],
+[
+"text",
+[
+"DRESULT LTClientDE::EndMessage(HMESSAGEWRITE hMessage)\r\n"
+]
+],
+[
+"copy",
+1740,
+1744
+],
+[
+"text",
+[
+"HMESSAGEWRITE LTClientDE::StartHMessageWrite()\r\n"
+]
+],
+[
+"copy",
+1746,
+1749
+],
+[
+"text",
+[
+"\tpPacket = m_pClientMgr->GetPacket();\r\n"
+]
+],
+[
+"copy",
+1750,
+1751
+],
+[
+"text",
+[
+"\treturn &pPacket->m_Message;\r\n"
+]
+],
+[
+"copy",
+2171,
+2175
+],
+[
+"text",
+[
+"// ci_ functions defined before ci_Init.\r\n"
+]
+],
+[
+"copy",
+2176,
+2178
+],
+[
+"text",
+[
+"DBOOL ci_GetSurfaceBounds(SurfaceData *pSurface, DVector *pMin, DVector *pMax)\r\n"
+]
+],
+[
+"copy",
+2180,
+2181
+],
+[
+"text",
+[
+"\tCIWorldBsp *pBsp;\r\n"
+]
+],
+[
+"copy",
+2182,
+2184
+],
+[
+"text",
+[
+"\tDVector *pVec;\r\n",
+"\tD_WORD iPoly, i;\r\n"
+]
+],
+[
+"copy",
+2186,
+2187
+],
+[
+"text",
+[
+"\tif(!g_pClientMgr->m_pCurShell || !g_pClientMgr->m_pCurShell->m_pWorld || !pSurface || !pMin || !pMax)\r\n",
+"\t\treturn DFALSE;\r\n"
+]
+],
+[
+"copy",
+2189,
+2190
+],
+[
+"text",
+[
+"\tpInternalSurface = (Surface*)pSurface;\r\n",
+"\tpBsp = CIWORLD(g_pClientMgr->m_pCurShell->m_pWorld)->m_pWorldBsp;\r\n"
+]
+],
+[
+"copy",
+2192,
+2202
+],
+[
+"text",
+[
+"\t\t\tpVec = pPoly->m_Vertices[i].m_Vec;\r\n",
+"\t\t\tVEC_MIN(*pMin, *pVec, *pMin);\r\n",
+"\t\t\tVEC_MAX(*pMax, *pVec, *pMax);\r\n"
+]
+],
+[
+"copy",
+2205,
+2210
+],
+[
+"text",
+[
+"\treturn DTRUE;\r\n"
+]
+],
+[
+"copy",
+2211,
+2213
+],
+[
+"text",
+[
+"DRESULT ci_SetPolyHideStatus(HPOLY hPoly, DBOOL bHide)\r\n"
+]
+],
+[
+"copy",
+2215,
+2219
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, ClientDE::SetPolyHideStatus, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+2220,
+2221
+],
+[
+"text",
+[
+"\tif(g_pClientMgr->m_pCurShell && g_pClientMgr->m_pCurShell->m_pWorld)\r\n"
+]
+],
+[
+"copy",
+2222,
+2227
+],
+[
+"text",
+[
+"\t\t\t\tpPoly->m_pSurface->m_Flags |= SURF_INVISIBLE;\r\n"
+]
+],
+[
+"copy",
+2228,
+2229
+],
+[
+"text",
+[
+"\t\t\t\tpPoly->m_pSurface->m_Flags &= ~SURF_INVISIBLE;\r\n"
+]
+],
+[
+"copy",
+2230,
+2235
+],
+[
+"text",
+[
+"\tRETURN_ERROR(1, ClientDE::SetPolyHideStatus, DE_ERROR);\r\n"
+]
+],
+[
+"copy",
+2236,
+2238
+],
+[
+"text",
+[
+"DRESULT ci_GetPolyIndex(HPOLY hPoly, DDWORD *pIndex)\r\n",
+"{\r\n",
+"\tWorldPoly *pPoly;\r\n",
+"\tCIWorldBsp *pBsp;\r\n",
+"\tDDWORD i;\r\n",
+"\r\n",
+"\tif(!hPoly || !pIndex)\r\n",
+"\t\tRETURN_ERROR(1, ClientDE::GetPolyIndex, DE_INVALIDPARAMS);\r\n",
+"\r\n",
+"\t*pIndex = 0;\r\n",
+"\tif(g_pClientMgr->m_pCurShell && g_pClientMgr->m_pCurShell->m_pWorld)\r\n"
+]
+],
+[
+"copy",
+2222,
+2226
+],
+[
+"text",
+[
+"\t\t\tpBsp = CIWORLD(g_pClientMgr->m_pCurShell->m_pWorld)->m_pWorldBsp;\r\n",
+"\t\t\tfor(i=0; i < pBsp->m_nPolies; i++)\r\n",
+"\t\t\t{\r\n",
+"\t\t\t\tif(pBsp->m_Polies[i] == pPoly)\r\n",
+"\t\t\t\t{\r\n",
+"\t\t\t\t\t*pIndex = i;\r\n",
+"\t\t\t\t\treturn LT_OK;\r\n",
+"\t\t\t\t}\r\n",
+"\t\t\t}\r\n",
+"\t\t}\r\n",
+"\t}\r\n",
+"\r\n",
+"\tRETURN_ERROR(1, ClientDE::GetPolyIndex, DE_ERROR);\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT ci_GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)\r\n"
+]
+],
+[
+"copy",
+2240,
+2244
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, ClientDE::GetPolyTextureFlags, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+2245,
+2247
+],
+[
+"text",
+[
+"\tif(g_pClientMgr->m_pCurShell && g_pClientMgr->m_pCurShell->m_pWorld)\r\n"
+]
+],
+[
+"copy",
+2248,
+2252
+],
+[
+"text",
+[
+"\t\t\t*pFlags = pPoly->m_pSurface->m_TextureFlags;\r\n"
+]
+],
+[
+"copy",
+2253,
+2257
+],
+[
+"text",
+[
+"\tRETURN_ERROR(2, ClientDE::GetPolyTextureFlags, DE_ERROR);\r\n"
+]
+],
+[
+"copy",
+2258,
+2260
+],
+[
+"text",
+[
+"DRESULT ci_SetModelHook(ModelHookFn fn, void *pUser)\r\n"
+]
+],
+[
+"copy",
+2262,
+2263
+],
+[
+"text",
+[
+"\tg_pClientMgr->m_ModelHookFn = (void*)fn;\r\n"
+]
+],
+[
+"copy",
+2264,
+2268
+],
+[
+"text",
+[
+"DRESULT ci_InitNetworking(char *pDriver, DDWORD dwFlags)\r\n"
+]
+],
+[
+"copy",
+2270,
+2275
+],
+[
+"text",
+[
+"\t\tg_pClientMgr->m_pCurShell = DNULL;\r\n"
+]
+],
+[
+"copy",
+2276,
+2282
+],
+[
+"text",
+[
+"DRESULT ci_GetServiceList(NetService* &pListHead)\r\n"
+]
+],
+[
+"copy",
+2284,
+2288
+],
+[
+"text",
+[
+"DRESULT ci_FreeServiceList(NetService *pListHead)\r\n"
+]
+],
+[
+"copy",
+2290,
+2292
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(2, ClientDE::GetServiceList, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+2293,
+2297
+],
+[
+"text",
+[
+"DRESULT ci_SelectService(HNETSERVICE hNetService)\r\n"
+]
+],
+[
+"copy",
+2299,
+2301
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(2, ClientDE::SelectService, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+2302,
+2306
+],
+[
+"text",
+[
+"DRESULT ci_GetSessionList(NetSession* &pListHead, char *pInfo)\r\n"
+]
+],
+[
+"copy",
+2308,
+2312
+],
+[
+"text",
+[
+"DRESULT ci_FreeSessionList(NetSession *pListHead)\r\n"
+]
+],
+[
+"copy",
+2314,
+2318
+],
+[
+"text",
+[
+"DRESULT ci_GetTcpIpAddress(char* sAddress, DDWORD dwBufferSize)\r\n"
+]
+],
+[
+"copy",
+2320,
+2321
+],
+[
+"text",
+[
+"\tunsigned short hostPort;\r\n"
+]
+],
+[
+"copy",
+2346,
+2348
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, ClientDE::GetTcpIpAddress, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+2349,
+2353
+],
+[
+"text",
+[
+"DRESULT ci_IsLobbyLaunched(char* sDriver)\r\n"
+]
+],
+[
+"copy",
+2355,
+2366
+],
+[
+"text",
+[
+"\t\t\tRETURN_ERROR(1, ClientDE::IsLobbyLaunched, DE_ERROR);\r\n"
+]
+],
+[
+"copy",
+2367,
+2372
+],
+[
+"text",
+[
+"DRESULT ci_GetLobbyLaunchInfo(char* sDriver, void** ppLobbyLaunchData)\r\n"
+]
+],
+[
+"copy",
+2374,
+2378
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, ClientDE::GetLobbyLaunchInfo, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+2379,
+2388
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, ClientDE::GetLobbyLaunchInfo, DE_ERROR);\r\n"
+]
+],
+[
+"copy",
+2389,
+2391
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, ClientDE::GetLobbyLaunchInfo, DE_ERROR);\r\n"
+]
+],
+[
+"copy",
+2392,
+2397
+],
+[
+"text",
+[
+"// Client.exe 0x6e00: fills the ClientDE function table (AVP2: ci_Init(ILTClient*); store order = source order).\r\n",
+"void ci_Init(ClientDE *pClientDE)\r\n"
 ]
 ],
 [
@@ -513,17 +3076,17 @@
 [
 "text",
 [
-"\tpClientDE->StartVideo = ci_StartVideo;\n",
-"\tpClientDE->StopVideo = ci_StopVideo;\n",
-"\tpClientDE->UpdateVideo = ci_UpdateVideo;\n",
-"\tpClientDE->IsVideoPlaying = ci_IsVideoPlaying;\n",
-"\tpClientDE->FormatString = ci_FormatString;\n",
-"\tpClientDE->CopyString = ci_CopyString;\n",
-"\tpClientDE->CreateString = ci_CreateString;\n",
-"\tpClientDE->FreeString = ic_FreeString;\n",
-"\tpClientDE->CompareStrings = ci_CompareStrings;\n",
-"\tpClientDE->CompareStringsUpper = ci_CompareStringsUpper;\n",
-"\tpClientDE->GetStringData = ci_GetStringData;\n"
+"\tpClientDE->StartVideo = ci_StartVideo;\r\n",
+"\tpClientDE->StopVideo = ci_StopVideo;\r\n",
+"\tpClientDE->UpdateVideo = ci_UpdateVideo;\r\n",
+"\tpClientDE->IsVideoPlaying = ci_IsVideoPlaying;\r\n",
+"\tpClientDE->FormatString = ci_FormatString;\r\n",
+"\tpClientDE->CopyString = ci_CopyString;\r\n",
+"\tpClientDE->CreateString = ci_CreateString;\r\n",
+"\tpClientDE->FreeString = ic_FreeString;\r\n",
+"\tpClientDE->CompareStrings = ci_CompareStrings;\r\n",
+"\tpClientDE->CompareStringsUpper = ci_CompareStringsUpper;\r\n",
+"\tpClientDE->GetStringData = ci_GetStringData;\r\n"
 ]
 ],
 [
@@ -539,8 +3102,8 @@
 [
 "text",
 [
-"\tpClientDE->GetVarValueFloat = ci_GetVarValueFloat;\n",
-"\tpClientDE->GetVarValueString = ci_GetVarValueString;\n"
+"\tpClientDE->GetVarValueFloat = ci_GetVarValueFloat;\r\n",
+"\tpClientDE->GetVarValueString = ci_GetVarValueString;\r\n"
 ]
 ],
 [
@@ -561,8 +3124,8 @@
 [
 "text",
 [
-"\tpClientDE->GetTime = ci_GetTime;\n",
-"\tpClientDE->GetFrameTime = ci_GetFrameTime;\n"
+"\tpClientDE->GetTime = ci_GetTime;\r\n",
+"\tpClientDE->GetFrameTime = ci_GetFrameTime;\r\n"
 ]
 ],
 [
@@ -573,8 +3136,8 @@
 [
 "text",
 [
-"\tpClientDE->CPrint = ci_CPrint;\n",
-"\tpClientDE->DebugOut = DebugOut;\n"
+"\tpClientDE->CPrint = ci_CPrint;\r\n",
+"\tpClientDE->DebugOut = DebugOut;\r\n"
 ]
 ],
 [
@@ -585,7 +3148,7 @@
 [
 "text",
 [
-"\tpClientDE->GetClientShell = ci_GetClientShell;\n"
+"\tpClientDE->GetClientShell = ci_GetClientShell;\r\n"
 ]
 ],
 [
@@ -596,12 +3159,12 @@
 [
 "text",
 [
-"\tpClientDE->EulerRotateX = ic_EulerRotateX;\n",
-"\tpClientDE->EulerRotateY = ic_EulerRotateY;\n",
-"\tpClientDE->EulerRotateZ = ic_EulerRotateZ;\n",
-"\tpClientDE->RotateAroundAxis = ic_RotateAroundAxis;\n",
-"\tpClientDE->AlignRotation = ic_AlignRotation;\n",
-"\tpClientDE->InterpolateRotation = ic_InterpolateRotation;\n"
+"\tpClientDE->EulerRotateX = ic_EulerRotateX;\r\n",
+"\tpClientDE->EulerRotateY = ic_EulerRotateY;\r\n",
+"\tpClientDE->EulerRotateZ = ic_EulerRotateZ;\r\n",
+"\tpClientDE->RotateAroundAxis = ic_RotateAroundAxis;\r\n",
+"\tpClientDE->AlignRotation = ic_AlignRotation;\r\n",
+"\tpClientDE->InterpolateRotation = ic_InterpolateRotation;\r\n"
 ]
 ],
 [
@@ -617,8 +3180,8 @@
 [
 "text",
 [
-"\tpClientDE->DeleteObject = ci_DeleteObject;\n",
-"\tpClientDE->GetAttachments = ci_GetAttachments;\n"
+"\tpClientDE->DeleteObject = ci_DeleteObject;\r\n",
+"\tpClientDE->GetAttachments = ci_GetAttachments;\r\n"
 ]
 ],
 [
@@ -629,7 +3192,7 @@
 [
 "text",
 [
-"\tpClientDE->SetObjectPos = ci_SetObjectPos;\n"
+"\tpClientDE->SetObjectPos = ci_SetObjectPos;\r\n"
 ]
 ],
 [
@@ -640,8 +3203,8 @@
 [
 "text",
 [
-"\tpClientDE->GetObjectFlags = ci_GetObjectFlags;\n",
-"\tpClientDE->SetObjectFlags = ci_SetObjectFlags;\n"
+"\tpClientDE->GetObjectFlags = ci_GetObjectFlags;\r\n",
+"\tpClientDE->SetObjectFlags = ci_SetObjectFlags;\r\n"
 ]
 ],
 [
@@ -652,7 +3215,7 @@
 [
 "text",
 [
-"\tpClientDE->GetObjectType = ci_GetObjectType;\n"
+"\tpClientDE->GetObjectType = ci_GetObjectType;\r\n"
 ]
 ],
 [
@@ -688,8 +3251,8 @@
 [
 "text",
 [
-"\tpClientDE->GetContainerCode = ci_GetContainerCode;\n",
-"\tpClientDE->GetPointContainers = ci_GetPointContainers;\n"
+"\tpClientDE->GetContainerCode = ci_GetContainerCode;\r\n",
+"\tpClientDE->GetPointContainers = ci_GetPointContainers;\r\n"
 ]
 ],
 [
@@ -705,16 +3268,16 @@
 [
 "text",
 [
-"\tpClientDE->GetModelNodeHideStatus = ic_GetModelNodeHideStatus;\n",
-"\tpClientDE->SetModelNodeHideStatus = ic_SetModelNodeHideStatus;\n",
-"\tpClientDE->GetModelNodeTransform = ic_GetModelNodeTransform;\n",
-"\tpClientDE->GetModelAnimation = ci_GetModelAnimation;\n",
-"\tpClientDE->SetModelAnimation = ci_SetModelAnimation;\n",
-"\tpClientDE->GetAnimIndex = ic_GetAnimIndex;\n",
-"\tpClientDE->ResetModelAnimation = ci_ResetModelAnimation;\n",
-"\tpClientDE->GetModelPlaybackState = ci_GetModelPlaybackState;\n",
-"\tpClientDE->GetModelLooping = ci_GetModelLooping;\n",
-"\tpClientDE->SetModelLooping = ci_SetModelLooping;\n"
+"\tpClientDE->GetModelNodeHideStatus = ic_GetModelNodeHideStatus;\r\n",
+"\tpClientDE->SetModelNodeHideStatus = ic_SetModelNodeHideStatus;\r\n",
+"\tpClientDE->GetModelNodeTransform = ic_GetModelNodeTransform;\r\n",
+"\tpClientDE->GetModelAnimation = ci_GetModelAnimation;\r\n",
+"\tpClientDE->SetModelAnimation = ci_SetModelAnimation;\r\n",
+"\tpClientDE->GetAnimIndex = ic_GetAnimIndex;\r\n",
+"\tpClientDE->ResetModelAnimation = ci_ResetModelAnimation;\r\n",
+"\tpClientDE->GetModelPlaybackState = ci_GetModelPlaybackState;\r\n",
+"\tpClientDE->GetModelLooping = ci_GetModelLooping;\r\n",
+"\tpClientDE->SetModelLooping = ci_SetModelLooping;\r\n"
 ]
 ],
 [
@@ -730,7 +3293,7 @@
 [
 "text",
 [
-"\tpClientDE->GetPolyIndex = ci_GetPolyIndex;\n"
+"\tpClientDE->GetPolyIndex = ci_GetPolyIndex;\r\n"
 ]
 ],
 [
@@ -751,7 +3314,7 @@
 [
 "text",
 [
-"DRESULT ci_StartGame(StartGameRequest *pRequest)\n"
+"DRESULT ci_StartGame(StartGameRequest *pRequest)\r\n"
 ]
 ],
 [
@@ -762,7 +3325,7 @@
 [
 "text",
 [
-"DRESULT ci_GetGameMode(int *mode)\n"
+"DRESULT ci_GetGameMode(int *mode)\r\n"
 ]
 ],
 [
@@ -773,7 +3336,7 @@
 [
 "text",
 [
-"DRESULT ci_GetLocalClientID(DDWORD *pID)\n"
+"DRESULT ci_GetLocalClientID(DDWORD *pID)\r\n"
 ]
 ],
 [
@@ -784,7 +3347,7 @@
 [
 "text",
 [
-"\tif(!g_pClientMgr->m_pCurShell || g_pClientMgr->m_pCurShell->m_ClientID == (WORD)-1)\n"
+"\tif(!g_pClientMgr->m_pCurShell || g_pClientMgr->m_pCurShell->m_ClientID == (WORD)-1)\r\n"
 ]
 ],
 [
@@ -795,7 +3358,7 @@
 [
 "text",
 [
-"\t\treturn DE_NOTCONNECTED;\n"
+"\t\treturn DE_NOTCONNECTED;\r\n"
 ]
 ],
 [
@@ -806,7 +3369,7 @@
 [
 "text",
 [
-"DBOOL ci_IsConnected()\n"
+"DBOOL ci_IsConnected()\r\n"
 ]
 ],
 [
@@ -822,7 +3385,7 @@
 [
 "text",
 [
-"\t\tg_pClientMgr->m_pCurShell = DNULL;\n"
+"\t\tg_pClientMgr->m_pCurShell = DNULL;\r\n"
 ]
 ],
 [
@@ -838,7 +3401,7 @@
 [
 "text",
 [
-"\tvsprintf(str, pMsg, marker);\n"
+"\tvsprintf(str, pMsg, marker);\r\n"
 ]
 ],
 [
@@ -852,20 +3415,73 @@
 2826
 ],
 [
+"text",
+[
+"\r\n",
+"// The renderer glue reads the RenderStruct (AVP2 g_Render) members as absolute globals, as ClientMgr.cpp\r\n",
+"// does (clientmgr_lt1.h: LT1 layout not recovered; names OURS after the AVP2 members).\r\n",
+"extern DDWORD\tg_RenderWidth;\t\t\t\t\t\t\t// Client.exe 0x9118c (AVP2 g_Render.m_Width)\r\n",
+"extern DDWORD\tg_RenderHeight;\t\t\t\t\t\t\t// 0x91190 (m_Height)\r\n",
+"extern void\t\t(*g_RenderClear)(DRect *pRect, DDWORD flags);\t// 0x911cc (Clear)\r\n",
+"extern void\t\t(*g_RenderStart3D)();\t\t\t\t\t// 0x911d0 (Start3D)\r\n",
+"extern void\t\t(*g_RenderEnd3D)();\t\t\t\t\t\t// 0x911d4 (End3D)\r\n",
+"extern DBOOL\t(*g_RenderIsIn3D)();\t\t\t\t\t// 0x911d8 (IsIn3D)\r\n",
+"extern void\t\t(*g_RenderStartOptimized2D)();\t\t\t// 0x911dc (StartOptimized2D)\r\n",
+"extern void\t\t(*g_RenderEndOptimized2D)();\t\t\t// 0x911e0 (EndOptimized2D)\r\n",
+"extern int\t\tg_CV_ForceClear;\t\t\t\t\t\t// 0x90284 (A) name\r\n",
+"\r\n",
+"#define DRAWMODE_NORMAL\t\t1\t\t// (A)\r\n",
+"#define DRAWMODE_OBJECTLIST\t2\t\t// (A)\r\n",
+"BOOL\t\tcm_Render(CClientMgr *pClientMgr, CameraInstance *pCamera, int drawMode,\r\n",
+"\t\t\t\tDObject **pObjects, int nObjects);\t\t// Client.exe 0xfb40 (S)\r\n",
+"DRESULT\t\tw_GetInfoString(DStream *pStream, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);\t// 0x1bd80 (S)\r\n",
+"\r\n",
+"DRESULT ci_FlipScreen(DDWORD flags)\r\n"
+]
+],
+[
 "copy",
-2831,
+2828,
+2829
+],
+[
+"text",
+[
+"\tif(!g_RenderInitted)\r\n"
+]
+],
+[
+"copy",
+2830,
 2832
 ],
 [
 "text",
 [
-"// 0x7690 FlipScreen .. 0x7c50: renderer functions -- not reconstructed yet.\n"
+"\tg_pClientMgr->ShowDrawSurface(flags & FLIPSCREEN_CANDRAWCONSOLE);\r\n"
 ]
 ],
 [
 "copy",
-2835,
+2833,
 2836
+],
+[
+"text",
+[
+"DRESULT ci_ClearScreen(DRect *pClearRect, DDWORD flags)\r\n"
+]
+],
+[
+"copy",
+2838,
+2839
+],
+[
+"text",
+[
+"\tDRect rect;\r\n"
+]
 ],
 [
 "copy",
@@ -873,19 +3489,367 @@
 2841
 ],
 [
+"text",
+[
+"\tif(!g_RenderInitted)\r\n"
+]
+],
+[
+"copy",
+2842,
+2847
+],
+[
+"text",
+[
+"\t\trect.left = DCLAMP(rect.left, 0, (int)g_RenderWidth);\r\n",
+"\t\trect.right = DCLAMP(rect.right, 0, (int)g_RenderWidth);\r\n",
+"\t\trect.top = DCLAMP(rect.top, 0, (int)g_RenderHeight);\r\n",
+"\t\trect.bottom = DCLAMP(rect.bottom, 0, (int)g_RenderHeight);\r\n"
+]
+],
+[
+"copy",
+2851,
+2855
+],
+[
+"text",
+[
+"\t\trect.right = g_RenderWidth;\r\n",
+"\t\trect.bottom = g_RenderHeight;\r\n"
+]
+],
+[
+"copy",
+2857,
+2862
+],
+[
+"text",
+[
+"\tg_RenderClear(&rect, flags);\r\n"
+]
+],
+[
+"copy",
+2863,
+2866
+],
+[
+"text",
+[
+"DRESULT ci_Start3D()\r\n"
+]
+],
+[
+"copy",
+2868,
+2869
+],
+[
+"text",
+[
+"\tif(!g_RenderInitted)\r\n"
+]
+],
+[
+"copy",
+2870,
+2872
+],
+[
+"text",
+[
+"\tif(g_RenderIsIn3D())\r\n"
+]
+],
+[
+"copy",
+2873,
+2875
+],
+[
+"text",
+[
+"\tg_RenderStart3D();\r\n"
+]
+],
+[
+"copy",
+2876,
+2879
+],
+[
+"text",
+[
+"DRESULT ci_RenderCamera(HLOCALOBJ hCamera)\r\n"
+]
+],
+[
+"copy",
+2881,
+2882
+],
+[
+"text",
+[
+"\tif(!g_RenderInitted)\r\n"
+]
+],
+[
+"copy",
+2883,
+2885
+],
+[
+"text",
+[
+"\tif(!g_RenderIsIn3D())\r\n"
+]
+],
+[
+"copy",
+2886,
+2889
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(15, RenderCamera, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+2890,
+2891
+],
+[
+"text",
+[
+"\tcm_Render(g_pClientMgr, (CameraInstance*)hCamera, DRAWMODE_NORMAL, DNULL, 0);\r\n"
+]
+],
+[
+"copy",
+2892,
+2895
+],
+[
+"text",
+[
+"DRESULT ci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects)\r\n"
+]
+],
+[
+"copy",
+2897,
+2898
+],
+[
+"text",
+[
+"\tif(!g_RenderInitted)\r\n"
+]
+],
+[
+"copy",
+2899,
+2901
+],
+[
+"text",
+[
+"\tif(!g_RenderIsIn3D())\r\n"
+]
+],
+[
+"copy",
+2902,
+2905
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, RenderCamera, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+2906,
+2916
+],
+[
+"text",
+[
+"DRESULT ci_StartOptimized2D()\r\n"
+]
+],
+[
+"copy",
+2918,
+2919
+],
+[
+"text",
+[
+"\tif(!g_RenderInitted)\r\n"
+]
+],
+[
+"copy",
+2920,
+2922
+],
+[
+"text",
+[
+"\tif(!g_RenderIsIn3D())\r\n"
+]
+],
+[
+"copy",
+2923,
+2925
+],
+[
+"text",
+[
+"\tg_RenderStartOptimized2D();\r\n"
+]
+],
+[
+"copy",
+2926,
+2929
+],
+[
+"text",
+[
+"DRESULT ci_EndOptimized2D()\r\n"
+]
+],
+[
+"copy",
+2931,
+2932
+],
+[
+"text",
+[
+"\tif(!g_RenderInitted)\r\n"
+]
+],
+[
+"copy",
+2933,
+2935
+],
+[
+"text",
+[
+"\tif(!g_RenderIsIn3D())\r\n"
+]
+],
+[
+"copy",
+2936,
+2938
+],
+[
+"text",
+[
+"\tg_RenderEndOptimized2D();\r\n"
+]
+],
+[
+"copy",
+2939,
+2942
+],
+[
+"text",
+[
+"DRESULT ci_End3D()\r\n"
+]
+],
+[
+"copy",
+2944,
+2945
+],
+[
+"text",
+[
+"\tif(!g_RenderInitted)\r\n"
+]
+],
+[
+"copy",
+2970,
+2972
+],
+[
+"text",
+[
+"\tif(!g_RenderIsIn3D())\r\n"
+]
+],
+[
+"copy",
+2973,
+2975
+],
+[
+"text",
+[
+"\tg_RenderEnd3D();\r\n"
+]
+],
+[
+"copy",
+2976,
+2979
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
 "copy",
 2980,
 2985
 ],
 [
+"text",
+[
+"\r\n",
+"DRESULT ci_GetWorldInfoString(char *pFilename, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen)\r\n"
+]
+],
+[
 "copy",
-2991,
-2992
+2987,
+2989
 ],
 [
 "text",
 [
-"// 0x7c70 GetWorldInfoString -- not reconstructed yet.\n"
+"\tDStream *pStream;\r\n",
+"\tDRESULT dResult;\r\n"
+]
+],
+[
+"copy",
+2991,
+2996
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, GetWorldInfoString, DE_NOTFOUND);\r\n"
 ]
 ],
 [
@@ -894,14 +3858,32 @@
 2998
 ],
 [
+"text",
+[
+"\tdResult = w_GetInfoString(pStream, pInfoString, maxLen, pActualLen);\r\n"
+]
+],
+[
 "copy",
-3000,
-3001
+2999,
+3004
 ],
 [
 "text",
 [
-"DRESULT ci_ReadConfigFile(char *pFilename)\n"
+"\tRETURN_ERROR(1, GetWorldInfoString, DE_INVALIDWORLDFILE);\r\n"
+]
+],
+[
+"copy",
+3005,
+3007
+],
+[
+"text",
+[
+"\r\n",
+"DRESULT ci_ReadConfigFile(char *pFilename)\r\n"
 ]
 ],
 [
@@ -912,7 +3894,7 @@
 [
 "text",
 [
-"DRESULT ci_WriteConfigFile(char *pFilename)\n"
+"DRESULT ci_WriteConfigFile(char *pFilename)\r\n"
 ]
 ],
 [
@@ -923,7 +3905,7 @@
 [
 "text",
 [
-"void ci_GetAxisOffsets(DFLOAT *offsets)\n"
+"void ci_GetAxisOffsets(DFLOAT *offsets)\r\n"
 ]
 ],
 [
@@ -939,19 +3921,30 @@
 [
 "text",
 [
-"\n",
-"DBOOL ci_InitMusic(char *szMusicDLL)\n"
+"\r\n",
+"DBOOL ci_InitMusic(char *szMusicDLL)\r\n"
 ]
 ],
 [
 "copy",
 3041,
+3042
+],
+[
+"text",
+[
+"\treturn (DBOOL)g_pClientMgr->AppInitMusic(szMusicDLL) == LT_OK;\r\n"
+]
+],
+[
+"copy",
+3043,
 3045
 ],
 [
 "text",
 [
-"DBOOL ci_SetMusicDirectory(char *szMusicDirectory)\n"
+"DBOOL ci_SetMusicDirectory(char *szMusicDirectory)\r\n"
 ]
 ],
 [
@@ -962,7 +3955,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -973,7 +3966,7 @@
 [
 "text",
 [
-"DBOOL ci_InitInstruments(char *szDLSFile, char *szStyleFile)\n"
+"DBOOL ci_InitInstruments(char *szDLSFile, char *szStyleFile)\r\n"
 ]
 ],
 [
@@ -984,7 +3977,7 @@
 [
 "text",
 [
-"\treturn DFALSE;\n"
+"\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -995,7 +3988,7 @@
 [
 "text",
 [
-"DBOOL ci_LoadSong(char *szSong)\n"
+"DBOOL ci_LoadSong(char *szSong)\r\n"
 ]
 ],
 [
@@ -1006,7 +3999,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1017,7 +4010,7 @@
 [
 "text",
 [
-"\t\t\treturn DFALSE;\n"
+"\t\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1028,7 +4021,7 @@
 [
 "text",
 [
-"\treturn DTRUE;\n"
+"\treturn DTRUE;\r\n"
 ]
 ],
 [
@@ -1044,7 +4037,7 @@
 [
 "text",
 [
-"DBOOL ci_PlayBreak(char *szSong, DDWORD dwBoundaryFlags)\n"
+"DBOOL ci_PlayBreak(char *szSong, DDWORD dwBoundaryFlags)\r\n"
 ]
 ],
 [
@@ -1055,7 +4048,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1066,7 +4059,7 @@
 [
 "text",
 [
-"\t\t\treturn DFALSE;\n"
+"\t\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1077,7 +4070,7 @@
 [
 "text",
 [
-"void ci_StopMusic(DDWORD dwBoundaryFlags)\n"
+"void ci_StopMusic(DDWORD dwBoundaryFlags)\r\n"
 ]
 ],
 [
@@ -1088,7 +4081,7 @@
 [
 "text",
 [
-"DBOOL ci_PauseMusic()\n"
+"DBOOL ci_PauseMusic()\r\n"
 ]
 ],
 [
@@ -1099,7 +4092,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1110,7 +4103,7 @@
 [
 "text",
 [
-"DBOOL ci_ResumeMusic()\n"
+"DBOOL ci_ResumeMusic()\r\n"
 ]
 ],
 [
@@ -1121,7 +4114,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1132,7 +4125,7 @@
 [
 "text",
 [
-"DBOOL ci_AddSongToPlayList(char *szPlayList, char *szSong)\n"
+"DBOOL ci_AddSongToPlayList(char *szPlayList, char *szSong)\r\n"
 ]
 ],
 [
@@ -1143,7 +4136,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1154,7 +4147,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1165,7 +4158,7 @@
 [
 "text",
 [
-"\t\t\treturn DFALSE;\n"
+"\t\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1176,7 +4169,7 @@
 [
 "text",
 [
-"\t\t\treturn DFALSE;\n"
+"\t\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1192,7 +4185,7 @@
 [
 "text",
 [
-"DBOOL ci_PlayList(char *szPlayList, char *szTransition, DBOOL bLoop, DDWORD dwBoundaryFlags)\n"
+"DBOOL ci_PlayList(char *szPlayList, char *szTransition, DBOOL bLoop, DDWORD dwBoundaryFlags)\r\n"
 ]
 ],
 [
@@ -1203,7 +4196,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1214,7 +4207,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1225,7 +4218,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1236,7 +4229,7 @@
 [
 "text",
 [
-"\tpTransition = DNULL;\n"
+"\tpTransition = DNULL;\r\n"
 ]
 ],
 [
@@ -1247,7 +4240,7 @@
 [
 "text",
 [
-"\t\t\t\treturn DFALSE;\n"
+"\t\t\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1258,7 +4251,7 @@
 [
 "text",
 [
-"DBOOL ci_PlayMotif(char *szMotif, DBOOL bLoop)\n"
+"DBOOL ci_PlayMotif(char *szMotif, DBOOL bLoop)\r\n"
 ]
 ],
 [
@@ -1269,7 +4262,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1280,7 +4273,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1291,7 +4284,7 @@
 [
 "text",
 [
-"\treturn DFALSE;\n"
+"\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1317,11 +4310,9 @@
 [
 "text",
 [
-"\n",
-"// 0x81c0 GetSound3DProviderLists .. 0x86f0 SetListener: sound functions -- see below / not reconstructed yet.\n",
-"\n",
-"\n",
-"DRESULT ci_StartVideo(char *pFilename, DDWORD flags)\n"
+"\r\n",
+"// Sound (CSoundMgr, SoundMgr.cpp; LT1 has the ILTSoundMgr bodies of the later engines here directly).\r\n",
+"DRESULT ci_GetSound3DProviderLists(Sound3DProvider *&pSound3DProviderList, DBOOL bVerify)\r\n"
 ]
 ],
 [
@@ -1332,10 +4323,24 @@
 [
 "text",
 [
-"\tif(vid_StartVideo(pFilename, flags))\n",
-"\t\treturn LT_OK;\n",
-"\telse\n",
-"\t\treturn VIDEO_ERROR;\n"
+"\tCProvider *pProvider, *p3DProviderList;\r\n",
+"\tSound3DProvider *pSound3DProvider;\r\n",
+"\r\n",
+"\tpSound3DProviderList = DNULL;\r\n",
+"\tif(GetSoundMgr()->Get3DProviderLists(p3DProviderList, bVerify) != LT_OK)\r\n",
+"\t\treturn LT_ERROR;\r\n",
+"\r\n",
+"\tpProvider = p3DProviderList;\r\n",
+"\twhile(pProvider)\r\n",
+"\t{\r\n",
+"\t\tpSound3DProvider = new Sound3DProvider;\r\n",
+"\t\tpSound3DProvider->m_pNextProvider = pSound3DProviderList;\r\n",
+"\t\tpSound3DProviderList = pSound3DProvider;\r\n",
+"\t\tstrncpy(pSound3DProvider->m_szProvider, pProvider->m_szProviderName, _MAX_PATH);\r\n",
+"\t\tpSound3DProvider->m_szProvider[_MAX_PATH] = 0;\r\n",
+"\t\tpSound3DProvider->m_dwCaps = pProvider->m_dwCaps;\r\n",
+"\t\tpSound3DProvider->m_dwProviderID = pProvider->m_dwProviderID;\r\n",
+"\t\tpProvider = pProvider->m_pNextProvider;\r\n"
 ]
 ],
 [
@@ -1346,18 +4351,356 @@
 [
 "text",
 [
-"DRESULT ci_StopVideo()\n"
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n"
 ]
 ],
 [
 "copy",
-3277,
+3276,
 3278
 ],
 [
 "text",
 [
-"\tvid_StopVideo();\n"
+"\tSound3DProvider *pSound3DProvider;\r\n",
+"\r\n",
+"\twhile(pSound3DProviderList)\r\n",
+"\t{\r\n",
+"\t\tpSound3DProvider = pSound3DProviderList->m_pNextProvider;\r\n",
+"\t\tdelete pSound3DProviderList;\r\n",
+"\t\tpSound3DProviderList = pSound3DProvider;\r\n",
+"\t}\r\n"
+]
+],
+[
+"copy",
+3279,
+3281
+],
+[
+"text",
+[
+"DRESULT ci_InitSound(InitSoundInfo *pSoundInfo)\r\n"
+]
+],
+[
+"copy",
+3283,
+3284
+],
+[
+"text",
+[
+"\tif(!pSoundInfo)\r\n",
+"\t\tRETURN_ERROR(1, ClientDE::InitSound, DE_ERROR);\r\n",
+"\r\n",
+"\treturn GetSoundMgr()->Init(*pSoundInfo);\r\n"
+]
+],
+[
+"copy",
+3285,
+3287
+],
+[
+"copy",
+3288,
+3290
+],
+[
+"text",
+[
+"\tif(GetSoundMgr()->IsValid())\r\n",
+"\t\treturn GetSoundMgr()->GetVolume();\r\n"
+]
+],
+[
+"copy",
+3291,
+3292
+],
+[
+"text",
+[
+"\treturn 100;\r\n"
+]
+],
+[
+"copy",
+3294,
+3296
+],
+[
+"copy",
+3297,
+3299
+],
+[
+"text",
+[
+"\tif(GetSoundMgr()->IsValid())\r\n",
+"\t\tGetSoundMgr()->SetVolume((DBYTE)nVolume);\r\n"
+]
+],
+[
+"copy",
+3300,
+3302
+],
+[
+"text",
+[
+"DRESULT ci_SetReverbProperties(ReverbProperties *pReverbProperties)\r\n"
+]
+],
+[
+"copy",
+3304,
+3305
+],
+[
+"text",
+[
+"\tif(!pReverbProperties)\r\n",
+"\t\tRETURN_ERROR(1, SetReverbProperties, DE_INVALIDPARAMS);\r\n",
+"\r\n",
+"\treturn GetSoundMgr()->SetReverbProperties(pReverbProperties);\r\n"
+]
+],
+[
+"copy",
+3306,
+3308
+],
+[
+"text",
+[
+"DRESULT ci_GetReverbProperties(ReverbProperties *pReverbProperties)\r\n"
+]
+],
+[
+"copy",
+3310,
+3311
+],
+[
+"text",
+[
+"\tif(!pReverbProperties)\r\n",
+"\t\tRETURN_ERROR(1, GetReverbProperties, DE_INVALIDPARAMS);\r\n",
+"\r\n",
+"\treturn GetSoundMgr()->GetReverbProperties(pReverbProperties);\r\n"
+]
+],
+[
+"copy",
+3312,
+3314
+],
+[
+"text",
+[
+"DRESULT ci_PlaySound(PlaySoundInfo *pPlaySoundInfo)\r\n"
+]
+],
+[
+"copy",
+3316,
+3317
+],
+[
+"text",
+[
+"\tFileRef playSoundFileRef;\r\n"
+]
+],
+[
+"copy",
+3319,
+3320
+],
+[
+"text",
+[
+"\tif(!g_pClientMgr)\r\n",
+"\t\treturn LT_ERROR;\r\n"
+]
+],
+[
+"copy",
+3323,
+3324
+],
+[
+"text",
+[
+"\t// These options don't work for client only sounds...\r\n",
+"\tpPlaySoundInfo->m_dwFlags &= ~PLAYSOUND_TIME & ~PLAYSOUND_ATTACHED & ~PLAYSOUND_TIMESYNC;\r\n",
+"\r\n",
+"\t// Make sure the client flag is set...\r\n",
+"\tpPlaySoundInfo->m_dwFlags |= PLAYSOUND_CLIENT;\r\n",
+"\r\n",
+"\tplaySoundFileRef.m_pFilename = pPlaySoundInfo->m_szSoundName;\r\n",
+"\tplaySoundFileRef.m_FileType = FILE_CLIENTFILE;\r\n",
+"\r\n",
+"\treturn g_pClientMgr->PlaySound(pPlaySoundInfo, &playSoundFileRef, 0.0f);\r\n"
+]
+],
+[
+"copy",
+3325,
+3327
+],
+[
+"text",
+[
+"DRESULT ci_SetSoundPosition(HSOUNDDE hSound, DVector *pPos)\r\n"
+]
+],
+[
+"copy",
+3329,
+3330
+],
+[
+"copy",
+3360,
+3362
+],
+[
+"text",
+[
+"\tif(!g_pClientMgr || !hSound)\r\n",
+"\t\tRETURN_ERROR(1, SetSoundPosition, DE_INVALIDPARAMS);\r\n",
+"\r\n",
+"\tpSoundInstance = GetSoundMgr()->FindSoundInstance(hSound, TRUE);\r\n",
+"\tif(!pSoundInstance)\r\n",
+"\t\tRETURN_ERROR(1, SetSoundPosition, DE_ERROR);\r\n",
+"\r\n",
+"\tif(pPos)\r\n",
+"\t\tpSoundInstance->SetPosition(*pPos, FALSE);\r\n",
+"\r\n",
+"\treturn LT_OK;\r\n"
+]
+],
+[
+"copy",
+3331,
+3333
+],
+[
+"text",
+[
+"DRESULT ci_GetSoundPosition(HSOUNDDE hSound, DVector *pPos)\r\n"
+]
+],
+[
+"copy",
+3335,
+3336
+],
+[
+"copy",
+3360,
+3362
+],
+[
+"text",
+[
+"\tif(!g_pClientMgr || !hSound)\r\n",
+"\t\tRETURN_ERROR(1, GetSoundPosition, DE_INVALIDPARAMS);\r\n",
+"\r\n",
+"\tpSoundInstance = GetSoundMgr()->FindSoundInstance(hSound, TRUE);\r\n",
+"\tif(!pSoundInstance)\r\n",
+"\t\tRETURN_ERROR(1, GetSoundPosition, DE_ERROR);\r\n",
+"\r\n",
+"\tif(pPos)\r\n",
+"\t\tpSoundInstance->GetPosition(*pPos);\r\n",
+"\r\n",
+"\treturn LT_OK;\r\n"
+]
+],
+[
+"copy",
+3337,
+3339
+],
+[
+"copy",
+3340,
+3342
+],
+[
+"text",
+[
+"\tGetSoundMgr()->Pause();\r\n"
+]
+],
+[
+"copy",
+3343,
+3345
+],
+[
+"copy",
+3346,
+3348
+],
+[
+"text",
+[
+"\tGetSoundMgr()->Resume();\r\n"
+]
+],
+[
+"copy",
+3349,
+3351
+],
+[
+"text",
+[
+"DRESULT ci_GetSoundDuration(HSOUNDDE hSound, DFLOAT *fDuration)\r\n"
+]
+],
+[
+"copy",
+3359,
+3365
+],
+[
+"text",
+[
+"\tif(!GetSoundMgr()->IsValid())\r\n"
+]
+],
+[
+"copy",
+3366,
+3368
+],
+[
+"text",
+[
+"\tif(!hSound || !fDuration)\r\n",
+"\t\tRETURN_ERROR(1, GetSoundDuration, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+3370,
+3371
+],
+[
+"text",
+[
+"\tpSoundInstance = GetSoundMgr()->FindSoundInstance(hSound, TRUE);\r\n",
+"\tif(!pSoundInstance || !pSoundInstance->GetSoundBuffer())\r\n",
+"\t\tRETURN_ERROR(1, GetSoundDuration, DE_INVALIDPARAMS);\r\n",
+"\r\n",
+"\t*fDuration = pSoundInstance->GetSoundBuffer()->GetDuration() / 1000.0f;\r\n"
 ]
 ],
 [
@@ -1368,10 +4711,22 @@
 [
 "text",
 [
-"DRESULT ci_UpdateVideo()\n",
-"{\n",
-"\tvid_UpdateVideo();\n",
-"\treturn LT_OK;\n"
+"DBOOL ci_IsDone(HSOUNDDE hSound)\r\n"
+]
+],
+[
+"copy",
+3359,
+3362
+],
+[
+"text",
+[
+"\tif(g_pClientMgr)\r\n",
+"\t{\r\n",
+"\t\tpSoundInstance = GetSoundMgr()->FindSoundInstance(hSound, TRUE);\r\n",
+"\t\tif(pSoundInstance)\r\n",
+"\t\t\treturn (pSoundInstance->GetSoundInstanceFlags() & SOUNDINSTANCEFLAG_DONE) != 0;\r\n"
 ]
 ],
 [
@@ -1382,12 +4737,7 @@
 [
 "text",
 [
-"DRESULT ci_IsVideoPlaying()\n",
-"{\n",
-"\tif(vid_IsVideoPlaying())\n",
-"\t\treturn VIDEO_PLAYING;\n",
-"\telse\n",
-"\t\treturn VIDEO_NOTPLAYING;\n"
+"\treturn DTRUE;\r\n"
 ]
 ],
 [
@@ -1398,32 +4748,24 @@
 [
 "text",
 [
-"HSTRING ci_FormatString(int messageCode, ...)\n"
+"void ci_KillSound(HSOUNDDE hSound)\r\n"
 ]
 ],
 [
 "copy",
 3389,
-3390
-],
-[
-"text",
-[
-"\tDBYTE *pBuffer;\n",
-"\tint bufferLen;\n",
-"\tva_list marker;\n",
-"\tHSTRING ret;\n"
-]
+3391
 ],
 [
 "copy",
 3393,
-3394
+3395
 ],
 [
-"copy",
-1946,
-1952
+"text",
+[
+"\t\treturn;\r\n"
+]
 ],
 [
 "copy",
@@ -1433,7 +4775,36 @@
 [
 "text",
 [
-"\t\tif(pBuffer)\n"
+"\tpSoundInstance = GetSoundMgr()->FindSoundInstance(hSound, TRUE);\r\n",
+"\tif(pSoundInstance)\r\n",
+"\t\tGetSoundMgr()->RemoveInstance(*pSoundInstance);\r\n",
+"}\r\n"
+]
+],
+[
+"copy",
+3399,
+3400
+],
+[
+"text",
+[
+"void ci_SetListener(DBOOL bListenerInClient, DVector *pPos, DRotation *pRot)\r\n",
+"{\r\n",
+"\tDVector vForward, vRight, vUp;\r\n",
+"\tBOOL bTeleport;\r\n"
+]
+],
+[
+"copy",
+3402,
+3403
+],
+[
+"text",
+[
+"\tbTeleport = FALSE;\r\n",
+"\tif(pPos)\r\n"
 ]
 ],
 [
@@ -1442,9 +4813,38 @@
 3406
 ],
 [
+"text",
+[
+"\t\t// Teleport if it moved far.\r\n",
+"\t\tif(VEC_DISTSQR(*pPos, GetSoundMgr()->GetLastListenerPosition()) > 1048576.0f)\r\n",
+"\t\t\tbTeleport = TRUE;\r\n",
+"\t}\r\n",
+"\r\n",
+"\tif(bListenerInClient || !pRot)\r\n"
+]
+],
+[
 "copy",
-1940,
-1943
+3408,
+3409
+],
+[
+"text",
+[
+"\t\tGetSoundMgr()->SetListener(bListenerInClient, pPos, DNULL, DNULL, bTeleport);\r\n"
+]
+],
+[
+"copy",
+3432,
+3435
+],
+[
+"text",
+[
+"\t\tquat_GetVectors((float*)pRot, (float*)&vRight, (float*)&vUp, (float*)&vForward);\r\n",
+"\t\tGetSoundMgr()->SetListener(bListenerInClient, pPos, &vForward, &vRight, bTeleport);\r\n"
+]
 ],
 [
 "copy",
@@ -1454,7 +4854,13 @@
 [
 "text",
 [
-"\treturn DNULL;\n"
+"\r\n",
+"DRESULT ci_StartVideo(char *pFilename, DDWORD flags)\r\n",
+"{\r\n",
+"\tif(vid_StartVideo(pFilename, flags))\r\n",
+"\t\treturn LT_OK;\r\n",
+"\telse\r\n",
+"\t\treturn VIDEO_ERROR;\r\n"
 ]
 ],
 [
@@ -1465,7 +4871,7 @@
 [
 "text",
 [
-"HSTRING ci_CopyString(HSTRING hString)\n"
+"DRESULT ci_StopVideo()\r\n"
 ]
 ],
 [
@@ -1474,15 +4880,15 @@
 3449
 ],
 [
-"copy",
-1967,
-1970
-],
-[
 "text",
 [
-"\t\treturn DNULL;\n"
+"\tvid_StopVideo();\r\n"
 ]
+],
+[
+"copy",
+3454,
+3455
 ],
 [
 "copy",
@@ -1492,7 +4898,7 @@
 [
 "text",
 [
-"HSTRING ci_CreateString(char *pString)\n"
+"DRESULT ci_UpdateVideo()\r\n"
 ]
 ],
 [
@@ -1501,19 +4907,10 @@
 3485
 ],
 [
-"copy",
-1976,
-1978
-],
-[
-"copy",
-3487,
-3488
-],
-[
 "text",
 [
-"\t\treturn DNULL;\n"
+"\tvid_UpdateVideo();\r\n",
+"\treturn LT_OK;\r\n"
 ]
 ],
 [
@@ -1524,44 +4921,37 @@
 [
 "text",
 [
-"DBOOL ci_CompareStrings(HSTRING hString1, HSTRING hString2)\n"
+"DRESULT ci_IsVideoPlaying()\r\n",
+"{\r\n",
+"\tif(vid_IsVideoPlaying())\r\n",
+"\t\treturn VIDEO_PLAYING;\r\n",
+"\telse\r\n",
+"\t\treturn VIDEO_NOTPLAYING;\r\n",
+"}\r\n",
+"\r\n",
+"HSTRING ci_FormatString(int messageCode, ...)\r\n",
+"{\r\n",
+"\tDBYTE *pBuffer;\r\n",
+"\tint bufferLen;\r\n",
+"\tva_list marker;\r\n",
+"\tHSTRING ret;\r\n",
+"\r\n"
 ]
 ],
 [
 "copy",
-1989,
-1993
-],
-[
-"text",
-[
-"\t\treturn DFALSE;\n",
-"\telse\n",
-"\t\treturn DTRUE;\n"
-]
+1946,
+1958
 ],
 [
 "copy",
-3493,
+3492,
 3495
 ],
 [
 "text",
 [
-"DBOOL ci_CompareStringsUpper(HSTRING hString1, HSTRING hString2)\n"
-]
-],
-[
-"copy",
-2000,
-2004
-],
-[
-"text",
-[
-"\t\treturn DFALSE;\n",
-"\telse\n",
-"\t\treturn DTRUE;\n"
+"\treturn DNULL;\r\n"
 ]
 ],
 [
@@ -1572,13 +4962,19 @@
 [
 "text",
 [
-"char* ci_GetStringData(HSTRING hString)\n"
+"HSTRING ci_CopyString(HSTRING hString)\r\n"
 ]
 ],
 [
 "copy",
-2011,
-2016
+1966,
+1970
+],
+[
+"text",
+[
+"\t\treturn DNULL;\r\n"
+]
 ],
 [
 "copy",
@@ -1588,11 +4984,7 @@
 [
 "text",
 [
-"\n",
-"// 0x8ac0 CastRay .. 0x8e20 UnregisterConsoleProgram -- not reconstructed yet.\n",
-"\n",
-"\n",
-"float ci_GetVarValueFloat(HCONSOLEVAR hVar)\n"
+"HSTRING ci_CreateString(char *pString)\r\n"
 ]
 ],
 [
@@ -1601,12 +4993,14 @@
 3505
 ],
 [
+"copy",
+1976,
+1979
+],
+[
 "text",
 [
-"\tif(hVar)\n",
-"\t\treturn ((DECommandVar*)hVar)->floatVal;\n",
-"\telse\n",
-"\t\treturn 0.0f;\n"
+"\t\treturn DNULL;\r\n"
 ]
 ],
 [
@@ -1617,7 +5011,7 @@
 [
 "text",
 [
-"char* ci_GetVarValueString(HCONSOLEVAR hVar)\n"
+"DBOOL ci_CompareStrings(HSTRING hString1, HSTRING hString2)\r\n"
 ]
 ],
 [
@@ -1626,12 +5020,16 @@
 3514
 ],
 [
+"copy",
+1990,
+1993
+],
+[
 "text",
 [
-"\tif(hVar)\n",
-"\t\treturn ((DECommandVar*)hVar)->pStringVal;\n",
-"\telse\n",
-"\t\treturn DNULL;\n"
+"\t\treturn DFALSE;\r\n",
+"\telse\r\n",
+"\t\treturn DTRUE;\r\n"
 ]
 ],
 [
@@ -1640,30 +5038,483 @@
 3517
 ],
 [
+"text",
+[
+"DBOOL ci_CompareStringsUpper(HSTRING hString1, HSTRING hString2)\r\n"
+]
+],
+[
 "copy",
-3522,
+3519,
+3520
+],
+[
+"copy",
+2001,
+2004
+],
+[
+"text",
+[
+"\t\treturn DFALSE;\r\n",
+"\telse\r\n",
+"\t\treturn DTRUE;\r\n"
+]
+],
+[
+"copy",
+3521,
 3523
 ],
 [
 "text",
 [
-"// 0x8ed0 SetGlobalPanTexture, 0x8fa0 SetGlobalPanInfo -- not reconstructed yet.\n"
+"char* ci_GetStringData(HSTRING hString)\r\n"
 ]
 ],
 [
 "copy",
-3527,
-3528
+3525,
+3526
 ],
 [
 "copy",
-3535,
+2012,
+2016
+],
+[
+"copy",
+3534,
 3536
+],
+[
+"copy",
+3538,
+3539
 ],
 [
 "text",
 [
-"DRESULT ci_AddSurfaceEffect(SurfaceEffectDesc *pDesc)\n"
+"DBOOL ci_CastRay(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo)\r\n"
+]
+],
+[
+"copy",
+3566,
+3569
+],
+[
+"text",
+[
+"\tmag = VEC_MAG(pQuery->m_Direction);\r\n"
+]
+],
+[
+"copy",
+3570,
+3571
+],
+[
+"text",
+[
+"\t\treturn DFALSE;\r\n"
+]
+],
+[
+"copy",
+3572,
+3575
+],
+[
+"text",
+[
+"\tVEC_MULSCALAR(pQuery->m_To, pQuery->m_Direction, scale);\r\n",
+"\tVEC_ADD(pQuery->m_To, pQuery->m_To, pQuery->m_From);\r\n"
+]
+],
+[
+"copy",
+3577,
+3581
+],
+[
+"text",
+[
+"DRESULT ci_FindObjectsInSphere(DVector *pCenter, float radius,\r\n",
+"\tHLOCALOBJ *inObjects, DDWORD nInObjects, DDWORD *nOutObjects, DDWORD *nFound)\r\n",
+"{\r\n",
+"\tFastNode_t *nodeStack[600];\r\n",
+"\tFastNode_t **pStackPos;\r\n",
+"\tFastNode_t *pNode;\r\n",
+"\tDLink *pListHead, *pCur;\r\n",
+"\tDObject *pObject;\r\n",
+"\tfloat radiusSqr, negRadius, dist;\r\n",
+"\tDDWORD i;\r\n"
+]
+],
+[
+"copy",
+3582,
+3583
+],
+[
+"text",
+[
+"\tnegRadius = -radius;\r\n"
+]
+],
+[
+"copy",
+3595,
+3599
+],
+[
+"text",
+[
+"\tif(g_pClientMgr->m_pCurShell && g_pClientMgr->m_pCurShell->m_pWorld)\r\n"
+]
+],
+[
+"copy",
+3601,
+3602
+],
+[
+"text",
+[
+"\t\t// Walk the BSP (OURS: explicit node stack, as serverde_impl.cpp's sphere search).\r\n",
+"\t\tpNode = CIWORLD(g_pClientMgr->m_pCurShell->m_pWorld)->m_pWorldBsp->m_FastRoot;\r\n",
+"\t\tpStackPos = nodeStack;\r\n",
+"\t\tfor(;;)\r\n",
+"\t\t{\r\n",
+"\t\t\twhile(pNode->m_pNode->m_Flags & 3)\r\n",
+"\t\t\t{\r\n",
+"\t\t\t\tif(pStackPos == nodeStack)\r\n",
+"\t\t\t\t\treturn LT_OK;\r\n"
+]
+],
+[
+"copy",
+3604,
+3605
+],
+[
+"text",
+[
+"\t\t\t\tpStackPos--;\r\n",
+"\t\t\t\tpNode = *pStackPos;\r\n"
+]
+],
+[
+"copy",
+3612,
+3614
+],
+[
+"text",
+[
+"\t\t\tfor(pCur=pNode->m_Objects.m_pPrev; pCur != &pNode->m_Objects; pCur=pCur->m_pPrev)\r\n",
+"\t\t\t{\r\n",
+"\t\t\t\tpObject = (DObject*)pCur->m_pData;\r\n",
+"\t\t\t\tif(pObject->sd)\r\n",
+"\t\t\t\t\tbreak;\r\n",
+"\r\n",
+"\t\t\t\tif(VEC_DISTSQR(pObject->m_Pos, *pCenter) < radiusSqr)\r\n",
+"\t\t\t\t{\r\n",
+"\t\t\t\t\tpObject->m_Flags |= FLAG_INTERNAL2;\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+3624,
+3633
+],
+[
+"text",
+[
+"\r\n",
+"\t\t\tdist = DIST_TO_PLANE(*pCenter, *pNode->m_pNode->m_pPlane);\r\n",
+"\t\t\tif(dist > radius)\r\n",
+"\t\t\t{\r\n",
+"\t\t\t\tpNode = pNode->m_Sides[1];\r\n",
+"\t\t\t}\r\n",
+"\t\t\telse if(dist < negRadius)\r\n",
+"\t\t\t{\r\n",
+"\t\t\t\tpNode = pNode->m_Sides[0];\r\n",
+"\t\t\t}\r\n",
+"\t\t\telse\r\n",
+"\t\t\t{\r\n",
+"\t\t\t\t*pStackPos = pNode->m_Sides[0];\r\n",
+"\t\t\t\tpStackPos++;\r\n",
+"\t\t\t\tpNode = pNode->m_Sides[1];\r\n",
+"\t\t\t}\r\n",
+"\t\t}\r\n",
+"\t}\r\n",
+"\telse\r\n",
+"\t{\r\n"
+]
+],
+[
+"copy",
+3614,
+3620
+],
+[
+"text",
+[
+"\t\t\t\tpObject = (DObject*)pCur->m_pData;\r\n"
+]
+],
+[
+"copy",
+3621,
+3622
+],
+[
+"text",
+[
+"\t\t\t\tif(VEC_DISTSQR(pObject->m_Pos, *pCenter) < radiusSqr)\r\n"
+]
+],
+[
+"copy",
+3623,
+3634
+],
+[
+"text",
+[
+"\t}\r\n"
+]
+],
+[
+"copy",
+3634,
+3638
+],
+[
+"text",
+[
+"#define CMD_USERCOMMAND\t1\t\t// (A) name; value [ci_RegisterConsoleProgram: push 1]\r\n"
+]
+],
+[
+"copy",
+3642,
+3643
+],
+[
+"text",
+[
+"DRESULT ci_RegisterConsoleProgram(char *pName, ConsoleProgramFn fn)\r\n"
+]
+],
+[
+"copy",
+3658,
+3660
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, ClientDE::RegisterConsoleProgram, DE_ALREADYEXISTS);\r\n"
+]
+],
+[
+"copy",
+3661,
+3666
+],
+[
+"text",
+[
+"DRESULT ci_UnregisterConsoleProgram(char *pName)\r\n"
+]
+],
+[
+"copy",
+3668,
+3669
+],
+[
+"text",
+[
+"\tDDWORD nRemoved;\r\n",
+"\tDEExtraCommandStruct *pCommand;\r\n"
+]
+],
+[
+"copy",
+3671,
+3673
+],
+[
+"text",
+[
+"\twhile((pCommand = cc_FindCommand(&g_ClientConsoleState, pName)) != DNULL)\r\n"
+]
+],
+[
+"copy",
+3674,
+3681
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, ClientDE::UnregisterConsoleProgram, DE_NOTFOUND);\r\n"
+]
+],
+[
+"copy",
+3682,
+3687
+],
+[
+"text",
+[
+"\r\n",
+"float ci_GetVarValueFloat(HCONSOLEVAR hVar)\r\n"
+]
+],
+[
+"copy",
+3689,
+3690
+],
+[
+"text",
+[
+"\tif(hVar)\r\n",
+"\t\treturn ((DECommandVar*)hVar)->floatVal;\r\n",
+"\telse\r\n",
+"\t\treturn 0.0f;\r\n"
+]
+],
+[
+"copy",
+3691,
+3693
+],
+[
+"text",
+[
+"char* ci_GetVarValueString(HCONSOLEVAR hVar)\r\n",
+"{\r\n",
+"\tif(hVar)\r\n",
+"\t\treturn ((DECommandVar*)hVar)->pStringVal;\r\n",
+"\telse\r\n",
+"\t\treturn DNULL;\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"// The global pan textures (sky shadow, fog): RenderStruct members (AVP2 g_Render.m_GlobalPans), read by the\r\n",
+"// renderer there; absolute global here (as the other g_Render members, OURS name).\r\n",
+"#define NUM_GLOBALPAN_TYPES\t\t2\t\t// (A) name; value [ci_SetGlobalPanTexture: cmp 2]\r\n",
+"\r\n",
+"typedef struct GlobalPanInfo_t\t\t\t// (A) GlobalPanInfo, 0x14 bytes\r\n",
+"{\r\n",
+"\tSharedTexture\t*m_pTexture;\t\t// +0x00\r\n",
+"\tfloat\t\t\tm_xOffset;\t\t\t// +0x04\r\n",
+"\tfloat\t\t\tm_zOffset;\t\t\t// +0x08\r\n",
+"\tfloat\t\t\tm_xScale;\t\t\t// +0x0c\r\n",
+"\tfloat\t\t\tm_zScale;\t\t\t// +0x10\r\n",
+"} GlobalPanInfo;\r\n",
+"\r\n",
+"extern GlobalPanInfo g_RenderGlobalPans[NUM_GLOBALPAN_TYPES];\t// Client.exe 0x91238 (ours; AVP2 g_Render.m_GlobalPans)\r\n",
+"SharedTexture*\tcm_AddSharedTexture(CClientMgr *pClientMgr, FileRef *pRef);\t// Client.exe 0x1f90 (A,S) name\r\n",
+"\r\n",
+"DRESULT ci_SetGlobalPanTexture(DDWORD index, char *pFilename)\r\n"
+]
+],
+[
+"copy",
+3695,
+3700
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, SetGlobalPanTexture, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+3701,
+3702
+],
+[
+"text",
+[
+"\tpInfo = &g_RenderGlobalPans[index];\r\n"
+]
+],
+[
+"copy",
+3703,
+3709
+],
+[
+"text",
+[
+"\t\t\tRETURN_ERROR_PARAM(1, SetGlobalPanTexture, DE_NOTFOUND, pFilename);\r\n"
+]
+],
+[
+"copy",
+3710,
+3713
+],
+[
+"text",
+[
+"\t\tpInfo->m_pTexture = DNULL;\r\n"
+]
+],
+[
+"copy",
+3714,
+3719
+],
+[
+"text",
+[
+"DRESULT ci_SetGlobalPanInfo(DDWORD index, float xOffset, float zOffset, float xScale, float zScale)\r\n"
+]
+],
+[
+"copy",
+3721,
+3725
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, SetGlobalPanInfo, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+3726,
+3727
+],
+[
+"text",
+[
+"\tpInfo = &g_RenderGlobalPans[index];\r\n"
+]
+],
+[
+"copy",
+3728,
+3735
+],
+[
+"text",
+[
+"\r\n",
+"DRESULT ci_AddSurfaceEffect(SurfaceEffectDesc *pDesc)\r\n"
 ]
 ],
 [
@@ -1674,7 +5525,7 @@
 [
 "text",
 [
-"void ci_SetInputState(DBOOL bOn)\n"
+"void ci_SetInputState(DBOOL bOn)\r\n"
 ]
 ],
 [
@@ -1685,7 +5536,7 @@
 [
 "text",
 [
-"DRESULT ci_ClearInput()\n"
+"DRESULT ci_ClearInput()\r\n"
 ]
 ],
 [
@@ -1696,7 +5547,7 @@
 [
 "text",
 [
-"DeviceBinding* ci_GetDeviceBindings(DDWORD nDevice)\n"
+"DeviceBinding* ci_GetDeviceBindings(DDWORD nDevice)\r\n"
 ]
 ],
 [
@@ -1707,7 +5558,7 @@
 [
 "text",
 [
-"\t\treturn DNULL;\n"
+"\t\treturn DNULL;\r\n"
 ]
 ],
 [
@@ -1723,7 +5574,7 @@
 [
 "text",
 [
-"DRESULT ci_StartDeviceTrack(DDWORD nDevices, DDWORD nBufferSize)\n"
+"DRESULT ci_StartDeviceTrack(DDWORD nDevices, DDWORD nBufferSize)\r\n"
 ]
 ],
 [
@@ -1734,7 +5585,7 @@
 [
 "text",
 [
-"\tg_pClientMgr->m_bTrackingInputDevices = DTRUE;\n"
+"\tg_pClientMgr->m_bTrackingInputDevices = DTRUE;\r\n"
 ]
 ],
 [
@@ -1745,7 +5596,7 @@
 [
 "text",
 [
-"DRESULT ci_TrackDevice(DeviceInput *pInputArray, DDWORD *pnInOut)\n"
+"DRESULT ci_TrackDevice(DeviceInput *pInputArray, DDWORD *pnInOut)\r\n"
 ]
 ],
 [
@@ -1756,7 +5607,7 @@
 [
 "text",
 [
-"DRESULT ci_EndDeviceTrack()\n"
+"DRESULT ci_EndDeviceTrack()\r\n"
 ]
 ],
 [
@@ -1767,7 +5618,7 @@
 [
 "text",
 [
-"\tg_pClientMgr->m_bTrackingInputDevices = DFALSE;\n"
+"\tg_pClientMgr->m_bTrackingInputDevices = DFALSE;\r\n"
 ]
 ],
 [
@@ -1778,7 +5629,7 @@
 [
 "text",
 [
-"DeviceObject* ci_GetDeviceObjects(DDWORD nDeviceFlags)\n"
+"DeviceObject* ci_GetDeviceObjects(DDWORD nDeviceFlags)\r\n"
 ]
 ],
 [
@@ -1789,7 +5640,7 @@
 [
 "text",
 [
-"\t\treturn DNULL;\n"
+"\t\treturn DNULL;\r\n"
 ]
 ],
 [
@@ -1805,7 +5656,7 @@
 [
 "text",
 [
-"DRESULT ci_GetDeviceName(DDWORD nDeviceType, char *pStrBuffer, DDWORD nBufferSize)\n"
+"DRESULT ci_GetDeviceName(DDWORD nDeviceType, char *pStrBuffer, DDWORD nBufferSize)\r\n"
 ]
 ],
 [
@@ -1816,7 +5667,7 @@
 [
 "text",
 [
-"\t\treturn DE_NOTFOUND;\n"
+"\t\treturn DE_NOTFOUND;\r\n"
 ]
 ],
 [
@@ -1827,7 +5678,7 @@
 [
 "text",
 [
-"DRESULT ci_IsDeviceEnabled(char *strDeviceName, DBOOL *pIsEnabled)\n"
+"DRESULT ci_IsDeviceEnabled(char *strDeviceName, DBOOL *pIsEnabled)\r\n"
 ]
 ],
 [
@@ -1838,7 +5689,7 @@
 [
 "text",
 [
-"DRESULT ci_EnableDevice(char *strDeviceName)\n"
+"DRESULT ci_EnableDevice(char *strDeviceName)\r\n"
 ]
 ],
 [
@@ -1849,7 +5700,7 @@
 [
 "text",
 [
-"float ci_GetTime()\n"
+"float ci_GetTime()\r\n"
 ]
 ],
 [
@@ -1860,7 +5711,7 @@
 [
 "text",
 [
-"float ci_GetFrameTime()\n"
+"float ci_GetFrameTime()\r\n"
 ]
 ],
 [
@@ -1881,7 +5732,7 @@
 [
 "text",
 [
-"void ci_CPrint(char *pMsg, ...)\n"
+"void ci_CPrint(char *pMsg, ...)\r\n"
 ]
 ],
 [
@@ -1892,11 +5743,11 @@
 [
 "text",
 [
-"\tva_list marker;\n",
-"\tchar str[500];\n",
-"\n",
-"\tva_start(marker, pMsg);\n",
-"\tvsprintf(str, pMsg, marker);\n"
+"\tva_list marker;\r\n",
+"\tchar str[500];\r\n",
+"\r\n",
+"\tva_start(marker, pMsg);\r\n",
+"\tvsprintf(str, pMsg, marker);\r\n"
 ]
 ],
 [
@@ -1912,7 +5763,7 @@
 [
 "text",
 [
-"DBOOL ci_IsCommandOn(int commandNum)\n"
+"DBOOL ci_IsCommandOn(int commandNum)\r\n"
 ]
 ],
 [
@@ -1923,7 +5774,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -1939,11 +5790,11 @@
 [
 "text",
 [
-"ClientShellDE* ci_GetClientShell()\n",
-"{\n",
-"\treturn g_pClientMgr->m_pClientShell;\n",
-"}\n",
-"\n"
+"ClientShellDE* ci_GetClientShell()\r\n",
+"{\r\n",
+"\treturn g_pClientMgr->m_pClientShell;\r\n",
+"}\r\n",
+"\r\n"
 ]
 ],
 [
@@ -1954,7 +5805,7 @@
 [
 "text",
 [
-"\t\treturn DNULL;\n"
+"\t\treturn DNULL;\r\n"
 ]
 ],
 [
@@ -1965,7 +5816,7 @@
 [
 "text",
 [
-"void ci_GetGlobalLightScale(DVector *pScale)\n"
+"void ci_GetGlobalLightScale(DVector *pScale)\r\n"
 ]
 ],
 [
@@ -1976,7 +5827,7 @@
 [
 "text",
 [
-"\tVEC_COPY(*pScale, g_pClientMgr->m_GlobalLightScale);\n"
+"\tVEC_COPY(*pScale, g_pClientMgr->m_GlobalLightScale);\r\n"
 ]
 ],
 [
@@ -1985,20 +5836,77 @@
 3919
 ],
 [
+"text",
+[
+"\r\n",
+"void ci_SetGlobalLightScale(DVector *pScale)\r\n"
+]
+],
+[
 "copy",
-3927,
+3921,
+3922
+],
+[
+"text",
+[
+"\tVEC_COPY(g_pClientMgr->m_GlobalLightScale, *pScale);\r\n",
+"\tg_pClientMgr->m_GlobalLightScale.x = DCLAMP(g_pClientMgr->m_GlobalLightScale.x, 0.0f, 1.0f);\r\n",
+"\tg_pClientMgr->m_GlobalLightScale.y = DCLAMP(g_pClientMgr->m_GlobalLightScale.y, 0.0f, 1.0f);\r\n",
+"\tg_pClientMgr->m_GlobalLightScale.z = DCLAMP(g_pClientMgr->m_GlobalLightScale.z, 0.0f, 1.0f);\r\n"
+]
+],
+[
+"copy",
+3926,
 3928
 ],
 [
 "text",
 [
-"// 0x93a0 SetGlobalLightScale .. 0x9830 SetObjectScale -- not reconstructed yet (SetObjectPosAndRotation below).\n"
+"void ci_OffsetGlobalLightScale(DVector *pOffset)\r\n"
 ]
 ],
 [
 "copy",
-3936,
+3930,
+3931
+],
+[
+"text",
+[
+"\tVEC_ADD(g_pClientMgr->m_GlobalLightScale, *pOffset, g_pClientMgr->m_GlobalLightScale);\r\n",
+"\tg_pClientMgr->m_GlobalLightScale.x = DCLAMP(g_pClientMgr->m_GlobalLightScale.x, 0.0f, 1.0f);\r\n",
+"\tg_pClientMgr->m_GlobalLightScale.y = DCLAMP(g_pClientMgr->m_GlobalLightScale.y, 0.0f, 1.0f);\r\n",
+"\tg_pClientMgr->m_GlobalLightScale.z = DCLAMP(g_pClientMgr->m_GlobalLightScale.z, 0.0f, 1.0f);\r\n"
+]
+],
+[
+"copy",
+3935,
 3937
+],
+[
+"text",
+[
+"// What cm_AddObjectToClientWorld creates an object from (A InternalObjectSetup; LT1: one skin; 0x1c bytes\r\n",
+"// [ci_CreateObject frame]).\r\n",
+"typedef struct InternalObjectSetup_t\r\n"
+]
+],
+[
+"copy",
+3939,
+3940
+],
+[
+"text",
+[
+"\tFileRef\t\tm_Filename;\t\t\t// +0x00\r\n",
+"\tFileRef\t\tm_SkinName;\t\t\t// +0x0c\r\n",
+"\tObjectCreateStruct\t*m_pSetup;\t// +0x18\r\n",
+"} InternalObjectSetup;\r\n"
+]
 ],
 [
 "copy",
@@ -2008,7 +5916,120 @@
 [
 "text",
 [
-"void ci_SetObjectPosAndRotation(HLOCALOBJ hObj, DVector *pPos, DRotation *pRotation)\n"
+"DRESULT\t\tcm_AddObjectToClientWorld(CClientMgr *pClientMgr, WORD objectID, InternalObjectSetup *pSetup,\r\n",
+"\t\t\t\tDObject **ppObject, BOOL bMove, BOOL bRotate);\t\t// Client.exe 0xfeb0 (A,S) name\r\n",
+"DRESULT\t\tcm_RemoveObjectFromClientWorld(CClientMgr *pClientMgr, DObject *pObject);\t// 0x10050 (A,S) name\r\n"
+]
+],
+[
+"copy",
+3951,
+3952
+],
+[
+"copy",
+3962,
+3965
+],
+[
+"text",
+[
+"\tDObject *pObject;\r\n"
+]
+],
+[
+"copy",
+3967,
+3971
+],
+[
+"text",
+[
+"\tsetup.m_SkinName.m_pFilename = pStruct->m_SkinName;\r\n",
+"\tsetup.m_SkinName.m_FileType = FILE_CLIENTFILE;\r\n"
+]
+],
+[
+"copy",
+3976,
+3977
+],
+[
+"text",
+[
+"\tif(cm_AddObjectToClientWorld(g_pClientMgr, 0xFFFF, &setup, &pObject, DTRUE, DTRUE) != LT_OK)\r\n",
+"\t\treturn DNULL;\r\n"
+]
+],
+[
+"copy",
+3979,
+3983
+],
+[
+"text",
+[
+"DRESULT ci_DeleteObject(HLOCALOBJ hObj)\r\n",
+"{\r\n",
+"\tif(!hObj)\r\n",
+"\t\tRETURN_ERROR(1, ClientDE::DeleteObject, DE_INVALIDPARAMS);\r\n",
+"\r\n",
+"\t// Can only remove client-side objects.\r\n",
+"\tif(hObj->m_ObjectID != (WORD)-1)\r\n",
+"\t\tRETURN_ERROR(1, ClientDE::DeleteObject, DE_CANTREMOVESERVEROBJECT);\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+2061,
+2064
+],
+[
+"text",
+[
+"DRESULT ci_GetAttachments(HLOCALOBJ hObj, HLOCALOBJ *inList, DDWORD inListSize,\r\n",
+"\tDDWORD *outListSize, DDWORD *outNumAttachments)\r\n",
+"{\r\n",
+"\tAttachment *pCur;\r\n",
+"\tDObject *pChild;\r\n",
+"\r\n",
+"\tif(!hObj || !inList || !outListSize || !outNumAttachments)\r\n",
+"\t\tRETURN_ERROR(1, ClientDE::GetAttachments, DE_INVALIDPARAMS);\r\n",
+"\r\n",
+"\t*outNumAttachments = 0;\r\n",
+"\t*outListSize = 0;\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+1512,
+1515
+],
+[
+"text",
+[
+"\t\tpChild = cm_FindObject(g_pClientMgr, pCur->m_nChildID);\r\n",
+"\t\tif(pChild)\r\n",
+"\t\t{\r\n",
+"\t\t\tif(*outListSize < inListSize)\r\n",
+"\t\t\t{\r\n",
+"\t\t\t\tinList[*outListSize] = pChild;\r\n",
+"\t\t\t\t++(*outListSize);\r\n",
+"\t\t\t}\r\n",
+"\r\n",
+"\t\t\t++(*outNumAttachments);\r\n",
+"\t\t}\r\n",
+"\r\n",
+"\t\tpCur = pCur->m_pNext;\r\n",
+"\t}\r\n",
+"\r\n",
+"\treturn LT_OK;\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"void ci_SetObjectPosAndRotation(HLOCALOBJ hObj, DVector *pPos, DRotation *pRotation)\r\n"
 ]
 ],
 [
@@ -2019,59 +6040,129 @@
 [
 "text",
 [
-"\n",
-"// 0x97d0 GetObjectScale .. 0x9910 SetObjectColor -- not reconstructed yet.\n",
-"\n",
-"\n",
-"DDWORD ci_GetObjectFlags(HLOCALOBJ hObj)\n"
+"\r\n",
+"DRESULT\t\tcm_ScaleObject(CClientMgr *pClientMgr, DObject *pObject, DVector *pNewScale);\t// Client.exe 0x24b0 (A,S) name\r\n",
+"\r\n",
+"DRESULT ci_GetObjectScale(HLOCALOBJ hObj, DVector *pScale)\r\n"
 ]
 ],
 [
 "copy",
 3994,
-3995
+3996
 ],
 [
 "text",
 [
-"\tif(hObj)\n",
-"\t\treturn hObj->m_Flags;\n",
-"\telse\n",
-"\t\treturn 0;\n"
+"\t\tRETURN_ERROR(1, ClientDE::GetObjectScale, DE_INVALIDPARAMS);\r\n"
 ]
 ],
 [
 "copy",
-4000,
+3997,
 4002
 ],
 [
 "text",
 [
-"void ci_SetObjectFlags(HLOCALOBJ hObj, DDWORD flags)\n"
+"DRESULT ci_SetObjectScale(HLOCALOBJ hObj, DVector *pScale)\r\n"
 ]
 ],
 [
 "copy",
 4004,
-4005
+4006
 ],
 [
 "text",
 [
-"\tif(hObj)\n",
-"\t\thObj->m_Flags = flags;\n"
+"\t\tRETURN_ERROR(1, ClientDE::SetObjectScale, DE_INVALIDPARAMS);\r\n"
 ]
 ],
 [
 "copy",
-4010,
+4007,
 4012
 ],
 [
 "text",
 [
-"DRESULT ci_GetObjectUserFlags(HLOCALOBJ hObj, DDWORD *pFlags)\n"
+"// The image multiplies by 255.0f here too (constant Client.exe 0x7f528) [STRICT].\r\n"
+]
+],
+[
+"copy",
+4013,
+4019
+],
+[
+"text",
+[
+"\t\t*r = (float)hObject->m_ColorR * 255.0f;\r\n"
+]
+],
+[
+"copy",
+4020,
+4021
+],
+[
+"text",
+[
+"\t\t*g = (float)hObject->m_ColorG * 255.0f;\r\n"
+]
+],
+[
+"copy",
+4022,
+4023
+],
+[
+"text",
+[
+"\t\t*b = (float)hObject->m_ColorB * 255.0f;\r\n"
+]
+],
+[
+"copy",
+4024,
+4025
+],
+[
+"text",
+[
+"\t\t*a = (float)hObject->m_ColorA * 255.0f;\r\n"
+]
+],
+[
+"copy",
+4026,
+4028
+],
+[
+"copy",
+4029,
+4040
+],
+[
+"text",
+[
+"\r\n",
+"DDWORD ci_GetObjectFlags(HLOCALOBJ hObj)\r\n",
+"{\r\n",
+"\tif(hObj)\r\n",
+"\t\treturn hObj->m_Flags;\r\n",
+"\telse\r\n",
+"\t\treturn 0;\r\n",
+"}\r\n",
+"\r\n",
+"void ci_SetObjectFlags(HLOCALOBJ hObj, DDWORD flags)\r\n",
+"{\r\n",
+"\tif(hObj)\r\n",
+"\t\thObj->m_Flags = flags;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT ci_GetObjectUserFlags(HLOCALOBJ hObj, DDWORD *pFlags)\r\n"
 ]
 ],
 [
@@ -2082,7 +6173,7 @@
 [
 "text",
 [
-"\tRETURN_ERROR(1, ClientDE::GetObjectUserFlags, DE_INVALIDPARAMS);\n"
+"\tRETURN_ERROR(1, ClientDE::GetObjectUserFlags, DE_INVALIDPARAMS);\r\n"
 ]
 ],
 [
@@ -2093,7 +6184,7 @@
 [
 "text",
 [
-"DRESULT ci_SetObjectUserFlags(HLOCALOBJ hObj, DDWORD flags)\n"
+"DRESULT ci_SetObjectUserFlags(HLOCALOBJ hObj, DDWORD flags)\r\n"
 ]
 ],
 [
@@ -2104,7 +6195,7 @@
 [
 "text",
 [
-"\t\tRETURN_ERROR(1, ClientDE::SetObjectUserFlags, DE_INVALIDPARAMS);\n"
+"\t\tRETURN_ERROR(1, ClientDE::SetObjectUserFlags, DE_INVALIDPARAMS);\r\n"
 ]
 ],
 [
@@ -2115,7 +6206,7 @@
 [
 "text",
 [
-"\tif(hObj->m_ObjectID == (WORD)-1)\n"
+"\tif(hObj->m_ObjectID == (WORD)-1)\r\n"
 ]
 ],
 [
@@ -2126,7 +6217,7 @@
 [
 "text",
 [
-"\tRETURN_ERROR(1, ClientDE::SetObjectUserFlags, DE_ERROR);\n"
+"\tRETURN_ERROR(1, ClientDE::SetObjectUserFlags, DE_ERROR);\r\n"
 ]
 ],
 [
@@ -2137,7 +6228,7 @@
 [
 "text",
 [
-"DDWORD ci_GetObjectClientFlags(HLOCALOBJ hObj)\n"
+"DDWORD ci_GetObjectClientFlags(HLOCALOBJ hObj)\r\n"
 ]
 ],
 [
@@ -2148,7 +6239,7 @@
 [
 "text",
 [
-"\t\treturn hObj->m_ClientFlags;\n"
+"\t\treturn hObj->m_ClientFlags;\r\n"
 ]
 ],
 [
@@ -2159,7 +6250,7 @@
 [
 "text",
 [
-"void ci_SetObjectClientFlags(HLOCALOBJ hObj, DDWORD flags)\n"
+"void ci_SetObjectClientFlags(HLOCALOBJ hObj, DDWORD flags)\r\n"
 ]
 ],
 [
@@ -2170,7 +6261,7 @@
 [
 "text",
 [
-"\t\thObj->m_ClientFlags = (WORD)flags;\n"
+"\t\thObj->m_ClientFlags = (WORD)flags;\r\n"
 ]
 ],
 [
@@ -2186,7 +6277,7 @@
 [
 "text",
 [
-"\t\treturn DNULL;\n"
+"\t\treturn DNULL;\r\n"
 ]
 ],
 [
@@ -2202,7 +6293,7 @@
 [
 "text",
 [
-"void ci_GetObjectPos(HLOCALOBJ hObj, DVector *pPos)\n"
+"void ci_GetObjectPos(HLOCALOBJ hObj, DVector *pPos)\r\n"
 ]
 ],
 [
@@ -2213,7 +6304,7 @@
 [
 "text",
 [
-"\t\tVEC_COPY(*pPos, hObj->m_Pos);\n"
+"\t\tVEC_COPY(*pPos, hObj->m_Pos);\r\n"
 ]
 ],
 [
@@ -2224,13 +6315,13 @@
 [
 "text",
 [
-"void ci_SetObjectPos(HLOCALOBJ hObj, DVector *pPos)\n",
-"{\n",
-"\tif(hObj && pPos && g_pClientMgr->m_pCurShell)\n",
-"\t\tcm_MoveObject(g_pClientMgr, hObj, pPos, DFALSE);\n",
-"}\n",
-"\n",
-"void ci_GetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation)\n"
+"void ci_SetObjectPos(HLOCALOBJ hObj, DVector *pPos)\r\n",
+"{\r\n",
+"\tif(hObj && pPos && g_pClientMgr->m_pCurShell)\r\n",
+"\t\tcm_MoveObject(g_pClientMgr, hObj, pPos, DFALSE);\r\n",
+"}\r\n",
+"\r\n",
+"void ci_GetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation)\r\n"
 ]
 ],
 [
@@ -2241,7 +6332,7 @@
 [
 "text",
 [
-"\t\tROT_COPY(*pRotation, hObj->m_Rotation);\n"
+"\t\tROT_COPY(*pRotation, hObj->m_Rotation);\r\n"
 ]
 ],
 [
@@ -2252,7 +6343,7 @@
 [
 "text",
 [
-"void ci_SetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation)\n"
+"void ci_SetObjectRotation(HLOCALOBJ hObj, DRotation *pRotation)\r\n"
 ]
 ],
 [
@@ -2263,19 +6354,46 @@
 [
 "text",
 [
-"DDWORD ci_GetObjectType(HLOCALOBJ hObj)\n"
+"DDWORD ci_GetObjectType(HLOCALOBJ hObj)\r\n",
+"{\r\n",
+"\tif(!hObj)\r\n",
+"\t\treturn 0;\r\n",
+"\r\n",
+"\treturn hObj->m_ObjectType;\r\n",
+"\t}\r\n",
+"\r\n",
+"\r\n",
+"DRESULT ci_Get3DCameraPt(HLOCALOBJ hCamera, int sx, int sy, DVector *pOut)\r\n"
 ]
 ],
 [
 "copy",
 4125,
-4126
+4127
+],
+[
+"copy",
+4130,
+4131
 ],
 [
 "text",
 [
-"\tif(!hObj)\n",
-"\t\treturn 0;\n"
+"\tfloat xAngle, yAngle, xCoord, yCoord, xScale, yScale;\r\n",
+"\tfloat halfWidth, halfHeight, centerX, centerY, wx, wy;\r\n",
+"\tDVector vRight, vUp, vForward;\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+4127,
+4128
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, Get3DCameraPt, DE_INVALIDPARAMS);\r\n"
 ]
 ],
 [
@@ -2284,31 +6402,53 @@
 4130
 ],
 [
+"copy",
+4131,
+4134
+],
+[
 "text",
 [
-"\treturn hObj->m_ObjectType;\n"
+"\t\tright = g_RenderWidth;\r\n",
+"\t\tbottom = g_RenderHeight;\r\n"
 ]
 ],
 [
 "copy",
-4143,
-4145
-],
-[
-"copy",
-4147,
-4148
+4136,
+4146
 ],
 [
 "text",
 [
-"// 0x9ba0 Get3DCameraPt -- not reconstructed yet.\n"
+"\t\tRETURN_ERROR(1, Get3DCameraPt, DE_OUTSIDE);\r\n"
+]
+],
+[
+"copy",
+4147,
+4149
+],
+[
+"text",
+[
+"\txAngle = pCamera->m_xFov * 0.5f;\r\n",
+"\tyAngle = pCamera->m_yFov * 0.5f;\r\n"
 ]
 ],
 [
 "copy",
 4151,
-4152
+4154
+],
+[
+"text",
+[
+"\txCoord = 1.0f / (float)tan(MATH_HALFPI - xAngle);\r\n",
+"\tyCoord = 1.0f / (float)tan(MATH_HALFPI - yAngle);\r\n",
+"\txScale = 1.0f / xCoord; // Scale to 45 degree angle to make it x=z.\r\n",
+"\tyScale = 1.0f / yCoord; // Scale to 45 degree angle to make it y=z.\r\n"
+]
 ],
 [
 "copy",
@@ -2316,35 +6456,89 @@
 4159
 ],
 [
+"text",
+[
+"\thalfWidth = (float)((right - left) >> 1);\r\n",
+"\thalfHeight = (float)((bottom - top) >> 1);\r\n",
+"\tcenterX = (float)left + halfWidth;\r\n",
+"\tcenterY = (float)top + halfHeight;\r\n"
+]
+],
+[
+"copy",
+4163,
+4164
+],
+[
+"text",
+[
+"\twx = (((float)sx - centerX) / halfWidth) / xScale;\r\n",
+"\twy = -((((float)sy - centerY) / halfHeight) / yScale);\r\n"
+]
+],
+[
+"copy",
+4166,
+4167
+],
+[
+"copy",
+4168,
+4169
+],
+[
+"text",
+[
+"\tVEC_MULSCALAR(*pOut, vRight, wx);\r\n",
+"\tVEC_ADDSCALED(*pOut, *pOut, vUp, wy);\r\n",
+"\tVEC_ADD(*pOut, *pOut, vForward);\r\n",
+"\tVEC_ADD(*pOut, *pOut, pCamera->m_Pos);\r\n"
+]
+],
+[
+"copy",
+4173,
+4176
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
 "copy",
 4177,
 4188
 ],
 [
-"copy",
-4192,
-4193
-],
-[
 "text",
 [
-"// 0x9fd0 SetCameraFOV -- not reconstructed yet.\n"
+"\r\n"
 ]
 ],
 [
 "copy",
-4195,
+4189,
 4196
-],
-[
-"copy",
-4198,
-4199
 ],
 [
 "text",
 [
-"void ci_GetCameraRect(HLOCALOBJ hObj, DBOOL *bFullscreen, int *left, int *top, int *right, int *bottom)\n"
+"\tfovX = DCLAMP(fovX, (MATH_PI / 100.0f), (199.0f * (MATH_PI / 100.0f)));\r\n",
+"\tfovY = DCLAMP(fovY, (MATH_PI / 100.0f), (199.0f * (MATH_PI / 100.0f)));\r\n"
+]
+],
+[
+"copy",
+4198,
+4203
+],
+[
+"text",
+[
+"\r\n",
+"void ci_GetCameraRect(HLOCALOBJ hObj, DBOOL *bFullscreen, int *left, int *top, int *right, int *bottom)\r\n"
 ]
 ],
 [
@@ -2355,7 +6549,7 @@
 [
 "text",
 [
-"void ci_SetCameraRect(HLOCALOBJ hObj, DBOOL bFullscreen, int left, int top, int right, int bottom)\n"
+"void ci_SetCameraRect(HLOCALOBJ hObj, DBOOL bFullscreen, int left, int top, int right, int bottom)\r\n"
 ]
 ],
 [
@@ -2366,7 +6560,7 @@
 [
 "text",
 [
-"DBOOL ci_GetCameraLightAdd(HLOCALOBJ hCamera, DVector *pAdd)\n"
+"DBOOL ci_GetCameraLightAdd(HLOCALOBJ hCamera, DVector *pAdd)\r\n"
 ]
 ],
 [
@@ -2377,7 +6571,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -2388,8 +6582,8 @@
 [
 "text",
 [
-"\tVEC_COPY(*pAdd, pCamera->m_LightAdd);\n",
-"\treturn DTRUE;\n"
+"\tVEC_COPY(*pAdd, pCamera->m_LightAdd);\r\n",
+"\treturn DTRUE;\r\n"
 ]
 ],
 [
@@ -2400,7 +6594,7 @@
 [
 "text",
 [
-"DBOOL ci_SetCameraLightAdd(HLOCALOBJ hCamera, DVector *pAdd)\n"
+"DBOOL ci_SetCameraLightAdd(HLOCALOBJ hCamera, DVector *pAdd)\r\n"
 ]
 ],
 [
@@ -2411,7 +6605,7 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n"
 ]
 ],
 [
@@ -2422,8 +6616,8 @@
 [
 "text",
 [
-"\tVEC_COPY(pCamera->m_LightAdd, *pAdd);\n",
-"\treturn DTRUE;\n"
+"\tVEC_COPY(pCamera->m_LightAdd, *pAdd);\r\n",
+"\treturn DTRUE;\r\n"
 ]
 ],
 [
@@ -2434,16 +6628,18 @@
 [
 "text",
 [
-"\n",
-"// 0xa1b0 SetupParticleSystem .. 0xa8e0 FitPolyGrid -- not reconstructed yet.\n",
-"\n",
-"\n"
+"\r\n",
+"DRESULT\t\tps_SetTexture(ParticleSystem *pSystem, CClientMgr *pClientMgr, char *pName);\t// Client.exe 0x43180 (S)\r\n",
+"void\t\tps_AddParticles(ParticleSystem *pSystem, DDWORD nParticles,\r\n",
+"\t\t\t\tDVector *pMinOffset, DVector *pMaxOffset, DVector *pMinVelocity, DVector *pMaxVelocity,\r\n",
+"\t\t\t\tDVector *pMinColor, DVector *pMaxColor, float minLifetime, float maxLifetime);\t// 0x43280 (S)\r\n",
+"void\t\tps_OptimizeParticles(ParticleSystem *pSystem);\t\t\t// 0x43a40 (S)\r\n",
+"DBOOL\t\tpg_Init(PolyGrid *pGrid, DDWORD width, DDWORD height, BOOL bHalfTriangles);\t// 0x43b80 (S)\r\n",
+"DRESULT\t\tLoadSprite(CClientMgr *pClientMgr, FileRef *pFilename, struct Sprite_t **ppSprite);\t// 0x58970 (A,S)\r\n",
+"void\t\tspr_InitTracker(struct SpriteTracker_t *pTracker, struct Sprite_t *pSprite);\t// 0x63c60 (S)\r\n",
+"\r\n",
+"DRESULT ci_SetupParticleSystem(HLOCALOBJ hObj, char *pTextureName, float gravityAccel, DDWORD flags, float particleRadius)\r\n"
 ]
-],
-[
-"copy",
-4545,
-4546
 ],
 [
 "copy",
@@ -2453,13 +6649,638 @@
 [
 "text",
 [
-"\tci_GetObjectColor(hObj, r, g, b, DNULL);\n"
+"\tParticleSystem *pSystem = (ParticleSystem*)hObj;\r\n"
+]
+],
+[
+"copy",
+4261,
+4263
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, SetupParticleSystem, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+4264,
+4266
+],
+[
+"text",
+[
+"\tpSystem->m_PSFlags = flags;\r\n"
+]
+],
+[
+"copy",
+4267,
+4272
+],
+[
+"text",
+[
+"\tRETURN_ERROR(1, SetupParticleSystem, DE_NOTFOUND);\r\n"
 ]
 ],
 [
 "copy",
 4273,
 4275
+],
+[
+"text",
+[
+"DRESULT ci_SetSoftwarePSColor(HLOCALOBJ hObj, float r, float g, float b)\r\n"
+]
+],
+[
+"copy",
+4277,
+4278
+],
+[
+"text",
+[
+"\tParticleSystem *pSystem = (ParticleSystem*)hObj;\r\n"
+]
+],
+[
+"copy",
+4279,
+4282
+],
+[
+"text",
+[
+"\t\tpSystem->m_SoftwareR = (DBYTE)(r * 255.0f);\r\n",
+"\t\tpSystem->m_SoftwareG = (DBYTE)(g * 255.0f);\r\n",
+"\t\tpSystem->m_SoftwareB = (DBYTE)(b * 255.0f);\r\n"
+]
+],
+[
+"copy",
+4285,
+4288
+],
+[
+"text",
+[
+"\tRETURN_ERROR(1, ClientDE::SetSoftwarePSColor, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+4289,
+4291
+],
+[
+"text",
+[
+"void ci_AddParticles(HLOCALOBJ hObj, DDWORD nParticles,\r\n",
+"\tDVector *pMinOffset, DVector *pMaxOffset, DVector *pMinVelocity, DVector *pMaxVelocity,\r\n",
+"\tDVector *pMinColor, DVector *pMaxColor, float minLifetime, float maxLifetime)\r\n"
+]
+],
+[
+"copy",
+4295,
+4296
+],
+[
+"text",
+[
+"\tParticleSystem *pSystem = (ParticleSystem*)hObj;\r\n"
+]
+],
+[
+"copy",
+4297,
+4305
+],
+[
+"text",
+[
+"DBOOL ci_GetParticles(HLOCALOBJ hObj, DEParticle **pHead, DEParticle **pTail)\r\n"
+]
+],
+[
+"copy",
+4307,
+4308
+],
+[
+"text",
+[
+"\tParticleSystem *pSystem = (ParticleSystem*)hObj;\r\n"
+]
+],
+[
+"copy",
+4309,
+4312
+],
+[
+"text",
+[
+"\t\t*pHead = pSystem->m_ParticleHead.m_pNext;\r\n",
+"\t\t*pTail = &pSystem->m_ParticleHead;\r\n",
+"\t\treturn DTRUE;\r\n"
+]
+],
+[
+"copy",
+4315,
+4317
+],
+[
+"text",
+[
+"\treturn DFALSE;\r\n"
+]
+],
+[
+"copy",
+4318,
+4320
+],
+[
+"text",
+[
+"void ci_GetParticlePos(HLOCALOBJ hSystem, DEParticle *pParticle, DVector *pPos)\r\n"
+]
+],
+[
+"copy",
+4322,
+4324
+],
+[
+"text",
+[
+"\t\tVEC_COPY(*pPos, ((PSParticle*)pParticle)->m_Pos);\r\n"
+]
+],
+[
+"copy",
+4325,
+4327
+],
+[
+"text",
+[
+"void ci_SetParticlePos(HLOCALOBJ hSystem, DEParticle *pParticle, DVector *pPos)\r\n"
+]
+],
+[
+"copy",
+4329,
+4330
+],
+[
+"text",
+[
+"\tParticleSystem *pSystem = (ParticleSystem*)hSystem;\r\n"
+]
+],
+[
+"copy",
+4351,
+4355
+],
+[
+"text",
+[
+"\tVEC_COPY(((PSParticle*)pParticle)->m_Pos, *pPos);\r\n"
+]
+],
+[
+"copy",
+4356,
+4368
+],
+[
+"text",
+[
+"void ci_RemoveParticle(HLOCALOBJ hSystem, DEParticle *pParticle)\r\n"
+]
+],
+[
+"copy",
+4370,
+4371
+],
+[
+"text",
+[
+"\tParticleSystem *pSystem = (ParticleSystem*)hSystem;\r\n"
+]
+],
+[
+"copy",
+4372,
+4381
+],
+[
+"text",
+[
+"\t((PSParticle*)pPSParticle->m_pNext)->m_pPrev = pPSParticle->m_pPrev;\r\n"
+]
+],
+[
+"copy",
+4382,
+4386
+],
+[
+"text",
+[
+"DRESULT ci_OptimizeParticles(HLOCALOBJ hSystem)\r\n"
+]
+],
+[
+"copy",
+4388,
+4389
+],
+[
+"text",
+[
+"\tParticleSystem *pSystem = (ParticleSystem*)hSystem;\r\n"
+]
+],
+[
+"copy",
+4390,
+4394
+],
+[
+"text",
+[
+"\t\tcm_MoveObject(g_pClientMgr, pSystem, &pSystem->m_Pos, DTRUE);\r\n"
+]
+],
+[
+"copy",
+4395,
+4398
+],
+[
+"text",
+[
+"\tRETURN_ERROR(1, ClientDE::OptimizeParticles, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+4399,
+4401
+],
+[
+"text",
+[
+"DBOOL ci_SetupPolyGrid(HLOCALOBJ hObj, DDWORD width, DDWORD height, DBOOL bHalfTriangles)\r\n"
+]
+],
+[
+"copy",
+4403,
+4404
+],
+[
+"text",
+[
+"\tPolyGrid *pGrid = (PolyGrid*)hObj;\r\n"
+]
+],
+[
+"copy",
+4405,
+4407
+],
+[
+"text",
+[
+"\t\treturn DFALSE;\r\n"
+]
+],
+[
+"copy",
+4408,
+4412
+],
+[
+"text",
+[
+"DRESULT ci_SetPolyGridTexture(HLOCALOBJ hObj, char *pFilename)\r\n"
+]
+],
+[
+"copy",
+4414,
+4415
+],
+[
+"text",
+[
+"\tPolyGrid *pGrid = (PolyGrid*)hObj;\r\n"
+]
+],
+[
+"copy",
+4416,
+4417
+],
+[
+"text",
+[
+"\tDRESULT dResult;\r\n"
+]
+],
+[
+"copy",
+4418,
+4421
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR_PARAM(1, ClientDE::SetPolyGridTexture, DE_ERROR, \"invalid PolyGrid\");\r\n"
+]
+],
+[
+"copy",
+4422,
+4430
+],
+[
+"text",
+[
+"\tspr_InitTracker((struct SpriteTracker_t*)pGrid->m_SpriteTracker, pGrid->m_pSprite);\r\n"
+]
+],
+[
+"copy",
+4431,
+4434
+],
+[
+"text",
+[
+"DRESULT ci_SetPolyGridEnvMap(HLOCALOBJ hObj, char *pFilename)\r\n"
+]
+],
+[
+"copy",
+4436,
+4437
+],
+[
+"text",
+[
+"\tPolyGrid *pGrid = (PolyGrid*)hObj;\r\n"
+]
+],
+[
+"copy",
+4438,
+4441
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(0, SetPolyGridEnvMap, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+4442,
+4454
+],
+[
+"text",
+[
+"\t\t\tRETURN_ERROR(1, SetPolyGridEnvMap, DE_NOTFOUND);\r\n"
+]
+],
+[
+"copy",
+4455,
+4459
+],
+[
+"text",
+[
+"\t\tpGrid->m_pEnvMap = DNULL;\r\n"
+]
+],
+[
+"copy",
+4460,
+4464
+],
+[
+"text",
+[
+"DRESULT ci_GetPolyGridTextureInfo(HLOCALOBJ hObj, float *xPan, float *yPan, float *xScale, float *yScale)\r\n"
+]
+],
+[
+"copy",
+4466,
+4467
+],
+[
+"text",
+[
+"\tPolyGrid *pGrid = (PolyGrid*)hObj;\r\n"
+]
+],
+[
+"copy",
+4468,
+4472
+],
+[
+"text",
+[
+"\t\t\tRETURN_ERROR(0, GetPolyGridTextureInfo, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+4473,
+4481
+],
+[
+"text",
+[
+"\tRETURN_ERROR_PARAM(1, ClientDE::GetPolyGridTextureInfo, DE_ERROR, \"invalid PolyGrid\");\r\n"
+]
+],
+[
+"copy",
+4482,
+4484
+],
+[
+"text",
+[
+"DRESULT ci_SetPolyGridTextureInfo(HLOCALOBJ hObj, float xPan, float yPan, float xScale, float yScale)\r\n"
+]
+],
+[
+"copy",
+4486,
+4487
+],
+[
+"text",
+[
+"\tPolyGrid *pGrid = (PolyGrid*)hObj;\r\n"
+]
+],
+[
+"copy",
+4488,
+4498
+],
+[
+"text",
+[
+"\tRETURN_ERROR_PARAM(1, ClientDE::SetPolyGridTextureInfo, DE_ERROR, \"invalid PolyGrid\");\r\n"
+]
+],
+[
+"copy",
+4499,
+4501
+],
+[
+"text",
+[
+"DRESULT ci_GetPolyGridInfo(HLOCALOBJ hObj, char **pBytes, DDWORD *pWidth, DDWORD *pHeight, PGColor **pColorTable)\r\n"
+]
+],
+[
+"copy",
+4503,
+4504
+],
+[
+"text",
+[
+"\tPolyGrid *pGrid = (PolyGrid*)hObj;\r\n"
+]
+],
+[
+"copy",
+4505,
+4507
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(0, GetPolyGridInfo, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+4508,
+4512
+],
+[
+"text",
+[
+"\t*pColorTable = pGrid->m_ColorTable;\r\n"
+]
+],
+[
+"copy",
+4513,
+4516
+],
+[
+"text",
+[
+"DRESULT ci_FitPolyGrid(HLOCALOBJ hObj, DVector *pMin, DVector *pMax, DVector *pPos, DVector *pScale)\r\n"
+]
+],
+[
+"copy",
+4518,
+4519
+],
+[
+"text",
+[
+"\tPolyGrid *pGrid = (PolyGrid*)hObj;\r\n",
+"\tDVector vCenter;\r\n"
+]
+],
+[
+"copy",
+4521,
+4523
+],
+[
+"text",
+[
+"\t\tRETURN_ERROR(1, ClientDE::FitPolyGrid, DE_INVALIDPARAMS);\r\n"
+]
+],
+[
+"copy",
+4524,
+4525
+],
+[
+"text",
+[
+"\tVEC_SUB(vCenter, *pMax, *pMin);\r\n",
+"\tVEC_MULSCALAR(vCenter, vCenter, 0.5f);\r\n",
+"\tVEC_ADD(vCenter, vCenter, *pMin);\r\n"
+]
+],
+[
+"copy",
+4528,
+4530
+],
+[
+"text",
+[
+"\t\tVEC_COPY(*pPos, vCenter);\r\n"
+]
+],
+[
+"copy",
+4531,
+4544
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+4545,
+4547
+],
+[
+"text",
+[
+"\tci_GetObjectColor(hObj, r, g, b, DNULL);\r\n"
+]
+],
+[
+"copy",
+4548,
+4550
 ],
 [
 "copy",
@@ -2469,7 +7290,7 @@
 [
 "text",
 [
-"\tci_SetObjectColor(hObject, r, g, b, (float)hObject->m_ColorA * (1.0f / 255.0f));\n"
+"\tci_SetObjectColor(hObject, r, g, b, (float)hObject->m_ColorA * (1.0f / 255.0f));\r\n"
 ]
 ],
 [
@@ -2485,7 +7306,7 @@
 [
 "text",
 [
-"\tLightObject *pLight = (LightObject*)hObj;\n"
+"\tLightObject *pLight = (LightObject*)hObj;\r\n"
 ]
 ],
 [
@@ -2501,7 +7322,7 @@
 [
 "text",
 [
-"\tLightObject *pLight = (LightObject*)hObj;\n"
+"\tLightObject *pLight = (LightObject*)hObj;\r\n"
 ]
 ],
 [
@@ -2512,24 +7333,11 @@
 [
 "text",
 [
-"DBOOL ci_GetContainerCode(HOBJECT hObj, D_WORD *pCode)\n"
+"DBOOL ci_GetContainerCode(HOBJECT hObj, D_WORD *pCode)\r\n",
+"{\r\n",
+"\tContainerObject *pContainer = (ContainerObject*)hObj;\r\n",
+"\r\n"
 ]
-],
-[
-"copy",
-4591,
-4592
-],
-[
-"text",
-[
-"\tContainerObject *pContainer = (ContainerObject*)hObj;\n"
-]
-],
-[
-"copy",
-4594,
-4595
 ],
 [
 "copy",
@@ -2539,33 +7347,155 @@
 [
 "text",
 [
-"\t\treturn DFALSE;\n"
+"\t\treturn DFALSE;\r\n",
+"\r\n",
+"\t*pCode = pContainer->m_ContainerCode;\r\n",
+"\treturn DTRUE;\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"// Walks the BSP down to the leaf the point is in, collecting the client containers it is inside (Shogo Mac\r\n",
+"// name; static, Client.exe 0xab90). Client objects precede the server's in the node lists: the walk goes\r\n",
+"// backwards and stops at the first server object (serverde_impl.cpp's walks forward).\r\n",
+"static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HLOCALOBJ *pList, DDWORD maxListSize)\r\n",
+"{\r\n",
+"\tDVector localPt;\r\n",
+"\tDDWORD nFound;\r\n",
+"\tDLink *pCur;\r\n",
+"\tContainerObject *pContainer;\r\n",
+"\tDObject *pObj;\r\n",
+"\tfloat distSqr, radius;\r\n",
+"\r\n",
+"\tnFound = 0;\r\n",
+"\twhile(1)\r\n",
+"\t{\r\n",
+"\t\tif(pNode->m_pNode->m_Flags & 3)\r\n",
+"\t\t\treturn nFound;\r\n",
+"\r\n",
+"\t\tfor(pCur=pNode->m_Objects.m_pPrev; pCur != &pNode->m_Objects; pCur=pCur->m_pPrev)\r\n",
+"\t\t{\r\n",
+"\t\t\tpObj = (DObject*)pCur->m_pData;\r\n",
+"\t\t\tif(pObj->sd)\r\n",
+"\t\t\t\tbreak;\r\n",
+"\r\n",
+"\t\t\tif(pObj->m_ObjectType == OT_CONTAINER)\r\n",
+"\t\t\t{\r\n",
+"\t\t\t\tpContainer = (ContainerObject*)pObj;\r\n",
+"\t\t\t\tif(pContainer->m_pWorldData)\r\n",
+"\t\t\t\t{\r\n",
+"\t\t\t\t\tdistSqr = VEC_DISTSQR(*pPoint, pContainer->m_Pos);\r\n",
+"\t\t\t\t\tradius = pContainer->m_pWorldData->m_pOriginalBsp->m_RootNode->m_Radius;\r\n",
+"\t\t\t\t\tif(distSqr < radius*radius)\r\n",
+"\t\t\t\t\t{\r\n",
+"\t\t\t\t\t\tMatVMul_H(&localPt, &pContainer->m_BackTransform, pPoint);\r\n",
+"\t\t\t\t\t\tif(!ci_IsPointInsideBSP(pContainer->m_pWorldData->m_pWorldBsp->m_RootNode, &localPt))\r\n",
+"\t\t\t\t\t\t{\r\n",
+"\t\t\t\t\t\t\tpList[nFound] = pObj;\r\n",
+"\t\t\t\t\t\t\tnFound++;\r\n",
+"\t\t\t\t\t\t\tpObj->m_Flags |= FLAG_INTERNAL2;\r\n",
+"\t\t\t\t\t\t\tif(nFound >= maxListSize)\r\n",
+"\t\t\t\t\t\t\t\treturn nFound;\r\n",
+"\t\t\t\t\t\t}\r\n",
+"\t\t\t\t\t}\r\n",
+"\t\t\t\t}\r\n",
+"\t\t\t}\r\n",
+"\t\t}\r\n",
+"\r\n",
+"\t\tpNode = pNode->m_Sides[DIST_TO_PLANE(*pPoint, *pNode->m_pNode->m_pPlane) > 0.0f];\r\n",
+"\t}\r\n",
+"}\r\n",
+"\r\n",
+"DDWORD ci_GetPointContainers(DVector *pPoint, HLOCALOBJ *pList, DDWORD maxListSize)\r\n",
+"{\r\n",
+"\tif(!g_pClientMgr->m_pCurShell || !g_pClientMgr->m_pCurShell->m_pWorld || !pPoint || !pList || !maxListSize)\r\n",
+"\t\treturn 0;\r\n",
+"\r\n",
+"\treturn _RecurseAndFindContainers(CIWORLD(g_pClientMgr->m_pCurShell->m_pWorld)->m_pWorldBsp->m_FastRoot,\r\n",
+"\t\tpPoint, pList, maxListSize);\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT ci_ClipSprite(HLOCALOBJ hObj, HPOLY hPoly)\r\n"
 ]
 ],
 [
 "copy",
-4597,
-4598
-],
-[
-"text",
-[
-"\t*pCode = pContainer->m_ContainerCode;\n",
-"\treturn DTRUE;\n"
-]
-],
-[
-"copy",
-4600,
+4591,
 4602
 ],
 [
 "text",
 [
-"\n",
-"// 0xab40 GetPointContainers .. 0xaf30 SetModelLooping -- not reconstructed yet.\n",
-"\n",
-"\n"
+"// The model-animation helpers (animtracker; Shogo Linux names). trk_GetCurAnim / trk_SetLooping are the\r\n",
+"// inlines serverde_impl.cpp uses (OURS: trk_SetLooping's name).\r\n",
+"void\ttrk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);\t// Client.exe 0x1110 (S)\r\n",
+"void\ttrk_Reset(AnimTracker *pTracker);\t\t\t\t\t\t\t\t// 0x11b0 (S)\r\n",
+"DBOOL\ttrk_IsStopped(AnimTracker *pTracker);\t\t\t\t\t\t\t// 0x1080 (S)\r\n",
+"void\tcm_UpdateModelDims(CClientMgr *pClientMgr, ModelInstance *pInstance);\t// 0x25f0 (S)\r\n",
+"\r\n",
+"inline DDWORD trk_GetCurAnim(AnimTracker *pTracker)\t{return pTracker->m_pCurAnim - pTracker->m_pModel->m_Anims;}\r\n",
+"\r\n",
+"inline void trk_SetLooping(AnimTracker *pTracker, DBOOL bLooping)\r\n",
+"{\r\n",
+"\tif(bLooping)\r\n",
+"\t\tpTracker->m_Flags |= AT_LOOPING;\r\n",
+"\telse\r\n",
+"\t\tpTracker->m_Flags &= ~AT_LOOPING;\r\n",
+"}\r\n",
+"\r\n",
+"void ci_SetModelAnimation(HLOCALOBJ hObj, DDWORD iAnim)\r\n",
+"{\r\n",
+"\tif(hObj && hObj->m_ObjectType == OT_MODEL)\r\n",
+"\t{\r\n",
+"\t\ttrk_SetCurAnim(&((ModelInstance*)hObj)->m_AnimTracker, iAnim, (hObj->m_Flags & FLAG_ANIMTRANSITION) != 0);\r\n",
+"\t\tcm_UpdateModelDims(g_pClientMgr, (ModelInstance*)hObj);\r\n",
+"\t}\r\n",
+"}\r\n",
+"\r\n",
+"DDWORD ci_GetModelAnimation(HLOCALOBJ hObj)\r\n",
+"{\r\n",
+"\tif(hObj && hObj->m_ObjectType == OT_MODEL)\r\n",
+"\t\treturn trk_GetCurAnim(&((ModelInstance*)hObj)->m_AnimTracker);\r\n",
+"\r\n",
+"\treturn (DDWORD)-1;\r\n",
+"}\r\n",
+"\r\n",
+"DRESULT ci_ResetModelAnimation(HLOCALOBJ hObj)\r\n",
+"{\r\n",
+"\tif(hObj && hObj->m_ObjectType == OT_MODEL)\r\n",
+"\t{\r\n",
+"\t\ttrk_Reset(&((ModelInstance*)hObj)->m_AnimTracker);\r\n",
+"\t\treturn LT_OK;\r\n",
+"\t}\r\n",
+"\r\n",
+"\tRETURN_ERROR(1, ClientDE::ResetModelAnimation, DE_ERROR);\r\n",
+"}\r\n",
+"\r\n",
+"DDWORD ci_GetModelPlaybackState(HLOCALOBJ hObj)\r\n",
+"{\r\n",
+"\tif(hObj && hObj->m_ObjectType == OT_MODEL)\r\n",
+"\t{\r\n",
+"\t\tif(trk_IsStopped(&((ModelInstance*)hObj)->m_AnimTracker))\r\n",
+"\t\t\treturn MS_PLAYDONE;\r\n",
+"\t}\r\n",
+"\r\n",
+"\treturn 0;\r\n",
+"}\r\n",
+"\r\n",
+"DBOOL ci_GetModelLooping(HLOCALOBJ hObj)\r\n",
+"{\r\n",
+"\tif(hObj && hObj->m_ObjectType == OT_MODEL)\r\n",
+"\t\treturn (((ModelInstance*)hObj)->m_AnimTracker.m_Flags & AT_LOOPING) != 0;\r\n",
+"\r\n",
+"\treturn DFALSE;\r\n",
+"}\r\n",
+"\r\n",
+"void ci_SetModelLooping(HLOCALOBJ hObj, DBOOL bLoop)\r\n",
+"{\r\n",
+"\tif(hObj && hObj->m_ObjectType == OT_MODEL)\r\n",
+"\t\ttrk_SetLooping(&((ModelInstance*)hObj)->m_AnimTracker, bLoop);\r\n",
+"}\r\n",
+"\r\n",
+"\r\n"
 ]
 ],
 [
@@ -2576,13 +7506,24 @@
 [
 "text",
 [
-"\treturn cp_Parse(pCommand, pNewCommandPos, argBuffer, argPointers, nArgs);\n"
+"\treturn cp_Parse(pCommand, pNewCommandPos, argBuffer, argPointers, nArgs);\r\n"
 ]
 ],
 [
 "copy",
 4606,
-4607
+4608
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+4609,
+4613
 ]
 ]
 }

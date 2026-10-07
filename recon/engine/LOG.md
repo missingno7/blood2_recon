@@ -582,3 +582,305 @@ lines (maximum classbind.h 9/12); server_interface.cpp (11/125 at HEAD) moved in
 seeded unit (Jupiter runtime/kernel/src/server_interface.cpp base; object unchanged). New units' own text:
 materialize_seeded reported no verbatim base lines; the inserted text keeps scattered one-line
 declarations / idioms that also occur in other seed trees (as in the existing units).
+
+## 2026-10-07 wave 4: world, collision, physics, network and server-manager clusters; client manager, shell, sound, text, shell-net, ClientDE
+
+Strict totals (scripts/build_engine.py -> engverify; function sizes as engverify counts them; header COMDAT
+copies located EXACT in several objects are counted per object, as before):
+
+| module | before (HEAD cb0b7f4) | after |
+|---|---|---|
+| Server.dll | 1,053 functions / 93,412 B | 1,257 / 138,588 B (+204 / +45,176) |
+| Client.exe | 1,021 functions / 109,294 B | 1,504 / 214,410 B (+483 / +105,116) |
+
+No function that was EXACT_MATCH at cb0b7f4 is lost in either module (per-function comparison against the
+saved start-of-wave status; checked after every integration step against the previous step as well).
+One duplicate-copy count changed: the Server.dll ServerMgr.obj copy of CMoArray<BYTE>::Insert (a header
+COMDAT copy the linker does not keep; the kept copy 0xb6dd stays EXACT from streamsim.obj / serverde_impl.obj)
+is now IGNORED (below); MoveObject.cpp's copy of _CVector<float>::Mag is IGNORED because collision.cpp,
+earlier in link order, now proves the kept copy 0x3de8.
+
+| TU (unit) | Server.dll | Client.exe | notes |
+|---|---|---|---|
+| LocalDriver.cpp (engine_avp2, AVP2 src/kernel/net/localdriver.cpp) | 18/19, 1,818 B | 18/19, 2,049 B | compiled unoptimized (below); ??_GCBaseDriver kept elsewhere (0x8ee1, DPlayDriver2 region) |
+| lttimer.cpp (engine_avp2) | 4/4, 158 B (0x13762..0x137ff) | 4/4, 208 B (0x35de0..0x35ea7) | LTTimer::m_Counter is a Counter (counter.h before LTTimer in servermgr_lt1.h) |
+| game_serialize.cpp (engine_avp2) | 16/16, 5,848 B (0xcc07..0xe260) | 12/12, 7,056 B (0x25710..0x2721f) | packet.h accessors under `__GAME_SERIALIZE__` |
+| MoveObject.cpp (engine_avp2) | 30/39, 9,746 B (0x15b03..0x18505; the Mag copy now IGNORED, see above) | 28/36, 6,752 B (0x39790..0x3e79f) | moveobject.h MoveState members under `__MOVEOBJECT_CPP__` |
+| NetMgr.cpp (managers) remainder | 81/91, 8,119 B (was 35 / 2,264) | 60/73, 7,104 B (was 28 / 2,608) | whole TU written; residues below |
+| ServerMgr.cpp (managers) remainder | 83/88, 12,148 B (was 65 / 7,783) | 58/67, 13,024 B (was 43 / 8,144) | all CServerMgr methods now written |
+| de_mainworld.cpp (engine_avp2 + de_world_lt1.h) | 26/28, 8,109 B (0x5b6f..0x7e0b) | 28/30, 10,640 B (0x19560..0x1c513) | lightmap reader client-only |
+| SoundMgr.cpp (engine_avp2 + soundmgr.h, soundinstance.h, soundbuffer.h, mss.h) | -- | 47/54, 9,488 B (0x60760..0x636a1) | Miles imports, engverify change below |
+| text_mgr.cpp (engine_avp2) | -- | 15/16, 1,824 B (0x67090..0x67b72) | |
+| shellnet.cpp (engine_avp2) | -- | 40/47, 13,520 B (0x590a0..0x5ce4f) | packet accessor / ASSERT inline-budget finding |
+| s_client.cpp, server_extradata.cpp (managers) | unchanged | +2 / +1 functions | header context (see guards) |
+| FullIntersectLine.cpp (engine_avp2, AVP2 src/world/fullintersectline.cpp) | 19/19 + 3 IGNORED + 1 NOT_LINKED, 5,256 B (0xb77f..0xcc06, whole TU) | 22/22, 5,707 B (0x240c0..0x2570a, whole TU) | seed's `#pragma optimize("", off)` / `("as", on)`; Client.exe per-TU /O1 |
+| collision.cpp (engine_avp2, AVP2 src/shared/collision.cpp) | 27/37, 4,021 B (0x1c7e..0x3e12) | 25/32, 5,824 B (0x122b0..0x14f2f) | residues: commutative operand order (TU context) |
+| ClientMgr.cpp (managers) remainder | -- | 55/56, 8,496 B (was 16 / 448; 0xdf60..0x1037f) | cm_Init 45 bytes of scheduling |
+| ClientShell.cpp (engine_avp2, AVP2 src/client/clientshell.cpp) | -- | 35/37, 5,648 B (0x10380..0x1198f) | every function of the TU EXACT (two IGNORED copies) |
+| clientde_impl.cpp (clientde_impl) remainder | -- | 209/215, 22,288 B (was 89 / 5,984; 0x49c0..0xaf94, whole TU) | Eng_CPhysicsLT, ClientCommonLT, LTClientDE, ctik_*; 0x4490..0x49b7 is client_filemgr.cpp |
+
+### Code generation findings
+- LocalDriver.cpp is compiled WITHOUT optimization in both modules: frame pointer, `this` re-loaded every
+  statement, no register allocation, but inline expansion on (the CBaseDriver ctor/dtor are expanded),
+  and the template COMDAT CMoArray::GetArray (Server.dll 0x1375f, `mov eax,[ecx]; ret`) optimized.
+  `#pragma optimize("", off)` around the functions (inline helpers defined inside the region are
+  expanded, header inlines are called, templates instantiated after `#pragma optimize("", on)` are
+  optimized) reproduces all of it under the module flags; per-TU /Od /Ob1 does not (GetArray). The pragma
+  is OURS (hypothesis; a per-file project setting with the same effect is equally possible).
+- CServerMgr::Update returns a 32-bit BOOL (both images materialise `xor eax,eax` / `mov eax,1`, a char
+  return gives `xor al,al` / `mov al,1`): declared BOOL; MyServerInterface::Update (EXACT) is unaffected.
+- CServerMgr::DoStartWorld: the two missing-file RETURN_ERROR blocks (AVP2 form) are tail-merged by VC5;
+  the Client.exe build calls a client hook with the world name right after sf_AddUsedFile
+  (Client.exe 0x11670 -> ClientShellDE::PreLoadWorld; clienthack_PreLoadWorld -- the Mac Shogo symbol name (sub-agent cm; the source comment still says OURS), under
+  `#ifndef DE_SERVER_COMPILE`, the AVP2 model_SetWorldName position). srand(543) (constant seed in LT1).
+- CServerMgr::PreUpdateObjects (Shogo name; AVP2 UpdateObjects) counts per-class ticks (Counter around
+  FullObjectUpdate, CClassData +0x2c/+0x30/+0x34 m_nTicks / m_nUpdated / m_nTotal, ClassMgr.h) under
+  g_CV_ShowClassTicks (0x4eed4); auto-deactivation only when the world BSP has vis data (WorldBsp +0x40).
+- VC5 value propagation folds `return dResult == DE_OK` inside an `if(dResult != DE_OK)` branch to a
+  constant -- so return-value forms cannot be told apart that way.
+- shellnet.cpp (sub-agent sn): the /O2 ReadType / WriteType inlining pattern (a prefix of reads called out
+  of line, the rest inlined -- the reverse of what direct ReadType calls give) is reproduced by the LT1
+  one-line accessors CPacket::ReadByte/ReadWord/ReadDWord/ReadFloat/WriteByte (Shogo Linux symbols), each a
+  free inline site whose ReadType child gets budget / (1 + pending sites), plus the ReadType cost of the
+  debug-build `ASSERT((m_ReadWritePos + sizeof(T)) <= m_wMaxPacketLen)` kept as an expression (StdLith's
+  release ASSERT is an empty object-like macro, GoodLinkList.h). packet.h now carries that ASSERT text
+  (neutral under bdefs.h's ASSERT(x)); the accessors are guarded to shellnet.cpp because declaring them
+  globally without converting the callers moves declaration windows (cost Server FillPacketFromInfo,
+  si_AnyPointsOnBackside, MoveAttachments; Client Append, WriteHString, SendToClient, ...). Converting the
+  engine's packet callers to the accessors is a coordinated multi-TU job (next targets).
+- de_mainworld.cpp (sub-agent mw): VC5 emits each static function after its first user; the declaration
+  count acts like "symbols declared so far mod 64" (any scope, including earlier functions' locals and
+  parameters; macros do not count); error paths are separate `{ w_DestroyWorldBsp(pBsp); return 2; }`
+  blocks (AVP2's `goto Error` changes the whole register allocation); VC5 constant canonicalisation turns
+  `/400.0f` into `x*-0.0025` and `+= 5.0f` into `fsub -5.0`.
+- FullIntersectLine.cpp is compiled identically in both images (frame-pointer /O1 code, unaligned starts
+  in Client.exe): a per-TU flag difference in the client build.
+  Confirmed (sub-agent fil): the AVP2/Jupiter seed's own `#pragma optimize("", off)` / `#pragma optimize("as",
+  on)` gives the frame-pointer code in both modules, and the Client.exe build of this file needs /O1
+  (manifest per-TU cflags): under /O2 the pragma leaves /Oi on and i_IntersectSegment gets an intrinsic sqrt
+  where the image calls _sqrt. i_IntersectSegment returns int and takes `int bServer` (Shogo Linux
+  signature; the image's 32-bit returns and dword compare), so s_concommand.cpp's and clientde_impl.cpp's
+  declarations changed to the same decorated name. At /Od the locals' frame order follows a hash of their
+  names, not declaration order (probe compiles; OURS local names chosen accordingly).
+- The Shogo Linux build expands no inline functions: its call lists show where the original used _CVector
+  operators and where VEC_ macros (sub-agent col). VC5 emits one static initializer per declaration
+  statement; static functions follow their first user.
+- impl_common.cpp (sub-agent ic) -- whole TU reconstructed (Server.dll 0xea5c..0x110ec 72/77, Client.exe
+  0x27d80..0x2c65f 52/66: SharedCommonLT / PhysicsLT, ic_* transform / compression / model-node / file-list
+  functions, LT1 _CMatrix / _COrientationA templates) but NOT integrated: in the whole TU Client.exe
+  ic_EulerRotateZ (224 B, EXACT in the canonical slice) loses an x87 operand order inside the inlined
+  quat_GetVectors, and no source / context form (top-of-file counts 0..47, trailing declarations, function
+  removals, include orders, about 300 builds; re-checked on the final tree) keeps it while the rest of the
+  TU is present. The candidate (+55 / +7,753 B Server.dll, +43 / +11,024 B Client.exe, 1 loss) is kept in
+  build/engine_wave4/ic_candidate (impl_common.cpp, impl_common.h, packet.h with the `__IMPL_COMMON_CPP__`
+  accessor block, manifest entry) for a decision. Its findings: local declaration order (from the Shogo
+  Linux -O0 stack layout) decides commutative operand order; the Server quaternion COMDATs depend on the
+  declaration count ahead of quat_lt1.h; the /O2 inline budget is about 7 units per function, processed
+  bottom-up.
+
+### TU-context guards added (all labelled `// OURS: TU-context guard` in the text)
+- netmgr_lt1.h `__NETMGR_DRIVER_CALLS__` (NetMgr.cpp, LocalDriver.cpp): CNetMgr's network-implementation
+  members, RateTracker::Update, the real CGLinkedList<LatentPacket*> (else an 8-byte stand-in) and the real
+  LatentPacket (else a same-size stand-in). Declared globally they cost Server.dll serverde_impl
+  si_AnyPointsOnFrontside/Backside and Client.exe S_Net CMoArray<BYTE>::Insert.
+  CNetMgr::Update additionally under `__SERVERMGR_IMPL__` (CServerMgr::Update calls it).
+- servermgr_lt1.h `__SERVERMGR_IMPL__` (ServerMgr.cpp): LoadWorld / PreUpdateObjects declarations (a sweep
+  of real-declaration combinations found no clean set).
+- servermgr_lt1.h `!__NETMGR_DRIVER_CALLS__ && !__S_CLIENT_CPP__`: two member-function declarations
+  (CTUContextPad, the former CWorldExtra stand-in for MainWorld+0x9c, which is really the world DStream):
+  serverde_impl.cpp (si_AnyPointsOn*) and game_serialize.cpp (sm_RestoreNextObject) match only with them,
+  NetMgr.cpp (Server CheckUnguaranteedInternal) and s_client.cpp (Client sm_ProcessNagledPackets,
+  sm_UpdateClientInWorld) only without. s_client.cpp defines `__S_CLIENT_CPP__`.
+- servermgr_lt1.h `__SHELLNET_WORLD__`, packet.h `__PACKET_ACCESSORS__` (shellnet.cpp), packet.h
+  `__GAME_SERIALIZE__` (game_serialize.cpp), moveobject.h `__MOVEOBJECT_CPP__` (MoveObject.cpp).
+- clientmgr_lt1.h / servermgr_lt1.h / netmgr_lt1.h `__CLIENTSHELL_METHODS__` (ClientShell.cpp, ClientMgr.cpp):
+  CClientShell / CClientMgr / DemoMgr method declarations, MotionInfo ctor, CServerMgr Listen /
+  TransferNetDriver / GetLocalDriver, CNetMgr GetAppGuid / GetDriver (CNetMgr::Update's guard gains it);
+  global they cost CheckUnguaranteedInternal, si_AnyPointsOnBackside, sm_ProcessNagledPackets.
+  `__CLIENTSHELL_WORLD__` (client view of MainWorld / WorldBsp / WorldData / Model, joined with the
+  shellnet world guard), `__CLIENTMGR_IMPL__` (typed CClientMgr member objects). `__CLIENTDE_IMPL_CPP__`
+  (clientde_impl.cpp): CClientMgr::ShowDrawSurface (one more member declaration costs shellnet
+  OnUpdatePacket; CClientMgr::GetPacket is declared unguarded, neutral) and CNetMgr GetDriver /
+  GetSessionList / FreeSessionList; CClientMgr::m_ModelHookFn stays `void*` (a function-pointer member type
+  shifts shellnet OnUpdatePacket).
+- clientmgr_lt1.h keeps a duplicated cm_SetupError declaration (count-sensitive: shellnet
+  OnPacketGroupPacket depends on it).
+- de_mainworld.cpp: static prototype block, layout-check typedefs (LT1_CHECKOFFSET) placed to give the
+  client and server functions their counts; w_ReadClientData placed right before its only user.
+
+### Layouts recovered (offsets [STRICT] from the functions named)
+- CBaseConn (netmgr_lt1.h): full layout +0x44 m_Latent .. ping fields; CQueuedPacket 0x20; LatentPacket
+  0x68 (CGLLNode, m_SendTimeCounter +8, CPacket +0xc); CBaseDriver m_Name[0x40], m_Bandwidth;
+  CONNFLAG_CRC / CONNFLAG_FORCEDISCONNECT; globals g_PiggybackAckTime 0x48c3c, g_AckSendTime 0x48c40,
+  g_OutOfOrderAckTime 2.0, g_MaxDropChance 0.7, g_PingFrameTimeScale 0.75.
+- CServerMgr: +0x1f0..+0x218 timing block used by Update/DoStartWorld; +0x21c frame-skip counter of demo
+  playback; +0x338 Huffman* m_pCompressors[2] (Huffman +0 m_TotalOut / +4 m_TotalIn: "Guaranteed ratio");
+  m_InternalFlags bits 2/3 = playing demo / time demo; MainWorld +0x98 loaded flag, +0x9c world DStream
+  (released by DoEndWorld); WorldBsp +0x40 leaf-list data size, +0x68/+0x6c texture names / count.
+- MainWorld_t 0xcc, WorldBsp_t 0x168, Node_t 0x34, FastNode_t 0x18, Leaf 0x30, Surface 0x5c, WorldPoly,
+  SPolyVertex 0x18, WorldPortal 0x24, WorldData 0x14, LightTable 0x48, FogTable 0x24, PBlockTable 0x30,
+  SurfaceEffectReg / Inst, LoadWorldRequest_t (de_world_lt1.h; mw).
+- CClientShell (shellnet): m_ColorTable +4, game time +0x28, server period +0x34, host/client IDs
+  +0x44/+0x48, m_bLocal +0x4c, compression tables +0x54/+0x5c, m_ClientObjectID +0x8c, m_pWorld +0x94,
+  m_pClientMgr +0x9c, m_pFrameClientObject +0xac. CClientMgr +0x50 CNetMgr, +0xa30 model list, +0xa60
+  ObjectMgr, +0xcb4 sky objects, +0xcf4 SkyDef, +0xd54 console state.
+- CClientShell (ClientShell.cpp, 0xb4): +0x14 DList of worlds, +0x24 m_LastGameTime, +0x30
+  m_ServerPeriodTrack, +0x40 m_pDriver, +0x50 m_pServerMgr, +0x64 / +0x70 moving / rotating object DLinks,
+  +0x90 m_pLastWorld, +0xa0 m_bWorldOpened, +0xa4 m_KillTag, +0xb0 m_hFileIDTable; BindWorlds returns BOOL.
+  CClientMgr (0x10b8): member ctors MotionInfo +8, CNetMgr +0x50, CSoundMgr +0x284, ObjectBank<SharedTexture>
+  +0xc94, SkyDef +0xcf4, RateTracker +0xd34, DemoMgr +0x109c; +0 CLMessageHelper*, +0x48 collision info,
+  +0x4c move abstract, +0x8c8 SMusicMgr (+0x934 DLL name), +0xa34 model DLink, +0xa40 sprites, +0xd24 world
+  object, +0xd28 surface effects, +0x1018 master palette, +0x1034 / +0x1038 model hook, +0x103c rendering,
+  +0x1040 notify removes; AppInitMusic returns DRESULT. LT1 SceneDesc 0xf0 bytes; CameraInstance rect
+  +0x128, FOV +0x138, fullscreen +0x140, light add +0x144.
+- LTClientDE 0x3b0 (vtable 0x7f438: 32 CSBase slots, dtor, 20 client_de.h virtuals); ClientDE m_pCommonLT
+  +0x3a4, m_pPhysicsLT +0x3a8, m_pClientMgr +0x3ac; ClientCommonLT : SharedCommonLT (8 bytes);
+  Eng_CPhysicsLT (12 bytes, m_ClientServerType 0); particle system / poly grid / sprite / container views
+  (de_objects_lt1.h).
+- collision.cpp: ClassifyPoints 0x30, PhysicsSphere 0x10, PushPlane 0x14, PBlockNode 6 bytes, PBlock +6 root
+  index; PBlockTable +0 is the block size and +0xc the origin (de_world_lt1.h's m_Min / m_BlockSize names
+  are swapped -- noted, not edited). FullIntersectLine.cpp: IntersectQuery / IntersectInfo fields,
+  WorldBsp +0xd8 world objects [client, server], WorldModelInstance +0x12c / +0x16c transforms, HPOLY =
+  node index | (BSP index << 16).
+- DObject (game_serialize / MoveObject): m_SerializeID, m_FrictionCoefficient, m_Mass,
+  m_ForceIgnoreLimitSqr, m_Dims, m_pStandingOn +0x98, m_pNodeStandingOn +0x9c, m_MinBox/m_MaxBox,
+  m_ObjectsStandingOn, m_StandingOnLink; AnimTracker m_Flags is a WORD; WorldModelInstance m_Transform.
+
+### Verifier change (scripts/engverify.py)
+Imports are matched against the IAT also by their full decorated name: Client.exe imports Miles functions
+by decorated name (e.g. `_AIL_lock@0`), so the IAT entry carries the decoration; our `__imp__AIL_lock@0`
+was compared only with the stripped name `AIL_lock`. Now the IAT name must equal either the stripped name
+(as before) or our full decorated name exactly -- no other import binding is relaxed. Neutral on the tree
+before the change (same status for every function); it is what lets 21 SoundMgr.cpp functions verify.
+
+### Residues (diagnosis)
+- Server.dll NetMgr ReallySendPacket (625 of 728 bytes): register allocation (`this` in ebx in the image,
+  cross-jumped overflow path); HandleReceivedPacket (258 of 541): eax/ecx swap through the whole body.
+  Client.exe NetMgr Update / BuildAckPacket / ReallySendPacket / HandleReceivedPacket /
+  CheckUnguaranteedInternal / AddToGroup2 (+ the out-of-line WriteType<DWORD> / AddTail copies): the /O2
+  inline budget of CPacket::WriteType / CMoArray::Insert -- see the accessor finding (an experiment with
+  the StdLith ASSERT alone changed only NumBytesToWrite).
+- ServerMgr.cpp: sm_SendToVisibleClients (Server 30 of 141 bytes, store scheduling of the request /
+  info fields; statement-order permutations of the assignments tried (the image's store order makes it worse: 48 bytes)), Client sm_SetPortalFlags,
+  sm_SendToVisibleClients, sm_EndCachingFiles (pre-existing, 8 bytes). sm_LoadWorldProgress is the
+  client's loader callback (clienthack_Ping(0)); empty in Server.dll and ICF-folded there.
+  The Server.dll ServerMgr.obj copy of CMoArray<BYTE>::Insert (not the kept copy: 0xb6dd is proven from
+  streamsim.obj / serverde_impl.obj) flips operand order with ServerMgr.cpp's TU context once the
+  remaining functions are defined (bisected: any definition of PreUpdateObjects, even an empty body, flips
+  it); added to ServerMgr.cpp's Server.dll `ignore` list.
+- LocalDriver ??_GCBaseDriver: the kept copy is at 0x8ee1 (DPlayDriver2 region), not this TU's.
+- MoveObject: CollideAgainstObjects (fmul -0.5 / fsubr order), GrowDim (spill slots), Norm COMDAT (2 bytes,
+  TU context); Client.exe /O2 x87 scheduling residues.
+- text_mgr tmgr_DrawTextToSurface (313 bytes): colour-conversion OR operand order per call site.
+- SoundMgr: Update (4 bytes), ctor (inlined CMoArray Init), StreamingThreadProc.
+- shellnet: OnLoadWorldPacket (1 byte, [base+index] order inside the inlined WriteType: TU context),
+  OnFogLightPacket (loop counter register / spill slot), RelightWorldPoints (inlined trilinear fog lookup
+  frame layout).
+- de_mainworld: w_LightLightTable (Server 14 bytes scheduling; Client one extra temp slot), Server MatVMul
+  COMDAT (x87 operand order; reacts only to symbols declared before matrix_ops.h), Client
+  w_TransformWorldModel (inlined MatVMul_InPlace operand order).
+- FullIntersectLine.cpp: none. collision.cpp: SimpleBoxBSPIntersect, DoPointCollision, CollideWithWorld
+  (PBlock indices in vSavedPos's slots in the image), ClipBoxIntoTree2, FitIntoPushawayPlanes (Server),
+  AddAndMoveBack, StairStepCollide2, DoInterObjectCollisionResponse: dot-product / product operand order
+  (all 12 term orders compile identically; N extra declarations flip functions with period 4..8).
+- ClientMgr.cpp cm_Init (45 bytes, argument-push / inlined strcpy scheduling; not count-sensitive).
+- clientde_impl.cpp: w_DoLightLookup COMDAT (shares serverde_impl.cpp's inline body; the image keeps the
+  samples in stack slots -- AVP2's w_GetLightVal structure comes closer), LTClientDE::StartHMessageWrite
+  (inline CPacket::Init expands what the image calls), ci_SetListener / ci_Get3DCameraPt /
+  _RecurseAndFindContainers (x87 scheduling, inlined quat_GetVectors / MatVMul_H), ci_FitPolyGrid (TU
+  context: EXACT without the sound headers).
+
+### Names / TU facts for the atlas (scripts/atlas.py not edited)
+- Server.dll: CSBase::StartHMessageWrite at 0x2da60 is _purecall. NetMgr.cpp starts at 0x18506 (Client.exe
+  0x3e8e0); 0x18518 GetWordCRC and 0x1856f IsGroupPacket (labelled MoveObject.cpp); CNetMgr::CNetMgr 0x186d2;
+  g_PiggybackAckTime 0x48c3c, g_AckSendTime 0x48c40. CServerMgr::Update 0x26c3b (atlas:
+  FindObjectsTouchingSphere; Client.exe 0x562c0, also labelled ServerDE::FindObjectsTouchingSphere);
+  CServerMgr::PreUpdateObjects 0x26845 / Client.exe 0x55e40; DoStartWorld 0x27859 / Client.exe 0x57250;
+  AddSound 0x27cff; FullObjectUpdate 0x1eed5 (S_Object.cpp). Globals: g_CV_ShowCompressionRatio (ours)
+  0x4ee24, g_CV_ShowGameTime 0x4eed0, g_CV_ShowClassTicks 0x4eed4, g_CV_ShowSphereFindTicks 0x4eed8,
+  g_CV_TimeScale 0x47ce4, g_IntersectTicks / g_nIntersectCalls / g_IntersectLineLen 0x4f594 / 0x4f598 /
+  0x4f59c; MIN/MAX_FRAMETIME constants 0.01 / 0.2 at 0x42ba8 / 0x42bac.
+- lttimer.cpp: Server.dll 0x13762..0x137ff, Client.exe 0x35de0..0x35ea7. LocalDriver.cpp: Server.dll
+  0x13048..0x1375f, Client.exe 0x35570..0x35dcb.
+- game_serialize.cpp: Server.dll 0xcc07..0xe260, Client.exe 0x25710..0x2721f. MoveObject.cpp: Server.dll
+  0x15b03..0x18505, Client.exe 0x39790..0x3e79f.
+- de_mainworld.cpp: Server.dll 0x5b6f..0x7e0b (0x5b6f / 0x5b8d are its static-init thunk pairs for
+  g_FastNode_In / _Out, not de_file.cpp), Client.exe 0x19560..0x1c513. Server names: 0x6d0e w_NodeForIndex,
+  0x6d3b w_CalcBoundingSpheres, 0x6f92 w_BuildSurfacePolyLists, 0x7129 w_FindEffect, 0x7152 w_InitFogTable,
+  0x723c w_CreateLightTable, 0x78d4 w_SetupFastNodes, 0x791c w_FixNode, 0x7951 w_RecurseAndSetupFastNodes,
+  0x79fe w_CountFastNodes, 0x7b28 w_FindWorldModel (atlas: MoveState::MoveState), 0x7b5d
+  w_TransformWorldModel, 0x7d5e w_GenerateTextureCoordinates; Client 0x1bab0 w_SetupFastNodes (atlas:
+  w_CreateLightTable), 0x1bd80 w_GetInfoString, 0x1be20 w_ReadLightmapData, 0x1be90 w_ReadClientData,
+  0x1bfd0 w_FreeWorldLightmapData, 0x1c010 w_FreeLightmapData, 0x1c100 w_TransformWorldModel, 0x1c410
+  w_GenerateTextureCoordinates. de_objects.cpp starts at Server.dll 0x7f30 (NODE_IN/OUT 0x477e4/0x477e8,
+  g_InNode/g_OutNode 0x4ed08/0x4ed40); g_WorldGeometryMemory 0x4ecb0; g_CV_LightTableRes 0x47c50.
+- text_mgr.cpp: Client.exe 0x67090..0x67b72 (atlas: visit_pvs); 0x67b80 / 0x67b90 belong to timemgr.
+  Client.exe 0x2ffd0 is cis_ClipRectsNonScaled (atlas splits it at 0x30000).
+- SoundMgr.cpp: Client.exe 0x60760..0x636a1 (atlas: SoundData.cpp).
+- Client.exe 0x566f0 sm_LoadWorldProgress (atlas: GetErrorString); CServerMgr::LoadWorld 0x56700; Client.exe
+  0x11670 is the PreLoadWorld client hook (ClientShell.cpp region).
+- shellnet.cpp: Client.exe 0x590a0..0x5ce4f (after shellbind's sb_*, before slmessagehelper 0x5ce50);
+  handler table g_ShellHandlers 0x491730 (IDs 4..22, names in the TU); corrections: 0x59440
+  OnPacketGroupPacket, 0x59620 OnUpdatePacket, 0x59a40 UnpackObjectChange, 0x5a560 ReadNewObjectInfo,
+  0x5a900 ReadPlaySound, 0x5ace0 ReadSoundSubPacket, 0x5ae20 ReadNewSoundInfo, 0x5b260 ReadObjectRemoves,
+  0x5b410 OnUnguaranteedUpdatePacket, 0x5b640 ReadEndPacket, 0x5b780 OnMessagePacket, 0x5b7f0
+  OnChangeObjectFilenamesPacket, 0x5bbe0 OnInstantSpecialEffect, 0x5bc20 OnClientObjectID, 0x5be40
+  OnFogLightPacket, 0x5c0d0 RelightWorldPoints (atlas: w_DoFogLookup, inlined into it), 0x5c360
+  OnPreloadListPacket, 0x5cd10 CClientShell::SendGoodbye, 0x5cd70 SmartPointer<CPacket>::operator=,
+  0x5cda0 CPacket::ReadType<float>. Also 0x41e0 cf_ProcessPacket, 0x58ef0 so_ExtraInit, 0x58b10 LoadModel,
+  0x1f90 cm_AddSharedTexture, 0x63070 / 0x630b0 CSoundMgr::UntagAllSoundBuffers /
+  RemoveAllUntaggedSoundBuffers, 0x2a6c0 ic_ReadCompressWorldPosition, 0x2b9b0 ic_ReadYRotation; CClientShell
+  ctor 0x10380, Init 0x104a0, vtable 0x7f6c0.
+- impl_common.cpp (whole TU, not integrated -- see above): Server.dll 0xea5c..0x110ec, Client.exe
+  0x27d80..0x2c65f; it begins with the SharedCommonLT / PhysicsLT methods (atlas labels CommonLT::...,
+  some swapped Get/Set names, "Huffman.cpp" TU label) followed by ic_GetPerpendicularVector 0xefec and
+  ic_BuildFrameOfReference 0xf1c7 (atlas gr_GetPerpendicularVector), ci_GetSphereBSPStatus 0xf2ca,
+  ci_IsPointInsideBSP 0xf351, ic_SetupModelNodeTransform 0xf3df; model_GetNodeTransform 0x14f57 takes 9
+  arguments, model_FindAnim 0x151d0 two.
+- FullIntersectLine.cpp: Server.dll ~0xb77f..0xcc06 (the atlas puts ftserv fts_* at 0xb216.. under this
+  label), Client.exe ~0x240c0..0x2570f, compiled /O1-style in both images.
+- collision.cpp: Server.dll ~0x200b..0x3e12 (before concommand.cpp's cc_* at 0x3e13).
+- collision.cpp names (Shogo Linux): SetupBox 0x200b, SimpleBoxBSPIntersect 0x2706, DoPointCollision
+  0x279a, ClipBoxIntoTree2 0x2ee8, MoveToFrontside 0x3371, AddAndPushAway 0x341b, FitIntoPushawayPlanes
+  0x3503, AddAndMoveBack 0x36bb, ReallyClassifyPointsGeneric 0x1d5c; Server.dll 0x1a43 ClipPolyIntoBox is
+  its own file (clippoly); Client.exe 0x12c90 DoesBoxIntersectBSP, 0x139d0 SetupBoxMinMax, 0x14500
+  FitIntoPushawayPlanes, 0x14af0 DoObjectCollisionResponse; globals g_Pos 0x4e970, g_pRequest 0x4ec5c,
+  g_MovePlanes 0x4ebf0, g_PushawayPlanes 0x4ea60 (Client.exe = Server.dll - 0x4e000 + 0x8f000).
+- FullIntersectLine.cpp: i_IntersectSegment 0xb7bb / 0x240fc, i_CheckNodeObjectsServer 0xbb83,
+  i_HandlePossibleIntersection 0xbc0b, i_BoundingBoxTest 0xbdf0, i_QuickSphereTest 0xc4ce,
+  i_CheckNodeObjectsClient 0xc5c2, i_FindIntersectionsHPoly 0xc648, i_FindIntersections 0xc740,
+  i_TestWorldModels 0xc7f5, MatVMul_H 0xcaea, i_FreeLinks 0xcbc9; IntersectLine 0x1134d and
+  IntersectLineNode 0x1158e (atlas: lasm.cpp) belong to a file after interlink.cpp.
+- ClientMgr.cpp Client.exe 0xdf60..0x1037f, ClientShell.cpp 0x10380..0x1198f (collision code from 0x11990);
+  CClientShell 0xb4 bytes, CClientMgr 0x10b8 bytes; 0x1600 CClientMgr::SendUpdateUnGuaranteed (atlas:
+  IsClientInTrouble); 0x621a0 is CSoundMgr::Update (atlas: CPacket::WriteType); Mac names 0x10620
+  StartupClient, 0x10c10 cs_UpdateSurfaceEffects, 0x10d40 _CShellLoadWorldPing, 0x113c0 AddAllObjectsToBSP,
+  0x11570 RemoveAllObjectsFromBSP, 0x10130 cm_TermSpriteSurfaces, 0x10160 ModelInheritDestroy, 0xf8c0
+  FreeModelList, 0xf8f0 FreeSpriteList; clienthack_PreLoadWorld (0x11670) is the Mac Shogo name.
+- clientde_impl.cpp Client.exe 0x49c0..0xaf94 (0x4490..0x49b7 is client_filemgr.cpp: cf_OnDisconnect,
+  cf_AddResourceTrees, cf_GetFilename, cf_GetFileList, cf_GetFileIdentifier, cf_OpenFile, cf_CopyFile);
+  vtables Eng_CPhysicsLT 0x7f3c0, ClientCommonLT 0x7f410, LTClientDE 0x7f438, CommonLT 0x7f548, ClientDE
+  0x7f570; 0x5530 ClientCommonLT::GetPointStatus, 0x5570 ClientCommonLT::GetPointShade (prints
+  "ClientDE::OpenFile"), 0xaa50 ci_GetLightColor (atlas _strftime); tick globals 0x8f6c8..0x8f6f4 (labels
+  printed by ctik_ShowTickStatus: Net, WorldModel, Model, Total, Sound, Lighting, Server, Particle, Sprite,
+  Render, ClientShell, Objects); g_Render 0x491158.
+
+### Next targets
+- impl_common.cpp: decide on the candidate (one Client.exe function, ic_EulerRotateZ, against +98
+  functions / +18.8 KB), or find the EulerRotate X/Y/Z source form (X and Y were never EXACT; the slice's Z
+  match may be coincidental).
+- Packet accessor conversion engine-wide (CPacket::ReadByte.. / WriteByte.. LT1 helpers + StdLith empty
+  ASSERT): expected to settle the /O2 inline-budget residues of NetMgr, lmessage, S_Net, s_client and
+  serverde_impl; needs one coordinated pass (the guards `__PACKET_ACCESSORS__` / `__IMPL_COMMON_CPP__` then
+  go away).
+- client_filemgr.cpp (Client.exe 0x4490..0x49b7, AVP2 src/client/client_filemgr.cpp), clippoly (Server.dll
+  0x1a43), intersect_line (IntersectLine / IntersectLineNode, Server.dll 0x1134d..), model*.cpp + motion.cpp
+  (Server.dll 0x13800..0x15aaa), DPlayDriver2.cpp / tcpdriver.cpp, visit_pvs.cpp, objectmgr.cpp.
+- NetMgr Server.dll ReallySendPacket: the image duplicates the CPacketRestore / CPacketRef destructor chain
+  at the overflow return (ours shares one cleanup block) -- look for a scope / early-return form.
+
+Licence hygiene: `python scripts/seedtext_audit.py recon/engine` -- no file with 10 or more verbatim seed
+lines. All new seed-derived files are copy-range seeded units (engine_avp2: LocalDriver.cpp, lttimer.cpp,
+text_mgr.cpp, game_serialize.cpp, SoundMgr.cpp + headers, MoveObject.cpp, de_mainworld.cpp +
+de_world_lt1.h, shellnet.cpp, FullIntersectLine.cpp, collision.cpp, ClientShell.cpp; managers:
+ClientMgr.cpp, NetMgr.cpp, ServerMgr.cpp; clientde_impl: clientde_impl.cpp + own de_objects_lt1.h).

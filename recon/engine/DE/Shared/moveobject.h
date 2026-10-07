@@ -27,7 +27,34 @@ public:
 	DDWORD				m_BPriority;		// 0x0c
 	DObject				**m_CustomTestObjects;	// 0x10
 	DDWORD				m_nCustomTestObjects;	// 0x14
+
+#ifdef __MOVEOBJECT_CPP__	// OURS: TU-context guard -- the members MoveObject.cpp uses; the other includers keep
+							// the declaration count they were matched with (serverde_impl.cpp si_AnyPointsOn*: LOG.md)
+	// Inline (A, Shogo Linux MoveState::SetupCall / Inherit); Server.dll keeps out-of-line copies after
+	// MoveObject (0x1641c, 0x1642c).
+	void	SetupCall()
+	{
+		m_bServer = m_pAbstract->IsServer();
+	}
+
+	void	Inherit(MoveState *pOther, DObject *pObj)
+	{
+		Setup(pOther->m_pWorldBsp, pOther->m_pAbstract, pObj, pOther->m_BPriority);
+	}
+
+	// Used internally by MoveObject.cpp (A names; offsets [STRICT MoveObject.cpp]).
+	DDWORD				m_bServer;			// 0x18
+	DVector				*m_pStartPos;		// 0x1c
+	DVector				m_DestPos;			// 0x20
+	DVector				m_Delta;			// 0x2c
+	DVector				m_MoveCenter;		// 0x38
+	float				m_MoveRadius;		// 0x44
+	DVector				m_MoveMin;			// 0x48
+	DVector				m_MoveMax;			// 0x54
+	DMatrix				*m_pWMObjectTransform;	// 0x60 (RotateWorldModel)
+#else
 	BYTE				m_Unk_18[0x64 - 0x18];
+#endif
 };
 
 // Inline (no calls in the 2.1 code); SetupBP calls Setup with the object's push priority (Shogo Linux
