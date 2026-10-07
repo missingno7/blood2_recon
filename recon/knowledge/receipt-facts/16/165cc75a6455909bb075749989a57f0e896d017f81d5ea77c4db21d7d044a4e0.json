@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native code extracts the two exact flag bits (128 and 2); direct shifted-bit subscript expressions should expose those coordinates while removing bool temporaries, potentially matching Client instruction scheduling in this composed context."}

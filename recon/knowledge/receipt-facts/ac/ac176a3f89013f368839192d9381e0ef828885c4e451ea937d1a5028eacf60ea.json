@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":["S_Net.obj!?sm_AddOrQueueClientMessage@@YAKPAVCServerMgr@@PAUClient_t@@EPAVCPacket@@K@Z"],"losses":[]},"Server.dll":{"gains":[],"losses":[]}}}

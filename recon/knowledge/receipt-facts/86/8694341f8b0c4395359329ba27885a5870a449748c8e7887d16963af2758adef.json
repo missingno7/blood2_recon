@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"With the composed real WriteByte/accessor/header context, DBOOL (documented alias of char) preserves Server index lowering while Client /O2 register allocation may now follow native; expect Server 223B exact and Client shrink from 464B toward target 450B."}

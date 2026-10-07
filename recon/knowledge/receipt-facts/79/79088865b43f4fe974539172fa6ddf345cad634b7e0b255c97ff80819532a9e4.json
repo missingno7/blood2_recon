@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The __PACKET_ACCESSORS__ declaration guard alone should leave FillIn on the candidate?s inlined WriteType body. Replacing only its two leading zero byte writes with WriteByte calls should emit the target?s two direct CPacket::WriteType<DBYTE> calls and make the Client function exact, while keeping Server exact."}

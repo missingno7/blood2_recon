@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native typed API presence fixes context-dependent helper operand ordering while preserving the two native marker calls; direct equality has the native zero-remaining meaning without intermediate subtraction."}

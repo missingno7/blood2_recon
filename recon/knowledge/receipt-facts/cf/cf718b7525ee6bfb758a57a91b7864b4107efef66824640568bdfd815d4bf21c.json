@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Canonical servermgr_lt1.h explicitly has TU-context-neutral single-slot stand-in; lmessagehelper.h has Shogo named four-slot interface and verified Server vtable, included before server manager in other source-backed TUs. Full actual interface is relevant to SetupPacket/incoming message semantics."}

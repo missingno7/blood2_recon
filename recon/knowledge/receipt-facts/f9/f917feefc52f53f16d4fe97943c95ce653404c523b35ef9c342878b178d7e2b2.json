@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Using D_WORD locals for the bounded 0..255 packet count and/or command scan index may reproduce the target EBX countdown and ECX 0..254 scan while preserving the Client sm_AddOrQueueClientMessage 448-byte strict peer."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Only two complete-TU candidates: one DBYTE marker local reused for both zero-valued event subpacket fields; explicit WriteType<DBYTE>(0) calls for the same two fields. Both were assembled from the fresh canonical TU using agentlib.body_span and alter no headers or other functions."}

@@ -834,7 +834,7 @@ static DRESULT OnClientUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Cl
 {
     DBYTE *pPrevCommands, *pCurCommands;
     float fRate;
-    DDWORD i, nCommands;
+    DDWORD nCommands;
     int nChanged;
     DBYTE changed[256];
 
@@ -857,17 +857,19 @@ static DRESULT OnClientUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Cl
 
 	// Read the commands that are on.
     nCommands = pPacket->ReadType((DBYTE)0);
-    for(i=nCommands; i > 0; i--)
+    for(; nCommands > 0; nCommands--)
     {
         pCurCommands[pPacket->ReadType((DBYTE)0)] = 1;
     }
 
+    // OURS: reuse the exhausted command count as the scan index; original local lifetime is unknown.
+    // This shared source form retains O1/O2 strict peers and closes the Client queue helper via TU context.
     // Tell the server about the ones that changed.
     nChanged = 0;
-    for(i=0; i < 255; i++)
+    for(nCommands=0; nCommands < 255; nCommands++)
     {
-        if(pCurCommands[i] != pPrevCommands[i])
-            changed[nChanged++] = (DBYTE)i;
+        if(pPrevCommands[nCommands] != pCurCommands[nCommands])
+            changed[nChanged++] = (DBYTE)nCommands;
     }
 
     pServerMgr->HandleCommandChanges(pClient, changed, nChanged);

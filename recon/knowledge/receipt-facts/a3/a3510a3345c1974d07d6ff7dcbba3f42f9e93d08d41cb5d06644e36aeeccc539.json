@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Using narrow char locals with the target bit-extraction operators should retain Server O1 index lowering (as the exact char-predicate baseline) while reproducing some of the Client O2 improvement from direct shifted-bit subscripts; expect Server 223B exact and Client fewer than 97 differences."}

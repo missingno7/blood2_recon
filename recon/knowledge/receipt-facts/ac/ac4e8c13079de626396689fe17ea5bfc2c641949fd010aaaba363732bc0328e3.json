@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native Client FillPacketFromInfo calls float WriteType helper for scale.x/y then inlines scale.z and full position/rotation; seed uses the same typed payload fields. CPacket WriteFloat is a corroborated LT1 method exposed by existing TU guard; no shared header is edited."}

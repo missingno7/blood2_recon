@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"packet.h has source-backed ReadByte,ReadWord,ReadFloat,WriteByte,WriteWord,WriteFloat before WriteType under __IMPL_COMMON_CPP__; no invented methods or definitions introduced."}

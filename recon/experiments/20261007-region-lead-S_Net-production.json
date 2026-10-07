@@ -1,0 +1,1356 @@
+{
+ "start_utc": "2026-10-07T19:14:13Z",
+ "audit_utc": "2026-10-07T20:07:02.096186+00:00",
+ "before": {
+  "Client.exe": {
+   "strict_functions": 1725,
+   "strict_bytes": 249098,
+   "tu_strict_functions": 20,
+   "tu_strict_bytes": 2640,
+   "state_sha256": "4cdd3d478d0b753f4d8640af784fa40b2db48b9fdaa8801a0f92cf774a27cc8c"
+  },
+  "d3d.ren": {
+   "strict_functions": 183,
+   "strict_bytes": 39264,
+   "tu_strict_functions": 0,
+   "tu_strict_bytes": 0,
+   "state_sha256": "c5bbed9f5775c81ea848208a0e0e4623140a70d93cfb25fff3742ef08d3d7993"
+  },
+  "d3d.ren@sdk24.2a": {
+   "strict_functions": 158,
+   "strict_bytes": 35760,
+   "tu_strict_functions": 0,
+   "tu_strict_bytes": 0,
+   "state_sha256": "9aab08380ad26f80fb71619dc252115a6cb9e47a15482a8fbe7e0ed2d0f1a364"
+  },
+  "ima.dll": {
+   "strict_functions": 90,
+   "strict_bytes": 7055,
+   "tu_strict_functions": 0,
+   "tu_strict_bytes": 0,
+   "state_sha256": "2aa723040dd804557b4af1b640fce77fde702eb0def4c2325c7f52e013694939"
+  },
+  "Server.dll": {
+   "strict_functions": 1410,
+   "strict_bytes": 153618,
+   "tu_strict_functions": 33,
+   "tu_strict_bytes": 4860,
+   "state_sha256": "416710c2efa25b0475f2489db51e57029503b03bfd9beff262dd480f3a43e99d"
+  },
+  "soft.ren": {
+   "strict_functions": 132,
+   "strict_bytes": 16176,
+   "tu_strict_functions": 0,
+   "tu_strict_bytes": 0,
+   "state_sha256": "839a536098cc81a952650a9e12ec30f6eb1fa7eed0a12f64eb615cf267348b4d"
+  },
+  "soft.ren@sdk24.2a": {
+   "strict_functions": 114,
+   "strict_bytes": 14000,
+   "tu_strict_functions": 0,
+   "tu_strict_bytes": 0,
+   "state_sha256": "28a09acbd50ac46078896d2d09b6382daa7000041a8f6a29d7451b2a79b0f1ef"
+  },
+  "softsnd.dll": {
+   "strict_functions": 182,
+   "strict_bytes": 21462,
+   "tu_strict_functions": 0,
+   "tu_strict_bytes": 0,
+   "state_sha256": "78a3d0ab21564bcbd6572ea2012794b2ff2fcb61b2928df6998606006d1e4027"
+  }
+ },
+ "after": {
+  "Client.exe": {
+   "strict_functions": 1726,
+   "strict_bytes": 249562,
+   "tu_strict_functions": 21,
+   "tu_strict_bytes": 3104,
+   "state_sha256": "07539f28dfc50cc7494ad2b90ce8e9231311717e9b457921e728f20840dc7bd2"
+  },
+  "d3d.ren": {
+   "strict_functions": 183,
+   "strict_bytes": 39264,
+   "tu_strict_functions": 0,
+   "tu_strict_bytes": 0,
+   "state_sha256": "c5bbed9f5775c81ea848208a0e0e4623140a70d93cfb25fff3742ef08d3d7993"
+  },
+  "d3d.ren@sdk24.2a": {
+   "strict_functions": 158,
+   "strict_bytes": 35760,
+   "tu_strict_functions": 0,
+   "tu_strict_bytes": 0,
+   "state_sha256": "9aab08380ad26f80fb71619dc252115a6cb9e47a15482a8fbe7e0ed2d0f1a364"
+  },
+  "ima.dll": {
+   "strict_functions": 90,
+   "strict_bytes": 7055,
+   "tu_strict_functions": 0,
+   "tu_strict_bytes": 0,
+   "state_sha256": "2aa723040dd804557b4af1b640fce77fde702eb0def4c2325c7f52e013694939"
+  },
+  "Server.dll": {
+   "strict_functions": 1410,
+   "strict_bytes": 153618,
+   "tu_strict_functions": 33,
+   "tu_strict_bytes": 4860,
+   "state_sha256": "416710c2efa25b0475f2489db51e57029503b03bfd9beff262dd480f3a43e99d"
+  },
+  "soft.ren": {
+   "strict_functions": 132,
+   "strict_bytes": 16176,
+   "tu_strict_functions": 0,
+   "tu_strict_bytes": 0,
+   "state_sha256": "839a536098cc81a952650a9e12ec30f6eb1fa7eed0a12f64eb615cf267348b4d"
+  },
+  "soft.ren@sdk24.2a": {
+   "strict_functions": 114,
+   "strict_bytes": 14000,
+   "tu_strict_functions": 0,
+   "tu_strict_bytes": 0,
+   "state_sha256": "28a09acbd50ac46078896d2d09b6382daa7000041a8f6a29d7451b2a79b0f1ef"
+  },
+  "softsnd.dll": {
+   "strict_functions": 182,
+   "strict_bytes": 21462,
+   "tu_strict_functions": 0,
+   "tu_strict_bytes": 0,
+   "state_sha256": "78a3d0ab21564bcbd6572ea2012794b2ff2fcb61b2928df6998606006d1e4027"
+  }
+ },
+ "emitted": {
+  "Server.dll": {
+   "function_rows": 36,
+   "bytes": 5349,
+   "protected_non_strict": [
+    {
+     "func": "?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z",
+     "status": "IGNORED",
+     "size": 162,
+     "expected": null
+    },
+    {
+     "func": "?NumBytesToWrite@CPacket@@QAEHXZ",
+     "status": "IGNORED",
+     "size": 18,
+     "expected": null
+    }
+   ],
+   "unresolved": [
+    {
+     "func": "?OnClientUpdatePacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient_t@@@Z",
+     "status": "UNPROVEN",
+     "size": 309,
+     "expected": "0x1ea01",
+     "problems": [
+      "88 of 273 unmasked bytes differ at expected rva"
+     ]
+    }
+   ]
+  },
+  "Client.exe": {
+   "function_rows": 28,
+   "bytes": 11888,
+   "protected_non_strict": [],
+   "unresolved": [
+    {
+     "func": "?FillPacketFromInfo@@YAHPAVCServerMgr@@PAUClient_t@@PAVDObject@@PAUObjInfo@@PAVCPacket@@@Z",
+     "status": "UNPROVEN",
+     "size": 3888,
+     "expected": "0x49ac0",
+     "problems": [
+      "3033 of 3248 unmasked bytes differ at expected rva"
+     ]
+    },
+    {
+     "func": "?FillSoundTrackPacketFromInfo@@YAXPAVCServerMgr@@PAVCSoundTrack@@PAUObjInfo@@PAUClient_t@@PAVCPacket@@@Z",
+     "status": "UNPROVEN",
+     "size": 1520,
+     "expected": "0x4ad60",
+     "problems": [
+      "1116 of 1248 unmasked bytes differ at expected rva"
+     ]
+    },
+    {
+     "func": "?FillInPlaysoundMessage@@YAXPAVCServerEvent@@PAUClient_t@@PAVCPacket@@@Z",
+     "status": "UNPROVEN",
+     "size": 1696,
+     "expected": "0x4b320",
+     "problems": [
+      "1317 of 1420 unmasked bytes differ at expected rva"
+     ]
+    },
+    {
+     "func": "?OnClientUpdatePacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient_t@@@Z",
+     "status": "UNPROVEN",
+     "size": 672,
+     "expected": "0x4bc40",
+     "problems": [
+      "111 of 568 unmasked bytes differ at expected rva"
+     ]
+    },
+    {
+     "func": "?WriteType@CPacket@@QAEXG@Z",
+     "status": "UNPROVEN",
+     "size": 336,
+     "expected": null,
+     "problems": []
+    },
+    {
+     "func": "?WriteType@CPacket@@QAEXK@Z",
+     "status": "UNPROVEN",
+     "size": 336,
+     "expected": null,
+     "problems": []
+    },
+    {
+     "func": "?WriteType@CPacket@@QAEXM@Z",
+     "status": "UNPROVEN",
+     "size": 336,
+     "expected": null,
+     "problems": []
+    }
+   ]
+  }
+ },
+ "original_baseline": "673d971f1c5a8e00bf5d385b75c95577b9048922d3b2ad9bb0bb7de2594717f7",
+ "current_baseline": "9a5cfeeebd3f62cbe4e968b8a7962acdd67d39ed2df5e62895ebec682c6287b8",
+ "protected_regressions": [],
+ "first_pass": {
+  "Client.exe": {
+   "improved_non_strict": 0,
+   "newly_strict": 0,
+   "reference_failures": 0,
+   "regressed": 1,
+   "structural_mismatches": 1,
+   "unchanged": 7,
+   "unchanged_strict": 20
+  },
+  "Server.dll": {
+   "improved_non_strict": 0,
+   "newly_strict": 0,
+   "reference_failures": 0,
+   "regressed": 0,
+   "structural_mismatches": 0,
+   "unchanged": 3,
+   "unchanged_strict": 33
+  }
+ },
+ "cycle_audit": {
+  "counts": {
+   "region_variants": 60,
+   "local_cycles": 69,
+   "whole_candidate_cycles": 12,
+   "function_variants": 9,
+   "local_refused": 52,
+   "compile_failure_variants": 3,
+   "accepted_gate_runs": 2
+  },
+  "kinds": {
+   "claim": 3,
+   "handoff": 8,
+   "region-search": 40,
+   "search": 8,
+   "insight": 2,
+   "promotion": 2,
+   "cluster": 1
+  },
+  "search_variants": [
+   {
+    "receipt": "recon/results/20261007T191707829356Z-region-lead-2fb3bae36567.json",
+    "variant": "S_Net.round1",
+    "stage": "whole-module/regression-checked",
+    "build": {
+     "cache": {
+      "hits": 154,
+      "misses": 2
+     },
+     "seconds": 43.199999999999996,
+     "stages": 2
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T191917980888Z-region-lead-update-f6c4fbf1f165.json",
+    "variant": "countdown-reverse.body",
+    "stage": "whole-module/regression-checked",
+    "build": {
+     "cache": {
+      "hits": 154,
+      "misses": 2
+     },
+     "rc": 0,
+     "seconds": 41.8
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T191918258162Z-region-lead-214125abab3a.json",
+    "variant": "S_Net.packed",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 2.0,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T191948998596Z-region-lead-e763fe4105a0.json",
+    "variant": "S_Net.typedfloat",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192024952021Z-region-lead-update-a09ec3c0f069.json",
+    "variant": "do-count.body",
+    "stage": "identical-TU/regression-reused",
+    "build": {
+     "cache": {
+      "hits": 2,
+      "misses": 0
+     },
+     "rc": 0,
+     "seconds": 1.6
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192025272821Z-region-lead-soundtrack-cc5b233be5d5.json",
+    "variant": "body.base",
+    "stage": "whole-module/regression-checked",
+    "build": {
+     "cache": {
+      "hits": 156,
+      "misses": 0
+     },
+     "rc": 0,
+     "seconds": 42.7
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192034052463Z-region-lead-5036ed6b4976.json",
+    "variant": "S_Net.typedbyte",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192133855250Z-region-lead-40281acf763e.json",
+    "variant": "S_Net.fullwriteapi",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 2.3,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192141531524Z-region-lead-update-29536d97578c.json",
+    "variant": "reuse-index.body",
+    "stage": "whole-module/regression-checked",
+    "build": {
+     "cache": {
+      "hits": 154,
+      "misses": 2
+     },
+     "rc": 0,
+     "seconds": 46.0
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192201056416Z-region-lead-playsound-c24999db9a0a.json",
+    "variant": "body.local_order",
+    "stage": "whole-module/regression-checked",
+    "build": {
+     "cache": {
+      "hits": 154,
+      "misses": 2
+     },
+     "rc": 0,
+     "seconds": 46.5
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192228657541Z-region-lead-073dac4da705.json",
+    "variant": "S_Net.objectheader",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192311975488Z-region-lead-b2ace1e2a63a.json",
+    "variant": "S_Net.update-winner",
+    "stage": "local_build_error",
+    "build": null
+   },
+   {
+    "receipt": "recon/results/20261007T192311975488Z-region-lead-b2ace1e2a63a.json",
+    "variant": "S_Net.update-byte",
+    "stage": "local_build_error",
+    "build": null
+   },
+   {
+    "receipt": "recon/results/20261007T192320842784Z-region-lead-soundtrack-23d2f3397bba.json",
+    "variant": "body.getobject-ternary",
+    "stage": "whole-module/regression-checked",
+    "build": {
+     "cache": {
+      "hits": 154,
+      "misses": 2
+     },
+     "rc": 0,
+     "seconds": 42.6
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192420871683Z-region-lead-6b0e7b0d9190.json",
+    "variant": "S_Net.messagehelper",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 2.1,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192438144282Z-region-lead-df905bc4efbd.json",
+    "variant": "S_Net.update-winner-fixed",
+    "stage": "whole-module/regression-checked",
+    "build": {
+     "cache": {
+      "hits": 156,
+      "misses": 0
+     },
+     "seconds": 50.699999999999996,
+     "stages": 2
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192438144282Z-region-lead-df905bc4efbd.json",
+    "variant": "S_Net.update-byte-fixed",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192443127248Z-region-lead-soundtrack-da064ac6153a.json",
+    "variant": "body.getobject-mode",
+    "stage": "whole-module/regression-checked",
+    "build": {
+     "cache": {
+      "hits": 154,
+      "misses": 2
+     },
+     "rc": 0,
+     "seconds": 49.1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192456725948Z-region-lead-playsound-563a31901bdb.json",
+    "variant": "guard_only",
+    "stage": "whole-module/regression-checked",
+    "build": {
+     "cache": {
+      "hits": 154,
+      "misses": 2
+     },
+     "rc": 0,
+     "seconds": 49.5
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T192456725948Z-region-lead-playsound-563a31901bdb.json",
+    "variant": "marker_calls",
+    "stage": "whole-module/regression-checked",
+    "build": {
+     "cache": {
+      "hits": 154,
+      "misses": 2
+     },
+     "rc": 0,
+     "seconds": 44.6
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193021379302Z-region-lead-ca8bc041a3f9.json",
+    "variant": "S_Net.packetfirst",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193048296069Z-region-lead-89e7df6e8527.json",
+    "variant": "S_Net.no-speculative-color",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193212321726Z-region-lead-9a2ad84655d7.json",
+    "variant": "S_Net.direct-sound-remaining",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193215919555Z-region-lead-update-9cbc3d6a2d9c.json",
+    "variant": "S_Net.width-count-short-reuse",
+    "stage": "whole-module/regression-checked",
+    "build": {
+     "cache": {
+      "hits": 154,
+      "misses": 2
+     },
+     "seconds": 42.0,
+     "stages": 2
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193215919555Z-region-lead-update-9cbc3d6a2d9c.json",
+    "variant": "S_Net.width-seed-widths-original-index",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193215919555Z-region-lead-update-9cbc3d6a2d9c.json",
+    "variant": "S_Net.width-count-short-separate",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193215919555Z-region-lead-update-9cbc3d6a2d9c.json",
+    "variant": "S_Net.width-index-short-separate",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193430310878Z-region-lead-dddc89f3c062.json",
+    "variant": "S_Net.native-full-typed-api",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193430310878Z-region-lead-dddc89f3c062.json",
+    "variant": "S_Net.sound-direct-compare",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193430310878Z-region-lead-dddc89f3c062.json",
+    "variant": "S_Net.native-full-packet-api",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193544986034Z-region-lead-soundtrack-cb4e7d3b4bfb.json",
+    "variant": "S_Net.queue-01-dbool-locals",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193601857161Z-region-lead-a30235cbcaef.json",
+    "variant": "S_Net.sound-cached-read-count",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 2.0,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193601857161Z-region-lead-a30235cbcaef.json",
+    "variant": "S_Net.sound-cached-write-count",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 2.0,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193615571390Z-region-lead-playsound-bdfe07fa0f9e.json",
+    "variant": "S_Net.marker_local",
+    "stage": "whole-module/regression-checked",
+    "build": {
+     "cache": {
+      "hits": 154,
+      "misses": 2
+     },
+     "seconds": 44.4,
+     "stages": 2
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193615571390Z-region-lead-playsound-bdfe07fa0f9e.json",
+    "variant": "S_Net.explicit_type",
+    "stage": "local_build_error",
+    "build": null
+   },
+   {
+    "receipt": "recon/results/20261007T193653874411Z-region-lead-405d144d76c2.json",
+    "variant": "S_Net.seed-dependencies",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193729900295Z-region-lead-4a1a65fd23cc.json",
+    "variant": "S_Net.native-compressed-accessors",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193848108716Z-region-lead-soundtrack-4f01be122435.json",
+    "variant": "S_Net.queue-02-bool-locals",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193902909531Z-region-lead-soundtrack-2396228a3537.json",
+    "variant": "S_Net.queue-03-direct-dbool-index",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193916052838Z-region-lead-soundtrack-5cf8a9eb9516.json",
+    "variant": "S_Net.queue-04-shifted-bit-index",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T193932098228Z-region-lead-soundtrack-a36df4a05d84.json",
+    "variant": "S_Net.queue-05-combined-index-alias",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194011527338Z-region-lead-3b08db4245d3.json",
+    "variant": "S_Net.sound-native-byte-calls",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 2.1,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194011527338Z-region-lead-3b08db4245d3.json",
+    "variant": "S_Net.sound-native-byte-word-calls",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 2.2,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194015002686Z-region-lead-soundtrack-e1fb84b2278e.json",
+    "variant": "S_Net.queue-06-char-shifted-locals",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 2.1,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194031862974Z-region-lead-soundtrack-lifetime-7acf1730fb96.json",
+    "variant": "S_Net.sound-object-local-inner",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194031862974Z-region-lead-soundtrack-lifetime-7acf1730fb96.json",
+    "variant": "S_Net.sound-object-local-function",
+    "stage": "identical-region/regression-reused",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194050237185Z-region-owner-82326f65fc9b.json",
+    "variant": "FillPacketFromInfo.write-byte-sites",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 2.3,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194132009181Z-region-lead-soundtrack-d6162bb48e21.json",
+    "variant": "S_Net.queue-07-direct-bool-index",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194210645372Z-region-lead-6dc5ae0aeb0d.json",
+    "variant": "S_Net.sound-native-compressed-api",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194210645372Z-region-lead-6dc5ae0aeb0d.json",
+    "variant": "S_Net.sound-native-post-template-api",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194412557228Z-region-lead-cc3e71ea2716.json",
+    "variant": "S_Net.native-serializer-region",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 2.3,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194435924001Z-region-owner-5e288cf4ddc1.json",
+    "variant": "FillPacketFromInfo.changeflags-word",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194522056080Z-region-lead-bf3956532dce.json",
+    "variant": "S_Net.native-skin-word",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194607606184Z-region-lead-3e0a46352c3b.json",
+    "variant": "S_Net.native-all-post-template",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194725786620Z-region-lead-a16c2501f4ff.json",
+    "variant": "S_Net.playsound-seed-command-loop",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.7,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194725786620Z-region-lead-a16c2501f4ff.json",
+    "variant": "S_Net.sound-seed-command-loop",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T194725786620Z-region-lead-a16c2501f4ff.json",
+    "variant": "S_Net.serializers-seed-command-loop",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T195143126127Z-region-lead-ff0b98bbe6a4.json",
+    "variant": "S_Net.native-readbyte-command",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T195143126127Z-region-lead-ff0b98bbe6a4.json",
+    "variant": "S_Net.native-readbyte-word-handlers",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 2.0,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T195146623466Z-region-lead-31b495cdc3c5.json",
+    "variant": "S_Net.native-byte-source-region",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 2.0,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T195146890767Z-region-lead-fpi-scale-lifetime-a8fe91ba4f69.json",
+    "variant": "S_Net.fpi-scale-xy-explicit-template",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T195146890767Z-region-lead-fpi-scale-lifetime-a8fe91ba4f69.json",
+    "variant": "S_Net.fpi-scale-xy-radius-reuse",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 2.1,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T195146890767Z-region-lead-fpi-scale-lifetime-a8fe91ba4f69.json",
+    "variant": "S_Net.fpi-scale-xy-local-aliases",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T195452612624Z-region-lead-0a24a123c0d3.json",
+    "variant": "S_Net.playsound-full-message-interface",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T195452612624Z-region-lead-0a24a123c0d3.json",
+    "variant": "S_Net.serializers-full-message-interface",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T195747730330Z-region-lead-bf2486627625.json",
+    "variant": "S_Net.native-direct-write-room-fpi",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T195747730330Z-region-lead-bf2486627625.json",
+    "variant": "S_Net.native-direct-write-room-region",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T200238303038Z-region-lead-171d0ac3b81d.json",
+    "variant": "S_Net.native-complete-packet-interface-typed",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.9,
+     "stages": 1
+    }
+   },
+   {
+    "receipt": "recon/results/20261007T200238303038Z-region-lead-171d0ac3b81d.json",
+    "variant": "S_Net.native-complete-packet-interface-generic",
+    "stage": "local-TU/accepted-byte-loss",
+    "build": {
+     "cache": {
+      "hits": 0,
+      "misses": 2
+     },
+     "seconds": 1.8,
+     "stages": 1
+    }
+   }
+  ],
+  "baseline_digests": [
+   "55bbb41803db77d5e15ea1b20c7cf473db47843873425af603d96a10f759eac9",
+   "673d971f1c5a8e00bf5d385b75c95577b9048922d3b2ad9bb0bb7de2594717f7",
+   "9a5cfeeebd3f62cbe4e968b8a7962acdd67d39ed2df5e62895ebec682c6287b8"
+  ]
+ },
+ "native_serializer_frontier": [
+  {
+   "variant": "S_Net.fpi-scale-xy-explicit-template",
+   "protected_failures": [
+    "Client.exe S_Net.obj!?NumBytesToWrite@CPacket@@QAEHXZ: EXACT_MATCH -> MISSING",
+    "Client.exe S_Net.obj!?WriteType@CPacket@@QAEXE@Z: EXACT_MATCH -> UNPROVEN",
+    "Client.exe S_Net.obj!?NumBytesToWrite@CPacket@@QAEHXZ: ['EXACT_MATCH', '0x46210', 32] -> [None, None, None]",
+    "Client.exe S_Net.obj!?WriteType@CPacket@@QAEXE@Z: ['EXACT_MATCH', '0x1820', 336] -> ['UNPROVEN', None, 336]"
+   ]
+  },
+  {
+   "variant": "S_Net.fpi-scale-xy-radius-reuse",
+   "protected_failures": [
+    "Client.exe S_Net.obj!?NumBytesToWrite@CPacket@@QAEHXZ: EXACT_MATCH -> MISSING",
+    "Client.exe S_Net.obj!?sm_AddOrQueueClientMessage@@YAKPAVCServerMgr@@PAUClient_t@@EPAVCPacket@@K@Z: EXACT_MATCH -> UNPROVEN",
+    "Client.exe S_Net.obj!?WriteType@CPacket@@QAEXE@Z: EXACT_MATCH -> UNPROVEN",
+    "Client.exe S_Net.obj!?NumBytesToWrite@CPacket@@QAEHXZ: ['EXACT_MATCH', '0x46210', 32] -> [None, None, None]",
+    "Client.exe S_Net.obj!?sm_AddOrQueueClientMessage@@YAKPAVCServerMgr@@PAUClient_t@@EPAVCPacket@@K@Z: ['EXACT_MATCH', '0x4aa10', 464] -> ['UNPROVEN', None, 448]",
+    "Client.exe S_Net.obj!?WriteType@CPacket@@QAEXE@Z: ['EXACT_MATCH', '0x1820', 336] -> ['UNPROVEN', None, 336]"
+   ]
+  },
+  {
+   "variant": "S_Net.fpi-scale-xy-local-aliases",
+   "protected_failures": [
+    "Server.dll S_Net.obj!?FillPacketFromInfo@@YAHPAVCServerMgr@@PAUClient_t@@PAVDObject@@PAUObjInfo@@PAVCPacket@@@Z: EXACT_MATCH -> UNPROVEN",
+    "Client.exe S_Net.obj!?NumBytesToWrite@CPacket@@QAEHXZ: EXACT_MATCH -> MISSING",
+    "Client.exe S_Net.obj!?sm_AddOrQueueClientMessage@@YAKPAVCServerMgr@@PAUClient_t@@EPAVCPacket@@K@Z: EXACT_MATCH -> UNPROVEN",
+    "Client.exe S_Net.obj!?WriteType@CPacket@@QAEXE@Z: EXACT_MATCH -> UNPROVEN",
+    "Server.dll S_Net.obj!?FillPacketFromInfo@@YAHPAVCServerMgr@@PAUClient_t@@PAVDObject@@PAUObjInfo@@PAVCPacket@@@Z: ['EXACT_MATCH', '0x1dc35', 1139] -> ['UNPROVEN', None, 1145]",
+    "Client.exe S_Net.obj!?NumBytesToWrite@CPacket@@QAEHXZ: ['EXACT_MATCH', '0x46210', 32] -> [None, None, None]",
+    "Client.exe S_Net.obj!?sm_AddOrQueueClientMessage@@YAKPAVCServerMgr@@PAUClient_t@@EPAVCPacket@@K@Z: ['EXACT_MATCH', '0x4aa10', 464] -> ['UNPROVEN', None, 448]",
+    "Client.exe S_Net.obj!?WriteType@CPacket@@QAEXE@Z: ['EXACT_MATCH', '0x1820', 336] -> ['UNPROVEN', None, 336]"
+   ]
+  }
+ ],
+ "source_sha256": "9b6051ec7b06b19ea403ecba99f8662016af2d8aab7f9224a8b2a98ab38a7be2",
+ "kind": "production-region-report",
+ "lane": "region-lead",
+ "end_utc": "2026-10-07T20:08:01.715501+00:00",
+ "wall_seconds": 3228.7,
+ "scope": "recon/engine/DE/MiniServ/S_Net.cpp",
+ "ownership": "Manifest S_Net.obj, Shogo C:/proj/DE/MiniServ/S_Net.cpp and Linux symbols; existing AVP2 seed ancestry.",
+ "semantic_scope": "One complete TU: all serializers, receive handlers, queue paths and emitted template/helper peers; local source candidates retained as immutable search patches.",
+ "selection": {
+  "chosen": "S_Net.cpp: interpretable Server O1 / Client O2 source-backed residuals",
+  "skipped": "MoveObject: larger but pinned history showed x87/TU-context plateau; claim returned before searching."
+ },
+ "strict_byte_accounting": "Accepted emitted-row sizes include alignment/library/COMDAT copies; queue gate accepted 464 B, native code extent 450 B. This is not native coverage.",
+ "first_pass_strict": {
+  "Client.exe": {
+   "functions": 20,
+   "bytes": 2640
+  },
+  "Server.dll": {
+   "functions": 33,
+   "bytes": 4860
+  }
+ },
+ "gates": [
+  {
+   "receipt": "recon/results/20261007T192745377163Z-worker-2c8125b825a5.json",
+   "accepted": true,
+   "gain_functions": 1,
+   "gain_bytes": 464
+  },
+  {
+   "receipt": "recon/results/20261007T195020211950Z-worker-c22224b946d4.json",
+   "accepted": true,
+   "neutral": true,
+   "reason": "Remove redundant self-assignment caught after first source review; unchanged machine output."
+  }
+ ],
+ "verification": {
+  "clean_gate_builds": 48,
+  "candidate_whole_image_builds": 24,
+  "new_cached_baseline_image_builds": 16,
+  "total_whole_image_builds": 88,
+  "new_cached_all_eight_baselines": 2,
+  "whole_candidate_cycles": 12,
+  "ledger_cli": "python scripts/ledgercheck.py --baseline candidates/region-lead/ledger-current-baseline: all three suites zero per-function differences versus complete current cached baseline",
+  "original_parent_compare": "Unchanged ledgercheck.compare(original complete all-eight baseline,current): zero strict/RVA/size regressions.",
+  "gate_protections": "All strict parents, IGNORED/NOT_LINKED, RVAs/sizes, vtables, binding/relocation/data/IAT checks, conflicts and reproducibility passed."
+ },
+ "residual_groups": [
+  {
+   "image": "Client.exe",
+   "member": "FillPacketFromInfo",
+   "class": "prototype/type (heuristic); typed helper / inlining context",
+   "differences": 3033,
+   "first": 2,
+   "candidate_bytes": 3888,
+   "native_bytes": 3690
+  },
+  {
+   "image": "Client.exe",
+   "member": "FillSoundTrackPacketFromInfo",
+   "class": "prototype/type (heuristic); typed helper / inlining context",
+   "differences": 1116,
+   "first": 2,
+   "candidate_bytes": 1520,
+   "native_bytes": 1306
+  },
+  {
+   "image": "Client.exe",
+   "member": "FillInPlaysoundMessage",
+   "class": "prototype/type (heuristic); typed helper / inlining context",
+   "differences": 1320,
+   "first": 15,
+   "candidate_bytes": 1696,
+   "native_bytes": 1699
+  },
+  {
+   "image": "Client.exe",
+   "member": "OnClientUpdatePacket",
+   "class": "unknown; command-loop lifetime / register allocation",
+   "differences": 116,
+   "first": 21,
+   "candidate_bytes": 672,
+   "native_bytes": 677
+  },
+  {
+   "image": "Server.dll",
+   "member": "OnClientUpdatePacket",
+   "class": "unknown; command-loop lifetime / register allocation",
+   "differences": 88,
+   "first": 170,
+   "candidate_bytes": 309,
+   "native_bytes": 309
+  }
+ ],
+ "residual_note": "Five located groups (three prototype/type, two unknown) plus three unlocated Client WriteType<word/DWORD/float> emitted copies (336 B each); Server Insert 162 B and NumBytesToWrite 18 B remain protected IGNORED, not new strict gains. Difference/first metrics are diagnostic receipt distances, not acceptance claims.",
+ "tested_families": [
+  {
+   "family": "Previous/current compare order and count/scan lifetime",
+   "result": "Comparison alone worsens Client by one difference; meaningful DWORD count reuse closes peer queue only. Width/local/loop variants do not close OnClient.",
+   "falsifier": "Wrong subtract direction, unchanged loop tail, or protected peer loss."
+  },
+  {
+   "family": "PlaySound local order versus genuine WriteByte markers",
+   "result": "Local order/DBYTE local unchanged; real WriteByte(0) at two native marker sites gives exploratory Client EXACT 1712 B / Server EXACT 550 B. Guard alone fails.",
+   "falsifier": "No typed marker relocations / unchanged body or any protected peer loss."
+  },
+  {
+   "family": "SoundTrack GetObject lifetime / expansion and typed early fields",
+   "result": "Return-local forms identical; explicit GetObject expansion loses Server peer. Five WriteByte plus four WriteWord source-backed fields give exploratory Client EXACT 1312 B / Server EXACT 529 B.",
+   "falsifier": "Native call sites or frame remain wrong, Server peer loss."
+  },
+  {
+   "family": "Packet/include/interface context from genuine existing declarations",
+   "result": "Packet-first/no unused PackedColor plus cached unread-count restores Server OnSound; genuine complete packet/LMessage interfaces or dependency order remain unsafe for protected helpers. No name/count sweep performed.",
+   "falsifier": "Client helper SIB/inlining losses or Server FPI loss."
+  },
+  {
+   "family": "Full FPI native typed-call map including common model-skin Word branch",
+   "result": "Restores Client 0x18 frame and exact prefix 780 B; 4000 vs 3690 B, 2580 differences, then scale X/Y expanded inline instead of native calls. Server 1139 B strict retained.",
+   "falsifier": "Wrong native call target/location or first difference before intended prefix."
+  },
+  {
+   "family": "FPI flags width and scale X/Y lifetime / generic float API",
+   "result": "Word flags loses Server strict; generic float restores queue but does not create native scale calls; radius reuse/aliases fail peers.",
+   "falsifier": "Missing X/Y call relocations or unchanged scale expansion."
+  },
+  {
+   "family": "Direct NumBytesToWrite / typed handler reads / original seed count composition",
+   "result": "No strict-safe serializer composition; smaller PlaySound frontier still loses Insert; larger frontier loses NumBytesToWrite and byte WriteType.",
+   "falsifier": "Any protected parent loss."
+  },
+  {
+   "family": "Shogo wrapper bodies/prototypes and original header ordering research",
+   "result": "Read-only sibling confirms uchar/ushort/ulong/float forwarding to WriteType; ELF has no DWARF/Stabs and released archive has no CPacket header. Order cannot be grounded.",
+   "falsifier": "Body differs from forwarding or original declaration-order evidence absent."
+  }
+ ],
+ "delegated": [
+  {
+   "task": "OnClient count/local discriminators; FPI native call mapping; Shogo wrapper evidence",
+   "model": "gpt-6-luna xhigh",
+   "outcome": "Closed queue peer via source lifetime change; quickly closed call-map and forwarding questions; stalled on protected TU context."
+  },
+  {
+   "task": "PlaySound marker/local discriminators; SoundTrack return lifetime; FPI scale XY bounded forms",
+   "model": "gpt-6-luna xhigh",
+   "outcome": "Confirmed genuine WriteByte cause; local/scale variants falsified; no safe serializer winner."
+  },
+  {
+   "task": "SoundTrack GetObject discriminator; queue flags forms; native early-field map",
+   "model": "gpt-6-luna xhigh",
+   "outcome": "Native byte/word map enabled exact sound serializer; queue body variants falsified; no safe publication."
+  }
+ ],
+ "frontier": {
+  "candidate": "candidates/region-lead-fpi-scale-lifetime/S_Net.fpi-scale-xy-explicit-template.cpp",
+  "receipt": "recon/results/20261007T195146890767Z-region-lead-fpi-scale-lifetime-a8fe91ba4f69.json",
+  "strict_claim": "EXPLORATORY ONLY: local verifier sound rows exact, all Server parents retained; whole-image stage refused before running.",
+  "protected_losses": [
+   "Client NumBytesToWrite 32 B missing",
+   "Client WriteType<DBYTE> 336 B: three-byte SIB difference"
+  ],
+  "not_a_parent_loss": "Missing float WriteType is an unaccepted emitted row, not a protected baseline claim."
+ },
+ "friction": [
+  "context.py record accepts round:null; bounded FUNC search then eagerly computes max over None/int and fails before compiling. TU route filters integer rounds and worked; tooling unchanged.",
+  "context.py record accepts dictionary scope but knowledge ingestion fails unhashable. Preserved malformed own receipt bytes under recon/experiments/quarantined-receipts; hash-identified repair receipt 20261007T192834897256Z-region-lead-receipt-repair-ef64f07bdb9c.json records scalar scope. No receipt deleted.",
+  "Two root full-TU assemblies initially spliced a forward declaration rather than definition and failed compilation; corrected via agentlib.body_span. One explicit VC5 template-call syntax failed. Three failed variants are counted.",
+  "PowerShell redirection outputs UTF16 and search prints prior-family text before JSON; readers handle both. Region --keep did not expose tree path; located only own scratch by source identity.",
+  "Source review initially missed redundant self-assignment; corrected via neutral all-eight promotion, not canonical manual edit."
+ ],
+ "canonical_changes": [
+  "recon/engine/DE/MiniServ/S_Net.cpp",
+  "recon/state/Client.exe.tsv"
+ ],
+ "evidence_changes": "New immutable recon/results receipts, recon/knowledge/receipt-facts, recon/experiments patches/bodies, this report and quarantined malformed own receipt; no workflow/verifier/manifest/provenance/header/assets/history edits.",
+ "dominant_bottleneck": "Genuine LT1 CPacket declarations and VC5 TU-wide inlining/register context: locally exact sound serializers perturb protected emitted helper code; original declaration order unavailable.",
+ "next_discriminator": "Obtain source-backed original LT1 packet/header declaration order or additional authentic caller/header evidence; test whole TU against both modes and protected Insert/NumBytesToWrite/byte WriteType. Do not rerun falsified local/count/order families without new evidence.",
+ "stop_reason": "Verified increment is consistent; remaining hypotheses plateaued and available sibling evidence cannot ground a further structural repair. Resumable frontier retained rather than extending ungrounded ordering experiments."
+}

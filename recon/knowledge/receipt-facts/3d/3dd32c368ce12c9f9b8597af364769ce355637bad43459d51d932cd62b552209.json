@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Direct subtraction is byte-identical; direct equality changed native arithmetic and was refused. Native two loop sites both load DataLen before ReadWritePos."}

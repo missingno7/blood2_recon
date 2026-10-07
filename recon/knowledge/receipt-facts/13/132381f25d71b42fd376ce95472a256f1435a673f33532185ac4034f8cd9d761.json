@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Recovering the s_Object.h dependency explicitly present in the AVP2 S_Net source restores native object-helper declaration context alongside actual WriteByte markers, retaining both serializer and protected helper strict claims."}

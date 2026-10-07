@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The direct packet length minus read-position condition seen in the AVP2 update ancestry may retain native DataLen-first load ordering in OnSoundUpdate under the restored typed-byte context, without changing semantics or adding symbols."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Reversing the real previous/current command comparison gives target pointer-difference direction and register lifetimes; closes or shrinks OnClientUpdatePacket in both O1/O2 while preserving existing strict packet/TU peers. All eight unresolved emitted functions are compiled and reported as one TU."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Authentic Shogo CPacket::WriteFloat wrapper calls for float payloads change the actual call tree and reproduce selective target float inlining (scale x/y out-of-line, z inline; full position/rotation inline) while O1 collapses to the same strict template calls."}

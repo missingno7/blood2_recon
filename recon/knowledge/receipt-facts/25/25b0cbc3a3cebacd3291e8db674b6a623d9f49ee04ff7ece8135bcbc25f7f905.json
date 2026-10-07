@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Pinned S_Net seed obtained through provenance.base_bytes has string.h,bdefs.h,servermgr.h before packet.h. ServerMgr.h is the existing engine shim; no declarations or header bodies are invented."}

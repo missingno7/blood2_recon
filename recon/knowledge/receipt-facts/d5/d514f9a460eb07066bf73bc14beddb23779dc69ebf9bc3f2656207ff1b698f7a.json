@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"C++ bool-valued locals make the known zero-or-one predicate type explicit without introducing a cast; new composed TU context may let both image optimizers lower the same source to the target index-selection sequence."}

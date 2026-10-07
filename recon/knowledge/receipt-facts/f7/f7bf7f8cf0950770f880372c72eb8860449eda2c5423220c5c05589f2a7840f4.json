@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Reject if whole-TU search regresses Server or any prior strict Client row, or if FillPacketFromInfo loses its current matched prefix/shape without improving the Client residual."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"AVP2 S_Net includes s_object.h before impl_common.h. Canonical s_Object.h owns LT1 inline CanOptimizeObject and sm_AllocateObjectOfClass with Shogo/debug ancestry; these are ordinary real declarations, no synthetic count ballast."}

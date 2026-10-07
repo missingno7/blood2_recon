@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Current servermgr_lt1.h defines CSoundTrack::GetObject() to return DObject*. The canonical and AVP2 s_net source both call it directly inside the attached/client-local flags guard; Shogo atlas pairing corroborates function ownership. This experiment introduces only a typed local for that genuine return value; no new declaration or header context."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Client should narrow changeFlags state and potentially spill it through the dead pInfo arg slot or move the frame from 0x14 toward target 0x18 context; Server remains exact and all strict peers retain strict status."}

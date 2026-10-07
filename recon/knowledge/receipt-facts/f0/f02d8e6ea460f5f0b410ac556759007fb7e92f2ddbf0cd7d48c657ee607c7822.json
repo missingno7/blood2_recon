@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The complete corroborated LT1 primitive API (ReadByte/Word/DWord/Float and WriteByte/Word/DWord/Float) restores coherent helper context with real WriteByte event calls, retaining playsound strict closure and old protected helpers."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Two source forms only: block-local DObject* initialized from GetObject immediately before comparison, and a function-scope DObject* assigned inside that same existing guard. Both are complete-TU copies of candidates/region-lead/S_Net.sound-cached-read-count.cpp; only this function body differs."}

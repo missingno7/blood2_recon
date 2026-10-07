@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Rounds1/3 narrow DBOOL predicates preserve Server exact but leave Client at 325/first21; round4 direct shifted bits improves Client to 97/first57 but loses Server exact. This test uses direct built-in bool comparison results with no DBOOL cast, a distinct source type/lifetime choice."}

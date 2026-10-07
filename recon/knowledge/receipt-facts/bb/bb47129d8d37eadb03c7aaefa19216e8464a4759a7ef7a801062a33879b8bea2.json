@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Fresh Client diff shows out-of-line primitive writes at the start but inlined float/attachment/hidden-node writes later; canonical source has the opposite distribution. Native color packs into two stack bytes; PackedColor is already reconstructed locally but unused."}

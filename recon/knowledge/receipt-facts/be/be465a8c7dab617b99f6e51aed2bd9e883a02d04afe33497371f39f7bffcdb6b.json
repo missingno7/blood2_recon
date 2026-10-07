@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"__warm_fact__":"f08a2a99c7ea9b43a73ba53fe4cacaa36dd493c0b071c051a86686ded97bf517"},"packet.h already exposes WriteByte under the private TU guard in the supplied candidate; no header edit or synthetic helper is used."]}

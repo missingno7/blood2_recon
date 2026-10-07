@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"04-shifted-bit-index; only sm_AddOrQueueClientMessage body replaced through agentlib.body_span; source/headers and all TU peers stay byte-identical to parent candidate."}

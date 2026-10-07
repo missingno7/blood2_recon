@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Materializing the real DObject* GetObject return within the existing flags guard may expose the Client inline decision through the local result lifetime, removing the current out-of-line GetObject call while Server retains its strict helper call at 529 B; the rest of the root best guarded TU stays identical."}

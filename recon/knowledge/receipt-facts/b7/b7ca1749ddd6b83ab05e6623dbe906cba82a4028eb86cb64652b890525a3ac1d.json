@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The AVP2 TU explicitly depends on packet.h; current aggregate manager defines unrelated server objects before the transitive packet include. Guard-based prototype restoration already isolates three Client helper context failures and one Server subtraction schedule; old emitted code itself is correct ordinary source."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"EXACT_MATCH","peer_gains":["S_Net.obj!?FillInPlaysoundMessage@@YAXPAVCServerEvent@@PAUClient_t@@PAVCPacket@@@Z","S_Net.obj!?WriteType@CPacket@@QAEXM@Z"],"peer_losses":["S_Net.obj!?sm_AddOrQueueClientMessage@@YAKPAVCServerMgr@@PAUClient_t@@EPAVCPacket@@K@Z"],"problems":[],"rva":null,"size":192,"status":"UNPROVEN","strict":false}}

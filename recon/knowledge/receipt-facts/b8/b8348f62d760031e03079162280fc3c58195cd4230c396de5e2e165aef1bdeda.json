@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Target forms one row-major coordinate from low + 2*high before scaling by the 12-byte packet-buffer stride; this live narrow alias may expose the same computation and reuse it for row/column selection."}

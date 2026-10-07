@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Compare a guard-only complete S_Net TU source against the same TU with only the two zero byte-write call sites changed to WriteByte. Run both through function mode to isolate the serializer output from TU-wide protected-peer effects."}

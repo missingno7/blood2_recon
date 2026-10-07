@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"__warm_fact__":"443f608588ed36b36853355429a67db3f420e09d80accc409fd21d5a1892947c"},"Direct subtraction and accessor produce identical six-byte OnSound load-order mismatch; test the source-level equality instead."]}

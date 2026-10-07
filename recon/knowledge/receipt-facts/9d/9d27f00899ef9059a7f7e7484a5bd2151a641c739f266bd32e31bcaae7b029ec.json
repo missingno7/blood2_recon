@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Actual WriteByte uses for two leading event marker bytes reproduce target out-of-line WriteType<DBYTE> calls via a genuine LT1 wrapper, and expose a common serializer inlining cause while O1 collapses equivalently."}
