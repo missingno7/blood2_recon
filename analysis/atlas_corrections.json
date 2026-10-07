@@ -1342,8 +1342,9 @@
     },
     "0xca70": {
       "tu": "clientde_impl_sys.cpp",
-      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
-      "name": null
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent | recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp; native filename remains a hypothesis",
+      "name": "cis_ScaleSurfaceToSurface",
+      "confidence": "source-family/API identity; native TU filename uncertain"
     },
     "0xcae0": {
       "tu": "clientde_impl_sys.cpp",
@@ -1357,8 +1358,9 @@
     },
     "0xcea0": {
       "tu": "clientde_impl_sys.cpp",
-      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
-      "name": null
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent | recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp; native filename remains a hypothesis",
+      "name": "cis_ScaleSurfaceToSurfaceSolidColor",
+      "confidence": "source-family/API identity; native TU filename uncertain"
     },
     "0xcf10": {
       "tu": "clientde_impl_sys.cpp",
@@ -1382,8 +1384,9 @@
     },
     "0xd360": {
       "tu": "clientde_impl_sys.cpp",
-      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
-      "name": null
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent | recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp; native filename remains a hypothesis",
+      "name": "cis_TransformSurfaceToSurface",
+      "confidence": "source-family/API identity; native TU filename uncertain"
     },
     "0xd3e0": {
       "tu": "clientde_impl_sys.cpp",
@@ -1402,13 +1405,15 @@
     },
     "0xda50": {
       "tu": "clientde_impl_sys.cpp",
-      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
-      "name": null
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent | recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp; native filename remains a hypothesis",
+      "name": "cis_GetEngineHook",
+      "confidence": "source-family/API identity; native TU filename uncertain"
     },
     "0xdab0": {
       "tu": "clientde_impl_sys.cpp",
-      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
-      "name": "cis_Term"
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas | recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp; native filename remains a hypothesis",
+      "name": "cis_Term",
+      "confidence": "source-family/API identity; native TU filename uncertain"
     },
     "0xdf60": {
       "tu": "ClientMgr.cpp",
@@ -3759,7 +3764,9 @@
     },
     "0x370e0": {
       "name": "model_SeekToSection",
-      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Call from model_InternalLoad; model helper identity from sibling-symbol evidence. 167 B target; candidate remains unproven."
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Call from model_InternalLoad; model helper identity from sibling-symbol evidence. 167 B target; candidate remains unproven. | recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group2 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/model_construct.cpp; native filename remains a hypothesis",
+      "tu": "model_construct.cpp",
+      "confidence": "medium Shogo helper identity; native TU split uncertain"
     },
     "0x38950": {
       "name": "model_AddToStringList",
@@ -4167,6 +4174,108 @@
     "0x2fda0": {
       "tu": "interface_helpers.cpp",
       "evidence": "engine-newtu: AVP2/Jupiter cis_RectIntersection precedes cis_ClipRectsScaled. Jupiter body privately EXACT at 0x2fda0 but loses protected NonScaled; excluded. Canonical rect body UNPROVEN, not a strict gain."
+    },
+    "0x2dd20": {
+      "name": "input_AddAction",
+      "tu": "input.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/units/input_win/input.cpp; native filename remains a hypothesis",
+      "confidence": "source-family/API identity; native TU filename uncertain"
+    },
+    "0x2dd90": {
+      "name": "input_FindAction",
+      "tu": "input.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/units/input_win/input.cpp; native filename remains a hypothesis",
+      "confidence": "source-family/API identity; native TU filename uncertain"
+    },
+    "0x2ce50": {
+      "name": "input_FindDeviceByName",
+      "tu": "input.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/units/input_win/input.cpp; native filename remains a hypothesis",
+      "confidence": "source-family/API identity; native TU filename uncertain"
+    },
+    "0x2cee0": {
+      "name": "input_FindDeviceByType",
+      "tu": "input.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/units/input_win/input.cpp; native filename remains a hypothesis",
+      "confidence": "source-family/API identity; native TU filename uncertain"
+    },
+    "0x31f30": {
+      "name": "internal_EqualZero",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x31fa0": {
+      "name": "internal_Greater",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x32010": {
+      "name": "internal_GreaterOrEqual",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x32080": {
+      "name": "internal_Less",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x320f0": {
+      "name": "internal_LessOrEqual",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x31ec0": {
+      "name": "internal_NotZero",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x31d10": {
+      "name": "lasm_CopyLVar",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x23a30": {
+      "name": "fts_FlushAddedFiles",
+      "tu": "ftserv.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group2 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/ftserv.cpp; native filename remains a hypothesis",
+      "confidence": "source-family/API identity; native TU filename uncertain"
+    },
+    "0x65010": {
+      "name": "TCPQuery::TCPQuery",
+      "tu": "tcpdriver.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group2 all-eight gate strict in ordinary source owner recon/engine/DE/NewNet/tcpdriver.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x65050": {
+      "name": "tcp_SetupLocalSockaddr",
+      "tu": "tcpdriver.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group2 all-eight gate strict in ordinary source owner recon/engine/DE/NewNet/tcpdriver.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x44450": {
+      "name": "GetAttachmentObject callback (OURS identity hypothesis)",
+      "tu": "render.cpp",
+      "confidence": "medium callback slot identity; native helper name unresolved",
+      "evidence": "recon/experiments/engine-newtu2-render.jsonl: 2121-byte target is installed by r_InitRenderStruct at 0x44e50 into LT1 RenderStruct callback slot0; AVP2 short r_ProcessAttachment transplant rejected. Interpolated s_client TU attribution is unsupported."
+    },
+    "0x31a90": {
+      "name": "lasm_OURSCallBytecodeFunction",
+      "tu": "lasm.cpp",
+      "confidence": "low native-name confidence; strict source body/bindings verified",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group3 all-eight ordinary-TU gate EXACT_MATCH; advances code cursor and invokes existing RunFunction target; invented descriptive name."
+    },
+    "0x65670": {
+      "name": "TCPDriver::GetQueryResults",
+      "tu": "tcpdriver.cpp",
+      "confidence": "high Shogo method identity; native subclass layout/name still OURS",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): final query ordinary-TU all-eight gate EXACT_MATCH, correct copied-address port; object334 B Server/400 B Client (native inventory extent397 B Client unchanged)."
     }
   },
   "Server.dll": {
@@ -5657,6 +5766,82 @@
     },
     "0x8532": {
       "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?quat_ConvertToMatrix@@YAXPAMQAY03M@Z /277 B from recon/engine/DE/Shared/geomroutines_includes.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses. Owning ordinary object proof is a header/COMDAT copy or previously covered RVA; this does not reattribute the original native TU or add distinct-RVA coverage."
+    },
+    "0x11bdb": {
+      "name": "internal_EqualZero",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x11c39": {
+      "name": "internal_Greater",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x11c97": {
+      "name": "internal_GreaterOrEqual",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x11cf5": {
+      "name": "internal_Less",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x11d53": {
+      "name": "internal_LessOrEqual",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x11b7d": {
+      "name": "internal_NotZero",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x119f1": {
+      "name": "lasm_CopyLVar",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group1 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/lasm.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x14543": {
+      "name": "model_SeekToSection",
+      "tu": "model_construct.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group2 all-eight gate strict in ordinary source owner recon/engine/DE/Shared/model_construct.cpp; native filename remains a hypothesis",
+      "confidence": "medium Shogo helper identity; native TU split uncertain"
+    },
+    "0x29f63": {
+      "name": "TCPQuery::TCPQuery",
+      "tu": "tcpdriver.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group2 all-eight gate strict in ordinary source owner recon/engine/DE/NewNet/tcpdriver.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x29f9f": {
+      "name": "tcp_SetupLocalSockaddr",
+      "tu": "tcpdriver.cpp",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group2 all-eight gate strict in ordinary source owner recon/engine/DE/NewNet/tcpdriver.cpp; native filename remains a hypothesis",
+      "confidence": "low native-name confidence; strict source identity verified"
+    },
+    "0x11830": {
+      "name": "lasm_OURSCallBytecodeFunction",
+      "tu": "lasm.cpp",
+      "confidence": "low native-name confidence; strict source body/bindings verified",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): group3 all-eight ordinary-TU gate EXACT_MATCH; advances code cursor and invokes existing RunFunction target; invented descriptive name."
+    },
+    "0x2a481": {
+      "name": "TCPDriver::GetQueryResults",
+      "tu": "tcpdriver.cpp",
+      "confidence": "high Shogo method identity; native subclass layout/name still OURS",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2 (2026-10-07): final query ordinary-TU all-eight gate EXACT_MATCH, correct copied-address port; object334 B Server/400 B Client (native inventory extent397 B Client unchanged)."
+    },
+    "0x8f2e": {
+      "name": "NetSession::Clear",
+      "evidence": "recon/engine/LOG.md engine-newtu wave 2: TCP header/TU copy of existing NetSession::Clear is strict40 B; not a new native function discovery, original native attribution preserved."
     }
   },
   "soft.ren": {

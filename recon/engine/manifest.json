@@ -3406,10 +3406,15 @@
      "?cis_SetSurfaceUserData@@YAXPAUHSURFACE_t@@PAX@Z": "0xbf40",
      "?cis_GetSurfaceDims@@YAXPAUHSURFACE_t@@PAK1@Z": "0xbf50",
      "?cis_DrawSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDRect_t@@HH@Z": "0xc940",
-     "?cis_WarpSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@H@Z": "0xcf10"
+     "?cis_WarpSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@H@Z": "0xcf10",
+     "?cis_ScaleSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1@Z": "0xca70",
+     "?cis_ScaleSurfaceToSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1KK@Z": "0xcea0",
+     "?cis_TransformSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDFloatPt_t@@HHMMM@Z": "0xd360",
+     "?cis_GetEngineHook@@YAKPADPAPAX@Z": "0xda50",
+     "?cis_Term@@YAXXZ": "0xdab0"
     }
    },
-   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.2; integrated 2026-10-06): base AVP2 src/client/sys/win/winclientde_impl.cpp; LT1 prologue (32-entry 5->8 bit colour table), no CreateSurfaceFromString/alpha slots, CisSurface 0x28 bytes. Globals defined in the TU: g_ColorScale5To8 0x8f700, g_SurfaceBank 0x8f790, g_ScreenSurface 0x8f7b0, g_MaskLookup 0x8f7d8. struct_bank.h from recon/libs/misc/game.",
+   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.2; integrated 2026-10-06): base AVP2 src/client/sys/win/winclientde_impl.cpp; LT1 prologue (32-entry 5->8 bit colour table), no CreateSurfaceFromString/alpha slots, CisSurface 0x28 bytes. Globals defined in the TU: g_ColorScale5To8 0x8f700, g_SurfaceBank 0x8f790, g_ScreenSurface 0x8f7b0, g_MaskLookup 0x8f7d8. struct_bank.h from recon/libs/misc/game. Wave2 five scale/solid-scale/transform/hook/term entrypoints strict; hook uses resource-only OURS manager view corroborated at +0x124. Color/pixel/warp exploratory bodies excluded, old twelve strict peers preserved.",
    "include_dirs": [
     "recon/engine/include/clientde_impl_sys",
     "recon/engine/DE/Shared",
@@ -5206,7 +5211,11 @@
      "?EndQuery@TCPDriver@@UAEKXZ": "0x2a5ec",
      "?_DeleteAndDestroyArray@?$CMoArray@VTCPQuery@@VDefaultCache@@@@AAEXXZ": "0x2b77b",
      "?GetSessionList@TCPDriver@@UAEKAAPAVNetSession@@PAD@Z": "0x2a60f",
-     "?SetSessionName@TCPDriver@@UAEKPBD@Z": "0x2a693"
+     "?SetSessionName@TCPDriver@@UAEKPBD@Z": "0x2a693",
+     "?tcp_SetupLocalSockaddr@@YAHPAUsockaddr_in@@G@Z": "0x29f9f",
+     "?GetQueryResults@TCPDriver@@UAEKAAPAVNetSession@@@Z": "0x2a481",
+     "??0TCPQuery@@QAE@XZ": "0x29f63",
+     "?Clear@NetSession@@QAEXXZ": "0x8f2e"
     },
     "Client.exe": {
      "?SendTo@TCPDriver@@QAEHHPAXKPAUsockaddr_in@@@Z": "0x64b60",
@@ -5215,10 +5224,13 @@
      "?EndQuery@TCPDriver@@UAEKXZ": "0x65800",
      "??1TCPQuery@@QAE@XZ": "0x65850",
      "?GetSessionList@TCPDriver@@UAEKAAPAVNetSession@@PAD@Z": "0x65870",
-     "?SetSessionName@TCPDriver@@UAEKPBD@Z": "0x65920"
+     "?SetSessionName@TCPDriver@@UAEKPBD@Z": "0x65920",
+     "??0TCPQuery@@QAE@XZ": "0x65010",
+     "?tcp_SetupLocalSockaddr@@YAHPAUsockaddr_in@@G@Z": "0x65050",
+     "?GetQueryResults@TCPDriver@@UAEKAAPAVNetSession@@@Z": "0x65670"
     }
    },
-   "notes": "Partial own-text TCP driver reconstruction. EndQuery exact in both images; Client TCPQuery destructor and Server CMoArray delete-and-destroy helper also exact. Keep layout scope explicit: measured array at TCPDriver +0x50, query socket +0x5c, query record stride 0xA4, sockaddr +0x88, optional name +0x98; other field meanings unknown. Candidate also reconstructs GetSessionName (prior verified tranche) and related methods. Residues: Server TCPQuery destructor, deleting destructor both images and SetSize body unproven.",
+   "notes": "Partial own-text TCP driver reconstruction. EndQuery exact in both images; Client TCPQuery destructor and Server CMoArray delete-and-destroy helper also exact. Keep layout scope explicit: measured array at TCPDriver +0x50, query socket +0x5c, query record stride 0xA4, sockaddr +0x88, optional name +0x98; other field meanings unknown. Candidate also reconstructs GetSessionName (prior verified tranche) and related methods. Residues: Server TCPQuery destructor, deleting destructor both images unproven. GetQueryResults target field layout and constructor flow are exact-verified; Clear mapping is explicitly recorded at Server 0x8f2e. Wave2 all-eight gate for constructor/socket established Server SetSize and _AllocateTArray plus Client generated construction helper as strict in this real TU context. GetQueryResults allocates session records, copies the address/name, computes ping, supplies host/port and prepends linked results. Native TCPNetSession class identity remains OURS/uncertain; NetSession Clear gain is a header/TU copy. BindToPort zero-byte-difference trial excluded because relocation bindings are non-bijective.",
    "include_dirs": [
     "recon/engine/DE/Shared",
     "recon/engine/DE/win",
@@ -5318,7 +5330,8 @@
      "?model_ReleaseNodeTreeStorage@@YAXPAUModelNodeStorageView@@@Z": "0x147c4",
      "?model_ResizeAnimArrayStorage@@YAXPAUModelAnimArrayStorageView@@@Z": "0x14b26",
      "?model_FillNodePointerArray@@YAXPAUModelNodeArrayOwnerView@@PAUModelNodeStorageView@@PAK@Z": "0x14a3e",
-     "?model_BuildNodePointerArray@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z": "0x149f0"
+     "?model_BuildNodePointerArray@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z": "0x149f0",
+     "?model_SeekToSection@@YAHPAVDStream@@PAD@Z": "0x14543"
     },
     "Client.exe": {
      "?model_Construct@@YAPAXXZ": "0x37190",
@@ -5326,10 +5339,11 @@
      "?model_ReleaseNodeTreeStorage@@YAXPAUModelNodeStorageView@@@Z": "0x37400",
      "?model_ResizeAnimArrayStorage@@YAXPAUModelAnimArrayStorageView@@@Z": "0x37820",
      "?model_FillNodePointerArray@@YAXPAUModelNodeArrayOwnerView@@PAUModelNodeStorageView@@PAK@Z": "0x37700",
-     "?model_BuildNodePointerArray@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z": "0x376a0"
+     "?model_BuildNodePointerArray@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z": "0x376a0",
+     "?model_SeekToSection@@YAHPAVDStream@@PAD@Z": "0x370e0"
     }
    },
-   "notes": "Private wave-6 reconstruction. Symbols and field/type view names are OURS, not recovered attribution. Release helper recurses over measured child stride 0x34; array helper copies count, frees/reallocates count*0x40 storage and updates the measured allocation counter. Both exact in both modules under strict engverify. Includes OURS BuildNodePointerArray strict body; FillNodePointerArray remains an external declaration used by it, with RVA mapping retained for relocation verification, but no body is claimed for Fill.",
+   "notes": "Private wave-6 reconstruction. Symbols and field/type view names are OURS, not recovered attribution. Release helper recurses over measured child stride 0x34; array helper copies count, frees/reallocates count*0x40 storage and updates the measured allocation counter. Both exact in both modules under strict engverify. Includes OURS BuildNodePointerArray strict body; FillNodePointerArray remains an external declaration used by it, with RVA mapping retained for relocation verification, but no body is claimed for Fill. Wave2: FillNodePointerArray has a verified body from the earlier merged tranche. SeekToSection strict Server 0x14543/98 B and Client 0x370e0/176 B; Shogo helper identity medium confidence, owning file/native split unresolved. Sentinel scan back-evolved from pinned AVP2 FindSection; full Model layout not established.",
    "include_dirs": [
     "recon/engine/DE/Shared",
     "recon/engine/DE/win",
@@ -5397,7 +5411,15 @@
      "?lasm_Error@@YAKPAULAsmMgr_t@@PADZZ": "0x11af1",
      "?internal_Return@@YAXPAULAsmMgr_t@@@Z": "0x11f0b",
      "?lasm_Destroy@@YAXPAULAsmMgr_t@@@Z": "0x12a01",
-     "?lasm_Pop@@YAPAULVar_t@@XZ": "0x11b35"
+     "?lasm_Pop@@YAPAULVar_t@@XZ": "0x11b35",
+     "?internal_EqualZero@@YAXPAULAsmMgr_t@@@Z": "0x11bdb",
+     "?internal_NotZero@@YAXPAULAsmMgr_t@@@Z": "0x11b7d",
+     "?internal_LessOrEqual@@YAXPAULAsmMgr_t@@@Z": "0x11d53",
+     "?internal_Less@@YAXPAULAsmMgr_t@@@Z": "0x11cf5",
+     "?internal_GreaterOrEqual@@YAXPAULAsmMgr_t@@@Z": "0x11c97",
+     "?internal_Greater@@YAXPAULAsmMgr_t@@@Z": "0x11c39",
+     "?lasm_CopyLVar@@YAXPAULVar_t@@0@Z": "0x119f1",
+     "?lasm_OURSCallBytecodeFunction@@YAXXZ": "0x11830"
     },
     "Client.exe": {
      "?lasm_AddUserFunction2@@YAKPAULAsmMgr_t@@PADP6AX0@ZK@Z": "0x32660",
@@ -5415,10 +5437,18 @@
      "?lasm_Error@@YAKPAULAsmMgr_t@@PADZZ": "0x31e30",
      "?internal_Return@@YAXPAULAsmMgr_t@@@Z": "0x32310",
      "?lasm_Destroy@@YAXPAULAsmMgr_t@@@Z": "0x331a0",
-     "?lasm_Pop@@YAPAULVar_t@@XZ": "0x31e80"
+     "?lasm_Pop@@YAPAULVar_t@@XZ": "0x31e80",
+     "?internal_EqualZero@@YAXPAULAsmMgr_t@@@Z": "0x31f30",
+     "?internal_NotZero@@YAXPAULAsmMgr_t@@@Z": "0x31ec0",
+     "?internal_LessOrEqual@@YAXPAULAsmMgr_t@@@Z": "0x320f0",
+     "?internal_Less@@YAXPAULAsmMgr_t@@@Z": "0x32080",
+     "?internal_GreaterOrEqual@@YAXPAULAsmMgr_t@@@Z": "0x32010",
+     "?internal_Greater@@YAXPAULAsmMgr_t@@@Z": "0x31fa0",
+     "?lasm_CopyLVar@@YAXPAULVar_t@@0@Z": "0x31d10",
+     "?lasm_OURSCallBytecodeFunction@@YAXXZ": "0x31a90"
     }
    },
-   "notes": "Binary-guided partial LASM TU. Error/Return/Destroy/Pop and immediate-float helper strict in both images; Pow strict in Client only. Names have sibling confidence high (Pow), medium (Error/Return/Destroy), low (Pop); layouts and backing extents remain OURS/uncertain.",
+   "notes": "Binary-guided partial LASM TU. Error/Return/Destroy/Pop and immediate-float helper strict in both images; Pow strict in Client only. Names have sibling confidence high (Pow), medium (Error/Return/Destroy), low (Pop); layouts and backing extents remain OURS/uncertain. Wave2 six condition callbacks and copied-var strict both images; call-bytecode helper strict Server 0x11830/22 B and Client 0x31a90/32 B, descriptive OURS name low confidence. RunFunction and remaining opcode bodies remain private and unproven.",
    "include_dirs": [
     "recon/engine/DE/Shared",
     "recon/engine/DE/win",
@@ -5519,13 +5549,17 @@
      "?input_FreeDeviceObjects@@YAXPAUDeviceObject@@@Z": "0x2fbf0",
      "?input_ShowInputDevices@@YAHXZ": "0x2fd60",
      "?input_EndDeviceTrack@@YAHXZ": "0x2f810",
-     "?input_SetupDeviceFormats@@YAHPAUDeviceDef@@@Z": "0x2d9b0"
+     "?input_SetupDeviceFormats@@YAHPAUDeviceDef@@@Z": "0x2d9b0",
+     "?input_FindDeviceByType@@YAPAUDeviceDef@@K@Z": "0x2cee0",
+     "?input_FindDeviceByName@@YAPAUDeviceDef@@PBD@Z": "0x2ce50",
+     "?input_FindAction@@YAPAUActionDef@@PBD@Z": "0x2dd90",
+     "?input_AddAction@@YAXPAUInputMgr@@PBDH@Z": "0x2dd20"
     }
    },
    "not_linked": {
     "Client.exe": []
    },
-   "notes": "Client-only partial input TU: initialization, listing callbacks, buffer flush and device-tail helpers. DeviceDef offsets and one global head are measured views; native field/name spellings and remaining enumeration/read/binding paths remain hypotheses. DeviceEnumCallback and input_SetupDeviceFormats are declaration-only dependencies."
+   "notes": "Client-only partial input TU. Existing strict rows are retained. Added whole-source candidate bodies for input_FindDeviceByType (0x2cee0), input_FindDeviceByName (0x2ce50), input_FindAction (0x2dd90), and input_AddAction (0x2dd20); each is EXACT_MATCH in private Client.exe verification. AVP2/Jupiter family names are ancestry hypotheses. The ActionDef view uses observed offsets and is binary-guided; generated static initializer COMDATs remain unproven and have no strict claims. DeviceDef remains a measured partial view; larger read, track, binding and format paths remain unresolved."
   },
   {
    "source": "recon/engine/units/engine_avp2/interface_helpers.cpp",
@@ -5614,7 +5648,8 @@
      "?fts_Term@@YAXPAUFTServ_t@@@Z": "0x237e0",
      "?fts_Update@@YAXPAUFTServ_t@@M@Z": "0x23d90"
     }
-   }
+   },
+   "notes": " Wave2 Client FlushAddedFiles strict at 0x23a30/272 B; Server Flush remains unproven. Original Init retained; unsupported duplicate-store experiment excluded. MaybeSendDataBlock near-match remains private, unproven both images."
   },
   {
    "source": "recon/engine/units/engine_avp2/effects.cpp",

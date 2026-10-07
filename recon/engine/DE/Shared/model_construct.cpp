@@ -1,12 +1,16 @@
-// Evidence: read-only B2.1 model bodies and measured offsets. Seed: none; licence n/a.
+// Evidence: read-only B2.1 model bodies, Shogo symbols and measured offsets.
+// Section-scan ancestry: AVP2-Reconstructed src/model/model_load.cpp (pinned in provenance.json).
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // BINARY_GUIDED from read-only Blood II 2.1 binaries; Server.dll RVA 0x145a5 strict,
 // Client.exe RVA 0x37190 is also strict; both images verified by engverify in wave 6.
-// Original TU: model*.cpp; exact filename uncertain. Seed: none.
+// Original TU: model*.cpp; exact filename uncertain. Storage helpers have no source seed.
 // Shogo Linux sibling symbol calls the Server function Model::Model() (medium confidence).
 // OURS: function, struct, field names and field types below are descriptive guesses where noted;
 // only byte offsets, stored values, allocation size and calls are directly observed.
 #include <string.h>
+#include "bdefs.h"
+#include "dstream.h"
+#include "server_de.h"
 extern void *dalloc(unsigned long);
 extern char g_EmptyString[];
 // OURS: storage view used to express observed offsets, not a recovered class declaration.
@@ -179,4 +183,23 @@ void model_BuildNodePointerArray(ModelNodeArrayCountView *pCountOwner, ModelNode
     pCountOwner->ours_allocation14 += size;
     index = 0;
     model_FillNodePointerArray(pOwner, &pOwner->ours_root_node40, &index);
+}
+
+// OURS: Shogo model_SeekToSection identity is medium confidence. The scan
+// shape is back-evolved from AVP2 FindSection and the released DStream API.
+int model_SeekToSection(DStream *stream, char *sectionName)
+{
+    char name[256];
+    unsigned long nextSection;
+    stream->SeekTo(0);
+    for (;;) {
+        stream->ReadString(name, sizeof(name));
+        *stream >> nextSection;
+        if (strcmp(sectionName, name) == 0)
+            return 1;
+        if (nextSection == 0xffffffffUL)
+            break;
+        stream->SeekTo(nextSection);
+    }
+    return 0;
 }

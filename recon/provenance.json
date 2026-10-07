@@ -95,6 +95,13 @@
       "Client.exe"
      ]
     }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu",
+     "note": "Wave2: five LT1 scale/transform/hook/term entrypoints added from existing pinned AVP2 ancestry. Resource-only CClientMgr view at +0x124 corroborated by existing strict clientmgr/impl code; invented view names marked OURS. Color/pixel/warp trials excluded; no new private ABI header published."
+    }
    ]
   },
   "recon/engine/units/client_filemgr/client_filemgr.cpp": {
@@ -2052,7 +2059,14 @@
      "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
      "base_path": "src/kernel/sys/win/input.cpp",
      "base_sha256": "fc54b3006d25ad73669b0f9d98ef6260bb1cec46f2a71ef1919941623ab58e15",
-     "scope": "ListDevices and enumeration callbacks; native helper names/scopes remain hypotheses"
+     "scope": "ListDevices and enumeration callbacks; native helper names/scopes remain hypotheses; wave2 lookup/action algorithm and types, with measured LT1 layout corrections"
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu",
+     "note": "Wave2: device/name/action lookup and action insertion source back-evolved from pinned Jupiter and AVP2 input lineage. DeviceDef and ActionDef remain partial measured views. Larger ReadInput candidate rejected for broad differences and four peer losses."
     }
    ]
   },
@@ -4998,6 +5012,28 @@
       "Client.exe"
      ]
     }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu",
+     "note": "Wave2: TCPQuery constructor and tcp_SetupLocalSockaddr are binary-guided own text, strictly verified in both images. Native names/type layout remain hypotheses; socket algorithm has analogous Jupiter UDP support but no donor source copied. Query results exploratory body excluded; Server SetSize and allocation template strict gains arise in real TU context."
+    },
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu",
+     "note": "Final QueryResults ordinary full-TU body strict Server334 B and Client400 B, Shogo method identity high confidence; session subclass name/type view OURS. Supporting Jupiter UDP file hash pinned, no verbatim donor text. Clear header-copy gain recorded without claiming new native coverage. BindToPort CODEGEN_EQUIVALENT trial excluded for relocation binding failure."
+    }
+   ],
+   "supporting_sources": [
+    {
+     "origin": "Jupiter",
+     "base_repo": "assets/external/jupiter_jsj2008",
+     "base_commit": null,
+     "base_path": "runtime/kernel/net/src/sys/win/udpdriver.cpp",
+     "base_sha256": "8b2a1be9896db619605f67832e62a7643c1546bded10963f7ed7b87adb0ffca3",
+     "scope": "Later-generation CUDPSession result allocation/flow evidence only; no donor text copied verbatim. QueryResults body is own binary-guided text, native subclass identity uncertain."
+    }
    ]
   },
   "recon/engine/DE/Common/World/visit_pvs.cpp": {
@@ -5015,8 +5051,8 @@
    ]
   },
   "recon/engine/DE/Shared/model_construct.cpp": {
-   "origin": "binary-guided own",
-   "evidence": "Existing source header; preserved unchanged",
+   "origin": "binary-guided own; AVP2-Reconstructed structural ancestry for section scan",
+   "evidence": "Original storage helpers are binary-guided own; appended section scan independently adapted from AVP2 FindSection structure and Shogo symbols. InternalLoad +0x30 radius observation and constructor +0xb4 view are conflicting function-local hypotheses, not a verified global Model declaration.",
    "proofs": [
     {
      "manifest": "recon/engine/manifest.json",
@@ -5026,7 +5062,18 @@
       "Client.exe"
      ]
     }
-   ]
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu",
+     "note": "Wave2: model_SeekToSection added in existing complete partial TU context, strict in both images. Shogo helper identity medium confidence; native TU split remains unknown. Scan shape back-evolved from AVP2 FindSection and released DStream API. Existing storage views are partial and do not establish full model-load layout."
+    }
+   ],
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/model/model_load.cpp",
+   "base_sha256": "64ed279dcec34c2786f7c4b1e0915e51111b15421b0ffa34dc89e0ec8d3e4174"
   },
   "recon/engine/DE/Shared/lasm.cpp": {
    "origin": "binary-guided own",
@@ -5039,6 +5086,18 @@
       "Server.dll",
       "Client.exe"
      ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu",
+     "note": "Wave2: six label-conditioned callbacks and lasm_CopyLVar added strictly in both images. Callback names and active-frame/type views are OURS/low confidence; no source seed text copied."
+    },
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu",
+     "note": "Final wave2 bytecode-call helper strict Server22 B, Client32 B; OURS low-confidence native name, cursor and RunFunction callee bindings verified. Larger dispatch body/opcodes excluded."
     }
    ]
   },
@@ -20569,7 +20628,14 @@
      ]
     }
    ],
-   "notes": "Source function names/layouts and native TU path remain hypotheses; packet/send/control bodies still UNPROVEN. Source helper names added during reconstruction are OURS."
+   "notes": "Source function names/layouts and native TU path remain hypotheses; packet/send/control bodies still UNPROVEN. Source helper names added during reconstruction are OURS.",
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu",
+     "note": "Wave2: Client Flush now strict with file-description length computed before capacity. Original Init/Stop retained. Apparent Init match using unsupported duplicate flag store rejected; larger send path remains private and UNPROVEN."
+    }
+   ]
   },
   "recon/engine/DE/Shared/geomroutines_includes.cpp": {
    "origin": "AVP2-Reconstructed; LT1 adaptation",
