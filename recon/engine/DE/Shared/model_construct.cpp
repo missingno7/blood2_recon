@@ -203,3 +203,133 @@ int model_SeekToSection(DStream *stream, char *sectionName)
     }
     return 0;
 }
+
+// OURS: binary-guided animation-node table hypotheses (Blood II target bytes take precedence).
+// Seed algorithm: AVP2-Reconstructed src/model/model.cpp, commit 589e337b99e89de37529e1d7cc41999ea90f3528.
+// Target observations: Anim node child array +0x30/count +0x34, child stride 0x34;
+// associated node pointer +0, measured flag word +0x2e; animation table +0x14;
+// Model node count +0x8c and allocation counter +0x14. These are function-local offset views,
+// not a unified Model layout; the constructor's +0xb4 observation remains separate.
+struct ModelAnimNodeView {
+    void *ours_model_node00;
+    char ours_pad04[0x2c];
+    ModelAnimNodeView *ours_children30;
+    unsigned long ours_child_count34;
+};
+struct ModelAnimNodeTableView {
+    char ours_pad00[0x14];
+    ModelAnimNodeView **ours_table14;
+};
+struct ModelAnimNodeOwnerView {
+    char ours_pad00[0x14];
+    unsigned long ours_allocation14;
+    char ours_pad18[0x74];
+    unsigned long ours_model_node_count8c;
+};
+struct ModelAnimModelNodeFlagsView {
+    char ours_pad00[0x2e];
+    unsigned char ours_flags2e;
+    char ours_pad2f[5];
+    unsigned long ours_child_count34;
+};
+void model_FillAnimNodeTable(void *animation, ModelAnimNodeView *node, unsigned long *index)
+{
+    unsigned long i;
+    ModelAnimModelNodeFlagsView *modelNode = (ModelAnimModelNodeFlagsView *)node->ours_model_node00;
+    if (modelNode->ours_flags2e & 4) {
+        ((ModelAnimNodeTableView *)animation)->ours_table14[*index] = node;
+        ++*index;
+    }
+    i = 0;
+    if (i < modelNode->ours_child_count34) {
+        do {
+            model_FillAnimNodeTable(animation,
+                (ModelAnimNodeView *)((char *)node->ours_children30 + i * 0x34), index);
+            ++i;
+        } while (i < modelNode->ours_child_count34);
+    }
+}
+void model_BuildAnimNodeTable(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation)
+{
+    unsigned long size;
+    unsigned long index;
+    if (animation->ours_table14) {
+        dfree(animation->ours_table14);
+        animation->ours_table14 = 0;
+    }
+    size = model->ours_model_node_count8c << 2;
+    animation->ours_table14 = (ModelAnimNodeView **)dalloc(size);
+    model->ours_allocation14 += size;
+    index = 0;
+    model_FillAnimNodeTable(animation, (ModelAnimNodeView *)((char *)animation + 0x40), &index);
+}
+
+// OURS: second private wave-3 model-node closure hypothesis, measured from Blood II target code.
+// Node view: flags +0x2e, children +0x30, count +0x34, child stride +0x38.
+// Owner view: root +0x48, allocation counter +0x10, all-node table +0x80/count +0x84,
+// flagged-node table +0x88/count +0x8c. These are function-local observations, not a global class.
+struct ModelFlaggedNodeView {
+    char ours_pad00[0x2e];
+    unsigned char ours_flags2e;
+    char ours_pad2f;
+    ModelFlaggedNodeView *ours_children30;
+    unsigned long ours_child_count34;
+};
+struct ModelFlaggedNodeOwnerView {
+    char ours_pad00[0x10];
+    unsigned long ours_allocation10;
+    char ours_pad14[0x34];
+    ModelFlaggedNodeView ours_root48;
+    void *ours_all_nodes80;
+    unsigned long ours_all_node_count84;
+    void *ours_flagged_nodes88;
+    unsigned long ours_flagged_count8c;
+};
+unsigned long model_CountFlaggedNodes(ModelFlaggedNodeView *node, unsigned long flagsOnly)
+{
+    unsigned long count;
+    unsigned long i;
+    if (!flagsOnly) count = 1;
+    else if (node->ours_flags2e & 4) count = 1;
+    else count = 0;
+    i = 0;
+    if (i < node->ours_child_count34) {
+        do {
+            count += model_CountFlaggedNodes(
+                (ModelFlaggedNodeView *)((char *)node->ours_children30 + i * 0x38), flagsOnly);
+            ++i;
+        } while (i < node->ours_child_count34);
+    }
+    return count;
+}
+void model_FillFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner, ModelFlaggedNodeView *node, unsigned long *index)
+{
+    unsigned long i;
+    if (node->ours_flags2e & 4) {
+        ((void **)owner->ours_flagged_nodes88)[*index] = node;
+        ++*index;
+    }
+    i = 0;
+    if (i < node->ours_child_count34) {
+        do {
+            model_FillFlaggedNodeArray(owner,
+                (ModelFlaggedNodeView *)((char *)node->ours_children30 + i * 0x38), index);
+            ++i;
+        } while (i < node->ours_child_count34);
+    }
+}
+void model_BuildFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner)
+{
+    unsigned long size;
+    unsigned long index;
+    if (owner->ours_flagged_nodes88) {
+        dfree(owner->ours_flagged_nodes88);
+        owner->ours_flagged_nodes88 = 0;
+    }
+    owner->ours_flagged_count8c = model_CountFlaggedNodes(&owner->ours_root48, 1);
+    size = owner->ours_all_node_count84 << 2;
+    owner->ours_flagged_nodes88 = dalloc(size);
+    owner->ours_allocation10 += size;
+    index = 0;
+    model_FillFlaggedNodeArray(owner, &owner->ours_root48, &index);
+}

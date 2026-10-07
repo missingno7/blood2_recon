@@ -18,7 +18,7 @@ class TCPQuery
 {
 public:
     TCPQuery();
-    ~TCPQuery();
+    ~TCPQuery() { if (m_pName) delete m_pName; }
     unsigned char m_opaque_00_7f[0x80];
     DDWORD m_opaque_80;
     float m_opaque_84;
@@ -55,12 +55,6 @@ TCPQuery::TCPQuery()
     m_opaque_84 = 0.0f;
 }
 
-TCPQuery::~TCPQuery()
-{
-    if (m_pName)
-        delete m_pName;
-}
-
 class TCPDriver : public CBaseDriver
 {
 public:
@@ -69,11 +63,14 @@ public:
     DRESULT SetSessionName(const char *pName);
     DRESULT GetSessionList(NetSession *&pListHead, char *pInfo);
     DRESULT GetQueryResults(NetSession *&pListHead);
+    DRESULT StartQuery(char *pInfo);
     DRESULT EndQuery();
 
     CMoArray<TCPQuery> m_queries; // OURS layout hypothesis, array observed at +0x50
     SOCKET m_querySocket;          // +0x5c by target accesses
-    unsigned char m_opaque_60_8f[0x30];
+    float m_lastQuerySendTime; // target writes at +0x60
+    sockaddr_in m_queryAddress; // target uses +0x64
+    unsigned char m_opaque_74_8f[0x1c];
     char *m_pSessionName;          // +0x90 observed
 };
 
@@ -204,6 +201,56 @@ DRESULT TCPDriver::GetQueryResults(NetSession *&pListHead)
                 pListHead = pSession;
             }
         }
+    }
+    return 0;
+}
+
+
+// OURS: StartQuery body inferred from retail Server.dll/Client.exe disassembly.
+// Jupiter udpdriver.cpp and its helper names are later-generation supporting evidence only.
+extern SOCKET udp_BindToPort(TCPDriver *pDriver, sockaddr_in *pAddress, sockaddr_in *pFinalAddress);
+extern int udp_BuildSockaddrFromString(const char *text, sockaddr_in *address);
+DRESULT TCPDriver::StartQuery(char *pInfo)
+{
+    TCPQuery query;
+    ConParse parse;
+    int trueValue;
+    unsigned short port;
+    char *pTest;
+
+    EndQuery();
+    if (!tcp_SetupLocalSockaddr(&m_queryAddress, 0) ||
+        !(m_querySocket = udp_BindToPort(this, &m_queryAddress, &m_queryAddress)))
+        RETURN_ERROR_PARAM(2, TCPDriver::StartQuery, LT_ERROR, "Can't bind to port");
+    {
+        parse.Init(pInfo);
+        while (parse.Parse())
+        {
+            if (parse.m_nArgs > 0)
+            {
+                memset(&query, 0, sizeof(query));
+                if (parse.m_Args[0][0] == '*')
+                {
+                    pTest = strchr(parse.m_Args[0], ':');
+                    if (pTest)
+                        port = (unsigned short)atoi(pTest + 1);
+                    else
+                        port = 0x6cf0;
+                    query.address.sin_family = AF_INET;
+                    query.address.sin_port = htons(port);
+                    query.address.sin_addr.s_addr = 0xffffffff;
+                    query.m_opaque_80 = 0xff;
+                }
+                else if (!udp_BuildSockaddrFromString(parse.m_Args[0], &query.address))
+                    continue;
+                query.m_opaque_84 = time_GetTime();
+                m_queries.Append(query);
+            }
+        }
+        trueValue = 1;
+        setsockopt(m_querySocket, SOL_SOCKET, SO_BROADCAST, (const char *)&trueValue, sizeof(trueValue));
+        m_lastQuerySendTime = time_GetTime() - 2.0f;
+        UpdateQuery();
     }
     return 0;
 }
