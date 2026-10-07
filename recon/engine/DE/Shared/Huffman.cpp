@@ -133,28 +133,24 @@ BOOL Huffman::Encode(void *pInput, DWORD inputLen, void *pOutput, DWORD &outputL
     pIn = (unsigned char*)pInput;
     pOut = (unsigned char*)pOutput;
 
+    curOutBit = 3;
     maxOutBits = outputLen << 3;
-    curOutBit = 3;      // The first 3 bits hold the number of unused bits in the last byte.
 
     nLeft = inputLen;
     while(nLeft)
     {
         nLeft--;
-
         pRep = &m_Reps[*pIn];
         if(curOutBit + pRep->m_nBits >= maxOutBits)
             return FALSE;
-
         for(i=0; i < pRep->m_nBits; i++)
         {
             pOut[curOutBit >> 3] = (((pRep->m_Bits[i >> 3] >> (i & 7)) & 1) << (curOutBit & 7)) |
                 (pOut[curOutBit >> 3] & g_ClearMasks[curOutBit & 7]);
             curOutBit++;
         }
-
         pIn++;
     }
-
     pOut[0] &= 0xF8;
     outputLen = curOutBit >> 3;
     if(curOutBit & 7)
@@ -162,7 +158,6 @@ BOOL Huffman::Encode(void *pInput, DWORD inputLen, void *pOutput, DWORD &outputL
         pOut[0] |= 8 - (curOutBit & 7);
         outputLen++;
     }
-
     m_TotalIn += inputLen;
     m_TotalOut += (outputLen < inputLen) ? outputLen : inputLen;
     return TRUE;

@@ -24834,7 +24834,9 @@
 "text",
 [
 "    mag = 10000.0f / mag;\n",
-"    VEC_ADDSCALED(pQuery->m_To, pQuery->m_From, pQuery->m_Direction, mag);\n"
+"    pQuery->m_To.x = pQuery->m_From.x + pQuery->m_Direction.x * mag;\n",
+"    pQuery->m_To.y = pQuery->m_From.y + pQuery->m_Direction.y * mag;\n",
+"    pQuery->m_To.z = pQuery->m_From.z + pQuery->m_Direction.z * mag;\n"
 ]
 ],
 [
@@ -25402,6 +25404,7 @@
 "text",
 [
 "    PropEntry *pEntry;\n",
+"    float *pValue;\n",
 "\n",
 "    pEntry = _FindProp(pPropName);\n",
 "    if(pEntry && pEntry->m_Type == PT_REAL)\n"
@@ -25415,7 +25418,8 @@
 [
 "text",
 [
-"        *pRet = PROP_FLOAT(pEntry);\n"
+"        pValue = (float*)pEntry->m_String;\n",
+"        *pRet = *pValue;\n"
 ]
 ],
 [
@@ -25590,6 +25594,7 @@
 "text",
 [
 "    PropEntry *pEntry;\n",
+"    float x, y, z;\n",
 "\n",
 "    pEntry = _FindProp(pPropName);\n",
 "    if(pEntry && pEntry->m_Type == PT_ROTATION)\n"
@@ -25603,7 +25608,10 @@
 [
 "text",
 [
-"        ic_SetupEuler(pRet, PROP_VEC(pEntry).x, PROP_VEC(pEntry).y, PROP_VEC(pEntry).z);\n"
+"        x = PROP_VEC(pEntry).x;\n",
+"        y = PROP_VEC(pEntry).y;\n",
+"        z = PROP_VEC(pEntry).z;\n",
+"        ic_SetupEuler(pRet, x, y, z);\n"
 ]
 ],
 [
@@ -27499,6 +27507,12 @@
 "src/server/servermgr.cpp"
 ],
 [
+"text",
+[
+"    float duration;\n"
+]
+],
+[
 "copy",
 3538,
 3539
@@ -27523,7 +27537,8 @@
 [
 "text",
 [
-"        *fDuration = pSoundTrack->m_fDuration;\n"
+"        duration = pSoundTrack->m_fDuration;\n",
+"        *fDuration = duration;\n"
 ]
 ],
 [
@@ -32505,11 +32520,11 @@
 "\r\n",
 "static DRESULT OnFogLightPacket(CClientShell *pShell, CPacket *pPacket)\r\n",
 "{\r\n",
+"\tDDWORD x, y, z;\r\n",
+"\tDBYTE val, curVal;\r\n",
 "\tDVector pos, gridPos;\r\n",
 "\tfloat radius, dist, xDist, yDist, zDist;\r\n",
 "\tFogTable *pTable;\r\n",
-"\tDDWORD x, y, z;\r\n",
-"\tDBYTE val, curVal;\r\n",
 "\r\n",
 "\tpos.x = pPacket->ReadFloat();\r\n",
 "\tpos.y = pPacket->ReadFloat();\r\n",
@@ -32538,10 +32553,10 @@
 "\t\t\t\t{\r\n",
 "\t\t\t\t\tval = (DBYTE)(dist / radius * 255.0f);\r\n",
 "\t\t\t\t\tcurVal = w_GetFogTableVal(pTable, x, y, z);\r\n",
-"\t\t\t\t\tif(val < curVal)\r\n",
-"\t\t\t\t\t\tw_SetFogTableVal(pTable, x, y, z, curVal - val);\r\n",
-"\t\t\t\t\telse\r\n",
+"\t\t\t\t\tif(val >= curVal)\r\n",
 "\t\t\t\t\t\tw_SetFogTableVal(pTable, x, y, z, 0);\r\n",
+"\t\t\t\t\telse\r\n",
+"\t\t\t\t\t\tw_SetFogTableVal(pTable, x, y, z, curVal - val);\r\n",
 "\t\t\t\t}\r\n",
 "\t\t\t}\r\n",
 "\t\t}\r\n",
