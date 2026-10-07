@@ -21,3 +21,10 @@ void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
     pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
     pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
 }
+
+// OURS: provisional name for the no-divide camera transform. Strict B2 D3D 0x3b010
+// and soft 0x12aa0; SDK copies are unproven. The body uses released matrix_ops.h.
+void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
+{
+    MatVMul_InPlace((DMatrix *)((uint8 *)pParams+0x11c), &pVert->m_Vec);
+}

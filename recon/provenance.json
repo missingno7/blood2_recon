@@ -3720,7 +3720,8 @@
       "d3d.ren@sdk24.2a"
      ]
     }
-   ]
+   ],
+   "phase10_note": "Binary-guided ordinary flat-poly draw algorithm (UNPROVEN); existing renderer_jupiter/polyclip.h and released matrix_ops.h seeded bodies. Flat queue flush strict B2 0x19260 / SDK 0x18b60, 80 B each. Corrected flat/gouraud queue bindings using flush oracle. New labels/provisional layouts OURS."
   },
   "recon/renderer/d3d/d3d_init.cpp": {
    "origin": "AVP2-Reconstructed",
@@ -3916,6 +3917,14 @@
     {
      "manifest": "recon/renderer/manifest.json",
      "tu": "recon/renderer/d3d/d3d_clip.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    },
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_draw.cpp",
      "modules": [
       "d3d.ren",
       "d3d.ren@sdk24.2a"
@@ -5244,7 +5253,7 @@
   },
   "recon/renderer/common/project_screen.cpp": {
    "origin": "binary-guided own",
-   "evidence": "Existing source header; preserved unchanged",
+   "evidence": "Binary-guided projection and camera transform, using existing Jupiter TLVertex and released matrix_ops.h; provisional own names and fields.",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -5256,7 +5265,8 @@
       "soft.ren@sdk24.2a"
      ]
     }
-   ]
+   ],
+   "phase10_note": "Binary-guided camera transform r_TransformFlatClipVertex (provisional OURS name), strict B2 D3D 0x3b010 and soft 0x12aa0; ordinary released matrix_ops.h MatVMul_InPlace body. SDK copies unproven."
   },
   "recon/renderer/common/world_visibility.cpp": {
    "origin": "binary-guided own",
