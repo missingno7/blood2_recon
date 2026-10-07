@@ -70,10 +70,10 @@
 52
 ],
 [
-"text",
-[
-"#define MUSIC_IMMEDIATE\t\t\t0\r\n"
-]
+"copy",
+41,
+42,
+"src/client/clientmgr.cpp"
 ],
 [
 "copy",
@@ -138,8 +138,18 @@
 "DRESULT\tci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects);\r\n",
 "DRESULT\tci_StartOptimized2D();\r\n",
 "DRESULT\tci_EndOptimized2D();\r\n",
-"DRESULT\tci_End3D();\r\n",
-"RMode*\tdsi_GetRenderModes();\r\n",
+"DRESULT\tci_End3D();\r\n"
+]
+],
+[
+"copy",
+72,
+73,
+"include/dsys_interface.h"
+],
+[
+"text",
+[
 "void\tdsi_RelinquishRenderModes(RMode *pModes);\r\n",
 "DRESULT\tdsi_SetRenderMode(RMode *pMode);\r\n",
 "DRESULT\tdsi_GetRenderMode(RMode *pMode);\r\n",
@@ -239,8 +249,18 @@
 "DRESULT\tci_IsVideoPlaying();\r\n",
 "HSTRING\tci_FormatString(int messageCode, ...);\r\n",
 "HSTRING\tci_CopyString(HSTRING hString);\r\n",
-"HSTRING\tci_CreateString(char *pString);\r\n",
-"void\tic_FreeString(HSTRING hString);\r\n",
+"HSTRING\tci_CreateString(char *pString);\r\n"
+]
+],
+[
+"copy",
+58,
+59,
+"include/impl_common.h"
+],
+[
+"text",
+[
 "DBOOL\tci_CompareStrings(HSTRING hString1, HSTRING hString2);\r\n",
 "DBOOL\tci_CompareStringsUpper(HSTRING hString1, HSTRING hString2);\r\n",
 "char*\tci_GetStringData(HSTRING hString);\r\n",
@@ -423,8 +443,18 @@
 "DRESULT\tic_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bHidden);\r\n",
 "DBOOL\tic_GetModelNodeTransform(HOBJECT hObj, char *pNodeName, DVector *pPos, DRotation *pRot);\r\n",
 "DDWORD\tci_GetModelAnimation(HLOCALOBJ hObj);\r\n",
-"void\tci_SetModelAnimation(HLOCALOBJ hObj, DDWORD iAnim);\r\n",
-"HMODELANIM\tic_GetAnimIndex(HOBJECT hObj, char *pAnimName);\r\n",
+"void\tci_SetModelAnimation(HLOCALOBJ hObj, DDWORD iAnim);\r\n"
+]
+],
+[
+"copy",
+56,
+57,
+"include/impl_common.h"
+],
+[
+"text",
+[
 "DRESULT\tci_ResetModelAnimation(HLOCALOBJ hObj);\r\n",
 "DDWORD\tci_GetModelPlaybackState(HLOCALOBJ hObj);\r\n",
 "DBOOL\tci_GetModelLooping(HLOCALOBJ hObj);\r\n",
@@ -544,8 +574,18 @@
 "extern DDWORD\tg_Ticks_MoveObject;\t\t// MoveObject.cpp (A)\r\n",
 "extern DDWORD\tg_nMoveObjectCalls;\t\t// MoveObject.cpp (A)\r\n",
 "extern DDWORD\tg_IntersectTicks;\t\t// (A) names, as ServerMgr.cpp\r\n",
-"extern DDWORD\tg_nIntersectCalls;\r\n",
-"extern float\tg_IntersectLineLen;\r\n",
+"extern DDWORD\tg_nIntersectCalls;\r\n"
+]
+],
+[
+"copy",
+13,
+14,
+"include/fullintersectline.h"
+],
+[
+"text",
+[
 "void\t\tcon_WhitePrintf(char *pMsg, ...);\t// Client.exe 0x16d00 (S)\r\n",
 "DDWORD\t\tcnt_NumTicksPerSecond();\t\t\t// Client.exe 0x17cb0 (J) name (counter.cpp: QueryPerformanceFrequency)\r\n",
 "\r\n",
@@ -681,11 +721,10 @@
 149
 ],
 [
-"text",
-[
-"\tcon_WhitePrintf(g_EmptyString);\r\n",
-"}\r\n"
-]
+"copy",
+396,
+398,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -752,9 +791,18 @@
 "\tD_WORD\t\tm_TextureFlags;\t\t// +0x54 [GetPolyTextureFlags]\r\n",
 "\tD_WORD\t\tm_Unk_56;\r\n",
 "\tD_WORD\t\tm_iFirstPoly;\t\t// +0x58 [ci_GetSurfaceBounds]\r\n",
-"};\r\n",
-"#define SURF_INVISIBLE\t\t(1<<2)\r\n",
-"\r\n",
+"};\r\n"
+]
+],
+[
+"copy",
+98,
+100,
+"include/de_world.h"
+],
+[
+"text",
+[
 "struct SPolyVertex\t\t\t\t\t// (A) name, 0x18 bytes\r\n",
 "{\r\n",
 "\tDVector\t\t*m_Vec;\t\t\t\t// +0x00\r\n",
@@ -2400,9 +2448,18 @@
 [
 "text",
 [
-"DRESULT LTClientDE::GetRotationVectors(DRotation *pRotation, DVector *pUp, DVector *pRight, DVector *pForward)\r\n",
-"{\r\n",
-"\tif(pRotation && pUp && pRight && pForward)\r\n",
+"DRESULT LTClientDE::GetRotationVectors(DRotation *pRotation, DVector *pUp, DVector *pRight, DVector *pForward)\r\n"
+]
+],
+[
+"copy",
+326,
+328,
+"src/shared/csbase.cpp"
+],
+[
+"text",
+[
 "\t\treturn m_pCommonLT->GetRotationVectors(*pRotation, *pUp, *pRight, *pForward);\r\n",
 "\r\n",
 "\tRETURN_ERROR(2, ClientDE::GetRotationVectors, DE_INVALIDPARAMS);\r\n",
@@ -4321,27 +4378,48 @@
 3272
 ],
 [
+"copy",
+1992,
+1995,
+"src/sound/soundmgr.cpp"
+],
+[
 "text",
 [
-"\tCProvider *pProvider, *p3DProviderList;\r\n",
-"\tSound3DProvider *pSound3DProvider;\r\n",
-"\r\n",
 "\tpSound3DProviderList = DNULL;\r\n",
-"\tif(GetSoundMgr()->Get3DProviderLists(p3DProviderList, bVerify) != LT_OK)\r\n",
-"\t\treturn LT_ERROR;\r\n",
-"\r\n",
-"\tpProvider = p3DProviderList;\r\n",
-"\twhile(pProvider)\r\n",
-"\t{\r\n",
-"\t\tpSound3DProvider = new Sound3DProvider;\r\n",
-"\t\tpSound3DProvider->m_pNextProvider = pSound3DProviderList;\r\n",
-"\t\tpSound3DProviderList = pSound3DProvider;\r\n",
-"\t\tstrncpy(pSound3DProvider->m_szProvider, pProvider->m_szProviderName, _MAX_PATH);\r\n",
-"\t\tpSound3DProvider->m_szProvider[_MAX_PATH] = 0;\r\n",
-"\t\tpSound3DProvider->m_dwCaps = pProvider->m_dwCaps;\r\n",
-"\t\tpSound3DProvider->m_dwProviderID = pProvider->m_dwProviderID;\r\n",
-"\t\tpProvider = pProvider->m_pNextProvider;\r\n"
+"\tif(GetSoundMgr()->Get3DProviderLists(p3DProviderList, bVerify) != LT_OK)\r\n"
 ]
+],
+[
+"copy",
+1997,
+2000,
+"src/sound/soundmgr.cpp"
+],
+[
+"text",
+[
+"\twhile(pProvider)\r\n"
+]
+],
+[
+"copy",
+2001,
+2005,
+"src/sound/soundmgr.cpp"
+],
+[
+"text",
+[
+"\t\tstrncpy(pSound3DProvider->m_szProvider, pProvider->m_szProviderName, _MAX_PATH);\r\n",
+"\t\tpSound3DProvider->m_szProvider[_MAX_PATH] = 0;\r\n"
+]
+],
+[
+"copy",
+2006,
+2009,
+"src/sound/soundmgr.cpp"
 ],
 [
 "copy",
@@ -4362,17 +4440,22 @@
 3278
 ],
 [
+"copy",
+1993,
+1995,
+"src/sound/soundmgr.cpp"
+],
+[
 "text",
 [
-"\tSound3DProvider *pSound3DProvider;\r\n",
-"\r\n",
-"\twhile(pSound3DProviderList)\r\n",
-"\t{\r\n",
-"\t\tpSound3DProvider = pSound3DProviderList->m_pNextProvider;\r\n",
-"\t\tdelete pSound3DProviderList;\r\n",
-"\t\tpSound3DProviderList = pSound3DProvider;\r\n",
-"\t}\r\n"
+"\twhile(pSound3DProviderList)\r\n"
 ]
+],
+[
+"copy",
+2023,
+2028,
+"src/sound/soundmgr.cpp"
 ],
 [
 "copy",
@@ -4511,10 +4594,10 @@
 3317
 ],
 [
-"text",
-[
-"\tFileRef playSoundFileRef;\r\n"
-]
+"copy",
+876,
+877,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -4534,17 +4617,14 @@
 3324
 ],
 [
+"copy",
+1881,
+1890,
+"src/sound/soundmgr.cpp"
+],
+[
 "text",
 [
-"\t// These options don't work for client only sounds...\r\n",
-"\tpPlaySoundInfo->m_dwFlags &= ~PLAYSOUND_TIME & ~PLAYSOUND_ATTACHED & ~PLAYSOUND_TIMESYNC;\r\n",
-"\r\n",
-"\t// Make sure the client flag is set...\r\n",
-"\tpPlaySoundInfo->m_dwFlags |= PLAYSOUND_CLIENT;\r\n",
-"\r\n",
-"\tplaySoundFileRef.m_pFilename = pPlaySoundInfo->m_szSoundName;\r\n",
-"\tplaySoundFileRef.m_FileType = FILE_CLIENTFILE;\r\n",
-"\r\n",
 "\treturn g_pClientMgr->PlaySound(pPlaySoundInfo, &playSoundFileRef, 0.0f);\r\n"
 ]
 ],
@@ -4616,11 +4696,14 @@
 "\tif(!pSoundInstance)\r\n",
 "\t\tRETURN_ERROR(1, GetSoundPosition, DE_ERROR);\r\n",
 "\r\n",
-"\tif(pPos)\r\n",
-"\t\tpSoundInstance->GetPosition(*pPos);\r\n",
-"\r\n",
-"\treturn LT_OK;\r\n"
+"\tif(pPos)\r\n"
 ]
+],
+[
+"copy",
+2124,
+2127,
+"src/sound/soundmgr.cpp"
 ],
 [
 "copy",
@@ -5235,21 +5318,47 @@
 [
 "\r\n",
 "\t\t\tdist = DIST_TO_PLANE(*pCenter, *pNode->m_pNode->m_pPlane);\r\n",
-"\t\t\tif(dist > radius)\r\n",
-"\t\t\t{\r\n",
-"\t\t\t\tpNode = pNode->m_Sides[1];\r\n",
+"\t\t\tif(dist > radius)\r\n"
+]
+],
+[
+"copy",
+2064,
+2066,
+"src/server/serverde_impl.cpp"
+],
+[
+"text",
+[
 "\t\t\t}\r\n",
-"\t\t\telse if(dist < negRadius)\r\n",
-"\t\t\t{\r\n",
-"\t\t\t\tpNode = pNode->m_Sides[0];\r\n",
+"\t\t\telse if(dist < negRadius)\r\n"
+]
+],
+[
+"copy",
+2070,
+2072,
+"src/server/serverde_impl.cpp"
+],
+[
+"text",
+[
 "\t\t\t}\r\n",
 "\t\t\telse\r\n",
 "\t\t\t{\r\n",
 "\t\t\t\t*pStackPos = pNode->m_Sides[0];\r\n",
-"\t\t\t\tpStackPos++;\r\n",
-"\t\t\t\tpNode = pNode->m_Sides[1];\r\n",
-"\t\t\t}\r\n",
-"\t\t}\r\n",
+"\t\t\t\tpStackPos++;\r\n"
+]
+],
+[
+"copy",
+2104,
+2107,
+"src/server/serverde_impl.cpp"
+],
+[
+"text",
+[
 "\t}\r\n",
 "\telse\r\n",
 "\t{\r\n"
@@ -7436,10 +7545,18 @@
 "\r\n",
 "inline void trk_SetLooping(AnimTracker *pTracker, DBOOL bLooping)\r\n",
 "{\r\n",
-"\tif(bLooping)\r\n",
-"\t\tpTracker->m_Flags |= AT_LOOPING;\r\n",
-"\telse\r\n",
-"\t\tpTracker->m_Flags &= ~AT_LOOPING;\r\n",
+"\tif(bLooping)\r\n"
+]
+],
+[
+"copy",
+527,
+530,
+"src/client/shellnet.cpp"
+],
+[
+"text",
+[
 "}\r\n",
 "\r\n",
 "void ci_SetModelAnimation(HLOCALOBJ hObj, DDWORD iAnim)\r\n",

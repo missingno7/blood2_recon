@@ -217,8 +217,18 @@
 "#include \"quat_lt1.h\"\r\n",
 "#include \"matrix_ops.h\"\r\n",
 "#include \"Helpers.h\"\r\n",
-"\r\n",
-"void str_FreeString(HSTRING hString);\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+28,
+29,
+"runtime/kernel/src/sys/win/stringmgr.h"
+],
+[
+"text",
+[
 "void gr_SetupTransformation(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);\t// Server.dll 0xe2c6 (debug-build name, atlas)\r\n",
 "\r\n",
 "\r\n",
@@ -308,8 +318,18 @@
 "void\t\tic_GetPerpendicularVector(DVector *pVec, DVector *pRef, DVector *pPerp);\r\n",
 "void\t\tic_BuildFrameOfReference(DVector *pVec, DVector *pUpRef, DVector *pRight, DVector *pUp, DVector *pForward);\r\n",
 "void\t\tic_ReadCompressVector(CPacket *pPacket, DVector *pVec);\r\n",
-"void\t\tic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pVec, MainWorld *pWorld);\r\n",
-"void\t\tic_FreeString(HSTRING hString);\r\n",
+"void\t\tic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pVec, MainWorld *pWorld);\r\n"
+]
+],
+[
+"copy",
+59,
+60,
+"runtime/shared/src/impl_common.h"
+],
+[
+"text",
+[
 "float\t\tic_Random(float min, float max);\r\n",
 "DDWORD\t\tic_EndCounter(DCounter *pCounter);\r\n",
 "\r\n",
@@ -369,11 +389,20 @@
 39
 ],
 [
+"copy",
+89,
+91,
+"runtime/shared/src/shared_iltcommon.cpp"
+],
+[
+"copy",
+16,
+17,
+"runtime/shared/src/modellt_impl.cpp"
+],
+[
 "text",
 [
-"\tModelInstance *pInstance;\r\n",
-"\r\n",
-"\tif(!hObject || hObject->m_ObjectType != OT_MODEL)\r\n",
 "\t{\r\n",
 "\t\tRETURN_ERROR(1, CommonLT::GetModelAnimUserDims, DE_INVALIDPARAMS);\r\n",
 "\t}\r\n",
@@ -562,11 +591,18 @@
 "\t{\r\n",
 "\t\tRETURN_ERROR(2, PhysicsLT::GetStandingOn, DE_INVALIDPARAMS);\r\n",
 "\t}\r\n",
-"\r\n",
-"\t// Stopping velocity only applies when MID_TOUCHNOTIFY is sent.\r\n",
-"\tpInfo->m_vStopVel.Init();\r\n",
-"\r\n",
-"\t// Check if we are standing on something...\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+120,
+124,
+"runtime/shared/src/shared_iltphysics.cpp"
+],
+[
+"text",
+[
 "\tif((pStandingOn = hObj->m_pStandingOn) != DNULL)\r\n",
 "\t{\r\n",
 "\t\t// Check if it is a world poly...\r\n",
@@ -576,14 +612,30 @@
 "\t\t\tVEC_COPY(pInfo->m_Plane.m_Normal, hObj->m_pNodeStandingOn->m_pPlane->m_Normal);\r\n",
 "\t\t\tpInfo->m_Plane.m_Dist = hObj->m_pNodeStandingOn->m_pPlane->m_Dist;\r\n",
 "\t\t\tpInfo->m_hObject = hObj->m_pNodeStandingOn->m_pWorldBsp->m_WorldObjects[m_ClientServerType];\r\n",
-"\t\t\tpInfo->m_hPoly = (hObj->m_pNodeStandingOn - pBsp->m_Polies) | ((DDWORD)pBsp->m_Index << 16);\r\n",
-"\t\t}\r\n",
-"\t\t// It's an object...\r\n",
-"\t\telse\r\n",
-"\t\t{\r\n",
-"\t\t\tpInfo->m_Plane.m_Normal.Init(0.0f, 1.0f, 0.0f);\r\n",
-"\t\t\tpInfo->m_Plane.m_Dist = pStandingOn->m_Pos.y + pStandingOn->m_Dims.y;\r\n",
-"\t\t\tpInfo->m_hObject = pStandingOn;\r\n",
+"\t\t\tpInfo->m_hPoly = (hObj->m_pNodeStandingOn - pBsp->m_Polies) | ((DDWORD)pBsp->m_Index << 16);\r\n"
+]
+],
+[
+"copy",
+143,
+148,
+"runtime/shared/src/shared_iltphysics.cpp"
+],
+[
+"text",
+[
+"\t\t\tpInfo->m_Plane.m_Dist = pStandingOn->m_Pos.y + pStandingOn->m_Dims.y;\r\n"
+]
+],
+[
+"copy",
+131,
+132,
+"runtime/shared/src/shared_iltphysics.cpp"
+],
+[
+"text",
+[
 "\t\t\tpInfo->m_hPoly = 0;\r\n",
 "\t\t}\r\n",
 "\t}\r\n",
@@ -633,20 +685,35 @@
 "\r\n",
 "\tVEC_COPY(*pPerp, *pRef);\r\n",
 "\r\n",
-"\t// Are pRef and pVec the same?  If not, we can exit.\r\n",
-"\tdot = VEC_DOT(*pVec, *pPerp);\r\n",
-"\tif(dot > 0.99f || dot < -0.99f)\r\n",
-"\t{\r\n",
+"\t// Are pRef and pVec the same?  If not, we can exit.\r\n"
+]
+],
+[
+"copy",
+37,
+40,
+"runtime/shared/src/geomroutines.cpp"
+],
+[
+"text",
+[
 "\t\t// Try to modify it as little as possible.\r\n",
 "\t\tpPerp->x += 5.0f;\r\n",
 "\t\tpPerp->y += 5.0f;\r\n",
 "\t\tpPerp->z += 5.0f;\r\n",
 "\t\tVEC_NORM(*pPerp);\r\n",
-"\r\n",
-"\t\tdot = VEC_DOT(*pVec, *pPerp);\r\n",
-"\t\tif(dot > 0.99f || dot < -0.99f)\r\n",
-"\t\t{\r\n",
-"\t\t\tpPerp->x += 5.0f;\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+37,
+41,
+"runtime/shared/src/geomroutines.cpp"
+],
+[
+"text",
+[
 "\t\t\tpPerp->y -= 2.0f;\r\n",
 "\t\t\tpPerp->z -= 5.0f;\r\n",
 "\t\t\tVEC_NORM(*pPerp);\r\n",
@@ -704,9 +771,18 @@
 "\r\n",
 "\t\tdist = VEC_DOT(pRoot->m_pPlane->m_Normal, *pCenter) - pRoot->m_pPlane->m_Dist;\r\n",
 "\t\tif(dist > radius)\r\n",
-"\t\t{\r\n",
-"\t\t\tpRoot = pRoot->m_Sides[1];\r\n",
-"\t\t}\r\n",
+"\t\t{\r\n"
+]
+],
+[
+"copy",
+202,
+204,
+"tools/PreProcessor/BspGen.cpp"
+],
+[
+"text",
+[
 "\t\telse if(dist < -radius)\r\n",
 "\t\t{\r\n",
 "\t\t\tpRoot = pRoot->m_Sides[0];\r\n",
@@ -717,22 +793,49 @@
 "\t\t\t\treturn 2;\r\n",
 "\r\n",
 "\t\t\t*pStackPos = pRoot->m_Sides[0];\r\n",
-"\t\t\tpStackPos++;\r\n",
-"\t\t\tpRoot = pRoot->m_Sides[1];\r\n",
-"\t\t}\r\n",
-"\t}\r\n",
+"\t\t\tpStackPos++;\r\n"
+]
+],
+[
+"copy",
+202,
+205,
+"tools/PreProcessor/BspGen.cpp"
+],
+[
+"text",
+[
 "}\r\n",
 "\r\n",
 "int ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint)\r\n",
 "{\r\n",
 "\tfloat dist;\r\n",
 "\r\n",
-"\twhile(1)\r\n",
-"\t{\r\n",
-"\t\tif(pRoot->m_Flags & NF_OUT)\r\n",
+"\twhile(1)\r\n"
+]
+],
+[
+"copy",
+61,
+63,
+"runtime/shared/src/impl_common.cpp"
+],
+[
+"text",
+[
 "\t\t\treturn FALSE;\r\n",
-"\r\n",
-"\t\tif(pRoot->m_Flags & NF_IN)\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+65,
+66,
+"runtime/shared/src/impl_common.cpp"
+],
+[
+"text",
+[
 "\t\t\treturn TRUE;\r\n",
 "\r\n",
 "\t\tdist = VEC_DOT(pRoot->m_pPlane->m_Normal, *pPoint) - pRoot->m_pPlane->m_Dist;\r\n",
@@ -759,9 +862,18 @@
 "BOOL ic_FindModelNode(Model *pModel, char *pNodeName, DDWORD *pNodeIndex)\r\n",
 "{\r\n",
 "\tDDWORD i;\r\n",
-"\r\n",
-"\tfor(i=0; i < pModel->m_nNodes; i++)\r\n",
-"\t{\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+75,
+77,
+"tools/ModelEdit/model_cleanup.cpp"
+],
+[
+"text",
+[
 "\t\tif(CHelpers::UpperStrcmp(pModel->m_FlatNodeList[i]->m_pName, pNodeName))\r\n",
 "\t\t{\r\n",
 "\t\t\t*pNodeIndex = i;\r\n",
@@ -774,8 +886,18 @@
 "\r\n",
 "void ic_SetupModelNodeTransform(ModelInstance *pInstance, DDWORD iNode, DVector *pPos, DRotation *pRot)\r\n",
 "{\r\n",
-"\tDMatrix mInstance, mNode;\r\n",
-"\tDVector up, right, forward;\r\n",
+"\tDMatrix mInstance, mNode;\r\n"
+]
+],
+[
+"copy",
+287,
+288,
+"Blood2/ClientShellDLL/PlayerCamera.cpp"
+],
+[
+"text",
+[
 "\tModel *pModel;\r\n",
 "\tfloat mag;\r\n",
 "\r\n",
@@ -809,8 +931,18 @@
 "\t\tmag = VEC_MAG(right);\r\n",
 "\t\tVEC_DIVSCALAR(right, right, mag);\r\n",
 "\t\tmag = VEC_MAG(up);\r\n",
-"\t\tVEC_DIVSCALAR(up, up, mag);\r\n",
-"\t\tVEC_CROSS(forward, up, right);\r\n",
+"\t\tVEC_DIVSCALAR(up, up, mag);\r\n"
+]
+],
+[
+"copy",
+163,
+164,
+"sdk/inc/ltmatrix.h"
+],
+[
+"text",
+[
 "\r\n",
 "\t\tMat_SetBasisVectors(&mNode, &right, &up, &forward);\r\n",
 "\t}\r\n",
@@ -818,9 +950,18 @@
 "\tquat_ConvertFromMatrix((float*)pRot, mNode.m);\r\n",
 "}\r\n",
 "\r\n",
-"DBOOL ic_GetModelNodeTransform(HOBJECT hObj, char *pNodeName, DVector *pPos, DRotation *pRot)\r\n",
-"{\r\n",
-"\tModelInstance *pInstance;\r\n",
+"DBOOL ic_GetModelNodeTransform(HOBJECT hObj, char *pNodeName, DVector *pPos, DRotation *pRot)\r\n"
+]
+],
+[
+"copy",
+88,
+90,
+"runtime/shared/src/shared_iltcommon.cpp"
+],
+[
+"text",
+[
 "\tModel *pModel;\r\n",
 "\tDDWORD iNode;\r\n",
 "\r\n",
@@ -904,9 +1045,18 @@
 "\treturn cnt_EndCounter((Counter*)pCounter);\r\n",
 "}\r\n",
 "\r\n",
-"DRESULT ic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pRot2, float t)\r\n",
-"{\r\n",
-"\tquat_Slerp((float*)pDest, (float*)pRot1, (float*)pRot2, t);\r\n",
+"DRESULT ic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pRot2, float t)\r\n"
+]
+],
+[
+"copy",
+158,
+160,
+"runtime/shared/src/geomroutines.cpp"
+],
+[
+"text",
+[
 "    return LT_OK;\r\n",
 "}\r\n",
 "\r\n",
@@ -916,8 +1066,18 @@
 "\r\n",
 "\t// The (pitch, yaw, roll) arguments are used in place as the orientation (both modules pass &pitch as\r\n",
 "\t// the _COrientationA object; the Shogo Linux build fills a local orientation instead).\r\n",
-"\t((COrientation*)&pitch)->GetRotation(mat);\r\n",
-"\tquat_ConvertFromMatrix((float*)pRot, mat.m);\r\n",
+"\t((COrientation*)&pitch)->GetRotation(mat);\r\n"
+]
+],
+[
+"copy",
+283,
+284,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
 "\treturn LT_OK;\r\n",
 "}\r\n",
 "\r\n",
@@ -930,36 +1090,81 @@
 "{\r\n",
 "\tCMatrix mat, rotation;\r\n",
 "\r\n",
-"\t// Get the quaternion.\r\n",
-"\tquat_ConvertToMatrix((float*)pRot, mat.m);\r\n",
+"\t// Get the quaternion.\r\n"
+]
+],
+[
+"copy",
+295,
+296,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
 "\r\n",
 "\t// Setup a rotation matrix and apply it.\r\n",
 "\trotation.SetupRot(*pAxis, amount);\r\n",
 "\tmat = rotation * mat;\r\n",
-"\r\n",
-"\tquat_ConvertFromMatrix((float*)pRot, mat.m);\r\n",
-"}\r\n",
-"\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+283,
+286,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
 "void ic_EulerRotateX(DRotation *pRot, float amount)\r\n",
-"{\r\n",
-"\tDVector up, right, forward;\r\n",
-"\r\n",
+"{\r\n"
+]
+],
+[
+"copy",
+287,
+289,
+"Blood2/ClientShellDLL/PlayerCamera.cpp"
+],
+[
+"text",
+[
 "\tquat_GetVectors((float*)pRot, (float*)&right, (float*)&up, (float*)&forward);\r\n",
 "\tic_RotateAroundAxis(pRot, &right, amount);\r\n",
 "}\r\n",
 "\r\n",
 "void ic_EulerRotateY(DRotation *pRot, float amount)\r\n",
-"{\r\n",
-"\tDVector up, right, forward;\r\n",
-"\r\n",
+"{\r\n"
+]
+],
+[
+"copy",
+287,
+289,
+"Blood2/ClientShellDLL/PlayerCamera.cpp"
+],
+[
+"text",
+[
 "\tquat_GetVectors((float*)pRot, (float*)&right, (float*)&up, (float*)&forward);\r\n",
 "\tic_RotateAroundAxis(pRot, &up, amount);\r\n",
 "}\r\n",
 "\r\n",
 "void ic_EulerRotateZ(DRotation *pRot, float amount)\r\n",
-"{\r\n",
-"\tDVector up, right, forward;\r\n",
-"\r\n",
+"{\r\n"
+]
+],
+[
+"copy",
+287,
+289,
+"Blood2/ClientShellDLL/PlayerCamera.cpp"
+],
+[
+"text",
+[
 "\tquat_GetVectors((float*)pRot, (float*)&right, (float*)&up, (float*)&forward);\r\n",
 "\tic_RotateAroundAxis(pRot, &forward, amount);\r\n",
 "}\r\n",
@@ -973,9 +1178,18 @@
 "// ------------------------------------------------------------------ //\r\n",
 "// Compressed message data.\r\n",
 "// ------------------------------------------------------------------ //\r\n",
-"\r\n",
-"#define SIGN(x)\t\t((x)<0 ? -1 : 1)\r\n",
-"\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+86,
+88,
+"runtime/shared/src/bdefs.h"
+],
+[
+"text",
+[
 "// Writes a vector in 9 bytes:\r\n",
 "//\r\n",
 "// Range value:\t\t4 bytes\r\n",
@@ -987,27 +1201,48 @@
 "\tfloat fA, fB, fC, fAbsA, fAbsVec;\r\n",
 "\tDDWORD dwB, dwC;\r\n",
 "\tDBYTE order;\r\n",
-"\r\n",
-"\t// Pick X as the coord with largest mag...\r\n",
-"\tfAbsVec = ( float )fabs( pVal->x );\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+63,
+65,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
 "\tfA = pVal->x;\tfB = pVal->y;\tfC = pVal->z;\r\n",
 "\tfAbsA = fAbsVec;\r\n",
 "\torder = 0;\r\n",
-"\r\n",
-"\t// Check if y has bigger mag...\r\n",
-"\tfAbsVec = ( float )fabs( pVal->y );\r\n",
-"\tif( fAbsVec > fAbsA )\r\n",
-"\t{\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+71,
+75,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
 "\t\tfA = pVal->y;\r\n",
 "\t\tfB = pVal->x;\r\n",
 "\t\tfAbsA = fAbsVec;\r\n",
-"\t\torder = ( 1 << 6 );\r\n",
-"\t}\r\n",
-"\r\n",
-"\t// Check if z has bigger mag...\r\n",
-"\tfAbsVec = ( float )fabs( pVal->z );\r\n",
-"\tif( fAbsVec > fAbsA )\r\n",
-"\t{\r\n",
+"\t\torder = ( 1 << 6 );\r\n"
+]
+],
+[
+"copy",
+79,
+85,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
 "\t\tfA = pVal->z;\r\n",
 "\t\tfB = pVal->x;\r\n",
 "\t\tfC = pVal->y;\r\n",
@@ -1135,18 +1370,30 @@
 "\r\n",
 "\r\n",
 "// How close the reconstructed up vector must be to the real one before a rotation is sent in\r\n",
-"// 3 bytes (OURS: comment; the value is the 0.999 constant of the Blood II code).\r\n",
-"#define ROTATION_COMPRESS_LIMIT 0.999f\r\n",
-"\r\n",
-"inline void ic_UncompressSuperRotation(char *bytes, DVector *up, DVector *forward)\r\n",
-"{\r\n",
-"\tfloat t;\r\n",
-"\r\n",
-"\tforward->x = ((bytes[1] / 127.0f) - 0.5f) * 2.0f;\r\n",
-"\tforward->y = ((bytes[0] / 127.0f) - 0.5f) * 2.0f;\r\n",
-"\tforward->z = (float)bytes[2] / 127.0f;\r\n",
-"\r\n",
-"\t// Compressed.. figure out the up vector.\r\n",
+"// 3 bytes (OURS: comment; the value is the 0.999 constant of the Blood II code).\r\n"
+]
+],
+[
+"copy",
+23,
+25,
+"runtime/shared/src/compress.h"
+],
+[
+"text",
+[
+"inline void ic_UncompressSuperRotation(char *bytes, DVector *up, DVector *forward)\r\n"
+]
+],
+[
+"copy",
+223,
+231,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
 "\tVEC_SET(*up, forward->x, forward->y+50.0f, forward->z); // Here's our fake up vector.\r\n",
 "\tt = -VEC_DOT(*forward, *up) / VEC_MAGSQR(*forward);\r\n",
 "\tVEC_ADDSCALED(*up, *up, *forward, t);\r\n",
@@ -1157,47 +1404,67 @@
 "\tDMatrix mat;\r\n",
 "\tBOOL bSuperCompressed;\r\n",
 "\tDVector testUp, testForward;\r\n",
-"\tDVector realUp;\r\n",
-"\tfloat dot;\r\n",
-"\r\n",
-"\tquat_ConvertToMatrix((float*)pRot, mat.m);\r\n",
-"\trealUp.x = mat.m[0][1];\r\n",
-"\trealUp.y = mat.m[1][1];\r\n",
-"\trealUp.z = mat.m[2][1];\r\n",
-"\r\n",
-"\tpCompRot->m_Bytes[0] = (char)((1.0f + mat.m[1][2]) * 63.9f);\r\n",
-"\tpCompRot->m_Bytes[1] = (char)((1.0f + mat.m[0][2]) * 63.9f);\r\n",
-"\tpCompRot->m_Bytes[2] = (char)(mat.m[2][2] * 127.9f);\r\n",
-"\tpCompRot->m_Bytes[3] = (char)(mat.m[0][1] * 127.9f);\r\n",
-"\tpCompRot->m_Bytes[4] = (char)(mat.m[1][1] * 127.9f);\r\n",
-"\tpCompRot->m_Bytes[5] = (char)(mat.m[2][1] * 127.9f);\r\n",
-"\r\n",
-"\t// Figure out if we can reduce it to 3 bytes.\r\n",
+"\tDVector realUp;\r\n"
+]
+],
+[
+"copy",
+293,
+308,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
 "\tbSuperCompressed = FALSE;\r\n",
-"\tic_UncompressSuperRotation(pCompRot->m_Bytes, &testUp, &testForward);\r\n",
-"\tif(VEC_MAGSQR(testUp) > 0.1f)\r\n",
-"\t{\r\n",
-"\t\t// Compare the reconstructed up vector with the real one.\r\n",
-"\t\tVEC_NORM(testUp);\r\n",
-"\r\n",
-"\t\tdot = VEC_DOT(testUp, realUp);\r\n",
-"\t\tif(dot > ROTATION_COMPRESS_LIMIT)\r\n",
-"\t\t{\r\n",
-"\t\t\tbSuperCompressed = TRUE;\r\n",
-"\t\t}\r\n",
-"\t\telse if(dot < -ROTATION_COMPRESS_LIMIT)\r\n",
-"\t\t{\r\n",
-"\t\t\tbSuperCompressed = TRUE;\r\n",
-"\t\t\tpCompRot->m_Bytes[1] = pCompRot->m_Bytes[1] == 0 ? -1 : -pCompRot->m_Bytes[1];\r\n",
-"\t\t}\r\n",
-"\t}\r\n",
-"\r\n",
-"\tif(bSuperCompressed)\r\n",
-"\t{\r\n",
-"\t\tpCompRot->m_Bytes[0] = pCompRot->m_Bytes[0] == 0 ? -1 : -pCompRot->m_Bytes[0];\r\n",
-"\t}\r\n",
-"}\r\n",
-"\r\n",
+"\tic_UncompressSuperRotation(pCompRot->m_Bytes, &testUp, &testForward);\r\n"
+]
+],
+[
+"copy",
+310,
+312,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
+"\t\t// Compare the reconstructed up vector with the real one.\r\n"
+]
+],
+[
+"copy",
+312,
+317,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
+"\t\t\tbSuperCompressed = TRUE;\r\n"
+]
+],
+[
+"copy",
+318,
+321,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
+"\t\t\tbSuperCompressed = TRUE;\r\n"
+]
+],
+[
+"copy",
+322,
+332,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
 "void ic_ReallyWriteCompressRotation(CPacket *pPacket, CompRot *pCompRot)\r\n",
 "{\r\n",
 "\tpPacket->WriteByte((DBYTE)pCompRot->m_Bytes[0]);\r\n",
@@ -1222,8 +1489,18 @@
 "\r\n",
 "inline void ic_UncompressRotation(char *bytes, DRotation *pRot)\r\n",
 "{\r\n",
-"\tDMatrix mat;\r\n",
-"\tDVector right, up, forward;\r\n",
+"\tDMatrix mat;\r\n"
+]
+],
+[
+"copy",
+1239,
+1240,
+"tools/DEdit/draw/DrawBase.cpp"
+],
+[
+"text",
+[
 "\tBOOL bFlip;\r\n",
 "\r\n",
 "\tif(bytes[0] < 0)\r\n",
@@ -1244,31 +1521,35 @@
 "\r\n",
 "\t\tif(bFlip)\r\n",
 "\t\t{\r\n",
-"\t\t\tVEC_NEGATE(up, up);\r\n",
-"\t\t}\r\n",
-"\t}\r\n",
-"\telse\r\n",
-"\t{\r\n",
-"\t\tforward.y = ((bytes[0] / 127.0f) - 0.5f) * 2.0f;\r\n",
-"\t\tforward.x = ((bytes[1] / 127.0f) - 0.5f) * 2.0f;\r\n",
-"\t\tforward.z = (float)bytes[2] / 127.0f;\r\n",
-"\r\n",
-"\t\tup.x = (float)bytes[3] / 127.0f;\r\n",
-"\t\tup.y = (float)bytes[4] / 127.0f;\r\n",
-"\t\tup.z = (float)bytes[5] / 127.0f;\r\n",
-"\t}\r\n",
-"\r\n",
-"\t// Fixup.\r\n",
+"\t\t\tVEC_NEGATE(up, up);\r\n"
+]
+],
+[
+"copy",
+262,
+276,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
 "\tVEC_CROSS(right, forward, up);\r\n",
 "\tVEC_CROSS(forward, up, right); // This ensures that all 3 are orthogonal.\r\n",
 "\tVEC_NORM(right);\r\n",
 "\tVEC_NORM(forward);\r\n",
 "\tVEC_CROSS(up, right, forward);\r\n",
-"\r\n",
-"\tMat_SetBasisVectors(&mat, &right, &up, &forward);\r\n",
-"\tquat_ConvertFromMatrix((float*)pRot, mat.m);\r\n",
-"}\r\n",
-"\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+282,
+286,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
 "void ic_ReadCompressRotation(CPacket *pPacket, DRotation *pRot)\r\n",
 "{\r\n",
 "\tCompRot compRot;\r\n",
@@ -1289,12 +1570,32 @@
 "\r\n",
 "void ic_WriteYRotation(CPacket *pPacket, DRotation *pRot)\r\n",
 "{\r\n",
-"\tDMatrix mat;\r\n",
-"\tDVector up, right, forward;\r\n",
+"\tDMatrix mat;\r\n"
+]
+],
+[
+"copy",
+287,
+288,
+"Blood2/ClientShellDLL/PlayerCamera.cpp"
+],
+[
+"text",
+[
 "\tfloat fAngle;\r\n",
 "\tchar angle;\r\n",
-"\r\n",
-"\tquat_ConvertToMatrix((float*)pRot, mat.m);\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+295,
+296,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
 "\tMat_GetBasisVectors(&mat, &right, &up, &forward);\r\n",
 "\tfAngle = (float)atan2(forward.x, forward.z);\r\n",
 "\tangle = (char)(fAngle * (127.0f / MATH_PI));\r\n",
@@ -1322,11 +1623,18 @@
 "\t\tright.x, up.x, forward.x, 0.0f,\r\n",
 "\t\tright.y, up.y, forward.y, 0.0f,\r\n",
 "\t\tright.z, up.z, forward.z, 0.0f,\r\n",
-"\t\t0.0f, 0.0f, 0.0f, 1.0f);\r\n",
-"\tquat_ConvertFromMatrix((float*)pRot, mat.m);\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
+"\t\t0.0f, 0.0f, 0.0f, 1.0f);\r\n"
+]
+],
+[
+"copy",
+283,
+287,
+"runtime/shared/src/compress.cpp"
+],
+[
+"text",
+[
 "// ------------------------------------------------------------------ //\r\n",
 "// Model and misc interface functions.\r\n",
 "// ------------------------------------------------------------------ //\r\n",
@@ -1335,13 +1643,33 @@
 "{\r\n",
 "\tModel *pModel;\r\n",
 "\tDDWORD index;\r\n",
-"\r\n",
-"\tif(!hObject || hObject->m_ObjectType != OT_MODEL)\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+16,
+17,
+"runtime/shared/src/modellt_impl.cpp"
+],
+[
+"text",
+[
 "\t\tRETURN_ERROR(1, GetNextModelNode, DE_INVALIDPARAMS);\r\n",
 "\r\n",
 "\tpModel = ((ModelInstance*)hObject)->m_AnimTracker.m_pModel;\r\n",
-"\r\n",
-"\tif(hNode == INVALID_MODEL_NODE)\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+21,
+22,
+"runtime/shared/src/modellt_impl.cpp"
+],
+[
+"text",
+[
 "\t\tindex = (DDWORD)-1;\r\n",
 "\telse\r\n",
 "\t\tindex = hNode;\r\n",
@@ -1388,9 +1716,18 @@
 "\treturn LT_OK;\r\n",
 "}\r\n",
 "\r\n",
-"DRESULT ic_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bHidden)\r\n",
-"{\r\n",
-"\tModelInstance *pInstance;\r\n",
+"DRESULT ic_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bHidden)\r\n"
+]
+],
+[
+"copy",
+88,
+90,
+"runtime/shared/src/shared_iltcommon.cpp"
+],
+[
+"text",
+[
 "\tDDWORD iNode, index, nHidden;\r\n",
 "\tDBYTE *pOldList;\r\n",
 "\r\n",
@@ -1452,98 +1789,151 @@
 "\telse\r\n",
 "\t\treturn (HMODELANIM)-1;\r\n",
 "}\r\n",
-"\r\n",
-"void ic_FreeString(HSTRING hString)\r\n",
-"{\r\n",
-"\tif(hString)\r\n",
-"\t\tstr_FreeString(hString);\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"FileEntry* ic_GetFileList(void **trees, int nTrees, char *pDirName)\r\n",
-"{\r\n",
-"\tIC_FileEntry *pEntry, *pList;\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+188,
+195,
+"runtime/shared/src/impl_common.cpp"
+],
+[
+"text",
+[
+"FileEntry* ic_GetFileList(void **trees, int nTrees, char *pDirName)\r\n"
+]
+],
+[
+"copy",
+213,
+215,
+"runtime/shared/src/impl_common.cpp"
+],
+[
+"text",
+[
 "\tDFindInfo findInfo;\r\n",
 "\tunsigned long allocSize;\r\n",
 "\tchar fullName[256];\r\n",
 "\tint i;\r\n",
 "\r\n",
 "\tpList = DNULL;\r\n",
-"\r\n",
-"\t// Go thru the file trees, adding unique files (earlier ones override later ones).\r\n",
-"\tfor(i=0; i < nTrees; i++)\r\n",
-"\t{\r\n",
-"\t\tfindInfo.m_pInternal = DNULL;\r\n",
-"\t\twhile(df_FindNext(trees[i], pDirName, &findInfo))\r\n",
-"\t\t{\r\n",
-"\t\t\tif(!ic_FindFileInList(pList, findInfo.m_Name))\r\n",
-"\t\t\t{\r\n",
-"\t\t\t\tif(pDirName[0] == 0)\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+222,
+225,
+"runtime/shared/src/impl_common.cpp"
+],
+[
+"text",
+[
+"\t\tfindInfo.m_pInternal = DNULL;\r\n"
+]
+],
+[
+"copy",
+226,
+231,
+"runtime/shared/src/impl_common.cpp"
+],
+[
+"text",
+[
 "\t\t\t\t\tstrcpy(fullName, findInfo.m_Name);\r\n",
 "\t\t\t\telse\r\n",
 "\t\t\t\t\tsprintf(fullName, \"%s\\\\%s\", pDirName, findInfo.m_Name);\r\n",
-"\r\n",
-"\t\t\t\tallocSize = (sizeof(IC_FileEntry)-1) + (strlen(findInfo.m_Name)+1) + (strlen(fullName)+1);\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+235,
+236,
+"runtime/shared/src/impl_common.cpp"
+],
+[
+"text",
+[
 "\t\t\t\tpEntry = (IC_FileEntry*)dalloc(allocSize);\r\n",
 "\r\n",
 "\t\t\t\t// The base and full names are stored behind the entry.\r\n",
-"\r\n",
-"\t\t\t\tpEntry->m_Entry.m_pBaseFilename = pEntry->m_StringData;\r\n",
-"\t\t\t\tpEntry->m_Entry.m_pFullFilename = pEntry->m_StringData + strlen(findInfo.m_Name) + 1;\r\n",
-"\r\n",
-"\t\t\t\tmemcpy(pEntry->m_Entry.m_pBaseFilename, findInfo.m_Name, strlen(findInfo.m_Name)+1);\r\n",
-"\t\t\t\tmemcpy(pEntry->m_Entry.m_pFullFilename, fullName, strlen(fullName)+1);\r\n",
-"\r\n",
-"\t\t\t\tpEntry->m_Entry.m_Type = (findInfo.m_Type == DIRECTORY_TYPE) ? TYPE_DIRECTORY : TYPE_FILE;\r\n",
-"\r\n",
-"\t\t\t\tpEntry->m_Entry.m_pNext = (FileEntry*)pList;\r\n",
-"\t\t\t\tpList = pEntry;\r\n",
-"\t\t\t}\r\n",
-"\t\t}\r\n",
-"\t}\r\n",
-"\r\n",
-"\treturn (FileEntry*)pList;\r\n",
-"}\r\n",
-"\r\n",
-"BOOL ic_FindFileInList(IC_FileEntry *pList, char *pName)\r\n",
-"{\r\n",
-"\tIC_FileEntry *pCur;\r\n",
-"\r\n",
-"\tpCur = pList;\r\n",
-"\twhile(pCur)\r\n",
-"\t{\r\n",
-"\t\tif(stricmp(pCur->m_Entry.m_pBaseFilename, pName) == 0)\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+238,
+255,
+"runtime/shared/src/impl_common.cpp"
+],
+[
+"text",
+[
+"BOOL ic_FindFileInList(IC_FileEntry *pList, char *pName)\r\n"
+]
+],
+[
+"copy",
+196,
+203,
+"runtime/shared/src/impl_common.cpp"
+],
+[
+"text",
+[
 "\t\t\treturn TRUE;\r\n",
-"\r\n",
-"\t\tpCur = (IC_FileEntry*)pCur->m_Entry.m_pNext;\r\n",
-"\t}\r\n",
-"\r\n",
-"\treturn FALSE;\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"void ic_FreeFileList(FileEntry *pList)\r\n",
-"{\r\n",
-"\tFileEntry *pCur, *pNext;\r\n",
-"\r\n",
-"\tpCur = pList;\r\n",
-"\twhile(pCur)\r\n",
-"\t{\r\n",
-"\t\tpNext = pCur->m_pNext;\r\n",
-"\t\tdfree(pCur);\r\n",
-"\t\tpCur = pNext;\r\n",
-"\t}\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
-"float ic_Random(float min, float max)\r\n",
-"{\r\n",
-"\tfloat randNum = (float)rand() / RAND_MAX;\r\n",
-"\r\n",
-"\treturn min + (max - min) * randNum;\r\n",
-"}\r\n",
-"\r\n",
-"\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+205,
+208,
+"runtime/shared/src/impl_common.cpp"
+],
+[
+"text",
+[
+"\treturn FALSE;\r\n"
+]
+],
+[
+"copy",
+253,
+270,
+"runtime/shared/src/impl_common.cpp"
+],
+[
+"text",
+[
+"float ic_Random(float min, float max)\r\n"
+]
+],
+[
+"copy",
+46,
+48,
+"Blood2/ClientShellDLL/ClientUtilities.cpp"
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+274,
+278,
+"runtime/shared/src/impl_common.cpp"
+],
+[
+"text",
+[
 "// ------------------------------------------------------------------ //\r\n",
 "// LT1 math template bodies (OURS, from the Blood II code).\r\n",
 "// ------------------------------------------------------------------ //\r\n",
@@ -1573,12 +1963,18 @@
 "\tm[0][2] = tx*vec.z + sy;\r\n",
 "\tm[1][2] = ty*vec.z - sx;\r\n",
 "\tm[2][2] = tz*vec.z + c;\r\n",
-"\r\n",
-"\tm[3][0] = 0.0f;\tm[3][1] = 0.0f;\tm[3][2] = 0.0f;\r\n",
-"\tm[0][3] = 0.0f;\tm[1][3] = 0.0f;\tm[2][3] = 0.0f;\r\n",
-"\tm[3][3] = 1.0f;\r\n",
-"}\r\n",
-"\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+691,
+696,
+"sdk/inc/ltmatrix.h"
+],
+[
+"text",
+[
 "template<class T>\r\n",
 "void _CMatrix<T>::Apply(_CMatrix<T> &other, _CMatrix<T> &result)\r\n",
 "{\r\n",
@@ -1608,20 +2004,46 @@
 "\tyc = (T)cos(m_Yaw);\t\tys = (T)sin(m_Yaw);\r\n",
 "\tpc = (T)cos(m_Pitch);\tps = (T)sin(m_Pitch);\r\n",
 "\trc = (T)cos(m_Roll);\trs = (T)sin(m_Roll);\r\n",
-"\r\n",
-"\tmat.m[0][0] = rc*yc + rs*ps*ys;\r\n",
-"\tmat.m[0][1] = -rs*yc + rc*ps*ys;\r\n",
-"\tmat.m[0][2] = pc*ys;\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+90,
+93,
+"sdk/inc/ltrotation.h"
+],
+[
+"text",
+[
 "\r\n",
 "\tmat.m[1][0] = rs*pc;\r\n",
 "\tmat.m[1][1] = rc*pc;\r\n",
 "\tmat.m[1][2] = -ps;\r\n",
-"\r\n",
-"\tmat.m[2][0] = -rc*ys + rs*ps*yc;\r\n",
-"\tmat.m[2][1] = rs*ys + rc*ps*yc;\r\n",
-"\tmat.m[2][2] = pc*yc;\r\n",
-"\r\n",
-"\tmat.m[3][0] = mat.m[3][1] = mat.m[3][2] = 0.0f;\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+100,
+103,
+"sdk/inc/ltrotation.h"
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+105,
+106,
+"sdk/inc/ltrotation.h"
+],
+[
+"text",
+[
 "\tmat.m[0][3] = mat.m[1][3] = mat.m[2][3] = 0.0f;\r\n",
 "\tmat.m[3][3] = 1.0f;\r\n",
 "}\r\n"

@@ -1,0 +1,17 @@
+{
+ "name": "client_filemgr",
+ "base_repo": "assets/external/gh_avp2_recon",
+ "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+ "files": {
+  "client_filemgr.cpp": {
+   "base": "src/client/client_filemgr.cpp",
+   "base_sha256": "f1668b8ff33d54aa7ba8c4dec77b27177f65a7e9727077422ed67fe6b10621b0",
+   "sha256": "67c3d27ffc1fd592b3455ad7b1e5887ae43402d101ede2cd71aec48bd6226535"
+  },
+  "client_filemgr_lt1.h": {
+   "base": "include/client_filemgr.h",
+   "base_sha256": "c270338ac5dbf73808e24746bd549ba64ca93ce41a8756c21ac1ed76d765b0eb",
+   "sha256": "ebb4d34c4262eab5916790c8093f355f613547b60e7c0892d5550fe286ea0104"
+  }
+ }
+}

@@ -1,3 +1,6 @@
+// RECONSTRUCTED SOURCE -- NOT original Monolith source.
+// Original TU: drawsprite.cpp (sibling/descendant evidence); Jupiter TLVertex header seed, licence unclear.
+// OURS: r_ProjectSpriteVerts name and loop body; verified with scripts/build_renderer.py at d3d.ren 2.1 0x2e7b0.
 // Blood II reconstruction -- LT1 renderers, sprite unit (partial): transforming a sprite's TLVertex corners by the
 // sprite matrix with the homogeneous divide. d3d.ren 2.1 0x2cbd0, soft.ren 2.1 0x1ae20 (ICL 3.0 -O2 -Qip; the SDK 24.2a
 // builds have no matching copy).
@@ -20,4 +23,23 @@ void d3d_TransformSpriteVerts(TLVertex *pVerts, int nVerts, DMatrix *pMat)
 		}
 		while(--nVerts);
 	}
+}
+
+// OURS: projection pass helper (name ours); d3d.ren 2.1 0x2e7b0.
+struct ViewParams;
+extern ViewParams g_ViewParams;
+extern void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams);
+
+void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts)
+{
+    if(nVerts)
+    {
+        do
+        {
+            --nVerts;
+            ProjectVertexToScreen(pVerts, &g_ViewParams);
+            ++pVerts;
+        }
+        while(nVerts);
+    }
 }

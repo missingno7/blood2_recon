@@ -1,3 +1,7 @@
+// RECONSTRUCTED SOURCE -- NOT original Monolith source.
+// Original TU: clipping/model draw unit (name uncertain); Jupiter seed headers, licence unclear.
+// OURS: ProjectVertexWithBias name and body, from d3d.ren 2.1 instructions at 0x50f0.
+// Verified with scripts/build_renderer.py; SDK projection copy remains unproven.
 // Blood II reconstruction -- LT1 renderer (d3d.ren) polygon clippers for TLVertex polygons, one per view-frustum plane.
 // OURS (this file); the clipping body is the seeded polyclip.h (Jupiter runtime/render_a polyclip.h, LT1 form) and the
 // vertex type the seeded 3d_ops.h (Jupiter tools/shared/engine 3d_ops.h, LT1 form). d3d.ren 2.1 0x40a0-0x50d9 (ICL 3.0
@@ -153,4 +157,28 @@ int ClipFar(T *pUnused, T *&pVerts, int &nVerts, T *&pOut)
 	#undef CLIPTEST
 	#undef DOCLIP
 	return 1;
+}
+#include "matrix_ops.h"
+
+struct ViewParams
+{
+    uint8 m_Unknown000[0x15c];
+    DMatrix m_DeviceTimesProjection;
+};
+extern ViewParams g_ViewParams;
+
+void ProjectVertexWithBias(TLVertex *pDest, DVector *pSrc, float fBias)
+{
+    DMatrix *pMatrix = &g_ViewParams.m_DeviceTimesProjection;
+    float zBiased = pSrc->z + fBias;
+    float wBiased = 1.0f / (pMatrix->m[3][0] * pSrc->x + pMatrix->m[3][1] * pSrc->y + pMatrix->m[3][2] * zBiased + pMatrix->m[3][3]);
+    float w = 1.0f / (pMatrix->m[3][0] * pSrc->x + pMatrix->m[3][1] * pSrc->y + pMatrix->m[3][2] * pSrc->z + pMatrix->m[3][3]);
+    DVector vProjected(
+        (pMatrix->m[0][0] * pSrc->x + pMatrix->m[0][1] * pSrc->y + pMatrix->m[0][2] * pSrc->z + pMatrix->m[0][3]) * w,
+        (pMatrix->m[1][0] * pSrc->x + pMatrix->m[1][1] * pSrc->y + pMatrix->m[1][2] * pSrc->z + pMatrix->m[1][3]) * w,
+        (pMatrix->m[2][0] * pSrc->x + pMatrix->m[2][1] * pSrc->y + pMatrix->m[2][2] * zBiased + pMatrix->m[2][3]) * wBiased);
+    pDest->m_Vec.z = vProjected.z;
+    pDest->rhw = wBiased;
+    pDest->m_Vec.x = vProjected.x;
+    pDest->m_Vec.y = vProjected.y;
 }

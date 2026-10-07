@@ -895,3 +895,214 @@ UNPROVEN because its x87 operand order depends on the TU's declaration context (
 This is a recorded one-off, not a change of the gate: every other function must still never regress.
 Open residue for agents: find the impl_common source form (declaration context around the
 EulerRotate X/Y/Z group) that makes ic_EulerRotateZ exact again in the full TU.
+
+## 2026-10-07 wave 5: conservative packet pass and new LT1 TUs
+
+Worker baseline: HEAD `45d0d77`, Server.dll 1,312 exact functions / 146,341 B;
+Client.exe 1,547 / 225,434 B. Saved before work as
+`build/engine_wave5/baseline_status.json`. Final counts and audit limitations are below.
+No commits, binary execution, binary patches, verifier relaxation or new owner exception.
+The wave-4 impl_common exception remains the sole previously authorized displacement.
+
+### Integration and validation
+
+Single-function promotions used the unmodified `promote.py` gate for shellnet's
+OnPreloadListPacket, the ServerCommonLT deleting-destructor RVA, and TCP SendTo.
+Each `--verify-only` passed before publication. Shared-header changes and new TUs used
+the tree owner's scratch integration harness in `build/engine_wave5/integrate.py`:
+fresh canonical build, strict/COMDAT/vtable/conflict protection, stored-form candidate
+build, independent clean reproduction, object comparison modulo COFF timestamp,
+stored-text audit and atomic transaction publication. Gate and matching scripts were
+not edited. Candidate artifacts and rejected hypotheses remain ignored scratch.
+
+Publication records: `group1_spec_published.json`, `group2_spec_published.json`,
+`group3_spec_published.json`; single-function records/logs under `build/engine_wave5/`.
+The first lmessage integration correctly refused because another worker changed
+`scripts/seedtext_audit.py` during verification; it published nothing and was rerun
+with the other second-group additions against fresh inputs. The first raw ClipPoly
+publication was also refused: `11 verbatim seed lines (was 0), 36 % of 31
+substantive lines`. It was stored from the original exact body as a real AVP2
+copy-range unit, not rescued through an identifier-only rewrite. An initial private
+donor merge retained old output hashes and was correctly rejected at materialization;
+recomputed hashes and normalized-token checks fixed the private storage form before
+publication.
+
+### Retained packet and shellnet changes
+
+- NetMgr.cpp: selected `CNetMgr::Update` uses the LT1 byte accessor; the complete
+  NetMgr-only typed-write declaration family preserves the existing NumBytesToWrite
+  copy. Client gains Update and WriteType<BYTE>, 1,328 B; Server loses nothing.
+- lmessage.cpp: selected string/message reads use the LT1 byte/word accessors.
+  Its accessor block follows the type templates, while impl_common's pre-template
+  helper block stays in place. Client gains ReadType<BYTE> and ReadType<WORD> copies,
+  272 B; Server loses nothing. The existing StdLith empty-ASSERT expression was kept.
+- Guards remain explicit OURS TU-context guards. S_Net's narrow helpers gained
+  Client functions but lost WriteType<BYTE>/NumBytesToWrite copies; expanded helpers
+  also lost Server FillPacketFromInfo and OnSoundUpdatePacket. Read-only conversion
+  did not solve the losses. s_client's eight selected byte writes gained
+  sm_SendCompressionTables/WriteObjectRemoves but lost sm_ProcessNagledPackets
+  (6/468) and sm_UpdateClientInWorld (9/1576); expanded visibility did not preserve
+  all copies. serverde's four byte/word replacements gained nothing in Client and
+  lost Server AnyPointsOnFrontside/Backside (4/69 and 2/69). All these losing variants
+  remain excluded. The residue is shared declaration context and /O2 inline budget,
+  not evidence for removing the strict gate.
+- shellnet.cpp OnPreloadListPacket: the sound buffer factory returns CSoundBuffer*,
+  as proved by the existing sound manager implementation. Correcting the type and
+  moving the real model_Destroy prototype to just before its first caller preserves
+  OnUpdatePacket's context and adds one Client exact function, 1,216 B.
+- Client ServerCommonLT/CommonLT deleting-destructor copies are explicitly bound at
+  0x5b50 using ServerCommonLT's vtable (0x7fdd8, slot zero). The two newly resolved
+  copies add 64 B; this is RVA evidence, not a body or placement change.
+
+### New partial TUs and layouts
+
+- client_filemgr.cpp: ten Client exact functions / 1,088 B: cf_FormatFilename
+  (0x4020), cf_FindInFileTrees (0x43b0), cf_FindServerFile (0x4420), cf_OnDisconnect
+  (0x4490), cf_AddResourceTrees (0x4530), cf_GetFilename (0x45e0), cf_GetFileList
+  (0x4620), cf_OpenFileIdent (0x4880), cf_OpenFile (0x48b0), cf_CopyFile (0x4940).
+  CStringHolder is at +0x0c and occupies 0x10 B; the two StructBank_t records at
+  +0x1c/+0x3c occupy 0x20 B, including their tail bytes. Free heads are +0x34/+0x54,
+  cache +0x5c, server buckets +0x60, identifier buckets +0x510 and file-transfer
+  client +0xe70. The tempting +0x70 bucket hypothesis was rejected when retail
+  cleanup proved +0x60; the true bank size then preserved all matches.
+  FindInFileTrees uses the observed nonzero df_GetFileInfo branch. Stored as the
+  AVP2-backed `client_filemgr` copy-range unit; private header names are ours.
+- DPlayDriver2.cpp: 19 genuine CBaseDriver default virtual implementations,
+  exact in both modules (Server 98 B, Client 304 B). Signatures come from recovered
+  manager headers/Shogo names; return values and shared RVAs come from retail
+  CLocalDriver vtables (Server 0x424f8, Client 0x7fa68). These do not claim a
+  reconstruction of the remaining DirectPlay implementation.
+- tcpdriver.cpp SendTo: Server 0x29cba, Client 0x64b60. Uses the authentic imported
+  sendto declaration in pinned VC5 SP3 winsock2.h. A normal result local produces
+  exact code in both modules; direct-return/cast/constness/address-size variants
+  left Server's arithmetic Boolean conversion different from retail xor/cmp/sete.
+  No toolchain environment modification or handmade import declaration.
+- objectmgr.cpp: om_Init (Server 0x1a8c9, Client 0x41ec0) and om_CreateAttachment
+  (0x1addb / 0x42470) exact in both; another Server sb_Allocate copy exact.
+  DList stride is 0x10 and all counts/head links are initialized. Retail g_ObjectMgrs
+  data proves a self-linked DLink sentinel with null data; the source uses normal
+  self-references, never image addresses. Client's bank at +0x0c uses 0x400/0x400.
+  The module gains 567 Server B and 608 Client B. AVP2-backed copy-range unit.
+- model storage helpers: OURS model_Construct at Server 0x145a5 is exact (138 B);
+  the 0xfc allocation, field offsets and stores are observed, but Model::Model()
+  attribution from Shogo is medium confidence and the original filename remains
+  model*.cpp. The Client 0x37190 hypothesis is compiled and remains unproven.
+  OURS model_ReleaseNestedStorage at Server 0x14779 / Client 0x373a0 is exact in
+  both (75 / 96 B); child stride 0x38 is measured. Field names/types are explicitly
+  uncertain views, not invented recovered class declarations.
+- visit_pvs.cpp: pv_ReadVisBit is exact Server 0x2bb31 (38 B). Real traversal
+  branches were checked against 0x2ba06 and the unsupported clipping tolerance
+  removed. Private views expose measured offsets, avoiding changes to global world
+  types. The request pointer's semantic type and Node +0x10 terminal interpretation
+  remain explicitly uncertain; larger VisitPVS/object-filter bodies are unproven.
+- Console: con_SetErrorLog 0x16730, con_CycleCommandsBack/Forward 0x16740/0x16780,
+  con_Printf 0x16ca0 and con_WhitePrintf 0x16d00 exact Client (320 B total).
+  Own binary-guided history/layout and variadic-wrapper source; no seed copied.
+- ClipPolyIntoBox: actual LT1 WorldPoly* signature and m_Vertices at +0x44, not
+  modern PolyTouchesBox. Three live clipping buffers (200 new vectors, 200 output
+  pointers, 40 input pointers) and the initialization order nIn/nNewVerts/pOut/
+  pOutStart/pIn resolve Server 0x1a43 exactly (571 B). Real headers/macros used;
+  no padding, arbitrary unused declarations or instruction escapes. Client body
+  remains unproven (595/716, first differing offset 78); its emitted COFF section is
+  784 B including alignment, target instruction extent 755 B. The Client array
+  constructor iterator COMDAT is independently exact (+48 B). The original body is
+  stored as AVP2 clippoly copy ranges (47 lines copied, stored matching lines zero).
+
+### Remaining source and TU-context residues
+
+- cf_GetFileIdentifier: best scratch candidate 496 B versus 508 target,
+  352/476 unmasked bytes differ, first offset 35. Signed-character positional hash (limit 0x7d00),
+  modulo 200 and exact type matching are proved; later wildcard behavior is absent.
+  AddString's observed second-argument +0x0c receiver has unresolved ownership.
+  This body is excluded from canonical source, not a layout shortcut.
+- om_Term: Server 61/77 and Client 56/100 differing bytes. Direct unlink of the
+  manager was rejected against the observed list scan. Initialization is resolved;
+  termination is still a source-form residue (first differing offsets 13 / 15).
+- con_PrintString: initial retained candidate 224 B versus 233 target,
+  84/148 unmasked bytes differ, first offset 17. A later direct-list-field scratch
+  version improves to 76/164 (240 B) but remains unproven and is excluded. Larger
+  console/LASM/input work remains open.
+- motion CalcMotion: full binary-guided scratch best 1,843 versus 1,847 Server B,
+  but 1,630/1,719 differ, STRUCTURALLY_RELATED (0.481 event ratio); Client 2,576
+  versus 2,921 B, 2,379/2,492 differ, MAJOR_SOURCE_DELTA (0.265). Earlier shortened
+  force/gravity/contact/friction-free hypothesis was intentionally rejected.
+  No motion body is integrated. Modern loader headers are incompatible with LT1;
+  a FindSection DStream hypothesis remains unproven in both, not an interface fact.
+- ReallySendPacket: four real scope/reference-order hypotheses, best Server
+  624/728 differing versus 625/728 baseline; all unproven, no strict loss or winner.
+  Client remains unproven with no expected RVA. Six local-vector declaration orders
+  around full-TU EulerRotateZ all preserve Server exact and leave Client 33/212
+  differing. That local-order family is falsified; no new exception.
+- shellnet OnLoadWorldPacket: eleven real layout-check contexts plus three real
+  type/header contexts still leave its single byte different. Some contexts lose
+  peers and were rejected. Full TU operand/register context remains unresolved.
+- MoveObject/collision/de_mainworld x87 residues: wave-4 full-TU findings reviewed;
+  no new successful source form. Do not count commutative/masked equality as strict.
+- IntersectLine/IntersectLineNode: modern wrapper/helper mapping was disproved by
+  target extents and callers; those wrong mappings are excluded. A direct LT1
+  IntersectLine attempt compiles but remains MAJOR_SOURCE_DELTA: 590 versus 577 B,
+  528/558 differing, first offset 4, four unexplained event blocks. Its pending-stack
+  frame is 0x3214 versus 0x321c observed; that is a diagnostic, not permission to
+  add padding. IntersectLineNode 0x1158e is not reconstructed.
+
+### Provenance audit and next targets
+
+Final canonical `python scripts/build_engine.py` succeeded. Strict counts:
+
+| Module | Baseline functions / B | Final functions / B | Gain functions / B |
+| --- | ---: | ---: | ---: |
+| Server.dll | 1,312 / 146,341 | 1,339 / 147,867 | +27 / +1,526 |
+| Client.exe | 1,547 / 225,434 | 1,593 / 230,826 | +46 / +5,392 |
+
+`build/engine_wave4/regcheck.py` against the saved wave-5 baseline reports
+**REGRESSIONS: 0**, including duplicate strict copies. The final group preserved every
+previously compiled object modulo COFF timestamp, not only exact statuses. Stored-form
+candidate and independent clean builds reproduced all objects and statuses. No engine
+build or strict-verifier code was changed by this worker; concurrent bookkeeping/audit
+and deltaclass commits are other workers' work. Renderer/driver trees were not edited.
+
+Complete per-function baseline -> final statuses, RVAs, byte sizes and canonical
+non-strict first-difference guidance are in `build/engine_wave5/final_report.json`;
+`context_residue_diffs.json` and `excluded_residue_diffs.json` include extra context and
+rejected-function diagnostics. Byte guidance includes missing original tail bytes;
+engverify's `problems` give its unmasked comparison counts. Guidance is not a status.
+VisitPVS remains Server 237/255 at first offset 13, Client 284/296 at first offset 1;
+AddClientObjects/AddServerObjects remain Server 17/70 and 19/72, Client 23/88 and 25/88,
+first offset 4 in all four. EulerRotateZ's Client first difference is offset 117;
+OnLoadWorldPacket's one byte is offset 172. ReallySendPacket's canonical Server first
+is offset 76; the old four-scope sweep did not preserve a separate best-object snapshot.
+
+Provenance cleanup replaces 15 files' matching inserted lines with genuine references to
+other files in the same pinned seed repo, retaining every other file's fresh operations.
+Their normalized materialized text is unchanged; all older object bytes are unchanged.
+Six old files still exceed the user's **total** ten-line rule. The updated audit tool's
+contiguous-run criterion is not used to claim those files clean:
+
+| Stored inserted text | Remaining matching lines |
+| --- | ---: |
+| clientde_impl/clientde_impl.cpp | 20 |
+| engine_avp2/MoveObject.cpp | 12 |
+| impl_common/impl_common.cpp | 19 |
+| managers/ClientMgr.cpp | 10 |
+| managers/ServerMgr.cpp | 21 |
+| rezmgr/rezmgr.cpp | 24 |
+
+The pre-existing engine file findings fall **16 -> 6**. All newly added source/storage
+files are below ten; the raw engine source audit has no ten-line findings. Full total-line
+results are in `build/engine_wave5/final_audit.json`. Exhaustive same-repo scans found no
+remaining donor for the six files. An impl_common AVP2 rebase still left 31 matching lines
+(worse than the retained 19-line donor cleanup), and the natural rezmgr TU split created
+102/105 matching inserted lines; both were rejected and remain private. Closing these
+old provenance findings requires a reviewed source/storage reconstruction, not cosmetic
+renaming or a relaxed threshold. The audit requirement is not claimed fully achieved.
+
+Changed engine deliverables: LOG.md and manifest.json; own console, DPlay defaults,
+TCP wrapper, model storage helper and VisitPVS TUs; new `client_filemgr`, `objectmgr`,
+`clippoly` seeded units; seed.json/edits.json in `clientde_impl`, `engine_avp2`,
+`engine_jupiter`, `impl_common`, `managers`, `packet`; generated analysis status.
+No git commit/push/reset/stash/history operation was performed.
+
+Continue direct LT1 IntersectLine, remaining model load/storage and motion behavior,
+cf_GetFileIdentifier receiver ownership, om_Term's source form, and Console/LASM/input.
+For the remaining packet/FP functions, test supported whole-TU context with all peers
+protected; no regression exception or verifier weakening is authorized.

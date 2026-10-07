@@ -543,9 +543,14 @@
 "ObjectBank<DLink> g_DLinkBank(64, 1024);\n",
 "\n",
 "\n",
-"#define CMSG_HELLO\t\t\t35\t\t// Talon's plus 30 (S_Net.cpp)\n",
-"#define MESSAGE_GUARANTEED\t(1<<7)\n"
+"#define CMSG_HELLO\t\t\t35\t\t// Talon's plus 30 (S_Net.cpp)\n"
 ]
+],
+[
+"copy",
+33,
+34,
+"src/client/clientshell.cpp"
 ],
 [
 "copy",
@@ -566,8 +571,18 @@
 "#define MUSICDRIVER_INVALIDDLL\t\t\t2\n",
 "#define MUSICDRIVER_INVALIDOPTIONS\t\t3\n",
 "\n",
-"#define LOADWORLD_LOADWORLDOBJECTS\t\t(1<<0)\t// (A) names\n",
-"#define LOADWORLD_RUNWORLD\t\t\t\t(1<<1)\n",
+"#define LOADWORLD_LOADWORLDOBJECTS\t\t(1<<0)\t// (A) names\n"
+]
+],
+[
+"copy",
+21,
+22,
+"src/server/s_concommand.cpp"
+],
+[
+"text",
+[
 "\n",
 "#define DEMO_NONE\t\t\t0\t\t// (A) name\n",
 "\n"
@@ -716,10 +731,18 @@
 "{\n",
 "public:\n",
 "\t\t\t\t\tCLMessageHelper(CClientMgr *pClientMgr);\t// Client.exe 0x11c90 (S)\n",
-"\tvirtual void\tSlot0();\t\t\t\t\t\t\t\t\t// OURS (stand-in for the vtable)\n",
-"\tCClientMgr\t\t*m_pClientMgr;\n",
-"};\n",
-"\n",
+"\tvirtual void\tSlot0();\t\t\t\t\t\t\t\t\t// OURS (stand-in for the vtable)\n"
+]
+],
+[
+"copy",
+165,
+168,
+"src/client/clientde_impl.cpp"
+],
+[
+"text",
+[
 "// The client's move abstraction (cmoveabstract.cpp; vtable Client.exe 0x47f678, the 12 SMoveAbstract slots).\n",
 "class CMoveAbstract\n",
 "{\n",
@@ -730,8 +753,18 @@
 "\tvirtual CollisionInfo*& GetCollisionInfo();\n",
 "\tvirtual void\tDoTouchNotify(DObject *pMain, DObject *pTouching, DVector &stopVel, float forceMag);\n",
 "\tvirtual void\tPutObjectInContainer(DObject *pObj, DObject *pContainer);\n",
-"\tvirtual void\tBreakContainerLinks(DObject *pObj);\n",
-"\tvirtual void\tMoveAttachments(MoveState *pState);\n",
+"\tvirtual void\tBreakContainerLinks(DObject *pObj);\n"
+]
+],
+[
+"copy",
+23,
+24,
+"include/cmoveabstract.h"
+],
+[
+"text",
+[
 "\tvirtual BOOL\tShouldPushObject(MoveState *pState, DObject *pPusher, DObject *pPushee);\n",
 "\tvirtual void\tDoCrush(DObject *pObject, DObject *pCrusher);\n",
 "\tvirtual void\tCheckMaxPos(MoveState *pState, DVector *pPos);\n",
@@ -898,8 +931,18 @@
 [
 "text",
 [
-"// This file.\n",
-"void\t\tcm_OnEnterServer(CClientMgr *pClientMgr);\n",
+"// This file.\n"
+]
+],
+[
+"copy",
+244,
+245,
+"include/clientmgr.h"
+],
+[
+"text",
+[
 "void\t\tcm_RunAutoConfig(CClientMgr *pClientMgr, char *pFilename, DDWORD flags);\n",
 "void\t\tcm_RunCommandLine(CClientMgr *pClientMgr, DDWORD flags);\n",
 "void\t\tcm_SaveAutoConfig(CClientMgr *pClientMgr, char *pFilename);\n",
@@ -1906,9 +1949,14 @@
 841
 ],
 [
+"copy",
+716,
+717,
+"src/kernel/net/sys/win/udpdriver.cpp"
+],
+[
 "text",
 [
-"\t\tstartTime = time_GetTime();\n",
 "\t\twaitTime = minFrameTime - frameTime;\n",
 "\t\tfor(i=0; i < 500; i++)\n",
 "\t\t{\n",
@@ -3548,9 +3596,14 @@
 1952
 ],
 [
+"copy",
+176,
+177,
+"src/client/cobject.cpp"
+],
+[
 "text",
 [
-"\tpClientMgr = g_pClientMgr;\n",
 "\n",
 "\tpIdent = (FileIdentifier_t*)pLeech->m_pUserData;\n",
 "\tif(pIdent)\n"
@@ -3562,9 +3615,14 @@
 1956
 ],
 [
+"copy",
+1599,
+1600,
+"src/client/shellnet.cpp"
+],
+[
 "text",
 [
-"\t\tpModel = (Model*)pIdent->m_pData;\n",
 "\t\tif(pModel)\n"
 ]
 ],
@@ -3574,10 +3632,10 @@
 1958
 ],
 [
-"text",
-[
-"\t\t\tpListHead = &pClientMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;\n"
-]
+"copy",
+138,
+139,
+"src/client/cobject.cpp"
 ],
 [
 "copy",
@@ -3748,6 +3806,8 @@
 [
 "text",
 [
+"#define __PACKET_ACCESSORS__       // OURS: LT1 CPacket typed inline accessors for selected packet callers\n",
+"#define __NETMGR_PACKET_ACCESSORS__ // OURS: NetMgr-only LT1 typed writes\n",
 "#define __NETMGR_DRIVER_CALLS__     // OURS: netmgr_lt1.h's network-implementation declarations (see there)\n",
 "#include \"servermgr_lt1.h\"\n"
 ]
@@ -4274,7 +4334,7 @@
 "text",
 [
 "\t\t\tcPacket->SetPacketID(1);\n",
-"\t\t\tcPacket->WriteType((DBYTE)1);\n"
+"\t\t\tcPacket->WriteByte(1);\n"
 ]
 ],
 [
@@ -6919,11 +6979,16 @@
 37
 ],
 [
-"text",
+"copy",
+115,
+116,
+"include/servermgr.h"
+],
 [
-"#define PUTTINGINTOWORLD_LOADEDWORLD    1\n",
-"#define PUTTINGINTOWORLD_PRELOADED      3\n"
-]
+"copy",
+117,
+118,
+"include/servermgr.h"
 ],
 [
 "copy",
@@ -6933,18 +6998,36 @@
 [
 "text",
 [
-"// Object change flags (LT1 s_object.h; values [STRICT FillPacketFromInfo], names AVP2).\n",
-"#define CF_NEWOBJECT        (1<<0)\n",
-"#define CF_POSITION         (1<<1)\n",
-"#define CF_ROTATION         (1<<2)\n",
-"#define CF_FLAGS            (1<<3)\n",
-"#define CF_SCALE            (1<<4)\n",
-"#define CF_MODELINFO        (1<<5)\n",
-"#define CF_RENDERINFO       (1<<6)\n",
-"#define CF_OTHER            (1<<7)\n",
-"#define CF_ATTACHMENTS      (1<<8)\n",
-"#define CF_TELEPORT         (1<<9)\n",
-"#define CF_SNAPROTATION     (1<<10)\n",
+"// Object change flags (LT1 s_object.h; values [STRICT FillPacketFromInfo], names AVP2).\n"
+]
+],
+[
+"copy",
+67,
+73,
+"src/client/shellnet.cpp"
+],
+[
+"copy",
+239,
+240,
+"include/serverde_impl.h"
+],
+[
+"text",
+[
+"#define CF_OTHER            (1<<7)\n"
+]
+],
+[
+"copy",
+75,
+78,
+"src/client/shellnet.cpp"
+],
+[
+"text",
+[
 "#define CF_OTHERFLAGMASK    (CF_ATTACHMENTS|CF_TELEPORT|CF_SNAPROTATION)\n"
 ]
 ],
@@ -6954,9 +7037,14 @@
 38
 ],
 [
+"copy",
+59,
+60,
+"include/servermgr.h"
+],
+[
 "text",
 [
-"#define CFLAG_SENDCOBJROTATION  (1<<3)\n",
 "\n",
 "// The object color sent as 4 bits per channel (a two-byte bitfield local: the Shogo Linux code\n",
 "// writes the nibbles into two stack bytes; names OURS).\n",
@@ -7132,10 +7220,10 @@
 236
 ],
 [
-"text",
-[
-"\tif(changeFlags & CF_NEWOBJECT)\n"
-]
+"copy",
+574,
+575,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -7221,10 +7309,10 @@
 286
 ],
 [
-"text",
-[
-"\tif(changeFlags & CF_NEWOBJECT)\n"
-]
+"copy",
+574,
+575,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -7289,9 +7377,14 @@
 [
 "text",
 [
-"\t\t// Write the WorldModel name or the filename.\n",
-"\t\tif(pObj->m_ObjectType == OT_WORLDMODEL)\n"
+"\t\t// Write the WorldModel name or the filename.\n"
 ]
+],
+[
+"copy",
+1680,
+1681,
+"src/shared/moveobject.cpp"
 ],
 [
 "copy",
@@ -7344,10 +7437,14 @@
 328
 ],
 [
+"copy",
+688,
+690,
+"src/client/clientde_impl.cpp"
+],
+[
 "text",
 [
-"\t\tif(pObj->m_ObjectType == OT_MODEL)\n",
-"\t\t{\n",
 "\t\t\tpInst = (ModelInstance*)pObj;\n"
 ]
 ],
@@ -7409,10 +7506,10 @@
 381
 ],
 [
-"text",
-[
-"\tif(changeFlags & CF_FLAGS)\n"
-]
+"copy",
+595,
+596,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -7483,10 +7580,10 @@
 420
 ],
 [
-"text",
-[
-"\tif(changeFlags & CF_SCALE)\n"
-]
+"copy",
+623,
+624,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -7511,10 +7608,10 @@
 428
 ],
 [
-"text",
-[
-"\tif(changeFlags & (CF_POSITION|CF_TELEPORT))\n"
-]
+"copy",
+636,
+637,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -7550,10 +7647,10 @@
 483
 ],
 [
-"text",
-[
-"\tif(changeFlags & (CF_ROTATION|CF_SNAPROTATION))\n"
-]
+"copy",
+654,
+655,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -7598,10 +7695,10 @@
 504
 ],
 [
-"text",
-[
-"\tif(changeFlags & CF_ATTACHMENTS)\n"
-]
+"copy",
+664,
+665,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -7661,9 +7758,14 @@
 [
 "text",
 [
-"\t\t// Write the hidden node list.\n",
-"\t\tif(pObj->m_ObjectType == OT_MODEL)\n"
+"\t\t// Write the hidden node list.\n"
 ]
+],
+[
+"copy",
+688,
+689,
+"src/client/clientde_impl.cpp"
 ],
 [
 "copy",
@@ -7722,10 +7824,10 @@
 579
 ],
 [
-"text",
-[
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+3618,
+3619,
+"src/client/clientde_impl.cpp"
 ],
 [
 "copy",
@@ -7934,10 +8036,10 @@
 668
 ],
 [
-"text",
-[
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+3618,
+3619,
+"src/client/clientde_impl.cpp"
 ],
 [
 "copy",
@@ -7977,10 +8079,10 @@
 698
 ],
 [
-"text",
-[
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+3618,
+3619,
+"src/client/clientde_impl.cpp"
 ],
 [
 "copy",
@@ -8180,10 +8282,10 @@
 796
 ],
 [
-"text",
-[
-"\t\tif(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_SOUNDPLAYSOUNDFLAGS)\n"
-]
+"copy",
+892,
+893,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -8191,10 +8293,10 @@
 802
 ],
 [
-"text",
-[
-"\t\tif(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_SOUNDPRIORITY)\n"
-]
+"copy",
+902,
+903,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -8213,10 +8315,10 @@
 810
 ],
 [
-"text",
-[
-"\t\t\tif(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_RADIUS)\n"
-]
+"copy",
+910,
+911,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -8511,10 +8613,10 @@
 962
 ],
 [
-"text",
-[
-"\tif(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_SOUNDPLAYSOUNDFLAGS)\n"
-]
+"copy",
+892,
+893,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -8522,10 +8624,10 @@
 968
 ],
 [
-"text",
-[
-"\tif(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_SOUNDPRIORITY)\n"
-]
+"copy",
+902,
+903,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -8544,10 +8646,10 @@
 976
 ],
 [
-"text",
-[
-"\t\tif(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_RADIUS)\n"
-]
+"copy",
+910,
+911,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -9052,31 +9154,69 @@
 22
 ],
 [
+"copy",
+67,
+69,
+"src/client/shellnet.cpp"
+],
+[
+"copy",
+236,
+241,
+"include/serverde_impl.h"
+],
+[
+"copy",
+76,
+78,
+"src/client/shellnet.cpp"
+],
+[
 "text",
 [
-"#define CF_NEWOBJECT        (1<<0)\r\n",
-"#define CF_POSITION         (1<<1)\r\n",
-"#define CF_FLAGS            (1<<3)\r\n",
-"#define CF_SCALE            (1<<4)\r\n",
-"#define CF_MODELINFO        (1<<5)\r\n",
-"#define CF_RENDERINFO       (1<<6)\r\n",
-"#define CF_ATTACHMENTS      (1<<8)\r\n",
-"#define CF_TELEPORT         (1<<9)\r\n",
-"#define CF_SNAPROTATION     (1<<10)\r\n",
 "\r\n",
-"#define MO_DETACHSTANDING   (1<<0)      // (A) names; value 5 [STRICT UpdateObject]\r\n",
-"#define MO_MOVESTANDINGONS  (1<<2)\r\n",
-"\r\n",
-"#define INVALID_OBJECTID    0xFFFF\r\n",
+"#define MO_DETACHSTANDING   (1<<0)      // (A) names; value 5 [STRICT UpdateObject]\r\n"
+]
+],
+[
+"copy",
+14,
+15,
+"include/moveobject.h"
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+38,
+39,
+"include/servermgr.h"
+],
+[
+"text",
+[
 "#define PT_STRING_LOAD      0\r\n",
 "\r\n",
 "// Object-creation property: the list on CServerMgr::m_pCurProps, built by LoadObjects and read by the\r\n",
 "// GetProp* functions of serverde_impl (AVP2 layout; dalloc(propLen + 0x5b) [STRICT]).\r\n",
 "struct PropEntry\r\n",
 "{\r\n",
-"\tDDWORD\t\tm_Type;\t\t\t// 0x00 PT_\r\n",
-"\tchar\t\tm_Name[0x50];\t// 0x04\r\n",
-"\tPropEntry\t*m_pNext;\t\t// 0x54\r\n",
+"\tDDWORD\t\tm_Type;\t\t\t// 0x00 PT_\r\n"
+]
+],
+[
+"copy",
+79,
+81,
+"include/s_object.h"
+],
+[
+"text",
+[
 "\tDBYTE\t\tm_Data[1];\t\t// 0x58 value (propLen bytes)\r\n",
 "};\r\n",
 "\r\n",
@@ -9109,14 +9249,29 @@
 30
 ],
 [
+"copy",
+1605,
+1606,
+"src/server/serverde_impl.cpp"
+],
+[
 "text",
 [
-"\tObjectCreateStruct theStruct;\r\n",
 "\tLPBASECLASS pObject;\r\n",
 "\tClassDef *pClass;\r\n",
 "\tDRESULT dResult;\r\n",
-"\r\n",
-"\tINIT_OBJECTCREATESTRUCT(theStruct);\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+1607,
+1608,
+"src/server/serverde_impl.cpp"
+],
+[
+"text",
+[
 "\ttheStruct.m_ObjectType = OT_NORMAL;\r\n",
 "\ttheStruct.m_Flags = 0;\r\n",
 "\tVEC_INIT(theStruct.m_Pos);\r\n",
@@ -9259,10 +9414,10 @@
 69
 ],
 [
-"text",
-[
-"\tif(pObject->m_ObjectType == OT_SPRITE)\r\n"
-]
+"copy",
+628,
+629,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -9292,10 +9447,10 @@
 80
 ],
 [
-"text",
-[
-"\tif(pObject->m_ObjectType == OT_MODEL)\r\n"
-]
+"copy",
+361,
+362,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -9386,9 +9541,18 @@
 "\tDDWORD nFrameTimeMS;\r\n",
 "\tAnimTracker *pTracker;\r\n",
 "\r\n",
-"\tnFrameTimeMS = (DDWORD)(pServerMgr->m_FrameTime * 1000.0f);\r\n",
-"\tif(pObj->m_ObjectType == OT_MODEL)\r\n",
-"\t{\r\n",
+"\tnFrameTimeMS = (DDWORD)(pServerMgr->m_FrameTime * 1000.0f);\r\n"
+]
+],
+[
+"copy",
+688,
+690,
+"src/client/clientde_impl.cpp"
+],
+[
+"text",
+[
 "\t\tpTracker = &((ModelInstance*)pObj)->m_AnimTracker;\r\n"
 ]
 ],
@@ -10263,10 +10427,10 @@
 571
 ],
 [
-"text",
-[
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\r\n"
-]
+"copy",
+3618,
+3619,
+"src/client/clientde_impl.cpp"
 ],
 [
 "copy",
@@ -10446,10 +10610,10 @@
 640
 ],
 [
-"text",
-[
-"\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\r\n"
-]
+"copy",
+3618,
+3619,
+"src/client/clientde_impl.cpp"
 ],
 [
 "copy",
@@ -10676,10 +10840,10 @@
 224
 ],
 [
-"text",
-[
-"        for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+1451,
+1452,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -10787,10 +10951,10 @@
 265
 ],
 [
-"text",
-[
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+1451,
+1452,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -12019,10 +12183,10 @@
 738
 ],
 [
-"text",
-[
-"\t\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+1451,
+1452,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -12148,10 +12312,10 @@
 858
 ],
 [
-"text",
-[
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+1451,
+1452,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -12182,10 +12346,10 @@
 870
 ],
 [
-"text",
-[
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+1451,
+1452,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -12231,10 +12395,10 @@
 888
 ],
 [
-"text",
-[
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+1451,
+1452,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -12986,8 +13150,18 @@
 "\t}\n",
 "\n",
 "\tpStream->SeekTo(0);\n",
-"\n",
-"\tmemset(&request, 0, sizeof(request));\n",
+"\n"
+]
+],
+[
+"copy",
+192,
+193,
+"src/client/consolecommands.cpp"
+],
+[
+"text",
+[
 "\trequest.m_pStream = pStream;\n",
 "\trequest.m_ppWorld = &m_pWorld;\n",
 "#ifdef DE_SERVER_COMPILE\n",
@@ -13044,10 +13218,10 @@
 436
 ],
 [
-"text",
-[
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+1451,
+1452,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -13576,8 +13750,18 @@
 [
 "text",
 [
-"    DLink *pCur, *pListHead;\n",
-"    ModelInstance *pInstance;\n",
+"    DLink *pCur, *pListHead;\n"
+]
+],
+[
+"copy",
+246,
+247,
+"src/server/server_extradata.cpp"
+],
+[
+"text",
+[
 "    Model *pModel;\n",
 "    HHASHITERATOR hIterator;\n",
 "    HHASHELEMENT hElement;\n",
@@ -13602,11 +13786,20 @@
 1274
 ],
 [
+"copy",
+1451,
+1453,
+"src/client/shellnet.cpp"
+],
+[
+"copy",
+263,
+264,
+"src/server/server_extradata.cpp"
+],
+[
 "text",
 [
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
-"    {\n",
-"        pInstance = (ModelInstance*)pCur->m_pData;\n",
 "        ASSERT(pInstance->m_Object.m_ObjectType == OT_MODEL);   // (S) original ASSERT text (Mac Shogo)\n"
 ]
 ],
@@ -13678,10 +13871,18 @@
 "            if(g_DebugLevel >= 2)\n",
 "                dsi_PrintToConsole(\"Debug: Server caching out model %s\", pModel->m_pFilename);\n",
 "\n",
-"            model_Destroy(pModel);\n",
-"            hs_RemoveElement(pServerMgr->m_hModelTable, hElement);\n",
-"        }\n",
-"    }\n",
+"            model_Destroy(pModel);\n"
+]
+],
+[
+"copy",
+705,
+708,
+"src/server/s_object.cpp"
+],
+[
+"text",
+[
 "\n"
 ]
 ],
@@ -13709,10 +13910,10 @@
 1274
 ],
 [
-"text",
-[
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+1451,
+1452,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -13754,10 +13955,10 @@
 1296
 ],
 [
-"text",
-[
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+1451,
+1452,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -14350,10 +14551,10 @@
 265
 ],
 [
-"text",
-[
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+1451,
+1452,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -14459,9 +14660,18 @@
 "\t\treturn FALSE;\n",
 "\t}\n",
 "\n",
-"\t// Limit the radii...\n",
-"\tif(pPlaySoundInfo->m_dwFlags & (PLAYSOUND_AMBIENT | PLAYSOUND_3D))\n",
-"\t{\n",
+"\t// Limit the radii...\n"
+]
+],
+[
+"copy",
+1071,
+1073,
+"src/client/shellnet.cpp"
+],
+[
+"text",
+[
 "\t\tpPlaySoundInfo->m_fOuterRadius = DCLAMP(pPlaySoundInfo->m_fOuterRadius, 1.0f, 65000.0f);\n",
 "\t\tpPlaySoundInfo->m_fInnerRadius = DCLAMP(pPlaySoundInfo->m_fInnerRadius, 1.0f, 65000.0f);\n",
 "\t}\n",
@@ -14705,11 +14915,18 @@
 "\tCPacketRef cPacket;\n",
 "\n",
 "\tif(g_pServerMgr)\n",
-"\t{\n",
-"\t\tva_start(marker, pMsg);\n",
-"\t\tvsprintf(msg, pMsg, marker);\n",
-"\t\tva_end(marker);\n",
-"\n",
+"\t{\n"
+]
+],
+[
+"copy",
+769,
+773,
+"src/kernel/sys/win/dsys_interface.cpp"
+],
+[
+"text",
+[
 "\t\tcPacket = packet_Get();\n",
 "\t\tcPacket->WriteType((DBYTE)0);\n",
 "\t\tcPacket->WriteString(msg);\n",
@@ -14804,10 +15021,10 @@
 1584
 ],
 [
-"text",
-[
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+1451,
+1452,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -17201,14 +17418,9 @@
 ],
 [
 "copy",
-37,
-38
-],
-[
-"text",
-[
-"#define SMSG_SKYDEF                 17\n"
-]
+39,
+41,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -17287,15 +17499,42 @@
 [
 "text",
 [
-"// Client states, putting-into-world stages, flags (values [STRICT]; names (J) unless marked).\n",
-"#define CLIENT_CONNECTED            0\n",
-"#define CLIENT_PUTTINGINWORLD       2\n",
-"#define PUTTINGINTOWORLD_LOADINGWORLD   0\n",
-"#define PUTTINGINTOWORLD_LOADEDWORLD    1\n",
-"#define PUTTINGINTOWORLD_PRELOADING     2\n",
-"#define PUTTINGINTOWORLD_PRELOADED      3\n",
-"#define CFLAG_WANTALLFILES          (1<<0)\n",
-"#define CFLAG_SENDCOBJROTATION      (1<<3)\n",
+"// Client states, putting-into-world stages, flags (values [STRICT]; names (J) unless marked).\n"
+]
+],
+[
+"copy",
+68,
+69,
+"include/servermgr.h"
+],
+[
+"copy",
+70,
+71,
+"include/servermgr.h"
+],
+[
+"copy",
+114,
+118,
+"include/servermgr.h"
+],
+[
+"copy",
+56,
+57,
+"include/servermgr.h"
+],
+[
+"copy",
+59,
+60,
+"include/servermgr.h"
+],
+[
+"text",
+[
 "#define CFLAG_FORCENEXTUPDATE       (1<<4)  // OURS (cleared by each update; S_Net sets it)\n"
 ]
 ],
@@ -17318,10 +17557,24 @@
 [
 "text",
 [
-"// Object change flags (s_object.h; as S_Net.cpp).\n",
-"#define CF_NEWOBJECT                (1<<0)\n",
-"#define CF_POSITION                 (1<<1)\n",
-"#define CF_ATTACHMENTS              (1<<8)\n",
+"// Object change flags (s_object.h; as S_Net.cpp).\n"
+]
+],
+[
+"copy",
+67,
+69,
+"src/client/shellnet.cpp"
+],
+[
+"copy",
+75,
+76,
+"src/client/shellnet.cpp"
+],
+[
+"text",
+[
 "#define CF_SENTINFO                 (1<<12)\n"
 ]
 ],
@@ -17474,8 +17727,18 @@
 "void        SendToClient(CServerMgr *pServerMgr, Client *pClient, DBYTE msgID, CPacket *pPacket,\n",
 "                BOOL bSendToAttachments, DDWORD packetFlags);                   // S_Net.cpp 0x1e0f2\n",
 "BOOL        FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, ObjInfo *pInfo,\n",
-"                CPacket *pPacket);                                              // S_Net.cpp 0x1dc35\n",
-"void        FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTrack, ObjInfo *pInfo,\n",
+"                CPacket *pPacket);                                              // S_Net.cpp 0x1dc35\n"
+]
+],
+[
+"copy",
+722,
+723,
+"src/server/s_net.cpp"
+],
+[
+"text",
+[
 "                Client *pClient, CPacket *pPacket);                             // S_Net.cpp 0x1e362\n",
 "void        WriteEventToPacket(CServerMgr *pServerMgr, CServerEvent *pEvent, Client *pClient,\n",
 "                CPacket *pPacket);                                              // S_Net.cpp 0x1e613\n",
@@ -17736,10 +17999,10 @@
 383
 ],
 [
-"text",
-[
-"        for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+787,
+788,
+"src/client/clientmgr.cpp"
 ],
 [
 "copy",
@@ -17791,10 +18054,10 @@
 412
 ],
 [
-"text",
-[
-"        for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+787,
+788,
+"src/client/clientmgr.cpp"
 ],
 [
 "copy",
@@ -17887,9 +18150,18 @@
 [
 "    cPacket = packet_Get();\n",
 "\n",
-"    pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_LIGHT].m_Head;\n",
-"    for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n",
-"    {\n",
+"    pListHead = &pServerMgr->m_ObjectMgr.m_ObjectLists[OT_LIGHT].m_Head;\n"
+]
+],
+[
+"copy",
+787,
+789,
+"src/client/clientmgr.cpp"
+],
+[
+"text",
+[
 "        pLight = (DynamicLight*)pCur->m_pData;\n",
 "\n",
 "        if(pLight->m_Object.m_Flags & FLAG_FOGLIGHT)\n",
@@ -18364,10 +18636,10 @@
 694
 ],
 [
-"text",
-[
-"        for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)\n"
-]
+"copy",
+787,
+788,
+"src/client/clientmgr.cpp"
 ],
 [
 "copy",
@@ -19755,8 +20027,18 @@
 "    D_WORD netFlags, flags;\n",
 "    DBYTE animInfo;\n",
 "    AnimTracker *pTracker;\n",
-"\n",
-"    netFlags = pObj->sd->m_NetFlags;\n",
+"\n"
+]
+],
+[
+"copy",
+225,
+226,
+"src/server/s_net.cpp"
+],
+[
+"text",
+[
 "    if(!(netFlags & (NETFLAG_ANIMUNGUARANTEED | NETFLAG_POSUNGUARANTEED | NETFLAG_ROTUNGUARANTEED)))\n",
 "        return;\n",
 "\n",
@@ -20163,10 +20445,10 @@
 1479
 ],
 [
-"text",
-[
-"            if(pRecord && pRecord->m_pRecordData)\n"
-]
+"copy",
+311,
+312,
+"src/client/shellnet.cpp"
 ],
 [
 "copy",
@@ -20596,10 +20878,10 @@
 1678
 ],
 [
-"text",
-[
-"    for(i=0; i < MAX_SKYOBJECTS; i++)\n"
-]
+"copy",
+1767,
+1768,
+"src/client/clientmgr.cpp"
 ],
 [
 "copy",
@@ -21091,9 +21373,14 @@
 "text",
 [
 "    cPacket->WriteRaw(&pServerMgr->m_SkyDef, sizeof(pServerMgr->m_SkyDef));\n",
-"    cPacket->WriteType((D_WORD)MAX_SKYOBJECTS);\n",
-"    for(i=0; i < MAX_SKYOBJECTS; i++)\n"
+"    cPacket->WriteType((D_WORD)MAX_SKYOBJECTS);\n"
 ]
+],
+[
+"copy",
+1767,
+1768,
+"src/client/clientmgr.cpp"
 ],
 [
 "copy",
@@ -21167,10 +21454,14 @@
 1908
 ],
 [
+"copy",
+1767,
+1769,
+"src/client/clientmgr.cpp"
+],
+[
 "text",
 [
-"    for(i=0; i < MAX_SKYOBJECTS; i++)\n",
-"    {\n",
 "        if(g_pServerMgr->m_SkyObjects[i] == pObject->m_ObjectID)\n"
 ]
 ],
@@ -22365,10 +22656,10 @@
 594
 ],
 [
-"text",
-[
-"\tif(pObject->m_ObjectType == OT_MODEL)\r\n"
-]
+"copy",
+1893,
+1894,
+"src/client/clientmgr.cpp"
 ],
 [
 "copy",
@@ -22437,10 +22728,10 @@
 613
 ],
 [
-"text",
-[
-"\tif(pObject->m_ObjectType == OT_MODEL)\r\n"
-]
+"copy",
+1893,
+1894,
+"src/client/clientmgr.cpp"
 ],
 [
 "copy",
@@ -23398,8 +23689,18 @@
 "    D_WORD      *m_ObjectIDs;       // +0x4\r\n",
 "};\r\n",
 "\r\n",
-"// Server events (engine strand; (A) names, LT1 layout from CreateServerEvent 0x1e291).\r\n",
-"#define EVENT_PLAYSOUND     0\r\n",
+"// Server events (engine strand; (A) names, LT1 layout from CreateServerEvent 0x1e291).\r\n"
+]
+],
+[
+"copy",
+14,
+15,
+"include/serverevent.h"
+],
+[
+"text",
+[
 "typedef struct ClientStructNode_t   // 0x18 [sb_Init2(&m_ClientStructNodeBank, 0x18, ..)]\r\n",
 "{\r\n",
 "    DLink       m_mllNode;          // +0x00 in Client_t::m_Events, m_pData = the event\r\n",
@@ -23419,10 +23720,18 @@
 "    BYTE        m_Unk_14C[0x158 - 0x14c];\r\n",
 "};\r\n",
 "\r\n",
-"// Per-client file ID info (sound parameters last sent); LT1 layout from GetSoundFileIDInfoFlags 0x1e5a2.\r\n",
-"#define FILEIDINFOF_SOUNDPLAYSOUNDFLAGS (1<<0)\r\n",
-"#define FILEIDINFOF_SOUNDPRIORITY       (1<<1)\r\n",
-"#define FILEIDINFOF_RADIUS              (1<<2)\r\n",
+"// Per-client file ID info (sound parameters last sent); LT1 layout from GetSoundFileIDInfoFlags 0x1e5a2.\r\n"
+]
+],
+[
+"copy",
+23,
+26,
+"include/s_client.h"
+],
+[
+"text",
+[
 "typedef struct FileIDInfo_t\r\n",
 "{\r\n",
 "    BYTE        m_nChangeFlags;         // +0x0\r\n",
@@ -23572,8 +23881,18 @@
 "    virtual CollisionInfo*& GetCollisionInfo();\r\n",
 "    virtual void    DoTouchNotify(DObject *pMain, DObject *pTouching, DVector &stopVel, float forceMag);\r\n",
 "    virtual void    PutObjectInContainer(DObject *pObj, DObject *pContainer);\r\n",
-"    virtual void    BreakContainerLinks(DObject *pObj);\r\n",
-"    virtual void    MoveAttachments(MoveState *pState);\r\n",
+"    virtual void    BreakContainerLinks(DObject *pObj);\r\n"
+]
+],
+[
+"copy",
+23,
+24,
+"include/cmoveabstract.h"
+],
+[
+"text",
+[
 "    virtual BOOL    ShouldPushObject(MoveState *pState, DObject *pPusher, DObject *pPushee);\r\n",
 "    virtual void    DoCrush(DObject *pObject, DObject *pCrusher);\r\n",
 "    virtual void    CheckMaxPos(MoveState *pState, DVector *pPos);\r\n",
@@ -23603,8 +23922,18 @@
 "// {0x21052, 0x1dbd5, 0x1dbf5, 0x1dc0d}).\r\n",
 "class CNetHandler\r\n",
 "{\r\n",
-"public:\r\n",
-"    virtual         ~CNetHandler() {}\r\n",
+"public:\r\n"
+]
+],
+[
+"copy",
+238,
+239,
+"include/netmgr.h"
+],
+[
+"text",
+[
 "    virtual BOOL    NewConnectionNotify(CBaseConn *id, BOOL bIsLocal)=0;    // (A) s_net.cpp\r\n",
 "    virtual void    DisconnectNotify(CBaseConn *id)=0;                      // (A)\r\n",
 "    virtual void    HandleUnknownPacket(CPacket *pPacket, DBYTE senderAddr[4], D_WORD senderPort)=0;  // (S)\r\n",
@@ -23631,12 +23960,18 @@
 "#endif\r\n",
 "    // (S) name. Inline: Client.exe expands it into Eng_SPhysicsLT::SetGlobalForce; Server.dll keeps an\r\n",
 "    // out-of-line COMDAT (0x20fef, emitted with server_interface.cpp's neighbours) [STRICT both].\r\n",
-"    void        SetForce(DVector *pForce)\r\n",
-"    {\r\n",
-"        m_Force = *pForce;\r\n",
-"        m_ForceMag = m_Force.Mag();\r\n",
-"        if(m_ForceMag > 0.00001f)\r\n",
-"        {\r\n",
+"    void        SetForce(DVector *pForce)\r\n"
+]
+],
+[
+"copy",
+21,
+26,
+"include/motion.h"
+],
+[
+"text",
+[
 "            m_ForceDir = m_Force;\r\n",
 "            m_ForceDir /= m_ForceMag;\r\n",
 "        }\r\n",
@@ -23881,9 +24216,14 @@
 "src/server/servermgr.cpp"
 ],
 [
+"copy",
+16,
+17,
+"src/server/s_concommand.cpp"
+],
+[
 "text",
 [
-"void        sm_ClearAutoDeactivate(CServerMgr *pServerMgr);\r\n",
 "void        sm_ActivateObject(DObject *pObj, void *pUser);\r\n",
 "\r\n",
 "// Other TUs.\r\n",

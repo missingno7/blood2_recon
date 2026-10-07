@@ -3,6 +3,11 @@
 [
 "text",
 [
+"// RECONSTRUCTED SOURCE -- NOT original Monolith source.\r\n",
+"// Original TU: common_draw.cpp (Shogo sibling symbols); AVP2-Reconstructed descendant seed, licence unclear.\r\n",
+"// OURS: LT1 field declarations and observed sky/perspective/frustum operations from binary reads.\r\n",
+"// Strict helpers verified with scripts/build_renderer.py on Blood II 2.1 and SDK 24.2a, d3d and soft.\r\n",
+"// r_InitFrustrum2 remains UNPROVEN: floating-point evaluation/order and integer rounding need reconstruction.\r\n",
 "// Blood II reconstruction -- LT1 renderers, common draw unit (partial): the portal visibility test, the projection cache\r\n",
 "// of a ViewParams, the lit-poly list of the frame, the unit's StructBanks and the renderer's ViewParams. d3d.ren 2.1\r\n",
 "// 0x13310-0x135bb (ICL 3.0 -O1 -Qip: frame-pointer and push-style code), soft.ren 2.1 0x1760-0x1a3b (-O2 -Qip), LithTech\r\n",
@@ -11,7 +16,18 @@
 "// Seeded unit renderer_avp2: the portal test and the projection cache are the AVP2-Reconstructed common_draw.cpp\r\n",
 "// functions (FUN_1000f458, FUN_1000f6de; the LT2.2 descendants of these LT1 functions), back-evolved to the LT1 data\r\n",
 "// (UserPortal, the LT1 ViewParams offsets, the Blood II loop forms); the rest OURS (BINARY_DECOMPILED).\r\n",
-"#include \"r_slots.h\"\r\n",
+"#include \"r_slots.h\"\r\n"
+]
+],
+[
+"copy",
+15,
+16
+],
+[
+"text",
+[
+"#include \"matrix_ops.h\"\r\n",
 "#define ASSERT(exp)\t\t// release build\r\n",
 "#include \"struct_bank.h\"\t// released StdLith header (Misc): sb_Free, sb_Init2, sb_Term\r\n"
 ]
@@ -24,23 +40,47 @@
 [
 "text",
 [
-"// The renderer's view state (d3d.ren 0x1005255c, soft.ren 0x1003b5a0; filled by r_InitFrustrum2; layout from the\r\n",
-"// binaries, names: the AVP2 / Jupiter ViewParams members where the role matches).\r\n",
+"// The LT1 ViewParams offsets are mapped from r_InitFrustrum2 data references.\r\n",
+"struct ViewBoxDef\r\n",
+"{\r\n",
+"    DVector m_COP;\r\n",
+"    float m_WindowSize[2];\r\n",
+"    float m_NearZ, m_FarZ;\r\n",
+"};\r\n",
 "struct ViewParams\r\n",
 "{\r\n",
-"\tuint8\t\tm_Unknown000[0x15c];\r\n",
-"\tDMatrix\t\tm_DeviceTimesProjection;\t// +0x15c\r\n",
-"\tuint8\t\tm_Unknown19c[0x80];\r\n",
-"\tfloat\t\tm_fProjXScale;\t\t\t\t// +0x21c (r_SetupFastProjection: cached matrix elements)\r\n",
-"\tfloat\t\tm_fProjXOffset;\t\t\t\t// +0x220\r\n",
-"\tfloat\t\tm_fProjYScale;\t\t\t\t// +0x224\r\n",
-"\tfloat\t\tm_fProjYOffset;\t\t\t\t// +0x228\r\n",
-"\tfloat\t\tm_fProjZScale;\t\t\t\t// +0x22c\r\n",
-"\tfloat\t\tm_fProjZOffset;\t\t\t\t// +0x230\r\n",
-"\tuint8\t\tm_Unknown234[0x9c];\r\n",
-"\tDPlane\t\tm_ClipPlanes[6];\t\t\t// +0x2d0 world space: near, far, left, top, right, bottom\r\n",
-"\tuint8\t\tm_Unknown330[0x90];\r\n",
-"\tDVector\t\tm_SkyViewPos;\t\t\t\t// +0x3c0\r\n",
+"    ViewBoxDef m_ViewBox;                     // +0x000\r\n",
+"    int m_Rect[4];                             // +0x01c\r\n",
+"    float m_fScreenMinX, m_fScreenMaxX;        // +0x02c\r\n",
+"    float m_fScreenMinY, m_fScreenMaxY;        // +0x034\r\n",
+"    int m_nScreenMinX, m_nScreenMinY;          // +0x03c\r\n",
+"    int m_nScreenMaxX, m_nScreenMaxY;          // +0x044\r\n",
+"    uint8 m_Unknown04c[8];                      // +0x04c\r\n",
+"    float m_fScreenWidth, m_fScreenHeight;      // +0x054\r\n",
+"    float m_fHalfScreenWidth, m_fHalfScreenHeight; // +0x05c\r\n",
+"    float m_fInvHalfScreenWidth, m_fInvHalfScreenHeight; // +0x064\r\n",
+"    float m_fScreenCenterX, m_fScreenCenterY;   // +0x06c\r\n",
+"    float m_fProjectionScaleX, m_fProjectionScaleY; // +0x074\r\n",
+"    float m_fInvProjectionScaleX, m_fInvProjectionScaleY; // +0x07c\r\n",
+"    float m_fProjectionScaleProduct;            // +0x084\r\n",
+"    float m_NearZ, m_FarZ, m_ClipFarZ;          // +0x088\r\n",
+"    float m_fFovXScale, m_fFovYScale;           // +0x094\r\n",
+"    DMatrix m_mInvView;                          // +0x09c\r\n",
+"    DMatrix m_mProjection;                       // +0x0dc\r\n",
+"    DMatrix m_mView;                             // +0x11c\r\n",
+"    DMatrix m_DeviceTimesProjection;             // +0x15c\r\n",
+"    uint8 m_Unknown19c[0x40];                    // +0x19c\r\n",
+"    DMatrix m_FullTransform;                     // +0x1dc\r\n",
+"    float m_fProjXScale, m_fProjXOffset;         // +0x21c\r\n",
+"    float m_fProjYScale, m_fProjYOffset;\r\n",
+"    float m_fProjZScale, m_fProjZOffset;\r\n",
+"    DVector m_ViewPoints[5];                     // +0x234\r\n",
+"    DPlane m_CSClipPlanes[6];                    // +0x270\r\n",
+"    DPlane m_ClipPlanes[6];                      // +0x2d0\r\n",
+"    DPlane m_ReallyCloseClipPlanes[6];            // +0x330\r\n",
+"    uint8 m_Unknown390[0x24];                    // +0x390\r\n",
+"    DVector m_Pos;                               // +0x3b4\r\n",
+"    DVector m_SkyViewPos;                        // +0x3c0\r\n",
 "};\r\n"
 ]
 ],
@@ -130,7 +170,14 @@
 [
 "text",
 [
-"int r_IsPortalVisible(UserPortal *pPortal)\r\n"
+"\r\n",
+"// OURS: fields established from the LT1 renderer reads.\r\n",
+"struct LMSceneDesc { int m_DrawMode; uint8 m_Prefix[0x84]; DVector m_ViewMin, m_ViewMax; };\r\n",
+"struct WorldBsp { uint8 m_Prefix[0xe0]; DVector m_ExtentsMin, m_ExtentsMax; };\r\n",
+"extern LMSceneDesc *g_pSceneDesc;\r\n",
+"extern WorldBsp *g_pWorldBsp;\r\n",
+"\r\n",
+"static void r_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ)\r\n"
 ]
 ],
 [
@@ -141,18 +188,394 @@
 [
 "text",
 [
-"\tDVector aCorners[8];\r\n",
-"\tDPlane *pPlane;\r\n"
+"    double angle = 0.7853981633974483f;\r\n",
+"    float cotangent = (float)(cos(angle) / sin(angle));\r\n",
+"    MAT_SET(*pMatrix,\r\n",
+"        cotangent, 0, 0, 0,\r\n",
+"        0, cotangent, 0, 0,\r\n",
+"        0, 0, farZ / (farZ-nearZ), (0.0f-farZ)*nearZ/(farZ-nearZ),\r\n",
+"        0, 0, 1, 0);\r\n",
+"}\r\n",
+"\r\n",
+"void r_SetupSkyStuff()\r\n",
+"{\r\n",
+"    DVector fractions, skyRange;\r\n",
+"    if (g_pSceneDesc->m_DrawMode == 1)\r\n",
+"\t{\r\n",
+"        fractions.x = (g_ViewParams.m_Pos.x - g_pWorldBsp->m_ExtentsMin.x) / (g_pWorldBsp->m_ExtentsMax.x - g_pWorldBsp->m_ExtentsMin.x);\r\n",
+"        fractions.y = (g_ViewParams.m_Pos.y - g_pWorldBsp->m_ExtentsMin.y) / (g_pWorldBsp->m_ExtentsMax.y - g_pWorldBsp->m_ExtentsMin.y);\r\n",
+"        fractions.z = (g_ViewParams.m_Pos.z - g_pWorldBsp->m_ExtentsMin.z) / (g_pWorldBsp->m_ExtentsMax.z - g_pWorldBsp->m_ExtentsMin.z);\r\n",
+"    }\r\n",
+"    else\r\n",
+"\t\t{\r\n",
+"        VEC_SET(fractions, 0.5f, 0.5f, 0.5f);\r\n",
+"\t\t}\r\n",
+"    VEC_SUB(skyRange, g_pSceneDesc->m_ViewMax, g_pSceneDesc->m_ViewMin);\r\n",
+"    skyRange.x *= fractions.x;\r\n",
+"    skyRange.y *= fractions.y;\r\n",
+"    skyRange.z *= fractions.z;\r\n",
+"    g_ViewParams.m_SkyViewPos.Init(g_pSceneDesc->m_ViewMin.x + skyRange.x, g_pSceneDesc->m_ViewMin.y + skyRange.y, g_pSceneDesc->m_ViewMin.z + skyRange.z);\r\n",
+"\t}\r\n",
+"\r\n",
+"\r\n",
+"\r\n",
+"void r_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ);\r\n",
+"void r_SetupFastProjection(ViewParams *pParams);\r\n",
+"\r\n",
+"// OURS: observed LT1 algorithm from d3d.ren r_InitFrustrum2 (0x13e00); not strict.\r\n",
+"// Remaining uncertainty: original x87 integer rounding versus these C casts; exact expression/storage order.\r\n",
+"// Its observed caller converts integer viewport bounds to floats, but the general float-input case is unproven.\r\n",
+"int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,\r\n"
 ]
 ],
 [
 "copy",
-109,
-111
+224,
+225
 ],
 [
 "text",
 [
+"    DVector *pPos, DRotation *pRot, DVector *pScale)\r\n",
+"{\r\n",
+"    DMatrix mRotation, mBackTranslate, mTempWorld, mScale, mShear, mFOVScale;\r\n",
+"    DMatrix mDevice, mBackTransform, mProjectionTransform;\r\n",
+"    DVector forwardVec, zPlanePos;\r\n",
+"    float xFarZ, yFarZ;\r\n"
+]
+],
+[
+"copy",
+232,
+233
+],
+[
+"text",
+[
+"    float qx, qy, qz, qw, qScale;\r\n",
+"    float xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;\r\n"
+]
+],
+[
+"copy",
+67,
+69
+],
+[
+"text",
+[
+"    memcpy(&pParams->m_ViewBox, pViewBox, 0x1c);\r\n",
+"    pParams->m_Pos = *pPos;\r\n"
+]
+],
+[
+"copy",
+250,
+251
+],
+[
+"copy",
+247,
+249
+],
+[
+"text",
+[
+"    if (pParams->m_FarZ > 50000.0f) pParams->m_FarZ = 50000.0f;\r\n"
+]
+],
+[
+"copy",
+251,
+253
+],
+[
+"text",
+[
+"    pParams->m_Rect[0] = (int)screenMinX;\r\n",
+"    pParams->m_Rect[1] = (int)screenMinY;\r\n",
+"    pParams->m_Rect[2] = (int)screenMaxX;\r\n",
+"    pParams->m_Rect[3] = (int)screenMaxY;\r\n"
+]
+],
+[
+"copy",
+257,
+261
+],
+[
+"text",
+[
+"    pParams->m_nScreenMinX = pParams->m_Rect[0];\r\n",
+"    pParams->m_nScreenMinY = pParams->m_Rect[1];\r\n",
+"    pParams->m_nScreenMaxX = pParams->m_Rect[2] - 1;\r\n",
+"    pParams->m_nScreenMaxY = pParams->m_Rect[3] - 1;\r\n"
+]
+],
+[
+"copy",
+265,
+266
+],
+[
+"text",
+[
+"    qx = pRot->m_Vec.x; qy = pRot->m_Vec.y; qz = pRot->m_Vec.z; qw = pRot->m_Spin;\r\n",
+"    qScale = 2.0f / ((qx*qx) + (qy*qy) + (qz*qz) + (qw*qw));\r\n",
+"    xs = qx*qScale; ys = qy*qScale; zs = qz*qScale;\r\n",
+"    wx = qw*xs; wy = qw*ys; wz = qw*zs;\r\n",
+"    xx = qx*xs; xy = qx*ys; xz = qx*zs;\r\n",
+"    yy = qy*ys; yz = qy*zs; zz = qz*zs;\r\n",
+"    MAT_SET(mRotation,\r\n",
+"        1.0f-(yy+zz), xy-wz, xz+wy, 0.0f,\r\n",
+"        xy+wz, 1.0f-(xx+zz), yz-wx, 0.0f,\r\n",
+"        xz-wy, yz+wx, 1.0f-(xx+yy), 0.0f,\r\n",
+"        0.0f, 0.0f, 0.0f, 1.0f);\r\n"
+]
+],
+[
+"copy",
+267,
+268
+],
+[
+"text",
+[
+"    Mat_Identity(&mBackTranslate);\r\n",
+"    mBackTranslate.m[0][3] = -pPos->x;\r\n",
+"    mBackTranslate.m[1][3] = -pPos->y;\r\n",
+"    mBackTranslate.m[2][3] = -pPos->z;\r\n"
+]
+],
+[
+"copy",
+280,
+281
+],
+[
+"text",
+[
+"    MAT_SET(mScale,\r\n",
+"        pScale->x, 0, 0, 0,\r\n",
+"        0, pScale->y, 0, 0,\r\n",
+"        0, 0, pScale->z, 0,\r\n",
+"        0, 0, 0, 1.0f);\r\n",
+"    MatMul(&pParams->m_mInvView, &mScale, &mTempWorld);\r\n",
+"    MAT_SET(mShear,\r\n",
+"        1.0f, 0.0f, (0.0f-pViewBox->m_COP.x)/pViewBox->m_COP.z, 0.0f,\r\n",
+"        0.0f, 1.0f, (0.0f-pViewBox->m_COP.y)/pViewBox->m_COP.z, 0.0f,\r\n"
+]
+],
+[
+"copy",
+294,
+296
+],
+[
+"copy",
+298,
+300
+],
+[
+"text",
+[
+"    MAT_SET(mFOVScale,\r\n",
+"        pParams->m_fFovXScale, 0, 0, 0,\r\n",
+"        0, pParams->m_fFovYScale, 0, 0,\r\n",
+"        0, 0, 1.0f, 0,\r\n",
+"        0, 0, 0, 1.0f);\r\n",
+"    MatMul(&mProjectionTransform, &mFOVScale, &mShear);\r\n",
+"    MatMul(&pParams->m_mView, &mProjectionTransform, &pParams->m_mInvView);\r\n"
+]
+],
+[
+"copy",
+300,
+301
+],
+[
+"text",
+[
+"    r_SetupPerspectiveMatrix(&pParams->m_mProjection, pViewBox->m_NearZ, pParams->m_FarZ);\r\n",
+"    pParams->m_fScreenWidth = screenMaxX - screenMinX;\r\n",
+"    pParams->m_fScreenHeight = screenMaxY - screenMinY;\r\n"
+]
+],
+[
+"copy",
+321,
+332
+],
+[
+"text",
+[
+"    Mat_Identity(&mDevice);\r\n"
+]
+],
+[
+"copy",
+336,
+340
+],
+[
+"text",
+[
+"    MatMul(&pParams->m_DeviceTimesProjection, &mDevice, &pParams->m_mProjection);\r\n",
+"    MatMul(&pParams->m_FullTransform, &pParams->m_DeviceTimesProjection, &pParams->m_mView);\r\n",
+"    r_SetupFastProjection(pParams);\r\n"
+]
+],
+[
+"copy",
+362,
+365
+],
+[
+"copy",
+366,
+371
+],
+[
+"text",
+[
+"    for (i=0; i<5; ++i)\r\n"
+]
+],
+[
+"copy",
+374,
+375
+],
+[
+"text",
+[
+"        MatVMul_InPlace_Transposed3x3(&pParams->m_mInvView, &pParams->m_ViewPoints[i]);\r\n",
+"        pParams->m_ViewPoints[i] += *pPos;\r\n"
+]
+],
+[
+"copy",
+377,
+378
+],
+[
+"copy",
+380,
+386
+],
+[
+"text",
+[
+"    pParams->m_CSClipPlanes[0].m_Normal.Init(0.0f,0.0f,1.0f);\r\n"
+]
+],
+[
+"copy",
+388,
+389
+],
+[
+"text",
+[
+"    pParams->m_CSClipPlanes[1].m_Normal.Init(0.0f,0.0f,-1.0f);\r\n"
+]
+],
+[
+"copy",
+391,
+392
+],
+[
+"text",
+[
+"    pParams->m_CSClipPlanes[2].m_Normal.Init(normalZ,0.0f,-leftX);\r\n",
+"    pParams->m_CSClipPlanes[4].m_Normal.Init(-normalZ,0.0f,rightX);\r\n",
+"    pParams->m_CSClipPlanes[3].m_Normal.Init(0.0f,-normalZ,topY);\r\n",
+"    pParams->m_CSClipPlanes[5].m_Normal.Init(0.0f,normalZ,-bottomY);\r\n"
+]
+],
+[
+"copy",
+398,
+402
+],
+[
+"copy",
+403,
+405
+],
+[
+"text",
+[
+"    mBackTransform = pParams->m_mInvView;\r\n"
+]
+],
+[
+"copy",
+408,
+409
+],
+[
+"text",
+[
+"    for (i=2; i<6; ++i)\r\n"
+]
+],
+[
+"copy",
+412,
+414
+],
+[
+"text",
+[
+"        pParams->m_ClipPlanes[i].m_Dist = pParams->m_ClipPlanes[i].m_Normal.Dot(*pPos);\r\n",
+"    }\r\n"
+]
+],
+[
+"copy",
+419,
+420
+],
+[
+"copy",
+421,
+422
+],
+[
+"text",
+[
+"    zPlanePos += *pPos;\r\n",
+"    MatVMul_3x3(&pParams->m_ClipPlanes[0].m_Normal, &mBackTransform, &pParams->m_CSClipPlanes[0].m_Normal);\r\n",
+"    pParams->m_ClipPlanes[0].m_Dist = pParams->m_ClipPlanes[0].m_Normal.Dot(zPlanePos);\r\n"
+]
+],
+[
+"copy",
+430,
+431
+],
+[
+"text",
+[
+"    zPlanePos += *pPos;\r\n",
+"    MatVMul_3x3(&pParams->m_ClipPlanes[1].m_Normal, &mBackTransform, &pParams->m_CSClipPlanes[1].m_Normal);\r\n",
+"    pParams->m_ClipPlanes[1].m_Dist = pParams->m_ClipPlanes[1].m_Normal.Dot(zPlanePos);\r\n",
+"    memcpy(pParams->m_ReallyCloseClipPlanes, pParams->m_ClipPlanes, sizeof(pParams->m_ClipPlanes));\r\n",
+"    zPlanePos = forwardVec * 0.01f;\r\n",
+"    zPlanePos += *pPos;\r\n",
+"    pParams->m_ReallyCloseClipPlanes[0].m_Dist = pParams->m_ClipPlanes[0].m_Normal.Dot(zPlanePos);\r\n",
+"    r_SetupSkyStuff();\r\n",
+"    return 1;\r\n",
+"}\r\n",
+"\r\n",
+"int r_IsPortalVisible(UserPortal *pPortal)\r\n",
+"{\r\n",
+"\tDVector aCorners[8];\r\n",
+"\tDPlane *pPlane;\r\n",
+"\tint i, j;\r\n",
+"\r\n",
 "\taCorners[0].x = pPortal->m_Center.x + pPortal->m_Dims.x; aCorners[0].y = pPortal->m_Center.y + pPortal->m_Dims.y; aCorners[0].z = pPortal->m_Center.z + pPortal->m_Dims.z;\r\n",
 "\taCorners[1].x = pPortal->m_Center.x + pPortal->m_Dims.x; aCorners[1].y = pPortal->m_Center.y - pPortal->m_Dims.y; aCorners[1].z = pPortal->m_Center.z + pPortal->m_Dims.z;\r\n",
 "\taCorners[2].x = pPortal->m_Center.x - pPortal->m_Dims.x; aCorners[2].y = pPortal->m_Center.y + pPortal->m_Dims.y; aCorners[2].z = pPortal->m_Center.z + pPortal->m_Dims.z;\r\n",
@@ -160,17 +583,8 @@
 "\taCorners[4].x = pPortal->m_Center.x + pPortal->m_Dims.x; aCorners[4].y = pPortal->m_Center.y + pPortal->m_Dims.y; aCorners[4].z = pPortal->m_Center.z - pPortal->m_Dims.z;\r\n",
 "\taCorners[5].x = pPortal->m_Center.x + pPortal->m_Dims.x; aCorners[5].y = pPortal->m_Center.y - pPortal->m_Dims.y; aCorners[5].z = pPortal->m_Center.z - pPortal->m_Dims.z;\r\n",
 "\taCorners[6].x = pPortal->m_Center.x - pPortal->m_Dims.x; aCorners[6].y = pPortal->m_Center.y + pPortal->m_Dims.y; aCorners[6].z = pPortal->m_Center.z - pPortal->m_Dims.z;\r\n",
-"\taCorners[7].x = pPortal->m_Center.x - pPortal->m_Dims.x; aCorners[7].y = pPortal->m_Center.y - pPortal->m_Dims.y; aCorners[7].z = pPortal->m_Center.z - pPortal->m_Dims.z;\r\n"
-]
-],
-[
-"copy",
-119,
-120
-],
-[
-"text",
-[
+"\taCorners[7].x = pPortal->m_Center.x - pPortal->m_Dims.x; aCorners[7].y = pPortal->m_Center.y - pPortal->m_Dims.y; aCorners[7].z = pPortal->m_Center.z - pPortal->m_Dims.z;\r\n",
+"\r\n",
 "\tfor(i=0; i < 6; i++)\r\n"
 ]
 ],
@@ -184,39 +598,15 @@
 [
 "\t\t\tif(j >= 8)\r\n",
 "\t\t\t\treturn 0;\r\n",
-"\t\t\tif(VEC_DOT(pPlane->m_Normal, aCorners[j]) - pPlane->m_Dist > 0.0f)\r\n"
-]
-],
-[
-"copy",
-130,
-132
-],
-[
-"text",
-[
-"\t\t} while(1);\r\n"
-]
-],
-[
-"copy",
-133,
-135
-],
-[
-"text",
-[
-"\treturn 1;\r\n"
-]
-],
-[
-"copy",
-136,
-138
-],
-[
-"text",
-[
+"\t\t\tif(VEC_DOT(pPlane->m_Normal, aCorners[j]) - pPlane->m_Dist > 0.0f)\r\n",
+"\t\t\t\tbreak;\r\n",
+"\t\t\tj++;\r\n",
+"\t\t} while(1);\r\n",
+"\t}\r\n",
+"\r\n",
+"\treturn 1;\r\n",
+"}\r\n",
+"\r\n",
 "void r_SetupFastProjection(ViewParams *pParams)\r\n"
 ]
 ],
@@ -231,56 +621,20 @@
 "void r_ClearLitPolyList()\r\n",
 "{\r\n",
 "\tLitPoly *pCur, *pNext;\r\n",
-"\tLightLink *pLink, *pNextLink;\r\n"
-]
-],
-[
-"copy",
-211,
-212
-],
-[
-"text",
-[
+"\tLightLink *pLink, *pNextLink;\r\n",
+"\r\n",
 "\tg_nLitPolies = 0;\r\n",
-"\tfor(pCur=g_LitPolyHead; pCur; pCur=pNext)\r\n"
-]
-],
-[
-"copy",
-226,
-227
-],
-[
-"text",
-[
-"\t\tg_nLitPolies++;\r\n"
-]
-],
-[
-"copy",
-236,
-237
-],
-[
-"text",
-[
+"\tfor(pCur=g_LitPolyHead; pCur; pCur=pNext)\r\n",
+"{\r\n",
+"\t\tg_nLitPolies++;\r\n",
+"\r\n",
 "\t\tfor(pLink=pCur->m_pPoly->m_pLightLinks; pLink; pLink=pNextLink)\r\n",
 "\t\t{\r\n",
 "\t\t\tpNextLink = pLink->m_pNext;\r\n",
 "\t\t\tsb_Free(&g_LightLinkBank, pLink);\r\n",
 "\t\t}\r\n",
-"\t\tpCur->m_pPoly->m_pLightLinks = 0;\r\n"
-]
-],
-[
-"copy",
-240,
-241
-],
-[
-"text",
-[
+"\t\tpCur->m_pPoly->m_pLightLinks = 0;\r\n",
+"\r\n",
 "\t\tpNext = pCur->m_pNext;\r\n",
 "\t\tsb_Free(&g_LitPolyBank, pCur);\r\n"
 ]

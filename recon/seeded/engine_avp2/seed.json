@@ -16,7 +16,13 @@
   "ClientShell.cpp": {
    "base": "src/client/clientshell.cpp",
    "base_sha256": "f49db55480feb34297413795a6f9f47af604346a1ea2ca9937f25f7724d02155",
-   "sha256": "aa168dfbd1a530a5591839e8b1202cb86a4c6f91f2f7557bf51da2452bb22b5b"
+   "sha256": "2aac7c1cc3485508ce1799e033ceafd50610043787c65c037874982c576a31dc",
+   "extra_bases": {
+    "src/client/clientde_impl.cpp": "c67797229d16ef00014e722e4517162fc251cbabe1bfae2d2c0eb3bf1d771277",
+    "src/client/consolecommands.cpp": "acdebfdf7293f676c3f5ddf3b152db35c5b51ab69aa01eddf1a902493296dbb9",
+    "src/client/shellnet.cpp": "c9480e1cccfe682b7c0e65e300266142fbe44a1083f0a7086c39bc5ba7c767fc",
+    "src/shared/leech.cpp": "2999c60d0c8bc6d774b621fc8b86f81bf0203e52af27427c19b27643e704602a"
+   }
   },
   "FullIntersectLine.cpp": {
    "base": "src/world/fullintersectline.cpp",
@@ -34,7 +40,12 @@
   "MoveObject.cpp": {
    "base": "src/shared/moveobject.cpp",
    "base_sha256": "699f6f84519de5d5f2537bdf2065a2b97be2d07f5d4d5634e215014c55d8414c",
-   "sha256": "5123b2c1ec03d064d3c8095cc24ef7bc59e8daf56f847d9875f1cd2824fd7e3a"
+   "sha256": "4b1b18921b637df3aa423b90bdd85e162dcaee4df8ba04dc0b15f3fcd0da36be",
+   "extra_bases": {
+    "include/collision.h": "1c0d0124de83540dd4070cc1ef552fcaadc437a2644e8b4fdf2e0857f6a0a713",
+    "include/moveobject.h": "986ac2b31ec066ec57231c3e4e5a3a9ed0957df48f627710d29dae74e0492898",
+    "src/d3dren/sys/d3d/drawlight.cpp": "959be211ef81a1073f5ed7ccaa21c7bb96dd51bd6f3858f130191a4df1e120e5"
+   }
   },
   "SoundMgr.cpp": {
    "base": "src/sound/soundmgr.cpp",
@@ -49,7 +60,13 @@
   "collision.cpp": {
    "base": "src/shared/collision.cpp",
    "base_sha256": "1a54dc1cd6baf0e03be9cc8daf3e36296fe4242d06eac509210f9b81a8fbfc5b",
-   "sha256": "be22ff65fa1314e8e1242520e65f72ef09f89894d8c8aa772841c0f6699fee73"
+   "sha256": "8efd660359b02aef4ee03f533d60241015e1a4427a867de6bc637ac6e44b9408",
+   "extra_bases": {
+    "include/cmoveabstract.h": "7065578f6959b7bd8ce1cc88e99cd924420b15178d55291d4e43913c0c208596",
+    "include/collision.h": "1c0d0124de83540dd4070cc1ef552fcaadc437a2644e8b4fdf2e0857f6a0a713",
+    "src/server/s_object.cpp": "e23ce80906b6aec6f88fde8d0d9f031eb9ff1a5444956f8e9e4f13832784e0e7",
+    "src/world/de_mainworld.cpp": "92a211e6a1f647aff0de2c7561ec7b1ed7fabe64a03fc1f4f57a082d312a6f5b"
+   }
   },
   "conparse.cpp": {
    "base": "src/shared/conparse.cpp",
@@ -84,7 +101,7 @@
   "lmessage.cpp": {
    "base": "src/shared/lmessage.cpp",
    "base_sha256": "1c54c3b17020e7be46008ef7e6669da1c5f35d3768ea92f8b30d54bbefda807f",
-   "sha256": "562624e5ac08dd08fc45ef4323909c6cbb84264a7e4b97fca604f79ccbb067b9"
+   "sha256": "2a22558aa0718c5335a2cddcf7071596be530f972996e2d23769819309dd8182"
   },
   "lttimer.cpp": {
    "base": "src/shared/lttimer.cpp",
@@ -99,10 +116,19 @@
   "serverde_impl.cpp": {
    "base": "src/server/serverde_impl.cpp",
    "base_sha256": "6d337a85d5fbef15cd68ca7d2fd61224093cc41ebf54817ffb855a352535ec1e",
-   "sha256": "4a8bc98e06d71ebc508fc632637d92415cef1655b95b18252b83e026093b7151",
+   "sha256": "f7dcf58ff26900050838f32ad6db9ad6727601d35ed2b98355a55cce74c4f759",
    "extra_bases": {
+    "include/moveobject.h": "986ac2b31ec066ec57231c3e4e5a3a9ed0957df48f627710d29dae74e0492898",
     "include/serverde_impl.h": "916a9b663818f6a94abc843edf698a0f9774cc02cca38a6988085eed6ff535b1",
-    "src/client/clientde_impl.cpp": "c67797229d16ef00014e722e4517162fc251cbabe1bfae2d2c0eb3bf1d771277"
+    "include/servermgr.h": "4aa5ee8133e56d13c07156f1c1ad89ef0b3821c023df59c623f028e84e6818ab",
+    "include/stringmgr.h": "41d9aa4beb81e6b3864e61e1f9c46a281323f6efa244aa4bf4c2e16d8558e9f3",
+    "src/client/clientde_impl.cpp": "c67797229d16ef00014e722e4517162fc251cbabe1bfae2d2c0eb3bf1d771277",
+    "src/client/shellnet.cpp": "c9480e1cccfe682b7c0e65e300266142fbe44a1083f0a7086c39bc5ba7c767fc",
+    "src/kernel/sys/win/dsys_interface.cpp": "c789658b8fde8802265903217be64dffa7397d2ce1cd35939c59c5af1ff4d589",
+    "src/server/servermgr.cpp": "5ad68899bd2bca81bfca58f5dbf938c71ccaa3fcac3c5056fdfbd25998719c60",
+    "src/shared/classbind.cpp": "50db573e968cc5f76a6ca84fcb23074e17eb0888061590bf5446aaeae171537d",
+    "src/shared/csbase.cpp": "edc6c6809e48673ab3f280cb0cd21c6a355f6b4c7a845cb8f36cf0567a1a1869",
+    "src/shared/genericprop_setup.cpp": "3c6cad2b8000afd9c5fead64b186f057abcb9f13925519571ebb6340ac244340"
    }
   },
   "shellbind.cpp": {
@@ -113,7 +139,15 @@
   "shellnet.cpp": {
    "base": "src/client/shellnet.cpp",
    "base_sha256": "c9480e1cccfe682b7c0e65e300266142fbe44a1083f0a7086c39bc5ba7c767fc",
-   "sha256": "6555aa24431b6e17007944993320cdb8df36e47359aa55dca8f0d050cd3b658f"
+   "sha256": "8132dec93c3cb1d14cf48e4a0a76d080ed1594efda9072fb121950607073fa69",
+   "extra_bases": {
+    "include/objectmgr.h": "ae34553746c3d6d32b3611336ba97d9027bfa70896504a97f41c82dfe15d3a66",
+    "include/servermgr.h": "4aa5ee8133e56d13c07156f1c1ad89ef0b3821c023df59c623f028e84e6818ab",
+    "src/client/clientmgr.cpp": "3b4bf0c194e6e5c9fe0186ac08de590db71f240abd44353e0cce114ff12e92b9",
+    "src/client/cutil.cpp": "28cd5800f1dcc81a2ad6c5bebc07d4a4404f927fc2d5f0be85bd83d43551ed1e",
+    "src/client/shellutil.cpp": "ce38b4d7b5d8a940b3af378e99dc7ee8848ba253923999691b5ec45ce198669b",
+    "src/server/server_extradata.cpp": "7153d81660f14cddffc5869b11413e2f4aa13127d82e718a4e99eae413ec319e"
+   }
   },
   "soundbuffer.h": {
    "base": "include/soundbuffer.h",

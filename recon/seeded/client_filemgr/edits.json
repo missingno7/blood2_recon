@@ -1,0 +1,654 @@
+{
+"client_filemgr.cpp": [
+[
+"text",
+[
+"// RECONSTRUCTED SOURCE -- NOT original Monolith source.\r\n",
+"// Original file: client_filemgr.cpp; TU range and public names follow Shogo Mac symbol evidence.\r\n",
+"// Seeds: AVP2-Reconstructed/Jupiter used as structural evidence; source licence is unclear, so any\r\n",
+"// integrated seed-backed material must remain in copy-range seed.json/edits.json form.\r\n",
+"// Names and class/member layouts follow Shogo Mac symbols, Blood II callsites, and Client.exe disassembly.\r\n",
+"// OURS: the LT1 bodies are our reconstructions; offsets and control flow are recorded in the wave-5 report.\r\n",
+"// Verified: private Client.exe strict build; only exact entries listed in the ten-function manifest count.\r\n"
+]
+],
+[
+"copy",
+4,
+6
+],
+[
+"text",
+[
+"#include \"client_filemgr_lt1.h\"\r\n",
+"\r\n",
+"static const int MAX_FILETREES_TO_SEARCH = 40;\r\n",
+"static const int NUM_CFM_SERVER_FILES = 100;\r\n",
+"static const int FILE_SERVERFILE = 2;\r\n",
+"extern char g_EmptyString[];\r\n",
+"extern void ftc_Term(void *);\r\n",
+"\r\n",
+"static ServerFile_t *cf_FindServerFile(ClientFileMgr_t *pMgr, unsigned short fileID)\r\n",
+"{\r\n",
+"    int hashed;\r\n",
+"    DLink *pHead;\r\n",
+"    DLink *pCur;\r\n",
+"    ServerFile_t *pFile;\r\n",
+"\r\n",
+"    hashed = (unsigned short)fileID;\r\n",
+"    hashed = (unsigned short)(hashed % NUM_CFM_SERVER_FILES);\r\n",
+"    pHead = &pMgr->m_ServerFiles[hashed];\r\n",
+"    pCur = pHead->m_pNext;\r\n",
+"    while (pCur != pHead) {\r\n",
+"        pFile = (ServerFile_t *)pCur->m_pData;\r\n"
+]
+],
+[
+"copy",
+301,
+303
+],
+[
+"text",
+[
+"        pCur = pCur->m_pNext;\r\n",
+"    }\r\n",
+"    return 0;\r\n",
+"}\r\n",
+"\r\n",
+"void cf_OnDisconnect(ClientFileMgr_t *pMgr)\r\n",
+"{\r\n",
+"    unsigned long i;\r\n",
+"    DLink *pCur;\r\n",
+"    DLink *pNext;\r\n",
+"    ServerFile_t *pFile;\r\n",
+"\r\n",
+"    if (!pMgr)\r\n",
+"        return;\r\n"
+]
+],
+[
+"copy",
+339,
+341
+],
+[
+"text",
+[
+"        pMgr->m_hCacheTree = 0;\r\n",
+"    }\r\n"
+]
+],
+[
+"copy",
+128,
+129
+],
+[
+"copy",
+346,
+349
+],
+[
+"text",
+[
+"            pFile = (ServerFile_t *)pCur->m_pData;\r\n",
+"            if (pFile->m_pIdentifier)\r\n"
+]
+],
+[
+"copy",
+352,
+353
+],
+[
+"copy",
+355,
+357
+],
+[
+"text",
+[
+"            pCur = pNext;\r\n",
+"        }\r\n",
+"    }\r\n"
+]
+],
+[
+"copy",
+363,
+365
+],
+[
+"text",
+[
+"        pMgr->m_hFTClient = 0;\r\n",
+"    }\r\n",
+"}\r\n"
+]
+],
+[
+"copy",
+16,
+18
+],
+[
+"copy",
+94,
+97
+],
+[
+"text",
+[
+"    pOut[outLen - 1] = 0;\r\n"
+]
+],
+[
+"copy",
+98,
+99
+],
+[
+"text",
+[
+"    while (*pOut != 0) {\r\n",
+"        if (*pOut == '/')\r\n"
+]
+],
+[
+"copy",
+102,
+103
+],
+[
+"copy",
+104,
+108
+],
+[
+"text",
+[
+"ClientFileTree_t *cf_FindInFileTrees(ClientFileMgr_t *pMgr, char *pFilename)\r\n"
+]
+],
+[
+"copy",
+115,
+116
+],
+[
+"text",
+[
+"    DFindInfo info;\r\n",
+"    DLink *pCur;\r\n",
+"    ClientFileTree_t *pTree;\r\n",
+"    for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {\r\n",
+"        pTree = (ClientFileTree_t *)pCur->m_pData;\r\n",
+"        if (df_GetFileInfo(pTree->m_hFileTree, pFilename, &info))\r\n"
+]
+],
+[
+"copy",
+280,
+282
+],
+[
+"copy",
+312,
+315
+],
+[
+"text",
+[
+"void cf_AddResourceTrees(ClientFileMgr_t *pMgr, char **pTreeNames, int nTrees,\r\n"
+]
+],
+[
+"copy",
+372,
+374
+],
+[
+"text",
+[
+"    ClientFileTree_t *pTree;\r\n",
+"    HDEFILETREE hTree;\r\n",
+"    int i;\r\n",
+"    int nTreesLoaded;\r\n"
+]
+],
+[
+"copy",
+377,
+382
+],
+[
+"text",
+[
+"    for (i = 0; i < nTrees; i++) {\r\n",
+"        df_OpenTree(pTreeNames[i], &hTree);\r\n"
+]
+],
+[
+"copy",
+384,
+385
+],
+[
+"text",
+[
+"            pTree = (ClientFileTree_t *)dalloc(sizeof(ClientFileTree_t));\r\n"
+]
+],
+[
+"copy",
+386,
+389
+],
+[
+"text",
+[
+"            if (pTypes)\r\n"
+]
+],
+[
+"copy",
+391,
+392
+],
+[
+"copy",
+394,
+397
+],
+[
+"copy",
+398,
+402
+],
+[
+"text",
+[
+"const char *cf_GetFilename(ClientFileMgr_t *pMgr, FileRef_t *pFileRef)\r\n"
+]
+],
+[
+"copy",
+405,
+406
+],
+[
+"text",
+[
+"    ServerFile_t *pServerFile;\r\n"
+]
+],
+[
+"copy",
+408,
+410
+],
+[
+"text",
+[
+"    if (pFileRef->m_FileType == FILE_SERVERFILE) {\r\n"
+]
+],
+[
+"copy",
+413,
+419
+],
+[
+"copy",
+421,
+423
+],
+[
+"copy",
+424,
+425
+],
+[
+"text",
+[
+"FileEntry *cf_GetFileList(ClientFileMgr_t *pMgr, char *pDirName)\r\n"
+]
+],
+[
+"copy",
+428,
+429
+],
+[
+"text",
+[
+"    HDEFILETREE trees[MAX_FILETREES_TO_SEARCH];\r\n"
+]
+],
+[
+"copy",
+430,
+431
+],
+[
+"text",
+[
+"    DLink *pCur;\r\n"
+]
+],
+[
+"copy",
+432,
+434
+],
+[
+"text",
+[
+"        return 0;\r\n"
+]
+],
+[
+"copy",
+435,
+437
+],
+[
+"text",
+[
+"    for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {\r\n",
+"        trees[nTrees++] = ((ClientFileTree_t *)pCur->m_pData)->m_hFileTree;\r\n"
+]
+],
+[
+"copy",
+439,
+442
+],
+[
+"text",
+[
+"    return ic_GetFileList((void **)trees, nTrees, pDirName);\r\n"
+]
+],
+[
+"copy",
+444,
+446
+],
+[
+"text",
+[
+"DStream *cf_OpenFileIdent(ClientFileMgr_t *pMgr, FileIdentifier_t *pFile)\r\n"
+]
+],
+[
+"copy",
+556,
+558
+],
+[
+"text",
+[
+"        return 0;\r\n"
+]
+],
+[
+"copy",
+560,
+563
+],
+[
+"text",
+[
+"DStream *cf_OpenFile(ClientFileMgr_t *pMgr, FileRef_t *pDesc)\r\n"
+]
+],
+[
+"copy",
+566,
+567
+],
+[
+"text",
+[
+"    ServerFile_t *pFile;\r\n",
+"    ClientFileTree_t *pTree;\r\n",
+"    DLink *pCur;\r\n",
+"    DStream *pStream;\r\n"
+]
+],
+[
+"copy",
+571,
+573
+],
+[
+"text",
+[
+"        return 0;\r\n"
+]
+],
+[
+"copy",
+575,
+576
+],
+[
+"copy",
+577,
+578
+],
+[
+"text",
+[
+"        if (pFile)\r\n"
+]
+],
+[
+"copy",
+579,
+580
+],
+[
+"text",
+[
+"        else\r\n",
+"            return 0;\r\n"
+]
+],
+[
+"copy",
+580,
+581
+],
+[
+"text",
+[
+"    for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {\r\n",
+"        pTree = (ClientFileTree_t *)pCur->m_pData;\r\n"
+]
+],
+[
+"copy",
+590,
+591
+],
+[
+"text",
+[
+"        if (pStream)\r\n"
+]
+],
+[
+"copy",
+592,
+594
+],
+[
+"text",
+[
+"    if (pDesc->m_FileType == 0) {\r\n"
+]
+],
+[
+"copy",
+598,
+599
+],
+[
+"text",
+[
+"        if (pStream)\r\n"
+]
+],
+[
+"copy",
+600,
+602
+],
+[
+"text",
+[
+"    return 0;\r\n"
+]
+],
+[
+"copy",
+602,
+603
+],
+[
+"text",
+[
+"unsigned long cf_CopyFile(ClientFileMgr_t *pMgr, char *pSrc, char *pDest)\r\n"
+]
+],
+[
+"copy",
+612,
+613
+],
+[
+"text",
+[
+"    DLink *pCur;\r\n",
+"    ClientFileTree_t *pTree;\r\n",
+"    DStream *pStream;\r\n"
+]
+],
+[
+"copy",
+616,
+620
+],
+[
+"text",
+[
+"    for (pCur = pMgr->m_FileTrees.m_pNext; pCur != &pMgr->m_FileTrees; pCur = pCur->m_pNext) {\r\n",
+"        pTree = (ClientFileTree_t *)pCur->m_pData;\r\n"
+]
+],
+[
+"copy",
+625,
+629
+],
+[
+"copy",
+630,
+633
+],
+[
+"text",
+[
+"    return DE_NOTFOUND;\r\n"
+]
+],
+[
+"copy",
+635,
+637
+]
+],
+"client_filemgr_lt1.h": [
+[
+"text",
+[
+"// RECONSTRUCTED SOURCE -- NOT original Monolith source.\r\n",
+"// Original file: client_filemgr.cpp (Shogo Mac TU name; exact source path inferred from atlas region).\r\n",
+"// Seed: AVP2-Reconstructed used as structural evidence only; declarations and bodies below are ours.\r\n",
+"// Names: Shogo Mac symbols; types/layouts follow strict Blood II engine headers and measured field offsets.\r\n",
+"// Verified: private Client.exe VC5 scratch build with strict engverify; final per-function status in the report.\r\n",
+"#ifndef OURS_CLIENT_FILEMGR_LT1_H\r\n",
+"#define OURS_CLIENT_FILEMGR_LT1_H\r\n",
+"#include <windows.h>\r\n",
+"#include \"dlink.h\"\r\n",
+"#include \"de_file.h\"\r\n",
+"#include \"de_memory.h\"\r\n",
+"#include \"dstream.h\"\r\n",
+"#include \"basedefs_de.h\"\r\n",
+"#include \"impl_common.h\"\r\n",
+"#include \"StringHolder.h\"\r\n",
+"struct ClientFileTree_t { DLink m_Link; HDEFILETREE m_hFileTree; };\r\n",
+"struct FileRef_t { int m_FileType; char *m_pFilename; unsigned short m_FileID; };\r\n",
+"struct FileIdentifier_t {\r\n",
+"    void *m_pData;\r\n",
+"    DLink m_Link;\r\n",
+"    HDEFILETREE m_hFileTree;\r\n",
+"    unsigned short m_FileID;\r\n",
+"    unsigned short m_NameLen;\r\n",
+"    unsigned char m_TypeCode;\r\n",
+"    unsigned char m_Flags;\r\n",
+"    unsigned short m_Unused_1a;\r\n",
+"    char *m_Filename;\r\n",
+"};\r\n",
+"struct ServerFile_t {\r\n",
+"    DLink m_Link;\r\n",
+"    HDEFILETREE m_hFileTree;\r\n",
+"    unsigned short m_FileID;\r\n",
+"    unsigned short m_Unused_12;\r\n",
+"    FileIdentifier_t *m_pIdentifier;\r\n",
+"    char *m_RealFilename;\r\n",
+"    char *m_ClientFilename;\r\n",
+"    unsigned short m_NameLen;\r\n",
+"    unsigned short m_Unused_22;\r\n",
+"    char *m_Filename;\r\n",
+"};\r\n",
+"struct StructBank_t {\r\n",
+"    unsigned char m_Unused_00[8];\r\n",
+"    unsigned long m_StructSize;\r\n",
+"    unsigned char m_Unused_0c[0x0c];\r\n",
+"    void *m_pFreeList;\r\n",
+"    unsigned char m_Unused_1c[4];\r\n",
+"    void Free(void *p) {\r\n",
+"        *(void **)p = m_pFreeList;\r\n",
+"        m_pFreeList = p;\r\n",
+"    }\r\n",
+"};\r\n",
+"// OURS: offsets inferred from sibling field layout and the Blood II caller accesses.\r\n",
+"struct ClientFileMgr_t {\r\n",
+"    DLink m_FileTrees;\r\n",
+"    CStringHolder m_Strings;\r\n",
+"    StructBank_t m_FileIdentifierBank;\r\n",
+"    StructBank_t m_ServerFileBank;\r\n",
+"    HDEFILETREE m_hCacheTree;\r\n",
+"    DLink m_ServerFiles[100];\r\n",
+"    DLink m_FileIdentifiers[200];\r\n",
+"    void *m_hFTClient;\r\n",
+"};\r\n",
+"#endif\r\n"
+]
+],
+[
+"copy",
+5,
+6
+],
+[
+"copy",
+8,
+9
+]
+]
+}

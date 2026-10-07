@@ -11,12 +11,22 @@
   "ClientMgr.cpp": {
    "base": "src/client/clientmgr.cpp",
    "base_sha256": "3b4bf0c194e6e5c9fe0186ac08de590db71f240abd44353e0cce114ff12e92b9",
-   "sha256": "1efdac47f82cfd1277da6ec02f36407da4e7ae5e13f6c8b270d19b46f9c4d127"
+   "sha256": "93c7a65537b8c18d6216dce6acf38d1496cb285c5174c542f8827f1e19d99901",
+   "extra_bases": {
+    "include/clientmgr.h": "2791cdaf374358b9594d8ad35b7f4c3b0aa43817e94ed6bd677ee93cdbcfd1e1",
+    "include/cmoveabstract.h": "7065578f6959b7bd8ce1cc88e99cd924420b15178d55291d4e43913c0c208596",
+    "src/client/clientde_impl.cpp": "c67797229d16ef00014e722e4517162fc251cbabe1bfae2d2c0eb3bf1d771277",
+    "src/client/clientshell.cpp": "f49db55480feb34297413795a6f9f47af604346a1ea2ca9937f25f7724d02155",
+    "src/client/cobject.cpp": "15f8b7f7c41ff843e2d55802a71bae534cdc63af47be0ca905036c0dae90b2c7",
+    "src/client/shellnet.cpp": "c9480e1cccfe682b7c0e65e300266142fbe44a1083f0a7086c39bc5ba7c767fc",
+    "src/kernel/net/sys/win/udpdriver.cpp": "22261fa6b654e63e53f057f6e7e483d7e13769acf6c2b6b54f9400192aade268",
+    "src/server/s_concommand.cpp": "a9bc221ae766e7ae5a240494ed4761f17a2525be3182a2f0e026ba4cc08b911c"
+   }
   },
   "NetMgr.cpp": {
    "base": "src/kernel/net/netmgr.cpp",
    "base_sha256": "85020ad5045ddcfcad51a6f08ea9aeb13558b5559da2299b30973b0753d07a75",
-   "sha256": "47222c8ab760294a75f61b7b6ab8850e5053aaeff967bb29346530c2ec28781e"
+   "sha256": "308f2bbe1caa4136ceb9a10db5cfe8bdb2cfd8e5606fd750f1350d8b2f18144e"
   },
   "SMoveAbstract.cpp": {
    "base": "src/server/smoveabstract.cpp",
@@ -26,17 +36,40 @@
   "S_Net.cpp": {
    "base": "src/server/s_net.cpp",
    "base_sha256": "7433b6e5a3842b17a027004bffe024755613066f4563f091670f6d13b5abab45",
-   "sha256": "1989832b5cbc14062316c9133f8f662790061dcd37f4a1e24248b229a93459dd"
+   "sha256": "80534144a9e5f3691bdb68dc18fafe5e7dbeadc4fdcbd3fbaf92fec451c00092",
+   "extra_bases": {
+    "include/serverde_impl.h": "916a9b663818f6a94abc843edf698a0f9774cc02cca38a6988085eed6ff535b1",
+    "include/servermgr.h": "4aa5ee8133e56d13c07156f1c1ad89ef0b3821c023df59c623f028e84e6818ab",
+    "src/client/clientde_impl.cpp": "c67797229d16ef00014e722e4517162fc251cbabe1bfae2d2c0eb3bf1d771277",
+    "src/client/shellnet.cpp": "c9480e1cccfe682b7c0e65e300266142fbe44a1083f0a7086c39bc5ba7c767fc",
+    "src/shared/moveobject.cpp": "699f6f84519de5d5f2537bdf2065a2b97be2d07f5d4d5634e215014c55d8414c"
+   }
   },
   "S_Object.cpp": {
    "base": "src/server/s_object.cpp",
    "base_sha256": "e23ce80906b6aec6f88fde8d0d9f031eb9ff1a5444956f8e9e4f13832784e0e7",
-   "sha256": "46e3a7606d4dc4a60d960f8da9aaaeb9113aad3898f83e487712f57b90b51586"
+   "sha256": "72df8de20147caa5593b829879f70ea6fa1a2511ab2da3856bec78b70a7db9d7",
+   "extra_bases": {
+    "include/moveobject.h": "986ac2b31ec066ec57231c3e4e5a3a9ed0957df48f627710d29dae74e0492898",
+    "include/s_object.h": "413c7928e8e9388dfa3737382d95e2585926dc81154dafd6342568d27395444e",
+    "include/serverde_impl.h": "916a9b663818f6a94abc843edf698a0f9774cc02cca38a6988085eed6ff535b1",
+    "include/servermgr.h": "4aa5ee8133e56d13c07156f1c1ad89ef0b3821c023df59c623f028e84e6818ab",
+    "src/client/clientde_impl.cpp": "c67797229d16ef00014e722e4517162fc251cbabe1bfae2d2c0eb3bf1d771277",
+    "src/client/shellnet.cpp": "c9480e1cccfe682b7c0e65e300266142fbe44a1083f0a7086c39bc5ba7c767fc",
+    "src/server/serverde_impl.cpp": "6d337a85d5fbef15cd68ca7d2fd61224093cc41ebf54817ffb855a352535ec1e"
+   }
   },
   "ServerMgr.cpp": {
    "base": "src/server/servermgr.cpp",
    "base_sha256": "5ad68899bd2bca81bfca58f5dbf938c71ccaa3fcac3c5056fdfbd25998719c60",
-   "sha256": "0cae0f7cb3c00f7ea98138b47243b1871eaaeca1b0b758b5c8ce175212761ae9"
+   "sha256": "ef39de4a01b7045470ed9669bd90053fbe1358638254cde375c05fadfc9c9ca7",
+   "extra_bases": {
+    "src/client/consolecommands.cpp": "acdebfdf7293f676c3f5ddf3b152db35c5b51ab69aa01eddf1a902493296dbb9",
+    "src/client/shellnet.cpp": "c9480e1cccfe682b7c0e65e300266142fbe44a1083f0a7086c39bc5ba7c767fc",
+    "src/kernel/sys/win/dsys_interface.cpp": "c789658b8fde8802265903217be64dffa7397d2ce1cd35939c59c5af1ff4d589",
+    "src/server/s_object.cpp": "e23ce80906b6aec6f88fde8d0d9f031eb9ff1a5444956f8e9e4f13832784e0e7",
+    "src/server/server_extradata.cpp": "7153d81660f14cddffc5869b11413e2f4aa13127d82e718a4e99eae413ec319e"
+   }
   },
   "SoundTrack.cpp": {
    "base": "src/server/soundtrack.cpp",
@@ -61,7 +94,13 @@
   "s_client.cpp": {
    "base": "src/server/s_client.cpp",
    "base_sha256": "56a096b5fc54975ff22b3349c48b653e4bf8cdf65203ddd71c73aa1f1fa999b0",
-   "sha256": "6d905920a7e839b97a7e3825f54cc23174436d157f8112b52c5846b6134852cc"
+   "sha256": "6e3f0eb29e53e1004de1de80babfdaff7824f0c70bb9f71b6b459ade5bef5027",
+   "extra_bases": {
+    "include/servermgr.h": "4aa5ee8133e56d13c07156f1c1ad89ef0b3821c023df59c623f028e84e6818ab",
+    "src/client/clientmgr.cpp": "3b4bf0c194e6e5c9fe0186ac08de590db71f240abd44353e0cce114ff12e92b9",
+    "src/client/shellnet.cpp": "c9480e1cccfe682b7c0e65e300266142fbe44a1083f0a7086c39bc5ba7c767fc",
+    "src/server/s_net.cpp": "7433b6e5a3842b17a027004bffe024755613066f4563f091670f6d13b5abab45"
+   }
   },
   "s_concommand.cpp": {
    "base": "src/server/s_concommand.cpp",
@@ -71,7 +110,10 @@
   "server_extradata.cpp": {
    "base": "src/server/server_extradata.cpp",
    "base_sha256": "7153d81660f14cddffc5869b11413e2f4aa13127d82e718a4e99eae413ec319e",
-   "sha256": "e773a3771c2f829a653e3b0c69cc18c232d91b0cdc8e820334ac79183869326e"
+   "sha256": "e773a3771c2f829a653e3b0c69cc18c232d91b0cdc8e820334ac79183869326e",
+   "extra_bases": {
+    "src/client/clientmgr.cpp": "3b4bf0c194e6e5c9fe0186ac08de590db71f240abd44353e0cce114ff12e92b9"
+   }
   },
   "server_filemgr.cpp": {
    "base": "src/server/server_filemgr.cpp",
@@ -81,10 +123,16 @@
   "servermgr_lt1.h": {
    "base": "include/servermgr.h",
    "base_sha256": "4aa5ee8133e56d13c07156f1c1ad89ef0b3821c023df59c623f028e84e6818ab",
-   "sha256": "c6e7dabd82e26b758d7fa16ce8fd849de88357704aa79774a890c6d6b425edbf",
+   "sha256": "ed82f9657a35db501906e1406133fc504d5c42d8360573a5e080168653140de7",
    "extra_bases": {
+    "include/cmoveabstract.h": "7065578f6959b7bd8ce1cc88e99cd924420b15178d55291d4e43913c0c208596",
+    "include/motion.h": "7b929eb0cc5e8bdc902537d4b60eb3fe0b0272012f00599e5e694b2f10b47ae1",
+    "include/netmgr.h": "d7dff19b0bcf5f97cc9fb4bc3f91bfc5be4a6e3a61bb3b135bdccc1df396eb58",
+    "include/s_client.h": "6a1424d24edb2f7848498b20d2b12b92808586646ca80c16107eb1922c5bf99d",
     "include/s_object.h": "413c7928e8e9388dfa3737382d95e2585926dc81154dafd6342568d27395444e",
+    "include/serverevent.h": "8b139cb5f2093e7783df8a6280c2f8e206aee9297715935de87b866c25610014",
     "include/soundtrack.h": "f5f4aaada8a5038f7cfecb0f4ab784b3d36b0cd2a27969a35cb0ba4994222d98",
+    "src/server/s_concommand.cpp": "a9bc221ae766e7ae5a240494ed4761f17a2525be3182a2f0e026ba4cc08b911c",
     "src/server/servermgr.cpp": "5ad68899bd2bca81bfca58f5dbf938c71ccaa3fcac3c5056fdfbd25998719c60"
    }
   }

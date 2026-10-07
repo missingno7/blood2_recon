@@ -15,7 +15,7 @@
   },
   "d3d_clip.cpp": {
    "base": null,
-   "sha256": "3d4679c49413548e66b2ed7ffe2a6ff7a8366db1f1245eb91555c00038ac2225"
+   "sha256": "e8782c598dcc2f31f62e7bb15127bfe0a14391a9dfec4542627daf418f46fb34"
   },
   "drawmodel.cpp": {
    "base": null,
@@ -28,7 +28,7 @@
   },
   "drawsprite.cpp": {
    "base": null,
-   "sha256": "fa6fa45f51ac26ab067896121f07dfaa18c967158ce19431e206c777522effdf"
+   "sha256": "75d543e0e893031287d9f96d62b33c5d11aa307e5964b6e82235d8a0aae0df76"
   },
   "polyclip.h": {
    "base": "runtime/render_a/src/sys/d3d/polyclip.h",

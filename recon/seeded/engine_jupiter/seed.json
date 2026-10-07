@@ -34,7 +34,10 @@
   "dsys_interface.cpp": {
    "base": "tools/shared/engine/dsys_interface.cpp",
    "base_sha256": "b5a4b3debe69caf2b1862f6a5292135a19797ba902929ff99db56d9e8e53a033",
-   "sha256": "5aa2159ea45a459c500e4b0b8412cca6417de5aa7efcaee05d7acbb08c1843eb"
+   "sha256": "ff2f7d34921c8ac211a8b77a4a5eae2da9d6705d3b0c89b5a9284c5cbaf6d7f7",
+   "extra_bases": {
+    "tools/shared/engine/concommand.cpp": "589e3a18e4ab69c6782050dda1d8db0f5f0ef733130e8870373d91543731dd73"
+   }
   },
   "dsys_interface.h": {
    "base": "tools/shared/engine/dsys_interface.h",

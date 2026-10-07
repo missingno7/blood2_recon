@@ -661,16 +661,11 @@
 "    LMessage* GetLMessage()     { return &m_Message; }\n",
 "#endif\n",
 "\n",
-"#ifdef __PACKET_ACCESSORS__     // OURS: TU-context guard (shellnet.cpp only). The typed accessors are LT1 CPacket\n",
-"                                //   members (Shogo Linux symbols CPacket::ReadByte() .. WriteFloat(float)), one-line\n",
-"                                //   inlines over ReadType / WriteType; declaring them for every TU moves the\n",
-"                                //   declaration-count windows of S_Net.cpp, serverde_impl.cpp, SMoveAbstract.cpp,\n",
-"                                //   lmessage.cpp, ... (recon/engine/LOG.md), so only shellnet.cpp sees them.\n",
-"    DBYTE   ReadByte()              {return ReadType((DBYTE)0);}\n",
-"    D_WORD  ReadWord()              {return ReadType((D_WORD)0);}\n",
-"    DDWORD  ReadDWord()             {return ReadType((DDWORD)0);}\n",
-"    float   ReadFloat()             {return ReadType((float)0);}\n",
-"    void    WriteByte(DBYTE val)    {WriteType(val);}\n",
+"\n",
+"#ifdef __NETMGR_PACKET_ACCESSORS__ // OURS: NetMgr-only LT1 typed writes\n",
+"    void    WriteWord(D_WORD val)    {WriteType(val);}\n",
+"    void    WriteDWord(DDWORD val)   {WriteType(val);}\n",
+"    void    WriteFloat(float val)    {WriteType(val);}\n",
 "#endif\n",
 "#ifdef __IMPL_COMMON_CPP__       // OURS: TU-context guard (impl_common.cpp only): the same LT1 typed helpers,\n",
 "                                //   plus WriteWord / WriteFloat (Shogo Linux symbols) for the ic_ compressed writers.\n",
@@ -805,6 +800,32 @@
 [
 "\t\treturn 0;\n",
 "\t}\n"
+]
+],
+[
+"copy",
+185,
+186
+],
+[
+"text",
+[
+"#ifdef __PACKET_ACCESSORS__     // OURS: TU-context guard (shellnet, NetMgr, lmessage). The typed accessors are LT1 CPacket\n",
+"                                //   members (Shogo Linux symbols CPacket::ReadByte() .. WriteFloat(float)), one-line\n",
+"                                //   inlines over ReadType / WriteType; declaring them for every TU moves the\n",
+"                                //   declaration-count windows of S_Net.cpp, serverde_impl.cpp, SMoveAbstract.cpp,\n",
+"                                //   ... (recon/engine/LOG.md); only the measured callers enable them.\n",
+"    DBYTE   ReadByte()              {return ReadType((DBYTE)0);}\n",
+"    D_WORD  ReadWord()              {return ReadType((D_WORD)0);}\n",
+"    DDWORD  ReadDWord()             {return ReadType((DDWORD)0);}\n",
+"    float   ReadFloat()             {return ReadType((float)0);}\n",
+"    void    WriteByte(DBYTE val)    {WriteType(val);}\n",
+"#endif\n",
+"#ifdef __LMESSAGE_PACKET_ACCESSORS__ // OURS: LMessageImpl LT1 typed-write context\n",
+"    void    WriteWord(D_WORD val)    {WriteType(val);}\n",
+"    void    WriteDWord(DDWORD val)   {WriteType(val);}\n",
+"    void    WriteFloat(float val)    {WriteType(val);}\n",
+"#endif\n"
 ]
 ],
 [
