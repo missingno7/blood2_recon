@@ -1486,3 +1486,110 @@ the one-byte residues and the safe three-byte network candidate. Do not publish 
 matrix/collision/GetFileList single-oracle closures that lose a protected peer. Changes
 are ready for coordinator review; no commit, staging, push, reset, stash or history
 rewrite was performed by residue-swarm.
+
+## Engine residue swarm continuation -- 2026-10-07
+
+Worker/integrator: residue-swarm; fresh baseline main 91f13fd (includes committed
+9671cdd). Existing TUs only; no new TU, renderer work, or unwritten motion/MoveObject/
+collision regions. The fresh engine build passed; 150 UNPROVEN rows in 26 TUs were
+ranked by differing bytes, size and TU closure. Seven private workers investigated
+existing lmessage, SoundMgr, streamsim, Packet, Huffman, s_client and collision/mainworld
+contexts; the lead investigated impl_common rotation/file-list residues and ran gates.
+
+Server.dll: 1,358 /149,225 B -> 1,358 /149,225 B (unchanged).
+Client.exe: 1,631 /235,962 B -> 1,634 /237,162 B (+3 strict rows /1,200 B).
+Two previously unproven function RVAs closed (864 ledger bytes); the other 336 B are
+an additional source-TU proof of a byte writer already strict at the same oracle RVA.
+
+### Published closures
+
+| Function | Server baseline -> final | Client baseline -> final |
+| --- | --- | --- |
+| WriteEndUpdateInfo, s_client.obj | EXACT_MATCH, 0x1cb39 /38 B retained | UNPROVEN, 1 difference at296 -> EXACT_MATCH, 0x47d60 /512 B |
+| CPacket::WriteRaw, Packet.obj | EXACT_MATCH /136 B retained | UNPROVEN, 3 differences at147/170/255 -> EXACT_MATCH, 0x42ab0 /352 B |
+| CPacket::WriteType<DBYTE>, s_client.obj | existing exact retained | UNPROVEN -> EXACT_MATCH, 0x1820 /336 B; duplicate oracle coverage |
+
+s_client.cpp uses an active TU-local const-reference write-forwarding template in the
+two update paths. Helper existence/name are OURS/unknown. The ordinary room/measurement
+local lifetimes retain the prior safe sm_FlushUpdate reduction (Client14 ->3 differences
+at360/382/453, Server exact). A by-value helper lost sm_ProcessNagledPackets and was
+rejected. The Client byte-writer RVA0x1820 was already proved by NetMgr/S_Net; it is a
+valid new TU claim, not new oracle coverage. WriteEndUpdateInfo's ledger interval is
+512 B; the inventory's instruction interval is502 B (alignment attribution differs).
+
+Packet.cpp adds an active inline byte specialization of the released Dynarray.h
+CMoArray<T>::Insert algorithm and uses its existing Push -> Append -> Insert path in
+WriteRaw. Original specialization presence is unknown and marked OURS in source.
+The kept Client object has no separate Insert symbol; no duplicate-only gain was used.
+Other wrappers/early definition placements stayed unproven or lost Packet::Append.
+Final source preserves unchanged original mixed line endings. This changes the existing
+engine-owned Packet TU stored under recon/libs/packet; no shared header was changed.
+
+Final winners: candidates/residue-swarm2-owner-sclient/s_client.cpp and
+candidates/residue-swarm2-owner-packet/Packet.cpp. Both passed official verify-only,
+then publish, with clean baseline/candidate/reproduction builds of all eight images.
+Strict status/RVA/size, NOT_LINKED/IGNORED, vtables, conflicts and object reproducibility
+were protected. Receipts: build/residue_swarm2/{sclient,packet}_{verify,promote}.txt;
+compact conclusions: recon/experiments/residue-swarm2-promotions.jsonl.
+
+### Resisting context families
+
+- SoundMgr::Update: inline Insert specialization reduced Client4 ->3 differences at
+  1727/1756/1877, retaining all47 strict TU peers. Nine live forwarding/local forms,
+  eleven index/cache/store forms and three copy-loop cursors did not close it; some
+  widened hundreds of bytes. Best scratch: packet_insert_specialization.cpp under
+  candidates/residue-swarm2-soundmgr. It remains UNPROVEN and was not promoted.
+- streamsim Write: alias/typed-zero/released-header/Push/Add contexts retained Client1
+  at98. Active Insert wrappers widened Client270 and lost Server Size; the concrete
+  member specialization retained Write's delta but lost Server Insert. No winner.
+- Huffman PopSmallest: repaired VC5 template-deduction error, then fourteen helper/
+  alias/loop-lifetime forms. Server-safe forms retained Client1 at33 or widened to6;
+  extracted helpers lost Server exactness. HNode Load remains Server32 first37 and
+  Client141 first6 in detailed comparison; verifier summaries count30/139 unmasked.
+- LMessage: live forwarding gained Client WriteWord/Float but lost strict readers/
+  WriteHString and the newly protected WriteEndUpdateInfo. Narrowing did not repair
+  all peers. Concrete member-template ReadType specializations failed pinned VC5
+  syntax (C2433/C2239/C2059/C2511), producing no comparison or credit. Existing
+  WriteByte/WriteDWord exactness was retained throughout the tested source forms.
+- s_client follow-ups: byte Insert specialization widened sm_FlushUpdate to472 from16
+  and lost EndUpdateInfo/ProcessNagledPackets. Scoped byte values/references retained
+  the three ModRM/SIB differences while losing peers. Keep the published safe form.
+- Collision response: twelve narrow VEC-macro-preserving forms after two broad member
+  API trials. Dot operand/declaration/association variants repeated Server21 first37
+  and Client54 first35; distinct schedules widened or lost DoObjectCollisionResponse.
+- Mainworld: eight shared matrix_ops.h patches correctly refused before build (not a
+  TU-private header). Eight real point aliases and four active const-overload/helper
+  forms then lost texture-coordinate peers, sometimes Server Transform. MatVMul stays
+  Server14 first14, Client no separate old symbol. A new helper of equal Server size
+  had no expected RVA/hits: equal size is not proof and earned no strict credit.
+- impl_common rotation: ten live-local, seven TU-local released-header/product, eight
+  vector snapshot/helper forms. Client EncodeCompressRotation stayed19 first175 or
+  widened; its baseline suffix576 B matches. Even unchanged header expansion lost
+  math peers; constructor/Init changes could retain Server while losing strict Client
+  UncompressRotation. No header/source context was published.
+- impl_common file lists: eight format/strlen-helper and twelve coupled active-context
+  forms. Helpers reduced Server4 first138 ->1 first166, but Client exactness became
+  20 differences first179 (or worse), often with a rotation peer loss. Static format
+  alone was peer-safe but retained all four Server bytes. No safe closure.
+
+Per-image predictions, falsifiers, first differences, compile failures and peer losses
+are recorded in recon/experiments/residue-swarm2-*.jsonl and automatic round histories;
+bulky snapshots/objects/queues remain under ignored build/residue_swarm2 and candidates.
+An initial cached all-image scratch baseline had a renderer PermissionError. An
+independent renderer rebuild with workspace TEMP/TMP succeeded; all subsequent clean
+gates passed. One worker's non-winner verify-only attempt was refused by the lead's
+active gate lock and published nothing. No verifier/build change or journal deletion.
+
+### Final verification
+
+Final python scripts/build_engine.py: PASS. Unmodified ledgercheck.py --baseline
+build/residue_swarm2/baseline exits1 for exactly three intentional strict upgrades.
+Its strict-regression comparison and saved compact-ledger comparison both report zero
+regressions. Renderer four-image and driver two-image comparisons have zero differences.
+All eight saved proof-script hashes are unchanged. Final report, ledgercheck output,
+build log and saved baseline are under build/residue_swarm2.
+
+Next: supported inline/container context for SoundMgr's safe three-byte candidate;
+stronger native declaration evidence for the one-byte stream/Huffman and x87 residues.
+Do not repeat the falsified wrappers, single-oracle closures or shared-header attempts
+through the TU-private gate. No commits, staging, push, reset, stash or history rewrites.

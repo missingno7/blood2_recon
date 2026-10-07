@@ -1114,22 +1114,29 @@ inline void UpdateMeasure(PacketMeasure *pMeasure, CPacket *pPacket)
 
 // Sends the packet and starts a new one if it doesn't have room for nRoomNeeded more bytes (always if
 // nRoomNeeded is -1). Returns TRUE if it sent the packet. Guaranteed updates may go out compressed.
+// OURS: active packet-write forwarding helper; native helper existence and name are unknown.
+template <class T>
+inline void sclient_WriteType(CPacket *pPacket, const T &value)
+{
+    pPacket->WriteType(value);
+}
+
 BOOL sm_FlushUpdate(UpdateInfo *pInfo, CPacket *pPacket, DBYTE packetID, int nRoomNeeded)
 {
     DBYTE compressedID;
     BOOL bCompressed;
     DDWORD iMeasure;
 
-    if(nRoomNeeded != -1 && pPacket->NumBytesAvailableToWrite() >= nRoomNeeded)
+    int room = nRoomNeeded;
+    if(room != -1 && pPacket->NumBytesAvailableToWrite() >= room)
         return FALSE;
 
-    iMeasure = 0;
     bCompressed = FALSE;
     if(packetID == SMSG_UPDATE)
-	{
+    {
+        iMeasure = 0;
         compressedID = SMSG_COMPRESSEDUPDATE;
-        if(pInfo->m_pServerMgr->m_pCompressors[0] && !(pInfo->m_pClient->m_ClientFlags & CFLAG_LOCAL) &&
-            g_CV_SCompressPackets)
+        if(pInfo->m_pServerMgr->m_pCompressors[0] && !(pInfo->m_pClient->m_ClientFlags & CFLAG_LOCAL) && g_CV_SCompressPackets)
         {
             if(pc_CompressPacket(pInfo->m_pServerMgr->m_pCompressors[0], pPacket))
                 bCompressed = TRUE;
@@ -1139,7 +1146,7 @@ BOOL sm_FlushUpdate(UpdateInfo *pInfo, CPacket *pPacket, DBYTE packetID, int nRo
     {
         iMeasure = 1;
         compressedID = SMSG_COMPRESSEDUNGUARANTEEDUPDATE;
-	}
+    }
 
     UpdateMeasure(pInfo->m_pMeasures[iMeasure], pPacket);
 		sm_TracePacket(pInfo->m_pServerMgr, pPacket);
@@ -1148,7 +1155,7 @@ BOOL sm_FlushUpdate(UpdateInfo *pInfo, CPacket *pPacket, DBYTE packetID, int nRo
         MESSAGE_GUARANTEED);
 
     pPacket->ResetWrite();
-    pPacket->WriteType((DBYTE)0);
+    sclient_WriteType(pPacket, (DBYTE)0);
     pInfo->m_nPacketsSent++;
     return TRUE;
 }
@@ -1292,8 +1299,8 @@ void VisibleObjectCallback(DObject *pObj, void *pUser)
 // Mark the end of the update info.
 void WriteEndUpdateInfo(CServerMgr *pServerMgr, Client *pClient, CPacket *pPacket)
 {
-    pPacket->WriteType((D_WORD)ID_TIMESTAMP);
-		pPacket->WriteType(pServerMgr->m_GameTime);
+    sclient_WriteType(pPacket, (D_WORD)ID_TIMESTAMP);
+		sclient_WriteType(pPacket, pServerMgr->m_GameTime);
 }
 
 

@@ -135,6 +135,49 @@ void CPacket::WriteString(char *pStr)
 }
 
 
+// OURS: active byte specialization follows the released Dynarray.h CMoArray<T>::Insert algorithm.
+// Its presence in the original Packet TU is unknown; this is a source-context hypothesis.
+// WriteRaw uses the released Push -> Append -> Insert path below.
+template<> inline BOOL CMoArray<DBYTE>::Insert(DWORD index, const DBYTE &toInsert)
+{
+    DBYTE *pNewArray;
+    DWORD newSize, i;
+
+    ASSERT(index <= m_nElements);
+
+    newSize = m_nElements + 1;
+    if(m_Cache.GetCacheSize() == 0)
+    {
+        pNewArray = _AllocateTArray(newSize + m_Cache.GetWantedCache());
+        if(!pNewArray)
+            return FALSE;
+
+        for(i = 0; i < index; i++)
+            pNewArray[i] = m_pArray[i];
+
+        for(i = index; i < m_nElements; i++)
+            pNewArray[i + 1] = m_pArray[i];
+
+        if(m_pArray)
+            _DeleteAndDestroyArray();
+
+        m_Cache.SetCacheSize(m_Cache.GetWantedCache());
+        m_pArray = pNewArray;
+    }
+    else
+    {
+        for(i = m_nElements; i > index; i--)
+            m_pArray[i] = m_pArray[i - 1];
+
+        m_Cache.SetCacheSize(m_Cache.GetCacheSize() - 1);
+    }
+
+    ++m_nElements;
+    m_pArray[index] = toInsert;
+    return TRUE;
+}
+
+
 void CPacket::WriteRaw(void *pData, D_WORD len)
 {
     D_WORD nBytes = len;
@@ -144,7 +187,7 @@ void CPacket::WriteRaw(void *pData, D_WORD len)
         nBytes = m_wMaxPacketLen - m_ReadWritePos;
 
     while(m_ReadWritePos + nBytes >= (D_WORD)m_Data.GetSize())
-		m_Data.Append(0);
+		m_Data.Push((DBYTE)0);
 
     memcpy(&m_Data[m_ReadWritePos], pData, nBytes);
     m_ReadWritePos += nBytes;
