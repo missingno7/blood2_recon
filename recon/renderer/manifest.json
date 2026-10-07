@@ -191,7 +191,9 @@
    "source": "recon/renderer/common/drawsprite.cpp",
    "modules": [
     "d3d.ren",
-    "soft.ren"
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
    ],
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O2 -Qip"
@@ -199,17 +201,34 @@
    "functions": {
     "d3d.ren": {
      "d3d_TransformSpriteVerts": "0x2cbd0",
-     "r_ProjectSpriteVerts": "0x2e7b0"
+     "r_ProjectSpriteVerts": "0x2e7b0",
+     "r_DrawSprite": "0x307b8",
+     "r_DrawRotatableSprite": "0x2e7f0"
     },
     "soft.ren": {
-     "d3d_TransformSpriteVerts": "0x1ae20"
+     "d3d_TransformSpriteVerts": "0x1ae20",
+     "r_DrawSprite": "0x1f540",
+     "r_DrawRotatableSprite": "0x1de80"
+    },
+    "d3d.ren@sdk24.2a": {
+     "r_DrawSprite": "0x2c598",
+     "r_DrawRotatableSprite": "0x2a9d0"
+    },
+    "soft.ren@sdk24.2a": {
+     "r_DrawSprite": "0x1d7b0",
+     "r_DrawRotatableSprite": "0x1c1a0"
     }
    },
    "include_dirs": [
     "recon/renderer/include/renderer_jupiter",
     "recon/renderer/include",
     "recon/libs/appheaders"
-   ]
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
   },
   {
    "source": "recon/renderer/common/drawobjects.cpp",
@@ -1479,7 +1498,9 @@
      "r_InitLitPolyList": "0x135b0",
      "r_SetupSkyStuff": "0x13240",
      "r_SetupPerspectiveMatrix": "0x131a0",
-     "r_InitFrustrum2": "0x13e00"
+     "r_InitFrustrum2": "0x13e00",
+     "r_InitFrustrum": "0x158b0",
+     "r_InitFrame": "0x135c0"
     },
     "soft.ren": {
      "r_IsPortalVisible": "0x1760",
@@ -1490,7 +1511,9 @@
      "r_InitLitPolyList": "0x1a30",
      "r_SetupSkyStuff": "0x1690",
      "r_SetupPerspectiveMatrix": "0x15f0",
-     "r_InitFrustrum2": "0x2340"
+     "r_InitFrustrum2": "0x2340",
+     "r_InitFrustrum": "0x3dc0",
+     "r_InitFrame": "0x1a40"
     },
     "d3d.ren@sdk24.2a": {
      "r_IsPortalVisible": "0x14850",
@@ -1502,7 +1525,9 @@
      "r_InitLitPolyList": "0x14af0",
      "r_SetupSkyStuff": "0x14770",
      "r_SetupPerspectiveMatrix": "0x146d0",
-     "r_InitFrustrum2": "0x15390"
+     "r_InitFrustrum2": "0x15390",
+     "r_InitFrustrum": "0x16dd0",
+     "r_InitFrame": "0x14b00"
     },
     "soft.ren@sdk24.2a": {
      "r_IsPortalVisible": "0x1830",
@@ -1513,7 +1538,9 @@
      "r_InitLitPolyList": "0x1af0",
      "r_SetupSkyStuff": "0x1750",
      "r_SetupPerspectiveMatrix": "0x16b0",
-     "r_InitFrustrum2": "0x2360"
+     "r_InitFrustrum2": "0x2360",
+     "r_InitFrustrum": "0x3d60",
+     "r_InitFrame": "0x1b00"
     }
    },
    "not_linked": {

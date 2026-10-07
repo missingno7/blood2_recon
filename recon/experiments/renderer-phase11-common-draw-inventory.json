@@ -1,0 +1,1153 @@
+{
+  "task": "phase11 read-only common_draw TU inventory",
+  "scope": "D:\\Prog\\blood2_recon_wt_renderer only; static oracle metadata is read-only; no executable launched",
+  "source": "recon/renderer/common/common_draw.cpp",
+  "source_sha256": "ca727c15a1a53a7d73f1f14cfca57e59c689f2d215cbe854d62a0a5dd3da6d2c",
+  "provenance": {
+    "origin": "AVP2-Reconstructed",
+    "base_repo": "assets/external/gh_avp2_recon",
+    "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+    "base_path": "src/d3dren/sys/d3d/common_draw.cpp",
+    "historical_unit": "renderer_avp2",
+    "proofs": [
+      {
+        "manifest": "recon/renderer/manifest.json",
+        "tu": "recon/renderer/common/common_draw.cpp",
+        "modules": [
+          "d3d.ren",
+          "soft.ren",
+          "d3d.ren@sdk24.2a",
+          "soft.ren@sdk24.2a"
+        ]
+      }
+    ]
+  },
+  "ownership_assessment": {
+    "rank": 3,
+    "confidence": "high for current mapped helpers and r_InitFrustrum2; medium for missing r_InitFrame and r_InitFrustrum names",
+    "basis": [
+      "manifest current TU mappings and common_draw.obj status records",
+      "independent per-image static call/code-pointer extents in build/renderer_phase11/common_draw_extents.json",
+      "r_InitFrame is adjacent to r_InitLitPolyList and before r_InitFrustrum2 in all four images; Shogo Linux sibling symbol match in B2 D3D/soft atlas; source caller declarations in d3d_draw.cpp and soft_draw.cpp",
+      "r_InitFrustrum wrapper extent immediately precedes the common_init object anchor on all four images and calls/dispatches the full r_InitFrustrum2 ABI per phase11 parent static probe"
+    ],
+    "limitations": [
+      "no string references found in static function records for these extents; do not use absent strings as positive evidence",
+      "r_InitFrame SDK identities are current static location candidates from same object order, not atlas-confirmed function name",
+      "generated initializer labels are toolchain dependent; soft images mark some patterns NOT_LINKED_UNCONFIRMED"
+    ],
+    "sibling_unit_sequence_read_only_shogo_nm": [
+      "r_CalcLightAdd",
+      "r_GetSpecularFromPoint",
+      "r_ResetWorldFrameCode",
+      "r_SetupSkyStuff",
+      "r_IsPortalVisible",
+      "r_InitFrustrum2",
+      "r_InitFrame",
+      "r_InitFrustrum",
+      "r_SetupFastProjection",
+      "r_InitLitPolyList",
+      "r_DrawCommonInit",
+      "r_DrawCommonTerm",
+      "_GLOBAL_.I..."
+    ],
+    "sibling_boundary_caveat": "Shogo soft/GLX nm order corroborates related algorithms and function ordering, not B2 ownership. B2 d3d_CalcLightAdd at 0x12d40 is mapped to 3d_ops.obj and is before the measured common_draw range."
+  },
+  "scope_bounds": {
+    "d3d.ren": {
+      "start": "0x131a0",
+      "end_exclusive": "0x159d0",
+      "anchors": [
+        "r_SetupPerspectiveMatrix 0x131a0",
+        "common_draw initialized data 0x13550",
+        "r_DrawCommonInit 0x13560",
+        "r_InitLitPolyList 0x135b0",
+        "r_InitFrame 0x135c0",
+        "r_InitFrustrum2 0x13e00",
+        "r_InitFrustrum wrapper 0x158b0",
+        "common_init begins 0x159d0"
+      ]
+    },
+    "soft.ren": {
+      "start": "0x15f0",
+      "end_exclusive": "0x3ee0",
+      "anchors": [
+        "r_SetupPerspectiveMatrix 0x15f0",
+        "r_DrawCommonInit 0x19c0",
+        "r_InitLitPolyList 0x1a30",
+        "r_InitFrame 0x1a40",
+        "r_InitFrustrum2 0x2340",
+        "r_InitFrustrum wrapper 0x3dc0",
+        "common_init begins 0x3ee0"
+      ]
+    },
+    "d3d.ren@sdk24.2a": {
+      "start": "0x146d0",
+      "end_exclusive": "0x16f00",
+      "anchors": [
+        "r_SetupPerspectiveMatrix 0x146d0",
+        "common_draw initialized data 0x14a90",
+        "r_DrawCommonInit 0x14aa0",
+        "r_InitLitPolyList 0x14af0",
+        "r_InitFrame 0x14b00",
+        "r_InitFrustrum2 0x15390",
+        "r_InitFrustrum wrapper 0x16dd0",
+        "common_init begins 0x16f00"
+      ]
+    },
+    "soft.ren@sdk24.2a": {
+      "start": "0x16b0",
+      "end_exclusive": "0x3e80",
+      "anchors": [
+        "r_SetupPerspectiveMatrix 0x16b0",
+        "r_DrawCommonInit 0x1a80",
+        "r_InitLitPolyList 0x1af0",
+        "r_InitFrame 0x1b00",
+        "r_InitFrustrum2 0x2360",
+        "r_InitFrustrum wrapper 0x3d60",
+        "common_init begins 0x3e80"
+      ]
+    }
+  },
+  "functions": [
+    {
+      "name": "r_IsPortalVisible",
+      "kind": "manifest_named_or_provisional",
+      "rvas": {
+        "d3d.ren": "0x13310",
+        "soft.ren": "0x1760",
+        "d3d.ren@sdk24.2a": "0x14850",
+        "soft.ren@sdk24.2a": "0x1830"
+      },
+      "images": {
+        "d3d.ren": {
+          "rva": "0x13310",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 352,
+          "current_problems": []
+        },
+        "soft.ren": {
+          "rva": "0x1760",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 368,
+          "current_problems": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "rva": "0x14850",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 352,
+          "current_problems": []
+        },
+        "soft.ren@sdk24.2a": {
+          "rva": "0x1830",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 368,
+          "current_problems": []
+        }
+      }
+    },
+    {
+      "name": "r_SetupFastProjection",
+      "kind": "manifest_named_or_provisional",
+      "rvas": {
+        "d3d.ren": "0x13470",
+        "soft.ren": "0x18d0",
+        "d3d.ren@sdk24.2a": "0x149b0",
+        "soft.ren@sdk24.2a": "0x19a0"
+      },
+      "images": {
+        "d3d.ren": {
+          "rva": "0x13470",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 80,
+          "current_problems": []
+        },
+        "soft.ren": {
+          "rva": "0x18d0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 80,
+          "current_problems": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "rva": "0x149b0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 80,
+          "current_problems": []
+        },
+        "soft.ren@sdk24.2a": {
+          "rva": "0x19a0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 80,
+          "current_problems": []
+        }
+      }
+    },
+    {
+      "name": "r_ClearLitPolyList",
+      "kind": "manifest_named_or_provisional",
+      "rvas": {
+        "d3d.ren": "0x134c0",
+        "soft.ren": "0x1920",
+        "d3d.ren@sdk24.2a": "0x14a00",
+        "soft.ren@sdk24.2a": "0x19f0"
+      },
+      "images": {
+        "d3d.ren": {
+          "rva": "0x134c0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 96,
+          "current_problems": []
+        },
+        "soft.ren": {
+          "rva": "0x1920",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 112,
+          "current_problems": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "rva": "0x14a00",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 96,
+          "current_problems": []
+        },
+        "soft.ren@sdk24.2a": {
+          "rva": "0x19f0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 96,
+          "current_problems": []
+        }
+      }
+    },
+    {
+      "name": "r_DrawCommonTerm",
+      "kind": "manifest_named_or_provisional",
+      "rvas": {
+        "d3d.ren": "0x13520",
+        "soft.ren": "0x1990",
+        "d3d.ren@sdk24.2a": "0x14a60",
+        "soft.ren@sdk24.2a": "0x1a50"
+      },
+      "images": {
+        "d3d.ren": {
+          "rva": "0x13520",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 48,
+          "current_problems": []
+        },
+        "soft.ren": {
+          "rva": "0x1990",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 48,
+          "current_problems": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "rva": "0x14a60",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 48,
+          "current_problems": []
+        },
+        "soft.ren@sdk24.2a": {
+          "rva": "0x1a50",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 48,
+          "current_problems": []
+        }
+      }
+    },
+    {
+      "name": "r_DrawCommonInit",
+      "kind": "manifest_named_or_provisional",
+      "rvas": {
+        "d3d.ren": "0x13560",
+        "soft.ren": "0x19c0",
+        "d3d.ren@sdk24.2a": "0x14aa0",
+        "soft.ren@sdk24.2a": "0x1a80"
+      },
+      "images": {
+        "d3d.ren": {
+          "rva": "0x13560",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 80,
+          "current_problems": []
+        },
+        "soft.ren": {
+          "rva": "0x19c0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 112,
+          "current_problems": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "rva": "0x14aa0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 80,
+          "current_problems": []
+        },
+        "soft.ren@sdk24.2a": {
+          "rva": "0x1a80",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 112,
+          "current_problems": []
+        }
+      }
+    },
+    {
+      "name": "r_InitLitPolyList",
+      "kind": "manifest_named_or_provisional",
+      "rvas": {
+        "d3d.ren": "0x135b0",
+        "soft.ren": "0x1a30",
+        "d3d.ren@sdk24.2a": "0x14af0",
+        "soft.ren@sdk24.2a": "0x1af0"
+      },
+      "images": {
+        "d3d.ren": {
+          "rva": "0x135b0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 16,
+          "current_problems": []
+        },
+        "soft.ren": {
+          "rva": "0x1a30",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 16,
+          "current_problems": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "rva": "0x14af0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 16,
+          "current_problems": []
+        },
+        "soft.ren@sdk24.2a": {
+          "rva": "0x1af0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 16,
+          "current_problems": []
+        }
+      }
+    },
+    {
+      "name": "r_SetupSkyStuff",
+      "kind": "manifest_named_or_provisional",
+      "rvas": {
+        "d3d.ren": "0x13240",
+        "soft.ren": "0x1690",
+        "d3d.ren@sdk24.2a": "0x14770",
+        "soft.ren@sdk24.2a": "0x1750"
+      },
+      "images": {
+        "d3d.ren": {
+          "rva": "0x13240",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 208,
+          "current_problems": []
+        },
+        "soft.ren": {
+          "rva": "0x1690",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 208,
+          "current_problems": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "rva": "0x14770",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 224,
+          "current_problems": []
+        },
+        "soft.ren@sdk24.2a": {
+          "rva": "0x1750",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 224,
+          "current_problems": []
+        }
+      }
+    },
+    {
+      "name": "r_SetupPerspectiveMatrix",
+      "kind": "manifest_named_or_provisional",
+      "rvas": {
+        "d3d.ren": "0x131a0",
+        "soft.ren": "0x15f0",
+        "d3d.ren@sdk24.2a": "0x146d0",
+        "soft.ren@sdk24.2a": "0x16b0"
+      },
+      "images": {
+        "d3d.ren": {
+          "rva": "0x131a0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 160,
+          "current_problems": []
+        },
+        "soft.ren": {
+          "rva": "0x15f0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 160,
+          "current_problems": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "rva": "0x146d0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 160,
+          "current_problems": []
+        },
+        "soft.ren@sdk24.2a": {
+          "rva": "0x16b0",
+          "target_extent_bytes": null,
+          "current_build_status": "EXACT_MATCH",
+          "current_emitted_size": 160,
+          "current_problems": []
+        }
+      }
+    },
+    {
+      "name": "r_InitFrustrum2",
+      "kind": "manifest_named_or_provisional",
+      "rvas": {
+        "d3d.ren": "0x13e00",
+        "soft.ren": "0x2340",
+        "d3d.ren@sdk24.2a": "0x15390",
+        "soft.ren@sdk24.2a": "0x2360"
+      },
+      "images": {
+        "d3d.ren": {
+          "rva": "0x13e00",
+          "target_extent_bytes": 6826,
+          "current_build_status": "UNPROVEN",
+          "current_emitted_size": 3744,
+          "current_problems": [
+            "3357 of 3532 unmasked bytes differ at expected rva"
+          ]
+        },
+        "soft.ren": {
+          "rva": "0x2340",
+          "target_extent_bytes": 6783,
+          "current_build_status": "UNPROVEN",
+          "current_emitted_size": 4240,
+          "current_problems": [
+            "3956 of 4048 unmasked bytes differ at expected rva"
+          ]
+        },
+        "d3d.ren@sdk24.2a": {
+          "rva": "0x15390",
+          "target_extent_bytes": 6711,
+          "current_build_status": "UNPROVEN",
+          "current_emitted_size": 3824,
+          "current_problems": [
+            "3477 of 3660 unmasked bytes differ at expected rva"
+          ]
+        },
+        "soft.ren@sdk24.2a": {
+          "rva": "0x2360",
+          "target_extent_bytes": 6653,
+          "current_build_status": "UNPROVEN",
+          "current_emitted_size": 4288,
+          "current_problems": [
+            "4011 of 4144 unmasked bytes differ at expected rva"
+          ]
+        }
+      }
+    },
+    {
+      "name": "common_draw translation-unit static initializer",
+      "kind": "generated_initializer_alias",
+      "rvas": {
+        "d3d.ren": "0x13550",
+        "soft.ren": null,
+        "d3d.ren@sdk24.2a": "0x14a90",
+        "soft.ren@sdk24.2a": null
+      },
+      "images": {
+        "d3d.ren": {
+          "rva": "0x13550",
+          "target_extent_bytes": null,
+          "current_build_status": "UNPROVEN",
+          "current_emitted_size": 16,
+          "current_problems": [
+            "9 of 16 unmasked bytes differ at expected rva"
+          ]
+        },
+        "d3d.ren@sdk24.2a": {
+          "rva": "0x14a90",
+          "target_extent_bytes": null,
+          "current_build_status": "UNPROVEN",
+          "current_emitted_size": 16,
+          "current_problems": [
+            "9 of 16 unmasked bytes differ at expected rva"
+          ]
+        }
+      }
+    },
+    {
+      "name": "r_InitFrame",
+      "kind": "missing_canonical_body_provisional_name",
+      "rvas": {
+        "d3d.ren": "0x135c0",
+        "soft.ren": "0x1a40",
+        "d3d.ren@sdk24.2a": "0x14b00",
+        "soft.ren@sdk24.2a": "0x1b00"
+      },
+      "images": {
+        "d3d.ren": {
+          "rva": "0x135c0",
+          "target_extent_bytes": 2106,
+          "current_build_status": "NO_CANONICAL_BODY_OR_MANIFEST_ROW",
+          "current_emitted_size": null,
+          "current_problems": []
+        },
+        "soft.ren": {
+          "rva": "0x1a40",
+          "target_extent_bytes": 2295,
+          "current_build_status": "NO_CANONICAL_BODY_OR_MANIFEST_ROW",
+          "current_emitted_size": null,
+          "current_problems": []
+        },
+        "d3d.ren@sdk24.2a": {
+          "rva": "0x14b00",
+          "target_extent_bytes": 2187,
+          "current_build_status": "NO_CANONICAL_BODY_OR_MANIFEST_ROW",
+          "current_emitted_size": null,
+          "current_problems": []
+        },
+        "soft.ren@sdk24.2a": {
+          "rva": "0x1b00",
+          "target_extent_bytes": 2129,
+          "current_build_status": "NO_CANONICAL_BODY_OR_MANIFEST_ROW",
+          "current_emitted_size": null,
+          "current_problems": []
+        }
+      }
+    },
+    {
+      "name": "r_InitFrustrum",
+      "kind": "missing_canonical_body_provisional_name",
+      "rvas": {
+        "d3d.ren": "0x158b0",
+        "soft.ren": "0x3dc0",
+        "d3d.ren@sdk24.2a": "0x16dd0",
+        "soft.ren@sdk24.2a": "0x3d60"
+      },
+      "images": {
+        "d3d.ren": {
+          "rva": "0x158b0",
+          "target_extent_bytes": 288,
+          "current_build_status": "UNPROVEN",
+          "current_emitted_size": 3744,
+          "current_problems": [
+            "3357 of 3532 unmasked bytes differ at expected rva"
+          ]
+        },
+        "soft.ren": {
+          "rva": "0x3dc0",
+          "target_extent_bytes": 284,
+          "current_build_status": "UNPROVEN",
+          "current_emitted_size": 4240,
+          "current_problems": [
+            "3956 of 4048 unmasked bytes differ at expected rva"
+          ]
+        },
+        "d3d.ren@sdk24.2a": {
+          "rva": "0x16dd0",
+          "target_extent_bytes": 292,
+          "current_build_status": "UNPROVEN",
+          "current_emitted_size": 3824,
+          "current_problems": [
+            "3477 of 3660 unmasked bytes differ at expected rva"
+          ]
+        },
+        "soft.ren@sdk24.2a": {
+          "rva": "0x3d60",
+          "target_extent_bytes": 288,
+          "current_build_status": "UNPROVEN",
+          "current_emitted_size": 4288,
+          "current_problems": [
+            "4011 of 4144 unmasked bytes differ at expected rva"
+          ]
+        }
+      }
+    }
+  ],
+  "emitted_object_symbols_by_image": {
+    "d3d.ren": [
+      {
+        "symbol": "?Mag@?$_CVector@M@@QBEMXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 48,
+        "status": "UNPROVEN",
+        "problems": []
+      },
+      {
+        "symbol": "___sti__common_draw_cpp_a50f668c",
+        "expected_rva": "0x13550",
+        "candidate_emitted_bytes": 16,
+        "status": "UNPROVEN",
+        "problems": [
+          "9 of 16 unmasked bytes differ at expected rva"
+        ]
+      },
+      {
+        "symbol": "?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z",
+        "expected_rva": "0x13e00",
+        "candidate_emitted_bytes": 3744,
+        "status": "UNPROVEN",
+        "problems": [
+          "3357 of 3532 unmasked bytes differ at expected rva"
+        ]
+      },
+      {
+        "symbol": "?MatMul@@YAXPAUDMatrix@@00@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 544,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "??0ViewBoxDef@@QAE@XZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 16,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 160,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_SetupSkyStuff@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 208,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_IsPortalVisible@@YAHPAUUserPortal@@@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 352,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 80,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_ClearLitPolyList@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 96,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_DrawCommonTerm@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 48,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_InitLitPolyList@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 16,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_DrawCommonInit@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 80,
+        "status": "EXACT_MATCH",
+        "problems": []
+      }
+    ],
+    "soft.ren": [
+      {
+        "symbol": "?Mag@?$_CVector@M@@QBEMXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 32,
+        "status": "UNPROVEN",
+        "problems": []
+      },
+      {
+        "symbol": "___sti__common_draw_cpp_a50f668c",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 16,
+        "status": "NOT_LINKED_UNCONFIRMED",
+        "problems": [
+          "declared not_linked, but its relocation-masked pattern occurs in the image (16 hit(s); generic for tiny functions)"
+        ]
+      },
+      {
+        "symbol": "?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z",
+        "expected_rva": "0x2340",
+        "candidate_emitted_bytes": 4240,
+        "status": "UNPROVEN",
+        "problems": [
+          "3956 of 4048 unmasked bytes differ at expected rva"
+        ]
+      },
+      {
+        "symbol": "?Mat_Identity@@YAXPAUDMatrix@@@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 64,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?MatMul@@YAXPAUDMatrix@@00@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 544,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "??0ViewBoxDef@@QAE@XZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 16,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 160,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_SetupSkyStuff@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 208,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_IsPortalVisible@@YAHPAUUserPortal@@@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 368,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 80,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_ClearLitPolyList@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 112,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_DrawCommonTerm@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 48,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_InitLitPolyList@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 16,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_DrawCommonInit@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 112,
+        "status": "EXACT_MATCH",
+        "problems": []
+      }
+    ],
+    "d3d.ren@sdk24.2a": [
+      {
+        "symbol": "?Mag@?$_CVector@M@@QBEMXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 48,
+        "status": "UNPROVEN",
+        "problems": []
+      },
+      {
+        "symbol": "___sti__common_draw_cpp____7DStream__6B_",
+        "expected_rva": "0x14a90",
+        "candidate_emitted_bytes": 16,
+        "status": "UNPROVEN",
+        "problems": [
+          "9 of 16 unmasked bytes differ at expected rva"
+        ]
+      },
+      {
+        "symbol": "?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z",
+        "expected_rva": "0x15390",
+        "candidate_emitted_bytes": 3824,
+        "status": "UNPROVEN",
+        "problems": [
+          "3477 of 3660 unmasked bytes differ at expected rva"
+        ]
+      },
+      {
+        "symbol": "?MatMul@@YAXPAUDMatrix@@00@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 608,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "??0ViewBoxDef@@QAE@XZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 16,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 160,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_SetupSkyStuff@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 224,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_IsPortalVisible@@YAHPAUUserPortal@@@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 352,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 80,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_ClearLitPolyList@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 96,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_DrawCommonTerm@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 48,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_InitLitPolyList@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 16,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_DrawCommonInit@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 80,
+        "status": "EXACT_MATCH",
+        "problems": []
+      }
+    ],
+    "soft.ren@sdk24.2a": [
+      {
+        "symbol": "?Mag@?$_CVector@M@@QBEMXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 32,
+        "status": "UNPROVEN",
+        "problems": []
+      },
+      {
+        "symbol": "??0ViewBoxDef@@QAE@XZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 16,
+        "status": "CONTENT_EQUIVALENT_AMBIGUOUS",
+        "problems": []
+      },
+      {
+        "symbol": "___sti__common_draw_cpp____7DStream__6B_",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 16,
+        "status": "NOT_LINKED_UNCONFIRMED",
+        "problems": [
+          "declared not_linked, but its relocation-masked pattern occurs in the image (16 hit(s); generic for tiny functions)"
+        ]
+      },
+      {
+        "symbol": "?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z",
+        "expected_rva": "0x2360",
+        "candidate_emitted_bytes": 4288,
+        "status": "UNPROVEN",
+        "problems": [
+          "4011 of 4144 unmasked bytes differ at expected rva"
+        ]
+      },
+      {
+        "symbol": "?Mat_Identity@@YAXPAUDMatrix@@@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 64,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?MatMul@@YAXPAUDMatrix@@00@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 608,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 160,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_SetupSkyStuff@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 224,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_IsPortalVisible@@YAHPAUUserPortal@@@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 368,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 80,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_ClearLitPolyList@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 96,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_DrawCommonTerm@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 48,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_InitLitPolyList@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 16,
+        "status": "EXACT_MATCH",
+        "problems": []
+      },
+      {
+        "symbol": "?r_DrawCommonInit@@YAXXZ",
+        "expected_rva": null,
+        "candidate_emitted_bytes": 112,
+        "status": "EXACT_MATCH",
+        "problems": []
+      }
+    ]
+  },
+  "non_strict_coverage": {
+    "r_InitFrustrum2": [
+      {
+        "module": "d3d.ren",
+        "rva": "0x13e00",
+        "bytes": 6826,
+        "name": [
+          "r_InitFrustrum2"
+        ],
+        "boundary_method": "call",
+        "tu_attribution": "recon/renderer/common/common_draw.cpp",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "module": "soft.ren",
+        "rva": "0x2340",
+        "bytes": 6783,
+        "name": [
+          "r_InitFrustrum2"
+        ],
+        "boundary_method": "call",
+        "tu_attribution": "recon/renderer/common/common_draw.cpp",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "module": "d3d.ren@sdk24.2a",
+        "rva": "0x15390",
+        "bytes": 6711,
+        "name": [
+          "r_InitFrustrum2"
+        ],
+        "boundary_method": "call",
+        "tu_attribution": "recon/renderer/common/common_draw.cpp",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "module": "soft.ren@sdk24.2a",
+        "rva": "0x2360",
+        "bytes": 6653,
+        "name": [
+          "r_InitFrustrum2"
+        ],
+        "boundary_method": "call",
+        "tu_attribution": "recon/renderer/common/common_draw.cpp",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      }
+    ],
+    "r_InitFrame": [
+      {
+        "module": "d3d.ren",
+        "rva": "0x135c0",
+        "bytes": 2106,
+        "name_evidence": "medium Shogo Linux sibling-symbol match in B2 D3D/soft; provisional SDK counterpart by adjacent link order"
+      },
+      {
+        "module": "soft.ren",
+        "rva": "0x1a40",
+        "bytes": 2295,
+        "name_evidence": "medium Shogo Linux sibling-symbol match in B2 D3D/soft; provisional SDK counterpart by adjacent link order"
+      },
+      {
+        "module": "d3d.ren@sdk24.2a",
+        "rva": "0x14b00",
+        "bytes": 2187,
+        "name_evidence": "medium Shogo Linux sibling-symbol match in B2 D3D/soft; provisional SDK counterpart by adjacent link order"
+      },
+      {
+        "module": "soft.ren@sdk24.2a",
+        "rva": "0x1b00",
+        "bytes": 2129,
+        "name_evidence": "medium Shogo Linux sibling-symbol match in B2 D3D/soft; provisional SDK counterpart by adjacent link order"
+      }
+    ],
+    "r_InitFrustrum_wrapper": [
+      {
+        "module": "d3d.ren",
+        "rva": "0x158b0",
+        "bytes": 288,
+        "name_evidence": "provisional phase11 ABI/call-flow name"
+      },
+      {
+        "module": "soft.ren",
+        "rva": "0x3dc0",
+        "bytes": 284,
+        "name_evidence": "provisional phase11 ABI/call-flow name"
+      },
+      {
+        "module": "d3d.ren@sdk24.2a",
+        "rva": "0x16dd0",
+        "bytes": 292,
+        "name_evidence": "provisional phase11 ABI/call-flow name"
+      },
+      {
+        "module": "soft.ren@sdk24.2a",
+        "rva": "0x3d60",
+        "bytes": 288,
+        "name_evidence": "provisional phase11 ABI/call-flow name"
+      }
+    ]
+  },
+  "callers_and_abi": {
+    "r_InitFrustrum2": {
+      "d3d_b2_callers": [
+        {
+          "caller": "0x158b0 wrapper",
+          "callsite": "0x159be"
+        },
+        {
+          "caller": "0x2e280 external caller",
+          "callsite": "0x2e439"
+        }
+      ],
+      "abi": "cdecl: ViewParams*, ViewBoxDef*, four float bounds, position DVector*, DRotation*, scale DVector*",
+      "callee_helpers": [
+        "r_SetupPerspectiveMatrix",
+        "r_SetupFastProjection",
+        "r_SetupSkyStuff"
+      ],
+      "viewparams_evidence": {
+        "5_viewpoints": "0x234",
+        "camera_planes": "0x270",
+        "world_planes": "0x2d0",
+        "really_close_planes": "0x330",
+        "basis_vectors": [
+          "0x390",
+          "0x39c",
+          "0x3a8"
+        ],
+        "position": "0x3b4"
+      }
+    },
+    "r_InitFrame": {
+      "known_callers": [
+        "d3d_RenderScene (d3d_draw.cpp)",
+        "soft_draw.cpp"
+      ],
+      "abi": "SceneDesc_t*, TLVertex*",
+      "status": "body missing from canonical common_draw.cpp"
+    }
+  },
+  "excluded_nearby": {
+    "d3d_CalcLightAdd": {
+      "rva": "0x12d40",
+      "bytes": 288,
+      "owner": "3d_ops.obj per analysis/atlas.json; not common_draw"
+    },
+    "r_CalcLightScale": "No confirmed target body or ownership in common_draw inventory."
+  },
+  "status_policy": "All UNPROVEN/NOT_LINKED/CONTENT_EQUIVALENT statuses are preserved as diagnostic only; only existing EXACT_MATCH/FUNCTION_MATCH_STRICT count."
+}
