@@ -87,6 +87,7 @@ d3d_init.obj	?d3d_SetSoftSky@@YAXPAPAUSharedTexture@@@Z	0x36360	16	EXACT_MATCH	r
 d3d_init.obj	?d3d_Start3D@@YAHXZ	0x1bbb0	64	EXACT_MATCH	recon/renderer/d3d/d3d_init.cpp
 d3d_init.obj	?d3d_TermDevice@@YAXXZ	0x1ba60	32	EXACT_MATCH	recon/renderer/d3d/d3d_init.cpp
 d3d_lightmap_pages.obj	?d3d_LightmapPortalVisible@@YAHPAX@Z	0x364f0	16	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
+d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_objectqueues.obj	?d3d_LineSystemPreFrame@@YAXXZ	0x225e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
 d3d_objectqueues.obj	?d3d_PolyGridPreFrame@@YAXXZ	0x28210	48	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
 d3d_objectqueues.obj	?d3d_ProcessLineSystem@@YAXPAULTObject@@@Z	0x225f0	112	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
@@ -108,6 +109,9 @@ d3d_particles.obj	?d3d_DrawParticleSystems@@YAXXZ	0x28040	80	EXACT_MATCH	recon/r
 d3d_particles.obj	?d3d_ParticleSystemPreFrame@@YAXXZ	0x27e70	128	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
 d3d_particles.obj	re:^__[0-9a-f]+$	0x28150	32	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
 d3d_particles.obj	re:^___sti__d3d_particles_cpp_	0x28100	80	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
+d3d_sky.obj	??0ViewBoxDef@@QAE@XZ	0xddd0	16	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
+d3d_sky.obj	?r_InitSkyClipperPolies@@YAXXZ	0x2a950	16	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
+d3d_sky.obj	?r_TermSkyClipperPolies@@YAXXZ	0x2a220	64	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
 d3d_surface.obj	?d3d_BlitToScreen@@YAXPAUBlitRequest@@@Z	0x1dc30	80	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp
 d3d_surface.obj	?d3d_CreateSurface@@YAPAURSurface@@HH@Z	0x1d850	304	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp
 d3d_surface.obj	?d3d_DeleteSurface@@YAXPAURSurface@@@Z	0x1d980	48	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp

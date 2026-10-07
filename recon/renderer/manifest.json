@@ -1984,6 +1984,338 @@
      "D3D_SDK242"
     ]
    }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_worldmodel_queues.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ours_DrawTranslucentWorldModelsList": "0x32d40",
+     "d3d_DrawTranslucentWorldModels": "0x35fa0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ours_DrawTranslucentWorldModelsList": "0x2dbb0",
+     "d3d_DrawTranslucentWorldModels": "0x301b0"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_translucent_world_tree.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ours_DrawTranslucentWorldModelTree": "0x337a0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ours_DrawTranslucentWorldModelTree": "0x2e720"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_solid_worldmodels.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_DrawSolidWorldModels": "0x35110"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_DrawSolidWorldModels": "0x2f2d0"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_sky_objects.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ours_DrawSkyObjects": "0x1b9c0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ours_DrawSkyObjects": "0x1a4f0"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_polygrid_queues.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_DrawSolidPolyGrids": "0x2a2f0",
+     "d3d_DrawTranslucentPolyGrids": "0x2cc90",
+     "r_DrawPolyGrid": "0x2a360"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_DrawSolidPolyGrids": "0x282d0",
+     "d3d_DrawTranslucentPolyGrids": "0x2a0f0",
+     "r_DrawPolyGrid": "0x28330"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_sky.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "r_AddSkyPoly": "0x2cd60",
+     "r_TermSkyClipperPolies": "0x2cdd0",
+     "r_CalcSkyExtents": "0x2ce30",
+     "r_DrawSky": "0x2e280",
+     "r_InitSkyClipperPolies": "0x2e450"
+    },
+    "d3d.ren@sdk24.2a": {
+     "r_AddSkyPoly": "0x2a1b0",
+     "r_TermSkyClipperPolies": "0x2a220",
+     "r_CalcSkyExtents": "0x2a260",
+     "r_DrawSky": "0x2a770",
+     "r_InitSkyClipperPolies": "0x2a950"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_sky_world.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ours_DrawSkyWorldPoly": "0x1a448"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ours_DrawSkyWorldPoly": "0x19cf8"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_model_core.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ours_DrawModelBody": "0x11230",
+     "ours_IsModelVisible": "0x12580",
+     "d3d_DrawModel": "0x12670"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ours_DrawModelBody": "0x11250",
+     "ours_IsModelVisible": "0x13a60",
+     "d3d_DrawModel": "0x13b70"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common",
+    "recon/engine/DE/win"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_model_backend.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ours_DrawModelMeshes": "0x29190"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ours_DrawModelMeshes": "0x27300"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common",
+    "recon/engine/DE/win"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_model_mesh.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ours_ModelMeshSubmit_05250": "0x5250"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ours_ModelMeshSubmit_05250": "0x1040"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_model_fallback.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ours_ModelFallback_026d0": "0x26d0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ours_ModelFallback_026d0": "0x5df0"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_model_biased_fallback.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ours_ModelFallback_01000": "0x1000"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ours_ModelFallback_01000": "0x2bb0"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
   }
  ]
 }

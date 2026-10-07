@@ -10,3 +10,4 @@ recon/**/*.hpp -text
 recon/**/*.inl -text
 recon/engine/LOG.md merge=union
 recon/experiments/**/*.jsonl merge=union
+recon/provenance.json merge=jsonkeys

@@ -116,7 +116,7 @@ extern void r_CollectLeafObjects(TagDLink *pObjectList, LTObject ***ppObjects, u
 extern int r_IsPortalVisible(void *pPortal); // 0x13310; manifest-bound common_draw function.
 extern void r_DrawBspPrepass(Node *pRoot); // OURS: target 0x3f824.
 extern void r_DrawWorldRoot(Node *pRoot); // OURS: alternate target 0x3fdd4.
-extern void r_TermSkyClipperPolies(); // target 0x2e280; name mapping provisional.
+extern void r_DrawSky(); // target 0x2e280; name mapping provisional.
 
 struct Surface;
 struct WorldPoly // OURS field labels; binary observes center/radius, Surface +0x10, mask +0x3c.
@@ -217,7 +217,7 @@ static void r_VLTagPolies(int drawWorld)
         }
     }
 
-    r_TermSkyClipperPolies();
+    r_DrawSky();
     if (!g_UnknownWorldDrawSwitch4e104)
         return;
     if (g_UnknownWorldDrawSwitch52c40)

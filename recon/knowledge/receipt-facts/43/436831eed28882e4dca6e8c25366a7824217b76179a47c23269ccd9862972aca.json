@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["d3d_model_core.obj!?ours_IsModelVisible@@YAHPAULTObject@@PAK@Z","d3d_model_core.obj!?ours_ResizeModelBuffer@@YAHPAPAXK@Z","d3d_model_core.obj!?ours_BuildObjectMatrix@@YAXPAXPAUDMatrix@@@Z","d3d_model_core.obj!?ours_DrawModelBody@@YAXPAULTObject@@@Z","d3d_model_core.obj!?d3d_DrawModel@@YAXPAULTObject@@@Z"]}

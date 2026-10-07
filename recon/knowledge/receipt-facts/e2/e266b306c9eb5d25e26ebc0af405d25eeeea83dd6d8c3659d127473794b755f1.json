@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":1,"distinct_outputs":0,"falsifier":"Any protected strict loss or binding conflict; changed state call order or queue behavior.","prediction":"No renderer strict losses; queue/states bind to measured B2 and SDK RVAs.","refs":["recon/results/20261007T203918653241Z-region-owner-0fd5c87ecab2.json"],"verdict":"inconclusive"}}

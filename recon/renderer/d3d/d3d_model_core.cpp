@@ -1,0 +1,632 @@
+// BINARY_DECOMPILED, provisional source for B2 d3d.ren model drawing.
+// Address ancestry: B2.1 0x11230 (4943 bytes), 0x12580 (227 bytes),
+// 0x12670 (94 bytes); the corresponding B2.0 bodies are byte-identical.
+// All added names are OURS. The model-data field labels that remain opaque are
+// deliberately expressed as measured offsets in OursModelData rather than as
+// claims about the original LithTech source.
+
+#include <math.h>
+#include <stddef.h>
+#include "r_slots.h"
+#include "3d_ops.h"
+#include "matrix_ops.h"
+#include "../../../recon/libs/lt1quat/quat_lt1.h"
+#include "../../../recon/engine/DE/win/counter.h"
+
+struct OursModelData;
+struct OursModelAnim;
+struct LTObject;
+
+// Exact offset view for the model's animation tracker, embedded at object+0x12c.
+struct OursAnimTracker
+{
+    uint8 unknown00[0x14];
+    OursModelData *model;                // +0x14 (object+0x140)
+    uint8 unknown18[8];
+    OursModelAnim *previous;             // +0x20
+    uint8 unknown24[8];
+    uint32 previousFrame;                // +0x2c
+    OursModelAnim *current;              // +0x30
+    uint8 unknown34[8];
+    uint32 currentFrame;                 // +0x3c
+    float blend;                         // +0x40
+};
+
+// Direct object layout view; members are present only where the binary access is
+// measured. In particular, the object model pointer is tracker.model at +0x140.
+struct LTObject
+{
+    uint8 unknown00[0x28];
+    uint32 flags;                       // +0x28
+    uint8 unknown2c[0x0c];
+    DVector position;                   // +0x38
+    DRotation rotation;                 // +0x44
+    DVector scale;                      // +0x54
+    uint8 unknown60[0xcc];
+    OursAnimTracker tracker;             // +0x12c
+    uint8 unknown170[0x0c];
+    uint8 *hiddenNodes;                  // +0x17c
+};
+
+// B2 model-data fields read by 0x11230. The counts/pointers are direct reads,
+// while most member identities remain OURS/unknown.
+struct OursModelData
+{
+    uint8 unknown00[0x90];
+    uint32 count90;                      // +0x90; controls byte map allocation/init
+    uint32 count94;                      // +0x94; controls 32-byte and 4-byte buffers
+    uint8 unknown98[8];
+    uint32 limitA0;                      // +0xa0; compared to selected frame * 2
+    uint8 unknownA4[0x0c];
+    uint32 limitB0;                      // +0xb0; clamps selected frame
+    float fieldB4;                       // +0xb4
+    float fieldB8;                       // +0xb8
+    float fieldBC;                       // +0xbc
+    uint8 unknownC0[8];
+    void *arrayC8;                       // +0xc8; 0x40-byte records
+    uint32 countCC;                      // +0xcc
+    uint8 unknownD0[8];
+    float fieldD8;                       // +0xd8; compared against frame phase
+};
+
+struct OursAnimBoundView
+{
+    uint8 unknown00[0x30];
+    float radius;                        // +0x30, used by 0x12580
+};
+
+struct OursClipPlane
+{
+    float normal[3];
+    float distance;
+};
+
+struct OursModelVector3
+{
+    float x, y, z;
+};
+
+// Partial but offset-complete ViewParams view for the model path. These fields
+// are subobjects of the existing g_ViewParams object, not separate globals.
+struct ViewParams
+{
+    uint8 unknown000[0x9c];
+    DMatrix m_mInvView;                  // +0x09c (B2 +0x525f8)
+    DMatrix m_mProjection;               // +0x0dc
+    DMatrix m_mView;                     // +0x11c (B2 +0x52678)
+    DMatrix m_DeviceTimesProjection;     // +0x15c
+    uint8 unknown19c[0x40];
+    DMatrix m_FullTransform;             // +0x1dc (B2 +0x52738)
+    uint8 unknown21c[0xb4];
+    OursClipPlane m_ClipPlanes[6];       // +0x2d0 (B2 +0x5282c)
+    OursClipPlane m_ReallyCloseClipPlanes[6]; // +0x330 (B2 +0x5288c)
+    uint8 unknown390[0x24];
+    DVector m_Pos;                       // +0x3b4 (B2 +0x52910)
+};
+
+// Existing scene global's +8 counter pointer, measured at B2 +0x52a68.
+struct LMSceneDesc
+{
+    uint32 drawMode;
+    uint32 *renderTicks;
+    uint32 *modelTicks;                 // +0x08 counter touched by 0x12670
+};
+
+typedef char OursAssert_ModelCount90[(offsetof(OursModelData, count90) == 0x90) ? 1 : -1];
+typedef char OursAssert_ModelCount94[(offsetof(OursModelData, count94) == 0x94) ? 1 : -1];
+typedef char OursAssert_ModelLimitA0[(offsetof(OursModelData, limitA0) == 0xa0) ? 1 : -1];
+typedef char OursAssert_ModelLimitB0[(offsetof(OursModelData, limitB0) == 0xb0) ? 1 : -1];
+typedef char OursAssert_ModelArrayC8[(offsetof(OursModelData, arrayC8) == 0xc8) ? 1 : -1];
+typedef char OursAssert_ModelCountCC[(offsetof(OursModelData, countCC) == 0xcc) ? 1 : -1];
+typedef char OursAssert_TrackerSize[(sizeof(OursAnimTracker) == 0x44) ? 1 : -1];
+typedef char OursAssert_AnimRadius[(offsetof(OursAnimBoundView, radius) == 0x30) ? 1 : -1];
+typedef char OursAssert_ClipPlaneSize[(sizeof(OursClipPlane) == 0x10) ? 1 : -1];
+typedef char OursAssert_ObjectPosition[(offsetof(LTObject, position) == 0x38) ? 1 : -1];
+typedef char OursAssert_ObjectRotation[(offsetof(LTObject, rotation) == 0x44) ? 1 : -1];
+typedef char OursAssert_ObjectScale[(offsetof(LTObject, scale) == 0x54) ? 1 : -1];
+typedef char OursAssert_ObjectTracker[(offsetof(LTObject, tracker) == 0x12c) ? 1 : -1];
+typedef char OursAssert_ObjectModel[(offsetof(LTObject, tracker) + offsetof(OursAnimTracker, model) == 0x140) ? 1 : -1];
+typedef char OursAssert_ObjectHiddenNodes[(offsetof(LTObject, hiddenNodes) == 0x17c) ? 1 : -1];
+typedef char OursAssert_ViewInvView[(offsetof(ViewParams, m_mInvView) == 0x9c) ? 1 : -1];
+typedef char OursAssert_ViewMatrix[(offsetof(ViewParams, m_mView) == 0x11c) ? 1 : -1];
+typedef char OursAssert_ViewFull[(offsetof(ViewParams, m_FullTransform) == 0x1dc) ? 1 : -1];
+typedef char OursAssert_ViewPlanes[(offsetof(ViewParams, m_ClipPlanes) == 0x2d0) ? 1 : -1];
+typedef char OursAssert_ViewClosePlanes[(offsetof(ViewParams, m_ReallyCloseClipPlanes) == 0x330) ? 1 : -1];
+typedef char OursAssert_ViewPosition[(offsetof(ViewParams, m_Pos) == 0x3b4) ? 1 : -1];
+typedef char OursAssert_ViewSize[(sizeof(ViewParams) == 0x3c0) ? 1 : -1];
+typedef char OursAssert_ModelVector3[(sizeof(OursModelVector3) == 12) ? 1 : -1];
+
+// Shared renderer state below uses established global names; model-owned
+// scratch variables are defined in this candidate TU at their measured RVAs.
+extern uint32 g_ClipMask;                          // Existing renderer global, B2 +0x52554
+extern float g_NearZ;                              // Existing renderer global, B2 +0x525e4
+extern ViewParams g_ViewParams;                    // Existing renderer global, B2 +0x5255c
+extern LMSceneDesc *g_pSceneDesc;                  // Existing renderer global, B2 +0x52a68
+
+// Model-owned scratch/working globals, defined by this recovered core TU.
+uint32 ours_ModelBufferCapacityCCPair;              // B2 +0x52340
+void *ours_ModelPoseBufferB;                        // B2 +0x52344
+void *ours_ModelPoseCurrent;                        // B2 +0x52348
+uint32 ours_ModelBufferCapacityCC;                  // B2 +0x5234c
+uint32 ours_ModelBufferCapacity94B;                 // B2 +0x52370
+void *ours_ModelBuffer94B;                          // B2 +0x52374
+void *ours_ModelNormalVectors;                      // B2 +0x52378
+void *ours_ModelVectorScratchB;                     // B2 +0x5237c
+void *ours_ModelVectorScratchC;                     // B2 +0x52380
+void *ours_ModelPoseBufferA;                        // B2 +0x52384
+void *ours_ModelPoseBufferC;                        // B2 +0x52388
+uint8 ours_ModelAmbient[4];                         // B2 +0x5238c
+uint32 ours_ModelBufferCapacity94A;                 // B2 +0x52390
+void *ours_ModelBuffer94A;                          // B2 +0x52394
+uint32 ours_ModelBufferCapacity90;                  // B2 +0x523a0
+uint8 *ours_ModelNodeVisibility;                    // B2 +0x523a4
+OursModelVector3 ours_ModelLightDirection;          // B2 +0x523cc
+uint32 ours_ModelOpaquePath;                        // B2 +0x523fc
+uint32 ours_ModelMode;                              // B2 +0x52400
+float ours_ModelBoundRadius;                        // B2 +0x52404
+uint32 ours_ModelFeatureMode;                       // B2 +0x52408
+float ours_ModelDistance;                           // B2 +0x5240c
+uint32 ours_ModelFrame;                             // B2 +0x52410
+OursAnimTracker *ours_ModelCurrentTracker;          // B2 +0x52414
+LTObject *ours_ModelCurrentObject;                   // B2 +0x52418
+OursModelData *ours_ModelCurrentData;                // B2 +0x5241c
+
+extern uint8 ours_ModelColorBias;                   // B2 +0x52550
+extern uint32 ours_ModelAlphaOrLightmapMode;        // B2 +0x52bec
+extern uint32 ours_ModelAlternatePlaneMode;         // B2 +0x52cbc
+extern uint32 ours_ModelContextPresent;             // B2 +0x52c38
+extern uint32 ours_ModelContextEnabled;             // B2 +0x52c34
+extern uint32 ours_ModelForceHookMode;              // B2 +0x52bf0
+extern uint32 ours_ModelBaseFrame;                  // B2 +0x52b7c
+extern float ours_ModelLODScale;                    // B2 +0x4e178
+extern uint32 ours_ModelTextureFeature;             // B2 +0x4e190
+extern uint32 ours_ModelClipScale;                  // B2 +0x4e0c8
+extern int g_CV_DrawModels;                          // Existing renderer console variable, B2 +0x4e180
+
+// Existing APIs and direct helpers identified by the call graph.
+extern void ours_SetupModelFrameState();                       // B2 +0x10840; helper identity not yet bound
+extern void ours_SampleModelAmbient(const float *position, uint8 *rgba); // B2 +0x12e60
+extern void ours_DrawModelMeshes(void *renderParams); // B2 +0x29190, matched by SDK +0x27300
+extern void ours_BlendModelPose(void *modelArgument, OursModelAnim *animA,
+                                OursModelAnim *animB, uint32 frameA,
+                                uint32 frameB, float blend,
+                                const DMatrix *parent, DMatrix *outputMatrices);
+extern void ours_ModelHookDispatch(void *eaxValue, void *edxValue, void *ecxValue); // B2 +0x10e7c
+// Existing callbacks recovered in common/drawmodel.cpp; B2 addresses are
+// 0x10010c50, 0x10010cd0, and 0x10010d10 respectively.
+extern void __fastcall d3d_TransformModelVert(DVector *pSrc, TLVertex *pDest, DMatrix *pMat);
+extern void d3d_ResetModelWarble(void);
+extern void __fastcall d3d_TransformModelVertWarble(DVector *pSrc, TLVertex *pDest, DMatrix *pMat);
+// The empty +0x05200 callback is the existing clipping completion helper.
+extern void __fastcall d3d_CopyNoExtra(TLVertex *pDest, TLVertex *pSource);
+extern void ours_ModelHookTarget_10de0(void); // target function RVA +0x10de0
+
+static OursAnimTracker *ours_TrackerFromObject(LTObject *object)
+{
+    return &object->tracker;
+}
+
+static OursModelData *ours_ModelFromObject(LTObject *object)
+{
+    return object->tracker.model;
+}
+
+// BINARY_DECOMPILED, B2 +0x12580. This is the per-model frustum sphere test.
+// EAX carries the object and EDX carries the address of the shared clip mask.
+int ours_IsModelVisible(LTObject *object, uint32 *clipMask)
+{
+    uint8 *instance = (uint8 *)object;
+    OursAnimBoundView *previous = *(OursAnimBoundView **)(instance + 0x14c);
+    OursAnimBoundView *current = *(OursAnimBoundView **)(instance + 0x15c);
+    OursClipPlane *planes;
+    float radius;
+    float scaleX, scaleY, scaleZ;
+    unsigned int planeIndex;
+
+    radius = previous->radius;
+    if (current->radius > radius)
+        radius = current->radius;
+
+    scaleX = *(float *)(instance + 0x54);
+    scaleY = *(float *)(instance + 0x58);
+    scaleZ = *(float *)(instance + 0x5c);
+    if (scaleY > scaleX)
+        scaleX = scaleY;
+    if (scaleZ > scaleX)
+        scaleX = scaleZ;
+    radius *= scaleX;
+    ours_ModelBoundRadius = radius;
+    *clipMask = 0x3f;
+    planes = (*(uint32 *)(instance + 0x28) & 0x40)
+        ? g_ViewParams.m_ReallyCloseClipPlanes : g_ViewParams.m_ClipPlanes;
+
+    for (planeIndex = 0; planeIndex < 6; ++planeIndex)
+    {
+        OursClipPlane *plane = &planes[planeIndex];
+        float distance = *(float *)(instance + 0x38) * plane->normal[0]
+                       + *(float *)(instance + 0x3c) * plane->normal[1]
+                       + *(float *)(instance + 0x40) * plane->normal[2]
+                       - plane->distance;
+        if (distance < -radius)
+            return 0;
+        if (distance > radius)
+            *clipMask &= ~(1u << planeIndex);
+    }
+    return 1;
+}
+
+static int ours_ResizeModelBuffer(void **buffer, unsigned long bytes)
+{
+    void *next;
+    dfree(*buffer);
+    *buffer = 0;
+    next = dalloc(bytes);
+    *buffer = next;
+    return next != 0;
+}
+
+static int ours_EnsureModelBuffers(OursModelData *model)
+{
+    if (model->count90 > ours_ModelBufferCapacity90)
+    {
+        if (!ours_ResizeModelBuffer((void **)&ours_ModelNodeVisibility,
+                                    model->count90 * 4))
+        {
+            ours_ModelBufferCapacity90 = 0;
+            return 0;
+        }
+        ours_ModelBufferCapacity90 = model->count90;
+    }
+    if (model->count94 > ours_ModelBufferCapacity94A)
+    {
+        if (!ours_ResizeModelBuffer(&ours_ModelBuffer94A, model->count94 * 32))
+        {
+            ours_ModelBufferCapacity94A = 0;
+            return 0;
+        }
+        ours_ModelBufferCapacity94A = model->count94;
+    }
+    if (model->count94 > ours_ModelBufferCapacity94B)
+    {
+        if (!ours_ResizeModelBuffer(&ours_ModelBuffer94B, model->count94 * 4))
+        {
+            ours_ModelBufferCapacity94B = 0;
+            return 0;
+        }
+        ours_ModelBufferCapacity94B = model->count94;
+    }
+    if (model->countCC > ours_ModelBufferCapacityCC)
+    {
+        if (!ours_ResizeModelBuffer(&ours_ModelPoseBufferA, model->countCC * 64))
+        {
+            ours_ModelBufferCapacityCC = 0;
+            return 0;
+        }
+        ours_ModelBufferCapacityCC = model->countCC;
+    }
+    if (model->countCC > ours_ModelBufferCapacityCCPair)
+    {
+        dfree(ours_ModelPoseBufferC);
+        dfree(ours_ModelPoseBufferB);
+        ours_ModelPoseBufferB = dalloc(model->countCC * 64);
+        ours_ModelPoseBufferC = dalloc(model->countCC * 64);
+        if (!ours_ModelPoseBufferB || !ours_ModelPoseBufferC)
+        {
+            ours_ModelBufferCapacityCCPair = 0;
+            return 0;
+        }
+        ours_ModelBufferCapacityCCPair = model->countCC;
+        {
+            void **buffers[3];
+            unsigned int i;
+            buffers[0] = &ours_ModelNormalVectors;
+            buffers[1] = &ours_ModelVectorScratchB;
+            buffers[2] = &ours_ModelVectorScratchC;
+            for (i = 0; i < 3; ++i)
+            {
+                if (!ours_ResizeModelBuffer(buffers[i], model->countCC * 12))
+                    return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+static void ours_BuildObjectMatrix(void *object, DMatrix *matrix)
+{
+    float *q = (float *)((uint8 *)object + 0x44);
+    DMatrix rotation;
+    float *rotationValues = (float *)rotation.m;
+    unsigned int i;
+
+    for (i = 0; i < 4; ++i)
+    {
+        // Native 0x11691..0x11717 clamps the three vector components to zero
+        // outside [-100000,+100000], and clamps w to one. The stores target the
+        // object's quaternion itself. The inclusive range test also maps NaNs
+        // to the native unordered-comparison fallback.
+        if (!(q[i] >= -100000.0f && q[i] <= 100000.0f))
+            q[i] = (i == 3) ? 1.0f : 0.0f;
+    }
+
+    quat_ConvertToMatrix(q, rotation.m);
+
+    for (i = 0; i < 16; ++i)
+        ((float *)matrix->m)[i] = rotationValues[i];
+    for (i = 0; i < 3; ++i)
+    {
+        matrix->m[0][i] *= *(float *)((uint8 *)object + 0x54 + i * 4);
+        matrix->m[1][i] *= *(float *)((uint8 *)object + 0x54 + i * 4);
+        matrix->m[2][i] *= *(float *)((uint8 *)object + 0x54 + i * 4);
+    }
+    // Native 0x118b9..0x11914 changes handedness after scaling by negating all
+    // four entries of the third column. In this row-major layout the final
+    // entry is m[3][2]; m[3][3] remains the +1 written by quat_ConvertToMatrix.
+    matrix->m[0][2] = -matrix->m[0][2];
+    matrix->m[1][2] = -matrix->m[1][2];
+    matrix->m[2][2] = -matrix->m[2][2];
+    matrix->m[3][2] = -matrix->m[3][2];
+    matrix->m[0][3] = *(float *)((uint8 *)object + 0x38);
+    matrix->m[1][3] = *(float *)((uint8 *)object + 0x3c);
+    matrix->m[2][3] = *(float *)((uint8 *)object + 0x40);
+    matrix->m[3][0] = 0.0f;
+    matrix->m[3][1] = 0.0f;
+    // Keep the negated third-column bottom cell from the handedness conversion.
+    matrix->m[3][3] = 1.0f;
+}
+
+static void ours_ApplyHiddenNodeList(OursModelData *model, LTObject *object)
+{
+    uint32 i;
+    uint32 *entries = (uint32 *)ours_ModelNodeVisibility;
+    uint8 *hidden = object->hiddenNodes;
+
+    for (i = 0; i < model->count90; ++i)
+        entries[i] = 0x01010101;
+
+    if (hidden && *hidden != 0xff)
+    {
+        uint8 index;
+        for (;;)
+        {
+            index = *hidden++;
+            if (index == 0xff)
+                break;
+            ours_ModelNodeVisibility[index] = 0;
+        }
+    }
+}
+
+// BINARY_DECOMPILED, B2 +0x11230. The renderer-side flow is reproduced in
+// ordinary C++; unknown data identities and the model-pipeline handoff retain
+// measured offsets/provisional names. The very large vertex/light transform
+// block is kept as the target's distinct matrix and node stages rather than
+// relabeled as a world-polygon routine.
+void ours_DrawModelBody(LTObject *object)
+{
+    OursModelData *model = ours_ModelFromObject(object);
+    OursAnimTracker *tracker = ours_TrackerFromObject(object);
+    DMatrix objectToWorld;
+    DMatrix objectToCamera;
+    DMatrix finalTransform;
+    OursModelAnim *previous = *(OursModelAnim **)((uint8 *)object + 0x14c);
+    OursModelAnim *current = *(OursModelAnim **)((uint8 *)object + 0x15c);
+    uint32 previousFrame = tracker->previousFrame;
+    uint32 currentFrame = tracker->currentFrame;
+    float blend = tracker->blend;
+    uint32 i;
+
+    // Native body publishes the active per-object renderer state before work.
+    ours_ModelCurrentTracker = tracker;
+    ours_ModelCurrentObject = object;
+    ours_ModelCurrentData = model;
+    ours_ModelFeatureMode = 0;
+    if (ours_ModelContextPresent || (object->flags & 0x20))
+    {
+        if (ours_ModelContextEnabled && g_pStruct &&
+            g_pStruct->m_pEnvMapTexture)
+            ours_ModelFeatureMode = 1;
+    }
+    if (!ours_ModelAlternatePlaneMode && (object->flags & 0x40))
+        return;
+
+    // The target computes and stores camera distance through the same scalar
+    // operation once for object animation selection, then once per node light.
+    {
+        float dx = *(float *)((uint8 *)object + 0x38) - g_ViewParams.m_Pos.x;
+        float dy = *(float *)((uint8 *)object + 0x3c) - g_ViewParams.m_Pos.y;
+        float dz = *(float *)((uint8 *)object + 0x40) - g_ViewParams.m_Pos.z;
+        double squared = (double)dx * dx + (double)dy * dy + (double)dz * dz;
+        ours_ModelDistance = (float)sqrt(squared);
+    }
+
+    // Native sets the opaque-path state before distance-tier early returns.
+    ours_ModelOpaquePath = 0;
+    if (ours_ModelTextureFeature && (object->flags & 4) &&
+        *((uint8 *)object + 0x33) == 0xff)
+        ours_ModelOpaquePath = 1;
+
+    // The binary selects the model's distance tier from three scaled values at
+    // +b4/+b8/+bc. The conversion is toward zero (the target temporarily sets
+    // the x87 rounding control word to truncate before FISTP).
+    {
+        float nearTier = model->fieldB4 * ours_ModelLODScale;
+        float step = model->fieldB8 * ours_ModelLODScale;
+        float farTier = model->fieldBC * ours_ModelLODScale;
+        int selectedFrame;
+
+        if (nearTier > ours_ModelDistance)
+            selectedFrame = 0;
+        else if (farTier < ours_ModelDistance)
+            return;
+        else
+            selectedFrame = (int)((ours_ModelDistance - nearTier) / step);
+
+        selectedFrame += (int)ours_ModelBaseFrame;
+        if (selectedFrame >= (int)model->limitB0)
+            selectedFrame = (int)model->limitB0 - 1;
+        if (selectedFrame < 0)
+            selectedFrame = 0;
+        ours_ModelFrame = (uint32)selectedFrame;
+    }
+    ours_ModelMode = (ours_ModelDistance >= model->fieldD8) ? 1 : 0;
+    ours_SetupModelFrameState();
+    // Native calls +0x10840 at 0x1142d before this frame/count early return
+    // at 0x11446.
+    if ((ours_ModelFrame * 2) >= model->limitA0)
+        return;
+
+    if (!ours_EnsureModelBuffers(model))
+        return;
+
+    if (ours_ModelClipScale & 0x40)
+    {
+        g_ClipMask |= 1;
+        g_NearZ = 0.01f;
+    }
+
+    ours_BuildObjectMatrix(object, &objectToWorld);
+
+    // Existing blend API (d3d_model_pose.cpp / native +0x3e710). The first
+    // call at 0x11947 is guarded by g_ModelFeatureMode at 0x1191a; its stack
+    // arguments are model, previous/current anim, their frames, blend,
+    // object-to-world, and +0x52384 output.
+    if (ours_ModelFeatureMode)
+        ours_BlendModelPose(model, previous, current, previousFrame, currentFrame,
+                            blend, &objectToWorld, (DMatrix *)ours_ModelPoseBufferA);
+
+    if (ours_ModelAlphaOrLightmapMode)
+    {
+        ours_SampleModelAmbient((const float *)((uint8 *)object + 0x38), ours_ModelAmbient);
+        // Both alpha comparisons/subtraction are inside the flag branch at
+        // 0x1194f..0x11988.
+        if (ours_ModelAmbient[3] <= ours_ModelColorBias)
+            ours_ModelAmbient[3] = 0;
+        else
+            ours_ModelAmbient[3] = (uint8)(ours_ModelAmbient[3] - ours_ModelColorBias);
+    }
+
+    // The no-plane branch builds a parent-space pose; the plane-active branch
+    // uses the camera view. The final matrix is composed into a distinct local
+    // before the last pose call, matching the non-aliased native MatMul use.
+    if ((g_ClipMask & 0x3f) == 0)
+    {
+        MatMul(&objectToCamera, &g_ViewParams.m_mInvView, &objectToWorld);
+        ours_BlendModelPose(model, previous, current, previousFrame, currentFrame,
+                            blend, &objectToCamera, (DMatrix *)ours_ModelPoseBufferB);
+        ours_ModelPoseCurrent = ours_ModelPoseBufferB;
+        MatMul(&finalTransform, &g_ViewParams.m_FullTransform, &objectToWorld);
+    }
+    else
+    {
+        MatMul(&objectToCamera, &g_ViewParams.m_mView, &objectToWorld);
+        ours_ModelPoseCurrent = model->arrayC8;
+        finalTransform = objectToCamera;
+    }
+
+    // Native call at 0x1219a is unconditional after the clip/no-clip matrix
+    // branch: model is argument one, final object-to-camera matrix is argument
+    // seven, and model->+0xc8 is the output (argument eight).
+    ours_BlendModelPose(model, previous, current, previousFrame, currentFrame,
+                        blend, &finalTransform, (DMatrix *)model->arrayC8);
+
+    // The renderer transforms the negative global direction by the matrix at
+    // +0x525f8, then transforms that vector by each 0x40 node matrix. Valid
+    // magnitudes are normalized to a 1024-unit integer vector; outside the
+    // measured 1e-4..10000 interval the binary uses (1,0,0).
+    {
+        DVector sourceDirection;
+        DVector transformedDirection;
+        sourceDirection.x = -ours_ModelLightDirection.x;
+        sourceDirection.y = -ours_ModelLightDirection.y;
+        sourceDirection.z = -ours_ModelLightDirection.z;
+        transformedDirection.x = g_ViewParams.m_mInvView.m[0][0] * sourceDirection.x
+                               + g_ViewParams.m_mInvView.m[0][1] * sourceDirection.y
+                               + g_ViewParams.m_mInvView.m[0][2] * sourceDirection.z;
+        transformedDirection.y = g_ViewParams.m_mInvView.m[1][0] * sourceDirection.x
+                               + g_ViewParams.m_mInvView.m[1][1] * sourceDirection.y
+                               + g_ViewParams.m_mInvView.m[1][2] * sourceDirection.z;
+        transformedDirection.z = g_ViewParams.m_mInvView.m[2][0] * sourceDirection.x
+                               + g_ViewParams.m_mInvView.m[2][1] * sourceDirection.y
+                               + g_ViewParams.m_mInvView.m[2][2] * sourceDirection.z;
+
+    for (i = 0; i < model->countCC; ++i)
+    {
+        const DMatrix *pose = &((DMatrix *)ours_ModelPoseCurrent)[i];
+        float x = pose->m[0][0] * transformedDirection.x
+                + pose->m[1][0] * transformedDirection.y
+                + pose->m[2][0] * transformedDirection.z;
+        float y = pose->m[0][1] * transformedDirection.x
+                + pose->m[1][1] * transformedDirection.y
+                + pose->m[2][1] * transformedDirection.z;
+        float z = pose->m[0][2] * transformedDirection.x
+                + pose->m[1][2] * transformedDirection.y
+                + pose->m[2][2] * transformedDirection.z;
+        double lengthSquared = (double)x * x + (double)y * y + (double)z * z;
+        float length = (float)sqrt(lengthSquared);
+        if (length >= 0.0001f && length <= 10000.0f)
+        {
+            float reciprocalLength = 1.0f / length;
+            x *= reciprocalLength;
+            y *= reciprocalLength;
+            z *= reciprocalLength;
+        }
+        else
+        {
+            x = 1.0f;
+            y = 0.0f;
+            z = 0.0f;
+        }
+        ((int *)ours_ModelNormalVectors)[i * 3 + 0] = RoundFloatToInt(x * 1024.0f);
+        ((int *)ours_ModelNormalVectors)[i * 3 + 1] = RoundFloatToInt(y * 1024.0f);
+        ((int *)ours_ModelNormalVectors)[i * 3 + 2] = RoundFloatToInt(z * 1024.0f);
+    }
+    }
+
+    ours_ApplyHiddenNodeList(model, object);
+    // Native selects one of four callback triplets from the force mode and
+    // feature flag. The callback targets remain external; +0x29190 receives
+    // the local object transform immediately afterward.
+    if (!ours_ModelForceHookMode)
+    {
+        if (!ours_ModelFeatureMode)
+            ours_ModelHookDispatch((void *)&d3d_CopyNoExtra,
+                                   (void *)&d3d_TransformModelVert,
+                                   (void *)&d3d_CopyNoExtra);
+        else
+            ours_ModelHookDispatch((void *)&d3d_CopyNoExtra,
+                                   (void *)&d3d_TransformModelVert,
+                                   (void *)&ours_ModelHookTarget_10de0);
+    }
+    else
+    {
+        if (!ours_ModelFeatureMode)
+            ours_ModelHookDispatch((void *)&d3d_ResetModelWarble,
+                                   (void *)&d3d_TransformModelVertWarble,
+                                   (void *)&d3d_CopyNoExtra);
+        else
+            ours_ModelHookDispatch((void *)&d3d_ResetModelWarble,
+                                   (void *)&d3d_TransformModelVertWarble,
+                                   (void *)&ours_ModelHookTarget_10de0);
+    }
+
+    ours_DrawModelMeshes(&objectToWorld);
+}
+
+// BINARY_DECOMPILED, B2 +0x12670. Counter construction, visibility gate,
+// body call and scene tick accumulation follow the native order.
+void d3d_DrawModel(LTObject *object)
+{
+    Counter counter(CSTART_NONE);
+    uint32 elapsed;
+
+    if (!g_CV_DrawModels)
+        return;
+    if (!ours_IsModelVisible(object, &g_ClipMask))
+        return;
+
+    cnt_StartCounter(&counter);
+    ours_DrawModelBody(object);
+    elapsed = cnt_EndCounter(&counter);
+    *g_pSceneDesc->modelTicks += elapsed;
+}

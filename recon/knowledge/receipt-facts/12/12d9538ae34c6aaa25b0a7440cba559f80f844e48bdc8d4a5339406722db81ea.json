@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":[],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":["d3d_translucent_world_tree.obj!?ours_DrawTranslucentWorldModelTree@@YAXPAUNode@@@Z"],"unchanged_strict":[]}}

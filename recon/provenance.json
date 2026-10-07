@@ -3982,7 +3982,13 @@
     }
    ],
    "phase11_notes": "D3D descendant-guided sprite/HPOLY/clip bodies and own best-effort software palette/raster bodies; source identities/layouts remain provisional, all large bodies UNPROVEN. Existing object queue TUs retain their definitions. Independent SDK call topology supports counterpart expectations.",
-   "phase11b_notes": "Full list-pass callers; software one-object callback ABI, canonical shared globals, counter-call sequencing, observed software mode stores, software buffer/screen-coordinate fixes. D3D ZENABLE restored from canonical g_bZBufferEnable. SDK software six existing TLVertex plane clippers reused via SOFT_SDK242; all large sprite bodies and six SDK software clippers UNPROVEN. No invented assembly or placement changes. HPOLY highFFFF selects mainBSP; lowword indexes0x34 BSPnodes via+10/+14 and poly+4, matching static target and LT1 layout-only header. Added220B-target bias-projection helper and0x40 path, body reused from ordinary STRICT ProjectVertexWithBias; source helper remainsUNPROVEN and noSDKcounterpart asserted."
+   "phase11b_notes": "Full list-pass callers; software one-object callback ABI, canonical shared globals, counter-call sequencing, observed software mode stores, software buffer/screen-coordinate fixes. D3D ZENABLE restored from canonical g_bZBufferEnable. SDK software six existing TLVertex plane clippers reused via SOFT_SDK242; all large sprite bodies and six SDK software clippers UNPROVEN. No invented assembly or placement changes. HPOLY highFFFF selects mainBSP; lowword indexes0x34 BSPnodes via+10/+14 and poly+4, matching static target and LT1 layout-only header. Added220B-target bias-projection helper and0x40 path, body reused from ordinary STRICT ProjectVertexWithBias; source helper remainsUNPROVEN and noSDKcounterpart asserted.",
+   "renderer_source_3_maintenance": {
+    "source_sha256": "0e66974c4b426310cdb262ed619d011b67022041fda846b0d854674b455dbc91",
+    "last_publication": "recon/results/20261007T230540177232Z-worker-b22572ab472b.json",
+    "new_native_bytes": 0,
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
   },
   "recon/renderer/include/renderer_jupiter/polyclip.h": {
    "origin": "Jupiter",
@@ -5482,6 +5488,12 @@
     "last_publication": "recon/results/20261007T202925264668Z-worker-23184f8c24d1.json",
     "source_sha256": "e002e2b3371ac13e529952c6b7e716021f0b6aa58cd0e3c1cd0d9911833054a1",
     "evidence_note": "recon/experiments/renderer_source2_evidence.md"
+   },
+   "renderer_source_3_maintenance": {
+    "source_sha256": "5d7702d52fb3fdf267815efdb9ff34f437a7c8c76b08fe91bcb829b7540625eb",
+    "last_publication": "recon/results/20261007T220111692428Z-worker-b7dd81d440b6.json",
+    "new_native_bytes": 0,
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
    }
   },
   "recon/renderer/soft/soft_stipple.cpp": {
@@ -21002,6 +21014,12 @@
     "last_publication": "recon/results/20261007T211331056436Z-worker-a5f264e57b9a.json",
     "source_sha256": "13b7e46fe955428f87b62e24d4d4ddf1820098edc88427ba7723ddaca18dd6f5",
     "evidence_note": "recon/experiments/renderer_source2_evidence.md"
+   },
+   "renderer_source_3_maintenance": {
+    "source_sha256": "5fc74b82e978d3add4870298adb5649d355f3931c402925976195f0c1f618eec",
+    "last_publication": "recon/results/20261007T222248542765Z-worker-816b26ca86ea.json",
+    "new_native_bytes": 0,
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
    }
   },
   "recon/renderer/d3d/d3d_lightmap_pages.cpp": {
@@ -21327,6 +21345,376 @@
      "note": "Complete raw-pointer LT1 tracker back-evolution: memset44, WORD transition, mutable duration, byte return on SetCurAnim/IsStopped, event callback type1 versus position keys0, string callbacks independent ofDOCALLBACKS, saved key pointer retained across loop wrap. All private view/helper/global/comment names OURS or source-guided. No later AVP2 scaling/weights/IsValid guards added. Native semantic edge cases retained; default duration200 observed but not hardcoded."
     }
    ]
+  },
+  "recon/renderer/d3d/d3d_worldmodel_queues.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "File, partial views and driver name OURS; measured existing queue/global interfaces retained",
+   "evidence": [
+    "B2.1 32d40/2655 and35fa0/20; SDK wrapper301b0 directlycalls2dbb0",
+    "OriginalBsp/root traversal call chain measured in both images",
+    "Released DMatrix/MatMul and StructBank/DLink used, not copied binary bodies"
+   ],
+   "native_bytes_b2": 2675,
+   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_worldmodel_queues.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_3_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 2675,
+    "last_publication": "recon/results/20261007T215857182040Z-worker-b88ab95f718f.json",
+    "source_sha256": "9a6b0225bac062b53f8d705cd205c82e550684fdb5ee5522b717e41a5200059c",
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_translucent_world_tree.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "New file and private field/helper names OURS; public existing renderer interfaces retained",
+   "evidence": [
+    "B2.1 native whole-body instructions; B2.0 control-flow/body corroboration",
+    "SDK24.2a call-linked older counterpart: semantic comparator, not identity",
+    "OriginalBsp/root call chain, 24B source/32B draw vertices, 1000 pending pointers, fixed six planes, per-light contribution truncation"
+   ],
+   "native_bytes_b2": 6511,
+   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_translucent_world_tree.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_3_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 6511,
+    "last_publication": "recon/results/20261007T221419310240Z-worker-ef4340ec7a39.json",
+    "source_sha256": "e8942c4dff26b87c93a5c025ba1d3a0d42c1c5d87eeace64c93d23f86caf881b",
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_solid_worldmodels.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "New file and private field/helper names OURS; public existing renderer interfaces retained",
+   "evidence": [
+    "B2.1 native whole-body instructions; B2.0 control-flow/body corroboration",
+    "SDK24.2a call-linked older counterpart: semantic comparator, not identity",
+    "Ordered object-queue slots, transform/restore, original BSP, local-camera plane threshold1e-4, callback dispatch, StructBank release"
+   ],
+   "native_bytes_b2": 3713,
+   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_solid_worldmodels.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_3_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 3713,
+    "last_publication": "recon/results/20261007T221629430273Z-worker-7ad023a961c5.json",
+    "source_sha256": "5a6918429e66e9cceb6697a98cb358ac1de5f348e3f420462ec4443da0be7128",
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_sky_objects.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "New file and private field/helper names OURS; public existing renderer interfaces retained",
+   "evidence": [
+    "B2.1 native whole-body instructions; B2.0 control-flow/body corroboration",
+    "SDK24.2a call-linked older counterpart: semantic comparator, not identity",
+    "DrawSky wrapper calls, SceneDesc sky-object list, type-specific state transitions, 500-node BSP stack and instance-transform polygon callee"
+   ],
+   "native_bytes_b2": 806,
+   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_sky_objects.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_3_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 806,
+    "last_publication": "recon/results/20261007T222042411144Z-worker-669fcca5e3a3.json",
+    "source_sha256": "cd02a0f9a83748469a71725f7d2002909389a251d80d46a47d72bb4f88be9370",
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_polygrid_queues.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "New file and private field/helper names OURS; public existing renderer interfaces retained",
+   "evidence": [
+    "B2.1 native whole-body instructions; B2.0 control-flow/body corroboration",
+    "SDK24.2a call-linked older counterpart: semantic comparator, not identity",
+    "Ordered object-queue slots, strict ProcessPolyGrid lists, mode0 per-grid call, StructBank release and sentinel reset",
+    "Full PolyGrid body2a36c/9444B; public adapter2a360/12B excluded from new-byte credit",
+    "B2.0 identical algorithm; SDK2833c/7592B major source delta; AVP2 text retention zero",
+    "Signed/unsigned32B TLVertex, bounded interior envUV, measured object/UV scale ratios, native global near/far clip distances",
+    "Full PolyGrid body2a36c/9444B; public adapter2a360/12B excluded from new-byte credit",
+    "B2.0 identical algorithm; SDK2833c/7592B major source delta; AVP2 text retention zero",
+    "Signed/unsigned32B TLVertex, bounded interior envUV, measured object/UV scale ratios, native global near/far clip distances"
+   ],
+   "native_bytes_b2": 9640,
+   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_polygrid_queues.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_3_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 9640,
+    "last_publication": "recon/results/20261007T223620216622Z-worker-d950c88ed96c.json",
+    "source_sha256": "8e7aa304d57561bce5e36b56a3d719d4fdf93bf11879da458d4c4243b7c848d1",
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_sky.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "New file, private field/helper labels OURS; measured renderer/public globals retained",
+   "evidence": [
+    "B2.0/2.1 extents5187B and wrapper456B raw identity; native list lifecycle97/83/16B",
+    "SDK five direct-call-linked counterparts; extents1295B excludes alignment NOP",
+    "Released g_DLinkBank at52a74 and free head52a8c; distinct from g_SkyClipperBank53034",
+    "Six-plane camera-space clipping, screen extents threshold0.9, cropped sky frustum and object pass"
+   ],
+   "native_bytes_b2": 5839,
+   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_sky.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_3_measurement": {
+    "new_native_b2_strict_bytes": 99,
+    "new_native_b2_written_unproven_bytes": 5740,
+    "last_publication": "recon/results/20261007T221835441300Z-worker-d4b4b0e008a6.json",
+    "source_sha256": "466b4fa9fbe218411096ee5cbf3547bfee046bdf35a086d5e205181b074e973e",
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_sky_world.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "File and per-poly role label OURS; measured public renderer/helper interfaces retained",
+   "evidence": [
+    "B2.0/2.1 raw-identical1a448/5366B; SDK driver1a4f0 calls19cf8/2029B",
+    "40TLVertex staging,24B source stride, instance/world and sky-view transforms, six clippers and trianglefan",
+    "RConVar tables verify ShowSkySplits B2+52c28/SDK+48c18; native SDK normal scales are distinct V49548/U4954c"
+   ],
+   "native_bytes_b2": 5366,
+   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_sky_world.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_3_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 5366,
+    "last_publication": "recon/results/20261007T222452414162Z-worker-61630f22d5a9.json",
+    "source_sha256": "42a11fa6ea1b0d3d0bdba3e3d9d9126c3578faaa45803e9985c2cabe290a26f8",
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_core.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "Private field/helper and file names OURS; measured APIs retained",
+   "evidence": [
+    "Native model queues/counter/cull/body call-chain, tracker model140, three vector arrays, pose/view/hook control flow; B2.0 identity"
+   ],
+   "native_bytes_b2": 5264,
+   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_core.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_3_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 5264,
+    "last_publication": "recon/results/20261007T224336614667Z-worker-c54890912c23.json",
+    "source_sha256": "aebb7126909e81e281a328ed2d89362020781d5aaa286ae5c415357bdbbad6aa",
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_backend.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "Private field/helper and file names OURS; measured APIs retained",
+   "evidence": [
+    "Native texture/cache/state orchestration; explicit measured four mesh5250 calls; SDK counterpart directly called by model core"
+   ],
+   "native_bytes_b2": 2481,
+   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_backend.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_3_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 2481,
+    "last_publication": "recon/results/20261007T225021154226Z-worker-111c78dea585.json",
+    "source_sha256": "0de9d821441e50395bd031f6fea2cc35a1d820d7524da6aea3db7019047d35c3",
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_mesh.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "Partial layout/helper and TU names OURS; measured native interfaces retained",
+   "evidence": [
+    "B2.1 mesh5250/6834 mappedB,6817 reachableB; B2.0 exact static slice identity",
+    "Measured inlineUV payload48*LOD/24B perface, indexed/streamed paths, allocation-failure fallthrough,1500 TL32 records, winding/state/filter/color contracts",
+    "SDK1040 is only the call-linked semantic dispatcher seam; its older variant organization is not recovered by this B2 source",
+    "Fallback1000/26d0 use distinct projected/camera UV callbacks and ignore fifth pointer; no guessed scratch layout; reuse shared g_CV_FogEnable"
+   ],
+   "native_bytes_b2": 6834,
+   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_mesh.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_3_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 6834,
+    "last_publication": "recon/results/20261007T224810318224Z-worker-0db7619c3b61.json",
+    "source_sha256": "0be0106a3ad3d358bc534a098e3af60c873d69480b87cf20baecc0eea9580662",
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_fallback.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "Partial layout/helper and TU names OURS; measured APIs retained",
+   "evidence": [
+    "B2.1 clipped model-face fallback26d0/6594 mappedB,6507 reachableB; B2.0 static slice identity",
+    "Measured first-mixed plane masks3f/3e/3a/32/22/2, three logical UV inputs, opposite camera winding>0, global device projection,1500 TL32 batch, flush>=capacity, full32B fan copies and state passes",
+    "SDK1040 variant0 clipped branch calls5df0; variant1 calls4650. These older split variants are call-linked comparator evidence, not reconstructed SDK algorithm/ABI equivalence",
+    "Existing g_ViewParams/g_pClipVerts/g_CV_FogEnable and ClipNear/Left/Top/Right/Bottom/Far retained; fifth formal is unused"
+   ],
+   "native_bytes_b2": 6594,
+   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_fallback.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_3_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 6594,
+    "last_publication": "recon/results/20261007T230009398126Z-worker-6e7977a965b5.json",
+    "source_sha256": "c1923810ae6948ff4a8fe3741fed2469de1bb32d397dd5c24182b5f435130840",
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_biased_fallback.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_model_fallback.cpp",
+    "sha256": "c1923810ae6948ff4a8fe3741fed2469de1bb32d397dd5c24182b5f435130840",
+    "kind": "own gate-published recovery context; native1000 differences audited separately"
+   },
+   "names": "Partial layout/helper and TU names OURS; measured APIs retained",
+   "evidence": [
+    "B2.1 biased model-face fallback1000/5829 mappedB,5744 reachableB; B2.0 static body identity",
+    "Flag40 route from mesh5250; measured first-mixed masks, reversed camera winding>0, ProjectVertexWithBias(...,7.0), live batch callbacks, clipped projection in place,1500 TL32 records, >=capacity fan flush and state passes",
+    "SDK1040 flag40 variant0 calls2bb0; variant1 calls1150. Older split variant organization is not source-equivalent SDK behavior",
+    "Existing ProjectVertexWithBias and six Clip helpers retained; shared globals reused; fifth formal unused"
+   ],
+   "native_bytes_b2": 5829,
+   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_biased_fallback.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_3_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 5829,
+    "last_publication": "recon/results/20261007T231520032177Z-worker-b85feee1e559.json",
+    "source_sha256": "16c35e1b8519dd4a2a5a51d65d7dbe173b60c44a03db9a804df9a776c520520f",
+    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
   }
  },
  "process_evidence": {
