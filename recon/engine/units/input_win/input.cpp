@@ -7,6 +7,15 @@
 // Verification: Client.exe input_Init EXACT_MATCH at 0x2c940 and input_IsInitted EXACT_MATCH at 0x2ca70. Server.dll does not compile this TU.
 #include "input_lt1.h"
 #include <new.h>
+#include <string.h>
+struct ActionDef {
+    int m_ActionCode;
+    char m_ActionName[32];
+    ActionDef *m_pPrev;
+    ActionDef *m_pNext;
+    ActionDef() { m_pPrev = m_pNext = this; }
+};
+ActionDef g_ActionDefHead;
 static LPDIRECTINPUT g_pDirectInput;
 struct DeviceDef;
 static DeviceDef *g_pDeviceHead;
@@ -228,4 +237,73 @@ int input_FlushInputBuffers(InputMgr *pMgr)
         pDef = pDef->m_pNext;
     }
     return bSuccess;
+}
+
+// OURS: Jupiter/AVP2 family names and loop semantics; offsets and type-byte compare
+// independently match the Blood II listing and device-tail bodies.
+class CHelpers { public: static BOOL UpperStrcmp(const char *, const char *); };
+
+DeviceDef *input_FindDeviceByType(unsigned long nType)
+{
+    DeviceDef *pDevice = g_pDeviceHead;
+    while (pDevice) {
+        if ((unsigned char)pDevice->m_DeviceType == nType)
+            return pDevice;
+        pDevice = pDevice->m_pNext;
+    }
+    return 0;
+}
+
+DeviceDef *input_FindDeviceByName(const char *pName)
+{
+    DeviceDef *pDevice = g_pDeviceHead;
+    while (pDevice) {
+        if (CHelpers::UpperStrcmp(pName, pDevice->m_InstanceName))
+            return pDevice;
+        pDevice = pDevice->m_pNext;
+    }
+    if (stricmp(pName, "##mouse") == 0) {
+        pDevice = input_FindDeviceByType(2);
+        if (pDevice)
+            pDevice->m_pSpecialName = (void *)"##mouse";
+        return pDevice;
+    }
+    if (stricmp(pName, "##keyboard") == 0) {
+        pDevice = input_FindDeviceByType(3);
+        if (pDevice)
+            pDevice->m_pSpecialName = (void *)"##keyboard";
+        return pDevice;
+    }
+    return 0;
+}
+
+// OURS: ActionDef offsets, circular sentinel, 100-code limit and 30-byte name
+// copy are measured from Client.exe; body follows the AVP2/Jupiter family.
+ActionDef *input_FindAction(const char *pActionName)
+{
+    ActionDef *pDef = g_ActionDefHead.m_pNext;
+    while (pDef != &g_ActionDefHead) {
+        if (CHelpers::UpperStrcmp(pActionName, pDef->m_ActionName))
+            return pDef;
+        pDef = pDef->m_pNext;
+    }
+    return 0;
+}
+
+void input_AddAction(InputMgr *pMgr, const char *pActionName, int code)
+{
+    ActionDef *pDef;
+    if (code >= 100)
+        return;
+    pDef = input_FindAction(pActionName);
+    if (pDef) {
+        pDef->m_ActionCode = code;
+        return;
+    }
+    pDef = new ActionDef;
+    pDef->m_pPrev = g_ActionDefHead.m_pPrev;
+    pDef->m_pNext = &g_ActionDefHead;
+    pDef->m_pPrev->m_pNext = pDef->m_pNext->m_pPrev = pDef;
+    strncpy(pDef->m_ActionName, pActionName, 30);
+    pDef->m_ActionCode = code;
 }

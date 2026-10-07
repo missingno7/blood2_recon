@@ -1,0 +1,11 @@
+{
+  "tu": "recon/engine/units/engine_avp2/interface_helpers.cpp",
+  "edits": [
+    {
+      "file": "recon/engine/include/engine_avp2/interface_helpers.h",
+      "base_sha256": "0d91a0b304261c992d29f78362f7f0bec668b2df053ea04d7ef5a0b0e3bba300",
+      "old": "uint8 m_Pad[0xdc];",
+      "new": "uint8 m_Pad[0xb4];"
+    }
+  ]
+}

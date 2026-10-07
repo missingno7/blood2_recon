@@ -1,4 +1,4 @@
-// clientde_impl_sys.cpp -- the system-dependent (Win32) part of the ClientDE implementation (slice: cis_Init),
+// clientde_impl_sys.cpp -- the system-dependent (Win32) part of the ClientDE implementation (partial LT1 surface interface),
 // Blood II 2.1 Client.exe.
 //
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project, lineage-mining pass; NOT original source.
@@ -15,6 +15,8 @@
 #include "bdefs.h"
 #include "struct_bank.h"
 #include "cpp_client_de.h"
+#include "dsys_interface.h"
+#include "bindmgr.h"
 
 #define SURFFLAG_SCREEN		1		// (A) name; value verified (g_ScreenSurface.m_Flags = 1)
 
@@ -268,7 +270,7 @@ DRESULT cis_DrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect,
 }
 
 
-// 0xc9b0 DrawSurfaceToSurfaceTransparent .. 0xcea0 ScaleSurfaceToSurfaceSolidColor -- not reconstructed yet.
+// Transparent scale/blit bodies remain unreconstructed; three non-transparent entrypoints follow below.
 
 
 DRESULT cis_WarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords)
@@ -277,4 +279,66 @@ DRESULT cis_WarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords
 		RETURN_ERROR(1, WarpSurfaceToSurfaceTransparent, LT_NOTINITIALIZED);
 
 	return cis_InternalWarpSurfaceToSurface(hDest, hSrc, pCoords, nCoords, cis_DrawWarp);
+}
+
+// Source-absent LT1 scale/transform entrypoints, AVP2 source ancestry with released LT1 types.
+DRESULT cis_InternalScaleSurfaceToSurface(HSURFACE,HSURFACE,DRect*,DRect*,int,HDECOLOR,HDECOLOR);
+DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE,HSURFACE,DFloatPt*,int,int,float,float,float,int,HDECOLOR);
+
+
+DRESULT cis_ScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
+	DRect *pDestRect, DRect *pSrcRect)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(4, ScaleSurfaceToSurface, LT_NOTINITIALIZED);
+
+	return cis_InternalScaleSurfaceToSurface(hDest, hSrc, pDestRect, pSrcRect, 1, DNULL, DNULL);
+}
+
+
+DRESULT cis_ScaleSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
+	DRect *pDestRect, DRect *pSrcRect, HDECOLOR hTransColor, HDECOLOR hFillColor)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(1, ScaleSurfaceToSurfaceSolidColor, LT_NOTINITIALIZED);
+
+	return cis_InternalScaleSurfaceToSurface(hDest, hSrc, pDestRect, pSrcRect, 2, hTransColor, hFillColor);
+}
+
+
+DRESULT cis_TransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
+	DFloatPt *pRotOrigin, int destX, int destY, float angle, float scaleX, float scaleY)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(1, TransformSurfaceToSurface, LT_NOTINITIALIZED);
+
+	return cis_InternalTransformSurfaceToSurface(hDest, hSrc, pRotOrigin, destX, destY,
+		angle, scaleX, scaleY, DFALSE, 0);
+}
+
+// OURS resource-only view; +0x124 is independently corroborated by strictly matched
+// dsi_InitClientShellDE and ci_FormatString in canonical clientmgr_lt1.h. No other layout asserted.
+class CClientMgr { public: BYTE m_Opaque[0x124]; CBindModuleType *m_hClientResourceModule; };
+int bm_GetInstanceHandle(CBindModuleType*,void**);
+
+DRESULT cis_GetEngineHook(char *pName,void **pData)
+{
+ if(stricmp(pName,"hwnd")==0) {
+  *pData=g_ClientGlob.m_hMainWnd;
+  return LT_OK;
+ } else if(stricmp(pName,"cres_hinstance")==0) {
+  return bm_GetInstanceHandle(g_ClientGlob.m_pClientMgr->m_hClientResourceModule,pData);
+ }
+ return LT_ERROR;
+}
+
+void cis_DeleteSurfaces();
+void tmgr_Term();
+
+void cis_Term()
+{
+ cis_DeleteSurfaces();
+ sb_Term(&g_SurfaceBank);
+ tmgr_Term();
+ g_pCisRenderStruct=DNULL;
 }

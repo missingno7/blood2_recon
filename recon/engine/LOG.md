@@ -1725,3 +1725,147 @@ rejects additions. Renderer/drivers each report zero exact differences. The stri
 regression/protected-fact comparison remains zero for all eight images; no pending
 promotion journal. ClientDE has only the pg_Init semantic prototype edit plus three
 incidental LF-to-CRLF declaration-line normalizations; all old row facts are identical.
+
+## Engine-newtu wave 2 ? 2026-10-07 (after merged e501d7c)
+
+Dedicated engine-newtu worktree; ordinary-source whole-TU lane. Baseline saved before
+editing in build/engine_newtu2/baseline, with fresh all-eight reproduction and proof-script
+hashes. BLOOD2_ORACLE_ROOT remains D:/Prog/blood2_recon; shipping images read only,
+never executed. No commits, history changes, verifier/build/proof-script edits, or
+source-placement tricks. Main-checkout residue swarm TUs were not edited.
+
+### Published source and verification
+
+Final totals and delta table are generated in recon/experiments/engine-newtu2-final.json.
+Server.dll: 1389 /151439 B -> 1404 /152808 B (+15 /1369 B).
+Client.exe: 1689 /245098 B -> 1712 /247754 B (+23 /2656 B).
+All figures count strict object/header rows, including duplicated COMDAT coverage, not
+unique native RVAs. All six renderer/SDK/driver image totals remain unchanged from e501d7c.
+
+| Owning source TU | Added Server rows / B | Added Client rows / B | Result |
+| --- | ---: | ---: | --- |
+| lasm.cpp | 8 / 628 | 8 / 752 | Six condition callbacks, copied-var and bytecode-call helper |
+| input_win/input.cpp | 0 / 0 | 4 / 368 | Device/name/action lookup and action insertion |
+| clientde_impl_sys.cpp | 0 / 0 | 5 / 496 | Scale, solid scale, transform, engine hook, term |
+| model_construct.cpp | 1 / 98 | 1 / 176 | SeekToSection in existing partial TU |
+| tcpdriver.cpp | 6 / 643 | 4 / 592 | Query ctor/socket/results plus real-TU/header copies |
+| ftserv.cpp | 0 / 0 | 1 / 272 | FlushAddedFiles Client-only closure |
+
+New body names/layouts remain explicitly OURS or source-family hypotheses. Six native
+TUs were extended; no artificial new TU/caller/registration was introduced. TCP Server
+SetSize/_AllocateTArray and NetSession::Clear, plus Client generated array construction,
+are TU/header-copy gains. Clear was already native coverage elsewhere; this is not a
+new underlying function discovery. Model SeekToSection's strict Client object is 176 B;
+the inventory's 167-B native extent remains distinct, not hand-adjusted. Likewise Client
+GetQueryResults is a strict 400-B object row versus the 397-B inventory extent.
+
+Group receipts: build/engine_newtu2/group{1,2,3}_spec_{verified,published}.json and group4final_spec_{verified,published}.json.
+Each group uses fresh all-eight baseline/candidate builds, unchanged official protect
+and ledger helpers, independent clean full-status/object reproduction, canonical-input
+identity checks and the official journaled transaction publisher. Ignored owner packaging
+integrate.py is the prior reviewed new-TU harness; no proof or acceptance rule was changed.
+Existing single-function promote cannot package newly mapped bodies as an ordinary
+single-function winner. This lane's explicit tree-owner brief permits full-TU publication.
+All candidate required winners are EXACT_MATCH; no CODEGEN_EQUIVALENT claim promoted.
+
+### Hypotheses, failures and TU context
+
+- Atlas/leverage were regenerated before selection. Buckets 0x2c000/0x2f000/0x30000
+  split between input and interface helpers; 0x64000/0x65000 mix already-covered streams/
+  strings and TCP. Largest absent-source families selected were surface wrappers/pixels,
+  input, LASM, model load, TCP, motion and render startup. Near-miss source-complete main
+  swarm TUs and already-covered collision/MoveObject/LocalDriver were left alone.
+- LASM callback factoring initially failed; six genuine expanded condition bodies match
+  both images. Label table uses <20 bounds and existing active-function/error/cursor
+  globals. Names low confidence. Copied LVar type3 reference semantics match both; first
+  Server RVA hypothesis was wrong and corrected from measured call target. Bytecode-call
+  helper preserves existing RunFunction dependency and cursor bindings. Larger RunFunction
+  remains UNPROVEN: Server target184/candidate223,128 differences first0; Client246/256,
+  166 differences first0. String/variable/object opcode probes remain unproven (Client
+  first32/6/0; Server33/24/12) and are excluded. No speculative backing extent claimed.
+- Input lookup/action bodies use measured LT1 views and pinned Jupiter/AVP2 lineage.
+  Jupiter ReadInput is wrong-generation: candidate2352 versus2591 target,2000/2096
+  unmasked differences first8; loses FindDeviceByTypeWithSkip, ShowInputDevices,
+  EndTrack and Flush. Discarded. Generated action static initializers remain unproven;
+  no artificial mapping or strict claim. Read/bind/track/format closure stays open.
+- Surface five entrypoints match in original whole-TU context, retaining all12 old peers.
+  Resource-only OURS manager view at +0x124 is corroborated by existing strict clientmgr
+  and impl paths, not invented padding to force code. LT1 renderer Is555 returns full
+  BOOL; OptimizeSurface +0xbc/Unopt +0xc0, LockScreen +0xc4/Unlock +0xc8 are measured
+  ABI findings, not new canonical header changes. Color association/permutation variants
+  are byte-identical or worse (transparent first79,43 differences); macro form first70,
+  75 differences. Optimize full-word-return trial worsens89 differences first79. GetPixel
+ 142 differences first2; SetPixel43 first151; OpaqueDraw149 first1. InternalWarp initial
+  trial failed compilation for missing MAX_WARP_POINTS, then corrected ordinary 1000-
+  scanline view still broad (candidate496/target519, first1). These are excluded. Existing
+  original source/header/global layouts retained; no speculative helper/table publication.
+- Interface DrawWarp16 specialization preserves all7 strict interface peers but remains
+  UNPROVEN: target/candidate674/672,689/688,693/688;560/559/574 differences, first2.
+  Jupiter rectangle form raw-matches its112-byte window but loses strict NonScaled by
+  2/240 bytes at93/95; refused. Child all-suite scratch reported two renderer generated
+  rows missing in its separate snapshot comparison; its cause was not established. Root
+  fresh ledger-backed all-eight gates preserve every old protected fact, so the child
+  comparison is recorded as exploratory uncertainty, not accepted canonical proof.
+- Model sentinel scan with int return matches both images. Fixed512 bound and DBOOL
+  return falsified: Server9/93 first80, Client29/176 first127. Native TU split unknown;
+  kept existing model_construct owner instead of creating a convenient separate TU.
+  InternalLoad section sequence Header/Geometry/AnimDims/Animation/Nodes/TriStrips and
+  missing helper cluster are recorded. Model layout not recovered: loader +0x30 radius
+  observation conflicts with constructor view +0xb4; both are function-local hypotheses.
+  Large body left absent until node/animation/layout and helper evidence supports it.
+- FTServ computes description length before packet capacity; Client Flush strict, Server
+  remains unproven. Apparent Init exact form needed unexplained duplicate flags store at
+  +0x48. Oracle does store incoming flags and later zero; seed does not, semantic reason
+  unknown. Explicit owner refusal: unsupported duplicate store was not published. Original
+  Init/Stop kept. ProcessPacket branch reversal worsened both; reverted. MaybeSend best
+  private body Server213/213,one byte first0x30 in packet assignment sequence; Client
+  240/232,194 differences first17. Last Server byte lacks a source explanation; excluded.
+- TCP constructor and socket helper strict both images. Real QueryResults allocates
+  inherited session records, copies address/name, computes ping and prepends results.
+  Early manual-init session views fail Server first0 (296/318 or301/321), Client first2
+  (363/396 or366/396). Correct copied session-address port gives exact both. Jupiter
+  UDP is supporting algorithm ancestry only, no donor text copied verbatim. BindToPort
+  raw code bytes equal but dsi_ConsolePrint relocation binding non-bijective; strictly
+  CODEGEN_EQUIVALENT and excluded. StartQuery/UpdateQuery/packet/socket closure stays open.
+- CalcMotion LT1 Shogo control-flow/local-init probes remain broad. Best semantic private
+  form Server1604/1737 first5,size1861/1847; Client2319/2492 first2,size2576/2921. Server
+  frame5c versus6c; Client54 versus58. Extra MagSqr COMDAT not a CalcMotion body gain;
+  excluded. No frame padding. Official promote --verify-only refused absent manifest
+  mapping; no publication. Nearest released Shogo2.2/SDK survey has no engine CalcMotion
+  source. TU and LT1 local-layout/control-flow recovery remain necessary.
+- Render Init LT1 ABI-pinned adaptation UNPROVEN:928/1014 bytes,571/616 unmasked
+  differences first7; frame270/274. sc_Init remains exact. Callback at0x44450/2121 B
+  is wired by r_InitRenderStruct into GetAttachmentObject ABI slot0; short AVP2
+  r_ProcessAttachment transplant rejected. Earlier interpolated s_client attribution
+  unsupported. Callback role known, native helper implementation/name unresolved.
+
+### Evidence and next steps
+
+Provenance retains prior origins and pins, adding AVP2 model-load scan ancestry and
+Jupiter TCP supporting file hash. Every touched seeded-source entry and supporting base
+is validated with unchanged provenance.base_bytes. Atlas corrections record new strict
+source-owner facts while native filename/name confidence remains distinct. Compact
+tracked histories are recon/experiments/engine-newtu2-*. Bulky candidates/status/build
+receipts live under ignored candidates/ or build/engine_newtu2.
+
+Next: LT1 input read/bind/track formats; TCP StartQuery/UpdateQuery and session/packet
+helpers; model v6 node/animation helper/layout closure; LASM RunFunction/bytecode types;
+LT1 motion neighboring TU/local layout; surface pixel/warp/rectangle context with all
+strict peers retained; LT1 render attachment callback and startup dependency closure.
+
+Final source maintenance restores prior per-file line-ending style for LASM, input and
+model source through the same gain gate; whitespace changes do not claim code gains.
+The first TCP query gate verified the immutable original worker shape; the final style
+packaging was separately reverified before publication. No journals were deleted.
+
+Final canonical build_engine.py exits0; unchanged proof-script hashes. Per-function
+strict/protected comparison has zero failures and zero changes to old compact strict
+ledger rows, with38 new strict ledger rows. Unmodified ledgercheck.py exits1 because
+exact equality rejects43 added full-status rows and3 intentional old non-strict row
+changes (Server TCP SetSize upgrades, Client FTServ Flush upgrades, Server Flush
+remains unproven with changed candidate size). Renderer and drivers each have zero
+exact differences. Atlas then leverage --top60 regenerated. No pending journal.
+Git diff check passes with cr-at-eol to honor existing preserved CRLF source bytes.
+Final FTServ Server Flush direct compare:224-B candidate versus204-B target,150
+differing compare bytes, first18,9 islands; callee-mismatch flags2. Client is exact272 B.
+This remaining Server body is a TU-context residue, not a strict gain.

@@ -1,7 +1,7 @@
 // OURS: reconstructed text and layout views; native-name evidence and uncertainty follow.
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original TU: C:\proj\DE\NewNet\tcpdriver.cpp.
-// Seed: none used; no source text copied. All names and body text are ours.
+// Body text is own; later Jupiter session flow is supporting ancestry (provenance.json).
 // Verification: pinned VC5 SP3 WinSock2 import declaration; full dual-module scratch build.
 // Own-text binary-guided partial reconstruction. SendTo's signature is supported by Shogo Linux
 // symbols; the call arguments, address length, and full-length success test follow retail 2.1
@@ -17,13 +17,43 @@
 class TCPQuery
 {
 public:
+    TCPQuery();
     ~TCPQuery();
-    unsigned char m_opaque_00_87[0x88];
+    unsigned char m_opaque_00_7f[0x80];
+    DDWORD m_opaque_80;
+    float m_opaque_84;
     sockaddr_in address;
     char *m_pName;
-    DDWORD m_unk9c;
+    float m_unk9c;
     float m_unkA0;
 };
+
+
+// OURS binary-guided helper; Client retail code zeroes the sockaddr, sets AF_INET,
+// htons(port), and optionally inet_addr(g_CV_BindIP). Jupiter UDP is later evidence
+// for the same setup semantics, while the target addresses and operations are measured.
+extern char *g_CV_BindIP;
+int tcp_SetupLocalSockaddr(sockaddr_in *pAddress, unsigned short port)
+{
+    memset(pAddress, 0, sizeof(*pAddress));
+    pAddress->sin_family = AF_INET;
+    pAddress->sin_port = htons(port);
+    if (g_CV_BindIP)
+        pAddress->sin_addr.s_addr = inet_addr(g_CV_BindIP);
+    else
+        pAddress->sin_addr.s_addr = 0;
+    return 1;
+}
+
+TCPQuery::TCPQuery()
+{
+    m_pName = 0;
+    m_unk9c = 0.0f;
+    m_opaque_80 = 0;
+    memset(this, 0, 0x80);
+    m_unkA0 = 0.0f;
+    m_opaque_84 = 0.0f;
+}
 
 TCPQuery::~TCPQuery()
 {
@@ -38,6 +68,7 @@ public:
     DRESULT GetSessionName(char *pName, DDWORD maxLen);
     DRESULT SetSessionName(const char *pName);
     DRESULT GetSessionList(NetSession *&pListHead, char *pInfo);
+    DRESULT GetQueryResults(NetSession *&pListHead);
     DRESULT EndQuery();
 
     CMoArray<TCPQuery> m_queries; // OURS layout hypothesis, array observed at +0x50
@@ -118,6 +149,16 @@ DRESULT TCPDriver::GetSessionList(NetSession *&pListHead, char *pInfo)
     return 0;
 }
 
+// OURS: Shogo-symbol-guided session record, informed by the later Jupiter CUDPSession
+// ancestry and constrained by retail field offsets/allocator size. Native class identity uncertain.
+class TCPNetSession : public NetSession
+{
+public:
+    TCPNetSession(TCPDriver *pDriver) : NetSession(), m_pTCPDriver(pDriver) {}
+    TCPDriver *m_pTCPDriver;
+    sockaddr_in m_TcpAddress;
+};
+
 // OURS body; Shogo symbols identify TCPDriver::EndQuery in both images.
 DRESULT TCPDriver::EndQuery()
 {
@@ -127,5 +168,42 @@ DRESULT TCPDriver::EndQuery()
         m_querySocket = 0;
     }
     m_queries.Term();
+    return 0;
+}
+
+
+
+
+
+// OURS: follows retail field accesses and sibling GetQueryResults data flow.
+DRESULT TCPDriver::GetQueryResults(NetSession *&pListHead)
+{
+    pListHead = 0;
+    for (DDWORD i = 0; i < m_queries.GetSize(); ++i)
+    {
+        TCPQuery *pQuery = &m_queries[i];
+        if (pQuery->m_pName)
+        {
+            TCPNetSession *pSession = new TCPNetSession(this);
+            if (pSession)
+            {
+                pSession->m_TcpAddress = pQuery->address;
+                strncpy(pSession->m_sName, pQuery->m_pName, 0xfff);
+                pSession->m_sName[0xfff] = 0;
+                pSession->m_Ping = (DDWORD)(pQuery->m_unkA0 * 1000.0f);
+                memset(&pSession->m_guidInst, 0, sizeof(pSession->m_guidInst));
+                pSession->m_guidInst.a = (DDWORD)pQuery;
+                memset(&pSession->m_guidApp, 0, sizeof(pSession->m_guidApp));
+                sprintf(pSession->m_HostIP, "%d.%d.%d.%d",
+                    pQuery->address.sin_addr.S_un.S_un_b.s_b1,
+                    pQuery->address.sin_addr.S_un.S_un_b.s_b2,
+                    pQuery->address.sin_addr.S_un.S_un_b.s_b3,
+                    pQuery->address.sin_addr.S_un.S_un_b.s_b4);
+                pSession->m_HostPort = ntohs(pSession->m_TcpAddress.sin_port);
+                pSession->m_pNext = pListHead;
+                pListHead = pSession;
+            }
+        }
+    }
     return 0;
 }

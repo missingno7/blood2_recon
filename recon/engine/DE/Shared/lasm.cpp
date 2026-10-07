@@ -212,3 +212,142 @@ LVar_t *lasm_Pop()
     --g_lasm_stack;
     return g_lasm_stack;
 }
+// OURS: descriptive names for the six x87 condition callbacks; no original sibling symbols identify these names.
+static LFunction_t *g_lasm_active_function;
+static LAsmMgr_t *g_lasm_active_manager;
+
+void internal_EqualZero(LAsmMgr_t *mgr)
+{
+    unsigned short label = (unsigned short)lasm_PopFloat();
+    float value = lasm_PopFloat();
+    if (value == 0.0f)
+    {
+        long offset;
+        if (label < 20)
+        {
+            offset = ((long *)((char *)g_lasm_active_function + 0x0c))[label];
+            if (offset != -1)
+            {
+                g_lasm_code = (unsigned short *)((char *)g_lasm_active_function->compiled + offset);
+                return;
+            }
+        }
+        lasm_Error(g_lasm_active_manager, "Error: invalid jump label (%d)", label);
+        g_lasm_code = (unsigned short *)g_lasm_pending_frame;
+    }
+}
+void internal_NotZero(LAsmMgr_t *mgr)
+{
+    unsigned short label = (unsigned short)lasm_PopFloat();
+    float value = lasm_PopFloat();
+    if (value != 0.0f)
+    {
+        long offset;
+        if (label < 20)
+        {
+            offset = ((long *)((char *)g_lasm_active_function + 0x0c))[label];
+            if (offset != -1)
+            {
+                g_lasm_code = (unsigned short *)((char *)g_lasm_active_function->compiled + offset);
+                return;
+            }
+        }
+        lasm_Error(g_lasm_active_manager, "Error: invalid jump label (%d)", label);
+        g_lasm_code = (unsigned short *)g_lasm_pending_frame;
+    }
+}
+void internal_LessOrEqual(LAsmMgr_t *mgr)
+{
+    unsigned short label = (unsigned short)lasm_PopFloat();
+    float value = lasm_PopFloat();
+    if (value <= 0.0f)
+    {
+        long offset;
+        if (label < 20)
+        {
+            offset = ((long *)((char *)g_lasm_active_function + 0x0c))[label];
+            if (offset != -1)
+            {
+                g_lasm_code = (unsigned short *)((char *)g_lasm_active_function->compiled + offset);
+                return;
+            }
+        }
+        lasm_Error(g_lasm_active_manager, "Error: invalid jump label (%d)", label);
+        g_lasm_code = (unsigned short *)g_lasm_pending_frame;
+    }
+}
+void internal_Less(LAsmMgr_t *mgr)
+{
+    unsigned short label = (unsigned short)lasm_PopFloat();
+    float value = lasm_PopFloat();
+    if (value < 0.0f)
+    {
+        long offset;
+        if (label < 20)
+        {
+            offset = ((long *)((char *)g_lasm_active_function + 0x0c))[label];
+            if (offset != -1)
+            {
+                g_lasm_code = (unsigned short *)((char *)g_lasm_active_function->compiled + offset);
+                return;
+            }
+        }
+        lasm_Error(g_lasm_active_manager, "Error: invalid jump label (%d)", label);
+        g_lasm_code = (unsigned short *)g_lasm_pending_frame;
+    }
+}
+void internal_GreaterOrEqual(LAsmMgr_t *mgr)
+{
+    unsigned short label = (unsigned short)lasm_PopFloat();
+    float value = lasm_PopFloat();
+    if (value >= 0.0f)
+    {
+        long offset;
+        if (label < 20)
+        {
+            offset = ((long *)((char *)g_lasm_active_function + 0x0c))[label];
+            if (offset != -1)
+            {
+                g_lasm_code = (unsigned short *)((char *)g_lasm_active_function->compiled + offset);
+                return;
+            }
+        }
+        lasm_Error(g_lasm_active_manager, "Error: invalid jump label (%d)", label);
+        g_lasm_code = (unsigned short *)g_lasm_pending_frame;
+    }
+}
+void internal_Greater(LAsmMgr_t *mgr)
+{
+    unsigned short label = (unsigned short)lasm_PopFloat();
+    float value = lasm_PopFloat();
+    if (value > 0.0f)
+    {
+        long offset;
+        if (label < 20)
+        {
+            offset = ((long *)((char *)g_lasm_active_function + 0x0c))[label];
+            if (offset != -1)
+            {
+                g_lasm_code = (unsigned short *)((char *)g_lasm_active_function->compiled + offset);
+                return;
+            }
+        }
+        lasm_Error(g_lasm_active_manager, "Error: invalid jump label (%d)", label);
+        g_lasm_code = (unsigned short *)g_lasm_pending_frame;
+    }
+}
+
+// OURS: descriptive helper name inferred from Equals callback's two-word copies; original symbol name is unresolved.
+void lasm_CopyLVar(LVar_t *source, LVar_t *destination)
+{
+    if (source->type == 3)
+        *destination = *(LVar_t *)*(char **)((char *)source + 4);
+    else
+        *destination = *source;
+}
+void lasm_OURSCallBytecodeFunction()
+{
+    LFunction_t *function = *(LFunction_t **)g_lasm_code;
+    g_lasm_code = (unsigned short *)((char *)g_lasm_code + 4);
+    lasm_RunFunction(function);
+}
