@@ -4,33 +4,38 @@
     "cheap": {
       "role": "cheap bounded reasoning",
       "tool": "scripts/agent/search.py",
-      "model": "gpt-6-luna",
-      "reasoning": "high"
+      "model": "gpt-6.1-sol",
+      "reasoning": "low",
+      "why": "bounded codegen hypotheses; Sol low (index 42) > Luna max (38); fewer wasted compile cycles"
     },
     "medium": {
       "role": "TU/cluster reconstruction",
       "tool": "scripts/agent/context.py --tu NAME --more",
       "model": "gpt-6.1-sol",
-      "reasoning": "high"
+      "reasoning": "high",
+      "why": "TU/cluster lead: highest leverage per run"
     },
     "deep": {
       "role": "deep shared-blocker reasoning",
       "tool": "scripts/agent/context.py similar",
       "model": "gpt-6.1-sol",
-      "reasoning": "xhigh"
+      "reasoning": "xhigh",
+      "why": "shared blockers; max only as last escalation (+1 index for 1.85x cost, ~5 min TTFT)"
     },
     "synthesis": {
       "role": "very-large-context cross-file analysis",
       "tool": "scripts/agent/context.py --more --seed --callers",
       "model": "gpt-6.1-sol",
-      "reasoning": "xhigh"
+      "reasoning": "xhigh",
+      "why": "large cross-file synthesis"
     },
     "brute_force": {
       "role": "deterministic compiler/permutation search",
       "tool": "scripts/agent/search.py",
       "model": "gpt-6-luna",
       "requires": "explicit discriminator and falsifier",
-      "reasoning": "high"
+      "reasoning": "high",
+      "why": "deterministic permutation/compiler search with a stated discriminator"
     },
     "verification": {
       "role": "deterministic verification",
@@ -41,7 +46,15 @@
       "role": "mechanical/local experiment",
       "tool": "scripts/agent/search.py",
       "model": "gpt-6-luna",
-      "reasoning": "high"
+      "reasoning": "high",
+      "why": "execute compile/compare loops, bookkeeping; reasoning depth not the bottleneck"
+    },
+    "residual": {
+      "role": "shared-residual / cluster investigation, sub-agent work inside a TU",
+      "tool": "scripts/agent/context.py similar",
+      "model": "gpt-6.1-sol",
+      "reasoning": "medium",
+      "why": "index 48 at 66% of high cost and ~1/8 latency"
     }
   },
   "escalation": [
@@ -68,10 +81,50 @@
       "gpt-6.1-sol",
       "gpt-6-luna"
     ],
-    "gpt-6.1-sol": "any reasoning level, chosen by difficulty",
-    "gpt-6-luna": "reasoning high or xhigh only",
     "not_used": [
       "gpt-6-astra"
-    ]
+    ],
+    "gpt-6.1-sol": "any reasoning level by difficulty; medium is the cost/latency sweet spot; max only as a last escalation after xhigh fails",
+    "gpt-6-luna": "reasoning high or xhigh only; mechanical / loop-execution work where reasoning depth is not the bottleneck",
+    "ordering": "Sol low (42) > Luna max (38) > Luna xhigh (35) > Luna high (33)",
+    "source": "Artificial Analysis Intelligence Index v4.3.2 / cost per task, 2026-10 (general agentic evals, not decompilation: refine with recon/results yield data)",
+    "index": {
+      "sol": {
+        "max": [
+          52,
+          0.72
+        ],
+        "xhigh": [
+          51,
+          0.39
+        ],
+        "high": [
+          50,
+          0.32
+        ],
+        "medium": [
+          48,
+          0.21
+        ],
+        "low": [
+          42,
+          0.13
+        ]
+      },
+      "luna": {
+        "max": [
+          38,
+          0.07
+        ],
+        "xhigh": [
+          35,
+          0.04
+        ],
+        "high": [
+          33,
+          0.03
+        ]
+      }
+    }
   }
 }
