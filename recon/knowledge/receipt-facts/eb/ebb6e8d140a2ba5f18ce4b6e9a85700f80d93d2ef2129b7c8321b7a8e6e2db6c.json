@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"First attempted region compile failed on derivative Set3DSample scope, BYTE*/DWORD stream position and missing pause constant; direct native field/import trace resolves all. Native stream read clamps DataEnd7c; positioning aligns only byteOffset, not DataStart"}

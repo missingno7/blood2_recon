@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"First compile refused missing quat_lt1.h include path inherited from ClientShell. Add existing canonical LT1 quaternion include directory; no source/algorithm/declaration-count experiments."}

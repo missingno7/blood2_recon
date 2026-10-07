@@ -1,0 +1,3147 @@
+{
+ "version": 1,
+ "worker": "region-lead-3",
+ "start_utc": "2026-10-07T21:56:01+00:00",
+ "finished_utc": "2026-10-07T23:22:06.265953+00:00",
+ "wall_minutes": 86.09,
+ "images": {
+  "Server.dll": {
+   "before_strict_functions": 1421,
+   "after_strict_functions": 1426,
+   "before_strict_coff_bytes": 154286,
+   "after_strict_coff_bytes": 154574,
+   "gained": [
+    "animtracker.obj!?trk_Init@@YAXPAUAnimTracker_t@@PAUModel_t@@K@Z",
+    "animtracker.obj!?trk_IsStopped@@YADPAUAnimTracker_t@@@Z",
+    "animtracker.obj!?trk_NextPositionFrame@@YAPAUAnimKeyFrame_t@@PAUAnimTracker_t@@KAAK@Z",
+    "animtracker.obj!?trk_Update@@YAXPAUAnimTracker_t@@K@Z",
+    "model_construct.obj!?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z"
+   ],
+   "lost": [],
+   "emitted_label_changes": []
+  },
+  "Client.exe": {
+   "before_strict_functions": 1759,
+   "after_strict_functions": 1799,
+   "before_strict_coff_bytes": 254474,
+   "after_strict_coff_bytes": 257850,
+   "gained": [
+    "SoundBuffer.obj!??0CSoundBuffer@@QAE@XZ",
+    "SoundBuffer.obj!??0CStreamingSoundBuffer@@QAE@XZ",
+    "SoundBuffer.obj!??1CSoundBuffer@@UAE@XZ",
+    "SoundBuffer.obj!??1CStreamingSoundBuffer@@UAE@XZ",
+    "SoundBuffer.obj!??_GCSoundBuffer@@UAEPAXI@Z",
+    "SoundBuffer.obj!??_GCStreamingSoundBuffer@@UAEPAXI@Z",
+    "SoundBuffer.obj!?Convert16To8@CSoundBuffer@@QAEKPAE0K@Z",
+    "SoundBuffer.obj!?Term@CSoundBuffer@@UAEXXZ",
+    "SoundBuffer.obj!?Term@CStreamingSoundBuffer@@UAEXXZ",
+    "SoundBuffer.obj!?Unload@CSoundBuffer@@UAEKXZ",
+    "SoundBuffer.obj!?Unload@CStreamingSoundBuffer@@UAEKXZ",
+    "SoundInstance.obj!??0CSoundInstance@@QAE@XZ",
+    "SoundInstance.obj!??0CSoundStream@@QAE@XZ",
+    "SoundInstance.obj!??1CSoundInstance@@UAE@XZ",
+    "SoundInstance.obj!??_GC3DSoundInstance@@UAEPAXI@Z",
+    "SoundInstance.obj!?EOSSampleCallback@@YGXPAX@Z",
+    "SoundInstance.obj!?Init@C3DSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySoundInfo_t@@K@Z",
+    "SoundInstance.obj!?Init@CAmbientSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySoundInfo_t@@K@Z",
+    "SoundInstance.obj!?Init@CLocalSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySoundInfo_t@@K@Z",
+    "SoundInstance.obj!?Pause@CSoundInstance@@UAEKXZ",
+    "SoundInstance.obj!?Resume@CSoundInstance@@UAEKXZ",
+    "SoundInstance.obj!?SetSample@CSoundInstance@@QAEKPAX@Z",
+    "SoundInstance.obj!?Silence@CSoundInstance@@UAEKXZ",
+    "SoundInstance.obj!?Stop@CSoundInstance@@UAEKXZ",
+    "SoundInstance.obj!?Term@CSoundInstance@@UAEXXZ",
+    "SoundInstance.obj!?Term@CSoundStream@@QAEXXZ",
+    "SoundInstance.obj!?Unload@CSoundInstance@@QAEKXZ",
+    "SoundInstance.obj!?UpdateStreamingOutput@CSoundInstance@@UAEKXZ",
+    "SoundInstance.obj!_$E1",
+    "animtracker.obj!?trk_Init@@YAXPAUAnimTracker_t@@PAUModel_t@@K@Z",
+    "animtracker.obj!?trk_IsStopped@@YADPAUAnimTracker_t@@@Z",
+    "animtracker.obj!?trk_NextPositionFrame@@YAPAUAnimKeyFrame_t@@PAUAnimTracker_t@@KAAK@Z",
+    "animtracker.obj!?trk_Update@@YAXPAUAnimTracker_t@@K@Z",
+    "dtxmgr.obj!?dtx_Destroy@@YAXPAUTextureData_t@@@Z",
+    "memorywatch.obj!?mw_BytesToK@@YAKK@Z",
+    "memorywatch.obj!?mw_ResetWatches@@YAXXZ",
+    "memorywatch.obj!?mw_ShowMemoryWatches@@YAXXZ",
+    "model_construct.obj!?model_ParseCommandString@@YAXPAUModel_t@@@Z",
+    "model_construct.obj!?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z",
+    "predict.obj!?pd_InitialServerUpdate@@YAXPAVCClientShell@@M@Z"
+   ],
+   "lost": [],
+   "emitted_label_changes": []
+  },
+  "d3d.ren": {
+   "before_strict_functions": 185,
+   "after_strict_functions": 185,
+   "before_strict_coff_bytes": 39360,
+   "after_strict_coff_bytes": 39360,
+   "gained": [],
+   "lost": [],
+   "emitted_label_changes": [
+    {
+     "before": "d3d_particles.obj!__20efff8",
+     "after": "d3d_particles.obj!__2080180",
+     "rva": "0x2a150",
+     "size": 48,
+     "status": "EXACT_MATCH",
+     "raw_equal": true,
+     "verified_bindings": [
+      [
+       "?g_ParticleIndices@@3V?$CMoArray@GVDefaultCache@@@@A",
+       "0x536e0",
+       "bind"
+      ],
+      [
+       "??3@YAXPAX@Z",
+       "0x41490",
+       "bind"
+      ],
+      [
+       "?g_ParticleIndices@@3V?$CMoArray@GVDefaultCache@@@@A",
+       "0x536e0",
+       "bind"
+      ],
+      [
+       "?g_ParticleIndices@@3V?$CMoArray@GVDefaultCache@@@@A",
+       "0x536e0",
+       "bind"
+      ],
+      [
+       "?g_ParticleIndices@@3V?$CMoArray@GVDefaultCache@@@@A",
+       "0x536e0",
+       "bind"
+      ]
+     ],
+     "diagnosis": "Opaque emitted anonymous label changes between clean compiles; same object/native RVA/size/strict status/raw equality and every verified binding. Not a lost native strict function. All unchanged gate checks passed."
+    }
+   ]
+  },
+  "soft.ren": {
+   "before_strict_functions": 132,
+   "after_strict_functions": 132,
+   "before_strict_coff_bytes": 16176,
+   "after_strict_coff_bytes": 16176,
+   "gained": [],
+   "lost": [],
+   "emitted_label_changes": []
+  },
+  "d3d.ren@sdk24.2a": {
+   "before_strict_functions": 159,
+   "after_strict_functions": 159,
+   "before_strict_coff_bytes": 35776,
+   "after_strict_coff_bytes": 35776,
+   "gained": [],
+   "lost": [],
+   "emitted_label_changes": [
+    {
+     "before": "d3d_particles.obj!__208c0d0",
+     "after": "d3d_particles.obj!__20cc2b0",
+     "rva": "0x28150",
+     "size": 32,
+     "status": "EXACT_MATCH",
+     "raw_equal": true,
+     "verified_bindings": [
+      [
+       "?g_ParticleIndices@@3V?$CMoArray@GVDefaultCache@@@@A",
+       "0x496d0",
+       "bind"
+      ],
+      [
+       "?SetSize@?$CMoArray@GVDefaultCache@@@@QAEHK@Z",
+       "0x28090",
+       "bind"
+      ]
+     ],
+     "diagnosis": "Opaque emitted anonymous label changes between clean compiles; same object/native RVA/size/strict status/raw equality and every verified binding. Not a lost native strict function. All unchanged gate checks passed."
+    }
+   ]
+  },
+  "soft.ren@sdk24.2a": {
+   "before_strict_functions": 114,
+   "after_strict_functions": 114,
+   "before_strict_coff_bytes": 14000,
+   "after_strict_coff_bytes": 14000,
+   "gained": [],
+   "lost": [],
+   "emitted_label_changes": []
+  },
+  "softsnd.dll": {
+   "before_strict_functions": 182,
+   "after_strict_functions": 182,
+   "before_strict_coff_bytes": 21462,
+   "after_strict_coff_bytes": 21462,
+   "gained": [],
+   "lost": [],
+   "emitted_label_changes": []
+  },
+  "ima.dll": {
+   "before_strict_functions": 90,
+   "after_strict_functions": 90,
+   "before_strict_coff_bytes": 7055,
+   "after_strict_coff_bytes": 7055,
+   "gained": [],
+   "lost": [],
+   "emitted_label_changes": []
+  }
+ },
+ "promoted_units": [
+  {
+   "unit": "DTX",
+   "canonical": "recon/engine/DE/Shared/dtxmgr.cpp",
+   "winner": "candidates/region-lead-3/dtxmgr.cpp",
+   "sha256": "faa8ed577644ec069d963d84b174ffa6f8046a75449fa5f8bad7bf10fea79f4d",
+   "first_successful_compile": "recon/results/20261007T221203554968Z-region-lead-3-67a5912eb28e.json",
+   "first_successful_counts": {
+    "Client.exe": {
+     "newly_strict": 1,
+     "unchanged_strict": 0,
+     "improved_non_strict": 0,
+     "unchanged": 2,
+     "regressed": 0,
+     "reference_failures": 0,
+     "structural_mismatches": 0
+    }
+   },
+   "gate": "recon/results/20261007T221422015413Z-worker-6a4cffe239e8.json",
+   "gate_result": "PROMOTED recon/engine/DE/Shared/dtxmgr.cpp (recon/engine/DE/Shared/dtxmgr.cpp): strict in Client.exe; peers, NOT_LINKED/IGNORED facts, vtables, reproducibility and ledger protected.",
+   "coverage": {
+    "Client.exe": {
+     "previously_unwritten_native_bytes": 1303,
+     "strict_native_bytes": 146,
+     "written_unproven_native_bytes": 1157,
+     "strict_mapped_functions": 1
+    }
+   },
+   "native_functions": {
+    "Client.exe": [
+     {
+      "function": "?dtx_Destroy@@YAXPAUTextureData_t@@@Z",
+      "rva": "0x229b0",
+      "native_bytes": 146,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?dtx_Alloc@@YAPAUTextureData_t@@KKHKPAK00@Z",
+      "rva": "0x22520",
+      "native_bytes": 343,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?dtx_Create@@YAKPAVDStream@@PAUDEPalMgr_t@@PAPAUTextureData_t@@H@Z",
+      "rva": "0x22680",
+      "native_bytes": 814,
+      "status": "UNPROVEN"
+     }
+    ]
+   },
+   "residual_groups": {
+    "0a513f40a7f961b3": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "dtxmgr.obj!?dtx_Alloc@@YAPAUTextureData_t@@KKHKPAK00@Z"
+     ],
+     "object": "dtxmgr.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 213,
+      "first_difference": 24,
+      "first_island_pattern": [
+       [
+        "push R",
+        "push R",
+        "xor R, R",
+        "xor R, R",
+        "test R, R"
+       ],
+       [
+        "push R",
+        "push R",
+        "xor R, R",
+        "xor R, R",
+        "test R, R"
+       ]
+      ],
+      "islands": 13,
+      "shape_hash": "0397c92ca099b0307326",
+      "size_delta": 9
+     }
+    },
+    "3acdf99860ccb0d2": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "dtxmgr.obj!?dtx_Create@@YAKPAVDStream@@PAUDEPalMgr_t@@PAPAUTextureData_t@@H@Z"
+     ],
+     "object": "dtxmgr.obj",
+     "residual": {
+      "class": "unknown",
+      "classification": "heuristic",
+      "differing_bytes": 256,
+      "first_difference": 60,
+      "first_island_pattern": [
+       [
+        "add R, 4",
+        "cmp R, 1",
+        "jl J",
+        "jmp J",
+        "cmp dword ptr [R + 0x24], -2"
+       ],
+       [
+        "add R, 4",
+        "cmp R, 1",
+        "jl J",
+        "jmp J",
+        "cmp dword ptr [R + 0x24], -2"
+       ]
+      ],
+      "islands": 33,
+      "shape_hash": "54620b08267fb06da6f1",
+      "size_delta": 2
+     }
+    }
+   },
+   "tested_searches": [
+    {
+     "ref": "recon/results/20261007T221203554968Z-region-lead-3-67a5912eb28e.json",
+     "families": [
+      "LT1-DTX-whole-unit-first-recovery"
+     ],
+     "summaries": [
+      {
+       "stage": "whole-module/regression-checked",
+       "error": null,
+       "build_rc": null
+      }
+     ]
+    }
+   ],
+   "first_compile_native_strict": {
+    "Client.exe": {
+     "mapped_functions": 1,
+     "native_bytes": 146
+    }
+   }
+  },
+  {
+   "unit": "SoundInstance",
+   "canonical": "recon/engine/units/engine_avp2/SoundInstance.cpp",
+   "winner": "candidates/region-lead-3/SoundInstance-import-view.cpp",
+   "sha256": "c3c662ad3e7b2a88e58416c548553a3fc3f2a17970ada7b01d65e82510ae88a7",
+   "first_successful_compile": "recon/results/20261007T223411420563Z-region-lead-3-5772dbcd3ba2.json",
+   "first_successful_counts": {
+    "Client.exe": {
+     "newly_strict": 18,
+     "unchanged_strict": 0,
+     "improved_non_strict": 0,
+     "unchanged": 25,
+     "regressed": 0,
+     "reference_failures": 0,
+     "structural_mismatches": 2
+    }
+   },
+   "gate": "recon/results/20261007T224020981976Z-worker-a59045f8f566.json",
+   "gate_result": "PROMOTED recon/engine/units/engine_avp2/SoundInstance.cpp (recon/engine/units/engine_avp2/SoundInstance.cpp): strict in Client.exe; peers, NOT_LINKED/IGNORED facts, vtables, reproducibility and ledger protected.",
+   "coverage": {
+    "Client.exe": {
+     "previously_unwritten_native_bytes": 7275,
+     "strict_native_bytes": 1314,
+     "written_unproven_native_bytes": 5961,
+     "strict_mapped_functions": 18
+    }
+   },
+   "native_functions": {
+    "Client.exe": [
+     {
+      "function": "??0CSoundStream@@QAE@XZ",
+      "rva": "0x5ea60",
+      "native_bytes": 16,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?EOSSampleCallback@@YGXPAX@Z",
+      "rva": "0x5ea40",
+      "native_bytes": 28,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Term@CSoundStream@@QAEXXZ",
+      "rva": "0x5eb60",
+      "native_bytes": 68,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "??0CSoundInstance@@QAE@XZ",
+      "rva": "0x5ec80",
+      "native_bytes": 78,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "??1CSoundInstance@@UAE@XZ",
+      "rva": "0x5ed10",
+      "native_bytes": 11,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Term@CSoundInstance@@UAEXXZ",
+      "rva": "0x5ef00",
+      "native_bytes": 176,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Stop@CSoundInstance@@UAEKXZ",
+      "rva": "0x5efb0",
+      "native_bytes": 23,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Silence@CSoundInstance@@UAEKXZ",
+      "rva": "0x5efd0",
+      "native_bytes": 96,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Pause@CSoundInstance@@UAEKXZ",
+      "rva": "0x5f030",
+      "native_bytes": 44,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Resume@CSoundInstance@@UAEKXZ",
+      "rva": "0x5f060",
+      "native_bytes": 51,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?UpdateStreamingOutput@CSoundInstance@@UAEKXZ",
+      "rva": "0x5f6f0",
+      "native_bytes": 88,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?SetSample@CSoundInstance@@QAEKPAX@Z",
+      "rva": "0x5f180",
+      "native_bytes": 250,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Unload@CSoundInstance@@QAEKXZ",
+      "rva": "0x5f750",
+      "native_bytes": 102,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Init@CLocalSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySoundInfo_t@@K@Z",
+      "rva": "0x5f880",
+      "native_bytes": 80,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Init@CAmbientSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySoundInfo_t@@K@Z",
+      "rva": "0x5fac0",
+      "native_bytes": 76,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Init@C3DSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySoundInfo_t@@K@Z",
+      "rva": "0x600a0",
+      "native_bytes": 77,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "??_GC3DSoundInstance@@UAEPAXI@Z",
+      "rva": "0x60080",
+      "native_bytes": 30,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "_$E1",
+      "rva": "0x5ea00",
+      "native_bytes": 20,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Init@CSoundStream@@QAEKPAVCSoundBuffer@@PAVCSoundInstance@@@Z",
+      "rva": "0x5ea70",
+      "native_bytes": 239,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?Read@CSoundStream@@QAEKPAXK@Z",
+      "rva": "0x5ebb0",
+      "native_bytes": 103,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?FillBuffer@CSoundStream@@QAEKE@Z",
+      "rva": "0x5ec20",
+      "native_bytes": 95,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?GetPosition@CSoundInstance@@UAEKAAV?$_CVector@M@@@Z",
+      "rva": "0x5ecd0",
+      "native_bytes": 26,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?SetPosition@CSoundInstance@@UAEKABV?$_CVector@M@@H@Z",
+      "rva": "0x5ecf0",
+      "native_bytes": 26,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?Init@CSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySoundInfo_t@@K@Z",
+      "rva": "0x5ed20",
+      "native_bytes": 467,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?StartRendering@CSoundInstance@@UAEKXZ",
+      "rva": "0x5f3e0",
+      "native_bytes": 631,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?CanPlay@CSoundInstance@@UAEHXZ",
+      "rva": "0x5f660",
+      "native_bytes": 137,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?UpdateTimer@CSoundInstance@@QAEHK@Z",
+      "rva": "0x5f0a0",
+      "native_bytes": 221,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?Set3DSample@CSoundInstance@@UAEKPAX@Z",
+      "rva": "0x5f280",
+      "native_bytes": 345,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?Reload@CSoundInstance@@QAEKXZ",
+      "rva": "0x5f7c0",
+      "native_bytes": 190,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?UpdateOutput@CLocalSoundInstance@@UAEKK@Z",
+      "rva": "0x5f8d0",
+      "native_bytes": 438,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?UpdateOutput@CAmbientSoundInstance@@UAEKK@Z",
+      "rva": "0x5fc20",
+      "native_bytes": 952,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?UpdateOutput@C3DSoundInstance@@UAEKK@Z",
+      "rva": "0x60200",
+      "native_bytes": 1373,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?Preupdate@CAmbientSoundInstance@@UAEKAAV?$_CVector@M@@@Z",
+      "rva": "0x5fb10",
+      "native_bytes": 270,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?Preupdate@C3DSoundInstance@@UAEKAAV?$_CVector@M@@@Z",
+      "rva": "0x600f0",
+      "native_bytes": 270,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "??0CAmbientSoundInstance@@QAE@XZ",
+      "rva": "0x5fa90",
+      "native_bytes": 42,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "??0C3DSoundInstance@@QAE@XZ",
+      "rva": "0x5ffe0",
+      "native_bytes": 66,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?SetPosition@C3DSoundInstance@@UAEKABV?$_CVector@M@@H@Z",
+      "rva": "0x60030",
+      "native_bytes": 70,
+      "status": "UNPROVEN"
+     }
+    ]
+   },
+   "residual_groups": {
+    "1c7c76086ba65598": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!??0CAmbientSoundInstance@@QAE@XZ"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 21,
+      "first_difference": 16,
+      "first_island_pattern": [
+       [
+        "xor R, R",
+        "mov dword ptr [R], A",
+        "mov dword ptr [R + 0x64], R",
+        "mov dword ptr [R + 0x60], R",
+        "mov dword ptr [R + 0x5c], R"
+       ],
+       [
+        "xor R, R",
+        "mov dword ptr [R], 0",
+        "mov dword ptr [R + 4], 1",
+        "mov dword ptr [R + 0x5c], R",
+        "mov dword ptr [R + 0x60], R"
+       ]
+      ],
+      "islands": 2,
+      "shape_hash": "640b1d43645ff6506f43",
+      "size_delta": 6
+     }
+    },
+    "1f763c040268436f": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?Read@CSoundStream@@QAEKPAXK@Z"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 87,
+      "first_difference": 1,
+      "first_island_pattern": [
+       [
+        "push R",
+        "push R",
+        "mov R, R",
+        "push R"
+       ],
+       [
+        "push R",
+        "mov R, dword ptr [R + 0xc]",
+        "push R",
+        "push R"
+       ]
+      ],
+      "islands": 11,
+      "shape_hash": "b523ef42103b2ea2a6fb",
+      "size_delta": 9
+     }
+    },
+    "1fcc5e1785ae97ab": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?Reload@CSoundInstance@@QAEKXZ"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "structural source",
+      "classification": "heuristic",
+      "differing_bytes": 107,
+      "first_difference": 16,
+      "first_island_pattern": [
+       [
+        "mov R, dword ptr [R + 0x10]",
+        "test R, R",
+        "je J",
+        "mov R, dword ptr [R]",
+        "test R, R"
+       ],
+       [
+        "mov R, dword ptr [R + 0x10]",
+        "test R, R",
+        "je J",
+        "mov R, dword ptr [R]",
+        "test R, R"
+       ]
+      ],
+      "islands": 17,
+      "shape_hash": "bce09d90f9b5bdb46a70",
+      "size_delta": 2
+     }
+    },
+    "5c71b0ba84efecab": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?Init@CSoundStream@@QAEKPAVCSoundBuffer@@PAVCSoundInstance@@@Z",
+      "SoundInstance.obj!?StartRendering@CSoundInstance@@UAEKXZ"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 157,
+      "first_difference": 2,
+      "first_island_pattern": [
+       [
+        "sub R, 8",
+        "push R",
+        "push R"
+       ],
+       [
+        "sub R, 0xc",
+        "push R",
+        "push R"
+       ]
+      ],
+      "islands": 25,
+      "shape_hash": "9f57df2cd31712146fa2",
+      "size_delta": 1
+     }
+    },
+    "66cd46369d5dd824": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!??0C3DSoundInstance@@QAE@XZ"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 18,
+      "first_difference": 18,
+      "first_island_pattern": [
+       [
+        "xor R, R",
+        "mov dword ptr [R], A",
+        "mov dword ptr [R + 0x64], R",
+        "mov dword ptr [R + 0x60], R",
+        "mov dword ptr [R + 0x5c], R"
+       ],
+       [
+        "xor R, R",
+        "mov dword ptr [R], 0",
+        "mov dword ptr [R + 0x5c], R",
+        "mov dword ptr [R + 0x60], R",
+        "mov dword ptr [R + 0x64], R"
+       ]
+      ],
+      "islands": 5,
+      "shape_hash": "089187cab7487c035539",
+      "size_delta": 14
+     }
+    },
+    "730534815609d8ee": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?Preupdate@CAmbientSoundInstance@@UAEKAAV?$_CVector@M@@@Z"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 237,
+      "first_difference": 3,
+      "first_island_pattern": [
+       [
+        "mov R, dword ptr [R + 0x14]",
+        "test R, 8",
+        "je J",
+        "mov R, dword ptr [A]"
+       ],
+       [
+        "mov R, dword ptr [R + 0x14]",
+        "push R",
+        "test R, 8",
+        "je J"
+       ]
+      ],
+      "islands": 15,
+      "shape_hash": "7e9203cfd8c950bd704a",
+      "size_delta": -14
+     }
+    },
+    "85069c06506da101": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?UpdateOutput@CLocalSoundInstance@@UAEKK@Z"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 347,
+      "first_difference": 2,
+      "first_island_pattern": [
+       [
+        "sub R, 0x40",
+        "push R",
+        "mov R, R"
+       ],
+       [
+        "sub R, 0x34",
+        "push R",
+        "mov R, R"
+       ]
+      ],
+      "islands": 20,
+      "shape_hash": "d8283a32ea0da48fd4ec",
+      "size_delta": 10
+     }
+    },
+    "a0d78c5e3976badf": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?SetPosition@C3DSoundInstance@@UAEKABV?$_CVector@M@@H@Z"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "scheduling",
+      "classification": "heuristic",
+      "differing_bytes": 14,
+      "first_difference": 50,
+      "first_island_pattern": [
+       [
+        "mov R, dword ptr [R + 8]",
+        "mov dword ptr [R + 0x78], R",
+        "mov dword ptr [R + 0x84], R",
+        "mov dword ptr [R + 0x80], R",
+        "mov dword ptr [R + 0x7c], R"
+       ],
+       [
+        "mov R, dword ptr [R + 8]",
+        "mov dword ptr [R + 0x78], R",
+        "mov dword ptr [R + 0x7c], R",
+        "mov dword ptr [R + 0x80], R",
+        "mov dword ptr [R + 0x84], R"
+       ]
+      ],
+      "islands": 1,
+      "shape_hash": "aed0b8a5a566f2034514",
+      "size_delta": 10
+     }
+    },
+    "a5a9feac9aa004b4": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?Set3DSample@CSoundInstance@@UAEKPAX@Z"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "structural source",
+      "classification": "heuristic",
+      "differing_bytes": 235,
+      "first_difference": 0,
+      "first_island_pattern": [
+       [
+        "push R",
+        "push R",
+        "mov R, R"
+       ],
+       [
+        "push R",
+        "mov R, R",
+        "push R"
+       ]
+      ],
+      "islands": 32,
+      "shape_hash": "bd910cb4928eeac76e67",
+      "size_delta": 7
+     }
+    },
+    "bc1280b6a2fec852": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?UpdateTimer@CSoundInstance@@QAEHK@Z"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "unknown",
+      "classification": "heuristic",
+      "differing_bytes": 18,
+      "first_difference": 132,
+      "first_island_pattern": [
+       [
+        "lea R, [R + R]",
+        "cmp R, R",
+        "ja J",
+        "sub R, R",
+        "xor R, R"
+       ],
+       [
+        "lea R, [R + R]",
+        "cmp R, R",
+        "jbe J",
+        "sub R, R",
+        "add R, R"
+       ]
+      ],
+      "islands": 3,
+      "shape_hash": "983b31b0329d3bf42c57",
+      "size_delta": 3
+     }
+    },
+    "becd36f27f103e60": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?Preupdate@C3DSoundInstance@@UAEKAAV?$_CVector@M@@@Z"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 240,
+      "first_difference": 0,
+      "first_island_pattern": [
+       [
+        "mov R, dword ptr [R + 0x14]",
+        "test R, 8",
+        "je J"
+       ],
+       [
+        "push R",
+        "mov R, dword ptr [R + 0x14]",
+        "push R"
+       ]
+      ],
+      "islands": 14,
+      "shape_hash": "5328b8a97bdb63cf77d4",
+      "size_delta": -14
+     }
+    },
+    "c1735c640ba36866": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?GetPosition@CSoundInstance@@UAEKAAV?$_CVector@M@@@Z"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 23,
+      "first_difference": 4,
+      "first_island_pattern": [
+       [
+        "mov R, dword ptr [R + 4]",
+        "mov R, dword ptr [R + 0x5c]",
+        "mov dword ptr [R], R",
+        "mov R, dword ptr [R + 0x60]"
+       ],
+       [
+        "mov R, dword ptr [R + 4]",
+        "add R, 0x5c",
+        "mov R, dword ptr [R]",
+        "mov dword ptr [R], R"
+       ]
+      ],
+      "islands": 2,
+      "shape_hash": "e1887f6159235b7fa47f",
+      "size_delta": 6
+     }
+    },
+    "c34d6dad36e8cf0d": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?SetPosition@CSoundInstance@@UAEKABV?$_CVector@M@@H@Z"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 24,
+      "first_difference": 4,
+      "first_island_pattern": [
+       [
+        "mov R, dword ptr [R + 4]",
+        "mov R, dword ptr [R]",
+        "mov dword ptr [R + 0x5c], R",
+        "mov R, dword ptr [R + 4]"
+       ],
+       [
+        "mov R, dword ptr [R + 4]",
+        "add R, 0x5c",
+        "mov R, dword ptr [R]",
+        "mov dword ptr [R], R"
+       ]
+      ],
+      "islands": 1,
+      "shape_hash": "d283906ae103d12f5bd8",
+      "size_delta": 6
+     }
+    },
+    "d4f31e4311126c07": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?Init@CSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySoundInfo_t@@K@Z"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 375,
+      "first_difference": 12,
+      "first_island_pattern": [
+       [
+        "mov R, dword ptr [R]",
+        "call dword ptr [R + 8]",
+        "mov R, dword ptr [R + 0x14]",
+        "mov R, dword ptr [R + 0x18]",
+        "xor R, R"
+       ],
+       [
+        "mov R, dword ptr [R]",
+        "call dword ptr [R + 8]",
+        "mov R, dword ptr [R + 0x14]",
+        "mov R, dword ptr [R + 0x18]",
+        "xor R, R"
+       ]
+      ],
+      "islands": 25,
+      "shape_hash": "e993869caf3cb41fe59a",
+      "size_delta": -19
+     }
+    },
+    "d5ca56341cff4f11": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?UpdateOutput@CAmbientSoundInstance@@UAEKK@Z"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 825,
+      "first_difference": 2,
+      "first_island_pattern": [
+       [
+        "sub R, 0x38",
+        "push R",
+        "push R"
+       ],
+       [
+        "sub R, 0x2c",
+        "push R",
+        "push R"
+       ]
+      ],
+      "islands": 33,
+      "shape_hash": "be9a634a581aa86db56b",
+      "size_delta": -184
+     }
+    },
+    "ee1901f2173f6ab8": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?UpdateOutput@C3DSoundInstance@@UAEKK@Z"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 1160,
+      "first_difference": 2,
+      "first_island_pattern": [
+       [
+        "sub R, 0x38",
+        "push R",
+        "push R"
+       ],
+       [
+        "sub R, 0x30",
+        "push R",
+        "push R"
+       ]
+      ],
+      "islands": 76,
+      "shape_hash": "38f4e40e7eafc1847051",
+      "size_delta": -125
+     }
+    },
+    "ee4a100f9c76dbce": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?CanPlay@CSoundInstance@@UAEHXZ"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 60,
+      "first_difference": 10,
+      "first_island_pattern": [
+       [
+        "test R, R",
+        "push R",
+        "je J",
+        "test byte ptr [R + 0x3c], 0x20",
+        "je J"
+       ],
+       [
+        "test R, R",
+        "push R",
+        "je J",
+        "test byte ptr [R + 0x3c], 0x20",
+        "je J"
+       ]
+      ],
+      "islands": 22,
+      "shape_hash": "5c6e33096f2a3bcda8c2",
+      "size_delta": 7
+     }
+    },
+    "ff8e8c520437b59e": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundInstance.obj!?FillBuffer@CSoundStream@@QAEKE@Z"
+     ],
+     "object": "SoundInstance.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 83,
+      "first_difference": 19,
+      "first_island_pattern": [
+       [
+        "push R",
+        "mov R, dword ptr [R + 8]",
+        "mov R, dword ptr [R + R*4]",
+        "push R",
+        "push R"
+       ],
+       [
+        "push R",
+        "mov R, dword ptr [R + 8]",
+        "mov R, dword ptr [R + R*4]",
+        "lea R, [R + R*4]",
+        "push R"
+       ]
+      ],
+      "islands": 5,
+      "shape_hash": "86c44eb5eef84d2c87d2",
+      "size_delta": 17
+     }
+    }
+   },
+   "tested_searches": [
+    {
+     "ref": "recon/results/20261007T223320016287Z-region-lead-3-42c90fa3b92f.json",
+     "families": [],
+     "summaries": [
+      {
+       "stage": null,
+       "error": "Build diagnostics:\nCOMPILE FAILED recon/engine/units/engine_avp2/SoundInstance.cpp\nSoundInstance.cpp(836) : error C2509: 'Set3DSample' : member function not declared in 'C3DSoundInstance'\nSoundInstance.cpp(930) : error C2440: '=' : cannot convert from 'unsigned char *' to 'unsigned long'\nSoundInstance.cpp(934) : error C2440: '=' : cannot convert from 'unsigned char *' to 'unsigned long'\nSoundInstance.cpp(951) : error C2440: '=' : cannot convert from 'unsigned char *' to 'unsigned long'\nSoundInstance.cpp(1007) : error C2065: 'SOUNDINSTANCEFLAG_PAUSED' : undeclared identifier\nBuild log tail:\ndInstance.cpp(934) : error C2440: '=' : cannot convert from 'unsigned char *' to 'unsigned long'\n                                      This conversion requires a reinterpret_cast, a C-style cast or function-style cast\nSoundInstance.cpp(951) : error C2440: '=' : cannot convert from 'unsigned char *' to 'unsigned long'\n                                      This conversion requires a reinterpret_cast, a C-style cast or function-style cast\nSoundInstance.cpp(1007) : error C2065: 'SOUNDINSTANCEFLAG_PAUSED' : undeclared identifier\nSoundInstance.cpp(1056) : warning C4244: 'argument' : conversion from 'long' to 'unsigned char', possible loss of data\n\n",
+       "build_rc": null
+      }
+     ]
+    },
+    {
+     "ref": "recon/results/20261007T223411420563Z-region-lead-3-5772dbcd3ba2.json",
+     "families": [
+      "LT1-SoundInstance-typed-stream-ABI-correction"
+     ],
+     "summaries": [
+      {
+       "stage": "whole-module/regression-checked",
+       "error": null,
+       "build_rc": null
+      }
+     ]
+    },
+    {
+     "ref": "recon/results/20261007T223734172988Z-region-lead-3-760a59678b21.json",
+     "families": [
+      "LT1-Miles-import-generation-view"
+     ],
+     "summaries": [
+      {
+       "stage": "whole-module/regression-checked",
+       "error": null,
+       "build_rc": null
+      }
+     ]
+    }
+   ],
+   "first_compile_native_strict": {
+    "Client.exe": {
+     "mapped_functions": 18,
+     "native_bytes": 1314
+    }
+   }
+  },
+  {
+   "unit": "SoundBuffer",
+   "canonical": "recon/engine/units/engine_avp2/SoundBuffer.cpp",
+   "winner": "candidates/region-lead-3/SoundBuffer-winner.cpp",
+   "sha256": "0f806f74fe00365cf1b3c88d45eb35a873c469b1f7eff3d8292b23e395822c10",
+   "first_successful_compile": "recon/results/20261007T224632577278Z-region-lead-3-443dfeb616e6.json",
+   "first_successful_counts": {
+    "Client.exe": {
+     "newly_strict": 11,
+     "unchanged_strict": 0,
+     "improved_non_strict": 0,
+     "unchanged": 5,
+     "regressed": 0,
+     "reference_failures": 0,
+     "structural_mismatches": 0
+    }
+   },
+   "gate": "recon/results/20261007T224913924491Z-worker-25f7009f8592.json",
+   "gate_result": "PROMOTED recon/engine/units/engine_avp2/SoundBuffer.cpp (recon/engine/units/engine_avp2/SoundBuffer.cpp): strict in Client.exe; peers, NOT_LINKED/IGNORED facts, vtables, reproducibility and ledger protected.",
+   "coverage": {
+    "Client.exe": {
+     "previously_unwritten_native_bytes": 3691,
+     "strict_native_bytes": 553,
+     "written_unproven_native_bytes": 3138,
+     "strict_mapped_functions": 11
+    }
+   },
+   "native_functions": {
+    "Client.exe": [
+     {
+      "function": "??0CSoundBuffer@@QAE@XZ",
+      "rva": "0x5d8d0",
+      "native_bytes": 40,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "??_GCSoundBuffer@@UAEPAXI@Z",
+      "rva": "0x5d900",
+      "native_bytes": 30,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "??1CSoundBuffer@@UAE@XZ",
+      "rva": "0x5d920",
+      "native_bytes": 11,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Term@CSoundBuffer@@UAEXXZ",
+      "rva": "0x5dbb0",
+      "native_bytes": 137,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Unload@CSoundBuffer@@UAEKXZ",
+      "rva": "0x5dc40",
+      "native_bytes": 109,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Convert16To8@CSoundBuffer@@QAEKPAE0K@Z",
+      "rva": "0x5e0e0",
+      "native_bytes": 48,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "??0CStreamingSoundBuffer@@QAE@XZ",
+      "rva": "0x5e110",
+      "native_bytes": 29,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "??_GCStreamingSoundBuffer@@UAEPAXI@Z",
+      "rva": "0x5e130",
+      "native_bytes": 30,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "??1CStreamingSoundBuffer@@UAE@XZ",
+      "rva": "0x5e150",
+      "native_bytes": 23,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Term@CStreamingSoundBuffer@@UAEXXZ",
+      "rva": "0x5e450",
+      "native_bytes": 58,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Unload@CStreamingSoundBuffer@@UAEKXZ",
+      "rva": "0x5e490",
+      "native_bytes": 38,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?Init@CSoundBuffer@@UAEKAAUFileIdentifier_t@@K@Z",
+      "rva": "0x5d930",
+      "native_bytes": 640,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?Reload@CSoundBuffer@@UAEKXZ",
+      "rva": "0x5dcb0",
+      "native_bytes": 612,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?soundbuffer_GetWaveInfo@@YAHPAVDStream@@PAXPAK2@Z",
+      "rva": "0x5df20",
+      "native_bytes": 446,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?Init@CStreamingSoundBuffer@@UAEKAAUFileIdentifier_t@@K@Z",
+      "rva": "0x5e170",
+      "native_bytes": 728,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?Reload@CStreamingSoundBuffer@@UAEKXZ",
+      "rva": "0x5e4c0",
+      "native_bytes": 712,
+      "status": "UNPROVEN"
+     }
+    ]
+   },
+   "residual_groups": {
+    "145b1d347090d739": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundBuffer.obj!?Init@CSoundBuffer@@UAEKAAUFileIdentifier_t@@K@Z"
+     ],
+     "object": "SoundBuffer.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 236,
+      "first_difference": 68,
+      "first_island_pattern": [
+       [
+        "jne J",
+        "cmp dword ptr [A], 2",
+        "jl J",
+        "mov R, dword ptr [R + 4]",
+        "mov R, dword ptr [R + 0x1c]"
+       ],
+       [
+        "jne J",
+        "cmp dword ptr [0], 2",
+        "jl J",
+        "mov R, dword ptr [R + 4]",
+        "mov R, dword ptr [R + 0x1c]"
+       ]
+      ],
+      "islands": 25,
+      "shape_hash": "96501a62de66fac3201d",
+      "size_delta": 16
+     }
+    },
+    "1daadb387554df96": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundBuffer.obj!?Init@CStreamingSoundBuffer@@UAEKAAUFileIdentifier_t@@K@Z"
+     ],
+     "object": "SoundBuffer.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 578,
+      "first_difference": 15,
+      "first_island_pattern": [
+       [
+        "mov R, dword ptr [R]",
+        "call dword ptr [R + 8]",
+        "mov R, dword ptr [R + 0x1c]",
+        "mov R, dword ptr [R + 0x20]",
+        "mov dword ptr [R + 4], R"
+       ],
+       [
+        "mov R, dword ptr [R]",
+        "call dword ptr [R + 8]",
+        "mov R, dword ptr [R + 0x20]",
+        "mov R, dword ptr [R + 0x1c]",
+        "mov R, 2"
+       ]
+      ],
+      "islands": 38,
+      "shape_hash": "a10e3ee27b2fe259b012",
+      "size_delta": -56
+     }
+    },
+    "703abb74f06bf140": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundBuffer.obj!?soundbuffer_GetWaveInfo@@YAHPAVDStream@@PAXPAK2@Z"
+     ],
+     "object": "SoundBuffer.obj",
+     "residual": {
+      "class": "unknown",
+      "classification": "heuristic",
+      "differing_bytes": 139,
+      "first_difference": 2,
+      "first_island_pattern": [
+       [
+        "sub R, 0x1c",
+        "push R",
+        "push R"
+       ],
+       [
+        "sub R, 0x20",
+        "push R",
+        "push R"
+       ]
+      ],
+      "islands": 48,
+      "shape_hash": "786b982f21ad29abbca5",
+      "size_delta": -14
+     }
+    },
+    "9aadb06bf8ce4a33": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundBuffer.obj!?Reload@CStreamingSoundBuffer@@UAEKXZ"
+     ],
+     "object": "SoundBuffer.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 544,
+      "first_difference": 2,
+      "first_island_pattern": [
+       [
+        "sub R, 0x10",
+        "push R",
+        "push R"
+       ],
+       [
+        "sub R, 8",
+        "push R",
+        "push R"
+       ]
+      ],
+      "islands": 46,
+      "shape_hash": "f6269ea0316bcf9bd5c8",
+      "size_delta": -24
+     }
+    },
+    "e1a6f668a8c676d5": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "SoundBuffer.obj!?Reload@CSoundBuffer@@UAEKXZ"
+     ],
+     "object": "SoundBuffer.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 337,
+      "first_difference": 2,
+      "first_island_pattern": [
+       [
+        "sub R, 0xc",
+        "push R",
+        "push R"
+       ],
+       [
+        "sub R, 0x10",
+        "push R",
+        "push R"
+       ]
+      ],
+      "islands": 35,
+      "shape_hash": "5c8accda9b4713a57780",
+      "size_delta": 28
+     }
+    }
+   },
+   "tested_searches": [
+    {
+     "ref": "recon/results/20261007T224538799874Z-region-lead-3-8ffaaa63c545.json",
+     "families": [],
+     "summaries": [
+      {
+       "stage": null,
+       "error": "Build diagnostics:\nCOMPILE FAILED recon/engine/units/engine_avp2/SoundBuffer.cpp\nSoundBuffer.cpp(445) : error C2065: 'LTNULL' : undeclared identifier\nSoundBuffer.cpp(445) : error C2440: '=' : cannot convert from 'int' to 'class DStream *'\nSoundBuffer.cpp(553) : error C2440: '=' : cannot convert from 'int' to 'void *'\nSoundBuffer.cpp(554) : error C2440: '=' : cannot convert from 'int' to 'struct FileIdentifier_t *'\nSoundBuffer.cpp(559) : error C2440: '=' : cannot convert from 'int' to 'class DStream *'\nSoundBuffer.cpp(570) : error C2440: '=' : cannot convert from 'int' to 'class DStream *'\nBuild log tail:\nint' to 'struct FileIdentifier_t *'\n                                    Conversion from integral type to pointer type requires reinterpret_cast, C-style cast or function-style cast\nSoundBuffer.cpp(559) : error C2440: '=' : cannot convert from 'int' to 'class DStream *'\n                                    Conversion from integral type to pointer type requires reinterpret_cast, C-style cast or function-style cast\nSoundBuffer.cpp(570) : error C2440: '=' : cannot convert from 'int' to 'class DStream *'\n                                    Conversion from integral type to pointer type requires reinterpret_cast, C-style cast or function-style cast\n\n",
+       "build_rc": null
+      }
+     ]
+    },
+    {
+     "ref": "recon/results/20261007T224632577278Z-region-lead-3-443dfeb616e6.json",
+     "families": [
+      "LT1-SoundBuffer-null-constant-integration"
+     ],
+     "summaries": [
+      {
+       "stage": "whole-module/regression-checked",
+       "error": null,
+       "build_rc": null
+      }
+     ]
+    }
+   ],
+   "first_compile_native_strict": {
+    "Client.exe": {
+     "mapped_functions": 11,
+     "native_bytes": 553
+    }
+   }
+  },
+  {
+   "unit": "MemoryWatch",
+   "canonical": "recon/engine/units/engine_avp2/memorywatch.cpp",
+   "winner": "candidates/region-lead-3/memorywatch.cpp",
+   "sha256": "84b51adaa6d60a7e90bc7709b884672a816b7a0bc39269f7c41dd17412639479",
+   "first_successful_compile": "recon/results/20261007T225927224073Z-region-lead-3-e2901fb7c774.json",
+   "first_successful_counts": {
+    "Client.exe": {
+     "newly_strict": 3,
+     "unchanged_strict": 0,
+     "improved_non_strict": 0,
+     "unchanged": 0,
+     "regressed": 0,
+     "reference_failures": 0,
+     "structural_mismatches": 0
+    }
+   },
+   "gate": "recon/results/20261007T230143832985Z-worker-3744349f7cc1.json",
+   "gate_result": "PROMOTED recon/engine/units/engine_avp2/memorywatch.cpp (recon/engine/units/engine_avp2/memorywatch.cpp): strict in Client.exe; peers, NOT_LINKED/IGNORED facts, vtables, reproducibility and ledger protected.",
+   "coverage": {
+    "Client.exe": {
+     "previously_unwritten_native_bytes": 425,
+     "strict_native_bytes": 425,
+     "written_unproven_native_bytes": 0,
+     "strict_mapped_functions": 3
+    }
+   },
+   "native_functions": {
+    "Client.exe": [
+     {
+      "function": "?mw_ResetWatches@@YAXXZ",
+      "rva": 220848,
+      "native_bytes": 11,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?mw_BytesToK@@YAKK@Z",
+      "rva": 220864,
+      "native_bytes": 13,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?mw_ShowMemoryWatches@@YAXXZ",
+      "rva": 220880,
+      "native_bytes": 401,
+      "status": "EXACT_MATCH"
+     }
+    ]
+   },
+   "residual_groups": {},
+   "tested_searches": [
+    {
+     "ref": "recon/results/20261007T225927224073Z-region-lead-3-e2901fb7c774.json",
+     "families": [
+      "Complete-LT1-memory-scene-watch-unit-first-region-compile"
+     ],
+     "summaries": [
+      {
+       "stage": "whole-module/regression-checked",
+       "error": null,
+       "build_rc": null
+      }
+     ]
+    }
+   ],
+   "first_compile_native_strict": {
+    "Client.exe": {
+     "mapped_functions": 3,
+     "native_bytes": 425
+    }
+   }
+  },
+  {
+   "unit": "Prediction",
+   "canonical": "recon/engine/units/engine_avp2/predict.cpp",
+   "winner": "candidates/region-lead-3/predict.cpp",
+   "sha256": "6139cf491c9569305bc0bc5a1ff7a79f9c5118a8bc2f74c7b7ec87a7d5dcac76",
+   "first_successful_compile": "recon/results/20261007T230344006659Z-region-lead-3-b0679f63676c.json",
+   "first_successful_counts": {
+    "Client.exe": {
+     "newly_strict": 1,
+     "unchanged_strict": 0,
+     "improved_non_strict": 0,
+     "unchanged": 3,
+     "regressed": 0,
+     "reference_failures": 0,
+     "structural_mismatches": 0
+    }
+   },
+   "gate": "recon/results/20261007T230617251427Z-worker-f08d28561b9b.json",
+   "gate_result": "PROMOTED recon/engine/units/engine_avp2/predict.cpp (recon/engine/units/engine_avp2/predict.cpp): strict in Client.exe; peers, NOT_LINKED/IGNORED facts, vtables, reproducibility and ledger protected.",
+   "coverage": {
+    "Client.exe": {
+     "previously_unwritten_native_bytes": 1693,
+     "strict_native_bytes": 43,
+     "written_unproven_native_bytes": 1650,
+     "strict_mapped_functions": 1
+    }
+   },
+   "native_functions": {
+    "Client.exe": [
+     {
+      "function": "?pd_InitialServerUpdate@@YAXPAVCClientShell@@M@Z",
+      "rva": 277792,
+      "native_bytes": 43,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?pd_OnObjectMove@@YAXPAVCClientShell@@PAVDObject@@PAV?$_CVector@M@@HH@Z",
+      "rva": 277840,
+      "native_bytes": 374,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?pd_OnObjectRotate@@YAXPAVCClientShell@@PAVDObject@@PAUDRotation_t@@HH@Z",
+      "rva": 278224,
+      "native_bytes": 366,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?pd_Update@@YAXPAVCClientShell@@@Z",
+      "rva": 278592,
+      "native_bytes": 910,
+      "status": "UNPROVEN"
+     }
+    ]
+   },
+   "residual_groups": {
+    "5795a2f0d7ea7bb3": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "predict.obj!?pd_OnObjectMove@@YAXPAVCClientShell@@PAVDObject@@PAV?$_CVector@M@@HH@Z",
+      "predict.obj!?pd_OnObjectRotate@@YAXPAVCClientShell@@PAVDObject@@PAUDRotation_t@@HH@Z"
+     ],
+     "object": "predict.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 263,
+      "first_difference": 31,
+      "first_island_pattern": [
+       [
+        "mov R, dword ptr [A]",
+        "test R, R",
+        "je J",
+        "mov R, dword ptr [R + 0x20]",
+        "test R, R"
+       ],
+       [
+        "mov R, dword ptr [0]",
+        "test R, R",
+        "mov R, dword ptr [R + 0x20]",
+        "je J",
+        "test R, R"
+       ]
+      ],
+      "islands": 16,
+      "shape_hash": "0f1a13d0a59d33bcff64",
+      "size_delta": 10
+     }
+    },
+    "c7991f5618b9a699": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "predict.obj!?pd_Update@@YAXPAVCClientShell@@@Z"
+     ],
+     "object": "predict.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 667,
+      "first_difference": 1,
+      "first_island_pattern": [
+       [
+        "mov R, dword ptr [R + 4]",
+        "mov R, dword ptr [A]",
+        "sub R, 0x44"
+       ],
+       [
+        "mov R, dword ptr [0]",
+        "sub R, 0x44",
+        "test R, R"
+       ]
+      ],
+      "islands": 46,
+      "shape_hash": "86d4d593ebd3a8632bff",
+      "size_delta": -14
+     }
+    }
+   },
+   "tested_searches": [
+    {
+     "ref": "recon/results/20261007T225600237118Z-region-lead-3-ac12555910d5.json",
+     "families": [],
+     "summaries": [
+      {
+       "stage": null,
+       "error": "Build diagnostics:\nCOMPILE FAILED recon/engine/units/engine_avp2/predict.cpp\npredict.cpp(7) : fatal error C1083: Cannot open include file: 'quat_lt1.h': No such file or directory\nBuild log tail:\nCOMPILE FAILED recon/engine/units/engine_avp2/predict.cpp\npredict.cpp\npredict.cpp(7) : fatal error C1083: Cannot open include file: 'quat_lt1.h': No such file or directory\n\n",
+       "build_rc": null
+      }
+     ]
+    },
+    {
+     "ref": "recon/results/20261007T230344006659Z-region-lead-3-b0679f63676c.json",
+     "families": [
+      "LT1-prediction-inline-quaternion-header-integration"
+     ],
+     "summaries": [
+      {
+       "stage": "whole-module/regression-checked",
+       "error": null,
+       "build_rc": null
+      }
+     ]
+    }
+   ],
+   "first_compile_native_strict": {
+    "Client.exe": {
+     "mapped_functions": 1,
+     "native_bytes": 43
+    }
+   }
+  },
+  {
+   "unit": "AnimationTracker",
+   "canonical": "recon/engine/DE/Shared/animtracker.cpp",
+   "winner": "candidates/region-lead-3/animtracker.cpp",
+   "sha256": "d6d7a7382af9dfd4e195043f384686d771c6eaa0cf0cf78ed985852a87809e86",
+   "first_successful_compile": "recon/results/20261007T230925693066Z-region-lead-3-7bd67cced4a5.json",
+   "first_successful_counts": {
+    "Server.dll": {
+     "newly_strict": 4,
+     "unchanged_strict": 0,
+     "improved_non_strict": 0,
+     "unchanged": 5,
+     "regressed": 0,
+     "reference_failures": 0,
+     "structural_mismatches": 0
+    },
+    "Client.exe": {
+     "newly_strict": 4,
+     "unchanged_strict": 0,
+     "improved_non_strict": 0,
+     "unchanged": 5,
+     "regressed": 0,
+     "reference_failures": 0,
+     "structural_mismatches": 0
+    }
+   },
+   "gate": "recon/results/20261007T231210049506Z-worker-a66c43ed486d.json",
+   "gate_result": "PROMOTED recon/engine/DE/Shared/animtracker.cpp (recon/engine/DE/Shared/animtracker.cpp): strict in Server.dll, Client.exe; peers, NOT_LINKED/IGNORED facts, vtables, reproducibility and ledger protected.",
+   "coverage": {
+    "Client.exe": {
+     "previously_unwritten_native_bytes": 1062,
+     "strict_native_bytes": 249,
+     "written_unproven_native_bytes": 813,
+     "strict_mapped_functions": 4
+    },
+    "Server.dll": {
+     "previously_unwritten_native_bytes": 876,
+     "strict_native_bytes": 217,
+     "written_unproven_native_bytes": 659,
+     "strict_mapped_functions": 4
+    }
+   },
+   "native_functions": {
+    "Client.exe": [
+     {
+      "function": "?trk_Init@@YAXPAUAnimTracker_t@@PAUModel_t@@K@Z",
+      "rva": "0x1000",
+      "native_bytes": 95,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?trk_Update@@YAXPAUAnimTracker_t@@K@Z",
+      "rva": "0x1060",
+      "native_bytes": 27,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?trk_IsStopped@@YADPAUAnimTracker_t@@@Z",
+      "rva": "0x1080",
+      "native_bytes": 50,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?trk_NextPositionFrame@@YAPAUAnimKeyFrame_t@@PAUAnimTracker_t@@KAAK@Z",
+      "rva": "0x1410",
+      "native_bytes": 77,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?trk_SetCurTime@@YAXPAUAnimTracker_t@@KD@Z",
+      "rva": "0x10c0",
+      "native_bytes": 75,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?trk_SetCurAnim@@YADPAUAnimTracker_t@@KD@Z",
+      "rva": "0x1110",
+      "native_bytes": 155,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?trk_Reset@@YAXPAUAnimTracker_t@@@Z",
+      "rva": "0x11b0",
+      "native_bytes": 44,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?trk_ScanToKeyFrame@@YAXPAUAnimTracker_t@@KD@Z",
+      "rva": "0x11e0",
+      "native_bytes": 409,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?trk_ProcessKey@@YAXPAUAnimTracker_t@@PAUAnimKeyFrame_t@@K@Z",
+      "rva": "0x1380",
+      "native_bytes": 130,
+      "status": "UNPROVEN"
+     }
+    ],
+    "Server.dll": [
+     {
+      "function": "?trk_Init@@YAXPAUAnimTracker_t@@PAUModel_t@@K@Z",
+      "rva": "0x1000",
+      "native_bytes": 85,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?trk_Update@@YAXPAUAnimTracker_t@@K@Z",
+      "rva": "0x1055",
+      "native_bytes": 26,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?trk_IsStopped@@YADPAUAnimTracker_t@@@Z",
+      "rva": "0x106f",
+      "native_bytes": 42,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?trk_NextPositionFrame@@YAPAUAnimKeyFrame_t@@PAUAnimTracker_t@@KAAK@Z",
+      "rva": "0x132c",
+      "native_bytes": 64,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?trk_SetCurTime@@YAXPAUAnimTracker_t@@KD@Z",
+      "rva": "0x1099",
+      "native_bytes": 72,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?trk_SetCurAnim@@YADPAUAnimTracker_t@@KD@Z",
+      "rva": "0x10e1",
+      "native_bytes": 124,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?trk_Reset@@YAXPAUAnimTracker_t@@@Z",
+      "rva": "0x115d",
+      "native_bytes": 46,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?trk_ScanToKeyFrame@@YAXPAUAnimTracker_t@@KD@Z",
+      "rva": "0x118b",
+      "native_bytes": 295,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?trk_ProcessKey@@YAXPAUAnimTracker_t@@PAUAnimKeyFrame_t@@K@Z",
+      "rva": "0x12b2",
+      "native_bytes": 122,
+      "status": "UNPROVEN"
+     }
+    ]
+   },
+   "residual_groups": {
+    "05588bd9870e4747": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "animtracker.obj!?trk_SetCurAnim@@YADPAUAnimTracker_t@@KD@Z"
+     ],
+     "object": "animtracker.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 135,
+      "first_difference": 4,
+      "first_island_pattern": [
+       [
+        "mov R, dword ptr [R + 4]",
+        "push R",
+        "mov R, dword ptr [R + 0xc]",
+        "mov R, dword ptr [R + 0x14]"
+       ],
+       [
+        "mov R, dword ptr [R + 4]",
+        "mov R, dword ptr [R + 8]",
+        "push R",
+        "mov R, dword ptr [R + 0x14]"
+       ]
+      ],
+      "islands": 6,
+      "shape_hash": "b4e5d2b6e179d80004b4",
+      "size_delta": -11
+     }
+    },
+    "3243da0b50ba13f1": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+     "image": "Server.dll",
+     "members": [
+      "animtracker.obj!?trk_SetCurAnim@@YADPAUAnimTracker_t@@KD@Z"
+     ],
+     "object": "animtracker.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 122,
+      "first_difference": 0,
+      "first_island_pattern": [
+       [
+        "push R",
+        "mov R, R",
+        "push R"
+       ],
+       [
+        "mov R, dword ptr [R + 4]",
+        "mov R, dword ptr [R + 8]",
+        "mov R, dword ptr [R + 0x14]"
+       ]
+      ],
+      "islands": 4,
+      "shape_hash": "5db1cae8223e3ca8508d",
+      "size_delta": 1
+     }
+    },
+    "397e94cced33457a": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+     "image": "Server.dll",
+     "members": [
+      "animtracker.obj!?trk_Reset@@YAXPAUAnimTracker_t@@@Z"
+     ],
+     "object": "animtracker.obj",
+     "residual": {
+      "class": "scheduling",
+      "classification": "heuristic",
+      "differing_bytes": 6,
+      "first_difference": 19,
+      "first_island_pattern": [
+       [
+        "mov dword ptr [R + 0x20], R",
+        "mov dword ptr [R + 0x18], R",
+        "mov R, dword ptr [R + 0x34]",
+        "mov dword ptr [R + 0x3c], R",
+        "fldz "
+       ],
+       [
+        "mov dword ptr [R + 0x20], R",
+        "mov dword ptr [R + 0x18], R",
+        "mov dword ptr [R + 0x3c], R",
+        "mov R, dword ptr [R + 0x34]",
+        "fldz "
+       ]
+      ],
+      "islands": 1,
+      "shape_hash": "b0bb1ec0d11fcd1e3d6c",
+      "size_delta": 0
+     }
+    },
+    "3f3bf6d18fc6c4d8": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "animtracker.obj!?trk_ProcessKey@@YAXPAUAnimTracker_t@@PAUAnimKeyFrame_t@@K@Z"
+     ],
+     "object": "animtracker.obj",
+     "residual": {
+      "class": "scheduling",
+      "classification": "heuristic",
+      "differing_bytes": 4,
+      "first_difference": 114,
+      "first_island_pattern": [
+       [
+        "pop R",
+        "ret ",
+        "mov dword ptr [R + 0x34], R",
+        "mov dword ptr [R + 0x24], R",
+        "pop R"
+       ],
+       [
+        "pop R",
+        "ret ",
+        "mov dword ptr [R + 0x24], R",
+        "mov dword ptr [R + 0x34], R",
+        "pop R"
+       ]
+      ],
+      "islands": 4,
+      "shape_hash": "06605bc7e18afa894f23",
+      "size_delta": 14
+     }
+    },
+    "7a220f6dbda76882": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+     "image": "Server.dll",
+     "members": [
+      "animtracker.obj!?trk_ScanToKeyFrame@@YAXPAUAnimTracker_t@@KD@Z"
+     ],
+     "object": "animtracker.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 297,
+      "first_difference": 3,
+      "first_island_pattern": [
+       [
+        "push R",
+        "mov R, R",
+        "push R",
+        "push R",
+        "mov R, dword ptr [R + 8]"
+       ],
+       [
+        "push R",
+        "mov R, R",
+        "push R",
+        "push R",
+        "push R"
+       ]
+      ],
+      "islands": 10,
+      "shape_hash": "649f659e228a1f699a32",
+      "size_delta": 31
+     }
+    },
+    "7a2bb958acac4291": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "animtracker.obj!?trk_ScanToKeyFrame@@YAXPAUAnimTracker_t@@KD@Z"
+     ],
+     "object": "animtracker.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 380,
+      "first_difference": 3,
+      "first_island_pattern": [
+       [
+        "sub R, 8",
+        "push R",
+        "push R",
+        "push R"
+       ],
+       [
+        "sub R, 8",
+        "mov R, dword ptr [R + 0x10]",
+        "push R",
+        "push R"
+       ]
+      ],
+      "islands": 12,
+      "shape_hash": "2c9e46b489c9a13bda95",
+      "size_delta": 7
+     }
+    },
+    "7af8679b497619aa": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+     "image": "Server.dll",
+     "members": [
+      "animtracker.obj!?trk_ProcessKey@@YAXPAUAnimTracker_t@@PAUAnimKeyFrame_t@@K@Z"
+     ],
+     "object": "animtracker.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 23,
+      "first_difference": 23,
+      "first_island_pattern": [
+       [
+        "mov R, dword ptr [R + 8]",
+        "test byte ptr [R + 0x1c], 4",
+        "je J",
+        "mov R, dword ptr [R + 0x24]",
+        "test R, R"
+       ],
+       [
+        "mov R, dword ptr [R + 8]",
+        "test byte ptr [R + 0x1c], 4",
+        "je J",
+        "mov R, dword ptr [R + 0x24]",
+        "test R, R"
+       ]
+      ],
+      "islands": 9,
+      "shape_hash": "097b339c584f61e12e0d",
+      "size_delta": -3
+     }
+    },
+    "b19a54e988a71fed": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+     "image": "Server.dll",
+     "members": [
+      "animtracker.obj!?trk_SetCurTime@@YAXPAUAnimTracker_t@@KD@Z"
+     ],
+     "object": "animtracker.obj",
+     "residual": {
+      "class": "scheduling",
+      "classification": "heuristic",
+      "differing_bytes": 21,
+      "first_difference": 21,
+      "first_island_pattern": [
+       [
+        "mov dword ptr [R + 0x38], R",
+        "mov dword ptr [R + 0x28], R",
+        "mov R, dword ptr [R + 0x34]",
+        "mov dword ptr [R + 0x18], R",
+        "mov dword ptr [R + 0x34], R"
+       ],
+       [
+        "mov dword ptr [R + 0x38], R",
+        "mov dword ptr [R + 0x28], R",
+        "mov dword ptr [R + 0x18], R",
+        "mov R, dword ptr [R + 0x34]",
+        "mov dword ptr [R + 0x3c], R"
+       ]
+      ],
+      "islands": 7,
+      "shape_hash": "979700af378313d43a8d",
+      "size_delta": 0
+     }
+    },
+    "c91c95dcfd14966c": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "animtracker.obj!?trk_SetCurTime@@YAXPAUAnimTracker_t@@KD@Z"
+     ],
+     "object": "animtracker.obj",
+     "residual": {
+      "class": "scheduling",
+      "classification": "heuristic",
+      "differing_bytes": 25,
+      "first_difference": 23,
+      "first_island_pattern": [
+       [
+        "mov dword ptr [R + 0x38], R",
+        "mov dword ptr [R + 0x28], R",
+        "mov R, dword ptr [R + 0x34]",
+        "mov dword ptr [R + 0x18], R",
+        "mov dword ptr [R + 0x34], R"
+       ],
+       [
+        "mov dword ptr [R + 0x38], R",
+        "mov dword ptr [R + 0x28], R",
+        "mov dword ptr [R + 0x18], R",
+        "mov R, dword ptr [R + 0x34]",
+        "mov dword ptr [R + 0x3c], R"
+       ]
+      ],
+      "islands": 7,
+      "shape_hash": "979700af378313d43a8d",
+      "size_delta": 5
+     }
+    },
+    "cc53ed2bb607780f": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "animtracker.obj!?trk_Reset@@YAXPAUAnimTracker_t@@@Z"
+     ],
+     "object": "animtracker.obj",
+     "residual": {
+      "class": "scheduling",
+      "classification": "heuristic",
+      "differing_bytes": 6,
+      "first_difference": 19,
+      "first_island_pattern": [
+       [
+        "mov dword ptr [R + 0x20], R",
+        "mov dword ptr [R + 0x18], R",
+        "mov R, dword ptr [R + 0x34]",
+        "mov dword ptr [R + 0x3c], R",
+        "mov dword ptr [R + 0x34], R"
+       ],
+       [
+        "mov dword ptr [R + 0x20], R",
+        "mov dword ptr [R + 0x18], R",
+        "mov dword ptr [R + 0x3c], R",
+        "mov R, dword ptr [R + 0x34]",
+        "mov dword ptr [R + 0x34], R"
+       ]
+      ],
+      "islands": 1,
+      "shape_hash": "aa0762b92a61c445c57d",
+      "size_delta": 4
+     }
+    }
+   },
+   "tested_searches": [
+    {
+     "ref": "recon/results/20261007T230925693066Z-region-lead-3-7bd67cced4a5.json",
+     "families": [
+      "Complete-LT1-dual-oracle-tracker-first-region-compile"
+     ],
+     "summaries": [
+      {
+       "stage": "whole-module/regression-checked",
+       "error": null,
+       "build_rc": null
+      }
+     ]
+    }
+   ],
+   "first_compile_native_strict": {
+    "Client.exe": {
+     "mapped_functions": 4,
+     "native_bytes": 249
+    },
+    "Server.dll": {
+     "mapped_functions": 4,
+     "native_bytes": 217
+    }
+   }
+  },
+  {
+   "unit": "ModelCommands",
+   "canonical": "recon/engine/DE/Shared/model_construct.cpp",
+   "winner": "candidates/region-lead-3/model-command-lf.cpp",
+   "sha256": "572c9b63ee05dd250481e2f12f025cf66c87eebe0de0f3af7780a437e4004fee",
+   "first_successful_compile": "recon/results/20261007T230925259367Z-region-lead-3-d647b8b6da06.json",
+   "first_successful_counts": {
+    "Server.dll": {
+     "newly_strict": 1,
+     "unchanged_strict": 10,
+     "improved_non_strict": 0,
+     "unchanged": 5,
+     "regressed": 0,
+     "reference_failures": 0,
+     "structural_mismatches": 3
+    },
+    "Client.exe": {
+     "newly_strict": 2,
+     "unchanged_strict": 10,
+     "improved_non_strict": 0,
+     "unchanged": 4,
+     "regressed": 0,
+     "reference_failures": 0,
+     "structural_mismatches": 2
+    }
+   },
+   "gate": "D:\\Prog\\blood2_recon\\recon\\results\\20261007T232106932813Z-worker-86af5d8782b7.json",
+   "gate_result": "PROMOTED recon/engine/DE/Shared/model_construct.cpp (recon/engine/DE/Shared/model_construct.cpp): strict in ; peers, NOT_LINKED/IGNORED facts, vtables, reproducibility and ledger protected.",
+   "coverage": {
+    "Client.exe": {
+     "previously_unwritten_native_bytes": 692,
+     "strict_native_bytes": 419,
+     "written_unproven_native_bytes": 273,
+     "strict_mapped_functions": 2
+    },
+    "Server.dll": {
+     "previously_unwritten_native_bytes": 517,
+     "strict_native_bytes": 71,
+     "written_unproven_native_bytes": 446,
+     "strict_mapped_functions": 1
+    }
+   },
+   "native_functions": {
+    "Client.exe": [
+     {
+      "function": "?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z",
+      "rva": "0x38a70",
+      "native_bytes": 88,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?model_ParseCommandString@@YAXPAUModel_t@@@Z",
+      "rva": "0x38ad0",
+      "native_bytes": 331,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z",
+      "rva": "0x38950",
+      "native_bytes": 172,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?model_FindAnimationRecord@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z",
+      "rva": "0x38a00",
+      "native_bytes": 101,
+      "status": "UNPROVEN"
+     }
+    ],
+    "Server.dll": [
+     {
+      "function": "?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z",
+      "rva": "0x1521a",
+      "native_bytes": 71,
+      "status": "EXACT_MATCH"
+     },
+     {
+      "function": "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z",
+      "rva": "0x1516e",
+      "native_bytes": 98,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?model_FindAnimationRecord@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z",
+      "rva": "0x151d0",
+      "native_bytes": 74,
+      "status": "UNPROVEN"
+     },
+     {
+      "function": "?model_ParseCommandString@@YAXPAUModel_t@@@Z",
+      "rva": "0x15261",
+      "native_bytes": 274,
+      "status": "UNPROVEN"
+     }
+    ]
+   },
+   "residual_groups": {
+    "157611bcd5753813": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+     "image": "Server.dll",
+     "members": [
+      "model_construct.obj!?model_CountFlaggedNodes@@YAKPAUModelFlaggedNodeView@@K@Z"
+     ],
+     "object": "model_construct.obj",
+     "residual": {
+      "class": "structural source",
+      "classification": "heuristic",
+      "differing_bytes": 61,
+      "first_difference": 3,
+      "first_island_pattern": [
+       [
+        "push R",
+        "mov R, R",
+        "push R",
+        "push R",
+        "xor R, R"
+       ],
+       [
+        "push R",
+        "mov R, R",
+        "push R",
+        "xor R, R",
+        "cmp dword ptr [R + 0xc], R"
+       ]
+      ],
+      "islands": 6,
+      "shape_hash": "dd1e74a9157c6aea322c",
+      "size_delta": -1
+     }
+    },
+    "1d8dfafd632eb6b3": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+     "image": "Server.dll",
+     "members": [
+      "model_construct.obj!?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z"
+     ],
+     "object": "model_construct.obj",
+     "residual": {
+      "class": "unknown",
+      "classification": "heuristic",
+      "differing_bytes": 39,
+      "first_difference": 43,
+      "first_island_pattern": [
+       [
+        "jmp J",
+        "lea R, [R + 4]",
+        "jmp J",
+        "call F",
+        "inc R"
+       ],
+       [
+        "jmp J",
+        "lea R, [R + 4]",
+        "jmp J",
+        "call F",
+        "mov R, R"
+       ]
+      ],
+      "islands": 6,
+      "shape_hash": "7eea7f27c8ac647f6f98",
+      "size_delta": 1
+     }
+    },
+    "1d950cb3e5e909d4": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+     "image": "Server.dll",
+     "members": [
+      "model_construct.obj!?model_FindAnimationRecord@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z"
+     ],
+     "object": "model_construct.obj",
+     "residual": {
+      "class": "structural source",
+      "classification": "heuristic",
+      "differing_bytes": 65,
+      "first_difference": 0,
+      "first_island_pattern": [
+       [
+        "push R",
+        "push R",
+        "mov R, dword ptr [R + 0xc]"
+       ],
+       [
+        "push R",
+        "mov R, R",
+        "push R"
+       ]
+      ],
+      "islands": 6,
+      "shape_hash": "efe81b0757cc3d182989",
+      "size_delta": -1
+     }
+    },
+    "4ffd589149cb39ec": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "model_construct.obj!?model_FindAnimationRecord@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z"
+     ],
+     "object": "model_construct.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 94,
+      "first_difference": 1,
+      "first_island_pattern": [
+       [
+        "push R",
+        "push R",
+        "push R",
+        "push R"
+       ],
+       [
+        "push R",
+        "mov R, dword ptr [R + 8]",
+        "push R",
+        "push R"
+       ]
+      ],
+      "islands": 3,
+      "shape_hash": "746841b2e3fc55efe0bb",
+      "size_delta": 11
+     }
+    },
+    "613ce909fc8f82e4": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+     "image": "Server.dll",
+     "members": [
+      "model_construct.obj!?model_ParseCommandString@@YAXPAUModel_t@@@Z"
+     ],
+     "object": "model_construct.obj",
+     "residual": {
+      "class": "structural source",
+      "classification": "heuristic",
+      "differing_bytes": 212,
+      "first_difference": 5,
+      "first_island_pattern": [
+       [
+        "push R",
+        "mov R, R",
+        "sub R, 0x9dc",
+        "push R",
+        "mov R, dword ptr [R + 8]"
+       ],
+       [
+        "push R",
+        "mov R, R",
+        "sub R, 0x9e0",
+        "push R",
+        "mov R, dword ptr [R + 8]"
+       ]
+      ],
+      "islands": 26,
+      "shape_hash": "b4d60d85d6cd2a797678",
+      "size_delta": 48
+     }
+    },
+    "71615b26c9833fbf": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "model_construct.obj!?model_CountFlaggedNodes@@YAKPAUModelFlaggedNodeView@@K@Z"
+     ],
+     "object": "model_construct.obj",
+     "residual": {
+      "class": "structural source",
+      "classification": "heuristic",
+      "differing_bytes": 82,
+      "first_difference": 5,
+      "first_island_pattern": [
+       [
+        "mov R, dword ptr [R + 8]",
+        "push R",
+        "mov R, dword ptr [R + 8]",
+        "push R",
+        "push R"
+       ],
+       [
+        "mov R, dword ptr [R + 8]",
+        "push R",
+        "push R",
+        "push R",
+        "mov R, dword ptr [R + 0x10]"
+       ]
+      ],
+      "islands": 5,
+      "shape_hash": "504502ddfa75717ec011",
+      "size_delta": 17
+     }
+    },
+    "a05bae65f8b43db1": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+     "image": "Server.dll",
+     "members": [
+      "model_construct.obj!?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z"
+     ],
+     "object": "model_construct.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 58,
+      "first_difference": 5,
+      "first_island_pattern": [
+       [
+        "push R",
+        "push R",
+        "mov R, dword ptr [R + 0xc]",
+        "push R",
+        "mov R, dword ptr [R + 0x10]"
+       ],
+       [
+        "push R",
+        "push R",
+        "push R",
+        "mov R, dword ptr [R + 0xc]",
+        "mov R, dword ptr [R + 0x10]"
+       ]
+      ],
+      "islands": 8,
+      "shape_hash": "0bb826780860d9addc41",
+      "size_delta": 4
+     }
+    },
+    "ab33bffc42553f53": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "model_construct.obj!?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z"
+     ],
+     "object": "model_construct.obj",
+     "residual": {
+      "class": "structural source",
+      "classification": "heuristic",
+      "differing_bytes": 83,
+      "first_difference": 71,
+      "first_island_pattern": [
+       [
+        "sbb R, -1",
+        "test R, R",
+        "je J",
+        "mov R, dword ptr [R]",
+        "test R, R"
+       ],
+       [
+        "sbb R, -1",
+        "test R, R",
+        "je J",
+        "mov R, dword ptr [R]",
+        "test R, R"
+       ]
+      ],
+      "islands": 3,
+      "shape_hash": "7f97b0cf955531400be1",
+      "size_delta": 4
+     }
+    },
+    "b20a7080aa2f88a4": {
+     "classification": "heuristic guidance",
+     "compiler_mode": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE",
+     "image": "Client.exe",
+     "members": [
+      "model_construct.obj!?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z"
+     ],
+     "object": "model_construct.obj",
+     "residual": {
+      "class": "prototype/type",
+      "classification": "heuristic",
+      "differing_bytes": 68,
+      "first_difference": 0,
+      "first_island_pattern": [
+       [
+        "push R",
+        "push R",
+        "push R"
+       ],
+       [
+        "mov R, dword ptr [R + 8]",
+        "push R",
+        "push R"
+       ]
+      ],
+      "islands": 10,
+      "shape_hash": "2c5cd49778e1baf3f825",
+      "size_delta": 7
+     }
+    }
+   },
+   "tested_searches": [
+    {
+     "ref": "recon/results/20261007T230925259367Z-region-lead-3-d647b8b6da06.json",
+     "families": [
+      "Complete-LT1-model-command-string-animation-record-closure-first-region-compile"
+     ],
+     "summaries": [
+      {
+       "stage": "whole-module/regression-checked",
+       "error": null,
+       "build_rc": null
+      }
+     ]
+    }
+   ],
+   "first_compile_native_strict": {
+    "Client.exe": {
+     "mapped_functions": 2,
+     "native_bytes": 419
+    },
+    "Server.dll": {
+     "mapped_functions": 1,
+     "native_bytes": 71
+    }
+   },
+   "production_gain_gate": "recon/results/20261007T231433875833Z-worker-04f260a75475.json"
+  }
+ ],
+ "source_native_totals": {
+  "Client.exe": {
+   "previously_unwritten_native_bytes": 16141,
+   "strict_native_bytes": 3149,
+   "written_unproven_native_bytes": 12992,
+   "strict_mapped_functions": 40
+  },
+  "Server.dll": {
+   "previously_unwritten_native_bytes": 1393,
+   "strict_native_bytes": 288,
+   "written_unproven_native_bytes": 1105,
+   "strict_mapped_functions": 5
+  }
+ },
+ "measurement_basis": "Strict image totals count emitted verification rows and padded COFF sizes. Native new-source coverage deduplicates located atlas functions per unit. SoundInstance counts only its strict20-byte bank initializer; other40 bytes of unlocated/ambiguous generated bank helpers are excluded. Private unsafe candidates do not count as production source.",
+ "search_receipts": [
+  {
+   "ref": "recon/results/20261007T215903720415Z-region-lead-3-a474842ebf9c.json",
+   "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "summaries": [
+    {
+     "stage": null,
+     "outcome": "local_build_error",
+     "error": "Build diagnostics:\nCOMPILE FAILED recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp\nclientde_impl_sys.cpp(629) : error C2065: 'BLIT_TRANSPARENT' : undeclared identifier\nBuild log tail:\nCOMPILE FAILED recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp\nclientde_impl_sys.cpp\nclientde_impl_sys.cpp(629) : error C2065: 'BLIT_TRANSPARENT' : undeclared identifier\n\n"
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T215915607872Z-region-lead-3-45e44bc6a7c3.json",
+   "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T220036332828Z-region-lead-3-fc5a2b07405f.json",
+   "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T220137382682Z-region-lead-3-4b1554a3a272.json",
+   "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "summaries": [
+    {
+     "stage": null,
+     "outcome": "local_build_error",
+     "error": "Build diagnostics:\nCOMPILE FAILED recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp\nclientde_impl_sys.cpp(926) : error C2181: illegal else without matching if\nBuild log tail:\nCOMPILE FAILED recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp\nclientde_impl_sys.cpp\nclientde_impl_sys.cpp(926) : error C2181: illegal else without matching if\n\n"
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T220150356066Z-region-lead-3-dbeb5386cf79.json",
+   "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T220223568173Z-region-lead-3-cf4d100fcb8d.json",
+   "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T220247056763Z-region-lead-3-0bd20febdf91.json",
+   "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T220342463511Z-region-lead-3-a2fca5a0ec05.json",
+   "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T220543315217Z-region-lead-3-cc9f68734e62.json",
+   "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T220603838228Z-region-lead-3-dca549c4f1f8.json",
+   "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T220650530167Z-region-lead-3-8715d2f9b08c.json",
+   "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T220714515855Z-region-lead-3-ee767fb5354a.json",
+   "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T220747560385Z-region-lead-3-960981532f34.json",
+   "scope": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T221203554968Z-region-lead-3-67a5912eb28e.json",
+   "scope": "recon/engine/DE/Shared/dtxmgr.cpp",
+   "summaries": [
+    {
+     "stage": "whole-module/regression-checked",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T222222437167Z-region-lead-3-953f08dbd866.json",
+   "scope": "recon/engine/DE/NewNet/tcpdriver.cpp",
+   "summaries": [
+    {
+     "stage": null,
+     "outcome": "local_build_error",
+     "error": "Build diagnostics:\nCOMPILE FAILED recon/engine/DE/NewNet/tcpdriver.cpp\ntcpdriver.cpp(1062) : error C2018: unknown character '0xef'\ntcpdriver.cpp(1062) : error C2018: unknown character '0xbb'\ntcpdriver.cpp(1062) : error C2018: unknown character '0xbf'\nCOMPILE FAILED recon/engine/DE/NewNet/tcpdriver.cpp\ntcpdriver.cpp(1062) : error C2018: unknown character '0xef'\ntcpdriver.cpp(1062) : error C2018: unknown character '0xbb'\ntcpdriver.cpp(1062) : error C2018: unknown character '0xbf'\nBuild log tail:\nCOMPILE FAILED recon/engine/DE/NewNet/tcpdriver.cpp\ntcpdriver.cpp\ntcpdriver.cpp(1062) : error C2018: unknown character '0xef'\ntcpdriver.cpp(1062) : error C2018: unknown character '0xbb'\ntcpdriver.cpp(1062) : error C2018: unknown character '0xbf'\n\nCOMPILE FAILED recon/engine/DE/NewNet/tcpdriver.cpp\ntcpdriver.cpp\ntcpdriver.cpp(1062) : error C2018: unknown character '0xef'\ntcpdriver.cpp(1062) : error C2018: unknown character '0xbb'\ntcpdriver.cpp(1062) : error C2018: unknown character '0xbf'\n\n"
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T222305490285Z-region-lead-3-e820c3f7acd5.json",
+   "scope": "recon/engine/DE/NewNet/tcpdriver.cpp",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T222552946783Z-region-lead-3-d01c8d2198f3.json",
+   "scope": "recon/engine/DE/NewNet/tcpdriver.cpp",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T223320016287Z-region-lead-3-42c90fa3b92f.json",
+   "scope": "recon/engine/units/engine_avp2/SoundInstance.cpp",
+   "summaries": [
+    {
+     "stage": null,
+     "outcome": "local_build_error",
+     "error": "Build diagnostics:\nCOMPILE FAILED recon/engine/units/engine_avp2/SoundInstance.cpp\nSoundInstance.cpp(836) : error C2509: 'Set3DSample' : member function not declared in 'C3DSoundInstance'\nSoundInstance.cpp(930) : error C2440: '=' : cannot convert from 'unsigned char *' to 'unsigned long'\nSoundInstance.cpp(934) : error C2440: '=' : cannot convert from 'unsigned char *' to 'unsigned long'\nSoundInstance.cpp(951) : error C2440: '=' : cannot convert from 'unsigned char *' to 'unsigned long'\nSoundInstance.cpp(1007) : error C2065: 'SOUNDINSTANCEFLAG_PAUSED' : undeclared identifier\nBuild log tail:\ndInstance.cpp(934) : error C2440: '=' : cannot convert from 'unsigned char *' to 'unsigned long'\n                                      This conversion requires a reinterpret_cast, a C-style cast or function-style cast\nSoundInstance.cpp(951) : error C2440: '=' : cannot convert from 'unsigned char *' to 'unsigned long'\n                                      This conversion requires a reinterpret_cast, a C-style cast or function-style cast\nSoundInstance.cpp(1007) : error C2065: 'SOUNDINSTANCEFLAG_PAUSED' : undeclared identifier\nSoundInstance.cpp(1056) : warning C4244: 'argument' : conversion from 'long' to 'unsigned char', possible loss of data\n\n"
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T223411420563Z-region-lead-3-5772dbcd3ba2.json",
+   "scope": "recon/engine/units/engine_avp2/SoundInstance.cpp",
+   "summaries": [
+    {
+     "stage": "whole-module/regression-checked",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T223734172988Z-region-lead-3-760a59678b21.json",
+   "scope": "recon/engine/units/engine_avp2/SoundInstance.cpp",
+   "summaries": [
+    {
+     "stage": "whole-module/regression-checked",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T224538799874Z-region-lead-3-8ffaaa63c545.json",
+   "scope": "recon/engine/units/engine_avp2/SoundBuffer.cpp",
+   "summaries": [
+    {
+     "stage": null,
+     "outcome": "local_build_error",
+     "error": "Build diagnostics:\nCOMPILE FAILED recon/engine/units/engine_avp2/SoundBuffer.cpp\nSoundBuffer.cpp(445) : error C2065: 'LTNULL' : undeclared identifier\nSoundBuffer.cpp(445) : error C2440: '=' : cannot convert from 'int' to 'class DStream *'\nSoundBuffer.cpp(553) : error C2440: '=' : cannot convert from 'int' to 'void *'\nSoundBuffer.cpp(554) : error C2440: '=' : cannot convert from 'int' to 'struct FileIdentifier_t *'\nSoundBuffer.cpp(559) : error C2440: '=' : cannot convert from 'int' to 'class DStream *'\nSoundBuffer.cpp(570) : error C2440: '=' : cannot convert from 'int' to 'class DStream *'\nBuild log tail:\nint' to 'struct FileIdentifier_t *'\n                                    Conversion from integral type to pointer type requires reinterpret_cast, C-style cast or function-style cast\nSoundBuffer.cpp(559) : error C2440: '=' : cannot convert from 'int' to 'class DStream *'\n                                    Conversion from integral type to pointer type requires reinterpret_cast, C-style cast or function-style cast\nSoundBuffer.cpp(570) : error C2440: '=' : cannot convert from 'int' to 'class DStream *'\n                                    Conversion from integral type to pointer type requires reinterpret_cast, C-style cast or function-style cast\n\n"
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T224632577278Z-region-lead-3-443dfeb616e6.json",
+   "scope": "recon/engine/units/engine_avp2/SoundBuffer.cpp",
+   "summaries": [
+    {
+     "stage": "whole-module/regression-checked",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T225600237118Z-region-lead-3-ac12555910d5.json",
+   "scope": "recon/engine/units/engine_avp2/predict.cpp",
+   "summaries": [
+    {
+     "stage": null,
+     "outcome": "local_build_error",
+     "error": "Build diagnostics:\nCOMPILE FAILED recon/engine/units/engine_avp2/predict.cpp\npredict.cpp(7) : fatal error C1083: Cannot open include file: 'quat_lt1.h': No such file or directory\nBuild log tail:\nCOMPILE FAILED recon/engine/units/engine_avp2/predict.cpp\npredict.cpp\npredict.cpp(7) : fatal error C1083: Cannot open include file: 'quat_lt1.h': No such file or directory\n\n"
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T225927224073Z-region-lead-3-e2901fb7c774.json",
+   "scope": "recon/engine/units/engine_avp2/memorywatch.cpp",
+   "summaries": [
+    {
+     "stage": "whole-module/regression-checked",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T230344006659Z-region-lead-3-b0679f63676c.json",
+   "scope": "recon/engine/units/engine_avp2/predict.cpp",
+   "summaries": [
+    {
+     "stage": "whole-module/regression-checked",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T230925259367Z-region-lead-3-d647b8b6da06.json",
+   "scope": "recon/engine/DE/Shared/model_construct.cpp",
+   "summaries": [
+    {
+     "stage": "whole-module/regression-checked",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T230925693066Z-region-lead-3-7bd67cced4a5.json",
+   "scope": "recon/engine/DE/Shared/animtracker.cpp",
+   "summaries": [
+    {
+     "stage": "whole-module/regression-checked",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  },
+  {
+   "ref": "recon/results/20261007T231713285699Z-region-lead-3-989b91ee07cd.json",
+   "scope": "region-lead-3-tracker-return-interface",
+   "summaries": [
+    {
+     "stage": "local-TU/accepted-byte-loss",
+     "outcome": null,
+     "error": null
+    }
+   ]
+  }
+ ],
+ "search_receipt_count": 28,
+ "extra_search_attempts_without_receipt": [
+  {
+   "scope": "predict.cpp",
+   "reason": "InputsChanged: manifest registration during baseline producer; no candidate build, retried with stable inputs"
+  }
+ ],
+ "gates_passed": 8,
+ "preliminary_gate_refusals": [
+  {
+   "unit": "SoundInstance",
+   "reason": "Source syntax gate refused copied Miles declspec macro before candidate build; corrected by ordinary local API generation view using existing header import macro. No verifier/tooling change."
+  }
+ ],
+ "unpublished_candidates": [
+  {
+   "unit": "ClientDE surfaces",
+   "Client_native_bytes": 8996,
+   "local_new_strict_functions": 10,
+   "local_strict_native_bytes": 2106,
+   "protected_loss": "cis_CreateColor Client:12 differing bytes first_difference3; unchanged source body affected by expanded TU float evaluation order",
+   "winner": "candidates/region-lead-3/surface-released-color.cpp",
+   "handoff": "recon/results/20261007T221723366656Z-region-lead-3-7fde4b329174.json",
+   "gate": "Not invoked: protected strict loss known; no accepted gains",
+   "immutable_source_patches": [
+    "recon/experiments/patches/4c07ebc54df1a24750fd0b12c1dc5ad906e41e71e63df7b3197d15461503d950.json"
+   ]
+  },
+  {
+   "unit": "TCPDriver",
+   "Client_native_bytes": 6952,
+   "Server_native_bytes": 5269,
+   "first_pass_local_new_strict": {
+    "Client.exe": 19,
+    "Server.dll": 22
+   },
+   "source_order_trial_local_new_strict": {
+    "Client.exe": 20,
+    "Server.dll": 21
+   },
+   "protected_loss": "udp_BuildSockaddrFromString Client first_difference7/227different/288candidatevs282native; Server first_difference10/186different/266candidatevs264native",
+   "winner": "candidates/region-lead-3/tcp-native-order.cpp",
+   "handoff": "recon/results/20261007T223044302286Z-region-lead-3-dbca138992c6.json",
+   "gate": "Not invoked: protected strict loss known; no accepted gains",
+   "immutable_source_patches": [
+    "recon/experiments/patches/4b4875b189b14cdf8dc80773b34452de604bbe70beec19668f03ccd1bbae3889.json"
+   ]
+  }
+ ],
+ "ownership_diagnoses": [
+  "MoveObject six advertised unwritten Client bodies already exist in ordinary canonical source; five are Server strict. Client location/context deficit, no new source credit.",
+  "Input region has existing72KBcanonicalinput.cpp; avoid assuming frontier implies allmissing.",
+  "de_objects already has prior complete private matrix-dependent candidate blocked by protected quat literal binding; untouched.",
+  "Connected missing model loader closure8154B needs ownership and unifiedLT1Model/geometry/node layout, v6ABC rather thanAVP2v9..12. Command/helper subset was independently recovered."
+ ],
+ "friction": [
+  "rg unavailable; used Python/PowerShell",
+  "TUshortstemwithoutcpp is not accepted by context; used canonicalpaths",
+  "privateUTF8BOM fragment caused TCPcompilefailure; corrected",
+  "fragment integration failed initial SoundInstance compile (pointer/owner/flag view); corrected fromnative",
+  "SoundBuffer LTNULL later seed symbol absent inLT1; changed ordinarynull literal",
+  "Prediction inheritedinclude paths lackedquat_lt1.h; addedgenuinecanonicalinclude directory",
+  "Prediction baselineproducer rejected concurrent manifestchange; serializedregistration/publication",
+  "Shipping oracles neverexecuted; no tooling/verifier/sharedheaders changed; no gitcommits/history changes",
+  "Existing Model source LF line endings changed to CRLF during private assembly. Corrected through an additional unchanged neutral promotion gate; original body diff is now empty.",
+  "context claim rejects --lane; supplied lane through ordinary --meta."
+ ],
+ "next_steps": [
+  "Coordinator review andcommit published source/metadata/state/immutable receipts.",
+  "Source-owned global/layout reconciliation forblockedSurface/TCP; donotrelax parent ledger or retryfalsifiedfamilieswithout evidence.",
+  "Use durablemodel-loader-handoff beforelargefreshv6loader reconstruction.",
+  "Preserve all recordedcodegenresidue groups; prioritizefreshunwritten source."
+ ],
+ "accepted_ledger_current_status_comparison": {
+  "failures": [],
+  "method": "ledgercheck.compare(ledgercheck.expand(ledgercheck.load(root)), all-eight emitted status)"
+ },
+ "candidate_compile_cycles": {
+  "local_build_error": 6,
+  "successful_candidate_compile": 22
+ },
+ "extra_search_attempt_count": 1,
+ "maintenance": {
+  "scope": "region-lead-3-tracker-return-interface",
+  "result": "REFUSED before gate: protected Server generated initializer raw-byte losses; all four canonical callers unchanged.",
+  "search": "D:\\Prog\\blood2_recon\\recon\\results\\20261007T231713285699Z-region-lead-3-989b91ee07cd.json",
+  "gate": "Not invoked",
+  "known_strict_byte_losses": [
+   "Server.dll:serverde_impl.obj!_$E2",
+   "Server.dll:serverde_impl.obj!_$E5",
+   "Server.dll:serverde_impl.obj!_$E8"
+  ],
+  "patch": "candidates/region-lead-3/tracker-interface-patch.json",
+  "native_source_credit": 0,
+  "purpose": "Four ignored trk_SetCurAnim return declarations should match native DBOOL; existing void declarations remain pending original TU/global context evidence.",
+  "immutable_source_patches": [
+   "recon/experiments/patches/53bc79e55f26f1699056a9f00be421ff1d32d4034b379ac2b8a42b9fd19e9f77.json"
+  ]
+ },
+ "clean_all_eight_gate_build_cycles": 24,
+ "source_format_maintenance": {
+  "unit": "ModelCommands",
+  "result": "PROMOTED recon/engine/DE/Shared/model_construct.cpp (recon/engine/DE/Shared/model_construct.cpp): strict in ; peers, NOT_LINKED/IGNORED facts, vtables, reproducibility and ledger protected.",
+  "gate": "D:\\Prog\\blood2_recon\\recon\\results\\20261007T232106932813Z-worker-86af5d8782b7.json",
+  "winner": "candidates/region-lead-3/model-command-lf.cpp",
+  "purpose": "Preserve existing LF line endings: original model bodies are unchanged; only 167 added lines remain in source diff. No source coverage or strict gain credit."
+ },
+ "production_source_files": [
+  "recon/engine/DE/Shared/dtxmgr.cpp",
+  "recon/engine/units/engine_avp2/SoundInstance.cpp",
+  "recon/engine/units/engine_avp2/SoundBuffer.cpp",
+  "recon/engine/units/engine_avp2/memorywatch.cpp",
+  "recon/engine/units/engine_avp2/predict.cpp",
+  "recon/engine/DE/Shared/animtracker.cpp",
+  "recon/engine/DE/Shared/model_construct.cpp"
+ ],
+ "maintenance_source_files": [],
+ "published_source_hashes": {
+  "recon/engine/DE/Shared/dtxmgr.cpp": "faa8ed577644ec069d963d84b174ffa6f8046a75449fa5f8bad7bf10fea79f4d",
+  "recon/engine/units/engine_avp2/SoundInstance.cpp": "c3c662ad3e7b2a88e58416c548553a3fc3f2a17970ada7b01d65e82510ae88a7",
+  "recon/engine/units/engine_avp2/SoundBuffer.cpp": "0f806f74fe00365cf1b3c88d45eb35a873c469b1f7eff3d8292b23e395822c10",
+  "recon/engine/units/engine_avp2/memorywatch.cpp": "84b51adaa6d60a7e90bc7709b884672a816b7a0bc39269f7c41dd17412639479",
+  "recon/engine/units/engine_avp2/predict.cpp": "6139cf491c9569305bc0bc5a1ff7a79f9c5118a8bc2f74c7b7ec87a7d5dcac76",
+  "recon/engine/DE/Shared/animtracker.cpp": "d6d7a7382af9dfd4e195043f384686d771c6eaa0cf0cf78ed985852a87809e86",
+  "recon/engine/DE/Shared/model_construct.cpp": "572c9b63ee05dd250481e2f12f025cf66c87eebe0de0f3af7780a437e4004fee"
+ }
+}

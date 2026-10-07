@@ -333,3 +333,170 @@ void model_BuildFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner)
     index = 0;
     model_FillFlaggedNodeArray(owner, &owner->ours_root48, &index);
 }
+
+// Complete LT1 model string/animation-record/command closure; recovered ordinary source.
+// Client.exe 2.1 model helper cluster: 0x38950 (172), 0x38a00 (101),
+// 0x38a70 (88), 0x38ad0 (331). The 0x38950 and 0x38ad0 names are supported
+// by Shogo symbols; the two animation-record helper names below are OURS.
+// AVP2-Reconstructed src/model/model.cpp is the parser/string-list ancestry.
+// Its C++ class layouts and extra parser commands are not copied: these are
+// LT1 function-local offset views taken from the Client.exe instructions.
+#include <stdlib.h>
+#include <string.h>
+#include "bdefs.h"
+
+struct Model_t;
+typedef struct Model_t Model;
+struct ModelAnim_t;
+struct ModelNodeStorageView;
+
+extern void *dalloc(unsigned long);
+extern void dfree(void *);
+extern void model_ReleaseNodeTreeStorage(ModelNodeStorageView *);
+extern BOOL cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer,
+                     char **argPointers, int *nArgs);
+
+// Observed Model string-list layout: accounting at +0x14, head at +0xd4.
+// The node has next at +0 and the interned string at +4; allocation is
+// strlen(string)+8. Names and types are descriptive OURS.
+struct ModelStringNodeView {
+    ModelStringNodeView *ours_next;
+    char ours_string[1];
+};
+struct ModelStringOwnerView {
+    char ours_pad00[0x14];
+    unsigned long ours_allocation14;
+    char ours_pad18[0xbc];
+    ModelStringNodeView *ours_stringListd4;
+};
+
+// Shogo name: model_AddToStringList(Model *, char *).
+char *model_AddToStringList(Model *pModel, char *pString)
+{
+    ModelStringOwnerView *pOwner = (ModelStringOwnerView *)pModel;
+    ModelStringNodeView *pCur = pOwner->ours_stringListd4;
+    unsigned long size;
+    ModelStringNodeView *pNew;
+
+    while (pCur) {
+        if (strcmp(pCur->ours_string, pString) == 0)
+            return pCur->ours_string;
+        pCur = pCur->ours_next;
+    }
+
+    size = (unsigned long)strlen(pString) + sizeof(ModelStringNodeView);
+    pNew = (ModelStringNodeView *)dalloc(size);
+    pOwner->ours_allocation14 += size;
+    pNew->ours_next = pOwner->ours_stringListd4;
+    pOwner->ours_stringListd4 = pNew;
+    strcpy(pNew->ours_string, pString);
+    return pNew->ours_string;
+}
+
+// Target ModelAnim records are contiguous, 0x74 bytes each (Model+0xf4,
+// count +0xf8). Only fields used in this cluster are named; +0x34, +0x14,
+// +0x3c are independently freed, and node-tree storage starts at +0x40.
+struct ModelAnimRecordView {
+    char *ours_name00;
+    char ours_pad04[0x10];
+    void *ours_allocation14;
+    char ours_pad18[0x1c];
+    void *ours_allocation34;
+    char ours_pad38[4];
+    void *ours_allocation3c;
+    char ours_nodeTree40[0x34];
+};
+struct ModelAnimArrayView {
+    char ours_pad00[0xf4];
+    ModelAnimRecordView *ours_animRecordsf4;
+    unsigned long ours_animCountf8;
+};
+
+// OURS: inferred helper name. It searches the ModelAnim record array by its
+// first string pointer, using the target's case-insensitive comparator.
+ModelAnim_t *model_FindAnimationRecord(Model *pModel, char *pName)
+{
+    ModelAnimArrayView *pModelView = (ModelAnimArrayView *)pModel;
+    ModelAnimRecordView *pRecords = pModelView->ours_animRecordsf4;
+    unsigned long i;
+
+    for (i = 0; i < pModelView->ours_animCountf8; ++i) {
+        if (stricmp(pRecords[i].ours_name00, pName) == 0)
+            return (ModelAnim_t *)&pRecords[i];
+    }
+    return 0;
+}
+
+// OURS: inferred helper name. Native order is free +0x34, +0x14, +0x3c,
+// then release nested node-tree storage at ModelAnim record+0x40.
+void model_TermAnimationRecord(ModelAnim_t *pRecord)
+{
+    ModelAnimRecordView *pView = (ModelAnimRecordView *)pRecord;
+    if (pView->ours_allocation34) {
+        dfree(pView->ours_allocation34);
+        pView->ours_allocation34 = 0;
+    }
+    if (pView->ours_allocation14) {
+        dfree(pView->ours_allocation14);
+        pView->ours_allocation14 = 0;
+    }
+    if (pView->ours_allocation3c) {
+        dfree(pView->ours_allocation3c);
+        pView->ours_allocation3c = 0;
+    }
+    model_ReleaseNodeTreeStorage((ModelNodeStorageView *)pView->ours_nodeTree40);
+}
+
+// Parser view: command string +0xd0, float fields +0xb4/+0xb8/+0xbc/+0xc0
+// and +0xd8. This view deliberately does not define a unified Model class.
+struct ModelCommandView {
+    char ours_pad00[0xb4];
+    float ours_lodStartDistb4;
+    float ours_lodIncrementb8;
+    float ours_lodMaxDistbc;
+    float ours_mipmapDistAddc0;
+    char ours_padc4[0x0c];
+    char *ours_commandStringd0;
+    void *ours_stringListd4;
+    float ours_drawIndexedDistd8;
+};
+
+// Shogo name: model_ParseCommandString(Model *). The LT1 target recognizes
+// only these five two-argument float properties; AVP2-only command cases are
+// intentionally absent. cp_Parse returns true when a semicolon leaves more
+// command text, but the final parsed command is still processed on false.
+void model_ParseCommandString(Model *pModel)
+{
+    struct ParseScratch {
+        char *commandPos;
+        int nArgs;
+        char *args[30];
+        char argBuffer[0x960];
+    } parse;
+    ModelCommandView *pView;
+    BOOL moreCommands;
+
+    if (!pModel)
+        return;
+    pView = (ModelCommandView *)pModel;
+    if (!pView->ours_commandStringd0)
+        return;
+
+    parse.commandPos = pView->ours_commandStringd0;
+    do {
+        moreCommands = cp_Parse(parse.commandPos, &parse.commandPos,
+                                parse.argBuffer, parse.args, &parse.nArgs);
+        if (parse.nArgs == 2) {
+            if (stricmp("LODSTARTDIST", parse.args[0]) == 0)
+                pView->ours_lodStartDistb4 = (float)atof(parse.args[1]);
+            else if (stricmp("LODINCREMENT", parse.args[0]) == 0)
+                pView->ours_lodIncrementb8 = (float)atof(parse.args[1]);
+            else if (stricmp("LODMAXDIST", parse.args[0]) == 0)
+                pView->ours_lodMaxDistbc = (float)atof(parse.args[1]);
+            else if (stricmp("MIPMAPDISTADD", parse.args[0]) == 0)
+                pView->ours_mipmapDistAddc0 = (float)atof(parse.args[1]);
+            else if (stricmp("DrawIndexedDist", parse.args[0]) == 0)
+                pView->ours_drawIndexedDistd8 = (float)atof(parse.args[1]);
+        }
+    } while (moreCommands);
+}

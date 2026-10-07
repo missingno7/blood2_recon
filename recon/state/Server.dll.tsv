@@ -454,6 +454,10 @@ StringHolder.obj	??1?$CMoArray@VSBank@@VDefaultCache@@@@QAE@XZ	0x2bed0	48	EXACT_
 StringHolder.obj	??1CStringHolder@@QAE@XZ	0x2be00	112	EXACT_MATCH	recon/libs/stdlith/StringHolder.cpp
 StringHolder.obj	?ClearStrings@CStringHolder@@QAEXXZ	0x2be80	80	EXACT_MATCH	recon/libs/stdlith/StringHolder.cpp
 StringHolder.obj	?SetAllocSize@CStringHolder@@QAEXG@Z	0x2be70	16	EXACT_MATCH	recon/libs/stdlith/StringHolder.cpp
+animtracker.obj	?trk_Init@@YAXPAUAnimTracker_t@@PAUModel_t@@K@Z	0x1000	85	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
+animtracker.obj	?trk_IsStopped@@YADPAUAnimTracker_t@@@Z	0x106f	42	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
+animtracker.obj	?trk_NextPositionFrame@@YAPAUAnimKeyFrame_t@@PAUAnimTracker_t@@KAAK@Z	0x132c	64	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
+animtracker.obj	?trk_Update@@YAXPAUAnimTracker_t@@K@Z	0x1055	26	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 basehash.obj	.text$x#9	0x41a60	21	EXACT_MATCH	recon/libs/rezmgr/basehash.cpp
 basehash.obj	??0CBaseHash@@QAE@I@Z	0x3f750	112	EXACT_MATCH	recon/libs/rezmgr/basehash.cpp
 basehash.obj	??0CBaseHash@@QAE@XZ	0x3f740	16	EXACT_MATCH	recon/libs/rezmgr/basehash.cpp
@@ -860,6 +864,7 @@ model_construct.obj	?model_ReleaseNestedStorage@@YAXPAUModelCleanupView@@@Z	0x14
 model_construct.obj	?model_ReleaseNodeTreeStorage@@YAXPAUModelNodeStorageView@@@Z	0x147c4	100	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_ResizeAnimArrayStorage@@YAXPAUModelAnimArrayStorageView@@@Z	0x14b26	66	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_SeekToSection@@YAHPAVDStream@@PAD@Z	0x14543	98	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
+model_construct.obj	?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z	0x1521a	71	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 objectmgr.obj	?om_CreateAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@GHPAV?$_CVector@M@@PAUDRotation_t@@PAPAUAttachment_t@@@Z	0x1addb	147	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?om_Init@@YAKPAUObjectMgr_t@@H@Z	0x1a8c9	381	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?om_Term@@YAKPAUObjectMgr_t@@@Z	0x1aa46	101	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp

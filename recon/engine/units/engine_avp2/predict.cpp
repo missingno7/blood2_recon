@@ -1,0 +1,178 @@
+// predict.cpp -- LT1 client interpolation; recovered ordinary source, not original Monolith source.
+// Ownership: Shogo pd_* symbol family, native Client 43d20..443ce, and AVP2 src/client/predict.cpp.
+// Back-evolution: LT1 interpolates current position/rotation towards the last server target.
+// AVP2 velocity/extrapolation/gravity and doubled rotation smoothing are later-generation behavior.
+// Private layout view names/comments are OURS, fields follow static LT1 accesses. Shared ABI untouched.
+#include "clientmgr_lt1.h"
+#include "quat_lt1.h"
+
+struct ShellPredictionTimes
+{
+    BYTE m_Unk_00[0x38];
+    float m_ClientGameTime;       // native +38
+    float m_ClientGameTimerSync;  // native +3c
+};
+struct ClientPredictionData
+{
+    float m_fMoveAccumulatedTime; // DObject+e0
+    DVector m_LastUpdatePosServer;
+    DLink m_MovingLink;           // +f0
+    float m_fRotAccumulatedTime;  // +fc
+    DRotation m_rLastUpdateRotServer;
+    DLink m_RotatingLink;         // +110
+};
+typedef char ClientPredictionData_size_3c[(sizeof(ClientPredictionData)==0x3c)?1:-1];
+
+extern int g_bPrediction; // native 4902b4; AVP2 source name, actual defining TU remains unrecovered.
+static float g_fServerPeriodMultiplier = 1.1f; // native 4891e4
+void cm_MoveObject(CClientMgr*, DObject*, DVector*, BOOL);
+void cm_RotateObject(CClientMgr*, DObject*, DRotation*);
+
+void pd_InitialServerUpdate(CClientShell *pShell, float gameTime)
+{
+    ShellPredictionTimes *pTimes = (ShellPredictionTimes *)pShell;
+    pTimes->m_ClientGameTime = gameTime;
+    pTimes->m_ClientGameTimerSync = pShell->m_pClientMgr->m_CurTime;
+
+    dl_TieOff(&pShell->m_MovingObjects);
+    dl_TieOff(&pShell->m_RotatingObjects);
+}
+
+void pd_OnObjectMove(CClientShell *pShell, DObject *pObject, DVector *pNewPos,
+                     int bNew, int bTeleport)
+{
+    CClientMgr *pClientMgr = pShell->m_pClientMgr;
+    ClientShellDE *pClientShell = pClientMgr->m_pClientShell;
+    ClientPredictionData *pData = (ClientPredictionData *)((BYTE *)pObject + 0xe0);
+
+    if (g_bPrediction)
+    {
+        if (!bNew && !bTeleport && pShell->m_ServerPeriod != 0.0f)
+        {
+            dl_Remove(&pData->m_MovingLink);
+            dl_Insert(&pShell->m_MovingObjects, &pData->m_MovingLink);
+            pData->m_LastUpdatePosServer = *pNewPos;
+            pData->m_fMoveAccumulatedTime =
+                pShell->m_ServerPeriod * g_fServerPeriodMultiplier;
+        }
+        else
+        {
+            dl_Remove(&pData->m_MovingLink);
+            dl_TieOff(&pData->m_MovingLink);
+            pData->m_fMoveAccumulatedTime = 0.0f;
+            pData->m_LastUpdatePosServer = *pNewPos;
+
+            pClientShell->OnObjectMove(pClientShell, (HLOCALOBJ)pObject,
+                                       bNew || bTeleport, pNewPos);
+            cm_MoveObject(pShell->m_pClientMgr, pObject, pNewPos, TRUE);
+        }
+    }
+    else
+    {
+        pClientShell->OnObjectMove(pClientShell, (HLOCALOBJ)pObject,
+                                   bNew || bTeleport, pNewPos);
+        cm_MoveObject(pShell->m_pClientMgr, pObject, pNewPos, TRUE);
+        pData->m_LastUpdatePosServer = *pNewPos;
+    }
+}
+
+void pd_OnObjectRotate(CClientShell *pShell, DObject *pObject, DRotation *pNewRot,
+                       int bNew, int bSnap)
+{
+    CClientMgr *pClientMgr = pShell->m_pClientMgr;
+    ClientShellDE *pClientShell = pClientMgr->m_pClientShell;
+    ClientPredictionData *pData = (ClientPredictionData *)((BYTE *)pObject + 0xe0);
+
+    if (g_bPrediction)
+    {
+        if (!bNew && !bSnap && pShell->m_ServerPeriod != 0.0f)
+        {
+            dl_Remove(&pData->m_RotatingLink);
+            dl_Insert(&pShell->m_RotatingObjects, &pData->m_RotatingLink);
+            pData->m_rLastUpdateRotServer = *pNewRot;
+            pData->m_fRotAccumulatedTime =
+                pShell->m_ServerPeriod * g_fServerPeriodMultiplier;
+        }
+        else
+        {
+            dl_Remove(&pData->m_RotatingLink);
+            dl_TieOff(&pData->m_RotatingLink);
+            pData->m_fRotAccumulatedTime = 0.0f;
+            pData->m_rLastUpdateRotServer = *pNewRot;
+
+            pClientShell->OnObjectRotate(pClientShell, (HLOCALOBJ)pObject,
+                                         bNew || bSnap, pNewRot);
+            cm_RotateObject(pShell->m_pClientMgr, pObject, pNewRot);
+        }
+    }
+    else
+    {
+        pClientShell->OnObjectRotate(pClientShell, (HLOCALOBJ)pObject,
+                                     bNew || bSnap, pNewRot);
+        cm_RotateObject(pShell->m_pClientMgr, pObject, pNewRot);
+        pData->m_rLastUpdateRotServer = *pNewRot;
+    }
+}
+
+
+void pd_Update(CClientShell *pShell)
+{
+    float timeDelta, curTime, fTimeLeft, fParam;
+    DLink *pCur;
+    DObject *pObj;
+    DVector newPos;
+    DRotation rRot;
+    ClientShellDE *pClientShell = pShell->m_pClientMgr->m_pClientShell;
+    ShellPredictionTimes *pTimes = (ShellPredictionTimes*)pShell;
+    if(g_bPrediction)
+    {
+        curTime = pShell->m_pClientMgr->m_CurTime;
+        timeDelta = curTime - pTimes->m_ClientGameTimerSync;
+        if(timeDelta < 0.0f)
+            timeDelta = 0.0f;
+        pTimes->m_ClientGameTime += timeDelta;
+        pTimes->m_ClientGameTimerSync = curTime;
+
+        pCur = pShell->m_MovingObjects.m_pNext;
+        while(pCur != &pShell->m_MovingObjects)
+        {
+            pObj = (DObject*)pCur->m_pData;
+            pCur = pCur->m_pNext;
+            ClientPredictionData *pData = (ClientPredictionData*)((BYTE*)pObj+0xe0);
+            fTimeLeft = pData->m_fMoveAccumulatedTime < timeDelta ? pData->m_fMoveAccumulatedTime : timeDelta;
+            fParam = fTimeLeft / pData->m_fMoveAccumulatedTime;
+            VEC_LERP(newPos, pObj->m_Pos, pData->m_LastUpdatePosServer, fParam);
+            pClientShell->OnObjectMove(pClientShell, (HLOCALOBJ)pObj, FALSE, &newPos);
+            cm_MoveObject(pShell->m_pClientMgr, pObj, &newPos, TRUE);
+            pData->m_fMoveAccumulatedTime -= fTimeLeft;
+            if(pData->m_fMoveAccumulatedTime <= 0.0f)
+            {
+                pData->m_LastUpdatePosServer = pObj->m_Pos;
+                pData->m_fMoveAccumulatedTime = 0.0f;
+                dl_Remove(&pData->m_MovingLink);
+                dl_TieOff(&pData->m_MovingLink);
+            }
+        }
+
+        pCur = pShell->m_RotatingObjects.m_pNext;
+        while(pCur != &pShell->m_RotatingObjects)
+        {
+            pObj = (DObject*)pCur->m_pData;
+            pCur = pCur->m_pNext;
+            ClientPredictionData *pData = (ClientPredictionData*)((BYTE*)pObj+0xe0);
+            fTimeLeft = pData->m_fRotAccumulatedTime < timeDelta ? pData->m_fRotAccumulatedTime : timeDelta;
+            fParam = fTimeLeft / pData->m_fRotAccumulatedTime;
+            quat_Slerp((float*)&rRot, (float*)&pObj->m_Rotation, (float*)&pData->m_rLastUpdateRotServer, fParam);
+            pClientShell->OnObjectRotate(pClientShell, (HLOCALOBJ)pObj, FALSE, &rRot);
+            cm_RotateObject(pShell->m_pClientMgr, pObj, &rRot);
+            pData->m_fRotAccumulatedTime -= fTimeLeft;
+            if(pData->m_fRotAccumulatedTime <= 0.0f)
+            {
+                pData->m_rLastUpdateRotServer = pObj->m_Rotation;
+                pData->m_fRotAccumulatedTime = 0.0f;
+                dl_Remove(&pData->m_RotatingLink);
+                dl_TieOff(&pData->m_RotatingLink);
+            }
+        }
+    }
+}

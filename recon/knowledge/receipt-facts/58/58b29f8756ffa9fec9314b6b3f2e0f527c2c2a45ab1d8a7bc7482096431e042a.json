@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"CONTENT_EQUIVALENT_AMBIGUOUS","peer_gains":{"__warm_fact__":"3a15d2a7cb6ef3cda267b5def6395c87be147e01c412b254f3a4133b6bf51613"},"peer_losses":["tcpdriver.obj!?udp_BuildSockaddrFromString@@YAHPBDPAUsockaddr_in@@@Z"],"problems":[],"rva":null,"size":29,"status":"CONTENT_EQUIVALENT_AMBIGUOUS","strict":false}}

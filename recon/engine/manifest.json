@@ -54,6 +54,50 @@
  },
  "translation_units": [
   {
+   "source": "recon/engine/DE/Shared/animtracker.cpp",
+   "original": "model/animtracker.cpp (Shogo trk_* family; AVP2 descendant; first Client and Server native TU)",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?trk_Init@@YAXPAUAnimTracker_t@@PAUModel_t@@K@Z": "0x1000",
+     "?trk_Update@@YAXPAUAnimTracker_t@@K@Z": "0x1060",
+     "?trk_IsStopped@@YADPAUAnimTracker_t@@@Z": "0x1080",
+     "?trk_SetCurTime@@YAXPAUAnimTracker_t@@KD@Z": "0x10c0",
+     "?trk_SetCurAnim@@YADPAUAnimTracker_t@@KD@Z": "0x1110",
+     "?trk_Reset@@YAXPAUAnimTracker_t@@@Z": "0x11b0",
+     "?trk_ScanToKeyFrame@@YAXPAUAnimTracker_t@@KD@Z": "0x11e0",
+     "?trk_ProcessKey@@YAXPAUAnimTracker_t@@PAUAnimKeyFrame_t@@K@Z": "0x1380",
+     "?trk_NextPositionFrame@@YAPAUAnimKeyFrame_t@@PAUAnimTracker_t@@KAAK@Z": "0x1410"
+    },
+    "Server.dll": {
+     "?trk_Init@@YAXPAUAnimTracker_t@@PAUModel_t@@K@Z": "0x1000",
+     "?trk_Update@@YAXPAUAnimTracker_t@@K@Z": "0x1055",
+     "?trk_IsStopped@@YADPAUAnimTracker_t@@@Z": "0x106f",
+     "?trk_SetCurTime@@YAXPAUAnimTracker_t@@KD@Z": "0x1099",
+     "?trk_SetCurAnim@@YADPAUAnimTracker_t@@KD@Z": "0x10e1",
+     "?trk_Reset@@YAXPAUAnimTracker_t@@@Z": "0x115d",
+     "?trk_ScanToKeyFrame@@YAXPAUAnimTracker_t@@KD@Z": "0x118b",
+     "?trk_ProcessKey@@YAXPAUAnimTracker_t@@PAUAnimKeyFrame_t@@K@Z": "0x12b2",
+     "?trk_NextPositionFrame@@YAPAUAnimKeyFrame_t@@PAUAnimTracker_t@@KAAK@Z": "0x132c"
+    }
+   },
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ],
+   "notes": "region-lead-3: complete nine-function missing LT1 tracker. Full TU-private tracker44/modelFC/animation74/keyframe2C views retain canonical shared headers unchanged. Static helper identities/source-guided names are hypotheses. SetCurAnim native char result explicitly recovered; old void caller declarations ignore result and remain unchanged. Both image oracles mandatory."
+  },
+  {
    "source": "recon/engine/DE/win/bindmgr.cpp",
    "original": "C:\\proj\\DE\\win\\bindmgr.cpp",
    "modules": [
@@ -186,6 +230,112 @@
     "recon/engine/include/engine_jupiter",
     "recon/libs/dhashtable"
    ]
+  },
+  {
+   "source": "recon/engine/units/engine_avp2/SoundBuffer.cpp",
+   "original": "SoundBuffer.cpp (Shogo class/TU ancestry; private recovered LT1 buffer family before SoundData and SoundInstance)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "??0CSoundBuffer@@QAE@XZ": "0x5d8d0",
+     "??_GCSoundBuffer@@UAEPAXI@Z": "0x5d900",
+     "??1CSoundBuffer@@UAE@XZ": "0x5d920",
+     "?Init@CSoundBuffer@@UAEKAAUFileIdentifier_t@@K@Z": "0x5d930",
+     "?Term@CSoundBuffer@@UAEXXZ": "0x5dbb0",
+     "?Unload@CSoundBuffer@@UAEKXZ": "0x5dc40",
+     "?Reload@CSoundBuffer@@UAEKXZ": "0x5dcb0",
+     "?soundbuffer_GetWaveInfo@@YAHPAVDStream@@PAXPAK2@Z": "0x5df20",
+     "?Convert16To8@CSoundBuffer@@QAEKPAE0K@Z": "0x5e0e0",
+     "??0CStreamingSoundBuffer@@QAE@XZ": "0x5e110",
+     "??_GCStreamingSoundBuffer@@UAEPAXI@Z": "0x5e130",
+     "??1CStreamingSoundBuffer@@UAE@XZ": "0x5e150",
+     "?Init@CStreamingSoundBuffer@@UAEKAAUFileIdentifier_t@@K@Z": "0x5e170",
+     "?Term@CStreamingSoundBuffer@@UAEXXZ": "0x5e450",
+     "?Unload@CStreamingSoundBuffer@@UAEKXZ": "0x5e490",
+     "?Reload@CStreamingSoundBuffer@@UAEKXZ": "0x5e4c0"
+    }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet",
+    "recon/libs/lt1quat"
+   ],
+   "notes": "region-lead-3: missing native base/streaming buffers fully back-evolved from AVP2 and LT1 static bodies. Private complete buffer view keeps shared headers unchanged. Parser/Convert16To8 names OURS; ABI measured from callers, return and cleanup. Sound allocation counter ownership/name source-guided but historical owning TU uncertain; native490e5c. Gate alone determines claims."
+  },
+  {
+   "source": "recon/engine/units/engine_avp2/SoundInstance.cpp",
+   "original": "SoundInstance.cpp (Shogo sibling TU/method ancestry; contiguous retail family before SoundMgr.cpp)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "??0CSoundStream@@QAE@XZ": "0x5ea60",
+     "?EOSSampleCallback@@YGXPAX@Z": "0x5ea40",
+     "?Init@CSoundStream@@QAEKPAVCSoundBuffer@@PAVCSoundInstance@@@Z": "0x5ea70",
+     "?Term@CSoundStream@@QAEXXZ": "0x5eb60",
+     "?Read@CSoundStream@@QAEKPAXK@Z": "0x5ebb0",
+     "?FillBuffer@CSoundStream@@QAEKE@Z": "0x5ec20",
+     "??0CSoundInstance@@QAE@XZ": "0x5ec80",
+     "?GetPosition@CSoundInstance@@UAEKAAV?$_CVector@M@@@Z": "0x5ecd0",
+     "?SetPosition@CSoundInstance@@UAEKABV?$_CVector@M@@H@Z": "0x5ecf0",
+     "??1CSoundInstance@@UAE@XZ": "0x5ed10",
+     "?Init@CSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySoundInfo_t@@K@Z": "0x5ed20",
+     "?Term@CSoundInstance@@UAEXXZ": "0x5ef00",
+     "?Stop@CSoundInstance@@UAEKXZ": "0x5efb0",
+     "?Silence@CSoundInstance@@UAEKXZ": "0x5efd0",
+     "?Pause@CSoundInstance@@UAEKXZ": "0x5f030",
+     "?Resume@CSoundInstance@@UAEKXZ": "0x5f060",
+     "?StartRendering@CSoundInstance@@UAEKXZ": "0x5f3e0",
+     "?CanPlay@CSoundInstance@@UAEHXZ": "0x5f660",
+     "?UpdateStreamingOutput@CSoundInstance@@UAEKXZ": "0x5f6f0",
+     "?UpdateTimer@CSoundInstance@@QAEHK@Z": "0x5f0a0",
+     "?SetSample@CSoundInstance@@QAEKPAX@Z": "0x5f180",
+     "?Set3DSample@CSoundInstance@@UAEKPAX@Z": "0x5f280",
+     "?Unload@CSoundInstance@@QAEKXZ": "0x5f750",
+     "?Reload@CSoundInstance@@QAEKXZ": "0x5f7c0",
+     "?Init@CLocalSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySoundInfo_t@@K@Z": "0x5f880",
+     "?Init@CAmbientSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySoundInfo_t@@K@Z": "0x5fac0",
+     "?Init@C3DSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySoundInfo_t@@K@Z": "0x600a0",
+     "?UpdateOutput@CLocalSoundInstance@@UAEKK@Z": "0x5f8d0",
+     "?UpdateOutput@CAmbientSoundInstance@@UAEKK@Z": "0x5fc20",
+     "?UpdateOutput@C3DSoundInstance@@UAEKK@Z": "0x60200",
+     "?Preupdate@CAmbientSoundInstance@@UAEKAAV?$_CVector@M@@@Z": "0x5fb10",
+     "?Preupdate@C3DSoundInstance@@UAEKAAV?$_CVector@M@@@Z": "0x600f0",
+     "??0CAmbientSoundInstance@@QAE@XZ": "0x5fa90",
+     "??0C3DSoundInstance@@QAE@XZ": "0x5ffe0",
+     "?SetPosition@C3DSoundInstance@@UAEKABV?$_CVector@M@@H@Z": "0x60030",
+     "??_GC3DSoundInstance@@UAEPAXI@Z": "0x60080"
+    }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet",
+    "recon/libs/lt1quat"
+   ],
+   "notes": "region-lead-3: first whole-unit reconstruction. Private complete class views preserve shared partial header compilation. Stream class/member/local names are OURS hypotheses; native offsets constrain layouts. AVP2 soundinstance.cpp is descendant algorithm evidence. Gate alone determines accepted claims."
   },
   {
    "source": "recon/engine/units/engine_avp2/SoundMgr.cpp",
@@ -3393,6 +3543,37 @@
    ]
   },
   {
+   "source": "recon/engine/units/engine_avp2/predict.cpp",
+   "original": "predict.cpp (Shogo pd_* family and AVP2 src/client/predict.cpp ancestry)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?pd_InitialServerUpdate@@YAXPAVCClientShell@@M@Z": "0x43d20",
+     "?pd_OnObjectMove@@YAXPAVCClientShell@@PAVDObject@@PAV?$_CVector@M@@HH@Z": "0x43d50",
+     "?pd_OnObjectRotate@@YAXPAVCClientShell@@PAVDObject@@PAUDRotation_t@@HH@Z": "0x43ed0",
+     "?pd_Update@@YAXPAVCClientShell@@@Z": "0x44040"
+    }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet",
+    "recon/libs/lt1quat"
+   ],
+   "notes": "region-lead-3: complete LT1 prediction unit, 1693 native bytes four functions. Initial update native EAX remains incidental; void return supported seed. LT1 lacks AVP2 extrapolation. TU-private data view keeps shared headers untouched. No dependency bodies or placement trick. Gate determines strict claims."
+  },
+  {
    "source": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
    "original": "UNKNOWN (clientde_impl_sys.cpp: atlas TU label; sorts between clientde_impl.cpp and ClientMgr.cpp as the link order requires) -- Client.exe ~0xafa0..0xdab0 (slice)",
    "modules": [
@@ -3416,10 +3597,41 @@
      "?cis_ScaleSurfaceToSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1KK@Z": "0xcea0",
      "?cis_TransformSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDFloatPt_t@@HHMMM@Z": "0xd360",
      "?cis_GetEngineHook@@YAKPADPAPAX@Z": "0xda50",
-     "?cis_Term@@YAXXZ": "0xdab0"
+     "?cis_Term@@YAXXZ": "0xdab0",
+     "?cis_InternalCreateSurface@@YAPAVCisSurface@@KK@Z": "0xb080",
+     "?cis_CreateSurfaceFromPcx@@YAPAUHSURFACE_t@@PAULoadedBitmap_s@@@Z": "0xb1b0",
+     "?cis_InternalBitmapToSurface@@YAXPAVCisSurface@@PAULoadedBitmap_s@@PAUDRect_t@@HH@Z": "0xb1f0",
+     "?cis_DeleteSurface@@YAKPAUHSURFACE_t@@@Z": "0xb410",
+     "?cis_DeleteSurfaceBuffer@@YAXPAVCisSurface@@@Z": "0xb500",
+     "?cis_DeleteSurfaceBackupBuffer@@YAXPAVCisSurface@@@Z": "0xb530",
+     "?cis_GetPixel@@YAKPAUHSURFACE_t@@KKPAK@Z": "0xb550",
+     "?cis_SetPixel@@YAKPAUHSURFACE_t@@KKK@Z": "0xb6a0",
+     "?cis_GetBorderSize@@YAKPAUHSURFACE_t@@KPAUDRect_t@@@Z": "0xba40",
+     "?IsVertSpanSolidColor@@YAHPAGGKJ@Z": "0xbca0",
+     "?IsHorzSpanSolidColor@@YAHPAGGK@Z": "0xbce0",
+     "?cis_OptimizeSurface@@YAKPAUHSURFACE_t@@K@Z": "0xbd20",
+     "?cis_CreateSurfaceFromBitmap@@YAPAUHSURFACE_t@@PAD@Z": "0xbe80",
+     "?cis_LoadPcx@@YAPAULoadedBitmap_s@@PAD@Z": "0xbeb0",
+     "?cis_DrawBitmapToSurface@@YADPAUHSURFACE_t@@PADPAUDRect_t@@HH@Z": "0xbf90",
+     "?cis_DrawSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDRect_t@@HHKK@Z": "0xbfe0",
+     "?cis_SolidColorDraw@@YAKPAG0KKPAUDRect_t@@1@Z": "0xc0f0",
+     "?cis_DoDrawSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDRect_t@@HHP6AKPAG2KK11@Z@Z": "0xc190",
+     "?cis_OpaqueDraw@@YAKPAG0KKPAUDRect_t@@1@Z": "0xc480",
+     "?cis_TransparentDraw@@YAKPAG0KKPAUDRect_t@@1@Z": "0xc510",
+     "?cis_DrawSurfaceMasked@@YAKPAUHSURFACE_t@@00PAUDRect_t@@HHK@Z": "0xc5b0",
+     "?cis_MaskedDraw@@YAKPAG0KKPAUDRect_t@@1@Z": "0xc680",
+     "?cis_DrawSurfaceToSurfaceTransparent@@YAKPAUHSURFACE_t@@0PAUDRect_t@@HHK@Z": "0xc9b0",
+     "?cis_InternalScaleSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1HKK@Z": "0xcae0",
+     "?cis_ScaleSurfaceToSurfaceTransparent@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1K@Z": "0xcde0",
+     "?cis_InternalWarpSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@HP6AKPAVCisSurface@@2PAUWarpCoords@@3KK@Z@Z": "0xcf80",
+     "?cis_WarpSurfaceToSurfaceTransparent@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@HK@Z": "0xd190",
+     "?cis_WarpSurfaceToSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@HKK@Z": "0xd250",
+     "?cis_InternalTransformSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDFloatPt_t@@HHMMMHK@Z": "0xd3e0",
+     "?cis_TransformSurfaceToSurfaceTransparent@@YAKPAUHSURFACE_t@@0PAUDFloatPt_t@@HHMMMK@Z": "0xd6f0",
+     "?cis_FillRect@@YAKPAUHSURFACE_t@@PAUDRect_t@@K@Z": "0xd7c0"
     }
    },
-   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.2; integrated 2026-10-06): base AVP2 src/client/sys/win/winclientde_impl.cpp; LT1 prologue (32-entry 5->8 bit colour table), no CreateSurfaceFromString/alpha slots, CisSurface 0x28 bytes. Globals defined in the TU: g_ColorScale5To8 0x8f700, g_SurfaceBank 0x8f790, g_ScreenSurface 0x8f7b0, g_MaskLookup 0x8f7d8. struct_bank.h from recon/libs/misc/game. Wave2 five scale/solid-scale/transform/hook/term entrypoints strict; hook uses resource-only OURS manager view corroborated at +0x124. Color/pixel/warp exploratory bodies excluded, old twelve strict peers preserved.",
+   "notes": "Lineage pass (docs/seed_pass/lineage_mining.md section 3.2; integrated 2026-10-06): base AVP2 src/client/sys/win/winclientde_impl.cpp; LT1 prologue (32-entry 5->8 bit colour table), no CreateSurfaceFromString/alpha slots, CisSurface 0x28 bytes. Globals defined in the TU: g_ColorScale5To8 0x8f700, g_SurfaceBank 0x8f790, g_ScreenSurface 0x8f7b0, g_MaskLookup 0x8f7d8. struct_bank.h from recon/libs/misc/game. Wave2 five scale/solid-scale/transform/hook/term entrypoints strict; hook uses resource-only OURS manager view corroborated at +0x124. Color/pixel/warp exploratory bodies excluded, old twelve strict peers preserved. region-lead-3: the remaining surface/pixel/border/blit lifecycle entrypoints registered from ClientDE slot table, Shogo Mac symbols and read-only retail disassembly. LT1 surface pitch is WORD pixels; WarpCoords table length 1000. Locations are reviewed evidence, not proof; unchanged promotion gate supplies statuses.",
    "include_dirs": [
     "recon/engine/include/clientde_impl_sys",
     "recon/engine/DE/Shared",
@@ -5226,7 +5438,29 @@
      "?udp_BuildSockaddrFromString@@YAHPBDPAUsockaddr_in@@@Z": "0x29943",
      "?tcp_RecvFromSocket@@YAHPAVTCPDriver@@HPAXHPAUsockaddr_in@@@Z": "0x29a4b",
      "?udp_BindToPort@@YAIPAVTCPDriver@@PAUsockaddr_in@@1@Z": "0x29fe2",
-     "?tcp_GetLastError@@YAPADXZ": "0x2a08b"
+     "?tcp_GetLastError@@YAPADXZ": "0x2a08b",
+     "??0TCPDriver@@QAE@XZ": "0x29ad0",
+     "??1TCPDriver@@UAE@XZ": "0x29b65",
+     "??_GTCPDriver@@UAEPAXI@Z": "0x29b49",
+     "?Init@TCPDriver@@UAEKXZ": "0x29b9b",
+     "?Term2@TCPDriver@@QAEXH@Z": "0x29c17",
+     "?Term@TCPDriver@@UAEXXZ": "0x29c82",
+     "?SendDisconnectMessage@TCPDriver@@QAEXPAVTCPConn@@@Z": "0x29ce1",
+     "?FindConnByAddr@TCPDriver@@QAEPAVTCPConn@@PAUsockaddr_in@@@Z": "0x29d1c",
+     "?GetServiceList@TCPDriver@@UAEKAAPAVNetService@@@Z": "0x29d63",
+     "?UpdateQuery@TCPDriver@@UAEKXZ": "0x2a0b6",
+     "?Disconnect@TCPDriver@@UAEXPAVCBaseConn@@H@Z": "0x2a700",
+     "?JoinSession@TCPDriver@@UAEKPAVNetSession@@@Z": "0x2a8ab",
+     "?ReadInternalPacket@TCPDriver@@QAEXPAVCPacket@@PAUsockaddr_in@@@Z": "0x2a8bd",
+     "?GetPacket@TCPDriver@@UAEHPAVCPacket@@@Z": "0x2ac7c",
+     "?SendPacket@TCPDriver@@UAEKPAXKKPAVCBaseConn@@@Z": "0x2ad33",
+     "?GetLocalIpAddress@TCPDriver@@UAEKPADKAAG@Z": "0x2ad69",
+     "?JoinSession@TCPDriver@@QAEKPAUsockaddr_in@@@Z": "0x2af15",
+     "?ConnectTCP@TCPDriver@@UAEKPAD@Z": "0x2b492",
+     "?SendTcpIp@TCPDriver@@UAEKPBXKPBDK@Z": "0x2b4f0",
+     "?tcp_CreateDriver@@YAPAVCBaseDriver@@XZ": "0x2b548",
+     "?tcp_FindConnByAddress@@YAPAVTCPConn@@PAVTCPDriver@@PAUsockaddr_in@@@Z": "0x2ac34",
+     "?HostSession@TCPDriver@@UAEKPAUNetHost_t@@@Z": "0x2a7b8"
     },
     "Client.exe": {
      "?SendTo@TCPDriver@@QAEHHPAXKPAUsockaddr_in@@@Z": "0x64b60",
@@ -5243,10 +5477,32 @@
      "?udp_BuildSockaddrFromString@@YAHPBDPAUsockaddr_in@@@Z": "0x646e0",
      "?tcp_RecvFromSocket@@YAHPAVTCPDriver@@HPAXHPAUsockaddr_in@@@Z": "0x64800",
      "?udp_BindToPort@@YAIPAVTCPDriver@@PAUsockaddr_in@@1@Z": "0x650a0",
-     "?tcp_GetLastError@@YAPADXZ": "0x65170"
+     "?tcp_GetLastError@@YAPADXZ": "0x65170",
+     "??0TCPDriver@@QAE@XZ": "0x648b0",
+     "??1TCPDriver@@UAE@XZ": "0x64980",
+     "??_GTCPDriver@@UAEPAXI@Z": "0x64960",
+     "?Init@TCPDriver@@UAEKXZ": "0x649d0",
+     "?Term2@TCPDriver@@QAEXH@Z": "0x64a60",
+     "?Term@TCPDriver@@UAEXXZ": "0x64b20",
+     "?SendDisconnectMessage@TCPDriver@@QAEXPAVTCPConn@@@Z": "0x64b90",
+     "?FindConnByAddr@TCPDriver@@QAEPAVTCPConn@@PAUsockaddr_in@@@Z": "0x64bd0",
+     "?GetServiceList@TCPDriver@@UAEKAAPAVNetService@@@Z": "0x64c20",
+     "?UpdateQuery@TCPDriver@@UAEKXZ": "0x651a0",
+     "?Disconnect@TCPDriver@@UAEXPAVCBaseConn@@H@Z": "0x659b0",
+     "?JoinSession@TCPDriver@@UAEKPAVNetSession@@@Z": "0x65bd0",
+     "?ReadInternalPacket@TCPDriver@@QAEXPAVCPacket@@PAUsockaddr_in@@@Z": "0x65bf0",
+     "?GetPacket@TCPDriver@@UAEHPAVCPacket@@@Z": "0x66180",
+     "?SendPacket@TCPDriver@@UAEKPAXKKPAVCBaseConn@@@Z": "0x66270",
+     "?GetLocalIpAddress@TCPDriver@@UAEKPADKAAG@Z": "0x662b0",
+     "?JoinSession@TCPDriver@@QAEKPAUsockaddr_in@@@Z": "0x664d0",
+     "?ConnectTCP@TCPDriver@@UAEKPAD@Z": "0x66c10",
+     "?SendTcpIp@TCPDriver@@UAEKPBXKPBDK@Z": "0x66c80",
+     "?tcp_CreateDriver@@YAPAVCBaseDriver@@XZ": "0x66d00",
+     "?tcp_FindConnByAddress@@YAPAVTCPConn@@PAVTCPDriver@@PAUsockaddr_in@@@Z": "0x66130",
+     "?HostSession@TCPDriver@@UAEKPAUNetHost_t@@@Z": "0x65aa0"
     }
    },
-   "notes": "Partial own-text TCP driver reconstruction. EndQuery exact in both images; Client TCPQuery destructor and Server CMoArray delete-and-destroy helper also exact. Keep layout scope explicit: measured array at TCPDriver +0x50, query socket +0x5c, query record stride 0xA4, sockaddr +0x88, optional name +0x98; other field meanings unknown. Candidate also reconstructs GetSessionName (prior verified tranche) and related methods. Residues: Server TCPQuery destructor, deleting destructor both images unproven. GetQueryResults target field layout and constructor flow are exact-verified; Clear mapping is explicitly recorded at Server 0x8f2e. Wave2 all-eight gate for constructor/socket established Server SetSize and _AllocateTArray plus Client generated construction helper as strict in this real TU context. GetQueryResults allocates session records, copies the address/name, computes ping, supplies host/port and prepends linked results. Native TCPNetSession class identity remains OURS/uncertain; NetSession Clear gain is a header/TU copy. BindToPort zero-byte-difference trial excluded because relocation bindings are non-bijective. StartQuery candidate uses retail-measured field offsets with Jupiter helper names as provisional sibling attribution. region-lead-2: four previously unwritten address/socket helpers recovered from both retail peers with AVP2/Jupiter ancestry; existing udp symbol spellings retained to preserve strict StartQuery bindings. Client native688B / Server609B; RecvFromSocket complete source, strict status determined by unchanged gate.",
+   "notes": "Partial own-text TCP driver reconstruction. EndQuery exact in both images; Client TCPQuery destructor and Server CMoArray delete-and-destroy helper also exact. Keep layout scope explicit: measured array at TCPDriver +0x50, query socket +0x5c, query record stride 0xA4, sockaddr +0x88, optional name +0x98; other field meanings unknown. Candidate also reconstructs GetSessionName (prior verified tranche) and related methods. Residues: Server TCPQuery destructor, deleting destructor both images unproven. GetQueryResults target field layout and constructor flow are exact-verified; Clear mapping is explicitly recorded at Server 0x8f2e. Wave2 all-eight gate for constructor/socket established Server SetSize and _AllocateTArray plus Client generated construction helper as strict in this real TU context. GetQueryResults allocates session records, copies the address/name, computes ping, supplies host/port and prepends linked results. Native TCPNetSession class identity remains OURS/uncertain; NetSession Clear gain is a header/TU copy. BindToPort zero-byte-difference trial excluded because relocation bindings are non-bijective. StartQuery candidate uses retail-measured field offsets with Jupiter helper names as provisional sibling attribution. region-lead-2: four previously unwritten address/socket helpers recovered from both retail peers with AVP2/Jupiter ancestry; existing udp symbol spellings retained to preserve strict StartQuery bindings. Client native688B / Server609B; RecvFromSocket complete source, strict status determined by unchanged gate. region-lead-3 registration: remaining LT1 TCPDriver control/query/protocol family has ownership supported by original debug filename and Shogo methods, native Client/Server blocks. JoinSession sockaddr overload at Client664d0/Server2af15 is disambiguated by native ConnectTCP arguments; the atlas sibling NetSession match there is contradicted by both retail bodies. NetSession virtual wrapper is Client65bd0/Server2a8ab. Service polymorphic private view/name uncertain, shared header unchanged; gate alone determines claims.",
    "include_dirs": [
     "recon/engine/DE/Shared",
     "recon/engine/DE/win",
@@ -5352,7 +5608,11 @@
      "?model_FillFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x149a2",
      "?model_BuildFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView@@@Z": "0x1493e",
      "?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z": "0x14ad5",
-     "?model_BuildAnimNodeTable@@YAXPAUModelAnimNodeOwnerView@@PAUModelAnimNodeTableView@@@Z": "0x14a87"
+     "?model_BuildAnimNodeTable@@YAXPAUModelAnimNodeOwnerView@@PAUModelAnimNodeTableView@@@Z": "0x14a87",
+     "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z": "0x1516e",
+     "?model_FindAnimationRecord@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z": "0x151d0",
+     "?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z": "0x1521a",
+     "?model_ParseCommandString@@YAXPAUModel_t@@@Z": "0x15261"
     },
     "Client.exe": {
      "?model_Construct@@YAPAXXZ": "0x37190",
@@ -5366,10 +5626,14 @@
      "?model_FillFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x37640",
      "?model_BuildFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView@@@Z": "0x375c0",
      "?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z": "0x377c0",
-     "?model_BuildAnimNodeTable@@YAXPAUModelAnimNodeOwnerView@@PAUModelAnimNodeTableView@@@Z": "0x37760"
+     "?model_BuildAnimNodeTable@@YAXPAUModelAnimNodeOwnerView@@PAUModelAnimNodeTableView@@@Z": "0x37760",
+     "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z": "0x38950",
+     "?model_FindAnimationRecord@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z": "0x38a00",
+     "?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z": "0x38a70",
+     "?model_ParseCommandString@@YAXPAUModel_t@@@Z": "0x38ad0"
     }
    },
-   "notes": "Private wave-6 reconstruction. Symbols and field/type view names are OURS, not recovered attribution. Release helper recurses over measured child stride 0x34; array helper copies count, frees/reallocates count*0x40 storage and updates the measured allocation counter. Both exact in both modules under strict engverify. Includes OURS BuildNodePointerArray strict body; FillNodePointerArray remains an external declaration used by it, with RVA mapping retained for relocation verification, but no body is claimed for Fill. Wave2: FillNodePointerArray has a verified body from the earlier merged tranche. SeekToSection strict Server 0x14543/98 B and Client 0x370e0/176 B; Shogo helper identity medium confidence, owning file/native split unresolved. Sentinel scan back-evolved from pinned AVP2 FindSection; full Model layout not established. Wave3 auxiliary candidate: model_BuildAnimNodeTable, model_BuildFlaggedNodeArray and model_FillFlaggedNodeArray strict in both modules. CountFlaggedNodes remains unproven. Fields are function-local measured offset views, not a unified Model layout. AVP2 model.cpp is semantic ancestry only.",
+   "notes": "Private wave-6 reconstruction. Symbols and field/type view names are OURS, not recovered attribution. Release helper recurses over measured child stride 0x34; array helper copies count, frees/reallocates count*0x40 storage and updates the measured allocation counter. Both exact in both modules under strict engverify. Includes OURS BuildNodePointerArray strict body; FillNodePointerArray remains an external declaration used by it, with RVA mapping retained for relocation verification, but no body is claimed for Fill. Wave2: FillNodePointerArray has a verified body from the earlier merged tranche. SeekToSection strict Server 0x14543/98 B and Client 0x370e0/176 B; Shogo helper identity medium confidence, owning file/native split unresolved. Sentinel scan back-evolved from pinned AVP2 FindSection; full Model layout not established. Wave3 auxiliary candidate: model_BuildAnimNodeTable, model_BuildFlaggedNodeArray and model_FillFlaggedNodeArray strict in both modules. CountFlaggedNodes remains unproven. Fields are function-local measured offset views, not a unified Model layout. AVP2 model.cpp is semantic ancestry only. region-lead-3: append complete missing LT1 string/animation-record/command closure. Model native owning filename remains uncertain (canonical model_construct bucket preserved). Helper names Find/TermAnimationRecord OURS; records74 independently supported by tracker and loader. Four peer RVAs measured; untouched parent bodies protected by gate.",
    "include_dirs": [
     "recon/engine/DE/Shared",
     "recon/engine/DE/win",
@@ -6005,6 +6269,48 @@
      "?sb_Allocate@@YAPAXPAUStructBank_t@@@Z"
     ]
    }
+  },
+  {
+   "source": "recon/engine/DE/Shared/dtxmgr.cpp",
+   "original": "dtxmgr.cpp (Shogo Mac/Client symbol family; AVP2 shared dtxmgr ancestry; native path under Shared is a hypothesis)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?dtx_Alloc@@YAPAUTextureData_t@@KKHKPAK00@Z": "0x22520",
+     "?dtx_Create@@YAKPAVDStream@@PAUDEPalMgr_t@@PAPAUTextureData_t@@H@Z": "0x22680",
+     "?dtx_Destroy@@YAXPAUTextureData_t@@@Z": "0x229b0"
+    }
+   },
+   "notes": "region-lead-3: previously-unwritten coherent DTX region. Native 343+814+146=1303 bytes; source back-evolved from pinned AVP2 dtxmgr, with retail 36-byte header/version -2, 20-byte mips, one allocation and nibble alpha masks. Renderer ABI independently confirms palette+0x38 and mip+0x48. Registration contains only measured locations; promotion gate determines strict status."
+  },
+  {
+   "source": "recon/engine/units/engine_avp2/memorywatch.cpp",
+   "original": "memorywatch.cpp (AVP2 descendant plus Shogo mw_* symbols)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?mw_ResetWatches@@YAXXZ": "0x35eb0",
+     "?mw_BytesToK@@YAKK@Z": "0x35ec0",
+     "?mw_ShowMemoryWatches@@YAXXZ": "0x35ed0"
+    }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable"
+   ],
+   "notes": "region-lead-3: complete missing LT1 three-function memory/scene statistics unit; native strings and call/counter identities. New query/global names OURS where original spelling unknown. All counts are factual oracle observations; no metrics or verifier changed."
   }
  ]
 }

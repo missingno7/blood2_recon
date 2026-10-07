@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"First attempted full region compile failed because final fragment used LTNULL (later-generation name absent from LT1 bdefs); compiler pointer errors are cascades from this undefined token"}

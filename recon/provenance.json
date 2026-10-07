@@ -5034,7 +5034,10 @@
   },
   "recon/engine/DE/NewNet/tcpdriver.cpp": {
    "origin": "binary-guided own",
-   "evidence": "Existing source header; preserved unchanged",
+   "evidence": [
+    "Existing source header; preserved unchanged",
+    "region-lead-3: complete private candidate back-evolves AVP2 src/kernel/net/sys/win/udpdriver.cpp; candidate body publication only through promotion. Existing own-text portions retained. Both static retail peers constrain LT1 layouts; private service class spelling uncertain."
+   ],
    "proofs": [
     {
      "manifest": "recon/engine/manifest.json",
@@ -5086,7 +5089,14 @@
      "scope": "region-lead-2 four complete socket/address helper bodies; binary-guided LT1 back-evolution, existing udp aliases retained"
     }
    ],
-   "notes": " region-lead-2: four helper bodies are binary-guided ordinary source; udp names remain provisional Jupiter-compatible aliases for Shogo tcp family. AVP2 src/net/udpdriver.cpp supporting seed sha25622261fa6b654e63e53f057f6e7e483d7e13769acf6c2b6b54f9400192aade268; Jupiter udpdriver.cpp supporting seed sha256df52824036eaa1b6085a77207e8ee1b4ec9041d566907cc08149ba4dd6615821. No new driver/connection layout claims."
+   "notes": " region-lead-2: four helper bodies are binary-guided ordinary source; udp names remain provisional Jupiter-compatible aliases for Shogo tcp family. AVP2 src/net/udpdriver.cpp supporting seed sha25622261fa6b654e63e53f057f6e7e483d7e13769acf6c2b6b54f9400192aade268; Jupiter udpdriver.cpp supporting seed sha256df52824036eaa1b6085a77207e8ee1b4ec9041d566907cc08149ba4dd6615821. No new driver/connection layout claims.",
+   "region_lead_3_seed": {
+    "origin": "AVP2-Reconstructed",
+    "base_repo": "assets/external/gh_avp2_recon",
+    "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+    "base_path": "src/kernel/net/sys/win/udpdriver.cpp",
+    "base_sha256": "22261fa6b654e63e53f057f6e7e483d7e13769acf6c2b6b54f9400192aade268"
+   }
   },
   "recon/engine/DE/Common/World/visit_pvs.cpp": {
    "origin": "binary-guided own",
@@ -5125,6 +5135,15 @@
      "date": "2026-10-07",
      "worker": "engine-newtu-3",
      "note": "Three new node/animation table helpers strict in Server and Client. Flag count and recursive animation fill remain UNPROVEN; function-local LT1 views are OURS. Constructor radius +0xb4 versus loader +0x30 conflict remains unresolved. Native file split not established."
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-3",
+     "origin": "AVP2-Reconstructed + binary-guided LT1 extension",
+     "base_path": "src/model/model.cpp",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_sha256": "1652f36586a4f042fa9a02e9175645abd2db63fcb6ded0bc4d8fa52dd1d9f781",
+     "note": "Complete missing four-body closure, model AddToStringList/ParseCommandString named byShogo; two animation record helper names OURS. Stringnode allocation strlen+sizeofnode, accounting14/listd4, animationf4/f8/stride74, exact cp_Parse30argument/2400token buffer. Native five floatcommands LODSTARTDIST,LODINCREMENT,LODMAXDIST,MIPMAPDISTADD,DrawIndexedDist; +bc isfloat200000, strengthens provisionalconstructorbitfieldmeaning without changingoldbody. SharedModeldeclarationnotpromoted; native original filename stilluncertain."
     }
    ],
    "base_repo": "assets/external/gh_avp2_recon",
@@ -21166,6 +21185,148 @@
     "source_sha256": "06109e3e4bbf91074eca2a6918b381273bf58669d28fbcb7fb6a29d6765b6bfc",
     "evidence_note": "recon/experiments/renderer_source2_evidence.md"
    }
+  },
+  "recon/engine/DE/Shared/dtxmgr.cpp": {
+   "origin": "AVP2-Reconstructed",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/shared/dtxmgr.cpp",
+   "base_sha256": "ef8a6b34b55b262e7e0b4b7d5cccb84d26f0d853a89c5fbd7fa5d74922d52c66",
+   "historical_unit": "dtxmgr.cpp",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/DE/Shared/dtxmgr.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-3",
+     "note": "Own ordinary C++ with AVP2 structural/control-flow ancestry; LT1 layouts, header version, palette dependence, flags and nibble-mask extents recovered from Client.exe. Field/local/comment names are source-guided or explicitly OURS. No Server DTX peer evidenced; Client-only registration."
+    }
+   ]
+  },
+  "recon/engine/units/engine_avp2/SoundInstance.cpp": {
+   "origin": "AVP2-Reconstructed",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/sound/soundinstance.cpp",
+   "base_sha256": "cd2e3bbbc04544697f392a28d5814031137c91f2914826b9db93da820ce392d7",
+   "historical_unit": "SoundInstance.cpp",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_avp2/SoundInstance.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-3",
+     "note": "Own ordinary source back-evolves AVP2 lineage with Shogo method names and static LT1 bodies. Complete private headers copied from existing reconstructed soundbuffer/soundinstance views, refined at measured offsets; peers untouched. Stream class/member/local/comment names are explicitly OURS hypotheses. Source publication exclusively through the promotion gate. Native Miles distance import takes U32 arguments; shared partial mss.h remains untouched. Stream Read clamps at DataEnd7c, Init allocates two aligned buffers; ObjectBank uses released ordinary construction/destruction, not a placement forcing technique."
+    }
+   ]
+  },
+  "recon/engine/units/engine_avp2/SoundBuffer.cpp": {
+   "origin": "AVP2-Reconstructed",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/sound/soundbuffer.cpp",
+   "base_sha256": "f1718b72e1d536dee8a93fc156a06cd4d32f09c672672028b20345c7351d8cb1",
+   "historical_unit": "SoundBuffer.cpp",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_avp2/SoundBuffer.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-3",
+     "note": "Own ordinary source with AVP2 structural ancestry, Shogo class/method names and complete static LT1 oracle. Private header extends existing reconstructed soundbuffer.h at measured offsets. Strict SoundData parser provides same-generation ancestry; LT1 buffer parser additionally returns data start. Helper/local/comment names OURS hypotheses. No AVP2 compressed/cue/filter extras. Publication through promotion only."
+    }
+   ]
+  },
+  "recon/engine/units/engine_avp2/predict.cpp": {
+   "origin": "AVP2-Reconstructed",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/client/predict.cpp",
+   "base_sha256": "d0a1adcef57adbe9256f26a19856c39102627c3abc2c2a4674e2e4c687ca2b39",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_avp2/predict.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-3",
+     "note": "Shogo three pd_* signatures, existing canonical ClientShell pd_Update caller 44040, contiguous native unit before neighboring helpers support identity. LT1 server period shared move/rotation duration; private ClientPredictionData E0..11B and shell time38/3C names OURS offset views. Released inline quaternion implementation already canonical. Shared ABI/tooling untouched."
+    }
+   ]
+  },
+  "recon/engine/units/engine_avp2/memorywatch.cpp": {
+   "origin": "AVP2-Reconstructed / BINARY_GUIDED LT1 extensions",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/client/memorywatch.cpp",
+   "base_sha256": "08bd76b10d6c623d56ad72280285652f565a76e4ceb513fbc732037983e65a59",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_avp2/memorywatch.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-3",
+     "note": "ResetWatches seed retained, two LT1 routines recovered from static body/format strings with Shogo names. Counter/query names OURS where not previously canonical. AVP2 owns SoundMemory definition in this TU; LT1 owning TU is still uncertain and current existing sound buffer definition retained without claiming ownership. No runtime/oracle execution."
+    }
+   ]
+  },
+  "recon/engine/DE/Shared/animtracker.cpp": {
+   "origin": "AVP2-Reconstructed",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/model/animtracker.cpp",
+   "base_sha256": "af4a579e3adf2882cf9518e83055da77f5aa4c0167e8f110f3f589aea91c517f",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/DE/Shared/animtracker.cpp",
+     "modules": [
+      "Client.exe",
+      "Server.dll"
+     ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-3",
+     "note": "Complete raw-pointer LT1 tracker back-evolution: memset44, WORD transition, mutable duration, byte return on SetCurAnim/IsStopped, event callback type1 versus position keys0, string callbacks independent ofDOCALLBACKS, saved key pointer retained across loop wrap. All private view/helper/global/comment names OURS or source-guided. No later AVP2 scaling/weights/IsValid guards added. Native semantic edge cases retained; default duration200 observed but not hardcoded."
+    }
+   ]
   }
  },
  "process_evidence": {

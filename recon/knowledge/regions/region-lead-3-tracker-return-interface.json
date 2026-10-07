@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-3-tracker-return-interface",
+ "sources": [
+  "recon/engine/DE/MiniServ/serverde_impl.cpp",
+  "recon/engine/units/clientde_impl/clientde_impl.cpp",
+  "recon/engine/units/engine_avp2/game_serialize.cpp",
+  "recon/engine/units/engine_avp2/shellnet.cpp"
+ ],
+ "members": [],
+ "insights": [
+  "Native trk_SetCurAnim returns AL 0/1 (DBOOL), confirmed in Client/Server ordinary recovered tracker. Four earlier callers declare void and ignore return. Align those declarations with recovered native API."
+ ],
+ "new_evidence": "Published animtracker.cpp native Client 0x1110 / Server 0x10e1 byte return, existing call sites ignore result.",
+ "next_discriminator": "One neutral whole-cluster compile; any strict loss falsifies safe maintenance publication."
+}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"First region compile: six new strict methods, CreateColor operand reordering; LoadPcx uses separate g_pClientMgr 0x48f918 whereas GetEngineHook uses ClientGlob+0x54 0x48edf4"}

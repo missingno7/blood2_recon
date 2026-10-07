@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"MISSING","peer_gains":{"__warm_fact__":"688d56cf4edd2ec4c33e29988dc7fbeeb34c82f6eb11977b9e49f4a1b4213354"},"peer_losses":["clientde_impl_sys.obj!?cis_CreateColor@@YAKMMMD@Z"],"problems":[],"rva":null,"size":192,"status":"UNPROVEN","strict":false}}

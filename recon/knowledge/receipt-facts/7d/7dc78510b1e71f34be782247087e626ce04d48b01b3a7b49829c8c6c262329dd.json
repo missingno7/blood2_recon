@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Oracle CreateColor performs _ftol conversions into signed EAX directly, then bit-composes R/G/B without unsigned-specific correction; native definition order alone did not resolve the scheduling"}
