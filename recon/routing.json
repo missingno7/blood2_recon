@@ -4,8 +4,8 @@
     "cheap": {
       "role": "cheap bounded reasoning",
       "tool": "scripts/agent/search.py",
-      "model": "gpt-6.1-sol",
-      "reasoning": "low"
+      "model": "gpt-6-luna",
+      "reasoning": "high"
     },
     "medium": {
       "role": "TU/cluster reconstruction",
@@ -16,21 +16,21 @@
     "deep": {
       "role": "deep shared-blocker reasoning",
       "tool": "scripts/agent/context.py similar",
-      "model": "gpt-6-astra",
+      "model": "gpt-6.1-sol",
       "reasoning": "xhigh"
     },
     "synthesis": {
       "role": "very-large-context cross-file analysis",
       "tool": "scripts/agent/context.py --more --seed --callers",
-      "model": "gpt-6-astra",
+      "model": "gpt-6.1-sol",
       "reasoning": "xhigh"
     },
     "brute_force": {
       "role": "deterministic compiler/permutation search",
       "tool": "scripts/agent/search.py",
-      "model": "gpt-6.1-sol",
+      "model": "gpt-6-luna",
       "requires": "explicit discriminator and falsifier",
-      "reasoning": "low"
+      "reasoning": "high"
     },
     "verification": {
       "role": "deterministic verification",
@@ -41,7 +41,7 @@
       "role": "mechanical/local experiment",
       "tool": "scripts/agent/search.py",
       "model": "gpt-6-luna",
-      "reasoning": "low"
+      "reasoning": "high"
     }
   },
   "escalation": [
@@ -62,5 +62,16 @@
     "models": "Configurable bindings from this coordinator runtime; no reconstruction benchmark yet",
     "guidance": "https://developers.openai.com/api/docs/guides/model-selection",
     "reviewed": "2026-10-07"
+  },
+  "model_policy": {
+    "allowed": [
+      "gpt-6.1-sol",
+      "gpt-6-luna"
+    ],
+    "gpt-6.1-sol": "any reasoning level, chosen by difficulty",
+    "gpt-6-luna": "reasoning high or xhigh only",
+    "not_used": [
+      "gpt-6-astra"
+    ]
   }
 }

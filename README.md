@@ -1,6 +1,6 @@
-# Blood II: The Chosen â€” build reconstruction
+# Blood II: The Chosen — build reconstruction
 
-Matching reconstruction of the Blood II (Monolith, 1998â€“99) build from surviving original material:
+Matching reconstruction of the Blood II (Monolith, 1998–99) build from surviving original material:
 retail binaries, official patches, the official Blood II source release, tools, and the Nightmare
 Levels addon, as the verified basis for a native SDL3 port ([`docs/GOALS.md`](docs/GOALS.md)). Status and findings: [`docs/STATUS.md`](docs/STATUS.md); toolchain evidence:
 [`docs/toolchain.md`](docs/toolchain.md); evidence provenance: [`docs/provenance.md`](docs/provenance.md);
