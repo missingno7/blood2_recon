@@ -1,167 +1,270 @@
-"""Fresh function context and provenance from an ordinary source tree. Use --suite engine|renderer|drivers."""
+﻿"""Small active-state queries; large evidence is progressive, cold history is explicit.
+
+python scripts/agent/context.py next --capability synthesis
+python scripts/agent/context.py context FUNC [--more --diff --asm --callers --seed]
+python scripts/agent/context.py state|best|tried|residual|similar FUNC
+python scripts/agent/context.py blockers|gc|refresh
+python scripts/agent/context.py record --meta insight.json
+"""
 import argparse, json, os, sys
 from pathlib import Path
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import agentlib as A
 import scratch as S
 import evidence as E
+import knowledge as K
+
+COMMANDS = ('context', 'state', 'best', 'tried', 'residual', 'similar', 'blockers', 'next',
+            'gc', 'refresh', 'record', 'migrate', 'claim', 'resume', 'status')
 
 
-def flags(man, tu, mod):
-    if mod not in man['modules']:
-        man=next(A.suites.manifest(s) for s in A.suites.SUITES if mod in A.suites.manifest(s)['modules'])
-        tu=next(t for t in man['translation_units'] if t['source']==tu['source'] and A.tu_obj(t)==A.tu_obj(tu))
-    lib = man.get('libraries', {}).get(tu.get('lib'), {})
-    return {'cflags': tu.get('cflags', {}).get(mod, lib.get('cflags', man['modules'][mod]['cflags'])),
-            'defines': tu.get('defines', {}).get(mod, []), 'include_dirs': tu.get('include_dirs', [])}
+def flags(tu, module):
+    man = next(A.suites.manifest(s) for s in A.suites.SUITES if module in A.suites.manifest(s)['modules'])
+    peer = next(t for t in man['translation_units'] if t['source'] == tu['source'] and A.tu_obj(t) == A.tu_obj(tu))
+    lib = man.get('libraries', {}).get(peer.get('lib'), {})
+    return {'cflags': peer.get('cflags', {}).get(module, lib.get('cflags', man['modules'][module]['cflags'])),
+            'defines': peer.get('defines', {}).get(module, []), 'include_dirs': peer.get('include_dirs', man['include_dirs'])}
 
 
-def storage(tu):
-    provenance = A.read_json(A.ROOT / 'recon/provenance.json')['files'].get(tu['source'], {})
-    return {'kind': 'plain', 'stored_as': tu['source'], 'provenance': provenance}
+def clipped(text, limit):
+    if len(text) <= limit: return {'text': text}
+    return {'text': text[:limit], 'truncated': True, 'full_bytes': len(text.encode('utf-8')), 'request': '--more'}
 
-def packet(func, module=None, tu_hint=None, other=False, build=True, pin_rev=None):
+
+def region_packet(tu_hint=None, cluster=None, more=0, diff=False, asm=False, callers=False, seed=False):
+    # A supported but unwritten region is a research packet, not permission to invent
+    # ownership. Search/promotion continue to require actual manifest TUs.
+    idx = K.index()
+    region = idx['targets'].get(cluster) if cluster else None
+    if region and region.get('kind')=='region' and not region.get('sources'):
+        return {'scope':cluster,'kind':'cluster','owning_tus':[], 'images':region['modules'],
+                'functions':region['members'], 'ancestry':region.get('seed_support'),
+                'unresolved_native_bytes':'Unwritten extents: inspect referenced atlas/seed evidence',
+                'blockers':['Confirm source/TU ownership and interfaces before compiling a candidate'],
+                'uncertainty':region.get('uncertainty'),'claim':idx.get('claims',{}).get(cluster),
+                'more':'--seed: ancestry records are referenced in analysis/leverage.json; integration must establish ownership'}
+    scope = A.resolve_scope(tu_hint=tu_hint,cluster=cluster)
+    ledger = A.ledgercheck.load()
+    full = {}
+    for suite in A.suites.SUITES:
+        full.update(A.read_status(A.ROOT/'analysis'/(suite+'_recon_status.json')))
+    rows, unresolved, native = [], [], {}
+    for fn in scope['functions']:
+        accepted = K.accepted(ledger,fn['obj'],fn['symbol'])
+        per = {}
+        for m in fn['modules']:
+            observed = E.result_row(full,m,fn['obj'],fn['symbol']) or {}
+            located = accepted.get(m,{}).get('rva') or observed.get('rva') or observed.get('expected')
+            per[m] = {'status':accepted.get(m,{}).get('status',observed.get('status','NOT_EMITTED')),
+                      'accepted':m in accepted,'rva':located,'location_basis':'accepted' if m in accepted else 'last generated/expected',
+                      'size':accepted.get(m,{}).get('size',observed.get('size'))}
+            if m not in accepted and observed and observed.get('status') not in ('IGNORED','NOT_LINKED','NOT_LINKED_UNCONFIRMED'):
+                if located:
+                    native.setdefault(m,{})[located] = S.original_size(m,int(located,16)) or observed.get('size',0)
+        row = {'function':fn['symbol'],'object':fn['obj'],'images':per}
+        rows.append(row)
+        if any(not v['accepted'] and v['status'] not in ('IGNORED','NOT_LINKED','NOT_LINKED_UNCONFIRMED','NOT_EMITTED') for v in per.values()):
+            k = K.record(fn,idx,ledger)
+            unresolved.append({'target':k['id'],'function':fn['symbol'],'declaration':A.undecorate(fn['symbol']),'object':fn['obj'],
+                               'residuals':k.get('residuals',{}),'residual_current':k.get('residual_current',False),
+                               'frontier':k.get('frontier',[]),
+                               'families':k.get('families',{}),'insights':k.get('insights',[])+k.get('shared_insights',[]),
+                               'blockers':k.get('blockers',[]),'stagnant_rounds':k.get('stagnant_rounds',0),
+                               'reentry':k.get('new_evidence') or k.get('bounded_discriminator') or
+                                          'State a new discriminator/evidence before repeating a failed family',
+                               'cold_refs':k.get('cold_refs',[]),'seed_support':k.get('seed_support')})
+    provenance = A.read_json(A.ROOT/'recon/provenance.json')['files']
+    sources = [{ 'file':t['source'],'object':A.tu_obj(t),'sha256':A.sha((A.ROOT/t['source']).read_bytes()),
+                 'provenance':{k:v for k,v in provenance.get(t['source'],{}).items() if k in ('origin','base_path','base_commit','evidence')},
+                 'modes':{m:flags(t,m) for m in t['modules']}} for t in scope['tus']]
+    # HOT excludes accepted bodies. Full per-function details are progressive.
+    out = {'scope':scope['id'],'kind':scope['kind'],'owning_tus':sources,'images':list(scope['modules']),
+           'claim':idx.get('claims',{}).get(scope['id']),
+           'strict_safe_region_frontier':idx.get('region_frontiers',{}).get(scope['id'],[]) if unresolved else [],
+           'interfaces':[{'file':t['source'],'direct_includes':[name for _,name in A.INCLUDE.findall((A.ROOT/t['source']).read_bytes().decode('latin-1'))]}
+                         for t in scope['tus']],
+           'functions':rows,'unresolved_native_bytes':{m:sum(rr.values()) for m,rr in native.items()},
+           'opportunity_scope':'Located emitted functions, deduplicated by image/RVA; missing/unwritten extents not invented',
+           'unresolved':unresolved if more else [{k:v for k,v in r.items() if k not in ('families','frontier','insights')}
+                 | {'frontier':[{'candidate':f.get('candidate_sha256'),'unsafe':f['unsafe'],'ref':f['ref']} for f in r['frontier']],
+                    'families_total':len(r['families']),
+                    'families':[{ 'family':n,'verdict':v['verdict'],'attempts':v['attempts'],
+                                 'conclusion':str(v.get('conclusion') or v.get('falsifier') or '')[:240]}
+                                for n,v in list(r['families'].items())[:3]], 'insights':r['insights'][-2:]} for r in unresolved],
+           'shared_residuals':[{ 'id':c['id'],'class':c.get('class'),'members':c.get('members',[]),'insights':c.get('insights',[])}
+                     for c in idx['clusters'].values() if any(m['target'] in {r['target'] for r in unresolved} for m in c.get('members',[]))],
+           'more':'--more expands useful unresolved evidence; --diff/--asm/--callers/--seed request detailed evidence'}
+    if more or diff or asm or callers or seed:
+        out['evidence'] = [packet(r['object']+'!'+r['function'],tu_hint=next(t['source'] for t in scope['tus'] if A.tu_obj(t)==r['object']),
+                                 more=more,asm=asm,diff=diff,callers=callers,seed=seed) for r in unresolved]
+    return out
+
+
+def packet(func, module=None, tu_hint=None, other=False, build=False, pin_rev=None, more=0,
+           asm=False, diff=False, callers=False, seed=False):
     A.ensure_consistent()
-    man = A.manifest()
-    fn = A.resolve(func, None, tu_hint, man)
-    tu, sym = fn['tu'], fn['symbol']
-    mods = list(fn['modules'])
-    if module:
-        if module not in mods:
-            raise ValueError('%s is not compiled into %s (TU modules: %s)' % (sym, module, mods))
-        if not other:
-            mods = [module]
-    inputs = A.canonical_inputs(pin_rev)
-    base = E.baseline(inputs, build=build, pin_rev=pin_rev)
-    canon = A.read_status()
-    complete = A.status_complete(canon, man)
-    entry = {k: v for k, v in tu.items() if k not in ('functions', 'not_linked', 'ignore')}
-    entry['function_counts'] = {m: len(v) for m, v in tu.get('functions', {}).items()}
-    entry['not_linked_counts'] = {m: len(v) for m, v in tu.get('not_linked', {}).items()}
-    entry['ignore'] = tu.get('ignore', {})
-    res = {'function': sym, 'undecorated': A.undecorate(sym), 'name_key': A.name_key(sym), 'tu': A.tu_key(tu),
-           'tu_object': fn['obj'], 'tu_text': A.tu_text_path(tu), 'storage': storage(tu), 'manifest_entry': entry,
-           'canonical_inputs': A.inputs_digest(inputs)[:16],
-           'baseline': ({'digest': base['digest'][:16], 'build_rc': base['rc'], 'tools': base.get('tools')}
-                        if base else 'none cached (run without --no-build)'),
-           'modules': {}}
-    for mod in mods:
-        info = fn['modules'][mod]
-        rva = info['expected']
-        row = E.result_row(base['status'], mod, fn['obj'], sym) if base else None
-        if rva is None and row and row.get('rva'):
-            rva = int(row['rva'], 16)
-        crow = E.result_row(canon, mod, fn['obj'], sym)
-        m = {'expected_rva': hex(info['expected']) if info['expected'] is not None else None,
-             'located_rva': row.get('rva') if row else None, 'not_linked_declared': info['not_linked'],
-             'flags': flags(man, tu, mod)}
-        if row:
-            m['status'] = row['status']
-            m['size'] = row['size']
-            m['problems'] = row.get('problems', [])
-        else:
-            m['status'] = 'MISSING' if base else None
-        m['tu_counts'] = E.module_counts(base['status'], mod, fn['obj']) if base else None
-        m['status_file'] = {'status': crow['status'] if crow else None, 'complete': complete.get(mod)}
-        image = Path(A.suites.input_path(A.module_config(mod)['image']))
-        objpath = base['objects'].get(mod, {}).get(fn['obj']) if base else None
-        if objpath and rva is not None:
-            m['response'] = S.compare(mod, str(image), objpath, sym, rva)
-        m['atlas'] = E.atlas_row(mod, rva)
-        m['leverage'] = E.leverage_row(mod, rva)
-        m['seeds'] = E.seed_rows(mod, rva)
-        res['modules'][mod] = m
-    others = [x for x in fn['modules'] if x not in mods]
-    if others:
-        res['other_modules'] = {x: {'expected_rva': hex(fn['modules'][x]['expected']) if fn['modules'][x]['expected'] is not None else None,
-                                    'status': (E.result_row(base['status'], x, fn['obj'], sym) or {}).get('status') if base else None}
-                                for x in others}
-    res['_fn'] = fn
-    res['_base'] = base
+    fn = A.resolve(func, None, tu_hint)
+    sym, tu = fn['symbol'], fn['tu']
+    if module and module not in fn['modules']:
+        raise ValueError('TU is not compiled into ' + module)
+    knowledge = K.record(fn)
+    mods = [module] if module and not other else list(fn['modules'])
+    src = A.ROOT / tu['source']
+    data = src.read_bytes()
+    provenance = A.read_json(A.ROOT / 'recon/provenance.json')['files'].get(tu['source'], {})
+    res = {'target': knowledge['id'], 'function': sym, 'declaration': A.undecorate(sym),
+           'tu': A.tu_key(tu), 'object': fn['obj'], 'source_sha256': A.sha(data),
+           'provenance': {k:v for k,v in provenance.items() if k in ('origin','base','evidence')},
+           'accepted': knowledge['accepted'], 'closed': knowledge['closed'],
+           'modules': {m:{'expected_rva': hex(fn['modules'][m]['expected']) if fn['modules'][m]['expected'] is not None else None,
+                          'not_linked_declared': fn['modules'][m]['not_linked'], 'flags': flags(tu,m)} for m in mods},
+           'tu_context': {'functions': {m:len(v) for m,v in tu.get('functions',{}).items()},
+                          'not_linked': {m:len(v) for m,v in tu.get('not_linked',{}).items()},
+                          'ignore': tu.get('ignore',{})}}
+    limit = 6000 if not more else (24000 if more == 1 else 10**9)
+    if not knowledge['closed'] or more:
+        try:
+            rel, lo, hi = A.locate_body(A.ROOT, A.manifest(), tu, sym)
+            text = (A.ROOT / rel).read_bytes().decode('latin-1')
+            res['source_span'] = {'file': rel, 'first_line': text[:lo].count('\n')+1,
+                                  'last_line': text[:hi].count('\n')+1, **clipped(text[lo:hi],limit)}
+        except ValueError as e:
+            res['source_span'] = {'error': str(e)}
+        res['residual'] = knowledge.get('residuals', {})
+        res['residual_current'] = knowledge.get('residual_current',False)
+        res['residual_scope'] = 'last canonical-source observation; guidance, never accepted proof; stale if source identity differs'
+        res['best'] = [{k:v for k,v in r.items() if k != 'modules'} for r in knowledge.get('frontier',[])][:3]
+        families = knowledge.get('families', {})
+        names = sorted(families, key=lambda n:(families[n]['verdict'] != 'falsified', n))
+        res['tried'] = {n:families[n] for n in names[:(12 if more else 4)]}
+        res['tried_total'] = len(families)
+        res['blockers'] = knowledge.get('blockers', [])
+        res['insights'] = (knowledge.get('insights', []) + knowledge.get('shared_insights', []))[-(12 if more else 4):]
+        res['stagnant_rounds'] = knowledge.get('stagnant_rounds',0)
+    if more:
+        inc = A.include_closure(A.ROOT, src, A.tu_include_dirs(A.ROOT, A.manifest(), tu))
+        res['types_and_prototypes'] = {'scope': 'source declarations; referenced headers, not inferred binary types',
+                                       'headers': sorted(inc), 'signature': A.undecorate(sym)}
+    if build or diff or asm:
+        base = E.baseline(pin_rev=pin_rev)
+        res['baseline'] = {'identity':base['digest'], 'rc':base['rc']}
+        for m in mods:
+            row = E.result_row(base['status'],m,fn['obj'],sym)
+            obj = base['objects'].get(m,{}).get(fn['obj'])
+            rva = fn['modules'][m]['expected'] or (int(row['rva'],16) if row and row.get('rva') else None)
+            if row:
+                res['modules'][m]['verified_observation'] = {k:row.get(k) for k in ('status','rva','size','problems')}
+            if obj and rva is not None:
+                image = A.suites.input_path(A.module_config(m)['image'])
+                res['modules'][m]['response'] = S.compare(m,image,obj,sym,rva)
+                if diff:
+                    detail = S.delta_show(m,image,obj,sym,rva)
+                    res['modules'][m]['diff'] = {k:v for k,v in (detail or {}).items() if k != 'diff'}
+                    res['modules'][m]['diff'].update(clipped((detail or {}).get('diff',''),limit))
+                if asm:
+                    import deltaclass as D
+                    pa = D.insns_pe(image,rva,S.original_size(m,rva) or (row or {}).get('size') or 64,D.atlas_names(m))
+                    res['modules'][m]['oracle_asm'] = clipped('\n'.join('%4x %s'%(x.off,x.text) for x in pa),limit)
+                    got = S.obj_function(obj,sym)
+                    if got:
+                        o,i,b,_,_ = got
+                        pb = D.insns_obj(o,i,0,len(b))
+                        res['modules'][m]['object_asm'] = clipped('\n'.join('%4x %s'%(x.off,x.text) for x in pb),limit)
+    if callers or seed:
+        for m in mods:
+            rva = fn['modules'][m]['expected']
+            if callers and rva is not None:
+                g = E.callgraph(m,A.suites.input_path(A.module_config(m)['image']))
+                res['modules'][m]['callers'] = [E.describe(m,x) for x in g['callers'].get(hex(rva),[])][:20 if not more else 1000]
+                res['modules'][m]['callees'] = [E.describe(m,x) for x in g['callees'].get(hex(rva),[])][:20 if not more else 1000]
+            if seed:
+                res['modules'][m]['seeds'] = E.seed_rows(m,rva)[:3 if not more else 12]
+                res['modules'][m]['atlas'] = E.atlas_row(m,rva)
+    res['more'] = 'Use --more --diff --asm --callers --seed for progressive evidence; cold history via Git refs.'
     return res
 
 
+def query(command, func=None, **options):
+    if command == 'status': return A.ledgercheck.status_report(apply=options.get('apply',False))
+    if not func and (options.get('tu') or options.get('cluster')):
+        region_data = region_packet(options.get('tu'),options.get('cluster'),options.get('more',0),
+                               options.get('diff',False),options.get('asm',False),options.get('callers',False),options.get('seed',False))
+        if command == 'context': return region_data
+        if command == 'state': return {k:region_data.get(k) for k in ('scope','kind','functions','unresolved_native_bytes')}
+        if command == 'best': return {'scope':region_data['scope'],'region_frontier':region_data.get('strict_safe_region_frontier',[]),
+                     'targets':[{k:r.get(k) for k in ('target','frontier')} for r in region_data.get('unresolved',[])]}
+        if command == 'tried': return {'scope':region_data['scope'],'targets':[{k:r.get(k) for k in ('target','families','families_total')}
+                                                                      for r in region_data.get('unresolved',[])]}
+        if command == 'residual': return {'scope':region_data['scope'],'targets':[{k:r.get(k) for k in ('target','residuals','residual_current')}
+                      for r in region_data.get('unresolved',[])],'groups':region_data.get('shared_residuals',[])}
+        if command == 'similar': return {'scope':region_data['scope'],'groups':region_data.get('shared_residuals',[])}
+        if command in ('claim','resume'):
+            receipts = [p for p in sorted(A.RESULTS.glob('*.json')) if A.read_json(p).get('scope')==region_data['scope']]
+            if command == 'resume':
+                latest = A.read_json(receipts[-1]) if receipts else {}
+                return {'current':region_data,'handoff':latest.get('handoff'), 'result_ref':str(receipts[-1]) if receipts else None,
+                        'source_current':latest.get('source_identity')=={s['file']:s['sha256'] for s in region_data['owning_tus']},
+                        'baseline_current':latest.get('handoff',{}).get('baseline_identity')==A.digest([A.inputs_digest(A.build_inputs()),None])}
+            meta = A.read_json(options['meta']) if options.get('meta') else {}
+            value = {'version':1,'kind':'claim','scope':region_data['scope'],'lane':meta.get('lane','region-owner'),
+                     'source_identity':{s['file']:s['sha256'] for s in region_data['owning_tus']},
+                     'handoff':{'claimed_region':region_data['scope'],'owner':meta.get('owner',meta.get('lane')),
+                                'baseline_identity':A.inputs_digest(),'functions':len(region_data['functions']),
+                                'next_discriminator':meta.get('next_discriminator'),'status':'claimed',
+                                'last_verified_checkpoint':'accepted state; exploration not yet started'}}
+            return {'claim_file':str(K.write_receipt(value)),'scope':region_data['scope'],'functions':len(region_data['functions'])}
+    if command == 'next': return K.next_tasks(options.get('capability'))[:options.get('top',10)]
+    if command == 'blockers':
+        return [{'target':tid, 'blockers':k.get('blockers',[]), 'stagnant_rounds':k.get('stagnant_rounds',0)}
+                for tid,k in K.index()['targets'].items() if not k.get('closed') and
+                (k.get('blockers') or k.get('stagnant_rounds',0)>=10)]
+    if command in ('gc','refresh','migrate'):
+        import lifecycle as L
+        return getattr(L,command)(apply=options.get('apply',False))
+    if command == 'record':
+        value = A.read_json(options['meta'])
+        fn = A.resolve(value['function']) if value.get('function') else None
+        if fn:
+            value = {'version':1, 'kind':'insight', 'suite':A.SUITE, 'obj':fn['obj'],
+                     'observations':[dict(value, function=fn['symbol'], tu=A.tu_key(fn['tu']),
+                                          source_identity=A.sha((A.ROOT/fn['tu']['source']).read_bytes()))]}
+        elif value.get('scope') and value.get('kind') in ('handoff','claim'):
+            if not value.get('handoff'): raise ValueError('Region handoff needs a handoff object')
+        elif value.get('kind') != 'cluster' or not value.get('id'):
+            raise ValueError('Insight needs function, or kind=cluster and id')
+        return {'result_file':str(K.write_receipt(value))}
+    fn = A.resolve(func, None, options.get('tu'))
+    k = K.record(fn)
+    if command == 'state': return {key:k.get(key) for key in ('id','accepted','modules','closed','tu')}
+    if command == 'best': return {'accepted':k['accepted'], 'frontier':k.get('frontier',[])}
+    if command == 'tried': return k.get('families',{})
+    if command == 'residual': return {'canonical':k.get('residuals',{}), 'candidate':k.get('candidate_residuals',{}),
+                                     'scope':'guidance only; last observed source identities in knowledge record'}
+    if command == 'similar': return K.similar(fn)
+    return packet(func,options.get('module'),options.get('tu'),options.get('other_module',False),
+                  False,options.get('pin_rev'),options.get('more',0),options.get('asm',False),
+                  options.get('diff',False),options.get('callers',False),options.get('seed',False))
+
+
 def main(argv):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('function')
-    ap.add_argument('--module')
-    ap.add_argument('--tu')
-    ap.add_argument('--pin-rev', help='baseline with build_engine.py/engverify.py as committed at this revision')
-    for f in ['asm', 'seed', 'other-module', 'callers', 'history', 'body', 'diff', 'no-build']:
-        ap.add_argument('--' + f, action='store_true')
-    ap.add_argument('--suite', choices=A.suites.SUITES, default='engine')
-    a = ap.parse_args(argv)
-    A.configure(a.suite)
-    res = packet(a.function, a.module, a.tu, a.other_module, not a.no_build, a.pin_rev)
-    fn, base = res.pop('_fn'), res.pop('_base')
-    man = A.manifest()
-    sym = fn['symbol']
-    for mod, m in res['modules'].items():
-        image = A.suites.input_path(A.module_config(mod)['image'])
-        rva = int(m['located_rva'] or m['expected_rva'], 16) if (m['located_rva'] or m['expected_rva']) else None
-        objpath = base['objects'].get(mod, {}).get(fn['obj']) if base else None
-        if a.asm and rva is not None:
-            import deltaclass as D
-            size = S.original_size(mod, rva) or m.get('size') or 64
-            m['oracle_asm'] = ['%4x  %s' % (x.off, x.text) for x in D.insns_pe(image, rva, size, D.atlas_names(mod))]
-            got = S.obj_function(objpath, sym) if objpath else None
-            if got:
-                o, i, data, mask, rel = got
-                m['object_asm'] = ['%4x  %s' % (x.off, x.text) for x in D.insns_obj(o, i, 0, len(data))]
-        if a.diff and objpath and rva is not None:
-            m['diff'] = S.delta_show(mod, image, objpath, sym, rva)
-        if a.seed and rva is not None:
-            out = []
-            for s in m['seeds'][:3]:
-                p = E.seed_object(s['seed'], mod, s['seed_unit'] or '', s['seed_func'] or '')
-                row = dict(s, object=os.path.relpath(p, A.ROOT) if p else None)
-                if p:
-                    import deltaclass as D, io
-                    try:
-                        name, B = D.obj_function(p, s['seed_func'])
-                        Aa = D.insns_pe(image, rva, S.original_size(mod, rva) or 64, D.atlas_names(mod))
-                        r = D.classify(Aa, B, asserted=True)
-                        buf = io.StringIO()
-                        D.show(Aa, B, r, buf)
-                        row['deltaclass'] = {'class': r.get('class'), 'flags': r.get('flags'), 'diff': buf.getvalue()}
-                    except (SystemExit, Exception) as e:
-                        row['deltaclass'] = {'error': repr(e)[:200]}
-                out.append(row)
-            m['seed_diffs'] = out
-        if a.callers and rva is not None:
-            g = E.callgraph(mod, image)
-            m['callers'] = [E.describe(mod, x) for x in g['callers'].get(hex(rva), [])]
-            m['callees'] = [E.describe(mod, x) for x in g['callees'].get(hex(rva), [])]
-            m['callers_scope'] = 'direct call/jmp rel32 inside inventory function extents; indirect calls not assigned'
-    if a.body:
-        with S.tree(label='ctx') as root:
-            try:
-                rel, lo, hi = A.locate_body(root, man, fn['tu'], sym)
-                text = (root / rel).read_bytes().decode('latin-1')
-                res['body'] = {'file': rel, 'first_line': text[:lo].count('\n') + 1, 'text': text[lo:hi],
-                               'file_sha256': A.sha((root / rel).read_bytes())}
-            except ValueError as e:
-                res['body'] = {'error': str(e)}
-            res['private_files'] = {f: A.sha((root / f).read_bytes()) for f in sorted(A.private_files(root, man, fn['tu']))}
-    if a.history:
-        rows = E.history(sym)
-        groups = {}
-        for r in rows:
-            key = r.get('effective_output_id') or r.get('outcome')
-            g = groups.setdefault(key, {'variants': [], 'rounds': [], 'families': []})
-            g['variants'].append(r['variant'])
-            g['rounds'].append(r['round'])
-            if r.get('family') not in g['families']:
-                g['families'].append(r.get('family'))
-            g['latest'] = {mod: {k: v.get(k) for k in ('status', 'differing_bytes', 'first_difference', 'peer_losses')}
-                           for mod, v in (r.get('modules') or {}).items()}
-        short_name = (res.get('name_key') or sym).split('::')[-1]
-        res['history'] = {'experiments': len(rows), 'rounds': len({r['round'] for r in rows}),
-                          'stagnant_rounds': rows[-1].get('stagnant_rounds') if rows else 0, 'groups': groups,
-                          'negative_knowledge': E.negative_history(sym, short_name, max_lines=40)}
-    print(json.dumps(res, indent=1))
+    if not argv or argv[0] not in COMMANDS: argv = ['context'] + argv
+    ap = argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('command',choices=COMMANDS)
+    ap.add_argument('function',nargs='?')
+    ap.add_argument('--suite',choices=A.suites.SUITES,default='engine')
+    ap.add_argument('--module'); ap.add_argument('--tu'); ap.add_argument('--pin-rev')
+    ap.add_argument('--cluster')
+    ap.add_argument('--capability',choices=('mechanical','cheap','medium','deep','synthesis','brute_force','verification'))
+    ap.add_argument('--meta',type=Path); ap.add_argument('--top',type=int,default=10)
+    ap.add_argument('--more',action='count',default=0)
+    for flag in ('asm','diff','callers','seed','other-module','body','history','no-build','families','apply'):
+        ap.add_argument('--'+flag,action='store_true')
+    a = ap.parse_args(argv); A.configure(a.suite)
+    if a.command in ('context','state','best','tried','residual','similar','claim','resume') and not (a.function or a.tu or a.cluster):
+        ap.error('Supply FUNC, --tu NAME or --cluster ID')
+    if a.command == 'record' and not a.meta: ap.error('record requires --meta')
+    options = dict(vars(a)); options.pop('command'); options.pop('function'); options.pop('suite')
+    print(json.dumps(query(a.command,a.function,**options),indent=1))
 
 
-if __name__ == '__main__':
-    main(sys.argv[1:])
+if __name__ == '__main__': main(sys.argv[1:])

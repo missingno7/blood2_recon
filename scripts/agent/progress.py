@@ -2,12 +2,15 @@
 from collections import defaultdict
 
 
-PRODUCTIVITY_RULE = 'strict-safe-frontier-v1'
+PRODUCTIVITY_RULE = 'strict-safe-frontier-v2'
 
 
 def _peer_safe(record):
     modules = record.get('modules') or {}
-    return bool(modules) and not any(m.get('peer_losses') for m in modules.values())
+    ranks = {'EXACT_MATCH':2,'FUNCTION_MATCH_STRICT':1}
+    return bool(modules) and not any(m.get('peer_losses') or
+        (m.get('baseline_status') in ranks and ranks.get(m.get('status'),0)<ranks[m['baseline_status']])
+        for m in modules.values())
 
 
 def _metric(module):

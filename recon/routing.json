@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "capabilities": {
+    "cheap": {
+      "role": "cheap bounded reasoning",
+      "tool": "scripts/agent/search.py",
+      "model": "gpt-6.1-sol",
+      "reasoning": "low"
+    },
+    "medium": {
+      "role": "TU/cluster reconstruction",
+      "tool": "scripts/agent/context.py --tu NAME --more",
+      "model": "gpt-6.1-sol",
+      "reasoning": "high"
+    },
+    "deep": {
+      "role": "deep shared-blocker reasoning",
+      "tool": "scripts/agent/context.py similar",
+      "model": "gpt-6-astra",
+      "reasoning": "xhigh"
+    },
+    "synthesis": {
+      "role": "very-large-context cross-file analysis",
+      "tool": "scripts/agent/context.py --more --seed --callers",
+      "model": "gpt-6-astra",
+      "reasoning": "xhigh"
+    },
+    "brute_force": {
+      "role": "deterministic compiler/permutation search",
+      "tool": "scripts/agent/search.py",
+      "model": "gpt-6.1-sol",
+      "requires": "explicit discriminator and falsifier",
+      "reasoning": "low"
+    },
+    "verification": {
+      "role": "deterministic verification",
+      "tool": "scripts/agent/promote.py",
+      "model": null
+    },
+    "mechanical": {
+      "role": "mechanical/local experiment",
+      "tool": "scripts/agent/search.py",
+      "model": "gpt-6-luna",
+      "reasoning": "low"
+    }
+  },
+  "escalation": [
+    {
+      "when": "shared residual shape",
+      "to": "deep"
+    },
+    {
+      "when": "TU/global declaration reasoning required",
+      "to": "synthesis"
+    },
+    {
+      "when": "repeated convergence without new evidence",
+      "to": "blocked; request evidence"
+    }
+  ],
+  "basis": {
+    "models": "Configurable bindings from this coordinator runtime; no reconstruction benchmark yet",
+    "guidance": "https://developers.openai.com/api/docs/guides/model-selection",
+    "reviewed": "2026-10-07"
+  }
+}

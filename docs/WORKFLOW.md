@@ -1,114 +1,143 @@
-# Historical reconstruction workflow
+﻿# Ordinary-source reconstruction workflow
 
-Ordinary source in `recon/engine`, `recon/renderer`, `recon/drivers` and shared `recon/libs` is canonical.
-There is no seeded materialization before a build. Source ancestry is indexed in
-`recon/provenance.json`; existing provenance headers remain intact. The shipping images and genuine
-historical toolchains remain read-only evidence/dependencies, never executable fallbacks.
+Canonical source is ordinary C/C++ under `recon/{engine,renderer,drivers,libs}`. Ancestry is
+`recon/provenance.json`. Shipping binaries are read-only verification oracles; the historical
+compiler/dependencies and every verification rule remain authoritative.
 
-## Build and verify
+## Start and choose scope
 
 ```powershell
-python scripts/build_engine.py
-$env:PYTHONHASHSEED='0'
-python scripts/build_renderer.py
-python scripts/build_drivers.py
-python scripts/ledgercheck.py --baseline build/refactor_baseline
+python scripts/agent/context.py next --capability synthesis
+python scripts/agent/context.py --tu Huffman.cpp
+python scripts/agent/context.py claim --tu Huffman.cpp --meta claim.json
+python scripts/agent/context.py resume --tu Huffman.cpp
+python scripts/agent/context.py --tu Huffman.cpp --more --diff --seed
+```
+
+Choose the largest coherent region for which source/compiler/oracle feedback is interpretable.
+A region can be one TU or confirmed source TUs belonging to a residual cluster. There are no
+quotas, prescribed hierarchy or fixed region sizes. A lead owns recovery/back-evolution for that
+region; sub-agents use private copies to test bounded discriminators or collect evidence. A
+function input remains useful for last-mile work. An unmapped atlas region is a research task,
+not permission to invent its owning source file. A cluster must have confirmed source ownership
+before search/promotion. Select `--suite engine|renderer|drivers`; shared TUs report all peer images.
+
+The default packet contains accepted state, region opportunity, ancestry/provenance, modes,
+residuals, a small frontier, tested families and blockers. Accepted bodies and cold journals are
+omitted. `--more`, `--diff`, `--asm`, `--seed`, `--callers` progressively expand evidence. Types
+come from source signatures/header references; unrecovered binary layouts remain uncertain.
+
+Queries use the same CLI: `state FUNC`, `best FUNC`, `tried FUNC`, `residual FUNC`, `similar FUNC`,
+`blockers`, `next`. `recon/routing.json` maps capability classes to tools/models; workflow logic
+contains no model names. Unknown residual classes and unmapped evidence stay explicit.
+
+## Iterate and compare
+
+```powershell
+Copy-Item recon/engine/DE/Shared/Huffman.cpp candidates/my-lane/huffman.cpp
+python scripts/agent/search.py --tu Huffman.cpp candidates/my-lane/huffman.cpp --meta round.json
+python scripts/agent/search.py FUNC candidates/my-lane/body.cpp --meta round.json
+python scripts/agent/context.py record --meta insight.json
+```
+
+`round.json` states `lane`, `family`, `prediction`, `falsifier`, optional `conclusion`,
+`verdict` (falsified/inconclusive/blocked-by), `new_discriminator` / `new_evidence`, `blocker`,
+`next_discriminator`, `ungated_work`, and `model` / `tokens` if available. Unknown usage is left
+null; there is no telemetry service. Rerunning a stated falsified family requires new evidence
+or a discriminator. Novelty is separate from strict-safe improvement; worse novel output is
+still stagnation. Plateaued items require an evidence-based re-entry condition.
+An explicitly `bounded_discriminator` can route a function to cheap reasoning; add
+`compiler_search` for a deterministic codegen-tail sweep. A cluster insight can state
+`new_evidence` / `next_discriminator` without copying the insight into every member record.
+
+Candidates are complete ordinary TU source, one braced function body, or a hash-checked JSON
+patch (`edits`: file/base_sha256/old/new). Multi-TU clusters use patches across their claimed
+sources/private headers. Existing private-header rules still refuse unreviewed global edits.
+A source-file candidate is retained as a compact replacement patch, not a temporary TU snapshot.
+
+Search first compiles affected TUs, then verifies selected whole images and reports TU outcomes:
+newly strict, retained strict, improved/unchanged non-strict, regressions, binding problems,
+structural differences and residual groups. Every peer image is included. Equal target bytes
+alone never skip regression checks; reuse requires equal whole-region objects and the same
+baseline/proof context. These results are exploratory, not strict publication.
+Known accepted-byte loss rejects locally; binding-only failure advances because other objects
+may resolve it. Local-only outcomes explicitly identify unverified outside-region peers.
+
+Search writes an immutable receipt/handoff in `recon/results/`. Workers do not mutate LOG,
+shared histories, accepted state or quantitative docs. Return its path, the candidate and any
+ungated useful work. `resume` folds current evidence and the latest handoff; source identity
+mismatches are visible. A new agent can resume without rereading the conversation.
+Return a final `kind: handoff`, `scope`, `source_identity` and `handoff` with `status: returned`
+through `context.py record --meta return.json`. Claims are coordinator-visible ownership evidence,
+not a distributed lease service; the coordinator assigns overlapping work deliberately.
+
+## Integrate and verify
+
+```powershell
+python scripts/agent/promote.py --tu Huffman.cpp candidates/my-lane/huffman.cpp
+python scripts/agent/promote.py FUNC candidates/my-lane/body.cpp
+python scripts/agent/promote.py --recover
 python scripts/agent/test_agent_tools.py
 ```
 
-Successful full builds regenerate only the built images in `recon/strict_ledger.json`; they refuse to
-erase or relocate an existing strict claim. Partial `--tu` and renderer `--rank` builds write generated
-details only. Detailed `analysis/*_recon_status.json` files feed atlas/leverage, not committed state.
-After merging source and experiment records from parallel lanes, the coordinator runs the full suite
-builds and regenerates the ledger against both parent claim sets; never merge or edit the ledger by hand.
-The ledger records image, object, function symbol, RVA, size, verifier status and owning TU; counts
-are derived. `ledgercheck.py` checks each baseline function's status, RVA and size, including non-strict
-rows during migration. Intel hash-bearing generated symbols use the manifest's existing unique regex
-identity; verification still sees the real COFF symbols and unchanged strict rules.
+Only the designated integrator publishes. Promotion retains the existing acceptance funnel:
+fresh clean baseline -> clean candidate -> independent clean stored-source reproduction, all
+three across all eight images. It protects parent strict claims, exact peers, RVAs/sizes,
+NOT_LINKED/IGNORED, verified vtables, relocations/data/IAT bindings and conflict sets. No weakening
+of engverify or linker checks is part of consolidation. `--verify-only` is an intermediate dry
+run; running it immediately before publication repeats the same three builds. `--allow-neutral`
+permits source maintenance with every protection retained. Function `--rva IMAGE=0xRVA` remains
+available; region location/flag/interface changes need reviewed manifest integration.
 
-Engine: VC5 SP3, module/TU flags pinned in its manifest. Renderers: ICL 3.0 P98309 for the 2.1 images,
-ICL 2.4 P98012 for SDK images, with per-TU VC5 overrides retained. Drivers: their historical manifest
-toolchains and authentic CRT library members. Compiler ranking remains exploratory.
-
-## Edit and promote
-
-```powershell
-python scripts/agent/context.py FUNC --suite renderer --body --diff --history
-Copy-Item recon/renderer/d3d/file.cpp candidates/me/file.cpp
-# Edit the ordinary candidate source.
-python scripts/agent/search.py FUNC candidates/me/file.cpp --suite renderer --meta round.json
-python scripts/agent/promote.py FUNC candidates/me/file.cpp --suite renderer
-python scripts/agent/promote.py --recover
-```
-
-`promote.py` alone runs the full acceptance gate: a fresh baseline, candidate build and independent
-reproducibility build across all eight images. Use `--verify-only` only for an intermediate dry run;
-do not run it immediately before a real promotion, since the promotion invocation repeats those three
-clean builds (about two minutes on the calibrated host).
-
-Use `engine`, `renderer`, or `drivers` for `--suite` (engine is the default). FUNC is a decorated
-symbol, `object.obj!symbol`, unique name, or `Image:0xRVA`. Candidates can be whole ordinary TU files,
-single braced bodies, or `--patch` JSON edits to the TU and private headers with `base_sha256`, `old`
-and `new`. A scratch tree may be edited directly; pass its edited TU file as the winner. Cross-TU/shared
-header edits and new-TU/flag changes still need integrator review; they are not silently accepted by
-the single-function patch interface. `--allow-neutral` permits maintenance without a strict gain,
-with all regression and reproducibility checks retained. `--rva IMAGE=0xRVA` publishes proven location
-evidence with the source. `--pin-rev` requires a revision with the ordinary-source suite interface;
-pre-migration tool revisions cannot build the migrated layout.
-
-Source recovery and back-evolution are owned per TU or coherent cluster by one lead; sub-agents work on
-functions inside that TU's context. Use single-function search for bounded discriminators with an
-explicit prediction and falsifier. Do not assign plateaued residues without new evidence. Time-box runs
-to about 100 minutes, record verified increments, and leave a resumable handoff.
-
-Scratch is a private copy of ordinary sources. Searches cache unchanged TU objects using the compiler
-identity, effective flags/defines/include paths and the source's recursive include closure; unrelated
-notes do not invalidate objects, and a changed header invalidates only TUs that include it. Every
-selected module is still verified whole.
-`-Qip` still compiles the entire TU. Useful history and content-addressed candidate text are tracked
-under `recon/experiments/`; candidate directories, caches and compiler artifacts are ignored.
-
-Promotion holds one lock, builds a fresh clean baseline against the committed ledger, applies the
-candidate, builds and strictly verifies all eight images, protects baseline strict peers and location/
-size facts, NOT_LINKED/IGNORED, vtables and binding-conflict sets, and independently rebuilds the exact
-ordinary source to prove reproducibility. Source files, manifests when requested, ledger and generated
-details publish together using a rollback journal. `--verify-only` never publishes. Readers fail
-closed while a journal is pending; recovery preserves concurrent edits. No re-derivation or seed audit
-runs in this gate. A coordinator makes the commit.
-
-Compiler objects are checked byte-for-byte except COFF timestamps, the literal scratch-root string
-(including a truncated prefix) in Intel's `.comment` command record, and uniquely manifest-declared
-generated symbol names in the COFF symbol/string table. Two Intel destructor names vary even between
-otherwise identical clean builds. Full status details use those same unique declared names for comparison;
-all addresses, relocation-check outcomes and conflict facts remain compared. No executable/data bytes or relocations are normalized for
-reproducibility. Equal-length scratch roots preserve VC5 symbol-table ordering. Migration object
-differences are documented separately: changing canonical include paths changes Intel `.comment`
-strings and can change generated hashes or VC5 symbol order, while strict verification stays unchanged.
-
-## Worktrees and provenance
-
-The build registry locates ignored oracles in `BLOOD2_ORACLE_ROOT` (an absolute main-checkout path),
-then the local checkout, then Git's common-directory parent. A git worktree needs historical
-toolchains installed on the same host; canonical headers are now in `recon/libs`, so it needs no
-`build/src` header materialization. Scratch copies sources only; oracles stay in the main checkout.
-Locks and journals are checkout-local: a single designated integrator publishes to each checkout.
+One lock and a rollback journal publish ordinary source, accepted rows and generated details.
+Readers fail closed on a pending journal; recovery preserves concurrent edits. Locks/journals
+are checkout-local. Worker lanes return immutable receipts and source candidates, and do not
+edit accepted state. The coordinator integrates sources and runs builds/gate against all parent
+claims; it reviews and commits. Per-image line-oriented state reduces incidental merge conflicts,
+but merged source always needs verification. A conflict-free textual merge is never proof.
 
 ```powershell
-$env:BLOOD2_ORACLE_ROOT='D:\Prog\blood2_recon'
-python scripts/provenance.py diff recon/engine/DE/win/bindmgr.cpp
-python scripts/provenance.py export build/public-export
+python scripts/build_engine.py
+python scripts/build_renderer.py
+python scripts/build_drivers.py
+python scripts/ledgercheck.py --baseline build/consolidation
+python scripts/agent/context.py status --apply
 ```
 
-Diff reads the pinned Git revision (or hash-pinned released snapshot), checks its recorded base hash,
-and shows current changes. Historical hashes pin worktree bytes including CRLF conversion; exact
-hash-matching local bytes are a fallback for that conversion. Export reuses the old copy-range alignment
-logic in `export_ranges.py` and runs the optional seed audit on inserted and ordinary exported text.
-Export is preparation, not a certified distributable: missing bases or audit findings fail explicitly,
-and export alignment can change whitespace, so a future public release needs independent build,
-verification and licence review. It does not alter canonical private source.
+Full successful builds regenerate only the affected `recon/state/<image>.tsv` rows and refuse
+claim loss/relocation. Partial/ranking builds never publish state. Direct builds have one status
+writer per checkout; parallel exploration uses private scratch. The ledger stores only accepted
+strict claims; full non-strict/vtable/conflict details are derived in ignored `analysis/*status.json`.
+`ledgercheck --baseline` deliberately checks exact per-function migration, including non-strict
+statuses; promotion uses its monotonic strict check. Do not confuse the two.
 
-Shared libraries have one canonical copy. `misc` keeps three named Dynarray revisions (released,
-patched game, renderer inline-helper revision) because their inline code differs; identical supporting
-headers are shared in `misc/common`. Collapsing those revisions would change the historical build.
-Include lists explicitly preserve each TU's old header precedence; source-local lookup still comes
-first. Do not reorder them casually.
+## HOT, WARM, COLD and collection
+
+- Canonical: ordinary source/manifests, provenance and accepted per-image TSV claims.
+- WARM: compact immutable receipts and source-identified residual/negative-knowledge records.
+  They replace per-function JSONL hot histories. Reviewed facts are evidence, not extra proof.
+- HOT: ignored content-keyed index and query packets derived from WARM and accepted state.
+  Frontiers (at most three distinct trade-offs), scheduling/closure, claims and counts are derived.
+- COLD: pinned Git history, frozen `recon/engine/LOG.md`, phase documents and full historical
+  receipts. Queries follow references, never scan these by default.
+
+Coordinator `context.py refresh --apply` collects current residuals/ancestry and imports relevant
+cold negative knowledge once. `gc` is a deterministic dry run; `gc --apply` removes dominated,
+duplicate or closed artifacts only after proving exact preservation in Git. Unique uncommitted
+or proof-referenced evidence stays. No journal or another lane's scratch is collected. Closed
+functions leave HOT; completed TU records can collapse to provenance after archive verification.
+
+Object-cache keys retain effective flags, compiler/include identities and recursive include
+closures; metadata notes do not invalidate code. Failed baselines are not cached. Derived facts
+use content identities; accepted proof never depends on caches. Equal-length scratch paths and
+the existing COFF timestamp/.comment/generated-symbol normalizations remain unchanged; no code,
+data or relocation bytes are normalized for clean reproducibility.
+Installed compiler passes, headers and CRT libraries enter baseline identity. Private-header
+identities also guard reuse; a target-output hash by itself never skips peer verification.
+
+Engine uses VC5 SP3; retail renderers ICL 3.0, SDK renderers ICL 2.4, with pinned per-TU VC5
+overrides. Drivers retain authentic historical CRT members. Preserve include order and the
+three historically distinct Dynarray revisions. Worktrees locate ignored oracles through
+`BLOOD2_ORACLE_ROOT` or Git's common-directory parent. Public provenance/export auditing remains
+optional and is not a private promotion condition. `scripts/provenance.py diff FILE` reads the
+pinned ancestry; coordinator review is still required for shared/global source changes.

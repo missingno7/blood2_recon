@@ -20873,5 +20873,41 @@
    ],
    "notes": "Measured LT1 flat single-video ownership, genuine Win32/DirectDraw SDK ABI. Existing canonical vid_StartVideo/StopVideo/IsVideoPlaying names are OURS and reused consistently. Init/Term names OURS. StartVideo remains UNPROVEN, UpdateVideo absent. Partial sound view agrees with canonical +0x120/+0x12c fields; full sound class not redefined."
   }
+ },
+ "process_evidence": {
+  "recon/state/*.tsv": {
+   "origin": "Full-build verified strict-state migration",
+   "base_commit": "a58aa68390afaa0851e10aed82cb37e3506f0e89",
+   "base_path": "recon/strict_ledger.json",
+   "base_sha256": "ce4bc4993e26668cd6be43ce0e47130af54e081441330c58a6fba6356900ba58",
+   "evidence": "build/consolidation/final-clean-build.json; recon/experiments/consolidation-migration.json"
+  },
+  "recon/results/legacy-*.json": {
+   "origin": "Compact transformation of pinned ordinary experiment histories",
+   "base": "Per-file Git commit/blob references in recon/experiments/consolidation-migration.json"
+  },
+  "recon/results/cold-*.json": {
+   "origin": "Deterministic extraction from the same pinned histories; full unique evidence stays in Git",
+   "base": "Each receipt archive/ref"
+  },
+  "recon/results/*.json": {
+   "origin": "Immutable ordinary-source process experiment or worker handoff; per-receipt source/environment/reproduction references"
+  },
+  "recon/knowledge/*.json": {
+   "origin": "Coordinator extraction of source-identified build residuals and pinned historical facts; not an accepted proof ledger",
+   "base": "Per-record source/build identity and cold references"
+  },
+  "recon/routing.json": {
+   "origin": "OURS: configurable capability bindings, not a model-quality benchmark"
+  },
+  "scripts/agent/knowledge.py": {
+   "origin": "OURS: replaces active shared JSONL/history scans; reuses existing agentlib/evidence/progress and Icy Tower compact-evidence pattern"
+  },
+  "scripts/agent/lifecycle.py": {
+   "origin": "OURS: archive-proven migration/GC replaces obsolete journals and TU materializations"
+  },
+  "recon/experiments/consolidation-migration.json": {
+   "origin": "OURS: exact pinned Git archive proof before removal"
+  }
  }
 }

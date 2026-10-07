@@ -27,7 +27,7 @@ def tree(overrides=None, man=None, keep=False, label='scratch'):
 
 def populate(root, overrides=None, man=None):
     root = Path(root)
-    shutil.copytree(A.ROOT / 'recon', root / 'recon', ignore=shutil.ignore_patterns('experiments'))
+    shutil.copytree(A.ROOT / 'recon', root / 'recon', ignore=shutil.ignore_patterns('experiments', 'results', 'knowledge', 'LOG.md'))
     # The selected suite can override its manifest (e.g. an evidence-supported RVA).
     if man is not None:
         for p in (root / 'recon' / A.SUITE).glob('manifest*.json'): p.unlink()
@@ -75,7 +75,7 @@ def tool_identity(root=None):
     return out
 
 
-def build(root, modules=None, cache=None, timeout=3600, pin_rev=None):
+def build(root, modules=None, cache=None, timeout=3600, pin_rev=None, tu_filter=None):
     """Run build_engine.py on scratch ROOT in a worker process. Returns {'rc', 'status', 'log', 'cache',
     'objects': {module: {obj: path}}, 'seconds', 'tools'}. pin_rev: use build_engine.py/engverify.py as
     committed at that git revision instead of the working tree."""
@@ -88,6 +88,8 @@ def build(root, modules=None, cache=None, timeout=3600, pin_rev=None):
         cmd += ['--cache', str(cache)]
     for m in modules or []:
         cmd += ['--module', m]
+    if tu_filter:
+        cmd += ['--tu', tu_filter]
     t0 = time.time()
     r = subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=timeout)
     if r.returncode or not out.exists():
@@ -217,10 +219,11 @@ class _Guard:
             if tree is not None:
                 key = A.digest({'cmd': [self._norm(a) for a in cmd[1:]], 'cwd': self._norm(cwd),
                                 'compiler': self._norm(cmd[0]), 'cl': self._tool[cmd[0]],
+                                'compiler_passes': {self._norm(p):h for p,h in A.compiler_dependencies(cmd[0]).items()},
                                 'INCLUDE': self._norm(env.get('INCLUDE', '')), 'src': A.sha(open(src, 'rb').read()),
                                 'tree': tree})
-            hit = Path(self.cache) / (key + '.obj')
-            if hit.exists():
+            hit = Path(self.cache) / (key + '.obj') if key else None
+            if hit and hit.exists():
                 shutil.copyfile(hit, fo)
                 self.hits += 1
                 return subprocess.CompletedProcess(cmd, 0, json.loads(hit.with_suffix('.json').read_text())['stdout'], '')
@@ -232,7 +235,7 @@ class _Guard:
         return r
 
 
-def worker(root, out, cache=None, modules=None, pin=None):
+def worker(root, out, cache=None, modules=None, pin=None, tu_filter=None):
     if pin:
         sys.path.insert(0, os.path.abspath(pin))
     import importlib, engverify
@@ -267,6 +270,8 @@ def worker(root, out, cache=None, modules=None, pin=None):
             be = importlib.import_module('build_' + suite)
             be.subprocess = guard
             argv = ['--root', root] + [x for m in selected for x in ('--module', m)]
+            if tu_filter:
+                argv += ['--tu', tu_filter]
             try:
                 rc |= be.main(argv) or 0
             except Exception as e:
@@ -376,8 +381,18 @@ def compare(module, image, objpath, sym, rva, with_delta=True):
             pb = D.insns_obj(o, secidx, 0, len(data))
             r = D.classify(pa, pb, asserted=True)
             res['deltaclass'] = {'class': r.get('class'), 'flags': r.get('flags')}
+            from knowledge import residual
+            first = diffs[0] if diffs else None
+            def window(insns):
+                if first is None: return []
+                pos = next((i for i,x in enumerate(insns) if x.off + x.size > first), len(insns) - 1)
+                return [x.l1 for x in insns[max(0,pos-2):pos+3]]
+            res['residual'] = residual(res, [window(pa), window(pb)] if diffs else None)
         except Exception as e:                       # exploratory layer only
             res['deltaclass'] = {'error': repr(e)[:200]}
+    if 'residual' not in res:
+        from knowledge import residual
+        res['residual'] = residual(res)
     return res
 
 
@@ -422,8 +437,9 @@ def main(argv):
     ap.add_argument('--cache')
     ap.add_argument('--module', action='append')
     ap.add_argument('--pin')
+    ap.add_argument('--tu')
     a = ap.parse_args(argv)
-    worker(a.worker[0], a.worker[1], a.cache, a.module, a.pin)
+    worker(a.worker[0], a.worker[1], a.cache, a.module, a.pin, a.tu)
 
 
 if __name__ == '__main__':

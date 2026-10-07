@@ -15,11 +15,13 @@ if str(SCRIPTS) not in sys.path:
 AGENT = ROOT / 'build' / 'agent'                   # ignored: scratch trees, caches, locks, journal
 TMP = AGENT / 'tmp'
 EXPERIMENTS = ROOT / 'recon' / 'experiments'       # tracked compact reasoning and winning source
+RESULTS = ROOT / 'recon' / 'results'
+KNOWLEDGE = ROOT / 'recon' / 'knowledge'
 MANIFEST = ROOT / 'recon' / 'engine' / 'manifest.json'
 STATUS = ROOT / 'analysis' / 'engine_recon_status.json'
 import suites, ledgercheck
 SUITE = 'engine'
-LEDGER = ROOT / 'recon' / 'strict_ledger.json'
+STATE = ROOT / 'recon' / 'state'
 
 def configure(suite):
     global SUITE, MANIFEST, STATUS
@@ -150,7 +152,8 @@ def canonical_inputs(pin_rev=None):
     or promotion runs makes it refuse (concurrent canonical edits are never mixed into a result)."""
     out = {}
     for p in _files(ROOT / 'recon'):
-        if 'experiments' not in p.parts:
+        source = p.relative_to(ROOT / 'recon').parts[0] in ('engine', 'renderer', 'drivers', 'libs')
+        if (source and (p.suffix.lower() in ('.cpp', '.c', '.h', '.hpp', '.inl') or p.name.startswith('manifest'))) or p.parent == STATE or p.name == 'provenance.json':
             out[p.relative_to(ROOT).as_posix()] = sha(p.read_bytes())
     for suite in suites.SUITES:
         man = suites.manifest(suite)
@@ -170,7 +173,51 @@ def canonical_inputs(pin_rev=None):
             out['scripts/' + s] = sha(p.read_bytes())
     for p in sorted((SCRIPTS / 'env').glob('*.cmd')):
         out[p.relative_to(ROOT).as_posix()] = sha(p.read_bytes())
+    out.update(installed_inputs())
     return out
+
+
+def compiler_dependencies(exe):
+    """Compiler passes/runtime beside the actual executable, not just cl.exe/icl.exe.
+    Content hashes may be memoized by the same stat witness used for oracle images.
+    Gate builds themselves remain uncached.
+    """
+    directory = Path(exe).resolve().parent
+    return {str(p):image_identity(p) for p in sorted(directory.iterdir())
+            if p.is_file() and p.suffix.lower() in ('.exe','.dll')}
+
+
+def installed_inputs():
+    """Installed headers, compiler passes and CRT libraries read by historical builds.
+    Removing accepted/history metadata from cache identity does not remove build inputs.
+    """
+    from build import toolchain_env, tool
+    specs=set()
+    for suite in suites.SUITES:
+        man=suites.manifest(suite)
+        for module,cfg in man['modules'].items():
+            specs.add((cfg['toolchain'],cfg.get('dx'),cfg.get('compiler','cl.exe')))
+            for tu in man['translation_units']:
+                if module in tu['modules']:
+                    specs.add((tu.get('toolchain',{}).get(module,cfg['toolchain']),cfg.get('dx'),
+                               tu.get('compiler',{}).get(module,cfg.get('compiler','cl.exe'))))
+    files={}
+    for tc,dx,cc in sorted(specs,key=str):
+        env=toolchain_env(tc,dx)
+        files.update(compiler_dependencies(tool(env,cc)))
+        for field,suffixes in (('INCLUDE',('.h','.hpp','.inl')),('LIB',('.lib',))):
+            for directory in env.get(field,'').split(';'):
+                if not directory: continue
+                for p in _files(Path(directory)):
+                    if p.suffix.lower() in suffixes: files[str(p)]=image_identity(p)
+    return {'installed/'+p.replace('\\','/'):h for p,h in sorted(files.items())}
+
+
+def build_inputs(pin_rev=None):
+    """Deterministic build facts exclude accepted claims and ancestry metadata.
+    canonical_inputs still guards both against concurrent changes during acceptance."""
+    return {k:v for k,v in canonical_inputs(pin_rev).items()
+            if not k.startswith('recon/state/') and k != 'recon/provenance.json'}
 
 
 _IMG = {}
@@ -296,6 +343,59 @@ def read_status(path=None):
         return json.loads(Path(path).read_text())
     except (OSError, ValueError):
         return {}
+
+
+def resolve_scope(func=None, tu_hint=None, cluster=None):
+    """A coherent source scope, including every image of shared TUs. No size quota.
+    Clusters must resolve to actual owning TUs before they can be compiled/published.
+    """
+    if func:
+        fn = resolve(func, tu_hint=tu_hint)
+        return {'id':tu_key(fn['tu']), 'kind':'function', 'tus':[fn['tu']],
+                'functions':[fn], 'obj':fn['obj'], 'symbol':fn['symbol'], 'tu':fn['tu'], 'modules':fn['modules']}
+    if cluster:
+        import knowledge as K
+        idx = K.index()
+        c = idx['clusters'].get(cluster) or idx['targets'].get(cluster)
+        if not c: raise ValueError('Unknown cluster: '+cluster)
+        sources = {idx['targets'][m['target']]['tu'].split('@')[0] for m in c.get('members',[])
+                   if isinstance(m,dict) and m.get('target') in idx['targets']}
+        sources.update(c.get('sources',[]))
+        if not sources:
+            raise ValueError('Cluster has no confirmed source ownership; record sources or use --tu')
+        tus = [t for t in manifest()['translation_units'] if t['source'] in sources]
+        if not tus: raise ValueError('Cluster TUs are not in selected suite')
+    elif tu_hint:
+        tus = [find_tu(manifest(),tu_hint)]
+    else:
+        raise ValueError('Supply FUNC, --tu NAME or --cluster ID')
+    modules, functions = {}, []
+    for t in tus:
+        syms = {s for ff in t.get('functions',{}).values() for s in ff}
+        # Include emitted unresolved functions from the last full generated status.
+        for suite in suites.SUITES:
+            for m,st in read_status(ROOT/'analysis'/(suite+'_recon_status.json')).items():
+                if any(p['source']==t['source'] and tu_obj(p)==tu_obj(t) and m in p['modules']
+                       for p in suites.manifest(suite)['translation_units']):
+                    syms.update(r['func'] for r in st['results'] if r['obj']==tu_obj(t))
+        peers = [p for suite in suites.SUITES for p in suites.manifest(suite)['translation_units']
+                 if p['source']==t['source'] and tu_obj(p)==tu_obj(t)]
+        for sym in sorted(syms):
+            mods = {}
+            for p in peers:
+                for m in p['modules']:
+                    rv = p.get('functions',{}).get(m,{}).get(sym)
+                    mods[m] = {'expected':int(rv,16) if rv else None,
+                               'not_linked':sym in p.get('not_linked',{}).get(m,[])}
+            functions.append({'symbol':sym,'tu':t,'obj':tu_obj(t),'modules':mods})
+            modules.update(mods)
+        # Source context must include all peer images even for an empty/unwritten TU.
+        for suite in suites.SUITES:
+            for p in suites.manifest(suite)['translation_units']:
+                if p['source']==t['source'] and tu_obj(p)==tu_obj(t):
+                    for m in p['modules']: modules.setdefault(m,{})
+    return {'id':cluster or tu_key(tus[0]), 'kind':'cluster' if cluster else 'TU',
+            'tus':tus,'functions':functions,'modules':modules}
 
 
 def status_complete(status, man=None):

@@ -1,0 +1,384 @@
+"""Compact active evidence. Accepted proof lives only in ledgercheck's state files.
+
+Workers write immutable receipts, never shared target records. The ignored index is a
+content-keyed fold of reviewed knowledge + receipts + accepted claims, not another truth.
+"""
+import copy, datetime, json, re, uuid
+from pathlib import Path
+import agentlib as A
+import progress as G
+
+CLASSES = ('structural source', 'prototype/type', 'declaration/TU context', 'inlining decision',
+           'register allocation', 'branch layout', 'scheduling', 'x87 operand order',
+           'commutative addressing', 'relocation/layout', 'data ownership', 'linker artifact', 'unknown')
+
+
+def paths():
+    return A.RESULTS, A.KNOWLEDGE
+
+
+def target_id(suite, obj, sym):
+    return suite + '/' + A.slug(obj + '!' + sym)
+
+
+def accepted(ledger, obj, sym):
+    return {m: {'rva': r[2], 'size': r[3], 'status': r[4], 'tu': r[5]}
+            for m, rr in ledger['images'].items() for r in rr
+            if r[0] == obj and r[1] == A.ledgercheck.stable_symbol(m, obj, sym)}
+
+
+def residual(response, shape=None, diagnosis=None):
+    """Conservative guidance, never a match claim. Unknown is deliberately common.
+    Shape is normalized instruction context around the first differing byte island.
+    Historical responses without instructions have no shape hash (no fabricated cluster).
+    """
+    flags = (response.get('deltaclass') or {}).get('flags') or []
+    cls = 'unknown'
+    if diagnosis in CLASSES:
+        cls = diagnosis
+    elif 'regalloc' in flags:
+        cls = 'register allocation'
+    elif 'x87' in flags:
+        cls = 'x87 operand order'
+    elif 'scheduling' in flags:
+        cls = 'scheduling'
+    elif any(f.startswith('inline_outline') for f in flags):
+        cls = 'inlining decision'
+    elif any(f.startswith('layout_or_constant_delta') for f in flags):
+        cls = 'prototype/type'
+    elif 'branch' in flags:
+        cls = 'branch layout'
+    elif response.get('differing_bytes', 0) > max(50, (response.get('original_size') or 0) // 3):
+        cls = 'structural source'
+    return {'class': cls, 'classification': 'heuristic' if not diagnosis else 'reported',
+            'shape_hash': A.digest(shape)[:20] if shape else None,
+            'first_island_pattern':shape if shape else None,
+            'first_difference': response.get('first_difference'),
+            'differing_bytes': response.get('differing_bytes'),
+            'islands': response.get('mismatch_island_count'),
+            'size_delta': ((response.get('candidate_size') or 0) - response['original_size'])
+                          if response.get('original_size') else None}
+
+
+def receipt_path(lane='worker'):
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+    lane = re.sub('[^A-Za-z0-9_-]', '_', lane)[:40]
+    return A.RESULTS / (stamp + '-' + lane + '-' + uuid.uuid4().hex[:12] + '.json')
+
+
+def write_receipt(value, path=None):
+    """Exclusive create; no shared append, filename collisions fail closed."""
+    p = Path(path) if path else receipt_path(value.get('lane', 'worker'))
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open('xb') as f:
+        f.write(A.json_bytes(value))
+        f.flush()
+        __import__('os').fsync(f.fileno())
+    return p
+
+
+def receipt_rows(value):
+    for r in value.get('observations', []):
+        for round_id in r.get('legacy_rounds', [r.get('round')]):
+            yield dict(r, round=round_id, suite=r.get('suite', value.get('suite')), obj=r.get('obj', value.get('obj')))
+
+
+def output_identity(modules):
+    """Image-tagged, order-independent composition of emitted output identities.
+    An unknown/unlocated output cannot collapse all other unknown candidates.
+    """
+    identities = {m:r.get('effective_output_id') for m,r in modules.items()}
+    return A.digest(identities) if identities and all(identities.values()) else None
+
+
+def costs(r):
+    ms = r.get('modules') or {}
+    # Per-image metrics preserve trade-offs, rather than summing away a dual-oracle loss.
+    return tuple(v for _, m in sorted(ms.items()) for v in (
+        -A.RANK.get(m.get('status'), 0), len(m.get('peer_losses', [])),
+        m.get('differing_bytes') if isinstance(m.get('differing_bytes'), int) else 10**9,
+        abs((m.get('candidate_size') or 0) - (m.get('original_size') or m.get('candidate_size') or 0)),
+        -(m.get('first_difference') if isinstance(m.get('first_difference'), int) else -1),
+        m.get('mismatch_island_count') if isinstance(m.get('mismatch_island_count'), int) else 10**9))
+
+
+def frontier(rows):
+    unique = {}
+    for r in rows:
+        ident = r.get('effective_output_id')
+        if ident and r.get('candidate_sha256') and r.get('modules'):
+            # Newer responses include broader peer/protection checks than old receipts.
+            unique[ident] = r
+    valid = list(unique.values())
+    out = [r for r in valid if not any(len(costs(q)) == len(costs(r)) and
+           all(x <= y for x,y in zip(costs(q), costs(r))) and costs(q) != costs(r) for q in valid)]
+    # Cap deterministic trade-offs, preferring strict-safe probes. Unsafe probes remain explicitly
+    # labelled; they can explain dual-oracle conflicts, but cannot become accepted state.
+    out.sort(key=lambda r: (unsafe(r), costs(r), r['effective_output_id']))
+    # Equal objectives are equivalent frontier choices; one spelling is sufficient.
+    out = list({costs(r):r for r in reversed(out)}.values())
+    out.sort(key=lambda r: (unsafe(r), costs(r), r['effective_output_id']))
+    return [{k: r.get(k) for k in ('candidate_sha256', 'candidate_kind', 'effective_output_id',
+                                  'family', 'ref', 'archive_ref', 'candidate_ref', 'environment', 'modules')} | {'unsafe': unsafe(r)} for r in out[:3]]
+
+
+def unsafe(r):
+    return any(m.get('peer_losses') or (m.get('baseline_status') in A.STRICT and
+               A.RANK.get(m.get('status'), 0) < A.RANK[m['baseline_status']])
+               for m in (r.get('modules') or {}).values())
+
+
+def region_frontier(receipts):
+    """Derived whole-region choices; unsafe probes remain cold diagnostic references."""
+    unique = {}
+    for ref, value in receipts:
+        for summary in value.get('summaries', []):
+            ident, feedback = summary.get('region_output_id'), summary.get('feedback', {})
+            if not ident or not feedback.get('strict_safe_exploratory'): continue
+            metrics = tuple(x for _, image in sorted(feedback['images'].items()) for x in (
+                -image['counts']['newly_strict'], image['counts']['regressed'],
+                image['counts']['reference_failures'], image['counts']['structural_mismatches'],
+                -image['counts']['improved_non_strict']))
+            distances = tuple(sorted((g['residual'].get('differing_bytes') or 0)
+                                    for g in feedback.get('residual_groups', {}).values()))
+            unique.setdefault(ident, {'effective_output': ident, 'candidate': summary.get('candidate_sha256'),
+                              'ref': ref, 'costs':metrics + (sum(distances),),
+                              'images':{m:i['counts'] for m,i in feedback['images'].items()}})
+    rows = list(unique.values())
+    rows = [r for r in rows if not any(len(q['costs'])==len(r['costs']) and
+             all(x<=y for x,y in zip(q['costs'],r['costs'])) and q['costs']!=r['costs'] for q in rows)]
+    rows.sort(key=lambda r:(r['costs'],r['effective_output']))
+    representatives = {}
+    for r in rows: representatives.setdefault(r['costs'],r)
+    return [{k:v for k,v in r.items() if k!='costs'} for r in list(representatives.values())[:3]]
+
+
+def summarize(rows):
+    families, insights, blockers = {}, [], []
+    routing = {}
+    for r in rows:
+        family = r.get('family') or 'unspecified'
+        f = families.setdefault(family, {'attempts': 0, 'outputs': [], 'verdict': 'inconclusive', 'refs': []})
+        f['attempts'] += 0 if r.get('outcome') == 'cold-knowledge' else r.get('attempt_count', 1)
+        ident = r.get('effective_output_id')
+        if ident and ident not in f['outputs']:
+            f['outputs'].append(ident)
+        if r.get('verdict') in ('falsified', 'inconclusive', 'blocked-by'):
+            f['verdict'] = r['verdict']
+        if r.get('new_discriminator') or r.get('new_evidence'):
+            f['verdict'] = r.get('verdict', 'inconclusive')
+        for key in ('prediction', 'falsifier', 'conclusion'):
+            if r.get(key):
+                f[key] = str(r[key])[:600]
+        if r.get('ref') and r['ref'] not in f['refs'] and len(f['refs']) < 3:
+            f['refs'].append(r['ref'])
+        if unsafe(r):
+            f.setdefault('blockers', [])
+            if 'strict peer / dual-oracle regression' not in f['blockers']:
+                f['blockers'].append('strict peer / dual-oracle regression')
+        for key in ('insight', 'conclusion'):
+            val = r.get(key)
+            if val and isinstance(val, str) and val not in insights:
+                insights.append(val[:800])
+        if r.get('blocker') and r['blocker'] not in blockers:
+            blockers.append(r['blocker'])
+        for key in ('bounded_discriminator','new_evidence','reentry_condition','compiler_search'):
+            if r.get(key): routing[key]=r[key]
+    for f in families.values():
+        f['distinct_outputs'] = len(f.pop('outputs'))
+    return {'families': families, 'insights': insights[-12:], 'blockers': blockers,
+            'frontier': frontier(rows), 'stagnant_rounds': G.stagnant_tail(rows),
+            'attempts': sum(r.get('attempt_count', 1) for r in rows),
+            'distinct_outputs': len({r.get('effective_output_id') for r in rows} - {None}), **routing}
+
+
+def index():
+    A.ensure_consistent()
+    ledger = A.ledgercheck.load()
+    source = sorted((p for base in paths() for p in base.rglob('*.json')),
+                    key=lambda p:(0 if p.name.startswith(('legacy-','cold-')) else 1,str(p)))
+    hashes = {str(p): A.sha(p.read_bytes()) for p in source}
+    build_identity = A.digest([A.inputs_digest(A.build_inputs()),None])
+    ident = A.digest([hashes, ledger, build_identity, A.sha(Path(__file__).read_bytes()),A.sha(Path(G.__file__).read_bytes())])
+    cache = A.AGENT / 'knowledge-index.json'
+    if cache.exists():
+        old = A.read_json(cache)
+        if old.get('identity') == ident:
+            return old
+    targets, histories, outputs, clusters, claims, regions = {}, {}, {}, {}, {}, {}
+    for p in source:
+        value = A.read_json(p)
+        for seen in value.get('archived_outputs',[]):
+            outputs.setdefault(seen['id'],[]).append({'target':None,'ref':seen['ref'],'scope':'historical identity only'})
+        if value.get('kind') == 'region-search':
+            regions.setdefault(value['scope'],[]).append((str(p.relative_to(A.ROOT)) if p.is_relative_to(A.ROOT) else str(p),value))
+        if value.get('scope') and value.get('handoff'):
+            handoff = value['handoff']
+            claims[value['scope']] = {'scope':value['scope'],'lane':value.get('lane'),
+                       'status':handoff.get('status','working'),'source_identity':value.get('source_identity'),
+                       'ref':str(p),'next_discriminator':handoff.get('next_discriminator')}
+        if value.get('kind') == 'cluster':
+            if p.is_relative_to(A.KNOWLEDGE):
+                clusters[value['id']] = copy.deepcopy(value)
+                continue
+            c = clusters.setdefault(value['id'], {'id':value['id'],'kind':'cluster','members':[]})
+            c['insights'] = list(dict.fromkeys(c.get('insights',[]) + value.get('insights',[])))
+            if 'blocked' in value: c['blocked'] = value['blocked']
+            for field in ('new_evidence','next_discriminator','reentry'):
+                if value.get(field): c[field]=value[field]
+            continue
+        if p.is_relative_to(A.KNOWLEDGE):
+            if value.get('kind') == 'cluster':
+                clusters[value['id']] = value
+            elif value.get('id'):
+                targets[value['id']] = value
+            continue
+        for r in receipt_rows(value):
+            sym, suite, obj = r.get('function'), r.get('suite'), r.get('obj')
+            if not sym or not suite or not obj:
+                continue
+            tid = target_id(suite, obj, sym)
+            r['ref'] = str(p.relative_to(A.ROOT)).replace('\\', '/') if p.is_relative_to(A.ROOT) else str(p)
+            # Upgrade old list-order identities in the derived view only. Exact old
+            # values survive in immutable receipts and the archive catalog.
+            if any(v.get('effective_output_id') for v in (r.get('modules') or {}).values()):
+                old = r.get('effective_output_id')
+                canonical = output_identity(r['modules'])
+                if old and old != canonical:
+                    r['legacy_effective_output_id']=old
+                    outputs.setdefault(old,[]).append({'target':tid,'ref':r['ref'],'scope':'legacy identity alias'})
+                r['effective_output_id'] = canonical
+            histories.setdefault(tid, []).append(r)
+            if r.get('effective_output_id'):
+                outputs.setdefault(r['effective_output_id'], []).append({'target': tid, 'ref': r['ref']})
+    for tid, rr in histories.items():
+        r = rr[-1]
+        k = targets.setdefault(tid, {'id': tid, 'suite': r['suite'], 'obj': r['obj'],
+                                     'function': r['function'], 'tu': r.get('tu')})
+        summary = summarize(rr)
+        summary['insights'] = list(dict.fromkeys(k.get('cold_insights',[]) + k.get('insights',[]) + summary['insights']))[-12:]
+        summary['blockers'] = list(dict.fromkeys(k.get('blockers',[]) + summary['blockers']))
+        k.update(summary)
+        for row in reversed(rr):
+            if row.get('modules'):
+                k['candidate_residuals'] = {m:v['residual'] for m,v in row['modules'].items() if v.get('residual')}
+                if k['candidate_residuals']: break
+    for tid, k in targets.items():
+        if k.get('kind') == 'region': continue
+        claim = accepted(ledger, k['obj'], k['function'])
+        k['accepted'] = claim
+        source = str(k.get('tu') or '').split('@')[0]
+        current = A.ROOT / source
+        k['residual_current'] = bool(k.get('source_identity') and current.is_file() and
+                                     k['source_identity'] == A.sha(current.read_bytes()) and
+                                     k.get('build_identity') == build_identity)
+        modules = set(k.get('modules', [])) or set(k.get('residuals', {}))
+        if not modules:
+            modules = {m for r in histories.get(tid,[]) for m,v in (r.get('modules') or {}).items()
+                       if v.get('status') not in ('IGNORED','NOT_LINKED','NOT_LINKED_UNCONFIRMED')}
+            if not modules:
+                # Cold TU notes can refer to accepted functions with no compile row.
+                # Their absence from the last full unresolved inventory closes HOT.
+                modules = set(claim)
+            k['modules'] = sorted(modules)
+        k['closed'] = bool(modules) and modules <= set(claim)
+        if k['closed']:
+            k['frontier'] = []
+        for module, r in (k.get('residuals') or {}).items():
+            shape = r.get('shape_hash')
+            if module not in claim and shape and k['residual_current']:
+                cid = r['class'] + ':' + shape
+                c = clusters.setdefault(cid, {'id': cid, 'kind': 'cluster', 'class': r['class'], 'members': []})
+                member = {'target': tid, 'module': module}
+                if member not in c.setdefault('members', []): c['members'].append(member)
+    value = {'identity': ident, 'targets': targets, 'histories': histories,
+             'outputs': outputs, 'clusters': clusters, 'claims':claims,
+             'region_frontiers':{scope:region_frontier(rr) for scope,rr in regions.items()}}
+    A.write_json(cache, value)
+    return value
+
+
+def history(sym, obj=None):
+    idx = index()
+    return [r for tid, rows in idx['histories'].items() for r in rows
+            if r['function'] == sym and r['suite'] == A.SUITE and (obj is None or r['obj'] == obj)]
+
+
+def record(fn, idx=None, ledger=None):
+    idx = idx or index()
+    tid = target_id(A.SUITE, fn['obj'], fn['symbol'])
+    k = copy.deepcopy(idx['targets'].get(tid, {'id': tid, 'function': fn['symbol'],
+                          'suite': A.SUITE, 'obj': fn['obj'], 'tu': fn['tu']['source']}))
+    k['accepted'] = accepted(ledger or A.ledgercheck.load(), fn['obj'], fn['symbol'])
+    k['modules'] = list(fn['modules'])
+    k['closed'] = set(fn['modules']) <= set(k['accepted'])
+    k['shared_insights'] = [insight for c in idx['clusters'].values()
+                           if any(m['target'] == tid for m in c.get('members', []))
+                           for insight in c.get('insights', [])]
+    return k
+
+
+def similar(fn):
+    k, idx = record(fn), index()
+    shapes = {r.get('shape_hash') for r in (k.get('residuals') or {}).values()} - {None}
+    classes = {r['class'] for r in (k.get('residuals') or {}).values()} - {'unknown'}
+    out = []
+    for tid, q in idx['targets'].items():
+        if tid == k['id'] or q.get('closed'): continue
+        for m, r in (q.get('residuals') or {}).items():
+            if r.get('shape_hash') in shapes or r['class'] in classes:
+                out.append({'target': tid, 'function': q['function'], 'module': m,
+                            'relationship': 'same-shape' if r.get('shape_hash') in shapes else 'same-class',
+                            'class': r['class']})
+    return out
+
+
+def guard_family(fn, meta, idx=None):
+    k = record(fn,idx)
+    family = meta.get('family', 'unspecified')
+    previous = k.get('families', {}).get(family)
+    if previous and previous['verdict'] == 'falsified' and not (
+            meta.get('new_discriminator') or meta.get('new_evidence')):
+        raise ValueError('Falsified family %r: supply --meta new_discriminator or new_evidence. %s' % (family, previous))
+    return {name: value for name,value in k.get('families', {}).items()
+            if name == family or value['verdict'] == 'falsified'}
+
+
+def next_tasks(capability=None):
+    idx = index()
+    routing = A.read_json(A.ROOT / 'recon/routing.json')
+    tasks, clustered = [], set()
+    owned = {c['scope'] for c in idx.get('claims',{}).values() if c['status'] not in ('returned','closed','released')}
+    native = {(m,r[2]) for m,rr in A.ledgercheck.load()['images'].items() for r in rr}
+    for cid, c in idx['clusters'].items():
+        members = [m for m in c.get('members', []) if not idx['targets'].get(m['target'], {}).get('closed') and
+                   (not idx['targets'].get(m['target'],{}).get('blockers') or c.get('new_evidence')) and
+                   (idx['targets'].get(m['target'],{}).get('stagnant_rounds',0)<10 or c.get('new_evidence')) and
+                   idx['targets'].get(m['target'],{}).get('tu') not in owned and m['target'] not in owned]
+        if len({m['target'] for m in members}) >= 2 and not c.get('blocked') and cid not in owned:
+            tasks.append({'scope': cid, 'granularity': 'cluster', 'capability': 'deep',
+                          'why': 'Shared normalized residual; one cause investigation can benefit several targets',
+                          'members': members,'reentry':c.get('new_evidence') or c.get('next_discriminator')})
+            clustered.update(m['target'] for m in members)
+    tus = {}
+    for tid, k in idx['targets'].items():
+        if k.get('closed') or tid in clustered or k.get('tu') in owned or tid in owned: continue
+        if (k.get('blockers') or k.get('stagnant_rounds', 0) >= 10) and not k.get('new_evidence'):
+            continue
+        if k.get('bounded_discriminator'):
+            tasks.append({'scope': tid, 'granularity': 'codegen-tail' if k.get('compiler_search') else 'function',
+                          'capability': 'brute_force' if k.get('compiler_search') else 'cheap',
+                          'why': k['bounded_discriminator']})
+        elif k.get('kind') == 'region' and k.get('seed_support'):
+            if k.get('members') and all((k['modules'][0],m['rva']) in native for m in k['members']): continue
+            if any(source in owned for source in k.get('sources',[])): continue
+            tasks.append({'scope': tid, 'granularity': 'TU' if len(k.get('sources',[]))==1 else 'cluster',
+                          'capability': 'synthesis', 'why': 'Unwritten coherent region with recorded ancestry/layout support'})
+        elif k.get('tu') and k.get('seed_support'):
+            tus.setdefault(k['tu'], []).append(tid)
+    for tu, members in tus.items():
+        tasks.append({'scope': tu, 'granularity': 'TU', 'capability': 'synthesis',
+                      'why': 'Recover shared source and declaration context with a TU owner', 'members': members})
+    tasks = [t | {'route': routing['capabilities'][t['capability']]} for t in tasks
+             if not capability or t['capability'] == capability]
+    return sorted(tasks, key=lambda t: (-len(t.get('members', [])), t['scope']))

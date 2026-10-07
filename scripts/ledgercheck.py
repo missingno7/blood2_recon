@@ -3,7 +3,7 @@
 python scripts/ledgercheck.py --baseline build/refactor_baseline
 Full successful builds update their suite's ledger rows; partial/ranking builds never do.
 """
-import argparse, json, os, tempfile, re
+import argparse, json, re
 from functools import lru_cache
 from pathlib import Path
 import suites
@@ -97,21 +97,108 @@ def updated(ledger, status, suite, root):
     ledger.setdefault('images',{}).update(compact(status,suite,root))
     return ledger
 
+STATE_COLUMNS = ('object', 'symbol', 'rva', 'size', 'status', 'tu')
+
+
+def state_files(ledger):
+    """Deterministic, one-function-per-line accepted claims; no derived counters."""
+    out = {}
+    for image, rr in sorted(ledger.get('images', {}).items()):
+        if not image or any(x in image for x in '/\\\t\r\n'):
+            raise ValueError('Unsafe image identity: ' + image)
+        lines = ['\t'.join(STATE_COLUMNS)]
+        for row in sorted(rr, key=lambda r: (r[0], r[1])):
+            values = ['' if x is None else str(x) for x in row]
+            if len(values) != 6 or any(any(c in x for c in '\t\r\n') for x in values):
+                raise ValueError('Non-line-mergeable state row')
+            if row[4] not in STRICT:
+                raise ValueError('Accepted state may contain only strict claims')
+            lines.append('\t'.join(values))
+        out['recon/state/' + image + '.tsv'] = ('\n'.join(lines) + '\n').encode()
+    return out
+
+
+def load(root=suites.ROOT):
+    """Fail closed on incomplete/corrupt state; the migration has no legacy fallback."""
+    root = Path(root)
+    if (root / 'build/agent/promotion.json').exists():
+        raise RuntimeError('Pending publication journal; recover before reading state')
+    images, snapshot = {}, {}
+    expected = {m for s in suites.SUITES for m in suites.manifest(s, root)['modules']}
+    for p in sorted((root / 'recon/state').glob('*.tsv')):
+        image = p.stem
+        if image not in expected:
+            raise RuntimeError('Unknown accepted-state image: ' + image)
+        raw = p.read_bytes(); snapshot[p] = raw
+        lines = raw.decode('utf-8').splitlines()
+        if not lines or lines[0].split('\t') != list(STATE_COLUMNS):
+            raise RuntimeError('Invalid state header: ' + str(p))
+        rr, seen = [], set()
+        for line in lines[1:]:
+            r = line.split('\t')
+            if len(r) != 6 or r[4] not in STRICT or (r[0], r[1]) in seen:
+                raise RuntimeError('Invalid/duplicate state row: ' + str(p))
+            seen.add((r[0], r[1]))
+            r[2] = r[2] or None
+            if r[2] is None or not re.fullmatch(r'0x[0-9a-fA-F]+',r[2]):
+                raise RuntimeError('Invalid strict function RVA: ' + str(p))
+            r[3] = int(r[3])
+            if r[3] < 0:
+                raise RuntimeError('Negative function size: ' + str(p))
+            rr.append(r)
+        if rr != sorted(rr, key=lambda r: (r[0], r[1])):
+            raise RuntimeError('Unsorted accepted state: ' + str(p))
+        images[image] = rr
+    if set(images) != expected:
+        raise RuntimeError('Incomplete accepted state: missing ' + str(sorted(expected - set(images))))
+    if (root/'build/agent/promotion.json').exists() or any(p.read_bytes()!=raw for p,raw in snapshot.items()):
+        raise RuntimeError('Accepted state changed while reading; retry after publication/recovery')
+    return {'version': 1, 'columns': list(STATE_COLUMNS), 'images': images}
+
+
 def write_build(root, suite, status):
-    p = Path(root)/'recon/strict_ledger.json'
-    ledger = json.loads(p.read_text()) if p.exists() else {}
+    # Direct full builds use the same lock/journal protocol as promotion. Scratch roots
+    # have private locks; workers never publish to the main checkout through this path.
+    import sys
+    sys.path.insert(0, str(Path(__file__).parent / 'agent'))
+    import agentlib as A, transaction as T
+    root = Path(root)
+    with A.exclusive(root / 'build/agent/promotion.lock'):
+        ledger = load(root)
+        _write_build(root, suite, status, ledger, T)
+
+
+def _write_build(root, suite, status, ledger, transaction):
     # A build must not silently erase an existing strict claim.
     subset = {m:s for m,s in expand(ledger).items() if m in status and m in suites.manifest(suite,root)['modules']}
     bad = compare(subset,status)
     if bad: raise RuntimeError('Ledger regression; ledger unchanged:\n'+'\n'.join(bad[:20]))
     data = updated(ledger,status,suite,root)
-    p.parent.mkdir(parents=True,exist_ok=True)
-    fd,name = tempfile.mkstemp(dir=p.parent,prefix='.ledger-')
-    try:
-        with os.fdopen(fd,'w') as f: json.dump(data,f,separators=(',',':')); f.write('\n')
-        os.replace(name,p)
-    finally:
-        Path(name).unlink(missing_ok=True)
+    changes = [(rel, (root/rel).read_bytes(), new) for rel,new in state_files(data).items()
+               if (root/rel).read_bytes() != new]
+    if changes:
+        transaction.publish(changes, root=root, journal=root/'build/agent/promotion.json')
+    status_report(root,apply=True)
+
+
+def status_report(root=suites.ROOT, apply=False):
+    """Quantitative status is derived only from accepted rows; narrative docs carry no counters."""
+    root = Path(root)
+    ledger = load(root)
+    counts = {m:{'strict_functions':len(rr),'strict_bytes':sum(r[3] for r in rr),
+                 'statuses':{s:sum(r[4]==s for r in rr) for s in STRICT}}
+              for m,rr in sorted(ledger['images'].items())}
+    if apply:
+        lines = ['# Accepted strict state (generated)', '',
+                 'Generated by `python scripts/agent/context.py status --apply` from `recon/state/*.tsv`.',
+                 'Rows include emitted COMDAT/library copies; they are not a native coverage percentage.', '',
+                 '| image | strict functions | strict bytes | EXACT_MATCH | FUNCTION_MATCH_STRICT |',
+                 '|---|---:|---:|---:|---:|']
+        lines += ['| %s | %d | %d | %d | %d |' % (m,c['strict_functions'],c['strict_bytes'],
+                    c['statuses']['EXACT_MATCH'],c['statuses']['FUNCTION_MATCH_STRICT']) for m,c in counts.items()]
+        (root/'docs').mkdir(exist_ok=True)
+        (root/'docs/STRICT_STATUS.md').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
+    return counts
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)

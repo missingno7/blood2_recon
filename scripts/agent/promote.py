@@ -8,49 +8,55 @@ import scratch as S
 import evidence as E
 import ledgercheck
 import transaction as T
-from search import parse_rvas, with_rvas, candidate_tree, failure_summary
+from search import parse_rvas, with_rvas, candidate_tree, region_candidate, region_feedback, failure_summary
+
+
+def normalized_object(path):
+    import coff, struct, collections
+    p = Path(path)
+    data = bytearray(p.read_bytes())
+    data[4:8] = b'\0' * 4
+    o = coff.CoffObj(data)
+    for sec in o.sections:
+        if sec['name'] == '.comment' and p.parents[2].name == 'build':
+            # ICL records the command line in .comment, including the scratch root.
+            # Normalize only that literal root, leaving every other byte checked.
+            lo, hi = sec['ptr'], sec['ptr'] + sec['size']
+            raw = bytes(data[lo:hi])
+            for root in (str(p.parents[3]), p.parents[3].as_posix()):
+                # ICL 2.4 can truncate its command record in the middle of the root.
+                for length in range(len(root),len(str(p.parents[3].parent))+1,-1):
+                    prefix=root[:length].encode()
+                    raw=raw.replace(prefix,b'@'*length)
+            data[lo:hi] = raw
+    aliases={s['name']:ledgercheck.stable_symbol(p.parent.name,p.name,s['name']) for s in o.symbols}
+    counts=collections.Counter(aliases.values())
+    _,_,_,symptr,nsym,_,_=struct.unpack_from('<HHIIIHH',data)
+    strptr=symptr+nsym*18
+    for sym in o.symbols:
+        name=sym['name']; alias=aliases[name]
+        if name==alias: continue
+        if counts[alias]!=1: raise RuntimeError('Non-unique generated object symbol: '+alias)
+        offset=symptr+sym['index']*18
+        if data[offset:offset+4]==b'\0'*4:
+            offset=strptr+struct.unpack_from('<I',data,offset+4)[0]
+        token=(A.sha(alias.encode())*((len(name)+63)//64)).encode()[:len(name)]
+        data[offset:offset+len(name)]=token
+    return data
+
+
+def object_identity(path):
+    return A.sha(normalized_object(path))
 
 
 def same_object(a, b):
-    import coff, struct, collections
-    def normalized(path):
-        p = Path(path)
-        data = bytearray(p.read_bytes())
-        data[4:8] = b'\0' * 4
-        o = coff.CoffObj(data)
-        for sec in o.sections:
-            if sec['name'] == '.comment' and p.parents[2].name == 'build':
-                # ICL records the command line in .comment, including the scratch root.
-                # Normalize only that literal root, leaving every other byte checked.
-                lo, hi = sec['ptr'], sec['ptr'] + sec['size']
-                raw = bytes(data[lo:hi])
-                for root in (str(p.parents[3]), p.parents[3].as_posix()):
-                    # ICL 2.4 can truncate its command record in the middle of the root.
-                    for length in range(len(root),len(str(p.parents[3].parent))+1,-1):
-                        prefix=root[:length].encode()
-                        raw=raw.replace(prefix,b'@'*length)
-                data[lo:hi] = raw
-        aliases={s['name']:ledgercheck.stable_symbol(p.parent.name,p.name,s['name']) for s in o.symbols}
-        counts=collections.Counter(aliases.values())
-        _,_,_,symptr,nsym,_,_=struct.unpack_from('<HHIIIHH',data)
-        strptr=symptr+nsym*18
-        for sym in o.symbols:
-            name=sym['name']; alias=aliases[name]
-            if name==alias: continue
-            if counts[alias]!=1: raise RuntimeError('Non-unique generated object symbol: '+alias)
-            offset=symptr+sym['index']*18
-            if data[offset:offset+4]==b'\0'*4:
-                offset=strptr+struct.unpack_from('<I',data,offset+4)[0]
-            token=(A.sha(alias.encode())*((len(name)+63)//64)).encode()[:len(name)]
-            data[offset:offset+len(name)]=token
-        return data
-    return normalized(a) == normalized(b)
+    return normalized_object(a) == normalized_object(b)
 
 
 def protect(base, cand, fn):
     """Refusal reasons for strict/NOT_LINKED/IGNORED regressions, vtables and binding conflicts."""
     bad = []
-    me = (fn['obj'], fn['symbol'])
+    me = (fn.get('obj'), fn.get('symbol'))
     for mod in base:
         b, c = S.rows(base, mod), S.rows(cand, mod)
         for k, r in b.items():
@@ -76,6 +82,20 @@ def protect(base, cand, fn):
 
 
 def target_gate(base, cand, fn):
+    if fn.get('kind') in ('TU','cluster'):
+        objects = {A.tu_obj(t) for t in fn['tus']}
+        gained,weakened,per = [],[],{}
+        for mod in fn['modules']:
+            old,new = S.rows(base,mod),S.rows(cand,mod)
+            gains = [k for k,r in new.items() if k[0] in objects and r['status'] in A.STRICT and
+                     A.RANK.get(r['status'],0)>A.RANK.get(old.get(k,{}).get('status'),0)]
+            losses = [k for k,r in old.items() if k[0] in objects and
+                      (r['status'] in A.STRICT and A.RANK.get(new.get(k,{}).get('status'),0)<A.RANK[r['status']] or
+                       r['status'] in ('IGNORED','NOT_LINKED') and new.get(k,{}).get('status')!=r['status'])]
+            per[mod] = {'gains':[o+'!'+s for o,s in gains],'losses':[o+'!'+s for o,s in losses]}
+            if gains: gained.append(mod)
+            if losses: weakened.append(mod)
+        return gained,weakened,per
     gained, weakened, per = [], [], {}
     for mod in fn['modules']:
         b = E.result_row(base, mod, fn['obj'], fn['symbol'])
@@ -105,7 +125,7 @@ def strict_bodies(root, man, fn, status, files):
 def manifest_bytes(man_new):
     return A.MANIFEST.read_bytes(), (json.dumps(man_new, indent=1) + '\n').encode()
 
-def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=False, pin_rev=None, failpoint=None, log=print, allow_neutral=False):
+def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=False, pin_rev=None, failpoint=None, log=print, allow_neutral=False, cluster=None):
     A.ensure_consistent()
     if A.RECOVERY_LOCK.exists():
         raise RuntimeError('Promotion recovery in progress')
@@ -115,19 +135,22 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
         inputs = A.canonical_inputs(pin_rev)
         status_before = A.STATUS.read_bytes() if A.STATUS.exists() else None
         man = A.manifest()
-        fn = A.resolve(func, None, tu_hint, man)
-        sym, tu = fn['symbol'], fn['tu']
-        rv = parse_rvas(rvas, fn)
-        cand_man, _ = with_rvas(man, tu, sym, rv)
-        report = {'function': sym, 'tu': A.tu_key(tu)}
+        scope = A.resolve_scope(func,tu_hint,cluster)
+        region = scope['kind'] != 'function'
+        fn = scope if region else scope['functions'][0]
+        tu = scope['tus'][0]
+        sym = scope['id'] if region else fn['symbol']
+        if region and rvas: raise ValueError('Region location evidence needs a reviewed manifest edit; use FUNC --rva')
+        rv = {} if region else parse_rvas(rvas,fn)
+        cand_man = man if region else with_rvas(man,tu,sym,rv)[0]
+        report = {'scope':scope['id'],'kind':scope['kind'],'function':sym,'tus':[A.tu_key(t) for t in scope['tus']]}
 
         # 1. fresh clean baseline
         with S.tree(label='accept-base') as broot:
             B = S.build(broot, pin_rev=pin_rev)
             if B['rc']:
                 raise RuntimeError('Canonical baseline does not build cleanly (rc %s); refusing:\n%s' % (B['rc'], failure_summary(B['log'])))
-            ledger_before = A.LEDGER.read_bytes()
-            ledger = json.loads(ledger_before)
+            ledger = ledgercheck.load()
             bad = ledgercheck.compare(ledgercheck.expand(ledger), B['status'])
             if bad: raise RuntimeError('Fresh baseline does not reproduce the strict ledger:\n' + '\n'.join(bad[:20]))
             report['baseline'] = {m: E.module_counts(B['status'], m) for m in B['status']}
@@ -137,12 +160,16 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 originals = {}
                 files, data, kind = None, None, None
                 pre = {}
-                for rel in A.private_files(croot, man, tu):
+                private = {rel for t in scope['tus'] for rel in A.private_files(croot,man,t)}
+                for rel in private:
                     pre[rel] = (croot / rel).read_bytes()
-                files, data, kind = candidate_tree(croot, man, tu, sym, winner, patch)
+                if region:
+                    files,data,kind,artifact = region_candidate(croot,man,scope,winner,patch)
+                else:
+                    files,data,kind = candidate_tree(croot,man,tu,sym,winner,patch)
                 if kind == 'body':
                     A.acceptance_syntax_body(data.decode('latin-1'))
-                elif kind == 'source':
+                elif kind in ('source','region_source'):
                     A.acceptance_syntax_patch([{'old': pre[A.tu_text_path(tu)].decode('latin-1'), 'new': data.decode('latin-1')}])
                 else:
                     A.acceptance_syntax_patch(A.load_patch(winner)['edits'])
@@ -170,6 +197,8 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 if bad:
                     raise RuntimeError('Strict peers regressed:\n  ' + '\n  '.join(bad[:20]))
                 report['peer_gains'] = {m: S.peer_delta(B['status'], C['status'], m)[0] for m in C['status']}
+                if region:
+                    report['region_feedback'] = region_feedback(C,B,scope)[0]
 
                 # 4. reproducibility from the stored form, independent clean tree
                 overrides = dict(plain)
@@ -195,11 +224,13 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                     raise RuntimeError('analysis/engine_recon_status.json changed during acceptance')
                 for suite in A.suites.SUITES:
                     ledger = ledgercheck.updated(ledger, C['status'], suite, croot)
-                publish['recon/strict_ledger.json'] = A.json_bytes(ledger)
+                publish.update(ledgercheck.state_files(ledger))
                 changes = []
                 for rel, new in sorted(publish.items()):
                     p = A.ROOT / rel
-                    changes.append((rel, p.read_bytes() if p.exists() else None, new))
+                    old = p.read_bytes() if p.exists() else None
+                    if old != new:
+                        changes.append((rel, old, new))
                 for suite in A.suites.SUITES:
                     rel = 'analysis/' + suite + '_recon_status.json'
                     p = A.ROOT / rel
@@ -212,6 +243,7 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                     report['result'] = 'Strict acceptance passed; --verify-only leaves canonical state unchanged.'
                     return report
                 T.publish(changes, failpoint=failpoint)
+                ledgercheck.status_report(apply=True)
                 report['result'] = 'PROMOTED %s (%s): strict in %s; peers, NOT_LINKED/IGNORED facts, vtables, ' \
                                    'reproducibility and ledger protected.' % (sym, A.tu_key(tu), ', '.join(gained))
                 return report
@@ -223,6 +255,7 @@ def main(argv):
     ap.add_argument('winner', nargs='?', type=Path)
     ap.add_argument('--patch', action='store_true')
     ap.add_argument('--tu')
+    ap.add_argument('--cluster')
     ap.add_argument('--rva', action='append')
     ap.add_argument('--verify-only', action='store_true')
     ap.add_argument('--allow-neutral', action='store_true', help='permit source maintenance with no strict gain; all protection and reproducibility checks still apply')
@@ -238,9 +271,11 @@ def main(argv):
         print('Interrupted promotion rolled back; canonical state is consistent.' if rolled else
               'No pending journal; stale lock (if any) removed.')
         return
-    if not a.function or not a.winner:
+    if (a.tu or a.cluster) and a.function and not a.winner:
+        a.winner, a.function = Path(a.function), None
+    if (not a.function and not a.tu and not a.cluster) or not a.winner:
         ap.error('Supply FUNC and the winning candidate')
-    r = promote(a.function, a.winner, a.patch, a.tu, a.rva, a.verify_only, a.pin_rev, allow_neutral=a.allow_neutral)
+    r = promote(a.function, a.winner, a.patch, a.tu, a.rva, a.verify_only, a.pin_rev, allow_neutral=a.allow_neutral,cluster=a.cluster)
     print(json.dumps(r, indent=1))
 
 

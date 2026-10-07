@@ -1,6 +1,6 @@
 """Read-only evidence for the agent tools: fresh scratch baseline of the canonical tree (cached per
 canonical-input digest), atlas / leverage / seed-sweep rows, call graph, experiment history."""
-import collections, glob, json, os, re, shutil, sys, tempfile
+import collections, glob, json, os, re, shutil, sys, tempfile, time
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -46,7 +46,23 @@ class InputsChanged(RuntimeError):
 def _baseline(inputs, build, pin_rev):
     """{'digest', 'status', 'rc', 'objects': {module: {obj: path}}} of the canonical tree as it is now.
     Built in scratch with the object cache; kept under build/agent/baseline/<digest>/."""
-    d = A.digest([A.inputs_digest(inputs), pinned_identity(pin_rev) if pin_rev else None])
+    build_inputs = {k:v for k,v in inputs.items() if not k.startswith('recon/state/') and k != 'recon/provenance.json'}
+    d = A.digest([A.inputs_digest(build_inputs), pinned_identity(pin_rev) if pin_rev else None])
+    lock = A.AGENT / 'locks' / ('baseline-' + d + '.lock')
+    if not build:
+        return _baseline_locked(inputs, build, pin_rev, d)
+    deadline = time.monotonic() + 600
+    while True:
+        try:
+            with A.exclusive(lock):
+                return _baseline_locked(inputs, build, pin_rev, d)
+        except A.LockHeld:
+            if time.monotonic() >= deadline:
+                raise RuntimeError('Baseline producer lock did not clear: ' + str(lock))
+            time.sleep(0.1)
+
+
+def _baseline_locked(inputs, build, pin_rev, d):
     folder = BASELINES / d
     meta = folder / 'baseline.json'
     if not meta.exists():
@@ -54,6 +70,8 @@ def _baseline(inputs, build, pin_rev):
             return None
         with S.tree(label='baseline') as root:
             r = S.build(root, cache=OBJCACHE, pin_rev=pin_rev)
+            if r['rc']:
+                raise RuntimeError('Baseline build failed; failure is not cached:\n' + r['log'][-4000:])
             if A.canonical_inputs(pin_rev) != inputs:
                 raise InputsChanged('Canonical inputs changed while building the baseline; retry')
             tmp = Path(tempfile.mkdtemp(prefix='.b-', dir=BASELINES.mkdir(parents=True, exist_ok=True) or BASELINES))
@@ -73,7 +91,12 @@ def _baseline(inputs, build, pin_rev):
             except OSError:                       # a concurrent reader built the same baseline
                 shutil.rmtree(tmp, ignore_errors=True)
     b = json.loads(meta.read_text())
+    if b['rc']:
+        raise RuntimeError('Old failed baseline cache; discard this derived folder: ' + str(folder))
     b['status'] = json.loads((folder / 'status.json').read_text())
+    bad = A.ledgercheck.compare(A.ledgercheck.expand(A.ledgercheck.load()), b['status'])
+    if bad:
+        raise RuntimeError('Cached baseline does not reproduce accepted claims:\n' + '\n'.join(bad[:20]))
     return b
 
 
@@ -191,7 +214,9 @@ def seed_object(seed, module, unit, func):
 # call graph of an oracle image (direct calls inside inventory function extents)
 
 def callgraph(module, image):
-    ident = A.image_identity(image)[:16]
+    inventory = A.ROOT / 'analysis/engine_functions.json'
+    ident = A.digest([A.image_identity(image), A.sha(inventory.read_bytes()) if inventory.exists() else None,
+                      A.sha(Path(__file__).read_bytes())])[:16]
     path = A.AGENT / ('callgraph_%s_%s.json' % (module, ident))
     if path.exists():
         return json.loads(path.read_text())
@@ -235,223 +260,21 @@ def describe(module, rva_hex):
 # ------------------------------------------------------------------------------------------------
 # experiment history (content-addressed, per function)
 
-def history_path(sym):
-    return A.EXPERIMENTS / A.SUITE / (A.slug(sym) + '.jsonl')
+def history(sym, obj=None):
+    import knowledge as K
+    return K.history(sym, obj)
 
 
-def history(sym):
-    p = history_path(sym)
-    if not p.exists():
-        return []
-    return [json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]
-
-
-def _history_files(root):
-    exp = root / 'recon' / 'experiments'
-    files = [p for p in exp.rglob('*') if p.is_file() and p.suffix.lower() in ('.jsonl', '.json')]
-    log = root / 'recon' / 'engine' / 'LOG.md'
-    if log.is_file():
-        files.append(log)
-    return sorted(set(files))
-
-
-def _history_scan_index(root=None, cache_path=None):
-    """Cached source text for history search; file contents are reused while mtime/size are stable."""
-    root = Path(root or A.ROOT).resolve()
-    cache_path = Path(cache_path) if cache_path else A.AGENT / 'history-scan-index.json'
-    try:
-        cached = json.loads(cache_path.read_text(encoding='utf-8'))
-        old_files = cached.get('files', {})
-    except (OSError, ValueError):
-        old_files = {}
-    files, changed = {}, 0
-    for path in _history_files(root):
-        rel = path.relative_to(root).as_posix()
-        stat = path.stat()
-        prior = old_files.get(rel, {})
-        if prior.get('mtime_ns') == stat.st_mtime_ns and prior.get('size') == stat.st_size:
-            lines = prior.get('lines', [])
-        else:
-            lines = path.read_text(encoding='utf-8-sig', errors='replace').splitlines()
-            changed += 1
-        files[rel] = {'mtime_ns': stat.st_mtime_ns, 'size': stat.st_size, 'lines': lines}
-    if files != old_files:
-        A.write_json(cache_path, {'version': 1, 'files': files})
-    return files, changed
-
-
-def _contains_term(value, terms):
-    text = str(value).casefold()
-    return any(re.search(r'(?<![a-z0-9_])%s(?![a-z0-9_])' % re.escape(term.casefold()), text)
-               for term in terms if term)
-
-
-def _direct_match(record, terms, short_name=None):
-    if not isinstance(record, dict):
-        return False
-    for key in ('function', 'func', 'symbol', 'name', 'target', 'short_name'):
-        value = record.get(key, '')
-        if _contains_term(value, terms):
-            return True
-        if short_name and isinstance(value, str) and value.strip().casefold() == short_name.casefold():
-            return True
-    return False
-
-
-def _matching_records(value, terms, short_name=None, path=''):
-    """Yield the smallest structured records that identify the requested function."""
-    if isinstance(value, dict):
-        if _direct_match(value, terms, short_name):
-            yield value
-        else:
-            for key, child in value.items():
-                yield from _matching_records(child, terms, short_name, key)
-    elif isinstance(value, list):
-        for child in value:
-            yield from _matching_records(child, terms, short_name, path)
-
-
-def _record_shapes(record):
-    out = []
-    def walk(value, module=None):
-        if isinstance(value, dict):
-            if isinstance(value.get('differing_bytes'), int):
-                first = value.get('first_difference')
-                if not isinstance(first, int):
-                    first = None
-                out.append((module, value['differing_bytes'], first))
-            for key, child in value.items():
-                next_module = key if key in ('Server.dll', 'Client.exe', 'd3d.ren', 'soft.ren',
-                                             'd3d.ren@sdk24.2a', 'soft.ren@sdk24.2a', 'ima.dll', 'softsnd.dll') else module
-                walk(child, next_module)
-        elif isinstance(value, list):
-            for child in value:
-                walk(child, module)
-    walk(record)
-    return out
-
-
-def negative_history(sym, short_name=None, max_lines=40, root=None, cache_path=None):
-    """Summarize relevant function records from JSON/JSONL journals and engine LOG.md."""
-    root = Path(root or A.ROOT).resolve()
-    undecorated = A.undecorate(sym, name_only=True)
-    name_key = A.name_key(sym) or ''
-    short = short_name or name_key.split('::')[-1] or undecorated.split('::')[-1].split('(')[0]
-    full_terms = [sym]
-    if '::' in undecorated:
-        full_terms.append(undecorated)
-    if '::' in name_key:
-        full_terms.append(name_key)
-    if short_name and '::' in short_name:
-        full_terms.append(short_name)
-    if not sym.startswith('?') and undecorated:
-        full_terms.append(undecorated)
-    terms = list(dict.fromkeys(x for x in full_terms if x))
-    line_terms = terms + ([short] if len(short) >= 6 else [])
-    index, refreshed = _history_scan_index(root, cache_path)
-    families, conclusions, tested, references = {}, [], [], []
-    best, records = {}, 0
-
-    def add_unique(items, text, limit=32):
-        text = ' '.join(str(text).split()).strip()
-        if text and text not in items and len(items) < limit:
-            items.append(text[:260])
-
-    for rel, entry in index.items():
-        lines = entry['lines']
-        path = root / rel
-        if path.name.lower() == 'log.md':
-            for i, line in enumerate(lines):
-                if _contains_term(line, line_terms):
-                    add_unique(references, '%s:L%d %s' % (rel, i + 1, line))
-            continue
-        if path.suffix.lower() == '.jsonl':
-            objects = []
-            for i, line in enumerate(lines):
-                if not line.strip():
-                    continue
-                try:
-                    obj = json.loads(line)
-                except ValueError:
-                    obj = None
-                if isinstance(obj, dict) and _direct_match(obj, terms, short):
-                    objects.append((obj, i + 1))
-                elif _contains_term(line, line_terms):
-                    add_unique(references, '%s:L%d' % (rel, i + 1))
-        else:
-            try:
-                objects = [(obj, None) for obj in _matching_records(json.loads('\n'.join(lines)), terms, short)]
-            except ValueError:
-                objects = []
-                for i, line in enumerate(lines):
-                    if _contains_term(line, line_terms):
-                        add_unique(references, '%s:L%d %s' % (rel, i + 1, line))
-        for record, line_no in objects:
-            records += 1
-            ref = '%s%s' % (rel, (':L%d' % line_no) if line_no else '')
-            family = next((record.get(k) for k in ('family', 'hypothesis_family', 'hypothesis', 'approach', 'strategy')
-                           if isinstance(record.get(k), str) and record.get(k).strip()), None)
-            if family:
-                summary = families.setdefault(family, {'count': 0, 'refs': [], 'best': {}})
-                summary['count'] += 1
-                if len(summary['refs']) < 3 and ref not in summary['refs']:
-                    summary['refs'].append(ref)
-            prediction, falsifier = record.get('prediction'), record.get('falsifier')
-            if prediction or falsifier:
-                add_unique(tested, 'prediction: %s; falsifier: %s [%s]' %
-                           (prediction or 'unspecified', falsifier or 'unspecified', ref), limit=12)
-            for module, distance, first in _record_shapes(record):
-                if not module:
-                    module = record.get('module') or record.get('image') or 'target'
-                old = best.get(module)
-                candidate = (distance, first if first is not None else -1, ref)
-                if (old is None or distance < old[0] or
-                        (distance == old[0] and candidate[1] > old[1]) or
-                        (candidate[:2] == old[:2] and ref < old[2])):
-                    best[module] = candidate
-                if family:
-                    family_best = families[family]['best'].get(module)
-                    if (family_best is None or distance < family_best[0] or
-                            (distance == family_best[0] and candidate[1] > family_best[1])):
-                        families[family]['best'][module] = candidate
-            for key in ('conclusion', 'conclusions', 'finding', 'diagnosis', 'interpretation', 'summary', 'result_note'):
-                value = record.get(key)
-                values = value if isinstance(value, list) else [value]
-                for item in values:
-                    if isinstance(item, str) and item.strip():
-                        add_unique(conclusions, '%s [%s]' % (item, ref))
-            for key in ('insight', 'error', 'reason'):
-                value = record.get(key)
-                if isinstance(value, str) and value.strip():
-                    add_unique(conclusions, '%s [%s]' % (value, ref))
-            add_unique(references, ref)
-
-    lines = ['Scanned %d files (%d reread; %d structured records matched).' % (len(index), refreshed, records)]
-    if families:
-        lines.append('Hypothesis families and best outcomes:')
-        for name, summary in list(families.items())[:8]:
-            shapes = '; '.join('%s %d bytes / first %s' %
-                               (mod, item[0], ('+%d' % item[1]) if item[1] >= 0 else 'unknown')
-                               for mod, item in sorted(summary['best'].items()))
-            refs = ', '.join(summary['refs'])
-            lines.append('- %s (%d records%s) [%s]' %
-                         (name, summary['count'], ('; ' + shapes) if shapes else '', refs))
-    if best:
-        lines.append('Best observed: ' + '; '.join('%s %d bytes, first %s [%s]' %
-                         (mod, item[0], ('+%d' % item[1]) if item[1] >= 0 else 'unknown', item[2])
-                         for mod, item in sorted(best.items())))
-    if conclusions:
-        lines.append('Stated conclusions:')
-        lines.extend('- ' + item for item in conclusions[:8])
-    else:
-        lines.append('Stated conclusions: none recorded.')
-    if tested:
-        lines.append('Recorded predictions/falsifiers:')
-        lines.extend('- ' + item for item in tested[:4])
-    if references:
-        lines.append('References:')
-        lines.extend('- ' + item for item in references[:8])
-    return lines[:max(1, max_lines)]
+def negative_history(sym, short_name=None, max_lines=40, **kwargs):
+    import knowledge as K
+    fn = A.resolve(sym)
+    k = K.record(fn)
+    lines = ['Active knowledge: ' + k['id']]
+    for name, family in list(k.get('families', {}).items())[:8]:
+        lines.append('%s: %s; %s' % (name, family['verdict'], family.get('conclusion', family.get('falsifier', ''))))
+    lines.extend(k.get('insights', [])[-4:])
+    lines.extend(k.get('shared_insights', []))
+    return lines[:max_lines]
 
 
 def put(kind, data, suffix):

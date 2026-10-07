@@ -34,6 +34,7 @@ __pycache__/
 /analysis/seedsweep/
 /analysis/leverage.json
 /docs/leverage.md
+/docs/STRICT_STATUS.md
 /analysis/drivers_recon_status.json
 /analysis/kiss_dc_evidence.json
 /analysis/suddenattack/

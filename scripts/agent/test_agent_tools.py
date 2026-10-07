@@ -11,6 +11,7 @@ import search as SE
 import promote as P
 import transaction as T
 import progress as G
+import knowledge as K
 
 PIN = None
 FUNC = '?bm_BindModule@@YAHPADPAPAVCBindModuleType@@@Z'     # seeded engine_avp2 bindmgr.cpp, EXACT in both modules
@@ -34,10 +35,16 @@ class Base(unittest.TestCase):
         cls.tmp = Path(tempfile.mkdtemp(prefix='agenttest-', dir=A.TMP.mkdir(parents=True, exist_ok=True) or A.TMP))
         cls._exp = A.EXPERIMENTS
         A.EXPERIMENTS = cls.tmp / 'experiments'           # history of test rounds never mixes with real history
+        cls._results, cls._knowledge = A.RESULTS, A.KNOWLEDGE
+        A.RESULTS, A.KNOWLEDGE = cls.tmp/'results', cls.tmp/'knowledge'
+        cls._agent = A.AGENT
+        A.AGENT = cls.tmp/'runtime'                     # test-only index/search locks
 
     @classmethod
     def tearDownClass(cls):
         A.EXPERIMENTS = cls._exp
+        A.RESULTS, A.KNOWLEDGE = cls._results, cls._knowledge
+        A.AGENT = cls._agent
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def canonical_body(self, sym=FUNC):
@@ -130,6 +137,24 @@ class SearchTests(Base):
 
 
 class ObjectCacheTests(Base):
+    def test_compiler_pass_change_and_macro_include_fail_closed(self):
+        root=self.tmp/'passes'; root.mkdir(); compiler=root/'cl.exe'; compiler.write_bytes(b'compiler')
+        backend=root/'c2.dll'; backend.write_bytes(b'first backend')
+        source=root/'main.cpp'; source.write_text('int main(){return 0;}\n')
+        cmd=[str(compiler),'/c','/Fo'+str(root/'main.obj'),'main.cpp']
+        def compile(c,**kwargs):
+            (root/'main.obj').write_bytes(b'object'); return S.subprocess.CompletedProcess(c,0,'compiled','')
+        guard=S._Guard(root,self.tmp/'pass-cache')
+        with mock.patch.object(S.subprocess,'run',side_effect=compile):
+            guard.run(cmd,cwd=str(root),env={}); guard.run(cmd,cwd=str(root),env={})
+            self.assertEqual((guard.hits,guard.misses),(1,1))
+            backend.write_bytes(b'changed compiler backend')
+            guard.run(cmd,cwd=str(root),env={})
+            self.assertEqual((guard.hits,guard.misses),(1,2))
+            source.write_text('#include HEADER\nint main(){return 0;}\n')
+            guard.run(cmd,cwd=str(root),env={}); guard.run(cmd,cwd=str(root),env={})
+            self.assertEqual((guard.hits,guard.misses),(1,4))
+
     def test_cache_uses_only_each_tus_compile_closure(self):
         root = self.tmp / 'cache-root'
         src = root / 'recon' / 'src'
@@ -186,31 +211,55 @@ class ObjectCacheTests(Base):
 
 
 class HistoryTests(Base):
-    def test_negative_knowledge_scans_journals_log_and_reuses_index(self):
-        self.assertFalse(E._contains_term('WriteRaw family', ['Write']))
-        self.assertTrue(E._contains_term('SSMemStream::Write residue', ['SSMemStream::Write']))
-        root = self.tmp / 'history-root'
-        engine = root / 'recon' / 'experiments' / 'engine'
-        engine.mkdir(parents=True)
-        (engine / 'function.jsonl').write_text(json.dumps({
-            'function': '?ProbeFn@@YAXXZ', 'round': 1, 'family': 'register order',
-            'conclusion': 'Reversing the loads made no progress.',
-            'modules': {'Client.exe': {'differing_bytes': 4, 'first_difference': 21}},
-        }) + '\n')
-        (engine / 'wave.json').write_text(json.dumps({
-            'target': 'ProbeFn', 'hypothesis': 'shared reset schedule',
-            'variants': [{'modules': {'Server.dll': {'differing_bytes': 3, 'first_difference': 40}}}],
-        }))
-        log = root / 'recon' / 'engine' / 'LOG.md'; log.parent.mkdir(parents=True)
-        log.write_text('ProbeFn: the reset schedule is shared across readers.\n')
-        cache = self.tmp / 'history-index.json'
-        first = E.negative_history('?ProbeFn@@YAXXZ', 'ProbeFn', root=root, cache_path=cache)
-        self.assertLessEqual(len(first), 40)
-        self.assertTrue(any('register order' in line for line in first), first)
-        self.assertTrue(any('4 bytes' in line for line in first), first)
-        self.assertTrue(any('LOG.md:L1' in line for line in first), first)
-        second = E.negative_history('?ProbeFn@@YAXXZ', 'ProbeFn', root=root, cache_path=cache)
-        self.assertIn('0 reread', second[0])
+    def test_output_composition_is_order_independent_and_unknown_is_not_duplicate(self):
+        a={'Server.dll':{'effective_output_id':'server'},'Client.exe':{'effective_output_id':'client'}}
+        self.assertEqual(K.output_identity(a),K.output_identity(dict(reversed(list(a.items())))))
+        self.assertIsNone(K.output_identity({'Client.exe':{'effective_output_id':None}}))
+
+    def test_immutable_receipts_global_outputs_and_negative_knowledge(self):
+        fn = A.resolve(FUNC)
+        r = {'function':FUNC,'suite':'engine','obj':fn['obj'],'tu':A.tu_key(fn['tu']),
+             'round':1,'variant':'probe','family':'register order','verdict':'falsified',
+             'conclusion':'Reversing loads preserves the residual.','effective_output_id':'same-output',
+             'modules':{'Client.exe':{'status':'UNPROVEN','differing_bytes':4,'first_difference':21,
+                                     'peer_losses':[],'strict':False}}}
+        path = K.write_receipt({'suite':'engine','observations':[r]})
+        before = path.read_bytes()
+        with self.assertRaises(FileExistsError): K.write_receipt({'observations':[]},path)
+        self.assertEqual(before,path.read_bytes())
+        self.assertEqual(K.index()['outputs']['same-output'][0]['target'],K.target_id('engine',fn['obj'],FUNC))
+        self.assertEqual(E.history(FUNC)[0]['conclusion'],r['conclusion'])
+        with self.assertRaisesRegex(ValueError,'new_discriminator'):
+            K.guard_family(fn,{'family':'register order'})
+        K.guard_family(fn,{'family':'register order','new_discriminator':'Changed prototype evidence'})
+        # No new shared JSONL, and the queried failure is from a single immutable receipt.
+        self.assertFalse(list(A.EXPERIMENTS.rglob('*.jsonl')))
+
+    def test_residual_clusters_and_insight_propagation(self):
+        fn = A.resolve(FUNC)
+        tid = K.target_id('engine',fn['obj'],FUNC)
+        # Use an unresolved member so closure does not hide it from the cluster.
+        q = {'id':'engine/test','suite':'engine','obj':'test.obj','function':'unresolved',
+             'tu':A.tu_key(fn['tu']),'modules':['Client.exe'],
+             'source_identity':A.sha((A.ROOT/fn['tu']['source']).read_bytes()),
+             'build_identity':A.digest([A.inputs_digest(A.build_inputs()),None]),
+             'residuals':{'Client.exe':{'class':'register allocation','shape_hash':'shared'}}}
+        A.write_json(A.KNOWLEDGE/'test.json',q)
+        K.write_receipt({'kind':'cluster','id':'register allocation:shared','insights':['Investigate common declaration context.']})
+        index = K.index()
+        self.assertIn('engine/test',[m['target'] for m in index['clusters']['register allocation:shared']['members']])
+        self.assertEqual(index['clusters']['register allocation:shared']['insights'],['Investigate common declaration context.'])
+
+    def test_plateau_filter_survives_compact_migration(self):
+        import leverage
+        fn=A.resolve(FUNC)
+        rows=[{'function':FUNC,'suite':'engine','obj':fn['obj'],'round':n,
+               'modules':{'Client.exe':{'status':'UNPROVEN','strict':False,'differing_bytes':4,
+                  'first_difference':3,'peer_losses':[],'expected_rva':hex(fn['modules']['Client.exe']['expected'])}}}
+              for n in range(1,13)]
+        K.write_receipt({'observations':rows})
+        plateau=leverage.plateau_histories()
+        self.assertEqual(plateau['Client.exe',hex(fn['modules']['Client.exe']['expected'])]['stagnant_rounds'],11)
 
 class LockTests(Base):
     def test_search_lock_refuses(self):
@@ -373,11 +422,11 @@ class CleanBuildTests(Base):
         self.assertEqual(r['verdict']['gained_in'], ['Client.exe'])
         self.assertEqual(r['target']['Client.exe']['candidate'], 'EXACT_MATCH')
         self.assertIn('recon/engine/manifest.json', r['publish'])
-        self.assertIn('recon/strict_ledger.json', r['publish'])
+        self.assertIn('recon/state/Client.exe.tsv', r['publish'])
 
     def test_renderer_driver_gate_smoke(self):
         """Ordinary-source neutral maintenance traverses the real eight-image gate, never publishing."""
-        ledger = A.ledgercheck.expand(A.read_json(A.LEDGER))
+        ledger = A.ledgercheck.expand(A.ledgercheck.load())
         original_suite = A.SUITE
         real = P.T.publish
         P.T.publish = lambda *a, **k: self.fail('smoke test must never publish')
@@ -413,12 +462,141 @@ class CleanBuildTests(Base):
 
 
 class LedgerTests(Base):
+    def test_state_roundtrip_and_two_lane_merge(self):
+        import subprocess
+        ledger = A.ledgercheck.load()
+        serialized = A.ledgercheck.state_files(ledger)
+        for rel,data in serialized.items():
+            self.assertEqual((A.ROOT/rel).read_bytes(),data)
+        # Two independent promotion-shaped deltas in the same image, without commits/worktrees.
+        module = 'Client.exe'
+        base = serialized['recon/state/'+module+'.tsv']
+        left,right = json.loads(json.dumps(ledger)),json.loads(json.dumps(ledger))
+        left['images'][module].append(['aaa_lane_a.obj','?LaneA@@YAXXZ','0x100000',8,'EXACT_MATCH','lane-a.cpp'])
+        right['images'][module].append(['zzz_lane_b.obj','?LaneB@@YAXXZ','0x100010',8,'EXACT_MATCH','lane-b.cpp'])
+        paths = [self.tmp/name for name in ('left.tsv','base.tsv','right.tsv')]
+        for p,b in zip(paths,(A.ledgercheck.state_files(left)['recon/state/'+module+'.tsv'],base,
+                            A.ledgercheck.state_files(right)['recon/state/'+module+'.tsv'])): p.write_bytes(b)
+        r = subprocess.run(['git','merge-file','-p',*[str(p) for p in paths]],capture_output=True)
+        self.assertEqual(r.returncode,0,r.stderr)
+        self.assertIn(b'?LaneA@@',r.stdout); self.assertIn(b'?LaneB@@',r.stdout)
+        # Worker receipts add distinct paths; neither lane modifies canonical files.
+        a = K.write_receipt({'kind':'handoff','lane':'lane-a','observations':[]})
+        b = K.write_receipt({'kind':'handoff','lane':'lane-b','observations':[]})
+        self.assertNotEqual(a,b)
+
     def test_rva_size_and_missing_rows_refuse(self):
         base = {'m': {'results': [{'obj': 'x.obj', 'func': 'f', 'status': 'EXACT_MATCH', 'rva': '0x10', 'size': 8}]}}
         for field, value in [('rva', '0x20'), ('size', 7), ('status', 'FUNCTION_MATCH_STRICT')]:
             changed = json.loads(json.dumps(base)); changed['m']['results'][0][field] = value
             self.assertTrue(A.ledgercheck.compare(base, changed))
         self.assertTrue(A.ledgercheck.compare(base, {}))
+
+
+class RegionTests(Base):
+    def test_source_artifact_keeps_only_separated_unique_hunks(self):
+        man=A.manifest(); tu=A.find_tu(man,'Huffman.cpp')
+        with S.tree(label='hunk-replay') as root:
+            before=(root/tu['source']).read_bytes()
+            after=before.replace(b'// Masks that clear bit n of a byte.',b'// OURS: hunk control near start.').replace(
+                         b'static HBNode* PopSmallest(CMoArray<HBNode*> &nodes)\r\n{',
+                         b'// OURS: hunk control near end.\r\nstatic HBNode* PopSmallest(CMoArray<HBNode*> &nodes)\r\n{')
+            if after.count(b'hunk control near end')==0:
+                after+=b'\n// OURS: hunk control near end.\n'
+            patch=SE.source_artifact(tu,before,after)
+            self.assertGreaterEqual(len(patch['edits']),2)
+            self.assertLess(len(A.json_bytes(patch)),len(before))
+            replay=A.apply_patch(root,man,tu,patch)
+            self.assertEqual(replay[tu['source']],after)
+
+    def test_multi_tu_cluster_uses_all_owning_contexts(self):
+        import context
+        tus=[A.find_tu(A.manifest(),name) for name in ('Huffman.cpp','bindmgr.cpp')]
+        A.write_json(A.KNOWLEDGE/'cluster-test.json',{'kind':'cluster','id':'test:two-tus',
+                    'sources':[t['source'] for t in tus],'members':[], 'insights':['Reviewed common interface scope.']})
+        scope=A.resolve_scope(cluster='test:two-tus')
+        self.assertEqual(len(scope['tus']),2)
+        self.assertEqual(set(scope['modules']),{'Server.dll','Client.exe'})
+        self.assertEqual(len(context.region_packet(cluster='test:two-tus')['owning_tus']),2)
+        with S.tree(label='cluster-test') as root:
+            edits=[]
+            for t in tus:
+                data=(root/t['source']).read_bytes(); text=data.decode('latin-1')
+                old=next(line for line in text.splitlines(True) if line.strip())
+                edits.append({'file':t['source'],'base_sha256':A.sha(data),'old':old,'new':old+'// OURS: cluster control.\n'})
+            patch=self.tmp/'cluster-patch.json'; A.write_json(patch,{'edits':edits})
+            changed,*_=SE.region_candidate(root,A.manifest(),scope,patch,True)
+            self.assertEqual(set(changed),{t['source'] for t in tus})
+
+    def test_unmapped_region_is_research_packet(self):
+        import context
+        A.write_json(A.KNOWLEDGE/'unwritten.json',{'id':'regions:unwritten','kind':'region',
+                   'members':[{'rva':'0x10','name':'uncertain'}],'modules':['Client.exe'],'sources':[],
+                   'seed_support':{'source':'analysis/leverage.json'}})
+        self.assertTrue(context.region_packet(cluster='regions:unwritten')['blockers'])
+        with self.assertRaisesRegex(ValueError,'confirmed source ownership'):
+            A.resolve_scope(cluster='regions:unwritten')
+
+    def test_region_local_discriminator_skips_known_strict_loss(self):
+        scope=A.resolve_scope(tu_hint='bindmgr.cpp')
+        original=(A.ROOT/scope['tus'][0]['source']).read_text(encoding='latin-1')
+        candidate=self.write('region-wrong.cpp',original.replace('return BIND_CANTFINDMODULE;','return BIND_CANTFINDMODULE + 7;'))
+        _,result=SE.search_region([candidate],tu_hint='bindmgr.cpp',meta={'family':'test local rejection'},quiet=True)
+        receipt=A.read_json(result['result_file'])
+        self.assertEqual(receipt['summaries'][0]['stage'],'local-TU/accepted-byte-loss')
+        self.assertEqual(receipt['summaries'][0]['build']['stages'],1)
+        self.assertFalse(receipt['summaries'][0]['feedback']['strict_safe_exploratory'])
+
+    @unittest.skipIf(FAST,'--fast')
+    def test_region_full_gate_keeps_all_eight_protections(self):
+        scope = A.resolve_scope(tu_hint='Huffman.cpp')
+        candidate = self.tmp/'region-neutral.cpp'
+        candidate.write_bytes((A.ROOT/scope['tus'][0]['source']).read_bytes()+b'\n// OURS: neutral region gate smoke.\n')
+        before = A.canonical_inputs()
+        with mock.patch.object(P.T,'publish',side_effect=AssertionError('dry run must not publish')):
+            result = P.promote(None,candidate,tu_hint='Huffman.cpp',verify_only=True,allow_neutral=True)
+        self.assertEqual(result['kind'],'TU')
+        self.assertEqual(set(result['baseline']),set(A.ledgercheck.load()['images']))
+        self.assertEqual(result['region_feedback']['protected_failures'],[])
+        self.assertEqual(before,A.canonical_inputs())
+
+    def test_scope_packet_search_dedupe_and_handoff(self):
+        import context
+        scope = A.resolve_scope(tu_hint='Huffman.cpp')
+        self.assertEqual(set(scope['modules']),{'Server.dll','Client.exe'})
+        self.assertGreater(len(scope['functions']),1)
+        packet = context.region_packet(tu_hint='Huffman.cpp')
+        self.assertEqual(packet['kind'],'TU')
+        self.assertIn('functions',packet); self.assertIn('unresolved_native_bytes',packet)
+        original = (A.ROOT/scope['tus'][0]['source']).read_bytes()
+        a,b = self.tmp/'region-a.cpp',self.tmp/'region-b.cpp'
+        a.write_bytes(original+b'\n// OURS: test spelling A.\n')
+        b.write_bytes(original+b'\n// OURS: test spelling B.\n')
+        rows,result = SE.search_region([a],tu_hint='Huffman.cpp',meta={'lane':'test','family':'comment control'},quiet=True)
+        receipt = A.read_json(result['result_file'])
+        self.assertTrue(receipt['summaries'][0]['feedback']['strict_safe_exploratory'])
+        self.assertIn('handoff',receipt)
+        rows,second = SE.search_region([b],tu_hint='Huffman.cpp',meta={'lane':'test','family':'comment control'},quiet=True)
+        reused = A.read_json(second['result_file'])
+        self.assertEqual(reused['summaries'][0]['stage'],'identical-region/regression-reused')
+        self.assertEqual(receipt['summaries'][0]['region_output_id'],reused['summaries'][0]['region_output_id'])
+        self.assertEqual(len(reused['summaries'][0]['feedback']['protected_failures']),0)
+
+    def test_region_patch_cannot_escape_claimed_tu(self):
+        scope = A.resolve_scope(tu_hint='Huffman.cpp')
+        patch = self.tmp/'escape.json'
+        A.write_json(patch,{'edits':[{'file':'recon/engine/DE/win/bindmgr.cpp','base_sha256':'0'*64,'old':'x','new':'y'}]})
+        with S.tree(label='region-patch-test') as root:
+            with self.assertRaisesRegex(ValueError,'outside claimed'):
+                SE.region_candidate(root,A.manifest(),scope,patch,True)
+
+    def test_frontier_counts_target_regression_as_unsafe(self):
+        rows = [{'round':1,'modules':{'Server.dll':{'status':'UNPROVEN','baseline_status':'EXACT_MATCH',
+                 'strict':False,'peer_losses':[],'differing_bytes':1,'first_difference':3},
+                 'Client.exe':{'status':'EXACT_MATCH','baseline_status':'UNPROVEN','strict':True,
+                 'peer_losses':[],'differing_bytes':0,'first_difference':None}}}]
+        self.assertTrue(K.unsafe(rows[0]))
+        self.assertFalse(G.classify_rounds(rows)[1])
 
 
 if __name__ == '__main__':

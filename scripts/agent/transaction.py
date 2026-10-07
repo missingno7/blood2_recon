@@ -5,7 +5,7 @@ from pathlib import Path
 import agentlib as A
 
 ALLOWED_PREFIXES = ('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/libs/')
-ALLOWED_FILES = ('recon/strict_ledger.json', 'analysis/engine_recon_status.json',
+ALLOWED_FILES = ('analysis/engine_recon_status.json',
                  'analysis/renderer_recon_status.json', 'analysis/drivers_recon_status.json')
 
 
@@ -15,7 +15,8 @@ def safe(root, rel):
     if not p.is_relative_to(Path(root).resolve()) or '..' in rel.parts:
         raise ValueError('Unsafe journal path: %s' % rel)
     r = rel.as_posix()
-    if not (r.startswith(ALLOWED_PREFIXES) or r in ALLOWED_FILES):
+    state_file = r.startswith('recon/state/') and rel.parent.as_posix() == 'recon/state' and rel.suffix == '.tsv'
+    if not (r.startswith(ALLOWED_PREFIXES) or r in ALLOWED_FILES or state_file):
         raise ValueError('Path outside the publishable set: %s' % r)
     return p
 

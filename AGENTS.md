@@ -1,38 +1,35 @@
-# Reconstruction working contract
+﻿# Reconstruction working contract
 
 Read `docs/GOALS.md`, `README.md`, then `docs/WORKFLOW.md`. Shipping binaries are read-only
-verification oracles: never execute them, patch them, copy their code into source, or use placement
-tricks. Only EXACT_MATCH / FUNCTION_MATCH_STRICT count. Never weaken engverify.py to gain matches.
-No invented asm, volatile, pragmas, declspec or dead code to force bytes. Preserve known provenance;
-label invented names/comments and uncertainty. The private repository stores ordinary source;
-public export auditing is optional and is not a promotion condition.
+oracles: never execute, patch, transplant code, or use placement tricks. Only EXACT_MATCH and
+FUNCTION_MATCH_STRICT count. Never weaken verification. No invented asm, volatile, pragmas,
+declspec or dead code. Preserve provenance; label invented names/comments and uncertainty.
 
-## Loop
+1. Get a coherent task: `python scripts/agent/context.py next`. Choose the largest region whose
+   compile/oracle feedback remains interpretable. One lead owns a TU/cluster; sub-agents use
+   private scratch for bounded questions inside that source context. No fixed size or hierarchy.
+2. Get HOT context: `python scripts/agent/context.py --tu NAME` (or `--cluster ID` / FUNC).
+   Claim and resume with `context.py claim|resume --tu NAME`. Request `--more`, `--diff`,
+   `--asm`, `--seed`, `--callers` progressively. LOG and phase docs are frozen COLD history;
+   follow relevant pinned references only. Function mode is for last-mile discriminators.
+3. Copy ordinary sources into your private `candidates/<lane>/` or scratch tree. Iterate with
+   `search.py --tu NAME CANDIDATE --meta round.json`, or FUNC for a bounded experiment.
+   State a hypothesis, prediction and falsifier. A falsified family needs new evidence/discriminator.
+4. Search emits an immutable result/handoff under `recon/results/`; never append shared logs,
+   edit status counters, or merge accepted-state rows. Record useful insight with
+   `context.py record --meta insight.json`. Exploratory gains are never accepted proof.
+5. Return the result and winner to the integrator. `promote.py --tu NAME WINNER` (or FUNC /
+   `--cluster ID --patch`) alone runs the three clean all-eight builds and journaled publication.
+   Do not run verify-only immediately before promotion. Use --allow-neutral for maintenance.
 
-1. `python scripts/leverage.py --top 40`; prefer TU closure. One lead owns source recovery/back-evolution
-   for a TU or coherent cluster; sub-agents work on functions inside that TU's context.
-2. `python scripts/agent/context.py FUNC --suite engine --body --diff --seed --history`.
-3. Use single-function search only for bounded discriminators with an explicit prediction and falsifier.
-   Do not assign plateaued residues without new evidence. Time-box runs to about 100 minutes, with
-   verified increments and a resumable handoff.
-4. Copy the owning ordinary source file to candidates/<name>/ (or use a private scratch tree).
-   Edit there. A single braced body or a hash-checked JSON TU/private-header patch also works.
-5. `python scripts/agent/search.py FUNC candidates/<name>/file.cpp --suite engine --meta round.json`.
-   Keep predictions, falsifiers and conclusions in tracked recon/experiments/; bulky artifacts stay
-   under ignored build/. Report every image the TU is built into; exploratory deltas are not proof.
-6. `python scripts/agent/promote.py FUNC candidates/<name>/file.cpp --suite engine` runs the full gate.
-   `--verify-only` is a dry run for intermediate review; do not run it immediately before promotion,
-   because promotion runs the same three clean all-eight builds again. Use --allow-neutral for source
-   maintenance without a strict gain. The coordinator reviews and commits.
+Workers never hand-edit canonical recon source, manifests, provenance, or `recon/state/*.tsv`.
+Full builds / the promotion gate alone regenerate accepted rows without weakening parent claims.
+Only the designated integrator publishes; the coordinator reviews and commits. Never commit,
+push, reset, stash or rewrite history. Never delete a journal: use `promote.py --recover`.
+Do not touch assets, other workers' scratch, or constitution rules without an explicit brief.
+Coordinator-only `context.py gc --apply` deletes only archive-proven disposable artifacts.
 
-## Protected state
-
-Experiments never hand-edit recon/engine, recon/renderer, recon/drivers, recon/libs, manifests,
-or recon/strict_ledger.json. Publish through scripts/agent/promote.py only. Gate/build/verification
-changes need a reviewed technical reason. Do not edit assets/, another worker's scratch directory,
-or constitution rules without an explicit brief. Never delete a journal: after interruption run
-`python scripts/agent/promote.py --recover`. Workers do not commit, push, reset, stash or rewrite history.
-
-Report baseline -> candidate per image, verifier status, first difference of non-strict candidates,
-hypothesis families and falsified predictions, winner path, gate result/refusal, and TU-context residue
-diagnoses. Strict facts, RVAs, sizes, NOT_LINKED/IGNORED, verified vtables and conflict checks stay protected.
+Time-box execution around 100 minutes with verified increments and a resumable region handoff;
+runtime cutoffs do not cap semantic scope. Report every image, before/after strict facts, first
+non-strict differences, tested families/falsifiers, winner, gate result/refusal and TU diagnoses.
+RVAs/sizes, NOT_LINKED/IGNORED, verified vtables, relocation/linker checks and conflicts stay protected.

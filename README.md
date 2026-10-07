@@ -1,6 +1,6 @@
-# Blood II: The Chosen — build reconstruction
+# Blood II: The Chosen â€” build reconstruction
 
-Matching reconstruction of the Blood II (Monolith, 1998–99) build from surviving original material:
+Matching reconstruction of the Blood II (Monolith, 1998â€“99) build from surviving original material:
 retail binaries, official patches, the official Blood II source release, tools, and the Nightmare
 Levels addon, as the verified basis for a native SDL3 port ([`docs/GOALS.md`](docs/GOALS.md)). Status and findings: [`docs/STATUS.md`](docs/STATUS.md); toolchain evidence:
 [`docs/toolchain.md`](docs/toolchain.md); evidence provenance: [`docs/provenance.md`](docs/provenance.md);
@@ -13,7 +13,7 @@ external material: [`docs/external_material_survey.md`](docs/external_material_s
   auto-generated build output remain external. Oracle material is expected under
   `assets/` (see `docs/provenance.md` for the expected layout and hashes); toolchains under `C:\tools`
   (`docs/toolchain.md`).
-- **Included:** ordinary reconstructed source, its provenance index, strict ledger and compact experiment
+- **Included:** ordinary reconstructed source, its provenance index, accepted per-image state and immutable experiment
   history; scripts, curated classification (`analysis/components.json`), the external-material
   record (`analysis/external_material.json`), documentation, and reconstruction changes as
   evidence-annotated patches against the released source (`recon/patches/<series>/`).
@@ -58,9 +58,10 @@ python scripts/kiss_dc.py [--report] # analysis/kiss_dc_evidence.json
 or COFF objects. Engine function work uses `scripts/agent/` in scratch copies:
 
 ```
-python scripts/agent/context.py FUNC --body --diff --seed
+python scripts/agent/context.py --tu NAME
+python scripts/agent/context.py FUNC --more --diff --seed
 python scripts/agent/search.py FUNC candidates/me/a.cpp candidates/me/b.cpp
-python scripts/agent/promote.py FUNC candidates/me/a.cpp --verify-only
+python scripts/agent/promote.py --tu NAME candidates/me/a.cpp
 python scripts/agent/promote.py --recover
 python scripts/agent/test_agent_tools.py [--fast]
 ```
@@ -68,7 +69,7 @@ python scripts/agent/test_agent_tools.py [--fast]
 Generated scratch output stays under ignored `build/`; transient `analysis/` reports are listed
 explicitly in `.gitignore`. Checked-in evidence inputs, including seed-pass JSON and
 `analysis/atlas_corrections.json`, remain tracked. `candidates/` and legacy `experiments/` remain scratch-only; useful experiment records are tracked
-under `recon/experiments/`.
+under `recon/results/`; compact facts replace retired histories under `recon/knowledge/`.
 
 `scripts/mktree.py make --series b2_21` materialises pristine source + patches into `build/src/b2_21`;
 `scripts/build.py` builds one project/configuration with a chosen historical toolchain.
@@ -76,15 +77,15 @@ under `recon/experiments/`.
 ## Reconstruction workflow
 
 Read [AGENTS.md](AGENTS.md) and [docs/WORKFLOW.md](docs/WORKFLOW.md). All three historical suites build
-directly from ordinary source; full builds regenerate the committed strict ledger. Engine, four
+directly from ordinary source; full builds regenerate accepted per-image state. Engine, four
 renderer images (including SDK oracles), and both drivers share the same scratch/search/promotion gate.
-Promotion protects all eight images and proves a clean rebuild before journaled source/ledger publication.
+Promotion protects all eight images and proves a clean rebuild before journaled source/state publication.
 The coordinator reviews and commits. Public copy-range export and its audit are optional tooling.
 
 ```powershell
 python scripts/agent/context.py FUNC --suite engine --body --diff --history
 python scripts/agent/search.py FUNC candidates/me/file.cpp --suite engine
-python scripts/agent/promote.py FUNC candidates/me/file.cpp --suite engine --verify-only
+python scripts/agent/promote.py FUNC candidates/me/file.cpp --suite engine
 python scripts/agent/promote.py --recover
 python scripts/agent/test_agent_tools.py
 ```

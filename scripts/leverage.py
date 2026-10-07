@@ -30,6 +30,7 @@ import argparse, collections, glob, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import deltaclass as D
+import ledgercheck
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 NEAR = ('STRICT_EXACT_CANDIDATE', 'NEAR_CODEGEN_ONLY', 'NEAR_LAYOUT_DELTA', 'NEAR_INLINE_OUTLINE', 'NEAR_LOCAL_DELTA')
@@ -75,6 +76,7 @@ def plateau_histories():
     sys.path.insert(0, os.path.join(ROOT, 'scripts', 'agent'))
     import agentlib as A
     import progress as G
+    import knowledge as K
     A.configure('engine')
     manifest = A.manifest()
     symbol_rvas = {(module, symbol): rva
@@ -82,11 +84,10 @@ def plateau_histories():
                    for module, functions in tu.get('functions', {}).items()
                    for symbol, rva in functions.items()}
     out = {}
-    for path in sorted(glob.glob(os.path.join(ROOT, 'recon', 'experiments', 'engine', '*.jsonl'))):
-        rows = []
-        try:
-            rows = [json.loads(line) for line in open(path, encoding='utf-8-sig') if line.strip()]
-        except (OSError, ValueError):
+    # Compact immutable receipts replace the retired shared JSONL journals. Folded
+    # legacy rounds are expanded by the derived index, preserving audit stagnation.
+    for target, rows in sorted(K.index()['histories'].items()):
+        if not rows or rows[-1].get('suite') != 'engine':
             continue
         if not rows:
             continue
@@ -103,7 +104,7 @@ def plateau_histories():
                 key = (module, '%#x' % int(rva, 16) if isinstance(rva, str) else '%#x' % int(rva))
                 info = {'stagnant_rounds': stagnant, 'best': best.get(module),
                         'history_function': A.undecorate(sym, name_only=True) if sym else None,
-                        'history': os.path.relpath(path, ROOT).replace('\\', '/')}
+                        'history': target, 'result_refs': list(dict.fromkeys(r.get('ref') for r in rows if r.get('ref')))[-3:]}
                 if key not in out or stagnant > out[key]['stagnant_rounds']:
                     out[key] = info
     return out
@@ -136,9 +137,13 @@ def main(argv):
                 if k and len(D.short_key(k)) > 5:
                     keys[mod][k].add(rva)
     plateaus = plateau_histories()
+    # Atlas is derived and may predate the latest accepted build. Canonical claims
+    # decide closure; stale atlas coverage must never reschedule already strict RVAs.
+    accepted = {(m,int(r[2],16)) for m,rr in ledgercheck.load()['images'].items() for r in rr}
     funcs = []
     for f in atlas:
         r, s = route(f, sw)
+        if (f['module'],int(f['rva'],16)) in accepted: r,s='STRICT',None
         plateau = plateaus.get((f['module'], f['rva']))
         if plateau and r != 'STRICT':
             r = 'RESIDUE_PLATEAU'
