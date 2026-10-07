@@ -35,8 +35,26 @@ Classes (first that applies; 'flags' lists every detected delta kind):
   STRUCTURALLY_RELATED    event or L2 ratio >= .5
   MAJOR_SOURCE_DELTA      correspondence asserted (e.g. by name) but none of the above
   NO_USEFUL_CORRESPONDENCE
+
+Call expansion uses only same-image EXACT_MATCH / FUNCTION_MATCH_STRICT callees (atlas aliases
+label their events), at most 256 bytes per callee, depth 2, and 2,048 events per sequence. Calls also
+present on the other side and bodies contributing fewer than three events stay outlined; unilateral
+and bilateral expansions are compared. Original
+metrics and show() diffs remain unexpanded; expansion.alignment contains the expanded metrics.
+The existing alignment, duplication, loop-rotation and callee-name checks are reused unchanged.
+New inline claims additionally require improved event ratio, zero aligned named-callee mismatches,
+70% coverage of BOTH event sequences, and >=8 events in the shorter sequence unless codegen-only.
+These conservative guards reject helper containment and ambiguous tiny local edits.
+
+Calibration (2026-10-07, original 1,054 strict /O1-/O2 pairs, 108,912 target bytes): positive
+near/exact 81,456 B (74.8%) -> 85,674 B (78.7%); nearest-size negative control unchanged at
+3,454 B (3.2%). An ungated expansion trial added 84 negative bytes; unilateral expansion with only
+the small-event guard added 72, so neither was retained. Caps 256/512/1,024 gave the same results;
+128 lost 876 positive bytes, so 256 was retained. The four subsequently added pairs give
+1,058 pairs / 109,653 B: positive 82,197 B (75.0%) -> 86,415 B (78.8%), negative 3,454 B (3.1%)
+unchanged. No original classification threshold was relaxed; this remains exploratory evidence.
 """
-import argparse, collections, difflib, json, os, re, struct, sys
+import argparse, collections, difflib, hashlib, json, os, re, struct, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
@@ -89,13 +107,15 @@ def short_key(k):
 # instruction extraction
 
 class Insn:
-    __slots__ = ('off', 'size', 'mn', 'l0', 'l1', 'l2', 'callee', 'branch', 'text', 'events')
+    __slots__ = ('off', 'size', 'mn', 'l0', 'l1', 'l2', 'callee', 'branch', 'text', 'events',
+                 'image', 'function_rva', 'call_rva')
 
 
 def _mk(insn, off, addr_like, callee):
     m = insn.mnemonic
     ops = insn.op_str
     i = Insn()
+    i.image, i.function_rva, i.call_rva = None, None, None
     i.off, i.size, i.mn, i.text = off, insn.size, m, '%s %s' % (m, ops)
     i.callee = callee if m == 'call' else None
     i.branch = None
@@ -211,11 +231,12 @@ def insns_pe(path, rva, size, names=None):
                 a0 = insn.address - base
                 return any(r in img.relocs for r in range(a0, a0 + insn.size))
             return True
-        callee = None
+        callee, target = None, None
         if insn.mnemonic == 'call':
             if '[' not in insn.op_str:
                 try:
                     t = int(insn.op_str, 16) - base
+                    target = t if 0 <= t < img.size else None
                     callee = (names.get(t) or None) if names else None
                 except ValueError:
                     pass
@@ -223,7 +244,9 @@ def insns_pe(path, rva, size, names=None):
                 mm = re.search(r'\[(0x[0-9a-f]+)\]', insn.op_str)
                 if mm and int(mm.group(1), 16) - base in img.iat:
                     callee = name_key(img.iat[int(mm.group(1), 16) - base].split('!')[-1])
-        out.append(_mk(insn, off, addr_like, callee))
+        item = _mk(insn, off, addr_like, callee)
+        item.image, item.function_rva, item.call_rva = os.path.abspath(path), rva, target
+        out.append(item)
     return _stack_addr_fix(out)
 
 
@@ -300,14 +323,15 @@ def _ekind(e):
     return e[0] if e[0] in 'MI' else e
 
 
-def classify(a, b, asserted=False):
+def _classify(a, b, asserted=False, events=None):
     """Characterize the delta between target a and candidate b (lists of Insn)."""
     a, b = _strip_tail(a), _strip_tail(b)
     A0, B0 = [i.l0 for i in a], [i.l0 for i in b]
     A1, B1 = [i.l1 for i in a], [i.l1 for i in b]
     A2, B2 = [i.l2 for i in a], [i.l2 for i in b]
-    ea_full = _collapse([e for i in a for e in i.events])
-    eb_full = _collapse([e for i in b for e in i.events])
+    ea_full, eb_full = events if events is not None else (
+        _collapse([e for i in a for e in i.events]),
+        _collapse([e for i in b for e in i.events]))
     # callees align as kind 'C' (name knowledge is often one-sided); names are checked separately
     ea = ['C' if e.startswith('C:') else e for e in ea_full]
     eb = ['C' if e.startswith('C:') else e for e in eb_full]
@@ -455,10 +479,140 @@ def classify(a, b, asserted=False):
     r['_eblocks'] = eblocks
     r['_ev'] = (ea_full, eb_full)
     r['_unexpl'] = unexpl
+    r['_event_matches'] = sme.get_matching_blocks()
     return r
 
 
 NEAR_CLASSES = ('STRICT_EXACT_CANDIDATE', 'NEAR_CODEGEN_ONLY', 'NEAR_LAYOUT_DELTA', 'NEAR_INLINE_OUTLINE', 'NEAR_LOCAL_DELTA')
+
+
+INLINE_MAX_BYTES = 256
+INLINE_MAX_DEPTH = 2
+INLINE_MAX_EVENTS = 2048
+_INLINE_FUNCTIONS = None
+_INLINE_BODIES = {}
+_STATUS = None
+_STATUS_SHA256 = None
+
+
+def _strict_status():
+    """One read per process: bindings, sizes, names and calibration share the same snapshot."""
+    global _STATUS, _STATUS_SHA256
+    if _STATUS is None:
+        p = os.path.join(ROOT, 'analysis', 'engine_recon_status.json')
+        if os.path.isfile(p):
+            with open(p, 'rb') as f:
+                data = f.read()
+            _STATUS = json.loads(data.decode('utf-8'))
+            _STATUS_SHA256 = hashlib.sha256(data).hexdigest()
+        else:
+            _STATUS = {}
+    return _STATUS
+
+
+def _inline_functions():
+    """Only proven addresses and sizes may supply inline bodies; atlas aliases label events."""
+    global _INLINE_FUNCTIONS
+    if _INLINE_FUNCTIONS is None:
+        _INLINE_FUNCTIONS = {}
+        for module, data in _strict_status().items():
+            rows = {}
+            for row in data.get('results', []):
+                if row.get('status') in ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT') and row.get('rva'):
+                    rva, size = int(row['rva'], 16), row['size']
+                    if 0 < size <= INLINE_MAX_BYTES:
+                        # Duplicate strict occurrences must agree on the function extent.
+                        rows[rva] = size if rows.get(rva, size) == size else None
+            image = os.path.normcase(os.path.abspath(os.path.join(ROOT, 'assets', 'b2.1', module)))
+            _INLINE_FUNCTIONS[image] = rows
+    return _INLINE_FUNCTIONS
+
+
+def _inline_body(i):
+    image, rva = getattr(i, 'image', None), getattr(i, 'call_rva', None)
+    if image is None or rva is None or not i.callee or i.callee in INTRINSICS:
+        return None
+    key = (os.path.normcase(image), rva)
+    size = _inline_functions().get(key[0], {}).get(rva)
+    if size is None:
+        return None
+    if key not in _INLINE_BODIES:
+        body = insns_pe(image, rva, size, atlas_names(os.path.basename(image)))
+        # A bad size/disassembly cannot become inline evidence. Padding is allowed, tail jumps aren't.
+        complete = sum(x.size for x in body) == size
+        body = _strip_tail(body)
+        _INLINE_BODIES[key] = body if complete and body and body[-1].mn in ('ret', 'retn') else None
+    return _INLINE_BODIES[key]
+
+
+def _expanded_events(ins, other_calls, depth=INLINE_MAX_DEPTH, active=None):
+    if active is None:
+        active = ((getattr(ins[0], 'image', None), getattr(ins[0], 'function_rva', None)),) if ins else ()
+    events, sites = [], []
+    for i in _strip_tail(ins):
+        body = None
+        key = (getattr(i, 'image', None), getattr(i, 'call_rva', None))
+        if (depth and i.mn == 'call' and key not in active and i.callee and
+                not any(same_callee(i.callee, c) for c in other_calls)):
+            body = _inline_body(i)
+        if body is not None:
+            ev, nested = _expanded_events(body, other_calls, depth - 1, active + (key,))
+            if len(ev) >= 3 and len(events) + len(ev) <= INLINE_MAX_EVENTS:
+                events.extend(ev)
+                sites.append({'callee': i.callee, 'rva': hex(i.call_rva), 'events': len(ev),
+                              'caller_rva': hex(i.function_rva) if getattr(i, 'function_rva', None) is not None else None,
+                              'call_offset': hex(i.off),
+                              'depth': INLINE_MAX_DEPTH - depth + 1})
+                sites.extend(nested)
+                continue
+        events.extend(i.events)
+    if sites and len(events) > INLINE_MAX_EVENTS:
+        # Including the untouched suffix must not exceed the whole-sequence budget either.
+        return _collapse([e for i in _strip_tail(ins) for e in i.events]), []
+    return _collapse(events), sites
+
+
+def classify(a, b, asserted=False):
+    """Characterize a delta, preserving raw metrics when bounded call expansion explains it."""
+    r = _classify(a, b, asserted)
+    if r['class'] in NEAR_CLASSES:
+        return r
+    ca = [i.callee for i in a if i.mn == 'call' and i.callee]
+    cb = [i.callee for i in b if i.mn == 'call' and i.callee]
+    ea, sa = _expanded_events(a, cb)
+    eb, sb = _expanded_events(b, ca)
+    if not sa and not sb:
+        return r
+    raw_a, raw_b = r['_ev']
+    variants = [(ea, eb, sa, sb)]
+    if sa and sb:
+        # Expanding an allocator wrapper may expose the helper still called on the other side.
+        # Keeping that other call avoids expanding away the very correspondence we just found.
+        variants.extend([(ea, raw_b, sa, []), (raw_a, eb, [], sb)])
+    trials = [(_classify(a, b, asserted, (xa, xb)), sites_a, sites_b)
+              for xa, xb, sites_a, sites_b in variants]
+
+    def acceptable(expanded):
+        longer = max(expanded['events_target'], expanded['events_candidate'], 1)
+        shorter = min(expanded['events_target'], expanded['events_candidate'])
+        return (expanded['class'] in NEAR_CLASSES and
+                expanded['ratio_events'] > r['ratio_events'] and
+                expanded['aligned_callees']['mismatch'] == 0 and
+                # A caller merely containing the other function is not inline correspondence.
+                # Apply the existing 70% near floor to BOTH sequences after adding helper events.
+                sum(bl.size for bl in expanded['_event_matches']) / longer >= 0.7 and
+                # The existing >=8-event containment floor also guards new local inline claims.
+                # Tiny helpers require the stronger codegen-only result: local edits are ambiguous.
+                (shorter >= 8 or
+                 expanded['class'] == 'NEAR_CODEGEN_ONLY'))
+
+    expanded, sa, sb = max(trials, key=lambda trial: (acceptable(trial[0]), trial[0]['ratio_events']))
+    r['unexpanded_class'] = r['class']
+    r['expansion'] = {'target': sa, 'candidate': sb, 'alignment': public(expanded)}
+    if acceptable(expanded):
+        r['class'] = 'NEAR_INLINE_OUTLINE'
+        r['flags'].append('call_expansion')
+    return r
 
 
 def public(r):
@@ -468,6 +622,15 @@ def public(r):
 def show(a, b, r, out=sys.stdout):
     a, b = _strip_tail(a), _strip_tail(b)
     ea, eb = r['_ev']
+    if 'expansion' in r:
+        ex = r['expansion']
+        out.write('~~ call expansion %s -> %s; expanded event ratio %.3f\n' %
+                  (r['unexpanded_class'], r['class'], ex['alignment']['ratio_events']))
+        for side in ('target', 'candidate'):
+            for site in ex[side]:
+                out.write('~~ %s caller %s + %s -> %s (%s): %d events, depth %d\n' %
+                          (side, site['caller_rva'], site['call_offset'], site['callee'],
+                           site['rva'], site['events'], site['depth']))
     for tag, i1, i2, j1, j2 in r['_eblocks']:
         out.write('~~ events %s target%s candidate%s\n' % (tag, ea[i1:i2], eb[j1:j2]))
     for tag, i1, i2, j1, j2 in r['_blocks']:
@@ -486,9 +649,8 @@ def atlas_names(module):
     symbols first, then the atlas name (folded COMDATs legitimately carry several names)."""
     if module not in _ATLAS:
         names = collections.defaultdict(set)
-        p = os.path.join(ROOT, 'analysis', 'engine_recon_status.json')
-        if os.path.exists(p):
-            st = json.load(open(p)).get(module, {})
+        st = _strict_status().get(module, {})
+        if st:
             for sym, rva in st.get('bindings', {}).items():
                 if sym == '_folded':
                     for frva, syms in rva.items():

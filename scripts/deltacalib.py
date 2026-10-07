@@ -1,12 +1,14 @@
 """Calibrate deltaclass with strict cross-module positives and nearest-size negatives.
 
-Usage: python scripts/deltacalib.py [--min-size N] [--exclude-ifdef]
+Usage: python scripts/deltacalib.py [--min-size N] [--exclude-ifdef] [--json PATH]
 
 Every raw positive is the same strict object function built into both Server.dll and Client.exe.
 Each raw negative pairs its Server.dll function with a different strict Client.exe function of nearest
 size. Raw calibration always includes every eligible pair; the filtered calibration applies the
 requested minimum target size and/or drops pairs whose source function contains DE_CLIENT_COMPILE or
-DE_SERVER_COMPILE conditional blocks. This is exploratory only; it does not change strict verification.
+DE_SERVER_COMPILE conditional blocks. Unexpanded summaries provide a before/after comparison on the
+same snapshot and pairings. --json writes per-pair baseline classes and expansion evidence, plus the
+strict-status snapshot hash. This is exploratory only; it does not change strict verification.
 """
 import argparse
 import collections
@@ -27,7 +29,7 @@ BUCKETS = ((0, 16, '0-16'), (17, 32, '17-32'), (33, 64, '33-64'),
 
 
 def strict_rows(module):
-    status = json.load(open(os.path.join(ROOT, 'analysis', 'engine_recon_status.json'), encoding='utf-8'))
+    status = D._strict_status()
     rows = {}
     for row in status[module]['results']:
         if row.get('status') not in STRICT or not row.get('rva'):
@@ -254,6 +256,7 @@ def main(argv=None):
                     help='filtered calibration requires both paired functions to be at least N bytes (default 0)')
     ap.add_argument('--exclude-ifdef', action='store_true',
                     help='filtered calibration drops source functions containing DE_CLIENT/DE_SERVER compile blocks')
+    ap.add_argument('--json', metavar='PATH', help='write per-pair classes and expansion evidence for review')
     args = ap.parse_args(argv)
     if args.min_size < 0:
         ap.error('--min-size must be non-negative')
@@ -276,6 +279,7 @@ def main(argv=None):
     images = {m: os.path.join(ROOT, 'assets', 'b2.1', m) for m in ('Server.dll', 'Client.exe')}
     names = {m: D.atlas_names(m) for m in images}
     insn_cache = {}
+    classification_cache = {}
 
     def instructions(module, key, row):
         ck = (module, key)
@@ -283,13 +287,23 @@ def main(argv=None):
             insn_cache[ck] = D.insns_pe(images[module], int(row['rva'], 16), row['size'], names[module])
         return insn_cache[ck]
 
+    def classify_pair(key, other):
+        ck = (key, other)
+        if ck not in classification_cache:
+            classified = D.classify(instructions('Server.dll', key, server[key]),
+                                    instructions('Client.exe', other, client[other]), asserted=True)
+            classification_cache[ck] = {'class': classified['class'], 'bytes': classified['bytes_target'],
+                                        'unexpanded_class': classified.get('unexpanded_class', classified['class']),
+                                        'expansion': classified.get('expansion')}
+        return classification_cache[ck]
+
     positives = []
     for key in common:
         s, c = server[key], client[key]
-        classified = D.classify(instructions('Server.dll', key, s), instructions('Client.exe', key, c), asserted=True)
+        classified = classify_pair(key, key)
         tu, cond = facts.get(key, (None, None))
-        positives.append({'key': key, 'class': classified['class'], 'bytes': classified['bytes_target'], 'size': s['size'],
-                          'tu': tu or key[0], 'ifdef': cond})
+        positives.append(dict(classified, **{'key': key, 'size': s['size'],
+                          'tu': tu or key[0], 'ifdef': cond}))
 
     negatives = []
     for key in common:
@@ -299,15 +313,18 @@ def main(argv=None):
         if other is None:
             continue
         c = client[other]
-        classified = D.classify(instructions('Server.dll', key, s), instructions('Client.exe', other, c), asserted=True)
-        negatives.append({'key': key, 'other': other, 'class': classified['class'], 'bytes': classified['bytes_target'], 'size': s['size'],
+        classified = classify_pair(key, other)
+        negatives.append(dict(classified, **{'key': key, 'other': other, 'size': s['size'],
                           'other_size': c['size'], 'delta': abs(s['size'] - c['size']),
                           'tu': facts.get(key, (None, None))[0] or key[0],
                           'ifdef': facts.get(key, (None, None))[1],
-                          'other_ifdef': facts.get(other, (None, None))[1]})
+                          'other_ifdef': facts.get(other, (None, None))[1]}))
 
     print('Positive meaning: same object + decorated function, independently strict in both modules.')
     print('Negative meaning: each Server.dll target vs a different strict Client.exe function of nearest size.')
+    print('\nUNEXPANDED raw calibration (same pairs, original metrics):')
+    summarize('Positive', [dict(r, **{'class': r['unexpanded_class']}) for r in positives])
+    summarize('Negative', [dict(r, **{'class': r['unexpanded_class']}) for r in negatives])
     print('\nRAW calibration (all strict pairs):')
     _pgood, _ptotal, ppct = summarize('Positive', positives)
     _ngood, _ntotal, npct = summarize('Negative', negatives)
@@ -347,17 +364,26 @@ def main(argv=None):
             continue
         other = min(candidates, key=lambda k: (abs(server[r['key']]['size'] - client[k]['size']), k))
         s, c = server[r['key']], client[other]
-        classified = D.classify(instructions('Server.dll', r['key'], s), instructions('Client.exe', other, c), asserted=True)
-        filtered_neg.append({'key': r['key'], 'other': other, 'class': classified['class'], 'bytes': classified['bytes_target'],
+        classified = classify_pair(r['key'], other)
+        filtered_neg.append(dict(classified, **{'key': r['key'], 'other': other,
                              'size': s['size'], 'other_size': c['size'],
-                             'delta': abs(s['size'] - c['size'])})
+                             'delta': abs(s['size'] - c['size'])}))
 
     print('\nFILTERED calibration (--min-size %d%s):' %
           (args.min_size, ', --exclude-ifdef' if args.exclude_ifdef else ''))
     _fgood, _ftotal, fpct = summarize('Positive', filtered_pos)
     _fgoodn, _ftotaln, fnpct = summarize('Negative', filtered_neg)
+    print('\nUNEXPANDED filtered calibration (same pairs):')
+    summarize('Positive', [dict(r, **{'class': r['unexpanded_class']}) for r in filtered_pos])
+    summarize('Negative', [dict(r, **{'class': r['unexpanded_class']}) for r in filtered_neg])
     print('Expected reference band: positive 86-88%% near/exact bytes; negative below 1%%. Raw %.1f%% / %.1f%%; filtered %.1f%% / %.1f%%.' %
           (ppct, npct, fpct, fnpct))
+    if args.json:
+        with open(args.json, 'w', encoding='utf-8') as f:
+            json.dump({'status_sha256': D._STATUS_SHA256, 'min_size': args.min_size,
+                       'exclude_ifdef': args.exclude_ifdef, 'positive': positives, 'negative': negatives,
+                       'filtered_positive': filtered_pos, 'filtered_negative': filtered_neg}, f, indent=1)
+            f.write('\n')
     return 0
 
 
