@@ -32,7 +32,7 @@ python scripts/leverage.py --top 40 # analysis/leverage.json, docs/leverage.md
 python scripts/build_drivers.py     # compile and strictly verify sound/music drivers
 python scripts/build_renderer.py    # compile and strictly verify renderer TUs
 python scripts/deltaclass.py pe:assets/b2.1/Server.dll:0x13ab pe:assets/b2.1/Client.exe:0x14d0
-python scripts/deltacalib.py        # cross-module positive / negative calibration
+python scripts/deltacalib.py [--min-size N] [--exclude-ifdef] # raw and filtered cross-module calibration
 python scripts/seedtext_audit.py --edits # audit inserted text in recon/seeded/*/edits.json
 ```
 
@@ -69,6 +69,13 @@ scratch/history because they may contain seed-derived text.
 
 `scripts/mktree.py make --series b2_21` materialises pristine source + patches into `build/src/b2_21`;
 `scripts/build.py` builds one project/configuration with a chosen historical toolchain.
+
+## Licence hygiene and audits
+
+Licence hygiene for seeded units is checked with `python scripts/seedtext_audit.py --edits`. Inserted
+text is our own: isolated lines that also occur in a seed tree are acceptable, while a contiguous run
+of 10 or more substantive seed-matching lines is flagged. Matches to a unit's own base file are listed
+separately as informational missed copy-range opportunities.
 
 ## Agent workflow
 
