@@ -44,9 +44,9 @@ struct CompRot
 
 struct IC_FileEntry_t;
 BOOL	ic_FindModelNode(struct Model_t *pModel, char *pNodeName, DDWORD *pNodeIndex);	// int return [STRICT serverde_impl.cpp: test eax]
-DBOOL	ic_SetupModelNodeTransform(struct ModelInstance_t *pInstance, DDWORD iNode, DVector *pPos, DRotation *pRot);
+void	ic_SetupModelNodeTransform(struct ModelInstance_t *pInstance, DDWORD iNode, DVector *pPos, DRotation *pRot);
 DBOOL	ic_GetModelNodeTransform(DObject *pObj, char *pNodeName, DVector *pPos, DRotation *pRot);	// DBOOL: released client_de.h / server_de.h slot type
-DBOOL	ic_SetupModelNodeTransform2(struct ModelInstance_t *pInstance, DVector *pPos, DRotation *pRot,
+void	ic_SetupModelNodeTransform2(struct ModelInstance_t *pInstance, DVector *pPos, DRotation *pRot,
 			DVector *pScale, DDWORD iNode, DMatrix *pMat);
 void	ic_SetupTransformationMatrix(DMatrix *pMat, DVector *pPos, DRotation *pRot);
 void	ic_SetupTranslationMatrix(DMatrix *pMat, DVector *pPos);
@@ -55,7 +55,7 @@ void	ic_SetupTranslationFromMatrix(DVector *pPos, DMatrix *pMat);
 void	ic_SetupRotationFromMatrix(DRotation *pRot, DMatrix *pMat);
 void	ic_StartCounter(struct DCounter_t *pCounter);
 DRESULT	ic_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pRot2, float t);	// DRESULT: slot type [STRICT impl_common.cpp]
-void	ic_SetupEuler(DRotation *pRot, float pitch, float yaw, float roll);
+DRESULT	ic_SetupEuler(DRotation *pRot, float pitch, float yaw, float roll);
 void	ic_GetRotationVectorsFromMatrix(DMatrix *pMat, DVector *pUp, DVector *pRight, DVector *pForward);
 void	ic_RotateAroundAxis(DRotation *pRot, DVector *pAxis, float amount);
 void	ic_EulerRotateX(DRotation *pRot, float amount);
@@ -78,7 +78,7 @@ DRESULT	ic_GetModelNodeName(DObject *pObj, DDWORD iNode, char *pName, DDWORD max
 DRESULT	ic_GetModelNodeHideStatus(DObject *pObj, char *pNodeName, DBOOL *pHidden);
 DRESULT	ic_SetModelNodeHideStatus(DObject *pObj, char *pNodeName, DBOOL bHidden);
 DDWORD	ic_GetAnimIndex(DObject *pObj, char *pAnimName);
-struct IC_FileEntry_t* ic_FindFileInList(struct IC_FileEntry_t *pList, char *pName);
+BOOL	ic_FindFileInList(struct IC_FileEntry_t *pList, char *pName);
 FileEntry* ic_GetFileList(void **pTrees, int nTrees, char *pDirName);
 void	ic_FreeFileList(FileEntry *pList);
 void	ic_UncompressSuperRotation(char *pData, DVector *pVec1, DVector *pVec2);

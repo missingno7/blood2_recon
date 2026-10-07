@@ -884,3 +884,14 @@ lines. All new seed-derived files are copy-range seeded units (engine_avp2: Loca
 text_mgr.cpp, game_serialize.cpp, SoundMgr.cpp + headers, MoveObject.cpp, de_mainworld.cpp +
 de_world_lt1.h, shellnet.cpp, FullIntersectLine.cpp, collision.cpp, ClientShell.cpp; managers:
 ClientMgr.cpp, NetMgr.cpp, ServerMgr.cpp; clientde_impl: clientde_impl.cpp + own de_objects_lt1.h).
+
+### Owner-approved exception (2026-10-07): impl_common.cpp full TU, documented TU-context displacement
+The complete impl_common.cpp (SharedCommonLT, PhysicsLT, transform/compress helpers; Server.dll
+0xea5c..0x110ec, Client.exe 0x27d80..0x2c65f) was integrated with the owner's explicit approval although
+it displaces exactly one previously exact function: **Client.exe ic_EulerRotateZ** (224 B) becomes
+UNPROVEN because its x87 operand order depends on the TU's declaration context (the partial TU matched it;
+~300 builds of the full TU found no form that keeps it together with EulerRotateX/Y). Net: Server.dll
++55 functions (1,257 -> 1,312; 138,588 -> 146,341 B), Client.exe +43 (1,504 -> 1,547; 214,410 -> 225,434 B).
+This is a recorded one-off, not a change of the gate: every other function must still never regress.
+Open residue for agents: find the impl_common source form (declaration context around the
+EulerRotate X/Y/Z group) that makes ic_EulerRotateZ exact again in the full TU.

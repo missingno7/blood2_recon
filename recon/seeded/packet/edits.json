@@ -671,6 +671,15 @@
 "    DDWORD  ReadDWord()             {return ReadType((DDWORD)0);}\n",
 "    float   ReadFloat()             {return ReadType((float)0);}\n",
 "    void    WriteByte(DBYTE val)    {WriteType(val);}\n",
+"#endif\n",
+"#ifdef __IMPL_COMMON_CPP__       // OURS: TU-context guard (impl_common.cpp only): the same LT1 typed helpers,\n",
+"                                //   plus WriteWord / WriteFloat (Shogo Linux symbols) for the ic_ compressed writers.\n",
+"    DBYTE   ReadByte()          { return ReadType((DBYTE)0); }\n",
+"    D_WORD  ReadWord()          { return ReadType((D_WORD)0); }\n",
+"    float   ReadFloat()         { return ReadType((float)0.0f); }\n",
+"    void    WriteByte(DBYTE val)    { WriteType(val); }\n",
+"    void    WriteWord(D_WORD val)   { WriteType(val); }\n",
+"    void    WriteFloat(float val)   { WriteType(val); }\n",
 "#endif\n"
 ]
 ],
