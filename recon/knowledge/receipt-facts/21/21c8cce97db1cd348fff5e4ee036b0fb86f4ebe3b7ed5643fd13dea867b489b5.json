@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Relocating existing methods around ReadMessageFL and permuting primitive writer definitions may shift Client /O2 inlining enough to change the [base+index] operand order; Server remains exact."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Passing a scoped local DBYTE lvalue through the existing const-reference helper instead of binding a temporary changes Client /O2 lifetime and register allocation around the inlined byte Insert path, potentially fixing the three commutative address-encoding bytes while preserving WriteEndUpdateInfo and all strict peers."}

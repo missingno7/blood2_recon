@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Changing the real Update packet write inline boundary, parameter passing form, or value lifetime may recover the packet-buffer append SIB encodings without changing stored D_WORD semantics"}

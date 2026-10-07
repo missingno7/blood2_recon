@@ -276,7 +276,7 @@ def search_region(paths, tu_hint=None, cluster=None, patch=False, meta=None, kee
     base = E.baseline(inputs,pin_rev=pin_rev)
     prior = K.index()
     analysis_id = A.digest([A.sha(Path(__file__).read_bytes()),A.sha(Path(K.__file__).read_bytes())])
-    previous_receipts = [A.read_json(p) for p in A.RESULTS.glob('*.json')]
+    previous_receipts = [value for _,value in prior.get('_regions',{}).get(scope['id'],[])]
     round_id = meta.get('round',max([r.get('round',0) for rr in prior['histories'].values() for r in rr
                                    if r.get('tu') in {A.tu_key(t) for t in scope['tus']} and isinstance(r.get('round'),int)]+[0])+1)
     if not isinstance(round_id,int) or round_id<1: raise ValueError('Round must be a positive integer')

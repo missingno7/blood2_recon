@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Relocating the unchanged definition between the existing Append wrapper and ReadString would change Client /O2 inline context via its real wrapper callsite while preserving Server exactness."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Writing the recovered BYTE alias as unsigned char should preserve the template instantiation; a direct uint8(0) prvalue at Append may change the temporary's lowering and the Client byte at Write+0x62 while preserving peers."}

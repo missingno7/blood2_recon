@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"MISSING","expected_rva":null,"peer_gains":[],"peer_losses":["impl_common.obj!?ic_UncompressRotation@@YAXPADPAUDRotation_t@@@Z"],"residual":{"class":"unknown","classification":"heuristic","differing_bytes":null,"first_difference":null,"islands":null,"shape_hash":null,"size_delta":null},"status":"MISSING","strict":false}}

@@ -7,6 +7,7 @@ import copy, datetime, json, re, uuid
 from pathlib import Path
 import agentlib as A
 import progress as G
+import receipts as R
 
 CLASSES = ('structural source', 'prototype/type', 'declaration/TU context', 'inlining decision',
            'register allocation', 'branch layout', 'scheduling', 'x87 operand order',
@@ -69,12 +70,18 @@ def receipt_path(lane='worker'):
 def write_receipt(value, path=None):
     """Exclusive create; no shared append, filename collisions fail closed."""
     p = Path(path) if path else receipt_path(value.get('lane', 'worker'))
+    if p.exists(): raise FileExistsError(p)
+    value = R.pack(value)
     p.parent.mkdir(parents=True, exist_ok=True)
     with p.open('xb') as f:
         f.write(A.json_bytes(value))
         f.flush()
         __import__('os').fsync(f.fileno())
     return p
+
+
+def read_receipt(path, dependencies=None):
+    return R.read(path, dependencies)
 
 
 def receipt_rows(value):
@@ -192,65 +199,100 @@ def summarize(rows):
             'distinct_outputs': len({r.get('effective_output_id') for r in rows} - {None}), **routing}
 
 
-def index():
+def index(rebuild=False):
+    """Stat-keyed incremental ingestion; full rebuilding is an independent replay.
+
+    Common immutable additions read/hash/parse only new receipts. The cached derived
+    histories are refolded deterministically; neither originals nor COLD are replayed.
+    Modified/deleted files, environment changes and backdated additions rebuild safely.
+    """
+    import receipt_index as I
     A.ensure_consistent()
     ledger = A.ledgercheck.load()
-    source = sorted((p for base in paths() for p in base.rglob('*.json')),
+    knowledge_files = (p for entry in A.KNOWLEDGE.iterdir() if entry != R.fact_dir()
+                       for p in (entry.rglob('*.json') if entry.is_dir() else [entry]) if p.suffix == '.json') if A.KNOWLEDGE.exists() else []
+    source = sorted([*A.RESULTS.rglob('*.json'), *knowledge_files],
                     key=lambda p:(0 if p.name.startswith(('legacy-','cold-')) else 1,str(p)))
-    hashes = {str(p): A.sha(p.read_bytes()) for p in source}
     build_identity = A.digest([A.inputs_digest(A.build_inputs()),None])
-    ident = A.digest([hashes, ledger, build_identity, A.sha(Path(__file__).read_bytes()),A.sha(Path(G.__file__).read_bytes())])
+    environment = A.digest([ledger, build_identity, *[A.sha(Path(m.__file__).read_bytes()) for m in (G,R,I)],
+                            A.sha(Path(__file__).read_bytes())])
     cache = A.AGENT / 'knowledge-index.json'
-    if cache.exists():
-        old = A.read_json(cache)
-        if old.get('identity') == ident:
+    old = A.read_json(cache) if cache.exists() and not rebuild else None
+    with I.inputs(source, rebuild=rebuild) as inputs:
+        hashes, additions, unchanged = inputs.scan()
+        ident = A.digest([hashes, environment])
+        if old and old.get('identity') == ident and unchanged and not additions:
+            inputs.complete()
             return old
-    targets, histories, outputs, clusters, claims, regions = {}, {}, {}, {}, {}, {}
-    for p in source:
-        value = A.read_json(p)
-        for seen in value.get('archived_outputs',[]):
-            outputs.setdefault(seen['id'],[]).append({'target':None,'ref':seen['ref'],'scope':'historical identity only'})
-        if value.get('kind') == 'region-search':
-            regions.setdefault(value['scope'],[]).append((str(p.relative_to(A.ROOT)) if p.is_relative_to(A.ROOT) else str(p),value))
-        if value.get('scope') and value.get('handoff'):
-            handoff = value['handoff']
-            claims[value['scope']] = {'scope':value['scope'],'lane':value.get('lane'),
-                       'status':handoff.get('status','working'),'source_identity':value.get('source_identity'),
-                       'ref':str(p),'next_discriminator':handoff.get('next_discriminator')}
-        if value.get('kind') == 'cluster':
-            if p.is_relative_to(A.KNOWLEDGE):
-                clusters[value['id']] = copy.deepcopy(value)
-                continue
-            c = clusters.setdefault(value['id'], {'id':value['id'],'kind':'cluster','members':[]})
-            c['insights'] = list(dict.fromkeys(c.get('insights',[]) + value.get('insights',[])))
-            if 'blocked' in value: c['blocked'] = value['blocked']
-            for field in ('new_evidence','next_discriminator','reentry'):
-                if value.get(field): c[field]=value[field]
-            continue
+        append = (old and old.get('_environment') == environment and unchanged and
+                  all(p.is_relative_to(A.RESULTS) for p in additions) and
+                  (not old.get('_last_source') or all(I.order(p) > tuple(old['_last_source']) for p in additions)))
+        if append:
+            targets = copy.deepcopy(old['_base_targets'])
+            clusters = copy.deepcopy(old['_base_clusters'])
+            histories, outputs, claims, regions = (old[k] for k in ('histories','outputs','claims','_regions'))
+            ingest = additions
+        else:
+            targets, histories, outputs, clusters, claims, regions = {}, {}, {}, {}, {}, {}
+            ingest = source
+            inputs.reset_dependencies()
+        for p in ingest:
+            value = inputs.read(p)
+            _ingest(p, value, targets, histories, outputs, clusters, claims, regions)
+        value = _fold(targets, histories, outputs, clusters, claims, regions, ledger, build_identity)
+        value.update(identity=ident, _environment=environment, _last_source=list(I.order(source[-1])) if source else None)
+        A.write_json(cache, value)
+        inputs.complete()
+        return value
+
+
+def _ingest(p, value, targets, histories, outputs, clusters, claims, regions):
+    for seen in value.get('archived_outputs',[]):
+        outputs.setdefault(seen['id'],[]).append({'target':None,'ref':seen['ref'],'scope':'historical identity only'})
+    if value.get('kind') == 'region-search':
+        regions.setdefault(value['scope'],[]).append([str(p.relative_to(A.ROOT)) if p.is_relative_to(A.ROOT) else str(p),value])
+    if value.get('scope') and value.get('handoff'):
+        handoff = value['handoff']
+        claims[value['scope']] = {'scope':value['scope'],'lane':value.get('lane'),
+                   'status':handoff.get('status','working'),'source_identity':value.get('source_identity'),
+                   'ref':str(p),'next_discriminator':handoff.get('next_discriminator')}
+    if value.get('kind') == 'cluster':
         if p.is_relative_to(A.KNOWLEDGE):
-            if value.get('kind') == 'cluster':
-                clusters[value['id']] = value
-            elif value.get('id'):
-                targets[value['id']] = value
+            clusters[value['id']] = copy.deepcopy(value)
+            return
+        c = clusters.setdefault(value['id'], {'id':value['id'],'kind':'cluster','members':[]})
+        c['insights'] = list(dict.fromkeys(c.get('insights',[]) + value.get('insights',[])))
+        if 'blocked' in value: c['blocked'] = value['blocked']
+        for field in ('new_evidence','next_discriminator','reentry'):
+            if value.get(field): c[field]=value[field]
+        return
+    if p.is_relative_to(A.KNOWLEDGE):
+        if value.get('kind') == 'cluster':
+            clusters[value['id']] = value
+        elif value.get('id'):
+            targets[value['id']] = value
+        return
+    for r in receipt_rows(value):
+        sym, suite, obj = r.get('function'), r.get('suite'), r.get('obj')
+        if not sym or not suite or not obj:
             continue
-        for r in receipt_rows(value):
-            sym, suite, obj = r.get('function'), r.get('suite'), r.get('obj')
-            if not sym or not suite or not obj:
-                continue
-            tid = target_id(suite, obj, sym)
-            r['ref'] = str(p.relative_to(A.ROOT)).replace('\\', '/') if p.is_relative_to(A.ROOT) else str(p)
-            # Upgrade old list-order identities in the derived view only. Exact old
-            # values survive in immutable receipts and the archive catalog.
-            if any(v.get('effective_output_id') for v in (r.get('modules') or {}).values()):
-                old = r.get('effective_output_id')
-                canonical = output_identity(r['modules'])
-                if old and old != canonical:
-                    r['legacy_effective_output_id']=old
-                    outputs.setdefault(old,[]).append({'target':tid,'ref':r['ref'],'scope':'legacy identity alias'})
-                r['effective_output_id'] = canonical
-            histories.setdefault(tid, []).append(r)
-            if r.get('effective_output_id'):
-                outputs.setdefault(r['effective_output_id'], []).append({'target': tid, 'ref': r['ref']})
+        tid = target_id(suite, obj, sym)
+        r['ref'] = str(p.relative_to(A.ROOT)).replace('\\', '/') if p.is_relative_to(A.ROOT) else str(p)
+        # Upgrade old list-order identities in the derived view only. Exact old
+        # values survive in immutable receipts and the archive catalog.
+        if any(v.get('effective_output_id') for v in (r.get('modules') or {}).values()):
+            old = r.get('effective_output_id')
+            canonical = output_identity(r['modules'])
+            if old and old != canonical:
+                r['legacy_effective_output_id']=old
+                outputs.setdefault(old,[]).append({'target':tid,'ref':r['ref'],'scope':'legacy identity alias'})
+            r['effective_output_id'] = canonical
+        histories.setdefault(tid, []).append(r)
+        if r.get('effective_output_id'):
+            outputs.setdefault(r['effective_output_id'], []).append({'target': tid, 'ref': r['ref']})
+
+def _fold(targets, histories, outputs, clusters, claims, regions, ledger, build_identity):
+    base_targets, base_clusters = copy.deepcopy(targets), copy.deepcopy(clusters)
     for tid, rr in histories.items():
         r = rr[-1]
         k = targets.setdefault(tid, {'id': tid, 'suite': r['suite'], 'obj': r['obj'],
@@ -291,10 +333,10 @@ def index():
                 c = clusters.setdefault(cid, {'id': cid, 'kind': 'cluster', 'class': r['class'], 'members': []})
                 member = {'target': tid, 'module': module}
                 if member not in c.setdefault('members', []): c['members'].append(member)
-    value = {'identity': ident, 'targets': targets, 'histories': histories,
+    value = {'targets': targets, 'histories': histories,
              'outputs': outputs, 'clusters': clusters, 'claims':claims,
+             '_base_targets':base_targets, '_base_clusters':base_clusters, '_regions':regions,
              'region_frontiers':{scope:region_frontier(rr) for scope,rr in regions.items()}}
-    A.write_json(cache, value)
     return value
 
 

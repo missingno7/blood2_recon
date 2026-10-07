@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Including the existing GoodLinkList.h before bdefs.h will reproduce the active shellnet TU's released ASSERT macro context, leaving the ASSERT operand as an expression in CPacket::ReadType; this changes inlining cost and may close the Client operand-order residues while preserving Server exactness."}

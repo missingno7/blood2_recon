@@ -262,7 +262,7 @@ def migrate(apply=False):
     with A.exclusive(A.AGENT/'consolidation.lock'):
         for p,value in receipts:
             if p.exists():
-                if A.read_json(p) != value: raise RuntimeError('Immutable migration receipt differs: '+str(p))
+                if K.read_receipt(p) != value: raise RuntimeError('Immutable migration receipt differs: '+str(p))
             else: K.write_receipt(value,p)
         # A durable map exists before retiring any file. Git identity is checked again at deletion.
         A.write_json(A.EXPERIMENTS/'consolidation-migration.json',report)
@@ -379,9 +379,10 @@ def gc(apply=False):
     keep = {r['candidate_sha256'] for k in idx['targets'].values() if not k.get('closed')
             for r in k.get('frontier',[]) if r.get('candidate_kind') != 'source'}
     for p in A.RESULTS.glob('*.json'):
-        keep.update(A.read_json(p).get('proof_artifacts',[]))
+        keep.update(K.read_receipt(p).get('proof_artifacts',[]))
     plan, retained, collapse = [], [], []
     for p in sorted(A.KNOWLEDGE.rglob('*.json')):
+        if p.is_relative_to(K.R.fact_dir()): continue
         value = A.read_json(p)
         current = idx['targets'].get(value.get('id'),{})
         if current.get('closed') and not value.get('collapsed'):

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Adding the same active Insert specialization used by Packet.cpp changes CPacket::WriteType<DBYTE> codegen in s_client.cpp; sm_FlushUpdate's three Client mismatch islands may close while the newly exact WriteEndUpdateInfo and all strict peers remain protected."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The typed uint8 value resolves VC5 template deduction and binds through const T&; CMoArray's recovered DWORD conversion operator supplies m_nElements without GetSize's additional member-call context. The generic helper and active specialization may alter Client operand order while preserving the Server Size peer."}

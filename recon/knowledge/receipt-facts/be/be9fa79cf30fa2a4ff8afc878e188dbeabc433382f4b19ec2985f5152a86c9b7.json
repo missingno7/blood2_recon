@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Applying the float forwarding template only within ReadVectorFL and/or ReadRotationFL may shift Client primitive-write inlining without the Server ReadFloatFL strict loss seen when wrapping that method."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"This distinct adjacency to the actual Append-to-WriteRaw callsite may produce a different /O2 inline/codegen context in Client.exe while Server.dll remains exact."}

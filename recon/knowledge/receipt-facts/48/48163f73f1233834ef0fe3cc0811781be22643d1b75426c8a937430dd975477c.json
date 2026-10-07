@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Calling the already-active LT1 ReadByte, ReadWord, and ReadFloat accessors at the existing message-reader sites will preserve read semantics while changing nested inline costs; this may align the remaining Client reader bodies with the original."}

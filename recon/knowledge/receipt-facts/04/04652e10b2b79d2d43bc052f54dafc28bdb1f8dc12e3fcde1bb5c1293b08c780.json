@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Instantiating the forwarding helper at only selected existing reader call sites will isolate the useful VC5 context effect and may keep the Client WriteWord/WriteFloat gains without disturbing WriteHString."}

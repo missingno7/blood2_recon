@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"normalizing each index within the expression using DBOOL conversion, comparisons, or conditional expressions reproduces Server boolean-index lowering while preserving the smaller Client code layout"}

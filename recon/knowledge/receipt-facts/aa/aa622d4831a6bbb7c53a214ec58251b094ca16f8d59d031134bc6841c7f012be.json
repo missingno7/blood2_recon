@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Seven source forms retained the 3-byte residual (first 1727; islands 1727, 1756, 1877) with 47 strict peers unchanged. Source-pointer and cache-local forms widened the body delta substantially (671 and 644 differing bytes; first 2 and 20), with no strict gains/losses. No wrapper or final-store expression recovered another SIB byte."}

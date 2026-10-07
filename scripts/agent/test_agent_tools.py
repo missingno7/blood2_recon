@@ -211,6 +211,73 @@ class ObjectCacheTests(Base):
 
 
 class HistoryTests(Base):
+    def test_warm_budget_preserves_every_json_fact(self):
+        import receipts as R
+        text = 'hypothesis / falsifier / reentry ' * 800
+        row = {'family':'test family', 'prediction':text, 'falsifier':text,
+               'blocker':'dual oracle', 'verdict':'falsified', 'modules':{'Client.exe':{'first_difference':21}}}
+        original = {'kind':'search', 'observations':[dict(row, round=n) for n in range(80)],
+                    'provenance':{'git':'commit:path', 'blob':'identity'}}
+        p = K.write_receipt(original)
+        self.assertEqual(K.read_receipt(p), original)
+        self.assertEqual(set(R.facts(K.read_receipt(p))), set(R.facts(original)))
+        self.assertLessEqual(p.stat().st_size, R.BUDGET)
+        self.assertTrue(all(q.stat().st_size <= R.BUDGET for q in R.fact_dir().rglob('*.json')))
+        # A user payload field is not confused with the wrapper's payload.
+        q = K.write_receipt({'payload':{'family':'real data'}})
+        self.assertEqual(K.read_receipt(q), {'payload':{'family':'real data'}})
+        unicode_note = {'conclusion':'\U0001f52c' * 3000}
+        q = K.write_receipt(unicode_note)
+        self.assertEqual(K.read_receipt(q), unicode_note)
+        with self.assertRaisesRegex(ValueError,'Reserved'):
+            K.write_receipt({R.REF:'not a schema reference'})
+
+    def test_incremental_ingests_only_new_receipt_and_equals_full_replay(self):
+        fn = A.resolve(FUNC)
+        def row(round_id):
+            return {'function':FUNC, 'suite':'engine', 'obj':fn['obj'], 'tu':A.tu_key(fn['tu']),
+                    'round':round_id, 'family':'new test family', 'prediction':'tail shrinks',
+                    'falsifier':'tail unchanged', 'verdict':'falsified', 'effective_output_id':'output-'+str(round_id),
+                    'modules':{'Client.exe':{'status':'UNPROVEN', 'differing_bytes':4,'first_difference':21,
+                                            'peer_losses':[],'strict':False}}}
+        K.write_receipt({'observations':[row(1)]})
+        K.index(rebuild=True)
+        added = K.write_receipt({'observations':[row(2)]})
+        with mock.patch.object(K.R, 'read', wraps=K.R.read) as read:
+            incremental = K.index()
+        self.assertEqual([c.args[0] for c in read.call_args_list], [added])
+        stats = A.read_json(A.AGENT/'knowledge-index-ingest.json')
+        self.assertEqual(stats['hashed_inputs'], 1)
+        self.assertEqual(stats['parsed_inputs'], 1)
+        self.assertEqual(incremental, K.index(rebuild=True))
+        with mock.patch.object(K.R, 'read', wraps=K.R.read) as read:
+            self.assertEqual(incremental, K.index())
+        self.assertEqual(read.call_count, 0)
+        # Either ignored cache can be discarded independently and regenerated.
+        (A.AGENT/'knowledge-inputs.sqlite').unlink()
+        regenerated = K.index()
+        self.assertEqual(regenerated, incremental)
+        self.assertGreater(A.read_json(A.AGENT/'knowledge-index-ingest.json')['parsed_inputs'], 1)
+        # Modification and deletion are conservative full replays, never stale facts.
+        A.write_json(added, {'observations':[row(3)]})
+        changed = K.index()
+        self.assertEqual(changed, K.index(rebuild=True))
+        added.unlink()
+        self.assertEqual(K.index(), K.index(rebuild=True))
+
+    def test_corrupt_shared_warm_fact_fails_closed_even_with_cached_index(self):
+        import receipts as R
+        p = K.write_receipt({'kind':'test', 'observations':[], 'long_note':'x'*20000})
+        K.index()
+        node = next(R.fact_dir().rglob('*.json'))
+        old = node.read_bytes()
+        node.write_bytes(old+b' ')
+        try:
+            with self.assertRaisesRegex(ValueError,'Corrupt WARM fact'):
+                K.index()
+        finally:
+            node.write_bytes(old)
+
     def test_output_composition_is_order_independent_and_unknown_is_not_duplicate(self):
         a={'Server.dll':{'effective_output_id':'server'},'Client.exe':{'effective_output_id':'client'}}
         self.assertEqual(K.output_identity(a),K.output_identity(dict(reversed(list(a.items())))))
@@ -542,7 +609,7 @@ class RegionTests(Base):
         original=(A.ROOT/scope['tus'][0]['source']).read_text(encoding='latin-1')
         candidate=self.write('region-wrong.cpp',original.replace('return BIND_CANTFINDMODULE;','return BIND_CANTFINDMODULE + 7;'))
         _,result=SE.search_region([candidate],tu_hint='bindmgr.cpp',meta={'family':'test local rejection'},quiet=True)
-        receipt=A.read_json(result['result_file'])
+        receipt=K.read_receipt(result['result_file'])
         self.assertEqual(receipt['summaries'][0]['stage'],'local-TU/accepted-byte-loss')
         self.assertEqual(receipt['summaries'][0]['build']['stages'],1)
         self.assertFalse(receipt['summaries'][0]['feedback']['strict_safe_exploratory'])
@@ -573,11 +640,11 @@ class RegionTests(Base):
         a.write_bytes(original+b'\n// OURS: test spelling A.\n')
         b.write_bytes(original+b'\n// OURS: test spelling B.\n')
         rows,result = SE.search_region([a],tu_hint='Huffman.cpp',meta={'lane':'test','family':'comment control'},quiet=True)
-        receipt = A.read_json(result['result_file'])
+        receipt = K.read_receipt(result['result_file'])
         self.assertTrue(receipt['summaries'][0]['feedback']['strict_safe_exploratory'])
         self.assertIn('handoff',receipt)
         rows,second = SE.search_region([b],tu_hint='Huffman.cpp',meta={'lane':'test','family':'comment control'},quiet=True)
-        reused = A.read_json(second['result_file'])
+        reused = K.read_receipt(second['result_file'])
         self.assertEqual(reused['summaries'][0]['stage'],'identical-region/regression-reused')
         self.assertEqual(receipt['summaries'][0]['region_output_id'],reused['summaries'][0]['region_output_id'])
         self.assertEqual(len(reused['summaries'][0]['feedback']['protected_failures']),0)

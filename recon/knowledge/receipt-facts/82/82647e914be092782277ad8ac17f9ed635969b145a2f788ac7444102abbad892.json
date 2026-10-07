@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Changing the helper's value parameter to const reference shifts its inlined call context enough to retain WriteEndUpdateInfo exactness and the three-byte flush candidate without moving strict status away from sm_ProcessNagledPackets."}

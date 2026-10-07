@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"A live stream_Insert helper called from SSMemStream::Size will bind the inserted zero to const T& and directly call Insert(index,value); the template and its active uint8 specialization may alter Client /O2 operand ordering at Write+0x62 while preserving the exact Server peer."}

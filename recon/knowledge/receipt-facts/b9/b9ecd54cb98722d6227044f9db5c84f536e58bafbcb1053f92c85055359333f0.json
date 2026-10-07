@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Moving the existing ReadMessageFL/WriteMessage/WriteRaw group to different natural method boundaries can retain the two exact Client writes and make ReadVectorFL, WriteWord, or WriteFloat exact."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Final pointer expressions, newSize forms and branch-scoped index retain the best 3-byte residual. Old-source-pointer and cache-value locals widen to 671/644 differences. Pointer cursors on prefix/suffix/both loops widen to 633/34/1103 differences. No candidate loses any of the 47 strict SoundMgr TU peers; no further byte closes."}

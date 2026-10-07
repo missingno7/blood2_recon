@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Reversing only VEC_DOT arguments selects the target x87 operand order for the x term, reducing the mismatch at offset 0x7c without changing arithmetic semantics."}

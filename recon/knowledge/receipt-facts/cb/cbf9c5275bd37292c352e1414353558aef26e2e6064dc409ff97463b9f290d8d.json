@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"A real alias/lifetime change moves inlined quaternion temporaries into native stack slots and closes the Client 19-byte island with Server exact and no peer regression."}

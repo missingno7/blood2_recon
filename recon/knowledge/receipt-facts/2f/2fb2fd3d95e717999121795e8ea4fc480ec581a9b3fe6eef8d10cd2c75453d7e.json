@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Using the renderer header's recovered inline declarations on CMoArray allocation helpers may alter VC5 /O2 helper inlining or register pressure in the active Insert path and resolve Client Write+0x62."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"An inline explicit specialization of CPacket::ReadType<DBYTE> placed after packet.h and before any LMessage call, with a body identical to the released generic algorithm, would give VC5 an active specialization context for ReadByteFL."}

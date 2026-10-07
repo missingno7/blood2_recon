@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The released-array specialization changes the active Update output by one byte, reducing the residual from 4 to 3 while preserving all 47 exact TU peers. The first remaining mismatch is still in the packet-buffer append expansion. Original specialization presence/placement in SoundMgr is unknown; retained only as a source-context hypothesis."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Calling existing CMoArray Push or Add at the active zero-fill site routes the live value through a different released const-reference forwarding chain (Push->Append->Insert versus direct Add->Insert), potentially changing Client /O2 operand allocation at Write+0x62."}

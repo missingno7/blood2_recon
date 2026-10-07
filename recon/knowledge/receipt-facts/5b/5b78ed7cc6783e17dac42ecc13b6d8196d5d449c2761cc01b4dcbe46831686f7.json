@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"All eight hash-checked JSON patches to matrix_ops.h were rejected before compilation by search.py: the file is a shared/cross-TU header, not private to de_mainworld.cpp. No gate extension or canonical edit was attempted."}

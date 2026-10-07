@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"A local read-only container alias or pointer lifetime may perturb Client /O2 register allocation through active const accessors while preserving Server /O1 PopSmallest and all strict peers."}

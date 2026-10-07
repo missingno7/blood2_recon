@@ -8,6 +8,7 @@ import scratch as S
 import evidence as E
 import ledgercheck
 import transaction as T
+import knowledge as K
 from search import parse_rvas, with_rvas, candidate_tree, region_candidate, region_feedback, failure_summary
 
 
@@ -241,11 +242,13 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 report['verdict'] = {'gained_in': gained, 'per_module': per}
                 if verify_only:
                     report['result'] = 'Strict acceptance passed; --verify-only leaves canonical state unchanged.'
+                    report['result_file'] = str(K.write_receipt({'version':1, 'kind':'promotion-check', 'report':report}))
                     return report
                 T.publish(changes, failpoint=failpoint)
                 ledgercheck.status_report(apply=True)
                 report['result'] = 'PROMOTED %s (%s): strict in %s; peers, NOT_LINKED/IGNORED facts, vtables, ' \
                                    'reproducibility and ledger protected.' % (sym, A.tu_key(tu), ', '.join(gained))
+                report['result_file'] = str(K.write_receipt({'version':1, 'kind':'promotion', 'report':report}))
                 return report
 
 

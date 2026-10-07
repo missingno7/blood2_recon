@@ -15,7 +15,7 @@ import evidence as E
 import knowledge as K
 
 COMMANDS = ('context', 'state', 'best', 'tried', 'residual', 'similar', 'blockers', 'next',
-            'gc', 'refresh', 'record', 'migrate', 'claim', 'resume', 'status')
+            'gc', 'refresh', 'record', 'migrate', 'claim', 'resume', 'status', 'index')
 
 
 def flags(tu, module):
@@ -185,6 +185,10 @@ def packet(func, module=None, tu_hint=None, other=False, build=False, pin_rev=No
 
 
 def query(command, func=None, **options):
+    if command == 'index':
+        idx = K.index(rebuild=options.get('rebuild', False))
+        return {'identity':idx['identity'], 'targets':len(idx['targets']),
+                'ingest':A.read_json(A.AGENT/'knowledge-index-ingest.json')}
     if command == 'status': return A.ledgercheck.status_report(apply=options.get('apply',False))
     if not func and (options.get('tu') or options.get('cluster')):
         region_data = region_packet(options.get('tu'),options.get('cluster'),options.get('more',0),
@@ -199,10 +203,10 @@ def query(command, func=None, **options):
                       for r in region_data.get('unresolved',[])],'groups':region_data.get('shared_residuals',[])}
         if command == 'similar': return {'scope':region_data['scope'],'groups':region_data.get('shared_residuals',[])}
         if command in ('claim','resume'):
-            receipts = [p for p in sorted(A.RESULTS.glob('*.json')) if A.read_json(p).get('scope')==region_data['scope']]
             if command == 'resume':
-                latest = A.read_json(receipts[-1]) if receipts else {}
-                return {'current':region_data,'handoff':latest.get('handoff'), 'result_ref':str(receipts[-1]) if receipts else None,
+                ref = K.index().get('claims',{}).get(region_data['scope'],{}).get('ref')
+                latest = K.read_receipt(ref) if ref else {}
+                return {'current':region_data,'handoff':latest.get('handoff'), 'result_ref':ref,
                         'source_current':latest.get('source_identity')=={s['file']:s['sha256'] for s in region_data['owning_tus']},
                         'baseline_current':latest.get('handoff',{}).get('baseline_identity')==A.digest([A.inputs_digest(A.build_inputs()),None])}
             meta = A.read_json(options['meta']) if options.get('meta') else {}
@@ -257,6 +261,7 @@ def main(argv):
     ap.add_argument('--capability',choices=('mechanical','cheap','medium','deep','synthesis','brute_force','verification'))
     ap.add_argument('--meta',type=Path); ap.add_argument('--top',type=int,default=10)
     ap.add_argument('--more',action='count',default=0)
+    ap.add_argument('--rebuild',action='store_true',help='replay all WARM inputs for the derived index')
     for flag in ('asm','diff','callers','seed','other-module','body','history','no-build','families','apply'):
         ap.add_argument('--'+flag,action='store_true')
     a = ap.parse_args(argv); A.configure(a.suite)

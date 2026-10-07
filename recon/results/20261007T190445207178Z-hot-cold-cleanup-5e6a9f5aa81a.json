@@ -1,0 +1,1 @@
+{"__warm_receipt__":{"decoded_sha256":"f113d1202f6529ab889f443219ad6427d4ed4afeaf9bad5089b684efbc56330a","payload_only":false,"version":1},"kind":"index-measurement","lane":"hot-cold-cleanup","note":"One appended immutable receipt for incremental-ingest timing; no canonical changes.","version":1}

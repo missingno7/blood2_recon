@@ -121,6 +121,55 @@ statuses; promotion uses its monotonic strict check. Do not confuse the two.
 - COLD: pinned Git history, frozen `recon/engine/LOG.md`, phase documents and full historical
   receipts. Queries follow references, never scan these by default.
 
+WARM receipt target is a few KiB, with an **8,192-byte hard budget** for both the receipt
+and each shared fact record. `knowledge.write_receipt` enforces the same budget for search,
+insight, handoff, GC and promotion receipts. Large containers are split at item boundaries;
+substantial repeated values are shared by SHA-256 under `recon/knowledge/receipt-facts/`.
+These are readable JSON evidence, not proof or compressed historical payloads. Receipt
+readers expand only referenced WARM facts, validate content hashes and the full decoded
+identity, and preserve ordered observations, rounds, all hypothesis text, falsifiers,
+blockers, output identities, distances/first differences, re-entry and provenance. No
+field allowlist, clipping or heuristic definition of a durable fact discards evidence.
+Small fields remain directly readable; packets provide the actionable TU/target view.
+
+The coordinator-only one-time compactor pins **each exact original receipt**, including
+its commit:path, blob hash and original worktree SHA-256, before replacing its serialization.
+Uncommitted originals are refused. The original full receipt stays retrievable with
+`git show <commit>:<path>`; default queries never fetch it. Worker receipts remain immutable
+exclusive creates. Shared fact records are immutable too and are excluded from target
+discovery and closed-target GC; they must accompany their referring receipts.
+
+```powershell
+python scripts/agent/receipts.py              # archive checks / dry run
+python scripts/agent/receipts.py --apply      # designated coordinator only
+python scripts/agent/receipts.py --check      # compare every fact with pinned Git originals
+python scripts/agent/receipts.py --read recon/results/RECEIPT.json
+python scripts/agent/context.py index --rebuild
+```
+
+`--check` independently extracts exact JSON path/value facts from Git and expanded WARM,
+including empty containers and list positions, checks every original fact and full decoded
+equality, and fails on missing facts or a wrong blob pin. Compaction also checks each
+replacement before publishing it and emits a bounded per-file preservation receipt.
+Keep the original Git commit reachable: a blob hash alone is not a replacement for history.
+
+The ignored `build/agent/knowledge-inputs.sqlite` catalogs input paths, sizes, nanosecond
+mtimes and content hashes, plus shared-fact dependencies. A normal chronologically appended
+immutable receipt is the only input read, hashed and parsed; the cached derived histories
+are folded deterministically without replaying the WARM corpus. Unchanged queries use the
+derived JSON index. Modifications, removals, backdated receipts, knowledge edits and build/tool
+identity changes conservatively replay WARM. `index --rebuild` rehashes and reparses all
+inputs and must produce the identical index. Both caches can be removed and regenerated;
+neither is canonical state or accepted proof. Ingest counts/timing are reported in ignored
+`build/agent/knowledge-index-ingest.json`. Metadata shortcuts assume immutable files;
+force a rebuild to audit content even if size/mtime were deliberately preserved.
+
+Changing promotion's receipt writer still changes the existing build identity, because
+`promote.py` remains a protected build input. Old canonical residual observations therefore
+become stale and their inferred current-residual clusters are withheld until the normal
+coordinator refresh. Negative knowledge, blockers, candidate frontiers and accepted claims
+remain intact; the receipt cleanup does not bypass freshness or regenerate strict state.
+
 Coordinator `context.py refresh --apply` collects current residuals/ancestry and imports relevant
 cold negative knowledge once. `gc` is a deterministic dry run; `gc --apply` removes dominated,
 duplicate or closed artifacts only after proving exact preservation in Git. Unique uncommitted

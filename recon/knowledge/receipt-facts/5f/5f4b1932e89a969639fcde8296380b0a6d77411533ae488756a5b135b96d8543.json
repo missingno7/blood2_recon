@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Keeping the forwarding helper only on integer reads will avoid the server float-reader regressions while retaining any Client inline-budget shift that helps Word/Byte readers or primitive writers."}

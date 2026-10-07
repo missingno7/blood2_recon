@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The active typed helper specialization may alter Client optimizer inlining/register context and reduce the WriteRaw residue; the body remains released helper semantics, and Server exactness/peer binding facts remain intact."}

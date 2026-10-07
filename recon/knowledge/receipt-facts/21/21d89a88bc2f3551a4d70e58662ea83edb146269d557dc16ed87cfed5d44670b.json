@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The B2 target constructs a 40-entry TLVertex scratch array and calls the inline AppHeaders MatVMul_InPlace helper for each vertex only when clipping is active; modeling those semantics should reduce the flat helper delta and may alter the EndDrawWorld inline body."}

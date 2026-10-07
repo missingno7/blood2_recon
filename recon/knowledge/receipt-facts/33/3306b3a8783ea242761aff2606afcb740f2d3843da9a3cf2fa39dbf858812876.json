@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The helper and active uint8 specialization were constructed without shared edits and called from Size. VC5 rejects the generic with uncast literal; once typed, both forms inline to the prior Insert/GetSize codegen, yielding 270 Client diffs and losing the Server Size exact peer. No winner; unchanged canonical source remains best."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"A wrapper call with the same Append -> Insert path can alter /O2 specialization/inlining context and potentially close the Client-only WriteRaw residue while preserving Server exactness and all strict peers."}
