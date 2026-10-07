@@ -1391,3 +1391,98 @@ Atlas corrections append strict RVA/behaviour facts while labeling OURS names an
 uncertainty. Next focus: model loading, LT1 motion/intersection, input record ownership,
 file ownership, and supported whole-TU contexts for packet/movement/sound residues.
 No commit, staging, push, reset, stash or history rewrite was performed by engine-wave7.
+
+## Engine residue swarm -- 2026-10-07
+
+Worker/integrator: residue-swarm. Baseline: c278559. Ordinary source only; shipping
+images were read-only verification oracles. Only EXACT_MATCH/FUNCTION_MATCH_STRICT
+count toward the totals. Server.dll: 1,356 /148,951 B -> 1,358 /149,225 B (+2 /274 B).
+Client.exe: 1,628 /235,178 B -> 1,631 /235,962 B (+3 /784 B).
+
+### Published source and proof
+
+| Function / source | Server.dll baseline -> final | Client.exe baseline -> final |
+| --- | --- | --- |
+| sm_AddOrQueueClientMessage / DE/MiniServ/S_Net.cpp | UNPROVEN, 5 differences -> EXACT_MATCH, 0x1e15d /223 B | UNPROVEN, 5 differences /464 B -> UNPROVEN /448 B |
+| _CVector<float>::Norm / DE/Shared/MoveObject.cpp | UNPROVEN, 2 differences -> EXACT_MATCH, 0x184d3 /51 B | UNPROVEN, 38 differences -> EXACT_MATCH, 0x3e730 /112 B |
+| LMessageImpl::WriteByte / units/engine_avp2/lmessage.cpp | existing exact retained | UNPROVEN, 3 differences -> EXACT_MATCH, 0x34380 /336 B |
+| LMessageImpl::WriteDWord / units/engine_avp2/lmessage.cpp | existing exact retained | UNPROVEN, 4 differences -> EXACT_MATCH, 0x34630 /336 B |
+
+S_Net uses two char-valued bit predicates (each 0/1) for the existing packet-buffer
+indices. This is a Server closure with a Client tradeoff: Client search reports 237
+differences, first offset 21; the fresh gate verifier reports 235/388 unmasked bytes.
+The Client function remains UNPROVEN and its byte delta widened; no Client improvement
+is claimed. Existing strict Client functions remain protected.
+
+MoveObject adds an inline float specialization with the released DVector.h Norm body.
+The specialization placement is OURS, an active TU-context hypothesis; its historical
+presence is unknown and marked in source. Explicit instantiation alone failed.
+Restoring the released inline qualifier retained both exact copies and restored the
+original Client DoSolidWMCollision size (2,144 B; non-inline specialization had 2,400 B),
+removing newly emitted unproven Setup/ambiguous constructor rows. No shared header changed.
+
+LMessage moves the unchanged WriteMessage and WriteRaw definitions before primitive
+writers. This chosen order is OURS; native definition order remains unknown. Existing
+mixed line endings were preserved in both reordered lmessage and refined S_Net source.
+No new canonical file was added; ancestry/uncertainty comments accompany source changes.
+
+Final winners: candidates/residue-swarm-owner-snet-minimal/S_Net.cpp,
+candidates/residue-swarm-owner-norm-inline/inline_specialization.cpp, and
+candidates/residue-swarm-lmessage-current/winner_bytes.cpp. Each winner passed official
+verify-only then publish gates; neutral refinement gates used --allow-neutral. Gates
+built all eight images with clean baseline/candidate/reproduction checks, protecting
+strict status/RVA/size, NOT_LINKED/IGNORED, vtables and conflicts. Receipts are under
+build/residue_swarm; stages/results are in recon/experiments/residue-swarm-promotions.jsonl.
+One competing gate left a stale lock; official promote.py --recover found no journal
+and recovered it before serial lead publication. No journal was manually deleted.
+
+### Resisting families and falsified predictions
+
+- Container/inlining context: SSMemStream::Write remains Client 1 difference, first
+  offset 0x62; Huffman PopSmallest remains Client 1, first 33. WriteRaw is Client 3;
+  moving its actual definition earlier reduced it to 1, first 151, without closure.
+  Explicit Insert instantiation added a duplicate already-proven oracle claim, not
+  new coverage, and was excluded. Source, loop, lifetime and operand-order variants
+  did not close these register/SIB/scheduling residues.
+- Network/lmessage: WriteEndUpdateInfo remains Client 1, first 296. sm_FlushUpdate
+  best remains Client 3, first 360, with Server exact. LMessage readers and WriteWord/
+  WriteFloat remain 4-byte Client register residues. Follow-up definition-order and
+  declaration/lifetime variants gave no additional strict gains.
+- Dual-oracle collision: FitIntoPushawayPlanes Server 5, first 246; Server-exact forms
+  lost the existing Client exact copy. CollideWithWorld remains Server 14 /Client 12;
+  StairStep remains Server 36 /Client 9. Cross-oracle regressions were excluded.
+- MatrixApply: retained generic template plus float specialization reduced Server
+  94 -> 19 differences, first 15, but Client remained broad. Replacing the generic
+  template closed Server while losing strict Client ic_UncompressRotation (1,343
+  differences); excluded. Inline, instantiation, placement and accumulation/product
+  order probes failed to provide a safe closure. This indicates shared template and
+  caller-context sensitivity, not evidence for a byte-forcing workaround.
+- GetFileList: length lifetime reduced Server 4 -> 1, first 166, but lost Client exact;
+  excluded. sf_AddResources remains Client 11, first 21; cm_Init 45, first 150;
+  MoveAttachments 23, first 73. Register/frame and receiver-context families resisted.
+- SoundTrack Init remains Client 11, first 230, with Server exact: x87 minimum/order
+  variants failed or regressed. EndCachingModels remains Client 8, first 82; DoLight
+  Server 14 /Client 372; MatVMul include-order probes lost a strict peer. Broad flags,
+  sound and rotation rewrites did not close safely. Recorded EulerRotateZ, VisitPVS,
+  ReallySendPacket and /O2 WriteType failures were not repeated without new evidence.
+
+Per-family predictions, falsifiers, first differences, peer results and failures are
+in recon/experiments/residue-swarm-*.jsonl and automatic agent round histories. Bulky
+objects, baseline snapshots, queues and diagnostics stay under ignored build/candidates.
+
+### Final checks and next steps
+
+Final python scripts/build_engine.py: PASS. Unmodified ledgercheck.py --baseline
+build/residue_swarm/baseline reports six intentional per-function differences and exits
+1 because its CLI checks exact equality: five strict upgrades plus the still-unproven
+Client S_Net size change. Its strict-regression comparison and the saved compact-ledger
+comparison both report zero regressions. Renderer (four images) and drivers (two images)
+have zero exact differences. Evidence: build/residue_swarm/final_report.json,
+final_build_engine.txt and ledgercheck.txt. Verifier/build scripts, renderer, drivers,
+shared libraries and manifests were not edited.
+
+Next useful work is supported original TU declaration, inline and container context for
+the one-byte residues and the safe three-byte network candidate. Do not publish the
+matrix/collision/GetFileList single-oracle closures that lose a protected peer. Changes
+are ready for coordinator review; no commit, staging, push, reset, stash or history
+rewrite was performed by residue-swarm.

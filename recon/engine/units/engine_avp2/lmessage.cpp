@@ -19,6 +19,8 @@
 //   as in CSBase.cpp; ic_ReadCompressVector / ic_ReadCompressWorldPosition: Shogo Linux names
 //   (impl_common.h lists them as not located before this TU).
 // Ours: the edits and comments.
+//   The current ReadMessageFL / WriteMessage / WriteRaw definition order is an OURS compiler-context hypothesis;
+//   original translation-unit order is unknown.
 #define __PACKET_ACCESSORS__     // OURS: measured LT1 typed-reader context
 #define __LMESSAGE_PACKET_ACCESSORS__ // OURS: preserve LT1 template inline budget
 #define __LMESSAGE_IMPL__        // packet.h: declares the non-virtual ReadStringPointer for this TU
@@ -221,6 +223,35 @@ DRESULT LMessageImpl::ReadMessageFL(LMessage* &pMsg)
 	return LT_OK;
 }
 
+DRESULT LMessageImpl::WriteMessage(LMessage &msg)
+{
+	LMessageImpl *pMsg;
+	CPacket *pPacket;
+	int i;
+
+	pMsg = (LMessageImpl*)&msg;
+	if(!pMsg)
+	{
+		m_pPacket->WriteType((D_WORD)0xFFFF);
+		return LT_OK;
+	}
+
+	pPacket = pMsg->m_pPacket;
+	m_pPacket->WriteType((D_WORD)(pPacket->m_DataLen - 1));
+	for(i=0; i < pPacket->m_DataLen - 1; i++)
+	{
+		m_pPacket->WriteType(pPacket->m_Data[i+1]);
+	}
+
+	return LT_OK;
+}
+
+DRESULT LMessageImpl::WriteRaw(void *pData, DDWORD len)
+{
+	m_pPacket->WriteRaw(pData, (D_WORD)len);
+	return LT_OK;
+}
+
 DRESULT LMessageImpl::WriteByte(DBYTE val)
 {
 	m_pPacket->WriteType(val);
@@ -248,12 +279,6 @@ DRESULT LMessageImpl::WriteFloat(float val)
 DRESULT LMessageImpl::WriteString(char *pData)
 {
 	m_pPacket->WriteString(pData);
-	return LT_OK;
-}
-
-DRESULT LMessageImpl::WriteRaw(void *pData, DDWORD len)
-{
-	m_pPacket->WriteRaw(pData, (D_WORD)len);
 	return LT_OK;
 }
 
@@ -297,29 +322,6 @@ DRESULT LMessageImpl::WriteRotation(DRotation &rot)
 DRESULT LMessageImpl::WriteCompRotation(DRotation &rot)
 {
 	ic_WriteCompressRotation(m_pPacket, &rot);
-	return LT_OK;
-}
-
-DRESULT LMessageImpl::WriteMessage(LMessage &msg)
-{
-	LMessageImpl *pMsg;
-	CPacket *pPacket;
-	int i;
-
-	pMsg = (LMessageImpl*)&msg;
-	if(!pMsg)
-	{
-		m_pPacket->WriteType((D_WORD)0xFFFF);
-		return LT_OK;
-	}
-
-	pPacket = pMsg->m_pPacket;
-	m_pPacket->WriteType((D_WORD)(pPacket->m_DataLen - 1));
-	for(i=0; i < pPacket->m_DataLen - 1; i++)
-	{
-		m_pPacket->WriteType(pPacket->m_Data[i+1]);
-	}
-
 	return LT_OK;
 }
 

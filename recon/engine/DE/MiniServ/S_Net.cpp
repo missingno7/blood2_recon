@@ -403,7 +403,9 @@ DRESULT sm_AddOrQueueClientMessage(CServerMgr *pServerMgr, Client *pClient, DBYT
         return DE_OK;
 	}
 
-	pBuf = &pClient->m_PacketBufs[(packetFlags >> 7) & 1][(packetFlags >> 1) & 1];
+	char highIndex = (packetFlags & 128) != 0;
+	char lowIndex = (packetFlags & 2) != 0;
+	pBuf = &pClient->m_PacketBufs[highIndex][lowIndex];
 
 	// Flush the group if this one won't fit.
     if(pPacket->m_DataLen + 1 > pBuf->m_pPacket->NumBytesAvailableToWrite())

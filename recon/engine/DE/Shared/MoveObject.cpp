@@ -40,6 +40,23 @@
 #include "physics_lt.h"		// OURS: TU-context hypothesis (released AppHeaders PhysicsLT interface; the original include list
 							// is unknown -- this header reproduces the declaration context several functions need)
 
+// OURS: float specialization body follows the released AppHeaders/DVector.h _CVector<T>::Norm implementation.
+// The TU-local specialization is a code-generation-context hypothesis; whether the original TU had an explicit
+// specialization is unknown. This body is called by MoveObject.cpp vector Norm uses.
+template<> inline void _CVector<float>::Norm(float nVal)
+{
+    float inv;
+    float mag = Mag();
+
+    if(mag == 0.0f)
+        return;
+
+    inv = nVal / mag;
+    x = x * inv;
+    y = y * inv;
+    z = z * inv;
+}
+
 
 // ---------------------------------------------------------------------------------------------
 // Views (OURS) of the world structures this file reads; offsets [STRICT] from this file's code.
