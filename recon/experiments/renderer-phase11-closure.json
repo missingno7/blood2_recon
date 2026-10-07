@@ -1,0 +1,2698 @@
+{
+  "phase": 11,
+  "base": "f35b006",
+  "strict_policy": [
+    "EXACT_MATCH",
+    "FUNCTION_MATCH_STRICT"
+  ],
+  "counts": {
+    "d3d.ren": {
+      "baseline": {
+        "records": 177,
+        "bytes": 38704,
+        "distinct_locations": 173
+      },
+      "final": {
+        "records": 183,
+        "bytes": 39264,
+        "distinct_locations": 176
+      },
+      "new_distinct_locations": [
+        {
+          "rva": "0x246a0",
+          "size": 272,
+          "symbols": [
+            "?ClipExtra@TLVertex@@SAXPAV1@00M@Z"
+          ]
+        },
+        {
+          "rva": "0x50e0",
+          "size": 16,
+          "symbols": [
+            "??_HTLVertex@@QAEPAV0@H@Z"
+          ]
+        },
+        {
+          "rva": "0x13550",
+          "size": 16,
+          "symbols": [
+            "___sti__common_draw_cpp_a50f668c"
+          ]
+        }
+      ],
+      "new_distinct_bytes": 304
+    },
+    "soft.ren": {
+      "baseline": {
+        "records": 130,
+        "bytes": 15888,
+        "distinct_locations": 123
+      },
+      "final": {
+        "records": 132,
+        "bytes": 16176,
+        "distinct_locations": 125
+      },
+      "new_distinct_locations": [
+        {
+          "rva": "0x21900",
+          "size": 144,
+          "symbols": [
+            "?d3d_DrawSolidSprites@@YAXXZ"
+          ]
+        },
+        {
+          "rva": "0x21990",
+          "size": 144,
+          "symbols": [
+            "?d3d_DrawTranslucentSprites@@YAXXZ"
+          ]
+        }
+      ],
+      "new_distinct_bytes": 288
+    },
+    "d3d.ren@sdk24.2a": {
+      "baseline": {
+        "records": 155,
+        "bytes": 35408,
+        "distinct_locations": 150
+      },
+      "final": {
+        "records": 158,
+        "bytes": 35760,
+        "distinct_locations": 152
+      },
+      "new_distinct_locations": [
+        {
+          "rva": "0x224d0",
+          "size": 272,
+          "symbols": [
+            "?ClipExtra@TLVertex@@SAXPAV1@00M@Z"
+          ]
+        },
+        {
+          "rva": "0x14a90",
+          "size": 16,
+          "symbols": [
+            "___sti__common_draw_cpp____7DStream__6B_"
+          ]
+        }
+      ],
+      "new_distinct_bytes": 288
+    },
+    "soft.ren@sdk24.2a": {
+      "baseline": {
+        "records": 112,
+        "bytes": 13712,
+        "distinct_locations": 106
+      },
+      "final": {
+        "records": 114,
+        "bytes": 14000,
+        "distinct_locations": 108
+      },
+      "new_distinct_locations": [
+        {
+          "rva": "0x1ed50",
+          "size": 144,
+          "symbols": [
+            "?d3d_DrawSolidSprites@@YAXXZ"
+          ]
+        },
+        {
+          "rva": "0x1ede0",
+          "size": 144,
+          "symbols": [
+            "?d3d_DrawTranslucentSprites@@YAXXZ"
+          ]
+        }
+      ],
+      "new_distinct_bytes": 288
+    }
+  },
+  "translation_units": [
+    {
+      "source": "recon/renderer/common/common_draw.cpp",
+      "source_sha256": "1d2ce22fd81045aec7faccb53f7433f5def97f46fa0ad9022201caa48a9a6bd4",
+      "source_coverage": "all identified semantic bodies implemented; best effort",
+      "historical_tu_closure": "bounded common_draw context implemented; exact historical header context unproven",
+      "images": {
+        "d3d.ren": {
+          "functions": [
+            {
+              "func": "?Mag@?$_CVector@M@@QBEMXZ",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 48,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_InitFrame@@YAHPAUSceneDesc@@PAVTLVertex@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x135c0",
+              "size": 1840,
+              "problems": [
+                "1433 of 1556 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 2106,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 1840,
+                "relocations": 71,
+                "differing_bytes": 1433,
+                "first_difference": 5,
+                "exact_prefix": 5,
+                "effective_output_id": "d22550302be4a9d2d39636cf17bcbb912d78dc3119bb6d0a9f2d0af424150b10",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_InitFrustrum@@YAHPAUViewParams@@MMMMMMMMMMMPAV?$_CVector@M@@PAUDRotation_t@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x158b0",
+              "size": 288,
+              "problems": [
+                "2 of 244 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 288,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 288,
+                "relocations": 11,
+                "differing_bytes": 2,
+                "first_difference": 138,
+                "exact_prefix": 138,
+                "effective_output_id": "35a7df0b968c59250badb98acb41290a31305f35850f549491924e8308914ccf",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x13e00",
+              "size": 3840,
+              "problems": [
+                "3467 of 3624 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 6826,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 3840,
+                "relocations": 54,
+                "differing_bytes": 3467,
+                "first_difference": 5,
+                "exact_prefix": 5,
+                "effective_output_id": "0e7e9ad8c871ad6f55384b90d6fe8e04fe319b5de6b6893b846e5d1642ef9ced",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?Mat_Identity@@YAXPAUDMatrix@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x2a180",
+              "expected": null,
+              "size": 64,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 64,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 64,
+                "effective_output_id": "651f7382d2d7e644b3cfb0c1362d2426983d309dc95687e3990d69e430eac02d",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?MatMul@@YAXPAUDMatrix@@00@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0xfb60",
+              "expected": null,
+              "size": 544,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 544,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 544,
+                "effective_output_id": "dcc3b883d3f3d3afe5b742056cdc232c1b4f1cea92704041018ad433ad4ddd8c",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "??0ViewBoxDef@@QAE@XZ",
+              "status": "EXACT_MATCH",
+              "rva": "0xc380",
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 16,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 16,
+                "effective_output_id": "4e1d609b0e1ba9598e24aa67727f66109b0f7567a6bb10063028a1babc762ee2",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x131a0",
+              "expected": null,
+              "size": 160,
+              "problems": [],
+              "target_extent_bytes": 155,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 160,
+                "relocations": 6,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 160,
+                "effective_output_id": "696d7676c6177d528cb17936cf33085cc7a9df8aae8cf17bfd9ba35c07e8575c",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_SetupSkyStuff@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x13240",
+              "expected": null,
+              "size": 208,
+              "problems": [],
+              "target_extent_bytes": 203,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 208,
+                "relocations": 11,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 208,
+                "effective_output_id": "d22090251617ae34ed6d05e493f59d03bcdb858b88d72676a2fdd0fe925914be",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_IsPortalVisible@@YAHPAUUserPortal@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x13310",
+              "expected": null,
+              "size": 352,
+              "problems": [],
+              "target_extent_bytes": 341,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 352,
+                "relocations": 2,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 352,
+                "effective_output_id": "28d2a9b6785cd77d5bbedb346f4b6244e5f126dfa9bd91e4a5e998e61e44b788",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x13470",
+              "expected": null,
+              "size": 80,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 80,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 80,
+                "effective_output_id": "8bb095e8251a8cde2262efd77b5915515c1ee9cdeb8b5738ccc1f4ef07359fa4",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_ClearLitPolyList@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x134c0",
+              "expected": null,
+              "size": 96,
+              "problems": [],
+              "target_extent_bytes": 90,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 96,
+                "relocations": 7,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 96,
+                "effective_output_id": "e22b702708bd668d1be4287c9b86e559a6d9f83da4823cd1782ce84119c2326d",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_DrawCommonTerm@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x13520",
+              "expected": null,
+              "size": 48,
+              "problems": [],
+              "target_extent_bytes": 41,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 48,
+                "relocations": 6,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 48,
+                "effective_output_id": "c34b99c9664d46532a1ef09623f800fbcbe81e69bdeb9ac81ab2fed88f141faa",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "___sti__common_draw_cpp_a50f668c",
+              "status": "EXACT_MATCH",
+              "rva": "0x13550",
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": 7,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 16,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 16,
+                "effective_output_id": "e050d0a3c0a25ecff5ccea0530bd1e6c9b750ae162cd45f28a12c87709595083",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_InitLitPolyList@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x135b0",
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": 11,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 16,
+                "relocations": 1,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 16,
+                "effective_output_id": "d593ceee4da6868f19b38af2bcf3c6437fcfa68190aa10d688399430093af8c1",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_DrawCommonInit@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x13560",
+              "expected": null,
+              "size": 80,
+              "problems": [],
+              "target_extent_bytes": 76,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 80,
+                "relocations": 6,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 80,
+                "effective_output_id": "5b0537210ed6e6534365411819b47234eaf53a32784953f0b1534e4faf98827f",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            }
+          ],
+          "strict_records": 12,
+          "strict_bytes": 1680,
+          "missing": [],
+          "conflicts": {}
+        },
+        "soft.ren": {
+          "functions": [
+            {
+              "func": "?Mag@?$_CVector@M@@QBEMXZ",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 32,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "___sti__common_draw_cpp_a50f668c",
+              "status": "NOT_LINKED_UNCONFIRMED",
+              "rva": null,
+              "expected": null,
+              "size": 16,
+              "problems": [
+                "declared not_linked, but its relocation-masked pattern occurs in the image (16 hit(s); generic for tiny functions)"
+              ],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_InitFrame@@YAHPAUSceneDesc@@PAVTLVertex@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x1a40",
+              "size": 2176,
+              "problems": [
+                "1765 of 1864 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 2295,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 2176,
+                "relocations": 78,
+                "differing_bytes": 1765,
+                "first_difference": 5,
+                "exact_prefix": 5,
+                "effective_output_id": "2fbd4d6dce7704ec3fbe5f5ffa6ff956b6b8e9f889329af12a08e2ed310651c2",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_InitFrustrum@@YAHPAUViewParams@@MMMMMMMMMMMPAV?$_CVector@M@@PAUDRotation_t@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x3dc0",
+              "size": 288,
+              "problems": [
+                "2 of 260 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 284,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 288,
+                "relocations": 7,
+                "differing_bytes": 2,
+                "first_difference": 139,
+                "exact_prefix": 139,
+                "effective_output_id": "aab5a23f394b7df6acd85f5ca7b5e7fe9765dbe96885e8fa86ddd1fa7707cd89",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x2340",
+              "size": 4176,
+              "problems": [
+                "3777 of 3984 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 6783,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 4176,
+                "relocations": 48,
+                "differing_bytes": 3777,
+                "first_difference": 5,
+                "exact_prefix": 5,
+                "effective_output_id": "7ef3511c61ee526fb0ba8170abda11611a2dc946d20c6e86633995e3d083260e",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?Mat_Identity@@YAXPAUDMatrix@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x1ac30",
+              "expected": null,
+              "size": 64,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 64,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 64,
+                "effective_output_id": "651f7382d2d7e644b3cfb0c1362d2426983d309dc95687e3990d69e430eac02d",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?MatMul@@YAXPAUDMatrix@@00@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x13d0",
+              "expected": null,
+              "size": 544,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 544,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 544,
+                "effective_output_id": "dcc3b883d3f3d3afe5b742056cdc232c1b4f1cea92704041018ad433ad4ddd8c",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "??0ViewBoxDef@@QAE@XZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x8080",
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 16,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 16,
+                "effective_output_id": "4e1d609b0e1ba9598e24aa67727f66109b0f7567a6bb10063028a1babc762ee2",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x15f0",
+              "expected": null,
+              "size": 160,
+              "problems": [],
+              "target_extent_bytes": 149,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 160,
+                "relocations": 4,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 160,
+                "effective_output_id": "b12b1d3d864ae549f621e14940259bc4444ff85124cad9f3ad46266d4d38e971",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_SetupSkyStuff@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x1690",
+              "expected": null,
+              "size": 208,
+              "problems": [],
+              "target_extent_bytes": 203,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 208,
+                "relocations": 11,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 208,
+                "effective_output_id": "d22090251617ae34ed6d05e493f59d03bcdb858b88d72676a2fdd0fe925914be",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_IsPortalVisible@@YAHPAUUserPortal@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x1760",
+              "expected": null,
+              "size": 368,
+              "problems": [],
+              "target_extent_bytes": 359,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 368,
+                "relocations": 5,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 368,
+                "effective_output_id": "258a6480b2fc556e925557cb25c9663de565a358dcfd6fa5e0091ff4d6777905",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x18d0",
+              "expected": null,
+              "size": 80,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 80,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 80,
+                "effective_output_id": "8bb095e8251a8cde2262efd77b5915515c1ee9cdeb8b5738ccc1f4ef07359fa4",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_ClearLitPolyList@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x1920",
+              "expected": null,
+              "size": 112,
+              "problems": [],
+              "target_extent_bytes": 111,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 112,
+                "relocations": 9,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 112,
+                "effective_output_id": "bd23bad88462ae3d5b46302a8e94ed2f684c3dd472c59c843f70058509a21cb1",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_DrawCommonTerm@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x1990",
+              "expected": null,
+              "size": 48,
+              "problems": [],
+              "target_extent_bytes": 41,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 48,
+                "relocations": 6,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 48,
+                "effective_output_id": "c34b99c9664d46532a1ef09623f800fbcbe81e69bdeb9ac81ab2fed88f141faa",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_InitLitPolyList@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x1a30",
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": 11,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 16,
+                "relocations": 1,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 16,
+                "effective_output_id": "d593ceee4da6868f19b38af2bcf3c6437fcfa68190aa10d688399430093af8c1",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_DrawCommonInit@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x19c0",
+              "expected": null,
+              "size": 112,
+              "problems": [],
+              "target_extent_bytes": 109,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 112,
+                "relocations": 6,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 112,
+                "effective_output_id": "1c30c4a8ad60771fe45d84300ef044f69afe9355ca8c7157c98d4599d8b65dba",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            }
+          ],
+          "strict_records": 11,
+          "strict_bytes": 1728,
+          "missing": [],
+          "conflicts": {}
+        },
+        "d3d.ren@sdk24.2a": {
+          "functions": [
+            {
+              "func": "?Mag@?$_CVector@M@@QBEMXZ",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 48,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_InitFrame@@YAHPAUSceneDesc@@PAVTLVertex@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x14b00",
+              "size": 1872,
+              "problems": [
+                "1489 of 1588 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 2187,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 1872,
+                "relocations": 71,
+                "differing_bytes": 1489,
+                "first_difference": 5,
+                "exact_prefix": 5,
+                "effective_output_id": "2d222f166fc0ad06e96b23937879c9916e31b5da16cf00971db5eff97dcef92a",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_InitFrustrum@@YAHPAUViewParams@@MMMMMMMMMMMPAV?$_CVector@M@@PAUDRotation_t@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x16dd0",
+              "size": 304,
+              "problems": [
+                "14 of 260 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 292,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 304,
+                "relocations": 11,
+                "differing_bytes": 14,
+                "first_difference": 78,
+                "exact_prefix": 78,
+                "effective_output_id": "0dc419ec1197b652d210fb173365a53d3ccbf72a3a4df8d2a4ff5fcad4c9dbce",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x15390",
+              "size": 3888,
+              "problems": [
+                "3539 of 3720 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 6711,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 3888,
+                "relocations": 42,
+                "differing_bytes": 3539,
+                "first_difference": 5,
+                "exact_prefix": 5,
+                "effective_output_id": "5a4c9f48cd1717be3e71c5326d1e3e8241bd09d9652b836f6b3cc92f34042525",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?Mat_Identity@@YAXPAUDMatrix@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x281d0",
+              "expected": null,
+              "size": 64,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 64,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 64,
+                "effective_output_id": "3bf7b6a070dba8cd543bcce7dc0f88b6fe56aff64d62faac1dfd755e777ef559",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?MatMul@@YAXPAUDMatrix@@00@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0xfae0",
+              "expected": null,
+              "size": 608,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 608,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 608,
+                "effective_output_id": "60e9a1bd5f9db6a17c31c45e0b95a4f8aa749b4adceb85c6d8f21ca553d3dcea",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "??0ViewBoxDef@@QAE@XZ",
+              "status": "EXACT_MATCH",
+              "rva": "0xddd0",
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 16,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 16,
+                "effective_output_id": "4e1d609b0e1ba9598e24aa67727f66109b0f7567a6bb10063028a1babc762ee2",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x146d0",
+              "expected": null,
+              "size": 160,
+              "problems": [],
+              "target_extent_bytes": 160,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 160,
+                "relocations": 3,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 160,
+                "effective_output_id": "5ac76ca2ed6ab6a11e421103482d3682d2f70b15a6e615ed4bbe43c808913de0",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_SetupSkyStuff@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x14770",
+              "expected": null,
+              "size": 224,
+              "problems": [],
+              "target_extent_bytes": 219,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 224,
+                "relocations": 11,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 224,
+                "effective_output_id": "3ff084fcff4739f1655922f836cb81f81f9a11d4bf66fd12db543cc716039c7a",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_IsPortalVisible@@YAHPAUUserPortal@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x14850",
+              "expected": null,
+              "size": 352,
+              "problems": [],
+              "target_extent_bytes": 345,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 352,
+                "relocations": 2,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 352,
+                "effective_output_id": "586d1f9f4895bbbf43a36c66257247c0c139906b2893ecc8b5679ab26c012eac",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x149b0",
+              "expected": null,
+              "size": 80,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 80,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 80,
+                "effective_output_id": "8bb095e8251a8cde2262efd77b5915515c1ee9cdeb8b5738ccc1f4ef07359fa4",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_ClearLitPolyList@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x14a00",
+              "expected": null,
+              "size": 96,
+              "problems": [],
+              "target_extent_bytes": 90,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 96,
+                "relocations": 7,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 96,
+                "effective_output_id": "2fa7e4e78a20ac1722231fb6ad46f9327361d8397f42f44f2190fa2ca90c612c",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_DrawCommonTerm@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x14a60",
+              "expected": null,
+              "size": 48,
+              "problems": [],
+              "target_extent_bytes": 41,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 48,
+                "relocations": 6,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 48,
+                "effective_output_id": "c34b99c9664d46532a1ef09623f800fbcbe81e69bdeb9ac81ab2fed88f141faa",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "___sti__common_draw_cpp____7DStream__6B_",
+              "status": "EXACT_MATCH",
+              "rva": "0x14a90",
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": 7,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 16,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 16,
+                "effective_output_id": "e050d0a3c0a25ecff5ccea0530bd1e6c9b750ae162cd45f28a12c87709595083",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_InitLitPolyList@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x14af0",
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": 11,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 16,
+                "relocations": 1,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 16,
+                "effective_output_id": "d593ceee4da6868f19b38af2bcf3c6437fcfa68190aa10d688399430093af8c1",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_DrawCommonInit@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x14aa0",
+              "expected": null,
+              "size": 80,
+              "problems": [],
+              "target_extent_bytes": 76,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 80,
+                "relocations": 6,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 80,
+                "effective_output_id": "5b0537210ed6e6534365411819b47234eaf53a32784953f0b1534e4faf98827f",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            }
+          ],
+          "strict_records": 12,
+          "strict_bytes": 1760,
+          "missing": [],
+          "conflicts": {}
+        },
+        "soft.ren@sdk24.2a": {
+          "functions": [
+            {
+              "func": "?Mag@?$_CVector@M@@QBEMXZ",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 32,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "??0ViewBoxDef@@QAE@XZ",
+              "status": "CONTENT_EQUIVALENT_AMBIGUOUS",
+              "rva": null,
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "___sti__common_draw_cpp____7DStream__6B_",
+              "status": "NOT_LINKED_UNCONFIRMED",
+              "rva": null,
+              "expected": null,
+              "size": 16,
+              "problems": [
+                "declared not_linked, but its relocation-masked pattern occurs in the image (16 hit(s); generic for tiny functions)"
+              ],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_InitFrame@@YAHPAUSceneDesc@@PAVTLVertex@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x1b00",
+              "size": 1984,
+              "problems": [
+                "1579 of 1672 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 2129,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 1984,
+                "relocations": 78,
+                "differing_bytes": 1579,
+                "first_difference": 5,
+                "exact_prefix": 5,
+                "effective_output_id": "f92b768cfaf16e739e6085cce9339ba81d8661fde4f820f0853466b1705e7072",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_InitFrustrum@@YAHPAUViewParams@@MMMMMMMMMMMPAV?$_CVector@M@@PAUDRotation_t@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x3d60",
+              "size": 288,
+              "problems": [
+                "2 of 260 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 288,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 288,
+                "relocations": 7,
+                "differing_bytes": 2,
+                "first_difference": 143,
+                "exact_prefix": 143,
+                "effective_output_id": "63236d589acf5ff88fb816c2493a1bd5339e487e593d636d30d005770cf00d11",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x2360",
+              "size": 4080,
+              "problems": [
+                "3755 of 3936 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 6653,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 4080,
+                "relocations": 36,
+                "differing_bytes": 3755,
+                "first_difference": 5,
+                "exact_prefix": 5,
+                "effective_output_id": "5c931c08b462fa037e70349700801fdaf0ddf9ee587bc3628e33cf3e3ff0f6bd",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?Mat_Identity@@YAXPAUDMatrix@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x19c70",
+              "expected": null,
+              "size": 64,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 64,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 64,
+                "effective_output_id": "3bf7b6a070dba8cd543bcce7dc0f88b6fe56aff64d62faac1dfd755e777ef559",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?MatMul@@YAXPAUDMatrix@@00@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x1450",
+              "expected": null,
+              "size": 608,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 608,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 608,
+                "effective_output_id": "60e9a1bd5f9db6a17c31c45e0b95a4f8aa749b4adceb85c6d8f21ca553d3dcea",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x16b0",
+              "expected": null,
+              "size": 160,
+              "problems": [],
+              "target_extent_bytes": 151,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 160,
+                "relocations": 3,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 160,
+                "effective_output_id": "2ca585f865c9b4c39d8b65577a69498bd6f5433904ab767ffdae5727fa842dd2",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_SetupSkyStuff@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x1750",
+              "expected": null,
+              "size": 224,
+              "problems": [],
+              "target_extent_bytes": 219,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 224,
+                "relocations": 11,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 224,
+                "effective_output_id": "3ff084fcff4739f1655922f836cb81f81f9a11d4bf66fd12db543cc716039c7a",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_IsPortalVisible@@YAHPAUUserPortal@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x1830",
+              "expected": null,
+              "size": 368,
+              "problems": [],
+              "target_extent_bytes": 364,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 368,
+                "relocations": 5,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 368,
+                "effective_output_id": "c67956ec329c0a613f0e074b54bf9e680e60c774de3f76bdb2c1c2291710359e",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x19a0",
+              "expected": null,
+              "size": 80,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 80,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 80,
+                "effective_output_id": "8bb095e8251a8cde2262efd77b5915515c1ee9cdeb8b5738ccc1f4ef07359fa4",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_ClearLitPolyList@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x19f0",
+              "expected": null,
+              "size": 96,
+              "problems": [],
+              "target_extent_bytes": 90,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 96,
+                "relocations": 7,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 96,
+                "effective_output_id": "2fa7e4e78a20ac1722231fb6ad46f9327361d8397f42f44f2190fa2ca90c612c",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_DrawCommonTerm@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x1a50",
+              "expected": null,
+              "size": 48,
+              "problems": [],
+              "target_extent_bytes": 41,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 48,
+                "relocations": 6,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 48,
+                "effective_output_id": "c34b99c9664d46532a1ef09623f800fbcbe81e69bdeb9ac81ab2fed88f141faa",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_InitLitPolyList@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x1af0",
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": 11,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 16,
+                "relocations": 1,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 16,
+                "effective_output_id": "d593ceee4da6868f19b38af2bcf3c6437fcfa68190aa10d688399430093af8c1",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_DrawCommonInit@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x1a80",
+              "expected": null,
+              "size": 112,
+              "problems": [],
+              "target_extent_bytes": 109,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 112,
+                "relocations": 6,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 112,
+                "effective_output_id": "1c30c4a8ad60771fe45d84300ef044f69afe9355ca8c7157c98d4599d8b65dba",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            }
+          ],
+          "strict_records": 10,
+          "strict_bytes": 1776,
+          "missing": [],
+          "conflicts": {}
+        }
+      }
+    },
+    {
+      "source": "recon/renderer/common/drawsprite.cpp",
+      "source_sha256": "1dd82a23b555d8cb6d0e6162a798466bd1b6294316f11ddd81b009cf7025f829",
+      "source_coverage": "all identified semantic bodies implemented; best effort",
+      "historical_tu_closure": "draw/callback/pass bodies implemented; original full-TU boundary and protected queue ownership remain provisional; SDK software clipper role/ABI is mapped",
+      "images": {
+        "d3d.ren": {
+          "functions": [
+            {
+              "func": "?r_ClipSprite@@YAHPAUSpriteViewParams@@PAUSpriteInstance@@PAPAVTLVertex@@PAKPAV3@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 1552,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?Mag@?$_CVector@M@@QBEMXZ",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 32,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SpriteBindTexture@@YAHPAUSpriteTexture@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 96,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SpriteColor@@YAKPAUSpriteInstance@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 560,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SpriteDrawFan@@YAXPAVTLVertex@@K@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 64,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x2e7f0",
+              "size": 5248,
+              "problems": [
+                "4936 of 5076 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 7565,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 5248,
+                "relocations": 43,
+                "differing_bytes": 4936,
+                "first_difference": 0,
+                "exact_prefix": 0,
+                "effective_output_id": "460770181912023b58b98a803b39a533051bfed792fcdf4ee28de9b5e4c3b680",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?d3d_DrawSprites@@YAXXZ",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x30630",
+              "size": 384,
+              "problems": [
+                "2 of 244 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 376,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 384,
+                "relocations": 35,
+                "differing_bytes": 2,
+                "first_difference": 44,
+                "exact_prefix": 44,
+                "effective_output_id": "9a7c4bfaa934853513dc4002352da447ec8c497eb7b7856919501f55a4db0886",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_DrawSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x307b8",
+              "size": 5648,
+              "problems": [
+                "5225 of 5404 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 9378,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 5648,
+                "relocations": 61,
+                "differing_bytes": 5225,
+                "first_difference": 0,
+                "exact_prefix": 0,
+                "effective_output_id": "78d2fa7ce3b2179c78d9af37d4562018dd1cf83248d8341daa00a81164b855a8",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?OURS_D3D_BiasProjectSpriteVertex@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x2e6d0",
+              "size": 240,
+              "problems": [
+                "140 of 160 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 220,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 240,
+                "relocations": 20,
+                "differing_bytes": 140,
+                "first_difference": 3,
+                "exact_prefix": 3,
+                "effective_output_id": "ca96c80cb27d7ec8e363ded3027ebe925974a34d40c498a9ebf334907ff9bb59",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x2e460",
+              "expected": null,
+              "size": 96,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 96,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 96,
+                "effective_output_id": "28b3bdf2b231a02426c257d77295504ee621469f86b8c6d0d596a6cd02451498",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0xfd80",
+              "expected": null,
+              "size": 96,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 96,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 96,
+                "effective_output_id": "a2302b020175494f9ba21ae4a729cf0bcf488fed9c4b09d180534c77be6e8815",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipExtra@TLVertex@@SAXPAV1@00M@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x246a0",
+              "expected": null,
+              "size": 272,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 272,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 272,
+                "effective_output_id": "5fc7ea556a64bf913153721d138c48177bbaefc80c9d02d0b8ea3e15e686b73c",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "??_HTLVertex@@QAEPAV0@H@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x50e0",
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 16,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 16,
+                "effective_output_id": "a530fb7d6da001ce8ee0c7e580ba686d0c10223b74fa84e409a077009b1d5842",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x2cbd0",
+              "expected": null,
+              "size": 192,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 192,
+                "relocations": 1,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 192,
+                "effective_output_id": "f463ea7197a4c88a75d3bbebb83d416de60f2ee1c306f61347c3160bda81f028",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_ProjectSpriteVerts@@YAXPAVTLVertex@@H@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x2e7b0",
+              "expected": null,
+              "size": 64,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 64,
+                "relocations": 2,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 64,
+                "effective_output_id": "3016502f8f1e4194340f9843d6b90e738faf7fb8b725f06011732d4f76c0f6b0",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            }
+          ],
+          "strict_records": 6,
+          "strict_bytes": 736,
+          "missing": [],
+          "conflicts": {}
+        },
+        "soft.ren": {
+          "functions": [
+            {
+              "func": "?Mag@?$_CVector@M@@QBEMXZ",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 32,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_ProjectSpriteVerts@@YAXPAVTLVertex@@H@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 64,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SoftClipPlane@@YAHAAPAVTLVertex@@AAKPAV1@H@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 1312,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SoftBindSprite@@YAHPAUSpriteTexture@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 80,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SoftDrawTriangle@@YAXPAVTLVertex@@00KE@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 2064,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SoftClipWorld@@YAHPAUSpriteInstance@@PAUSpriteViewParams@@PAPAVTLVertex@@PAKPAV3@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 1584,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SoftSpriteColor@@YAKPAUSpriteInstance@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 560,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x1de80",
+              "size": 1488,
+              "problems": [
+                "1394 of 1416 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 5819,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 1488,
+                "relocations": 18,
+                "differing_bytes": 1394,
+                "first_difference": 0,
+                "exact_prefix": 0,
+                "effective_output_id": "17d2ba03a73e43411e926a30b868bae79dabede8c99764f68e22ed185406b0c0",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_DrawSprite@@YAXPAUSpriteInstance@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x1f540",
+              "size": 1456,
+              "problems": [
+                "1266 of 1304 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 8961,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 1456,
+                "relocations": 38,
+                "differing_bytes": 1266,
+                "first_difference": 0,
+                "exact_prefix": 0,
+                "effective_output_id": "d21f3c9b5aeab851a74be2c9d2917bc42746faf1039ffeb549cdd3557cef1271",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x1ae20",
+              "expected": null,
+              "size": 192,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 192,
+                "relocations": 1,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 192,
+                "effective_output_id": "f463ea7197a4c88a75d3bbebb83d416de60f2ee1c306f61347c3160bda81f028",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?d3d_DrawSolidSprites@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x21900",
+              "expected": null,
+              "size": 144,
+              "problems": [],
+              "target_extent_bytes": 141,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 144,
+                "relocations": 14,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 144,
+                "effective_output_id": "4ca0a47645d1c58459c58c23abdfc6abedc69ef708bd4082406faaeec01c82d9",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?d3d_DrawTranslucentSprites@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x21990",
+              "expected": null,
+              "size": 144,
+              "problems": [],
+              "target_extent_bytes": 139,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 144,
+                "relocations": 14,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 144,
+                "effective_output_id": "b9fd17b59e9db9c0d98cdcaf65b078368b5bf4f875164fe09ebb3a276e25295c",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            }
+          ],
+          "strict_records": 3,
+          "strict_bytes": 480,
+          "missing": [],
+          "conflicts": {}
+        },
+        "d3d.ren@sdk24.2a": {
+          "functions": [
+            {
+              "func": "??G?$_CVector@M@@QBE?AV0@V0@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 48,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?Cross@?$_CVector@M@@QBE?AV1@V1@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 80,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?Norm@?$_CVector@M@@QAEXM@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 80,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?Mag@?$_CVector@M@@QBEMXZ",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 32,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 224,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_ProjectSpriteVerts@@YAXPAVTLVertex@@H@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 64,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SpriteBindTexture@@YAHPAUSpriteTexture@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 96,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SpriteColor@@YAKPAUSpriteInstance@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 576,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SpriteDrawFan@@YAXPAVTLVertex@@K@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 64,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?OURS_D3D_BiasProjectSpriteVertex@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 256,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x2a9d0",
+              "size": 3056,
+              "problems": [
+                "2804 of 2940 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 6535,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 3056,
+                "relocations": 29,
+                "differing_bytes": 2804,
+                "first_difference": 0,
+                "exact_prefix": 0,
+                "effective_output_id": "e17dab46aee12d2a33a1137e01763102d50cdfe7f3734cf08ac4ba63435ca5df",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?d3d_DrawSprites@@YAXXZ",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x2c420",
+              "size": 368,
+              "problems": [
+                "2 of 228 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 363,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 368,
+                "relocations": 35,
+                "differing_bytes": 2,
+                "first_difference": 44,
+                "exact_prefix": 44,
+                "effective_output_id": "829c205991caaaa398a08e11aa202812afe524e028279d743c311bfd90aa3e9f",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_DrawSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x2c598",
+              "size": 2592,
+              "problems": [
+                "2298 of 2344 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 5424,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 2592,
+                "relocations": 62,
+                "differing_bytes": 2298,
+                "first_difference": 0,
+                "exact_prefix": 0,
+                "effective_output_id": "4159f589f4c9133bedff2c01cac25205347dbfda47a395821ef550dd8f8d9740",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipExtra@TLVertex@@SAXPAV1@00M@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x224d0",
+              "expected": null,
+              "size": 272,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 272,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 272,
+                "effective_output_id": "da7935a722f3ecc895b44fe26d1f0e32c49b97ac26af43d595ae01ad290f8531",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            }
+          ],
+          "strict_records": 1,
+          "strict_bytes": 272,
+          "missing": [],
+          "conflicts": {}
+        },
+        "soft.ren@sdk24.2a": {
+          "functions": [
+            {
+              "func": "?Mag@?$_CVector@M@@QBEMXZ",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 32,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 224,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_ProjectSpriteVerts@@YAXPAVTLVertex@@H@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 64,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SoftClipFrustum@@YAHAAPAVTLVertex@@AAKPAV1@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 368,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SoftBindSprite@@YAHPAUSpriteTexture@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 80,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SoftDrawTriangle@@YAXPAVTLVertex@@00KE@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 2128,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SoftClipWorld@@YAHPAUSpriteInstance@@PAUSpriteViewParams@@PAPAVTLVertex@@PAKPAV3@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 1568,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_SoftSpriteColor@@YAKPAUSpriteInstance@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 576,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x1c1a0",
+              "size": 1376,
+              "problems": [
+                "1239 of 1316 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 5640,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 1376,
+                "relocations": 15,
+                "differing_bytes": 1239,
+                "first_difference": 0,
+                "exact_prefix": 0,
+                "effective_output_id": "5b1e193243fa1192d351b48bc6d8aeabf234a77a976d7977c37f9479c3df3c75",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?r_DrawSprite@@YAXPAUSpriteInstance@@@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x1d7b0",
+              "size": 1360,
+              "problems": [
+                "1150 of 1212 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 5343,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 1360,
+                "relocations": 37,
+                "differing_bytes": 1150,
+                "first_difference": 0,
+                "exact_prefix": 0,
+                "effective_output_id": "bd283f50441e5d2762c175883fae7282a0873282942b11b86a0ae9c4d1e8e1a2",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?d3d_DrawSolidSprites@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x1ed50",
+              "expected": null,
+              "size": 144,
+              "problems": [],
+              "target_extent_bytes": 141,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 144,
+                "relocations": 14,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 144,
+                "effective_output_id": "a3f124b23083e17ce3a2d9577f30bc0a2f08c19ea17f7c1a8190c4c17fa2268b",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?d3d_DrawTranslucentSprites@@YAXXZ",
+              "status": "EXACT_MATCH",
+              "rva": "0x1ede0",
+              "expected": null,
+              "size": 144,
+              "problems": [],
+              "target_extent_bytes": 139,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 144,
+                "relocations": 14,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 144,
+                "effective_output_id": "877dbcf8cf932a031a8c125ebfb405d99694a568402adefd025b3a31327d3eba",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            }
+          ],
+          "strict_records": 2,
+          "strict_bytes": 288,
+          "missing": [],
+          "conflicts": {}
+        }
+      }
+    },
+    {
+      "source": "recon/renderer/d3d/d3d_clip.cpp",
+      "source_sha256": "9636cc7e7b80680c7d5d15b0450362d9dad67a21cc6db70d881743d309e8d872",
+      "source_coverage": "all identified semantic bodies implemented; best effort",
+      "historical_tu_closure": "six ordinary plane bodies already complete; SDK software counterparts mapped, historical draw/clip TU boundary and allocator/header context unproven",
+      "images": {
+        "d3d.ren": {
+          "functions": [
+            {
+              "func": "?ClipNear@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x40a0",
+              "expected": null,
+              "size": 688,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 688,
+                "relocations": 5,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 688,
+                "effective_output_id": "b963ff0deb3963a51f8347dba400d324a58134565559534176835eed1c16c784",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipLeft@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x4350",
+              "expected": null,
+              "size": 704,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 704,
+                "relocations": 5,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 704,
+                "effective_output_id": "40d6527cb7435deebdc914ae475e39e1d28cac6f1534c6fe0a81a6aff37a7285",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipTop@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x4610",
+              "expected": null,
+              "size": 688,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 688,
+                "relocations": 3,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 688,
+                "effective_output_id": "22e01bb08437d0e900aff1b96602c2bac78dd6c2e1c5138995c1e399e64453c1",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipRight@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x48c0",
+              "expected": null,
+              "size": 688,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 688,
+                "relocations": 3,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 688,
+                "effective_output_id": "acb01642e511cef21960da25381b201953557f8d5eec1fed2d6d7444abad947f",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipBottom@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x4b70",
+              "expected": null,
+              "size": 704,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 704,
+                "relocations": 5,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 704,
+                "effective_output_id": "7880f624ba5c553876c12f5613cc42c240c4193801dd755e8bc8a7d3303ac74e",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipFar@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x4e30",
+              "expected": null,
+              "size": 688,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 688,
+                "relocations": 5,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 688,
+                "effective_output_id": "63588cc3947452efc6869365f24202396fd05e5fc5c3e58b8594efc2c40acffc",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ProjectVertexWithBias@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x50f0",
+              "expected": null,
+              "size": 224,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 224,
+                "relocations": 20,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 224,
+                "effective_output_id": "cc58b33ad37db752724bcae2455a49aad54c6f8bdc78f9371e77ac93a5ddb683",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?d3d_CopyNoExtra@@YIXPAVTLVertex@@0@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x5200",
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 16,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 16,
+                "effective_output_id": "acd8d118a8a3079f7bb68cf96fb0b5582d7d3dd5cbcfd8de24835ffcf9deec98",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?OURS_CopyUVFromPair@TLVertex@@QAEXPAM@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x51d0",
+              "expected": null,
+              "size": 32,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 32,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 32,
+                "effective_output_id": "b2e1de25e31c869a73cd6c20f6f924371910487a6f41e54f6bf475b64331394d",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?OURS_CopyUVFromVertex@TLVertex@@QAIXPAV1@PAX@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x51f0",
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 16,
+                "relocations": 0,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 16,
+                "effective_output_id": "629e4dc71ba673c71c7c715855d698210bd97410f07238cd573575fb0c1193a9",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            }
+          ],
+          "strict_records": 10,
+          "strict_bytes": 4448,
+          "missing": [],
+          "conflicts": {}
+        },
+        "d3d.ren@sdk24.2a": {
+          "functions": [
+            {
+              "func": "?ProjectVertexWithBias@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 256,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?d3d_CopyNoExtra@@YIXPAVTLVertex@@0@Z",
+              "status": "CONTENT_EQUIVALENT_AMBIGUOUS",
+              "rva": null,
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?OURS_CopyUVFromPair@TLVertex@@QAEXPAM@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 32,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?OURS_CopyUVFromVertex@TLVertex@@QAIXPAV1@PAX@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?ClipNear@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x97b0",
+              "expected": null,
+              "size": 720,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 720,
+                "relocations": 5,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 720,
+                "effective_output_id": "53fc79ec603f24a8f5fbc67846cb93753577025fea5132d8b0e76d7afe8ba179",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipLeft@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x9a80",
+              "expected": null,
+              "size": 720,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 720,
+                "relocations": 2,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 720,
+                "effective_output_id": "94018538e2ff56db713bad317bce92a105e7ceae844c574349d7355c7d53f695",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipTop@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0x9d50",
+              "expected": null,
+              "size": 704,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 704,
+                "relocations": 2,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 704,
+                "effective_output_id": "33948f2608ae1b703ca39626a7e883f4534df3103e2208d9e1114c6188610498",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipRight@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0xa010",
+              "expected": null,
+              "size": 704,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 704,
+                "relocations": 2,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 704,
+                "effective_output_id": "ab4a50e8365e6f98790d22a252eed8b2ae7e5d84d071d0cbbe2fe74ea4ef3ffe",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipBottom@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0xa2d0",
+              "expected": null,
+              "size": 720,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 720,
+                "relocations": 2,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 720,
+                "effective_output_id": "8791791df9c4278ee266a2ad538fbe8615ddcb3b1a920b8fa85d0f1befa7fc6a",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipFar@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "EXACT_MATCH",
+              "rva": "0xa5a0",
+              "expected": null,
+              "size": 720,
+              "problems": [],
+              "target_extent_bytes": null,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 720,
+                "relocations": 5,
+                "differing_bytes": 0,
+                "first_difference": null,
+                "exact_prefix": 720,
+                "effective_output_id": "655c23ec6fecd7a5e6e38d62e81a21b402c317b9c24c16b057f75da12669674f",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            }
+          ],
+          "strict_records": 6,
+          "strict_bytes": 4288,
+          "missing": [],
+          "conflicts": {}
+        },
+        "soft.ren@sdk24.2a": {
+          "functions": [
+            {
+              "func": "?ClipNear@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x63f0",
+              "size": 720,
+              "problems": [
+                "8 of 700 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 706,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 720,
+                "relocations": 5,
+                "differing_bytes": 8,
+                "first_difference": 440,
+                "exact_prefix": 440,
+                "effective_output_id": "53fc79ec603f24a8f5fbc67846cb93753577025fea5132d8b0e76d7afe8ba179",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipLeft@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x66c0",
+              "size": 720,
+              "problems": [
+                "8 of 712 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 708,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 720,
+                "relocations": 2,
+                "differing_bytes": 8,
+                "first_difference": 442,
+                "exact_prefix": 442,
+                "effective_output_id": "94018538e2ff56db713bad317bce92a105e7ceae844c574349d7355c7d53f695",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipTop@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x6990",
+              "size": 704,
+              "problems": [
+                "8 of 696 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 702,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 704,
+                "relocations": 2,
+                "differing_bytes": 8,
+                "first_difference": 436,
+                "exact_prefix": 436,
+                "effective_output_id": "33948f2608ae1b703ca39626a7e883f4534df3103e2208d9e1114c6188610498",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipRight@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x6c50",
+              "size": 704,
+              "problems": [
+                "8 of 696 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 702,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 704,
+                "relocations": 2,
+                "differing_bytes": 8,
+                "first_difference": 436,
+                "exact_prefix": 436,
+                "effective_output_id": "ab4a50e8365e6f98790d22a252eed8b2ae7e5d84d071d0cbbe2fe74ea4ef3ffe",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipBottom@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x6f10",
+              "size": 720,
+              "problems": [
+                "8 of 712 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 708,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 720,
+                "relocations": 2,
+                "differing_bytes": 8,
+                "first_difference": 442,
+                "exact_prefix": 442,
+                "effective_output_id": "8791791df9c4278ee266a2ad538fbe8615ddcb3b1a920b8fa85d0f1befa7fc6a",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ClipFar@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": "0x71e0",
+              "size": 720,
+              "problems": [
+                "8 of 700 unmasked bytes differ at expected rva"
+              ],
+              "target_extent_bytes": 706,
+              "diagnostic": {
+                "present": true,
+                "candidate_size": 720,
+                "relocations": 5,
+                "differing_bytes": 8,
+                "first_difference": 440,
+                "exact_prefix": 440,
+                "effective_output_id": "655c23ec6fecd7a5e6e38d62e81a21b402c317b9c24c16b057f75da12669674f",
+                "scope": "masked emitted-COFF comparison only; target tail excluded by renderer scratch diagnostic"
+              }
+            },
+            {
+              "func": "?ProjectVertexWithBias@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 256,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?d3d_CopyNoExtra@@YIXPAVTLVertex@@0@Z",
+              "status": "CONTENT_EQUIVALENT_AMBIGUOUS",
+              "rva": null,
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?OURS_CopyUVFromPair@TLVertex@@QAEXPAM@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 32,
+              "problems": [],
+              "target_extent_bytes": null
+            },
+            {
+              "func": "?OURS_CopyUVFromVertex@TLVertex@@QAIXPAV1@PAX@Z",
+              "status": "UNPROVEN",
+              "rva": null,
+              "expected": null,
+              "size": 16,
+              "problems": [],
+              "target_extent_bytes": null
+            }
+          ],
+          "strict_records": 0,
+          "strict_bytes": 0,
+          "missing": [],
+          "conflicts": {}
+        }
+      }
+    }
+  ],
+  "model_exploration": {
+    "integrated": false,
+    "source_complete": false,
+    "report": "recon/experiments/renderer-phase11-model-exploration.md"
+  },
+  "strict_regressions": [],
+  "protected_failures": [],
+  "ledger_check": {
+    "lost_or_changed_baseline_rows": [],
+    "added_records_by_image": {
+      "Client.exe": 55,
+      "Server.dll": 31,
+      "d3d.ren": 6,
+      "d3d.ren@sdk24.2a": 3,
+      "ima.dll": 0,
+      "soft.ren": 2,
+      "soft.ren@sdk24.2a": 2,
+      "softsnd.dll": 0
+    }
+  },
+  "resumed_phase11b": {
+    "base": "ded2bfd",
+    "baseline": {
+      "d3d.ren": {
+        "records": 183,
+        "bytes": 39264,
+        "distinct_locations": 176
+      },
+      "soft.ren": {
+        "records": 130,
+        "bytes": 15888,
+        "distinct_locations": 123
+      },
+      "d3d.ren@sdk24.2a": {
+        "records": 158,
+        "bytes": 35760,
+        "distinct_locations": 152
+      },
+      "soft.ren@sdk24.2a": {
+        "records": 112,
+        "bytes": 13712,
+        "distinct_locations": 106
+      }
+    },
+    "note": "increment01_result is accepted state; baseline numbers below use saved ded2bfd baseline"
+  }
+}

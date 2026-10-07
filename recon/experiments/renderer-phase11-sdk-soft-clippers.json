@@ -1,0 +1,85 @@
+{
+  "image": "soft.ren@sdk24.2a",
+  "method": "static PE disassembly only; no execution",
+  "status": "PROVISIONAL_SEMANTIC_IDENTIFICATION",
+  "call_order_in_sprite_callback_and_rotateable_helper": [
+    "Near",
+    "Left",
+    "Top",
+    "Right",
+    "Bottom",
+    "Far"
+  ],
+  "abi": {
+    "call": "cdecl, four stack arguments; each caller reserves 16 bytes and CALL supplies return address",
+    "arguments": [
+      "[ebp+8]: pointer to a distinct local dummy; helper does not dereference it",
+      "[ebp+0xc]: pointer to current vertex-pointer variable (T** equivalent)",
+      "[ebp+0x10]: pointer to vertex count (int*)",
+      "[ebp+0x14]: pointer to output vertex-pointer variable (T** equivalent)"
+    ],
+    "result": "returns 0 when zero input vertices are inside; returns 1 otherwise",
+    "state": "increments soft SDK global 0x10037888 once on entry; observed semantic role is clip-test counter"
+  },
+  "helpers": [
+    {
+      "role": "ClipNear candidate",
+      "rva": "0x63f0",
+      "size": 706,
+      "test": "vertex.z >= [0x10037474]",
+      "intersection": "z fixed to [0x10037474]; interpolate x and y",
+      "confidence": "high semantic identity; SDK symbol name not proven"
+    },
+    {
+      "role": "ClipLeft candidate",
+      "rva": "0x66c0",
+      "size": 708,
+      "test": "x > -z",
+      "intersection": "x fixed to -z; interpolate y and z",
+      "confidence": "high semantic identity; SDK symbol name not proven"
+    },
+    {
+      "role": "ClipTop candidate",
+      "rva": "0x6990",
+      "size": 702,
+      "test": "y < z",
+      "intersection": "y fixed to z; interpolate x and z",
+      "confidence": "high semantic identity; SDK symbol name not proven"
+    },
+    {
+      "role": "ClipRight candidate",
+      "rva": "0x6c50",
+      "size": 702,
+      "test": "x < z",
+      "intersection": "x fixed to z; interpolate y and z",
+      "confidence": "high semantic identity; SDK symbol name not proven"
+    },
+    {
+      "role": "ClipBottom candidate",
+      "rva": "0x6f10",
+      "size": 708,
+      "test": "y > -z",
+      "intersection": "y fixed to -z; interpolate x and z",
+      "confidence": "high semantic identity; SDK symbol name not proven"
+    },
+    {
+      "role": "ClipFar candidate",
+      "rva": "0x71e0",
+      "size": 706,
+      "test": "z <= [0x1003747c]",
+      "intersection": "z fixed to [0x1003747c]; interpolate x and y",
+      "confidence": "high semantic identity; SDK symbol name not proven"
+    }
+  ],
+  "vertex_evidence": {
+    "stride": "end pointer uses count << 5; scan and output pointer advance by 0x20",
+    "pass_through": "when an input edge endpoint is retained, all eight dwords at offsets 0x00..0x1c are copied",
+    "intersection": "xyz at +0x00/+0x04/+0x08; diffuse bytes at +0x10..+0x13; UV floats at +0x18/+0x1c",
+    "untouched_intersection_fields": "+0x0c and +0x14 are not assigned in the edge-intersection path",
+    "conclusion": "This matches the 0x20-byte TLVertex shape and ClipExtra operation in recon/renderer/include/renderer_jupiter/3d_ops.h: DVector, rhw, diffuse color, specular, tu/tv. The binary supplies no evidence requiring a software-only vertex type."
+  },
+  "source_assessment": {
+    "compatible_source": "The ordinary ClipNear/ClipLeft/ClipTop/ClipRight/ClipBottom/ClipFar wrappers and shared polyclip.h body in recon/renderer/d3d/d3d_clip.cpp express the same tests, pointer/count/output mutation, return behavior, and TLVertex::ClipExtra interpolation.",
+    "limits": "This is algorithm/layout compatibility, not a strict or byte-identity claim. Software module globals must bind to the software equivalents (semantic near/far locations observed at 0x10037474 and 0x1003747c; counter at 0x10037888), and TU/module placement must be assessed separately. SDK global names and any original software vertex typedef remain unproven."
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "phase": "11 sprite pass source closure",
+  "status": "PRIVATE_BEST_EFFORT_SOURCE; NOT_PROMOTED",
+  "source": "candidates/phase11_sprite_pass/drawsprite.cpp",
+  "method": "Read-only PE static disassembly through scripts/x86disc.py/Capstone. No shipping image executed. Candidate TU compiled with the pinned renderer build via build/renderer_phase11/probe.py; compared against accepted_01_status.json.",
+  "pass_targets": [
+    {
+      "image": "d3d.ren",
+      "rva": "0x30630",
+      "size_bytes": 376,
+      "name": "d3d_DrawSprites (provisional)",
+      "calls": [
+        {
+          "rva": "0x3069a",
+          "target": "0x307b8 r_DrawSprite role",
+          "abi": "EAX view params, EDX sprite"
+        },
+        {
+          "rva": "0x30742",
+          "target": "0x307b8 r_DrawSprite role",
+          "abi": "EAX view params, EDX sprite"
+        }
+      ],
+      "queues": [
+        "g_SpriteList",
+        "g_NoZSpriteList"
+      ]
+    },
+    {
+      "image": "d3d.ren@sdk24.2a",
+      "rva": "0x2c420",
+      "size_bytes": 363,
+      "name": "d3d_DrawSprites (provisional)",
+      "calls": [
+        {
+          "rva": "0x2c488",
+          "target": "0x2c598 sprite callback role",
+          "abi": "EAX view params, EDX sprite"
+        },
+        {
+          "rva": "0x2c525",
+          "target": "0x2c598 sprite callback role",
+          "abi": "EAX view params, EDX sprite"
+        }
+      ],
+      "queues": [
+        "g_SpriteList",
+        "g_NoZSpriteList"
+      ]
+    },
+    {
+      "image": "soft.ren",
+      "rva": "0x21900",
+      "size_bytes": 141,
+      "name": "d3d_DrawSolidSprites (provisional)",
+      "calls": [
+        {
+          "rva": "0x2194b",
+          "target": "0x1f540 sprite callback role",
+          "abi": "EAX sprite/object"
+        }
+      ],
+      "queues": [
+        "g_ChromaKeySpriteList"
+      ]
+    },
+    {
+      "image": "soft.ren",
+      "rva": "0x21990",
+      "size_bytes": 139,
+      "name": "d3d_DrawTranslucentSprites (provisional)",
+      "calls": [
+        {
+          "rva": "0x219d9",
+          "target": "0x1f540 sprite callback role",
+          "abi": "EAX sprite/object"
+        }
+      ],
+      "queues": [
+        "g_SpriteList"
+      ]
+    },
+    {
+      "image": "soft.ren@sdk24.2a",
+      "rva": "0x1ed50",
+      "size_bytes": 141,
+      "name": "d3d_DrawSolidSprites (provisional)",
+      "calls": [
+        {
+          "rva": "0x1ed9b",
+          "target": "0x1d7b0 sprite callback role",
+          "abi": "EAX sprite/object"
+        }
+      ],
+      "queues": [
+        "chroma-key list, data identity provisional"
+      ]
+    },
+    {
+      "image": "soft.ren@sdk24.2a",
+      "rva": "0x1ede0",
+      "size_bytes": 139,
+      "name": "d3d_DrawTranslucentSprites (provisional)",
+      "calls": [
+        {
+          "rva": "0x1ee29",
+          "target": "0x1d7b0 sprite callback role",
+          "abi": "EAX sprite/object"
+        }
+      ],
+      "queues": [
+        "sprite list, data identity provisional"
+      ]
+    }
+  ],
+  "other_abi_evidence": {
+    "sprite_callback": "D3D: two arguments (view and object); software: one argument (object), view loaded from g_ViewParams. Clip field global is uint32 g_ClipMask, not int g_ClipFlags.",
+    "ticks": "All pass targets read scene descriptor pointer +0x0c then add elapsed Counter ticks through that pointer. Struct field identity remains provisional; offset supported by static code and d3d_draw.cpp LMSceneDesc layout.",
+    "d3d_state": "D3D caller disables ZENABLE between normal and no-Z sprite list walks.",
+    "soft_state_residue": "Pass targets write a dword at 0x1005c1e8 to 1 before the chromakey queue and 0 before the regular queue. Candidate represents this as uninitialized uint32 g_OURS_SoftSpritePassMode; role and ownership remain provisional."
+  },
+  "candidate_deltas_by_image": {
+    "d3d.ren": {
+      "strict_functions": 183,
+      "strict_bytes": 39264,
+      "regressions_vs_probe_baseline": 0,
+      "binding_conflicts": 0,
+      "missing": [],
+      "baseline_strict_functions": 183,
+      "baseline_strict_bytes": 39264,
+      "strict_function_delta": 0,
+      "strict_byte_delta": 0,
+      "regressions_vs_accepted_01": 0
+    },
+    "soft.ren": {
+      "strict_functions": 132,
+      "strict_bytes": 16176,
+      "regressions_vs_probe_baseline": 0,
+      "binding_conflicts": 0,
+      "missing": [],
+      "baseline_strict_functions": 130,
+      "baseline_strict_bytes": 15888,
+      "strict_function_delta": 2,
+      "strict_byte_delta": 288,
+      "regressions_vs_accepted_01": 0
+    },
+    "d3d.ren@sdk24.2a": {
+      "strict_functions": 158,
+      "strict_bytes": 35760,
+      "regressions_vs_probe_baseline": 0,
+      "binding_conflicts": 0,
+      "missing": [],
+      "baseline_strict_functions": 158,
+      "baseline_strict_bytes": 35760,
+      "strict_function_delta": 0,
+      "strict_byte_delta": 0,
+      "regressions_vs_accepted_01": 0
+    },
+    "soft.ren@sdk24.2a": {
+      "strict_functions": 114,
+      "strict_bytes": 14000,
+      "regressions_vs_probe_baseline": 0,
+      "binding_conflicts": 0,
+      "missing": [],
+      "baseline_strict_functions": 112,
+      "baseline_strict_bytes": 13712,
+      "strict_function_delta": 2,
+      "strict_byte_delta": 288,
+      "regressions_vs_accepted_01": 0
+    }
+  },
+  "candidate_pass_first_differences": {
+    "d3d.ren:?d3d_DrawSprites@@YAXXZ": {
+      "candidate_size": 352,
+      "status": "UNPROVEN",
+      "expected_rva": "0x30630",
+      "first_difference": 35,
+      "exact_prefix": 35,
+      "different_unmasked_bytes": 23,
+      "deltaclass": {
+        "class": "STRUCTURALLY_RELATED",
+        "flags": [
+          "layout_or_constant_delta(4)",
+          "duplication",
+          "callee_mismatch(2)"
+        ]
+      },
+      "raw_equal": false
+    },
+    "d3d.ren@sdk24.2a:?d3d_DrawSprites@@YAXXZ": {
+      "candidate_size": 336,
+      "status": "UNPROVEN",
+      "expected_rva": "0x2c420",
+      "first_difference": 35,
+      "exact_prefix": 35,
+      "different_unmasked_bytes": 23,
+      "deltaclass": {
+        "class": "NEAR_LOCAL_DELTA",
+        "flags": [
+          "layout_or_constant_delta(4)",
+          "duplication"
+        ]
+      },
+      "raw_equal": false
+    },
+    "soft.ren:?d3d_DrawSolidSprites@@YAXXZ": {
+      "candidate_size": 144,
+      "status": "EXACT_MATCH",
+      "expected_rva": "0x21900",
+      "first_difference": null,
+      "exact_prefix": null,
+      "different_unmasked_bytes": null,
+      "deltaclass": null,
+      "raw_equal": true
+    },
+    "soft.ren:?d3d_DrawTranslucentSprites@@YAXXZ": {
+      "candidate_size": 144,
+      "status": "EXACT_MATCH",
+      "expected_rva": "0x21990",
+      "first_difference": null,
+      "exact_prefix": null,
+      "different_unmasked_bytes": null,
+      "deltaclass": null,
+      "raw_equal": true
+    },
+    "soft.ren@sdk24.2a:?d3d_DrawSolidSprites@@YAXXZ": {
+      "candidate_size": 144,
+      "status": "EXACT_MATCH",
+      "expected_rva": "0x1ed50",
+      "first_difference": null,
+      "exact_prefix": null,
+      "different_unmasked_bytes": null,
+      "deltaclass": null,
+      "raw_equal": true
+    },
+    "soft.ren@sdk24.2a:?d3d_DrawTranslucentSprites@@YAXXZ": {
+      "candidate_size": 144,
+      "status": "EXACT_MATCH",
+      "expected_rva": "0x1ede0",
+      "first_difference": null,
+      "exact_prefix": null,
+      "different_unmasked_bytes": null,
+      "deltaclass": null,
+      "raw_equal": true
+    }
+  },
+  "source_fixes_from_review": [
+    "Software callback ABI corrected to one SpriteInstance* argument.",
+    "g_ClipMask uses uint32 canonical type.",
+    "Software frustum ping-pong selects the output half opposite the current input; rotatable workspace uses 600 TLVertex slots to supply two 300-slot clipping halves.",
+    "Rasterizer consumes ProjectVertexToScreen output coordinates directly.",
+    "D3D pass returns early only when both sprite lists are empty; the two list passes use separate Counter scopes.",
+    "Each pass stores Counter elapsed ticks before loading the scene tick pointer, preserving the target side-effect order."
+  ],
+  "unresolved": [
+    "Sprite callback field layouts and texture/fog/light behavior retain prior provisional source comments.",
+    "Software mode-word role/name and any consumers are unresolved; candidate records observed stores in an OURS global without an explicit initializer.",
+    "D3D pass candidates remain UNPROVEN: B2 first byte difference +35, 23/220 unmasked bytes differ; SDK first difference +35, 23/204 differ.",
+    "The x86disc extents exclude trailing pad bytes; software candidate pass functions are EXACT_MATCH in the private probe but remain absent from the canonical manifest until coordinator integration.",
+    "No promotion submitted; source stays in private candidate directory."
+  ],
+  "hypothesis_families": [
+    {
+      "hypothesis": "The mapped pass functions are linked-list walkers over the corresponding sprite queues; each reads ObjectLink +0x0c, calls the callback, frees the link, then ties off the queue.",
+      "evidence": "Static call topology, link field accesses, callbacks, bank-free pattern, list base/head reads; pass sites and call sites recorded above.",
+      "falsifier": "A target walk using another list or object field, omitting callback/free/tie-off, or calling a different renderer would reject the source topology. No such contradiction observed."
+    },
+    {
+      "hypothesis": "D3D callback receives view params in EAX and sprite in EDX; software callback receives the sprite in EAX and obtains view state globally.",
+      "evidence": "Static call-site register setup in B2/SDK D3D and software pass targets.",
+      "falsified_prediction": "The prior two-argument software source declaration was false; it was changed to one SpriteInstance* argument with g_ViewParams."
+    },
+    {
+      "hypothesis": "The clip mask is the canonical uint32 global g_ClipMask.",
+      "evidence": "Frame source owns uint32 g_ClipMask at B2 D3D RVA 0x52554 and matching SDK reads; callback writes/read sites use the same 32-bit field.",
+      "falsified_prediction": "The earlier candidate extern int g_ClipFlags did not match canonical source/type and was removed."
+    },
+    {
+      "hypothesis": "The two software lists have distinct render mode state, set to 1 for the chromakey pass and 0 for the regular sprite pass.",
+      "evidence": "Observed writes to data address 0x1005c1e8 at pass entries.",
+      "falsifier": "The owning source global or consumer interpretation has not been identified; the candidate deliberately records but does not model it."
+    }
+  ],
+  "fresh_probe_vs_accepted_01": "zero regressions across all four images; software pass candidates are exact at their expected targets in this candidate build.",
+  "frozen_hashes": {
+    "drawsprite.cpp": "136342304158a9e3f9575d78f91d9dd1cf11bbdae341caea7e84e7b84c41a18d",
+    "report.json": "1b157619613b5cee9fe97aa13d8b00a80f6e4b856d5ae054c4eb49bf3895d5d6"
+  }
+}

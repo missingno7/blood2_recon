@@ -1,0 +1,1779 @@
+{
+  "phase": "11b",
+  "base": "ded2bfd",
+  "status": "four verified canonical increments; source bodies still UNPROVEN unless measuredstrict",
+  "before": {
+    "d3d.ren": {
+      "records": 183,
+      "bytes": 39264
+    },
+    "soft.ren": {
+      "records": 130,
+      "bytes": 15888
+    },
+    "d3d.ren@sdk24.2a": {
+      "records": 158,
+      "bytes": 35760
+    },
+    "soft.ren@sdk24.2a": {
+      "records": 112,
+      "bytes": 13712
+    }
+  },
+  "after": {
+    "d3d.ren": {
+      "records": 183,
+      "bytes": 39264
+    },
+    "soft.ren": {
+      "records": 132,
+      "bytes": 16176
+    },
+    "d3d.ren@sdk24.2a": {
+      "records": 158,
+      "bytes": 35760
+    },
+    "soft.ren@sdk24.2a": {
+      "records": 114,
+      "bytes": 14000
+    }
+  },
+  "regression": {
+    "strict_regressions": [],
+    "protected_failures": [],
+    "ledger_losses_all8": [],
+    "counts": {
+      "d3d.ren": {
+        "records": 183,
+        "bytes": 39264
+      },
+      "soft.ren": {
+        "records": 132,
+        "bytes": 16176
+      },
+      "d3d.ren@sdk24.2a": {
+        "records": 158,
+        "bytes": 35760
+      },
+      "soft.ren@sdk24.2a": {
+        "records": 114,
+        "bytes": 14000
+      }
+    }
+  },
+  "source_hashes": {
+    "recon/renderer/common/common_draw.cpp": "1d2ce22fd81045aec7faccb53f7433f5def97f46fa0ad9022201caa48a9a6bd4",
+    "recon/renderer/common/drawsprite.cpp": "1dd82a23b555d8cb6d0e6162a798466bd1b6294316f11ddd81b009cf7025f829",
+    "recon/renderer/d3d/d3d_clip.cpp": "9636cc7e7b80680c7d5d15b0450362d9dad67a21cc6db70d881743d309e8d872"
+  },
+  "per_function": [
+    {
+      "obj": "drawsprite.obj",
+      "func": "?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z",
+      "status": "UNPROVEN",
+      "size": 5248,
+      "expected": "0x2e7f0",
+      "rva": null,
+      "problems": [
+        "4936 of 5076 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 5248,
+        "differing_bytes": 4936,
+        "first_difference": 0,
+        "exact_prefix": 0
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?d3d_DrawSprites@@YAXXZ",
+      "status": "UNPROVEN",
+      "size": 384,
+      "expected": "0x30630",
+      "rva": null,
+      "problems": [
+        "2 of 244 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 384,
+        "differing_bytes": 2,
+        "first_difference": 44,
+        "exact_prefix": 44
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?r_DrawSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@@Z",
+      "status": "UNPROVEN",
+      "size": 5648,
+      "expected": "0x307b8",
+      "rva": null,
+      "problems": [
+        "5225 of 5404 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 5648,
+        "differing_bytes": 5225,
+        "first_difference": 0,
+        "exact_prefix": 0
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?OURS_D3D_BiasProjectSpriteVertex@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z",
+      "status": "UNPROVEN",
+      "size": 240,
+      "expected": "0x2e6d0",
+      "rva": null,
+      "problems": [
+        "140 of 160 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 240,
+        "differing_bytes": 140,
+        "first_difference": 3,
+        "exact_prefix": 3
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitFrame@@YAHPAUSceneDesc@@PAVTLVertex@@@Z",
+      "status": "UNPROVEN",
+      "size": 1840,
+      "expected": "0x135c0",
+      "rva": null,
+      "problems": [
+        "1433 of 1556 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 1840,
+        "differing_bytes": 1433,
+        "first_difference": 5,
+        "exact_prefix": 5
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitFrustrum@@YAHPAUViewParams@@MMMMMMMMMMMPAV?$_CVector@M@@PAUDRotation_t@@@Z",
+      "status": "UNPROVEN",
+      "size": 288,
+      "expected": "0x158b0",
+      "rva": null,
+      "problems": [
+        "2 of 244 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 288,
+        "differing_bytes": 2,
+        "first_difference": 138,
+        "exact_prefix": 138
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z",
+      "status": "UNPROVEN",
+      "size": 3840,
+      "expected": "0x13e00",
+      "rva": null,
+      "problems": [
+        "3467 of 3624 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 3840,
+        "differing_bytes": 3467,
+        "first_difference": 5,
+        "exact_prefix": 5
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipNear@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "EXACT_MATCH",
+      "size": 688,
+      "expected": null,
+      "rva": "0x40a0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 688,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 688
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipLeft@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "EXACT_MATCH",
+      "size": 704,
+      "expected": null,
+      "rva": "0x4350",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 704,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 704
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipTop@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "EXACT_MATCH",
+      "size": 688,
+      "expected": null,
+      "rva": "0x4610",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 688,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 688
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipRight@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "EXACT_MATCH",
+      "size": 688,
+      "expected": null,
+      "rva": "0x48c0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 688,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 688
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipBottom@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "EXACT_MATCH",
+      "size": 704,
+      "expected": null,
+      "rva": "0x4b70",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 704,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 704
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipFar@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "EXACT_MATCH",
+      "size": 688,
+      "expected": null,
+      "rva": "0x4e30",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 688,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 688
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ProjectVertexWithBias@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z",
+      "status": "EXACT_MATCH",
+      "size": 224,
+      "expected": null,
+      "rva": "0x50f0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 224,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 224
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?d3d_CopyNoExtra@@YIXPAVTLVertex@@0@Z",
+      "status": "EXACT_MATCH",
+      "size": 16,
+      "expected": null,
+      "rva": "0x5200",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 16,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 16
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?OURS_CopyUVFromPair@TLVertex@@QAEXPAM@Z",
+      "status": "EXACT_MATCH",
+      "size": 32,
+      "expected": null,
+      "rva": "0x51d0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 32,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 32
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?OURS_CopyUVFromVertex@TLVertex@@QAIXPAV1@PAX@Z",
+      "status": "EXACT_MATCH",
+      "size": 16,
+      "expected": null,
+      "rva": "0x51f0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 16,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 16
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+      "status": "EXACT_MATCH",
+      "size": 96,
+      "expected": null,
+      "rva": "0x2e460",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 96,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 96
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+      "status": "EXACT_MATCH",
+      "size": 96,
+      "expected": null,
+      "rva": "0xfd80",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 96,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 96
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?ClipExtra@TLVertex@@SAXPAV1@00M@Z",
+      "status": "EXACT_MATCH",
+      "size": 272,
+      "expected": null,
+      "rva": "0x246a0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 272,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 272
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "??_HTLVertex@@QAEPAV0@H@Z",
+      "status": "EXACT_MATCH",
+      "size": 16,
+      "expected": null,
+      "rva": "0x50e0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 16,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 16
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 192,
+      "expected": null,
+      "rva": "0x2cbd0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 192,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 192
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?r_ProjectSpriteVerts@@YAXPAVTLVertex@@H@Z",
+      "status": "EXACT_MATCH",
+      "size": 64,
+      "expected": null,
+      "rva": "0x2e7b0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 64,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 64
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?Mat_Identity@@YAXPAUDMatrix@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 64,
+      "expected": null,
+      "rva": "0x2a180",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 64,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 64
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?MatMul@@YAXPAUDMatrix@@00@Z",
+      "status": "EXACT_MATCH",
+      "size": 544,
+      "expected": null,
+      "rva": "0xfb60",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 544,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 544
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "??0ViewBoxDef@@QAE@XZ",
+      "status": "EXACT_MATCH",
+      "size": 16,
+      "expected": null,
+      "rva": "0xc380",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 16,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 16
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z",
+      "status": "EXACT_MATCH",
+      "size": 160,
+      "expected": null,
+      "rva": "0x131a0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 160,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 160
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_SetupSkyStuff@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 208,
+      "expected": null,
+      "rva": "0x13240",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 208,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 208
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_IsPortalVisible@@YAHPAUUserPortal@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 352,
+      "expected": null,
+      "rva": "0x13310",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 352,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 352
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 80,
+      "expected": null,
+      "rva": "0x13470",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 80,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 80
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_ClearLitPolyList@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 96,
+      "expected": null,
+      "rva": "0x134c0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 96,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 96
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_DrawCommonTerm@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 48,
+      "expected": null,
+      "rva": "0x13520",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 48,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 48
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "___sti__common_draw_cpp_a50f668c",
+      "status": "EXACT_MATCH",
+      "size": 16,
+      "expected": null,
+      "rva": "0x13550",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 16,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 16
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitLitPolyList@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 16,
+      "expected": null,
+      "rva": "0x135b0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 16,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 16
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_DrawCommonInit@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 80,
+      "expected": null,
+      "rva": "0x13560",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 80,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 80
+      },
+      "image": "d3d.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z",
+      "status": "UNPROVEN",
+      "size": 1488,
+      "expected": "0x1de80",
+      "rva": null,
+      "problems": [
+        "1394 of 1416 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 1488,
+        "differing_bytes": 1394,
+        "first_difference": 0,
+        "exact_prefix": 0
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?r_DrawSprite@@YAXPAUSpriteInstance@@@Z",
+      "status": "UNPROVEN",
+      "size": 1456,
+      "expected": "0x1f540",
+      "rva": null,
+      "problems": [
+        "1266 of 1304 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 1456,
+        "differing_bytes": 1266,
+        "first_difference": 0,
+        "exact_prefix": 0
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitFrame@@YAHPAUSceneDesc@@PAVTLVertex@@@Z",
+      "status": "UNPROVEN",
+      "size": 2176,
+      "expected": "0x1a40",
+      "rva": null,
+      "problems": [
+        "1765 of 1864 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 2176,
+        "differing_bytes": 1765,
+        "first_difference": 5,
+        "exact_prefix": 5
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitFrustrum@@YAHPAUViewParams@@MMMMMMMMMMMPAV?$_CVector@M@@PAUDRotation_t@@@Z",
+      "status": "UNPROVEN",
+      "size": 288,
+      "expected": "0x3dc0",
+      "rva": null,
+      "problems": [
+        "2 of 260 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 288,
+        "differing_bytes": 2,
+        "first_difference": 139,
+        "exact_prefix": 139
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z",
+      "status": "UNPROVEN",
+      "size": 4176,
+      "expected": "0x2340",
+      "rva": null,
+      "problems": [
+        "3777 of 3984 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 4176,
+        "differing_bytes": 3777,
+        "first_difference": 5,
+        "exact_prefix": 5
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 192,
+      "expected": null,
+      "rva": "0x1ae20",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 192,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 192
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?d3d_DrawSolidSprites@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 144,
+      "expected": null,
+      "rva": "0x21900",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 144,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 144
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?d3d_DrawTranslucentSprites@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 144,
+      "expected": null,
+      "rva": "0x21990",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 144,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 144
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?Mat_Identity@@YAXPAUDMatrix@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 64,
+      "expected": null,
+      "rva": "0x1ac30",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 64,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 64
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?MatMul@@YAXPAUDMatrix@@00@Z",
+      "status": "EXACT_MATCH",
+      "size": 544,
+      "expected": null,
+      "rva": "0x13d0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 544,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 544
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "??0ViewBoxDef@@QAE@XZ",
+      "status": "EXACT_MATCH",
+      "size": 16,
+      "expected": null,
+      "rva": "0x8080",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 16,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 16
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z",
+      "status": "EXACT_MATCH",
+      "size": 160,
+      "expected": null,
+      "rva": "0x15f0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 160,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 160
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_SetupSkyStuff@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 208,
+      "expected": null,
+      "rva": "0x1690",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 208,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 208
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_IsPortalVisible@@YAHPAUUserPortal@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 368,
+      "expected": null,
+      "rva": "0x1760",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 368,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 368
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 80,
+      "expected": null,
+      "rva": "0x18d0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 80,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 80
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_ClearLitPolyList@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 112,
+      "expected": null,
+      "rva": "0x1920",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 112,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 112
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_DrawCommonTerm@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 48,
+      "expected": null,
+      "rva": "0x1990",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 48,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 48
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitLitPolyList@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 16,
+      "expected": null,
+      "rva": "0x1a30",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 16,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 16
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_DrawCommonInit@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 112,
+      "expected": null,
+      "rva": "0x19c0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 112,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 112
+      },
+      "image": "soft.ren"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z",
+      "status": "UNPROVEN",
+      "size": 3056,
+      "expected": "0x2a9d0",
+      "rva": null,
+      "problems": [
+        "2804 of 2940 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 3056,
+        "differing_bytes": 2804,
+        "first_difference": 0,
+        "exact_prefix": 0
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?d3d_DrawSprites@@YAXXZ",
+      "status": "UNPROVEN",
+      "size": 368,
+      "expected": "0x2c420",
+      "rva": null,
+      "problems": [
+        "2 of 228 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 368,
+        "differing_bytes": 2,
+        "first_difference": 44,
+        "exact_prefix": 44
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?r_DrawSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@@Z",
+      "status": "UNPROVEN",
+      "size": 2592,
+      "expected": "0x2c598",
+      "rva": null,
+      "problems": [
+        "2298 of 2344 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 2592,
+        "differing_bytes": 2298,
+        "first_difference": 0,
+        "exact_prefix": 0
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitFrame@@YAHPAUSceneDesc@@PAVTLVertex@@@Z",
+      "status": "UNPROVEN",
+      "size": 1872,
+      "expected": "0x14b00",
+      "rva": null,
+      "problems": [
+        "1489 of 1588 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 1872,
+        "differing_bytes": 1489,
+        "first_difference": 5,
+        "exact_prefix": 5
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitFrustrum@@YAHPAUViewParams@@MMMMMMMMMMMPAV?$_CVector@M@@PAUDRotation_t@@@Z",
+      "status": "UNPROVEN",
+      "size": 304,
+      "expected": "0x16dd0",
+      "rva": null,
+      "problems": [
+        "14 of 260 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 304,
+        "differing_bytes": 14,
+        "first_difference": 78,
+        "exact_prefix": 78
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z",
+      "status": "UNPROVEN",
+      "size": 3888,
+      "expected": "0x15390",
+      "rva": null,
+      "problems": [
+        "3539 of 3720 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 3888,
+        "differing_bytes": 3539,
+        "first_difference": 5,
+        "exact_prefix": 5
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipNear@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "EXACT_MATCH",
+      "size": 720,
+      "expected": null,
+      "rva": "0x97b0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 720,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 720
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipLeft@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "EXACT_MATCH",
+      "size": 720,
+      "expected": null,
+      "rva": "0x9a80",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 720,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 720
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipTop@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "EXACT_MATCH",
+      "size": 704,
+      "expected": null,
+      "rva": "0x9d50",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 704,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 704
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipRight@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "EXACT_MATCH",
+      "size": 704,
+      "expected": null,
+      "rva": "0xa010",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 704,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 704
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipBottom@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "EXACT_MATCH",
+      "size": 720,
+      "expected": null,
+      "rva": "0xa2d0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 720,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 720
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipFar@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "EXACT_MATCH",
+      "size": 720,
+      "expected": null,
+      "rva": "0xa5a0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 720,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 720
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?ClipExtra@TLVertex@@SAXPAV1@00M@Z",
+      "status": "EXACT_MATCH",
+      "size": 272,
+      "expected": null,
+      "rva": "0x224d0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 272,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 272
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?Mat_Identity@@YAXPAUDMatrix@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 64,
+      "expected": null,
+      "rva": "0x281d0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 64,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 64
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?MatMul@@YAXPAUDMatrix@@00@Z",
+      "status": "EXACT_MATCH",
+      "size": 608,
+      "expected": null,
+      "rva": "0xfae0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 608,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 608
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "??0ViewBoxDef@@QAE@XZ",
+      "status": "EXACT_MATCH",
+      "size": 16,
+      "expected": null,
+      "rva": "0xddd0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 16,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 16
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z",
+      "status": "EXACT_MATCH",
+      "size": 160,
+      "expected": null,
+      "rva": "0x146d0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 160,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 160
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_SetupSkyStuff@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 224,
+      "expected": null,
+      "rva": "0x14770",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 224,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 224
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_IsPortalVisible@@YAHPAUUserPortal@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 352,
+      "expected": null,
+      "rva": "0x14850",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 352,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 352
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 80,
+      "expected": null,
+      "rva": "0x149b0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 80,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 80
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_ClearLitPolyList@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 96,
+      "expected": null,
+      "rva": "0x14a00",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 96,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 96
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_DrawCommonTerm@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 48,
+      "expected": null,
+      "rva": "0x14a60",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 48,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 48
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "___sti__common_draw_cpp____7DStream__6B_",
+      "status": "EXACT_MATCH",
+      "size": 16,
+      "expected": null,
+      "rva": "0x14a90",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 16,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 16
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitLitPolyList@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 16,
+      "expected": null,
+      "rva": "0x14af0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 16,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 16
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_DrawCommonInit@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 80,
+      "expected": null,
+      "rva": "0x14aa0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 80,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 80
+      },
+      "image": "d3d.ren@sdk24.2a"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipNear@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "UNPROVEN",
+      "size": 720,
+      "expected": "0x63f0",
+      "rva": null,
+      "problems": [
+        "8 of 700 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 720,
+        "differing_bytes": 8,
+        "first_difference": 440,
+        "exact_prefix": 440
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipLeft@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "UNPROVEN",
+      "size": 720,
+      "expected": "0x66c0",
+      "rva": null,
+      "problems": [
+        "8 of 712 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 720,
+        "differing_bytes": 8,
+        "first_difference": 442,
+        "exact_prefix": 442
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipTop@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "UNPROVEN",
+      "size": 704,
+      "expected": "0x6990",
+      "rva": null,
+      "problems": [
+        "8 of 696 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 704,
+        "differing_bytes": 8,
+        "first_difference": 436,
+        "exact_prefix": 436
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipRight@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "UNPROVEN",
+      "size": 704,
+      "expected": "0x6c50",
+      "rva": null,
+      "problems": [
+        "8 of 696 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 704,
+        "differing_bytes": 8,
+        "first_difference": 436,
+        "exact_prefix": 436
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipBottom@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "UNPROVEN",
+      "size": 720,
+      "expected": "0x6f10",
+      "rva": null,
+      "problems": [
+        "8 of 712 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 720,
+        "differing_bytes": 8,
+        "first_difference": 442,
+        "exact_prefix": 442
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "d3d_clip.obj",
+      "func": "?ClipFar@@YAHPAVTLVertex@@AAPAV1@AAH1@Z",
+      "status": "UNPROVEN",
+      "size": 720,
+      "expected": "0x71e0",
+      "rva": null,
+      "problems": [
+        "8 of 700 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 720,
+        "differing_bytes": 8,
+        "first_difference": 440,
+        "exact_prefix": 440
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?r_DrawRotatableSprite@@YAXPAUSpriteViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z",
+      "status": "UNPROVEN",
+      "size": 1376,
+      "expected": "0x1c1a0",
+      "rva": null,
+      "problems": [
+        "1239 of 1316 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 1376,
+        "differing_bytes": 1239,
+        "first_difference": 0,
+        "exact_prefix": 0
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?r_DrawSprite@@YAXPAUSpriteInstance@@@Z",
+      "status": "UNPROVEN",
+      "size": 1360,
+      "expected": "0x1d7b0",
+      "rva": null,
+      "problems": [
+        "1150 of 1212 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 1360,
+        "differing_bytes": 1150,
+        "first_difference": 0,
+        "exact_prefix": 0
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitFrame@@YAHPAUSceneDesc@@PAVTLVertex@@@Z",
+      "status": "UNPROVEN",
+      "size": 1984,
+      "expected": "0x1b00",
+      "rva": null,
+      "problems": [
+        "1579 of 1672 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 1984,
+        "differing_bytes": 1579,
+        "first_difference": 5,
+        "exact_prefix": 5
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitFrustrum@@YAHPAUViewParams@@MMMMMMMMMMMPAV?$_CVector@M@@PAUDRotation_t@@@Z",
+      "status": "UNPROVEN",
+      "size": 288,
+      "expected": "0x3d60",
+      "rva": null,
+      "problems": [
+        "2 of 260 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 288,
+        "differing_bytes": 2,
+        "first_difference": 143,
+        "exact_prefix": 143
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z",
+      "status": "UNPROVEN",
+      "size": 4080,
+      "expected": "0x2360",
+      "rva": null,
+      "problems": [
+        "3755 of 3936 unmasked bytes differ at expected rva"
+      ],
+      "diagnostic": {
+        "candidate_size": 4080,
+        "differing_bytes": 3755,
+        "first_difference": 5,
+        "exact_prefix": 5
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?d3d_DrawSolidSprites@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 144,
+      "expected": null,
+      "rva": "0x1ed50",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 144,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 144
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "drawsprite.obj",
+      "func": "?d3d_DrawTranslucentSprites@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 144,
+      "expected": null,
+      "rva": "0x1ede0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 144,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 144
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?Mat_Identity@@YAXPAUDMatrix@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 64,
+      "expected": null,
+      "rva": "0x19c70",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 64,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 64
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?MatMul@@YAXPAUDMatrix@@00@Z",
+      "status": "EXACT_MATCH",
+      "size": 608,
+      "expected": null,
+      "rva": "0x1450",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 608,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 608
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z",
+      "status": "EXACT_MATCH",
+      "size": 160,
+      "expected": null,
+      "rva": "0x16b0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 160,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 160
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_SetupSkyStuff@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 224,
+      "expected": null,
+      "rva": "0x1750",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 224,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 224
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_IsPortalVisible@@YAHPAUUserPortal@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 368,
+      "expected": null,
+      "rva": "0x1830",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 368,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 368
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+      "status": "EXACT_MATCH",
+      "size": 80,
+      "expected": null,
+      "rva": "0x19a0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 80,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 80
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_ClearLitPolyList@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 96,
+      "expected": null,
+      "rva": "0x19f0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 96,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 96
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_DrawCommonTerm@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 48,
+      "expected": null,
+      "rva": "0x1a50",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 48,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 48
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_InitLitPolyList@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 16,
+      "expected": null,
+      "rva": "0x1af0",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 16,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 16
+      },
+      "image": "soft.ren@sdk24.2a"
+    },
+    {
+      "obj": "common_draw.obj",
+      "func": "?r_DrawCommonInit@@YAXXZ",
+      "status": "EXACT_MATCH",
+      "size": 112,
+      "expected": null,
+      "rva": "0x1a80",
+      "problems": [],
+      "diagnostic": {
+        "candidate_size": 112,
+        "differing_bytes": 0,
+        "first_difference": null,
+        "exact_prefix": 112
+      },
+      "image": "soft.ren@sdk24.2a"
+    }
+  ],
+  "increment_status": {
+    "01": "full sprite list callers and SDK software clip reuse; 4software exactgains576B total",
+    "02": "inline frame sampler/packedcolor and separately resetmain+models; neutralstrict",
+    "03": "releasedmatrixoperations expanded in frustum; neutralstrict, all8 verifyonly passed before combined full4",
+    "04": "HPOLY node lookup and bias-projection helper; neutralstrict"
+  },
+  "closure_limits": [
+    "common_draw measured11semanticfunctions complete, exactheader/TU organizationunproven",
+    "sprite identifiedfamily passes/projection/rotatable/callback/bias bodies complete; originalfullboundary and queue ownership stillprovisional",
+    "sixSDKsoftwareclippers algorithm/layoutmatched,8floatstackslotdiffs each",
+    "modelsourceincomplete and private; flat/world TU sourceorganization stillunresolved"
+  ],
+  "diagnostic_limits": "masked emitted COFF comparisons omit target tails; source public callback stubs may precede register-entry role RVAs; no diagnostic upgrades a strictclaim",
+  "final_repeat": {
+    "renderer_exact_per_function_differences": [],
+    "full_renderer_build": "exit0; final_full.log",
+    "all_suite_cli": "notcompleted: ignored engine/drivers status datasets absent in this worktree; no fabricated datasets; renderer uses unchanged ledgercheck.compare and all8ledger tuple preservation"
+  }
+}
