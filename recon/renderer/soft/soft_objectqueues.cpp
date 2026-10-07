@@ -29,7 +29,7 @@ struct ObjectLink
 };
 
 extern StructBank	g_ObjectBank;			// 0x1003b978 (common_init)
-extern StructBank	g_WorldModelBank;		// 0x1003b914 (ours: 12-byte links, set up with the draw pools)
+extern StructBank	g_DLinkBank;			// 0x1003b914 (Linux soft.ren name: 12-byte DLinks; common_draw.cpp)
 extern int			g_CV_DrawSprites;		// 0x1003714c "DrawSprites"
 extern int			g_CV_DrawPolyGrids;		// 0x10037150 "DrawPolyGrids"
 extern int			g_CV_DrawModels;		// 0x10037170 "DrawModels"
@@ -109,7 +109,7 @@ void d3d_ProcessWorldModel(LTObject *pObject)
 {
 	DLink *pLink;
 
-	pLink = (DLink*)sb_Allocate(&g_WorldModelBank);
+	pLink = (DLink*)sb_Allocate(&g_DLinkBank);
 	if(!pLink)
 		return;
 

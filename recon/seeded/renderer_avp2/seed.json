@@ -3,15 +3,20 @@
  "base_repo": "assets/external/gh_avp2_recon",
  "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
  "files": {
+  "common_draw.cpp": {
+   "base": "src/d3dren/sys/d3d/common_draw.cpp",
+   "base_sha256": "6eb94774dce0e6d8d1a980dbb03ea5a9521e8f1b1a923d3e7eb92d0e6977cfb2",
+   "sha256": "1fe7f47866a684906fff7956e53c63283ea6e77dbd948e0deb8e38decb023e4e"
+  },
   "common_init.cpp": {
    "base": "src/d3dren/sys/d3d/common_init.cpp",
    "base_sha256": "af00f7a8550c2b911c497d6c340d5ae41012e8d5b0c7a0abb0655305103b8d52",
-   "sha256": "7d79d2ac1f22da9314017cd8c1e70542c6786e55f0e0ced40f31ac63cf42fbe6"
+   "sha256": "8c72ddc35a5d08ede8264bce973778bf5c4a1bf4f2b58aa4540297ba3a94f210"
   },
   "d3d_draw.cpp": {
    "base": "src/d3dren/sys/d3d/d3d_draw.cpp",
    "base_sha256": "981383c266d4cf2f429ce41d77075fc8d350c653718940324fb6accd3b866eaf",
-   "sha256": "463b0d745b299c6df09586c68f4a937f9ea7134fe4fb71bf2d559ef2267f27bb"
+   "sha256": "dd74b62f213597ccc470374f4e4a85e418dbbbef2d874b8aaea229c4973de5aa"
   },
   "d3d_init.cpp": {
    "base": "src/d3dren/sys/d3d/d3d_init.cpp",

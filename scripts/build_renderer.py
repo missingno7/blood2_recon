@@ -14,9 +14,11 @@ Reads recon/renderer/manifest.json:
   include_dirs       repository-relative include directories
   translation_units  source (path under the repository, or a file of a seeded unit with "seeded": UNIT),
                      modules, functions {module: {name: rva}} (name = the plain function name or the decorated
-                     symbol), cflags {module: flags} (per-TU override), defines {module: [...]}, not_linked {module: [...]},
+                     symbol, or 're:REGEX' for the one object symbol matching it -- compiler-generated names
+                     with a hash such as Intel's static initialiser / atexit destructor stubs), cflags {module: flags} (per-TU override), defines {module: [...]}, not_linked {module: [...]},
                      object (object file name when one source is compiled more than once, e.g. with different
                      defines), include_dirs (TU-only include directories, searched after the manifest's),
+                     seeded_includes ([UNIT]: a seeded unit of headers, materialized and searched first),
                      toolchain {module: env script} + compiler {module: exe} (a first-party library object built by
                      another compiler, e.g. StdLith's struct_bank.cpp by Visual C++ 5.0; default: the module's)
 Strict verification is scripts/engverify.py verify() + check_vtables(), unchanged (the same rules as the engine:
@@ -130,6 +132,8 @@ def compile_module(mod, cfg, man, out, tus, flags_override=None, verbose=False, 
             tu_incs = list(incs)
         for d in tu.get('include_dirs', []):
             tu_incs += ['/I', os.path.join(ROOT, d)]
+        for u in tu.get('seeded_includes', []):
+            tu_incs = ['/I', unit_dir(u)] + tu_incs
         flags = flags_override or tu.get('cflags', {}).get(mod, cfg['cflags'])
         defs = []
         for d in cfg.get('defines', []) + tu.get('defines', {}).get(mod, []):
@@ -159,6 +163,13 @@ def expectations(mod, done):
         def resolve(name):
             if name in syms:
                 return name
+            if name.startswith('re:'):
+                # compiler-generated names that carry a per-path / per-compile hash (Intel C/C++ static
+                # initialiser '___sti__<file>_<hash>' and its atexit destructor stub '__<hex>'): the unique
+                # symbol of the object matching the regular expression (name lookup only)
+                import re
+                hits = [s for s in syms if re.match(name[3:], s)]
+                return hits[0] if len(hits) == 1 else None
             hits = [s for s in syms if D.name_key(s) == D.name_key(name)]
             return hits[0] if len(hits) == 1 else None
         for name, rva in tu.get('functions', {}).get(mod, {}).items():

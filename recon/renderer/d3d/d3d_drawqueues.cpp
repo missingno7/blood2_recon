@@ -67,20 +67,3 @@ void d3d_DrawTranslucentModels()
 
 	dl_TieOff(&g_TranslucentModelList);
 }
-
-void d3d_DrawParticleSystems()
-{
-	DLink *pCur, *pNext;
-	ObjectLink *pLink;
-
-	if(g_ParticleSystemList.m_pNext != &g_ParticleSystemList)
-	{
-		for(pCur=g_ParticleSystemList.m_pNext; pCur != &g_ParticleSystemList; pCur=pNext)
-		{
-			pLink = (ObjectLink*)pCur->m_pData;
-			pNext = pCur->m_pNext;
-			d3d_DrawParticleSystem(pLink->m_pObject);
-			sb_Free(&g_ObjectBank, pLink);
-		}
-	}
-}

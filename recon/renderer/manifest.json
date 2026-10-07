@@ -127,16 +127,9 @@
   {
    "source": "recon/renderer/common/setupmodel.cpp",
    "modules": [
-    "d3d.ren",
     "soft.ren"
    ],
-   "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O2 -Qip"
-   },
    "functions": {
-    "d3d.ren": {
-     "d3d_GetSphereClipFlags": "0x2a1c0"
-    },
     "soft.ren": {
      "d3d_GetSphereClipFlags": "0x1ac70"
     }
@@ -492,13 +485,39 @@
     "d3d.ren": {
      "d3d_Clear": "0x19650",
      "d3d_ConvertMatrix": "0x197d0",
-     "d3d_SetD3DTransformStates": "0x198a0"
+     "d3d_SetD3DTransformStates": "0x198a0",
+     "r_SetPolyFunctions": "0x19110",
+     "r_DisableTexture": "0x19210",
+     "r_DrawLightAddPoly": "0x192b0",
+     "r_StartDrawWorld": "0x196e0",
+     "r_EndDrawWorld": "0x19760",
+     "d3d_RenderScene": "0x19970",
+     "d3d_TermPolyDrawPools": "0x1a350",
+     "re:^___sti__d3d_draw_cpp_": "0x1a3a0",
+     "d3d_InitPolyDrawPools": "0x1a3c0"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_Clear": "0x18f70",
      "d3d_ConvertMatrix": "0x190f0",
-     "d3d_SetD3DTransformStates": "0x191c0"
+     "d3d_SetD3DTransformStates": "0x191c0",
+     "r_SetPolyFunctions": "0x18a20",
+     "r_DrawLightAddPoly": "0x18bb0",
+     "r_StartDrawWorld": "0x19000",
+     "r_EndDrawWorld": "0x19080",
+     "d3d_RenderScene": "0x19290",
+     "d3d_TermPolyDrawPools": "0x19c00",
+     "re:^___sti__d3d_draw_cpp_": "0x19c50",
+     "d3d_InitPolyDrawPools": "0x19c70"
     }
+   },
+   "include_dirs": [
+    "assets/blood2src/Misc",
+    "recon/engine/DE/win"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
    }
   },
   {
@@ -645,13 +664,11 @@
    "functions": {
     "d3d.ren": {
      "d3d_DrawSolidModels": "0x29c10",
-     "d3d_DrawTranslucentModels": "0x29cd0",
-     "d3d_DrawParticleSystems": "0x2a0b0"
+     "d3d_DrawTranslucentModels": "0x29cd0"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_DrawSolidModels": "0x27c00",
-     "d3d_DrawTranslucentModels": "0x27cc0",
-     "d3d_DrawParticleSystems": "0x28040"
+     "d3d_DrawTranslucentModels": "0x27cc0"
     }
    }
   },
@@ -1110,6 +1127,11 @@
     "d3d.ren",
     "d3d.ren@sdk24.2a"
    ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   },
    "include_dirs": [
     "assets/blood2src/Misc",
     "recon/engine/DE/win"
@@ -1236,6 +1258,122 @@
     "soft.ren": [
      "?sb_FreeAll@@YAXPAUStructBank_t@@@Z",
      "?sb_IsObjectAllocated@@YAHPAUStructBank_t@@PAX@Z"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_particles.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "include_dirs": [
+    "assets/blood2src/Misc"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_ParticleSystemPreFrame": "0x29e70",
+     "d3d_ProcessParticleSystem": "0x29f70",
+     "d3d_DrawParticleSystems": "0x2a0b0",
+     "d3d_GetSphereClipFlags": "0x2a1c0",
+     "re:^___sti__d3d_particles_cpp_": "0x2a100",
+     "re:^__[0-9a-f]+$": "0x2a150"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_ParticleSystemPreFrame": "0x27e70",
+     "d3d_ProcessParticleSystem": "0x27ef0",
+     "d3d_DrawParticleSystems": "0x28040",
+     "?SetSize@?$CMoArray@GVDefaultCache@@@@QAEHK@Z": "0x28090",
+     "re:^___sti__d3d_particles_cpp_": "0x28100",
+     "?_InitArray@?$CMoArray@GVDefaultCache@@@@AAEXG@Z": "0x28170",
+     "?Init@?$CMoArray@GVDefaultCache@@@@QAEHKG@Z": "0x28190",
+     "re:^__[0-9a-f]+$": "0x28150"
+    }
+   },
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
+   },
+   "not_linked": {
+    "d3d.ren": [
+     "?Clear@?$CMoArray@GVDefaultCache@@@@AAEXXZ",
+     "?_DeleteAndDestroyArray@?$CMoArray@GVDefaultCache@@@@AAEXXZ",
+     "?_InitArray@?$CMoArray@GVDefaultCache@@@@AAEXG@Z",
+     "?SetSize@?$CMoArray@GVDefaultCache@@@@QAEHK@Z",
+     "?Init@?$CMoArray@GVDefaultCache@@@@QAEHKG@Z"
+    ],
+    "d3d.ren@sdk24.2a": [
+     "d3d_GetSphereClipFlags",
+     "?Clear@?$CMoArray@GVDefaultCache@@@@AAEXXZ"
+    ]
+   },
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   },
+   "seeded_includes": [
+    "renderer_misc"
+   ]
+  },
+  {
+   "source": "common_draw.cpp",
+   "seeded": "renderer_avp2",
+   "modules": [
+    "d3d.ren",
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
+   ],
+   "include_dirs": [
+    "assets/blood2src/Misc"
+   ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
+   },
+   "functions": {
+    "d3d.ren": {
+     "r_IsPortalVisible": "0x13310",
+     "r_SetupFastProjection": "0x13470",
+     "r_ClearLitPolyList": "0x134c0",
+     "r_DrawCommonTerm": "0x13520",
+     "re:^___sti__common_draw_cpp_": "0x13550",
+     "r_DrawCommonInit": "0x13560",
+     "r_InitLitPolyList": "0x135b0"
+    },
+    "soft.ren": {
+     "r_IsPortalVisible": "0x1760",
+     "r_SetupFastProjection": "0x18d0",
+     "r_ClearLitPolyList": "0x1920",
+     "r_DrawCommonTerm": "0x1990",
+     "r_DrawCommonInit": "0x19c0",
+     "r_InitLitPolyList": "0x1a30"
+    },
+    "d3d.ren@sdk24.2a": {
+     "r_IsPortalVisible": "0x14850",
+     "r_SetupFastProjection": "0x149b0",
+     "r_ClearLitPolyList": "0x14a00",
+     "r_DrawCommonTerm": "0x14a60",
+     "re:^___sti__common_draw_cpp_": "0x14a90",
+     "r_DrawCommonInit": "0x14aa0",
+     "r_InitLitPolyList": "0x14af0"
+    },
+    "soft.ren@sdk24.2a": {
+     "r_IsPortalVisible": "0x1830",
+     "r_SetupFastProjection": "0x19a0",
+     "r_ClearLitPolyList": "0x19f0",
+     "r_DrawCommonTerm": "0x1a50",
+     "r_DrawCommonInit": "0x1a80",
+     "r_InitLitPolyList": "0x1af0"
+    }
+   },
+   "not_linked": {
+    "soft.ren": [
+     "re:^___sti__common_draw_cpp_"
+    ],
+    "soft.ren@sdk24.2a": [
+     "re:^___sti__common_draw_cpp_"
     ]
    }
   }

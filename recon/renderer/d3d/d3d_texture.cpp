@@ -33,6 +33,35 @@ struct TextureFormatSpec
 	uint32		m_FlagsNone;		// none of these
 };
 
+struct SharedTexture;
+
+#ifdef D3D_SDK242
+// LithTech SDK 24.2a build (Dec 1998) layout (OURS, from that build's field accesses): the texture is a 0x34-byte
+// StructBank node whose last 0x1c bytes are the part the draw code binds (g_pBoundTextures point to +0x18; m_pData
+// there points back to the node). The node has no stage / owner flags / chained textures, LoadTexture takes only the
+// SharedTexture, and the texture release is an inline function (no d3d_FreeTexture / d3d_IsTextureFullbrite symbols).
+struct RTexture
+{
+	float					m_UScale, m_VScale;		// +0x00 1 / the surface size (texture coordinate scale)
+	LPDIRECT3DTEXTURE2		m_pD3DTexture;			// +0x08
+	IDirectDrawSurface4		*m_pSurface;			// +0x0c
+	uint32					m_MemoryUse;			// +0x10 bytes (all mipmaps)
+	WORD					m_FrameCode;			// +0x14 (lightmap pages: the frame they were last filled in)
+	void					*m_pData;				// +0x18 the RTextureNode
+};
+
+typedef RTexture RTextureInfo;		// what d3d_CreateTextureSurface fills in
+
+struct RTextureNode
+{
+	DLink					m_Link;					// +0x00 in g_Textures or a lightmap page list
+	WORD					m_Width, m_Height;		// +0x0c
+	SharedTexture			*m_pSharedTexture;		// +0x10
+	WORD					m_bFullbrite;			// +0x14
+	WORD					m_b8Bit;				// +0x16 8-bit palettized surface
+	RTexture				m_Tex;					// +0x18
+};
+#else
 // The renderer's texture (StructBank g_TextureBank, 0x3c bytes; layout from the binary, names ours).
 struct RTexture
 {
@@ -52,12 +81,6 @@ struct RTexture
 	RTexture				*m_pNext;				// +0x38 chained textures
 };
 
-// A palette entry as the engine's DEPalette holds it (RenderStruct GetPaletteColours; name ours).
-struct RPaletteColor
-{
-	uint8		m_Unused, r, g, b;
-};
-
 // What d3d_CreateTextureSurface fills in (the first fields of an RTexture; 0x1c bytes; names ours).
 struct RTextureInfo
 {
@@ -67,6 +90,21 @@ struct RTextureInfo
 	uint32					m_MemoryUse;
 	WORD					m_FrameCode;
 	void					*m_pData;
+};
+
+typedef RTexture RTextureNode;		// (2.1: one structure)
+#endif
+
+#ifdef D3D_SDK242
+#define TEX(pNode)		(&(pNode)->m_Tex)		// (ours) the bound part of a texture node
+#else
+#define TEX(pNode)		(pNode)
+#endif
+
+// A palette entry as the engine's DEPalette holds it (RenderStruct GetPaletteColours; name ours).
+struct RPaletteColor
+{
+	uint8		m_Unused, r, g, b;
 };
 
 // The renderer's per-palette data (RenderStruct GetPaletteUnknown / SetPaletteUnknown; dalloc(0x414); names ours).
@@ -83,7 +121,7 @@ struct SharedTexture
 {
 	uint32				m_Unknown00;
 	struct TextureData	*m_pEngineData;			// +0x04
-	RTexture			*m_pRenderData;			// +0x08
+	RTextureNode		*m_pRenderData;			// +0x08
 };
 
 struct TextureMipData
@@ -396,10 +434,16 @@ static TextureFormat *d3d_GetLightmapTextureFormat()
 // ------------------------------------------------------------------------------------------------------------------
 // The rest of the unit's globals (bss; names ours).
 // ------------------------------------------------------------------------------------------------------------------
-RTexture		*g_pLightmapSysTextures[NUM_LIGHTMAPSIZES];	// 0x10053504 system memory copy source per page size
+RTextureNode	*g_pLightmapSysTextures[NUM_LIGHTMAPSIZES];	// 0x10053504 system memory copy source per page size
 DLink			g_LightmapPages[NUM_LIGHTMAPSIZES];	// 0x10053510 the video memory lightmap pages per size
 StructBank		g_TextureBank;						// 0x10053534 RTextures
+#ifdef D3D_SDK242
+float			g_LightmapUVScale[2];				// SDK 0x10049540 the lightmap stage's texture coordinate scale (u, v)
+#define LIGHTMAP_UVSCALE	g_LightmapUVScale
+#else
 float			g_TextureUVScale[2][2];				// 0x10053550 texture coordinate scale per stage (u, v)
+#define LIGHTMAP_UVSCALE	g_TextureUVScale[g_LightmapTextureStage]
+#endif
 RTexture		*g_pBoundTextures[2];				// 0x10053560 the texture bound to each stage (d3d_drawstate.cpp)
 PaletteData		*g_pMasterPaletteData;				// 0x10053568 (SetMasterPalette)
 TextureFormat	*g_TextureFormats[NUM_FORMATS];		// 0x1005356c
@@ -759,7 +803,13 @@ static int d3d_TransferTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface
 }
 
 // Creates the texture surface (with its mipmaps) of a TextureData and fills it.
+#ifdef D3D_SDK242
+#define TEXTURE_STAGE	g_NormalTextureStage		// (SDK: every texture is created for the normal stage)
+static int d3d_CreateTextureSurface(TextureData *pData, RTextureInfo *pInfo, int iFormat, uint32 iStartMip, int nMips)
+#else
+#define TEXTURE_STAGE	stage
 static int d3d_CreateTextureSurface(TextureData *pData, RTextureInfo *pInfo, int iFormat, uint32 iStartMip, int nMips, uint32 stage)
+#endif
 {
 	Counter cntCreate, cntUpload;
 	DDSURFACEDESC2 ddsd;
@@ -785,7 +835,7 @@ static int d3d_CreateTextureSurface(TextureData *pData, RTextureInfo *pInfo, int
 	ddsd.dwWidth = pData->m_Mips[iStartMip].m_Width;
 	ddsd.dwHeight = pData->m_Mips[iStartMip].m_Height;
 	ddsd.dwMipMapCount = nMips;
-	ddsd.dwTextureStage = stage;
+	ddsd.dwTextureStage = TEXTURE_STAGE;
 	memcpy(&ddsd.ddpfPixelFormat, &g_TextureFormats[iFormat]->m_PF, sizeof(ddsd.ddpfPixelFormat));
 
 	if(g_TextureCaps & D3DPTEXTURECAPS_SQUAREONLY)
@@ -837,10 +887,14 @@ static int d3d_CreateTextureSurface(TextureData *pData, RTextureInfo *pInfo, int
 	return 1;
 }
 
+#ifdef D3D_SDK242
+static RTextureNode *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData *pData)
+#else
 static RTexture *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData *pData, uint32 stage, uint32 flags)
+#endif
 {
 	RTextureInfo info, *pInfo;
-	RTexture *pTex;
+	RTextureNode *pTex;
 	uint8 *pColors, *pMasterColors;
 	DEPalette *pMasterPalette;
 	int iFormat, iStartMip, nMips, nAvail, offset, shift, group;
@@ -940,6 +994,43 @@ static RTexture *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData *p
 	else if(nMips > nAvail)
 		nMips = nAvail;
 
+#ifdef D3D_SDK242
+	if(!d3d_CreateTextureSurface(pData, &info, iFormat, iStartMip, nMips))
+		return 0;
+
+	pTex = (RTextureNode*)sb_Allocate(&g_TextureBank);
+	if(!pTex)
+	{
+		info.m_pSurface->Release();
+		info.m_pD3DTexture->Release();
+		return 0;
+	}
+
+	pTex->m_Tex = *pInfo;
+	pTex->m_Tex.m_pData = pTex;
+	pTex->m_b8Bit = (WORD)g_bUseMasterPalette;
+
+	shift = !(g_TextureFormats[iFormat]->m_PF.dwFlags & DDPF_PALETTEINDEXED8);
+	pTex->m_Tex.m_MemoryUse = 0;
+	for(iMip=iStartMip; iMip < (uint32)(iStartMip+nMips); iMip++)
+		pTex->m_Tex.m_MemoryUse += (pData->m_Mips[iMip].m_Width * pData->m_Mips[iMip].m_Height) << shift;
+
+	pTex->m_pSharedTexture = pShared;
+	pShared->m_pRenderData = pTex;
+
+	pTex->m_bFullbrite = (pData->m_DtxFlags & DTX_FULLBRITE) != 0;
+	pTex->m_Width = (WORD)pData->m_Mips[0].m_Width;
+	pTex->m_Height = (WORD)pData->m_Mips[0].m_Height;
+	pTex->m_Link.m_pData = pTex;
+	dl_Insert(&g_Textures, &pTex->m_Link);
+
+	memUse = pTex->m_Tex.m_MemoryUse;
+	g_pStruct->m_TextureMemory += memUse;
+	if(pTex->m_b8Bit)
+		g_pStruct->m_TextureMemory8Bit += memUse;
+
+	return pTex;
+#else
 	if(!d3d_CreateTextureSurface(pData, &info, iFormat, iStartMip, nMips, stage))
 		return 0;
 
@@ -979,16 +1070,17 @@ static RTexture *d3d_CreateAndLoadTexture(SharedTexture *pShared, TextureData *p
 		g_pStruct->m_TextureMemory8Bit += memUse;
 
 	return pTex;
+#endif
 }
 
-RTexture *d3d_CreateLightmapTexture(uint32 iSize, uint32 caps)
+RTextureNode *d3d_CreateLightmapTexture(uint32 iSize, uint32 caps)
 {
 	TextureFormat *pFormat;
 	int size;
 	DDSURFACEDESC2 ddsd;
 	LPDIRECTDRAWSURFACE4 pSurface;
 	LPDIRECT3DTEXTURE2 pD3DTexture;
-	RTexture *pTex;
+	RTextureNode *pTex;
 
 	pFormat = g_TextureFormats[FORMAT_LIGHTMAP];
 	if(!pFormat)
@@ -1012,7 +1104,7 @@ RTexture *d3d_CreateLightmapTexture(uint32 iSize, uint32 caps)
 		return 0;
 	}
 
-	pTex = (RTexture*)sb_Allocate_z(&g_TextureBank);
+	pTex = (RTextureNode*)sb_Allocate_z(&g_TextureBank);
 	if(!pTex)
 	{
 		pSurface->Release();
@@ -1020,6 +1112,18 @@ RTexture *d3d_CreateLightmapTexture(uint32 iSize, uint32 caps)
 		return 0;
 	}
 
+#ifdef D3D_SDK242
+	pTex->m_Tex.m_pSurface = pSurface;
+	pTex->m_Tex.m_pD3DTexture = pD3DTexture;
+	pTex->m_Tex.m_pData = pTex;
+	pTex->m_pSharedTexture = 0;
+	pTex->m_Width = (WORD)size;
+	pTex->m_Link.m_pData = 0;
+	pTex->m_bFullbrite = 0;
+	pTex->m_Height = (WORD)size;
+	pTex->m_Tex.m_FrameCode = 0;
+	pTex->m_Tex.m_VScale = pTex->m_Tex.m_UScale = 1.0f / (float)size;
+#else
 	pTex->m_pSurface = pSurface;
 	pTex->m_pD3DTexture = pD3DTexture;
 	pTex->m_pData = pTex;
@@ -1030,10 +1134,11 @@ RTexture *d3d_CreateLightmapTexture(uint32 iSize, uint32 caps)
 	pTex->m_Height = (WORD)size;
 	pTex->m_FrameCode = 0;
 	pTex->m_VScale = pTex->m_UScale = 1.0f / (float)size;
+#endif
 	return pTex;
 }
 
-inline void d3d_AddToPage(uint32 i, RTexture *pTex)
+inline void d3d_AddToPage(uint32 i, RTextureNode *pTex)
 {
 	pTex->m_Link.m_pData = pTex;
 	dl_Insert(&g_LightmapPages[i], &pTex->m_Link);
@@ -1042,7 +1147,7 @@ inline void d3d_AddToPage(uint32 i, RTexture *pTex)
 static void d3d_InitLightmapPages()
 {
 	uint32 i, j;
-	RTexture *pTex;
+	RTextureNode *pTex;
 
 	if(!g_TextureFormats[FORMAT_LIGHTMAP])
 		return;
@@ -1062,7 +1167,44 @@ static void d3d_InitLightmapPages()
 	}
 }
 
+#ifdef D3D_SDK242
+// The texture release (SDK: an inline function; no symbol in the build).
+inline void d3d_FreeTexture(RTextureNode *pTex)
+{
+	int i;
+	uint32 memUse;
+
+	if(pTex->m_pSharedTexture)
+	{
+		pTex->m_pSharedTexture->m_pRenderData = 0;
+		pTex->m_pSharedTexture = 0;
+	}
+
+	memUse = pTex->m_Tex.m_MemoryUse;
+	g_pStruct->m_TextureMemory -= memUse;
+	if(pTex->m_b8Bit)
+		g_pStruct->m_TextureMemory8Bit -= memUse;
+
+	for(i=0; i < 2; i++)
+	{
+		if(&pTex->m_Tex == g_pBoundTextures[i])
+			g_pBoundTextures[i] = 0;
+	}
+
+	if(pTex->m_Tex.m_pD3DTexture)
+		pTex->m_Tex.m_pD3DTexture->Release();
+
+	if(pTex->m_Tex.m_pSurface)
+		pTex->m_Tex.m_pSurface->Release();
+
+	if(pTex->m_Link.m_pData)
+		dl_Remove(&pTex->m_Link);
+
+	sb_Free(&g_TextureBank, pTex);
+}
+#else
 static void d3d_FreeTexture(RTexture *pTex, int bForce);
+#endif
 void d3d_FreeAllTextures(void);
 
 void d3d_TermTextures()
@@ -1096,6 +1238,36 @@ void d3d_TermTextures()
 	AddDebugMessage(1, "Sys to vid mem ticks: %d", g_SysToVidTicks);
 }
 
+#ifdef D3D_SDK242
+void d3d_FreeAllTextures(void)
+{
+	DLink *pCur, *pNext;
+	uint32 i;
+
+	for(pCur=g_Textures.m_pNext; pCur != &g_Textures; pCur=pNext)
+	{
+		pNext = pCur->m_pNext;
+		d3d_FreeTexture((RTextureNode*)pCur->m_pData);
+	}
+	dl_TieOff(&g_Textures);
+
+	for(i=0; i < NUM_LIGHTMAPSIZES; i++)
+	{
+		for(pCur=g_LightmapPages[i].m_pNext; pCur != &g_LightmapPages[i]; pCur=pNext)
+		{
+			pNext = pCur->m_pNext;
+			d3d_FreeTexture((RTextureNode*)pCur->m_pData);
+		}
+		dl_TieOff(&g_LightmapPages[i]);
+
+		if(g_pLightmapSysTextures[i])
+		{
+			d3d_FreeTexture(g_pLightmapSysTextures[i]);
+			g_pLightmapSysTextures[i] = 0;
+		}
+	}
+}
+#else
 void d3d_FreeAllTextures(void)
 {
 	DLink *pCur, *pNext;
@@ -1173,6 +1345,7 @@ static void d3d_FreeTexture(RTexture *pTex, int bForce)
 
 	sb_Free(&g_TextureBank, pTex);
 }
+#endif
 
 void d3d_ClearTextureUploadStats()
 {
@@ -1219,6 +1392,25 @@ void d3d_ListTextureFormats(void)
 		g_TextureFormats[FORMAT_LIGHTMAP]);
 }
 
+#ifdef D3D_SDK242
+RTextureNode *d3d_LoadTexture(SharedTexture *pShared)
+{
+	Counter cnt;
+	uint32 unused;
+	TextureData *pData;
+	RTextureNode *pTex;
+
+	cnt_StartCounter(&cnt);
+	pData = (TextureData*)g_pStruct->GetTexture(pShared, &unused);
+	if(!pData)
+		return 0;
+
+	g_HDToSysTicks += cnt_EndCounter(&cnt);
+	pTex = d3d_CreateAndLoadTexture(pShared, pData);
+	g_pStruct->FreeTexture(pShared);
+	return pTex;
+}
+#else
 RTexture *d3d_LoadTexture(SharedTexture *pShared, uint32 stage, uint32 flags)
 {
 	Counter cnt;
@@ -1236,6 +1428,7 @@ RTexture *d3d_LoadTexture(SharedTexture *pShared, uint32 stage, uint32 flags)
 	g_pStruct->FreeTexture(pShared);
 	return pTex;
 }
+#endif
 
 // The lightmap of a world polygon as the world draw code hands it to d3d_BindLightmap (layouts from the binary,
 // names ours): the polygon's lightmap surface and its rectangle in it.
@@ -1274,11 +1467,12 @@ int d3d_BindLightmap(LMPoly *pPoly)
 	uint32 i, width;
 	DLink *pList;
 	LMSurface *pLightmap;
-	RTexture *pSysTex, *pTex;
+	RTextureNode *pSysTex, *pTex;
 	LPDIRECTDRAWSURFACE4 pSysSurface;
 	DDSURFACEDESC2 ddsd;
 	RECT srcRect, lockRect;
 	int bBuilt, bRet;
+	float *pUVScale;
 
 	if(!pPoly->m_pLightmap)
 		return 0;
@@ -1310,7 +1504,7 @@ int d3d_BindLightmap(LMPoly *pPoly)
 		g_nLightmapUploads++;
 
 		pSysTex = g_pLightmapSysTextures[i];
-		pSysSurface = pSysTex->m_pSurface;
+		pSysSurface = TEX(pSysTex)->m_pSurface;
 		lockRect.top = 0;
 		lockRect.left = 0;
 		lockRect.right = pPoly->m_LMWidth;
@@ -1325,21 +1519,25 @@ int d3d_BindLightmap(LMPoly *pPoly)
 
 				if(bBuilt)
 				{
-					pTex = (RTexture*)pList->m_pNext->m_pData;
-					if(pTex->m_FrameCode == g_CurFrameCode)
+					pTex = (RTextureNode*)pList->m_pNext->m_pData;
+					if(TEX(pTex)->m_FrameCode == g_CurFrameCode)
 						g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FLUSHBATCH, 0);
 					else
-						pTex->m_FrameCode = g_CurFrameCode;
+						TEX(pTex)->m_FrameCode = g_CurFrameCode;
 
-					if(pTex->m_pD3DTexture->Load(pSysTex->m_pD3DTexture) == DD_OK)
+					if(TEX(pTex)->m_pD3DTexture->Load(TEX(pSysTex)->m_pD3DTexture) == DD_OK)
 					{
 						dl_Remove(&pTex->m_Link);
 						dl_Insert(pList->m_pPrev, &pTex->m_Link);
-						g_pBoundTextures[g_LightmapTextureStage] = pTex;
-						g_pD3DDevice->SetTexture(g_LightmapTextureStage, pTex->m_pD3DTexture);
+						g_pBoundTextures[g_LightmapTextureStage] = TEX(pTex);
+						g_pD3DDevice->SetTexture(g_LightmapTextureStage, TEX(pTex)->m_pD3DTexture);
+						pUVScale = LIGHTMAP_UVSCALE;
+#ifdef D3D_SDK242
+						pUVScale[0] = pUVScale[1] = g_LightmapPageUVScale[i];	// (SDK build: the opposite chain)
+#else
+						pUVScale[1] = pUVScale[0] = g_LightmapPageUVScale[i];
+#endif
 						bRet = 1;
-						g_TextureUVScale[g_LightmapTextureStage][1] = g_LightmapPageUVScale[i];
-						g_TextureUVScale[g_LightmapTextureStage][0] = g_LightmapPageUVScale[i];
 					}
 				}
 				else
@@ -1353,6 +1551,18 @@ int d3d_BindLightmap(LMPoly *pPoly)
 	return bRet;
 }
 
+#ifdef D3D_SDK242
+void d3d_BindTexture(SharedTexture *pTexture)
+{
+	d3d_LoadTexture(pTexture);
+}
+
+void d3d_UnbindTexture(SharedTexture *pTexture)
+{
+	if(pTexture->m_pRenderData)
+		d3d_FreeTexture(pTexture->m_pRenderData);
+}
+#else
 int d3d_IsTextureFullbrite(SharedTexture *pShared, uint32 stage)
 {
 	if(!pShared->m_pRenderData)
@@ -1378,6 +1588,7 @@ void d3d_UnbindTexture(SharedTexture *pTexture)
 	if(pTex)
 		d3d_FreeTexture(pTex, 0);
 }
+#endif
 
 int d3d_QueryDeletePalette(DEPalette *pPalette)
 {
@@ -1437,7 +1648,7 @@ int d3d_InitTextures()
 		g_pLightmapSysTextures[i] = 0;
 	}
 
-	sb_Init(&g_TextureBank, sizeof(RTexture), 80);
+	sb_Init(&g_TextureBank, sizeof(RTextureNode), 80);
 
 	for(i=0; i < NUM_TEXTURESIZES; i++)
 		memset(g_TextureSizeIndex, (NUM_TEXTURESIZES-1)-i, g_TextureSizes[(NUM_TEXTURESIZES-1)-i]+1);
