@@ -152,13 +152,15 @@ managers/network/packet), the Shogo 2.2 debug server.dll (source paths). Sibling
 symbols (TNN, KISS, Sanity, Ozymandias) give validated correspondence but no names
 (`docs/sibling_pass.md`). Renderers are probably Intel C/C++ compiled (`docs/toolchain.md`).
 
-## Next steps
-1. Server.dll TU closure continues (S_Net, S_Object, s_client, serverde_impl, leaf TUs), verified twice
-   via Client.exe; then client-only subsystems (ClientMgr remainder, ci_/cis_/cm_ layers).
-2. Keep hunting the SP3 pre-release toolchain (link 5.10.7287 + its `c2.exe`); re-run
-   `measure.py` / `build_engine.py` over any new back end.
-3. Close the remaining source-module residuals (Object/server CRT-MFC revision skew).
-4. Renderers last (largest, least evidence, most platform plumbing).
+## Next steps (priority order)
+1. Client.exe client engine (product route): source for code that has none yet (engine-newtu lane), then
+   near-miss residues where new evidence exists (recon/experiments/).
+2. d3d.ren (the behavioural reference for the future SDL3 renderer backend): whole-TU closure.
+3. Server.dll / shared TUs: mainly as the second oracle for shared code.
+4. soft.ren: optional software renderer (launcher fallback), not needed to play 2.1 nor for the SDL3 port.
+   Keep the files it shares with d3d.ren (common_stuff, common_init, surface, StdLith: second oracle);
+   its own rasterizer is low priority (archival completeness).
+5. Toolchain/residual leftovers (link 5.10.7287 hunt, source-module CRT/MFC skew).
 
 ## Known tool limitations
 - Function matching proves instruction bytes modulo relocations and rel32 targets; it does not yet

@@ -38,9 +38,9 @@ ROUTES = ['STRICT', 'SEED_NEAR', 'SEED_NEAR_UNCONFIRMED', 'SEED_RELATED', 'BINAR
 WEIGHT = {'STRICT': 0.0, 'SEED_NEAR': 1.0, 'SEED_NEAR_UNCONFIRMED': 0.6, 'SEED_RELATED': 0.35, 'BINARY_GUIDED': 0.3,
           'NAMED': 0.12, 'NO_PRACTICAL_ROUTE': 0.0}
 # product route (docs/GOALS.md, owner 2026-10): singleplayer runtime first
-PRIORITY = {'Client.exe': 1.0, 'd3d.ren': 0.8, 'soft.ren': 0.6, 'ima.dll': 0.5, 'Server.dll': 0.5, 'DE_Msg.dll': 0.2,
+PRIORITY = {'Client.exe': 1.0, 'd3d.ren': 0.8, 'soft.ren': 0.3, 'ima.dll': 0.5, 'Server.dll': 0.5, 'DE_Msg.dll': 0.2,
             'softsnd.dll': 0.1}
-NOTE = {'softsnd.dll': 'not loaded by Blood II 2.x Client.exe (imports mss32.dll; no softsnd string) -- 1.0 leftover'}
+NOTE = {'soft.ren': 'optional software renderer (launcher fallback); not needed to play or for the SDL3 port -- low priority except code shared with d3d.ren', 'softsnd.dll': 'not loaded by Blood II 2.x Client.exe (imports mss32.dll; no softsnd string) -- 1.0 leftover'}
 
 
 def tu_label(path):
