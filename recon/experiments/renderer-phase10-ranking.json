@@ -1,0 +1,824 @@
+{
+  "phase": "renderer-phase10",
+  "base": "5708372",
+  "method": "Fresh static x86disc.discover reachable extents, removing baseline strict RVAs; unchanged oracle images. Names provisional. Public Qip stubs and hidden entries can be separate discovered intervals; sizes are ranking proxies, not strict proof.",
+  "images": {
+    "d3d.ren": [
+      {
+        "rva": "0x37b60",
+        "size": 13483,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x2a36c",
+        "size": 9444,
+        "name": "r_DrawPolyGrid(PolyGrid_t*, ViewParams_t*, int)",
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x307b8",
+        "size": 9378,
+        "name": "r_DrawSprite(SpriteInstance_t*)",
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x2e7f0",
+        "size": 7565,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x5250",
+        "size": 6834,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x13e00",
+        "size": 6826,
+        "name": [
+          "r_InitFrustrum2"
+        ],
+        "tu": "recon/renderer/common/common_draw.cpp",
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x26d0",
+        "size": 6593,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x269b0",
+        "size": 6592,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x337a0",
+        "size": 6511,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x6d10",
+        "size": 6159,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x24930",
+        "size": 5955,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0xcb80",
+        "size": 5930,
+        "name": null,
+        "tu": null,
+        "boundary_method": "code_ptr",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x1000",
+        "size": 5829,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x3c3f0",
+        "size": 5686,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x22ae4",
+        "size": 5617,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x95a0",
+        "size": 5443,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x1a448",
+        "size": 5366,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0xe680",
+        "size": 5309,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x2ce30",
+        "size": 5187,
+        "name": "r_CalcSkyExtents()",
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x3b0a0",
+        "size": 4944,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x11230",
+        "size": 4943,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x16a40",
+        "size": 4921,
+        "name": null,
+        "tu": null,
+        "boundary_method": "code_ptr",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x17dc4",
+        "size": 4867,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x35110",
+        "size": 3713,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      }
+    ],
+    "soft.ren": [
+      {
+        "rva": "0x1f540",
+        "size": 8961,
+        "name": "r_DrawSprite(SpriteInstance_t*)",
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x1b24c",
+        "size": 8869,
+        "name": "r_DrawPolyGrid(PolyGrid_t*, ViewParams_t*, int)",
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x15f70",
+        "size": 7739,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0xa642",
+        "size": 6785,
+        "name": null,
+        "tu": null,
+        "boundary_method": "gap",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x2340",
+        "size": 6783,
+        "name": [
+          "r_InitFrustrum2"
+        ],
+        "tu": "recon/renderer/common/common_draw.cpp",
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0xc684",
+        "size": 6598,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x18130",
+        "size": 5873,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x1de80",
+        "size": 5819,
+        "name": "r_DrawRotateableSprite(SpriteInstance_t*, _CVector<float>*, float, float, SharedTexture*)",
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x114a0",
+        "size": 5520,
+        "name": "CSLEdgeTable::AddPolygon(WorldPoly_t*, ViewParams_t*, int)",
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x22a1c",
+        "size": 5195,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0xf770",
+        "size": 5111,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x5ed0",
+        "size": 5091,
+        "name": "r_CalcSkyExtents()",
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x26eb0",
+        "size": 3284,
+        "name": [
+          "?InitStipplePatterns@CSWStippleSkip@@QAEXXZ"
+        ],
+        "tu": "recon/renderer/soft/soft_stipple.cpp",
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x21a80",
+        "size": 3259,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x8920",
+        "size": 2797,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x15050",
+        "size": 2604,
+        "name": "r_DrawTRW(EdgeCoord_t*, int, int, unsigned short, unsigned char, int, ScanInfo_t*)",
+        "tu": null,
+        "boundary_method": "code_ptr",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x2b020",
+        "size": 2438,
+        "name": "__output",
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x19a80",
+        "size": 2433,
+        "name": "r_DrawParticleBatch(DObject*, PSParticle_t*, int, DMatrix*, unsigned long, float)",
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x25f20",
+        "size": 2304,
+        "name": "r_DrawTRWC",
+        "tu": null,
+        "boundary_method": "code_ptr",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x1a40",
+        "size": 2295,
+        "name": "r_InitFrame(SceneDesc_t*, TLVertex*)",
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0xe300",
+        "size": 2118,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x31150",
+        "size": 1923,
+        "name": "___strgtold12",
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x14780",
+        "size": 1899,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x13b24",
+        "size": 1692,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      }
+    ],
+    "d3d.ren@sdk24.2a": [
+      {
+        "rva": "0x2833c",
+        "size": 7592,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x2bb0",
+        "size": 6815,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x1150",
+        "size": 6751,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x15390",
+        "size": 6711,
+        "name": [
+          "r_InitFrustrum2"
+        ],
+        "tu": "recon/renderer/common/common_draw.cpp",
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x24950",
+        "size": 6710,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x2a9d0",
+        "size": 6535,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x5df0",
+        "size": 6143,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x4650",
+        "size": 6047,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x22760",
+        "size": 6029,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x2c598",
+        "size": 5424,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x11250",
+        "size": 5389,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x8590",
+        "size": 4627,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0xc6f0",
+        "size": 4143,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0xe340",
+        "size": 3955,
+        "name": null,
+        "tu": null,
+        "boundary_method": "code_ptr",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x2f2d0",
+        "size": 3806,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x26464",
+        "size": 3727,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x32e00",
+        "size": 3231,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x2e720",
+        "size": 2987,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x2dbb0",
+        "size": 2922,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x34220",
+        "size": 2821,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x21474",
+        "size": 2590,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x398e0",
+        "size": 2438,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0xbaf0",
+        "size": 2344,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x23fb0",
+        "size": 2286,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      }
+    ],
+    "soft.ren@sdk24.2a": [
+      {
+        "rva": "0x1a16c",
+        "size": 6907,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0xa86c",
+        "size": 6799,
+        "name": null,
+        "tu": null,
+        "boundary_method": "gap",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x2360",
+        "size": 6653,
+        "name": [
+          "r_InitFrustrum2"
+        ],
+        "tu": "recon/renderer/common/common_draw.cpp",
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0xc8e4",
+        "size": 6598,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x1c1a0",
+        "size": 5640,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x1d7b0",
+        "size": 5343,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0xf950",
+        "size": 5323,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x16440",
+        "size": 4836,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x17730",
+        "size": 4031,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x1eed0",
+        "size": 3483,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x234a0",
+        "size": 3099,
+        "name": [
+          "?InitStipplePatterns@CSWStippleSkip@@QAEXXZ"
+        ],
+        "tu": "recon/renderer/soft/soft_stipple.cpp",
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x8a40",
+        "size": 2872,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x15540",
+        "size": 2674,
+        "name": null,
+        "tu": null,
+        "boundary_method": "code_ptr",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x18960",
+        "size": 2563,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x22710",
+        "size": 2464,
+        "name": null,
+        "tu": null,
+        "boundary_method": "code_ptr",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x273e0",
+        "size": 2438,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0xe510",
+        "size": 2329,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x1b00",
+        "size": 2129,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x1ff1c",
+        "size": 1980,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x14c30",
+        "size": 1955,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x2d530",
+        "size": 1923,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x19520",
+        "size": 1853,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x10e20",
+        "size": 1772,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      },
+      {
+        "rva": "0x14074",
+        "size": 1645,
+        "name": null,
+        "tu": null,
+        "boundary_method": "call",
+        "note": "Names from manifest/atlas are provisional unless original symbol evidence."
+      }
+    ]
+  },
+  "counterpart_hypotheses": [
+    {
+      "unit": "single-pass lightmap polygon",
+      "b2_d3d": "0x37b60 / 13483 B",
+      "sdk_d3d": "0xe340 / 3955 B",
+      "evidence": "queue caller + WorldPoly/SPolyVertex layouts + LM vertex source lineage"
+    },
+    {
+      "unit": "polygrid",
+      "b2_d3d": "0x2a36c / 9444 B",
+      "b2_soft": "0x1b24c / 8869 B",
+      "sdk_d3d": "0x2833c / 7592 B",
+      "sdk_soft": "0x1a16c / 6907 B",
+      "evidence": "same-TU queue wrappers, generated EAX/EDX/ECX entry, grid fields and seed algorithm"
+    },
+    {
+      "unit": "sky extents",
+      "b2_soft": "0x5ed0 / 5091 B",
+      "sdk_soft": "0x5ee0 / 1295 B",
+      "evidence": "DrawSky call, bounds constants, queue and vertex loops; Shogo Linux original symbol"
+    },
+    {
+      "unit": "polygon draw adapter",
+      "b2_d3d": "0x5250 / 6834 B",
+      "sdk_d3d": "0x1040 / 267 B",
+      "evidence": "four corresponding calls from B2 0x29190 / SDK 0x27300 plus callback dispatch topology"
+    }
+  ],
+  "counterpart_note": "Static role/layout/caller hypotheses; strict source proof is separate. Adapter and stripped SDK sky names/ownership remain provisional."
+}

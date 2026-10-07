@@ -1,3 +1,10 @@
+// Phase 10: r_ReallyDrawFlatPoly is an ordinary binary-guided reconstruction using
+// the existing Jupiter polyclip.h body and released matrix_ops.h. Its body remains
+// UNPROVEN in both images. r_DrawFlatPolies is exact in both D3D images with this
+// whole-TU context. New layout/helper/plane labels are OURS; original names unknown.
+// SDK uses six external clippers and inline transforms; B2 expands clipping locally
+// and calls the separately verified camera transform. Unused vertex fields remain
+// untouched, as in the oracle. No SDK software counterpart is asserted here.
 // Blood II reconstruction -- LT1 Direct3D renderer, draw unit (partial): the world-poly routing set-up of a draw pass,
 // the flat-poly queue flush, the light-add (screen flash) poly, the Clear slot, the start / end of a world draw pass,
 // the transform-state set-up of a scene (identity world, view and projection matrices converted to D3DMATRIX), the
@@ -26,12 +33,22 @@ struct TLColor
 	uint32		b:8, g:8, r:8, a:8;
 };
 
+struct TLRGB { uint8 b, g, r, a; };
 class TLVertex
 {
 public:
+			static void ClipExtra(TLVertex *pPrev, TLVertex *pCur, TLVertex *pOut, float t)
+			{
+				pOut->tu = pPrev->tu + t * (pCur->tu - pPrev->tu);
+				pOut->tv = pPrev->tv + t * (pCur->tv - pPrev->tv);
+				pOut->color.r = (uint8)RoundFloatToInt(pPrev->color.r + t * ((int)pCur->color.r - (int)pPrev->color.r));
+				pOut->color.g = (uint8)RoundFloatToInt(pPrev->color.g + t * ((int)pCur->color.g - (int)pPrev->color.g));
+				pOut->color.b = (uint8)RoundFloatToInt(pPrev->color.b + t * ((int)pCur->color.b - (int)pPrev->color.b));
+				pOut->color.a = (uint8)RoundFloatToInt(pPrev->color.a + t * ((int)pCur->color.a - (int)pPrev->color.a));
+			}
 	DVector		m_Vec;
 	float		rhw;
-	TLColor		color;
+	union { TLColor color; TLRGB rgb; };
 	uint32		specular;
 	float		tu, tv;
 };
@@ -54,7 +71,6 @@ struct ObjectHandler		// (drawobjects.cpp)
 #define NUM_OBJECTTYPES		10
 
 // The engine's scene description (240 bytes; docs/seed_pass/renderer.md A05; names ours).
-// OURS: use the shared scene identity already bound by common_draw and the lightmap binder.
 struct LMSceneDesc
 {
 	int m_DrawMode; // +0x00
@@ -178,6 +194,7 @@ extern int		g_CV_DrawFlat;				// 0x10052b60
 extern int		g_CV_ShowPolyCounts;		// 0x10052b64
 extern int		g_CV_Wireframe;				// 0x10052b78
 extern int		g_CV_ShowTextureCounts;		// 0x10052b80
+extern int		g_CV_ShowSplits;			// 0x10052b8c; name inferred from AVP2 sibling behavior
 extern int		g_CV_ShowFillInfo;			// 0x10052b94
 extern int		g_CV_FogEnable;				// 0x10052bd8
 extern float	g_CV_EnvScale;				// 0x10052c3c
@@ -241,7 +258,238 @@ void	r_QueuePanningSkyPoly(WorldPoly *pPoly);	// 0x1000ab60
 void	r_DrawLMDualPass(WorldPoly *pPoly);			// 0x1000cb80
 void	r_QueueLMSinglePass(WorldPoly *pPoly);		// 0x1003dfe0
 void	r_CalcFillInfo(WorldPoly *pPoly);			// 0x10016a40
-void	r_ReallyDrawFlatPoly(WorldPoly *pPoly);		// 0x10017dc0
+struct SPolyVertex
+{
+	DVector *m_pPos; // OURS: target dereferences record +0 before reading xyz.
+	uint32 m_Unknown04[5];
+};
+
+struct WorldPoly
+{
+	uint32 m_Unknown00[16];
+	WORD m_nVertices;
+	WORD m_nExtraVertices;
+	SPolyVertex m_Vertices[1];
+};
+
+extern int g_CV_FixTJunc;
+extern float g_NearZ, g_FarZ;
+extern TLVertex *g_pClipVerts;
+extern int g_nClipTests;
+extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
+extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
+// OURS: name for the separate B2 vertex-transform helper at 0x3b010.
+extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
+#ifdef D3D_SDK242
+extern int ClipNear(TLVertex *, TLVertex *&, int &, TLVertex *&);
+extern int ClipLeft(TLVertex *, TLVertex *&, int &, TLVertex *&);
+extern int ClipTop(TLVertex *, TLVertex *&, int &, TLVertex *&);
+extern int ClipRight(TLVertex *, TLVertex *&, int &, TLVertex *&);
+extern int ClipBottom(TLVertex *, TLVertex *&, int &, TLVertex *&);
+extern int ClipFar(TLVertex *, TLVertex *&, int &, TLVertex *&);
+#endif
+extern void d3d_DisableTexture();
+
+struct FlatNearPlane { enum { index=0 }; };
+struct FlatLeftPlane { enum { index=1 }; };
+struct FlatTopPlane { enum { index=2 }; };
+struct FlatRightPlane { enum { index=3 }; };
+struct FlatBottomPlane { enum { index=4 }; };
+struct FlatFarPlane { enum { index=5 }; };
+
+// Inside tests (point in camera space; the frustum planes are x = +-z, y = +-z).
+#define NEARTEST(v)		(!((v).z < g_NearZ))
+#define FARTEST(v)		(!((v).z > g_FarZ))
+#define LEFTTEST(v)		(!(-(v).z >= (v).x))
+#define TOPTEST(v)		(!((v).y >= (v).z))
+#define RIGHTTEST(v)	(!((v).x >= (v).z))
+#define BOTTOMTEST(v)	(!(-(v).z >= (v).y))
+
+// Intersections: t along pt1 -> pt2, written into the output vertex's position.
+#define DONEARCLIP(pt1, pt2) \
+	{ \
+		DVector &vOut = pOut->m_Vec; \
+		t = (g_NearZ - pt1.z) / (pt2.z - pt1.z); \
+		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
+		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
+		vOut.z = g_NearZ; \
+	}
+
+#define DOFARCLIP(pt1, pt2) \
+	{ \
+		DVector &vOut = pOut->m_Vec; \
+		t = (g_FarZ - pt1.z) / (pt2.z - pt1.z); \
+		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
+		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
+		vOut.z = g_FarZ; \
+	}
+
+#define DOLEFTCLIP(pt1, pt2) \
+	{ \
+		DVector &vOut = pOut->m_Vec; \
+		float z; \
+		t = -(pt1.x + pt1.z) / ((pt2.x - pt1.x) + pt2.z - pt1.z); \
+		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
+		z = pt1.z + t * (pt2.z - pt1.z); \
+		vOut.z = z; \
+		vOut.x = -z; \
+	}
+
+#define DOTOPCLIP(pt1, pt2) \
+	{ \
+		DVector &vOut = pOut->m_Vec; \
+		float z; \
+		t = -(pt1.y - pt1.z) / ((pt2.y - pt1.y) - pt2.z + pt1.z); \
+		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
+		z = pt1.z + t * (pt2.z - pt1.z); \
+		vOut.z = z; \
+		vOut.y = z; \
+	}
+
+#define DORIGHTCLIP(pt1, pt2) \
+	{ \
+		DVector &vOut = pOut->m_Vec; \
+		float z; \
+		t = -(pt1.x - pt1.z) / ((pt2.x - pt1.x) - pt2.z + pt1.z); \
+		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
+		z = pt1.z + t * (pt2.z - pt1.z); \
+		vOut.z = z; \
+		vOut.x = z; \
+	}
+
+#define DOBOTTOMCLIP(pt1, pt2) \
+	{ \
+		DVector &vOut = pOut->m_Vec; \
+		float z; \
+		t = -(pt1.y + pt1.z) / ((pt2.y - pt1.y) + pt2.z - pt1.z); \
+		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
+		z = pt1.z + t * (pt2.z - pt1.z); \
+		vOut.z = z; \
+		vOut.y = -z; \
+	}
+
+template <class Plane>
+inline int r_ClipFlatPlane(Plane, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut)
+{
+    ++g_nClipTests;
+    #define T TLVertex
+    #define CLIPTEST(v) (Plane::index==0 ? NEARTEST(v) : Plane::index==1 ? LEFTTEST(v) : Plane::index==2 ? TOPTEST(v) : Plane::index==3 ? RIGHTTEST(v) : Plane::index==4 ? BOTTOMTEST(v) : FARTEST(v))
+    #define DOCLIP(pt1,pt2) { switch(Plane::index) { case 0: DONEARCLIP(pt1,pt2) break; case 1: DOLEFTCLIP(pt1,pt2) break; case 2: DOTOPCLIP(pt1,pt2) break; case 3: DORIGHTCLIP(pt1,pt2) break; case 4: DOBOTTOMCLIP(pt1,pt2) break; default: DOFARCLIP(pt1,pt2) break; } }
+    #include "polyclip.h"
+    #undef DOCLIP
+    #undef CLIPTEST
+    #undef T
+    return 1;
+}
+
+void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
+{
+    SPolyVertex *pSource;
+    int nSource, nRemaining;
+    TLVertex vertices[40];
+    TLVertex *pVerts=vertices;
+    TLVertex *pOut=g_pClipVerts;
+    TLVertex *pCur=vertices;
+    TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
+    uint32 color=g_CV_ShowSplits ? (uint32)pPoly : pPoly->m_Unknown00[4];
+#ifdef D3D_SDK242
+    if(g_CV_FixTJunc)
+    {
+        pSource=pPoly->m_Vertices+pPoly->m_nVertices;
+        nSource=pPoly->m_nExtraVertices;
+    }
+    else
+    {
+        pSource=pPoly->m_Vertices;
+        nSource=pPoly->m_nVertices;
+    }
+#else
+    d3d_DisableTexture();
+    d3d_GetPolyVertices(pPoly, &pSource, &nSource);
+#endif
+    nRemaining=nSource;
+    while(nRemaining>0)
+    {
+        --nRemaining;
+        pCur->m_Vec=*pSource->m_pPos;
+        *(uint32 *)&pCur->color=color;
+        ++pCur;
+        ++pSource;
+    }
+    g_nHardwareTriangles += nSource-2;
+    if(g_ClipMask)
+    {
+        pCur=pVerts;
+        nRemaining=nSource;
+        if(nRemaining) do
+        {
+#ifdef D3D_SDK242
+            MatVMul_InPlace((DMatrix *)((uint8 *)&g_ViewParams+0x11c), &pCur->m_Vec);
+#else
+            r_TransformFlatClipVertex(pCur, &g_ViewParams);
+#endif
+            ++pCur;
+        } while(--nRemaining);
+#ifdef D3D_SDK242
+        if(g_ClipMask & 1) if(!ClipNear((TLVertex *)&pUnusedNear,pVerts,nSource,pOut)) return;
+#else
+        if(g_ClipMask & 1) if(!r_ClipFlatPlane(FlatNearPlane(),pVerts,nSource,pOut)) return;
+#endif
+#ifdef D3D_SDK242
+        if(g_ClipMask & 4) if(!ClipLeft((TLVertex *)&pUnusedLeft,pVerts,nSource,pOut)) return;
+#else
+        if(g_ClipMask & 4) if(!r_ClipFlatPlane(FlatLeftPlane(),pVerts,nSource,pOut)) return;
+#endif
+#ifdef D3D_SDK242
+        if(g_ClipMask & 8) if(!ClipTop((TLVertex *)&pUnusedTop,pVerts,nSource,pOut)) return;
+#else
+        if(g_ClipMask & 8) if(!r_ClipFlatPlane(FlatTopPlane(),pVerts,nSource,pOut)) return;
+#endif
+#ifdef D3D_SDK242
+        if(g_ClipMask & 16) if(!ClipRight((TLVertex *)&pUnusedRight,pVerts,nSource,pOut)) return;
+#else
+        if(g_ClipMask & 0x10) if(!r_ClipFlatPlane(FlatRightPlane(),pVerts,nSource,pOut)) return;
+#endif
+#ifdef D3D_SDK242
+        if(g_ClipMask & 32) if(!ClipBottom((TLVertex *)&pUnusedBottom,pVerts,nSource,pOut)) return;
+#else
+        if(g_ClipMask & 0x20) if(!r_ClipFlatPlane(FlatBottomPlane(),pVerts,nSource,pOut)) return;
+#endif
+#ifdef D3D_SDK242
+        if(g_ClipMask & 2) if(!ClipFar((TLVertex *)&pUnusedFar,pVerts,nSource,pOut)) return;
+#else
+        if(g_ClipMask & 2) if(!r_ClipFlatPlane(FlatFarPlane(),pVerts,nSource,pOut)) return;
+#endif
+        pCur=pVerts;
+        nRemaining=nSource;
+        if(nRemaining) do
+        {
+#ifdef D3D_SDK242
+            float *pScales=(float *)((uint8 *)&g_ViewParams+0x21c);
+            float reciprocalZ=1.0f/pCur->m_Vec.z;
+            pCur->rhw=reciprocalZ;
+            pCur->m_Vec.x=(pCur->m_Vec.x*pScales[0]+pCur->m_Vec.z*pScales[1])*reciprocalZ;
+            pCur->m_Vec.y=(pCur->m_Vec.y*pScales[2]+pCur->m_Vec.z*pScales[3])*reciprocalZ;
+            pCur->m_Vec.z=(pCur->m_Vec.z*pScales[4]+pScales[5])*reciprocalZ;
+#else
+            ProjectVertexToScreen(pCur, &g_ViewParams);
+#endif
+            ++pCur;
+        } while(--nRemaining);
+    }
+    else
+    {
+        pCur=pVerts;
+        nRemaining=nSource;
+        if(nRemaining) do
+        {
+            pCur->rhw=MatVMul_InPlace_H((DMatrix *)((uint8 *)&g_ViewParams+0x1dc), &pCur->m_Vec);
+            ++pCur;
+        } while(--nRemaining);
+    }
+    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,pVerts,nSource,(D3DDP_DONOTCLIP | D3DDP_DONOTLIGHT | D3DDP_DONOTUPDATEEXTENTS));
+    ++g_nWorldPoliesDrawn;
+}
 void	r_DrawPanningSkyPolies();					// 0x10009430
 void	r_DrawLMPolies();							// 0x1000fb40
 void	r_DrawSinglePassLMPolies();					// 0x1003da30
@@ -314,14 +562,14 @@ static void r_DisableTexture()	// (2.1: a second copy of d3d_DisableTexture, loc
 }
 #endif
 
-static void r_DrawFlatPolies()
+void r_DrawFlatPolies()
 	{
 	PolyQ *pCur, *pNext;
 
 	for(pCur=g_FlatQHead; pCur; pCur=pNext)
 	{
-		g_ClipMask = pCur->m_ClipMask;
 		pNext = pCur->m_pNext;
+		g_ClipMask = pCur->m_ClipMask;
 		r_ReallyDrawFlatPoly(pCur->m_pPoly);
 		sb_Free(&g_ObjectQueueBank, pCur);
 }
@@ -499,7 +747,7 @@ static void r_UpdateCloudMapIntensity()
 {
 	SharedTexture *pCloudMap;
 	TextureData *pData;
-	TextureMipData (*pMip)[4]; // OURS: address of the four-mip array, live across dalloc.
+	TextureMipData (*pMip)[4];
 	uint32 unused, x, y;
 	uint8 *pSrcLine, *pDestLine, *pSrc, *pDest;
 	DEPalette *pPalette;
@@ -615,7 +863,7 @@ int d3d_RenderScene(SceneDesc *pDesc)
 			{
 				*pMap++ = (uint8)(val >> 16);
 				val += step;
-	}
+			}
 
 			pMap = g_LightScaleMaps[1];
 			step = (uint32)(g_GlobalLightScale.y * 65536.0f);
@@ -625,25 +873,25 @@ int d3d_RenderScene(SceneDesc *pDesc)
 			{
 				*pMap++ = (uint8)(val >> 16);
 				val += step;
-}
+			}
 
 			pMap = g_LightScaleMaps[2];
 			step = (uint32)(g_GlobalLightScale.z * 65536.0f);
 			val = 0;
 			i=256;
 			while(i--)
-{
+			{
 				*pMap++ = (uint8)(val >> 16);
 				val += step;
-}
+			}
 
 
 			g_PrevLightScale = g_GlobalLightScale;
 		}
 
 		g_VertexQCount = 0;
-		g_FlatQHead = 0;
 		g_GouraudQHead = 0;
+		g_FlatQHead = 0;
 		g_LMQHead = 0;
 		g_pStruct->m_Unknown40[1] = 0;
 		g_pStruct->m_Unknown40[0] = 0;

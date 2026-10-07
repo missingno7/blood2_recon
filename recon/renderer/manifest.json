@@ -554,7 +554,9 @@
      "d3d_RenderScene": "0x19970",
      "d3d_TermPolyDrawPools": "0x1a350",
      "re:^___sti__d3d_draw_cpp_": "0x1a3a0",
-     "d3d_InitPolyDrawPools": "0x1a3c0"
+     "d3d_InitPolyDrawPools": "0x1a3c0",
+     "r_DrawFlatPolies": "0x19260",
+     "r_ReallyDrawFlatPoly": "0x17dc0"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_Clear": "0x18f70",
@@ -567,10 +569,13 @@
      "d3d_RenderScene": "0x19290",
      "d3d_TermPolyDrawPools": "0x19c00",
      "re:^___sti__d3d_draw_cpp_": "0x19c50",
-     "d3d_InitPolyDrawPools": "0x19c70"
+     "d3d_InitPolyDrawPools": "0x19c70",
+     "r_DrawFlatPolies": "0x18b60",
+     "r_ReallyDrawFlatPoly": "0x184b0"
     }
    },
    "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
     "recon/renderer/include/renderer_avp2",
     "recon/renderer/include",
     "recon/libs/appheaders",
@@ -1536,10 +1541,12 @@
    },
    "functions": {
     "d3d.ren": {
-     "ProjectVertexToScreen": "0xaaf0"
+     "ProjectVertexToScreen": "0xaaf0",
+     "r_TransformFlatClipVertex": "0x3b010"
     },
     "soft.ren": {
-     "ProjectVertexToScreen": "0x12a30"
+     "ProjectVertexToScreen": "0x12a30",
+     "r_TransformFlatClipVertex": "0x12aa0"
     },
     "d3d.ren@sdk24.2a": {
      "ProjectVertexToScreen": "0x22450"
