@@ -1,3 +1,8 @@
+// Evidence: Shogo Linux symbols and Blood II Server.dll 0x2039c layout.
+// Original header: server_extradata.h (descendant filename); attribution details remain below.
+// Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
+// OURS: header text, comments and uncertain names are reconstruction work, not original source.
+// Verification: consuming whole TUs are compiled for both images; engverify supplies strict status.
 // server_extradata.h -- per-object-type extra data of server objects (server_extradata.cpp).
 //
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.

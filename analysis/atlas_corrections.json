@@ -3192,8 +3192,11 @@
     },
     "0x59300": {
       "tu": "shellnet.cpp",
-      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
-      "name": null
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 6 (2026-10-07): OnLoadWorldPacket now strict: reuse incoming packet variable for outgoing packet writes; SendPacket uses response variable. No declaration-count change or peer loss. Shogo Mac handler correspondence supports OnLoadWorldPacket at medium confidence; held CPacket::WriteType is an inline-accessor string, not reliable function attribution.",
+      "name": null,
+      "ours_reconstruction_symbol": "?OnLoadWorldPacket@@YAKPAVCClientShell@@PAVCPacket@@@Z",
+      "native_name_hypothesis": "OnLoadWorldPacket",
+      "native_name_confidence": "medium"
     },
     "0x59420": {
       "tu": "shellnet.cpp",
@@ -3644,6 +3647,111 @@
       "tu": "text_mgr.cpp",
       "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md | docs/seed_pass/jupiter_legacy.md section 3: text_mgr.cpp function map",
       "name": "DeleteAllFonts"
+    },
+    "0x32660": {
+      "name": "lasm_AddUserFunction2",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x326f0": {
+      "name": "lasm_FindFunction",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x32730": {
+      "name": "lasm_AllocateFunction",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x32750": {
+      "name": "lasm_AddUserFunction",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x33130": {
+      "name": "lasm_SkipPast",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x32c00": {
+      "name": "lasm_ClearFunction",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x331f0": {
+      "name": "lasm_RemoveFunction",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x31b20": {
+      "name": "lasm_PushFloat",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x31c10": {
+      "name": "lasm_PopFloat",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x31c30": {
+      "name": "lasm_ReadLVarFloat",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x2ca70": {
+      "name": null,
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): IsInitted is strict at the input-region address; references DirectInput pointer VA 0x490678. Equal body at 0x1d960 is ambiguous and unclaimed. DirectInput 5 API comes from official DX6 SDK. Jupiter name and input TU are hypotheses, not high-confidence native attribution.",
+      "ours_reconstruction_symbol": "?input_IsInitted@@YA_NPAUInputMgr@@@Z"
+    },
+    "0x63c00": {
+      "name": "spr_Destroy",
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict; Shogo sibling sprite symbols support the name. OURS measured animation stride 0x3c, frame stride 4, tracker words +0/+4/+8/+c/+10."
+    },
+    "0x63c60": {
+      "name": "spr_InitTracker",
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict; Shogo sibling sprite symbols support the name. OURS measured animation stride 0x3c, frame stride 4, tracker words +0/+4/+8/+c/+10."
+    },
+    "0x42060": {
+      "name": null,
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict om_Term requires DRESULT return. Both oracle epilogues return zero; AVP2 YAK symbol corroborates return type. Ten object-type banks advance 0x1c.",
+      "signature_evidence": "DRESULT om_Term(ObjectMgr*)"
+    },
+    "0x37190": {
+      "name": null,
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict model_Construct in both images. Native Model::Model name has medium sibling confidence only; no high-confidence native-name correction is asserted.",
+      "ours_layout": "0xfc allocation; filename pointers +0xc/+0xd0 initialized before self +8"
+    },
+    "0x37400": {
+      "name": null,
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict binary-guided model helper. Native name and original TU filename uncertain; source symbol is explicitly OURS.",
+      "ours_reconstruction_symbol": "?model_ReleaseNodeTreeStorage@@YAXPAUModelNodeStorageView@@@Z",
+      "ours_layout": "child stride 0x34; animation allocation count*0x40; root node inline +0x40, pointer array +0x3c"
+    },
+    "0x37820": {
+      "name": null,
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict binary-guided model helper. Native name and original TU filename uncertain; source symbol is explicitly OURS.",
+      "ours_reconstruction_symbol": "?model_ResizeAnimArrayStorage@@YAXPAUModelAnimArrayStorageView@@@Z",
+      "ours_layout": "child stride 0x34; animation allocation count*0x40; root node inline +0x40, pointer array +0x3c"
+    },
+    "0x376a0": {
+      "name": null,
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict binary-guided model helper. Native name and original TU filename uncertain; source symbol is explicitly OURS.",
+      "ours_reconstruction_symbol": "?model_BuildNodePointerArray@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z",
+      "ours_layout": "child stride 0x34; animation allocation count*0x40; root node inline +0x40, pointer array +0x3c"
+    },
+    "0x1bf0": {
+      "name": null,
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict UpdateAnimations sprite-surface walker; original TU and native name uncertain. Link next +4, tracker +c, list head client manager +0xd50, current shell +0x1000, frame time shell +0x2c, texture surface +0x48.",
+      "ours_reconstruction_symbol": "?UpdateAnimations@@YAXPAVCClientMgr@@@Z"
     }
   },
   "Server.dll": {
@@ -4786,6 +4894,89 @@
       "name": "_purecall",
       "evidence": "recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
       "tu": null
+    },
+    "0x121b7": {
+      "name": "lasm_AddUserFunction2",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x12227": {
+      "name": "lasm_FindFunction",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x12255": {
+      "name": "lasm_AllocateFunction",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x12277": {
+      "name": "lasm_AddUserFunction",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x129ad": {
+      "name": "lasm_SkipPast",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x125f2": {
+      "name": "lasm_ClearFunction",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x12a3f": {
+      "name": "lasm_RemoveFunction",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x11899": {
+      "name": "lasm_PushFloat",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x11939": {
+      "name": "lasm_PopFloat",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x1194d": {
+      "name": "lasm_ReadLVarFloat",
+      "tu": "lasm.cpp",
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict in both images; Shogo Linux/Mac symbol signatures and target call graph support this LASM name. Stack-top pointer is verified, backing allocation extent unknown."
+    },
+    "0x1aa46": {
+      "name": null,
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict om_Term requires DRESULT return. Both oracle epilogues return zero; AVP2 YAK symbol corroborates return type. Ten object-type banks advance 0x1c.",
+      "signature_evidence": "DRESULT om_Term(ObjectMgr*)"
+    },
+    "0x145a5": {
+      "name": null,
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict model_Construct in both images. Native Model::Model name has medium sibling confidence only; no high-confidence native-name correction is asserted.",
+      "ours_layout": "0xfc allocation; filename pointers +0xc/+0xd0 initialized before self +8"
+    },
+    "0x147c4": {
+      "name": null,
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict binary-guided model helper. Native name and original TU filename uncertain; source symbol is explicitly OURS.",
+      "ours_reconstruction_symbol": "?model_ReleaseNodeTreeStorage@@YAXPAUModelNodeStorageView@@@Z",
+      "ours_layout": "child stride 0x34; animation allocation count*0x40; root node inline +0x40, pointer array +0x3c"
+    },
+    "0x14b26": {
+      "name": null,
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict binary-guided model helper. Native name and original TU filename uncertain; source symbol is explicitly OURS.",
+      "ours_reconstruction_symbol": "?model_ResizeAnimArrayStorage@@YAXPAUModelAnimArrayStorageView@@@Z",
+      "ours_layout": "child stride 0x34; animation allocation count*0x40; root node inline +0x40, pointer array +0x3c"
+    },
+    "0x149f0": {
+      "name": null,
+      "tu": null,
+      "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict binary-guided model helper. Native name and original TU filename uncertain; source symbol is explicitly OURS.",
+      "ours_reconstruction_symbol": "?model_BuildNodePointerArray@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z",
+      "ours_layout": "child stride 0x34; animation allocation count*0x40; root node inline +0x40, pointer array +0x3c"
     }
   },
   "soft.ren": {

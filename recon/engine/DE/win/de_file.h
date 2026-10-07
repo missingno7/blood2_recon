@@ -1,3 +1,8 @@
+// Evidence: Shogo Linux symbols and Blood II df_GetFileInfo/df_FindNext layouts.
+// Original header: de_file.h (debug-directory hypothesis); attribution details remain below.
+// Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
+// OURS: header text, comments and uncertain names are reconstruction work, not original source.
+// Verification: consuming whole TUs are compiled for both images; engverify supplies strict status.
 // de_file.h -- engine file trees: DOS directories and rez files behind one interface (df_*).
 //
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.

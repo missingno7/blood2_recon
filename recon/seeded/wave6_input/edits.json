@@ -1,0 +1,23 @@
+{
+"input.cpp": [
+[
+"text",
+[
+"// RECONSTRUCTED SOURCE -- NOT original Monolith source.\n",
+"// Original file: input.cpp; LT1 directory unconfirmed.\n",
+"// Seed licence: unclear; Jupiter text is stored only as copy ranges.\n",
+"// Names: input_IsInitted is a Jupiter hypothesis; location is supported by input-region/global binding.\n",
+"// Verification: strict Client.exe at RVA 0x2ca70; ambiguous equal body at 0x1d960 is not claimed.\n",
+"// Seed: Jupiter LT2 input.cpp; DirectInput 5 interface selected from the official DX6 SDK.\n",
+"// OURS: minimal LT1 TU context; only input_IsInitted is reconstructed here.\n",
+"#include \"input_lt1.h\"\n",
+"static LPDIRECTINPUT g_pDirectInput;\n"
+]
+],
+[
+"copy",
+1198,
+1202
+]
+]
+}

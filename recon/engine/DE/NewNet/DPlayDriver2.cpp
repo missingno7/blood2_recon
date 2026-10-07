@@ -1,3 +1,6 @@
+// OURS: reconstructed text and layout views; native-name evidence and uncertainty follow.
+// Evidence: retail B2.1 driver slots, recovered signatures and Shogo sibling names.
+// Seed: none; licence n/a. Verification: strict whole-module builds for emitted defaults.
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original TU: C:\proj\DE\NewNet\DPlayDriver2.cpp.
 // This private experiment uses own text derived from the Blood II Server.dll CLocalDriver vtable

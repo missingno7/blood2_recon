@@ -405,7 +405,7 @@
 [
 "text",
 [
-"    m_sName = new char [strlen(sName)+1];\r\n"
+"    m_sName = new char [1+strlen(sName)];\r\n"
 ]
 ],
 [
@@ -488,7 +488,7 @@
 [
 "text",
 [
-"  m_sDirName = new char[strlen(szDirName)+1];\r\n"
+"  m_sDirName = new char[1+strlen(szDirName)];\r\n"
 ]
 ],
 [
@@ -549,6 +549,17 @@
 [
 "copy",
 988,
+1032
+],
+[
+"text",
+[
+"      pCur += 1+strlen(sName);\r\n"
+]
+],
+[
+"copy",
+1033,
 1062
 ],
 [
@@ -590,7 +601,7 @@
 "#ifdef REZMGRLITE\r\n",
 "  // SEED PASS: the read-only library refuses write access (Blood II 2.1 Server.dll 0x3e420; the same\r\n",
 "  // check is reconstructed for the LT2.2 Talon REZMGRLITE build by AVP2-Reconstructed)\r\n",
-"  if (!ReadOnly) return FALSE;\r\n",
+"  if (ReadOnly == FALSE) return FALSE;\r\n",
 "#endif\r\n"
 ]
 ],
@@ -602,7 +613,7 @@
 [
 "text",
 [
-"  m_sFileName = new char[strlen(FileName)+1];\r\n"
+"  m_sFileName = new char[1+strlen(FileName)];\r\n"
 ]
 ],
 [
@@ -668,7 +679,7 @@
 [
 "text",
 [
-"  m_sFileName = new char[strlen(FileName)+1];\r\n"
+"  m_sFileName = new char[1+strlen(FileName)];\r\n"
 ]
 ],
 [
@@ -746,7 +757,7 @@
 [
 "text",
 [
-"\tm_sDirSeparators = new char[nLen+1];\r\n"
+"\tm_sDirSeparators = new char[1+nLen];\r\n"
 ]
 ],
 [

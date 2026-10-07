@@ -1,3 +1,4 @@
+// OURS: reconstructed text and layout views; native-name evidence and uncertainty follow.
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original file hypothesis: Console.cpp, from the Client.exe console-function cluster.
 // Seed: none copied; AVP2/Jupiter console implementations differ structurally (major source delta).

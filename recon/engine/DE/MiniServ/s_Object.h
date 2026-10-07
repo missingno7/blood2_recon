@@ -1,3 +1,8 @@
+// Evidence: Shogo Linux symbols and the S_Object.cpp retail region.
+// Original header: s_Object.h (descendant filename); attribution details remain below.
+// Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
+// OURS: header text, comments and uncertain names are reconstruction work, not original source.
+// Verification: consuming whole TUs are compiled for both images; engverify supplies strict status.
 // s_Object.h -- server object helpers.  PARTIAL.
 //
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.

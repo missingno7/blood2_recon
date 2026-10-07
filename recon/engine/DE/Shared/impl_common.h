@@ -1,3 +1,8 @@
+// Evidence: Shogo Linux symbols, released AppHeaders slots and retail callers.
+// Original header: impl_common.h (descendant filename); attribution details remain below.
+// Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
+// OURS: header text, comments and uncertain names are reconstruction work, not original source.
+// Verification: consuming whole TUs are compiled for both images; engverify supplies strict status.
 // impl_common.h -- helper routines shared by the client and server implementations (impl_common.cpp).
 //
 // RECONSTRUCTED HEADER -- Blood II reconstruction project; NOT original Monolith source.

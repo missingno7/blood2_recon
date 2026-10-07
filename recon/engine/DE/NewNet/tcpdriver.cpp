@@ -1,3 +1,4 @@
+// OURS: reconstructed text and layout views; native-name evidence and uncertainty follow.
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original TU: C:\proj\DE\NewNet\tcpdriver.cpp.
 // Seed: none used; no source text copied. All names and body text are ours.

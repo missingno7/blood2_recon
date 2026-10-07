@@ -1,6 +1,7 @@
+// Evidence: read-only B2.1 model bodies and measured offsets. Seed: none; licence n/a.
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // BINARY_GUIDED from read-only Blood II 2.1 binaries; Server.dll RVA 0x145a5 strict,
-// Client.exe RVA 0x37190 is a Shogo/xmodule hypothesis and remains unproven.
+// Client.exe RVA 0x37190 is also strict; both images verified by engverify in wave 6.
 // Original TU: model*.cpp; exact filename uncertain. Seed: none.
 // Shogo Linux sibling symbol calls the Server function Model::Model() (medium confidence).
 // OURS: function, struct, field names and field types below are descriptive guesses where noted;
@@ -33,13 +34,13 @@ void *model_Construct()
 {
     ModelInit *p = (ModelInit *)dalloc(0xfc);
     memset(p, 0, 0xfc);
-    p->bounds[0] = 200.0f; p->bounds[1] = 200.0f; p->bounds[2] = 200.0f;
     p->allocation += 0xfc;
     p->filename = g_EmptyString;
-    p->bounds[3] = -200.0f; p->bounds[4] = -200.0f; p->bounds[5] = -200.0f;
     p->secondFilename = g_EmptyString;
-    p->radius = 200.0f;
     p->self = p;
+    p->bounds[0] = 200.0f; p->bounds[1] = 200.0f; p->bounds[2] = 200.0f;
+    p->bounds[3] = -200.0f; p->bounds[4] = -200.0f; p->bounds[5] = -200.0f;
+    p->radius = 200.0f;
     p->count = 7.0f;
     p->tag = 0x48435000;
     p->padding0 = 0.0f;
@@ -72,4 +73,98 @@ void model_ReleaseNestedStorage(ModelCleanupView *p)
         }
         dfree(p->ours_children30);
     }
+}
+
+
+// OURS: private wave-6 view of the recursive model-node storage cleanup at
+// Server 0x147c4 / Client 0x37400. Field names describe observed offsets only.
+struct ModelNodeStorageView {
+    ModelNodeStorageView *ours_owner00;
+    char ours_pad04[4];
+    void *ours_storage08;
+    char ours_pad0c[0x1c];
+    void *ours_storage28;
+    char ours_pad2c[4];
+    ModelNodeStorageView *ours_children30;
+};
+struct ModelNodeStorageOwnerView {
+    char ours_pad00[0x34];
+    unsigned long ours_child_count34;
+};
+void model_ReleaseNodeTreeStorage(ModelNodeStorageView *p)
+{
+    unsigned long i;
+    if (p->ours_storage28) {
+        dfree(p->ours_storage28);
+        p->ours_storage28 = 0;
+    }
+    if (p->ours_storage08) {
+        dfree(p->ours_storage08);
+        p->ours_storage08 = 0;
+    }
+    if (p->ours_children30) {
+        i = 0;
+        if (i < ((ModelNodeStorageOwnerView *)p->ours_owner00)->ours_child_count34) {
+            do {
+                model_ReleaseNodeTreeStorage(&p->ours_children30[i]);
+                ++i;
+            } while (i < ((ModelNodeStorageOwnerView *)p->ours_owner00)->ours_child_count34);
+        }
+        dfree(p->ours_children30);
+        p->ours_children30 = 0;
+    }
+}
+
+
+// OURS: private wave-6 offset view of the storage resize helper at Server
+// 0x14b26 / Client 0x37820; field meanings remain unknown.
+struct ModelAnimArrayStorageView {
+    char ours_pad00[0x14];
+    unsigned long ours_allocation14;
+    char ours_pad18[0x6c];
+    unsigned long ours_count84;
+    char ours_pad88[0x40];
+    void *ours_arrayc8;
+    unsigned long ours_countcc;
+};
+void model_ResizeAnimArrayStorage(ModelAnimArrayStorageView *p)
+{
+    unsigned long size;
+    if (p->ours_arrayc8) {
+        dfree(p->ours_arrayc8);
+        p->ours_arrayc8 = 0;
+    }
+    p->ours_countcc = p->ours_count84;
+    size = p->ours_count84 << 6;
+    p->ours_arrayc8 = dalloc(size);
+    p->ours_allocation14 += size;
+}
+
+
+// OURS: measured model-node pointer table views for the binary-guided helpers below.
+struct ModelNodeArrayOwnerView {
+    char ours_pad00[0x3c];
+    ModelNodeStorageView **ours_node_array3c;
+    ModelNodeStorageView ours_root_node40;
+};
+struct ModelNodeArrayCountView {
+    char ours_pad00[0x14];
+    unsigned long ours_allocation14;
+    char ours_pad18[0x6c];
+    unsigned long ours_node_count84;
+};
+void model_FillNodePointerArray(ModelNodeArrayOwnerView *, ModelNodeStorageView *, unsigned long *);
+void model_BuildNodePointerArray(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner)
+{
+    unsigned long size;
+    unsigned long index;
+    if (pOwner->ours_node_array3c) {
+        dfree(pOwner->ours_node_array3c);
+        pOwner->ours_node_array3c = 0;
+    }
+    size = pCountOwner->ours_node_count84 << 2;
+    pOwner->ours_node_array3c = (ModelNodeStorageView **)dalloc(size);
+    pCountOwner->ours_allocation14 += size;
+    index = 0;
+    model_FillNodePointerArray(pOwner, &pOwner->ours_root_node40, &index);
 }

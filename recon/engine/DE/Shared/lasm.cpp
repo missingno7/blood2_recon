@@ -1,0 +1,132 @@
+// Evidence: Shogo Linux/Mac symbols and read-only B2.1 bodies. Seed: none; licence n/a.
+// RECONSTRUCTED SOURCE -- NOT original Monolith source.
+// Original file: DE/Shared/lasm.cpp (source reconstructed from the binary).
+// Seed licence: n/a; no source seed used. Evidence: Shogo Linux/Mac symbol and call-graph evidence; no seed source text copied.
+// Names/layout: sibling symbols plus Blood II 2.1 call targets and object offsets.
+// OURS: recovered prefixes of LASM manager/function structures for source-level reconstruction.
+// Verified: ten reconstructed LASM functions are strict in both shipping images in a private manifest-extension build. The stack-top pointer is recovered; backing storage extent remains unresolved.
+
+struct __hhashtable;
+struct __hhashelement;
+struct LAsmMgr_t { char pad_00[0x18]; __hhashtable *m_pFunctionTable; };
+typedef void (*LAsmUserFunction)(LAsmMgr_t *);
+struct LFunction_t { unsigned long type; LAsmUserFunction callback; __hhashelement *element; char private_0c[0x50]; char **variables; unsigned long variable_count; char private_64[4]; char *compiled; unsigned long compiled_size; };
+extern unsigned long lasm_AddUserFunction2(LAsmMgr_t *, char *, LAsmUserFunction, unsigned long);
+extern void *dalloc_z(unsigned long);
+extern "C" void *memset(void *, int, unsigned int);
+extern "C" unsigned long strlen(const char *);
+extern __hhashelement *hs_FindElement(__hhashtable *, void *, unsigned long);
+extern __hhashelement *hs_AddElement(__hhashtable *, void *, unsigned long);
+extern void hs_RemoveElement(__hhashtable *, __hhashelement *);
+extern void *hs_GetElementUserData(__hhashelement *);
+extern void hs_SetElementUserData(__hhashelement *, void *);
+
+LFunction_t *lasm_FindFunction(LAsmMgr_t *mgr, char *name)
+{
+    unsigned long length = strlen(name) + 1;
+    __hhashelement *element = hs_FindElement(mgr->m_pFunctionTable, name, length);
+    if (element)
+        return (LFunction_t *)hs_GetElementUserData(element);
+    return 0;
+}
+
+LFunction_t *lasm_AllocateFunction()
+{
+    LFunction_t *p = (LFunction_t *)dalloc_z(0x70);
+    memset((char *)p + 0x0c, 0xff, 0x50);
+    return p;
+}
+
+unsigned long lasm_AddUserFunction2(LAsmMgr_t *mgr, char *name, LAsmUserFunction callback, unsigned long type)
+{
+    LFunction_t *function = lasm_FindFunction(mgr, name);
+    if (function)
+    {
+        if (function->type == 1)
+            return 1;
+        hs_RemoveElement(mgr->m_pFunctionTable, function->element);
+        function->element = 0;
+    }
+    else
+        function = lasm_AllocateFunction();
+
+    function->type = type;
+    function->callback = callback;
+    function->element = hs_AddElement(mgr->m_pFunctionTable, name, strlen(name) + 1);
+    hs_SetElementUserData(function->element, function);
+    return 0;
+}
+
+unsigned long lasm_AddUserFunction(LAsmMgr_t *mgr, char *name, LAsmUserFunction fn)
+{
+    return lasm_AddUserFunction2(mgr, name, fn, 0);
+}
+
+int lasm_SkipPast(char **text, char delimiter)
+{
+    char *p = *text;
+    while (*p == delimiter)
+        ++p;
+    if (*p == 0)
+        return 1;
+    *text = p;
+    return 0;
+}
+
+
+
+extern void dfree(void *);
+
+unsigned long lasm_ClearFunction(LAsmMgr_t *mgr, LFunction_t *function)
+{
+    hs_RemoveElement(mgr->m_pFunctionTable, function->element);
+    for (unsigned long i = 0; i < function->variable_count; ++i)
+        dfree(function->variables[i]);
+    dfree(function->variables);
+    dfree(function->compiled);
+    memset(function, 0, 0x70);
+    memset((char *)function + 0x0c, 0xff, 0x50);
+    return 0;
+}
+
+unsigned long lasm_RemoveFunction(LAsmMgr_t *mgr, LFunction_t *function)
+{
+    lasm_ClearFunction(mgr, function);
+    dfree(function);
+    return 0;
+}
+
+
+struct LVar_t { unsigned long type; float value; };
+// OURS: symbol label for the verified stack-top pointer; backing stack extent is not reconstructed here.
+static LVar_t *g_lasm_stack;
+void lasm_PushFloat(float value)
+{
+    g_lasm_stack->type = 1;
+    *(unsigned long *)(&g_lasm_stack->value) = *(unsigned long *)(&value);
+    g_lasm_stack = (LVar_t *)((char *)g_lasm_stack + 8);
+}
+
+
+extern float lasm_ReadLVarFloat(LVar_t *value);
+float lasm_PopFloat()
+{
+    --g_lasm_stack;
+    return lasm_ReadLVarFloat(g_lasm_stack);
+}
+
+extern void lasm_RunFunction(LFunction_t *function);
+extern "C" double atof(const char *text);
+float lasm_ReadLVarFloat(LVar_t *value)
+{
+    if (value->type == 0)
+        return *(float *)(*(char **)((char *)value + 4) + 0x18);
+    if (value->type == 1)
+        return value->value;
+    if (value->type == 2)
+        return (float)atof(*(char **)((char *)value + 4));
+    if (value->type == 3)
+        return lasm_ReadLVarFloat((LVar_t *)*(char **)((char *)value + 4));
+    lasm_RunFunction((LFunction_t *)*(char **)((char *)value + 4));
+    return lasm_PopFloat();
+}

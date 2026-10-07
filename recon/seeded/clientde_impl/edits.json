@@ -601,15 +601,15 @@
 "text",
 [
 "\tg_Ticks_Total = 0;\r\n",
-"\tg_Ticks_ServerUpdate = 0;\r\n",
+"\tg_Ticks_ServerUpdate = 0UL;\r\n",
 "\tg_Ticks_ClientShell = 0;\r\n",
 "\tg_Ticks_NetUpdate = 0;\r\n",
 "\tg_Ticks_Render = 0;\r\n",
-"\tg_Ticks_Render_Objects = 0;\r\n",
-"\tg_Ticks_Render_ParticleSystems = 0;\r\n",
-"\tg_Ticks_Render_Sprites = 0;\r\n",
-"\tg_Ticks_Render_WorldModels = 0;\r\n",
-"\tg_Ticks_Render_Models = 0;\r\n",
+"\tg_Ticks_Render_Objects = 0UL;\r\n",
+"\tg_Ticks_Render_ParticleSystems = 0UL;\r\n",
+"\tg_Ticks_Render_Sprites = 0UL;\r\n",
+"\tg_Ticks_Render_WorldModels = 0UL;\r\n",
+"\tg_Ticks_Render_Models = 0UL;\r\n",
 "\tg_Ticks_Lighting = 0;\r\n",
 "\tg_Ticks_Sound = 0;\r\n",
 "}\r\n"
@@ -2732,7 +2732,7 @@
 [
 "text",
 [
-"\t\t\t\tpPoly->m_pSurface->m_Flags |= SURF_INVISIBLE;\r\n"
+"\t\t\t\tpPoly->m_pSurface->m_Flags = pPoly->m_pSurface->m_Flags | SURF_INVISIBLE;\r\n"
 ]
 ],
 [
@@ -3458,7 +3458,7 @@
 [
 "text",
 [
-"\tvsprintf(str, pMsg, marker);\r\n"
+"\tvsprintf(&str[0], pMsg, marker);\r\n"
 ]
 ],
 [
@@ -5856,7 +5856,7 @@
 "\tchar str[500];\r\n",
 "\r\n",
 "\tva_start(marker, pMsg);\r\n",
-"\tvsprintf(str, pMsg, marker);\r\n"
+"\tvsprintf(&str[0], pMsg, marker);\r\n"
 ]
 ],
 [
@@ -6054,7 +6054,7 @@
 [
 "text",
 [
-"\tsetup.m_SkinName.m_pFilename = pStruct->m_SkinName;\r\n",
+"\tsetup.m_SkinName.m_pFilename = &pStruct->m_SkinName[0];\r\n",
 "\tsetup.m_SkinName.m_FileType = FILE_CLIENTFILE;\r\n"
 ]
 ],
@@ -6490,7 +6490,9 @@
 [
 "\tfloat xAngle, yAngle, xCoord, yCoord, xScale, yScale;\r\n",
 "\tfloat halfWidth, halfHeight, centerX, centerY, wx, wy;\r\n",
-"\tDVector vRight, vUp, vForward;\r\n",
+"\tDVector vRight;\n",
+"\tDVector vUp;\n",
+"\tDVector vForward;\n",
 "\r\n"
 ]
 ],

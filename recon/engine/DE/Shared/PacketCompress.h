@@ -1,3 +1,8 @@
+// Evidence: Shogo Linux symbols and Blood II Server.dll 0x1b201..0x1b2ac.
+// Original header: PacketCompress.h (our filename hypothesis); attribution details remain below.
+// Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
+// OURS: header text, comments and uncertain names are reconstruction work, not original source.
+// Verification: consuming whole TUs are compiled for both images; engverify supplies strict status.
 // PacketCompress.h -- Huffman compression of update packets and the packet measuring that builds the
 // compression tables (Net_G.tbl / Net_UG.tbl).
 //

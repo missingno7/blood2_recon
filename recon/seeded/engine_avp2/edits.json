@@ -30798,18 +30798,10 @@
 "\tif(dResult == DE_OK)\r\n",
 "\t{\r\n",
 "\t\t// Tell the server we're ready.\r\n",
-"\t\tpResponse = packet_Get();\r\n"
-]
-],
-[
-"copy",
-220,
-221
-],
-[
-"text",
-[
-"\t\tpResponse->WriteByte(0);\r\n"
+"\t\tpResponse = packet_Get();\r\n",
+"\t\tpPacket = pResponse;\r\n",
+"\t\tpPacket->m_Data[0] = CMSG_CONNECTSTAGE;\r\n",
+"\t\tpPacket->WriteByte(0);\r\n"
 ]
 ],
 [

@@ -66,7 +66,7 @@
   "rezmgr.cpp": {
    "base": "libs/rezmgr/rezmgr.cpp",
    "base_sha256": "d31fc2b3fe9412116a24872e6738a8130df4d9829ad7c1a59221184d44dccf64",
-   "sha256": "9cf4fff7fe81d698acc5a18d7e94be0cee9cbd997a285342b89fb6783381b2cc"
+   "sha256": "7e19c03b45c9bd257f2a2185e0311a8fa4180a29723142047f15d3749b78b081"
   },
   "rezmgr.h": {
    "base": "libs/rezmgr/rezmgr.h",

@@ -11,7 +11,7 @@
   "ClientMgr.cpp": {
    "base": "src/client/clientmgr.cpp",
    "base_sha256": "3b4bf0c194e6e5c9fe0186ac08de590db71f240abd44353e0cce114ff12e92b9",
-   "sha256": "93c7a65537b8c18d6216dce6acf38d1496cb285c5174c542f8827f1e19d99901",
+   "sha256": "0f831553c04e4c2ae769d22523ea8d0da8afcb1da9a48452aa091d03e9351b2d",
    "extra_bases": {
     "include/clientmgr.h": "2791cdaf374358b9594d8ad35b7f4c3b0aa43817e94ed6bd677ee93cdbcfd1e1",
     "include/cmoveabstract.h": "7065578f6959b7bd8ce1cc88e99cd924420b15178d55291d4e43913c0c208596",
@@ -62,7 +62,7 @@
   "ServerMgr.cpp": {
    "base": "src/server/servermgr.cpp",
    "base_sha256": "5ad68899bd2bca81bfca58f5dbf938c71ccaa3fcac3c5056fdfbd25998719c60",
-   "sha256": "ef39de4a01b7045470ed9669bd90053fbe1358638254cde375c05fadfc9c9ca7",
+   "sha256": "904fc61b973b424ad2e637d36acace841e636298ae47ef72674b5e7b57fc12e2",
    "extra_bases": {
     "src/client/consolecommands.cpp": "acdebfdf7293f676c3f5ddf3b152db35c5b51ab69aa01eddf1a902493296dbb9",
     "src/client/shellnet.cpp": "c9480e1cccfe682b7c0e65e300266142fbe44a1083f0a7086c39bc5ba7c767fc",
@@ -123,7 +123,7 @@
   "servermgr_lt1.h": {
    "base": "include/servermgr.h",
    "base_sha256": "4aa5ee8133e56d13c07156f1c1ad89ef0b3821c023df59c623f028e84e6818ab",
-   "sha256": "ed82f9657a35db501906e1406133fc504d5c42d8360573a5e080168653140de7",
+   "sha256": "694b52f0ea7aa9e147992c93c9858a9f2d31d9e74efedf36e1096ad3f4e260fe",
    "extra_bases": {
     "include/cmoveabstract.h": "7065578f6959b7bd8ce1cc88e99cd924420b15178d55291d4e43913c0c208596",
     "include/motion.h": "7b929eb0cc5e8bdc902537d4b60eb3fe0b0272012f00599e5e694b2f10b47ae1",

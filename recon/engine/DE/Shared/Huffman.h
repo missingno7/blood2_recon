@@ -1,3 +1,8 @@
+// Evidence: Shogo Linux symbols and Blood II Server.dll 0xe3a7..0xea5c.
+// Original header: Huffman.h (paired debug source path); attribution details remain below.
+// Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
+// OURS: header text, comments and uncertain names are reconstruction work, not original source.
+// Verification: consuming whole TUs are compiled for both images; engverify supplies strict status.
 // Huffman.h -- static Huffman coder used for packet compression (Huffman tables are built offline by
 // HuffmanBuilder and loaded from a file by the server; see CServerMgr::Init).
 //

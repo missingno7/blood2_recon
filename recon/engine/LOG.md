@@ -1106,3 +1106,157 @@ Continue direct LT1 IntersectLine, remaining model load/storage and motion behav
 cf_GetFileIdentifier receiver ownership, om_Term's source form, and Console/LASM/input.
 For the remaining packet/FP functions, test supported whole-TU context with all peers
 protected; no regression exception or verifier weakening is authorized.
+
+
+## Engine wave 6 -- 2026-10-07 (engine-wave6)
+
+Baseline HEAD 4ebcd89 was saved before experiments to
+`build/engine_wave6/baseline_status.json`. Whole-module canonical rebuilds and the
+per-function wave-4 regression checker are the authority; neither build_engine.py
+nor engverify.py, materialize_seeded.py, seedtext_audit.py or the official agent
+gate was edited. No previous strict function was lost in either image. Every
+published candidate reproduced all clean object bytes modulo COFF timestamps and
+all verifier statuses from its stored source. No owner regression exception was used.
+
+- Server.dll: 1,339 / 147,867 B -> 1,353 / 148,705 B EXACT/strict (+14 functions, +838 B).
+- Client.exe: 1,593 / 230,826 B -> 1,613 / 232,602 B EXACT/strict (+20 functions, +1776 B).
+
+### Published source and layout findings
+
+Single-function promote.py verify-only and publication succeeded for model_Construct
+and OnLoadWorldPacket. The constructor's existing source statement order now matches
+Client.exe 0x37190 while retaining Server 0x145a5. Reusing OnLoadWorldPacket's incoming
+packet variable for response writes resolves the one-byte Client SIB difference at
+offset 172; SendPacket still receives the response pointer. A new local alias also
+fixed the target but regressed OnUpdatePacket and was rejected. Nine lifetime/access
+variants and five parameter reuse placements were tested; only the peer-safe form
+was published in engine_avp2 copy-range storage.
+
+The owner integration harness in build/engine_wave6 reuses the unchanged official
+strict protection, copy-range rederivation, stored-form audit and transaction helpers
+for additions/shared-header changes outside single-function patch scope. Only the
+lead wrote canonical source/status. Group1, group2 and group3 publication reports
+record required exact rows, fresh baseline, clean reproduction and audit results.
+
+- model_construct.cpp adds three binary-guided helpers, exact in both images:
+  ReleaseNodeTreeStorage (Server 0x147c4 /100 B; Client 0x37400 /128 B),
+  ResizeAnimArrayStorage (0x14b26 /66 B; 0x37820 /80 B), and
+  BuildNodePointerArray (0x149f0 /78 B; 0x376a0 /96 B).
+  Names and offset views are OURS; original native names and exact model TU are
+  uncertain. Children have observed stride 0x34; animation storage uses count*0x40;
+  the node-array owner contains an inline root at +0x40, not a pointer at +0x4c.
+  FillNodePointerArray is declaration-only with its target binding, not a reconstructed
+  body or claimed strict gain. A private duplicate-TU manifest was corrected before
+  accepting counts; the published manifest merges mappings into the existing TU.
+- om_Term is strict at Server 0x1aa46 /101 B and Client 0x42060 /128 B after correcting
+  both definition and shared prototype to DRESULT. Both oracle epilogues return zero;
+  the AVP2 YAK symbol supports this return type. Separate bank termination and +0x1c
+  pointer advance preserve target evaluation order. Old void symbol mapping is rekeyed.
+- lasm.cpp reconstructs ten functions, exact in both images: FindFunction,
+  AllocateFunction, AddUserFunction2, AddUserFunction, SkipPast, ClearFunction,
+  RemoveFunction, PushFloat, PopFloat and ReadLVarFloat. LASM contributes 493 Server
+  and 640 Client strict bytes. Names have Shogo Linux/Mac evidence; structure prefixes
+  are OURS measured views. Only the stack-top pointer is recovered; backing allocation
+  and extent remain unknown. RunFunction is a bound external dependency. No seed text
+  was used to write these bodies.
+- Client sprite.cpp adds spr_Destroy at 0x63c00 /96 B and spr_InitTracker at
+  0x63c60 /64 B. sprite_lt1.h is an OURS shared view: animation stride 0x3c,
+  frame stride 4, tracker pointer/time/flag words +0/+4/+8/+c/+10. UpdateAnimations
+  at 0x1bf0 /96 B is strict with the same header. client_object_wave6 stores its
+  generic type/signature matches as pinned AVP2 cobject.cpp/mss.h copy ranges; the
+  offset views and remaining implementation are OURS. Its original TU/native name remain
+  uncertain: it walks the sprite-surface list at manager +0xd50, shell at +0x1000,
+  shell frame time +0x2c, tracker at link +0xc, texture at surface +0x48.
+  spr_UpdateTracker remains explicitly UNPROVEN and is not counted as a gain.
+- Client input_IsInitted is exact at 0x2ca70 /16 B. The equal body at 0x1d960 is not
+  claimed. Input-region placement and DirectInput pointer VA 0x490678 support the
+  expected address. wave6_input stores four copied Jupiter function lines as copy
+  ranges plus OURS minimal declarations; official DX6 SDK selects DirectInput 5.
+  The materialized input.cpp is never stored in recon/seeded.
+- All twelve engine entries in docs/provenance_audit.md now carry the missing
+  reconstruction/evidence/OURS signals, original-header uncertainty, licence and
+  whole-TU verification statements. They cover Shared, MiniServ, NewNet and win headers.
+  A final complete sweep also adds explicit OURS/Evidence labels to Console, DPlay
+  defaults, TCP and both new sprite files; every engine C/C++ file passes the header
+  signal check. Group3 proves these comment-only changes preserve all objects/statuses.
+
+### Provenance results and limitations
+
+Genuine, object-identical source-form changes reduce pre-existing stored inserted
+seed-line totals: ClientMgr 10->9, ClientDE 20->9, impl_common 19->9, ServerMgr 21->16,
+rezmgr 24->18. They use type-appropriate literals, array-address forms, separate local
+declarations, explicit compound assignment, explicit callback address/member calls,
+and equivalent allocation-size operand order; no cosmetic naming or dead expressions.
+Current per-file storage is rederived so shellnet, ClientMgr and the om_Term shared
+prototype changes survive. All older object bytes remain identical for these cleanup
+changes. Copy-range donor/rebase searches could not close the remaining totals;
+cross-repo rebases and source forms that changed objects or cost matches were rejected.
+
+The raw engine source audit has no stored source with ten matching substantive seed
+lines. Its fraction heuristic still lists ten small old files at >=25%, each below
+ten matching lines; these warnings are not silently treated as a clean fraction scan.
+The separate edits audit has no contiguous inserted run of ten. The user's
+stricter TOTAL-line rule is not claimed fully achieved: three old inserted files
+remain flagged (MoveObject 12, ServerMgr 16, rezmgr 18), down from six at baseline.
+No newly introduced file reaches ten. Full counts are in final_audit.json; audit
+scripts and thresholds were not changed to obtain this result.
+
+### Excluded experiments and residue diagnosis
+
+- IntersectLine/Node remain unreconstructed: best wrapper unmasked differences
+  Server 528/558 at first offset 4, Client 722/752 at offset 10; node Server 288/308,
+  Client 424/440. Later-seed traversal/callback, clipping and polygon semantics differ
+  substantially. The measured edge test uses a normalized plane, 0x18 edge stride and
+  +/-0.1 thresholds, but unverified structures/control flow remain. No strict body
+  was published; see intersect/final_report.json.
+- CalcMotion's LT2 seed is a major source delta (Client oracle has no calls versus
+  later seed helper calls). Older binary-guided bodies still differ broadly in both
+  modules; no motion change was integrated. Model command parser/loader hypotheses
+  also remain private. FillNodePointerArray best differs Server 4/69, Client 27/92;
+  inline-root correction helps its exact caller but not this body.
+- cf_GetFileIdentifier remains UNPROVEN. Correct AddString receiver is manager+0xc,
+  not the descriptor. Best bank-view/local variant has 310/476 differing bytes,
+  first offset 2, candidate 496 B versus target 493; no strict peer losses. StructBank
+  cache/free-list fields at +8/+0x18 are supported, but manager header size/layout
+  and early stack/parameter allocation differ. Excluded.
+- AddClientObjects/AddServerObjects retain Server 17/70 and 19/72, Client 23/88 and
+  25/88, first offset 4: operand reversal worsens them; pre/post count forms give
+  identical code. Register-save/stack shape points to whole-TU context. VisitPVS
+  retains Server 237/255 at offset 13, Client 284/296 at offset 1, with substantive
+  clipping/traversal differences; it is not merely a cheap context residue.
+- spr_UpdateTracker is six bytes/128 from strict in the best private form; branch
+  ordering/modulo/clamp hypotheses did not close it. Input Init is six/68 from strict
+  in a private attempt; callback/global binding remains unresolved. Full later input
+  seeds introduce incompatible API/math dependencies and were not integrated.
+- SoundMgr::Update remains four bytes/2000 different in an inlined packet array SIB
+  expression. Operand permutations, accessor guards, include order and live WORD
+  temporary hypotheses repeat code or fail to improve it. Ctor bank reordering only
+  reduces 527->524 differing bytes/692; ThreadProc remains 128/144. These are excluded.
+  Huffman node search variants also failed both-image strict closure. Render glue
+  seed attempts hit incompatible declarations; polygrid source hypotheses made no
+  strict improvement. No naked code/asm, placement manipulation or dead-byte padding
+  was introduced.
+
+The walker plain source initially failed the stored-form fraction gate (four matches,
+27% of 15 substantive lines). A ClientMgr base copied whitespace but did not cover
+the actual matching type/signature lines; rebasing to cobject.cpp plus the same-repo
+mss.h declarations puts these lines in pinned copy ranges without changing code.
+Both refusals are recorded; the gate and its thresholds remained unchanged.
+
+An old failed baseline-cache entry initially yielded missing-object packets; it was
+quarantined and a fresh baseline rebuilt. Only successful fresh builds count. The
+combined sprite/walker first failed an include path; using the existing shared-header
+search path fixes it. This failure and the unproven candidates remain recorded.
+
+Complete before/after strict rows, gains, regressions, verifier problems, proof-script
+hashes and child reports are in build/engine_wave6/final_report.json. Engine source,
+manifest, non-renderer copy-range units, atlas corrections and generated status changed;
+renderer/driver trees and deltaclass were not touched. No commit, staging, push, reset,
+stash or history operation was performed by engine-wave6.
+
+Next: direct LT1 intersection/motion and model loading; the remaining model Fill body;
+input Init/Term callback binding; sprite tracker branch closure; client object setup,
+particle/polygrid/line systems and render-interface callers. For packet, PVS object
+insertion and sound residues, investigate supported original whole-TU declaration/
+inline/container context with both images protected. Close the three old licence
+findings through reviewed source/storage work without relaxing the total-line rule.

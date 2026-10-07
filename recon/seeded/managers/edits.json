@@ -2211,7 +2211,7 @@
 "\t}\n",
 "\n",
 "\tframeTicks = cnt_EndCounter(&cntTotal);\n",
-"\tg_Ticks_Total += frameTicks;\n",
+"\tg_Ticks_Total = g_Ticks_Total + frameTicks;\n",
 "\n",
 "\tctik_ShowTickStatus();\n",
 "\tmw_ShowMemoryWatches();\n",
@@ -11843,7 +11843,7 @@
 "\n",
 "        pStruct = (Client*)pCur->m_pData;\n",
 "\n",
-"        InternalGetPlayerName(pStruct, pName, nMaxLen);\n",
+"        this->InternalGetPlayerName(pStruct, pName, nMaxLen);\n",
 "        return TRUE;\n",
 "    }\n",
 "\n",
@@ -11870,7 +11870,7 @@
 "\n",
 "        pStruct = (Client*)pCur->m_pData;\n",
 "\n",
-"        InternalGetPlayerName(pStruct, pCi->m_sName, MAX_CLIENTINFO_NAME);\n",
+"        this->InternalGetPlayerName(pStruct, pCi->m_sName, MAX_CLIENTINFO_NAME);\n",
 "        pCi->m_ClientID = pStruct->m_ClientID;\n",
 "\n",
 "        pCi->m_Ping = -1.0f;\n",
@@ -13233,8 +13233,8 @@
 [
 "        pNew = (ObjInfo*)dalloc(sizeof(ObjInfo) * (nAllocatedIDs + UPDATEINFO_CACHESIZE));\n",
 "\n",
-"        memcpy(pNew, pClient->m_ObjInfos, sizeof(ObjInfo)*m_nObjInfos);\n",
-"        memset(&pNew[m_nObjInfos], 0, sizeof(ObjInfo)*UPDATEINFO_CACHESIZE); // Clear all the new object infos.\n"
+"        memcpy(pNew, pClient->m_ObjInfos, m_nObjInfos*sizeof(ObjInfo));\n",
+"        memset(&pNew[m_nObjInfos], 0, UPDATEINFO_CACHESIZE*sizeof(ObjInfo)); // Clear all the new object infos.\n"
 ]
 ],
 [
@@ -15444,7 +15444,7 @@
 "        m_ObjectCallback = DummyIterateObject;\n",
 "        m_LeafCallback = DummyIterateLeaf;\n",
 "        m_AddObjects = AddClientObjects;\n",
-"        m_PortalTest = DummyPortalTest;\n",
+"        m_PortalTest = &DummyPortalTest;\n",
 "        m_pUserData = NULL;\n",
 "    }\n",
 "\n",
@@ -24593,7 +24593,7 @@
 [
 "// Engine strand (Init/Term callees).\r\n",
 "DRESULT     om_Init(ObjectMgr *pMgr, BOOL bClient);                     // objectmgr.cpp 0x1a8c9 (A)\r\n",
-"void        om_Term(ObjectMgr *pMgr);                                   // objectmgr.cpp 0x1aa46 (A)\r\n",
+"DRESULT        om_Term(ObjectMgr *pMgr);                                   // objectmgr.cpp 0x1aa46 (A)\r\n",
 "ServerDE*   CreateLTServerDE(CServerMgr *pServerMgr);                   // serverde_impl.cpp 0x215a7 (S)\r\n",
 "void        InitServerNetHandlers();                                    // S_Net.cpp 0x1e932 (A) name\r\n",
 "void        sm_RemoveClient(CServerMgr *pServerMgr, Client *pClient);   // s_client.cpp 0x1c1ea (S)\r\n",

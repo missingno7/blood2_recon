@@ -1,3 +1,8 @@
+// Evidence: Shogo Linux symbols and Blood II Server.dll 0x42bf0 vtable.
+// Original header: lmessagehelper.h (our filename hypothesis); attribution details remain below.
+// Seed/licence: descendants are structural evidence of unclear licence; no new seed text here.
+// OURS: header text, comments and uncertain names are reconstruction work, not original source.
+// Verification: consuming whole TUs are compiled for both images; engverify supplies strict status.
 // lmessagehelper.h -- LMessageHelper / SLMessageHelper: the server side of LMessageImpl's object and
 // HSTRING serialization (LMessageImpl reaches it through its CPacket; CServerMgr::Init creates one and
 // SetupPacket hands it to every packet).

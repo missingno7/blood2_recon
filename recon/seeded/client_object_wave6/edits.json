@@ -1,0 +1,108 @@
+{
+"cobject_wave.cpp": [
+[
+"text",
+[
+"// RECONSTRUCTED SOURCE -- NOT original Monolith source.\n",
+"// Original TU: unknown. UpdateAnimations is at Client.exe RVA 0x1bf0, outside the main\n",
+"// ClientMgr body; the nearby client-manager relationship is evidence, not TU attribution.\n",
+"// Seed: AVP2 cobject.cpp and mss.h (licence unclear); generic signature/type lines use copy ranges.\n",
+"// OURS: structures and the remaining body are binary-layout reconstructions.\n",
+"// Names are hypotheses except where independently shared with the private sprite candidate.\n",
+"// Verified: Client.exe strict exact at RVA 0x1bf0 in a private full-module build.\n"
+]
+],
+[
+"copy",
+9,
+10,
+"include/mss.h"
+],
+[
+"copy",
+13,
+14,
+"include/mss.h"
+],
+[
+"copy",
+11,
+12,
+"include/mss.h"
+],
+[
+"text",
+[
+"class CClientMgr;\n",
+"#include \"sprite_lt1.h\"\n",
+"struct SpriteSurfaceView { void *m_pSurface; SpriteSurfaceView *m_pNext; U32 m_Unknown08; SpriteTracker_t m_Tracker; };\n",
+"struct SurfaceView { U8 m_Unknown00[0x48]; void *m_pTexture; };\n",
+"struct ShellView { U8 m_Unknown00[0x2c]; float m_GameFrameTime; };\n",
+"struct ClientMgrView { U8 m_Unknown00[0xd50]; SpriteSurfaceView *m_pSurfaceSprites; U8 m_UnknownD54[0x2ac]; ShellView *m_pCurShell; };\n"
+]
+],
+[
+"copy",
+12,
+13
+],
+[
+"copy",
+28,
+30
+],
+[
+"text",
+[
+"    ClientMgrView *pMgr;\n",
+"    ShellView *pShell;\n",
+"    SpriteSurfaceView *pCur;\n",
+"    U32 msFrameTime;\n",
+"    pMgr = (ClientMgrView *)pClientMgr;\n",
+"    pShell = pMgr->m_pCurShell;\n",
+"    if(pShell)\n"
+]
+],
+[
+"copy",
+34,
+35
+],
+[
+"text",
+[
+"        msFrameTime = (U32)(pShell->m_GameFrameTime * 1000.0f);\n",
+"        if(msFrameTime > 0)\n"
+]
+],
+[
+"copy",
+37,
+38
+],
+[
+"text",
+[
+"            for(pCur = pMgr->m_pSurfaceSprites; pCur; pCur = pCur->m_pNext)\n"
+]
+],
+[
+"copy",
+39,
+40
+],
+[
+"text",
+[
+"                spr_UpdateTracker(&pCur->m_Tracker, msFrameTime);\n",
+"                if(pCur->m_Tracker.m_pCurFrame)\n",
+"                    ((SurfaceView *)pCur->m_pSurface)->m_pTexture = (void *)pCur->m_Tracker.m_pCurFrame->m_Value;\n"
+]
+],
+[
+"copy",
+44,
+48
+]
+]
+}

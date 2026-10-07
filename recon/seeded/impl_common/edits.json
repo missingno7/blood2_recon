@@ -407,7 +407,7 @@
 "\t\tRETURN_ERROR(1, CommonLT::GetModelAnimUserDims, DE_INVALIDPARAMS);\r\n",
 "\t}\r\n",
 "\r\n",
-"\tpInstance = (ModelInstance*)hObject;\r\n",
+"\tpInstance = reinterpret_cast<ModelInstance*>(hObject);\r\n",
 "\tif(hAnim >= pInstance->m_AnimTracker.m_pModel->m_nAnims)\r\n",
 "\t{\r\n",
 "\t\tRETURN_ERROR_PARAM(1, CommonLT::GetModelAnimUserDims, DE_INVALIDPARAMS, \"invalid hAnim\");\r\n",
@@ -491,7 +491,7 @@
 "text",
 [
 "\tpPacket = packet_Get();\r\n",
-"\tpMsg = &pPacket->m_Message;\r\n"
+"\tpMsg = &((*pPacket).m_Message);\r\n"
 ]
 ],
 [
@@ -785,7 +785,7 @@
 [
 "\t\telse if(dist < -radius)\r\n",
 "\t\t{\r\n",
-"\t\t\tpRoot = pRoot->m_Sides[0];\r\n",
+"\t\t\tpRoot = *(pRoot->m_Sides);\r\n",
 "\t\t}\r\n",
 "\t\telse\r\n",
 "\t\t{\r\n",
@@ -1171,7 +1171,7 @@
 "\r\n",
 "DBOOL ic_UpperStrcmp(char *pStr1, char *pStr2)\r\n",
 "{\r\n",
-"\treturn CHelpers::UpperStrcmp(pStr1, pStr2);\r\n",
+"\treturn CHelpers::UpperStrcmp(&pStr1[0], &pStr2[0]);\r\n",
 "}\r\n",
 "\r\n",
 "\r\n",
@@ -1597,8 +1597,8 @@
 "text",
 [
 "\tMat_GetBasisVectors(&mat, &right, &up, &forward);\r\n",
-"\tfAngle = (float)atan2(forward.x, forward.z);\r\n",
-"\tangle = (char)(fAngle * (127.0f / MATH_PI));\r\n",
+"\tfAngle = static_cast<float>(atan2(forward.x, forward.z));\r\n",
+"\tangle = static_cast<char>(fAngle * (127.0f / MATH_PI));\r\n",
 "\tpPacket->WriteByte((DBYTE)angle);\r\n",
 "}\r\n",
 "\r\n",
@@ -1695,7 +1695,7 @@
 "\t\tif(hNode >= pModel->m_nNodes)\r\n",
 "\t\t\tRETURN_ERROR(1, GetNextModelNode, DE_INVALIDPARAMS);\r\n",
 "\r\n",
-"\t\tstrncpy(pName, pModel->m_FlatNodeList[hNode]->m_pName, maxLen-1);\r\n",
+"\t\tstrncpy(&pName[0], pModel->m_FlatNodeList[hNode]->m_pName, maxLen-1);\r\n",
 "\t\treturn LT_OK;\r\n",
 "\t}\r\n",
 "\r\n",
@@ -1843,9 +1843,9 @@
 [
 "text",
 [
-"\t\t\t\t\tstrcpy(fullName, findInfo.m_Name);\r\n",
+"\t\t\t\t\tstrcpy(fullName, &findInfo.m_Name[0]);\r\n",
 "\t\t\t\telse\r\n",
-"\t\t\t\t\tsprintf(fullName, \"%s\\\\%s\", pDirName, findInfo.m_Name);\r\n",
+"\t\t\t\t\tsprintf(fullName, \"%s\\\\%s\", pDirName, &findInfo.m_Name[0]);\r\n",
 "\r\n"
 ]
 ],
@@ -1858,7 +1858,7 @@
 [
 "text",
 [
-"\t\t\t\tpEntry = (IC_FileEntry*)dalloc(allocSize);\r\n",
+"\t\t\t\tpEntry = static_cast<IC_FileEntry*>(dalloc(allocSize));\r\n",
 "\r\n",
 "\t\t\t\t// The base and full names are stored behind the entry.\r\n",
 "\r\n"

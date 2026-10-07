@@ -7,7 +7,7 @@
 "// Original file: objectmgr.cpp. Seed: AVP2-Reconstructed/Jupiter object manager, used for structural comparison only.\r\n",
 "// Seed licence status: unclear; this file is our independently written LT1 hypothesis.\r\n",
 "// Names/signatures: Shogo sibling symbols and Blood II return-error names. Layouts: recon/engine/LOG.md and servermgr_lt1.h.\r\n",
-"// Verification: full strict Server.dll and Client.exe builds; om_Term remains unproven (see LOG.md).\r\n",
+"// Verification: full strict Server.dll and Client.exe builds; om_Term is strict in both images (wave 6).\r\n",
 "#include \"servermgr_lt1.h\"\r\n"
 ]
 ],
@@ -58,22 +58,35 @@
 "        sb_Init2((StructBank *)((BYTE *)pMgr + 0x28), 0x44, 0x40, 0x40);\r\n",
 "    } else {\r\n",
 "        sb_Init((StructBank *)((BYTE *)pMgr + 0x0c), 0x30, 0x40);\r\n",
-"        sb_Init((StructBank *)((BYTE *)pMgr + 0x28), 0x44, 0x40);\r\n",
-"    }\r\n",
-"    sb_Init2(&pMgr->m_AttachmentBank, 0x28, 0x10, 0x20);\r\n",
-"\r\n",
+"        sb_Init((StructBank *)((BYTE *)pMgr + 0x28), 0x44, 0x40);\r\n"
+]
+],
+[
+"copy",
+23,
+24
+],
+[
+"text",
+[
+"    sb_Init2(&pMgr->m_AttachmentBank, 0x28, 0x10, 0x20);\r\n"
+]
+],
+[
+"copy",
+24,
+25
+],
+[
+"text",
+[
 "    for (int i = 0; i < NUM_OBJECTTYPES; ++i) {\r\n"
 ]
 ],
 [
 "copy",
 1115,
-1116
-],
-[
-"copy",
-23,
-25
+1118
 ],
 [
 "text",
@@ -86,18 +99,37 @@
 ],
 [
 "copy",
-58,
-60
+1121,
+1123
 ],
 [
 "text",
 [
-"void om_Term(ObjectMgr *pMgr)\r\n",
-"{\r\n",
+"DRESULT om_Term(ObjectMgr *pMgr)\r\n"
+]
+],
+[
+"copy",
+1126,
+1127
+],
+[
+"text",
+[
 "    StructBank *pBank = (StructBank *)((BYTE *)pMgr + 0x60);\r\n",
 "    for (int i = 0; i < NUM_OBJECTTYPES; ++i) {\r\n",
-"        sb_Term(pBank++);\r\n",
-"    }\r\n",
+"        sb_Term(pBank);\r\n",
+"        pBank = (StructBank *)((BYTE *)pBank + 0x1c);\r\n"
+]
+],
+[
+"copy",
+1133,
+1134
+],
+[
+"text",
+[
 "    sb_Term((StructBank *)((BYTE *)pMgr + 0x0c));\r\n",
 "    sb_Term((StructBank *)((BYTE *)pMgr + 0x28));\r\n"
 ]
@@ -105,45 +137,49 @@
 [
 "copy",
 1137,
-1138
-],
-[
-"copy",
-60,
-61
+1139
 ],
 [
 "text",
 [
 "    DLink *pNode = g_ObjectMgrs.m_pNext;\r\n",
-"    while (pNode != &g_ObjectMgrs) {\r\n",
+"    for (; pNode != &g_ObjectMgrs; pNode = pNode->m_pNext) {\r\n",
 "        if (pNode->m_pData == pMgr) {\r\n",
-"            dl_Remove(pNode);\r\n",
-"            break;\r\n"
+"            pNode->m_pPrev->m_pNext = pNode->m_pNext;\r\n",
+"            pNode->m_pNext->m_pPrev = pNode->m_pPrev;\r\n"
 ]
 ],
 [
 "copy",
-64,
-65
+1145,
+1148
 ],
 [
 "text",
 [
-"        pNode = pNode->m_pNext;\r\n"
+"    return 0;\r\n"
 ]
 ],
 [
 "copy",
-84,
-87
+1150,
+1152
 ],
 [
 "text",
 [
 "DRESULT om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, WORD childID, int socket,\r\n",
-"                            DVector *offset, DRotation *rotation, Attachment * *outAttachment)\r\n",
-"{\r\n",
+"                            DVector *offset, DRotation *rotation, Attachment * *outAttachment)\r\n"
+]
+],
+[
+"copy",
+1155,
+1156
+],
+[
+"text",
+[
 "    Attachment *pAttachment = (Attachment *)sb_Allocate(&pMgr->m_AttachmentBank);\r\n",
 "    if (pAttachment == 0) {\r\n",
 "        return 1;\r\n"
@@ -151,8 +187,8 @@
 ],
 [
 "copy",
-88,
-89
+1165,
+1166
 ],
 [
 "copy",

@@ -4494,13 +4494,13 @@
    "functions": {
     "Server.dll": {
      "?om_Init@@YAKPAUObjectMgr_t@@H@Z": "0x1a8c9",
-     "?om_Term@@YAXPAUObjectMgr_t@@@Z": "0x1aa46",
-     "?om_CreateAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@GHPAV?$_CVector@M@@PAUDRotation_t@@PAPAUAttachment_t@@@Z": "0x1addb"
+     "?om_CreateAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@GHPAV?$_CVector@M@@PAUDRotation_t@@PAPAUAttachment_t@@@Z": "0x1addb",
+     "?om_Term@@YAKPAUObjectMgr_t@@@Z": "0x1aa46"
     },
     "Client.exe": {
      "?om_Init@@YAKPAUObjectMgr_t@@H@Z": "0x41ec0",
-     "?om_Term@@YAXPAUObjectMgr_t@@@Z": "0x42060",
-     "?om_CreateAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@GHPAV?$_CVector@M@@PAUDRotation_t@@PAPAUAttachment_t@@@Z": "0x42470"
+     "?om_CreateAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@GHPAV?$_CVector@M@@PAUDRotation_t@@PAPAUAttachment_t@@@Z": "0x42470",
+     "?om_Term@@YAKPAUObjectMgr_t@@@Z": "0x42060"
     }
    },
    "notes": "Wave 5 partial LT1 object manager: om_Init and om_CreateAttachment exact in both images; om_Term remains measured unproven. Genuine StructBank and DList offsets, retail self-linked global sentinel; names/layout uncertainty stated in source and LOG.md.",
@@ -4534,7 +4534,7 @@
   },
   {
    "source": "recon/engine/DE/Shared/model_construct.cpp",
-   "original": "OURS: model construction allocator/factory at Server.dll 0x145a5; Shogo Linux sibling name Model::Model() (medium confidence); source text reconstructed from read-only binary operations.",
+   "original": "OURS: model storage allocation, cleanup and resize routines reconstructed from read-only retail B2.1 code; exact original file and native function names uncertain.",
    "modules": [
     "Server.dll",
     "Client.exe"
@@ -4542,14 +4542,22 @@
    "functions": {
     "Server.dll": {
      "?model_Construct@@YAPAXXZ": "0x145a5",
-     "?model_ReleaseNestedStorage@@YAXPAUModelCleanupView@@@Z": "0x14779"
+     "?model_ReleaseNestedStorage@@YAXPAUModelCleanupView@@@Z": "0x14779",
+     "?model_ReleaseNodeTreeStorage@@YAXPAUModelNodeStorageView@@@Z": "0x147c4",
+     "?model_ResizeAnimArrayStorage@@YAXPAUModelAnimArrayStorageView@@@Z": "0x14b26",
+     "?model_FillNodePointerArray@@YAXPAUModelNodeArrayOwnerView@@PAUModelNodeStorageView@@PAK@Z": "0x14a3e",
+     "?model_BuildNodePointerArray@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z": "0x149f0"
     },
     "Client.exe": {
      "?model_Construct@@YAPAXXZ": "0x37190",
-     "?model_ReleaseNestedStorage@@YAXPAUModelCleanupView@@@Z": "0x373a0"
+     "?model_ReleaseNestedStorage@@YAXPAUModelCleanupView@@@Z": "0x373a0",
+     "?model_ReleaseNodeTreeStorage@@YAXPAUModelNodeStorageView@@@Z": "0x37400",
+     "?model_ResizeAnimArrayStorage@@YAXPAUModelAnimArrayStorageView@@@Z": "0x37820",
+     "?model_FillNodePointerArray@@YAXPAUModelNodeArrayOwnerView@@PAUModelNodeStorageView@@PAK@Z": "0x37700",
+     "?model_BuildNodePointerArray@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z": "0x376a0"
     }
    },
-   "notes": "Wave 5 partial model storage view: own-named factory exact Server, Client factory unproven; recursive cleanup exact in both. Original source filename/class attribution uncertain; every invented field name/type is marked OURS. Cleanup child stride0x38 and factory size0xfc from retail code. See LOG.md."
+   "notes": "Private wave-6 reconstruction. Symbols and field/type view names are OURS, not recovered attribution. Release helper recurses over measured child stride 0x34; array helper copies count, frees/reallocates count*0x40 storage and updates the measured allocation counter. Both exact in both modules under strict engverify. Includes OURS BuildNodePointerArray strict body; FillNodePointerArray remains an external declaration used by it, with RVA mapping retained for relocation verification, but no body is claimed for Fill."
   },
   {
    "source": "clippoly.cpp",
@@ -4573,6 +4581,88 @@
    },
    "notes": "Wave5 own LT1 polygon clip body, Server exact; Client 595/716 unmasked bytes differ (781 vs755B), near codegen only. Live buffer initialization order resolves Server. No placement or instruction escape. See LOG.md.",
    "seeded": "clippoly"
+  },
+  {
+   "source": "recon/engine/DE/Shared/lasm.cpp",
+   "original": "C:\\proj\\DE\\Shared\\lasm.cpp (reconstructed from Blood II 2.1 binary and Shogo Linux/Mac symbol evidence)",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Server.dll": {
+     "?lasm_AddUserFunction2@@YAKPAULAsmMgr_t@@PADP6AX0@ZK@Z": "0x121b7",
+     "?lasm_FindFunction@@YAPAULFunction_t@@PAULAsmMgr_t@@PAD@Z": "0x12227",
+     "?lasm_AllocateFunction@@YAPAULFunction_t@@XZ": "0x12255",
+     "?lasm_AddUserFunction@@YAKPAULAsmMgr_t@@PADP6AX0@Z@Z": "0x12277",
+     "?lasm_SkipPast@@YAHPAPADD@Z": "0x129ad",
+     "?lasm_ClearFunction@@YAKPAULAsmMgr_t@@PAULFunction_t@@@Z": "0x125f2",
+     "?lasm_RemoveFunction@@YAKPAULAsmMgr_t@@PAULFunction_t@@@Z": "0x12a3f",
+     "?lasm_PushFloat@@YAXM@Z": "0x11899",
+     "?lasm_PopFloat@@YAMXZ": "0x11939",
+     "?lasm_ReadLVarFloat@@YAMPAULVar_t@@@Z": "0x1194d"
+    },
+    "Client.exe": {
+     "?lasm_AddUserFunction2@@YAKPAULAsmMgr_t@@PADP6AX0@ZK@Z": "0x32660",
+     "?lasm_FindFunction@@YAPAULFunction_t@@PAULAsmMgr_t@@PAD@Z": "0x326f0",
+     "?lasm_AllocateFunction@@YAPAULFunction_t@@XZ": "0x32730",
+     "?lasm_AddUserFunction@@YAKPAULAsmMgr_t@@PADP6AX0@Z@Z": "0x32750",
+     "?lasm_SkipPast@@YAHPAPADD@Z": "0x33130",
+     "?lasm_ClearFunction@@YAKPAULAsmMgr_t@@PAULFunction_t@@@Z": "0x32c00",
+     "?lasm_RemoveFunction@@YAKPAULAsmMgr_t@@PAULFunction_t@@@Z": "0x331f0",
+     "?lasm_PushFloat@@YAXM@Z": "0x31b20",
+     "?lasm_PopFloat@@YAMXZ": "0x31c10",
+     "?lasm_ReadLVarFloat@@YAMPAULVar_t@@@Z": "0x31c30"
+    }
+   },
+   "notes": "All ten functions report EXACT_MATCH in engverify. Source text is our own, derived from 2.1 disassembly and sibling symbol signatures. LAsmMgr_t and LFunction_t layouts are OURS, based on target offsets. dalloc_z has Shogo Mac call-graph support and strict target binding; memset/strlen/atof are recognized library calls. The global is only the verified stack-top pointer; backing stack allocation and extent remain unresolved. lasm_RunFunction is a bound dependency; no LASM code beyond these ten functions is reconstructed."
+  },
+  {
+   "source": "recon/engine/DE/Shared/sprite.cpp",
+   "original": "sprite.cpp; sibling symbol evidence, directory uncertain",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?spr_Destroy@@YAXPAUSprite_t@@@Z": "0x63c00",
+     "?spr_InitTracker@@YAXPAUSpriteTracker_t@@PAUSprite_t@@@Z": "0x63c60",
+     "?spr_UpdateTracker@@YAXPAUSpriteTracker_t@@K@Z": "0x63ca0"
+    }
+   },
+   "notes": "OURS binary layout views; Destroy and InitTracker strict. UpdateTracker remains unproven, six differing bytes in private build."
+  },
+  {
+   "source": "cobject_wave.cpp",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?UpdateAnimations@@YAXPAVCClientMgr@@@Z": "0x1bf0"
+    }
+   },
+   "tu_confidence": "unknown; ClientMgr relationship only, RVA is outside main ClientMgr region",
+   "seeded": "client_object_wave6"
+  },
+  {
+   "source": "input.cpp",
+   "seeded": "wave6_input",
+   "seeded_includes": [
+    "wave6_input"
+   ],
+   "modules": [
+    "Client.exe"
+   ],
+   "cflags": {
+    "Client.exe": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE /I C:/tools/dx61sdk/INCLUDE"
+   },
+   "functions": {
+    "Client.exe": {
+     "?input_IsInitted@@YA_NPAUInputMgr@@@Z": "0x2ca70"
+    }
+   },
+   "notes": "Minimal DirectInput 5 context. Only IsInitted is reconstructed; Jupiter four-line body stored as copy ranges."
   }
  ],
  "libraries": {
