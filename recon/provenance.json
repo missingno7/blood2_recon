@@ -27,6 +27,13 @@
       "Client.exe"
      ]
     }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu",
+     "note": "pg_Init declaration corrected DBOOL->BOOL to agree with new strict full-EAX body; existing caller bytes/status/RVA/size preserved."
+    }
    ]
   },
   "recon/engine/include/clientde_impl/de_objects_lt1.h": {
@@ -2037,6 +2044,16 @@
       "Client.exe"
      ]
     }
+   ],
+   "supporting_sources": [
+    {
+     "origin": "AVP2-Reconstructed",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "src/kernel/sys/win/input.cpp",
+     "base_sha256": "fc54b3006d25ad73669b0f9d98ef6260bb1cec46f2a71ef1919941623ab58e15",
+     "scope": "ListDevices and enumeration callbacks; native helper names/scopes remain hypotheses"
+    }
    ]
   },
   "recon/engine/include/input_win/input_lt1.h": {
@@ -2379,6 +2396,13 @@
      "modules": [
       "Client.exe"
      ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-07",
+     "worker": "engine-newtu",
+     "note": "DemoMgr GatherInput and UpdateFrameTime use unsigned-long full-word returns consistent with strict bodies; native typedef spelling unknown, existing callers ignore result. All eight images protected."
     }
    ]
   },
@@ -20449,6 +20473,231 @@
    "base_sha256": "86c156becf606a65c611d2679b7693e7cc52ed310f4e9d4601bb934e06ce139c",
    "evidence": "Released headers; game variant applies recon/patches/b2_21; renderer variant inline helpers are independently proven",
    "proofs": []
+  },
+  "recon/engine/units/engine_avp2/interface_helpers.cpp": {
+   "origin": "AVP2-Reconstructed; LT1 adaptation (SIBLING_SOURCE_GUIDED)",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/kernel/sys/win/interface_helpers.cpp",
+   "base_sha256": "b52d3be8a1a0612fcb86d09bde617c775f9e0785367467b50a74400ee9f3b2d9",
+   "extra_bases": {},
+   "historical_unit": "interface_helpers.cpp (ancestry filename; native LT1 path uncertain)",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_avp2/interface_helpers.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "notes": "AVP2 sibling implementation copied as an ancestry hypothesis; seven Client bodies are strictly verified, three Shogo Mac-anchored Warp entry points remain unproven."
+  },
+  "recon/engine/include/engine_avp2/interface_helpers.h": {
+   "origin": "OURS private view; AVP2/Jupiter declaration ancestry",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "include/interface_helpers.h",
+   "base_sha256": "67da395579b803d89612d3f5fe1a2d24c486ea8fce89b5391bcf7836a59290f9",
+   "extra_bases": {
+    "include/renderstruct.h": "0bd40bdae3bd8f93a616febafe24e83e165298382eb6c342ad49f0a737340c42",
+    "include/pixelformat.h": "06492e9b05916693ad763f9cb11db2172aea9db7a9b964664239133e31753f20"
+   },
+   "historical_unit": "interface_helpers.cpp (hypothesis)",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_avp2/interface_helpers.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "supporting_sources": [
+    {
+     "repo": "Jupiter SDK",
+     "path": "Engine/sdk/inc/ltbasetypes.h",
+     "sha256": "44ae7604b5bc927837e8b1958f99fbee2476bdb364b365437cce0a8e8ea3ca8d"
+    },
+    {
+     "repo": "Jupiter SDK",
+     "path": "Engine/sdk/inc/ltrect.h",
+     "sha256": "a082faaedb91713868008a12c095e6b2a0a25cde74afc17d7817277ef71164c7"
+    },
+    {
+     "repo": "Blood II reconstruction",
+     "path": "recon/libs/misc/common/GoodLinkList.h",
+     "sha256": "f098e72eb523f752f32f3b0c4c52d0625f4a9e0bf1d79ec541bc868a180a72a0"
+    }
+   ],
+   "notes": "Seven helper bodies strict; field/inline/API views used by the three warp routines remain unproven. Ordinary C++ types and offsets only; excludes Jupiter SDK math headers because math_phys.h contains VC5-incompatible inline assembler."
+  },
+  "recon/engine/DE/Shared/ftserv.cpp": {
+   "origin": "OURS LT1 binary-guided reconstruction; AVP2/Jupiter structural ancestry",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/shared/ftserv.cpp",
+   "base_sha256": "5ff88798929a1b343f20aaed0b862bd45269e559cd9f40ba43b76e3697183ca2",
+   "extra_bases": {},
+   "historical_unit": "C:\\proj\\DE\\Shared\\ftserv.cpp (LT1 TU inferred from link order)",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/DE/Shared/ftserv.cpp",
+     "modules": [
+      "Server.dll",
+      "Client.exe"
+     ]
+    }
+   ],
+   "notes": "Source function names/layouts and native TU path remain hypotheses; packet/send/control bodies still UNPROVEN. Source helper names added during reconstruction are OURS."
+  },
+  "recon/engine/DE/Shared/geomroutines_includes.cpp": {
+   "origin": "AVP2-Reconstructed; LT1 adaptation",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/shared/geomroutines.cpp",
+   "base_sha256": "788cc99a20e8ebcd471fde06fe61edbf948fa1111c659a63fdf7dbf5cb47d12a",
+   "extra_bases": {},
+   "historical_unit": "C:\\proj\\DE\\Shared\\geomroutines.cpp (hypothesis; AVP2 src/shared/geomroutines.cpp primary seed)",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/DE/Shared/geomroutines_includes.cpp",
+     "modules": [
+      "Server.dll",
+      "Client.exe"
+     ]
+    }
+   ],
+   "notes": "OURS filename for a partial geometry TU; Server setup is strict, Client two-byte x87 order residue. Released LT1 vector/matrix/quaternion code is used; no invented caller or data anchor."
+  },
+  "recon/engine/DE/win/render.cpp": {
+   "origin": "AVP2/Jupiter source-guided partial reconstruction",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/kernel/sys/win/render.cpp",
+   "base_sha256": "deb7a90a01997bb5da8e5a8603568605677d2c9ce2c03cc4c77b4f18874fe542",
+   "extra_bases": {
+    "include/render.h": "ce2ebddeee317e5dc7aa3fba9cecb74414a554c052471ee5aaebb75bc6cf5aaa"
+   },
+   "historical_unit": "Render.cpp (AVP2-Reconstructed src/kernel/sys/win/render.cpp; candidate Blood II TU identity based on Shogo function names, address order, and matching routine family; exact B2 filename remains a hypothesis)",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/DE/win/render.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "notes": "Only sc_Init is implemented/strict. Native TU/path and SysCache spelling remain hypotheses. List ABI follows released dlink.h."
+  },
+  "recon/engine/units/clientde_impl/polygrid.cpp": {
+   "origin": "AVP2-Reconstructed; LT1 binary-guided adaptation",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/client/polygrid.cpp",
+   "base_sha256": "e64da116cb3e137a8a513a78b112c9323a8f1c44d2e0e5d03e12c20b8035070a",
+   "extra_bases": {},
+   "historical_unit": "polygrid.cpp",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/clientde_impl/polygrid.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "notes": "pg_Init/Term strict in Client. Native TU unknown; private offsets measured. Full EAX BOOL/int return is a source-level ABI inference, paired caller declaration updated."
+  },
+  "recon/engine/units/engine_avp2/client_args.cpp": {
+   "origin": "AVP2-Reconstructed partial source slice",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/kernel/sys/win/client.cpp",
+   "base_sha256": "64a22dd488792c9b97034cb9773aa95b32a177afc61a7867ba58b0b0587bf16b",
+   "extra_bases": {},
+   "historical_unit": "OURS: private partial TU candidate retaining only contiguous source-backed AVP2 client.cpp argument helper definitions; B2 native source/TU attribution unverified.",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_avp2/client_args.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "notes": "Two source-backed argument helpers strict. OURS partial filename; native LT1 TU path/linkage uncertain. Dependency-heavy unproven RunClientApp/StartClient excluded."
+  },
+  "recon/engine/units/engine_avp2/effects.cpp": {
+   "origin": "AVP2-Reconstructed partial source slice",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/client/effects.cpp",
+   "base_sha256": "a658d01c5ac8d4738e57cc2a1a2b16a01ce15d40feff6418ccb0a9747500163f",
+   "extra_bases": {},
+   "historical_unit": "UNKNOWN (surface-effects unit; AVP2 source is src/client/effects.cpp; Shogo Mac TU attribution remains low-confidence: DemoMgr.cpp | setupobject.cpp)",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_avp2/effects.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "notes": "InitPan source body strict, ordinary external partial-TU entry; original linkage/TU unknown. No invented caller. se_CreateData is declaration-only; candidate-only factory/rotation bodies remain excluded. Prefix of SEData is opaque, speed offsets +0x30/+0x34 proven."
+  },
+  "recon/engine/units/demomgr/DemoMgr.cpp": {
+   "origin": "AVP2-Reconstructed; LT1 source-guided adaptation",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/client/demomgr.cpp",
+   "base_sha256": "a0392fd2dc670c14601553e83e0a44f119089811b3ea41ec89b2e522b8354b2f",
+   "extra_bases": {
+    "include/demomgr.h": "cd3875c2d4517e6c38c3011e9dee66b2bdabfb514262851657f45bff42c08244"
+   },
+   "historical_unit": "DemoMgr.cpp (AVP2 demomgr.cpp ancestry, Shogo sibling names; LT1 private measured view)",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/demomgr/DemoMgr.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "notes": "Eleven strict methods; StopDemo retains existing engine spelling of sibling Term. Names/field views remain reconstructed. Invalid-version result 0x45 and full-word GatherInput/UpdateFrameTime return inferred from target."
+  },
+  "recon/engine/units/demomgr/clientmgr_lt1.h": {
+   "origin": "OURS private DemoMgr view derived from canonical reconstructed manager header",
+   "base_repo": ".",
+   "base_commit": "91f13fdb01b9de0b40332f584268870fbea3e5de",
+   "base_path": "recon/engine/include/managers/clientmgr_lt1.h",
+   "base_sha256": "030752b23b1fd1548ff55a1e42c54872a55660f2011b37304362e97d49b4f938",
+   "extra_bases": {},
+   "historical_unit": "DemoMgr.cpp private header",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/demomgr/DemoMgr.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "supporting_sources": [
+    {
+     "origin": "AVP2-Reconstructed",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "include/demomgr.h",
+     "base_sha256": "cd3875c2d4517e6c38c3011e9dee66b2bdabfb514262851657f45bff42c08244"
+    }
+   ],
+   "notes": "Source-local private copy; shared callers and private definition agree on return widths. Real DemoMgr fields/methods are added, other inherited layout uncertainty labels retained."
   }
  }
 }

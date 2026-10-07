@@ -1131,8 +1131,8 @@
       "name": null
     },
     "0xafa0": {
-      "tu": "clientde_impl_sys.cpp",
-      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "tu": "streamsim.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent | engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary.",
       "name": null
     },
     "0xb000": {
@@ -2837,8 +2837,8 @@
     },
     "0x2ffd0": {
       "name": "cis_ClipRectsNonScaled",
-      "evidence": "recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
-      "tu": null
+      "evidence": "recon/engine/LOG.md wave 4: Names / TU facts for the atlas | engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?cis_ClipRectsNonScaled@@YAHHHHHHHHHHHPAVLTRect@@0@Z /240 B from recon/engine/units/engine_avp2/interface_helpers.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses.",
+      "tu": "interface_helpers.cpp"
     },
     "0x353c0": {
       "tu": "load_pcx.cpp",
@@ -3811,6 +3811,362 @@
       "tu": "s_client.cpp",
       "name": "sm_FindClientByVirtualID",
       "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Strict64 B with explicit list sentinel lifetime."
+    },
+    "0x64320": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_Init@@YAXXZ to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x64340": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_Term@@YAXXZ to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x64390": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_ShowAllStringsAllocated@@YAXP6AXPADPAX@Z1@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x643d0": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_FormatString@@YAPAEPAVCBindModuleType@@HPAPADPAH@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x64490": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_FreeStringBuffer@@YAXPAE@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x644a0": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_CreateString@@YAPAUHSTRING_t@@PAE@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x64530": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_CreateStringAnsi@@YAPAUHSTRING_t@@PAD@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x645d0": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_CopyString@@YAPAUHSTRING_t@@PAU1@@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x645e0": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_FreeString@@YAXPAUHSTRING_t@@@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x64620": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_CompareStrings@@YAHPAUHSTRING_t@@0@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x64650": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_CompareStringsUpper@@YAHPAUHSTRING_t@@0@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x64680": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_GetStringData@@YAPADPAUHSTRING_t@@@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x64690": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_GetNumStringCharacters@@YAHPAUHSTRING_t@@@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x646b0": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_GetStringBytes@@YAPAEPAUHSTRING_t@@PAH@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x35dd0": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?GetArray@?$CMoArray@EVDefaultCache@@@@QAEPAEXZ to recon/engine/DE/NewNet/LocalDriver.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x63d20": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?streamsim_Open@@YAPAVDStream@@PBD0@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x3f330": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?Release@SSFile@@UAEXXZ to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x63d70": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?Read@SSFile@@UAEKPAXK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x63dd0": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?Write@SSFile@@UAEKPAXK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x63e20": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?ErrorStatus@SSFile@@UAEKXZ to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x63e30": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?SeekTo@SSFile@@UAEKK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x63e60": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?GetPos@SSFile@@UAEKPAK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x63ea0": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?GetLen@SSFile@@UAEKPAK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x63f10": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ??_GSSFile@@UAEPAXI@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x18e20": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ??_GDStream@@MAEPAXI@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x63f50": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?streamsim_OpenMemStream@@YAPAVDStream@@XZ to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x63fd0": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?Read@SSMemStream@@UAEKPAXK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x18e00": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?ErrorStatus@SSMemStream@@UAEKXZ to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x64160": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?SeekTo@SSMemStream@@UAEKK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x64180": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?GetPos@SSMemStream@@UAEKPAK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x18f40": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?GetLen@SSMemStream@@UAEKPAK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x64190": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ??_GSSMemStream@@UAEPAXI@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x641e0": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?streamsim_MemStreamFromFile@@YAPAVDStream@@PAD@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x27d60": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?_InitArray@?$CMoArray@EVDefaultCache@@@@AAEXG@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x65850": {
+      "tu": "tcpdriver.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ??1TCPQuery@@QAE@XZ /32 B from recon/engine/DE/NewNet/tcpdriver.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x65630": {
+      "tu": "tcpdriver.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?tcp_FindQueryByAddress@@YAHPBUsockaddr_in@@PAUTCPQueryListView@@@Z /64 B from recon/engine/DE/NewNet/tcpdriver.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses.",
+      "name": "OURS tcp_FindQueryByAddress"
+    },
+    "0x658f0": {
+      "tu": "tcpdriver.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?GetSessionName@TCPDriver@@UAEKPADK@Z /48 B from recon/engine/DE/NewNet/tcpdriver.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x65920": {
+      "tu": "tcpdriver.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?SetSessionName@TCPDriver@@UAEKPBD@Z /144 B from recon/engine/DE/NewNet/tcpdriver.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x65870": {
+      "tu": "tcpdriver.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?GetSessionList@TCPDriver@@UAEKAAPAVNetSession@@PAD@Z /128 B from recon/engine/DE/NewNet/tcpdriver.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x65800": {
+      "tu": "tcpdriver.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?EndQuery@TCPDriver@@UAEKXZ /80 B from recon/engine/DE/NewNet/tcpdriver.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x1490": {
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ??_I@YGXPAXIHP6EX0@Z@Z /64 B from recon/engine/DE/NewNet/tcpdriver.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses. Owning ordinary object proof is a header/COMDAT copy or previously covered RVA; this does not reattribute the original native TU or add distinct-RVA coverage."
+    },
+    "0x31e90": {
+      "tu": "lasm.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?internal_Pow@@YAXPAULAsmMgr_t@@@Z /48 B from recon/engine/DE/Shared/lasm.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x32310": {
+      "tu": "lasm.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?internal_Return@@YAXPAULAsmMgr_t@@@Z /96 B from recon/engine/DE/Shared/lasm.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x31e30": {
+      "tu": "lasm.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?lasm_Error@@YAKPAULAsmMgr_t@@PADZZ /80 B from recon/engine/DE/Shared/lasm.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x331a0": {
+      "tu": "lasm.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?lasm_Destroy@@YAXPAULAsmMgr_t@@@Z /80 B from recon/engine/DE/Shared/lasm.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x31e80": {
+      "tu": "lasm.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?lasm_Pop@@YAPAULVar_t@@XZ /16 B from recon/engine/DE/Shared/lasm.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2ca80": {
+      "tu": "input.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?input_ListDevices@@YAXPAUInputMgr@@@Z /64 B from recon/engine/units/input_win/input.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2f980": {
+      "tu": "input.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?FindDeviceByTypeWithSkip@@YAPAUDeviceDef@@KH@Z /64 B from recon/engine/units/input_win/input.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2fd60": {
+      "tu": "input.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?input_ShowInputDevices@@YAHXZ /48 B from recon/engine/units/input_win/input.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2fbf0": {
+      "tu": "input.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?input_FreeDeviceObjects@@YAXPAUDeviceObject@@@Z /32 B from recon/engine/units/input_win/input.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2f810": {
+      "tu": "input.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?input_EndDeviceTrack@@YAHXZ /128 B from recon/engine/units/input_win/input.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2cac0": {
+      "tu": "input.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?ListDevicesEnumCallback@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z /112 B from recon/engine/units/input_win/input.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2cb30": {
+      "tu": "input.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?ListDeviceObjectsEnumCallback@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z /48 B from recon/engine/units/input_win/input.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2cb60": {
+      "tu": "input.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?GetDeviceObjectTypeString@@YAPADPBUDIDEVICEOBJECTINSTANCEA@@@Z /288 B from recon/engine/units/input_win/input.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2d930": {
+      "tu": "input.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?input_FlushInputBuffers@@YAHPAUInputMgr@@@Z /80 B from recon/engine/units/input_win/input.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2fe10": {
+      "tu": "interface_helpers.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?cis_ClipRectsScaled@@YAHHHHHHHHHHHHHPAVLTRect@@0@Z /448 B from recon/engine/units/engine_avp2/interface_helpers.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x300c0": {
+      "tu": "interface_helpers.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?cis_GetWarpCoordinates@@YAXPAUWarpCoords@@0PAULTWarpPt@@HAAK2@Z /368 B from recon/engine/units/engine_avp2/interface_helpers.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x30230": {
+      "tu": "interface_helpers.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?cis_Clip2dPoly@@YAHAAPAULTWarpPt@@AAHMMMM@Z /1152 B from recon/engine/units/engine_avp2/interface_helpers.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x306b0": {
+      "tu": "interface_helpers.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ??RCRightWarpClip@@QAEXAAULTWarpPt@@0PAU1@@Z /96 B from recon/engine/units/engine_avp2/interface_helpers.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x30710": {
+      "tu": "interface_helpers.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ??RCTopWarpClip@@QAEXAAULTWarpPt@@0PAU1@@Z /96 B from recon/engine/units/engine_avp2/interface_helpers.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x30fa0": {
+      "tu": "interface_helpers.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?WarpPolyClip@@YAHVCBottomWarpTest@@VCBottomWarpClip@@AAPAULTWarpPt@@AAH@Z /416 B from recon/engine/units/engine_avp2/interface_helpers.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x237e0": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_Term@@YAXPAUFTServ_t@@@Z /64 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x23820": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_GetUserData1@@YAPAXPAUFTServ_t@@@Z /16 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x23830": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_SetUserData1@@YAXPAUFTServ_t@@PAX@Z /16 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x23840": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_GetNumNeededFiles@@YAKPAUFTServ_t@@@Z /16 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x23850": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_GetNumTotalFiles@@YAKPAUFTServ_t@@@Z /16 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x23b40": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_ClearFiles@@YAXPAUFTServ_t@@@Z /64 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x23b80": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_RemoveFile@@YAXPAUFTServ_t@@PAUFTFile_t@@@Z /64 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x23d60": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_FindFileByID@@YAPAUFTFile_t@@PAUFTServ_t@@G@Z /48 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x23d90": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_Update@@YAXPAUFTServ_t@@M@Z /192 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x23e50": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_FindFileToSend@@YAPAUFTFile_t@@PAUFTServ_t@@@Z /48 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x22aa0": {
+      "tu": "effects.cpp (source-ancestry hypothesis; native TU unknown)",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?InitPan@@YAPAXPAUSurfaceData_t@@HPAPAD@Z /80 B from recon/engine/units/engine_avp2/effects.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x3130": {
+      "tu": "client.cpp (source-ancestry hypothesis)",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?cl_FindArg@@YAPADPBDHPAPAD@Z /176 B from recon/engine/units/engine_avp2/client_args.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x31e0": {
+      "tu": "client.cpp (source-ancestry hypothesis)",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?cl_FindCommandLineArg@@YAPADPBD@Z /32 B from recon/engine/units/engine_avp2/client_args.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x45630": {
+      "tu": "render.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?sc_Init@@YAXPAUSysCache@@K@Z /32 B from recon/engine/DE/win/render.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x43b80": {
+      "tu": "polygrid.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?pg_Init@@YAHPAUPolyGrid_t@@KKH@Z /336 B from recon/engine/units/clientde_impl/polygrid.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x43cd0": {
+      "tu": "polygrid.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?pg_Term@@YAXPAUPolyGrid_t@@@Z /80 B from recon/engine/units/clientde_impl/polygrid.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x1dbe0": {
+      "tu": "DemoMgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ??0DemoMgr@@QAE@XZ /32 B from recon/engine/units/demomgr/DemoMgr.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x1dc00": {
+      "tu": "DemoMgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ??1DemoMgr@@QAE@XZ /16 B from recon/engine/units/demomgr/DemoMgr.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x1dc10": {
+      "tu": "DemoMgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?IsConsoleUp@DemoMgr@@QAEHXZ /32 B from recon/engine/units/demomgr/DemoMgr.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x1dc30": {
+      "tu": "DemoMgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?SRand@DemoMgr@@QAEXXZ /48 B from recon/engine/units/demomgr/DemoMgr.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x1dc60": {
+      "tu": "DemoMgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?DemoSerialize@DemoMgr@@QAEXPAVDStream@@H@Z /48 B from recon/engine/units/demomgr/DemoMgr.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x1dc90": {
+      "tu": "DemoMgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?StartRecord@DemoMgr@@QAEKPAD0@Z /224 B from recon/engine/units/demomgr/DemoMgr.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x1dd70": {
+      "tu": "DemoMgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?StartPlayback@DemoMgr@@QAEKPAD0K@Z /368 B from recon/engine/units/demomgr/DemoMgr.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x1dee0": {
+      "tu": "DemoMgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?StopDemo@DemoMgr@@QAEXXZ /128 B from recon/engine/units/demomgr/DemoMgr.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x1df60": {
+      "tu": "DemoMgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?GatherInput@DemoMgr@@QAEKPAHAAH01H@Z /752 B from recon/engine/units/demomgr/DemoMgr.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x1e250": {
+      "tu": "DemoMgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?UpdateFrameTime@DemoMgr@@QAEKXZ /208 B from recon/engine/units/demomgr/DemoMgr.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x1e320": {
+      "tu": "DemoMgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?HandleDone@DemoMgr@@QAEKK@Z /240 B from recon/engine/units/demomgr/DemoMgr.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2fda0": {
+      "tu": "interface_helpers.cpp",
+      "evidence": "engine-newtu: AVP2/Jupiter cis_RectIntersection precedes cis_ClipRectsScaled. Jupiter body privately EXACT at 0x2fda0 but loses protected NonScaled; excluded. Canonical rect body UNPROVEN, not a strict gain."
     }
   },
   "Server.dll": {
@@ -4250,13 +4606,13 @@
       "name": null
     },
     "0xe1e5": {
-      "tu": "game_serialize.cpp",
-      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "tu": "streamsim.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent | engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?Init@?$CMoArray@EVDefaultCache@@@@QAEHKG@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary.",
       "name": null
     },
     "0xe213": {
-      "tu": "game_serialize.cpp",
-      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "tu": "streamsim.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent | engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary.",
       "name": null
     },
     "0xea5c": {
@@ -5047,6 +5403,260 @@
       "name": null,
       "ours_label": "lasm_OURSPushFloatConstant",
       "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Same immediate-float behavior, strict25 B; native symbol unknown, cursor4ef98."
+    },
+    "0x29670": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_Init@@YAXXZ to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x2968f": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_Term@@YAXXZ to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x296c7": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_ShowAllStringsAllocated@@YAXP6AXPADPAX@Z1@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x296f0": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_FormatString@@YAPAEPAVCBindModuleType@@HPAPADPAH@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x2977f": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_FreeStringBuffer@@YAXPAE@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x29791": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_CreateString@@YAPAUHSTRING_t@@PAE@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x29811": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_CreateStringAnsi@@YAPAUHSTRING_t@@PAD@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x29886": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_CopyString@@YAPAUHSTRING_t@@PAU1@@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x29893": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_FreeString@@YAXPAUHSTRING_t@@@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x298be": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_CompareStrings@@YAHPAUHSTRING_t@@0@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x298e6": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_CompareStringsUpper@@YAHPAUHSTRING_t@@0@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x2990e": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_GetStringData@@YAPADPAUHSTRING_t@@@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x2991b": {
+      "tu": "stringmgr.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?str_GetStringBytes@@YAPAEPAUHSTRING_t@@PAH@Z to recon/engine/DE/win/stringmgr.cpp; TU label follows Shogo debug original path in manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x292ef": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?streamsim_Open@@YAPAVDStream@@PBD0@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x2956c": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?Release@SSFile@@UAEXXZ to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x2932e": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?Read@SSFile@@UAEKPAXK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x29377": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?Write@SSFile@@UAEKPAXK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x293b3": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?ErrorStatus@SSFile@@UAEKXZ to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x293bc": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?SeekTo@SSFile@@UAEKK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x293e0": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?GetPos@SSFile@@UAEKPAK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x2940d": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?GetLen@SSFile@@UAEKPAK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x29460": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ??_GSSFile@@UAEPAXI@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x5984": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ??_GDStream@@MAEPAXI@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x29491": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ??0SSMemStream@@QAE@XZ to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x294ba": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?Read@SSMemStream@@UAEKPAXK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x2950a": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?Write@SSMemStream@@UAEKPAXK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x2953f": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?ErrorStatus@SSMemStream@@UAEKXZ to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x29548": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?SeekTo@SSMemStream@@UAEKK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x2955e": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?GetPos@SSMemStream@@UAEKPAK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x5a78": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?GetLen@SSMemStream@@UAEKPAK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x29577": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?Size@SSMemStream@@QAEKK@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x295b3": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ??_GSSMemStream@@UAEPAXI@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x295da": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?streamsim_MemStreamFromFile@@YAPAVDStream@@PAD@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0x1a1e7": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ??0?$CMoArray@EVDefaultCache@@@@QAE@XZ to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary."
+    },
+    "0xb6dd": {
+      "tu": "streamsim.cpp",
+      "evidence": "engine-newtu 2026-10-07: fresh strict whole-image baseline maps ?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z to recon/engine/units/streamsim/streamsim.cpp; TU label follows AVP2 source ancestry and existing manifest. Coarse 4KB leverage bucket is not a native TU boundary. | engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z /162 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses. Owning ordinary object proof is a header/COMDAT copy or previously covered RVA; this does not reattribute the original native TU or add distinct-RVA coverage."
+    },
+    "0x2a43e": {
+      "tu": "tcpdriver.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?tcp_FindQueryByAddress@@YAHPBUsockaddr_in@@PAUTCPQueryListView@@@Z /67 B from recon/engine/DE/NewNet/tcpdriver.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses.",
+      "name": "OURS tcp_FindQueryByAddress"
+    },
+    "0x2a665": {
+      "tu": "tcpdriver.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?GetSessionName@TCPDriver@@UAEKPADK@Z /46 B from recon/engine/DE/NewNet/tcpdriver.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2a693": {
+      "tu": "tcpdriver.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?SetSessionName@TCPDriver@@UAEKPBD@Z /109 B from recon/engine/DE/NewNet/tcpdriver.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2a60f": {
+      "tu": "tcpdriver.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?GetSessionList@TCPDriver@@UAEKAAPAVNetSession@@PAD@Z /86 B from recon/engine/DE/NewNet/tcpdriver.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2a5ec": {
+      "tu": "tcpdriver.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?EndQuery@TCPDriver@@UAEKXZ /35 B from recon/engine/DE/NewNet/tcpdriver.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x2b77b": {
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?_DeleteAndDestroyArray@?$CMoArray@VTCPQuery@@VDefaultCache@@@@AAEXXZ /26 B from recon/engine/DE/NewNet/tcpdriver.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses. Owning ordinary object proof is a header/COMDAT copy or previously covered RVA; this does not reattribute the original native TU or add distinct-RVA coverage."
+    },
+    "0x11f0b": {
+      "tu": "lasm.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?internal_Return@@YAXPAULAsmMgr_t@@@Z /66 B from recon/engine/DE/Shared/lasm.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x11af1": {
+      "tu": "lasm.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?lasm_Error@@YAKPAULAsmMgr_t@@PADZZ /68 B from recon/engine/DE/Shared/lasm.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x12a01": {
+      "tu": "lasm.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?lasm_Destroy@@YAXPAULAsmMgr_t@@@Z /62 B from recon/engine/DE/Shared/lasm.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses.",
+      "name": "OURS lasm_Destroy (sibling-name hypothesis)"
+    },
+    "0x11b35": {
+      "tu": "lasm.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?lasm_Pop@@YAPAULVar_t@@XZ /13 B from recon/engine/DE/Shared/lasm.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0xaf7e": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ??0FTServ_t@@QAE@XZ /28 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0xaf9a": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_Term@@YAXPAUFTServ_t@@@Z /34 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0xafbc": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ??_GFTServ_t@@QAEPAXI@Z /43 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0xafe7": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_GetUserData1@@YAPAXPAUFTServ_t@@@Z /15 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0xaff6": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_SetUserData1@@YAXPAUFTServ_t@@PAX@Z /16 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0xb006": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_GetNumNeededFiles@@YAKPAUFTServ_t@@@Z /15 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0xb015": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_GetNumTotalFiles@@YAKPAUFTServ_t@@@Z /15 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0x1a1c": {
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?sb_Allocate@@YAPAXPAUStructBank_t@@@Z /39 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses. Owning ordinary object proof is a header/COMDAT copy or previously covered RVA; this does not reattribute the original native TU or add distinct-RVA coverage."
+    },
+    "0xb216": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_ClearFiles@@YAXPAUFTServ_t@@@Z /48 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0xb246": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_RemoveFile@@YAXPAUFTServ_t@@PAUFTFile_t@@@Z /46 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0xb367": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_FindFileByID@@YAPAUFTFile_t@@PAUFTServ_t@@G@Z /39 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0xb38e": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_Update@@YAXPAUFTServ_t@@M@Z /161 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0xb42f": {
+      "tu": "ftserv.cpp",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?fts_FindFileToSend@@YAPAUFTFile_t@@PAUFTServ_t@@@Z /31 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0xb523": {
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z /37 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses. Owning ordinary object proof is a header/COMDAT copy or previously covered RVA; this does not reattribute the original native TU or add distinct-RVA coverage."
+    },
+    "0xb5b5": {
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?WriteType@CPacket@@QAEXG@Z /148 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses. Owning ordinary object proof is a header/COMDAT copy or previously covered RVA; this does not reattribute the original native TU or add distinct-RVA coverage."
+    },
+    "0xb649": {
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?WriteType@CPacket@@QAEXK@Z /148 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses. Owning ordinary object proof is a header/COMDAT copy or previously covered RVA; this does not reattribute the original native TU or add distinct-RVA coverage."
+    },
+    "0xb548": {
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?ReadType@CPacket@@QAEGG@Z /109 B from recon/engine/DE/Shared/ftserv.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses. Owning ordinary object proof is a header/COMDAT copy or previously covered RVA; this does not reattribute the original native TU or add distinct-RVA coverage."
+    },
+    "0xe2c6": {
+      "tu": "geomroutines.cpp (source-ancestry hypothesis)",
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?gr_SetupTransformation@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@@Z /141 B from recon/engine/DE/Shared/geomroutines_includes.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses."
+    },
+    "0xe353": {
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?Mat_Identity@@YAXPAUDMatrix@@@Z /84 B from recon/engine/DE/Shared/geomroutines_includes.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses. Owning ordinary object proof is a header/COMDAT copy or previously covered RVA; this does not reattribute the original native TU or add distinct-RVA coverage."
+    },
+    "0x8532": {
+      "evidence": "engine-newtu 2026-10-07: all-eight-image owner gate confirms EXACT_MATCH for ?quat_ConvertToMatrix@@YAXPAMQAY03M@Z /277 B from recon/engine/DE/Shared/geomroutines_includes.cpp. Original native names/path confidence follows retained sibling/seed evidence; source spelling and measured views are reconstruction hypotheses. Owning ordinary object proof is a header/COMDAT copy or previously covered RVA; this does not reattribute the original native TU or add distinct-RVA coverage."
     }
   },
   "soft.ren": {

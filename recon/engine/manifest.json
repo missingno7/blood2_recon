@@ -1,5 +1,4 @@
 {
- "_doc": "Engine reconstruction manifest: translation units, the module(s) they are compiled into, compile flags per module, and expected function RVAs (targets). Hand-maintained reconstruction plan; verification by scripts/build_engine.py -> scripts/engverify.py.",
  "modules": {
   "Server.dll": {
    "image": "assets/b2.1/Server.dll",
@@ -27,6 +26,32 @@
   "recon/engine/include/engine_jupiter",
   "recon/libs/dhashtable"
  ],
+ "libraries": {
+  "rezmgr": {
+   "cflags": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
+   "link_order": [
+    "rezmgr",
+    "rezhash",
+    "basehash",
+    "dprintf",
+    "rezfile",
+    "baselist",
+    "virtlist"
+   ],
+   "funclet_window": {
+    "Server.dll": [
+     "0x41870",
+     "0x41c00"
+    ],
+    "Client.exe": [
+     "0x7dfc0",
+     "0x7e300"
+    ]
+   },
+   "evidence": "RezMgr + Lith: separately built static library, byte-identical in Server.dll and Client.exe; reproduces only with /GX /O2 (VC5 SP3). Seed pass: docs/seed_pass/rezmgr.md; source as seeded unit recon/seeded/rezmgr (scripts/materialize_seeded.py); expected RVAs from build/seedpass/rezmgr/mk_expected.py.",
+   "include_dirs": []
+  }
+ },
  "translation_units": [
   {
    "source": "recon/engine/DE/win/bindmgr.cpp",
@@ -5175,13 +5200,25 @@
    ],
    "functions": {
     "Server.dll": {
-     "?SendTo@TCPDriver@@QAEHHPAXKPAUsockaddr_in@@@Z": "0x29cba"
+     "?SendTo@TCPDriver@@QAEHHPAXKPAUsockaddr_in@@@Z": "0x29cba",
+     "?tcp_FindQueryByAddress@@YAHPBUsockaddr_in@@PAUTCPQueryListView@@@Z": "0x2a43e",
+     "?GetSessionName@TCPDriver@@UAEKPADK@Z": "0x2a665",
+     "?EndQuery@TCPDriver@@UAEKXZ": "0x2a5ec",
+     "?_DeleteAndDestroyArray@?$CMoArray@VTCPQuery@@VDefaultCache@@@@AAEXXZ": "0x2b77b",
+     "?GetSessionList@TCPDriver@@UAEKAAPAVNetSession@@PAD@Z": "0x2a60f",
+     "?SetSessionName@TCPDriver@@UAEKPBD@Z": "0x2a693"
     },
     "Client.exe": {
-     "?SendTo@TCPDriver@@QAEHHPAXKPAUsockaddr_in@@@Z": "0x64b60"
+     "?SendTo@TCPDriver@@QAEHHPAXKPAUsockaddr_in@@@Z": "0x64b60",
+     "?tcp_FindQueryByAddress@@YAHPBUsockaddr_in@@PAUTCPQueryListView@@@Z": "0x65630",
+     "?GetSessionName@TCPDriver@@UAEKPADK@Z": "0x658f0",
+     "?EndQuery@TCPDriver@@UAEKXZ": "0x65800",
+     "??1TCPQuery@@QAE@XZ": "0x65850",
+     "?GetSessionList@TCPDriver@@UAEKAAPAVNetSession@@PAD@Z": "0x65870",
+     "?SetSessionName@TCPDriver@@UAEKPBD@Z": "0x65920"
     }
    },
-   "notes": "Wave 5: Client SendTo exact with the pinned VC5 SP3 imported WinSock2 declaration. Server remains UNPROVEN (12/33 differing bytes); natural length cast/comparison variants leave it unchanged. No compiler environment changes. See LOG.md.",
+   "notes": "Partial own-text TCP driver reconstruction. EndQuery exact in both images; Client TCPQuery destructor and Server CMoArray delete-and-destroy helper also exact. Keep layout scope explicit: measured array at TCPDriver +0x50, query socket +0x5c, query record stride 0xA4, sockaddr +0x88, optional name +0x98; other field meanings unknown. Candidate also reconstructs GetSessionName (prior verified tranche) and related methods. Residues: Server TCPQuery destructor, deleting destructor both images and SetSize body unproven.",
    "include_dirs": [
     "recon/engine/DE/Shared",
     "recon/engine/DE/win",
@@ -5193,7 +5230,8 @@
     "recon/engine/include/engine_jupiter",
     "recon/libs/dhashtable",
     "recon/engine/include/managers",
-    "recon/libs/packet"
+    "recon/libs/packet",
+    "recon/libs/misc/renderer"
    ]
   },
   {
@@ -5355,7 +5393,11 @@
      "?lasm_PushFloat@@YAXM@Z": "0x11899",
      "?lasm_PopFloat@@YAMXZ": "0x11939",
      "?lasm_ReadLVarFloat@@YAMPAULVar_t@@@Z": "0x1194d",
-     "?lasm_OURSPushFloatConstant@@YAXPAULAsmMgr_t@@@Z": "0x11880"
+     "?lasm_OURSPushFloatConstant@@YAXPAULAsmMgr_t@@@Z": "0x11880",
+     "?lasm_Error@@YAKPAULAsmMgr_t@@PADZZ": "0x11af1",
+     "?internal_Return@@YAXPAULAsmMgr_t@@@Z": "0x11f0b",
+     "?lasm_Destroy@@YAXPAULAsmMgr_t@@@Z": "0x12a01",
+     "?lasm_Pop@@YAPAULVar_t@@XZ": "0x11b35"
     },
     "Client.exe": {
      "?lasm_AddUserFunction2@@YAKPAULAsmMgr_t@@PADP6AX0@ZK@Z": "0x32660",
@@ -5368,10 +5410,15 @@
      "?lasm_PushFloat@@YAXM@Z": "0x31b20",
      "?lasm_PopFloat@@YAMXZ": "0x31c10",
      "?lasm_ReadLVarFloat@@YAMPAULVar_t@@@Z": "0x31c30",
-     "?lasm_OURSPushFloatConstant@@YAXPAULAsmMgr_t@@@Z": "0x31b00"
+     "?lasm_OURSPushFloatConstant@@YAXPAULAsmMgr_t@@@Z": "0x31b00",
+     "?internal_Pow@@YAXPAULAsmMgr_t@@@Z": "0x31e90",
+     "?lasm_Error@@YAKPAULAsmMgr_t@@PADZZ": "0x31e30",
+     "?internal_Return@@YAXPAULAsmMgr_t@@@Z": "0x32310",
+     "?lasm_Destroy@@YAXPAULAsmMgr_t@@@Z": "0x331a0",
+     "?lasm_Pop@@YAPAULVar_t@@XZ": "0x31e80"
     }
    },
-   "notes": "OURS immediate-float opcode helper; direct typed literal forwarding is strict in both modules from a minimal TU overlay. The bytecode float is forwarded unchanged and the cursor advances by four bytes.",
+   "notes": "Binary-guided partial LASM TU. Error/Return/Destroy/Pop and immediate-float helper strict in both images; Pow strict in Client only. Names have sibling confidence high (Pow), medium (Error/Return/Destroy), low (Pop); layouts and backing extents remain OURS/uncertain.",
    "include_dirs": [
     "recon/engine/DE/Shared",
     "recon/engine/DE/win",
@@ -5444,15 +5491,6 @@
    "cflags": {
     "Client.exe": "/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE /I C:/tools/dx61sdk/INCLUDE"
    },
-   "functions": {
-    "Client.exe": {
-     "?input_IsInitted@@YA_NPAUInputMgr@@@Z": "0x2ca70",
-     "?input_Init@@YAHPAUInputMgr@@PAUConsoleState@@@Z": "0x2c940",
-     "?DeviceEnumCallback@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z": "0x2c9b0",
-     "?Term@InputMgr@@QAEPAU1@K@Z": "0x2c8e0"
-    }
-   },
-   "notes": "Init and IsInitted are strict. DirectInput 5 creation retries version 0x300 after failure of 0x500. Enumeration callback is a declaration-only dependency, native scope/name uncertain. OURS InputMgr::Term is a strict 96-byte unlink/delete helper at 0x2c8e0; native class/method names and full object extent are unknown. Larger input_Term remains unreconstructed.",
    "include_dirs": [
     "recon/engine/include/input_win",
     "recon/engine/DE/Shared",
@@ -5465,34 +5503,264 @@
     "recon/engine/include/engine_jupiter",
     "recon/libs/dhashtable",
     "recon/engine/include/input_win"
-   ]
-  }
- ],
- "libraries": {
-  "rezmgr": {
-   "cflags": "/nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS",
-   "link_order": [
-    "rezmgr",
-    "rezhash",
-    "basehash",
-    "dprintf",
-    "rezfile",
-    "baselist",
-    "virtlist"
    ],
-   "funclet_window": {
-    "Server.dll": [
-     "0x41870",
-     "0x41c00"
-    ],
-    "Client.exe": [
-     "0x7dfc0",
-     "0x7e300"
-    ]
+   "functions": {
+    "Client.exe": {
+     "?input_IsInitted@@YA_NPAUInputMgr@@@Z": "0x2ca70",
+     "?input_Init@@YAHPAUInputMgr@@PAUConsoleState@@@Z": "0x2c940",
+     "?DeviceEnumCallback@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z": "0x2c9b0",
+     "?Term@InputMgr@@QAEPAU1@K@Z": "0x2c8e0",
+     "?input_ListDevices@@YAXPAUInputMgr@@@Z": "0x2ca80",
+     "?ListDevicesEnumCallback@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z": "0x2cac0",
+     "?ListDeviceObjectsEnumCallback@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z": "0x2cb30",
+     "?GetDeviceObjectTypeString@@YAPADPBUDIDEVICEOBJECTINSTANCEA@@@Z": "0x2cb60",
+     "?input_FlushInputBuffers@@YAHPAUInputMgr@@@Z": "0x2d930",
+     "?FindDeviceByTypeWithSkip@@YAPAUDeviceDef@@KH@Z": "0x2f980",
+     "?input_FreeDeviceObjects@@YAXPAUDeviceObject@@@Z": "0x2fbf0",
+     "?input_ShowInputDevices@@YAHXZ": "0x2fd60",
+     "?input_EndDeviceTrack@@YAHXZ": "0x2f810",
+     "?input_SetupDeviceFormats@@YAHPAUDeviceDef@@@Z": "0x2d9b0"
+    }
    },
-   "evidence": "RezMgr + Lith: separately built static library, byte-identical in Server.dll and Client.exe; reproduces only with /GX /O2 (VC5 SP3). Seed pass: docs/seed_pass/rezmgr.md; source as seeded unit recon/seeded/rezmgr (scripts/materialize_seeded.py); expected RVAs from build/seedpass/rezmgr/mk_expected.py.",
-   "include_dirs": []
+   "not_linked": {
+    "Client.exe": []
+   },
+   "notes": "Client-only partial input TU: initialization, listing callbacks, buffer flush and device-tail helpers. DeviceDef offsets and one global head are measured views; native field/name spellings and remaining enumeration/read/binding paths remain hypotheses. DeviceEnumCallback and input_SetupDeviceFormats are declaration-only dependencies."
+  },
+  {
+   "source": "recon/engine/units/engine_avp2/interface_helpers.cpp",
+   "original": "interface_helpers.cpp (AVP2 source filename; Shogo Mac draw-warp names; strict helper sequence Client 0x2fe10..0x3113f, native LT1 path uncertain)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?cis_GetWarpCoordinates@@YAXPAUWarpCoords@@0PAULTWarpPt@@HAAK2@Z": "0x300c0",
+     "?cis_Clip2dPoly@@YAHAAPAULTWarpPt@@AAHMMMM@Z": "0x30230",
+     "?cis_DrawWarp@@YAKPAVCisSurface@@0PAUWarpCoords@@1KK@Z": "0x30770",
+     "?cis_DrawWarpTransparent@@YAKPAVCisSurface@@0PAUWarpCoords@@1KK@Z": "0x30a20",
+     "?cis_DrawWarpSolidColor@@YAKPAVCisSurface@@0PAUWarpCoords@@1KK@Z": "0x30ce0",
+     "?WarpPolyClip@@YAHVCBottomWarpTest@@VCBottomWarpClip@@AAPAULTWarpPt@@AAH@Z": "0x30fa0",
+     "?cis_ClipRectsScaled@@YAHHHHHHHHHHHHHPAVLTRect@@0@Z": "0x2fe10",
+     "?cis_ClipRectsNonScaled@@YAHHHHHHHHHHHPAVLTRect@@0@Z": "0x2ffd0",
+     "??RCRightWarpClip@@QAEXAAULTWarpPt@@0PAU1@@Z": "0x306b0",
+     "??RCTopWarpClip@@QAEXAAULTWarpPt@@0PAU1@@Z": "0x30710"
+    }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "notes": "Client-only new TU. Seven private strict bodies; cis_DrawWarp/Transparent/SolidColor remain source-guided UNPROVEN. Boundary starts with cis_ClipRectsScaled at 0x2fe10, after input tail; measured private views avoid incompatible later SDK math headers."
+  },
+  {
+   "source": "recon/engine/DE/Shared/ftserv.cpp",
+   "original": "C:\\proj\\DE\\Shared\\ftserv.cpp (LT1 TU inferred from link order)",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
+   ],
+   "functions": {
+    "Server.dll": {
+     "??0FTServ_t@@QAE@XZ": "0xaf7e",
+     "??_GFTServ_t@@QAEPAXI@Z": "0xafbc",
+     "?fts_AddFile@@YAHPAUFTServ_t@@PADKKF@Z": "0xb024",
+     "?fts_ClearFiles@@YAXPAUFTServ_t@@@Z": "0xb216",
+     "?fts_FindFileByID@@YAPAUFTFile_t@@PAUFTServ_t@@G@Z": "0xb367",
+     "?fts_FindFileToSend@@YAPAUFTFile_t@@PAUFTServ_t@@@Z": "0xb42f",
+     "?fts_FlushAddedFiles@@YAXPAUFTServ_t@@@Z": "0xb138",
+     "?fts_GetNumNeededFiles@@YAKPAUFTServ_t@@@Z": "0xb006",
+     "?fts_GetNumTotalFiles@@YAKPAUFTServ_t@@@Z": "0xb015",
+     "?fts_GetUserData1@@YAPAXPAUFTServ_t@@@Z": "0xafe7",
+     "?fts_Init@@YAPAUFTServ_t@@PAUFTInitStruct_t@@K@Z": "0xaee4",
+     "?fts_MaybeSendDataBlock@@YAXPAUFTServ_t@@@Z": "0xb44e",
+     "?fts_ProcessPacket@@YAXPAUFTServ_t@@PAVCPacket@@@Z": "0xb2f2",
+     "?fts_RemoveFile@@YAXPAUFTServ_t@@PAUFTFile_t@@@Z": "0xb246",
+     "?fts_SetUserData1@@YAXPAUFTServ_t@@PAX@Z": "0xaff6",
+     "?fts_StopTransfer@@YAXPAUFTServ_t@@@Z": "0xb274",
+     "?fts_Term@@YAXPAUFTServ_t@@@Z": "0xaf9a",
+     "?fts_Update@@YAXPAUFTServ_t@@M@Z": "0xb38e"
+    },
+    "Client.exe": {
+     "?fts_AddFile@@YAHPAUFTServ_t@@PADKKF@Z": "0x23860",
+     "?fts_ClearFiles@@YAXPAUFTServ_t@@@Z": "0x23b40",
+     "?fts_FindFileByID@@YAPAUFTFile_t@@PAUFTServ_t@@G@Z": "0x23d60",
+     "?fts_FindFileToSend@@YAPAUFTFile_t@@PAUFTServ_t@@@Z": "0x23e50",
+     "?fts_FlushAddedFiles@@YAXPAUFTServ_t@@@Z": "0x23a30",
+     "?fts_GetNumNeededFiles@@YAKPAUFTServ_t@@@Z": "0x23840",
+     "?fts_GetNumTotalFiles@@YAKPAUFTServ_t@@@Z": "0x23850",
+     "?fts_GetUserData1@@YAPAXPAUFTServ_t@@@Z": "0x23820",
+     "?fts_Init@@YAPAUFTServ_t@@PAUFTInitStruct_t@@K@Z": "0x23730",
+     "?fts_MaybeSendDataBlock@@YAXPAUFTServ_t@@@Z": "0x23e80",
+     "?fts_ProcessPacket@@YAXPAUFTServ_t@@PAVCPacket@@@Z": "0x23c50",
+     "?fts_RemoveFile@@YAXPAUFTServ_t@@PAUFTFile_t@@@Z": "0x23b80",
+     "?fts_SetUserData1@@YAXPAUFTServ_t@@PAX@Z": "0x23830",
+     "?fts_StopTransfer@@YAXPAUFTServ_t@@@Z": "0x23bc0",
+     "?fts_Term@@YAXPAUFTServ_t@@@Z": "0x237e0",
+     "?fts_Update@@YAXPAUFTServ_t@@M@Z": "0x23d90"
+    }
+   }
+  },
+  {
+   "source": "recon/engine/units/engine_avp2/effects.cpp",
+   "original": "UNKNOWN (surface-effects unit; AVP2 source is src/client/effects.cpp; Shogo Mac TU attribution remains low-confidence: DemoMgr.cpp | setupobject.cpp)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?InitPan@@YAPAXPAUSurfaceData_t@@HPAPAD@Z": "0x22aa0",
+     "?se_CreateData@@YAPAUSEData@@PAUSurfaceData_t@@HHPAPAD@Z": "0x22af0"
+    }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_jupiter",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_avp2",
+    "recon/engine/include/managers",
+    "recon/libs/dhashtable",
+    "recon/libs/packet"
+   ],
+   "notes": "Partial InitPan source entry with ordinary external linkage; original static/global linkage and native TU remain unknown. The actual callback/function is Shogo-supported; no invented caller/registration or emitted unproven factory/rotation body. se_CreateData is a declaration-only target dependency. Root full-module proof required."
+  },
+  {
+   "source": "recon/engine/units/engine_avp2/client_args.cpp",
+   "original": "OURS: private partial TU candidate retaining only contiguous source-backed AVP2 client.cpp argument helper definitions; B2 native source/TU attribution unverified.",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?cl_FindArg@@YAPADPBDHPAPAD@Z": "0x3130",
+     "?cl_FindCommandLineArg@@YAPADPBD@Z": "0x31e0"
+    }
+   }
+  },
+  {
+   "source": "recon/engine/DE/win/render.cpp",
+   "original": "Render.cpp (AVP2-Reconstructed src/kernel/sys/win/render.cpp; candidate Blood II TU identity based on Shogo function names, address order, and matching routine family; exact B2 filename remains a hypothesis)",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?sc_Init@@YAXPAUSysCache@@K@Z": "0x45630"
+    }
+   },
+   "notes": "Narrow partial LT1 Render.cpp candidate containing the sibling-source-grounded sc_Init only; dlink.h supplies DList behavior, SysCache order from AVP2 render.h. The other tested callback wrappers mismatched and are excluded. Simple r_BindTexture/r_UnbindTexture callback wrappers were tried and mismatched the expected RVA; not included.",
+   "include_dirs": [
+    "recon/libs/appheaders"
+   ]
+  },
+  {
+   "source": "recon/engine/DE/Shared/geomroutines_includes.cpp",
+   "original": "C:\\proj\\DE\\Shared\\geomroutines.cpp (hypothesis; AVP2 src/shared/geomroutines.cpp primary seed)",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
+   ],
+   "functions": {
+    "Server.dll": {
+     "?gr_SetupTransformation@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@@Z": "0xe2c6"
+    },
+    "Client.exe": {
+     "?gr_SetupTransformation@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@@Z": "0x272a0"
+    }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_jupiter",
+    "recon/engine/DE/Shared",
+    "recon/libs/appheaders",
+    "recon/libs/lt1quat"
+   ]
+  },
+  {
+   "source": "recon/engine/units/clientde_impl/polygrid.cpp",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?pg_Term@@YAXPAUPolyGrid_t@@@Z": "0x43cd0",
+     "?pg_Init@@YAHPAUPolyGrid_t@@KKH@Z": "0x43b80"
+    }
+   },
+   "include_dirs": [
+    "recon/engine/include/clientde_impl",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet",
+    "recon/engine/include/engine_avp2",
+    "recon/libs/lt1quat"
+   ],
+   "notes": "Private experiment only; not canonical. AVP2-Reconstructed src/client/polygrid.cpp seed adapted to LT1 field offsets.",
+   "obj": "polygrid.obj"
+  },
+  {
+   "source": "recon/engine/units/demomgr/DemoMgr.cpp",
+   "original": "DemoMgr.cpp (AVP2 demomgr.cpp ancestry, Shogo sibling names; LT1 private measured view)",
+   "modules": [
+    "Client.exe"
+   ],
+   "include_dirs": [
+    "recon/engine/units/demomgr",
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ],
+   "functions": {
+    "Client.exe": {
+     "??0DemoMgr@@QAE@XZ": "0x1dbe0",
+     "??1DemoMgr@@QAE@XZ": "0x1dc00",
+     "?IsConsoleUp@DemoMgr@@QAEHXZ": "0x1dc10",
+     "?SRand@DemoMgr@@QAEXXZ": "0x1dc30",
+     "?DemoSerialize@DemoMgr@@QAEXPAVDStream@@H@Z": "0x1dc60",
+     "?StartRecord@DemoMgr@@QAEKPAD0@Z": "0x1dc90",
+     "?StartPlayback@DemoMgr@@QAEKPAD0K@Z": "0x1dd70",
+     "?GatherInput@DemoMgr@@QAEKPAHAAH01H@Z": "0x1df60",
+     "?UpdateFrameTime@DemoMgr@@QAEKXZ": "0x1e250",
+     "?HandleDone@DemoMgr@@QAEKK@Z": "0x1e320",
+     "?StopDemo@DemoMgr@@QAEXXZ": "0x1dee0"
+    }
+   },
+   "notes": "Client-only source-guided partial DemoMgr TU, eleven private exact methods. Isolated private header keeps measured manager offsets and adds DemoMgr fields/methods; GatherInput uses the donor-consistent read-status return. StopDemo is the existing engine spelling of sibling Term. Console output uses the canonical char* variadic dsi_PrintToConsole declaration."
   }
- },
- "_doc_include_dirs": "build/seeded/<unit> entries are materialized seeded units (scripts/materialize_seeded.py; build_engine.py materializes them first): engine-wide headers whose text derives from a seed (bdefs.h, concommand.h, stringmgr.h, appresource.h: engine_jupiter; dhashtable.h: dhashtable). Their original locations were DE/Shared and DE/win. They come last: VC5's external-symbol order in the object depends on the include-path search (failed probes allocate), so inserting directories before AppHeaders/Misc reorders the symbol tables of TUs whose headers live there (codegen unchanged); at the end every object stays byte-identical to the build from recon/engine."
+ ]
 }

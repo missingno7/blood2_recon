@@ -1,0 +1,280 @@
+{
+ "date": "2026-10-07",
+ "worker": "engine-newtu",
+ "baseline_revision": "91f13fd",
+ "counts": {
+  "Server.dll": {
+   "before_functions": 1358,
+   "before_bytes": 149225,
+   "after_functions": 1389,
+   "after_bytes": 151439
+  },
+  "Client.exe": {
+   "before_functions": 1631,
+   "before_bytes": 235962,
+   "after_functions": 1686,
+   "after_bytes": 243898
+  },
+  "d3d.ren": {
+   "before_functions": 174,
+   "before_bytes": 38384,
+   "after_functions": 174,
+   "after_bytes": 38384
+  },
+  "soft.ren": {
+   "before_functions": 128,
+   "before_bytes": 15648,
+   "after_functions": 128,
+   "after_bytes": 15648
+  },
+  "d3d.ren@sdk24.2a": {
+   "before_functions": 152,
+   "before_bytes": 35104,
+   "after_functions": 152,
+   "after_bytes": 35104
+  },
+  "soft.ren@sdk24.2a": {
+   "before_functions": 112,
+   "before_bytes": 13712,
+   "after_functions": 112,
+   "after_bytes": 13712
+  },
+  "softsnd.dll": {
+   "before_functions": 182,
+   "before_bytes": 21462,
+   "after_functions": 182,
+   "after_bytes": 21462
+  },
+  "ima.dll": {
+   "before_functions": 90,
+   "before_bytes": 7055,
+   "after_functions": 90,
+   "after_bytes": 7055
+  }
+ },
+ "regressions": [],
+ "proof_scripts_unchanged": true,
+ "pinned_bases": {
+  "recon/engine/DE/NewNet/tcpdriver.cpp": {
+   "sha256": "baca29067a27ba95e9e725e3a24837a18ea025250f14dc7096e38af6840fb958",
+   "origin": "binary-guided own",
+   "pinned_base_checked": false
+  },
+  "recon/engine/DE/Shared/ftserv.cpp": {
+   "sha256": "7e5443f029433b94d2e9986e41465d9799c04931b897ca33bd477a64c90ca76e",
+   "origin": "OURS LT1 binary-guided reconstruction; AVP2/Jupiter structural ancestry",
+   "pinned_base_checked": true
+  },
+  "recon/engine/DE/Shared/geomroutines_includes.cpp": {
+   "sha256": "ae9229b1f7bb5f983210f8b0947d254522d0b20336970a8fa6752cb76a11eec5",
+   "origin": "AVP2-Reconstructed; LT1 adaptation",
+   "pinned_base_checked": true
+  },
+  "recon/engine/DE/Shared/lasm.cpp": {
+   "sha256": "25a878328deeba89f1abf9ef5a08a3deb0f9b3a36d247fbaeb841375c3dbb8cf",
+   "origin": "binary-guided own",
+   "pinned_base_checked": false
+  },
+  "recon/engine/DE/win/render.cpp": {
+   "sha256": "fcb91b0f5455326365bc6e1cd50120db681086516d4d497ea5ba5c497e456b5c",
+   "origin": "AVP2/Jupiter source-guided partial reconstruction",
+   "pinned_base_checked": true
+  },
+  "recon/engine/include/engine_avp2/interface_helpers.h": {
+   "sha256": "0d91a0b304261c992d29f78362f7f0bec668b2df053ea04d7ef5a0b0e3bba300",
+   "origin": "OURS private view; AVP2/Jupiter declaration ancestry",
+   "pinned_base_checked": true
+  },
+  "recon/engine/include/managers/clientmgr_lt1.h": {
+   "sha256": "b5a714c90a61934967ab472e89c18a2e0b707b53bb5a41332ffc60dad536786b",
+   "origin": "AVP2-Reconstructed",
+   "pinned_base_checked": true
+  },
+  "recon/engine/units/clientde_impl/clientde_impl.cpp": {
+   "sha256": "e4207493827854fd3dc362ed24b416778102fa5b32fda207fc8444332ba5766e",
+   "origin": "AVP2-Reconstructed",
+   "pinned_base_checked": true
+  },
+  "recon/engine/units/clientde_impl/polygrid.cpp": {
+   "sha256": "905e1ec14fedab2018f8a16b172991416b6f8fac213f79c7f98d35e48c0f4aff",
+   "origin": "AVP2-Reconstructed; LT1 binary-guided adaptation",
+   "pinned_base_checked": true
+  },
+  "recon/engine/units/demomgr/DemoMgr.cpp": {
+   "sha256": "6570a2c4785c5003f4640a7a84e4728e44f1188fc23654ac220d1fc5210bf4fb",
+   "origin": "AVP2-Reconstructed; LT1 source-guided adaptation",
+   "pinned_base_checked": true
+  },
+  "recon/engine/units/demomgr/clientmgr_lt1.h": {
+   "sha256": "304509143c04b8e1c57649f7f277744ef1cd08d42f16ae0dd0654612922c1713",
+   "origin": "OURS private DemoMgr view derived from canonical reconstructed manager header",
+   "pinned_base_checked": true
+  },
+  "recon/engine/units/engine_avp2/client_args.cpp": {
+   "sha256": "0fac17041ff13f7ec01bb470dbca9cd032279d66e1af5693621d380e63b580f7",
+   "origin": "AVP2-Reconstructed partial source slice",
+   "pinned_base_checked": true
+  },
+  "recon/engine/units/engine_avp2/effects.cpp": {
+   "sha256": "af775f79f06933273b939046be8a6a9293b5c31beb45ce8c2a4aebad2d52348e",
+   "origin": "AVP2-Reconstructed partial source slice",
+   "pinned_base_checked": true
+  },
+  "recon/engine/units/engine_avp2/interface_helpers.cpp": {
+   "sha256": "7f650c1aab0d1d0d70959b54af580928f2a556a894a2445a48b58746300d9e10",
+   "origin": "AVP2-Reconstructed; LT1 adaptation (SIBLING_SOURCE_GUIDED)",
+   "pinned_base_checked": true
+  },
+  "recon/engine/units/input_win/input.cpp": {
+   "sha256": "a6cacb99696608ffa704f324cda0657b3d5f0dd6466d2d65ca61081e2a397a2a",
+   "origin": "Jupiter",
+   "pinned_base_checked": true
+  }
+ },
+ "all_image_gate_receipts": [
+  "build/engine_newtu/lasm_pow_spec_published.json",
+  "build/engine_newtu/tcp_query_spec_published.json",
+  "build/engine_newtu/group1_spec_published.json",
+  "build/engine_newtu/group2_final_spec_published.json"
+ ],
+ "final_engine_build": "PASS: scripts/build_engine.py (exit 0), build/engine_newtu/final_build_engine.log",
+ "exact_checker": {
+  "engine_new_rows": 118,
+  "old_engine_row_changes": 0,
+  "renderer_exact_differences": 0,
+  "drivers_exact_differences": 0,
+  "cli_note": "Unmodified ledgercheck.py uses exact equality and exits 1 on 118 intentional new rows; regression comparison is zero."
+ },
+ "pending_journal": false,
+ "per_tu_gains": {
+  "recon/engine/DE/NewNet/tcpdriver.cpp": {
+   "Server.dll": [
+    6,
+    369
+   ],
+   "Client.exe": [
+    7,
+    560
+   ]
+  },
+  "recon/engine/DE/Shared/lasm.cpp": {
+   "Server.dll": [
+    4,
+    209
+   ],
+   "Client.exe": [
+    5,
+    320
+   ]
+  },
+  "recon/engine/DE/Shared/ftserv.cpp": {
+   "Server.dll": [
+    18,
+    1134
+   ],
+   "Client.exe": [
+    10,
+    544
+   ]
+  },
+  "recon/engine/DE/Shared/geomroutines_includes.cpp": {
+   "Server.dll": [
+    3,
+    502
+   ]
+  },
+  "recon/engine/units/input_win/input.cpp": {
+   "Client.exe": [
+    9,
+    864
+   ]
+  },
+  "recon/engine/units/engine_avp2/interface_helpers.cpp": {
+   "Client.exe": [
+    7,
+    2816
+   ]
+  },
+  "recon/engine/units/engine_avp2/effects.cpp": {
+   "Client.exe": [
+    1,
+    80
+   ]
+  },
+  "recon/engine/units/engine_avp2/client_args.cpp": {
+   "Client.exe": [
+    2,
+    208
+   ]
+  },
+  "recon/engine/DE/win/render.cpp": {
+   "Client.exe": [
+    1,
+    32
+   ]
+  },
+  "recon/engine/units/clientde_impl/polygrid.cpp": {
+   "Client.exe": [
+    2,
+    416
+   ]
+  },
+  "recon/engine/units/demomgr/DemoMgr.cpp": {
+   "Client.exe": [
+    11,
+    2096
+   ]
+  }
+ },
+ "files_changed": [
+  " M analysis/atlas_corrections.json",
+  " M recon/engine/DE/NewNet/tcpdriver.cpp",
+  " M recon/engine/DE/Shared/lasm.cpp",
+  " M recon/engine/LOG.md",
+  " M recon/engine/include/managers/clientmgr_lt1.h",
+  " M recon/engine/manifest.json",
+  " M recon/engine/units/clientde_impl/clientde_impl.cpp",
+  " M recon/engine/units/input_win/input.cpp",
+  " M recon/provenance.json",
+  " M recon/strict_ledger.json",
+  "?? recon/engine/DE/Shared/ftserv.cpp",
+  "?? recon/engine/DE/Shared/geomroutines_includes.cpp",
+  "?? recon/engine/DE/win/render.cpp",
+  "?? recon/engine/include/engine_avp2/interface_helpers.h",
+  "?? recon/engine/units/clientde_impl/polygrid.cpp",
+  "?? recon/engine/units/demomgr/",
+  "?? recon/engine/units/engine_avp2/client_args.cpp",
+  "?? recon/engine/units/engine_avp2/effects.cpp",
+  "?? recon/engine/units/engine_avp2/interface_helpers.cpp",
+  "?? recon/experiments/bodies/3ca1b7bade15195ae56f986fbd4cb7c8e24e4415182b5410dadc6cd463000a47.cpp",
+  "?? recon/experiments/bodies/693b1a43c7ca2598350a30d42b2d32733ea28b8c3084a8aba1b193f597b903ab.cpp",
+  "?? recon/experiments/bodies/8b895550bbbc713e7e83ad14e04546d216d6d53bc2251f145ae2358061f69405.cpp",
+  "?? recon/experiments/bodies/ab13e59956265aef47939a92f7580db2853dc8a68b65616e92b16dbf579b94dc.cpp",
+  "?? recon/experiments/bodies/bb92eca1bcb617c69fb1a2944ca5ae242a4efcf732c26e5761d5c0f5feebe59d.cpp",
+  "?? recon/experiments/bodies/e20a909c7e73f53d24055e8814e676de09aece67240084db0632ada45e7514a7.cpp",
+  "?? recon/experiments/engine-newtu-2f.jsonl",
+  "?? recon/experiments/engine-newtu-30.jsonl",
+  "?? recon/experiments/engine-newtu-64.jsonl",
+  "?? recon/experiments/engine-newtu-65.jsonl",
+  "?? recon/experiments/engine-newtu-collision.jsonl",
+  "?? recon/experiments/engine-newtu-common.jsonl",
+  "?? recon/experiments/engine-newtu-final.json",
+  "?? recon/experiments/engine-newtu-geom.jsonl",
+  "?? recon/experiments/engine-newtu-input.jsonl",
+  "?? recon/experiments/engine-newtu-integration.jsonl",
+  "?? recon/experiments/engine-newtu-lasm.jsonl",
+  "?? recon/experiments/engine-newtu-localdriver.jsonl",
+  "?? recon/experiments/engine-newtu-motion.jsonl",
+  "?? recon/experiments/engine-newtu-move.jsonl",
+  "?? recon/experiments/engine-newtu-startup.jsonl",
+  "?? recon/experiments/engine-newtu-transform.jsonl",
+  "?? recon/experiments/engine/CLocalDriver__RecvPacket__972bfe1fb5.jsonl",
+  "?? recon/experiments/engine/input_Init__c4a528cf6f.jsonl",
+  "?? recon/experiments/environments/0332cf8e2a7269db3e5af4a51cd49673b77b67292a016cd21d1d0b7fa7304e0e.json",
+  "?? recon/experiments/environments/101607eab8652ef2ff5fae54592bdb2b39a7a1ddabff58816bf5bc3c03b453d1.json",
+  "?? recon/experiments/environments/6193c5aed1a0d62db510b7ede3dfffc6849cad4dad3cec868e7038b3dcce8cd2.json",
+  "?? recon/experiments/environments/80799c2603554db9e5619411cf1d30199ad1a3f56384246678f73570d5c5d219.json",
+  "?? recon/experiments/environments/d6ce6e8a9d1441dd10aa85f56f7b321cc4614d59032be0415a6f6be3365f7217.json",
+  "?? recon/experiments/environments/e6eb272f4d1f857dee203859e2f8857aada146a817635886bfa9619cabead77c.json"
+ ]
+}

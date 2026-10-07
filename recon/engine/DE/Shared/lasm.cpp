@@ -8,11 +8,14 @@
 
 struct __hhashtable;
 struct __hhashelement;
-struct LAsmMgr_t { char pad_00[0x18]; __hhashtable *m_pFunctionTable; };
+typedef void (*LAsmPrintCallback)(unsigned long, unsigned long, unsigned long, char *);
+struct LAsmMgr_t { char pad_00[0x10]; LAsmPrintCallback error_callback; char pad_14[4]; __hhashtable *m_pFunctionTable; };
 typedef void (*LAsmUserFunction)(LAsmMgr_t *);
 struct LFunction_t { unsigned long type; LAsmUserFunction callback; __hhashelement *element; char private_0c[0x50]; char **variables; unsigned long variable_count; char private_64[4]; char *compiled; unsigned long compiled_size; };
 extern unsigned long lasm_AddUserFunction2(LAsmMgr_t *, char *, LAsmUserFunction, unsigned long);
 extern void *dalloc_z(unsigned long);
+#include <stdarg.h>
+extern "C" int vsprintf(char *, const char *, va_list);
 extern "C" void *memset(void *, int, unsigned int);
 extern "C" unsigned long strlen(const char *);
 extern __hhashelement *hs_FindElement(__hhashtable *, void *, unsigned long);
@@ -20,6 +23,9 @@ extern __hhashelement *hs_AddElement(__hhashtable *, void *, unsigned long);
 extern void hs_RemoveElement(__hhashtable *, __hhashelement *);
 extern void *hs_GetElementUserData(__hhashelement *);
 extern void hs_SetElementUserData(__hhashelement *, void *);
+struct __hhashiterator;
+extern __hhashiterator *hs_GetFirstElement(__hhashtable *);
+extern __hhashelement *hs_GetNextElement(__hhashiterator **);
 
 LFunction_t *lasm_FindFunction(LAsmMgr_t *mgr, char *name)
 {
@@ -100,6 +106,10 @@ unsigned long lasm_RemoveFunction(LAsmMgr_t *mgr, LFunction_t *function)
 struct LVar_t { unsigned long type; float value; };
 // OURS: symbol label for the verified stack-top pointer; backing stack extent is not reconstructed here.
 static LVar_t *g_lasm_stack;
+// OURS measured view: destination for the returned two-word LVar_t.
+static LVar_t *g_lasm_return_value;
+// OURS measured view: source pointer copied into the code-cursor slot during return.
+static LVar_t *g_lasm_pending_frame;
 void lasm_PushFloat(float value)
 {
     g_lasm_stack->type = 1;
@@ -140,4 +150,65 @@ void lasm_OURSPushFloatConstant(LAsmMgr_t *mgr)
 {
     lasm_PushFloat(*(float *)g_lasm_code);
     g_lasm_code = (unsigned short *)((char *)g_lasm_code + 4);
+}
+
+// OURS reconstructed callback; the name/signature are high-confidence Shogo Linux/Mac evidence,
+// while the body is independently reconstructed from the uniquely identical Blood II 1.0 function.
+extern "C" double pow(double, double);
+void internal_Pow(LAsmMgr_t *mgr)
+{
+    float exponent = lasm_PopFloat();
+    float base = lasm_PopFloat();
+    lasm_PushFloat((float)pow((double)base, (double)exponent));
+}
+
+// OURS: return-stack views inferred from Blood II instruction/data references; the Shogo 
+// internal_Return name has medium-confidence sibling evidence. The target code
+// aliases its current bytecode cursor with the return-frame continuation slot; native ownership
+// and the meanings of the remaining global pointers remain uncertain.
+void internal_Return(LAsmMgr_t *mgr)
+{
+    LVar_t *value = g_lasm_stack - 1;
+    if (value->type == 3)
+        *g_lasm_return_value = *(LVar_t *)*(char **)((char *)value + 4);
+    else
+        *g_lasm_return_value = *value;
+    g_lasm_code = (unsigned short *)g_lasm_pending_frame;
+    g_lasm_stack = (LVar_t *)((char *)g_lasm_return_value + 8);
+}
+
+// OURS reconstructed varargs error adapter; name/signature have medium-confidence Shogo evidence.
+unsigned long lasm_Error(LAsmMgr_t *mgr, char *format, ...)
+{
+    if (mgr->error_callback)
+    {
+        char buffer[256];
+        va_list args;
+        va_start(args, format);
+        vsprintf(buffer, format, args);
+        va_end(args);
+        mgr->error_callback(0xff, 0, 0, buffer);
+    }
+    return 0;
+}
+
+// OURS reconstructed table-drain body; the Shogo Mac/Linux name has medium confidence.
+void lasm_Destroy(LAsmMgr_t *mgr)
+{
+    if (!mgr)
+        return;
+    __hhashiterator *iterator = hs_GetFirstElement(mgr->m_pFunctionTable);
+    while (iterator)
+    {
+        __hhashelement *element = hs_GetNextElement(&iterator);
+        LFunction_t *function = (LFunction_t *)hs_GetElementUserData(element);
+        lasm_RemoveFunction(mgr, function);
+    }
+}
+
+// OURS reconstructed stack helper; low-confidence Shogo Linux symbol evidence names it lasm_Pop.
+LVar_t *lasm_Pop()
+{
+    --g_lasm_stack;
+    return g_lasm_stack;
 }

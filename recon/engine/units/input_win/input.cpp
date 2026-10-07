@@ -8,6 +8,8 @@
 #include "input_lt1.h"
 #include <new.h>
 static LPDIRECTINPUT g_pDirectInput;
+struct DeviceDef;
+static DeviceDef *g_pDeviceHead;
 static ConsoleState		*g_pInputConsoleState;
 static HWND g_InputHWND;
 // OURS: measured prefix only (+0/+4 cleared, +8 list link); native class name and full allocation size are unknown.
@@ -19,6 +21,26 @@ struct InputMgr {
 };
 // OURS: head label bound to Client RVA 0x90670; native variable name unknown.
 static InputMgr *g_pInputMgrHead;
+
+// OURS: measured Blood II input-device view for the debug/device-list tail.
+// Only these offsets are supported by the inspected Client.exe bodies: device +0,
+// instance name +0x0c, device type +0x80, and next link +0x2fc. The native class
+// name, intervening members, and complete layout are unknown.
+struct DeviceObject;
+struct DeviceDef {
+    void *m_pDevice;
+    void *m_pSpecialName;
+    unsigned long m_StateReadSize;
+    char m_InstanceName[100];
+    unsigned char m_InstanceGuid[16];
+    unsigned long m_DeviceType;
+    unsigned char unknown_84_2e3[0x2e4 - 0x84];
+    unsigned long m_bTracking;
+    unsigned long m_bTrackingOnly;
+    void *m_pTrackObjects;
+    unsigned char unknown_2f0_2fb[0x2fc - 0x2f0];
+    DeviceDef *m_pNext;
+};
 // OURS: method name; unlink/delete behavior is binary-guided, resembling a deleting destructor.
 // Verified: Client.exe 0x2c8e0 /96 B strict; operator delete binds to 0x17bf0.
 InputMgr *InputMgr::Term(unsigned long flags)
@@ -64,4 +86,146 @@ int input_Init(InputMgr *pMgr, ConsoleState *pState)
 bool input_IsInitted(InputMgr *pMgr)
 {
 	return g_pDirectInput != 0;
+}
+
+// OURS: Jupiter-derived input_ListDevices body; callback declaration is a seed-guided
+// binding hypothesis and remains declaration-only.
+void dsi_PrintToConsole(char *format, ...);
+static BOOL CALLBACK ListDevicesEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID);
+void input_ListDevices(InputMgr *pMgr)
+{
+    if (!g_pDirectInput)
+        dsi_PrintToConsole("Input not initialized");
+    dsi_PrintToConsole("------------ Input devices ------------");
+    g_pDirectInput->EnumDevices(0, ListDevicesEnumCallback, 0, 0);
+}
+
+// OURS: measured link-only object view; the next link is at +0xd0.
+struct DeviceObject {
+    unsigned char unknown_0_cc[0xd0];
+    DeviceObject *m_pNext;
+};
+
+// OURS: name is a Jupiter/AVP2 family hypothesis. The source body is supported by
+// the target's type-byte test, skip counter, list-link reads, and return shape.
+DeviceDef *FindDeviceByTypeWithSkip(unsigned long nType, int nSkipNum)
+{
+    DeviceDef *pDevice = g_pDeviceHead;
+    while (pDevice) {
+        if ((unsigned char)pDevice->m_DeviceType == nType) {
+            if (nSkipNum <= 0)
+                return pDevice;
+            --nSkipNum;
+        }
+        pDevice = pDevice->m_pNext;
+    }
+    return 0;
+}
+
+// OURS: Jupiter-derived name hypothesis; verified data offsets are limited to
+// the list head, DeviceDef::m_InstanceName and DeviceDef::m_pNext.
+void dsi_PrintToConsole(char *format, ...);
+int input_ShowInputDevices()
+{
+    DeviceDef *pDevice = g_pDeviceHead;
+    while (pDevice) {
+        dsi_PrintToConsole("Device = %s", pDevice->m_InstanceName);
+        pDevice = pDevice->m_pNext;
+    }
+    return true;
+}
+
+// OURS: Jupiter-derived body with the only observed member at +0xd0. The native
+// DeviceObject declaration and the function's static/global linkage are uncertain.
+void input_FreeDeviceObjects(DeviceObject *pObjectList)
+{
+    DeviceObject *pObject = pObjectList;
+    while (pObject) {
+        DeviceObject *pNext = pObject->m_pNext;
+        delete pObject;
+        pObject = pNext;
+    }
+}
+
+
+// OURS: name follows the Jupiter input API; the measured DeviceDef fields are
+// m_pDevice +0, tracking flags +0x2e4/+0x2e8, track storage +0x2ec, and link +0x2fc.
+int input_SetupDeviceFormats(DeviceDef *pDevice);
+int input_EndDeviceTrack()
+{
+    DeviceDef *pDef = g_pDeviceHead;
+    while (pDef) {
+        if (pDef->m_pDevice) {
+            pDef->m_bTracking = 0;
+            if (pDef->m_bTrackingOnly) {
+                if (pDef->m_pDevice) {
+                    ((LPDIRECTINPUTDEVICE)pDef->m_pDevice)->Unacquire();
+                    ((LPDIRECTINPUTDEVICE)pDef->m_pDevice)->Release();
+                    pDef->m_pDevice = 0;
+                }
+                pDef->m_bTrackingOnly = 0;
+                if (pDef->m_pTrackObjects) {
+                    delete [] pDef->m_pTrackObjects;
+                    pDef->m_pTrackObjects = 0;
+                }
+            } else {
+                input_SetupDeviceFormats(pDef);
+            }
+        }
+        pDef = pDef->m_pNext;
+    }
+    return 1;
+}
+
+static char *GetDeviceObjectTypeString(LPCDIDEVICEOBJECTINSTANCE pObj)
+{
+    if (pObj->guidType == GUID_XAxis) return "X axis";
+    else if (pObj->guidType == GUID_YAxis) return "Y axis";
+    else if (pObj->guidType == GUID_ZAxis) return "Z axis";
+    else if (pObj->guidType == GUID_RxAxis) return "X axis rotation";
+    else if (pObj->guidType == GUID_RyAxis) return "Y axis rotation";
+    else if (pObj->guidType == GUID_RzAxis) return "Z axis rotation";
+    else if (pObj->guidType == GUID_Slider) return "slider";
+    else if (pObj->guidType == GUID_Button) return "button";
+    else if (pObj->guidType == GUID_Key) return "key";
+    else if (pObj->guidType == GUID_POV) return "POV hat";
+    else return "unknown";
+}
+static BOOL CALLBACK ListDeviceObjectsEnumCallback(LPCDIDEVICEOBJECTINSTANCE pObj, LPVOID pvRef)
+{
+    dsi_PrintToConsole("-    Object %s (type: %s)", pObj->tszName, GetDeviceObjectTypeString(pObj));
+    return DIENUM_CONTINUE;
+}
+static BOOL CALLBACK ListDevicesEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID pvRef)
+{
+    HRESULT hResult;
+    LPDIRECTINPUTDEVICE pDIDevice;
+    hResult = g_pDirectInput->CreateDevice(pDevice->guidInstance, &pDIDevice, 0);
+    if (hResult == DI_OK) {
+        dsi_PrintToConsole("- Device %s", pDevice->tszInstanceName);
+        hResult = pDIDevice->EnumObjects(ListDeviceObjectsEnumCallback, 0, DIDFT_ALL);
+        pDIDevice->Release();
+    } else {
+        dsi_PrintToConsole("- Device %s (unable to create)", pDevice->tszInstanceName);
+    }
+    return DIENUM_CONTINUE;
+}
+
+
+
+// OURS: AVP2-guided buffer flush; device +0 and next +0x2fc independently measured.
+int input_FlushInputBuffers(InputMgr *pMgr)
+{
+    int bSuccess = 1;
+    DeviceDef *pDef = g_pDeviceHead;
+    while (pDef) {
+        if (pDef->m_pDevice) {
+            unsigned long dwItems = INFINITE;
+            HRESULT hResult = ((LPDIRECTINPUTDEVICE)pDef->m_pDevice)->GetDeviceData(sizeof(DIDEVICEOBJECTDATA), 0, &dwItems, 0);
+            if (hResult != DI_OK && hResult != DI_BUFFEROVERFLOW)
+                bSuccess = false;
+        }
+        pDef = pDef->m_pNext;
+    }
+    return bSuccess;
 }
