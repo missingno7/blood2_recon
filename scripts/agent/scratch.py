@@ -1,5 +1,5 @@
 """Private copies of ordinary sources; guarded historical compilation and whole-module verification."""
-import argparse, contextlib, io, json, os, shutil, subprocess, sys, tempfile, time
+import argparse, contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -109,36 +109,87 @@ def build(root, modules=None, cache=None, timeout=3600, pin_rev=None):
 # ------------------------------------------------------------------------------------------------
 # worker
 
-def _tree_key(root, man):
-    """Digest of every file a TU compile may read except the TU sources themselves (sources that some
-    file #includes stay in), and except the manifest / docs."""
-    root = Path(root)
-    srcs = {(root / A.tu_text_path(t)).resolve() for t in man['translation_units']}
-    files = []
-    for base in [root / 'recon', *[root / d for d in A.external_include_dirs(man)]]:
-        files += A._files(base)
-    included = set()
-    for p in files:
-        if p.suffix.lower() in ('.c', '.cpp', '.h', '.hpp', '.inl'):
-            for kind, name in A.INCLUDE.findall(p.read_text(encoding='latin-1')):
-                included.add(os.path.basename(name).lower())
+def _include_dirs(cmd, env):
+    """Read compiler include paths from the actual command and environment."""
+    out = []
+    i = 1
+    while i < len(cmd):
+        arg = str(cmd[i])
+        if arg.lower() == '/i' and i + 1 < len(cmd):
+            out.append(Path(cmd[i + 1])); i += 2; continue
+        if arg.lower().startswith('/i') and len(arg) > 2:
+            out.append(Path(arg[2:])); i += 1; continue
+        if arg.startswith('-I') and len(arg) > 2:
+            out.append(Path(arg[2:])); i += 1; continue
+        i += 1
+    out.extend(Path(p) for p in (env.get('INCLUDE') or '').split(os.pathsep) if p)
+    # Windows environment paths are semicolon-delimited even if a test runs on another host.
+    if os.pathsep != ';':
+        out.extend(Path(p) for p in (env.get('INCLUDE') or '').split(';') if p)
+    return list(dict.fromkeys(out))
+
+
+def _tree_key(root, src, cmd, env=None, toolchain_ids=()):
+    """Hash one compile's source/include closure and effective compile identity.
+
+    The command carries the effective flags, defines, and include directories. The compiler executable
+    and toolchain labels are added by _Guard; file hashing follows includes from this TU only, including
+    headers outside the scratch root (for example SDK headers selected from INCLUDE).
+    """
+    root = Path(root).resolve()
+    src = Path(src).resolve()
+    env = env or {}
+    incdirs = _include_dirs(cmd, env)
+    seen, todo = set(), [src]
+    while todo:
+        p = todo.pop().resolve()
+        if p in seen:
+            continue
+        seen.add(p)
+        try:
+            text = p.read_text(encoding='latin-1')
+        except OSError:
+            continue
+        literal_includes = A.INCLUDE.findall(text)
+        directives = re.findall(r'^[ \t]*#[ \t]*include\b[^\r\n]*', text, re.M)
+        # A macro-expanded include cannot be resolved without preprocessing. Keep this compile out of
+        # the object cache rather than guessing at its dependencies.
+        if len(literal_includes) != len(directives):
+            return None
+        for kind, name in literal_includes:
+            dirs = ([p.parent] if kind == '"' else []) + incdirs
+            resolved = False
+            for directory in dirs:
+                q = (directory / name).resolve()
+                if q.is_file():
+                    todo.append(q)
+                    resolved = True
+                    break
+            # An implicit compiler include directory may be absent from INCLUDE. Without a resolved
+            # path, fail closed on caching this TU.
+            if not resolved:
+                return None
     rows = {}
-    for p in files:
-        rp = p.resolve()
-        if p.name in ('manifest.json',) or p.suffix.lower() == '.md':
-            continue
-        if rp in srcs and p.name.lower() not in included:
-            continue
-        rows[p.relative_to(root).as_posix()] = A.sha(p.read_bytes())
-    return A.digest(rows)
+    for p in sorted(seen, key=lambda x: str(x).lower()):
+        try:
+            rel = p.relative_to(root).as_posix()
+        except ValueError:
+            rel = str(p).replace('\\', '/')
+        rows[rel] = A.sha(p.read_bytes())
+    return A.digest({'files': rows, 'toolchains': sorted(set(toolchain_ids))})
+
+
+def _toolchain_lookup_key(exe, include):
+    return os.path.normcase(os.path.abspath(str(exe))).lower() + '|' + str(include or '').casefold()
 
 
 class _Guard:
     """Stands in for build_engine's subprocess module: only cl.exe/icl.exe may run; optional object cache."""
     CompletedProcess = subprocess.CompletedProcess
 
-    def __init__(self, root, cache, tree_key):
-        self.root, self.cache, self.tree_key = str(root), cache, tree_key
+    def __init__(self, root, cache, toolchain_ids=None):
+        self.root, self.cache = str(root), cache
+        self.toolchain_ids = toolchain_ids or {}
         self.hits = self.misses = 0
         self.compiled = []
         self._tool = {}
@@ -160,9 +211,14 @@ class _Guard:
             if cmd[0] not in self._tool:
                 self._tool[cmd[0]] = A.sha(open(cmd[0], 'rb').read())
             env = kw.get('env') or {}
-            key = A.digest({'cmd': [self._norm(a) for a in cmd[1:]], 'cwd': self._norm(cwd), 'cl': self._tool[cmd[0]],
-                            'INCLUDE': self._norm(env.get('INCLUDE', '')), 'src': A.sha(open(src, 'rb').read()),
-                            'tree': self.tree_key})
+            tool_key = _toolchain_lookup_key(cmd[0], env.get('INCLUDE', ''))
+            tc = self.toolchain_ids.get(tool_key, ())
+            tree = _tree_key(self.root, src, cmd, env, tc)
+            if tree is not None:
+                key = A.digest({'cmd': [self._norm(a) for a in cmd[1:]], 'cwd': self._norm(cwd),
+                                'compiler': self._norm(cmd[0]), 'cl': self._tool[cmd[0]],
+                                'INCLUDE': self._norm(env.get('INCLUDE', '')), 'src': A.sha(open(src, 'rb').read()),
+                                'tree': tree})
             hit = Path(self.cache) / (key + '.obj')
             if hit.exists():
                 shutil.copyfile(hit, fo)
@@ -183,11 +239,25 @@ def worker(root, out, cache=None, modules=None, pin=None):
     engverify.ROOT = A.suites.input_path('.')
     root = os.path.abspath(root)
     combined = {'translation_units': [], 'include_dirs': []}
+    toolchain_ids = {}
+    from build import toolchain_env, tool
     for suite in A.suites.SUITES:
         man = A.suites.manifest(suite, root)
         combined['translation_units'] += man['translation_units']
         combined['include_dirs'] += A.external_include_dirs(man)
-    guard = _Guard(root, cache, _tree_key(root, combined) if cache else None)
+        for mod, cfg in man['modules'].items():
+            if modules and mod not in modules:
+                continue
+            for tu in man['translation_units']:
+                if mod not in tu.get('modules', []):
+                    continue
+                tc = tu.get('toolchain', {}).get(mod) or cfg['toolchain']
+                cc = tu.get('compiler', {}).get(mod, cfg.get('compiler', 'cl.exe'))
+                env = toolchain_env(tc, cfg.get('dx'))
+                exe = tool(env, cc)
+                key = _toolchain_lookup_key(exe, env.get('INCLUDE', ''))
+                toolchain_ids.setdefault(key, set()).add(tc)
+    guard = _Guard(root, cache, {k: sorted(v) for k, v in toolchain_ids.items()})
     buf = io.StringIO(); rc = 0
     with contextlib.redirect_stdout(buf):
         for suite in A.suites.SUITES:

@@ -1,6 +1,7 @@
 """Scratch-only self-test of current ordinary-source gate, locks, rollback, and historical clean builds."""
 import json, os, shutil, sys, tempfile, time, unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import agentlib as A
@@ -9,6 +10,7 @@ import evidence as E
 import search as SE
 import promote as P
 import transaction as T
+import progress as G
 
 PIN = None
 FUNC = '?bm_BindModule@@YAHPADPAPAVCBindModuleType@@@Z'     # seeded engine_avp2 bindmgr.cpp, EXACT in both modules
@@ -83,6 +85,24 @@ class SearchTests(Base):
         self.assertEqual(result['strict_in_all_modules'], [])
         self.assertEqual(r['family'], 'test')
 
+    def test_productivity_ignores_novel_worse_and_peer_regressing_outputs(self):
+        rows = [
+            {'round': 1, 'new_effective_output': True, 'modules': {'Client.exe': {
+                'status': 'UNPROVEN', 'baseline_status': 'UNPROVEN', 'strict': False,
+                'differing_bytes': 10, 'first_difference': 4, 'peer_losses': []}}},
+            {'round': 2, 'new_effective_output': True, 'modules': {'Client.exe': {
+                'status': 'UNPROVEN', 'baseline_status': 'UNPROVEN', 'strict': False,
+                'differing_bytes': 12, 'first_difference': 1, 'peer_losses': []}}},
+            {'round': 3, 'new_effective_output': True, 'modules': {'Client.exe': {
+                'status': 'UNPROVEN', 'baseline_status': 'UNPROVEN', 'strict': False,
+                'differing_bytes': 2, 'first_difference': 8, 'peer_losses': ['peer.obj!f']}}},
+            {'round': 4, 'new_effective_output': False, 'insight': 'new theory', 'modules': {'Client.exe': {
+                'status': 'UNPROVEN', 'baseline_status': 'UNPROVEN', 'strict': False,
+                'differing_bytes': 10, 'first_difference': 7, 'peer_losses': []}}},
+        ]
+        self.assertEqual(G.classify_rounds(rows), {1: True, 2: False, 3: False, 4: True})
+        self.assertEqual(G.stagnant_tail(rows), 0)
+
     def test_patch_rules(self):
         man = A.manifest()
         fn = A.resolve(FUNC, man=man)
@@ -108,6 +128,89 @@ class SearchTests(Base):
             A.acceptance_syntax_patch([{'old': 'int x;', 'new': 'volatile int x;'}])
         A.acceptance_syntax_patch([{'old': 'volatile int x;', 'new': 'volatile int  x;'}])   # existing token kept
 
+
+class ObjectCacheTests(Base):
+    def test_cache_uses_only_each_tus_compile_closure(self):
+        root = self.tmp / 'cache-root'
+        src = root / 'recon' / 'src'
+        out = root / 'out'
+        cache = self.tmp / 'object-cache'
+        src.mkdir(parents=True); out.mkdir()
+        compiler = root / 'cl.exe'
+        compiler.write_bytes(b'fake compiler identity')
+        (src / 'a.cpp').write_text('#include "a.h"\nint a(){return A;}\n')
+        (src / 'a.h').write_text('#define A 1\n')
+        (src / 'b.cpp').write_text('#include "b.h"\nint b(){return B;}\n')
+        (src / 'b.h').write_text('#define B 2\n')
+        commands = [
+            [str(compiler), '/DVALUE=1', '/I', str(src), '/c', '/Fo' + str(out / 'a.obj'), 'a.cpp'],
+            [str(compiler), '/DVALUE=1', '/I', str(src), '/c', '/Fo' + str(out / 'b.obj'), 'b.cpp'],
+        ]
+        def fake_compile(cmd, **kwargs):
+            Path(next(a[3:] for a in cmd if str(a).startswith('/Fo'))).write_bytes(b'fake object')
+            return S.subprocess.CompletedProcess(cmd, 0, 'compiled', '')
+        guard = S._Guard(root, cache, {S._toolchain_lookup_key(compiler, ''): ['test-toolchain']})
+        def build_all():
+            for cmd in commands:
+                guard.run(cmd, cwd=str(src), env={'INCLUDE': ''})
+        with mock.patch.object(S.subprocess, 'run', side_effect=fake_compile):
+            build_all()
+            self.assertEqual((guard.hits, guard.misses), (0, 2))
+            build_all()
+            self.assertEqual((guard.hits, guard.misses), (2, 2))
+            note = root / 'recon' / 'experiments' / 'note.json'
+            note.parent.mkdir(parents=True)
+            note.write_text('{"unrelated": true}')
+            build_all()
+            self.assertEqual((guard.hits, guard.misses), (4, 2))
+            (src / 'a.h').write_text('#define A 3\n')
+            build_all()
+        self.assertEqual((guard.hits, guard.misses), (5, 3))
+
+    def test_cache_key_tracks_compile_settings(self):
+        root = self.tmp / 'settings-root'
+        src = root / 'src'; src.mkdir(parents=True)
+        (src / 'main.cpp').write_text('int main(){return 0;}\n')
+        compiler = root / 'cl.exe'; compiler.write_bytes(b'compiler')
+        cache = self.tmp / 'settings-cache'; out = root / 'out'; out.mkdir()
+        cmd = [str(compiler), '/DVALUE=1', '/c', '/Fo' + str(out / 'main.obj'), 'main.cpp']
+        def fake_compile(c, **kwargs):
+            Path(next(a[3:] for a in c if str(a).startswith('/Fo'))).write_bytes(b'object')
+            return S.subprocess.CompletedProcess(c, 0, 'compiled', '')
+        guard = S._Guard(root, cache)
+        with mock.patch.object(S.subprocess, 'run', side_effect=fake_compile):
+            guard.run(cmd, cwd=str(src), env={})
+            changed = list(cmd); changed[1] = '/DVALUE=2'
+            guard.run(changed, cwd=str(src), env={})
+        self.assertEqual((guard.hits, guard.misses), (0, 2))
+
+
+class HistoryTests(Base):
+    def test_negative_knowledge_scans_journals_log_and_reuses_index(self):
+        self.assertFalse(E._contains_term('WriteRaw family', ['Write']))
+        self.assertTrue(E._contains_term('SSMemStream::Write residue', ['SSMemStream::Write']))
+        root = self.tmp / 'history-root'
+        engine = root / 'recon' / 'experiments' / 'engine'
+        engine.mkdir(parents=True)
+        (engine / 'function.jsonl').write_text(json.dumps({
+            'function': '?ProbeFn@@YAXXZ', 'round': 1, 'family': 'register order',
+            'conclusion': 'Reversing the loads made no progress.',
+            'modules': {'Client.exe': {'differing_bytes': 4, 'first_difference': 21}},
+        }) + '\n')
+        (engine / 'wave.json').write_text(json.dumps({
+            'target': 'ProbeFn', 'hypothesis': 'shared reset schedule',
+            'variants': [{'modules': {'Server.dll': {'differing_bytes': 3, 'first_difference': 40}}}],
+        }))
+        log = root / 'recon' / 'engine' / 'LOG.md'; log.parent.mkdir(parents=True)
+        log.write_text('ProbeFn: the reset schedule is shared across readers.\n')
+        cache = self.tmp / 'history-index.json'
+        first = E.negative_history('?ProbeFn@@YAXXZ', 'ProbeFn', root=root, cache_path=cache)
+        self.assertLessEqual(len(first), 40)
+        self.assertTrue(any('register order' in line for line in first), first)
+        self.assertTrue(any('4 bytes' in line for line in first), first)
+        self.assertTrue(any('LOG.md:L1' in line for line in first), first)
+        second = E.negative_history('?ProbeFn@@YAXXZ', 'ProbeFn', root=root, cache_path=cache)
+        self.assertIn('0 reread', second[0])
 
 class LockTests(Base):
     def test_search_lock_refuses(self):

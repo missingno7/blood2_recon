@@ -9,17 +9,21 @@ public export auditing is optional and is not a promotion condition.
 
 ## Loop
 
-1. `python scripts/leverage.py --top 40`; prefer TU closure. One worker per function.
+1. `python scripts/leverage.py --top 40`; prefer TU closure. One lead owns source recovery/back-evolution
+   for a TU or coherent cluster; sub-agents work on functions inside that TU's context.
 2. `python scripts/agent/context.py FUNC --suite engine --body --diff --seed --history`.
-3. Copy the owning ordinary source file to candidates/<name>/ (or use a private scratch tree).
+3. Use single-function search only for bounded discriminators with an explicit prediction and falsifier.
+   Do not assign plateaued residues without new evidence. Time-box runs to about 100 minutes, with
+   verified increments and a resumable handoff.
+4. Copy the owning ordinary source file to candidates/<name>/ (or use a private scratch tree).
    Edit there. A single braced body or a hash-checked JSON TU/private-header patch also works.
-4. `python scripts/agent/search.py FUNC candidates/<name>/file.cpp --suite engine --meta round.json`.
+5. `python scripts/agent/search.py FUNC candidates/<name>/file.cpp --suite engine --meta round.json`.
    Keep predictions, falsifiers and conclusions in tracked recon/experiments/; bulky artifacts stay
    under ignored build/. Report every image the TU is built into; exploratory deltas are not proof.
-5. `python scripts/agent/promote.py FUNC candidates/<name>/file.cpp --suite engine --verify-only`,
-   then omit --verify-only. Use --allow-neutral for source maintenance without a strict gain.
-   The same gate supports renderer (four images) and drivers (two images); promotion builds all
-   eight images to protect shared libraries. The coordinator reviews and commits.
+6. `python scripts/agent/promote.py FUNC candidates/<name>/file.cpp --suite engine` runs the full gate.
+   `--verify-only` is a dry run for intermediate review; do not run it immediately before promotion,
+   because promotion runs the same three clean all-eight builds again. Use --allow-neutral for source
+   maintenance without a strict gain. The coordinator reviews and commits.
 
 ## Protected state
 

@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import agentlib as A
 import scratch as S
 import evidence as E
+import progress as G
 
 
 def failure_summary(log):
@@ -119,7 +120,8 @@ def search(func, paths, patch=False, tu_hint=None, meta=None, insight=None, rvas
         raise ValueError('Round must be a positive integer')
     environment = {'function': sym, 'tu': A.tu_key(tu), 'tu_entry': A.digest(tu), 'canonical_inputs': A.inputs_digest(inputs),
                    'baseline': base['digest'], 'tools': base.get('tools'), 'pin_rev': pin_rev, 'rvas': {k: hex(v) for k, v in rv.items()},
-                   'search_tools': {n: A.sha((A.SCRIPTS / 'agent' / n).read_bytes()) for n in ('search.py', 'scratch.py', 'agentlib.py')}}
+                    'search_tools': {n: A.sha((A.SCRIPTS / 'agent' / n).read_bytes())
+                                     for n in ('search.py', 'scratch.py', 'agentlib.py', 'progress.py')}}
     env_id = E.put('environments', A.json_bytes(environment), '.json')
     observed = {r.get('effective_output_id') for r in prior} - {None}
     records = []
@@ -166,26 +168,19 @@ def search(func, paths, patch=False, tu_hint=None, meta=None, insight=None, rvas
                 if record.get('error'):
                     parts.append(record['error'][:200])
                 print('  '.join(str(p) for p in parts), flush=True)
-        productive = bool(insight) or any(
-            r.get('new_effective_output') or any(m['peer_gains'] or (m['strict'] and m['baseline_status'] not in A.STRICT)
-                                                 for m in (r.get('modules') or {}).values()) for r in records)
-        # stagnation: consecutive earlier reasoning rounds without a new output (guidance, never a quota)
-        last = {}
-        for r in prior:
-            last[r['round']] = r.get('productive_round', False)
-        stagnant = 0
-        for _, v in sorted(last.items(), reverse=True):
-            if v:
-                break
-            stagnant += 1
-        stagnant = 0 if productive else stagnant + 1
+        all_rows = prior + records
+        productive = G.classify_rounds(all_rows).get(round_id, False)
+        novel_output = any(r.get('new_effective_output') for r in records)
+        stagnant = G.stagnant_tail(all_rows)
         for r in records:
-            r.update(productive_round=productive, insight=insight, stagnant_rounds=stagnant)
+            r.update(productive_round=productive, productivity_rule=G.PRODUCTIVITY_RULE,
+                     insight=insight, stagnant_rounds=stagnant)
         previous = log.read_bytes() if log.exists() else b''
         A.atomic_bytes(log, previous + b''.join((json.dumps(r, separators=(',', ':')) + '\n').encode() for r in records))
     result = {'function': sym, 'round': round_id, 'variants': len(records),
               'effective_groups': len({r.get('effective_output_id') for r in records if r.get('effective_output_id')}),
-              'pareto_variants': pareto(records), 'productive': productive, 'stagnant_rounds': stagnant,
+              'pareto_variants': pareto(records), 'productive': productive, 'novel_output': novel_output,
+              'stagnant_rounds': stagnant, 'productivity_rule': G.PRODUCTIVITY_RULE,
               'strict_in_all_modules': [r['variant'] for r in records if r.get('modules') and all(m['strict'] for m in r['modules'].values())],
               'guidance': 'Demonstrated stagnation: consider a new hypothesis family or meta-analysis (no enforced stop).'
               if stagnant >= 10 else 'Continue while experiments yield useful information.'}

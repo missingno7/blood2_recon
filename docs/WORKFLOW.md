@@ -19,6 +19,8 @@ python scripts/agent/test_agent_tools.py
 Successful full builds regenerate only the built images in `recon/strict_ledger.json`; they refuse to
 erase or relocate an existing strict claim. Partial `--tu` and renderer `--rank` builds write generated
 details only. Detailed `analysis/*_recon_status.json` files feed atlas/leverage, not committed state.
+After merging source and experiment records from parallel lanes, the coordinator runs the full suite
+builds and regenerates the ledger against both parent claim sets; never merge or edit the ledger by hand.
 The ledger records image, object, function symbol, RVA, size, verifier status and owning TU; counts
 are derived. `ledgercheck.py` checks each baseline function's status, RVA and size, including non-strict
 rows during migration. Intel hash-bearing generated symbols use the manifest's existing unique regex
@@ -35,10 +37,14 @@ python scripts/agent/context.py FUNC --suite renderer --body --diff --history
 Copy-Item recon/renderer/d3d/file.cpp candidates/me/file.cpp
 # Edit the ordinary candidate source.
 python scripts/agent/search.py FUNC candidates/me/file.cpp --suite renderer --meta round.json
-python scripts/agent/promote.py FUNC candidates/me/file.cpp --suite renderer --verify-only
 python scripts/agent/promote.py FUNC candidates/me/file.cpp --suite renderer
 python scripts/agent/promote.py --recover
 ```
+
+`promote.py` alone runs the full acceptance gate: a fresh baseline, candidate build and independent
+reproducibility build across all eight images. Use `--verify-only` only for an intermediate dry run;
+do not run it immediately before a real promotion, since the promotion invocation repeats those three
+clean builds (about two minutes on the calibrated host).
 
 Use `engine`, `renderer`, or `drivers` for `--suite` (engine is the default). FUNC is a decorated
 symbol, `object.obj!symbol`, unique name, or `Image:0xRVA`. Candidates can be whole ordinary TU files,
@@ -50,9 +56,15 @@ with all regression and reproducibility checks retained. `--rva IMAGE=0xRVA` pub
 evidence with the source. `--pin-rev` requires a revision with the ordinary-source suite interface;
 pre-migration tool revisions cannot build the migrated layout.
 
+Source recovery and back-evolution are owned per TU or coherent cluster by one lead; sub-agents work on
+functions inside that TU's context. Use single-function search for bounded discriminators with an
+explicit prediction and falsifier. Do not assign plateaued residues without new evidence. Time-box runs
+to about 100 minutes, record verified increments, and leave a resumable handoff.
+
 Scratch is a private copy of ordinary sources. Searches cache unchanged TU objects using the compiler
-identity, flags, source bytes and all included-tree inputs; edits recompile the affected TU per image,
-and every selected module is verified whole. Header changes invalidate the object cache conservatively.
+identity, effective flags/defines/include paths and the source's recursive include closure; unrelated
+notes do not invalidate objects, and a changed header invalidates only TUs that include it. Every
+selected module is still verified whole.
 `-Qip` still compiles the entire TU. Useful history and content-addressed candidate text are tracked
 under `recon/experiments/`; candidate directories, caches and compiler artifacts are ignored.
 

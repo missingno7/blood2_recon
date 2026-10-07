@@ -34,9 +34,10 @@ import deltaclass as D
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 NEAR = ('STRICT_EXACT_CANDIDATE', 'NEAR_CODEGEN_ONLY', 'NEAR_LAYOUT_DELTA', 'NEAR_INLINE_OUTLINE', 'NEAR_LOCAL_DELTA')
 CLASS_ORDER = list(NEAR) + ['STRUCTURALLY_RELATED', 'MAJOR_SOURCE_DELTA', 'NO_USEFUL_CORRESPONDENCE']
-ROUTES = ['STRICT', 'SEED_NEAR', 'SEED_NEAR_UNCONFIRMED', 'SEED_RELATED', 'BINARY_GUIDED', 'NAMED', 'NO_PRACTICAL_ROUTE']
+ROUTES = ['STRICT', 'SEED_NEAR', 'SEED_NEAR_UNCONFIRMED', 'SEED_RELATED', 'BINARY_GUIDED', 'NAMED',
+          'NO_PRACTICAL_ROUTE', 'RESIDUE_PLATEAU']
 WEIGHT = {'STRICT': 0.0, 'SEED_NEAR': 1.0, 'SEED_NEAR_UNCONFIRMED': 0.6, 'SEED_RELATED': 0.35, 'BINARY_GUIDED': 0.3,
-          'NAMED': 0.12, 'NO_PRACTICAL_ROUTE': 0.0}
+          'NAMED': 0.12, 'NO_PRACTICAL_ROUTE': 0.0, 'RESIDUE_PLATEAU': 0.0}
 # product route (docs/GOALS.md, owner 2026-10): singleplayer runtime first
 PRIORITY = {'Client.exe': 1.0, 'd3d.ren': 0.8, 'soft.ren': 0.3, 'ima.dll': 0.5, 'Server.dll': 0.5, 'DE_Msg.dll': 0.2,
             'softsnd.dll': 0.1}
@@ -69,9 +70,49 @@ def route(f, sw):
     return 'NO_PRACTICAL_ROUTE', s
 
 
+def plateau_histories():
+    """Map (module, RVA) to histories with ten consecutive non-productive rounds."""
+    sys.path.insert(0, os.path.join(ROOT, 'scripts', 'agent'))
+    import agentlib as A
+    import progress as G
+    A.configure('engine')
+    manifest = A.manifest()
+    symbol_rvas = {(module, symbol): rva
+                   for tu in manifest['translation_units']
+                   for module, functions in tu.get('functions', {}).items()
+                   for symbol, rva in functions.items()}
+    out = {}
+    for path in sorted(glob.glob(os.path.join(ROOT, 'recon', 'experiments', 'engine', '*.jsonl'))):
+        rows = []
+        try:
+            rows = [json.loads(line) for line in open(path, encoding='utf-8-sig') if line.strip()]
+        except (OSError, ValueError):
+            continue
+        if not rows:
+            continue
+        stagnant = G.stagnant_tail(rows)
+        if stagnant < 10:
+            continue
+        sym = next((r.get('function') for r in rows if r.get('function')), None)
+        best = G.best_shapes(rows)
+        for row in rows:
+            for module, result in (row.get('modules') or {}).items():
+                rva = result.get('expected_rva') or symbol_rvas.get((module, sym))
+                if rva is None:
+                    continue
+                key = (module, '%#x' % int(rva, 16) if isinstance(rva, str) else '%#x' % int(rva))
+                info = {'stagnant_rounds': stagnant, 'best': best.get(module),
+                        'history_function': A.undecorate(sym, name_only=True) if sym else None,
+                        'history': os.path.relpath(path, ROOT).replace('\\', '/')}
+                if key not in out or stagnant > out[key]['stagnant_rounds']:
+                    out[key] = info
+    return out
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument('--top', type=int, default=40)
+    ap.add_argument('--no-write', action='store_true', help='print the report without updating generated analysis/docs files')
     a = ap.parse_args(argv)
     atlas = [f for f in json.load(open(os.path.join(ROOT, 'analysis', 'atlas.json')))['functions']
              if f['scope'] == 'RUNTIME' and f['class'] != 'THIRD_PARTY']
@@ -94,9 +135,13 @@ def main(argv):
             for k in n.split('|'):
                 if k and len(D.short_key(k)) > 5:
                     keys[mod][k].add(rva)
+    plateaus = plateau_histories()
     funcs = []
     for f in atlas:
         r, s = route(f, sw)
+        plateau = plateaus.get((f['module'], f['rva']))
+        if plateau and r != 'STRICT':
+            r = 'RESIDUE_PLATEAU'
         other = {'Client.exe': 'Server.dll', 'Server.dll': 'Client.exe'}.get(f['module'])
         dual = False
         if other:
@@ -106,6 +151,7 @@ def main(argv):
                 o = sw.get((other, None))
         funcs.append({'module': f['module'], 'rva': f['rva'], 'size': f['size'], 'route': r, 'dual': dual,
                       'name': f.get('name'), 'tu': f['tu'] if f.get('tu_confidence') in ('medium', 'high') else None,
+                      'residue_plateau': plateau if r == 'RESIDUE_PLATEAU' else None,
                       'seed': s and {k: s[k] for k in ('seed', 'seed_unit', 'seed_func', 'pairing', 'class', 'flags', 'ratio_events')}})
     # dual via the same seed function paired by name in both images
     seedmap = collections.defaultdict(set)
@@ -148,22 +194,28 @@ def main(argv):
             merged[k] = c
     out = []
     for (mod, label), c in merged.items():
+        active = [g for g in c['funcs'] if g['route'] != 'RESIDUE_PLATEAU']
+        if not active:
+            continue
         by = collections.Counter()
-        for g in c['funcs']:
+        for g in active:
             by[g['route']] += g['size']
         total = sum(by.values())
         nonstrict = total - by['STRICT']
-        dual = sum(g['size'] for g in c['funcs'] if g['dual'])
-        lev = sum(WEIGHT[g['route']] * g['size'] for g in c['funcs'])
+        dual = sum(g['size'] for g in active if g['dual'])
+        lev = sum(WEIGHT[g['route']] * g['size'] for g in active)
         lev *= PRIORITY.get(mod, 0.3)
         if dual > 0.4 * total:
             lev *= 1.3
         if by['STRICT'] and nonstrict:
             lev += 0.25 * min(by['STRICT'], nonstrict) * PRIORITY.get(mod, 0.3)
-        out.append({'module': mod, 'label': label, 'functions': len(c['funcs']), 'bytes': total, 'routes': dict(by),
+        out.append({'module': mod, 'label': label, 'functions': len(active), 'bytes': total, 'routes': dict(by),
                     'dual_bytes': dual, 'leverage': round(lev), 'note': NOTE.get(mod)})
     out.sort(key=lambda c: -c['leverage'])
-    json.dump({'_doc': __doc__, 'functions': funcs, 'clusters': out}, open(os.path.join(ROOT, 'analysis', 'leverage.json'), 'w'), indent=0)
+    residue_rows = [g for g in funcs if g['residue_plateau']]
+    if not a.no_write:
+        json.dump({'_doc': __doc__, 'functions': funcs, 'clusters': out, 'residue_plateaus': residue_rows},
+                  open(os.path.join(ROOT, 'analysis', 'leverage.json'), 'w'), indent=0)
     # report
     L = ['# Reconstruction leverage (generated by `scripts/leverage.py`; exploratory, not a proof metric)', '',
          'Route definitions and weights: see the script docstring. Strict status comes only from the verifiers.', '',
@@ -184,18 +236,43 @@ def main(argv):
         L.append('')
         L.append('\\* %s: %s' % (m, n))
     L += ['', '"No practical route" is the honest measure of blind work left; "unmatched" bytes overstate it.', '',
-          '## Top clusters by leverage', '',
-          '| # | module | cluster (TU / seed unit) | funcs | bytes | strict | seed near | near unconf. | seed related | binary | named | none | dual | leverage |',
-          '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
+          '## RESIDUE_PLATEAU (excluded from top-cluster ranking)', '',
+          '| module | function | cluster | best distance / first difference | stagnant rounds | history |',
+          '|---|---|---|---|---:|---|']
+    for g in residue_rows:
+        info = g['residue_plateau']
+        best = info.get('best') or {}
+        function = info.get('history_function') or g.get('name') or g['rva']
+        if g.get('name') and D.name_key(g['name']) != D.name_key(function):
+            function += ' (atlas: %s)' % g['name']
+        shape = '%s bytes / %s' % (best.get('differing_bytes', '?'),
+                                  ('+' + str(best['first_difference'])) if best.get('first_difference') is not None else 'unknown')
+        L.append('| %s | `%s` | `%s` | %s | %d | `%s` |' %
+                 (g['module'], function, g.get('tu') or '-', shape,
+                  info['stagnant_rounds'], info['history']))
+    L += ['', '## Top clusters by leverage', '',
+          '| # | module | cluster (TU / seed unit) | funcs | bytes | strict | seed near | near unconf. | seed related | binary | named | none | plateau | dual | leverage |',
+          '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|']
     for k, c in enumerate(out[:a.top], 1):
         r = c['routes']
-        L.append('| %d | %s | `%s` | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d |' % (
+        L.append('| %d | %s | `%s` | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d |' % (
             k, c['module'], c['label'], c['functions'], c['bytes'], r.get('STRICT', 0), r.get('SEED_NEAR', 0),
             r.get('SEED_NEAR_UNCONFIRMED', 0), r.get('SEED_RELATED', 0), r.get('BINARY_GUIDED', 0), r.get('NAMED', 0),
-            r.get('NO_PRACTICAL_ROUTE', 0), c['dual_bytes'], c['leverage']))
-    open(os.path.join(ROOT, 'docs', 'leverage.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
+            r.get('NO_PRACTICAL_ROUTE', 0), r.get('RESIDUE_PLATEAU', 0), c['dual_bytes'], c['leverage']))
+    if not a.no_write:
+        open(os.path.join(ROOT, 'docs', 'leverage.md'), 'w', encoding='utf-8', newline='\n').write('\n'.join(L) + '\n')
     print('\n'.join(L[:16 + len(PRIORITY)]))
     print('\n'.join(L[-a.top - 2:][:25]))
+    print('RESIDUE_PLATEAU entries: %d' % len(residue_rows))
+    for g in residue_rows:
+        info, best = g['residue_plateau'], g['residue_plateau'].get('best') or {}
+        function = info.get('history_function') or g.get('name') or g['rva']
+        if g.get('name') and D.name_key(g['name']) != D.name_key(function):
+            function += ' (atlas: %s)' % g['name']
+        first = ('+%d' % best['first_difference']) if best.get('first_difference') is not None else 'unknown'
+        print('  %s %s: %s bytes, first %s; %d stagnant rounds [%s]' %
+              (g['module'], function, best.get('differing_bytes', '?'), first,
+               info['stagnant_rounds'], info['history']))
 
 
 if __name__ == '__main__':

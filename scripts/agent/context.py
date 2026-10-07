@@ -156,8 +156,10 @@ def main(argv):
                 g['families'].append(r.get('family'))
             g['latest'] = {mod: {k: v.get(k) for k in ('status', 'differing_bytes', 'first_difference', 'peer_losses')}
                            for mod, v in (r.get('modules') or {}).items()}
+        short_name = (res.get('name_key') or sym).split('::')[-1]
         res['history'] = {'experiments': len(rows), 'rounds': len({r['round'] for r in rows}),
-                          'stagnant_rounds': rows[-1].get('stagnant_rounds') if rows else 0, 'groups': groups}
+                          'stagnant_rounds': rows[-1].get('stagnant_rounds') if rows else 0, 'groups': groups,
+                          'negative_knowledge': E.negative_history(sym, short_name, max_lines=40)}
     print(json.dumps(res, indent=1))
 
 
