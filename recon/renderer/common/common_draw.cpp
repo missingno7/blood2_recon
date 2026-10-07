@@ -1,9 +1,10 @@
+// Phase11 TU closure work: complete ViewParams/frustum and frame inventory. Ordinary source only.
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original TU: common_draw.cpp (Shogo sibling symbols); AVP2-Reconstructed descendant seed, licence unclear.
 // OURS: LT1 field declarations and observed sky/perspective/frustum operations from binary reads.
 // Strict helpers verified with scripts/build_renderer.py on Blood II 2.1 and SDK 24.2a, d3d and soft.
 // r_InitFrustrum2 remains UNPROVEN: floating-point evaluation/order and integer rounding need reconstruction.
-// Blood II reconstruction -- LT1 renderers, common draw unit (partial): the portal visibility test, the projection cache
+// Blood II reconstruction -- LT1 renderers, common draw unit (best-effort closure): the portal visibility test, the projection cache
 // of a ViewParams, the lit-poly list of the frame, the unit's StructBanks and the renderer's ViewParams. d3d.ren 2.1
 // 0x13310-0x135bb (ICL 3.0 -O1 -Qip: frame-pointer and push-style code), soft.ren 2.1 0x1760-0x1a3b (-O2 -Qip), LithTech
 // SDK 24.2a d3d.ren 0x14770-0x14afb (ICL 2.4). One source for both renderers (the Shogo Linux soft.ren and glx.ren keep
@@ -55,7 +56,7 @@ struct ViewParams
     DPlane m_CSClipPlanes[6];                    // +0x270
     DPlane m_ClipPlanes[6];                      // +0x2d0
     DPlane m_ReallyCloseClipPlanes[6];            // +0x330
-    uint8 m_Unknown390[0x24];                    // +0x390
+    DVector m_Right, m_Up, m_Forward;             // OURS: observed basis +0x390/+0x39c/+0x3a8
     DVector m_Pos;                               // +0x3b4
     DVector m_SkyViewPos;                        // +0x3c0
 };
@@ -97,8 +98,8 @@ int				g_nLitPolies;				// d3d 0x10052ac8 "Num Lit Polies"
 // OURS: fields established from the LT1 renderer reads.
 struct LMSceneDesc { int m_DrawMode; uint8 m_Prefix[0x84]; DVector m_ViewMin, m_ViewMax; };
 struct WorldBsp { uint8 m_Prefix[0xe0]; DVector m_ExtentsMin, m_ExtentsMax; };
-extern LMSceneDesc *g_pSceneDesc;
-extern WorldBsp *g_pWorldBsp;
+LMSceneDesc *g_pSceneDesc;
+WorldBsp *g_pWorldBsp;
 
 static void r_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ)
 {
@@ -137,7 +138,7 @@ void r_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ);
 void r_SetupFastProjection(ViewParams *pParams);
 
 // OURS: observed LT1 algorithm from d3d.ren r_InitFrustrum2 (0x13e00); not strict.
-// Remaining uncertainty: original x87 integer rounding versus these C casts; exact expression/storage order.
+// Uses the existing renderer RoundFloatToInt with the current x87 rounding mode; evaluation/storage order remains unproven.
 // Its observed caller converts integer viewport bounds to floats, but the general float-input case is unproven.
 int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,
 	float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
@@ -160,18 +161,17 @@ int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,
     if (pParams->m_FarZ > 50000.0f) pParams->m_FarZ = 50000.0f;
 	pParams->m_ClipFarZ = pParams->m_FarZ;
 
-    pParams->m_Rect[0] = (int)screenMinX;
-    pParams->m_Rect[1] = (int)screenMinY;
-    pParams->m_Rect[2] = (int)screenMaxX;
-    pParams->m_Rect[3] = (int)screenMaxY;
-	pParams->m_fScreenMinX = screenMinX;
-	pParams->m_fScreenMinY = screenMinY;
-	pParams->m_fScreenMaxX = screenMaxX - 1.0f;
-	pParams->m_fScreenMaxY = screenMaxY - 1.0f;
-    pParams->m_nScreenMinX = pParams->m_Rect[0];
-    pParams->m_nScreenMinY = pParams->m_Rect[1];
-    pParams->m_nScreenMaxX = pParams->m_Rect[2] - 1;
-    pParams->m_nScreenMaxY = pParams->m_Rect[3] - 1;
+    float viewportCoordinates[4] = {screenMinX, screenMinY, screenMaxX, screenMaxY};
+    for (i=0; i<4; ++i)
+        pParams->m_Rect[i] = RoundFloatToInt(viewportCoordinates[i]);
+	pParams->m_fScreenMinX = (float)pParams->m_Rect[0];
+	pParams->m_fScreenMinY = (float)pParams->m_Rect[1];
+	pParams->m_fScreenMaxX = (float)pParams->m_Rect[2] - 1.0f;
+	pParams->m_fScreenMaxY = (float)pParams->m_Rect[3] - 1.0f;
+    pParams->m_nScreenMinX = (int)(pParams->m_fScreenMinX);
+    pParams->m_nScreenMinY = (int)(pParams->m_fScreenMinY);
+    pParams->m_nScreenMaxX = (int)(pParams->m_fScreenMaxX);
+    pParams->m_nScreenMaxY = (int)(pParams->m_fScreenMaxY);
 
     qx = pRot->m_Vec.x; qy = pRot->m_Vec.y; qz = pRot->m_Vec.z; qw = pRot->m_Spin;
     qScale = 2.0f / ((qx*qx) + (qy*qy) + (qz*qz) + (qw*qw));
@@ -185,6 +185,9 @@ int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,
         xz-wy, yz+wx, 1.0f-(xx+yy), 0.0f,
         0.0f, 0.0f, 0.0f, 1.0f);
 
+    // Released matrix basis/transpose operations; offsets independently observed in LT1.
+    Mat_GetBasisVectors(&mRotation, &pParams->m_Up, &pParams->m_Right, &pParams->m_Forward);
+    MatTranspose3x3(&mRotation);
     Mat_Identity(&mBackTranslate);
     mBackTranslate.m[0][3] = -pPos->x;
     mBackTranslate.m[1][3] = -pPos->y;
@@ -374,3 +377,376 @@ void r_InitLitPolyList()
 {
 	g_LitPolyHead = 0;
 	}
+
+// OURS spelling; B2 0x158b0 / soft 0x3dc0 and SDK 0x16dd0 / soft0x3d60.
+// Full fourteen-argument wrapper inferred from its caller and stack reads, using released math.
+int r_InitFrustrum(ViewParams *pParams, float sx, float sy, float sz,
+    float xFov, float yFov, float nearZ, float farZ,
+    float minX, float minY, float maxX, float maxY, DVector *pPos, DRotation *pRot)
+{
+    ViewBoxDef box;
+    // The observed LT1 wrapper uses unity scale; the legacy scale arguments are unused.
+    DVector scale(1.0f, 1.0f, 1.0f);
+    double ax = 1.57079632679489661923f - xFov * 0.5f;
+    double ay = 1.57079632679489661923f - yFov * 0.5f;
+    box.m_NearZ = nearZ;
+    box.m_FarZ = farZ;
+    box.m_WindowSize[0] = (float)(1.0 / (sin(ax) / cos(ax)));
+    box.m_WindowSize[1] = (float)(1.0 / (sin(ay) / cos(ay)));
+    box.m_COP.Init(0.0f, 0.0f, 1.0f);
+    r_InitFrustrum2(pParams, &box, minX, minY, maxX, maxY, pPos, pRot, &scale);
+    return 1;
+}
+
+// OURS: phase 11 frame closure, BINARY_DECOMPILED from Blood II 2.1 D3D 0x135c0
+// and soft 0x1a40, with the AVP2 common_draw frame setup as SIBLING_SOURCE_GUIDED
+// evidence. The original private names for several frame colors, counters, and the
+// world light sample gate remain unknown. Field names below are OURS labels derived
+// from the recorded offsets. This is a behavior reconstruction, not a strict match.
+struct FrameSceneDesc
+{
+    int m_DrawMode;                         // +0x00
+    uint8 m_Unknown04[0x30];
+    void *m_pRenderContext;                 // +0x34
+    DVector m_GlobalLightColor;             // +0x38
+    DVector m_GlobalLightDirection;         // +0x44
+    DVector m_GlobalLightScale;             // +0x50
+    DVector m_GlobalVertexTint;             // +0x5c
+    float m_FrameTime;                      // +0x68
+    uint32 m_FrameTicks;                    // +0x6c
+    uint8 m_Unknown70[0x18];
+    DVector m_ViewMin;                      // +0x88
+    DVector m_ViewMax;                      // +0x94
+    void **m_pSkyObjects;                   // +0xa0
+    int m_nSkyObjects;                      // +0xa4
+    int m_Rect[4];                          // +0xa8
+    float m_xFov, m_yFov, m_FarZ;            // +0xb8
+    DVector m_Pos;                          // +0xc4
+    DRotation m_Rotation;                   // +0xd0
+};
+
+struct FrameRenderContext
+{
+    uint8 m_Unknown00[0x0c];
+    WORD m_CurFrameCode;                    // +0x0c
+};
+struct FrameDLink
+{
+    FrameDLink *m_pPrev;
+    FrameDLink *m_pNext;
+    void *m_pData;
+};
+struct MainWorld;
+struct FrameMainWorld
+{
+    uint32 m_Unknown00;
+    WorldBsp *m_pWorldBsp;                  // +0x04, verified by world_visibility.cpp
+    uint8 *m_pLightSamples;                 // +0x08, inferred sample volume base
+    uint32 m_Unknown0c;
+    uint32 m_nLightSamplesX;                // +0x10
+    uint8 m_Unknown14[8];
+    uint32 m_nLightSamplesZ;                // +0x1c, inferred volume plane stride
+    DVector m_LightSampleOrigin;            // +0x20
+    uint8 m_Unknown2c[0x18];
+    void *m_pLightTree;                     // +0x44
+    uint8 m_Unknown48[0x58];
+    void ***m_ppWorldModels;                // +0xa0
+    uint32 m_nWorldModels;                  // +0xa4
+};
+struct FrameWorldBsp
+{
+    uint8 m_Unknown00[0x18];
+    void **m_pObjectLists;                  // +0x18
+    uint32 m_nObjectLists;                  // +0x1c
+    uint8 m_Unknown20[0x10];
+    uint8 *m_pWorldPolies;                  // +0x30
+    uint32 m_nWorldPolies;                  // +0x34
+    uint8 m_Unknown38[0x14];
+    void **m_ppWorldElements;               // +0x4c
+    uint32 m_nWorldElements;                // +0x50
+    uint8 *m_pPoints;                       // +0x54, contiguous 0x10-byte records
+    uint32 m_nPoints;                       // +0x58
+};
+struct FrameBspLeaf
+{
+    uint32 m_Flags;
+    uint32 m_Unknown04;
+    DPlane *m_pPlane;                       // +0x08 (node points to its plane)
+    uint32 m_Unknown0c;
+    void *m_pWorldBounds;                   // +0x10 (tree payload observed)
+    uint8 m_Unknown14[0x18];
+    FrameBspLeaf *m_pChild0;                // +0x2c
+    FrameBspLeaf *m_pChild1;                // +0x30
+};
+struct FramePackedColor { uint8 b, g, r, a; };
+
+// ORIGINAL_JUPITER_SOURCE: copied verbatim from
+// mainassets/external/gh_jupiter/Jupiter/Engine/runtime/render_a/src/sys/d3d/common_draw.h
+// SHA-256 b851092feaf7129a0af7c1a03abc2886636b505af543542366a61107fe3f72e6.
+inline void d3d_SetFPState()
+{
+	short control;
+
+	_asm {	
+		fstcw	control		 // Get FPU control word
+		and	control, 0xfcff  // PC field = 00 for single precision	
+		fldcw   control	
+	}
+}
+
+
+// Names for globals whose original names have not been established. The slots and
+// stores are visible in the two LT1 frame bodies; cross-unit meaning remains open.
+WORD g_CurFrameCode;
+WORD g_CurObjectFrameCode;
+FrameRenderContext *g_FrameRenderContext; // OURS: slot at B2 d3d 0x10052a6c / soft 0x1003b90c, set from SceneDesc +0x34.
+void *g_pWorldBounds;
+DVector g_FrameLightColor;
+DVector g_FrameLightDirection;
+DVector g_FrameLightScale255;
+DVector g_FrameLightScaleNormalized;
+FramePackedColor g_FrameLightColorPacked;
+uint8 g_FrameByte_52a14; // OURS: observed per-frame opaque byte at d3d 0x10052a14; meaning unknown.
+uint8 g_FrameLightSampleValue;
+int g_FrameStat_52a08; // OURS: individual counter slot observed cleared at 0x10052a08.
+
+int g_FrameSequenceCounter; // OURS: increment-only frame sequence slot at 0x10052c80.
+int g_nWorldPoliesProcessed;
+int g_nWorldPoliesDrawn;
+int g_nModelTrisDrawn;
+int g_nParticlesDrawn;
+int g_nClipTests;
+int g_nLightTests;
+int g_nSkyPortals;
+int g_nSkyPolies;
+int g_nLightRejections;
+int g_nHardwareTriangles;
+int g_nTextureUploads;
+int g_nTextureChanges;
+int g_nLightmapUploads;
+int g_nLightmapUploadFailures;
+uint32 g_nNumObjectDynamicLights;
+float g_TriAreaDrawn;
+extern uint32 g_ClipMask;
+DVector g_GlobalLightScale;
+extern int g_CV_CoolFog; // CV name/default confirmed from the shipping table; link address 0x10052bec.
+extern int g_CV_LockPVS; // CV name/default confirmed from the shipping table; link address 0x10052bac.
+MainWorld *g_pMainWorld;
+struct SharedTexture;
+struct PanningSkyInfo { SharedTexture *m_pCloudMap; };
+PanningSkyInfo *g_pPanningSkyInfo;
+class TLVertex; TLVertex *g_pClipVerts;
+int r_InitFrustrum(ViewParams *, float, float, float, float, float, float, float,
+    float, float, float, float, DVector *, DRotation *);
+
+static void r_ResetFrameWorldCodes(FrameWorldBsp *pWorld)
+{
+    uint32 i;
+    for (i = 0; i < pWorld->m_nWorldPolies; ++i)
+        *(WORD *)(pWorld->m_pWorldPolies + i * 0x30 + 0x26) = 0;
+
+    for (i = 0; i < pWorld->m_nObjectLists; ++i)
+    {
+        FrameDLink *pSentinel = (FrameDLink *)((uint8 *)pWorld->m_pObjectLists + i * 0x18);
+        FrameDLink *pLink = pSentinel->m_pNext;
+        while (pLink != pSentinel)
+        {
+            *(WORD *)((uint8 *)pLink->m_pData + 0x6c) = 0;
+            pLink = pLink->m_pNext;
+        }
+    }
+
+    for (i = 0; i < pWorld->m_nPoints; ++i)
+        *(WORD *)(pWorld->m_pPoints + i * 0x10 + 0x0c) = 0;
+    for (i = 0; i < pWorld->m_nWorldElements; ++i)
+        *(WORD *)((uint8 *)pWorld->m_ppWorldElements[i] + 0x3a) = 0;
+}
+
+static uint8 r_SampleWorldLight(FrameMainWorld *pWorld, const DVector *pPos)
+{
+    float x, y, z, fx, fy, fz;
+    int ix, iy, iz;
+    uint32 base, row, plane;
+    float c000, c100, c010, c110, c001, c101, c011, c111;
+    float c00, c10, c01, c11, c0, c1;
+
+    x = (pPos->x - pWorld->m_LightSampleOrigin.x) * 0.0025f;
+    y = (pPos->y - pWorld->m_LightSampleOrigin.y) * 0.0025f;
+    z = (pPos->z - pWorld->m_LightSampleOrigin.z) * 0.0025f;
+    // Target calls the CRT floor routine for all three lattice coordinates.
+    ix = (int)floor(x); iy = (int)floor(y); iz = (int)floor(z);
+    fx = x - (float)ix; fy = y - (float)iy; fz = z - (float)iz;
+    row = pWorld->m_nLightSamplesX;
+    plane = pWorld->m_nLightSamplesZ;
+    base = (uint32)iz * plane + (uint32)iy * row + (uint32)ix;
+    c000 = pWorld->m_pLightSamples[base];
+    c100 = pWorld->m_pLightSamples[base + 1];
+    c010 = pWorld->m_pLightSamples[base + row];
+    c110 = pWorld->m_pLightSamples[base + row + 1];
+    c001 = pWorld->m_pLightSamples[base + plane];
+    c101 = pWorld->m_pLightSamples[base + plane + 1];
+    c011 = pWorld->m_pLightSamples[base + plane + row];
+    c111 = pWorld->m_pLightSamples[base + plane + row + 1];
+    c00 = c000 + (c100 - c000) * fx;
+    c10 = c010 + (c110 - c010) * fx;
+    c01 = c001 + (c101 - c001) * fx;
+    c11 = c011 + (c111 - c011) * fx;
+    c0 = c00 + (c10 - c00) * fy;
+    c1 = c01 + (c11 - c01) * fy;
+    {
+        uint8 sampled = (uint8)RoundFloatToInt(c0 + (c1 - c0) * fz);
+        int remaining = 255 - (int)sampled;
+        return (uint8)((remaining * 3) / 8); // byte conversion/shift sequence at 0x13b11-0x13b2d.
+    }
+}
+
+static FramePackedColor r_PackFrameColor(const DVector &v, float scale)
+{
+    FramePackedColor c;
+    c.r = (uint8)RoundFloatToInt(v.x * scale);
+    c.g = (uint8)RoundFloatToInt(v.y * scale);
+    c.b = (uint8)RoundFloatToInt(v.z * scale);
+    c.a = 0xff;
+    return c;
+}
+
+// The frame function's scene records and several renderer statistics use offsets
+// recovered from LT1 disassembly; names in this local view are ours.
+int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
+{
+    FrameSceneDesc *pDesc = (FrameSceneDesc *)pSceneDesc;
+    FrameRenderContext *pContext;
+    FrameMainWorld *pMainWorld;
+    FrameWorldBsp *pWorld;
+    FrameBspLeaf *pLeaf;
+    void *pBounds;
+    DVector vOne;
+    float fNearZ;
+    uint32 i;
+
+    // The B2 frame entry uses the surviving Jupiter inline helper's precision-control operation.
+    d3d_SetFPState();
+    d3d_ReadConsoleVariables();
+
+    ++g_FrameSequenceCounter; // OURS: frame sequence counter at the observed +1 store.
+    g_pClipVerts = pClipScratch;
+    g_pSceneDesc = (LMSceneDesc *)pDesc;
+    g_pPanningSkyInfo = (PanningSkyInfo *)((uint8 *)g_pStruct + 0xe0); // RenderStruct::m_GlobalPans, offset verified in r_common.h.
+
+    pContext = (FrameRenderContext *)pDesc->m_pRenderContext;
+    if (pDesc->m_DrawMode == 1)
+    {
+        if (!pContext)
+            return 0;
+        pMainWorld = *(FrameMainWorld **)((uint8 *)pContext + 8);
+        g_pMainWorld = (MainWorld *)pMainWorld;
+        pWorld = (FrameWorldBsp *)pMainWorld->m_pWorldBsp;
+        g_pWorldBsp = pMainWorld->m_pWorldBsp;
+        g_FrameRenderContext = pContext;
+        g_CurFrameCode = pContext->m_CurFrameCode;
+        if (pContext->m_CurFrameCode == 0xffff)
+        {
+            pContext->m_CurFrameCode = 1;
+            for (i = 0; i < pMainWorld->m_nWorldModels + 1; ++i)
+            {
+                FrameWorldBsp *pResetWorld;
+                uint32 j;
+                pResetWorld = i ? (FrameWorldBsp *)*pMainWorld->m_ppWorldModels[i - 1] : pWorld;
+                for (j = 0; j < pResetWorld->m_nWorldPolies; ++j)
+                    *(WORD *)(pResetWorld->m_pWorldPolies + j * 0x30 + 0x26) = 0;
+                for (j = 0; j < pResetWorld->m_nObjectLists; ++j)
+                {
+                    FrameDLink *pSentinel = (FrameDLink *)((uint8 *)pResetWorld->m_pObjectLists + j * 0x18);
+                    FrameDLink *pLink = pSentinel->m_pNext;
+                    while (pLink != pSentinel)
+                    {
+                        *(WORD *)((uint8 *)pLink->m_pData + 0x6c) = 0;
+                        pLink = pLink->m_pNext;
+                    }
+                }
+                for (j = 0; j < pResetWorld->m_nPoints; ++j)
+                    *(WORD *)(pResetWorld->m_pPoints + j * 0x10 + 0x0c) = 0;
+                for (j = 0; j < pResetWorld->m_nWorldElements; ++j)
+                    *(WORD *)((uint8 *)pResetWorld->m_ppWorldElements[j] + 0x3a) = 0;
+            }
+        }
+        ++pContext->m_CurFrameCode;
+    }
+    else
+    {
+        pContext = 0;
+        pMainWorld = 0;
+        pWorld = 0;
+        g_pMainWorld = 0;
+        g_pWorldBsp = 0;
+        g_FrameRenderContext = 0;
+    }
+
+    g_CurObjectFrameCode = (WORD)pDesc->m_FrameTicks;
+    g_ClipMask = 0x3f;
+
+    // Three scene vectors are copied directly; the global scale also feeds the packed-color values.
+    g_FrameLightColor = pDesc->m_GlobalLightColor;
+    g_FrameLightDirection = pDesc->m_GlobalLightDirection;
+    g_FrameLightScale255.x = pDesc->m_GlobalLightScale.x * 255.0f;
+    g_FrameLightScale255.y = pDesc->m_GlobalLightScale.y * 255.0f;
+    g_FrameLightScale255.z = pDesc->m_GlobalLightScale.z * 255.0f;
+    g_FrameLightScaleNormalized.x = g_FrameLightScale255.x * (1.0f / 255.0f);
+    g_FrameLightScaleNormalized.y = g_FrameLightScale255.y * (1.0f / 255.0f);
+    g_FrameLightScaleNormalized.z = g_FrameLightScale255.z * (1.0f / 255.0f);
+    g_GlobalLightScale = pDesc->m_GlobalLightScale;
+    g_FrameLightColorPacked = r_PackFrameColor(pDesc->m_GlobalLightScale, 255.0f);
+    g_FrameByte_52a14 = 0xff;
+                
+    // CoolFog selects the static byte-volume query. The exact meaning of its returned fog byte is provisional.
+    if (g_CV_CoolFog)
+        g_FrameLightSampleValue = r_SampleWorldLight(pMainWorld, &pDesc->m_Pos);
+
+    // Per-frame counters reset at these stores in the B2 body. The first group has
+    // corroborating renderer-unit names; remaining counters stay as indexed OURS fields.
+    g_TriAreaDrawn = 0.0f;
+    g_nWorldPoliesProcessed = 0;
+    g_nWorldPoliesDrawn = 0;
+    g_nModelTrisDrawn = 0;
+    g_nParticlesDrawn = 0;
+    g_nClipTests = 0;
+    g_nLightTests = 0;
+    g_nSkyPortals = 0;
+    g_nSkyPolies = 0;
+    g_nLightRejections = 0;
+    g_nHardwareTriangles = 0;
+    g_nTextureUploads = 0;
+    g_nTextureChanges = 0;
+    g_nLightmapUploads = 0;
+    g_nLightmapUploadFailures = 0;
+    g_nNumObjectDynamicLights = 0;
+    g_FrameStat_52a08 = 0;
+
+    // LockPVS suppresses the per-frame BSP lookup; otherwise the current camera path is queried.
+    if (!pWorld)
+        g_pWorldBounds = 0;
+    else if (!g_CV_LockPVS)
+    {
+        pBounds = 0;
+        pLeaf = (FrameBspLeaf *)*(void **)((uint8 *)pWorld + 0x44);
+        while (!(pLeaf->m_Flags & 3))
+        {
+            if (pLeaf->m_pWorldBounds)
+                pBounds = pLeaf->m_pWorldBounds;
+            if (pLeaf->m_pPlane->m_Normal.Dot(pDesc->m_Pos) - pLeaf->m_pPlane->m_Dist < -0.0001f)
+                pLeaf = pLeaf->m_pChild0;
+            else
+                pLeaf = pLeaf->m_pChild1;
+        }
+        g_pWorldBounds = pBounds;
+    }
+
+    fNearZ = 7.0f; // immediate argument at B2 0x13d73 / stack offset +0x18.
+    vOne.Init(1.0f, 1.0f, 1.0f);
+    return r_InitFrustrum(&g_ViewParams,
+        vOne.x, vOne.y, vOne.z,
+        pDesc->m_xFov, pDesc->m_yFov, fNearZ, pDesc->m_FarZ,
+        (float)pDesc->m_Rect[0], (float)pDesc->m_Rect[1],
+        (float)pDesc->m_Rect[2] - 0.1f, (float)pDesc->m_Rect[3] - 0.1f,
+        &pDesc->m_Pos, &pDesc->m_Rotation);
+}
