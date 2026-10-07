@@ -3692,7 +3692,8 @@
    "base_path": "src/d3dren/sys/d3d/common_draw.cpp",
    "base_sha256": "6eb94774dce0e6d8d1a980dbb03ea5a9521e8f1b1a923d3e7eb92d0e6977cfb2",
    "extra_bases": {
-    "Engine/runtime/render_a/src/sys/d3d/common_draw.h": "b851092feaf7129a0af7c1a03abc2886636b505af543542366a61107fe3f72e6"
+    "Engine/runtime/render_a/src/sys/d3d/common_draw.h": "b851092feaf7129a0af7c1a03abc2886636b505af543542366a61107fe3f72e6",
+    "released:AppHeaders/matrix_ops.h": "a08edc7a6747f6006f7a6d42a2460fdd4545f606d965e70d62ac02acecf69b1f"
    },
    "historical_unit": "renderer_avp2",
    "proofs": [
@@ -3707,7 +3708,8 @@
      ]
     }
    ],
-   "phase11_notes": "Frame, wrapper and frustum best-effort closure. Existing Jupiter d3d_SetFPState inline body imported verbatim (no invented assembly); remaining frame/layout names are own provisional labels. Existing math header/source provenance preserved."
+   "phase11_notes": "Frame, wrapper and frustum best-effort closure. Existing Jupiter d3d_SetFPState inline body imported verbatim (no invented assembly); remaining frame/layout names are own provisional labels. Existing math header/source provenance preserved.",
+   "phase11b_notes": "Frame source closure: inline volume interpolation and packed RGB stores; separately reset primaryBSP then models; genuine floor lattice calls retained, final interpolation truncates. Unsupported BSP-root-null guard omitted after static JB-after-TEST falsifier. Layouts unchanged; large frame remains UNPROVEN. Frustum closure expands released basis extraction/3x3transpose and constructs translation matrix directly; target-absent helpercalls removed, one functional Mat_Identity initialization retained with strict helper unchanged. MatMul and sqrt topology agrees. Source remainsUNPROVEN; floatreciprocal wrapper variant rejected for strictpool-binding losses."
   },
   "recon/renderer/common/common_init.cpp": {
    "origin": "AVP2-Reconstructed",
@@ -3868,10 +3870,12 @@
      "tu": "recon/renderer/d3d/d3d_clip.cpp",
      "modules": [
       "d3d.ren",
-      "d3d.ren@sdk24.2a"
+      "d3d.ren@sdk24.2a",
+      "soft.ren@sdk24.2a"
      ]
     }
-   ]
+   ],
+   "phase11b_notes": "Source unchanged; SDK software module reuses existing six-plane ordinary bodies with statically supported TLVertex layout, predicate/order and reference ABI. Eight float-spill stack displacement differences per routine remain UNPROVEN; D3D strict matches unchanged."
   },
   "recon/renderer/common/drawmodel.cpp": {
    "origin": "binary-guided own",
@@ -3921,7 +3925,9 @@
    "base_sha256": null,
    "extra_bases": {
     "AVP2:src/d3dren/sys/d3d/drawsprite.cpp": "fc1b868f03247bb8b958c1474f35637b7a81c6ef227de5578adb999d3510efa7",
-    "Jupiter:Engine/runtime/render_a/src/sys/d3d/drawsprite.cpp": "e4d6b7ffd6b5011df865fb5e07586115ba20d872af05fbb18cfb31c42a52ebac"
+    "Jupiter:Engine/runtime/render_a/src/sys/d3d/drawsprite.cpp": "e4d6b7ffd6b5011df865fb5e07586115ba20d872af05fbb18cfb31c42a52ebac",
+    "ordinary-reconstruction:recon/renderer/d3d/d3d_clip.cpp": "9636cc7e7b80680c7d5d15b0450362d9dad67a21cc6db70d881743d309e8d872",
+    "layout-only:recon/engine/include/engine_avp2/de_world_lt1.h": "c0945f770d01e38ffe9174159fb857c5e0145a1819dcb89e8918f064fe6f010f"
    },
    "historical_unit": "renderer_jupiter",
    "proofs": [
@@ -3936,7 +3942,8 @@
      ]
     }
    ],
-   "phase11_notes": "D3D descendant-guided sprite/HPOLY/clip bodies and own best-effort software palette/raster bodies; source identities/layouts remain provisional, all large bodies UNPROVEN. Existing object queue TUs retain their definitions. Independent SDK call topology supports counterpart expectations."
+   "phase11_notes": "D3D descendant-guided sprite/HPOLY/clip bodies and own best-effort software palette/raster bodies; source identities/layouts remain provisional, all large bodies UNPROVEN. Existing object queue TUs retain their definitions. Independent SDK call topology supports counterpart expectations.",
+   "phase11b_notes": "Full list-pass callers; software one-object callback ABI, canonical shared globals, counter-call sequencing, observed software mode stores, software buffer/screen-coordinate fixes. D3D ZENABLE restored from canonical g_bZBufferEnable. SDK software six existing TLVertex plane clippers reused via SOFT_SDK242; all large sprite bodies and six SDK software clippers UNPROVEN. No invented assembly or placement changes. HPOLY highFFFF selects mainBSP; lowword indexes0x34 BSPnodes via+10/+14 and poly+4, matching static target and LT1 layout-only header. Added220B-target bias-projection helper and0x40 path, body reused from ordinary STRICT ProjectVertexWithBias; source helper remainsUNPROVEN and noSDKcounterpart asserted."
   },
   "recon/renderer/include/renderer_jupiter/polyclip.h": {
    "origin": "Jupiter",

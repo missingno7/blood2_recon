@@ -61,7 +61,8 @@
    "source": "recon/renderer/d3d/d3d_clip.cpp",
    "modules": [
     "d3d.ren",
-    "d3d.ren@sdk24.2a"
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "d3d.ren": {
@@ -83,6 +84,14 @@
      "ClipRight": "0xa010",
      "ClipBottom": "0xa2d0",
      "ClipFar": "0xa5a0"
+    },
+    "soft.ren@sdk24.2a": {
+     "ClipNear": "0x63f0",
+     "ClipLeft": "0x66c0",
+     "ClipTop": "0x6990",
+     "ClipRight": "0x6c50",
+     "ClipBottom": "0x6f10",
+     "ClipFar": "0x71e0"
     }
    },
    "include_dirs": [
@@ -203,30 +212,42 @@
      "d3d_TransformSpriteVerts": "0x2cbd0",
      "r_ProjectSpriteVerts": "0x2e7b0",
      "r_DrawSprite": "0x307b8",
-     "r_DrawRotatableSprite": "0x2e7f0"
+     "r_DrawRotatableSprite": "0x2e7f0",
+     "d3d_DrawSprites": "0x30630",
+     "OURS_D3D_BiasProjectSpriteVertex": "0x2e6d0"
     },
     "soft.ren": {
      "d3d_TransformSpriteVerts": "0x1ae20",
      "r_DrawSprite": "0x1f540",
-     "r_DrawRotatableSprite": "0x1de80"
+     "r_DrawRotatableSprite": "0x1de80",
+     "d3d_DrawSolidSprites": "0x21900",
+     "d3d_DrawTranslucentSprites": "0x21990"
     },
     "d3d.ren@sdk24.2a": {
      "r_DrawSprite": "0x2c598",
-     "r_DrawRotatableSprite": "0x2a9d0"
+     "r_DrawRotatableSprite": "0x2a9d0",
+     "d3d_DrawSprites": "0x2c420"
     },
     "soft.ren@sdk24.2a": {
      "r_DrawSprite": "0x1d7b0",
-     "r_DrawRotatableSprite": "0x1c1a0"
+     "r_DrawRotatableSprite": "0x1c1a0",
+     "d3d_DrawSolidSprites": "0x1ed50",
+     "d3d_DrawTranslucentSprites": "0x1ede0"
     }
    },
    "include_dirs": [
     "recon/renderer/include/renderer_jupiter",
     "recon/renderer/include",
-    "recon/libs/appheaders"
+    "recon/libs/appheaders",
+    "recon/libs/misc/common",
+    "recon/engine/DE/win"
    ],
    "defines": {
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
+    ],
+    "soft.ren@sdk24.2a": [
+     "SOFT_SDK242"
     ]
    }
   },

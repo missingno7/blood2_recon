@@ -185,13 +185,26 @@ int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,
         xz-wy, yz+wx, 1.0f-(xx+yy), 0.0f,
         0.0f, 0.0f, 0.0f, 1.0f);
 
-    // Released matrix basis/transpose operations; offsets independently observed in LT1.
-    Mat_GetBasisVectors(&mRotation, &pParams->m_Up, &pParams->m_Right, &pParams->m_Forward);
-    MatTranspose3x3(&mRotation);
-    Mat_Identity(&mBackTranslate);
-    mBackTranslate.m[0][3] = -pPos->x;
-    mBackTranslate.m[1][3] = -pPos->y;
-    mBackTranslate.m[2][3] = -pPos->z;
+    // Expanded ordinary matrix operations: the target stores the basis directly and
+    // swaps the 3x3 off-diagonal terms before composing the view transform.
+    pParams->m_Up.x = mRotation.m[0][0];
+    pParams->m_Up.y = mRotation.m[1][0];
+    pParams->m_Up.z = mRotation.m[2][0];
+    pParams->m_Right.x = mRotation.m[0][1];
+    pParams->m_Right.y = mRotation.m[1][1];
+    pParams->m_Right.z = mRotation.m[2][1];
+    pParams->m_Forward.x = mRotation.m[0][2];
+    pParams->m_Forward.y = mRotation.m[1][2];
+    pParams->m_Forward.z = mRotation.m[2][2];
+    float matrixTemp;
+    matrixTemp = mRotation.m[0][1]; mRotation.m[0][1] = mRotation.m[1][0]; mRotation.m[1][0] = matrixTemp;
+    matrixTemp = mRotation.m[0][2]; mRotation.m[0][2] = mRotation.m[2][0]; mRotation.m[2][0] = matrixTemp;
+    matrixTemp = mRotation.m[1][2]; mRotation.m[1][2] = mRotation.m[2][1]; mRotation.m[2][1] = matrixTemp;
+    MAT_SET(mBackTranslate,
+        1.0f, 0.0f, 0.0f, -pPos->x,
+        0.0f, 1.0f, 0.0f, -pPos->y,
+        0.0f, 0.0f, 1.0f, -pPos->z,
+        0.0f, 0.0f, 0.0f, 1.0f);
 	MatMul(&mTempWorld, &mRotation, &mBackTranslate);
     MAT_SET(mScale,
         pScale->x, 0, 0, 0,
@@ -562,54 +575,6 @@ static void r_ResetFrameWorldCodes(FrameWorldBsp *pWorld)
         *(WORD *)((uint8 *)pWorld->m_ppWorldElements[i] + 0x3a) = 0;
 }
 
-static uint8 r_SampleWorldLight(FrameMainWorld *pWorld, const DVector *pPos)
-{
-    float x, y, z, fx, fy, fz;
-    int ix, iy, iz;
-    uint32 base, row, plane;
-    float c000, c100, c010, c110, c001, c101, c011, c111;
-    float c00, c10, c01, c11, c0, c1;
-
-    x = (pPos->x - pWorld->m_LightSampleOrigin.x) * 0.0025f;
-    y = (pPos->y - pWorld->m_LightSampleOrigin.y) * 0.0025f;
-    z = (pPos->z - pWorld->m_LightSampleOrigin.z) * 0.0025f;
-    // Target calls the CRT floor routine for all three lattice coordinates.
-    ix = (int)floor(x); iy = (int)floor(y); iz = (int)floor(z);
-    fx = x - (float)ix; fy = y - (float)iy; fz = z - (float)iz;
-    row = pWorld->m_nLightSamplesX;
-    plane = pWorld->m_nLightSamplesZ;
-    base = (uint32)iz * plane + (uint32)iy * row + (uint32)ix;
-    c000 = pWorld->m_pLightSamples[base];
-    c100 = pWorld->m_pLightSamples[base + 1];
-    c010 = pWorld->m_pLightSamples[base + row];
-    c110 = pWorld->m_pLightSamples[base + row + 1];
-    c001 = pWorld->m_pLightSamples[base + plane];
-    c101 = pWorld->m_pLightSamples[base + plane + 1];
-    c011 = pWorld->m_pLightSamples[base + plane + row];
-    c111 = pWorld->m_pLightSamples[base + plane + row + 1];
-    c00 = c000 + (c100 - c000) * fx;
-    c10 = c010 + (c110 - c010) * fx;
-    c01 = c001 + (c101 - c001) * fx;
-    c11 = c011 + (c111 - c011) * fx;
-    c0 = c00 + (c10 - c00) * fy;
-    c1 = c01 + (c11 - c01) * fy;
-    {
-        uint8 sampled = (uint8)RoundFloatToInt(c0 + (c1 - c0) * fz);
-        int remaining = 255 - (int)sampled;
-        return (uint8)((remaining * 3) / 8); // byte conversion/shift sequence at 0x13b11-0x13b2d.
-    }
-}
-
-static FramePackedColor r_PackFrameColor(const DVector &v, float scale)
-{
-    FramePackedColor c;
-    c.r = (uint8)RoundFloatToInt(v.x * scale);
-    c.g = (uint8)RoundFloatToInt(v.y * scale);
-    c.b = (uint8)RoundFloatToInt(v.z * scale);
-    c.a = 0xff;
-    return c;
-}
-
 // The frame function's scene records and several renderer statistics use offsets
 // recovered from LT1 disassembly; names in this local view are ours.
 int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
@@ -647,28 +612,9 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
         if (pContext->m_CurFrameCode == 0xffff)
         {
             pContext->m_CurFrameCode = 1;
-            for (i = 0; i < pMainWorld->m_nWorldModels + 1; ++i)
-            {
-                FrameWorldBsp *pResetWorld;
-                uint32 j;
-                pResetWorld = i ? (FrameWorldBsp *)*pMainWorld->m_ppWorldModels[i - 1] : pWorld;
-                for (j = 0; j < pResetWorld->m_nWorldPolies; ++j)
-                    *(WORD *)(pResetWorld->m_pWorldPolies + j * 0x30 + 0x26) = 0;
-                for (j = 0; j < pResetWorld->m_nObjectLists; ++j)
-                {
-                    FrameDLink *pSentinel = (FrameDLink *)((uint8 *)pResetWorld->m_pObjectLists + j * 0x18);
-                    FrameDLink *pLink = pSentinel->m_pNext;
-                    while (pLink != pSentinel)
-                    {
-                        *(WORD *)((uint8 *)pLink->m_pData + 0x6c) = 0;
-                        pLink = pLink->m_pNext;
-                    }
-                }
-                for (j = 0; j < pResetWorld->m_nPoints; ++j)
-                    *(WORD *)(pResetWorld->m_pPoints + j * 0x10 + 0x0c) = 0;
-                for (j = 0; j < pResetWorld->m_nWorldElements; ++j)
-                    *(WORD *)((uint8 *)pResetWorld->m_ppWorldElements[j] + 0x3a) = 0;
-            }
+            r_ResetFrameWorldCodes(pWorld);
+            for (i = 0; i < pMainWorld->m_nWorldModels; ++i)
+                r_ResetFrameWorldCodes((FrameWorldBsp *)*pMainWorld->m_ppWorldModels[i]);
         }
         ++pContext->m_CurFrameCode;
     }
@@ -695,12 +641,49 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
     g_FrameLightScaleNormalized.y = g_FrameLightScale255.y * (1.0f / 255.0f);
     g_FrameLightScaleNormalized.z = g_FrameLightScale255.z * (1.0f / 255.0f);
     g_GlobalLightScale = pDesc->m_GlobalLightScale;
-    g_FrameLightColorPacked = r_PackFrameColor(pDesc->m_GlobalLightScale, 255.0f);
+    g_FrameLightColorPacked.r = (uint8)RoundFloatToInt(pDesc->m_GlobalLightScale.x * 255.0f);
+    g_FrameLightColorPacked.g = (uint8)RoundFloatToInt(pDesc->m_GlobalLightScale.y * 255.0f);
+    g_FrameLightColorPacked.b = (uint8)RoundFloatToInt(pDesc->m_GlobalLightScale.z * 255.0f);
+    g_FrameLightColorPacked.a = 0xff;
     g_FrameByte_52a14 = 0xff;
                 
     // CoolFog selects the static byte-volume query. The exact meaning of its returned fog byte is provisional.
     if (g_CV_CoolFog)
-        g_FrameLightSampleValue = r_SampleWorldLight(pMainWorld, &pDesc->m_Pos);
+    {
+        float x, y, z, fx, fy, fz;
+        int ix, iy, iz;
+        uint32 base, row, plane;
+        float c000, c100, c010, c110, c001, c101, c011, c111;
+        float c00, c10, c01, c11, c0, c1;
+
+        x = (pDesc->m_Pos.x - pMainWorld->m_LightSampleOrigin.x) * 0.0025f;
+        y = (pDesc->m_Pos.y - pMainWorld->m_LightSampleOrigin.y) * 0.0025f;
+        z = (pDesc->m_Pos.z - pMainWorld->m_LightSampleOrigin.z) * 0.0025f;
+        ix = (int)floor(x); iy = (int)floor(y); iz = (int)floor(z);
+        fx = x - (float)ix; fy = y - (float)iy; fz = z - (float)iz;
+        row = pMainWorld->m_nLightSamplesX;
+        plane = pMainWorld->m_nLightSamplesZ;
+        base = (uint32)iz * plane + (uint32)iy * row + (uint32)ix;
+        c000 = pMainWorld->m_pLightSamples[base];
+        c100 = pMainWorld->m_pLightSamples[base + 1];
+        c010 = pMainWorld->m_pLightSamples[base + row];
+        c110 = pMainWorld->m_pLightSamples[base + row + 1];
+        c001 = pMainWorld->m_pLightSamples[base + plane];
+        c101 = pMainWorld->m_pLightSamples[base + plane + 1];
+        c011 = pMainWorld->m_pLightSamples[base + plane + row];
+        c111 = pMainWorld->m_pLightSamples[base + plane + row + 1];
+        c00 = c000 + (c100 - c000) * fx;
+        c10 = c010 + (c110 - c010) * fx;
+        c01 = c001 + (c101 - c001) * fx;
+        c11 = c011 + (c111 - c011) * fx;
+        c0 = c00 + (c10 - c00) * fy;
+        c1 = c01 + (c11 - c01) * fy;
+        {
+            uint8 sampled = (uint8)(int)(c0 + (c1 - c0) * fz);
+            int remaining = 255 - (int)sampled;
+            g_FrameLightSampleValue = (uint8)((remaining * 3) / 8);
+        }
+    }
 
     // Per-frame counters reset at these stores in the B2 body. The first group has
     // corroborating renderer-unit names; remaining counters stay as indexed OURS fields.

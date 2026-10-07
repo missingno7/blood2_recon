@@ -2,8 +2,8 @@
 // Original TU: drawsprite.cpp (sibling/descendant evidence); Jupiter TLVertex header seed, licence unclear.
 // OURS: r_ProjectSpriteVerts name and loop body; verified with scripts/build_renderer.py at d3d.ren 2.1 0x2e7b0.
 // Blood II reconstruction -- LT1 renderer sprite source candidate. Original-source ancestry is AVP2/Jupiter,
-// adapted as ordinary C++ to B2.1 D3D/software and privately compiled under SDK 24.2a. No newly reconstructed sprite
-// body is proven by strict matching; all local layouts, function identities, and semantic branches remain labeled OURS/provisional.
+// adapted as ordinary C++ to B2.1 D3D/software and compiled under SDK 24.2a. The software list passes
+// match strictly in both images; no large sprite draw body is proven by strict matching; all local layouts, function identities, and semantic branches remain labeled OURS/provisional.
 // OURS (own file of the seeded unit renderer_jupiter, for its TLVertex): the body is the released AppHeaders
 // MatVMul_InPlace_H (matrix_ops.h, inlined by the compiler: the right-deep evaluation of the y row and the double spill
 // are that inline's code) in an `if(n) do {} while(--n)` loop (the while(n--) forms set the counter up differently).
@@ -11,6 +11,9 @@
 // remaining large draw bodies below are best-effort reconstruction.
 #include "r_slots.h"
 #include "3d_ops.h"
+#define ASSERT(exp)		// release build
+#include "struct_bank.h"
+#include "counter.h"
 
 void d3d_TransformSpriteVerts(TLVertex *pVerts, int nVerts, DMatrix *pMat)
 {
@@ -57,7 +60,8 @@ void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts)
 // expansion follows renderer_jupiter/polyclip.h while keeping the six clipping passes
 // in the camera-facing callback's source body, as the B2 call graph suggests.
 extern float g_NearZ, g_FarZ;
-extern int g_nClipTests, g_ClipFlags;
+extern int g_nClipTests;
+extern uint32 g_ClipMask;
 extern TLVertex *g_pClipVerts;
 #ifdef D3D_SDK242
 extern int ClipNear(TLVertex *, TLVertex *&, int &, TLVertex *&);
@@ -104,23 +108,23 @@ static inline int r_ClipSpriteFrustum(TLVertex *&pVerts, uint32 &nVerts)
     TLVertex *pOut = g_pClipVerts;
     int n = (int)nVerts;
     TLVertex *unusedNear, *unusedLeft, *unusedTop, *unusedRight, *unusedBottom, *unusedFar;
-    if((g_ClipFlags & 1) && (++g_nClipTests, !ClipNear((TLVertex *)&unusedNear,pVerts,n,pOut))) return 0;
-    if((g_ClipFlags & 4) && (++g_nClipTests, !ClipLeft((TLVertex *)&unusedLeft,pVerts,n,pOut))) return 0;
-    if((g_ClipFlags & 8) && (++g_nClipTests, !ClipTop((TLVertex *)&unusedTop,pVerts,n,pOut))) return 0;
-    if((g_ClipFlags & 0x10) && (++g_nClipTests, !ClipRight((TLVertex *)&unusedRight,pVerts,n,pOut))) return 0;
-    if((g_ClipFlags & 0x20) && (++g_nClipTests, !ClipBottom((TLVertex *)&unusedBottom,pVerts,n,pOut))) return 0;
-    if((g_ClipFlags & 2) && (++g_nClipTests, !ClipFar((TLVertex *)&unusedFar,pVerts,n,pOut))) return 0;
+    if((g_ClipMask & 1) && !ClipNear((TLVertex *)&unusedNear,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & 4) && !ClipLeft((TLVertex *)&unusedLeft,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & 8) && !ClipTop((TLVertex *)&unusedTop,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & 0x10) && !ClipRight((TLVertex *)&unusedRight,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & 0x20) && !ClipBottom((TLVertex *)&unusedBottom,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & 2) && !ClipFar((TLVertex *)&unusedFar,pVerts,n,pOut)) return 0;
     nVerts = (uint32)n;
     return 1;
 #else
     int clipped = 1;
     TLVertex *pOut = g_pClipVerts;
-    if(g_ClipFlags & 1) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_NEARTEST, RSP_DONEAR); }
-    if(clipped && (g_ClipFlags & 4)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_LEFTTEST, RSP_DOLEFT); }
-    if(clipped && (g_ClipFlags & 8)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_TOPTEST, RSP_DOTOP); }
-    if(clipped && (g_ClipFlags & 0x10)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_RIGHTTEST, RSP_DORIGHT); }
-    if(clipped && (g_ClipFlags & 0x20)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_BOTTOMTEST, RSP_DOBOTTOM); }
-    if(clipped && (g_ClipFlags & 2)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_FARTEST, RSP_DOFAR); }
+    if(g_ClipMask & 1) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_NEARTEST, RSP_DONEAR); }
+    if(clipped && (g_ClipMask & 4)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_LEFTTEST, RSP_DOLEFT); }
+    if(clipped && (g_ClipMask & 8)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_TOPTEST, RSP_DOTOP); }
+    if(clipped && (g_ClipMask & 0x10)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_RIGHTTEST, RSP_DORIGHT); }
+    if(clipped && (g_ClipMask & 0x20)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_BOTTOMTEST, RSP_DOBOTTOM); }
+    if(clipped && (g_ClipMask & 2)) { ++g_nClipTests; RSP_CLIP_BLOCK(RSP_FARTEST, RSP_DOFAR); }
     if(!clipped) return 0;
     return 1;
 #endif
@@ -191,7 +195,9 @@ struct SpriteWorldPoly
     uint8 m_Unknown14[0x2c]; WORD m_nVertices, m_nExtraVertices;
     SpritePolyVertex m_Vertices[1];
 };
-struct SpriteWorldBsp { uint8 m_Unknown00[0x4c]; SpriteWorldPoly **m_Polies; uint32 m_nPolies; };
+// OURS, binary-guided overlay of LT1 WorldBsp::m_Nodes and Node::m_pPoly.
+struct SpriteWorldNode { uint32 m_Unknown00; SpriteWorldPoly *m_pPoly; uint8 m_Unknown08[0x2c]; };
+struct SpriteWorldBsp { uint8 m_Unknown00[0x10]; SpriteWorldNode *m_pNodes; uint32 m_nNodes; };
 struct SpriteWorldData { SpriteWorldBsp *m_pWorldBsp, *m_pOriginalBsp; };
 struct SpriteRGB { uint8 b, g, r, a; };
 struct SpriteLightTable
@@ -201,7 +207,7 @@ struct SpriteLightTable
 };
 struct SpriteMainWorld
 {
-    uint8 m_Unknown00[0x2c]; SpriteLightTable m_LightTable;
+    uint8 m_Unknown00[4]; SpriteWorldBsp *m_pWorldBsp; uint8 m_Unknown08[0x24]; SpriteLightTable m_LightTable;
     uint8 m_Unknown74[0x2c]; SpriteWorldData **m_WorldModels; uint32 m_nWorldModels;
 };
 struct SpriteSceneDesc { uint8 m_Unknown00[0x38]; DVector m_GlobalLightColor; };
@@ -262,6 +268,25 @@ static void r_SpriteDrawFan(TLVertex *pVerts, DWORD nVerts)
     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, TLVERTEX_FORMAT, pVerts, nVerts, 0);
 }
 
+// OURS: B2 depth-bias projection at2e6d0; ABI/role binary-guided.
+// Body reuses existing STRICT ProjectVertexWithBias ordinary source.
+// Sprite entry itself remains UNPROVEN; no SDK counterpart asserted.
+void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, float fBias)
+{
+    DMatrix *pMatrix = (DMatrix *)((uint8 *)&g_ViewParams + 0x15c);
+    float zBiased = pSrc->z + fBias;
+    float wBiased = 1.0f / (pMatrix->m[3][0] * pSrc->x + pMatrix->m[3][1] * pSrc->y + pMatrix->m[3][2] * zBiased + pMatrix->m[3][3]);
+    float w = 1.0f / (pMatrix->m[3][0] * pSrc->x + pMatrix->m[3][1] * pSrc->y + pMatrix->m[3][2] * pSrc->z + pMatrix->m[3][3]);
+    DVector vProjected(
+        (pMatrix->m[0][0] * pSrc->x + pMatrix->m[0][1] * pSrc->y + pMatrix->m[0][2] * pSrc->z + pMatrix->m[0][3]) * w,
+        (pMatrix->m[1][0] * pSrc->x + pMatrix->m[1][1] * pSrc->y + pMatrix->m[1][2] * pSrc->z + pMatrix->m[1][3]) * w,
+        (pMatrix->m[2][0] * pSrc->x + pMatrix->m[2][1] * pSrc->y + pMatrix->m[2][2] * zBiased + pMatrix->m[2][3]) * wBiased);
+    pDest->m_Vec.z = vProjected.z;
+    pDest->rhw = wBiased;
+    pDest->m_Vec.x = vProjected.x;
+    pDest->m_Vec.y = vProjected.y;
+}
+
 static inline int r_ClipSprite(SpriteViewParams *pParams, SpriteInstance *pInstance,
                               TLVertex **ppVerts, uint32 *pNVerts, TLVertex *pOut)
 {
@@ -277,16 +302,21 @@ static inline int r_ClipSprite(SpriteViewParams *pParams, SpriteInstance *pInsta
 
     if(hPoly == 0xffffffff)
         return 1;
-    if(!g_pMainWorld || (hPoly >> 16) >= ((SpriteMainWorld *)g_pMainWorld)->m_nWorldModels || !((SpriteMainWorld *)g_pMainWorld)->m_WorldModels)
+    if(!g_pMainWorld)
         return 0;
-    pWorldData = ((SpriteMainWorld *)g_pMainWorld)->m_WorldModels[hPoly >> 16];
-    if(!pWorldData || !pWorldData->m_pOriginalBsp)
+    if((hPoly >> 16) == 0xffff)
+        pBsp = ((SpriteMainWorld *)g_pMainWorld)->m_pWorldBsp;
+    else
+    {
+        if((hPoly >> 16) >= ((SpriteMainWorld *)g_pMainWorld)->m_nWorldModels)
+            return 0;
+        pWorldData = ((SpriteMainWorld *)g_pMainWorld)->m_WorldModels[hPoly >> 16];
+        pBsp = pWorldData->m_pWorldBsp;
+    }
+    if((hPoly & 0xffff) >= pBsp->m_nNodes)
         return 0;
-    pBsp = (SpriteWorldBsp *)pWorldData->m_pOriginalBsp;
-    if((hPoly & 0xffff) >= pBsp->m_nPolies)
-        return 0;
-    pPoly = pBsp->m_Polies[hPoly & 0xffff];
-    if(!pPoly || !pPoly->m_pSurface || !pPoly->m_pSurface->m_pPlane)
+    pPoly = pBsp->m_pNodes[hPoly & 0xffff].m_pPoly;
+    if(!pPoly)
         return 0;
     pPolyPlane = pPoly->m_pSurface->m_pPlane;
     if(pPolyPlane->m_Normal.x * pParams->m_Position.x +
@@ -431,10 +461,10 @@ void r_DrawSprite(SpriteViewParams *pParams, SpriteInstance *pInstance)
         clipRadius = pInstance->m_Scale.y;
     clipRadius *= 2.0f;
 #ifdef D3D_SDK242
-    g_ClipFlags = 0x3f;
+    g_ClipMask = 0x3f;
 #else
     if(!d3d_GetSphereClipFlags(&pInstance->m_Position, clipRadius,
-                               (DPlane *)((uint8 *)pParams + 0x2d0), (DDWORD *)&g_ClipFlags))
+                               (DPlane *)((uint8 *)pParams + 0x2d0), (DDWORD *)&g_ClipMask))
         return;
 #endif
     g_pD3DDevice->GetRenderState(D3DRENDERSTATE_FOGCOLOR, &fogColor);
@@ -503,7 +533,16 @@ void r_DrawSprite(SpriteViewParams *pParams, SpriteInstance *pInstance)
         clipped = r_ClipSpriteFrustum(pVerts,nVerts);
         if(clipped)
         {
-            r_ProjectSpriteVerts(pVerts, (int)nVerts);
+            if(pInstance->m_Flags & FLAG_SPRITEBIAS)
+            {
+                float fBias = -20.0f;
+                if(fBias + vCam.z < g_NearZ)
+                    fBias = g_NearZ - vCam.z;
+                for(i = 0; i < (int)nVerts; ++i)
+                    OURS_D3D_BiasProjectSpriteVertex(pVerts + i, &pVerts[i].m_Vec, fBias);
+            }
+            else
+                r_ProjectSpriteVerts(pVerts, (int)nVerts);
             r_SpriteDrawFan(pVerts, nVerts);
         }
     }
@@ -511,6 +550,57 @@ sprite_restore_states:
     for(i = 3; i >= 0; --i)
         g_pD3DDevice->SetRenderState(states[i], old[i]);
 }
+// OURS: queue pass name and scene tick field are assigned from B2/SDK caller evidence.
+struct LTObject;
+struct ObjectLink { DLink m_Link; LTObject *m_pObject; };
+extern StructBank g_ObjectBank;
+extern DLink g_SpriteList, g_NoZSpriteList;
+extern int g_bZBufferEnable;
+extern ViewParams g_ViewParams;
+void d3d_DrawSprites()
+{
+    DLink *pCur, *pNext;
+    ObjectLink *pLink;
+    if(g_SpriteList.m_pNext==&g_SpriteList && g_NoZSpriteList.m_pNext==&g_NoZSpriteList)
+        return;
+    {
+        Counter counter(0);
+        cnt_StartCounter(&counter);
+        for(pCur=g_SpriteList.m_pNext; pCur!=&g_SpriteList; pCur=pNext)
+        {
+            pLink=(ObjectLink *)pCur->m_pData;
+            pNext=pCur->m_pNext;
+            r_DrawSprite((SpriteViewParams *)&g_ViewParams,(SpriteInstance *)pLink->m_pObject);
+            sb_Free(&g_ObjectBank,pLink);
+        }
+        dl_TieOff(&g_SpriteList);
+        {
+            uint32 elapsed=cnt_EndCounter(&counter);
+            uint32 *pTicks=*(uint32 **)((uint8 *)g_pSceneDesc+0x0c);
+            *pTicks+=elapsed;
+        }
+    }
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE,FALSE);
+    {
+        Counter counter(0);
+        cnt_StartCounter(&counter);
+        for(pCur=g_NoZSpriteList.m_pNext; pCur!=&g_NoZSpriteList; pCur=pNext)
+        {
+            pLink=(ObjectLink *)pCur->m_pData;
+            pNext=pCur->m_pNext;
+            r_DrawSprite((SpriteViewParams *)&g_ViewParams,(SpriteInstance *)pLink->m_pObject);
+            sb_Free(&g_ObjectBank,pLink);
+        }
+        dl_TieOff(&g_NoZSpriteList);
+        {
+            uint32 elapsed=cnt_EndCounter(&counter);
+            uint32 *pTicks=*(uint32 **)((uint8 *)g_pSceneDesc+0x0c);
+            *pTicks+=elapsed;
+        }
+    }
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE,g_bZBufferEnable);
+}
+
 #undef RSP_CLIP_BLOCK
 #undef RSP_NEARTEST
 #undef RSP_FARTEST
@@ -577,7 +667,7 @@ struct SpriteLightTable
 };
 struct SpriteMainWorld
 {
-    uint8 m_Unknown00[0x2c]; SpriteLightTable m_LightTable;
+    uint8 m_Unknown00[4]; SpriteWorldBsp *m_pWorldBsp; uint8 m_Unknown08[0x24]; SpriteLightTable m_LightTable;
     uint8 m_Unknown74[0x2c]; SpriteWorldData **m_WorldModels; uint32 m_nWorldModels;
 };
 struct SpriteSceneDesc { uint8 m_Unknown00[0x38]; DVector m_GlobalLightColor; };
@@ -596,7 +686,8 @@ struct LMSceneDesc;
 extern LMSceneDesc *g_pSceneDesc;
 extern void w_GetLightVal(SpriteLightTable *, DVector *, SpriteRGB *);
 extern float g_NearZ, g_FarZ;
-extern int g_ClipFlags;
+extern uint32 g_ClipMask;
+extern TLVertex *g_pClipVerts;
 extern uint8 *g_pScreenBytes;
 extern int g_ScreenPitch, g_ScreenPitchWords;
 extern uint32 g_dwScreenWidth, g_dwScreenHeight;
@@ -666,17 +757,40 @@ static int r_SoftClipPlane(TLVertex *&pVerts, uint32 &nVerts, TLVertex *pOut, in
 
 static int r_SoftClipFrustum(TLVertex *&pVerts, uint32 &nVerts, TLVertex *pScratch)
 {
-    TLVertex *pAlt=pScratch;
+#ifdef SOFT_SDK242
+    // SDK software has the same TLVertex/polyclip reference ABI. The six
+    // identities are static role mappings; their allocator context remains unproven.
+    extern int ClipNear(TLVertex *, TLVertex *&, int &, TLVertex *&);
+    extern int ClipLeft(TLVertex *, TLVertex *&, int &, TLVertex *&);
+    extern int ClipTop(TLVertex *, TLVertex *&, int &, TLVertex *&);
+    extern int ClipRight(TLVertex *, TLVertex *&, int &, TLVertex *&);
+    extern int ClipBottom(TLVertex *, TLVertex *&, int &, TLVertex *&);
+    extern int ClipFar(TLVertex *, TLVertex *&, int &, TLVertex *&);
+    TLVertex *pOut = g_pClipVerts;
+    TLVertex *unusedNear, *unusedLeft, *unusedTop, *unusedRight, *unusedBottom, *unusedFar;
+    int n = (int)nVerts;
+    if((g_ClipMask & 1) && !ClipNear((TLVertex *)&unusedNear,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & 4) && !ClipLeft((TLVertex *)&unusedLeft,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & 8) && !ClipTop((TLVertex *)&unusedTop,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & 0x10) && !ClipRight((TLVertex *)&unusedRight,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & 0x20) && !ClipBottom((TLVertex *)&unusedBottom,pVerts,n,pOut)) return 0;
+    if((g_ClipMask & 2) && !ClipFar((TLVertex *)&unusedFar,pVerts,n,pOut)) return 0;
+    nVerts = (uint32)n;
+    return 1;
+#else
+    TLVertex *pFirst=pScratch, *pSecond=pScratch+300;
     int plane;
     for(plane=0;plane<6;plane++)
     {
-        if((g_ClipFlags & (plane==0?1:plane==5?2:1<<(plane+1))) &&
-           !r_SoftClipPlane(pVerts,nVerts,pAlt,plane))
+        TLVertex *pOut;
+        if((uint32)pVerts >= (uint32)pFirst && (uint32)pVerts < (uint32)pSecond) pOut=pSecond;
+        else pOut=pFirst;
+        if((g_ClipMask & (plane==0?1:plane==5?2:1<<(plane+1))) &&
+           !r_SoftClipPlane(pVerts,nVerts,pOut,plane))
             return 0;
-        if(pVerts==pAlt) pAlt=pScratch+300;
-        else pAlt=pScratch;
     }
     return 1;
+#endif
 }
 
 static int r_SoftBindSprite(SpriteTexture *pTexture)
@@ -706,9 +820,9 @@ static void r_SoftDrawTriangle(TLVertex *a, TLVertex *b, TLVertex *c, uint32 col
     pPalette=(SpritePalette *)pTexture->m_pPalette;
     pTexels=pMip->m_pData;
     if(!pTexels || !pMip->m_Width || !pMip->m_Height) return;
-    ax=(a->m_Vec.x+1.0f)*(float)g_dwScreenWidth*0.5f; ay=(1.0f-a->m_Vec.y)*(float)g_dwScreenHeight*0.5f;
-    bx=(b->m_Vec.x+1.0f)*(float)g_dwScreenWidth*0.5f; by=(1.0f-b->m_Vec.y)*(float)g_dwScreenHeight*0.5f;
-    cx=(c->m_Vec.x+1.0f)*(float)g_dwScreenWidth*0.5f; cy=(1.0f-c->m_Vec.y)*(float)g_dwScreenHeight*0.5f;
+    ax=a->m_Vec.x; ay=a->m_Vec.y;
+    bx=b->m_Vec.x; by=b->m_Vec.y;
+    cx=c->m_Vec.x; cy=c->m_Vec.y;
     area=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
     if(area==0.0f) return;
     minX=(int)ax; if((int)bx<minX) minX=(int)bx; if((int)cx<minX) minX=(int)cx;
@@ -855,7 +969,7 @@ static void r_SoftClipToView(SpriteViewParams *pParams, TLVertex *pVerts, uint32
 void r_DrawRotatableSprite(SpriteViewParams *pParams, SpriteInstance *pInstance,
                                       DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture)
 {
-    TLVertex verts[4], scratch[300], *pVerts=verts;
+    TLVertex verts[4], scratch[600], *pVerts=verts;
     DMatrix rotation;
     DVector forward,facing;
     uint32 color,n=4;
@@ -891,8 +1005,9 @@ void r_DrawRotatableSprite(SpriteViewParams *pParams, SpriteInstance *pInstance,
     r_SoftDrawFan(pVerts,n,color,pInstance->m_Color.a);
 }
 
-void r_DrawSprite(SpriteViewParams *pParams, SpriteInstance *pInstance)
+void r_DrawSprite(SpriteInstance *pInstance)
 {
+    SpriteViewParams *pParams=(SpriteViewParams *)&g_ViewParams;
     SpriteTexture *pTexture;
     TLVertex verts[4], scratch[600], *pVerts=verts;
     DVector camera;
@@ -907,10 +1022,10 @@ void r_DrawSprite(SpriteViewParams *pParams, SpriteInstance *pInstance)
     if(clipRadius<pInstance->m_Scale.y) clipRadius=pInstance->m_Scale.y;
     clipRadius*=2.0f;
 #ifdef D3D_SDK242
-    g_ClipFlags=0x3f;
+    g_ClipMask=0x3f;
 #else
     if(!d3d_GetSphereClipFlags(&pInstance->m_Position,clipRadius,
-                               (DPlane *)((uint8 *)pParams+0x2d0),(DDWORD *)&g_ClipFlags)) return;
+                               (DPlane *)((uint8 *)pParams+0x2d0),(DDWORD *)&g_ClipMask)) return;
 #endif
     if(pInstance->m_Flags & FLAG_ROTATEABLESPRITE)
     {
@@ -943,5 +1058,56 @@ void r_DrawSprite(SpriteViewParams *pParams, SpriteInstance *pInstance)
     if(!r_SoftClipFrustum(pVerts,n,scratch)) return;
     r_ProjectSpriteVerts(pVerts,(int)n);
     r_SoftDrawFan(pVerts,n,color,pInstance->m_Color.a);
+}
+
+// OURS: names follow the protected handler driver; list identity follows B2/SDK static callers.
+struct LTObject;
+struct ObjectLink { DLink m_Link; LTObject *m_pObject; };
+extern StructBank g_ObjectBank;
+extern DLink g_ChromaKeySpriteList, g_SpriteList;
+extern ViewParams g_ViewParams;
+// OURS: unnamed dword at soft.ren 0x1005c1e8, written by both sprite passes; role provisional.
+uint32 g_OURS_SoftSpritePassMode;
+void d3d_DrawSolidSprites()
+{
+    g_OURS_SoftSpritePassMode=1;
+    DLink *pCur, *pNext;
+    ObjectLink *pLink;
+    Counter counter(0);
+    cnt_StartCounter(&counter);
+    for(pCur=g_ChromaKeySpriteList.m_pNext; pCur!=&g_ChromaKeySpriteList; pCur=pNext)
+    {
+        pLink=(ObjectLink *)pCur->m_pData;
+        pNext=pCur->m_pNext;
+        r_DrawSprite((SpriteInstance *)pLink->m_pObject);
+        sb_Free(&g_ObjectBank,pLink);
+    }
+    dl_TieOff(&g_ChromaKeySpriteList);
+    {
+        uint32 elapsed=cnt_EndCounter(&counter);
+        uint32 *pTicks=*(uint32 **)((uint8 *)g_pSceneDesc+0x0c);
+        *pTicks+=elapsed;
+    }
+}
+void d3d_DrawTranslucentSprites()
+{
+    g_OURS_SoftSpritePassMode=0;
+    DLink *pCur, *pNext;
+    ObjectLink *pLink;
+    Counter counter(0);
+    cnt_StartCounter(&counter);
+    for(pCur=g_SpriteList.m_pNext; pCur!=&g_SpriteList; pCur=pNext)
+    {
+        pLink=(ObjectLink *)pCur->m_pData;
+        pNext=pCur->m_pNext;
+        r_DrawSprite((SpriteInstance *)pLink->m_pObject);
+        sb_Free(&g_ObjectBank,pLink);
+    }
+    dl_TieOff(&g_SpriteList);
+    {
+        uint32 elapsed=cnt_EndCounter(&counter);
+        uint32 *pTicks=*(uint32 **)((uint8 *)g_pSceneDesc+0x0c);
+        *pTicks+=elapsed;
+    }
 }
 #endif
