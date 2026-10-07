@@ -8,7 +8,7 @@ import scratch as S
 import evidence as E
 import ledgercheck
 import transaction as T
-from search import parse_rvas, with_rvas, candidate_tree
+from search import parse_rvas, with_rvas, candidate_tree, failure_summary
 
 
 def same_object(a, b):
@@ -125,7 +125,7 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
         with S.tree(label='accept-base') as broot:
             B = S.build(broot, pin_rev=pin_rev)
             if B['rc']:
-                raise RuntimeError('Canonical baseline does not build cleanly (rc %s); refusing:\n%s' % (B['rc'], B['log'][-2000:]))
+                raise RuntimeError('Canonical baseline does not build cleanly (rc %s); refusing:\n%s' % (B['rc'], failure_summary(B['log'])))
             ledger_before = A.LEDGER.read_bytes()
             ledger = json.loads(ledger_before)
             bad = ledgercheck.compare(ledgercheck.expand(ledger), B['status'])
@@ -159,7 +159,7 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 # 3. clean candidate build
                 C = S.build(croot, pin_rev=pin_rev)
                 if C['rc']:
-                    raise RuntimeError('Candidate tree does not build cleanly:\n%s' % C['log'][-2000:])
+                    raise RuntimeError('Candidate tree does not build cleanly:\n%s' % failure_summary(C['log']))
                 gained, weakened, per = target_gate(B['status'], C['status'], fn)
                 report['target'] = per
                 if weakened:

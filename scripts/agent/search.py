@@ -1,11 +1,21 @@
 """Private ordinary-source or function-body experiments; compact tracked history; whole-module verification. Use --suite engine|renderer|drivers."""
-import argparse, json, os, sys
+import argparse, json, os, re, sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import agentlib as A
 import scratch as S
 import evidence as E
+
+
+def failure_summary(log):
+    """Keep actual compiler/worker errors before the unrelated verifier tail (diagnostics only)."""
+    errors = [line for line in log.splitlines()
+              if re.search(r'\b(?:fatal )?error(?:\s+(?:[A-Z]+\d+|#\d+))?\s*:|COMPILE FAILED|worker exception:',
+                           line, re.IGNORECASE)]
+    if not errors:
+        return log[-2500:]
+    return ('Build diagnostics:\n' + '\n'.join(errors))[:1800] + '\nBuild log tail:\n' + log[-650:]
 
 
 def parse_rvas(items, fn):
@@ -132,7 +142,7 @@ def search(func, paths, patch=False, tu_hint=None, meta=None, insight=None, rvas
                     if keep:
                         record['scratch'] = str(root)
                     if not all(b['objects'].get(m, {}).get(fn['obj']) for m in fn['modules']):
-                        record.update(outcome='compile_error', compiler_error=b['log'][-2500:])
+                        record.update(outcome='compile_error', compiler_error=failure_summary(b['log']))
                     else:
                         record['modules'] = respond(b, base, fn, man, sym, scratch_man)
                         ids = [m.get('effective_output_id') for m in record['modules'].values()]

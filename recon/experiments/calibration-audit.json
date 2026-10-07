@@ -1,0 +1,2415 @@
+{
+  "revision": "6161b65627616e95f242925f5a4b170846941ae5",
+  "main_inputs": {
+    "D:/Prog/blood2_recon/analysis/engine_recon_status.json": {
+      "sha256": "3725fd73928ea2760a811513801c481c6e2274243b674ef4915172144cc81b4d",
+      "mtime": 1791384170.0554404
+    },
+    "D:/Prog/blood2_recon/analysis/renderer_recon_status.json": {
+      "sha256": "179873e795f2c76758076893ec84df3d84f735e1709bc78e374c44429b86f0d1",
+      "mtime": 1791384185.0218465
+    },
+    "D:/Prog/blood2_recon/analysis/drivers_recon_status.json": {
+      "sha256": "2dd25aafd5b6647ee2518f0d566fddcf5df03927affa55a19203a4eda9c25939",
+      "mtime": 1791373930.715974
+    }
+  },
+  "copied_generated_analysis": 53,
+  "ledger": {
+    "Client.exe": {
+      "rows": 1712,
+      "bytes": 247754,
+      "unique_rvas": 1603
+    },
+    "Server.dll": {
+      "rows": 1404,
+      "bytes": 152808,
+      "unique_rvas": 1263
+    },
+    "d3d.ren": {
+      "rows": 183,
+      "bytes": 39264,
+      "unique_rvas": 176
+    },
+    "d3d.ren@sdk24.2a": {
+      "rows": 158,
+      "bytes": 35760,
+      "unique_rvas": 152
+    },
+    "ima.dll": {
+      "rows": 90,
+      "bytes": 7055,
+      "unique_rvas": 80
+    },
+    "soft.ren": {
+      "rows": 130,
+      "bytes": 15888,
+      "unique_rvas": 123
+    },
+    "soft.ren@sdk24.2a": {
+      "rows": 112,
+      "bytes": 13712,
+      "unique_rvas": 106
+    },
+    "softsnd.dll": {
+      "rows": 182,
+      "bytes": 21462,
+      "unique_rvas": 176
+    }
+  },
+  "corpus": {
+    "files": 200,
+    "jsonl_files": 108,
+    "top_level_records": 1040,
+    "parse_errors": [],
+    "largest_histories": [
+      {
+        "file": "recon/experiments/engine/CPacket__WriteRaw__5bcc37b0f4.jsonl",
+        "rows": 62
+      },
+      {
+        "file": "recon/experiments/residue-swarm2-soundmgr.jsonl",
+        "rows": 41
+      },
+      {
+        "file": "recon/experiments/renderer-phase10.jsonl",
+        "rows": 35
+      },
+      {
+        "file": "recon/experiments/engine/ic_GetFileList__9fefd0636e.jsonl",
+        "rows": 35
+      },
+      {
+        "file": "recon/experiments/engine/CSoundMgr__Update__fbfdd7d5ee.jsonl",
+        "rows": 30
+      },
+      {
+        "file": "recon/experiments/engine/LMessageImpl__ReadByteFL__0932bdbb62.jsonl",
+        "rows": 30
+      },
+      {
+        "file": "recon/experiments/engine/sm_AddOrQueueClientMessage__1c0d6435d8.jsonl",
+        "rows": 30
+      },
+      {
+        "file": "recon/experiments/engine-newtu2-cis.jsonl",
+        "rows": 29
+      },
+      {
+        "file": "recon/experiments/engine/FitIntoPushawayPlanes__da44e980af.jsonl",
+        "rows": 28
+      },
+      {
+        "file": "recon/experiments/engine/SSMemStream__Write__b4fa0d213f.jsonl",
+        "rows": 28
+      },
+      {
+        "file": "recon/experiments/engine/PopSmallest__a8d6b09930.jsonl",
+        "rows": 26
+      },
+      {
+        "file": "recon/experiments/engine/ic_EncodeCompressRotation__5fda76b146.jsonl",
+        "rows": 25
+      },
+      {
+        "file": "recon/experiments/engine/LMessageImpl__WriteDWord__db2c283c22.jsonl",
+        "rows": 23
+      },
+      {
+        "file": "recon/experiments/engine/sm_FlushUpdate__82cc8dcc4f.jsonl",
+        "rows": 22
+      },
+      {
+        "file": "recon/experiments/engine/LMessageImpl__WriteWord__814a359c3a.jsonl",
+        "rows": 18
+      },
+      {
+        "file": "recon/experiments/engine-newtu-2f.jsonl",
+        "rows": 17
+      }
+    ],
+    "utf8_bom_recovered": [
+      {
+        "file": "recon/experiments/engine-newtu-motion.jsonl",
+        "rows": 5
+      },
+      {
+        "file": "recon/experiments/engine-newtu2-ftserv.jsonl",
+        "rows": 2
+      },
+      {
+        "file": "recon/experiments/residue-swarm-lmessage.jsonl",
+        "rows": 3
+      },
+      {
+        "file": "recon/experiments/residue-swarm-sclient.jsonl",
+        "rows": 2
+      }
+    ]
+  },
+  "documentation": {
+    "engine_log_lines": 1871,
+    "phase_lines": 1790,
+    "phase_files": 10
+  },
+  "agent_search": {
+    "histories": 47,
+    "variants": 612,
+    "outcomes": {
+      "observed": 580,
+      "compile_error": 24,
+      "rejected": 8
+    },
+    "family_unspecified": 15,
+    "prediction_missing": 15,
+    "falsifier_missing": 15,
+    "seconds": {
+      "n": 580,
+      "min": 1.6,
+      "median": 3.2,
+      "p90": 3.4,
+      "max": 13.1
+    },
+    "summed_build_seconds": 1837.7000000000016,
+    "cache_hits": 77319,
+    "cache_misses": 1064,
+    "duplicate_output_observations_within_history": 374,
+    "histories_with_strict_gain_observation": 9,
+    "strict_gain_observations": 53
+  },
+  "manual_jsonl_records": 336,
+  "observed_strict_target_image_pairs": [
+    [
+      "Client.exe",
+      "?Norm@?$_CVector@M@@QAEXM@Z"
+    ],
+    [
+      "Client.exe",
+      "?WriteByte@LMessageImpl@@UAEKE@Z"
+    ],
+    [
+      "Client.exe",
+      "?WriteDWord@LMessageImpl@@UAEKK@Z"
+    ],
+    [
+      "Client.exe",
+      "?WriteEndUpdateInfo@@YAXPAVCServerMgr@@PAUClient_t@@PAVCPacket@@@Z"
+    ],
+    [
+      "Client.exe",
+      "?WriteRaw@CPacket@@QAEXPAXG@Z"
+    ],
+    [
+      "Client.exe",
+      "?WriteWord@LMessageImpl@@UAEKG@Z"
+    ],
+    [
+      "Server.dll",
+      "?Apply@?$_CMatrix@M@@QAEXAAV1@0@Z"
+    ],
+    [
+      "Server.dll",
+      "?FitIntoPushawayPlanes@@YAXXZ"
+    ],
+    [
+      "Server.dll",
+      "?Norm@?$_CVector@M@@QAEXM@Z"
+    ],
+    [
+      "Server.dll",
+      "?sm_AddOrQueueClientMessage@@YAKPAVCServerMgr@@PAUClient_t@@EPAVCPacket@@K@Z"
+    ]
+  ],
+  "retained_exact_symbol_pairs": [
+    [
+      "Client.exe",
+      "?Norm@?$_CVector@M@@QAEXM@Z"
+    ],
+    [
+      "Client.exe",
+      "?WriteByte@LMessageImpl@@UAEKE@Z"
+    ],
+    [
+      "Client.exe",
+      "?WriteDWord@LMessageImpl@@UAEKK@Z"
+    ],
+    [
+      "Client.exe",
+      "?WriteEndUpdateInfo@@YAXPAVCServerMgr@@PAUClient_t@@PAVCPacket@@@Z"
+    ],
+    [
+      "Client.exe",
+      "?WriteRaw@CPacket@@QAEXPAXG@Z"
+    ],
+    [
+      "Server.dll",
+      "?Norm@?$_CVector@M@@QAEXM@Z"
+    ],
+    [
+      "Server.dll",
+      "?sm_AddOrQueueClientMessage@@YAKPAVCServerMgr@@PAUClient_t@@EPAVCPacket@@K@Z"
+    ]
+  ],
+  "status": {
+    "Server.dll": {
+      "rows": 1581,
+      "status_counts": {
+        "NOT_LINKED": 84,
+        "UNPROVEN": 51,
+        "IGNORED": 36,
+        "NOT_LINKED_UNCONFIRMED": 3,
+        "CONTENT_EQUIVALENT_AMBIGUOUS": 3,
+        "EXACT_MATCH": 1404
+      },
+      "unproven_size": {
+        "n": 51,
+        "min": 1,
+        "median": 194,
+        "p90": 661,
+        "max": 1159
+      },
+      "byte_diff": {
+        "n": 34,
+        "min": 4,
+        "median": 30.5,
+        "p90": 258,
+        "max": 708
+      },
+      "byte_diff_buckets": {
+        "10-49": 15,
+        "50-199": 9,
+        "200+": 5,
+        "1-9": 5
+      },
+      "unproven_by_obj": {
+        "visit_pvs.obj": 9,
+        "collision.obj": 7,
+        "ftserv.obj": 7,
+        "serverde_impl.obj": 6,
+        "impl_common.obj": 4,
+        "tcpdriver.obj": 4,
+        "de_mainworld.obj": 2,
+        "ServerMgr.obj": 2,
+        "MoveObject.obj": 2,
+        "NetMgr.obj": 2,
+        "Huffman.obj": 1,
+        "LocalDriver.obj": 1,
+        "S_Net.obj": 1,
+        "s_record.obj": 1,
+        "clippoly.obj": 1
+      }
+    },
+    "Client.exe": {
+      "rows": 1938,
+      "status_counts": {
+        "NOT_LINKED": 66,
+        "UNPROVEN": 128,
+        "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+        "IGNORED": 19,
+        "NOT_LINKED_UNCONFIRMED": 6,
+        "EXACT_MATCH": 1712
+      },
+      "unproven_size": {
+        "n": 128,
+        "min": 16,
+        "median": 432.0,
+        "p90": 1520,
+        "max": 3888
+      },
+      "byte_diff": {
+        "n": 91,
+        "min": 1,
+        "median": 194,
+        "p90": 664,
+        "max": 3033
+      },
+      "byte_diff_buckets": {
+        "200+": 45,
+        "50-199": 18,
+        "1-9": 15,
+        "10-49": 13
+      },
+      "unproven_by_obj": {
+        "impl_common.obj": 14,
+        "serverde_impl.obj": 11,
+        "s_client.obj": 10,
+        "interface_helpers.obj": 10,
+        "lmessage.obj": 9,
+        "NetMgr.obj": 8,
+        "S_Net.obj": 8,
+        "visit_pvs.obj": 8,
+        "ftserv.obj": 7,
+        "clientde_impl.obj": 6,
+        "MoveObject.obj": 6,
+        "collision.obj": 5,
+        "SoundMgr.obj": 3,
+        "ServerMgr.obj": 3,
+        "de_mainworld.obj": 2
+      }
+    },
+    "d3d.ren": {
+      "rows": 223,
+      "status_counts": {
+        "UNPROVEN": 26,
+        "NOT_LINKED": 14,
+        "EXACT_MATCH": 183
+      },
+      "unproven_size": {
+        "n": 26,
+        "min": 32,
+        "median": 960.0,
+        "p90": 3744,
+        "max": 5504
+      },
+      "byte_diff": {
+        "n": 13,
+        "min": 2,
+        "median": 794,
+        "p90": 4936,
+        "max": 5060
+      },
+      "byte_diff_buckets": {
+        "200+": 9,
+        "50-199": 2,
+        "10-49": 1,
+        "1-9": 1
+      },
+      "unproven_by_obj": {
+        "common_draw.obj": 8,
+        "drawsprite.obj": 7,
+        "d3d_draw.obj": 6,
+        "d3d_texture.obj": 2,
+        "common_init.obj": 1,
+        "d3d_particles.obj": 1,
+        "world_visibility.obj": 1
+      }
+    },
+    "soft.ren": {
+      "rows": 173,
+      "status_counts": {
+        "UNPROVEN": 31,
+        "NOT_LINKED": 9,
+        "NOT_LINKED_UNCONFIRMED": 2,
+        "CONTENT_EQUIVALENT_AMBIGUOUS": 1,
+        "EXACT_MATCH": 130
+      },
+      "unproven_size": {
+        "n": 31,
+        "min": 16,
+        "median": 288,
+        "p90": 1584,
+        "max": 4048
+      },
+      "byte_diff": {
+        "n": 11,
+        "min": 2,
+        "median": 911,
+        "p90": 1361,
+        "max": 3617
+      },
+      "byte_diff_buckets": {
+        "200+": 7,
+        "10-49": 2,
+        "50-199": 1,
+        "1-9": 1
+      },
+      "unproven_by_obj": {
+        "drawsprite.obj": 9,
+        "common_draw.obj": 8,
+        "soft_stipple.obj": 5,
+        "world_visibility.obj": 3,
+        "soft_texture.obj": 2,
+        "common_init.obj": 1,
+        "common_stuff.obj": 1,
+        "soft_device.obj": 1,
+        "soft_scanline.obj": 1
+      }
+    },
+    "d3d.ren@sdk24.2a": {
+      "rows": 202,
+      "status_counts": {
+        "UNPROVEN": 33,
+        "CONTENT_EQUIVALENT_AMBIGUOUS": 1,
+        "NOT_LINKED": 10,
+        "EXACT_MATCH": 158
+      },
+      "unproven_size": {
+        "n": 33,
+        "min": 16,
+        "median": 256,
+        "p90": 1888,
+        "max": 3744
+      },
+      "byte_diff": {
+        "n": 15,
+        "min": 14,
+        "median": 836,
+        "p90": 2885,
+        "max": 3414
+      },
+      "byte_diff_buckets": {
+        "200+": 11,
+        "50-199": 2,
+        "10-49": 2
+      },
+      "unproven_by_obj": {
+        "drawsprite.obj": 11,
+        "common_draw.obj": 8,
+        "d3d_draw.obj": 4,
+        "d3d_clip.obj": 3,
+        "d3d_texture.obj": 3,
+        "common_init.obj": 1,
+        "d3d_particles.obj": 1,
+        "project_screen.obj": 1,
+        "world_visibility.obj": 1
+      }
+    },
+    "soft.ren@sdk24.2a": {
+      "rows": 161,
+      "status_counts": {
+        "UNPROVEN": 35,
+        "NOT_LINKED": 11,
+        "CONTENT_EQUIVALENT_AMBIGUOUS": 2,
+        "NOT_LINKED_UNCONFIRMED": 1,
+        "EXACT_MATCH": 112
+      },
+      "unproven_size": {
+        "n": 35,
+        "min": 16,
+        "median": 144,
+        "p90": 1568,
+        "max": 3936
+      },
+      "byte_diff": {
+        "n": 11,
+        "min": 2,
+        "median": 816,
+        "p90": 1366,
+        "max": 3576
+      },
+      "byte_diff_buckets": {
+        "200+": 8,
+        "1-9": 2,
+        "50-199": 1
+      },
+      "unproven_by_obj": {
+        "drawsprite.obj": 10,
+        "common_draw.obj": 8,
+        "soft_stipple.obj": 5,
+        "project_screen.obj": 3,
+        "world_visibility.obj": 3,
+        "soft_texture.obj": 2,
+        "common_init.obj": 1,
+        "common_stuff.obj": 1,
+        "soft_device.obj": 1,
+        "soft_scanline.obj": 1
+      }
+    },
+    "softsnd.dll": {
+      "rows": 227,
+      "status_counts": {
+        "NOT_LINKED": 40,
+        "NOT_LINKED_UNCONFIRMED": 5,
+        "EXACT_MATCH": 182
+      },
+      "unproven_size": {},
+      "byte_diff": {},
+      "byte_diff_buckets": {},
+      "unproven_by_obj": {}
+    },
+    "ima.dll": {
+      "rows": 94,
+      "status_counts": {
+        "UNPROVEN": 3,
+        "NOT_LINKED": 1,
+        "EXACT_MATCH": 90
+      },
+      "unproven_size": {
+        "n": 3,
+        "min": 128,
+        "median": 144,
+        "p90": 304,
+        "max": 304
+      },
+      "byte_diff": {
+        "n": 3,
+        "min": 4,
+        "median": 14,
+        "p90": 88,
+        "max": 88
+      },
+      "byte_diff_buckets": {
+        "10-49": 1,
+        "1-9": 1,
+        "50-199": 1
+      },
+      "unproven_by_obj": {
+        "ima.obj": 3
+      }
+    }
+  },
+  "plateaus": {
+    "observations": 737,
+    "first_difference_observations": 729,
+    "first_median": 60,
+    "first_buckets": {
+      "0-9": 153,
+      "10-49": 178,
+      "50-199": 304,
+      "200+": 94
+    },
+    "latest_history_unproven_count": 55,
+    "latest_history_first_median": 30,
+    "plateaus": [
+      {
+        "function": "?cm_Init@@YAPAVCClientMgr@@XZ",
+        "module": "Client.exe",
+        "observations": 12,
+        "best": 45,
+        "at_best": 11,
+        "firsts_at_best": [
+          150
+        ],
+        "last_reported_stagnation": 0
+      },
+      {
+        "function": "?Update@CSoundMgr@@QAEKXZ",
+        "module": "Client.exe",
+        "observations": 28,
+        "best": 3,
+        "at_best": 13,
+        "firsts_at_best": [
+          1727
+        ],
+        "last_reported_stagnation": 0
+      },
+      {
+        "function": "?Init@CSoundTrack@@QAEHPAUPlaySoundInfo_t@@MPAUUsedFile_t@@PAVCSoundData@@@Z",
+        "module": "Client.exe",
+        "observations": 13,
+        "best": 11,
+        "at_best": 4,
+        "firsts_at_best": [
+          230
+        ],
+        "last_reported_stagnation": 4
+      },
+      {
+        "function": "?DoInterObjectCollisionResponse@@YAXPAVSMoveAbstract@@PAVDObject@@1PAV?$_CVector@M@@M@Z",
+        "module": "Client.exe",
+        "observations": 14,
+        "best": 54,
+        "at_best": 6,
+        "firsts_at_best": [
+          35
+        ],
+        "last_reported_stagnation": 0
+      },
+      {
+        "function": "?DoInterObjectCollisionResponse@@YAXPAVSMoveAbstract@@PAVDObject@@1PAV?$_CVector@M@@M@Z",
+        "module": "Server.dll",
+        "observations": 14,
+        "best": 21,
+        "at_best": 8,
+        "firsts_at_best": [
+          37
+        ],
+        "last_reported_stagnation": 0
+      },
+      {
+        "function": "?ic_EncodeCompressRotation@@YAXPAUDRotation_t@@PAUCompRot@@@Z",
+        "module": "Client.exe",
+        "observations": 25,
+        "best": 19,
+        "at_best": 19,
+        "firsts_at_best": [
+          175
+        ],
+        "last_reported_stagnation": 0
+      },
+      {
+        "function": "?ic_GetFileList@@YAPAUFileEntry_t@@PAPAXHPAD@Z",
+        "module": "Server.dll",
+        "observations": 35,
+        "best": 1,
+        "at_best": 14,
+        "firsts_at_best": [
+          166
+        ],
+        "last_reported_stagnation": 0
+      },
+      {
+        "function": "?ic_UncompressSuperRotation@@YAXPADPAV?$_CVector@M@@1@Z",
+        "module": "Server.dll",
+        "observations": 15,
+        "best": 4,
+        "at_best": 14,
+        "firsts_at_best": [
+          124
+        ],
+        "last_reported_stagnation": 1
+      },
+      {
+        "function": "?ReadByteFL@LMessageImpl@@UAEKAAE@Z",
+        "module": "Client.exe",
+        "observations": 27,
+        "best": 4,
+        "at_best": 27,
+        "firsts_at_best": [
+          137
+        ],
+        "last_reported_stagnation": 4
+      },
+      {
+        "function": "?ReadVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z",
+        "module": "Client.exe",
+        "observations": 11,
+        "best": 4,
+        "at_best": 11,
+        "firsts_at_best": [
+          372
+        ],
+        "last_reported_stagnation": 0
+      },
+      {
+        "function": "?WriteFloat@LMessageImpl@@UAEKM@Z",
+        "module": "Client.exe",
+        "observations": 11,
+        "best": 3,
+        "at_best": 3,
+        "firsts_at_best": [
+          106
+        ],
+        "last_reported_stagnation": 0
+      },
+      {
+        "function": "?PopSmallest@@YAPAVHBNode@@AAV?$CMoArray@PAVHBNode@@VDefaultCache@@@@@Z",
+        "module": "Client.exe",
+        "observations": 24,
+        "best": 1,
+        "at_best": 9,
+        "firsts_at_best": [
+          33
+        ],
+        "last_reported_stagnation": 0
+      },
+      {
+        "function": "?sf_AddResources@@YAXPAUServerFileMgr_t@@PAPADHPAW4TreeType@@PAH@Z",
+        "module": "Client.exe",
+        "observations": 17,
+        "best": 11,
+        "at_best": 15,
+        "firsts_at_best": [
+          21
+        ],
+        "last_reported_stagnation": 1
+      },
+      {
+        "function": "?MoveAttachments@SMoveAbstract@@UAEXPAUMoveState@@@Z",
+        "module": "Client.exe",
+        "observations": 11,
+        "best": 23,
+        "at_best": 6,
+        "firsts_at_best": [
+          73
+        ],
+        "last_reported_stagnation": 0
+      },
+      {
+        "function": "?sm_AddOrQueueClientMessage@@YAKPAVCServerMgr@@PAUClient_t@@EPAVCPacket@@K@Z",
+        "module": "Client.exe",
+        "observations": 30,
+        "best": 5,
+        "at_best": 6,
+        "firsts_at_best": [
+          57
+        ],
+        "last_reported_stagnation": 0
+      },
+      {
+        "function": "?sm_EndCachingFiles@@YAKPAVCServerMgr@@@Z",
+        "module": "Client.exe",
+        "observations": 12,
+        "best": 8,
+        "at_best": 12,
+        "firsts_at_best": [
+          82
+        ],
+        "last_reported_stagnation": 1
+      },
+      {
+        "function": "?sm_FlushUpdate@@YAHPAUUpdateInfo@@PAVCPacket@@EH@Z",
+        "module": "Client.exe",
+        "observations": 22,
+        "best": 3,
+        "at_best": 7,
+        "firsts_at_best": [
+          360
+        ],
+        "last_reported_stagnation": 3
+      },
+      {
+        "function": "?Write@SSMemStream@@UAEKPAXK@Z",
+        "module": "Client.exe",
+        "observations": 27,
+        "best": 1,
+        "at_best": 19,
+        "firsts_at_best": [
+          98
+        ],
+        "last_reported_stagnation": 7
+      },
+      {
+        "function": "?w_TransformWorldModel@@YAXPAUWorldModelInstance_t@@PAUDMatrix@@@Z",
+        "module": "Client.exe",
+        "observations": 13,
+        "best": 369,
+        "at_best": 1,
+        "firsts_at_best": [
+          26
+        ],
+        "last_reported_stagnation": 1
+      }
+    ]
+  },
+  "timings": [
+    {
+      "name": "canonical_inputs",
+      "seconds": 0.075
+    },
+    {
+      "name": "baseline_cache_hit",
+      "seconds": 0.013
+    },
+    {
+      "name": "tree_path",
+      "path": "D:/Prog/blood2_recon_wt_audit/build/agent/tmp/s-oe7q2nnu"
+    },
+    {
+      "name": "tree_key",
+      "seconds": 0.747
+    },
+    {
+      "name": "full_build_warm_objects",
+      "seconds": 6.243,
+      "rc": 0,
+      "cache": {
+        "hits": 266,
+        "misses": 0
+      },
+      "build_seconds": 6.2
+    },
+    {
+      "name": "tree_key_metadata_note",
+      "seconds": 0.129
+    },
+    {
+      "name": "full_build_false_miss_metadata_note",
+      "seconds": 40.178,
+      "rc": 0,
+      "cache": {
+        "hits": 0,
+        "misses": 266
+      },
+      "build_seconds": 40.1,
+      "key_changed": true,
+      "status_equal": true
+    },
+    {
+      "name": "all_eight_neutral_verify_only_gate",
+      "seconds": 129.091,
+      "rc": 0
+    }
+  ],
+  "context_timings": [
+    {
+      "call": [
+        "scripts/agent/context.py",
+        "PopSmallest",
+        "--body",
+        "--diff",
+        "--seed",
+        "--history"
+      ],
+      "seconds": 4.676,
+      "rc": 0,
+      "output_bytes": 16913
+    },
+    {
+      "call": [
+        "scripts/agent/context.py",
+        "ReadObjectFL",
+        "--body",
+        "--diff",
+        "--history",
+        "--asm"
+      ],
+      "seconds": 0.24,
+      "rc": 1,
+      "output_bytes": 0
+    },
+    {
+      "call": [
+        "scripts/agent/context.py",
+        "TCPDriver::SetSessionName",
+        "--body",
+        "--diff",
+        "--history",
+        "--asm"
+      ],
+      "seconds": 4.759,
+      "rc": 0,
+      "output_bytes": 16698
+    },
+    {
+      "call": [
+        "scripts/agent/context.py",
+        "si_GetClientRefInfoFlags",
+        "--body",
+        "--diff",
+        "--history",
+        "--asm"
+      ],
+      "seconds": 4.884,
+      "rc": 0,
+      "output_bytes": 16447
+    }
+  ],
+  "controlled_timings": [
+    {
+      "case": "flags_function",
+      "function": "si_GetClientRefInfoFlags",
+      "files": [
+        "flags_dword_view.cpp",
+        "flags_steps.cpp"
+      ],
+      "seconds": 8.593,
+      "rc": 0
+    },
+    {
+      "case": "hnode_function",
+      "function": "HNode::Load",
+      "files": [
+        "load_scoped_child.cpp"
+      ],
+      "seconds": 4.497,
+      "rc": 0
+    },
+    {
+      "case": "pop_function",
+      "function": "PopSmallest",
+      "files": [
+        "pop_scoped_index.cpp"
+      ],
+      "seconds": 4.787,
+      "rc": 0
+    },
+    {
+      "case": "huffman_tu",
+      "function": "PopSmallest",
+      "files": [
+        "Huffman_scoped_pair.cpp"
+      ],
+      "seconds": 4.573,
+      "rc": 0
+    },
+    {
+      "case": "lmessage_function",
+      "function": "LMessageImpl::ReadObjectFL",
+      "files": [
+        "object_inline_reset.cpp"
+      ],
+      "seconds": 5.857,
+      "rc": 0
+    },
+    {
+      "case": "lmessage_tu",
+      "function": "LMessageImpl::ReadObjectFL",
+      "files": [
+        "lmessage_inline_reset.cpp"
+      ],
+      "seconds": 4.804,
+      "rc": 0
+    }
+  ],
+  "controlled_results": [
+    {
+      "variant": "load_scoped_child",
+      "function": "?Load@HNode@@QAEHPAVHuffman@@PAVDStream@@AAK@Z",
+      "candidate_kind": "body",
+      "candidate_sha256": "91360543e2e021fde4a6548fe4f37dd2a751654805b621a748270480cecfdd34",
+      "scratch": "D:/Prog/blood2_recon_wt_audit/build/agent/tmp/s-02cg4ajh",
+      "environment": "6edc0a2b1f316c7b942106f43766bc86903f565f170a518bbdbcb3047ecaddfd",
+      "build": {
+        "rc": 0,
+        "seconds": 3.2,
+        "cache": {
+          "hits": 150,
+          "misses": 2
+        }
+      },
+      "new_effective_output": true,
+      "productive_round": true,
+      "modules": {
+        "Server.dll": {
+          "status": "UNPROVEN",
+          "baseline_status": "UNPROVEN",
+          "candidate_size": 133,
+          "original_size": 135,
+          "differing_bytes": 32,
+          "first_difference": 37,
+          "effective_output_id": "3b403a171918b747b99cbfe80296cc2a0586af3bf82097df271f1a756e10a1fe",
+          "tu_strict": "22 -> 21",
+          "peer_losses": [
+            "Huffman.obj!?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z"
+          ],
+          "peer_gains": []
+        },
+        "Client.exe": {
+          "status": "UNPROVEN",
+          "baseline_status": "UNPROVEN",
+          "candidate_size": 176,
+          "original_size": 178,
+          "differing_bytes": 141,
+          "first_difference": 6,
+          "effective_output_id": "12c54724107e76a3cea38a4390f9ce72cefaaf83fc8506768aae9cc2acb98f6a",
+          "tu_strict": "16 -> 15",
+          "peer_losses": [
+            "Huffman.obj!?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z"
+          ],
+          "peer_gains": []
+        }
+      },
+      "whole_image": {
+        "Server.dll": {
+          "strict_rows": 1403,
+          "strict_bytes": 152580
+        },
+        "Client.exe": {
+          "strict_rows": 1711,
+          "strict_bytes": 247434
+        }
+      }
+    },
+    {
+      "variant": "object_inline_reset",
+      "function": "?ReadObjectFL@LMessageImpl@@UAEKAAPAVDObject@@@Z",
+      "candidate_kind": "body",
+      "candidate_sha256": "61a245556086927983f290eeb6021984dcfb7485790797c11b41ca979ff3b094",
+      "scratch": "D:/Prog/blood2_recon_wt_audit/build/agent/tmp/s-5osfreao",
+      "environment": "f13a2b8901920032f2d720bb1fc264935674dfa7ec1684376805dd7f2722ed78",
+      "build": {
+        "rc": 0,
+        "seconds": 4.5,
+        "cache": {
+          "hits": 150,
+          "misses": 2
+        }
+      },
+      "new_effective_output": true,
+      "productive_round": true,
+      "modules": {
+        "Server.dll": {
+          "status": "UNPROVEN",
+          "baseline_status": "EXACT_MATCH",
+          "candidate_size": 52,
+          "original_size": 36,
+          "differing_bytes": 47,
+          "first_difference": 3,
+          "effective_output_id": "e4e13b61f31801dc66e97f8bfc486d4dacb8f39b8fcf4020666ae153798efff2",
+          "tu_strict": "44 -> 43",
+          "peer_losses": [],
+          "peer_gains": []
+        },
+        "Client.exe": {
+          "status": "UNPROVEN",
+          "baseline_status": "UNPROVEN",
+          "candidate_size": 64,
+          "original_size": 61,
+          "differing_bytes": 4,
+          "first_difference": 30,
+          "effective_output_id": "4cacdaa0e5ee30f3f511dad09d6dda37ed32b9924965b51fd2602a5ad1438970",
+          "tu_strict": "29 -> 29",
+          "peer_losses": [],
+          "peer_gains": []
+        }
+      },
+      "whole_image": {
+        "Server.dll": {
+          "strict_rows": 1403,
+          "strict_bytes": 152772
+        },
+        "Client.exe": {
+          "strict_rows": 1712,
+          "strict_bytes": 247754
+        }
+      }
+    },
+    {
+      "variant": "lmessage_inline_reset",
+      "function": "?ReadObjectFL@LMessageImpl@@UAEKAAPAVDObject@@@Z",
+      "candidate_kind": "source",
+      "candidate_sha256": "5c0ce4cefb59b0667b007c47f9fd317393156c9e477d9eaec42f909d7a3e53ac",
+      "scratch": "D:/Prog/blood2_recon_wt_audit/build/agent/tmp/s-ez01xmg0",
+      "environment": "f13a2b8901920032f2d720bb1fc264935674dfa7ec1684376805dd7f2722ed78",
+      "build": {
+        "rc": 0,
+        "seconds": 3.3,
+        "cache": {
+          "hits": 150,
+          "misses": 2
+        }
+      },
+      "new_effective_output": false,
+      "productive_round": false,
+      "modules": {
+        "Server.dll": {
+          "status": "UNPROVEN",
+          "baseline_status": "EXACT_MATCH",
+          "candidate_size": 52,
+          "original_size": 36,
+          "differing_bytes": 47,
+          "first_difference": 3,
+          "effective_output_id": "e4e13b61f31801dc66e97f8bfc486d4dacb8f39b8fcf4020666ae153798efff2",
+          "tu_strict": "44 -> 29",
+          "peer_losses": [
+            "lmessage.obj!?CheckAutoReset@@YAXPAVLMessageImpl@@@Z",
+            "lmessage.obj!?ReadByteFL@LMessageImpl@@UAEKAAE@Z",
+            "lmessage.obj!?ReadCompPosFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z",
+            "lmessage.obj!?ReadCompRotationFL@LMessageImpl@@UAEKAAUDRotation_t@@@Z",
+            "lmessage.obj!?ReadCompVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z",
+            "lmessage.obj!?ReadDWordFL@LMessageImpl@@UAEKAAK@Z",
+            "lmessage.obj!?ReadFloatFL@LMessageImpl@@UAEKAAM@Z",
+            "lmessage.obj!?ReadHStringFL@LMessageImpl@@UAEKAAPAUHSTRING_t@@@Z",
+            "lmessage.obj!?ReadMessageFL@LMessageImpl@@UAEKAAPAVLMessage@@@Z",
+            "lmessage.obj!?ReadRawFL@LMessageImpl@@UAEKPAXK@Z",
+            "lmessage.obj!?ReadRotationFL@LMessageImpl@@UAEKAAUDRotation_t@@@Z",
+            "lmessage.obj!?ReadStringFL@LMessageImpl@@UAEKPADK@Z",
+            "lmessage.obj!?ReadVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z",
+            "lmessage.obj!?ReadWordFL@LMessageImpl@@UAEKAAG@Z"
+          ],
+          "peer_gains": []
+        },
+        "Client.exe": {
+          "status": "UNPROVEN",
+          "baseline_status": "UNPROVEN",
+          "candidate_size": 64,
+          "original_size": 61,
+          "differing_bytes": 4,
+          "first_difference": 30,
+          "effective_output_id": "4cacdaa0e5ee30f3f511dad09d6dda37ed32b9924965b51fd2602a5ad1438970",
+          "tu_strict": "29 -> 27",
+          "peer_losses": [
+            "lmessage.obj!?ReadType@CPacket@@QAEEE@Z",
+            "lmessage.obj!?WriteDWord@LMessageImpl@@UAEKK@Z"
+          ],
+          "peer_gains": []
+        }
+      },
+      "whole_image": {
+        "Server.dll": {
+          "strict_rows": 1389,
+          "strict_bytes": 151920
+        },
+        "Client.exe": {
+          "strict_rows": 1710,
+          "strict_bytes": 247290
+        }
+      }
+    },
+    {
+      "variant": "pop_scoped_index",
+      "function": "?PopSmallest@@YAPAVHBNode@@AAV?$CMoArray@PAVHBNode@@VDefaultCache@@@@@Z",
+      "candidate_kind": "body",
+      "candidate_sha256": "884915096a4165f87fdc279894e9665411a71502fe37a7d51f549c917c66f730",
+      "scratch": "D:/Prog/blood2_recon_wt_audit/build/agent/tmp/s-n7wce_jl",
+      "environment": "539af1c515b62dc9ea8b54a736c42e8b2dc39317577b8bd140dc0ef26f6fe546",
+      "build": {
+        "rc": 0,
+        "seconds": 3.3,
+        "cache": {
+          "hits": 150,
+          "misses": 2
+        }
+      },
+      "new_effective_output": true,
+      "productive_round": true,
+      "modules": {
+        "Server.dll": {
+          "status": "UNPROVEN",
+          "baseline_status": "EXACT_MATCH",
+          "candidate_size": 78,
+          "original_size": 78,
+          "differing_bytes": 1,
+          "first_difference": 38,
+          "effective_output_id": "af470120bc40d3992e4779d627fc21a1597c0ae57ad1c1d96615e4a8d29b9cc3",
+          "tu_strict": "22 -> 21",
+          "peer_losses": [],
+          "peer_gains": []
+        },
+        "Client.exe": {
+          "status": "EXACT_MATCH",
+          "baseline_status": "UNPROVEN",
+          "candidate_size": 272,
+          "original_size": 269,
+          "differing_bytes": 0,
+          "first_difference": null,
+          "effective_output_id": "99060a5c40183e87a42829a8137d8e5dd12a120a42654f1202f2980f7bacfc54",
+          "tu_strict": "16 -> 17",
+          "peer_losses": [],
+          "peer_gains": []
+        }
+      },
+      "whole_image": {
+        "Server.dll": {
+          "strict_rows": 1403,
+          "strict_bytes": 152730
+        },
+        "Client.exe": {
+          "strict_rows": 1713,
+          "strict_bytes": 248026
+        }
+      }
+    },
+    {
+      "variant": "Huffman_scoped_pair",
+      "function": "?PopSmallest@@YAPAVHBNode@@AAV?$CMoArray@PAVHBNode@@VDefaultCache@@@@@Z",
+      "candidate_kind": "source",
+      "candidate_sha256": "9bbd3c8333f3f648922b4480d639f4877eb5fe4d57afdf4e61496913bd70f04f",
+      "scratch": "D:/Prog/blood2_recon_wt_audit/build/agent/tmp/s-t0ev9uis",
+      "environment": "539af1c515b62dc9ea8b54a736c42e8b2dc39317577b8bd140dc0ef26f6fe546",
+      "build": {
+        "rc": 0,
+        "seconds": 3.2,
+        "cache": {
+          "hits": 150,
+          "misses": 2
+        }
+      },
+      "new_effective_output": false,
+      "productive_round": true,
+      "modules": {
+        "Server.dll": {
+          "status": "UNPROVEN",
+          "baseline_status": "EXACT_MATCH",
+          "candidate_size": 78,
+          "original_size": 78,
+          "differing_bytes": 1,
+          "first_difference": 38,
+          "effective_output_id": "af470120bc40d3992e4779d627fc21a1597c0ae57ad1c1d96615e4a8d29b9cc3",
+          "tu_strict": "22 -> 20",
+          "peer_losses": [
+            "Huffman.obj!?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z"
+          ],
+          "peer_gains": []
+        },
+        "Client.exe": {
+          "status": "EXACT_MATCH",
+          "baseline_status": "UNPROVEN",
+          "candidate_size": 272,
+          "original_size": 269,
+          "differing_bytes": 0,
+          "first_difference": null,
+          "effective_output_id": "99060a5c40183e87a42829a8137d8e5dd12a120a42654f1202f2980f7bacfc54",
+          "tu_strict": "16 -> 16",
+          "peer_losses": [
+            "Huffman.obj!?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z"
+          ],
+          "peer_gains": []
+        }
+      },
+      "whole_image": {
+        "Server.dll": {
+          "strict_rows": 1402,
+          "strict_bytes": 152502
+        },
+        "Client.exe": {
+          "strict_rows": 1712,
+          "strict_bytes": 247706
+        }
+      }
+    },
+    {
+      "variant": "flags_dword_view",
+      "function": "?si_GetClientRefInfoFlags@@YAKPAUHCLIENTREF_t@@@Z",
+      "candidate_kind": "body",
+      "candidate_sha256": "9b94d976f52e903144cf6a7e99ea1b955f35934cbe27576401007ff8a064cb47",
+      "scratch": "D:/Prog/blood2_recon_wt_audit/build/agent/tmp/s-siuwrqcv",
+      "environment": "d965e1bba01021785182e01695b7d5a22df4c61e44c480f9501f8dcaf9569f40",
+      "build": {
+        "rc": 0,
+        "seconds": 3.5,
+        "cache": {
+          "hits": 150,
+          "misses": 2
+        }
+      },
+      "new_effective_output": false,
+      "productive_round": false,
+      "modules": {
+        "Server.dll": {
+          "status": "UNPROVEN",
+          "baseline_status": "UNPROVEN",
+          "candidate_size": 18,
+          "original_size": 19,
+          "differing_bytes": 10,
+          "first_difference": 9,
+          "effective_output_id": "9bc075674405e76134a1cf5394e24a3500544c58eafa8c8edacc513d82ddbe46",
+          "tu_strict": "217 -> 217",
+          "peer_losses": [],
+          "peer_gains": []
+        },
+        "Client.exe": {
+          "status": "UNPROVEN",
+          "baseline_status": "UNPROVEN",
+          "candidate_size": 32,
+          "original_size": 23,
+          "differing_bytes": 11,
+          "first_difference": 12,
+          "effective_output_id": "83d7489a89a83361617624b22cc84f67606ce2243ba337467aac4cb3ba59a643",
+          "tu_strict": "198 -> 198",
+          "peer_losses": [],
+          "peer_gains": []
+        }
+      },
+      "whole_image": {
+        "Server.dll": {
+          "strict_rows": 1404,
+          "strict_bytes": 152808
+        },
+        "Client.exe": {
+          "strict_rows": 1712,
+          "strict_bytes": 247754
+        }
+      }
+    },
+    {
+      "variant": "flags_steps",
+      "function": "?si_GetClientRefInfoFlags@@YAKPAUHCLIENTREF_t@@@Z",
+      "candidate_kind": "body",
+      "candidate_sha256": "fd01e548e9df0d358126ae6a946137f5efb3b6b9491484db9babf92e35a001d6",
+      "scratch": "D:/Prog/blood2_recon_wt_audit/build/agent/tmp/s-riz77xqo",
+      "environment": "d965e1bba01021785182e01695b7d5a22df4c61e44c480f9501f8dcaf9569f40",
+      "build": {
+        "rc": 0,
+        "seconds": 3.3,
+        "cache": {
+          "hits": 150,
+          "misses": 2
+        }
+      },
+      "new_effective_output": false,
+      "productive_round": false,
+      "modules": {
+        "Server.dll": {
+          "status": "UNPROVEN",
+          "baseline_status": "UNPROVEN",
+          "candidate_size": 18,
+          "original_size": 19,
+          "differing_bytes": 10,
+          "first_difference": 9,
+          "effective_output_id": "9bc075674405e76134a1cf5394e24a3500544c58eafa8c8edacc513d82ddbe46",
+          "tu_strict": "217 -> 217",
+          "peer_losses": [],
+          "peer_gains": []
+        },
+        "Client.exe": {
+          "status": "UNPROVEN",
+          "baseline_status": "UNPROVEN",
+          "candidate_size": 32,
+          "original_size": 23,
+          "differing_bytes": 11,
+          "first_difference": 12,
+          "effective_output_id": "83d7489a89a83361617624b22cc84f67606ce2243ba337467aac4cb3ba59a643",
+          "tu_strict": "198 -> 198",
+          "peer_losses": [],
+          "peer_gains": []
+        }
+      },
+      "whole_image": {
+        "Server.dll": {
+          "strict_rows": 1404,
+          "strict_bytes": 152808
+        },
+        "Client.exe": {
+          "strict_rows": 1712,
+          "strict_bytes": 247754
+        }
+      }
+    }
+  ],
+  "hypotheses": [
+    {
+      "family": "local measured dword/byte-mask view",
+      "prediction": "Match the two measured load idioms without shared layout changes.",
+      "conclusion": "No strict gain; Client 12 to 11 differing bytes, Server unchanged. Two forms emit one known output."
+    },
+    {
+      "family": "Huffman ordinary local scope lifetime, separate and composed",
+      "prediction": "Improve lowering through ordinary lifetimes and reveal shared context.",
+      "conclusion": "Client PopSmallest becomes exploratory EXACT_MATCH but Server loses exactness; Load scope leaves its target residue and loses Save in both images. Composition is unsafe."
+    },
+    {
+      "family": "Shared reset algorithm expansion, one callsite and entire TU",
+      "prediction": "Alter the shared reader load/subtract scheduling.",
+      "conclusion": "Client reset four-byte residue unchanged; Server target and many TU peers regress."
+    }
+  ],
+  "lmessage_cluster": [
+    {
+      "symbol": "?ReadByteFL@LMessageImpl@@UAEKAAE@Z",
+      "rva": "0x33940",
+      "differing_bytes": 4,
+      "first_difference": 137,
+      "flags": {
+        "class": "NEAR_LOCAL_DELTA",
+        "flags": [
+          "layout_or_constant_delta(2)",
+          "duplication"
+        ]
+      },
+      "oracle_near": [
+        {
+          "offset": 127,
+          "text": "mov byte ptr [eax], cl"
+        },
+        {
+          "offset": 129,
+          "text": "mov eax, dword ptr [edi + 8]"
+        },
+        {
+          "offset": 132,
+          "text": "xor ecx, ecx"
+        },
+        {
+          "offset": 134,
+          "text": "mov dx, word ptr [eax + 0x38]"
+        },
+        {
+          "offset": 138,
+          "text": "mov cx, word ptr [eax + 0x34]"
+        },
+        {
+          "offset": 142,
+          "text": "sub ecx, edx"
+        },
+        {
+          "offset": 144,
+          "text": "test ecx, ecx"
+        },
+        {
+          "offset": 146,
+          "text": "jg 0x4339e0"
+        },
+        {
+          "offset": 148,
+          "text": "test byte ptr [eax + 0x40], 1"
+        }
+      ],
+      "object_near": [
+        {
+          "offset": 127,
+          "text": "mov byte ptr [eax], cl"
+        },
+        {
+          "offset": 129,
+          "text": "mov eax, dword ptr [edi + 8]"
+        },
+        {
+          "offset": 132,
+          "text": "xor ecx, ecx"
+        },
+        {
+          "offset": 134,
+          "text": "mov dx, word ptr [eax + 0x34]"
+        },
+        {
+          "offset": 138,
+          "text": "mov cx, word ptr [eax + 0x38]"
+        },
+        {
+          "offset": 142,
+          "text": "sub edx, ecx"
+        },
+        {
+          "offset": 144,
+          "text": "test edx, edx"
+        },
+        {
+          "offset": 146,
+          "text": "jg 0xa0"
+        },
+        {
+          "offset": 148,
+          "text": "test byte ptr [eax + 0x40], 1"
+        }
+      ]
+    },
+    {
+      "symbol": "?ReadWordFL@LMessageImpl@@UAEKAAG@Z",
+      "rva": "0x339f0",
+      "differing_bytes": 4,
+      "first_difference": 143,
+      "flags": {
+        "class": "NEAR_LOCAL_DELTA",
+        "flags": [
+          "layout_or_constant_delta(2)",
+          "duplication"
+        ]
+      },
+      "oracle_near": [
+        {
+          "offset": 132,
+          "text": "mov word ptr [eax], cx"
+        },
+        {
+          "offset": 135,
+          "text": "mov eax, dword ptr [edi + 8]"
+        },
+        {
+          "offset": 138,
+          "text": "xor ecx, ecx"
+        },
+        {
+          "offset": 140,
+          "text": "mov dx, word ptr [eax + 0x38]"
+        },
+        {
+          "offset": 144,
+          "text": "mov cx, word ptr [eax + 0x34]"
+        },
+        {
+          "offset": 148,
+          "text": "sub ecx, edx"
+        },
+        {
+          "offset": 150,
+          "text": "test ecx, ecx"
+        },
+        {
+          "offset": 152,
+          "text": "jg 0x433a96"
+        },
+        {
+          "offset": 154,
+          "text": "test byte ptr [eax + 0x40], 1"
+        }
+      ],
+      "object_near": [
+        {
+          "offset": 132,
+          "text": "mov word ptr [eax], cx"
+        },
+        {
+          "offset": 135,
+          "text": "mov eax, dword ptr [edi + 8]"
+        },
+        {
+          "offset": 138,
+          "text": "xor ecx, ecx"
+        },
+        {
+          "offset": 140,
+          "text": "mov dx, word ptr [eax + 0x34]"
+        },
+        {
+          "offset": 144,
+          "text": "mov cx, word ptr [eax + 0x38]"
+        },
+        {
+          "offset": 148,
+          "text": "sub edx, ecx"
+        },
+        {
+          "offset": 150,
+          "text": "test edx, edx"
+        },
+        {
+          "offset": 152,
+          "text": "jg 0xa6"
+        },
+        {
+          "offset": 154,
+          "text": "test byte ptr [eax + 0x40], 1"
+        }
+      ]
+    },
+    {
+      "symbol": "?ReadObjectFL@LMessageImpl@@UAEKAAPAVDObject@@@Z",
+      "rva": "0x33dd0",
+      "differing_bytes": 4,
+      "first_difference": 30,
+      "flags": {
+        "class": "NEAR_CODEGEN_ONLY",
+        "flags": [
+          "layout_or_constant_delta(2)",
+          "scheduling",
+          "duplication"
+        ]
+      },
+      "oracle_near": [
+        {
+          "offset": 20,
+          "text": "mov esi, dword ptr [esi + 8]"
+        },
+        {
+          "offset": 23,
+          "text": "xor ecx, ecx"
+        },
+        {
+          "offset": 25,
+          "text": "xor edx, edx"
+        },
+        {
+          "offset": 27,
+          "text": "mov cx, word ptr [esi + 0x38]"
+        },
+        {
+          "offset": 31,
+          "text": "mov dx, word ptr [esi + 0x34]"
+        },
+        {
+          "offset": 35,
+          "text": "sub edx, ecx"
+        },
+        {
+          "offset": 37,
+          "text": "test edx, edx"
+        },
+        {
+          "offset": 39,
+          "text": "jg 0x433e09"
+        },
+        {
+          "offset": 41,
+          "text": "mov dl, byte ptr [esi + 0x40]"
+        }
+      ],
+      "object_near": [
+        {
+          "offset": 20,
+          "text": "mov esi, dword ptr [esi + 8]"
+        },
+        {
+          "offset": 23,
+          "text": "xor ecx, ecx"
+        },
+        {
+          "offset": 25,
+          "text": "xor edx, edx"
+        },
+        {
+          "offset": 27,
+          "text": "mov cx, word ptr [esi + 0x34]"
+        },
+        {
+          "offset": 31,
+          "text": "mov dx, word ptr [esi + 0x38]"
+        },
+        {
+          "offset": 35,
+          "text": "sub ecx, edx"
+        },
+        {
+          "offset": 37,
+          "text": "test ecx, ecx"
+        },
+        {
+          "offset": 39,
+          "text": "jg 0x39"
+        },
+        {
+          "offset": 41,
+          "text": "mov dl, byte ptr [esi + 0x40]"
+        }
+      ]
+    },
+    {
+      "symbol": "?ReadVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z",
+      "rva": "0x33e10",
+      "differing_bytes": 4,
+      "first_difference": 372,
+      "flags": {
+        "class": "NEAR_LOCAL_DELTA",
+        "flags": [
+          "layout_or_constant_delta(2)",
+          "duplication"
+        ]
+      },
+      "oracle_near": [
+        {
+          "offset": 362,
+          "text": "mov edi, dword ptr [edi + 8]"
+        },
+        {
+          "offset": 365,
+          "text": "xor eax, eax"
+        },
+        {
+          "offset": 367,
+          "text": "xor ecx, ecx"
+        },
+        {
+          "offset": 369,
+          "text": "mov ax, word ptr [edi + 0x38]"
+        },
+        {
+          "offset": 373,
+          "text": "mov cx, word ptr [edi + 0x34]"
+        },
+        {
+          "offset": 377,
+          "text": "sub ecx, eax"
+        },
+        {
+          "offset": 379,
+          "text": "test ecx, ecx"
+        },
+        {
+          "offset": 381,
+          "text": "jg 0x433f9f"
+        },
+        {
+          "offset": 383,
+          "text": "mov cl, byte ptr [edi + 0x40]"
+        }
+      ],
+      "object_near": [
+        {
+          "offset": 362,
+          "text": "mov edi, dword ptr [edi + 8]"
+        },
+        {
+          "offset": 365,
+          "text": "xor eax, eax"
+        },
+        {
+          "offset": 367,
+          "text": "xor ecx, ecx"
+        },
+        {
+          "offset": 369,
+          "text": "mov ax, word ptr [edi + 0x34]"
+        },
+        {
+          "offset": 373,
+          "text": "mov cx, word ptr [edi + 0x38]"
+        },
+        {
+          "offset": 377,
+          "text": "sub eax, ecx"
+        },
+        {
+          "offset": 379,
+          "text": "test eax, eax"
+        },
+        {
+          "offset": 381,
+          "text": "jg 0x18f"
+        },
+        {
+          "offset": 383,
+          "text": "mov cl, byte ptr [edi + 0x40]"
+        }
+      ]
+    },
+    {
+      "symbol": "?ReadCompVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z",
+      "rva": "0x33fb0",
+      "differing_bytes": 4,
+      "first_difference": 30,
+      "flags": {
+        "class": "NEAR_CODEGEN_ONLY",
+        "flags": [
+          "layout_or_constant_delta(2)",
+          "scheduling",
+          "duplication",
+          "callee_mismatch(1)"
+        ]
+      },
+      "oracle_near": [
+        {
+          "offset": 20,
+          "text": "xor edx, edx"
+        },
+        {
+          "offset": 22,
+          "text": "xor ecx, ecx"
+        },
+        {
+          "offset": 24,
+          "text": "add esp, 8"
+        },
+        {
+          "offset": 27,
+          "text": "mov dx, word ptr [eax + 0x38]"
+        },
+        {
+          "offset": 31,
+          "text": "mov cx, word ptr [eax + 0x34]"
+        },
+        {
+          "offset": 35,
+          "text": "sub ecx, edx"
+        },
+        {
+          "offset": 37,
+          "text": "test ecx, ecx"
+        },
+        {
+          "offset": 39,
+          "text": "jg 0x433fe9"
+        },
+        {
+          "offset": 41,
+          "text": "mov dl, byte ptr [eax + 0x40]"
+        }
+      ],
+      "object_near": [
+        {
+          "offset": 20,
+          "text": "xor edx, edx"
+        },
+        {
+          "offset": 22,
+          "text": "xor ecx, ecx"
+        },
+        {
+          "offset": 24,
+          "text": "add esp, 8"
+        },
+        {
+          "offset": 27,
+          "text": "mov dx, word ptr [eax + 0x34]"
+        },
+        {
+          "offset": 31,
+          "text": "mov cx, word ptr [eax + 0x38]"
+        },
+        {
+          "offset": 35,
+          "text": "sub edx, ecx"
+        },
+        {
+          "offset": 37,
+          "text": "test edx, edx"
+        },
+        {
+          "offset": 39,
+          "text": "jg 0x39"
+        },
+        {
+          "offset": 41,
+          "text": "mov dl, byte ptr [eax + 0x40]"
+        }
+      ]
+    },
+    {
+      "symbol": "?ReadCompPosFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z",
+      "rva": "0x33ff0",
+      "differing_bytes": 4,
+      "first_difference": 49,
+      "flags": {
+        "class": "NEAR_CODEGEN_ONLY",
+        "flags": [
+          "layout_or_constant_delta(2)",
+          "scheduling",
+          "duplication"
+        ]
+      },
+      "oracle_near": [
+        {
+          "offset": 39,
+          "text": "xor ecx, ecx"
+        },
+        {
+          "offset": 41,
+          "text": "xor edx, edx"
+        },
+        {
+          "offset": 43,
+          "text": "add esp, 0xc"
+        },
+        {
+          "offset": 46,
+          "text": "mov cx, word ptr [eax + 0x38]"
+        },
+        {
+          "offset": 50,
+          "text": "mov dx, word ptr [eax + 0x34]"
+        },
+        {
+          "offset": 54,
+          "text": "sub edx, ecx"
+        },
+        {
+          "offset": 56,
+          "text": "test edx, edx"
+        },
+        {
+          "offset": 58,
+          "text": "jg 0x43403c"
+        },
+        {
+          "offset": 60,
+          "text": "mov dl, byte ptr [eax + 0x40]"
+        }
+      ],
+      "object_near": [
+        {
+          "offset": 39,
+          "text": "xor ecx, ecx"
+        },
+        {
+          "offset": 41,
+          "text": "xor edx, edx"
+        },
+        {
+          "offset": 43,
+          "text": "add esp, 0xc"
+        },
+        {
+          "offset": 46,
+          "text": "mov cx, word ptr [eax + 0x34]"
+        },
+        {
+          "offset": 50,
+          "text": "mov dx, word ptr [eax + 0x38]"
+        },
+        {
+          "offset": 54,
+          "text": "sub ecx, edx"
+        },
+        {
+          "offset": 56,
+          "text": "test ecx, ecx"
+        },
+        {
+          "offset": 58,
+          "text": "jg 0x4c"
+        },
+        {
+          "offset": 60,
+          "text": "mov dl, byte ptr [eax + 0x40]"
+        }
+      ]
+    },
+    {
+      "symbol": "?ReadMessageFL@LMessageImpl@@UAEKAAPAVLMessage@@@Z",
+      "rva": "0x342a0",
+      "differing_bytes": 322,
+      "first_difference": 0,
+      "flags": {
+        "class": "NEAR_LOCAL_DELTA",
+        "flags": [
+          "layout_or_constant_delta(4)",
+          "duplication",
+          "callee_mismatch(1)",
+          "containment"
+        ]
+      },
+      "oracle_near": [
+        {
+          "offset": 0,
+          "text": "push ecx"
+        },
+        {
+          "offset": 1,
+          "text": "push ebx"
+        },
+        {
+          "offset": 2,
+          "text": "push esi"
+        },
+        {
+          "offset": 3,
+          "text": "lea eax, [esp + 8]"
+        },
+        {
+          "offset": 7,
+          "text": "push edi"
+        },
+        {
+          "offset": 8,
+          "text": "mov edi, ecx"
+        },
+        {
+          "offset": 10,
+          "text": "push eax"
+        },
+        {
+          "offset": 11,
+          "text": "call 0x442700"
+        }
+      ],
+      "object_near": [
+        {
+          "offset": 0,
+          "text": "sub esp, 8"
+        },
+        {
+          "offset": 3,
+          "text": "lea eax, [esp + 4]"
+        },
+        {
+          "offset": 7,
+          "text": "push ebx"
+        },
+        {
+          "offset": 8,
+          "text": "push ebp"
+        },
+        {
+          "offset": 9,
+          "text": "push esi"
+        },
+        {
+          "offset": 10,
+          "text": "push edi"
+        },
+        {
+          "offset": 11,
+          "text": "mov ebp, ecx"
+        }
+      ]
+    },
+    {
+      "symbol": "?WriteWord@LMessageImpl@@UAEKG@Z",
+      "rva": "0x344d0",
+      "differing_bytes": 4,
+      "first_difference": 106,
+      "flags": {
+        "class": "NEAR_CODEGEN_ONLY",
+        "flags": [
+          "callee_mismatch(2)"
+        ]
+      },
+      "oracle_near": [
+        {
+          "offset": 96,
+          "text": "jbe 0x434542"
+        },
+        {
+          "offset": 98,
+          "text": "mov edx, dword ptr [esi + 0x50]"
+        },
+        {
+          "offset": 101,
+          "text": "inc eax"
+        },
+        {
+          "offset": 102,
+          "text": "cmp eax, edi"
+        },
+        {
+          "offset": 104,
+          "text": "mov cl, byte ptr [edx + eax - 1]"
+        },
+        {
+          "offset": 108,
+          "text": "mov byte ptr [eax + ebp - 1], cl"
+        },
+        {
+          "offset": 112,
+          "text": "jb 0x434532"
+        },
+        {
+          "offset": 114,
+          "text": "mov ecx, dword ptr [esi + 0x54]"
+        },
+        {
+          "offset": 117,
+          "text": "mov eax, edi"
+        }
+      ],
+      "object_near": [
+        {
+          "offset": 96,
+          "text": "jbe 0x72"
+        },
+        {
+          "offset": 98,
+          "text": "mov edx, dword ptr [esi + 0x50]"
+        },
+        {
+          "offset": 101,
+          "text": "inc eax"
+        },
+        {
+          "offset": 102,
+          "text": "cmp eax, edi"
+        },
+        {
+          "offset": 104,
+          "text": "mov cl, byte ptr [eax + edx - 1]"
+        },
+        {
+          "offset": 108,
+          "text": "mov byte ptr [ebp + eax - 1], cl"
+        },
+        {
+          "offset": 112,
+          "text": "jb 0x62"
+        },
+        {
+          "offset": 114,
+          "text": "mov ecx, dword ptr [esi + 0x54]"
+        },
+        {
+          "offset": 117,
+          "text": "mov eax, edi"
+        }
+      ]
+    },
+    {
+      "symbol": "?WriteFloat@LMessageImpl@@UAEKM@Z",
+      "rva": "0x34780",
+      "differing_bytes": 4,
+      "first_difference": 106,
+      "flags": {
+        "class": "NEAR_CODEGEN_ONLY",
+        "flags": [
+          "callee_mismatch(2)"
+        ]
+      },
+      "oracle_near": [
+        {
+          "offset": 96,
+          "text": "jbe 0x4347f2"
+        },
+        {
+          "offset": 98,
+          "text": "mov edx, dword ptr [esi + 0x50]"
+        },
+        {
+          "offset": 101,
+          "text": "inc eax"
+        },
+        {
+          "offset": 102,
+          "text": "cmp eax, edi"
+        },
+        {
+          "offset": 104,
+          "text": "mov cl, byte ptr [eax + edx - 1]"
+        },
+        {
+          "offset": 108,
+          "text": "mov byte ptr [ebp + eax - 1], cl"
+        },
+        {
+          "offset": 112,
+          "text": "jb 0x4347e2"
+        },
+        {
+          "offset": 114,
+          "text": "mov ecx, dword ptr [esi + 0x54]"
+        },
+        {
+          "offset": 117,
+          "text": "mov eax, edi"
+        }
+      ],
+      "object_near": [
+        {
+          "offset": 96,
+          "text": "jbe 0x72"
+        },
+        {
+          "offset": 98,
+          "text": "mov edx, dword ptr [esi + 0x50]"
+        },
+        {
+          "offset": 101,
+          "text": "inc eax"
+        },
+        {
+          "offset": 102,
+          "text": "cmp eax, edi"
+        },
+        {
+          "offset": 104,
+          "text": "mov cl, byte ptr [edx + eax - 1]"
+        },
+        {
+          "offset": 108,
+          "text": "mov byte ptr [eax + ebp - 1], cl"
+        },
+        {
+          "offset": 112,
+          "text": "jb 0x62"
+        },
+        {
+          "offset": 114,
+          "text": "mov ecx, dword ptr [esi + 0x54]"
+        },
+        {
+          "offset": 117,
+          "text": "mov eax, edi"
+        }
+      ]
+    }
+  ],
+  "gates": {
+    "original_neutral": {
+      "result": "passed",
+      "timing": 129.091
+    },
+    "first_pop_attempt": {
+      "call": [
+        "C:/msys64/mingw64/bin/python.exe",
+        "scripts/agent/promote.py",
+        "PopSmallest",
+        "candidates/calibration-audit/pop_scoped_index.cpp",
+        "--verify-only",
+        "--suite",
+        "engine"
+      ],
+      "seconds": 39.37,
+      "rc": 1,
+      "stderr_tail": "kip@@QAEXHHPAUSWSt \n   UNPROVEN                              ?SetupStipplePattern@CSWStippleSkip@@QAEXPAUSW \n   UNPROVEN                              ?SetupStipplePixel@CSWStippleSkip@@QAEXPAE00H@ \n   UNPROVEN                     0x234a0  ?InitStipplePatterns@CSWStippleSkip@@QAEXXZ    84 of 2624 unmasked bytes differ at expected rva\n   CONTENT_EQUIVALENT_AMBIGUOUS          ??_GCSLActiveEdgeTable@@UAEPAXI@Z              \n   UNPROVEN                              ?Term@CSLRenderer@@QAEXXZ                      \nd3d.ren vs oracle d3d.ren@sdk24.2a: 152 functions strict on the oracle; 149 strict on d3d.ren too; 0 more differ from the oracle build only by code generation (COMPILER_VARIANT_CANDIDATE, 0 B)\nsoft.ren vs oracle soft.ren@sdk24.2a: 108 functions strict on the oracle; 108 strict on soft.ren too; 0 more differ from the oracle build only by code generation (COMPILER_VARIANT_CANDIDATE, 0 B)\n   library name __getmbcp at 0x19a0 overridden by first-party ?SoundGetNumSounds@@YAKXZ\nsoftsnd.dll: bytes {'NOT_LINKED': 3813, 'NOT_LINKED_UNCONFIRMED': 82, 'EXACT_MATCH': 21462} functions {'NOT_LINKED': 40, 'NOT_LINKED_UNCONFIRMED': 5, 'EXACT_MATCH': 182}\n   vtables: 6 located and fully verified of 8\n   vtable ??_7CDirectSoundMgrEffect@@6B@           at ['0x13fe0', '0x13fe4'] mismatching [] unverified []\n   vtable ??_7CDirectSoundMgrVolumeFade@@6B@       at None mismatching [] unverified []\nima.dll: bytes {'UNPROVEN': 576, 'NOT_LINKED': 64, 'EXACT_MATCH': 7055} functions {'UNPROVEN': 3, 'NOT_LINKED': 1, 'EXACT_MATCH': 90}\n   UNPROVEN                     0x1af0   ?AddPlayList@CJukeBox@@QAEPAVCPlayList@@PAD@Z      14 of 272 unmasked bytes differ at expected rva\n   UNPROVEN                     0x1440   ?ima_GetPlayList@@YAPAXPAD@Z                       4 of 112 unmasked bytes differ at expected rva\n   UNPROVEN                     0x19c0   ?ima_OnSectionEnded@@YAXPAX@Z                      88 of 108 unmasked bytes differ at expected rva\n   vtables: 2 located and fully verified of 2\n\n"
+    },
+    "diagnostic_clean_build": {
+      "root": "D:/Prog/blood2_recon_wt_audit/build/agent/tmp/s-nd6les1q",
+      "seconds": 38.732,
+      "rc": 0,
+      "cache": {
+        "hits": 0,
+        "misses": 266
+      },
+      "strict_ledger_failures": [],
+      "problem_lines": []
+    },
+    "traced_pop_attempt": {
+      "seconds": 77.504,
+      "calls": [
+        {
+          "call": 0,
+          "root": "D:/Prog/blood2_recon_wt_audit/build/agent/tmp/s-emw7vytp",
+          "rc": 0,
+          "seconds": 36.4,
+          "strict_ledger_failures": [],
+          "errors": []
+        },
+        {
+          "call": 1,
+          "root": "D:/Prog/blood2_recon_wt_audit/build/agent/tmp/s-_rbdoo8g",
+          "rc": 0,
+          "seconds": 37.3,
+          "strict_ledger_failures": [
+            "Server.dll Huffman.obj!?PopSmallest@@YAPAVHBNode@@AAV?$CMoArray@PAVHBNode@@VDefaultCache@@@@@Z: ['EXACT_MATCH', '0xe7f9', 78] -> ['UNPROVEN', None, 78]"
+          ],
+          "errors": []
+        }
+      ],
+      "result": {
+        "refusal": "Target weakens in ['Server.dll']: {'Server.dll': {'baseline': 'EXACT_MATCH', 'candidate': 'UNPROVEN', 'problems': ['1 of 74 unmasked bytes differ at expected rva']}, 'Client.exe': {'baseline': 'UNPROVEN', 'candidate': 'EXACT_MATCH', 'problems': []}}"
+      }
+    },
+    "final_neutral_after_tool_changes": {
+      "seconds": 111.086,
+      "rc": 0,
+      "refusal": null,
+      "result": "Strict acceptance passed; --verify-only leaves canonical state unchanged.",
+      "baseline": {
+        "Server.dll": {
+          "NOT_LINKED": 84,
+          "UNPROVEN": 51,
+          "IGNORED": 36,
+          "NOT_LINKED_UNCONFIRMED": 3,
+          "CONTENT_EQUIVALENT_AMBIGUOUS": 3,
+          "EXACT_MATCH": 1404
+        },
+        "Client.exe": {
+          "NOT_LINKED": 66,
+          "UNPROVEN": 128,
+          "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+          "IGNORED": 19,
+          "NOT_LINKED_UNCONFIRMED": 6,
+          "EXACT_MATCH": 1712
+        },
+        "d3d.ren": {
+          "UNPROVEN": 26,
+          "NOT_LINKED": 14,
+          "EXACT_MATCH": 183
+        },
+        "soft.ren": {
+          "UNPROVEN": 31,
+          "NOT_LINKED": 9,
+          "NOT_LINKED_UNCONFIRMED": 2,
+          "CONTENT_EQUIVALENT_AMBIGUOUS": 1,
+          "EXACT_MATCH": 130
+        },
+        "d3d.ren@sdk24.2a": {
+          "UNPROVEN": 33,
+          "CONTENT_EQUIVALENT_AMBIGUOUS": 1,
+          "NOT_LINKED": 10,
+          "EXACT_MATCH": 158
+        },
+        "soft.ren@sdk24.2a": {
+          "UNPROVEN": 35,
+          "NOT_LINKED": 11,
+          "CONTENT_EQUIVALENT_AMBIGUOUS": 2,
+          "NOT_LINKED_UNCONFIRMED": 1,
+          "EXACT_MATCH": 112
+        },
+        "softsnd.dll": {
+          "NOT_LINKED": 40,
+          "NOT_LINKED_UNCONFIRMED": 5,
+          "EXACT_MATCH": 182
+        },
+        "ima.dll": {
+          "UNPROVEN": 3,
+          "NOT_LINKED": 1,
+          "EXACT_MATCH": 90
+        }
+      },
+      "target": {
+        "Server.dll": {
+          "baseline": "EXACT_MATCH",
+          "candidate": "EXACT_MATCH",
+          "problems": []
+        },
+        "Client.exe": {
+          "baseline": "UNPROVEN",
+          "candidate": "UNPROVEN",
+          "problems": [
+            "1 of 264 unmasked bytes differ at expected rva"
+          ]
+        }
+      }
+    }
+  },
+  "diagnostic_replay": {
+    "seconds": 9.964,
+    "source_sha256": "206478c0911a1d596aebecfe1cfb6c800035edcc9294ccdc8fe0120ca1cbd355",
+    "outcome": "compile_error",
+    "compiler_error": "Build diagnostics:\nCOMPILE FAILED recon/engine/DE/Shared/Huffman.cpp\nHuffman.cpp(298) : error C2664: 'SmallestNodeIndex' : cannot convert parameter 1 from 'class CMoArray<class HBNode *,class DefaultCache>' to 'class CMoArray<class HBNode * *,class DefaultCache> &'\nCOMPILE FAILED recon/engine/DE/Shared/Huffman.cpp\nHuffman.cpp(298) : error C2664: 'SmallestNodeIndex' : cannot convert parameter 1 from 'class CMoArray<class HBNode *,class DefaultCache>' to 'class CMoArray<class HBNode * *,class DefaultCache> &'\nBuild log tail:\nnverified [('?WriteToLoadSaveMessageObject@CSBase@@UAEKPAVLMessage@@PAVDObject@@@Z', '0x18220')]\n   vtable ??_7SSMemStream@@6B@                     at 0x80280 mismatching [] unverified [('?Write@SSMemStream@@UAEKPAXK@Z', '0x64040')]\n   vtable ??_7LTServerDE@@6B@                      at 0x7fe00 mismatching [] unverified [('?StartHMessageWrite@LTServerDE@@UAEPAVLMessage@@XZ', '0x4f2e0'), ('?WriteToLoadSaveMessageObject@CSBase@@UAEKPAVLMessage@@PAVDObject@@@Z', '0x18220')]\n   vtable ??_7ServerDE@@6B@                        at 0x7ff18 mismatching [] unverified [('?WriteToLoadSaveMessageObject@CSBase@@UAEKPAVLMessage@@PAVDObject@@@Z', '0x18220')]\n",
+    "message_only_unit_checks": 3
+  },
+  "tool_changes": {
+    "files": [
+      "scripts/agent/search.py",
+      "scripts/agent/promote.py"
+    ],
+    "reason": "All 23 checked engine compile-error histories lacked actual compiler error lines. Expose compiler/worker errors before verifier tail.",
+    "scope": "messages only; no verification, cache, locking or publication predicates changed"
+  },
+  "canonical_result": {
+    "before": {
+      "Client.exe": {
+        "rows": 1712,
+        "bytes": 247754,
+        "unique_rvas": 1603
+      },
+      "Server.dll": {
+        "rows": 1404,
+        "bytes": 152808,
+        "unique_rvas": 1263
+      },
+      "d3d.ren": {
+        "rows": 183,
+        "bytes": 39264,
+        "unique_rvas": 176
+      },
+      "d3d.ren@sdk24.2a": {
+        "rows": 158,
+        "bytes": 35760,
+        "unique_rvas": 152
+      },
+      "ima.dll": {
+        "rows": 90,
+        "bytes": 7055,
+        "unique_rvas": 80
+      },
+      "soft.ren": {
+        "rows": 130,
+        "bytes": 15888,
+        "unique_rvas": 123
+      },
+      "soft.ren@sdk24.2a": {
+        "rows": 112,
+        "bytes": 13712,
+        "unique_rvas": 106
+      },
+      "softsnd.dll": {
+        "rows": 182,
+        "bytes": 21462,
+        "unique_rvas": 176
+      }
+    },
+    "after": {
+      "Client.exe": {
+        "rows": 1712,
+        "bytes": 247754,
+        "unique_rvas": 1603
+      },
+      "Server.dll": {
+        "rows": 1404,
+        "bytes": 152808,
+        "unique_rvas": 1263
+      },
+      "d3d.ren": {
+        "rows": 183,
+        "bytes": 39264,
+        "unique_rvas": 176
+      },
+      "d3d.ren@sdk24.2a": {
+        "rows": 158,
+        "bytes": 35760,
+        "unique_rvas": 152
+      },
+      "ima.dll": {
+        "rows": 90,
+        "bytes": 7055,
+        "unique_rvas": 80
+      },
+      "soft.ren": {
+        "rows": 130,
+        "bytes": 15888,
+        "unique_rvas": 123
+      },
+      "soft.ren@sdk24.2a": {
+        "rows": 112,
+        "bytes": 13712,
+        "unique_rvas": 106
+      },
+      "softsnd.dll": {
+        "rows": 182,
+        "bytes": 21462,
+        "unique_rvas": 176
+      }
+    },
+    "canonical_strict_delta_rows": 0,
+    "canonical_strict_delta_bytes": 0,
+    "source_promoted": false,
+    "winner": null,
+    "interesting_rejected_candidate": "candidates/calibration-audit/pop_scoped_index.cpp",
+    "provenance": "Audit candidate edits are own hypotheses against existing source at 6161b65; no new canonical source/provenance entries."
+  },
+  "method_limits": [
+    "Coordinator wall times are approximate lead-run times, not model tokens or summed worker effort.",
+    "Agent gain observations are not promotions; summaries can overlap raw experiments.",
+    "First-difference histories describe experimental candidates, not every current canonical body.",
+    "Four existing targets were edited; no new-region first-pass match fraction was measured.",
+    "One original clean-baseline failure was opaque and did not recur in the diagnostic clean build or traced baseline."
+  ],
+  "diagnostic_artifact_sha256": {
+    "scripts/agent/search.py": "55688c803982e969925447d3ba720b5ca090a6f2bbd346f96308b4669df7da7c",
+    "scripts/agent/promote.py": "5822f5f45b7cbfab67f82e698a60f1d06e7c7ded5a5a1a38116c55de6d938959",
+    "build/calibration_audit/final_neutral_gate.json": "ea5a73a6da3266112751295dfbad086435d8f2864d5edf53817866bfd204320e",
+    "build/calibration_audit/diagnostic_replay_result.json": "a5aaf5d70c23d5c512025c4831378b8cf628e4e8e082579599eae602f82516de"
+  },
+  "verification": {
+    "final_gate_rc": 0,
+    "all_eight_clean_baseline_candidate_and_reproduction": true,
+    "canonical_strict_regressions": 0,
+    "pending_journal": false,
+    "source_protected_files_changed": []
+  },
+  "cache_static_inspection": {
+    "overbroad": "_tree_key includes noncompiler recon metadata; demonstrated false misses for an unreferenced note.",
+    "installation_assumption": "Driver executable hash and INCLUDE path are keyed; installed compiler passes and environment standard-header contents are not hashed by this object key. No stale result observed; clean gate does not use the object cache.",
+    "changed": false
+  }
+}
