@@ -386,9 +386,45 @@ def guard_family(fn, meta, idx=None):
             if name == family or value['verdict'] == 'falsified'}
 
 
+def _next_ranking_evidence():
+    """Return current compiled RVAs and native byte sizes grouped by leverage cluster."""
+    import leverage as L
+    leverage = A.read_json(A.ROOT / 'analysis/leverage.json')
+    clusters = {}
+    for row in leverage.get('functions', []):
+        key = (row.get('module'), row.get('cluster'))
+        if not all(key):
+            continue
+        try:
+            rva = int(row['rva'], 16)
+            size = int(row.get('size') or 0)
+        except (KeyError, TypeError, ValueError):
+            continue
+        clusters.setdefault(key, []).append((rva, size))
+
+    compiled = set()
+    for suite in A.suites.SUITES:
+        manifest = A.suites.manifest(suite)
+        for tu in manifest.get('translation_units', []):
+            for module, functions in tu.get('functions', {}).items():
+                for rva in functions.values():
+                    try:
+                        compiled.add((module, int(rva, 16) if isinstance(rva, str) else int(rva)))
+                    except (TypeError, ValueError):
+                        continue
+    return clusters, compiled, L.PRIORITY
+
+
+def _task_reason(task, no_source_bytes):
+    task['no_source_bytes'] = int(no_source_bytes)
+    task['why'] = '%s; no-source native bytes: %d' % (str(task['why']).rstrip('; '), no_source_bytes)
+    return task
+
+
 def next_tasks(capability=None):
     idx = index()
     routing = A.read_json(A.ROOT / 'recon/routing.json')
+    cluster_bytes, compiled_rvas, module_priority = _next_ranking_evidence()
     tasks, clustered = [], set()
     owned = {c['scope'] for c in idx.get('claims',{}).values() if c['status'] not in ('returned','closed','released')}
     native = {(m,r[2]) for m,rr in A.ledgercheck.load()['images'].items() for r in rr}
@@ -398,9 +434,10 @@ def next_tasks(capability=None):
                    (idx['targets'].get(m['target'],{}).get('stagnant_rounds',0)<10 or c.get('new_evidence')) and
                    idx['targets'].get(m['target'],{}).get('tu') not in owned and m['target'] not in owned]
         if len({m['target'] for m in members}) >= 2 and not c.get('blocked') and cid not in owned:
-            tasks.append({'scope': cid, 'granularity': 'cluster', 'capability': 'deep',
-                          'why': 'Shared normalized residual; one cause investigation can benefit several targets',
-                          'members': members,'reentry':c.get('new_evidence') or c.get('next_discriminator')})
+            task = {'scope': cid, 'granularity': 'cluster', 'capability': 'deep',
+                    'why': 'Shared normalized residual; one cause investigation can benefit several targets',
+                    'members': members,'reentry':c.get('new_evidence') or c.get('next_discriminator')}
+            tasks.append(_task_reason(task, 0) | {'_rank_band': 1, '_rank_subband': 0})
             clustered.update(m['target'] for m in members)
     tus = {}
     for tid, k in idx['targets'].items():
@@ -408,19 +445,51 @@ def next_tasks(capability=None):
         if (k.get('blockers') or k.get('stagnant_rounds', 0) >= 10) and not k.get('new_evidence'):
             continue
         if k.get('bounded_discriminator'):
-            tasks.append({'scope': tid, 'granularity': 'codegen-tail' if k.get('compiler_search') else 'function',
-                          'capability': 'brute_force' if k.get('compiler_search') else 'cheap',
-                          'why': k['bounded_discriminator']})
+            task = {'scope': tid, 'granularity': 'codegen-tail' if k.get('compiler_search') else 'function',
+                    'capability': 'brute_force' if k.get('compiler_search') else 'cheap',
+                    'why': k['bounded_discriminator']}
+            tasks.append(_task_reason(task, 0) | {'_rank_band': 2, '_rank_subband': 0})
         elif k.get('kind') == 'region' and k.get('seed_support'):
             if k.get('members') and all((k['modules'][0],m['rva']) in native for m in k['members']): continue
             if any(source in owned for source in k.get('sources',[])): continue
-            tasks.append({'scope': tid, 'granularity': 'TU' if len(k.get('sources',[]))==1 else 'cluster',
-                          'capability': 'synthesis', 'why': 'Unwritten coherent region with recorded ancestry/layout support'})
+            module = (k.get('modules') or [None])[0]
+            label = k.get('tu') or k.get('subsystem')
+            rows = cluster_bytes.get((module, label), [])
+            no_source = sum(size for rva, size in rows if (module, rva) not in compiled_rvas)
+            any_compiled = any((module, rva) in compiled_rvas for rva, _ in rows)
+            routes = (k.get('seed_support') or {}).get('routes') or {}
+            has_support = any(routes.get(route, 0) for route in ('SEED_NEAR', 'SEED_RELATED', 'BINARY_GUIDED'))
+            has_owner = bool(label) and not str(label).startswith('(unlabelled ')
+            unwritten = bool(rows) and not any_compiled and not k.get('sources') and has_owner and has_support
+            if unwritten:
+                why = 'Unwritten coherent region with TU ownership and ancestry/layout support'
+                rank_band, rank_subband = 0, 0
+            elif any_compiled or k.get('sources'):
+                why = 'Recover supported region in existing source/TU context'
+                rank_band, rank_subband = 1, 1
+            else:
+                why = 'Atlas region needs ownership confirmation before source recovery'
+                rank_band, rank_subband = 1, 2
+            task = {'scope': tid, 'granularity': 'TU' if len(k.get('sources',[]))==1 else 'cluster',
+                    'capability': 'synthesis', 'why': why}
+            task = _task_reason(task, no_source)
+            task.update(_rank_band=rank_band, _rank_subband=rank_subband,
+                        _priority_bytes=no_source * module_priority.get(module, 0.3))
+            tasks.append(task)
         elif k.get('tu') and k.get('seed_support'):
             tus.setdefault(k['tu'], []).append(tid)
     for tu, members in tus.items():
-        tasks.append({'scope': tu, 'granularity': 'TU', 'capability': 'synthesis',
-                      'why': 'Recover shared source and declaration context with a TU owner', 'members': members})
+        task = {'scope': tu, 'granularity': 'TU', 'capability': 'synthesis',
+                'why': 'Recover shared source and declaration context with a TU owner', 'members': members}
+        tasks.append(_task_reason(task, 0) | {'_rank_band': 1, '_rank_subband': 1})
     tasks = [t | {'route': routing['capabilities'][t['capability']]} for t in tasks
              if not capability or t['capability'] == capability]
-    return sorted(tasks, key=lambda t: (-len(t.get('members', [])), t['scope']))
+    tasks = sorted(tasks, key=lambda t: (
+        t['_rank_band'], t['_rank_subband'],
+        -t.get('_priority_bytes', 0) if t['_rank_band'] == 0 else -len(t.get('members', [])),
+        -t['no_source_bytes'] if t['_rank_band'] == 0 else 0,
+        t['scope']))
+    for task in tasks:
+        for key in ('_rank_band', '_rank_subband', '_priority_bytes'):
+            task.pop(key, None)
+    return tasks
