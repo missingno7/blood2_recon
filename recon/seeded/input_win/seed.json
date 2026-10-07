@@ -1,16 +1,16 @@
 {
- "name": "wave6_input",
+ "name": "input_win",
  "base_repo": "assets/external/gh_jupiter",
  "base_commit": null,
  "files": {
   "input.cpp": {
    "base": "Jupiter/Engine/runtime/kernel/src/sys/win/input.cpp",
    "base_sha256": "868e7e6a3b05957ab6c38638f0946b60f87bae295b2d5901b27ea1295c8ec4ea",
-   "sha256": "39ada4c1722a2ea3c616deb033b09c8c7fc9b58fe78e0e856c70b638f0818c6d"
+   "sha256": "90b81cd5f45ff3322779f38b314be80f048fc03b86e031895eec19f24e5f30fa"
   },
   "input_lt1.h": {
    "base": null,
-   "sha256": "a778849498bd1237ba0501d40fe227912983dd7811c088c6078d39fdf0a912a6"
+   "sha256": "49305996e26a87820a5ac8a20df44fed14d591dcf875e6ad28b84e05e712b3d9"
   }
  }
 }

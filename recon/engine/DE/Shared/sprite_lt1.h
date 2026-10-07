@@ -17,9 +17,11 @@ struct SpriteAnim_t
     unsigned long m_nFrames;
     unsigned long m_AnimLength;
     unsigned long m_FrameRate;
-    unsigned long m_Keyed;
+    unsigned char m_Keyed;
+    unsigned char private_31[3];
     unsigned long m_ColourKey;
-    unsigned long m_Translucent;
+    unsigned char m_Translucent;
+    unsigned char private_39[3];
 };
 
 struct Sprite_t

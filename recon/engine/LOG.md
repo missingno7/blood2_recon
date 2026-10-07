@@ -1260,3 +1260,134 @@ particle/polygrid/line systems and render-interface callers. For packet, PVS obj
 insertion and sound residues, investigate supported original whole-TU declaration/
 inline/container context with both images protected. Close the three old licence
 findings through reviewed source/storage work without relaxing the total-line rule.
+
+
+## Engine wave 7 -- 2026-10-07 (engine-wave7, baseline 791fd76)
+
+Baseline status was saved before work to build/engine_wave7/baseline_status.json.
+Server.dll: 1,353 /148,705 B -> 1,356 /148,951 B (+3 /246 B).
+Client.exe: 1,613 /232,602 B -> 1,622 /233,866 B (+9 /1,264 B).
+Only EXACT_MATCH / FUNCTION_MATCH_STRICT rows count. No old strict function regresses;
+the final canonical build and wave-4 per-function checker supply the final evidence.
+
+The atlas/leverage ranking was regenerated before work. Largest routed Client residues
+included CheckIntersectOnMovement 3,929 B, FillPacketFromInfo 3,690 B, CalcMotion 2,921 B,
+input_ReadInput 2,591 B, MoveObject 2,381 B, collision 2,296 B, RotateWorldModel 2,285 B,
+and model InternalLoad 1,345 B. Shared-TU workers preserved Server as the second oracle.
+Whole-TU work covered model construction/loading, motion/intersection, input lifecycle,
+file ownership, MoveObject/collision, client drawing, LASM and server/client packet code.
+Private candidates and reports stay in ignored candidates/ and build/engine_wave7/.
+
+### Published strict work and storage
+
+- spr_UpdateTracker, sprite.cpp: Client UNPROVEN -> EXACT_MATCH, 0x63ca0 /128 B;
+  Server does not compile this TU. Positive nested guards distinguish absent animation
+  from zero-length animation. Early-return ordering repeated 91 differences; two
+  late-declaration variants failed compile. Official promote.py --verify-only passed,
+  followed by the same official publication gate. Candidate outer_positive.cpp lives
+  in candidates/engine-wave7-sprite/; round/search and promotion logs retain evidence.
+- spr_Create, sprite.cpp: previously absent -> Client EXACT_MATCH, 0x63a10 /496 B.
+  DStream/FileRef LT1 views, 0x3c animation stride, and byte flags at +0x30/+0x38
+  replace later-engine interfaces. Initial adaptation failed a type declaration;
+  corrected before the successful whole-TU build. All four implemented sprite functions
+  are strict. The whole TU now uses pinned AVP2 copy ranges in recon/seeded/sprite;
+  the former plain sprite.cpp is removed. sprite_lt1.h remains a measured OURS view.
+- model_FillNodePointerArray, model_construct.cpp (native helper name/TU uncertain):
+  absent body -> EXACT_MATCH in Server 0x14a3e /73 B and Client 0x37700 /96 B.
+  The unsigned child loop's initialization/lifetime closes the older 4/27-byte gaps.
+  Root storage +0x40, pointer array +0x3c, child stride 0x34 are measured views, not
+  recovered native class declarations. Candidate fill_early_dowhile_init_le.cpp and
+  model reports retain rejected unsigned/signed/early-guard/declaration-order families.
+- input_Init, input.cpp: absent -> Client EXACT_MATCH, 0x2c940 /112 B. DirectInput
+  version 0x500 retries 0x300 on failure; callback 0x2c9b0 is declaration-only.
+  The native signature/name remain hypotheses. IsInitted stays strict at 0x2ca70.
+- OURS InputMgr::Term unlink/delete helper: absent -> Client EXACT_MATCH at 0x2c8e0
+  /96 B. It clears +0/+4, unlinks through head 0x90670 and link +8, optionally deletes,
+  and returns this. Native class/method names and full allocation size are unknown;
+  deleting-destructor interpretation is an inference. Larger input_Term is not included.
+- sm_FindClient / sm_FindClientByVirtualID, s_client.cpp: Client UNPROVEN (5 bytes
+  each) -> EXACT_MATCH at 0x48e00 /48 B and 0x48e30 /64 B; Server remains exact at
+  0x1d3c6 /45 B and 0x1d3f3 /47 B. Explicit sentinel lifetime closes Client codegen.
+- SimpleBoxBSPIntersect, collision.cpp: UNPROVEN -> EXACT_MATCH in Server 0x2706
+  /148 B and Client 0x13000 /192 B. Recomputing fast-plane tests in ClipBoxIntoTree2
+  changes real source/TU context and closes this peer. ClipBox itself remains unproven;
+  Client 73 differing bytes (first 461), Server 613 (first 306), versus 610 previously.
+  Only strict protection and the peer's fresh exact rows justify integration.
+- lasm_OURSPushFloatConstant, lasm.cpp: absent -> EXACT_MATCH in Server 0x11880 /25 B
+  and Client 0x31b00 /32 B. Direct float forwarding and four-byte cursor advance close
+  both copies; a float-local form only matched Server and raw-bit forwarding only Client.
+  Name/cursor label are OURS; native symbols and bytecode allocation extent unknown.
+  No failed arithmetic/copy/reset/return callbacks were published.
+
+Group1 and group2 owner gates protected every old strict row in both modules and
+reproduced all clean stored-form objects modulo COFF timestamps and identical candidate
+status reports. Single-function tracker used official promote.py. New TUs/storage/header
+work used the ignored owner harness and unchanged official protection/storage/transaction
+helpers. Official build/verifier/materializer/audit/agent scripts are unchanged.
+Group1 had two private failures (missing ConsoleState declaration and a spec schema
+mismatch) before verification; neither wrote canonical source. A stale LASM report was
+reconciled with a fresh direct-expression repeat report before integration.
+
+client_object_wave6 -> cobject and wave6_input -> input_win were recreated through
+materialize_seeded.py using the same pinned bases. Manifest include references changed;
+all materialized text, object bytes modulo timestamp, and entire status reports were
+identical. cobject names the donor TU; the walker's complete original TU is still uncertain.
+
+### Licence and provenance checks
+
+All three older TOTAL-line findings are resolved by genuine source forms rederived to
+copy-range storage: MoveObject 12->8, ServerMgr 16->5, rezmgr 18->7. The source forms use
+equivalent typed constants, explicit member/global receivers, address expressions and
+allocation-size expressions. Rejected range rewrites lost strictness and were excluded.
+The cleanup initially refused whole-report JSON equality; the scratch-only harness now
+requires an identical multiset of function/module/object/status/size/RVA/expected facts.
+Strict protection is unchanged; complete candidate/reproduction JSON and object equality
+remain required. Cleanup may change COFF symbols/diagnostic metadata; only unit renames
+claim baseline-object identity. No official gate or verifier was weakened.
+
+AbstractIO explicit receivers and s_Object typed casts/callback/mask expressions preserve
+all old object bytes while reducing those fraction findings from 5/18 to 2/18 and 7/10
+to 2/10. Final raw-source and stored-edits audits have no file with ten TOTAL matching
+seed lines and no inserted run of ten. The default fraction heuristic still flags eight
+small older headers, each below ten: ServerMgr.h, server_extradata.h, classbind.h,
+bindmgr.h, counter.h, de_memory.h, streamsim.h, winbind.h. These warnings remain explicit;
+no artificial declaration rewriting was used to erase them. Every engine provenance
+header passes. Renderer worker changes are excluded from this engine report and edits.
+
+### Remaining residues and next steps
+
+- model_InternalLoad/model_SeekToSection: stream/loop structural hypotheses remain unproven;
+  seeker variants still differ 125--223 bytes. InternalLoad at 0x361e0 /1,345 B has
+  strong Shogo name evidence. Resolve command/parser dependencies and LT1 source shape.
+- CalcMotion: Server 1,630/1,719 differing bytes, first 5; Client 2,379/2,492, first 2.
+  Later-seed helper/call/control flow is a substantial LT1 source delta. No motion body
+  was integrated. IntersectLine Server 528/558 first 4, Client 722/752 first 11;
+  IntersectLineNode Server 288/308 first 3, Client 424/440 first 0. Stack/dispatch and
+  polygon semantics remain broad differences, not a cheap register-only residue.
+- cf_GetFileIdentifier: Client 310/476 bytes differ, first 2 (candidate 496 vs target493);
+  Server has no TU. Manager+0xc string receiver and bank +8/+0x18 are measured. Local,
+  guard, late-bank and whole-TU function-order families failed; frame/ownership unresolved.
+- MaybeCollideWorldModel: best Server-safe variant has Client 20 differences, first166;
+  6-byte version loses Server and is excluded. Lifetime/pointer/velocity/include families
+  repeat code or regress. x87/register/scheduling residue suggests supported TU context;
+  do not integrate a Client gain that weakens Server. Other large MoveObject peers remain.
+- input_Term: Client 234/328 unmasked differences, first RVA0x2c752 (offset18); object390
+  vs target404 B. Device/array/list/COM ownership and source ordering remain uncertain.
+  Plain loops, nested guards, circular-list forms and inline cleanup reduce but do not
+  close it. Keep shutdown and enumeration/read paths separate from the exact helper.
+- sm_FlushUpdate: best Client 3 differences, first360, Server remains exact; no promotion.
+  FillPacketFromInfo/FillInPlaysound alias/receiver/width/order families remain broad.
+- cis_OpaqueDraw: corrected source-first ABI, WORD pitches/rectangle offsets and memcpy
+  rows preserve twelve strict peers. Best 72/139 differing bytes, first1, candidate144.
+  Parameter reuse, pitch casts, dimension/address order and loop forms fail to close the
+  frame/register schedule. ci_FitPolyGrid and recursive-container work also remain private.
+- LASM arithmetic callbacks: Client25/36 unmasked differences, Server16/20; local order,
+  native function order and argument forwarding do not reach the target frame. Process
+  and the other callback bodies remain unproven; no padding/asm/placement workaround.
+
+Per-function before/after rows, gate receipts, regression/audit logs, script hashes,
+private worker reports and ranked targets are in build/engine_wave7/final_report.json.
+Atlas corrections append strict RVA/behaviour facts while labeling OURS names and native
+uncertainty. Next focus: model loading, LT1 motion/intersection, input record ownership,
+file ownership, and supported whole-TU contexts for packet/movement/sound residues.
+No commit, staging, push, reset, stash or history rewrite was performed by engine-wave7.

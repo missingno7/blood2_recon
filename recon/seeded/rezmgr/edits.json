@@ -427,7 +427,7 @@
 [
 "text",
 [
-"\tTempBuf = new char[BufSize];\r\n"
+"\tTempBuf = new char[sizeof(char)*BufSize];\r\n"
 ]
 ],
 [
@@ -438,7 +438,7 @@
 [
 "text",
 [
-"  m_pData = new BYTE[m_nSize];\r\n"
+"  m_pData = new BYTE[sizeof(BYTE)*m_nSize];\r\n"
 ]
 ],
 [
@@ -465,7 +465,7 @@
 [
 "text",
 [
-"  m_pData = new BYTE[m_nSize];\r\n"
+"  m_pData = new BYTE[sizeof(BYTE)*m_nSize];\r\n"
 ]
 ],
 [
@@ -510,7 +510,7 @@
 [
 "text",
 [
-"    m_pMemBlock = new BYTE[m_nItemsSize];\r\n"
+"    m_pMemBlock = new BYTE[sizeof(BYTE)*m_nItemsSize];\r\n"
 ]
 ],
 [
@@ -521,7 +521,7 @@
 [
 "text",
 [
-"  pDir = new CRezDir(m_pRezMgr, this, sDir, 0, 0, m_pRezMgr->GetCurTime(), m_pRezMgr->m_nDirNumHashBins, m_pRezMgr->m_nTypNumHashBins);\r\n"
+"  pDir = new CRezDir(m_pRezMgr, this, sDir, 0, 0, static_cast<REZTIME>(m_pRezMgr->GetCurTime()), m_pRezMgr->m_nDirNumHashBins, m_pRezMgr->m_nTypNumHashBins);\r\n"
 ]
 ],
 [
@@ -565,7 +565,7 @@
 [
 "text",
 [
-"        pKeyAry = new REZKEYVAL[NumKeys];\r\n"
+"        pKeyAry = new REZKEYVAL[static_cast<unsigned int>(NumKeys)];\r\n"
 ]
 ],
 [
@@ -576,7 +576,7 @@
 [
 "text",
 [
-"\t\tpTyp = new CRezTyp(nType, this, m_pRezMgr->m_nByIDNumHashBins, m_pRezMgr->m_nByNameNumHashBins);\r\n"
+"\t\tpTyp = new CRezTyp(static_cast<REZTYPE>(nType), this, m_pRezMgr->m_nByIDNumHashBins, m_pRezMgr->m_nByNameNumHashBins);\r\n"
 ]
 ],
 [
@@ -587,7 +587,7 @@
 [
 "text",
 [
-"\t\tpTyp = new CRezTyp(nType, this, m_pRezMgr->m_nByNameNumHashBins);\r\n"
+"\t\tpTyp = new CRezTyp(static_cast<REZTYPE>(nType), this, m_pRezMgr->m_nByNameNumHashBins);\r\n"
 ]
 ],
 [
@@ -635,7 +635,7 @@
 [
 "text",
 [
-"    m_pRootDir = new CRezDir(this, NULL, \"\", 0, 0, GetCurTime(), m_nDirNumHashBins, m_nTypNumHashBins);\r\n"
+"    m_pRootDir = new CRezDir(this, NULL, \"\", 0, 0, static_cast<REZTIME>(GetCurTime()), m_nDirNumHashBins, m_nTypNumHashBins);\r\n"
 ]
 ],
 [
@@ -657,7 +657,7 @@
 [
 "text",
 [
-"    m_pRootDir = new CRezDir(this, NULL, \"\", 0, 0, GetCurTime(), m_nDirNumHashBins, m_nTypNumHashBins);\r\n"
+"    m_pRootDir = new CRezDir(this, NULL, \"\", 0, 0, static_cast<REZTIME>(GetCurTime()), m_nDirNumHashBins, m_nTypNumHashBins);\r\n"
 ]
 ],
 [
@@ -668,7 +668,7 @@
 [
 "text",
 [
-"    m_pRootDir = new CRezDir(this, NULL, \"\", m_nRootDirPos, m_nRootDirSize, m_nRootDirTime, m_nDirNumHashBins, m_nTypNumHashBins);\r\n"
+"    m_pRootDir = new CRezDir(this, NULL, \"\", static_cast<DWORD>(m_nRootDirPos), static_cast<DWORD>(m_nRootDirSize), static_cast<DWORD>(m_nRootDirTime), m_nDirNumHashBins, m_nTypNumHashBins);\r\n"
 ]
 ],
 [

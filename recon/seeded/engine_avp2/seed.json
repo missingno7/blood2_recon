@@ -40,7 +40,7 @@
   "MoveObject.cpp": {
    "base": "src/shared/moveobject.cpp",
    "base_sha256": "699f6f84519de5d5f2537bdf2065a2b97be2d07f5d4d5634e215014c55d8414c",
-   "sha256": "4b1b18921b637df3aa423b90bdd85e162dcaee4df8ba04dc0b15f3fcd0da36be",
+   "sha256": "0002dd6e9b6711bdc1910b11df41d0b017d7f03f6f5863dd460663d04b1aa1b1",
    "extra_bases": {
     "include/collision.h": "1c0d0124de83540dd4070cc1ef552fcaadc437a2644e8b4fdf2e0857f6a0a713",
     "include/moveobject.h": "986ac2b31ec066ec57231c3e4e5a3a9ed0957df48f627710d29dae74e0492898",
@@ -60,7 +60,7 @@
   "collision.cpp": {
    "base": "src/shared/collision.cpp",
    "base_sha256": "1a54dc1cd6baf0e03be9cc8daf3e36296fe4242d06eac509210f9b81a8fbfc5b",
-   "sha256": "8efd660359b02aef4ee03f533d60241015e1a4427a867de6bc637ac6e44b9408",
+   "sha256": "e9c3a3f5ba8256bee2946cf3fad294ea8ccd368481b489f47de5b6d4c340404b",
    "extra_bases": {
     "include/cmoveabstract.h": "7065578f6959b7bd8ce1cc88e99cd924420b15178d55291d4e43913c0c208596",
     "include/collision.h": "1c0d0124de83540dd4070cc1ef552fcaadc437a2644e8b4fdf2e0857f6a0a713",

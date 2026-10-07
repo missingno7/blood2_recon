@@ -4,7 +4,7 @@
 // Seed licence: n/a; no source seed used. Evidence: Shogo Linux/Mac symbol and call-graph evidence; no seed source text copied.
 // Names/layout: sibling symbols plus Blood II 2.1 call targets and object offsets.
 // OURS: recovered prefixes of LASM manager/function structures for source-level reconstruction.
-// Verified: ten reconstructed LASM functions are strict in both shipping images in a private manifest-extension build. The stack-top pointer is recovered; backing storage extent remains unresolved.
+// Verified: eleven reconstructed LASM functions are strict in both shipping images; immediate-float helper at Server 0x11880 /25 B and Client 0x31b00 /32 B. The stack-top pointer is recovered; backing storage extent remains unresolved.
 
 struct __hhashtable;
 struct __hhashelement;
@@ -129,4 +129,15 @@ float lasm_ReadLVarFloat(LVar_t *value)
         return lasm_ReadLVarFloat((LVar_t *)*(char **)((char *)value + 4));
     lasm_RunFunction((LFunction_t *)*(char **)((char *)value + 4));
     return lasm_PopFloat();
+}
+
+
+// OURS: cursor view used by the immediate-float opcode; native variable name and backing bytecode allocation are unknown.
+static unsigned short *g_lasm_code;
+
+// OURS: push the four-byte floating value encoded at the current bytecode cursor.
+void lasm_OURSPushFloatConstant(LAsmMgr_t *mgr)
+{
+    lasm_PushFloat(*(float *)g_lasm_code);
+    g_lasm_code = (unsigned short *)((char *)g_lasm_code + 4);
 }

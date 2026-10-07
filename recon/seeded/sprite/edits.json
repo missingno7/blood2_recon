@@ -1,0 +1,278 @@
+{
+"sprite.cpp": [
+[
+"text",
+[
+"// RECONSTRUCTED SOURCE -- NOT original Monolith source.\n",
+"// Original file: sprite.cpp (Shogo Mac symbol evidence; LT1 directory unconfirmed).\n",
+"// Seed: AVP2-Reconstructed src/client/sprite.cpp, licence unclear; copied lines are stored only as pinned copy ranges.\n",
+"// Evidence: Blood II 2.1 sprite loader, destroy and tracker bodies; Shogo sprite names.\n",
+"// OURS: LT1 layout adaptation, Sprite_t view spelling, declarations and guard reconstruction.\n",
+"// Verified: Create/Destroy/InitTracker/UpdateTracker are EXACT_MATCH in Client.exe under the unchanged full-module verifier.\n",
+"// The cm_AddSharedTexture dependency is bound by call evidence; its implementation is outside this TU.\n",
+"\n",
+"#include \"sprite_lt1.h\"\n",
+"\n",
+"void dfree(void *pMemory);\n",
+"\n",
+"void spr_Destroy(Sprite_t *pSprite)\n",
+"{\n",
+"    unsigned long i;\n",
+"    if(pSprite->m_Anims)\n",
+"    {\n",
+"        for(i = 0; i < pSprite->m_nAnims; ++i)\n"
+]
+],
+[
+"copy",
+94,
+96
+],
+[
+"copy",
+97,
+99
+],
+[
+"text",
+[
+"        dfree(pSprite->m_Anims);\n",
+"    }\n",
+"    dfree(pSprite);\n",
+"}\n",
+"\n",
+"void spr_InitTracker(SpriteTracker_t *pTracker, Sprite_t *pSprite)\n"
+]
+],
+[
+"copy",
+110,
+112
+],
+[
+"text",
+[
+"    pTracker->m_pCurAnim = pSprite->m_Anims;\n"
+]
+],
+[
+"copy",
+114,
+115
+],
+[
+"text",
+[
+"    {\n",
+"        pTracker->m_pCurFrame = pTracker->m_pCurAnim->m_Frames;\n"
+]
+],
+[
+"copy",
+119,
+120
+],
+[
+"text",
+[
+"        pTracker->m_Flags = 3;\n",
+"    }\n",
+"    else\n",
+"    {\n",
+"        pTracker->m_pCurFrame = 0;\n"
+]
+],
+[
+"copy",
+119,
+120
+],
+[
+"text",
+[
+"        pTracker->m_Flags = 3;\n",
+"    }\n",
+"}\n",
+"\n",
+"void spr_UpdateTracker(SpriteTracker_t *pTracker, unsigned long msFrameTime)\n",
+"{\n",
+"    SpriteAnim_t *pAnim = pTracker->m_pCurAnim;\n",
+"    unsigned long nTicksPerFrame;\n",
+"    if(pAnim)\n",
+"    {\n",
+"        if(pAnim->m_AnimLength)\n",
+"        {\n",
+"    if(pTracker->m_Flags & 1)\n",
+"        pTracker->m_MsCurTime += msFrameTime;\n",
+"    if(pTracker->m_MsCurTime >= pAnim->m_AnimLength && !(pTracker->m_Flags & 2))\n",
+"        pTracker->m_MsCurTime = pAnim->m_AnimLength - 1;\n",
+"    else\n",
+"        pTracker->m_MsCurTime %= pAnim->m_AnimLength;\n",
+"    nTicksPerFrame = 1000 / pAnim->m_FrameRate;\n",
+"    pTracker->m_pCurFrame = pAnim->m_Frames +\n",
+"        ((pTracker->m_MsCurTime / nTicksPerFrame) % pAnim->m_nFrames);\n",
+"        }\n",
+"        else\n",
+"            pTracker->m_pCurFrame = 0;\n",
+"    }\n",
+"}\n",
+"\n",
+"// OURS: LT1 loader declarations; FileRef_t is the sibling native type, measured 12-byte layout.\n",
+"#include \"bdefs.h\"\n",
+"#include \"dstream.h\"\n"
+]
+],
+[
+"copy",
+1,
+2
+],
+[
+"text",
+[
+"class CClientMgr;\n",
+"struct SharedTexture;\n",
+"struct FileRef_t { int m_FileType; char *m_pFilename; unsigned short m_FileID; };\n",
+"typedef FileRef_t FileRef;\n",
+"enum { FILE_CLIENTFILE = 1 };\n",
+"extern void *dalloc(unsigned long);\n",
+"extern SharedTexture *cm_AddSharedTexture(CClientMgr *, FileRef *);\n"
+]
+],
+[
+"copy",
+3,
+4
+],
+[
+"text",
+[
+"Sprite_t* spr_Create(CClientMgr *pClientMgr, DStream *pStream)\n"
+]
+],
+[
+"copy",
+11,
+12
+],
+[
+"text",
+[
+"\tunsigned long nFrames, nFrameRate, bTransparent, bTranslucent, colourKey;\n",
+"\tunsigned long i, iAnim;\n"
+]
+],
+[
+"copy",
+14,
+15
+],
+[
+"text",
+[
+"\tSprite_t *pSprite;\n",
+"\tSpriteAnim_t *pAnim;\n",
+"\tunsigned short strLen;\n"
+]
+],
+[
+"copy",
+18,
+21
+],
+[
+"text",
+[
+"\tpSprite = (Sprite_t*)dalloc(sizeof(Sprite_t));\n",
+"\tmemset(pSprite, 0, sizeof(Sprite_t));\n",
+"\t*(Sprite_t **)(pSprite->m_Link + 8) = pSprite;\n"
+]
+],
+[
+"copy",
+24,
+27
+],
+[
+"text",
+[
+"\tpSprite->m_Anims = (SpriteAnim_t*)dalloc(sizeof(SpriteAnim_t) * pSprite->m_nAnims);\n",
+"\tmemset(pSprite->m_Anims, 0, sizeof(SpriteAnim_t) * pSprite->m_nAnims);\n"
+]
+],
+[
+"copy",
+29,
+41
+],
+[
+"text",
+[
+"\t\tpAnim->m_Frames = (SpriteEntry_t*)dalloc(sizeof(SpriteEntry_t) * nFrames);\n"
+]
+],
+[
+"copy",
+42,
+44
+],
+[
+"text",
+[
+"\t\tstrncpy(pAnim->m_Name, \"Untitled\", sizeof(pAnim->m_Name) - 1);\n"
+]
+],
+[
+"copy",
+45,
+48
+],
+[
+"text",
+[
+"\t\tpAnim->m_FrameRate = nFrameRate;\n",
+"\t\tpAnim->m_AnimLength = (1000 / nFrameRate) * nFrames;\n",
+"\t\tpAnim->m_Keyed = (unsigned char)bTransparent;\n",
+"\t\tpAnim->m_Translucent = (unsigned char)bTranslucent;\n"
+]
+],
+[
+"copy",
+52,
+62
+],
+[
+"text",
+[
+"\t\t\t\treturn 0;\n"
+]
+],
+[
+"copy",
+63,
+70
+],
+[
+"text",
+[
+"\t\t\tpAnim->m_Frames[i].m_Value = (unsigned long)cm_AddSharedTexture(pClientMgr, &ref);\n"
+]
+],
+[
+"copy",
+71,
+77
+],
+[
+"text",
+[
+"\t\treturn 0;\n"
+]
+],
+[
+"copy",
+78,
+86
+]
+]
+}

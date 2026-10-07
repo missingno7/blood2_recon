@@ -10840,10 +10840,10 @@
 224
 ],
 [
-"copy",
-1451,
-1452,
-"src/client/shellnet.cpp"
+"text",
+[
+"\t\t\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)\r\n"
+]
 ],
 [
 "copy",
@@ -10951,10 +10951,10 @@
 265
 ],
 [
-"copy",
-1451,
-1452,
-"src/client/shellnet.cpp"
+"text",
+[
+"\t\t\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)\r\n"
+]
 ],
 [
 "copy",
@@ -11694,7 +11694,7 @@
 [
 "text",
 [
-"    dsi_PrintToConsole(\"Unfreed (server) string: %s\", pString);\n"
+"    ::dsi_PrintToConsole(\"Unfreed (server) string: %s\", pString);\n"
 ]
 ],
 [
@@ -11822,7 +11822,7 @@
 [
 "int CServerMgr::GetNumClients()\n",
 "{\n",
-"    return m_Clients.m_nElements;\n",
+"    return this->m_Clients.m_nElements;\n",
 "}\n",
 "\n",
 "\n",
@@ -11871,7 +11871,7 @@
 "        pStruct = (Client*)pCur->m_pData;\n",
 "\n",
 "        this->InternalGetPlayerName(pStruct, pCi->m_sName, MAX_CLIENTINFO_NAME);\n",
-"        pCi->m_ClientID = pStruct->m_ClientID;\n",
+"        (*pCi).m_ClientID = (*pStruct).m_ClientID;\n",
 "\n",
 "        pCi->m_Ping = -1.0f;\n",
 "        if(pStruct->m_ConnectionID)\n",
@@ -11891,7 +11891,7 @@
 "    DLink *pCur;\n",
 "    Client *pClient;\n",
 "\n",
-"    for(pCur=m_Clients.m_Head.m_pNext; pCur != &m_Clients.m_Head; pCur=pCur->m_pNext)\n"
+"    for(pCur=m_Clients.m_Head.m_pNext; pCur != &m_Clients.m_Head; pCur=(*pCur).m_pNext)\n"
 ]
 ],
 [
@@ -11902,9 +11902,9 @@
 [
 "text",
 [
-"        if(pClient->m_ClientID == dwClientID)\n",
+"        if((*pClient).m_ClientID == dwClientID)\n",
 "        {\n",
-"            m_NetMgr.Disconnect(pClient->m_ConnectionID, DISCONNECTREASON_KICKED);\n",
+"            m_NetMgr.Disconnect((*pClient).m_ConnectionID, DISCONNECTREASON_KICKED);\n",
 "            return TRUE;\n",
 "        }\n",
 "    }\n",
@@ -12183,10 +12183,10 @@
 738
 ],
 [
-"copy",
-1451,
-1452,
-"src/client/shellnet.cpp"
+"text",
+[
+"\t\t\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)\r\n"
+]
 ],
 [
 "copy",
@@ -12312,10 +12312,10 @@
 858
 ],
 [
-"copy",
-1451,
-1452,
-"src/client/shellnet.cpp"
+"text",
+[
+"\t\t\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)\r\n"
+]
 ],
 [
 "copy",
@@ -12346,10 +12346,10 @@
 870
 ],
 [
-"copy",
-1451,
-1452,
-"src/client/shellnet.cpp"
+"text",
+[
+"\t\t\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)\r\n"
+]
 ],
 [
 "copy",
@@ -12395,10 +12395,10 @@
 888
 ],
 [
-"copy",
-1451,
-1452,
-"src/client/shellnet.cpp"
+"text",
+[
+"\t\t\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)\r\n"
+]
 ],
 [
 "copy",
@@ -13218,10 +13218,10 @@
 436
 ],
 [
-"copy",
-1451,
-1452,
-"src/client/shellnet.cpp"
+"text",
+[
+"\t\t\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)\r\n"
+]
 ],
 [
 "copy",
@@ -13245,7 +13245,7 @@
 [
 "text",
 [
-"        pClient->m_ObjInfos = pNew;\n"
+"        (*pClient).m_ObjInfos = pNew;\n"
 ]
 ],
 [
@@ -13626,7 +13626,7 @@
 [
 "text",
 [
-"        obj_RemoveNodeObjFromBsp(pObject);\n",
+"        ::obj_RemoveNodeObjFromBsp(pObject);\n",
 "\n"
 ]
 ],
@@ -13700,7 +13700,7 @@
 [
 "text",
 [
-"        hElement = hs_GetNextElement(&hIterator);\n"
+"        hElement = ::hs_GetNextElement(&hIterator);\n"
 ]
 ],
 [
@@ -13786,14 +13786,14 @@
 1274
 ],
 [
-"copy",
-1451,
-1453,
-"src/client/shellnet.cpp"
+"text",
+[
+"\t\t\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)\r\n"
+]
 ],
 [
 "copy",
-263,
+262,
 264,
 "src/server/server_extradata.cpp"
 ],
@@ -13855,7 +13855,7 @@
 [
 "text",
 [
-"        hElement = hs_GetNextElement(&hIterator);\n"
+"        hElement = ::hs_GetNextElement(&hIterator);\n"
 ]
 ],
 [
@@ -13910,10 +13910,10 @@
 1274
 ],
 [
-"copy",
-1451,
-1452,
-"src/client/shellnet.cpp"
+"text",
+[
+"\t\t\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)\r\n"
+]
 ],
 [
 "copy",
@@ -13955,10 +13955,10 @@
 1296
 ],
 [
-"copy",
-1451,
-1452,
-"src/client/shellnet.cpp"
+"text",
+[
+"\t\t\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)\r\n"
+]
 ],
 [
 "copy",
@@ -14551,10 +14551,10 @@
 265
 ],
 [
-"copy",
-1451,
-1452,
-"src/client/shellnet.cpp"
+"text",
+[
+"\t\t\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)\r\n"
+]
 ],
 [
 "copy",
@@ -14783,7 +14783,7 @@
 [
 "text",
 [
-"    for(pCur=m_SoundDataList.m_Head.m_pNext; pCur != &m_SoundDataList.m_Head; pCur=pCur->m_pNext)\n"
+"    for(pCur=m_SoundDataList.m_Head.m_pNext; pCur != &m_SoundDataList.m_Head; pCur=(*pCur).m_pNext)\n"
 ]
 ],
 [
@@ -15021,10 +15021,10 @@
 1584
 ],
 [
-"copy",
-1451,
-1452,
-"src/client/shellnet.cpp"
+"text",
+[
+"\t\t\tfor(pCur=pListHead->m_pNext; pCur != pListHead; pCur=(*pCur).m_pNext)\r\n"
+]
 ],
 [
 "copy",
@@ -15490,7 +15490,7 @@
 "            pRet = pRoot->m_pFastNode;\n",
 "\n",
 "        dot = DIST_TO_PLANE(*pPoint, *pRoot->m_pPlane);\n",
-"        pRoot = pRoot->m_Sides[dot >= -0.0001f];\n",
+"        pRoot = *(pRoot->m_Sides + (dot >= -0.0001f));\n",
 "\t}\n",
 "}\n",
 "D_WORD      om_IncFrameCode(ObjectMgr *pMgr);                    // objectmgr.cpp 0x1aed3 (S)\n",
@@ -15816,7 +15816,7 @@
 [
 "text",
 [
-"\tfor(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=pCur->m_pNext)\n",
+"\tfor(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=(*pCur).m_pNext)\n",
 "\t{\n",
 "\t\tpObj = (DObject*)pCur->m_pData;\n",
 "\t\tif(!pObj->sd)\n",
@@ -21243,7 +21243,9 @@
 [
 "text",
 [
-"    DLink *pCur;\n"
+"    DLink *pCur;\n",
+"    // OURS: Keep the list sentinel explicit across the client scan.\n",
+"    DLink *pHead;\n"
 ]
 ],
 [
@@ -21254,7 +21256,8 @@
 [
 "text",
 [
-"    for(pCur=pServerMgr->m_Clients.m_Head.m_pNext; pCur != &pServerMgr->m_Clients.m_Head; pCur=pCur->m_pNext)\n"
+"    pHead = &pServerMgr->m_Clients.m_Head;\n",
+"    for(pCur=pHead->m_pNext; pCur != pHead; pCur=pCur->m_pNext)\n"
 ]
 ],
 [
@@ -21291,9 +21294,12 @@
 "Client* sm_FindClientByVirtualID(CServerMgr *pServerMgr, D_WORD id)\n",
 "{\n",
 "    DLink *pCur;\n",
+"    // OURS: Keep the list sentinel explicit across the client scan.\n",
+"    DLink *pHead;\n",
 "    Client *pClient;\n",
 "\n",
-"    for(pCur=pServerMgr->m_Clients.m_Head.m_pNext; pCur != &pServerMgr->m_Clients.m_Head; pCur=pCur->m_pNext)\n"
+"    pHead = &pServerMgr->m_Clients.m_Head;\n",
+"    for(pCur=pHead->m_pNext; pCur != pHead; pCur=pCur->m_pNext)\n"
 ]
 ],
 [

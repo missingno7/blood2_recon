@@ -21,20 +21,20 @@ inline LPBASECLASS sm_AllocateObjectOfClass(CServerMgr *pServerMgr, ClassDef *pC
     LPBASECLASS pObject;
     CClassData *pClassData;
 
-    pClassData = (CClassData*)pClass->m_pInternal[pServerMgr->m_ClassMgr.m_ClassIndex];
+    pClassData = static_cast<CClassData*>(pClass->m_pInternal[pServerMgr->m_ClassMgr.m_ClassIndex]);
 
-    pObject = (LPBASECLASS)sb_Allocate(&pClassData->m_ObjectBank);
+    pObject = static_cast<LPBASECLASS>(sb_Allocate(&pClassData->m_ObjectBank));
     pObject->m_hObject = 0;
     pObject->m_pFirstAggregate = NULL;
-    pClass->m_ConstructFn(pObject);
+    (pClass->m_ConstructFn)(pObject);
 
     return pObject;
 }
 
 // The flags that keep an object in the world tree (LT1 value [STRICT CanOptimizeObject]; later released
 // Blood II AppHeaders define it with this name).
-#define FLAG_OPTIMIZEMASK   (FLAG_VISIBLE|FLAG_SOLID|FLAG_TOUCH_NOTIFY|\
-                            FLAG_RAYHIT|FLAG_FORCECLIENTUPDATE|FLAG_GOTHRUWORLD)
+#define FLAG_OPTIMIZEMASK   ((FLAG_VISIBLE)|(FLAG_SOLID)|(FLAG_TOUCH_NOTIFY)|\
+                            (FLAG_RAYHIT)|(FLAG_FORCECLIENTUPDATE)|(FLAG_GOTHRUWORLD))
 
 // Can the object be left out of the BSP? Inline here: Client.exe (/O2) inlines it into
 // SMoveAbstract::CanOptimizeObject (0x5d810); Server.dll keeps an out-of-line COMDAT (0x1ed95) after its

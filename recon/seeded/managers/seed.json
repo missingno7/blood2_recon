@@ -62,7 +62,7 @@
   "ServerMgr.cpp": {
    "base": "src/server/servermgr.cpp",
    "base_sha256": "5ad68899bd2bca81bfca58f5dbf938c71ccaa3fcac3c5056fdfbd25998719c60",
-   "sha256": "904fc61b973b424ad2e637d36acace841e636298ae47ef72674b5e7b57fc12e2",
+   "sha256": "867cb32ce601619e0309a6dd1351134c0e34ce79482fe002161120ab73408f54",
    "extra_bases": {
     "src/client/consolecommands.cpp": "acdebfdf7293f676c3f5ddf3b152db35c5b51ab69aa01eddf1a902493296dbb9",
     "src/client/shellnet.cpp": "c9480e1cccfe682b7c0e65e300266142fbe44a1083f0a7086c39bc5ba7c767fc",
@@ -94,7 +94,7 @@
   "s_client.cpp": {
    "base": "src/server/s_client.cpp",
    "base_sha256": "56a096b5fc54975ff22b3349c48b653e4bf8cdf65203ddd71c73aa1f1fa999b0",
-   "sha256": "6e3f0eb29e53e1004de1de80babfdaff7824f0c70bb9f71b6b459ade5bef5027",
+   "sha256": "6b3989ad396fd347f30d376fb92d1d321741b96d405ee6a4029d94cbbabd96b0",
    "extra_bases": {
     "include/servermgr.h": "4aa5ee8133e56d13c07156f1c1ad89ef0b3821c023df59c623f028e84e6818ab",
     "src/client/clientmgr.cpp": "3b4bf0c194e6e5c9fe0186ac08de590db71f240abd44353e0cce114ff12e92b9",

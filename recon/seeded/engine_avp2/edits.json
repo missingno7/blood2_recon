@@ -6855,6 +6855,17 @@
 [
 "copy",
 449,
+454
+],
+[
+"text",
+[
+"\t\t\t\tpState->m_pObj->m_MinBox, pState->m_pObj->m_MaxBox, -(1.0f/100.0f)))\r\n"
+]
+],
+[
+"copy",
+455,
 456
 ],
 [
@@ -6871,7 +6882,7 @@
 [
 "text",
 [
-"\t\t\t-0.01f, &bWorldModel))\r\n"
+"\t\t\t-(1.0f/100.0f), &bWorldModel))\r\n"
 ]
 ],
 [
@@ -7917,7 +7928,7 @@
 [
 "text",
 [
-"\t\t\t\t\t\tpTestObj->m_MinBox, pTestObj->m_MaxBox, 0.01f))\r\n"
+"\t\t\t\t\t\tpTestObj->m_MinBox, pTestObj->m_MaxBox, (1.0f/100.0f)))\r\n"
 ]
 ],
 [
@@ -7963,7 +7974,7 @@
 [
 "text",
 [
-"\t\t\t\t\t\tpTestObj->m_MinBox, pTestObj->m_MaxBox, 0.01f))\r\n"
+"\t\t\t\t\t\tpTestObj->m_MinBox, pTestObj->m_MaxBox, (1.0f/100.0f)))\r\n"
 ]
 ],
 [
@@ -8928,7 +8939,7 @@
 [
 "text",
 [
-"\t\tpTestObj->m_MinBox, pTestObj->m_MaxBox, 0.01f))\r\n"
+"\t\tpTestObj->m_MinBox, pTestObj->m_MaxBox, (1.0f/100.0f)))\r\n"
 ]
 ],
 [
@@ -9172,7 +9183,7 @@
 [
 "text",
 [
-"\t\tfor(i=0; i < nObjects; i++)\r\n"
+"\t\tfor(i=0; i < nObjects; i += 1)\r\n"
 ]
 ],
 [
@@ -13807,37 +13818,20 @@
 [
 "text",
 [
-"\tif (pRoot->m_pPlane->m_Normal.y > 0.01f)\n"
-]
-],
-[
-"copy",
-841,
-842
-],
-[
-"text",
-[
+"\tif (pRoot->m_pPlane->m_Normal.y > 0.01f)\n",
+"{\r\n",
 "\t\tif (!g_pCollideInfo->m_pStandingOn ||\n",
-"\t\t\tg_pCollideInfo->m_pStandingOn->m_pPlane->m_Normal.y < pRoot->m_pPlane->m_Normal.y)\n"
-]
-],
-[
-"copy",
-869,
-870
-],
-[
-"text",
-[
+"\t\t\tg_pCollideInfo->m_pStandingOn->m_pPlane->m_Normal.y < pRoot->m_pPlane->m_Normal.y)\n",
+"{\r\n",
 "\t\t\tg_pCollideInfo->m_pStandingOn = pRoot;\n",
-"\t\t}\n"
+"\t\t}\n",
+"\t}\r\n"
 ]
 ],
 [
 "copy",
-896,
-898
+836,
+837
 ],
 [
 "text",
@@ -13849,8 +13843,8 @@
 ],
 [
 "copy",
-899,
-900
+838,
+839
 ],
 [
 "text",
@@ -13873,61 +13867,481 @@
 ],
 [
 "copy",
+841,
+842
+],
+[
+"copy",
+845,
+846
+],
+[
+"text",
+[
+"\tCountAdder cntAdd(&g_ClipBoxIntoTreeTicks);\r\n",
+"\tD_WORD stack[PBLOCK_STACK_SIZE], *pStackPos;\r\n",
+"\tint bCalcMinMax;\r\n",
+"\tint state1, state2;\r\n",
+"\tPBlockNode *pBN;\r\n",
+"\tNode *pRoot;\r\n",
+"\tClassifyPoints cp[2];\r\n",
+"\tDVector vBasePt, moveDir;\r\n",
+"\tDDWORD count;\r\n",
+"\r\n",
+"\tcp[0].m_pPoints = g_MovePoints[0];\r\n",
+"\tcp[1].m_pPoints = g_MovePoints[1];\r\n"
+]
+],
+[
+"copy",
+1918,
+1919
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+1919,
+1920
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+1920,
+1921
+],
+[
+"copy",
+850,
+852
+],
+[
+"copy",
+857,
+858
+],
+[
+"text",
+[
+"\tVEC_ADD(vBasePt, g_Offset, g_Pos[0]);\r\n",
+"\tVEC_SUB(cp[0].m_MinPos, vBasePt, g_pRequest->m_Dims);\r\n",
+"\tVEC_ADD(cp[0].m_MaxPos, vBasePt, g_pRequest->m_Dims);\r\n",
+"\r\n",
+"\tVEC_ADD(vBasePt, g_Offset, g_Pos[1]);\r\n",
+"\tVEC_SUB(cp[1].m_MinPos, vBasePt, g_pRequest->m_Dims);\r\n",
+"\tVEC_ADD(cp[1].m_MaxPos, vBasePt, g_pRequest->m_Dims);\r\n",
+"\r\n",
+"\tpStackPos = stack;\r\n",
+"\tfor (;;)\r\n"
+]
+],
+[
+"copy",
+869,
+870
+],
+[
+"text",
+[
+"\t\twhile (iRoot == PBLOCK_IN || iRoot == PBLOCK_OUT)\r\n",
+"\t\t{\r\n",
+"\t\t\tif (pStackPos == stack)\r\n",
+"\t\t\t\treturn TRUE;\r\n"
+]
+],
+[
+"copy",
+877,
+878
+],
+[
+"text",
+[
+"\t\t\t--pStackPos;\r\n",
+"\t\t\tiRoot = *pStackPos;\r\n"
+]
+],
+[
+"copy",
+896,
+898
+],
+[
+"text",
+[
+"\t\tg_nNodesTested++;\r\n",
+"\t\tpBN = &((PBlockNode*)g_pPBlock->m_pData)[iRoot];\r\n",
+"\t\tpRoot = &g_pRequest->m_pWorld->m_Nodes[pBN->m_iNode];\r\n"
+]
+],
+[
+"copy",
+899,
+900
+],
+[
+"text",
+[
+"\t\t// Do the fast test on the whole movement area.\r\n",
+"\t\tif (DIST_TO_PLANE(g_WholeSphere.m_Center, *pRoot->m_pPlane) > g_WholeSphere.m_Radius)\r\n"
+]
+],
+[
+"copy",
 901,
 902
 ],
 [
 "text",
 [
-"\tCountAdder cntAdd(&g_ClipBoxIntoTreeTicks);\n",
-"\tD_WORD stack[PBLOCK_STACK_SIZE], *pStackPos;\n",
-"\tint bCalcMinMax;\n",
-"\tfloat dot;\n",
-"\tint state1, state2;\n",
-"\tPBlockNode *pBN;\n",
-"\tNode *pRoot;\n",
-"\tClassifyPoints cp[2];\n",
-"\tDVector vBasePt, moveDir;\n",
-"\tDDWORD count;\n",
-"\n",
-"\tcp[0].m_pPoints = g_MovePoints[0];\n",
-"\tcp[1].m_pPoints = g_MovePoints[1];\n"
+"\r\n"
 ]
 ],
 [
 "copy",
-1918,
-1922
+1950,
+1951
 ],
 [
 "text",
 [
-"\tVEC_ADD(vBasePt, g_Offset, g_Pos[0]);\n",
-"\tVEC_SUB(cp[0].m_MinPos, vBasePt, g_pRequest->m_Dims);\n",
-"\tVEC_ADD(cp[0].m_MaxPos, vBasePt, g_pRequest->m_Dims);\n",
+"\r\n",
+"\t\t\tcontinue;\r\n",
+"\r\n",
+"\t\t}\r\n",
+"\r\n",
+"\t\telse if (DIST_TO_PLANE(g_WholeSphere.m_Center, *pRoot->m_pPlane) < -g_WholeSphere.m_Radius)\r\n",
+"\t\t{\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+1955,
+1956
+],
+[
+"text",
+[
+"\r\n",
+"\t\t\tcontinue;\r\n",
+"\r\n",
+"\t\t}\r\n",
+"\r\n",
+"\r\n",
+"\r\n",
+"\t\t// Classify where the starting and ending areas are.\r\n",
+"\r\n",
+"\t\tbCalcMinMax = TRUE;\r\n",
+"\t\tcp[0].m_pPlane = cp[1].m_pPlane = pRoot->m_pPlane;\r\n"
+]
+],
+[
+"copy",
+1962,
+1963
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+1963,
+1965
+],
+[
+"text",
+[
+"\r\n",
+"\r\n",
+"\t\t// Do something based on the values.\r\n",
+"\t\tif (state1 == state2)\r\n",
+"\t\t{\r\n",
+"\t\t\tif (state1 == Intersect)\r\n",
+"\t\t\t{\r\n",
+"\t\t\t\t// Have we run into it from the side?\r\n",
+"\t\t\t\tif (ClipPolyIntoBox(pRoot->m_pPoly))\r\n",
+"\t\t\t\t{\r\n",
+"\t\t\t\t\tif (bPushOffIntersecting)\r\n",
+"\t\t\t\t\t{\r\n",
+"\t\t\t\t\t\t// Just move them backwards (and off the plane).\r\n",
+"\t\t\t\t\t\tVEC_SUB(moveDir, g_Pos[1], g_Pos[0]);\r\n",
+"\t\t\t\t\t\tVEC_NEGATE(moveDir, moveDir);\r\n",
+"\t\t\t\t\t\tVEC_NORM(moveDir);\r\n",
+"\t\t\t\t\t\tVEC_ADD(moveDir, moveDir, pRoot->m_pPlane->m_Normal);\r\n",
+"\r\n",
+"\t\t\t\t\t\tDoObjectCollisionResponse(g_pRequest->m_pCollisionInfo, pInfo, g_pRequest->m_pObject,\r\n",
+"\t\t\t\t\t\t\tREQUEST_WORLDOBJ(g_pRequest), pRoot);\r\n",
+"\t\t\t\t\t\tpInfo->m_nHits++;\r\n",
+"\r\n",
+"\t\t\t\t\t\tfor (count=0; count < MAX_INTERSECT_PUSHBACK_ITERATIONS; count++)\r\n",
+"\t\t\t\t\t\t{\r\n",
+"\t\t\t\t\t\t\tif (!ClipPolyIntoBox(pRoot->m_pPoly))\r\n"
+]
+],
+[
+"copy",
+905,
+907
+],
+[
+"text",
+[
+"\r\n",
+"\r\n",
+"\t\t\t\t\t\t\tVEC_ADD(g_Pos[1], g_Pos[1], moveDir);\r\n",
+"\t\t\t\t\t\t\tif (!SetupBox())\r\n",
+"\t\t\t\t\t\t\t\treturn FALSE;\r\n"
+]
+],
+[
+"copy",
+911,
+913
+],
+[
+"copy",
+917,
+918
+],
+[
+"text",
+[
+"\r\n",
+"\t\t\t\t\t\t// If it never got out, just move back to the starting position.\r\n",
+"\t\t\t\t\t\tif (count == MAX_INTERSECT_PUSHBACK_ITERATIONS)\r\n"
+]
+],
+[
+"copy",
+919,
+920
+],
+[
+"text",
+[
+"\r\n",
+"\t\t\t\t\t\t\tVEC_COPY(g_Pos[1], g_Pos[0]);\r\n",
+"\t\t\t\t\t\t\treturn FALSE;\r\n"
+]
+],
+[
+"copy",
+922,
+924
+],
+[
+"copy",
+933,
+935
+],
+[
+"text",
+[
+"\t\t\t\t\t\telse\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+936,
+937
+],
+[
+"text",
+[
+"\r\n",
+"\t\t\t\t\t\t// Need to do this here, cuz DoObjectCollisionResponse not always called...\r\n",
+"\t\t\t\t\t\tVEC_COPY(g_pRequest->m_pCollisionInfo->m_Plane.m_Normal, pRoot->m_pPlane->m_Normal);\r\n",
+"\t\t\t\t\t\tg_pRequest->m_pCollisionInfo->m_Plane.m_Dist = pRoot->m_pPlane->m_Dist;\r\n",
+"\t\t\t\t\t\tg_pRequest->m_pCollisionInfo->m_hObject = REQUEST_WORLDOBJ(g_pRequest);\r\n",
+"\t\t\t\t\t\tg_pRequest->m_pCollisionInfo->m_hPoly = MAKE_HPOLY(pRoot);\r\n",
+"\r\n",
+"\r\n",
+"\t\t\t\t\t\t// Make sure it loops around again.\r\n",
+"\t\t\t\t\t\tpInfo->m_nHits++;\r\n"
+]
+],
+[
+"copy",
+939,
+941
+],
+[
+"copy",
+951,
+953
+],
+[
+"text",
+[
+"\t\t\t\tstate1 = DIST_TO_PLANE(g_Pos[0], *pRoot->m_pPlane) > -0.001f;\r\n",
+"\t\t\t\t\t*pStackPos++ = pBN->m_Sides[!state1];\r\n"
+]
+],
+[
+"copy",
+955,
+956
+],
+[
+"copy",
+2058,
+2059
+],
+[
+"text",
+[
+"\r\n"
+]
+],
+[
+"copy",
+959,
+961
+],
+[
+"text",
+[
+"\t\t\t\t\t\t\telse\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+965,
+966
+],
+[
+"copy",
+971,
+972
+],
+[
+"copy",
+2058,
+2059
+],
+[
+"copy",
+975,
+976
+],
+[
+"copy",
+1014,
+1016
+],
+[
+"copy",
+1022,
+1024
+],
+[
+"text",
+[
+"\t\telse\r\n"
+]
+],
+[
+"copy",
+1026,
+1027
+],
+[
+"text",
+[
+"\t\t\tif (state1 == FrontSide && ClipPolyIntoBox(pRoot->m_pPoly))\r\n",
+"\t\t\t{\r\n",
+"\t\t\t\tif (!MoveToFrontside(pRoot, pInfo, cp))\r\n",
+"\t\t\t\t\treturn FALSE;\r\n",
+"\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+1950,
+1951
+],
+[
+"text",
+[
+"\r\n",
+"\t}\r\n",
+"\r\n",
+"\t\t\telse\r\n",
+"\t\t\t\t\t\t\t\t{\r\n",
+"\r\n",
+"\t\t\t\tstate1 = DIST_TO_PLANE(g_Pos[0], *pRoot->m_pPlane) > -0.001f;\r\n",
+"\t\t\t\t\t*pStackPos++ = pBN->m_Sides[!state1];\r\n",
+"\r\n"
+]
+],
+[
+"copy",
+2058,
+2059
+],
+[
+"text",
+[
+"\r\n",
+"\t\t\t}\r\n",
+"\r\n",
+"\t\t}\r\n",
+"\r\n",
+"\t}\r\n",
+"\r\n",
+"}\r\n",
+"\r\n",
+"\r\n",
+"// ------------------------------------------------------------------ //\n",
+"// Stair stepping.\n",
+"// ------------------------------------------------------------------ //\n",
 "\n",
-"\tVEC_ADD(vBasePt, g_Offset, g_Pos[1]);\n",
-"\tVEC_SUB(cp[1].m_MinPos, vBasePt, g_pRequest->m_Dims);\n",
-"\tVEC_ADD(cp[1].m_MaxPos, vBasePt, g_pRequest->m_Dims);\n",
-"\n",
+"// Collides the lower part of the box with the floor polies of the PBlock's tree and moves the\n",
+"// movement up onto them.\n",
+"static void StairStepCollide2(D_WORD iRoot, CollideInfo *pInfo)\n",
+"{\r\n",
+"\tD_WORD stack[PBLOCK_STACK_SIZE], *pStackPos;\n",
+"\tPBlockNode *pBN;\n",
+"\tNode *pRoot;\n",
+"\tDPlane *pPlane;\n",
+"\tDVector min, max, move;\n",
+"\tfloat dot, minDist;\n",
+"\tint i;\n",
+"\r\n",
 "\tpStackPos = stack;\n",
 "\tfor (;;)\n",
-"\t{\n",
+"\t{\r\n",
 "\t\twhile (iRoot == PBLOCK_IN || iRoot == PBLOCK_OUT)\n",
 "\t\t{\n",
 "\t\t\tif (pStackPos == stack)\n",
-"\t\t\t\treturn TRUE;\n",
-"\n",
+"\t\t\t\treturn;\n",
+"\r\n",
 "\t\t\t--pStackPos;\n",
 "\t\t\tiRoot = *pStackPos;\n",
-"\t\t}\n",
-"\n",
-"\t\tg_nNodesTested++;\n",
+"\t\t\t\t\t\t}\r\n",
+"\r\n",
 "\t\tpBN = &((PBlockNode*)g_pPBlock->m_pData)[iRoot];\n",
 "\t\tpRoot = &g_pRequest->m_pWorld->m_Nodes[pBN->m_iNode];\n",
+"\t\tpPlane = pRoot->m_pPlane;\n",
 "\n",
 "\t\t// Do the fast test on the whole movement area.\n",
-"\t\tdot = DIST_TO_PLANE(g_WholeSphere.m_Center, *pRoot->m_pPlane);\n",
+"\t\tdot = DIST_TO_PLANE(g_WholeSphere.m_Center, *pPlane);\n",
 "\t\tif (dot > g_WholeSphere.m_Radius)\n"
 ]
 ],
@@ -13945,307 +14359,7 @@
 [
 "copy",
 1954,
-1960
-],
-[
-"text",
-[
-"\t\tbCalcMinMax = TRUE;\n",
-"\t\tcp[0].m_pPlane = cp[1].m_pPlane = pRoot->m_pPlane;\n"
-]
-],
-[
-"copy",
-1962,
-1965
-],
-[
-"text",
-[
-"\t\t// Do something based on the values.\n",
-"\t\tif (state1 == state2)\n",
-"\t\t{\n",
-"\t\t\tif (state1 == Intersect)\n",
-"\t\t\t{\n",
-"\t\t\t\t// Have we run into it from the side?\n",
-"\t\t\t\tif (ClipPolyIntoBox(pRoot->m_pPoly))\n",
-"\t\t\t\t{\n",
-"\t\t\t\t\tif (bPushOffIntersecting)\n",
-"\t\t\t\t\t{\n",
-"\t\t\t\t\t\t// Just move them backwards (and off the plane).\n",
-"\t\t\t\t\t\tVEC_SUB(moveDir, g_Pos[1], g_Pos[0]);\n",
-"\t\t\t\t\t\tVEC_NEGATE(moveDir, moveDir);\n",
-"\t\t\t\t\t\tVEC_NORM(moveDir);\n",
-"\t\t\t\t\t\tVEC_ADD(moveDir, moveDir, pRoot->m_pPlane->m_Normal);\n",
-"\n",
-"\t\t\t\t\t\tDoObjectCollisionResponse(g_pRequest->m_pCollisionInfo, pInfo, g_pRequest->m_pObject,\n",
-"\t\t\t\t\t\t\tREQUEST_WORLDOBJ(g_pRequest), pRoot);\n",
-"\t\t\t\t\t\tpInfo->m_nHits++;\n",
-"\n",
-"\t\t\t\t\t\tfor (count=0; count < MAX_INTERSECT_PUSHBACK_ITERATIONS; count++)\n",
-"\t\t\t\t\t\t{\n",
-"\t\t\t\t\t\t\tif (!ClipPolyIntoBox(pRoot->m_pPoly))\n"
-]
-],
-[
-"copy",
-905,
-907
-],
-[
-"text",
-[
-"\t\t\t\t\t\t\tVEC_ADD(g_Pos[1], g_Pos[1], moveDir);\n",
-"\t\t\t\t\t\t\tif (!SetupBox())\n",
-"\t\t\t\t\t\t\t\treturn FALSE;\n"
-]
-],
-[
-"copy",
-911,
-913
-],
-[
-"text",
-[
-"\t\t\t\t\t\t// If it never got out, just move back to the starting position.\n",
-"\t\t\t\t\t\tif (count == MAX_INTERSECT_PUSHBACK_ITERATIONS)\n"
-]
-],
-[
-"copy",
-919,
-920
-],
-[
-"text",
-[
-"\t\t\t\t\t\t\tVEC_COPY(g_Pos[1], g_Pos[0]);\n",
-"\t\t\t\t\t\t\treturn FALSE;\n"
-]
-],
-[
-"copy",
-922,
-923
-],
-[
-"copy",
-1028,
-1031
-],
-[
-"text",
-[
-"\t\t\t\t\t\t// Need to do this here, cuz DoObjectCollisionResponse not always called...\n",
-"\t\t\t\t\t\tVEC_COPY(g_pRequest->m_pCollisionInfo->m_Plane.m_Normal, pRoot->m_pPlane->m_Normal);\n",
-"\t\t\t\t\t\tg_pRequest->m_pCollisionInfo->m_Plane.m_Dist = pRoot->m_pPlane->m_Dist;\n",
-"\t\t\t\t\t\tg_pRequest->m_pCollisionInfo->m_hObject = REQUEST_WORLDOBJ(g_pRequest);\n",
-"\t\t\t\t\t\tg_pRequest->m_pCollisionInfo->m_hPoly = MAKE_HPOLY(pRoot);\n"
-]
-],
-[
-"copy",
-1032,
-1033
-],
-[
-"text",
-[
-"\t\t\t\t\t\t// Make sure it loops around again.\n",
-"\t\t\t\t\t\tpInfo->m_nHits++;\n"
-]
-],
-[
-"copy",
-1038,
-1039
-],
-[
-"text",
-[
-"\t\t\t\t}\n",
-"\n",
-"\t\t\t\tstate1 = DIST_TO_PLANE(g_Pos[0], *pRoot->m_pPlane) > -0.001f;\n"
-]
-],
-[
-"copy",
-2057,
-2059
-],
-[
-"copy",
-1042,
-1045
-],
-[
-"copy",
-2058,
-2059
-],
-[
-"copy",
-1064,
-1066
-],
-[
-"text",
-[
-"\t\telse\n",
-"\t\t{\n",
-"\t\t\tif (state1 == FrontSide && ClipPolyIntoBox(pRoot->m_pPoly))\n",
-"\t\t\t{\n",
-"\t\t\t\tif (!MoveToFrontside(pRoot, pInfo, cp))\n",
-"\t\t\t\t\treturn FALSE;\n"
-]
-],
-[
-"copy",
-1066,
-1067
-],
-[
-"copy",
-2601,
-2603
-],
-[
-"text",
-[
-"\t\t\telse\n"
-]
-],
-[
-"copy",
-1067,
-1068
-],
-[
-"text",
-[
-"\t\t\t\tstate1 = DIST_TO_PLANE(g_Pos[0], *pRoot->m_pPlane) > -0.001f;\n"
-]
-],
-[
-"copy",
-2057,
-2059
-],
-[
-"copy",
-1081,
-1087
-],
-[
-"text",
-[
-"// ------------------------------------------------------------------ //\n",
-"// Stair stepping.\n",
-"// ------------------------------------------------------------------ //\n",
-"\n",
-"// Collides the lower part of the box with the floor polies of the PBlock's tree and moves the\n",
-"// movement up onto them.\n",
-"static void StairStepCollide2(D_WORD iRoot, CollideInfo *pInfo)\n"
-]
-],
-[
-"copy",
-1091,
-1092
-],
-[
-"text",
-[
-"\tD_WORD stack[PBLOCK_STACK_SIZE], *pStackPos;\n",
-"\tPBlockNode *pBN;\n",
-"\tNode *pRoot;\n",
-"\tDPlane *pPlane;\n",
-"\tDVector min, max, move;\n",
-"\tfloat dot, minDist;\n",
-"\tint i;\n"
-]
-],
-[
-"copy",
-1096,
-1097
-],
-[
-"text",
-[
-"\tpStackPos = stack;\n",
-"\tfor (;;)\n"
-]
-],
-[
-"copy",
-1098,
-1099
-],
-[
-"text",
-[
-"\t\twhile (iRoot == PBLOCK_IN || iRoot == PBLOCK_OUT)\n",
-"\t\t{\n",
-"\t\t\tif (pStackPos == stack)\n",
-"\t\t\t\treturn;\n"
-]
-],
-[
-"copy",
-1100,
-1101
-],
-[
-"text",
-[
-"\t\t\t--pStackPos;\n",
-"\t\t\tiRoot = *pStackPos;\n"
-]
-],
-[
-"copy",
-1127,
-1129
-],
-[
-"text",
-[
-"\t\tpBN = &((PBlockNode*)g_pPBlock->m_pData)[iRoot];\n",
-"\t\tpRoot = &g_pRequest->m_pWorld->m_Nodes[pBN->m_iNode];\n",
-"\t\tpPlane = pRoot->m_pPlane;\n",
-"\n",
-"\t\t// Do the fast test on the whole movement area.\n",
-"\t\tdot = DIST_TO_PLANE(g_WholeSphere.m_Center, *pPlane);\n",
-"\t\tif (dot > g_WholeSphere.m_Radius)\n"
-]
-],
-[
-"copy",
-1130,
-1131
-],
-[
-"copy",
-1950,
-1953
-],
-[
-"text",
-[
-"\t\telse if (dot < -g_WholeSphere.m_Radius)\n"
-]
-],
-[
-"copy",
-1954,
-1957
-],
-[
-"copy",
-1135,
-1137
+1959
 ],
 [
 "text",
@@ -14255,17 +14369,8 @@
 "\t\t\t(g_pCollideInfo->m_VelOffset.x + g_pRequest->m_pObject->m_Velocity.x) * pPlane->m_Normal.x +\n",
 "\t\t\t(g_pCollideInfo->m_VelOffset.y + g_pRequest->m_pObject->m_Velocity.y) * pPlane->m_Normal.y +\n",
 "\t\t\t(g_pCollideInfo->m_VelOffset.z + g_pRequest->m_pObject->m_Velocity.z) * pPlane->m_Normal.z <= 0.0f &&\n",
-"\t\t\tClipPolyIntoBox(pRoot->m_pPoly))\n"
-]
-],
-[
-"copy",
-1139,
-1140
-],
-[
-"text",
-[
+"\t\t\tClipPolyIntoBox(pRoot->m_pPoly))\n",
+"\t\t\t\t\t\t{\r\n",
 "\t\t\tpInfo->m_nHits++;\n",
 "\t\t\tminDist = 500.0f;\n",
 "\n",
@@ -14306,8 +14411,8 @@
 ],
 [
 "copy",
-1141,
-1144
+1028,
+1031
 ],
 [
 "copy",
@@ -14316,30 +14421,21 @@
 ],
 [
 "copy",
-1194,
-1198
+1082,
+1086
 ],
 [
 "text",
 [
-"inline void DoStairStep(CollideInfo *pInfo)\n"
-]
-],
-[
-"copy",
-1216,
-1217
-],
-[
-"text",
-[
+"inline void DoStairStep(CollideInfo *pInfo)\n",
+"{\r\n",
 "\tDVector min, max;\n"
 ]
 ],
 [
 "copy",
-1226,
-1227
+1086,
+1087
 ],
 [
 "text",

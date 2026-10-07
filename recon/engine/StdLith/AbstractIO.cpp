@@ -13,7 +13,7 @@
 
 CAbstractIO::CAbstractIO()
 {
-    m_bExceptionsEnabled = TRUE;
+    this->m_bExceptionsEnabled = TRUE;
 }
 
 
@@ -24,13 +24,13 @@ CAbstractIO::~CAbstractIO()
 
 void CAbstractIO::EnableExceptions(BOOL bEnable)
 {
-    m_bExceptionsEnabled = bEnable;
+    this->m_bExceptionsEnabled = bEnable;
 }
 
 
 BOOL CAbstractIO::IsExceptionsEnabled()
 {
-    return m_bExceptionsEnabled;
+    return this->m_bExceptionsEnabled;
 }
 
 

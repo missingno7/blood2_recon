@@ -4600,7 +4600,8 @@
      "?lasm_RemoveFunction@@YAKPAULAsmMgr_t@@PAULFunction_t@@@Z": "0x12a3f",
      "?lasm_PushFloat@@YAXM@Z": "0x11899",
      "?lasm_PopFloat@@YAMXZ": "0x11939",
-     "?lasm_ReadLVarFloat@@YAMPAULVar_t@@@Z": "0x1194d"
+     "?lasm_ReadLVarFloat@@YAMPAULVar_t@@@Z": "0x1194d",
+     "?lasm_OURSPushFloatConstant@@YAXPAULAsmMgr_t@@@Z": "0x11880"
     },
     "Client.exe": {
      "?lasm_AddUserFunction2@@YAKPAULAsmMgr_t@@PADP6AX0@ZK@Z": "0x32660",
@@ -4612,13 +4613,14 @@
      "?lasm_RemoveFunction@@YAKPAULAsmMgr_t@@PAULFunction_t@@@Z": "0x331f0",
      "?lasm_PushFloat@@YAXM@Z": "0x31b20",
      "?lasm_PopFloat@@YAMXZ": "0x31c10",
-     "?lasm_ReadLVarFloat@@YAMPAULVar_t@@@Z": "0x31c30"
+     "?lasm_ReadLVarFloat@@YAMPAULVar_t@@@Z": "0x31c30",
+     "?lasm_OURSPushFloatConstant@@YAXPAULAsmMgr_t@@@Z": "0x31b00"
     }
    },
-   "notes": "All ten functions report EXACT_MATCH in engverify. Source text is our own, derived from 2.1 disassembly and sibling symbol signatures. LAsmMgr_t and LFunction_t layouts are OURS, based on target offsets. dalloc_z has Shogo Mac call-graph support and strict target binding; memset/strlen/atof are recognized library calls. The global is only the verified stack-top pointer; backing stack allocation and extent remain unresolved. lasm_RunFunction is a bound dependency; no LASM code beyond these ten functions is reconstructed."
+   "notes": "OURS immediate-float opcode helper; direct typed literal forwarding is strict in both modules from a minimal TU overlay. The bytecode float is forwarded unchanged and the cursor advances by four bytes."
   },
   {
-   "source": "recon/engine/DE/Shared/sprite.cpp",
+   "source": "sprite.cpp",
    "original": "sprite.cpp; sibling symbol evidence, directory uncertain",
    "modules": [
     "Client.exe"
@@ -4627,10 +4629,12 @@
     "Client.exe": {
      "?spr_Destroy@@YAXPAUSprite_t@@@Z": "0x63c00",
      "?spr_InitTracker@@YAXPAUSpriteTracker_t@@PAUSprite_t@@@Z": "0x63c60",
-     "?spr_UpdateTracker@@YAXPAUSpriteTracker_t@@K@Z": "0x63ca0"
+     "?spr_UpdateTracker@@YAXPAUSpriteTracker_t@@K@Z": "0x63ca0",
+     "?spr_Create@@YAPAUSprite_t@@PAVCClientMgr@@PAVDStream@@@Z": "0x63a10"
     }
    },
-   "notes": "OURS binary layout views; Destroy and InitTracker strict. UpdateTracker remains unproven, six differing bytes in private build."
+   "notes": "Four sprite functions strict in Client.exe. AVP2 loader back-evolved to LT1 DStream/FileRef layouts; null animation leaves current frame, zero length clears it. Keyed/translucent flags are byte fields at +0x30/+0x38.",
+   "seeded": "sprite"
   },
   {
    "source": "cobject_wave.cpp",
@@ -4643,13 +4647,13 @@
     }
    },
    "tu_confidence": "unknown; ClientMgr relationship only, RVA is outside main ClientMgr region",
-   "seeded": "client_object_wave6"
+   "seeded": "cobject"
   },
   {
    "source": "input.cpp",
-   "seeded": "wave6_input",
+   "seeded": "input_win",
    "seeded_includes": [
-    "wave6_input"
+    "input_win"
    ],
    "modules": [
     "Client.exe"
@@ -4659,10 +4663,13 @@
    },
    "functions": {
     "Client.exe": {
-     "?input_IsInitted@@YA_NPAUInputMgr@@@Z": "0x2ca70"
+     "?input_IsInitted@@YA_NPAUInputMgr@@@Z": "0x2ca70",
+     "?input_Init@@YAHPAUInputMgr@@PAUConsoleState@@@Z": "0x2c940",
+     "?DeviceEnumCallback@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z": "0x2c9b0",
+     "?Term@InputMgr@@QAEPAU1@K@Z": "0x2c8e0"
     }
    },
-   "notes": "Minimal DirectInput 5 context. Only IsInitted is reconstructed; Jupiter four-line body stored as copy ranges."
+   "notes": "Init and IsInitted are strict. DirectInput 5 creation retries version 0x300 after failure of 0x500. Enumeration callback is a declaration-only dependency, native scope/name uncertain. OURS InputMgr::Term is a strict 96-byte unlink/delete helper at 0x2c8e0; native class/method names and full object extent are unknown. Larger input_Term remains unreconstructed."
   }
  ],
  "libraries": {

@@ -153,7 +153,19 @@ struct ModelNodeArrayCountView {
     char ours_pad18[0x6c];
     unsigned long ours_node_count84;
 };
-void model_FillNodePointerArray(ModelNodeArrayOwnerView *, ModelNodeStorageView *, unsigned long *);
+// OURS: recursive node-pointer fill; native helper name remains unknown.
+// Verified: Server.dll 0x14a3e /73 B and Client.exe 0x37700 /96 B, whole-module strict.
+void model_FillNodePointerArray(ModelNodeArrayOwnerView *owner, ModelNodeStorageView *node, unsigned long *index)
+{
+    unsigned long i = 0;
+    owner->ours_node_array3c[*index] = node;
+    ++*index;
+    if (((ModelNodeStorageOwnerView *)node->ours_owner00)->ours_child_count34 <= 0) return;
+    do {
+        model_FillNodePointerArray(owner, (ModelNodeStorageView *)((char *)node->ours_children30 + i * 0x34), index);
+        ++i;
+    } while (i < ((ModelNodeStorageOwnerView *)node->ours_owner00)->ours_child_count34);
+}
 void model_BuildNodePointerArray(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner)
 {
     unsigned long size;

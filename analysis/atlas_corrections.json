@@ -1952,8 +1952,8 @@
     },
     "0x13000": {
       "tu": "collision.cpp",
-      "evidence": "recon/engine/LOG.md wave 4: collision extent",
-      "name": null
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md engine wave 7 (2026-10-07): Strict192 B after fast-plane source-context change.",
+      "name": "SimpleBoxBSPIntersect"
     },
     "0x130c0": {
       "tu": "collision.cpp",
@@ -3752,6 +3752,65 @@
       "tu": null,
       "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict UpdateAnimations sprite-surface walker; original TU and native name uncertain. Link next +4, tracker +c, list head client manager +0xd50, current shell +0x1000, frame time shell +0x2c, texture surface +0x48.",
       "ours_reconstruction_symbol": "?UpdateAnimations@@YAXPAVCClientMgr@@@Z"
+    },
+    "0x361e0": {
+      "name": "model_InternalLoad",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Shogo Linux/Mac symbol agreement, model_InternalLoad(Model*, DStream*); identical-unique bodies in B1.0/B2.0/SDK24.2a. 1345 B remains unproven; source layout/original TU unknown."
+    },
+    "0x370e0": {
+      "name": "model_SeekToSection",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Call from model_InternalLoad; model helper identity from sibling-symbol evidence. 167 B target; candidate remains unproven."
+    },
+    "0x38950": {
+      "name": "model_AddToStringList",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): 172 B model loader callee identified in Shogo sibling-symbol evidence; reconstruction remains incomplete."
+    },
+    "0x38ad0": {
+      "name": "model_ParseCommandString",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): 331 B model loader callee identified in Shogo sibling-symbol evidence; reconstruction remains incomplete."
+    },
+    "0x63a10": {
+      "tu": "sprite.cpp",
+      "name": "spr_Create",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): LT1 loader layout, DStream and FileRef; strict 496 B."
+    },
+    "0x63ca0": {
+      "tu": "sprite.cpp",
+      "name": "spr_UpdateTracker",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Absent animation leaves frame; zero-length animation clears frame; strict128 B."
+    },
+    "0x37700": {
+      "name": null,
+      "ours_label": "model_FillNodePointerArray",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Recursive node-pointer fill; +0x40 root, +0x3c array, child stride0x34; strict96 B. Native name/original model TU unknown."
+    },
+    "0x2c940": {
+      "tu": "input.cpp",
+      "name": null,
+      "ours_label": "input_Init",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): DirectInput version0x500/0x300 fallback, callback2c9b0; strict112 B. Native name/signature are hypotheses."
+    },
+    "0x2c8e0": {
+      "tu": "input.cpp",
+      "name": null,
+      "ours_label": "InputMgr::Term",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Unlink/delete helper, +0/+4 clear, +8 list link, head90670, delete17bf0; strict96 B. Native class/method/extent unknown."
+    },
+    "0x31b00": {
+      "tu": "lasm.cpp",
+      "name": null,
+      "ours_label": "lasm_OURSPushFloatConstant",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Forward immediate float then cursor+=4, strict32 B; native symbol unknown, cursor90e50."
+    },
+    "0x48e00": {
+      "tu": "s_client.cpp",
+      "name": "sm_FindClient",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Strict48 B with explicit list sentinel lifetime."
+    },
+    "0x48e30": {
+      "tu": "s_client.cpp",
+      "name": "sm_FindClientByVirtualID",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Strict64 B with explicit list sentinel lifetime."
     }
   },
   "Server.dll": {
@@ -3842,7 +3901,7 @@
     },
     "0x2706": {
       "tu": "collision.cpp",
-      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas | recon/engine/LOG.md engine wave 7 (2026-10-07): Strict148 B after same context change.",
       "name": "SimpleBoxBSPIntersect"
     },
     "0x279a": {
@@ -4977,6 +5036,17 @@
       "evidence": "recon/engine/LOG.md wave 6 (2026-10-07): Strict binary-guided model helper. Native name and original TU filename uncertain; source symbol is explicitly OURS.",
       "ours_reconstruction_symbol": "?model_BuildNodePointerArray@@YAXPAUModelNodeArrayCountView@@PAUModelNodeArrayOwnerView@@@Z",
       "ours_layout": "child stride 0x34; animation allocation count*0x40; root node inline +0x40, pointer array +0x3c"
+    },
+    "0x14a3e": {
+      "name": null,
+      "ours_label": "model_FillNodePointerArray",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Same measured recursive fill, strict73 B; native name/model TU unknown."
+    },
+    "0x11880": {
+      "tu": "lasm.cpp",
+      "name": null,
+      "ours_label": "lasm_OURSPushFloatConstant",
+      "evidence": "recon/engine/LOG.md engine wave 7 (2026-10-07): Same immediate-float behavior, strict25 B; native symbol unknown, cursor4ef98."
     }
   },
   "soft.ren": {
@@ -5024,6 +5094,93 @@
       "name": "r_SoftwareDraw",
       "tu": null,
       "evidence": "docs/seed_pass/renderer_phase7.md: strict RenderScene call relocations locate r_SoftwareDraw at 0x15ac0 and SDK 0x16000; Shogo Linux counterpart is r_RenderScene -> r_SoftwareDraw. No strict body claim."
+    },
+    "0x11310": {
+      "name": "CSLEdgeTable::scalar deleting destructor",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0x11350": {
+      "name": "CSLEdgeTable::CSLEdgeTable",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0x11450": {
+      "name": "CSLEdgeTable::Clear",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0x13590": {
+      "name": "CSLEdgeTable::Init",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0x13620": {
+      "name": "CSLRenderer::scalar deleting destructor",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0x13650": {
+      "name": "CSLRenderer::CSLRenderer",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0x13660": {
+      "name": "CSLRenderer::~CSLRenderer",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0x141c0": {
+      "name": "CSLRenderer::Init",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0x13600": {
+      "name": "SLPolygonInit",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0xa0f0": {
+      "name": "CPolyRasterize::CPolyRasterize",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0xa170": {
+      "name": "CPolyRasterize::~CPolyRasterize",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0xa200": {
+      "name": "CPolyRasterize::SetDestBuffer",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0xa230": {
+      "name": "CPolyRasterize::SetTexture",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0xa290": {
+      "name": "CPolyRasterize::SetAlpha",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo Linux class/method symbols plus own partial layouts; unchanged build_renderer reports EXACT_MATCH at this Blood II RVA and corresponding SDK RVA. Original Windows TU filename unknown."
+    },
+    "0x25f20": {
+      "name": "r_DrawTRWC",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: seven-argument span callback called by r_RasterizePoly; g_nStippleShift, stipple-map use and sampled-zero chromakey uniquely distinguish Shogo r_DrawTRWC from r_DrawTRW. SDK 0x22710 / B1 0x229d0 have the corresponding callback prologue and texture/ScanInfo setup. Name is binary/sibling-guided; no strict body claim."
+    },
+    "0x11030": {
+      "name": "CSLActiveEdgeTable::CSLActiveEdgeTable",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: Shogo class symbols and own partial constructor declaration; explicit expected-RVA EXACT_MATCH at Blood II 0x11030 / SDK 0x125f0 with checked vtable relocation. Destructor remains ambiguous; Windows TU filename and complete layout unestablished."
+    }
+  },
+  "d3d.ren": {
+    "0x19970": {
+      "name": "r_RenderScene",
+      "tu": null,
+      "evidence": "docs/seed_pass/renderer_phase8.md: RenderStruct frame slot 0x90, Shogo r_RenderScene and existing AVP2 descendant d3d_RenderScene; full body EXACT_MATCH at Blood II 0x19970 / SDK 0x19290. Windows TU filename remains unestablished."
     }
   }
 }
