@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["d3d_worldpoly_singlepass.obj!?r_BindCachedLightmap@@YAHPAUWorldPoly@@@Z","d3d_worldpoly_singlepass.obj!?ClipWorldLMVertices@@YAHPAPAUWorldLMVertex@@PAH0K@Z","d3d_worldpoly_singlepass.obj!?IntersectPlane@@YAXPBUWorldLMVertex@@0W4ClipPlaneId@@PAU1@@Z","d3d_worldpoly_singlepass.obj!?r_ReallyDrawSinglePassLMPoly@@YAHPAUWorldPoly@@@Z"]}

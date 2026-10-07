@@ -1784,6 +1784,206 @@
     "recon/renderer/include",
     "recon/libs/appheaders"
    ]
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_world_dispatch.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "r_DrawSinglePassLMPolies": "0x3da30",
+     "r_QueueLMSinglePass": "0x3dfe0",
+     "d3d_SetLightmapStageStates": "0x3e0a0",
+     "r_UnsetSinglePassLMStates": "0x3e190",
+     "r_UpdatePanningSkyUV": "0xabc0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "r_QueueLMSinglePass": "0x33aa0",
+     "d3d_SetLightmapStageStates": "0x33b60",
+     "r_UnsetSinglePassLMStates": "0x33c90"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_lightmap_pages.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_CreateLightmapPage": "0x36a64",
+     "d3d_AssignLeafLightmaps": "0x36be0",
+     "d3d_PageInLightmaps": "0x36c30",
+     "d3d_AssignWorldPolyLightmap": "0x3705c",
+     "d3d_FreeLightmapPages": "0x37670",
+     "d3d_BuildWorldLightmapVertex": "0x37760",
+     "d3d_UpdateWorldLightmapUVs": "0x37830",
+     "d3d_ApplyWorldPolyLights": "0x378d0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_PageInLightmaps": "0x30e80",
+     "d3d_FreeLightmapPages": "0x31950",
+     "d3d_CreateLightmapPage": "0x30ca4",
+     "d3d_AssignLeafLightmaps": "0x30e30",
+     "d3d_AssignWorldPolyLightmap": "0x312dc"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_worldpoly_singlepass.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "r_ReallyDrawSinglePassLMPoly": "0x37b60",
+     "r_BindCachedLightmap": "0xc6c0"
+    },
+    "d3d.ren@sdk24.2a": {}
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_world_material.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "r_DrawFullbriteBasePoly": "0x3b0a0",
+     "r_DrawSinglePassPanningPoly": "0x3c3f0"
+    },
+    "d3d.ren@sdk24.2a": {}
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_model_pose.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ours_D3DQuatToMatrix": "0x3e1d0",
+     "ours_BlendAnimNode": "0x3e2d0",
+     "ours_BlendModelPose": "0x3e710"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ours_D3DQuatToMatrix": "0x33cd0",
+     "ours_BlendAnimNode": "0x33dd0",
+     "ours_BlendModelPose": "0x34220"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_dynamic_lightmap.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_BuildLightmap": "0x361f0",
+     "d3d_InitLightmapStuff": "0x36970",
+     "r_InitSaturateTable": "0x369d0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_BuildLightmap": "0x30420",
+     "d3d_InitLightmapStuff": "0x30bc0",
+     "r_InitSaturateTable": "0x30c00"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_world_gouraud.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "r_DrawTexturedGouraudWorldPoly": "0x22ae4",
+     "d3d_ApplyGouraudPolyLights": "0x9000",
+     "r_DrawGouraudPolies": "0x24160"
+    },
+    "d3d.ren@sdk24.2a": {
+     "r_DrawTexturedGouraudWorldPoly": "0x21474",
+     "r_DrawGouraudPolies": "0x21f20"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
   }
  ]
 }

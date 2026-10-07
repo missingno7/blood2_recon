@@ -1,0 +1,716 @@
+{
+  "version": 1,
+  "lane": "renderer-source-2",
+  "baseline_commit": "28678894a92584ea67c855dd30a298b9d9e75052",
+  "started_utc": "2026-10-07T20:27:00+00:00",
+  "recorded_utc": "2026-10-07T21:33:54.916193+00:00",
+  "wall_minutes": 66.91526988333334,
+  "units": [
+    {
+      "unit": "Traversal/visibility",
+      "source": "recon/renderer/common/world_visibility.cpp",
+      "sha256": "e002e2b3371ac13e529952c6b7e716021f0b6aa58cd0e3c1cd0d9911833054a1",
+      "native_b2_newly_covered": 5910,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 5910,
+      "first_successful_search": "prior-pass proposal; neutral integration this pass",
+      "first_successful_search_summary": null,
+      "gate_runs": 1,
+      "last_gate": "recon/results/20261007T202925264668Z-worker-23184f8c24d1.json",
+      "first_scope_receipt": "recon/results/20261007T202729926831Z-region-owner-d80ce46b0bcb.json",
+      "receipt_window_seconds": 115.337837,
+      "wall_measurement_limit": "Receipt window includes interleaved/parallel work; not exclusive CPU or complete private evidence time",
+      "residuals": [
+        {
+          "image": "d3d.ren",
+          "members": [
+            "world_visibility.obj!?r_VLTagPolies@@YAXH@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 4,
+          "differing_bytes": 1169
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "world_visibility.obj!?r_VLTagPolies@@YAXH@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 4,
+          "differing_bytes": 1138
+        }
+      ]
+    },
+    {
+      "unit": "World dispatcher/states/UV",
+      "source": "recon/renderer/d3d/d3d_world_dispatch.cpp",
+      "sha256": "13b7e46fe955428f87b62e24d4d4ddf1820098edc88427ba7723ddaca18dd6f5",
+      "native_b2_newly_covered": 1991,
+      "native_b2_new_strict": 67,
+      "native_b2_written_unproven": 1924,
+      "first_successful_search": "prior-pass proposal; neutral integration this pass",
+      "first_successful_search_summary": null,
+      "gate_runs": 3,
+      "last_gate": "recon/results/20261007T211331056436Z-worker-a5f264e57b9a.json",
+      "first_scope_receipt": "recon/results/20261007T203733154468Z-region-owner-1cdb394044de.json",
+      "receipt_window_seconds": 2157.901968,
+      "wall_measurement_limit": "Receipt window includes interleaved/parallel work; not exclusive CPU or complete private evidence time",
+      "residuals": [
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_world_dispatch.obj!?d3d_SetLightmapStageStates@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 3,
+          "differing_bytes": 318
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_world_dispatch.obj!?r_QueueLMSinglePass@@YAXPAUWorldPoly@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 3,
+          "differing_bytes": 102
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_world_dispatch.obj!?r_DrawSinglePassLMPolies@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 1185
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_world_dispatch.obj!?r_UnsetSinglePassLMStates@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 3,
+          "differing_bytes": 82
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_world_dispatch.obj!?r_QueueLMSinglePass@@YAXPAUWorldPoly@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 3,
+          "differing_bytes": 103
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_world_dispatch.obj!?r_UnsetSinglePassLMStates@@YAXXZ"
+          ],
+          "class_heuristic": "structural source",
+          "first_difference": 3,
+          "differing_bytes": 78
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_world_dispatch.obj!?d3d_SetLightmapStageStates@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 3,
+          "differing_bytes": 417
+        }
+      ]
+    },
+    {
+      "unit": "Pages3271 + LMvertex/light997",
+      "source": "recon/renderer/d3d/d3d_lightmap_pages.cpp",
+      "sha256": "bba84201deafc5964ba899448a4112c175b4580f2fdb73a9faa7f862860e181e",
+      "native_b2_newly_covered": 4268,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 4268,
+      "first_successful_search": "prior-pass proposal; neutral integration this pass",
+      "first_successful_search_summary": null,
+      "gate_runs": 3,
+      "last_gate": "recon/results/20261007T211127580993Z-worker-6575d924507a.json",
+      "first_scope_receipt": "recon/results/20261007T204621663780Z-region-owner-55de63d1c147.json",
+      "receipt_window_seconds": 1505.917213,
+      "wall_measurement_limit": "Receipt window includes interleaved/parallel work; not exclusive CPU or complete private evidence time",
+      "residuals": [
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_lightmap_pages.obj!?d3d_AssignWorldPolyLightmap@@YAHPAURenderContext@@PAUWorldPoly@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 1815
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_lightmap_pages.obj!?d3d_PageInLightmaps@@YAHPAURenderContext@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 816
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_lightmap_pages.obj!?d3d_PageInLightmaps@@YAHPAURenderContext@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 746
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_lightmap_pages.obj!?d3d_CreateLightmapPage@@YAPAULightmapPage@@PAURenderContext@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 442
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_lightmap_pages.obj!?d3d_FreeLightmapPages@@YAXPAURenderContext@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 53,
+          "differing_bytes": 197
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_lightmap_pages.obj!?d3d_ApplyWorldPolyLights@@YAXPAUWorldPoly@@PAUWorldLMVertex@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 5,
+          "differing_bytes": 564
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_lightmap_pages.obj!?d3d_AssignLeafLightmaps@@YAXPAULeaf@@K@Z"
+          ],
+          "class_heuristic": "structural source",
+          "first_difference": 0,
+          "differing_bytes": 56
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_lightmap_pages.obj!?d3d_CreateLightmapPage@@YAPAULightmapPage@@PAURenderContext@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 421
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_lightmap_pages.obj!?d3d_AssignLeafLightmaps@@YAXPAULeaf@@K@Z"
+          ],
+          "class_heuristic": "unknown",
+          "first_difference": 16,
+          "differing_bytes": 36
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_lightmap_pages.obj!?d3d_FreeLightmapPages@@YAXPAURenderContext@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 52,
+          "differing_bytes": 164
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_lightmap_pages.obj!?d3d_BuildWorldLightmapVertex@@YAXPAUWorldPoly@@PAUSPolyVertex@@PAUWorldLMVertex@@J@Z",
+            "d3d_lightmap_pages.obj!?d3d_UpdateWorldLightmapUVs@@YAXPAUWorldPoly@@PAUSPolyVertex@@PAUWorldLMVertex@@J@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 192
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_lightmap_pages.obj!?d3d_AssignWorldPolyLightmap@@YAHPAURenderContext@@PAUWorldPoly@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 1940
+        }
+      ]
+    },
+    {
+      "unit": "Single-pass LM13483 + cached binder128",
+      "source": "recon/renderer/d3d/d3d_worldpoly_singlepass.cpp",
+      "sha256": "943b77fd2ebf66c52fd49accb5d94c7adad81ede12c727d84711508dabb342d3",
+      "native_b2_newly_covered": 13611,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 13611,
+      "first_successful_search": "prior-pass proposal; neutral integration this pass",
+      "first_successful_search_summary": null,
+      "gate_runs": 1,
+      "last_gate": "recon/results/20261007T210653206982Z-worker-a90ba00668d9.json",
+      "first_scope_receipt": "recon/results/20261007T205555620466Z-region-owner-6c375bdb3a69.json",
+      "receipt_window_seconds": 657.586516,
+      "wall_measurement_limit": "Receipt window includes interleaved/parallel work; not exclusive CPU or complete private evidence time",
+      "residuals": [
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_worldpoly_singlepass.obj!?r_BindCachedLightmap@@YAHPAUWorldPoly@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 108
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_worldpoly_singlepass.obj!?r_ReallyDrawSinglePassLMPoly@@YAHPAUWorldPoly@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 1852
+        }
+      ]
+    },
+    {
+      "unit": "Fullbrite4944 + panning5686",
+      "source": "recon/renderer/d3d/d3d_world_material.cpp",
+      "sha256": "b823e5fd0ac2f76e0c773d1e6a20e0e29c133ca05b143ca081a5b4b7894e7eb3",
+      "native_b2_newly_covered": 10630,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 10630,
+      "first_successful_search": "prior-pass proposal; neutral integration this pass",
+      "first_successful_search_summary": null,
+      "gate_runs": 2,
+      "last_gate": "recon/results/20261007T210921311615Z-worker-16224e98f96b.json",
+      "first_scope_receipt": "recon/results/20261007T205611697453Z-region-owner-bc2585e7e5c4.json",
+      "receipt_window_seconds": 789.614162,
+      "wall_measurement_limit": "Receipt window includes interleaved/parallel work; not exclusive CPU or complete private evidence time",
+      "residuals": [
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_world_material.obj!?r_DrawSinglePassPanningPoly@@YAHPAUWorldPoly@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 851
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_world_material.obj!?r_DrawFullbriteBasePoly@@YAHPAUWorldPoly@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 655
+        }
+      ]
+    },
+    {
+      "unit": "Model pose tail",
+      "source": "recon/renderer/d3d/d3d_model_pose.cpp",
+      "sha256": "9127d3c89c88f3cdbd9aabed8132454d5bb6c56db2e56b9e1ae9bb9dcd1bdecd",
+      "native_b2_newly_covered": 4110,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 4110,
+      "first_successful_search": "prior-pass proposal; neutral integration this pass",
+      "first_successful_search_summary": null,
+      "gate_runs": 2,
+      "last_gate": "recon/results/20261007T212942633633Z-worker-3ea2f34cf5d2.json",
+      "first_scope_receipt": "recon/results/20261007T205621927044Z-region-owner-7f6c2f6947fc.json",
+      "receipt_window_seconds": 2000.706589,
+      "wall_measurement_limit": "Receipt window includes interleaved/parallel work; not exclusive CPU or complete private evidence time",
+      "residuals": [
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_model_pose.obj!?ours_BlendAnimNode@@YAPAUDMatrix@@PAUOursModelAnimNode@@0PBU1@PAU1@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 6,
+          "differing_bytes": 598
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_model_pose.obj!?ours_BlendAnimNode@@YAPAUDMatrix@@PAUOursModelAnimNode@@0PBU1@PAU1@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 11,
+          "differing_bytes": 572
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_model_pose.obj!?ours_BlendModelPose@@YAXPAXPAUOursModelAnim@@1KKMPBUDMatrix@@PAU2@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 4,
+          "differing_bytes": 575
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_model_pose.obj!?ours_D3DQuatToMatrix@@YAXPBMPAUDMatrix@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 99
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_model_pose.obj!?ours_D3DQuatToMatrix@@YAXPBMPAUDMatrix@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 84
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_model_pose.obj!?ours_BlendModelPose@@YAXPAXPAUOursModelAnim@@1KKMPBUDMatrix@@PAU2@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 4,
+          "differing_bytes": 605
+        }
+      ]
+    },
+    {
+      "unit": "Dynamic lightmap pixels/LUTs",
+      "source": "recon/renderer/d3d/d3d_dynamic_lightmap.cpp",
+      "sha256": "f17bfbd90bb0746ed67b36acbca6e9f23f58b6610a00a7245678236ba017ad16",
+      "native_b2_newly_covered": 2121,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 2121,
+      "first_successful_search": "prior-pass proposal; neutral integration this pass",
+      "first_successful_search_summary": null,
+      "gate_runs": 1,
+      "last_gate": "recon/results/20261007T212505319463Z-worker-a25061986402.json",
+      "first_scope_receipt": "recon/results/20261007T211721012401Z-renderer-source-2-d89e4b4dc924.json",
+      "receipt_window_seconds": 464.307062,
+      "wall_measurement_limit": "Receipt window includes interleaved/parallel work; not exclusive CPU or complete private evidence time",
+      "residuals": [
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_dynamic_lightmap.obj!?r_InitSaturateTable@@YAXM@Z"
+          ],
+          "class_heuristic": "unknown",
+          "first_difference": 117,
+          "differing_bytes": 1
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_dynamic_lightmap.obj!?r_InitSaturateTable@@YAXM@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 69,
+          "differing_bytes": 65
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_dynamic_lightmap.obj!?d3d_BuildLightmap@@YAHPAULMPoly@@PAXJKK1J@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 1214
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_dynamic_lightmap.obj!?d3d_BuildLightmap@@YAHPAULMPoly@@PAXJKK1J@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 1194
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_dynamic_lightmap.obj!?d3d_InitLightmapStuff@@YAXXZ"
+          ],
+          "class_heuristic": "unknown",
+          "first_difference": 41,
+          "differing_bytes": 13
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_dynamic_lightmap.obj!?d3d_InitLightmapStuff@@YAXXZ"
+          ],
+          "class_heuristic": "unknown",
+          "first_difference": 46,
+          "differing_bytes": 2
+        }
+      ]
+    },
+    {
+      "unit": "Gouraud poly5617/light656/flush108",
+      "source": "recon/renderer/d3d/d3d_world_gouraud.cpp",
+      "sha256": "06109e3e4bbf91074eca2a6918b381273bf58669d28fbcb7fb6a29d6765b6bfc",
+      "native_b2_newly_covered": 6381,
+      "native_b2_new_strict": 0,
+      "native_b2_written_unproven": 6381,
+      "first_successful_search": "prior-pass proposal; neutral integration this pass",
+      "first_successful_search_summary": null,
+      "gate_runs": 2,
+      "last_gate": "recon/results/20261007T213347679813Z-worker-1e30d332d920.json",
+      "first_scope_receipt": "recon/results/20261007T212020875169Z-renderer-source-2-1022c8ff41f8.json",
+      "receipt_window_seconds": 806.804644,
+      "wall_measurement_limit": "Receipt window includes interleaved/parallel work; not exclusive CPU or complete private evidence time",
+      "residuals": [
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_world_gouraud.obj!?r_DrawTexturedGouraudWorldPoly@@YAXPAUWorldPoly@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 1810
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_world_gouraud.obj!?r_DrawTexturedGouraudWorldPoly@@YAXPAUWorldPoly@@@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 0,
+          "differing_bytes": 1895
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_world_gouraud.obj!?d3d_ApplyGouraudPolyLights@@YAXPAUWorldPoly@@PAVTLVertex@@H@Z"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 5,
+          "differing_bytes": 567
+        },
+        {
+          "image": "d3d.ren@sdk24.2a",
+          "members": [
+            "d3d_world_gouraud.obj!?r_DrawGouraudPolies@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 14,
+          "differing_bytes": 75
+        },
+        {
+          "image": "d3d.ren",
+          "members": [
+            "d3d_world_gouraud.obj!?r_DrawGouraudPolies@@YAXXZ"
+          ],
+          "class_heuristic": "prototype/type",
+          "first_difference": 14,
+          "differing_bytes": 74
+        }
+      ]
+    }
+  ],
+  "tested_family": {
+    "lane": "renderer-source-2",
+    "owner": "renderer-source",
+    "family": "binary-guided-whole-unit-source-recovery",
+    "hypothesis": "Measured B2.0/2.1 bodies, SDK call-linked control flow and engine ABI permit coherent ordinary source without missing internal record assumptions.",
+    "prediction": "New units compile under both pinned ICL versions, their ownership and call interfaces remain consistent, and publication preserves every strict and protected peer; new strict matches are incidental.",
+    "falsifier": "A measured field, callback, algorithm branch or native constant contradicts a proposed source operation, a pinned compiler cannot compile ordinary source, or the unchanged publication gate reports protected loss or non-reproducibility.",
+    "new_evidence": "Per-plane 50-DWORD classification tables and the second N-record output-arena cursor advancement; MatMul call sites at B2 fb60/SDK fae0; page dimension thresholds 2,4,8,16 measured from both read-only PE files.",
+    "next_discriminator": "Recover dynamic lightmap sample/LUT arithmetic and Gouraud-poly binding/fullbrite branches; no frame-slot or operand-order sweeps."
+  },
+  "early_round_limit": "Some initial rounds lack explicit --meta; recorded final-family predictions are not retroactive prior predictions for those rounds.",
+  "diff_audit": "Default git diff --check flags intentionally preserved CRLF on -text source files; cr-at-eol diagnostic is clean. No pinned source-byte normalization.",
+  "new_native_b2_bytes": {
+    "strict": 67,
+    "written_unproven": 48955,
+    "total": 49022
+  },
+  "strict_state_all_eight": {
+    "Client.exe": {
+      "before": {
+        "strict_rows": 1726,
+        "distinct_rvas": 1615,
+        "distinct_rva_coff_bytes": 243066,
+        "strict_row_coff_bytes": 249562
+      },
+      "after": {
+        "strict_rows": 1726,
+        "distinct_rvas": 1615,
+        "distinct_rva_coff_bytes": 243066,
+        "strict_row_coff_bytes": 249562
+      },
+      "unchanged_file": true
+    },
+    "d3d.ren": {
+      "before": {
+        "strict_rows": 183,
+        "distinct_rvas": 176,
+        "distinct_rva_coff_bytes": 38240,
+        "strict_row_coff_bytes": 39264
+      },
+      "after": {
+        "strict_rows": 185,
+        "distinct_rvas": 177,
+        "distinct_rva_coff_bytes": 38320,
+        "strict_row_coff_bytes": 39360
+      },
+      "unchanged_file": false
+    },
+    "d3d.ren@sdk24.2a": {
+      "before": {
+        "strict_rows": 158,
+        "distinct_rvas": 152,
+        "distinct_rva_coff_bytes": 34736,
+        "strict_row_coff_bytes": 35760
+      },
+      "after": {
+        "strict_rows": 159,
+        "distinct_rvas": 152,
+        "distinct_rva_coff_bytes": 34736,
+        "strict_row_coff_bytes": 35776
+      },
+      "unchanged_file": false
+    },
+    "ima.dll": {
+      "before": {
+        "strict_rows": 90,
+        "distinct_rvas": 80,
+        "distinct_rva_coff_bytes": 6895,
+        "strict_row_coff_bytes": 7055
+      },
+      "after": {
+        "strict_rows": 90,
+        "distinct_rvas": 80,
+        "distinct_rva_coff_bytes": 6895,
+        "strict_row_coff_bytes": 7055
+      },
+      "unchanged_file": true
+    },
+    "Server.dll": {
+      "before": {
+        "strict_rows": 1410,
+        "distinct_rvas": 1269,
+        "distinct_rva_coff_bytes": 144172,
+        "strict_row_coff_bytes": 153618
+      },
+      "after": {
+        "strict_rows": 1410,
+        "distinct_rvas": 1269,
+        "distinct_rva_coff_bytes": 144172,
+        "strict_row_coff_bytes": 153618
+      },
+      "unchanged_file": true
+    },
+    "soft.ren": {
+      "before": {
+        "strict_rows": 132,
+        "distinct_rvas": 125,
+        "distinct_rva_coff_bytes": 15408,
+        "strict_row_coff_bytes": 16176
+      },
+      "after": {
+        "strict_rows": 132,
+        "distinct_rvas": 125,
+        "distinct_rva_coff_bytes": 15408,
+        "strict_row_coff_bytes": 16176
+      },
+      "unchanged_file": true
+    },
+    "soft.ren@sdk24.2a": {
+      "before": {
+        "strict_rows": 114,
+        "distinct_rvas": 108,
+        "distinct_rva_coff_bytes": 13264,
+        "strict_row_coff_bytes": 14000
+      },
+      "after": {
+        "strict_rows": 114,
+        "distinct_rvas": 108,
+        "distinct_rva_coff_bytes": 13264,
+        "strict_row_coff_bytes": 14000
+      },
+      "unchanged_file": true
+    },
+    "softsnd.dll": {
+      "before": {
+        "strict_rows": 182,
+        "distinct_rvas": 176,
+        "distinct_rva_coff_bytes": 21254,
+        "strict_row_coff_bytes": 21462
+      },
+      "after": {
+        "strict_rows": 182,
+        "distinct_rvas": 176,
+        "distinct_rva_coff_bytes": 21254,
+        "strict_row_coff_bytes": 21462
+      },
+      "unchanged_file": true
+    }
+  },
+  "gate_runs": 15,
+  "successful_gates": [
+    "recon/results/20261007T202925264668Z-worker-23184f8c24d1.json",
+    "recon/results/20261007T204144833004Z-worker-60f0967fb62f.json",
+    "recon/results/20261007T205125139238Z-worker-12db25748bab.json",
+    "recon/results/20261007T205414657295Z-worker-b57684d372c6.json",
+    "recon/results/20261007T205958656030Z-worker-68518f034d99.json",
+    "recon/results/20261007T210208852388Z-worker-f99957399a2a.json",
+    "recon/results/20261007T210428460739Z-worker-44bfba0ad46f.json",
+    "recon/results/20261007T210653206982Z-worker-a90ba00668d9.json",
+    "recon/results/20261007T210921311615Z-worker-16224e98f96b.json",
+    "recon/results/20261007T211127580993Z-worker-6575d924507a.json",
+    "recon/results/20261007T211331056436Z-worker-a5f264e57b9a.json",
+    "recon/results/20261007T212505319463Z-worker-a25061986402.json",
+    "recon/results/20261007T212721041055Z-worker-8c6f1503aaa7.json",
+    "recon/results/20261007T212942633633Z-worker-3ea2f34cf5d2.json",
+    "recon/results/20261007T213347679813Z-worker-1e30d332d920.json"
+  ],
+  "gate_failures_this_pass": [],
+  "regressions_strict_all_eight": 0,
+  "duplicate_strict_rows_excluded_from_native_credit": [
+    "d3d_LightmapPortalVisible at B2 40850/SDK364f0 overlaps existing strict r_AlwaysTrue"
+  ],
+  "failures_and_dead_ends": [
+    "First pages compile failed: missing stddef and VC5 loop variable redeclarations; ordinary declarations corrected.",
+    "First large-poly compile failed: UTF8 BOM and old ICL2.4 return-type-only template limitation; BOM removed and ordinary typed readers used.",
+    "Model math search overlapped publication and failed InputsChanged; re-run with canonical inputs stable.",
+    "One redundant unchanged pages gate followed a scratch correction script SyntaxError; counted honestly.",
+    "Model DMatrix integration changes four old unproven symbol identities per D3D image; strict peers unchanged.",
+    "Final diff audit found incidental JSON reformatting; original one-space formatting restored and a neutral gate re-ran all-eight protection.",
+    "Earlier pass CMoArray queue lifetime gains remain refused for reproducibility and are not integrated."
+  ],
+  "diagnoses": [
+    "Native unrolled/inlined versus factored clip/state algorithms and original TU/register-entry context are unresolved.",
+    "Per-TU partial layout views are instruction-constrained; gate is object/oracle verification, not a fully linked standalone renderer. Unify port headers after ABI contracts are established.",
+    "Native clip classifications50, local64/40 and arenas512/300 are retained; asset maximum-count invariant unresolved.",
+    "Dynamic lightmap recurrence omits UV cross-term; Surface-axis orthogonality remains to be constrained.",
+    "SDK old32e00 supplies semantic corroboration only for B2 single-pass/material bodies; no guessed SDK RVA binding.",
+    "Model first-root-argument semantics and empty ctor/lifetime guards remain uncertain."
+  ],
+  "next_units": [
+    "World-model geometry337a0/6511B and35110/3713B",
+    "Sky extents2ce30/5187B jointly with soft5ed0/5091B",
+    "Large sprite billboard/rotatable clipping"
+  ],
+  "unchanged_constraints": [
+    "No tooling/verifier changes",
+    "No main edits",
+    "No oracle execution or mutation",
+    "No commits/history changes",
+    "No byte-forcing codegen permutations"
+  ]
+}
