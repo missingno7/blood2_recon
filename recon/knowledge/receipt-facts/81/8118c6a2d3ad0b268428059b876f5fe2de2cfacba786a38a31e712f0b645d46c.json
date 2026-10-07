@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["d3d_dynamic_lightmap.obj!?d3d_ClampLightmapByte@@YAKH@Z","d3d_dynamic_lightmap.obj!?d3d_LightmapChannelDelta@@YAHHE@Z","d3d_dynamic_lightmap.obj!?d3d_BuildLightmap@@YAHPAULMPoly@@PAXJKK1J@Z","d3d_dynamic_lightmap.obj!?r_InitSaturateTable@@YAXM@Z","d3d_dynamic_lightmap.obj!?d3d_InitLightmapStuff@@YAXXZ"]}

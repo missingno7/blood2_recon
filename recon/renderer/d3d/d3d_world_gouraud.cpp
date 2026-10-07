@@ -1,0 +1,379 @@
+// Recovered ordinary source proposal for Blood II 2.1 d3d.ren RVA 0x22ae4 (5,617 bytes).
+// Function label and field labels are OURS; algorithm is binary-guided and remains unproven.
+// Caller evidence: r_DrawGouraudPolies dequeues a WorldPoly and installs that item's clip mask.
+#include "r_slots.h"
+#include "3d_ops.h"
+#include "matrix_ops.h"
+#include <math.h>
+#include <stddef.h>
+#include <string.h>
+#define ASSERT(exp)
+#include "struct_bank.h"
+
+struct SharedTexture;
+struct WorldPoly;
+struct SPolyVertex
+{
+    DVector *m_pPos;
+    float U, V, LMU, LMV;
+    uint8 BGRA[4];
+};
+struct WorldPoly
+{
+    uint8 m_Unknown00[0x40];
+    WORD m_nVertices;
+    WORD m_nExtraVertices;
+    SPolyVertex m_Vertices[1];
+};
+struct Surface
+{
+    uint8 m_Unknown00[0x48];
+    SharedTexture *m_pTexture;
+};
+struct ViewParams { uint8 m_Unknown00[0x22c]; };
+struct FramePackedColor { uint8 b, g, r, a; };
+struct RTexture
+{
+    float m_UScale, m_VScale;
+    LPDIRECT3DTEXTURE2 m_pD3DTexture;
+    IDirectDrawSurface4 *m_pSurface;
+    uint32 m_MemoryBytes;
+    WORD m_FrameCode;
+    void *m_pData;
+#ifndef D3D_SDK242
+    DLink m_Link;
+    WORD m_Width, m_Height;
+    SharedTexture *m_pSharedTexture;
+    uint8 m_bFullbrite, m_Stage;
+    WORD m_b8Bit;
+    uint32 m_Flags;
+    RTexture *m_pNext;
+#endif
+};
+#ifdef D3D_SDK242
+struct GouraudTextureNode
+{
+    DLink m_Link;
+    WORD m_Width, m_Height;
+    SharedTexture *m_pSharedTexture;
+    WORD m_bFullbrite, m_b8Bit;
+    RTexture m_Texture;
+};
+#endif
+
+typedef char WorldPolyVertexSize[(sizeof(SPolyVertex)==0x18)?1:-1];
+typedef char WorldPolyVertexOffset[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
+typedef char GouraudTLVertexSize[(sizeof(TLVertex)==0x20)?1:-1];
+
+extern uint32 g_ClipMask;
+extern int g_nClipTests;
+extern int g_nLightTests;
+extern int g_nWorldPoliesDrawn;
+extern int g_NormalTextureStage;
+extern int g_bGouraudFullbrites;
+extern int g_CV_FogEnable;
+extern float g_NearZ, g_FarZ;
+extern ViewParams g_ViewParams;
+extern TLVertex *g_pClipVerts;
+extern LPDIRECT3DDEVICE3 g_pD3DDevice;
+extern uint8 g_LightScaleMaps[3][256];
+extern FramePackedColor g_FrameLightColorPacked;
+extern uint8 g_FrameByte_52a14;
+extern RTexture *d3d_BindWorldTexture(SharedTexture *, int);
+#ifndef D3D_SDK242
+extern float g_TextureUVScale[2][2];
+#endif
+extern void r_ReallyDrawFlatPoly(WorldPoly *);
+extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
+// OURS: descriptive declaration of the distinct 32-byte Gouraud-light helper at B2 RVA 0x9000.
+extern void d3d_ApplyGouraudPolyLights(WorldPoly *, TLVertex *, int);
+extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
+extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
+
+struct GouraudLightLink { GouraudLightLink *m_pNext; void *m_pLight; };
+struct GouraudPlane { DVector m_Normal; float m_Distance; };
+struct GouraudSurfaceView
+{
+    uint8 m_Unknown00[0x48];
+    SharedTexture *m_pTexture;
+    GouraudPlane *m_pPlane;
+};
+struct GouraudLight
+{
+    uint8 m_Unknown00[0x30];
+    uint8 m_Red, m_Green, m_Blue;
+    uint8 m_Unknown33[5];
+    DVector m_Position;
+    uint8 m_Unknown44[0xe4];
+    float m_Radius;
+};
+
+// Binary-guided body for B2 RVA 0x9000. The supplied third argument is not read;
+// the loop count comes from WorldPoly +0x40. Field labels are OURS.
+void d3d_ApplyGouraudPolyLights(WorldPoly *pPoly, TLVertex *pVertices, int unusedCount)
+{
+    GouraudLightLink *pLink = *(GouraudLightLink **)((uint8 *)pPoly + 0x18);
+    GouraudSurfaceView *pSurface = *(GouraudSurfaceView **)((uint8 *)pPoly + 0x10);
+    GouraudPlane *pPlane;
+    (void)unusedCount;
+    if(!pLink)
+        return;
+    pPlane = pSurface->m_pPlane;
+    for(; pLink; pLink=pLink->m_pNext)
+    {
+        GouraudLight *pLight=(GouraudLight *)pLink->m_pLight;
+        float planeDistance=pLight->m_Position.x*pPlane->m_Normal.x;
+        int i;
+        ++g_nLightTests;
+        planeDistance += pLight->m_Position.y*pPlane->m_Normal.y;
+        planeDistance += pLight->m_Position.z*pPlane->m_Normal.z;
+        planeDistance -= pPlane->m_Distance;
+        if(planeDistance<0.0f)
+            planeDistance=-planeDistance;
+        if(planeDistance>=pLight->m_Radius)
+            continue;
+        float invRadius=1.0f/pLight->m_Radius;
+        float radiusSquared=pLight->m_Radius*pLight->m_Radius;
+        for(i=0;i<pPoly->m_nVertices;++i)
+        {
+            TLVertex *pVertex=(TLVertex *)((uint8 *)pVertices+i*0x20);
+            float dx=pVertex->m_Vec.x-pLight->m_Position.x;
+            float dy=pVertex->m_Vec.y-pLight->m_Position.y;
+            float dz=pVertex->m_Vec.z-pLight->m_Position.z;
+            float distanceSquared=dx*dx+dy*dy+dz*dz;
+            if(distanceSquared<radiusSquared)
+            {
+                float attenuation=1.0f-(float)sqrt(distanceSquared)*invRadius;
+                uint8 *color=(uint8 *)&pVertex->color;
+                int blue=color[0]+(int)(pLight->m_Blue*attenuation);
+                int green=color[1]+(int)(pLight->m_Green*attenuation);
+                int red=color[2]+(int)(pLight->m_Red*attenuation);
+                color[0]=(uint8)(blue<0?0:(blue>255?255:blue));
+                color[1]=(uint8)(green<0?0:(green>255?255:green));
+                color[2]=(uint8)(red<0?0:(red>255?255:red));
+            }
+        }
+    }
+}
+
+static int r_GouraudInside(const DVector &v, int plane)
+{
+    switch(plane)
+    {
+    case 0: return !(v.z < g_NearZ);
+    case 1: return !(-v.z >= v.x);
+    case 2: return !(v.y >= v.z);
+    case 3: return !(v.x >= v.z);
+    case 4: return !(-v.z >= v.y);
+    default: return !(v.z > g_FarZ);
+    }
+}
+static float r_GouraudClipT(const DVector &a, const DVector &b, int plane)
+{
+    switch(plane)
+    {
+    case 0: return (g_NearZ-a.z)/(b.z-a.z);
+    case 1: return -(a.x+a.z)/((b.x-a.x)+b.z-a.z);
+    case 2: return -(a.y-a.z)/((b.y-a.y)-b.z+a.z);
+    case 3: return -(a.x-a.z)/((b.x-a.x)-b.z+a.z);
+    case 4: return -(a.y+a.z)/((b.y-a.y)+b.z-a.z);
+    default:return (g_FarZ-a.z)/(b.z-a.z);
+    }
+}
+static void r_GouraudClipIntersection(TLVertex *out, const TLVertex *a,
+    const TLVertex *b, int plane)
+{
+    float t=r_GouraudClipT(a->m_Vec,b->m_Vec,plane);
+    int i;
+    uint8 *dst=(uint8 *)out;
+    const uint8 *pa=(const uint8 *)a, *pb=(const uint8 *)b;
+    *out=*a;
+    out->m_Vec.x=a->m_Vec.x+t*(b->m_Vec.x-a->m_Vec.x);
+    out->m_Vec.y=a->m_Vec.y+t*(b->m_Vec.y-a->m_Vec.y);
+    out->m_Vec.z=a->m_Vec.z+t*(b->m_Vec.z-a->m_Vec.z);
+    switch(plane)
+    {
+    case 0: out->m_Vec.z=g_NearZ; break;
+    case 1: out->m_Vec.x=-out->m_Vec.z; break;
+    case 2: out->m_Vec.y=out->m_Vec.z; break;
+    case 3: out->m_Vec.x=out->m_Vec.z; break;
+    case 4: out->m_Vec.y=-out->m_Vec.z; break;
+    default:out->m_Vec.z=g_FarZ; break;
+    }
+    for(i=0;i<4;++i)
+        dst[0x10+i]=(uint8)RoundFloatToInt((float)pa[0x10+i]+
+            t*((int)pb[0x10+i]-(int)pa[0x10+i]));
+    out->tu=a->tu+t*(b->tu-a->tu);
+    out->tv=a->tv+t*(b->tv-a->tv);
+}
+static int r_ClipGouraudPlane(TLVertex **ppVertices, int *pnVertices,
+    TLVertex **ppOutput, int plane)
+{
+    int inside[50];
+    int i, n=*pnVertices, nInside=0;
+    TLVertex *vertices=*ppVertices;
+    TLVertex *firstOutput=*ppOutput;
+    ++g_nClipTests;
+    for(i=0;i<n;++i)
+    {
+        inside[i]=r_GouraudInside(vertices[i].m_Vec,plane);
+        nInside+=inside[i];
+    }
+    if(nInside==0) return 0;
+    if(nInside==n) return 1;
+    for(i=0;i<n;++i)
+    {
+        int previous=(i==0)?n-1:i-1;
+        const TLVertex *a=&vertices[previous];
+        const TLVertex *b=&vertices[i];
+        if(inside[previous]) *(*ppOutput)++=*a;
+        if(inside[previous]!=inside[i])
+            r_GouraudClipIntersection((*ppOutput)++,a,b,plane);
+    }
+    *ppVertices=firstOutput;
+    *pnVertices=(int)(*ppOutput-firstOutput);
+    // The target reserves one output-list span before the next enabled plane.
+    *ppOutput+=*pnVertices;
+    return 1;
+}
+static int r_ClipGouraudWorldPoly(TLVertex **ppVertices, int *pnVertices,
+    TLVertex **ppOutput)
+{
+    if((g_ClipMask&0x01) && !r_ClipGouraudPlane(ppVertices,pnVertices,ppOutput,0)) return 0;
+    if((g_ClipMask&0x04) && !r_ClipGouraudPlane(ppVertices,pnVertices,ppOutput,1)) return 0;
+    if((g_ClipMask&0x08) && !r_ClipGouraudPlane(ppVertices,pnVertices,ppOutput,2)) return 0;
+    if((g_ClipMask&0x10) && !r_ClipGouraudPlane(ppVertices,pnVertices,ppOutput,3)) return 0;
+    if((g_ClipMask&0x20) && !r_ClipGouraudPlane(ppVertices,pnVertices,ppOutput,4)) return 0;
+    if((g_ClipMask&0x02) && !r_ClipGouraudPlane(ppVertices,pnVertices,ppOutput,5)) return 0;
+    return 1;
+}
+
+// OURS role label: render one queued, vertex-lit world polygon with its normal texture.
+void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
+{
+    TLVertex localVertices[40]; // Target's no-op array construction count is 0x28.
+    TLVertex *vertices=localVertices;
+    SPolyVertex *source;
+    int count, i;
+    uint8 *color;
+    Surface *surface;
+    RTexture *texture;
+
+    d3d_GetPolyVertices(pPoly,&source,&count);
+    for(i=0;i<count;++i,++source,++vertices)
+    {
+        vertices->m_Vec=*source->m_pPos;
+        color=(uint8 *)&vertices->color;
+        color[0]=g_LightScaleMaps[2][source->BGRA[0]];
+        color[1]=g_LightScaleMaps[1][source->BGRA[1]];
+        color[2]=g_LightScaleMaps[0][source->BGRA[2]];
+        color[3]=g_FrameByte_52a14;
+        vertices->tu=source->U;
+        vertices->tv=source->V;
+    }
+    vertices=localVertices;
+    d3d_ApplyGouraudPolyLights(pPoly,vertices,count);
+
+    if(g_ClipMask)
+    {
+        for(i=0;i<count;++i)
+            r_TransformFlatClipVertex(&vertices[i],&g_ViewParams);
+        TLVertex *clipOutput=g_pClipVerts;
+        if(!r_ClipGouraudWorldPoly(&vertices,&count,&clipOutput))
+            return;
+        for(i=0;i<count;++i)
+            ProjectVertexToScreen(&vertices[i],&g_ViewParams);
+    }
+    else
+    {
+        DMatrix *matrix=(DMatrix *)((uint8 *)&g_ViewParams+0x1dc);
+        for(i=0;i<count;++i)
+            vertices[i].rhw=MatVMul_InPlace_H(matrix,&vertices[i].m_Vec);
+    }
+
+    surface=*(Surface **)((uint8 *)pPoly+0x10);
+    texture=d3d_BindWorldTexture(surface->m_pTexture,g_NormalTextureStage);
+    if(!texture)
+    {
+        r_ReallyDrawFlatPoly(pPoly);
+        return;
+    }
+    for(i=0;i<count;++i)
+    {
+#ifdef D3D_SDK242
+        vertices[i].tu*=texture->m_UScale;
+        vertices[i].tv*=texture->m_VScale;
+#else
+        vertices[i].tu*=g_TextureUVScale[0][0];
+        vertices[i].tv*=g_TextureUVScale[0][1];
+#endif
+    }
+
+    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+        (LPVOID)vertices,count,
+        D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
+    {
+        int bFullbrite;
+#ifdef D3D_SDK242
+        GouraudTextureNode *pNode=(GouraudTextureNode *)texture->m_pData;
+        bFullbrite=pNode->m_bFullbrite;
+#else
+        RTexture *pNode=(RTexture *)texture->m_pData;
+        bFullbrite=pNode->m_bFullbrite;
+#endif
+    if(bFullbrite && g_bGouraudFullbrites)
+    {
+        if(g_CV_FogEnable)
+            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE,FALSE);
+        for(i=0;i<count;++i)
+            vertices[i].color=0xffffffff;
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,TRUE);
+        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+            (LPVOID)vertices,count,
+            D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,FALSE);
+        if(g_CV_FogEnable)
+            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE,TRUE);
+    }
+    }
+    ++g_nWorldPoliesDrawn;
+}
+
+// B2 RVA 0x24160 is a queue-flush wrapper in this existing TU; definition is
+// absent there. The queue record labels and this role name are OURS.
+struct PolyQ
+{
+    WorldPoly *m_pPoly;
+    uint32 m_Unknown04[3];
+    uint32 m_ClipMask;
+    PolyQ *m_pNext;
+};
+struct GouraudQueueGroup
+{
+    SharedTexture *m_pTexture;
+    PolyQ *m_pPolies;
+    GouraudQueueGroup *m_pNext;
+};
+extern PolyQ *g_GouraudQHead; // The runtime value is a texture-group list; preserve the existing declaration type.
+extern StructBank g_ObjectQueueBank, g_TextureQBank;
+void r_DrawGouraudPolies()
+{
+    GouraudQueueGroup *pGroup=(GouraudQueueGroup *)g_GouraudQHead;
+    while(pGroup)
+    {
+        GouraudQueueGroup *pNextGroup=pGroup->m_pNext;
+        PolyQ *pItem=pGroup->m_pPolies;
+        while(pItem)
+        {
+            PolyQ *pNext=pItem->m_pNext;
+            g_ClipMask=pItem->m_ClipMask;
+            r_DrawTexturedGouraudWorldPoly(pItem->m_pPoly);
+            sb_Free(&g_ObjectQueueBank,pItem);
+            pItem=pNext;
+        }
+        *(void **)((uint8 *)pGroup->m_pTexture+0x1c)=0;
+        sb_Free(&g_TextureQBank,pGroup);
+        pGroup=pNextGroup;
+    }
+    g_GouraudQHead=0;
+}

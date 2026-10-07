@@ -5434,7 +5434,7 @@
   },
   "recon/renderer/common/world_visibility.cpp": {
    "origin": "binary-guided own",
-   "evidence": "Existing source header; preserved unchanged",
+   "evidence": "Binary-guided source header and renderer_source_2 measurements; existing strict callbacks retained",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -5446,7 +5446,24 @@
       "soft.ren@sdk24.2a"
      ]
     }
-   ]
+   ],
+   "renderer_source_2": {
+    "classification": "BINARY_DECOMPILED",
+    "source_text_seed": null,
+    "evidence": "Read-only D3D2.1 RVAs3f370,3f490,3f824,3fdd4,40860,40d20; SDK34ec0,34fd0,35354,35924,36500,369c0; engine wave4 layouts; stock released dynarray header",
+    "status": "Six new algorithm bodies written-unproven; existing strict callbacks retained",
+    "native_bytes": 5910,
+    "labels": "OURS provisional names; original TU filename unknown",
+    "publication": "recon/results/20261007T202925264668Z-worker-23184f8c24d1.json"
+   },
+   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "renderer_source_2_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 5910,
+    "last_publication": "recon/results/20261007T202925264668Z-worker-23184f8c24d1.json",
+    "source_sha256": "e002e2b3371ac13e529952c6b7e716021f0b6aa58cd0e3c1cd0d9911833054a1",
+    "evidence_note": "recon/experiments/renderer_source2_evidence.md"
+   }
   },
   "recon/renderer/soft/soft_stipple.cpp": {
    "origin": "binary-guided own",
@@ -20936,6 +20953,218 @@
    "notes": "region-lead-2: ordinary source back-evolved to two LT1 retail peers. Full Node/FastNode/Leaf views supported by existing de_world_lt1.h; local aliases, ownership hypothesis and comments OURS. Five-argument recursive leaf linker, direct Node leaf pointer, no later allocation guard; protected void object-add ABI retained. Seed instructions/comments with later source addresses are not proof for this image. LT1 full ownership working hypothesis from Shogo link order and existing header markers; include later de_objects.cpp transform in same TU, do not reproduce later split. Published source-safe leaf subset only; complete two matrix-dependent functions stay private because the unchanged gate reports a protected constant binding conflict. No helper ignore added to hide that conflict; fresh already-proven generic ctor/bank helper copies alone ignored.",
    "extra_bases": {
     "src/world/de_objects.cpp": "bbaa0eb4f06525029bbc00d40bcbe50031abbe464be3bc4332289206a273dfd5"
+   }
+  },
+  "recon/renderer/d3d/d3d_world_dispatch.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "evidence": [
+    "B2.1 world dispatcher 0x3da30/1456B, queue 0x3dfe0/192B, states0x3e0a0/226B and0x3e190/50B, UVupdate0xabc0/67B",
+    "B2.0 control-flow corroboration",
+    "SDKqueue0x33aa0/states0x33b60/0x33c90; olderSDKdispatcher32e00 differs",
+    "Released struct_bank.h and dlink.h included, not copied seed bodies"
+   ],
+   "names": "New partial views, helper labels and TU boundary OURS; existing global symbols preserved",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_world_dispatch.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "renderer_source_2_measurement": {
+    "new_native_b2_strict_bytes": 67,
+    "new_native_b2_written_unproven_bytes": 1924,
+    "last_publication": "recon/results/20261007T211331056436Z-worker-a5f264e57b9a.json",
+    "source_sha256": "13b7e46fe955428f87b62e24d4d4ddf1820098edc88427ba7723ddaca18dd6f5",
+    "evidence_note": "recon/experiments/renderer_source2_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_lightmap_pages.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "evidence": [
+    "B2.1/B2.0 raw identical eight bodies36a64..37b60 (4268 nativeB)",
+    "Engine wave4 WorldPoly44Bheader/Surface5cB/WorldBsp168B/MainWorldccB",
+    "SDK strict-caller anchorsPageIn30e80/FreePages31950",
+    "AVP2 unk/10034000.cpp and Ozymandias page-in lifecycle comparisons constrain high-level ownership, not implementation text"
+   ],
+   "names": "OURS new TU, member and helper labels; existing callback/global symbols preserved",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_lightmap_pages.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "renderer_source_2_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 4268,
+    "last_publication": "recon/results/20261007T211127580993Z-worker-6575d924507a.json",
+    "source_sha256": "bba84201deafc5964ba899448a4112c175b4580f2fdb73a9faa7f862860e181e",
+    "evidence_note": "recon/experiments/renderer_source2_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_worldpoly_singlepass.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "New TU, function and field labels OURS; existing ABI and global symbols retained",
+   "evidence": [
+    "B2.1 native bodies; B2.0 raw-byte and control-flow corroboration",
+    "SDK 24.2a older renderer control-flow and measured layout constraints; no speculative polygon RVA bindings",
+    "Released engine vector/matrix and renderer interface headers are included, not transplanted bodies"
+   ],
+   "native_bytes_b2": 13611,
+   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_worldpoly_singlepass.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_2_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 13611,
+    "last_publication": "recon/results/20261007T210653206982Z-worker-a90ba00668d9.json",
+    "source_sha256": "943b77fd2ebf66c52fd49accb5d94c7adad81ede12c727d84711508dabb342d3",
+    "evidence_note": "recon/experiments/renderer_source2_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_world_material.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "New TU, function and field labels OURS; existing ABI and global symbols retained",
+   "evidence": [
+    "B2.1 native bodies; B2.0 raw-byte and control-flow corroboration",
+    "SDK 24.2a older renderer control-flow and measured layout constraints; no speculative polygon RVA bindings",
+    "Released engine vector/matrix and renderer interface headers are included, not transplanted bodies"
+   ],
+   "native_bytes_b2": 10630,
+   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_world_material.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_2_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 10630,
+    "last_publication": "recon/results/20261007T210921311615Z-worker-16224e98f96b.json",
+    "source_sha256": "b823e5fd0ac2f76e0c773d1e6a20e0e29c133ca05b143ca081a5b4b7894e7eb3",
+    "evidence_note": "recon/experiments/renderer_source2_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_pose.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "New TU, function and field labels OURS; existing ABI and global symbols retained",
+   "evidence": [
+    "B2.0/2.1 raw-identical model245/1078/2787B spans; SDK33cd0/33dd0/34220 call-linked counterparts",
+    "Verified model/anim/frame layouts, shortest-arc interpolation and hierarchy/auxiliary transform control flow",
+    "Released DMatrix/MatMul used; native calls B2fb60/SDKfae0; names and first root argument remain provisional"
+   ],
+   "native_bytes_b2": 4110,
+   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_pose.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_2_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 4110,
+    "last_publication": "recon/results/20261007T212942633633Z-worker-3ea2f34cf5d2.json",
+    "source_sha256": "9127d3c89c88f3cdbd9aabed8132454d5bb6c56db2e56b9e1ae9bb9dcd1bdecd",
+    "evidence_note": "recon/experiments/renderer_source2_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_dynamic_lightmap.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "New TU and private field views OURS; existing Build/Init/curve API symbols reused",
+   "evidence": [
+    "B2.0/2.1 three raw-identical body spans361f0/1908B,36970/81B,369d0/132B",
+    "SDK call-linked Build30420,Init30bc0,curve30c00: algorithm/ABI constraints, not byte identity",
+    "FastLight registration B2 dataentry4e7ac -> value52b84; SDK44798 ->48b74",
+    "Native first/second-difference squared-distance recurrence, signedQ16 RGB565 adjustment and clamp tables"
+   ],
+   "native_bytes_b2": 2121,
+   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_dynamic_lightmap.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_2_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 2121,
+    "last_publication": "recon/results/20261007T212505319463Z-worker-a25061986402.json",
+    "source_sha256": "f17bfbd90bb0746ed67b36acbca6e9f23f58b6610a00a7245678236ba017ad16",
+    "evidence_note": "recon/experiments/renderer_source2_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_world_gouraud.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "New TU and private field/helper labels OURS; existing queue API preserved",
+   "evidence": [
+    "B2.0/2.1 raw-identical bodies22ae4/5617B,9000/656B,24160/108B",
+    "SDK EndWorld ->21f20wrapper110B ->21474poly2574B: call-linked semantic comparator, not identity",
+    "Released TLVertex/StructBank/MatMul interfaces and verified WorldPoly44/vertex24 layouts",
+    "Separate SharedTexture+1c Gouraud queue cache; fullbrite prefix/node differences; native 50-classification/2N clip arena advancement"
+   ],
+   "native_bytes_b2": 6381,
+   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_world_gouraud.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_2_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 6381,
+    "last_publication": "recon/results/20261007T213347679813Z-worker-1e30d332d920.json",
+    "source_sha256": "06109e3e4bbf91074eca2a6918b381273bf58669d28fbcb7fb6a29d6765b6bfc",
+    "evidence_note": "recon/experiments/renderer_source2_evidence.md"
    }
   }
  },

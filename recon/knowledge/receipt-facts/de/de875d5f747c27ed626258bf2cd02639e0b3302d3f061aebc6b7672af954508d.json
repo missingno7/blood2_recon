@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":["d3d_lightmap_pages.obj!?d3d_LightmapPortalVisible@@YAHPAX@Z"],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":{"__warm_fact__":"7129280068a3eb12f832ae7bf03b5f4b9c9933fb67482188d26bee61a3b3bb97"},"unchanged_strict":[]}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["d3d_model_pose.obj!?ours_D3DQuatToMatrix@@YAXPBMPAUOursMatrix4@@@Z","d3d_model_pose.obj!?ours_ApplyAuxiliaryMatrix@@YAXPAUOursMatrix4@@PBM@Z","d3d_model_pose.obj!?ours_BlendModelPose@@YAXPAXPAUOursModelAnim@@1KKMPBUOursMatrix4@@PAU2@@Z","d3d_model_pose.obj!?ours_BlendAnimNode@@YAPAUOursMatrix4@@PAUOursModelAnimNode@@0PBU1@PAU1@@Z"]}
