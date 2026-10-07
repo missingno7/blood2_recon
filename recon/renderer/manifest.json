@@ -1569,6 +1569,9 @@
    "defines": {
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
+    ],
+    "soft.ren@sdk24.2a": [
+     "D3D_SDK242"
     ]
    },
    "cflags": {
@@ -1581,18 +1584,24 @@
     "d3d.ren": {
      "r_VLTagPolies": "0x40340",
      "r_TagVisibleLeaves": "0x40720",
-     "r_AlwaysTrue": "0x40850"
+     "r_AlwaysTrue": "0x40850",
+     "r_CollectLeafObjects": "0x3f3f0",
+     "r_CollectVisibleObjects": "0x407e0"
     },
     "d3d.ren@sdk24.2a": {
      "r_TagVisibleLeaves": "0x36320",
      "r_VLTagPolies": "0x35f20",
-     "r_AlwaysTrue": "0x364f0"
+     "r_AlwaysTrue": "0x364f0",
+     "r_CollectLeafObjects": "0x34f50",
+     "r_CollectVisibleObjects": "0x36490"
     },
     "soft.ren": {
-     "r_AlwaysTrue": "0x27c10"
+     "r_AlwaysTrue": "0x27c10",
+     "r_CollectVisibleObjects": "0x27b90"
     },
     "soft.ren@sdk24.2a": {
-     "r_AlwaysTrue": "0x21f80"
+     "r_AlwaysTrue": "0x21f80",
+     "r_CollectVisibleObjects": "0x240c0"
     }
    }
   },
@@ -1649,7 +1658,8 @@
      "re:^\\?\\?_GCSLRenderer": "0x13620",
      "?Init@CSLRenderer@@QAEHXZ": "0x141c0",
      "SLPolygonInit": "0x13600",
-     "??0CSLActiveEdgeTable@@QAE@XZ": "0x11030"
+     "??0CSLActiveEdgeTable@@QAE@XZ": "0x11030",
+     "?Term@CSLEdgeTable@@QAEXXZ": "0x113c0"
     },
     "soft.ren@sdk24.2a": {
      "??0CSLEdgeTable@@QAE@XZ": "0x128f0",
@@ -1661,7 +1671,8 @@
      "re:^\\?\\?_GCSLRenderer": "0x13bb0",
      "?Init@CSLRenderer@@QAEHXZ": "0x146f0",
      "SLPolygonInit": "0x13b90",
-     "??0CSLActiveEdgeTable@@QAE@XZ": "0x125f0"
+     "??0CSLActiveEdgeTable@@QAE@XZ": "0x125f0",
+     "?Term@CSLEdgeTable@@QAEXXZ": "0x12960"
     }
    },
    "include_dirs": [
