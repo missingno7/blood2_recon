@@ -42,12 +42,13 @@ CSLEdgeTable::CSLEdgeTable() {
  mipScale[8]=0.00390625f;
 }
 void CSLEdgeTable::Term() {
+ if(!edges) return;
+ Clear();
  if(edges) {
-  Clear();
-  if(edges) delete [] edges;
+  delete [] edges;
   edges=0;
-  initted=0;
  }
+ initted=0;
 }
 void CSLEdgeTable::Clear() {
  for(int y=0;y<height;++y) {

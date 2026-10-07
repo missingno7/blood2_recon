@@ -6,6 +6,8 @@
 // are OURS provisional labels unless a line cites an existing verified declaration; offsets/layout evidence does not authenticate names.
 // Verification by unchanged scripts/build_renderer.py: wrapper is EXACT_MATCH at d3d.ren 2.1 0x40720 and SDK 24.2a 0x36320. The static
 // r_VLTagPolies helper remains UNPROVEN at 0x40340 / SDK 0x35f20; its body is incomplete binary-guided reconstruction.
+// Phase 9: leaf collector is strict on both D3D images; visible collector is strict on all four images.
+// Callback labels and the output-bound representation remain OURS; software leaf collector is unproven.
 #include "r_common.h"
 
 struct WorldBsp;
@@ -54,6 +56,7 @@ struct LTObject // OURS field labels; renderer runtime offsets are binary-observ
     WORD m_FrameCode;
     signed char m_Type;
     uint8 prefix6f[0xb5];
+    uint32 m_ObjectListStop; // OURS +0x124; nonzero ends the callback list walk.
 };
 
 struct TagAttachment // OURS: inferred chain node with next at +0x24.
@@ -81,12 +84,12 @@ struct TagDrawContext // OURS: stack context layout from target stores at +0x00.
 };
 // These call-target labels remain provisional; each address is binary-observed, names are OURS.
 extern void d3d_SetSoftSky(); // callbacks initialized at +0x08 and +0x0c.
-extern void r_CollectVisibleObjects(); // OURS: callback target 0x407e0.
+extern void r_CollectVisibleObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint32 *pCount); // OURS: callback target 0x407e0.
 static int r_AlwaysTrue() { return 1; } // OURS: observed unconditional visibility callback.
 extern void r_RenderWorldBlocks(TagDrawContext *pContext); // OURS: target 0x40860.
 extern void r_ProcessObjectAttachments(LTObject *pObject); // OURS: callback target 0x3f370.
 extern void r_TagLeafObjects(void *pLeafList, LTObject **ppObjects, uint32 *pCount); // OURS: callback target 0x3f490.
-extern void r_CollectLeafObjects(TagDLink *pObjectList, LTObject **ppObjects, uint32 *pCount); // OURS: callback target 0x3f3f0.
+extern void r_CollectLeafObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint32 *pCount); // OURS: callback target 0x3f3f0.
 extern int r_IsPortalVisible(void *pPortal); // 0x13310; manifest-bound common_draw function.
 extern void r_DrawBspPrepass(void *pRoot); // OURS: target 0x3f824.
 extern void r_DrawWorldRoot(void *pRoot); // OURS: alternate target 0x3fdd4.
@@ -265,4 +268,47 @@ void r_TagVisibleLeaves()
         return;
     }
     r_VLTagPolies(1);
+}
+
+// OURS: distinct object frame counter; not the world/leaf counter.
+extern WORD g_TagObjectFrameCode;
+// OURS provisional label: all filter offsets and link orientation are observed.
+void r_CollectLeafObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint32 *pCount)
+{
+    TagDLink *pLink;
+    LTObject *pObject;
+    for(pLink=pObjectList->m_pPrev; pLink!=pObjectList; pLink=pLink->m_pPrev)
+    {
+        pObject=(LTObject *)pLink->m_pData;
+        if(pObject->m_ObjectListStop) return;
+        if((pObject->m_Flags & 1) && pObject->m_FrameCode != g_TagObjectFrameCode &&
+           g_ObjectHandlers[pObject->m_Type].m_ProcessObjectFn &&
+           pObject->m_Type != 7 && !(pObject->m_Flags & 0x1000))
+        {
+            (*ppObjects)[(*pCount)++] = pObject;
+        }
+    }
+}
+
+extern LTObject **g_ObjectOutputLimit; // OURS pointer bound at B2 D3D +0x54fe0.
+extern TagDrawContext *g_pTagDrawContext; // OURS context pointer at +0x54fe4.
+void r_CollectVisibleObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint32 *pCount)
+{
+    TagDLink *pLink;
+    LTObject *pObject;
+    for(pLink=pObjectList->m_pPrev; pLink!=pObjectList; pLink=pLink->m_pPrev)
+    {
+        pObject=(LTObject *)pLink->m_pData;
+        if(pObject->m_ObjectListStop) return;
+        if(
+#ifndef D3D_SDK242
+           *ppObjects < g_ObjectOutputLimit &&
+#endif
+           pObject->m_FrameCode != g_pTagDrawContext->m_FrameCode)
+        {
+            uint32 index = *pCount;
+            *pCount = index + 1;
+            (*ppObjects)[index] = pObject;
+        }
+    }
 }
