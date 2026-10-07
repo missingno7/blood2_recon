@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["version",1],["kind","handoff"],["suite","renderer"],["lane","renderer-source"],["scope","recon/renderer/common/world_visibility.cpp"],["source_identity",{"recon/renderer/common/world_visibility.cpp":"079bf320d7f0ce74ca543b48d4e588221100c5dc4bfee1cf45dd88bcbe197bf2"}]]}
