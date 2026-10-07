@@ -27,7 +27,45 @@ python scripts/engine_inventory.py  # analysis/engine_functions.json, docs/engin
 python scripts/build_engine.py     # compile recon/engine TUs, strict-verify -> analysis/engine_recon_status.json
 python scripts/errnames.py         # RETURN_ERROR original names -> analysis/engine_errnames.json
 python scripts/atlas.py            # analysis/atlas.json, docs/atlas.md (reconstruction atlas)
+python scripts/seedsweep.py --seed avp2 --module Client.exe --module Server.dll
+python scripts/leverage.py --top 40 # analysis/leverage.json, docs/leverage.md
+python scripts/build_drivers.py     # compile and strictly verify sound/music drivers
+python scripts/build_renderer.py    # compile and strictly verify renderer TUs
+python scripts/deltaclass.py pe:assets/b2.1/Server.dll:0x13ab pe:assets/b2.1/Client.exe:0x14d0
+python scripts/deltacalib.py        # cross-module positive / negative calibration
+python scripts/seedtext_audit.py --edits # audit inserted text in recon/seeded/*/edits.json
 ```
+
+`analysis/atlas_corrections.json` is reviewed evidence and is committed; the atlas JSON and Markdown
+are regenerated from it along with the inventory, strict status and sibling evidence. The
+`deltaclass.py` example compares strict `bm_BindModule` copies without changing strict status.
+`deltacalib.py` prints a fresh same-source positive / nearest-size negative calibration. Seed sweeps
+need their source snapshot, historical toolchain and SDK includes under the paths described
+in the script headers; `--recompile` rebuilds cached seed objects.
+
+Dreamcast evidence regeneration (retail disc image stays under ignored `assets/`):
+
+```
+python scripts/gdrom.py extract "<cue>" build/candidates/kiss_dc/fs
+python scripts/shsyms.py
+python scripts/kiss_dc.py [--report] # analysis/kiss_dc_evidence.json
+```
+
+`python scripts/iclidioms.py FILE [FILE...]` counts Intel compiler code-generation idioms in PE images
+or COFF objects. Engine function work uses `scripts/agent/` in scratch copies:
+
+```
+python scripts/agent/context.py FUNC --body --diff --seed
+python scripts/agent/search.py FUNC candidates/me/a.cpp candidates/me/b.cpp
+python scripts/agent/promote.py FUNC candidates/me/a.cpp --verify-only
+python scripts/agent/promote.py --recover
+python scripts/agent/test_agent_tools.py [--fast]
+```
+
+Generated scratch output stays under ignored `build/`; transient `analysis/` reports are listed
+explicitly in `.gitignore`. Checked-in evidence inputs, including seed-pass JSON and
+`analysis/atlas_corrections.json`, remain tracked. `candidates/` and `experiments/` remain ignored
+scratch/history because they may contain seed-derived text.
 
 `scripts/mktree.py make --series b2_21` materialises pristine source + patches into `build/src/b2_21`;
 `scripts/build.py` builds one project/configuration with a chosen historical toolchain.

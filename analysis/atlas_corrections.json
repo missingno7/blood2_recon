@@ -1,0 +1,4791 @@
+{
+  "Client.exe": {
+    "0x1060": {
+      "tu": "animtracker.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: animtracker extent",
+      "name": null
+    },
+    "0x1080": {
+      "tu": "animtracker.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: animtracker extent | docs/seed_pass/jupiter_legacy.md section 3: animtracker.cpp; recon/engine/LOG.md wave 4",
+      "name": "trk_IsStopped"
+    },
+    "0x10c0": {
+      "tu": "animtracker.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: animtracker extent",
+      "name": null
+    },
+    "0x1110": {
+      "tu": "animtracker.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: animtracker extent | docs/seed_pass/jupiter_legacy.md section 3: animtracker.cpp; recon/engine/LOG.md wave 4",
+      "name": "trk_SetCurAnim"
+    },
+    "0x11b0": {
+      "tu": "animtracker.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: animtracker extent | docs/seed_pass/jupiter_legacy.md section 3: animtracker.cpp; recon/engine/LOG.md wave 4",
+      "name": "trk_Reset"
+    },
+    "0x11e0": {
+      "tu": "animtracker.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: animtracker extent",
+      "name": null
+    },
+    "0x14d0": {
+      "tu": "bindmgr.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: bindmgr extent",
+      "name": null
+    },
+    "0x1510": {
+      "tu": "bindmgr.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: bindmgr extent",
+      "name": null
+    },
+    "0x1530": {
+      "tu": "bindmgr.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: bindmgr extent",
+      "name": null
+    },
+    "0x1590": {
+      "tu": "bindmgr.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: bindmgr extent | docs/seed_pass/jupiter_legacy.md section 3: bindmgr.cpp",
+      "name": "bm_GetInstanceHandle"
+    },
+    "0x15e0": {
+      "tu": "bindmgr.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: bindmgr extent",
+      "name": null
+    },
+    "0x1600": {
+      "name": "CClientMgr::SendUpdateUnGuaranteed",
+      "evidence": "recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "tu": null
+    },
+    "0x1f90": {
+      "name": "cm_AddSharedTexture",
+      "evidence": "recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "tu": null
+    },
+    "0x41e0": {
+      "name": "cf_ProcessPacket",
+      "evidence": "recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "tu": null
+    },
+    "0x49c0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x4a00": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x4a40": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x4c40": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x4cd0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x4d40": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x4dc0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x4ed0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x4f90": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x50f0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x5110": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x5130": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x51e0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x52f0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x5420": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x5530": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ClientCommonLT::GetPointStatus"
+    },
+    "0x5570": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ClientCommonLT::GetPointShade"
+    },
+    "0x5650": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x5b50": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x5b70": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x5c40": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x5da0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x5e00": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x5e50": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x5eb0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x5f00": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x5fb0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6080": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x60b0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x60e0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x62b0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6320": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6380": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x63a0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x63c0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6440": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x64b0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x64e0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6550": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6570": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6600": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6650": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6670": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x67d0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x68d0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x69f0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6af0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6b20": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6b60": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6b80": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent | docs/seed_pass/lineage_mining.md section 3.1: ClientDE slot table | docs/seed_pass/lineage_mining.md section 3: ClientDE slot correspondence",
+      "name": "ci_FreeServiceList"
+    },
+    "0x6bd0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6c20": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6c40": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6c60": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6cc0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6d40": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x6e00": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent | docs/seed_pass/lineage_mining.md section 3.1: ci_Init slot order | docs/seed_pass/lineage_mining.md section 3: ClientDE slot correspondence",
+      "name": "ci_Init"
+    },
+    "0x7560": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7580": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x75b0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x75f0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7610": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7640": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7680": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7690": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x76f0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7800": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7890": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7970": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7aa0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7b30": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7bc0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7c50": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7c70": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7d50": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7d70": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7d90": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7dc0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7df0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7e10": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7e40": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7e80": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7ec0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7ee0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7f40": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7f60": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7f80": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x7fa0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8020": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8060": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x80f0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8130": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8160": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8190": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x81c0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8250": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8270": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x82c0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x82f0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8320": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8370": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x83c0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8410": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x84c0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8570": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8580": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8590": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8690": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x86c0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x86f0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8940": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8960": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8970": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8980": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8990": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8a00": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8a20": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8a40": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8a70": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8aa0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8ac0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8b50": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8db0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8e20": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8ea0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8ec0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8ed0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x8fa0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9010": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9030": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9050": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9060": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9080": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x90a0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x90f0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9130": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9170": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9190": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x91b0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x91f0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9220": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9250": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9260": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9270": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9290": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x92b0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x92f0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9330": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9340": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9350": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9370": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x93a0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x94c0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x95f0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9650": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x96e0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x97a0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x97d0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9830": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9890": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9910": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9970": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent | docs/seed_pass/lineage_mining.md section 3.1: ClientDE slots | docs/seed_pass/lineage_mining.md section 3.1: ClientDE slot table | docs/seed_pass/lineage_mining.md section 3: ClientDE slot correspondence",
+      "name": "ci_GetObjectFlags"
+    },
+    "0x9980": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9990": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x99e0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9a70": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9a90": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9ab0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9ac0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9ad0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9b00": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9b30": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9b60": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9b90": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9ba0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9f90": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0x9fd0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa070": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa0e0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa130": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa170": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa1b0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa270": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa300": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa350": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa380": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa3b0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa490": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa4e0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa550": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa580": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa620": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa700": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa7e0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa850": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xa8e0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xaa50": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent | docs/seed_pass/lineage_mining.md section 3.1: ClientDE slot table | docs/seed_pass/lineage_mining.md section 3: ClientDE slot correspondence",
+      "name": "ci_GetLightColor"
+    },
+    "0xaa70": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xaab0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xaad0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xab10": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xab40": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xab90": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xadd0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xae00": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xae40": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xae80": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xaee0": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xaf10": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xaf30": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xaf60": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xaf90": {
+      "tu": "clientde_impl.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: clientde_impl extent",
+      "name": null
+    },
+    "0xafa0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb000": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb020": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb030": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb040": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb050": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb060": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb070": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb080": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb1b0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb1f0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb410": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb500": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb530": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb550": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb6a0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xb7e0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent | docs/seed_pass/lineage_mining.md section 3: ClientDE slot correspondence",
+      "name": "cis_Init"
+    },
+    "0xb9b0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xba00": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xba20": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xba40": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xbca0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xbce0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xbd20": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xbe00": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xbe70": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xbe80": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xbeb0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xbf10": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xbf30": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xbf40": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xbf50": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xbf90": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xbfe0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xc0f0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xc190": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xc480": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xc510": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xc5b0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xc680": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xc940": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xc9b0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xca70": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xcae0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xcde0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xcea0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xcf10": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xcf80": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xd190": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xd250": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xd360": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xd3e0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xd6f0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xd7c0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xda50": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent",
+      "name": null
+    },
+    "0xdab0": {
+      "tu": "clientde_impl_sys.cpp",
+      "evidence": "docs/seed_pass/lineage_mining.md section 3.2: clientde_impl_sys extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "cis_Term"
+    },
+    "0xdf60": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xdf70": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xdf90": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xdfa0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xdfb0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xdfc0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xdfd0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xe090": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xe0b0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xe3c0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xe480": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xe4a0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xe4c0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xea60": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xea90": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xec00": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xec10": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xec30": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xec40": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xec90": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xecc0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xed10": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xed20": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xed30": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xee20": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xf0c0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xf160": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xf190": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xf1e0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xf2a0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xf300": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xf620": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xf6d0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xf8a0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xf8c0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "FreeModelList"
+    },
+    "0xf8f0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "FreeSpriteList"
+    },
+    "0xf930": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xf980": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xf990": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xf9f0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xfa40": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xfab0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xfae0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xfb10": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xfb40": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xfe90": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0xfeb0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0x10050": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0x100e0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0x10130": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "cm_TermSpriteSurfaces"
+    },
+    "0x10160": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ModelInheritDestroy"
+    },
+    "0x101c0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0x102c0": {
+      "tu": "ClientMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientMgr extent",
+      "name": null
+    },
+    "0x10380": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CClientShell::CClientShell"
+    },
+    "0x10440": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x10460": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x10480": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x104a0": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CClientShell::Init"
+    },
+    "0x104e0": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x10620": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "StartupClient"
+    },
+    "0x10630": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x10780": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x108e0": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x109b0": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x10c10": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "cs_UpdateSurfaceEffects"
+    },
+    "0x10c90": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x10cf0": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x10d10": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x10d40": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "_CShellLoadWorldPing"
+    },
+    "0x10d50": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x10db0": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x11250": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x11290": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x113c0": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "AddAllObjectsToBSP"
+    },
+    "0x11430": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x11450": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x11480": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x11570": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "RemoveAllObjectsFromBSP"
+    },
+    "0x115a0": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x11620": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x11670": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "clienthack_PreLoadWorld"
+    },
+    "0x116a0": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x116d0": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x116e0": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x117c0": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x117e0": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x11830": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x11900": {
+      "tu": "ClientShell.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClientShell extent",
+      "name": null
+    },
+    "0x122b0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x122c0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x122d0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x122e0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x122f0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x12300": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x12310": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x12320": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x12330": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x12340": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x12440": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x124f0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x12570": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x125d0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x12640": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x126a0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x12710": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x12770": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x127e0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x12c90": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "DoesBoxIntersectBSP"
+    },
+    "0x13000": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x130c0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x132d0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x13700": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x139d0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "SetupBoxMinMax"
+    },
+    "0x13c00": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x14500": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "FitIntoPushawayPlanes"
+    },
+    "0x14780": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x14af0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "DoObjectCollisionResponse"
+    },
+    "0x14cb0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x19560": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x19570": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x19590": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x195a0": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x195c0": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x19a20": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1ab50": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1ab90": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1ae50": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1aeb0": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1b040": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1b080": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1b1a0": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1b380": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1b780": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1bab0": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_SetupFastNodes"
+    },
+    "0x1bb30": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1bc50": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1bcc0": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1bd80": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_GetInfoString"
+    },
+    "0x1be20": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_ReadLightmapData"
+    },
+    "0x1be90": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_ReadClientData"
+    },
+    "0x1bfd0": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_FreeWorldLightmapData"
+    },
+    "0x1c010": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_FreeLightmapData"
+    },
+    "0x1c050": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1c090": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x1c100": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_TransformWorldModel"
+    },
+    "0x1c410": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_GenerateTextureCoordinates"
+    },
+    "0x1c4a0": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x21490": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x214a0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x215b0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x21600": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x21620": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x21660": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x21680": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x21790": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x21b60": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x21bd0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x21c90": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x21cb0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x21cd0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x21e40": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x21e90": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x21fb0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x222d0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x222e0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x222f0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x22300": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x22310": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x22320": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x22330": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x22340": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x22350": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x22360": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x22370": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x223e0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x223f0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x22400": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x22410": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x22460": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x224a0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x224b0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x224c0": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x22500": {
+      "tu": "dsys_interface.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dsys_interface extent",
+      "name": null
+    },
+    "0x22520": {
+      "tu": "dtxmgr.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dtxmgr.cpp range",
+      "name": null
+    },
+    "0x22680": {
+      "name": "dtx_Create",
+      "tu": "dtxmgr.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dtxmgr.cpp"
+    },
+    "0x229b0": {
+      "tu": "dtxmgr.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dtxmgr.cpp range",
+      "name": null
+    },
+    "0x22a50": {
+      "name": "du_UpperStrcmp",
+      "tu": "dutil.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 3: dutil.cpp"
+    },
+    "0x240c0": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x240ca": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x240cf": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x240d9": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x240de": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x240e8": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x240ed": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x240f7": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x240fc": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "i_IntersectSegment"
+    },
+    "0x244c4": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x2454c": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x24731": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x24777": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x24e55": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x24f49": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x24fcf": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x250c7": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x2517c": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x25471": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x25550": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x25643": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x256cd": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0x25710": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0x25a20": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0x25f00": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0x25fc0": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0x26080": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0x26510": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0x26d60": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0x26fb0": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0x270b0": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0x27190": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0x27d80": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x27da0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x27df0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x27ee0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28050": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28070": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x280a0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28100": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28150": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x281b0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28210": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28270": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x282e0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28340": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28390": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x284d0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28540": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x287b0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x288d0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28980": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x289e0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28a40": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28e40": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28ea0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28f60": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28f80": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28fa0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28fc0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x28fe0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x29130": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x29140": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x29150": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x29290": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x29570": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x295c0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x29970": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x29ad0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x29ba0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x29c80": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x29d60": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x29d80": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2a160": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2a400": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2a480": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2a690": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2a6c0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ic_ReadCompressWorldPosition"
+    },
+    "0x2a8c0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2ac10": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2af30": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2af60": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2b1e0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2b850": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2b9b0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ic_ReadYRotation"
+    },
+    "0x2ba60": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2bcc0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2bd40": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2bde0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2bea0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2c060": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2c0b0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2c0d0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2c270": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2c2b0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2c2d0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2c300": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2c380": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x2ffd0": {
+      "name": "cis_ClipRectsNonScaled",
+      "evidence": "recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "tu": null
+    },
+    "0x353c0": {
+      "tu": "load_pcx.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 4.3 | docs/seed_pass/jupiter_legacy.md section 4.3: load_pcx.cpp",
+      "name": "pcx_Create"
+    },
+    "0x35550": {
+      "tu": "load_pcx.cpp",
+      "evidence": "docs/seed_pass/jupiter_legacy.md section 4.3 | docs/seed_pass/jupiter_legacy.md section 4.3: load_pcx.cpp",
+      "name": "pcx_Destroy"
+    },
+    "0x35570": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x355b0": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x355e0": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x35620": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x35720": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x35750": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x35790": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x357d0": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x35920": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x359d0": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x35a10": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x35a50": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x35a90": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x35b60": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x35b80": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x35bb0": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x35c20": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x35de0": {
+      "tu": "lttimer.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: lttimer extent",
+      "name": null
+    },
+    "0x35e00": {
+      "tu": "lttimer.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: lttimer extent",
+      "name": null
+    },
+    "0x35e20": {
+      "tu": "lttimer.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: lttimer extent",
+      "name": null
+    },
+    "0x35e30": {
+      "tu": "lttimer.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: lttimer extent",
+      "name": null
+    },
+    "0x39790": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x397a0": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x39860": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x398a0": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x398f0": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x39940": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x39980": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x39d50": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x39e00": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3a750": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3a7e0": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3acb0": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3ad50": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3ae30": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3aed0": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3b730": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3b960": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3b970": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3be40": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3bef0": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3ce50": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3ce80": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3cff0": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3d2f0": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3d570": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3de60": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3e500": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3e600": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3e620": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3e660": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3e690": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3e6c0": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3e700": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3e730": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x3e8e0": {
+      "tu": "NetMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: NetMgr start",
+      "name": null
+    },
+    "0x55e40": {
+      "tu": "ServerMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ServerMgr method facts | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CServerMgr::PreUpdateObjects"
+    },
+    "0x562c0": {
+      "tu": "ServerMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ServerMgr method facts | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CServerMgr::Update"
+    },
+    "0x566f0": {
+      "tu": "ServerMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: sm_LoadWorldProgress | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "sm_LoadWorldProgress"
+    },
+    "0x56700": {
+      "tu": "ServerMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: CServerMgr::LoadWorld | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CServerMgr::LoadWorld"
+    },
+    "0x57250": {
+      "tu": "ServerMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ServerMgr method facts | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CServerMgr::DoStartWorld"
+    },
+    "0x58b10": {
+      "name": "LoadModel",
+      "evidence": "recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "tu": null
+    },
+    "0x58ef0": {
+      "name": "so_ExtraInit",
+      "evidence": "recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "tu": null
+    },
+    "0x590a0": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x590c0": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x59100": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x59110": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x591e0": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x59300": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x59420": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x59440": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "OnPacketGroupPacket"
+    },
+    "0x59620": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "OnUpdatePacket"
+    },
+    "0x59a40": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "UnpackObjectChange"
+    },
+    "0x5a320": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x5a440": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x5a560": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ReadNewObjectInfo"
+    },
+    "0x5a900": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ReadPlaySound"
+    },
+    "0x5ace0": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ReadSoundSubPacket"
+    },
+    "0x5ae20": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ReadNewSoundInfo"
+    },
+    "0x5b260": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ReadObjectRemoves"
+    },
+    "0x5b370": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x5b410": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "OnUnguaranteedUpdatePacket"
+    },
+    "0x5b640": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ReadEndPacket"
+    },
+    "0x5b6e0": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x5b780": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "OnMessagePacket"
+    },
+    "0x5b7f0": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "OnChangeObjectFilenamesPacket"
+    },
+    "0x5b9f0": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x5ba30": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x5bbe0": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "OnInstantSpecialEffect"
+    },
+    "0x5bc20": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "OnClientObjectID"
+    },
+    "0x5bcb0": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x5be40": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "OnFogLightPacket"
+    },
+    "0x5c0d0": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "RelightWorldPoints"
+    },
+    "0x5c360": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "OnPreloadListPacket"
+    },
+    "0x5c820": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x5c8f0": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x5cc20": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent",
+      "name": null
+    },
+    "0x5cd10": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CClientShell::SendGoodbye"
+    },
+    "0x5cd70": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "SmartPointer<CPacket>::operator="
+    },
+    "0x5cda0": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CPacket::ReadType<float>"
+    },
+    "0x5ce20": {
+      "tu": "shellnet.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: shellnet extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CClientShell::GetClientObject"
+    },
+    "0x60760": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x60a60": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x60af0": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x60b30": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x61290": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x61350": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x615e0": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x61610": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x61910": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x619e0": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x61b20": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x61be0": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x61d20": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x61de0": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x61f40": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62010": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62100": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62140": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x621a0": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CSoundMgr::Update"
+    },
+    "0x62a00": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62a70": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62b60": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62bd0": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62de0": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62e20": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62e50": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62e90": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62ec0": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62f00": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62f40": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x62fa0": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x63000": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x63070": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CSoundMgr::UntagAllSoundBuffers"
+    },
+    "0x630b0": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CSoundMgr::RemoveAllUntaggedSoundBuffers"
+    },
+    "0x63150": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x63260": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x632e0": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x63360": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x633b0": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x63400": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x63610": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x63690": {
+      "tu": "SoundMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: SoundMgr extent",
+      "name": null
+    },
+    "0x67090": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md",
+      "name": null
+    },
+    "0x670a0": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md",
+      "name": null
+    },
+    "0x670b0": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md",
+      "name": null
+    },
+    "0x670c0": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md",
+      "name": null
+    },
+    "0x670d0": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md | docs/seed_pass/jupiter_legacy.md section 3: text_mgr.cpp function map",
+      "name": "tmgr_Init"
+    },
+    "0x67190": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md | docs/seed_pass/jupiter_legacy.md section 3: text_mgr.cpp function map",
+      "name": "CreateFont"
+    },
+    "0x67240": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md | docs/seed_pass/jupiter_legacy.md section 3: text_mgr.cpp function map",
+      "name": "DeleteFont"
+    },
+    "0x67260": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md | docs/seed_pass/jupiter_legacy.md section 3: text_mgr.cpp function map",
+      "name": "InternalDeleteFont"
+    },
+    "0x672c0": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md | docs/seed_pass/jupiter_legacy.md section 3: text_mgr.cpp function map",
+      "name": "GetStringDimensions"
+    },
+    "0x67360": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md | docs/seed_pass/jupiter_legacy.md section 3: text_mgr.cpp function map",
+      "name": "DrawStringToSurface"
+    },
+    "0x67400": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md | docs/seed_pass/jupiter_legacy.md section 3: text_mgr.cpp function map",
+      "name": "InternalDrawStringToSurface"
+    },
+    "0x67540": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md | docs/seed_pass/jupiter_legacy.md section 3: text_mgr.cpp function map",
+      "name": "SizeTextSurface"
+    },
+    "0x67630": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md | docs/seed_pass/jupiter_legacy.md section 3: text_mgr.cpp function map",
+      "name": "DrawTextToSurface"
+    },
+    "0x67a00": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md | docs/seed_pass/jupiter_legacy.md section 3: text_mgr.cpp function map",
+      "name": "CreateSurfaceFromString"
+    },
+    "0x67ad0": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md | docs/seed_pass/jupiter_legacy.md section 3: text_mgr.cpp function map",
+      "name": "tmgr_Term"
+    },
+    "0x67b40": {
+      "tu": "text_mgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: text_mgr extent; docs/seed_pass/jupiter_legacy.md | docs/seed_pass/jupiter_legacy.md section 3: text_mgr.cpp function map",
+      "name": "DeleteAllFonts"
+    }
+  },
+  "Server.dll": {
+    "0x1a43": {
+      "tu": "clippoly.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ClipPolyIntoBox is its own file | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ClipPolyIntoBox"
+    },
+    "0x1c7e": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x1c84": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x1c8a": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x1c90": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x1c96": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x1d5c": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ReallyClassifyPointsGeneric"
+    },
+    "0x1ddd": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x1e37": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x1e83": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x1ed3": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x1f1f": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x1f6f": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x1fbb": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x200b": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "SetupBox"
+    },
+    "0x2393": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x24e0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x2706": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "SimpleBoxBSPIntersect"
+    },
+    "0x279a": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "DoPointCollision"
+    },
+    "0x294f": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x2d15": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x2ee8": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "ClipBoxIntoTree2"
+    },
+    "0x3371": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "MoveToFrontside"
+    },
+    "0x341b": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "AddAndPushAway"
+    },
+    "0x3503": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "FitIntoPushawayPlanes"
+    },
+    "0x36bb": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "AddAndMoveBack"
+    },
+    "0x37b0": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x3a7c": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x3b55": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x3c19": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x3de8": {
+      "tu": "collision.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: collision extent",
+      "name": null
+    },
+    "0x5b6f": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x5b8d": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x5bab": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x5f3c": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x6d0e": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_NodeForIndex"
+    },
+    "0x6d3b": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_CalcBoundingSpheres"
+    },
+    "0x6f92": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_BuildSurfacePolyLists"
+    },
+    "0x6fdd": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x7129": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_FindEffect"
+    },
+    "0x7152": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_InitFogTable"
+    },
+    "0x723c": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_CreateLightTable"
+    },
+    "0x73b1": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x763f": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x78d4": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_SetupFastNodes"
+    },
+    "0x791c": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_FixNode"
+    },
+    "0x7951": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_RecurseAndSetupFastNodes"
+    },
+    "0x79fe": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_CountFastNodes"
+    },
+    "0x7a5c": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x7afa": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x7b28": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_FindWorldModel"
+    },
+    "0x7b5d": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_TransformWorldModel"
+    },
+    "0x7caf": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x7d0b": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x7d5e": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "w_GenerateTextureCoordinates"
+    },
+    "0x7dcd": {
+      "tu": "de_mainworld.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_mainworld extent",
+      "name": null
+    },
+    "0x7f30": {
+      "tu": "de_objects.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: de_objects start",
+      "name": null
+    },
+    "0xb77f": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0xb789": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0xb78e": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0xb798": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0xb79d": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0xb7a7": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0xb7ac": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0xb7b6": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent",
+      "name": null
+    },
+    "0xb7bb": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "i_IntersectSegment"
+    },
+    "0xbb83": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "i_CheckNodeObjectsServer"
+    },
+    "0xbc0b": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "i_HandlePossibleIntersection"
+    },
+    "0xbdf0": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "i_BoundingBoxTest"
+    },
+    "0xc4ce": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "i_QuickSphereTest"
+    },
+    "0xc5c2": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "i_CheckNodeObjectsClient"
+    },
+    "0xc648": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "i_FindIntersectionsHPoly"
+    },
+    "0xc740": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "i_FindIntersections"
+    },
+    "0xc7f5": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "i_TestWorldModels"
+    },
+    "0xcaea": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "MatVMul_H"
+    },
+    "0xcbc9": {
+      "tu": "FullIntersectLine.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullIntersectLine extent | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "i_FreeLinks"
+    },
+    "0xcc07": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0xced6": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0xd30a": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0xd35e": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0xd403": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0xd4b2": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0xd89b": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0xdedc": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0xe05f": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0xe128": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0xe1c2": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0xe1e5": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0xe213": {
+      "tu": "game_serialize.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: game_serialize extent",
+      "name": null
+    },
+    "0xea5c": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xea70": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xeaba": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xeb65": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xeb82": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xebd4": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xebfb": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xec47": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xec91": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xece9": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xed37": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xed90": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xedf2": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xee3e": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xee88": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xef97": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xefec": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf1c7": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf2ca": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf351": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf39c": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf3df": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf5c3": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf606": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf670": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf7a8": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf7f7": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf899": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf8b0": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf8c5": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf8da": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf8f4": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf904": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf90f": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf91a": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xf939": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xfa37": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xfa5b": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xfa74": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xfada": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xfb0f": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xfb44": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xfb79": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xfb89": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xfd04": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xfddd": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xfe50": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xfe80": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xfea7": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0xff47": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10095": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10157": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x101aa": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x101cd": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10232": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x104b7": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10511": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x1059a": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10601": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x1067b": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10724": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x1088f": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x108c7": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x108d9": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10a11": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10a3a": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10a55": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10a79": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10ae1": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10b4b": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10bb5": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10c42": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10cd6": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10dc4": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x10edb": {
+      "tu": "impl_common.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: impl_common extent",
+      "name": null
+    },
+    "0x1134d": {
+      "name": "IntersectLine",
+      "evidence": "recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "tu": null
+    },
+    "0x1158e": {
+      "name": "IntersectLineNode",
+      "evidence": "recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "tu": null
+    },
+    "0x13048": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x13077": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x13097": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x130c3": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x131a1": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x131ca": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x13203": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x13222": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x13354": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x133e6": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x13414": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x13443": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x13475": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x1352e": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x13547": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x1356c": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x135cf": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x1375f": {
+      "tu": "LocalDriver.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: LocalDriver extent",
+      "name": null
+    },
+    "0x13762": {
+      "tu": "lttimer.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: lttimer extent",
+      "name": null
+    },
+    "0x1377a": {
+      "tu": "lttimer.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: lttimer extent",
+      "name": null
+    },
+    "0x1378e": {
+      "tu": "lttimer.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: lttimer extent",
+      "name": null
+    },
+    "0x13792": {
+      "tu": "lttimer.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: lttimer extent",
+      "name": null
+    },
+    "0x15b03": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x15b99": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x15bcd": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x15c02": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x15c43": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x15c6f": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x15eb3": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x15eda": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x15f5d": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x1641c": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x1642c": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x16454": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x165b4": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x16626": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x166e0": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x168e2": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x16984": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x16ac5": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x16b65": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x16f1a": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x172b8": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x173b0": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x17889": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x178d6": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x17a10": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x17bf9": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x17dfd": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x18120": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x183f7": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x184d3": {
+      "tu": "MoveObject.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: MoveObject extent",
+      "name": null
+    },
+    "0x18506": {
+      "tu": "NetMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: NetMgr start",
+      "name": null
+    },
+    "0x18518": {
+      "tu": "NetMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: NetMgr function facts | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "GetWordCRC"
+    },
+    "0x1856f": {
+      "tu": "NetMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: NetMgr function facts | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "IsGroupPacket"
+    },
+    "0x186d2": {
+      "tu": "NetMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: NetMgr function facts | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CNetMgr::CNetMgr"
+    },
+    "0x1eed5": {
+      "tu": "S_Object.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: FullObjectUpdate TU | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "FullObjectUpdate"
+    },
+    "0x26845": {
+      "tu": "ServerMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ServerMgr method facts | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CServerMgr::PreUpdateObjects"
+    },
+    "0x26c3b": {
+      "tu": "ServerMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ServerMgr method facts | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CServerMgr::Update"
+    },
+    "0x27859": {
+      "tu": "ServerMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ServerMgr method facts | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CServerMgr::DoStartWorld"
+    },
+    "0x27cff": {
+      "tu": "ServerMgr.cpp",
+      "evidence": "recon/engine/LOG.md wave 4: ServerMgr method facts | recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "name": "CServerMgr::AddSound"
+    },
+    "0x2da60": {
+      "name": "_purecall",
+      "evidence": "recon/engine/LOG.md wave 4: Names / TU facts for the atlas",
+      "tu": null
+    }
+  }
+}

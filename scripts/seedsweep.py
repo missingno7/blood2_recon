@@ -280,7 +280,8 @@ def sweep(seed, module, sfuncs, use_names=True):
         for g in G:
             for k in index.get(g, ()):
                 votes[k] += 1
-        for k, v in votes.most_common(4):
+        # Feature grams are sets; Counter's first-seen tie order used to depend on PYTHONHASHSEED.
+        for k, v in sorted(votes.items(), key=lambda kv: (-kv[1], kv[0]))[:4]:
             if v >= max(2, 0.2 * len(G)):
                 cands.setdefault(k, 'features')
         best = None
