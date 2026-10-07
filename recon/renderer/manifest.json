@@ -66,7 +66,8 @@
      "ClipTop": "0x4610",
      "ClipRight": "0x48c0",
      "ClipBottom": "0x4b70",
-     "ClipFar": "0x4e30"
+     "ClipFar": "0x4e30",
+     "ProjectVertexWithBias": "0x50f0"
     },
     "d3d.ren@sdk24.2a": {
      "ClipNear": "0x97b0",
@@ -171,7 +172,8 @@
    },
    "functions": {
     "d3d.ren": {
-     "d3d_TransformSpriteVerts": "0x2cbd0"
+     "d3d_TransformSpriteVerts": "0x2cbd0",
+     "r_ProjectSpriteVerts": "0x2e7b0"
     },
     "soft.ren": {
      "d3d_TransformSpriteVerts": "0x1ae20"
@@ -1340,7 +1342,10 @@
      "r_DrawCommonTerm": "0x13520",
      "re:^___sti__common_draw_cpp_": "0x13550",
      "r_DrawCommonInit": "0x13560",
-     "r_InitLitPolyList": "0x135b0"
+     "r_InitLitPolyList": "0x135b0",
+     "r_SetupSkyStuff": "0x13240",
+     "r_SetupPerspectiveMatrix": "0x131a0",
+     "r_InitFrustrum2": "0x13e00"
     },
     "soft.ren": {
      "r_IsPortalVisible": "0x1760",
@@ -1348,7 +1353,10 @@
      "r_ClearLitPolyList": "0x1920",
      "r_DrawCommonTerm": "0x1990",
      "r_DrawCommonInit": "0x19c0",
-     "r_InitLitPolyList": "0x1a30"
+     "r_InitLitPolyList": "0x1a30",
+     "r_SetupSkyStuff": "0x1690",
+     "r_SetupPerspectiveMatrix": "0x15f0",
+     "r_InitFrustrum2": "0x2340"
     },
     "d3d.ren@sdk24.2a": {
      "r_IsPortalVisible": "0x14850",
@@ -1357,7 +1365,10 @@
      "r_DrawCommonTerm": "0x14a60",
      "re:^___sti__common_draw_cpp_": "0x14a90",
      "r_DrawCommonInit": "0x14aa0",
-     "r_InitLitPolyList": "0x14af0"
+     "r_InitLitPolyList": "0x14af0",
+     "r_SetupSkyStuff": "0x14770",
+     "r_SetupPerspectiveMatrix": "0x146d0",
+     "r_InitFrustrum2": "0x15390"
     },
     "soft.ren@sdk24.2a": {
      "r_IsPortalVisible": "0x1830",
@@ -1365,7 +1376,10 @@
      "r_ClearLitPolyList": "0x19f0",
      "r_DrawCommonTerm": "0x1a50",
      "r_DrawCommonInit": "0x1a80",
-     "r_InitLitPolyList": "0x1af0"
+     "r_InitLitPolyList": "0x1af0",
+     "r_SetupSkyStuff": "0x1750",
+     "r_SetupPerspectiveMatrix": "0x16b0",
+     "r_InitFrustrum2": "0x2360"
     }
    },
    "not_linked": {
@@ -1375,6 +1389,69 @@
     "soft.ren@sdk24.2a": [
      "re:^___sti__common_draw_cpp_"
     ]
+   }
+  },
+  {
+   "source": "recon/renderer/common/project_screen.cpp",
+   "modules": [
+    "d3d.ren",
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
+   ],
+   "seeded_includes": [
+    "renderer_jupiter"
+   ],
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O2 -Qip",
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip"
+   },
+   "functions": {
+    "d3d.ren": {
+     "ProjectVertexToScreen": "0xaaf0"
+    },
+    "soft.ren": {
+     "ProjectVertexToScreen": "0x12a30"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ProjectVertexToScreen": "0x22450"
+    }
+   }
+  },
+  {
+   "source": "recon/renderer/common/world_visibility.cpp",
+   "modules": [
+    "d3d.ren",
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
+   ],
+   "include_dirs": [
+    "assets/blood2src/Misc",
+    "recon/engine/DE/win"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   },
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O2 -Qip",
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip"
+   },
+   "functions": {
+    "d3d.ren": {
+     "r_VLTagPolies": "0x40340",
+     "r_TagVisibleLeaves": "0x40720"
+    },
+    "d3d.ren@sdk24.2a": {
+     "r_TagVisibleLeaves": "0x36320",
+     "r_VLTagPolies": "0x35f20"
+    }
    }
   }
  ]
