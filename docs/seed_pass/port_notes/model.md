@@ -132,7 +132,15 @@ Everything else below is candidate unless marked otherwise.
   prevFrame) and (curAnim, curFrame) plus percent t; normal playback uses the same anim for both.
 - **Blend:** slerp(qA, qB, t), flipping qB when the dot product is negative, with linear fallback when 1 - dot ≤
   1e-5; the position is lerped.
-- **Local matrix:** quat → matrix; translation = lerped pos. World = parent × local. Children recurse with this
+- **Local matrix:** quat → matrix; translation = lerped pos. World = parent × local.
+  - **The rotation is the transpose of the standard quaternion matrix** (**strict** since 2026-10-08:
+    `ours_D3DQuatToMatrix` 0x3e1d0 / SDK 0x33cd0 is EXACT_MATCH). With s = 2 / |q|², xx = x·x·s, xy = x·y·s, wz = w·z·s
+    and so on:
+    - m[0][0] = 1 − (yy + zz), m[0][1] = xy + wz, m[0][2] = xz − wy;
+    - m[1][0] = xy − wz, m[1][1] = 1 − (xx + zz), m[1][2] = yz + wx;
+    - m[2][0] = xz + wy, m[2][1] = yz − wx, m[2][2] = 1 − (xx + yy).
+    - The canonical source previously wrote the untransposed form (a transposed node rotation). A port that used
+      the older source should transpose its node rotation. Children recurse with this
   node as parent, in **pre-order**, writing consecutive 4x4 matrices.
 - **Optional affine (node flags bit 4):** a 6-float record at AnimNode +0x10 (scale diagonal + translation) is
   lerped and post-multiplied onto the node *after* its children were posed from the unmodified matrix.
