@@ -1327,6 +1327,7 @@ lasm.obj	?lasm_AddUserFunction@@YAKPAULAsmMgr_t@@PADP6AX0@Z@Z	0x32750	32	EXACT_M
 lasm.obj	?lasm_AllocateFunction@@YAPAULFunction_t@@XZ	0x32730	32	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_ClearFunction@@YAKPAULAsmMgr_t@@PAULFunction_t@@@Z	0x32c00	128	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_CopyLVar@@YAXPAULVar_t@@0@Z	0x31d10	48	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
+lasm.obj	?lasm_Create@@YAKPAPAULAsmMgr_t@@@Z	0x32470	496	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_Destroy@@YAXPAULAsmMgr_t@@@Z	0x331a0	80	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_Error@@YAKPAULAsmMgr_t@@PADZZ	0x31e30	80	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_FindFunction@@YAPAULFunction_t@@PAULAsmMgr_t@@PAD@Z	0x326f0	64	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
@@ -1993,6 +1994,7 @@ tcpdriver.obj	?_DeleteAndDestroyArray@?$CMoArray@VTCPQuery@@VDefaultCache@@@@AAE
 tcpdriver.obj	?tcp_CreateDriver@@YAPAVCBaseDriver@@XZ	0x66d00	32	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?tcp_FindQueryByAddress@@YAHPBUsockaddr_in@@PAUTCPQueryListView@@@Z	0x65630	64	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?tcp_GetLastError@@YAPADXZ	0x65170	48	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	?tcp_RecvFromSocket@@YAHPAVTCPDriver@@HPAXHPAUsockaddr_in@@@Z	0x64800	176	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?tcp_SetupLocalSockaddr@@YAHPAUsockaddr_in@@G@Z	0x65050	80	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?udp_BindToPort@@YAIPAVTCPDriver@@PAUsockaddr_in@@1@Z	0x650a0	208	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?udp_BuildSockaddrFromString@@YAHPBDPAUsockaddr_in@@@Z	0x646e0	288	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp

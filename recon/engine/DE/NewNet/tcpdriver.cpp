@@ -402,8 +402,8 @@ int tcp_RecvFromSocket(TCPDriver *, int theSocket, void *pData, int dataLen,
 
     readSet.fd_count = 1;
     readSet.fd_array[0] = (SOCKET)theSocket;
-    timeout.tv_sec = 0;
     timeout.tv_usec = 0;
+    timeout.tv_sec = 0;
     status = select(0, &readSet, 0, 0, &timeout);
     if (!status || status == SOCKET_ERROR)
         return -1;

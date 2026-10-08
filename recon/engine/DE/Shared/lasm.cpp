@@ -719,8 +719,8 @@ unsigned long lasm_Create(LAsmMgr_t **out)
         lasm_Destroy(mgr);
         return 1;
     }
-    mgr->code_buffer = (char *)dalloc_z(0x7d0);
     mgr->max_stack_slots = 0xfa;
+    mgr->code_buffer = (char *)dalloc_z(0x7d0);
     if (!mgr->code_buffer)
     {
         lasm_Destroy(mgr);
