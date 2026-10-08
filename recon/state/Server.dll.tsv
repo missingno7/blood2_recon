@@ -1507,6 +1507,7 @@ tcpdriver.obj	?ConnectTCP@TCPDriver@@UAEKPAD@Z	0x2b492	94	EXACT_MATCH	recon/engi
 tcpdriver.obj	?Disconnect@TCPDriver@@UAEXPAVCBaseConn@@H@Z	0x2a700	137	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?EndQuery@TCPDriver@@UAEKXZ	0x2a5ec	35	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?FindConnByAddr@TCPDriver@@QAEPAVTCPConn@@PAUsockaddr_in@@@Z	0x29d1c	71	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	?GetLocalIpAddress@TCPDriver@@UAEKPADKAAG@Z	0x2ad69	428	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?GetQueryResults@TCPDriver@@UAEKAAPAVNetSession@@@Z	0x2a481	334	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?GetServiceList@TCPDriver@@UAEKAAPAVNetService@@@Z	0x29d63	110	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?GetSessionList@TCPDriver@@UAEKAAPAVNetSession@@PAD@Z	0x2a60f	86	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp

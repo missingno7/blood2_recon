@@ -1167,13 +1167,17 @@ DRESULT TCPDriver::SendPacket(void *pData, DDWORD dataLen, DDWORD spaceAfter, CB
 	return SendTo(m_socket, pData, dataLen, &pConn->address);
 }
 
+// Local names and the curPart form follow the original Jupiter CUDPDriver::GetLocalIpAddress
+// (runtime/kernel/net/src/sys/win/udpdriver.cpp); they decide the native base/index order of the
+// address-byte load (Server 0x2ae91, Client 0x662b0 loop).
 DRESULT TCPDriver::GetLocalIpAddress(char* sBuffer, DDWORD dwBufferSize, D_WORD &hostPort)
 {
-	char hostName[256];
-	hostent *pHost;
-	int nDevices, i;
+	hostent *pHostName;
+	char name[256];
+	int status;
 	unsigned char *pAddrList;
-	u_long longAddr;
+	u_long longAddr, curPart;
+	int i, nAddr;
 	sockaddr_in addr;
 
 	if(m_hosting)
@@ -1188,27 +1192,27 @@ DRESULT TCPDriver::GetLocalIpAddress(char* sBuffer, DDWORD dwBufferSize, D_WORD 
 		return TRUE;
 	}
 
-	i = gethostname(hostName, sizeof(hostName));
-	if(i != 0)
+	status = gethostname(name, sizeof(name));
+	if(status != 0)
 	{
-		DebugOut("gethostname() returned %d\n", i);
+		DebugOut("gethostname() returned %d\n", status);
 		return FALSE;
 	}
 
-	pHost = gethostbyname(hostName);
-	if(!pHost)
+	pHostName = gethostbyname(name);
+	if(!pHostName)
 	{
 		DebugOut("gethostbyname() returned NULL in tcp_BuildSockaddrFromString\n");
 		return FALSE;
 	}
 
-	for(nDevices=0; nDevices < 10000; nDevices++)
+	for(nAddr=0; nAddr < 10000; nAddr++)
 	{
-		if(!pHost->h_addr_list[nDevices])
+		if(!pHostName->h_addr_list[nAddr])
 			break;
 	}
 
-	if(nDevices == 0)
+	if(nAddr == 0)
 	{
 		dsi_PrintToConsole("No IP devices found!");
 		return FALSE;
@@ -1216,19 +1220,21 @@ DRESULT TCPDriver::GetLocalIpAddress(char* sBuffer, DDWORD dwBufferSize, D_WORD 
 
 	if(g_CV_IPDebug)
 	{
-		dsi_PrintToConsole("---- %d IP device%s ----", nDevices, nDevices > 1 ? "s" : g_EmptyString);
-		for(i=0; i < nDevices; i++)
+		dsi_PrintToConsole("---- %d IP device%s ----", nAddr, nAddr > 1 ? "s" : g_EmptyString);
+		for(i=0; i < nAddr; i++)
 		{
-			pAddrList = (unsigned char*)pHost->h_addr_list[i];
+			pAddrList = (unsigned char*)pHostName->h_addr_list[i];
 			dsi_PrintToConsole("%d.%d.%d.%d", pAddrList[0], pAddrList[1], pAddrList[2], pAddrList[3]);
 		}
 	}
 
-	pAddrList = (unsigned char*)pHost->h_addr_list[0];
+	pAddrList = (unsigned char*)pHostName->h_addr_list[0];
 	longAddr = 0;
 	for(i=0; i < 4; i++)
 	{
-		longAddr |= (u_long)pAddrList[i] << ((3-i) * 8);
+		curPart = pAddrList[i];
+		curPart <<= (3-i) * 8;
+		longAddr |= curPart;
 	}
 
 	addr.sin_addr.s_addr = htonl(longAddr);
