@@ -1102,11 +1102,13 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
 
 TCPConn *tcp_FindConnByAddress(TCPDriver *pDriver, sockaddr_in *pAddress)
 {
-    MPOS pos = pDriver->m_Connections.GetHeadPosition();
-    while (pos)
+    MPOS pos;
+    TCPConn *pConn;
+
+    for (pos = pDriver->m_Connections.GetHeadPosition(); pos; )
     {
-        TCPConn *pConn = pDriver->m_Connections.GetNext(pos);
-        if (memcmp(pAddress, &pConn->address, sizeof(sockaddr_in)) == 0)
+        pConn = pDriver->m_Connections.GetNext(pos);
+        if (memcmp(&pConn->address, pAddress, sizeof(sockaddr_in)) == 0)
             return pConn;
     }
     return 0;

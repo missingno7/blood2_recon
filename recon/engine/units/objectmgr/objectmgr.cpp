@@ -324,10 +324,12 @@ void PGTerm(ObjectMgr *pMgr, DObject *pObject)
 // RVA 0x41d30, 114 bytes. Native computes the scaled half-diagonal and adds one unit.
 float PGGetRadius(DObject *pObject)
 {
-    float x = (float)(om_Dword(pObject, 0x170) >> 1) * om_Float(pObject, 0x54);
-    float y = 128.0f * om_Float(pObject, 0x58);
-    float z = (float)(om_Dword(pObject, 0x174) >> 1) * om_Float(pObject, 0x5c);
-    return (float)sqrt((double)(x*x + y*y + z*z)) + 1.0f;
+    DVector vDims;
+
+    vDims.x = (float)(om_Dword(pObject, 0x170) >> 1) * om_Float(pObject, 0x54);
+    vDims.y = om_Float(pObject, 0x58) * 128.0f;
+    vDims.z = (float)(om_Dword(pObject, 0x174) >> 1) * om_Float(pObject, 0x5c);
+    return VEC_MAG(vDims) + 1.0f;
 }
 
 // RVA 0x41db0, 104 bytes. pMgr+0x28 is stored as the line-system bank pointer.

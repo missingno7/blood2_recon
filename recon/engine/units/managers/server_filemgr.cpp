@@ -74,14 +74,16 @@ void sf_Term(ServerFileMgr *pMgr)
 void sf_AddResources(ServerFileMgr *pMgr, char **pTrees, int nTrees,
 	TreeType *pTreeTypes, int *pnTreesLoaded)
 {
-	int i, nTreesLoaded;
+	int i, treeStatus;
 	HDEFILETREE hTree;
+	int nTreesLoaded;
 	ResTree *pTree;
 
 	nTreesLoaded = 0;
 	for (i=0; i < nTrees; i++)
 	{
-		if (df_OpenTree(pTrees[i], &hTree) != 0)
+		treeStatus = df_OpenTree(pTrees[i], &hTree);
+		if (treeStatus != 0)
 			continue;
 
 		pTree = (ResTree*)dalloc(sizeof(ResTree));

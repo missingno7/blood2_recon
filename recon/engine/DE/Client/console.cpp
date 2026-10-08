@@ -271,7 +271,7 @@ static void con_AllocateTextLines(CConsole *p)
         }
         else
         {
-            line->next=line->prev=line;
+            line->prev=line->next=line;
             p->lineHead=line;
             ++p->lineCount;
         }

@@ -952,6 +952,7 @@ objectmgr.obj	?LSGetRadius@@YAMPAVDObject@@@Z	0x1a8a3	11	EXACT_MATCH	recon/engin
 objectmgr.obj	?LightGetRadius@@YAMPAVDObject@@@Z	0x1a4fa	11	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?LightInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z	0x1a4e9	17	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?ModelTerm@@YAXPAUObjectMgr_t@@PAVDObject@@@Z	0x1a3e3	36	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
+objectmgr.obj	?PGGetRadius@@YAMPAVDObject@@@Z	0x1a768	101	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?PGTerm@@YAXPAUObjectMgr_t@@PAVDObject@@@Z	0x1a71f	73	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?PSGetCenter@@YAPAV?$_CVector@M@@PAVDObject@@@Z	0x1a6a8	10	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?PSGetRadius@@YAMPAVDObject@@@Z	0x1a6b2	11	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
@@ -1540,6 +1541,7 @@ tcpdriver.obj	?WriteType@CPacket@@QAEXE@Z	0x10bb5	141	EXACT_MATCH	recon/engine/D
 tcpdriver.obj	?_AllocateTArray@?$CMoArray@VTCPQuery@@VDefaultCache@@@@AAEPAVTCPQuery@@K@Z	0x2b795	74	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?_DeleteAndDestroyArray@?$CMoArray@VTCPQuery@@VDefaultCache@@@@AAEXXZ	0x2b77b	26	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?tcp_CreateDriver@@YAPAVCBaseDriver@@XZ	0x2b548	26	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	?tcp_FindConnByAddress@@YAPAVTCPConn@@PAVTCPDriver@@PAUsockaddr_in@@@Z	0x2ac34	72	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?tcp_FindQueryByAddress@@YAHPBUsockaddr_in@@PAUTCPQueryListView@@@Z	0x2a43e	67	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?tcp_GetLastError@@YAPADXZ	0x2a08b	43	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?tcp_RecvFromSocket@@YAHPAVTCPDriver@@HPAXHPAUsockaddr_in@@@Z	0x29a4b	133	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
