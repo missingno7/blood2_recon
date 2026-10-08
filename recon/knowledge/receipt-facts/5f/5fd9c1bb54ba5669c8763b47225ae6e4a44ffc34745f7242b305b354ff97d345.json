@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Init/Term compiled raw-equal but the verifier refused one aggregate symbol bound to four addresses (binding not bijective). Four separate globals (each native word written individually) bind bijectively and make d3d_PolyGridInit and d3d_PolyGridTerm strict."}

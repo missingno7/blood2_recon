@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native d3d_PolyGridInit/Term write the four scratch words individually (init: vertices, vertexCapacity, indices, indexCapacity; term after both frees: indexCapacity, indices, vertexCapacity, vertices); explicit stores replacing memset make both strict."}

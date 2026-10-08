@@ -92,20 +92,12 @@ struct PolyGridViewParams
     DPlane m_ClipPlanes[6];               // +0x2d0
 };
 
-// OURS logical owner of the contiguous native scratch words at5372c..53738.
-// Pair offsets are measured; original C++ aggregate/name remains unknown.
-struct PolyGridScratchBuffers
-{
-    uint32 vertexCapacity;
-    TLVertex *vertices;
-    uint32 indexCapacity;
-    WORD *indices;
-};
-typedef char PGScratchSize[(sizeof(PolyGridScratchBuffers)==16)?1:-1];
-typedef char PGScratchVertices[(offsetof(PolyGridScratchBuffers,vertices)==4)?1:-1];
-typedef char PGScratchIndexCapacity[(offsetof(PolyGridScratchBuffers,indexCapacity)==8)?1:-1];
-typedef char PGScratchIndices[(offsetof(PolyGridScratchBuffers,indices)==12)?1:-1];
-PolyGridScratchBuffers g_PolyGridScratch;
+// OURS names for the four native scratch words at 0x5372c..0x53738. Each is written on its own
+// (d3d_PolyGridInit/Term), so they are separate globals rather than one aggregate.
+TLVertex *g_pPolyGridVertices;        // 0x53730
+uint32 g_PolyGridVertexCapacity;      // 0x5372c
+WORD *g_pPolyGridIndices;             // 0x53738
+uint32 g_PolyGridIndexCapacity;       // 0x53734
 float g_PolyGridUOffset, g_PolyGridVOffset;
 float g_PolyGridUScale, g_PolyGridVScale;
 float g_PolyGridAlphaScale;
@@ -242,7 +234,7 @@ static void PolyGridBuildEnvironmentUVs(PolyGridView *pGrid)
             float leftSum = (float)((int)data[offset-1] + center);
             float aboveSum = (float)((int)data[offset-(int)pGrid->m_Width] + center);
             float invLength = 1.0f / (float)sqrt(leftSum*leftSum + aboveSum*aboveSum);
-            TLVertex *pVertex = &g_PolyGridScratch.vertices[y*pGrid->m_Width + x];
+            TLVertex *pVertex = &g_pPolyGridVertices[y*pGrid->m_Width + x];
 
             pVertex->tu = 0.5f + leftSum * invLength;
             pVertex->tv = 0.5f + aboveSum * invLength;
@@ -252,17 +244,17 @@ static void PolyGridBuildEnvironmentUVs(PolyGridView *pGrid)
 
 static int PolyGridReserveVertices(uint32 nVertices)
 {
-    if(nVertices > g_PolyGridScratch.vertexCapacity)
+    if(nVertices > g_PolyGridVertexCapacity)
     {
-        if(g_PolyGridScratch.vertices)
-            dfree(g_PolyGridScratch.vertices);
-        g_PolyGridScratch.vertices = (TLVertex *)dalloc(nVertices * sizeof(TLVertex));
-        if(!g_PolyGridScratch.vertices)
+        if(g_pPolyGridVertices)
+            dfree(g_pPolyGridVertices);
+        g_pPolyGridVertices = (TLVertex *)dalloc(nVertices * sizeof(TLVertex));
+        if(!g_pPolyGridVertices)
         {
-            g_PolyGridScratch.vertexCapacity = 0;
+            g_PolyGridVertexCapacity = 0;
             return 0;
         }
-        g_PolyGridScratch.vertexCapacity = nVertices;
+        g_PolyGridVertexCapacity = nVertices;
     }
     return 1;
 }
@@ -283,7 +275,7 @@ static void PolyGridDrawPass(PolyGridView *pGrid,
     int unsignedSamples = (pGrid->m_Flags & 2) != 0;
     int clippedPath = forceClip || clipMask;
 
-    pVertices = g_PolyGridScratch.vertices;
+    pVertices = g_pPolyGridVertices;
 
     for(y=0; y<height; ++y)
     {
@@ -325,22 +317,22 @@ static void PolyGridDrawPass(PolyGridView *pGrid,
     for(i=0; i<nVertices; ++i)
         r_TransformFlatClipVertex(&pVertices[i], (ViewParams *)pParams);
 
-    if(pGrid->m_nIndices > g_PolyGridScratch.indexCapacity)
+    if(pGrid->m_nIndices > g_PolyGridIndexCapacity)
     {
         // The target overwrites this pointer on growth without freeing the
         // previous index buffer; preserve that observed lifetime behavior.
-        g_PolyGridScratch.indices = (WORD *)dalloc(pGrid->m_nIndices * sizeof(WORD));
-        if(!g_PolyGridScratch.indices)
+        g_pPolyGridIndices = (WORD *)dalloc(pGrid->m_nIndices * sizeof(WORD));
+        if(!g_pPolyGridIndices)
         {
-            g_PolyGridScratch.indexCapacity = 0;
+            g_PolyGridIndexCapacity = 0;
             return;
         }
-        g_PolyGridScratch.indexCapacity = pGrid->m_nIndices;
+        g_PolyGridIndexCapacity = pGrid->m_nIndices;
     }
 
     {
         WORD *pIndices = pGrid->m_pIndices;
-        WORD *pOutput = g_PolyGridScratch.indices;
+        WORD *pOutput = g_pPolyGridIndices;
         uint32 rows = height - 1;
         uint32 trianglesPerRow = width * 2 - 2;
         uint32 indicesPerRow = width * 6 - 6;
@@ -389,7 +381,7 @@ static void PolyGridDrawPass(PolyGridView *pGrid,
             for(i=0; i<nVertices; ++i)
                 PolyGridProjectClippedVertex(&pVertices[i]);
             g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0x1c4,
-                pVertices, nVertices, g_PolyGridScratch.indices, retained, 0x1c);
+                pVertices, nVertices, g_pPolyGridIndices, retained, 0x1c);
         }
     }
 }
@@ -531,11 +523,17 @@ void d3d_DrawTranslucentPolyGrids()
 // This source records lifetime/effects, not native individual zero-store order.
 void d3d_PolyGridInit()
 {
-    memset(&g_PolyGridScratch,0,sizeof(g_PolyGridScratch));
+    g_pPolyGridVertices = 0;
+    g_PolyGridVertexCapacity = 0;
+    g_pPolyGridIndices = 0;
+    g_PolyGridIndexCapacity = 0;
 }
 void d3d_PolyGridTerm()
 {
-    dfree(g_PolyGridScratch.vertices);
-    dfree(g_PolyGridScratch.indices);
-    memset(&g_PolyGridScratch,0,sizeof(g_PolyGridScratch));
+    dfree(g_pPolyGridVertices);
+    dfree(g_pPolyGridIndices);
+    g_pPolyGridVertices = 0;
+    g_PolyGridVertexCapacity = 0;
+    g_pPolyGridIndices = 0;
+    g_PolyGridIndexCapacity = 0;
 }
