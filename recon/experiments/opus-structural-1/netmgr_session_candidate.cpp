@@ -1,10 +1,12 @@
 // Candidate (not canonical): client-only CNetMgr bodies for recon/engine/DE/NewNet/NetMgr.cpp.
 // Native: Client.exe GetSessionList 0x3ee20 (36 B), FreeSessionList 0x3ee50 (37 B), GetDriver 0x415d0 (81 B);
-// absent from Server.dll. GetSessionList/FreeSessionList compile EXACT; GetDriver 70/92 bytes differ.
+// absent from Server.dll. All three compile EXACT (2026-10-08: GetDriver in the original Jupiter form).
 // Blocker (count context): making the three member declarations visible to NetMgr.cpp (netmgr_lt1.h guard)
 // flips base/index order in the strict CNetMgr::CreateGroupPacket (Client 0x41320, 384 B) -- with the bodies or
 // without them, at the current position or at the original member order (after SelectService). Forced-include
-// padding N=0..5 recovers nothing. Needs the original declaration context of netmgr.h, not more padding.
+// padding: N=436..441 (of 0..511) restores CreateGroupPacket but loses the protected NetMgr WriteType(BYTE)
+// COMDAT copy (0x1820); Jupiter declaration order (sessions after SelectService, GetDriver after AddDriver)
+// and parameter names (sDriver/pDriverName) do not move it. Needs the original netmgr.h context.
 
 #ifdef DE_CLIENT_COMPILE
 DRESULT CNetMgr::GetSessionList(NetSession* &pListHead, char *pInfo)
@@ -29,17 +31,22 @@ DRESULT CNetMgr::FreeSessionList(NetSession *pListHead)
 }
 #endif
 
-// after SetAppGuid
+// after SetAppGuid -- original Jupiter CNetMgr::GetDriver form (pDriver local, sDriver parameter): exact.
 #ifdef DE_CLIENT_COMPILE
-CBaseDriver* CNetMgr::GetDriver(char *pDriverName)
+CBaseDriver* CNetMgr::GetDriver(char* sDriver)
 {
-	DDWORD i;
-
-	for(i=0; i < m_Drivers; i++)
+	for (DDWORD i = 0; i < m_Drivers.GetSize(); i++)
 	{
-		if(m_Drivers[i] && stricmp(m_Drivers[i]->m_Name, pDriverName) == 0)
-			return m_Drivers[i];
+		CBaseDriver* pDriver = m_Drivers[i];
+		if (pDriver)
+		{
+			if (stricmp(pDriver->m_Name, sDriver) == 0)
+			{
+				return pDriver;
+			}
+		}
 	}
+
 	return NULL;
 }
 #endif

@@ -1166,7 +1166,7 @@ struct FTServ_t;
 Client*     sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *id, BOOL bIsLocal);  // s_client.cpp 0x1babc (S)
 void        sm_OnBrokenConnection(CServerMgr *pServerMgr, CBaseConn *id);   // s_client.cpp 0x1c04b (A) name
 Client*     sm_FindClient(CServerMgr *pServerMgr, CBaseConn *id);           // s_client.cpp 0x1d3c6 (S)
-void        fts_ProcessPacket(struct FTServ_t *hServ, CPacket *pPacket);    // ftserv.cpp 0xb2f2 (S)
+BOOL        fts_ProcessPacket(struct FTServ_t *hServ, CPacket *pPacket);    // ftserv.cpp 0xb2f2 (S)
 DRESULT     sm_DemoRecordPacket(CServerMgr *pServerMgr, Client *pClient, CPacket *pPacket);   // s_record.cpp 0x1fabc (ours: name)
 void        FillInPlaysoundMessage(CServerEvent *pEvent, Client *pClient, CPacket *pPacket);  // S_Net.cpp 0x1e62e (A)
 

@@ -731,6 +731,7 @@ ftserv.obj	?fts_FindFileToSend@@YAPAUFTFile_t@@PAUFTServ_t@@@Z	0xb42f	31	EXACT_M
 ftserv.obj	?fts_GetNumNeededFiles@@YAKPAUFTServ_t@@@Z	0xb006	15	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_GetNumTotalFiles@@YAKPAUFTServ_t@@@Z	0xb015	15	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_GetUserData1@@YAPAXPAUFTServ_t@@@Z	0xafe7	15	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
+ftserv.obj	?fts_Init@@YAPAUFTServ_t@@PAUFTInitStruct_t@@K@Z	0xaee4	154	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_RemoveFile@@YAXPAUFTServ_t@@PAUFTFile_t@@@Z	0xb246	46	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_SetUserData1@@YAXPAUFTServ_t@@PAX@Z	0xaff6	16	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_Term@@YAXPAUFTServ_t@@@Z	0xaf9a	34	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
