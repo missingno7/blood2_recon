@@ -86,7 +86,7 @@ extern float g_TextureUVScale[2][2];
 #endif
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
-extern RTexture *d3d_BindWorldTexture(SharedTexture *, int);
+extern int d3d_BindWorldTexture(SharedTexture *, int);
 extern void d3d_ApplyWorldPolyLights(WorldPoly *, WorldLMVertex *);
 
 enum WorldClipPlane
@@ -330,7 +330,7 @@ int r_DrawSinglePassPanningPoly(WorldPoly *pPoly)
     }
 
     Surface *surface=*(Surface **)((uint8 *)pPoly+0x10);
-    RTexture *texture=d3d_BindWorldTexture(surface->texture,g_NormalTextureStage);
+    d3d_BindWorldTexture(surface->texture,g_NormalTextureStage);
 #ifdef D3D_SDK242
     float uScale=g_pBoundTextures[g_NormalTextureStage]->m_UScale;
     float vScale=g_pBoundTextures[g_NormalTextureStage]->m_VScale;

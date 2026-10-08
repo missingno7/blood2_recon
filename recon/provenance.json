@@ -5497,7 +5497,7 @@
     "labels": "OURS provisional names; original TU filename unknown",
     "publication": "recon/results/20261007T202925264668Z-worker-23184f8c24d1.json"
    },
-   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "renderer_source_2_measurement": {
     "new_native_b2_strict_bytes": 0,
     "new_native_b2_written_unproven_bytes": 5910,
@@ -5510,6 +5510,15 @@
     "last_publication": "recon/results/20261007T220111692428Z-worker-b7dd81d440b6.json",
     "new_native_bytes": 0,
     "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "f8ba30324e58544d569a83d791281424d8df1661c78c5f53c9ee7224411296a9",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T031006383570Z-worker-98695081663c.json",
+     "recon/results/20261008T033957757950Z-worker-eec506e23051.json"
+    ]
    }
   },
   "recon/renderer/soft/soft_stipple.cpp": {
@@ -21023,7 +21032,7 @@
      ]
     }
    ],
-   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "renderer_source_2_measurement": {
     "new_native_b2_strict_bytes": 67,
     "new_native_b2_written_unproven_bytes": 1924,
@@ -21036,6 +21045,14 @@
     "last_publication": "recon/results/20261007T222248542765Z-worker-816b26ca86ea.json",
     "new_native_bytes": 0,
     "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "d3b78a8b79f62ff95d6d8e87dcad812c062c8c3b25ab0302af2f29772b3ea6e4",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_lightmap_pages.cpp": {
@@ -21079,7 +21096,7 @@
     "Released engine vector/matrix and renderer interface headers are included, not transplanted bodies"
    ],
    "native_bytes_b2": 13611,
-   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -21096,6 +21113,14 @@
     "last_publication": "recon/results/20261007T210653206982Z-worker-a90ba00668d9.json",
     "source_sha256": "943b77fd2ebf66c52fd49accb5d94c7adad81ede12c727d84711508dabb342d3",
     "evidence_note": "recon/experiments/renderer_source2_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "2359d9260829ab2d198d2eb98146cf3e55938f3645b513832e24286a8d573881",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_world_material.cpp": {
@@ -21109,7 +21134,7 @@
     "Released engine vector/matrix and renderer interface headers are included, not transplanted bodies"
    ],
    "native_bytes_b2": 10630,
-   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -21126,6 +21151,14 @@
     "last_publication": "recon/results/20261007T210921311615Z-worker-16224e98f96b.json",
     "source_sha256": "b823e5fd0ac2f76e0c773d1e6a20e0e29c133ca05b143ca081a5b4b7894e7eb3",
     "evidence_note": "recon/experiments/renderer_source2_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "fede3e68bf2fe758bb6977711eb13ff46944d24b9259fb4d68e457d0e40358ba",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_model_pose.cpp": {
@@ -21170,7 +21203,7 @@
     "Native first/second-difference squared-distance recurrence, signedQ16 RGB565 adjustment and clamp tables"
    ],
    "native_bytes_b2": 2121,
-   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -21187,6 +21220,15 @@
     "last_publication": "recon/results/20261007T212505319463Z-worker-a25061986402.json",
     "source_sha256": "f17bfbd90bb0746ed67b36acbca6e9f23f58b6610a00a7245678236ba017ad16",
     "evidence_note": "recon/experiments/renderer_source2_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "0c496eab7722bcca08802bb0aeba46fbfe01fa2922d20fb33bc4dc019e9969fb",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T023132602329Z-worker-10f6bf45c8b9.json",
+     "recon/results/20261008T023834537329Z-worker-175b8e3ba1d0.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_world_gouraud.cpp": {
@@ -21200,8 +21242,8 @@
     "Released TLVertex/StructBank/MatMul interfaces and verified WorldPoly44/vertex24 layouts",
     "Separate SharedTexture+1c Gouraud queue cache; fullbrite prefix/node differences; native 50-classification/2N clip arena advancement"
    ],
-   "native_bytes_b2": 6381,
-   "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
+   "native_bytes_b2": 6573,
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -21218,6 +21260,26 @@
     "last_publication": "recon/results/20261007T213347679813Z-worker-1e30d332d920.json",
     "source_sha256": "06109e3e4bbf91074eca2a6918b381273bf58669d28fbcb7fb6a29d6765b6bfc",
     "evidence_note": "recon/experiments/renderer_source2_evidence.md"
+   },
+   "source6": {
+    "new_body": {
+     "name": "r_QueueGouraudPoly",
+     "b2_rva": "0x22a20",
+     "sdk_rva": "0x213b0",
+     "b2_native_bytes": 192,
+     "status": "canonical written-unproven; gate-protected",
+     "evidence": "B2.0/B2.1 raw-identical192-byte cache+1c/two-bank body (SHA25659549e515ab54d5ed382e5f3dc237df831e8f7bd17a672a460ab555d9cab18be); SDK call-linked213b0/192"
+    },
+    "status": "published through unchanged all-eight gate; WUP unless gate/state strict"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "b7688bc5f3b4076dab4d80000c6cd9f5ce43ec69f9a55df1959ad93d4a4bbd6d",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T024205456823Z-worker-933a598a9cca.json",
+     "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_worldmodel_queues.cpp": {
@@ -21261,7 +21323,7 @@
     "OriginalBsp/root call chain, 24B source/32B draw vertices, 1000 pending pointers, fixed six planes, per-light contribution truncation"
    ],
    "native_bytes_b2": 6511,
-   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -21278,6 +21340,14 @@
     "last_publication": "recon/results/20261007T221419310240Z-worker-ef4340ec7a39.json",
     "source_sha256": "e8942c4dff26b87c93a5c025ba1d3a0d42c1c5d87eeace64c93d23f86caf881b",
     "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "d98b24fb7020f98ce37c3b10433b37d9465c3ca28b84072ae7b074fa81ee8955",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_solid_worldmodels.cpp": {
@@ -21356,8 +21426,8 @@
     "B2.0 identical algorithm; SDK2833c/7592B major source delta; AVP2 text retention zero",
     "Signed/unsigned32B TLVertex, bounded interior envUV, measured object/UV scale ratios, native global near/far clip distances"
    ],
-   "native_bytes_b2": 9640,
-   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "native_bytes_b2": 9716,
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -21374,6 +21444,31 @@
     "last_publication": "recon/results/20261007T223620216622Z-worker-d950c88ed96c.json",
     "source_sha256": "8e7aa304d57561bce5e36b56a3d719d4fdf93bf11879da458d4c4243b7c848d1",
     "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   },
+   "source6": {
+    "new_bodies": {
+     "init": {
+      "rva": "0x2cd40",
+      "bytes": 23
+     },
+     "term": {
+      "rva": "0x2cd00",
+      "bytes": 53
+     },
+     "status": "canonical written-unproven; gate-protected",
+     "evidence": "ObjectHandler7; B2.0 identity, SDK matching reset/free control flow2a190/2a150"
+    },
+    "status": "published through unchanged all-eight gate; WUP unless gate/state strict"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "afb21cf82db81641c63472d132a1b50ec386d4df8dce95e6bb61705b525121b8",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T032016727123Z-worker-1db4baead291.json",
+     "recon/results/20261008T032717421552Z-worker-08da766bbb82.json",
+     "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_sky.cpp": {
@@ -21418,7 +21513,7 @@
     "RConVar tables verify ShowSkySplits B2+52c28/SDK+48c18; native SDK normal scales are distinct V49548/U4954c"
    ],
    "native_bytes_b2": 5366,
-   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -21435,6 +21530,14 @@
     "last_publication": "recon/results/20261007T222452414162Z-worker-61630f22d5a9.json",
     "source_sha256": "42a11fa6ea1b0d3d0bdba3e3d9d9126c3578faaa45803e9985c2cabe290a26f8",
     "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "bc41ca691b7c87d1461813639a792056061a1ae0ace883763b04ee62eb098ab8",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_model_core.cpp": {
@@ -21446,7 +21549,7 @@
     "Native model queues/counter/cull/body call-chain, tracker model140, three vector arrays, pose/view/hook control flow; B2.0 identity"
    ],
    "native_bytes_b2": 5264,
-   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -21469,6 +21572,14 @@
     "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
     "source_sha256": "afe2d64666602440350cd0a6213b9e2ee65c380fed2ac2206aadd58c5ca7abd6",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "d2ad0f21f1e96defc83c1333d995482a91a480c95f1f6c33352841ae3ec08043",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T033344685414Z-worker-0e489f2f8d97.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_model_backend.cpp": {
@@ -21618,7 +21729,7 @@
     "Call-linked SDK parent/child routes; compiler/oracle context not a blanket SDK behavioral equivalence claim",
     "candidates\\renderer-source-4\\world-queued\\evidence.md"
    ],
-   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -21635,6 +21746,14 @@
     "last_publication": "recon/results/20261007T235148401525Z-worker-622f4d19a7d1.json",
     "source_sha256": "b00e9fd42a8d98165f548d376d87e5ef8e83a664ca559757fe9f351fa84def19",
     "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "2b2e0441bff96aa4f0cdbef1c34368bf04218ced632d54be705263a62507310e",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_world_cached.cpp": {
@@ -21654,7 +21773,7 @@
     "candidates\\renderer-source-4\\world-cached\\evidence.md",
     "SDKfac0->f2c0->f5e0 grouped TextureQ/PolyQ batch counterpart confirmed; source cache flags, record strides, normal UV globals and queue lifetimes corroborated"
    ],
-   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -21671,6 +21790,14 @@
     "last_publication": "recon/results/20261007T235814618336Z-worker-46104a8d4aeb.json",
     "source_sha256": "3b18c080b825f30063137508b710ed4f0a3a3d2abdbc569835e2317db63384ae",
     "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "b4c7a1e410189ac9dd35c29203f315b8fb9c463541607146b65601d8b672b6a6",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp": {
@@ -22033,8 +22160,8 @@
     "kind": "own model state/API context; bodies separately native-measured"
    },
    "names": "Logical TU/helper/global names OURS; callback and light-grid contracts engine/released/source corroborated",
-   "native_bytes_b2": 1547,
-   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts; measured shared-header adoption, zero new native credit",
+   "native_bytes_b2": 1565,
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "evidence": [
     "candidates\\renderer-source-4\\model-setup\\evidence.md",
     "NativeB2.0/B2.1 raw identity10840/1038,10630/68,10680/441; SDKcalllinked108f0/106e0/10730",
@@ -22064,6 +22191,14 @@
     "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
     "source_sha256": "9b215104da42bad1e57aa3f0198ee3612478afe66c9ff13b6596e6005c17a5ff",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "f6aa346e5d983392db4dd4d8ec3fd8e22aa4a4ce007e86e7cf9b03dd6adfa007",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T031325210456Z-worker-89a0c0d40ecc.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_bsp_segment_query.cpp": {
@@ -22208,7 +22343,7 @@
    },
    "names": "New logical boundaries/labels OURS; no native register ABI claim",
    "native_bytes_b2": 3598,
-   "source_status": "Canonical ordinary recovery source; strict claims only from gate/state; remaining bodies written-unproven",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "evidence": [
     "candidates\\renderer-source-5\\particles\\driver-evidence.md",
     "B2.0 raw identity; call/data-table linked SDK comparator. SDK compilation/source residue is not a behavior proof.",
@@ -22230,6 +22365,14 @@
     "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
     "source_sha256": "dbde27273506e321b5b83c187f430b1b5382c282a9ed777ab121f62eb1811632",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "86ea520a511bfa20812fae7b52625ff1aff66e325d4ee2f2f3f48b63742ce000",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_model_shadow_caller_28444.cpp": {
@@ -22378,7 +22521,7 @@
    },
    "names": "New logical boundaries/member/global labels OURS; no register-entry ABI claim",
    "native_bytes_b2": 2236,
-   "source_status": "Canonical ordinary recovery source; strict claims only from gate/state; remaining bodies written-unproven",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "evidence": [
     "candidates\\renderer-source-5\\model-callbacks\\evidence.md",
     "Native B2 and handler/call-linked SDK, with layout/compiler deltas explicitly retained.",
@@ -22400,6 +22543,14 @@
     "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
     "source_sha256": "5882ad27893b2f73708bc30dca178fcc90620b1488e30e408e63d39ac16c89fe",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "ea8337a704e70b0867c64984aa2db20a0e9c583582294f85124d3a281955543a",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T033344685414Z-worker-0e489f2f8d97.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_model_module_lifecycle.cpp": {
@@ -22412,7 +22563,7 @@
    },
    "names": "Handler/helper/global labels OURS except existing r_SetupWarbleTable; unknown COM resource identity remains explicit",
    "native_bytes_b2": 708,
-   "source_status": "Canonical ordinary recovery source; strict claims only from gate/state; remaining bodies written-unproven",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
    "evidence": [
     "candidates\\renderer-source-5\\model-lifecycle\\evidence.md",
     "candidates\\renderer-source-5\\measured_cvar_links.json",
@@ -22434,6 +22585,14 @@
     "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
     "source_sha256": "932e583623a3e44521a8500573a340edbbaa7a747e9a37d98e294312d5b1ef8d",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   },
+   "renderer_source_6_measurement": {
+    "source_sha256": "0ff216b036f9ba6d6085fcdefd4526437ca26550d5bd8c5fe38118b2ea404594",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T033344685414Z-worker-0e489f2f8d97.json"
+    ]
    }
   },
   "recon/renderer/d3d/d3d_device_enumeration.cpp": {
@@ -22468,6 +22627,219 @@
     "source_sha256": "dbb998a7e4042c1de79cd65eb059cd52b590503cb905026f5db83ba9d52eccff",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
    }
+  },
+  "recon/renderer/d3d/d3d_list_device_caps.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_init.cpp",
+    "sha256": "2887f653d6060e0619dfa681948ca61a1cf63bf2f8cd1aae797506ff8a35f1ea",
+    "kind": "own canonical device-cap nominal layout/API context; body independently recovered"
+   },
+   "names": "Function role is existing LISTDEVICECAPS command API; private helper/assert names OURS",
+   "native_bytes_b2": 1025,
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
+   "evidence": [
+    "B2.0 exact body identity1c2d0/1025; SDK RenderCommand1bb74->1adf0/1016, same identity/caps/masks",
+    "recon/experiments/renderer_source6_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_list_device_caps.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_6_measurement": {
+    "source_sha256": "4d6efc4ef5b14217844d9c0b43792720e50198a3f6b87f5459efe9d500013ff5",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T025043435450Z-worker-43b5083c3342.json"
+    ]
+   }
+  },
+  "recon/renderer/d3d/d3d_renderer_tables.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/common/common_stuff.cpp",
+    "sha256": "f3a621c2b1b7be0c0745891b9c4449337fc30f0d0de95d0a2aba577d6e0b0913",
+    "kind": "existing canonical nominal table context"
+   },
+   "names": "Storage/provider/field labels OURS unless measured command/console string; original filenames unknown",
+   "native_bytes_b2": 0,
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
+   "evidence": [
+    "recon/experiments/renderer_source6_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_renderer_tables.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_6_measurement": {
+    "source_sha256": "3156e963f6be11898ab9a97b9d53b08af1da044b5261a543beaece2d10b0af0b",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T031006383570Z-worker-98695081663c.json"
+    ]
+   }
+  },
+  "recon/renderer/d3d/d3d_world_visibility_storage.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/libs/misc/released/dynarray.h",
+    "sha256": "9b6f05d7bcb821b9af4331b89b827dd1230d939ee1d8c489594ab662d899980a",
+    "kind": "released ordinary CMoArray template used unchanged; own storage declaration/lifetime parameter measured"
+   },
+   "names": "Storage/provider/field labels OURS unless measured command/console string; original filenames unknown",
+   "native_bytes_b2": 118,
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
+   "evidence": [
+    "recon/experiments/renderer_source6_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_world_visibility_storage.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_6_measurement": {
+    "source_sha256": "b975fa55d79f1c8e2ea2319974f6fa14f552b9b5ea8142f10fd7b8430d7c48af",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T031006383570Z-worker-98695081663c.json"
+    ]
+   }
+  },
+  "recon/renderer/d3d/d3d_texture_format_storage.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_texture.cpp",
+    "sha256": "cecc91c88674e391272894ba8c7d613f06a97fdda612d9a7d801d50a79c3197c",
+    "kind": "existing texture context only; no seeded implementation text"
+   },
+   "names": "OURS record/storage/class/field names; original semantic owner unknown; AVP2 pre-vtable PFormat is ancestry hypothesis only",
+   "native_bytes_b2": 145,
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
+   "evidence": [
+    "recon/experiments/renderer_source6_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_texture_format_storage.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_6_measurement": {
+    "source_sha256": "466be38249df8e0816d4acea04583b8517ccba57b232439e4fff9445600df85b",
+    "evidence_note": "recon/experiments/renderer_source6_evidence.md",
+    "measurement": "recon/experiments/renderer_source6_measurements.json",
+    "gate_receipts": [
+     "recon/results/20261008T033011119129Z-worker-fc79deee6e57.json"
+    ]
+   }
+  },
+  "docs/seed_pass/renderer_source_map.md": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary source, read-only B2.0/B2.1/SDK renderer oracles, immutable search/promotion receipts; per-source origins unchanged"
+  },
+  "recon/experiments/renderer_source6_evidence.md": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary source, read-only B2.0/B2.1/SDK renderer oracles, immutable search/promotion receipts; per-source origins unchanged"
+  },
+  "recon/experiments/renderer_source6_measurements.json": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary source, read-only B2.0/B2.1/SDK renderer oracles, immutable search/promotion receipts; per-source origins unchanged"
+  },
+  "recon/experiments/renderer_source6/baseline_d3d.tsv": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/console_variables.tsv": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/format_initializer.md": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/inventory.csv": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/inventory_audit.md": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/inventory_reconciliation.json": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/lifetime_repro_witness.json": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/lightmap_expansion_rejected.md": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/model_lifecycle.md": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/model_light_initializer.json": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/object_handlers.tsv": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/residual_23.json": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/residual_23.md": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/source_retention.json": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/table_ownership.md": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/texture_binding.md": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/experiments/renderer_source6/inventory_rows.json": {
+   "origin": "OURS: measured renderer-source-6 evidence/status handoff",
+   "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
   }
  },
  "process_evidence": {

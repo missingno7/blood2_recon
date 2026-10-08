@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":[],"reference_failures":[],"regressed":[],"structural_mismatches":["d3d_texture_format_storage.obj!re:^___sti__d3d_texture_format_storage_cpp_.*$"],"unchanged":["d3d_texture_format_storage.obj!re:^___sti__d3d_texture_format_storage_cpp_.*$"],"unchanged_strict":[]}}

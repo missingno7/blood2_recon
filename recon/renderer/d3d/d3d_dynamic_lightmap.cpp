@@ -44,10 +44,10 @@ struct LightmapBuildPoly
     DVector m_LightmapOrigin;           // +0x20
 };
 
-static WORD g_LMClampZero[256];
-static WORD g_LMClampIdentity[256];
-static WORD g_LMClampFull[256];
-static int g_LightmapIntensityCurve[64];
+WORD g_LMClampZero[256];
+WORD g_LMClampIdentity[256];
+WORD g_LMClampFull[256];
+int g_LightmapIntensityCurve[64];
 
 // FastLight console registration binds B2.1 +0x52b84 / SDK +0x48b74.
 // This C++ global label is OURS; existing registration ownership remains external.
@@ -55,7 +55,11 @@ extern int g_CV_FastLight;
 
 void d3d_InitLightmapStuff()
 {
-    uint32 i;
+#ifdef D3D_SDK242
+    WORD i;
+#else
+    int i;
+#endif
 
     for(i=0; i < 256; i++)
     {
@@ -68,11 +72,15 @@ void d3d_InitLightmapStuff()
 // OURS: helper at B2.1 +0x369d0; it fills the 64-entry 16.16 attenuation LUT.
 void r_InitSaturateTable(float intensity)
 {
-    uint32 i;
+#ifdef D3D_SDK242
+    WORD i;
+#else
+    int i;
+#endif
 
     for(i=0; i < 64; i++)
     {
-        float ramp = intensity * ((float)i * (1.0f / 63.0f));
+        float ramp = intensity * ((float)(uint32)i * (1.0f / 63.0f));
         if(ramp > 1.0f)
             ramp = 1.0f;
         g_LightmapIntensityCurve[i] = (int)(ramp * 65536.0f);

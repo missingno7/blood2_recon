@@ -31,7 +31,7 @@ extern OursModelData *ours_ModelCurrentData; // B2 +0x5241c.
 extern OursAnimTracker *ours_ModelCurrentTracker; // B2 +0x52414.
 extern uint32 ours_ModelFrame;               // B2 +0x52410.
 extern void *ours_ModelBuffer94B;            // B2 +0x52374, dword lookup/remap table.
-extern void *ours_ModelNormalVectors;         // B2 +0x52378, 12-byte signed fixed-point rows.
+extern void *ours_ModelNormalScratch[3];      // B2 +0x52378, measured three-slot buffer array.
 extern void *ours_ModelPoseBufferA;           // B2 +0x52384, 64-byte per-type matrix records.
 extern void *ours_ModelBuffer94A;              // B2 +0x52394, output stream.
 extern DVector ours_ModelInverseLightColor;   // B2 +0x52354.
@@ -207,7 +207,7 @@ static void ours_TransformModelRecord(OursModelVertex *source, TLVertex *output,
     uint8 *modelBytes = (uint8 *)ours_ModelCurrentData;
     DMatrix *matrix = (DMatrix *)(*(uint8 **)(modelBytes + 0xc8) +
                                  (uint32)source->vertexType * 0x40);
-    int *normal = (int *)ours_ModelNormalVectors + (uint32)source->vertexType * 3;
+    int *normal = (int *)ours_ModelNormalScratch[0] + (uint32)source->vertexType * 3;
     int light = source->normalX * normal[0] +
                   source->normalY * normal[1] +
                   source->normalZ * normal[2];

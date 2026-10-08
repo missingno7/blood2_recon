@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":[],"reference_failures":[],"regressed":{"__warm_fact__":"19d3a5de82eaa6d7d7f79da23eb00ddbfabf2a5dd1caa9045a332541feaf8a31"},"structural_mismatches":[],"unchanged":["d3d_polygrid_queues.obj!?d3d_PolyGridTerm@@YAXXZ","d3d_polygrid_queues.obj!?d3d_PolyGridInit@@YAXXZ"],"unchanged_strict":[]}}

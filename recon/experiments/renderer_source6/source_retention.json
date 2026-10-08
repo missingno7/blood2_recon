@@ -1,0 +1,139 @@
+[
+ {
+  "source": "recon/renderer/common/world_visibility.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [],
+  "old_lines": 716,
+  "new_lines": 716
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_dynamic_lightmap.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [],
+  "old_lines": 216,
+  "new_lines": 224
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_model_callbacks.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [],
+  "old_lines": 299,
+  "new_lines": 299
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_model_core.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [],
+  "old_lines": 633,
+  "new_lines": 627
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_model_frame_lighting.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [],
+  "old_lines": 244,
+  "new_lines": 244
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_model_module_lifecycle.cpp",
+  "removed_definition_names": [
+   "ours_BuildModelWarbleTables"
+  ],
+  "intentional_source_recovery": {
+   "ours_BuildModelWarbleTables": "Synthetic shared helper expanded into both measured native Setup and Init bodies; algorithm retained twice."
+  },
+  "added_definition_names": [],
+  "old_lines": 171,
+  "new_lines": 189
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_panning_sky.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [],
+  "old_lines": 244,
+  "new_lines": 244
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_particle_driver.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [],
+  "old_lines": 197,
+  "new_lines": 197
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_polygrid_queues.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [
+   "d3d_PolyGridInit",
+   "d3d_PolyGridTerm"
+  ],
+  "old_lines": 508,
+  "new_lines": 531
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_sky_world.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [],
+  "old_lines": 156,
+  "new_lines": 156
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_translucent_world_tree.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [],
+  "old_lines": 272,
+  "new_lines": 274
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_world_cached.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [],
+  "old_lines": 361,
+  "new_lines": 363
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_world_dispatch.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [],
+  "old_lines": 243,
+  "new_lines": 242
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_world_gouraud.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [
+   "slot"
+  ],
+  "old_lines": 379,
+  "new_lines": 408
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_world_material.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [],
+  "old_lines": 349,
+  "new_lines": 349
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_worldpoly_singlepass.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [],
+  "old_lines": 401,
+  "new_lines": 401
+ }
+]

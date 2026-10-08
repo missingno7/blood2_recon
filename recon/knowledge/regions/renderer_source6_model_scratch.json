@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "renderer/source6_model_scratch",
+ "sources": [
+  "recon/renderer/d3d/d3d_model_core.cpp",
+  "recon/renderer/d3d/d3d_model_callbacks.cpp",
+  "recon/renderer/d3d/d3d_model_module_lifecycle.cpp"
+ ],
+ "members": [],
+ "owner": "renderer-source",
+ "source_boundary_confidence": "Measured native three-slot pointer array shared by init/resize/vertex callbacks/cleanup; existing boundaries provisional",
+ "new_evidence": [
+  "recon/experiments/renderer_source6_evidence.md"
+ ],
+ "next_discriminator": "Real normal scratch array is now canonical. Locate historical owner/call context of protected release helper8e90/SDKade0 before changing the shared lifecycle tail (SDK42B at+193); no isolated tail-byte sweep."
+}

@@ -53,7 +53,7 @@ extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 extern uint8 g_LightScaleMaps[3][256];
 extern uint8 g_FrameByte_52a14;
 extern ViewParams g_SkyViewParams;
-extern RTexture *d3d_BindWorldTexture(SharedTexture *, int);
+extern int d3d_BindWorldTexture(SharedTexture *, int);
 extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
 extern void d3d_ApplyGouraudPolyLights(WorldPoly *, TLVertex *, int);
 extern int ClipNear(TLVertex *, TLVertex *&, int &, TLVertex *&);
@@ -77,7 +77,7 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
     TLVertex *unused=0;
     SPolyVertex *source;
     Surface *surface;
-    RTexture *texture=0;
+    int textureBound=0;
     int count, i;
     int stage=g_NormalTextureStage;
     float textureUScale, textureVScale;
@@ -117,9 +117,9 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
 
     surface=*(Surface **)((uint8 *)pPoly+0x10);
     if(!g_CV_ShowSkySplits && surface->m_pTexture)
-        texture=d3d_BindWorldTexture(surface->m_pTexture,stage);
+        textureBound=d3d_BindWorldTexture(surface->m_pTexture,stage);
 
-    if(!texture && g_pBoundTextures[stage])
+    if(!textureBound && g_pBoundTextures[stage])
     {
         g_pD3DDevice->SetTexture(stage,0);
         g_pBoundTextures[stage]=0;

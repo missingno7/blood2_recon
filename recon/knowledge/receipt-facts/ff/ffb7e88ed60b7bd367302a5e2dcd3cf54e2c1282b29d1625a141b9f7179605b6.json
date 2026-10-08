@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Duplicate provider, contradictory nativeword/slot/type, compile failure, new reference conflict/strict or reproducibility regression. Earlier lifetime non-reproducibility remains a gate-protected risk."}

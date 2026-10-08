@@ -358,7 +358,7 @@ struct Node
 extern float g_WorldClipPlanes[6][4]; // OURS: view frustum at D3D 0x5288c.
 extern DVector g_WorldViewPoints[5]; // OURS: frustum corners at D3D 0x52790.
 // g_CurFrameCode is the existing world/leaf counter at D3D 0x52a5c.
-extern int g_DrawSkyAsWorld; // OURS: D3D 0x52b60, bypasses sky diversion.
+extern int g_CV_DrawFlat; // Existing CVar provider: DrawFlat at D3D0x52b60 bypasses sky diversion.
 extern void r_AddSkyPoly(WorldPoly *pPoly); // OURS: D3D 0x2cd60.
 extern int g_NormalTextureStage; // Existing d3d_texture.cpp declaration.
 struct RTexture;
@@ -402,7 +402,7 @@ static int r_WorldSphereClip(DVector *pCenter, float radius, uint32 *pMask)
 
 static void r_QueueWorldPoly(WorldPoly *pPoly)
 {
-    if ((pPoly->m_pSurface->m_Flags & 0x10) && !g_DrawSkyAsWorld)
+    if ((pPoly->m_pSurface->m_Flags & 0x10) && !g_CV_DrawFlat)
     {
         r_AddSkyPoly(pPoly);
         return;
