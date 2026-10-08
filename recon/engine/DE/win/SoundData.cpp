@@ -14,7 +14,7 @@
 #include "SoundData.h"
 
 
-BOOL CSoundData::Init(UsedFile *pFile, DStream *pStream, DDWORD dwFileSize)
+BOOL CSoundData::Init(UsedFile_t *pFile, DStream *pStream, DDWORD dwFileSize)
 {
     WAVEFORMATEX waveFormat;
     DDWORD dwDataSize = 0;

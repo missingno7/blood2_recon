@@ -11,7 +11,7 @@
 //                         to SOUNDDATAFLAG_TOUCHED in 2.1, Term clears it; Jupiter's m_bTouched +0x18 is later)
 // Names: CSoundData::Init/Term/GetWaveInfo(DStream*, void*, unsigned long*) agree with the symbolised Shogo
 //   Linux server.dll (SIBLING_SYMBOL); the Shogo 2.2 debug build has the ASSERTs 'pStream','pFmt','pSize'.
-// Ours: UsedFile is only forward-declared; the name SOUNDDATAFLAG_TOUCHED.
+// Ours: UsedFile_t is only forward-declared; the name SOUNDDATAFLAG_TOUCHED.
 
 #ifndef __SOUNDDATA_H__
 #define __SOUNDDATA_H__
@@ -20,7 +20,7 @@
 #include "dlink.h"
 #include "dstream.h"
 
-struct UsedFile;
+struct UsedFile_t;
 
 #ifndef SOUNDDATAFLAG_TOUCHED
 #define SOUNDDATAFLAG_TOUCHED   1       // OURS (name)
@@ -30,13 +30,13 @@ class CSoundData
 {
 public:
 
-    BOOL        Init(UsedFile *pFile, DStream *pStream, DDWORD dwFileSize);
+    BOOL        Init(UsedFile_t *pFile, DStream *pStream, DDWORD dwFileSize);
     void        Term();
 
     BOOL        GetWaveInfo(DStream *pStream, void *pFmt, DDWORD *pSize);
 
     DLink       m_Link;
-    UsedFile    *m_pFile;
+    UsedFile_t    *m_pFile;
     float       m_fDuration;
     DDWORD      m_dwFlags;
 };

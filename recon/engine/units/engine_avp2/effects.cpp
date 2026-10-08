@@ -186,18 +186,18 @@ static SurfaceEffectDesc g_SurfaceEffects_OURS[] = {
     {"Warble", Warble_Init, Warble_Update, Warble_Term}
 };
 
-// se_AddSurfaceEffects, native Client.exe RVA 0x23120; native iterates [0x487710,0x487740)
+// ee_InitSurfaceEffects (Shogo Mac ee_InitSurfaceEffects__FP10CClientMgr; AVP2 se_AddSurfaceEffects), native Client.exe RVA 0x23120; native iterates [0x487710,0x487740)
 // in 16-byte steps and calls cm_AddSurfaceEffect for each table row.
-void se_AddSurfaceEffects(CClientMgr *pClientMgr)
+void ee_InitSurfaceEffects(CClientMgr *pClientMgr)
 {
     unsigned int i;
     for (i = 0; i < sizeof(g_SurfaceEffects_OURS) / sizeof(g_SurfaceEffects_OURS[0]); ++i)
         cm_AddSurfaceEffect(pClientMgr, &g_SurfaceEffects_OURS[i]);
 }
 
-// se_RemoveSurfaceEffects, native Client.exe RVA 0x23150; traverses m_pSurfaceEffects (+0xd28)
+// ee_TermSurfaceEffects (Shogo Mac ee_TermSurfaceEffects__FP10CClientMgr; AVP2 se_RemoveSurfaceEffects), native Client.exe RVA 0x23150; traverses m_pSurfaceEffects (+0xd28)
 // and releases each linked registration record without rewriting the manager's head field.
-void se_RemoveSurfaceEffects(CClientMgr *pClientMgr)
+void ee_TermSurfaceEffects(CClientMgr *pClientMgr)
 {
     SurfaceEffectReg *pCur, *pNext;
 

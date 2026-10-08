@@ -411,9 +411,9 @@ struct ModelAnimArrayView {
     unsigned long ours_animCountf8;
 };
 
-// OURS: inferred helper name. It searches the ModelAnim record array by its
-// first string pointer, using the target's case-insensitive comparator.
-ModelAnim_t *model_FindAnimationRecord(Model *pModel, char *pName)
+// Shogo Linux name model_FindAnim (three arguments there, two in 2.1; impl_common.cpp calls it). It searches
+// the ModelAnim record array by its first string pointer, using the target's case-insensitive comparator.
+ModelAnim_t *model_FindAnim(Model *pModel, char *pName)
 {
     ModelAnimArrayView *pModelView = (ModelAnimArrayView *)pModel;
     unsigned long i;

@@ -341,7 +341,7 @@ NetMgr.obj	?GetLocalIpAddress@CNetMgr@@QAEKPADKAAG@Z	0x3eed0	48	EXACT_MATCH	reco
 NetMgr.obj	?GetPacket@CNetMgr@@QAEHPAVCPacket@@@Z	0x3f9b0	576	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?GetServiceList@CNetMgr@@QAEKAAPAVNetService@@@Z	0x3ed40	64	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?GetSessionName@CNetMgr@@QAEKPADK@Z	0x3ee80	48	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
-NetMgr.obj	?GetWordCRC@@YAGPAEG@Z	0x3e900	112	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
+NetMgr.obj	?GetWordCRC@@YAGPADG@Z	0x3e900	112	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?IncRecvCounter@CNetMgr@@QAEXPAVCBaseConn@@K@Z	0x3fec0	64	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?IncSendCounter@CNetMgr@@QAEXPAVCBaseConn@@K@Z	0x3ff00	64	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?Init@CNetMgr@@QAEHPAD@Z	0x3ec40	112	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
@@ -533,7 +533,7 @@ SoundBuffer.obj	?Term@CStreamingSoundBuffer@@UAEXXZ	0x5e450	64	EXACT_MATCH	recon
 SoundBuffer.obj	?Unload@CSoundBuffer@@UAEKXZ	0x5dc40	112	EXACT_MATCH	recon/engine/units/engine_avp2/SoundBuffer.cpp
 SoundBuffer.obj	?Unload@CStreamingSoundBuffer@@UAEKXZ	0x5e490	48	EXACT_MATCH	recon/engine/units/engine_avp2/SoundBuffer.cpp
 SoundData.obj	?GetWaveInfo@CSoundData@@QAEHPAVDStream@@PAXPAK@Z	0x5e840	432	EXACT_MATCH	recon/engine/DE/win/SoundData.cpp
-SoundData.obj	?Init@CSoundData@@QAEHPAUUsedFile@@PAVDStream@@K@Z	0x5e790	160	EXACT_MATCH	recon/engine/DE/win/SoundData.cpp
+SoundData.obj	?Init@CSoundData@@QAEHPAUUsedFile_t@@PAVDStream@@K@Z	0x5e790	160	EXACT_MATCH	recon/engine/DE/win/SoundData.cpp
 SoundData.obj	?Term@CSoundData@@QAEXXZ	0x5e830	16	EXACT_MATCH	recon/engine/DE/win/SoundData.cpp
 SoundInstance.obj	??0C3DSoundInstance@@QAE@XZ	0x5ffe0	80	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	??0CAmbientSoundInstance@@QAE@XZ	0x5fa90	48	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
@@ -651,8 +651,6 @@ client.obj	?cl_FindCommandLineArg@@YAPADPBD@Z	0x31e0	32	EXACT_MATCH	recon/engine
 client.obj	?ours_StartupCheck@@YAHPAX@Z	0x6bdc0	16	EXACT_MATCH	recon/engine/units/engine_jupiter/client.cpp
 client.obj	?ours_StartupInit@@YAXPAX@Z	0x20b40	16	EXACT_MATCH	recon/engine/units/engine_jupiter/client.cpp
 client.obj	_WinMain@16	0x3f30	240	EXACT_MATCH	recon/engine/units/engine_jupiter/client.cpp
-client_args.obj	?cl_FindArg@@YAPADPBDHPAPAD@Z	0x3130	176	EXACT_MATCH	recon/engine/units/engine_avp2/client_args.cpp
-client_args.obj	?cl_FindCommandLineArg@@YAPADPBD@Z	0x31e0	32	EXACT_MATCH	recon/engine/units/engine_avp2/client_args.cpp
 client_filemgr.obj	?cf_AddResourceTrees@@YAXPAUClientFileMgr_t@@PAPADHPAW4TreeType@@PAH@Z	0x4530	176	EXACT_MATCH	recon/engine/units/client_filemgr/client_filemgr.cpp
 client_filemgr.obj	?cf_CopyFile@@YAKPAUClientFileMgr_t@@PAD1@Z	0x4940	128	EXACT_MATCH	recon/engine/units/client_filemgr/client_filemgr.cpp
 client_filemgr.obj	?cf_FindInFileTrees@@YAPAUClientFileTree_t@@PAUClientFileMgr_t@@PAD@Z	0x43b0	112	EXACT_MATCH	recon/engine/units/client_filemgr/client_filemgr.cpp
@@ -1196,9 +1194,9 @@ effects.obj	?Pan_Term@@YAXPAX@Z	0x22d10	16	EXACT_MATCH	recon/engine/units/engine
 effects.obj	?Rotate_Term@@YAXPAX@Z	0x22ff0	16	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Warble_Init@@YAPAXPAUSurfaceData_t@@HPAPAD@Z	0x23000	96	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Warble_Term@@YAXPAX@Z	0x23110	16	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
-effects.obj	?se_AddSurfaceEffects@@YAXPAVCClientMgr@@@Z	0x23120	48	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
+effects.obj	?ee_InitSurfaceEffects@@YAXPAVCClientMgr@@@Z	0x23120	48	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
+effects.obj	?ee_TermSurfaceEffects@@YAXPAVCClientMgr@@@Z	0x23150	48	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?se_FreeData@@YAXPAX@Z	0x22d20	32	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
-effects.obj	?se_RemoveSurfaceEffects@@YAXPAVCClientMgr@@@Z	0x23150	48	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 engine_vars.obj	?GetEngineVars@@YAPAUDEEngineVar@@XZ	0x231e0	16	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
 engine_vars.obj	?GetNumEngineVars@@YAHXZ	0x231f0	16	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
 engine_vars.obj	_$E1	0x23190	32	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
@@ -1423,7 +1421,7 @@ model_construct.obj	?model_FillAllNodes@@YAXPAUModelFlaggedNodeOwnerView@@PAUMod
 model_construct.obj	?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z	0x377c0	96	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_FillFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z	0x37640	96	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_FillNodePointerArray@@YAXPAUModelNodeArrayOwnerView@@PAUModelNodeStorageView@@PAK@Z	0x37700	96	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
-model_construct.obj	?model_FindAnimationRecord@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z	0x38a00	112	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
+model_construct.obj	?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z	0x38a00	112	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_Load@@YAPAUModel_t@@PAVDStream@@@Z	0x36170	112	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_LoadAnimNode_36f60@@YAXPAUModel_t@@PAUModelLoadAnimationView@@PAUAnimNodeAnimationView@@2PAUModelNodeAnimationView@@PAVDStream@@@Z	0x36f60	384	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_LoadNode@@YAXPAUModel_t@@PAUOursModelNode38@@PAVDStream@@@Z	0x36c30	304	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
@@ -1477,7 +1475,7 @@ render.obj	?r_BindTexture@@YAXPAUSharedTexture@@@Z	0x45780	32	EXACT_MATCH	recon/
 render.obj	?r_ConsolePrint@@YAXPADZZ	0x451b0	64	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_DLinkToPalette@@YAPAUDEPalette@@PAVDLink@@@Z	0x45150	16	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_DeletePalette@@YAXPAUDEPalette@@@Z	0x457e0	96	EXACT_MATCH	recon/engine/DE/win/render.cpp
-render.obj	?r_EvictPalettes_OURS@@YAXPAX@Z	0x45840	32	EXACT_MATCH	recon/engine/DE/win/render.cpp
+render.obj	?r_DeletePalettes@@YAXPAVCClientMgr@@@Z	0x45840	32	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_FreeTexture@@YAXPAUSharedTexture@@@Z	0x45130	32	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_GetInternalTextureMemory@@YAKXZ	0x44e30	16	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_GetPaletteColours@@YAPAUColour@@PAUDEPalette@@@Z	0x45160	16	EXACT_MATCH	recon/engine/DE/win/render.cpp

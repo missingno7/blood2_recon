@@ -336,9 +336,10 @@ void r_DeletePalette(DEPalette *pPalette)
     }
 }
 void pal_ForEachPalette(DEPalMgr_t *,void (*)(DEPalette *,void *),void *);
-void r_EvictPalettes_OURS(void *pUser)
+// Shogo Mac r_DeletePalettes__FP10CClientMgr (ClientShell.cpp calls it): every palette through r_DeletePalette.
+void r_DeletePalettes(CClientMgr *pClientMgr)
 {
-    pal_ForEachPalette(g_Render.m_PaletteList,(void (*)(DEPalette *,void *))r_DeletePalette,pUser);
+    pal_ForEachPalette(g_Render.m_PaletteList,(void (*)(DEPalette *,void *))r_DeletePalette,pClientMgr);
 }
 
 void cm_MoveObject(CClientMgr *,DObject *,DVector *,BOOL);

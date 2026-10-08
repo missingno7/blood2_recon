@@ -1,0 +1,12 @@
+image	old_object	old_symbol	new_object	new_symbol	rva	size	evidence
+Server.dll	NetMgr.obj	?GetWordCRC@@YAGPAEG@Z	NetMgr.obj	?GetWordCRC@@YAGPADG@Z	0x18518	87	Shogo Linux GetWordCRC__FPcUs (char*); body already reads bytes as char
+Client.exe	NetMgr.obj	?GetWordCRC@@YAGPAEG@Z	NetMgr.obj	?GetWordCRC@@YAGPADG@Z	0x3e900	112	Shogo Linux GetWordCRC__FPcUs (char*); body already reads bytes as char
+Server.dll	SoundData.obj	?Init@CSoundData@@QAEHPAUUsedFile@@PAVDStream@@K@Z	SoundData.obj	?Init@CSoundData@@QAEHPAUUsedFile_t@@PAVDStream@@K@Z	0x28e5f	113	Shogo Linux Init__10CSoundDataP10UsedFile_tP7DStreamUl
+Client.exe	SoundData.obj	?Init@CSoundData@@QAEHPAUUsedFile@@PAVDStream@@K@Z	SoundData.obj	?Init@CSoundData@@QAEHPAUUsedFile_t@@PAVDStream@@K@Z	0x5e790	160	Shogo Linux Init__10CSoundDataP10UsedFile_tP7DStreamUl
+Server.dll	model_construct.obj	?model_FindAnimationRecord@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z	model_construct.obj	?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z	0x151d0	74	Shogo Linux model_FindAnim; OURS name replaced
+Client.exe	model_construct.obj	?model_FindAnimationRecord@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z	model_construct.obj	?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z	0x38a00	112	Shogo Linux model_FindAnim; OURS name replaced
+Client.exe	effects.obj	?se_AddSurfaceEffects@@YAXPAVCClientMgr@@@Z	effects.obj	?ee_InitSurfaceEffects@@YAXPAVCClientMgr@@@Z	0x23120	48	Shogo Mac ee_InitSurfaceEffects__FP10CClientMgr (se_ is the AVP2 name)
+Client.exe	effects.obj	?se_RemoveSurfaceEffects@@YAXPAVCClientMgr@@@Z	effects.obj	?ee_TermSurfaceEffects@@YAXPAVCClientMgr@@@Z	0x23150	48	Shogo Mac ee_TermSurfaceEffects__FP10CClientMgr (se_ is the AVP2 name)
+Client.exe	render.obj	?r_EvictPalettes_OURS@@YAXPAX@Z	render.obj	?r_DeletePalettes@@YAXPAVCClientMgr@@@Z	0x45840	32	Shogo Mac r_DeletePalettes__FP10CClientMgr; OURS name replaced
+Client.exe	client_args.obj	?cl_FindArg@@YAPADPBDHPAPAD@Z	client.obj	?cl_FindArg@@YAPADPBDHPAPAD@Z	0x3130	176	duplicate TU ownership: client_args.cpp (OURS partial TU) removed; client.cpp owns the startup unit
+Client.exe	client_args.obj	?cl_FindCommandLineArg@@YAPADPBD@Z	client.obj	?cl_FindCommandLineArg@@YAPADPBD@Z	0x31e0	32	duplicate TU ownership: client_args.cpp (OURS partial TU) removed; client.cpp owns the startup unit

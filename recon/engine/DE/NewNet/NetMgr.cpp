@@ -51,7 +51,7 @@ Counter g_NMTimeCounter(CSTART_MILLI);
 // Helpers
 // ------------------------------------------------------------------------ //
 
-WORD GetWordCRC(DBYTE *pData, WORD dataLen)
+WORD GetWordCRC(char *pData, WORD dataLen)	// char*: Shogo Linux GetWordCRC__FPcUs
 {
 	WORD crc, nWords, nBytes;
 
@@ -67,7 +67,7 @@ WORD GetWordCRC(DBYTE *pData, WORD dataLen)
 
 	while(nBytes--)
 	{
-		crc += *((char*)pData);
+		crc += *pData;
 		pData++;
 	}
 
@@ -989,7 +989,7 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 			return FALSE;
 
 		crc = *((D_WORD*)&pPacket->m_Data[dataLen - 2]);
-		if(crc != GetWordCRC(pPacket->m_Data.GetArray(), dataLen - 2))
+		if(crc != GetWordCRC((char*)pPacket->m_Data.GetArray(), dataLen - 2))
 		{
 			NetDebugOut2(pSender, 1, "Bad CRC packet .. first byte %d.", (char)pPacket->m_Data[0]);
 			return FALSE;

@@ -209,12 +209,12 @@
    ],
    "functions": {
     "Server.dll": {
-     "?Init@CSoundData@@QAEHPAUUsedFile@@PAVDStream@@K@Z": "0x28e5f",
+     "?Init@CSoundData@@QAEHPAUUsedFile_t@@PAVDStream@@K@Z": "0x28e5f",
      "?Term@CSoundData@@QAEXXZ": "0x28ed0",
      "?GetWaveInfo@CSoundData@@QAEHPAVDStream@@PAXPAK@Z": "0x28eda"
     },
     "Client.exe": {
-     "?Init@CSoundData@@QAEHPAUUsedFile@@PAVDStream@@K@Z": "0x5e790",
+     "?Init@CSoundData@@QAEHPAUUsedFile_t@@PAVDStream@@K@Z": "0x5e790",
      "?Term@CSoundData@@QAEXXZ": "0x5e830",
      "?GetWaveInfo@CSoundData@@QAEHPAVDStream@@PAXPAK@Z": "0x5e840"
     }
@@ -5925,7 +5925,7 @@
      "?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z": "0x14ad5",
      "?model_BuildAnimNodeTable@@YAXPAUModelAnimNodeOwnerView@@PAUModelAnimNodeTableView@@@Z": "0x14a87",
      "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z": "0x1516e",
-     "?model_FindAnimationRecord@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z": "0x151d0",
+     "?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z": "0x151d0",
      "?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z": "0x1521a",
      "?model_ParseCommandString@@YAXPAUModel_t@@@Z": "0x15261",
      "?model_FinishGeometry@@YAXPAUModel_t@@@Z": "0x13800",
@@ -5958,7 +5958,7 @@
      "?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z": "0x377c0",
      "?model_BuildAnimNodeTable@@YAXPAUModelAnimNodeOwnerView@@PAUModelAnimNodeTableView@@@Z": "0x37760",
      "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z": "0x38950",
-     "?model_FindAnimationRecord@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z": "0x38a00",
+     "?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z": "0x38a00",
      "?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z": "0x38a70",
      "?model_ParseCommandString@@YAXPAUModel_t@@@Z": "0x38ad0",
      "?model_FinishGeometry@@YAXPAUModel_t@@@Z": "0x36070",
@@ -6379,8 +6379,8 @@
      "?Warble_Init@@YAPAXPAUSurfaceData_t@@HPAPAD@Z": "0x23000",
      "?Warble_Update@@YAHPAUSurfaceData_t@@PAX@Z": "0x23060",
      "?Warble_Term@@YAXPAX@Z": "0x23110",
-     "?se_AddSurfaceEffects@@YAXPAVCClientMgr@@@Z": "0x23120",
-     "?se_RemoveSurfaceEffects@@YAXPAVCClientMgr@@@Z": "0x23150"
+     "?ee_InitSurfaceEffects@@YAXPAVCClientMgr@@@Z": "0x23120",
+     "?ee_TermSurfaceEffects@@YAXPAVCClientMgr@@@Z": "0x23150"
     }
    },
    "include_dirs": [
@@ -6397,19 +6397,6 @@
     "recon/libs/packet"
    ],
    "notes": "Partial InitPan source entry with ordinary external linkage; original static/global linkage and native TU remain unknown. The actual callback/function is Shogo-supported; no invented caller/registration or emitted unproven factory/rotation body. se_CreateData is a declaration-only target dependency. Root full-module proof required. region-lead-7 confirms missing11callback/registration bodies1234nativeB from actual3x16 native descriptor table487710. AVP2 effects.cpp ancestry; int updates per released LT1 ABI/nativeEAX1 correct descendantvoid declarations. Local callback names/source linkage inferred, exact historical TU unknown."
-  },
-  {
-   "source": "recon/engine/units/engine_avp2/client_args.cpp",
-   "original": "OURS: private partial TU candidate retaining only contiguous source-backed AVP2 client.cpp argument helper definitions; B2 native source/TU attribution unverified.",
-   "modules": [
-    "Client.exe"
-   ],
-   "functions": {
-    "Client.exe": {
-     "?cl_FindArg@@YAPADPBDHPAPAD@Z": "0x3130",
-     "?cl_FindCommandLineArg@@YAPADPBD@Z": "0x31e0"
-    }
-   }
   },
   {
    "source": "recon/engine/DE/win/render.cpp",
@@ -6439,7 +6426,7 @@
      "?r_BindTexture@@YAXPAUSharedTexture@@@Z": "0x45780",
      "?r_UnbindTexture@@YAXPAUSharedTexture@@@Z": "0x457a0",
      "?r_DeletePalette@@YAXPAUDEPalette@@@Z": "0x457e0",
-     "?r_EvictPalettes_OURS@@YAXPAX@Z": "0x45840"
+     "?r_DeletePalettes@@YAXPAVCClientMgr@@@Z": "0x45840"
     }
    },
    "notes": "Partial LT1 Render.cpp: sc_Init and r_InitRenderStruct strict. Initializer callback wiring/clear lengths measured; callback role aliases marked OURS, existing r_ProcessAttachment and ci_* declarations reused. Native filename remains hypothesis. region-lead-6 native whole render-host/cache/palette/attachment closure. Native palette iterator adapter at45840 replaces rejected speculative direct-delete adapter. ShogoMac Render.cpp strongest owner evidence; exact original root unknown. CI consolevar callback remains ClientDE ownership. Compiler stubs44e30/44e40 excluded, existing quat helper source excluded from new-source credit.",

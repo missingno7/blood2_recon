@@ -236,7 +236,7 @@ NetMgr.obj	?GetLocalIpAddress@CNetMgr@@QAEKPADKAAG@Z	0x18918	41	EXACT_MATCH	reco
 NetMgr.obj	?GetPacket@CNetMgr@@QAEHPAVCPacket@@@Z	0x18f37	377	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?GetServiceList@CNetMgr@@QAEKAAPAVNetService@@@Z	0x18831	44	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?GetSessionName@CNetMgr@@QAEKPADK@Z	0x188d8	37	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
-NetMgr.obj	?GetWordCRC@@YAGPAEG@Z	0x18518	87	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
+NetMgr.obj	?GetWordCRC@@YAGPADG@Z	0x18518	87	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?IncRecvCounter@CNetMgr@@QAEXPAVCBaseConn@@K@Z	0x191a6	47	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?IncSendCounter@CNetMgr@@QAEXPAVCBaseConn@@K@Z	0x191d5	45	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?Init@?$CMoArray@PAVCBaseConn@@VDefaultCache@@@@QAEHKG@Z	0xa6b4	46	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
@@ -475,7 +475,7 @@ ServerMgr.obj	_$E2	0x25d62	15	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	_$E3	0x25d56	12	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	_$E4	0x25d3a	10	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 SoundData.obj	?GetWaveInfo@CSoundData@@QAEHPAVDStream@@PAXPAK@Z	0x28eda	350	EXACT_MATCH	recon/engine/DE/win/SoundData.cpp
-SoundData.obj	?Init@CSoundData@@QAEHPAUUsedFile@@PAVDStream@@K@Z	0x28e5f	113	EXACT_MATCH	recon/engine/DE/win/SoundData.cpp
+SoundData.obj	?Init@CSoundData@@QAEHPAUUsedFile_t@@PAVDStream@@K@Z	0x28e5f	113	EXACT_MATCH	recon/engine/DE/win/SoundData.cpp
 SoundData.obj	?Term@CSoundData@@QAEXXZ	0x28ed0	10	EXACT_MATCH	recon/engine/DE/win/SoundData.cpp
 SoundTrack.obj	?GetObjectA@CSoundTrack@@QAEPAVDObject@@XZ	0x1e573	30	EXACT_MATCH	recon/engine/DE/MiniServ/SoundTrack.cpp
 SoundTrack.obj	?Init@CSoundTrack@@QAEHPAUPlaySoundInfo_t@@MPAUUsedFile_t@@PAVCSoundData@@@Z	0x29038	377	EXACT_MATCH	recon/engine/DE/MiniServ/SoundTrack.cpp
@@ -917,7 +917,7 @@ model_construct.obj	?model_FillAllNodes@@YAXPAUModelFlaggedNodeOwnerView@@PAUMod
 model_construct.obj	?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z	0x14ad5	81	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_FillFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z	0x149a2	78	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_FillNodePointerArray@@YAXPAUModelNodeArrayOwnerView@@PAUModelNodeStorageView@@PAK@Z	0x14a3e	73	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
-model_construct.obj	?model_FindAnimationRecord@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z	0x151d0	74	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
+model_construct.obj	?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z	0x151d0	74	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_Load@@YAPAUModel_t@@PAVDStream@@@Z	0x138bf	71	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_LoadAnimNode_36f60@@YAXPAUModel_t@@PAUModelLoadAnimationView@@PAUAnimNodeAnimationView@@2PAUModelNodeAnimationView@@PAVDStream@@@Z	0x14417	300	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_LoadNode@@YAXPAUModel_t@@PAUOursModelNode38@@PAVDStream@@@Z	0x1415e	239	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
