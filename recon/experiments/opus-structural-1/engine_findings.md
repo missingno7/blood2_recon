@@ -68,3 +68,18 @@ with no padding; joint C17/S22 zero-loss state exists at a common +4/+8/+12/+16 
 genuine +4 lever (ShowBytes prototype in Huffman.h, named/unnamed): C Decode only, S loses Save -> not it
 (coupling is positional, not pure count). Parked: needs more original-context evidence (header contents).
 Dead-stripped members would need NOT_LINKED manifest rows when promoted.
+
+## External-evidence archaeology pass (2026-10-08): negative
+- Strange Company / Ozymandias: GitLab ozymandias-original HEAD unchanged (909cb2ea, already cloned
+  and measured: VC6 Film Player binaries, no source/debug, sibling_pass "no reduction"); group lists the
+  same projects; strangecompany.org/archive "source code" = the same GitLab/GitHub mirror; IA item
+  OzymandiasExe (2018) has the identical file set. Nothing new.
+- TNN Outdoors Pro Hunter 2: IA/Hidden Palace show only the retail ISO (engine files already measured);
+  no demo/beta/patch/debug build; GameZone 1999-11 / patch archive "T" hits are Pro Hunter 1 (1998, non-LT).
+- Monolith PC disc collection (IA digitoxin_20260119_194207): retail/demo discs already covered.
+- KISS Nov 3 2000 prototype (Hidden Palace): PAL Dreamcast GD-R dumped after the US final; DC retail already
+  analysed (docs/kiss_dreamcast.md: adds almost nothing) -> not downloaded (651 MB).
+Conclusion: no closer LT1 implementation/symbol source exists among these leads. The strongest under-used
+evidence is local: Shogo Linux server.dll per-unit inventory/definition order (build/linuxunits.py
+heuristic: e.g. model_construct lacks attested model_LoadAnim/LoadAnimNode/GetDimsFromBounding/
+SetDefaultTCoords/LoadDimensions/Create; tcpdriver, de_mainworld, NetMgr, impl_common, ServerMgr lists).
