@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-7-polygrid-context",
+ "sources": [
+  "recon/engine/units/engine_avp2/de_objects.cpp",
+  "recon/engine/DE/Shared/geomroutines_includes.cpp"
+ ],
+ "members": [],
+ "class": "PolyGrid complete source and native Server geometry datum identity",
+ "new_evidence": "NativeServer8884 andquat8532 independently read42334; Clientpolyreadsown7f84c. Existing accepteddeObjects transformcontext now uses genuine geometry helper declaration rather than duplicate quaternion body. NativeAVP2de_nodes eightcorners +-127, dims170174,leaf164.",
+ "next_discriminator": "One complete current-TU compile with real shared Server datum, preserve every old math/object strict; no placement/flag/declaration count family."
+}

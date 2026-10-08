@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"class":"scheduling","classification":"heuristic","differing_bytes":13,"first_difference":7,"first_island_pattern":[["push R","push R","lea R, [R + 0x400]","cmp R, R","jae J"],["push R","push R","lea R, [R + 0x400]","cmp R, R","jae J"]],"islands":6,"shape_hash":"f841a18616d73e654210","size_delta":5}}

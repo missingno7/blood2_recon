@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-7-effects-context",
+ "sources": [
+  "recon/engine/units/engine_avp2/effects.cpp",
+  "recon/engine/units/engine_avp2/ClientShell.cpp"
+ ],
+ "members": [],
+ "class": "Complete native effects callbacks and shared shell registration record",
+ "new_evidence": "Firstcompile exposed unrelated fullworld redefinitions; actual callback/list record extracted unchanged from existing worldheader and consumed by effects/shell. Native full20B record unifies old shell two-field partialview; callbacks known via descriptor table487710.",
+ "next_discriminator": "Whole owned callback/shell closure; alloldstrict and active worldheader consumers protected."
+}

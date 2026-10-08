@@ -44,7 +44,7 @@ struct TextureMipData {
 struct DEPalMgr_t;
 struct DEPalette;
 struct SharedTexture;
-struct DEColor_t { DBYTE a,r,g,b; }; // Palette colour order: renderer.md A08.
+#include "palette_lt1.h"
 struct TextureData_t {
  DDWORD m_ResType;
  DtxHeader m_Header;

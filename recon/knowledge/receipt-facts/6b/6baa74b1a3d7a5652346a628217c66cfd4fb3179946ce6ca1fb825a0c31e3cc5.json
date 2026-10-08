@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"NOT_LINKED","peer_gains":["ServerMgr.obj!?DecrementRefCount@CServerEvent@@QAEXXZ","timemgr.obj!?time_GetTime@@YAMXZ"],"peer_losses":{"__warm_fact__":"4b8532aa080912d954d39f39cc13618c43981cb393a4e29f50c8d2637783a4ba"},"problems":[],"rva":null,"size":34,"status":"NOT_LINKED","strict":false}}

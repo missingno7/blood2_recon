@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Published renderer host and surface view used two incompatible partial structs/fake derived RenderStruct_t. Recovered native shared callback offsets support one ordinary header and true g_Render identity. Both sizes/layout remain native; no declaration padding or function-placement changes."}

@@ -792,7 +792,7 @@ public:
     DRESULT     LoadWorld(DStream *pStream, char *pWorldName);              // 0x26fcc (A)
     void        PreUpdateObjects();                                         // 0x26845 (S)
 #endif
-#ifdef __CLIENTSHELL_METHODS__  // OURS: TU-context guard -- called by ClientShell.cpp only
+#if defined(__CLIENTSHELL_METHODS__) || defined(__SERVERMGR_LOCAL_DRIVER_API__) // Genuine local-driver API consumers.
     BOOL        Listen(char *pDriverInfo, char *pListenInfo);               // Client.exe 0x55b50 (A)
     BOOL        TransferNetDriver(CBaseDriver *pDriver);                    // Client.exe 0x55ba0 (A)
     CBaseDriver* GetLocalDriver();                                          // Client.exe 0x57790 (A)

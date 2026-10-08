@@ -1,0 +1,32 @@
+{
+ "worker": "region-lead-7",
+ "kind": "actual-header-context-baseline-refusals",
+ "not_false_reproducibility": true,
+ "effects_world_record_extraction": {
+  "restored": "recon/engine/include/engine_avp2/de_world_lt1.h byte-for-byte HEAD",
+  "old_strict_lost_in_candidate_context": [
+   "Client collision FitIntoPushawayPlanes/ReallyClassifyPointsGeneric/SimpleBoxBSPIntersect",
+   "Client de_mainworld GenerateTextureCoordinates/LoadWorldBsp/ReadClientData",
+   "Server collision ReallyClassifyPointsGeneric/SimpleBoxBSPIntersect"
+  ],
+  "accepted_regressions": 0,
+  "discriminator": "Narrow identical shared record only in actual Effects/Shell consumers; old world header intact; seven region gains then all8gate passed."
+ },
+ "broad_huffman_decode_api": {
+  "round": "tail-round1",
+  "old_strict_lost_in_baseline": [
+   "Client HuffmanBuilder::Save",
+   "Client NetMgr::CreateGroupPacket",
+   "Client S_Net::CMoArray<byte>::Insert",
+   "Client sm_AddOrQueueClientMessage size464->448",
+   "Client shellnet::OnUpdatePacket",
+   "Server HuffmanBuilder::Save",
+   "Server NetMgr::CheckUnguaranteedInternal",
+   "Server OnSoundUpdatePacket",
+   "Server si_AnyPointsOnBackside/Frontside"
+  ],
+  "candidate_compiled": false,
+  "accepted_regressions": 0,
+  "discriminator": "Actual Decode API only in its two Client source consumers; existing unrelated shared views unchanged."
+ }
+}

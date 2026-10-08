@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native callback/data and explicit runtime init/term; Client and Server require same24B stride/32-page sb_Init2, sb_Term flag0. Old ObjectBank extern mismatched actual global StructBank and caller views."}

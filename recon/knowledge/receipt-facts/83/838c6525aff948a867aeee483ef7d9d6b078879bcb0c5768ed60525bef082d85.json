@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Client.exe new binding conflicts: ['?cfm_OpenFile@@YAPAVDStream@@PAUClientFileMgr_t@@PAUFileRef_t@@@Z', '?g_SurfaceFloatColorScale_OURS@@3MB', 'clientde_impl_sys.obj!$T32912']"}

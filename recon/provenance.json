@@ -2228,7 +2228,8 @@
       "Client.exe"
      ]
     }
-   ]
+   ],
+   "reconstruction_notes": []
   },
   "recon/engine/units/managers/C_Util.cpp": {
    "origin": "AVP2-Reconstructed",
@@ -2262,6 +2263,10 @@
      "origin": "Native ordinary LT1 C_Util recovery guided by AVP2 cutil/cobject ancestry; shared ABI method declaration and callers corrected by native register/epilogue evidence",
      "evidence": "25missing bodies3053nativeB; full2.1 transcripts and layouts. Existing speculativeDRESULT/DBOOL8 signatures conflict with undefined native result and fullEAX argumenttest; usevoid/BOOL32 throughout actualcallers. FrameRate genuine methoddecl needed for methoddefinition. Nativeobjecttype dispatch, current-shell MainWorld/BSP, singlemodelskin, env/masterpalette+sixsky andrendererpan tags; no laterworldtree/textureusers/multitracker/skincount behavior.",
      "publication_status": "Rejected private C_Util patch; no C_Util bodies or proposed caller signature changes published. Existing canonical caller signatures retained. Native ownership/ABI findings are evidence for future review, not accepted reconstruction."
+    },
+    {
+     "worker": "region-lead-7",
+     "evidence": "Complete ordinary source25body3053nativeB published by gate20261008T042047025695Z-worker-c0502423d933.json; shared native table/time data closure preserves every parent strict. Lead6 private/rejected note is historical."
     }
    ]
   },
@@ -2322,6 +2327,12 @@
       "Server.dll",
       "Client.exe"
      ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "evidence": "Real GetSessionList/FreeSessionList/GetDriver API only. Native NetSession next1098 and virtual deletion match released basedefs_de.h, CBaseDriver name4/array walk. Three Client bodies154B, ancestry existing NetMgr seed. No synthetic layout or unrelated broad header activation."
     }
    ]
   },
@@ -2418,6 +2429,17 @@
       "Server.dll",
       "Client.exe"
      ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "origin": "Additional AVP2-Reconstructed event-release algorithm seed with native LT1 list/bank back-evolution",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "src/server/serverevent.cpp",
+     "base_sha256": "07bb4ce473a84caabd64431f2ad14e9ceed8805760af7fc16fc5d5f485e747ed",
+     "evidence": "Native199B both images, refcount148/list138, manager node-bank freehead3bc/event524, zero-onlydrain+reset+free. No usedfile/type/underflow behavior. Existing sharedheader declaration/layout preserved; historical definitionplacement unknown."
     }
    ]
   },
@@ -2784,6 +2806,16 @@
       "Client.exe"
      ]
     }
+   ],
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "evidence": "TCPDriver needs real CNetMgr::ResendConnQueues declaration only. Explicit API guard avoids unrelated __NETMGR_DRIVER_CALLS__ latent-list/header context changes. No layout/member/dead declarations added; old consumer views unchanged."
+    },
+    {
+     "worker": "region-lead-7",
+     "evidence": "Real GetSessionList/FreeSessionList/GetDriver API only. Native NetSession next1098 and virtual deletion match released basedefs_de.h, CBaseDriver name4/array walk. Three Client bodies154B, ancestry existing NetMgr seed. No synthetic layout or unrelated broad header activation."
+    }
    ]
   },
   "recon/engine/DE/MiniServ/s_client.cpp": {
@@ -3128,6 +3160,12 @@
       "Server.dll",
       "Client.exe"
      ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "evidence": "Listen/GetLocalDriver real existing declarations were visible only to Shell despite confirmed native missing definitions in ServerMgr. Add genuine local-driver API consumer guard for own TU; avoid broad ClientShell flag activating unrelated client records. Existing consumer views unchanged. Released error code DE_ERRORINITTINGNETDRIVER=56."
     }
    ]
   },
@@ -5080,6 +5118,13 @@
       "Client.exe"
      ]
     }
+   ],
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "origin": "BINARY_DECOMPILED missing LT1 Client decode/decompression closure",
+     "evidence": "Native directClientpc42de3 call27920, full123B decoder/146B packet extents, Huffman nodearray808 and nodevalue0/children8 agree existingsharedheader; thiscall fourargs/ret16/EAX1 and outputLen ref. BOOL API spelling follows paired Encode/Load; originalsamewidthtypedef uncertain. Packetpreservesid,lengthboundonlyafterdecode,position1; no returntest. No seedtext introduced beyond existingnativeSourcealgorithms."
+    }
    ]
   },
   "recon/engine/DE/Shared/PacketCompress.cpp": {
@@ -5093,6 +5138,13 @@
       "Server.dll",
       "Client.exe"
      ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "origin": "BINARY_DECOMPILED missing LT1 Client decode/decompression closure",
+     "evidence": "Native directClientpc42de3 call27920, full123B decoder/146B packet extents, Huffman nodearray808 and nodevalue0/children8 agree existingsharedheader; thiscall fourargs/ret16/EAX1 and outputLen ref. BOOL API spelling follows paired Encode/Load; originalsamewidthtypedef uncertain. Packetpreservesid,lengthboundonlyafterdecode,position1; no returntest. No seedtext introduced beyond existingnativeSourcealgorithms."
     }
    ]
   },
@@ -7108,6 +7160,13 @@
       "Server.dll",
       "Client.exe"
      ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "origin": "BINARY_DECOMPILED missing LT1 Client decode/decompression closure",
+     "evidence": "Native directClientpc42de3 call27920, full123B decoder/146B packet extents, Huffman nodearray808 and nodevalue0/children8 agree existingsharedheader; thiscall fourargs/ret16/EAX1 and outputLen ref. BOOL API spelling follows paired Encode/Load; originalsamewidthtypedef uncertain. Packetpreservesid,lengthboundonlyafterdecode,position1; no returntest. No seedtext introduced beyond existingnativeSourcealgorithms."
     }
    ]
   },
@@ -16090,7 +16149,8 @@
       "soft.ren@sdk24.2a"
      ]
     }
-   ]
+   ],
+   "reconstruction_notes": []
   },
   "recon/libs/appheaders/physics_lt.h": {
    "origin": "blood2 released source",
@@ -21055,6 +21115,10 @@
      "base_path": "src/client/effects.cpp",
      "base_sha256": "a658d01c5ac8d4738e57cc2a1a2b16a01ce15d40feff6418ccb0a9747500163f",
      "evidence": "Native346 body22af0, exactdecoratedABI, dalloc_z unsignedlong allocator40, DBOOL surfaceBounds andCRTtoupper. FullSEData vectors0/c/18/24, speed30 offset38 size40. Preserve native missingallocationguard and argc>0-only bound check beforecharacters1/2. Sourcefamily high, exactoriginalTU/linkage uncertain retained."
+    },
+    {
+     "worker": "region-lead-7",
+     "evidence": "Native descriptor table487710 and full11body transcripts; AVP2 effects.cpp seed. ExistingSEData/InitPan untouched; complete Pan/Rotate/Warble update/term/init and registration/cleanup. Released int update callback ABI retained; Source names/linkage seed hypothesis."
     }
    ]
   },
@@ -23724,6 +23788,103 @@
   "recon/experiments/renderer_source6/inventory_rows.json": {
    "origin": "OURS: measured renderer-source-6 evidence/status handoff",
    "base": "9f00603 ordinary sources; read-only B2.0/B2.1/SDK oracles and immutable receipts; snapshot/final distinctions explicit in notes"
+  },
+  "recon/engine/DE/Shared/client_time_data.h": {
+   "origin": "BINARY_DECOMPILED shared read-only native client time datum; original name/linkage unknown, OURS name",
+   "evidence": "Client.exe0x7f3a4 contains float1000, referenced by native CUtil update family and strict UpdateAnimations1bf0. Shared extern-const view resolves one identity without byte/linker/placement changes."
+  },
+  "recon/engine/DE/Shared/render_host_lt1.h": {
+   "origin": "BINARY_DECOMPILED shared LT1 renderer host API view; seeded from existing recovered render.cpp and private surface native view",
+   "base_repo": "blood2_recon private",
+   "base_commit": "fd36b48",
+   "base_path": "recon/engine/DE/win/render.cpp",
+   "base_sha256": "9bca6666b943caaa895f7e61ab7484751d0dc260698f4430120e2cfce8064c43",
+   "evidence": "Both views share one native RenderStruct_t g_Render.13callbacks, width34/height38/initted3c, DLL108,palette10c. Surface callbacksa4..d0 measured; size110. Historical original tags and unknown slots remain uncertain.",
+   "working_tree_base_sha256_at_extraction": "7c3e9b881ecc187ba257a95fa5f655a46015ce261f35573ac689993f7ad56222",
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "evidence": "Header record is unchanged from fd36b48 renderer layout. Extraction used working source after the CUtil caller-ABI gate; its full working-file hash is preserved separately. base_sha256 now names the exact recorded commit file, not the later working file."
+    }
+   ]
+  },
+  "recon/engine/DE/Shared/surface_color_data.h": {
+   "origin": "BINARY_DECOMPILED native read-only color scale data identity; original variable/linkage unknown",
+   "evidence": "Client.exe0x7f644 little-endian00007f43 float255.0 in read-only.rdata, all3 protectedCreateColor fmul checks bind this one datum. Equivalent unsigned RGB conversion expression; no placement/flags changes."
+  },
+  "recon/engine/DE/Shared/palette_lt1.h": {
+   "origin": "BINARY_DECOMPILED ordinary LT1 palette source/layout, native B2.1 plus Shogo symbol-supported API family",
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "evidence": "Client42e40..43009, native 30 DLink heads, palette keys/256colors, static native callgraph. Exact original TU/path unresolved; reconstructed names identified. Colour API tag preserved in protected renderer; DEColor_t view retained in DTX palette argument."
+    }
+   ],
+   "base_repo": ".",
+   "base_commit": "fd36b48",
+   "base_path": "recon/engine/DE/win/render.cpp",
+   "base_sha256": "9bca6666b943caaa895f7e61ab7484751d0dc260698f4430120e2cfce8064c43"
+  },
+  "recon/engine/DE/Shared/palette_mgr.cpp": {
+   "origin": "BINARY_DECOMPILED ordinary LT1 palette source/layout, native B2.1 plus Shogo symbol-supported API family",
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "evidence": "Client42e40..43009, native 30 DLink heads, palette keys/256colors, static native callgraph. Exact original TU/path unresolved; reconstructed names identified. Colour API tag preserved in protected renderer; DEColor_t view retained in DTX palette argument."
+    }
+   ]
+  },
+  "recon/engine/DE/Shared/leech.cpp": {
+   "origin": "BINARY_DECOMPILED ordinary native LT1 Leech source/layout, Shogo-supported API names",
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "evidence": "Client417f0/41820/41840, bank490f68, baseDef4890d0; shared Server1a2f4/1a30a confirms explicit sb_Init2 size24 and sb_Term flag0. Actual consumers only use first20B. Original source filename unknown; no Jupiter singly-linked/critical-section descendant behavior."
+    },
+    {
+     "worker": "region-lead-7",
+     "evidence": "Independent staticServer1a2c8/44 unlink+bankfree callback, lifecycle1a2f4/22 and1a30a/16, data49090 callback/nullparent and StructBank4f0a8. Exact same ordinary source is shared with Client; Server acceptedfacts require following all8promotion."
+    }
+   ]
+  },
+  "recon/engine/DE/Shared/leech_lt1.h": {
+   "origin": "BINARY_DECOMPILED ordinary native LT1 Leech source/layout, Shogo-supported API names",
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "evidence": "Client417f0/41820/41840, bank490f68, baseDef4890d0; shared Server1a2f4/1a30a confirms explicit sb_Init2 size24 and sb_Term flag0. Actual consumers only use first20B. Original source filename unknown; no Jupiter singly-linked/critical-section descendant behavior."
+    }
+   ],
+   "base_repo": ".",
+   "base_commit": "fd36b48",
+   "base_path": "recon/engine/units/engine_avp2/ClientShell.cpp",
+   "base_sha256": "2aac7c1cc3485508ce1799e033ceafd50610043787c65c037874982c576a31dc"
+  },
+  "recon/engine/DE/Shared/surface_effect_lt1.h": {
+   "origin": "Native LT1 callback/list ABI; extracted ordinary reconstructed world-header record",
+   "base_repo": ".",
+   "base_commit": "fd36b48",
+   "base_path": "recon/engine/include/engine_avp2/de_world_lt1.h",
+   "base_sha256": "c0945f770d01e38ffe9174159fb857c5e0145a1819dcb89e8918f064fe6f010f",
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "evidence": "Native registration nodes and shell/effects consumer offsets0/4/8/c/10; same existing de_world_lt1 record extracted without unrelated world-layout redefinitions. Actual full callback/list identity replaces old shell two-field partialview."
+    }
+   ]
+  },
+  "recon/engine/DE/win/timemgr.cpp": {
+   "origin": "AVP2-Reconstructed timer algorithm/init seed, native Blood II LT1 back-evolution",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/kernel/sys/win/timemgr.cpp",
+   "base_sha256": "0e3e7df353497bc992a5ef50b7a68a4607b2f879210d5077020ac16649b5ce22",
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-7",
+     "evidence": "Client67ba0/43, Server2b85e/35, native globals91ba4/4f5f4, scale80328/42ce4 and initializer thunks67b80/2b84d. Static class/global names seed-derived; exactLT1 path unknown. BothimagesrealWinMMIAT and unsignedelapsedconversion independently decoded."
+    }
+   ]
   }
  },
  "process_evidence": {

@@ -103,11 +103,7 @@ typedef struct WorldPoly_t		// (A) name (de_world_lt1.h)
 	D_WORD			m_iNextPoly;		// +0x38 next poly with the same surface
 } WorldPoly;
 
-typedef struct SurfaceEffectReg_t	// (A) SurfaceEffect (de_world_lt1.h)
-{
-	void*	(*InitEffect)(SurfaceData *pSurfaceData, int argc, char **argv);	// +0x00
-	int		(*UpdateEffect)(SurfaceData *pSurfaceData, void *pData);			// +0x04
-} SurfaceEffectReg;
+#include "surface_effect_lt1.h"
 
 typedef struct SurfaceEffectInst_t	// (A) name (de_world_lt1.h)
 {
@@ -132,29 +128,15 @@ typedef struct LoadWorldRequest_t
 
 // The model leeches (LT1 nexus; (S) names Leech, LeechDef_t, nexus_CreateLeech, nexus_AddLeech; Nexus is the
 // released basetypes_de.h struct).
-class Leech;
-typedef struct LeechDef_t
-{
-	DRESULT		(*m_Fn)(Nexus *pNexus, Leech *pLeech, int msg, void *pUserData);
-	struct LeechDef_t	*m_pParent;
-} LeechDef;
+#include "leech_lt1.h"
 
-class Leech
-{
-public:
-	LeechDef	*m_pDef;			// +0x00
-	void		*m_pUserData;		// +0x04
-	DLink		m_Link;				// +0x08 in the nexus' list
-};
-
-extern ObjectBank<Leech> g_LeechBank;		// Client.exe 0x490f68 (OURS: name)
 extern LeechDef g_ClientModelLeechDef;		// Client.exe 0x486008 = {ModelInheritDestroy 0x10160, ..} (A) name
 
 inline Leech* nexus_CreateLeech(LeechDef *pDef, void *pUserData)
 {
 	Leech *pRet;
 
-	pRet = g_LeechBank.Allocate();
+	pRet = (Leech*)sb_Allocate(&g_LeechBank);
 	if(pRet)
 	{
 		pRet->m_pDef = pDef;

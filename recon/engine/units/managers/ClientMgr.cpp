@@ -168,20 +168,7 @@ typedef struct SceneDesc_t
 } SceneDesc;
 
 // The model leeches (LT1 nexus; (S) names Leech, LeechDef_t; Nexus is the released basetypes_de.h struct).
-class Leech;
-typedef struct LeechDef_t
-{
-	DRESULT		(*m_Fn)(Nexus *pNexus, Leech *pLeech, int msg, void *pUserData);
-	struct LeechDef_t	*m_pParent;
-} LeechDef;
-
-class Leech
-{
-public:
-	LeechDef	*m_pDef;			// +0x00
-	void		*m_pUserData;		// +0x04
-	DLink		m_Link;				// +0x08 in the nexus' list
-};
+#include "leech_lt1.h"
 
 // The object type functions (OURS: name of the table; Client.exe 0x4890f0, 16 bytes per object type).
 typedef struct ObjectTypeFns_t
@@ -310,8 +297,8 @@ DRESULT		om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, DObject *
 DRESULT		om_DestroyObject(ObjectMgr *pMgr, DObject *pObject);				// 0x42330 (S)
 D_WORD		om_IncFrameCode(ObjectMgr *pMgr);									// 0x425a0 (S)
 DRESULT		so_ExtraInit(CClientMgr *pClientMgr, DObject *pObject, InternalObjectSetup *pSetup, int bNewObject);	// 0x58ef0 (S)
-DRESULT		cm_MoveObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DBOOL bForce);	// 0x26b0 (A,S)
-DRESULT		cm_RotateObject(CClientMgr *pClientMgr, DObject *pObj, DRotation *pNewRot);		// 0x2860 (A,S)
+void		cm_MoveObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, BOOL bForce);	// 0x26b0 (A,S)
+void		cm_RotateObject(CClientMgr *pClientMgr, DObject *pObj, DRotation *pNewRot);		// 0x2860 (A,S)
 DRESULT		cm_MoveAndRotateObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DRotation *pNewRot);	// 0x28c0 (A)
 DRESULT		cm_ScaleObject(CClientMgr *pClientMgr, DObject *pObject, DVector *pNewScale);	// 0x24b0 (S)
 void		cm_FreeSharedTextures(CClientMgr *pClientMgr);						// 0x20c0 (S)

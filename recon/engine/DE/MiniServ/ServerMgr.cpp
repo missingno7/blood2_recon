@@ -18,6 +18,7 @@
 //   AddResources also loads the server binaries (AVP2/Jupiter split it into LoadBinaries).
 // Ours: comments, local names, CSoundTrack::Term's name.
 
+#define __SERVERMGR_LOCAL_DRIVER_API__ // Native Listen/GetLocalDriver definitions in this TU.
 #define __SERVERMGR_IMPL__          // OURS: servermgr_lt1.h's declarations of this TU's own methods (see there)
 #include "servermgr_lt1.h"
 
@@ -2429,3 +2430,61 @@ void CServerMgr::SetupPacket(CPacket *pPacket)
 
 
 DRESULT sm_CreateNewIDPlaceholderNeverDefined();   // (no-op declaration; keeps the list above readable)
+
+// Native Client55120/105 and Server25cdc/94; shared server event bank lifecycle.
+// AVP2 serverevent.cpp algorithm back-evolved to native LT1 list/bank fields.
+// Exact original definition/header placement unknown; ServerMgr consumed view is used.
+void CServerEvent::DecrementRefCount()
+{
+    DLink *pCur, *pNext;
+    ClientStructNode *pNode;
+
+    --m_RefCount;
+    if(m_RefCount == 0)
+    {
+        pCur = m_ClientStructNodeList.m_Head.m_pNext;
+        while(pCur != &m_ClientStructNodeList.m_Head)
+        {
+            pNext = pCur->m_pNext;
+            pNode = (ClientStructNode *)pCur->m_pData;
+            sb_Free(&g_pServerMgr->m_ClientStructNodeBank, pNode);
+            pCur = pNext;
+        }
+
+        dl_InitList(&m_ClientStructNodeList);
+        sb_Free(&g_pServerMgr->m_ServerEventBank, this);
+    }
+}
+
+#ifdef DE_CLIENT_COMPILE
+// Local Client-host listen/driver surface; only Client linked copies established.
+// Client.exe 0x55b50, 71 bytes.
+BOOL CServerMgr::Listen(char *pDriverInfo, char *pListenInfo)
+{
+    SetupGlobals();
+
+    if(!m_NetMgr.AddDriver(pDriverInfo))
+    {
+        sm_SetupError(this, DE_ERRORINITTINGNETDRIVER, pDriverInfo);
+        return FALSE;
+    }
+
+    dsi_PrintToConsole("Listening on driver: %s", pDriverInfo);
+    return TRUE;
+}
+
+// Client.exe 0x57790, 121 bytes.
+CBaseDriver* CServerMgr::GetLocalDriver()
+{
+    uint32 i;
+
+    for(i = 0; i < m_NetMgr.m_Drivers.GetSize(); i++)
+    {
+        if(strcmp(m_NetMgr.m_Drivers[i]->m_Name, "local") == 0)
+            return m_NetMgr.m_Drivers[i];
+    }
+
+    return 0;
+}
+
+#endif

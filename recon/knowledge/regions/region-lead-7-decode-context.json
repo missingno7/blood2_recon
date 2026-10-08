@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-7-decode-context",
+ "sources": [
+  "recon/engine/DE/Shared/Huffman.cpp",
+  "recon/engine/DE/Shared/PacketCompress.cpp"
+ ],
+ "members": [],
+ "class": "Native Client Huffman/packet decode closure and true shared API",
+ "new_evidence": "Fullnative123/146B extents, directtypedDecodecall, existingHeaderlayout808/child8 and trueoutputlengthref; NativeEAX1return16.",
+ "next_discriminator": "One complete source closure region; protect every old Huffman/Packet/manager peer and reference identity."
+}

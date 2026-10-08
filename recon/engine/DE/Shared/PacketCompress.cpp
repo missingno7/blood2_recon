@@ -11,6 +11,7 @@
 #include <string.h>
 #include "bdefs.h"
 #include "packet.h"
+#define __HUFFMAN_DECODE_API__ // Genuine decoder member used only by these Client bodies.
 #include "Huffman.h"
 #include "streamsim.h"
 #include "PacketCompress.h"
@@ -108,3 +109,37 @@ BOOL pc_CompressPacket(Huffman *pHuffman, CPacket *pPacket)
 
     return FALSE;
 }
+
+#ifdef DE_CLIENT_COMPILE
+// Native Client packet decompression and genuine shared Huffman API.
+#define UNCOMPRESS_BUFFER_SIZE 0x2000 // OURS: local name for Client.exe's 0x2000 stack buffer.
+
+// Original TU attribution: C:\\proj\\DE\\Shared\\PacketCompress.cpp (name/path from
+// PacketCompress.h and Shogo Linux symbol). Native body: Client.exe 0x42da0, 146 bytes.
+BOOL pc_UncompressPacket(Huffman *pHuffman, CPacket *pPacket)
+{
+    DBYTE buffer[UNCOMPRESS_BUFFER_SIZE];
+    DBYTE *pData;
+    DDWORD dataLen, outLen;
+
+    if(pPacket->m_DataLen > 1)
+    {
+        pData = &pPacket->m_Data.GetArray()[1];
+        dataLen = pPacket->m_DataLen - 1;
+        outLen = sizeof(buffer);
+
+        pHuffman->Decode(pData, dataLen, buffer, outLen);
+
+        if(outLen + 1 <= pPacket->m_Data.GetSize())
+        {
+            memcpy(pData, buffer, outLen);
+            pPacket->m_ReadWritePos = 1;
+            pPacket->m_DataLen = (D_WORD)(outLen + 1);
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+#endif

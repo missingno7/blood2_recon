@@ -67,6 +67,11 @@ public:
     // written on exit. Returns FALSE if the output doesn't fit.
     BOOL        Encode(void *pInput, DWORD inputLen, void *pOutput, DWORD &outputLen);
 
+#if defined(__HUFFMAN_DECODE_API__) && defined(DE_CLIENT_COMPILE)
+    // Native Client decoder API, measured thiscall ret16/output reference/EAX=1.
+    BOOL        Decode(void *pInput, DWORD inputLen, void *pOutput, DWORD &outputLen);
+#endif
+
     DWORD           m_TotalOut;         // +0x000 statistics: bytes out (never more than in)
     DWORD           m_TotalIn;          // +0x004 statistics: bytes in
     HRep            m_Reps[256];        // +0x008

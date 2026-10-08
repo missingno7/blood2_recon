@@ -201,6 +201,18 @@ public:
     void        AddToGroup(CPacket *pGroup, CPacket *pPacket);      // 0x19fb0 (S)
     void        AddToGroup2(CPacket *pGroup, void *pData, int dataLen);    // 0x19fc8 (S)
 #endif
+#if defined(__TCP_DRIVER_DECLS__) && !defined(__NETMGR_DRIVER_CALLS__)
+    // Genuine shared CNetMgr API used by TCPDriver; expose this method without
+    // selecting unrelated NetMgr implementation-only types and declarations.
+    void        ResendConnQueues(CBaseConn *pConn); // Native shared API; Server RVA 0x190b0.
+    BOOL        NewConnectionNotify(CBaseConn *id);
+    void        DisconnectNotify(CBaseConn *id);
+#endif
+#if defined(__NETMGR_SESSION_API__) && defined(DE_CLIENT_COMPILE)
+    CBaseDriver* GetDriver(char *pDriverName);
+    DRESULT     GetSessionList(NetSession* &pListHead, char *pInfo);
+    DRESULT     FreeSessionList(NetSession *pListHead);
+#endif
     void        StartGettingPackets();                              // 0x18f2f [STRICT] (S)
     BOOL        SendPacket(CPacket *pPacket, CBaseConn *idSendTo, DDWORD flags);   // 0x18ed1 (S) (engine strand)
     BOOL        GetPacket(CPacket *pPacket);                        // 0x18f37 (S) (engine strand)

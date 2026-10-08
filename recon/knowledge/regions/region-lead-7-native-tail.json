@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-7-native-tail",
+ "sources": [
+  "recon/engine/DE/NewNet/NetMgr.cpp",
+  "recon/engine/DE/MiniServ/ServerMgr.cpp",
+  "recon/engine/DE/win/timemgr.cpp",
+  "recon/engine/DE/Shared/Huffman.cpp",
+  "recon/engine/DE/Shared/PacketCompress.cpp"
+ ],
+ "members": [],
+ "class": "Native linked NetMgr, ServerMgr/event, Win32 time and packet decode source closure",
+ "new_evidence": "Independent native extents and Shogo/seed owners for each existing TU; exact native timer startup and Client packet decoder established. This integration groups complete independent missing bodies without changing other algorithms. Shared headers remain parent-owned.",
+ "next_discriminator": "Complete ordinary region compile with every peer protected; classify all newly covered bodies as strict or written-unproven."
+}

@@ -34,20 +34,7 @@ extern Model *model_Load(DStream *);
 extern char *model_AddToStringList(Model *, char *);
 
 // The existing ClientShell.cpp local views, repeated here only for this candidate.
-class Leech;
-typedef struct LeechDef_t
-{
-    DRESULT (*m_Fn)(Nexus *, Leech *, int, void *);
-    struct LeechDef_t *m_pParent;
-} LeechDef;
-class Leech
-{
-public:
-    LeechDef *m_pDef;                     // +0x00
-    void *m_pUserData;                     // +0x04
-    DLink m_Link;                          // +0x08
-};
-extern ObjectBank<Leech> g_LeechBank;
+#include "leech_lt1.h"
 extern LeechDef g_ClientModelLeechDef;
 
 // BINARY_GUIDED body for Client.exe 0x58d70 / 234 bytes.
@@ -218,7 +205,7 @@ DRESULT LoadModel(CClientMgr *pClientMgr, FileRef_t *pRef, Model **ppModel)
     pModel->m_pFilename = model_AddToStringList(pModel, (char *)pFilename);
 
     // Native Model Nexus head is +0x34; FileIdentifier::m_pData is +0x00.
-    pLeech = g_LeechBank.Allocate();
+    pLeech = (Leech*)sb_Allocate(&g_LeechBank);
     if (pLeech)
     {
         pLeech->m_pDef = &g_ClientModelLeechDef;

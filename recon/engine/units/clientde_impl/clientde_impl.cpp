@@ -54,8 +54,8 @@ void	con_PrintString(DDWORD color, int filterLevel, char *pMsg);		// Client.exe 
 void	c_CommandHandler(char *pCommand);								// Client.exe 0x17c90 (A) name
 #define CONRGB(r, g, b)		(((r)<<16) | ((g)<<8) | (b))		// (A) form; value 0xffffff verified
 #define MAX_CLIENT_COMMANDS	255								// (A) name; value verified (cmp 0xff)
-DRESULT	cm_MoveObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DBOOL bForce);	// Client.exe 0x26b0 (A,S) name
-DRESULT	cm_RotateObject(CClientMgr *pClientMgr, DObject *pObj, DRotation *pNewRot);			// Client.exe 0x2860 (A,S) name
+void	cm_MoveObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, BOOL bForce);	// Client.exe 0x26b0 (A,S) name
+void	cm_RotateObject(CClientMgr *pClientMgr, DObject *pObj, DRotation *pNewRot);			// Client.exe 0x2860 (A,S) name
 DRESULT	cm_MoveAndRotateObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DRotation *pNewRot);	// Client.exe 0x28c0 (A) name
 DRESULT	cm_RelocateObject(CClientMgr *pClientMgr, DObject *pObj);			// Client.exe 0x25d0 (A,S) name
 int		cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);	// Client.exe 0x15b40 [STRICT conparse.cpp]

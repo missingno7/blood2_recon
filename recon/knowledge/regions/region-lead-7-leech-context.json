@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-7-leech-context",
+ "sources": [
+  "recon/engine/DE/Shared/leech.cpp",
+  "recon/engine/units/engine_avp2/ClientShell.cpp",
+  "recon/engine/units/engine_avp2/setupobject.cpp",
+  "recon/engine/units/managers/ClientMgr.cpp"
+ ],
+ "members": [],
+ "class": "Leech native record/bank lifetime and genuine consumer identity",
+ "new_evidence": "Native callback/data and explicit runtime init/term; Client and Server require same24B stride/32-page sb_Init2, sb_Term flag0. Old ObjectBank extern mismatched actual global StructBank and caller views.",
+ "next_discriminator": "Whole shared ABI closure protects all old consumer/lifecycle claims and references."
+}

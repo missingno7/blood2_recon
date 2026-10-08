@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["palette_mgr.obj!?pal_CreatePalMgr@@YAPAUDEPalMgr_t@@XZ","palette_mgr.obj!?pal_DestroyPalMgr@@YAXPAUDEPalMgr_t@@@Z","palette_mgr.obj!?pal_ForEachPalette@@YAXPAUDEPalMgr_t@@P6AXPAUDEPalette@@PAX@Z2@Z","palette_mgr.obj!?pal_GetPalette@@YAPAUDEPalette@@PAUDEPalMgr_t@@PAKPAUDEColor_t@@@Z"]}

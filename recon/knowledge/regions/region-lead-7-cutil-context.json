@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-7-cutil-context",
+ "sources": [
+  "recon/engine/units/managers/ClientMgr.cpp",
+  "recon/engine/units/clientde_impl/clientde_impl.cpp",
+  "recon/engine/DE/win/render.cpp",
+  "recon/engine/units/managers/C_Util.cpp",
+  "recon/engine/units/cobject/cobject_wave.cpp"
+ ],
+ "members": [],
+ "class": "CUtil shared callback table and read-only time-data identity with movement ABI closure",
+ "new_evidence": "Native shared float1000 references; preserve existing cobject_wave object identity and UpdateAnimations code, adopt same extern-const datum. Native table is ObjectTypeFns_t/g_ObjectTypeFns already defined by ObjectMgr. No original-TU reattribution or byte-placement assumption.",
+ "next_discriminator": "Whole-region compile; a const definition optimized back to TU-private literal falsifies this declaration family."
+}

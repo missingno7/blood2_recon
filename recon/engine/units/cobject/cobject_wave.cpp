@@ -10,6 +10,7 @@ typedef unsigned long	U32;
 typedef unsigned short	U16;
 class CClientMgr;
 #include "sprite_lt1.h"
+#include "client_time_data.h"
 struct SpriteSurfaceView { void *m_pSurface; SpriteSurfaceView *m_pNext; U32 m_Unknown08; SpriteTracker_t m_Tracker; };
 struct SurfaceView { U8 m_Unknown00[0x48]; void *m_pTexture; };
 struct ShellView { U8 m_Unknown00[0x2c]; float m_GameFrameTime; };
@@ -25,7 +26,7 @@ void UpdateAnimations(CClientMgr *pClientMgr)
     pShell = pMgr->m_pCurShell;
     if(pShell)
 	{
-        msFrameTime = (U32)(pShell->m_GameFrameTime * 1000.0f);
+        msFrameTime = (U32)(pShell->m_GameFrameTime * g_ClientMillisecondsPerSecond_OURS);
         if(msFrameTime > 0)
 		{
             for(pCur = pMgr->m_pSurfaceSprites; pCur; pCur = pCur->m_pNext)
@@ -37,3 +38,6 @@ void UpdateAnimations(CClientMgr *pClientMgr)
 			}
 		}
 	}
+
+// OURS shared read-only data identity; native time-conversion value.
+extern const float g_ClientMillisecondsPerSecond_OURS = 1000.0f;

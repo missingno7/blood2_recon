@@ -33,23 +33,7 @@ void sc_Init(SysCache *pCache, unsigned long maxMem)
 struct SharedTexture; struct DEPalette;
 struct RenderStructInit_t { RMode m_Mode; HWND m_hWnd; };
 struct DEPalMgr_t;
-struct RenderStruct_t
-{
-    void *m_EngineCallback[13];
-    unsigned long m_Width, m_Height;
-    BOOL m_bInitted;
-    unsigned long m_Unknown40[2],m_TextureMemory,m_TextureMemory8Bit;
-    int (*Init)(RenderStructInit_t *);
-    void (*Term)();
-    void (*SetSoftSky)(SharedTexture **);
-    void (*BindTexture)(SharedTexture *);
-    void (*UnbindTexture)(SharedTexture *);
-    DBOOL (*QueryDeletePalette)(DEPalette *);
-    void (*SetMasterPalette)(SharedTexture *);
-    unsigned char m_RemainingSlots[0x108-0x6c];
-    HINSTANCE m_hRenderDLL;
-    DEPalMgr_t *m_PaletteList;
-};
+#include "render_host_lt1.h"
 typedef char RenderStruct_t_size_check[sizeof(RenderStruct_t) == 0x110 ? 1 : -1];
 class DObject; struct Attachment_t;
 struct TextureData; struct SharedTexture; struct DEPalette; struct Colour;
@@ -108,13 +92,7 @@ struct SharedTexture {
     unsigned char m_Remaining[0x20-0xc];
     struct FileIdentifier_t *m_pFile;
 };
-struct Colour { unsigned char a,r,g,b; };
-struct DEPalette {
-    DLink m_Link;
-    void *m_pRenderData;
-    unsigned long m_Keys[2];
-    Colour m_Colors[256];
-};
+#include "palette_lt1.h"
 struct TextureData_t;
 DRESULT dtx_Create(DStream *,DEPalMgr_t *,TextureData_t **,int);
 void dtx_Destroy(TextureData_t *);
@@ -346,14 +324,14 @@ void r_DeletePalette(DEPalette *pPalette)
         if(pTexture->m_pPalette==pPalette) r_UnloadSystemTexture(pTexture);
     }
 }
-void pal_ForEachPalette_OURS(DEPalMgr_t *,void (*)(DEPalette *,void *),void *);
+void pal_ForEachPalette(DEPalMgr_t *,void (*)(DEPalette *,void *),void *);
 void r_EvictPalettes_OURS(void *pUser)
 {
-    pal_ForEachPalette_OURS(g_Render.m_PaletteList,(void (*)(DEPalette *,void *))r_DeletePalette,pUser);
+    pal_ForEachPalette(g_Render.m_PaletteList,(void (*)(DEPalette *,void *))r_DeletePalette,pUser);
 }
 
-DRESULT cm_MoveObject(CClientMgr *,DObject *,DVector *,DBOOL);
-DRESULT cm_RotateObject(CClientMgr *,DObject *,DRotation *);
+void cm_MoveObject(CClientMgr *,DObject *,DVector *,BOOL);
+void cm_RotateObject(CClientMgr *,DObject *,DRotation *);
 void ic_SetupModelNodeTransform(ModelInstance *,DDWORD,DVector *,DRotation *);
 void ic_SetupRotationFromMatrix(DRotation *,DMatrix *);
 DObject *r_ProcessAttachment(DObject *pParent, Attachment_t *pAttachment)

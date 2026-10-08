@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-7-surface-context",
+ "sources": [
+  "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+  "recon/engine/DE/win/render.cpp"
+ ],
+ "members": [],
+ "class": "Surface API source closure with one native renderer header/type identity",
+ "new_evidence": "Published renderer host and surface view used two incompatible partial structs/fake derived RenderStruct_t. Recovered native shared callback offsets support one ordinary header and true g_Render identity. Both sizes/layout remain native; no declaration padding or function-placement changes.",
+ "next_discriminator": "Complete-TU compile must retain protected CreateColor and host renderer stricts; if false park this specific shared API family."
+}

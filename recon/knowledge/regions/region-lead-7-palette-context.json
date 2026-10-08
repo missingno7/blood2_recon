@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-7-palette-context",
+ "sources": [
+  "recon/engine/DE/Shared/palette_mgr.cpp",
+  "recon/engine/DE/win/render.cpp",
+  "recon/engine/DE/Shared/dtxmgr.cpp"
+ ],
+ "members": [],
+ "class": "Native palette manager and genuine shared renderer/DTX type identity",
+ "new_evidence": "Native buckets/records/callgraph plus Shogo API names. Exact original owner unknown and not asserted. Shared field-compatible API records preserve protected Colour getter symbol and DTX DEColor_t argument.",
+ "next_discriminator": "Complete source region compile; retain all existing host/DTX stricts and shared references."
+}
