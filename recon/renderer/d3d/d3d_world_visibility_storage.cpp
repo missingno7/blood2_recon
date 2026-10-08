@@ -5,7 +5,7 @@
 // Original TU boundary/name unknown; this is no fixed placement/entry claim.
 #include "r_common.h"
 #define ASSERT(exp)
-#include "dynarray.h"
+#include "../../libs/misc/renderer/Dynarray.h"
 struct WorldPoly;
 CMoArray<WorldPoly *> g_QueuedWorldPolies(500);
 typedef char OursWorldQueueSize[(sizeof(g_QueuedWorldPolies)==12)?1:-1];

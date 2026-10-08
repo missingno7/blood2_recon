@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Both FOV axes use native single-precision 1.0 constant despite double trig intermediates. Whole shared common_draw TU should gain B2 wrapper strict and improve SDK/soft while retaining all strict peers. No ABI/header changes."}

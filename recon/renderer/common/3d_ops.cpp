@@ -61,3 +61,11 @@ void d3d_CalcLightAdd(LTObject *pObject, DVector *pLightAdd)
 		}
 	}
 }
+
+// BINARY_GUIDED ordinary camera math constant ownership hypothesis.
+// B2 reciprocal/half/halfPi are separate measured float references at
+// RVAs57320/57328/5732c. Both half-FOV axes use the same three objects.
+// Names and this owner filename are OURS. No order/address placement claim.
+extern const float g_OURS_CameraReciprocal = 1.0f;
+extern const float g_OURS_CameraHalf = 0.5f;
+extern const float g_OURS_CameraHalfPi = 1.57079632679489661923f;

@@ -3882,7 +3882,16 @@
     }
    ],
    "phase11_notes": "Frame, wrapper and frustum best-effort closure. Existing Jupiter d3d_SetFPState inline body imported verbatim (no invented assembly); remaining frame/layout names are own provisional labels. Existing math header/source provenance preserved.",
-   "phase11b_notes": "Frame source closure: inline volume interpolation and packed RGB stores; separately reset primaryBSP then models; genuine floor lattice calls retained, final interpolation truncates. Unsupported BSP-root-null guard omitted after static JB-after-TEST falsifier. Layouts unchanged; large frame remains UNPROVEN. Frustum closure expands released basis extraction/3x3transpose and constructs translation matrix directly; target-absent helpercalls removed, one functional Mat_Identity initialization retained with strict helper unchanged. MatMul and sqrt topology agrees. Source remainsUNPROVEN; floatreciprocal wrapper variant rejected for strictpool-binding losses."
+   "phase11b_notes": "Frame source closure: inline volume interpolation and packed RGB stores; separately reset primaryBSP then models; genuine floor lattice calls retained, final interpolation truncates. Unsupported BSP-root-null guard omitted after static JB-after-TEST falsifier. Layouts unchanged; large frame remains UNPROVEN. Frustum closure expands released basis extraction/3x3transpose and constructs translation matrix directly; target-absent helpercalls removed, one functional Mat_Identity initialization retained with strict helper unchanged. MatMul and sqrt topology agrees. Source remainsUNPROVEN; floatreciprocal wrapper variant rejected for strictpool-binding losses.",
+   "renderer_converge_2": {
+    "source_sha256": "e228f8ac6609d0eef69740fe24affcab41b541a9b08a30621beba30f07b22928",
+    "classification_record": "recon/experiments/renderer_converge2_causes.json",
+    "gate_receipts": [
+     "recon/results/20261008T065433134387Z-worker-4b5e4e75d4ec.json"
+    ],
+    "source_status": "Reconstructed CANDIDATE where not EXACT_MATCH/FUNCTION_MATCH_STRICT; accepted state/gate alone defines strict proof",
+    "note": "Both FOV axes consume those objects instead of pooled literals. Wrapper strict B2 D3D/B2 soft/SDK soft; SDK D3D12-byte residual. Three protected portal/perspective/sky peers each retained; rejected literal-pool variant not canonical."
+   }
   },
   "recon/renderer/common/common_init.cpp": {
    "origin": "AVP2-Reconstructed",
@@ -4006,7 +4015,16 @@
       "soft.ren@sdk24.2a"
      ]
     }
-   ]
+   ],
+   "renderer_converge_2": {
+    "source_sha256": "bf1a7e10074ac041d8bf3c9ba66153b8248cf54eb239cbd57af5df77cf0a21a0",
+    "classification_record": "recon/experiments/renderer_converge2_causes.json",
+    "gate_receipts": [
+     "recon/results/20261008T065433134387Z-worker-4b5e4e75d4ec.json"
+    ],
+    "source_status": "Reconstructed CANDIDATE where not EXACT_MATCH/FUNCTION_MATCH_STRICT; accepted state/gate alone defines strict proof",
+    "note": "Three measured independent float camera objects now have one ordinary existing math owner. Names and this original TU ownership remain OURS hypotheses; no placement claim. Existing CalcLightAdd unchanged. B2 native refs57320/57328/5732c; all three objects used."
+   }
   },
   "recon/renderer/include/renderer_jupiter/3d_ops.h": {
    "origin": "Jupiter",
@@ -21569,6 +21587,15 @@
      "recon/results/20261008T023132602329Z-worker-10f6bf45c8b9.json",
      "recon/results/20261008T023834537329Z-worker-175b8e3ba1d0.json"
     ]
+   },
+   "renderer_converge_2": {
+    "source_sha256": "bc89d555cef4857eefa6e4484098d72ff5ef4ce51a07c9157441f057891b9adc",
+    "classification_record": "recon/experiments/renderer_converge2_causes.json",
+    "gate_receipts": [
+     "recon/results/20261008T071538661286Z-worker-9f01f5b10d2b.json"
+    ],
+    "source_status": "Reconstructed CANDIDATE where not EXACT_MATCH/FUNCTION_MATCH_STRICT; accepted state/gate alone defines strict proof",
+    "note": "Both native initializers/lookups prove contiguous768WORD clamp bank and index255+channel, without hidden+1. Signed32 Q16 multiplier form recovered. Neutral gate;2strict helpers each retained;1908B builder still UNPROVEN and joint near-strict prediction failed."
    }
   },
   "recon/renderer/d3d/d3d_world_gouraud.cpp": {
@@ -23856,9 +23883,9 @@
    "origin": "binary-guided own",
    "classification": "BINARY_DECOMPILED",
    "base": {
-    "path": "recon/libs/misc/released/dynarray.h",
-    "sha256": "9b6f05d7bcb821b9af4331b89b827dd1230d939ee1d8c489594ab662d899980a",
-    "kind": "released ordinary CMoArray template used unchanged; own storage declaration/lifetime parameter measured"
+    "path": "recon/libs/misc/renderer/Dynarray.h",
+    "sha256": "5951a4110fdb44e61c5a4e918afcb77077743fe9db91a08ce69b48e009113c11",
+    "kind": "Existing renderer revision included unchanged; inherits released ordinary template plus previously recovered inline/unconditional-delete differences"
    },
    "names": "Storage/provider/field labels OURS unless measured command/console string; original filenames unknown",
    "native_bytes_b2": 118,
@@ -23883,6 +23910,18 @@
     "gate_receipts": [
      "recon/results/20261008T031006383570Z-worker-98695081663c.json"
     ]
+   },
+   "renderer_converge_2": {
+    "source_sha256": "1b3c6bb19fe6cbe64ccbffa28154b3ad74849ec06a72ba5c7887c5e6f6f0d537",
+    "classification_record": "recon/experiments/renderer_converge2_causes.json",
+    "gate_receipts": [
+     "recon/results/20261008T070805471265Z-worker-be0e15a0623d.json"
+    ],
+    "source_status": "Reconstructed CANDIDATE where not EXACT_MATCH/FUNCTION_MATCH_STRICT; accepted state/gate alone defines strict proof",
+    "note": "Lowest TU header ownership correction: B2 destructor407b0 strict45native/48COFF; SDK SetSize36370 strict112native/COFF. Released/game/renderer historical revisions preserved unchanged. Does not justify a common/world_visibility header change without producer evidence."
+   },
+   "extra_bases": {
+    "recon/libs/misc/released/dynarray.h": "9b6f05d7bcb821b9af4331b89b827dd1230d939ee1d8c489594ab662d899980a"
    }
   },
   "recon/renderer/d3d/d3d_texture_format_storage.cpp": {

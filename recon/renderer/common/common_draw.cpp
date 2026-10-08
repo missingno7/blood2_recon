@@ -393,6 +393,12 @@ void r_InitLitPolyList()
 
 // OURS spelling; B2 0x158b0 / soft 0x3dc0 and SDK 0x16dd0 / soft0x3d60.
 // Full fourteen-argument wrapper inferred from its caller and stack reads, using released math.
+// OURS: native camera reciprocal/trig constants have distinct data identities
+// from the existing common portal/perspective literal pool. Original names
+// and historical storage filename remain unknown; no placement is asserted.
+extern const float g_OURS_CameraReciprocal;
+extern const float g_OURS_CameraHalf;
+extern const float g_OURS_CameraHalfPi;
 int r_InitFrustrum(ViewParams *pParams, float sx, float sy, float sz,
     float xFov, float yFov, float nearZ, float farZ,
     float minX, float minY, float maxX, float maxY, DVector *pPos, DRotation *pRot)
@@ -400,12 +406,12 @@ int r_InitFrustrum(ViewParams *pParams, float sx, float sy, float sz,
     ViewBoxDef box;
     // The observed LT1 wrapper uses unity scale; the legacy scale arguments are unused.
     DVector scale(1.0f, 1.0f, 1.0f);
-    double ax = 1.57079632679489661923f - xFov * 0.5f;
-    double ay = 1.57079632679489661923f - yFov * 0.5f;
+    double ax = g_OURS_CameraHalfPi - xFov * g_OURS_CameraHalf;
+    double ay = g_OURS_CameraHalfPi - yFov * g_OURS_CameraHalf;
     box.m_NearZ = nearZ;
     box.m_FarZ = farZ;
-    box.m_WindowSize[0] = (float)(1.0 / (sin(ax) / cos(ax)));
-    box.m_WindowSize[1] = (float)(1.0 / (sin(ay) / cos(ay)));
+    box.m_WindowSize[0] = (float)(g_OURS_CameraReciprocal / (sin(ax) / cos(ax)));
+    box.m_WindowSize[1] = (float)(g_OURS_CameraReciprocal / (sin(ay) / cos(ay)));
     box.m_COP.Init(0.0f, 0.0f, 1.0f);
     r_InitFrustrum2(pParams, &box, minX, minY, maxX, maxY, pPos, pRot, &scale);
     return 1;

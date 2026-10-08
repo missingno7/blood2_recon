@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The documented B2 helper has a 3-stack-argument adapter at 0x1df40 and a body at 0x1df4c; expressing that boundary as an ordinary same-signature wrapper plus private body will bring the mapped helper closer to the 12-byte adapter and may alter its caller d3d_OptimizeSurface coherently, with no protected strict loss."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["fld qword ptr [R + 0x60]","fstp qword ptr [R]","fdivr dword ptr [A]","fstp dword ptr [R + 0x3c]","call F"],["fld qword ptr [R + 0x60]","fstp qword ptr [R]","fdivr qword ptr [A]","fstp dword ptr [R + 0x3c]","call F"]]}
