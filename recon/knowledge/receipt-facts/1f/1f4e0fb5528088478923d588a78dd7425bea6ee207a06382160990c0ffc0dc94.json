@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":[],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":["d3d_particle_batch.obj!?ours_DrawParticleBatch@@YAPAUOursParticle@@PAUOursParticleObject@@PAU1@KPAUDMatrix@@HM@Z"],"unchanged_strict":[]}}

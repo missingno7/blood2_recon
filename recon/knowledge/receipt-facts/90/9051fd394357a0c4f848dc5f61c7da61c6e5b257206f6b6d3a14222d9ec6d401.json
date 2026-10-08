@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":[],"reference_failures":[],"regressed":[],"structural_mismatches":["d3d_line_systems.obj!?d3d_DrawLineSystems@@YAXXZ"],"unchanged":{"__warm_fact__":"c78441c0724536c356ac6f36b3de683afffd40b9ee53791d6cbb45a309d888ab"},"unchanged_strict":[]}}
