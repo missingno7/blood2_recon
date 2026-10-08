@@ -101,3 +101,46 @@ Open discriminators: CLMessageHelper WriteObject/WriteHStringArgList and NetMgr 
 in the inlined CMoArray<BYTE>::Insert; no declaration padding (extern/struct/typedef/function, front or after the
 includes, N=0..64) reaches the native order. cis list loops (DeleteSurfaces/Restore/BackupSurfaces) reuse the
 initial head load natively; cis_BackupSurface multiply order (2 bytes).
+
+## Third round (owner-approved corrections) -- both images link (2026-10-08)
+Canonical strict after this round: Client 285,402 B (2058 rows), Server 162,512 B (1539 rows); 0 proof regressions.
+- Ledger identity migrations (recon/ledger_identity_migrations.tsv, ledgercheck gate: same RVA/size, new identity
+  strict in the same build; negative tests refuse lost proof / moved RVA / mismatched record): GetWordCRC(char*),
+  CSoundData::Init(UsedFile_t*), model_FindAnim, ee_Init/TermSurfaceEffects, r_DeletePalettes, client_args.cpp removed.
+- Folding: no verifier change needed -- WinMain's hooks and DummyPortalTest/DummyIterate* registered at their folded
+  addresses, so every name bound there has its own verified body (the existing proven-fold rule). WinMain strict.
+- AVP2 artifacts removed: interface_helpers warp drawers back-evolved to B2 16-bit (3 functions now strict, no
+  g_ScreenFormat/g_nScreenPixelBytes/Pixel* dependency); the unused AVP2 declarations stay as labelled count-context
+  residue (removing them shifts the strict clip helpers).
+- New definitions: cis_DeleteColor, cm_OnTextureBound (OURS placement), Server clienthack_NewFile, g_pServerWorld
+  (OURS placement) + the client-only store in sm_ConnectClientToWorld, TransferNetDriver, vid_UpdateVideo,
+  StdLith LithException.cpp, MainWndProc GetAsyncKeyState (was GetKeyState: wrong import).
+- cf_GetFilename: callers take the definition's const char*; the B2 spelling stays undetermined (recorded).
+- Not canonical (context conflicts, each would lose a protected strict function): CNetMgr::GetDriver/GetSessionList/
+  FreeSessionList (CreateGroupPacket SIB order; any 2 of the 3 declarations with GetSessionList flip it; not count-,
+  order- or position-reachable), Huffman::Decode (HuffmanBuilder::Save by 2 bytes), obj_AddPolyGridToLeaves
+  (constant pool shared with the quat_ConvertToMatrix copy 0x8532, whose de_objects copy differs in x87 operand
+  order -- not count-reachable).
+
+### Natural full link (experimental build: canonical objects + those 4 candidate objects)
+Recipe: build/privcompile.py (candidates), objects of the current manifest only, build/fulllink.py --objdir;
+mss32.lib generated as RAD's import library is (dllexport'ed stdcall stubs -> decorated `_AIL_x@N` import names;
+VC5 LIB /DEF strips the underscore). Server.dll and Client.exe: 0 unresolved, 0 duplicates.
+Comparison: build/imgcompare.py (instruction streams; every operand resolved through our objects' relocations to
+the referenced symbol's native address), build/datacompare.py.
+
+| | Server.dll | Client.exe |
+|---|---|---|
+| PE header (linker 5.10, base, subsystem, stack/heap, characteristics) | identical | identical |
+| imports | identical | identical (after GetAsyncKeyState fix + decorated mss32 import lib) |
+| exports | identical (CreateServer, DeleteServer) | none (as original) |
+| strict functions identical in the linked image (code + every reference resolves to the native counterpart) | 1368 / 1374 (149.5 KB) | 1907 / 1920 (258 KB) |
+| strict functions not identical | 6: CRT identity labels (_fwrite/_toupper) | 13: CRT labels 7, Save (Decode candidate) 2, candidate static numbering 1, jump table decoded as code 3 |
+| reconstructed, not strict: different / identical | 141 fns 38.8 KB / 27 fns 1.6 KB | 320 fns 159.6 KB / 33 fns 0.6 KB |
+| ours without native counterpart (folded copies, deleting dtors, template COMDATs, unregistered) | 79 fns 2.7 KB | 123 fns 9.8 KB |
+| native engine code without counterpart | 106 fns 2.7 KB (+1 symbol 11 B) | 113 fns 4.5 KB; out-of-line CPacket::ReadType/WriteType COMDATs 1.7 KB |
+| CRT (LIBCMT, VC5): identical instruction streams | 374 / 386 (rest: jump tables) | 364 / 375 |
+| native CRT code without counterpart | 161 fns 5.1 KB (incl. LIBC single-threaded copies, e.g. 2nd toupper) | 130 fns 4.6 KB |
+| functions at the native RVA | 0 | 0 |
+| sections | .text -253 B, .rdata +80 B, .data(virtual) -536 B; no .rsrc (0x3a0) | .text +3,619 B, .rdata +102 B, .data -568 B; no .rsrc (0x7000) |
+| initialised data | 17 identical + 7 identical modulo pointers; zero-valued globals differ only in .data vs .bss placement; vtables checked by engverify | 39 + 7; same placement-only cases; pointer tables unresolved by the script |

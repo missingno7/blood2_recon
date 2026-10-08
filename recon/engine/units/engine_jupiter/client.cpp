@@ -294,12 +294,12 @@ case WM_KEYDOWN:
 {
 	if (wParam == 0xC0)
 	{
-		if ((GetKeyState(VK_SHIFT) & 0x8000) &&
-			(GetKeyState(VK_CONTROL) & 0x8000))
+		if ((GetAsyncKeyState(VK_SHIFT) & 0x8000) &&
+			(GetAsyncKeyState(VK_CONTROL) & 0x8000))
 			g_CV_NumConsoleLines = 0;
-		else if (GetKeyState(VK_SHIFT) & 0x8000)
+		else if (GetAsyncKeyState(VK_SHIFT) & 0x8000)
 			++g_CV_NumConsoleLines;
-		else if (GetKeyState(VK_CONTROL) & 0x8000)
+		else if (GetAsyncKeyState(VK_CONTROL) & 0x8000)
 		{
 			--g_CV_NumConsoleLines;
 		}
