@@ -100,24 +100,24 @@ int d3d_EnumerateDevices()
 
     d3d_FreeDeviceList();
     hDdraw = GetModuleHandleA("DDRAW.DLL");
-    if(!hDdraw)
-    {
-        AddDebugMessage(1, "Unable to get ddraw.dll module handle");
-    }
-    else
+    if(hDdraw)
     {
         pEnumerateEx = (OURS_DDENUMERATEEXA)GetProcAddress(hDdraw, "DirectDrawEnumerateExA");
-        if(!pEnumerateEx)
-        {
-            AddDebugMessage(1, "Unable to get DirectDrawEnumerateExA proc address, using DirectDrawEnumerate");
-        }
-        else
+        if(pEnumerateEx)
         {
             result = pEnumerateEx(ours_DDDeviceCallbackExA, 0, 7);
             if(result == DD_OK)
                 return 1;
             AddDebugMessage(1, "DirectDrawEnumerateExA failed, using DirectDrawEnumerate");
         }
+        else
+        {
+            AddDebugMessage(1, "Unable to get DirectDrawEnumerateExA proc address, using DirectDrawEnumerate");
+        }
+    }
+    else
+    {
+        AddDebugMessage(1, "Unable to get ddraw.dll module handle");
     }
 
     d3d_FreeDeviceList();

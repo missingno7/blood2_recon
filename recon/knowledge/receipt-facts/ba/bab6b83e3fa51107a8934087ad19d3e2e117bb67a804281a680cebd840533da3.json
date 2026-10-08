@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native d3d_EnumerateDevices falls through into each failure message after its test (jne skips it); with ICL -O1 that layout comes from positive if(hDdraw)/if(pEnumerateEx) conditions with the messages in the else branches, making the function strict."}
