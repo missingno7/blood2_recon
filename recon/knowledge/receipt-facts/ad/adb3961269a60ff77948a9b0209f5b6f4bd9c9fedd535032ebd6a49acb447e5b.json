@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native d3d_FreeLightmapPages reads pContext->m_pMainWorld separately for the main BSP and for the world-model list (no cached local); writing the clears through pContext makes it strict."}

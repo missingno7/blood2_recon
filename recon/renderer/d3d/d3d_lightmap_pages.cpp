@@ -493,7 +493,10 @@ static void d3d_FreeLightmapPageObjects(RenderContext *pContext)
 void d3d_FreeLightmapPages(RenderContext *pContext)
 {
     d3d_FreeLightmapPageObjects(pContext);
-    d3d_ClearWorldLightmapPointers((PageInMainWorldView *)pContext->m_pMainWorld);
+    d3d_ClearBspLightmapPointers(((PageInMainWorldView *)pContext->m_pMainWorld)->m_pWorldBsp);
+    LightmapWorldModelLink *pSentinel = &((PageInMainWorldView *)pContext->m_pMainWorld)->m_WorldModels;
+    for (LightmapWorldModelLink *pLink = pSentinel->m_pNext; pLink != pSentinel; pLink = pLink->m_pNext)
+        d3d_ClearBspLightmapPointers(pLink->m_pData->m_pOriginalBsp);
 }
 
 // Target d3d.ren 2.1 0x36be0. The global context is set by d3d_PageInLightmaps before
