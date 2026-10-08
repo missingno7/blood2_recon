@@ -1218,6 +1218,7 @@ ftclient.obj	?ftc_GetUserData1@@YAPAXPAUFTClient_t@@@Z	0x23340	16	EXACT_MATCH	re
 ftclient.obj	?ftc_Init@@YAPAUFTClient_t@@PAUFTCInitStruct_t@@@Z	0x232c0	64	EXACT_MATCH	recon/engine/DE/Shared/ftclient.cpp
 ftclient.obj	?ftc_SetUserData1@@YAXPAUFTClient_t@@PAX@Z	0x23350	16	EXACT_MATCH	recon/engine/DE/Shared/ftclient.cpp
 ftclient.obj	?ftc_Term@@YAXPAUFTClient_t@@@Z	0x23300	64	EXACT_MATCH	recon/engine/DE/Shared/ftclient.cpp
+ftserv.obj	?WriteType@CPacket@@QAEXG@Z	0x235e0	336	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_ClearFiles@@YAXPAUFTServ_t@@@Z	0x23b40	64	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_FindFileByID@@YAPAUFTFile_t@@PAUFTServ_t@@G@Z	0x23d60	48	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_FindFileToSend@@YAPAUFTFile_t@@PAUFTServ_t@@@Z	0x23e50	48	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
@@ -1226,9 +1227,11 @@ ftserv.obj	?fts_GetNumNeededFiles@@YAKPAUFTServ_t@@@Z	0x23840	16	EXACT_MATCH	rec
 ftserv.obj	?fts_GetNumTotalFiles@@YAKPAUFTServ_t@@@Z	0x23850	16	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_GetUserData1@@YAPAXPAUFTServ_t@@@Z	0x23820	16	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_Init@@YAPAUFTServ_t@@PAUFTInitStruct_t@@K@Z	0x23730	176	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
+ftserv.obj	?fts_MaybeSendDataBlock@@YAXPAUFTServ_t@@@Z	0x23e80	240	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_ProcessPacket@@YAHPAUFTServ_t@@PAVCPacket@@@Z	0x23c50	272	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_RemoveFile@@YAXPAUFTServ_t@@PAUFTFile_t@@@Z	0x23b80	64	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_SetUserData1@@YAXPAUFTServ_t@@PAX@Z	0x23830	16	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
+ftserv.obj	?fts_StopTransfer@@YAXPAUFTServ_t@@@Z	0x23bc0	144	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_Term@@YAXPAUFTServ_t@@@Z	0x237e0	64	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_Update@@YAXPAUFTServ_t@@M@Z	0x23d90	192	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 game_serialize.obj	?Init@?$CMoArray@EVDefaultCache@@@@QAEHKG@Z	0x27190	144	EXACT_MATCH	recon/engine/units/engine_avp2/game_serialize.cpp

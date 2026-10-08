@@ -6387,7 +6387,17 @@
      "?fts_Update@@YAXPAUFTServ_t@@M@Z": "0x23d90"
     }
    },
-   "notes": " Wave2 Client FlushAddedFiles strict at 0x23a30/272 B; Server Flush remains unproven. Original Init retained; unsupported duplicate-store experiment excluded. MaybeSendDataBlock near-match remains private, unproven both images."
+   "not_linked": {
+    "Server.dll": [
+     "?fts_SetServerFlags@@YAXPAUFTServ_t@@K@Z",
+     "?fts_GetServerFlags@@YAKPAUFTServ_t@@@Z"
+    ],
+    "Client.exe": [
+     "?fts_SetServerFlags@@YAXPAUFTServ_t@@K@Z",
+     "?fts_GetServerFlags@@YAKPAUFTServ_t@@@Z"
+    ]
+   },
+   "notes": " Wave2 Client FlushAddedFiles strict at 0x23a30/272 B; Server Flush remains unproven. Original Init retained; unsupported duplicate-store experiment excluded. MaybeSendDataBlock near-match remains private, unproven both images. opus-structural-1 (2026-10-08): rewritten in the original Jupiter ftserv.cpp layout/names with the Shogo Linux LT1 function set; fts_SetServerFlags/fts_GetServerFlags (Shogo Linux, Jupiter) have no body in either image (not linked). Exact: Server all fts_ functions incl. ProcessPacket, AddFile, FlushAddedFiles, StopTransfer, MaybeSendDataBlock, out-of-line WriteFileDesc 0xb105 and NumBytesToWrite 0xb204; Client all but fts_AddFile (native keeps WriteType<WORD> out of line inside it: /O2 inline-budget difference, open)."
   },
   {
    "source": "recon/engine/units/engine_avp2/effects.cpp",
