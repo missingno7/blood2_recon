@@ -82,11 +82,16 @@ static float ours_auxScratch[6];
 
 // BINARY_DECOMPILED, RVA 0x3e1d0. The order of the matrix stores follows the
 // row-major DMatrix layout used by the surrounding renderer.
+// B2 d3d.ren 0x3e1d0: the released quat_ConvertToMatrix body (strict copy at 0xac10, transform.cpp)
+// with the rotation stores transposed (identical instruction stream; they go to m[j][i]); the zero chain is
+// the released one.
 void ours_D3DQuatToMatrix(const float *q, OursMatrix4 *matrix)
 {
+    float (*mat)[4] = matrix->m;
     float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
 
-    s = 2.0f / ((q[0] * q[0]) + (q[1] * q[1]) + (q[2] * q[2]) + (q[3] * q[3]));
+    s = 2.0f / ((q[0] * q[0]) + (q[1] * q[1]) +
+        (q[2] * q[2]) + (q[3] * q[3]));
 
     xs = q[0] * s;
     ys = q[1] * s;
@@ -101,22 +106,18 @@ void ours_D3DQuatToMatrix(const float *q, OursMatrix4 *matrix)
     yz = q[1] * zs;
     zz = q[2] * zs;
 
-    matrix->m[0][0] = 1.0f - (yy + zz);
-    matrix->m[0][1] = xy - wz;
-    matrix->m[0][2] = xz + wy;
-    matrix->m[0][3] = 0.0f;
-    matrix->m[1][0] = xy + wz;
-    matrix->m[1][1] = 1.0f - (xx + zz);
-    matrix->m[1][2] = yz - wx;
-    matrix->m[1][3] = 0.0f;
-    matrix->m[2][0] = xz - wy;
-    matrix->m[2][1] = yz + wx;
-    matrix->m[2][2] = 1.0f - (xx + yy);
-    matrix->m[2][3] = 0.0f;
-    matrix->m[3][0] = 0.0f;
-    matrix->m[3][1] = 0.0f;
-    matrix->m[3][2] = 0.0f;
-    matrix->m[3][3] = 1.0f;
+    mat[0][0] = 1.0f - (yy + zz);
+    mat[1][0] = xy - wz;
+    mat[2][0] = xz + wy;
+
+    mat[0][1] = xy + wz;
+    mat[1][1] = 1.0f - (xx + zz);
+    mat[2][1] = yz - wx;
+    mat[0][2] = xz - wy;
+    mat[1][2] = yz + wx;
+    mat[2][2] = 1.0f - (xx + yy);
+    mat[0][3] = mat[1][3] = mat[2][3] = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
+    mat[3][3] = 1.0f;
 }
 
 // The target calls the existing MatMul helper (B2 +fb60, SDK +fae0).

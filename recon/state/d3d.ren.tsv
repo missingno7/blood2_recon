@@ -105,6 +105,8 @@ d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	recon/ren
 d3d_model_core.obj	?ours_ModelShadowFinalize_11210@@YAXXZ	0x11210	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_frame_lighting.obj	re:^___sti__d3d_model_frame_lighting_cpp_.*$	0x12bf0	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_frame_lighting.cpp
 d3d_model_module_lifecycle.obj	?ours_ReleaseModelModuleInterface@@YAXXZ	0x8e90	48	EXACT_MATCH	recon/renderer/d3d/d3d_model_module_lifecycle.cpp
+d3d_model_pose.obj	?ours_D3DQuatToMatrix@@YAXPBMPAUDMatrix@@@Z	0x3e1d0	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
+d3d_model_pose.obj	?ours_Multiply4x4@@YAXPAUDMatrix@@PBU1@1@Z	0xfb60	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_shadow_helpers.obj	?ours_ModelShadowBuildPlane_12740@@YAXPAX000@Z	0x12740	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp
 d3d_objectqueues.obj	?d3d_LineSystemPreFrame@@YAXXZ	0x247b0	16	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
 d3d_objectqueues.obj	?d3d_PolyGridPreFrame@@YAXXZ	0x2a240	48	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp

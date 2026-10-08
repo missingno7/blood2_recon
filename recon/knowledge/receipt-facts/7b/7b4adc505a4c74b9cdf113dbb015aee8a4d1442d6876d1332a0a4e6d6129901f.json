@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native 0x3e1d0 is the strict released quat_ConvertToMatrix (0xac10) instruction stream with transposed store offsets; the released body with transposed indices and the chained zero store makes ours_D3DQuatToMatrix strict and fixes a transposed rotation in the canonical model pose."}

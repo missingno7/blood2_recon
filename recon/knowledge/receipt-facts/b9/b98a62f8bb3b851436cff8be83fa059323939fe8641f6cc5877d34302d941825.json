@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":["d3d_model_pose.obj!?ours_D3DQuatToMatrix@@YAXPBMPAUDMatrix@@@Z"],"newly_strict":[],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":{"__warm_fact__":"3a5f437efe7ae7533054de1788410b740cd569fb5bd59938ccf5e82a1314dc98"},"unchanged_strict":[]}}

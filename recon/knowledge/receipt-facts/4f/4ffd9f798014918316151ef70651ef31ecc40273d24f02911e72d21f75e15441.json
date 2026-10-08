@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native places the inlined sphere-reject tail (two fstp) before the epilogue and keeps the object in ebx; an early-return statement shape for the clip test (A), plus an early-return gate (B), changes ICL block placement/register choice toward native."}

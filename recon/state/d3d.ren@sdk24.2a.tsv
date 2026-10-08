@@ -94,6 +94,8 @@ d3d_lightmap_pages.obj	?d3d_LightmapPortalVisible@@YAHPAX@Z	0x364f0	16	EXACT_MAT
 d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_frame_lighting.obj	re:^___sti__d3d_model_frame_lighting_cpp_.*$	0x140b0	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_frame_lighting.cpp
 d3d_model_module_lifecycle.obj	?ours_ReleaseModelModuleInterface@@YAXXZ	0xade0	48	EXACT_MATCH	recon/renderer/d3d/d3d_model_module_lifecycle.cpp
+d3d_model_pose.obj	?ours_D3DQuatToMatrix@@YAXPBMPAUDMatrix@@@Z	0x33cd0	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
+d3d_model_pose.obj	?ours_Multiply4x4@@YAXPAUDMatrix@@PBU1@1@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_objectqueues.obj	?d3d_LineSystemPreFrame@@YAXXZ	0x225e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
 d3d_objectqueues.obj	?d3d_PolyGridPreFrame@@YAXXZ	0x28210	48	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
 d3d_objectqueues.obj	?d3d_ProcessLineSystem@@YAXPAULTObject@@@Z	0x225f0	112	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
