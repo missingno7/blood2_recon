@@ -33,6 +33,19 @@
      "date": "2026-10-07",
      "worker": "engine-newtu",
      "note": "pg_Init declaration corrected DBOOL->BOOL to agree with new strict full-EAX body; existing caller bytes/status/RVA/size preserved."
+    },
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "origin": "Native BloodII LT1 ordinary source with AVP2 render.cpp ancestry and ShogoMac names/owner support",
+     "evidence": "Native19missing Render bodies4318B plus ClientDE consolevar19B. Texture48-header/link28/size34/palette38/shared40 and Render110 layout measured. Source branch timing and attachment quaternion spelling remain hypotheses; no stronger behavior proof than ordinary reconstruction. Real r_ProcessAttachment pointer-return declaration unified in owning CI caller."
+    },
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "origin": "Native ordinary LT1 C_Util recovery guided by AVP2 cutil/cobject ancestry; shared ABI method declaration and callers corrected by native register/epilogue evidence",
+     "evidence": "25missing bodies3053nativeB; full2.1 transcripts and layouts. Existing speculativeDRESULT/DBOOL8 signatures conflict with undefined native result and fullEAX argumenttest; usevoid/BOOL32 throughout actualcallers. FrameRate genuine methoddecl needed for methoddefinition. Nativeobjecttype dispatch, current-shell MainWorld/BSP, singlemodelskin, env/masterpalette+sixsky andrendererpan tags; no laterworldtree/textureusers/multitracker/skincount behavior.",
+     "publication_status": "Rejected private C_Util patch; no C_Util bodies or proposed caller signature changes published. Existing canonical caller signatures retained. Native ownership/ABI findings are evidence for future review, not accepted reconstruction."
     }
    ]
   },
@@ -2242,6 +2255,13 @@
      "base_repo": "assets/external/gh_avp2_recon",
      "base_path": "src/client/cutil.cpp",
      "note": "ForwardMessagesToScript realbodyhole; keyboarddown/repeat/up andclear callbackloops. ExistingClientShellDE/GenuineDSI interfaces/conditionalmethod declarations reused; no sharedheader edit."
+    },
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "origin": "Native ordinary LT1 C_Util recovery guided by AVP2 cutil/cobject ancestry; shared ABI method declaration and callers corrected by native register/epilogue evidence",
+     "evidence": "25missing bodies3053nativeB; full2.1 transcripts and layouts. Existing speculativeDRESULT/DBOOL8 signatures conflict with undefined native result and fullEAX argumenttest; usevoid/BOOL32 throughout actualcallers. FrameRate genuine methoddecl needed for methoddefinition. Nativeobjecttype dispatch, current-shell MainWorld/BSP, singlemodelskin, env/masterpalette+sixsky andrendererpan tags; no laterworldtree/textureusers/multitracker/skincount behavior.",
+     "publication_status": "Rejected private C_Util patch; no C_Util bodies or proposed caller signature changes published. Existing canonical caller signatures retained. Native ownership/ABI findings are evidence for future review, not accepted reconstruction."
     }
    ]
   },
@@ -2276,6 +2296,13 @@
      "date": "2026-10-08",
      "worker": "region-lead-5",
      "note": "Console con_InitBare/con_Init declarationscorrectedfromvoidtoBOOL because nativeSource explicitlyreturns1/0. Callersignore result; onlygenuineAPI seam editinConsole dependencycluster, allparentmethods protected."
+    },
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "origin": "Native ordinary LT1 C_Util recovery guided by AVP2 cutil/cobject ancestry; shared ABI method declaration and callers corrected by native register/epilogue evidence",
+     "evidence": "25missing bodies3053nativeB; full2.1 transcripts and layouts. Existing speculativeDRESULT/DBOOL8 signatures conflict with undefined native result and fullEAX argumenttest; usevoid/BOOL32 throughout actualcallers. FrameRate genuine methoddecl needed for methoddefinition. Nativeobjecttype dispatch, current-shell MainWorld/BSP, singlemodelskin, env/masterpalette+sixsky andrendererpan tags; no laterworldtree/textureusers/multitracker/skincount behavior.",
+     "publication_status": "Rejected private C_Util patch; no C_Util bodies or proposed caller signature changes published. Existing canonical caller signatures retained. Native ownership/ABI findings are evidence for future review, not accepted reconstruction."
     }
    ]
   },
@@ -2478,6 +2505,13 @@
      "date": "2026-10-07",
      "worker": "engine-newtu",
      "note": "DemoMgr GatherInput and UpdateFrameTime use unsigned-long full-word returns consistent with strict bodies; native typedef spelling unknown, existing callers ignore result. All eight images protected."
+    },
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "origin": "Native ordinary LT1 C_Util recovery guided by AVP2 cutil/cobject ancestry; shared ABI method declaration and callers corrected by native register/epilogue evidence",
+     "evidence": "25missing bodies3053nativeB; full2.1 transcripts and layouts. Existing speculativeDRESULT/DBOOL8 signatures conflict with undefined native result and fullEAX argumenttest; usevoid/BOOL32 throughout actualcallers. FrameRate genuine methoddecl needed for methoddefinition. Nativeobjecttype dispatch, current-shell MainWorld/BSP, singlemodelskin, env/masterpalette+sixsky andrendererpan tags; no laterworldtree/textureusers/multitracker/skincount behavior.",
+     "publication_status": "Rejected private C_Util patch; no C_Util bodies or proposed caller signature changes published. Existing canonical caller signatures retained. Native ownership/ABI findings are evidence for future review, not accepted reconstruction."
     }
    ]
   },
@@ -3113,6 +3147,14 @@
       "Server.dll",
       "Client.exe"
      ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "origin": "Native ordinary reconstruction; AVP2/Jupiter object-manager ancestry and ShogoMac/Linux symbol-family support",
+     "evidence": "Both-image callback table10x16 provides init/term/center/radius roles and exact peers. Complete factory/defaults, destruction/freeing, attachment, hidden-node sentinel and visit-code wrap lifecycle. Source-owner medium due mixed PEF TU attribution. Parent ABI audit corrected factory all-stack signature, float stores/vector assignments/true Model_t mangling; helper/default table names explicitly OURS when exact original not established. Complete existing three bodies preserved; no strict claims until gate."
     }
    ]
   },
@@ -5309,6 +5351,12 @@
      "date": "2026-10-07",
      "worker": "engine-newtu-3",
      "note": "Token-character helper strict Server42 B, name OURS/low confidence. Ordinary parser mapped truthfully in both modules remains UNPROVEN (first Server31/Client35); Process remains absent."
+    },
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "origin": "Binary-guided ordinary source; no source seed text used.",
+     "evidence": "Shared native VM/compiler/dispatch, Shogo Linux/Mac LASM symbols; source archives audited noLASM engine source. Whole TU includes native17missing routines each image, original count60/64 and native guard/list quirks preserved. Native static evidence receipt in experiments/region-lead-6."
     }
    ]
   },
@@ -20916,6 +20964,19 @@
      "date": "2026-10-07",
      "worker": "engine-newtu-3",
      "note": "LT1 r_InitRenderStruct strict Client160 B. Own body guided by measured SDK callback ABI and native clear spans; native callback declarations reuse canonical bindings. Full attachment callback remains absent; AVP2 version differs substantially."
+    },
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "origin": "Native BloodII LT1 ordinary source with AVP2 render.cpp ancestry and ShogoMac names/owner support",
+     "evidence": "Native19missing Render bodies4318B plus ClientDE consolevar19B. Texture48-header/link28/size34/palette38/shared40 and Render110 layout measured. Source branch timing and attachment quaternion spelling remain hypotheses; no stronger behavior proof than ordinary reconstruction. Real r_ProcessAttachment pointer-return declaration unified in owning CI caller."
+    },
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "origin": "Native ordinary LT1 C_Util recovery guided by AVP2 cutil/cobject ancestry; shared ABI method declaration and callers corrected by native register/epilogue evidence",
+     "evidence": "25missing bodies3053nativeB; full2.1 transcripts and layouts. Existing speculativeDRESULT/DBOOL8 signatures conflict with undefined native result and fullEAX argumenttest; usevoid/BOOL32 throughout actualcallers. FrameRate genuine methoddecl needed for methoddefinition. Nativeobjecttype dispatch, current-shell MainWorld/BSP, singlemodelskin, env/masterpalette+sixsky andrendererpan tags; no laterworldtree/textureusers/multitracker/skincount behavior.",
+     "publication_status": "Rejected private C_Util patch; no C_Util bodies or proposed caller signature changes published. Existing canonical caller signatures retained. Native ownership/ABI findings are evidence for future review, not accepted reconstruction."
     }
    ]
   },
@@ -20974,7 +21035,19 @@
      ]
     }
    ],
-   "notes": "InitPan source body strict, ordinary external partial-TU entry; original linkage/TU unknown. No invented caller. se_CreateData is declaration-only; candidate-only factory/rotation bodies remain excluded. Prefix of SEData is opaque, speed offsets +0x30/+0x34 proven."
+   "notes": "InitPan source body strict, ordinary external partial-TU entry; original linkage/TU unknown. No invented caller. se_CreateData is declaration-only; candidate-only factory/rotation bodies remain excluded. Prefix of SEData is opaque, speed offsets +0x30/+0x34 proven.",
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "origin": "AVP2 effects.cpp se_CreateData seed back-evolved and checked against native Client2.1",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "src/client/effects.cpp",
+     "base_sha256": "a658d01c5ac8d4738e57cc2a1a2b16a01ce15d40feff6418ccb0a9747500163f",
+     "evidence": "Native346 body22af0, exactdecoratedABI, dalloc_z unsignedlong allocator40, DBOOL surfaceBounds andCRTtoupper. FullSEData vectors0/c/18/24, speed30 offset38 size40. Preserve native missingallocationguard and argc>0-only bound check beforecharacters1/2. Sourcefamily high, exactoriginalTU/linkage uncertain retained."
+    }
+   ]
   },
   "recon/engine/units/demomgr/DemoMgr.cpp": {
    "origin": "AVP2-Reconstructed; LT1 source-guided adaptation",
@@ -23192,6 +23265,93 @@
     "source_sha256": "dbb998a7e4042c1de79cd65eb059cd52b590503cb905026f5db83ba9d52eccff",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
    }
+  },
+  "recon/engine/DE/Shared/ftclient.cpp": {
+   "origin": "AVP2-Reconstructed seeded ordinary source back-evolved against Blood II 2.1 Client.exe",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/shared/ftclient.cpp",
+   "base_sha256": "853a4c5a09838b31ffed140cdfbd78f05f9ddcaaf6bea25a3af5c9445f3aaad0",
+   "extra_bases": {
+    "include/ftclient.h": "be62078ab0e6bb18fcae650334f364aa15108ab4a2e81fa5acda1e0825605eae"
+   },
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "evidence": "Native six extents232c0..234c6; AVP2 units.csv independent adjacent-unit span; existing FileMgr callbacks/init1c and FTServ clienthack call. No modernpacket_Read wrapper; typedFTClient_t API is established by existing callers. Three header-template copies593B excluded fromnewsource count."
+    }
+   ]
+  },
+  "recon/engine/units/engine_avp2/particlesystem.cpp": {
+   "origin": "AVP2-Reconstructed algorithm seed; native Blood II LT1 layout/back-evolution",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/client/particlesystem.cpp",
+   "base_sha256": "f46bc318bd9eecf3f997311a5ee09c63c1e4dfb2e4766cc21cffdb4d21f63a74",
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "evidence": "Sevenmissing Client bodies43180..43b7b; nativeDTX/SPRstrings+existingClientDE declarations/callers; AVP2/Jupiter orderedpsfamily; existingClientDE partiallayout consumedviews expandedTU-privateusingnativeoffsets158/15c/164/168/17c/188/18c/198/19c/1a0/1a4/1b0/1bc/1c0/1c4. No sharedheader edits. LT1 DEParticlebase1c+pos1c/life28/prev2c; lateralpha/total/size absent. Native sixrandinterpolation/lifetime/gravity/death/bounce/intrusivebank/list andboxcenter/radius paths preserved."
+    }
+   ]
+  },
+  "recon/engine/units/engine_avp2/consolecommands.cpp": {
+   "origin": "AVP2-Reconstructed consolecommand algorithm seed, nativeBloodII LT1 back-evolution",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/client/consolecommands.cpp",
+   "base_sha256": "acdebfdf7293f676c3f5ddf3b152db35c5b51ab69aa01eddf1a902493296dbb9",
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "evidence": "Native command/save/allocator tables plusShogoMac/Linux/callgraph/strings andAVP2/Jupiter algorithm ancestry. Privateviews preserveexistingABIheaders; nativecallbacksizes, worldprobes/modes, rangeguards inclargv5quirk, consoleallocator dfreehook, SoftSky/MasterPalette/EnvMap and2saves. Originalfilename/path uncertain; function names notdirectlysiblingproved descriptiveOURS."
+    }
+   ]
+  },
+  "recon/engine/units/engine_avp2/linesystem.cpp": {
+   "origin": "AVP2 reconstructed client linesystem.cpp helper/algorithm seed; native BloodII LT1 back-evolution",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/client/linesystem.cpp",
+   "base_sha256": "9f5af22832ff2298c93013cd8adb9a1a874798fe2a8934ed2d10175c2500e592",
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "evidence": "Native six bodies33210..33919 and released five ClientDE callback API identities. Original exact source root uncertain, ShogoMac names corroborate family while TU attribution low/conflicting. LSLine44 points2x1c/system38/prev3c/next40; systembank128/changed12c/head130/bounds174,180/center18c/radius198 size19c. Native removal does not markchanged; allocate path has no nullguard; radiushalfMag+1. Descendant helpers retained with ordinary distinct native CalcExtents helper."
+    }
+   ]
+  },
+  "recon/engine/units/managers/cutil_clientmgr_lt1.h": {
+   "origin": "Ordinary TU-local native C_Util API view seeded from canonical recovered LT1 clientmgr layout; genuine UpdateFrameRate declaration added",
+   "base_repo": "blood2_recon private working repository",
+   "base_commit": "d09a2f233f14042e0f39fa6f92df8d1d67824ebe",
+   "base_path": "recon/engine/include/managers/clientmgr_lt1.h",
+   "base_sha256": "b5a714c90a61934967ab472e89c18a2e0b707b53bb5a41332ffc60dad536786b",
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "evidence": "Native1f60 method body/ShogoMac symbol requires member declaration. Existing search refuses global-header edits beforecompile; no gate extension or verifier change requested. Local source view has identical member/data layout and genuine recovered method, rather than changing shared ABI consumers. New header is ordinarysource and seeded base preserved."
+    }
+   ]
+  },
+  "recon/engine/DE/Common/World/intersect_line.cpp": {
+   "origin": "Native BloodII LT1 BSP line walkers, back-evolved from AVP2 reconstructed intersect_line.cpp; original exact TU attribution uncertain",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/world/intersect_line.cpp",
+   "base_sha256": "de7e686894a4a6b890b9feae2904207b83b3592ea50dd56aefd02a5a5a95b812",
+   "reconstruction_notes": [
+    {
+     "worker": "region-lead-6",
+     "date": "2026-10-08",
+     "evidence": "Both-image static native transcripts/slice fingerprints and exact Node/Surface/WorldPoly/vertex layouts. Native separate traversal algorithms, 400-entry iterative stack, solid polygon edges with no later sphere/filter/clipping behavior. Parent fixed seed-field alias m_Vec to native m_pPoint and variable-tail vertex location44 to m_Vertices; sizeof(WorldPoly) is not vertex origin."
+    }
+   ]
   }
  },
  "process_evidence": {

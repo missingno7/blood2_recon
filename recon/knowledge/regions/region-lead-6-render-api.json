@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-6-render-api",
+ "sources": [
+  "recon/engine/DE/win/render.cpp",
+  "recon/engine/units/clientde_impl/clientde_impl.cpp"
+ ],
+ "members": [],
+ "class": "Native renderer-host source and ClientDE callback ABI closure",
+ "new_evidence": "Native renderer13callback table, ShogoMac Render.cpp owner, AVP2 DLL/cache ancestry. Correct native pointerreturn attachmentAPI propagated to CI owning caller; callback19B body resides CI rather than incorrectly merged into Render. Native palette foreach adapter verified read-only.",
+ "next_discriminator": "Whole region firstcompile and gate protect two original Render stricts and all ClientDE stricts; complete missing source kept WUP without tail search."
+}

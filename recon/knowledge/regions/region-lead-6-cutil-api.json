@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-6-cutil-api",
+ "sources": [
+  "recon/engine/units/managers/C_Util.cpp",
+  "recon/engine/units/managers/ClientMgr.cpp",
+  "recon/engine/units/clientde_impl/clientde_impl.cpp",
+  "recon/engine/DE/win/render.cpp"
+ ],
+ "members": [],
+ "class": "Native C_Util and genuine movement caller ABI closure",
+ "new_evidence": "ShogoMac C_Util source-owner name, native1970..2973 linked update/texture/movement families, AVP2 cutil/cobject ancestry. NativeMove/Rotate epilogues andfullargumenttest provevoid/BOOL rather than old speculative declarations; new real CClientMgr FrameRate declaration. TUprivate layouts protect unrelatedsharedtypes. First search refused sharedheader beforecompilation under existing rule. NativeCUtil member/API now provided by ordinaryTU-private cutil_clientmgr_lt1.h seeded from unchanged sharedlayout; no toolchange.",
+ "next_discriminator": "Whole cluster search including genuineheader/caller edits protects everypriorstrict function and allpeerimages; fullnative source without lastbytegrind."
+}

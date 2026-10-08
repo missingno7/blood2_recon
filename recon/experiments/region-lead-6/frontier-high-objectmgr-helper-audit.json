@@ -1,0 +1,110 @@
+{
+  "task": "ObjectMgr named helper bodies",
+  "scope": "private scratch; static PE disassembly only; no compile or binary execution",
+  "source_owner_hypothesis": {
+    "path": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+    "confidence": "medium",
+    "evidence": "Shogo PEF and Linux symbol names/source group; native client/server functions are in the ObjectMgr link-order region."
+  },
+  "candidate": "objectmgr-helper-candidates.cpp",
+  "transcript": "objectmgr-helper-disassembly.native.txt",
+  "functions": [
+    {
+      "name": "om_GetNumHiddenNodes",
+      "signature": "DDWORD (ModelInstance*)",
+      "client": {
+        "image": "Client.exe",
+        "rva": "0x42400",
+        "size": 36
+      },
+      "server": {
+        "image": "Server.dll",
+        "rva": "0x1ad8e",
+        "size": 30
+      },
+      "confidence": "high",
+      "native_semantics": {
+        "flow": "Return zero for null hidden-node list; otherwise scan byte list through 0xff terminator and return byte count.",
+        "name_evidence": "Exact name in recon/engine/DE/Shared/impl_common.cpp:241, recon/engine/DE/MiniServ/S_Net.cpp:68, Shogo PEF and Linux symbols. `om_GetNumModelHiddenNodes` is not supported."
+      }
+    },
+    {
+      "name": "om_IsModelNodeHidden",
+      "signature": "BOOL (ModelInstance*, DDWORD, DDWORD*)",
+      "client": {
+        "image": "Client.exe",
+        "rva": "0x42430",
+        "size": 62
+      },
+      "server": {
+        "image": "Server.dll",
+        "rva": "0x1adac",
+        "size": 47
+      },
+      "confidence": "high",
+      "native_semantics": {
+        "flow": "Scan ModelInstance+0x17c until 0xff; compare each byte to low byte of iNode; on match write index and return 1; absent/null returns 0 without writing pIndex.",
+        "name_evidence": "Exact declaration in recon/engine/DE/Shared/impl_common.cpp:240; Shogo PEF and Linux names agree."
+      }
+    },
+    {
+      "name": "om_RemoveAttachment",
+      "signature": "DRESULT (ObjectMgr*, DObject*, Attachment*)",
+      "client": {
+        "image": "Client.exe",
+        "rva": "0x42530",
+        "size": 108
+      },
+      "server": {
+        "image": "Server.dll",
+        "rva": "0x1ae6e",
+        "size": 101
+      },
+      "confidence": "high",
+      "native_semantics": {
+        "flow": "Walk DObject+0x34 attachment chain through Attachment+0x24 next pointers; on found unlink by pointer-to-pointer, push node onto ObjectMgr attachment-bank freelist at +0x5c, return DE_OK; not found reports DE_ERROR and leaves node untouched.",
+        "name_evidence": "Exact declaration in recon/engine/DE/MiniServ/serverde_impl.cpp:288, Shogo PEF/Linux names."
+      }
+    },
+    {
+      "name": "om_IncFrameCode",
+      "signature": "D_WORD (ObjectMgr*)",
+      "client": {
+        "image": "Client.exe",
+        "rva": "0x425a0",
+        "size": 99
+      },
+      "server": {
+        "image": "Server.dll",
+        "rva": "0x1aed3",
+        "size": 90
+      },
+      "confidence": "high",
+      "native_semantics": {
+        "flow": "Increment global 16-bit frame code; if it wraps to zero set to 1 and walk every registered ObjectMgr and all 10 object lists clearing each DObject+0x6c; return frame code.",
+        "name_evidence": "Exact declaration/call in recon/engine/units/managers/ClientMgr.cpp:311 and 1535; Server peer declaration/call in recon/engine/DE/MiniServ/ServerMgr.cpp:2153 and 2246; Shogo PEF/Linux symbols."
+      }
+    }
+  ],
+  "field_facts": {
+    "ModelInstance.m_HiddenNodes": "+0x17c, NUL sentinel 0xff",
+    "DObject.m_Attachments": "+0x34",
+    "Attachment.m_pNext": "+0x24",
+    "ObjectMgr.m_AttachmentBank": "+0x44; StructBank free-list head +0x18 => manager +0x5c",
+    "DObject.m_WTFrameCode": "+0x6c",
+    "g_ObjectMgrs": {
+      "Client sentinel VA": "0x4890e0",
+      "Server sentinel VA": "0x100490a0"
+    },
+    "frame_word_global": {
+      "Client VA": "0x4890d8",
+      "Server VA": "0x10049098",
+      "source_name": "unresolved; candidate alias g_omFrameCode is OURS"
+    }
+  },
+  "verification": {
+    "json": "machine-readable evidence only",
+    "compile": "not run",
+    "execution": "not run"
+  }
+}

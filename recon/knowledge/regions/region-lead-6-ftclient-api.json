@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-6-ftclient-api",
+ "sources": [
+  "recon/engine/DE/Shared/ftclient.cpp",
+  "recon/engine/units/client_filemgr/client_filemgr.cpp"
+ ],
+ "members": [],
+ "class": "Native FTClient source/API closure",
+ "new_evidence": "NativeFTClient object0x28/init0x1c; existingFileMgr has typedFTClient_t callers with one oldvoid termination boundary declaration; reconcile to actualtyped API for complete ownedunit without duplicatealiases. AVP2source orderandunitspan independentownership support.",
+ "next_discriminator": "Compile completeFTClient plus genuine callerprototype seam; reject any protectedFileMgr regression."
+}

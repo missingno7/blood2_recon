@@ -13,7 +13,7 @@ static const int MAX_FILETREES_TO_SEARCH = 40;
 static const int NUM_CFM_SERVER_FILES = 100;
 static const int FILE_SERVERFILE = 2;
 extern char g_EmptyString[];
-extern void ftc_Term(void *);
+extern void ftc_Term(struct FTClient_t *);
 
 static ServerFile_t *cf_FindServerFile(ClientFileMgr_t *pMgr, unsigned short fileID)
 {
@@ -61,7 +61,7 @@ void cf_OnDisconnect(ClientFileMgr_t *pMgr)
         }
     }
 	if (pMgr->m_hFTClient) {
-		ftc_Term(pMgr->m_hFTClient);
+		ftc_Term((FTClient_t *)pMgr->m_hFTClient);
         pMgr->m_hFTClient = 0;
     }
 }

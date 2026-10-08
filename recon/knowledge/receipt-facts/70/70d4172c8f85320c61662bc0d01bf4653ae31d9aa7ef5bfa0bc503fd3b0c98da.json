@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Whole-module oracle identified byte-vs-int cf_GetFileIdentifier and int-vs-long globals as alias bijection conflicts. Canonical API definitions prove correcttypes."}

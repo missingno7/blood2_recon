@@ -502,7 +502,7 @@ int			ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint);		// Client.exe 0x2898
 BOOL		CalcMotion(MotionInfo *pInfo);								// 0x38c20 (S)
 void		RotateWorldModel(MoveState *pState, DRotation *pRot);		// 0x3d570 (S)
 DStream*	cf_OpenFile(ClientFileMgr_t *pMgr, FileRef *pRef);			// 0x48b0 (S)
-void		r_ProcessAttachment(DObject *pObj, Attachment *pAttachment);	// 0x44450 (S)
+DObject*	r_ProcessAttachment(DObject *pObj, Attachment *pAttachment);	// 0x44450 (S)
 
 #define MO_GOTHRUWORLD		(1<<4)		// (A) name
 
@@ -3726,4 +3726,10 @@ int ci_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argP
 void ci_Term()
 {
 	cis_Term();
+}
+
+// Native renderer/ClientDE console-variable callback; original ClientDE owner.
+HCONSOLEVAR ci_GetConsoleVar(char *pName)
+{
+    return (HCONSOLEVAR)cc_FindConsoleVar(&g_ClientConsoleState,pName);
 }

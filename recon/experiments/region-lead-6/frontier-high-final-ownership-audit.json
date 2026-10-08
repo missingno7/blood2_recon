@@ -1,0 +1,3730 @@
+{
+  "schema_version": 1,
+  "scope": {
+    "source": "candidates/region-lead-6/unmapped-manifest.json",
+    "mode": "private ownership/body-presence audit",
+    "no_compile_or_binary_execution": true,
+    "canonical_or_manifest_edits": false
+  },
+  "unit_remaining_byte_summaries": {
+    "NetMgr.cpp": {
+      "module": "Client.exe",
+      "functions": 23,
+      "bytes": 8268,
+      "source_present_bytes": 7848,
+      "confirmed_missing_source_bytes": 154,
+      "unresolved_identity_bytes": 266,
+      "currently_unmapped_functions": 9,
+      "currently_unmapped_bytes": 4585,
+      "currently_unmapped_source_present_bytes": 4246,
+      "currently_unmapped_confirmed_missing_bytes": 154,
+      "currently_unmapped_unresolved_bytes": 185,
+      "confirmed_missing_rvas": [
+        "0x3ee20/36 CNetMgr::GetSessionList",
+        "0x3ee50/37 CNetMgr::FreeSessionList",
+        "0x415d0/81 CNetMgr::GetDriver"
+      ],
+      "reclassified_as_source_present": [
+        "0x41750/69 GDeleteAndRemoveElementsOB: template definition exists in recon/libs/misc/common/GoodLinkList.h"
+      ],
+      "caveat": "Prior unit_summaries counters disagree with per-function rows; final counts above are recomputed from per-function rows. The 9 currently-unmapped NetMgr rows total 4585 B."
+    },
+    "ObjectMgr_callbacks": {
+      "module": "Client.exe",
+      "listed_functions": 29,
+      "listed_bytes": 1481,
+      "currently_unmapped_functions": 29,
+      "currently_unmapped_bytes": 1481,
+      "table_va": "0x4890f0",
+      "table_entries": 10,
+      "slots_per_entry": 4,
+      "unique_table_backed_functions_in_cluster": 26,
+      "table_backed_bytes": 1398,
+      "confirmed_missing_source_bytes": 1398,
+      "unresolved_adjacent_functions": 3,
+      "unresolved_adjacent_bytes": 83,
+      "unresolved_rvas": [
+        "0x417f0/45",
+        "0x41820/22",
+        "0x41840/16"
+      ],
+      "callback_source": "recon/engine/units/objectmgr/objectmgr.cpp has no recovered callback bodies; Shogo Mac PEF gives objectmgr.cpp TU for family",
+      "private_candidate_snippets": "candidates/region-lead-6/frontier-high/objectmgr-callback-snippets.cpp"
+    },
+    "ObjectMgr_factory_destroy": {
+      "module": "Client.exe",
+      "functions": 2,
+      "bytes": 787,
+      "currently_unmapped_functions": 2,
+      "currently_unmapped_bytes": 787,
+      "confirmed_missing_source_bytes": 787,
+      "functions_list": [
+        "0x420e0/583 om_CreateObject",
+        "0x42330/204 om_DestroyObject(ObjectMgr_t*, DObject*)"
+      ],
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "seed": "AVP2/Jupiter shared/src/objectmgr.cpp; major target delta"
+    },
+    "IntersectLine": {
+      "module": "Client.exe",
+      "functions": 4,
+      "bytes": 1663,
+      "currently_unmapped_functions": 4,
+      "currently_unmapped_bytes": 1663,
+      "confirmed_missing_algorithm_bytes": 1593,
+      "unresolved_or_trivial_bytes": 70,
+      "confirmed_rvas": [
+        "0x31440/797 IntersectLine",
+        "0x31760/796 IntersectLineNode"
+      ],
+      "unresolved_rvas": [
+        "0x31a80/1",
+        "0x31ab0/69"
+      ],
+      "candidate_owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+      "owner_confidence": "medium; Shogo Mac symbol TU supports, atlas lasm guess is low and likely stale",
+      "seed": "AVP2 src/world/intersect_line.cpp"
+    },
+    "VisitPVS_world": {
+      "module": "Client.exe",
+      "functions": 5,
+      "bytes": 1477,
+      "currently_unmapped_functions": 5,
+      "currently_unmapped_bytes": 1477,
+      "confirmed_missing_algorithm_bytes": 0,
+      "unresolved_identity_bytes": 1477,
+      "candidate_owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+      "owner_confidence": "low",
+      "existing_source_candidates": "recon/engine/DE/Common/World/visit_pvs.cpp contains named traversal/callback bodies, but no target row mapping is proven"
+    },
+    "palette_window": {
+      "module": "Client.exe",
+      "functions": 5,
+      "bytes": 428,
+      "currently_unmapped_functions": 5,
+      "currently_unmapped_bytes": 428,
+      "confirmed_missing_named_bytes": 187,
+      "probable_missing_named_bytes": 59,
+      "unresolved_identity_bytes": 182,
+      "confirmed_rvas": [
+        "0x42ec0/187 pal_GetPalette"
+      ],
+      "probable_rvas": [
+        "0x42f80/59 pal2_ArePalettesEqual"
+      ],
+      "unresolved_rvas": [
+        "0x42e40/42",
+        "0x42e70/67",
+        "0x42fc0/73"
+      ],
+      "owner_confidence": "low",
+      "candidate_owner": "model_load.cpp / dtxmgr.cpp / separate palette manager TU; PacketCompress.cpp attribution low and contradicted by semantics"
+    },
+    "source_present_boundary": {
+      "module": "Client.exe",
+      "functions": 1,
+      "bytes": 41,
+      "rvas": [
+        "0x43010/41 hs_RemoveElement"
+      ],
+      "source": "recon/libs/dhashtable/dhashtable.cpp:383"
+    },
+    "excluded_parent_particle_boundary": {
+      "module": "Client.exe",
+      "functions": 1,
+      "bytes": 245,
+      "rvas": [
+        "0x43180/245 ps_SetTexture"
+      ]
+    }
+  },
+  "recommended_largest_true_missing_unit": {
+    "unit": "Client ObjectMgr objectmgr.cpp cluster",
+    "confirmed_missing_source_bytes": 2185,
+    "components": [
+      "26 table-backed type callbacks: 1398 B",
+      "om_CreateObject + om_DestroyObject: 787 B"
+    ],
+    "confidence": "high ownership; callback identities use native table plus Shogo Mac/Linux symbols; factory/destroy use target names plus AVP2/Jupiter source ancestry",
+    "exclude_unresolved": "83 B adjacent non-table functions at 0x417f0/0x41820/0x41840"
+  },
+  "object_type_fn_table": {
+    "table_va": "0x4890f0",
+    "entry_size": 16,
+    "slot_order": [
+      "create/init",
+      "destroy/term",
+      "center",
+      "radius"
+    ],
+    "rows": {
+      "OT_NORMAL": {
+        "create": "0x04480",
+        "destroy": "0x418a0",
+        "center": "0x418d0",
+        "radius": "0x418e0"
+      },
+      "OT_MODEL": {
+        "create": "0x418f0",
+        "destroy": "0x41940",
+        "center": "0x418d0",
+        "radius": "0x41970"
+      },
+      "OT_WORLDMODEL": {
+        "create": "0x419d0",
+        "destroy": "0x418a0",
+        "center": "0x418d0",
+        "radius": "0x41a00"
+      },
+      "OT_SPRITE": {
+        "create": "0x41a20",
+        "destroy": "0x418a0",
+        "center": "0x418d0",
+        "radius": "0x41a60"
+      },
+      "OT_LIGHT": {
+        "create": "0x41aa0",
+        "destroy": "0x418a0",
+        "center": "0x418d0",
+        "radius": "0x41ab0"
+      },
+      "OT_CAMERA": {
+        "create": "0x41ac0",
+        "destroy": "0x418a0",
+        "center": "0x418d0",
+        "radius": "0x418e0"
+      },
+      "OT_PARTICLESYSTEM": {
+        "create": "0x41b00",
+        "destroy": "0x41bd0",
+        "center": "0x41c60",
+        "radius": "0x41c70"
+      },
+      "OT_POLYGRID": {
+        "create": "0x41c80",
+        "destroy": "0x41ce0",
+        "center": "0x418d0",
+        "radius": "0x41d30"
+      },
+      "OT_LINESYSTEM": {
+        "create": "0x41db0",
+        "destroy": "0x41e20",
+        "center": "0x41e80",
+        "radius": "0x41e90"
+      },
+      "OT_CONTAINER": {
+        "create": "0x41ea0",
+        "destroy": "0x418a0",
+        "center": "0x419e0",
+        "radius": "0x41a00"
+      }
+    },
+    "evidence": [
+      "Client 2.1 native data table static parse",
+      "om_CreateObject 0x420e0 consumes create slot",
+      "Shogo Mac PEF symbol family exact TU objectmgr.cpp"
+    ]
+  },
+  "functions": [
+    {
+      "module": "Client.exe",
+      "rva": "0x3ee20",
+      "size": 36,
+      "name": "CNetMgr::GetSessionList",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": false,
+      "body_status": "missing_named_body_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_declaration_or_use",
+          "hits": [
+            {
+              "path": "recon/engine\\include\\managers\\netmgr_lt1.h",
+              "line": 175,
+              "text": "DRESULT     GetSessionList(NetSession* &pListHead, char *pInfo);   // Client.exe 0x3ee20 (S) [clientde_impl ci_GetSessionList]",
+              "context": "                                //   member declarations cost the declaration-count windows of NetMgr.cpp, S_Net.cpp,\n                                //   s_client.cpp, serverde_impl.cpp, game_serialize.cpp and shellnet.cpp otherwise\n    CBaseDriver* GetDriver(char *pDriverName);                      // Client.exe 0x415d0 (S) [clientde_impl ci_IsLobbyLaunched]\n    DRESULT     GetSessionList(NetSession* &pListHead, char *pInfo);   // Client.exe 0x3ee20 (S) [clientde_impl ci_GetSessionList]"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [
+        "avp2:src/kernel/net/netmgr.cpp::?GetSessionList@CNetMgr@@QAEKAAPAVNetSession@@PAD@Z",
+        "avp2:src/kernel/net/netmgr.cpp::?GetSessionList@CNetMgr@@QAEKAAPAVNetSession@@PAD@Z",
+        "jupiter:kernel/net/src/netmgr.cpp::?GetSessionList@CNetMgr@@QAEIAAPAVNetSession@@PBD@Z"
+      ],
+      "seedpath_confidence": "low",
+      "route": "SEED_NEAR_UNCONFIRMED",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": true,
+      "name_confidence": "high",
+      "seed_source_evidence": {
+        "source": "shogo_mac",
+        "name": "GetSessionList__7CNetMgrFRP10NetSessionPc",
+        "demangled": "CNetMgr::GetSessionList(NetSession*&, char*)",
+        "confidence": "low",
+        "method": "callee_position",
+        "tu": "NetMgr.cpp",
+        "tu_evidence": "mac_assert_interpolated",
+        "tu_confidence": "medium",
+        "evidence": [
+          "position in the ordered callee/fnptr list of 1 matched function(s) (ci_GetSessionList__FRP10NetSessionPc) [single caller, no other shared evidence]",
+          "const '49' (df 66/46)",
+          "caller 97b8c (df 1/1)",
+          "params: ret 8 = 2 params",
+          "neighbourhood: 1 consistent / 0 inconsistent matched call edges"
+        ]
+      },
+      "unmapped_in_current_build": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3ee50",
+      "size": 37,
+      "name": "CNetMgr::FreeSessionList",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": false,
+      "body_status": "missing_named_body_in_recon_source",
+      "body_confidence": "medium",
+      "evidence": [
+        {
+          "kind": "recon_declaration_or_use",
+          "hits": [
+            {
+              "path": "recon/engine\\include\\managers\\netmgr_lt1.h",
+              "line": 176,
+              "text": "DRESULT     FreeSessionList(NetSession *pListHead);             // Client.exe 0x3ee50 (S) [clientde_impl ci_FreeSessionList]",
+              "context": "                                //   s_client.cpp, serverde_impl.cpp, game_serialize.cpp and shellnet.cpp otherwise\n    CBaseDriver* GetDriver(char *pDriverName);                      // Client.exe 0x415d0 (S) [clientde_impl ci_IsLobbyLaunched]\n    DRESULT     GetSessionList(NetSession* &pListHead, char *pInfo);   // Client.exe 0x3ee20 (S) [clientde_impl ci_GetSessionList]\n    DRESULT     FreeSessionList(NetSession *pListHead);             // Client.exe 0x3ee50 (S) [clientde_impl ci_FreeSessionList]"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [
+        "avp2:src/kernel/net/netmgr.cpp::?FreeSessionList@CNetMgr@@QAEKPAVNetSession@@@Z",
+        "avp2:src/kernel/net/netmgr.cpp::?FreeSessionList@CNetMgr@@QAEKPAVNetSession@@@Z"
+      ],
+      "seedpath_confidence": "high",
+      "route": "SEED_NEAR_UNCONFIRMED",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": true,
+      "name_confidence": "high",
+      "seed_source_evidence": {
+        "source": "shogo_mac",
+        "name": "FreeSessionList__7CNetMgrFP10NetSession",
+        "demangled": "CNetMgr::FreeSessionList(NetSession*)",
+        "confidence": "low",
+        "method": "callee_position",
+        "tu": "NetMgr.cpp",
+        "tu_evidence": "mac_assert_interpolated",
+        "tu_confidence": "medium",
+        "evidence": [
+          "position in the ordered callee/fnptr list of 1 matched function(s) (ci_FreeSessionList__FP10NetSession) [single caller, no other shared evidence]",
+          "caller 97c04 (df 1/1)",
+          "params: ret 4 = 1 params",
+          "neighbourhood: 1 consistent / 0 inconsistent matched call edges"
+        ]
+      },
+      "unmapped_in_current_build": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3ef00",
+      "size": 977,
+      "name": "CNetMgr::Update(char*, float, int)",
+      "source_owner": "recon/engine/DE/NewNet/NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine\\DE\\MiniServ\\ServerMgr.cpp",
+              "line": 879,
+              "form": "definition_or_inline_body",
+              "matched": "Update",
+              "candidate_name": "CNetMgr::Update"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [
+        "avp2:src/kernel/net/netmgr.cpp::?Update@CNetMgr@@QAEXPADMI@Z",
+        "jupiter:kernel/net/src/netmgr.cpp::?Update@CNetMgr@@QAEXPADM_N@Z"
+      ],
+      "seedpath_confidence": "high",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": "high",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "Update__7CNetMgrPcfi",
+        "demangled": "CNetMgr::Update(char*, float, int)",
+        "confidence": "high",
+        "method": "score",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "score 21.3 (runner-up 0.8)",
+          "string 'conn %d info - ping: %.2f' (unique)",
+          "string 'conn %d recv - wait: %.1f, q size: %d, pps: %.1f, bps: %.1f' (unique)",
+          "string 'conn %d send - wait: %.1f, q size: %d, pps: %.1f, bps: %.1f' (unique)",
+          "string 'connection dead (timed out).' (unique)",
+          "string 'sending ack on packet %d.' (unique)",
+          "float '0.3' (df 2/2)",
+          "params: ret 12 = 3 params",
+          "neighbourhood: 7 consistent / 1 inconsistent matched call edges",
+          "blind pass: same pair",
+          "second check: Server.dll 0x18941 (xmodule_structural high) carries the same sibling function",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to Update__7CNetMgrFPcfi"
+        ]
+      },
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3f2e0",
+      "size": 47,
+      "name": null,
+      "source_owner": "recon/engine/DE/NewNet/NetMgr.cpp",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "unresolved_identity_and_source_body",
+      "body_confidence": "low",
+      "evidence": [],
+      "seedpaths": [],
+      "seedpath_confidence": "low",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": null,
+      "seed_source_evidence": null,
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3f360",
+      "size": 673,
+      "name": "CNetMgr::BuildAckPacket",
+      "source_owner": "recon/engine/DE/NewNet/NetMgr.cpp",
+      "source_owner_confidence": "low",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine/DE/NewNet/NetMgr.cpp",
+              "line": 407,
+              "form": "definition",
+              "matched": "BuildAckPacket",
+              "candidate_name": "CNetMgr::BuildAckPacket"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": true,
+      "name_confidence": "medium",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "BuildAckPacket__7CNetMgrP9CBaseConnP7CPacket",
+        "demangled": "CNetMgr::BuildAckPacket(CBaseConn*, CPacket*)",
+        "confidence": "high",
+        "method": "order",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "link order: between matched pairs Update__7CNetMgrPcfi/0x3ef00 and AddDriver__7CNetMgrPc/0x3f610 (1 sibling vs 6 Blood II unmatched; alignment gain 2.0)",
+          "float '3' (df 2/2)",
+          "extcall 'rand' (df 6/7)",
+          "const '41' (df 2/123)",
+          "caller 5907c (df 27/10)",
+          "caller 5a400 (df 29/12)",
+          "params: ret 8 = 2 params",
+          "neighbourhood: 2 consistent / 0 inconsistent matched call edges",
+          "blind pass: same pair"
+        ]
+      },
+      "unmapped_in_current_build": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3f910",
+      "size": 116,
+      "name": "CNetMgr::SendPacket(CPacket*, CBaseConn*, unsigned long)",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine\\DE\\NewNet\\DPlayDriver2.cpp",
+              "line": 992,
+              "form": "definition_or_inline_body",
+              "matched": "SendPacket",
+              "candidate_name": "CNetMgr::SendPacket"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [
+        "avp2:src/kernel/net/netmgr.cpp::?SendPacket@CNetMgr@@QAEIPAVCPacket@@PAVCBaseConn@@K@Z",
+        "jupiter:kernel/net/src/netmgr.cpp::?SendPacket@CNetMgr@@QAE_NABVCPacket_Read@@PAVCBaseConn@@I@Z"
+      ],
+      "seedpath_confidence": "high",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": "high",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "SendPacket__7CNetMgrP7CPacketP9CBaseConnUl",
+        "demangled": "CNetMgr::SendPacket(CPacket*, CBaseConn*, unsigned long)",
+        "confidence": "high",
+        "method": "order",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "link order: between matched pairs Disconnect__7CNetMgrP9CBaseConni/0x3f8e0 and OnRecvGuaranteedPacket__7CNetMgrP9CBaseConn/0x3ff40 (8 sibling vs 10 Blood II unmatched; alignment gain 2.1)",
+          "const 'c0' (df 8/10)",
+          "const '80' (df 34/63)",
+          "caller 94b28 (df 2/1)",
+          "caller 5b324 (df 29/17)",
+          "params: ret 12 = 3 params",
+          "neighbourhood: 4 consistent / 0 inconsistent matched call edges",
+          "blind pass: same pair",
+          "second check: Server.dll 0x18ed1 (xmodule_structural low) carries the same sibling function",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to SendPacket__7CNetMgrFP7CPacketP9CBaseConnUl"
+        ]
+      },
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3f9b0",
+      "size": 563,
+      "name": "CNetMgr::GetPacket(CPacket*)",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine\\DE\\MiniServ\\ServerMgr.cpp",
+              "line": 2414,
+              "form": "definition_or_inline_body",
+              "matched": "GetPacket",
+              "candidate_name": "CNetMgr::GetPacket"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [
+        "avp2:src/kernel/net/netmgr.cpp::?GetPacket@CNetMgr@@QAEIPAVCPacket@@PAPAVCBaseConn@@@Z",
+        "jupiter:kernel/net/src/netmgr.cpp::?GetPacket@CNetMgr@@QAE_NEPAVCPacket_Read@@PAPAVCBaseConn@@@Z"
+      ],
+      "seedpath_confidence": "high",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": "high",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "GetPacket__7CNetMgrP7CPacket",
+        "demangled": "CNetMgr::GetPacket(CPacket*)",
+        "confidence": "high",
+        "method": "order",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "link order: between matched pairs Disconnect__7CNetMgrP9CBaseConni/0x3f8e0 and OnRecvGuaranteedPacket__7CNetMgrP9CBaseConn/0x3ff40 (8 sibling vs 10 Blood II unmatched; alignment gain 4.2)",
+          "callee 5abec (df 1/1)",
+          "callee 5a238 (df 2/2)",
+          "callee 5be40 (df 3/3)",
+          "params: ret 4 = 1 params",
+          "neighbourhood: 6 consistent / 0 inconsistent matched call edges",
+          "blind pass: same pair",
+          "second check: Server.dll 0x18f37 (xmodule_structural low) carries the same sibling function",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to GetPacket__7CNetMgrFP7CPacket"
+        ]
+      },
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3fbf0",
+      "size": 71,
+      "name": "CNetMgr::ResendConnQueues(CBaseConn*)",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine\\DE\\NewNet\\NetMgr.cpp",
+              "line": 650,
+              "form": "definition_or_inline_body",
+              "matched": "CNetMgr::ResendConnQueues",
+              "candidate_name": "CNetMgr::ResendConnQueues"
+            },
+            {
+              "path": "recon/engine\\DE\\NewNet\\NetMgr.cpp",
+              "line": 650,
+              "form": "definition_or_inline_body",
+              "matched": "ResendConnQueues",
+              "candidate_name": "CNetMgr::ResendConnQueues"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [],
+      "seedpath_confidence": "high",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": "high",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "ResendConnQueues__7CNetMgrP9CBaseConn",
+        "demangled": "CNetMgr::ResendConnQueues(CBaseConn*)",
+        "confidence": "high",
+        "method": "order",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "link order: between matched pairs GetPacket__7CNetMgrP7CPacket/0x3f9b0 and LagOrSend__7CNetMgrP7CPacketP9CBaseConnUc/0x3fc40 (1 sibling vs 1 Blood II unmatched; alignment gain 1.1)",
+          "caller 7b144 (df 26/18)",
+          "params: ret 4 = 1 params",
+          "neighbourhood: 1 consistent / 0 inconsistent matched call edges",
+          "blind pass: same pair",
+          "second check: Server.dll 0x190b0 (xmodule_structural low) carries the same sibling function",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to ResendConnQueues__7CNetMgrFP9CBaseConn"
+        ]
+      },
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3fc40",
+      "size": 357,
+      "name": "CNetMgr::LagOrSend(CPacket*, CBaseConn*, unsigned char)",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine\\DE\\NewNet\\NetMgr.cpp",
+              "line": 666,
+              "form": "definition_or_inline_body",
+              "matched": "CNetMgr::LagOrSend",
+              "candidate_name": "CNetMgr::LagOrSend"
+            },
+            {
+              "path": "recon/engine\\DE\\NewNet\\NetMgr.cpp",
+              "line": 666,
+              "form": "definition_or_inline_body",
+              "matched": "LagOrSend",
+              "candidate_name": "CNetMgr::LagOrSend"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [
+        "avp2:src/kernel/net/netmgr.cpp::?LagOrSend@CNetMgr@@QAEIPAVCPacket@@PAVCBaseConn@@E@Z",
+        "jupiter:kernel/net/src/netmgr.cpp::?LagOrSend@CNetMgr@@QAE_NABVCPacket_Read@@PAVCBaseConn@@I@Z"
+      ],
+      "seedpath_confidence": "high",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": "high",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "LagOrSend__7CNetMgrP7CPacketP9CBaseConnUc",
+        "demangled": "CNetMgr::LagOrSend(CPacket*, CBaseConn*, unsigned char)",
+        "confidence": "high",
+        "method": "order",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "link order: between matched pairs Disconnect__7CNetMgrP9CBaseConni/0x3f8e0 and OnRecvGuaranteedPacket__7CNetMgrP9CBaseConn/0x3ff40 (8 sibling vs 10 Blood II unmatched; alignment gain 2.1)",
+          "const '32' (df 5/12)",
+          "float '0.001' (df 14/22)",
+          "callee 5a400 (df 2/2)",
+          "caller 5907c (df 27/10)",
+          "params: ret 12 = 3 params",
+          "neighbourhood: 4 consistent / 1 inconsistent matched call edges",
+          "blind pass: same pair",
+          "second check: Server.dll 0x190f5 (xmodule_structural low) carries the same sibling function",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to LagOrSend__7CNetMgrFP7CPacketP9CBaseConnUc"
+        ]
+      },
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3fdb0",
+      "size": 185,
+      "name": null,
+      "source_owner": "recon/engine/DE/NewNet/NetMgr.cpp",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "unresolved_identity_and_source_body",
+      "body_confidence": "low",
+      "evidence": [],
+      "seedpaths": [],
+      "seedpath_confidence": "low",
+      "route": "BINARY_GUIDED",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": true,
+      "name_confidence": null,
+      "seed_source_evidence": null,
+      "unmapped_in_current_build": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3ff60",
+      "size": 515,
+      "name": "CNetMgr::NewConnectionNotify(CBaseConn*)",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine\\DE\\MiniServ\\S_Net.cpp",
+              "line": 81,
+              "form": "definition_or_inline_body",
+              "matched": "NewConnectionNotify",
+              "candidate_name": "CNetMgr::NewConnectionNotify"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [
+        "avp2:src/kernel/net/netmgr.cpp::?NewConnectionNotify@CNetMgr@@QAEIPAVCBaseConn@@@Z",
+        "jupiter:kernel/net/src/netmgr.cpp::?NewConnectionNotify@CNetMgr@@QAE_NPAVCBaseConn@@@Z"
+      ],
+      "seedpath_confidence": "medium",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": "medium",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "NewConnectionNotify__7CNetMgrP9CBaseConn",
+        "demangled": "CNetMgr::NewConnectionNotify(CBaseConn*)",
+        "confidence": "medium",
+        "method": "via_server_dll",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "link order: between matched pairs OnRecvGuaranteedPacket__7CNetMgrP9CBaseConn/0x19202 and DisconnectNotify__7CNetMgrP9CBaseConn/0x192de (1 sibling vs 1 Blood II unmatched; alignment gain 1.5)",
+          "callee a7e10 (df 2/7)",
+          "caller 7b144 (df 26/18)",
+          "params: ret 4 = 1 params",
+          "neighbourhood: 2 consistent / 0 inconsistent matched call edges",
+          "blind pass: same pair",
+          "via Server.dll 0x1921e and xmodule_structural (low) Client.exe 0x3ff60",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to NewConnectionNotify__7CNetMgrFP9CBaseConn"
+        ]
+      },
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x40170",
+      "size": 282,
+      "name": "CNetMgr::DisconnectNotify(CBaseConn*)",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine\\DE\\MiniServ\\S_Net.cpp",
+              "line": 89,
+              "form": "definition_or_inline_body",
+              "matched": "DisconnectNotify",
+              "candidate_name": "CNetMgr::DisconnectNotify"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [
+        "avp2:src/kernel/net/netmgr.cpp::?DisconnectNotify@CNetMgr@@QAEXPAVCBaseConn@@@Z",
+        "jupiter:kernel/net/src/netmgr.cpp::?DisconnectNotify@CNetMgr@@QAEXPAVCBaseConn@@W4EDisconnectReason@@@Z"
+      ],
+      "seedpath_confidence": "high",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": "high",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "DisconnectNotify__7CNetMgrP9CBaseConn",
+        "demangled": "CNetMgr::DisconnectNotify(CBaseConn*)",
+        "confidence": "high",
+        "method": "score",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "score 5.0 (runner-up 0.8)",
+          "string 'disconnectnotify' (unique)",
+          "caller 581f4 (df 2/2)",
+          "caller 7ae90 (df 5/5)",
+          "params: ret 4 = 1 params",
+          "neighbourhood: 4 consistent / 0 inconsistent matched call edges",
+          "second check: Server.dll 0x192de (xmodule_structural low) carries the same sibling function",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to DisconnectNotify__7CNetMgrFP9CBaseConn"
+        ]
+      },
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x40290",
+      "size": 1145,
+      "name": "CNetMgr::ReallySendPacket(CPacket*, CBaseConn*)",
+      "source_owner": "recon/engine/DE/NewNet/NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine\\DE\\NewNet\\NetMgr.cpp",
+              "line": 809,
+              "form": "definition_or_inline_body",
+              "matched": "CNetMgr::ReallySendPacket",
+              "candidate_name": "CNetMgr::ReallySendPacket"
+            },
+            {
+              "path": "recon/engine\\DE\\NewNet\\NetMgr.cpp",
+              "line": 809,
+              "form": "definition_or_inline_body",
+              "matched": "ReallySendPacket",
+              "candidate_name": "CNetMgr::ReallySendPacket"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [
+        "avp2:src/kernel/net/netmgr.cpp::?ReallySendPacket@CNetMgr@@QAEIPAVCPacket@@PAVCBaseConn@@@Z",
+        "avp2:src/kernel/net/netmgr.cpp::?ReallySendPacket@CNetMgr@@QAEIPAVCPacket@@PAVCBaseConn@@@Z",
+        "jupiter:kernel/net/src/netmgr.cpp::?ReallySendPacket@CNetMgr@@IAE_NABVCPacket_Read@@PAVCBaseConn@@I@Z"
+      ],
+      "seedpath_confidence": "medium",
+      "route": "SEED_RELATED",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": true,
+      "name_confidence": "high",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "ReallySendPacket__7CNetMgrP7CPacketP9CBaseConn",
+        "demangled": "CNetMgr::ReallySendPacket(CPacket*, CBaseConn*)",
+        "confidence": "high",
+        "method": "score",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "score 16.1 (runner-up 0.3)",
+          "string '*** packet read overflow, disconnecting ***' (unique)",
+          "string '*** packet write overflow, disconnecting ***' (unique)",
+          "string 'piggybacking ack on packet %d.' (unique)",
+          "string 'sent packet %d to connection %p (packet id %d (%d), length %d).' (unique)",
+          "extcall 'rand' (df 6/7)",
+          "const '2c' (df 31/19)",
+          "params: ret 8 = 2 params",
+          "neighbourhood: 9 consistent / 1 inconsistent matched call edges",
+          "blind pass: same pair",
+          "second check: Server.dll 0x1933f (xmodule_structural high) carries the same sibling function",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to ReallySendPacket__7CNetMgrFP7CPacketP9CBaseConn"
+        ]
+      },
+      "unmapped_in_current_build": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x40710",
+      "size": 821,
+      "name": "CNetMgr::HandleReceivedPacket(CPacket*, CBaseConn*, int)",
+      "source_owner": "recon/engine/DE/NewNet/NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine\\DE\\NewNet\\NetMgr.cpp",
+              "line": 939,
+              "form": "definition_or_inline_body",
+              "matched": "CNetMgr::HandleReceivedPacket",
+              "candidate_name": "CNetMgr::HandleReceivedPacket"
+            },
+            {
+              "path": "recon/engine\\DE\\NewNet\\NetMgr.cpp",
+              "line": 939,
+              "form": "definition_or_inline_body",
+              "matched": "HandleReceivedPacket",
+              "candidate_name": "CNetMgr::HandleReceivedPacket"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [
+        "avp2:src/kernel/net/netmgr.cpp::?HandleReceivedPacket@CNetMgr@@QAEIPAVCPacket@@PAVCBaseConn@@I@Z",
+        "avp2:src/kernel/net/netmgr.cpp::?HandleReceivedPacket@CNetMgr@@QAEIPAVCPacket@@PAVCBaseConn@@I@Z",
+        "jupiter:kernel/net/src/netmgr.cpp::?HandleReceivedPacket@CNetMgr@@IAE_NAAVCPacket_Read@@PAVCBaseConn@@_N@Z"
+      ],
+      "seedpath_confidence": "medium",
+      "route": "SEED_RELATED",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": true,
+      "name_confidence": "high",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "HandleReceivedPacket__7CNetMgrP7CPacketP9CBaseConni",
+        "demangled": "CNetMgr::HandleReceivedPacket(CPacket*, CBaseConn*, int)",
+        "confidence": "high",
+        "method": "score",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "score 28.8 (runner-up 0.5)",
+          "string 'bad crc packet .. first byte %d.' (unique)",
+          "string 'dropping packet %lu' (unique)",
+          "string 'got packet %d from %p (packet id %d (%d), length %d).' (unique)",
+          "string 'got packet %d from connection %p (packet id %d, length %d).' (unique)",
+          "string 'got packet from %p (packet id %d, length %d).' (unique)",
+          "string 'must use forceremote in addition' (unique)",
+          "params: ret 12 = 3 params",
+          "neighbourhood: 10 consistent / 0 inconsistent matched call edges",
+          "blind pass: same pair",
+          "second check: Server.dll 0x196c6 (xmodule_structural high) carries the same sibling function",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to HandleReceivedPacket__7CNetMgrFP7CPacketP9CBaseConni"
+        ]
+      },
+      "unmapped_in_current_build": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x40a50",
+      "size": 1414,
+      "name": "CNetMgr::CheckUnguaranteedInternal",
+      "source_owner": "recon/engine/DE/NewNet/NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine/DE/NewNet/NetMgr.cpp",
+              "line": 1074,
+              "form": "definition",
+              "matched": "CheckUnguaranteedInternal",
+              "candidate_name": "CNetMgr::CheckUnguaranteedInternal"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": true,
+      "name_confidence": "medium",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "CheckUnguaranteedInternal__7CNetMgrP9CBaseConnP7CPacket",
+        "demangled": "CNetMgr::CheckUnguaranteedInternal(CBaseConn*, CPacket*)",
+        "confidence": "high",
+        "method": "score",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "score 32.0 (runner-up 0.5)",
+          "string 'error in sub_ack: missing requested packet %d' (unique)",
+          "string 'extra' (unique)",
+          "string 'forced disconnect!' (unique)",
+          "string 'got an ack on frame %d' (unique)",
+          "string 'got an invalid internal packet!' (unique)",
+          "string 'invalid packetgroup subpacket length' (unique)",
+          "params: ret 8 = 2 params",
+          "neighbourhood: 9 consistent / 2 inconsistent matched call edges",
+          "blind pass: same pair",
+          "second check: Server.dll 0x1995a (xmodule_structural high) carries the same sibling function",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to CheckUnguaranteedInternal__7CNetMgrFP9CBaseConnP7CPacket"
+        ]
+      },
+      "unmapped_in_current_build": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x411f0",
+      "size": 182,
+      "name": "CNetMgr::GetFreeQueuedPacket(unsigned long)",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine\\DE\\NewNet\\NetMgr.cpp",
+              "line": 1304,
+              "form": "definition_or_inline_body",
+              "matched": "CNetMgr::GetFreeQueuedPacket",
+              "candidate_name": "CNetMgr::GetFreeQueuedPacket"
+            },
+            {
+              "path": "recon/engine\\DE\\NewNet\\NetMgr.cpp",
+              "line": 1304,
+              "form": "definition_or_inline_body",
+              "matched": "GetFreeQueuedPacket",
+              "candidate_name": "CNetMgr::GetFreeQueuedPacket"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [
+        "avp2:src/kernel/net/netmgr.cpp::?AllocGPacket@CNetMgr@@QAEPAVGPacket@@K@Z"
+      ],
+      "seedpath_confidence": "high",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": "high",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "GetFreeQueuedPacket__7CNetMgrUl",
+        "demangled": "CNetMgr::GetFreeQueuedPacket(unsigned long)",
+        "confidence": "high",
+        "method": "callee_position",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "position in the ordered callee/fnptr list of 1 matched function(s) (HandleReceivedPacket__7CNetMgrP7CPacketP9CBaseConni) [single caller, no other shared evidence]",
+          "const '20' (df 61/83)",
+          "caller 5abec (df 16/9)",
+          "caller 5a400 (df 29/12)",
+          "caller 5b324 (df 29/17)",
+          "params: ret 4 = 1 params",
+          "neighbourhood: 3 consistent / 0 inconsistent matched call edges",
+          "blind pass: same pair",
+          "second check: Server.dll 0x19eaa (xmodule_structural low) carries the same sibling function",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to GetFreeQueuedPacket__7CNetMgrFUl"
+        ]
+      },
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41320",
+      "size": 374,
+      "name": "CPacket::WriteType",
+      "source_owner": "recon/engine/DE/NewNet/NetMgr.cpp",
+      "source_owner_confidence": "low",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/libs\\packet\\packet.h",
+              "line": 178,
+              "form": "definition_or_inline_body",
+              "matched": "WriteType",
+              "candidate_name": "CPacket::WriteType"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [],
+      "seedpath_confidence": "low",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": "medium",
+      "seed_source_evidence": null,
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x414a0",
+      "size": 28,
+      "name": "CNetMgr::AddToGroup(CPacket*, CPacket*)",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine\\DE\\NewNet\\NetMgr.cpp",
+              "line": 1365,
+              "form": "definition_or_inline_body",
+              "matched": "CNetMgr::AddToGroup",
+              "candidate_name": "CNetMgr::AddToGroup"
+            },
+            {
+              "path": "recon/engine\\DE\\NewNet\\NetMgr.cpp",
+              "line": 1365,
+              "form": "definition_or_inline_body",
+              "matched": "AddToGroup",
+              "candidate_name": "CNetMgr::AddToGroup"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [],
+      "seedpath_confidence": "high",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": "high",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "AddToGroup__7CNetMgrP7CPacketT1",
+        "demangled": "CNetMgr::AddToGroup(CPacket*, CPacket*)",
+        "confidence": "high",
+        "method": "order",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "link order: between matched pairs GetFreeQueuedPacket__7CNetMgrUl/0x411f0 and NetDebugOut2__7CNetMgrP9CBaseConniPce/0x416a0 (7 sibling vs 7 Blood II unmatched; alignment gain 1.2)",
+          "caller 5a400 (df 29/12)",
+          "params: ret 8 = 2 params",
+          "neighbourhood: 2 consistent / 0 inconsistent matched call edges",
+          "blind pass: same pair",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to AddToGroup__7CNetMgrFP7CPacketP7CPacket"
+        ]
+      },
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x414c0",
+      "size": 193,
+      "name": "CNetMgr::AddToGroup2",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/engine/DE/NewNet/NetMgr.cpp",
+              "line": 1371,
+              "form": "definition",
+              "matched": "AddToGroup2",
+              "candidate_name": "CNetMgr::AddToGroup2"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [],
+      "seedpath_confidence": "high",
+      "route": "NAMED",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": true,
+      "name_confidence": "medium",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "AddToGroup2__7CNetMgrP7CPacketPvi",
+        "demangled": "CNetMgr::AddToGroup2(CPacket*, void*, int)",
+        "confidence": "high",
+        "method": "order",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "link order: between matched pairs GetFreeQueuedPacket__7CNetMgrUl/0x411f0 and NetDebugOut2__7CNetMgrP9CBaseConniPce/0x416a0 (7 sibling vs 7 Blood II unmatched; alignment gain 0.9)",
+          "caller 5a400 (df 29/12)",
+          "params: ret 12 = 3 params",
+          "neighbourhood: 3 consistent / 0 inconsistent matched call edges",
+          "blind pass: same pair",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to AddToGroup2__7CNetMgrFP7CPacketPvi"
+        ]
+      },
+      "unmapped_in_current_build": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x415d0",
+      "size": 81,
+      "name": "CNetMgr::GetDriver(char*)",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": false,
+      "body_status": "missing_named_body_in_recon_source",
+      "body_confidence": "medium",
+      "evidence": [
+        {
+          "kind": "recon_declaration_or_use",
+          "hits": [
+            {
+              "path": "recon/engine\\include\\managers\\netmgr_lt1.h",
+              "line": 174,
+              "text": "CBaseDriver* GetDriver(char *pDriverName);                      // Client.exe 0x415d0 (S) [clientde_impl ci_IsLobbyLaunched]",
+              "context": "#ifdef __CLIENTDE_IMPL_CPP__    // OURS: TU-context guard -- declared only for clientde_impl.cpp (the caller); these three\n                                //   member declarations cost the declaration-count windows of NetMgr.cpp, S_Net.cpp,\n                                //   s_client.cpp, serverde_impl.cpp, game_serialize.cpp and shellnet.cpp otherwise\n    CBaseDriver* GetDriver(char *pDriverName);                      // Client.exe 0x415d0 (S) [clientde_impl ci_IsLobbyLaunched]"
+            },
+            {
+              "path": "recon/engine\\include\\managers\\netmgr_lt1.h",
+              "line": 220,
+              "text": "CBaseDriver* GetDriver(char *pName);                            // Client.exe 0x415d0 (S) [ClientMgr.cpp StartShell]",
+              "context": "    void        SetAppGuid(DGUID *pAppGuid);                        // 0x19fe8 [STRICT] (S)\n#ifdef __CLIENTSHELL_METHODS__  // OURS: TU-context guard (ClientShell.cpp, ClientMgr.cpp)\n    DGUID*      GetAppGuid()        {return &m_guidApp;}            // (S) inline [ClientShell.cpp CreateServerMgr: inline budget]\n    CBaseDriver* GetDriver(char *pName);                            // Client.exe 0x415d0 (S) [ClientMgr.cpp StartShell]"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [
+        "avp2:src/kernel/net/netmgr.cpp::?GetDriver@CNetMgr@@QAEPAVCBaseDriver@@PAD@Z",
+        "avp2:src/kernel/net/netmgr.cpp::?GetDriver@CNetMgr@@QAEPAVCBaseDriver@@PAD@Z",
+        "jupiter:kernel/net/src/netmgr.cpp::?GetDriver@CNetMgr@@QAEPAVCBaseDriver@@PBD@Z",
+        "jupiter_legacy:tools/shared/model/model_cleanup.cpp::?gn_IsVertUsed@@YAHPAVPieceLOD@@K@Z"
+      ],
+      "seedpath_confidence": "low",
+      "route": "SEED_NEAR",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": true,
+      "name_confidence": "high",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "GetDriver__7CNetMgrPc",
+        "demangled": "CNetMgr::GetDriver(char*)",
+        "confidence": "high",
+        "method": "order",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "link order: between matched pairs GetFreeQueuedPacket__7CNetMgrUl/0x411f0 and NetDebugOut2__7CNetMgrP9CBaseConniPce/0x416a0 (7 sibling vs 7 Blood II unmatched; alignment gain 1.4)",
+          "extcall 'strcasecmp' (df 10/17)",
+          "params: ret 4 = 1 params",
+          "neighbourhood: 0 consistent / 0 inconsistent matched call edges",
+          "blind pass: same pair",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to GetDriver__7CNetMgrFPc"
+        ]
+      },
+      "unmapped_in_current_build": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41720",
+      "size": 34,
+      "name": null,
+      "source_owner": "recon/engine/DE/NewNet/NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": null,
+      "body_status": "unresolved_identity_and_source_body",
+      "body_confidence": "low",
+      "evidence": [],
+      "seedpaths": [
+        "avp2:src/client/sys/win/winclientde_impl.cpp::?GenAppend@?$CGLinkedList@PAVCisSurface@@@@UAEHAAPAVCisSurface@@@Z",
+        "jupiter:client/src/sys/win/winclientde_impl.cpp::?GenAppend@?$CGLinkedList@PAVCisSurface@@@@UAEIAAPAVCisSurface@@@Z",
+        "jupiter_legacy:tools/shared/model/model.cpp::?_Rebalance@?$_Rb_global@_N@_STL@@SAXPAU_Rb_tree_node_base@2@AAPAU32@@Z"
+      ],
+      "seedpath_confidence": "low",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": null,
+      "seed_source_evidence": null,
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41750",
+      "size": 69,
+      "name": "void GDeleteAndRemoveElementsOB<LatentPacket*, ObjectBank<LatentPacket, NullCS>>(CGLinkedList<LatentPacket*>&, ObjectBank<LatentPacket, NullCS>&)",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": true,
+      "body_status": "source_present_generic_template_body",
+      "body_confidence": "medium",
+      "evidence": [
+        {
+          "kind": "recon_template_definition",
+          "path": "recon/libs/misc/common/GoodLinkList.h",
+          "line": 351,
+          "symbol": "GDeleteAndRemoveElementsOB<T, OB>"
+        }
+      ],
+      "seedpaths": [],
+      "seedpath_confidence": "medium",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": "medium",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "GDeleteAndRemoveElementsOB__H2ZP12LatentPacketZt10ObjectBank2Z12LatentPacketZ6NullCS_Rt12CGLinkedList1ZX01RX11_v",
+        "demangled": "void GDeleteAndRemoveElementsOB<LatentPacket*, ObjectBank<LatentPacket, NullCS>>(CGLinkedList<LatentPacket*>&, ObjectBank<LatentPacket, NullCS>&)",
+        "confidence": "medium",
+        "method": "via_server_dll",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "position in the ordered callee/fnptr list of 1 matched function(s) (_._9CBaseConn) [single caller, no other shared evidence]",
+          "caller 588dc (df 5/3)",
+          "neighbourhood: 1 consistent / 0 inconsistent matched call edges",
+          "blind pass: same pair",
+          "via Server.dll 0x1a223 and xmodule_structural (low) Client.exe 0x41750",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to GDeleteAndRemoveElementsOB<P12LatentPacket,34ObjectBank<12LatentPacket,6NullCS>>__FR29CGLinkedList<P12LatentPacket>R34ObjectBank<12LatentPacket,6NullCS>"
+        ]
+      },
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x417a0",
+      "size": 68,
+      "name": "CGLinkedList<CQueuedPacket*>::AddTail(CQueuedPacket*)",
+      "source_owner": "NetMgr.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": true,
+      "body_status": "present_in_recon_source",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "hits": [
+            {
+              "path": "recon/libs\\misc\\common\\GoodLinkList.h",
+              "line": 191,
+              "form": "definition_or_inline_body",
+              "matched": "AddTail",
+              "candidate_name": "CGLinkedList<CQueuedPacket*>::AddTail"
+            }
+          ]
+        }
+      ],
+      "seedpaths": [
+        "jupiter:kernel/net/src/netmgr.cpp::?AddTail@?$CGLinkedList@PAVLatentPacket@@@@QAEPAVCGLLNode@@PAVLatentPacket@@@Z"
+      ],
+      "seedpath_confidence": "medium",
+      "route": "STRICT",
+      "cluster": "netmgr",
+      "in_current_unmapped_build": false,
+      "name_confidence": "medium",
+      "seed_source_evidence": {
+        "source": "shogo_linux",
+        "name": "AddTail__t12CGLinkedList1ZP13CQueuedPacketP13CQueuedPacket",
+        "demangled": "CGLinkedList<CQueuedPacket*>::AddTail(CQueuedPacket*)",
+        "confidence": "medium",
+        "method": "callee_position",
+        "tu": null,
+        "tu_evidence": null,
+        "tu_confidence": null,
+        "evidence": [
+          "position in the ordered callee/fnptr list of 1 matched function(s) (ReallySendPacket__7CNetMgrP7CPacketP9CBaseConn) [single caller, no other shared evidence]",
+          "caller 5a400 (df 29/12)",
+          "params: ret 4 = 1 params",
+          "neighbourhood: 1 consistent / 3 inconsistent matched call edges",
+          "blind pass: same pair",
+          "cross-sibling: shogo_mac (retail10_2000-11_Shogo) maps the same Blood II function to AddTail__30CGLinkedList<P13CQueuedPacket>FP13CQueuedPacket"
+        ]
+      },
+      "unmapped_in_current_build": false
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x420e0",
+      "size": 583,
+      "name": "om_CreateObject",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_body_absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_source_check",
+          "path": "recon/engine/units/objectmgr/objectmgr.cpp",
+          "note": "only om_Init, om_Term, om_CreateAttachment are defined"
+        },
+        {
+          "kind": "seed_source",
+          "path": "Jupiter shared/src/objectmgr.cpp",
+          "note": "source hypothesis available; target deltas are major and require native adaptation"
+        }
+      ],
+      "seedpaths": [
+        "Jupiter shared/src/objectmgr.cpp; AVP2 source has same name, major delta",
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp; matching named function"
+      ],
+      "seedpath_confidence": "high",
+      "route": "SEED_RELATED",
+      "cluster": "objectmgr",
+      "in_current_unmapped_build": true,
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp",
+      "native_target_function": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x42330",
+      "size": 204,
+      "name": "om_DestroyObject(ObjectMgr_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_body_absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_source_check",
+          "path": "recon/engine/units/objectmgr/objectmgr.cpp",
+          "note": "only om_Init, om_Term, om_CreateAttachment are defined"
+        },
+        {
+          "kind": "seed_source",
+          "path": "AVP2 src/shared/objectmgr.cpp",
+          "note": "source hypothesis available; target deltas are major and require native adaptation"
+        }
+      ],
+      "seedpaths": [
+        "AVP2 src/shared/objectmgr.cpp; Jupiter shared/src/objectmgr.cpp",
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp; matching named function"
+      ],
+      "seedpath_confidence": "high",
+      "route": "SEED_RELATED",
+      "cluster": "objectmgr",
+      "in_current_unmapped_build": true,
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp",
+      "native_target_function": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x418a0",
+      "size": 44,
+      "name": "BaseTerm(ObjectMgr_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_NORMAL.destroy",
+            "OT_WORLDMODEL.destroy",
+            "OT_SPRITE.destroy",
+            "OT_LIGHT.destroy",
+            "OT_CAMERA.destroy",
+            "OT_CONTAINER.destroy"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "BaseTerm(ObjectMgr_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "BaseTerm(ObjectMgr_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_NORMAL.destroy",
+        "OT_WORLDMODEL.destroy",
+        "OT_SPRITE.destroy",
+        "OT_LIGHT.destroy",
+        "OT_CAMERA.destroy",
+        "OT_CONTAINER.destroy"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x418d0",
+      "size": 8,
+      "name": "BaseGetCenter(DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_NORMAL.center",
+            "OT_MODEL.center",
+            "OT_WORLDMODEL.center",
+            "OT_SPRITE.center",
+            "OT_LIGHT.center",
+            "OT_CAMERA.center",
+            "OT_POLYGRID.center"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "BaseGetCenter(DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "BaseGetCenter(DObject*)"
+      ],
+      "table_roles": [
+        "OT_NORMAL.center",
+        "OT_MODEL.center",
+        "OT_WORLDMODEL.center",
+        "OT_SPRITE.center",
+        "OT_LIGHT.center",
+        "OT_CAMERA.center",
+        "OT_POLYGRID.center"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x418e0",
+      "size": 7,
+      "name": "BaseGetRadius(DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_NORMAL.radius",
+            "OT_CAMERA.radius"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "BaseGetRadius(DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "BaseGetRadius(DObject*)"
+      ],
+      "table_roles": [
+        "OT_NORMAL.radius",
+        "OT_CAMERA.radius"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x418f0",
+      "size": 76,
+      "name": "ModelInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_MODEL.create"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "ModelInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "ModelInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_MODEL.create"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41940",
+      "size": 40,
+      "name": "ModelTerm(ObjectMgr_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_MODEL.destroy"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "ModelTerm(ObjectMgr_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "ModelTerm(ObjectMgr_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_MODEL.destroy"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41970",
+      "size": 95,
+      "name": "ModelGetRadius(DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_MODEL.radius"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "ModelGetRadius(DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "ModelGetRadius(DObject*)"
+      ],
+      "table_roles": [
+        "OT_MODEL.radius"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x419d0",
+      "size": 15,
+      "name": "WorldModelInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_WORLDMODEL.create"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "WorldModelInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "WorldModelInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_WORLDMODEL.create"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41a00",
+      "size": 19,
+      "name": null,
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_WORLDMODEL.radius",
+            "OT_CONTAINER.radius"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "WorldModelGetRadius(DObject*)",
+            "ContainerGetRadius(DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "WorldModelGetRadius(DObject*)",
+        "ContainerGetRadius(DObject*)"
+      ],
+      "table_roles": [
+        "OT_WORLDMODEL.radius",
+        "OT_CONTAINER.radius"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41a20",
+      "size": 54,
+      "name": "SpriteInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_SPRITE.create"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "SpriteInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "SpriteInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_SPRITE.create"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41a60",
+      "size": 51,
+      "name": "SpriteGetRadius(DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_SPRITE.radius"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "SpriteGetRadius(DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "SpriteGetRadius(DObject*)"
+      ],
+      "table_roles": [
+        "OT_SPRITE.radius"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41aa0",
+      "size": 15,
+      "name": "LightInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_LIGHT.create"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "LightInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "LightInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_LIGHT.create"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41ab0",
+      "size": 11,
+      "name": "LightGetRadius(DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_LIGHT.radius"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "LightGetRadius(DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "LightGetRadius(DObject*)"
+      ],
+      "table_roles": [
+        "OT_LIGHT.radius"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41ac0",
+      "size": 52,
+      "name": "CameraInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_CAMERA.create"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "CameraInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "CameraInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_CAMERA.create"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41b00",
+      "size": 206,
+      "name": "PSInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_PARTICLESYSTEM.create"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "PSInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "PSInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_PARTICLESYSTEM.create"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41bd0",
+      "size": 136,
+      "name": "PSTerm(ObjectMgr_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_PARTICLESYSTEM.destroy"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "PSTerm(ObjectMgr_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "PSTerm(ObjectMgr_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_PARTICLESYSTEM.destroy"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41c60",
+      "size": 10,
+      "name": "PSGetCenter(DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_PARTICLESYSTEM.center"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "PSGetCenter(DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "PSGetCenter(DObject*)"
+      ],
+      "table_roles": [
+        "OT_PARTICLESYSTEM.center"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41c70",
+      "size": 11,
+      "name": "PSGetRadius(DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_PARTICLESYSTEM.radius"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "PSGetRadius(DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "PSGetRadius(DObject*)"
+      ],
+      "table_roles": [
+        "OT_PARTICLESYSTEM.radius"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41c80",
+      "size": 95,
+      "name": "PGInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_POLYGRID.create"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "PGInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "PGInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_POLYGRID.create"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41ce0",
+      "size": 79,
+      "name": "PGTerm(ObjectMgr_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_POLYGRID.destroy"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "PGTerm(ObjectMgr_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "PGTerm(ObjectMgr_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_POLYGRID.destroy"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41d30",
+      "size": 114,
+      "name": "PGGetRadius(DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_POLYGRID.radius"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "PGGetRadius(DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "PGGetRadius(DObject*)"
+      ],
+      "table_roles": [
+        "OT_POLYGRID.radius"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41db0",
+      "size": 104,
+      "name": "LSInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_LINESYSTEM.create"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "LSInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "LSInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_LINESYSTEM.create"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41e20",
+      "size": 86,
+      "name": "LSTerm(ObjectMgr_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_LINESYSTEM.destroy"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "LSTerm(ObjectMgr_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "LSTerm(ObjectMgr_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_LINESYSTEM.destroy"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41e80",
+      "size": 10,
+      "name": "LSGetCenter(DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_LINESYSTEM.center"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "LSGetCenter(DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "LSGetCenter(DObject*)"
+      ],
+      "table_roles": [
+        "OT_LINESYSTEM.center"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41e90",
+      "size": 11,
+      "name": "LSGetRadius(DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_LINESYSTEM.radius"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "LSGetRadius(DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "LSGetRadius(DObject*)"
+      ],
+      "table_roles": [
+        "OT_LINESYSTEM.radius"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41ea0",
+      "size": 30,
+      "name": "ContainerInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_CONTAINER.create"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "ContainerInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "ContainerInit(ObjectMgr_t*, ObjectCreateStruct_t*, DObject*)"
+      ],
+      "table_roles": [
+        "OT_CONTAINER.create"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x419e0",
+      "size": 19,
+      "name": "ContainerGetCenter(DObject*)",
+      "source_owner": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_by_Shogo_callback_identity; absent_from_current_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "callback_table",
+          "table_va": "0x4890f0",
+          "slots": [
+            "OT_CONTAINER.center"
+          ],
+          "type_count": 10
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "objectmgr.cpp",
+          "tu_confidence": "high",
+          "symbol_names": [
+            "ContainerGetCenter(DObject*)"
+          ]
+        },
+        {
+          "kind": "source_absence",
+          "searched": "recon source tree",
+          "note": "no definitions matching the recovered callback family; current objectmgr.cpp defines om_Init/om_Term/om_CreateAttachment only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: objectmgr.cpp exact TU/symbol names",
+        "Shogo Linux retail ELF: objectmgr callback symbols",
+        "AVP2/Jupiter shared/src/objectmgr.cpp for manager framework (not callback bodies)"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "name_candidates": [
+        "ContainerGetCenter(DObject*)"
+      ],
+      "table_roles": [
+        "OT_CONTAINER.center"
+      ],
+      "source_candidate": "recon/engine/units/objectmgr/objectmgr.cpp (partial TU)",
+      "seed_source": {
+        "shogo_mac": "objectmgr.cpp",
+        "shogo_linux": "elf_server.dll object manager symbol family",
+        "avp2": "src/shared/objectmgr.cpp framework only"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x417f0",
+      "size": 45,
+      "name": null,
+      "source_owner": "(unlabelled Client.exe 0x41000)",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "identity_unresolved_not_in_callback_table",
+      "body_confidence": "low",
+      "evidence": [
+        {
+          "kind": "negative_table_evidence",
+          "table_va": "0x4890f0",
+          "note": "not referenced by any of the 40 ObjectTypeFns slots"
+        },
+        {
+          "kind": "link_order",
+          "note": "adjacent to callback cluster; no independent source/name attribution"
+        }
+      ],
+      "seedpaths": [],
+      "seedpath_confidence": "low",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "candidate_owner": "objectmgr.cpp possible only; not counted as callbacks"
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41820",
+      "size": 22,
+      "name": null,
+      "source_owner": "(unlabelled Client.exe 0x41000)",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "identity_unresolved_not_in_callback_table",
+      "body_confidence": "low",
+      "evidence": [
+        {
+          "kind": "negative_table_evidence",
+          "table_va": "0x4890f0",
+          "note": "not referenced by any of the 40 ObjectTypeFns slots"
+        },
+        {
+          "kind": "link_order",
+          "note": "adjacent to callback cluster; no independent source/name attribution"
+        }
+      ],
+      "seedpaths": [],
+      "seedpath_confidence": "low",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "candidate_owner": "objectmgr.cpp possible only; not counted as callbacks"
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x41840",
+      "size": 16,
+      "name": null,
+      "source_owner": "(unlabelled Client.exe 0x41000)",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "identity_unresolved_not_in_callback_table",
+      "body_confidence": "low",
+      "evidence": [
+        {
+          "kind": "negative_table_evidence",
+          "table_va": "0x4890f0",
+          "note": "not referenced by any of the 40 ObjectTypeFns slots"
+        },
+        {
+          "kind": "link_order",
+          "note": "adjacent to callback cluster; no independent source/name attribution"
+        }
+      ],
+      "seedpaths": [],
+      "seedpath_confidence": "low",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x41000)",
+      "in_current_unmapped_build": true,
+      "candidate_owner": "objectmgr.cpp possible only; not counted as callbacks"
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x31440",
+      "size": 797,
+      "name": "IntersectLine(Node*, _CVector*, _CVector*, _CVector*, DPlane*, callback)",
+      "source_owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": false,
+      "body_status": "named_algorithm_absent_from_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "peer_identity",
+          "peer": "Shogo Linux server.dll 0x56644/1017",
+          "confidence": "medium",
+          "evidence": "callee/caller position + 0.1/-0.1 constants"
+        },
+        {
+          "kind": "sibling_tu",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "visit_pvs.cpp",
+          "tu_confidence": "low"
+        },
+        {
+          "kind": "recon_source_check",
+          "path": "recon/engine/DE/Common/World/FullIntersectLine.cpp",
+          "note": "declares IntersectLine but no walker body; query file has different functions"
+        }
+      ],
+      "seedpaths": [
+        "AVP2 assets/external/gh_avp2_recon/src/world/intersect_line.cpp",
+        "Shogo Linux ELF: server.dll peer RVA 0x56644, IntersectLine",
+        "Shogo Mac PEF: IntersectLine in visit_pvs.cpp"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x31000)",
+      "in_current_unmapped_build": true,
+      "name_confidence": "medium",
+      "target_rva": 201792
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x31760",
+      "size": 796,
+      "name": "IntersectLineNode(Node*, IntersectRequest*)",
+      "source_owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+      "source_owner_confidence": "medium",
+      "body_present": false,
+      "body_status": "named_algorithm_absent_from_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "peer_identity",
+          "peer": "Shogo Linux server.dll 0x56a40/716",
+          "confidence": "medium",
+          "evidence": "callee/caller position"
+        },
+        {
+          "kind": "sibling_tu",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "visit_pvs.cpp",
+          "tu_confidence": "low"
+        },
+        {
+          "kind": "recon_source_check",
+          "path": "recon/engine/DE/Common/World/FullIntersectLine.cpp",
+          "note": "declaration only; no line-walker body"
+        }
+      ],
+      "seedpaths": [
+        "AVP2 assets/external/gh_avp2_recon/src/world/intersect_line.cpp",
+        "Shogo Linux ELF: server.dll peer RVA 0x56a40/716, IntersectLineNode",
+        "Shogo Mac PEF: IntersectLineNode in visit_pvs.cpp"
+      ],
+      "seedpath_confidence": "high",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x31000)",
+      "in_current_unmapped_build": true,
+      "name_confidence": "medium",
+      "target_rva": 202592
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x31a80",
+      "size": 1,
+      "name": null,
+      "source_owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "one_byte_boundary_or_trivial_body_unresolved",
+      "body_confidence": "low",
+      "evidence": [
+        {
+          "kind": "binary_metadata",
+          "note": "1-byte native function row; identity ambiguous across all sibling versions; not counted as algorithm body"
+        }
+      ],
+      "seedpaths": [],
+      "seedpath_confidence": "low",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x31000)",
+      "in_current_unmapped_build": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x31ab0",
+      "size": 69,
+      "name": null,
+      "source_owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "anonymous_possible_inline_or_helper",
+      "body_confidence": "low",
+      "evidence": [
+        {
+          "kind": "cross_version",
+          "evidence": "unique raw-similar sibling identity across b2.0, SDK, Shogo demo, B1/B2 demo"
+        },
+        {
+          "kind": "sibling_tu",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "visit_pvs.cpp",
+          "tu_confidence": "low"
+        },
+        {
+          "kind": "identity_uncertainty",
+          "note": "no native name; may be inline/short line helper; do not assign algorithm"
+        }
+      ],
+      "seedpaths": [
+        "AVP2 assets/external/gh_avp2_recon/src/world/intersect_line.cpp (InsideConvex/line traversal is an adjacent seed only)"
+      ],
+      "seedpath_confidence": "low",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x31000)",
+      "in_current_unmapped_build": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x680c0",
+      "size": 761,
+      "name": null,
+      "source_owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "source_identity_unresolved_existing_TU_candidate",
+      "body_confidence": "low",
+      "evidence": [
+        {
+          "kind": "atlas_source_guess",
+          "owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+          "confidence": "low",
+          "evidence": "link-order interpolation 0x67c30/0x68840 against Server.dll"
+        },
+        {
+          "kind": "sibling_tu",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "visit_pvs.cpp",
+          "tu_confidence": "low except VisitPVS symbol has assertion filename"
+        },
+        {
+          "kind": "current_source_candidates",
+          "path": "recon/engine/DE/Common/World/visit_pvs.cpp",
+          "definitions": [
+            "VisitPVS",
+            "AddClientObjects",
+            "AddServerObjects",
+            "DummyIterateObject",
+            "DummyIterateLeaf",
+            "DummyPortalTest",
+            "pv_VisitNode",
+            "pv_ClipBack",
+            "pv_ClipFront"
+          ],
+          "note": "no exact target-RVA to source-body identity proof; avoid labeling all as absent"
+        },
+        {
+          "kind": "cross_version",
+          "peer": "Client.exe b2.0 0x67d20",
+          "identity": "IDENTICAL_UNIQUE",
+          "raw_identical": false,
+          "calls_consistent": 1
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: visit_pvs.cpp function family",
+        "B2.0/SDK/Shogo/B1 binary ancestors for identified peers only"
+      ],
+      "seedpath_confidence": "medium",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x68000)",
+      "in_current_unmapped_build": true,
+      "target_size": 761
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x683e0",
+      "size": 281,
+      "name": null,
+      "source_owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "source_identity_unresolved_existing_TU_candidate",
+      "body_confidence": "low",
+      "evidence": [
+        {
+          "kind": "atlas_source_guess",
+          "owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+          "confidence": "low",
+          "evidence": "link-order interpolation 0x67c30/0x68840 against Server.dll"
+        },
+        {
+          "kind": "sibling_tu",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "visit_pvs.cpp",
+          "tu_confidence": "low except VisitPVS symbol has assertion filename"
+        },
+        {
+          "kind": "current_source_candidates",
+          "path": "recon/engine/DE/Common/World/visit_pvs.cpp",
+          "definitions": [
+            "VisitPVS",
+            "AddClientObjects",
+            "AddServerObjects",
+            "DummyIterateObject",
+            "DummyIterateLeaf",
+            "DummyPortalTest",
+            "pv_VisitNode",
+            "pv_ClipBack",
+            "pv_ClipFront"
+          ],
+          "note": "no exact target-RVA to source-body identity proof; avoid labeling all as absent"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: visit_pvs.cpp function family",
+        "B2.0/SDK/Shogo/B1 binary ancestors for identified peers only"
+      ],
+      "seedpath_confidence": "medium",
+      "route": "NO_PRACTICAL_ROUTE",
+      "cluster": "(unlabelled Client.exe 0x68000)",
+      "in_current_unmapped_build": true,
+      "target_size": 281
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x68500",
+      "size": 121,
+      "name": null,
+      "source_owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "source_identity_unresolved_existing_TU_candidate",
+      "body_confidence": "low",
+      "evidence": [
+        {
+          "kind": "atlas_source_guess",
+          "owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+          "confidence": "low",
+          "evidence": "link-order interpolation 0x67c30/0x68840 against Server.dll"
+        },
+        {
+          "kind": "sibling_tu",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "visit_pvs.cpp",
+          "tu_confidence": "low except VisitPVS symbol has assertion filename"
+        },
+        {
+          "kind": "current_source_candidates",
+          "path": "recon/engine/DE/Common/World/visit_pvs.cpp",
+          "definitions": [
+            "VisitPVS",
+            "AddClientObjects",
+            "AddServerObjects",
+            "DummyIterateObject",
+            "DummyIterateLeaf",
+            "DummyPortalTest",
+            "pv_VisitNode",
+            "pv_ClipBack",
+            "pv_ClipFront"
+          ],
+          "note": "no exact target-RVA to source-body identity proof; avoid labeling all as absent"
+        },
+        {
+          "kind": "cross_version",
+          "peers": [
+            "b2.0:0x68160",
+            "sdk24.2a:0x64fd0",
+            "shogo_demo2.1:0x65790",
+            "b1.0:0x62a80",
+            "b2_demo:0x62630",
+            "os_ltdev:0x3d300"
+          ],
+          "identity": "IDENTICAL_UNIQUE",
+          "raw_identical": true
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: visit_pvs.cpp function family",
+        "B2.0/SDK/Shogo/B1 binary ancestors for identified peers only"
+      ],
+      "seedpath_confidence": "medium",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x68000)",
+      "in_current_unmapped_build": true,
+      "target_size": 121
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x68580",
+      "size": 288,
+      "name": null,
+      "source_owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "source_identity_unresolved_existing_TU_candidate",
+      "body_confidence": "low",
+      "evidence": [
+        {
+          "kind": "atlas_source_guess",
+          "owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+          "confidence": "low",
+          "evidence": "link-order interpolation 0x67c30/0x68840 against Server.dll"
+        },
+        {
+          "kind": "sibling_tu",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "visit_pvs.cpp",
+          "tu_confidence": "low except VisitPVS symbol has assertion filename"
+        },
+        {
+          "kind": "current_source_candidates",
+          "path": "recon/engine/DE/Common/World/visit_pvs.cpp",
+          "definitions": [
+            "VisitPVS",
+            "AddClientObjects",
+            "AddServerObjects",
+            "DummyIterateObject",
+            "DummyIterateLeaf",
+            "DummyPortalTest",
+            "pv_VisitNode",
+            "pv_ClipBack",
+            "pv_ClipFront"
+          ],
+          "note": "no exact target-RVA to source-body identity proof; avoid labeling all as absent"
+        },
+        {
+          "kind": "cross_version",
+          "peers": [
+            "b2.0:0x681e0",
+            "sdk24.2a:0x65050",
+            "shogo_demo2.1:0x65810",
+            "b1.0:0x62b00",
+            "b2_demo:0x626b0",
+            "os_ltdev:0x3d380"
+          ],
+          "identity": "IDENTICAL_UNIQUE",
+          "raw_identical": true
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: visit_pvs.cpp function family",
+        "B2.0/SDK/Shogo/B1 binary ancestors for identified peers only"
+      ],
+      "seedpath_confidence": "medium",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x68000)",
+      "in_current_unmapped_build": true,
+      "target_size": 288
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x686a0",
+      "size": 26,
+      "name": null,
+      "source_owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "source_identity_unresolved_existing_TU_candidate",
+      "body_confidence": "low",
+      "evidence": [
+        {
+          "kind": "atlas_source_guess",
+          "owner": "C:\\proj\\DE\\Common\\World\\visit_pvs.cpp",
+          "confidence": "low",
+          "evidence": "link-order interpolation 0x67c30/0x68840 against Server.dll"
+        },
+        {
+          "kind": "sibling_tu",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "tu": "visit_pvs.cpp",
+          "tu_confidence": "low except VisitPVS symbol has assertion filename"
+        },
+        {
+          "kind": "current_source_candidates",
+          "path": "recon/engine/DE/Common/World/visit_pvs.cpp",
+          "definitions": [
+            "VisitPVS",
+            "AddClientObjects",
+            "AddServerObjects",
+            "DummyIterateObject",
+            "DummyIterateLeaf",
+            "DummyPortalTest",
+            "pv_VisitNode",
+            "pv_ClipBack",
+            "pv_ClipFront"
+          ],
+          "note": "no exact target-RVA to source-body identity proof; avoid labeling all as absent"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac retail 1.0 PEF: visit_pvs.cpp function family",
+        "B2.0/SDK/Shogo/B1 binary ancestors for identified peers only"
+      ],
+      "seedpath_confidence": "medium",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x68000)",
+      "in_current_unmapped_build": true,
+      "target_size": 26
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x42e40",
+      "size": 42,
+      "name": null,
+      "source_owner": "palette manager TU uncertain",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "anonymous_palette_family_candidate",
+      "body_confidence": "low",
+      "evidence": [
+        {
+          "kind": "source_absence",
+          "searched": "recon/engine source tree",
+          "note": "no palette manager function definitions found; dtxmgr.cpp only declares and calls pal_GetPalette"
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "group": "pal functions",
+          "tu": "PacketCompress.cpp | model_load.cpp",
+          "tu_confidence": "low"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac PEF palette symbol group: PacketCompress.cpp | model_load.cpp (TU confidence low)"
+      ],
+      "seedpath_confidence": "low",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x42000)",
+      "in_current_unmapped_build": true,
+      "name_confidence": "low",
+      "atlas_owner_guess": "PacketCompress.cpp (link-order only, low confidence)",
+      "recommended_owner_candidates": [
+        "model_load.cpp",
+        "dtxmgr.cpp",
+        "separate palette manager TU"
+      ],
+      "source_owner_caveat": "Do not use PacketCompress.cpp as confirmed owner"
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x42e70",
+      "size": 67,
+      "name": null,
+      "source_owner": "palette manager TU uncertain",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "anonymous_palette_family_candidate",
+      "body_confidence": "low",
+      "evidence": [
+        {
+          "kind": "source_absence",
+          "searched": "recon/engine source tree",
+          "note": "no palette manager function definitions found; dtxmgr.cpp only declares and calls pal_GetPalette"
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "group": "pal functions",
+          "tu": "PacketCompress.cpp | model_load.cpp",
+          "tu_confidence": "low"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac PEF palette symbol group: PacketCompress.cpp | model_load.cpp (TU confidence low)"
+      ],
+      "seedpath_confidence": "low",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x42000)",
+      "in_current_unmapped_build": true,
+      "name_confidence": "low",
+      "atlas_owner_guess": "PacketCompress.cpp (link-order only, low confidence)",
+      "recommended_owner_candidates": [
+        "model_load.cpp",
+        "dtxmgr.cpp",
+        "separate palette manager TU"
+      ],
+      "source_owner_caveat": "Do not use PacketCompress.cpp as confirmed owner"
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x42ec0",
+      "size": 187,
+      "name": "pal_GetPalette(DEPalMgr_t*, unsigned long*, DEColor_t*)",
+      "source_owner": "palette manager TU uncertain",
+      "source_owner_confidence": "high",
+      "body_present": false,
+      "body_status": "named_body_absent_from_recon",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "source_absence",
+          "searched": "recon/engine source tree",
+          "note": "no palette manager function definitions found; dtxmgr.cpp only declares and calls pal_GetPalette"
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "group": "pal functions",
+          "tu": "PacketCompress.cpp | model_load.cpp",
+          "tu_confidence": "low"
+        },
+        {
+          "kind": "name_match",
+          "name": "pal_GetPalette",
+          "confidence": "high",
+          "method": "Shogo Mac demangled signature + target manifest name"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac PEF pal_GetPalette exact name; recon dtxmgr.cpp has declaration/use only"
+      ],
+      "seedpath_confidence": "high",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x42000)",
+      "in_current_unmapped_build": true,
+      "name_confidence": "high",
+      "atlas_owner_guess": "PacketCompress.cpp (link-order only, low confidence)",
+      "recommended_owner_candidates": [
+        "model_load.cpp",
+        "dtxmgr.cpp",
+        "separate palette manager TU"
+      ],
+      "source_owner_caveat": "Do not use PacketCompress.cpp as confirmed owner"
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x42f80",
+      "size": 59,
+      "name": "pal2_ArePalettesEqual(DEColor_t*, DEColor_t*)",
+      "source_owner": "palette manager TU uncertain",
+      "source_owner_confidence": "medium",
+      "body_present": false,
+      "body_status": "probable_named_body_absent_from_recon",
+      "body_confidence": "medium",
+      "evidence": [
+        {
+          "kind": "source_absence",
+          "searched": "recon/engine source tree",
+          "note": "no palette manager function definitions found; dtxmgr.cpp only declares and calls pal_GetPalette"
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "group": "pal functions",
+          "tu": "PacketCompress.cpp | model_load.cpp",
+          "tu_confidence": "low"
+        },
+        {
+          "kind": "name_candidate",
+          "name": "pal2_ArePalettesEqual",
+          "confidence": "low",
+          "method": "caller position / local constants only"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac PEF pal2_ArePalettesEqual matched by caller position to pal_GetPalette"
+      ],
+      "seedpath_confidence": "low",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x42000)",
+      "in_current_unmapped_build": true,
+      "name_confidence": "medium",
+      "atlas_owner_guess": "PacketCompress.cpp (link-order only, low confidence)",
+      "recommended_owner_candidates": [
+        "model_load.cpp",
+        "dtxmgr.cpp",
+        "separate palette manager TU"
+      ],
+      "source_owner_caveat": "Do not use PacketCompress.cpp as confirmed owner"
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x42fc0",
+      "size": 73,
+      "name": null,
+      "source_owner": "palette manager TU uncertain",
+      "source_owner_confidence": "low",
+      "body_present": null,
+      "body_status": "anonymous_palette_family_candidate",
+      "body_confidence": "low",
+      "evidence": [
+        {
+          "kind": "source_absence",
+          "searched": "recon/engine source tree",
+          "note": "no palette manager function definitions found; dtxmgr.cpp only declares and calls pal_GetPalette"
+        },
+        {
+          "kind": "sibling_symbols",
+          "file": "build/sibling_symbols/pef_retail10_2000-11_Shogo.json",
+          "group": "pal functions",
+          "tu": "PacketCompress.cpp | model_load.cpp",
+          "tu_confidence": "low"
+        }
+      ],
+      "seedpaths": [
+        "Shogo Mac PEF palette symbol group; exact function unidentified"
+      ],
+      "seedpath_confidence": "low",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x42000)",
+      "in_current_unmapped_build": true,
+      "name_confidence": "low",
+      "atlas_owner_guess": "PacketCompress.cpp (link-order only, low confidence)",
+      "recommended_owner_candidates": [
+        "model_load.cpp",
+        "dtxmgr.cpp",
+        "separate palette manager TU"
+      ],
+      "source_owner_caveat": "Do not use PacketCompress.cpp as confirmed owner"
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x43010",
+      "size": 41,
+      "name": "hs_RemoveElement",
+      "source_owner": "recon/libs/dhashtable/dhashtable.cpp",
+      "source_owner_confidence": "high",
+      "body_present": true,
+      "body_status": "already_written_recon_body",
+      "body_confidence": "high",
+      "evidence": [
+        {
+          "kind": "recon_definition",
+          "path": "recon/libs/dhashtable/dhashtable.cpp",
+          "line": 383
+        },
+        {
+          "kind": "scope_boundary",
+          "note": "not palette; do not count as missing"
+        }
+      ],
+      "seedpaths": [
+        "Jupiter legacy tools/shared/engine/dhashtable.cpp"
+      ],
+      "seedpath_confidence": "medium",
+      "route": "SEED_NEAR_UNCONFIRMED",
+      "cluster": "(unlabelled Client.exe 0x43000)",
+      "in_current_unmapped_build": true
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x43180",
+      "size": 245,
+      "name": "ps_SetTexture",
+      "source_owner": "C:\\proj\\DE\\Client\\ParticleSystem.cpp (inferred)",
+      "source_owner_confidence": "medium",
+      "body_present": false,
+      "body_status": "parent_particle_unit",
+      "body_confidence": "medium",
+      "evidence": [
+        {
+          "kind": "scope_boundary",
+          "note": "particle TU, excluded from palette total; parent owns particle gap"
+        }
+      ],
+      "seedpaths": [
+        "parent particle audit"
+      ],
+      "seedpath_confidence": "low",
+      "route": "BINARY_GUIDED",
+      "cluster": "(unlabelled Client.exe 0x43000)",
+      "in_current_unmapped_build": true
+    }
+  ],
+  "ownership_notes": [
+    "ObjectMgr named factory/destroy and callbacks form a coherent native objectmgr.cpp unit; AVP2/Jupiter provide manager structure/source for factory/destroy, while callback algorithms are named by Shogo Mac/Linux symbols and absent from current recon.",
+    "Do not count the three 0x417f0–0x41840 rows as callbacks: they are not referenced by any of the 40 table slots.",
+    "VisitPVS has a current reconstructed TU with matching named algorithms, but target identities for the five rows are not tied; report zero confirmed missing bytes and retain 1477 unresolved.",
+    "IntersectLine source owns two clear missing world-walk bodies; AVP2 source has an ancestral implementation, but target’s LT1 callback signature differs. The 1B and 69B rows remain unresolved.",
+    "Palette source ownership remains weak: Shogo PEF groups names as PacketCompress.cpp | model_load.cpp by low-confidence static-init evidence; current PacketCompress.cpp is unrelated compressor code, while dtxmgr.cpp only declares and calls pal_GetPalette."
+  ]
+}

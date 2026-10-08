@@ -1,3 +1,14 @@
+// RECONSTRUCTED ordinary LT1 renderer-host source. Names marked OURS are descriptive.
+// AVP2 render.cpp supplies ancestry; native LT1 cache/palette/attachment/DLL ABI is authoritative.
+#define __CLIENTSHELL_METHODS__ // CClientMgr::InitConsole is used by this TU.
+#include "bdefs.h"
+#include "clientmgr_lt1.h"
+#include "dsys_interface.h"
+#include "concommand.h"
+#include "dstream.h"
+#include "quat_lt1.h"
+#include <stdio.h>
+#include <stdarg.h>
 #include <string.h>
 // Candidate Render.cpp fragment from the LT1 sys-cache initialization in AVP2/Jupiter.
 // Blood II target layout and owner are hypotheses; the routine is independently strict-matched.
@@ -19,17 +30,30 @@ void sc_Init(SysCache *pCache, unsigned long maxMem)
 
 // LT1 renderer-facing callbacks are declared as unresolved native dependencies only where
 // the verified RenderStruct ABI and r_InitRenderStruct wiring identify their slots.
+struct SharedTexture; struct DEPalette;
+struct RenderStructInit_t { RMode m_Mode; HWND m_hWnd; };
+struct DEPalMgr_t;
 struct RenderStruct_t
 {
     void *m_EngineCallback[13];
-    unsigned char m_RendererState[0x108 - 0x34];
-    void *m_hRenderDLL;
-    void *m_PaletteList;
+    unsigned long m_Width, m_Height;
+    BOOL m_bInitted;
+    unsigned long m_Unknown40[2],m_TextureMemory,m_TextureMemory8Bit;
+    int (*Init)(RenderStructInit_t *);
+    void (*Term)();
+    void (*SetSoftSky)(SharedTexture **);
+    void (*BindTexture)(SharedTexture *);
+    void (*UnbindTexture)(SharedTexture *);
+    DBOOL (*QueryDeletePalette)(DEPalette *);
+    void (*SetMasterPalette)(SharedTexture *);
+    unsigned char m_RemainingSlots[0x108-0x6c];
+    HINSTANCE m_hRenderDLL;
+    DEPalMgr_t *m_PaletteList;
 };
 typedef char RenderStruct_t_size_check[sizeof(RenderStruct_t) == 0x110 ? 1 : -1];
-class DObject; struct Attachment_t; struct HCONSOLEVAR_t;
+class DObject; struct Attachment_t;
 struct TextureData; struct SharedTexture; struct DEPalette; struct Colour;
-extern void r_ProcessAttachment(DObject *, Attachment_t *);
+extern DObject *r_ProcessAttachment(DObject *, Attachment_t *);
 extern TextureData *r_GetTexture(SharedTexture *, void *);
 extern void r_FreeTexture(SharedTexture *);
 extern DEPalette *r_DLinkToPalette(DLink *);
@@ -64,4 +88,319 @@ void r_InitRenderStruct(int bFullClear)
     g_Render.m_EngineCallback[10] = (void *)r_GetParameterValueFloat;
     g_Render.m_EngineCallback[11] = (void *)ci_GetVarValueString;
     g_Render.m_EngineCallback[12] = (void *)con_BlastServer;
+}
+
+// Native LT1 texture and palette views. Members are measured in Client and both renderer oracles.
+struct TextureData {
+    unsigned long m_ResType;
+    unsigned char m_Header[0x24];
+    DLink m_Link;
+    unsigned long m_AllocSize;
+    DEPalette *m_pPalette;
+    void *m_pSections;
+    SharedTexture *m_pSharedTexture;
+    unsigned long m_CacheFlags; // OURS: native cache registration writes 2.
+};
+struct SharedTexture {
+    void *m_pRenderData;
+    TextureData *m_pEngineData;
+    unsigned long m_Unknown8;
+    unsigned char m_Remaining[0x20-0xc];
+    struct FileIdentifier_t *m_pFile;
+};
+struct Colour { unsigned char a,r,g,b; };
+struct DEPalette {
+    DLink m_Link;
+    void *m_pRenderData;
+    unsigned long m_Keys[2];
+    Colour m_Colors[256];
+};
+struct TextureData_t;
+DRESULT dtx_Create(DStream *,DEPalMgr_t *,TextureData_t **,int);
+void dtx_Destroy(TextureData_t *);
+DStream *cf_OpenFileIdent(ClientFileMgr_t *,FileIdentifier_t *);
+void dfree(void *);
+DEPalMgr_t *pal_CreatePalMgr();
+void pal_DestroyPalMgr(DEPalMgr_t *);
+void pal_DeletePalette(DEPalMgr_t *,DEPalette *);
+void con_WhitePrintf(char *,...);
+void con_LoadBackground();
+void c_CommandHandler(char *);
+void vid_StopVideo();
+BOOL cis_RendererIsHere(RenderStruct_t *);
+BOOL cis_RendererGoingAway();
+extern ConsoleState_t g_ClientConsoleState;
+extern int g_bNullRender; // Native engine variable NullRender, ClientMgr.cpp and target branch verified.
+
+SysCache g_SysCache;
+RMode g_RMode;
+RenderStruct_t g_Render;
+
+void r_UnloadSystemTexture(TextureData *pTexture)
+{
+    g_SysCache.m_CurMem-=pTexture->m_AllocSize;
+    pTexture->m_pSharedTexture->m_pEngineData=0;
+    dl_Remove(&pTexture->m_Link);
+    --g_SysCache.m_List.m_nElements;
+    dfree(pTexture);
+}
+
+// OURS name for the native eviction helper: returns the number evicted, or -1 if no room exists.
+int sc_MakeRoom(CClientMgr *,SysCache *pCache,unsigned long required)
+{
+    int evicted=0;
+    while(required+pCache->m_CurMem>pCache->m_MaxMem) {
+        if(pCache->m_List.m_Head.m_pNext==&pCache->m_List.m_Head) return -1;
+        r_UnloadSystemTexture((TextureData *)pCache->m_List.m_Head.m_pPrev->m_pData);
+        ++evicted;
+    }
+    return evicted;
+}
+
+TextureData *r_LoadSystemTexture(SharedTexture *pShared,int *pEvicted)
+{
+    TextureData *pData=0;
+    CClientMgr *pMgr=g_ClientGlob.m_pClientMgr;
+    if(!pShared->m_pFile) return 0;
+    DStream *pStream=cf_OpenFileIdent(pMgr->m_hFileMgr,pShared->m_pFile);
+    if(!pStream) return 0;
+    DRESULT result=dtx_Create(pStream,g_Render.m_PaletteList,(TextureData_t **)&pData,0);
+    pStream->Release();
+    if(result!=DE_OK) return 0;
+    *pEvicted=sc_MakeRoom(pMgr,&g_SysCache,pData->m_AllocSize);
+    if(*pEvicted==-1) { dtx_Destroy((TextureData_t *)pData); return 0; }
+    pData->m_CacheFlags=2;
+    DLink *pLink=&pData->m_Link;
+    pLink->m_pData=pData;
+    pLink->m_pPrev=&g_SysCache.m_List.m_Head;
+    pLink->m_pNext=g_SysCache.m_List.m_Head.m_pNext;
+    pLink->m_pNext->m_pPrev=pLink;
+    pLink->m_pPrev->m_pNext=pLink;
+    ++g_SysCache.m_List.m_nElements;
+    g_SysCache.m_CurMem+=pData->m_AllocSize;
+    pShared->m_pEngineData=pData;
+    pData->m_pSharedTexture=pShared;
+    return pData;
+}
+
+TextureData *r_GetTexture(SharedTexture *pShared,void *pOut)
+{
+    TextureData *pData=pShared->m_pEngineData;
+    if(pData) {
+        dl_Remove(&pData->m_Link);
+        --g_SysCache.m_List.m_nElements;
+        DLink *pLink=&pData->m_Link;
+        pLink->m_pData=pData;
+        pLink->m_pPrev=&g_SysCache.m_List.m_Head;
+        pLink->m_pNext=g_SysCache.m_List.m_Head.m_pNext;
+        pLink->m_pNext->m_pPrev=pLink;
+        pLink->m_pPrev->m_pNext=pLink;
+        ++g_SysCache.m_List.m_nElements;
+        return pData;
+    }
+    int evicted;
+    return r_LoadSystemTexture(pShared,pOut?(int *)pOut:&evicted);
+}
+void r_FreeTexture(SharedTexture *pTexture)
+{
+    if(pTexture->m_pEngineData) r_UnloadSystemTexture(pTexture->m_pEngineData);
+}
+DEPalette *r_DLinkToPalette(DLink *pLink) { return (DEPalette *)pLink->m_pData; }
+Colour *r_GetPaletteColours(DEPalette *pPalette) { return pPalette?pPalette->m_Colors:0; }
+void *r_GetPaletteUnknownFunc(DEPalette *pPalette) { return pPalette?pPalette->m_pRenderData:0; }
+void r_SetPaletteUnknownFunc(DEPalette *pPalette,void *pData) { if(pPalette) pPalette->m_pRenderData=pData; }
+void r_RunConsoleString(char *pStr) { cc_HandleCommand(&g_ClientConsoleState,pStr); }
+void r_ConsolePrint(char *pFormat,...)
+{
+    char message[300];
+    va_list args;
+    va_start(args,pFormat);
+    vsprintf(message,pFormat,args);
+    va_end(args);
+    con_WhitePrintf(message);
+}
+float r_GetParameterValueFloat(HCONSOLEVAR_t *pVar) { return pVar?((DECommandVar_t *)pVar)->floatVal:0.0f; }
+
+// AVP2 seed macro back-evolved to the original DE codes, diagnostic names and ClientGlob flag.
+#define RETURN_INITRENDER_ERROR(err,param) { \
+    dsi_OnReturnError(err); \
+    if(g_DebugLevel>=1) dsi_PrintToConsole(g_ReturnErrString,"r_InitRender",#err,param); \
+    g_ClientGlob.m_bInitializingRenderer=FALSE; return err; }
+
+DRESULT r_InitRender(CClientMgr *pClientMgr,RMode *pMode)
+{
+    RenderStructInit_t init;
+    typedef void (*RenderDLLSetupFn)(RenderStruct_t *);
+    RenderDLLSetupFn setup;
+    char str[200];
+    HWND hWnd;
+    if(g_ClientGlob.m_bInitializingRenderer) return DE_OK;
+    g_ClientGlob.m_bInitializingRenderer=TRUE;
+    r_TermRender(pClientMgr,0);
+    hWnd=(HWND)dsi_GetMainWindow();
+    ShowWindow(hWnd,SW_RESTORE);
+    sc_Init(&g_SysCache,10000000);
+    memset(&init,0,sizeof(init));
+    init.m_hWnd=hWnd;
+    memcpy(&init.m_Mode,pMode,sizeof(RMode));
+    g_Render.m_hRenderDLL=LoadLibrary(pMode->m_RenderDLL);
+    if(!g_Render.m_hRenderDLL) {
+        cm_SetupError(pClientMgr,DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
+        RETURN_INITRENDER_ERROR(DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
+    }
+    setup=(RenderDLLSetupFn)GetProcAddress(g_Render.m_hRenderDLL,"RenderDLLSetup");
+    if(setup) {
+        setup(&g_Render);
+        g_Render.m_Width=pMode->m_Width;
+        g_Render.m_Height=pMode->m_Height;
+        if(g_Render.Init(&init)==0) {
+            pClientMgr->InitConsole();
+            g_Render.m_PaletteList=pal_CreatePalMgr();
+            if(pClientMgr->m_pMasterPalette && g_Render.SetMasterPalette)
+                g_Render.SetMasterPalette(pClientMgr->m_pMasterPalette);
+            if(!cis_RendererIsHere(&g_Render)) {
+                FreeLibrary(g_Render.m_hRenderDLL);
+                g_Render.m_hRenderDLL=0;
+                cm_SetupError(pClientMgr,DE_UNABLETORESTOREVIDEO);
+                RETURN_INITRENDER_ERROR(DE_UNABLETORESTOREVIDEO," ");
+            }
+            g_Render.m_bInitted=TRUE;
+            if(pClientMgr->m_pClientShell) pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell,5,0);
+            if(!pClientMgr->BindClientShellWorlds()) {
+                g_Render.m_bInitted=FALSE;
+                FreeLibrary(g_Render.m_hRenderDLL);
+                g_Render.m_hRenderDLL=0;
+                RETURN_INITRENDER_ERROR(DE_ERRORBINDINGWORLD," ");
+            }
+            SetFocus(hWnd);
+            pClientMgr->BindSharedTextures();
+            g_Render.SetSoftSky((SharedTexture **)pClientMgr->m_Unk_101C);
+            memcpy(&g_RMode,&init.m_Mode,sizeof(RMode));
+            sprintf(str,"CardDesc %s",init.m_Mode.m_InternalName); c_CommandHandler(str);
+            sprintf(str,"RenderDLL %s",init.m_Mode.m_RenderDLL); c_CommandHandler(str);
+            sprintf(str,"ScreenWidth %d",init.m_Mode.m_Width); c_CommandHandler(str);
+            sprintf(str,"ScreenHeight %d",init.m_Mode.m_Height); c_CommandHandler(str);
+            con_LoadBackground();
+            if(pClientMgr->m_pClientShell) pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell,3,0);
+            g_ClientGlob.m_bInitializingRenderer=FALSE;
+            return DE_OK;
+        }
+    }
+    FreeLibrary(g_Render.m_hRenderDLL);
+    g_Render.m_hRenderDLL=0;
+    cm_SetupError(pClientMgr,DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
+    RETURN_INITRENDER_ERROR(DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
+}
+
+DRESULT r_TermRender(CClientMgr *pClientMgr,int surfaceHandling)
+{
+    if(!g_Render.m_bInitted) return DE_OK;
+    if(pClientMgr->m_pClientShell) pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell,4,0);
+    vid_StopVideo();
+    if(!cis_RendererGoingAway() && surfaceHandling==1) {
+        cm_SetupError(pClientMgr,DE_UNABLETORESTOREVIDEO);
+        RETURN_ERROR(1,r_TermRender,DE_UNABLETORESTOREVIDEO);
+    }
+    pClientMgr->TermConsole();
+    pClientMgr->UnbindSharedTextures();
+    pClientMgr->UnbindClientShellWorlds();
+    if(g_Render.m_hRenderDLL) {
+        g_Render.Term();
+        FreeLibrary(g_Render.m_hRenderDLL);
+        g_Render.m_hRenderDLL=0;
+    }
+    DLink *next;
+    for(DLink *link=g_SysCache.m_List.m_Head.m_pNext;link!=&g_SysCache.m_List.m_Head;link=next) {
+        next=link->m_pNext;
+        r_UnloadSystemTexture((TextureData *)link->m_pData);
+    }
+    if(g_Render.m_PaletteList) { pal_DestroyPalMgr(g_Render.m_PaletteList); g_Render.m_PaletteList=0; }
+    if(!g_bNullRender) ClipCursor(0);
+    g_Render.m_bInitted=FALSE;
+    r_InitRenderStruct(FALSE);
+    return DE_OK;
+}
+void r_BindTexture(SharedTexture *pTexture)
+{
+    pTexture->m_Unknown8=0;
+    pTexture->m_pEngineData=0;
+    if(g_Render.m_bInitted) g_Render.BindTexture(pTexture);
+}
+void r_UnbindTexture(SharedTexture *pTexture)
+{
+    if(g_Render.m_bInitted) g_Render.UnbindTexture(pTexture);
+    if(pTexture->m_pEngineData) {
+        r_UnloadSystemTexture(pTexture->m_pEngineData);
+        pTexture->m_pEngineData=0;
+    }
+}
+// OURS names for the measured palette eviction and callback adapter.
+void r_DeletePalette(DEPalette *pPalette)
+{
+    if(!g_Render.m_bInitted || !g_Render.QueryDeletePalette(pPalette)) return;
+    pal_DeletePalette(g_Render.m_PaletteList,pPalette);
+    DLink *next;
+    for(DLink *link=g_SysCache.m_List.m_Head.m_pNext;link!=&g_SysCache.m_List.m_Head;link=next) {
+        next=link->m_pNext;
+        TextureData *pTexture=(TextureData *)link->m_pData;
+        if(pTexture->m_pPalette==pPalette) r_UnloadSystemTexture(pTexture);
+    }
+}
+void pal_ForEachPalette_OURS(DEPalMgr_t *,void (*)(DEPalette *,void *),void *);
+void r_EvictPalettes_OURS(void *pUser)
+{
+    pal_ForEachPalette_OURS(g_Render.m_PaletteList,(void (*)(DEPalette *,void *))r_DeletePalette,pUser);
+}
+
+DRESULT cm_MoveObject(CClientMgr *,DObject *,DVector *,DBOOL);
+DRESULT cm_RotateObject(CClientMgr *,DObject *,DRotation *);
+void ic_SetupModelNodeTransform(ModelInstance *,DDWORD,DVector *,DRotation *);
+void ic_SetupRotationFromMatrix(DRotation *,DMatrix *);
+DObject *r_ProcessAttachment(DObject *pParent, Attachment_t *pAttachment)
+{
+    CClientMgr *pMgr=g_ClientGlob.m_pClientMgr;
+    DObject *pChild;
+    DVector pos, right, up, forward;
+    DRotation baseRot, childRot;
+    DMatrix baseMatrix, offsetMatrix, composedMatrix;
+
+    pChild = cm_FindObject(pMgr, pAttachment->m_nChildID);
+    if(!pChild)
+        return NULL;
+
+    BOOL useSocket=(pParent->m_ObjectType == OT_MODEL && pAttachment->m_iSocket != (DDWORD)-1);
+    // A valid model socket supplies the attachment origin and base rotation.
+    // The positional offset remains expressed in the parent's object basis.
+    if(useSocket)
+    {
+        ic_SetupModelNodeTransform((ModelInstance*)pParent, pAttachment->m_iSocket, &pos, &baseRot);
+    }
+    else
+    {
+        pos = pParent->m_Pos;
+        // Native fallback reads the parent rotation after cm_MoveObject.
+    }
+
+    quat_GetVectors((float*)&pParent->m_Rotation,
+                    (float*)&right, (float*)&up, (float*)&forward);
+    VEC_ADDSCALED(pos, pos, right, pAttachment->m_OffsetPos.x);
+    VEC_ADDSCALED(pos, pos, up, pAttachment->m_OffsetPos.y);
+    VEC_ADDSCALED(pos, pos, forward, pAttachment->m_OffsetPos.z);
+
+    cm_MoveObject(pMgr, pChild, &pos, FALSE);
+
+    // Native fallback path multiplies offset rotation by parent rotation;
+    // the socket path composes the same offset with the model-node rotation.
+    if(useSocket) quat_ConvertToMatrix((float*)&baseRot, baseMatrix.m);
+    else quat_ConvertToMatrix((float*)&pParent->m_Rotation, baseMatrix.m);
+    quat_ConvertToMatrix((float*)&pAttachment->m_OffsetRot, offsetMatrix.m);
+    MatMul(&composedMatrix, &offsetMatrix, &baseMatrix);
+    if(useSocket)
+        quat_ConvertFromMatrix((float*)&childRot, composedMatrix.m);
+    else
+        ic_SetupRotationFromMatrix(&childRot, &composedMatrix);
+    cm_RotateObject(pMgr, pChild, &childRot);
+
+    // Native common epilogue restores the child object pointer to EAX.
+    return pChild;
 }

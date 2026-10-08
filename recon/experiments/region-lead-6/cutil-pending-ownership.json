@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-6-cutil-pending",
+ "sources": [
+  "recon/engine/units/managers/C_Util.cpp"
+ ],
+ "members": [],
+ "class": "Supported source family/ownership audit; compilation still requires registered real owner",
+ "new_evidence": "Native C_Util updated/shader/texture/object source owner, ShogoMac and AVP2/Jupiter ancestry; 3594missing ClientB includingSendUpdate. Complete25body patch rejected protected bindings; no source credit.",
+ "native_missing_bytes_client": 3594,
+ "insights": [
+  "recon/experiments/region-lead-6/ownership-audit.json"
+ ],
+ "next_discriminator": "Confirm entire native ABI/source context; register actual TU as integrator before compilation for source-absent families. Preserve alloldstrict and protected data/callbindings."
+}

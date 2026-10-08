@@ -1,0 +1,188 @@
+{
+  "task": "native 2.1 ObjectMgr factory/destructor static recovery",
+  "scope": "private candidate only; no canonical edits, compile, or binary execution",
+  "source_owner": {
+    "path_hypothesis": "C:\\proj\\DE\\Shared\\objectmgr.cpp",
+    "confidence": "medium",
+    "evidence": [
+      "Shogo Mac retail PEF names all object-manager callbacks and om_* in the objectmgr.cpp | PacketCompress.cpp TU group; TU confidence is low/mixed",
+      "native 2.1 code directly confirms both bodies and their call-table roles",
+      "Client/Server target code has matching semantic flow despite compiler differences"
+    ]
+  },
+  "native_evidence": "objectmgr-factory-destroy.native.txt",
+  "candidate": "objectmgr-factory-destroy.cpp",
+  "functions": [
+    {
+      "name": "om_CreateObject",
+      "client": {
+        "image": "assets/b2.1/Client.exe",
+        "rva": "0x420e0",
+        "size": 583,
+        "calling_convention_observation": "All three arguments are on the stack: entry [esp+4]=ObjectMgr*, [esp+8]=ObjectCreateStruct*, [esp+0xc]=DObject**; ECX is not the manager argument."
+      },
+      "server": {
+        "image": "assets/b2.1/Server.dll",
+        "rva": "0x1aaab",
+        "size": 551,
+        "calling_convention_observation": "ObjectMgr* is stack argument 1"
+      },
+      "confidence": "high",
+      "flow": [
+        "*out=NULL",
+        "unsigned OCS type >=10: DE_ERROR report with OCS filename, return 1",
+        "allocate from bank at ObjectMgr+0x60+type*0x1c",
+        "copy flags, position, rotation, scale and initialize base defaults",
+        "insert DObject+0x1c at head of ObjectMgr list at +0x178+type*0x10 and increment count",
+        "invoke type table slot 0 (Init) with manager, OCS, object",
+        "store *out and return DE_OK"
+      ],
+      "type_table": {
+        "client_base_va": "0x4890f0",
+        "server_base_va": "0x100490b0",
+        "entry_size": 16,
+        "slots": [
+          "Init",
+          "Term",
+          "Center",
+          "Radius"
+        ],
+        "callback_names_from_Shogo_Mac": [
+          "BaseInit",
+          "ModelInit",
+          "WorldModelInit",
+          "SpriteInit",
+          "LightInit",
+          "CameraInit",
+          "PSInit",
+          "PGInit",
+          "LSInit",
+          "ContainerInit"
+        ]
+      }
+    },
+    {
+      "name": "om_DestroyObject",
+      "client": {
+        "image": "assets/b2.1/Client.exe",
+        "rva": "0x42330",
+        "size": 204
+      },
+      "server": {
+        "image": "assets/b2.1/Server.dll",
+        "rva": "0x1acd2",
+        "size": 188
+      },
+      "confidence": "high",
+      "flow": [
+        "read signed type byte at DObject+0x6e",
+        "if scalar +0xe0 nonzero unlink DLink +0xf0",
+        "if scalar +0xfc nonzero unlink DLink +0x110",
+        "call obj_RemoveNodeObjFromBsp",
+        "unlink object list DLink +0x1c and decrement count",
+        "if signed type<10 dispatch type table slot 1 (Term)",
+        "push object onto bank freelist at ObjectMgr+0x60+type*0x1c, bank+0x18",
+        "return DE_OK"
+      ],
+      "type_table": {
+        "client_base_va": "0x4890f0",
+        "server_base_va": "0x100490b0",
+        "entry_size": 16,
+        "term_names_from_Shogo_Mac": [
+          "BaseTerm",
+          "ModelTerm",
+          "BaseTerm",
+          "BaseTerm",
+          "BaseTerm",
+          "BaseTerm",
+          "PSTerm",
+          "PGTerm",
+          "LSTerm",
+          "BaseTerm"
+        ]
+      }
+    }
+  ],
+  "field_evidence": {
+    "ObjectCreateStruct_from_released_basedefs_de_h": {
+      "type": "+0x00 word",
+      "flags": "+0x04 dword",
+      "position": "+0x08..+0x10",
+      "scale": "+0x14..+0x1c",
+      "rotation": "+0x20..+0x2c",
+      "container_code": "+0x30 word",
+      "user_data": "+0x34 dword (not copied by native factory)",
+      "filename": "+0x38"
+    },
+    "native_DObject_initialization": {
+      "link0": "+0x00/+0x04 self",
+      "link1": "+0x0c/+0x10 self; +0x14 data=self",
+      "bsp_links": "+0x18=NULL",
+      "flags": "+0x28=OCS flags",
+      "user_flags": "+0x2c=0",
+      "RGBA": "+0x30..+0x32=0; +0x33=255",
+      "attachments": "+0x34=NULL",
+      "position": "+0x38..+0x40=OCS pos",
+      "rotation": "+0x44..+0x50=OCS rotation",
+      "scale": "+0x54..+0x5c=OCS scale",
+      "radius": "+0x60=0",
+      "ObjectID": "+0x68=0xffff",
+      "WTFrameCode": "+0x6c=(WORD)(global at Client VA 0x4890d8 / Server VA 0x10049098 - 1); global unchanged",
+      "object_type": "+0x6e=OCS type byte",
+      "priority": "+0x6f=0",
+      "user_data_pointer": "+0x70=0",
+      "velocity_and_acceleration": "+0x74..+0x88=0",
+      "friction": "+0x8c=5.0f",
+      "mass": "+0x90=30.0f",
+      "force_ignore_limit_sqr": "+0x94=1000000.0f",
+      "standing_on_pointers": "+0x98/+0x9c=0",
+      "min_and_max_box": "+0xa0..+0xb4=0",
+      "dims": "+0xb8..+0xc0=1.0f each",
+      "DLink_at_c4": "+0xc4/+0xc8 self",
+      "DLink_at_d0": "+0xd8 data=self; +0xd0/+0xd4 not written here",
+      "internal_flags": "+0xdc=0",
+      "destroy_gates": "+0xe0=0; +0xfc=0",
+      "DLink_at_f0": "+0xf0/+0xf4 self; +0xf8 data=self",
+      "DLink_at_110": "+0x110/+0x114 self; +0x118 data=self",
+      "client_flags": "+0x11c=0",
+      "server_data_pointer": "+0x124=0"
+    },
+    "known_unwritten_or_semantic_gaps": [
+      "+0x64 remains untouched by native om_CreateObject; Server sm_CreateServerData later writes 1.0 there",
+      "+0x6a serialize ID is untouched here",
+      "OCS user_data +0x34 is not copied by this native body",
+      "+0xe0 and +0xfc are compared as x87 floats against zero but their names/meaning are unknown; conditional nodes +0xf0 and +0x110 are unlinked",
+      "+0xd0/+0xd4 links untouched; only embedded data pointer +0xd8 is set",
+      "frame-code source global has code role supported by DObject::m_WTFrameCode usage; native globals are Client VA 0x4890d8 and Server VA 0x10049098; source name unresolved and candidate uses an explicitly OURS alias",
+      "client/server callable ABI differs at entry even though source function parameter list is identical; preserve per-image compiler convention"
+    ]
+  },
+  "allocation_failure": {
+    "observation": "Client inline and Server sb_Allocate return paths have no native graceful null-object branch before initialization",
+    "confidence": "high"
+  },
+  "verification": {
+    "execution": "none",
+    "compile": "none",
+    "transcripts": "static read-only disassembly generated from target PE sections",
+    "native_gate": "not run; parent owns integration and ABI review"
+  },
+  "call_targets": {
+    "client": {
+      "on_return_error": "0x421490",
+      "conditional_error_print": "0x422460",
+      "struct_bank_page_allocator": "0x468790 (called from inlined allocation path)",
+      "obj_RemoveNodeObjFromBsp": "0x41cdd0"
+    },
+    "server": {
+      "on_return_error": "0x10025cdb",
+      "conditional_error_print": "0x1000add4",
+      "sb_Allocate": "0x10001a1c",
+      "obj_RemoveNodeObjFromBsp": "0x1000835d"
+    },
+    "indirect_table_calls": {
+      "factory_init_slot": "base + type*16 + 0",
+      "destroy_term_slot": "base + type*16 + 4"
+    }
+  }
+}

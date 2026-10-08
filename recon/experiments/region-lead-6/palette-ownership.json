@@ -1,0 +1,40 @@
+{
+ "family": "LT1 palette manager",
+ "exact_original_TU": "unknown; ShogoMac mixed PacketCompress.cpp | model_load.cpp attribution",
+ "ownership_support": "Native contiguous428B manager create/destroy/get/equality/foreach, DTX and renderercallers, ShogoMac sixexactpal API identities. Native manager30DLink hashbuckets +count168 size16c; paletteDLink0/renderData c/keys10,14/colors18 size418.",
+ "functions": [
+  [
+   "pal_CreatePalMgr",
+   "0x42e40",
+   42
+  ],
+  [
+   "pal_DestroyPalMgr",
+   "0x42e70",
+   67
+  ],
+  [
+   "pal_GetPalette",
+   "0x42ec0",
+   187
+  ],
+  [
+   "pal2_ArePalettesEqual",
+   "0x42f80",
+   59
+  ],
+  [
+   "pal_ForEachPalette",
+   "0x42fc0",
+   73
+  ],
+  [
+   "pal_DeletePalette",
+   "0x43010",
+   41
+  ]
+ ],
+ "source_status": "First five bodies absent; DeletePalette algorithm is byte-folded/shared with existing hash-element deletion source at43010, so existing-source alias earns no newnativebytecredit. No palette body compile attempted.",
+ "layout_ABI_followup": "Existing renderer Source uses syntheticstructDEPalette, whereas DTX and sibling paletteGet useDEPalette_t. Match all owning API views with verifier protecting oldrendererstrict functions; no type/constant renaming or placement to force proof.",
+ "ancestry": "Jupiter/AVP2 palette-family support not yet located; later sources cannotbeassumed. Native+Shogo symbols are directancestry/support."
+}

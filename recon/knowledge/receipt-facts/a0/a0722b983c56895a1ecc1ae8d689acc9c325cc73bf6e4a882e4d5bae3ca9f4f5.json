@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Client.exe new binding conflicts: ['?g_CUtilObjectFunctions_OURS@@3PAUCUtilObjectFunctions_OURS@@A', '?g_ObjectTypeFns@@3PAUObjectTypeFns_t@@A', 'C_Util.obj!$T36685', 'cobject_wave.obj!$T256']"}

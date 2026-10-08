@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-6-leech-pending",
+ "sources": [],
+ "members": [],
+ "class": "Supported source family/ownership audit; compilation still requires registered real owner",
+ "new_evidence": "LT1 Leech bank/native global490f68, existingClientShell/setupobject callers, ShogoMac BaseLeechFn andLeech.cpp lineage; native3bodies83B. Later Jupiter linked-list/critical-section ancestry differs. Nativebank24 conflicts incompleteold20byteLeech view; lifecycle names unresolved. Ownershipfamily supported, exactTU/path unknown.",
+ "native_missing_bytes_client": 83,
+ "insights": [
+  "recon/experiments/region-lead-6/ownership-audit.json"
+ ],
+ "next_discriminator": "Confirm entire native ABI/source context; register actual TU as integrator before compilation for source-absent families. Preserve alloldstrict and protected data/callbindings."
+}

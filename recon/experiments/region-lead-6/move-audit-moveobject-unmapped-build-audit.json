@@ -1,0 +1,187 @@
+{
+  "scope": "MoveObject cluster rows in candidates/region-lead-6/unmapped-build.json",
+  "source": "recon/engine/DE/Shared/MoveObject.cpp",
+  "totals": {
+    "client_rows": 6,
+    "client_target_bytes": 13649,
+    "server_rows": 2,
+    "server_target_bytes": 1030,
+    "body_present_rows": 8,
+    "genuinely_missing_algorithms": 0,
+    "largest_genuinely_missing_unit": null,
+    "largest_written_but_unaccepted_body": {
+      "module": "Client.exe",
+      "rva": "0x3bef0",
+      "name": "CheckIntersectOnMovement(MoveState*, DObject*)",
+      "target_size": 3929
+    }
+  },
+  "ownership_and_context": {
+    "link_order": "MoveObject.cpp is registered for Client.exe and Server.dll. The TU comment records Server.dll 0x15b03..0x18505 as model_ops.cpp < MoveObject.cpp < NetMgr.cpp; the header records the corresponding module neighborhood. The extent attribution is also pinned by analysis/atlas.json to recon/engine/LOG.md wave 4.",
+    "layout_support": "moveobject.h records a 0x64-byte MoveState view, grounded in Server.dll se_InitWorldModel at 0x2022a and Shogo Linux names. MoveObject.cpp has local Node_t, FastNode_t, MOWorldBsp, CollideRequest and CollideInfo views, with offsets labeled STRICT where established. analysis/atlas.json still says layout_known=false for all eight residual rows, so this is useful source support, not a claim that every original layout field is verified.",
+    "ancestry": "The checked-in TU identifies AVP2-Reconstructed src/shared/moveobject.cpp as the source seed, back-evolved to the LithTech 1.0 model. Its comments cite Shogo 2.2 beta debug server code for statement order, Shogo Linux server symbols for names/signatures, and Shogo Mac evidence. Atlas ancestry marks the six Client targets as identical b2.0 binary ancestors except RotateWorldModel, and the two Server targets as identical sdk24.2a binary ancestors. These siblings and earlier binaries are evidence, not proof of the b2.1 source body.",
+    "oracle_scope": "Retail images remain read-only oracles. Client and Server strict status is image-specific: a strict Server peer does not make its Client counterpart strict. The b2.0 images and SDK 24.2a are ancestry oracles only.",
+    "client_binding_diagnosis": "All six Client candidate symbols exist in the MoveObject.obj build record, but analysis/engine_recon_status.json marks them UNPROVEN with expected=null; consequently they are absent from accepted Client state. Source comments document Client /O2 versus Server /O1 and the corresponding inline budget differences. Inference: optimization, inlining, and image-specific linking explain why some Server peers bind strictly while the Client copies do not; the recorded evidence does not prove one exact codegen cause. No compilation or verification was run for this audit."
+  },
+  "rows": [
+    {
+      "module": "Client.exe",
+      "rva": "0x39e00",
+      "size": 2381,
+      "name": "MoveObject(MoveState*, _CVector<float>, unsigned long)",
+      "owning_source": "recon/engine/DE/Shared/MoveObject.cpp",
+      "body_present": true,
+      "body_symbol": "?MoveObject@@YAXPAUMoveState@@V?$_CVector@M@@K@Z",
+      "evidence": [
+        "Source definition is present at MoveObject.cpp:307.",
+        "analysis/engine_recon_status.json lists MoveObject.obj symbol size 2400 as UNPROVEN, expected=null; the target boundary is 0x39e00 size 2381.",
+        "Atlas assigns high-confidence MoveObject.cpp ownership from the MoveObject extent; the neighboring Client rows and source-order match support this symbol attribution.",
+        "The same source symbol is strict in Server.dll at 0x15f5d, but that per-image proof does not transfer to Client.exe."
+      ],
+      "ancestry": "Atlas: b2.0 binary ancestor, identical. TU comments: AVP2-Reconstructed movement source back-evolved to LT1; Shogo debug supplies ordering/context and Shogo Linux supplies names.",
+      "confidence": {
+        "body_present": "high",
+        "target_to_body": "high; unique source symbol, matching MoveObject extent and adjacent strict boundaries, but no current Client strict binding"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3a7e0",
+      "size": 1231,
+      "name": "CollideAgainstObjects(MoveState*, _CVector<float>&, _CVector<float>&)",
+      "owning_source": "recon/engine/DE/Shared/MoveObject.cpp",
+      "body_present": true,
+      "body_symbol": "?CollideAgainstObjects@@YAXPAUMoveState@@AAV?$_CVector@M@@1@Z",
+      "evidence": [
+        "Source definition is present at MoveObject.cpp:627.",
+        "analysis/engine_recon_status.json lists the corresponding MoveObject.obj symbol at 1232 bytes as UNPROVEN, expected=null; the target boundary is 0x3a7e0 size 1231.",
+        "Atlas assigns high-confidence MoveObject.cpp ownership from the MoveObject extent and identifies b2.0 as an identical binary ancestor."
+      ],
+      "ancestry": "Atlas: b2.0 binary ancestor, identical; TNN client is only a near sibling. The source TU's AVP2 seed is an ancestry hypothesis, not proof.",
+      "confidence": {
+        "body_present": "high",
+        "target_to_body": "medium-high; matching candidate symbol and size/order, but original target name is not held and no Client strict binding exists"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3aed0",
+      "size": 2138,
+      "name": "DoSolidWMCollision(MoveState*, DObject*, _CVector<float>&, _CVector<float>&, int, int&)",
+      "owning_source": "recon/engine/DE/Shared/MoveObject.cpp",
+      "body_present": true,
+      "body_symbol": "?DoSolidWMCollision@@YAHPAUMoveState@@PAVDObject@@AAV?$_CVector@M@@2HAAH@Z",
+      "evidence": [
+        "Source definition is present at MoveObject.cpp:792.",
+        "analysis/engine_recon_status.json lists the corresponding MoveObject.obj symbol at 2144 bytes as UNPROVEN, expected=null; the target boundary is 0x3aed0 size 2138.",
+        "The same source symbol is strict in Server.dll at 0x16b65.",
+        "Atlas assigns high-confidence MoveObject.cpp ownership and b2.0 identical binary ancestry."
+      ],
+      "ancestry": "Atlas: b2.0 binary ancestor, identical. Shogo Linux symbol inventory includes DoSolidWMCollision; the TU comments state the inline helper is emitted out-of-line where the compiler's budget requires it.",
+      "confidence": {
+        "body_present": "high",
+        "target_to_body": "high; unique candidate symbol, target order/extent, and strict Server peer"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3bef0",
+      "size": 3929,
+      "name": "CheckIntersectOnMovement(MoveState*, DObject*)",
+      "owning_source": "recon/engine/DE/Shared/MoveObject.cpp",
+      "body_present": true,
+      "body_symbol": "?CheckIntersectOnMovement@@YAHPAUMoveState@@PAVDObject@@@Z",
+      "evidence": [
+        "Source definition is present at MoveObject.cpp:1086.",
+        "analysis/engine_recon_status.json lists the corresponding MoveObject.obj symbol at 3792 bytes as UNPROVEN, expected=null; the target boundary is 0x3bef0 size 3929.",
+        "The same source symbol is strict in Server.dll at 0x173b0.",
+        "Atlas assigns high-confidence MoveObject.cpp ownership and b2.0 identical binary ancestry."
+      ],
+      "ancestry": "Atlas: b2.0 binary ancestor, identical; near siblings exist in Kiss, Sanity and TNN clients. Those sibling correspondences do not replace the b2.1 oracle.",
+      "confidence": {
+        "body_present": "high",
+        "target_to_body": "high; unique candidate symbol, source order, atlas extent and strict Server peer"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3d570",
+      "size": 2285,
+      "name": "RotateWorldModel(MoveState*, DRotation_t*)",
+      "owning_source": "recon/engine/DE/Shared/MoveObject.cpp",
+      "body_present": true,
+      "body_symbol": "?RotateWorldModel@@YAXPAUMoveState@@PAUDRotation_t@@@Z",
+      "evidence": [
+        "Source definition is present at MoveObject.cpp:1470.",
+        "analysis/engine_recon_status.json lists the corresponding MoveObject.obj symbol at 2304 bytes as UNPROVEN, expected=null; the target boundary is 0x3d570 size 2285.",
+        "Atlas maps the Blood II function to Shogo Linux RotateWorldModel__FP9MoveStateP11DRotation_t at 0x6e8fc with high confidence; Shogo Mac independently maps the same function name.",
+        "The same source symbol is strict in Server.dll at 0x17dfd."
+      ],
+      "ancestry": "Atlas has no binary-ancestor depth for this Client function and labels its primary seed binary-guided only. The checked-in TU uses AVP2 as back-evolution context; Shogo Linux/Mac support the identity/name, not strict body equivalence.",
+      "confidence": {
+        "body_present": "high",
+        "target_to_body": "high; high-confidence Linux symbol mapping, Mac agreement, source signature and strict Server peer"
+      }
+    },
+    {
+      "module": "Client.exe",
+      "rva": "0x3de60",
+      "size": 1685,
+      "name": "MaybeCollideWorldModel(MoveState*, DObject*)",
+      "owning_source": "recon/engine/DE/Shared/MoveObject.cpp",
+      "body_present": true,
+      "body_symbol": "?MaybeCollideWorldModel@@YAXPAUMoveState@@PAVDObject@@@Z",
+      "evidence": [
+        "Source definition is present at MoveObject.cpp:1593.",
+        "analysis/engine_recon_status.json lists the corresponding MoveObject.obj symbol at 1696 bytes as UNPROVEN, expected=null; the target boundary is 0x3de60 size 1685.",
+        "The same source symbol is strict in Server.dll at 0x18120.",
+        "Atlas assigns high-confidence MoveObject.cpp ownership and b2.0 identical binary ancestry."
+      ],
+      "ancestry": "Atlas: b2.0 binary ancestor, identical; TNN client is a near sibling. The function's required MoveState/WorldModel fields have reconstructed views in this TU, while atlas layout_known remains false.",
+      "confidence": {
+        "body_present": "high",
+        "target_to_body": "high; unique candidate symbol, target extent/order, and strict Server peer"
+      }
+    },
+    {
+      "module": "Server.dll",
+      "rva": "0x166e0",
+      "size": 514,
+      "name": "CollideAgainstObjects(MoveState*, _CVector<float>&, _CVector<float>&)",
+      "owning_source": "recon/engine/DE/Shared/MoveObject.cpp",
+      "body_present": true,
+      "body_symbol": "?CollideAgainstObjects@@YAXPAUMoveState@@AAV?$_CVector@M@@1@Z",
+      "evidence": [
+        "Source definition is present at MoveObject.cpp:627.",
+        "analysis/engine_recon_status.json lists the corresponding Server MoveObject.obj symbol at 514 bytes as UNPROVEN, expected=null; the target boundary is 0x166e0 size 514.",
+        "Atlas assigns high-confidence MoveObject.cpp ownership, identifies sdk24.2a as an identical binary ancestor, and gives near-sibling correspondences in Sanity and TNN servers.",
+        "The Client peer at 0x3a7e0 is also present in source but is not strict; neither image's accepted state can establish this Server body."
+      ],
+      "ancestry": "Atlas: sdk24.2a binary ancestor, identical. The TU comments cite Shogo Linux symbols for names and Shogo debug source order; these are supporting evidence, not proof.",
+      "confidence": {
+        "body_present": "high",
+        "target_to_body": "medium-high; candidate symbol size exactly matches target and source order is consistent, but no strict binding exists"
+      }
+    },
+    {
+      "module": "Server.dll",
+      "rva": "0x17bf9",
+      "size": 516,
+      "name": "GrowDim(MoveState*, int, float&)",
+      "owning_source": "recon/engine/DE/Shared/MoveObject.cpp",
+      "body_present": true,
+      "body_symbol": "?GrowDim@@YAXPAUMoveState@@HAAM@Z",
+      "evidence": [
+        "Source definition is present at MoveObject.cpp:1398.",
+        "analysis/engine_recon_status.json lists the corresponding Server MoveObject.obj symbol at 516 bytes as UNPROVEN, expected=null; the target boundary is 0x17bf9 size 516.",
+        "The Client peer is strict at 0x3d2f0 (target size 639); the source body is therefore already present and proved for that image only.",
+        "Atlas assigns high-confidence MoveObject.cpp ownership and sdk24.2a identical binary ancestry. Its Shogo Linux GrowDim name assignment is low-confidence callee-position evidence."
+      ],
+      "ancestry": "Atlas: sdk24.2a binary ancestor, identical. Shogo Linux independently supplies the GrowDim signature at sibling address 0x6c9dc, but that attribution is low confidence; source/TU placement and binary ancestor are stronger evidence.",
+      "confidence": {
+        "body_present": "high",
+        "target_to_body": "high; exact target/object size, source order, atlas TU ownership and strict Client peer"
+      }
+    }
+  ]
+}

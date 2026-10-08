@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Client.exe new binding conflicts: ['?cf_GetFileIdentifier@@YAPAUFileIdentifier_t@@PAUClientFileMgr_t@@PAUFileRef_t@@E@Z', '?cf_GetFileIdentifier@@YAPAUFileIdentifier_t@@PAUClientFileMgr_t@@PAUFileRef_t@@H@Z', '?g_ScreenHeight@@3HA', '?g_ScreenHeight@@3JA', '?g_ScreenWidth@@3HA', '?g_ScreenWidth@@3JA']"}

@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-6-netmgr-pending",
+ "sources": [
+  "recon/engine/DE/NewNet/NetMgr.cpp"
+ ],
+ "members": [],
+ "class": "Supported source family/ownership audit; compilation still requires registered real owner",
+ "new_evidence": "Three actual missing NetMgr methods GetSessionList/FreeSessionList/GetDriver154B; most4585unmappedB Sourcepresent. Native driverd0/GetSessionListslot1c/sessionnext1098/driverCMoArray30 namestr4 and AVP2 ancestry. Shared declaration context must preserve alloldstricts.",
+ "native_missing_bytes_client": 154,
+ "insights": [
+  "recon/experiments/region-lead-6/ownership-audit.json"
+ ],
+ "next_discriminator": "Confirm entire native ABI/source context; register actual TU as integrator before compilation for source-absent families. Preserve alloldstrict and protected data/callbindings."
+}

@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-6-polygrid-pending",
+ "sources": [
+  "recon/engine/units/engine_avp2/de_objects.cpp"
+ ],
+ "members": [],
+ "class": "Supported source family/ownership audit; compilation still requires registered real owner",
+ "new_evidence": "World object/polygrid unit/native siblingAVP2 de_nodes ancestry; leaf head164/dims170174/eightbounds vertices +-127;667Client282Server missing. Correct private source family remains blocked by prior homogeneous helper constant ownership; no repeated compile.",
+ "native_missing_bytes_client": 667,
+ "insights": [
+  "recon/experiments/region-lead-6/ownership-audit.json"
+ ],
+ "next_discriminator": "Confirm entire native ABI/source context; register actual TU as integrator before compilation for source-absent families. Preserve alloldstrict and protected data/callbindings."
+}

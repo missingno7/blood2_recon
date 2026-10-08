@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["ftclient.obj!?ftc_Init@@YAPAUFTClient_t@@PAUFTCInitStruct_t@@@Z","ftclient.obj!?ftc_Term@@YAXPAUFTClient_t@@@Z","ftclient.obj!?ftc_GetUserData1@@YAPAXPAUFTClient_t@@@Z","ftclient.obj!?ftc_SetUserData1@@YAXPAUFTClient_t@@PAX@Z","ftclient.obj!?clienthack_NewFile@@YAXGKPAD@Z","ftclient.obj!?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z"]}

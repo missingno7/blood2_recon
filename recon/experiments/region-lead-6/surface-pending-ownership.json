@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-6-surface-pending",
+ "sources": [
+  "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp"
+ ],
+ "members": [],
+ "class": "Supported source family/ownership audit; compilation still requires registered real owner",
+ "new_evidence": "ClientDE surface/pixel/border/blit owner, released slots/Shogo names/native28byteSurface/AVP2winclientde ancestry. 37absent bodies9052B; allocator/destructor templates Sourcepresent excluded; exact original source path uncertain.",
+ "native_missing_bytes_client": 9052,
+ "insights": [
+  "recon/experiments/region-lead-6/ownership-audit.json"
+ ],
+ "next_discriminator": "Confirm entire native ABI/source context; register actual TU as integrator before compilation for source-absent families. Preserve alloldstrict and protected data/callbindings."
+}

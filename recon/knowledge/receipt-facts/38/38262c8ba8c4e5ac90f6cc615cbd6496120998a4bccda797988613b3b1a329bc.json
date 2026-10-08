@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Client.exe shellnet.obj!?OnPreloadListPacket@@YAKPAVCClientShell@@PAVCPacket@@@Z: ['EXACT_MATCH', '0x5c360', 1216] -> ['CODEGEN_EQUIVALENT', '0x5c360', 1216]"}
