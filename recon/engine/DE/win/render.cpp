@@ -265,10 +265,10 @@ DRESULT r_InitRender(CClientMgr *pClientMgr,RMode *pMode)
             pClientMgr->BindSharedTextures();
             g_Render.SetSoftSky((SharedTexture **)pClientMgr->m_Unk_101C);
             memcpy(&g_RMode,&init.m_Mode,sizeof(RMode));
-            sprintf(str,"CardDesc %s",init.m_Mode.m_InternalName); c_CommandHandler(str);
-            sprintf(str,"RenderDLL %s",init.m_Mode.m_RenderDLL); c_CommandHandler(str);
-            sprintf(str,"ScreenWidth %d",init.m_Mode.m_Width); c_CommandHandler(str);
-            sprintf(str,"ScreenHeight %d",init.m_Mode.m_Height); c_CommandHandler(str);
+            sprintf(str,"carddesc %s",init.m_Mode.m_InternalName); c_CommandHandler(str);
+            sprintf(str,"renderdll %s",init.m_Mode.m_RenderDLL); c_CommandHandler(str);
+            sprintf(str,"screenwidth %d",init.m_Mode.m_Width); c_CommandHandler(str);
+            sprintf(str,"screenheight %d",init.m_Mode.m_Height); c_CommandHandler(str);
             con_LoadBackground();
             if(pClientMgr->m_pClientShell) pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell,3,0);
             g_ClientGlob.m_bInitializingRenderer=FALSE;
