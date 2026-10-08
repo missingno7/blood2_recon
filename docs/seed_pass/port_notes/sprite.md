@@ -17,7 +17,8 @@
 - **SpriteInstance:**
   - flags +0x28: FLAG_ROTATEABLESPRITE 0x8, FLAG_GLOWSPRITE 0x20, FLAG_SPRITEBIAS 0x40, FLAG_SPRITE_NOZ 0x80,
     FLAG_NOLIGHT 0x200;
-  - colour/alpha +0x30..+0x33;
+  - colour/alpha +0x30..+0x33 = **R, G, B, A** (engine `m_ColorR..m_ColorA`; +0x30 pairs with GlobalLightScale.x and
+    the vertex red channel in both renderers);
   - pos +0x38;
   - rot +0x44 (rotatable only);
   - scale +0x54 (x, y);
@@ -78,6 +79,10 @@ edges of that world poly (HPOLY → world poly lookup).
    **Treat additive/multiply sprite blending as absent in Blood II** until shown otherwise.
 3. `FLAG_FOGDISABLE` (1<<7) is FLAG_SPRITE_NOZ in LT1's released flags. The source's fog-disable test on that bit is
    suspect.
+4. **(Fixed 2026-10-09.)** The object colour was typed as a TLRGB (b, g, r, a), so the source's `.r` read +0x32 and
+   swapped the object's red and blue in both the lit and FLAG_NOLIGHT paths (d3d.ren and soft.ren branches). Native
+   (0x2e4c0 and soft.ren 0x1ff4d) scales +0x30 by GlobalLightScale.x into vertex red. The canonical source now uses an
+   R, G, B, A view.
 
 ## Uncertainties
 - The exact handling of the sprite animation (frame selection is engine-side; the renderer uses the current frame

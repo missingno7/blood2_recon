@@ -56,6 +56,9 @@ void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts)
 // 0x12c, 0x130, and 0x13c. The 300-vertex workspace is observed at d3d.ren
 // 0x2e7f0. Texture cache ownership, light lookup, and fog-alpha semantics remain
 // uncertain; the bodies below keep those paths explicit and ordinary C++.
+// Object colour bytes +0x30..+0x33 are R, G, B, A (engine LTObject m_ColorR..m_ColorA, strict in
+// servermgr_lt1.h); both renderers scale +0x30 by GlobalLightScale.x into the vertex red channel.
+struct SpriteObjectColor { uint8 r, g, b, a; };
 #ifndef RENDERER_SOFT
 // OURS: plane expressions/layout adapted from d3d_clip.cpp; this ordinary-source
 // expansion follows renderer_jupiter/polyclip.h while keeping the six clipping passes
@@ -173,7 +176,7 @@ struct SpriteInstance
     uint8 m_Unknown00[0x28];
     uint32 m_Flags;
     uint32 m_Flags2;
-    TLRGB m_Color;
+    SpriteObjectColor m_Color;
     uint32 m_Unknown34;
     DVector m_Position;
     float m_Rotation[4];
@@ -274,31 +277,31 @@ extern void d3d_CalcLightAdd(LTObject *, DVector *);
 // GlobalLightScale (0x10052a34..3c), clamped to 0..255; FLAG_NOLIGHT gives the scaled object colour
 // unclamped. SceneDesc +0x38 is not read.
 extern DVector g_GlobalLightScale;
-static uint32 r_SpriteColor(SpriteInstance *pInstance)
+// B2 0x2e4c0 takes the colour output in EDX and a third register argument (ECX, the caller's
+// camera-space position) that the body never reads; OURS keeps it as an unused parameter.
+static void r_SpriteColor(SpriteInstance *pInstance, TLRGB *pColor, DVector *pUnused)
 {
-    TLRGB color;
-    color.a=pInstance->m_Color.a;
+    DVector add, c;
+    SpriteRGB lightRGB;
+    pColor->a=pInstance->m_Color.a;
     if(!(pInstance->m_Flags & FLAG_NOLIGHT))
     {
-        SpriteRGB lightRGB;
-        DVector add, c;
         w_GetLightVal(&((SpriteMainWorld *)g_pMainWorld)->m_LightTable,&pInstance->m_Position,&lightRGB);
         d3d_CalcLightAdd((LTObject *)pInstance,&add);
         c.x=(float)pInstance->m_Color.r*g_GlobalLightScale.x+(float)lightRGB.r+add.x;
-        if(c.x<0.0f)c.x=0.0f; else if(c.x>255.0f)c.x=255.0f;
+        c.x=c.x<0.0f ? 0.0f : (c.x>255.0f ? 255.0f : c.x);
         c.y=(float)pInstance->m_Color.g*g_GlobalLightScale.y+(float)lightRGB.g+add.y;
-        if(c.y<0.0f)c.y=0.0f; else if(c.y>255.0f)c.y=255.0f;
+        c.y=c.y<0.0f ? 0.0f : (c.y>255.0f ? 255.0f : c.y);
         c.z=(float)pInstance->m_Color.b*g_GlobalLightScale.z+(float)lightRGB.b+add.z;
-        if(c.z<0.0f)c.z=0.0f; else if(c.z>255.0f)c.z=255.0f;
-        color.r=(uint8)RoundFloatToInt(c.x); color.g=(uint8)RoundFloatToInt(c.y); color.b=(uint8)RoundFloatToInt(c.z);
+        c.z=c.z<0.0f ? 0.0f : (c.z>255.0f ? 255.0f : c.z);
+        pColor->r=(uint8)RoundFloatToInt(c.x); pColor->g=(uint8)RoundFloatToInt(c.y); pColor->b=(uint8)RoundFloatToInt(c.z);
     }
     else
     {
-        color.r=(uint8)RoundFloatToInt((float)pInstance->m_Color.r*g_GlobalLightScale.x);
-        color.g=(uint8)RoundFloatToInt((float)pInstance->m_Color.g*g_GlobalLightScale.y);
-        color.b=(uint8)RoundFloatToInt((float)pInstance->m_Color.b*g_GlobalLightScale.z);
+        pColor->r=(uint8)RoundFloatToInt((float)pInstance->m_Color.r*g_GlobalLightScale.x);
+        pColor->g=(uint8)RoundFloatToInt((float)pInstance->m_Color.g*g_GlobalLightScale.y);
+        pColor->b=(uint8)RoundFloatToInt((float)pInstance->m_Color.b*g_GlobalLightScale.z);
     }
-    return *(uint32 *)&color;
 }
 
 static void r_SpriteDrawFan(TLVertex *pVerts, DWORD nVerts)
@@ -449,7 +452,7 @@ void r_DrawRotatableSprite(SpriteViewParams *pParams, SpriteInstance *pInstance,
        facing.y * (pParams->m_Position.y - pPos->y) +
        facing.z * (pParams->m_Position.z - pPos->z) < 0.0f)
     { order[0] = 3; order[1] = 2; order[2] = 1; order[3] = 0; }
-    color = r_SpriteColor(pInstance);
+    r_SpriteColor(pInstance, (TLRGB *)&color, pPos);
     for(i = 0; i < 4; ++i)
     {
         int n = order[i];
@@ -558,7 +561,7 @@ void r_DrawSprite(SpriteViewParams *pParams, SpriteInstance *pInstance)
             factor = 1.9f * factor + 0.1f;
             fHalfX *= factor; fHalfY *= factor;
         }
-        color = r_SpriteColor(pInstance);
+        r_SpriteColor(pInstance, (TLRGB *)&color, &vCam);
         r_SpriteUVBounds((float)pTexture->m_pRenderData->m_Width,
                          (float)pTexture->m_pRenderData->m_Height,
                          &uMin, &vMin, &uMax, &vMax);
@@ -668,7 +671,7 @@ struct SpriteInstance
 {
     uint8 m_Unknown00[0x28];
     uint32 m_Flags, m_Flags2;
-    TLRGB m_Color;
+    SpriteObjectColor m_Color;
     uint32 m_Unknown34;
     DVector m_Position;
     float m_Rotation[4];
