@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":1,"distinct_outputs":1,"falsifier":"Not strict, or any strict regression.","prediction":{"__warm_fact__":"9079d3127460d71e3d801cb81c1fb8484c294367b3df3f4a74ced57b83c3d021"},"refs":["recon/results/20261008T204833463827Z-opus-render-1-552c41704021.json"],"verdict":"inconclusive"}}

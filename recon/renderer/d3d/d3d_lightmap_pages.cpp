@@ -263,18 +263,18 @@ LightmapPage *d3d_CreateLightmapPage(RenderContext *pContext)
         return 0;
     }
 
-    TextureFormat *pFormat = g_TextureFormats[4];
+    pPage->m_MemoryBytes = LM_PAGE_BYTES;
 
     DDSURFACEDESC2 desc;
     memset(&desc, 0, sizeof(desc));
-    desc.dwSize = sizeof(desc);
-    desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_TEXTURESTAGE;
-    desc.dwHeight = LM_PAGE_SIDE;
     desc.dwWidth = LM_PAGE_SIDE;
-    desc.ddpfPixelFormat = pFormat->m_PixelFormat;
+    desc.dwHeight = LM_PAGE_SIDE;
+    desc.dwSize = sizeof(desc);
+    desc.dwTextureStage = g_LightmapTextureStage;
+    desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_TEXTURESTAGE;
     desc.ddsCaps.dwCaps = 0x1000;
     desc.ddsCaps.dwCaps2 = 0x14;
-    desc.dwTextureStage = g_LightmapTextureStage;
+    memcpy(&desc.ddpfPixelFormat, &g_TextureFormats[4]->m_PixelFormat, sizeof(desc.ddpfPixelFormat));
 
     if (g_pDirectDraw->CreateSurface(&desc, &pPage->m_pSurface, 0) != DD_OK)
     {
@@ -293,7 +293,6 @@ LightmapPage *d3d_CreateLightmapPage(RenderContext *pContext)
         return 0;
     }
 
-    pPage->m_MemoryBytes = LM_PAGE_BYTES;
     pPage->m_pNext = pContext->m_pLightmapPages;
     ++pContext->m_Unknown04;
     pContext->m_pLightmapPages = pPage;

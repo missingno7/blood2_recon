@@ -1835,7 +1835,7 @@
    ],
    "functions": {
     "d3d.ren": {
-     "d3d_CreateLightmapPage": "0x36a64",
+     "d3d_CreateLightmapPage": "0x36a60",
      "d3d_AssignLeafLightmaps": "0x36be0",
      "d3d_PageInLightmaps": "0x36c30",
      "d3d_AssignWorldPolyLightmap": "0x3705c",
@@ -1847,7 +1847,7 @@
     "d3d.ren@sdk24.2a": {
      "d3d_PageInLightmaps": "0x30e80",
      "d3d_FreeLightmapPages": "0x31950",
-     "d3d_CreateLightmapPage": "0x30ca4",
+     "d3d_CreateLightmapPage": "0x30ca0",
      "d3d_AssignLeafLightmaps": "0x30e30",
      "d3d_AssignWorldPolyLightmap": "0x312dc"
     }
@@ -1991,13 +1991,13 @@
    ],
    "functions": {
     "d3d.ren": {
-     "r_DrawTexturedGouraudWorldPoly": "0x22ae4",
+     "r_DrawTexturedGouraudWorldPoly": "0x22ae0",
      "d3d_ApplyGouraudPolyLights": "0x9000",
      "r_DrawGouraudPolies": "0x24160",
      "r_QueueGouraudPoly": "0x22a20"
     },
     "d3d.ren@sdk24.2a": {
-     "r_DrawTexturedGouraudWorldPoly": "0x21474",
+     "r_DrawTexturedGouraudWorldPoly": "0x21470",
      "r_DrawGouraudPolies": "0x21f20",
      "r_QueueGouraudPoly": "0x213b0"
     }
@@ -2786,10 +2786,10 @@
    ],
    "functions": {
     "d3d.ren": {
-     "ours_ModelAuxiliary_28444": "0x28444"
+     "ours_ModelAuxiliary_28444": "0x28440"
     },
     "d3d.ren@sdk24.2a": {
-     "ours_ModelAuxiliary_28444": "0x26464"
+     "ours_ModelAuxiliary_28444": "0x26460"
     }
    },
    "include_dirs": [
