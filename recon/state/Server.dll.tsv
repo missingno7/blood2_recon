@@ -927,6 +927,7 @@ model_construct.obj	?model_ReleaseNodeTreeStorage@@YAXPAUModelNodeStorageView@@@
 model_construct.obj	?model_ResizeAnimArrayStorage@@YAXPAUModelAnimArrayStorageView@@@Z	0x14b26	66	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_SeekToSection@@YAHPAVDStream@@PAD@Z	0x14543	98	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z	0x1521a	71	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
+nexus.obj	?nexus_SendMessage@@YAKPAUNexus_t@@HPAX@Z	0x1a318	62	EXACT_MATCH	recon/engine/DE/Shared/nexus.cpp
 objectmgr.obj	?BaseGetCenter@@YAPAV?$_CVector@M@@PAVDObject@@@Z	0x1a390	8	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?BaseGetRadius@@YAMPAVDObject@@@Z	0x1a398	7	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?ContainerGetCenter@@YAPAV?$_CVector@M@@PAVDObject@@@Z	0x1a45c	19	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp

@@ -1419,6 +1419,7 @@ model_construct.obj	?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z	0x38a70	96
 musicdriver.obj	?music_ConsolePrint@@YAXPADZZ	0x3e7a0	64	EXACT_MATCH	recon/engine/units/engine_jupiter/musicdriver.cpp
 musicdriver.obj	?music_InitDriver@@YAHPADPAUSMusicMgr_t@@@Z	0x3e7e0	192	EXACT_MATCH	recon/engine/units/engine_jupiter/musicdriver.cpp
 musicdriver.obj	?music_TermDriver@@YAXXZ	0x3e8a0	64	EXACT_MATCH	recon/engine/units/engine_jupiter/musicdriver.cpp
+nexus.obj	?nexus_SendMessage@@YAKPAUNexus_t@@HPAX@Z	0x41850	80	EXACT_MATCH	recon/engine/DE/Shared/nexus.cpp
 objectmgr.obj	?BaseGetCenter@@YAPAV?$_CVector@M@@PAVDObject@@@Z	0x418d0	16	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?BaseGetRadius@@YAMPAVDObject@@@Z	0x418e0	16	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?CameraInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z	0x41ac0	64	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp

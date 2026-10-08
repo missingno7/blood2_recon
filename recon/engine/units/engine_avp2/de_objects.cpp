@@ -187,7 +187,10 @@ static void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int
 
 
 // Full AddPolyGrid body remains in the complete private candidate: unchanged gate rejects its
-// homogeneous helper because of a protected cross-TU float-constant binding conflict.
+// homogeneous helper because of a protected cross-TU float-constant binding conflict. Cause (full-link
+// 2026-10-08): its 1.0f ($T, Server 0x42334) is this unit's constant, shared natively with the inline
+// quat_ConvertToMatrix copy at Server 0x8532 inside this unit's span, whose strict row is credited to
+// geomroutines_includes.obj; moving that row to this object is a ledger identity migration.
 void obj_AddPolyGridToLeaves(WorldBsp_t *pWorldBsp, PolyGrid *pGrid);
 
 

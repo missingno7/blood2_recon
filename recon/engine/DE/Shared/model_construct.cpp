@@ -774,7 +774,7 @@ extern void *dalloc(unsigned long);
 extern void dfree(void *);
 extern char *model_AddToStringList(Model *, char *);
 extern void model_TermAnimationRecord(ModelAnim_t *); // Client 0x38a70; OURS helper identity.
-extern int model_NotifyModelRemoval_OURS(void *, void *, void *); // Client 0x41850; original name unknown.
+extern DRESULT nexus_SendMessage(Nexus *pNexus, int msg, void *pUserData); // nexus.cpp (Client 0x41850, Server 0x1a318)
 struct ModelCleanupView;
 extern void model_ReleaseNestedStorage(ModelCleanupView *); // Existing helper for Client 0x373a0.
 extern unsigned long g_ModelGeometryMemory;           // OURS label for Client data 0x490e60.
@@ -947,7 +947,7 @@ void model_Destroy(Model *pModel)
     ModelLoadView *p = (ModelLoadView *)pModel;
     ModelStringNodeCleanupView *stringNode, *nextStringNode;
 
-    (void)model_NotifyModelRemoval_OURS((char *)pModel + 0x34, 0, 0);
+    nexus_SendMessage((Nexus *)((char *)pModel + 0x34), 0, 0);
     for (i = 0; i < p->ours_animationCountf8; ++i)
         model_TermAnimationRecord((ModelAnim_t *)&p->ours_animationsf4[i]);
     model_ReleaseNestedStorage((ModelCleanupView *)((char *)pModel + 0x48));

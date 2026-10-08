@@ -34,6 +34,19 @@ import table (59 `_AIL_*@N` names; third-party SDK dependency, not reconstructed
   du_UpperStrcmp registered for Server (0xae5d; Server does link dutil.cpp), con_BlastServer (release-empty,
   folded 0x4480; table entry 0), TCPDriver::Update (empty), CBaseDriver pure virtuals.
 
+## Follow-up (same day)
+- CSBase::WriteToLoadSaveMessageObject: copy of WriteToMessageObject folded by the linker (no own error string;
+  Linux both 116 B) -- strict in both images; ClientDE/ServerDE vtables verify.
+- CServerMgr ctor/dtor + MotionInfo_t ctor: ServerMgr.h inlines behind a TU-context guard (server_interface.cpp,
+  ClientShell.cpp) -- strict 0x20f30/0x2106e plus 4 COMDAT helpers.
+- nexus.cpp: nexus_SendMessage (was model_NotifyModelRemoval_OURS, misattributed to model_construct) -- strict
+  Server 0x1a318 / Client 0x41850. Name: basetypes_de.h `nexus_` API + Shogo Linux Nexus::SendMessage.
+- Correction: CreateServer/DeleteServer ARE defined (server_interface.cpp); only their DLL export (a .def at link
+  time, the original mechanism being unknown) is missing.
+- obj_AddPolyGridToLeaves: cause found (A6 below). Strict after follow-ups: Client 282,378 B, Server 162,507 B.
+  Server.dll full link: 6 unresolved (GetWordCRC, CSoundData::Init, model_FindAnim, obj_AddPolyGridToLeaves,
+  clienthack_NewFile, g_LithExceptionType).
+
 ## Prioritized genuine blockers
 A. **Identity migrations (one owner decision unlocks 7 externals + the duplicate).** Strict definitions whose
    spelling is not historical; correcting them renames ledger rows (no alias support in ledgercheck):
@@ -42,6 +55,9 @@ A. **Identity migrations (one owner decision unlocks 7 externals + the duplicate
    3. model_FindAnimationRecord (OURS) = model_FindAnim (Linux name; S 0x151d0, C 0x38a00) [S,C].
    4. client_args.obj (OURS partial TU) duplicates client.obj's cl_FindArg/cl_FindCommandLineArg rows [C].
    5. cf_GetFilename returns `const char*` in the definition, `char*` at callers (spelling undetermined) [C].
+   6. quat_ConvertToMatrix Server 0x8532 is the inline copy emitted by de_objects.cpp (inside its span, sharing
+      the 1.0f constant 0x42334 with the MatVMul helper 0x8884) but credited to geomroutines_includes.obj; this
+      blocks obj_AddPolyGridToLeaves (candidate: Server 34/250 B, Client 166/620 B differing) [S].
 B. **Client entry point.** `_WinMain@16` (0x3f30, 228 B) recovered byte-IDENTICAL (winmain_candidate.cpp) but
    CODEGEN_EQUIVALENT: its hook 0x6bdc0 (`mov eax,1; ret`) is a folded body shared with DummyPortalTest and
    engverify accepts shared folded bodies only for the empty `ret`; sm_UpdateClientInWorld would drop too.
