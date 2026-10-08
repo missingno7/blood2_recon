@@ -846,46 +846,36 @@ static void model_LoadAnimNode_36f60(Model *pModel,
                                      ModelNodeAnimationView *pModelNode,
                                      DStream *pStream)
 {
-    unsigned long i, keyBytes, vertexBytes, childCount;
+    unsigned long i, size;
     ModelLoadView *modelView = (ModelLoadView *)pModel;
-    ModelNodeAnimationView *modelChildren;
-    AnimNodeAnimationView *animChildren;
 
-    pNode->ours_animation04 = pAnimation;
     pNode->ours_modelNode00 = pModelNode;
+    pNode->ours_animation04 = pAnimation;
     pNode->ours_parent2c = pParent;
 
-    // Native alloc/read order: keycount*source-word(+0x24)*12 bytes at +8,
-    // then two 12-byte vectors at +10 and +1c. DStream results are ignored.
-    vertexBytes = pModelNode->ours_word24 * pAnimation->ours_keyCount38 * 12;
-    pNode->ours_vertexData08 = dalloc(vertexBytes);
-    pStream->Read(pNode->ours_vertexData08, vertexBytes);
+    // Native order (both images): key records first, then the vertex block (3 bytes per vertex
+    // per key), then the two vectors. DStream results are ignored.
+    pNode->ours_keyData28 = dalloc(pAnimation->ours_keyCount38 * 0x1c);
+    for (i = 0; i < pAnimation->ours_keyCount38; ++i)
+        pStream->Read((char *)pNode->ours_keyData28 + i * 0x1c, 0x1c);
+
+    size = pNode->ours_modelNode00->ours_word24 * pNode->ours_animation04->ours_keyCount38 * 3;
+    pNode->ours_vertexData08 = dalloc(size);
+    pStream->Read(pNode->ours_vertexData08, size);
     pStream->Read(pNode->ours_vector10, 12);
     pStream->Read(pNode->ours_vector1c, 12);
 
-    // The native allocation counter charges one AnimNode34 and one 0x1c
-    // per-key record for every visited animation node. The +8 data block is
-    // not included in this observed counter update.
     modelView->ours_animationMemory14 += 0x34;
-    keyBytes = pAnimation->ours_keyCount38 * 0x1c;
-    modelView->ours_animationMemory14 += keyBytes;
-    if (pAnimation->ours_keyCount38) {
-        pNode->ours_keyData28 = dalloc(keyBytes);
-        memset(pNode->ours_keyData28, 0, keyBytes);
-        for (i = 0; i < pAnimation->ours_keyCount38; ++i)
-            pStream->Read((char *)pNode->ours_keyData28 + i * 0x1c, 0x1c);
-    }
+    modelView->ours_animationMemory14 += pAnimation->ours_keyCount38 * 0x1c + size;
 
-    childCount = pModelNode->ours_childCount34;
-    if (childCount) {
-        pNode->ours_children30 = (AnimNodeAnimationView *)dalloc(childCount * 0x34);
-        modelChildren = pModelNode->ours_children30;
-        animChildren = pNode->ours_children30;
-        for (i = 0; i < childCount; ++i) {
+    if (pModelNode->ours_childCount34) {
+        pNode->ours_children30 = (AnimNodeAnimationView *)dalloc(pModelNode->ours_childCount34 * 0x34);
+        memset(pNode->ours_children30, 0, pModelNode->ours_childCount34 * 0x34);
+        for (i = 0; i < pModelNode->ours_childCount34; ++i) {
             model_LoadAnimNode_36f60(pModel, pAnimation,
-                (AnimNodeAnimationView *)((char *)animChildren + i * 0x34),
+                (AnimNodeAnimationView *)((char *)pNode->ours_children30 + i * 0x34),
                 pNode,
-                (ModelNodeAnimationView *)((char *)modelChildren + i * 0x38),
+                (ModelNodeAnimationView *)((char *)pModelNode->ours_children30 + i * 0x38),
                 pStream);
         }
     }

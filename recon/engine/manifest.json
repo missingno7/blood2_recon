@@ -5916,7 +5916,12 @@
     "recon/engine/include/engine_jupiter",
     "recon/libs/dhashtable",
     "recon/libs/lt1quat"
-   ]
+   ],
+   "ignore": {
+    "Server.dll": [
+     "?quat_Slerp@@YAXPAM00M@Z"
+    ]
+   }
   },
   {
    "source": "recon/engine/DE/Common/World/clippoly.cpp",
