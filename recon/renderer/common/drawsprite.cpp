@@ -258,7 +258,6 @@ struct SpriteMainWorld
     uint8 m_Unknown00[4]; SpriteWorldBsp *m_pWorldBsp; uint8 m_Unknown08[0x24]; SpriteLightTable m_LightTable;
     uint8 m_Unknown74[0x2c]; SpriteWorldData **m_WorldModels; uint32 m_nWorldModels;
 };
-struct SpriteSceneDesc { uint8 m_Unknown00[0x38]; DVector m_GlobalLightColor; };
 struct WorldBsp;
 extern WorldBsp *g_pWorldBsp;
 struct MainWorld;
@@ -270,32 +269,35 @@ extern void d3d_CalcLightAdd(LTObject *, DVector *);
 
 
 
+// B2 d3d.ren 0x2e4c0 (the billboard path at 0x30bf4.. inlines the same form): lit sprites add the
+// light-grid sample and the dynamic-light add to the object colour scaled by the scene's
+// GlobalLightScale (0x10052a34..3c), clamped to 0..255; FLAG_NOLIGHT gives the scaled object colour
+// unclamped. SceneDesc +0x38 is not read.
+extern DVector g_GlobalLightScale;
 static uint32 r_SpriteColor(SpriteInstance *pInstance)
 {
     TLRGB color;
     color.a=pInstance->m_Color.a;
-    if(!(pInstance->m_Flags & FLAG_NOLIGHT) && g_pMainWorld && g_pSceneDesc)
+    if(!(pInstance->m_Flags & FLAG_NOLIGHT))
     {
         SpriteRGB lightRGB;
         DVector add, c;
         w_GetLightVal(&((SpriteMainWorld *)g_pMainWorld)->m_LightTable,&pInstance->m_Position,&lightRGB);
         d3d_CalcLightAdd((LTObject *)pInstance,&add);
-        c.x=(float)lightRGB.r*(1.0f/255.0f)*((float)pInstance->m_Color.r*((SpriteSceneDesc *)g_pSceneDesc)->m_GlobalLightColor.x+add.x);
-        c.y=(float)lightRGB.g*(1.0f/255.0f)*((float)pInstance->m_Color.g*((SpriteSceneDesc *)g_pSceneDesc)->m_GlobalLightColor.y+add.y);
-        c.z=(float)lightRGB.b*(1.0f/255.0f)*((float)pInstance->m_Color.b*((SpriteSceneDesc *)g_pSceneDesc)->m_GlobalLightColor.z+add.z);
+        c.x=(float)pInstance->m_Color.r*g_GlobalLightScale.x+(float)lightRGB.r+add.x;
         if(c.x<0.0f)c.x=0.0f; else if(c.x>255.0f)c.x=255.0f;
+        c.y=(float)pInstance->m_Color.g*g_GlobalLightScale.y+(float)lightRGB.g+add.y;
         if(c.y<0.0f)c.y=0.0f; else if(c.y>255.0f)c.y=255.0f;
+        c.z=(float)pInstance->m_Color.b*g_GlobalLightScale.z+(float)lightRGB.b+add.z;
         if(c.z<0.0f)c.z=0.0f; else if(c.z>255.0f)c.z=255.0f;
         color.r=(uint8)RoundFloatToInt(c.x); color.g=(uint8)RoundFloatToInt(c.y); color.b=(uint8)RoundFloatToInt(c.z);
     }
-    else if(g_pSceneDesc)
-    {
-        color.r=(uint8)RoundFloatToInt((float)pInstance->m_Color.r*((SpriteSceneDesc *)g_pSceneDesc)->m_GlobalLightColor.x);
-        color.g=(uint8)RoundFloatToInt((float)pInstance->m_Color.g*((SpriteSceneDesc *)g_pSceneDesc)->m_GlobalLightColor.y);
-        color.b=(uint8)RoundFloatToInt((float)pInstance->m_Color.b*((SpriteSceneDesc *)g_pSceneDesc)->m_GlobalLightColor.z);
-    }
     else
-    { color.r=pInstance->m_Color.r; color.g=pInstance->m_Color.g; color.b=pInstance->m_Color.b; }
+    {
+        color.r=(uint8)RoundFloatToInt((float)pInstance->m_Color.r*g_GlobalLightScale.x);
+        color.g=(uint8)RoundFloatToInt((float)pInstance->m_Color.g*g_GlobalLightScale.y);
+        color.b=(uint8)RoundFloatToInt((float)pInstance->m_Color.b*g_GlobalLightScale.z);
+    }
     return *(uint32 *)&color;
 }
 
@@ -706,7 +708,6 @@ struct SpriteMainWorld
     uint8 m_Unknown00[4]; SpriteWorldBsp *m_pWorldBsp; uint8 m_Unknown08[0x24]; SpriteLightTable m_LightTable;
     uint8 m_Unknown74[0x2c]; SpriteWorldData **m_WorldModels; uint32 m_nWorldModels;
 };
-struct SpriteSceneDesc { uint8 m_Unknown00[0x38]; DVector m_GlobalLightColor; };
 struct SpritePlane { DVector m_Normal; float m_Dist; };
 struct SpriteSurface { uint8 m_Unknown00[0x4c]; SpritePlane *m_pPlane; };
 struct SpritePolyVertex { DVector *m_pPoint; float m_U, m_V, m_LMU, m_LMV; uint8 m_Color[4]; };
@@ -964,30 +965,33 @@ static int r_SoftClipWorld(SpriteInstance *pInstance, SpriteViewParams *pParams,
     return 1;
 }
 
+// B2 soft.ren r_DrawSprite 0x1f540 (colour at 0x1ff43..0x20178) uses the same form as d3d.ren: the
+// object colour scaled by the raw GlobalLightScale copy (0x1003b8d4..dc), plus the light-grid
+// sample and the dynamic-light add, clamped to 0..255; FLAG_NOLIGHT gives the scaled colour.
+extern DVector g_GlobalLightScale;
 static uint32 r_SoftSpriteColor(SpriteInstance *pInstance)
 {
     TLRGB color;
     color.a=pInstance->m_Color.a;
-    if(!(pInstance->m_Flags & FLAG_NOLIGHT) && g_pMainWorld && g_pSceneDesc)
+    if(!(pInstance->m_Flags & FLAG_NOLIGHT))
     {
         SpriteRGB lightRGB; DVector add,c;
         w_GetLightVal(&((SpriteMainWorld *)g_pMainWorld)->m_LightTable,&pInstance->m_Position,&lightRGB);
         d3d_CalcLightAdd((LTObject *)pInstance,&add);
-        c.x=(float)lightRGB.r*(1.0f/255.0f)*((float)pInstance->m_Color.r*((SpriteSceneDesc *)g_pSceneDesc)->m_GlobalLightColor.x+add.x);
-        c.y=(float)lightRGB.g*(1.0f/255.0f)*((float)pInstance->m_Color.g*((SpriteSceneDesc *)g_pSceneDesc)->m_GlobalLightColor.y+add.y);
-        c.z=(float)lightRGB.b*(1.0f/255.0f)*((float)pInstance->m_Color.b*((SpriteSceneDesc *)g_pSceneDesc)->m_GlobalLightColor.z+add.z);
+        c.x=(float)pInstance->m_Color.r*g_GlobalLightScale.x+(float)lightRGB.r+add.x;
         if(c.x<0.0f)c.x=0.0f; else if(c.x>255.0f)c.x=255.0f;
+        c.y=(float)pInstance->m_Color.g*g_GlobalLightScale.y+(float)lightRGB.g+add.y;
         if(c.y<0.0f)c.y=0.0f; else if(c.y>255.0f)c.y=255.0f;
+        c.z=(float)pInstance->m_Color.b*g_GlobalLightScale.z+(float)lightRGB.b+add.z;
         if(c.z<0.0f)c.z=0.0f; else if(c.z>255.0f)c.z=255.0f;
         color.r=(uint8)RoundFloatToInt(c.x); color.g=(uint8)RoundFloatToInt(c.y); color.b=(uint8)RoundFloatToInt(c.z);
     }
-    else if(g_pSceneDesc)
+    else
     {
-        color.r=(uint8)RoundFloatToInt((float)pInstance->m_Color.r*((SpriteSceneDesc *)g_pSceneDesc)->m_GlobalLightColor.x);
-        color.g=(uint8)RoundFloatToInt((float)pInstance->m_Color.g*((SpriteSceneDesc *)g_pSceneDesc)->m_GlobalLightColor.y);
-        color.b=(uint8)RoundFloatToInt((float)pInstance->m_Color.b*((SpriteSceneDesc *)g_pSceneDesc)->m_GlobalLightColor.z);
+        color.r=(uint8)RoundFloatToInt((float)pInstance->m_Color.r*g_GlobalLightScale.x);
+        color.g=(uint8)RoundFloatToInt((float)pInstance->m_Color.g*g_GlobalLightScale.y);
+        color.b=(uint8)RoundFloatToInt((float)pInstance->m_Color.b*g_GlobalLightScale.z);
     }
-    else { color.r=pInstance->m_Color.r; color.g=pInstance->m_Color.g; color.b=pInstance->m_Color.b; }
     return *(uint32 *)&color;
 }
 

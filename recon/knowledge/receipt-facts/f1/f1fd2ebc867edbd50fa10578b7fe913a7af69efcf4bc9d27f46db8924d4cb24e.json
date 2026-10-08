@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native polygrid vertex helpers 0x2c850/0x2c990 store only +0x00..+0x08, +0x10..+0x13 and +0x18/+0x1c; dropping the signed-mode specular store makes the source state native behaviour, with no strict change."}

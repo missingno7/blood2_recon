@@ -111,47 +111,55 @@ struct GouraudLight
 
 // Binary-guided body for B2 RVA 0x9000. The supplied third argument is not read;
 // the loop count comes from WorldPoly +0x40. Field labels are OURS.
+// Native forms each light's contribution as c - (255 - c) in floating point
+// (fsubr 255.0 / fsubp at 0x9099..0x90b7), the LT1 light-colour convention of the
+// strict d3d_CalcLightAdd: colours below 128 darken.
 void d3d_ApplyGouraudPolyLights(WorldPoly *pPoly, TLVertex *pVertices, int unusedCount)
 {
     GouraudLightLink *pLink = *(GouraudLightLink **)((uint8 *)pPoly + 0x18);
-    GouraudSurfaceView *pSurface = *(GouraudSurfaceView **)((uint8 *)pPoly + 0x10);
     GouraudPlane *pPlane;
     (void)unusedCount;
-    if(!pLink)
-        return;
-    pPlane = pSurface->m_pPlane;
     for(; pLink; pLink=pLink->m_pNext)
     {
         GouraudLight *pLight=(GouraudLight *)pLink->m_pLight;
-        float planeDistance=pLight->m_Position.x*pPlane->m_Normal.x;
+        float lightX, lightY, lightZ;
+        float red, green, blue;
+        float planeDistance, invRadius, radiusSquared;
         int i;
+
         ++g_nLightTests;
-        planeDistance += pLight->m_Position.y*pPlane->m_Normal.y;
-        planeDistance += pLight->m_Position.z*pPlane->m_Normal.z;
-        planeDistance -= pPlane->m_Distance;
+        lightX=pLight->m_Position.x;
+        lightY=pLight->m_Position.y;
+        lightZ=pLight->m_Position.z;
+        pPlane=(*(GouraudSurfaceView **)((uint8 *)pPoly + 0x10))->m_pPlane;
+        planeDistance=lightX*pPlane->m_Normal.x + lightY*pPlane->m_Normal.y +
+            lightZ*pPlane->m_Normal.z - pPlane->m_Distance;
+        red=(float)pLight->m_Red - (255.0f - (float)pLight->m_Red);
+        green=(float)pLight->m_Green - (255.0f - (float)pLight->m_Green);
+        blue=(float)pLight->m_Blue - (255.0f - (float)pLight->m_Blue);
         if(planeDistance<0.0f)
             planeDistance=-planeDistance;
         if(planeDistance>=pLight->m_Radius)
             continue;
-        float invRadius=1.0f/pLight->m_Radius;
-        float radiusSquared=pLight->m_Radius*pLight->m_Radius;
+        invRadius=1.0f/pLight->m_Radius;
+        radiusSquared=pLight->m_Radius*pLight->m_Radius;
         for(i=0;i<pPoly->m_nVertices;++i)
         {
             TLVertex *pVertex=(TLVertex *)((uint8 *)pVertices+i*0x20);
-            float dx=pVertex->m_Vec.x-pLight->m_Position.x;
-            float dy=pVertex->m_Vec.y-pLight->m_Position.y;
-            float dz=pVertex->m_Vec.z-pLight->m_Position.z;
+            float dx=pVertex->m_Vec.x-lightX;
+            float dy=pVertex->m_Vec.y-lightY;
+            float dz=pVertex->m_Vec.z-lightZ;
             float distanceSquared=dx*dx+dy*dy+dz*dz;
             if(distanceSquared<radiusSquared)
             {
-                float attenuation=1.0f-(float)sqrt(distanceSquared)*invRadius;
+                float attenuation=1.0f-sqrt(distanceSquared)*invRadius;
                 uint8 *color=(uint8 *)&pVertex->color;
-                int blue=color[0]+(int)(pLight->m_Blue*attenuation);
-                int green=color[1]+(int)(pLight->m_Green*attenuation);
-                int red=color[2]+(int)(pLight->m_Red*attenuation);
-                color[0]=(uint8)(blue<0?0:(blue>255?255:blue));
-                color[1]=(uint8)(green<0?0:(green>255?255:green));
-                color[2]=(uint8)(red<0?0:(red>255?255:red));
+                int red8=color[2]+(int)(attenuation*red);
+                int green8=color[1]+(int)(attenuation*green);
+                int blue8=color[0]+(int)(attenuation*blue);
+                color[2]=(uint8)(red8<0?0:(red8>255?255:red8));
+                color[1]=(uint8)(green8<0?0:(green8>255?255:green8));
+                color[0]=(uint8)(blue8<0?0:(blue8>255?255:blue8));
             }
         }
     }

@@ -643,9 +643,11 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
     g_FrameLightScale255.x = pDesc->m_GlobalLightScale.x * 255.0f;
     g_FrameLightScale255.y = pDesc->m_GlobalLightScale.y * 255.0f;
     g_FrameLightScale255.z = pDesc->m_GlobalLightScale.z * 255.0f;
-    g_FrameLightScaleNormalized.x = g_FrameLightScale255.x * (1.0f / 255.0f);
-    g_FrameLightScaleNormalized.y = g_FrameLightScale255.y * (1.0f / 255.0f);
-    g_FrameLightScaleNormalized.z = g_FrameLightScale255.z * (1.0f / 255.0f);
+    // Native (0x13b97..0x13be8) multiplies the scene scale itself by 1/255 here (stored at
+    // 0x10052a1c..24, the particle colour scale); it is not the 255 copy renormalized.
+    g_FrameLightScaleNormalized.x = pDesc->m_GlobalLightScale.x * (1.0f / 255.0f);
+    g_FrameLightScaleNormalized.y = pDesc->m_GlobalLightScale.y * (1.0f / 255.0f);
+    g_FrameLightScaleNormalized.z = pDesc->m_GlobalLightScale.z * (1.0f / 255.0f);
     g_GlobalLightScale = pDesc->m_GlobalLightScale;
     g_FrameLightColorPacked.r = (uint8)RoundFloatToInt(pDesc->m_GlobalLightScale.x * 255.0f);
     g_FrameLightColorPacked.g = (uint8)RoundFloatToInt(pDesc->m_GlobalLightScale.y * 255.0f);

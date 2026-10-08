@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native r_InitFrame (d3d 0x13b97..0x13be8, soft 0x20a2..0x20f6) stores GlobalLightScale*(1/255) in the particle colour-scale slot, not (scale*255)/255; computing it from the scene scale fixes particle colour semantics with no strict loss in either renderer image."}

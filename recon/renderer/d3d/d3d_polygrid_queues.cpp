@@ -215,10 +215,8 @@ static void PolyGridBuildVertex(PolyGridView *pGrid, TLVertex *pOut,
     pOut->rgb.r = g_LightScaleMaps[0][(uint8)r];
     pOut->rgb.a = (uint8)a;
 
-    // B2.1's unsigned helper leaves specular at its prior scratch contents;
-    // signed mode explicitly writes all ones, matching the two native helpers.
-    if(!unsignedSamples)
-        pOut->specular.color = 0xffffffff;
+    // Neither native helper (0x2c850 unsigned, 0x2c990 signed) writes the
+    // specular field; it keeps the scratch buffer's prior contents.
     // The target helpers add the scratch pan term before multiplying by the
     // per-grid scale. Preserve that native ordering, including its pan scale.
     pOut->tu = (texU + g_PolyGridUOffset) * g_PolyGridUScale;

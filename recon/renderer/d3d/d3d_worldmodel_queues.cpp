@@ -306,47 +306,56 @@ static int r_ClampWorldModelLight(int c)
     return c;
 }
 
-// The light loop is inlined in the target. Its plane test and attenuation
-// inputs are directly recoverable; this source helper is only an organization
-// choice. Contribution conversion truncates as the target's temporary x87
-// round-control change does. Field labels are OURS.
+// The light loop is inlined in the target (0x3394c..0x33c56). Native forms each
+// light's contribution as c - (255 - c) in floating point (fsubr 255.0 / fsubp at
+// 0x339e8..0x33a07), the LT1 light-colour convention of the strict
+// d3d_CalcLightAdd; colours below 128 darken. The contribution conversion truncates. Field labels are OURS.
 static void r_ApplyWorldModelLights(WorldPoly *pPoly, TLVertex *pVertices)
 {
-    WorldModelSurfaceView *pSurface=pPoly->m_pSurface;
-    PlaneView *pPlane=pSurface->m_pPlane;
     LightLink *pLink=pPoly->m_pLightLinks;
     for(;pLink;pLink=pLink->m_pNext)
     {
         DynamicLightView *pLight=(DynamicLightView *)pLink->m_pLight;
-        float signedDistance=pLight->m_Position.x*pPlane->m_Normal.x;
+        PlaneView *pPlane;
+        float lightX, lightY, lightZ;
+        float red, green, blue;
+        float invRadius, radiusSquared;
+        float signedDistance;
         int i;
+
         ++g_nLightTests;
-        signedDistance += pLight->m_Position.y*pPlane->m_Normal.y;
-        signedDistance += pLight->m_Position.z*pPlane->m_Normal.z;
-        signedDistance -= pPlane->m_Distance;
+        lightX=pLight->m_Position.x;
+        lightY=pLight->m_Position.y;
+        lightZ=pLight->m_Position.z;
+        pPlane=pPoly->m_pSurface->m_pPlane;
+        signedDistance=lightX*pPlane->m_Normal.x + lightY*pPlane->m_Normal.y +
+            lightZ*pPlane->m_Normal.z - pPlane->m_Distance;
+        red=(float)pLight->m_Red - (255.0f - (float)pLight->m_Red);
+        green=(float)pLight->m_Green - (255.0f - (float)pLight->m_Green);
+        blue=(float)pLight->m_Blue - (255.0f - (float)pLight->m_Blue);
         if(signedDistance < 0.0f) signedDistance=-signedDistance;
         if(signedDistance >= pLight->m_Radius) continue;
 
-        float inverseRadius=1.0f/pLight->m_Radius;
-        float radiusSquared=pLight->m_Radius*pLight->m_Radius;
+        invRadius=1.0f/pLight->m_Radius;
+        radiusSquared=pLight->m_Radius*pLight->m_Radius;
         // The target uses the base vertex count here even when FixTJunc chose
         // the separate extra-vertex stream for staging.
         for(i=0;i<pPoly->m_nVertices;++i)
         {
             TLVertex *pVertex=&pVertices[i];
-            float dx=pVertex->m_Vec.x-pLight->m_Position.x;
-            float dy=pVertex->m_Vec.y-pLight->m_Position.y;
-            float dz=pVertex->m_Vec.z-pLight->m_Position.z;
+            float dx=pVertex->m_Vec.x-lightX;
+            float dy=pVertex->m_Vec.y-lightY;
+            float dz=pVertex->m_Vec.z-lightZ;
             float distanceSquared=dx*dx+dy*dy+dz*dz;
             if(distanceSquared < radiusSquared)
             {
-                float amount=1.0f-(float)sqrt(distanceSquared)*inverseRadius;
+                float amount=1.0f-sqrt(distanceSquared)*invRadius;
                 pVertex->rgb.r=(uint8)r_ClampWorldModelLight(
-                    (int)pVertex->rgb.r+(int)(pLight->m_Red*amount));
+                    (int)pVertex->rgb.r+(int)(amount*red));
                 pVertex->rgb.g=(uint8)r_ClampWorldModelLight(
-                    (int)pVertex->rgb.g+(int)(pLight->m_Green*amount));
+                    (int)pVertex->rgb.g+(int)(amount*green));
                 pVertex->rgb.b=(uint8)r_ClampWorldModelLight(
-                    (int)pVertex->rgb.b+(int)(pLight->m_Blue*amount));
+                    (int)pVertex->rgb.b+(int)(amount*blue));
             }
         }
     }

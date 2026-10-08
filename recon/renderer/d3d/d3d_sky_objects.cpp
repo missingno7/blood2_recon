@@ -110,8 +110,9 @@ void ours_DrawSkyObjects()
             int wanted=current->count && (current->polies[0]->surface->flags&8);
             if(!wanted && translucent)
             {
+                // Native 0x1bb57..0x1bb6d: SRCALPHA / ONE, then blending is switched off.
                 g_pD3DDevice->SetRenderState(D3DRENDERSTATE_SRCBLEND,D3DBLEND_SRCALPHA);
-                g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND,D3DBLEND_INVSRCALPHA);
+                g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DESTBLEND,D3DBLEND_ONE);
             }
             ours_SkySetTranslucency(wanted,translucent);
             OursSkyBsp *bsp=object->world->original;

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":1,"distinct_outputs":1,"falsifier":"Any strict regression, or the signed helper distance worsening.","prediction":{"__warm_fact__":"f1fd2ebc867edbd50fa10578b7fe913a7af69efcf4bc9d27f46db8924d4cb24e"},"refs":["recon/results/20261008T163957667509Z-opus-render-1-b5178014f537.json"],"verdict":"inconclusive"}}

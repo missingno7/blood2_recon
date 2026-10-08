@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":1,"distinct_outputs":1,"falsifier":"Any strict regression in d3d.ren, soft.ren or the SDK images.","prediction":{"__warm_fact__":"0a365796ef90e0726dc1007689c9d6879bd8dd37b1101becd9edf14cf2b4e2a1"},"refs":["recon/results/20261008T155934720824Z-opus-render-1-0a8db79c850b.json"],"verdict":"inconclusive"}}

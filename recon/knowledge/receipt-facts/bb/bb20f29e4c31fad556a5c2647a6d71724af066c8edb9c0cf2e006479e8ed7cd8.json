@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native sky-object pass sets DESTBLEND=ONE (push 2, state 0x14 at 0x1bb66..0x1bb6d) before leaving translucent states for an opaque sky world model; changing INVSRCALPHA to ONE makes the source state native behaviour and moves 0x1b9c0 closer, no strict change."}

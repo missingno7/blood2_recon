@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":1,"distinct_outputs":1,"falsifier":"Any strict regression, or a compile failure in either image.","prediction":{"__warm_fact__":"6a26b36cfaa7ec866c7ec75eb39ff2cc9842c983c4344d6aa8ffa7620433019f"},"refs":["recon/results/20261008T154652925185Z-opus-render-1-84bccd1a174b.json"],"verdict":"inconclusive"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Round 1 showed declared doubles force an EBP frame and a struct copy emits rep movsd, while native has an ESP frame and per-float copies; float locals with member-wise copies and an uncast double-context sqrt should restore the ESP frame and the call _sqrt, keep the helper out-of-line, and move 0x9000 closer than round 1."}
