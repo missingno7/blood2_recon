@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native r_QueueLMSinglePass (0x3dfe0) is the strict r_QueueGouraudPoly shape on queue slot +0x18 with unchecked allocations and the same entry store order; mirroring it makes the function strict."}

@@ -131,16 +131,24 @@ static int IsWorldTextureFullbrite(SharedTexture *shared)
 
 void r_QueueLMSinglePass(WorldPoly *poly)
 {
+    // Same shape as the strict r_QueueGouraudPoly (0x22a20), on SharedTexture queue slot +0x18;
+    // neither allocation is checked.
     SharedTexture *texture=poly->surface->texture;
     TextureQ *q=texture->queue;
-    if (!q) {
+    if (!q)
+    {
         q=(TextureQ *)sb_Allocate(&g_TextureQBank);
-        // The oracle does not check allocation failure here.
-        q->texture=texture; texture->queue=q; q->polys=0;
-        q->next=(TextureQ *)g_LMQHead; g_LMQHead=(PolyQ *)q;
+        q->texture=texture;
+        texture->queue=q;
+        q->polys=0;
+        q->next=(TextureQ *)g_LMQHead;
+        g_LMQHead=(PolyQ *)q;
     }
     PolyQ *p=(PolyQ *)sb_Allocate(&g_ObjectQueueBank);
-    if (p) { p->poly=poly; p->clip=g_ClipMask; p->next=q->polys; q->polys=p; }
+    p->next=q->polys;
+    q->polys=p;
+    p->poly=poly;
+    p->clip=g_ClipMask;
 }
 
 void d3d_SetLightmapStageStates()

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":1,"blockers":["strict peer / dual-oracle regression"],"distinct_outputs":0,"falsifier":"Not strict, or any strict regression.","prediction":{"__warm_fact__":"9a989523320ab1312edc35bb507ee5c48c74aca481b3e19c2774c6a77c147384"},"refs":["recon/results/20261008T202400423444Z-opus-render-1-cd35b347e3de.json"],"verdict":"inconclusive"}}

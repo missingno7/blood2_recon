@@ -887,10 +887,10 @@ int d3d_RenderScene(SceneDesc *pDesc)
 			g_PrevLightScale = g_GlobalLightScale;
 		}
 
-		g_VertexQCount = 0;
+		g_LMQHead = 0;
 		g_GouraudQHead = 0;
 		g_FlatQHead = 0;
-		g_LMQHead = 0;
+		g_VertexQCount = 0;
 		g_pStruct->m_Unknown40[1] = 0;
 		g_pStruct->m_Unknown40[0] = 0;
 
