@@ -639,6 +639,26 @@ class LedgerTests(Base):
             self.assertTrue(A.ledgercheck.compare(base, changed))
         self.assertTrue(A.ledgercheck.compare(base, {}))
 
+    def test_identity_migration_only_with_same_proof(self):
+        L = A.ledgercheck
+        old_key, new_key = ('m', 'a.obj', 'f'), ('m', 'b.obj', 'f')
+        def st(*rows):
+            return {'m': {'results': [dict(obj=o, func='f', rva=r, size=8, status=s) for o, r, s in rows]}}
+        base = st(('a.obj', '0x10', 'EXACT_MATCH'))
+        with mock.patch.object(L, 'identity_migrations', return_value={old_key: (new_key, '0x10', 8)}):
+            self.assertEqual(L.compare(base, st(('b.obj', '0x10', 'EXACT_MATCH'))), [])
+            # The old copy may stay emitted when it is no longer strict (e.g. a COMDAT copy not kept).
+            self.assertEqual(L.compare(base, st(('a.obj', '0x10', 'IGNORED'), ('b.obj', '0x10', 'EXACT_MATCH'))), [])
+            for new in [st(('a.obj', '0x10', 'IGNORED'), ('b.obj', '0x10', 'UNPROVEN')),
+                        st(('a.obj', '0x10', 'IGNORED'), ('b.obj', '0x14', 'EXACT_MATCH')),
+                        st(('a.obj', '0x10', 'IGNORED'))]:
+                self.assertTrue(L.compare(base, new))
+            self.assertTrue(L.compare(base, st(('b.obj', '0x10', 'EXACT_MATCH')), exact=True))
+        with mock.patch.object(L, 'identity_migrations', return_value={old_key: (new_key, '0x20', 8)}):
+            self.assertTrue(L.compare(base, st(('b.obj', '0x10', 'EXACT_MATCH'))))
+        with mock.patch.object(L, 'identity_migrations', return_value={}):
+            self.assertTrue(L.compare(base, st(('a.obj', '0x10', 'IGNORED'), ('b.obj', '0x10', 'EXACT_MATCH'))))
+
 
 class RegionTests(Base):
     def test_source_artifact_keeps_only_separated_unique_hunks(self):

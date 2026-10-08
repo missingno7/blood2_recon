@@ -68,6 +68,9 @@ with no padding; joint C17/S22 zero-loss state exists at a common +4/+8/+12/+16 
 genuine +4 lever (ShowBytes prototype in Huffman.h, named/unnamed): C Decode only, S loses Save -> not it
 (coupling is positional, not pure count). Parked: needs more original-context evidence (header contents).
 Dead-stripped members would need NOT_LINKED manifest rows when promoted.
+Re-probe 2026-10-08 (decompiler-shaped Decode body, Client): Linux member declarations GetIndex/TracePath/IsLeaf/
+GetRoot in Huffman.h change nothing; adding the file-local ShowBytes + ReadNextToken prototypes before PopSmallest makes
+Decode exact (128 B) but HuffmanBuilder::Save stays 2 bytes off (same coupling) -> still parked.
 
 ## External-evidence archaeology pass (2026-10-08): negative
 - Strange Company / Ozymandias: GitLab ozymandias-original HEAD unchanged (909cb2ea, already cloned

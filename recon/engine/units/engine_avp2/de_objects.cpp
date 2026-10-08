@@ -2,9 +2,8 @@
 //
 // LT1 ownership is a hypothesis supported by the contiguous Shogo object symbol family and the
 // later AVP2-Reconstructed src/world/de_nodes.cpp and src/world/de_objects.cpp descendants.
-// The later split is not treated as an LT1 TU boundary. This verified increment recovers the
-// source-safe leaf subset; complete leaf + transform candidate and failure receipt remain private. This is ordinary recovered
-// source, back-evolved from the released seed to the Blood II layouts and algorithms. The unit-local
+// The later split is not treated as an LT1 TU boundary. This is ordinary recovered source,
+// back-evolved from the released seed to the Blood II layouts and algorithms. The unit-local
 // views below are OURS: their offsets are read from Client.exe / Server.dll code and do not promote
 // any additional shared-header claims.
 
@@ -16,6 +15,10 @@
 class SharedTexture; // OURS forward declaration required by the protected object view.
 #include "clientde_impl/de_objects_lt1.h"
 #include "matrix_ops.h"
+// The unit includes the inline quaternion helpers: Client.exe inlines quat_ConvertToMatrix into
+// obj_SetupWorldModelTransform (0x1ce10), and Server.dll keeps this unit's out-of-line copy at
+// 0x8532 inside its span (sharing the 1.0f constant 0x42334 with the MatVMul_InPlace_H copy 0x8884).
+#include "quat_lt1.h"
 
 struct WorldBsp_t;
 struct Node_t;
@@ -139,11 +142,12 @@ void obj_Term()
 }
 
 
+// Statement form recovered from the native code (Server 0x7fc3, Client 0x1c840): the plane is re-read
+// through the node for every point (no plane local) and both side tests are if/else assignments.
 static void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoints,
 	DObject *pObject, DLink *pObjectLeafList)
 {
 	int side;
-	DPlane *pPlane;
 
 	while (!(pRoot->m_Flags & (NF_IN | NF_OUT)))
 	{
@@ -160,11 +164,18 @@ static void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int
 			return;
 		}
 
-		pPlane = pRoot->m_pPlane;
-		side = VEC_DOT(pPlane->m_Normal, pPoints[0]) - pPlane->m_Dist > 0.0f;
-		for (g_FilterPoint = 1; g_FilterPoint < nPoints; ++g_FilterPoint)
+		if (DIST_TO_PLANE(pPoints[0], *pRoot->m_pPlane) > 0.0f)
+			side = 1;
+		else
+			side = 0;
+
+		for (g_FilterPoint = 1; g_FilterPoint < nPoints; g_FilterPoint++)
 		{
-			g_FilterSide = VEC_DOT(pPlane->m_Normal, pPoints[g_FilterPoint]) - pPlane->m_Dist > 0.0f;
+			if (DIST_TO_PLANE(pPoints[g_FilterPoint], *pRoot->m_pPlane) > 0.0f)
+				g_FilterSide = 1;
+			else
+				g_FilterSide = 0;
+
 			if (g_FilterSide != side)
 			{
 				side = 2;
@@ -186,24 +197,47 @@ static void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int
 }
 
 
-// Full AddPolyGrid body remains in the complete private candidate: unchanged gate rejects its
-// homogeneous helper because of a protected cross-TU float-constant binding conflict. Cause (full-link
-// 2026-10-08): its 1.0f ($T, Server 0x42334) is this unit's constant, shared natively with the inline
-// quat_ConvertToMatrix copy at Server 0x8532 inside this unit's span, whose strict row is credited to
-// geomroutines_includes.obj; moving that row to this object is a ledger identity migration.
-void obj_AddPolyGridToLeaves(WorldBsp_t *pWorldBsp, PolyGrid *pGrid);
+// Seed: AVP2-Reconstructed src/world/de_nodes.cpp w_AddPolyGridToLeaves (pGrid->SetupTransform there;
+// gr_SetupTransformation with the grid's position/rotation/scale here, as the native call shows).
+// Server 0x811b / Client 0x1c9d0: written, not yet strict (local stack-slot assignment of the
+// half extents differs).
+void obj_AddPolyGridToLeaves(WorldBsp_t *pWorldBsp, PolyGrid *pGrid)
+{
+	DVector pts[8];
+	DMatrix mat;
+	float halfX, halfZ;
+	int i;
+
+	halfX = (float)pGrid->m_Width * 0.5f;
+	halfZ = (float)pGrid->m_Height * 0.5f;
+
+	pts[0].x = -halfX; pts[0].y = -127.0f; pts[0].z = -halfZ;
+	pts[1].x =  halfX; pts[1].y = -127.0f; pts[1].z = -halfZ;
+	pts[2].x =  halfX; pts[2].y =  127.0f; pts[2].z = -halfZ;
+	pts[3].x = -halfX; pts[3].y =  127.0f; pts[3].z = -halfZ;
+	pts[4].x = -halfX; pts[4].y = -127.0f; pts[4].z =  halfZ;
+	pts[5].x =  halfX; pts[5].y = -127.0f; pts[5].z =  halfZ;
+	pts[6].x =  halfX; pts[6].y =  127.0f; pts[6].z =  halfZ;
+	pts[7].x = -halfX; pts[7].y =  127.0f; pts[7].z =  halfZ;
+
+	gr_SetupTransformation(&pGrid->m_Pos, (float *)&pGrid->m_Rotation,
+		&pGrid->m_Scale, &mat);
+	for (i = 0; i < 8; ++i)
+		MatVMul_InPlace_H(&mat, &pts[i]);
+
+	obj_RecurseAndAddObjectToLeaves(((WorldBspNodesView *)pWorldBsp)->m_RootNode,
+		pts, 8, (DObject *)pGrid, (DLink *)((BYTE *)pGrid + 0x164));
+}
 
 
 void obj_RemovePolyGridFromLeaves(PolyGrid *pGrid)
 {
 	DLink *pCur;
 	DLink *pNext;
-	DLink *pGridLeafList;
 	LeafLink *pLink;
 
-	pGridLeafList = (DLink *)((BYTE *)pGrid + 0x164);
-	pCur = pGridLeafList->m_pNext;
-	while (pCur != pGridLeafList)
+	pCur = ((DLink *)((BYTE *)pGrid + 0x164))->m_pNext;
+	while (pCur != (DLink *)((BYTE *)pGrid + 0x164))
 	{
 		pNext = pCur->m_pNext;
 		pLink = (LeafLink *)pCur->m_pData;
@@ -216,28 +250,30 @@ void obj_RemovePolyGridFromLeaves(PolyGrid *pGrid)
 }
 
 
+// UNCERTAINTY: the native code returns the node (EAX = node at Server 0x82f6 / Client 0x1cdc3;
+// AVP2 w_AddObjectToLeaf returns pNode), but the shared servermgr_lt1.h prototype keeps the protected
+// void ABI: declaring the FastNode_t return there shifts the declaration context of four strict
+// functions in other TUs (C_Util, S_Net, shellnet, NetMgr). Written, not strict (the final EAX load).
 void obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos, float radius)
 {
 	FastNode_t *pNode;
-	DLink *pObjectLink;
-	WorldBspNodesView *pBsp;
 
 	obj_RemoveNodeObjFromBsp(pObject);
-	pBsp = (WorldBspNodesView *)pWorldBsp;
-	pNode = obj_FindMinimumNode(pBsp->m_FastRoot, pPos, radius);
+
+	pNode = obj_FindMinimumNode(((WorldBspNodesView *)pWorldBsp)->m_FastRoot, pPos, radius);
 	if (pNode)
 	{
-		pObjectLink = (DLink *)((BYTE *)pObject + 0x0c);
 		if (pObject->sd)
 		{
-			dl_Insert(&pNode->m_Objects, pObjectLink);
+			dl_Insert(&pNode->m_Objects, (DLink *)((BYTE *)pObject + 0x0c));
 		}
 		else
 		{
-			dl_Insert(pNode->m_Objects.m_pPrev, pObjectLink);
+			dl_Insert(pNode->m_Objects.m_pPrev, (DLink *)((BYTE *)pObject + 0x0c));
 			if (pObject->m_ObjectType == 7)
 				obj_AddPolyGridToLeaves(pWorldBsp, (PolyGrid *)pObject);
 		}
+
 		pObject->m_pBspLinks = pNode;
 	}
 }
@@ -246,14 +282,10 @@ void obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos,
 static FastNode_t *obj_FindMinimumNode(FastNode_t *pRoot, DVector *pPos, float radius)
 {
 	float dist;
-	Node_t *pNode;
-	DPlane *pPlane;
 
 	for (;;)
 	{
-		pNode = pRoot->m_pNode;
-		pPlane = pNode->m_pPlane;
-		dist = VEC_DOT(pPlane->m_Normal, *pPos) - pPlane->m_Dist;
+		dist = DIST_TO_PLANE(*pPos, *pRoot->m_pNode->m_pPlane);
 
 		if (dist > radius)
 		{
@@ -291,17 +323,16 @@ void obj_RemoveNodeObjFromBsp(DObject *pObject)
 }
 
 
-// Native Server838a calls retained geometry-owned helper8532. Declaration
-// reuses its genuine float-array ABI; no extra quaternion definition/emission.
-void quat_ConvertToMatrix(float *pQuat, float mat[4][4]);
 // de_objects.cpp -- world-model forward and inverse transforms.
 //
 // Ownership evidence: AVP2-Reconstructed src/world/de_objects.cpp contains
 // obj_SetupWorldModelTransform (LITHTECH 0x004306c0); AVP2 and the later Jupiter source keep this
 // routine in de_objects.cpp, while MoveObject.cpp only declares/calls it. Blood II's Server.dll
 // places the routine at 0x838a immediately after the de_nodes object-link group and emits its first
-// used matrix helpers afterward. The body below is back-evolved to the LT1 object/world layouts.
-// Local view field names/layout beyond existing DObject and DMatrix evidence are OURS.
+// used matrix helpers afterward. The body is the Jupiter gr_SetupWMTransform algorithm
+// (runtime/shared/src/geomroutines.cpp: MAT_SET translation matrices, rotation, forward*rotate*back),
+// written inline here with LT1 matrix helpers, as the native code (Server 0x838a, Client 0x1ce10)
+// shows. Local view field names/layout beyond existing DObject and DMatrix evidence are OURS.
 
 
 struct WorldModelInstance_t;
@@ -331,43 +362,45 @@ typedef char WorldModelTransformView_size[(sizeof(WorldModelTransformView) == 0x
 void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 {
 	WorldModelTransformView *pInstance;
-	OriginalWorldBspTransformView *pOriginalBsp;
-	DVector relativePosition;
-	DMatrix backTranslation;
-	DMatrix forwardTranslation;
-	DMatrix rotation;
-	DMatrix intermediate;
+	DVector *pWorldTranslation;
+	DVector pos;
+	DMatrix mBack, mForward, mRotation, mTemp;
 
 	pInstance = (WorldModelTransformView *)pWorldModel;
-	pOriginalBsp = pInstance->m_pWorldData->m_pOriginalBsp;
+	pWorldTranslation = &pInstance->m_pWorldData->m_pOriginalBsp->m_WorldTranslation;
 
-	// Rotate about the original world's translation, then place the model at its object position.
-	relativePosition = pInstance->m_Object.m_Pos - pOriginalBsp->m_WorldTranslation;
+	VEC_SUB(pos, pInstance->m_Object.m_Pos, *pWorldTranslation);
 
-	Mat_Identity(&backTranslation);
-	backTranslation.m[0][3] = -pOriginalBsp->m_WorldTranslation.x;
-	backTranslation.m[1][3] = -pOriginalBsp->m_WorldTranslation.y;
-	backTranslation.m[2][3] = -pOriginalBsp->m_WorldTranslation.z;
+	// Setup the matrices we'll be using.
+	MAT_SET(mBack,
+		1.0f, 0.0f, 0.0f, -pWorldTranslation->x,
+		0.0f, 1.0f, 0.0f, -pWorldTranslation->y,
+		0.0f, 0.0f, 1.0f, -pWorldTranslation->z,
+		0.0f, 0.0f, 0.0f, 1.0f);
 
-	Mat_Identity(&forwardTranslation);
-	forwardTranslation.m[0][3] = pOriginalBsp->m_WorldTranslation.x + relativePosition.x;
-	forwardTranslation.m[1][3] = pOriginalBsp->m_WorldTranslation.y + relativePosition.y;
-	forwardTranslation.m[2][3] = pOriginalBsp->m_WorldTranslation.z + relativePosition.z;
+	MAT_SET(mForward,
+		1.0f, 0.0f, 0.0f, pWorldTranslation->x + pos.x,
+		0.0f, 1.0f, 0.0f, pWorldTranslation->y + pos.y,
+		0.0f, 0.0f, 1.0f, pWorldTranslation->z + pos.z,
+		0.0f, 0.0f, 0.0f, 1.0f);
 
-	quat_ConvertToMatrix((float *)&pInstance->m_Object.m_Rotation, rotation.m);
-	MatMul(&intermediate, &forwardTranslation, &rotation);
-	MatMul(&pInstance->m_Transform, &intermediate, &backTranslation);
+	quat_ConvertToMatrix((float *)&pInstance->m_Object.m_Rotation, mRotation.m);
 
-	// For the inverse rigid transform, transpose the rotation and invert both translations.
-	backTranslation.m[0][3] = -backTranslation.m[0][3];
-	backTranslation.m[1][3] = -backTranslation.m[1][3];
-	backTranslation.m[2][3] = -backTranslation.m[2][3];
-	forwardTranslation.m[0][3] = -forwardTranslation.m[0][3];
-	forwardTranslation.m[1][3] = -forwardTranslation.m[1][3];
-	forwardTranslation.m[2][3] = -forwardTranslation.m[2][3];
-	MatTranspose3x3(&rotation);
-	MatMul(&intermediate, &backTranslation, &rotation);
-	MatMul(&pInstance->m_BackTransform, &intermediate, &forwardTranslation);
+	// Transform order = tBack, Rotate, tForward
+	// So multiply matrices as tForward*Rotate*tBack
+	MatMul(&mTemp, &mForward, &mRotation);
+	MatMul(&pInstance->m_Transform, &mTemp, &mBack);
+
+	// Inverse: negate the translations, transpose the rotation, multiply in reverse order.
+	mForward.m[0][3] = -mForward.m[0][3];
+	mForward.m[1][3] = -mForward.m[1][3];
+	mForward.m[2][3] = -mForward.m[2][3];
+	mBack.m[0][3] = -mBack.m[0][3];
+	mBack.m[1][3] = -mBack.m[1][3];
+	mBack.m[2][3] = -mBack.m[2][3];
+	MatTranspose3x3(&mRotation);
+	MatMul(&mTemp, &mBack, &mRotation);
+	MatMul(&pInstance->m_BackTransform, &mTemp, &mForward);
 }
 
 // Shared native logging boundary; owner follows AVP2 de_objects ancestry; exact LT1 TU uncertain.

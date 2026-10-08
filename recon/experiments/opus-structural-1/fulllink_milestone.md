@@ -144,3 +144,25 @@ the referenced symbol's native address), build/datacompare.py.
 | functions at the native RVA | 0 | 0 |
 | sections | .text -253 B, .rdata +80 B, .data(virtual) -536 B; no .rsrc (0x3a0) | .text +3,619 B, .rdata +102 B, .data -568 B; no .rsrc (0x7000) |
 | initialised data | 17 identical + 7 identical modulo pointers; zero-valued globals differ only in .data vs .bss placement; vtables checked by engverify | 39 + 7; same placement-only cases; pointer tables unresolved by the script |
+
+## Fourth round -- de_objects complete; Server.dll links from canonical objects alone (2026-10-08)
+Canonical strict: Client 285,402 -> 287,242 B (2062 rows), Server 162,512 -> 163,510 B (1543 rows); 0 proof
+regressions (full builds, ledger gate).
+- de_objects.cpp: obj_SetupWorldModelTransform is the Jupiter gr_SetupWMTransform algorithm written inline (MAT_SET
+  translation matrices, VEC_SUB, forward*rotate*back, negate forward then back, transpose); the unit includes
+  quat_lt1.h (Client inlines quat_ConvertToMatrix at 0x1ce10; Server keeps this unit's copy 0x8532). Exact in both
+  images, as are RecurseAndAddObjectToLeaves, RemovePolyGridFromLeaves, FindMinimumNode and the Server
+  MatVMul_InPlace_H copy 0x8884 (previously unowned).
+- Ownership corrections (recon/ledger_identity_migrations.tsv): Server quat_ConvertToMatrix 0x8532
+  geomroutines_includes -> de_objects (the geomroutines copy is now IGNORED: not the kept copy); Server Mat_Identity
+  0xe353 de_objects -> geomroutines_includes (the native unit never calls it). ledgercheck.compare now also applies
+  a listed migration when the old identity is still emitted but no longer strict; the new identity must still be
+  strict at the same RVA/size (unit test LedgerTests.test_identity_migration_only_with_same_proof).
+- obj_AddPolyGridToLeaves is canonical (written; half-extent spill slots differ, no count shift 0..511 reaches it).
+  **Server.dll: natural full link of the 76 canonical objects -- rc 0, 0 unresolved, 0 duplicates.**
+- Client.exe canonical link: 4 unresolved, all known VC5 context conflicts: CNetMgr::GetDriver/GetSessionList/
+  FreeSessionList, Huffman::Decode (re-probed: the Linux-attested file-local ShowBytes/ReadNextToken prototypes make
+  Decode exact but HuffmanBuilder::Save stays 2 bytes off; recorded in engine_findings.md, parked).
+- Context-blocked residues found this round: obj_AddNodeObjToBsp returns the node natively (AVP2 too), but a
+  FastNode_t return in the shared servermgr_lt1.h prototype shifts C_Util/S_Net/shellnet/NetMgr strict functions;
+  Server MatMul copy 0x8670 (first-row x87 order) is count-reachable only where the Client MatMul copy is lost.

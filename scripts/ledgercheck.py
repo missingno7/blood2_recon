@@ -97,7 +97,10 @@ def compare(before, after, exact=False):
     moves = {} if exact else identity_migrations()
     for key, r in a.items():
         c = b.get(key, {})
-        if key in moves and not c:
+        # A reviewed migration also covers an old identity that is still emitted but no longer
+        # strict (e.g. a COMDAT copy now IGNORED because another object's copy is the kept one);
+        # the new identity must still be strict at the same RVA/size.
+        if key in moves and (not c or c.get('status') not in STRICT):
             new, rva, size = moves[key]
             if r.get('rva') != rva or r['size'] != size:
                 bad.append('%s %s!%s: identity migration does not match the accepted row %s' % (*key, [r.get('rva'), r['size']]))
