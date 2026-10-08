@@ -68,7 +68,16 @@ void ours_ModelShadowProjectWide_OURS(DVector *source, TLVertex *dest,
 
 void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float bias)
 {
-    ours_ModelShadowProjectWide_OURS(source, dest, (double)bias);
+    DMatrix *m = &g_ViewParams.m_DeviceTimesProjection;
+    float w, z;
+    w = 1.0f / (source->x*m->m[3][0] + source->y*m->m[3][1] + source->z*m->m[3][2] + m->m[3][3]);
+    dest->rhw = w;
+    dest->m_Vec.x = (m->m[0][0]*source->x + source->y*m->m[0][1] + source->z*m->m[0][2] + m->m[0][3]) * w;
+    dest->m_Vec.y = (source->x*m->m[1][0] + source->y*m->m[1][1] + source->z*m->m[1][2] + m->m[1][3]) * w;
+    z = bias + source->z;
+    w = 1.0f / (m->m[3][0]*source->x + m->m[3][1]*source->y + m->m[3][2]*z + m->m[3][3]);
+    dest->rhw = w;
+    dest->m_Vec.z = (source->x*m->m[2][0] + source->y*m->m[2][1] + z*m->m[2][2] + m->m[2][3]) * w;
 }
 
 static int ours_ShadowNoClipFrontFacing(const DVector *a, const DVector *b,
