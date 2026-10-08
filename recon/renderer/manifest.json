@@ -2567,9 +2567,12 @@
    "functions": {
     "d3d.ren": {
      "ours_ModelShadowNoClip_08990": "0x8990",
-     "ours_ModelShadowProject_08520": "0x8520"
+     "ours_ModelShadowProject_08520": "0x8520",
+     "ours_ReleaseModelModuleInterface": "0x8e90"
     },
-    "d3d.ren@sdk24.2a": {}
+    "d3d.ren@sdk24.2a": {
+     "ours_ReleaseModelModuleInterface": "0xade0"
+    }
    },
    "include_dirs": [
     "recon/renderer/include/renderer_jupiter",
@@ -2681,13 +2684,15 @@
      "ours_SetupModelFrameState": "0x10840",
      "ours_InvokeModelHook_010630": "0x10630",
      "ours_ModulateModelLightFromCloud_010680": "0x10680",
-     "re:^___sti__d3d_model_frame_lighting_cpp_.*$": "0x12bf0"
+     "re:^___sti__d3d_model_frame_lighting_cpp_.*$": "0x12bf0",
+     "d3d_ModelTerm": "0x12b10"
     },
     "d3d.ren@sdk24.2a": {
      "ours_SetupModelFrameState": "0x108f0",
      "ours_InvokeModelHook_010630": "0x106e0",
      "ours_ModulateModelLightFromCloud_010680": "0x10730",
-     "re:^___sti__d3d_model_frame_lighting_cpp_.*$": "0x140b0"
+     "re:^___sti__d3d_model_frame_lighting_cpp_.*$": "0x140b0",
+     "d3d_ModelTerm": "0x13fd0"
     }
    },
    "include_dirs": [
@@ -2892,15 +2897,11 @@
    "functions": {
     "d3d.ren": {
      "d3d_ModelInit": "0x12c10",
-     "d3d_ModelTerm": "0x12b10",
-     "r_SetupWarbleTable": "0x12a60",
-     "ours_ReleaseModelModuleInterface": "0x8e90"
+     "r_SetupWarbleTable": "0x12a60"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_ModelInit": "0x140d0",
-     "d3d_ModelTerm": "0x13fd0",
-     "r_SetupWarbleTable": "0x13f20",
-     "ours_ReleaseModelModuleInterface": "0xade0"
+     "r_SetupWarbleTable": "0x13f20"
     }
    },
    "include_dirs": [

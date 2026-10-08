@@ -149,49 +149,8 @@ void d3d_ModelInit()
     dl_TieOff(&g_TranslucentModelList);
 }
 
-// OURS local rendering of native helper 0x8e90. It is a COM Release through
-// vtable slot +8, followed by clearing the adjacent renderer state word.
-void ours_ReleaseModelModuleInterface()
-{
-    if (ours_ModelReleaseObject_522d4)
-    {
-        ours_ModelReleaseObject_522d4->Release();
-        ours_ModelReleaseObject_522d4 = 0;
-    }
-    ours_ModelTermState_522d0 = 0;
-}
+// d3d_ModelTerm moved to d3d_model_frame_lighting.cpp (-O1 unit, before its static initializer 0x12bf0);
+// its helper ours_ReleaseModelModuleInterface (0x8e90) to d3d_model_shadow_no_clip.cpp.
 
 // OURS name from the verified module-term slot at g_ObjectHandlers[1]. The
 // unconditional dfree calls after the first measured null-checked trio match
-// the native order; dfree itself owns null handling.
-void d3d_ModelTerm()
-{
-    // B2 uses a pointer loop over the three-slot model-normal scratch array.
-    int i;
-
-    for (i = 0; i < 3; ++i)
-    {
-        if (ours_ModelNormalScratch[i])
-        {
-            dfree(ours_ModelNormalScratch[i]);
-            ours_ModelNormalScratch[i] = 0;
-        }
-    }
-
-    dfree(ours_ModelIndexBuffer);
-    ours_ModelIndexBuffer = 0;
-    dfree(ours_ModelNodeVisibility);
-    ours_ModelNodeVisibility = 0;
-    dfree(ours_ModelBuffer94B);
-    ours_ModelBuffer94B = 0;
-    dfree(ours_ModelBuffer94A);
-    ours_ModelBuffer94A = 0;
-    dfree(ours_ModelPoseBufferA);
-    ours_ModelBufferCapacityCC = 0;
-    ours_ModelPoseBufferA = 0;
-    dfree(ours_ModelPoseBufferC);
-    ours_ModelPoseBufferC = 0;
-    dfree(ours_ModelPoseBufferB);
-    ours_ModelPoseBufferB = 0;
-    ours_ReleaseModelModuleInterface();
-}

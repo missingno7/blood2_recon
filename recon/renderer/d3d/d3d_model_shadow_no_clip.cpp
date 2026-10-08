@@ -145,3 +145,17 @@ void ours_ModelShadowNoClip_08990(uint32 alphaDiffuse)
     }
     ours_SubmitNoClipShadowBatch(batch, used);
 }
+
+// Native 0x8e90 follows ours_ModelShadowNoClip_08990 ([0x8990,0x8e8f)) in this unit; d3d_ModelTerm calls it.
+extern IUnknown *ours_ModelReleaseObject_522d4;
+extern uint32 ours_ModelTermState_522d0;
+// OURS: a COM Release through vtable slot +8, then the adjacent renderer state word is cleared.
+void ours_ReleaseModelModuleInterface()
+{
+    if (ours_ModelReleaseObject_522d4)
+    {
+        ours_ModelReleaseObject_522d4->Release();
+        ours_ModelReleaseObject_522d4 = 0;
+    }
+    ours_ModelTermState_522d0 = 0;
+}

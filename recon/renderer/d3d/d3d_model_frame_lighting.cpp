@@ -243,3 +243,49 @@ void ours_SetupModelFrameState()
 
     ours_ModulateModelLightFromCloud_010680();
 }
+
+extern void *ours_ModelNormalScratch[3];    // B2 +0x52378, 3-slot pointer array
+extern void *ours_ModelPoseBufferB;          // B2 +0x52344
+extern uint32 ours_ModelBufferCapacityCC;   // B2 +0x5234c
+extern void *ours_ModelBuffer94B;            // B2 +0x52374
+extern void *ours_ModelPoseBufferA;          // B2 +0x52384
+extern void *ours_ModelPoseBufferC;          // B2 +0x52388
+extern void *ours_ModelBuffer94A;            // B2 +0x52394
+extern WORD *ours_ModelIndexBuffer;          // B2 +0x5239c, model-mesh TU
+extern uint8 *ours_ModelNodeVisibility;      // B2 +0x523a4
+void ours_ReleaseModelModuleInterface(); // native 0x8e90, shadow no-clip unit
+
+// d3d_ModelTerm (0x12b10) is the last function of this unit before its static initializer (0x12bf0)
+// and compiles exact only with the unit's -O1 flags; moved here from d3d_model_module_lifecycle.cpp.
+// the native order; dfree itself owns null handling.
+void d3d_ModelTerm()
+{
+    // B2 uses a pointer loop over the three-slot model-normal scratch array.
+    int i;
+
+    for (i = 0; i < 3; ++i)
+    {
+        if (ours_ModelNormalScratch[i])
+        {
+            dfree(ours_ModelNormalScratch[i]);
+            ours_ModelNormalScratch[i] = 0;
+        }
+    }
+
+    dfree(ours_ModelIndexBuffer);
+    ours_ModelIndexBuffer = 0;
+    dfree(ours_ModelNodeVisibility);
+    ours_ModelNodeVisibility = 0;
+    dfree(ours_ModelBuffer94B);
+    ours_ModelBuffer94B = 0;
+    dfree(ours_ModelBuffer94A);
+    ours_ModelBuffer94A = 0;
+    dfree(ours_ModelPoseBufferA);
+    ours_ModelPoseBufferA = 0;
+    ours_ModelBufferCapacityCC = 0;
+    dfree(ours_ModelPoseBufferC);
+    ours_ModelPoseBufferC = 0;
+    dfree(ours_ModelPoseBufferB);
+    ours_ModelPoseBufferB = 0;
+    ours_ReleaseModelModuleInterface();
+}
