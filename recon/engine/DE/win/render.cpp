@@ -114,6 +114,17 @@ SysCache g_SysCache;
 RMode g_RMode;
 RenderStruct_t g_Render;
 
+// Memory watch queries (Client 0x44e30 / 0x44e40, before r_InitRenderStruct). Names: memorywatch.cpp's (OURS).
+unsigned long r_GetInternalTextureMemory()
+{
+    return g_SysCache.m_CurMem;
+}
+
+unsigned long r_GetRendererTextureMemory()
+{
+    return g_Render.m_TextureMemory;
+}
+
 void r_UnloadSystemTexture(TextureData *pTexture)
 {
     g_SysCache.m_CurMem-=pTexture->m_AllocSize;

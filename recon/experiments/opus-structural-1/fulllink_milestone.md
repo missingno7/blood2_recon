@@ -77,3 +77,27 @@ E. **Renderer host glue (kept by the SDL3 port as the host interface):** r_Delet
 F. **Library / data:** g_LithExceptionType (Lith AbstractIO library unit not reconstructed); g_pServerWorld
    (Client .bss 0x8f91c, owner unknown); CreateServer/DeleteServer exports (no source declares them; the
    diagnostic link does not require them, a runnable DLL does).
+
+## Second follow-up (same day): current link state
+Strict: Client 283,162 B, Server 162,507 B (from 281,834 / 161,618 at the start of the milestone; 0 regressions).
+Recovered since: CServerMgr ctor/dtor (ServerMgr.h inlines), nexus.cpp, cmoveabstract.cpp (12 slots),
+clmessagehelper.cpp (5 functions), cis renderer-change tail (8 functions + palette shift globals), counter
+cnt_NumTicksPerSecond, render r_GetInternal/RendererTextureMemory, palette pal_DeletePalette.
+
+Server.dll -- 6 unresolved: GetWordCRC, CSoundData::Init, model_FindAnim (A), obj_AddPolyGridToLeaves (A6),
+clienthack_NewFile (folded empty body, owner unknown), g_LithExceptionType (Lith library).
+Client.exe -- 27 unresolved + `_WinMain@16` (B):
+- A, identity decisions (definition strict under a non-historical name): GetWordCRC, CSoundData::Init,
+  model_FindAnim, cf_GetFilename, ee_Init/TermSurfaceEffects (= strict se_Add/RemoveSurfaceEffects 0x23120/0x23150),
+  r_DeletePalettes (= strict r_EvictPalettes_OURS 0x45840), obj_AddPolyGridToLeaves (A6).
+- Count context: CNetMgr::GetDriver/GetSessionList/FreeSessionList (netmgr_session_candidate.cpp).
+- Folded trivial bodies, owner unknown: cm_OnTextureBound (0x20b40), cis_DeleteColor (0x4480).
+- Seed artifacts, not B2 dependencies: g_ScreenFormat, g_nScreenPixelBytes, Pixel16/Pixel32 x4 come only from the
+  AVP2-shaped (unproven) cis_DrawWarp_T templates in interface_helpers.cpp; native B2 cis_DrawWarp uses none.
+- Missing bodies: CServerMgr::TransferNetDriver (0x55ba0, 321 B), vid_UpdateVideo (Smacker, 0x1d970),
+  Huffman::Decode (parked).
+- Data: g_pServerWorld (0x8f91c, owner unknown), g_LithExceptionType.
+Open discriminators: CLMessageHelper WriteObject/WriteHStringArgList and NetMgr CreateGroupPacket flip base/index
+in the inlined CMoArray<BYTE>::Insert; no declaration padding (extern/struct/typedef/function, front or after the
+includes, N=0..64) reaches the native order. cis list loops (DeleteSurfaces/Restore/BackupSurfaces) reuse the
+initial head load natively; cis_BackupSurface multiply order (2 bytes).

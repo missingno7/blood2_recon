@@ -1457,6 +1457,7 @@ objectmgr.obj	?om_IncFrameCode@@YAGPAUObjectMgr_t@@@Z	0x425a0	112	EXACT_MATCH	re
 objectmgr.obj	?om_Init@@YAKPAUObjectMgr_t@@H@Z	0x41ec0	416	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?om_Term@@YAKPAUObjectMgr_t@@@Z	0x42060	128	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 palette_mgr.obj	?pal_CreatePalMgr@@YAPAUDEPalMgr_t@@XZ	0x42e40	48	EXACT_MATCH	recon/engine/DE/Shared/palette_mgr.cpp
+palette_mgr.obj	?pal_DeletePalette@@YAXPAUDEPalMgr_t@@PAUDEPalette@@@Z	0x43010	48	EXACT_MATCH	recon/engine/DE/Shared/palette_mgr.cpp
 palette_mgr.obj	?pal_DestroyPalMgr@@YAXPAUDEPalMgr_t@@@Z	0x42e70	80	EXACT_MATCH	recon/engine/DE/Shared/palette_mgr.cpp
 palette_mgr.obj	?pal_ForEachPalette@@YAXPAUDEPalMgr_t@@P6AXPAUDEPalette@@PAX@Z2@Z	0x42fc0	80	EXACT_MATCH	recon/engine/DE/Shared/palette_mgr.cpp
 palette_mgr.obj	?pal_GetPalette@@YAPAUDEPalette@@PAUDEPalMgr_t@@PAKPAUDEColor_t@@@Z	0x42ec0	192	EXACT_MATCH	recon/engine/DE/Shared/palette_mgr.cpp
@@ -1475,9 +1476,11 @@ render.obj	?r_DLinkToPalette@@YAPAUDEPalette@@PAVDLink@@@Z	0x45150	16	EXACT_MATC
 render.obj	?r_DeletePalette@@YAXPAUDEPalette@@@Z	0x457e0	96	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_EvictPalettes_OURS@@YAXPAX@Z	0x45840	32	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_FreeTexture@@YAXPAUSharedTexture@@@Z	0x45130	32	EXACT_MATCH	recon/engine/DE/win/render.cpp
+render.obj	?r_GetInternalTextureMemory@@YAKXZ	0x44e30	16	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_GetPaletteColours@@YAPAUColour@@PAUDEPalette@@@Z	0x45160	16	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_GetPaletteUnknownFunc@@YAPAXPAUDEPalette@@@Z	0x45170	16	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_GetParameterValueFloat@@YAMPAUHCONSOLEVAR_t@@@Z	0x45210	32	EXACT_MATCH	recon/engine/DE/win/render.cpp
+render.obj	?r_GetRendererTextureMemory@@YAKXZ	0x44e40	16	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_InitRenderStruct@@YAXH@Z	0x44e50	160	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_RunConsoleString@@YAXPAD@Z	0x45190	32	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_SetPaletteUnknownFunc@@YAXPAUDEPalette@@PAX@Z	0x45180	16	EXACT_MATCH	recon/engine/DE/win/render.cpp

@@ -119,3 +119,14 @@ void pal_ForEachPalette(DEPalMgr_t *pMgr, PaletteVisitorFn pCallback, void *pUse
         }
     }
 }
+
+
+// Client.exe 0x43010 (render.cpp r_DeletePalette's callee; last function of this unit, before the world
+// info parser).
+void pal_DeletePalette(DEPalMgr_t *pMgr, DEPalette *pPalette)
+{
+    if(pMgr && pPalette) {
+        dl_Remove(&pPalette->m_Link);
+        dfree(pPalette);
+    }
+}
