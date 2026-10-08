@@ -2602,6 +2602,7 @@
     "d3d.ren": {
      "ours_ModelShadowNoClip_08990": "0x8990",
      "ours_ModelShadowProject_08520": "0x8520",
+     "ours_ClassifyShadowTriangle_08610": "0x8610",
      "ours_ReleaseModelModuleInterface": "0x8e90"
     },
     "d3d.ren@sdk24.2a": {
