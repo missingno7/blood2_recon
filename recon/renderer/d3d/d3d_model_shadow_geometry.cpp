@@ -67,46 +67,10 @@ extern int ClipRight(TLVertex *, TLVertex *&, int &, TLVertex *&);
 extern int ClipBottom(TLVertex *, TLVertex *&, int &, TLVertex *&);
 extern int ClipFar(TLVertex *, TLVertex *&, int &, TLVertex *&);
 
-static int ours_ShadowInside(uint32 plane, const DVector &p)
-{
-    switch (plane)
-    {
-    case 1:  return !((p.z) < g_NearZ);
-    case 4:  return !(-(p.z) >= (p.x));
-    case 8:  return !((p.y) >= (p.z));
-    case 16: return !((p.x) >= (p.z));
-    case 32: return !(-(p.z) >= (p.y));
-    default: return !((p.z) > g_FarZ); // bit 2
-    }
-}
-
-// OURS adapter for measured 0x8610 return codes: 0 all inside, 1 rejected,
-// 2 mixed; the output mask starts at the first mixed active plane.
-static int ours_ClassifyShadowTriangle(uint32 active, uint32 *clipPlanes,
-                                       TLVertex *v0, TLVertex *v1,
-                                       TLVertex *v2)
-{
-    static const uint32 plane[6] = { 1, 4, 8, 16, 32, 2 };
-    static const uint32 remain[6] = { 0x3f, 0x3e, 0x3a, 0x32, 0x22, 2 };
-    TLVertex *v[3];
-    unsigned int k;
-    v[0] = v0; v[1] = v1; v[2] = v2;
-    *clipPlanes = 0;
-    for (k = 0; k != 6; ++k)
-    {
-        unsigned int j, inside = 0;
-        if (!(active & plane[k])) continue;
-        for (j = 0; j != 3; ++j)
-            inside += (unsigned int)ours_ShadowInside(plane[k], v[j]->m_Vec);
-        if (!inside) return 1;
-        if (inside != 3)
-        {
-            *clipPlanes = active & remain[k];
-            return 2;
-        }
-    }
-    return 0;
-}
+// Native 0x8610 (d3d_model_shadow_no_clip.cpp, exact) classifies each triangle: 0 all inside,
+// 1 rejected, 2 mixed with the remaining active plane mask in *clipPlanes.
+extern int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes,
+                                             TLVertex *v0, TLVertex *v1, TLVertex *v2);
 
 static int ours_ClipShadowPolygon(uint32 mask, TLVertex *&vertices,
                                  int &count, TLVertex *&out)
@@ -187,7 +151,7 @@ void ours_ModelShadowGeometry_06d10(uint32 alphaDiffuse)
             v[0] = vertexMap[face->vertex[0]];
             v[1] = vertexMap[face->vertex[1]];
             v[2] = vertexMap[face->vertex[2]];
-            classification = ours_ClassifyShadowTriangle(
+            classification = ours_ClassifyShadowTriangle_08610(
                 g_ClipMask, &clipPlanes, v[0], v[1], v[2]);
 
             if (classification == 0)
