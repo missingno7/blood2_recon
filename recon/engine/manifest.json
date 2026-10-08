@@ -3086,7 +3086,7 @@
      "?PreUpdateObjects@CServerMgr@@QAEXXZ": "0x55e40",
      "?Update@CServerMgr@@QAEHJM@Z": "0x562c0",
      "?DecrementRefCount@CServerEvent@@QAEXXZ": "0x55120",
-     "?Listen@CServerMgr@@QAEHPAD0@Z": "0x55b50",
+     "?Listen@CServerMgr@@QAEHPAD0@Z": "0x55b50", "?TransferNetDriver@CServerMgr@@QAEHPAVCBaseDriver@@@Z": "0x55ba0",
      "?GetLocalDriver@CServerMgr@@QAEPAVCBaseDriver@@XZ": "0x57790"
     }
    },
