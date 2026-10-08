@@ -111,7 +111,9 @@ d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	recon/ren
 d3d_model_core.obj	?ours_ModelShadowFinalize_11210@@YAXXZ	0x11210	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_frame_lighting.obj	?d3d_ModelTerm@@YAXXZ	0x12b10	224	EXACT_MATCH	recon/renderer/d3d/d3d_model_frame_lighting.cpp
 d3d_model_frame_lighting.obj	?ours_InvokeModelHook_010630@@YAXXZ	0x10630	80	EXACT_MATCH	recon/renderer/d3d/d3d_model_frame_lighting.cpp
+d3d_model_frame_lighting.obj	?r_SetupWarbleTable@@YAXXZ	0x12a60	176	EXACT_MATCH	recon/renderer/d3d/d3d_model_frame_lighting.cpp
 d3d_model_frame_lighting.obj	re:^___sti__d3d_model_frame_lighting_cpp_.*$	0x12bf0	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_frame_lighting.cpp
+d3d_model_module_lifecycle.obj	?d3d_ModelInit@@YAXXZ	0x12c10	304	EXACT_MATCH	recon/renderer/d3d/d3d_model_module_lifecycle.cpp
 d3d_model_pose.obj	?ours_D3DQuatToMatrix@@YAXPBMPAUDMatrix@@@Z	0x3e1d0	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_pose.obj	?ours_Multiply4x4@@YAXPAUDMatrix@@PBU1@1@Z	0xfb60	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_shadow_helpers.obj	?ours_ModelShadowBuildPlane_12740@@YAXPAX000@Z	0x12740	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp

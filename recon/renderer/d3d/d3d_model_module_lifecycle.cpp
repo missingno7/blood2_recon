@@ -1,8 +1,8 @@
-// OURS: ordinary binary-guided source proposal for the model module callbacks
-// registered in g_ObjectHandlers[1]. B2.1 functions are 0x12c10 (290 mapped
-// bytes, init) and 0x12b10 (214 mapped bytes, term); B2.0 is byte-identical.
-// `r_SetupWarbleTable` maps to SDK 0x13f20 (163 bytes), called by SDK
-// 0x19290. The matching SDK24.2a row uses 0x140d0 (292 bytes) / 0x13fd0 (214 bytes).
+// OURS: ordinary binary-guided source proposal for the model module init
+// callback registered in g_ObjectHandlers[1]: B2.1 0x12c10 (290 mapped bytes),
+// SDK24.2a 0x140d0; B2.0 is byte-identical. The term callback (0x12b10) and
+// r_SetupWarbleTable (0x12a60, SDK 0x13f20) precede the previous unit's static
+// initializer (0x12bf0) and live in d3d_model_frame_lighting.cpp.
 // No historical source filename or original callback symbols are claimed.
 #include <math.h>
 #include <string.h>
@@ -46,100 +46,40 @@ extern DLink g_TranslucentModelList;         // B2 +0x523e4
 extern IUnknown *ours_ModelReleaseObject_522d4;
 extern uint32 ours_ModelTermState_522d0;
 
-// The native frame-rebuild and module-init functions each contain their own
-// table-building loop. Keep these bodies duplicated: the native init does not
-// call this function or the frame-rebuild entry.
-void r_SetupWarbleTable()
-{
-    int i;
-
-    for (i = 0; i < 32; ++i)
-    {
-        double angle = (double)i * 0.03125f;
-        double sine;
-        double value;
-        float rawScale;
-        float clampedScale;
-        uint32 scaleBits;
-        double amplitude;
-
-        angle *= 6.2831855f;
-        sine = sin(angle);
-        rawScale = g_CV_WarbleScale;
-        clampedScale = rawScale;
-        memcpy(&scaleBits, &rawScale, sizeof(scaleBits));
-        if (scaleBits > 0x80000000UL)
-            clampedScale = 0.0f;
-        else if ((long)scaleBits > 0x3f800000)
-            clampedScale = 1.0f;
-
-        amplitude = (1.0 - (double)clampedScale) * 0.5;
-        value = (double)rawScale + amplitude;
-        value += sine * amplitude;
-        g_WarbleTable2[i] = (float)value;
-    }
-    for (i = 0; i < 32; ++i)
-    {
-        int next = (i + 1) & 31;
-        g_WarbleTable1[i] = g_WarbleTable2[next] - g_WarbleTable2[i];
-    }
-}
-
 // OURS name from the verified module-init slot at g_ObjectHandlers[1].
 void d3d_ModelInit()
 {
-    ours_ModelNormalScratch[0] = 0;
-    ours_ModelNormalScratch[1] = 0;
-    ours_ModelNormalScratch[2] = 0;
+    int i;
+    float sine, scale, amplitude;
 
-    // The init callback independently duplicates the warble table generation.
-    // These raw-bit clamps and double intermediates were observed in its body.
+    for (i = 0; i < 3; ++i)
+        ours_ModelNormalScratch[i] = 0;
+
+    // The init callback carries its own copy of the warble table build
+    // (r_SetupWarbleTable lives in the previous unit, d3d_model_frame_lighting.cpp).
+    for (i = 0; i < 32; ++i)
     {
-        int i;
-
-        for (i = 0; i < 32; ++i)
-        {
-            double angle = (double)i * 0.03125f;
-            double sine;
-            double value;
-            float rawScale;
-            float clampedScale;
-            uint32 scaleBits;
-            double amplitude;
-
-            angle *= 6.2831855f;
-            sine = sin(angle);
-            rawScale = g_CV_WarbleScale;
-            clampedScale = rawScale;
-            memcpy(&scaleBits, &rawScale, sizeof(scaleBits));
-            if (scaleBits > 0x80000000UL)
-                clampedScale = 0.0f;
-            else if ((long)scaleBits > 0x3f800000)
-                clampedScale = 1.0f;
-
-            amplitude = (1.0 - (double)clampedScale) * 0.5;
-            value = (double)rawScale + amplitude;
-            value += sine * amplitude;
-            g_WarbleTable2[i] = (float)value;
-        }
-        for (i = 0; i < 32; ++i)
-        {
-            int next = (i + 1) & 31;
-            g_WarbleTable1[i] = g_WarbleTable2[next] - g_WarbleTable2[i];
-        }
+        sine = (float)sin(((float)i * 0.03125f) * 6.2831855f);
+        scale = g_CV_WarbleScale;
+        amplitude = (1.0f - (scale < 0.0f ? 0.0f : (scale > 1.0f ? 1.0f : scale))) * 0.5f;
+        g_WarbleTable2[i] = scale + amplitude + amplitude * sine;
     }
-    ours_ModelPoseBufferB = 0;
-    ours_ModelPoseBufferC = 0;
-    ours_ModelBufferCapacityCC = 0;
-    ours_ModelPoseBufferA = 0;
-    ours_ModelBufferCapacity94A = 0;
-    ours_ModelBuffer94A = 0;
-    ours_ModelBufferCapacity94B = 0;
-    ours_ModelBuffer94B = 0;
-    ours_ModelBufferCapacity90 = 0;
-    ours_ModelNodeVisibility = 0;
-    ours_ModelIndexCapacity = 0;
+    for (i = 0; i < 32; ++i)
+        g_WarbleTable1[i] = g_WarbleTable2[(i + 1) & 31] - g_WarbleTable2[i];
+
+    // ICL emits these zero stores in reverse statement order.
     ours_ModelIndexBuffer = 0;
+    ours_ModelIndexCapacity = 0;
+    ours_ModelNodeVisibility = 0;
+    ours_ModelBufferCapacity90 = 0;
+    ours_ModelBuffer94B = 0;
+    ours_ModelBufferCapacity94B = 0;
+    ours_ModelBuffer94A = 0;
+    ours_ModelBufferCapacity94A = 0;
+    ours_ModelPoseBufferA = 0;
+    ours_ModelBufferCapacityCC = 0;
+    ours_ModelPoseBufferC = 0;
+    ours_ModelPoseBufferB = 0;
 
     // Native initializes solid first, clears warble phase/scale, then ties off
     // the translucent head. The same canonical heads are reset by ModelPreFrame.
@@ -148,9 +88,3 @@ void d3d_ModelInit()
     g_WarbleStart = 0.0f;
     dl_TieOff(&g_TranslucentModelList);
 }
-
-// d3d_ModelTerm moved to d3d_model_frame_lighting.cpp (-O1 unit, before its static initializer 0x12bf0);
-// its helper ours_ReleaseModelModuleInterface (0x8e90) to d3d_model_shadow_no_clip.cpp.
-
-// OURS name from the verified module-term slot at g_ObjectHandlers[1]. The
-// unconditional dfree calls after the first measured null-checked trio match

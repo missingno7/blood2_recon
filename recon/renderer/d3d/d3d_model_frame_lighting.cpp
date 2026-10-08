@@ -1,6 +1,7 @@
 // BINARY_GUIDED, B2 d3d.ren 2.1 model lighting state and callbacks.
 // The source names for the three output globals are OURS labels; their storage
 // extents and writes are measured at 0x52354, 0x52360, and 0x5236c.
+#include <math.h>
 #include <stddef.h>
 #include "r_slots.h"
 #include "lt1_light_grid.h"
@@ -254,6 +255,31 @@ extern void *ours_ModelBuffer94A;            // B2 +0x52394
 extern WORD *ours_ModelIndexBuffer;          // B2 +0x5239c, model-mesh TU
 extern uint8 *ours_ModelNodeVisibility;      // B2 +0x523a4
 void ours_ReleaseModelModuleInterface(); // native 0x8e90, shadow no-clip unit
+
+// r_SetupWarbleTable (0x12a60) precedes d3d_ModelTerm in this unit: its constant pool is
+// followed by this unit's static-initializer pool entry (0x57250) and then by the
+// d3d_ModelInit pool (0x57254), so d3d_ModelInit lies in the next unit. Called by
+// d3d_draw.cpp when the WarbleScale console value changes.
+extern float g_CV_WarbleScale;               // B2 +0x52c50
+extern float g_WarbleTable1[32];             // B2 +0x5242c
+extern float g_WarbleTable2[32];             // B2 +0x524ac
+
+void r_SetupWarbleTable()
+{
+    int i;
+    float sine, scale, amplitude;
+
+    for (i = 0; i < 32; ++i)
+    {
+        sine = (float)sin(((float)i * 0.03125f) * 6.2831855f);
+        scale = g_CV_WarbleScale;
+        // Native clamps only the amplitude term; the raw CVar stays the base.
+        amplitude = (1.0f - (scale < 0.0f ? 0.0f : (scale > 1.0f ? 1.0f : scale))) * 0.5f;
+        g_WarbleTable2[i] = scale + amplitude + amplitude * sine;
+    }
+    for (i = 0; i < 32; ++i)
+        g_WarbleTable1[i] = g_WarbleTable2[(i + 1) & 31] - g_WarbleTable2[i];
+}
 
 // d3d_ModelTerm (0x12b10) is the last function of this unit before its static initializer (0x12bf0)
 // and compiles exact only with the unit's -O1 flags; moved here from d3d_model_module_lifecycle.cpp.
