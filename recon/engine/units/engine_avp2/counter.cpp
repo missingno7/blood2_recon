@@ -6,13 +6,26 @@
 //   alphabetical link order.
 // Seeds: AVP2-Reconstructed src/kernel/sys/win/counter.cpp and Jupiter counter.cpp -- names and
 //   statements. Back-evolved to 2.1: no g_CountDiv/CountDivSetter (Win2K-era addition), so
-//   EndMicro returns raw ticks; no cnt_NumTicksPerSecond, no CountPercent.
+//   EndMicro returns raw ticks; cnt_NumTicksPerSecond only in the client, no CountPercent.
 // StartMicro and StartMS have identical code; the linker folded them (both resolve to 0x47e0).
 // Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
 // Ours: comments.
 
 #include "bdefs.h"
 #include "counter.h"
+
+
+// Client.exe 0x17cb0, the first function of this unit in the client; Server.dll has none (its unit starts with
+// the Counter constructor). Name: Jupiter counter.cpp cnt_NumTicksPerSecond.
+#ifdef DE_CLIENT_COMPILE
+unsigned long cnt_NumTicksPerSecond()
+{
+	LARGE_INTEGER perSec;
+
+	QueryPerformanceFrequency(&perSec);
+	return perSec.LowPart;
+}
+#endif
 
 
 Counter::Counter(unsigned long startMode)

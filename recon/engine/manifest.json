@@ -979,7 +979,7 @@
      "?cnt_EndCounter@@YAKPAVCounter@@@Z": "0x4856"
     },
     "Client.exe": {
-     "?EndMS@Counter@@QAEKXZ": "0x17d00",
+     "?cnt_NumTicksPerSecond@@YAKXZ": "0x17cb0", "?EndMS@Counter@@QAEKXZ": "0x17d00",
      "?EndMicro@Counter@@QAEKXZ": "0x17d80",
      "??0Counter@@QAE@K@Z": "0x17cd0",
      "?StartMS@Counter@@QAEXXZ": "0x17d70",

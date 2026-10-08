@@ -1023,6 +1023,7 @@ counter.obj	?EndMicro@Counter@@QAEKXZ	0x17d80	32	EXACT_MATCH	recon/engine/units/
 counter.obj	?StartMS@Counter@@QAEXXZ	0x17d70	16	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
 counter.obj	?StartMicro@Counter@@QAEXXZ	0x17d70	16	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
 counter.obj	?cnt_EndCounter@@YAKPAVCounter@@@Z	0x17db0	16	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
+counter.obj	?cnt_NumTicksPerSecond@@YAKXZ	0x17cb0	32	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
 counter.obj	?cnt_StartCounter@@YAXPAVCounter@@@Z	0x17da0	16	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
 de_file.obj	??0BaseFileStream@@QAE@XZ	0x18dd0	48	EXACT_MATCH	recon/engine/units/defile/de_file.cpp
 de_file.obj	??_GBaseFileStream@@UAEPAXI@Z	0x19500	96	EXACT_MATCH	recon/engine/units/defile/de_file.cpp
