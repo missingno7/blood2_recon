@@ -58,7 +58,7 @@ struct WorldPortal_t
 
 void		om_ClearSerializeIDs(ObjectMgr *pMgr);									// objectmgr.cpp 0x1af2d (S)
 D_WORD		GetWordCRC(char *pData, D_WORD len);									// 0x18518 (S)
-void		trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);	// 0x10e1 (S)
+DBOOL		trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);	// 0x10e1 (S)
 void		trk_SetCurTime(AnimTracker *pTracker, DDWORD time, DBOOL bAllowTransition);	// 0x1099 (S)
 void		FullMoveObject(CServerMgr *pServerMgr, DObject *pObj, DVector *pNewPos, DDWORD flags);	// SMoveAbstract.cpp
 DRESULT		om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, D_WORD childID, int iSocket,

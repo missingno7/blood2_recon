@@ -84,6 +84,7 @@ public:
     void Term();
     DRESULT GetServiceList(NetService *&);
     DRESULT UpdateQuery();
+    void Update();
     void Disconnect(CBaseConn *, int);
     DRESULT HostSession(NetHost *);
     DRESULT JoinSession(NetSession *);
@@ -894,6 +895,12 @@ DRESULT TCPDriver::SetSessionName(const char *pName)
         return 0;
     }
     return 1;
+}
+
+// Empty in LT1 (Shogo Linux TCPDriver::Update, defined after SetSessionName); B2.1 folds it with
+// CDPlayDriver2::Update (TCPDriver vtable slot 3).
+void TCPDriver::Update()
+{
 }
 
 void TCPDriver::Disconnect(CBaseConn *id, int reason)

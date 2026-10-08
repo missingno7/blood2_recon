@@ -24,9 +24,9 @@ class CBaseDriver                   // (W) virtual interface, declaration (= vta
 public:
                         CBaseDriver();      // inline, defined in LocalDriver.cpp (A body) [STRICT CLocalDriver::CLocalDriver]
     virtual             ~CBaseDriver();                                   // +0x00 [STRICT RemoveDriver; inline: ~CLocalDriver]
-    virtual DRESULT     Init();                                           // +0x04 [STRICT AddDriver]
-    virtual void        Term();
-    virtual void        Update();
+    virtual DRESULT     Init()=0;                                         // +0x04 [STRICT AddDriver]; pure: B2.1 vtable slot = _purecall
+    virtual void        Term()=0;
+    virtual void        Update()=0;
     virtual void        LocalConnect(CBaseDriver *pDriver);           // void [STRICT default 0x8ec1 `ret 4`]
     virtual DRESULT     GetServiceList(NetService* &pListHead);           // +0x14 [STRICT]
     virtual DRESULT     SelectService(BaseService *pService);             // +0x18 [STRICT]
@@ -46,9 +46,9 @@ public:
     virtual DRESULT     GetLocalIpAddress(char *sAddress, DDWORD dwBufferSize, unsigned short &hostPort);  // +0x50 [STRICT: returns DRESULT, not DBOOL as in (W)]
     virtual DRESULT     ConnectTCP(char *pAddress);
     virtual DRESULT     SendTcpIp(const void *pData, DDWORD len, const char *sAddr, DDWORD port);
-    virtual void        Disconnect(CBaseConn *pConn, int reason);         // +0x5c [STRICT CNetMgr::Disconnect; void: CLocalDriver::Disconnect]
-    virtual DRESULT     SendPacket(void *pData, DDWORD len, DDWORD flags, CBaseConn *pConn);  // (engine strand: W order)
-    virtual BOOL        GetPacket(CPacket *pPacket);                      // BOOL [STRICT CLocalDriver::GetPacket `push 1; pop eax`]
+    virtual void        Disconnect(CBaseConn *pConn, int reason)=0;       // +0x5c [STRICT CNetMgr::Disconnect; void: CLocalDriver::Disconnect]
+    virtual DRESULT     SendPacket(void *pData, DDWORD len, DDWORD flags, CBaseConn *pConn)=0;  // (engine strand: W order)
+    virtual BOOL        GetPacket(CPacket *pPacket)=0;                    // BOOL [STRICT CLocalDriver::GetPacket `push 1; pop eax`]
 
     char                m_Name[0x40];   // +0x04 [STRICT CLocalDriver::Init strcpy "local"] (A)
     DDWORD              m_DriverFlags;  // +0x44 [STRICT engine strand MyServerInterface::SendTo] NETDRIVER_ (ours)

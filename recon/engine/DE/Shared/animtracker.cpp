@@ -59,7 +59,7 @@ typedef char AnimKeyFrame_size_2c[(sizeof(AnimKeyFrame)==0x2c)?1:-1];
 #define AT_DOCALLBACKS 4
 #define NOT_INTERPOLATING 0xffff
 
-extern int g_TrackerInterpolationDurationMS; // OURS spelling; mutable native Client487784=200.
+extern int g_CV_ModelTransitionMS;    // engine_vars "ModelTransitionMS" (Server.dll 0x47c4c, default 200).
 void trk_Reset(AnimTracker*);
 void trk_ScanToKeyFrame(AnimTracker*,DDWORD,DBOOL);
 static void trk_ProcessKey(AnimTracker*,AnimKeyFrame*,DDWORD);
@@ -181,16 +181,16 @@ void trk_ScanToKeyFrame(AnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKey
     if (pTracker->m_InterpolationMS != NOT_INTERPOLATING)
     {
         pTracker->m_InterpolationMS += msDelta;
-        if ((DDWORD)pTracker->m_InterpolationMS > (DDWORD)g_TrackerInterpolationDurationMS)
+        if ((DDWORD)pTracker->m_InterpolationMS > (DDWORD)g_CV_ModelTransitionMS)
         {
             trk_Reset(pTracker);
-            msDelta = pTracker->m_InterpolationMS - g_TrackerInterpolationDurationMS;
+            msDelta = pTracker->m_InterpolationMS - g_CV_ModelTransitionMS;
             pTracker->m_InterpolationMS = NOT_INTERPOLATING;
         }
         else
         {
             pTracker->m_Percent = (float)pTracker->m_InterpolationMS /
-                                  g_TrackerInterpolationDurationMS;
+                                  g_CV_ModelTransitionMS;
             return;
         }
     }

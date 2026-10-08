@@ -22,6 +22,13 @@
 #define __SERVERMGR_IMPL__          // OURS: servermgr_lt1.h's declarations of this TU's own methods (see there)
 #include "servermgr_lt1.h"
 
+// Globals defined by this unit (Shogo Linux server.dll: static initializer keyed to g_pServerMgr follows
+// CServerMgr::SetupPacket; Blood II Server.dll .bss 0x4f5c0/0x4f5c4 after g_DLinkBank). g_ObjectMemory
+// (0x4f588) placement in this unit is OURS (Linux neighbours g_DLinkBank; owner not proven).
+CServerMgr *g_pServerMgr;
+CClassMgr *g_pClassMgr;
+DDWORD g_ObjectMemory;
+
 
 // ----------------------------------------------------------------------- //
 // Globals.

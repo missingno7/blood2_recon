@@ -290,7 +290,7 @@ void obj_RemoveNodeObjFromBsp(DObject *pObject)
 
 // Native Server838a calls retained geometry-owned helper8532. Declaration
 // reuses its genuine float-array ABI; no extra quaternion definition/emission.
-void quat_ConvertToMatrix(float *, float (*)[4]);
+void quat_ConvertToMatrix(float *pQuat, float mat[4][4]);
 // de_objects.cpp -- world-model forward and inverse transforms.
 //
 // Ownership evidence: AVP2-Reconstructed src/world/de_objects.cpp contains

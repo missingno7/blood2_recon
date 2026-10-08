@@ -35,7 +35,7 @@ struct LAsmMgr_t
     void            *m_pUser;                           // +0x14
 };
 
-int lasm_Create(LAsmMgr **ppMgr);    // name: SIBLING_SYMBOL; Server.dll 0x12005, nonzero = failure
+unsigned long lasm_Create(LAsmMgr **ppMgr);    // name: SIBLING_SYMBOL; Server.dll 0x12005, nonzero = failure
 
 
 // ------------------------------------------------------------------ //

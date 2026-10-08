@@ -233,7 +233,7 @@ FileIdentifier_t* cf_GetFileIdentifier(ClientFileMgr_t *hFileMgr, FileRef_t *pRe
 void		cf_ProcessPacket(ClientFileMgr_t *hFileMgr, CPacket *pPacket);				// 0x41e0 (S)
 DRESULT		pd_OnObjectMove(CClientShell *pShell, DObject *pObject, DVector *pNewPos, int bNew, int bTeleport);			// 0x43d50 (S)
 DRESULT		pd_OnObjectRotate(CClientShell *pShell, DObject *pObject, DRotation *pNewRot, int bNew, int bSnap);		// 0x43ed0 (S)
-void		trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);	// 0x1110 (S)
+DBOOL		trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);	// 0x1110 (S)
 void		trk_SetCurTime(AnimTracker *pTracker, DDWORD curTime, DBOOL bAllowTransition);	// 0x10c0 (S)
 void		ic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pVec, struct MainWorld_t *pWorld);	// 0x2a6c0 (S)
 void		ic_ReadCompressRotation(CPacket *pPacket, DRotation *pRot);					// 0x2af60 (S)

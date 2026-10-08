@@ -76,6 +76,13 @@ float g_CV_DebugMaxDims = 3000.0f;
 float g_DebugMaxPos = 0.0f;
 float g_CV_TimeScale = 1.0f;
 float g_CV_AckTimeout = 1.5f;
+// Globals of this unit with no console descriptor (Server.dll .data: g_CV_IPQueryTimeout 0x47c30 and g_ServerFPS
+// 0x47ce0 inside this block; g_ReturnErrString 0x470d0 / g_EmptyString 0x4e924 beside g_DebugLevel, as in the
+// unstripped Shogo Linux server.dll data layout). Values are the image's initial data.
+float g_CV_IPQueryTimeout = 30.0f;
+float g_ServerFPS = 30.0f;
+char *g_ReturnErrString = "DE ERROR: %s returned %s (%s)";
+char g_EmptyString[] = "";
 
 // OURS array identifier; native returns this exact descriptor table.
 DEEngineVar g_EngineVars_OURS[] = {

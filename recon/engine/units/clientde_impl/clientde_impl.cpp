@@ -3648,7 +3648,7 @@ DRESULT ci_ClipSprite(HLOCALOBJ hObj, HPOLY hPoly)
 
 // The model-animation helpers (animtracker; Shogo Linux names). trk_GetCurAnim / trk_SetLooping are the
 // inlines serverde_impl.cpp uses (OURS: trk_SetLooping's name).
-void	trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);	// Client.exe 0x1110 (S)
+DBOOL	trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);	// Client.exe 0x1110 (S)
 void	trk_Reset(AnimTracker *pTracker);								// 0x11b0 (S)
 DBOOL	trk_IsStopped(AnimTracker *pTracker);							// 0x1080 (S)
 void	cm_UpdateModelDims(CClientMgr *pClientMgr, ModelInstance *pInstance);	// 0x25f0 (S)

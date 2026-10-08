@@ -282,7 +282,7 @@ int         du_UpperStrcmp(const char *pStr1, const char *pStr2);       // 0xae5
 WorldPortal_t*  w_FindPortal(WorldBsp *pBsp, char *pName);               // 0x7dcd (S)
 void        trk_Reset(AnimTracker *pTracker);                            // 0x115d (S)
 DBOOL       trk_IsStopped(AnimTracker *pTracker);                        // 0x106f (S)
-void        trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);  // 0x10e1 (S)
+DBOOL       trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bAllowTransition);  // 0x10e1 (S)
 DRESULT     om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, D_WORD childID, int iSocket,
                                 DVector *pOffset, DRotation *pRotOffset, Attachment **ppAttachment);  // 0x1addb (S)
 DRESULT     om_RemoveAttachment(ObjectMgr *pMgr, DObject *pParent, Attachment *pAttachment);  // 0x1ae6e (S)
