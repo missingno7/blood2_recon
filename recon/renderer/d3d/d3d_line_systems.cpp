@@ -188,7 +188,7 @@ void d3d_DrawLineSystems()
     if(g_LineSystemList.m_pNext==&g_LineSystemList) return;
     if(g_pBoundTextures[g_NormalTextureStage])
     {
-        g_pD3DDevice->SetTexture(g_NormalTextureStage,0);
+        g_pD3DDevice->SetTexture(0,0);
         g_pBoundTextures[g_NormalTextureStage]=0;
     }
     if(g_CV_FogEnable)
@@ -203,8 +203,7 @@ void d3d_DrawLineSystems()
         sb_Free(&g_ObjectBank,pEntry);
         pLink=pNext;
     }
-    g_LineSystemList.m_pNext=&g_LineSystemList;
-    g_LineSystemList.m_pPrev=&g_LineSystemList;
+    dl_TieOff(&g_LineSystemList);
     if(g_CV_FogEnable)
         g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x1c,1);
 }

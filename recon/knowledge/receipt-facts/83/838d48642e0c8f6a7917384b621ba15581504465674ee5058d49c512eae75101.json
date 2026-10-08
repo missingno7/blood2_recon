@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native d3d_DrawLineSystems unbinds with SetTexture(0, 0) and re-reads the normal stage for the bound-texture slot (the strict d3d_DisableTexture form); that makes it strict."}
