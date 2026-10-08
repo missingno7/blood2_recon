@@ -5,7 +5,7 @@
 #include <ddraw.h>
 #include "basetypes_de.h"
 #include "render_host_lt1.h"
-struct Smack { DWORD Version, Width, Height, Frames; };
+struct Smack { DWORD Version, Width, Height, Frames; BYTE m_Unk10[0x374-0x10]; DWORD FrameNum; };	// FrameNum: +0x374 [vid_UpdateVideo]
 typedef void (__stdcall *SmackSoundUseMSSFn)(void *);
 typedef Smack *(__stdcall *SmackOpenFn)(const char *, DWORD, DWORD);
 typedef void (__stdcall *SmackCloseFn)(Smack *);
@@ -93,4 +93,46 @@ BOOL vid_StartVideo(char *filename, DWORD flags)
  g_VideoRect.bottom=g_VideoRect.top+pSmack->Height;
  g_pSmack=pSmack; g_pBackBuffer=pBackBuffer; g_VideoFlags=flags;
  return TRUE;
+}
+
+// Client.exe 0x1d970 (555 bytes; OURS name): one video frame. When Smacker says it is time, decode into the
+// system-memory surface (5-5-5 or 5-6-5 after the renderer's GetBufferFormat), then blit it to the back buffer --
+// stretched over the screen (flag 1) or at the centred position, clipped to the screen -- and advance, stopping
+// after the last frame. Returns TRUE when no video is playing.
+BOOL vid_UpdateVideo()
+{
+ DDSURFACEDESC2 desc;
+ RECT srcRect, destRect;
+ int x, y, right, bottom;
+ DWORD bWait;
+ if(!g_pSmack || !g_pVideoSurface || !g_pBackBuffer || !g_Render.m_bInitted) return TRUE;
+ bWait=g_SmackWait(g_pSmack);
+ if(!bWait) {
+  desc.dwSize=sizeof(desc);
+  if(g_pVideoSurface->Lock(NULL,&desc,DDLOCK_WRITEONLY,NULL)==DD_OK) {
+   g_SmackToBuffer(g_pSmack,0,0,desc.lPitch,g_pSmack->Height,desc.lpSurface,g_Render.GetBufferFormat()?0x80000000:0xc0000000);
+   g_SmackDoFrame(g_pSmack);
+   g_pVideoSurface->Unlock(NULL);
+  }
+ }
+ if(g_VideoFlags&1) {
+  srcRect.left=0; srcRect.top=0; srcRect.right=g_pSmack->Width; srcRect.bottom=g_pSmack->Height;
+  destRect.left=0; destRect.top=0; destRect.right=g_Render.m_Width; destRect.bottom=g_Render.m_Height;
+  g_pBackBuffer->Blt(&destRect,g_pVideoSurface,&srcRect,0,NULL);
+ } else {
+  srcRect.left=0; srcRect.top=0; srcRect.right=g_pSmack->Width; srcRect.bottom=g_pSmack->Height;
+  x=g_VideoRect.left; y=g_VideoRect.top;
+  if(x<0) { srcRect.left=-x; srcRect.right-=x; x=0; }
+  if(y<0) { srcRect.top=-y; srcRect.bottom-=y; y=0; }
+  right=x-srcRect.left+srcRect.right;
+  if(right>(int)g_Render.m_Width) srcRect.right+=g_Render.m_Width-right;
+  bottom=y-srcRect.top+srcRect.bottom;
+  if(bottom>(int)g_Render.m_Height) srcRect.bottom+=g_Render.m_Height-bottom;
+  g_pBackBuffer->BltFast(x,y,g_pVideoSurface,&srcRect,0);
+ }
+ if(!bWait) {
+  if(g_pSmack->FrameNum==g_pSmack->Frames-1) { vid_StopVideo(); return FALSE; }
+  g_SmackNextFrame(g_pSmack);
+ }
+ return FALSE;
 }

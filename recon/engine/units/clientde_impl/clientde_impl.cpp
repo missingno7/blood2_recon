@@ -49,7 +49,7 @@ FileEntry*	cf_GetFileList(ClientFileMgr_t *pMgr, char *pDirName);	// Client.exe 
 BOOL	vid_StartVideo(char *pFilename, DDWORD flags);		// Client.exe 0x1d5f0 (name ours; Smacker glue)
 void	vid_StopVideo();									// Client.exe 0x1d910 (name ours)
 BOOL	vid_IsVideoPlaying();								// Client.exe 0x1d960 (name ours)
-void	vid_UpdateVideo();									// Client.exe 0x1d970 (name ours)
+BOOL	vid_UpdateVideo();									// Client.exe 0x1d970 (name ours)
 DRESULT	cm_AddSurfaceEffect(CClientMgr *pClientMgr, SurfaceEffectDesc *pDesc);	// Client.exe 0x1d20 (A) name (C_Util.cpp)
 void	con_PrintString(DDWORD color, int filterLevel, char *pMsg);		// Client.exe 0x16bb0 (A) name
 void	c_CommandHandler(char *pCommand);								// Client.exe 0x17c90 (A) name
