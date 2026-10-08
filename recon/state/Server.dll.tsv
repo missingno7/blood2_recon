@@ -704,8 +704,13 @@ dsys_interface.obj	?dsi_PrintToConsole@@YAXPADZZ	0xadd4	74	EXACT_MATCH	recon/eng
 dsys_interface.obj	?dsi_SetupMessage@@YAKPADHK0@Z	0xa8a7	218	EXACT_MATCH	recon/engine/DE/win/dsys_interface.cpp
 dsys_interface.obj	?dsi_Term@@YAXXZ	0xa9e4	58	EXACT_MATCH	recon/engine/DE/win/dsys_interface.cpp
 dsys_interface.obj	?dsi_UnloadResourceModule@@YAXXZ	0xaa1e	24	EXACT_MATCH	recon/engine/DE/win/dsys_interface.cpp
+dutil.obj	?du_UpperStrcmp@@YAHPBD0@Z	0xae5d	65	EXACT_MATCH	recon/engine/units/dutil/dutil.cpp
 engine_vars.obj	?GetEngineVars@@YAPAUDEEngineVar@@XZ	0xaeda	6	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
 engine_vars.obj	?GetNumEngineVars@@YAHXZ	0xaee0	4	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
+engine_vars.obj	_$E1	0xaea3	25	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
+engine_vars.obj	_$E2	0xae9e	5	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
+engine_vars.obj	_$E4	0xaec1	25	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
+engine_vars.obj	_$E5	0xaebc	5	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
 ftserv.obj	??0FTServ_t@@QAE@XZ	0xaf7e	28	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z	0xb523	37	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	??_GFTServ_t@@QAEPAXI@Z	0xafbc	43	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
@@ -935,6 +940,7 @@ objectmgr.obj	?PSGetCenter@@YAPAV?$_CVector@M@@PAVDObject@@@Z	0x1a6a8	10	EXACT_M
 objectmgr.obj	?PSGetRadius@@YAMPAVDObject@@@Z	0x1a6b2	11	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?WorldModelGetRadius@@YAMPAVDObject@@@Z	0x1a46f	19	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?WorldModelInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z	0x1a450	12	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
+objectmgr.obj	?om_ClearSerializeIDs@@YAXPAUObjectMgr_t@@@Z	0x1af2d	43	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?om_CreateAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@GHPAV?$_CVector@M@@PAUDRotation_t@@PAPAUAttachment_t@@@Z	0x1addb	147	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?om_IncFrameCode@@YAGPAUObjectMgr_t@@@Z	0x1aed3	90	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?om_Init@@YAKPAUObjectMgr_t@@H@Z	0x1a8c9	381	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp

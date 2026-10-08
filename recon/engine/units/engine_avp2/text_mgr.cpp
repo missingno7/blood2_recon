@@ -39,25 +39,17 @@ public:
 	void			*m_pUserData;			// 0x24
 };
 
-// The engine's renderer interface (layout: docs/seed_pass/renderer.md; only the members used here).
-struct RenderStruct
-{
-	BYTE			m_Unk_00[0xa4];
-	int				(*GetBufferFormat)();							// +0xa4 (nonzero: 5-5-5)
-	BYTE			m_Unk_a8[0xb4 - 0xa8];
-	void*			(*LockSurface)(void *hBuffer);					// +0xb4
-	void			(*UnlockSurface)(void *hBuffer);				// +0xb8
-	BYTE			m_Unk_bc[0xc4 - 0xbc];
-	DBOOL			(*LockScreen)(int left, int top, int right, int bottom, void **pData, long *pPitch);	// +0xc4
-	void			(*UnlockScreen)();								// +0xc8
-};
+// The engine's renderer interface (render_host_lt1.h; GetBufferFormat +0xa4 nonzero: 5-5-5).
+#include "render_host_lt1.h"
+typedef RenderStruct_t RenderStruct;
 
 extern RenderStruct	*g_pCisRenderStruct;	// Client.exe 0x8f8f0 (A) name
 extern CisSurface	g_ScreenSurface;		// Client.exe 0x8f7b0 (A) name
 
 CisSurface*	cis_InternalCreateSurface(DDWORD width, DDWORD height);		// Client.exe 0xb080 (A) name
+class LTRect;	// the rectangle spelling of the interface_helpers.cpp definition (same layout as DRect)
 BOOL		cis_ClipRectsNonScaled(int srcWidth, int srcHeight, int sLeft, int sTop, int sRight, int sBottom,
-	int destWidth, int destHeight, int dLeft, int dTop, DRect *pSrcRect, DRect *pDestRect);	// Client.exe 0x2ffd0 (A) name
+	int destWidth, int destHeight, int dLeft, int dTop, LTRect *pSrcRect, LTRect *pDestRect);	// Client.exe 0x2ffd0 (A) name
 
 
 // ----------------------------------------------------------------- //
@@ -440,7 +432,7 @@ static void tmgr_DrawTextToSurface(CisSurface *pDest, DRect *pSrcRect, DRect *pD
 		g_TextBitmapWidth, g_TextBitmapHeight,
 		pSrcRect->left, pSrcRect->top, pSrcRect->right, pSrcRect->bottom,
 		pDest->m_Width, pDest->m_Height,
-		pDestRect->left, pDestRect->top, &srcRect, &destRect))
+		pDestRect->left, pDestRect->top, (LTRect*)&srcRect, (LTRect*)&destRect))
 	{
 		return;
 	}

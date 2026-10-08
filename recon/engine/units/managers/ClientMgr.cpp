@@ -55,6 +55,7 @@ struct SharedTexture			// (A) name; 0x24 bytes (the shared texture bank: sb_Init
 };
 
 #include "clientmgr_lt1.h"
+#include "render_host_lt1.h"
 #include "musicmgr.h"
 #include "concommand.h"
 #include "de_memory.h"
@@ -170,6 +171,10 @@ typedef struct SceneDesc_t
 // The model leeches (LT1 nexus; (S) names Leech, LeechDef_t; Nexus is the released basetypes_de.h struct).
 #include "leech_lt1.h"
 
+// The client manager instance (Jupiter clientmgr.cpp defines g_pClientMgr). Client .bss 0x8f918, after this
+// unit's g_DLinkBank (0x8f8f8) and before ClientShell's g_pClientShell (0x8f920).
+CClientMgr *g_pClientMgr;
+
 // The object type functions (OURS: name of the table; Client.exe 0x4890f0, 16 bytes per object type).
 typedef struct ObjectTypeFns_t
 {
@@ -220,11 +225,6 @@ public:
 
 extern ConsoleState g_ClientConsoleState;		// Client.exe 0x48fff8 (J,A) name
 extern RenderStruct_t g_Render;					// Client.exe 0x491158 (A) name
-extern void (*g_RenderSwapBuffers)();			// Client.exe 0x4911f4 (OURS; AVP2 g_Render.SwapBuffers)
-extern int (*g_RenderRenderScene)(SceneDesc *pScene);		// Client.exe 0x4911e8 (OURS; AVP2 g_Render.RenderScene)
-extern DBOOL (*g_RenderSetMasterPalette)(SharedTexture *pTexture);	// Client.exe 0x4911c0 (OURS; AVP2 g_Render.SetMasterPalette)
-extern DDWORD g_RenderWidth;					// Client.exe 0x49118c (OURS; AVP2 g_Render.m_Width)
-extern DDWORD g_RenderHeight;					// Client.exe 0x491190 (OURS; AVP2 g_Render.m_Height)
 
 // Console variables (OURS: names after the engine variable table entries).
 extern int		g_ScreenWidth;					// Client.exe 0x487798 "ScreenWidth" (A) name
@@ -268,7 +268,7 @@ ClientDE*	CreateLTClientDE(CClientMgr *pClientMgr);							// 0x4c40 (S)
 void		ci_Term();															// 0xaf90 (A,S)
 void		ctik_ResetCounters();												// 0x4a00 (S)
 void		ctik_ShowTickStatus();												// 0x4a40 (S)
-DRESULT		cf_AddResourceTrees(ClientFileMgr_t *hFileMgr, char **pTreeNames, int nTrees, TreeType *pTypes, int *nLoaded);	// 0x4530 (S)
+void		cf_AddResourceTrees(ClientFileMgr_t *hFileMgr, char **pTreeNames, int nTrees, TreeType *pTypes, int *nLoaded);	// 0x4530 (S)
 ClientFileMgr_t* cf_Init(CClientMgr *pClientMgr);								// 0x4060 (S)
 void		cf_Term(ClientFileMgr_t *hFileMgr);									// 0x4140 (S)
 void		cf_OnConnect(ClientFileMgr_t *hFileMgr, CBaseConn *pConn);			// 0x4200 (S)
@@ -290,8 +290,8 @@ void		InitErrorLog();														// 0x23240 (S)
 void		TermErrorLog();														// 0x23290 (S)
 void		ee_TermSurfaceEffects(CClientMgr *pClientMgr);						// 0x23150 (S)
 void		vid_Term();															// 0x1d5e0 (OURS: name; the Smacker glue)
-void		vid_Init();															// 0x1d5a0 (OURS: name)
-void		input_GetManager(InputMgr **ppMgr);									// 0x2fd90 (S)
+BOOL		vid_Init();															// 0x1d5a0 (OURS: name)
+int			input_GetManager(InputMgr **ppMgr);									// 0x2fd90 (S)
 int			music_InitDriver(char *pDLLName, SMusicMgr *pMusicMgr);			// 0x3e7e0 (S)
 DRESULT		om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, DObject **ppObject);	// 0x420e0 (R)
 DRESULT		om_DestroyObject(ObjectMgr *pMgr, DObject *pObject);				// 0x42330 (S)
@@ -299,8 +299,8 @@ D_WORD		om_IncFrameCode(ObjectMgr *pMgr);									// 0x425a0 (S)
 DRESULT		so_ExtraInit(CClientMgr *pClientMgr, DObject *pObject, InternalObjectSetup *pSetup, int bNewObject);	// 0x58ef0 (S)
 void		cm_MoveObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, BOOL bForce);	// 0x26b0 (A,S)
 void		cm_RotateObject(CClientMgr *pClientMgr, DObject *pObj, DRotation *pNewRot);		// 0x2860 (A,S)
-DRESULT		cm_MoveAndRotateObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DRotation *pNewRot);	// 0x28c0 (A)
-DRESULT		cm_ScaleObject(CClientMgr *pClientMgr, DObject *pObject, DVector *pNewScale);	// 0x24b0 (S)
+void		cm_MoveAndRotateObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DRotation *pNewRot);	// 0x28c0 (A)
+void		cm_ScaleObject(CClientMgr *pClientMgr, DObject *pObject, DVector *pNewScale);	// 0x24b0 (S)
 void		cm_FreeSharedTextures(CClientMgr *pClientMgr);						// 0x20c0 (S)
 SharedTexture* cm_AddSharedTexture(CClientMgr *pClientMgr, FileRef *pRef);		// 0x1f90 (S; LT1 has two arguments)
 void		DetachObjectStanding(DObject *pObj);								// 0x39860 (S)
@@ -384,10 +384,10 @@ void _GetRModeFromConsoleVariables(RMode *pMode)
 
 void MaybeDrawConsole(CClientMgr *pClientMgr)
 {
-	if(g_CV_ForceConsole && g_RenderInitted)
+	if(g_CV_ForceConsole && g_Render.m_bInitted)
 	{
 		con_Draw();
-		g_RenderSwapBuffers();
+		g_Render.SwapBuffers();
 	}
 }
 
@@ -820,8 +820,8 @@ void CClientMgr::BindSharedTextures()
     DLink *pCur, *pListHead;
 
 	// Read in the latest console variables..
-    if(g_RenderInitted && g_RenderReadConsoleVariables)
-        g_RenderReadConsoleVariables();
+    if(g_Render.m_bInitted && g_Render.ReadConsoleVariables)
+        g_Render.ReadConsoleVariables();
 
 	pListHead = &m_SharedTextures.m_Head;
 	for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
@@ -850,8 +850,8 @@ void CClientMgr::InitConsole()
 
 	rect.left = 0;
 	rect.top = 0;
-	rect.right = g_RenderWidth;
-	rect.bottom = g_RenderHeight / 2;
+	rect.right = g_Render.m_Width;
+	rect.bottom = g_Render.m_Height / 2;
 
 	// Init the console.
 	con_Term(FALSE);
@@ -1076,9 +1076,9 @@ void CClientMgr::ShowDrawSurface(int bDrawConsole)
 			con_DrawSmall(g_CV_NumConsoleLines);
 	}
 
-	if(g_RenderInitted)
+	if(g_Render.m_bInitted)
 	{
-		g_RenderSwapBuffers();
+		g_Render.SwapBuffers();
 	}
 }
 
@@ -1463,15 +1463,15 @@ BOOL cm_Render(CClientMgr *pClientMgr, CameraInstance *pCamera, int drawMode, DO
 	SceneDesc sceneDesc;
 	DObject *skyObjects[MAX_SKYOBJECTS];
 
-	if(!g_RenderInitted || pClientMgr->m_bRendering)
+	if(!g_Render.m_bInitted || pClientMgr->m_bRendering)
 		return FALSE;
 
 	pDesc = &sceneDesc;
 
 	pDesc->m_DrawMode = drawMode;
 
-	width = g_RenderWidth;
-	height = g_RenderHeight;
+	width = g_Render.m_Width;
+	height = g_Render.m_Height;
 
 	// Get stuff from the camera object.
 	if(pClientMgr->m_pCurShell && pClientMgr->m_pCurShell->m_pWorld)
@@ -1540,7 +1540,7 @@ BOOL cm_Render(CClientMgr *pClientMgr, CameraInstance *pCamera, int drawMode, DO
 	pClientMgr->m_bRendering = TRUE;
 
 	cnt_StartCounter(&renderTicks);
-	g_RenderRenderScene(&sceneDesc);
+	g_Render.RenderScene(&sceneDesc);
 	g_Ticks_Render += cnt_EndCounter(&renderTicks);
 
 	pClientMgr->m_bRendering = FALSE;
@@ -1742,10 +1742,10 @@ void cm_SetMasterPalette(CClientMgr *pClientMgr, char *pPaletteName)
 		pTexture = cm_AddSharedTexture(pClientMgr, &ref);
 		if(pTexture)
 		{
-			if(pClientMgr->m_pMasterPalette != pTexture && g_RenderInitted && g_RenderSetMasterPalette)
+			if(pClientMgr->m_pMasterPalette != pTexture && g_Render.m_bInitted && g_Render.SetMasterPalette)
 {
 	pClientMgr->UnbindSharedTextures();
-				if(g_RenderSetMasterPalette(pTexture))
+				if(g_Render.SetMasterPalette(pTexture))
 				{
 					pClientMgr->m_pMasterPalette = pTexture;
 	pClientMgr->BindSharedTextures();
@@ -1765,8 +1765,8 @@ void cm_SetMasterPalette(CClientMgr *pClientMgr, char *pPaletteName)
 	else
 {
 	pClientMgr->UnbindSharedTextures();
-		if(g_RenderSetMasterPalette)
-			g_RenderSetMasterPalette(DNULL);
+		if(g_Render.SetMasterPalette)
+			g_Render.SetMasterPalette(DNULL);
 	pClientMgr->BindSharedTextures();
 		pClientMgr->m_pMasterPalette = DNULL;
 		dsi_ConsolePrint("Master palette cleared");

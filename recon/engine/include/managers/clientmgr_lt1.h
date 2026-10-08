@@ -286,9 +286,9 @@ CSoundMgr*  GetSoundMgr();                      // 0xdfb0 [STRICT] (S)
 CMusicMgr*  GetMusicMgr();                      // 0xdfc0 [STRICT] (S)
 extern ObjectBank<DLink> g_DLinkBank;           // Client.exe 0x8f8f8 [STRICT ClientMgr.cpp $E] (J)
 
-// Renderer glue (g_Render, the RenderStruct; LT1 layout not recovered here: absolute globals).
-extern BOOL g_RenderInitted;                    // Client.exe 0x91194 (ours; AVP2 g_Render.m_bInitted)
-extern void (*g_RenderReadConsoleVariables)();  // Client.exe 0x9122c (ours; AVP2 g_Render.ReadConsoleVariables)
+// Renderer glue: g_Render, the LT1 RenderStruct (render_host_lt1.h).
+struct RenderStruct_t;                          // render_host_lt1.h (included by the member users)
+extern RenderStruct_t g_Render;               // Client.exe 0x91158 (A) name
 void        r_BindTexture(SharedTexture *pTexture);         // 0x45780 (A,S name; LT1 has one argument)
 void        r_UnbindTexture(SharedTexture *pTexture);       // 0x457a0 (A,S)
 void        cm_OnTextureBound(CClientMgr *pClientMgr);      // folded empty function 0x20b40 (A) name

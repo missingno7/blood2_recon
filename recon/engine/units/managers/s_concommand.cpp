@@ -39,7 +39,7 @@ float time_GetTime();
 void BPrint(char *pMsg, ...);
 LTRESULT sm_SetPortalFlags(CServerMgr *pServerMgr, char *pPortalName, DDWORD flags);
 void sm_ClearAutoDeactivate(CServerMgr *pServerMgr);
-LTRESULT SendServerMessage(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket, DDWORD packetFlags);
+void SendServerMessage(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket, DDWORD packetFlags);	// void: S_Net.cpp strict definition
 LTRESULT sm_PlayDemo(CServerMgr *pServerMgr, char *pFilename, BOOL bTimeDemo);      // Server.dll 0x1fb7e (ours: name)
 BOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, struct WorldBsp_t *pWorldBsp, int bServer);   // FullIntersectLine.cpp (S: int bServer; returns int)
 

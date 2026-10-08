@@ -5,6 +5,9 @@
 // OURS: global/query names without prior canonical definitions describe native display categories;
 // their historical spelling/defining TU is uncertain. No new shared header/layout claims.
 #include "bdefs.h"
+#include "render_host_lt1.h"
+
+extern RenderStruct_t g_Render;     // Client 0x91158: +0x40/+0x44/+0x4c scene/lightmap/MP-saved texture memory
 
 extern int g_CV_ShowMemStats;       // canonical name, native4902c4
 extern DDWORD g_nTotalAllocations, g_nTotalFrees;
@@ -13,9 +16,6 @@ extern DDWORD g_ObjectMemory;      // canonical name, native491710
 extern DDWORD g_WorldGeometryMemory;// canonical name, native490098
 extern DDWORD g_ModelGeometryMemory;// OURS name, native490e60
 extern DDWORD g_ModelAnimationMemory;// OURS name, native490e64
-extern DDWORD g_MPTextureMemorySaved;// OURS name, native4911a4
-extern DDWORD g_SceneTextureMemory; // OURS name, native491198
-extern DDWORD g_SceneLightmapMemory;// OURS name, native49119c
 
 void con_WhitePrintf(char*, ...);   // canonical console interface, native16d00
 DDWORD cis_GetSurfaceMemory();     // OURS query spelling; native df20 sums surface dimensions/backup
@@ -46,13 +46,13 @@ void mw_ShowMemoryWatches()
         con_WhitePrintf("- Interface surfaces: %luk", mw_BytesToK(cis_GetSurfaceMemory()));
         con_WhitePrintf("-  Internal Textures: %luk", mw_BytesToK(r_GetInternalTextureMemory()));
         con_WhitePrintf("-  Renderer Textures: %luk", mw_BytesToK(r_GetRendererTextureMemory()));
-        con_WhitePrintf("-    MP Memory Saved: %luk", mw_BytesToK(g_MPTextureMemorySaved));
+        con_WhitePrintf("-    MP Memory Saved: %luk", mw_BytesToK(g_Render.m_MPTextureMemorySaved));
     }
     if(g_CV_ShowMemStats > 1)
     {
         con_WhitePrintf("--------- Scene Watch ----------");
-        con_WhitePrintf("- Textures:  %luk", mw_BytesToK(g_SceneTextureMemory));
-        con_WhitePrintf("- Lightmaps: %luk", mw_BytesToK(g_SceneLightmapMemory));
+        con_WhitePrintf("- Textures:  %luk", mw_BytesToK(g_Render.m_SceneTextureMemory));
+        con_WhitePrintf("- Lightmaps: %luk", mw_BytesToK(g_Render.m_SceneLightmapMemory));
         con_WhitePrintf("");
     }
 }

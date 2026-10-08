@@ -37,6 +37,7 @@ CSBase.obj	?WriteToMessageWord@CSBase@@UAEKPAVLMessage@@G@Z	0x17e60	80	EXACT_MAT
 C_Util.obj	?ClientStringKeyCallback@@YAXPAUAnimTracker_t@@PAUAnimKeyFrame_t@@@Z	0x1b50	160	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?ForwardCommandChanges@CClientMgr@@QAEXPAHH@Z	0x1f00	96	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?ForwardMessagesToScript@CClientMgr@@QAEXXZ	0x1e60	160	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
+C_Util.obj	?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z	0x102c0	192	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?ShowBadRadius@@YAXPAVDObject@@M@Z	0x2570	96	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?TagTexture@@YAXPAUSharedTexture@@@Z	0x2100	16	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?UpdateFrameRate@CClientMgr@@QAEXXZ	0x1f60	48	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
@@ -989,6 +990,7 @@ consolecommands.obj	?con_ModelDirAdd@@YAXHQAPAD@Z	0x16f00	256	EXACT_MATCH	recon/
 consolecommands.obj	?con_Quit@@YAXHQAPAD@Z	0x178c0	16	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_RangeBind@@YAXHQAPAD@Z	0x173d0	192	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_RangeScale@@YAXHQAPAD@Z	0x17500	144	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
+consolecommands.obj	?con_RebindTextures@@YAXHQAPAD@Z	0x17960	32	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_ResizeScreen@@YAXHQAPAD@Z	0x17750	192	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_RestartConsole@@YAXHQAPAD@Z	0x176c0	16	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_RestartRender@@YAXHQAPAD@Z	0x176d0	128	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
@@ -1180,6 +1182,10 @@ effects.obj	?se_FreeData@@YAXPAX@Z	0x22d20	32	EXACT_MATCH	recon/engine/units/eng
 effects.obj	?se_RemoveSurfaceEffects@@YAXPAVCClientMgr@@@Z	0x23150	48	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 engine_vars.obj	?GetEngineVars@@YAPAUDEEngineVar@@XZ	0x231e0	16	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
 engine_vars.obj	?GetNumEngineVars@@YAHXZ	0x231f0	16	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
+engine_vars.obj	_$E1	0x23190	32	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
+engine_vars.obj	_$E2	0x23180	16	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
+engine_vars.obj	_$E4	0x231c0	32	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
+engine_vars.obj	_$E5	0x231b0	16	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
 errorlog.obj	?InitErrorLog@@YAXXZ	0x23240	80	EXACT_MATCH	recon/engine/units/engine_avp2/errorlog.cpp
 errorlog.obj	?PrintToErrorLog@@YAXPAD@Z	0x23200	64	EXACT_MATCH	recon/engine/units/engine_avp2/errorlog.cpp
 errorlog.obj	?TermErrorLog@@YAXXZ	0x23290	48	EXACT_MATCH	recon/engine/units/engine_avp2/errorlog.cpp
@@ -1428,6 +1434,7 @@ objectmgr.obj	?PSGetCenter@@YAPAV?$_CVector@M@@PAVDObject@@@Z	0x41c60	16	EXACT_M
 objectmgr.obj	?PSGetRadius@@YAMPAVDObject@@@Z	0x41c70	16	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?WorldModelGetRadius@@YAMPAVDObject@@@Z	0x41a00	32	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?WorldModelInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z	0x419d0	16	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
+objectmgr.obj	?om_ClearSerializeIDs@@YAXPAUObjectMgr_t@@@Z	0x42610	64	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?om_CreateAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@GHPAV?$_CVector@M@@PAUDRotation_t@@PAPAUAttachment_t@@@Z	0x42470	192	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?om_IncFrameCode@@YAGPAUObjectMgr_t@@@Z	0x425a0	112	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?om_Init@@YAKPAUObjectMgr_t@@H@Z	0x41ec0	416	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp

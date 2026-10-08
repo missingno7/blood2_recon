@@ -3,6 +3,7 @@
 #define __CLIENTSHELL_METHODS__
 #include "bdefs.h"
 #include "clientmgr_lt1.h"
+#include "render_host_lt1.h"
 #include "dsys_interface.h"
 #include "struct_bank.h"
 #include <windows.h>
@@ -20,7 +21,9 @@ public:
 typedef char StartupGlob924[(sizeof(ClientGlob)==0x924)?1:-1];
 typedef char StartupArgs12[(sizeof(CmdLineArgs)==12)?1:-1];
 extern int g_CV_HighPriority, g_bShowRunningTime, g_bNullRender;
-extern DWORD g_EngineStartMS;
+// Startup globals (AVP2/Jupiter kernel/sys/win/client.cpp define both; g_ClientGlob: Client .data 0x8eda0, 0x924 bytes).
+ClientGlob g_ClientGlob;
+DWORD g_EngineStartMS;
 char *cl_FindArg(const char *, int, char **);
 BOOL StartClient(ClientGlob *, CmdLineArgs *);
 CClientMgr *cm_Init();
@@ -259,7 +262,6 @@ void con_CycleCommandsForward();
 extern int g_CV_NumConsoleLines;
 extern char g_SSFile[];
 // OURS projection of genuine renderer table MakeScreenShot slot at491228.
-extern void (*g_RenderMakeScreenShot)(char *);
 inline BOOL ours_WindowSoundIsValid(CSoundMgr *sound)
 {
     return sound->IsValid();
@@ -362,7 +364,7 @@ case WM_KEYUP:
 			}
 			else
 			{
-				g_RenderMakeScreenShot(screenshotName);
+				g_Render.MakeScreenShot(screenshotName);
 				break;
 			}
 		}

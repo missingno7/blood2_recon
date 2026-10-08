@@ -52,7 +52,7 @@ public:
 	virtual void		Term();					// slot 2
 	virtual DRESULT		Set3DSample(void *h3DSample);		// slot 3
 	virtual DRESULT		UpdateOutput(DDWORD dwFrameTime) = 0;	// slot 4
-	virtual void		UpdateStreamingOutput();	// slot 5
+	virtual DRESULT		UpdateStreamingOutput();	// slot 5
 	virtual DRESULT		Preupdate(DVector &vListenerPos) = 0;	// slot 6
 	virtual BOOL		CanPlay();				// slot 7
 	virtual DRESULT		Stop();					// slot 8

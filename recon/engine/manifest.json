@@ -2722,9 +2722,13 @@
    "source": "recon/engine/units/dutil/dutil.cpp",
    "original": "dutil.cpp (Jupiter name; LT1 header guard __D_UTIL_H__)",
    "modules": [
+    "Server.dll",
     "Client.exe"
    ],
    "functions": {
+    "Server.dll": {
+     "?du_UpperStrcmp@@YAHPBD0@Z": "0xae5d"
+    },
     "Client.exe": {
      "?du_UpperStrcmp@@YAHPBD0@Z": "0x22a50"
     }
@@ -2734,7 +2738,7 @@
      "?du_strupr@@YAXPAD@Z"
     ]
    },
-   "notes": "Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.2): seed runtime/kernel/toport/src/dutil.cpp (LT1 forms while(1), __D_UTIL_H__). Client.exe only (Server.dll links no dutil.cpp). Link order: after dtxmgr.cpp. Integrated 2026-10-06.",
+   "notes": "Jupiter legacy seed pass (docs/seed_pass/jupiter_legacy.md section 4.2): seed runtime/kernel/toport/src/dutil.cpp (LT1 forms while(1), __D_UTIL_H__). Client.exe after dtxmgr.cpp; Server.dll 0xae5d between dsys_interface.cpp and engine_vars.cpp (full-link: de_mainworld/serverde_impl call it). Integrated 2026-10-06.",
    "include_dirs": [
     "recon/engine/include/dutil",
     "recon/engine/DE/Shared",
@@ -5737,7 +5741,8 @@
      "?om_GetNumHiddenNodes@@YAKPAUModelInstance_t@@@Z": "0x1ad8e",
      "?om_IsModelNodeHidden@@YAHPAUModelInstance_t@@KPAK@Z": "0x1adac",
      "?om_RemoveAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@PAUAttachment_t@@@Z": "0x1ae6e",
-     "?om_IncFrameCode@@YAGPAUObjectMgr_t@@@Z": "0x1aed3"
+     "?om_IncFrameCode@@YAGPAUObjectMgr_t@@@Z": "0x1aed3",
+     "?om_ClearSerializeIDs@@YAXPAUObjectMgr_t@@@Z": "0x1af2d"
     },
     "Client.exe": {
      "?om_Init@@YAKPAUObjectMgr_t@@H@Z": "0x41ec0",
@@ -5774,7 +5779,8 @@
      "?om_GetNumHiddenNodes@@YAKPAUModelInstance_t@@@Z": "0x42400",
      "?om_IsModelNodeHidden@@YAHPAUModelInstance_t@@KPAK@Z": "0x42430",
      "?om_RemoveAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@PAUAttachment_t@@@Z": "0x42530",
-     "?om_IncFrameCode@@YAGPAUObjectMgr_t@@@Z": "0x425a0"
+     "?om_IncFrameCode@@YAGPAUObjectMgr_t@@@Z": "0x425a0",
+     "?om_ClearSerializeIDs@@YAXPAUObjectMgr_t@@@Z": "0x42610"
     }
    },
    "notes": "Wave 5 partial LT1 object manager: om_Init and om_CreateAttachment exact in both images; om_Term remains measured unproven. Genuine StructBank and DList offsets, retail self-linked global sentinel; names/layout uncertainty stated in source and LOG.md. region-lead-6 native callback/factory/destructor/hidden-node/attachment/frame-code Source closure. 26 callbacks and six lifecycle helpers, table addresses cross-checked in both images. Exact source-owner path uncertain due mixed ShogoMac attribution, objectmgr family and roles high. Ordinary typed float/OCS corrections replace worker raw-disassembly drafts; Sourceprivate offset views retained for unresolved names. Native frame code lowWORD increment/fullDWORD low-word read documented; no placement/flags/tool changes.",
@@ -6220,7 +6226,8 @@
     "recon/engine/include/engine_avp2",
     "recon/engine/include/engine_jupiter",
     "recon/libs/appheaders",
-    "recon/libs/misc/common"
+    "recon/libs/misc/common",
+    "recon/engine/DE/Shared"
    ],
    "notes": "Client-only new TU. Seven private strict bodies; cis_DrawWarp/Transparent/SolidColor remain source-guided UNPROVEN. Boundary starts with cis_ClipRectsScaled at 0x2fe10, after input tail; measured private views avoid incompatible later SDK math headers."
   },
@@ -6522,7 +6529,9 @@
     "Client.exe"
    ],
    "include_dirs": [
-    "C:/tools/dx61sdk/INCLUDE"
+    "C:/tools/dx61sdk/INCLUDE",
+    "recon/libs/appheaders",
+    "recon/engine/DE/Shared"
    ],
    "functions": {
     "Client.exe": {
@@ -6888,6 +6897,7 @@
      "?con_Quit@@YAXHQAPAD@Z": "0x178c0",
      "?con_ListInputDevices@@YAXHQAPAD@Z": "0x178d0",
      "?con_EnvMap@@YAXHQAPAD@Z": "0x178f0",
+     "?con_RebindTextures@@YAXHQAPAD@Z": "0x17960",
      "?con_MasterPalette@@YAXHQAPAD@Z": "0x17980",
      "?con_SoftSky@@YAXHQAPAD@Z": "0x179b0",
      "?_AddSoftSkyTexture@@YAXPAVCClientMgr@@HPAD1@Z": "0x17a70",
@@ -7116,11 +7126,19 @@
    "functions": {
     "Client.exe": {
      "?GetEngineVars@@YAPAUDEEngineVar@@XZ": "0x231e0",
-     "?GetNumEngineVars@@YAHXZ": "0x231f0"
+     "?GetNumEngineVars@@YAHXZ": "0x231f0",
+     "_$E2": "0x23180",
+     "_$E1": "0x23190",
+     "_$E5": "0x231b0",
+     "_$E4": "0x231c0"
     },
     "Server.dll": {
      "?GetEngineVars@@YAPAUDEEngineVar@@XZ": "0xaeda",
-     "?GetNumEngineVars@@YAHXZ": "0xaee0"
+     "?GetNumEngineVars@@YAHXZ": "0xaee0",
+     "_$E2": "0xae9e",
+     "_$E1": "0xaea3",
+     "_$E5": "0xaebc",
+     "_$E4": "0xaec1"
     }
    },
    "notes": "engine-converge-1 shared console table/global ownership: identical70name/default nativeClient87828/Server47cf0 tables. Native12C/10S getter code,1400B descriptor data plus280B globals perimage. Names are source/sibling-supported, not all original recovered. AckTimeout realmutableglobal removes false literal identity; Sender usesCount3; TraceConsole global table owns oldprivate-shadow datum."

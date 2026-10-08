@@ -633,7 +633,7 @@ typedef struct UsedFile_t
 #include "de_file.h"            // engine strand: TreeType enum (4 bytes) [STRICT AddResources: 50*4]
 
 // File manager entry points (server_filemgr.cpp in later generations; LT1 file unknown).
-void    sf_AddResources(ServerFileMgr *pMgr, char **pResources, DDWORD nResources,
+void    sf_AddResources(ServerFileMgr *pMgr, char **pResources, int nResources,   // int: Shogo Linux sf_AddResources__FP15ServerFileMgr_tPPciP8TreeTypePi
                         TreeType *pTreeTypes, int *nTreesLoaded);           // Server.dll 0x20522
 char*   sf_GetUsedFilename(ServerFileMgr *pMgr, UsedFile *pFile);         // Server.dll 0x20881
 class DStream;

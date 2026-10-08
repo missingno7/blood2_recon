@@ -631,3 +631,15 @@ D_WORD om_IncFrameCode(ObjectMgr *pMgr)
     }
     return g_ObjectFrameCode_OURS;
 }
+
+// Native Server.dll 0x1af2d (43 bytes); Shogo Linux om_ClearSerializeIDs__FP11ObjectMgr_t follows om_IncFrameCode.
+// Called by game_serialize.cpp before numbering the objects; 0xFFFF is its INVALID_SERIALIZEID.
+void om_ClearSerializeIDs(ObjectMgr *pMgr)
+{
+    for (int type = 0; type < NUM_OBJECTTYPES; ++type)
+    {
+        DList *pList = &pMgr->m_ObjectLists[type];
+        for (DLink *pLink = pList->m_Head.m_pNext; pLink != &pList->m_Head; pLink = pLink->m_pNext)
+            ((DObject *)pLink->m_pData)->m_SerializeID = 0xFFFF;
+    }
+}

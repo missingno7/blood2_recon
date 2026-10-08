@@ -11,6 +11,7 @@
 #include "concommand.h"
 #include "dhashtable.h"
 #include "clientmgr_lt1.h"
+#include "render_host_lt1.h"
 
 
 #include "dsys_interface.h"
@@ -19,15 +20,6 @@ struct FileRef_t { int m_FileType; char *m_pFilename; unsigned short m_FileID; }
 typedef FileRef_t FileRef;
 struct FileIdentifier_t;
 FileIdentifier_t *cf_GetFileIdentifier(ClientFileMgr_t *,FileRef_t *,DBYTE);
-struct RenderStruct_t {
-    unsigned char beforeSoftSky[0x58];
-    void (*SetSoftSky)(SharedTexture **);
-    unsigned char beforeCommand[0x94-0x5c];
-    void (*RenderCommand)(int,char **);
-    unsigned char beforeEnvMap[0xdc-0x98];
-    SharedTexture *m_pEnvMapTexture;
-};
-extern RenderStruct_t g_Render;
 struct ConsoleInputView {
     unsigned char beforeScale[0x30];
     BOOL (*ScaleTrigger)(InputMgr *,char *,char *,float,float,float,float);
@@ -46,7 +38,9 @@ LT1_CHECKOFFSET(ConsoleInputView,ShowInputDevices,0x5c)
 #define TYPECODE_WORLD 0
 #define INPUTMGR (g_pClientMgr2->m_InputMgr)
 
-extern CClientMgr *g_pClientMgr2;
+// The console commands' client manager (AVP2 g_pCommandClientMgr; set by ClientMgr.cpp). Client .bss 0x90044,
+// directly after this unit's g_ClientConsoleState (0x8fff8 + 0x4c) and before de_file's data.
+CClientMgr *g_pClientMgr2;
 extern DVector g_ConsoleModelAdd;
 extern DVector g_ConsoleModelDirAdd;
 extern char g_SSFile[];
@@ -78,6 +72,13 @@ void c_CommandHandler(char *);
 void _AddSoftSkyTexture(CClientMgr *,int,char *,char *);
 void con_DoWorldCommand(char *pWorldName, char *pRecordFilename);
 
+
+// Command-table entry 0 ("BlastServer", Client 0x86600) points at the shared empty function 0x4480 (also the render
+// callback slot 12, render.cpp). Every sibling consolecommands.cpp (AVP2, Jupiter, NOLF2) defines con_BlastServer
+// first with an #ifdef _DEBUG body, so the release body is empty. LT1 is not static: render.cpp takes its address.
+void con_BlastServer(int argc, char *argv[])
+{
+}
 
 // Seed function: con_ModelAdd from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_ModelAdd(int argc, char *argv[])
@@ -418,6 +419,17 @@ void con_EnvMap(int argc, char *argv[])
 	}
 }
 
+// Command-table handler "RebindTextures" at RVA 0x17960 (19 bytes: test g_pClientMgr2, call 0xfe90).
+// Seed: AVP2-Reconstructed src/client/consolecommands.cpp con_RebindTextures (g_pCommandClientMgr there).
+extern void cm_RebindTextures(CClientMgr *);	// ClientMgr.cpp 0xfe90
+void con_RebindTextures(int argc, char *argv[])
+{
+	if(g_pClientMgr2)
+	{
+		cm_RebindTextures(g_pClientMgr2);
+	}
+}
+
 // Target command-table handler at RVA 0x17980. Callee name/body evidence is in ClientMgr.cpp and Shogo Mac symbols.
 extern void cm_SetMasterPalette(CClientMgr *, char *);
 void con_MasterPalette(int argc, char *argv[])
@@ -438,7 +450,7 @@ void con_SoftSky(int argc, char *argv[])
     if(argc > 0)
         for(int i = 0; i < 6; ++i)
             _AddSoftSkyTexture(g_pClientMgr2, i, argv[0], suffixes[i]);
-    if(g_RenderInitted)
+    if(g_Render.m_bInitted)
         g_Render.SetSoftSky((SharedTexture **)g_pClientMgr2->m_Unk_101C);
 }
 
@@ -539,9 +551,7 @@ void c_CommandHandler(char *pCommand)
 }
 
 // Native 30-entry registration table; aliases retained, separate-owner handlers remain dependencies.
-extern void con_BlastServer(int,char **);
 extern void con_Scale(int,char **);
-extern void con_RebindTextures(int,char **);
 DECommandStruct g_LTCommandStructs[30] = {
     {"BlastServer",con_BlastServer,0},
     {"ListInputDevices",con_ListInputDevices,0},

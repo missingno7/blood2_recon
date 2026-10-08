@@ -3,6 +3,8 @@
 // AVP2 smackvideomgrimpl.cpp algorithm/API ancestry; measured LT1 global form.
 #include <windows.h>
 #include <ddraw.h>
+#include "basetypes_de.h"
+#include "render_host_lt1.h"
 struct Smack { DWORD Version, Width, Height, Frames; };
 typedef void (__stdcall *SmackSoundUseMSSFn)(void *);
 typedef Smack *(__stdcall *SmackOpenFn)(const char *, DWORD, DWORD);
@@ -23,10 +25,7 @@ static SmackDoFrameFn g_SmackDoFrame;
 static SmackNextFrameFn g_SmackNextFrame;
 static RECT g_VideoRect;
 static DWORD g_VideoFlags;
-extern int g_RenderInitted;
-extern DWORD g_RenderWidth, g_RenderHeight;
-// OURS flat name for measured renderer data-query callback, LT1 slot +0x98.
-extern void *(*g_RenderGetRenderInfo)(char *);
+extern RenderStruct_t g_Render;        // Client 0x91158; GetRenderInfo is renderer slot +0x98
 void dsi_PrintToConsole(char *, ...);
 class CSoundMgr;
 CSoundMgr *GetSoundMgr();
@@ -56,9 +55,9 @@ BOOL vid_StartVideo(char *filename, DWORD flags)
  Smack *pSmack;
  DDSURFACEDESC2 desc;
  DDBLTFX fx;
- if(!g_RenderInitted || g_pSmack) return FALSE;
- pDirectDraw=(IDirectDraw4 *)g_RenderGetRenderInfo("LPDIRECTDRAW");
- pBackBuffer=(IDirectDrawSurface4 *)g_RenderGetRenderInfo("BACKBUFFER");
+ if(!g_Render.m_bInitted || g_pSmack) return FALSE;
+ pDirectDraw=(IDirectDraw4 *)g_Render.GetRenderInfo("LPDIRECTDRAW");
+ pBackBuffer=(IDirectDrawSurface4 *)g_Render.GetRenderInfo("BACKBUFFER");
  if(!pDirectDraw || !pBackBuffer) return FALSE;
  g_hSmackDLL=LoadLibrary("smackw32.dll");
  if(!g_hSmackDLL) {
@@ -88,8 +87,8 @@ BOOL vid_StartVideo(char *filename, DWORD flags)
  }
  memset(&fx,0,sizeof(fx)); fx.dwSize=sizeof(fx);
  g_pVideoSurface->Blt(NULL,NULL,NULL,DDBLT_COLORFILL|DDBLT_DDFX,&fx);
- g_VideoRect.left=(g_RenderWidth-pSmack->Width)/2;
- g_VideoRect.top=(g_RenderHeight-pSmack->Height)/2;
+ g_VideoRect.left=(g_Render.m_Width-pSmack->Width)/2;
+ g_VideoRect.top=(g_Render.m_Height-pSmack->Height)/2;
  g_VideoRect.right=g_VideoRect.left+pSmack->Width;
  g_VideoRect.bottom=g_VideoRect.top+pSmack->Height;
  g_pSmack=pSmack; g_pBackBuffer=pBackBuffer; g_VideoFlags=flags;

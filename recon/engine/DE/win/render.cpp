@@ -49,7 +49,7 @@ extern void r_ConsolePrint(char *, ...);
 extern HCONSOLEVAR_t *ci_GetConsoleVar(char *);
 extern float r_GetParameterValueFloat(HCONSOLEVAR_t *);
 extern char *ci_GetVarValueString(HCONSOLEVAR_t *);
-extern void con_BlastServer();
+extern void con_BlastServer(int argc, char *argv[]);    // consolecommands.cpp; empty in release (0x4480)
 extern RenderStruct_t g_Render;
 // BINARY_DECOMPILED LT1 initializer: Client 0x44e50/160; its 13 callback slots, clear lengths, and g_Render address are verified by renderer ABI checks and target disassembly.
 // Callback-role aliases follow docs/seed_pass/renderer.md; r_ProcessAttachment and ci_* use canonical Client binding names, while remaining helper names are OURS/source-guided hypotheses.
@@ -102,7 +102,7 @@ DEPalMgr_t *pal_CreatePalMgr();
 void pal_DestroyPalMgr(DEPalMgr_t *);
 void pal_DeletePalette(DEPalMgr_t *,DEPalette *);
 void con_WhitePrintf(char *,...);
-void con_LoadBackground();
+int con_LoadBackground();
 void c_CommandHandler(char *);
 void vid_StopVideo();
 BOOL cis_RendererIsHere(RenderStruct_t *);

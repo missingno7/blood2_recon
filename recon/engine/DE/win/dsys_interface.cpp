@@ -391,6 +391,7 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
 		#include <io.h>
 		#include "de_memory.h"
 		#include "clientmgr_lt1.h"
+		#include "render_host_lt1.h"
 
 		// Other client TUs (ours: declarations; names (S)/(A)/(J), addresses Client.exe).
 		#define CONRGB(r,g,b) (((DDWORD)(b)<<16) | ((DDWORD)(g)<<8) | (DDWORD)(r))   // as concommand.cpp
@@ -423,7 +424,6 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
 		typedef void* (*CreateShellFn)(void *pClientDE);
 		typedef void  (*DeleteShellFn)(void *pShell);
 
-		extern BOOL g_RenderInitted;
 		typedef RMode* (*GetSupportedModesFn)();                   // render DLL exports (J names)
 		typedef void (*FreeModeListFn)(RMode *pModes);
 
@@ -827,7 +827,7 @@ DRESULT dsi_LoadServerObjects(CClassMgr *pInfo)
 		{
 			con_PrintString(CONRGB(255,255,255), 0, pMessage);
 			
-			if(!g_RenderInitted)
+			if(!g_Render.m_bInitted)
 			{
 				MessageBox(g_ClientGlob.m_hMainWnd, pMessage, g_ClientGlob.m_WndCaption, MB_OK);
 			}

@@ -23,6 +23,7 @@
 
 #define __CLIENTDE_IMPL_CPP__		// OURS: TU-context guard (netmgr_lt1.h CNetMgr / clientmgr_lt1.h CClientMgr members only this TU calls)
 #include "clientmgr_lt1.h"
+#include "render_host_lt1.h"
 #include "musicmgr.h"
 #include "soundmgr.h"
 #include "quat_lt1.h"
@@ -56,8 +57,8 @@ void	c_CommandHandler(char *pCommand);								// Client.exe 0x17c90 (A) name
 #define MAX_CLIENT_COMMANDS	255								// (A) name; value verified (cmp 0xff)
 void	cm_MoveObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, BOOL bForce);	// Client.exe 0x26b0 (A,S) name
 void	cm_RotateObject(CClientMgr *pClientMgr, DObject *pObj, DRotation *pNewRot);			// Client.exe 0x2860 (A,S) name
-DRESULT	cm_MoveAndRotateObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DRotation *pNewRot);	// Client.exe 0x28c0 (A) name
-DRESULT	cm_RelocateObject(CClientMgr *pClientMgr, DObject *pObj);			// Client.exe 0x25d0 (A,S) name
+void	cm_MoveAndRotateObject(CClientMgr *pClientMgr, DObject *pObj, DVector *pNewPos, DRotation *pNewRot);	// Client.exe 0x28c0 (A) name
+void	cm_RelocateObject(CClientMgr *pClientMgr, DObject *pObj);			// Client.exe 0x25d0 (A,S) name
 int		cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);	// Client.exe 0x15b40 [STRICT conparse.cpp]
 void	cis_Init(ClientDE *pClientDE);			// Client.exe 0xb7e0 (clientde_impl_sys)
 void	cis_Term();								// Client.exe 0xdab0 (clientde_impl_sys)
@@ -1748,27 +1749,18 @@ void ci_Shutdown()
 }
 
 
-// The renderer glue reads the RenderStruct (AVP2 g_Render) members as absolute globals, as ClientMgr.cpp
-// does (clientmgr_lt1.h: LT1 layout not recovered; names OURS after the AVP2 members).
-extern DDWORD	g_RenderWidth;							// Client.exe 0x9118c (AVP2 g_Render.m_Width)
-extern DDWORD	g_RenderHeight;							// 0x91190 (m_Height)
-extern void		(*g_RenderClear)(DRect *pRect, DDWORD flags);	// 0x911cc (Clear)
-extern void		(*g_RenderStart3D)();					// 0x911d0 (Start3D)
-extern void		(*g_RenderEnd3D)();						// 0x911d4 (End3D)
-extern DBOOL	(*g_RenderIsIn3D)();					// 0x911d8 (IsIn3D)
-extern void		(*g_RenderStartOptimized2D)();			// 0x911dc (StartOptimized2D)
-extern void		(*g_RenderEndOptimized2D)();			// 0x911e0 (EndOptimized2D)
+// The renderer glue reads the RenderStruct members (g_Render, render_host_lt1.h via clientmgr_lt1.h).
 extern int		g_CV_ForceClear;						// 0x90284 (A) name
 
 #define DRAWMODE_NORMAL		1		// (A)
 #define DRAWMODE_OBJECTLIST	2		// (A)
-BOOL		cm_Render(CClientMgr *pClientMgr, CameraInstance *pCamera, int drawMode,
+BOOL		cm_Render(CClientMgr *pClientMgr, struct CameraInstance_t *pCamera, int drawMode,
 				DObject **pObjects, int nObjects);		// Client.exe 0xfb40 (S)
 DRESULT		w_GetInfoString(DStream *pStream, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);	// 0x1bd80 (S)
 
 DRESULT ci_FlipScreen(DDWORD flags)
 {
-	if(!g_RenderInitted)
+	if(!g_Render.m_bInitted)
 		RETURN_ERROR(1, FlipScreen, LT_NOTINITIALIZED);
 
 	g_pClientMgr->ShowDrawSurface(flags & FLIPSCREEN_CANDRAWCONSOLE);
@@ -1779,64 +1771,64 @@ DRESULT ci_ClearScreen(DRect *pClearRect, DDWORD flags)
 {
 	DRect rect;
 
-	if(!g_RenderInitted)
+	if(!g_Render.m_bInitted)
 		RETURN_ERROR(1, ClearScreen, LT_NOTINITIALIZED);
 
 	if(pClearRect)
 	{
 		rect = *pClearRect;
-		rect.left = DCLAMP(rect.left, 0, (int)g_RenderWidth);
-		rect.right = DCLAMP(rect.right, 0, (int)g_RenderWidth);
-		rect.top = DCLAMP(rect.top, 0, (int)g_RenderHeight);
-		rect.bottom = DCLAMP(rect.bottom, 0, (int)g_RenderHeight);
+		rect.left = DCLAMP(rect.left, 0, (int)g_Render.m_Width);
+		rect.right = DCLAMP(rect.right, 0, (int)g_Render.m_Width);
+		rect.top = DCLAMP(rect.top, 0, (int)g_Render.m_Height);
+		rect.bottom = DCLAMP(rect.bottom, 0, (int)g_Render.m_Height);
 	}
 	else
 	{
 		rect.left = rect.top = 0;
-		rect.right = g_RenderWidth;
-		rect.bottom = g_RenderHeight;
+		rect.right = g_Render.m_Width;
+		rect.bottom = g_Render.m_Height;
 	}
 
 	if(g_CV_ForceClear)
 		flags |= CLEARSCREEN_SCREEN;
 
-	g_RenderClear(&rect, flags);
+	g_Render.Clear(&rect, flags);
 	return LT_OK;
 }
 
 DRESULT ci_Start3D()
 {
-	if(!g_RenderInitted)
+	if(!g_Render.m_bInitted)
 		RETURN_ERROR(1, Start3D, LT_NOTINITIALIZED);
 
-	if(g_RenderIsIn3D())
+	if(g_Render.IsIn3D())
 		RETURN_ERROR(1, Start3D, LT_ALREADYIN3D);
 
-	g_RenderStart3D();
+	g_Render.Start3D();
 	return LT_OK;
 }
 
 DRESULT ci_RenderCamera(HLOCALOBJ hCamera)
 {
-	if(!g_RenderInitted)
+	if(!g_Render.m_bInitted)
 		RETURN_ERROR(15, RenderCamera, LT_NOTINITIALIZED);
 
-	if(!g_RenderIsIn3D())
+	if(!g_Render.IsIn3D())
 		RETURN_ERROR(15, RenderCamera, LT_NOTIN3D);
 
 	if(!hCamera || hCamera->m_ObjectType != OT_CAMERA)
 		RETURN_ERROR(15, RenderCamera, DE_INVALIDPARAMS);
 
-	cm_Render(g_pClientMgr, (CameraInstance*)hCamera, DRAWMODE_NORMAL, DNULL, 0);
+	cm_Render(g_pClientMgr, (struct CameraInstance_t*)hCamera, DRAWMODE_NORMAL, DNULL, 0);
 	return LT_OK;
 }
 
 DRESULT ci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects)
 {
-	if(!g_RenderInitted)
+	if(!g_Render.m_bInitted)
 		RETURN_ERROR(1, RenderCamera, LT_NOTINITIALIZED);
 
-	if(!g_RenderIsIn3D())
+	if(!g_Render.IsIn3D())
 		RETURN_ERROR(1, RenderCamera, LT_NOTIN3D);
 
 	if(!hCamera || hCamera->m_ObjectType != OT_CAMERA)
@@ -1845,7 +1837,7 @@ DRESULT ci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects)
 	if(!pObjects || nObjects <= 0)
 		return LT_OK;
 
-	if(cm_Render(g_pClientMgr, (CameraInstance*)hCamera, DRAWMODE_OBJECTLIST, pObjects, nObjects))
+	if(cm_Render(g_pClientMgr, (struct CameraInstance_t*)hCamera, DRAWMODE_OBJECTLIST, pObjects, nObjects))
 		return LT_OK;
 
 	RETURN_ERROR(1, RenderObjects, LT_ERROR);
@@ -1853,37 +1845,37 @@ DRESULT ci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects)
 
 DRESULT ci_StartOptimized2D()
 {
-	if(!g_RenderInitted)
+	if(!g_Render.m_bInitted)
 		RETURN_ERROR(1, StartOptimized2D, LT_NOTINITIALIZED);
 
-	if(!g_RenderIsIn3D())
+	if(!g_Render.IsIn3D())
 		RETURN_ERROR(1, StartOptimized2D, LT_NOTIN3D);
 
-	g_RenderStartOptimized2D();
+	g_Render.StartOptimized2D();
 	return LT_OK;
 }
 
 DRESULT ci_EndOptimized2D()
 {
-	if(!g_RenderInitted)
+	if(!g_Render.m_bInitted)
 		RETURN_ERROR(1, EndOptimized2D, LT_NOTINITIALIZED);
 
-	if(!g_RenderIsIn3D())
+	if(!g_Render.IsIn3D())
 		RETURN_ERROR(1, EndOptimized2D, LT_NOTIN3D);
 
-	g_RenderEndOptimized2D();
+	g_Render.EndOptimized2D();
 	return LT_OK;
 }
 
 DRESULT ci_End3D()
 {
-	if(!g_RenderInitted)
+	if(!g_Render.m_bInitted)
 		RETURN_ERROR(1, End3D, LT_NOTINITIALIZED);
 
-	if(!g_RenderIsIn3D())
+	if(!g_Render.IsIn3D())
 		RETURN_ERROR(1, End3D, LT_NOTIN3D);
 
-	g_RenderEnd3D();
+	g_Render.End3D();
 	return LT_OK;
 }
 
@@ -2630,20 +2622,8 @@ char* ci_GetVarValueString(HCONSOLEVAR hVar)
 }
 
 
-// The global pan textures (sky shadow, fog): RenderStruct members (AVP2 g_Render.m_GlobalPans), read by the
-// renderer there; absolute global here (as the other g_Render members, OURS name).
-#define NUM_GLOBALPAN_TYPES		2		// (A) name; value [ci_SetGlobalPanTexture: cmp 2]
-
-typedef struct GlobalPanInfo_t			// (A) GlobalPanInfo, 0x14 bytes
-{
-	SharedTexture	*m_pTexture;		// +0x00
-	float			m_xOffset;			// +0x04
-	float			m_zOffset;			// +0x08
-	float			m_xScale;			// +0x0c
-	float			m_zScale;			// +0x10
-} GlobalPanInfo;
-
-extern GlobalPanInfo g_RenderGlobalPans[NUM_GLOBALPAN_TYPES];	// Client.exe 0x91238 (ours; AVP2 g_Render.m_GlobalPans)
+// The global pan textures (sky shadow, fog): RenderStruct members g_Render.m_GlobalPans (GlobalPanInfo and
+// NUM_GLOBALPAN_TYPES: render_host_lt1.h), read by the renderer there.
 SharedTexture*	cm_AddSharedTexture(CClientMgr *pClientMgr, FileRef *pRef);	// Client.exe 0x1f90 (A,S) name
 
 DRESULT ci_SetGlobalPanTexture(DDWORD index, char *pFilename)
@@ -2654,7 +2634,7 @@ DRESULT ci_SetGlobalPanTexture(DDWORD index, char *pFilename)
 	if(index >= NUM_GLOBALPAN_TYPES)
 		RETURN_ERROR(1, SetGlobalPanTexture, DE_INVALIDPARAMS);
 
-	pInfo = &g_RenderGlobalPans[index];
+	pInfo = &g_Render.m_GlobalPans[index];
 	if(pFilename)
 	{
 		ref.m_FileType = FILE_CLIENTFILE;
@@ -2678,7 +2658,7 @@ DRESULT ci_SetGlobalPanInfo(DDWORD index, float xOffset, float zOffset, float xS
 	if(index >= NUM_GLOBALPAN_TYPES)
 		RETURN_ERROR(1, SetGlobalPanInfo, DE_INVALIDPARAMS);
 
-	pInfo = &g_RenderGlobalPans[index];
+	pInfo = &g_Render.m_GlobalPans[index];
 	pInfo->m_xOffset = xOffset;
 	pInfo->m_zOffset = zOffset;
 	pInfo->m_xScale = xScale;
@@ -2974,7 +2954,7 @@ void ci_SetObjectPosAndRotation(HLOCALOBJ hObj, DVector *pPos, DRotation *pRotat
 }
 
 
-DRESULT		cm_ScaleObject(CClientMgr *pClientMgr, DObject *pObject, DVector *pNewScale);	// Client.exe 0x24b0 (A,S) name
+void		cm_ScaleObject(CClientMgr *pClientMgr, DObject *pObject, DVector *pNewScale);	// Client.exe 0x24b0 (A,S) name
 
 DRESULT ci_GetObjectScale(HLOCALOBJ hObj, DVector *pScale)
 {
@@ -3139,8 +3119,8 @@ DRESULT ci_Get3DCameraPt(HLOCALOBJ hCamera, int sx, int sy, DVector *pOut)
 	if(pCamera->m_bFullScreen)
 	{
 		left = top = 0;
-		right = g_RenderWidth;
-		bottom = g_RenderHeight;
+		right = g_Render.m_Width;
+		bottom = g_Render.m_Height;
 	}
 	else
 	{

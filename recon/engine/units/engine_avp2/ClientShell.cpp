@@ -26,6 +26,7 @@
 #include <windows.h>
 #include <string.h>
 #include "clientmgr_lt1.h"
+#include "render_host_lt1.h"
 #include "clientshell_de.h"
 #include "concommand.h"
 #include "dsys_interface.h"
@@ -173,8 +174,6 @@ typedef struct RenderContextInit_t
 {
 	MainWorld	*m_pWorld;
 } RenderContextInit;
-extern void* (*g_RenderCreateContext)(RenderContextInit *pInit);		// Client.exe 0x4911c4
-extern void (*g_RenderDeleteContext)(void *hContext);					// Client.exe 0x4911c8
 
 // The local server's world (the client shares it in a local game).
 extern MainWorld *g_pServerWorld;				// Client.exe 0x48f91c (A) name
@@ -205,7 +204,7 @@ char*		cf_GetFilename(ClientFileMgr_t *hFileMgr, FileRef_t *pRef);							// 0x45
 FileIdentifier_t* cf_GetFileIdentifier(ClientFileMgr_t *hFileMgr, FileRef_t *pRef, unsigned char typeCode);	// 0x4690 (S)
 DStream*	cf_OpenFile(ClientFileMgr_t *hFileMgr, FileRef_t *pRef);								// 0x48b0 (S)
 void		pd_Update(CClientShell *pShell);														// 0x44040 (S)
-DRESULT		pd_InitialServerUpdate(CClientShell *pShell, float gameTime);							// 0x43d20 (S)
+void		pd_InitialServerUpdate(CClientShell *pShell, float gameTime);							// 0x43d20 (S)
 DRESULT		w_LoadWorld(LoadWorldRequest *pRequest);												// 0x195c0 (S)
 DRESULT		w_ReadLightmapData(MainWorld *pWorld, DStream *pStream);								// 0x1be20 (S)
 void		w_FreeLightmapData(MainWorld *pWorld);													// 0x1c010 (S)
@@ -936,7 +935,7 @@ BOOL CClientShell::BindWorlds()
 	MainWorld *pWorld;
 	RenderContextInit contextInit;
 
-	if(g_RenderInitted)
+	if(g_Render.m_bInitted)
 	{
 		for(pCur=m_Worlds.m_Head.m_pNext; pCur != &m_Worlds.m_Head; pCur=pCur->m_pNext)
 		{
@@ -947,7 +946,7 @@ BOOL CClientShell::BindWorlds()
 					w_ReadLightmapData(pWorld, pWorld->m_pWorldStream);
 
 			contextInit.m_pWorld = pWorld;
-				pWorld->m_hRenderContext = g_RenderCreateContext(&contextInit);
+				pWorld->m_hRenderContext = g_Render.CreateContext(&contextInit);
 				if(!pWorld->m_hRenderContext)
 					return FALSE;
 			}
@@ -970,7 +969,7 @@ void CClientShell::UnbindWorlds()
 		w_FreeLightmapData(pWorld);
 		if(pWorld->m_hRenderContext)
 		{
-			g_RenderDeleteContext(pWorld->m_hRenderContext);
+			g_Render.DeleteContext(pWorld->m_hRenderContext);
 			pWorld->m_hRenderContext = DNULL;
 		}
 	}

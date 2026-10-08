@@ -83,6 +83,14 @@ float g_CV_IPQueryTimeout = 30.0f;
 float g_ServerFPS = 30.0f;
 char *g_ReturnErrString = "DE ERROR: %s returned %s (%s)";
 char g_EmptyString[] = "";
+// Console-command globals (AVP2 engine_vars.cpp defines all four). Images: g_bUpdateServer = 1 between
+// g_CV_LightTableRes and g_CV_FarZ (Client 0x8778c, Server 0x47c54); g_SSFile "Screenshot" padded to 100 bytes
+// (Client 0x877a8, Server 0x47c70). The vectors are constructed (0,0,0) by two dynamic initializers, ModelAdd
+// first (Client 0x23180 -> .bss 0x490238, 0x231b0 -> 0x490228; Server 0xae9e -> 0x4ee10, 0xaebc -> 0x4ee00).
+DVector g_ConsoleModelAdd(0.0f, 0.0f, 0.0f);
+DVector g_ConsoleModelDirAdd(0.0f, 0.0f, 0.0f);
+int g_bUpdateServer = 1;
+char g_SSFile[100] = "Screenshot";
 
 // OURS array identifier; native returns this exact descriptor table.
 DEEngineVar g_EngineVars_OURS[] = {

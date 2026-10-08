@@ -1860,7 +1860,7 @@ CSoundData* CServerMgr::GetSoundData(UsedFile *pFile)
 }
 
 
-DRESULT     SendServerMessage(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket, DDWORD flags);    // S_Net.cpp 0x1e0a8
+void        SendServerMessage(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket, DDWORD flags);    // S_Net.cpp 0x1e0a8 (void: strict definition)
 
 // Prints a message on all the clients' consoles.
 void BPrint(char *pMsg, ...)

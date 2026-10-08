@@ -85,15 +85,10 @@ public:
     float m_Alpha;
 };
 
-struct RenderStruct {
-    uint8 m_Pad[0xdc];
-    void *(*LockSurface)(HLTBUFFER);
-    void (*UnlockSurface)(HLTBUFFER);
-    LTBOOL (*OptimizeSurface)(HLTBUFFER, uint32);
-    void (*UnoptimizeSurface)(HLTBUFFER);
-    LTBOOL (*LockScreen)(int, int, int, int, void **, long *);
-    void (*UnlockScreen)();
-};
+// The LT1 host RenderStruct (Client cis_DrawWarp 0x30770 calls LockScreen +0xc4 / LockSurface +0xb4; the former
+// private view here had the LT2 offsets, LockSurface at +0xdc).
+#include "render_host_lt1.h"
+typedef RenderStruct_t RenderStruct;
 
 extern CisSurface g_ScreenSurface;
 extern RenderStruct *g_pCisRenderStruct;

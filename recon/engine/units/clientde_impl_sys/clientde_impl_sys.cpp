@@ -197,7 +197,7 @@ DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE,HSURFACE,DFloatPt*,int,in
 // OURS resource-only view; +0x124 is independently corroborated by strictly matched
 // dsi_InitClientShellDE and ci_FormatString in canonical clientmgr_lt1.h. No other layout asserted.
 class CClientMgr { public: BYTE m_Opaque[0x124]; CBindModuleType *m_hClientResourceModule; BYTE m_Opaque128[0x1044-0x128]; struct ClientFileMgr_t *m_pFileMgr; };
-int bm_GetInstanceHandle(CBindModuleType*,void**);
+DRESULT bm_GetInstanceHandle(CBindModuleType*,void**);
 
 
 
