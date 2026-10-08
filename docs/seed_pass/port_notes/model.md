@@ -18,8 +18,10 @@ native instruction stream; **guess** = interpretation.
 - `d3d_ProcessModel` and the solid/translucent queue draws;
 - `d3d_TransformModelVert` and `d3d_TransformModelVertWarble`;
 - `d3d_ResetModelWarble`;
+- `r_SetupWarbleTable` and `d3d_ModelInit` (warble tables, module init);
+- `d3d_ModelPreFrame` (light/shadow directions);
 - `quat_ConvertToMatrix`;
-- the shadow finalize.
+- the shadow finalize, the shadow ground probe (0x126d0) and the shadow vertex projection (0x8520).
 
 Everything else below is candidate unless marked otherwise.
 
@@ -94,14 +96,19 @@ Everything else below is candidate unless marked otherwise.
    - The UV is (u, v) from the vertex.
    - ModelWarble variant (strict): the position is scaled by table1[i&31]×ModelWarble + table2[i&31] before the
      transform, and the index advances per vertex.
+   - Warble tables (strict, `r_SetupWarbleTable`; rebuilt when the ModelWarble console value changes and at module
+     init). With s = the raw console value and a = (1 - clamp(s, 0, 1)) × 0.5:
+     table2[i] = s + a + a × sin(2π i / 32), and table1[i] = table2[(i+1) & 31] - table2[i], for i = 0..31.
+     Only the amplitude uses the clamped value; out-of-range s still shifts the base.
    - LOD-collapsed vertices (the per-LOD tail, walked backwards) redirect two remap slots (+0x18/+0x1a) to the
      surviving vertex: a progressive-mesh vertex collapse (guess at semantics; the mechanics are candidate).
 
 ## Lighting (answers "Model normals"; native-read where marked, otherwise candidate)
 - **Normal encoding:** ModelVertex +0x14..+0x16 are int8 x, y, z (unit normal × 127). Normals are not transformed
   per vertex. Instead, the light direction is transformed into each node's space.
-  - The light direction is a fixed vector, normalize(0, -2, -1) (native-read: model PreFrame 0x12840 stores -2 / -1
-    at 0x100523d0 / 0x100523d4 and normalizes through the sqrt helper), negated and transformed by the inverse view matrix.
+  - The light direction is a fixed vector, normalize(0, -2, -1) (strict: model PreFrame 0x12840, VEC_SET + VEC_NORM;
+    the same callback sets the shadow directions normalize(0, -2, 0) and the three table rows normalize(0, -1, -1),
+    normalize(-2, -2, -2), normalize(2, -2, -1)), negated and transformed by the inverse view matrix.
     That makes it camera-relative: the light comes from above and behind the viewer. Shadows use separate
     directions.
   - It is then transformed by each node pose (transpose of the 3x3, i.e. world to node).
