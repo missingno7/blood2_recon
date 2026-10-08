@@ -155,6 +155,10 @@ d3d_texture.obj	?d3d_ShowTextureUploadStats@@YAXXZ	0x20870	160	EXACT_MATCH	recon
 d3d_texture.obj	?d3d_TermTextures@@YAXXZ	0x20400	368	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?d3d_UnbindTexture@@YAXPAUSharedTexture@@@Z	0x20e00	192	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
+d3d_world_dispatch.obj	?d3d_SetLightmapStageStates@@YAXXZ	0x33b60	304	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
+d3d_world_dispatch.obj	?r_UnsetSinglePassLMStates@@YAXXZ	0x33c90	64	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
+d3d_world_gouraud.obj	?r_DrawGouraudPolies@@YAXXZ	0x21f20	112	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
+d3d_world_gouraud.obj	?r_QueueGouraudPoly@@YAXPAUWorldPoly@@@Z	0x213b0	192	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_visibility_storage.obj	?SetSize@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@QAEHK@Z	0x36370	112	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_world_visibility_storage.obj	?_InitArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEXG@Z	0x28170	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_world_visibility_storage.obj	re:^__[0-9a-f]+$	0x36430	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp

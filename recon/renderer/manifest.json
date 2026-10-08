@@ -1821,6 +1821,10 @@
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
     ]
+   },
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
    }
   },
   {
@@ -1992,6 +1996,10 @@
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
     ]
+   },
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
    }
   },
   {

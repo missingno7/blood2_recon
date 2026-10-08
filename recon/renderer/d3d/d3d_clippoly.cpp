@@ -10,12 +10,8 @@
 
 class TLVertex;
 
-int ClipNear(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
-int ClipLeft(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
-int ClipTop(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
-int ClipRight(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
-int ClipBottom(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
-int ClipFar(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
+#define D3D_CLIPPOLYGON_OUT_OF_LINE
+#include "d3d_clipper.h"
 
 // A world polygon (only what is used here; the layout of soft_device.cpp / docs/seed_pass/renderer.md A07).
 struct SPolyVertex					// 0x18 bytes
@@ -48,31 +44,4 @@ void d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVertices, int *pnVert
 		*pnVertices = pPoly->m_nVertices;
 	}
 }
-
-int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
-{
-	TLVertex *pVerts, *pOut;
-	int nVerts;
-	TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
-
-	pOut = g_pClipVerts;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
-
-	if((flags & 1) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 4) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 8) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 0x10) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 0x20) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 2) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
-		return 0;
-
-	*ppVerts = pVerts;
-	*pnVerts = nVerts;
-	return 1;
-}
+// d3d_ClipPolygon: the shared d3d_clipper.h body, emitted here out of line (D3D_CLIPPOLYGON_OUT_OF_LINE above).
