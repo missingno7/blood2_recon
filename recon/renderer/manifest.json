@@ -2419,36 +2419,12 @@
    ],
    "functions": {
     "d3d.ren": {
+     "r_QueueFlatPoly": "0x169e0",
      "r_CalcFillInfo": "0x16a40"
     },
     "d3d.ren@sdk24.2a": {
+     "r_QueueFlatPoly": "0x17f90",
      "r_CalcFillInfo": "0x17ff0"
-    }
-   },
-   "include_dirs": [
-    "recon/renderer/include/renderer_jupiter",
-    "recon/renderer/include",
-    "recon/libs/appheaders",
-    "recon/libs/misc/common"
-   ],
-   "defines": {
-    "d3d.ren@sdk24.2a": [
-     "D3D_SDK242"
-    ]
-   }
-  },
-  {
-   "source": "recon/renderer/d3d/d3d_world_flat_queue.cpp",
-   "modules": [
-    "d3d.ren",
-    "d3d.ren@sdk24.2a"
-   ],
-   "functions": {
-    "d3d.ren": {
-     "r_QueueFlatPoly": "0x169e0"
-    },
-    "d3d.ren@sdk24.2a": {
-     "r_QueueFlatPoly": "0x17f90"
     }
    },
    "include_dirs": [

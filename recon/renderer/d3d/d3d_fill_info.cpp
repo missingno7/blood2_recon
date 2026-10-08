@@ -1,9 +1,14 @@
 // OURS: binary-guided source proposal for d3d.ren 2.1 r_CalcFillInfo (RVA 0x16a40).
 // The identity of the original private helper names is unknown. The target measures
 // projected fan area, accumulates it for the fill-info overlay, then queues the poly.
+// Merged 2026-10-08: r_QueueFlatPoly (formerly d3d_world_flat_queue.cpp, "OURS: binary-guided ordinary flat
+// polygon queue, B2 [169e0,16a3f); native allocation is unchecked") belongs to this unit: r_CalcFillInfo calls
+// its -Qip register entry (0x17d65 -> 0x169e4), and it compiles exact only here.
 #include "r_common.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
+#define ASSERT(exp)
+#include "struct_bank.h"
 
 struct SurfaceFillInfoView
 {
@@ -44,7 +49,26 @@ extern float g_NearZ, g_FarZ;
 extern int g_nClipTests;
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
-extern void r_QueueFlatPoly(WorldPoly *);
+// B2 r_QueueFlatPoly [169e0,16a3f) precedes r_CalcFillInfo in this unit: r_CalcFillInfo calls it
+// through its -Qip register entry (0x17d65 -> 0x169e4).
+struct PolyQ
+{
+ WorldPoly *m_pPoly;
+ uint32 m_VertexOffset,m_VertexCount,m_Rebuild,m_ClipMask;
+ PolyQ *m_pNext;
+};
+extern StructBank g_ObjectQueueBank;
+extern PolyQ *g_FlatQHead;
+extern uint32 g_ClipMask;
+void r_QueueFlatPoly(WorldPoly *poly)
+{
+ PolyQ *entry=(PolyQ *)sb_Allocate(&g_ObjectQueueBank);
+ entry->m_pPoly=poly;
+ entry->m_pNext=g_FlatQHead;
+ entry->m_ClipMask=g_ClipMask;
+ g_FlatQHead=entry;
+}
+
 
 // The target's call at 0x17d16 passes (fan origin, next, next+1) in EAX/EDX/ECX.
 // It returns the signed doubled 2D area; winding is preserved.
