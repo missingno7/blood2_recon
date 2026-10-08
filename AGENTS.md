@@ -1,7 +1,10 @@
 ﻿# Reconstruction working contract
 
 Read `docs/GOALS.md`, `README.md`, then `docs/WORKFLOW.md`. Shipping binaries are read-only
-oracles: never execute, patch, transplant code, or use placement tricks. Only EXACT_MATCH and
+oracles: never patch, transplant code, or use placement tricks. Running the unmodified original game in
+an isolated test environment (compatibility wrapper allowed, e.g. dgVoodoo2) for behavioural comparison
+and trace collection is permitted; its code never enters reconstructed builds and never replaces or weakens
+strict matching (docs/seed_pass/renderer.md, addendum). Only EXACT_MATCH and
 FUNCTION_MATCH_STRICT count. Never weaken verification. No invented asm, volatile, pragmas,
 declspec or dead code. Preserve provenance; label invented names/comments and uncertainty.
 

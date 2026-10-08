@@ -575,3 +575,47 @@ python build/seedpass/renderer/gen_md.py       # writes this page
 ```
 
 Helper scripts (same folder): `rdis.py` (disassemble RVA range), `setup_table.py` (parse RenderDLLSetup), `client_rs_uses.py` / `client_calls.py` / `client_ptr_calls.py` (engine-side uses of the struct), `ren_uses.py` (renderer-side uses), `imm_scan.py` / `find_alloc.py` / `disp_scan.py` / `xref.py` (constant and displacement scans).
+
+---
+
+## Addendum (hand-written, 2026-10-08): plugin ABI summary, external renderer, behavioural testing
+
+Not produced by the generator above; keep when regenerating.
+
+**Verified plugin architecture (Client.exe, strict unless noted).**
+- Discovery: `dsi_GetRenderModes` (0x21b60) `_findfirst("*.ren")` in the working directory; `dsi_GetDLLModes`
+  (0x21bd0) `LoadLibrary`, `GetSupportedModes()` -> RMode list, copy each 420-byte RMode (+DLL name), `FreeModeList()`,
+  `FreeLibrary`. Released `basedefs_de.h` RMode_t layout.
+- Load/init: `r_InitRender` (0x45230, written, not strict) `LoadLibrary(mode.m_RenderDLL)`,
+  `RenderDLLSetup(&g_Render)`, sets m_Width/m_Height, `Init(&RenderStructInit{RMode, HWND})` (0 = success), then
+  `cis_RendererIsHere` (surface restore through CreateSurface/GetSurfaceInfo/LockSurface), world binding
+  (CreateContext must return non-null), `SetSoftSky`, console `carddesc/renderdll/screenwidth/screenheight`.
+- Teardown: `r_TermRender` (0x45650) -- `cis_RendererGoingAway` (surface backup), `Term()`, `FreeLibrary`;
+  `r_InitRenderStruct` (0x44e50) clears 0x108 / soft 0xd8 bytes and installs the 13 engine callbacks.
+- Exports: exactly `RenderDLLSetup`, `GetSupportedModes`, `FreeModeList`, undecorated cdecl, in every B1.0..B2.1
+  and SDK d3d/soft.ren; the renderers import only ddraw/kernel32/user32(/winmm), nothing from Client.exe -- all
+  engine services go through the RenderStruct callbacks. No version field in LT1.0; slot offsets identical across
+  all builds. Header: `recon/engine/DE/Shared/render_host_lt1.h` (full 0x110-byte RenderStruct_t).
+- Monolith documented the drop-in model (Blood2 Readme: copy SOFTDIB.REN next to client.exe).
+
+**External project `Five-Damned-Dollarz/LithTech-1-Renderer` (D, Vulkan; local `assets/external/gh_lt1_renderer`,
+= upstream head a7249fe, 2022-09-19).** Already audited above (the "D source"); no new evidence. It fills all 34
+slots and reportedly runs against the unmodified executable (its noted >5000 px surface limit is our strict
+`cis_InternalCreateSurface` check); rendering is partial (world/models, lightmaps unfinished). Known inaccuracies
+against our binaries: RenderContextInit is one MainWorld* (not 220 bytes); MainWorld+0xc8 is the RenderContext*
+(not "self2"); UnknownFunc_5 is engine-filled and called by the renderer; its LITHTECH_1_5 RenderStruct variant
+(308 bytes) does not describe Blood II. Treat it as corroboration only.
+
+**Future differential test (not implemented; parked): trace.ren.** A small C .ren exporting the three functions,
+filling all 34 slots with logging stubs that forward to a real soft.ren (or d3d.ren) loaded inside it. It records
+the exact renderer-boundary call sequence and arguments (SceneDesc, surfaces, blits, palettes, textures). Run the same
+trace.ren under the original Client.exe and, once it runs, the reconstructed one: trace differences isolate
+engine-side behaviour from any renderer backend. Milestones to report separately: discovery (mode listed),
+load (RenderDLLSetup called), init (Init + surface restore + CreateContext succeed), rendering.
+
+**Behavioural-test environment constraint.** The original Blood II does not run reliably on Windows 11 without a
+DirectDraw/Direct3D compatibility wrapper (e.g. dgVoodoo2). The wrapper is part of the test environment, never of
+the reconstruction; original game files stay unmodified (wrapper DLLs/config beside them, documented per run).
+Attribute rendering behaviour carefully: wrapper effects (presentation, scaling, palette/format conversion,
+timing) are not engine behaviour -- compare at the renderer boundary (trace.ren) rather than on pixels where possible,
+and record the wrapper version/settings with every trace.
