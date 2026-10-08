@@ -533,6 +533,8 @@ SoundBuffer.obj	?Unload@CStreamingSoundBuffer@@UAEKXZ	0x5e490	48	EXACT_MATCH	rec
 SoundData.obj	?GetWaveInfo@CSoundData@@QAEHPAVDStream@@PAXPAK@Z	0x5e840	432	EXACT_MATCH	recon/engine/DE/win/SoundData.cpp
 SoundData.obj	?Init@CSoundData@@QAEHPAUUsedFile@@PAVDStream@@K@Z	0x5e790	160	EXACT_MATCH	recon/engine/DE/win/SoundData.cpp
 SoundData.obj	?Term@CSoundData@@QAEXXZ	0x5e830	16	EXACT_MATCH	recon/engine/DE/win/SoundData.cpp
+SoundInstance.obj	??0C3DSoundInstance@@QAE@XZ	0x5ffe0	80	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
+SoundInstance.obj	??0CAmbientSoundInstance@@QAE@XZ	0x5fa90	48	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	??0CSoundInstance@@QAE@XZ	0x5ec80	80	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	??0CSoundStream@@QAE@XZ	0x5ea60	16	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	??1CSoundInstance@@UAE@XZ	0x5ed10	16	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
@@ -543,6 +545,7 @@ SoundInstance.obj	?Init@CAmbientSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySound
 SoundInstance.obj	?Init@CLocalSoundInstance@@UAEKAAVCSoundBuffer@@AAUPlaySoundInfo_t@@K@Z	0x5f880	80	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	?Pause@CSoundInstance@@UAEKXZ	0x5f030	48	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	?Resume@CSoundInstance@@UAEKXZ	0x5f060	64	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
+SoundInstance.obj	?SetPosition@C3DSoundInstance@@UAEKABV?$_CVector@M@@H@Z	0x60030	80	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	?SetSample@CSoundInstance@@QAEKPAX@Z	0x5f180	256	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	?Silence@CSoundInstance@@UAEKXZ	0x5efd0	96	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	?Stop@CSoundInstance@@UAEKXZ	0x5efb0	32	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp

@@ -1042,10 +1042,10 @@ DRESULT CLocalSoundInstance::UpdateOutput(DDWORD)
 
 CAmbientSoundInstance::CAmbientSoundInstance()
 {
-    m_eType = SOUNDTYPE_AMBIENT;
-    m_vPosition.Init();
+    VEC_INIT(m_vPosition);
     m_fInnerRadius = 0.0f;
     m_fOuterRadius = 0.0f;
+    m_eType = SOUNDTYPE_AMBIENT;
 }
 
 DRESULT CAmbientSoundInstance::Init(CSoundBuffer &soundBuffer,
@@ -1180,34 +1180,22 @@ DRESULT CAmbientSoundInstance::UpdateOutput(DDWORD)
 
 C3DSoundInstance::C3DSoundInstance()
 {
-	m_eType = SOUNDTYPE_3D;
-	m_vPosition.x = 0.0f;
-	m_vPosition.y = 0.0f;
-	m_vPosition.z = 0.0f;
-	m_vLastPosition.x = 0.0f;
-	m_vLastPosition.y = 0.0f;
-	m_vLastPosition.z = 0.0f;
-	m_vVelocity.x = 0.0f;
-	m_vVelocity.y = 0.0f;
-	m_vVelocity.z = 0.0f;
+	VEC_INIT(m_vPosition);
+	VEC_INIT(m_vLastPosition);
+	VEC_INIT(m_vVelocity);
 	m_fInnerRadius = 0.0f;
 	m_fOuterRadius = 0.0f;
+	m_eType = SOUNDTYPE_3D;
 }
 
 DRESULT C3DSoundInstance::SetPosition(const DVector &vPos, BOOL bTeleport)
 {
-	m_vPosition.x = vPos.x;
-	m_vPosition.y = vPos.y;
-	m_vPosition.z = vPos.z;
+	VEC_COPY(m_vPosition, vPos);
 
 	if (bTeleport)
 	{
-		m_vLastPosition.x = vPos.x;
-		m_vLastPosition.y = vPos.y;
-		m_vLastPosition.z = vPos.z;
-		m_vVelocity.x = 0.0f;
-		m_vVelocity.y = 0.0f;
-		m_vVelocity.z = 0.0f;
+		VEC_COPY(m_vLastPosition, vPos);
+		VEC_INIT(m_vVelocity);
 	}
 
 	return LT_OK;
