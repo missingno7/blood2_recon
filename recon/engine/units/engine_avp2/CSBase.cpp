@@ -8,7 +8,7 @@
 // Seed: AVP2-Reconstructed src/shared/csbase.cpp (ILTCSBase, later generation) -- statement shapes
 //   (CHECK_PARAMS / GENERATE_ERROR + default return).
 // Back-evolved to 2.1: LMessage vtable of the released lmessage.h; RETURN_ERROR level 2;
-//   WriteToLoadSaveMessageObject is not implemented here (not in this file in 2.1).
+//   WriteToLoadSaveMessageObject is a copy of WriteToMessageObject (folded; see there).
 // ReadFromMessageString: its RETURN_ERROR prints "CSBase::ReadFromMessageWord" (original copy-paste,
 //   kept), and it calls a NON-virtual string reader of the engine's LMessage implementation directly
 //   (Server.dll 0x12a5b: forwards to the packet). That class and method name are OURS
@@ -131,6 +131,15 @@ DRESULT CSBase::WriteToMessageFormattedHString(HMESSAGEWRITE hMessage, int messa
 }
 
 DRESULT CSBase::WriteToMessageObject(HMESSAGEWRITE hMessage, HOBJECT hObj)
+{
+    CHECK_PARAMS(hMessage, CSBase::WriteToMessageObject);
+	return hMessage->WriteObject(hObj);
+}
+
+// Vtable slot of the ServerDE/ClientDE tables: Server 0x4c26 / Client 0x18220, the WriteToMessageObject body. No
+// "CSBase::WriteToLoadSaveMessageObject" string exists in either image and Shogo Linux has both at 116 bytes: the
+// original is a copy of WriteToMessageObject (its RETURN_ERROR name included), folded by the linker.
+DRESULT CSBase::WriteToLoadSaveMessageObject(HMESSAGEWRITE hMessage, HOBJECT hObj)
 {
     CHECK_PARAMS(hMessage, CSBase::WriteToMessageObject);
 	return hMessage->WriteObject(hObj);

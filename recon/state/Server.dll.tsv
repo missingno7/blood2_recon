@@ -20,6 +20,7 @@ CSBase.obj	?ReadFromMessageString@CSBase@@UAEPADPAVLMessage@@@Z	0x4da3	66	EXACT_
 CSBase.obj	?ReadFromMessageVector@CSBase@@UAEXPAVLMessage@@PAV?$_CVector@M@@@Z	0x4de5	75	EXACT_MATCH	recon/engine/units/engine_avp2/CSBase.cpp
 CSBase.obj	?ReadFromMessageWord@CSBase@@UAEGPAVLMessage@@@Z	0x4d09	78	EXACT_MATCH	recon/engine/units/engine_avp2/CSBase.cpp
 CSBase.obj	?ResetRead@CSBase@@UAEXPAVLMessage@@@Z	0x50c5	64	EXACT_MATCH	recon/engine/units/engine_avp2/CSBase.cpp
+CSBase.obj	?WriteToLoadSaveMessageObject@CSBase@@UAEKPAVLMessage@@PAVDObject@@@Z	0x4c26	71	EXACT_MATCH	recon/engine/units/engine_avp2/CSBase.cpp
 CSBase.obj	?WriteToMessageByte@CSBase@@UAEKPAVLMessage@@E@Z	0x48aa	71	EXACT_MATCH	recon/engine/units/engine_avp2/CSBase.cpp
 CSBase.obj	?WriteToMessageCompPosition@CSBase@@UAEKPAVLMessage@@PAV?$_CVector@M@@@Z	0x4a62	78	EXACT_MATCH	recon/engine/units/engine_avp2/CSBase.cpp
 CSBase.obj	?WriteToMessageCompVector@CSBase@@UAEKPAVLMessage@@PAV?$_CVector@M@@@Z	0x4a14	78	EXACT_MATCH	recon/engine/units/engine_avp2/CSBase.cpp
