@@ -180,7 +180,7 @@ Everything else below is candidate unless marked otherwise.
   TEXTUREMAPBLEND DECAL (1), ALPHABLENDENABLE on, FOGENABLE off; then MODULATEALPHA, blend off and fog back on.
 - **Tint pass** (FLAG_MODELTINT with object alpha 255):
   - Vertex colours are shifted right per channel by the object colour bucket: ≥253 → 0, ≥126 → 1, ≥62 → 2,
-    ≥30 → 3, else 7.
+    ≥30 → 3, else 7 (bucket function strict: `ours_ColorChannelShift`, 0x5210).
   - Then the mesh is redrawn with alpha blending.
 - **Environment map** (FLAG_ENVIRONMENTMAP or EnvMapAll, with EnvMapEnable and RenderStruct+0xdc set):
   1. First, the env texture with UVs from the env-map callback (0x10de0, candidate): u = (n·row0 of the node's
