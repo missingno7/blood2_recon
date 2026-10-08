@@ -31,6 +31,11 @@ typedef SmartPointer<CPacket> CPacketRef;
 void fts_ClearFiles(FTServ_t*);
 void fts_StopTransfer(FTServ_t*);
 void clienthack_NewFile(D_WORD,DDWORD,char*);
+#ifndef DE_CLIENT_COMPILE
+// Server.dll: the local-client file hook is empty (fts_AddFile's call target is the folded empty function 0x25cdb);
+// the client's is ftclient.cpp. Shogo Linux keeps the server's file hook (clienthack_FileDesc) in this unit.
+void clienthack_NewFile(D_WORD fileID,DDWORD fileSize,char *pFilename){}
+#endif
 static FTFile_t* fts_FindFileToSend(FTServ_t*);
 static FTFile_t* fts_FindFileByID(FTServ_t*,D_WORD);
 static void fts_RemoveFile(FTServ_t*,FTFile_t*);

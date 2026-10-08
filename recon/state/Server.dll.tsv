@@ -719,6 +719,7 @@ ftserv.obj	?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z	0xb6dd	162	EXACT_MATC
 ftserv.obj	?ReadType@CPacket@@QAEGG@Z	0xb548	109	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?WriteType@CPacket@@QAEXG@Z	0xb5b5	148	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?WriteType@CPacket@@QAEXK@Z	0xb649	148	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
+ftserv.obj	?clienthack_NewFile@@YAXGKPAD@Z	0x25cdb	1	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_ClearFiles@@YAXPAUFTServ_t@@@Z	0xb216	48	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_FindFileByID@@YAPAUFTFile_t@@PAUFTServ_t@@G@Z	0xb367	39	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	?fts_FindFileToSend@@YAPAUFTFile_t@@PAUFTServ_t@@@Z	0xb42f	31	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp

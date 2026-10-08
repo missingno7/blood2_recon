@@ -236,6 +236,9 @@ SentList_t  *g_pCurSentList;
 
 BOOL        sm_CanClientEnterWorld(CServerMgr *pServerMgr, Client *pClient);
 DRESULT     sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient);
+#ifdef DE_CLIENT_COMPILE
+extern struct MainWorld_t *g_pServerWorld;    // ClientShell.cpp (AVP2 s_client.h declares it for the server code)
+#endif
 void        sm_GetClientOutOfWorld(CServerMgr *pServerMgr, Client *pClient);
 void        sm_UpdateClientFileTransfer(CServerMgr *pServerMgr, Client *pClient);
 DRESULT     sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient);
@@ -977,6 +980,13 @@ DRESULT sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient)
 		// Tell them to get rid of what they have.
 		cPacket->ResetWrite();
 		SendToClient(pServerMgr, pClient, SMSG_UNLOADWORLD, cPacket, FALSE, MESSAGE_GUARANTEED);
+
+#ifdef DE_CLIENT_COMPILE
+		// A local client inherits the server's world (AVP2 s_client.cpp; Client.exe 0x4718b stores it, Server.dll's
+		// copy of this function has no such store).
+		if(pClient->m_ClientFlags & CFLAG_LOCAL)
+			g_pServerWorld = pServerMgr->m_pWorld;
+#endif
 
 		// Send the client the console state...
 		hIterator = hs_GetFirstElement(pServerMgr->m_ConsoleState.m_VarHash);

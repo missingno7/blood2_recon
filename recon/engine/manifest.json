@@ -3493,7 +3493,7 @@
      "?cm_RemoveObjectsInList@@YAXPAVCClientMgr@@PAUDList_t@@H@Z": "0x100e0",
      "?cm_TermSpriteSurfaces@@YAXPAVCClientMgr@@@Z": "0x10130",
      "?ModelInheritDestroy@@YAKPAUNexus_t@@PAVLeech@@HPAX@Z": "0x10160",
-     "?cm_Ping@@YAXPAVCClientMgr@@@Z": "0x20b40",
+     "?cm_Ping@@YAXPAVCClientMgr@@@Z": "0x20b40", "?cm_OnTextureBound@@YAXPAVCClientMgr@@@Z": "0x20b40",
      "?cm_SetMasterPalette@@YAXPAVCClientMgr@@PAD@Z": "0x101c0"
     }
    },
@@ -3703,7 +3703,7 @@
      "?cis_ScaleSurfaceToSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1KK@Z": "0xcea0",
      "?cis_TransformSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDFloatPt_t@@HHMMM@Z": "0xd360",
      "?cis_GetEngineHook@@YAKPADPAPAX@Z": "0xda50",
-     "?cis_Term@@YAXXZ": "0xdab0", "?cis_DeleteSurfaces@@YAXXZ": "0xdae0", "?cis_RendererIsHere@@YAHPAURenderStruct_t@@@Z": "0xdb40", "?cis_RestoreSurfaces@@YAHXZ": "0xdbc0", "?cis_RestoreSurface@@YAHPAVCisSurface@@@Z": "0xdc10", "?cis_RendererGoingAway@@YAHXZ": "0xde00", "?cis_BackupSurfaces@@YAHXZ": "0xde10", "?cis_BackupSurface@@YAHPAVCisSurface@@@Z": "0xde60", "?cis_GetSurfaceMemory@@YAKXZ": "0xdf20",
+     "?cis_Term@@YAXXZ": "0xdab0", "?cis_DeleteColor@@YAXK@Z": "0x4480", "?cis_DeleteSurfaces@@YAXXZ": "0xdae0", "?cis_RendererIsHere@@YAHPAURenderStruct_t@@@Z": "0xdb40", "?cis_RestoreSurfaces@@YAHXZ": "0xdbc0", "?cis_RestoreSurface@@YAHPAVCisSurface@@@Z": "0xdc10", "?cis_RendererGoingAway@@YAHXZ": "0xde00", "?cis_BackupSurfaces@@YAHXZ": "0xde10", "?cis_BackupSurface@@YAHPAVCisSurface@@@Z": "0xde60", "?cis_GetSurfaceMemory@@YAKXZ": "0xdf20",
      "?cis_InternalCreateSurface@@YAPAVCisSurface@@KK@Z": "0xb080",
      "?cis_CreateSurfaceFromPcx@@YAPAUHSURFACE_t@@PAULoadedBitmap_s@@@Z": "0xb1b0",
      "?cis_InternalBitmapToSurface@@YAXPAVCisSurface@@PAULoadedBitmap_s@@PAUDRect_t@@HH@Z": "0xb1f0",
@@ -6330,7 +6330,7 @@
      "?fts_GetNumNeededFiles@@YAKPAUFTServ_t@@@Z": "0xb006",
      "?fts_GetNumTotalFiles@@YAKPAUFTServ_t@@@Z": "0xb015",
      "?fts_GetUserData1@@YAPAXPAUFTServ_t@@@Z": "0xafe7",
-     "?fts_Init@@YAPAUFTServ_t@@PAUFTInitStruct_t@@K@Z": "0xaee4",
+     "?clienthack_NewFile@@YAXGKPAD@Z": "0x25cdb", "?fts_Init@@YAPAUFTServ_t@@PAUFTInitStruct_t@@K@Z": "0xaee4",
      "?fts_MaybeSendDataBlock@@YAXPAUFTServ_t@@@Z": "0xb44e",
      "?fts_ProcessPacket@@YAXPAUFTServ_t@@PAVCPacket@@@Z": "0xb2f2",
      "?fts_RemoveFile@@YAXPAUFTServ_t@@PAUFTFile_t@@@Z": "0xb246",

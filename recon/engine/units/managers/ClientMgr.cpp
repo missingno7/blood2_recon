@@ -255,7 +255,7 @@ ClientFileMgr_t* cf_Init(CClientMgr *pClientMgr);								// 0x4060 (S)
 void		cf_Term(ClientFileMgr_t *hFileMgr);									// 0x4140 (S)
 void		cf_OnConnect(ClientFileMgr_t *hFileMgr, CBaseConn *pConn);			// 0x4200 (S)
 void		cf_OnDisconnect(ClientFileMgr_t *hFileMgr);							// 0x4490 (S)
-char*		cf_GetFilename(ClientFileMgr_t *hFileMgr, FileRef_t *pRef);		// 0x45e0 (S)
+const char*	cf_GetFilename(ClientFileMgr_t *hFileMgr, FileRef_t *pRef);		// 0x45e0 (S; return const-ness as the definition, undetermined for B2)
 FileIdentifier_t* cf_GetFileIdentifier(ClientFileMgr_t *hFileMgr, FileRef_t *pRef, unsigned char typeCode);	// 0x4690 (S)
 DRESULT		dsi_InitClientShellDE(CClientMgr *pClientMgr);						// 0x21fb0 (S)
 void		c_InitConsoleCommands();											// 0x17c00 (S)
@@ -1068,7 +1068,7 @@ void CClientMgr::ShowDrawSurface(int bDrawConsole)
 DRESULT CClientMgr::PlaySound(PlaySoundInfo *pPlaySoundInfo, FileRef *pFileRef, float fOffsetTime)
 {
 	FileIdentifier_t *pIdent;
-	char *pFilename;
+	const char *pFilename;
 
 	if(!pPlaySoundInfo || !SOUNDMGR(this)->IsValid() || !SOUNDMGR(this)->IsEnabled())
 		return DE_ERROR;
@@ -1708,6 +1708,14 @@ LeechDef g_ClientModelLeechDef = {ModelInheritDestroy, &g_BaseLeechDef};		// Cli
 
 // Called while loading (empty; folded with the other empty functions, Client.exe 0x20b40).
 void cm_Ping(CClientMgr *pClientMgr)
+{
+}
+
+
+// Called when a texture is bound (C_Util.cpp, BindSharedTextures). Empty: its call target is the folded empty
+// function 0x20b40. OURS placement: the folded body gives no location and no sibling defines it (AVP2 only
+// declares it); the cm_ prefix puts it with the client manager.
+void cm_OnTextureBound(CClientMgr *pClientMgr)
 {
 }
 

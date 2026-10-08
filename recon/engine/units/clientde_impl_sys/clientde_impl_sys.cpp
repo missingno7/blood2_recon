@@ -632,6 +632,12 @@ HDECOLOR cis_CreateColor(float r, float g, float b, DBOOL bTransparent)
 	return color;
 		}
 
+// Shogo Mac order cis_CreateColor < cis_DeleteColor < cis_SetupColor1; colors are plain values in LT1, so the
+// body is empty (Client.exe call/table target 0x4480, folded with the other empty functions).
+void cis_DeleteColor(HDECOLOR hColor)
+{
+}
+
 HDECOLOR cis_SetupColor1(float r, float g, float b, DBOOL bTransparent)
 {
 	return cis_CreateColor(r, g, b, bTransparent);

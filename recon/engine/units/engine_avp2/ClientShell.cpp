@@ -177,7 +177,10 @@ typedef struct RenderContextInit_t
 } RenderContextInit;
 
 // The local server's world (the client shares it in a local game).
-extern MainWorld *g_pServerWorld;				// Client.exe 0x48f91c (A) name
+// Client.exe .bss 0x48f91c (A) name; set by the local server (s_client.cpp sm_ConnectClientToWorld). OURS placement:
+// no sibling defines it and its address (between ClientMgr.obj's g_pClientMgr and this unit's g_pClientShell) fits
+// ClientMgr.cpp equally well.
+MainWorld *g_pServerWorld;
 extern int g_bUpdateServer;						// Client.exe 0x48778c (A) name (console variable UpdateServer)
 extern int g_CV_MasterPaletteMode;				// Client.exe 0x487780 "MasterPaletteMode" (OURS: name)
 extern ConsoleState g_ClientConsoleState;		// Client.exe 0x48fff8 (J,A) name
@@ -201,7 +204,7 @@ SharedTexture* cm_AddSharedTexture(CClientMgr *pClientMgr, FileRef *pRef);						
 void		r_DeletePalettes(CClientMgr *pClientMgr);												// 0x45840 (S)
 DRESULT		LoadSprite(CClientMgr *pClientMgr, FileRef *pRef, Sprite **ppSprite);					// 0x58970 (S)
 void		spr_InitTracker(SpriteTracker *pTracker, Sprite *pSprite);								// 0x63c60 (S)
-char*		cf_GetFilename(ClientFileMgr_t *hFileMgr, FileRef_t *pRef);							// 0x45e0 (S)
+const char*	cf_GetFilename(ClientFileMgr_t *hFileMgr, FileRef_t *pRef);							// 0x45e0 (S; return const-ness as the definition, undetermined for B2)
 FileIdentifier_t* cf_GetFileIdentifier(ClientFileMgr_t *hFileMgr, FileRef_t *pRef, unsigned char typeCode);	// 0x4690 (S)
 DStream*	cf_OpenFile(ClientFileMgr_t *hFileMgr, FileRef_t *pRef);								// 0x48b0 (S)
 void		pd_Update(CClientShell *pShell);														// 0x44040 (S)
@@ -734,7 +737,7 @@ DRESULT CClientShell::DoLoadWorld(CPacket *pPacket, BOOL bLocal)
 	// Get the world file ID.
 	ref.m_FileType = FILE_SERVERFILE;
 	ref.m_FileID = pPacket->ReadType((D_WORD)0);
-	pWorldName = cf_GetFilename(m_pClientMgr->m_hFileMgr, &ref);
+	pWorldName = (char*)cf_GetFilename(m_pClientMgr->m_hFileMgr, &ref);
 	pIdent = cf_GetFileIdentifier(m_pClientMgr->m_hFileMgr, &ref, TYPECODE_WORLD);
 
 	// If it's the same world, don't reload all the textures.

@@ -111,6 +111,7 @@ ClientMgr.obj	?cm_HandleMaxFPS@@YAXK@Z	0xed30	240	EXACT_MATCH	recon/engine/units
 ClientMgr.obj	?cm_MemoryCleanup@@YAXPAX@Z	0x4480	16	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp
 ClientMgr.obj	?cm_OnEnterServer@@YAXPAVCClientMgr@@@Z	0xf990	96	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp
 ClientMgr.obj	?cm_OnExitServer@@YAXPAVCClientMgr@@PAVCClientShell@@@Z	0xf9f0	80	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp
+ClientMgr.obj	?cm_OnTextureBound@@YAXPAVCClientMgr@@@Z	0x20b40	16	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp
 ClientMgr.obj	?cm_Ping@@YAXPAVCClientMgr@@@Z	0x20b40	16	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp
 ClientMgr.obj	?cm_RebindTextures@@YAXPAVCClientMgr@@@Z	0xfe90	32	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp
 ClientMgr.obj	?cm_RemoveObjectFromClientWorld@@YAKPAVCClientMgr@@PAVDObject@@@Z	0x10050	144	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp
@@ -882,6 +883,7 @@ clientde_impl_sys.obj	?cis_CreateColor@@YAKMMMD@Z	0xb9b0	80	EXACT_MATCH	recon/en
 clientde_impl_sys.obj	?cis_CreateSurface@@YAPAUHSURFACE_t@@KK@Z	0xbf10	32	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_CreateSurfaceFromBitmap@@YAPAUHSURFACE_t@@PAD@Z	0xbe80	48	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_CreateSurfaceFromPcx@@YAPAUHSURFACE_t@@PAULoadedBitmap_s@@@Z	0xb1b0	64	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	?cis_DeleteColor@@YAXK@Z	0x4480	16	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_DeleteSurface@@YAKPAUHSURFACE_t@@@Z	0xb410	240	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_DeleteSurfaceBackupBuffer@@YAXPAVCisSurface@@@Z	0xb530	32	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_DeleteSurfaceBuffer@@YAXPAVCisSurface@@@Z	0xb500	48	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
