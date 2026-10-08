@@ -826,6 +826,8 @@ lasm.obj	?internal_Less@@YAXPAULAsmMgr_t@@@Z	0x11cf5	94	EXACT_MATCH	recon/engine
 lasm.obj	?internal_LessOrEqual@@YAXPAULAsmMgr_t@@@Z	0x11d53	94	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_NotZero@@YAXPAULAsmMgr_t@@@Z	0x11b7d	94	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_Return@@YAXPAULAsmMgr_t@@@Z	0x11f0b	66	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
+lasm.obj	?lasm_AddFunctionVar@@YAKPAULAsmMgr_t@@PAULFunction_t@@PAD@Z	0x12659	105	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
+lasm.obj	?lasm_AddOp@@YAKPAULAsmMgr_t@@EPAXK@Z	0x126fb	109	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_AddUserFunction2@@YAKPAULAsmMgr_t@@PADP6AX0@ZK@Z	0x121b7	112	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_AddUserFunction@@YAKPAULAsmMgr_t@@PADP6AX0@Z@Z	0x12277	23	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_AllocateFunction@@YAPAULFunction_t@@XZ	0x12255	34	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp

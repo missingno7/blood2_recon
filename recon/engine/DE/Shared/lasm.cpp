@@ -31,7 +31,7 @@ struct LAsmMgr_t {
     unsigned long state;                            // +0x28
     char *code_buffer;                              // +0x2c
     unsigned long max_stack_slots;                  // +0x30
-    char current_function[0x70];                    // +0x34
+    LFunction_t current_function;                   // +0x34 (0x70 bytes)
     char function_name[100];                        // +0xa4
 };
 extern unsigned long lasm_AddUserFunction2(LAsmMgr_t *, char *, LAsmUserFunction, unsigned long);
@@ -378,6 +378,8 @@ void lasm_OURSCallBytecodeFunction()
 extern "C" int isalnum(int);
 extern "C" int strcmp(const char *, const char *);
 extern "C" void *memmove(void *, const void *, unsigned int);
+extern "C" void *memcpy(void *, const void *, unsigned int);
+extern "C" char *strcpy(char *, const char *);
 typedef unsigned long TypeOfToken;
 
 static inline int lasm_OURSTokenCharacter(char c)
@@ -495,10 +497,6 @@ unsigned long lasm_AddFunctionVar(LAsmMgr_t *, LFunction_t *, char *);
 unsigned long lasm_FindFunctionVar(LFunction_t *, char *, unsigned short *);
 unsigned long lasm_AddOp(LAsmMgr_t *, unsigned char, void *, unsigned long);
 
-static LFunction_t *lasm_CurrentFunction(LAsmMgr_t *mgr)
-{
-    return (LFunction_t *)mgr->current_function;
-}
 
 // OURS descriptive name inferred from opcode 1 in both B2.1 dispatch tables.
 static void internal_PushString()
@@ -758,7 +756,6 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
     char token[100];
     char *cursor = text;
     TypeOfToken type;
-    LFunction_t *current = lasm_CurrentFunction(mgr);
     while (lasm_ParseToken(mgr, &cursor, token, &type) == 0)
     {
         if (type == 0)
@@ -792,10 +789,10 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
         else if (type == 5)
         {
             unsigned short index = 0;
-            if (lasm_FindFunctionVar(current, token, &index))
+            if (lasm_FindFunctionVar(&mgr->current_function, token, &index))
             {
-                index = (unsigned short)current->variable_count;
-                lasm_AddFunctionVar(mgr, current, token);
+                index = (unsigned short)mgr->current_function.variable_count;
+                lasm_AddFunctionVar(mgr, &mgr->current_function, token);
             }
             lasm_AddOp(mgr, 3, &index, 2);
         }
@@ -803,13 +800,13 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
         {
             if (mgr->state == 1)
                 return lasm_Error(mgr, "Error: Already defining a function") + 1;
-            lasm_ClearFunction(mgr, current);
+            lasm_ClearFunction(mgr, &mgr->current_function);
             for (unsigned long i = 0; i < 99 && token[i]; ++i)
                 mgr->function_name[i] = token[i];
             mgr->function_name[99] = 0;
             while (lasm_ParseToken(mgr, &cursor, token, &type) == 0)
-                lasm_AddFunctionVar(mgr, current, token);
-            current->parameter_count = current->variable_count;
+                lasm_AddFunctionVar(mgr, &mgr->current_function, token);
+            mgr->current_function.parameter_count = mgr->current_function.variable_count;
             mgr->state = 1;
         }
         else if (type == 7)
@@ -822,8 +819,8 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
                 lasm_ClearFunction(mgr, function);
             else
                 function = lasm_AllocateFunction();
-            memmove(function, current, 0x70);
-            memset(current, 0, 0x70);
+            memmove(function, &mgr->current_function, 0x70);
+            memset(&mgr->current_function, 0, 0x70);
             unsigned long name_size = strlen(mgr->function_name) + 1;
             function->element = hs_AddElement(mgr->m_pFunctionTable, mgr->function_name, name_size);
             hs_SetElementUserData(function->element, function);
@@ -836,18 +833,18 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
             unsigned short label = (unsigned short)atof(token);
             if (label >= 20)
                 return lasm_Error(mgr, "Error: Can't have more than %d labels", 20) + 1;
-            long *labels = (long *)((char *)current + 0x0c);
+            long *labels = (long *)((char *)&mgr->current_function + 0x0c);
             if (labels[label] != -1)
                 return lasm_Error(mgr, "Error: Label redefinition (%d)", label) + 1;
-            labels[label] = (long)current->compiled_size;
+            labels[label] = (long)mgr->current_function.compiled_size;
         }
     }
 
     if (mgr->state != 1)
     {
         lasm_StartVMachine(mgr);
-        lasm_RunFunction(current);
-        lasm_ClearFunction(mgr, current);
+        lasm_RunFunction(&mgr->current_function);
+        lasm_ClearFunction(mgr, &mgr->current_function);
     }
     return 0;
 }
@@ -855,16 +852,13 @@ unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
 // OURS recovered allocator/copy behavior. The existing LFunction_t view separates parameter and total counts.
 unsigned long lasm_AddFunctionVar(LAsmMgr_t *, LFunction_t *function, char *name)
 {
-    unsigned long old_count = function->variable_count;
-    char **variables = (char **)dalloc((old_count + 1) * 4);
-    for (unsigned long i = 0; i < old_count; ++i)
-        variables[i] = function->variables[i];
-    unsigned long length = strlen(name) + 1;
-    variables[old_count] = (char *)dalloc(length);
-    memmove(variables[old_count], name, length);
+    char **variables = (char **)dalloc((function->variable_count + 1) * sizeof(char *));
+    memcpy(variables, function->variables, function->variable_count * sizeof(char *));
+    variables[function->variable_count] = (char *)dalloc(strlen(name) + 1);
+    strcpy(variables[function->variable_count], name);
     dfree(function->variables);
+    function->variable_count++;
     function->variables = variables;
-    function->variable_count = old_count + 1;
     return 0;
 }
 
@@ -883,18 +877,14 @@ unsigned long lasm_FindFunctionVar(LFunction_t *function, char *name, unsigned s
 // OURS recovered append/copy/free body for the current inline function's bytecode.
 unsigned long lasm_AddOp(LAsmMgr_t *mgr, unsigned char opcode, void *operand, unsigned long operand_size)
 {
-    LFunction_t *function = lasm_CurrentFunction(mgr);
-    unsigned long old_size = function->compiled_size;
-    unsigned long new_size = old_size + operand_size + 1;
-    char *compiled = (char *)dalloc(new_size);
-    if (old_size)
-        memmove(compiled, function->compiled, old_size);
-    compiled[old_size] = (char)opcode;
-    if (operand_size)
-        memmove(compiled + old_size + 1, operand, operand_size);
+    LFunction_t *function = &mgr->current_function;
+    char *compiled = (char *)dalloc(function->compiled_size + operand_size + 1);
+    memcpy(compiled, function->compiled, function->compiled_size);
+    memcpy(&compiled[function->compiled_size], &opcode, 1);
+    memcpy(&compiled[function->compiled_size + 1], operand, operand_size);
     dfree(function->compiled);
+    function->compiled_size += operand_size + 1;
     function->compiled = compiled;
-    function->compiled_size = new_size;
     return 0;
 }
 
