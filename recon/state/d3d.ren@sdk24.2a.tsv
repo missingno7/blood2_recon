@@ -90,6 +90,7 @@ d3d_init.obj	?d3d_SetDefaultRenderStates@@YAXXZ	0x1b4e0	672	EXACT_MATCH	recon/re
 d3d_init.obj	?d3d_SetSoftSky@@YAXPAPAUSharedTexture@@@Z	0x36360	16	EXACT_MATCH	recon/renderer/d3d/d3d_init.cpp
 d3d_init.obj	?d3d_Start3D@@YAHXZ	0x1bbb0	64	EXACT_MATCH	recon/renderer/d3d/d3d_init.cpp
 d3d_init.obj	?d3d_TermDevice@@YAXXZ	0x1ba60	32	EXACT_MATCH	recon/renderer/d3d/d3d_init.cpp
+d3d_lightmap_pages.obj	?d3d_AssignLeafLightmaps@@YAXPAULeaf@@K@Z	0x30e30	80	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_lightmap_pages.obj	?d3d_LightmapPortalVisible@@YAHPAX@Z	0x364f0	16	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_frame_lighting.obj	re:^___sti__d3d_model_frame_lighting_cpp_.*$	0x140b0	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_frame_lighting.cpp

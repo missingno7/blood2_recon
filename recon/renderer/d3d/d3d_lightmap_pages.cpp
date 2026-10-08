@@ -189,8 +189,8 @@ struct LTObject;
 extern void r_CollectVisibleObjects(TagDLink *, LTObject ***, uint32 *); // target 0x100407e0.
 static int d3d_LightmapPortalVisible(void *) { return 1; } // OURS: the target uses the unconditional-true callback.
 
-static RenderContext *g_pPageInRenderContext; // target callback context at 0x10054ef4.
-static TagDrawContext *g_pPageInDrawContext; // target stack-context pointer at 0x10054ef0.
+RenderContext *g_pPageInRenderContext; // target callback context at 0x10054ef4.
+TagDrawContext *g_pPageInDrawContext; // target stack-context pointer at 0x10054ef0.
 static const uint32 g_LightmapBucketSizes[4] = {2, 4, 8, 16}; // values compared at 0x1004ea90; local view only.
 
 typedef char LightmapPageSizeCheck[sizeof(LightmapPage) == 0x1c ? 1 : -1];
@@ -366,8 +366,10 @@ static void d3d_SetPolyLightmapCoordinates(WorldPoly *pPoly, uint32 x, uint32 y)
 
 // Applies the lightmap page to one world polygon. The source stream starts with byte width/height,
 // followed by width*height 16-bit texels; the assigned rectangle and page pointer are written last.
-int d3d_AssignWorldPolyLightmap(RenderContext *pContext, WorldPoly *pPoly)
+// The middle parameter is passed by every caller (the page-in draw context) but not read (native 0x37069 overwrites edx).
+int d3d_AssignWorldPolyLightmap(RenderContext *pContext, TagDrawContext *pDraw, WorldPoly *pPoly)
 {
+    (void)pDraw;
     Surface *pSurface = pPoly->m_pSurface;
     if (!(pSurface->m_Flags & LM_SURFACE_HAS_LIGHTMAP))
         return 1;
@@ -500,7 +502,7 @@ void d3d_AssignLeafLightmaps(Leaf *pLeaf, uint32 unused)
 {
     (void)unused;
     for (uint32 i = 0; i < pLeaf->m_nPolies; ++i)
-        if (!d3d_AssignWorldPolyLightmap(g_pPageInRenderContext, pLeaf->m_ppPolies[i]))
+        if (!d3d_AssignWorldPolyLightmap(g_pPageInRenderContext, g_pPageInDrawContext, pLeaf->m_ppPolies[i]))
             return;
 }
 
@@ -508,6 +510,7 @@ void d3d_AssignLeafLightmaps(Leaf *pLeaf, uint32 unused)
 // leaf lists exist, then directly processes each world-model BSP's polygon array.
 int d3d_PageInLightmaps(RenderContext *pContext)
 {
+    TagDrawContext draw;
     PageInMainWorldView *pWorld = (PageInMainWorldView *)pContext->m_pMainWorld;
     WorldBsp *pBsp = pWorld->m_pWorldBsp;
     uint32 startTime;
@@ -524,7 +527,6 @@ int d3d_PageInLightmaps(RenderContext *pContext)
     {
         for (uint32 i = 0; i < pBsp->m_nLeafs; ++i)
         {
-            TagDrawContext draw;
             Leaf *pLeaf = (Leaf *)((uint8 *)pBsp->m_pLeafs + i * 0x30);
             draw.m_pStartLeaf = pLeaf;
             draw.m_pWorldBsp = pBsp;
@@ -540,7 +542,7 @@ int d3d_PageInLightmaps(RenderContext *pContext)
     else
     {
         for (uint32 i = 0; i < pBsp->m_nPolies; ++i)
-            if (!d3d_AssignWorldPolyLightmap(pContext, pBsp->m_ppPolies[i]))
+            if (!d3d_AssignWorldPolyLightmap(pContext, &draw, pBsp->m_ppPolies[i]))
                 goto failed;
     }
 
@@ -551,7 +553,7 @@ int d3d_PageInLightmaps(RenderContext *pContext)
             WorldBsp *pModelBsp = pLink->m_pData->m_pOriginalBsp;
             d3d_ClearBspPagingTags(pModelBsp);
             for (uint32 i = 0; i < pModelBsp->m_nPolies; ++i)
-                if (!d3d_AssignWorldPolyLightmap(pContext, pModelBsp->m_ppPolies[i]))
+                if (!d3d_AssignWorldPolyLightmap(pContext, &draw, pModelBsp->m_ppPolies[i]))
                     goto failed;
         }
     }
