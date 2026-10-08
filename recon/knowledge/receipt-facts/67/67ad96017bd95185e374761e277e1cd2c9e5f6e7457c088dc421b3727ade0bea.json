@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["Client.exe Huffman.obj!?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z: EXACT_MATCH -> UNPROVEN","Client.exe Huffman.obj!?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z: ['EXACT_MATCH', '0x27ab0', 320] -> ['UNPROVEN', None, 320]"]}

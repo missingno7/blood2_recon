@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":["engine_vars.obj!?GetEngineVars@@YAPAUDEEngineVar@@XZ","engine_vars.obj!?GetNumEngineVars@@YAHXZ"],"losses":[]},"Server.dll":{"gains":["engine_vars.obj!?GetEngineVars@@YAPAUDEEngineVar@@XZ","engine_vars.obj!?GetNumEngineVars@@YAHXZ"],"losses":[]}}}

@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "engine-converge-1-send-context",
+ "sources": [
+  "recon/engine/units/managers/C_Util.cpp",
+  "recon/engine/units/managers/cutil_clientmgr_lt1.h"
+ ],
+ "members": [],
+ "class": "Client unguaranteed command/sound update and measured timer ABI",
+ "new_evidence": "Native 541B body, sound packet840, float timerfe8, signed count cap, shared ConnTroubleCount2/SendBandwidth globals, native send-rate <= branch and absence of reset. AVP2 cnet.cpp provides ancestry.",
+ "next_discriminator": "Complete ordinary-source first region; protected CUtil/math/packet identities retained."
+}

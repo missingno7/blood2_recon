@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"heuristic guidance","compiler_mode":"/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE","image":"Client.exe","members":["console.obj!?con_DrawTextLines@@YAXPAUCConsole@@H@Z"],"object":"console.obj","residual":{"__warm_fact__":"0edb16aefce6e687bf3abf83d8057eaddbafddb5a756625900212959ab48fdf1"}}}

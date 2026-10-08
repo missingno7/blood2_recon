@@ -122,7 +122,7 @@ void con_CycleCommandsForward()
     strncpy(g_Console.commandBox.text, g_Console.history[index].text, 256);
 }
 
-static int g_CV_TraceConsole;
+extern int g_CV_TraceConsole;
 extern "C" void __stdcall OutputDebugStringA(const char *text);
 void con_PrintString(uint32 color, int filterLevel, char *text)
 {

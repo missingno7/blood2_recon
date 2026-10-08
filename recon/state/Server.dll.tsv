@@ -646,6 +646,7 @@ de_memory.obj	?dm_Init@@YAXXZ	0x7e0c	65	EXACT_MATCH	recon/engine/units/engine_av
 de_memory.obj	?dm_NewHandler@@YAHI@Z	0x7e4d	8	EXACT_MATCH	recon/engine/units/engine_avp2/de_memory.cpp
 de_memory.obj	?dm_Term@@YAXXZ	0x7e55	62	EXACT_MATCH	recon/engine/units/engine_avp2/de_memory.cpp
 de_objects.obj	??0Node_t@@QAE@K@Z	0x7f42	58	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
+de_objects.obj	?DebugOut@@YAXPADZZ	0x890b	50	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?MatTranspose3x3@@YAXPAUDMatrix@@@Z	0x8647	41	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?Mat_Identity@@YAXPAUDMatrix@@@Z	0xe353	84	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_Init@@YAXXZ	0x7f8e	33	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
@@ -702,6 +703,8 @@ dsys_interface.obj	?dsi_PrintToConsole@@YAXPADZZ	0xadd4	74	EXACT_MATCH	recon/eng
 dsys_interface.obj	?dsi_SetupMessage@@YAKPADHK0@Z	0xa8a7	218	EXACT_MATCH	recon/engine/DE/win/dsys_interface.cpp
 dsys_interface.obj	?dsi_Term@@YAXXZ	0xa9e4	58	EXACT_MATCH	recon/engine/DE/win/dsys_interface.cpp
 dsys_interface.obj	?dsi_UnloadResourceModule@@YAXXZ	0xaa1e	24	EXACT_MATCH	recon/engine/DE/win/dsys_interface.cpp
+engine_vars.obj	?GetEngineVars@@YAPAUDEEngineVar@@XZ	0xaeda	6	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
+engine_vars.obj	?GetNumEngineVars@@YAHXZ	0xaee0	4	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
 ftserv.obj	??0FTServ_t@@QAE@XZ	0xaf7e	28	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z	0xb523	37	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp
 ftserv.obj	??_GFTServ_t@@QAEPAXI@Z	0xafbc	43	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp

@@ -575,3 +575,20 @@ DECommandStruct g_LTCommandStructs[30] = {
     {"ShowInputDevices",con_ShowInputDevices,0},
 };
 LTSaveFn g_SaveFns[2] = {input_SaveBindings,SaveModelAdd};
+
+// OUR candidate body for the existing Scale callback registration.
+// AVP2-Reconstructed source: src/client/consolecommands.cpp, con_Scale at LITHTECH 0x4229d0.
+// Blood II Client.exe command-table/atlas entry: RVA 0x17490, 104 bytes.
+// Uses the current TU's consumed INPUTEX::ScaleTrigger view; no API or layout change is proposed.
+void con_Scale(int argc, char *argv[])
+{
+    if(argc >= 3)
+    {
+        if(!INPUTEX->ScaleTrigger(INPUTMGR, argv[0], argv[1], (float)atof(argv[2]),
+                                 0.0f, 0.0f, 0.0f))
+        {
+            con_Printf(CONRGB(255,255,255), 1, "Error finding device: %s, trigger: %s",
+                       argv[0], argv[1]);
+        }
+    }
+}

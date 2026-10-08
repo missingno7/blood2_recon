@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "engine-converge-1-source-tail",
+ "sources": [
+  "recon/engine/units/engine_avp2/de_objects.cpp",
+  "recon/engine/units/engine_avp2/consolecommands.cpp"
+ ],
+ "members": [],
+ "class": "Confirmed remaining world/logging and console source closure",
+ "new_evidence": "Independent two-oracle DebugOut bodies and API table callbacks, nativeScale17490/104 same AVP2 behavior, old math headers retained for PolyGrid. Falsified global-one header family is not repeated.",
+ "next_discriminator": "Complete Source candidate region; old byte losses reject, binding-only failures require whole gate."
+}

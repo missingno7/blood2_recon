@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"heuristic guidance","compiler_mode":"/nologo /MT /W3 /O2 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS /D DE_CLIENT_COMPILE","image":"Client.exe","members":["C_Util.obj!?cm_UpdateParticleSystems@@YAXPAVCClientMgr@@@Z"],"object":"C_Util.obj","residual":{"__warm_fact__":"816910e781a44599c5dc8fcda1417892ade676e8a2078382cd73c709718b3ce9"}}}

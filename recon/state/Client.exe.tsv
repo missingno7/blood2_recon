@@ -989,6 +989,7 @@ consolecommands.obj	?con_ResizeScreen@@YAXHQAPAD@Z	0x17750	192	EXACT_MATCH	recon
 consolecommands.obj	?con_RestartConsole@@YAXHQAPAD@Z	0x176c0	16	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_RestartRender@@YAXHQAPAD@Z	0x176d0	128	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_SSFile@@YAXHQAPAD@Z	0x17640	64	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
+consolecommands.obj	?con_Scale@@YAXHPAPAD@Z	0x17490	112	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_ServerCommand@@YAXHQAPAD@Z	0x17810	176	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_Set@@YAXHQAPAD@Z	0x17ba0	80	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_ShowDeviceObjects@@YAXHQAPAD@Z	0x17590	64	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
@@ -1079,6 +1080,7 @@ de_memory.obj	?dm_HeapCompact@@YAXXZ	0x1c520	32	EXACT_MATCH	recon/engine/units/e
 de_memory.obj	?dm_Init@@YAXXZ	0x1c540	80	EXACT_MATCH	recon/engine/units/engine_avp2/de_memory.cpp
 de_memory.obj	?dm_NewHandler@@YAHI@Z	0x1c590	16	EXACT_MATCH	recon/engine/units/engine_avp2/de_memory.cpp
 de_memory.obj	?dm_Term@@YAXXZ	0x1c5a0	80	EXACT_MATCH	recon/engine/units/engine_avp2/de_memory.cpp
+de_objects.obj	?DebugOut@@YAXPADZZ	0x1dba0	64	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0x1d2d0	720	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_Init@@YAXXZ	0x1c7f0	48	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_RemoveNodeObjFromBsp@@YAXPAVDObject@@@Z	0x1cdd0	64	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
@@ -1172,6 +1174,8 @@ effects.obj	?Warble_Term@@YAXPAX@Z	0x23110	16	EXACT_MATCH	recon/engine/units/eng
 effects.obj	?se_AddSurfaceEffects@@YAXPAVCClientMgr@@@Z	0x23120	48	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?se_FreeData@@YAXPAX@Z	0x22d20	32	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?se_RemoveSurfaceEffects@@YAXPAVCClientMgr@@@Z	0x23150	48	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
+engine_vars.obj	?GetEngineVars@@YAPAUDEEngineVar@@XZ	0x231e0	16	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
+engine_vars.obj	?GetNumEngineVars@@YAHXZ	0x231f0	16	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
 errorlog.obj	?InitErrorLog@@YAXXZ	0x23240	80	EXACT_MATCH	recon/engine/units/engine_avp2/errorlog.cpp
 errorlog.obj	?PrintToErrorLog@@YAXPAD@Z	0x23200	64	EXACT_MATCH	recon/engine/units/engine_avp2/errorlog.cpp
 errorlog.obj	?TermErrorLog@@YAXXZ	0x23290	48	EXACT_MATCH	recon/engine/units/engine_avp2/errorlog.cpp

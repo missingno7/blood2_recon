@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "engine-converge-1-matrix-owner",
+ "sources": [
+  "recon/engine/units/engine_avp2/de_objects.cpp",
+  "recon/engine/DE/Shared/geomroutines_includes.cpp"
+ ],
+ "members": [],
+ "class": "Shared homogeneous helper provider/data ownership",
+ "new_evidence": "All8gateconflicts separateServerde_objects$T35886 andgeometry$T30563 at42334whilecodebytesmatch. Nativepolycall8884 andquat8532 contiguousmathshareddata: declaredServerconsumer, realprovideronepool; Clientinliningretained.",
+ "next_discriminator": "Single lowest-layer helper/API ownership pass, no aliases/verifier/oldobjectidentitymigration."
+}

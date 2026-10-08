@@ -366,3 +366,28 @@ void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
 	MatMul(&intermediate, &backTranslation, &rotation);
 	MatMul(&pInstance->m_BackTransform, &intermediate, &forwardTranslation);
 }
+
+// Shared native logging boundary; owner follows AVP2 de_objects ancestry; exact LT1 TU uncertain.
+// OUR candidate for Blood II's DebugOut boundary, back-evolved from
+// AVP2-Reconstructed src/world/de_objects.cpp and checked against Client.exe
+// 0x1dba0 (57 bytes) and Server.dll 0x890b (50 bytes).
+//
+// The AVP2 seed uses _vsnprintf(msg, 9999, ...). Both Blood II images instead
+// pass exactly (destination, format, va_list) to a three-argument formatter,
+// consistent with vsprintf. Source ownership in Blood II remains uncertain;
+// see evidence.md before placing this definition in a canonical TU.
+#include <stdio.h>
+#include <stdarg.h>
+#include <windows.h>
+
+void DebugOut(char *pMsg, ...)
+{
+    char msg[10000];
+    va_list marker;
+
+    va_start(marker, pMsg);
+    vsprintf(msg, pMsg, marker);
+    va_end(marker);
+
+    OutputDebugString(msg);
+}

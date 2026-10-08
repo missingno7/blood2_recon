@@ -246,7 +246,7 @@ public:
     DDWORD          m_iCurInputSlot;            // +0xfa0 [STRICT ForwardCommandChanges] (A)
     BYTE            m_Unk_FA4[0xfe4 - 0xfa4];
     DDWORD          m_nLastCommands;            // +0xfe4 [ClientMgr.cpp cm_OnEnterServer = 0] (A)
-    DDWORD          m_TimeSinceUpdate;          // +0xfe8 [ClientMgr.cpp cm_Init = 0] (A)
+    float           m_TimeSinceUpdate;          // +0xfe8 [ClientMgr.cpp cm_Init = 0] (A)
     DBYTE           m_LastUpdateRate;           // +0xfec [ClientMgr.cpp Init = 10] (A)
     BYTE            m_Unk_FED[3];
     float           m_AxisOffsets[3];           // +0xff0 [clientde_impl ci_GetAxisOffsets] (A)

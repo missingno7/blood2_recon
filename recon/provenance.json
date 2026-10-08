@@ -675,6 +675,12 @@
       "Client.exe"
      ]
     }
+   ],
+   "reconstruction_notes": [
+    {
+     "worker": "engine-converge-1",
+     "evidence": "Eight nativeRVA/extents anchored by fixed-context caller disassembly/atlas/Shogo; sourcealreadycomplete. See engine-converge-1-move-anchors. Header/spill/x87residuesmeasured, layoutnotguessed."
+    }
    ]
   },
   "recon/engine/units/engine_avp2/SoundMgr.cpp": {
@@ -2267,6 +2273,10 @@
     {
      "worker": "region-lead-7",
      "evidence": "Complete ordinary source25body3053nativeB published by gate20261008T042047025695Z-worker-c0502423d933.json; shared native table/time data closure preserves every parent strict. Lead6 private/rejected note is historical."
+    },
+    {
+     "worker": "engine-converge-1",
+     "evidence": "Native engine console table corroborates trueCount3 sendercell, mutablefloatAckTimeout1.5 and TraceConsole tableglobalownership. Source semantic identity corrected; threecleanall8gate protects every old claim."
     }
    ]
   },
@@ -2333,6 +2343,10 @@
     {
      "worker": "region-lead-7",
      "evidence": "Real GetSessionList/FreeSessionList/GetDriver API only. Native NetSession next1098 and virtual deletion match released basedefs_de.h, CBaseDriver name4/array walk. Three Client bodies154B, ancestry existing NetMgr seed. No synthetic layout or unrelated broad header activation."
+    },
+    {
+     "worker": "engine-converge-1",
+     "evidence": "Native engine console table corroborates trueCount3 sendercell, mutablefloatAckTimeout1.5 and TraceConsole tableglobalownership. Source semantic identity corrected; threecleanall8gate protects every old claim."
     }
    ]
   },
@@ -2534,6 +2548,10 @@
      "origin": "Native ordinary LT1 C_Util recovery guided by AVP2 cutil/cobject ancestry; shared ABI method declaration and callers corrected by native register/epilogue evidence",
      "evidence": "25missing bodies3053nativeB; full2.1 transcripts and layouts. Existing speculativeDRESULT/DBOOL8 signatures conflict with undefined native result and fullEAX argumenttest; usevoid/BOOL32 throughout actualcallers. FrameRate genuine methoddecl needed for methoddefinition. Nativeobjecttype dispatch, current-shell MainWorld/BSP, singlemodelskin, env/masterpalette+sixsky andrendererpan tags; no laterworldtree/textureusers/multitracker/skincount behavior.",
      "publication_status": "Rejected private C_Util patch; no C_Util bodies or proposed caller signature changes published. Existing canonical caller signatures retained. Native ownership/ABI findings are evidence for future review, not accepted reconstruction."
+    },
+    {
+     "worker": "engine-converge-1",
+     "evidence": "Native Client1600 fadd/fstp on ClientMgrfe8 proves float update timer, not speculativeDDWORD. Shared and CUtil consumed view corrected together; sizeof/offsets unchanged. Old zero initialization is protected through all8gate."
     }
    ]
   },
@@ -5216,6 +5234,10 @@
      "base_sha256": "8a93960d52363d13582e7f1a8a10f3858f70826ae5549f38cdc1b560b17b8ca0",
      "extra_base": "include/console.h",
      "note": "Native127glyphs andtextline268/history264 records. Properconsole398 embeddedcommandbox128, fontbitmap16-bitstrip pack, renderer110 slotviews withgenuineDBOOL lockreturn/longpitch. Resource/PCX stream/error/lifecycle semantics recovered; originalCpp namesuncertain markedOURS. Fullfont function609B verifiedcontinuous disassembly, bogus335B/337B atlas split notusedasnewbody. NativeInitBOOL returnAPI correctedatClientMgr only, no renderer edits."
+    },
+    {
+     "worker": "engine-converge-1",
+     "evidence": "Native engine console table corroborates trueCount3 sendercell, mutablefloatAckTimeout1.5 and TraceConsole tableglobalownership. Source semantic identity corrected; threecleanall8gate protects every old claim."
     }
    ]
   },
@@ -5367,6 +5389,10 @@
      "date": "2026-10-08",
      "worker": "region-lead-4",
      "note": "First fullsource compile rejects sharedfloatarray quaternion instance: protectedServergeom8532 bindingconflict. Independent ShogoELF original quat_ConvertToMatrix(DRotation_t&,DMatrix&) overload exists (weak679744/278B). TU-local genuine typed API generation view from canonicalNOLF math body and releasedrotation/matrix types preserves distinct Model14e40 vs geometry8532 ownership. Second fullregion search retains allparents, zero conflicts/ref failures. No sharedheader/verifier change; sourcefamilytestedonce withnewtypeevidence."
+    },
+    {
+     "worker": "engine-converge-1",
+     "evidence": "Both native v6 LoadAnimation bodies expand squared-length/max arithmetic; invented static source helper boundaries were outlining calls. Ordinary static inline helper definitions improve Client405->363 and Server326->281 differences, preserve31oldstrictTUfunctions and allmoduleclaims insearch. Original helper identifiers are OURS; SDKinlineMagSqrstyle ancestry supports form, not exact historicalmodelAPI. No layout/ABI/oracle/tool changes. Remainingx87order/controlflow is CANDIDATE debt, no new strictclaim."
     }
    ],
    "base_repo": "assets/external/gh_avp2_recon",
@@ -21023,7 +21049,8 @@
      ]
     }
    ],
-   "notes": "OURS filename for a partial geometry TU; Server setup is strict, Client two-byte x87 order residue. Released LT1 vector/matrix/quaternion code is used; no invented caller or data anchor."
+   "notes": "OURS filename for a partial geometry TU; Server setup is strict, Client two-byte x87 order residue. Released LT1 vector/matrix/quaternion code is used; no invented caller or data anchor.",
+   "reconstruction_notes": []
   },
   "recon/engine/DE/win/render.cpp": {
    "origin": "AVP2/Jupiter source-guided partial reconstruction",
@@ -21312,6 +21339,15 @@
      "base_path": "src/world/de_objects.cpp",
      "note": "OriginalLT1 combinedTU ownershiphypothesis retained. ExistingcanonicalAddPolyGridToLeaves wasdeclarationonly. Bothmissingbodies recovered withordinarymath/recordlayout. Externalquat float-array interface followsnative838a->8532 geometricTU strictcopy, no inventedplacement/split/asm/pragma/sharedheader. Historical names/viewsuncertain markedOURS. Gatealonepublishes.",
      "publication_disposition": "Only WorldModelTransform body published. PolyGrid privatefullcandidate regresses Client obj_FindMinimumNode bytes; no PolyGrid sourcecredit. Localfalseguard onServer5B E2/E5 inventory18B provenalsooncanonical; unchangedall8 transform gate passed."
+    },
+    {
+     "worker": "engine-converge-1",
+     "origin": "AVP2 seed algorithm and native released LT1 back-evolution",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "src/world/de_objects.cpp",
+     "base_sha256": "bbaa0eb4f06525029bbc00d40bcbe50031abbe464be3bc4332289206a273dfd5",
+     "evidence": "Native dual logging vsprintf three args/10000B replaces descendant bounded formatter; complete nativePolyGrid insertion with old headers; Scale104 Sourceexact descendant algorithm/API. No new shared layout claims."
     }
    ]
   },
@@ -23695,6 +23731,15 @@
      "worker": "region-lead-6",
      "date": "2026-10-08",
      "evidence": "Native command/save/allocator tables plusShogoMac/Linux/callgraph/strings andAVP2/Jupiter algorithm ancestry. Privateviews preserveexistingABIheaders; nativecallbacksizes, worldprobes/modes, rangeguards inclargv5quirk, consoleallocator dfreehook, SoftSky/MasterPalette/EnvMap and2saves. Originalfilename/path uncertain; function names notdirectlysiblingproved descriptiveOURS."
+    },
+    {
+     "worker": "engine-converge-1",
+     "origin": "AVP2 seed algorithm and native released LT1 back-evolution",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "src/client/consolecommands.cpp",
+     "base_sha256": "acdebfdf7293f676c3f5ddf3b152db35c5b51ab69aa01eddf1a902493296dbb9",
+     "evidence": "Native dual logging vsprintf three args/10000B replaces descendant bounded formatter; complete nativePolyGrid insertion with old headers; Scale104 Sourceexact descendant algorithm/API. No new shared layout claims."
     }
    ]
   },
@@ -24047,6 +24092,19 @@
     {
      "worker": "region-lead-7",
      "evidence": "Client67ba0/43, Server2b85e/35, native globals91ba4/4f5f4, scale80328/42ce4 and initializer thunks67b80/2b84d. Static class/global names seed-derived; exactLT1 path unknown. BothimagesrealWinMMIAT and unsignedelapsedconversion independently decoded."
+    }
+   ]
+  },
+  "recon/engine/DE/Shared/engine_vars.cpp": {
+   "origin": "AVP2-Reconstructed source ancestry, native dual-oracle70row console table/global reconstruction",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/shared/engine_vars.cpp",
+   "base_sha256": "bd9b9ebab730504182b766cdd955921f7014c63d19eca30f6cb690303cbd3ff3",
+   "reconstruction_notes": [
+    {
+     "worker": "engine-converge-1",
+     "evidence": "Read-only native140row decode/types/defaults bothimages, currentacceptedbinding/declaration names whereestablished. Three native-only vars and29 descendant-only omitted from table bynativeevidence. Global source names withoutbinding stayhypotheses. No byte/address placement orverifierchanges."
     }
    ]
   }

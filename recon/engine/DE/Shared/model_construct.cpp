@@ -829,12 +829,12 @@ typedef struct ModelStringNodeCleanupView {
     char ours_string04[1];
 } ModelStringNodeCleanupView;
 
-static float model_VectorLengthSquared_OURS(const float *v)
+static inline float model_VectorLengthSquared_OURS(const float *v)
 {
     return v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
 }
 
-static float model_MaxNativeCompare_OURS(float a, float b)
+static inline float model_MaxNativeCompare_OURS(float a, float b)
 {
     // Native FCOM branches select b for a<b, a==b, and unordered; this form
     // preserves that choice for unordered float inputs as well.

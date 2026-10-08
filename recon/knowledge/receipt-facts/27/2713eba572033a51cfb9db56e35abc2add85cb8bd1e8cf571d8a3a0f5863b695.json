@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"heuristic guidance","compiler_mode":"/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D _MBCS","image":"Server.dll","members":["model_construct.obj!?model_LoadGeometry@@YAXPAUModel_t@@PAVDStream@@@Z"],"object":"model_construct.obj","residual":{"__warm_fact__":"bc69e18a002bbcbfd31d46b77ef5e9853efc7097e07df8d90bd98df219f210e0"}}}

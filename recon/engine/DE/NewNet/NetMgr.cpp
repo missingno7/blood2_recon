@@ -12,6 +12,7 @@
 // Ours: comments, the three driver factory names.
 
 #include <stdlib.h>
+extern float g_CV_AckTimeout; // Native mutable console descriptor, default1.5 in both images.
 #define __PACKET_ACCESSORS__       // OURS: LT1 CPacket typed inline accessors for selected packet callers
 #define __NETMGR_PACKET_ACCESSORS__ // OURS: NetMgr-only LT1 typed writes
 #define __NETMGR_DRIVER_CALLS__     // OURS: netmgr_lt1.h's network-implementation declarations (see there)
@@ -115,7 +116,7 @@ CBaseConn::~CBaseConn()
 
 BOOL CBaseConn::IsInTrouble()
 {
-	if(!(m_ConnFlags & CONNFLAG_LOCAL) && m_AckWait > 1.5f)
+	if(!(m_ConnFlags & CONNFLAG_LOCAL) && m_AckWait > g_CV_AckTimeout)
 	{
 		if(g_CV_ShowThruput > 0)
 			dsi_PrintToConsole("Ack timeout (%.3f)", m_AckWait);

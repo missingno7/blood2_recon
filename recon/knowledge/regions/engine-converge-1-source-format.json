@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "engine-converge-1-source-format",
+ "sources": [
+  "recon/engine/DE/Client/console.cpp",
+  "recon/engine/DE/NewNet/NetMgr.cpp",
+  "recon/engine/DE/Shared/engine_vars.cpp",
+  "recon/engine/DE/Shared/model_construct.cpp",
+  "recon/engine/units/engine_avp2/consolecommands.cpp",
+  "recon/engine/units/engine_avp2/de_objects.cpp",
+  "recon/engine/units/managers/C_Util.cpp"
+ ],
+ "members": [],
+ "class": "Ordinary-source line-ending maintenance after verified increments",
+ "new_evidence": "Plain git diff --check flags CR bytes on newly added lines. Normalize line endings only; no token, declaration, statement, layout, flag or placement changes.",
+ "next_discriminator": "Unchanged strict all-eight gate, zero regressions; source identity refreshed through journaled publication."
+}

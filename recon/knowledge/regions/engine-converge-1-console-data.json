@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "engine-converge-1-console-data",
+ "sources": [
+  "recon/engine/DE/Shared/engine_vars.cpp",
+  "recon/engine/DE/NewNet/NetMgr.cpp",
+  "recon/engine/units/managers/C_Util.cpp",
+  "recon/engine/DE/Client/console.cpp"
+ ],
+ "members": [],
+ "class": "Shared native console global/data ownership",
+ "new_evidence": "Two identical70row native tables, existingbinding/sourcecrosswalk, defaults/CVtypes; AckTimeout mutableNative1.5 isfalseconst inNetMgr, Count3 Sender487778 distinctCount2, TraceConsole nativeglobal tablefield.",
+ "next_discriminator": "Correctlowestdataowner, completeSourceGetters/data, compileaffectedconsumersandall8strictgate; noisolatedcodegrind."
+}

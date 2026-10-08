@@ -22,6 +22,95 @@
 //   UpdateObjects, cm_AddSurfaceEffect -- not reconstructed yet (Mac order).
 
 
+// Native Client0x1600/541B, AVP2 cnet.cpp ancestry back-evolved to LT1.
+// Sound update packet view at ClientMgr+840 is measured; native does not reset it here.
+// The previous private draft's bandwidth comparison and reset were contradicted by
+// the native branch/call sequence. Raw-byte command-state copy is native behavior.
+#define CMSG_UPDATE_UNGUARANTEED 0x25 // target immediate at 0x1791
+#define CMSG_SOUNDUPDATE         0x26 // target immediate at 0x17b9
+#define MAX_UPDATE_COMMANDS      64
+
+extern int g_CV_UpdateRate;       // seed name; Client.exe 2.1 reads low byte at VA 0x48776c
+extern int g_CV_ConnTroubleCount3; // target VA 0x487778; static initial value 50
+extern int g_CV_SendBandwidth;    // target VA 0x490258; 0 disables the rate test
+
+void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
+                                        int *pCommands, int nCommands)
+{
+    SmartPointer<CPacket> cPacket;
+    CPacket &soundPacket = *(CPacket*)(m_SoundMgr + (0x840 - 0x284));
+    DBYTE updateRate;
+    DBOOL bRateChanged;
+    DBOOL bSend;
+    DDWORD nToSave;
+    int i;
+    DBYTE commandBytes[256];
+
+    m_TimeSinceUpdate += m_FrameTime;
+    cPacket = packet_Get();
+
+    updateRate = (DBYTE)g_CV_UpdateRate;
+    if(updateRate < 2)
+        updateRate = 2;
+    else if(updateRate > 60)
+        updateRate = 60;
+
+    cPacket->WriteType(updateRate);
+    bRateChanged = updateRate != m_LastUpdateRate;
+    m_LastUpdateRate = updateRate;
+
+    cPacket->WriteType((DBYTE)nCommands);
+    for(i = 0; i < nCommands; ++i)
+    {
+        commandBytes[i] = (DBYTE)pCommands[i];
+        cPacket->WriteType(commandBytes[i]);
+    }
+
+    nToSave = nCommands < MAX_UPDATE_COMMANDS ? nCommands : MAX_UPDATE_COMMANDS;
+
+    bSend = bRateChanged || nCommands > MAX_UPDATE_COMMANDS ||
+            m_nLastCommands != nToSave ||
+            soundPacket.NumBytesWritten() > 0 ||
+            memcmp(m_Unk_FA4, pCommands, nToSave) != 0;
+
+    // The 2.1 body also sends an unchanged command state periodically, but only when
+    // the connection queues are below the trouble limit and the connection is healthy.
+    if(!bSend && m_TimeSinceUpdate > 0.2f)
+    {
+        if(!idSendTo)
+        {
+            bSend = DTRUE;
+        }
+        else if(idSendTo->m_SentQueue.GetSize() <= (DDWORD)g_CV_ConnTroubleCount3 &&
+                idSendTo->m_SendQueue.GetSize() <= (DDWORD)g_CV_ConnTroubleCount3 &&
+                (!g_CV_SendBandwidth ||
+                 idSendTo->m_SendBPS.GetRate() <= (float)g_CV_SendBandwidth) &&
+                !idSendTo->IsInTrouble())
+        {
+            bSend = DTRUE;
+        }
+    }
+
+    if(bSend)
+    {
+        cPacket->SetPacketID(CMSG_UPDATE_UNGUARANTEED);
+
+        if(!cPacket->Append(soundPacket))
+        {
+            soundPacket.SetPacketID(CMSG_SOUNDUPDATE);
+            pNetMgr->SendPacket(&soundPacket, idSendTo, 0);
+        }
+
+        pNetMgr->SendPacket(cPacket, idSendTo, 0);
+
+        // Native copies nToSave raw bytes from the int array, matching the AVP2 seed.
+        memcpy(m_Unk_FA4, pCommands, nToSave);
+        m_nLastCommands = nToSave;
+        m_TimeSinceUpdate = 0.0f;
+    }
+}
+
+
 DRESULT cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...)
 {
 	va_list marker;

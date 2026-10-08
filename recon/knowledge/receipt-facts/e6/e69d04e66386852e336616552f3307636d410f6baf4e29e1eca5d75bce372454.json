@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native CUtil initializes hidden packet_Get return before timer fadd; Source defaults+assigns. ClientReadMessageFL stack/hiddenreturn mismatch shares sameSmartPointercreation. Directstandardreturned-ownerinitializationacrossbothconsumers, nohelper/header/flaghacks."}

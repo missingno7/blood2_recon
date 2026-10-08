@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "engine-converge-1-packet-lifetime",
+ "sources": [
+  "recon/engine/units/managers/C_Util.cpp",
+  "recon/engine/units/engine_avp2/lmessage.cpp"
+ ],
+ "members": [],
+ "class": "Shared returned packet owner lifetime/source form",
+ "new_evidence": "Native CUtil initializes hidden packet_Get return before timer fadd; Source defaults+assigns. ClientReadMessageFL stack/hiddenreturn mismatch shares sameSmartPointercreation. Directstandardreturned-ownerinitializationacrossbothconsumers, nohelper/header/flaghacks.",
+ "next_discriminator": "Onecoherentlifecycleproposal; bothoraclesprotected."
+}
