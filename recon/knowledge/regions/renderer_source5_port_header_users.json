@@ -1,0 +1,18 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "renderer/source5_shared_port_headers",
+ "sources": [
+  "recon/renderer/common/w_get_light_val.cpp",
+  "recon/renderer/common/drawsprite.cpp",
+  "recon/renderer/d3d/d3d_model_frame_lighting.cpp",
+  "recon/renderer/d3d/d3d_bsp_segment_query.cpp"
+ ],
+ "members": [],
+ "owner": "renderer-source",
+ "source_boundary_confidence": "Canonical TUs directly consuming the measured light-grid or BSP query declarations",
+ "new_evidence": [
+  "recon/results/20261008T010659335861Z-worker-5a0be7dbdf82.json"
+ ],
+ "next_discriminator": "Header adoption only; source algorithms and nominal API tags unchanged. Gate all eight images."
+}

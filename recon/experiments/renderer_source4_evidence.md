@@ -1,0 +1,44 @@
+# Renderer source 4: authoritative evidence and handoff
+
+Root owns renderer-phase9 only; baseline469b2714 is the ordinary sync merge of main into the coordinator-committed44945fa worktree. No manual commit/push/reset/stash or main publication. Oracles are read-only; no image executed. Current gate, byte coverage, identities, first-pass outcomes and all-eight strict facts are in renderer_source4_measurements.json. Names, partial record views and logical TU boundaries are OURS unless established existing APIs. Written-unproven source is not behavioral verification or strict proof.
+
+## Evidence that mattered
+
+B2.0/B2.1 raw identity covers the four requested native bodies: 6d10/6159, cb80/5930,95a0/5443,e680/5309. The 95a0 old-map count5444 included one trailing alignment byte. Engine wave4 WorldPoly header44/source-vertex24 and Surface/LightTable/MainWorld layouts, renderer ABI, strict helper contracts and native source/queue/matrix/COM control flow constrain source recovery. SDK mappings are call-linked or callback-table-derived, never name/feature guesses.
+
+SDK corresponding roles: queued panningb9a0->baf0, producerc420; cached endworld19080->fac0->f2c0->f5e0; dual-pass callbacke340 selected at18a2a; fill callback17ff0 selected from ShowFillInfo at18a40; flat queue17f90/entry17f94. SDK18a5c sets panningc420, not the LM callback. Model-shadow chain11250->27300->26464->8590; model-debug27300->24950->26390->23fb0, ClipExtra224d0. Lines flush27d70->22660->22760. These supersede earlier private notes saying no SDK debug/line/fill equivalents were known. Older texture internals and body organization remain distinct.
+
+## Corrected or rejected hypotheses
+
+* WorldPoly+10 is a Surface pointer and must be dereferenced. Panning UVs use source X/Z and offset/scale, not sourceUV; lightmap and base cache pass useTL32, notWorldLMVertex36.
+* View11c+clip+screen21c applies only with a nonzero mask; unmasked paths useFull1dc. cb80 rechecksmask afterpage binding. B2 fixed stage0 scale53550/54 differs from SDK normal4954c/48 and lightmap49540/44.
+* PolyQ+c rebuild flag is distinct from+10 clipmask. Object queuefreehead53030 is StructBank53018+18, not a detached global. Full32-byte copies use the repeatedMOVSD prefix even where Capstone printed onlyMOVSD.
+* Initial cb80 reserve OOM returns without flat fallback. Clipped paths create queue records after draw but before reserve/copy failure; native bank allocations are unchecked. Cachedpagec6c0 algorithm is locally reused from canonical singlepass; no extra byte credit. Factored helpersc650/c740/c780/c840/ca40/cae0 likewise earn no separate credit.
+* Shadow8520 ABI is source,dest,floatBias; Z+bias enters both adjusted W and row2 numerator. Bias/step are double and advance only after accepted geometry. 6d10 initial/direct order2,1,0; mixed front-facing8049/8052 retained, without invented count>=3 guard. Mixed vertices project in place, then fan copies preserve32B; direct writesXYZ/RHW/color only.
+* Native8990 winding is dx1*dy2-dy1*dx2 >0.7; 8a9aFSUBP differs from6d10FSUBRP on reversed2,1,0. Root independently corrected the draft sign.
+* Debug lower corners are4(-,-,-),5(+,-,-),6(+,-,+),7(-,-,+); i->i+4 verticaledges. Bounds null guard is aftertexture disable and beforestate changes. Dimensions8/c/10 are consumed directly. Near/far Z and side X/Y are forced onto exact clipplane after crossing.
+* Line object transformad10 has quaternion clamp, scaled columns and position, with NO model-specific third-column handedness flip. Native24830 drains m_pNext from the head, not the tail. Line record44B, position0/1c, RGBAfloatsc/28,next40; ObjectLinkm_pData=self/+8 and object+c.
+
+## Failed queue-wrapper family
+
+Recovered19B fb40/fac0 wrapper was tried in the cached drawing TU, in a separate ordinary TU, after publishing the driver context, and in the owning draw-call TU. All wrapper mappings remained ineligible: global g_LMQHead inferred52ff8/53054 (SDK48fe8/49044), g_VertexQCount inferredheadaddress, and protected RenderSceneEXACT->CODEGEN_EQUIVALENT in both D3D contexts. Wrapper residual reports0 differing bytes yet reference failure. Native reset order is count first, then head; an order speculation was directly falsified and not searched. Whole-TU placement did not clear the conflict. No verifier/ledger weakening or pragmas/asm/placement tricks. Wrapper source remains private, all trial mappings/stub removed, canonical draw.cpp unchanged; 0 bytes credited. Larger cached source publishes without this wrapper.
+
+## Source limits and remaining seams
+
+All large new bodies remain written-unproven: native inline/internal-entry ABI, x87 rounding/order, immutable asset/scratch bounds, stale unused TL fields, and older SDK source deltas remain explicit. Gate protection is not proof of these bodies or a standalone linked SDL3 renderer. Shared port headers and unresolved external callbacks/CVar/global owners need a later coherent integration pass. Caller28444 is NOT source-complete: native point-triplet candidate/compacted indexing2854f..285f6, matrix/x87 block2889e..28e28, and qword alpha28f83..29031 remain unresolved. Private proposal corrects model+C8 pointer dereference and canonical texture globals but earns zero coverage. Particleaef0 is still unwritten. The initialbd00 draft was rejected; canonical batch source now has measured two-matrix, radius, color, inset-UV and viewport-clamp equations. Logical radius formal documents the native x87 scalar; it is not an ABI claim. Raw remaining-function discovery includes continuations: PolyGrid2a36c, flat17dc4 and palette1ff48 already have source; do not count them as missing.
+
+Gate publication table and durable source hashes are authoritative in the measurements JSON. The appended private worker notes, when present, describe evidence state at handoff; root corrections above supersede historical approximations.
+
+## Additional source and root ABI audit
+
+Shared w_GetLightVal2064B matches the existing SpriteLightTable/SpriteRGB contract. Engine LightTable48 +MainWorld2c and AVP2 clientde_impl.cpp corroborate layout/formula; B2/SDK use4B BGR samples, integer cell clamp and fractions from original coordinates; no AVP2 endpoint backup. Native soft DrawSprite1f540 andSDK1d7b0 have the kernel inline. Source compiled/gated all four; no separate software entry or new software byte credit.
+
+Model frame state10840/1038, hook10630/68, cloud10680/441 use ordinary independent DVector outputs and bytealpha; ModelHookData16 initializer points to FrameLightColor. Root retains shared LMSceneDesc globaltag, measured CloudMapLight1 initial value, and adds missing nativeNodeNULLguard10706. SDK108f0->106e0/10730 corroborates helpers. Callerc390 uses the same six-formal Node/DVector/OursModelPlaneHit/voidvisitor interface as the BSP source; no global-adjacency shortcut.
+
+Particlebd00/1654 now uses canonical ViewParams tag/TLVertex32, current normal-stage indexbank/counter, camera homogeneous transform thenDeviceTimesProjection15c. Viewnear88/far8c differs fromclipFar90. HalfSize=radius*FovXscale94*rectWidth*inverseClipW, no extra0.5; insetUV endpoints2*scale/(dimension-2)*scale; edgesminX/minY/maxX/maxY adjustassociatedUV, no invented post-clip reject. ObjectByte*SceneFactor is float-materialized before particleFloat multiplication/FISTP, raw uint32 ARGB OR packing has no masks/clamp; unusedspecular untouched. Exploration failed on missing released StdLith path and offsetofheader; one shell quoting error prevented a header edit and repeated the same diagnostic. Header/context fixes, not verifier/compiler changes, resolved them before publication.
+
+Console1bcf0/1490 reuses canonical DeviceCaps.m_TriCaps.dwRasterCaps atbase530a4+138, not a detached531dc field, and canonical Bilinear52b54. Gamma/Fog/Dither liveinitials100/255/1 are statically measured. Independent cache/globalowners are ordinary C++; RConVar table/link and device-recreation cache lifetime still need port integration.
+
+BSPc390/691 uses Node34 prefix/plane8/children2c and400 deferred frames32B. Root rejects worker overflow guard and null-child loop exit (absent in both binaries); asset depth is an explicit precondition. It preserves the cloud caller nominal types/function name and avoids importing incompatible Node_t typedefs wholesale. Root rereads original input afterhit-point stores, keepssecond-band unordered branch polarity (JAE/JB), and uses zero-minus-plane stores for negative orientation. SDK10730->dde0/809 andB2.0 rawidentity constrain it; exact x87 boundary behavior remains unproven.
+
+All appended statements about canonical publication refer to the final measurement JSON/gate receipts. Large bodies remain written-unproven, with0 newly strict nativeRVA; the SDK MatVMul row is duplicate coverage. Source_hashes and per-image residual groups are durable there.

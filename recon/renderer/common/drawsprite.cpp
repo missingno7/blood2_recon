@@ -10,6 +10,7 @@
 // The AVP2 seed drawsprite.cpp FUN_1002eaf0 is the same function (NEAR_CODEGEN_ONLY 0.97). Name ours; the rest of the
 // remaining large draw bodies below are best-effort reconstruction.
 #include "r_slots.h"
+#include "lt1_light_grid.h"
 #include "3d_ops.h"
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"
@@ -252,12 +253,6 @@ struct SpriteWorldPoly
 struct SpriteWorldNode { uint32 m_Unknown00; SpriteWorldPoly *m_pPoly; uint8 m_Unknown08[0x2c]; };
 struct SpriteWorldBsp { uint8 m_Unknown00[0x10]; SpriteWorldNode *m_pNodes; uint32 m_nNodes; };
 struct SpriteWorldData { SpriteWorldBsp *m_pWorldBsp, *m_pOriginalBsp; };
-struct SpriteRGB { uint8 b, g, r, a; };
-struct SpriteLightTable
-{
-    SpriteRGB *m_pData; uint32 m_nData; int m_Dims[3], m_DimsMinus1[3];
-    int m_XSizeTimesYSize; DVector m_BlockSize, m_InvBlockSize, m_LookupStart;
-};
 struct SpriteMainWorld
 {
     uint8 m_Unknown00[4]; SpriteWorldBsp *m_pWorldBsp; uint8 m_Unknown08[0x24]; SpriteLightTable m_LightTable;
@@ -270,7 +265,6 @@ struct MainWorld;
 extern MainWorld *g_pMainWorld;
 struct LMSceneDesc;
 extern LMSceneDesc *g_pSceneDesc;
-extern void w_GetLightVal(SpriteLightTable *, DVector *, SpriteRGB *);
 struct LTObject;
 extern void d3d_CalcLightAdd(LTObject *, DVector *);
 
@@ -719,12 +713,6 @@ struct SpritePalette { WORD m_Ramps[32][256]; };
 struct SpriteWorldPoly { uint8 m_Unknown00[0x10]; void *m_pSurface; uint8 m_Unknown14[0x2c]; WORD m_nVertices, m_nExtraVertices; };
 struct SpriteWorldBsp { uint8 m_Unknown00[0x4c]; SpriteWorldPoly **m_Polies; uint32 m_nPolies; };
 struct SpriteWorldData { SpriteWorldBsp *m_pWorldBsp, *m_pOriginalBsp; };
-struct SpriteRGB { uint8 b,g,r,a; };
-struct SpriteLightTable
-{
-    SpriteRGB *m_pData; uint32 m_nData; int m_Dims[3],m_DimsMinus1[3];
-    int m_XSizeTimesYSize; DVector m_BlockSize,m_InvBlockSize,m_LookupStart;
-};
 struct SpriteMainWorld
 {
     uint8 m_Unknown00[4]; SpriteWorldBsp *m_pWorldBsp; uint8 m_Unknown08[0x24]; SpriteLightTable m_LightTable;
@@ -744,7 +732,6 @@ struct MainWorld;
 extern MainWorld *g_pMainWorld;
 struct LMSceneDesc;
 extern LMSceneDesc *g_pSceneDesc;
-extern void w_GetLightVal(SpriteLightTable *, DVector *, SpriteRGB *);
 extern float g_NearZ, g_FarZ;
 extern uint32 g_ClipMask;
 extern TLVertex *g_pClipVerts;

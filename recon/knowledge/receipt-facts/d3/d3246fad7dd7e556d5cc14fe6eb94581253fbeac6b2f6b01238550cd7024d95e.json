@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":[],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":["d3d_model_shadow_geometry.obj!?ours_SubmitShadowBatch@@YAXPAVTLVertex@@K@Z","d3d_model_shadow_geometry.obj!?ours_ModelShadowGeometry_06d10@@YAXK@Z"],"unchanged_strict":[]}}

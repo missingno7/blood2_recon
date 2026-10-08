@@ -3863,6 +3863,30 @@
       "d3d.ren@sdk24.2a"
      ]
     }
+   ],
+   "source5_extension": {
+    "origin": "binary-guided own",
+    "base": {
+     "path": "recon/renderer/d3d/d3d_optimizedsurface.cpp",
+     "sha256": "135d550c79c744c661870e229d39331f6a6c2edffdc4b49343cf48ddb80c912b",
+     "kind": "own strict state/release context; ordinary new algorithm bodies"
+    },
+    "native_bytes_b2": 2960,
+    "status": "private candidate awaiting gate",
+    "evidence": [
+     "candidates\\renderer-source-5\\optimized\\evidence.md"
+    ]
+   },
+   "source_status": "Canonical ordinary recovery source; strict claims only from gate/state; remaining bodies written-unproven",
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 2960,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "c9544a2e8d8f8c749d30d0910d67021b3e9dc0cbf988046e295687f2fe1468ca",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   },
+   "evidence": [
+    "recon/experiments/renderer_source5_evidence.md"
    ]
   },
   "recon/renderer/common/3d_ops.cpp": {
@@ -4024,7 +4048,18 @@
     "last_publication": "recon/results/20261007T230540177232Z-worker-b22572ab472b.json",
     "new_native_bytes": 0,
     "evidence_note": "recon/experiments/renderer_source3_evidence.md"
-   }
+   },
+   "source_status": "Canonical ordinary source; measured shared-header adoption, zero new native credit",
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 0,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "00ce886b5636ad71e632d42e27c226afb72e7d45dc07fa462e51303637ee06e1",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   },
+   "evidence": [
+    "recon/experiments/renderer_source5_evidence.md"
+   ]
   },
   "recon/renderer/include/renderer_jupiter/polyclip.h": {
    "origin": "Jupiter",
@@ -21720,6 +21755,12 @@
     "last_publication": "recon/results/20261007T224336614667Z-worker-c54890912c23.json",
     "source_sha256": "aebb7126909e81e281a328ed2d89362020781d5aaa286ae5c415357bdbbad6aa",
     "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   },
+   "renderer_source_5_adoption": {
+    "new_native_b2_bytes": 0,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "afe2d64666602440350cd0a6213b9e2ee65c380fed2ac2206aadd58c5ca7abd6",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
    }
   },
   "recon/renderer/d3d/d3d_model_backend.cpp": {
@@ -21748,6 +21789,12 @@
     "last_publication": "recon/results/20261007T225021154226Z-worker-111c78dea585.json",
     "source_sha256": "0de9d821441e50395bd031f6fea2cc35a1d820d7524da6aea3db7019047d35c3",
     "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   },
+   "renderer_source_5_adoption": {
+    "new_native_b2_bytes": 0,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "9ae9cd82e4e68a2831a89d71d1aff6e7259b44e40f5f087566f5368f484ac992",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
    }
   },
   "recon/renderer/d3d/d3d_model_mesh.cpp": {
@@ -22277,6 +22324,873 @@
       "note": "WinMain candidate remains PRIVATE/unpublished because guessedopaquehook alias creates bijectivebinding regression withDummyPortalTest. No sourcecoveragecredit; no hookbody or syntheticTU invented. Nativecodebyte equality remains exploratory only."
      }
     ]
+   }
+  },
+  "recon/renderer/d3d/d3d_panning_sky.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_world_gouraud.cpp",
+    "sha256": "06109e3e4bbf91074eca2a6918b381273bf58669d28fbcb7fb6a29d6765b6bfc",
+    "kind": "own gate-published source context; target differences separately audited"
+   },
+   "names": "All new file/function/type/member boundaries OURS; existing measured shared APIs retained",
+   "native_bytes_b2": 5889,
+   "evidence": [
+    "B2.0/B2.1 raw body identity, exact mapped extents excluding trailing alignment",
+    "Verified engine WorldPoly44/SPolyVertex24/Surface/SharedTexture records and shared TextureQ12/PolyQ24/cache TL32 bank lifetimes",
+    "Call-linked SDK parent/child routes; compiler/oracle context not a blanket SDK behavioral equivalence claim",
+    "candidates\\renderer-source-4\\world-queued\\evidence.md"
+   ],
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_panning_sky.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 5889,
+    "last_publication": "recon/results/20261007T235148401525Z-worker-622f4d19a7d1.json",
+    "source_sha256": "b00e9fd42a8d98165f548d376d87e5ef8e83a664ca559757fe9f351fa84def19",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_world_cached.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_world_gouraud.cpp",
+    "sha256": "06109e3e4bbf91074eca2a6918b381273bf58669d28fbcb7fb6a29d6765b6bfc",
+    "kind": "own gate-published source context; target differences separately audited"
+   },
+   "names": "All new file/function/type/member boundaries OURS; existing measured shared APIs retained",
+   "native_bytes_b2": 6273,
+   "evidence": [
+    "B2.0/B2.1 raw body identity, exact mapped extents excluding trailing alignment",
+    "Verified engine WorldPoly44/SPolyVertex24/Surface/SharedTexture records and shared TextureQ12/PolyQ24/cache TL32 bank lifetimes",
+    "Call-linked SDK parent/child routes; compiler/oracle context not a blanket SDK behavioral equivalence claim",
+    "candidates\\renderer-source-4\\world-cached\\evidence.md",
+    "SDKfac0->f2c0->f5e0 grouped TextureQ/PolyQ batch counterpart confirmed; source cache flags, record strides, normal UV globals and queue lifetimes corroborated"
+   ],
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_world_cached.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 6273,
+    "last_publication": "recon/results/20261007T235814618336Z-worker-46104a8d4aeb.json",
+    "source_sha256": "3b18c080b825f30063137508b710ed4f0a3a3d2abdbc569835e2317db63384ae",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_worldpoly_singlepass.cpp",
+    "sha256": "943b77fd2ebf66c52fd49accb5d94c7adad81ede12c727d84711508dabb342d3",
+    "kind": "own canonical ordinary source context; new bodies separately native-audited"
+   },
+   "names": "All new logical files/helper/type/member names OURS; existing public callback names retained",
+   "native_bytes_b2": 5930,
+   "evidence": [
+    "candidates\\renderer-source-4\\world-lightmap\\evidence.md",
+    "B2.0/B2.1 identity, call/field/matrix/branch evidence; strict helper contracts reused. SDK whole-body map pending bounded call-route review.",
+    "SDK call-linked callback/ShowFillInfo/flat-fallback route independently confirmed at {'r_DrawLMDualPass': '0xe340'}"
+   ],
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 5930,
+    "last_publication": "recon/results/20261008T000342389377Z-worker-844ed1f69c63.json",
+    "source_sha256": "d29cf94fc97bd6735b63254e71e1c0bf1d549f2600dbb60644eb352a790374b6",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_fill_info.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_draw.cpp",
+    "sha256": "e2a14e9365fc4bf43e1d58d3f16b29840e9f2136dc25eebbb2f459c8e7af35e8",
+    "kind": "own canonical ordinary source context; new bodies separately native-audited"
+   },
+   "names": "All new logical files/helper/type/member names OURS; existing public callback names retained",
+   "native_bytes_b2": 4962,
+   "evidence": [
+    "candidates\\renderer-source-4\\fill-info\\evidence.md",
+    "B2.0/B2.1 identity, call/field/matrix/branch evidence; strict helper contracts reused. SDK whole-body map pending bounded call-route review.",
+    "SDK call-linked callback/ShowFillInfo/flat-fallback route independently confirmed at {'r_CalcFillInfo': '0x17ff0'}"
+   ],
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_fill_info.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 4962,
+    "last_publication": "recon/results/20261008T002116579835Z-worker-4a33d50ef06c.json",
+    "source_sha256": "b889d1376010faa6a9cd31ee768fdd357f18b98a06902b4e84797d7ddd48476c",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_world_flat_queue.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_panning_sky.cpp",
+    "sha256": "b00e9fd42a8d98165f548d376d87e5ef8e83a664ca559757fe9f351fa84def19",
+    "kind": "own canonical ordinary source context; new bodies separately native-audited"
+   },
+   "names": "All new logical files/helper/type/member names OURS; existing public callback names retained",
+   "native_bytes_b2": 95,
+   "evidence": [
+    "candidates\\renderer-source-4\\cb80_helpers.asm",
+    "B2.0/B2.1 identity, call/field/matrix/branch evidence; strict helper contracts reused. SDK whole-body map pending bounded call-route review.",
+    "SDK call-linked callback/ShowFillInfo/flat-fallback route independently confirmed at {'r_QueueFlatPoly': '0x17f90'}"
+   ],
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_world_flat_queue.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 95,
+    "last_publication": "recon/results/20261008T002330690650Z-worker-206523939951.json",
+    "source_sha256": "36149089429effb72f2c73b7ce98968338995855614353558b93d8d434dc8409",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_debug_bounds.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_model_backend.cpp",
+    "sha256": "0de9d821441e50395bd031f6fea2cc35a1d820d7524da6aea3db7019047d35c3",
+    "kind": "own canonical source context; new bodies native-audited"
+   },
+   "names": "All new logical TU/type/helper/member names OURS; measured shared symbols retained",
+   "native_bytes_b2": 8989,
+   "evidence": [
+    "candidates\\renderer-source-4\\model-debug\\evidence.md",
+    "B2.0 raw identity, SDK call-linked role comparisons where assigned, measured model/object/TL32 layout and native branch/state/clip/queue contracts. Root corrections supersede private draft approximations."
+   ],
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_debug_bounds.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 8989,
+    "last_publication": "recon/results/20261008T001641746110Z-worker-034c73b21ba4.json",
+    "source_sha256": "867606d49f9b3ad9dd06afad5005a47c91ca902e6c879da85375e9acc7b0ae38",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_line_systems.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_objectqueues.cpp",
+    "sha256": "b44421e1614d042fdda75c5c9848de2d924cd7256f76dea6bd0ccfba7c4880b0",
+    "kind": "own canonical source context; new bodies native-audited"
+   },
+   "names": "All new logical TU/type/helper/member names OURS; measured shared symbols retained",
+   "native_bytes_b2": 6198,
+   "evidence": [
+    "candidates\\renderer-source-4\\lines\\evidence.md",
+    "B2.0 raw identity, SDK call-linked role comparisons where assigned, measured model/object/TL32 layout and native branch/state/clip/queue contracts. Root corrections supersede private draft approximations."
+   ],
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_line_systems.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 6198,
+    "last_publication": "recon/results/20261008T001900501975Z-worker-74d52bf39d14.json",
+    "source_sha256": "423243a92cd58c5565bda4d011e5bdda720db616b2db6974d18f3945543f021a",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_shadow_geometry.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_model_fallback.cpp",
+    "sha256": "c1923810ae6948ff4a8fe3741fed2469de1bb32d397dd5c24182b5f435130840",
+    "kind": "own canonical source context; new bodies native-audited"
+   },
+   "names": "All new logical TU/type/helper/member names OURS; measured shared symbols retained",
+   "native_bytes_b2": 6159,
+   "evidence": [
+    "candidates\\renderer-source-4\\model-aux\\evidence_6d10.md",
+    "B2.0 raw identity, SDK call-linked role comparisons where assigned, measured model/object/TL32 layout and native branch/state/clip/queue contracts. Root corrections supersede private draft approximations."
+   ],
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_shadow_geometry.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 6159,
+    "last_publication": "recon/results/20261008T001117672404Z-worker-af7cf2fe6fa7.json",
+    "source_sha256": "41cb01fb1fe16081a718e42ef041f79e5a72fdda048c8264df2ada372b48a12b",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_shadow_no_clip.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_model_biased_fallback.cpp",
+    "sha256": "16c35e1b8519dd4a2a5a51d65d7dbe173b60c44a03db9a804df9a776c520520f",
+    "kind": "own canonical source context; new bodies native-audited"
+   },
+   "names": "All new logical TU/type/helper/member names OURS; measured shared symbols retained",
+   "native_bytes_b2": 1509,
+   "evidence": [
+    "candidates\\renderer-source-4\\model-aux\\evidence_model_shadow_helpers.md",
+    "B2.0 raw identity, SDK call-linked role comparisons where assigned, measured model/object/TL32 layout and native branch/state/clip/queue contracts. Root corrections supersede private draft approximations."
+   ],
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_shadow_no_clip.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 1509,
+    "last_publication": "recon/results/20261008T001426665546Z-worker-361bc6a3803f.json",
+    "source_sha256": "2a5dd7146a4242e210776098960df1b03093860b93693a57ee79b86c0d72be23",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   }
+  },
+  "recon/renderer/common/w_get_light_val.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/common/drawsprite.cpp",
+    "sha256": "0e66974c4b426310cdb262ed619d011b67022041fda846b0d854674b455dbc91",
+    "kind": "own canonical API/layout/include context; new bodies independently measured"
+   },
+   "names": "New logical boundaries/helper/member/global names OURS, existing measured shared interface tags retained",
+   "native_bytes_b2": 2064,
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts; measured shared-header adoption, zero new native credit",
+   "evidence": [
+    "candidates\\renderer-source-4\\model-setup\\evidence.md",
+    "B2.0/B2.1 raw identity, call-linked SDK counterpart and target numerical/branch/state/field evidence. Root corrects canonical ViewParams/TLVertex and DeviceCaps ownership.",
+    "AVP2-Reconstructed clientde_impl.cpp w_GetLightVal corroborates layout/formula; own algorithm source is not verbatim seeded; endpoint back-up is falsified by B2/SDK.",
+    "Software DrawSprite1f540/SDK1d7b0 contains same4B grid kernel inline; no standalone software RVA or new software native byte credit.",
+    "recon/experiments/renderer_source5_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/common/w_get_light_val.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a",
+      "soft.ren",
+      "soft.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 2064,
+    "last_publication": "recon/results/20261008T003842019995Z-worker-3fcb860ab158.json",
+    "source_sha256": "6242a64a94c918f909324e58f32b40c201fa9f11e26335d66f2e0f7f6dc7c991",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   },
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 0,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "88a310491fba7cdfbb8bb06bc3ac63bffa31337176ef0ed446b4982326c0b954",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_particle_batch.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_particles.cpp",
+    "sha256": "461f7830f7a1e59445e51dee138f5d358faa041f319ff11f9580a224f5b12ee9",
+    "kind": "own canonical API/layout/include context; new bodies independently measured"
+   },
+   "names": "New logical boundaries/helper/member/global names OURS, existing measured shared interface tags retained",
+   "native_bytes_b2": 1654,
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
+   "evidence": [
+    "candidates\\renderer-source-4\\particles\\evidence.md",
+    "B2.0/B2.1 raw identity, call-linked SDK counterpart and target numerical/branch/state/field evidence. Root corrects canonical ViewParams/TLVertex and DeviceCaps ownership."
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_particle_batch.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 1654,
+    "last_publication": "recon/results/20261008T004313218908Z-worker-f2a5bb8134f7.json",
+    "source_sha256": "5e92c0d1dc39764d15a1234558fca462861d02a38ce4e3a246e17bce94db2284",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   },
+   "renderer_source_5_adoption": {
+    "new_native_b2_bytes": 0,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "ae1758eacce15044038c5c64dd67bd3b5e607774dbc9275686c2d223086350e1",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_extra_consolevars.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_init.cpp",
+    "sha256": "2887f653d6060e0619dfa681948ca61a1cf63bf2f8cd1aae797506ff8a35f1ea",
+    "kind": "own canonical API/layout/include context; new bodies independently measured"
+   },
+   "names": "New logical boundaries/helper/member/global names OURS, existing measured shared interface tags retained",
+   "native_bytes_b2": 1490,
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
+   "evidence": [
+    "candidates\\renderer-source-4\\viewmath\\evidence_1bcf0.md",
+    "B2.0/B2.1 raw identity, call-linked SDK counterpart and target numerical/branch/state/field evidence. Root corrects canonical ViewParams/TLVertex and DeviceCaps ownership."
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_extra_consolevars.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 1490,
+    "last_publication": "recon/results/20261008T004527775836Z-worker-9efc2ada9a64.json",
+    "source_sha256": "437cd575a8fb90442236a75ca3dafd8b607b5cd0e663333e1d23c11465bc8915",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_frame_lighting.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_model_core.cpp",
+    "sha256": "aebb7126909e81e281a328ed2d89362020781d5aaa286ae5c415357bdbbad6aa",
+    "kind": "own model state/API context; bodies separately native-measured"
+   },
+   "names": "Logical TU/helper/global names OURS; callback and light-grid contracts engine/released/source corroborated",
+   "native_bytes_b2": 1547,
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts; measured shared-header adoption, zero new native credit",
+   "evidence": [
+    "candidates\\renderer-source-4\\model-setup\\evidence.md",
+    "NativeB2.0/B2.1 raw identity10840/1038,10630/68,10680/441; SDKcalllinked108f0/106e0/10730",
+    "RootcorrectsNodeNULLcheck10706, g_pSceneDesc LMSceneDesc nominaltag, CloudMapLight liveinit1, ordinary separate vectors andModelHook record pointer initializer withoutadjacency assumptions",
+    "recon/experiments/renderer_source5_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_frame_lighting.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 1547,
+    "last_publication": "recon/results/20261008T004054784252Z-worker-60471d32a164.json",
+    "source_sha256": "8fb78c5d7ff0e427d0ce4b0e7eef00c35f1b79b048230fbdfec821d9ebd51f4d",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   },
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 0,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "9b215104da42bad1e57aa3f0198ee3612478afe66c9ff13b6596e6005c17a5ff",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_bsp_segment_query.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/engine/include/engine_avp2/de_world_lt1.h",
+    "sha256": "c0945f770d01e38ffe9174159fb857c5e0145a1819dcb89e8918f064fe6f010f",
+    "kind": "verified own engine Node layout evidence; algorithm independently reconstructed"
+   },
+   "names": "Renderer nominal Node/OursModelPlaneHit/visitor/API match recovered cloud caller; all logical source/helper/member boundaries OURS",
+   "native_bytes_b2": 691,
+   "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts; measured shared-header adoption, zero new native credit",
+   "evidence": [
+    "candidates\\renderer-source-4\\bsp-segment\\evidence.md",
+    "B2.0/B2.1 exactrawidentity691; SDK10730->dde0/809 confirms six-formal callback/point/plane route",
+    "Root removes invented overflow/null-child guards, reads original formal after hit stores, preserves second-band unordered branch polarity and zero-minus-plane stores; partial Node34/children2c uses existing renderer tag instead of incompatible engine typedefs",
+    "recon/experiments/renderer_source5_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_bsp_segment_query.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_4_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 691,
+    "last_publication": "recon/results/20261008T005227851536Z-worker-b3480117ce22.json",
+    "source_sha256": "88d5c1a6da697f2760efb43c9d8126c44b7675c29d356c9e5a47982db783afb2",
+    "evidence_note": "recon/experiments/renderer_source4_evidence.md"
+   },
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 0,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "9ef62577227e3d6e3e99ab6242a683f54116c991219cd1655f8ae70290026a4c",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   }
+  },
+  "recon/renderer/include/lt1_light_grid.h": {
+   "origin": "binary-guided own, consolidated canonical declarations",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/common/w_get_light_val.cpp",
+    "sha256": "6242a64a94c918f909324e58f32b40c201fa9f11e26335d66f2e0f7f6dc7c991",
+    "kind": "own recovered layout and ordinary nominal interface"
+   },
+   "names": "OURS names; offsets engine/native/SDK corroborated",
+   "source_status": "Canonical measured shared port declarations; zero native source-byte credit",
+   "evidence": [
+    "docs/seed_pass/renderer.md",
+    "recon/experiments/renderer_source4_evidence.md"
+   ],
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 0,
+    "source_sha256": "295bf2759df49c49c33161648366f3a4cda0b36308511183594c43ba1980b315",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md",
+    "last_publication": "recon/results/20261008T010659335861Z-worker-5a0be7dbdf82.json"
+   }
+  },
+  "recon/renderer/include/lt1_segment_query.h": {
+   "origin": "binary-guided own, consolidated canonical declarations",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_bsp_segment_query.cpp",
+    "sha256": "88d5c1a6da697f2760efb43c9d8126c44b7675c29d356c9e5a47982db783afb2",
+    "kind": "own recovered layout and ordinary nominal interface"
+   },
+   "names": "OURS names; offsets engine/native/SDK corroborated",
+   "source_status": "Canonical measured shared port declarations; zero native source-byte credit",
+   "evidence": [
+    "docs/seed_pass/renderer.md",
+    "recon/experiments/renderer_source4_evidence.md"
+   ],
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 0,
+    "source_sha256": "9d0ab9ef0526401be8a6f56477283322337489943e319c1e543df49025a93d17",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md",
+    "last_publication": "recon/results/20261008T010659335861Z-worker-5a0be7dbdf82.json"
+   }
+  },
+  "recon/renderer/common/lt1_port_abi.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "names": "OURS compile context for shared ABI headers; no extra native source-byte credit",
+   "source_status": "Canonical zero-code shared ABI compile context; zero native source-byte credit",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/common/lt1_port_abi.cpp",
+     "modules": [
+      "d3d.ren",
+      "soft.ren",
+      "d3d.ren@sdk24.2a",
+      "soft.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 0,
+    "last_publication": "recon/results/20261008T012828573593Z-worker-255b831ee9ac.json",
+    "source_sha256": "ae12c79c1290fdc54aee9ed83f45973edd7f4d22f96f31a5c6cffb1de0638b20",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   },
+   "evidence": [
+    "recon/experiments/renderer_source5_evidence.md"
+   ]
+  },
+  "recon/renderer/include/lt1_particle.h": {
+   "origin": "binary-guided own, consolidated canonical declarations",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_particle_batch.cpp",
+    "sha256": "5e92c0d1dc39764d15a1234558fca462861d02a38ce4e3a246e17bce94db2284",
+    "kind": "own particle layout and logical batch interface"
+   },
+   "names": "OURS type/member names; native/released/SDK constrained offsets",
+   "source_status": "Canonical measured shared port declarations; zero native source-byte credit",
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 0,
+    "source_sha256": "179647a137e5b9b4f9446187756ba5eac572cc628ae594804f45bd3c2c6741df",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md",
+    "last_publication": "recon/results/20261008T012828573593Z-worker-255b831ee9ac.json"
+   }
+  },
+  "recon/renderer/d3d/d3d_particle_driver.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_particle_batch.cpp",
+    "sha256": "5e92c0d1dc39764d15a1234558fca462861d02a38ce4e3a246e17bce94db2284",
+    "kind": "own canonical nominal API/layout context; new bodies independently measured"
+   },
+   "names": "New logical boundaries/labels OURS; no native register ABI claim",
+   "native_bytes_b2": 3598,
+   "source_status": "Canonical ordinary recovery source; strict claims only from gate/state; remaining bodies written-unproven",
+   "evidence": [
+    "candidates\\renderer-source-5\\particles\\driver-evidence.md",
+    "B2.0 raw identity; call/data-table linked SDK comparator. SDK compilation/source residue is not a behavior proof.",
+    "recon/experiments/renderer_source5_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_particle_driver.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 3598,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "dbde27273506e321b5b83c187f430b1b5382c282a9ed777ab121f62eb1811632",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_shadow_caller_28444.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_model_backend.cpp",
+    "sha256": "0de9d821441e50395bd031f6fea2cc35a1d820d7524da6aea3db7019047d35c3",
+    "kind": "own canonical nominal API/layout context; new bodies independently measured"
+   },
+   "names": "New logical boundaries/labels OURS; no native register ABI claim",
+   "native_bytes_b2": 3395,
+   "source_status": "Canonical ordinary recovery source; strict claims only from gate/state; remaining bodies written-unproven",
+   "evidence": [
+    "candidates\\renderer-source-5\\model-shadow\\evidence_28444.md",
+    "B2.0 raw identity; call/data-table linked SDK comparator. SDK compilation/source residue is not a behavior proof.",
+    "recon/experiments/renderer_source5_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_shadow_caller_28444.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 3395,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "5669a461cf2ce1d31a6d7631f4f94894521b9f5eead1b3b6ed02db921c9b57c2",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_shadow_helpers.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_bsp_segment_query.cpp",
+    "sha256": "e6d0f36ff4b7a8176908086c2925152acaccb1e28c9d014e99b3fc68aa4773e1",
+    "kind": "own canonical nominal API/layout context; new bodies independently measured"
+   },
+   "names": "New logical boundaries/labels OURS; no native register ABI claim",
+   "native_bytes_b2": 384,
+   "source_status": "Canonical ordinary recovery source; strict claims only from gate/state; remaining bodies written-unproven",
+   "evidence": [
+    "candidates\\renderer-source-5\\shadow_helpers_extents.json",
+    "B2.0 raw identity; call/data-table linked SDK comparator. SDK compilation/source residue is not a behavior proof.",
+    "recon/experiments/renderer_source5_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_shadow_helpers.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 247,
+    "new_native_b2_written_unproven_bytes": 137,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "8401ca31a87dda7de827a44a57751300ff6707265cec18c59a5609988364c751",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_world_light_add.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_lightadd.cpp",
+    "sha256": "906bbfa7137343bbdc13b878036ae1330f866cc4bd8f1ed4f8b7523cdc678442",
+    "kind": "own canonical nominal API/layout context; new bodies independently measured"
+   },
+   "names": "New logical boundaries/labels OURS; no native register ABI claim",
+   "native_bytes_b2": 1218,
+   "source_status": "Canonical ordinary recovery source; strict claims only from gate/state; remaining bodies written-unproven",
+   "evidence": [
+    "candidates\\renderer-source-5\\dynamic-light\\evidence.md",
+    "B2.0 raw identity; call/data-table linked SDK comparator. SDK compilation/source residue is not a behavior proof.",
+    "recon/experiments/renderer_source5_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_world_light_add.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 1218,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "754006f990844464bcf8534f1991319ff2261a4744b7610bec3d1f5b2f07a7b3",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_shadow_preframe_12840.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_model_core.cpp",
+    "sha256": "aebb7126909e81e281a328ed2d89362020781d5aaa286ae5c415357bdbbad6aa",
+    "kind": "own canonical nominal API/layout context; new bodies independently measured"
+   },
+   "names": "New logical boundaries/member/global labels OURS; no register-entry ABI claim",
+   "native_bytes_b2": 540,
+   "source_status": "Canonical ordinary recovery source; strict claims only from gate/state; remaining bodies written-unproven",
+   "evidence": [
+    "candidates\\renderer-source-5\\model-shadow-init\\evidence_12840.md",
+    "Native B2 and handler/call-linked SDK, with layout/compiler deltas explicitly retained.",
+    "recon/experiments/renderer_source5_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_shadow_preframe_12840.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 540,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "f07aa02686ecfdbbdc11f48478e02f47dbc5534deb594fe388dc11fd77c8b27b",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_callbacks.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_model_core.cpp",
+    "sha256": "aebb7126909e81e281a328ed2d89362020781d5aaa286ae5c415357bdbbad6aa",
+    "kind": "own canonical nominal API/layout context; new bodies independently measured"
+   },
+   "names": "New logical boundaries/member/global labels OURS; no register-entry ABI claim",
+   "native_bytes_b2": 2236,
+   "source_status": "Canonical ordinary recovery source; strict claims only from gate/state; remaining bodies written-unproven",
+   "evidence": [
+    "candidates\\renderer-source-5\\model-callbacks\\evidence.md",
+    "Native B2 and handler/call-linked SDK, with layout/compiler deltas explicitly retained.",
+    "recon/experiments/renderer_source5_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_callbacks.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 0,
+    "new_native_b2_written_unproven_bytes": 2236,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "5882ad27893b2f73708bc30dca178fcc90620b1488e30e408e63d39ac16c89fe",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_model_module_lifecycle.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/common/drawmodel.cpp",
+    "sha256": "195fdadda394ea158a9766df29ad5cd3e41882e60b143af21f56c19a0bb938b2",
+    "kind": "own warble consumer/API plus model_core/mesh/queue state contracts; body independently measured"
+   },
+   "names": "Handler/helper/global labels OURS except existing r_SetupWarbleTable; unknown COM resource identity remains explicit",
+   "native_bytes_b2": 708,
+   "source_status": "Canonical ordinary recovery source; strict claims only from gate/state; remaining bodies written-unproven",
+   "evidence": [
+    "candidates\\renderer-source-5\\model-lifecycle\\evidence.md",
+    "candidates\\renderer-source-5\\measured_cvar_links.json",
+    "recon/experiments/renderer_source5_evidence.md"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_module_lifecycle.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 43,
+    "new_native_b2_written_unproven_bytes": 665,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "932e583623a3e44521a8500573a340edbbaa7a747e9a37d98e294312d5b1ef8d",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   }
+  },
+  "recon/renderer/d3d/d3d_device_enumeration.cpp": {
+   "origin": "binary-guided own; canonical device record/list declarations reused",
+   "classification": "BINARY_DECOMPILED",
+   "base": {
+    "path": "recon/renderer/common/common_init.cpp",
+    "sha256": "8c72ddc35a5d08ede8264bce973778bf5c4a1bf4f2b58aa4540297ba3a94f210",
+    "kind": "D3DDeviceNode layout and existing list/enumeration nominal APIs; new bodies independently recovered"
+   },
+   "names": "New TU/internal callback labels OURS; existing d3d_EnumerateDevices symbol retained without historical-name claim",
+   "native_bytes_b2": 544,
+   "source_status": "Canonical ordinary recovery source; strict claims only from gate/state; remaining bodies written-unproven",
+   "evidence": [
+    "recon/experiments/renderer_source5_evidence.md",
+    "B2.0 raw identity across356/46/142B; SDK GetSupportedModes172f0->30380 with301d0/30340 callbacks; soft analogue inspected but no coverage credit"
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_device_enumeration.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "renderer_source_5_measurement": {
+    "new_native_b2_strict_bytes": 46,
+    "new_native_b2_written_unproven_bytes": 498,
+    "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
+    "source_sha256": "dbb998a7e4042c1de79cd65eb059cd52b590503cb905026f5db83ba9d52eccff",
+    "evidence_note": "recon/experiments/renderer_source5_evidence.md"
    }
   }
  },

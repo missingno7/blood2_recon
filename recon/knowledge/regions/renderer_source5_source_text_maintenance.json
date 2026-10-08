@@ -1,0 +1,30 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "renderer/source5_source_text_maintenance",
+ "sources": [
+  "recon/renderer/common/drawsprite.cpp",
+  "recon/renderer/common/w_get_light_val.cpp",
+  "recon/renderer/d3d/d3d_bsp_segment_query.cpp",
+  "recon/renderer/d3d/d3d_device_enumeration.cpp",
+  "recon/renderer/d3d/d3d_model_backend.cpp",
+  "recon/renderer/d3d/d3d_model_callbacks.cpp",
+  "recon/renderer/d3d/d3d_model_core.cpp",
+  "recon/renderer/d3d/d3d_model_frame_lighting.cpp",
+  "recon/renderer/d3d/d3d_model_module_lifecycle.cpp",
+  "recon/renderer/d3d/d3d_model_shadow_caller_28444.cpp",
+  "recon/renderer/d3d/d3d_model_shadow_helpers.cpp",
+  "recon/renderer/d3d/d3d_model_shadow_preframe_12840.cpp",
+  "recon/renderer/d3d/d3d_optimizedsurface.cpp",
+  "recon/renderer/d3d/d3d_particle_batch.cpp",
+  "recon/renderer/d3d/d3d_particle_driver.cpp",
+  "recon/renderer/d3d/d3d_world_light_add.cpp"
+ ],
+ "members": [],
+ "owner": "renderer-source",
+ "source_boundary_confidence": "Owned source5 maintenance only: CRLF to LF and external-symbol comment, no native/TU-boundary hypothesis",
+ "new_evidence": [
+  "recon/experiments/renderer_source5_evidence.md"
+ ],
+ "next_discriminator": "Neutral clean all-eight gate must preserve every strict/ignored/not-linked/ref/vtable fact and every ordinary semantic token."
+}

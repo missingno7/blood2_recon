@@ -57,6 +57,7 @@ d3d_clip.obj	?ProjectVertexWithBias@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z	0x50f0
 d3d_clip.obj	?d3d_CopyNoExtra@@YIXPAVTLVertex@@0@Z	0x5200	16	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_clippoly.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0x9290	416	EXACT_MATCH	recon/renderer/d3d/d3d_clippoly.cpp
 d3d_clippoly.obj	?d3d_GetPolyVertices@@YAXPAUWorldPoly@@PAPAUSPolyVertex@@PAH@Z	0x8f20	64	EXACT_MATCH	recon/renderer/d3d/d3d_clippoly.cpp
+d3d_device_enumeration.obj	?ours_DDDeviceCallbackExA@@YGHPAU_GUID@@PAD1PAX2@Z	0x36130	48	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
 d3d_draw.obj	?d3d_Clear@@YAXPAULTRect@@K@Z	0x19650	144	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?d3d_ConvertMatrix@@YAXPAUDMatrix@@PAU_D3DMATRIX@@@Z	0x197d0	208	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?d3d_InitPolyDrawPools@@YAXXZ	0x1a3c0	128	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
@@ -98,6 +99,8 @@ d3d_lightadd.obj	?d3d_SetLightAddStates@@YAXH@Z	0x240e0	80	EXACT_MATCH	recon/ren
 d3d_lightadd.obj	?d3d_UnsetLightAddStates@@YAXXZ	0x24130	48	EXACT_MATCH	recon/renderer/d3d/d3d_lightadd.cpp
 d3d_lightmap_pages.obj	?d3d_LightmapPortalVisible@@YAHPAX@Z	0x40850	16	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
+d3d_model_module_lifecycle.obj	?ours_ReleaseModelModuleInterface@@YAXXZ	0x8e90	48	EXACT_MATCH	recon/renderer/d3d/d3d_model_module_lifecycle.cpp
+d3d_model_shadow_helpers.obj	?ours_ModelShadowBuildPlane_12740@@YAXPAX000@Z	0x12740	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp
 d3d_objectqueues.obj	?d3d_LineSystemPreFrame@@YAXXZ	0x247b0	16	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
 d3d_objectqueues.obj	?d3d_PolyGridPreFrame@@YAXXZ	0x2a240	48	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
 d3d_objectqueues.obj	?d3d_ProcessLineSystem@@YAXPAULTObject@@@Z	0x247c0	112	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
