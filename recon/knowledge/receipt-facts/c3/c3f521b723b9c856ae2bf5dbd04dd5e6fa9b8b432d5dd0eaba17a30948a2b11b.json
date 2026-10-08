@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":[],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":{"__warm_fact__":"58e8dce4c38a4b889f7d0e49987389375d0cc83007ffb83836c248c7e2228762"},"unchanged_strict":["drawsprite.obj!?ClipExtra@TLVertex@@SAXPAV1@00M@Z"]}}

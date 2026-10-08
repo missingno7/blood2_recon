@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":9,"distinct_outputs":1,"falsifier":"Slot order unchanged in both variants, or any strict regression.","prediction":{"__warm_fact__":"92d76e897ab6dc40424f58e4fceb8c5bd12638c8e857712477078d5b11091f44"},"refs":{"__warm_fact__":"5bb90cbdca4540d3cd1a018253f04ae80d98bdc0e1bd6f774db849fd83389797"},"verdict":"inconclusive"}}

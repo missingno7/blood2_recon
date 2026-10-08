@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native d3d_DrawSprites places the first Counter at esp+0x18 and the second at esp+0x10 (ours reversed); declaring the counters at function scope at their construction points (v2), or the first at function scope (v1), reverses ICL's slot order and makes d3d_DrawSprites (0x30630) strict."}

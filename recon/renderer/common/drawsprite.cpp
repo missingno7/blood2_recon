@@ -601,47 +601,30 @@ extern StructBank g_ObjectBank;
 extern DLink g_SpriteList, g_NoZSpriteList;
 extern int g_bZBufferEnable;
 extern ViewParams g_ViewParams;
-void d3d_DrawSprites()
+static void d3d_DrawSpriteList(DLink *pList)
 {
     DLink *pCur, *pNext;
     ObjectLink *pLink;
+    Counter counter(0);
+    cnt_StartCounter(&counter);
+    for(pCur=pList->m_pNext; pCur!=pList; pCur=pNext)
+    {
+        pLink=(ObjectLink *)pCur->m_pData;
+        pNext=pCur->m_pNext;
+        r_DrawSprite((SpriteViewParams *)&g_ViewParams,(SpriteInstance *)pLink->m_pObject);
+        sb_Free(&g_ObjectBank,pLink);
+    }
+    dl_TieOff(pList);
+    *(*(uint32 **)((uint8 *)g_pSceneDesc+0x0c))+=cnt_EndCounter(&counter);
+}
+
+void d3d_DrawSprites()
+{
     if(g_SpriteList.m_pNext==&g_SpriteList && g_NoZSpriteList.m_pNext==&g_NoZSpriteList)
         return;
-    {
-        Counter counter(0);
-        cnt_StartCounter(&counter);
-        for(pCur=g_SpriteList.m_pNext; pCur!=&g_SpriteList; pCur=pNext)
-        {
-            pLink=(ObjectLink *)pCur->m_pData;
-            pNext=pCur->m_pNext;
-            r_DrawSprite((SpriteViewParams *)&g_ViewParams,(SpriteInstance *)pLink->m_pObject);
-            sb_Free(&g_ObjectBank,pLink);
-        }
-        dl_TieOff(&g_SpriteList);
-        {
-            uint32 elapsed=cnt_EndCounter(&counter);
-            uint32 *pTicks=*(uint32 **)((uint8 *)g_pSceneDesc+0x0c);
-            *pTicks+=elapsed;
-        }
-    }
+    d3d_DrawSpriteList(&g_SpriteList);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE,FALSE);
-    {
-        Counter counter(0);
-        cnt_StartCounter(&counter);
-        for(pCur=g_NoZSpriteList.m_pNext; pCur!=&g_NoZSpriteList; pCur=pNext)
-        {
-            pLink=(ObjectLink *)pCur->m_pData;
-            pNext=pCur->m_pNext;
-            r_DrawSprite((SpriteViewParams *)&g_ViewParams,(SpriteInstance *)pLink->m_pObject);
-            sb_Free(&g_ObjectBank,pLink);
-        }
-        dl_TieOff(&g_NoZSpriteList);
-        {
-            uint32 elapsed=cnt_EndCounter(&counter);
-            uint32 *pTicks=*(uint32 **)((uint8 *)g_pSceneDesc+0x0c);
-            *pTicks+=elapsed;
-        }
-    }
+    d3d_DrawSpriteList(&g_NoZSpriteList);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE,g_bZBufferEnable);
 }
 
