@@ -126,6 +126,7 @@ d3d_polygrid_queues.obj	?d3d_DrawTranslucentPolyGrids@@YAXXZ	0x2a0f0	96	EXACT_MA
 d3d_polygrid_queues.obj	?d3d_PolyGridInit@@YAXXZ	0x2a190	32	EXACT_MATCH	recon/renderer/d3d/d3d_polygrid_queues.cpp
 d3d_polygrid_queues.obj	?d3d_PolyGridTerm@@YAXXZ	0x2a150	64	EXACT_MATCH	recon/renderer/d3d/d3d_polygrid_queues.cpp
 d3d_sky.obj	??0ViewBoxDef@@QAE@XZ	0xddd0	16	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
+d3d_sky.obj	?r_AddSkyPoly@@YAXPAUWorldPoly@@@Z	0x2a1b0	112	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
 d3d_sky.obj	?r_InitSkyClipperPolies@@YAXXZ	0x2a950	16	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
 d3d_sky.obj	?r_TermSkyClipperPolies@@YAXXZ	0x2a220	64	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
 d3d_surface.obj	?d3d_BlitToScreen@@YAXPAUBlitRequest@@@Z	0x1dc30	80	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp

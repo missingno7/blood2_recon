@@ -106,15 +106,12 @@ void r_InitSkyClipperPolies()
 
 void r_AddSkyPoly(WorldPoly *pPoly)
 {
-    SkyPolyLink *pLink = (SkyPolyLink *)sb_Allocate(&g_DLinkBank);
-    if (!pLink)
-        return;
-
-    pLink->m_pPoly = pPoly;
-    pLink->m_pNext = &g_SkyQueueSentinel;
-    pLink->m_pPrev = g_SkyQueueSentinel.m_pPrev;
-    g_SkyQueueSentinel.m_pPrev->m_pNext = pLink;
-    g_SkyQueueSentinel.m_pPrev = pLink;
+    DLink *pLink;
+    if ((pLink = (DLink *)sb_Allocate(&g_DLinkBank)) != 0)
+    {
+        pLink->m_pData = pPoly;
+        dl_Insert((DLink *)&g_SkyQueueSentinel, pLink);
+    }
 }
 
 void r_TermSkyClipperPolies()
