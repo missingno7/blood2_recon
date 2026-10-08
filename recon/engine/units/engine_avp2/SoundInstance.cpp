@@ -168,6 +168,7 @@ enum SoundType
 // User data slot that remembers which buffer a 3d sample was set up with.
 #define SAMPLE_BUFFER	3
 #define SOUNDINSTANCEFLAG_PAUSED (1<<5)
+#define SOUNDINSTANCEFLAG_ENDLOOP (1<<6)  // Jupiter soundinstance.h
 
 // 0x70 bytes (CLocalSoundInstance / CAmbientSoundInstance).
 class CSoundInstance
@@ -613,10 +614,10 @@ BOOL CSoundInstance::UpdateTimer(DDWORD dwFrameTime)
     {
         if (m_dwPlaySoundFlags & 4)
         {
-            if (duration + m_dwTimer > dwFrameTime)
-                m_dwTimer = duration - dwFrameTime + m_dwTimer;
-            else
+            if (duration + m_dwTimer <= dwFrameTime)
                 m_dwTimer = duration - ((dwFrameTime - m_dwTimer) % duration);
+            else
+                m_dwTimer = duration - dwFrameTime + m_dwTimer;
         }
         else
         {
@@ -631,7 +632,7 @@ BOOL CSoundInstance::UpdateTimer(DDWORD dwFrameTime)
     if (m_dwTimer == 0 && !(m_dwPlaySoundFlags & 4))
     {
         if (!(m_pSoundBuffer->GetSoundBufferFlags() & SOUNDBUFFERFLAG_STREAM) ||
-            !(m_dwSoundInstanceFlags & 0x40))
+            (m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_ENDLOOP))
             return FALSE;
     }
 

@@ -137,10 +137,12 @@ void r_UnloadSystemTexture(TextureData *pTexture)
 // OURS name for the native eviction helper: returns the number evicted, or -1 if no room exists.
 int sc_MakeRoom(CClientMgr *,SysCache *pCache,unsigned long required)
 {
+    DLink *pHead;   // list head held in a register natively (cmp [head+4],head)
     int evicted=0;
+    pHead=&pCache->m_List.m_Head;
     while(required+pCache->m_CurMem>pCache->m_MaxMem) {
-        if(pCache->m_List.m_Head.m_pNext==&pCache->m_List.m_Head) return -1;
-        r_UnloadSystemTexture((TextureData *)pCache->m_List.m_Head.m_pPrev->m_pData);
+        if(pHead->m_pNext==pHead) return -1;
+        r_UnloadSystemTexture((TextureData *)pHead->m_pPrev->m_pData);
         ++evicted;
     }
     return evicted;

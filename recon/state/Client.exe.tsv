@@ -556,6 +556,7 @@ SoundInstance.obj	?Term@CSoundInstance@@UAEXXZ	0x5ef00	176	EXACT_MATCH	recon/eng
 SoundInstance.obj	?Term@CSoundStream@@QAEXXZ	0x5eb60	80	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	?Unload@CSoundInstance@@QAEKXZ	0x5f750	112	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	?UpdateStreamingOutput@CSoundInstance@@UAEKXZ	0x5f6f0	96	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
+SoundInstance.obj	?UpdateTimer@CSoundInstance@@QAEHK@Z	0x5f0a0	224	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	_$E1	0x5ea00	32	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundMgr.obj	??0CLocalSoundInstance@@QAE@XZ	0x63690	32	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	??1CSoundMgr@@QAE@XZ	0x60a60	144	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
@@ -618,6 +619,7 @@ StringHolder.obj	?_DeleteAndDestroyArray@?$CMoArray@VSBank@@VDefaultCache@@@@AAE
 animtracker.obj	?trk_Init@@YAXPAUAnimTracker_t@@PAUModel_t@@K@Z	0x1000	96	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_IsStopped@@YADPAUAnimTracker_t@@@Z	0x1080	64	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_NextPositionFrame@@YAPAUAnimKeyFrame_t@@PAUAnimTracker_t@@KAAK@Z	0x1410	80	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
+animtracker.obj	?trk_ProcessKey@@YAXPAUAnimTracker_t@@PAUAnimKeyFrame_t@@K@Z	0x1380	144	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_Reset@@YAXPAUAnimTracker_t@@@Z	0x11b0	48	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_Update@@YAXPAUAnimTracker_t@@K@Z	0x1060	32	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 basehash.obj	.text$x#9	0x7e1b0	21	EXACT_MATCH	recon/libs/rezmgr/basehash.cpp
@@ -1504,6 +1506,7 @@ render.obj	?r_TermRender@@YAKPAVCClientMgr@@H@Z	0x45650	304	EXACT_MATCH	recon/en
 render.obj	?r_UnbindTexture@@YAXPAUSharedTexture@@@Z	0x457a0	64	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_UnloadSystemTexture@@YAXPAUTextureData@@@Z	0x450e0	80	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?sc_Init@@YAXPAUSysCache@@K@Z	0x45630	32	EXACT_MATCH	recon/engine/DE/win/render.cpp
+render.obj	?sc_MakeRoom@@YAHPAVCClientMgr@@PAUSysCache@@K@Z	0x45080	96	EXACT_MATCH	recon/engine/DE/win/render.cpp
 rezfile.obj	.text$x#21	0x7e1d0	18	EXACT_MATCH	recon/libs/rezmgr/rezfile.cpp
 rezfile.obj	.text$x#46	0x7e1f0	40	EXACT_MATCH	recon/libs/rezmgr/rezfile.cpp
 rezfile.obj	.text$x#65	0x7e220	18	EXACT_MATCH	recon/libs/rezmgr/rezfile.cpp

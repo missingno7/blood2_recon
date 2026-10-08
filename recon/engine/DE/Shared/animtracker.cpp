@@ -272,14 +272,12 @@ static void trk_ProcessKey(AnimTracker *pTracker, AnimKeyFrame *pKey, DDWORD iFr
             }
             else
             {
-                pTracker->m_pPrevFrame = pNext;
-                pTracker->m_pCurFrame = pNext;
+                pTracker->m_pPrevFrame = pTracker->m_pCurFrame = pNext;
             }
         }
         else
         {
-            pTracker->m_pPrevFrame = pKey;
-            pTracker->m_pCurFrame = pKey;
+            pTracker->m_pPrevFrame = pTracker->m_pCurFrame = pKey;
         }
     }
 }

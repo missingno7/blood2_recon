@@ -490,6 +490,7 @@ StringHolder.obj	?SetAllocSize@CStringHolder@@QAEXG@Z	0x2be70	16	EXACT_MATCH	rec
 animtracker.obj	?trk_Init@@YAXPAUAnimTracker_t@@PAUModel_t@@K@Z	0x1000	85	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_IsStopped@@YADPAUAnimTracker_t@@@Z	0x106f	42	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_NextPositionFrame@@YAPAUAnimKeyFrame_t@@PAUAnimTracker_t@@KAAK@Z	0x132c	64	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
+animtracker.obj	?trk_ProcessKey@@YAXPAUAnimTracker_t@@PAUAnimKeyFrame_t@@K@Z	0x12b2	122	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_Reset@@YAXPAUAnimTracker_t@@@Z	0x115d	46	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_Update@@YAXPAUAnimTracker_t@@K@Z	0x1055	26	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 basehash.obj	.text$x#9	0x41a60	21	EXACT_MATCH	recon/libs/rezmgr/basehash.cpp
