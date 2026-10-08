@@ -501,19 +501,31 @@ extern void r_DrawPolyGrid(PolyGrid_t *,ViewParams *,int);
 
 static void ours_DrawPolyGridList(DLink *head)
 {
-    DLink *link=head->m_pNext;
-    while(link!=head)
+    DLink *link, *next;
+    OursPolyGridLink *entry;
+
+    for(link=head->m_pNext; link!=head; link=next)
     {
-        OursPolyGridLink *entry=(OursPolyGridLink *)link->m_pData;
-        DLink *next=link->m_pNext;
+        entry=(OursPolyGridLink *)link->m_pData;
+        next=link->m_pNext;
         r_DrawPolyGrid(entry->object,(ViewParams *)&g_ViewParams,0);
         sb_Free(&g_ObjectBank,entry);
-        link=next;
     }
     dl_TieOff(head);
 }
-void d3d_DrawSolidPolyGrids() { ours_DrawPolyGridList(&g_SolidPolyGridList); }
-void d3d_DrawTranslucentPolyGrids() { ours_DrawPolyGridList(&g_TranslucentPolyGridList); }
+void d3d_DrawSolidPolyGrids()
+{
+    if(g_SolidPolyGridList.m_pNext==&g_SolidPolyGridList)
+        return;
+    ours_DrawPolyGridList(&g_SolidPolyGridList);
+}
+
+void d3d_DrawTranslucentPolyGrids()
+{
+    if(g_TranslucentPolyGridList.m_pNext==&g_TranslucentPolyGridList)
+        return;
+    ours_DrawPolyGridList(&g_TranslucentPolyGridList);
+}
 
 // OURS names for ObjectHandler row7; B2 init2cd40/23,term2cd00/53.
 // This source records lifetime/effects, not native individual zero-store order.

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native solid/translucent polygrid drivers test the empty list first and return without tying off (0x2a301 -> 0x2a34e), then run a for loop with its own test; adding the early return makes d3d_DrawSolidPolyGrids and d3d_DrawTranslucentPolyGrids strict."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":1,"distinct_outputs":0,"falsifier":"Either driver not strict, or any strict regression.","prediction":{"__warm_fact__":"e8afbe83ffe0ae45d2d5141e6300d2433b11816eb942eb44b65b15be710a5e28"},"refs":["recon/results/20261008T183359049651Z-opus-render-1-f9221b16b289.json"],"verdict":"inconclusive"}}
