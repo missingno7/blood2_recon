@@ -92,6 +92,7 @@ class SearchTests(Base):
         self.assertEqual(result['strict_in_all_modules'], [])
         self.assertEqual(r['family'], 'test')
 
+
     def test_productivity_ignores_novel_worse_and_peer_regressing_outputs(self):
         rows = [
             {'round': 1, 'new_effective_output': True, 'modules': {'Client.exe': {
@@ -134,6 +135,38 @@ class SearchTests(Base):
         with self.assertRaisesRegex(ValueError, 'introduces'):
             A.acceptance_syntax_patch([{'old': 'int x;', 'new': 'volatile int x;'}])
         A.acceptance_syntax_patch([{'old': 'volatile int x;', 'new': 'volatile int  x;'}])   # existing token kept
+
+class ReproducibilityTests(Base):
+    def test_unproven_codegen_drift_does_not_hide_proof_fact_changes(self):
+        strict = {'obj': 'unit.obj', 'func': '?strict@@YAXXZ', 'status': 'EXACT_MATCH',
+                  'rva': '0x1000', 'expected': '0x1000', 'size': 16, 'problems': []}
+        protected = {'obj': 'unit.obj', 'func': '?not_linked@@YAXXZ', 'status': 'NOT_LINKED',
+                     'expected': '0x2000', 'size': 8, 'problems': []}
+        unproven = {'obj': 'unit.obj', 'func': '?uncertain@@YAXXZ', 'status': 'UNPROVEN',
+                    'expected': '0x3000', 'size': 24, 'problems': ['24 bytes differ']}
+        left = {'sample.dll': {'results': [strict.copy(), protected.copy(), unproven.copy()],
+                               'bindings': {}, 'conflicts': {}, 'vtables': []}}
+        right = json.loads(json.dumps(left))
+        right['sample.dll']['results'][2]['size'] = 32
+        right['sample.dll']['results'][2]['problems'] = ['32 bytes differ']
+        self.assertEqual(P.reproducibility_status(left), P.reproducibility_status(right))
+        self.assertTrue(P.same_object_inventory({'sample.dll': {'unit.obj': 'a'}},
+                                                {'sample.dll': {'unit.obj': 'b'}}))
+
+        for field, value in [('status', 'FUNCTION_MATCH_STRICT'), ('rva', '0x1010'),
+                            ('size', 17), ('obj', 'other.obj')]:
+            changed = json.loads(json.dumps(right))
+            changed['sample.dll']['results'][0][field] = value
+            self.assertNotEqual(P.reproducibility_status(left), P.reproducibility_status(changed), field)
+        for field, value in [('expected', '0x2010'), ('size', 9), ('obj', 'other.obj')]:
+            changed = json.loads(json.dumps(right))
+            changed['sample.dll']['results'][1][field] = value
+            self.assertNotEqual(P.reproducibility_status(left), P.reproducibility_status(changed), field)
+        changed = json.loads(json.dumps(right))
+        changed['sample.dll']['results'][2]['status'] = 'CONTENT_EQUIVALENT_AMBIGUOUS'
+        self.assertNotEqual(P.reproducibility_status(left), P.reproducibility_status(changed))
+        self.assertFalse(P.same_object_inventory({'sample.dll': {'unit.obj': 'a'}},
+                                                 {'sample.dll': {'other.obj': 'b'}}))
 
 
 class ObjectCacheTests(Base):

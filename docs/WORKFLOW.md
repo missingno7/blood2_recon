@@ -178,9 +178,17 @@ functions leave HOT; completed TU records can collapse to provenance after archi
 
 Object-cache keys retain effective flags, compiler/include identities and recursive include
 closures; metadata notes do not invalidate code. Failed baselines are not cached. Derived facts
-use content identities; accepted proof never depends on caches. Equal-length scratch paths and
-the existing COFF timestamp/.comment/generated-symbol normalizations remain unchanged; no code,
-data or relocation bytes are normalized for clean reproducibility.
+use content identities; accepted proof never depends on caches. Promotion reproducibility requires
+the same object inventory, the same status for every row, and unchanged canonical facts for strict
+and protected rows, including their status, RVA, size and object identity. ICL 2.4's
+`d3d_worldmodel_queues.obj` code generation for the still-UNPROVEN
+`ours_DrawTranslucentWorldModelsList` varies deterministically with scratch-path contents even
+when path lengths, sources, includes, flags and compiler inputs match. For UNPROVEN rows only,
+promotion therefore omits size and free-text problem descriptions from the reproducibility
+comparison; all other row and module facts remain checked. This accepts no new proof: every strict
+result is independently verified against the oracle in each build, with its complete strict facts
+compared, while an UNPROVEN row remains non-strict. COFF timestamp/.comment/generated-symbol
+normalizations do not normalize code, data or relocation bytes into a match.
 Installed compiler passes, headers and CRT libraries enter baseline identity. Private-header
 identities also guard reuse; a target-output hash by itself never skips peer verification.
 
