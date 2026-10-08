@@ -417,12 +417,11 @@ struct ModelAnimArrayView {
 ModelAnim_t *model_FindAnimationRecord(Model *pModel, char *pName)
 {
     ModelAnimArrayView *pModelView = (ModelAnimArrayView *)pModel;
-    ModelAnimRecordView *pRecords = pModelView->ours_animRecordsf4;
     unsigned long i;
 
     for (i = 0; i < pModelView->ours_animCountf8; ++i) {
-        if (stricmp(pRecords[i].ours_name00, pName) == 0)
-            return (ModelAnim_t *)&pRecords[i];
+        if (stricmp(pModelView->ours_animRecordsf4[i].ours_name00, pName) == 0)
+            return (ModelAnim_t *)&pModelView->ours_animRecordsf4[i];
     }
     return 0;
 }

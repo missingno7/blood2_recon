@@ -1,0 +1,40 @@
+# Engine structural pass + bounded non-monotonic exploration (opus-structural-1, 2026-10-08)
+
+Published (full engine builds x2, additions only): model_FindAnimationRecord strict in both oracles
+(Client 0x38a00 112 B, Server 0x151d0 74 B). Cause: native re-reads pModel->m_Anims (+0xf4) per iteration
+and at return (stricmp call blocks hoisting); the reconstruction cached it in a TU-private view local,
+changing register allocation (and forcing a Server ebp frame). Same "cached view-pointer local" form is
+a candidate cause in other model_construct helpers; the small node helpers differ by control-flow form
+(native: count=1; if(flagsOnly && !(flags&4)) count=0;), i.e. per-function work.
+
+## x87 / SIB families = VC5 TU symbol-count context, mostly NOT one lever
+Diagnostic forced-include filler scans (build/ctxscan.py, never promoted), N=0..255/511:
+- Reachable by some count shift: impl_common C6/S3, collision C2/S3, MoveObject C1, de_mainworld S1
+  (MatVMul), C_Util 1, de_objects S1 (MatMul), model_construct S2, geomroutines 1, SMoveAbstract 1:
+  ~21 functions (~10 KB) whose source is already right modulo TU context.
+- Not reachable: serverde_impl, S_Net, particlesystem, linesystem, de_objects C, SoundTrack,
+  clippoly, objectmgr, lasm, MoveObject S, lmessage readers: source-form, not context.
+- Per TU there is no common N: valid-N sets are periodic windows (periods 16..256) that do not
+  intersect -> no single declaration-count fix; each needs its whole-TU composition.
+- /YX (msdev automatic PCH) for the engine: Server identical, Client -352 B -> falsified.
+  (Earlier scratch run with MSYS-mangled /YX args was void; use MSYS_NO_PATHCONV=1.)
+- Unanchored identity (20.6 KB): NetMgr 7 KB real gap; most of the rest are header-inline COMDAT
+  copies kept from other TUs (CPacket::WriteType, MatMul, ??_G) and _$E initialisers -> accounting.
+- clientde_impl_sys: 7 cis_* blits share an inlined RGB->565/555 conversion whose term order differs;
+  not count-reachable and no permutation of the helper's terms moves it -> open.
+
+## Bounded non-monotonic exploration (owner experiment)
+Canonical monotonic gate unchanged; private frontier <=3, dedup by output, <=3 follow-ups.
+Region A lmessage (C 29/38, S 44/44): 8 Client near-misses = inlined CheckAutoReset field-load order
+  + inlined packet copy [base+index] order; out-of-line copies strict. 7 equivalent helper forms:
+  4 output-identical (duplicates), 3 lose WriteDWord -336 B (extra local symbol) with no gain ->
+  frontier empty; closed after 1 iteration.
+Region B Huffman (C 16/18, S 22/24): H1 = engine-converge-1 native-order candidate with Decode:
+  C +1 (Decode) / -1 (Save 320 B). Follow-ups: (1) Decode local sets: D1/D3 same as H1, D2 recovers
+  Save but loses Decode; (2) scoped local / Decode after Save: same as H1 (whole-TU deferred codegen);
+  (3) count scan: H1 + N in {18,22,26,30} mod 32 => C 17/19, Decode AND Save strict, no loss (proof the
+  regression is pure TU context). Attested Shogo-Linux unit members (ShowBytes, ReadNextToken prototypes,
+  HNode::GetIndex/TracePath, IsLeaf, Huffman::GetRoot exist in elf server.dll) as file-local
+  prototypes: lose Decode too -> dominated. Budget exhausted -> discarded; canonical untouched.
+  Next genuine route if reopened: the Linux member inventory/order in Huffman.h (shared with
+  servermgr_lt1.h consumers -> wider coupled region).
