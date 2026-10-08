@@ -235,18 +235,17 @@ struct ModelAnimModelNodeFlagsView {
 void model_FillAnimNodeTable(void *animation, ModelAnimNodeView *node, unsigned long *index)
 {
     unsigned long i;
-    ModelAnimModelNodeFlagsView *modelNode = (ModelAnimModelNodeFlagsView *)node->ours_model_node00;
-    if (modelNode->ours_flags2e & 4) {
+    if (((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->ours_flags2e & 4) {
         ((ModelAnimNodeTableView *)animation)->ours_table14[*index] = node;
         ++*index;
     }
     i = 0;
-    if (i < modelNode->ours_child_count34) {
+    if (i < ((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->ours_child_count34) {
         do {
             model_FillAnimNodeTable(animation,
                 (ModelAnimNodeView *)((char *)node->ours_children30 + i * 0x34), index);
             ++i;
-        } while (i < modelNode->ours_child_count34);
+        } while (i < ((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->ours_child_count34);
     }
 }
 void model_BuildAnimNodeTable(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation)
@@ -289,9 +288,9 @@ unsigned long model_CountFlaggedNodes(ModelFlaggedNodeView *node, unsigned long 
 {
     unsigned long count;
     unsigned long i;
-    if (!flagsOnly) count = 1;
-    else if (node->ours_flags2e & 4) count = 1;
-    else count = 0;
+    count = 1;
+    if (flagsOnly && !(node->ours_flags2e & 4))
+        count = 0;
     i = 0;
     if (i < node->ours_child_count34) {
         do {
@@ -1050,13 +1049,7 @@ DMatrix *model_MakeTransforms(Model *pModel, void *pAnimA, void *pAnimB,
                               float fraction, DMatrix *pOutputMatrices)
 {
     DMatrix identity;
-    unsigned long i;
-    for (i = 0; i < 16; ++i)
-        ((float *)&identity)[i] = 0.0f;
-    identity.m[0][0] = 1.0f;
-    identity.m[1][1] = 1.0f;
-    identity.m[2][2] = 1.0f;
-    identity.m[3][3] = 1.0f;
+    Mat_Identity(&identity);
 
     g_ModelTransformFrameA_OURS = frameA;
     g_ModelTransformFrameB_OURS = frameB;
@@ -1196,13 +1189,12 @@ void model_FillAllNodes(ModelFlaggedNodeOwnerView *owner,
                         ModelFlaggedNodeView *node, unsigned long *index)
 {
     unsigned long i;
-    unsigned long current = *index;
-    *(unsigned short *)((unsigned char *)node + 0x2c) = (unsigned short)current;
-    ((ModelFlaggedNodeView **)owner->ours_all_nodes80)[current] = node;
-    *index = current + 1;
+    *(unsigned short *)((unsigned char *)node + 0x2c) = (unsigned short)*index;
+    ((ModelFlaggedNodeView **)owner->ours_all_nodes80)[*index] = node;
+    ++*index;
 
     i = 0;
-    if (node->ours_child_count34 != 0) {
+    if (i < node->ours_child_count34) {
         do {
             ModelFlaggedNodeView *child = (ModelFlaggedNodeView *)
                 ((unsigned char *)node->ours_children30 + i * 0x38);

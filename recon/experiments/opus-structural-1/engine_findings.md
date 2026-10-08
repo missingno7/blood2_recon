@@ -38,3 +38,17 @@ Region B Huffman (C 16/18, S 22/24): H1 = engine-converge-1 native-order candida
   prototypes: lose Decode too -> dominated. Budget exhausted -> discarded; canonical untouched.
   Next genuine route if reopened: the Linux member inventory/order in Huffman.h (shared with
   servermgr_lt1.h consumers -> wider coupled region).
+
+## Model helper family: direct member access (published)
+Native re-reads through the owning pointer (node->m_pModelNode, *index, pModel->m_Anims) where the
+reconstruction cached decompiler-style locals; plus MakeTransforms initialises its identity with the
+header inline Mat_Identity (Server calls the strict 0xe353 copy, Client inlines it). Strict in both
+oracles: model_CountFlaggedNodes, model_FillAllNodes, model_FillAnimNodeTable, model_MakeTransforms
+(+8 rows, Client +480 B, Server +307 B). Residual in family: AddToStringList (all size-expression forms
+fold identically; native (len+1)+7 split unexplained), Destroy (&m_Anims[i] operand order, no address
+form moves it). Caution measured: dropping an OURS cast made model_construct's COMDAT quat_Slerp copy
+match, which breaks the $T temp bijection with impl_common's kept copy (-3 strict there) -> duplicate
+COMDAT matches are not gains; full builds catch this, single-object checks do not.
+Side lead (not pursued): Client inline decisions of CPacket::WriteType/ReadType<BYTE> and
+CMoArray<BYTE> members disagree across 4-5 TUs (native calls WriteType<BYTE> 0x1820 where ours inlines
+it and calls Insert) -> packet.h per-TU accessor guards are the place to look.
