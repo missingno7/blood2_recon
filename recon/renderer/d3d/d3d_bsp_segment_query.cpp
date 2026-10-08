@@ -132,3 +132,40 @@ Node *ours_QueryWorldNode_00c390(Node *rootNode,
     }
 
 }
+
+// r_BindCachedLightmap (B2 0xc6c0) is the last function of this unit: it is called with
+// stack arguments from three other units (0xcc44, 0xe08e, 0x394dd) and has no -Qip
+// register entry. The cached page view: byte count +8, frame code +0xc, texture +0x14.
+struct RTexture;
+struct CachedLightmapPage
+{
+    uint32 m_Unknown00[2];
+    uint32 m_MemoryBytes;          // +0x08
+    uint32 m_FrameCode;            // +0x0c
+    uint32 m_Unknown10;
+    LPDIRECT3DTEXTURE2 m_pTexture; // +0x14
+};
+extern LPDIRECT3DDEVICE3 g_pD3DDevice;
+extern RenderStruct *g_pStruct;
+extern RTexture *g_pBoundTextures[2];              // 0x10053560
+extern int g_LightmapTextureStage;                 // 0x10053078
+extern WORD g_CurFrameCode;                        // 0x10052a5c
+
+int r_BindCachedLightmap(WorldPoly *pPoly)
+{
+    CachedLightmapPage *pPage = *(CachedLightmapPage **)((uint8 *)pPoly + 0x2c);
+
+    if(!pPage)
+        return 0;
+    if((RTexture *)pPage == g_pBoundTextures[g_LightmapTextureStage])
+        return 1;
+
+    if(pPage->m_FrameCode != g_CurFrameCode)
+    {
+        g_pStruct->m_Unknown40[1] += pPage->m_MemoryBytes; // RenderStruct +0x44
+        pPage->m_FrameCode = g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
+    g_pBoundTextures[g_LightmapTextureStage] = (RTexture *)pPage;
+    return 1;
+}

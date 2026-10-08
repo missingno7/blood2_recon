@@ -46,6 +46,7 @@ counter.obj	??0Counter@@QAE@K@Z	0x166a0	48	EXACT_MATCH	recon/engine/units/engine
 counter.obj	?EndMicro@Counter@@QAEKXZ	0x166d0	48	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
 counter.obj	?cnt_EndCounter@@YAKPAVCounter@@@Z	0x16690	16	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
 counter.obj	?cnt_StartCounter@@YAXPAVCounter@@@Z	0x16680	16	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
+d3d_bsp_segment_query.obj	?r_BindCachedLightmap@@YAHPAUWorldPoly@@@Z	0xc6c0	128	EXACT_MATCH	recon/renderer/d3d/d3d_bsp_segment_query.cpp
 d3d_clip.obj	?ClipBottom@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x4b70	704	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_clip.obj	?ClipFar@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x4e30	688	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_clip.obj	?ClipLeft@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x4350	704	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp

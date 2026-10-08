@@ -1874,8 +1874,7 @@
    ],
    "functions": {
     "d3d.ren": {
-     "r_ReallyDrawSinglePassLMPoly": "0x37b60",
-     "r_BindCachedLightmap": "0xc6c0"
+     "r_ReallyDrawSinglePassLMPoly": "0x37b60"
     },
     "d3d.ren@sdk24.2a": {}
    },
@@ -2721,7 +2720,8 @@
    ],
    "functions": {
     "d3d.ren": {
-     "ours_QueryWorldNode_00c390": "0xc390"
+     "ours_QueryWorldNode_00c390": "0xc390",
+     "r_BindCachedLightmap": "0xc6c0"
     },
     "d3d.ren@sdk24.2a": {
      "ours_QueryWorldNode_00c390": "0xdde0"
@@ -2737,6 +2737,10 @@
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
     ]
+   },
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
    }
   },
   {

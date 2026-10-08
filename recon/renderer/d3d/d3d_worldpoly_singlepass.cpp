@@ -95,24 +95,8 @@ static WORD ReadVertexCount(const void *pData, unsigned offset)
     return value;
 }
 
-static int r_BindCachedLightmap(WorldPoly *pPoly)
-{
-    CachedLightmapPage *pPage = (CachedLightmapPage *)ReadPointer(pPoly, kPolyCachedLightmap);
-    const unsigned stage = (unsigned)g_LightmapTextureStage;
-    if(!pPage)
-        return 0;
-    if((RTexture *)pPage == g_pBoundTextures[stage])
-        return 1;
-
-    if(pPage->m_FrameCode != (uint32)g_CurFrameCode)
-    {
-        g_pStruct->m_Unknown40[1] += pPage->m_MemoryBytes; // RenderStruct +0x44
-        pPage->m_FrameCode = (uint32)g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(stage, pPage->m_pTexture);
-    g_pBoundTextures[stage] = (RTexture *)pPage;
-    return 1;
-}
+// Last function of the d3d_bsp_segment_query.cpp unit (B2 0xc6c0), called with stack arguments.
+extern int r_BindCachedLightmap(WorldPoly *pPoly);
 
 enum ClipPlaneId
 {
