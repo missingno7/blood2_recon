@@ -31,6 +31,11 @@ struct WarpCoords {
     WARP_FIXED m_SourceX, m_SourceY;
 };
 
+// COUNT-CONTEXT RESIDUE (OURS): the AVP2 pixel-format declarations below (Pixel16/Pixel32, PFormat,
+// g_ScreenFormat, g_nScreenPixelBytes) are no longer used -- Blood II's warp drawers are 16-bit only
+// (interface_helpers.cpp) and need none of them at link time. Removing the declarations changes VC5's
+// register allocation of the strict clip helpers of this TU; the original header's declarations in their
+// place are unknown, so they stay as placeholders until that context is recovered.
 class Pixel16 {
 public:
     typedef uint16 type;
@@ -101,20 +106,22 @@ inline LTBOOL cis_IsScreenSurface(CisSurface *pSurface)
 {
     return pSurface == &g_ScreenSurface;
 }
-inline void *cis_LockSurface(CisSurface *pSurface, long &pitch, LTBOOL bSetDirty=LTFALSE)
+// Pitch in pixels (WORDs), as the native lock of the warp drawers (screen: byte pitch >> 1).
+inline uint16 *cis_LockSurface(CisSurface *pSurface, uint32 &pitch)
 {
     void *pData;
+    long bytePitch;
     if (!g_pCisRenderStruct) return LTNULL;
-    pitch = 0;
     if (cis_IsScreenSurface(pSurface)) {
         if (g_pCisRenderStruct->LockScreen(0, 0, g_ScreenSurface.m_Width,
-                g_ScreenSurface.m_Height, &pData, &pitch)) return pData;
+                g_ScreenSurface.m_Height, &pData, &bytePitch)) {
+            pitch = (uint32)bytePitch >> 1;
+            return (uint16*)pData;
+        }
         return LTNULL;
     }
     pitch = pSurface->m_Pitch;
-    pData = g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
-    if (bSetDirty && pData) pSurface->m_Flags |= 4;
-    return pData;
+    return (uint16*)g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
 }
 inline void cis_UnlockSurface(CisSurface *pSurface)
 {

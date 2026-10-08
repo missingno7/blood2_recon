@@ -18,35 +18,32 @@
 // Used for drawing warps.
 // ---------------------------------------------------------------------------------------- //
 
-template<class P>
 class DrawerCopy
 {
 public:
-	static void Process(P &destPos, typename P::type srcPos)
+	static void Process(uint16 *pDestPos, uint16 srcPos)
 	{
-		destPos = srcPos;
+		*pDestPos = srcPos;
 	}
 };
 
-template<class P>
 class DrawerTransparent
 {
 public:
-	static void Process(P &destPos, typename P::type srcPos)
+	static void Process(uint16 *pDestPos, uint16 srcPos)
 	{
-		if(srcPos != P::GetGenericColor(g_TransparentColor))
-			destPos = srcPos;
+		if(srcPos != g_TransparentColor.wVal)
+			*pDestPos = srcPos;
 	}
 };
 
-template<class P>
 class DrawerTransparentSolidColor
 {
 public:
-	static void Process(P &destPos, typename P::type srcPos)
+	static void Process(uint16 *pDestPos, uint16 srcPos)
 	{
-		if(srcPos != P::GetGenericColor(g_TransparentColor))
-			destPos = g_SolidColor;
+		if(srcPos != g_TransparentColor.wVal)
+			*pDestPos = g_SolidColor.wVal;
 	}
 };
 
@@ -427,40 +424,27 @@ LTBOOL cis_Clip2dPoly(LTWarpPt* &pVerts, int &nVerts, float rectLeft, float rect
 }
 
 
-// interface_helpers.h's inline lock helpers, left out of line after cis_DrawWarp and
-// cis_DrawWarpTransparent.
-// FUNCTION: LITHTECH 0x00442d50 ?cis_LockSurface@@YAPAXPAVCisSurface@@AAJI@Z
-// FUNCTION: LITHTECH 0x00443050 ?cis_UnlockSurface@@YAXPAVCisSurface@@@Z
-
-// The Pixel32 instantiations are called out of line; the Pixel16 ones are inlined.
-// FUNCTION: LITHTECH 0x00443490 ?cis_DrawWarp_T@@YAKPAVCisSurface@@0PAUWarpCoords@@1KKPAVPixel32@@PAV?$DrawerCopy@VPixel32@@@@@Z
-// FUNCTION: LITHTECH 0x00443720 ?cis_DrawWarp_T@@YAKPAVCisSurface@@0PAUWarpCoords@@1KKPAVPixel32@@PAV?$DrawerTransparent@VPixel32@@@@@Z
-// FUNCTION: LITHTECH 0x004439c0 ?cis_DrawWarp_T@@YAKPAVCisSurface@@0PAUWarpCoords@@1KKPAVPixel32@@PAV?$DrawerTransparentSolidColor@VPixel32@@@@@Z
-template<class P, class Drawer>
-LTRESULT cis_DrawWarp_T(CisSurface *pDest, CisSurface *pSrc,
-	WarpCoords *pLeftCoords, WarpCoords *pRightCoords, uint32 minY, uint32 maxY,
-	P *pixelType, Drawer *drawerType)
+// Blood II 2.1 Client.exe 0x30770 / 0x30a20 / 0x30ce0: the 16-bit warp drawer, expanded (inline) into each of
+// the three entry points, which report errors under their own names. The span loop runs to an end pointer.
+template<class Drawer>
+inline LTBOOL cis_DrawWarp_T(CisSurface *pDest, CisSurface *pSrc,
+	WarpCoords *pLeftCoords, WarpCoords *pRightCoords, uint32 minY, uint32 maxY, Drawer *drawerType)
 {
 	WarpCoords *pLeft, *pRight, *pTempLeft, *pTempRight;
-	uint8 *pSrcData, *pDestData;
-	P srcData, destData, destPos;
-	uint32 y, xCounter;
+	uint16 *pSrcData, *pDestData, *pDestPos, *pDestEnd;
+	uint32 y, srcPitch, destPitch;
 	WARP_FIXED curSourceX, curSourceY, sourceXInc, sourceYInc;
-	long spanWidth, srcPixelPitch, srcPitch, destPitch;
+	long spanWidth;
 	LTBOOL bError;
 
 
 	bError = LTTRUE;
-	pSrcData = (uint8*)cis_LockSurface(pSrc, srcPitch);
+	pSrcData = cis_LockSurface(pSrc, srcPitch);
 	if(pSrcData)
 	{
-		pDestData = (uint8*)cis_LockSurface(pDest, destPitch, LTTRUE);
+		pDestData = cis_LockSurface(pDest, destPitch);
 		if(pDestData)
 		{
-			srcData = pSrcData;
-			destData = pDestData;
-			srcPixelPitch = srcPitch / g_nScreenPixelBytes;
-
 			bError = LTFALSE;
 
 			pLeft = pLeftCoords + minY;
@@ -489,14 +473,12 @@ LTRESULT cis_DrawWarp_T(CisSurface *pDest, CisSurface *pSrc,
 					sourceXInc = (pTempRight->m_SourceX - curSourceX) / spanWidth;
 					sourceYInc = (pTempRight->m_SourceY - curSourceY) / spanWidth;
 
-					destPos = &pDestData[y*destPitch + pTempLeft->m_DestX*g_nScreenPixelBytes];
-					xCounter = spanWidth;
-					while(xCounter)
+					pDestPos = &pDestData[y*destPitch + pTempLeft->m_DestX];
+					pDestEnd = pDestPos + spanWidth;
+					while(pDestPos < pDestEnd)
 					{
-						xCounter--;
-
-						Drawer::Process(destPos, srcData[(curSourceY>>WARP_FIXED_SHIFT)*srcPixelPitch + (curSourceX>>WARP_FIXED_SHIFT)]);
-						++destPos;
+						Drawer::Process(pDestPos, pSrcData[(curSourceY>>WARP_FIXED_SHIFT)*srcPitch + (curSourceX>>WARP_FIXED_SHIFT)]);
+						++pDestPos;
 						curSourceX += sourceXInc;
 						curSourceY += sourceYInc;
 					}
@@ -512,74 +494,35 @@ LTRESULT cis_DrawWarp_T(CisSurface *pDest, CisSurface *pSrc,
 		cis_UnlockSurface(pSrc);
 	}
 
-	if(bError)
-		RETURN_ERROR(1, cis_DrawWarp, LT_ERROR)
-	else
-		return LT_OK;
+	return !bError;
 }
 
 
-// FUNCTION: LITHTECH 0x00442ac0
 LTRESULT cis_DrawWarp(CisSurface *pDest, CisSurface *pSrc,
 	WarpCoords *pLeftCoords, WarpCoords *pRightCoords, uint32 minY, uint32 maxY)
 {
-	if(g_ScreenFormat.m_eType == BPP_16)
-	{
-		return cis_DrawWarp_T(pDest, pSrc, pLeftCoords, pRightCoords,
-			minY, maxY, (Pixel16*)LTNULL, (DrawerCopy<Pixel16>*)LTNULL);
-	}
-	else if(g_ScreenFormat.m_eType == BPP_32)
-	{
-		return cis_DrawWarp_T(pDest, pSrc, pLeftCoords, pRightCoords,
-			minY, maxY, (Pixel32*)LTNULL, (DrawerCopy<Pixel32>*)LTNULL);
-	}
-	else
-	{
-		ASSERT(LTFALSE);
-		return LT_ERROR;
-	}
+	if(!cis_DrawWarp_T(pDest, pSrc, pLeftCoords, pRightCoords, minY, maxY, (DrawerCopy*)LTNULL))
+		RETURN_ERROR(1, cis_DrawWarp, LT_ERROR);
+
+	return LT_OK;
 }
 
 
-// FUNCTION: LITHTECH 0x00442dd0
 LTRESULT cis_DrawWarpTransparent(CisSurface *pDest, CisSurface *pSrc,
 	WarpCoords *pLeftCoords, WarpCoords *pRightCoords, uint32 minY, uint32 maxY)
 {
-	if(g_ScreenFormat.m_eType == BPP_16)
-	{
-		return cis_DrawWarp_T(pDest, pSrc, pLeftCoords, pRightCoords,
-			minY, maxY, (Pixel16*)LTNULL, (DrawerTransparent<Pixel16>*)LTNULL);
-	}
-	else if(g_ScreenFormat.m_eType == BPP_32)
-	{
-		return cis_DrawWarp_T(pDest, pSrc, pLeftCoords, pRightCoords,
-			minY, maxY, (Pixel32*)LTNULL, (DrawerTransparent<Pixel32>*)LTNULL);
-	}
-	else
-	{
-		ASSERT(LTFALSE);
-		return LT_ERROR;
-	}
+	if(!cis_DrawWarp_T(pDest, pSrc, pLeftCoords, pRightCoords, minY, maxY, (DrawerTransparent*)LTNULL))
+		RETURN_ERROR(1, cis_DrawWarpTransparent, LT_ERROR);
+
+	return LT_OK;
 }
 
 
-// FUNCTION: LITHTECH 0x00443080
 LTRESULT cis_DrawWarpSolidColor(CisSurface *pDest, CisSurface *pSrc,
 	WarpCoords *pLeftCoords, WarpCoords *pRightCoords, uint32 minY, uint32 maxY)
 {
-	if(g_ScreenFormat.m_eType == BPP_16)
-	{
-		return cis_DrawWarp_T(pDest, pSrc, pLeftCoords, pRightCoords,
-			minY, maxY, (Pixel16*)LTNULL, (DrawerTransparentSolidColor<Pixel16>*)LTNULL);
-	}
-	else if(g_ScreenFormat.m_eType == BPP_32)
-	{
-		return cis_DrawWarp_T(pDest, pSrc, pLeftCoords, pRightCoords,
-			minY, maxY, (Pixel32*)LTNULL, (DrawerTransparentSolidColor<Pixel32>*)LTNULL);
-	}
-	else
-	{
-		ASSERT(LTFALSE);
-		return LT_ERROR;
-	}
+	if(!cis_DrawWarp_T(pDest, pSrc, pLeftCoords, pRightCoords, minY, maxY, (DrawerTransparentSolidColor*)LTNULL))
+		RETURN_ERROR(1, cis_DrawWarpSolidColor, LT_ERROR);
+
+	return LT_OK;
 }
