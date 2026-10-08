@@ -21,6 +21,7 @@
 // Layout views: the parts of engine structures this TU reads that servermgr_lt1.h does not spell out are
 //   declared here as views (SI* types, OURS) instead of growing the shared header (TU-context: the shared
 //   header's declaration count shifts S_Net.cpp's code, recon/engine/LOG.md).
+#define __SOUNDTRACK_ISDONE__   // OURS: CSoundTrack::IsDone inline for si_IsSoundDone (servermgr_lt1.h guard)
 #include <string.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -2789,7 +2790,7 @@ static DRESULT si_IsSoundDone(HSOUNDDE hSound, DBOOL *bDone)
     if(!pSoundTrack)
         RETURN_ERROR(1, ServerDE::GetSoundDuration, DE_INVALIDPARAMS);
 
-    *bDone = !(!pSoundTrack->m_pSoundData || pSoundTrack->m_fTimeLeft > 0.0f);
+    *bDone = pSoundTrack->IsDone();
     return LT_OK;
 	}
 

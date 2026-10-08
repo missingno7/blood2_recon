@@ -164,6 +164,18 @@ public:
 	}
     void        SetRemove(BOOL bRemove) {m_bRemove = bRemove;}  // (A) inline (Linux: SetRemove__11CSoundTracki)
     float       GetTimeLeft()   {return m_fTimeLeft;}           // (A) inline (Linux: GetTimeLeft__11CSoundTrack)
+#ifdef __SOUNDTRACK_ISDONE__     // OURS: TU-context guard (serverde_impl.cpp only): these genuine inlines, declared for
+                                 //   every TU, shift strict functions in C_Util, MoveObject, NetMgr, S_Net, s_client, shellnet
+    BOOL        IsTrackTime()   {return m_pSoundData != NULL;}  // (S) inline (Linux: IsTrackTime__11CSoundTrack); body OURS
+    BOOL        IsDone()        // (S) inline (Linux: IsDone__11CSoundTrack); Jupiter form without the later client refs
+    {
+        if(!IsTrackTime())
+            return FALSE;
+        if(m_fTimeLeft > 0.0f)
+            return FALSE;
+        return TRUE;
+    }
+#endif
     float       GetStartTime()  {return m_fStartTime;}          // (A) inline (Linux: GetStartTime__11CSoundTrack)
     // Some sounds the client has to tell us when it's done (A; mask 0x228 [STRICT Server.dll 0x1e591,
     // out-of-line COMDAT of S_Net.cpp]; the Shogo 2.2 debug build tests 0x828).

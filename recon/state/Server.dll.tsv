@@ -1393,6 +1393,7 @@ serverde_impl.obj	?si_HandleToObject@@YAPAUBaseClass_t@@PAVDObject@@@Z	0x23ba1	1
 serverde_impl.obj	?si_IntRandom@@YAHHH@Z	0x23f6e	24	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_IsCommandOn@@YADPAUHCLIENT_t@@H@Z	0x244c4	44	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_IsKindOf@@YADPAUHCLASS_t@@0@Z	0x22eb3	45	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
+serverde_impl.obj	?si_IsSoundDone@@YAKPAUHSOUNDDE_t@@PAD@Z	0x2468d	94	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_KickClient@@YAXPAUHCLIENT_t@@@Z	0x243ef	25	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_KillSound@@YAKPAUHSOUNDDE_t@@@Z	0x246eb	25	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_LoadWorld@@YAKPADK@Z	0x2266c	30	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
