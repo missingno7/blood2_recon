@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native wrapper 0x35fa0 loads eax=&g_TranslucentWorldModelList, edx=1 before calling 0x32d40, whose body uses the sentinel as a constant (-Qip propagation into a single caller). A (DLink*, int) list routine called as (&list, 1) makes d3d_DrawTranslucentWorldModels strict without hurting the list body."}

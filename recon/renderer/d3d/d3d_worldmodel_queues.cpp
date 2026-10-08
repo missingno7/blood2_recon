@@ -474,12 +474,13 @@ next_node:
 
 
 
-// Native specialization reads the translucent sentinel directly. Registers set
-// by its wrapper are unused: no speculative list or mode parameters are added.
-void ours_DrawTranslucentWorldModelsList()
+// Native wrapper 0x35fa0 passes the list head (eax) and 1 (edx); -Qip propagates both into
+// this single-caller body, which then reads the sentinel directly. The second argument is not read.
+void ours_DrawTranslucentWorldModelsList(DLink *pList, int unused)
 {
-    DLink *link = g_TranslucentWorldModelList.m_pNext;
-    while(link != &g_TranslucentWorldModelList)
+    (void)unused;
+    DLink *link = pList->m_pNext;
+    while(link != pList)
     {
         DLink *next = link->m_pNext;
         OursWorldModelLink *entry = (OursWorldModelLink *)link->m_pData;
@@ -498,12 +499,12 @@ void ours_DrawTranslucentWorldModelsList()
         sb_Free(&g_ObjectBank, entry);
         link = next;
     }
-    dl_TieOff(&g_TranslucentWorldModelList);
+    dl_TieOff(pList);
 }
 
 void d3d_DrawTranslucentWorldModels()
 {
-    ours_DrawTranslucentWorldModelsList();
+    ours_DrawTranslucentWorldModelsList(&g_TranslucentWorldModelList, 1);
 }
 
 #ifndef D3D_SDK242
