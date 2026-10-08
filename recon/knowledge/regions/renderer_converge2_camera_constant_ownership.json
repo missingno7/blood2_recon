@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "renderer/converge2_camera_constant_ownership",
+ "sources": [
+  "recon/renderer/common/common_draw.cpp",
+  "recon/renderer/common/3d_ops.cpp"
+ ],
+ "members": [],
+ "owner": "renderer-source",
+ "source_boundary_confidence": "Both sources already compiled in all four renderer images. The native FOV wrapper references three distinct float objects, independent of portal/perspective literal pool. Explicit object ownership is measured; original names/TU are unknown. common/3d_ops is a provisional logical math-data owner, not a placement assertion.",
+ "new_evidence": [
+  "recon/experiments/renderer_converge2_causes.json"
+ ],
+ "next_discriminator": "Native SDK wrapper has remaining trig/x87 source ordering differences after constant ownership; no float pool padding or flags. Gate must protect all common_draw and3d_ops peers in all four images."
+}

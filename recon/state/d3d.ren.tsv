@@ -16,6 +16,7 @@ common_draw.obj	?Mat_Identity@@YAXPAUDMatrix@@@Z	0x2a180	64	EXACT_MATCH	recon/re
 common_draw.obj	?r_ClearLitPolyList@@YAXXZ	0x134c0	96	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_DrawCommonInit@@YAXXZ	0x13560	80	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_DrawCommonTerm@@YAXXZ	0x13520	48	EXACT_MATCH	recon/renderer/common/common_draw.cpp
+common_draw.obj	?r_InitFrustrum@@YAHPAUViewParams@@MMMMMMMMMMMPAV?$_CVector@M@@PAUDRotation_t@@@Z	0x158b0	288	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_InitLitPolyList@@YAXXZ	0x135b0	16	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_IsPortalVisible@@YAHPAUUserPortal@@@Z	0x13310	352	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_SetupFastProjection@@YAXPAUViewParams@@@Z	0x13470	80	EXACT_MATCH	recon/renderer/common/common_draw.cpp
@@ -168,6 +169,7 @@ d3d_texture.obj	?d3d_TermTextures@@YAXXZ	0x218e0	368	EXACT_MATCH	recon/renderer/
 d3d_texture.obj	?d3d_UnbindTexture@@YAXPAUSharedTexture@@@Z	0x22450	224	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
 d3d_world_dispatch.obj	?r_UpdatePanningSkyUV@@YAXXZ	0xabc0	80	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
+d3d_world_visibility_storage.obj	re:^__[0-9a-f]+$	0x407b0	48	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_world_visibility_storage.obj	re:^___sti__d3d_world_visibility_storage_cpp_.*$	0x40760	80	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 drawmodel.obj	?d3d_ResetModelWarble@@YAXXZ	0x10cd0	64	EXACT_MATCH	recon/renderer/common/drawmodel.cpp
 drawmodel.obj	?d3d_TransformModelVert@@YIXPAV?$_CVector@M@@PAVTLVertex@@PAUDMatrix@@@Z	0x10c50	128	EXACT_MATCH	recon/renderer/common/drawmodel.cpp

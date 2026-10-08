@@ -44,9 +44,9 @@ struct LightmapBuildPoly
     DVector m_LightmapOrigin;           // +0x20
 };
 
-WORD g_LMClampZero[256];
-WORD g_LMClampIdentity[256];
-WORD g_LMClampFull[256];
+// OURS name: both native initializers and all channel lookups address one
+// contiguous zero/identity/full 768-WORD window. The lookup base is WORD255.
+WORD g_LightmapClampBank[768];
 int g_LightmapIntensityCurve[64];
 
 // FastLight console registration binds B2.1 +0x52b84 / SDK +0x48b74.
@@ -63,9 +63,9 @@ void d3d_InitLightmapStuff()
 
     for(i=0; i < 256; i++)
     {
-        g_LMClampZero[i] = 0;
-        g_LMClampIdentity[i] = (WORD)i;
-        g_LMClampFull[i] = 255;
+        g_LightmapClampBank[i] = 0;
+        g_LightmapClampBank[256+i] = (WORD)i;
+        g_LightmapClampBank[512+i] = 255;
     }
 }
 
@@ -89,17 +89,15 @@ void r_InitSaturateTable(float intensity)
 
 static uint32 d3d_ClampLightmapByte(int value)
 {
-    if(value < 0)
-        return g_LMClampZero[0];
-    if(value > 255)
-        return g_LMClampFull[0];
-    return g_LMClampIdentity[value];
+    // Native indexes WORD255+value directly, with no added channel bias.
+    // Measured Q16 and RGB565 channel ranges keep the index within0..762.
+    return g_LightmapClampBank[255+value];
 }
 
 static int d3d_LightmapChannelDelta(int intensity, uint8 lightColor)
 {
     int signedColor = ((int)lightColor * 2) - 255;
-    __int64 product = (__int64)intensity * ((__int64)signedColor * 65536);
+    __int64 product = (__int64)intensity * (signedColor * 65536);
     return (int)(product >> 32);
 }
 

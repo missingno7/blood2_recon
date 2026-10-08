@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Switching only this TU to the existing renderer Dynarray yields strict B2 destructor with first island removed; B2 constructor remains strict; SDK constructor/destructor remain strict; all other protected facts remain intact on both images."}

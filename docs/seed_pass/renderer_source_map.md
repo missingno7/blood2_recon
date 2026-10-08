@@ -1,6 +1,6 @@
 # LT1 renderer source map
 
-2026-10-08, `renderer-converge-1`, worktree `renderer-phase9` (baseline `2719a79`).
+2026-10-08, `renderer-converge-2`, worktree `renderer-phase9` (baseline `236f93b`).
 Current source/convergence handoff; prior-pass receipts and phase documents are history.
 RVA means image-relative address. Native mapped body bytes exclude trailing alignment and are distinct from
 COFF/accepted-ledger bytes. Names and source boundaries marked provisional are OURS, not
@@ -37,20 +37,20 @@ implementation text. No surviving first-party LT1 D3D implementation was found i
 ## Units and source status
 
 Native counts are distinct B2.1 mapped body extents, excluding trailing alignment. Written-unproven means
-ordinary canonical recovery source, not verified behavior or a strict matching claim.
+reconstructed canonical CANDIDATE source, not closure, verified behavior or a strict matching claim.
 The corrected world block is 26,170 B: the former 30,280 B span included 4,110 B of model pose code.
 Software sharing is measured per helper, never assumed for a whole backend.
 
 | Unit / B2.1 extents | Evidence that constrains it | Source status | Blocker / next discriminator |
 |---|---|---|---|
-| World/BSP traversal: 3f370/127,3f490/899,3f824/1451,3fdd4/1375,40860/1210,40d20/848 | Verified engine records; SDK six call-linked counterparts; RenderScene/page-in callers, portal/leaf bitstream | Canonical `common/world_visibility.cpp`: **5,910 B written-unproven**. Existing strict collectors/tag helpers retained on all four images. | Historical TU boundary, register continuations and queue lifetime. Flag8/list-size meanings remain unnamed. Queue lifetime is now canonical:73 native B2 strict /45 WUP; unique measured generated-symbol identities resolved name-only reproducibility drift. |
+| World/BSP traversal: 3f370/127,3f490/899,3f824/1451,3fdd4/1375,40860/1210,40d20/848 | Verified engine records; SDK six call-linked counterparts; RenderScene/page-in callers, portal/leaf bitstream | Canonical `common/world_visibility.cpp`: **5,910 B written-unproven**. Existing strict collectors/tag helpers retained on all four images. | Historical TU boundary, register continuations and queue lifetime. Flag8/list-size meanings remain unnamed. Queue lifetime is now canonical:118 native B2 strict; SDK SetSize adds112 native strict B; unique measured generated-symbol identities resolved name-only reproducibility drift. |
 | World lightmapped dispatcher/states: 3da30/1456,3dfe0/192,3e0a0/226,3e190/50 | B2.0 raw identity; SDK queue/states33aa0/33b60/33c90; native texture stage and queue cache+18 | Canonical `d3d_world_dispatch.cpp`: **1,924 B written-unproven**; panning-UV helperabc0 adds **67 native B EXACT_MATCH** (80 COFF B). Normal texture binder source also present; its separate extent is excluded from these conservative counts. | SDK old monolithic dispatcher is a semantic comparator. COM type/adjustment and source boundaries remain residues. |
 | World dual-texture polygon: 37b60/13483; cached binder c6c0/128 | B2.0 identity; SDK32e00 older clipping/dispatcher; verified24-B source/36-B draw vertices and page1c | Canonical `d3d_worldpoly_singlepass.cpp`: **13,611 B written-unproven**. Existing transform3b010/133 B remains strict. | Factorized six-plane loops differ from native unrolled code. Bounds50-classifications/64-local/512-arena measured; asset max-count invariant unresolved. |
 | World fullbrite/panning: 3b0a0/4944,3c3f0/5686 | B2.0 identity, SDK older dispatcher branches; clipping/projection and stage/fullbrite state calls | Canonical `d3d_world_material.cpp`: **10,630 B written-unproven**. | Whole-TU helper inlining and native statement/order differences. Preserve fixed B2 UV scale table, SDK bound-prefix scale, int draw-result API. |
 | World textured Gouraud: 22ae4/5617,9000/656,24160/108 | All three B2.0 bodies raw-identical; SDK EndWorld->21f20/110->21474/2574; queue producer22a20 | Canonical `d3d_world_gouraud.cpp`: **6,573 B written-unproven**, including192-B queue producer22a20. | SDK inline light/clip work differs. Gouraud cache+1c differs from LM+18; light helper loops base count despite count argument. |
 | Lightmap pages: 36a64/378,36be0/67,36c30/1053,3705c/1547,37670/226 | Page timing/create strings; SDK lifecycle30ca4..31950; engine leaf/world tables; Ozymandias214e6 confirms lifecycle only | Canonical `d3d_lightmap_pages.cpp`: **3,271 B written-unproven**. Existing-RVA portal callback adds duplicate strict rows only. | Native sparse occupancy stride64, reversed page-area skip and dimensions{2,4,8,16} preserved. Do not replace with a modern packer. |
 | World lightmap vertices/lights: 37760/194,37830/147,378d0/656 | SDK/B2 arithmetic and verified Surface axes24/30/3c, plane-pointer4c, LM origin20 | Same page TU: **997 B written-unproven**. | 36-B LM vertices differ from 32-B Gouraud vertices. Exact color accumulation/rounding remains strict residue. |
-| Dynamic lightmap pixels/LUTs: 361f0/1908,36970/81,369d0/132 | B2.0 raw identity; SDK30420/30bc0/30c00; symbolic x87 recurrence; FastLight registration on both images | Canonical `d3d_dynamic_lightmap.cpp`: **213 native B strict /1,908 B written-unproven**; whole-TU loop widths and four independent LUT providers recovered. | Same horizontal first difference resets each row, with no U/V cross-term; orthogonal-axis assumption unresolved. Signed Q16/channel arithmetic retains native behavior. |
+| Dynamic lightmap pixels/LUTs: 361f0/1908,36970/81,369d0/132 | B2.0 raw identity; SDK30420/30bc0/30c00; symbolic x87 recurrence; FastLight registration on both images | Canonical `d3d_dynamic_lightmap.cpp`: **213 native B strict /1,908 B written-unproven**; loop widths retained; native contiguous768WORD clamp bank and separate intensity curve recovered. | Same horizontal first difference resets each row, with no U/V cross-term; orthogonal-axis assumption unresolved. Native lookup index255+channel confirmed on both oracles; identity window returns channel-1. Builder arithmetic/helper topology remains candidate. |
 | Model pose: 3e1d0/245,3e2d0/1078,3e710/2787 | B2.0 raw identity; SDK33cd0/33dd0/34220; model/anim layouts; released MatMul fb60/fae0 | Canonical `d3d_model_pose.cpp`: **4,110 B written-unproven**. Other model setup/draw/shadow units now have canonical source below; strict transforms retained. | Animation ownership/auxiliary transform and historical guard/lifetime context; The measured model chain is12670 ->12580/11230 ->29190 ->5250. cb80/e680 now have canonical dual-pass/cached world source below; model shadow/state caller28444 now has canonical source below. |
 | World-model geometry:32d40/2655,35fa0/20,337a0/6511,35110/3713 | B2.0 identity; SDK call-linked2dbb0/301b0/2e720/2f2d0; verified engine BSP/object layouts, callback/state order | Canonical active `d3d_worldmodel_queues.cpp`, `d3d_solid_worldmodels.cpp`: **12,899 B written-unproven**. | Queue/tree EAX root boundary and B2 inline/SDK external six-plane context recovered. Matrix/light/x87/layout and fixed scratch invariants remain unproven. |
 | Sky lifecycle/extents/frustum:2cd60/97,2cdd0/83,2ce30/5187,2e280/456,2e450/16 | B2.0 identity; SDK five call-linked counterparts; measured DLink bank/freehead, six strict plane tests,0.9-pixel extent threshold | Canonical `d3d_sky.cpp`: **99 B strict /5,740 B written-unproven**. The empty ViewBoxDef ctor is duplicate strict coverage. | Add97, factored/inlined extents and cropped view setup are unproven. Soft5ed0/5091 remains unwritten; existing soft clip helper differs in predicates/counters. |
@@ -77,7 +77,7 @@ Software sharing is measured per helper, never assumed for a whole backend.
 | Console gamma/fog/filter state:1bcf0/1490 | B2.0 identity; SDK17b40->1a7e0; RConVar links/defaults; native cached state order and D3D caps record | Canonical `d3d_extra_consolevars.cpp`: **1,490 B written-unproven**. Existing DeviceCaps.m_TriCaps.dwRasterCaps and Bilinear selector reused. | Console table/link owners, cache lifetime across device recreation, x87/context remain port dependencies. Device-caps1c2d0 already has source. |
 | BSP segment query:c390/691 | Engine Node34 flags/plane8/children2c,32-byte deferred frames; B2.0 identity; SDK10730->dde0/809; tolerances and hit-plane/point/visitor contracts | Canonical `d3d_bsp_segment_query.cpp`: **691 B written-unproven**. Cloud-light query seam now implemented. | Native unchecked400-frame stack/no null-child guard retained; public tags/formals match model-cloud caller. Source reads original formal after hit stores; exact x87 boundary behavior remains residue. |
 | Texture/surface/2D:1ded0..22a00; tile helper1df40/979,Optimize1e3a0/1091,3D blit1e990/890 | B2.0 raw identity; SDK call-linked tile helper/RenderStruct slots; DX6 API; AVP2/Jupiter conversion shape only | Canonical `d3d_optimizedsurface.cpp` whole TU adds **2,960 B written-unproven**; existing five strict methods preserved in both D3D images. Other texture/surface TUs already strict or written-unproven. | Tile32 texture18/surface1c,128-pixel grid, FVF1c4 and OptimizeSurfaces/default0 measured. Historical conversion/COM/TU/FP behavior remains unproven. |
-| Device/frame/view:131a0..16970,1c6e0..1ded0,19970 | RenderStruct/SceneDesc, DX6 API; AVP2/Jupiter selectively constrain view semantics | Existing source, much strict; RenderScene strict2528 COFF B; InitFrame/InitFrustrum2/Init unproven. | View/state lifetime and internal record context. |
+| Device/frame/view:131a0..16970,1c6e0..1ded0,19970 | RenderStruct/SceneDesc, DX6 API; AVP2/Jupiter selectively constrain view semantics | Existing source, much strict; RenderScene strict2528 COFF B; FOV wrapper strict B2 D3D/B2 soft/SDK soft288COFF B each. SDK wrapper12-byte residue; InitFrame/InitFrustrum2/Init unproven. | View/state lifetime and internal record context. |
 | Math/clipping/intersection:c390/691;soft8090/845 | Released headers; strict transform/projection; native Node/deferred segment walk, SDKdde0; AVP2 intersection is a measured major source delta | D3D query c390 now canonical above; existing strict math/clip helpers retained. Early1000/26d0/5250/6d10 are call-linked model geometry. | Soft8090 needs its own body/API comparison; D3D query source is not a blanket software behavior claim. |
 | Model shadow state/ray/projection/preframe:28444/3395,126d0/112,12740/247,11210/25,12840/540 | B2.0 identity; SDK ray13bd0/plane13c40/preframe13d00/caller26464; measured compaction/state/fade/list/matrix contracts | Canonical `d3d_model_shadow_caller_28444.cpp`, `d3d_model_shadow_helpers.cpp`, `d3d_model_shadow_preframe_12840.cpp`, finalize in `d3d_model_core.cpp`: **272 native B2 strict /4,047 B written-unproven**. | Plane SDK residue9 bytes at+10 (XY load/multiply order); no compiler-byte sweep. Native compaction bug/state advance retained; logical callback/x87/store context remains unproven. |
 | Model vertex/fog/blend callbacks:10e7c/915,10de0/139,12e60/818,3f200/364 | B2.0 identity; SDK call-linked fog14330/925 and blend34d30; CoolFog/EnvMap CV links; model/anim node layouts | Canonical active `d3d_model_core.cpp`: **2,236 B written-unproven**; core/backend API/CV adoptions gated atomically. | All animation nodes/own-frame strides and SDK28/2c offsets; unconditional tail remap. B2 public adapter10e70/private10e7c context recovered; finalize25B strict. SDK10d60 ignores its three arguments and is a separate unresolved behavior contract; x87/remap remain WUP. |
@@ -89,37 +89,49 @@ Software sharing is measured per helper, never assumed for a whole backend.
 Unassigned bodies/runtime-library tail remain outside this map's source-byte accounting.
 Atlas strict fields are stale: use current gate receipts and distinct-RVA ledger measurements.
 
-## Source coverage and convergence handoff
+## Source coverage and shared-cause handoff
 
-First-party D3D source remains essentially complete: **19 native B without canonical source**, the
-LM wrapper blocked by protected RenderScene head/count identity. Runtime/third-party rows remain separate
-([inventory](../../recon/experiments/renderer_source6/inventory_audit.md)). This pass adds zero new source
-bytes and converts **25 native B /32 COFF B** of existing WUP source to strict B2 Finalize11210.
+First-party D3D source has **19 native B without canonical source**, the LM wrapper blocked by
+protected RenderScene head/count identity. Runtime/third-party rows remain separate
+([inventory](../../recon/experiments/renderer_source6/inventory_audit.md)). This pass adds **0 new
+source bytes**; B2 converts **333 native B /336 strict COFF B** of existing candidate source.
+Written-unproven source remains reconstructed **CANDIDATE**, not closure.
 
-Rank complete TUs by native-body coverage and a measured shared cause; a low differing-byte count over
-a tiny emitted prefix is not near-strict. The tested priority order and falsifiers are in
-[evidence](../../recon/experiments/renderer_converge1_evidence.md).
+The single [classification/ranking record](../../recon/experiments/renderer_converge2_causes.json)
+contains every emitted mismatch, first instruction island/shape, source hashes, both oracle contexts,
+per-TU protected peers, tested predictions/falsifiers, and accepted gates. Baseline:396 mismatch rows
+across52TUs (194B2/202SDK;104/93 with assigned RVAs). Unmapped emissions have no native-byte credit;
+six measured traversal proposals have additional explicitly provisional identity comparisons.
+SDK catalog extents are unavailable; emitted-prefix distance cannot rank full algorithms as near strict.
 
-| Complete context | Closed / published | Open / next discriminator |
+| Ranked cause / B2 bytes affected | Result at lowest shared layer | Remaining discriminator |
 |---|---|---|
-| Model core/callbacks/finalize | Shared private call context; B2 finalize strict; MatMul/plane peers preserved | SDK10d60 fixed behavior versus B2 callbacks; pose/animation/remap and x87 data context |
-| World queues/tree and Gouraud | EAX root ownership; ordinary per-image six-plane topology; native crossing write set | Light/matrix/layout context. Tree5856COFF/native6511; Gouraud5888/native5617, SDK2544/native2574. Strict-neutral, not whole-body proof |
-| Sprites | Rotated Boolean binder/cache/failure contract repaired | Driver two stack displacement bytes plateaued; do not pad Counter. Other caller texture preconditions and large clip/state branches |
-| Model lifecycle | Raw CVar base/local clamped amplitude and per-entry read restored | x87 widths; SDK external-tail experiment blocked by two global identities, preserved private as evidence |
-| Sky | Released DLink family rejected; three strict peers per image retained | Extents/cropped-view context; physical prev/next offsets retained |
-| Panning sky | Native bank/layout and binder/prelude audit agrees with source | Binder/UV inline TU context. Contiguous head/UV words do not prove one aggregate; no source change |
-| Model pose | Three released quaternion/recursive families rejected | Guard/lifetime and root/child inline organization; new evidence required before retry |
+| Camera object ownership /288 | Explicit immutable objects in existing math owner; strict wrapper in B2D3D/B2soft/SDKsoft | SDK12-byte arithmetic/scheduling residue; no isolated permutations |
+| Queue header ownership /45 (+112SDK) | Existing renderer Dynarray revision; B2 destructor and SDK SetSize strict | Common traversal header not changed: native producer/resize identity still provisional |
+| Model storage/context /5,608 | SDK allocator/free/reset roles independently constrained | Native-absent zero store and ordinary inline trials privately falsify joint yield; inline removes4helper calls but broad islands remain |
+| Dynamic pixel LUT /1,908 | Native index255+channel and contiguous3banks repaired; neutral gate | Native call/arithmetic topology; 2strict helper peers retained each, builder unproven |
+| Entry/private-body context /3,206 plus9,444PolyGrid | Surface split improved prefix only; no caller/strict gain, rejected | Recover full private body/caller context; do not score12B/4B catalog adapters as algorithms |
+| World/sky polygon pipeline /61,282 | Existing per-version clip source retained | Source/control-flow/inlining and x87; no evidence a single header/flag unlocks group |
+| Projection/frustum/light math /15,102 | Verified ABI/strict peers retained | Guard/lifetime/evaluation tree; automatic prototype/type label is not an ABI diagnosis |
+| Lightmap pages /4,268; banks/queues /9,323 | Mixed kernels classified; no repeated prior families | Page lifecycle/control flow, queue lifetime/helper declaration context |
 
-Behavior limits for the SDL3 check: SDK ModelHookDispatch, PolyGrid and several model/world B2 branches
-compiled with SDK flags remain compile/layout comparators, not recovered SDK behavior. Warble and
-rotated-sprite discrepancies are repaired; Gouraud intersections preserve untouched specular bytes,
-whose visible effect depends on stale state. Fixed scratch capacities, missing asset invariants, fog
-table bounds and opaque model-field meanings remain explicit WUP questions.
+Another86,296B in sprites/models/shadows/lines/particles is diffuse source-kernel debt, not one
+demonstrated shared fix. Dominant bottleneck: candidate control flow and historical TU/helper context,
+with native identity gaps and x87 precision/scheduling; source presence alone is not convergence.
 
-All-eight facts, source hashes, receipts, first-pass differences, gate timings and rejected tests are in
-[measurements](../../recon/experiments/renderer_converge1_measurements.json). No isolated plane operand,
-frame-slot, zero-store placement or compiler-flag sweep was used. Main engine work continues separately;
-the coordinator must merge/regate this renderer-phase9 handoff against newer main claims.
+Behavior doubts for later SDL3 checks: SDK fixed ModelHookDispatch ignores its three inputs;
+SDK PolyGrid/model/world branches are compile/layout comparators. Canonical model resize clears a
+pointer before allocation where both native bodies do not; corrected trials remain private.
+Lightmap U/V cross-term assumptions, hard-mode return flag, intensity domain, stale Gouraud specular,
+fixed scratch bounds, light-grid/fog edges and opaque fields remain unproved. The LUT one-step bias is
+measured behavior, not a modern saturation formula to substitute.
+
+Three successful unchanged publication gates, each three clean all-eight builds; zero strict
+regressions. No isolated operand/frame/zero-store permutation or flag sweep. Winner sources and
+resumable knowledge receipts are indexed from the classification record; main merging belongs to
+the coordinator.
+
+Current emitted mismatches: 190B2 /198SDK; assigned RVAs 102 /93.
 
 ## Per-TU accepted status
 
@@ -146,14 +158,14 @@ All listed active TUs have ordinary source; data-only owners have zero function 
 | `d3d_drawqueues.cpp [d3d_drawqueues]` | 2 /2 | 0 /0 |
 | `common_stuff.cpp [common_stuff]` | 8 /8 | 0 /0 |
 | `counter.cpp [counter]` | 4 /4 | 0 /0 |
-| `appheaders_inl.cpp [appheaders_inl_plain]` | 5 /5 | 0 /0 |
-| `appheaders_inl.cpp [appheaders_inl_h]` | 1 /1 | 0 /0 |
-| `appheaders_inl.cpp [appheaders_inl_ih]` | 1 /1 | 0 /0 |
+| `appheaders_inl.cpp [appheaders_inl_plain]` | 7 /7 | 0 /0 |
+| `appheaders_inl.cpp [appheaders_inl_h]` | 7 /7 | 0 /0 |
+| `appheaders_inl.cpp [appheaders_inl_ih]` | 7 /7 | 0 /0 |
 | `appheaders_inl_o1.cpp [appheaders_inl_o1]` | 3 /2 | 0 /0 |
 | `d3d_texture.cpp [d3d_texture]` | 28 /25 | 2 /3 |
 | `struct_bank.cpp [struct_bank]` | 5 /0 | 0 /0 |
 | `d3d_particles.cpp [d3d_particles]` | 5 /7 | 1 /1 |
-| `common_draw.cpp [common_draw]` | 12 /12 | 4 /4 |
+| `common_draw.cpp [common_draw]` | 13 /12 | 3 /4 |
 | `project_screen.cpp [project_screen]` | 3 /2 | 0 /1 |
 | `world_visibility.cpp [world_visibility]` | 4 /4 | 12 /12 |
 | `d3d_world_dispatch.cpp [d3d_world_dispatch]` | 1 /0 | 5 /6 |
@@ -161,7 +173,7 @@ All listed active TUs have ordinary source; data-only owners have zero function 
 | `d3d_worldpoly_singlepass.cpp [d3d_worldpoly_singlepass]` | 0 /0 | 4 /4 |
 | `d3d_world_material.cpp [d3d_world_material]` | 0 /0 | 11 /10 |
 | `d3d_model_pose.cpp [d3d_model_pose]` | 0 /0 | 5 /5 |
-| `d3d_dynamic_lightmap.cpp [d3d_dynamic_lightmap]` | 2 /2 | 3 /3 |
+| `d3d_dynamic_lightmap.cpp [d3d_dynamic_lightmap]` | 2 /2 | 2 /2 |
 | `d3d_world_gouraud.cpp [d3d_world_gouraud]` | 0 /0 | 4 /4 |
 | `d3d_worldmodel_queues.cpp [d3d_worldmodel_queues]` | 0 /0 | 3 /3 |
 | `d3d_solid_worldmodels.cpp [d3d_solid_worldmodels]` | 0 /0 | 1 /1 |
@@ -198,7 +210,7 @@ All listed active TUs have ordinary source; data-only owners have zero function 
 | `d3d_device_enumeration.cpp [d3d_device_enumeration]` | 1 /1 | 2 /2 |
 | `d3d_list_device_caps.cpp [d3d_list_device_caps]` | 0 /0 | 1 /1 |
 | `d3d_renderer_tables.cpp [d3d_renderer_tables]` | 0 /0 | 0 /0 |
-| `d3d_world_visibility_storage.cpp [d3d_world_visibility_storage]` | 1 /3 | 7 /4 |
+| `d3d_world_visibility_storage.cpp [d3d_world_visibility_storage]` | 2 /4 | 5 /1 |
 | `d3d_texture_format_storage.cpp [d3d_texture_format_storage]` | 0 /0 | 1 /1 |
 
 Retired unchanged snapshots: `d3d_model_callbacks.cpp` and `d3d_translucent_world_tree.cpp`.
@@ -206,16 +218,18 @@ Their complete algorithms/providers now belong to the active core and queue TUs;
 
 ## Gate measurements
 
-6 successful publication gates, each three clean all-eight builds; zero strict regressions.
-One B2 strict function gained; SDK/software and four non-renderer TSVs are byte-identical to baseline.
+3 successful publication gates, each three clean all-eight builds; zero strict regressions.
+Camera ownership: +1 strict function /288COFF B in B2D3D, B2soft and SDKsoft.
+Renderer Dynarray context: +1 /48COFF B B2D3D, +1 /112COFF B SDKD3D.
+Dynamic LUT neutral repair: no strict gains. Four non-renderer TSVs remain byte-identical.
 
 | Image | Strict rows before /after | Distinct strict RVAs before /after | Distinct strict COFF B before /after |
 |---|---:|---:|---:|
-| Client.exe | 1759 /1759 | 1647 /1647 | 247962 /247962 |
-| d3d.ren | 196 /197 | 186 /187 | 39136 /39168 |
-| d3d.ren@sdk24.2a | 172 /172 | 161 /161 | 35296 /35296 |
+| Client.exe | 2004 /2004 | 1878 /1878 | 271242 /271242 |
+| d3d.ren | 197 /199 | 187 /189 | 39168 /39504 |
+| d3d.ren@sdk24.2a | 172 /173 | 161 /162 | 35296 /35408 |
 | ima.dll | 90 /90 | 80 /80 | 6895 /6895 |
-| Server.dll | 1421 /1421 | 1280 /1280 | 144840 /144840 |
-| soft.ren | 132 /132 | 125 /125 | 15408 /15408 |
-| soft.ren@sdk24.2a | 114 /114 | 108 /108 | 13264 /13264 |
+| Server.dll | 1509 /1509 | 1349 /1349 | 148747 /148747 |
+| soft.ren | 132 /133 | 125 /126 | 15408 /15696 |
+| soft.ren@sdk24.2a | 114 /115 | 108 /109 | 13264 /13552 |
 | softsnd.dll | 182 /182 | 176 /176 | 21254 /21254 |

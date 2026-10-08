@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"One private TU candidate adds only ordinary inline to static ours_ResizeModelBuffer, retaining the already tested native free->allocate->store semantics and changing no other helper, declaration, control flow, flag, or owner."}
