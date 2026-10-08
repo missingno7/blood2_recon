@@ -162,8 +162,8 @@ void trk_Reset(AnimTracker *pTracker)
     {
         pTracker->m_pPrevAnim = pTracker->m_pCurAnim;
         pTracker->m_CurKey = 0;
-        pTracker->m_iCurFrame = 0;
         pTracker->m_pCurFrame = pTracker->m_pCurAnim->m_KeyFrames;
+        pTracker->m_iCurFrame = 0;
         pTracker->m_pPrevFrame = pTracker->m_pCurFrame;
         pTracker->m_iPrevFrame = 0;
         pTracker->m_CurTime = 0;
