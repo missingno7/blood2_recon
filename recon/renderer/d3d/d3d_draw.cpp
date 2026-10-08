@@ -592,12 +592,10 @@ static void r_DrawLightAddPoly(DVector *pAdd)
 	color.g = (uint8)(pAdd->y * 255.0f);
 	color.b = (uint8)(pAdd->z * 255.0f);
 
-	verts[0].m_Vec.x = (float)g_ViewParams.m_Rect.left;	verts[0].m_Vec.y = (float)g_ViewParams.m_Rect.top;
-	verts[1].m_Vec.x = (float)g_ViewParams.m_Rect.right;	verts[1].m_Vec.y = (float)g_ViewParams.m_Rect.top;
-	verts[2].m_Vec.x = (float)g_ViewParams.m_Rect.right;	verts[2].m_Vec.y = (float)g_ViewParams.m_Rect.bottom;
-	verts[3].m_Vec.x = (float)g_ViewParams.m_Rect.left;	verts[3].m_Vec.y = (float)g_ViewParams.m_Rect.top;
-	verts[4].m_Vec.x = (float)g_ViewParams.m_Rect.right;	verts[4].m_Vec.y = (float)g_ViewParams.m_Rect.bottom;
-	verts[5].m_Vec.x = (float)g_ViewParams.m_Rect.left;	verts[5].m_Vec.y = (float)g_ViewParams.m_Rect.bottom;
+	verts[4].m_Vec.y = verts[5].m_Vec.y = verts[2].m_Vec.y = (float)g_ViewParams.m_Rect.bottom;
+	verts[4].m_Vec.x = verts[2].m_Vec.x = verts[1].m_Vec.x = (float)g_ViewParams.m_Rect.right;
+	verts[1].m_Vec.y = verts[0].m_Vec.y = verts[3].m_Vec.y = (float)g_ViewParams.m_Rect.top;
+	verts[5].m_Vec.x = verts[3].m_Vec.x = verts[0].m_Vec.x = (float)g_ViewParams.m_Rect.left;
 	verts[0].color = verts[1].color = verts[2].color = verts[3].color = verts[4].color = verts[5].color = color;
 
 	if(g_pBoundTextures[g_NormalTextureStage])

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native r_DrawLightAddPoly stores each rect edge to its three vertices as chained assignments, loading left, top, right, bottom (ICL loads in reverse statement order, so the source order is bottom, right, top, left); this reduces the residual to the colour-store schedule."}
