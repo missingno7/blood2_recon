@@ -3,7 +3,6 @@
  "kind": "cluster",
  "id": "renderer/source5_model_callbacks",
  "sources": [
-  "recon/renderer/d3d/d3d_model_callbacks.cpp",
   "recon/renderer/d3d/d3d_model_core.cpp",
   "recon/renderer/d3d/d3d_model_backend.cpp"
  ],
@@ -11,7 +10,14 @@
  "owner": "renderer-source",
  "source_boundary_confidence": "Measured whole-unit producer/consumer API and state ownership",
  "new_evidence": [
-  "recon/experiments/renderer_source5_evidence.md"
+  "recon/experiments/renderer_source5_evidence.md",
+  "recon/experiments/renderer_converge1_evidence.md"
  ],
- "next_discriminator": "Ordinary algorithms and measured shared nominal contracts; clean all-eight gate protects all peers."
+ "next_discriminator": "Ordinary algorithms and measured shared nominal contracts; clean all-eight gate protects all peers.",
+ "historical_sources_before_converge1": [
+  "recon/renderer/d3d/d3d_model_callbacks.cpp",
+  "recon/renderer/d3d/d3d_model_core.cpp",
+  "recon/renderer/d3d/d3d_model_backend.cpp"
+ ],
+ "renderer_converge1_owner_update": "Retired unchanged snapshots are no longer compiled; whole ordinary algorithms/providers now use active core/queue owners. Historical receipts remain unchanged."
 }

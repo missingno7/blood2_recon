@@ -196,7 +196,7 @@ struct SpriteInstance
 #define FLAG2_MULTIPLY (1u << 2)
 #endif
 extern int g_NormalTextureStage;
-extern void d3d_BindTexture(SharedTexture *pTexture);
+extern int d3d_BindWorldTexture(SharedTexture *pTexture, int stage);
 extern void d3d_SetupTransformation(DVector *, float *, DVector *, DMatrix *);
 #ifdef D3D_SDK242
 extern float g_NormalTextureUScale, g_NormalTextureVScale;
@@ -268,19 +268,7 @@ extern LMSceneDesc *g_pSceneDesc;
 struct LTObject;
 extern void d3d_CalcLightAdd(LTObject *, DVector *);
 
-static int r_SpriteBindTexture(SpriteTexture *pTexture)
-{
-    if(!pTexture)
-        return 0;
-    // SharedTexture's renderer slot is at +8 in both the engine layout and
-    // this local view. OURS/provisional: the native binding helper also updates
-    // the UV scale cache; that dependency is not yet recovered in this helper.
-    d3d_BindTexture((SharedTexture *)pTexture);
-    if(!pTexture->m_pRenderData || !pTexture->m_pRenderData->m_pD3DTexture)
-        return 0;
-    g_pD3DDevice->SetTexture(g_NormalTextureStage, pTexture->m_pRenderData->m_pD3DTexture);
-    return 1;
-}
+
 
 static uint32 r_SpriteColor(SpriteInstance *pInstance)
 {
@@ -447,7 +435,7 @@ void r_DrawRotatableSprite(SpriteViewParams *pParams, SpriteInstance *pInstance,
     int order[4] = {0, 1, 2, 3};
     int i;
     (void)fScaleX; (void)fScaleY;
-    if(!r_SpriteBindTexture(pTexture))
+    if(!d3d_BindWorldTexture((SharedTexture *)pTexture, g_NormalTextureStage))
         return;
     width = (float)pTexture->m_pRenderData->m_Width;
     height = (float)pTexture->m_pRenderData->m_Height;

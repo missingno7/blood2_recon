@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Either loop still loads/clamps the scale before sin, neither target improves, a protected strict function regresses, compilation fails, or the raw-bit clamp predicates/behavior change."}

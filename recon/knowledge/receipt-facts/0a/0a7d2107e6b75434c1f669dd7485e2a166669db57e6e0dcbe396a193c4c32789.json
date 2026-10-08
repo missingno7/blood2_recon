@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"counter.h directly specifies Counter(unsigned long startMode=CSTART_NONE), where CSTART_NONE expands to 0; only the two d3d_DrawSprites declarations are changed."}

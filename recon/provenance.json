@@ -4139,6 +4139,23 @@
    },
    "evidence": [
     "recon/experiments/renderer_source5_evidence.md"
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "renderer-converge-1",
+     "note": "Rotated sprite directly uses measured Boolean stage binder and failure result; replaces synthetic load-only wrapper that omitted UV-cache effects. Software and camera-facing algorithms retained. Maintenance gate is strict-neutral.",
+     "evidence": "recon/experiments/renderer_converge1_evidence.md",
+     "publication": "recon/results/20261008T042954670617Z-worker-a85d9e0606ac.json",
+     "source_sha256": "5f38815f9f890bf87367f8808d9efd318b986d89b9a8bccc7f228cef52528aed"
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "renderer-converge-1",
+     "note": "Final LF/trailing-whitespace maintenance only; ordinary source algorithms/declarations unchanged.",
+     "publication": "recon/results/20261008T045918032985Z-worker-93445b8e36de.json",
+     "source_sha256": "75316f7eb96950a0ec27c5472bfedf054884def56ee75af6af5c664976fc8a65"
+    }
    ]
   },
   "recon/renderer/include/renderer_jupiter/polyclip.h": {
@@ -21519,7 +21536,7 @@
    }
   },
   "recon/renderer/d3d/d3d_world_gouraud.cpp": {
-   "origin": "binary-guided own",
+   "origin": "binary-guided own with normal Jupiter seed-derived clipping blocks",
    "classification": "BINARY_DECOMPILED",
    "base": null,
    "names": "New TU and private field/helper labels OURS; existing queue API preserved",
@@ -21567,7 +21584,59 @@
      "recon/results/20261008T024205456823Z-worker-933a598a9cca.json",
      "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
     ]
-   }
+   },
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "renderer-converge-1",
+     "note": "Same per-image six-plane context; removes initial whole-record copy on intersections, retaining native untouched rhw/specular. Native projection later overwrites rhw. Visible stale-specular effect remains uncertain; no strict/full behavioral proof.",
+     "evidence": "recon/experiments/renderer_converge1_evidence.md",
+     "publication": "recon/results/20261008T044101788692Z-worker-dc19dd5a0925.json",
+     "source_sha256": "a9a109de93fe6dab8f13466f25a37c8f4e03ad7d74474e08a09c8c6132540dfc"
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "renderer-converge-1",
+     "note": "Final LF/trailing-whitespace maintenance only; ordinary source algorithms/declarations unchanged.",
+     "publication": "recon/results/20261008T045918032985Z-worker-93445b8e36de.json",
+     "source_sha256": "e9ca3395cdeb1d66b323efbaa2ab8544f85d39d9a6e9773fe333cb0ac00dc760"
+    }
+   ],
+   "additional_seed_bases": [
+    {
+     "path": "recon/renderer/include/renderer_jupiter/polyclip.h",
+     "sha256": "0f8c99e331ca003095e73767d0a6d9e381a0b444595cc5cef28a700b4a45134c",
+     "origin": "Existing ordinary native-verified/seed-derived reconstruction context; source copied normally, original ownership unknown"
+    },
+    {
+     "path": "recon/renderer/d3d/d3d_clip.cpp",
+     "sha256": "9636cc7e7b80680c7d5d15b0450362d9dad67a21cc6db70d881743d309e8d872",
+     "origin": "Existing ordinary native-verified/seed-derived reconstruction context; source copied normally, original ownership unknown"
+    },
+    {
+     "path": "recon/renderer/include/renderer_jupiter/3d_ops.h",
+     "sha256": "f70c4e224bc8fe58d4501c62a46a06bb669e1d60a152703d78f801a250b706bb",
+     "origin": "Existing ordinary native-verified/seed-derived reconstruction context; source copied normally, original ownership unknown"
+    }
+   ],
+   "clipping_seed_bases": [
+    {
+     "canonical_source": "recon/renderer/include/renderer_jupiter/polyclip.h",
+     "origin": "Jupiter",
+     "base_repo": "assets/external/jupiter_jsj2008",
+     "base_commit": "0eab18289bed72879eddb648d3311075b108cf46",
+     "base_path": "runtime/render_a/src/sys/d3d/polyclip.h",
+     "base_sha256": "e358f9fca8ecfa99d57c5588d87d07111ce5bf83113c420f9497cef525a15a6f"
+    },
+    {
+     "canonical_source": "recon/renderer/include/renderer_jupiter/3d_ops.h",
+     "origin": "Jupiter",
+     "base_repo": "assets/external/jupiter_jsj2008",
+     "base_commit": "0eab18289bed72879eddb648d3311075b108cf46",
+     "base_path": "tools/shared/engine/3d_ops.h",
+     "base_sha256": "69ecff630f6e8eecc1a6b872bc343fef0b87d4a0f31ad248423093385a7f4be5"
+    }
+   ]
   },
   "recon/engine/DE/Shared/dtxmgr.cpp": {
    "origin": "AVP2-Reconstructed",
@@ -21712,7 +21781,7 @@
    ]
   },
   "recon/renderer/d3d/d3d_worldmodel_queues.cpp": {
-   "origin": "binary-guided own",
+   "origin": "binary-guided own with normal Jupiter seed-derived clipping blocks",
    "classification": "BINARY_DECOMPILED",
    "base": null,
    "names": "File, partial views and driver name OURS; measured existing queue/global interfaces retained",
@@ -21739,7 +21808,51 @@
     "last_publication": "recon/results/20261007T215857182040Z-worker-b88ab95f718f.json",
     "source_sha256": "9a6b0225bac062b53f8d705cd205c82e550684fdb5ee5522b717e41a5200059c",
     "evidence_note": "recon/experiments/renderer_source3_evidence.md"
-   }
+   },
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "renderer-converge-1",
+     "note": "Consolidates tree algorithm from retained d3d_translucent_world_tree.cpp into caller TU, following measured native EAX-root private call boundary. No recovered body removed, no new coverage or strict byte credit.",
+     "evidence": "recon/experiments/renderer_converge1_evidence.md",
+     "publication": "recon/results/20261008T042706691922Z-worker-3f0da739c9d6.json",
+     "source_sha256": "c5fe683c1599bb62d36f35aeba5570d1a01b45170eb49a1bd038fa3c12869017"
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "renderer-converge-1",
+     "note": "Native B2 inline six-plane algorithm represented by ordinary seed-derived blocks; SDK six external plane stages retained. Full body5856COFF/native6511; no strict gain or new source-byte credit.",
+     "evidence": "recon/experiments/renderer_converge1_evidence.md",
+     "publication": "recon/results/20261008T044101788692Z-worker-dc19dd5a0925.json",
+     "source_sha256": "b27998e9f266fc57f792f62a4c9b653ca6b8c85b3402fd54ffb13bb71fa4ca13"
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "renderer-converge-1",
+     "note": "Final LF/trailing-whitespace maintenance only; ordinary source algorithms/declarations unchanged.",
+     "publication": "recon/results/20261008T045918032985Z-worker-93445b8e36de.json",
+     "source_sha256": "7d573740260557f465edce2e2a171a068fdfb9268f56159040c5dbd799e1f4c1"
+    }
+   ],
+   "active_native_bytes_b2": 9186,
+   "clipping_seed_bases": [
+    {
+     "canonical_source": "recon/renderer/include/renderer_jupiter/polyclip.h",
+     "origin": "Jupiter",
+     "base_repo": "assets/external/jupiter_jsj2008",
+     "base_commit": "0eab18289bed72879eddb648d3311075b108cf46",
+     "base_path": "runtime/render_a/src/sys/d3d/polyclip.h",
+     "base_sha256": "e358f9fca8ecfa99d57c5588d87d07111ce5bf83113c420f9497cef525a15a6f"
+    },
+    {
+     "canonical_source": "recon/renderer/include/renderer_jupiter/3d_ops.h",
+     "origin": "Jupiter",
+     "base_repo": "assets/external/jupiter_jsj2008",
+     "base_commit": "0eab18289bed72879eddb648d3311075b108cf46",
+     "base_path": "tools/shared/engine/3d_ops.h",
+     "base_sha256": "69ecff630f6e8eecc1a6b872bc343fef0b87d4a0f31ad248423093385a7f4be5"
+    }
+   ]
   },
   "recon/renderer/d3d/d3d_translucent_world_tree.cpp": {
    "origin": "binary-guided own",
@@ -21777,7 +21890,9 @@
     "gate_receipts": [
      "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
     ]
-   }
+   },
+   "active_source_status": "Retired unchanged provenance snapshot; all ordinary algorithms/providers active in recon/renderer/d3d/d3d_worldmodel_queues.cpp",
+   "active_owner": "recon/renderer/d3d/d3d_worldmodel_queues.cpp"
   },
   "recon/renderer/d3d/d3d_solid_worldmodels.cpp": {
    "origin": "binary-guided own",
@@ -22009,7 +22124,26 @@
     "gate_receipts": [
      "recon/results/20261008T033344685414Z-worker-0e489f2f8d97.json"
     ]
-   }
+   },
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "renderer-converge-1",
+     "note": "Consolidates all callback algorithms/providers from retained d3d_model_callbacks.cpp and shadow finalize. Public B2 dispatcher expectation is measured adapter10e70. Native private call context recovered naturally; no register convention invented. Finalize11210 converts25 nativeB/32COFFB from WUP to strict B2, SDK remains WUP.",
+     "evidence": "recon/experiments/renderer_converge1_evidence.md",
+     "publication": "recon/results/20261008T042046253394Z-worker-2dd3b8cfee70.json",
+     "source_sha256": "76d90cacac98fac6ed656e17d8209103c1b0f4100064ee14aca64dcaf51d1c56"
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "renderer-converge-1",
+     "note": "Final LF/trailing-whitespace maintenance only; ordinary source algorithms/declarations unchanged.",
+     "publication": "recon/results/20261008T045918032985Z-worker-93445b8e36de.json",
+     "source_sha256": "ffe8348e9860dbff6e55695c7d7d09928ef75f7cef44f347c3f6de857bd56452"
+    }
+   ],
+   "active_native_bytes_b2": 7525,
+   "behavioral_limits": "SDK dispatcher10d60 ignores the three incoming addresses and calls fixed blend helper34d30; compiling B2 callback logic with SDK flags does not establish SDK behavior. Policy/template object interpretation remains hypothesis."
   },
   "recon/renderer/d3d/d3d_model_backend.cpp": {
    "origin": "binary-guided own",
@@ -23302,7 +23436,25 @@
     "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
     "source_sha256": "8401ca31a87dda7de827a44a57751300ff6707265cec18c59a5609988364c751",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
-   }
+   },
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "renderer-converge-1",
+     "note": "Finalize definition/mapping now owned by model_core; unchanged Probe and protected BuildPlane remain in this TU.",
+     "evidence": "recon/experiments/renderer_converge1_evidence.md",
+     "publication": "recon/results/20261008T042046253394Z-worker-2dd3b8cfee70.json",
+     "source_sha256": "30f0b89edab8519f5a01067193966022f0d4988badce33952a270cece5c19f69"
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "renderer-converge-1",
+     "note": "Final LF/trailing-whitespace maintenance only; ordinary source algorithms/declarations unchanged.",
+     "publication": "recon/results/20261008T045918032985Z-worker-93445b8e36de.json",
+     "source_sha256": "976189068fc145d1379f7f1685baaf4b45afe0270c69db14360339052ba8a7c4"
+    }
+   ],
+   "active_native_bytes_b2": 359
   },
   "recon/renderer/d3d/d3d_world_light_add.cpp": {
    "origin": "binary-guided own",
@@ -23412,7 +23564,9 @@
     "gate_receipts": [
      "recon/results/20261008T033344685414Z-worker-0e489f2f8d97.json"
     ]
-   }
+   },
+   "active_source_status": "Retired unchanged provenance snapshot; all ordinary algorithms/providers active in recon/renderer/d3d/d3d_model_core.cpp",
+   "active_owner": "recon/renderer/d3d/d3d_model_core.cpp"
   },
   "recon/renderer/d3d/d3d_model_module_lifecycle.cpp": {
    "origin": "binary-guided own",
@@ -23454,7 +23608,17 @@
     "gate_receipts": [
      "recon/results/20261008T033344685414Z-worker-0e489f2f8d97.json"
     ]
-   }
+   },
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "renderer-converge-1",
+     "note": "Native rereads raw CVar after each sin and clamps a separate local only for amplitude; raw base and no writeback restored in both duplicated loops. Protected Release and Term retained. No strict gain; x87 widths remain WUP.",
+     "evidence": "recon/experiments/renderer_converge1_evidence.md",
+     "publication": "recon/results/20261008T044627708458Z-worker-91b1a2949c28.json",
+     "source_sha256": "5b528dd950ced9ba563f2b9edbcac1052677c28c6e2dfe42dcf78a586dd2380b"
+    }
+   ]
   },
   "recon/renderer/d3d/d3d_device_enumeration.cpp": {
    "origin": "binary-guided own; canonical device record/list declarations reused",

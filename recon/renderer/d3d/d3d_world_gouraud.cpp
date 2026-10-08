@@ -157,97 +157,146 @@ void d3d_ApplyGouraudPolyLights(WorldPoly *pPoly, TLVertex *pVertices, int unuse
     }
 }
 
-static int r_GouraudInside(const DVector &v, int plane)
-{
-    switch(plane)
-    {
-    case 0: return !(v.z < g_NearZ);
-    case 1: return !(-v.z >= v.x);
-    case 2: return !(v.y >= v.z);
-    case 3: return !(v.x >= v.z);
-    case 4: return !(-v.z >= v.y);
-    default: return !(v.z > g_FarZ);
-    }
+// OURS: seed-derived six-plane clipping context replaces the factorized
+// generic helper group. Mixed intersections write only position/UV/diffuse,
+// retaining native untouched rhw/specular; SDK uses external plane routines.
+#ifdef D3D_SDK242
+extern int ClipNear(TLVertex *,TLVertex *&,int &,TLVertex *&);
+extern int ClipLeft(TLVertex *,TLVertex *&,int &,TLVertex *&);
+extern int ClipTop(TLVertex *,TLVertex *&,int &,TLVertex *&);
+extern int ClipRight(TLVertex *,TLVertex *&,int &,TLVertex *&);
+extern int ClipBottom(TLVertex *,TLVertex *&,int &,TLVertex *&);
+extern int ClipFar(TLVertex *,TLVertex *&,int &,TLVertex *&);
+#else
+extern float g_NearZ, g_FarZ;
+// Inside tests (point in camera space; the frustum planes are x = +-z, y = +-z).
+#define NEARTEST(v)		(!((v).z < g_NearZ))
+#define FARTEST(v)		(!((v).z > g_FarZ))
+#define LEFTTEST(v)		(!(-(v).z >= (v).x))
+#define TOPTEST(v)		(!((v).y >= (v).z))
+#define RIGHTTEST(v)	(!((v).x >= (v).z))
+#define BOTTOMTEST(v)	(!(-(v).z >= (v).y))
+
+// Intersections: t along pt1 -> pt2, written into the output vertex's position.
+#define DONEARCLIP(pt1, pt2) \
+	{ \
+		DVector &vOut = pOut->m_Vec; \
+		t = (g_NearZ - pt1.z) / (pt2.z - pt1.z); \
+		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
+		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
+		vOut.z = g_NearZ; \
+	}
+
+#define DOFARCLIP(pt1, pt2) \
+	{ \
+		DVector &vOut = pOut->m_Vec; \
+		t = (g_FarZ - pt1.z) / (pt2.z - pt1.z); \
+		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
+		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
+		vOut.z = g_FarZ; \
+	}
+
+#define DOLEFTCLIP(pt1, pt2) \
+	{ \
+		DVector &vOut = pOut->m_Vec; \
+		float z; \
+		t = -(pt1.x + pt1.z) / ((pt2.x - pt1.x) + pt2.z - pt1.z); \
+		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
+		z = pt1.z + t * (pt2.z - pt1.z); \
+		vOut.z = z; \
+		vOut.x = -z; \
+	}
+
+#define DOTOPCLIP(pt1, pt2) \
+	{ \
+		DVector &vOut = pOut->m_Vec; \
+		float z; \
+		t = -(pt1.y - pt1.z) / ((pt2.y - pt1.y) - pt2.z + pt1.z); \
+		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
+		z = pt1.z + t * (pt2.z - pt1.z); \
+		vOut.z = z; \
+		vOut.y = z; \
+	}
+
+#define DORIGHTCLIP(pt1, pt2) \
+	{ \
+		DVector &vOut = pOut->m_Vec; \
+		float z; \
+		t = -(pt1.x - pt1.z) / ((pt2.x - pt1.x) - pt2.z + pt1.z); \
+		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
+		z = pt1.z + t * (pt2.z - pt1.z); \
+		vOut.z = z; \
+		vOut.x = z; \
+	}
+
+#define DOBOTTOMCLIP(pt1, pt2) \
+	{ \
+		DVector &vOut = pOut->m_Vec; \
+		float z; \
+		t = -(pt1.y + pt1.z) / ((pt2.y - pt1.y) + pt2.z - pt1.z); \
+		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
+		z = pt1.z + t * (pt2.z - pt1.z); \
+		vOut.z = z; \
+		vOut.y = -z; \
+	}
+
+#define R_GOURAUD_CLIP_BLOCK(TEST, INTERSECT) \
+{ \
+    ++g_nClipTests; \
+int bInside[50], *pInside; \
+uint32 nInside=0;  \
+TLVertex *pPrev, *pCur, *pEnd, *pOldOut;  \
+int iPrev, iCur;	 \
+float t;  \
+ \
+pCur = pVerts; \
+pEnd = pCur + nVerts; \
+pInside = bInside; \
+while(pCur != pEnd) \
+{ \
+	*pInside = TEST(pCur->m_Vec); \
+	nInside += *pInside; \
+	++pInside; \
+	++pCur; \
+}  \
+  \
+if( nInside == 0 )  \
+{  \
+	return;  \
+}  \
+else if( nInside != nVerts )  \
+{        \
+	pOldOut = pOut;  \
+ \
+	iPrev = nVerts - 1;  \
+	pPrev = pVerts + iPrev;  \
+	for( iCur=0; iCur < nVerts; iCur++ )  \
+	{  \
+		pCur = pVerts + iCur;  \
+ \
+		if( bInside[iPrev] )  \
+			*pOut++ = *pPrev;  \
+ \
+		if( bInside[iPrev] != bInside[iCur] )  \
+		{  \
+			INTERSECT(pPrev->m_Vec, pCur->m_Vec)  \
+ \
+			TLVertex::ClipExtra(pPrev, pCur, pOut, t); \
+		  \
+			++pOut;  \
+		}  \
+	  \
+		iPrev = iCur;  \
+		pPrev = pCur;  \
+	}  \
+ \
+	nVerts = pOut - pOldOut;  \
+	pVerts = pOldOut;  \
+	pOut += nVerts; \
+} \
 }
-static float r_GouraudClipT(const DVector &a, const DVector &b, int plane)
-{
-    switch(plane)
-    {
-    case 0: return (g_NearZ-a.z)/(b.z-a.z);
-    case 1: return -(a.x+a.z)/((b.x-a.x)+b.z-a.z);
-    case 2: return -(a.y-a.z)/((b.y-a.y)-b.z+a.z);
-    case 3: return -(a.x-a.z)/((b.x-a.x)-b.z+a.z);
-    case 4: return -(a.y+a.z)/((b.y-a.y)+b.z-a.z);
-    default:return (g_FarZ-a.z)/(b.z-a.z);
-    }
-}
-static void r_GouraudClipIntersection(TLVertex *out, const TLVertex *a,
-    const TLVertex *b, int plane)
-{
-    float t=r_GouraudClipT(a->m_Vec,b->m_Vec,plane);
-    int i;
-    uint8 *dst=(uint8 *)out;
-    const uint8 *pa=(const uint8 *)a, *pb=(const uint8 *)b;
-    *out=*a;
-    out->m_Vec.x=a->m_Vec.x+t*(b->m_Vec.x-a->m_Vec.x);
-    out->m_Vec.y=a->m_Vec.y+t*(b->m_Vec.y-a->m_Vec.y);
-    out->m_Vec.z=a->m_Vec.z+t*(b->m_Vec.z-a->m_Vec.z);
-    switch(plane)
-    {
-    case 0: out->m_Vec.z=g_NearZ; break;
-    case 1: out->m_Vec.x=-out->m_Vec.z; break;
-    case 2: out->m_Vec.y=out->m_Vec.z; break;
-    case 3: out->m_Vec.x=out->m_Vec.z; break;
-    case 4: out->m_Vec.y=-out->m_Vec.z; break;
-    default:out->m_Vec.z=g_FarZ; break;
-    }
-    for(i=0;i<4;++i)
-        dst[0x10+i]=(uint8)RoundFloatToInt((float)pa[0x10+i]+
-            t*((int)pb[0x10+i]-(int)pa[0x10+i]));
-    out->tu=a->tu+t*(b->tu-a->tu);
-    out->tv=a->tv+t*(b->tv-a->tv);
-}
-static int r_ClipGouraudPlane(TLVertex **ppVertices, int *pnVertices,
-    TLVertex **ppOutput, int plane)
-{
-    int inside[50];
-    int i, n=*pnVertices, nInside=0;
-    TLVertex *vertices=*ppVertices;
-    TLVertex *firstOutput=*ppOutput;
-    ++g_nClipTests;
-    for(i=0;i<n;++i)
-    {
-        inside[i]=r_GouraudInside(vertices[i].m_Vec,plane);
-        nInside+=inside[i];
-    }
-    if(nInside==0) return 0;
-    if(nInside==n) return 1;
-    for(i=0;i<n;++i)
-    {
-        int previous=(i==0)?n-1:i-1;
-        const TLVertex *a=&vertices[previous];
-        const TLVertex *b=&vertices[i];
-        if(inside[previous]) *(*ppOutput)++=*a;
-        if(inside[previous]!=inside[i])
-            r_GouraudClipIntersection((*ppOutput)++,a,b,plane);
-    }
-    *ppVertices=firstOutput;
-    *pnVertices=(int)(*ppOutput-firstOutput);
-    // The target reserves one output-list span before the next enabled plane.
-    *ppOutput+=*pnVertices;
-    return 1;
-}
-static int r_ClipGouraudWorldPoly(TLVertex **ppVertices, int *pnVertices,
-    TLVertex **ppOutput)
-{
-    if((g_ClipMask&0x01) && !r_ClipGouraudPlane(ppVertices,pnVertices,ppOutput,0)) return 0;
-    if((g_ClipMask&0x04) && !r_ClipGouraudPlane(ppVertices,pnVertices,ppOutput,1)) return 0;
-    if((g_ClipMask&0x08) && !r_ClipGouraudPlane(ppVertices,pnVertices,ppOutput,2)) return 0;
-    if((g_ClipMask&0x10) && !r_ClipGouraudPlane(ppVertices,pnVertices,ppOutput,3)) return 0;
-    if((g_ClipMask&0x20) && !r_ClipGouraudPlane(ppVertices,pnVertices,ppOutput,4)) return 0;
-    if((g_ClipMask&0x02) && !r_ClipGouraudPlane(ppVertices,pnVertices,ppOutput,5)) return 0;
-    return 1;
-}
+#endif
+
 
 // OURS role label: render one queued, vertex-lit world polygon with its normal texture.
 void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
@@ -280,9 +329,25 @@ void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
     {
         for(i=0;i<count;++i)
             r_TransformFlatClipVertex(&vertices[i],&g_ViewParams);
-        TLVertex *clipOutput=g_pClipVerts;
-        if(!r_ClipGouraudWorldPoly(&vertices,&count,&clipOutput))
-            return;
+        TLVertex *pVerts=vertices, *pOut=g_pClipVerts;
+        int nVerts=count;
+#ifdef D3D_SDK242
+        if((g_ClipMask&1) && !ClipNear(0,pVerts,nVerts,pOut)) return;
+        if((g_ClipMask&4) && !ClipLeft(0,pVerts,nVerts,pOut)) return;
+        if((g_ClipMask&8) && !ClipTop(0,pVerts,nVerts,pOut)) return;
+        if((g_ClipMask&0x10) && !ClipRight(0,pVerts,nVerts,pOut)) return;
+        if((g_ClipMask&0x20) && !ClipBottom(0,pVerts,nVerts,pOut)) return;
+        if((g_ClipMask&2) && !ClipFar(0,pVerts,nVerts,pOut)) return;
+#else
+        if(g_ClipMask&1) R_GOURAUD_CLIP_BLOCK(NEARTEST,DONEARCLIP);
+        if(g_ClipMask&4) R_GOURAUD_CLIP_BLOCK(LEFTTEST,DOLEFTCLIP);
+        if(g_ClipMask&8) R_GOURAUD_CLIP_BLOCK(TOPTEST,DOTOPCLIP);
+        if(g_ClipMask&0x10) R_GOURAUD_CLIP_BLOCK(RIGHTTEST,DORIGHTCLIP);
+        if(g_ClipMask&0x20) R_GOURAUD_CLIP_BLOCK(BOTTOMTEST,DOBOTTOMCLIP);
+        if(g_ClipMask&2) R_GOURAUD_CLIP_BLOCK(FARTEST,DOFARCLIP);
+#endif
+        vertices=pVerts;
+        count=nVerts;
         for(i=0;i<count;++i)
             ProjectVertexToScreen(&vertices[i],&g_ViewParams);
     }
@@ -406,3 +471,7 @@ void r_QueueGouraudPoly(WorldPoly *poly)
     entry->m_pPoly = poly;
     entry->m_ClipMask = g_ClipMask;
 }
+
+#ifndef D3D_SDK242
+#undef R_GOURAUD_CLIP_BLOCK
+#endif

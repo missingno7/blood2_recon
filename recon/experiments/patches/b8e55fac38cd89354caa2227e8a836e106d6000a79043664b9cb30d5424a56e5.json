@@ -1,0 +1,1 @@
+{"edits":[{"base_sha256":"9a6b0225bac062b53f8d705cd205c82e550684fdb5ee5522b717e41a5200059c","file":"recon/renderer/d3d/d3d_worldmodel_queues.cpp","new":"static void ours_DrawTranslucentWorldModelsList()\n","old":"void ours_DrawTranslucentWorldModelsList()\n"}],"tu":"recon/renderer/d3d/d3d_worldmodel_queues.cpp"}

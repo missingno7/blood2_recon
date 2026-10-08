@@ -101,6 +101,7 @@ d3d_lightadd.obj	?d3d_SetLightAddStates@@YAXH@Z	0x240e0	80	EXACT_MATCH	recon/ren
 d3d_lightadd.obj	?d3d_UnsetLightAddStates@@YAXXZ	0x24130	48	EXACT_MATCH	recon/renderer/d3d/d3d_lightadd.cpp
 d3d_lightmap_pages.obj	?d3d_LightmapPortalVisible@@YAHPAX@Z	0x40850	16	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?ours_ModelShadowFinalize_11210@@YAXXZ	0x11210	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_frame_lighting.obj	re:^___sti__d3d_model_frame_lighting_cpp_.*$	0x12bf0	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_frame_lighting.cpp
 d3d_model_module_lifecycle.obj	?ours_ReleaseModelModuleInterface@@YAXXZ	0x8e90	48	EXACT_MATCH	recon/renderer/d3d/d3d_model_module_lifecycle.cpp
 d3d_model_shadow_helpers.obj	?ours_ModelShadowBuildPlane_12740@@YAXPAX000@Z	0x12740	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp

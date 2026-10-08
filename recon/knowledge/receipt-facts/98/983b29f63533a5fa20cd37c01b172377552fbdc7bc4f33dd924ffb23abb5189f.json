@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The list walker has a single TU-local wrapper caller. Giving the invented helper internal linkage may let the ICL /Qip compiler use the actual local contract and reduce native wrapper/core differences in both renderer peers while preserving behavior."}

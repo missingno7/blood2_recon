@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["d3d_world_gouraud.obj!?d3d_ApplyGouraudPolyLights@@YAXPAUWorldPoly@@PAVTLVertex@@H@Z","d3d_world_gouraud.obj!?r_DrawGouraudPolies@@YAXXZ","d3d_world_gouraud.obj!?r_QueueGouraudPoly@@YAXPAUWorldPoly@@@Z","d3d_worldmodel_queues.obj!?ours_DrawTranslucentWorldModelsList@@YAXXZ","d3d_worldmodel_queues.obj!?d3d_DrawTranslucentWorldModels@@YAXXZ"]}

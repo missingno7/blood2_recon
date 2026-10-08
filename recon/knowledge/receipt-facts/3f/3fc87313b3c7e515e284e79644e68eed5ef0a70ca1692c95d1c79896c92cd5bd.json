@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native r_AddSkyPoly writes sentinel to link+0, payload to link+8, sentinel's +4 link to link+4, then updates oldnext+0 and sentinel+4. Released dlink.h defines m_pPrev, m_pNext, m_pData in that order and dl_Insert after the supplied link. Existing TU source has reversed labels at offsets +0/+4 and a handwritten tail insertion."}
