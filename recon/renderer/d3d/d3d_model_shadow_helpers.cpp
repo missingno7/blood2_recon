@@ -18,12 +18,10 @@ extern void __fastcall d3d_TransformModelVert(DVector *, TLVertex *, DMatrix *);
 int ours_ModelShadowProbe_126d0(void *objectPosition, void *planeRecord,
                                void *unusedDirection)
 {
-    union { float f; long bits; } distance;
     DVector *position=(DVector *)objectPosition;
     DVector end, hit;
     Node *root;
-    distance.f=ours_ModelDistance;
-    if(distance.bits > (long)0x44bb8000) // Native signed raw bits; 1500.0f.
+    if(*(long *)&ours_ModelDistance > (long)0x44bb8000) // Native signed raw bits; 1500.0f.
         return 0;
     end.x=position->x;
     end.y=position->y-3000.0f;

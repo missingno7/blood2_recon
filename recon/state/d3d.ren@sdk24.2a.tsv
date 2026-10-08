@@ -103,6 +103,7 @@ d3d_model_frame_lighting.obj	?ours_InvokeModelHook_010630@@YAXXZ	0x106e0	80	EXAC
 d3d_model_frame_lighting.obj	re:^___sti__d3d_model_frame_lighting_cpp_.*$	0x140b0	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_frame_lighting.cpp
 d3d_model_pose.obj	?ours_D3DQuatToMatrix@@YAXPBMPAUDMatrix@@@Z	0x33cd0	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_pose.obj	?ours_Multiply4x4@@YAXPAUDMatrix@@PBU1@1@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
+d3d_model_shadow_helpers.obj	?ours_ModelShadowProbe_126d0@@YAHPAX00@Z	0x13bd0	112	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp
 d3d_model_shadow_no_clip.obj	?ours_ReleaseModelModuleInterface@@YAXXZ	0xade0	48	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_no_clip.cpp
 d3d_objectqueues.obj	?d3d_LineSystemPreFrame@@YAXXZ	0x225e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
 d3d_objectqueues.obj	?d3d_PolyGridPreFrame@@YAXXZ	0x28210	48	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
