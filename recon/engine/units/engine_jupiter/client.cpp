@@ -507,3 +507,60 @@ BOOL SetupArgs(CmdLineArgs *pArgs)
     pArgs->m_Argc = nArgs;
     return TRUE;
 }
+
+// Native Client.exe 0x3f30 (228 bytes; same body in B1.0, B2.0, the B2 demo and the Shogo demo).
+// AVP2 kernel/sys/win/client.cpp ClientWinMain without the PlayDemoReps loop and the __try wrapper.
+// The two hInstance hooks: their bodies are proven by the call targets (0x6bdc0 `return TRUE`, 0x20b40 empty),
+// which the linker folded with other identical bodies (DummyPortalTest / SMoveAbstract::IsServer, cm_Ping / df_Term
+// ...). No sibling WinMain has them (B1.0/B2.0/Shogo demo call the same); their original names and units are
+// unknown -- OURS names, defined here.
+BOOL ours_StartupCheck(HINSTANCE hInstance)
+{
+    return TRUE;
+}
+
+void ours_StartupInit(HINSTANCE hInstance)
+{
+}
+
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdParam, int nCmdShow)
+{
+    CmdLineArgs args;
+    int ret;
+
+    args.m_Argv = NULL;
+    args.m_Argc = 0;
+    args.m_pArgBuffer = NULL;
+
+    g_EngineStartMS = timeGetTime();
+
+    if (!ours_StartupCheck(hInstance))
+    {
+        if (args.m_Argv)
+            free(args.m_Argv);
+        if (args.m_pArgBuffer)
+            free(args.m_pArgBuffer);
+        return 0;
+    }
+
+    ours_StartupInit(hInstance);
+
+    // Setup our command line args.
+    if (!SetupArgs(&args))
+    {
+        if (args.m_Argv)
+            free(args.m_Argv);
+        if (args.m_pArgBuffer)
+            free(args.m_pArgBuffer);
+        return -1;
+    }
+
+    ret = RunClientApp(hInstance, &args);
+
+    if (args.m_Argv)
+        free(args.m_Argv);
+    if (args.m_pArgBuffer)
+        free(args.m_pArgBuffer);
+
+    return ret;
+}

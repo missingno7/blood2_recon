@@ -164,6 +164,8 @@ def canonical_inputs(pin_rev=None):
             out[cfg['image']] = image_identity(suites.input_path(cfg['image']))
     inventory = Path(suites.input_path('analysis/engine_functions.json'))
     if inventory.exists(): out['analysis/engine_functions.json'] = sha(inventory.read_bytes())
+    migrations = ROOT / 'recon' / 'ledger_identity_migrations.tsv'      # strict-row identity corrections (ledgercheck)
+    if migrations.exists(): out['recon/ledger_identity_migrations.tsv'] = sha(migrations.read_bytes())
     for s in PROOF_SCRIPTS:
         if pin_rev and s in ('build_engine.py', 'engverify.py'):
             out['scripts/' + s] = 'pinned:' + pin_rev     # the build reads the committed copy

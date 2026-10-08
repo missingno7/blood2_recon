@@ -5880,12 +5880,12 @@
      "?AddClientObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z": "0x2b881",
      "?AddServerObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z": "0x2b8cf",
      "?VisitPVS@@YAXPAUVisitPVSRequest@@@Z": "0x2b91f",
-     "?pv_ReadVisBit@@YAEXZ": "0x2bb31"
+     "?pv_ReadVisBit@@YAEXZ": "0x2bb31", "?DummyPortalTest@@YAHPAUUserPortal_t@@@Z": "0x28de5"
     },
     "Client.exe": {
      "?AddClientObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z": "0x67bd0",
      "?AddServerObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z": "0x67c30",
-     "?VisitPVS@@YAXPAUVisitPVSRequest@@@Z": "0x67c90"
+     "?VisitPVS@@YAXPAUVisitPVSRequest@@@Z": "0x67c90", "?DummyPortalTest@@YAHPAUUserPortal_t@@@Z": "0x6bdc0", "?DummyIterateObject@@YAXPAVDObject@@PAX@Z": "0x20b40", "?DummyIterateLeaf@@YAXPAULeaf_t@@PAX@Z": "0x20b40"
     }
    },
    "notes": "Wave 5 measured partial VisitPVS TU. Server pv_ReadVisBit exact; traversal and object filters remain unproven both images. Request view-pointer semantic type is unresolved and explicitly documented using private offset views, not a global layout change. See LOG.md.",
@@ -6566,7 +6566,7 @@
      "?StartClient@@YAHPAUClientGlob@@PAVCmdLineArgs@@@Z": "0x3590",
      "?MainWndProc@@YGJPAXIIJ@Z": "0x3700",
      "?SetupArgs@@YAHPAVCmdLineArgs@@@Z": "0x3d50",
-     "_WinMain@16": "0x3f30"
+     "_WinMain@16": "0x3f30", "?ours_StartupCheck@@YAHPAX@Z": "0x6bdc0", "?ours_StartupInit@@YAXPAX@Z": "0x20b40"
     }
    },
    "include_dirs": [

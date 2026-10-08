@@ -1535,4 +1535,5 @@ timemgr.obj	_$E1	0x2b852	12	EXACT_MATCH	recon/engine/DE/win/timemgr.cpp
 timemgr.obj	_$E2	0x2b84d	5	EXACT_MATCH	recon/engine/DE/win/timemgr.cpp
 virtlist.obj	?Delete@CVirtBaseList@@QAEXPAVCVirtBaseListItem@@@Z	0x40690	64	EXACT_MATCH	recon/libs/rezmgr/virtlist.cpp
 virtlist.obj	?InsertFirst@CVirtBaseList@@QAEXPAVCVirtBaseListItem@@@Z	0x40660	48	EXACT_MATCH	recon/libs/rezmgr/virtlist.cpp
+visit_pvs.obj	?DummyPortalTest@@YAHPAUUserPortal_t@@@Z	0x28de5	4	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
 visit_pvs.obj	?pv_ReadVisBit@@YAEXZ	0x2bb31	38	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp

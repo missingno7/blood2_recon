@@ -648,6 +648,9 @@ classbind.obj	?cb_VerifyClassDefProperties@@YAXPAUClassBindModule@@@Z	0x2a40	112
 client.obj	?SetupArgs@@YAHPAVCmdLineArgs@@@Z	0x3d50	480	EXACT_MATCH	recon/engine/units/engine_jupiter/client.cpp
 client.obj	?cl_FindArg@@YAPADPBDHPAPAD@Z	0x3130	176	EXACT_MATCH	recon/engine/units/engine_jupiter/client.cpp
 client.obj	?cl_FindCommandLineArg@@YAPADPBD@Z	0x31e0	32	EXACT_MATCH	recon/engine/units/engine_jupiter/client.cpp
+client.obj	?ours_StartupCheck@@YAHPAX@Z	0x6bdc0	16	EXACT_MATCH	recon/engine/units/engine_jupiter/client.cpp
+client.obj	?ours_StartupInit@@YAXPAX@Z	0x20b40	16	EXACT_MATCH	recon/engine/units/engine_jupiter/client.cpp
+client.obj	_WinMain@16	0x3f30	240	EXACT_MATCH	recon/engine/units/engine_jupiter/client.cpp
 client_args.obj	?cl_FindArg@@YAPADPBDHPAPAD@Z	0x3130	176	EXACT_MATCH	recon/engine/units/engine_avp2/client_args.cpp
 client_args.obj	?cl_FindCommandLineArg@@YAPADPBD@Z	0x31e0	32	EXACT_MATCH	recon/engine/units/engine_avp2/client_args.cpp
 client_filemgr.obj	?cf_AddResourceTrees@@YAXPAUClientFileMgr_t@@PAPADHPAW4TreeType@@PAH@Z	0x4530	176	EXACT_MATCH	recon/engine/units/client_filemgr/client_filemgr.cpp
@@ -2048,3 +2051,6 @@ timemgr.obj	_$E1	0x67b90	16	EXACT_MATCH	recon/engine/DE/win/timemgr.cpp
 timemgr.obj	_$E2	0x67b80	16	EXACT_MATCH	recon/engine/DE/win/timemgr.cpp
 virtlist.obj	?Delete@CVirtBaseList@@QAEXPAVCVirtBaseListItem@@@Z	0x6c280	64	EXACT_MATCH	recon/libs/rezmgr/virtlist.cpp
 virtlist.obj	?InsertFirst@CVirtBaseList@@QAEXPAVCVirtBaseListItem@@@Z	0x6c250	48	EXACT_MATCH	recon/libs/rezmgr/virtlist.cpp
+visit_pvs.obj	?DummyIterateLeaf@@YAXPAULeaf_t@@PAX@Z	0x20b40	16	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
+visit_pvs.obj	?DummyIterateObject@@YAXPAVDObject@@PAX@Z	0x20b40	16	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
+visit_pvs.obj	?DummyPortalTest@@YAHPAUUserPortal_t@@@Z	0x6bdc0	16	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp

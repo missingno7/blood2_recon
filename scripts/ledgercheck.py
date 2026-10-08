@@ -63,11 +63,46 @@ def canonical_status(status):
         out[module]=walk(detail)
     return out
 
+MIGRATIONS = Path(__file__).resolve().parent.parent / 'recon' / 'ledger_identity_migrations.tsv'
+MIGRATION_COLUMNS = ['image', 'old_object', 'old_symbol', 'new_object', 'new_symbol', 'rva', 'size', 'evidence']
+
+
+@lru_cache(maxsize=None)
+def identity_migrations(path=MIGRATIONS):
+    """Reviewed strict-row identity corrections (name or owning object). A migration only renames the key under
+    which an existing strict claim is checked: the old row must carry exactly the recorded RVA and size, and the
+    new identity must be strict again in the same build at that RVA and size (compare() below)."""
+    out = {}
+    if not Path(path).exists():
+        return out
+    lines = Path(path).read_text(encoding='utf-8').splitlines()
+    if not lines or lines[0].split('\t') != MIGRATION_COLUMNS:
+        raise RuntimeError('Invalid identity migration header: ' + str(path))
+    for line in lines[1:]:
+        if not line.strip():
+            continue
+        r = line.split('\t')
+        if len(r) != len(MIGRATION_COLUMNS) or not re.fullmatch(r'0x[0-9a-f]+', r[5]) or not r[7].strip():
+            raise RuntimeError('Invalid identity migration row: ' + line)
+        old = (r[0], r[1], r[2])
+        if old in out:
+            raise RuntimeError('Duplicate identity migration: %r' % (old,))
+        out[old] = ((r[0], r[3], r[4]), r[5], int(r[6]))
+    return out
+
+
 def compare(before, after, exact=False):
     a, b = rows(before), rows(after)
     bad = []
+    moves = {} if exact else identity_migrations()
     for key, r in a.items():
         c = b.get(key, {})
+        if key in moves and not c:
+            new, rva, size = moves[key]
+            if r.get('rva') != rva or r['size'] != size:
+                bad.append('%s %s!%s: identity migration does not match the accepted row %s' % (*key, [r.get('rva'), r['size']]))
+                continue
+            c = b.get(new, {})
         if exact:
             fields = ('status', 'rva', 'size')
             mismatch = any(r.get(f) != c.get(f) for f in fields)
