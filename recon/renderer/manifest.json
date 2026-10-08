@@ -75,7 +75,8 @@
      "ProjectVertexWithBias": "0x50f0",
      "d3d_CopyNoExtra": "0x5200",
      "?OURS_CopyUVFromPair@TLVertex@@QAEXPAM@Z": "0x51d0",
-     "?OURS_CopyUVFromVertex@TLVertex@@QAIXPAV1@PAX@Z": "0x51f0"
+     "?OURS_CopyUVFromVertex@TLVertex@@QAIXPAV1@PAX@Z": "0x51f0",
+     "ours_ColorChannelShift": "0x5210"
     },
     "d3d.ren@sdk24.2a": {
      "ClipNear": "0x97b0",
@@ -83,7 +84,8 @@
      "ClipTop": "0x9d50",
      "ClipRight": "0xa010",
      "ClipBottom": "0xa2d0",
-     "ClipFar": "0xa5a0"
+     "ClipFar": "0xa5a0",
+     "ours_ColorChannelShift": "0x1000"
     },
     "soft.ren@sdk24.2a": {
      "ClipNear": "0x63f0",
@@ -93,6 +95,11 @@
      "ClipBottom": "0x6f10",
      "ClipFar": "0x71e0"
     }
+   },
+   "not_linked": {
+    "soft.ren@sdk24.2a": [
+     "ours_ColorChannelShift"
+    ]
    },
    "include_dirs": [
     "recon/renderer/include/renderer_jupiter",

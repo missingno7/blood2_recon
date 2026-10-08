@@ -68,3 +68,19 @@ void __fastcall TLVertex::OURS_CopyUVFromVertex(TLVertex *pSrc, void *)
  tu=u;
  tv=v;
 }
+
+// OURS: name and role. B2 0x5210 (-Qip stub + register entry 0x5214) maps one 0..255 object
+// colour channel (ModelInstance +0x30..+0x32) to a right shift for the model-tint paths at
+// 0x1000..0x6a14 (36 register calls, three per object); callers keep the low byte.
+uint8 ours_ColorChannelShift(int value)
+{
+    if(value >= 0xfd)
+        return 0;
+    if(value >= 0x7e)
+        return 1;
+    if(value >= 0x3e)
+        return 2;
+    if(value >= 0x1e)
+        return 3;
+    return 7;
+}

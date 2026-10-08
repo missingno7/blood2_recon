@@ -50,6 +50,7 @@ d3d_clip.obj	?ClipLeft@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x9a80	720	EXACT_MATCH	rec
 d3d_clip.obj	?ClipNear@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x97b0	720	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_clip.obj	?ClipRight@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0xa010	704	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_clip.obj	?ClipTop@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x9d50	704	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
+d3d_clip.obj	?ours_ColorChannelShift@@YAEH@Z	0x1000	64	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_device_enumeration.obj	?d3d_EnumerateDevices@@YAHXZ	0x30380	160	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
 d3d_device_enumeration.obj	?ours_DDDeviceCallbackA@@YGHPAU_GUID@@PAD1PAX@Z	0x301d0	368	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
 d3d_device_enumeration.obj	?ours_DDDeviceCallbackExA@@YGHPAU_GUID@@PAD1PAX2@Z	0x30340	64	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
