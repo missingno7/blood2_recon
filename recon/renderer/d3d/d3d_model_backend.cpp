@@ -199,7 +199,7 @@ static RTexture *ours_BindModelTexture(SharedTexture *shared, uint32 requestedSt
 // B2 RVA 0x29b50: returns the raw GetRenderState(0x1b) output, not a boolean.
 static uint32 ours_ReadModelState27()
 {
-    uint32 value = 0;
+    uint32 value;
     g_pD3DDevice->GetRenderState((D3DRENDERSTATETYPE)0x1b, &value);
     return value;
 }
