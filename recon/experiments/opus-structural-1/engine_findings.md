@@ -86,3 +86,20 @@ Conclusion: no closer LT1 implementation/symbol source exists among these leads.
 evidence is local: Shogo Linux server.dll per-unit inventory/definition order (build/linuxunits.py
 heuristic: e.g. model_construct lacks attested model_LoadAnim/LoadAnimNode/GetDimsFromBounding/
 SetDefaultTCoords/LoadDimensions/Create; tcpdriver, de_mainworld, NetMgr, impl_common, ServerMgr lists).
+
+## Near-miss pass with original-source evidence (2026-10-08, later)
+Published: tcpdriver GetLocalIpAddress (both images; Jupiter local names decide the SIB order), ftserv fts_Init
+(both; 1998 code still resets m_ServerFlags -- Jupiter comments it out "PLH 10/25/99") and Client fts_ProcessPacket
+(BOOL return, if/else chain, CPacket::NumBytesToRead).
+Falsified / context-blocked (do not repeat without new evidence):
+- collision CollideWithWorld (both images: x/y PBlock indices take dead parameter homes instead of the vSavedPos
+  slots): scope variants (function/block scope, vSavedPos placement) inert; an inline lookup helper is not
+  inlined by Server /O1 (so native cannot be one); no count shift 0..511 (both images) reaches it.
+- SoundMgr Update / CLMessageHelper / lmessage / NetMgr CreateGroupPacket: one family = inlined
+  CMoArray<BYTE>::Insert via CPacket::WriteType; names in WriteType/Append do not move it.
+- Server fts_ProcessPacket loop-test operand order: count-reachable at +6..11 declarations (no Server loss);
+  no genuine declarations identified (canonical ftserv.cpp is compressed OURS text; a Jupiter-layout rewrite
+  is the genuine route).
+- impl_common ic_GetFileList Server buffer slots: Jupiter fullName[_MAX_PATH+1] loses Client -> [256] is LT1.
+- clientde_impl_sys cis_BackupSurface multiply order: expression orders inert (context).
+- NetMgr session trio: Jupiter GetDriver form is exact; CreateGroupPacket blocker unchanged.
