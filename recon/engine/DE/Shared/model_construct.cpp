@@ -849,8 +849,8 @@ static void model_LoadAnimNode_36f60(Model *pModel,
     unsigned long i, size;
     ModelLoadView *modelView = (ModelLoadView *)pModel;
 
-    pNode->ours_modelNode00 = pModelNode;
     pNode->ours_animation04 = pAnimation;
+    pNode->ours_modelNode00 = pModelNode;
     pNode->ours_parent2c = pParent;
 
     // Native order (both images): key records first, then the vertex block (3 bytes per vertex
