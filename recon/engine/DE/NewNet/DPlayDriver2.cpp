@@ -1,3 +1,125 @@
+// Lead-owned LT1 DPlay driver layout. Internal class/field names are OURS.
+// Base NetSession/NetHost/NetService and CBaseDriver/CBaseConn are genuine current
+// released/recovered types. Unknown native fields stay explicitly unclassified.
+#ifndef REGION4_DPLAY_LAYOUT
+#define REGION4_DPLAY_LAYOUT
+#define __NETMGR_DRIVER_CALLS__
+#include "netmgr.h"
+#include <dplay.h>
+#include <dplobby.h>
+#include <string.h>
+
+class CDPlayDriver2;
+class OursDPlayConn : public CBaseConn {
+public:
+    DPID ours_playerIDa0;
+};
+// Direct native record +8 name[128], +88 GUID; BaseService is exactly8 bytes.
+// BaseService is an existing opaque8-byte view (unknown0/owner4). The native
+// provider's firstword is a genuine vptr; represent it with ordinary C++ here.
+class OursDPlayBaseService {
+public:
+    virtual ~OursDPlayBaseService() {}
+    CBaseDriver *ours_owner04;
+};
+class OursDPlayService : public OursDPlayBaseService {
+public:
+    OursDPlayService() { ours_name08[0]=0; }
+    virtual ~OursDPlayService();
+    char ours_name08[128];
+    GUID ours_guid88;
+    BOOL Set(GUID *, char *, CDPlayDriver2 *);
+    BOOL GetPublic(NetService *);
+    BOOL IsTCP();
+};
+// The three ctor vptr phases are NetSession, its DP-description extension, and
+// its buffered extension. The two base vtables share the released empty dtor.
+// These extension names are OURS; no native historical class spelling claimed.
+class OursDPlaySession : public NetSession {
+public:
+    OursDPlaySession(CDPlayDriver2 *owner=0);
+    virtual ~OursDPlaySession() {}
+    CDPlayDriver2 *ours_owner109c;
+    DPSESSIONDESC2 ours_desc10a0;
+    BOOL SetDesc(DPSESSIONDESC2 *);
+    BOOL RefreshName(char *);
+    BOOL RefreshNames(OursDPlaySession *);
+    void ReleaseNames();
+    BOOL GetPublic(NetSession *);
+};
+class OursBufferedDPlaySession : public OursDPlaySession {
+public:
+    OursBufferedDPlaySession() {}
+    OursBufferedDPlaySession(CDPlayDriver2 *owner);
+    virtual ~OursBufferedDPlaySession();
+    void Reset();
+    // Native generic allocation stride is4 (Client211f0, Servere9cd).
+    // Elements are never accessed here; DWORD is an OURS opaque word view,
+    // not a claim about the historical element typedef.
+    CMoArray<DWORD> ours_buffer10f0;
+};
+class CDPlayDriver2 : public CBaseDriver {
+public:
+    CDPlayDriver2();
+    virtual ~CDPlayDriver2();
+    virtual DRESULT Init();
+    virtual void Term();
+    virtual void Update();
+    virtual DRESULT GetServiceList(NetService *&);
+    virtual DRESULT SelectService(BaseService *);
+    virtual DRESULT GetSessionList(NetSession *&, char *);
+    virtual DRESULT HostSession(NetHost *);
+    virtual DRESULT JoinSession(NetSession *);
+    virtual DRESULT SetSessionName(const char *);
+    virtual DRESULT GetSessionName(char *, DDWORD);
+    virtual BOOL IsLobbyLaunched();
+    virtual DRESULT GetLobbyLaunchInfo(void **);
+    virtual DRESULT HostLobbyLaunchSession(NetHost *);
+    virtual DRESULT JoinLobbyLaunchSession();
+    virtual DRESULT ConnectTCP(char *);
+    virtual void Disconnect(CBaseConn *, int);
+    virtual DRESULT SendPacket(void *, DDWORD, DDWORD, CBaseConn *);
+    virtual BOOL GetPacket(CPacket *);
+    // Observed nonvirtual helpers; names are OURS.
+    void ClearServices();
+    void ClearSessions();
+    void ClearConnections();
+    OursDPlayConn *FindConnection(DPID, unsigned long *);
+    BOOL ReceiveHost(CPacket *);
+    BOOL ReceiveClient(CPacket *);
+    BOOL AddServerPlayerConnection();
+    OursDPlayService *AddService(GUID *, char *);
+    OursBufferedDPlaySession *AddSession(DPSESSIONDESC2 *);
+    DWORD EnumerateProviders();
+    BOOL HasProvider(OursDPlayService *);
+    void SaveProviderGuid(GUID *);
+    DWORD EnumerateSessions();
+    DRESULT InitializeAddress(void *, DWORD);
+    void InitializeFields();
+    CMoArray<OursDPlaySession *> ours_sessions50;
+    OursBufferedDPlaySession ours_currentSession5c;
+    DWORD ours_state1158;
+    CMoArray<OursDPlayService *> ours_services115c;
+    CMoArray<OursDPlayConn *> ours_connections1168;
+    LPDIRECTPLAY ours_directPlay1174;
+    LPDIRECTPLAY2 ours_directPlay2_1178;
+    LPDIRECTPLAY3A ours_directPlay3_117c;
+    LPDIRECTPLAYLOBBYA ours_lobby_1180;
+    LPDIRECTPLAYLOBBY3A ours_lobby3_1184;
+    LPDPLCONNECTION ours_lobbySettings1188;
+    GUID ours_guid118c, ours_guid119c;
+    OursDPlayService *ours_selectedService11ac;
+    BOOL ours_hostMode11b0;
+    DPID ours_localPlayer11b4, ours_serverPlayer11b8;
+};
+typedef char OursDPlayConn_a4[(sizeof(OursDPlayConn)==0xa4)?1:-1];
+typedef char OursDPlayService_98[(sizeof(OursDPlayService)==0x98)?1:-1];
+typedef char OursDPlaySession_10f0[(sizeof(OursDPlaySession)==0x10f0)?1:-1];
+typedef char OursBufferedDPlaySession_10fc[(sizeof(OursBufferedDPlaySession)==0x10fc)?1:-1];
+typedef char CDPlayDriver2_11bc[(sizeof(CDPlayDriver2)==0x11bc)?1:-1];
+#endif
+
+
 // OURS: reconstructed text and layout views; native-name evidence and uncertainty follow.
 // Evidence: retail B2.1 driver slots, recovered signatures and Shogo sibling names.
 // Seed: none; licence n/a. Verification: strict whole-module builds for emitted defaults.
@@ -104,3 +226,1068 @@ DRESULT CBaseDriver::SendTcpIp(const void *pData, DDWORD len, const char *sAddr,
 }
 
 
+
+
+// Private ordinary-source lifecycle fragment for DPlayDriver2.cpp.
+// Internal extension names are OURS; NetSession/CMoArray/CBaseDriver are the
+// released project types. No native vptr stores are represented in source.
+
+#include "de_memory.h"
+#include <string.h>
+
+// Existing source definition copied from LocalDriver.cpp (authentic shared
+// CBaseDriver constructor/destructor body; retained here for this private TU).
+inline CBaseDriver::CBaseDriver()
+{
+    m_Bandwidth = 120.0f;
+    m_DriverFlags = 0;
+}
+
+inline CBaseDriver::~CBaseDriver()
+{
+}
+
+// Native NetSession-derived record. NetSession::NetSession calls its released
+// Clear() implementation; the extension fields have no additional state here.
+OursDPlaySession::OursDPlaySession(CDPlayDriver2 *owner)
+    : NetSession(), ours_owner109c(owner)
+{
+    // The native constructor initializes only the extension DWORD here. The
+    // embedded current-session descriptor is cleared later by Reset(); newly
+    // enumerated records are populated through SetDesc().
+}
+
+// Server0x987c: enumerated snapshots receive their owner during construction,
+// then initialize their descriptor/buffer. The embedded default snapshot uses
+// the separate default constructor and is reset by driver initialization.
+OursBufferedDPlaySession::OursBufferedDPlaySession(CDPlayDriver2 *owner)
+    : OursDPlaySession(owner)
+{
+    Reset();
+}
+
+// Client 0x1ecf0. The native buffered-record destructor releases the copied
+// strings before the CMoArray member destructor releases its backing buffer.
+// C++ performs the confirmed base/member destructor phases and vptr changes.
+OursBufferedDPlaySession::~OursBufferedDPlaySession()
+{
+    ReleaseNames();
+}
+
+// Client 0x1ee00. The description is reset byte-for-byte and the actual
+// CMoArray method owns freeing/resetting the embedded byte buffer.
+void OursBufferedDPlaySession::Reset()
+{
+    memset(&ours_desc10a0, 0, 0x50);
+    ours_buffer10f0.SetSize(0);
+}
+
+// Client 0x1ee40. Native allocation size is string length plus eight bytes;
+// allocation failure is not tested before the native copy.
+BOOL OursDPlaySession::SetDesc(DPSESSIONDESC2 *pSource)
+{
+    if (!pSource)
+        return FALSE;
+
+    memcpy(&ours_desc10a0, pSource, 0x50);
+    ours_desc10a0.dwSize = 0x50;
+    ours_desc10a0.lpszSessionNameA = 0;
+    ours_desc10a0.lpszPasswordA = 0;
+
+    if (pSource->lpszSessionNameA && pSource->lpszSessionNameA[0]) {
+        unsigned long bytes = (unsigned long)strlen(pSource->lpszSessionNameA) + 8;
+        ours_desc10a0.lpszSessionNameA = new char[bytes];
+        strcpy(ours_desc10a0.lpszSessionNameA, pSource->lpszSessionNameA);
+    }
+
+    if (pSource->lpszPasswordA && pSource->lpszPasswordA[0]) {
+        unsigned long bytes = (unsigned long)strlen(pSource->lpszPasswordA) + 8;
+        ours_desc10a0.lpszPasswordA = new char[bytes];
+        strcpy(ours_desc10a0.lpszPasswordA, pSource->lpszPasswordA);
+    }
+
+    return TRUE;
+}
+
+// Client 0x1ef30. Required declaration in the lead-owned class header:
+// BOOL OursDPlaySession::RefreshNames(OursDPlaySession *pSource);
+// This updates only the owned name/password strings; ReleaseNames also clears
+// dwSize, matching the native helper's intentionally partial refresh.
+BOOL OursDPlaySession::RefreshNames(OursDPlaySession *pSource)
+{
+    ReleaseNames();
+
+    if (pSource->ours_desc10a0.lpszSessionNameA) {
+        unsigned long bytes = (unsigned long)strlen(pSource->ours_desc10a0.lpszSessionNameA) + 1;
+        ours_desc10a0.lpszSessionNameA = new char[bytes];
+        strcpy(ours_desc10a0.lpszSessionNameA, pSource->ours_desc10a0.lpszSessionNameA);
+    }
+
+    if (pSource->ours_desc10a0.lpszPasswordA) {
+        unsigned long bytes = (unsigned long)strlen(pSource->ours_desc10a0.lpszPasswordA) + 1;
+        ours_desc10a0.lpszPasswordA = new char[bytes];
+        strcpy(ours_desc10a0.lpszPasswordA, pSource->ours_desc10a0.lpszPasswordA);
+    }
+
+    return TRUE;
+}
+
+// Client 0x1efe0. Both owned strings are released and nullified; dwSize is
+// cleared even if neither string was present.
+void OursDPlaySession::ReleaseNames()
+{
+    if (ours_desc10a0.lpszSessionNameA) {
+        delete [] ours_desc10a0.lpszSessionNameA;
+        ours_desc10a0.lpszSessionNameA = 0;
+    }
+    if (ours_desc10a0.lpszPasswordA) {
+        delete [] ours_desc10a0.lpszPasswordA;
+        ours_desc10a0.lpszPasswordA = 0;
+    }
+    ours_desc10a0.dwSize = 0;
+}
+
+// Client 0x1f110. A null input leaves the previous name intact. For every
+// non-null input, including the empty string, native allocation is strlen+8.
+BOOL OursDPlaySession::RefreshName(char *pName)
+{
+    if (!pName)
+        return FALSE;
+
+    if (ours_desc10a0.lpszSessionNameA) {
+        delete [] ours_desc10a0.lpszSessionNameA;
+        ours_desc10a0.lpszSessionNameA = 0;
+    }
+
+    unsigned long bytes = (unsigned long)strlen(pName) + 8;
+    ours_desc10a0.lpszSessionNameA = new char[bytes];
+    strcpy(ours_desc10a0.lpszSessionNameA, pName);
+    return TRUE;
+}
+
+// Client 0x1f030. Projection into the released NetSession public shape.
+BOOL OursDPlaySession::GetPublic(NetSession *pOutput)
+{
+    if (!pOutput)
+        return FALSE;
+
+    pOutput->m_dwFlags = 0;
+    pOutput->m_dwMaxPlayers = 0;
+    pOutput->m_dwCurPlayers = 0;
+    pOutput->m_Ping = 0;
+    pOutput->m_HostIP[0] = 0;
+    pOutput->m_HostPort = 0xffff;
+    pOutput->m_sName[0] = 0;
+    pOutput->m_sPassword[0] = 0;
+    pOutput->m_pNext = 0;
+
+    memcpy(&pOutput->m_guidApp, &ours_desc10a0.guidApplication, sizeof(GUID));
+    memcpy(&pOutput->m_guidInst, &ours_desc10a0.guidInstance, sizeof(GUID));
+    pOutput->m_dwMaxPlayers = ours_desc10a0.dwMaxPlayers;
+    pOutput->m_dwCurPlayers = ours_desc10a0.dwCurrentPlayers;
+
+    if (ours_desc10a0.lpszSessionNameA) {
+        strncpy(pOutput->m_sName, ours_desc10a0.lpszSessionNameA, 0xfff);
+        pOutput->m_sName[0xfff] = 0;
+    }
+    if (ours_desc10a0.lpszPasswordA) {
+        strncpy(pOutput->m_sPassword, ours_desc10a0.lpszPasswordA, 0x3f);
+        pOutput->m_sPassword[0x3f] = 0;
+    }
+
+    return TRUE;
+}
+
+// Client 0x1f420. Delete all service-provider records, then release the array.
+void CDPlayDriver2::ClearServices()
+{
+    DWORD i;
+    for (i = 0; i < ours_services115c.GetSize(); ++i)
+        delete ours_services115c[i];
+    ours_services115c.Term();
+}
+
+// Client 0x1ea80. Use the same ordinary new-expression pattern as the released
+// LocalDriver factory; allocation/operator-new mapping is left to the TU build.
+// `dp2_CreateDriver` is an OURS adapter name, not a recovered symbol.
+CBaseDriver *dp2_CreateDriver()
+{
+    return new CDPlayDriver2;
+}
+
+// Construction order and CMoArray cache defaults reproduce the native arrays.
+// Both native images retain CBaseDriver's authentic 120.0f bandwidth default.
+CDPlayDriver2::CDPlayDriver2()
+    : CBaseDriver(),
+      ours_sessions50(),
+      ours_currentSession5c(),
+      ours_services115c(),
+      ours_connections1168()
+{
+    InitializeFields();
+}
+
+// OURS helper spelling. Server0x8ff3 retains this ordinary no-argument member;
+// Client factory0x1ea80 inlines the same native initialization flow.
+void CDPlayDriver2::InitializeFields()
+{
+    ours_directPlay1174=0;
+    ours_directPlay2_1178=0;
+    ours_directPlay3_117c=0;
+    ours_lobby_1180=0;
+    ours_lobby3_1184=0;
+    ours_selectedService11ac=0;
+    ours_state1158=0;
+    ours_currentSession5c.Reset();
+    ours_lobbySettings1188=0;
+    ours_hostMode11b0=FALSE;
+    strcpy(m_Name, "dplay2");
+    memset(&ours_guid119c, 0, sizeof(ours_guid119c));
+}
+
+// Client 0x1ed50. Term releases active resources; ordinary reverse member
+// destruction then tears down the three CMoArrays and buffered session member.
+CDPlayDriver2::~CDPlayDriver2()
+{
+    Term();
+}
+
+// Client 0x1f2a0. Init requires the manager, imports its application GUID,
+// clears the session state flag, and resets the embedded descriptor/buffer.
+DRESULT CDPlayDriver2::Init()
+{
+    if (!m_pNetMgr)
+        return 0;
+
+    memcpy(&ours_guid118c, &m_pNetMgr->m_guidApp, sizeof(GUID));
+    ours_state1158 = 0;
+    ours_currentSession5c.Reset();
+    return 1;
+}
+
+// Client 0x1f320. The final interface order follows native cleanup exactly.
+void CDPlayDriver2::Term()
+{
+    DWORD i;
+
+    ClearConnections();
+
+    for (i = 0; i < ours_sessions50.GetSize(); ++i)
+        delete ours_sessions50[i];
+    ours_sessions50.Term();
+
+    if (ours_selectedService11ac) {
+        delete ours_selectedService11ac;
+        ours_selectedService11ac = 0;
+    }
+    ClearServices();
+
+    if (ours_lobbySettings1188) {
+        delete [] (BYTE*)ours_lobbySettings1188;
+        ours_lobbySettings1188 = 0;
+    }
+
+    if (ours_lobby_1180) {
+        ours_lobby_1180->Release();
+        ours_lobby_1180 = 0;
+    }
+    if (ours_lobby3_1184) {
+        ours_lobby3_1184->Release();
+        ours_lobby3_1184 = 0;
+    }
+    if (ours_directPlay1174) {
+        ours_directPlay1174->Release();
+        ours_directPlay1174 = 0;
+    }
+    if (ours_directPlay2_1178) {
+        ours_directPlay2_1178->Release();
+        ours_directPlay2_1178 = 0;
+    }
+    if (ours_directPlay3_117c) {
+        ours_directPlay3_117c->Close();
+        ours_directPlay3_117c->Release();
+        ours_directPlay3_117c = 0;
+    }
+}
+
+
+// OURS: private source closure for the Client.exe DirectPlay session/service
+// cluster. Reconstructed names/layouts are ours; this is not original source.
+// Static evidence: Client.exe RVAs listed in dplay-services-handoff.md; public
+// records and virtual ABI from the released headers; COM methods from DirectX 8.1.
+
+#include <new>
+
+static BOOL FAR PASCAL ours_DPlay_EnumerateProvider_1f4c0(
+    LPGUID providerGuid,
+    LPSTR providerName,
+    DWORD majorVersion,
+    DWORD minorVersion,
+    LPVOID context);
+static BOOL FAR PASCAL ours_DPlay_EnumerateSession_1f9e0(
+    LPCDPSESSIONDESC2 descriptor,
+    LPDWORD timeout,
+    DWORD flags,
+    LPVOID context);
+static void ours_DPlay_ClearServicesExcept_OURS(
+    CDPlayDriver2 *driver, OursDPlayService *keep);
+
+// Native 0x1f700/0x1f730 clear the inline name and enter the base vtable phase.
+// C++ supplies the corresponding destructor phase for this OURS layout.
+OursDPlayService::~OursDPlayService()
+{
+    ours_name08[0] = 0;
+}
+
+// Native 0x1f190: GUID and name are required; owner is written last.
+BOOL OursDPlayService::Set(GUID *guid, char *name, CDPlayDriver2 *owner)
+{
+    if (guid == 0 || name == 0)
+        return FALSE;
+    memcpy(&ours_guid88, guid, sizeof(GUID));
+    strcpy(ours_name08, name);
+    ours_owner04 = owner;
+    return TRUE;
+}
+
+// Native 0x1f210: project the internal 0x98 provider to public NetService 0x9c.
+BOOL OursDPlayService::GetPublic(NetService *out)
+{
+    if (out == 0)
+        return FALSE;
+    memset(out, 0, sizeof(NetService));
+    out->m_handle = (HNETSERVICE)this;
+    memcpy(&out->m_guidService, &ours_guid88, sizeof(GUID));
+    strcpy(out->m_sName, ours_name08);
+    return TRUE;
+}
+
+// Native 0x1f280 compares all 16 GUID bytes with the DirectPlay TCP/IP provider.
+BOOL OursDPlayService::IsTCP()
+{
+    return memcmp(&ours_guid88, &DPSPGUID_TCPIP, sizeof(GUID)) == 0;
+}
+
+// Native 0x1f580: allocate/initialize an internal provider and append it.
+// Array Add failure leaves the allocated provider alive, as the native return path does.
+OursDPlayService *CDPlayDriver2::AddService(GUID *guid, char *name)
+{
+    if (guid == 0 || name == 0)
+        return 0;
+
+    OursDPlayService *service = new OursDPlayService;
+    service->ours_name08[0] = 0;
+    if (!service->Set(guid, name, this))
+    {
+        delete service;
+        return 0;
+    }
+    ours_services115c.Add(service);
+    return service;
+}
+
+// OURS member spelling for the native __thiscall helper at 0x1f550.
+void CDPlayDriver2::SaveProviderGuid(GUID *guid)
+{
+    if (guid != 0)
+        memcpy(&ours_guid119c, guid, sizeof(GUID));
+}
+// Exact DirectPlayEnumerateA callback body at native 0x1f4c0.
+static BOOL FAR PASCAL ours_DPlay_EnumerateProvider_1f4c0(
+    LPGUID providerGuid,
+    LPSTR providerName,
+    DWORD majorVersion,
+    DWORD minorVersion,
+    LPVOID context)
+{
+    (void)majorVersion;
+    (void)minorVersion;
+    if (context == 0)
+        return FALSE;
+    if (strstr(providerName, "TCP") != 0)
+        return TRUE;
+
+    IDirectPlay *probe = 0;
+    if (DirectPlayCreate(providerGuid, &probe, 0) != DP_OK)
+        return TRUE;
+    if (probe == 0)
+        return TRUE;
+    probe->Release();
+
+    CDPlayDriver2 *driver = (CDPlayDriver2 *)context;
+    OursDPlayService *service = driver->AddService(providerGuid, providerName);
+    if (service == 0)
+        return FALSE;
+    if (service->IsTCP())
+        driver->SaveProviderGuid(&service->ours_guid88);
+    return TRUE;
+}
+
+// Native 0x1f490 clears then enumerates. A failed HRESULT returns zero even if
+// a callback has already appended provider records.
+DWORD CDPlayDriver2::EnumerateProviders()
+{
+    ClearServices();
+    HRESULT result = DirectPlayEnumerateA(ours_DPlay_EnumerateProvider_1f4c0, this);
+    if (result != DP_OK)
+        return 0;
+    return ours_services115c.GetSize();
+}
+
+// Native 0x1f750 materializes a linked public list and always returns success.
+DRESULT CDPlayDriver2::GetServiceList(NetService *&head)
+{
+    EnumerateProviders();
+    head = 0;
+    DWORD count = ours_services115c.GetSize();
+    for (DWORD i = 0; i < count; ++i)
+    {
+        OursDPlayService *service = ours_services115c[i];
+        NetService *out = (NetService *)::operator new(sizeof(NetService));
+        if (out != 0 && service != 0)
+        {
+            service->GetPublic(out);
+            out->m_pNext = head;
+            head = out;
+        }
+    }
+    return 0;
+}
+
+// Native 0x1f7c0 tests exact pointer identity in the current provider array.
+// OURS member spelling for the native __thiscall pointer-identity helper at 0x1f7c0.
+BOOL CDPlayDriver2::HasProvider(OursDPlayService *service)
+{
+    if (service == 0)
+        return FALSE;
+    DWORD count = ours_services115c.GetSize();
+    for (DWORD i = 0; i < count; ++i)
+    {
+        if (ours_services115c[i] == service)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static void ours_DPlay_ClearServicesExcept_OURS(
+    CDPlayDriver2 *driver, OursDPlayService *keep)
+{
+    DWORD count = driver->ours_services115c.GetSize();
+    for (DWORD i = 0; i < count; ++i)
+    {
+        OursDPlayService *service = driver->ours_services115c[i];
+        if (service != 0 && service != keep)
+            delete service;
+    }
+    driver->ours_services115c.SetSize(0);
+}
+
+// Native 0x1f810 validates registration/owner, creates DirectPlay, QIs v3A,
+// then retains only the selected provider object.
+DRESULT CDPlayDriver2::SelectService(BaseService *baseService)
+{
+    if (baseService == 0)
+        return 1;
+    OursDPlayService *service = (OursDPlayService *)baseService;
+    if (!HasProvider(service))
+        return 1;
+    if (service->ours_owner04 != this)
+        return 1;
+
+    HRESULT result = DirectPlayCreate(&service->ours_guid88, &ours_directPlay1174, 0);
+    if (result != DP_OK)
+        return 1;
+    if (ours_directPlay1174 == 0)
+        return 1;
+    result = ours_directPlay1174->QueryInterface(
+        IID_IDirectPlay3A, (void **)&ours_directPlay3_117c);
+    if (result != DP_OK)
+        return 1;
+    if (ours_directPlay3_117c == 0)
+        return 1;
+
+    ours_DPlay_ClearServicesExcept_OURS(this, service);
+    ours_selectedService11ac = service;
+    return 0;
+}
+
+// Native 0x1f900 requires both DirectPlay3A and the owning NetMgr before clearing
+// existing sessions, then enumerates with the application GUID and zero flags.
+DWORD CDPlayDriver2::EnumerateSessions()
+{
+    if (ours_directPlay3_117c == 0 || m_pNetMgr == 0)
+        return 0;
+
+    ClearSessions();
+    DPSESSIONDESC2 filter;
+    memset(&filter, 0, sizeof(filter));
+    filter.dwSize = 0x50;
+    filter.guidApplication = ours_guid118c;
+    HRESULT result = ours_directPlay3_117c->EnumSessions(
+        &filter, 0, ours_DPlay_EnumerateSession_1f9e0, this, 0);
+    if (result != DP_OK)
+        return 0;
+    return ours_sessions50.GetSize();
+}
+
+// Native 0x1fa10 allocates an owned descriptor view and appends it; the callback
+// discards this return value, matching the declared OURS helper's pointer result.
+OursBufferedDPlaySession *CDPlayDriver2::AddSession(DPSESSIONDESC2 *descriptor)
+{
+    if (descriptor == 0)
+        return 0;
+
+    OursBufferedDPlaySession *session = new OursBufferedDPlaySession(this);
+    if (!session->SetDesc(descriptor))
+    {
+        delete session;
+        return 0;
+    }
+    ours_sessions50.Add(session);
+    return session;
+}
+
+// Exact IDirectPlay2::EnumSessions callback body at native 0x1f9e0.
+static BOOL FAR PASCAL ours_DPlay_EnumerateSession_1f9e0(
+    LPCDPSESSIONDESC2 descriptor,
+    LPDWORD timeout,
+    DWORD flags,
+    LPVOID context)
+{
+    (void)timeout;
+    if (context == 0 || (flags & DPESC_TIMEDOUT) != 0 || descriptor == 0)
+        return FALSE;
+    ((CDPlayDriver2 *)context)->AddSession((DPSESSIONDESC2 *)descriptor);
+    return TRUE;
+}
+
+// Native 0x1fa10's allocator result is returned independently of array insertion.
+// The typed AddSession method above has this same result and control flow.
+
+// Native 0x1fbe0 exposes the accumulated sessions as a linked list, then frees
+// only the temporary pointer array; the returned session objects remain alive.
+DRESULT CDPlayDriver2::GetSessionList(NetSession *&head, char *info)
+{
+    (void)info;
+    head = 0;
+    EnumerateSessions();
+    DWORD count = ours_sessions50.GetSize();
+    for (DWORD i = 0; i < count; ++i)
+    {
+        OursDPlaySession *session = ours_sessions50[i];
+        if (session != 0)
+        {
+            session->GetPublic((NetSession *)session);
+            session->m_pNext = head;
+            head = session;
+        }
+    }
+    ours_sessions50.SetSize(0);
+    return 0;
+}
+
+// Native 0x1fc40 (Client) / Server 0x990d constructs or joins a session and
+// creates the local player. Server RVA 0x9081 has the same descriptor-copy
+// semantics as OursDPlaySession::SetDesc; all internal labels here are OURS.
+DRESULT CDPlayDriver2::HostSession(NetHost *host)
+{
+    if (host == 0)
+        RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, DE_INVALIDPARAMS, " ");
+    if (ours_directPlay3_117c == 0 || m_pNetMgr == 0)
+        RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_NOTINITIALIZED, " ");
+    if (ours_selectedService11ac == 0 && ours_lobbySettings1188 == 0)
+        RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_NOTINITIALIZED, " ");
+
+    DPSESSIONDESC2 description;
+    memset(&description, 0, sizeof(description));
+    description.dwSize = 0x50;
+    description.dwFlags = host->m_dwFlags | 0x1040;
+    description.guidApplication = ours_guid118c;
+    description.dwMaxPlayers = host->m_dwMaxPlayers + 1;
+    description.lpszSessionNameA = host->m_sName;
+    if (host->m_sPassword[0] != 0)
+        description.lpszPasswordA = host->m_sPassword;
+
+    if (ours_lobbySettings1188 == 0)
+    {
+        if (ours_directPlay3_117c->Open(&description, DPOPEN_CREATE) != DP_OK)
+            RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR,
+                               "IDirectPlay::Open() failed");
+    }
+
+    DWORD descriptorSize = 0;
+    ours_directPlay3_117c->GetSessionDesc(0, &descriptorSize);
+    if (descriptorSize == 0)
+        RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR,
+                           "IDirectPlay::GetSessionDesc() failed");
+    void *descriptorBytes = ::operator new(descriptorSize);
+    if (descriptorBytes == 0)
+        RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR, "Out of memory");
+    if (ours_directPlay3_117c->GetSessionDesc(descriptorBytes, &descriptorSize) != DP_OK)
+    {
+        ::operator delete(descriptorBytes);
+        RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR,
+                           "IDirectPlay::GetSessionDesc() (second call) failed");
+    }
+    ours_state1158 = ours_currentSession5c.SetDesc((DPSESSIONDESC2 *)descriptorBytes);
+    ::operator delete(descriptorBytes);
+    if (ours_state1158 == 0)
+        RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR, "AddSession() failed");
+
+    DPNAME playerName;
+    memset(&playerName, 0, sizeof(playerName));
+    playerName.dwSize = 0x10;
+    playerName.lpszShortNameA = m_pNetMgr->m_PlayerName;
+    if (ours_directPlay3_117c->CreatePlayer(
+            &ours_serverPlayer11b8, &playerName, 0, 0, 0, 0x100) != DP_OK)
+        RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR,
+                           "IDirectPlay::CreatePlayer() failed");
+    ours_hostMode11b0 = TRUE;
+    ours_localPlayer11b4 = ours_serverPlayer11b8;
+    return 0;
+}
+
+// Native 0x1ffc0 joins the selected session, adds the server connection, then
+// creates this peer's local DirectPlay player.
+DRESULT CDPlayDriver2::JoinSession(NetSession *publicSession)
+{
+    if (publicSession == 0 || ours_directPlay3_117c == 0 || m_pNetMgr == 0)
+        return 1;
+
+    OursDPlaySession *session = (OursDPlaySession *)publicSession;
+    if (ours_directPlay3_117c->Open(&session->ours_desc10a0, DPOPEN_JOIN) != DP_OK)
+        return 1;
+
+    ours_currentSession5c.RefreshNames(session);
+    ours_state1158 = 1;
+    ours_hostMode11b0 = FALSE;
+    if (!AddServerPlayerConnection())
+        return 1;
+
+    DPNAME playerName;
+    memset(&playerName, 0, sizeof(playerName));
+    playerName.dwSize = 0x10;
+    playerName.lpszShortNameA = m_pNetMgr->m_PlayerName;
+    if (ours_directPlay3_117c->CreatePlayer(
+            &ours_localPlayer11b4, &playerName, 0, 0, 0, 0) != DP_OK)
+        return 1;
+    return 0;
+}
+
+// Native 0x200c0 changes the hosted session name and updates DirectPlay's desc.
+DRESULT CDPlayDriver2::SetSessionName(const char *name)
+{
+    if (name == 0 || ours_state1158 == 0 || ours_directPlay3_117c == 0 ||
+        ours_hostMode11b0 == 0)
+        return 1;
+    if (!ours_currentSession5c.RefreshName((char *)name))
+        return 1;
+    return ours_directPlay3_117c->SetSessionDesc(
+        &ours_currentSession5c.ours_desc10a0, 0) == DP_OK ? 0 : 1;
+}
+
+// Native 0x20150 copies the embedded name only when maxLen can hold the NUL.
+DRESULT CDPlayDriver2::GetSessionName(char *out, DDWORD maxLen)
+{
+    if (out == 0 || ours_state1158 == 0 || ours_directPlay3_117c == 0 ||
+        ours_currentSession5c.ours_desc10a0.lpszSessionNameA == 0)
+        return 1;
+    const char *name = ours_currentSession5c.ours_desc10a0.lpszSessionNameA;
+    unsigned long length = (unsigned long)strlen(name);
+    if (length >= maxLen)
+        return 1;
+    strcpy(out, name);
+    return 0;
+}
+
+// Native 0x1f900 clear path owns every buffered session before freeing the array.
+void CDPlayDriver2::ClearSessions()
+{
+    DWORD count = ours_sessions50.GetSize();
+    for (DWORD i = 0; i < count; ++i)
+    {
+        OursDPlaySession *session = ours_sessions50[i];
+        if (session != 0)
+            delete session;
+    }
+    ours_sessions50.SetSize(0);
+}
+
+
+
+
+// Private ordinary-source method fragment for the lead-owned DPlayDriver2 class.
+// All recovered helper/member labels in this fragment are OURS unless explicitly linked
+// to existing released declarations. Static-only reconstruction; no exact-codegen claim.
+
+void DebugOut(char *pMsg, ...); // Existing engine logging boundary.
+
+// Client.exe 0x20280 (109 bytes). Deletes each non-null connection, then terminates the
+// CMoArray storage. The native body makes no NetMgr disconnect notifications here.
+void CDPlayDriver2::ClearConnections()
+{
+    unsigned long i;
+
+    for(i = 0; i < ours_connections1168.GetSize(); ++i)
+    {
+        OursDPlayConn *pConnection = ours_connections1168[i];
+        if(pConnection)
+            delete pConnection;
+    }
+
+    ours_connections1168.Term();
+}
+
+// Client.exe 0x202f0 (84 bytes), Server.dll 0x9dad (51 bytes). Native code compares
+// the appended DPID at connection +0xa0 and writes the index only when the optional
+// output pointer is non-null. The array entries are dereferenced without a null test.
+OursDPlayConn *CDPlayDriver2::FindConnection(DPID playerID, unsigned long *pIndex)
+{
+    unsigned long i;
+
+    for(i = 0; i < ours_connections1168.GetSize(); ++i)
+    {
+        OursDPlayConn *pConnection = ours_connections1168[i];
+        if(pConnection->ours_playerIDa0 == playerID)
+        {
+            if(pIndex)
+                *pIndex = i;
+            return pConnection;
+        }
+    }
+
+    return NULL;
+}
+
+// Client.exe 0x20350 (427 bytes), Server.dll 0x9df3 (128 bytes), vtable slot 23.
+// The literal native log string is "CDPlayDriver2::Disconnect\n". The reason argument
+// is not read by either implementation.
+void CDPlayDriver2::Disconnect(CBaseConn *pConn, int reason)
+{
+    unsigned long i;
+
+    if(ours_directPlay3_117c && pConn)
+    {
+        OursDPlayConn *pDPlayConn = (OursDPlayConn *)pConn;
+        ours_directPlay3_117c->DestroyPlayer(pDPlayConn->ours_playerIDa0);
+    }
+
+    DebugOut("CDPlayDriver2::Disconnect\n");
+    m_pNetMgr->DisconnectNotify(pConn);
+
+    for(i = 0; i < ours_connections1168.GetSize(); ++i)
+    {
+        if(ours_connections1168[i] == pConn)
+        {
+            if(ours_connections1168[i])
+                delete ours_connections1168[i];
+            ours_connections1168.Remove(i);
+        }
+    }
+}
+
+// Client.exe 0x201f0 (78 bytes), Server.dll 0x9d00 (64 bytes), vtable slot 24.
+// The third parameter is native-unused. A zero result is returned for missing DirectPlay
+// or connection; otherwise the method converts DP_OK into BOOL/DRESULT.
+DRESULT CDPlayDriver2::SendPacket(void *pData,
+                                  DDWORD dataLen,
+                                  DDWORD flags,
+                                  CBaseConn *pConn)
+{
+    if(!ours_directPlay3_117c || !pConn)
+        return FALSE;
+
+    OursDPlayConn *pDPlayConn = (OursDPlayConn *)pConn;
+    return ours_directPlay3_117c->Send(ours_localPlayer11b4,
+                                       pDPlayConn->ours_playerIDa0,
+                                       0,
+                                       pData,
+                                       dataLen) == DP_OK;
+}
+
+// Client.exe 0x20500 (686 bytes), Server.dll 0x9e73 (397 bytes). Host mode receives
+// until an application packet has a known sender or DirectPlay reports no message.
+BOOL CDPlayDriver2::ReceiveHost(CPacket *pPacket)
+{
+    for(;;)
+    {
+        DPID fromPlayer;
+        DPID toPlayer = ours_localPlayer11b4;
+        DWORD dataSize = 0x400;
+        DBYTE *pData = (DBYTE *)pPacket->m_Data.GetArray();
+        HRESULT result = ours_directPlay3_117c->Receive(&fromPlayer,
+                                                        &toPlayer,
+                                                        DPRECEIVE_TOPLAYER,
+                                                        pData,
+                                                        &dataSize);
+        if(result != DP_OK)
+            return FALSE;
+
+        if(fromPlayer != DPID_SYSMSG)
+        {
+            OursDPlayConn *pConnection = FindConnection(fromPlayer, NULL);
+            if(pConnection)
+            {
+                pPacket->m_pSender = pConnection;
+                pPacket->m_DataLen = (D_WORD)dataSize;
+                return TRUE;
+            }
+        }
+        else
+        {
+            DPMSG_GENERIC *pMessage = (DPMSG_GENERIC *)pData;
+            if(pMessage->dwType == DPSYS_CREATEPLAYERORGROUP)
+            {
+                DPMSG_CREATEPLAYERORGROUP *pCreated =
+                    (DPMSG_CREATEPLAYERORGROUP *)pData;
+                DebugOut("DPSYS_CREATEPLAYERORGROUP\n");
+
+                if(pCreated->dwPlayerType == DPPLAYERTYPE_PLAYER &&
+                   pCreated->dpId != ours_localPlayer11b4)
+                {
+                    OursDPlayConn *pConnection = new OursDPlayConn;
+                    pConnection->ours_playerIDa0 = pCreated->dpId;
+                    pConnection->m_pDriver = this;
+
+                    // Native order: notify first, append second. If either operation
+                    // fails, delete the connection without a compensating notification.
+                    if(!m_pNetMgr->NewConnectionNotify(pConnection) ||
+                       !ours_connections1168.Add(pConnection))
+                        delete pConnection;
+                }
+            }
+            else if(pMessage->dwType == DPSYS_DESTROYPLAYERORGROUP)
+            {
+                DPMSG_DESTROYPLAYERORGROUP *pDestroyed =
+                    (DPMSG_DESTROYPLAYERORGROUP *)pData;
+                DebugOut("DPSYS_DESTROYPLAYERORGROUP\n");
+
+                if(pDestroyed->dpId != ours_localPlayer11b4)
+                {
+                    unsigned long connectionIndex;
+                    OursDPlayConn *pConnection =
+                        FindConnection(pDestroyed->dpId, &connectionIndex);
+                    if(pConnection)
+                    {
+                        m_pNetMgr->DisconnectNotify(pConnection);
+                        delete pConnection;
+                        ours_connections1168.Remove(connectionIndex);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Client.exe 0x207b0 (502 bytes), Server.dll 0xa000 (219 bytes). In joined-client mode
+// the native DirectPlay call filters from serverPlayer and to localPlayer with flags 6.
+// Its destroy-message log call precedes the type test, so every SYSMSG sender logs this
+// exact destroy literal, including system messages of other types.
+BOOL CDPlayDriver2::ReceiveClient(CPacket *pPacket)
+{
+    for(;;)
+    {
+        DPID fromPlayer = ours_serverPlayer11b8;
+        DPID toPlayer = ours_localPlayer11b4;
+        DWORD dataSize = 0x400;
+        DBYTE *pData = (DBYTE *)pPacket->m_Data.GetArray();
+        HRESULT result = ours_directPlay3_117c->Receive(&fromPlayer,
+                                                        &toPlayer,
+                                                        DPRECEIVE_TOPLAYER | DPRECEIVE_FROMPLAYER,
+                                                        pData,
+                                                        &dataSize);
+        if(result != DP_OK)
+            return FALSE;
+
+        if(fromPlayer != DPID_SYSMSG)
+        {
+            OursDPlayConn *pConnection = FindConnection(fromPlayer, NULL);
+            if(pConnection)
+            {
+                pPacket->m_pSender = pConnection;
+                pPacket->m_DataLen = (D_WORD)dataSize;
+                return TRUE;
+            }
+        }
+        else
+        {
+            DPMSG_GENERIC *pMessage = (DPMSG_GENERIC *)pData;
+            DebugOut("DPSYS_DESTROYPLAYERORGROUP\n");
+
+            if(pMessage->dwType == DPSYS_DESTROYPLAYERORGROUP)
+            {
+                DPMSG_DESTROYPLAYERORGROUP *pDestroyed =
+                    (DPMSG_DESTROYPLAYERORGROUP *)pData;
+                if(pDestroyed->dpId != ours_localPlayer11b4)
+                {
+                    unsigned long connectionIndex;
+                    OursDPlayConn *pConnection =
+                        FindConnection(pDestroyed->dpId, &connectionIndex);
+                    if(pConnection)
+                    {
+                        m_pNetMgr->DisconnectNotify(pConnection);
+                        delete pConnection;
+                        ours_connections1168.Remove(connectionIndex);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Client.exe 0x209b0 (399 bytes), Server.dll 0xa0db (147 bytes). These are the only
+// initial guards: native tests DirectPlay3 (+0x117c) and NetMgr (+0x48). The latter is
+// inherited m_pNetMgr. It sets the server DPID before allocation, registers with NetMgr,
+// then appends to the driver array; failure deletes the allocation without notification.
+BOOL CDPlayDriver2::AddServerPlayerConnection()
+{
+    if(!ours_directPlay3_117c || !m_pNetMgr)
+        return FALSE;
+
+    ours_serverPlayer11b8 = DPID_SERVERPLAYER;
+    OursDPlayConn *pConnection = new OursDPlayConn;
+    pConnection->ours_playerIDa0 = ours_serverPlayer11b8;
+    pConnection->m_pDriver = this;
+
+    if(m_pNetMgr->NewConnectionNotify(pConnection) &&
+       ours_connections1168.Add(pConnection))
+        return TRUE;
+
+    delete pConnection;
+    return FALSE;
+}
+
+// Client.exe 0x20240 (51 bytes), Server.dll 0x9d40 (41 bytes), vtable slot 25.
+BOOL CDPlayDriver2::GetPacket(CPacket *pPacket)
+{
+    if(!ours_directPlay3_117c)
+        return FALSE;
+
+    if(ours_hostMode11b0)
+        return ReceiveHost(pPacket);
+
+    return ReceiveClient(pPacket);
+}
+
+
+// OURS recovered lobby/TCP closure. Names of nonvirtual helpers are ours.
+
+#include "de_memory.h"
+
+void CDPlayDriver2::Update() {}
+
+BOOL CDPlayDriver2::IsLobbyLaunched()
+{
+    void *settings = 0;
+    return GetLobbyLaunchInfo(&settings);
+}
+
+DRESULT CDPlayDriver2::GetLobbyLaunchInfo(void **out)
+{
+    if (!out) return FALSE;
+    ours_lobby_1180 = 0;
+    if (DirectPlayLobbyCreateA(0, &ours_lobby_1180, 0, 0, 0) != DP_OK || !ours_lobby_1180)
+        return FALSE;
+    ours_lobby3_1184 = 0;
+    if (ours_lobby_1180->QueryInterface(IID_IDirectPlayLobby3A,
+        (void **)&ours_lobby3_1184) != DP_OK || !ours_lobby3_1184)
+        return FALSE;
+    if (ours_lobbySettings1188) {
+        delete [] (BYTE*)ours_lobbySettings1188;
+        ours_lobbySettings1188 = 0;
+    }
+    DWORD size = 0;
+    HRESULT result = ours_lobby3_1184->GetConnectionSettings(0, 0, &size);
+    if (result != DP_OK && result != DPERR_BUFFERTOOSMALL) {
+        ours_lobby3_1184->Release();
+        ours_lobby3_1184 = 0;
+        return FALSE;
+    }
+    ours_lobbySettings1188 = (LPDPLCONNECTION)new BYTE[size];
+    if (!ours_lobbySettings1188) {
+        ours_lobby3_1184->Release();
+        ours_lobby3_1184 = 0;
+        return FALSE;
+    }
+    if (ours_lobby3_1184->GetConnectionSettings(0, ours_lobbySettings1188, &size) != DP_OK) {
+        ours_lobby3_1184->Release();
+        ours_lobby3_1184 = 0;
+        return FALSE;
+    }
+    *out = ours_lobbySettings1188;
+    return TRUE;
+}
+
+DRESULT CDPlayDriver2::HostLobbyLaunchSession(NetHost *host)
+{
+    if (!ours_lobby3_1184) {
+        void *settings;
+        GetLobbyLaunchInfo(&settings);
+    }
+    if (!ours_lobby3_1184)
+        RETURN_ERROR(1, DPlayDriver2::HostLobbyLaunchSession, DE_ERROR);
+    if (!(ours_lobbySettings1188->dwFlags & DPLCONNECTION_CREATESESSION))
+        RETURN_ERROR(1, DPlayDriver2::HostLobbyLaunchSession, DE_INVALIDPARAMS);
+    ours_directPlay2_1178 = 0;
+    if (ours_lobby3_1184->Connect(0, &ours_directPlay2_1178, 0) != DP_OK || !ours_directPlay2_1178)
+        RETURN_ERROR(1, DPlayDriver2::HostLobbyLaunchSession, DE_CANTINITDIRECTPLAY);
+    if (ours_directPlay2_1178->QueryInterface(IID_IDirectPlay3A,
+        (void **)&ours_directPlay3_117c) != DP_OK || !ours_directPlay3_117c)
+        return 0;
+    return HostSession(host);
+}
+
+DRESULT CDPlayDriver2::JoinLobbyLaunchSession()
+{
+    if (!m_pNetMgr || !ours_lobby3_1184 || !ours_lobbySettings1188 ||
+        !(ours_lobbySettings1188->dwFlags & DPLCONNECTION_JOINSESSION)) return FALSE;
+    if (ours_lobby3_1184->Connect(0, &ours_directPlay2_1178, 0) != DP_OK || !ours_directPlay2_1178)
+        return FALSE;
+    if (ours_directPlay2_1178->QueryInterface(IID_IDirectPlay3A,
+        (void **)&ours_directPlay3_117c) != DP_OK || !ours_directPlay3_117c)
+        return FALSE;
+    ClearSessions();
+    ours_state1158 = ours_currentSession5c.SetDesc(ours_lobbySettings1188->lpSessionDesc);
+    ours_hostMode11b0 = FALSE;
+    if (!AddServerPlayerConnection()) return FALSE;
+    DPNAME name;
+    memset(&name, 0, sizeof(name));
+    name.dwSize = sizeof(name);
+    name.lpszShortNameA = m_pNetMgr->m_PlayerName;
+    return ours_directPlay3_117c->CreatePlayer(&ours_localPlayer11b4, &name, 0, 0, 0, 0) == DP_OK;
+}
+
+DRESULT CDPlayDriver2::ConnectTCP(char *address)
+{
+    if (!address) return DE_INVALIDPARAMS;
+    if ((long)EnumerateProviders() <= 0)
+        RETURN_ERROR(1, ConnectTCP, DE_NOTFOUND);
+    BYTE buffer[0x800];
+    DWORD size = sizeof(buffer);
+    LPDIRECTPLAYLOBBYA lobby = 0;
+    if (DirectPlayLobbyCreateA(0, &lobby, 0, 0, 0) != DP_OK || !lobby)
+        RETURN_ERROR(1, ConnectTCP, DE_ERROR);
+    HRESULT result = lobby->CreateAddress(ours_guid119c, DPAID_INet, address,
+        strlen(address), buffer, &size);
+    lobby->Release();
+    if (result == DP_OK && InitializeAddress(buffer, size)) return DE_OK;
+    RETURN_ERROR(1, ConnectTCP, LT_CANTBINDTOPORT);
+}
+
+// Client 0x21120: the second argument is present in the ABI but unused.
+// Native result is JoinSession's DRESULT unchanged; ConnectTCP tests it as BOOL.
+DRESULT CDPlayDriver2::InitializeAddress(void *address, DWORD size)
+{
+    if (!address) return 0;
+    // Native Client81ae0 is the all-zero GUID, not DPSPGUID_TCPIP87240.
+    // The address blob identifies the transport during InitializeConnection.
+    GUID provider = GUID_NULL;
+    if (DirectPlayCreate(&provider, &ours_directPlay1174, 0) != DP_OK || !ours_directPlay1174)
+        return 0;
+    if (ours_directPlay1174->QueryInterface(IID_IDirectPlay3A,
+        (void **)&ours_directPlay3_117c) != DP_OK || !ours_directPlay3_117c)
+        return 0;
+    if (ours_directPlay3_117c->InitializeConnection(address, 0) != DP_OK) return 0;
+    if ((long)EnumerateSessions() <= 0 || !ours_sessions50[0]) return 0;
+    return JoinSession(ours_sessions50[0]);
+}

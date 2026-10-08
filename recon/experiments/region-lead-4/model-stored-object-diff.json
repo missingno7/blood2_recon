@@ -1,0 +1,50 @@
+{
+ "module": "d3d.ren@sdk24.2a",
+ "object": "d3d_worldmodel_queues.obj",
+ "comparison": "only normalized object difference among the module?s 43 candidate/stored object pairs",
+ "candidate_function_size": 2928,
+ "stored_function_size": 2944,
+ "input_source": "recon/renderer/d3d/d3d_worldmodel_queues.cpp",
+ "input_source_sha256": "9a6b0225bac062b53f8d705cd205c82e550684fdb5ee5522b717e41a5200059c",
+ "candidate_tree_recon_file_differences": 0,
+ "compiler": "Intel C/C++ Compiler Version 2.4 P98012",
+ "flags": "-nologo -Qvc5 -O2 -Qip -DWIN32 -DRENDERER_D3D -DD3D_SDK242",
+ "tree_roots": {
+  "candidate": "build/agent/tmp/s-goqebvsp",
+  "stored": "build/agent/tmp/s-eu2ghcb2"
+ },
+ "object_comparison": {
+  "candidate": {
+   "path": "build/agent/tmp/s-goqebvsp/build/renderer/d3d.ren@sdk24.2a/d3d_worldmodel_queues.obj",
+   "bytes": 6462,
+   "sha256": "14eda7442e703903818a73c6a2ad2c0efb97d315400ca48a35bfb5b3a9485406",
+   "normalized_sha256": "0fbdf4c7789134163ea803d96d5bfba9d60fbd3b904c0e88b411fe92e2e392e0",
+   "text_sections": [
+    2928,
+    16
+   ],
+   "timestamp": "0x6ac6dec7",
+   "function_symbol": "?ours_DrawTranslucentWorldModelsList@@YAXXZ",
+   "compiler_comment": "Intel C/C++ Compiler Version 2.4 P98012  -nologo -Qvc5 -O2 -Qip -DWIN32 -DRENDERER_D3D -DD3D_SDK242 -I D:\\Prog\\blood2_recon\\build\\agent\\tmp\\s-goqebvsp\\recon\\renderer\\i "
+  },
+  "stored": {
+   "path": "build/agent/tmp/s-eu2ghcb2/build/renderer/d3d.ren@sdk24.2a/d3d_worldmodel_queues.obj",
+   "bytes": 6478,
+   "sha256": "755d61cf479c46bd2d767ce8a3e3960dabaeb73d0e1c49ed13076d3e0cf6f910",
+   "normalized_sha256": "8b379e7dee0d0d627236f2133d5a3d64cda607a6a6b77f1884260622252d278f",
+   "text_sections": [
+    2944,
+    16
+   ],
+   "timestamp": "0x6ac6def5",
+   "function_symbol": "?ours_DrawTranslucentWorldModelsList@@YAXXZ",
+   "compiler_comment": "Intel C/C++ Compiler Version 2.4 P98012  -nologo -Qvc5 -O2 -Qip -DWIN32 -DRENDERER_D3D -DD3D_SDK242 -I D:\\Prog\\blood2_recon\\build\\agent\\tmp\\s-eu2ghcb2\\recon\\renderer\\i "
+  }
+ },
+ "interpretation": "Same canonical source, manifests, recon copy, pinned proof-tool hashes, and compiler version/flags yielded different .text for this one SDK24 renderer TU. Likely scratch-root/toolchain codegen sensitivity or compiler nondeterminism; the exact trigger is not proven. The stored-form status refusal is valid and should remain strict.",
+ "pinned_proof_tool_hashes_equal": true,
+ "compiler_exe_sha256": "3fb83eae6ceb07338db78fbcf6f88e297d500790ab7fa67fe6da6066952de8e2",
+ "compiler_backend_exe": "C:/tools/intel_cc_2.4_icc98012/bin/mcpcom.exe",
+ "compiler_backend_sha256": "bb669984c9cb4c154dceae5b948a5674102e499a412465dbc92aad3960be67ad",
+ "compiler_identity_note": "Both clean trees use the same locally installed Intel C/C++ 2.4 icl.exe and mcpcom.exe binaries (hashed read-only), with the same manifest toolchain and recorded flags; only the scratch-root prefix changes in their effective absolute paths."
+}

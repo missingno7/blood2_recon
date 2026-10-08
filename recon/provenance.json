@@ -5036,6 +5036,15 @@
       "Client.exe"
      ]
     }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-4",
+     "origin": "BINARY_GUIDED ordinary-source extension, released engine/DirectX ABI ancestry",
+     "base": "canonical11045a8 DPlayDriver2.cpp19defaults; released NetSession and CMoArray, LocalDriver.cpp CBaseDriver constructor/dtor; authentic DirectX6.1 dplay.h/dplobby.h declarations",
+     "note": "Full confirmed native driver closure. Recovered private names markedOURS. Client/Server vtables7f858/42340 and static paired callgraphs. No SDK text copied into canonical source; SDK headers used normally. CBaseService existing8byte opaque view represented by independent genuine virtual8byte base without changing shared ABI. Source acceptance requires unchanged all-eight promotion gate. Parent native audit corrected allocator identity to genuine global new/delete, snapshot array4-byte stride/opaque DWORD elements, retained120.0f bandwidth, GUID_NULL address-setup provider and common postOpen descriptor update. Original element typedef unresolved; no semantic access to elements in this TU."
+    }
    ]
   },
   "recon/engine/DE/NewNet/tcpdriver.cpp": {
@@ -5150,6 +5159,19 @@
      "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
      "base_sha256": "1652f36586a4f042fa9a02e9175645abd2db63fcb6ded0bc4d8fa52dd1d9f781",
      "note": "Complete missing four-body closure, model AddToStringList/ParseCommandString named byShogo; two animation record helper names OURS. Stringnode allocation strlen+sizeofnode, accounting14/listd4, animationf4/f8/stride74, exact cp_Parse30argument/2400token buffer. Native five floatcommands LODSTARTDIST,LODINCREMENT,LODMAXDIST,MIPMAPDISTADD,DrawIndexedDist; +bc isfloat200000, strengthens provisionalconstructorbitfieldmeaning without changingoldbody. SharedModeldeclarationnotpromoted; native original filename stilluncertain."
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-4",
+     "origin": "BINARY_GUIDED with AVP2/NOLF structural source ancestry",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "src/model/model_load.cpp",
+     "note": "Full v6 stream closure plus recursive/ancestor transforms recovered from static Client/Server oracles. AVP2 v9..12 formats/Model2c8 rejected; only structural ancestry reused. NOLF-derived genuine canonical quat_lt1.h and released matrix_ops/DVector headers support rotation/matrix algorithms. CommonModel viewfc and record74, nodes38/34, keyframes2c/1c. Existing constructor+b4 isLODSTARTDIST; load+30 isderivedradius, distinct fields rather than a conflicting layout. New helper/class/global/field names markedOURS; native historical file split and defining global TU still uncertain. No asset execution or tooling/sharedheader edits. Source acceptance requires unchanged all-eight promotion gate."
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-4",
+     "note": "First fullsource compile rejects sharedfloatarray quaternion instance: protectedServergeom8532 bindingconflict. Independent ShogoELF original quat_ConvertToMatrix(DRotation_t&,DMatrix&) overload exists (weak679744/278B). TU-local genuine typed API generation view from canonicalNOLF math body and releasedrotation/matrix types preserves distinct Model14e40 vs geometry8532 ownership. Second fullregion search retains allparents, zero conflicts/ref failures. No sharedheader/verifier change; sourcefamilytestedonce withnewtypeevidence."
     }
    ],
    "base_repo": "assets/external/gh_avp2_recon",
@@ -5164,6 +5186,14 @@
      "base_path": "src/model/model.cpp",
      "base_sha256": "1652f36586a4f042fa9a02e9175645abd2db63fcb6ded0bc4d8fa52dd1d9f781",
      "scope": "AnimNode::FillNodeList and ModelAnim::PrecalcNodeLists algorithm ancestry; measured LT1 flags/children/count/table views differ from later ModelNode layout."
+    },
+    {
+     "origin": "AVP2-Reconstructed",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "src/model/transformmaker.cpp",
+     "base_sha256": "705def733104ebd5edaa1f7d0c309c9777f75b8cb27477c7ce5b4e1c985cabb0",
+     "scope": "InitTransform/Recurse structural analogy only; native standalone two-animation v6 algorithms and separate node records differ from weightset/childmodel AVP2 machinery."
     }
    ]
   },
@@ -20932,6 +20962,16 @@
      "date": "2026-10-07",
      "worker": "engine-newtu-3",
      "note": "Only command-line lookup helpers recovered. Later startup dependency transplant failed compilation and is excluded. Jupiter client.cpp hash821ae98320e88c5ee124ab970af555d803e52aa333a988fb923a17768edd7d96 is supporting lineage only; exact primary source above is AVP2."
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-4",
+     "origin": "AVP2-Reconstructed seed back-evolved against staticBloodII2.1Client oracle",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "src/kernel/sys/win/client.cpp",
+     "base_sha256": "64a22dd488792c9b97034cb9773aa95b32a177afc61a7867ba58b0b0587bf16b",
+     "note": "RunClientApp3200/900B andStartClient3590/360B pair. OriginalLT1 source filename attribution remains a hypothesis, same existingclient.obj/helper bucket retained. Released/recovered ClientGlob924 and native8-byte argv/count consumed view; no shared header edit. NoDBLCLKS, de_msg.dll, null-render cursor gate/currentwindowrect, noDestroyWindow/managerNULL cleanup, three-argumentClientMgr.Init, fixed26.8 buildstring, directunsignedDWORD->double timing, nativeconsole logging. FPU precision via ordinary_controlfp API, inlineassemblyseed deliberately not added. MainWndProc is callbackboundary only, no placeholderbody or sourcecredit. Acceptance onlyunchangedall8 gate."
     }
    ]
   },

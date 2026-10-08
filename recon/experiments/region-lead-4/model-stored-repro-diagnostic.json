@@ -1,0 +1,41 @@
+{
+ "seed": "0",
+ "candidate_tree": "D:\\Prog\\blood2_recon\\build\\agent\\tmp\\s-goqebvsp",
+ "stored_tree": "D:\\Prog\\blood2_recon\\build\\agent\\tmp\\s-eu2ghcb2",
+ "source": "recon/engine/DE/Shared/model_construct.cpp",
+ "source_sha256": "06d6e484d55072e9cb89c90420ca46aae1cd1ea3edb9b291f29fc1397bed2303",
+ "candidate_rc": 0,
+ "stored_rc": 0,
+ "candidate_seconds": 50.4,
+ "stored_seconds": 43.9,
+ "candidate_tools": {
+  "build_engine.py": "c91523368365b74179a9f8983828845b81d1fd6e6194b329058b1c4df88eb590",
+  "build_renderer.py": "07368996e866429fbf138b426e719f627a5288b703ec78d213feaf3def39f2c2",
+  "build_drivers.py": "a169b4a733a60efa93828aa7df80cfc5173e9d0da9188e39807eabc2b20f1d74",
+  "engverify.py": "ac030d5d17c3c395d91d2d1afb68d98467a3e710a6f97e71f417221f61b3dc16",
+  "suites.py": "39d267cf2bcd9b752ec40f801a8c3bcc0afeb031fdeba5a1471a0cb6ee7b0116",
+  "ledgercheck.py": "ed324c2555a15f51098f701a777007da69e26148a3fb2f011c345f26d60d9483"
+ },
+ "stored_tools": {
+  "build_engine.py": "c91523368365b74179a9f8983828845b81d1fd6e6194b329058b1c4df88eb590",
+  "build_renderer.py": "07368996e866429fbf138b426e719f627a5288b703ec78d213feaf3def39f2c2",
+  "build_drivers.py": "a169b4a733a60efa93828aa7df80cfc5173e9d0da9188e39807eabc2b20f1d74",
+  "engverify.py": "ac030d5d17c3c395d91d2d1afb68d98467a3e710a6f97e71f417221f61b3dc16",
+  "suites.py": "39d267cf2bcd9b752ec40f801a8c3bcc0afeb031fdeba5a1471a0cb6ee7b0116",
+  "ledgercheck.py": "ed324c2555a15f51098f701a777007da69e26148a3fb2f011c345f26d60d9483"
+ },
+ "same_canonical_status": false,
+ "diff_count": 2,
+ "diffs": [
+  {
+   "path": "$.d3d.ren@sdk24.2a.results[98].problems[0]",
+   "candidate": "'2048 of 2108 unmasked bytes differ at expected rva'",
+   "stored": "'2060 of 2124 unmasked bytes differ at expected rva'"
+  },
+  {
+   "path": "$.d3d.ren@sdk24.2a.results[98].size",
+   "candidate": "2928",
+   "stored": "2944"
+  }
+ ]
+}

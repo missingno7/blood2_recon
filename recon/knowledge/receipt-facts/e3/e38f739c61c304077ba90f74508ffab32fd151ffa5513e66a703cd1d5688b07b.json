@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"MISSING","peer_gains":{"__warm_fact__":"6df619aee20aaeb511e48dee4b33c16657d5709c134a80a2bbd40e12b0bc2138"},"peer_losses":{"__warm_fact__":"aaf1d674e373b1c5d21c8312a333b2ea2d3551c177462f94693db7853f7c28fb"},"problems":[],"rva":null,"size":32,"status":"CONTENT_EQUIVALENT_AMBIGUOUS","strict":false}}

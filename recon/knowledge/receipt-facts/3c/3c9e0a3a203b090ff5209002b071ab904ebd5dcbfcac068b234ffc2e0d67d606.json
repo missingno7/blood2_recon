@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"MISSING","peer_gains":{"__warm_fact__":"64777bcfa01a6438f213cc0376d8bb341afb6a2a05e70858c5dda57966e8dde5"},"peer_losses":["geomroutines_includes.obj!?quat_ConvertToMatrix@@YAXPAMQAY03M@Z"],"problems":[],"rva":null,"size":1,"status":"UNPROVEN","strict":false}}

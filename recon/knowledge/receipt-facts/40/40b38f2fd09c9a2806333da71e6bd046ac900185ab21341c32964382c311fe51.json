@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"build/sibling_symbols/elf_server.dll.json contains genuine weak quat_ConvertToMatrix__FR11DRotation_tR7DMatrix (addr679744,278B) distinct from float-array helper(addr663208,278B); separate model nativeServer14e40/277 andprotectedgeom8532/277 have differentliteralbindings."}

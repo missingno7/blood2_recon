@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["Server.dll geomroutines_includes.obj!?quat_ConvertToMatrix@@YAXPAMQAY03M@Z: EXACT_MATCH -> CODEGEN_EQUIVALENT",{"__warm_fact__":"e75648141fdfbd58e8dc56435b2977b73a81ac4e1aa615f1b40a0a645e3b353c"},"Server.dll geomroutines_includes.obj!?quat_ConvertToMatrix@@YAXPAMQAY03M@Z: ['EXACT_MATCH', '0x8532', 277] -> ['CODEGEN_EQUIVALENT', '0x8532', 277]"]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Static Client factory1ea80 sets bandwidth42f00000=120.0f exactly once; Server ctor8e76 likewise120.0f then calls8ff3, which initializes pointers/state/current-session/name/GUID and never writes bandwidth. Server987c initializes owner beforeReset; embedded default ctor8efe usesowner0 withoutReset until driver initialization."}
