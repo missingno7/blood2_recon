@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":["d3d_model_shadow_preframe_12840.obj!?d3d_ModelPreFrame@@YAXXZ"],"reference_failures":[],"regressed":{"__warm_fact__":"4827a86e0a790fe622c51d7b78620269420d8a96d2d87c0e07d8d48262464761"},"structural_mismatches":[],"unchanged":[],"unchanged_strict":[]}}

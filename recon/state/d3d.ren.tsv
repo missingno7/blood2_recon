@@ -118,6 +118,7 @@ d3d_model_shadow_helpers.obj	?ours_ModelShadowBuildPlane_12740@@YAXPAX000@Z	0x12
 d3d_model_shadow_helpers.obj	?ours_ModelShadowProbe_126d0@@YAHPAX00@Z	0x126d0	112	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp
 d3d_model_shadow_no_clip.obj	?ours_ModelShadowProject_08520@@YAXPAV?$_CVector@M@@PAVTLVertex@@M@Z	0x8520	240	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_no_clip.cpp
 d3d_model_shadow_no_clip.obj	?ours_ReleaseModelModuleInterface@@YAXXZ	0x8e90	48	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_no_clip.cpp
+d3d_model_shadow_preframe_12840.obj	?d3d_ModelPreFrame@@YAXXZ	0x12840	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_preframe_12840.cpp
 d3d_objectqueues.obj	?d3d_LineSystemPreFrame@@YAXXZ	0x247b0	16	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
 d3d_objectqueues.obj	?d3d_PolyGridPreFrame@@YAXXZ	0x2a240	48	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
 d3d_objectqueues.obj	?d3d_ProcessLineSystem@@YAXPAULTObject@@@Z	0x247c0	112	EXACT_MATCH	recon/renderer/d3d/d3d_objectqueues.cpp
