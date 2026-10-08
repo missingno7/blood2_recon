@@ -726,7 +726,7 @@ typedef struct MotionInfo_t
     float       m_SlideRatio;       // +0x30 [ClientShell.cpp: inline CServerMgr ctor = -0.7071f] (A MotionState m_SlideRatio)
     DVector     m_Offset;           // +0x34 (A)
 
-#ifdef __CLIENTSHELL_METHODS__      // OURS: TU-context guard (ClientShell.cpp, ClientMgr.cpp)
+#if defined(__CLIENTSHELL_METHODS__) || defined(__SERVERMGR_INLINES__)  // OURS: TU-context guard
     // (A) MotionState(): the default gravity; inline (the CServerMgr / CClientMgr constructors call the
     // out-of-line SetForce copy, Client.exe 0xf620).
     MotionInfo_t();
@@ -1174,5 +1174,28 @@ void        FillInPlaysoundMessage(CServerEvent *pEvent, Client *pClient, CPacke
 DObject*   sm_FindObject(CServerMgr *pServerMgr, WORD objectID);
 DRecord*   sm_FindRecord(CServerMgr *pServerMgr, WORD objectID);
 DLink*      sm_FindInFreeList(CServerMgr *pServerMgr, WORD objectID);
+
+#ifdef __SERVERMGR_INLINES__       // OURS: TU-context guard (the TUs that construct a CServerMgr)
+// The CServerMgr constructor and destructor are inline in the original ServerMgr.h (COMDATs first emitted by
+// server_interface.cpp, Server 0x20f30/0x2106e, and ClientShell.cpp in Client; the Mac build calls them out of
+// line). MotionInfo's constructor sets the default gravity.
+inline MotionInfo_t::MotionInfo_t()
+{
+	DVector vGravity;
+
+	VEC_SET(vGravity, 0.0f, -2000.0f, 0.0f);
+	SetForce(&vGravity);
+	m_SlideRatio = -0.7071f;
+}
+
+inline CServerMgr::CServerMgr()
+{
+}
+
+inline CServerMgr::~CServerMgr()
+{
+	Term();
+}
+#endif
 
 #endif  // __SERVERMGR_LT1_H__

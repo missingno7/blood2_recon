@@ -1859,6 +1859,8 @@
    ],
    "functions": {
     "Server.dll": {
+     "??0CServerMgr@@QAE@XZ": "0x20f30",
+     "??1CServerMgr@@UAE@XZ": "0x2106e",
      "?RunConsoleString@MyServerInterface@@UAEKPAD@Z": "0x208d5",
      "?GetConsoleVar@MyServerInterface@@UAEKPADPAPAUHCONSOLEVAR_t@@0@Z": "0x20923",
      "?GetVarValueFloat@MyServerInterface@@UAEKPAUHCONSOLEVAR_t@@PAM@Z": "0x20a27",

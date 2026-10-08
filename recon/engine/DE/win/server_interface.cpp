@@ -11,10 +11,10 @@
 //   the interface object owns the CServerMgr pointer (m_pServerMgr, +4) and an m_bUpdating flag (+8);
 //   console calls go to the server's own ConsoleState; drivers come from the server's CNetMgr.
 // Verified (Blood II 2.1 Server.dll, strict): see manifest.json. CServerMgr's constructor/destructor
-//   (inline COMDATs first emitted by this file, 0x20f30/0x2106e) belong to ServerMgr.h and are not
-//   reconstructed here.
+//   (inline COMDATs first emitted by this file, 0x20f30/0x2106e) are the ServerMgr.h inlines.
 // Ours: comments; member names m_pServerMgr/m_bUpdating (the ASSERT confirms m_bUpdating).
 
+#define __SERVERMGR_INLINES__       // OURS: TU-context guard (servermgr_lt1.h: inline CServerMgr ctor/dtor)
 #include "bdefs.h"
 #include "ServerMgr.h"
 

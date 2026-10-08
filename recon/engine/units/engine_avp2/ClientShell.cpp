@@ -23,6 +23,7 @@
 #define __CLIENTSHELL_METHODS__     // OURS: TU-context guard (clientmgr_lt1.h / servermgr_lt1.h / netmgr_lt1.h:
                                     //   the CClientShell / CServerMgr / CNetMgr methods this TU defines or calls)
 #define __CLIENTSHELL_WORLD__       // OURS: TU-context guard (servermgr_lt1.h: the client's view of the world)
+#define __SERVERMGR_INLINES__       // OURS: TU-context guard (servermgr_lt1.h: inline CServerMgr ctor/dtor)
 #include <windows.h>
 #include <string.h>
 #include "clientmgr_lt1.h"
@@ -541,27 +542,6 @@ DRESULT CClientShell::StartupLocal(StartGameRequest *pRequest, BOOL bHost, CBase
 	m_pClientMgr->m_NetMgr.Update("Client: ", m_pClientMgr->m_CurTime, TRUE);
 
 	return DE_OK;
-}
-
-
-// The CServerMgr constructor and destructor are inline (servermgr.h in the original; the Mac build calls
-// them out of line). MotionInfo's constructor sets the default gravity.
-inline MotionInfo_t::MotionInfo_t()
-{
-	DVector vGravity;
-
-	VEC_SET(vGravity, 0.0f, -2000.0f, 0.0f);
-	SetForce(&vGravity);
-	m_SlideRatio = -0.7071f;
-}
-
-inline CServerMgr::CServerMgr()
-{
-}
-
-inline CServerMgr::~CServerMgr()
-{
-	Term();
 }
 
 
