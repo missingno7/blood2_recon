@@ -3703,7 +3703,7 @@
      "?cis_ScaleSurfaceToSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1KK@Z": "0xcea0",
      "?cis_TransformSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDFloatPt_t@@HHMMM@Z": "0xd360",
      "?cis_GetEngineHook@@YAKPADPAPAX@Z": "0xda50",
-     "?cis_Term@@YAXXZ": "0xdab0",
+     "?cis_Term@@YAXXZ": "0xdab0", "?cis_DeleteSurfaces@@YAXXZ": "0xdae0", "?cis_RendererIsHere@@YAHPAURenderStruct_t@@@Z": "0xdb40", "?cis_RestoreSurfaces@@YAHXZ": "0xdbc0", "?cis_RestoreSurface@@YAHPAVCisSurface@@@Z": "0xdc10", "?cis_RendererGoingAway@@YAHXZ": "0xde00", "?cis_BackupSurfaces@@YAHXZ": "0xde10", "?cis_BackupSurface@@YAHPAVCisSurface@@@Z": "0xde60", "?cis_GetSurfaceMemory@@YAKXZ": "0xdf20",
      "?cis_InternalCreateSurface@@YAPAVCisSurface@@KK@Z": "0xb080",
      "?cis_CreateSurfaceFromPcx@@YAPAUHSURFACE_t@@PAULoadedBitmap_s@@@Z": "0xb1b0",
      "?cis_InternalBitmapToSurface@@YAXPAVCisSurface@@PAULoadedBitmap_s@@PAUDRect_t@@HH@Z": "0xb1f0",

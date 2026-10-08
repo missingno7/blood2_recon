@@ -37,6 +37,10 @@ public:
 };
 
 DDWORD		g_ColorScale5To8[32];			// Client.exe 0x8f700 (name ours)
+// The 8-bit -> 16-bit palette conversion shifts (set by cis_RendererIsHere). OURS names; red 0x8f8e4/0x8f6f8,
+// green 0x8f788/0x8f8e0, blue 0x8f78c/0x8f780 (right/left) [cis_InternalBitmapToSurface].
+DDWORD		g_CisRedRightShift, g_CisRedLeftShift, g_CisGreenRightShift, g_CisGreenLeftShift,
+			g_CisBlueRightShift, g_CisBlueLeftShift;
 StructBank	g_SurfaceBank;					// Client.exe 0x8f790 (A) name
 CisSurface	g_ScreenSurface;				// Client.exe 0x8f7b0 (A) name (m_Flags at 0x8f7cc)
 DBYTE		g_MaskLookup[257];				// Client.exe 0x8f7d8 (A) name; size from the memset
@@ -1369,6 +1373,234 @@ void cis_Term()
  sb_Term(&g_SurfaceBank);
  tmgr_Term();
  g_pCisRenderStruct=DNULL;
+}
+
+
+// ----------------------------------------------------------------- //
+// Renderer changes. Client.exe 0xdae0..0xdf5b (after cis_Term; the static helpers are emitted after
+// their first user). Seed: AVP2-Reconstructed winclientde_impl.cpp (same names and structure);
+// back-evolved to LT1's fixed 16-bit surfaces: the backup records whether it was taken in 5-5-5
+// (flag 4, OURS name) and a 5-5-5 / 5-6-5 change is converted in place on restore.
+// ----------------------------------------------------------------- //
+
+#define SURFFLAG_BACKUP555	4		// OURS name; value [cis_BackupSurface / cis_RestoreSurface]
+
+void cis_DeleteSurfaces()
+{
+	GPOS pos;
+	CisSurface *pSurface;
+
+	for(pos=g_Surfaces; pos; )
+	{
+		pSurface = g_Surfaces.GetNext(pos);
+
+		cis_DeleteSurfaceBackupBuffer(pSurface);
+		cis_DeleteSurfaceBuffer(pSurface);
+
+		sb_Free(&g_SurfaceBank, pSurface);
+	}
+
+	g_Surfaces.RemoveAll();
+}
+
+
+static BOOL cis_RestoreSurface(CisSurface *pSurface)
+{
+	DDWORD surfWidth, surfHeight, y, x, bWas555, color;
+	long surfPitch;
+	WORD *pDestBuffer, *pPixel;
+
+	// Recreate the surface.
+	pSurface->m_hBuffer = g_pCisRenderStruct->CreateSurface(pSurface->m_Width, pSurface->m_Height);
+	if(!pSurface->m_hBuffer)
+		return FALSE;
+
+	g_pCisRenderStruct->GetSurfaceInfo(pSurface->m_hBuffer, &surfWidth, &surfHeight, &surfPitch);
+	pSurface->m_Pitch = (DDWORD)surfPitch >> 1;
+
+	// Restore the pixels.
+	pDestBuffer = (WORD*)g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
+	if(!pDestBuffer)
+		return FALSE;
+
+	for(y=0; y < pSurface->m_Height; y++)
+	{
+		memcpy(&pDestBuffer[y*pSurface->m_Pitch], &((WORD*)pSurface->m_pBackupBuffer)[y*pSurface->m_Width],
+			pSurface->m_Width*2);
+	}
+
+	// Convert between 5-5-5 and 5-6-5 if the renderer's format changed.
+	bWas555 = (pSurface->m_Flags >> 2) & 1;
+	if(g_pCisRenderStruct->GetBufferFormat() != bWas555)
+	{
+		for(y=0; y < pSurface->m_Height; y++)
+		{
+			pPixel = &pDestBuffer[y*pSurface->m_Pitch];
+			x = pSurface->m_Width;
+			if(bWas555 == 1)
+			{
+				while(x--)
+				{
+					*pPixel = ((*pPixel & 0xFFE0) << 1) | (*pPixel & 0x1F);
+					if(*pPixel & 0x7E0)
+						*pPixel |= 0x20;
+					pPixel++;
+				}
+			}
+			else
+			{
+				while(x--)
+				{
+					*pPixel = ((*pPixel >> 1) & 0x7FE0) | (*pPixel & 0x1F);
+					pPixel++;
+				}
+			}
+		}
+	}
+
+	g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
+
+	// Get rid of the backup buffer.
+	cis_DeleteSurfaceBackupBuffer(pSurface);
+
+	// Reoptimize it...
+	if(pSurface->m_Flags & SURFFLAG_OPTIMIZED)
+	{
+		color = cis_ConvertColor(pSurface->m_OptimizedTransparentColor);
+		if(!(pSurface->m_OptimizedTransparentColor & COLOR_TRANSPARENCY_MASK))
+			color = 0xFFFFFFFF;
+		g_pCisRenderStruct->OptimizeSurface(pSurface->m_hBuffer, color);
+	}
+
+	return TRUE;
+}
+
+
+static BOOL cis_RestoreSurfaces()
+{
+	GPOS pos;
+	CisSurface *pSurface;
+
+	for(pos=g_Surfaces; pos; )
+	{
+		pSurface = g_Surfaces.GetNext(pos);
+
+		if(!cis_RestoreSurface(pSurface))
+			return FALSE;
+	}
+
+	return TRUE;
+}
+
+
+// The renderer's pixel format decides the 8-bit -> 16-bit palette shifts (5-5-5 or 5-6-5).
+BOOL cis_RendererIsHere(RenderStruct *pStruct)
+{
+	g_pCisRenderStruct = pStruct;
+
+	g_ScreenSurface.m_Width = pStruct->m_Width;
+	g_ScreenSurface.m_Height = pStruct->m_Height;
+
+	if(!pStruct->GetBufferFormat())
+	{
+		g_CisRedRightShift = 3;
+		g_CisRedLeftShift = 11;
+		g_CisGreenRightShift = 2;
+	}
+	else
+	{
+		g_CisRedRightShift = 3;
+		g_CisRedLeftShift = 10;
+		g_CisGreenRightShift = 3;
+	}
+	g_CisGreenLeftShift = 5;
+	g_CisBlueRightShift = 3;
+	g_CisBlueLeftShift = 0;
+
+	return cis_RestoreSurfaces();
+}
+
+
+static BOOL cis_BackupSurface(CisSurface *pSurface)
+{
+	DDWORD y;
+	WORD *pSrcBuffer;
+
+	if(g_pCisRenderStruct->GetBufferFormat() == 1)
+		pSurface->m_Flags |= SURFFLAG_BACKUP555;
+	else
+		pSurface->m_Flags &= ~SURFFLAG_BACKUP555;
+
+	// Setup the backup buffer.
+	pSurface->m_pBackupBuffer = (DBYTE*)dalloc(sizeof(WORD) * pSurface->m_Width * pSurface->m_Height);
+
+	// Copy the pixels over.
+	pSrcBuffer = (WORD*)g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
+	if(!pSrcBuffer)
+		return FALSE;
+
+	for(y=0; y < pSurface->m_Height; y++)
+	{
+		memcpy(&((WORD*)pSurface->m_pBackupBuffer)[y*pSurface->m_Width], &pSrcBuffer[y*pSurface->m_Pitch],
+			pSurface->m_Width*2);
+	}
+
+	g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
+
+	// Get rid of the buffer.
+	cis_DeleteSurfaceBuffer(pSurface);
+
+	return TRUE;
+}
+
+
+static BOOL cis_BackupSurfaces()
+{
+	GPOS pos;
+	CisSurface *pSurface;
+
+	for(pos=g_Surfaces; pos; )
+	{
+		pSurface = g_Surfaces.GetNext(pos);
+
+		if(!cis_BackupSurface(pSurface))
+			return FALSE;
+	}
+
+	return TRUE;
+}
+
+
+BOOL cis_RendererGoingAway()
+{
+	BOOL bRet;
+
+	bRet = cis_BackupSurfaces();
+	g_pCisRenderStruct = DNULL;
+
+	return bRet;
+}
+
+
+// Memory watch (memorywatch.cpp): the surfaces' pixels, twice for optimized ones.
+DDWORD cis_GetSurfaceMemory()
+{
+	GPOS pos;
+	CisSurface *pSurface;
+	DDWORD total, size;
+
+	total = 0;
+	for(pos=g_Surfaces; pos; )
+	{
+		pSurface = g_Surfaces.GetNext(pos);
+
+		size = sizeof(WORD) * pSurface->m_Width * pSurface->m_Height;
+		total += size;
+		if(pSurface->m_Flags & SURFFLAG_OPTIMIZED)
+			total += size;
+	}
+
+	return total;
 }
 
 // OURS name for the measured shared read-only native255.0 color scale.
