@@ -35,15 +35,14 @@ static BOOL CALLBACK ours_DDDeviceCallbackA(GUID *pGuid, LPSTR pDescription, LPS
     LPDIRECTDRAW pDirectDraw;
     DDCAPS halCaps, helCaps;
     D3DDeviceNode *pDevice;
-    DLink *pHead;
 
     (void)pContext;
     if(DirectDrawCreate(pGuid, &pDirectDraw, 0) != DD_OK)
         return DDENUMRET_OK;
 
     memset(&halCaps, 0, sizeof(halCaps));
-    memset(&helCaps, 0, sizeof(helCaps));
     halCaps.dwSize = sizeof(halCaps);
+    memset(&helCaps, 0, sizeof(helCaps));
     helCaps.dwSize = sizeof(helCaps);
     if(pDirectDraw->GetCaps(&halCaps, &helCaps) != DD_OK)
     {
@@ -54,8 +53,8 @@ static BOOL CALLBACK ours_DDDeviceCallbackA(GUID *pGuid, LPSTR pDescription, LPS
     pDevice = (D3DDeviceNode*)dalloc(0xec);
     if(pDevice)
     {
+        pDevice->m_bHardware = !!(halCaps.dwCaps & 1);
         pDevice->m_Link.m_pData = pDevice;
-        pDevice->m_bHardware = (halCaps.dwCaps & 1) != 0;
         if(pGuid)
         {
             pDevice->m_Guid = *pGuid;
@@ -68,11 +67,7 @@ static BOOL CALLBACK ours_DDDeviceCallbackA(GUID *pGuid, LPSTR pDescription, LPS
         strncpy(pDevice->m_Name, pName, sizeof(pDevice->m_Name));
         strncpy(pDevice->m_Description, pDescription, sizeof(pDevice->m_Description));
 
-        pHead = &g_DeviceList;
-        pDevice->m_Link.m_pPrev = pHead;
-        pDevice->m_Link.m_pNext = pHead->m_pNext;
-        pHead->m_pNext->m_pPrev = &pDevice->m_Link;
-        pHead->m_pNext = &pDevice->m_Link;
+        dl_Insert(&g_DeviceList, &pDevice->m_Link);
     }
 
     pDirectDraw->Release();

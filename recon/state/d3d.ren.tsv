@@ -59,6 +59,7 @@ d3d_clip.obj	?d3d_CopyNoExtra@@YIXPAVTLVertex@@0@Z	0x5200	16	EXACT_MATCH	recon/r
 d3d_clippoly.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0x9290	416	EXACT_MATCH	recon/renderer/d3d/d3d_clippoly.cpp
 d3d_clippoly.obj	?d3d_GetPolyVertices@@YAXPAUWorldPoly@@PAPAUSPolyVertex@@PAH@Z	0x8f20	64	EXACT_MATCH	recon/renderer/d3d/d3d_clippoly.cpp
 d3d_device_enumeration.obj	?d3d_EnumerateDevices@@YAHXZ	0x36160	144	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
+d3d_device_enumeration.obj	?ours_DDDeviceCallbackA@@YGHPAU_GUID@@PAD1PAX@Z	0x35fc0	368	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
 d3d_device_enumeration.obj	?ours_DDDeviceCallbackExA@@YGHPAU_GUID@@PAD1PAX2@Z	0x36130	48	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
 d3d_draw.obj	?d3d_Clear@@YAXPAULTRect@@K@Z	0x19650	144	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?d3d_ConvertMatrix@@YAXPAUDMatrix@@PAU_D3DMATRIX@@@Z	0x197d0	208	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
