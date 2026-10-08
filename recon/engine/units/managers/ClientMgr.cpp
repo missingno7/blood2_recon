@@ -187,7 +187,8 @@ extern ObjectTypeFns g_ObjectTypeFns[NUM_OBJECTTYPES];
 
 inline float om_ObjectRadius(DObject *pObj)		{return g_ObjectTypeFns[pObj->m_ObjectType].m_RadiusFn(pObj);}
 
-// The client's object messages (vtable Client.exe 0x47fbc0..; Mac CLMessageHelper(CClientMgr*)).
+// The client's object messages (Mac CLMessageHelper(CClientMgr*)): full class in clmessagehelper.h (vtable
+// Client.exe 0x47f6f8); this TU keeps a context-neutral stand-in, as servermgr_lt1.h does for SLMessageHelper.
 class CLMessageHelper
 {
 public:
