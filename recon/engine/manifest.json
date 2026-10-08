@@ -3515,6 +3515,41 @@
    ]
   },
   {
+   "source": "recon/engine/units/managers/cmoveabstract.cpp",
+   "obj": "cmoveabstract.obj",
+   "modules": [
+    "Client.exe"
+   ],
+   "original": "cmoveabstract.cpp (AVP2/Jupiter file name; Mac Shogo class CMoveAbstract); Client.exe 0x121f0..0x122a7, vtable 0x47f678",
+   "functions": {
+    "Client.exe": {
+     "?SetObjectChangeFlags@CMoveAbstract@@UAEXPAVDObject@@K@Z": "0x121f0",
+     "?PutObjectInContainer@CMoveAbstract@@UAEXPAVDObject@@0@Z": "0x121f0",
+     "?DoCrush@CMoveAbstract@@UAEXPAVDObject@@0@Z": "0x121f0",
+     "?CheckMaxPos@CMoveAbstract@@UAEXPAUMoveState@@PAV?$_CVector@M@@@Z": "0x121f0",
+     "?GetCollisionInfo@CMoveAbstract@@UAEAAPAVCollisionInfo@@XZ": "0x12200",
+     "?DoTouchNotify@CMoveAbstract@@UAEXPAVDObject@@0AAV?$_CVector@M@@M@Z": "0x12210",
+     "?ShouldPushObject@CMoveAbstract@@UAEHPAUMoveState@@PAVDObject@@1@Z": "0x12270",
+     "?GetObjectClassName@CMoveAbstract@@UAEPADPAVDObject@@@Z": "0x122a0"
+    }
+   },
+   "include_dirs": [
+    "recon/engine/include/managers",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/packet",
+    "recon/engine/include/clientde_impl"
+   ],
+   "notes": "full-link: the 12 client MoveAbstract virtuals ClientMgr's cm_Init vtable needs. BreakContainerLinks/MoveAttachments/IsServer/CanOptimizeObject are trivial bodies the linker folded elsewhere (0x6ab40/0x6c0b0/0x6ab30): not claimed."
+  },
+  {
    "source": "recon/engine/units/engine_avp2/ClientShell.cpp",
    "original": "ClientShell.cpp (Mac Shogo traceback TU name; link order ClientMgr.cpp < ClientShell.cpp) -- Client.exe 0x10380..0x1198f (client only)",
    "modules": [

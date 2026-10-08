@@ -200,7 +200,7 @@ public:
     void            *m_pMessageHelper;          // +0x000 CLMessageHelper* [ClientMgr.cpp cm_Init, GetPacket] (S type name)
     void            *m_pClientDE;               // +0x004 ClientDE* [STRICT dsi_InitClientShellDE: CreateClientShell arg] (A)
     MotionInfo      m_MotionInfo;               // +0x008 [ClientMgr.cpp cm_Init: inline MotionInfo ctor; clientde_impl Eng_CPhysicsLT::UpdateMovement, Get/SetGlobalForce] (A m_MotionState; S MotionInfo)
-    void            *m_pCollisionInfo;          // +0x048 CollisionInfo* [ClientMgr.cpp Init = NULL] (A)
+    CollisionInfo   *m_pCollisionInfo;          // +0x048 [ClientMgr.cpp Init = NULL] (A)
     SMoveAbstract   *m_MoveAbstract;            // +0x04c [ClientMgr.cpp cm_Init: new(8); clientde_impl Eng_CPhysicsLT::MoveObject] (A); (S) type CMoveAbstract* (moveobject.h's MoveState takes SMoveAbstract*)
     CNetMgr         m_NetMgr;                   // +0x050 [shellnet ProcessPackets, SendGoodbye] (A,J)
     CBindModuleType *m_hClientResourceModule;   // +0x124 [STRICT dsi_InitClientShellDE: cres.dll; ci_FormatString] (A,J)
