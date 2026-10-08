@@ -1,5 +1,4 @@
 {
- "_doc": "Renderer reconstruction (scripts/build_renderer.py) with the DirectX 6.1 SDK headers. Blood II 2.1 renderers are the authority, compiled by Intel C/C++ 3.0 P98309 (intel_cc_3.0; measured 2026-10, docs/toolchain.md: memory-operand indirect calls, (x-1)|(y-1), add chains); the '@sdk24.2a' modules are the LithTech SDK 24.2a (1998-12-17) builds of the same renderers, compiled by Intel C/C++ 2.4 P98012 (intel_cc_2.4; no memory-operand indirect calls), used as a second oracle that proves the source text independently of the 2.1 compiler (docs/seed_pass/renderer_avp2.md). Their CRT call targets are bound by consistency only (no library inventory for those images).",
  "modules": {
   "d3d.ren": {
    "image": "assets/b2.1/d3d.ren",
@@ -56,6 +55,7 @@
   "recon/renderer/include",
   "recon/libs/appheaders"
  ],
+ "libraries": {},
  "translation_units": [
   {
    "source": "recon/renderer/d3d/d3d_clip.cpp",
@@ -2003,36 +2003,12 @@
    "functions": {
     "d3d.ren": {
      "ours_DrawTranslucentWorldModelsList": "0x32d40",
-     "d3d_DrawTranslucentWorldModels": "0x35fa0"
-    },
-    "d3d.ren@sdk24.2a": {
-     "ours_DrawTranslucentWorldModelsList": "0x2dbb0",
-     "d3d_DrawTranslucentWorldModels": "0x301b0"
-    }
-   },
-   "include_dirs": [
-    "recon/renderer/include/renderer_jupiter",
-    "recon/renderer/include",
-    "recon/libs/appheaders",
-    "recon/libs/misc/common"
-   ],
-   "defines": {
-    "d3d.ren@sdk24.2a": [
-     "D3D_SDK242"
-    ]
-   }
-  },
-  {
-   "source": "recon/renderer/d3d/d3d_translucent_world_tree.cpp",
-   "modules": [
-    "d3d.ren",
-    "d3d.ren@sdk24.2a"
-   ],
-   "functions": {
-    "d3d.ren": {
+     "d3d_DrawTranslucentWorldModels": "0x35fa0",
      "ours_DrawTranslucentWorldModelTree": "0x337a0"
     },
     "d3d.ren@sdk24.2a": {
+     "ours_DrawTranslucentWorldModelsList": "0x2dbb0",
+     "d3d_DrawTranslucentWorldModels": "0x301b0",
      "ours_DrawTranslucentWorldModelTree": "0x2e720"
     }
    },
@@ -2204,12 +2180,21 @@
     "d3d.ren": {
      "ours_DrawModelBody": "0x11230",
      "ours_IsModelVisible": "0x12580",
-     "d3d_DrawModel": "0x12670"
+     "d3d_DrawModel": "0x12670",
+     "ours_ModelHookDispatch": "0x10e70",
+     "ours_ModelHookTarget_10de0": "0x10de0",
+     "ours_SampleModelFogAlpha": "0x12e60",
+     "ours_BlendFrameVertices_03f200": "0x3f200",
+     "ours_ModelShadowFinalize_11210": "0x11210"
     },
     "d3d.ren@sdk24.2a": {
      "ours_DrawModelBody": "0x11250",
      "ours_IsModelVisible": "0x13a60",
-     "d3d_DrawModel": "0x13b70"
+     "d3d_DrawModel": "0x13b70",
+     "ours_ModelHookDispatch": "0x10d60",
+     "ours_SampleModelFogAlpha": "0x14330",
+     "ours_BlendFrameVertices_03f200": "0x34d30",
+     "ours_ModelShadowFinalize_11210": "0x10d30"
     }
    },
    "include_dirs": [
@@ -2800,13 +2785,11 @@
    "functions": {
     "d3d.ren": {
      "ours_ModelShadowProbe_126d0": "0x126d0",
-     "ours_ModelShadowBuildPlane_12740": "0x12740",
-     "ours_ModelShadowFinalize_11210": "0x11210"
+     "ours_ModelShadowBuildPlane_12740": "0x12740"
     },
     "d3d.ren@sdk24.2a": {
      "ours_ModelShadowProbe_126d0": "0x13bd0",
-     "ours_ModelShadowBuildPlane_12740": "0x13c40",
-     "ours_ModelShadowFinalize_11210": "0x10d30"
+     "ours_ModelShadowBuildPlane_12740": "0x13c40"
     }
    },
    "include_dirs": [
@@ -2861,38 +2844,6 @@
     },
     "d3d.ren@sdk24.2a": {
      "d3d_ModelPreFrame": "0x13d00"
-    }
-   },
-   "include_dirs": [
-    "recon/renderer/include/renderer_jupiter",
-    "recon/renderer/include",
-    "recon/libs/appheaders",
-    "recon/libs/misc/common",
-    "recon/engine/DE/win"
-   ],
-   "defines": {
-    "d3d.ren@sdk24.2a": [
-     "D3D_SDK242"
-    ]
-   }
-  },
-  {
-   "source": "recon/renderer/d3d/d3d_model_callbacks.cpp",
-   "modules": [
-    "d3d.ren",
-    "d3d.ren@sdk24.2a"
-   ],
-   "functions": {
-    "d3d.ren": {
-     "ours_ModelHookDispatch": "0x10e7c",
-     "ours_ModelHookTarget_10de0": "0x10de0",
-     "ours_SampleModelFogAlpha": "0x12e60",
-     "ours_BlendFrameVertices_03f200": "0x3f200"
-    },
-    "d3d.ren@sdk24.2a": {
-     "ours_ModelHookDispatch": "0x10d60",
-     "ours_SampleModelFogAlpha": "0x14330",
-     "ours_BlendFrameVertices_03f200": "0x34d30"
     }
    },
    "include_dirs": [

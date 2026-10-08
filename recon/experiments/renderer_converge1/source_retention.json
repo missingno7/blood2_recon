@@ -1,0 +1,70 @@
+[
+ {
+  "source": "recon/renderer/common/drawsprite.cpp",
+  "removed_definition_names": [
+   "r_SpriteBindTexture"
+  ],
+  "intentional_source_recovery": {
+   "r_SpriteBindTexture": "Synthetic incorrect load-only wrapper replaced by measured Boolean stage binder in actual caller."
+  },
+  "added_definition_names": []
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_model_core.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [
+   "ours_BlendFrameVertices_03f200",
+   "ours_ModelHookDispatch",
+   "ours_ModelHookTarget_10de0",
+   "ours_ModelShadowFinalize_11210",
+   "ours_PaletteColor",
+   "ours_SampleModelFogAlpha",
+   "ours_TransformModelRecord"
+  ]
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_model_module_lifecycle.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": []
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_model_shadow_helpers.cpp",
+  "removed_definition_names": [
+   "ours_ModelShadowFinalize_11210"
+  ],
+  "intentional_source_recovery": {
+   "ours_ModelShadowFinalize_11210": "Identical definition moved to active d3d_model_core.cpp; B2 strict via gate."
+  },
+  "added_definition_names": []
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_world_gouraud.cpp",
+  "removed_definition_names": [
+   "r_ClipGouraudPlane",
+   "r_ClipGouraudWorldPoly",
+   "r_GouraudClipIntersection",
+   "r_GouraudClipT",
+   "r_GouraudInside"
+  ],
+  "intentional_source_recovery": {
+   "r_ClipGouraudPlane": "Generic helper algorithm expanded into native-supported plane blocks; intersection whole-record copy removed intentionally.",
+   "r_ClipGouraudWorldPoly": "Generic helper algorithm expanded into native-supported plane blocks; intersection whole-record copy removed intentionally.",
+   "r_GouraudClipIntersection": "Generic helper algorithm expanded into native-supported plane blocks; intersection whole-record copy removed intentionally.",
+   "r_GouraudClipT": "Generic helper algorithm expanded into native-supported plane blocks; intersection whole-record copy removed intentionally.",
+   "r_GouraudInside": "Generic helper algorithm expanded into native-supported plane blocks; intersection whole-record copy removed intentionally."
+  },
+  "added_definition_names": []
+ },
+ {
+  "source": "recon/renderer/d3d/d3d_worldmodel_queues.cpp",
+  "removed_definition_names": [],
+  "intentional_source_recovery": {},
+  "added_definition_names": [
+   "ours_DrawTranslucentWorldModelTree",
+   "r_ApplyWorldModelLights",
+   "r_ClampWorldModelLight"
+  ]
+ }
+]

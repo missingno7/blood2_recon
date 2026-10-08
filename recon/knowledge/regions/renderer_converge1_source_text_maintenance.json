@@ -1,0 +1,20 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "renderer/converge1_source_text_maintenance",
+ "sources": [
+  "recon/renderer/common/drawsprite.cpp",
+  "recon/renderer/d3d/d3d_model_core.cpp",
+  "recon/renderer/d3d/d3d_model_module_lifecycle.cpp",
+  "recon/renderer/d3d/d3d_model_shadow_helpers.cpp",
+  "recon/renderer/d3d/d3d_world_gouraud.cpp",
+  "recon/renderer/d3d/d3d_worldmodel_queues.cpp"
+ ],
+ "members": [],
+ "owner": "renderer-source",
+ "source_boundary_confidence": "Reviewed changed complete TUs only; normalized ordinary text without algorithm/declaration changes.",
+ "new_evidence": [
+  "recon/experiments/renderer_converge1_evidence.md"
+ ],
+ "next_discriminator": "No codegen experiment: stored-form all-eight gate must preserve every strict claim and accepted source algorithm."
+}

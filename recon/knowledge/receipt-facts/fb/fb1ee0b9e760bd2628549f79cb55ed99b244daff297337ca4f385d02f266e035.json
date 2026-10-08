@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Using released DLink with m_pPrev at +0, m_pNext at +4, m_pData at +8, dl_TieOff, and dl_Insert(&sentinel, link) should retain the three strict peers, close r_AddSkyPoly's first-byte difference, and improve r_CalcSkyExtents while preserving the binary's traversal order."}

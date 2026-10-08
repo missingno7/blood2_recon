@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":[],"reference_failures":[],"regressed":{"__warm_fact__":"e43a2909ee2ebaed95ad2e6015b33884bdf190b9e6c22107ae90783a56d4d600"},"structural_mismatches":[],"unchanged":{"__warm_fact__":"38f11ea059e3ed068b4d11fbd5b48f6d2d23748ad94634d2ad06127fda23101d"},"unchanged_strict":[]}}

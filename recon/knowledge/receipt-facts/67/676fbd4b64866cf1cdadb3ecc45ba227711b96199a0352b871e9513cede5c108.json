@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"B2 and SDK native x87 retain rawScale as the table base while a clampedScale copy controls amplitude after each sin call. Applying that one tree to both duplicated loops should reduce setup/init byte differences in both oracle images without changing table1 logic, Term, or the protected Release helper."}

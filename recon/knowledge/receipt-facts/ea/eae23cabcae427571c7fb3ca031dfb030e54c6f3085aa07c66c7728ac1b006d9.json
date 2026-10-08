@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Neither image's setup/init comparison improves, or the compiled output changes protected Release/Term behavior, fails compilation, moves the per-entry CVar read before sin, or loses the rawBase/clampedAmplitude tree."}

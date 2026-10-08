@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Both duplicated table generators will emit the native per-entry order: x87 angle calculation and sin call before CV-bit clamp and blend; B2 and SDK target diffs should shrink without losing the protected release helper."}

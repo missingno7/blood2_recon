@@ -51,26 +51,30 @@ extern uint32 ours_ModelTermState_522d0;
 // call this function or the frame-rebuild entry.
 void r_SetupWarbleTable()
 {
-    uint32 scaleBits;
-    float scale = g_CV_WarbleScale;
-    double amplitude;
     int i;
 
-    memcpy(&scaleBits, &scale, sizeof(scaleBits));
-    if (scaleBits > 0x80000000UL)
-        scale = 0.0f;
-    else if ((long)scaleBits > 0x3f800000)
-        scale = 1.0f;
-
-    amplitude = (1.0 - (double)scale) * 0.5;
     for (i = 0; i < 32; ++i)
     {
         double angle = (double)i * 0.03125f;
         double sine;
         double value;
+        float rawScale;
+        float clampedScale;
+        uint32 scaleBits;
+        double amplitude;
+
         angle *= 6.2831855f;
         sine = sin(angle);
-        value = (double)scale + amplitude;
+        rawScale = g_CV_WarbleScale;
+        clampedScale = rawScale;
+        memcpy(&scaleBits, &rawScale, sizeof(scaleBits));
+        if (scaleBits > 0x80000000UL)
+            clampedScale = 0.0f;
+        else if ((long)scaleBits > 0x3f800000)
+            clampedScale = 1.0f;
+
+        amplitude = (1.0 - (double)clampedScale) * 0.5;
+        value = (double)rawScale + amplitude;
         value += sine * amplitude;
         g_WarbleTable2[i] = (float)value;
     }
@@ -91,26 +95,30 @@ void d3d_ModelInit()
     // The init callback independently duplicates the warble table generation.
     // These raw-bit clamps and double intermediates were observed in its body.
     {
-        uint32 scaleBits;
-        float scale = g_CV_WarbleScale;
-        double amplitude;
         int i;
 
-        memcpy(&scaleBits, &scale, sizeof(scaleBits));
-        if (scaleBits > 0x80000000UL)
-            scale = 0.0f;
-        else if ((long)scaleBits > 0x3f800000)
-            scale = 1.0f;
-
-        amplitude = (1.0 - (double)scale) * 0.5;
         for (i = 0; i < 32; ++i)
         {
             double angle = (double)i * 0.03125f;
             double sine;
             double value;
+            float rawScale;
+            float clampedScale;
+            uint32 scaleBits;
+            double amplitude;
+
             angle *= 6.2831855f;
             sine = sin(angle);
-            value = (double)scale + amplitude;
+            rawScale = g_CV_WarbleScale;
+            clampedScale = rawScale;
+            memcpy(&scaleBits, &rawScale, sizeof(scaleBits));
+            if (scaleBits > 0x80000000UL)
+                clampedScale = 0.0f;
+            else if ((long)scaleBits > 0x3f800000)
+                clampedScale = 1.0f;
+
+            amplitude = (1.0 - (double)clampedScale) * 0.5;
+            value = (double)rawScale + amplitude;
             value += sine * amplitude;
             g_WarbleTable2[i] = (float)value;
         }

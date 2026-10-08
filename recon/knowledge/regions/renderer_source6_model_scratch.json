@@ -4,14 +4,20 @@
  "id": "renderer/source6_model_scratch",
  "sources": [
   "recon/renderer/d3d/d3d_model_core.cpp",
-  "recon/renderer/d3d/d3d_model_callbacks.cpp",
   "recon/renderer/d3d/d3d_model_module_lifecycle.cpp"
  ],
  "members": [],
  "owner": "renderer-source",
  "source_boundary_confidence": "Measured native three-slot pointer array shared by init/resize/vertex callbacks/cleanup; existing boundaries provisional",
  "new_evidence": [
-  "recon/experiments/renderer_source6_evidence.md"
+  "recon/experiments/renderer_source6_evidence.md",
+  "recon/experiments/renderer_converge1_evidence.md"
  ],
- "next_discriminator": "Real normal scratch array is now canonical. Locate historical owner/call context of protected release helper8e90/SDKade0 before changing the shared lifecycle tail (SDK42B at+193); no isolated tail-byte sweep."
+ "next_discriminator": "SDK caller-only cleanup separation keeps protected Release owner and reaches0 masked differences, but PoseBufferA/CapacityCC identities conflict. Recover native writer/reset/storage roles; do not permute zero stores. See converge1 measurements/private blocked test.",
+ "historical_sources_before_converge1": [
+  "recon/renderer/d3d/d3d_model_core.cpp",
+  "recon/renderer/d3d/d3d_model_callbacks.cpp",
+  "recon/renderer/d3d/d3d_model_module_lifecycle.cpp"
+ ],
+ "renderer_converge1_owner_update": "Retired unchanged snapshots are no longer compiled; whole ordinary algorithms/providers now use active core/queue owners. Historical receipts remain unchanged."
 }

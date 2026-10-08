@@ -61,10 +61,3 @@ void ours_ModelShadowBuildPlane_12740(void *outMatrix, void *planeRecord,
     out->m[3][2]=0.0f;
     out->m[3][3]=(float)dot;
 }
-
-void ours_ModelShadowFinalize_11210()
-{
-    ours_ModelHookDispatch((void *)&d3d_CopyNoExtra,
-                          (void *)&d3d_TransformModelVert,
-                          (void *)&d3d_CopyNoExtra);
-}

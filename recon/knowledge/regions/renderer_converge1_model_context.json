@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "renderer/converge1_model_context",
+ "sources": [
+  "recon/renderer/d3d/d3d_model_core.cpp",
+  "recon/renderer/d3d/d3d_model_shadow_helpers.cpp"
+ ],
+ "members": [],
+ "owner": "renderer-source",
+ "source_boundary_confidence": "Native B2 public dispatcher adapter10e70 and private entry10e7c plus core/finalize register callers constrain a shared TU; exact historical filename unknown",
+ "new_evidence": [
+  "recon/experiments/renderer_converge1_evidence.md"
+ ],
+ "next_discriminator": "Keep core/callbacks/finalize in one context. SDK10d30 passes addresses of local slots to10d60, which ignores them all and calls fixed blend helper34d30; recover that older algorithm before SDK behavioral claims. Empty policy/template classes are only hypothesis; no placeholders or custom register convention."
+}

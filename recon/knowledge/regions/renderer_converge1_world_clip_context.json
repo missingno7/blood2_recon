@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "renderer/converge1_world_clip_context",
+ "sources": [
+  "recon/renderer/d3d/d3d_worldmodel_queues.cpp",
+  "recon/renderer/d3d/d3d_world_gouraud.cpp"
+ ],
+ "members": [],
+ "owner": "renderer-source",
+ "source_boundary_confidence": "Two complete world polygon contexts share native six-plane polyclip organization: B2 inline stages, SDK six external stages. Historical TU filenames remain unknown; no shared storage relocation.",
+ "new_evidence": [
+  "recon/experiments/renderer_converge1_evidence.md"
+ ],
+ "next_discriminator": "Measure the full emitted body, then inspect remaining light/transform/layout causes; do not score a tiny emitted prefix as near-strict or sweep frame placement."
+}

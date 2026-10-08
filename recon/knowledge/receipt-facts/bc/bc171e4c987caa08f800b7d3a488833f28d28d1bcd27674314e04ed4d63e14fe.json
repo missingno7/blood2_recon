@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Exact B2.0/B2.1 wrapper, walker, and queue-flush bytes match; static callgraph shows the wrapper is the only walker caller. Native wrapper register/stack values are overwritten or unused by the walker, so no speculative formals are added."}
