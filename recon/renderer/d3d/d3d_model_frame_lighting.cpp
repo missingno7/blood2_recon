@@ -63,9 +63,10 @@ void ours_InvokeModelHook_010630()
     uint8 *scene = (uint8 *)g_pSceneDesc;
     OursModelHookFn hook;
 
+    // Native (0x10630) loads the object flags before storing the hook data; unit built -O1.
+    ours_ModelHookData.objectFlags = *(uint32 *)(object + 0x28);
     ours_ModelHookData.object = object;
     ours_ModelHookData.flags = 1;
-    ours_ModelHookData.objectFlags = *(uint32 *)(object + 0x28);
     hook = *(OursModelHookFn *)(scene + 0xe8);
     if (hook)
         hook(&ours_ModelHookData, *(void **)(scene + 0xec));
