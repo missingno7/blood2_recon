@@ -1425,6 +1425,7 @@ memorywatch.obj	?mw_BytesToK@@YAKK@Z	0x35ec0	16	EXACT_MATCH	recon/engine/units/e
 memorywatch.obj	?mw_ResetWatches@@YAXXZ	0x35eb0	16	EXACT_MATCH	recon/engine/units/engine_avp2/memorywatch.cpp
 memorywatch.obj	?mw_ShowMemoryWatches@@YAXXZ	0x35ed0	416	EXACT_MATCH	recon/engine/units/engine_avp2/memorywatch.cpp
 model_construct.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0x1d2d0	720	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
+model_construct.obj	?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z	0x38950	176	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_BuildAllNodeArray@@YAXPAUModel_t@@@Z	0x37480	144	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_BuildAnimNodeTable@@YAXPAUModelAnimNodeOwnerView@@PAUModelAnimNodeTableView@@@Z	0x37760	96	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_BuildFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView@@@Z	0x375c0	128	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp

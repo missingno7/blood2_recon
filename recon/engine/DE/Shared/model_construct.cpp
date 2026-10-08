@@ -373,17 +373,17 @@ struct ModelStringOwnerView {
 char *model_AddToStringList(Model *pModel, char *pString)
 {
     ModelStringOwnerView *pOwner = (ModelStringOwnerView *)pModel;
-    ModelStringNodeView *pCur = pOwner->ours_stringListd4;
-    unsigned long size;
+    ModelStringNodeView *pCur;
+    unsigned long size, nameLen;
     ModelStringNodeView *pNew;
 
-    while (pCur) {
+    for (pCur = pOwner->ours_stringListd4; pCur; pCur = pCur->ours_next) {
         if (strcmp(pCur->ours_string, pString) == 0)
             return pCur->ours_string;
-        pCur = pCur->ours_next;
     }
 
-    size = (unsigned long)strlen(pString) + sizeof(ModelStringNodeView);
+    nameLen = strlen(pString) + 1; // separate statement: native adds 1, then 7 (no constant folding)
+    size = sizeof(ModelStringNodeView) - 1 + nameLen;
     pNew = (ModelStringNodeView *)dalloc(size);
     pOwner->ours_allocation14 += size;
     pNew->ours_next = pOwner->ours_stringListd4;
