@@ -66,7 +66,7 @@ extern float ours_ParticleUMin, ours_ParticleVMin;
 extern float ours_ParticleUMax, ours_ParticleVMax;
 extern float ours_ParticleSceneRed, ours_ParticleSceneGreen, ours_ParticleSceneBlue;
 
-extern RTexture *d3d_BindWorldTexture(SharedTexture *, int);
+extern int d3d_BindWorldTexture(SharedTexture *, int);
 extern void d3d_DisableTexture();
 extern void d3d_SetupTransformation(DVector *, float *, DVector *, DMatrix *);
 // Native chunk arithmetic truncates division toward zero for negative counts; particle

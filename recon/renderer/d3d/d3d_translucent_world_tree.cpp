@@ -109,13 +109,14 @@ extern int g_nClipTests;                   // B2.1 0x100529f8
 extern int g_nLightTests;                  // B2.1 0x100529fc
 extern int g_CV_FixTJunc;                  // B2.1 0x10052c58
 extern int g_NormalTextureStage;           // B2.1 0x1005307c
+extern RTexture *g_pBoundTextures[2];
 extern int g_CV_FogEnable;
 extern uint8 g_LightScaleMaps[3][256];      // B2.1 0x10052cf0
 extern uint8 g_FrameByte_52a14;            // B2.1 0x10052a14
 extern ViewParams g_ViewParams;            // transform context
 extern TLVertex *g_pClipVerts;             // B2.1 0x10052558
 extern LPDIRECT3DDEVICE3 g_pD3DDevice;
-extern RTexture *d3d_BindWorldTexture(SharedTexture *, int);
+extern int d3d_BindWorldTexture(SharedTexture *, int);
 extern void d3d_DisableTexture();
 extern void r_ReallyDrawFlatPoly(WorldPoly *);
 extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
@@ -227,14 +228,14 @@ void ours_DrawTranslucentWorldModelTree(Node *pNode)
                     ProjectVertexToScreen(&pVertices[i],&g_ViewParams);
 
                 WorldModelSurfaceView *pSurface=pPoly->m_pSurface;
-                RTexture *pTexture=0;
+                int textureBound=0;
                 if(!pSurface->m_pTexture)
                     d3d_DisableTexture();
                 else
                 {
-                    pTexture=d3d_BindWorldTexture(pSurface->m_pTexture,
+                    textureBound=d3d_BindWorldTexture(pSurface->m_pTexture,
                         g_NormalTextureStage);
-                    if(!pTexture)
+                    if(!textureBound)
                     {
                         r_ReallyDrawFlatPoly(pPoly);
                         goto next_node;
@@ -244,8 +245,9 @@ void ours_DrawTranslucentWorldModelTree(Node *pNode)
                 for(i=0;i<nVertices;++i)
                 {
 #ifdef D3D_SDK242
-                    if(pTexture)
+                    if(textureBound)
                     {
+                        RTexture *pTexture=g_pBoundTextures[g_NormalTextureStage];
                         pVertices[i].tu*=pTexture->m_UScale;
                         pVertices[i].tv*=pTexture->m_VScale;
                     }

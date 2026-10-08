@@ -1,0 +1,505 @@
+{
+ "baseline_commit": "9f00603ea29c1fb3c5cb53d21de1715995e4114b",
+ "accepted_strict_baseline": "recon/experiments/renderer_source6/baseline_d3d.tsv",
+ "accepted_strict_rows": 192,
+ "baseline_snapshot_matches_git_HEAD_records": true,
+ "current_worktree_manifest": "recon/renderer/manifest.json",
+ "current_manifest_sha256": "045fc9f2ec3b5c1321da061b97f26bb7b7d556f8a58c86aa774b4473f632819b",
+ "current_manifest_translation_units": 86,
+ "unpublished_source_candidate_extents": [],
+ "read_only_binary": "D:/Prog/blood2_recon/assets/b2.1/d3d.ren",
+ "catalog_rows": 502,
+ "catalog_bytes": 69894,
+ "disjoint_categories_bytes": {
+  "decoded_multibyte_nop": 965,
+  "accepted_strict_overlap": 2610,
+  "canonical_source_body": 28456,
+  "blocked_private_wrapper": 19,
+  "third_party_or_library": 35967,
+  "unresolved_runtime_helper": 631,
+  "crt_runtime_by_callgraph_or_behavior": 1246
+ },
+ "former_unassigned_23_attribution": {
+  "crt_runtime_bytes": 18,
+  "third_party_continuation_bytes": 5,
+  "unassigned_remaining_bytes": 0,
+  "supported_first_party_renderer_bytes": 0,
+  "conservative_owner_ambiguity_bytes": 15
+ },
+ "short_unknown_before_strict_overlap_bytes": 2238,
+ "short_unknown_after_strict_overlap_by_category": {
+  "decoded_multibyte_nop": 941,
+  "accepted_strict_overlap": 1217,
+  "canonical_source_body": 32,
+  "unresolved_runtime_helper": 33,
+  "crt_runtime_by_callgraph_or_behavior": 15
+ },
+ "tail_engine_unknown_rows": [
+  {
+   "rva": "0x41c20",
+   "size": 14,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "CRT atoi-style wrapper forwarding to _atol at 0x41b80: direct target 0x41b80 has library_symbol _atol; sole direct caller 0x16010"
+   ],
+   "bytes": "8b44240450e856ffffff83c404c3",
+   "decode_complete": true,
+   "calls_into": [
+    {
+     "caller": "0x16010",
+     "site": "0x16060",
+     "kind": "call"
+    }
+   ],
+   "calls_from": [
+    {
+     "site": "0x41c25",
+     "kind": "call",
+     "target": "0x41b80"
+    }
+   ],
+   "import_calls_from": []
+  },
+  {
+   "rva": "0x423a0",
+   "size": 821,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "probable second CRT memmove implementation: optimized forward/backward overlap-safe copy; direct callers 0x42f60 and 0x47070 are CRT library bodies; distinct from named _memmove at 0x41510"
+   ],
+   "bytes": "558bec57568b750c8b4d108b7d088bc18bd103c63bfe76083bf80f8278010000f7c7030000007514c1e90283e20383f9087229f3a5ff2495e82404108bc7ba0300000083e904720c83e00303c8ff248500240410ff248df824041090ff248d7c24041090102404103c2404106024041023d18a0688078a46018847018a4602c1e90288470283c60383c70383f90872ccf3a5ff2495e82404102e8bc023d18a0688078a4601c1e90288470183c60283c70283f90872a6f3a5ff2495e82404109023d18a06880746c1e9024783f908728cf3a5ff2495e82404102e8bc0df240410cc240410c4240410bc240410b4240410ac240410a42404109c2404108b448ee489448fe48b448ee889448fe88b448eec89448fec8b448ef089448ff08b448ef489448ff48b448ef889448ff88b448efc89448ffc8d048d0000000003f003f8ff2495e82404108bc0f8240410002504100c250410202504108b45085e5fc9c3908a0688078b45085e5fc9c3908a0688078a46018847018b45085e5fc9c32e8bc08a0688078a46018847018a46028847028b45085e5fc9c3908d7431fc8d7c39fcf7c7030000007524c1e90283e20383f908720dfdf3a5fcff2495802604108bc0f7d9ff248d302604102e8bc08bc7ba0300000083f904720c83e0032bc8ff248588250410ff248d802604109098250410b8250410e02504108a460323d18847034ec1e9024f83f90872b6fdf3a5fcff2495802604102e8bc08a460323d18847038a4602c1e90288470283ee0283ef0283f908728cfdf3a5fcff249580260410908a460323d18847038a46028847028a4601c1e90288470183ee0383ef0383f9080f825afffffffdf3a5fcff2495802604102e8bc0342604103c260410442604104c260410542604105c26041064260410772604108b448e1c89448f1c8b448e1889448f188b448e1489448f148b448e1089448f108b448e0c89448f0c8b448e0889448f088b448e0489448f048d048d0000000003f003f8ff2495802604108bc09026041098260410a8260410bc2604108b45085e5fc9c3908a46038847038b45085e5fc9c32e8bc08a46038847038a46028847028b45085e5fc9c3908a46038847038a46028847028a46018847018b45085e5fc9c3",
+   "decode_complete": true,
+   "calls_into": [
+    {
+     "caller": "0x42f60",
+     "site": "0x42f7e",
+     "kind": "call"
+    },
+    {
+     "caller": "0x47070",
+     "site": "0x471c6",
+     "kind": "call"
+    }
+   ],
+   "calls_from": [],
+   "import_calls_from": []
+  },
+  {
+   "rva": "0x431c0",
+   "size": 40,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "CRT file-lock helper: called by CRT __openfile/_flsall; delegates to __lock and EnterCriticalSection"
+   ],
+   "bytes": "558bec8b450883f8147d0e83c01c50e80cffffff83c4045dc38b450c83c02050ff1564b004105dc3",
+   "decode_complete": true,
+   "calls_into": [
+    {
+     "caller": "0x44b10",
+     "site": "0x44b46",
+     "kind": "call"
+    },
+    {
+     "caller": "0x44f40",
+     "site": "0x44f79",
+     "kind": "call"
+    }
+   ],
+   "calls_from": [
+    {
+     "site": "0x431cf",
+     "kind": "call",
+     "target": "0x430e0"
+    }
+   ],
+   "import_calls_from": [
+    {
+     "site": "0x431e0",
+     "kind": "call",
+     "target": "0x4b064",
+     "import": "KERNEL32.dll!EnterCriticalSection"
+    }
+   ]
+  },
+  {
+   "rva": "0x431f0",
+   "size": 54,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "CRT handle-lock helper: called by CRT __wfopen/_fwrite/_fclose; delegates to __unlock and lock table"
+   ],
+   "bytes": "558bec8b45083d58130510721d3db815051077162d58130510c1f80583c01c50e84bffffff83c4045dc383c02050ff1568b004105dc3",
+   "decode_complete": true,
+   "calls_into": [
+    {
+     "caller": "0x42010",
+     "site": "0x4203a",
+     "kind": "call"
+    },
+    {
+     "caller": "0x42070",
+     "site": "0x4209a",
+     "kind": "call"
+    },
+    {
+     "caller": "0x42200",
+     "site": "0x42230",
+     "kind": "call"
+    }
+   ],
+   "calls_from": [
+    {
+     "site": "0x43210",
+     "kind": "call",
+     "target": "0x43160"
+    }
+   ],
+   "import_calls_from": [
+    {
+     "site": "0x4321e",
+     "kind": "call",
+     "target": "0x4b068",
+     "import": "KERNEL32.dll!LeaveCriticalSection"
+    }
+   ]
+  },
+  {
+   "rva": "0x43230",
+   "size": 40,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "CRT file-unlock helper: called by CRT __openfile/_flsall; delegates to __unlock and LeaveCriticalSection"
+   ],
+   "bytes": "558bec8b450883f8147d0e83c01c50e81cffffff83c4045dc38b450c83c02050ff1568b004105dc3",
+   "decode_complete": true,
+   "calls_into": [
+    {
+     "caller": "0x44b10",
+     "site": "0x44b5e",
+     "kind": "call"
+    },
+    {
+     "caller": "0x44f40",
+     "site": "0x44fce",
+     "kind": "call"
+    }
+   ],
+   "calls_from": [
+    {
+     "site": "0x4323f",
+     "kind": "call",
+     "target": "0x43160"
+    }
+   ],
+   "import_calls_from": [
+    {
+     "site": "0x43250",
+     "kind": "call",
+     "target": "0x4b068",
+     "import": "KERNEL32.dll!LeaveCriticalSection"
+    }
+   ]
+  },
+  {
+   "rva": "0x45260",
+   "size": 11,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "CRT __lock(13) wrapper: direct callers __onexit and _doexit; calls CRT __lock"
+   ],
+   "bytes": "6a0de879deffff83c404c3",
+   "decode_complete": true,
+   "calls_into": [
+    {
+     "caller": "0x422b0",
+     "site": "0x422b1",
+     "kind": "call"
+    },
+    {
+     "caller": "0x451a0",
+     "site": "0x451a3",
+     "kind": "call"
+    }
+   ],
+   "calls_from": [
+    {
+     "site": "0x45262",
+     "kind": "call",
+     "target": "0x430e0"
+    }
+   ],
+   "import_calls_from": []
+  },
+  {
+   "rva": "0x45270",
+   "size": 11,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "CRT __unlock(13) wrapper: direct callers __onexit and _doexit; calls CRT __unlock"
+   ],
+   "bytes": "6a0de8e9deffff83c404c3",
+   "decode_complete": true,
+   "calls_into": [
+    {
+     "caller": "0x422b0",
+     "site": "0x422fb",
+     "kind": "call"
+    },
+    {
+     "caller": "0x422b0",
+     "site": "0x42336",
+     "kind": "call"
+    },
+    {
+     "caller": "0x451a0",
+     "site": "0x45234",
+     "kind": "call"
+    }
+   ],
+   "calls_from": [
+    {
+     "site": "0x45272",
+     "kind": "call",
+     "target": "0x43160"
+    }
+   ],
+   "import_calls_from": []
+  },
+  {
+   "rva": "0x46320",
+   "size": 8,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "CRT DllMain success callback stub: mov eax,1; ret 12; sole caller is __DllMainCRTStartup@12 at 0x42800"
+   ],
+   "bytes": "b801000000c20c00",
+   "decode_complete": true,
+   "calls_into": [
+    {
+     "caller": "0x42800",
+     "site": "0x42861",
+     "kind": "call"
+    }
+   ],
+   "calls_from": [],
+   "import_calls_from": []
+  },
+  {
+   "rva": "0x46cd0",
+   "size": 24,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "CRT numeric conversion helper: called by __atoflt; forwards to CRT __ld12cvt at 0x46b00"
+   ],
+   "bytes": "8b4424088b4c240468281305105051e81cfeffff83c40cc3",
+   "decode_complete": true,
+   "calls_into": [
+    {
+     "caller": "0x46d10",
+     "site": "0x46d3c",
+     "kind": "call"
+    }
+   ],
+   "calls_from": [
+    {
+     "site": "0x46cdf",
+     "kind": "call",
+     "target": "0x46b00"
+    }
+   ],
+   "import_calls_from": []
+  },
+  {
+   "rva": "0x46cf0",
+   "size": 24,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "CRT numeric conversion helper: called by CRT __fptostr at 0x46d50; forwards to CRT __ld12cvt at 0x46b00"
+   ],
+   "bytes": "8b4424088b4c240468401305105051e8fcfdffff83c40cc3",
+   "decode_complete": true,
+   "calls_into": [
+    {
+     "caller": "0x46d50",
+     "site": "0x46d7c",
+     "kind": "call"
+    }
+   ],
+   "calls_from": [
+    {
+     "site": "0x46cff",
+     "kind": "call",
+     "target": "0x46b00"
+    }
+   ],
+   "import_calls_from": []
+  },
+  {
+   "rva": "0x46d50",
+   "size": 56,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "CRT floating-point string conversion helper: called by CRT __fassign; uses __strgtold12 and __ld12cvt"
+   ],
+   "bytes": "8b44240883ec0c8d4c24148d5424006a006a006a006a00505152e8212100008b44242c83c41c8d4c24005051e86fffffff83c40883c40cc3",
+   "decode_complete": true,
+   "calls_into": [
+    {
+     "caller": "0x42b20",
+     "site": "0x42b5c",
+     "kind": "call"
+    }
+   ],
+   "calls_from": [
+    {
+     "site": "0x46d6a",
+     "kind": "call",
+     "target": "0x48e90"
+    },
+    {
+     "site": "0x46d7c",
+     "kind": "call",
+     "target": "0x46cf0"
+    }
+   ],
+   "import_calls_from": []
+  },
+  {
+   "rva": "0x46f80",
+   "size": 11,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "CRT fatal-message wrapper: pushes mode 2 and calls CRT __amsg_exit at 0x428b0"
+   ],
+   "bytes": "6a02e829b9ffff83c404c3",
+   "decode_complete": true,
+   "calls_into": [],
+   "calls_from": [
+    {
+     "site": "0x46f82",
+     "kind": "call",
+     "target": "0x428b0"
+    }
+   ],
+   "import_calls_from": []
+  },
+  {
+   "rva": "0x47340",
+   "size": 114,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "CRT buffered file-write helper: sole caller CRT __flsbuf; calls CRT handle-lock, __write, __unlock_fhandle, errno and doserrno"
+   ],
+   "bytes": "a100670510568b742408573bf073478bc68bce83e01fc1f9058d14c08b048d00660510f644900401742c56e8e01900008b4c24188b54241483c404515256e83d00000083c40c8bf856e8321a000083c4048bc75f5ec3e8d5b5ffffc70009000000e8dab5ffffc700000000005f83c8ff5ec3",
+   "decode_complete": true,
+   "calls_into": [
+    {
+     "caller": "0x43af0",
+     "site": "0x43bc8",
+     "kind": "call"
+    }
+   ],
+   "calls_from": [
+    {
+     "site": "0x4736b",
+     "kind": "call",
+     "target": "0x48d50"
+    },
+    {
+     "site": "0x4737e",
+     "kind": "call",
+     "target": "0x473c0"
+    },
+    {
+     "site": "0x47389",
+     "kind": "call",
+     "target": "0x48dc0"
+    },
+    {
+     "site": "0x47396",
+     "kind": "call",
+     "target": "0x42970"
+    },
+    {
+     "site": "0x473a1",
+     "kind": "call",
+     "target": "0x42980"
+    }
+   ],
+   "import_calls_from": []
+  },
+  {
+   "rva": "0x485d0",
+   "size": 3,
+   "category": "crt_runtime_by_callgraph_or_behavior",
+   "categories": [
+    "crt_runtime_by_callgraph_or_behavior"
+   ],
+   "owners": [
+    "CRT locale false-return callback: two pointers in locale table at 0x51028/0x51034; neighboring pointers/strings include LC_* categories and locale helpers; SDK equivalent 0x3e290 is in the same kind of locale table."
+   ],
+   "bytes": "33c0c3",
+   "decode_complete": true,
+   "calls_into": [],
+   "calls_from": [],
+   "import_calls_from": []
+  },
+  {
+   "rva": "0x4aad0",
+   "size": 5,
+   "category": "third_party_or_library",
+   "categories": [
+    "third_party_or_library"
+   ],
+   "owners": [
+    "CRT byte-search routine shared epilogue"
+   ],
+   "bytes": "8d42ff5bc3",
+   "decode_complete": true,
+   "calls_into": [],
+   "calls_from": [],
+   "import_calls_from": []
+  }
+ ],
+ "tail_engine_unknown_rows_bytes": 1236,
+ "publication_update": "PolyGrid76 and format145 are now canonical, gated ordinary source; original class identity remains unknown. Baseline strict overlap is retained for disjoint comparison."
+}

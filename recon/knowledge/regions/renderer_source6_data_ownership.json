@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "renderer/source6_data_ownership",
+ "sources": [
+  "recon/renderer/d3d/d3d_renderer_tables.cpp",
+  "recon/renderer/common/world_visibility.cpp",
+  "recon/renderer/d3d/d3d_world_visibility_storage.cpp"
+ ],
+ "members": [],
+ "owner": "renderer-source",
+ "source_boundary_confidence": "Native table/link/initial-word identities and world queue lifetime; original source boundaries provisional",
+ "new_evidence": [
+  "recon/experiments/renderer_source6_evidence.md"
+ ],
+ "next_discriminator": "Tables/lifetime providers now canonical; ctor strict both/dtor strict SDK. Recover B2 destructor guard/Term context and measured storage aliases; CVar raw-bit views remain a port concern, not byte-placement guidance."
+}

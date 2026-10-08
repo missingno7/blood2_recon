@@ -76,15 +76,14 @@ void r_UpdatePanningSkyUV()
     }
 }
 
-RTexture *d3d_BindWorldTexture(SharedTexture *shared,int stage)
+int d3d_BindWorldTexture(SharedTexture *shared,int stage)
 {
-    if (!shared) return 0;
 #ifdef D3D_SDK242
     RTextureNode *node=shared->renderData;
     if (!node) node=d3d_LoadTexture(shared);
     if (!node) return 0;
     RTexture *tex=&node->tex;
-    if (g_pBoundTextures[stage]==tex) return tex;
+    if (g_pBoundTextures[stage]==tex) return 1;
     DLink *link=&node->link;
 #else
     RTexture *tex=shared->renderData;
@@ -94,7 +93,7 @@ RTexture *d3d_BindWorldTexture(SharedTexture *shared,int stage)
         tex=d3d_LoadTexture(shared,stage,head!=0);
         if (!tex) return 0;
         if (head) { tex->next=head->next; head->next=tex; }
-    } else if (g_pBoundTextures[stage]==tex) return tex;
+    } else if (g_pBoundTextures[stage]==tex) return 1;
     stage=tex->stage;
     DLink *link=&tex->link;
 #endif
@@ -116,7 +115,7 @@ RTexture *d3d_BindWorldTexture(SharedTexture *shared,int stage)
     g_TextureUVScale[stage][1]=tex->vScale;
 #endif
     ++g_nTextureChanges;
-    return tex;
+    return 1;
 }
 
 static int IsWorldTextureFullbrite(SharedTexture *shared)

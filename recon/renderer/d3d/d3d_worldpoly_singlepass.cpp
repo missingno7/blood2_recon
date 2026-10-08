@@ -78,7 +78,7 @@ extern void d3d_UpdateWorldLightmapUVs(
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
 extern int d3d_BindLightmap(LMPoly *);
-extern RTexture *d3d_BindWorldTexture(SharedTexture *, int);
+extern int d3d_BindWorldTexture(SharedTexture *, int);
 extern void r_QueueFlatPoly(WorldPoly *);
 
 // Typed prefix readers also compile with the SDK's pre-standard ICL 2.4.
@@ -327,7 +327,7 @@ int r_ReallyDrawSinglePassLMPoly(WorldPoly *pPoly)
     int clipped = 0;
     SPolyVertex *pSource = (SPolyVertex *)((uint8 *)pPoly + kPolyVertices);
     SharedTexture *pShared;
-    RTexture *pTexture;
+    int textureBound;
 
     if(!TransformAndProject(&pVertices, &nVertices, &pClipCursor,
                             clipMask, &clipped))
@@ -369,8 +369,8 @@ int r_ReallyDrawSinglePassLMPoly(WorldPoly *pPoly)
         const void *pSurface = ReadPointer(pPoly, kPolySurface);
         memcpy(&pShared, (const uint8 *)pSurface + 0x48, sizeof(pShared));
     }
-    pTexture = d3d_BindWorldTexture(pShared, g_NormalTextureStage);
-    if(!pTexture)
+    textureBound = d3d_BindWorldTexture(pShared, g_NormalTextureStage);
+    if(!textureBound)
     {
         r_QueueFlatPoly(pPoly);
         return 0;

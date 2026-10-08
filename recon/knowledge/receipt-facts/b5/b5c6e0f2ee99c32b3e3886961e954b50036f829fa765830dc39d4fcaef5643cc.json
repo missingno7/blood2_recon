@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"UNPROVEN","peer_gains":[],"peer_losses":["d3d_objectqueues.obj!?d3d_PolyGridPreFrame@@YAXXZ","d3d_objectqueues.obj!?d3d_ProcessPolyGrid@@YAXPAULTObject@@@Z"],"problems":[],"rva":null,"size":96,"status":"UNPROVEN","strict":false}}

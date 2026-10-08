@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":["d3d_model_frame_lighting.obj!re:^___sti__d3d_model_frame_lighting_cpp_.*$"],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":{"__warm_fact__":"ef788c8141e67961b4adaa937fd87f919973d8bf05e64c44cbc0c4ac68403820"},"unchanged_strict":[]}}

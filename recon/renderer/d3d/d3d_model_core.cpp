@@ -150,9 +150,7 @@ void *ours_ModelPoseCurrent;                        // B2 +0x52348
 uint32 ours_ModelBufferCapacityCC;                  // B2 +0x5234c
 uint32 ours_ModelBufferCapacity94B;                 // B2 +0x52370
 void *ours_ModelBuffer94B;                          // B2 +0x52374
-void *ours_ModelNormalVectors;                      // B2 +0x52378
-void *ours_ModelVectorScratchB;                     // B2 +0x5237c
-void *ours_ModelVectorScratchC;                     // B2 +0x52380
+void *ours_ModelNormalScratch[3];                   // B2 +0x52378, 3-slot pointer array
 void *ours_ModelPoseBufferA;                        // B2 +0x52384
 void *ours_ModelPoseBufferC;                        // B2 +0x52388
 uint8 ours_ModelAmbient[4];                         // B2 +0x5238c
@@ -318,14 +316,10 @@ static int ours_EnsureModelBuffers(OursModelData *model)
         }
         ours_ModelBufferCapacityCCPair = model->countCC;
         {
-            void **buffers[3];
             unsigned int i;
-            buffers[0] = &ours_ModelNormalVectors;
-            buffers[1] = &ours_ModelVectorScratchB;
-            buffers[2] = &ours_ModelVectorScratchC;
             for (i = 0; i < 3; ++i)
             {
-                if (!ours_ResizeModelBuffer(buffers[i], model->countCC * 12))
+                if (!ours_ResizeModelBuffer(&ours_ModelNormalScratch[i], model->countCC * 12))
                     return 0;
             }
         }
@@ -578,9 +572,9 @@ void ours_DrawModelBody(LTObject *object)
             y = 0.0f;
             z = 0.0f;
         }
-        ((int *)ours_ModelNormalVectors)[i * 3 + 0] = RoundFloatToInt(x * 1024.0f);
-        ((int *)ours_ModelNormalVectors)[i * 3 + 1] = RoundFloatToInt(y * 1024.0f);
-        ((int *)ours_ModelNormalVectors)[i * 3 + 2] = RoundFloatToInt(z * 1024.0f);
+        ((int *)ours_ModelNormalScratch[0])[i * 3 + 0] = RoundFloatToInt(x * 1024.0f);
+        ((int *)ours_ModelNormalScratch[0])[i * 3 + 1] = RoundFloatToInt(y * 1024.0f);
+        ((int *)ours_ModelNormalScratch[0])[i * 3 + 2] = RoundFloatToInt(z * 1024.0f);
     }
     }
 

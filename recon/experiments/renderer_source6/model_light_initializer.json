@@ -1,0 +1,335 @@
+[
+ {
+  "oracle": "D:\\Prog\\blood2_recon\\assets\\b2.1\\d3d.ren",
+  "hook_color_rva": "0x52360",
+  "refs": [
+   [
+    "0x10877",
+    "fstp",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x108b3",
+    "mov",
+    "dword ptr [0x10052360], ebx"
+   ],
+   [
+    "0x108c6",
+    "fadd",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x108d4",
+    "fstp",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x10910",
+    "fld",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x1093a",
+    "fstp",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x10964",
+    "mov",
+    "eax, dword ptr [0x10052360]"
+   ],
+   [
+    "0x10970",
+    "mov",
+    "dword ptr [0x10052360], eax"
+   ],
+   [
+    "0x10977",
+    "mov",
+    "dword ptr [0x10052360], ecx"
+   ],
+   [
+    "0x1097f",
+    "mov",
+    "dword ptr [0x10052360], ebx"
+   ],
+   [
+    "0x109ea",
+    "fsub",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x10b3c",
+    "fld",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x10b5e",
+    "fstp",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x10b7f",
+    "mov",
+    "eax, dword ptr [0x10052360]"
+   ],
+   [
+    "0x10b8b",
+    "mov",
+    "dword ptr [0x10052360], eax"
+   ],
+   [
+    "0x10b92",
+    "mov",
+    "dword ptr [0x10052360], ecx"
+   ],
+   [
+    "0x10b9a",
+    "mov",
+    "dword ptr [0x10052360], ebx"
+   ],
+   [
+    "0x10c05",
+    "fsub",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x10f23",
+    "mov",
+    "edx, dword ptr [0x10052360]"
+   ],
+   [
+    "0x12bf2",
+    "mov",
+    "dword ptr [0x10052360], eax"
+   ]
+  ]
+ },
+ {
+  "oracle": "D:\\Prog\\blood2_recon\\assets\\b2.0\\d3d.ren",
+  "hook_color_rva": "0x52360",
+  "refs": [
+   [
+    "0x10877",
+    "fstp",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x108b3",
+    "mov",
+    "dword ptr [0x10052360], ebx"
+   ],
+   [
+    "0x108c6",
+    "fadd",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x108d4",
+    "fstp",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x10910",
+    "fld",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x1093a",
+    "fstp",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x10964",
+    "mov",
+    "eax, dword ptr [0x10052360]"
+   ],
+   [
+    "0x10970",
+    "mov",
+    "dword ptr [0x10052360], eax"
+   ],
+   [
+    "0x10977",
+    "mov",
+    "dword ptr [0x10052360], ecx"
+   ],
+   [
+    "0x1097f",
+    "mov",
+    "dword ptr [0x10052360], ebx"
+   ],
+   [
+    "0x109ea",
+    "fsub",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x10b3c",
+    "fld",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x10b5e",
+    "fstp",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x10b7f",
+    "mov",
+    "eax, dword ptr [0x10052360]"
+   ],
+   [
+    "0x10b8b",
+    "mov",
+    "dword ptr [0x10052360], eax"
+   ],
+   [
+    "0x10b92",
+    "mov",
+    "dword ptr [0x10052360], ecx"
+   ],
+   [
+    "0x10b9a",
+    "mov",
+    "dword ptr [0x10052360], ebx"
+   ],
+   [
+    "0x10c05",
+    "fsub",
+    "dword ptr [0x10052360]"
+   ],
+   [
+    "0x10f23",
+    "mov",
+    "edx, dword ptr [0x10052360]"
+   ],
+   [
+    "0x12bf2",
+    "mov",
+    "dword ptr [0x10052360], eax"
+   ]
+  ]
+ },
+ {
+  "oracle": "D:\\Prog\\blood2_recon\\build\\engine_evidence\\ltsdk242\\data\\core\\d3d.ren",
+  "hook_color_rva": "0x48354",
+  "refs": [
+   [
+    "0x1092d",
+    "fstp",
+    "dword ptr [0x10048354]"
+   ],
+   [
+    "0x10969",
+    "mov",
+    "dword ptr [0x10048354], ebx"
+   ],
+   [
+    "0x10979",
+    "fld",
+    "dword ptr [0x10048354]"
+   ],
+   [
+    "0x10990",
+    "fstp",
+    "dword ptr [0x10048354]"
+   ],
+   [
+    "0x109c4",
+    "fld",
+    "dword ptr [0x10048354]"
+   ],
+   [
+    "0x109f4",
+    "fstp",
+    "dword ptr [0x10048354]"
+   ],
+   [
+    "0x10a22",
+    "mov",
+    "eax, dword ptr [0x10048354]"
+   ],
+   [
+    "0x10a2e",
+    "mov",
+    "dword ptr [0x10048354], eax"
+   ],
+   [
+    "0x10a35",
+    "mov",
+    "dword ptr [0x10048354], ecx"
+   ],
+   [
+    "0x10a3d",
+    "mov",
+    "dword ptr [0x10048354], ebx"
+   ],
+   [
+    "0x10aa8",
+    "fsub",
+    "dword ptr [0x10048354]"
+   ],
+   [
+    "0x10c11",
+    "fld",
+    "dword ptr [0x10048354]"
+   ],
+   [
+    "0x10c33",
+    "fstp",
+    "dword ptr [0x10048354]"
+   ],
+   [
+    "0x10c58",
+    "mov",
+    "eax, dword ptr [0x10048354]"
+   ],
+   [
+    "0x10c64",
+    "mov",
+    "dword ptr [0x10048354], eax"
+   ],
+   [
+    "0x10c6b",
+    "mov",
+    "dword ptr [0x10048354], ecx"
+   ],
+   [
+    "0x10c73",
+    "mov",
+    "dword ptr [0x10048354], ebx"
+   ],
+   [
+    "0x10cde",
+    "fsub",
+    "dword ptr [0x10048354]"
+   ],
+   [
+    "0x10dfb",
+    "mov",
+    "edx, dword ptr [0x10048354]"
+   ],
+   [
+    "0x127f2",
+    "mov",
+    "eax, dword ptr [0x10048354]"
+   ],
+   [
+    "0x12e9f",
+    "mov",
+    "ecx, dword ptr [0x10048354]"
+   ],
+   [
+    "0x134da",
+    "mov",
+    "edx, dword ptr [0x10048354]"
+   ],
+   [
+    "0x140b2",
+    "mov",
+    "dword ptr [0x10048354], eax"
+   ]
+  ]
+ }
+]

@@ -1,0 +1,11 @@
+row	init_symbol	B2_init_rva	B2_init_bytes	SDK_init_rva	SDK_init_bytes	B2_init_status	term_symbol	B2_term_rva	B2_term_bytes	SDK_term_rva	SDK_term_bytes	B2_term_status	preframe_symbol	B2_preframe_rva	B2_preframe_bytes	SDK_preframe_rva	SDK_preframe_bytes	B2_preframe_status	process_symbol	B2_process_rva	B2_process_bytes	SDK_process_rva	SDK_process_bytes	B2_process_status	initial_initted_B2	initial_initted_SDK
+0			0		0				0		0				0		0				0		0		0	0
+1	d3d_ModelInit	0x12c10	290	0x140d0	292	NOT_RECONSTRUCTED	d3d_ModelTerm	0x12b10	214	0x13fd0	214	NOT_RECONSTRUCTED	d3d_ModelPreFrame	0x12840	540	0x13d00	542	NOT_RECONSTRUCTED	d3d_ProcessModel	0x29b80	141	0x27b60	149	EXACT_MATCH	0	0
+2			0		0				0		0		d3d_WorldModelPreFrame	0x32c60	33	0x2dad0	33	EXACT_MATCH	d3d_ProcessWorldModel	0x32c90	163	0x2db00	163	EXACT_MATCH	0	0
+3			0		0				0		0		d3d_SpritePreFrame	0x30580	33	0x2c360	33	EXACT_MATCH	d3d_ProcessSprite	0x305b0	126	0x2c390	130	EXACT_MATCH	0	0
+4			0		0				0		0				0		0		ours_AddDynamicLightToWorldBsp	0x241d0	1218	0x21f90	1202	NOT_RECONSTRUCTED	0	0
+5			0		0				0		0				0		0				0		0		0	0
+6			0		0				0		0		d3d_ParticleSystemPreFrame	0x29e70	241	0x27e70	124	EXACT_MATCH	d3d_ProcessParticleSystem	0x29f70	307	0x27ef0	331	NOT_RECONSTRUCTED	0	0
+7	d3d_PolyGridInit	0x2cd40	23	0x2a190	23	NOT_RECONSTRUCTED	d3d_PolyGridTerm	0x2cd00	53	0x2a150	53	NOT_RECONSTRUCTED	d3d_PolyGridPreFrame	0x2a240	33	0x28210	33	EXACT_MATCH	d3d_ProcessPolyGrid	0x2a270	127	0x28240	135	EXACT_MATCH	0	0
+8			0		0				0		0		d3d_LineSystemPreFrame	0x247b0	16	0x225e0	16	EXACT_MATCH	d3d_ProcessLineSystem	0x247c0	109	0x225f0	109	EXACT_MATCH	0	0
+9			0		0				0		0				0		0		d3d_ProcessWorldModel	0x32c90	163	0x2db00	163	EXACT_MATCH	0	0

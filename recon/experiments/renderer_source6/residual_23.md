@@ -1,0 +1,20 @@
+# Former 23-byte unassigned residual
+
+Read-only B2.1 disassembly and call/data-reference audit. Native sources are read-only; no oracle executable was run.
+
+The prior 23-byte `unassigned_native_bytes` bucket is now fully attributed by context: 18 bytes are runtime-scoped wrappers/callbacks and 5 bytes are an out-of-line epilogue inside a third-party byte-search routine. The audit supports **0 bytes as first-party renderer implementation**. A conservative ownership caveat remains for 15 bytes (`0x41490/14` and `0x414c0/1`): their exact runtime symbols/contracts are not proved, so they could only be called first-party if the catalog's RUNTIME scope were wrong. There is no positive evidence for that.
+
+| RVA / bytes | Native context | Classification |
+|---|---|---|
+| `0x41490/14` `8b44240450e87606000083c404c3` | `mov eax,[esp+4]; push eax; call 0x41b10; add esp,4; ret`. `0x41b10` is the library-labeled `_free`. Five direct renderer cleanup callers are `0x29e70`, `0x2a150`, `0x3f490`, `0x3f824`, and `0x407b0`; callsites are `0x29e9b`, `0x2a15d`, `0x3f76c`, `0x3fc48`, `0x407bd`. B2.0 body and caller edges match exactly. SDK has wrapper candidates at `0x378c0` and `0x37f50`, so ancestry identity remains ambiguous. | Runtime heap-release wrapper, probably operator-delete-like. Don't invent an exact symbol or source. |
+| `0x414c0/1` `c3` | No direct callers or branches. Two data slots at `0x4eb6c` and `0x4eb70` hold its address. The adjacent runtime table has an init callback at `0x4eb68`, an error-dispatch callback at `0x4eb80`, and an errno mapping table from `0x4eb88`; code at `0x45140` invokes the init slot. The two `0x414c0` slots have no direct code references, so their contract is not known. | Runtime no-op callback slot, exact consumer unresolved. It is not padding. |
+| `0x485d0/3` `33c0c3` | No direct callers. Table pointers at `0x51028` and `0x51034` refer to it. Neighboring data contains `LC_COLLATE`, `LC_ALL`, `LC_CTYPE`, `LC_MONETARY`, `LC_NUMERIC`, and `LC_TIME`, plus locale helper pointers. B2.0 has the same locale-table refs. SDK's equivalent `0x3e290` is referenced at `0x47018` and `0x47024` in its corresponding locale table. Automatic cross-version matching is ambiguous because other false-return stubs exist. | CRT locale false-return callback; strong runtime attribution from table context. |
+| `0x4aad0/5` `8d42ff5bc3` | Not a standalone thunk. The branch at `0x4aafd` (`je 0x4aad0`) reaches this `lea eax,[edx-1]; pop ebx; ret` block from the byte/word search routine starting at `0x4aae0`, whose other return paths are at `0x4ab52..0x4ab9b`. Its `0x4aad5/199` neighbor is cataloged `THIRD_PARTY_EXTERNAL` (94% library-object coverage). The routine scans for a byte and has `strchr`-like behavior. B2.0 is raw-identical at `0x4aad0`; SDK is raw-identical at `0x40790`. | Out-of-line return block in a third-party CRT search routine, not an uncalled function. |
+
+## Coverage accounting check
+
+The current manifest contains the PolyGrid registration rows and the format-initializer registration stub. This audit deliberately excludes `0x2cd00/53`, `0x2cd40/23`, and `0x22980/145` from canonical-source bytes until their parent-owned publication gates complete. They are grouped as 221 source candidates. The current canonical-source bucket is 28,235 B, accepted strict overlap remains 2,610 B, and source candidates are 221 B. Thus canonical source plus baseline strict is 30,845 B; adding candidates gives 31,066 B without asserting proof.
+
+The generator `full_rows.py` now records the 23 bytes in runtime/library categories rather than `unassigned_native_bytes`: 1,246 B CRT/runtime (including 18 of these bytes), 35,967 B third-party/runtime/imports (including the 5-byte shared epilogue), and zero unassigned bytes. This changes attribution only; it does not add a strict claim or source body.
+
+Final publication update: PolyGrid76 and format145 are now gated WUP; the pending-candidate paragraph above is the audit-time snapshot. See inventory_reconciliation.json for final categories.

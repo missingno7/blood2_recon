@@ -1803,7 +1803,8 @@
      "r_QueueLMSinglePass": "0x3dfe0",
      "d3d_SetLightmapStageStates": "0x3e0a0",
      "r_UnsetSinglePassLMStates": "0x3e190",
-     "r_UpdatePanningSkyUV": "0xabc0"
+     "r_UpdatePanningSkyUV": "0xabc0",
+     "?d3d_BindWorldTexture@@YAHPAUSharedTexture@@H@Z": "0xae40"
     },
     "d3d.ren@sdk24.2a": {
      "r_QueueLMSinglePass": "0x33aa0",
@@ -1972,11 +1973,13 @@
     "d3d.ren": {
      "r_DrawTexturedGouraudWorldPoly": "0x22ae4",
      "d3d_ApplyGouraudPolyLights": "0x9000",
-     "r_DrawGouraudPolies": "0x24160"
+     "r_DrawGouraudPolies": "0x24160",
+     "r_QueueGouraudPoly": "0x22a20"
     },
     "d3d.ren@sdk24.2a": {
      "r_DrawTexturedGouraudWorldPoly": "0x21474",
-     "r_DrawGouraudPolies": "0x21f20"
+     "r_DrawGouraudPolies": "0x21f20",
+     "r_QueueGouraudPoly": "0x213b0"
     }
    },
    "include_dirs": [
@@ -2107,12 +2110,16 @@
     "d3d.ren": {
      "d3d_DrawSolidPolyGrids": "0x2a2f0",
      "d3d_DrawTranslucentPolyGrids": "0x2cc90",
-     "r_DrawPolyGrid": "0x2a360"
+     "r_DrawPolyGrid": "0x2a360",
+     "d3d_PolyGridInit": "0x2cd40",
+     "d3d_PolyGridTerm": "0x2cd00"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_DrawSolidPolyGrids": "0x282d0",
      "d3d_DrawTranslucentPolyGrids": "0x2a0f0",
-     "r_DrawPolyGrid": "0x28330"
+     "r_DrawPolyGrid": "0x28330",
+     "d3d_PolyGridInit": "0x2a190",
+     "d3d_PolyGridTerm": "0x2a150"
     }
    },
    "include_dirs": [
@@ -2668,12 +2675,14 @@
     "d3d.ren": {
      "ours_SetupModelFrameState": "0x10840",
      "ours_InvokeModelHook_010630": "0x10630",
-     "ours_ModulateModelLightFromCloud_010680": "0x10680"
+     "ours_ModulateModelLightFromCloud_010680": "0x10680",
+     "re:^___sti__d3d_model_frame_lighting_cpp_.*$": "0x12bf0"
     },
     "d3d.ren@sdk24.2a": {
      "ours_SetupModelFrameState": "0x108f0",
      "ours_InvokeModelHook_010630": "0x106e0",
-     "ours_ModulateModelLightFromCloud_010680": "0x10730"
+     "ours_ModulateModelLightFromCloud_010680": "0x10730",
+     "re:^___sti__d3d_model_frame_lighting_cpp_.*$": "0x140b0"
     }
    },
    "include_dirs": [
@@ -2954,6 +2963,106 @@
     "recon/renderer/include",
     "recon/libs/appheaders",
     "recon/libs/misc/common"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_list_device_caps.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_ListDeviceCaps": "0x1c2d0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "d3d_ListDeviceCaps": "0x1adf0"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_renderer_tables.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {},
+    "d3d.ren@sdk24.2a": {}
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common",
+    "recon/engine/DE/win"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_world_visibility_storage.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "re:^__[0-9a-f]+$": "0x407b0",
+     "re:^___sti__d3d_world_visibility_storage_cpp_.*$": "0x40760"
+    },
+    "d3d.ren@sdk24.2a": {
+     "re:^__[0-9a-f]+$": "0x36430",
+     "re:^___sti__d3d_world_visibility_storage_cpp_.*$": "0x363e0"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common",
+    "recon/engine/DE/win"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_texture_format_storage.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "re:^___sti__d3d_texture_format_storage_cpp_.*$": "0x22980"
+    },
+    "d3d.ren@sdk24.2a": {
+     "re:^___sti__d3d_texture_format_storage_cpp_.*$": "0x21310"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
    ],
    "defines": {
     "d3d.ren@sdk24.2a": [

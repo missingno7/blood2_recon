@@ -43,7 +43,7 @@ int g_CV_CloudMapLight = 1;                          // B2 +0x4e10c, CloudMapLig
 
 // Ordinary global views of three independently measured output locations.
 DVector ours_ModelInverseLightColor;             // B2 +0x52354; byte-grid/cloud contribution.
-DVector ours_ModelFrameLightColor;               // B2 +0x52360; model RGB in 0..255 units.
+DVector ours_ModelFrameLightColor(0.0f, 0.0f, 0.0f);               // B2 +0x52360; model RGB in 0..255 units.
 uint8 ours_ModelFrameAlpha;                      // B2 +0x5236c; byte store only.
 
 // B2 +0x4e0c0 is the released ModelHookData record. Its last field is already

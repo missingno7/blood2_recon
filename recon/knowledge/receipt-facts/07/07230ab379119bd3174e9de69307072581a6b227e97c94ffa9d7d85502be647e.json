@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"SDK loops both mask increment to0xffff and compare promoted counter signed, B2 loops use32bits. NativeSDK saturation fildqword preservesuint32floatconversion."}

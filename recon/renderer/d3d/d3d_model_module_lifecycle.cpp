@@ -13,9 +13,7 @@
 // These storage providers already belong to the model, model-mesh, drawmodel,
 // and object-queue units. This callback resets/frees their measured fields; it
 // does not define duplicate storage for any of them.
-extern void *ours_ModelNormalVectors;       // B2 +0x52378
-extern void *ours_ModelVectorScratchB;      // B2 +0x5237c
-extern void *ours_ModelVectorScratchC;      // B2 +0x52380
+extern void *ours_ModelNormalScratch[3];    // B2 +0x52378, 3-slot pointer array
 extern void *ours_ModelPoseBufferB;          // B2 +0x52344
 extern uint32 ours_ModelBufferCapacityCC;   // B2 +0x5234c
 extern uint32 ours_ModelBufferCapacity94B;  // B2 +0x52370
@@ -48,24 +46,23 @@ extern DLink g_TranslucentModelList;         // B2 +0x523e4
 extern IUnknown *ours_ModelReleaseObject_522d4;
 extern uint32 ours_ModelTermState_522d0;
 
-static void ours_BuildModelWarbleTables()
+// The native frame-rebuild and module-init functions each contain their own
+// table-building loop. Keep these bodies duplicated: the native init does not
+// call this function or the frame-rebuild entry.
+void r_SetupWarbleTable()
 {
     uint32 scaleBits;
     float scale = g_CV_WarbleScale;
     double amplitude;
     int i;
 
-    // Native compares the raw DWORD first: negative nonzero and negative NaN
-    // become zero, while positive values above 1 (including positive NaN)
-    // become one. Preserve the negative-zero case.
     memcpy(&scaleBits, &scale, sizeof(scaleBits));
     if (scaleBits > 0x80000000UL)
         scale = 0.0f;
-    else if ((long)scaleBits > 0x3f800000L)
+    else if ((long)scaleBits > 0x3f800000)
         scale = 1.0f;
 
-    amplitude = 1.0 - (double)scale;
-    amplitude *= 0.5;
+    amplitude = (1.0 - (double)scale) * 0.5;
     for (i = 0; i < 32; ++i)
     {
         double angle = (double)i * 0.03125f;
@@ -77,7 +74,6 @@ static void ours_BuildModelWarbleTables()
         value += sine * amplitude;
         g_WarbleTable2[i] = (float)value;
     }
-
     for (i = 0; i < 32; ++i)
     {
         int next = (i + 1) & 31;
@@ -85,20 +81,45 @@ static void ours_BuildModelWarbleTables()
     }
 }
 
-// The existing d3d_draw.cpp declaration calls this on a warble-scale change;
-// the B2.1 body at 0x12a60 repeats the measured table algorithm from init.
-void r_SetupWarbleTable()
-{
-    ours_BuildModelWarbleTables();
-}
-
 // OURS name from the verified module-init slot at g_ObjectHandlers[1].
 void d3d_ModelInit()
 {
-    ours_ModelNormalVectors = 0;
-    ours_ModelVectorScratchB = 0;
-    ours_ModelVectorScratchC = 0;
-    ours_BuildModelWarbleTables();
+    ours_ModelNormalScratch[0] = 0;
+    ours_ModelNormalScratch[1] = 0;
+    ours_ModelNormalScratch[2] = 0;
+
+    // The init callback independently duplicates the warble table generation.
+    // These raw-bit clamps and double intermediates were observed in its body.
+    {
+        uint32 scaleBits;
+        float scale = g_CV_WarbleScale;
+        double amplitude;
+        int i;
+
+        memcpy(&scaleBits, &scale, sizeof(scaleBits));
+        if (scaleBits > 0x80000000UL)
+            scale = 0.0f;
+        else if ((long)scaleBits > 0x3f800000)
+            scale = 1.0f;
+
+        amplitude = (1.0 - (double)scale) * 0.5;
+        for (i = 0; i < 32; ++i)
+        {
+            double angle = (double)i * 0.03125f;
+            double sine;
+            double value;
+            angle *= 6.2831855f;
+            sine = sin(angle);
+            value = (double)scale + amplitude;
+            value += sine * amplitude;
+            g_WarbleTable2[i] = (float)value;
+        }
+        for (i = 0; i < 32; ++i)
+        {
+            int next = (i + 1) & 31;
+            g_WarbleTable1[i] = g_WarbleTable2[next] - g_WarbleTable2[i];
+        }
+    }
     ours_ModelPoseBufferB = 0;
     ours_ModelPoseBufferC = 0;
     ours_ModelBufferCapacityCC = 0;
@@ -137,18 +158,15 @@ void ours_ReleaseModelModuleInterface()
 // the native order; dfree itself owns null handling.
 void d3d_ModelTerm()
 {
-    void **scratch[3];
+    // B2 uses a pointer loop over the three-slot model-normal scratch array.
     int i;
 
-    scratch[0] = &ours_ModelNormalVectors;
-    scratch[1] = &ours_ModelVectorScratchB;
-    scratch[2] = &ours_ModelVectorScratchC;
     for (i = 0; i < 3; ++i)
     {
-        if (*scratch[i])
+        if (ours_ModelNormalScratch[i])
         {
-            dfree(*scratch[i]);
-            *scratch[i] = 0;
+            dfree(ours_ModelNormalScratch[i]);
+            ours_ModelNormalScratch[i] = 0;
         }
     }
 

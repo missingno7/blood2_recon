@@ -1,0 +1,97 @@
+{
+  "basis": {
+    "module": "B2.1 d3d.ren",
+    "binary": "D:/Prog/blood2_recon/assets/b2.1/d3d.ren",
+    "method": "read-only native disassembly, direct call/branch scan, absolute data-pointer scan, B2.0 and SDK comparison",
+    "prior_unassigned_bytes": 23,
+    "supported_first_party_renderer_bytes": 0,
+    "conservative_owner_ambiguity_bytes": 15,
+    "note": "The 15 bytes are runtime-scoped and have no positive first-party source evidence; they remain first-party-possible only if the catalog's RUNTIME scope is wrong."
+  },
+  "fragments": [
+    {
+      "rva": "0x41490",
+      "size": 14,
+      "bytes": "8b44240450e87606000083c404c3",
+      "classification": "crt_runtime_by_callgraph_or_behavior",
+      "confidence": "strong runtime behavior; exact operator symbol unresolved",
+      "disassembly": "mov eax,[esp+4]; push eax; call 0x41b10; add esp,4; ret",
+      "callee": {"rva": "0x41b10", "label": "_free", "label_source": "native library symbol inventory"},
+      "direct_callers": [
+        {"function": "0x29e70", "site": "0x29e9b"},
+        {"function": "0x2a150", "site": "0x2a15d"},
+        {"function": "0x3f490", "site": "0x3f76c"},
+        {"function": "0x3f824", "site": "0x3fc48"},
+        {"function": "0x407b0", "site": "0x407bd"}
+      ],
+      "version_evidence": {
+        "b2_0": "same RVA/body and same five direct caller edges",
+        "sdk_24_2a": "ambiguous candidates 0x378c0 and 0x37f50; 0x378c0 is an identical free-wrapper-shaped body with one direct cleanup caller at 0x175b5"
+      },
+      "diagnosis": "CRT heap-release wrapper, probably operator-delete-like; no exact symbol or source attribution claimed."
+    },
+    {
+      "rva": "0x414c0",
+      "size": 1,
+      "bytes": "c3",
+      "classification": "crt_runtime_by_callgraph_or_behavior",
+      "confidence": "runtime table context; indirect contract unresolved",
+      "direct_callers": [],
+      "direct_branches": [],
+      "data_pointer_references": ["0x4eb6c", "0x4eb70"],
+      "nearby_runtime_data": {
+        "init_callback_slot": "0x4eb68 (read and invoked by 0x45140)",
+        "error_dispatch_slot": "0x4eb80 (function 0x45170)",
+        "errno_mapping_table_start": "0x4eb88"
+      },
+      "version_evidence": {"b2_0": "same RVA and data table", "other_images": "byte-identical RET candidates exist; cross-version matching is ambiguous"},
+      "diagnosis": "Runtime no-op callback slot, exact consumer and ownership unresolved."
+    },
+    {
+      "rva": "0x485d0",
+      "size": 3,
+      "bytes": "33c0c3",
+      "classification": "crt_runtime_by_callgraph_or_behavior",
+      "confidence": "strong locale table context",
+      "disassembly": "xor eax,eax; ret",
+      "direct_callers": [],
+      "data_pointer_references": ["0x51028", "0x51034"],
+      "locale_context": ["LC_COLLATE", "LC_ALL", "LC_CTYPE", "LC_MONETARY", "LC_NUMERIC", "LC_TIME"],
+      "version_evidence": {
+        "b2_0": "same RVA and locale-table references",
+        "sdk_24_2a": "equivalent body at 0x3e290 referenced by locale-table entries 0x47018 and 0x47024; automatic mapping is otherwise ambiguous with another false-return stub"
+      },
+      "diagnosis": "CRT locale false-return callback."
+    },
+    {
+      "rva": "0x4aad0",
+      "size": 5,
+      "bytes": "8d42ff5bc3",
+      "classification": "third_party_or_library",
+      "confidence": "strong internal branch and adjacent external body",
+      "disassembly": "lea eax,[edx-1]; pop ebx; ret",
+      "branch_into_block": {"site": "0x4aafd", "mnemonic": "je", "target": "0x4aad0"},
+      "containing_routine_evidence": {
+        "body_start": "0x4aae0",
+        "body_end": "0x4ab9b",
+        "adjacent_catalog_external_extent": {"rva": "0x4aad5", "size": 199, "status": "THIRD_PARTY_EXTERNAL", "library_object_coverage": "94%"},
+        "algorithm": "byte/word-at-a-time byte search with strchr-like result paths"
+      },
+      "version_evidence": {"b2_0": "raw-identical at 0x4aad0", "sdk_24_2a": "raw-identical at 0x40790"},
+      "diagnosis": "Out-of-line return block in a third-party CRT search routine; not a separate uncalled thunk."
+    }
+  ],
+  "coverage_check": {
+    "canonical_source_bytes_excluding_strict": 28235,
+    "accepted_strict_overlap_bytes": 2610,
+    "source6_candidate_bytes_pending_publication": 221,
+    "candidate_extents": [
+      {"rva": "0x22980", "size": 145, "reason": "format-record initializer publication pending"},
+      {"rva": "0x2cd00", "size": 53, "reason": "PolyGrid termination publication gate pending"},
+      {"rva": "0x2cd40", "size": 23, "reason": "PolyGrid initialization publication gate pending"}
+    ],
+    "canonical_plus_strict_bytes": 30845,
+    "canonical_plus_strict_plus_candidates_bytes": 31066,
+    "unassigned_native_bytes_after_attribution": 0
+  }
+}

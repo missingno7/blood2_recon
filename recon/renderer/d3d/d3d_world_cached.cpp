@@ -96,13 +96,14 @@ extern int g_nClipTests;                      // B2 RVA 0x529f8.
 extern IDirect3DDevice3 *g_pD3DDevice;        // B2 RVA 0x53238.
 extern StructBank g_TextureQBank, g_ObjectQueueBank;
 extern int g_NormalTextureStage;
+extern RTexture *g_pBoundTextures[2];
 extern int g_CV_LightmapsOnly;
 extern int g_VertexQCount;                    // B2 RVA 0x53054.
 extern uint32 g_UnknownRenderState52c6c;       // OURS label for the state selector read at 0xe2e0.
 extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
-extern RTexture *d3d_BindWorldTexture(SharedTexture *, int);
+extern int d3d_BindWorldTexture(SharedTexture *, int);
 struct QueuedObject;
 extern void d3d_FreeObjectQueue(QueuedObject *);
 
@@ -324,10 +325,11 @@ void r_DrawCachedWorldTextureBatches()
         }
         else if(pBatch->m_pPolies)
         {
-            RTexture *pTexture=d3d_BindWorldTexture(pBatch->m_pTexture,g_NormalTextureStage);
-            if(!pTexture)
+            int textureBound=d3d_BindWorldTexture(pBatch->m_pTexture,g_NormalTextureStage);
+            if(!textureBound)
                 d3d_FreeObjectQueue((QueuedObject *)pBatch->m_pPolies);
-            else if(r_CachedFullbrite(pBatch->m_pTexture,pTexture))
+            else if(r_CachedFullbrite(pBatch->m_pTexture,
+                g_pBoundTextures[g_NormalTextureStage]))
             {
                 pBatch->m_pNext=pDeferredFullbrite;
                 pDeferredFullbrite=pBatch;

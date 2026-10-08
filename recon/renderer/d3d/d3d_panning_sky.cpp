@@ -88,7 +88,7 @@ extern PanningSkyInfo *g_pPanningSkyInfo;
 extern int g_NormalTextureStage;
 extern void r_UpdatePanningSkyUV();
 struct RTexture;
-extern RTexture *d3d_BindWorldTexture(SharedTexture *,int);
+extern int d3d_BindWorldTexture(SharedTexture *,int);
 
 extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
 extern void d3d_ApplyGouraudPolyLights(WorldPoly *, TLVertex *, int);

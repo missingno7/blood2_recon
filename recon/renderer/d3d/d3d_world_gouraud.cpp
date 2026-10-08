@@ -70,6 +70,7 @@ extern int g_nClipTests;
 extern int g_nLightTests;
 extern int g_nWorldPoliesDrawn;
 extern int g_NormalTextureStage;
+extern RTexture *g_pBoundTextures[2];
 extern int g_bGouraudFullbrites;
 extern int g_CV_FogEnable;
 extern float g_NearZ, g_FarZ;
@@ -79,7 +80,7 @@ extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 extern uint8 g_LightScaleMaps[3][256];
 extern FramePackedColor g_FrameLightColorPacked;
 extern uint8 g_FrameByte_52a14;
-extern RTexture *d3d_BindWorldTexture(SharedTexture *, int);
+extern int d3d_BindWorldTexture(SharedTexture *, int);
 #ifndef D3D_SDK242
 extern float g_TextureUVScale[2][2];
 #endif
@@ -258,6 +259,7 @@ void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
     uint8 *color;
     Surface *surface;
     RTexture *texture;
+    int textureBound;
 
     d3d_GetPolyVertices(pPoly,&source,&count);
     for(i=0;i<count;++i,++source,++vertices)
@@ -292,12 +294,13 @@ void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
     }
 
     surface=*(Surface **)((uint8 *)pPoly+0x10);
-    texture=d3d_BindWorldTexture(surface->m_pTexture,g_NormalTextureStage);
-    if(!texture)
+    textureBound=d3d_BindWorldTexture(surface->m_pTexture,g_NormalTextureStage);
+    if(!textureBound)
     {
         r_ReallyDrawFlatPoly(pPoly);
         return;
     }
+    texture=g_pBoundTextures[g_NormalTextureStage];
     for(i=0;i<count;++i)
     {
 #ifdef D3D_SDK242
@@ -376,4 +379,30 @@ void r_DrawGouraudPolies()
         pGroup=pNextGroup;
     }
     g_GouraudQHead=0;
+}
+
+// OURS: recovered queue producer B2 +0x22a20/192, SDK +0x213b0/192.
+// Both images use the second SharedTexture queue slot (+0x1c), distinct
+// from the lightmap/base-texture queue at +0x18. The native release path
+// does not guard either bank-allocation failure before writing the entry.
+void r_QueueGouraudPoly(WorldPoly *poly)
+{
+    Surface *surface = *(Surface **)((uint8 *)poly + 0x10);
+    SharedTexture *texture = surface->m_pTexture;
+    GouraudQueueGroup **cache = (GouraudQueueGroup **)((uint8 *)texture + 0x1c);
+    GouraudQueueGroup *group = *cache;
+    if (!group)
+    {
+        group = (GouraudQueueGroup *)sb_Allocate(&g_TextureQBank);
+        group->m_pTexture = texture;
+        *cache = group;
+        group->m_pPolies = 0;
+        group->m_pNext = (GouraudQueueGroup *)g_GouraudQHead;
+        g_GouraudQHead = (PolyQ *)group;
+    }
+    PolyQ *entry = (PolyQ *)sb_Allocate(&g_ObjectQueueBank);
+    entry->m_pNext = group->m_pPolies;
+    group->m_pPolies = entry;
+    entry->m_pPoly = poly;
+    entry->m_ClipMask = g_ClipMask;
 }

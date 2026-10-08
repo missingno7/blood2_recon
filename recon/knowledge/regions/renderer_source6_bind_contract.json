@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "renderer/source6_bind_contract",
+ "sources": [
+  "recon/renderer/d3d/d3d_panning_sky.cpp",
+  "recon/renderer/d3d/d3d_particle_driver.cpp",
+  "recon/renderer/d3d/d3d_polygrid_queues.cpp",
+  "recon/renderer/d3d/d3d_sky_world.cpp",
+  "recon/renderer/d3d/d3d_translucent_world_tree.cpp",
+  "recon/renderer/d3d/d3d_world_cached.cpp",
+  "recon/renderer/d3d/d3d_world_dispatch.cpp",
+  "recon/renderer/d3d/d3d_world_gouraud.cpp",
+  "recon/renderer/d3d/d3d_world_material.cpp",
+  "recon/renderer/d3d/d3d_worldpoly_singlepass.cpp"
+ ],
+ "members": [],
+ "owner": "renderer-source",
+ "source_boundary_confidence": "Measured owner ae40 success flag plus all actual canonical consumers; SDK logical factoring only",
+ "new_evidence": [
+  "recon/experiments/renderer_source6_evidence.md"
+ ],
+ "next_discriminator": "Boolean bind owner/all9 consumers now agree. Resolve native internal helper/TU context and typed LM head/count ownership without losing protected RenderScene; retain measured stage-cache reloads."
+}
