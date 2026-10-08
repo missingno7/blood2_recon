@@ -110,23 +110,8 @@ extern float g_TextureUVScale[2][2];
 extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
 extern int d3d_SetTLVertexBufferSize(int);
 extern int d3d_BindLightmap(LMPoly *);
-// Same measured c6c0 algorithm as canonical d3d_worldpoly_singlepass.cpp.
-// Kept local here because that TU's helper has internal linkage; zero new byte credit.
-static int d3d_BindCachedLightmap(WorldPoly *pPoly)
-{
-    CachedLightmapPage *pPage=pPoly->m_pCachedPage;
-    unsigned stage=(unsigned)g_LightmapTextureStage;
-    if(!pPage) return 0;
-    if((RTexture *)pPage==g_pBoundTextures[stage]) return 1;
-    if(pPage->m_FrameCode!=(uint32)g_CurFrameCode)
-    {
-        g_pStruct->m_Unknown40[1]+=pPage->m_MemoryBytes;
-        pPage->m_FrameCode=(uint32)g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(stage,pPage->m_pTexture);
-    g_pBoundTextures[stage]=(RTexture *)pPage;
-    return 1;
-}
+// Native calls the external c6c0 binder (d3d_bsp_segment_query.cpp) with stack arguments.
+extern int r_BindCachedLightmap(WorldPoly *pPoly);
 extern void r_QueueFlatPoly(WorldPoly *);
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
@@ -335,13 +320,13 @@ void r_DrawLMDualPass(WorldPoly *pPoly)
                 else
                     UpdateDynamicLightmapUVs(pPoly,pSource,pVertices,nVertices);
             }
-            else if(!d3d_BindCachedLightmap(pPoly))
+            else if(!r_BindCachedLightmap(pPoly))
             {
                 r_QueueFlatPoly(pPoly);
                 return;
             }
         }
-        else if(!d3d_BindCachedLightmap(pPoly))
+        else if(!r_BindCachedLightmap(pPoly))
         {
             r_QueueFlatPoly(pPoly);
             return;
@@ -368,13 +353,13 @@ void r_DrawLMDualPass(WorldPoly *pPoly)
         {
             UpdateDynamicLightmapUVs(pPoly,pSource,pVertices,nSource);
         }
-        else if(!d3d_BindCachedLightmap(pPoly))
+        else if(!r_BindCachedLightmap(pPoly))
         {
             r_QueueFlatPoly(pPoly);
             return;
         }
     }
-    else if(!d3d_BindCachedLightmap(pPoly))
+    else if(!r_BindCachedLightmap(pPoly))
     {
         r_QueueFlatPoly(pPoly);
         return;
