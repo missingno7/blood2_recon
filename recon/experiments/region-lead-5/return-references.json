@@ -1,0 +1,38 @@
+[
+ {
+  "scope": "recon/engine/DE/Client/console.cpp",
+  "result_file": "D:\\Prog\\blood2_recon\\recon\\results\\20261008T022638642703Z-region-lead-5-bc7177423750.json"
+ },
+ {
+  "scope": "recon/engine/units/client_filemgr/client_filemgr.cpp",
+  "result_file": "D:\\Prog\\blood2_recon\\recon\\results\\20261008T022638777813Z-region-lead-5-86ac4d3114ce.json"
+ },
+ {
+  "scope": "recon/engine/units/engine_avp2/de_objects.cpp",
+  "result_file": "D:\\Prog\\blood2_recon\\recon\\results\\20261008T022638937852Z-region-lead-5-437657cafb91.json"
+ },
+ {
+  "scope": "recon/engine/units/engine_avp2/errorlog.cpp@errorlog.obj",
+  "result_file": "D:\\Prog\\blood2_recon\\recon\\results\\20261008T022639096264Z-region-lead-5-dcedde8d569b.json"
+ },
+ {
+  "scope": "recon/engine/units/engine_avp2/setupobject.cpp@setupobject.obj",
+  "result_file": "D:\\Prog\\blood2_recon\\recon\\results\\20261008T022639233327Z-region-lead-5-26f4552bd4c8.json"
+ },
+ {
+  "scope": "recon/engine/units/engine_jupiter/client.cpp@client.obj",
+  "result_file": "D:\\Prog\\blood2_recon\\recon\\results\\20261008T022639384898Z-region-lead-5-349df3958134.json"
+ },
+ {
+  "scope": "recon/engine/units/engine_jupiter/musicdriver.cpp@musicdriver.obj",
+  "result_file": "D:\\Prog\\blood2_recon\\recon\\results\\20261008T022639527928Z-region-lead-5-ba51ad39ddb0.json"
+ },
+ {
+  "scope": "recon/engine/units/managers/C_Util.cpp",
+  "result_file": "D:\\Prog\\blood2_recon\\recon\\results\\20261008T022639678341Z-region-lead-5-fab53ebaaf5c.json"
+ },
+ {
+  "scope": "region-lead-5-console-source-closure",
+  "result_file": "D:\\Prog\\blood2_recon\\recon\\results\\20261008T022639834950Z-region-lead-5-91b32c0e19c0.json"
+ }
+]

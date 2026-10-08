@@ -1,0 +1,1 @@
+Patch edits recon/engine/DE/Shared/Huffman.h, which is not the TU text or a header private to recon/engine/DE/Shared/Huffman.cpp (shared/cross-TU edits need a reviewed gate extension)

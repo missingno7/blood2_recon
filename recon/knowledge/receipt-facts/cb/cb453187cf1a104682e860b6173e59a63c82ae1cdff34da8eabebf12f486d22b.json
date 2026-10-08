@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":["de_objects.obj!?MatMul@@YAXPAUDMatrix@@00@Z"],"losses":[]},"Server.dll":{"gains":["de_objects.obj!?Mat_Identity@@YAXPAUDMatrix@@@Z","de_objects.obj!?MatTranspose3x3@@YAXPAUDMatrix@@@Z"],"losses":[]}}}

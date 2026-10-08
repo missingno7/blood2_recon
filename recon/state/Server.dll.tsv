@@ -645,6 +645,8 @@ de_memory.obj	?dm_Init@@YAXXZ	0x7e0c	65	EXACT_MATCH	recon/engine/units/engine_av
 de_memory.obj	?dm_NewHandler@@YAHI@Z	0x7e4d	8	EXACT_MATCH	recon/engine/units/engine_avp2/de_memory.cpp
 de_memory.obj	?dm_Term@@YAXXZ	0x7e55	62	EXACT_MATCH	recon/engine/units/engine_avp2/de_memory.cpp
 de_objects.obj	??0Node_t@@QAE@K@Z	0x7f42	58	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
+de_objects.obj	?MatTranspose3x3@@YAXPAUDMatrix@@@Z	0x8647	41	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
+de_objects.obj	?Mat_Identity@@YAXPAUDMatrix@@@Z	0xe353	84	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_Init@@YAXXZ	0x7f8e	33	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_RemoveNodeObjFromBsp@@YAXPAVDObject@@@Z	0x835d	45	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_Term@@YAXXZ	0x7faf	20	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp

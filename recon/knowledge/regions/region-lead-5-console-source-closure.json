@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "region-lead-5-console-source-closure",
+ "sources": [
+  "recon/engine/DE/Client/console.cpp",
+  "recon/engine/units/managers/ClientMgr.cpp"
+ ],
+ "members": [],
+ "class": "console source/API ownership closure",
+ "new_evidence": "MissingConsole unit algorithms andnativeBOOL init seam requiretwoexisting ownedordinary TUs; callerbody algorithms untouched",
+ "next_discriminator": "FulltwoTU compile andall8 protectincludingbotholdconsole leafs andClientMgr methods"
+}

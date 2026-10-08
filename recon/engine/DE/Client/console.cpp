@@ -14,22 +14,92 @@ typedef unsigned long uint32;
 typedef void (*ErrorLogFn)(char *);
 struct HistoryEntry { unsigned char reserved[8]; char text[256]; };
 struct TextLine { TextLine *prev, *next; uint32 color; char text[256]; };
-struct ConsoleState {
+// OURS complete consumed LT1 views, measured against the native console body.
+// Descendant names are retained where supported; no shared layout is changed.
+#include <windows.h>
+#include <mmsystem.h>
+#include <stddef.h>
+#include "bdefs.h"
+#include "dstream.h"
+#include "streamsim.h"
+#include "load_pcx.h"
+#include "concommand.h"
+#include "client_de.h"
+#include "dsys_interface.h"
+
+struct RenderStruct_t;
+struct ConsoleRenderView {
+    BYTE unknown00[0x34];
+    int width, height;
+    BYTE unknown3c[0xa4-0x3c];
+    int (*format)();
+    BYTE unknowna8[0xc4-0xa8];
+    DBOOL (*lock)(int,int,int,int,void **,long *);
+    void (*unlock)();
+};
+typedef char ConsoleRenderLockOffset[(offsetof(ConsoleRenderView,lock)==0xc4)?1:-1];
+struct CConsole;
+class CConCommandBox {
+public:
+    CConCommandBox();
+    void Term();
+    void Draw();
+    void OnKeyPress(char key);
+    uint32 color;
+    DRect rect;
+    char text[256];
+    uint32 unknown114;
+    uint32 backColor, borderColor;
+    CConsole *console;
+    uint32 flashTime;
+};
+typedef char ConsoleCommandBoxSize[(sizeof(CConCommandBox)==0x128)?1:-1];
+struct CConsole {
     uint32 reserved0;
     int filterLevel;
-    unsigned char reserved1[0x230];
+    uint32 backgroundColor, borderColor;
+    RenderStruct_t *render;
+    BYTE unknown14[0x2c-0x14];
+    WORD *fontPixels;
+    int fontPitch;
+    HSURFACE background;
+    // 127 positions, 127 widths, line height and bitmap height. The flat
+    // storage also preserves native char127's access into the adjacent height.
+    WORD metrics[256];
     ErrorLogFn errorLog;
-    unsigned char reserved2[0x14];
+    DRect rect;
+    HWND window;
     int lineCount;
     TextLine *lineHead;
-    uint32 reserved4;
+    int visibleLines;
     HistoryEntry *history;
-    int historyPosition;
-    int historyCount;
-    unsigned char reserved3[0x14];
-    char currentCommand[256];
+    int historyPosition, historyCount;
+    CConCommandBox commandBox;
+    void (*commandHandler)(char *);
+    uint32 unknown394;
 };
-static ConsoleState g_Console;
+typedef char ConsoleSize398[(sizeof(CConsole)==0x398)?1:-1];
+typedef char ConsoleErrorOffset[(offsetof(CConsole,errorLog)==0x238)?1:-1];
+typedef char ConsoleBoxOffset[(offsetof(CConsole,commandBox)==0x268)?1:-1];
+typedef char ConsoleHandlerOffset[(offsetof(CConsole,commandHandler)==0x390)?1:-1];
+extern ConsoleState g_ClientConsoleState;
+HSURFACE cis_CreateSurfaceFromPcx(LoadedBitmap *);
+DRESULT cis_DeleteSurface(HSURFACE);
+struct ClientMgrConsolePrefix { void *messageHelper; ClientDE *clientDE; };
+
+static void con_TermFont(CConsole *);
+static void con_TermCommandList(CConsole *);
+static void con_AllocateTextLines(CConsole *);
+static BOOL con_InitFont(CConsole *);
+static void con_InitCommandList(CConsole *);
+static void con_FreeBackground(CConsole *);
+static void con_DrawTextLines(CConsole *,int);
+static void con_AddCommand(CConsole *,char *);
+void con_Term(int);
+void con_DrawTextLine(RenderStruct_t *,char *,DRect *,DWORD,WORD *,int,WORD *,WORD *,WORD);
+static void con_DrawBorderedRect(RenderStruct_t *,DWORD,DWORD,DRect);
+
+static CConsole g_Console;
 
 void con_SetErrorLog(ErrorLogFn fn)
 {
@@ -41,7 +111,7 @@ void con_CycleCommandsBack()
     int index = --g_Console.historyPosition;
     if (index < 0)
         index = g_Console.historyPosition = g_Console.historyCount - 1;
-    strncpy(g_Console.currentCommand, g_Console.history[index].text, 256);
+    strncpy(g_Console.commandBox.text, g_Console.history[index].text, 256);
 }
 
 void con_CycleCommandsForward()
@@ -49,7 +119,7 @@ void con_CycleCommandsForward()
     int index = ++g_Console.historyPosition;
     if (index >= g_Console.historyCount)
         index = g_Console.historyPosition = 0;
-    strncpy(g_Console.currentCommand, g_Console.history[index].text, 256);
+    strncpy(g_Console.commandBox.text, g_Console.history[index].text, 256);
 }
 
 static int g_CV_TraceConsole;
@@ -113,4 +183,399 @@ void con_WhitePrintf(char *format, ...)
     vsprintf(buffer, format, args);
     va_end(args);
     con_PrintString(0x00ffffff, 0, buffer);
+}
+
+CConCommandBox::CConCommandBox()
+{
+    text[0]=0;
+    color=0xffb4b4;
+    backColor=0x1e1e1e;
+    borderColor=0xffffff;
+    console=0;
+    flashTime=500;
+}
+void CConCommandBox::Term() { console=0; }
+void CConCommandBox::OnKeyPress(char key)
+{
+    int length=(int)strlen(text);
+    if (key==8) { if(length>0) text[length-1]=0; }
+    else if(length<255) { text[length]=key; text[length+1]=0; }
+}
+static unsigned long con_GetTextWidth(char *text, WORD *widths)
+{
+    unsigned long width=0;
+    while(*text) { width+=widths[(signed char)*text]; ++text; }
+    return width;
+}
+void CConCommandBox::Draw()
+{
+    if(!console || !console->render) return;
+    DRect cursorRect=rect;
+    con_DrawTextLine(console->render,text,&cursorRect,color,console->fontPixels,
+        console->fontPitch,console->metrics,console->metrics+127,console->metrics[255]);
+    cursorRect.left=rect.left+con_GetTextWidth(text,console->metrics+127)+2;
+    uint32 phase=timeGetTime()%(flashTime*2);
+    if(phase>flashTime) phase=flashTime*2-phase;
+    uint32 cursorColor=0x646400|(((phase*255)/flashTime)&255);
+    con_DrawTextLine(console->render,"_",&cursorRect,cursorColor,console->fontPixels,
+        console->fontPitch,console->metrics,console->metrics+127,console->metrics[255]);
+}
+static void con_TermFont(CConsole *p)
+{
+    if(p->fontPixels) { ::operator delete(p->fontPixels); p->fontPixels=0; }
+}
+static void con_TermCommandList(CConsole *p)
+{
+    if(p->history) { ::operator delete(p->history); p->history=0; }
+    p->historyCount=0;
+    p->historyPosition=0;
+}
+void con_Term(int removeText)
+{
+    if(removeText)
+    {
+        TextLine *line=g_Console.lineHead;
+        while(line)
+        {
+            TextLine *old=line;
+            line=line->next;
+            if(line==g_Console.lineHead) line=0;
+            delete old;
+        }
+        g_Console.lineHead=0;
+        g_Console.lineCount=0;
+        con_TermCommandList(&g_Console);
+    }
+    con_TermFont(&g_Console);
+    g_Console.commandBox.Term();
+    g_Console.window=0;
+    g_Console.commandHandler=0;
+    g_Console.render=0;
+}
+static void con_AllocateTextLines(CConsole *p)
+{
+    if(p->lineCount) return;
+    for(int i=0;i<90;++i)
+    {
+        TextLine *line=new TextLine;
+        memset(line,0,sizeof(*line));
+        if(p->lineHead)
+        {
+            TextLine *head=p->lineHead;
+            head->prev->next=line;
+            line->prev=head->prev;
+            line->next=head;
+            head->prev=line;
+            ++p->lineCount;
+            if(line->next==p->lineHead) p->lineHead=line;
+        }
+        else
+        {
+            line->next=line->prev=line;
+            p->lineHead=line;
+            ++p->lineCount;
+        }
+    }
+}
+BOOL con_InitBare() { con_AllocateTextLines(&g_Console); return TRUE; }
+static void con_InitCommandList(CConsole *p)
+{
+    p->historyCount=20;
+    p->historyPosition=0;
+    p->history=(HistoryEntry *)::operator new(sizeof(HistoryEntry)*20);
+    memset(p->history,0,sizeof(HistoryEntry)*p->historyCount);
+}
+static void con_FreeBackground(CConsole *p)
+{
+    if(p->background) { cis_DeleteSurface(p->background); p->background=0; }
+}
+int con_LoadBackground()
+{
+    con_FreeBackground(&g_Console);
+    int result=1;
+    DStream *stream=streamsim_Open("console.pcx","rb");
+    if(stream)
+    {
+        LoadedBitmap *bitmap=pcx_Create(stream);
+        if(bitmap)
+        {
+            g_Console.background=cis_CreateSurfaceFromPcx(bitmap);
+            pcx_Destroy(bitmap);
+            result=0;
+        }
+        stream->Release();
+    }
+    return result;
+}
+static BOOL con_InitFont(CConsole *p)
+{
+    int font=140;
+    DECommandVar *var=cc_FindConsoleVar(&g_ClientConsoleState,"ConsoleFont");
+    if(var) font=atoi(var->pStringVal);
+    HRSRC resource=FindResource(NULL,MAKEINTRESOURCE((WORD)font),"#12345");
+    if(!resource) resource=FindResource(NULL,MAKEINTRESOURCE(140),"#12345");
+    if(!resource) return FALSE;
+    HGLOBAL loaded=LoadResource(NULL,resource);
+    if(!loaded) return FALSE;
+    void *data=LockResource(loaded);
+    if(!data) return FALSE;
+    DStream *stream=streamsim_OpenMemStream();
+    if(!stream) return FALSE;
+    stream->Write(data,SizeofResource(NULL,resource));
+    stream->SeekTo(0);
+    BOOL result=FALSE;
+    LoadedBitmap *bitmap=pcx_Create(stream);
+    if(bitmap)
+    {
+        HDC dc=GetDC(p->window);
+        if(dc)
+        {
+            p->fontPixels=(WORD *)::operator new(bitmap->m_Width*bitmap->m_Height*2);
+            if(p->fontPixels)
+            {
+                uint32 width=bitmap->m_Width/16, height=bitmap->m_Height/16;
+                p->fontPitch=width*512;
+                p->metrics[254]=p->metrics[255]=(WORD)height;
+                uint32 position=0;
+                for(int i=0;i<127;++i)
+                {
+                    p->metrics[127+i]=(WORD)width;
+                    p->metrics[i]=(WORD)position;
+                    position+=p->metrics[127+i];
+                }
+                for(uint32 gridY=0;gridY<16;++gridY)
+                    for(uint32 gridX=0;gridX<16;++gridX)
+                        for(uint32 y=0;y<height;++y)
+                            for(uint32 x=0;x<width;++x)
+                            {
+                                uint32 dest=(y*(p->fontPitch/2))+(gridY*16+gridX)*width+x;
+                                uint32 src=(gridY*height+y)*bitmap->m_Pitch+gridX*width+x;
+                                p->fontPixels[dest]=bitmap->m_Data[src];
+                            }
+                result=TRUE;
+            }
+            ReleaseDC(p->window,dc);
+        }
+        pcx_Destroy(bitmap);
+    }
+    stream->Release();
+    return result;
+}
+// Native callers ignore the result, but the native body returns success/failure.
+BOOL con_Init(DRect *rect,void (*handler)(char *),RenderStruct_t *render)
+{
+    HWND window=dsi_GetMainWindow();
+    con_Term(FALSE);
+    g_Console.window=window;
+    g_Console.rect=*rect;
+    g_Console.commandHandler=handler;
+    g_Console.render=render;
+    if(!con_InitFont(&g_Console)) { con_Term(TRUE); return FALSE; }
+    con_AllocateTextLines(&g_Console);
+    int height=g_Console.metrics[254];
+    g_Console.visibleLines=(g_Console.rect.bottom-g_Console.rect.top)/height-2;
+    g_Console.commandBox.console=&g_Console;
+    g_Console.commandBox.rect.left=g_Console.rect.left+8;
+    g_Console.commandBox.rect.top=g_Console.rect.top+g_Console.visibleLines*height+5;
+    g_Console.commandBox.rect.right=g_Console.rect.right-1;
+    g_Console.commandBox.rect.bottom=g_Console.rect.top+(g_Console.visibleLines+1)*height+1;
+    if(!g_Console.history) con_InitCommandList(&g_Console);
+    return TRUE;
+}
+static void con_AddCommand(CConsole *p,char *command)
+{
+    if(p->history)
+    {
+        strncpy(p->history[p->historyPosition].text,command,256);
+        if(++p->historyPosition>=p->historyCount) p->historyPosition=0;
+    }
+}
+void con_OnKeyPress(char key)
+{
+    if(key==13)
+    {
+        if(g_Console.commandBox.text[0])
+        {
+            con_PrintString(g_Console.commandBox.color,0,g_Console.commandBox.text);
+            con_AddCommand(&g_Console,g_Console.commandBox.text);
+            if(g_Console.commandHandler) g_Console.commandHandler(g_Console.commandBox.text);
+            g_Console.commandBox.text[0]=0;
+        }
+    }
+    else g_Console.commandBox.OnKeyPress(key);
+}
+
+// OURS: ordinary-C++ body hypothesis for Client.exe RVA 0x15f10 (454 bytes).
+// Field names below are role labels for parent normalization, not recovered
+// original identifiers. Assumes the parent-provided RenderStruct/DRect ABI.
+//
+// Assumed RenderStruct offsets from the native listing:
+//   width +0x34, height +0x38, format() +0xa4,
+//   lock(left,top,right,bottom,WORD**,int*) +0xc4, unlock() +0xc8.
+// DRect role offsets: left +0, top +4, right +8, bottom +0xc.
+
+void con_DrawTextLine(RenderStruct_t *pRender, char *text, DRect *clipRect,
+                      DWORD color, WORD *fontPixels, int fontPitch,
+                      WORD *glyphOffsets, WORD *glyphWidths, WORD fontHeight)
+{
+    ConsoleRenderView *render=(ConsoleRenderView *)pRender;
+	WORD pixelColor;
+	int screenFormat = render->format();
+
+	// Native format code 1 uses 1555 packing; every other value uses 565.
+	// The channel expressions preserve the observed bit layout exactly.
+	if (screenFormat == 1)
+	{
+		pixelColor = (WORD)(((color >> 19) & 0x001f) |
+		                    ((color >> 6) & 0x03e0) |
+		                    ((color & 0x00f8) << 7));
+	}
+	else
+	{
+		pixelColor = (WORD)(((color >> 19) & 0x001f) |
+		                    ((color >> 5) & 0x07e0) |
+		                    ((color & 0x00f8) << 8));
+	}
+
+	int textLength = (int)strlen(text);
+	int textY = clipRect->top;
+	if (textY < 0 || clipRect->bottom >= render->height ||
+	    textY + (int)fontHeight >= render->height)
+	{
+		return;
+	}
+
+	WORD *screenPixels;
+	long screenPitch;
+	if (!render->lock(clipRect->left, clipRect->top,
+	                  clipRect->right, clipRect->bottom,
+	                  (void **)&screenPixels, &screenPitch))
+	{
+		return;
+	}
+
+	// Both native pitches are byte counts; the source and destination are WORDs.
+	int fontPitchWords = fontPitch >> 1; // Matches the native arithmetic SAR.
+	unsigned int screenPitchWords = ((unsigned int)screenPitch) >> 1; // Native SHR.
+
+	int x = 0;
+	for (int i = 0; i < textLength; ++i)
+	{
+		// Native signed-byte test discards every text byte with bit 7 set.
+		signed char ch = (signed char)text[i];
+		if (ch < 0)
+			continue;
+
+		WORD glyphWidth = glyphWidths[(unsigned char)ch];
+		int nextX = x + (int)glyphWidth;
+
+		// The native tests the glyph's left and right edges against screen width.
+		// A clipped positive glyph advances x; the rectangle right is only passed
+		// to lock and is not used for this per-glyph test.
+		if (x < 0 || nextX >= render->width) { x=nextX; continue; }
+
+		for (int row = 0; row < (int)fontHeight; ++row)
+		{
+			WORD glyphOffset = glyphOffsets[(unsigned char)ch];
+			WORD *src = fontPixels + glyphOffset + row * fontPitchWords;
+			WORD *dst = screenPixels + x + row * screenPitchWords;
+			for (int column = 0; column < (int)glyphWidth; ++column)
+			{
+				if (src[column] != 0)
+					dst[column] = pixelColor;
+			}
+		}
+
+		x = nextX;
+	}
+
+	render->unlock();
+}
+
+static WORD con_PackColor(ConsoleRenderView *render,DWORD color)
+{
+    if(render->format()==1)
+        return (WORD)(((color>>19)&31)|((color>>6)&0x3e0)|((color&0xf8)<<7));
+    return (WORD)(((color>>19)&31)|((color>>5)&0x7e0)|((color&0xf8)<<8));
+}
+static void con_FillWords(WORD *dest,uint32 count,WORD color)
+{
+    if((count&3)==0)
+    {
+        uint32 packed=((uint32)color<<16)|color;
+        uint32 *out=(uint32 *)dest;
+        for(uint32 i=0;i<count/2;++i) out[i]=packed;
+    }
+    else for(uint32 i=0;i<count;++i) dest[i]=color;
+}
+// OURS name: native16870 is a two-color rectangle with a one-pixel border.
+static void con_DrawBorderedRect(RenderStruct_t *pRender,DWORD fill,DWORD border,DRect rect)
+{
+    ConsoleRenderView *render=(ConsoleRenderView *)pRender;
+    WORD fillPixel=con_PackColor(render,fill);
+    WORD borderPixel=con_PackColor(render,border);
+    void *pixels;
+    long pitch;
+    if(!render->lock(rect.left,rect.top,rect.right,rect.bottom,&pixels,&pitch)) return;
+    uint32 width=rect.right-rect.left,height=rect.bottom-rect.top;
+    uint32 pitchWords=((uint32)pitch)>>1;
+    WORD *row=(WORD *)pixels;
+    con_FillWords(row,width,borderPixel);
+    con_FillWords(row+(height-1)*pitchWords,width,borderPixel);
+    row+=pitchWords;
+    for(uint32 y=0;y<height-2;++y)
+    {
+        row[0]=row[width-1]=borderPixel;
+        con_FillWords(row+1,width-2,fillPixel);
+        row+=pitchWords;
+    }
+    render->unlock();
+}
+static void con_DrawTextLines(CConsole *p,int count)
+{
+    if(count>p->lineCount) count=p->lineCount;
+    if(!p->render) return;
+    uint32 skip=p->lineCount-count;
+    TextLine *line=0;
+    if(skip<(uint32)p->lineCount)
+    {
+        line=p->lineHead;
+        while(skip && line)
+        {
+            line=line->next;
+            --skip;
+            if(line==p->lineHead) { line=0; break; }
+        }
+    }
+    int index=0;
+    while(line)
+    {
+        TextLine *current=line;
+        line=line->next;
+        if(line==p->lineHead) line=0;
+        int height=p->metrics[254];
+        DRect rect;
+        rect.left=p->rect.left+8;
+        rect.top=p->rect.top+index*height+5;
+        ++index;
+        rect.right=p->rect.right-1;
+        rect.bottom=p->rect.top+index*height+1;
+        if(rect.bottom-rect.top>0 && rect.right-rect.left>0)
+            con_DrawTextLine(p->render,current->text,&rect,current->color,p->fontPixels,
+                p->fontPitch,p->metrics,p->metrics+127,p->metrics[255]);
+    }
+}
+void con_Draw()
+{
+    ClientDE *client=((ClientMgrConsolePrefix *)g_ClientGlob.m_pClientMgr)->clientDE;
+    if(!g_Console.fontPixels || !g_Console.render) return;
+    if(g_Console.background)
+        client->ScaleSurfaceToSurface(client->GetScreenSurface(),g_Console.background,&g_Console.rect,NULL);
+    else con_DrawBorderedRect(g_Console.render,g_Console.backgroundColor,g_Console.borderColor,g_Console.rect);
+    con_DrawTextLines(&g_Console,g_Console.visibleLines);
+    g_Console.commandBox.Draw();
+}
+void con_DrawSmall(int count)
+{
+    if(g_Console.fontPixels) con_DrawTextLines(&g_Console,count);
 }

@@ -11,7 +11,9 @@
 //   IClientShell C++ interface; DRecord instead of ObjectMapEntry; no ERROR_ masking change.
 // Ours: comments, local names.
 
+#define __CLIENTSHELL_METHODS__
 #include "clientmgr_lt1.h"
+#include "dsys_interface.h"
 
 
 // 0x1970..0x1d20: GetSoundMgr?, cm_Update* (particles, animations, sprites, polygrids, lines),
@@ -70,7 +72,26 @@ DRESULT cm_ProcessError(CClientMgr *pClientMgr, DRESULT theError)
 }
 
 
-// 0x1e60 (155) CClientMgr::ForwardMessagesToScript -- not reconstructed yet.
+void CClientMgr::ForwardMessagesToScript()
+{
+    int i;
+
+    if(m_pClientShell)
+    {
+        for(i=0; i < dsi_NumKeyDowns(); i++)
+        {
+            m_pClientShell->OnKeyDown(m_pClientShell, dsi_GetKeyDown(i), dsi_GetKeyDownRep(i));
+        }
+
+        for(i=0; i < dsi_NumKeyUps(); i++)
+        {
+            m_pClientShell->OnKeyUp(m_pClientShell, dsi_GetKeyUp(i));
+        }
+
+        dsi_ClearKeyDowns();
+        dsi_ClearKeyUps();
+    }
+}
 
 
 void CClientMgr::ForwardCommandChanges(int *pChanges, int nChanges)

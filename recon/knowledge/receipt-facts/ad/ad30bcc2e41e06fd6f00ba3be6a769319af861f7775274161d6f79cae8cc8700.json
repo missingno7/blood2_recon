@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["client_filemgr.obj!?cf_OnFileDone@@YAHPAUFTClient_t@@@Z","client_filemgr.obj!?cf_OnFn08@@YAXXZ","client_filemgr.obj!?cf_OnFn0C@@YAXXZ","client_filemgr.obj!?cf_OnFn10@@YAXXZ","client_filemgr.obj!?cf_ProcessPacket@@YAXPAUClientFileMgr_t@@PAVCPacket@@@Z","client_filemgr.obj!?cf_Term@@YAXPAUClientFileMgr_t@@@Z"]}

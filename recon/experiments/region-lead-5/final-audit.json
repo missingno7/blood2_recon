@@ -1,0 +1,56 @@
+{
+ "baseline_regressions": 0,
+ "accepted_ledger_failures": 0,
+ "gates_passed": 9,
+ "canonical_source_hashes_match_receipt": true,
+ "pending_promotion_journal": false,
+ "returned_scopes": 9,
+ "protected_paths_changed": false,
+ "whitespace_check": "PASS (cr-at-eol)",
+ "strict_function_byte_totals": {
+  "Server.dll": [
+   1463,
+   157461
+  ],
+  "Client.exe": [
+   1861,
+   265674
+  ],
+  "d3d.ren": [
+   189,
+   40032
+  ],
+  "soft.ren": [
+   132,
+   16176
+  ],
+  "d3d.ren@sdk24.2a": [
+   163,
+   36480
+  ],
+  "soft.ren@sdk24.2a": [
+   114,
+   14000
+  ],
+  "softsnd.dll": [
+   182,
+   21462
+  ],
+  "ima.dll": [
+   90,
+   7055
+  ]
+ },
+ "new_native_source_coverage": {
+  "Client.exe": {
+   "native_bytes_newly_covered": 10120,
+   "strict_native_bytes": 2628,
+   "written_unproven_native_bytes": 7492
+  },
+  "Server.dll": {
+   "native_bytes_newly_covered": 424,
+   "strict_native_bytes": 0,
+   "written_unproven_native_bytes": 424
+  }
+ }
+}

@@ -120,6 +120,18 @@
       "Client.exe"
      ]
     }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-5",
+     "origin": "AVP2/Native/Shogo-supported missingClientFileMgr wholebody closure",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "src/client/client_filemgr.cpp",
+     "base_sha256": "f1668b8ff33d54aa7ba8c4dec77b27177f65a7e9727077422ed67fe6b10621b0",
+     "note": "Sixinterleavedmissingfunctions plusfouruniquecallback codebytes; existingtenstrictbody algorithms retained. Native managerE78/ownerE74 and20B bankstorage slots/standard1c bankprefix recovered. Header isverifiedprivate toTUbyunchangedclosure rule, no sharedheader/tool/renderer edits. FTCInit stackpayload1c +embeddedNetMgr50 ownerboundary measured. Field/hypothesizedcallback namesOURS. Gatealoneproof."
+    }
    ]
   },
   "recon/engine/include/client_filemgr/client_filemgr_lt1.h": {
@@ -137,6 +149,13 @@
      "modules": [
       "Client.exe"
      ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-5",
+     "note": "TU-privateABI normalization: m_StructSize0/alignedSize4/cacheSize8/pagesc,total10,pageHead14,freelist18; finalslotword1c remainsunknown. ActualnativeFileMgr owner pointerE74 addsmissingtail4B; sizeE78. Alloldconsumedfields stable, no speculativepadding/compiler hacks."
     }
    ]
   },
@@ -2214,6 +2233,16 @@
       "Client.exe"
      ]
     }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-5",
+     "origin": "Jupiter siblingSource+ShogoCUtil attribution+native155B body",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_path": "src/client/cutil.cpp",
+     "note": "ForwardMessagesToScript realbodyhole; keyboarddown/repeat/up andclear callbackloops. ExistingClientShellDE/GenuineDSI interfaces/conditionalmethod declarations reused; no sharedheader edit."
+    }
    ]
   },
   "recon/engine/units/managers/ClientMgr.cpp": {
@@ -2240,6 +2269,13 @@
      "modules": [
       "Client.exe"
      ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-5",
+     "note": "Console con_InitBare/con_Init declarationscorrectedfromvoidtoBOOL because nativeSource explicitlyreturns1/0. Callersignore result; onlygenuineAPI seam editinConsole dependencycluster, allparentmethods protected."
     }
    ]
   },
@@ -5021,6 +5057,19 @@
      "modules": [
       "Client.exe"
      ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-5",
+     "origin": "Binary-guided fullLT1 missingconsole source withShogo/AVP2 name/layout ancestry",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "src/client/sys/win/winconsole_impl.cpp",
+     "base_sha256": "8a93960d52363d13582e7f1a8a10f3858f70826ae5549f38cdc1b560b17b8ca0",
+     "extra_base": "include/console.h",
+     "note": "Native127glyphs andtextline268/history264 records. Properconsole398 embeddedcommandbox128, fontbitmap16-bitstrip pack, renderer110 slotviews withgenuineDBOOL lockreturn/longpitch. Resource/PCX stream/error/lifecycle semantics recovered; originalCpp namesuncertain markedOURS. Fullfont function609B verifiedcontinuous disassembly, bogus335B/337B atlas split notusedasnewbody. NativeInitBOOL returnAPI correctedatClientMgr only, no renderer edits."
     }
    ]
   },
@@ -20972,6 +21021,36 @@
      "base_path": "src/kernel/sys/win/client.cpp",
      "base_sha256": "64a22dd488792c9b97034cb9773aa95b32a177afc61a7867ba58b0b0587bf16b",
      "note": "RunClientApp3200/900B andStartClient3590/360B pair. OriginalLT1 source filename attribution remains a hypothesis, same existingclient.obj/helper bucket retained. Released/recovered ClientGlob924 and native8-byte argv/count consumed view; no shared header edit. NoDBLCLKS, de_msg.dll, null-render cursor gate/currentwindowrect, noDestroyWindow/managerNULL cleanup, three-argumentClientMgr.Init, fixed26.8 buildstring, directunsignedDWORD->double timing, nativeconsole logging. FPU precision via ordinary_controlfp API, inlineassemblyseed deliberately not added. MainWndProc is callbackboundary only, no placeholderbody or sourcecredit. Acceptance onlyunchangedall8 gate."
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-5",
+     "origin": "AVP2/Jupiter callback ancestry back-evolved with staticBloodIIClient3700 oracle",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "src/kernel/sys/win/client.cpp",
+     "note": "Complete MainWndProc1607B inclusive nativejump-table extent. Consoletilde/key/history/char/F8 paths and olderfocus/sound/render/close flow reconstructed; repeatedGetKeyState/GetSoundMgr/GetMusicMgr callorder preserved. Nativeinitialguard onlyprocesswindowmessages. No inventedasm/volatile/pragmas/placement/deadguards; actualCSoundMgr/headerandSMusicMgr reused, sharedheader untouched. Screenshotcallback projectedasextern datafunctionpointer491228; originalprivate names remainOURS unlessexisting. No originalfullLT1 TU split certainty claim. Accepted source onlyunchangedall8 promotion gate."
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-5",
+     "origin": "BINARY_GUIDED native3d50 launch/CRT allocation algorithm and12-byte consumed record",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_path": "src/kernel/sys/win/client.cpp",
+     "note": "Back-evolved SetupArgs ordinary-source ownership extension; no command-file expansion in shippingtarget."
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-5",
+     "origin": "BINARY_GUIDED CRTidentified nativeWinMain entry andobservedopaquehook boundaries",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_path": "src/kernel/sys/win/client.cpp",
+     "note": "Two hook namesOURS/no bodyclaim; Client6bdc0 returns1, Client20b40 ret. DirectWinMain3f30 confirmed LIBCMT wincrt0 CRT entrycalls. No laterSEH/demo repetition."
+    },
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-5",
+     "note": "WinMain candidate remains PRIVATE/unpublished because guessedopaquehook alias creates bijectivebinding regression withDummyPortalTest. No sourcecoveragecredit; no hookbody or syntheticTU invented. Nativecodebyte equality remains exploratory only."
     }
    ]
   },
@@ -21024,7 +21103,19 @@
    "notes": "region-lead-2: ordinary source back-evolved to two LT1 retail peers. Full Node/FastNode/Leaf views supported by existing de_world_lt1.h; local aliases, ownership hypothesis and comments OURS. Five-argument recursive leaf linker, direct Node leaf pointer, no later allocation guard; protected void object-add ABI retained. Seed instructions/comments with later source addresses are not proof for this image. LT1 full ownership working hypothesis from Shogo link order and existing header markers; include later de_objects.cpp transform in same TU, do not reproduce later split. Published source-safe leaf subset only; complete two matrix-dependent functions stay private because the unchanged gate reports a protected constant binding conflict. No helper ignore added to hide that conflict; fresh already-proven generic ctor/bank helper copies alone ignored.",
    "extra_bases": {
     "src/world/de_objects.cpp": "bbaa0eb4f06525029bbc00d40bcbe50031abbe464be3bc4332289206a273dfd5"
-   }
+   },
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-5",
+     "origin": "Existing privateAVP2 de_nodes/de_objects binary-guided sourceclosure, newnativecall/geometryownership discriminator",
+     "base_repo": "assets/external/gh_avp2_recon",
+     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+     "base_path": "src/world/de_objects.cpp",
+     "note": "OriginalLT1 combinedTU ownershiphypothesis retained. ExistingcanonicalAddPolyGridToLeaves wasdeclarationonly. Bothmissingbodies recovered withordinarymath/recordlayout. Externalquat float-array interface followsnative838a->8532 geometricTU strictcopy, no inventedplacement/split/asm/pragma/sharedheader. Historical names/viewsuncertain markedOURS. Gatealonepublishes.",
+     "publication_disposition": "Only WorldModelTransform body published. PolyGrid privatefullcandidate regresses Client obj_FindMinimumNode bytes; no PolyGrid sourcecredit. Localfalseguard onServer5B E2/E5 inventory18B provenalsooncanonical; unchangedall8 transform gate passed."
+    }
+   ]
   },
   "recon/renderer/d3d/d3d_world_dispatch.cpp": {
    "origin": "binary-guided own",
@@ -21754,6 +21845,438 @@
     "last_publication": "recon/results/20261007T231520032177Z-worker-b85feee1e559.json",
     "source_sha256": "16c35e1b8519dd4a2a5a51d65d7dbe173b60c44a03db9a804df9a776c520520f",
     "evidence_note": "recon/experiments/renderer_source3_evidence.md"
+   }
+  },
+  "recon/engine/units/engine_avp2/setupobject.cpp": {
+   "origin": "AVP2-Reconstructed source-family back-evolved with static Blood II2.1 Client oracle",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/client/setupobject.cpp",
+   "base_sha256": "791c0e347086da2d5d95a813d4f8272051da9d0109aa09836fe9e8e8ebd667ce",
+   "historical_unit": "setupobject.cpp family; original LT1 path uncertain",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_avp2/setupobject.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-5",
+     "note": "Native wrappers use synchronous model_Load, not laterCLoaderThread falsefriend. Shogo highconfidenceWorldModelExtraInit/LoadSprite signatures plus native callbacks/ten-entrytable supportownership. Ordinarynativeerrorcallbacks/cache/list/leech/streamflow recovered; failurerelease absence preserved. Parent ownsABI integration; neutral registrationbaseline only untilpromotion."
+    }
+   ]
+  },
+  "recon/engine/units/engine_jupiter/musicdriver.cpp": {
+   "origin": "AVP2-Reconstructed structuralseed back-evolved against staticBloodII2.1 Clientoracle",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/kernel/sys/win/musicdriver.cpp",
+   "base_sha256": "50dbad18fb5277ef617e95a1fedfdfb508a4945d419d5afa7f63e2f6eaf10710",
+   "historical_unit": "musicdriver.cpp family; originalpathuncertain",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_jupiter/musicdriver.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-5",
+     "note": "Complete nativemusic island. Currentcanonical bodyabsence independentlychecked; seed/name/nativeorder/globaloffset/caller evidence reviewed. ThirdpartyDLL assets remainreadonly; genuineSMusicMgr fullinterface used, no driver edits."
+    }
+   ]
+  },
+  "recon/engine/units/engine_avp2/errorlog.cpp": {
+   "origin": "AVP2-Reconstructed structuralseed back-evolved against staticBloodII2.1 Clientoracle",
+   "base_repo": "assets/external/gh_avp2_recon",
+   "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "base_path": "src/client/errorlog.cpp",
+   "base_sha256": "9e33878ef29d576ac578975412862f2458c6d240dc867cbb848cc7c5ff47cd02",
+   "historical_unit": "errorlog.cpp family; originalpathuncertain",
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_avp2/errorlog.cpp",
+     "modules": [
+      "Client.exe"
+     ]
+    }
+   ],
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-08",
+     "worker": "region-lead-5",
+     "note": "Complete nativeerror island. Currentcanonical bodyabsence independentlychecked; seed/name/nativeorder/globaloffset/caller evidence reviewed. ThirdpartyDLL assets remainreadonly; genuineSMusicMgr fullinterface used, no driver edits."
+    }
+   ]
+  },
+  "recon/experiments/region-lead-5/Huffman-Decode-private.cpp": {
+   "origin": "Binary-guided ordinary-source hypothesis; Client.exe 0x27920; local names ours",
+   "publication": "Experiment only; not canonical code, not accepted strict proof, no recovered-source credit"
+  },
+  "recon/experiments/region-lead-5/Huffman-private.h": {
+   "origin": "Private copy of existing reconstructed header plus native decoder API hypothesis",
+   "publication": "Experiment only; not canonical code, not accepted strict proof, no recovered-source credit",
+   "base_reconstructed_source": "recon/engine/DE/Shared/Huffman.h",
+   "inherited_provenance": {
+    "origin": "mixed",
+    "evidence": "Existing provenance header; see docs/provenance.md",
+    "proofs": [
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/engine_avp2/SoundMgr.cpp",
+      "modules": [
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/MiniServ/ClassMgr.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/engine_avp2/game_serialize.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/Shared/Huffman.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/win/server_interface.cpp",
+      "modules": [
+       "Server.dll"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/NewNet/LocalDriver.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/engine_avp2/lttimer.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/win/dsys_interface.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/MiniServ/S_Object.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/MiniServ/ServerMgr.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/managers/C_Util.cpp",
+      "modules": [
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/clientde_impl/clientde_impl.cpp",
+      "modules": [
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/managers/ClientMgr.cpp",
+      "modules": [
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/engine_avp2/ClientShell.cpp",
+      "modules": [
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/Shared/MoveObject.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/NewNet/NetMgr.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/MiniServ/SoundTrack.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/Shared/PacketCompress.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/MiniServ/s_client.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/managers/s_concommand.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/managers/interlink.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/managers/server_filemgr.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/MiniServ/S_Net.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/MiniServ/s_record.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/MiniServ/serverde_impl.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/managers/server_extradata.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/engine_avp2/shellnet.cpp",
+      "modules": [
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/MiniServ/slmessagehelper.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/managers/SMoveAbstract.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/NewNet/tcpdriver.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/objectmgr/objectmgr.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     },
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/Common/World/visit_pvs.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     }
+    ]
+   }
+  },
+  "recon/experiments/region-lead-5/PacketCompress-private.cpp": {
+   "origin": "Private copy of existing reconstructed packet source plus native Client.exe decompression hypothesis",
+   "publication": "Experiment only; not canonical code, not accepted strict proof, no recovered-source credit",
+   "base_reconstructed_source": "recon/engine/DE/Shared/PacketCompress.cpp",
+   "inherited_provenance": {
+    "origin": "binary-guided own",
+    "evidence": "Existing source header; preserved unchanged",
+    "proofs": [
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/DE/Shared/PacketCompress.cpp",
+      "modules": [
+       "Server.dll",
+       "Client.exe"
+      ]
+     }
+    ]
+   }
+  },
+  "recon/experiments/region-lead-5/WinMain-private.cpp": {
+   "origin": "Private native entrypoint hypothesis; back-evolved AVP2 client seed and Client.exe CRT/disassembly evidence",
+   "publication": "Experiment only; not canonical code, not accepted strict proof, no recovered-source credit",
+   "base_reconstructed_source": "recon/engine/units/engine_jupiter/client.cpp",
+   "inherited_provenance": {
+    "origin": "AVP2-Reconstructed source-guided partial LT1 reconstruction",
+    "base_repo": "assets/external/gh_avp2_recon",
+    "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+    "base_path": "src/kernel/sys/win/client.cpp",
+    "base_sha256": "64a22dd488792c9b97034cb9773aa95b32a177afc61a7867ba58b0b0587bf16b",
+    "historical_unit": "client.cpp / LT1 Windows startup cluster; exact path/TU boundary uncertain",
+    "proofs": [
+     {
+      "manifest": "recon/engine/manifest.json",
+      "tu": "recon/engine/units/engine_jupiter/client.cpp",
+      "modules": [
+       "Client.exe"
+      ]
+     }
+    ],
+    "reconstruction_notes": [
+     {
+      "date": "2026-10-07",
+      "worker": "engine-newtu-3",
+      "note": "Only command-line lookup helpers recovered. Later startup dependency transplant failed compilation and is excluded. Jupiter client.cpp hash821ae98320e88c5ee124ab970af555d803e52aa333a988fb923a17768edd7d96 is supporting lineage only; exact primary source above is AVP2."
+     },
+     {
+      "date": "2026-10-08",
+      "worker": "region-lead-4",
+      "origin": "AVP2-Reconstructed seed back-evolved against staticBloodII2.1Client oracle",
+      "base_repo": "assets/external/gh_avp2_recon",
+      "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+      "base_path": "src/kernel/sys/win/client.cpp",
+      "base_sha256": "64a22dd488792c9b97034cb9773aa95b32a177afc61a7867ba58b0b0587bf16b",
+      "note": "RunClientApp3200/900B andStartClient3590/360B pair. OriginalLT1 source filename attribution remains a hypothesis, same existingclient.obj/helper bucket retained. Released/recovered ClientGlob924 and native8-byte argv/count consumed view; no shared header edit. NoDBLCLKS, de_msg.dll, null-render cursor gate/currentwindowrect, noDestroyWindow/managerNULL cleanup, three-argumentClientMgr.Init, fixed26.8 buildstring, directunsignedDWORD->double timing, nativeconsole logging. FPU precision via ordinary_controlfp API, inlineassemblyseed deliberately not added. MainWndProc is callbackboundary only, no placeholderbody or sourcecredit. Acceptance onlyunchangedall8 gate."
+     },
+     {
+      "date": "2026-10-08",
+      "worker": "region-lead-5",
+      "origin": "AVP2/Jupiter callback ancestry back-evolved with staticBloodIIClient3700 oracle",
+      "base_repo": "assets/external/gh_avp2_recon",
+      "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+      "base_path": "src/kernel/sys/win/client.cpp",
+      "note": "Complete MainWndProc1607B inclusive nativejump-table extent. Consoletilde/key/history/char/F8 paths and olderfocus/sound/render/close flow reconstructed; repeatedGetKeyState/GetSoundMgr/GetMusicMgr callorder preserved. Nativeinitialguard onlyprocesswindowmessages. No inventedasm/volatile/pragmas/placement/deadguards; actualCSoundMgr/headerandSMusicMgr reused, sharedheader untouched. Screenshotcallback projectedasextern datafunctionpointer491228; originalprivate names remainOURS unlessexisting. No originalfullLT1 TU split certainty claim. Accepted source onlyunchangedall8 promotion gate."
+     },
+     {
+      "date": "2026-10-08",
+      "worker": "region-lead-5",
+      "origin": "BINARY_GUIDED native3d50 launch/CRT allocation algorithm and12-byte consumed record",
+      "base_repo": "assets/external/gh_avp2_recon",
+      "base_path": "src/kernel/sys/win/client.cpp",
+      "note": "Back-evolved SetupArgs ordinary-source ownership extension; no command-file expansion in shippingtarget."
+     },
+     {
+      "date": "2026-10-08",
+      "worker": "region-lead-5",
+      "origin": "BINARY_GUIDED CRTidentified nativeWinMain entry andobservedopaquehook boundaries",
+      "base_repo": "assets/external/gh_avp2_recon",
+      "base_path": "src/kernel/sys/win/client.cpp",
+      "note": "Two hook namesOURS/no bodyclaim; Client6bdc0 returns1, Client20b40 ret. DirectWinMain3f30 confirmed LIBCMT wincrt0 CRT entrycalls. No laterSEH/demo repetition."
+     },
+     {
+      "date": "2026-10-08",
+      "worker": "region-lead-5",
+      "note": "WinMain candidate remains PRIVATE/unpublished because guessedopaquehook alias creates bijectivebinding regression withDummyPortalTest. No sourcecoveragecredit; no hookbody or syntheticTU invented. Nativecodebyte equality remains exploratory only."
+     }
+    ]
    }
   }
  },

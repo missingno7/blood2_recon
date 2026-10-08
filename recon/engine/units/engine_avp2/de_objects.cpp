@@ -287,3 +287,82 @@ void obj_RemoveNodeObjFromBsp(DObject *pObject)
 		obj_RemovePolyGridFromLeaves((PolyGrid *)pObject);
 }
 
+
+// Native Server838a calls retained geometry-owned helper8532. Declaration
+// reuses its genuine float-array ABI; no extra quaternion definition/emission.
+void quat_ConvertToMatrix(float *, float (*)[4]);
+// de_objects.cpp -- world-model forward and inverse transforms.
+//
+// Ownership evidence: AVP2-Reconstructed src/world/de_objects.cpp contains
+// obj_SetupWorldModelTransform (LITHTECH 0x004306c0); AVP2 and the later Jupiter source keep this
+// routine in de_objects.cpp, while MoveObject.cpp only declares/calls it. Blood II's Server.dll
+// places the routine at 0x838a immediately after the de_nodes object-link group and emits its first
+// used matrix helpers afterward. The body below is back-evolved to the LT1 object/world layouts.
+// Local view field names/layout beyond existing DObject and DMatrix evidence are OURS.
+
+
+struct WorldModelInstance_t;
+
+struct OriginalWorldBspTransformView
+{
+	BYTE        m_Unk_00[0x11c];
+	DVector     m_WorldTranslation;     // +0x11c (de_world_lt1.h, strict world layout)
+};
+
+struct WorldDataTransformView
+{
+	void        *m_pWorldBsp;           // +0x00
+	OriginalWorldBspTransformView *m_pOriginalBsp; // +0x04 (target loads WorldData+4)
+};
+
+struct WorldModelTransformView
+{
+	DObject     m_Object;               // +0x000..+0x127
+	WorldDataTransformView *m_pWorldData; // +0x128
+	DMatrix     m_Transform;            // +0x12c
+	DMatrix     m_BackTransform;        // +0x16c
+};
+
+typedef char WorldModelTransformView_size[(sizeof(WorldModelTransformView) == 0x1ac) ? 1 : -1];
+
+void obj_SetupWorldModelTransform(WorldModelInstance_t *pWorldModel)
+{
+	WorldModelTransformView *pInstance;
+	OriginalWorldBspTransformView *pOriginalBsp;
+	DVector relativePosition;
+	DMatrix backTranslation;
+	DMatrix forwardTranslation;
+	DMatrix rotation;
+	DMatrix intermediate;
+
+	pInstance = (WorldModelTransformView *)pWorldModel;
+	pOriginalBsp = pInstance->m_pWorldData->m_pOriginalBsp;
+
+	// Rotate about the original world's translation, then place the model at its object position.
+	relativePosition = pInstance->m_Object.m_Pos - pOriginalBsp->m_WorldTranslation;
+
+	Mat_Identity(&backTranslation);
+	backTranslation.m[0][3] = -pOriginalBsp->m_WorldTranslation.x;
+	backTranslation.m[1][3] = -pOriginalBsp->m_WorldTranslation.y;
+	backTranslation.m[2][3] = -pOriginalBsp->m_WorldTranslation.z;
+
+	Mat_Identity(&forwardTranslation);
+	forwardTranslation.m[0][3] = pOriginalBsp->m_WorldTranslation.x + relativePosition.x;
+	forwardTranslation.m[1][3] = pOriginalBsp->m_WorldTranslation.y + relativePosition.y;
+	forwardTranslation.m[2][3] = pOriginalBsp->m_WorldTranslation.z + relativePosition.z;
+
+	quat_ConvertToMatrix((float *)&pInstance->m_Object.m_Rotation, rotation.m);
+	MatMul(&intermediate, &forwardTranslation, &rotation);
+	MatMul(&pInstance->m_Transform, &intermediate, &backTranslation);
+
+	// For the inverse rigid transform, transpose the rotation and invert both translations.
+	backTranslation.m[0][3] = -backTranslation.m[0][3];
+	backTranslation.m[1][3] = -backTranslation.m[1][3];
+	backTranslation.m[2][3] = -backTranslation.m[2][3];
+	forwardTranslation.m[0][3] = -forwardTranslation.m[0][3];
+	forwardTranslation.m[1][3] = -forwardTranslation.m[1][3];
+	forwardTranslation.m[2][3] = -forwardTranslation.m[2][3];
+	MatTranspose3x3(&rotation);
+	MatMul(&intermediate, &backTranslation, &rotation);
+	MatMul(&pInstance->m_BackTransform, &intermediate, &forwardTranslation);
+}

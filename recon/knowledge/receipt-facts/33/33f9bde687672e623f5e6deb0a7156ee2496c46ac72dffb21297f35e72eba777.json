@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Any incorrect event-table/call/record semantics or protected strict/binding regression rejects publication; no introduced asm, volatile, pragmas, placement or deadguard."}

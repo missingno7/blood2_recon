@@ -15,9 +15,10 @@ class CmdLineArgs {
 public:
     char **m_Argv;
     int m_Argc;
+    char *m_pArgBuffer; // native SetupArgs +8; seed name
 };
 typedef char StartupGlob924[(sizeof(ClientGlob)==0x924)?1:-1];
-typedef char StartupArgs8[(sizeof(CmdLineArgs)==8)?1:-1];
+typedef char StartupArgs12[(sizeof(CmdLineArgs)==12)?1:-1];
 extern int g_CV_HighPriority, g_bShowRunningTime, g_bNullRender;
 extern DWORD g_EngineStartMS;
 char *cl_FindArg(const char *, int, char **);
@@ -240,4 +241,267 @@ END_MAINLOOP:
     }
 
     return nExitValue;
+}
+
+// OURS private boundary declarations/prefix view, all measured in native3700.
+// Reuse genuine/recovered shared layouts, never alter shared headers.
+#include "musicmgr.h"
+#include "soundmgr.h"
+class CMusicMgr : public SMusicMgr {};
+CSoundMgr *GetSoundMgr();
+CMusicMgr *GetMusicMgr();
+extern RMode g_RMode;
+DRESULT r_InitRender(CClientMgr *, RMode *);
+void dsi_OnClientShutdown(char *);
+BOOL dsi_IsConsoleUp();
+void con_CycleCommandsBack();
+void con_CycleCommandsForward();
+extern int g_CV_NumConsoleLines;
+extern char g_SSFile[];
+// OURS projection of genuine renderer table MakeScreenShot slot at491228.
+extern void (*g_RenderMakeScreenShot)(char *);
+inline BOOL ours_WindowSoundIsValid(CSoundMgr *sound)
+{
+    return sound->IsValid();
+}
+
+
+// AVP2/Jupiter callback back-evolved to native LT1 3700. No original source
+// claim; key/console/focus paths below follow the shipping oracle.
+LRESULT CALLBACK MainWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    char messageString[256], fileName[200];
+    int i;
+    FILE *fp;
+    PAINTSTRUCT ps;
+    WPARAM wSysParam;
+    if(g_ClientGlob.m_bProcessWindowMessages) {
+        switch(message) {
+        case WM_PAINT:
+            BeginPaint(hwnd,&ps);
+            EndPaint(hwnd,&ps);
+            return 0;
+        case WM_DESTROY:
+            dsi_OnClientShutdown(0);
+            return 0;
+// OURS: bounded WM_KEYDOWN / WM_KEYUP / WM_CHAR cases for Client.exe
+// MainWndProc at RVA 0x3700. Control flow is read from the native asm;
+// AVP2 client.cpp supplies source ancestry for the screenshot filename pattern.
+
+case WM_KEYDOWN:
+{
+	if (wParam == 0xC0)
+	{
+		if ((GetKeyState(VK_SHIFT) & 0x8000) &&
+			(GetKeyState(VK_CONTROL) & 0x8000))
+			g_CV_NumConsoleLines = 0;
+		else if (GetKeyState(VK_SHIFT) & 0x8000)
+			++g_CV_NumConsoleLines;
+		else if (GetKeyState(VK_CONTROL) & 0x8000)
+		{
+			--g_CV_NumConsoleLines;
+		}
+		else
+		{
+			g_ClientGlob.m_bIsConsoleUp = !g_ClientGlob.m_bIsConsoleUp;
+			if (!g_ClientGlob.m_bIsConsoleUp &&
+				g_ClientGlob.m_pClientMgr &&
+				g_ClientGlob.m_pClientMgr->m_InputMgr)
+			{
+				g_ClientGlob.m_pClientMgr->m_InputMgr->FlushInputBuffers(
+					g_ClientGlob.m_pClientMgr->m_InputMgr);
+			}
+		}
+
+		if (g_CV_NumConsoleLines < 0)
+			g_CV_NumConsoleLines = 0;
+		else if (g_CV_NumConsoleLines > 90)
+			g_CV_NumConsoleLines = 90;
+		return 0;
+	}
+
+	// The native handler performs these as separate calls in this order.
+	if (dsi_IsConsoleUp() && wParam == VK_UP)
+	{
+		con_CycleCommandsBack();
+		return 0;
+	}
+	if (dsi_IsConsoleUp() && wParam == VK_DOWN)
+	{
+		con_CycleCommandsForward();
+		return 0;
+	}
+	if (dsi_IsConsoleUp())
+		return 0;
+
+	if (g_ClientGlob.m_nKeyDowns < MAX_KEYBUFFER)
+	{
+		g_ClientGlob.m_KeyDowns[g_ClientGlob.m_nKeyDowns] = (DWORD)wParam;
+		g_ClientGlob.m_KeyDownReps[g_ClientGlob.m_nKeyDowns] = (BOOL)(lParam & 0x7FFF);
+		++g_ClientGlob.m_nKeyDowns;
+	}
+	return 0;
+}
+
+case WM_KEYUP:
+{
+	if (wParam == VK_F8)
+	{
+		// OURS local names; the native search limit and file pattern are observed.
+		char screenshotName[200];
+		FILE *screenshotFile;
+		int screenshotIndex;
+
+		for (screenshotIndex = 0; screenshotIndex < 3000; ++screenshotIndex)
+		{
+			sprintf(screenshotName, "%s%d.bmp", g_SSFile, screenshotIndex);
+			screenshotFile = fopen(screenshotName, "rb");
+			if (screenshotFile)
+			{
+				fclose(screenshotFile);
+			}
+			else
+			{
+				g_RenderMakeScreenShot(screenshotName);
+				break;
+			}
+		}
+	}
+	else if (!dsi_IsConsoleUp() && g_ClientGlob.m_nKeyUps < MAX_KEYBUFFER)
+	{
+		g_ClientGlob.m_KeyUps[g_ClientGlob.m_nKeyUps++] = (DWORD)wParam;
+	}
+	return 0;
+}
+
+case WM_CHAR:
+{
+	if (!dsi_IsConsoleUp())
+		return 0;
+
+	if (wParam == 0x60 || g_ClientGlob.m_nKeyDowns >= MAX_KEYBUFFER)
+		return 0;
+
+	g_ClientGlob.m_KeyDowns[g_ClientGlob.m_nKeyDowns] = (DWORD)(wParam & 0x7F);
+	g_ClientGlob.m_KeyDownReps[g_ClientGlob.m_nKeyDowns] =
+		(BOOL)(((DWORD)lParam >> 14) & 1);
+	++g_ClientGlob.m_nKeyDowns;
+	return 0;
+}
+
+// Native message-table has no WM_ERASEBKGND or null-render focus event paths.
+case WM_ACTIVATEAPP:
+    if(!g_bNullRender && !g_ClientGlob.m_bDialogUp) {
+        if(wParam) {
+            if(g_ClientGlob.m_bLostFocus) {
+                if(!g_ClientGlob.m_bRendererShutdown) {
+                    OutputDebugString("Regained focus.. initializing renderer.\n");
+                    if(r_InitRender(g_ClientGlob.m_pClientMgr, &g_RMode)!=DE_OK) {
+                        dsi_SetupMessage(messageString, sizeof(messageString)-1,
+                            DE_UNABLETORESTOREVIDEO, 0);
+                        dsi_OnClientShutdown(messageString);
+                    }
+                }
+                CSoundMgr *sound=(CSoundMgr*)g_ClientGlob.m_pClientMgr->m_SoundMgr;
+                if(ours_WindowSoundIsValid(sound)) sound->ReacquireDigitalHandle();
+            }
+            g_ClientGlob.m_pClientMgr->ClearInput();
+            g_ClientGlob.m_bLostFocus=FALSE;
+            g_ClientGlob.m_bClientActive=TRUE;
+        } else {
+            OutputDebugString("Losing focus.. shutting down renderer.\n");
+            r_TermRender(g_ClientGlob.m_pClientMgr,1);
+            g_ClientGlob.m_pClientMgr->ClearInput();
+            g_ClientGlob.m_bLostFocus=TRUE;
+            g_ClientGlob.m_bClientActive=FALSE;
+            if(!g_ClientGlob.m_bAppClosing) {
+                CSoundMgr *sound=(CSoundMgr*)g_ClientGlob.m_pClientMgr->m_SoundMgr;
+                if(ours_WindowSoundIsValid(sound)) sound->ReleaseDigitalHandle();
+            }
+        }
+    }
+    return 0;
+case WM_SYSCOMMAND:
+    wSysParam=wParam & 0xfff0;
+    if(wSysParam==SC_KEYMENU) return TRUE;
+    if(wSysParam==SC_SCREENSAVE || wSysParam==SC_MONITORPOWER) {
+        if(!IsIconic(hwnd)) return TRUE;
+    }
+    if(wSysParam==SC_CLOSE) {
+        g_ClientGlob.m_bAppClosing=TRUE;
+        if(ours_WindowSoundIsValid(GetSoundMgr())) GetSoundMgr()->StopAllSounds();
+        if(GetMusicMgr() && GetMusicMgr()->m_bValid) GetMusicMgr()->Stop(0);
+    }
+    break;
+
+        }
+    }
+    return DefWindowProc(hwnd,message,wParam,lParam);
+}
+
+// Native Client.exe 0x3d50. Back-evolved from AVP2 kernel/sys/win/client.cpp.
+// LT1 has no command-file expansion here; the native CRT allocations are retained.
+BOOL SetupArgs(CmdLineArgs *pArgs)
+{
+    enum { MAX_NUM_ARGS = 150, MAX_ARG_LENGTH = 200 };
+    typedef int (*GetLithtechCommandLineFn)(int, char **, int *, char **, int, int);
+    int nArgs, i, status;
+    char *argPointers[MAX_NUM_ARGS];
+    char argBuffer[MAX_NUM_ARGS][MAX_ARG_LENGTH];
+    HINSTANCE hModule;
+    GetLithtechCommandLineFn fn;
+    unsigned long totalLen;
+    char *pCur;
+
+    for (i = 0; i < MAX_NUM_ARGS; ++i)
+    {
+        argPointers[i] = argBuffer[i];
+        argBuffer[i][0] = 0;
+    }
+
+    if (cl_FindCommandLineArg("launch"))
+    {
+        status = 0;
+        hModule = LoadLibrary("launch.dll");
+        if (hModule)
+        {
+            fn = (GetLithtechCommandLineFn)GetProcAddress(hModule, "GetLithTechCommandLine");
+            if (fn)
+                status = fn(__argc, __argv, &nArgs, argPointers, MAX_NUM_ARGS, MAX_ARG_LENGTH);
+            FreeLibrary(hModule);
+        }
+        if (!status)
+        {
+            MessageBox(NULL, "Unable to load launch.dll.", "LithTech", MB_OK);
+            return FALSE;
+        }
+    }
+    else
+    {
+        for (i = 0; i < __argc; ++i)
+        {
+            strncpy(argBuffer[i], __argv[i], MAX_ARG_LENGTH);
+            argBuffer[i][MAX_ARG_LENGTH - 1] = 0;
+        }
+        nArgs = __argc;
+    }
+
+    totalLen = 0;
+    for (i = 0; i < nArgs; ++i)
+        totalLen += strlen(argPointers[i]) + 1;
+
+    pArgs->m_pArgBuffer = (char *)malloc(totalLen);
+    pArgs->m_Argv = (char **)malloc(nArgs * sizeof(char *));
+    if (!pArgs->m_pArgBuffer || !pArgs->m_Argv)
+        return FALSE;
+
+    pCur = pArgs->m_pArgBuffer;
+    for (i = 0; i < nArgs; ++i)
+    {
+        strcpy(pCur, argPointers[i]);
+        pArgs->m_Argv[i] = pCur;
+        pCur += strlen(argPointers[i]) + 1;
+    }
+    pArgs->m_Argc = nArgs;
+    return TRUE;
 }

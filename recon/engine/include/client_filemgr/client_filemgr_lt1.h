@@ -39,10 +39,13 @@ struct ServerFile_t {
     char *m_Filename;
 };
 struct StructBank_t {
-    unsigned char m_Unused_00[8];
-    unsigned long m_StructSize;
-    unsigned char m_Unused_0c[0x0c];
-    void *m_pFreeList;
+    unsigned long m_StructSize;       // +0x00, native sb_Init
+    unsigned long m_AlignedStructSize;// +0x04
+    unsigned long m_CacheSize;        // +0x08
+    unsigned long m_nPages;           // +0x0c
+    unsigned long m_nTotalObjects;    // +0x10
+    void *m_PageHead;                 // +0x14
+    void *m_pFreeList;                // +0x18
     unsigned char m_Unused_1c[4];
     void Free(void *p) {
         *(void **)p = m_pFreeList;
@@ -50,6 +53,7 @@ struct StructBank_t {
     }
 };
 // OURS: offsets inferred from sibling field layout and the Blood II caller accesses.
+class CClientMgr;
 struct ClientFileMgr_t {
     DLink m_FileTrees;
     CStringHolder m_Strings;
@@ -59,7 +63,10 @@ struct ClientFileMgr_t {
     DLink m_ServerFiles[100];
     DLink m_FileIdentifiers[200];
     void *m_hFTClient;
+    CClientMgr *m_pClientMgr; // +0xe74; native cf_Init allocates0xe78 bytes
 };
 #endif
 
 
+
+typedef char CFMSizeE78[(sizeof(ClientFileMgr_t)==0xe78)?1:-1];

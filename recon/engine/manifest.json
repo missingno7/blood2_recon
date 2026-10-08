@@ -3132,11 +3132,12 @@
      "?cm_AddToObjectMap@@YAXPAVCClientMgr@@G@Z": "0x2380",
      "?cm_ClearObjectMapEntry@@YAXPAVCClientMgr@@G@Z": "0x2410",
      "?cm_FindObject@@YAPAVDObject@@PAVCClientMgr@@G@Z": "0x2450",
-     "?cm_FindRecord@@YAPAUDRecord_t@@PAVCClientMgr@@G@Z": "0x2480"
+     "?cm_FindRecord@@YAPAUDRecord_t@@PAVCClientMgr@@G@Z": "0x2480",
+     "?ForwardMessagesToScript@CClientMgr@@QAEXXZ": "0x1e60"
     }
    },
    "not_linked": {},
-   "notes": "Adopted from the managers seed pass (docs/seed_pass/managers.md; plan build/seedpass/managers/manifest.json). Slice of the original file.",
+   "notes": "Adopted from the managers seed pass (docs/seed_pass/managers.md; plan build/seedpass/managers/manifest.json). Slice of the original file. region-lead-5: real155B keyboard-message forwarding bodyhole recovered in existingCUtil native/Shogo-order slot; correct ClientShellDE OnKeyDown14/OnKeyUp18 ABI and dsi count/get/clear hooks. Genuine method/context declarations reused; parentstrict functions protected.",
    "include_dirs": [
     "recon/engine/include/managers",
     "recon/engine/DE/Shared",
@@ -5294,11 +5295,33 @@
      "?con_CycleCommandsBack@@YAXXZ": "0x16740",
      "?con_CycleCommandsForward@@YAXXZ": "0x16780",
      "?con_Printf@@YAXKHPADZZ": "0x16ca0",
-     "?con_WhitePrintf@@YAXPADZZ": "0x16d00"
+     "?con_WhitePrintf@@YAXPADZZ": "0x16d00",
+     "??0CConCommandBox@@QAE@XZ": "0x15d80",
+     "?Term@CConCommandBox@@QAEXXZ": "0x15dc0",
+     "?Draw@CConCommandBox@@QAEXXZ": "0x15dd0",
+     "?con_GetTextWidth@@YAKPADPAG@Z": "0x15ee0",
+     "?con_DrawTextLine@@YAXPAURenderStruct_t@@PADPAUDRect_t@@KPAGH33G@Z": "0x15f10",
+     "?OnKeyPress@CConCommandBox@@QAEXD@Z": "0x160e0",
+     "?con_Term@@YAXH@Z": "0x16120",
+     "?con_TermFont@@YAXPAUCConsole@@@Z": "0x161b0",
+     "?con_TermCommandList@@YAXPAUCConsole@@@Z": "0x161d0",
+     "?con_InitBare@@YAHXZ": "0x16210",
+     "?con_AllocateTextLines@@YAXPAUCConsole@@@Z": "0x16230",
+     "?con_LoadBackground@@YAHXZ": "0x162c0",
+     "?con_FreeBackground@@YAXPAUCConsole@@@Z": "0x16330",
+     "?con_Init@@YAHPAUDRect_t@@P6AXPAD@ZPAURenderStruct_t@@@Z": "0x16350",
+     "?con_InitFont@@YAHPAUCConsole@@@Z": "0x16460",
+     "?con_InitCommandList@@YAXPAUCConsole@@@Z": "0x166d0",
+     "?con_Draw@@YAXXZ": "0x167d0",
+     "?con_DrawBorderedRect@@YAXPAURenderStruct_t@@KKUDRect_t@@@Z": "0x16870",
+     "?con_DrawTextLines@@YAXPAUCConsole@@H@Z": "0x16a80",
+     "?con_DrawSmall@@YAXH@Z": "0x16b90",
+     "?con_OnKeyPress@@YAXD@Z": "0x16d40",
+     "?con_AddCommand@@YAXPAUCConsole@@PAD@Z": "0x16da0"
     }
    },
    "original": "console.cpp (AVP2 filename and Shogo client console-function cluster; partial TU reconstruction)",
-   "notes": "Wave 5: own binary-guided console history and variadic output wrappers, Client.exe 0x16730..0x167cf and 0x16ca0..0x16d3f; con_PrintString 0x16bb0 remains a measured source-form residue. Layout offsets from retail code and Shogo names. See LOG.md.",
+   "notes": "Wave 5: own binary-guided console history and variadic output wrappers, Client.exe 0x16730..0x167cf and 0x16ca0..0x16d3f; con_PrintString 0x16bb0 remains a measured source-form residue. Layout offsets from retail code and Shogo names. See LOG.md. region-lead-5: completepreviously-missing console lifecycle/font/background/commandbox/drawing source; nativeConsole398/CommandBox128/fontMetrics256words reconstructed withoutsharedheader edits. Existinghistory/print bodies retained. NativeInitFont16460 continuesacrossbogus16570 atlasboundary throughRET166c0; no fabricatedsecondfunction. Two unusedreturn callerprototypes correctedtoBOOL inownedClientMgr consoleAPI seam; fulltwoTU cluster/all8 gate required.",
    "include_dirs": [
     "recon/engine/DE/Shared",
     "recon/engine/DE/win",
@@ -5308,7 +5331,8 @@
     "recon/libs/misc/game",
     "recon/libs/misc/common",
     "recon/engine/include/engine_jupiter",
-    "recon/libs/dhashtable"
+    "recon/libs/dhashtable",
+    "recon/engine/include/load_pcx"
    ]
   },
   {
@@ -5492,10 +5516,20 @@
      "?cf_GetFileList@@YAPAUFileEntry_t@@PAUClientFileMgr_t@@PAD@Z": "0x4620",
      "?cf_OpenFileIdent@@YAPAVDStream@@PAUClientFileMgr_t@@PAUFileIdentifier_t@@@Z": "0x4880",
      "?cf_OpenFile@@YAPAVDStream@@PAUClientFileMgr_t@@PAUFileRef_t@@@Z": "0x48b0",
-     "?cf_CopyFile@@YAKPAUClientFileMgr_t@@PAD1@Z": "0x4940"
+     "?cf_CopyFile@@YAKPAUClientFileMgr_t@@PAD1@Z": "0x4940",
+     "?cf_Init@@YAPAUClientFileMgr_t@@PAVCClientMgr@@@Z": "0x4060",
+     "?cf_Term@@YAXPAUClientFileMgr_t@@@Z": "0x4140",
+     "?cf_ProcessPacket@@YAXPAUClientFileMgr_t@@PAVCPacket@@@Z": "0x41e0",
+     "?cf_OnConnect@@YAXPAUClientFileMgr_t@@PAVCBaseConn@@@Z": "0x4200",
+     "?cf_OnNewFile@@YAHPAUFTClient_t@@PADKK@Z": "0x4290",
+     "?cf_GetFileIdentifier@@YAPAUFileIdentifier_t@@PAUClientFileMgr_t@@PAUFileRef_t@@E@Z": "0x4690",
+     "?cf_OnFileDone@@YAHPAUFTClient_t@@@Z": "0x4470",
+     "?cf_OnFn08@@YAXXZ": "0x4480",
+     "?cf_OnFn0C@@YAXXZ": "0x4480",
+     "?cf_OnFn10@@YAXXZ": "0x4480"
     }
    },
-   "notes": "Wave 5 partial TU: ten exact functions with LT1 CStringHolder and StructBank layout, verified both full engine baseline protection and stored-form reproduction. cf_GetFileIdentifier remains scratch-only. Names from Shogo Mac, layout and branches from retail disassembly; see LOG.md.",
+   "notes": "Wave 5 partial TU: ten exact functions with LT1 CStringHolder and StructBank layout, verified both full engine baseline protection and stored-form reproduction. cf_GetFileIdentifier remains scratch-only. Names from Shogo Mac, layout and branches from retail disassembly; see LOG.md. region-lead-5: sixgenuineFileMgr bodyholes1319B +fouruniquecallback bytes recoveredinexistingnative/Shogo/AVP2 TU. Privateheader normalizesstandardStructBank prefixlabels while20B slots/oldfieldoffsets unchanged, addsnativeCClientMgr ownerE74 (totalE78). Existingtenstrict algorithms untouched. Oldlt1 exacttype equality/no laterwildcard/DisconnectCode semantics retained; 1cFTCInit payloadnative callbacktable checked. Onlyunchangedall8 gatepublishes.",
    "include_dirs": [
     "recon/engine/include/client_filemgr",
     "recon/engine/DE/Shared",
@@ -6263,7 +6297,9 @@
      "?cl_FindCommandLineArg@@YAPADPBD@Z": "0x31e0",
      "?RunClientApp@@YAHPAXPAVCmdLineArgs@@@Z": "0x3200",
      "?StartClient@@YAHPAUClientGlob@@PAVCmdLineArgs@@@Z": "0x3590",
-     "?MainWndProc@@YGJPAXIIJ@Z": "0x3700"
+     "?MainWndProc@@YGJPAXIIJ@Z": "0x3700",
+     "?SetupArgs@@YAHPAVCmdLineArgs@@@Z": "0x3d50",
+     "_WinMain@16": "0x3f30"
     }
    },
    "include_dirs": [
@@ -6281,9 +6317,10 @@
     "recon/libs/dhashtable",
     "recon/libs/packet",
     "recon/engine/DE/MiniServ",
-    "recon/engine/DE/NewNet"
+    "recon/engine/DE/NewNet",
+    "recon/engine/include/clientde_impl"
    ],
-   "notes": " region-lead-4: complete native3200/3590 startup source pair next to accepted3130/31e0 helpers. Existing client.obj bucket retained; originalLT1 path remains hypothesized through AVP2/Jupiter/Mac lineage. ProvenClientGlob924 from dsys_interface.h, nativeCmdLineArgs prefix argv0/argc4, nativeWin32 loop/startup flow and B2.0 identical ancestor support source. Callback MainWndProc3700 is a measured external declaration, no source credit. Genuine CRT _controlfp precision control replaces descendant inline asm with ordinary C++ API; expected codegen residue explicitly recorded, no inventedasm/volatile/pragmas. Existing strict helpers/all8 parents protected by unchanged gate."
+   "notes": " region-lead-4: complete native3200/3590 startup source pair next to accepted3130/31e0 helpers. Existing client.obj bucket retained; originalLT1 path remains hypothesized through AVP2/Jupiter/Mac lineage. ProvenClientGlob924 from dsys_interface.h, nativeCmdLineArgs prefix argv0/argc4, nativeWin32 loop/startup flow and B2.0 identical ancestor support source. Callback MainWndProc3700 is a measured external declaration, no source credit. Genuine CRT _controlfp precision control replaces descendant inline asm with ordinary C++ API; expected codegen residue explicitly recorded, no inventedasm/volatile/pragmas. Existing strict helpers/all8 parents protected by unchanged gate. region-lead-5: nativeMainWndProc3700/1607B body recovered in existingWindows-client source bucket. Native message-table/key/console/char/screenshot/focus/close semantics back-evolved fromAVP2; realClientGlob,InputMgr,CSoundMgr andSMusicMgr ABI reused. No nullrender focus events/cursorMgr/ClientShellOnEvent/ERASE branch fromlaterseed. Parent preserves all oldsource helpers and uses genuineheaders, no shared ABI changes. Renderer screenshotdata projection at491228 isOURS, same establishedg_Render field-projection pattern asClientMgr; no renderer source edits. region-lead-5: native SetupArgs3d50 added with genuine12B CmdLineArgs argv0/argc4/buffer8; AVP2 cmdfile additions removed, CRTmalloc retained. Complete launchDLL/input buffer ownership source, no sharedheaders. region-lead-5: CRTwincrt0 directWinMain3f30 entry recovered. Two opaque nativeout-of-unit hooks6bdc0/20b40 retain observedinstance-argument ABI; originalnames/roles unknown and markedOURS, no hookbody/sourcecredit. AVP2 ClientWinMain/SEH split anddemorepeats absent. WinMain PRIVATE candidate withheld: codebytes identical butopaqueEntryCheck aliases protectedDummyPortalTest6bdc0 andbreaks bijectivebinding; no canonicalWinMainbody/sourcecredit. WinMain locator retained as independentlyCRTproven target; unknownhooks have no canonicaldefinitions."
   },
   {
    "source": "recon/engine/DE/win/de_video.cpp",
@@ -6365,7 +6402,9 @@
      "_$E2": "0x1c730",
      "_$E1": "0x1c740",
      "_$E5": "0x1c790",
-     "_$E4": "0x1c7a0"
+     "_$E4": "0x1c7a0",
+     "?obj_AddPolyGridToLeaves@@YAXPAUWorldBsp_t@@PAUPolyGrid_t@@@Z": "0x1c9d0",
+     "?obj_SetupWorldModelTransform@@YAXPAUWorldModelInstance_t@@@Z": "0x1ce10"
     },
     "Server.dll": {
      "?obj_Init@@YAXXZ": "0x7f8e",
@@ -6379,7 +6418,9 @@
      "_$E2": "0x7f30",
      "_$E1": "0x7f35",
      "_$E5": "0x7f7c",
-     "_$E4": "0x7f81"
+     "_$E4": "0x7f81",
+     "?obj_AddPolyGridToLeaves@@YAXPAUWorldBsp_t@@PAUPolyGrid_t@@@Z": "0x811b",
+     "?obj_SetupWorldModelTransform@@YAXPAUWorldModelInstance_t@@@Z": "0x838a"
     }
    },
    "include_dirs": [
@@ -6398,7 +6439,7 @@
     "recon/libs/lt1quat",
     "recon/engine/include"
    ],
-   "notes": "region-lead-2: complete previously source-absent LT1 object/PolyGrid BSP membership unit. Node34/FastNode18/Leaf30/LeafLink20 views verified against native accesses and existing de_world_lt1.h; no shared-header edits. Preserve protected void AddNode ABI; native incidental EAX pointer remains an explicit uncertainty. FASTNODE sentinels remain owned de_mainworld.cpp. Search3 preliminary leaf-only TU rejected: new MatVMul constant conflicts with existing strict quat copy; sentinel source chain corrected from native store order (binding addresses proved side slots reversed). Recover entire LT1 working ownership region with transform, leaving original header-helper claims protected. SOURCE-SAFE SUBSET checkpoint: AddPolyGrid/WorldModelTransform complete bodies remain private, not published or counted as source. Keep full TU source/registration handoff. New generic constructor Client1460 and Server sb_Allocate1a1c copies IGNORED because original strict keeper copies remain protected; no header-copy gains claimed. Original LT1 filename remains hypothesis.",
+   "notes": "region-lead-2: complete previously source-absent LT1 object/PolyGrid BSP membership unit. Node34/FastNode18/Leaf30/LeafLink20 views verified against native accesses and existing de_world_lt1.h; no shared-header edits. Preserve protected void AddNode ABI; native incidental EAX pointer remains an explicit uncertainty. FASTNODE sentinels remain owned de_mainworld.cpp. Search3 preliminary leaf-only TU rejected: new MatVMul constant conflicts with existing strict quat copy; sentinel source chain corrected from native store order (binding addresses proved side slots reversed). Recover entire LT1 working ownership region with transform, leaving original header-helper claims protected. SOURCE-SAFE SUBSET checkpoint: AddPolyGrid/WorldModelTransform complete bodies remain private, not published or counted as source. Keep full TU source/registration handoff. New generic constructor Client1460 and Server sb_Allocate1a1c copies IGNORED because original strict keeper copies remain protected; no header-copy gains claimed. Original LT1 filename remains hypothesis. region-lead-5: missingAddPolyGridToLeaves667/282 andWorldModelTransform1206/424 sourceclosure re-entry. Native838a callsretainedgeometry8532; floatarrayquat declaredexternallyratherthanincludingits inlinebody. Existingnode/leafsource untouched; recoveredprivatefullworldinstance1ac uses bothmatrices12c/16c andworlddata+4/originalBSP11c, no sharedheaderedits. Publication requiresno strict/bindingregression.",
    "ignore": {
     "Client.exe": [
      "??_H@YGXPAXIHP6EX0@Z@Z"
@@ -6449,6 +6490,108 @@
     "recon/libs/dhashtable"
    ],
    "notes": "region-lead-3: complete missing LT1 three-function memory/scene statistics unit; native strings and call/counter identities. New query/global names OURS where original spelling unknown. All counts are factual oracle observations; no metrics or verifier changed."
+  },
+  {
+   "source": "recon/engine/units/engine_avp2/setupobject.cpp",
+   "obj": "setupobject.obj",
+   "original": "setupobject.cpp source-family hypothesis supported by Shogo signatures, AVP2 client/setupobject.cpp, native loading/callback adjacency and10-entry table",
+   "modules": [
+    "Client.exe"
+   ],
+   "functions": {
+    "Client.exe": {
+     "?LoadSprite@@YAKPAVCClientMgr@@PAUFileRef_t@@PAPAUSprite_t@@@Z": "0x58970",
+     "?LoadModel@@YAKPAVCClientMgr@@PAUFileRef_t@@PAPAUModel_t@@@Z": "0x58b10",
+     "?ModelExtraInit@@YAKPAVCClientMgr@@PAVDObject@@PAUInternalObjectSetup_t@@H@Z": "0x58d10",
+     "?WorldModelExtraInit@@YAKPAVCClientMgr@@PAVDObject@@PAUInternalObjectSetup_t@@H@Z": "0x58d70",
+     "?SpriteExtraInit@@YAKPAVCClientMgr@@PAVDObject@@PAUInternalObjectSetup_t@@H@Z": "0x58e60",
+     "?ContainerExtraInit@@YAKPAVCClientMgr@@PAVDObject@@PAUInternalObjectSetup_t@@H@Z": "0x58eb0",
+     "?so_ExtraInit@@YAKPAVCClientMgr@@PAVDObject@@PAUInternalObjectSetup_t@@H@Z": "0x58ef0"
+    }
+   },
+   "include_dirs": [
+    "recon/engine/include/engine_avp2",
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/engine/include/managers",
+    "recon/libs/packet"
+   ],
+   "notes": "region-lead-5: integrator registers nativeClient setup/loading unit seven absentbodies1418 nativebytes. Existing sharedABI reused; minimalFileRef/FileIdentifier views establishedinClientShell, Model/Nexus guard; consumednativeModelSkin128/Tracker12c andSpriteTracker128 privateviews markedOURS. Cache/stream/error/list/leech algorithms andtenentrytable measured; completeordinary candidate throughunchangedall8 gate. ExactoriginalLT1 filename/path remains hypothesis; no syntheticTU split/placement."
+  },
+  {
+   "source": "recon/engine/units/engine_jupiter/musicdriver.cpp",
+   "obj": "musicdriver.obj",
+   "modules": [
+    "Client.exe"
+   ],
+   "original": "musicdriver.cpp source-family ownership supported by Shogo/AVP2/nativeadjacency; originalLT1 pathuncertain",
+   "functions": {
+    "Client.exe": {
+     "?music_ConsolePrint@@YAXPADZZ": "0x3e7a0",
+     "?music_InitDriver@@YAHPADPAUSMusicMgr_t@@@Z": "0x3e7e0",
+     "?music_TermDriver@@YAXXZ": "0x3e8a0"
+    }
+   },
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/Client",
+    "recon/engine/include/engine_jupiter",
+    "recon/engine/units/engine_avp2",
+    "recon/engine/units/managers",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/managers",
+    "recon/engine/include/engine_avp2",
+    "recon/libs/dhashtable",
+    "recon/libs/packet",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/engine/include/clientde_impl"
+   ],
+   "notes": "region-lead-5: integratorregisters completepreviously-unwritten nativeClient music sourceisland. SharedABI unchanged; existingSMusicMgr6c interface (ima secondoracle) orConsoleState/DECommandVar reused. Fullordinary bodycandidate throughunchangedall8 promotion; no compiler/placement hacks. Nativevsprintf foroldmusic format, nativewtc logopen/callback ordering."
+  },
+  {
+   "source": "recon/engine/units/engine_avp2/errorlog.cpp",
+   "obj": "errorlog.obj",
+   "modules": [
+    "Client.exe"
+   ],
+   "original": "errorlog.cpp source-family ownership supported by Shogo/AVP2/nativeadjacency; originalLT1 pathuncertain",
+   "functions": {
+    "Client.exe": {
+     "?PrintToErrorLog@@YAXPAD@Z": "0x23200",
+     "?InitErrorLog@@YAXXZ": "0x23240",
+     "?TermErrorLog@@YAXXZ": "0x23290"
+    }
+   },
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/Client",
+    "recon/engine/include/engine_jupiter",
+    "recon/engine/units/engine_avp2",
+    "recon/engine/units/managers",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/managers",
+    "recon/engine/include/engine_avp2",
+    "recon/libs/dhashtable",
+    "recon/libs/packet",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/engine/include/clientde_impl"
+   ],
+   "notes": "region-lead-5: integratorregisters completepreviously-unwritten nativeClient error sourceisland. SharedABI unchanged; existingSMusicMgr6c interface (ima secondoracle) orConsoleState/DECommandVar reused. Fullordinary bodycandidate throughunchangedall8 promotion; no compiler/placement hacks. Nativevsprintf foroldmusic format, nativewtc logopen/callback ordering."
   }
  ]
 }
