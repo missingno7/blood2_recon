@@ -52,3 +52,19 @@ COMDAT matches are not gains; full builds catch this, single-object checks do no
 Side lead (not pursued): Client inline decisions of CPacket::WriteType/ReadType<BYTE> and
 CMoArray<BYTE> members disagree across 4-5 TUs (native calls WriteType<BYTE> 0x1820 where ours inlines
 it and calls Insert) -> packet.h per-TU accessor guards are the place to look.
+
+## Huffman: evidence-side reconstruction (parked, well characterised)
+Shogo Linux server.dll (GCC, unstripped) gives the unit inventory/order: ShowBytes(char*,uchar*,ulong)
+[strcpy/sprintf "%d "/strcat, clamp 20, dsi_PrintToConsole], HNode::HNode, GetIndex(Huffman*)
+[this - m_Nodes.GetArray()], Load, TracePath(HRep&) [recursive, IsLeaf], BuildHRep, Huffman::Huffman,
+Load, Encode, Decode [while(curBit<totalBits) *pOut++ = ReadNextToken(this,curBit,pIn)], HBNode ctor x2,
+Write, Count, static PopSmallest (BEFORE HuffmanBuilder::Begin), Begin, FeedData, Save; header inlines
+HNode::IsLeaf (m_Children[0]==NULL), Huffman::GetRoot (&m_Nodes[0]), inline ReadNextToken.
+Candidate H2 (candidates/opus-eng/hufabl/*, private): the Linux-structured Decode matches Blood II Client
+under the right TU context (probe), so it is the real form; Decode/Save/PopSmallest are all
+context-coupled (single-component ablations flip them together; PopSmallest flips oppositely C/S).
+Linux definition order of PopSmallest (prototype kept) is an independent lever: Server reaches its max (22)
+with no padding; joint C17/S22 zero-loss state exists at a common +4/+8/+12/+16 count shift. Tested
+genuine +4 lever (ShowBytes prototype in Huffman.h, named/unnamed): C Decode only, S loses Save -> not it
+(coupling is positional, not pure count). Parked: needs more original-context evidence (header contents).
+Dead-stripped members would need NOT_LINKED manifest rows when promoted.
