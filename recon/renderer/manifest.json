@@ -2396,11 +2396,13 @@
    "functions": {
     "d3d.ren": {
      "r_DrawCachedWorldTextureBatch": "0xe680",
-     "r_DrawCachedWorldTextureBatches": "0xe2b0"
+     "r_DrawCachedWorldTextureBatches": "0xe2b0",
+     "r_DrawLMPolies": "0xfb40"
     },
     "d3d.ren@sdk24.2a": {
      "r_DrawCachedWorldTextureBatches": "0xf2c0",
-     "r_DrawCachedWorldTextureBatch": "0xf5e0"
+     "r_DrawCachedWorldTextureBatch": "0xf5e0",
+     "r_DrawLMPolies": "0xfac0"
     }
    },
    "include_dirs": [

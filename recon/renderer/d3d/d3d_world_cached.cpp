@@ -361,3 +361,11 @@ void r_DrawCachedWorldTextureBatches()
     g_LMQHead=0;
 }
 
+
+// B2 0xfb40, the last function of this unit: r_EndDrawWorld (d3d_draw.cpp) calls it for the
+// dual-pass lightmap mode; the cached-world batches drain the shared LM queue.
+void r_DrawLMPolies()
+{
+    if(g_LMQHead)
+        r_DrawCachedWorldTextureBatches();
+}
