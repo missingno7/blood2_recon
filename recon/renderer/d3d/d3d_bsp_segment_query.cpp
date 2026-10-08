@@ -2,22 +2,8 @@
 // OURS: function and local names. Node/DVector/DPlane layouts come from the
 // verified engine header; visitor is an ordinary void(Node*) callback.
 #include "r_slots.h"
+#include "lt1_segment_query.h"
 #include <stddef.h>
-struct WorldPoly;
-// Verified Node prefix/children, rendered through the existing renderer tag.
-// Engine Node_t supplies the offset evidence; no incompatible engine typedefs imported.
-struct Node
-{
-    uint32 m_Flags;
-    WorldPoly *m_pPoly;
-    DPlane *m_pPlane;
-    uint8 m_Unknown0c[0x20];
-    Node *m_Sides[2];
-};
-struct OursModelPlaneHit { float values[4]; }; // same ordinary model-cloud output tag.
-typedef char OursNodeSize[(sizeof(Node)==0x34)?1:-1];
-typedef char OursNodeChildren[(offsetof(Node,m_Sides)==0x2c)?1:-1];
-
 struct OursSegmentWalkFrame
 {
     Node *deferredSide;

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"class":"prototype/type","classification":"heuristic","differing_bytes":142,"first_difference":8,"first_island_pattern":[["sub R, 0xc","call F","push A","call dword ptr [A]","test R, R"],["sub R, 0xc","call F","push R","mov dword ptr [R], 0","call dword ptr [0]"]],"islands":17,"shape_hash":"125dcdb31539c3bfec92","size_delta":null}}

@@ -7,24 +7,8 @@
 
 #include <math.h>
 #include "r_slots.h"
+#include "lt1_light_grid.h"
 #include "3d_ops.h"
-
-struct SpriteRGB
-{
-    uint8 b, g, r, a;
-};
-
-struct SpriteLightTable
-{
-    SpriteRGB *m_pData;          // +0, each sample is 4 bytes (B,G,R,A)
-    uint32 m_nData;              // +4; target body does not read this field
-    int m_Dims[3];               // +8, x/y/z dimensions
-    int m_DimsMinus1[3];         // +0x14, upper clamp values
-    int m_XSizeTimesYSize;       // +0x20, z-plane stride in samples
-    DVector m_BlockSize;         // +0x24; target body does not read this field
-    DVector m_InvBlockSize;      // +0x30
-    DVector m_LookupStart;       // +0x3c
-};
 
 typedef char OursLightTableSize[(sizeof(SpriteLightTable) == 0x48) ? 1 : -1];
 typedef char OursSpriteRGBSize[(sizeof(SpriteRGB) == 4) ? 1 : -1];

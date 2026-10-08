@@ -3,6 +3,7 @@
 // extents and writes are measured at 0x52354, 0x52360, and 0x5236c.
 #include <stddef.h>
 #include "r_slots.h"
+#include "lt1_light_grid.h"
 #include "3d_ops.h"
 
 struct LTObject;
@@ -11,9 +12,7 @@ struct MainWorld;
 struct WorldBsp;
 struct Node;
 struct PanningSkyInfo;
-struct SpriteLightTable;
 
-struct SpriteRGB { uint8 b, g, r, a; };
 struct OursModelSceneDescView
 {
     uint8 unknown00[0x1c];
@@ -53,7 +52,6 @@ uint8 ours_ModelFrameAlpha;                      // B2 +0x5236c; byte store only
 OursModelHookData ours_ModelHookData = { 0, 0, 0, &ours_ModelFrameLightColor };
 
 typedef void (*OursModelHookFn)(OursModelHookData *, void *);
-extern void w_GetLightVal(SpriteLightTable *, DVector *, SpriteRGB *);
 extern void d3d_CalcLightAdd(LTObject *, DVector *);
 
 // BINARY_GUIDED helper at B2 +0x10630 (68 bytes). SceneDesc +0xe8/+0xec are

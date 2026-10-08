@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":[],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":["d3d_world_light_add.obj!?ours_AddDynamicLightToWorldBsp@@YAXPAULTObject@@@Z"],"unchanged_strict":[]}}

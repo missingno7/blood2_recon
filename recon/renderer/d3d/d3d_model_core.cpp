@@ -172,10 +172,10 @@ LTObject *ours_ModelCurrentObject;                   // B2 +0x52418
 OursModelData *ours_ModelCurrentData;                // B2 +0x5241c
 
 extern uint8 ours_ModelColorBias;                   // B2 +0x52550
-extern uint32 ours_ModelAlphaOrLightmapMode;        // B2 +0x52bec
+extern int g_CV_CoolFog;        // B2 +0x52bec
 extern uint32 ours_ModelAlternatePlaneMode;         // B2 +0x52cbc
-extern uint32 ours_ModelContextPresent;             // B2 +0x52c38
-extern uint32 ours_ModelContextEnabled;             // B2 +0x52c34
+extern int g_CV_EnvMapAll;             // B2 +0x52c38
+extern int g_CV_EnvMapEnable;             // B2 +0x52c34
 extern uint32 ours_ModelForceHookMode;              // B2 +0x52bf0
 extern uint32 ours_ModelBaseFrame;                  // B2 +0x52b7c
 extern float ours_ModelLODScale;                    // B2 +0x4e178
@@ -185,7 +185,7 @@ extern int g_CV_DrawModels;                          // Existing renderer consol
 
 // Existing APIs and direct helpers identified by the call graph.
 extern void ours_SetupModelFrameState();                       // B2 +0x10840; helper identity not yet bound
-extern void ours_SampleModelAmbient(const float *position, uint8 *rgba); // B2 +0x12e60
+extern void ours_SampleModelFogAlpha(const float *position, uint8 *rgba); // B2 +0x12e60
 extern void ours_DrawModelMeshes(void *renderParams); // B2 +0x29190, matched by SDK +0x27300
 extern void ours_BlendModelPose(void *modelArgument, OursModelAnim *animA,
                                 OursModelAnim *animB, uint32 frameA,
@@ -199,7 +199,8 @@ extern void d3d_ResetModelWarble(void);
 extern void __fastcall d3d_TransformModelVertWarble(DVector *pSrc, TLVertex *pDest, DMatrix *pMat);
 // The empty +0x05200 callback is the existing clipping completion helper.
 extern void __fastcall d3d_CopyNoExtra(TLVertex *pDest, TLVertex *pSource);
-extern void ours_ModelHookTarget_10de0(void); // target function RVA +0x10de0
+struct OursModelVertex;
+extern void __fastcall ours_ModelHookTarget_10de0(OursModelVertex *, TLVertex *); // target function RVA +0x10de0
 
 static OursAnimTracker *ours_TrackerFromObject(LTObject *object)
 {
@@ -421,9 +422,9 @@ void ours_DrawModelBody(LTObject *object)
     ours_ModelCurrentObject = object;
     ours_ModelCurrentData = model;
     ours_ModelFeatureMode = 0;
-    if (ours_ModelContextPresent || (object->flags & 0x20))
+    if (g_CV_EnvMapAll || (object->flags & 0x20))
     {
-        if (ours_ModelContextEnabled && g_pStruct &&
+        if (g_CV_EnvMapEnable && g_pStruct &&
             g_pStruct->m_pEnvMapTexture)
             ours_ModelFeatureMode = 1;
     }
@@ -495,9 +496,9 @@ void ours_DrawModelBody(LTObject *object)
         ours_BlendModelPose(model, previous, current, previousFrame, currentFrame,
                             blend, &objectToWorld, (DMatrix *)ours_ModelPoseBufferA);
 
-    if (ours_ModelAlphaOrLightmapMode)
+    if (g_CV_CoolFog)
     {
-        ours_SampleModelAmbient((const float *)((uint8 *)object + 0x38), ours_ModelAmbient);
+        ours_SampleModelFogAlpha((const float *)((uint8 *)object + 0x38), ours_ModelAmbient);
         // Both alpha comparisons/subtraction are inside the flag branch at
         // 0x1194f..0x11988.
         if (ours_ModelAmbient[3] <= ours_ModelColorBias)

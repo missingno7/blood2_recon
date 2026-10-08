@@ -74,9 +74,9 @@ typedef char OursAssert_ModelCacheOffset[
 
 struct LTObject;
 extern LTObject *ours_ModelCurrentObject;                           // B2 +0x10052418; shared with model-core TU
-extern uint32 ours_ModelFeatureMode;                             // B2 +0x10052408; model-core TU spelling
-extern uint32 ours_ModelContextPresent;                          // B2 +0x10052c38; model-core TU spelling
-extern uint32 ours_ModelAlphaOrLightmapMode;                     // B2 +0x10052bec; model-core TU spelling
+extern uint32 ours_ModelFeatureMode;                             // B2 +0x10052408; measured CoolFog selector
+extern int g_CV_EnvMapAll;                          // B2 +0x10052c38; measured CoolFog selector
+extern int g_CV_CoolFog;                     // B2 +0x10052bec; measured CoolFog selector
 extern uint32 ours_ModelClipScale;                               // B2 +0x1004e0c8; direct bit tests
 extern float g_NearZ;                                            // existing renderer global at B2 +0x100525e4
 extern uint32 ours_ModelDebugBoxes52b74;                         // B2 +0x10052b74; direct boolean test
@@ -257,7 +257,7 @@ void ours_DrawModelMeshes(void *renderParams)
     RTexture *bound;
 
     // Early env-map route: native condition is context-present && RenderStruct+0xdc != 0.
-    if (ours_ModelContextPresent && environmentTexture)
+    if (g_CV_EnvMapAll && environmentTexture)
     {
         ours_BindModelTexture(environmentTexture, stage, 0);
         ours_ModelMeshSubmit_05250(0, 1, 0);                 // native call at 0x29af6
@@ -276,7 +276,7 @@ void ours_DrawModelMeshes(void *renderParams)
         if (ours_ModelClipScale & 0x10) g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)8, 2);
         ours_ModelPassHint(bound, ours_ReadModelState27(), &clearStage);
         if (clearStage) ours_ClearCurrentModelStage(stage);
-        ours_ModelMeshSubmit_05250(0, 0, ours_ModelAlphaOrLightmapMode); // native call at 0x2996c
+        ours_ModelMeshSubmit_05250(0, 0, g_CV_CoolFog); // native call at 0x2996c
         g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)8, ours_ModelSavedState8_536d0);
         g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x1b, savedState27);
     }
@@ -288,7 +288,7 @@ void ours_DrawModelMeshes(void *renderParams)
         if (ours_ModelClipScale & 0x10) g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)8, 2);
         drawHint = ours_ModelPassHint(bound, ours_ReadModelState27(), &clearStage);
         if (clearStage) ours_ClearCurrentModelStage(stage);
-        ours_ModelMeshSubmit_05250(drawHint, 0, ours_ModelAlphaOrLightmapMode); // native call at 0x2949e; EAX loads [EBP]
+        ours_ModelMeshSubmit_05250(drawHint, 0, g_CV_CoolFog); // native call at 0x2949e; EAX loads [EBP]
         g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)8, ours_ModelSavedState8_536d0);
     }
 

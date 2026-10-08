@@ -11,21 +11,7 @@
 #define ASSERT(exp)
 #include "Dynarray.h"
 
-struct OursParticle
-{
-    DVector velocity;       // +0x00, released DEParticle
-    DVector color;          // +0x0c, released DEParticle
-    OursParticle *next;     // +0x18, released DEParticle
-    DVector position;       // +0x1c, released PSParticle
-    float lifetime;         // +0x28, released PSParticle
-    OursParticle *previous; // +0x2c, released PSParticle
-};
-
-struct OursParticleObject
-{
-    uint8 unknown00[0x30];
-    uint8 colorRGBA[4];     // DObject color bytes +0x30..0x33
-};
+#include "lt1_particle.h"
 
 // Measured subset of common_draw.cpp's ViewParams.  The named offsets are
 // existing ViewParams fields, with the matrix and edge reads confirmed in
@@ -46,11 +32,11 @@ extern ViewParams g_ViewParams; // existing g_ViewParams at B2 +0x5255c
 extern CMoArray<WORD> g_ParticleIndices;     // existing indices at B2 +0x536e0
 extern int g_nParticlesDrawn;                // existing counter at B2 +0x52a00
 
-// OURS ordinary shared globals; the unrecovered aef0 producer owns their updates.
+// OURS ordinary shared globals; the recovered aef0 driver owns their updates.
 // Measured values for the four values initialized by the caller at 0x52300..0x5230c.
 float ours_ParticleUMin, ours_ParticleVMin;
 float ours_ParticleUMax, ours_ParticleVMax;
-// OURS ordinary shared globals; the unrecovered aef0 producer owns their updates.
+// OURS ordinary shared globals; the recovered aef0 driver owns their updates.
 // Measured values for the object-color multipliers set at 0x52310..0x52318.
 float ours_ParticleSceneRed, ours_ParticleSceneGreen, ours_ParticleSceneBlue;
 
