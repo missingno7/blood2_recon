@@ -280,107 +280,12 @@ extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
 // OURS: name for the separate B2 vertex-transform helper at 0x3b010.
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
-#ifdef D3D_SDK242
-extern int ClipNear(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipLeft(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipTop(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipRight(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipBottom(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipFar(TLVertex *, TLVertex *&, int &, TLVertex *&);
-#endif
 extern void d3d_DisableTexture();
 
-struct FlatNearPlane { enum { index=0 }; };
-struct FlatLeftPlane { enum { index=1 }; };
-struct FlatTopPlane { enum { index=2 }; };
-struct FlatRightPlane { enum { index=3 }; };
-struct FlatBottomPlane { enum { index=4 }; };
-struct FlatFarPlane { enum { index=5 }; };
-
-// Inside tests (point in camera space; the frustum planes are x = +-z, y = +-z).
-#define NEARTEST(v)		(!((v).z < g_NearZ))
-#define FARTEST(v)		(!((v).z > g_FarZ))
-#define LEFTTEST(v)		(!(-(v).z >= (v).x))
-#define TOPTEST(v)		(!((v).y >= (v).z))
-#define RIGHTTEST(v)	(!((v).x >= (v).z))
-#define BOTTOMTEST(v)	(!(-(v).z >= (v).y))
-
-// Intersections: t along pt1 -> pt2, written into the output vertex's position.
-#define DONEARCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		t = (g_NearZ - pt1.z) / (pt2.z - pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		vOut.z = g_NearZ; \
-	}
-
-#define DOFARCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		t = (g_FarZ - pt1.z) / (pt2.z - pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		vOut.z = g_FarZ; \
-	}
-
-#define DOLEFTCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.x + pt1.z) / ((pt2.x - pt1.x) + pt2.z - pt1.z); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.x = -z; \
-	}
-
-#define DOTOPCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.y - pt1.z) / ((pt2.y - pt1.y) - pt2.z + pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.y = z; \
-	}
-
-#define DORIGHTCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.x - pt1.z) / ((pt2.x - pt1.x) - pt2.z + pt1.z); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.x = z; \
-	}
-
-#define DOBOTTOMCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.y + pt1.z) / ((pt2.y - pt1.y) + pt2.z - pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.y = -z; \
-	}
-
-template <class Plane>
-inline int r_ClipFlatPlane(Plane, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut)
-{
-    ++g_nClipTests;
-    #define T TLVertex
-    #define CLIPTEST(v) (Plane::index==0 ? NEARTEST(v) : Plane::index==1 ? LEFTTEST(v) : Plane::index==2 ? TOPTEST(v) : Plane::index==3 ? RIGHTTEST(v) : Plane::index==4 ? BOTTOMTEST(v) : FARTEST(v))
-    #define DOCLIP(pt1,pt2) { switch(Plane::index) { case 0: DONEARCLIP(pt1,pt2) break; case 1: DOLEFTCLIP(pt1,pt2) break; case 2: DOTOPCLIP(pt1,pt2) break; case 3: DORIGHTCLIP(pt1,pt2) break; case 4: DOBOTTOMCLIP(pt1,pt2) break; default: DOFARCLIP(pt1,pt2) break; } }
-    #include "polyclip.h"
-    #undef DOCLIP
-    #undef CLIPTEST
-    #undef T
-    return 1;
-}
+// The frustum clippers and the flag dispatcher are the shared d3d_clipper.h bodies: B2 inlines d3d_ClipPolygon
+// with all six clippers here (g_nClipTests is incremented six times in 0x17dc0); the SDK calls its external clippers.
+#define D3D_CLIPPER_UNIT_TLVERTEX
+#include "d3d_clipper.h"
 
 void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
 {
@@ -388,9 +293,11 @@ void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
     int nSource, nRemaining;
     TLVertex vertices[40];
     TLVertex *pVerts=vertices;
-    TLVertex *pOut=g_pClipVerts;
     TLVertex *pCur=vertices;
+#ifdef D3D_SDK242
+    TLVertex *pOut=g_pClipVerts;
     TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
+#endif
     uint32 color=g_CV_ShowSplits ? (uint32)pPoly : pPoly->m_Unknown00[4];
 #ifdef D3D_SDK242
     if(g_CV_FixTJunc)
@@ -432,33 +339,14 @@ void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
         } while(--nRemaining);
 #ifdef D3D_SDK242
         if(g_ClipMask & 1) if(!ClipNear((TLVertex *)&pUnusedNear,pVerts,nSource,pOut)) return;
-#else
-        if(g_ClipMask & 1) if(!r_ClipFlatPlane(FlatNearPlane(),pVerts,nSource,pOut)) return;
-#endif
-#ifdef D3D_SDK242
         if(g_ClipMask & 4) if(!ClipLeft((TLVertex *)&pUnusedLeft,pVerts,nSource,pOut)) return;
-#else
-        if(g_ClipMask & 4) if(!r_ClipFlatPlane(FlatLeftPlane(),pVerts,nSource,pOut)) return;
-#endif
-#ifdef D3D_SDK242
         if(g_ClipMask & 8) if(!ClipTop((TLVertex *)&pUnusedTop,pVerts,nSource,pOut)) return;
-#else
-        if(g_ClipMask & 8) if(!r_ClipFlatPlane(FlatTopPlane(),pVerts,nSource,pOut)) return;
-#endif
-#ifdef D3D_SDK242
         if(g_ClipMask & 16) if(!ClipRight((TLVertex *)&pUnusedRight,pVerts,nSource,pOut)) return;
-#else
-        if(g_ClipMask & 0x10) if(!r_ClipFlatPlane(FlatRightPlane(),pVerts,nSource,pOut)) return;
-#endif
-#ifdef D3D_SDK242
         if(g_ClipMask & 32) if(!ClipBottom((TLVertex *)&pUnusedBottom,pVerts,nSource,pOut)) return;
-#else
-        if(g_ClipMask & 0x20) if(!r_ClipFlatPlane(FlatBottomPlane(),pVerts,nSource,pOut)) return;
-#endif
-#ifdef D3D_SDK242
         if(g_ClipMask & 2) if(!ClipFar((TLVertex *)&pUnusedFar,pVerts,nSource,pOut)) return;
 #else
-        if(g_ClipMask & 2) if(!r_ClipFlatPlane(FlatFarPlane(),pVerts,nSource,pOut)) return;
+        if(!d3d_ClipPolygon(g_ClipMask, &pVerts, &nSource))
+            return;
 #endif
         pCur=pVerts;
         nRemaining=nSource;

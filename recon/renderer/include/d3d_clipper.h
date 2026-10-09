@@ -13,7 +13,8 @@
 //    (e.g. 0xf5e0), so the clippers are only declared there (older revision).
 //  - Compiling the same body with the clippers visible reproduces the 2.1 inline expansion; with them visible ICL also
 //    inlines them into an out-of-line d3d_ClipPolygon, which 0x9290 does not -- that unit only declares them.
-// Packaging (OURS): consumer units include this header as is. D3D_CLIPPER_OUT_OF_LINE (d3d_clip.cpp) emits the six
+// Packaging (OURS): consumer units include this header as is; a unit with its own TLVertex view (d3d_draw.cpp) defines
+// D3D_CLIPPER_UNIT_TLVERTEX first so 3d_ops.h is not pulled in. D3D_CLIPPER_OUT_OF_LINE (d3d_clip.cpp) emits the six
 // clippers as ordinary functions for every image; D3D_CLIPPOLYGON_OUT_OF_LINE (d3d_clippoly.cpp) emits d3d_ClipPolygon
 // and declares the clippers.
 #ifndef __D3D_CLIPPER_H__
@@ -37,7 +38,9 @@ extern TLVertex	*g_pClipVerts;	// d3d.ren 0x10052558 (ours: the scratch vertices
 #ifdef D3D_CLIPPER_BODIES
 
 #include "basetypes_de.h"
+#ifndef D3D_CLIPPER_UNIT_TLVERTEX
 #include "3d_ops.h"
+#endif
 
 // Inside tests (point in camera space; the frustum planes are x = +-z, y = +-z).
 #define NEARTEST(v)		(!((v).z < g_NearZ))
