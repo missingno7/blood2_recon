@@ -139,8 +139,15 @@ Everything else below is candidate unless marked otherwise.
   - So k ≈ 8 × (1 + cos θ): **wrapped ("half-Lambert") lighting**. Back faces relative to the light still get A, and
     the lit side gets up to A + 15/16 D.
   - Packed as D3DCOLOR (b, g, r, a).
-- **CoolFog** (`ours_SampleModelFogAlpha`, 0x12e60): samples MainWorld's fog table at the object position into a
-  fog alpha. It then subtracts a bias, clamping at 0.
+- **CoolFog** (`ours_SampleModelFogAlpha`, B2 0x12e60, in the 3d_ops unit; strict in SDK 24.2a 0x14330, B2 differs
+  only in stack layout): samples MainWorld's fog table at the object position into a fog alpha. The caller then
+  subtracts a bias, clamping at 0.
+  - CoolFog off: alpha = 255.
+  - Fog table at MainWorld +0x08: byte data, dims[3] at +8, xy = dimX·dimY at +0x14, min corner at +0x18; cells
+    are 400 units (p = (pos − min) × 0.0025).
+  - Exactly the light-grid sampler's form (below) on one byte channel, but **without any clamp**: cell = (int)p,
+    f = p − floor(p), base = data[cell.z·xy + cell.y·dimX + cell.x], corners and y → x → z blend as for the
+    grid; truncated to a byte.
 
 ## Animation (candidate; pose unit)
 - **Per-node keyframes:** 0x1c bytes {pos[3], quat[4]}, indexed by frame. The tracker supplies (prevAnim,

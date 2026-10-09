@@ -142,13 +142,15 @@
    },
    "functions": {
     "d3d.ren": {
-     "d3d_CalcLightAdd": "0x12d40"
+     "d3d_CalcLightAdd": "0x12d40",
+     "ours_SampleModelFogAlpha": "0x12e60"
     },
     "soft.ren": {
      "d3d_CalcLightAdd": "0x1000"
     },
     "d3d.ren@sdk24.2a": {
-     "d3d_CalcLightAdd": "0x14200"
+     "d3d_CalcLightAdd": "0x14200",
+     "ours_SampleModelFogAlpha": "0x14330"
     },
     "soft.ren@sdk24.2a": {
      "d3d_CalcLightAdd": "0x1000"
@@ -2225,7 +2227,6 @@
      "d3d_DrawModel": "0x12670",
      "ours_ModelHookDispatch": "0x10e70",
      "ours_ModelHookTarget_10de0": "0x10de0",
-     "ours_SampleModelFogAlpha": "0x12e60",
      "ours_BlendFrameVertices_03f200": "0x3f200",
      "ours_ModelShadowFinalize_11210": "0x11210"
     },
@@ -2234,7 +2235,6 @@
      "ours_IsModelVisible": "0x13a60",
      "d3d_DrawModel": "0x13b70",
      "ours_ModelHookDispatch": "0x10d60",
-     "ours_SampleModelFogAlpha": "0x14330",
      "ours_BlendFrameVertices_03f200": "0x34d30",
      "ours_ModelShadowFinalize_11210": "0x10d30"
     }

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":[],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":[],"unchanged_strict":["3d_ops.obj!?d3d_CalcLightAdd@@YAXPAULTObject@@PAV?$_CVector@M@@@Z"]}}
