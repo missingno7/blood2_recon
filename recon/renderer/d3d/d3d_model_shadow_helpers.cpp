@@ -21,7 +21,7 @@ int ours_ModelShadowProbe_126d0(void *objectPosition, void *planeRecord,
     DVector *position=(DVector *)objectPosition;
     DVector end, hit;
     Node *root;
-    if(*(long *)&ours_ModelDistance > (long)0x44bb8000) // Native signed raw bits; 1500.0f.
+    if(ours_ModelDistance > 1500.0f)
         return 0;
     end.x=position->x;
     end.y=position->y-3000.0f;
