@@ -260,6 +260,15 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
   (SQUAREONLY: 1/max).
 - **Upload is lazy:** on the first bind of a SharedTexture to a stage (`d3d_BindWorldTexture` / model bind).
   - B2 keeps one RTexture per (SharedTexture, stage) in a chain at RTexture +0x38. The second one is RT_NOTOWNED.
+  - Bind order (`d3d_BindWorldTexture` 0xae40, **strict**; the world queue passes inline the same steps):
+    find the chain entry whose stage byte (+0x31) equals the stage. If found and it is already
+    `g_pBoundTextures[stage]`, return 1 with no other effect. If not found: an empty chain loads with flags 0 and
+    becomes the head; otherwise it loads with flags 1 and the new entry is linked directly after the head.
+    A failed load returns 0 and leaves the stage binding unchanged.
+  - Make current (`r_SetCurrentTexture` 0x8f60, **strict**): `g_pBoundTextures[stage]` = entry; on the first use
+    in a frame (frame code +0x14 differs) move it to the tail of the texture LRU list, add its byte size
+    (+0x10) to the frame texture-memory counter and stamp the frame code; then SetTexture(stage), copy its
+    1/width, 1/height into `g_TextureUVScale[stage]` and count one texture change.
   - The engine's BindTexture callback preloads; UnbindTexture frees.
   - Surface loss calls `d3d_FreeAllTextures` (`d3d_RenderScene`), and textures re-upload on next use.
 - **"Fixed B2 UV tables":** the bound texture's 1/width, 1/height are stored per stage in `g_TextureUVScale[stage]`

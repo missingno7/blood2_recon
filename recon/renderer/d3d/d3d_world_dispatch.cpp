@@ -51,7 +51,6 @@ float g_NormalTextureUScale,g_NormalTextureVScale;
 extern RTextureNode *d3d_LoadTexture(SharedTexture *);
 #else
 extern float g_TextureUVScale[2][2];
-extern RTexture *d3d_LoadTexture(SharedTexture *,uint32,int);
 extern int d3d_IsTextureFullbrite(SharedTexture *,uint32);
 #endif
 extern int r_ReallyDrawSinglePassLMPoly(WorldPoly *);
@@ -76,27 +75,15 @@ void r_UpdatePanningSkyUV()
     }
 }
 
+#ifdef D3D_SDK242
 int d3d_BindWorldTexture(SharedTexture *shared,int stage)
 {
-#ifdef D3D_SDK242
     RTextureNode *node=shared->renderData;
     if (!node) node=d3d_LoadTexture(shared);
     if (!node) return 0;
     RTexture *tex=&node->tex;
     if (g_pBoundTextures[stage]==tex) return 1;
     DLink *link=&node->link;
-#else
-    RTexture *tex=shared->renderData;
-    while (tex && tex->stage!=(BYTE)stage) tex=tex->next;
-    if (!tex) {
-        RTexture *head=shared->renderData;
-        tex=d3d_LoadTexture(shared,stage,head!=0);
-        if (!tex) return 0;
-        if (head) { tex->next=head->next; head->next=tex; }
-    } else if (g_pBoundTextures[stage]==tex) return 1;
-    stage=tex->stage;
-    DLink *link=&tex->link;
-#endif
     g_pBoundTextures[stage]=tex;
     if (tex->frame!=g_CurFrameCode) {
         dl_Remove(link); dl_Insert(g_Textures.m_pPrev,link);
@@ -104,19 +91,18 @@ int d3d_BindWorldTexture(SharedTexture *shared,int stage)
         tex->frame=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(stage,tex->texture);
-#ifdef D3D_SDK242
     if (stage==g_LightmapTextureStage) {
         g_LightmapUVScale[0]=tex->uScale; g_LightmapUVScale[1]=tex->vScale;
     } else {
         g_NormalTextureUScale=tex->uScale; g_NormalTextureVScale=tex->vScale;
     }
-#else
-    g_TextureUVScale[stage][0]=tex->uScale;
-    g_TextureUVScale[stage][1]=tex->vScale;
-#endif
     ++g_nTextureChanges;
     return 1;
 }
+#else
+// B2 d3d_BindWorldTexture (0xae40) is its own unit: d3d_bind_world_texture.cpp.
+extern int d3d_BindWorldTexture(SharedTexture *shared,int stage);
+#endif
 
 static int IsWorldTextureFullbrite(SharedTexture *shared)
 {

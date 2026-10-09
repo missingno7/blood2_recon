@@ -320,6 +320,22 @@
    ]
   },
   {
+   "source": "recon/renderer/d3d/d3d_bind_world_texture.cpp",
+   "modules": [
+    "d3d.ren"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "d3d_BindWorldTexture": "0xae40"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ]
+  },
+  {
    "source": "recon/renderer/common/transform.cpp",
    "object": "transform_q",
    "modules": [
@@ -1804,8 +1820,7 @@
      "r_QueueLMSinglePass": "0x3dfe0",
      "d3d_SetLightmapStageStates": "0x3e0a0",
      "r_UnsetSinglePassLMStates": "0x3e190",
-     "r_UpdatePanningSkyUV": "0xabc0",
-     "?d3d_BindWorldTexture@@YAHPAUSharedTexture@@H@Z": "0xae40"
+     "r_UpdatePanningSkyUV": "0xabc0"
     },
     "d3d.ren@sdk24.2a": {
      "r_QueueLMSinglePass": "0x33aa0",
