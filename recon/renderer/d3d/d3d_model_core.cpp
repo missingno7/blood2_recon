@@ -691,48 +691,34 @@ void ours_BlendFrameVertices_03f200(OursModelData *model, OursModelAnim *animA,
     const unsigned mapOffset=0x20, countOffset=0x24;
 #endif
     uint8 *modelBytes = (uint8 *)model;
-    uint8 *a = (uint8 *)animA;
-    uint8 *b = (uint8 *)animB;
-    uint32 nodeCount = *(uint32 *)(modelBytes + 0x8c);
-    OursModelVertex *vertices = *(OursModelVertex **)(modelBytes + 0x98);
+    uint32 node, nPoints;
     int q14;
+    int packed[3];
+    uint8 *frameInfoA, *frameInfoB, *packedA, *packedB;
+    WORD *vertexMap;
+    OursModelVertex *dst;
 
-    if (nodeCount == 0)
-        return;
-
-    // Native FISTP writes a signed 64-bit integer after setting x87 truncation;
-    // the inner IMUL consumes its low DWORD as a signed integer.
-    q14 = (int)(__int64)(blend * 16384.0f);
-    for (uint32 node = 0; node < nodeCount; ++node)
+    for (node = 0; node < *(uint32 *)(modelBytes + 0x8c); node++)
     {
-        uint8 *frameInfoA = *(uint8 **)(*(uint8 **)(a + 0x14) + node * 4);
-        uint8 *frameInfoB = *(uint8 **)(*(uint8 **)(b + 0x14) + node * 4);
-        uint8 *frameDataA = *(uint8 **)frameInfoA;
-        uint8 *frameDataB = *(uint8 **)frameInfoB;
-        uint32 pointCountA = *(uint32 *)(frameDataA + countOffset);
-        uint32 pointCountB = *(uint32 *)(frameDataB + countOffset);
-        uint8 *packedA = *(uint8 **)(frameInfoA + 8) + frameA * pointCountA * 3;
-        uint8 *packedB = *(uint8 **)(frameInfoB + 8) + frameB * pointCountB * 3;
-        WORD *vertexMapA = *(WORD **)(frameDataA + mapOffset);
-        float inverseQ14 = 1.0f / 16384.0f;
-
-        // The native inner count and vertex map come from animation A's node
-        // record; paired B data is indexed in its own per-node frame stride.
-        for (uint32 point = 0; point < pointCountA; ++point)
+        q14 = (int)(blend * 16384.0f);
+        frameInfoA = *(uint8 **)(*(uint8 **)((uint8 *)animA + 0x14) + node * 4);
+        frameInfoB = *(uint8 **)(*(uint8 **)((uint8 *)animB + 0x14) + node * 4);
+        packedB = *(uint8 **)(frameInfoB + 8) + frameB * *(uint32 *)(*(uint8 **)frameInfoB + countOffset) * 3;
+        nPoints = *(uint32 *)(*(uint8 **)frameInfoA + countOffset);
+        packedA = *(uint8 **)(frameInfoA + 8) + frameA * nPoints * 3;
+        vertexMap = *(WORD **)(*(uint8 **)frameInfoA + mapOffset);
+        while (nPoints--)
         {
-            int packed[3];
-            for (int axis = 0; axis < 3; ++axis)
-            {
-                int aValue = packedA[axis];
-                int bValue = packedB[axis];
-                packed[axis] = (aValue << 14) + (bValue - aValue) * q14;
-            }
-            OursModelVertex *dst = vertices + vertexMapA[point];
-            dst->position[0] = (float)packed[0] * inverseQ14;
-            dst->position[1] = (float)packed[1] * inverseQ14;
-            dst->position[2] = (float)packed[2] * inverseQ14;
+            packed[0] = (packedA[0] << 14) + (packedB[0] - packedA[0]) * q14;
+            packed[2] = (packedA[2] << 14) + (packedB[2] - packedA[2]) * q14;
+            packed[1] = (packedA[1] << 14) + (packedB[1] - packedA[1]) * q14;
+            dst = &(*(OursModelVertex **)(modelBytes + 0x98))[*vertexMap];
+            dst->position[0] = (float)packed[0] * (1.0f / 16384.0f);
+            dst->position[1] = (float)packed[1] * (1.0f / 16384.0f);
+            dst->position[2] = (float)packed[2] * (1.0f / 16384.0f);
             packedA += 3;
             packedB += 3;
+            vertexMap++;
         }
     }
 }
