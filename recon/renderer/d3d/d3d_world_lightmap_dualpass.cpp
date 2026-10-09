@@ -6,6 +6,7 @@
 #include "r_slots.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
+#include "d3d_clipper.h"	// OURS: shared frustum clippers and d3d_ClipPolygon dispatcher (see the header)
 #include <stddef.h>
 #include <string.h>
 #define ASSERT(exp)
@@ -115,15 +116,6 @@ extern int r_BindCachedLightmap(WorldPoly *pPoly);
 extern void r_QueueFlatPoly(WorldPoly *);
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
-extern int d3d_ClipPolygon(uint32, TLVertex **, int *);
-#ifdef D3D_SDK242
-extern int ClipNear(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipLeft(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipTop(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipRight(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipBottom(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipFar(TLVertex *, TLVertex *&, int &, TLVertex *&);
-#endif
 
 static float LightmapScaleU()
 {
@@ -194,28 +186,6 @@ static void BuildDynamicLightmapVertices(WorldPoly *pPoly, SPolyVertex *pSource,
     UpdateDynamicLightmapUVs(pPoly,pSource,pOut,nVertices);
 }
 
-static int ClipWorldVertices(TLVertex **ppVertices, int *pnVertices)
-{
-#ifdef D3D_SDK242
-    TLVertex *pVertices = *ppVertices;
-    TLVertex *pOut = g_pClipVerts;
-    int nVertices = *pnVertices;
-    TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop;
-    TLVertex *pUnusedRight, *pUnusedBottom, *pUnusedFar;
-    if((g_ClipMask&1) && !ClipNear((TLVertex *)&pUnusedNear,pVertices,nVertices,pOut)) return 0;
-    if((g_ClipMask&4) && !ClipLeft((TLVertex *)&pUnusedLeft,pVertices,nVertices,pOut)) return 0;
-    if((g_ClipMask&8) && !ClipTop((TLVertex *)&pUnusedTop,pVertices,nVertices,pOut)) return 0;
-    if((g_ClipMask&0x10) && !ClipRight((TLVertex *)&pUnusedRight,pVertices,nVertices,pOut)) return 0;
-    if((g_ClipMask&0x20) && !ClipBottom((TLVertex *)&pUnusedBottom,pVertices,nVertices,pOut)) return 0;
-    if((g_ClipMask&2) && !ClipFar((TLVertex *)&pUnusedFar,pVertices,nVertices,pOut)) return 0;
-    *ppVertices = pVertices;
-    *pnVertices = nVertices;
-    return 1;
-#else
-    return d3d_ClipPolygon(g_ClipMask,ppVertices,pnVertices);
-#endif
-}
-
 static int TransformClipProject(TLVertex **ppVertices, int *pnVertices)
 {
     TLVertex *pVertices = *ppVertices;
@@ -241,7 +211,7 @@ static int TransformClipProject(TLVertex **ppVertices, int *pnVertices)
     }
     for(i=0; i<*pnVertices; ++i)
         r_TransformFlatClipVertex(pVertices+i,&g_ViewParams);
-    if(!ClipWorldVertices(ppVertices,pnVertices))
+    if(!d3d_ClipPolygon(g_ClipMask,ppVertices,pnVertices))
         return 0;
     pVertices = *ppVertices;
     for(i=0; i<*pnVertices; ++i)

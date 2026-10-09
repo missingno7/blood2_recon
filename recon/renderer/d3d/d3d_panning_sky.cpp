@@ -4,6 +4,7 @@
 #include "r_slots.h"
 #include "matrix_ops.h"
 #include "renderer_jupiter/3d_ops.h"
+#include "d3d_clipper.h"
 #define ASSERT(exp)
 #include "struct_bank.h"
 #include <stddef.h>
@@ -94,35 +95,7 @@ extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
 extern void d3d_ApplyGouraudPolyLights(WorldPoly *, TLVertex *, int);
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
-extern int d3d_ClipPolygon(uint32, TLVertex **, int *);
 extern int d3d_SetTLVertexBufferSize(int);
-
-#ifdef D3D_SDK242
-extern int ClipNear(TLVertex *,TLVertex *&,int &,TLVertex *&);
-extern int ClipLeft(TLVertex *,TLVertex *&,int &,TLVertex *&);
-extern int ClipTop(TLVertex *,TLVertex *&,int &,TLVertex *&);
-extern int ClipRight(TLVertex *,TLVertex *&,int &,TLVertex *&);
-extern int ClipBottom(TLVertex *,TLVertex *&,int &,TLVertex *&);
-extern int ClipFar(TLVertex *,TLVertex *&,int &,TLVertex *&);
-#endif
-static int r_ClipPanningVertices(uint32 flags,TLVertex **ppVerts,int *pnVerts)
-{
-#ifdef D3D_SDK242
-    TLVertex *vertices=*ppVerts,*out=g_pClipVerts;
-    int count=*pnVerts;
-    // Existing clippers never read their first formal.
-    if((flags&1) && !ClipNear(0,vertices,count,out)) return 0;
-    if((flags&4) && !ClipLeft(0,vertices,count,out)) return 0;
-    if((flags&8) && !ClipTop(0,vertices,count,out)) return 0;
-    if((flags&16) && !ClipRight(0,vertices,count,out)) return 0;
-    if((flags&32) && !ClipBottom(0,vertices,count,out)) return 0;
-    if((flags&2) && !ClipFar(0,vertices,count,out)) return 0;
-    *ppVerts=vertices;*pnVerts=count;
-    return 1;
-#else
-    return d3d_ClipPolygon(flags,ppVerts,pnVerts);
-#endif
-}
 
 // OURS: one polygon body reached from r_DrawPanningSkyPolies at RVA 0x9430.
 void ours_DrawQueuedPanningSkyPoly(WorldPoly *poly)
@@ -157,7 +130,7 @@ void ours_DrawQueuedPanningSkyPoly(WorldPoly *poly)
     {
         for(i=0;i<count;++i)
             r_TransformFlatClipVertex(&vertices[i],&g_ViewParams);
-        if(!r_ClipPanningVertices(g_ClipMask,&vertices,&count))
+        if(!d3d_ClipPolygon(g_ClipMask,&vertices,&count))
             return;
         for(i=0;i<count;++i)
             ProjectVertexToScreen(&vertices[i],&g_ViewParams);

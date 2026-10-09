@@ -140,6 +140,7 @@ d3d_optimizedsurface.obj	?d3d_DestroyTiles@@YAXPAURSurface@@@Z	0x1ded0	112	EXACT
 d3d_optimizedsurface.obj	?d3d_EndOptimized2D@@YAXXZ	0x1e8c0	192	EXACT_MATCH	recon/renderer/d3d/d3d_optimizedsurface.cpp
 d3d_optimizedsurface.obj	?d3d_IsInOptimized2D@@YADXZ	0x1e980	16	EXACT_MATCH	recon/renderer/d3d/d3d_optimizedsurface.cpp
 d3d_optimizedsurface.obj	?d3d_StartOptimized2D@@YAHXZ	0x1e7f0	208	EXACT_MATCH	recon/renderer/d3d/d3d_optimizedsurface.cpp
+d3d_panning_sky.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_particles.obj	?d3d_DrawParticleSystems@@YAXXZ	0x2a0b0	80	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
 d3d_particles.obj	?d3d_GetSphereClipFlags@@YAHPAV?$_CVector@M@@MPAUDPlane_t@@PAK@Z	0x2a1c0	128	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
 d3d_particles.obj	?d3d_ParticleSystemPreFrame@@YAXXZ	0x29e70	256	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
@@ -153,6 +154,7 @@ d3d_sky.obj	??0ViewBoxDef@@QAE@XZ	0xc380	16	EXACT_MATCH	recon/renderer/d3d/d3d_s
 d3d_sky.obj	?r_AddSkyPoly@@YAXPAUWorldPoly@@@Z	0x2cd60	112	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
 d3d_sky.obj	?r_InitSkyClipperPolies@@YAXXZ	0x2e450	16	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
 d3d_sky.obj	?r_TermSkyClipperPolies@@YAXXZ	0x2cdd0	96	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
+d3d_sky_world.obj	?MatVMul_H@@YAMPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x1b940	128	EXACT_MATCH	recon/renderer/d3d/d3d_sky_world.cpp
 d3d_surface.obj	?d3d_BlitToScreen@@YAXPAUBlitRequest@@@Z	0x1f0f0	80	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp
 d3d_surface.obj	?d3d_CreateSurface@@YAPAURSurface@@HH@Z	0x1ed10	288	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp
 d3d_surface.obj	?d3d_DeleteSurface@@YAXPAURSurface@@@Z	0x1ee30	48	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp
@@ -201,6 +203,7 @@ d3d_world_dispatch.obj	?d3d_SetLightmapStageStates@@YAXXZ	0x3e0a0	240	EXACT_MATC
 d3d_world_dispatch.obj	?r_QueueLMSinglePass@@YAXPAUWorldPoly@@@Z	0x3dfe0	192	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
 d3d_world_dispatch.obj	?r_UnsetSinglePassLMStates@@YAXXZ	0x3e190	64	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
 d3d_world_dispatch.obj	?r_UpdatePanningSkyUV@@YAXXZ	0xabc0	80	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
+d3d_world_gouraud.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_gouraud.obj	?r_DrawGouraudPolies@@YAXXZ	0x24160	112	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_gouraud.obj	?r_QueueGouraudPoly@@YAXPAUWorldPoly@@@Z	0x22a20	192	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_material.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_material.cpp

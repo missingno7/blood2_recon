@@ -4,6 +4,7 @@
 #include "r_slots.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
+#include "d3d_clipper.h"
 #include <stddef.h>
 
 struct SharedTexture;
@@ -56,12 +57,6 @@ extern ViewParams g_SkyViewParams;
 extern int d3d_BindWorldTexture(SharedTexture *, int);
 extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
 extern void d3d_ApplyGouraudPolyLights(WorldPoly *, TLVertex *, int);
-extern int ClipNear(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipLeft(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipTop(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipRight(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipBottom(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipFar(TLVertex *, TLVertex *&, int &, TLVertex *&);
 #ifdef D3D_SDK242
 extern float g_NormalTextureUScale; // SDK +4954c, normal-stage U
 extern float g_NormalTextureVScale; // SDK +49548, normal-stage V
@@ -73,8 +68,6 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
 {
     TLVertex localVertices[40];
     TLVertex *vertices=localVertices;
-    TLVertex *clipOutput;
-    TLVertex *unused=0;
     SPolyVertex *source;
     Surface *surface;
     int textureBound=0;
@@ -107,13 +100,8 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
     // Native takes the common epilogue before its first clip-test increment for an empty stream.
     if(count==0) return;
 
-    clipOutput=g_pClipVerts;
-    if(!ClipNear(unused,vertices,count,clipOutput)) return;
-    if(!ClipLeft(unused,vertices,count,clipOutput)) return;
-    if(!ClipTop(unused,vertices,count,clipOutput)) return;
-    if(!ClipRight(unused,vertices,count,clipOutput)) return;
-    if(!ClipBottom(unused,vertices,count,clipOutput)) return;
-    if(!ClipFar(unused,vertices,count,clipOutput)) return;
+    // All six planes (mask 0x3f: near 1, far 2, left 4, top 8, right 0x10, bottom 0x20), always clipped.
+    if(!d3d_ClipPolygon(0x3f,&vertices,&count)) return;
 
     surface=*(Surface **)((uint8 *)pPoly+0x10);
     if(!g_CV_ShowSkySplits && surface->m_pTexture)
