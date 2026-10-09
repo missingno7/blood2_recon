@@ -22203,6 +22203,9 @@
      "note": "Final LF/trailing-whitespace maintenance only; ordinary source algorithms/declarations unchanged.",
      "publication": "recon/results/20261008T045918032985Z-worker-93445b8e36de.json",
      "source_sha256": "ffe8348e9860dbff6e55695c7d7d09928ef75f7cef44f347c3f6de857bd56452"
+    },
+    {
+     "note": "2026-10-09: the file is the native model unit 0x10630..0x12c01 up to d3d_DrawModel: the model frame lighting (from d3d_model_frame_lighting.cpp) and the d3d.ren copies of common/drawmodel.cpp were merged in native order (the unit tail is d3d_model_shadow_helpers.cpp); ours_DrawModelBody rewritten on the native shape (inline buffer growth, the object transform written out with the inline quat_ConvertToMatrix, the CoolFog alpha bias, the per-node light direction); ours_BlendFrameVertices_03f200 moved to d3d_model_blend_frame.cpp (its own native unit)."
     }
    ],
    "active_native_bytes_b2": 7525,
@@ -23257,7 +23260,9 @@
     "gate_receipts": [
      "recon/results/20261008T031325210456Z-worker-89a0c0d40ecc.json"
     ]
-   }
+   },
+   "active_source_status": "Retired unchanged provenance snapshot; the model frame lighting (0x10630..0x10c4e) moved into recon/renderer/d3d/d3d_model_core.cpp and r_SetupWarbleTable/d3d_ModelTerm into recon/renderer/d3d/d3d_model_shadow_helpers.cpp: B2 0x10630..0x12c01 is one native unit.",
+   "active_owner": "recon/renderer/d3d/d3d_model_core.cpp"
   },
   "recon/renderer/d3d/d3d_bsp_segment_query.cpp": {
    "origin": "binary-guided own",
@@ -23515,6 +23520,9 @@
      "note": "Final LF/trailing-whitespace maintenance only; ordinary source algorithms/declarations unchanged.",
      "publication": "recon/results/20261008T045918032985Z-worker-93445b8e36de.json",
      "source_sha256": "976189068fc145d1379f7f1685baaf4b45afe0270c69db14360339052ba8a7c4"
+    },
+    {
+     "note": "2026-10-09: the file is the tail of the native model unit 0x10630..0x12c01 (shadow helpers, d3d_ModelPreFrame from d3d_model_shadow_preframe_12840.cpp, r_SetupWarbleTable and d3d_ModelTerm from d3d_model_frame_lighting.cpp); kept a separate object from d3d_model_core.cpp until the SDK 24.2a draw body (which inlines the hook dispatch three times) is reconstructed, because one object would bind the SDK .data1 run at two bases."
     }
    ],
    "active_native_bytes_b2": 359
@@ -23585,7 +23593,9 @@
     "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
     "source_sha256": "f07aa02686ecfdbbdc11f48478e02f47dbc5534deb594fe388dc11fd77c8b27b",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
-   }
+   },
+   "active_source_status": "Retired unchanged provenance snapshot; d3d_ModelPreFrame moved into recon/renderer/d3d/d3d_model_shadow_helpers.cpp (the native model unit tail).",
+   "active_owner": "recon/renderer/d3d/d3d_model_shadow_helpers.cpp"
   },
   "recon/renderer/d3d/d3d_model_callbacks.cpp": {
    "origin": "binary-guided own",
@@ -24145,6 +24155,20 @@
      "worker": "engine-converge-1",
      "evidence": "Read-only native140row decode/types/defaults bothimages, currentacceptedbinding/declaration names whereestablished. Three native-only vars and29 descendant-only omitted from table bynativeevidence. Global source names withoutbinding stayhypotheses. No byte/address placement orverifierchanges."
     }
+   ]
+  },
+  "recon/renderer/d3d/d3d_model_blend_frame.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_GUIDED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_model_core.cpp",
+    "sha256": "2e66d63ac50fe6ed608f31a31b734375744efd1dcc963713fcfbc2e71dcf70d7",
+    "kind": "moved verbatim from the model draw file; own native unit"
+   },
+   "names": "File, function and field labels OURS",
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; body written-unproven",
+   "evidence": [
+    "B2 0x3f200 / SDK 0x34d30: stack-only entry (no -Qip register entry), called by a plain stack call from ours_ModelHookDispatch (B2 0x10e70); not part of the 0x10630..0x12c01 model unit"
    ]
   }
  },

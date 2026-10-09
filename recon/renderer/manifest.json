@@ -180,19 +180,12 @@
   {
    "source": "recon/renderer/common/drawmodel.cpp",
    "modules": [
-    "d3d.ren",
     "soft.ren"
    ],
    "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O2 -Qip",
     "soft.ren": "-nologo -Qvc5 -O2 -Qip -Qrcd"
    },
    "functions": {
-    "d3d.ren": {
-     "d3d_TransformModelVert": "0x10c50",
-     "d3d_ResetModelWarble": "0x10cd0",
-     "d3d_TransformModelVertWarble": "0x10d10"
-    },
     "soft.ren": {
      "d3d_TransformModelVert": "0xf190",
      "d3d_ResetModelWarble": "0xf210",
@@ -2222,21 +2215,98 @@
    ],
    "functions": {
     "d3d.ren": {
+     "ours_InvokeModelHook_010630": "0x10630",
+     "ours_ModulateModelLightFromCloud_010680": "0x10680",
+     "ours_SetupModelFrameState": "0x10840",
+     "d3d_TransformModelVert": "0x10c50",
+     "d3d_ResetModelWarble": "0x10cd0",
+     "d3d_TransformModelVertWarble": "0x10d10",
+     "ours_ModelHookTarget_10de0": "0x10de0",
+     "ours_ModelHookDispatch": "0x10e70",
+     "ours_ModelShadowFinalize_11210": "0x11210",
      "ours_DrawModelBody": "0x11230",
      "ours_IsModelVisible": "0x12580",
      "d3d_DrawModel": "0x12670",
-     "ours_ModelHookDispatch": "0x10e70",
-     "ours_ModelHookTarget_10de0": "0x10de0",
-     "ours_BlendFrameVertices_03f200": "0x3f200",
-     "ours_ModelShadowFinalize_11210": "0x11210"
+     "re:^___sti__d3d_model_core_cpp_.*$": "0x12bf0"
     },
     "d3d.ren@sdk24.2a": {
+     "ours_InvokeModelHook_010630": "0x106e0",
+     "ours_ModulateModelLightFromCloud_010680": "0x10730",
+     "ours_SetupModelFrameState": "0x108f0",
+     "ours_ModelShadowFinalize_11210": "0x10d30",
+     "ours_ModelHookDispatch": "0x10d60",
      "ours_DrawModelBody": "0x11250",
      "ours_IsModelVisible": "0x13a60",
      "d3d_DrawModel": "0x13b70",
-     "ours_ModelHookDispatch": "0x10d60",
-     "ours_BlendFrameVertices_03f200": "0x34d30",
-     "ours_ModelShadowFinalize_11210": "0x10d30"
+     "re:^___sti__d3d_model_core_cpp_.*$": "0x140b0"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common",
+    "recon/engine/DE/win"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   },
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_model_blend_frame.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ours_BlendFrameVertices_03f200": "0x3f200"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ours_BlendFrameVertices_03f200": "0x34d30"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   },
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_model_shadow_helpers.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ours_ModelShadowProbe_126d0": "0x126d0",
+     "ours_ModelShadowBuildPlane_12740": "0x12740",
+     "d3d_ModelPreFrame": "0x12840",
+     "r_SetupWarbleTable": "0x12a60",
+     "d3d_ModelTerm": "0x12b10"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ours_ModelShadowProbe_126d0": "0x13bd0",
+     "ours_ModelShadowBuildPlane_12740": "0x13c40",
+     "d3d_ModelPreFrame": "0x13d00",
+     "r_SetupWarbleTable": "0x13f20",
+     "d3d_ModelTerm": "0x13fd0"
     }
    },
    "include_dirs": [
@@ -2713,46 +2783,6 @@
    }
   },
   {
-   "source": "recon/renderer/d3d/d3d_model_frame_lighting.cpp",
-   "modules": [
-    "d3d.ren",
-    "d3d.ren@sdk24.2a"
-   ],
-   "functions": {
-    "d3d.ren": {
-     "ours_SetupModelFrameState": "0x10840",
-     "ours_InvokeModelHook_010630": "0x10630",
-     "ours_ModulateModelLightFromCloud_010680": "0x10680",
-     "re:^___sti__d3d_model_frame_lighting_cpp_.*$": "0x12bf0",
-     "r_SetupWarbleTable": "0x12a60",
-     "d3d_ModelTerm": "0x12b10"
-    },
-    "d3d.ren@sdk24.2a": {
-     "ours_SetupModelFrameState": "0x108f0",
-     "ours_InvokeModelHook_010630": "0x106e0",
-     "ours_ModulateModelLightFromCloud_010680": "0x10730",
-     "re:^___sti__d3d_model_frame_lighting_cpp_.*$": "0x140b0",
-     "r_SetupWarbleTable": "0x13f20",
-     "d3d_ModelTerm": "0x13fd0"
-    }
-   },
-   "include_dirs": [
-    "recon/renderer/include/renderer_jupiter",
-    "recon/renderer/include",
-    "recon/libs/appheaders",
-    "recon/libs/misc/common"
-   ],
-   "defines": {
-    "d3d.ren@sdk24.2a": [
-     "D3D_SDK242"
-    ]
-   },
-   "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
-   }
-  },
-  {
    "source": "recon/renderer/d3d/d3d_bsp_segment_query.cpp",
    "modules": [
     "d3d.ren",
@@ -2852,39 +2882,6 @@
    }
   },
   {
-   "source": "recon/renderer/d3d/d3d_model_shadow_helpers.cpp",
-   "modules": [
-    "d3d.ren",
-    "d3d.ren@sdk24.2a"
-   ],
-   "functions": {
-    "d3d.ren": {
-     "ours_ModelShadowProbe_126d0": "0x126d0",
-     "ours_ModelShadowBuildPlane_12740": "0x12740"
-    },
-    "d3d.ren@sdk24.2a": {
-     "ours_ModelShadowProbe_126d0": "0x13bd0",
-     "ours_ModelShadowBuildPlane_12740": "0x13c40"
-    }
-   },
-   "include_dirs": [
-    "recon/renderer/include/renderer_jupiter",
-    "recon/renderer/include",
-    "recon/libs/appheaders",
-    "recon/libs/misc/common",
-    "recon/engine/DE/win"
-   ],
-   "defines": {
-    "d3d.ren@sdk24.2a": [
-     "D3D_SDK242"
-    ]
-   },
-   "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
-   }
-  },
-  {
    "source": "recon/renderer/d3d/d3d_world_light_add.cpp",
    "modules": [
     "d3d.ren",
@@ -2909,37 +2906,6 @@
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
     ]
-   }
-  },
-  {
-   "source": "recon/renderer/d3d/d3d_model_shadow_preframe_12840.cpp",
-   "modules": [
-    "d3d.ren",
-    "d3d.ren@sdk24.2a"
-   ],
-   "functions": {
-    "d3d.ren": {
-     "d3d_ModelPreFrame": "0x12840"
-    },
-    "d3d.ren@sdk24.2a": {
-     "d3d_ModelPreFrame": "0x13d00"
-    }
-   },
-   "include_dirs": [
-    "recon/renderer/include/renderer_jupiter",
-    "recon/renderer/include",
-    "recon/libs/appheaders",
-    "recon/libs/misc/common",
-    "recon/engine/DE/win"
-   ],
-   "defines": {
-    "d3d.ren@sdk24.2a": [
-     "D3D_SDK242"
-    ]
-   },
-   "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
    }
   },
   {

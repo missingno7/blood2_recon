@@ -1,10 +1,14 @@
 # Port note: model chain (d3d.ren 2.1)
 
 Units, in pipeline order:
-- `recon/renderer/d3d/d3d_model_core.cpp` (0x12670 / 0x12580 / 0x11230);
-- `d3d_model_frame_lighting.cpp` (0x10840 / 0x10630 / 0x10680);
+- `recon/renderer/d3d/d3d_model_core.cpp`, the native model unit 0x10630..0x12c01 up to `d3d_DrawModel`: frame
+  lighting (0x10840 / 0x10630 / 0x10680), the vertex callbacks, the draw body (0x11230), visibility (0x12580),
+  `d3d_DrawModel` (0x12670); its tail (shadow helpers, PreFrame 0x12840, warble table, term) is
+  `d3d_model_shadow_helpers.cpp`;
+- `d3d_model_blend_frame.cpp` (0x3f200, the frame-vertex blend);
 - `d3d_model_pose.cpp` (0x3e710 / 0x3e2d0 / 0x3e1d0);
-- the hook/transform callbacks in `d3d_model_core.cpp` (0x10e7c) and `common/drawmodel.cpp`;
+- the hook/transform callbacks in `d3d_model_core.cpp` (0x10e7c, 0x10c50..0x10d10; `common/drawmodel.cpp` is the
+  soft.ren copy);
 - `d3d_model_backend.cpp` (0x29190);
 - `d3d_model_mesh.cpp` (0x5250);
 - the clipped fallbacks `d3d_model_fallback.cpp` (0x26d0) and `d3d_model_biased_fallback.cpp` (0x1000).
@@ -20,6 +24,7 @@ native instruction stream; **guess** = interpretation.
 - `d3d_ResetModelWarble`;
 - `r_SetupWarbleTable` and `d3d_ModelInit` (warble tables, module init);
 - `d3d_ModelPreFrame` (light/shadow directions);
+- the per-frame model lighting `ours_SetupModelFrameState` (0x10840: ambient, hook, directional cap);
 - `quat_ConvertToMatrix`;
 - the shadow finalize, the shadow ground probe (0x126d0) and the shadow vertex projection (0x8520).
 
@@ -123,7 +128,8 @@ Everything else below is candidate unless marked otherwise.
   - Multiply by GlobalLightScale and clamp to 0..255.
   - Then the **model hook** runs with ModelHookData {object, flags = 1, object flags, &A}; the client may modify A.
 - **Directional** (native-read 0x109e4..0x10b3b; grid sampler call 0xfde0): D = the light-grid sample (b, g, r) at the object position + ModelDirAdd.
-  - Multiply by GlobalLightScale and cap per channel at (255 - A) × scale.
+  - Multiply by GlobalLightScale and cap per channel at 255 − A (strict 0x10840: the cap is **not** scaled; an earlier
+    version of this note scaled it).
   - If CloudMapLight is on and the floor 200 units below is a cloud-mapped surface (SURF flag 0x8000), multiply D by
     clamp(heightTerm + cloud intensity, 0.2, 1).
   - With FLAG_NOLIGHT: D = (255 - A) × scale, with no grid and no dynamic lights.
