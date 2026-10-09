@@ -1,11 +1,12 @@
 // Blood II reconstruction -- d3d.ren 2.1 world texture bind d3d_BindWorldTexture, B2 0xae40 (165 bytes).
-// Its own unit here (OURS file name and boundary): it has a plain stack entry (no -Qip register entry) although its
-// callers pass stack arguments (particles 0xaf42, polygrid 0x2a48f, sprites 0x2e870, world models 0x35020), so none
-// of them shares its unit; the world queue passes (d3d_world_dispatch.cpp, d3d_world_cached.cpp, d3d_panning_sky.cpp)
-// expand the same bind inline instead of calling it. It sits directly after d3d_SetupTransformation (0xad10, ICL -O2
-// without -Qip, transform.cpp); whether it shares that unit is unresolved. The make-current step is the out-of-line
-// r_SetCurrentTexture (0x8f60), called only from here. The SDK 24.2a d3d_BindWorldTexture stays in
-// d3d_world_dispatch.cpp. Partial views, local and helper names are OURS; offsets are measured.
+// Its own file here (OURS packaging, not a proven native boundary): native 0xae40 has a plain stack entry and its
+// callers use plain calls (particles 0xaf42, polygrid 0x2a48f, sprites 0x2e870, world models 0x35020); compiled next
+// to the dispatch unit's world passes it got a -Qip register entry, and natively those passes (d3d_world_dispatch.cpp,
+// d3d_world_cached.cpp, d3d_panning_sky.cpp) expand the same bind inline instead of calling it. It sits after
+// d3d_SetupTransformation (0xad10, ICL -O2 without -Qip, transform.cpp) and before the particle driver 0xaef0; which
+// unit it shares is unresolved. The make-current step is the out-of-line r_SetCurrentTexture (0x8f60), called only
+// from here. The SDK 24.2a d3d_BindWorldTexture stays in d3d_world_dispatch.cpp. Partial views, local and helper names
+// are OURS; offsets are measured.
 #include "r_common.h"
 #define ASSERT(exp)
 #include "dlink.h"

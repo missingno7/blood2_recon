@@ -24183,7 +24183,7 @@
    "names": "File, helper, local and field labels OURS; d3d_BindWorldTexture / r_SetCurrentTexture symbols preserved",
    "source_status": "Canonical ordinary source; strict claims solely gate/state facts; body written-unproven",
    "evidence": [
-    "B2 0xae40 (165 bytes): stack-only entry (no -Qip register entry), called with stack arguments from 0xaf42 (particles), 0x2a48f (polygrid), 0x2e870 (sprites), 0x35020 (world models); the world queue passes inline the bind instead",
+    "B2 0xae40 (165 bytes): stack-only entry (no -Qip register entry), called with plain stack calls from 0xaf42 (particles), 0x2a48f (polygrid), 0x2e870 (sprites), 0x35020 (world models); the world queue passes inline the bind instead. Own file is OURS packaging; its native unit (transform setup before it, particle driver after it, or neither) is unresolved",
     "Make-current step calls the out-of-line r_SetCurrentTexture 0x8f60, whose only caller is 0xae40; the empty-list test is on the list head kept in a register and jumps straight to the load path",
     "Moved out of d3d_world_dispatch.cpp (B2 body there was a placeholder form; the SDK 24.2a body stays there)"
    ],
