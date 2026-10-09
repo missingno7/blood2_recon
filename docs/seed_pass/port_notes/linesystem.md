@@ -45,7 +45,7 @@ against native. Layout: `docs/seed_pass/renderer_port_abi.md` 4.8.
 - a = round(segment alpha × object alpha) (native reads byte +0x33 at 0x249a5).
 - Untextured.
 
-## Render state (native-read, 0x24830)
+## Render state (strict `d3d_DrawLineSystems` 0x24830)
 - Before the list:
   - if a texture is bound on the normal stage, `SetTexture(stage, NULL)`;
   - if FogEnable, `FOGENABLE = FALSE` (state 0x1c).

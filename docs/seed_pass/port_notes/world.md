@@ -40,7 +40,7 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
 - **Mip bias:** MIPMAPLODBIAS = g_MipMapBias.
 - **Stage 0:** MODULATE / MODULATE (TEXTURE, DIFFUSE) via `d3d_SetTextureStates2D` when UseDX6Commands (default
   1); otherwise TEXTUREMAPBLEND MODULATEALPHA.
-- **Per-frame console state (strict `d3d_ReadExtraConsoleVariables` 0x1bcf0, B2 and SDK 24.2a, since 2026-10-09):**
+- **Per-frame console state (strict `d3d_ReadExtraConsoleVariables` 0x1bcf0 B2 / 0x1a7e0 SDK 24.2a, since 2026-10-09):**
   - Each block runs only when its inputs changed since the last applied call (cached; first call always).
   - FOGCOLOR = D3DRGB(FogR/255, FogG/255, FogB/255) (default 255, 255, 255); FOGTABLESTART/END = FogNearZ /
     FogFarZ (0 / 2000), passed as float bits;

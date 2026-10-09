@@ -120,20 +120,20 @@ Everything else below is candidate unless marked otherwise.
     directions.
   - It is then transformed by each node pose (transpose of the 3x3, i.e. world to node).
   - It is normalized and stored as an integer vector × 1024. If |v| falls outside 1e-4..1e4, it becomes (1,0,0).
-- **Ambient** (native-read 0x10840..0x109df; hook call 0x10630): A = object colour (0 when the model-tint opaque path is active) + ModelAdd.
+- **Ambient** (strict `ours_SetupModelFrameState` 0x10840..0x109df; strict hook call 0x10630): A = object colour (0 when the model-tint opaque path is active) + ModelAdd.
   - Without FLAG_NOLIGHT: add the dynamic lights' contribution at the object (`d3d_CalcLightAdd`, **strict**):
     for each light with d < radius, add `(c - (255 - c)) × 0.7 × (1 - d / radius)` per channel, i.e.
     (2c - 255): a light colour below 128 **darkens**. This is the LT1 light-colour convention; see
     `worldmodels.md` for the same form in the world light loops.
   - Multiply by GlobalLightScale and clamp to 0..255.
   - Then the **model hook** runs with ModelHookData {object, flags = 1, object flags, &A}; the client may modify A.
-- **Directional** (native-read 0x109e4..0x10b3b; grid sampler call 0xfde0): D = the light-grid sample (b, g, r) at the object position + ModelDirAdd.
+- **Directional** (strict 0x109e4..0x10b3b; grid sampler call 0xfde0): D = the light-grid sample (b, g, r) at the object position + ModelDirAdd.
   - Multiply by GlobalLightScale and cap per channel at 255 − A (strict 0x10840: the cap is **not** scaled; an earlier
     version of this note scaled it).
   - If CloudMapLight is on and the floor 200 units below is a cloud-mapped surface (SURF flag 0x8000), multiply D by
     clamp(heightTerm + cloud intensity, 0.2, 1).
   - With FLAG_NOLIGHT: D = (255 - A) × scale, with no grid and no dynamic lights.
-- **Light-grid sample (strict `w_GetLightVal` 0xfde0, B2 and SDK 24.2a; also used by sprites):**
+- **Light-grid sample (strict `w_GetLightVal` 0xfde0 B2 / 0xfe40 SDK 24.2a; also used by sprites):**
   - Table: 4-byte (b, g, r, a) records, dims[3], dimsMinus1[3], xy = dimX·dimY, invBlockSize, lookupStart.
   - p = (pos − lookupStart) ⊙ invBlockSize. cell = (int)p (truncation), then clamped to 0..dimsMinus1 per axis.
   - f = p − floor(p) from the **unclamped** p; inv = 1 − f.
