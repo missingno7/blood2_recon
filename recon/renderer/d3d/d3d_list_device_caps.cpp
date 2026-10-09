@@ -41,6 +41,9 @@ static const char *ours_YesNo(int value)
 
 void d3d_ListDeviceCaps()
 {
+	// The triangle caps are read through a pointer: SDK 24.2a then reloads the raster caps for each test.
+	D3DPRIMCAPS *pTriCaps = &g_DeviceCaps.m_TriCaps;
+
 	if(g_pDirectDraw)
 	{
 		DDDEVICEIDENTIFIER ident;
@@ -74,9 +77,9 @@ void d3d_ListDeviceCaps()
 		ours_YesNo(g_DeviceCaps.m_bTexBlendAdd),
 		ours_YesNo(g_DeviceCaps.m_bTexBlendModulate));
 	g_pStruct->CPrint("LINEARMIPNEAREST supported: %s",
-		ours_YesNo(g_DeviceCaps.m_TriCaps.dwTextureFilterCaps & D3DPTFILTERCAPS_LINEARMIPNEAREST));
+		ours_YesNo(pTriCaps->dwTextureFilterCaps & D3DPTFILTERCAPS_LINEARMIPNEAREST));
 	g_pStruct->CPrint("Square textures only: %s, Vid mem textures: %s",
-		ours_YesNo(g_DeviceCaps.m_TriCaps.dwTextureCaps & D3DPTEXTURECAPS_SQUAREONLY),
+		ours_YesNo(pTriCaps->dwTextureCaps & D3DPTEXTURECAPS_SQUAREONLY),
 		ours_YesNo(g_DeviceCaps.m_bTexVideoMemory));
 	g_pStruct->CPrint("System mem textures: %s, AGP mem textures: %s",
 		ours_YesNo(g_DeviceCaps.m_bTexSystemMemory),
@@ -86,7 +89,7 @@ void d3d_ListDeviceCaps()
 	g_pStruct->CPrint("ZBuffer Depth: %d, Device Depth: %d",
 		g_DeviceCaps.m_ZBufferBitDepth, g_DeviceCaps.m_RenderBitDepth);
 	g_pStruct->CPrint("Z-test: %s, Table fog: %s, Palette alpha: %s",
-		ours_YesNo(g_DeviceCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_ZTEST),
-		ours_YesNo(g_DeviceCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_FOGTABLE),
-		ours_YesNo(g_DeviceCaps.m_TriCaps.dwTextureCaps & D3DPTEXTURECAPS_ALPHAPALETTE));
+		ours_YesNo(pTriCaps->dwRasterCaps & D3DPRASTERCAPS_ZTEST),
+		ours_YesNo(pTriCaps->dwRasterCaps & D3DPRASTERCAPS_FOGTABLE),
+		ours_YesNo(pTriCaps->dwTextureCaps & D3DPTEXTURECAPS_ALPHAPALETTE));
 }

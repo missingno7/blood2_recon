@@ -991,12 +991,10 @@ static int ours_IsModelVisible(LTObject *object, uint32 *clipMask)
     uint8 *instance = (uint8 *)object;
     OursAnimBoundView *previous = *(OursAnimBoundView **)(instance + 0x14c);
     OursAnimBoundView *current = *(OursAnimBoundView **)(instance + 0x15c);
-    float radius;
 
-    radius = LTMAX(previous->radius, current->radius) *
+    ours_ModelBoundRadius = LTMAX(previous->radius, current->radius) *
         LTMAX(*(float *)(instance + 0x54), LTMAX(*(float *)(instance + 0x58), *(float *)(instance + 0x5c)));
-    ours_ModelBoundRadius = radius;
-    if (!ours_GetSphereClipFlags((DVector *)(instance + 0x38), radius,
+    if (!ours_GetSphereClipFlags((DVector *)(instance + 0x38), ours_ModelBoundRadius,
         (*(uint32 *)(instance + 0x28) & 0x40) ? g_ViewParams.m_ReallyCloseClipPlanes : g_ViewParams.m_ClipPlanes,
         clipMask))
         return 0;
