@@ -203,6 +203,7 @@ d3d_world_dispatch.obj	?r_UnsetSinglePassLMStates@@YAXXZ	0x3e190	64	EXACT_MATCH	
 d3d_world_dispatch.obj	?r_UpdatePanningSkyUV@@YAXXZ	0xabc0	80	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
 d3d_world_gouraud.obj	?r_DrawGouraudPolies@@YAXXZ	0x24160	112	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_gouraud.obj	?r_QueueGouraudPoly@@YAXPAUWorldPoly@@@Z	0x22a20	192	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
+d3d_world_material.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_material.cpp
 d3d_world_visibility_storage.obj	re:^__[0-9a-f]+$	0x407b0	48	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_world_visibility_storage.obj	re:^___sti__d3d_world_visibility_storage_cpp_.*$	0x40760	80	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_worldmodel_queues.obj	?d3d_DrawTranslucentWorldModels@@YAXXZ	0x35fa0	32	EXACT_MATCH	recon/renderer/d3d/d3d_worldmodel_queues.cpp

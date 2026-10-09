@@ -4,6 +4,7 @@
 #include "r_slots.h"
 #include "matrix_ops.h"
 #include "renderer_jupiter/3d_ops.h"
+#include "d3d_clipper.h"	// shared inline clippers and d3d_ClipPolygon (inlined into 0x3b0a0)
 #include <stddef.h>
 
 // Partial layouts used by these functions; sizes and offsets follow the LT1 ABI
@@ -241,42 +242,74 @@ static int r_ClipPanning(WorldLMVertex *&v, int &n, WorldLMVertex *&out)
     return 1;
 }
 
-// OURS role label for 0x3b0a0: fullbrite/base pass, FVF 0x1c4, triangle fan.
+#ifdef D3D_SDK242
+#define MAT_USCALE uScale
+#define MAT_VSCALE vScale
+#else
+#define MAT_USCALE g_TextureUVScale[0][0]
+#define MAT_VSCALE g_TextureUVScale[0][1]
+#endif
+// OURS role label for 0x3b0a0: fullbrite/base pass, FVF 0x1c4, triangle fan. The clip path is the shared
+// inline d3d_ClipPolygon (d3d_clipper.h) with its six clippers, as in the native body.
 int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
 {
-    int i;
     TLVertex localVertices[64]; // 0x50e0 is a no-op constructor in the image.
-    int count=pPoly->m_nVertices;
-    TLVertex *vertices=localVertices;
-    SPolyVertex *source=pPoly->m_Vertices;
+    TLVertex *vertices, *pCur;
+    int count, i;
+    SPolyVertex *source;
+    unsigned int n;
+    DVector *position;
+    float u, v;
 #ifdef D3D_SDK242
     RTexture *bound=g_pBoundTextures[g_NormalTextureStage];
     float uScale=bound->m_UScale, vScale=bound->m_VScale;
-#else
-    float uScale=g_TextureUVScale[0][0], vScale=g_TextureUVScale[0][1];
 #endif
-    uint32 diffuse=*(uint32 *)&g_FrameLightColorPacked;
-    for(i=0; i<count; ++i,++source,++vertices)
+
+    pCur=localVertices;
+    source=pPoly->m_Vertices;
+    for(n=pPoly->m_nVertices; n>0; --n)
     {
-        vertices->m_Vec=*source->m_pPos;
-        vertices->color=diffuse;
-        vertices->tu=source->U*uScale;
-        vertices->tv=source->V*vScale;
+        position=source->m_pPos;
+        pCur->m_Vec.x=position->x;
+        pCur->m_Vec.y=position->y;
+        pCur->m_Vec.z=position->z;
+        pCur->color=*(uint32 *)&g_FrameLightColorPacked;
+        u=source->U*MAT_USCALE;
+        v=MAT_VSCALE*source->V;
+        pCur->tu=u;
+        pCur->tv=v;
         // RHW is filled by projection; the +0x14 specular field stays untouched.
+        ++pCur;
+        ++source;
     }
     vertices=localVertices;
-    if(g_ClipMask)
+    count=pPoly->m_nVertices;
+    if(!g_ClipMask)
     {
-        for(i=0; i<count; ++i) r_TransformFlatClipVertex(&vertices[i],&g_ViewParams);
-        TLVertex *clipOutput=g_pClipVerts;
-        if(!r_ClipFullbrite(vertices,count,clipOutput)) return 0;
-        for(i=0; i<count; ++i) ProjectVertexToScreen(&vertices[i],&g_ViewParams);
+        DMatrix *matrix=(DMatrix *)((uint8 *)&g_ViewParams+0x1dc);
+        pCur=vertices;
+        for(i=count; i; --i)
+        {
+            pCur->rhw=MatVMul_InPlace_H(matrix,&pCur->m_Vec);
+            ++pCur;
+        }
     }
     else
     {
-        DMatrix *matrix=(DMatrix *)((uint8 *)&g_ViewParams+0x1dc);
-        for(i=0; i<count; ++i)
-            vertices[i].rhw=MatVMul_InPlace_H(matrix,&vertices[i].m_Vec);
+        pCur=vertices;
+        for(i=count; i; --i)
+        {
+            r_TransformFlatClipVertex(pCur,&g_ViewParams);
+            ++pCur;
+        }
+        if(!d3d_ClipPolygon(g_ClipMask,&vertices,&count))
+            return 0;
+        pCur=vertices;
+        for(i=count; i; --i)
+        {
+            ProjectVertexToScreen(pCur,&g_ViewParams);
+            ++pCur;
+        }
     }
     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
         (LPVOID)vertices,count,D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
