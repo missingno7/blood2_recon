@@ -155,7 +155,7 @@ void d3d_DrawParticleSystem(LTObject *objectTag)
     {
         DVector queryPosition;
         DVector hitPoint;
-        OursModelPlaneHit hitPlane;
+        float hitPlane[4];    // plain storage: this body constructs no plane object (no constructor call in the image)
         Node *root = *(Node **)((uint8 *)g_pWorldBsp + 0x44);
         Node *hitNode;
 
@@ -163,15 +163,15 @@ void d3d_DrawParticleSystem(LTObject *objectTag)
         queryPosition.y = capturedPosition.y - 200.0f;
         queryPosition.z = capturedPosition.z;
         hitNode = ours_QueryWorldNode_00c390(root, &capturedPosition,
-                    &queryPosition, &hitPoint, &hitPlane, (void (*)(Node *))0);
+                    &queryPosition, &hitPoint, (OursModelPlaneHit *)hitPlane, (void (*)(Node *))0);
         if (hitNode)
         {
             DMatrix verticalPlaneProjector;
             DMatrix projectedView;
             DMatrix shadowParticlesToView;
-            float normalX = hitPlane.values[0];
-            float normalY = hitPlane.values[1];
-            float normalZ = hitPlane.values[2];
+            float normalX = hitPlane[0];
+            float normalY = hitPlane[1];
+            float normalZ = hitPlane[2];
 
             for (i = 0; i < 4; ++i)
                 for (j = 0; j < 4; ++j)
@@ -182,7 +182,7 @@ void d3d_DrawParticleSystem(LTObject *objectTag)
             verticalPlaneProjector.m[0][0] = normalY;
             verticalPlaneProjector.m[1][0] = 0.0f - normalX;
             verticalPlaneProjector.m[1][2] = 0.0f - normalZ;
-            verticalPlaneProjector.m[1][3] = hitPlane.values[3];
+            verticalPlaneProjector.m[1][3] = hitPlane[3];
             verticalPlaneProjector.m[2][2] = normalY;
             verticalPlaneProjector.m[3][3] = normalY;
 

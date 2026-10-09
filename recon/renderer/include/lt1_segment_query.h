@@ -14,7 +14,9 @@ struct Node
     uint8 m_Unknown0c[0x20];
     Node *m_Sides[2];
 };
-struct OursModelPlaneHit { float values[4]; };
+// The hit plane has an out-of-line empty constructor (B2 0xc380 / SDK 0xddd0, the first function of the
+// segment-query unit): the cloud light modulation constructs its local with a call. OURS name.
+struct OursModelPlaneHit { OursModelPlaneHit(); float values[4]; };
 typedef void (*OursNodeVisitCallback)(Node *);
 typedef char OursPortNodeSize[(sizeof(Node)==0x34)?1:-1];
 typedef char OursPortNodeChildren[(offsetof(Node,m_Sides)==0x2c)?1:-1];

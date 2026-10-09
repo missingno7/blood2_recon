@@ -96,63 +96,37 @@ void ours_InvokeModelHook_010630()
 // cloud map intensity buffer is present; the native code has no null check.
 void ours_ModulateModelLightFromCloud_010680()
 {
-    uint8 *object = (uint8 *)ours_ModelCurrentObject;
-    uint8 *worldBsp = (uint8 *)g_pWorldBsp;
-    uint8 *panning = (uint8 *)g_pPanningSkyInfo;
-    Node *root;
-    float query[3];
-    float hit[3];
     OursModelPlaneHit hitPlane;
+    DVector query, hit;
+    uint8 *object;
     Node *node;
-    uint8 *poly;
-    uint8 *surface;
     float cloudU, cloudV, light;
     int x, y;
-    uint32 pixel;
 
     if (!g_CV_CloudMapLight || !g_pCloudMapIntensity || !g_pWorldBsp)
         return;
 
-    root = *(Node **)(worldBsp + 0x44);
-    query[0] = *(float *)(object + 0x38);
-    query[1] = *(float *)(object + 0x3c) - 200.0f;
-    query[2] = *(float *)(object + 0x40);
-    node = ours_QueryWorldNode_00c390(root, (DVector *)(object + 0x38),
-                                      (DVector *)query, (DVector *)hit,
-                                      &hitPlane, (OursNodeVisitCallback)0);
-    // Native10706/10708 rejects a null segment-query result before Node+4.
-    if(!node) return;
-    poly = *(uint8 **)((uint8 *)node + 0x04);
-    if (!poly)
-        return;
-    surface = *(uint8 **)(poly + 0x10);
-    if (!surface)
-        return;
-    if ((*(uint32 *)(surface + 0x50) & 0x8000) == 0)
-        return;
+    object = (uint8 *)ours_ModelCurrentObject;
+    VEC_COPY(query, *(DVector *)(object + 0x38));
+    query.y -= 200.0f;
+    node = ours_QueryWorldNode_00c390(*(Node **)((uint8 *)g_pWorldBsp + 0x44), (DVector *)(object + 0x38),
+                                      &query, &hit, &hitPlane, (OursNodeVisitCallback)0);
+    if(node && node->m_pPoly && *(uint8 **)((uint8 *)node->m_pPoly + 0x10) &&
+       (*(uint32 *)(*(uint8 **)((uint8 *)node->m_pPoly + 0x10) + 0x50) & 0x8000))
+    {
+    cloudU = (((float *)g_pPanningSkyInfo)[1] + *(float *)(object + 0x38)) / ((float *)g_pPanningSkyInfo)[3];
+    cloudV = (((float *)g_pPanningSkyInfo)[2] + *(float *)(object + 0x40)) / ((float *)g_pPanningSkyInfo)[4];
+    x = (int)cloudU & (int)g_CloudMapMask[0];
+    y = (int)cloudV & (int)g_CloudMapMask[1];
 
-    cloudU = (*(float *)(panning + 0x04) + *(float *)(object + 0x38)) /
-             *(float *)(panning + 0x0c);
-    cloudV = (*(float *)(panning + 0x08) + *(float *)(object + 0x40)) /
-             *(float *)(panning + 0x10);
-    x = (int)cloudU;
-    y = (int)cloudV;
-    x &= (int)g_CloudMapMask[0];
-    y &= (int)g_CloudMapMask[1];
-    pixel = (uint32)x + (uint32)y * g_CloudMapSize[0];
-
-    // The height above the hit, written as a negated difference: the native pool keeps the unary minus
-    // zero (0x571a0, unreferenced) ahead of this function's constants.
-    light = -(hit[1] - *(float *)(object + 0x3c)) * 0.0025f;
-    light += (float)g_pCloudMapIntensity[pixel] * (1.0f / 255.0f);
-    if (light < 0.2f)
-        light = 0.2f;
-    else if (light > 1.0f)
-        light = 1.0f;
+    light = (*(float *)(object + 0x3c) - hit.y) * 0.0025f;
+    light += (float)g_pCloudMapIntensity[(uint32)x + (uint32)y * g_CloudMapSize[0]] * (1.0f / 255.0f);
+    light = DCLAMP(light, 0.2f, 1.0f);
 
     ours_ModelInverseLightColor.x *= light;
     ours_ModelInverseLightColor.y *= light;
     ours_ModelInverseLightColor.z *= light;
+    }
 }
 
 // BINARY_GUIDED B2 +0x10840 (1038 bytes). The scene's +0x1c/+0x28 vectors keep

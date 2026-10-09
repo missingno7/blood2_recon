@@ -4,6 +4,11 @@
 #include "r_slots.h"
 #include "lt1_segment_query.h"
 #include <stddef.h>
+
+// B2 0xc380 / SDK 24.2a 0xddd0: the hit plane's empty constructor, kept out of line in this unit (mov eax, ecx; ret).
+OursModelPlaneHit::OursModelPlaneHit()
+{
+}
 struct OursSegmentWalkFrame
 {
     Node *deferredSide;

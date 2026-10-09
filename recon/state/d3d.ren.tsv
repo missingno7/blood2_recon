@@ -46,6 +46,7 @@ counter.obj	??0Counter@@QAE@K@Z	0x166a0	48	EXACT_MATCH	recon/engine/units/engine
 counter.obj	?EndMicro@Counter@@QAEKXZ	0x166d0	48	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
 counter.obj	?cnt_EndCounter@@YAKPAVCounter@@@Z	0x16690	16	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
 counter.obj	?cnt_StartCounter@@YAXPAVCounter@@@Z	0x16680	16	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
+d3d_bsp_segment_query.obj	??0OursModelPlaneHit@@QAE@XZ	0xc380	16	EXACT_MATCH	recon/renderer/d3d/d3d_bsp_segment_query.cpp
 d3d_bsp_segment_query.obj	?r_BindCachedLightmap@@YAHPAUWorldPoly@@@Z	0xc6c0	128	EXACT_MATCH	recon/renderer/d3d/d3d_bsp_segment_query.cpp
 d3d_clip.obj	?ClipBottom@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x4b70	704	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_clip.obj	?ClipFar@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x4e30	688	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
@@ -122,6 +123,7 @@ d3d_model_core.obj	?d3d_TransformModelVertWarble@@YIXPAV?$_CVector@M@@PAVTLVerte
 d3d_model_core.obj	?ours_InvokeModelHook_010630@@YAXXZ	0x10630	80	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_IsModelVisible@@YAHPAULTObject@@PAK@Z	0x12580	240	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_ModelShadowFinalize_11210@@YAXXZ	0x11210	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?ours_ModulateModelLightFromCloud_010680@@YAXXZ	0x10680	448	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_SetupModelFrameState@@YAXXZ	0x10840	1040	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	re:^___sti__d3d_model_core_cpp_.*$	0x12bf0	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_module_lifecycle.obj	?d3d_ModelInit@@YAXXZ	0x12c10	304	EXACT_MATCH	recon/renderer/d3d/d3d_model_module_lifecycle.cpp

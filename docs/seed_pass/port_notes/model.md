@@ -130,8 +130,13 @@ Everything else below is candidate unless marked otherwise.
 - **Directional** (strict 0x109e4..0x10b3b; grid sampler call 0xfde0): D = the light-grid sample (b, g, r) at the object position + ModelDirAdd.
   - Multiply by GlobalLightScale and cap per channel at 255 − A (strict 0x10840: the cap is **not** scaled; an earlier
     version of this note scaled it).
-  - If CloudMapLight is on and the floor 200 units below is a cloud-mapped surface (SURF flag 0x8000), multiply D by
-    clamp(heightTerm + cloud intensity, 0.2, 1).
+  - **Cloud shadow (strict 0x10680):** with CloudMapLight on, a cloud intensity map and a world BSP, segment-query
+    the BSP root (WorldBsp +0x44) from the object position to the point 200 units below. If it hits a poly whose
+    surface flag 0x8000 is set:
+    u = (PanningSky.offsetX + pos.x) / PanningSky.scaleX, v = (PanningSky.offsetZ + pos.z) / PanningSky.scaleZ;
+    x = (int)u & maskX, y = (int)v & maskY (truncation);
+    light = (pos.y − hit.y) × 0.0025 + map[x + y × sizeX] / 255, clamped to 0.2..1;
+    then D ×= light per channel.
   - With FLAG_NOLIGHT: D = (255 - A) × scale, with no grid and no dynamic lights.
 - **Light-grid sample (strict `w_GetLightVal` 0xfde0 B2 / 0xfe40 SDK 24.2a; also used by sprites):**
   - Table: 4-byte (b, g, r, a) records, dims[3], dimsMinus1[3], xy = dimX·dimY, invBlockSize, lookupStart.

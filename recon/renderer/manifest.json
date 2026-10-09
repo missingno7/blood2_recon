@@ -2791,10 +2791,12 @@
    "functions": {
     "d3d.ren": {
      "ours_QueryWorldNode_00c390": "0xc390",
-     "r_BindCachedLightmap": "0xc6c0"
+     "r_BindCachedLightmap": "0xc6c0",
+     "??0OursModelPlaneHit@@QAE@XZ": "0xc380"
     },
     "d3d.ren@sdk24.2a": {
-     "ours_QueryWorldNode_00c390": "0xdde0"
+     "ours_QueryWorldNode_00c390": "0xdde0",
+     "??0OursModelPlaneHit@@QAE@XZ": "0xddd0"
     }
    },
    "include_dirs": [
