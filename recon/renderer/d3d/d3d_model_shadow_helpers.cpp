@@ -147,7 +147,7 @@ void r_SetupWarbleTable()
         scale = g_CV_WarbleScale;
         // Native clamps only the amplitude term; the raw CVar stays the base.
         amplitude = (1.0f - (scale < 0.0f ? 0.0f : (scale > 1.0f ? 1.0f : scale))) * 0.5f;
-        g_WarbleTable2[i] = scale + amplitude + amplitude * sine;
+        g_WarbleTable2[i] = amplitude * sine + (scale + amplitude);
     }
     for (i = 0; i < 32; ++i)
         g_WarbleTable1[i] = g_WarbleTable2[(i + 1) & 31] - g_WarbleTable2[i];
