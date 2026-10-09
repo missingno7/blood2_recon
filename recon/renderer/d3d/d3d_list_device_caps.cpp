@@ -47,15 +47,12 @@ void d3d_ListDeviceCaps()
 		memset(&ident, 0, sizeof(ident));
 		if(g_pDirectDraw->GetDeviceIdentifier(&ident, 0) == DD_OK)
 		{
-			DWORD versionLow = (DWORD)ident.liDriverVersion.LowPart;
-			DWORD versionHigh = (DWORD)ident.liDriverVersion.HighPart;
-
 			g_pStruct->CPrint("---------------------------------------------------------------");
 			g_pStruct->CPrint("Driver: %s", ident.szDriver);
 			g_pStruct->CPrint("Description: %s", ident.szDescription);
 			g_pStruct->CPrint("Product: 0x%x, Version: 0x%x, SubVersion: 0x%x, Build: 0x%x",
-				(versionHigh >> 16) & 0xffff, versionHigh & 0xffff,
-				(versionLow >> 16) & 0xffff, versionLow & 0xffff);
+				HIWORD(ident.liDriverVersion.HighPart), LOWORD(ident.liDriverVersion.HighPart),
+				HIWORD(ident.liDriverVersion.LowPart), LOWORD(ident.liDriverVersion.LowPart));
 			g_pStruct->CPrint("VendorID: 0x%x, DeviceID: 0x%x, SubSysID: 0x%x, Revision: 0x%x",
 				ident.dwVendorId, ident.dwDeviceId, ident.dwSubSysId, ident.dwRevision);
 			g_pStruct->CPrint("---------------------------------------------------------------");
@@ -77,9 +74,9 @@ void d3d_ListDeviceCaps()
 		ours_YesNo(g_DeviceCaps.m_bTexBlendAdd),
 		ours_YesNo(g_DeviceCaps.m_bTexBlendModulate));
 	g_pStruct->CPrint("LINEARMIPNEAREST supported: %s",
-		ours_YesNo((g_DeviceCaps.m_TriCaps.dwTextureFilterCaps & D3DPTFILTERCAPS_LINEARMIPNEAREST) != 0));
+		ours_YesNo(g_DeviceCaps.m_TriCaps.dwTextureFilterCaps & D3DPTFILTERCAPS_LINEARMIPNEAREST));
 	g_pStruct->CPrint("Square textures only: %s, Vid mem textures: %s",
-		ours_YesNo((g_DeviceCaps.m_TriCaps.dwTextureCaps & D3DPTEXTURECAPS_SQUAREONLY) != 0),
+		ours_YesNo(g_DeviceCaps.m_TriCaps.dwTextureCaps & D3DPTEXTURECAPS_SQUAREONLY),
 		ours_YesNo(g_DeviceCaps.m_bTexVideoMemory));
 	g_pStruct->CPrint("System mem textures: %s, AGP mem textures: %s",
 		ours_YesNo(g_DeviceCaps.m_bTexSystemMemory),
@@ -89,7 +86,7 @@ void d3d_ListDeviceCaps()
 	g_pStruct->CPrint("ZBuffer Depth: %d, Device Depth: %d",
 		g_DeviceCaps.m_ZBufferBitDepth, g_DeviceCaps.m_RenderBitDepth);
 	g_pStruct->CPrint("Z-test: %s, Table fog: %s, Palette alpha: %s",
-		ours_YesNo((g_DeviceCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_ZTEST) != 0),
-		ours_YesNo((g_DeviceCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_FOGTABLE) != 0),
-		ours_YesNo((g_DeviceCaps.m_TriCaps.dwTextureCaps & D3DPTEXTURECAPS_ALPHAPALETTE) != 0));
+		ours_YesNo(g_DeviceCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_ZTEST),
+		ours_YesNo(g_DeviceCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_FOGTABLE),
+		ours_YesNo(g_DeviceCaps.m_TriCaps.dwTextureCaps & D3DPTEXTURECAPS_ALPHAPALETTE));
 }

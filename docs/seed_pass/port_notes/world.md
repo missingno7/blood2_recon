@@ -40,14 +40,21 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
 - **Mip bias:** MIPMAPLODBIAS = g_MipMapBias.
 - **Stage 0:** MODULATE / MODULATE (TEXTURE, DIFFUSE) via `d3d_SetTextureStates2D` when UseDX6Commands (default
   1); otherwise TEXTUREMAPBLEND MODULATEALPHA.
-- **Per-frame console state (candidate, `d3d_extra_consolevars.cpp`):**
-  - FOGCOLOR = FogR/G/B (default 255, 255, 255); FOGTABLESTART/END = FogNearZ / FogFarZ (0 / 2000);
+- **Per-frame console state (strict `d3d_ReadExtraConsoleVariables` 0x1bcf0, B2 and SDK 24.2a, since 2026-10-09):**
+  - Each block runs only when its inputs changed since the last applied call (cached; first call always).
+  - FOGCOLOR = D3DRGB(FogR/255, FogG/255, FogB/255) (default 255, 255, 255); FOGTABLESTART/END = FogNearZ /
+    FogFarZ (0 / 2000), passed as float bits;
     FOGENABLE = FogEnable (default 0).
-  - **Fog is forced off** if the device lacks the fog-table raster cap, or if near == far.
+  - **Fog is forced off** if the device lacks the fog-table raster cap, or if near == far. The fog block reruns
+    when FogEnable/R/G/B change or near/far move by more than 0.001.
+  - It also stores (c/255 − 0.5)·2·255 per channel and far − near at 0x52bb0; nothing else in d3d.ren references
+    those addresses (a port can drop them).
   - CoolFog switches FOGTABLEMODE to NONE (the renderer computes fog itself; see `model.md`).
-  - Filters: Bilinear (default 1) → stage-0 MIN/MAG LINEAR, else POINT; MIPFILTER POINT.
+  - Filters: Bilinear (default 1) → stage-0 MIN then MAG LINEAR, else POINT; MIPFILTER POINT.
+  - MIPMAPLODBIAS = g_MipMapBias (raw float bits), when it changes.
   - Dither from the Dither console variable.
-- **Gamma (candidate):** Gamma (default 100, clamped 40..100) goes to `IDirectDrawColorControl::SetColorControls`
+- **Gamma (strict, same function):** a raw Gamma of 1.0 is rewritten to 100. Gamma (default 100) is clamped to
+  40..100, truncated to an integer and goes to `IDirectDrawColorControl::SetColorControls` (DDCOLOR_GAMMA)
   on the primary surface. This is a hardware ramp: **no gamma is applied to texture data.**
 
 ## 2. Frame order (strict `d3d_RenderScene`, plus the called units)

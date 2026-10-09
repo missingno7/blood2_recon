@@ -68,182 +68,107 @@ int ours_DitherCacheValue52b18;
 int ours_FilterCacheValid52b14;
 int ours_FilterCacheValue52b10;
 
-static int ours_FloatIsUnordered(float a, float b)
-{
-    return (a != a) || (b != b);
-}
-
-// Native FCOM/SAHF branches use JNE/JBE/JA; on an unordered compare, ZF/CF
-// affect those branches as recorded in the function evidence.
-static int ours_FloatEqualOrUnordered(float a, float b)
-{
-    return (a == b) || ours_FloatIsUnordered(a, b);
-}
-
-static DWORD ours_FloatBits(float value)
-{
-    union { float f; DWORD u; } bits;
-    bits.f = value;
-    return bits.u;
-}
-
 void d3d_ReadExtraConsoleVariables()
 {
+    DDCOLORCONTROL colorControl;
+    HRESULT hResult;
+
     if (!g_pD3DDevice)
         return;
 
-    // Gamma: the shipping code changes the raw value 1.0f to 100.0f, then
-    // applies color-control gamma only when its input cache changes.
+    // Gamma: the raw value 1.0 becomes 100; color-control gamma is applied when it changes.
+    if (ours_CV_Gamma4e114 == 1.0f)
+        ours_CV_Gamma4e114 = 100.0f;
+
+    if (!ours_GammaCacheValid52b48 || ours_CV_Gamma4e114 != ours_GammaCacheValue52b44)
     {
-        union { float f; uint32 u; } gammaBits;
-        gammaBits.f = ours_CV_Gamma4e114;
-        if (gammaBits.u == 0x3f800000)
-            ours_CV_Gamma4e114 = 100.0f;
-
-        if (!ours_GammaCacheValid52b48 ||
-            !ours_FloatEqualOrUnordered(ours_GammaCacheValue52b44,
-                                        ours_CV_Gamma4e114))
+        if (g_pColorControl)
         {
-            if (g_pColorControl)
-            {
-                DDCOLORCONTROL colorControl;
-                union { float f; uint32 u; } gammaRaw;
-                float gammaValue = ours_CV_Gamma4e114;
-                LONG gammaInteger;
-                HRESULT result;
-
-                memset(&colorControl, 0, 0x28);
-                colorControl.dwSize = 0x28;
-                colorControl.dwFlags = 0x20;
-                gammaRaw.f = gammaValue;
-                if ((long)gammaRaw.u < (long)0x42200000)
-                    gammaValue = 40.0f;
-                else if ((long)gammaRaw.u > (long)0x42c80000)
-                    gammaValue = 100.0f;
-                gammaInteger = (LONG)gammaValue; // native FISTP truncation mode
-                colorControl.lGamma = gammaInteger;
-                result = g_pColorControl->SetColorControls(&colorControl);
-                if (result)
-                    g_pStruct->CPrint("Error changing gamma (0x%x)",
-                                      (DWORD)result & 0xffff);
-            }
-            ours_GammaCacheValue52b44 = ours_CV_Gamma4e114;
-            ours_GammaCacheValid52b48 = 1;
+            memset(&colorControl, 0, sizeof(colorControl));
+            colorControl.dwSize = sizeof(colorControl);
+            colorControl.dwFlags = DDCOLOR_GAMMA;
+            colorControl.lGamma = (LONG)DCLAMP(ours_CV_Gamma4e114, 40.0f, 100.0f);
+            hResult = g_pColorControl->SetColorControls(&colorControl);
+            if (hResult != DD_OK)
+                g_pStruct->CPrint("Error changing gamma (0x%x)", hResult & 0xffff);
         }
+
+        ours_GammaCacheValue52b44 = ours_CV_Gamma4e114;
+        ours_GammaCacheValid52b48 = 1;
     }
 
-    // Fog is disabled when the device feature word lacks bit 0x100 or when
-    // near/far compare equal (native FCOM/JNE also takes this path unordered).
-    if (!(g_DeviceCaps.m_TriCaps.dwRasterCaps & 0x100) ||
-        ours_FloatEqualOrUnordered(g_CV_FogNearZ, g_CV_FogFarZ))
+    // Fog needs table fog and a non-empty range.
+    if (!(g_DeviceCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_FOGTABLE))
         g_CV_FogEnable = 0;
 
+    if (g_CV_FogNearZ == g_CV_FogFarZ)
+        g_CV_FogEnable = 0;
+
+    if (!ours_FogCacheValid52b40 ||
+        ours_FogCacheEnable52b3c != g_CV_FogEnable ||
+        ours_FogCacheR52b30 != ours_CV_FogR4e124 ||
+        ours_FogCacheG52b34 != ours_CV_FogG4e128 ||
+        ours_FogCacheB52b38 != ours_CV_FogB4e12c ||
+        fabs(ours_FogCacheNear52b2c - g_CV_FogNearZ) > 0.001f ||
+        fabs(ours_FogCacheFar52b28 - g_CV_FogFarZ) > 0.001f)
     {
-        const double tolerance = 0.0010000000474974513;
-        int fogInputsMatch = 0;
-        if (ours_FogCacheValid52b40 &&
-            ours_FogCacheEnable52b3c == g_CV_FogEnable &&
-            ours_FogCacheR52b30 == ours_CV_FogR4e124 &&
-            ours_FogCacheG52b34 == ours_CV_FogG4e128 &&
-            ours_FogCacheB52b38 == ours_CV_FogB4e12c)
+        ours_FogChannelsNormalized52bc0[0] = (float)ours_CV_FogR4e124 * (1.0f / 255.0f);
+        ours_FogChannelsNormalized52bc0[1] = (float)ours_CV_FogG4e128 * (1.0f / 255.0f);
+        ours_FogChannelsNormalized52bc0[2] = (float)ours_CV_FogB4e12c * (1.0f / 255.0f);
+
+        if (g_CV_CoolFog)
+            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_NONE);
+        else
+            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_LINEAR);
+
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGCOLOR,
+            D3DRGB(ours_FogChannelsNormalized52bc0[0], ours_FogChannelsNormalized52bc0[1],
+                   ours_FogChannelsNormalized52bc0[2]));
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLESTART, *(DWORD *)&g_CV_FogNearZ);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEEND, *(DWORD *)&g_CV_FogFarZ);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, g_CV_FogEnable);
+
+        ours_FogDerivedValues52bb0[0] = (ours_FogChannelsNormalized52bc0[0] - 0.5f) * 2.0f * 255.0f;
+        ours_FogDerivedValues52bb0[1] = (ours_FogChannelsNormalized52bc0[1] - 0.5f) * 2.0f * 255.0f;
+        ours_FogDerivedValues52bb0[2] = (ours_FogChannelsNormalized52bc0[2] - 0.5f) * 2.0f * 255.0f;
+        ours_FogDerivedValues52bb0[3] = g_CV_FogFarZ - g_CV_FogNearZ;
+
+        ours_FogCacheEnable52b3c = g_CV_FogEnable;
+        ours_FogCacheR52b30 = ours_CV_FogR4e124;
+        ours_FogCacheG52b34 = ours_CV_FogG4e128;
+        ours_FogCacheB52b38 = ours_CV_FogB4e12c;
+        ours_FogCacheNear52b2c = g_CV_FogNearZ;
+        ours_FogCacheFar52b28 = g_CV_FogFarZ;
+        ours_FogCacheValid52b40 = 1;
+    }
+
+    // MIPMAPLODBIAS, compared as the float the raw state DWORD holds.
+    if (!ours_MipmapBiasCacheValid52b24 || ours_MipmapBiasCacheValue52b20 != *(float *)&g_MipMapBias)
+    {
+        g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPMAPLODBIAS, g_MipMapBias);
+        ours_MipmapBiasCacheValue52b20 = *(float *)&g_MipMapBias;
+        ours_MipmapBiasCacheValid52b24 = 1;
+    }
+
+    if (!ours_DitherCacheValid52b1c || ours_DitherCacheValue52b18 != ours_CV_Dither4e18c)
+    {
+        if (g_pD3DDevice)
         {
-            double nearDifference = (double)ours_FogCacheNear52b2c
-                                  - (double)g_CV_FogNearZ;
-            double farDifference = (double)ours_FogCacheFar52b28
-                                 - (double)g_CV_FogFarZ;
-            fogInputsMatch = !(fabs(nearDifference) > tolerance) &&
-                             !(fabs(farDifference) > tolerance);
-        }
-
-        if (!fogInputsMatch)
-        {
-            const float byteScale = 0.003921568859368563f;
-            DWORD packedFogColor;
-            DWORD red, green, blue;
-
-            ours_FogChannelsNormalized52bc0[0] =
-                (float)ours_CV_FogR4e124 * byteScale;
-            ours_FogChannelsNormalized52bc0[1] =
-                (float)ours_CV_FogG4e128 * byteScale;
-            ours_FogChannelsNormalized52bc0[2] =
-                (float)ours_CV_FogB4e12c * byteScale;
-
-            g_pD3DDevice->SetRenderState(
-                D3DRENDERSTATE_FOGTABLEMODE,
-                g_CV_CoolFog ? D3DFOG_NONE : D3DFOG_LINEAR);
-
-            red = (DWORD)(__int64)(
-                (double)ours_FogChannelsNormalized52bc0[0] * (double)255.0f);
-            green = (DWORD)(__int64)(
-                (double)ours_FogChannelsNormalized52bc0[1] * (double)255.0f);
-            blue = (DWORD)(__int64)(
-                (double)ours_FogChannelsNormalized52bc0[2] * (double)255.0f);
-            packedFogColor = 0xff000000 | (red << 16) | (green << 8) | blue;
-            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGCOLOR,
-                                         packedFogColor);
-            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLESTART,
-                                         ours_FloatBits(g_CV_FogNearZ));
-            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEEND,
-                                         ours_FloatBits(g_CV_FogFarZ));
-            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE,
-                                         (DWORD)g_CV_FogEnable);
-
-            // Native writes these four derived values after the D3D state
-            // calls, in the same red/green/blue/range order.
-            ours_FogDerivedValues52bb0[0] = (float)(
-                ((double)ours_FogChannelsNormalized52bc0[0] - (double)0.5f)
-                * (double)2.0f * (double)255.0f);
-            ours_FogDerivedValues52bb0[1] = (float)(
-                ((double)ours_FogChannelsNormalized52bc0[1] - (double)0.5f)
-                * (double)2.0f * (double)255.0f);
-            ours_FogDerivedValues52bb0[2] = (float)(
-                ((double)ours_FogChannelsNormalized52bc0[2] - (double)0.5f)
-                * (double)2.0f * (double)255.0f);
-            ours_FogDerivedValues52bb0[3] = (float)(
-                (double)g_CV_FogFarZ - (double)g_CV_FogNearZ);
-
-            ours_FogCacheEnable52b3c = g_CV_FogEnable;
-            ours_FogCacheR52b30 = ours_CV_FogR4e124;
-            ours_FogCacheG52b34 = ours_CV_FogG4e128;
-            ours_FogCacheB52b38 = ours_CV_FogB4e12c;
-            ours_FogCacheNear52b2c = g_CV_FogNearZ;
-            ours_FogCacheFar52b28 = g_CV_FogFarZ;
-            ours_FogCacheValid52b40 = 1;
+            g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DITHERENABLE, ours_CV_Dither4e18c);
+            ours_DitherCacheValue52b18 = ours_CV_Dither4e18c;
+            ours_DitherCacheValid52b1c = 1;
         }
     }
 
-    // Cached MIPMAPLODBIAS compares the float view of the raw state DWORD.
+    if (!ours_FilterCacheValid52b14 || ours_FilterCacheValue52b10 != g_CV_Bilinear)
     {
-        union { DWORD u; float f; } mipBias;
-        mipBias.u = g_MipMapBias;
-        if (!ours_MipmapBiasCacheValid52b24 ||
-            !ours_FloatEqualOrUnordered(ours_MipmapBiasCacheValue52b20,
-                                        mipBias.f))
+        if (g_pD3DDevice)
         {
-            g_pD3DDevice->SetTextureStageState(
-                0, D3DTSS_MIPMAPLODBIAS, g_MipMapBias);
-            ours_MipmapBiasCacheValue52b20 = mipBias.f;
-            ours_MipmapBiasCacheValid52b24 = 1;
+            g_pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, g_CV_Bilinear ? D3DTFN_LINEAR : D3DTFN_POINT);
+            g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, g_CV_Bilinear ? D3DTFG_LINEAR : D3DTFG_POINT);
+            g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPFILTER, D3DTFP_POINT);
+            ours_FilterCacheValue52b10 = g_CV_Bilinear;
+            ours_FilterCacheValid52b14 = 1;
         }
-    }
-
-    if (!ours_DitherCacheValid52b1c ||
-        ours_DitherCacheValue52b18 != ours_CV_Dither4e18c)
-    {
-        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_DITHERENABLE,
-                                     (DWORD)ours_CV_Dither4e18c);
-        ours_DitherCacheValue52b18 = ours_CV_Dither4e18c;
-        ours_DitherCacheValid52b1c = 1;
-    }
-
-    if (!ours_FilterCacheValid52b14 ||
-        ours_FilterCacheValue52b10 != g_CV_Bilinear)
-    {
-        DWORD filter = g_CV_Bilinear ? 2 : 1;
-        g_pD3DDevice->SetTextureStageState(0, D3DTSS_MAGFILTER, filter);
-        g_pD3DDevice->SetTextureStageState(0, D3DTSS_MINFILTER, filter);
-        g_pD3DDevice->SetTextureStageState(0, D3DTSS_MIPFILTER, 2);
-        ours_FilterCacheValue52b10 = g_CV_Bilinear;
-        ours_FilterCacheValid52b14 = 1;
     }
 }

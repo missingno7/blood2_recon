@@ -74,6 +74,7 @@ d3d_drawstate.obj	?d3d_SetTranslucentObjectStates@@YAXXZ	0x17e30	144	EXACT_MATCH
 d3d_drawstate.obj	?d3d_UnsetTranslucentObjectStates@@YAXH@Z	0x17ec0	96	EXACT_MATCH	recon/renderer/d3d/d3d_drawstate.cpp
 d3d_dynamic_lightmap.obj	?d3d_InitLightmapStuff@@YAXXZ	0x30bc0	64	EXACT_MATCH	recon/renderer/d3d/d3d_dynamic_lightmap.cpp
 d3d_dynamic_lightmap.obj	?r_InitSaturateTable@@YAXM@Z	0x30c00	160	EXACT_MATCH	recon/renderer/d3d/d3d_dynamic_lightmap.cpp
+d3d_extra_consolevars.obj	?d3d_ReadExtraConsoleVariables@@YAXXZ	0x1a7e0	1552	EXACT_MATCH	recon/renderer/d3d/d3d_extra_consolevars.cpp
 d3d_fill_info.obj	?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x2a960	112	EXACT_MATCH	recon/renderer/d3d/d3d_fill_info.cpp
 d3d_fill_info.obj	?r_QueueFlatPoly@@YAXPAUWorldPoly@@@Z	0x17f90	96	EXACT_MATCH	recon/renderer/d3d/d3d_fill_info.cpp
 d3d_init.obj	?d3d_CheckSpecialCards@@YAXXZ	0x1b840	304	EXACT_MATCH	recon/renderer/d3d/d3d_init.cpp
