@@ -215,47 +215,51 @@ static float r_LerpSkyWindow(float start, float end, float amount)
     return start + (end - start) * amount;
 }
 
+// B2 0x2e280 (strict shape): the window lerps run from COP-WindowSize to COP+WindowSize on both axes (no
+// COP.y negation; y is negated after the lerp); left/top are converted before the extents' integer
+// width/height (the binary reads them straight from memory); COP.z is written before the halved sizes
+// (the .data1 constant order 0.0, 1.0, 1.0, 0.5, 0.01 at 0x58f0c follows it). Scene reads are unchecked.
 void r_DrawSky()
 {
+    float rcpWidth, rcpHeight;
+    float left, top;
+    float xMin, yMin, xMax, yMax;
+    ViewBoxDef skyBox;
+
     if (!g_CV_DrawSky)
         return;
-    SkySceneDescView *pScene = (SkySceneDescView *)g_pSceneDesc;
-    if (!pScene || pScene->m_nSkyObjects <= 0)
+    if (((SkySceneDescView *)g_pSceneDesc)->m_nSkyObjects <= 0)
         return;
     if (!r_CalcSkyExtents())
         return;
 
-    const float left = (float)g_ViewParams.m_Rect[0];
-    const float top = (float)g_ViewParams.m_Rect[1];
-    const float width = (float)(g_ViewParams.m_Rect[2] - g_ViewParams.m_Rect[0]);
-    const float height = (float)(g_ViewParams.m_Rect[3] - g_ViewParams.m_Rect[1]);
-
-    float xMinPrev = g_ViewParams.m_ViewBox.m_COP.x - g_ViewParams.m_ViewBox.m_WindowSize[0];
-    float yMinPrev = -g_ViewParams.m_ViewBox.m_COP.y - g_ViewParams.m_ViewBox.m_WindowSize[1];
-    float xMaxPrev = g_ViewParams.m_ViewBox.m_COP.x + g_ViewParams.m_ViewBox.m_WindowSize[0];
-    float yMaxPrev = -g_ViewParams.m_ViewBox.m_COP.y + g_ViewParams.m_ViewBox.m_WindowSize[1];
-
-    float xMin = (g_SkyMinX - left) / width;
-    float yMin = (g_SkyMinY - top) / height;
-    float xMax = (g_SkyMaxX - left) / width;
-    float yMax = (g_SkyMaxY - top) / height;
-    xMin = r_LerpSkyWindow(xMinPrev, xMaxPrev, xMin);
-    yMin = -r_LerpSkyWindow(yMinPrev, yMaxPrev, yMin);
-    xMax = r_LerpSkyWindow(xMinPrev, xMaxPrev, xMax);
-    yMax = -r_LerpSkyWindow(yMinPrev, yMaxPrev, yMax);
-
-    ViewBoxDef skyBox;
-    skyBox.m_NearZ = 0.01f;
-    skyBox.m_FarZ = pScene->m_FarZ;
-    skyBox.m_COP.x = (xMin + xMax) * 0.5f;
-    skyBox.m_COP.y = (yMin + yMax) * 0.5f;
+    left = (float)g_ViewParams.m_Rect[0];
+    top = (float)g_ViewParams.m_Rect[1];
+    rcpWidth = 1.0f / (float)(g_ViewParams.m_Rect[2] - g_ViewParams.m_Rect[0]);
+    rcpHeight = 1.0f / (float)(g_ViewParams.m_Rect[3] - g_ViewParams.m_Rect[1]);
+    xMin = r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.x - g_ViewParams.m_ViewBox.m_WindowSize[0],
+                           g_ViewParams.m_ViewBox.m_COP.x + g_ViewParams.m_ViewBox.m_WindowSize[0],
+                           (g_SkyMinX - left) * rcpWidth);
+    yMin = -r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.y - g_ViewParams.m_ViewBox.m_WindowSize[1],
+                            g_ViewParams.m_ViewBox.m_COP.y + g_ViewParams.m_ViewBox.m_WindowSize[1],
+                            (g_SkyMinY - top) * rcpHeight);
+    xMax = r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.x - g_ViewParams.m_ViewBox.m_WindowSize[0],
+                           g_ViewParams.m_ViewBox.m_COP.x + g_ViewParams.m_ViewBox.m_WindowSize[0],
+                           (g_SkyMaxX - left) * rcpWidth);
+    yMax = -r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.y - g_ViewParams.m_ViewBox.m_WindowSize[1],
+                            g_ViewParams.m_ViewBox.m_COP.y + g_ViewParams.m_ViewBox.m_WindowSize[1],
+                            (g_SkyMaxY - top) * rcpHeight);
     skyBox.m_COP.z = 1.0f;
-    skyBox.m_WindowSize[0] = (xMax - xMin) * 0.5f;
+    skyBox.m_COP.y = yMin + (yMax - yMin) * 0.5f;
+    skyBox.m_COP.x = xMin + (xMax - xMin) * 0.5f;
     skyBox.m_WindowSize[1] = -(yMax - yMin) * 0.5f;
+    skyBox.m_WindowSize[0] = (xMax - xMin) * 0.5f;
+    skyBox.m_NearZ = 0.01f;
+    skyBox.m_FarZ = ((SkySceneDescView *)g_pSceneDesc)->m_FarZ;
 
     DVector scale(g_CV_SkyScale, g_CV_SkyScale, g_CV_SkyScale);
     r_InitFrustrum2(&g_SkyViewParams, &skyBox,
                     g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY,
-                    &g_ViewParams.m_SkyViewPos, &pScene->m_Rotation, &scale);
+                    &g_ViewParams.m_SkyViewPos, &((SkySceneDescView *)g_pSceneDesc)->m_Rotation, &scale);
     ours_DrawSkyObjects();
 }

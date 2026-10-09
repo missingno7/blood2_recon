@@ -64,15 +64,24 @@
   - f = (camera − worldMin) / (worldMax − worldMin) per axis in normal draw mode, else (0.5, 0.5, 0.5).
   - The sky box is a miniature that the sky camera moves through **in proportion to the player's position in the
     level** (parallax).
-- **Rotation:** the main camera rotation (SceneDesc +0xd0). **Scale:** SkyScale on all axes (candidate,
+- **Rotation:** the main camera rotation (SceneDesc +0xd0). **Scale:** SkyScale on all axes (strict `r_DrawSky`,
   `r_InitFrustrum2` scale argument).
-- **Window** (native-read: threshold 0.9 at 0x2e226; near Z 0.01 at 0x2e39e; sky position from
-  ViewParams +0x3c0; then `r_InitFrustrum2` 0x13e00 and the object pass 0x1b9c0. The rest is candidate):
+- **Window** (threshold 0.9 at 0x2e226 native-read; `r_DrawSky` 0x2e280 **strict** since 2026-10-09):
   - The visible sky-portal polygons are clipped and projected with the main camera.
   - Their screen bounding rectangle is the sky extent. **Nothing is drawn if it is ≤ 0.9 px in either axis**, if
     DrawSky = 0, or if there are no sky objects.
   - The sky frustum uses the same view window as the main camera (the main ViewBox lerped to the extent), with near
-    Z 0.01 and far Z from SceneDesc +0xc0.
+    Z 0.01 and far Z from SceneDesc +0xc0. Exact (strict) form, with rect = ViewParams screen rect (+0x1c) and
+    COP/WS = main ViewBox COP and WindowSize (ViewParams +0, +0xc):
+    - rcpW = 1 / (rect.right − rect.left), rcpH = 1 / (rect.bottom − rect.top) (int differences, then float).
+    - x′ = lerp(COPx − WSx, COPx + WSx, (x − rect.left)·rcpW) for x = SkyMinX, SkyMaxX.
+    - y′ = −lerp(COPy − WSy, COPy + WSy, (y − rect.top)·rcpH) for y = SkyMinY, SkyMaxY.
+      lerp(a, b, t) = a + (b − a)·t; COPy is **not** negated inside the lerp (the earlier candidate negated it).
+    - Sky ViewBox: COP = (xMin′ + (xMax′ − xMin′)·0.5, yMin′ + (yMax′ − yMin′)·0.5, 1),
+      WindowSize = ((xMax′ − xMin′)·0.5, −(yMax′ − yMin′)·0.5).
+    - Then `r_InitFrustrum2(&skyView, &box, minX, minY, maxX, maxY, &ViewParams.SkyViewPos, &SceneDesc.rotation,
+      &(SkyScale, SkyScale, SkyScale))` and the sky-object pass 0x1b9c0.
+    - SceneDesc is not null-checked: DrawSky, then sky object count > 0, then the extents test.
   - So the sky has **the same FOV and orientation as the main view**, cropped (scissored) to the rectangle around the
     visible sky portals, not to the portal shapes.
   - A GPU port can render the sky with the same projection as the main view, with a scissor at the extent rectangle
@@ -121,7 +130,6 @@
   polies (`r_DrawSinglePassLMPolies` defers them).
 
 ## Uncertainties
-- The ViewBox lerp formula comes from the candidate `r_DrawSky`; the threshold and near Z are native-read.
 - Whether the engine sorts the SceneDesc sky list (the renderer does not).
 - How SkyScale enters the sky view matrix (scale of the sky box around the sky camera, or of the camera
   translation).
