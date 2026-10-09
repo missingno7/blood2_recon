@@ -252,9 +252,10 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
         pTexture->m_FrameCode=g_CurFrameCode;
     }
     g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
+    float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
     float *pUVScale=g_TextureUVScale[pTexture->m_Stage];
-    pUVScale[0]=pTexture->m_UScale;
-    pUVScale[1]=pTexture->m_VScale;
+    pUVScale[0]=uScale;
+    pUVScale[1]=vScale;
     ++g_nTextureChanges;
 }
 inline int r_BindCachedTexture(SharedTexture *pShared, int stage)

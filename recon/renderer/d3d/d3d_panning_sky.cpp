@@ -88,8 +88,93 @@ struct PanningSkyInfo { SharedTexture *cloud; };
 extern PanningSkyInfo *g_pPanningSkyInfo;
 extern int g_NormalTextureStage;
 extern void r_UpdatePanningSkyUV();
+#ifndef D3D_SDK242
+// B2 0x9430 expands the whole stage bind inline (the steps of d3d_BindWorldTexture 0xae40), as the cached world body
+// 0xe2b0 does (d3d_world_cached.cpp); ours: the same local inline helpers, with this unit's RTexture view.
+struct RTexture
+{
+    float m_UScale, m_VScale;
+    LPDIRECT3DTEXTURE2 m_pD3DTexture;
+    IDirectDrawSurface4 *m_pSurface;
+    uint32 m_MemoryBytes;
+    WORD m_FrameCode;
+    void *m_pData;
+    DLink m_Link;
+    WORD m_Width, m_Height;
+    SharedTexture *m_pSharedTexture;
+    uint8 m_bFullbrite, m_Stage;
+    WORD m_b8Bit;
+    uint32 m_Flags;
+    RTexture *m_pNext;
+};
+extern RTexture *g_pBoundTextures[2];
+extern float g_TextureUVScale[2][2];
+extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
+extern WORD g_CurFrameCode;
+extern DLink g_Textures;
+extern int g_nTextureChanges;
+extern RenderStruct *g_pStruct;
+inline RTexture *r_FindStageTexture(SharedTexture *pShared, int stage)
+{
+    RTexture *pCur;
+    for(pCur=(RTexture *)pShared->renderData;pCur;pCur=pCur->m_pNext)
+        if(pCur->m_Stage==(uint8)stage)
+            return pCur;
+    return 0;
+}
+inline void r_SetCurrentTexture(RTexture *pTexture)
+{
+    g_pBoundTextures[pTexture->m_Stage]=pTexture;
+    if(pTexture->m_FrameCode!=g_CurFrameCode)
+    {
+        dl_Remove(&pTexture->m_Link);
+        dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
+        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryBytes;
+        pTexture->m_FrameCode=g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
+    float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
+    float *pUVScale=g_TextureUVScale[pTexture->m_Stage];
+    pUVScale[0]=uScale;
+    pUVScale[1]=vScale;
+    ++g_nTextureChanges;
+}
+inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
+{
+    RTexture *pTexture=r_FindStageTexture(pShared,stage);
+    if(pTexture)
+    {
+        if(g_pBoundTextures[stage]==pTexture)
+            return 1;
+    }
+    else
+    {
+        pTexture=(RTexture *)pShared->renderData;
+        if(pTexture)
+        {
+            RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
+            if(!pNew)
+                return 0;
+            pNew->m_pNext=pTexture->m_pNext;
+            pTexture->m_pNext=pNew;
+            pTexture=pNew;
+        }
+        else
+        {
+            pTexture=d3d_LoadTexture(pShared,stage,0);
+            if(!pTexture)
+                return 0;
+        }
+    }
+    r_SetCurrentTexture(pTexture);
+    return 1;
+}
+#define r_BindPanningCloud(pShared, stage)	r_BindCachedTexture(pShared, stage)
+#else
 struct RTexture;
 extern int d3d_BindWorldTexture(SharedTexture *,int);
+#define r_BindPanningCloud(pShared, stage)	d3d_BindWorldTexture(pShared, stage)
+#endif
 
 extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
 extern void d3d_ApplyGouraudPolyLights(WorldPoly *, TLVertex *, int);
@@ -184,23 +269,25 @@ void ours_DrawQueuedPanningSkyPoly(WorldPoly *poly)
 // texture-load paths; the flush still drains queued polys when no cloud binds.
 void r_DrawPanningSkyPolies()
 {
-    PolyQ *current=g_PanningSkyQueueHead;
-    if(!current)
-        return;
+    PolyQ *current, *next;
 
-    // Native nonempty queue requires the frame panning-info/cloud pointers.
-    d3d_BindWorldTexture(g_pPanningSkyInfo->cloud,g_NormalTextureStage);
-    r_UpdatePanningSkyUV();
-
-    while(current)
+    if(g_PanningSkyQueueHead)
     {
-        PolyQ *next=current->next;
-        g_ClipMask=current->clipMask;
-        ours_DrawQueuedPanningSkyPoly(current->poly);
-        sb_Free(&g_ObjectQueueBank,current);
-        current=next;
+        // Native nonempty queue requires the frame panning-info/cloud pointers.
+        r_BindPanningCloud(g_pPanningSkyInfo->cloud,g_NormalTextureStage);
+        r_UpdatePanningSkyUV();
+
+        current=g_PanningSkyQueueHead;
+        while(current)
+        {
+            next=current->next;
+            g_ClipMask=current->clipMask;
+            ours_DrawQueuedPanningSkyPoly(current->poly);
+            sb_Free(&g_ObjectQueueBank,current);
+            current=next;
+        }
+        g_PanningSkyQueueHead=0;
     }
-    g_PanningSkyQueueHead=0;
 }
 
 // OURS API label; B2 r_QueuePanningSkyPoly at RVA 0xab60.
