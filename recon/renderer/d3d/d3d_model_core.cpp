@@ -210,47 +210,45 @@ static OursModelData *ours_ModelFromObject(LTObject *object)
     return object->tracker.model;
 }
 
-// BINARY_DECOMPILED, B2 +0x12580. This is the per-model frustum sphere test.
-// EAX carries the object and EDX carries the address of the shared clip mask.
-int ours_IsModelVisible(LTObject *object, uint32 *clipMask)
+// BINARY_DECOMPILED, B2 +0x12580. This is the per-model frustum sphere test: the radius is the larger bound
+// times the largest scale (LTMAX, as in d3d_ProcessParticleSystem), then the sphere clip test. Static: the binary
+// has a pure -Qip register entry (object in EAX) with the clip-mask argument folded to &g_ClipMask, kept out of line.
+#define LTMAX(a, b)		((a) > (b) ? (a) : (b))
+// The sphere clip test (the d3d_particles.cpp d3d_GetSphereClipFlags body), expanded inline here.
+inline int ours_GetSphereClipFlags(DVector *pPos, float fRadius, OursClipPlane *pPlanes, uint32 *pFlags)
+{
+    int i;
+    float dot;
+    OursClipPlane *pPlane;
+
+    *pFlags = 0x3f;
+    pPlane = pPlanes;
+    for(i=0; i < 6; i++)
+    {
+        dot = pPos->x*pPlane->normal[0] + pPos->y*pPlane->normal[1] + pPos->z*pPlane->normal[2] - pPlane->distance;
+        if(dot < -fRadius)
+            return 0;
+        else if(dot > fRadius)
+            *pFlags &= ~(1 << i);
+        ++pPlane;
+    }
+    return 1;
+}
+
+static int ours_IsModelVisible(LTObject *object, uint32 *clipMask)
 {
     uint8 *instance = (uint8 *)object;
     OursAnimBoundView *previous = *(OursAnimBoundView **)(instance + 0x14c);
     OursAnimBoundView *current = *(OursAnimBoundView **)(instance + 0x15c);
-    OursClipPlane *planes;
     float radius;
-    float scaleX, scaleY, scaleZ;
-    unsigned int planeIndex;
 
-    radius = previous->radius;
-    if (current->radius > radius)
-        radius = current->radius;
-
-    scaleX = *(float *)(instance + 0x54);
-    scaleY = *(float *)(instance + 0x58);
-    scaleZ = *(float *)(instance + 0x5c);
-    if (scaleY > scaleX)
-        scaleX = scaleY;
-    if (scaleZ > scaleX)
-        scaleX = scaleZ;
-    radius *= scaleX;
+    radius = LTMAX(previous->radius, current->radius) *
+        LTMAX(*(float *)(instance + 0x54), LTMAX(*(float *)(instance + 0x58), *(float *)(instance + 0x5c)));
     ours_ModelBoundRadius = radius;
-    *clipMask = 0x3f;
-    planes = (*(uint32 *)(instance + 0x28) & 0x40)
-        ? g_ViewParams.m_ReallyCloseClipPlanes : g_ViewParams.m_ClipPlanes;
-
-    for (planeIndex = 0; planeIndex < 6; ++planeIndex)
-    {
-        OursClipPlane *plane = &planes[planeIndex];
-        float distance = *(float *)(instance + 0x38) * plane->normal[0]
-                       + *(float *)(instance + 0x3c) * plane->normal[1]
-                       + *(float *)(instance + 0x40) * plane->normal[2]
-                       - plane->distance;
-        if (distance < -radius)
-            return 0;
-        if (distance > radius)
-            *clipMask &= ~(1u << planeIndex);
-    }
+    if (!ours_GetSphereClipFlags((DVector *)(instance + 0x38), radius,
+        (*(uint32 *)(instance + 0x28) & 0x40) ? g_ViewParams.m_ReallyCloseClipPlanes : g_ViewParams.m_ClipPlanes,
+        clipMask))
+        return 0;
     return 1;
 }
 
@@ -615,15 +613,13 @@ void d3d_DrawModel(LTObject *object)
     Counter counter(CSTART_NONE);
     uint32 elapsed;
 
-    if (!g_CV_DrawModels)
-        return;
-    if (!ours_IsModelVisible(object, &g_ClipMask))
-        return;
-
-    cnt_StartCounter(&counter);
-    ours_DrawModelBody(object);
-    elapsed = cnt_EndCounter(&counter);
-    *g_pSceneDesc->modelTicks += elapsed;
+    if (g_CV_DrawModels && ours_IsModelVisible(object, &g_ClipMask))
+    {
+        cnt_StartCounter(&counter);
+        ours_DrawModelBody(object);
+        elapsed = cnt_EndCounter(&counter);
+        *g_pSceneDesc->modelTicks += elapsed;
+    }
 }
 
 // OURS: native shared model callback/TU context.

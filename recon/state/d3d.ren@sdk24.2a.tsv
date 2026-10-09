@@ -103,6 +103,7 @@ d3d_lightmap_pages.obj	?d3d_LightmapPortalVisible@@YAHPAX@Z	0x364f0	16	EXACT_MAT
 d3d_line_systems.obj	?d3d_DrawLineSystems@@YAXXZ	0x22660	256	EXACT_MATCH	recon/renderer/d3d/d3d_line_systems.cpp
 d3d_model_backend.obj	?ours_ReadModelState27@@YAKXZ	0x27b30	48	EXACT_MATCH	recon/renderer/d3d/d3d_model_backend.cpp
 d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?d3d_DrawModel@@YAXPAULTObject@@@Z	0x13b70	96	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_frame_lighting.obj	?d3d_ModelTerm@@YAXXZ	0x13fd0	224	EXACT_MATCH	recon/renderer/d3d/d3d_model_frame_lighting.cpp
 d3d_model_frame_lighting.obj	?ours_InvokeModelHook_010630@@YAXXZ	0x106e0	80	EXACT_MATCH	recon/renderer/d3d/d3d_model_frame_lighting.cpp
 d3d_model_frame_lighting.obj	re:^___sti__d3d_model_frame_lighting_cpp_.*$	0x140b0	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_frame_lighting.cpp

@@ -64,12 +64,14 @@ Everything else below is candidate unless marked otherwise.
   - the LOD scale and base offset (the console names of `ours_ModelLODScale` / `ours_ModelBaseFrame` are in the
     d3d CV table).
 
-## Per-object flow (`d3d_DrawModel`, candidate)
-1. **Visibility** (0x12580):
+## Per-object flow (`d3d_DrawModel` strict; the body 0x11230 is candidate)
+1. **Visibility** (0x12580, strict): skipped entirely when DrawModels = 0.
    - Take the bounding radius as max(prev anim radius, cur anim radius) at ModelAnim +0x30, times the largest
      scale axis.
    - Test the sphere against the 6 view clip planes. FLAG_REALLYCLOSE selects the "really close" plane set.
    - The clip mask keeps bits only for planes the sphere crosses.
+   - Outside any plane (distance < -radius): not drawn. Otherwise the body runs inside a Counter whose ticks are
+     added to SceneDesc's model tick counter.
 2. **Camera distance and LOD:**
    - d = |pos - camera|.
    - With s = the LOD scale console variable, near = model+0xb4 × s, step = +0xb8 × s, far = +0xbc × s.
