@@ -63,6 +63,7 @@ d3d_draw.obj	?d3d_RenderScene@@YAHPAUSceneDesc@@@Z	0x19290	2416	EXACT_MATCH	reco
 d3d_draw.obj	?d3d_SetD3DTransformStates@@YAXXZ	0x191c0	208	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?d3d_TermPolyDrawPools@@YAXXZ	0x19c00	80	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_DrawFlatPolies@@YAXXZ	0x18b60	80	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
+d3d_draw.obj	?r_SetPolyFunctions@@YAXH@Z	0x18a20	240	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_StartDrawWorld@@YAXH@Z	0x19000	128	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	re:^___sti__d3d_draw_cpp_	0x19c50	32	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_drawqueues.obj	?d3d_DrawSolidModels@@YAXXZ	0x27c00	192	EXACT_MATCH	recon/renderer/d3d/d3d_drawqueues.cpp

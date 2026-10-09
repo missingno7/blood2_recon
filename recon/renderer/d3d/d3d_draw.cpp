@@ -408,6 +408,16 @@ void	r_DrawCommonTerm();							// 0x10013520
 
 static void r_SetPolyFunctions(int mode)
 {
+#ifdef D3D_SDK242
+	// SDK 24.2a: the lightmap queue is chosen first, and one-pass mode leaves the panning-sky queue alone.
+	if(g_bOnePassLightmapping)
+		g_LightmapFn = r_QueueLMSinglePass;
+	else
+		g_LightmapFn = r_DrawLMDualPass;
+	g_GouraudFn = r_QueueGouraudPoly;
+	g_FlatFn = r_QueueFlatPoly;
+	g_PanningSkyFn = r_QueuePanningSkyPoly;
+#else
 	g_GouraudFn = r_QueueGouraudPoly;
 	g_FlatFn = r_QueueFlatPoly;
 	g_PanningSkyFn = r_QueuePanningSkyPoly;
@@ -415,6 +425,7 @@ static void r_SetPolyFunctions(int mode)
 		g_LightmapFn = g_PanningSkyFn = r_QueueLMSinglePass;
 	else
 		g_LightmapFn = r_DrawLMDualPass;
+#endif
 
 	if(g_CV_ShowFillInfo)
 	{
