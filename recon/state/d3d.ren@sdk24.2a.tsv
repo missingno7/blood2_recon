@@ -135,6 +135,7 @@ d3d_particles.obj	?SetSize@?$CMoArray@GVDefaultCache@@@@QAEHK@Z	0x28090	112	EXAC
 d3d_particles.obj	?_InitArray@?$CMoArray@GVDefaultCache@@@@AAEXG@Z	0x28170	32	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
 d3d_particles.obj	?d3d_DrawParticleSystems@@YAXXZ	0x28040	80	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
 d3d_particles.obj	?d3d_ParticleSystemPreFrame@@YAXXZ	0x27e70	128	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
+d3d_particles.obj	?d3d_ProcessParticleSystem@@YAXPAULTObject@@@Z	0x27ef0	336	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
 d3d_particles.obj	re:^__[0-9a-f]+$	0x28150	32	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
 d3d_particles.obj	re:^___sti__d3d_particles_cpp_	0x28100	80	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
 d3d_polygrid_queues.obj	?d3d_DrawSolidPolyGrids@@YAXXZ	0x282d0	96	EXACT_MATCH	recon/renderer/d3d/d3d_polygrid_queues.cpp

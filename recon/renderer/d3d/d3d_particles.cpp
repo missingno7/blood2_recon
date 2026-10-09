@@ -82,7 +82,27 @@ void d3d_ParticleSystemPreFrame()
 	}
 }
 
-int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags);
+// The shared sphere clip test, expanded inline in d3d_ProcessParticleSystem (this unit emits no copy: the
+// image's out-of-line copy at B2 0x2a1c0 and its constant belong to the polygrid unit, d3d_polygrid_queues.cpp).
+inline int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
+{
+	int i;
+	float dot;
+	DPlane *pPlane;
+
+	*pFlags = ALL_CLIP_FLAGS;
+	pPlane = pPlanes;
+	for(i=0; i < 6; i++)
+	{
+		dot = VEC_DOT(pPlane->m_Normal, *pPos) - pPlane->m_Dist;
+		if(dot < -fRadius)
+			return 0;
+		else if(dot > fRadius)
+			*pFlags &= ~(1 << i);
+		++pPlane;
+	}
+	return 1;
+}
 
 void d3d_ProcessParticleSystem(LTObject *pObject)
 {
@@ -91,19 +111,19 @@ void d3d_ProcessParticleSystem(LTObject *pObject)
 	DDWORD clipFlags;
 	ObjectLink *pLink;
 
-	if(g_CV_DrawParticles && g_ParticleIndices.GetSize() == PARTICLE_INDEX_COUNT)
-	{
-		pSystem = (LTParticleSystem*)pObject;
-		radius = LTMAX(pSystem->m_Scale.x, LTMAX(pSystem->m_Scale.y, pSystem->m_Scale.z)) * pSystem->m_SystemRadius;
-		if(d3d_GetSphereClipFlags(&pSystem->m_SystemCenter, radius, g_ViewParams.m_ClipPlanes, &clipFlags))
-		{
-			pSystem->m_Flags |= FLAG_QUEUED;
+	if(!g_CV_DrawParticles || g_ParticleIndices.GetSize() != PARTICLE_INDEX_COUNT)
+		return;
 
-			pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
-			pLink->m_pObject = pObject;
-			pLink->m_Link.m_pData = pLink;
-			dl_Insert(&g_ParticleSystemList, &pLink->m_Link);
-		}
+	pSystem = (LTParticleSystem*)pObject;
+	radius = LTMAX(pSystem->m_Scale.x, LTMAX(pSystem->m_Scale.y, pSystem->m_Scale.z)) * pSystem->m_SystemRadius;
+	if(d3d_GetSphereClipFlags(&pSystem->m_SystemCenter, radius, g_ViewParams.m_ClipPlanes, &clipFlags))
+	{
+		pSystem->m_Flags |= FLAG_QUEUED;
+
+		pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);
+		pLink->m_pObject = pObject;
+		pLink->m_Link.m_pData = pLink;
+		dl_Insert(&g_ParticleSystemList, &pLink->m_Link);
 	}
 }
 
@@ -124,22 +144,3 @@ void d3d_DrawParticleSystems()
 	}
 }
 
-int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
-{
-	int i;
-	float dot;
-	DPlane *pPlane;
-
-	*pFlags = ALL_CLIP_FLAGS;
-	pPlane = pPlanes;
-	for(i=0; i < 6; i++)
-	{
-		dot = VEC_DOT(pPlane->m_Normal, *pPos) - pPlane->m_Dist;
-		if(dot < -fRadius)
-			return 0;
-		else if(dot > fRadius)
-			*pFlags &= ~(1 << i);
-		++pPlane;
-	}
-	return 1;
-}

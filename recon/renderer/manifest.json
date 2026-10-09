@@ -1459,7 +1459,6 @@
      "d3d_ParticleSystemPreFrame": "0x29e70",
      "d3d_ProcessParticleSystem": "0x29f70",
      "d3d_DrawParticleSystems": "0x2a0b0",
-     "d3d_GetSphereClipFlags": "0x2a1c0",
      "re:^___sti__d3d_particles_cpp_": "0x2a100",
      "re:^__[0-9a-f]+$": "0x2a150"
     },
@@ -2117,11 +2116,12 @@
    ],
    "functions": {
     "d3d.ren": {
+     "d3d_GetSphereClipFlags": "0x2a1c0",
      "d3d_DrawSolidPolyGrids": "0x2a2f0",
-     "d3d_DrawTranslucentPolyGrids": "0x2cc90",
      "r_DrawPolyGrid": "0x2a360",
-     "d3d_PolyGridInit": "0x2cd40",
-     "d3d_PolyGridTerm": "0x2cd00"
+     "d3d_DrawTranslucentPolyGrids": "0x2cc90",
+     "d3d_PolyGridTerm": "0x2cd00",
+     "d3d_PolyGridInit": "0x2cd40"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_DrawSolidPolyGrids": "0x282d0",

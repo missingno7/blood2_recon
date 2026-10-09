@@ -111,7 +111,30 @@ extern float g_NormalTextureUScale, g_NormalTextureVScale;
 extern float g_TextureUVScale[2][2];
 #endif
 extern float g_NearZ, g_FarZ;
-extern int d3d_GetSphereClipFlags(DVector *, float, DPlane *, uint32 *);
+// The sphere clip test. Natively it is a shared inline: d3d_particles.cpp expands it in d3d_ProcessParticleSystem,
+// and this unit calls it out of line from r_DrawPolyGrid, so the image's copy at B2 0x2a1c0 is this unit's COMDAT
+// (placed ahead of the unit, its .data1 constant inside this unit's pool). OURS: a plain definition here, because the
+// reconstructed r_DrawPolyGrid (not yet on the native shape: no inline d3d_SetupTransformation) would inline it.
+#define ALL_CLIP_FLAGS 0x3f
+int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
+{
+	int i;
+	float dot;
+	DPlane *pPlane;
+
+	*pFlags = ALL_CLIP_FLAGS;
+	pPlane = pPlanes;
+	for(i=0; i < 6; i++)
+	{
+		dot = VEC_DOT(pPlane->m_Normal, *pPos) - pPlane->m_Dist;
+		if(dot < -fRadius)
+			return 0;
+		else if(dot > fRadius)
+			*pFlags &= ~(1 << i);
+		++pPlane;
+	}
+	return 1;
+}
 extern void d3d_SetupTransformation(DVector *, float *, DVector *, DMatrix *);
 extern int d3d_BindWorldTexture(SharedTexture *, int);
 extern void d3d_DisableTexture();
