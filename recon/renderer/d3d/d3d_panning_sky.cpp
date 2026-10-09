@@ -141,8 +141,8 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
 }
 inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 {
-    RTexture *pTexture=r_FindStageTexture(pShared,stage);
-    if(pTexture)
+    RTexture *pTexture;
+    if(pTexture=r_FindStageTexture(pShared,stage))
     {
         if(g_pBoundTextures[stage]==pTexture)
             return 1;
