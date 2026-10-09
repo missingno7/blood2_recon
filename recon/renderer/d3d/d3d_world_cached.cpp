@@ -4,6 +4,7 @@
 #include "r_slots.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
+#include "d3d_clipper.h"	// shared clippers and the d3d_ClipPolygon dispatcher, inlined into 0xe680
 #include <stddef.h>
 #include <string.h>
 #define ASSERT(exp)
@@ -26,9 +27,16 @@ struct SPolyVertex
     float m_U, m_V, m_LMU, m_LMV;
     uint8 m_ColorBGRA[4];
 };
+struct CachedSurface
+{
+    uint8 m_Unknown00[0x48];
+    SharedTexture *m_pTexture;     // +0x48
+};
 struct WorldPoly
 {
-    uint8 m_Unknown00[0x40];
+    uint8 m_Unknown00[0x10];
+    CachedSurface *m_pSurface;     // +0x10
+    uint8 m_Unknown14[0x2c];
     WORD m_nVertices;
     WORD m_nExtraVertices;
     SPolyVertex m_Vertices[1];
@@ -107,225 +115,254 @@ extern int d3d_BindWorldTexture(SharedTexture *, int);
 struct QueuedObject;
 extern void d3d_FreeObjectQueue(QueuedObject *);
 
-static float r_CachedUScale()
-{
+// The stage-0 texture scale the cached UVs use (B2 g_TextureUVScale[0]; SDK the normal-stage pair).
 #ifdef D3D_SDK242
-    return g_NormalTextureUScale;
+#define CACHED_USCALE g_NormalTextureUScale
+#define CACHED_VSCALE g_NormalTextureVScale
 #else
-    return g_TextureUVScale[0][0];
+#define CACHED_USCALE g_TextureUVScale[0][0]
+#define CACHED_VSCALE g_TextureUVScale[0][1]
 #endif
-}
-static float r_CachedVScale()
-{
-#ifdef D3D_SDK242
-    return g_NormalTextureVScale;
-#else
-    return g_TextureUVScale[0][1];
-#endif
-}
 static int r_CachedFullbrite(SharedTexture *shared,RTexture *bound)
 {
 #ifdef D3D_SDK242
     // SDK node +0x14 is WORD fullbrite; binder returns embedded texture +0x18.
     return *(WORD *)((uint8 *)shared->m_pRenderData+0x14)!=0;
 #else
-    return bound->m_bFullbrite!=0;
+    return ((RTexture *)bound->m_pData)->m_bFullbrite;
 #endif
 }
 
-// Native plane order is near, left, top, right, bottom, far; mask bits 1,4,8,0x10,0x20,2.
-enum CachedWorldClipPlane
+// One queued polygon (inline: native 0xe680 expands it into the batch loop together with the d3d_ClipPolygon
+// dispatcher and its six clippers). The cached fast route reuses the TL buffer positions and only rewrites diffuse
+// and UVs; the rebuild route copies the WorldPoly positions, forces white and clips/projects as needed.
+inline void r_DrawCachedWorldPoly(TLVertex *pLocal, PolyQ *pItem)
 {
-    CACHED_NEAR, CACHED_LEFT, CACHED_TOP, CACHED_RIGHT, CACHED_BOTTOM, CACHED_FAR
-};
-static int r_CachedWorldInside(const TLVertex *pVertex, CachedWorldClipPlane plane)
-{
-    const DVector &v=pVertex->m_Vec;
-    switch(plane)
-    {
-    case CACHED_NEAR:   return v.z >= g_NearZ;
-    case CACHED_LEFT:   return v.x > -v.z;
-    case CACHED_TOP:    return v.y < v.z;
-    case CACHED_RIGHT:  return v.x < v.z;
-    case CACHED_BOTTOM: return v.y > -v.z;
-    default:            return v.z <= g_FarZ;
-    }
-}
-static float r_CachedWorldIntersectionT(const DVector &a, const DVector &b,
-                                         CachedWorldClipPlane plane)
-{
-    switch(plane)
-    {
-    case CACHED_NEAR:   return (g_NearZ-a.z)/(b.z-a.z);
-    case CACHED_LEFT:   return -(a.x+a.z)/((b.x-a.x)+(b.z-a.z));
-    case CACHED_TOP:    return -(a.y-a.z)/((b.y-a.y)-(b.z-a.z));
-    case CACHED_RIGHT:  return -(a.x-a.z)/((b.x-a.x)-(b.z-a.z));
-    case CACHED_BOTTOM: return -(a.y+a.z)/((b.y-a.y)+(b.z-a.z));
-    default:            return (g_FarZ-a.z)/(b.z-a.z);
-    }
-}
-static void r_CachedWorldIntersection(TLVertex *pOut, const TLVertex *pA,
-    const TLVertex *pB, CachedWorldClipPlane plane)
-{
-    float t=r_CachedWorldIntersectionT(pA->m_Vec,pB->m_Vec,plane);
-    uint8 *pDst=(uint8 *)pOut;
-    const uint8 *pABytes=(const uint8 *)pA;
-    const uint8 *pBBytes=(const uint8 *)pB;
-    int i;
-    pOut->m_Vec.x=pA->m_Vec.x+t*(pB->m_Vec.x-pA->m_Vec.x);
-    pOut->m_Vec.y=pA->m_Vec.y+t*(pB->m_Vec.y-pA->m_Vec.y);
-    pOut->m_Vec.z=pA->m_Vec.z+t*(pB->m_Vec.z-pA->m_Vec.z);
-    switch(plane)
-    {
-    case CACHED_NEAR:   pOut->m_Vec.z=g_NearZ; break;
-    case CACHED_LEFT:   pOut->m_Vec.x=-pOut->m_Vec.z; break;
-    case CACHED_TOP:    pOut->m_Vec.y=pOut->m_Vec.z; break;
-    case CACHED_RIGHT:  pOut->m_Vec.x=pOut->m_Vec.z; break;
-    case CACHED_BOTTOM: pOut->m_Vec.y=-pOut->m_Vec.z; break;
-    case CACHED_FAR:    pOut->m_Vec.z=g_FarZ; break;
-    }
-    // RHW and specular are intentionally left unwritten by this intersection path.
-    for(i=0;i<4;++i)
-        pDst[0x10+i]=(uint8)RoundFloatToInt((float)pABytes[0x10+i]+
-            t*((int)pBBytes[0x10+i]-(int)pABytes[0x10+i]));
-    pOut->tu=pA->tu+t*(pB->tu-pA->tu);
-    pOut->tv=pA->tv+t*(pB->tv-pA->tv);
-}
-static int r_CachedWorldClipPlane(TLVertex **ppVertices, int *pnVertices,
-                                  TLVertex **ppOutput, CachedWorldClipPlane plane)
-{
-    int inside[50];
-    int n=*pnVertices, nInside=0, i;
-    TLVertex *pVertices=*ppVertices;
-    TLVertex *pFirstOutput=*ppOutput;
-    ++g_nClipTests;
-    for(i=0;i<n;++i)
-    {
-        inside[i]=r_CachedWorldInside(pVertices+i,plane);
-        nInside+=inside[i];
-    }
-    if(nInside==0) return 0;
-    if(nInside==n) return 1;
-    for(i=0;i<n;++i)
-    {
-        int previous=(i==0)?n-1:i-1;
-        const TLVertex *pPrevious=pVertices+previous;
-        const TLVertex *pCurrent=pVertices+i;
-        if(inside[previous]) *(*ppOutput)++=*pPrevious;
-        if(inside[previous]!=inside[i])
-            r_CachedWorldIntersection((*ppOutput)++,pPrevious,pCurrent,plane);
-    }
-    *ppVertices=pFirstOutput;
-    *pnVertices=(int)(*ppOutput-pFirstOutput);
-    // Native arena layout reserves a second N-record span after each mixed-plane result.
-    *ppOutput+=*pnVertices;
-    return 1;
-}
-static int r_ClipCachedWorldPoly(TLVertex **ppVertices, int *pnVertices,
-                                 TLVertex **ppOutput, uint32 mask)
-{
-    if((mask&0x01) && !r_CachedWorldClipPlane(ppVertices,pnVertices,ppOutput,CACHED_NEAR)) return 0;
-    if((mask&0x04) && !r_CachedWorldClipPlane(ppVertices,pnVertices,ppOutput,CACHED_LEFT)) return 0;
-    if((mask&0x08) && !r_CachedWorldClipPlane(ppVertices,pnVertices,ppOutput,CACHED_TOP)) return 0;
-    if((mask&0x10) && !r_CachedWorldClipPlane(ppVertices,pnVertices,ppOutput,CACHED_RIGHT)) return 0;
-    if((mask&0x20) && !r_CachedWorldClipPlane(ppVertices,pnVertices,ppOutput,CACHED_BOTTOM)) return 0;
-    if((mask&0x02) && !r_CachedWorldClipPlane(ppVertices,pnVertices,ppOutput,CACHED_FAR)) return 0;
-    return 1;
-}
-static void r_DrawCachedWorldPoly(TextureQ *pBatch, PolyQ *pItem)
-{
-    TLVertex local[80]; // Native no-op array-constructor count is 0x50.
-    TLVertex *pVertices;
-    SPolyVertex *pSource=0;
-    int nSourceVertices=0, i;
-    uint8 *pDiffuse;
-    d3d_GetPolyVertices(pItem->m_pPoly,&pSource,&nSourceVertices);
+    SPolyVertex *pSource;
+    int nSourceVertices, i;
+    float u, v;
+    TLVertex *pVertices, *pTLVertices, *pCur;
 
-    if(!pItem->m_bRebuildFromPoly)
+    d3d_GetPolyVertices(pItem->m_pPoly,&pSource,&nSourceVertices);
+    if(pItem->m_bRebuildFromPoly)
     {
-        // Fast route consumes the position/RHW/specular fields already in the TL cache.
-        pVertices=g_pTLVertexBuffer+pItem->m_FirstTLVertex;
-        for(i=0;i<(int)pItem->m_nTLVertices;++i)
+        pVertices=pLocal;
+        for(i=nSourceVertices;i;--i)
         {
-            pDiffuse=(uint8 *)&pVertices[i].color;
-            pDiffuse[0]=pDiffuse[1]=pDiffuse[2]=pDiffuse[3]=0xff;
-            pVertices[i].tu=pSource[i].m_U*r_CachedUScale();
-            pVertices[i].tv=pSource[i].m_V*r_CachedVScale();
+            pVertices->m_Vec.x=pSource->m_pPosition->x;
+            pVertices->m_Vec.y=pSource->m_pPosition->y;
+            pVertices->m_Vec.z=pSource->m_pPosition->z;
+            v=CACHED_VSCALE*pSource->m_V;
+            u=pSource->m_U*CACHED_USCALE;
+            pVertices->tv=v;
+            pVertices->tu=u;
+            pVertices->color=0xffffffff;
+            ++pVertices;
+            ++pSource;
+        }
+        pVertices=pLocal;
+        g_ClipMask=pItem->m_ClipMask;
+        if(!g_ClipMask)
+        {
+            pCur=pVertices;
+            for(i=nSourceVertices;i;--i)
+            {
+                pCur->rhw=MatVMul_InPlace_H(&g_ViewParams.m_FullTransform,&pCur->m_Vec);
+                ++pCur;
+            }
+        }
+        else
+        {
+            pCur=pVertices;
+            for(i=nSourceVertices;i;--i)
+            {
+                r_TransformFlatClipVertex(pCur,&g_ViewParams);
+                ++pCur;
+            }
+            if(!d3d_ClipPolygon(g_ClipMask,&pVertices,&nSourceVertices))
+                return;
+            pCur=pVertices;
+            for(i=nSourceVertices;i;--i)
+            {
+                ProjectVertexToScreen(pCur,&g_ViewParams);
+                ++pCur;
+            }
         }
         g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
-            pVertices,(DWORD)pItem->m_nTLVertices,0x1c);
-        return;
-    }
-
-    // Rebuild route reads WorldPoly source positions; it ignores source diffuse and forces white.
-    for(i=0;i<nSourceVertices;++i)
-    {
-        local[i].m_Vec=*pSource[i].m_pPosition;
-        local[i].color=0xffffffff;
-        local[i].tu=pSource[i].m_U*r_CachedUScale();
-        local[i].tv=pSource[i].m_V*r_CachedVScale();
-    }
-    pVertices=local;
-    g_ClipMask=pItem->m_ClipMask;
-    if(g_ClipMask)
-    {
-        for(i=0;i<nSourceVertices;++i)
-            r_TransformFlatClipVertex(pVertices+i,&g_ViewParams);
-        {
-            TLVertex *pOutput=g_pClipVerts;
-            if(!r_ClipCachedWorldPoly(&pVertices,&nSourceVertices,&pOutput,g_ClipMask))
-                return;
-        }
-        for(i=0;i<nSourceVertices;++i)
-            ProjectVertexToScreen(pVertices+i,&g_ViewParams);
+            pVertices,(DWORD)nSourceVertices,0x1c);
     }
     else
     {
-        DMatrix *pMatrix=&g_ViewParams.m_FullTransform;
-        for(i=0;i<nSourceVertices;++i)
-            pVertices[i].rhw=MatVMul_InPlace_H(pMatrix,&pVertices[i].m_Vec);
+        pTLVertices=g_pTLVertexBuffer+pItem->m_FirstTLVertex;
+        pCur=pTLVertices;
+        for(i=pItem->m_nTLVertices;i;--i)
+        {
+            u=pSource->m_U*CACHED_USCALE;
+            v=CACHED_VSCALE*pSource->m_V;
+            pCur->tu=u;
+            pCur->tv=v;
+            pCur->color=0xffffffff;
+            ++pCur;
+            ++pSource;
+        }
+        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+            pTLVertices,(DWORD)pItem->m_nTLVertices,0x1c);
     }
-    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
-        pVertices,(DWORD)nSourceVertices,0x1c);
 }
 
-// OURS role label for native 0xe680. The input register carries TextureQ*; its PolyQ nodes
-// are returned to the private queue free chain after each successful/culled polygon.
-void r_DrawCachedWorldTextureBatch(TextureQ *pBatch)
+// OURS role label for native 0xe680: a static register entry (TextureQ* in EAX from 0xe2b0). Its PolyQ nodes
+// are returned to the private queue free chain after each drawn or culled polygon.
+static void r_DrawCachedWorldTextureBatch(TextureQ *pBatch)
 {
-    PolyQ *pItem=pBatch->m_pPolies;
-    while(pItem)
+    TLVertex local[80]; // Native no-op array-constructor count is 0x50.
+    PolyQ *pItem, *pNext;
+    for(pItem=pBatch->m_pPolies;pItem;pItem=pNext)
     {
-        PolyQ *pNext=pItem->m_pNext;
-        r_DrawCachedWorldPoly(pBatch,pItem);
+        pNext=pItem->m_pNext;
+        r_DrawCachedWorldPoly(local,pItem);
         sb_Free(&g_ObjectQueueBank,pItem);
-        pItem=pNext;
     }
 }
 
 // OURS role label for the measured 0xe2b0 caller/driver body (964 mapped bytes).
 // The source name and the state-selector name are descriptive; values and order are native facts.
+#ifndef D3D_SDK242
+// B2 0xe2b0 expands the whole stage bind inline (the same steps as d3d_BindWorldTexture 0xae40 and its out-of-line
+// core 0x8f60): find the RTexture for the stage, load it on a miss, then make it current.
+extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
+extern WORD g_CurFrameCode;
+extern DLink g_Textures;
+extern int g_nTextureChanges;
+inline RTexture *r_FindStageTexture(SharedTexture *pShared, int stage)
+{
+    RTexture *pCur;
+    for(pCur=pShared->m_pRenderData;pCur;pCur=pCur->m_pNext)
+        if(pCur->m_Stage==(uint8)stage)
+            return pCur;
+    return 0;
+}
+inline void r_SetCurrentTexture(RTexture *pTexture)
+{
+    g_pBoundTextures[pTexture->m_Stage]=pTexture;
+    if(pTexture->m_FrameCode!=g_CurFrameCode)
+    {
+        dl_Remove(&pTexture->m_Link);
+        dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
+        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryBytes;
+        pTexture->m_FrameCode=g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
+    float *pUVScale=g_TextureUVScale[pTexture->m_Stage];
+    pUVScale[0]=pTexture->m_UScale;
+    pUVScale[1]=pTexture->m_VScale;
+    ++g_nTextureChanges;
+}
+inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
+{
+    RTexture *pTexture=r_FindStageTexture(pShared,stage);
+    if(pTexture)
+    {
+        if(g_pBoundTextures[stage]==pTexture)
+            return 1;
+    }
+    else
+    {
+        pTexture=pShared->m_pRenderData;
+        if(pTexture)
+        {
+            RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
+            if(!pNew)
+                return 0;
+            pNew->m_pNext=pTexture->m_pNext;
+            pTexture->m_pNext=pNew;
+            pTexture=pNew;
+        }
+        else
+        {
+            pTexture=d3d_LoadTexture(pShared,stage,0);
+            if(!pTexture)
+                return 0;
+        }
+    }
+    r_SetCurrentTexture(pTexture);
+    return 1;
+}
+#else
+// SDK 24.2a 0xf2c0 expands the SDK form of the bind inline (one RTextureNode per SharedTexture).
+struct RTextureNode;
+extern RTextureNode *d3d_LoadTexture(SharedTexture *);
+extern WORD g_CurFrameCode;
+extern DLink g_Textures;
+extern int g_nTextureChanges;
+extern int g_LightmapTextureStage;
+extern float g_LightmapUVScale[2];
+struct CachedTextureNode
+{
+    DLink m_Link;                  // +0x00
+    WORD m_Width, m_Height;        // +0x0c
+    SharedTexture *m_pShared;      // +0x10
+    WORD m_bFullbrite, m_b8Bit;    // +0x14
+    RTexture m_Tex;                // +0x18
+};
+inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
+{
+    CachedTextureNode *pNode=(CachedTextureNode *)pShared->m_pRenderData;
+    RTexture *pTexture;
+    if(!pNode)
+        pNode=(CachedTextureNode *)d3d_LoadTexture(pShared);
+    if(!pNode)
+        return 0;
+    pTexture=&pNode->m_Tex;
+    if(g_pBoundTextures[stage]==pTexture)
+        return 1;
+    g_pBoundTextures[stage]=pTexture;
+    if(pTexture->m_FrameCode!=g_CurFrameCode)
+    {
+        dl_Remove(&pNode->m_Link);
+        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
+        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryBytes;
+        pTexture->m_FrameCode=g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(stage,pTexture->m_pD3DTexture);
+    if(stage==g_LightmapTextureStage)
+    {
+        g_LightmapUVScale[0]=pTexture->m_UScale;
+        g_LightmapUVScale[1]=pTexture->m_VScale;
+    }
+    else
+    {
+        g_NormalTextureUScale=pTexture->m_UScale;
+        g_NormalTextureVScale=pTexture->m_VScale;
+    }
+    ++g_nTextureChanges;
+    return 1;
+}
+#endif
+
 void r_DrawCachedWorldTextureBatches()
 {
     DWORD oldAlphaBlend;
-    TextureQ *pBatch=(TextureQ *)g_LMQHead;
-    TextureQ *pDeferredFullbrite=0;
+    TextureQ *pBatch;
+    TextureQ *pDeferredFullbrite;
     g_pD3DDevice->GetRenderState((D3DRENDERSTATETYPE)0x1b,&oldAlphaBlend);
     g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x1b,1);
-    g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x13,g_UnknownRenderState52c6c?9:1);
+    if(g_UnknownRenderState52c6c)
+        g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x13,9);
+    else
+        g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x13,1);
     g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x14,3);
+
+    pDeferredFullbrite=0;
+    pBatch=(TextureQ *)g_LMQHead;
 
     while(pBatch)
     {
         TextureQ *pNextBatch=pBatch->m_pNext;
         if(g_CV_LightmapsOnly)
-        {
-            if(pBatch->m_pPolies)
-                d3d_FreeObjectQueue((QueuedObject *)pBatch->m_pPolies);
-        }
+            d3d_FreeObjectQueue((QueuedObject *)pBatch->m_pPolies);
         else if(pBatch->m_pPolies)
         {
-            int textureBound=d3d_BindWorldTexture(pBatch->m_pTexture,g_NormalTextureStage);
+            int textureBound=r_BindCachedTexture(pBatch->m_pPolies->m_pPoly->m_pSurface->m_pTexture,g_NormalTextureStage);
             if(!textureBound)
                 d3d_FreeObjectQueue((QueuedObject *)pBatch->m_pPolies);
             else if(r_CachedFullbrite(pBatch->m_pTexture,
@@ -348,10 +385,10 @@ void r_DrawCachedWorldTextureBatches()
     while(pDeferredFullbrite)
     {
         TextureQ *pNextBatch=pDeferredFullbrite->m_pNext;
-        if(d3d_BindWorldTexture(pDeferredFullbrite->m_pTexture,g_NormalTextureStage))
-            r_DrawCachedWorldTextureBatch(pDeferredFullbrite);
-        else
+        if(!r_BindCachedTexture(pDeferredFullbrite->m_pPolies->m_pPoly->m_pSurface->m_pTexture,g_NormalTextureStage))
             d3d_FreeObjectQueue((QueuedObject *)pDeferredFullbrite->m_pPolies);
+        else
+            r_DrawCachedWorldTextureBatch(pDeferredFullbrite);
         pDeferredFullbrite->m_pTexture->m_pQueuedTexture=0;
         sb_Free(&g_TextureQBank,pDeferredFullbrite);
         pDeferredFullbrite=pNextBatch;

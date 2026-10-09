@@ -175,6 +175,8 @@ d3d_texture.obj	?d3d_ShowTextureUploadStats@@YAXXZ	0x20870	160	EXACT_MATCH	recon
 d3d_texture.obj	?d3d_TermTextures@@YAXXZ	0x20400	368	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?d3d_UnbindTexture@@YAXPAUSharedTexture@@@Z	0x20e00	192	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
+d3d_world_cached.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0xb800	416	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
+d3d_world_cached.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?r_DrawLMPolies@@YAXXZ	0xfac0	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_dispatch.obj	?d3d_SetLightmapStageStates@@YAXXZ	0x33b60	304	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
 d3d_world_dispatch.obj	?r_QueueLMSinglePass@@YAXPAUWorldPoly@@@Z	0x33aa0	192	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
