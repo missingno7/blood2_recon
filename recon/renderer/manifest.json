@@ -220,7 +220,7 @@
     "d3d.ren": {
      "d3d_TransformSpriteVerts": "0x2cbd0",
      "r_ProjectSpriteVerts": "0x2e7b0",
-     "r_DrawSprite": "0x307b8",
+     "r_DrawSprite": "0x307b0",
      "r_DrawRotatableSprite": "0x2e7f0",
      "d3d_DrawSprites": "0x30630",
      "OURS_D3D_BiasProjectSpriteVertex": "0x2e6d0"
@@ -233,7 +233,7 @@
      "d3d_DrawTranslucentSprites": "0x21990"
     },
     "d3d.ren@sdk24.2a": {
-     "r_DrawSprite": "0x2c598",
+     "r_DrawSprite": "0x2c590",
      "r_DrawRotatableSprite": "0x2a9d0",
      "d3d_DrawSprites": "0x2c420"
     },
@@ -1847,7 +1847,7 @@
      "d3d_CreateLightmapPage": "0x36a60",
      "d3d_AssignLeafLightmaps": "0x36be0",
      "d3d_PageInLightmaps": "0x36c30",
-     "d3d_AssignWorldPolyLightmap": "0x3705c",
+     "d3d_AssignWorldPolyLightmap": "0x37050",
      "d3d_FreeLightmapPages": "0x37670",
      "d3d_BuildWorldLightmapVertex": "0x37760",
      "d3d_UpdateWorldLightmapUVs": "0x37830",
@@ -1858,7 +1858,7 @@
      "d3d_FreeLightmapPages": "0x31950",
      "d3d_CreateLightmapPage": "0x30ca0",
      "d3d_AssignLeafLightmaps": "0x30e30",
-     "d3d_AssignWorldPolyLightmap": "0x312dc"
+     "d3d_AssignWorldPolyLightmap": "0x312d0"
     }
    },
    "include_dirs": [
