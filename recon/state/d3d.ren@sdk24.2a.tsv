@@ -199,6 +199,7 @@ project_screen.obj	?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x2a960	112	EXA
 project_screen.obj	?ProjectVertexToScreen@@YAXPAVTLVertex@@PAUViewParams@@@Z	0x22450	112	EXACT_MATCH	recon/renderer/common/project_screen.cpp
 transform.obj	?d3d_SetupTransformation@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@@Z	0xc580	320	EXACT_MATCH	recon/renderer/common/transform.cpp
 transform.obj	?quat_ConvertToMatrix@@YAXPAMQAY03M@Z	0xc480	256	EXACT_MATCH	recon/renderer/common/transform.cpp
+w_get_light_val.obj	?w_GetLightVal@@YAXPAUSpriteLightTable@@PAV?$_CVector@M@@PAUSpriteRGB@@@Z	0xfe40	2144	EXACT_MATCH	recon/renderer/common/w_get_light_val.cpp
 world_visibility.obj	?r_AlwaysTrue@@YAHXZ	0x364f0	16	EXACT_MATCH	recon/renderer/common/world_visibility.cpp
 world_visibility.obj	?r_CollectLeafObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z	0x34f50	128	EXACT_MATCH	recon/renderer/common/world_visibility.cpp
 world_visibility.obj	?r_CollectVisibleObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z	0x36490	96	EXACT_MATCH	recon/renderer/common/world_visibility.cpp

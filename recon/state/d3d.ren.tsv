@@ -237,6 +237,7 @@ struct_bank.obj	?sb_Term2@@YAXPAUStructBank_t@@H@Z	0x41100	64	EXACT_MATCH	recon/
 struct_bank.obj	?sb_Term@@YAXPAUStructBank_t@@@Z	0x41140	16	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
 transform.obj	?d3d_SetupTransformation@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@@Z	0xad10	304	EXACT_MATCH	recon/renderer/common/transform.cpp
 transform.obj	?quat_ConvertToMatrix@@YAXPAMQAY03M@Z	0xac10	256	EXACT_MATCH	recon/renderer/common/transform.cpp
+w_get_light_val.obj	?w_GetLightVal@@YAXPAUSpriteLightTable@@PAV?$_CVector@M@@PAUSpriteRGB@@@Z	0xfde0	2064	EXACT_MATCH	recon/renderer/common/w_get_light_val.cpp
 world_visibility.obj	?r_AlwaysTrue@@YAHXZ	0x40850	16	EXACT_MATCH	recon/renderer/common/world_visibility.cpp
 world_visibility.obj	?r_CollectLeafObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z	0x3f3f0	160	EXACT_MATCH	recon/renderer/common/world_visibility.cpp
 world_visibility.obj	?r_CollectVisibleObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z	0x407e0	112	EXACT_MATCH	recon/renderer/common/world_visibility.cpp

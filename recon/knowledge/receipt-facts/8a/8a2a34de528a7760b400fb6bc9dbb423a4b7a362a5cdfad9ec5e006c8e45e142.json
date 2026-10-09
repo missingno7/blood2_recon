@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":["w_get_light_val.obj!?w_GetLightVal@@YAXPAUSpriteLightTable@@PAV?$_CVector@M@@PAUSpriteRGB@@@Z"],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":[],"unchanged_strict":[]}}

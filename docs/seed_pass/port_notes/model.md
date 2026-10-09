@@ -125,6 +125,14 @@ Everything else below is candidate unless marked otherwise.
   - If CloudMapLight is on and the floor 200 units below is a cloud-mapped surface (SURF flag 0x8000), multiply D by
     clamp(heightTerm + cloud intensity, 0.2, 1).
   - With FLAG_NOLIGHT: D = (255 - A) × scale, with no grid and no dynamic lights.
+- **Light-grid sample (strict `w_GetLightVal` 0xfde0, B2 and SDK 24.2a; also used by sprites):**
+  - Table: 4-byte (b, g, r, a) records, dims[3], dimsMinus1[3], xy = dimX·dimY, invBlockSize, lookupStart.
+  - p = (pos − lookupStart) ⊙ invBlockSize. cell = (int)p (truncation), then clamped to 0..dimsMinus1 per axis.
+  - f = p − floor(p) from the **unclamped** p; inv = 1 − f.
+  - base = data[cell.z·xy + cell.y·dimX + cell.x]. The 8 corners are base, base + 1, base + dimX, base + dimX + 1
+    and the same four + xy. There is **no top-edge back-up** (AVP2 later added one): at cell = dimsMinus1 the +1
+    neighbours are read anyway, so a port should pad the grid by one cell or clamp the neighbour index.
+  - Lerp in y, then x, then z per channel; results are truncated to bytes; alpha is left untouched.
 - **Per-vertex colour** (native-read 0x10e7c: step = D × 0.0625 at 0x10ef7..; index at 0x1103c..0x11073): a 16-step
   ramp, colour[k] = A + k × D / 16 for k = 0..15 (FISTP, round-to-nearest), with alpha = object alpha.
   - k = (n·l_node + 0x20000) >> 14, where n·l_node is the int8 normal dotted with the ×1024 integer light.
