@@ -9,7 +9,7 @@
 
 // Partial layouts used by these functions; sizes and offsets follow the LT1 ABI
 // and the instructions at 0x3b0a0/0x3c3f0. These labels are descriptive.
-struct ViewParams { uint8 m_Unknown[0x22c]; };
+struct ViewParams { uint8 m_Unknown[0x1dc]; DMatrix m_FullTransform; uint8 m_Unknown21c[0x10]; };	// +0x1dc world-to-screen transform (the 0x22c-byte view kept)
 struct SPolyVertex
 {
     DVector *m_pPos;
@@ -286,11 +286,10 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
     count=pPoly->m_nVertices;
     if(!g_ClipMask)
     {
-        DMatrix *matrix=(DMatrix *)((uint8 *)&g_ViewParams+0x1dc);
         pCur=vertices;
         for(i=count; i; --i)
         {
-            pCur->rhw=MatVMul_InPlace_H(matrix,&pCur->m_Vec);
+            pCur->rhw=MatVMul_InPlace_H(&g_ViewParams.m_FullTransform,&pCur->m_Vec);
             ++pCur;
         }
     }
@@ -357,9 +356,8 @@ int r_DrawSinglePassPanningPoly(WorldPoly *pPoly)
     }
     else
     {
-        DMatrix *matrix=(DMatrix *)((uint8 *)&g_ViewParams+0x1dc);
         for(i=0; i<count; ++i)
-            vertices[i].rhw=MatVMul_InPlace_H(matrix,&vertices[i].pos);
+            vertices[i].rhw=MatVMul_InPlace_H(&g_ViewParams.m_FullTransform,&vertices[i].pos);
     }
 
     Surface *surface=*(Surface **)((uint8 *)pPoly+0x10);
