@@ -9,6 +9,13 @@
 // are that inline's code) in an `if(n) do {} while(--n)` loop (the while(n--) forms set the counter up differently).
 // The AVP2 seed drawsprite.cpp FUN_1002eaf0 is the same function (NEAR_CODEGEN_ONLY 0.97). Name ours; the rest of the
 // remaining large draw bodies below are best-effort reconstruction.
+// Packaging (OURS): the D3D builds compile this file as two native units. DRAWSPRITE_PART 1 (drawsprite.obj) is the
+// helper unit: the bias/projection helpers and r_DrawRotatableSprite (B2 0x2e4c0..0x2e7f0,
+// its static r_SpriteColor out of line at 0x2e4c0). DRAWSPRITE_PART 2 (drawsprite_list.obj) is r_DrawSprite with the
+// list pass d3d_DrawSprites (B2 0x30630/0x307b0). Evidence: r_DrawSprite calls the helpers with plain stack calls
+// (0x32b58, 0x32bd0, 0x32c50) while -Qip gives in-unit callees a register entry (r_DrawSprite's own +8 entry from
+// the list pass); the billboard path inlines its own copy of the colour helper. Part 3 (B2 only) is
+// d3d_TransformSpriteVerts alone (see there). The software builds leave DRAWSPRITE_PART unset.
 #include "r_slots.h"
 #include "lt1_light_grid.h"
 #include "3d_ops.h"
@@ -16,6 +23,10 @@
 #include "struct_bank.h"
 #include "counter.h"
 
+#if !defined(DRAWSPRITE_PART) || defined(D3D_SDK242) || DRAWSPRITE_PART == 3
+// B2 d3d.ren builds it alone (DRAWSPRITE_PART 3, drawsprite_xform.obj). Its native home is the polygrid unit: 0x2cbd0 lies
+// between r_DrawPolyGrid and d3d_DrawTranslucentPolyGrids and its 1.0 constant (0x58ec0) is in that unit's pool, which
+// cannot be laid out until r_DrawPolyGrid is reconstructed; it is not in the sprite helper unit (pool 0x58f50 there).
 void d3d_TransformSpriteVerts(TLVertex *pVerts, int nVerts, DMatrix *pMat)
 {
 	if(nVerts)
@@ -28,12 +39,17 @@ void d3d_TransformSpriteVerts(TLVertex *pVerts, int nVerts, DMatrix *pMat)
 		while(--nVerts);
 	}
 }
+#endif
+#if defined(DRAWSPRITE_PART) && !defined(D3D_SDK242) && DRAWSPRITE_PART != 3
+void d3d_TransformSpriteVerts(TLVertex *pVerts, int nVerts, DMatrix *pMat);
+#endif
 
 // OURS: projection pass helper (name ours); d3d.ren 2.1 0x2e7b0.
 struct ViewParams;
 extern ViewParams g_ViewParams;
 extern void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams);
 
+#if !defined(DRAWSPRITE_PART) || DRAWSPRITE_PART == 1
 void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts)
 {
     if(nVerts)
@@ -47,6 +63,7 @@ void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts)
         while(nVerts);
     }
 }
+#endif
 #include "matrix_ops.h"
 
 // OURS (binary-guided; AVP2 and Jupiter descendants): LT1 sprite layouts and
@@ -312,6 +329,7 @@ static void r_SpriteDrawFan(TLVertex *pVerts, DWORD nVerts)
 // OURS: B2 depth-bias projection at2e6d0; ABI/role binary-guided.
 // Body reuses existing STRICT ProjectVertexWithBias ordinary source.
 // Sprite entry itself remains UNPROVEN; no SDK counterpart asserted.
+#if !defined(DRAWSPRITE_PART) || DRAWSPRITE_PART == 1
 void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, float fBias)
 {
     DMatrix *pMatrix = (DMatrix *)((uint8 *)&g_ViewParams + 0x15c);
@@ -327,7 +345,9 @@ void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, float fBia
     pDest->m_Vec.x = vProjected.x;
     pDest->m_Vec.y = vProjected.y;
 }
+#endif
 
+#if !defined(DRAWSPRITE_PART) || DRAWSPRITE_PART == 1
 static inline int r_ClipSprite(SpriteViewParams *pParams, SpriteInstance *pInstance,
                               TLVertex **ppVerts, uint32 *pNVerts, TLVertex *pOut)
 {
@@ -477,7 +497,14 @@ void r_DrawRotatableSprite(SpriteViewParams *pParams, SpriteInstance *pInstance,
     r_ProjectSpriteVerts(pVerts, (int)nVerts);
     r_SpriteDrawFan(pVerts, nVerts);
 }
+#elif DRAWSPRITE_PART == 2
+// The draw-list unit calls these from the helper unit with plain stack calls (B2 0x32b58, 0x32bd0, 0x32c50).
+void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts);
+void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, float fBias);
+void r_DrawRotatableSprite(SpriteViewParams *pParams, SpriteInstance *pInstance, DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture);
+#endif
 
+#if !defined(DRAWSPRITE_PART) || DRAWSPRITE_PART == 2
 #ifdef D3D_SDK242
 struct RTextureNode;
 extern RTextureNode *d3d_LoadTexture(SharedTexture *);
@@ -630,6 +657,7 @@ void d3d_DrawSprites()
     d3d_DrawSpriteList(&g_NoZSpriteList);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE,g_bZBufferEnable);
 }
+#endif
 
 #undef RSP_CLIP_BLOCK
 #undef RSP_NEARTEST

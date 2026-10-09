@@ -6,9 +6,9 @@
   0x2e4c0). An earlier version of this note had the two swapped;
 - strict helpers: `d3d_TransformSpriteVerts`, `r_ProjectSpriteVerts` (0x2e7b0), `d3d_ProcessSprite`,
   `d3d_SpritePreFrame`;
-- the bias projector 0x2e6d0.
+- the bias projector 0x2e6d0 (**strict**).
 
-**Source:** `recon/renderer/common/drawsprite.cpp`. Its big bodies are **provisional and partly AVP2/Jupiter-derived**
+**Source:** `recon/renderer/common/drawsprite.cpp` (D3D: two units, helpers + rotatable / `r_DrawSprite` + list pass). Its big bodies are **provisional and partly AVP2/Jupiter-derived**
 (see "Discrepancies"). Layouts: `docs/seed_pass/renderer_port_abi.md` 4.5.
 
 **Confidence labels:** strict / candidate / guess.
@@ -43,6 +43,8 @@
 - FLAG_GLOWSPRITE multiplies the extents by 1.9 × clamp((z - 10) / 490, 0, 1) + 0.1.
 - The quad is built in camera space and clipped to the frustum (six planes inline). Then:
   - FLAG_SPRITEBIAS: vertices are projected with a z-bias of -20 (limited so that z + bias ≥ near Z);
+    the bias projector (strict) uses the full projection matrix (ViewParams +0x15c) twice: x and y are
+    projected with the unbiased 1/w; z and rhw come from the biased point (z + bias), so only depth moves;
   - otherwise they are projected plainly.
 - Drawn as a triangle fan.
 - UVs are half-texel inset: u from 0.5/w to (w - 0.5)/w, the same for v.

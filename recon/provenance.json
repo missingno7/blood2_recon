@@ -4192,7 +4192,8 @@
      "publication": "recon/results/20261008T045918032985Z-worker-93445b8e36de.json",
      "source_sha256": "75316f7eb96950a0ec27c5472bfedf054884def56ee75af6af5c664976fc8a65"
     }
-   ]
+   ],
+   "d3d_unit_split": "D3D builds compile the file as two native units (DRAWSPRITE_PART 1 drawsprite.obj: transform/projection/bias helpers and r_DrawRotatableSprite; 2 drawsprite_list.obj: r_DrawSprite and d3d_DrawSprites). Evidence: B2 r_DrawSprite calls 0x2e7b0/0x2e6d0/0x2e7f0 with plain stack calls (0x32b58, 0x32bd0, 0x32c50) and SDK r_DrawSprite calls 0x2a9d0 likewise, while in-unit callers get -Qip register entries (r_DrawSprite +8 from the list pass); B2 0x2e4c0 (out-of-line static colour helper, register arguments) is called from the rotatable body while the billboard path inlines its own copy. Packaging and object name OURS; software builds unchanged. B2 d3d_TransformSpriteVerts is built alone (DRAWSPRITE_PART 3, drawsprite_xform.obj): natively it lies inside the polygrid unit (0x2cbd0, pool constant 0x58ec0), whose constant-pool order cannot be reproduced before r_DrawPolyGrid is reconstructed."
   },
   "recon/renderer/include/renderer_jupiter/polyclip.h": {
    "origin": "Jupiter",
