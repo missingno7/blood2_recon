@@ -207,11 +207,12 @@ void r_DrawPanningSkyPolies()
 void r_QueuePanningSkyPoly(WorldPoly *poly)
 {
     PolyQ *entry=(PolyQ *)sb_Allocate(&g_ObjectQueueBank);
-    if(!entry)
-        return;
-
-    entry->poly=poly;
-    entry->clipMask=g_ClipMask;
-    entry->next=g_PanningSkyQueueHead;
-    g_PanningSkyQueueHead=entry;
+    if(entry)
+    {
+        PolyQ *next=g_PanningSkyQueueHead;
+        entry->clipMask=g_ClipMask;
+        g_PanningSkyQueueHead=entry;
+        entry->poly=poly;
+        entry->next=next;
+    }
 }
