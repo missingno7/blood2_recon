@@ -9,13 +9,15 @@
 // are that inline's code) in an `if(n) do {} while(--n)` loop (the while(n--) forms set the counter up differently).
 // The AVP2 seed drawsprite.cpp FUN_1002eaf0 is the same function (NEAR_CODEGEN_ONLY 0.97). Name ours; the rest of the
 // remaining large draw bodies below are best-effort reconstruction.
-// Packaging (OURS): the D3D builds compile this file as two native units. DRAWSPRITE_PART 1 (drawsprite.obj) is the
-// helper unit: the bias/projection helpers and r_DrawRotatableSprite (B2 0x2e4c0..0x2e7f0,
-// its static r_SpriteColor out of line at 0x2e4c0). DRAWSPRITE_PART 2 (drawsprite_list.obj) is r_DrawSprite with the
-// list pass d3d_DrawSprites (B2 0x30630/0x307b0). Evidence: r_DrawSprite calls the helpers with plain stack calls
-// (0x32b58, 0x32bd0, 0x32c50) while -Qip gives in-unit callees a register entry (r_DrawSprite's own +8 entry from
-// the list pass); the billboard path inlines its own copy of the colour helper. Part 3 (B2 only) is
-// d3d_TransformSpriteVerts alone (see there). The software builds leave DRAWSPRITE_PART unset.
+// Packaging (OURS, provisional): the D3D builds compile this file in parts. DRAWSPRITE_PART 1 (drawsprite.obj): the
+// bias/projection helpers and r_DrawRotatableSprite; 2 (drawsprite_list.obj): r_DrawSprite and d3d_DrawSprites; 3 (B2
+// only): d3d_TransformSpriteVerts alone (see there). The software builds leave DRAWSPRITE_PART unset. Native facts:
+// r_DrawSprite calls the bias projector 0x2e6d0 and the projection helper 0x2e7b0 with plain stack calls (0x32bd0,
+// 0x32b58), which our single-unit compile turned into a -Qip register entry for the small leaf 0x2e6d0. But the native
+// rotatable body 0x2e7f0 and the colour helper 0x2e4c0 take register arguments (the -Qip convention of static
+// functions), so natively all of them share r_DrawSprite's unit; the likely cause of the plain calls is the native
+// r_DrawSprite (9,378 B against our 5.8 KB) exhausting its inline budget. The split stands in until that body is
+// reconstructed; it is not a native unit boundary.
 #include "r_slots.h"
 #include "lt1_light_grid.h"
 #include "3d_ops.h"
