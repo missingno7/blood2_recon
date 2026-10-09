@@ -1,9 +1,10 @@
 # Port note: particle systems (d3d.ren 2.1)
 
 **Native:**
-- queue unit 0x29e70..0x2a23f (**strict**): `d3d_ParticleSystemPreFrame`, `d3d_DrawParticleSystems`,
-  `d3d_GetSphereClipFlags`, the index-table constructor/destructor;
-- `d3d_ProcessParticleSystem` (queue test; source in the same file, not yet a strict row);
+- queue unit 0x29e70..0x2a17c (**strict**): `d3d_ParticleSystemPreFrame`, `d3d_ProcessParticleSystem` (queue test,
+  strict since 2026-10-09), `d3d_DrawParticleSystems`, the index-table constructor/destructor;
+- the sphere clip test `d3d_GetSphereClipFlags` is an inline expanded in `d3d_ProcessParticleSystem`; the image's
+  out-of-line copy (0x2a1c0, **strict**) belongs to the polygrid unit, which calls it from `r_DrawPolyGrid`;
 - driver `d3d_DrawParticleSystem` 0x0aef0 (3,597 B) and batch 0x0bd00 (register-argument helper, ~1.7 KB).
 
 **Source:** `recon/renderer/d3d/d3d_particles.cpp` (strict part), `d3d_particle_driver.cpp` and
