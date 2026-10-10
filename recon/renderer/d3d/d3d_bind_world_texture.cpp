@@ -55,7 +55,7 @@ int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
     }
     else
     {
-        pTexture=pHead;
+        pTexture=pShared->m_pRenderData;
         if(pTexture)
         {
             RTexture *pNew=d3d_LoadTexture(pShared,stage,1);

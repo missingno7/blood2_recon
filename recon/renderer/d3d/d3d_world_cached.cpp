@@ -233,10 +233,10 @@ extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
 extern WORD g_CurFrameCode;
 extern DLink g_Textures;
 extern int g_nTextureChanges;
-inline RTexture *r_FindStageTexture(SharedTexture *pShared, int stage)
+inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
 {
     RTexture *pCur;
-    for(pCur=pShared->m_pRenderData;pCur;pCur=pCur->m_pNext)
+    for(pCur=pList;pCur;pCur=pCur->m_pNext)
         if(pCur->m_Stage==(uint8)stage)
             return pCur;
     return 0;
@@ -260,8 +260,8 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
 }
 inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 {
-    RTexture *pTexture=r_FindStageTexture(pShared,stage);
-    if(pTexture)
+    RTexture *pTexture, *pHead=pShared->m_pRenderData;
+    if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
         if(g_pBoundTextures[stage]==pTexture)
             return 1;
@@ -383,20 +383,22 @@ void r_DrawCachedWorldTextureBatches()
     }
 
     g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x13,5);
-    while(pDeferredFullbrite)
+    // The deferred fullbright batches are walked with the batch cursor (native copies the list into it).
+    pBatch=pDeferredFullbrite;
+    while(pBatch)
     {
-        TextureQ *pNextBatch=pDeferredFullbrite->m_pNext;
-        if(!r_BindCachedTexture(pDeferredFullbrite->m_pPolies->m_pPoly->m_pSurface->m_pTexture,g_NormalTextureStage))
-            d3d_FreeObjectQueue((QueuedObject *)pDeferredFullbrite->m_pPolies);
+        TextureQ *pNextBatch=pBatch->m_pNext;
+        if(!r_BindCachedTexture(pBatch->m_pPolies->m_pPoly->m_pSurface->m_pTexture,g_NormalTextureStage))
+            d3d_FreeObjectQueue((QueuedObject *)pBatch->m_pPolies);
         else
-            r_DrawCachedWorldTextureBatch(pDeferredFullbrite);
-        pDeferredFullbrite->m_pTexture->m_pQueuedTexture=0;
-        sb_Free(&g_TextureQBank,pDeferredFullbrite);
-        pDeferredFullbrite=pNextBatch;
+            r_DrawCachedWorldTextureBatch(pBatch);
+        pBatch->m_pTexture->m_pQueuedTexture=0;
+        sb_Free(&g_TextureQBank,pBatch);
+        pBatch=pNextBatch;
     }
     g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x1b,oldAlphaBlend);
-    g_VertexQCount=0;
     g_LMQHead=0;
+    g_VertexQCount=0;
 }
 
 

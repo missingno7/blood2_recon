@@ -154,6 +154,7 @@ d3d_optimizedsurface.obj	?d3d_IsInOptimized2D@@YADXZ	0x1e980	16	EXACT_MATCH	reco
 d3d_optimizedsurface.obj	?d3d_StartOptimized2D@@YAHXZ	0x1e7f0	208	EXACT_MATCH	recon/renderer/d3d/d3d_optimizedsurface.cpp
 d3d_panning_sky.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_panning_sky.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
+d3d_panning_sky.obj	?r_DrawPanningSkyPolies@@YAXXZ	0x9430	368	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_panning_sky.obj	?r_QueuePanningSkyPoly@@YAXPAUWorldPoly@@@Z	0xab60	96	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_panning_sky.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_particles.obj	?d3d_DrawParticleSystems@@YAXXZ	0x2a0b0	80	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
@@ -215,6 +216,7 @@ d3d_texture.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	recon/rendere
 d3d_world_cached.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0x9290	416	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
+d3d_world_cached.obj	?r_DrawCachedWorldTextureBatches@@YAXXZ	0xe2b0	976	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?r_DrawLMPolies@@YAXXZ	0xfb40	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_dispatch.obj	?d3d_SetLightmapStageStates@@YAXXZ	0x3e0a0	240	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp

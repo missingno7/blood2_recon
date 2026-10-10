@@ -114,10 +114,10 @@ extern WORD g_CurFrameCode;
 extern DLink g_Textures;
 extern int g_nTextureChanges;
 extern RenderStruct *g_pStruct;
-inline RTexture *r_FindStageTexture(SharedTexture *pShared, int stage)
+inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
 {
     RTexture *pCur;
-    for(pCur=(RTexture *)pShared->renderData;pCur;pCur=pCur->m_pNext)
+    for(pCur=pList;pCur;pCur=pCur->m_pNext)
         if(pCur->m_Stage==(uint8)stage)
             return pCur;
     return 0;
@@ -141,8 +141,9 @@ inline void r_SetCurrentTexture(RTexture *pTexture)
 }
 inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 {
-    RTexture *pTexture;
-    if(pTexture=r_FindStageTexture(pShared,stage))
+    // The list head is tested before the lookup (native: an empty list goes straight to the load path).
+    RTexture *pTexture, *pHead=(RTexture *)pShared->renderData;
+    if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
     {
         if(g_pBoundTextures[stage]==pTexture)
             return 1;

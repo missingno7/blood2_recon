@@ -6,7 +6,7 @@
 - sky-object pass 0x1b9c0 (806 B);
 - sky world-model polygon 0x1a448 (5,366 B);
 - sky camera position `r_SetupSkyStuff` 0x13240 (**strict**);
-- panning sky: queue 0xab60 (**strict**), flush 0x9430, poly 0x95a0, `r_UpdatePanningSkyUV` 0xabc0 (**strict**).
+- panning sky: queue 0xab60 (**strict**), flush 0x9430 (**strict**), poly 0x95a0, `r_UpdatePanningSkyUV` 0xabc0 (**strict**).
   - The queue inserts at the head (strict), so the flush draws the panning polies in reverse submission order;
     the flush binds the cloud texture with the inline stage bind (find the stage RTexture, load on a miss, make
     current: the strict 0x8f60 core), as the cached world pass does.

@@ -117,7 +117,7 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
   - blend off, Z write on;
   - stage 0 MODULATE → **fb = LM × GlobalLightScale.**
   - The vertices are also kept (TL cache) for pass B.
-- **Pass B, the texture, per texture batch** (native-read 0xe2b0, states read from the instructions):
+- **Pass B, the texture, per texture batch** (**strict** 0xe2b0, states read from the instructions):
   - saves ALPHABLENDENABLE and sets it TRUE;
   - **SRCBLEND = ZERO** (or **DESTCOLOR** when the console variable "Saturate" (0x10052c6c, default 0) is
     set); **DESTBLEND = SRCCOLOR**;
