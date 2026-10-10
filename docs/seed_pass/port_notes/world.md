@@ -5,7 +5,8 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
 
 **Units:**
 - `d3d_draw.cpp`: `d3d_RenderScene`, `r_SetPolyFunctions`, `r_StartDrawWorld` (**strict**); `r_EndDrawWorld`;
-- `d3d_world_dispatch.cpp`: `d3d_SetLightmapStageStates`, `r_UnsetSinglePassLMStates` (**strict**);
+- `d3d_world_dispatch.cpp`: `d3d_SetLightmapStageStates`, `r_UnsetSinglePassLMStates`, `r_DrawSinglePassLMPolies`
+  (0x3da30) (**strict**);
 - `d3d_world_lightmap_dualpass.cpp` (0xcb80);
 - `d3d_world_cached.cpp` (0xe2b0 / 0xe680, the second pass);
 - `d3d_world_gouraud.cpp`: `r_QueueGouraudPoly`, `r_DrawGouraudPolies` (**strict**), body 0x22ae0, light helper
@@ -145,8 +146,19 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
   - `r_UnsetSinglePassLMStates` sets stage 1 DISABLE and stage 0 MODULATE.
 - **Result:** fb = T × diffuse × LM, with diffuse = GlobalLightScale × 255 (+ dynamic lights; native-read helper
   0x378d0).
-- **Fullbright (candidate `r_DrawSinglePassLMPolies`):** polies with fullbright textures are drawn again with
+- **Queue walk (strict `r_DrawSinglePassLMPolies` 0x3da30), per texture queue of the lightmap queue:**
+  - A poly whose surface has flag 0x8000 (panning sky) is copied onto the panning list. The copy is silently
+    dropped when the object queue bank is exhausted. Every other poly is drawn at once.
+  - Texture not fullbright: each queue node is freed after its poly.
+  - Fullbright texture (`d3d_IsTextureFullbrite` at the normal stage): the whole poly list, panning polies included,
+    is kept for the fullbright pass if a poly was deferred or a draw returned non-zero; otherwise it is freed.
+  - Both deferred lists are pushed at the head, so they run in reverse queue order.
+  - Then come the panning polies (`sky.md`), then the fullbright pass; finally the lightmap queue is emptied.
+- **Fullbright pass (strict, same function):** polies with fullbright textures are drawn again with
   ALPHABLENDENABLE TRUE and stage 1 disabled.
+  - Each texture is bound to the normal stage (loaded on a miss). A failed bind is ignored: the polies are drawn
+    with whatever texture is bound.
+  - Stage 1 COLOROP is saved first and restored afterwards; ALPHABLENDENABLE is set back to FALSE.
   - The blend factors are **not set**. They are whatever was last set:
     - SRCALPHA / ONE if this frame's sky pass switched from a translucent sky object to an opaque sky world model
       (`sky.md`);

@@ -130,7 +130,10 @@
   2. It then queues the poly on its base texture's lightmap-pass queue, so the base texture is multiplied over it
      by the world's second pass: fb = cloud × vertexLight × texture.
 - **One-pass mode:** the cloud is bound to the lightmap stage (stage 1) and the poly is drawn after the lightmapped
-  polies (`r_DrawSinglePassLMPolies` defers them).
+  polies (strict `r_DrawSinglePassLMPolies` 0x3da30 defers them, newest first).
+  - The cloud is bound only when the panning-sky info has a cloud texture (a failed bind is ignored). Otherwise
+    no texture is bound.
+  - `r_UpdatePanningSkyUV` runs after the bind, so its scale comes from whatever texture is bound to stage 1.
 
 ## Uncertainties
 - Whether the engine sorts the SceneDesc sky list (the renderer does not).

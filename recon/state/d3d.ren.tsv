@@ -220,7 +220,10 @@ d3d_world_cached.obj	?r_DrawCachedWorldTextureBatches@@YAXXZ	0xe2b0	976	EXACT_MA
 d3d_world_cached.obj	?r_DrawLMPolies@@YAXXZ	0xfb40	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_dispatch.obj	?d3d_SetLightmapStageStates@@YAXXZ	0x3e0a0	240	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
+d3d_world_dispatch.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
+d3d_world_dispatch.obj	?r_DrawSinglePassLMPolies@@YAXXZ	0x3da30	1456	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
 d3d_world_dispatch.obj	?r_QueueLMSinglePass@@YAXPAUWorldPoly@@@Z	0x3dfe0	192	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
+d3d_world_dispatch.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
 d3d_world_dispatch.obj	?r_UnsetSinglePassLMStates@@YAXXZ	0x3e190	64	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
 d3d_world_dispatch.obj	?r_UpdatePanningSkyUV@@YAXXZ	0xabc0	80	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
 d3d_world_gouraud.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
