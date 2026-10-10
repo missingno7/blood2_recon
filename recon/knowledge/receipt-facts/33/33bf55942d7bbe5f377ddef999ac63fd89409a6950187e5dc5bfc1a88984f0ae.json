@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["xor R, R","mov R, byte ptr [R + 1]","mov dword ptr [R + 8], R","mov dword ptr [R + 0x10], R","xor R, R"],["xor R, R","mov R, byte ptr [R + 1]","mov dword ptr [R + 0x10], R","fild dword ptr [R + 0x10]","fmul R(2)"]]}
