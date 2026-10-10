@@ -88,9 +88,11 @@ soft_objectqueues.obj	?d3d_ProcessWorldModel@@YAXPAULTObject@@@Z	0x21a20	96	EXAC
 soft_objectqueues.obj	?d3d_SpritePreFrame@@YAXXZ	0x21850	48	EXACT_MATCH	recon/renderer/soft/soft_objectqueues.cpp
 soft_polyraster.obj	??0CPolyRasterize@@QAE@XZ	0xa0f0	128	EXACT_MATCH	recon/renderer/soft/soft_polyraster.cpp
 soft_polyraster.obj	??1CPolyRasterize@@QAE@XZ	0xa170	144	EXACT_MATCH	recon/renderer/soft/soft_polyraster.cpp
+soft_polyraster.obj	?DrawScanLineAffineStipple@CPolyRasterize@@QAEXABVCGradientsAffine@@ABVCPolyEdgeAffine@@1@Z	0xe0d0	464	EXACT_MATCH	recon/renderer/soft/soft_polyraster.cpp
 soft_polyraster.obj	?SetAlpha@CPolyRasterize@@QAEXE@Z	0xa290	64	EXACT_MATCH	recon/renderer/soft/soft_polyraster.cpp
 soft_polyraster.obj	?SetDestBuffer@CPolyRasterize@@QAEXPAGHHH@Z	0xa200	48	EXACT_MATCH	recon/renderer/soft/soft_polyraster.cpp
 soft_polyraster.obj	?SetTexture@CPolyRasterize@@QAEXPAUSoftTextureRef@@@Z	0xa230	96	EXACT_MATCH	recon/renderer/soft/soft_polyraster.cpp
+soft_polyraster.obj	?Step@CPolyEdgeAffine@@QAEXXZ	0xe050	128	EXACT_MATCH	recon/renderer/soft/soft_polyraster.cpp
 soft_scanline.obj	??0CSLActiveEdgeTable@@QAE@XZ	0x11030	16	EXACT_MATCH	recon/renderer/soft/soft_scanline.cpp
 soft_scanline.obj	??0CSLEdgeTable@@QAE@XZ	0x11350	112	EXACT_MATCH	recon/renderer/soft/soft_scanline.cpp
 soft_scanline.obj	??0CSLRenderer@@QAE@XZ	0x13650	16	EXACT_MATCH	recon/renderer/soft/soft_scanline.cpp

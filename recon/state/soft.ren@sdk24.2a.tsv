@@ -78,6 +78,7 @@ soft_polyraster.obj	??1CPolyRasterize@@QAE@XZ	0xa330	128	EXACT_MATCH	recon/rende
 soft_polyraster.obj	?SetAlpha@CPolyRasterize@@QAEXE@Z	0xa440	80	EXACT_MATCH	recon/renderer/soft/soft_polyraster.cpp
 soft_polyraster.obj	?SetDestBuffer@CPolyRasterize@@QAEXPAGHHH@Z	0xa3b0	48	EXACT_MATCH	recon/renderer/soft/soft_polyraster.cpp
 soft_polyraster.obj	?SetTexture@CPolyRasterize@@QAEXPAUSoftTextureRef@@@Z	0xa3e0	96	EXACT_MATCH	recon/renderer/soft/soft_polyraster.cpp
+soft_polyraster.obj	?Step@CPolyEdgeAffine@@QAEXXZ	0xe2b0	128	EXACT_MATCH	recon/renderer/soft/soft_polyraster.cpp
 soft_scanline.obj	??0CSLActiveEdgeTable@@QAE@XZ	0x125f0	16	EXACT_MATCH	recon/renderer/soft/soft_scanline.cpp
 soft_scanline.obj	??0CSLEdgeTable@@QAE@XZ	0x128f0	112	EXACT_MATCH	recon/renderer/soft/soft_scanline.cpp
 soft_scanline.obj	??0CSLRenderer@@QAE@XZ	0x13be0	16	EXACT_MATCH	recon/renderer/soft/soft_scanline.cpp
