@@ -14,6 +14,9 @@ struct OursModelVertex
     uint8 vertexType;                   // +0x17
     WORD remapA, remapB;                 // +0x18, +0x1a; role unresolved
 };
+// OURS view of the model record's vertex array (+0x98): the typed member access gives native's base+index store
+// addressing; the byte-offset cast form did not.
+struct OursModelVertexTable { uint8 m_Unknown00[0x98]; OursModelVertex *m_pVertices; };
 typedef char OursAssert_ModelVertexSize[(sizeof(OursModelVertex) == 0x1c) ? 1 : -1];
 
 // BINARY_GUIDED B2 +0x3f200 (364 bytes). The animation frame records and their
@@ -42,16 +45,16 @@ void ours_BlendFrameVertices_03f200(OursModelData *model, OursModelAnim *animA,
         q14 = (int)(blend * 16384.0f);
         frameInfoA = *(uint8 **)(*(uint8 **)((uint8 *)animA + 0x14) + node * 4);
         frameInfoB = *(uint8 **)(*(uint8 **)((uint8 *)animB + 0x14) + node * 4);
-        packedB = *(uint8 **)(frameInfoB + 8) + frameB * *(uint32 *)(*(uint8 **)frameInfoB + countOffset) * 3;
+        packedA = *(uint8 **)(frameInfoA + 8) + frameA * *(uint32 *)(*(uint8 **)frameInfoA + countOffset) * 3;
         nPoints = *(uint32 *)(*(uint8 **)frameInfoA + countOffset);
-        packedA = *(uint8 **)(frameInfoA + 8) + frameA * nPoints * 3;
         vertexMap = *(WORD **)(*(uint8 **)frameInfoA + mapOffset);
+        packedB = *(uint8 **)(frameInfoB + 8) + frameB * *(uint32 *)(*(uint8 **)frameInfoB + countOffset) * 3;
         while (nPoints--)
         {
             packed[0] = (packedA[0] << 14) + (packedB[0] - packedA[0]) * q14;
             packed[2] = (packedA[2] << 14) + (packedB[2] - packedA[2]) * q14;
             packed[1] = (packedA[1] << 14) + (packedB[1] - packedA[1]) * q14;
-            dst = &(*(OursModelVertex **)(modelBytes + 0x98))[*vertexMap];
+            dst = &((OursModelVertexTable *)model)->m_pVertices[*vertexMap];
             dst->position[0] = (float)packed[0] * (1.0f / 16384.0f);
             dst->position[1] = (float)packed[1] * (1.0f / 16384.0f);
             dst->position[2] = (float)packed[2] * (1.0f / 16384.0f);
