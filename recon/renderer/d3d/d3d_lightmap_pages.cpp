@@ -156,13 +156,39 @@ struct LightmapWorldModelLink
     LightmapWorldModel *m_pData;
 };
 
+struct TagDLink;
+struct LTObject;
+extern void r_CollectVisibleObjects(TagDLink *, LTObject ***, uint32 *); // target 0x100407e0.
+static int d3d_LightmapPortalVisible(void *) { return 1; } // OURS: the target uses the unconditional-true callback.
+// d3d_SetSoftSky, declared by r_slots.h, is the existing empty D3D callback at +1d170.
+
 struct TagDrawContext
 {
+    // OURS: the inline default constructor native expands for each leaf context (0x36df5..0x36e1c: no leaf, no
+    // BSP, the empty callback for the first two slots, the visible-object collector and the always-true portal test);
+    // r_VLTagPolies (world_visibility.cpp) starts from the same defaults.
+    TagDrawContext()
+    {
+        m_pCallbacks[0] = (void *)d3d_SetSoftSky;
+        m_pCallbacks[1] = (void *)d3d_SetSoftSky;
+        m_pCallbacks[2] = (void *)r_CollectVisibleObjects;
+        m_pCallbacks[3] = (void *)d3d_LightmapPortalVisible;
+        m_Unknown18 = 0;
+        m_pWorldBsp = 0;
+        m_pStartLeaf = 0;
+    }
     void *m_pStartLeaf;                   // +0x00
     WorldBsp *m_pWorldBsp;                 // +0x04
     void *m_pCallbacks[4];                // +0x08..+0x17
     uint32 m_Unknown18;                   // +0x18
     WORD m_FrameCode;                     // +0x1c
+};
+
+// OURS: the word whose address the page-in passes as the second argument of d3d_AssignWorldPolyLightmap (and
+// publishes for the leaf callback); native zeroes it on entry (0x36c3f) and the callee never reads it.
+struct LightmapPageInState
+{
+    uint32 m_Unknown00;
 };
 
 extern TextureFormat *g_TextureFormats[5]; // FORMAT_LIGHTMAP is index 4, target pointer at 0x1005357c.
@@ -183,14 +209,9 @@ uint32 g_LightmapMetric0;         // target global 0x10054ef8; bucketed texel-by
 uint32 g_LightmapMetric1;         // target global 0x10054f00; source texel bytes.
 extern int g_nLightTests;                 // common_draw global at 0x100529fc.
 extern void r_RenderWorldBlocks(TagDrawContext *pContext); // verified target at 0x10040860.
-// d3d_SetSoftSky, declared by r_slots.h, is the existing empty D3D callback at +1d170.
-struct TagDLink;
-struct LTObject;
-extern void r_CollectVisibleObjects(TagDLink *, LTObject ***, uint32 *); // target 0x100407e0.
-static int d3d_LightmapPortalVisible(void *) { return 1; } // OURS: the target uses the unconditional-true callback.
 
 RenderContext *g_pPageInRenderContext; // target callback context at 0x10054ef4.
-TagDrawContext *g_pPageInDrawContext; // target stack-context pointer at 0x10054ef0.
+LightmapPageInState *g_pPageInDrawContext; // target stack-state pointer at 0x10054ef0.
 static const uint32 g_LightmapBucketSizes[4] = {2, 4, 8, 16}; // values compared at 0x1004ea90; local view only.
 
 typedef char LightmapPageSizeCheck[sizeof(LightmapPage) == 0x1c ? 1 : -1];
@@ -366,7 +387,7 @@ static void d3d_SetPolyLightmapCoordinates(WorldPoly *pPoly, uint32 x, uint32 y)
 // Applies the lightmap page to one world polygon. The source stream starts with byte width/height,
 // followed by width*height 16-bit texels; the assigned rectangle and page pointer are written last.
 // The middle parameter is passed by every caller (the page-in draw context) but not read (native 0x37069 overwrites edx).
-int d3d_AssignWorldPolyLightmap(RenderContext *pContext, TagDrawContext *pDraw, WorldPoly *pPoly)
+int d3d_AssignWorldPolyLightmap(RenderContext *pContext, LightmapPageInState *pDraw, WorldPoly *pPoly)
 {
     (void)pDraw;
     Surface *pSurface = pPoly->m_pSurface;
@@ -459,14 +480,6 @@ struct PageInMainWorldView
     LightmapWorldModelLink m_WorldModels;
 };
 
-static void d3d_ClearWorldLightmapPointers(PageInMainWorldView *pWorld)
-{
-    d3d_ClearBspLightmapPointers(pWorld->m_pWorldBsp);
-    LightmapWorldModelLink *pSentinel = &pWorld->m_WorldModels;
-    for (LightmapWorldModelLink *pLink = pSentinel->m_pNext; pLink != pSentinel; pLink = pLink->m_pNext)
-        d3d_ClearBspLightmapPointers(pLink->m_pData->m_pOriginalBsp);
-}
-
 static void d3d_FreeLightmapPageObjects(RenderContext *pContext)
 {
     d3d_ForgetPageOccupancy(pContext->m_pLightmapPages);
@@ -512,51 +525,60 @@ void d3d_AssignLeafLightmaps(Leaf *pLeaf, uint32 unused)
 // leaf lists exist, then directly processes each world-model BSP's polygon array.
 int d3d_PageInLightmaps(RenderContext *pContext)
 {
-    TagDrawContext draw;
-    PageInMainWorldView *pWorld = (PageInMainWorldView *)pContext->m_pMainWorld;
-    WorldBsp *pBsp = pWorld->m_pWorldBsp;
+    LightmapPageInState state;
+    WorldBsp *pBsp;
     uint32 startTime;
 
+    state.m_Unknown00 = 0;
+    pBsp = ((PageInMainWorldView *)pContext->m_pMainWorld)->m_pWorldBsp;
     g_LightmapMetric0 = 0;
     g_LightmapPageCounter = 0;
     g_LightmapMetric1 = 0;
     startTime = timeGetTime();
 
     d3d_ClearBspPagingTags(pBsp);
-    g_pPageInRenderContext = pContext;
 
-    if (pBsp->m_nLeafLists)
+    if (pBsp->m_nLeafLists > 0)
     {
         for (uint32 i = 0; i < pBsp->m_nLeafs; ++i)
         {
             Leaf *pLeaf = (Leaf *)((uint8 *)pBsp->m_pLeafs + i * 0x30);
-            draw.m_pStartLeaf = pLeaf;
-            draw.m_pWorldBsp = pBsp;
-            draw.m_pCallbacks[0] = (void *)d3d_SetSoftSky;
-            draw.m_pCallbacks[1] = (void *)d3d_AssignLeafLightmaps;
-            draw.m_pCallbacks[2] = (void *)r_CollectVisibleObjects;
-            draw.m_pCallbacks[3] = (void *)d3d_LightmapPortalVisible;
-            draw.m_Unknown18 = 0;
-            g_pPageInDrawContext = &draw;
-            r_RenderWorldBlocks(&draw);
+            // OURS form: the context is filled through a pointer (with direct member stores ICL 3.0 frames the
+            // per-leaf context below the page-in state; native has it above, 0x36dd5) -- a layout-driven guess.
+            TagDrawContext draw, *pDraw = &draw;
+            pDraw->m_pStartLeaf = pLeaf;
+            g_pPageInRenderContext = pContext;
+            pDraw->m_pWorldBsp = pBsp;
+            g_pPageInDrawContext = &state;
+            pDraw->m_pCallbacks[2] = (void *)r_CollectVisibleObjects;
+            pDraw->m_pCallbacks[1] = (void *)d3d_AssignLeafLightmaps;
+            r_RenderWorldBlocks(pDraw);
         }
     }
     else
     {
         for (uint32 i = 0; i < pBsp->m_nPolies; ++i)
-            if (!d3d_AssignWorldPolyLightmap(pContext, &draw, pBsp->m_ppPolies[i]))
-                goto failed;
+        {
+            if (!d3d_AssignWorldPolyLightmap(pContext, &state, pBsp->m_ppPolies[i]))
+            {
+                d3d_FreeLightmapPages(pContext);
+                return 0;
+            }
+        }
     }
 
+    LightmapWorldModelLink *pSentinel = &((PageInMainWorldView *)pContext->m_pMainWorld)->m_WorldModels;
+    for (LightmapWorldModelLink *pLink = pSentinel->m_pNext; pLink != pSentinel; pLink = pLink->m_pNext)
     {
-        LightmapWorldModelLink *pSentinel = &pWorld->m_WorldModels;
-        for (LightmapWorldModelLink *pLink = pSentinel->m_pNext; pLink != pSentinel; pLink = pLink->m_pNext)
+        LightmapWorldModel *pModel = pLink->m_pData;
+        d3d_ClearBspPagingTags(pModel->m_pOriginalBsp);
+        for (uint32 i = 0; i < pModel->m_pOriginalBsp->m_nPolies; ++i)
         {
-            WorldBsp *pModelBsp = pLink->m_pData->m_pOriginalBsp;
-            d3d_ClearBspPagingTags(pModelBsp);
-            for (uint32 i = 0; i < pModelBsp->m_nPolies; ++i)
-                if (!d3d_AssignWorldPolyLightmap(pContext, &draw, pModelBsp->m_ppPolies[i]))
-                    goto failed;
+            if (!d3d_AssignWorldPolyLightmap(pContext, &state, pModel->m_pOriginalBsp->m_ppPolies[i]))
+            {
+                d3d_FreeLightmapPages(pContext);
+                return 0;
+            }
         }
     }
 
@@ -566,11 +588,6 @@ int d3d_PageInLightmaps(RenderContext *pContext)
         AddDebugMessage(0, "Lightmaps paged in %.1f seconds.", elapsed);
     }
     return 1;
-
-failed:
-    d3d_FreeLightmapPageObjects(pContext);
-    d3d_ClearWorldLightmapPointers(pWorld);
-    return 0;
 }
 
 // d3d_BuildWorldLightmapVertex (0x37760) and d3d_UpdateWorldLightmapUVs (0x37830) are static helpers of the
