@@ -2,7 +2,7 @@
 Full successful builds regenerate recon/strict_ledger.json; analysis details remain generated.
 Use --root for private source trees, --module to select an image, --tu for partial builds.
 """
-import argparse, collections, glob, json, os, shutil, struct, subprocess, sys
+import argparse, collections, glob, json, os, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build import toolchain_env, tool
@@ -110,41 +110,11 @@ def expectations(mod, done):
     return expected, absent, missing
 
 
-def qualified_copy(obj, tag):
-    """A copy of OBJ whose data-section symbols (.data1, .data, .bss, .rdata: the section-definition symbols that
-    Intel C/C++ relocations use for its per-object FP constant pool '.data1' and file-local data) carry a name
-    unique to this object ('.<tag>' + section initial). These symbols are file-local (storage class 3) like the
-    statics engverify qualifies with the object name; engverify leaves '.'-names unqualified (VC5 objects never
-    reference such a section from two objects), so without this the one name '.data1' of several Intel objects
-    would have to bind to several image addresses. Each object's section still has to bind to exactly one image
-    address (bijection unchanged); code sections and every other symbol are untouched."""
-    data = bytearray(open(obj, 'rb').read())
-    _, nsec, _, symptr, nsym, opt, _ = struct.unpack_from('<HHIIIHH', data, 0)
-    secnames = []
-    for i in range(nsec):
-        secnames.append(bytes(data[20 + opt + i * 40:28 + opt + i * 40]).rstrip(b'\0'))
-    i = 0
-    while i < nsym:
-        o = symptr + i * 18
-        name = bytes(data[o:o + 8])
-        secnum, cls, naux = struct.unpack_from('<h', data, o + 12)[0], data[o + 16], data[o + 17]
-        nm = name.rstrip(b'\0')
-        if cls == 3 and secnum > 0 and nm in (b'.data1', b'.data', b'.bss', b'.rdata') and \
-                secnames[secnum - 1] == nm:
-            new = ('.%s%s' % (tag, nm[1:2].decode())).encode()[:8]
-            data[o:o + 8] = new.ljust(8, b'\0')
-        i += 1 + naux
-    out = os.path.join(os.path.dirname(obj), 'verify')
-    os.makedirs(out, exist_ok=True)
-    path = os.path.join(out, os.path.basename(obj))
-    open(path, 'wb').write(bytes(data))
-    return path
-
-
 def verify(mod, cfg, done):
     expected, absent, missing = expectations(mod, done)
     image = suites.input_path(cfg['image'])
-    objs = [qualified_copy(o, '%03d' % k) for k, (_, o) in enumerate(done)]
+    # file-local section symbols ('.data1' FP constant pools etc.) are object-qualified by engverify itself
+    objs = [o for _, o in done]
     res, binds, conf = engverify.verify(image, mod, objs, expected, absent)
     return res, binds, conf, expected, missing
 

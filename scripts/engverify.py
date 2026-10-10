@@ -26,6 +26,21 @@ For each function (COMDAT) in the objects:
      instruction tail jump; absence cannot be confirmed by pattern search).
 Bindings of reconstructed symbols to image addresses are reported (they name image functions and
 globals -- the *names* keep the provenance of the reconstruction that introduced them).
+
+Symbol identity (the name a relocation binds under):
+  external symbols                     -> the name (one definition after linking)
+  file-local named symbols (statics)   -> 'object!name'
+  file-local section symbols ('.data1', '.bss', ...: the section-definition symbols Intel C/C++ uses for its
+                                          per-object FP constant pool and file-local data) -> 'object!name' when
+                                          the bare name is defined by more than one verified object, otherwise
+                                          the bare name (an unambiguous name keeps its identity)
+Duplicate COMDAT copies: when copies of one external function emitted by several objects are located at the
+same image address and at least one copy references symbols local to its own object, only one of them can be
+the copy the linker kept, and the others' local references are no evidence. The copy the manifest declares at
+that address (expected RVA for that object) is the linked copy; every other copy is reported
+CONTENT_EQUIVALENT_AMBIGUOUS and none of its references are bound. Without exactly one declared copy all of
+them are rejected that way (never guessed). Copies whose references are all external are interchangeable and
+are verified individually, as before.
 """
 import argparse, collections, json, os, struct, sys
 
@@ -86,15 +101,23 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
     results, bindings = [], collections.defaultdict(set)
     pending = []
     lib_mismatch = []           # (pending index, check index, symbol, target) of 'library mismatch' checks
-    for objpath in objs:
-        o = coff.CoffObj(open(objpath, 'rb').read())
+    loaded = [(objpath, coff.CoffObj(open(objpath, 'rb').read())) for objpath in objs]
+    # file-local section symbols: how many verified objects define each bare name (more than one: ambiguous)
+    section_names = collections.Counter()
+    for _, o in loaded:
+        section_names.update({s['name'] for s in o.symbols
+                              if s['class'] == 3 and s['section'] > 0 and s['name'].startswith('.')})
+    for objpath, o in loaded:
         sym_by_index = {s['index']: s for s in o.symbols}
         ob = os.path.basename(objpath)
         # file-local symbols (static functions/data, compiler-generated $E initializers) are only
         # unique within their object: qualify them for expected-RVA lookup and bindings
         statics = {s['name'] for s in o.symbols if s['class'] == 3 and s['section'] > 0
                    and not s['name'].startswith('.') and not s['name'].startswith('$SG')}
-        qual = lambda n: '%s!%s' % (ob, n) if n in statics else n
+        # this object's section symbols whose bare name another verified object also defines
+        local_sections = {s['name'] for s in o.symbols if s['class'] == 3 and s['section'] > 0
+                          and s['name'].startswith('.') and section_names[s['name']] > 1}
+        qual = lambda n: '%s!%s' % (ob, n) if n in statics or n in local_sections else n
         for i, sname, funcs, data, mask in patterns(o):
             fname = funcs[0][0] if funcs else '%s#%d' % (sname, i + 1)
             hits = find_all(text, data, mask, limit=16)
@@ -134,9 +157,12 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
                 continue
             raw_equal = all(text[where - trva + k] == data[k] for k in range(len(data)) if mask[k])
             checks = []
+            local_refs = set()          # references to symbols local to this object (literals excluded)
             for va, symidx, typ in o.relocs(i):
                 sym = sym_by_index.get(symidx, {'name': '?', 'section': 0, 'value': 0})
                 name = qual(sym['name']) if not sym['name'].startswith('??_C@') else sym['name']
+                if sym.get('class') == 3 and sym['section'] > 0 and not sym['name'].startswith('$SG'):
+                    local_refs.add(name)
                 if typ == 0x06:        # DIR32
                     inplace = struct.unpack_from('<I', data, va)[0]
                     val = struct.unpack_from('<I', img(where + va, 4) or b'\0\0\0\0')[0]
@@ -181,18 +207,48 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
                         # evidence about this object's symbols and do not enter the bijection
                         checks.append((name, tgt, 'ignored copy: not bound'))
                     else:
-                        bindings[name].add(tgt)
                         checks.append((name, tgt, 'bind'))
             pending.append({'obj': os.path.basename(objpath), 'func': fname, 'qfunc': qual(fname), 'size': len(data),
                             'rva': hex(where), 'raw_equal': raw_equal, 'checks': checks,
-                            'unique_hit': len(hit_rvas) == 1})
+                            'unique_hit': len(hit_rvas) == 1, 'local_refs': local_refs,
+                            'declared': expected.get((ob, fname)) == where,
+                            'ignored': (ob, fname) in ignore or fname in ignore})
+    # Duplicate COMDAT copies (module docstring): copies of one external function from several objects located
+    # at one address, at least one of them referencing symbols local to its object. Only the copy declared at
+    # that address can be the linked one; the others (all of them when not exactly one is declared) are
+    # rejected as ambiguous and bind nothing.
+    groups = collections.defaultdict(list)
+    for k, p in enumerate(pending):
+        if p['qfunc'] == p['func'] and not p['ignored']:
+            groups[(p['func'], p['rva'])].append(k)
+    rejected = {}
+    for (fn, rva), ks in groups.items():
+        if len({pending[k]['obj'] for k in ks}) < 2 or not any(pending[k]['local_refs'] for k in ks):
+            continue
+        declared = [k for k in ks if pending[k]['declared']]
+        linked = declared[0] if len(declared) == 1 else None
+        for k in ks:
+            if k == linked:
+                continue
+            others = sorted(pending[j]['obj'] for j in ks if j != k)
+            rejected[k] = ('duplicate COMDAT copy at %s, also emitted by %s; %s' % (
+                rva, ', '.join(others),
+                'the declared linked copy is %s' % pending[linked]['obj'] if linked is not None else
+                'no single copy is declared at this address, so the linked copy is ambiguous'))
+            pending[k]['checks'] = [(n, t, 'ambiguous copy: not bound' if w == 'bind' or w.startswith('library')
+                                     else w) for n, t, w in pending[k]['checks']]
+    for k, p in enumerate(pending):
+        if k not in rejected:
+            for name, tgt, what in p['checks']:
+                if what == 'bind':
+                    bindings[name].add(tgt)
     # Identical-COMDAT folding (link /OPT:ICF): several reconstructed functions may legitimately resolve
     # to one image function (e.g. empty functions). Accepted only when every symbol bound to the address
     # is a function of the verified objects that is itself located there with raw-equal bytes; the
     # binding is then reported as folded (identity of the shared body, not of one name).
     located = collections.defaultdict(set)
-    for p in pending:
-        if p['raw_equal']:
+    for k, p in enumerate(pending):
+        if p['raw_equal'] and k not in rejected:
             located[int(p['rva'], 16)].add(p['qfunc'])
     # A reference whose target the atlas labels as library code, while the referenced symbol is a function
     # of the verified objects located at that very address (raw-equal at its expected/unique location):
@@ -200,7 +256,7 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
     # labelled _strftime). The reference then enters the bijection like any other binding; the label is
     # reported, never silently accepted.
     for pi, ci, name, tgt in lib_mismatch:
-        if name in located[tgt]:
+        if pi not in rejected and name in located[tgt]:
             n, t, what = pending[pi]['checks'][ci]
             pending[pi]['checks'][ci] = (n, t, 'bind')
             pending[pi].setdefault('atlas_label_overridden', []).append(
@@ -224,7 +280,15 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
             if body[:1] == b'\xc3' or (body[:1] == b'\xc2' and len(body) == 3):
                 folded[a] = sorted(syms)
                 folded_empty[a] = sorted(syms - located[a])
-    for p in pending:
+    for k, p in enumerate(pending):
+        for key in ('local_refs', 'declared', 'ignored'):
+            del p[key]
+        if k in rejected:
+            p['status'] = 'CONTENT_EQUIVALENT_AMBIGUOUS'
+            p['problems'] = [rejected[k]]
+            p['checks'] = [(n, hex(t) if t is not None else None, w) for n, t, w in p['checks']]
+            results.append(p)
+            continue
         bad = []
         notes = []
         for name, tgt, what in p['checks']:
