@@ -1,6 +1,7 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original file: renderer world/BSP drawing unit; original filename unknown.
-// Seed: none. This source is binary-guided reconstruction, with no copied source text.
+// Algorithm seed: none. Traversal and visibility bodies are binary-guided own reconstruction.
+// The queue Insert specialization adapts released StdLith source; ancestry is recorded at its definition.
 // Names: r_TagVisibleLeaves is supported by the Shogo GLX symbol/call graph; r_VLTagPolies is
 // supported by GLX r_TagVisibleLeaves -> r_VLTagPolies(int). Other type, member, global and private callback/root names below
 // are OURS provisional labels unless a line cites an existing verified declaration; offsets/layout evidence does not authenticate names.
@@ -10,7 +11,7 @@
 // Callback labels and the output-bound representation remain OURS; software leaf collector is unproven.
 #include "r_common.h"
 #define ASSERT(exp) // Original release assertions are absent.
-#include "dynarray.h" // Released CMoArray: measured queue layout +0/+4/+8/+10.
+#include "../../libs/misc/renderer/Dynarray.h" // Renderer CMoArray: measured queue layout +0/+4/+8/+10.
 
 struct WorldBsp;
 struct WorldPoly;
@@ -116,8 +117,8 @@ static void r_ProcessObjectAttachments(LTObject *pObject, uint32 callbackData); 
 static void r_TagLeafObjects(Leaf *pLeaf, uint32 callbackData); // OURS: callback target 0x3f490.
 extern void r_CollectLeafObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint32 *pCount); // OURS: callback target 0x3f3f0.
 extern int r_IsPortalVisible(void *pPortal); // 0x13310; manifest-bound common_draw function.
-static void r_DrawBspPrepass(Node *pRoot); // OURS: target 0x3f824.
-static void r_DrawWorldRoot(Node *pRoot); // OURS: alternate target 0x3fdd4.
+void r_DrawBspPrepass(Node *pRoot); // OURS: target 0x3f824.
+void r_DrawWorldRoot(Node *pRoot); // OURS: alternate target 0x3fdd4.
 extern void r_DrawSky(); // target 0x2e280; name mapping provisional.
 
 struct Surface;
@@ -161,6 +162,58 @@ extern PolyFn g_FlatFn;
 extern PolyFn g_GouraudFn;
 extern PolyFn g_LightmapFn;
 extern PolyFn g_PanningSkyFn;
+
+// OURS: TU-local specialization records the binary-observed renderer Insert revision.
+// Ancestry: released StdLith CMoArray. The oracle omits the index early-out and
+// stores the inserted element in a shared tail after increasing the count.
+// This leaves the shared header's other instantiations and layout intact.
+template <>
+inline BOOL CMoArray<WorldPoly *, DefaultCache>::Insert(DWORD index, WorldPoly *const &toInsert)
+{
+    WorldPoly **pNewArray;
+    DWORD   newSize, i;
+
+    ASSERT( index <= m_nElements );
+
+    // Create a new array (possibly).
+    newSize = m_nElements + 1;
+
+    //if( newSize >= (m_nElements+m_CacheSize) || m_nElements == 0 )
+    if( m_Cache.GetCacheSize() == 0 )
+    {
+        pNewArray = _AllocateTArray( newSize + m_Cache.GetWantedCache() );
+        if( !pNewArray )
+            return FALSE;
+
+        // Copy the old array into the new one, start inserting at index.
+        for( i=0; i < index; i++ )
+            pNewArray[i] = m_pArray[i];
+
+        for( i=index; i < m_nElements; i++ )
+            pNewArray[i+1] = m_pArray[i];
+
+
+        // Free the old array and set our pointer to the new one
+        if( m_pArray )
+            _DeleteAndDestroyArray();
+
+        m_Cache.SetCacheSize(m_Cache.GetWantedCache());
+        m_pArray = pNewArray;
+    }
+    else
+    {
+        for( i=m_nElements; i > index; i-- )
+            m_pArray[i] = m_pArray[i-1];
+
+        m_Cache.SetCacheSize(m_Cache.GetCacheSize() - 1);
+
+    }
+
+    ++m_nElements;
+    m_pArray[index] = toInsert;
+
+    return TRUE;
+}
 
 static void r_VLTagPolies(int drawWorld)
 {
@@ -342,7 +395,8 @@ void r_CollectVisibleObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint3
 // D3D 2.1: attachments 0x3f370..0x3f3ef; leaf tag 0x3f490..0x3f813;
 // BSP prepass 0x3f820..0x3fdcf; ordered draw 0x3fdd0..0x40333.
 // Layouts agree with engine de_world_lt1.h; copied field names are not original symbols.
-// These are complete D3D algorithm candidates, written but UNPROVEN until the ordinary gate.
+// OURS: prepass and ordered traversal are EXACT_MATCH on retail and SDK D3D after the all-eight gate.
+// Leaf tagging and the remaining visibility driver/fast walker are still UNPROVEN.
 // Software siblings compile for peer protection; no unlocated software algorithm is claimed.
 struct Node
 {
@@ -388,12 +442,14 @@ static void r_ProcessObjectAttachments(LTObject *pObject, uint32 callbackData)
 // A separate world-space plane array is used here; g_SkyClipPlanes belongs to a different view.
 static int r_WorldSphereClip(DVector *pCenter, float radius, uint32 *pMask)
 {
-    for (int i = 0; i < 6; ++i)
+    float *pPlane = g_WorldClipPlanes[0];
+    *pMask = 0x3f;
+    for (int i = 0; i < 6; pPlane += 4, ++i)
     {
-        float distance = g_WorldClipPlanes[i][0] * pCenter->x;
-        distance += g_WorldClipPlanes[i][1] * pCenter->y;
-        distance += g_WorldClipPlanes[i][2] * pCenter->z;
-        distance -= g_WorldClipPlanes[i][3];
+        float distance = pPlane[0] * pCenter->x;
+        distance += pPlane[1] * pCenter->y;
+        distance += pPlane[2] * pCenter->z;
+        distance -= pPlane[3];
         if (distance < 0.0f - radius)
             return 0;
         if (distance > radius)
@@ -474,83 +530,170 @@ static int r_WorldViewIntersectsSide(Plane *pPlane, int side)
     return 0;
 }
 
-static void r_DrawBspPrepass(Node *pNode)
+// OURS: these iteration values persist across recursive calls (D3D 0x54fc0..0x54fcc).
+static TagDLink *s_pPrepassHead, *s_pPrepassLink;
+static LTObject *s_pPrepassObject;
+static WorldPoly *s_pPrepassPoly;
+
+void r_DrawBspPrepass(Node *pNode)
 {
-    TagDLink *pHead = pNode->m_pFastObjects;
-    if (pHead)
+    if (pNode->m_pFastObjects)
     {
-        for (TagDLink *pLink = pHead->m_pPrev; pLink != pHead; pLink = pLink->m_pPrev)
+        s_pPrepassHead = pNode->m_pFastObjects;
+        for (s_pPrepassLink = s_pPrepassHead->m_pPrev;
+             s_pPrepassLink != s_pPrepassHead;
+             s_pPrepassLink = s_pPrepassLink->m_pPrev)
         {
-            LTObject *pObject = (LTObject *)pLink->m_pData;
-            if (pObject->m_ObjectListStop)
+            s_pPrepassObject = (LTObject *)s_pPrepassLink->m_pData;
+            if (s_pPrepassObject->m_ObjectListStop)
                 break;
-            if ((pObject->m_Flags & 1) && pObject->m_FrameCode != g_TagObjectFrameCode &&
+            LTObject *pObject = s_pPrepassObject;
+            if ((pObject->m_Flags & 1) &&
+                pObject->m_FrameCode != g_TagObjectFrameCode &&
                 g_ObjectHandlers[pObject->m_Type].m_ProcessObjectFn &&
                 pObject->m_Type != 7 && !(pObject->m_Flags & 0x1000))
             {
                 pObject->m_FrameCode = g_TagObjectFrameCode;
-                r_ProcessObjectAttachments(pObject, g_TagObjectFrameCode);
+                g_ObjectHandlers[pObject->m_Type].m_ProcessObjectFn(pObject);
+                for (TagAttachment *pAttachment = (TagAttachment *)pObject->m_pAttachments;
+                     pAttachment; pAttachment = pAttachment->m_pNext)
+                {
+                    LTObject *pAttached = (LTObject *)g_pStruct->GetAttachmentObject(pObject, pAttachment);
+                    if (pAttached && (pAttached->m_Flags & 1) && pAttached->m_FrameCode != g_TagObjectFrameCode)
+                    {
+                        g_ObjectHandlers[pAttached->m_Type].m_ProcessObjectFn(pAttached);
+                        pAttached->m_FrameCode = g_TagObjectFrameCode;
+                    }
+                }
             }
         }
     }
-    if ((pNode->m_Sides[0]->m_Flags & 8) && r_WorldViewIntersectsSide(pNode->m_pPlane, 0))
-        r_DrawBspPrepass(pNode->m_Sides[0]);
-
-    DVector viewOrigin;
-    viewOrigin.x = g_ViewOriginX;
-    viewOrigin.y = g_ViewOriginY;
-    viewOrigin.z = g_ViewOriginZ;
-    WorldPoly *pPoly = pNode->m_pPoly;
-    if (r_WorldPlaneDistance(pNode->m_pPlane, &viewOrigin) > 0.001f && pPoly)
     {
-        pPoly->m_SkyClipMask = 0x3f;
-        if (r_WorldSphereClip(&pPoly->m_Center, pPoly->m_Radius, &pPoly->m_SkyClipMask))
+        Node *pSide = pNode->m_Sides[0];
+        if (pSide->m_Flags & 8)
         {
-            pPoly->m_FrameCode = g_CurFrameCode;
-            r_QueueWorldPoly(pPoly);
+            Plane *pPlane = pNode->m_pPlane;
+            if (g_WorldViewPoints[0].x * pPlane->m_Normal.x + g_WorldViewPoints[0].y * pPlane->m_Normal.y + g_WorldViewPoints[0].z * pPlane->m_Normal.z - pPlane->m_Distance <= 0.0f) goto drawSide0;
+            if (g_WorldViewPoints[1].x * pPlane->m_Normal.x + g_WorldViewPoints[1].y * pPlane->m_Normal.y + g_WorldViewPoints[1].z * pPlane->m_Normal.z - pPlane->m_Distance <= 0.0f) goto drawSide0;
+            if (g_WorldViewPoints[2].x * pPlane->m_Normal.x + g_WorldViewPoints[2].y * pPlane->m_Normal.y + g_WorldViewPoints[2].z * pPlane->m_Normal.z - pPlane->m_Distance <= 0.0f) goto drawSide0;
+            if (g_WorldViewPoints[3].x * pPlane->m_Normal.x + g_WorldViewPoints[3].y * pPlane->m_Normal.y + g_WorldViewPoints[3].z * pPlane->m_Normal.z - pPlane->m_Distance <= 0.0f) goto drawSide0;
+            if (g_WorldViewPoints[4].x * pPlane->m_Normal.x + g_WorldViewPoints[4].y * pPlane->m_Normal.y + g_WorldViewPoints[4].z * pPlane->m_Normal.z - pPlane->m_Distance > 0.0f) goto skipSide0;
+        drawSide0:
+            r_DrawBspPrepass(pSide);
+        skipSide0:;
         }
     }
-    if ((pNode->m_Sides[1]->m_Flags & 8) && r_WorldViewIntersectsSide(pNode->m_pPlane, 1))
-        r_DrawBspPrepass(pNode->m_Sides[1]);
+    if ((g_ViewOriginX * pNode->m_pPlane->m_Normal.x + g_ViewOriginY * pNode->m_pPlane->m_Normal.y + g_ViewOriginZ * pNode->m_pPlane->m_Normal.z - pNode->m_pPlane->m_Distance) > 0.001f && pNode->m_pPoly)
+    {
+        s_pPrepassPoly = pNode->m_pPoly;
+        if (r_WorldSphereClip(&s_pPrepassPoly->m_Center, s_pPrepassPoly->m_Radius, &s_pPrepassPoly->m_SkyClipMask))
+        {
+            s_pPrepassPoly->m_FrameCode = g_CurFrameCode;
+            if ((s_pPrepassPoly->m_pSurface->m_Flags & 0x10) && !g_CV_DrawFlat)
+                r_AddSkyPoly(s_pPrepassPoly);
+            else
+            {
+                if (g_nSkyClipperPolies >= g_QueuedWorldPolies.GetSize())
+                    g_QueuedWorldPolies.Append(s_pPrepassPoly);
+                else
+                    g_QueuedWorldPolies[g_nSkyClipperPolies] = s_pPrepassPoly;
+                ++g_nSkyClipperPolies;
+            }
+        }
+    }
+    {
+        Node *pSide = pNode->m_Sides[1];
+        if (pSide->m_Flags & 8)
+        {
+            Plane *pPlane = pNode->m_pPlane;
+            if (g_WorldViewPoints[0].x * pPlane->m_Normal.x + g_WorldViewPoints[0].y * pPlane->m_Normal.y + g_WorldViewPoints[0].z * pPlane->m_Normal.z - pPlane->m_Distance >= 0.0f) goto drawSide1;
+            if (g_WorldViewPoints[1].x * pPlane->m_Normal.x + g_WorldViewPoints[1].y * pPlane->m_Normal.y + g_WorldViewPoints[1].z * pPlane->m_Normal.z - pPlane->m_Distance >= 0.0f) goto drawSide1;
+            if (g_WorldViewPoints[2].x * pPlane->m_Normal.x + g_WorldViewPoints[2].y * pPlane->m_Normal.y + g_WorldViewPoints[2].z * pPlane->m_Normal.z - pPlane->m_Distance >= 0.0f) goto drawSide1;
+            if (g_WorldViewPoints[3].x * pPlane->m_Normal.x + g_WorldViewPoints[3].y * pPlane->m_Normal.y + g_WorldViewPoints[3].z * pPlane->m_Normal.z - pPlane->m_Distance >= 0.0f) goto drawSide1;
+            if (g_WorldViewPoints[4].x * pPlane->m_Normal.x + g_WorldViewPoints[4].y * pPlane->m_Normal.y + g_WorldViewPoints[4].z * pPlane->m_Normal.z - pPlane->m_Distance < 0.0f) goto skipSide1;
+        drawSide1:
+            r_DrawBspPrepass(pSide);
+        skipSide1:;
+        }
+    }
 }
 
-static void r_DrawWorldRoot(Node *pNode)
+// OURS: ordered world traversal follows the same independent early side branches.
+void r_DrawWorldRoot(Node *pNode)
 {
     if (pNode->m_Flags & 3)
         return;
-    DVector viewOrigin;
-    viewOrigin.x = g_ViewOriginX;
-    viewOrigin.y = g_ViewOriginY;
-    viewOrigin.z = g_ViewOriginZ;
-    float distance = r_WorldPlaneDistance(pNode->m_pPlane, &viewOrigin);
-    if (distance <= 0.001f)
+    Plane *pPlane = pNode->m_pPlane;
+    float distance = g_ViewOriginX * pPlane->m_Normal.x + g_ViewOriginY * pPlane->m_Normal.y + g_ViewOriginZ * pPlane->m_Normal.z - pPlane->m_Distance;
+    if (distance > 0.001f)
     {
-        if (r_WorldViewIntersectsSide(pNode->m_pPlane, 0))
-            r_DrawWorldRoot(pNode->m_Sides[0]);
-        if (r_WorldViewIntersectsSide(pNode->m_pPlane, 1))
-            r_DrawWorldRoot(pNode->m_Sides[1]);
-        return;
-    }
-    if (r_WorldViewIntersectsSide(pNode->m_pPlane, 1))
-        r_DrawWorldRoot(pNode->m_Sides[1]);
-    WorldPoly *pPoly = pNode->m_pPoly;
-    if (pPoly && pPoly->m_FrameCode == g_CurFrameCode && !(pPoly->m_pSurface->m_Flags & 0x14))
-    {
-        if (!pPoly->m_pSurface->m_pTexture)
         {
-            if (g_pBoundTextures[g_NormalTextureStage])
-            {
-                g_pD3DDevice->SetTexture(g_NormalTextureStage, 0);
-                g_pBoundTextures[g_NormalTextureStage] = 0;
-            }
-            r_ReallyDrawFlatPoly(pPoly);
+            Plane *pSidePlane = pNode->m_pPlane;
+            if (g_WorldViewPoints[0].x * pSidePlane->m_Normal.x + g_WorldViewPoints[0].y * pSidePlane->m_Normal.y + g_WorldViewPoints[0].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawPositiveRight;
+            if (g_WorldViewPoints[1].x * pSidePlane->m_Normal.x + g_WorldViewPoints[1].y * pSidePlane->m_Normal.y + g_WorldViewPoints[1].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawPositiveRight;
+            if (g_WorldViewPoints[2].x * pSidePlane->m_Normal.x + g_WorldViewPoints[2].y * pSidePlane->m_Normal.y + g_WorldViewPoints[2].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawPositiveRight;
+            if (g_WorldViewPoints[3].x * pSidePlane->m_Normal.x + g_WorldViewPoints[3].y * pSidePlane->m_Normal.y + g_WorldViewPoints[3].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawPositiveRight;
+            if (g_WorldViewPoints[4].x * pSidePlane->m_Normal.x + g_WorldViewPoints[4].y * pSidePlane->m_Normal.y + g_WorldViewPoints[4].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance < 0.0f) goto skipPositiveRight;
+        drawPositiveRight:
+            r_DrawWorldRoot(pNode->m_Sides[1]);
+        skipPositiveRight:;
         }
-        else
-            r_DrawTexturedWorldPoly(pPoly);
+        WorldPoly *pPoly = pNode->m_pPoly;
+        if (pPoly && pPoly->m_FrameCode == g_CurFrameCode && !(pPoly->m_pSurface->m_Flags & 0x14))
+        {
+            if (pPoly->m_pSurface->m_pTexture)
+                r_DrawTexturedWorldPoly(pPoly);
+            else
+            {
+                if (g_pBoundTextures[g_NormalTextureStage])
+                {
+                    // Binary-observed: test selected stage, but clear device stage 0.
+                    g_pD3DDevice->SetTexture(0, 0);
+                    g_pBoundTextures[g_NormalTextureStage] = 0;
+                }
+                r_ReallyDrawFlatPoly(pPoly);
+            }
+        }
+        {
+            Plane *pSidePlane = pNode->m_pPlane;
+            if (g_WorldViewPoints[0].x * pSidePlane->m_Normal.x + g_WorldViewPoints[0].y * pSidePlane->m_Normal.y + g_WorldViewPoints[0].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawPositiveLeft;
+            if (g_WorldViewPoints[1].x * pSidePlane->m_Normal.x + g_WorldViewPoints[1].y * pSidePlane->m_Normal.y + g_WorldViewPoints[1].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawPositiveLeft;
+            if (g_WorldViewPoints[2].x * pSidePlane->m_Normal.x + g_WorldViewPoints[2].y * pSidePlane->m_Normal.y + g_WorldViewPoints[2].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawPositiveLeft;
+            if (g_WorldViewPoints[3].x * pSidePlane->m_Normal.x + g_WorldViewPoints[3].y * pSidePlane->m_Normal.y + g_WorldViewPoints[3].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawPositiveLeft;
+            if (g_WorldViewPoints[4].x * pSidePlane->m_Normal.x + g_WorldViewPoints[4].y * pSidePlane->m_Normal.y + g_WorldViewPoints[4].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance > 0.0f) goto skipPositiveLeft;
+        drawPositiveLeft:
+            r_DrawWorldRoot(pNode->m_Sides[0]);
+        skipPositiveLeft:;
+        }
     }
-    if (r_WorldViewIntersectsSide(pNode->m_pPlane, 0))
-        r_DrawWorldRoot(pNode->m_Sides[0]);
+    else
+    {
+        {
+            Plane *pSidePlane = pNode->m_pPlane;
+            if (g_WorldViewPoints[0].x * pSidePlane->m_Normal.x + g_WorldViewPoints[0].y * pSidePlane->m_Normal.y + g_WorldViewPoints[0].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawNegativeLeft;
+            if (g_WorldViewPoints[1].x * pSidePlane->m_Normal.x + g_WorldViewPoints[1].y * pSidePlane->m_Normal.y + g_WorldViewPoints[1].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawNegativeLeft;
+            if (g_WorldViewPoints[2].x * pSidePlane->m_Normal.x + g_WorldViewPoints[2].y * pSidePlane->m_Normal.y + g_WorldViewPoints[2].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawNegativeLeft;
+            if (g_WorldViewPoints[3].x * pSidePlane->m_Normal.x + g_WorldViewPoints[3].y * pSidePlane->m_Normal.y + g_WorldViewPoints[3].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawNegativeLeft;
+            if (g_WorldViewPoints[4].x * pSidePlane->m_Normal.x + g_WorldViewPoints[4].y * pSidePlane->m_Normal.y + g_WorldViewPoints[4].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance > 0.0f) goto skipNegativeLeft;
+        drawNegativeLeft:
+            r_DrawWorldRoot(pNode->m_Sides[0]);
+        skipNegativeLeft:;
+        }
+        {
+            Plane *pSidePlane = pNode->m_pPlane;
+            if (g_WorldViewPoints[0].x * pSidePlane->m_Normal.x + g_WorldViewPoints[0].y * pSidePlane->m_Normal.y + g_WorldViewPoints[0].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawNegativeRight;
+            if (g_WorldViewPoints[1].x * pSidePlane->m_Normal.x + g_WorldViewPoints[1].y * pSidePlane->m_Normal.y + g_WorldViewPoints[1].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawNegativeRight;
+            if (g_WorldViewPoints[2].x * pSidePlane->m_Normal.x + g_WorldViewPoints[2].y * pSidePlane->m_Normal.y + g_WorldViewPoints[2].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawNegativeRight;
+            if (g_WorldViewPoints[3].x * pSidePlane->m_Normal.x + g_WorldViewPoints[3].y * pSidePlane->m_Normal.y + g_WorldViewPoints[3].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance >= 0.0f) goto drawNegativeRight;
+            if (g_WorldViewPoints[4].x * pSidePlane->m_Normal.x + g_WorldViewPoints[4].y * pSidePlane->m_Normal.y + g_WorldViewPoints[4].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance < 0.0f) goto skipNegativeRight;
+        drawNegativeRight:
+            r_DrawWorldRoot(pNode->m_Sides[1]);
+        skipNegativeRight:;
+        }
+
+    }
 }
+
 
 // The fast BSP visibility walker: D3D 0x40860 / recursive continuation 0x40d20.
 // OURS names. LeafList's size WORD is not read by this algorithm; do not infer its limit.

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native SDK visibility driver calls prepass body 0x35354. Diagnostic comparison shows only an out-of-line Insert call replacing the native inline queue growth body; explicit inline reproduces all 1488 SDK bytes in instruction shape and leaves retail prepass unchanged."}

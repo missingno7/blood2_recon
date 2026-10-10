@@ -5734,8 +5734,8 @@
    "phase10_note": "Binary-guided camera transform r_TransformFlatClipVertex (provisional OURS name), strict B2 D3D 0x3b010 and soft 0x12aa0; ordinary released matrix_ops.h MatVMul_InPlace body. SDK copies unproven."
   },
   "recon/renderer/common/world_visibility.cpp": {
-   "origin": "binary-guided own",
-   "evidence": "Binary-guided source header and renderer_source_2 measurements; existing strict callbacks retained",
+   "origin": "mixed",
+   "evidence": "Binary-guided renderer reconstruction and retained strict callbacks; TU-local queue Insert specialization adapts released StdLith source to the binary-observed renderer revision",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -5779,6 +5779,23 @@
      "recon/results/20261008T031006383570Z-worker-98695081663c.json",
      "recon/results/20261008T033957757950Z-worker-eec506e23051.json"
     ]
+   },
+   "world_traversal_20261010": {
+    "classification": "EXACT_BINARY_RECONSTRUCTION",
+    "functions": [
+     "r_DrawBspPrepass",
+     "r_DrawWorldRoot"
+    ],
+    "publication": "recon/results/20261010T215037117979Z-worker-7e571b744a5f.json",
+    "queue_specialization": {
+     "source_ancestry": "ORIGINAL_RELEASED_SOURCE",
+     "base_file": "recon/libs/misc/renderer/Dynarray.h",
+     "original_base_path": "assets/blood2src/Misc/Dynarray.h",
+     "original_base_sha256": "9b6f05d7bcb821b9af4331b89b827dd1230d939ee1d8c489594ab662d899980a",
+     "adaptation": "Renderer Insert revision inferred from inlined queue growth: no index early-out, shared final element store after count increment, explicit inline for SDK template expansion",
+     "strict_evidence": "Inlined expansion in both accepted traversals on both D3D oracles; no separate standalone method claim"
+    },
+    "labels": "Reconstructed function/global/label names and new comments are OURS; original renderer TU filename remains unknown"
    }
   },
   "recon/renderer/soft/soft_stipple.cpp": {

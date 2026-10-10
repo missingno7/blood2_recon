@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"D3D 0x3f820 disassembly demonstrates two direct side dots followed by compiler qword coefficient spills; raw early branches reproduce this exactly whereas OR, loop and explicit caches do not."}
