@@ -1839,6 +1839,93 @@
    ]
   },
   {
+   "source": "recon/renderer/soft/soft_gradients.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "re:^\\?\\?_GCGradients@": "0x7730",
+     "??0CGradients@@QAE@XZ": "0x7760",
+     "??1CGradients@@UAE@XZ": "0x7770"
+    },
+    "soft.ren@sdk24.2a": {
+     "re:^\\?\\?_GCGradients@": "0x7930",
+     "??0CGradients@@QAE@XZ": "0x7960",
+     "??1CGradients@@UAE@XZ": "0x7970"
+    }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -GX -Qrcd",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -GX -Qrcd"
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
+  },
+  {
+   "source": "recon/renderer/soft/soft_gradients_affine.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "re:^\\?\\?_GCGradientsAffine@": "0x7780",
+     "??0CGradientsAffine@@QAE@XZ": "0x77b0",
+     "??1CGradientsAffine@@UAE@XZ": "0x7830",
+     "?Init@CGradientsAffine@@QAEXPBU_SWPOINT@@@Z": "0x78c0"
+    },
+    "soft.ren@sdk24.2a": {
+     "re:^\\?\\?_GCGradientsAffine@": "0x7980",
+     "??0CGradientsAffine@@QAE@XZ": "0x79b0",
+     "??1CGradientsAffine@@UAE@XZ": "0x7a20",
+     "?Init@CGradientsAffine@@QAEXPBU_SWPOINT@@@Z": "0x7aa0"
+    }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -GX -Qrcd",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -GX -Qrcd"
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
+  },
+  {
+   "source": "recon/renderer/soft/soft_gradients_perspective.cpp",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "re:^\\?\\?_GCGradientsPerspective@": "0x7b70",
+     "??0CGradientsPerspective@@QAE@XZ": "0x7ba0",
+     "??1CGradientsPerspective@@UAE@XZ": "0x7c20",
+     "?SetupRoundingModifiers@CGradientsPerspective@@QAEXPAJMMMM@Z": "0x7cb0",
+     "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z": "0x7d30"
+    },
+    "soft.ren@sdk24.2a": {
+     "re:^\\?\\?_GCGradientsPerspective@": "0x7d00",
+     "??0CGradientsPerspective@@QAE@XZ": "0x7d30",
+     "??1CGradientsPerspective@@UAE@XZ": "0x7da0",
+     "?SetupRoundingModifiers@CGradientsPerspective@@QAEXPAJMMMM@Z": "0x7e20",
+     "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z": "0x7eb0"
+    }
+   },
+   "cflags": {
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip -GX -Qrcd",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip -GX -Qrcd"
+   },
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ]
+  },
+  {
    "source": "recon/renderer/soft/soft_polyraster.cpp",
    "modules": [
     "soft.ren",
@@ -3020,7 +3107,9 @@
    "source": "recon/renderer/d3d/d3d_device_enumeration.cpp",
    "modules": [
     "d3d.ren",
-    "d3d.ren@sdk24.2a"
+    "d3d.ren@sdk24.2a",
+    "soft.ren",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "d3d.ren": {
@@ -3032,6 +3121,16 @@
      "ours_DDDeviceCallbackA": "0x301d0",
      "ours_DDDeviceCallbackExA": "0x30340",
      "d3d_EnumerateDevices": "0x30380"
+    },
+    "soft.ren": {
+     "ours_DDDeviceCallbackA": "0x74a0",
+     "ours_DDDeviceCallbackExA": "0x7630",
+     "d3d_EnumerateDevices": "0x7660"
+    },
+    "soft.ren@sdk24.2a": {
+     "ours_DDDeviceCallbackA": "0x7690",
+     "ours_DDDeviceCallbackExA": "0x7820",
+     "d3d_EnumerateDevices": "0x7860"
     }
    },
    "include_dirs": [
@@ -3047,7 +3146,9 @@
    },
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O1 -Qip",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip"
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip",
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip"
    }
   },
   {

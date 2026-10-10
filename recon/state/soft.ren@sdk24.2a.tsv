@@ -34,6 +34,9 @@ counter.obj	??0Counter@@QAE@K@Z	0x4e40	64	EXACT_MATCH	recon/engine/units/engine_
 counter.obj	?EndMicro@Counter@@QAEKXZ	0x4e80	48	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
 counter.obj	?cnt_EndCounter@@YAKPAVCounter@@@Z	0x4e30	16	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
 counter.obj	?cnt_StartCounter@@YAXPAVCounter@@@Z	0x4e10	32	EXACT_MATCH	recon/engine/units/engine_avp2/counter.cpp
+d3d_device_enumeration.obj	?d3d_EnumerateDevices@@YAHXZ	0x7860	208	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
+d3d_device_enumeration.obj	?ours_DDDeviceCallbackA@@YGHPAU_GUID@@PAD1PAX@Z	0x7690	400	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
+d3d_device_enumeration.obj	?ours_DDDeviceCallbackExA@@YGHPAU_GUID@@PAD1PAX2@Z	0x7820	64	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
 d3d_surface.obj	?d3d_BlitToScreen@@YAXPAUBlitRequest@@@Z	0x5350	80	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp
 d3d_surface.obj	?d3d_CreateSurface@@YAPAURSurface@@HH@Z	0x4eb0	336	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp
 d3d_surface.obj	?d3d_DeleteSurface@@YAXPAURSurface@@@Z	0x5000	64	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp
@@ -65,6 +68,14 @@ soft_draw.obj	?d3d_BlitToScreen3D@@YAXPAUBlitRequest@@@Z	0x20710	32	EXACT_MATCH	
 soft_draw.obj	?d3d_Clear@@YAXPAULTRect@@K@Z	0x20860	176	EXACT_MATCH	recon/renderer/soft/soft_draw.cpp
 soft_draw.obj	?d3d_InitFrameStuff@@YAHXZ	0x20910	32	EXACT_MATCH	recon/renderer/soft/soft_draw.cpp
 soft_draw.obj	?d3d_RenderScene@@YAHPAUSceneDesc@@@Z	0x20730	304	EXACT_MATCH	recon/renderer/soft/soft_draw.cpp
+soft_gradients.obj	??0CGradients@@QAE@XZ	0x7960	16	EXACT_MATCH	recon/renderer/soft/soft_gradients.cpp
+soft_gradients.obj	??1CGradients@@UAE@XZ	0x7970	16	EXACT_MATCH	recon/renderer/soft/soft_gradients.cpp
+soft_gradients.obj	re:^\?\?_GCGradients@	0x7930	48	EXACT_MATCH	recon/renderer/soft/soft_gradients.cpp
+soft_gradients_affine.obj	??0CGradientsAffine@@QAE@XZ	0x79b0	112	EXACT_MATCH	recon/renderer/soft/soft_gradients_affine.cpp
+soft_gradients_affine.obj	??1CGradientsAffine@@UAE@XZ	0x7a20	128	EXACT_MATCH	recon/renderer/soft/soft_gradients_affine.cpp
+soft_gradients_affine.obj	re:^\?\?_GCGradientsAffine@	0x7980	48	EXACT_MATCH	recon/renderer/soft/soft_gradients_affine.cpp
+soft_gradients_perspective.obj	??1CGradientsPerspective@@UAE@XZ	0x7da0	128	EXACT_MATCH	recon/renderer/soft/soft_gradients_perspective.cpp
+soft_gradients_perspective.obj	re:^\?\?_GCGradientsPerspective@	0x7d00	48	EXACT_MATCH	recon/renderer/soft/soft_gradients_perspective.cpp
 soft_objectqueues.obj	?d3d_DrawModels@@YAXXZ	0x163e0	96	EXACT_MATCH	recon/renderer/soft/soft_objectqueues.cpp
 soft_objectqueues.obj	?d3d_ParticleSystemPreFrame@@YAXXZ	0x19370	16	EXACT_MATCH	recon/renderer/soft/soft_objectqueues.cpp
 soft_objectqueues.obj	?d3d_PolyGridPreFrame@@YAXXZ	0x1a040	48	EXACT_MATCH	recon/renderer/soft/soft_objectqueues.cpp

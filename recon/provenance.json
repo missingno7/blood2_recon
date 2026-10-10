@@ -24199,6 +24199,78 @@
      ]
     }
    ]
+  },
+  "recon/renderer/soft/soft_gradients.cpp": {
+   "origin": "binary-guided own",
+   "evidence": "Binary-guided reconstruction from soft.ren 2.1 / SDK 24.2a (worker lane soft-sky-1); class and method names from Shogo Linux soft.ren symbols, layouts and field names OURS",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/soft/soft_gradients.cpp",
+     "modules": [
+      "soft.ren",
+      "soft.ren@sdk24.2a"
+     ]
+    }
+   ]
+  },
+  "recon/renderer/soft/soft_gradients_affine.cpp": {
+   "origin": "binary-guided own",
+   "evidence": "Binary-guided reconstruction from soft.ren 2.1 / SDK 24.2a (worker lane soft-sky-1); class and method names from Shogo Linux soft.ren symbols, layouts and field names OURS",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/soft/soft_gradients_affine.cpp",
+     "modules": [
+      "soft.ren",
+      "soft.ren@sdk24.2a"
+     ]
+    }
+   ]
+  },
+  "recon/renderer/soft/soft_gradients_perspective.cpp": {
+   "origin": "binary-guided own",
+   "evidence": "Binary-guided reconstruction from soft.ren 2.1 / SDK 24.2a (worker lane soft-sky-1); class and method names from Shogo Linux soft.ren symbols, layouts and field names OURS",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/soft/soft_gradients_perspective.cpp",
+     "modules": [
+      "soft.ren",
+      "soft.ren@sdk24.2a"
+     ]
+    }
+   ]
+  },
+  "recon/renderer/soft/soft_gradients.h": {
+   "origin": "binary-guided own",
+   "evidence": "Binary-guided reconstruction from soft.ren 2.1 / SDK 24.2a (worker lane soft-sky-1); class and method names from Shogo Linux soft.ren symbols, layouts and field names OURS; private header of the three gradient units",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/soft/soft_gradients.cpp",
+     "modules": [
+      "soft.ren",
+      "soft.ren@sdk24.2a"
+     ]
+    },
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/soft/soft_gradients_affine.cpp",
+     "modules": [
+      "soft.ren",
+      "soft.ren@sdk24.2a"
+     ]
+    },
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/soft/soft_gradients_perspective.cpp",
+     "modules": [
+      "soft.ren",
+      "soft.ren@sdk24.2a"
+     ]
+    }
+   ]
   }
  },
  "process_evidence": {
