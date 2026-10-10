@@ -18,7 +18,8 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
 - `d3d_world_material.cpp` (0x3b0a0 / 0x3c3f0, one-pass material);
 - `d3d_texture.cpp`: `d3d_CreateTextureSurface`, `d3d_CreateAndLoadTexture`, `d3d_BindLightmap`,
   `d3d_EnumTextureFormatsCallback`, the format getters, `d3d_GetPaletteData` 0x1ff40 (SDK 0x1eb00) (**strict**);
-  `d3d_TransferTexture` 0x20460 is not yet strict (`docs/seed_pass/renderer_phase4.md:78`);
+  `d3d_TransferTexture` is strict in SDK 24.2a (0x1efd0); the B2 copy 0x20460 still differs in the
+  palette-remap inner loop (`docs/seed_pass/renderer_phase4.md:78`);
 - `d3d_init.cpp`: `d3d_InitDevice`, `d3d_SetDefaultRenderStates` (**strict**);
 - `d3d_surface.cpp`: `d3d_BlitToScreen`, `d3d_ReallyBlitToScreen` (**strict**);
 - `d3d_optimizedsurface.cpp`: Start/EndOptimized2D (**strict**).
@@ -265,7 +266,8 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
   - entries are `min(255, round(c × ColorScale))`, **without** the rounding bias of the 16-bit tables;
   - peFlags = 0.
 
-### 6.3 Pixel conversion (near `d3d_TransferTexture`; the hand-written native loops were checked at
+### 6.3 Pixel conversion (`d3d_TransferTexture`: strict in SDK 24.2a 0x1efd0; B2 0x20460 differs only in the
+palette-remap inner loop: instruction choice, store order, alignment padding; the hand-written loops are at B2
 0x2076c / 0x207d6)
 - 8-bit index → table WORD, row by row.
 - **Alpha masks (DTX_ALPHAMASKS):** 4 bits per texel, 2 texels per byte, row = w/2 bytes. **The low nibble is the
@@ -275,6 +277,10 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
   So **a palette-index-0 texel ends that row early**; the rest of the row stays unwritten and later rows shift.
   The 4-texel loop is unaffected. Do not reproduce this.
 - Smaller-than-surface mips are tiled (only relevant for SQUAREONLY devices).
+- Per upload: a level-4 debug message with the surface size and one count in `g_UploadCounts[w][h]` (by size
+  index); the Lock-to-Unlock time of each mip level is added to `g_SysToVidTicks`.
+- 8-bit palettised surfaces copy the indices row by row, remapped through `g_PaletteRemap` when the texture
+  palette is remapped to the master palette.
 
 ### 6.4 Mips and upload timing (strict)
 - **First mip** = clamp(MipmapOffset + GroupOffset[min(group, 9)], 0..3, ≤ nMips − 1).

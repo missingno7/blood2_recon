@@ -573,80 +573,79 @@ static void d3d_FreePaletteData(PaletteData *pData)
 }
 
 // Converts an 8-bit palettized image into a 16-bit surface through a palette table (pitch in pixels). OURS (name);
-// the hand-written loops are in the binary (loopne / stosw / stosd: not compiler output).
+// the hand-written loops are in the binary (loopne / stosw / stosd: not compiler output). The 1- / 4-pixel selection
+// is part of the asm too: the binary tests with mov/and and branches with near jcc encodings even over short distances,
+// as the inline assembler emits (the compiler tests a register and uses a short je); the label names are ours.
 inline void d3d_ConvertTo16Bit(uint32 width, uint32 height, void *pDest, uint32 pitch, void *pSrc, WORD *pTable)
 {
 	uint32 skip;
 
-	if(!(width & 3))
+	__asm
 	{
-		__asm
-		{
-			mov edi, pDest
-			mov esi, pSrc
-			mov ecx, pitch
-			sub ecx, width
-			mov skip, ecx
-			shl skip, 1
-			xor ebx, ebx
-			xor edx, edx
-			shr width, 2
-		RowLoop4:
-			mov ecx, width
-			push ebp
-			mov ebp, pTable
-		PixelLoop4:
-			mov ebx, [esi]
-			mov dl, bh
-			inc esi
-			mov ax, [ebp+edx*2]
-			shl eax, 16
-			mov dl, bl
-			inc esi
-			mov ax, [ebp+edx*2]
-			stosd
-			shr ebx, 16
-			mov dl, bh
-			inc esi
-			mov ax, [ebp+edx*2]
-			shl eax, 16
-			mov dl, bl
-			inc esi
-			mov ax, [ebp+edx*2]
-			stosd
-			loopnz PixelLoop4
-			pop ebp
-			add edi, skip
-			dec height
-			jne RowLoop4
-		}
-	}
-	else
-	{
-		__asm
-		{
-			mov edi, pDest
-			mov esi, pSrc
-			mov ecx, pitch
-			sub ecx, width
-			mov skip, ecx
-			shl skip, 1
-			xor ebx, ebx
-			mov edx, pTable
-		RowLoop1:
-			mov ecx, width
-		PixelLoop1:
-			mov ebx, 0
-			mov bl, [esi]
-			inc esi
-			shl ebx, 1
-			mov ax, [edx+ebx]
-			stosw
-			loopnz PixelLoop1
-			add edi, skip
-			dec height
-			jne RowLoop1
-		}
+		mov eax, width
+		and eax, 3
+		je Convert4
+		mov edi, pDest
+		mov esi, pSrc
+		mov ecx, pitch
+		sub ecx, width
+		mov skip, ecx
+		shl skip, 1
+		xor ebx, ebx
+		mov edx, pTable
+	RowLoop1:
+		mov ecx, width
+	PixelLoop1:
+		mov ebx, 0
+		mov bl, [esi]
+		inc esi
+		shl ebx, 1
+		mov ax, [edx+ebx]
+		stosw
+		loopnz PixelLoop1
+		add edi, skip
+		dec height
+		jne RowLoop1
+		jmp ConvertDone
+	Convert4:
+		mov edi, pDest
+		mov esi, pSrc
+		mov ecx, pitch
+		sub ecx, width
+		mov skip, ecx
+		shl skip, 1
+		xor ebx, ebx
+		xor edx, edx
+		shr width, 2
+	RowLoop4:
+		mov ecx, width
+		push ebp
+		mov ebp, pTable
+	PixelLoop4:
+		mov ebx, [esi]
+		mov dl, bh
+		inc esi
+		mov ax, [ebp+edx*2]
+		shl eax, 16
+		mov dl, bl
+		inc esi
+		mov ax, [ebp+edx*2]
+		stosd
+		shr ebx, 16
+		mov dl, bh
+		inc esi
+		mov ax, [ebp+edx*2]
+		shl eax, 16
+		mov dl, bl
+		inc esi
+		mov ax, [ebp+edx*2]
+		stosd
+		loopnz PixelLoop4
+		pop ebp
+		add edi, skip
+		dec height
+		jne RowLoop4
+	ConvertDone:
 	}
 }
 
@@ -669,6 +668,7 @@ static int d3d_TransferTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface
 	uint32 x;
 	uint32 nRepeat, i, nRepeatY;
 	uint8 *pCopySrc, *pCopyDest, *pCopyEnd;
+	uint32 ticks;						// (ours) the binary stores cnt_EndCounter's result in its own slot
 
 	pFormat = g_TextureFormats[iFormat];
 	pPalData = 0;
@@ -696,10 +696,15 @@ static int d3d_TransferTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface
 	SET_DESC_SIZE(ddsd);
 	ddsd.dwFlags = DDSD_HEIGHT|DDSD_WIDTH;
 	pSurface->GetSurfaceDesc(&ddsd);
-	AddDebugMessage(4, "Uploading a (%dx%d) texture", ddsd.dwWidth, ddsd.dwHeight);
 	width = ddsd.dwWidth;
 	height = ddsd.dwHeight;
-	g_UploadCounts[g_TextureSizeIndex[width]][g_TextureSizeIndex[height]]++;
+	{
+		// (ours) copies for the statistics: the binary keeps them in registers across AddDebugMessage, which ICL
+		// does only for values that are not live across the conversion asm
+		uint32 w = width, h = height;
+		AddDebugMessage(4, "Uploading a (%dx%d) texture", w, h);
+		g_UploadCounts[g_TextureSizeIndex[w]][g_TextureSizeIndex[h]]++;
+	}
 
 	mipCaps.dwCaps = DDSCAPS_TEXTURE|DDSCAPS_MIPMAP;
 	pCur = pSurface;
@@ -724,10 +729,10 @@ static int d3d_TransferTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface
 		{
 			pSrc = pMip->m_Data;
 			pDestLine = (uint8*)ddsd.lpSurface;
-			pDestEnd = pDestLine + ddsd.lPitch * mipHeight;
+			pDestEnd = pDestLine + mipHeight * ddsd.lPitch;
 			if(g_bRemapPalette)
 			{
-				for(; pDestLine != pDestEnd; pDestLine += ddsd.lPitch, pSrc += mipWidth)
+				for(; pDestLine != pDestEnd; pSrc += mipWidth, pDestLine += ddsd.lPitch)
 				{
 					pRemapDest = pDestLine;
 					pRemapSrc = pSrc;
@@ -757,13 +762,15 @@ static int d3d_TransferTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface
 				pAlphaRow = pMip->m_AlphaData;
 				for(pDest=(WORD*)ddsd.lpSurface, pDestEnd16=pDest+mipHeight*pitch; pDest != pDestEnd16; pDest += pitch)
 				{
-					pDestRow = pDest;
 					pAlpha = pAlphaRow;
-					for(x=0; x < (mipWidth >> 1); x++)
+					pDestRow = pDest;
+					x = mipWidth >> 1;
+					while(x--)
 					{
-						pDestRow[0] |= (WORD)(*pAlpha << 12);
-						pDestRow[1] |= (WORD)((*pAlpha++ & 0xF0) << 8);
+						pDestRow[0] |= *pAlpha << 12;
+						pDestRow[1] |= (*pAlpha & 0xF0) << 8;
 						pDestRow += 2;
+						pAlpha++;
 					}
 					pAlphaRow += mipWidth >> 1;
 				}
@@ -775,8 +782,8 @@ static int d3d_TransferTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface
 		for(i=1; i < nRepeat; i++)
 		{
 			pCopySrc = (uint8*)ddsd.lpSurface;
-			pCopyDest = (uint8*)ddsd.lpSurface + mipWidth*i*2;
-			pCopyEnd = pCopyDest + pitch*mipHeight*2;
+			pCopyDest = (uint8*)ddsd.lpSurface + i*mipWidth*2;
+			pCopyEnd = pCopyDest + mipHeight*pitch*2;
 			for(; pCopyDest != pCopyEnd; pCopySrc += pitch*2, pCopyDest += pitch*2)
 				memcpy(pCopyDest, pCopySrc, mipWidth*2);
 		}
@@ -792,11 +799,12 @@ static int d3d_TransferTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface
 		}
 
 		pCur->Unlock(0);
-		g_SysToVidTicks += cnt_EndCounter(&cnt);
+		ticks = cnt_EndCounter(&cnt);
+		g_SysToVidTicks += ticks;
 
 		pCur->GetAttachedSurface(&mipCaps, &pCur);
-		height >>= 1;
 		width >>= 1;
+		height >>= 1;
 	}
 
 	return 1;
