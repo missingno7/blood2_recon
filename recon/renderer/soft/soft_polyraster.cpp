@@ -11,6 +11,7 @@
 // OURS: Step and DrawScanLineAffineStipple were probably header inlines emitted out of line from DrawTriangleAffine
 // (soft.ren 0xc680, single non-inlined call sites 0xdc67 / 0xd8c4); here they are ordinary out-of-line members.
 #include "r_common.h"
+#include "soft_gradients.h"
 #include <math.h>
 typedef unsigned short uint16;
 struct SoftMip { uint32 m_Width,m_Height; uint8 *m_pData; };
@@ -45,15 +46,8 @@ public:
  uint32 specular;
  float tu,tv;
 };
-// Names UVPair_t/_SWPOINT from Shogo Linux symbols; members OURS.
+// Name UVPair_t from Shogo Linux symbols; members OURS. _SWPOINT and the gradient classes: soft_gradients.h.
 struct UVPair_t { float u,v; };
-struct _SWPOINT {
- long x,y;        // 28.4 fixed screen position
- float u,v;       // texel coordinates
- float rhw;
- float z;         // depth scaled to 0..65535
- long light;      // light table index
-};
 // Name ViewParams from LT1 r_InitFrustrum symbols; OURS partial layout (common_draw.cpp has the full one).
 struct ViewParams {
  float m_Unknown00[7];
@@ -64,21 +58,7 @@ extern uint32 *g_pZbuffer;
 extern uint32 g_WidthShifts[];
 extern uint32 g_TileOffsets[15][256]; // OURS: same lookup identity as soft_texture.
 extern uint32 g_TileRowOffsets[256]; // OURS name (soft_texture.cpp); Shogo Linux g_dwTChunkLookupX.
-// Class names from Shogo Linux symbols; OURS layouts (B2: vtable pointer at +0).
-class CGradients {
-public:
- CGradients();
- virtual ~CGradients();
-};
-class CGradientsAffine : public CGradients {
-public:
- CGradientsAffine();
- ~CGradientsAffine();
- void Init(_SWPOINT *pVerts);
- float m_Unknown04[9];
- long dUdX,dUdY,dVdX,dVdY;
- uint32 dZdX,dZdY;
-};
+// Class names from Shogo Linux symbols; OURS layouts (B2: vtable pointer at +0). CGradients/CGradientsAffine: soft_gradients.h.
 class CPolyEdge {
 public:
  CPolyEdge();
@@ -115,7 +95,7 @@ public:
   pt->y=(long)((float)ceil(pVert->m_Vec.y)*16.0f);
   pt->u=textureWidth*pUV->u;
   pt->v=textureHeight*pUV->v;
-  pt->rhw=pVert->rhw;
+  pt->oneOverZ=pVert->rhw;
   pt->z=pVert->m_Vec.z*65535.0f;
   pt->light=(uint8)(((pVert->rgb.r+pVert->rgb.g+pVert->rgb.b)>>2)+32)>>3;
  }

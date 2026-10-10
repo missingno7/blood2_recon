@@ -9,14 +9,16 @@
 #define SOFT_GRADIENTS_H
 #include "r_common.h"
 
-// OURS: 0x1c-byte software vertex; x/y are 28.4 fixed point (the gradient code divides their products by 16).
+// OURS: 0x1c-byte software vertex shared by the rasterizer (soft_polyraster.cpp) and the gradient units; x/y are 28.4
+// fixed point (the gradient code divides their products by 16). +0x14 is the depth (TLVertex z * 65535): the strict
+// DrawScanLineAffineStipple z-buffer-tests the gradient interpolated from it. +0x18 is the light-table index.
 struct _SWPOINT
 {
     long x, y;          // +0x00, +0x04
     float u, v;         // +0x08, +0x0c
     float oneOverZ;     // +0x10
-    float light;        // +0x14
-    float unknown18;    // +0x18 (not read by the gradient units)
+    float z;            // +0x14 depth (0..65535)
+    long light;         // +0x18 light-table index (not read by the gradient units)
 };
 
 class CGradients
@@ -55,10 +57,10 @@ public:
     ~CGradientsAffine();
     void Init(const _SWPOINT *pPoints);
 
-    long aU[3], aV[3], aL[3];          // +0x04, +0x10, +0x1c (16.16)
+    long aU[3], aV[3], aZ[3];          // +0x04, +0x10, +0x1c (16.16)
     long dUdX, dUdY;                   // +0x28
     long dVdX, dVdY;                   // +0x30
-    long dLdX, dLdY;                   // +0x38
+    long dZdX, dZdY;                   // +0x38 (depth)
 };
 
 class CGradientsPerspective : public CGradients
@@ -72,11 +74,11 @@ public:
     float aOneOverZ[3];                // +0x04
     float aUOverZ[3];                  // +0x10
     float aVOverZ[3];                  // +0x1c
-    long aL[3];                        // +0x28 (16.16)
+    long aZ[3];                        // +0x28 (16.16 depth)
     float dOneOverZdX, dOneOverZdY;    // +0x34
     float dUOverZdX, dUOverZdY;        // +0x3c
     float dVOverZdX, dVOverZdY;        // +0x44
-    long dLdX, dLdY;                   // +0x4c (16.16)
+    long dZdX, dZdY;                   // +0x4c (16.16 depth)
     long dUdXModifier, dVdXModifier;   // +0x54
 };
 

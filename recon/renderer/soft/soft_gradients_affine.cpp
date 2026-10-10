@@ -32,11 +32,11 @@ void CGradientsAffine::Init(const _SWPOINT *pPoints)
     {
         aU[i] = (long)(pPoints[i].u * 65536.0f);
         aV[i] = (long)(pPoints[i].v * 65536.0f);
-        aL[i] = (long)(pPoints[i].light * 65536.0f);
+        aZ[i] = (long)(pPoints[i].z * 65536.0f);
     }
 
     PrepareDeltaInput(pPoints, g_AffineDY02, g_AffineDY12, g_AffineDX02, g_AffineDX12);
     SetupDeltas(OneOverdX, OneOverdY, pPoints, g_AffineDY02, g_AffineDY12, g_AffineDX02, g_AffineDX12, aU, &dUdX, &dUdY);
     SetupDeltas(OneOverdX, OneOverdY, pPoints, g_AffineDY02, g_AffineDY12, g_AffineDX02, g_AffineDX12, aV, &dVdX, &dVdY);
-    SetupDeltas(OneOverdX, OneOverdY, pPoints, g_AffineDY02, g_AffineDY12, g_AffineDX02, g_AffineDX12, aL, &dLdX, &dLdY);
+    SetupDeltas(OneOverdX, OneOverdY, pPoints, g_AffineDY02, g_AffineDY12, g_AffineDX02, g_AffineDX12, aZ, &dZdX, &dZdY);
 }

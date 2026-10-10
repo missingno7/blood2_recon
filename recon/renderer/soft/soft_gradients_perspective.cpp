@@ -36,9 +36,9 @@ void CGradientsPerspective::SetupRoundingModifiers(long *pModifier, float dUOver
 void CGradientsPerspective::Init(const _SWPOINT *pPoints)
 {
     // OURS: function-local statics (B2 .bss 0x3cc80..0x3cca3); a file-scope declaration changes the native frame
-    // (0x44 instead of 0x4c). Native layout order (aLight, dX02, dY12, dX12, dLdX, dLdY, dY02) is not yet reproduced.
-    static float aLight[3];
-    static float dY02, dY12, dX02, dX12, dLdXf, dLdYf;
+    // (0x44 instead of 0x4c). Native layout order (aDepth, dX02, dY12, dX12, dZdXf, dZdYf, dY02) is not yet reproduced.
+    static float aDepth[3];
+    static float dY02, dY12, dX02, dX12, dZdXf, dZdYf;
     const _SWPOINT *pPoint = pPoints;
     int i;
 
@@ -51,17 +51,17 @@ void CGradientsPerspective::Init(const _SWPOINT *pPoints)
         aOneOverZ[i] = pPoint->oneOverZ;
         aUOverZ[i] = pPoint->u * pPoint->oneOverZ;
         aVOverZ[i] = pPoint->v * pPoint->oneOverZ;
-        aL[i] = (long)(pPoint->light * 65536.0f);
-        aLight[i] = pPoint->light;
+        aZ[i] = (long)(pPoint->z * 65536.0f);
+        aDepth[i] = pPoint->z;
     }
 
     PrepareDeltaInput(pPoints, dY02, dY12, dX02, dX12);
     SetupDeltas(OneOverdX, OneOverdY, pPoints, dY02, dY12, dX02, dX12, aOneOverZ, &dOneOverZdX, &dOneOverZdY);
     SetupDeltas(OneOverdX, OneOverdY, pPoints, dY02, dY12, dX02, dX12, aUOverZ, &dUOverZdX, &dUOverZdY);
     SetupDeltas(OneOverdX, OneOverdY, pPoints, dY02, dY12, dX02, dX12, aVOverZ, &dVOverZdX, &dVOverZdY);
-    SetupDeltas(OneOverdX, OneOverdY, pPoints, dY02, dY12, dX02, dX12, aLight, &dLdXf, &dLdYf);
-    dLdX = (long)(dLdXf * 65536.0f);
-    dLdY = (long)(dLdYf * 65536.0f);
+    SetupDeltas(OneOverdX, OneOverdY, pPoints, dY02, dY12, dX02, dX12, aDepth, &dZdXf, &dZdYf);
+    dZdX = (long)(dZdXf * 65536.0f);
+    dZdY = (long)(dZdYf * 65536.0f);
 
     SetupRoundingModifiers(&dUdXModifier, dUOverZdX, dUOverZdY, aUOverZ[0], aOneOverZ[0]);
     SetupRoundingModifiers(&dVdXModifier, dVOverZdX, dVOverZdY, aVOverZ[0], aOneOverZ[0]);
