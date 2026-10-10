@@ -126,8 +126,8 @@ extern void d3d_FreeObjectQueue(QueuedObject *);
 static int r_CachedFullbrite(SharedTexture *shared,RTexture *bound)
 {
 #ifdef D3D_SDK242
-    // SDK node +0x14 is WORD fullbrite; binder returns embedded texture +0x18.
-    return *(WORD *)((uint8 *)shared->m_pRenderData+0x14)!=0;
+    // SDK: the bound texture's +0x18 points back to its node; node +0x14 is the WORD fullbrite flag.
+    return *(WORD *)((uint8 *)bound->m_pData+0x14);
 #else
     return ((RTexture *)bound->m_pData)->m_bFullbrite;
 #endif
@@ -305,39 +305,44 @@ struct CachedTextureNode
     WORD m_bFullbrite, m_b8Bit;    // +0x14
     RTexture m_Tex;                // +0x18
 };
-inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
+// The normal-stage form: per path the node is reread (after a load without the bound test) and the stage read; the
+// texture is reached through its node; the UV scale goes to the normal-stage pair (no lightmap-stage branch).
+inline int r_BindNormalTexture(SharedTexture *pShared)
 {
-    CachedTextureNode *pNode=(CachedTextureNode *)pShared->m_pRenderData;
+    CachedTextureNode *pNode;
     RTexture *pTexture;
-    if(!pNode)
-        pNode=(CachedTextureNode *)d3d_LoadTexture(pShared);
-    if(!pNode)
-        return 0;
-    pTexture=&pNode->m_Tex;
-    if(g_pBoundTextures[stage]==pTexture)
-        return 1;
-    g_pBoundTextures[stage]=pTexture;
-    if(pTexture->m_FrameCode!=g_CurFrameCode)
+    int stage;
+    if(pShared->m_pRenderData)
     {
-        dl_Remove(&pNode->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
-        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryBytes;
-        pTexture->m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(stage,pTexture->m_pD3DTexture);
-    if(stage==g_LightmapTextureStage)
-    {
-        g_LightmapUVScale[0]=pTexture->m_UScale;
-        g_LightmapUVScale[1]=pTexture->m_VScale;
+        pNode=(CachedTextureNode *)pShared->m_pRenderData;
+        stage=g_NormalTextureStage;
+        pTexture=&pNode->m_Tex;
+        if(pTexture==g_pBoundTextures[stage])
+            return 1;
     }
     else
     {
-        g_NormalTextureUScale=pTexture->m_UScale;
-        g_NormalTextureVScale=pTexture->m_VScale;
+        if(!d3d_LoadTexture(pShared))
+            return 0;
+        pNode=(CachedTextureNode *)pShared->m_pRenderData;
+        stage=g_NormalTextureStage;
+        pTexture=&pNode->m_Tex;
     }
+    g_pBoundTextures[stage]=pTexture;
+    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
+    {
+        dl_Remove(&pNode->m_Link);
+        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
+        g_pStruct->m_Unknown40[0]+=pNode->m_Tex.m_MemoryBytes;
+        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
+    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
+    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
     ++g_nTextureChanges;
     return 1;
 }
+#define r_BindCachedTexture(pShared, stage)	r_BindNormalTexture(pShared)
 #endif
 
 void r_DrawCachedWorldTextureBatches()
