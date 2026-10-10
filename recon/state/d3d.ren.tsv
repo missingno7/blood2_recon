@@ -228,6 +228,11 @@ d3d_world_material.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/ren
 d3d_world_visibility_storage.obj	re:^__[0-9a-f]+$	0x407b0	48	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_world_visibility_storage.obj	re:^___sti__d3d_world_visibility_storage_cpp_.*$	0x40760	80	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_worldmodel_queues.obj	?d3d_DrawTranslucentWorldModels@@YAXXZ	0x35fa0	32	EXACT_MATCH	recon/renderer/d3d/d3d_worldmodel_queues.cpp
+d3d_worldpoly_singlepass.obj	??_HWorldLMVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
+d3d_worldpoly_singlepass.obj	?d3d_BuildWorldLightmapVertex@@YAXPAUWorldPoly@@PAVWorldLMVertex@@PAUSPolyVertex@@J@Z	0x37760	208	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
+d3d_worldpoly_singlepass.obj	?d3d_UpdateWorldLightmapUVs@@YAXPAUWorldPoly@@PAVWorldLMVertex@@PAUSPolyVertex@@J@Z	0x37830	160	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
+d3d_worldpoly_singlepass.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
+d3d_worldpoly_singlepass.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
 drawobjects.obj	?d3d_FlushObjectQueues@@YAXXZ	0x29d80	144	EXACT_MATCH	recon/renderer/common/drawobjects.cpp
 drawobjects.obj	?d3d_InitObjectModules@@YAXXZ	0x29e30	64	EXACT_MATCH	recon/renderer/common/drawobjects.cpp
 drawobjects.obj	?d3d_InitObjectQueues@@YAXXZ	0x29e10	32	EXACT_MATCH	recon/renderer/common/drawobjects.cpp

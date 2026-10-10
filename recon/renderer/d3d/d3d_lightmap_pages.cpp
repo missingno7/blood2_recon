@@ -573,51 +573,8 @@ failed:
     return 0;
 }
 
-// Target d3d.ren 2.1 0x37760. This helper copies position/base UV fields and computes UV1.
-void d3d_BuildWorldLightmapVertex(WorldPoly *pPoly, SPolyVertex *pSource,
-                                  WorldLMVertex *pOut, LONG count)
-{
-    Surface *pSurface = pPoly->m_pSurface;
-    const DVector *uAxis = &pSurface->m_LMVecs[0];
-    const DVector *vAxis = &pSurface->m_LMVecs[1];
-    while (count-- > 0)
-    {
-        DVector *p = pSource->m_pPoint;
-        pOut->m_X = p->x;
-        pOut->m_Y = p->y;
-        pOut->m_Z = p->z;
-        pOut->m_Diffuse = *(uint32 *)&g_FrameLightColorPacked;
-        pOut->m_U = pSource->m_U;
-        pOut->m_V = pSource->m_V;
-        float dx = p->x - pPoly->m_LightmapOrigin.x;
-        float dy = p->y - pPoly->m_LightmapOrigin.y;
-        float dz = p->z - pPoly->m_LightmapOrigin.z;
-        pOut->m_LMU = ((dx * uAxis->x + dy * uAxis->y + dz * uAxis->z) * 0.05f + 0.5f) * LM_UV_SCALE_U;
-        pOut->m_LMV = ((dx * vAxis->x + dy * vAxis->y + dz * vAxis->z) * 0.05f + 0.5f) * LM_UV_SCALE_V;
-        ++pSource;
-        ++pOut;
-    }
-}
-
-// Target d3d.ren 2.1 0x37830. It writes UV1 only; position, diffuse and UV0 are supplied by its caller.
-void d3d_UpdateWorldLightmapUVs(WorldPoly *pPoly, SPolyVertex *pSource,
-                                WorldLMVertex *pOut, LONG count)
-{
-    Surface *pSurface = pPoly->m_pSurface;
-    const DVector *uAxis = &pSurface->m_LMVecs[0];
-    const DVector *vAxis = &pSurface->m_LMVecs[1];
-    while (count-- > 0)
-    {
-        DVector *p = pSource->m_pPoint;
-        float dx = p->x - pPoly->m_LightmapOrigin.x;
-        float dy = p->y - pPoly->m_LightmapOrigin.y;
-        float dz = p->z - pPoly->m_LightmapOrigin.z;
-        pOut->m_LMU = ((dx * uAxis->x + dy * uAxis->y + dz * uAxis->z) * 0.05f + 0.5f) * LM_UV_SCALE_U;
-        pOut->m_LMV = ((dx * vAxis->x + dy * vAxis->y + dz * vAxis->z) * 0.05f + 0.5f) * LM_UV_SCALE_V;
-        ++pSource;
-        ++pOut;
-    }
-}
+// d3d_BuildWorldLightmapVertex (0x37760) and d3d_UpdateWorldLightmapUVs (0x37830) are static helpers of the
+// single-pass polygon unit (d3d_worldpoly_singlepass.cpp): register arguments, called only from 0x37b60.
 
 // Target d3d.ren 2.1 0x378d0. Applies every linked dynamic light to the diffuse RGB
 // bytes of the 0x24-byte world-light vertex records. Native forms each light's

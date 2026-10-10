@@ -21442,7 +21442,8 @@
     "last_publication": "recon/results/20261007T211127580993Z-worker-6575d924507a.json",
     "source_sha256": "bba84201deafc5964ba899448a4112c175b4580f2fdb73a9faa7f862860e181e",
     "evidence_note": "recon/experiments/renderer_source2_evidence.md"
-   }
+   },
+   "notes_2026_10_10": "d3d_BuildWorldLightmapVertex / d3d_UpdateWorldLightmapUVs moved to d3d_worldpoly_singlepass.cpp (static helpers of that native unit)."
   },
   "recon/renderer/d3d/d3d_worldpoly_singlepass.cpp": {
    "origin": "binary-guided own",
@@ -21452,7 +21453,8 @@
    "evidence": [
     "B2.1 native bodies; B2.0 raw-byte and control-flow corroboration",
     "SDK 24.2a older renderer control-flow and measured layout constraints; no speculative polygon RVA bindings",
-    "Released engine vector/matrix and renderer interface headers are included, not transplanted bodies"
+    "Released engine vector/matrix and renderer interface headers are included, not transplanted bodies",
+    "Rewritten as the native unit 0x37760..0x3b00b: static helpers 0x37760/0x37830 (register arguments, called only from 0x37b60; constant packets 0x591c0/0x591c8 precede the body's 0x59238) and the fullbrite-shaped body with the lightmapped-vertex clipper (polyclip.h on a 0x24-byte vertex, colour interpolation truncated). SDK 24.2a calls the same six clippers out of line (0x31a40..0x32ac0)."
    ],
    "native_bytes_b2": 13611,
    "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
@@ -21480,7 +21482,8 @@
     "gate_receipts": [
      "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
     ]
-   }
+   },
+   "body_status_2026_10_10": "Helpers strict (B2); SDK clippers strict; body unproven: ICL keeps our first clip pass out of line while the native inlines both passes."
   },
   "recon/renderer/d3d/d3d_world_material.cpp": {
    "origin": "binary-guided own",

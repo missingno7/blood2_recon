@@ -1919,8 +1919,6 @@
      "d3d_PageInLightmaps": "0x36c30",
      "d3d_AssignWorldPolyLightmap": "0x37050",
      "d3d_FreeLightmapPages": "0x37670",
-     "d3d_BuildWorldLightmapVertex": "0x37760",
-     "d3d_UpdateWorldLightmapUVs": "0x37830",
      "d3d_ApplyWorldPolyLights": "0x378d0"
     },
     "d3d.ren@sdk24.2a": {
@@ -1953,6 +1951,8 @@
    ],
    "functions": {
     "d3d.ren": {
+     "d3d_BuildWorldLightmapVertex": "0x37760",
+     "d3d_UpdateWorldLightmapUVs": "0x37830",
      "r_ReallyDrawSinglePassLMPoly": "0x37b60"
     },
     "d3d.ren@sdk24.2a": {}

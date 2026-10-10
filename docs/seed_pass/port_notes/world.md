@@ -210,7 +210,14 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
   - **The falloff is quadratic in distance** (1 − d²/r²), unlike the vertex lights (1 − d/r).
   - **FastLight** (or light flag 0x10): every texel in range is **replaced** by the light colour.
   - Lights accumulate into the page.
-- **Dynamic-page UV:** `(dot(p − origin, Uvec) × 0.05 + 0.5) × pageUVScale`.
+- **Dynamic-page UV:** `(dot(p − origin, Uvec) × 0.05 + 0.5) × pageUVScale` (**strict**: `d3d_BuildWorldLightmapVertex`
+  0x37760 and `d3d_UpdateWorldLightmapUVs` 0x37830; pageUVScale = the stage-1 scale `g_TextureUVScale[1]`).
+  - The single-pass body binds the dynamic page first and falls back to the cached page. When it just built a
+    dynamic page for a clipped polygon, it rebuilds the vertices from the source points with the new lightmap UVs
+    and clips again; an unclipped polygon only gets its lightmap UVs rewritten. With the cached page the stored
+    UVs are used as they are.
+  - Clipped lightmapped vertices interpolate texture and lightmap UVs linearly and the four colour bytes with
+    truncation (strict in the SDK clippers 0x31a40..0x32ac0; B2 expands the same code inline).
 
 ## 6. Texture conversion (answers d_ren's "Texture conversion" question)
 ### 6.1 Format choice per texture (strict `d3d_CreateAndLoadTexture` and the getters)
