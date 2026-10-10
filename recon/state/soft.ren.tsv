@@ -102,6 +102,8 @@ soft_scanline.obj	?SLPolygonInit@@YAXPAU_SLPolygon@@H@Z	0x13600	32	EXACT_MATCH	r
 soft_scanline.obj	?Term@CSLEdgeTable@@QAEXXZ	0x113c0	144	EXACT_MATCH	recon/renderer/soft/soft_scanline.cpp
 soft_scanline.obj	re:^\?\?_GCSLEdgeTable	0x11310	64	EXACT_MATCH	recon/renderer/soft/soft_scanline.cpp
 soft_scanline.obj	re:^\?\?_GCSLRenderer	0x13620	48	EXACT_MATCH	recon/renderer/soft/soft_scanline.cpp
+soft_sky.obj	??0ViewBoxDef@@QAE@XZ	0x8080	16	EXACT_MATCH	recon/renderer/soft/soft_sky.cpp
+soft_sky.obj	?r_DrawSky@@YAXXZ	0x72c0	464	EXACT_MATCH	recon/renderer/soft/soft_sky.cpp
 soft_sky.obj	?r_InitSkyClipperPolies@@YAXXZ	0x7490	16	EXACT_MATCH	recon/renderer/soft/soft_sky.cpp
 soft_stipple.obj	??0CSWStipple@@QAE@XZ	0x26850	784	EXACT_MATCH	recon/renderer/soft/soft_stipple.cpp
 soft_stipple.obj	??0CSWStippleSkip@@QAE@XZ	0x26ba0	768	EXACT_MATCH	recon/renderer/soft/soft_stipple.cpp

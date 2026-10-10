@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Shogo Linux soft.ren symbols (DrawScanLineAffineStipple, Step__15CPolyEdgeAffine, DrawTriangle, verts.1137, g_dwTChunkLookupX, g_ViewParams) and B2 call graph (0xe050 called from 0xdc67, 0xe0d0 from 0xd8c4, 0xc684 from DrawTriangle 0xa632); DrawTriangle conversions have no fldcw => -Qrcd."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"B2 soft.ren r_DrawSky strict at 0x72c0 (masked bytes already identical); SDK 0x74b0 non-strict (x87 scheduling/fchs residue shared with SDK d3d r_DrawSky); r_InitSkyClipperPolies retained strict on both images."}
