@@ -17,9 +17,8 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
   0x361f0;
 - `d3d_world_material.cpp` (0x3b0a0 / 0x3c3f0, one-pass material);
 - `d3d_texture.cpp`: `d3d_CreateTextureSurface`, `d3d_CreateAndLoadTexture`, `d3d_BindLightmap`,
-  `d3d_EnumTextureFormatsCallback`, the format getters (**strict**); `d3d_TransferTexture` 0x20460 and
-  `d3d_GetPaletteData` 0x1ff40 are near-matches with register/frame-slot differences only
-  (`docs/seed_pass/renderer_phase4.md:78`);
+  `d3d_EnumTextureFormatsCallback`, the format getters, `d3d_GetPaletteData` 0x1ff40 (SDK 0x1eb00) (**strict**);
+  `d3d_TransferTexture` 0x20460 is not yet strict (`docs/seed_pass/renderer_phase4.md:78`);
 - `d3d_init.cpp`: `d3d_InitDevice`, `d3d_SetDefaultRenderStates` (**strict**);
 - `d3d_surface.cpp`: `d3d_BlitToScreen`, `d3d_ReallyBlitToScreen` (**strict**);
 - `d3d_optimizedsurface.cpp`: Start/EndOptimized2D (**strict**).
@@ -246,7 +245,7 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
   - otherwise normal, or the 8-bit palettised format when the texture uses the master palette (or
     MasterPaletteMode = 1 remaps the palette to the master palette by nearest RGB).
 
-### 6.2 Palette → 16-bit (near `d3d_GetPaletteData`; the native loop was checked at 0x20073..0x201fd)
+### 6.2 Palette → 16-bit (strict `d3d_GetPaletteData` 0x1ff40, SDK 0x1eb00)
 - One table per palette for each of the alpha and normal formats:
   - `c' = min(255, round((c + 2^(bits−1)) × ColorScale))`, then shifted into the channel. ColorScale defaults to
     1.0.
@@ -259,6 +258,12 @@ Covers deliverable 5 and answers d_ren's questions on **texture conversion**, **
   dwRGBAlphaBitMask, words 246..255), in **both** tables, for **every** palette.
   - All other entries have alpha 0 in an alpha-capable format.
   - **These ten entries are the fullbright colours.** Texture alpha = 1 marks fullbright texels.
+- The tables are built once per DEPalette (cached through Get/SetPaletteUnknown).
+  - The palette list count is incremented on creation but `d3d_FreePaletteData` unlinks without decrementing it.
+- Only the master palette (`d3d_SetMasterPalette`, strict) also gets a DirectDraw palette
+  (DDPCAPS_8BIT | DDPCAPS_ALLOW256), which 8-bit palettised texture surfaces use:
+  - entries are `min(255, round(c × ColorScale))`, **without** the rounding bias of the 16-bit tables;
+  - peFlags = 0.
 
 ### 6.3 Pixel conversion (near `d3d_TransferTexture`; the hand-written native loops were checked at
 0x2076c / 0x207d6)

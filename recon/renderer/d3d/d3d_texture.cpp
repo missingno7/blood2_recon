@@ -474,7 +474,7 @@ PaletteData *d3d_GetPaletteData(DEPalette *pPalette, int bDDPalette)
 	TextureFormat *pFormat;
 	WORD *pOut;
 	uint32 i, j, k;
-	WORD rRound, gRound, bRound, r, g, b, rPart, gPart, bPart;
+	WORD rRound, gRound, bRound, r, g, b, rPart, gPart, bPart, alphaMask;
 	PALETTEENTRY entries[256];
 
 	pData = (PaletteData*)g_pStruct->GetPaletteUnknown(pPalette);
@@ -488,9 +488,13 @@ PaletteData *d3d_GetPaletteData(DEPalette *pPalette, int bDDPalette)
 		if(!pData)
 			return 0;
 
+		// The list insert is spelled out (m_pData first, then the head insert and the count): the binary stores
+		// m_Link.m_pPrev before m_Link.m_pData, which dl_AddHead's nested inline order does not give.
+		pData->m_Link.m_pData = pData;
 		pData->m_pDDPalette = 0;
 		pData->m_pPalette = pPalette;
-		dl_AddHead(&g_PaletteList, &pData->m_Link, pData);
+		dl_Insert(&g_PaletteList.m_Head, &pData->m_Link);
+		++g_PaletteList.m_nElements;
 
 		for(i=0; i < 2; i++)
 		{
@@ -503,17 +507,18 @@ PaletteData *d3d_GetPaletteData(DEPalette *pPalette, int bDDPalette)
 			pColor = pColors;
 			for(j=0; j < 256; j++)
 			{
-				r = (WORD)RoundFloatToInt((float)(pColor->r + rRound) * g_CV_ColorScale);
+				// The channel is widened as a WORD before the rounding add (SDK 24.2a zero-extends it; and 0xffff).
+				r = (WORD)RoundFloatToInt((float)((WORD)pColor->r + rRound) * g_CV_ColorScale);
 				if(r > 255)
 					r = 255;
 				rPart = (WORD)(((r >> pFormat->m_Shifts[0]) << pFormat->m_Shifts[1]) & pFormat->m_Masks[0]);
 
-				g = (WORD)RoundFloatToInt((float)(pColor->g + gRound) * g_CV_ColorScale);
+				g = (WORD)RoundFloatToInt((float)((WORD)pColor->g + gRound) * g_CV_ColorScale);
 				if(g > 255)
 					g = 255;
 				gPart = (WORD)(((g >> pFormat->m_Shifts[2]) << pFormat->m_Shifts[3]) & pFormat->m_Masks[1]);
 
-				b = (WORD)RoundFloatToInt((float)(pColor->b + bRound) * g_CV_ColorScale);
+				b = (WORD)RoundFloatToInt((float)((WORD)pColor->b + bRound) * g_CV_ColorScale);
 				if(b > 255)
 					b = 255;
 				bPart = (WORD)(((b >> pFormat->m_Shifts[4]) << pFormat->m_Shifts[5]) & pFormat->m_Masks[2]);
@@ -523,8 +528,9 @@ PaletteData *d3d_GetPaletteData(DEPalette *pPalette, int bDDPalette)
 				pOut++;
 			}
 
+			alphaMask = (WORD)pFormat->m_PF.dwRGBAlphaBitMask;
 			for(k=PALETTE_FULLBRITE_START; k < 256; k++)
-				pData->m_Colors[i][k] |= (WORD)pFormat->m_PF.dwRGBAlphaBitMask;
+				pData->m_Colors[i][k] |= alphaMask;
 		}
 
 		g_pStruct->SetPaletteUnknown(pPalette, pData);
@@ -539,17 +545,11 @@ PaletteData *d3d_GetPaletteData(DEPalette *pPalette, int bDDPalette)
 		for(i=0; i < 256; i++)
 		{
 			r = (WORD)RoundFloatToInt((float)(uint32)pColors[i].r * g_CV_ColorScale);
-			if(r > 255)
-				r = 255;
-			entries[i].peRed = (BYTE)r;
+			entries[i].peRed = (BYTE)(r > 255 ? 255 : r);
 			g = (WORD)RoundFloatToInt((float)(uint32)pColors[i].g * g_CV_ColorScale);
-			if(g > 255)
-				g = 255;
-			entries[i].peGreen = (BYTE)g;
+			entries[i].peGreen = (BYTE)(g > 255 ? 255 : g);
 			b = (WORD)RoundFloatToInt((float)(uint32)pColors[i].b * g_CV_ColorScale);
-			if(b > 255)
-				b = 255;
-			entries[i].peBlue = (BYTE)b;
+			entries[i].peBlue = (BYTE)(b > 255 ? 255 : b);
 			entries[i].peFlags = 0;
 		}
 

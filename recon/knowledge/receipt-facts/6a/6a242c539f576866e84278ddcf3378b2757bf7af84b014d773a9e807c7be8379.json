@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"native DD loop has no and-0xffff after the word fistp load (ternary clamp), hoists movzx esi,[pFormat+0x28] out of the fullbright loop (local mask), emits m_Link.m_pPrev before m_pData (explicit insert), and SDK zero-extends the channel byte as WORD before adding the round"}
