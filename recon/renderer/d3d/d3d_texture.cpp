@@ -573,9 +573,11 @@ static void d3d_FreePaletteData(PaletteData *pData)
 }
 
 // Converts an 8-bit palettized image into a 16-bit surface through a palette table (pitch in pixels). OURS (name);
-// the hand-written loops are in the binary (loopne / stosw / stosd: not compiler output). The 1- / 4-pixel selection
-// is part of the asm too: the binary tests with mov/and and branches with near jcc encodings even over short distances,
-// as the inline assembler emits (the compiler tests a register and uses a short je); the label names are ours.
+// the hand-written loops are in the binary (loopne / stosw / stosd: not compiler output). That the 1- / 4-pixel
+// selection (mov/and/je and the jmp over the 4-pixel loop) is part of the same asm block is a strongly supported
+// hypothesis, not proven original source: the binary tests with mov/and and branches with near jcc encodings even
+// over short distances, as ICL's inline assembler emits, while its compiler tests a register and uses a short je for
+// every C form tried (if, switch, %, != 0, a local copy); the label names are ours.
 inline void d3d_ConvertTo16Bit(uint32 width, uint32 height, void *pDest, uint32 pitch, void *pSrc, WORD *pTable)
 {
 	uint32 skip;
