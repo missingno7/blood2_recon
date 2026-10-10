@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"SDK native places scale above box in the esp frame (B2 the reverse): ICL 2.4 first-defined-highest. Micro bisection at the TU's -O1: with double angle locals ICL 2.4 orders the aggregates the other way; with float locals the micro reproduces native exactly. Native's qword temps are the double arguments to sin/cos."}

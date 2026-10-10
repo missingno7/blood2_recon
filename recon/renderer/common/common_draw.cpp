@@ -406,8 +406,9 @@ int r_InitFrustrum(ViewParams *pParams, float sx, float sy, float sz,
     ViewBoxDef box;
     // The observed LT1 wrapper uses unity scale; the legacy scale arguments are unused.
     DVector scale(1.0f, 1.0f, 1.0f);
-    double ax = g_OURS_CameraHalfPi - xFov * g_OURS_CameraHalf;
-    double ay = g_OURS_CameraHalfPi - yFov * g_OURS_CameraHalf;
+    // float half-angles (widened to double only for sin/cos): SDK 24.2a frame layout of box/scale requires it
+    float ax = g_OURS_CameraHalfPi - xFov * g_OURS_CameraHalf;
+    float ay = g_OURS_CameraHalfPi - yFov * g_OURS_CameraHalf;
     box.m_NearZ = nearZ;
     box.m_FarZ = farZ;
     box.m_WindowSize[0] = (float)(g_OURS_CameraReciprocal / (sin(ax) / cos(ax)));
