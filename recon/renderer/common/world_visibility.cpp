@@ -106,16 +106,18 @@ struct TagDrawContext // OURS: stack context layout from target stores at +0x00.
     WORD m_FrameCode; // +0x1c
 };
 // These call-target labels remain provisional; each address is binary-observed, names are OURS.
+// Unit-local helpers are static: native 0x3f370 (attachments callback) starts with the -Qip stack-to-register entry
+// and is never called directly (its callers inline it), the static-function convention of this compiler.
 extern void d3d_SetSoftSky(); // callbacks initialized at +0x08 and +0x0c.
 extern void r_CollectVisibleObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint32 *pCount); // OURS: callback target 0x407e0.
 static int r_AlwaysTrue() { return 1; } // OURS: observed unconditional visibility callback.
 extern void r_RenderWorldBlocks(TagDrawContext *pContext); // OURS: target 0x40860.
-extern void r_ProcessObjectAttachments(LTObject *pObject, uint32 callbackData); // OURS: callback target 0x3f370.
-extern void r_TagLeafObjects(Leaf *pLeaf, uint32 callbackData); // OURS: callback target 0x3f490.
+static void r_ProcessObjectAttachments(LTObject *pObject, uint32 callbackData); // OURS: callback target 0x3f370.
+static void r_TagLeafObjects(Leaf *pLeaf, uint32 callbackData); // OURS: callback target 0x3f490.
 extern void r_CollectLeafObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint32 *pCount); // OURS: callback target 0x3f3f0.
 extern int r_IsPortalVisible(void *pPortal); // 0x13310; manifest-bound common_draw function.
-extern void r_DrawBspPrepass(Node *pRoot); // OURS: target 0x3f824.
-extern void r_DrawWorldRoot(Node *pRoot); // OURS: alternate target 0x3fdd4.
+static void r_DrawBspPrepass(Node *pRoot); // OURS: target 0x3f824.
+static void r_DrawWorldRoot(Node *pRoot); // OURS: alternate target 0x3fdd4.
 extern void r_DrawSky(); // target 0x2e280; name mapping provisional.
 
 struct Surface;
@@ -366,7 +368,7 @@ extern RTexture *g_pBoundTextures[2]; // Existing d3d_texture.cpp declaration.
 extern void r_ReallyDrawFlatPoly(WorldPoly *pPoly); // Existing d3d_draw.cpp target: D3D 0x17dc0.
 extern void r_DrawTexturedWorldPoly(WorldPoly *pPoly); // OURS: D3D 0x22ae0.
 
-void r_ProcessObjectAttachments(LTObject *pObject, uint32 callbackData)
+static void r_ProcessObjectAttachments(LTObject *pObject, uint32 callbackData)
 {
     // The opaque second callback argument is passed by the visibility walker, but not read here.
     g_ObjectHandlers[pObject->m_Type].m_ProcessObjectFn(pObject);
@@ -416,7 +418,7 @@ static void r_QueueWorldPoly(WorldPoly *pPoly)
     ++g_nSkyClipperPolies;
 }
 
-void r_TagLeafObjects(Leaf *pLeaf, uint32 callbackData)
+static void r_TagLeafObjects(Leaf *pLeaf, uint32 callbackData)
 {
     pLeaf->m_FrameCode = g_CurFrameCode;
     uint32 clipMask = 0x3f;
@@ -472,7 +474,7 @@ static int r_WorldViewIntersectsSide(Plane *pPlane, int side)
     return 0;
 }
 
-void r_DrawBspPrepass(Node *pNode)
+static void r_DrawBspPrepass(Node *pNode)
 {
     TagDLink *pHead = pNode->m_pFastObjects;
     if (pHead)
@@ -512,7 +514,7 @@ void r_DrawBspPrepass(Node *pNode)
         r_DrawBspPrepass(pNode->m_Sides[1]);
 }
 
-void r_DrawWorldRoot(Node *pNode)
+static void r_DrawWorldRoot(Node *pNode)
 {
     if (pNode->m_Flags & 3)
         return;
