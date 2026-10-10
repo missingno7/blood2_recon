@@ -5796,6 +5796,15 @@
      "strict_evidence": "Inlined expansion in both accepted traversals on both D3D oracles; no separate standalone method claim"
     },
     "labels": "Reconstructed function/global/label names and new comments are OURS; original renderer TU filename remains unknown"
+   },
+   "visibility_driver_20261011": {
+    "classification": "EXACT_BINARY_RECONSTRUCTION",
+    "functions": [
+     "r_VLTagPolies"
+    ],
+    "evidence": "Typed VisitPVSRequest-compatible constructor, distinct native dummy callbacks, separate shared callee ownership, original clipping-mask lifetime and surface-flag lifetime, and native traversal-before-driver constant-pool order recover both D3D driver images. Uses existing g_ClipMask, g_nVisibleLeaves and signed g_nWorldPoliesProcessed declarations; no alias binding is weakened.",
+    "source_ancestry": "Binary-guided own reconstruction with Shogo GLX name/call-graph support and our engine request constructor as structural context.",
+    "names": "TagDrawContext and its member labels remain OURS. g_ClipMask/g_nVisibleLeaves/g_nWorldPoliesProcessed reuse existing renderer declarations and supported Shogo labels."
    }
   },
   "recon/renderer/soft/soft_stipple.cpp": {
@@ -24288,6 +24297,29 @@
      ]
     }
    ]
+  },
+  "recon/renderer/common/visit_pvs.cpp": {
+   "origin": "binary-guided own",
+   "evidence": "Shared VisitPVS family reconstructed from both D3D binary oracles, using Shogo GLX names/call graph and our engine visit_pvs.cpp as structural evidence. Complete entry and continuation bodies match both image generations with measured -O1 -Qip modes and each original compiler. Distinct empty dummy callback identities remain strict folded aliases.",
+   "renderer_visit_pvs_20261011": {
+    "classification": "BINARY_DECOMPILED",
+    "source_context": "Adapted from our existing world_visibility.cpp fast walker; engine visit_pvs.cpp and Shogo GLX names/layouts are structural evidence, not copied binary code.",
+    "names": "DummyIterateObject, DummyIterateLeaf and VisitPVS family identity are supported by Shogo GLX. Renderer r_RenderWorldBlocks/r_WalkVisibleFastNode, type/member/global labels and new comments are OURS; renderer original filename is inferred from shared engine ancestry, not independently authenticated.",
+    "strict_scope": "Only the two empty callback identities are strict; their native target is shared with the already verified empty D3D callback. No software callback RVA and no fast-traversal strict claim is invented."
+   },
+   "visit_pvs_traversal_20261011": {
+    "classification": "EXACT_BINARY_RECONSTRUCTION",
+    "functions": [
+     "r_RenderWorldBlocks",
+     "r_WalkVisibleFastNode"
+    ],
+    "source_ancestry": "Binary-guided own renderer source, adapted in private scratch from our prior unproven world_visibility.cpp fast walker and using our engine VisitPVS source as structural context. No original executable code enters reconstructed builds.",
+    "compiler_evidence": "Retail ICL3 and SDK ICL2.4 each reproduce all code bytes with -O1 -Qip; -O2 fails native stack-frame, outgoing-call and recursion shapes. No compiler replacement or verification-rule change.",
+    "version_differences": "SDK has no end-pointer store/capacity checks, always appends both child lists, post-decrements both clip counters and uses unary negative radius; retail guards space, optionally reuses the back list, compacts the front list and uses the observed zero-minus-radius expression.",
+    "names": "VisitPVS family and DummyIterate* names are supported by Shogo. Renderer function/type/member/global/helper names and new comments remain OURS unless separately cited.",
+    "scope": "Entry wrappers and recursive continuations are strict on all four renderer images. Software entry RVAs 0x27c20 / SDK 0x24130 are directly inspected native prologues and complete byte/binding matches; continuations 0x28120 / SDK 0x24610 were uniquely discovered by the unchanged oracle. Empty software callbacks remain ambiguous.",
+    "software_modes": "Unchanged software -O2 -Qip modes independently reproduce both entry and continuation pairs. Software fallback intentionally dispatches objectScratch[j], ignoring a callback-updated ppObjects pointer; D3D uses ppObjects[j]. This is observed original behavior, including the version/backend differences."
+   }
   }
  },
  "process_evidence": {

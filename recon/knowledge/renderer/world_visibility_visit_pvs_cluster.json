@@ -1,0 +1,19 @@
+{
+ "version": 1,
+ "kind": "cluster",
+ "id": "world-visibility-visit-pvs-ownership",
+ "class": "declaration/TU context",
+ "sources": [
+  "recon/renderer/common/world_visibility.cpp",
+  "recon/renderer/common/visit_pvs.cpp"
+ ],
+ "members": [],
+ "modules": [
+  "d3d.ren",
+  "soft.ren",
+  "d3d.ren@sdk24.2a",
+  "soft.ren@sdk24.2a"
+ ],
+ "new_evidence": "Shogo GLX r_VLTagPolies calls global VisitPVS(VisitPVSRequest*) at 0x3fcf0; that shared family has multiple callers and appears separately in function order (264 vs 300). Existing engine visit_pvs.cpp records the original C:\\proj\\DE\\Common\\World\\visit_pvs.cpp path and compatible 0x20-byte request layout. Native retail call at driver +0x8e targets the callee stack entry 0x40860, whereas local -Qip ownership introduces a register entry or inlines its arena. Separate-TU private builds reproduce the native driver and protect the parent ledger.",
+ "next_discriminator": "Full source split with typed request constructor, authentic distinct dummy callbacks, existing global declarations and native traversal-before-driver constant-pool order. Preserve all existing strict source ownership."
+}

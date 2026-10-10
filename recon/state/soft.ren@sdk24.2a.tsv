@@ -55,6 +55,8 @@ drawobjects.obj	?d3d_InitObjectQueues@@YAXXZ	0x18900	32	EXACT_MATCH	recon/render
 drawobjects.obj	?d3d_TermObjectModules@@YAXXZ	0x18890	64	EXACT_MATCH	recon/renderer/common/drawobjects.cpp
 drawsprite.obj	?d3d_DrawSolidSprites@@YAXXZ	0x1ed50	144	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 drawsprite.obj	?d3d_DrawTranslucentSprites@@YAXXZ	0x1ede0	144	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
+renderer_visit_pvs.obj	?r_RenderWorldBlocks@@YAXPAUTagDrawContext@@@Z	0x24130	1248	EXACT_MATCH	recon/renderer/common/visit_pvs.cpp
+renderer_visit_pvs.obj	?r_WalkVisibleFastNode@@YAXPAUFastNode@@PAPAULTObject@@H@Z	0x24610	912	EXACT_MATCH	recon/renderer/common/visit_pvs.cpp
 soft_device.obj	?d3d_DeleteContext@@YAXPAURenderContext@@@Z	0x147b0	32	EXACT_MATCH	recon/renderer/soft/soft_device.cpp
 soft_device.obj	?d3d_End3D@@YAHXZ	0x14800	48	EXACT_MATCH	recon/renderer/soft/soft_device.cpp
 soft_device.obj	?d3d_EndOptimized2D@@YAXXZ	0x14850	16	EXACT_MATCH	recon/renderer/soft/soft_device.cpp

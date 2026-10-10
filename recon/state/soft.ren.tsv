@@ -67,6 +67,8 @@ drawsprite.obj	?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z	0x1ae2
 project_screen.obj	?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x1dbf0	96	EXACT_MATCH	recon/renderer/common/project_screen.cpp
 project_screen.obj	?ProjectVertexToScreen@@YAXPAVTLVertex@@PAUViewParams@@@Z	0x12a30	112	EXACT_MATCH	recon/renderer/common/project_screen.cpp
 project_screen.obj	?r_TransformFlatClipVertex@@YAXPAVTLVertex@@PAUViewParams@@@Z	0x12aa0	144	EXACT_MATCH	recon/renderer/common/project_screen.cpp
+renderer_visit_pvs.obj	?r_RenderWorldBlocks@@YAXPAUTagDrawContext@@@Z	0x27c20	1280	EXACT_MATCH	recon/renderer/common/visit_pvs.cpp
+renderer_visit_pvs.obj	?r_WalkVisibleFastNode@@YAXPAUFastNode@@PAPAULTObject@@H@Z	0x28120	912	EXACT_MATCH	recon/renderer/common/visit_pvs.cpp
 setupmodel.obj	?d3d_GetSphereClipFlags@@YAHPAV?$_CVector@M@@MPAUDPlane_t@@PAK@Z	0x1ac70	128	EXACT_MATCH	recon/renderer/common/setupmodel.cpp
 soft_device.obj	?d3d_DeleteContext@@YAXPAURenderContext@@@Z	0x14280	32	EXACT_MATCH	recon/renderer/soft/soft_device.cpp
 soft_device.obj	?d3d_End3D@@YAHXZ	0x142e0	48	EXACT_MATCH	recon/renderer/soft/soft_device.cpp

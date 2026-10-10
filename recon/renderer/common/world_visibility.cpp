@@ -6,7 +6,7 @@
 // supported by GLX r_TagVisibleLeaves -> r_VLTagPolies(int). Other type, member, global and private callback/root names below
 // are OURS provisional labels unless a line cites an existing verified declaration; offsets/layout evidence does not authenticate names.
 // Verification by unchanged scripts/build_renderer.py: wrapper is EXACT_MATCH at d3d.ren 2.1 0x40720 and SDK 24.2a 0x36320. The static
-// r_VLTagPolies helper remains UNPROVEN at 0x40340 / SDK 0x35f20; its body is binary-guided reconstruction.
+// r_VLTagPolies driver is EXACT_MATCH at 0x40340 / SDK 0x35f20 after the all-eight gate.
 // Phase 9: leaf collector is strict on both D3D images; visible collector is strict on all four images.
 // Callback labels and the output-bound representation remain OURS; software leaf collector is unproven.
 #include "r_common.h"
@@ -99,20 +99,24 @@ struct ObjectHandler // existing renderer table layout; names from released GLX/
 };
 extern ObjectHandler g_ObjectHandlers[10];
 
-struct TagDrawContext // OURS: stack context layout from target stores at +0x00..+0x1c.
+struct TagDrawContext // OURS member names; VisitPVSRequest layout supported by Shogo.
 {
-    void *m_pWorldBounds; // +0x00
-    void *m_pWorldData; // +0x04
-    void *m_pCallbacks[5]; // +0x08 .. +0x1b
-    WORD m_FrameCode; // +0x1c
+    TagDrawContext();
+    void *m_pWorldBounds;
+    void *m_pWorldData;
+    void (*m_ObjectCallback)(LTObject *, uint32);
+    void (*m_LeafCallback)(Leaf *, uint32);
+    void (*m_AddObjects)(TagDLink *, LTObject ***, uint32 *);
+    int (*m_PortalTest)(void *);
+    uint32 m_UserData;
+    WORD m_FrameCode;
 };
 // These call-target labels remain provisional; each address is binary-observed, names are OURS.
 // Unit-local helpers are static: native 0x3f370 (attachments callback) starts with the -Qip stack-to-register entry
 // and is never called directly (its callers inline it), the static-function convention of this compiler.
-extern void d3d_SetSoftSky(); // callbacks initialized at +0x08 and +0x0c.
 extern void r_CollectVisibleObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint32 *pCount); // OURS: callback target 0x407e0.
 static int r_AlwaysTrue() { return 1; } // OURS: observed unconditional visibility callback.
-extern void r_RenderWorldBlocks(TagDrawContext *pContext); // OURS: target 0x40860.
+extern void r_RenderWorldBlocks(TagDrawContext *pContext); // OURS label for shared VisitPVS, separate TU at 0x40860.
 static void r_ProcessObjectAttachments(LTObject *pObject, uint32 callbackData); // OURS: callback target 0x3f370.
 static void r_TagLeafObjects(Leaf *pLeaf, uint32 callbackData); // OURS: callback target 0x3f490.
 extern void r_CollectLeafObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint32 *pCount); // OURS: callback target 0x3f3f0.
@@ -146,9 +150,9 @@ struct Plane // OURS field labels; normal/distance offsets follow observed 16-by
 };
 extern CMoArray<WorldPoly *> g_QueuedWorldPolies; // OURS: pointer table at RVA 0x54fd4.
 extern uint32 g_nSkyClipperPolies; // OURS: count at RVA 0x54fd0.
-extern uint32 g_SkyClipPlaneMask; // OURS: mask at RVA 0x52554.
-extern uint32 g_nWorldPoliesProcessed;
-extern uint32 g_UnknownWorldCounter529f4; // observed zeroed at 0x529f4; meaning unresolved.
+extern uint32 g_ClipMask; // Existing draw global at RVA 0x52554.
+extern int g_nWorldPoliesProcessed;
+extern int g_nVisibleLeaves; // Existing renderer statistic; Shogo g_nVisibleLeaves and D3D print callback.
 extern float g_ViewOriginX; // OURS: scalar at RVA 0x52910.
 extern float g_ViewOriginY; // OURS: scalar at RVA 0x52914.
 extern float g_ViewOriginZ; // OURS: scalar at RVA 0x52918.
@@ -215,139 +219,6 @@ inline BOOL CMoArray<WorldPoly *, DefaultCache>::Insert(DWORD index, WorldPoly *
     return TRUE;
 }
 
-static void r_VLTagPolies(int drawWorld)
-{
-    g_UnknownWorldCounter529f4 = 0;
-    g_nSkyClipperPolies = 0;
-
-    TagDrawContext context;
-    context.m_pWorldBounds = 0;
-    context.m_pWorldData = 0;
-    context.m_pCallbacks[0] = (void *)d3d_SetSoftSky;
-    context.m_pCallbacks[1] = (void *)d3d_SetSoftSky;
-    context.m_pCallbacks[2] = (void *)r_CollectVisibleObjects;
-    context.m_pCallbacks[3] = (void *)r_AlwaysTrue;
-    context.m_pCallbacks[4] = 0;
-
-    if (!drawWorld)
-    {
-        context.m_pWorldBounds = g_pWorldBounds;
-        context.m_pWorldData = g_pMainWorld->m_pWorldBsp;
-        context.m_pCallbacks[0] = (void *)r_ProcessObjectAttachments;
-        context.m_pCallbacks[1] = (void *)r_TagLeafObjects;
-        context.m_pCallbacks[2] = (void *)r_CollectLeafObjects;
-        context.m_pCallbacks[3] = (void *)r_IsPortalVisible;
-        context.m_pCallbacks[4] = 0;
-        context.m_FrameCode = g_TagObjectFrameCode;
-        r_RenderWorldBlocks(&context);
-    }
-    else
-    {
-        r_DrawBspPrepass(g_pWorldBsp->m_pDrawRoot);
-        for (uint32 leafIndex = 0; leafIndex < g_pWorldBsp->m_nLeaves; ++leafIndex)
-        {
-            Leaf *pLeaf = (Leaf *)((char *)g_pWorldBsp->m_pLeaves + leafIndex * 0x30);
-            TagDLink *pSentinel = &pLeaf->m_ObjectList;
-            for (TagDLink *pLink = pSentinel->m_pNext; pLink != pSentinel; pLink = pLink->m_pNext)
-            {
-                LTObject *pObject = *(LTObject **)((char *)pLink->m_pData + 0x18);
-                if (pObject->m_Type != 7 || !(pObject->m_Flags & 1) || pObject->m_FrameCode == g_TagObjectFrameCode)
-                    continue;
-
-                pObject->m_FrameCode = g_TagObjectFrameCode;
-                g_ObjectHandlers[pObject->m_Type].m_ProcessObjectFn(pObject);
-
-                TagAttachment *pAttachment = (TagAttachment *)pObject->m_pAttachments;
-                while (pAttachment)
-                {
-                    LTObject *pAttached = (LTObject *)g_pStruct->GetAttachmentObject(pObject, pAttachment);
-                    if (pAttached && (pAttached->m_Flags & 1) && pAttached->m_FrameCode != g_TagObjectFrameCode)
-                    {
-                        g_ObjectHandlers[pAttached->m_Type].m_ProcessObjectFn(pAttached);
-                        pAttached->m_FrameCode = g_TagObjectFrameCode;
-                    }
-                    pAttachment = pAttachment->m_pNext;
-                }
-            }
-        }
-    }
-
-    r_DrawSky();
-    if (!g_UnknownWorldDrawSwitch4e104)
-        return;
-    if (g_UnknownWorldDrawSwitch52c40)
-    {
-        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, FALSE);
-        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
-        r_DrawWorldRoot(g_pWorldBsp->m_pDrawRoot);
-        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, TRUE);
-        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
-        return;
-    }
-
-    WorldPoly **ppPoly = g_QueuedWorldPolies.GetArray();
-    while (g_nSkyClipperPolies--)
-    {
-        WorldPoly *pPoly = *ppPoly++;
-        DVector *pCenter = &pPoly->m_Center;
-        Surface *pSurface = pPoly->m_pSurface;
-        Plane *pViewPlane = pSurface->m_pPlane;
-        float distance = g_ViewOriginX * pViewPlane->m_Normal.x;
-        distance += g_ViewOriginY * pViewPlane->m_Normal.y;
-        distance += g_ViewOriginZ * pViewPlane->m_Normal.z;
-        distance -= pViewPlane->m_Distance;
-        if (distance <= 0.01f)
-            continue;
-
-        uint32 clipMask = pPoly->m_SkyClipMask;
-        g_SkyClipPlaneMask = clipMask;
-
-        int rejected = 0;
-        for (uint32 plane = 0; plane < 6; ++plane)
-        {
-            uint32 planeMask = 1 << plane;
-            if (!(g_SkyClipPlaneMask & planeMask))
-                continue;
-            float dot = g_SkyClipPlanes[plane][0] * pCenter->x;
-            dot += g_SkyClipPlanes[plane][1] * pCenter->y;
-            dot += g_SkyClipPlanes[plane][2] * pCenter->z;
-            dot -= g_SkyClipPlanes[plane][3];
-            if (dot < 0.0f - pPoly->m_Radius)
-            {
-                rejected = 1;
-                break;
-            }
-            if (dot > pPoly->m_Radius)
-                g_SkyClipPlaneMask &= ~planeMask;
-        }
-
-        if (rejected)
-            continue;
-        ++g_nWorldPoliesProcessed;
-        if (!(pSurface->m_Flags & 4))
-        {
-            if (!pSurface->m_pTexture)
-                g_FlatFn(pPoly);
-            else if (pSurface->m_Flags & 0x80)
-                g_LightmapFn(pPoly);
-            else if (pSurface->m_Flags & 0x8000)
-                g_PanningSkyFn(pPoly);
-            else
-                g_GouraudFn(pPoly);
-        }
-    }
-}
-
-void r_TagVisibleLeaves()
-{
-    if (g_pWorldBounds && g_pWorldBsp->m_nLeafListData > 0 && !g_CV_DrawWorld)
-    {
-        r_VLTagPolies(0);
-        return;
-    }
-    r_VLTagPolies(1);
-}
-
 // OURS: distinct object frame counter; not the world/leaf counter.
 extern WORD g_TagObjectFrameCode;
 // OURS provisional label: all filter offsets and link orientation are observed.
@@ -396,7 +267,7 @@ void r_CollectVisibleObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint3
 // BSP prepass 0x3f820..0x3fdcf; ordered draw 0x3fdd0..0x40333.
 // Layouts agree with engine de_world_lt1.h; copied field names are not original symbols.
 // OURS: prepass and ordered traversal are EXACT_MATCH on retail and SDK D3D after the all-eight gate.
-// Leaf tagging and the remaining visibility driver/fast walker are still UNPROVEN.
+// Leaf tagging remains UNPROVEN. Shared VisitPVS traversal proof is recorded in visit_pvs.cpp.
 // Software siblings compile for peer protection; no unlocated software algorithm is claimed.
 struct Node
 {
@@ -480,7 +351,7 @@ static void r_TagLeafObjects(Leaf *pLeaf, uint32 callbackData)
     uint32 clipMask = 0x3f;
     if (!r_WorldSphereClip(&pLeaf->m_Center, pLeaf->m_Radius, &clipMask))
         return;
-    ++g_UnknownWorldCounter529f4;
+    ++g_nVisibleLeaves;
 
     TagDLink *pHead = &pLeaf->m_ObjectList;
     for (TagDLink *pLink = pHead->m_pNext; pLink != pHead; pLink = pLink->m_pNext)
@@ -695,167 +566,132 @@ void r_DrawWorldRoot(Node *pNode)
 }
 
 
-// The fast BSP visibility walker: D3D 0x40860 / recursive continuation 0x40d20.
-// OURS names. LeafList's size WORD is not read by this algorithm; do not infer its limit.
-struct LeafList
-{
-    WORD m_PortalID, m_ListSize;
-    uint8 *m_pList;
-};
-struct WorldPortal
-{
-    char *m_pName;
-    WORD m_Unknown04, m_Flags;
-    WORD m_Index, m_Unknown0a;
-    DVector m_Center, m_Dims;
-};
-struct FastNode
-{
-    TagDLink m_Objects;
-    Node *m_pNode;
-    FastNode *m_Sides[2];
-};
-// Layout checks validate assumptions without contributing executable code.
-#include <stddef.h>
-typedef char TagCheckLeafSize[sizeof(Leaf) == 0x30 ? 1 : -1];
-typedef char TagCheckNodeSize[sizeof(Node) == 0x34 ? 1 : -1];
-typedef char TagCheckFastNodeSize[sizeof(FastNode) == 0x18 ? 1 : -1];
-typedef char TagCheckPortalSize[sizeof(WorldPortal) == 0x24 ? 1 : -1];
-typedef char TagCheckLeafPolies[offsetof(Leaf, m_ppPolies) == 0x20 ? 1 : -1];
-typedef char TagCheckObjectRadius[offsetof(LTObject, m_Radius) == 0x60 ? 1 : -1];
-typedef char TagCheckContextFrame[offsetof(TagDrawContext, m_FrameCode) == 0x1c ? 1 : -1];
-extern uint32 g_VisibilityBitIndex; // D3D +0x54fe8.
-extern uint8 *g_VisibilityBits; // D3D +0x54fec.
-extern LTObject **g_VisibilityObjectCursor; // D3D +0x555b8; callbacks may update globals.
-extern LTObject **g_VisibilityChildObjects; // D3D +0x555b4.
-extern uint32 g_VisibilityChildObjectCount; // D3D +0x555bc.
-typedef void (*TagProcessObjectFn)(LTObject *, uint32);
-typedef void (*TagProcessLeafFn)(Leaf *, uint32);
-typedef void (*TagCollectObjectsFn)(TagDLink *, LTObject ***, uint32 *);
-typedef int (*TagPortalVisibleFn)(WorldPortal *);
 
-static int r_ReadVisibilityBit()
+extern void DummyIterateObject(LTObject *, uint32);
+extern void DummyIterateLeaf(Leaf *, uint32);
+
+inline TagDrawContext::TagDrawContext()
 {
-    uint32 index = g_VisibilityBitIndex++;
-    return (g_VisibilityBits[index >> 3] & (1 << (index & 7))) != 0;
+    m_pWorldBounds = 0;
+    m_pWorldData = 0;
+    m_ObjectCallback = DummyIterateObject;
+    m_LeafCallback = DummyIterateLeaf;
+    m_AddObjects = r_CollectVisibleObjects;
+    m_PortalTest = (int (*)(void *))r_AlwaysTrue;
+    m_UserData = 0;
 }
 
-static void r_DispatchVisibilityObjects(LTObject **ppObjects, uint32 count)
+static void r_VLTagPolies(int drawWorld)
 {
-    g_VisibilityObjectCursor = ppObjects;
-    while (count--)
-    {
-        LTObject *pObject = *g_VisibilityObjectCursor;
-        if (pObject->m_FrameCode != g_pTagDrawContext->m_FrameCode)
-        {
-            pObject->m_FrameCode = g_pTagDrawContext->m_FrameCode;
-            ((TagProcessObjectFn)g_pTagDrawContext->m_pCallbacks[0])(
-                pObject, (uint32)g_pTagDrawContext->m_pCallbacks[4]);
-        }
-        ++g_VisibilityObjectCursor;
-    }
-}
+    TagDrawContext context;
+    g_nVisibleLeaves = 0;
+    g_nSkyClipperPolies = 0;
 
-// For child 0, reserve separate space when child 1 can reuse the original list.
-// The strict '<' capacity check is observed, including rejection of exact fits.
-static uint32 r_SelectVisibilityObjects(LTObject **ppObjects, uint32 count,
-                                       LTObject **ppOutput, Plane *pPlane, int side)
-{
-    uint32 selected = 0;
-    if (ppOutput + count >= g_ObjectOutputLimit)
-        return 0;
-    for (uint32 i = 0; i < count; ++i)
+    if (drawWorld)
     {
-        LTObject *pObject = ppObjects[i];
-        if (pObject->m_FrameCode == g_pTagDrawContext->m_FrameCode)
-            continue;
-        float distance = r_WorldPlaneDistance(pPlane, &pObject->m_Pos);
-        if (side ? distance > 0.0f - pObject->m_Radius : distance < pObject->m_Radius)
-            ppOutput[selected++] = pObject;
-    }
-    return selected;
-}
-
-static void r_WalkVisibleFastNode(FastNode *pFastNode, LTObject **ppObjects, uint32 count)
-{
-    for (;;)
-    {
-        ((TagCollectObjectsFn)g_pTagDrawContext->m_pCallbacks[2])(
-            &pFastNode->m_Objects, &ppObjects, &count);
-        Leaf *pLeaf = pFastNode->m_pNode->m_pLeaf;
-        if (pLeaf && r_ReadVisibilityBit())
+        r_DrawBspPrepass(g_pWorldBsp->m_pDrawRoot);
+        for (uint32 leafIndex = 0; leafIndex < g_pWorldBsp->m_nLeaves; ++leafIndex)
         {
-            ((TagProcessLeafFn)g_pTagDrawContext->m_pCallbacks[1])(
-                pLeaf, (uint32)g_pTagDrawContext->m_pCallbacks[4]);
-            r_DispatchVisibilityObjects(ppObjects, count);
-            count = 0;
-        }
-        int leftEligible = pFastNode->m_Sides[0]->m_pNode->m_Flags & 8;
-        int rightEligible = pFastNode->m_Sides[1]->m_pNode->m_Flags & 8;
-        if (leftEligible && r_ReadVisibilityBit())
-        {
-            LTObject **ppLeft = rightEligible ? ppObjects + count : ppObjects;
-            g_VisibilityChildObjectCount = r_SelectVisibilityObjects(
-                ppObjects, count, ppLeft, pFastNode->m_pNode->m_pPlane, 0);
-            g_VisibilityChildObjects = ppLeft;
-            if (!rightEligible)
+            Leaf *pLeaf = (Leaf *)((char *)g_pWorldBsp->m_pLeaves + leafIndex * 0x30);
+            for (TagDLink *pLink = pLeaf->m_ObjectList.m_pNext;
+                 pLink != &pLeaf->m_ObjectList; pLink = pLink->m_pNext)
             {
-                count = g_VisibilityChildObjectCount;
-                ppObjects = g_VisibilityChildObjects;
-                pFastNode = pFastNode->m_Sides[0];
-                continue; // Original tail path: no recursive stack growth for a single side.
+                LTObject *pObject = *(LTObject **)((char *)pLink->m_pData + 0x18);
+                if (pObject->m_Type == 7 && (pObject->m_Flags & 1) &&
+                    pObject->m_FrameCode != g_TagObjectFrameCode)
+                {
+                    pObject->m_FrameCode = g_TagObjectFrameCode;
+                    r_ProcessObjectAttachments(pObject, g_TagObjectFrameCode);
+                }
             }
-            r_WalkVisibleFastNode(pFastNode->m_Sides[0],
-                                 g_VisibilityChildObjects, g_VisibilityChildObjectCount);
         }
-        if (rightEligible && r_ReadVisibilityBit())
-        {
-            count = r_SelectVisibilityObjects(ppObjects, count, ppObjects,
-                                             pFastNode->m_pNode->m_pPlane, 1);
-            pFastNode = pFastNode->m_Sides[1];
-            continue;
-        }
+
+    }
+    else
+    {
+        context.m_pWorldBounds = g_pWorldBounds;
+        context.m_pWorldData = g_pMainWorld->m_pWorldBsp;
+        context.m_FrameCode = g_TagObjectFrameCode;
+        context.m_ObjectCallback = (void (*)(LTObject *, uint32))r_ProcessObjectAttachments;
+        context.m_LeafCallback = (void (*)(Leaf *, uint32))r_TagLeafObjects;
+        context.m_AddObjects = (void (*)(TagDLink *, LTObject ***, uint32 *))r_CollectLeafObjects;
+        context.m_PortalTest = (int (*)(void *))r_IsPortalVisible;
+        r_RenderWorldBlocks(&context);
+    }
+    r_DrawSky();
+    if (!g_UnknownWorldDrawSwitch4e104)
         return;
+    if (g_UnknownWorldDrawSwitch52c40)
+    {
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, FALSE);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
+        r_DrawWorldRoot(g_pWorldBsp->m_pDrawRoot);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, TRUE);
+        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
+        return;
+    }
+
+    WorldPoly **ppPoly = g_QueuedWorldPolies.GetArray();
+    while (g_nSkyClipperPolies--)
+    {
+        WorldPoly *pPoly = *ppPoly;
+        {
+            Plane *pViewPlane = pPoly->m_pSurface->m_pPlane;
+            float distance = g_ViewOriginX * pViewPlane->m_Normal.x;
+            distance += g_ViewOriginY * pViewPlane->m_Normal.y;
+            distance += g_ViewOriginZ * pViewPlane->m_Normal.z;
+            distance -= pViewPlane->m_Distance;
+            if (distance <= 0.01f)
+                goto nextQueuedPoly;
+        }
+        g_ClipMask = pPoly->m_SkyClipMask;
+        if (g_ClipMask)
+        {
+            float *pPlane = g_SkyClipPlanes[0];
+            for (uint32 plane = 0; plane < 6; pPlane += 4, ++plane)
+            {
+                if (g_ClipMask & (1 << plane))
+                {
+                    float dot = pPlane[0] * pPoly->m_Center.x;
+                    dot += pPlane[1] * pPoly->m_Center.y;
+                    dot += pPlane[2] * pPoly->m_Center.z;
+                    dot -= pPlane[3];
+                    if (dot < 0.0f - pPoly->m_Radius)
+                        goto nextQueuedPoly;
+                    if (dot > pPoly->m_Radius)
+                        g_ClipMask &= ~(1 << plane);
+                }
+            }
+        }
+        ++g_nWorldPoliesProcessed;
+        {
+            uint32 flags = pPoly->m_pSurface->m_Flags;
+            if (!(flags & 4))
+            {
+                if (pPoly->m_pSurface->m_pTexture)
+                {
+                    if (flags & 0x80)
+                        g_LightmapFn(pPoly);
+                    else if (flags & 0x8000)
+                        g_PanningSkyFn(pPoly);
+                    else
+                        g_GouraudFn(pPoly);
+                }
+                else
+                    g_FlatFn(pPoly);
+            }
+        }
+    nextQueuedPoly:
+        ++ppPoly;
     }
 }
 
-void r_RenderWorldBlocks(TagDrawContext *pContext)
+void r_TagVisibleLeaves()
 {
-    // Observed fixed pointer arena: 0x4e20 bytes = 5000 pointers on the historical ABI.
-    LTObject *objectScratch[5000];
-    g_pTagDrawContext = pContext;
-    g_ObjectOutputLimit = objectScratch + 5000;
-    Leaf *pStartLeaf = (Leaf *)pContext->m_pWorldBounds;
-    WorldBsp *pBsp = (WorldBsp *)pContext->m_pWorldData;
-    if (!pStartLeaf || pStartLeaf->m_nLeafLists == 0)
+    if (g_pWorldBounds && g_pWorldBsp->m_nLeafListData > 0 && !g_CV_DrawWorld)
     {
-        // Without a starting visibility list the renderer collects every fast node's objects.
-        // This branch does not call the leaf callback and does not frame-stamp the objects.
-        for (uint32 i = 0; i < pBsp->m_nFastNodes; ++i)
-        {
-            LTObject **ppObjects = objectScratch;
-            uint32 count = 0;
-            ((TagCollectObjectsFn)pContext->m_pCallbacks[2])(
-                &pBsp->m_pFastNodes[i].m_Objects, &ppObjects, &count);
-            for (uint32 j = 0; j < count; ++j)
-                ((TagProcessObjectFn)pContext->m_pCallbacks[0])(
-                    ppObjects[j], (uint32)pContext->m_pCallbacks[4]);
-        }
+        r_VLTagPolies(0);
         return;
     }
-    for (uint32 i = 0; i < pStartLeaf->m_nLeafLists; ++i)
-    {
-        LeafList *pList = &pStartLeaf->m_pLeafLists[i];
-        if (i != 0)
-        {
-            WorldPortal *pPortal = &pBsp->m_pPortals[pList->m_PortalID];
-            if (!(pPortal->m_Flags & 1) ||
-                !((TagPortalVisibleFn)pContext->m_pCallbacks[3])(pPortal))
-                continue;
-        }
-        g_VisibilityBitIndex = 0;
-        g_VisibilityBits = pList->m_pList;
-        r_WalkVisibleFastNode(pBsp->m_pFastRoot, objectScratch, 0);
-    }
-    // Globals retain the last cursor/context/arena bounds, as in the original function.
+    r_VLTagPolies(1);
 }

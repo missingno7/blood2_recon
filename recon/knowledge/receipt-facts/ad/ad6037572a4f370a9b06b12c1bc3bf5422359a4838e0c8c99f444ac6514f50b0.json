@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Recover native VisitPVS first-level inlining, reference callback types and clip helper signatures in the new source context; do not retry whole-driver small-body source inside the drawing TU."}
