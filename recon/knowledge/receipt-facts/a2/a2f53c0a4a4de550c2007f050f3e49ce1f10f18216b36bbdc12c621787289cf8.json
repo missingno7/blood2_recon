@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"after":{"candidate_size":800,"differing_bytes":159,"exact_prefix":53,"exact_suffix":2,"first_difference":53,"original_size":796},"before":{"candidate_size":816,"differing_bytes":205,"exact_prefix":41,"exact_suffix":14,"first_difference":41,"original_size":796}}}

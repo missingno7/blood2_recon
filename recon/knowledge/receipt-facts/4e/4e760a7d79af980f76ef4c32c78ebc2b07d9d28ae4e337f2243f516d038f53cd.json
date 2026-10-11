@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["fxch R(3)","mov R, dword ptr [R + 0x28]","fst dword ptr [R + 0x14]","fadd dword ptr [R + 0x20]","fxch R(2)"],["fxch R(3)","mov R, dword ptr [R + 0x28]","mov R, dword ptr [R + 0x128]","fst dword ptr [R + 0x14]","fadd dword ptr [R + 0x20]"]]}

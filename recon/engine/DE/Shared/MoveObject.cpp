@@ -137,6 +137,12 @@ void	w_TransformWorldModel(WorldModelInstance *pWorldModel, DMatrix *pTransform)
 #define MAX_WM_OBJECTS		32			// OURS: name
 
 // Inline helpers (Shogo Linux names; defined with the object headers there).
+// OURS: original identity conversion helper, Shogo Linux ToWorldModel at 0xa60c4.
+inline WorldModelInstance *ToWorldModel(DObject *pObj)
+{
+    return (WorldModelInstance*)pObj;
+}
+
 inline DDWORD IsPhysical(DDWORD flags)			{return flags & (FLAG_SOLID|FLAG_TOUCH_NOTIFY);}
 inline BOOL IsServerObject(DObject *pObj)		{return pObj->sd != NULL;}
 
@@ -1217,14 +1223,14 @@ inline BOOL CheckIntersectOnMovement(MoveState *pState, DObject *pTestObj)
 					if(pTestObj->HasWorldModel() && !(pTestObj->m_Flags & FLAG_BOXPHYSICS))
 					{
 						bStopped = CollideAgainstWorld(pState,
-							((WorldModelInstance*)pTestObj)->m_pWorldData->m_pOriginalBsp,
+							(ToWorldModel(pTestObj))->m_pWorldData->m_pOriginalBsp,
 							pState->m_pObj, *pState->m_pStartPos, vTempDestPos,
 							FALSE, FALSE);
 					}
 					else if(pState->m_pObj->HasWorldModel() && !(pState->m_pObj->m_Flags & FLAG_BOXPHYSICS))
 					{
 						bStopped = CollideAgainstWorld(pState,
-							((WorldModelInstance*)pState->m_pObj)->m_pWorldData->m_pOriginalBsp,
+							(ToWorldModel(pState->m_pObj))->m_pWorldData->m_pOriginalBsp,
 							pTestObj, *pState->m_pStartPos, vTempDestPos,
 							FALSE, FALSE);
 					}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":null,"func":"?MatMul@@YAXPAUDMatrix@@00@Z","hits":[],"obj":"MoveObject.obj","problems":["copy not kept by the linker; proven from another TU"],"size":720,"status":"IGNORED"}}

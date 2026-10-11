@@ -307,6 +307,7 @@ MoveObject.obj	?GrowDim@@YAXPAUMoveState@@HAAM@Z	0x3d2f0	640	EXACT_MATCH	recon/e
 MoveObject.obj	?Inherit@MoveState@@QAEXPAU1@PAVDObject@@@Z	0x3ce50	48	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?InitialWorldModelRotate@@YAXPAUWorldModelInstance_t@@@Z	0x39d50	176	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?MagSqr@?$_CVector@M@@QBEMXZ	0x3e620	64	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
+MoveObject.obj	?MaybeCollideWorldModel@@YAXPAUMoveState@@PAVDObject@@@Z	0x3de60	1696	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?Norm@?$_CVector@M@@QAEXM@Z	0x3e730	112	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?RecurseAndCollideWorldModel@@YAXPAUMoveState@@PAUFastNode_t@@@Z	0x3e500	256	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?RetransformWorldModel@@YAXPAUWorldModelInstance_t@@@Z	0x39940	64	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp

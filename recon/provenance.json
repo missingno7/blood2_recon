@@ -681,7 +681,24 @@
      "worker": "engine-converge-1",
      "evidence": "Eight nativeRVA/extents anchored by fixed-context caller disassembly/atlas/Shogo; sourcealreadycomplete. See engine-converge-1-move-anchors. Header/spill/x87residuesmeasured, layoutnotguessed."
     }
-   ]
+   ],
+   "native_worldmodel_conversion_20261011": {
+    "classification": "SIBLING_API_GUIDED_WITH_SCOPED_STRICT_PROOF",
+    "source_sha256": "ff199784008421f6aa77322c4e8647997299b5be8cf40e9da70f3240ec530255",
+    "publication": "recon/results/20261011T135348555597Z-worker-d73edbcfb1e0.json",
+    "functions": {
+     "Client.exe": {
+      "MaybeCollideWorldModel": [
+       "0x3de60",
+       1696,
+       "EXACT_MATCH"
+      ]
+     }
+    },
+    "evidence": "Original ELF ToWorldModel identity conversion and two CheckIntersectOnMovement call relocations replace only two raw casts with actual used API calls. Closest Windows debug independently identifies ObjectMgr.h line41 assertion and identity return. Complete source uses ordinary C++ cast; no binary code enters builds. Whole-image unique match, all references and three clean all-eight builds protect all prior facts.",
+    "measurement": "MaybeCollideWorldModel1685 functional native bytes plus11 matching NOP bytes form1696 ledger extent. Client CheckIntersectOnMovement3792->3936 candidate/native3929+7 identical NOPs,2745->6 complete masked differences first+0xbb. Six bytes are three independent pointer reload ordering operands at loop re-entry; remaining code aligns. Other unresolved/accepted movement bodies retain.",
+    "remaining": "Broader actual API closure improves DoSolidWMCollision but changes a protected parent or other unresolved bodies; private. Single recovered parameter spelling is complete-object identical and remains private. Helper placement/view and BloodII exact parameter spelling remain OURS/uncertain."
+   }
   },
   "recon/engine/units/engine_avp2/SoundMgr.cpp": {
    "origin": "AVP2-Reconstructed",
@@ -5867,6 +5884,13 @@
     "literal_evidence": "Native zero-distance fallback is 65000.0f at retail 0x644f4 / SDK 0x604b4. BSP and inline-first-node threshold is 0.001f at retail 0x64500/0x64508 and SDK 0x604c0/0x604c8. The prior UNPROVEN driver's 1.0 fallback and private BSP 0.01 threshold assumptions are falsified. BSP literals were corrected before promotion; the driver remains UNPROVEN.",
     "names": "r_DrawBSP(Node_t*,unsigned long) is supported by Shogo software symbols. New helpers, partial types, fields and comments are OURS. Existing provisional g_pWorldBounds corresponds to the viewer-leaf global; +0x28 float meaning and original Windows TU filename remain uncertain.",
     "unresolved": "Software r_VLTagPolies remains UNPROVEN: 272/288-byte candidates, 92/104 differing bytes from +0x63. Source-selection use contexts are recorded as falsified; no driver strict claim is added."
+   },
+   "leaf_PVS_distance_20261011": {
+    "classification": "DESCENDANT_MEANING_WITH_NATIVE_LAYOUT_SOURCE_MAINTENANCE",
+    "source_sha256": "9156e21de7aaeec5f1fc54dc3d8389d356f0f31c290f7be9e11ed7825028daa0",
+    "publication": "recon/results/20261011T140215619877Z-worker-fd6671d26930.json",
+    "evidence": "Released descendant Leaf::m_MaxVisDist documentation, CalcLeafVisDist center/radius maximum and float serialization agree with the BloodII reconstructed loader slot+0x28 and native software float reads. Replace provisional uint32/duplicate bounds view with the coherent Leaf float. Original BloodII field spelling remains unproven; descendant name and reconstruction comments labelled.",
+    "measurement": "All renderer body/reference responses unchanged; three clean all-eight builds retain every accepted/protected fact. Software driver remains UNPROVEN272/288 candidate bytes,92/104 differences first+0x63; native65000.0f fallback and0.001f BSP threshold retained. No strict gain."
    }
   },
   "recon/renderer/soft/soft_stipple.cpp": {
@@ -21424,7 +21448,15 @@
      ]
     }
    ],
-   "notes": "Back-evolved to LT1 using static Blood II dual oracles, Shogo CalcMotion signature and existing proven MotionInfo/DObject layouts. Seed locals retained; invented Node partial view/comments explicitly labelled OURS. No original source claimed."
+   "notes": "Back-evolved to LT1 using static Blood II dual oracles, Shogo CalcMotion signature and existing proven MotionInfo/DObject layouts. Seed locals retained; invented Node partial view/comments explicitly labelled OURS. No original source claimed.",
+   "native_dataflow_20261011": {
+    "classification": "SIBLING_SOURCE_GUIDED_WRITTEN_UNPROVEN",
+    "source_sha256": "0b353c539a394932ccbc8e27b4c90f8958a6caacbee03a2a8aa75f727c352687",
+    "publication": "recon/results/20261011T133751934928Z-worker-8d2dd44339e1.json",
+    "evidence": "Closest Windows debug and no-inline ELF recover used vector/scalar staging, normal multiplication, tangent velocity, force accumulation and separate standing-disable stores. Bounded source increment preserves emitted Server MagSqr and Client constructor/operator+= copies, unlike the larger private macro donor. No forced calls, flags, ignore rules or parent claims changed.",
+    "measurement": "Server CalcMotion1534->1324 differing bytes,1814/native1847 first+5; Client2704->2497,2976/native2921 first+2. Cross58/8 first+0xa unchanged. No new strict claim.",
+    "remaining": "Actual q/slope magnitude macro/method TU context unresolved. Private macro donor74Server/1777Client drops two protected ignored Client copies and remains refused. Existing evidenced MotionInfo constructor closure does not restore emission. New scalar/local names and evidence comments OURS."
+   }
   },
   "recon/engine/units/engine_avp2/de_objects.cpp": {
    "origin": "AVP2-Reconstructed",
@@ -23941,6 +23973,27 @@
     "evidence": "Fresh shipping and closest sibling audit corrects old pinned hypotheses: overlap +/-0.1 bands; orientation rereads original input after output stores; static recursive interpolation and pointer rereads; zero edge threshold and original released reversed-cross macros. Original released vector handedness retained; these bodies remain unproven. No unused pPlane or obsolete epsilon source remains.",
     "measurement": "Server iterative509->35 masked differences, recursive362->216, convex218->6; Client iterative727->515, recursive757->205. All remain UNPROVEN; parent48-byte helper retained. Initialized literal and aligned static point/scalar/guard correspondence audited.",
     "names": "Original exact LT1 TU attribution remains uncertain. Source/helper/local names and comments OURS; original AppHeaders vector handedness preserved."
+   },
+   "native_loop_context_20261011": {
+    "classification": "SIBLING_SOURCE_GUIDED_WITH_SCOPED_STRICT_PROOFS",
+    "source_sha256": "b0f1261b63b083c48d795a5940465d1cfcfd5c2faf8bf1d1af4ef272440c5841",
+    "publication": "recon/results/20261011T132600388101Z-worker-8d349aeb774d.json",
+    "functions": {
+     "Server.dll": {
+      "IntersectLineNode": [
+       "0x1158e",
+       403,
+       "EXACT_MATCH"
+      ],
+      "InsideConvex": [
+       "0x11721",
+       270,
+       "EXACT_MATCH"
+      ]
+     }
+    },
+    "evidence": "Original Shogo Windows debug exposes both constant-true walker loops; Windows and no-inline Linux independently initialize the polygon cursor at for-loop entry after end/previous pointers. Genuine control/dataflow corrections, declarations unchanged. All relocations, initialized scalars, guard/static interpolation and cleanup targets proved by whole-image search and three clean all-eight builds.",
+    "remaining": "Server iterative577 remains UNPROVEN39 differing bytes first+0xa1; Client iterative800/native797 remains515 first+0x68; recursive800/native796 improves205->159 first+0x35. Original exact TU attribution and reconstructed names/comments remain uncertain/OURS."
    }
   },
   "recon/renderer/d3d/d3d_list_device_caps.cpp": {

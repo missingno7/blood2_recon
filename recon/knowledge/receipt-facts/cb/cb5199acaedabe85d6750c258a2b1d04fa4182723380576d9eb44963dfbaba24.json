@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["_sqrt","0x2c2b4","ignored copy: not bound"]],"func":"?Mag@?$_CVector@M@@QBEMXZ","obj":"MoveObject.obj","problems":["copy not kept by the linker; proven from another TU"],"qfunc":"?Mag@?$_CVector@M@@QBEMXZ","raw_equal":true,"rva":"0x3de8","size":43,"status":"IGNORED","unique_hit":true}}

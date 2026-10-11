@@ -3,6 +3,8 @@
 // MotionInfo and DObject offsets reuse the proven LT1 manager view. Function/TU
 // identity follows Shogo symbols and its placement before MoveObject.cpp.
 // Local names/comments are seed-derived unless explicitly marked OURS.
+// OURS: native-guided vector/scalar dataflow from Shogo Windows debug and ELF.
+// CalcMotion remains UNPROVEN; magnitude macro/method context remains unresolved.
 #include <math.h>
 #include "servermgr_lt1.h"
 
@@ -30,11 +32,11 @@ BOOL CalcMotion(MotionInfo *pInfo)
 #define dr (pInfo->m_Offset)
 #define dt (pInfo->m_dt)
 
+    bFriction = FALSE;
     timeIntegral = dt * dt * 0.5f;
     accelDelta.Init();
     velocityMagSqr = v.MagSqr();
     accelMagSqr = a.MagSqr();
-    bFriction = FALSE;
     n = NULL;
     if(velocityMagSqr < 0.1f)
     {
@@ -52,13 +54,18 @@ BOOL CalcMotion(MotionInfo *pInfo)
         if(pObj->m_pStandingOn)
         {
             if(velocityMagSqr < 0.1f && accelMagSqr < 0.1f)
-                goto DisablePhysics;
+            {
+                VEC_SET(pObj->m_Velocity, 0, 0, 0);
+                VEC_SET(pObj->m_Acceleration, 0, 0, 0);
+                pObj->m_InternalFlags &= ~IFLAG_APPLYPHYSICS;
+                return FALSE;
+            }
             if(pObj->m_pNodeStandingOn)
                 n = &pObj->m_pNodeStandingOn->m_pPlane->m_Normal;
             else
             {
                 n = &objectNormal;
-                objectNormal = -pInfo->m_ForceDir;
+                VEC_MULSCALAR(objectNormal, pInfo->m_ForceDir, -1.0f);
             }
             // OURS: LT1 constructs tangent directions with the released
             // reversed Cross convention; the AVP2 projection block is newer.
@@ -69,7 +76,9 @@ BOOL CalcMotion(MotionInfo *pInfo)
                 {
                     VEC_NORM(q);
                     slopeAccel = q.Cross(*n);
-                    a = slopeAccel * (float)sqrt(accelMagSqr);
+                    // OURS: scalar name; staging proven by Shogo debug 0x34769..0x3478e.
+                    float fAccelMag = (float)sqrt(accelMagSqr);
+                    a = slopeAccel * fAccelMag;
                 }
             }
             if(velocityMagSqr > 0.001f)
@@ -84,47 +93,57 @@ BOOL CalcMotion(MotionInfo *pInfo)
                 {
                     VEC_INIT(slopeVel);
                 }
-                fExp = v.Dot(*n);
-                if(fExp < 0.001f)
+                // OURS: scalar name; native normal dot has its own local.
+                float fNormalDot = v.Dot(*n);
+                if(fNormalDot < 0.001f)
                 {
                     if(slopeVel.MagSqr() < 0.001)
                     {
-                        VEC_INIT(v);
+                        v.Init();
                         velocityMagSqr = 0;
                     }
                     else
                     {
-                        if(fExp <= -10.0f)
+                        if(fNormalDot <= -10.0f)
                         {
-                            v -= *n * (fExp + 10.0f);
+                            // OURS: scalar name; Shogo debug stages at 0x34959..0x34976.
+                            float fClampScale = fNormalDot + 10.0f;
+                            vTemp = *n * fClampScale;
+                            v -= vTemp;
                             velocityMagSqr = v.MagSqr();
                         }
-                        vTemp = slopeVel * v.Dot(slopeVel);
-                        if(vTemp.MagSqr() > 1.0f)
+                        // OURS: scalar name; native reuses this slot for dot and magnitude.
+                        float fTangent = slopeVel.Dot(v);
+                        vel = slopeVel * fTangent;
+                        fTangent = vel.MagSqr();
+                        if(fTangent > 1.0f)
                             bFriction = TRUE;
                         else
                         {
-                            VEC_INIT(v);
+                            v.Init();
                             velocityMagSqr = 0;
                         }
                     }
                 }
                 if(velocityMagSqr >= 0.1f && pInfo->m_ForceMag > 0.001f)
                 {
-                    fExp = pInfo->m_Force.Dot(*n);
-                    if(fExp < pInfo->m_SlideRatio * pInfo->m_ForceMag)
-                        accelDelta = *n * fExp;
+                    // OURS: scalar name; Shogo debug stages force dot at 0x34aa5.
+                    float fForceDot = pInfo->m_Force.Dot(*n);
+                    if(fForceDot < pInfo->m_SlideRatio * pInfo->m_ForceMag)
+                    {
+                        vTemp = *n * fForceDot;
+                        accelDelta += vTemp;
+                    }
                     else
-                        accelDelta = pInfo->m_Force;
+                        accelDelta += pInfo->m_Force;
                 }
             }
         }
         else
-            accelDelta = pInfo->m_Force;
+            accelDelta += pInfo->m_Force;
     }
     else if(velocityMagSqr < 0.1f && accelMagSqr < 0.1f)
     {
-DisablePhysics:
         pObj->m_Velocity.Init();
         pObj->m_Acceleration.Init();
         pObj->m_InternalFlags &= ~IFLAG_APPLYPHYSICS;

@@ -1,5 +1,5 @@
 // Recovered ordinary source for the native LT1 world BSP line walkers.
-// WRITTEN-UNPROVEN: original translation-unit attribution remains unresolved.
+// Original translation-unit attribution remains unresolved; proof is per image in the ledger.
 // Ancestry: AVP2 / Katana intersect_line.cpp; names IntersectLine,
 // IntersectLineNode and InsideConvex are corroborated by Shogo Linux symbols.
 // OURS: IntersectLineState/member/local names and these evidence comments.
@@ -8,7 +8,7 @@
 // original-start reread after hit stores, solid edges rejected below zero,
 // and 400 x32 deferred entries with a nested OUT-leaf pop loop.
 // Actual LT1 VEC_CROSS reverses mathematical argument order; preserve it.
-// Private lane evidence and tested falsifiers: converge-engine-line-1011.
+// Private source evidence/falsifiers: converge-engine-line-1011 and continue-line-1011.
 
 #include "bdefs.h"
 #include <math.h>
@@ -46,11 +46,10 @@ inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPoint)
         return FALSE;
 
     pNormal = &pPoly->m_pSurface->m_pPlane->m_Normal;
-    pCur = pPoly->m_Vertices;
     pEnd = pPoly->m_Vertices + pPoly->m_nVertices;
     pPrev = pEnd - 1;
 
-    for (; pCur != pEnd; pPrev = pCur, ++pCur)
+    for (pCur = pPoly->m_Vertices; pCur != pEnd; pPrev = pCur, ++pCur)
     {
         VEC_SUB(vTemp, *pPrev->m_pPoint, *pCur->m_pPoint);
         VEC_CROSS(edgePlane.m_Normal, *pNormal, vTemp);
@@ -83,7 +82,7 @@ Node *IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
     VEC_COPY(point1, *pPoint1);
     VEC_COPY(point2, *pPoint2);
 
-    for (;;)
+    while (1)
     {
         while (pRoot->m_Flags & 1)
         {
@@ -158,7 +157,7 @@ BOOL IntersectLineNode(Node *pRoot, IntersectRequest *pRequest)
     static float intersectionT;
     int side;
 
-    for (;;)
+    while (1)
     {
         if (pRoot->m_Flags & 3)
             return FALSE;

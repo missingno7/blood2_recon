@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"stp st(0)\n--- insert target[912:912] candidate[929:931]\n  C  b77  pop esi\n  C  b78  pop ebp\n--- replace target[914:915] candidate[933:935]\n  T  b4e  add esp, 0x58\n  C  b81  pop ebx\n  C  b82  add esp, 0x64\n--- replace target[917:918] candidate[937:938]\n  T  b54  fld dword ptr [0x47fb54]\n  C  b88  fld dword ptr [0]\n"}

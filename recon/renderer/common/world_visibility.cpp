@@ -47,7 +47,9 @@ struct Leaf // OURS: partial leaf layout; offsets follow engine wave 4.
     WorldPoly **m_ppPolies;
     WORD m_nPolies;
     WORD m_FrameCode; // Renderer observation +0x26.
-    uint32 m_Unknown28;
+    // Name from surviving LT descendant de_world.h; original B2 spelling unproven.
+    // Native software +0x28 supplies the maximum PVS distance; zero selects 65000.0f.
+    float m_MaxVisDist;
     WORD m_nLeafLists, m_Unknown2e;
 };
 
@@ -442,11 +444,6 @@ struct ViewParams // Partial layout agrees with the existing common_draw.cpp pro
     DVector m_Pos;
 };
 extern ViewParams g_ViewParams;
-struct SoftWorldBoundsView // OURS: +0x28 float meaning remains provisional.
-{
-    uint8 m_Unknown00[0x28];
-    float m_Distance;
-};
 static Plane s_SoftClipPlanes[6]; // OURS: renderer working copy at retail0x5c5d0 / SDK0x585c0.
 
 
@@ -663,11 +660,11 @@ static void r_VLTagPolies(int drawWorld)
     memcpy(s_SoftClipPlanes, g_SkyClipPlanes, sizeof(s_SoftClipPlanes));
     if (g_pWorldBounds && !drawWorld)
     {
-        SoftWorldBoundsView *pBounds = (SoftWorldBoundsView *)g_pWorldBounds;
+        Leaf *pBounds = (Leaf *)g_pWorldBounds;
         // Native viewer-leaf distance is replaced by 65000.0f when zero; literal directly measured.
         float distance = 65000.0f;
-        if (pBounds->m_Distance)
-            distance = pBounds->m_Distance;
+        if (pBounds->m_MaxVisDist)
+            distance = pBounds->m_MaxVisDist;
         DVector point;
         VEC_MULSCALAR(point, g_ViewParams.m_Forward, distance);
         VEC_ADD(point, point, g_ViewParams.m_Pos);
