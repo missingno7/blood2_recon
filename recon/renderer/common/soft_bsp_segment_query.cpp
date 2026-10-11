@@ -92,4 +92,3 @@ Node *ours_QueryWorldNode_00c390(Node *rootNode,
         }
     }
 }
-

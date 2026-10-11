@@ -24415,7 +24415,7 @@
   "recon/renderer/common/soft_bsp_segment_query.cpp": {
    "origin": "binary-guided own, using the reconstructed D3D query as ordinary algorithm/interface ancestry",
    "classification": "BINARY_DECOMPILED",
-   "source_sha256": "14fb6df0601da67ccc9bc229a88693c0ac9644b1a9a42a544f837ee8d190670d",
+   "source_sha256": "02c8ba952169c39f79733e3e08911fa92901ea0e76d63e7512021bfc19b43267",
    "source_ancestry": {
     "file": "recon/renderer/d3d/d3d_bsp_segment_query.cpp",
     "sha256": "b5755e4ed1181e74da6fd987a16d3c9b4ce604610bb8adfdee20c9ceceee0573",
@@ -24439,7 +24439,12 @@
    "source_status": "Retail query EXACT_MATCH at0x8090/848; SDK query remains UNPROVEN at0x81c0. Functional native return extents845/813; strict ledger extent includes original matching alignment padding.",
    "evidence": "All four renderers and both engine shipping copies, plus Shogo symbols/callers, independently establish six-formal callback interface,400x32 traversal, +/-0.1 overlap, original-point orientation reread, and layout. Software single-pop source under unchanged module-default /O2 -Qip yields the retail strict result. Newly registered source passed three clean all-eight builds; parent accepted rows retained.",
    "remaining": "SDK stack allocation/context differs. Role-normalized diagnostic is explicitly not proof and never changes verification.",
-   "names": "Reconstructed coherent software owner/path and existing logical API/type/member/local names are OURS; no original TU attribution is invented. No flag overrides, ignored aliases or header/layout changes."
+   "names": "Reconstructed coherent software owner/path and existing logical API/type/member/local names are OURS; no original TU attribution is invented. No flag overrides, ignored aliases or header/layout changes.",
+   "source_byte_cleanup_20261011": {
+    "source_sha256": "02c8ba952169c39f79733e3e08911fa92901ea0e76d63e7512021bfc19b43267",
+    "publication": "recon/results/20261011T125139633822Z-worker-255d6429e7e2.json",
+    "evidence": "Neutral three-clean-build all-eight gate removes only one extra blank EOF line; all source code,strict facts and initialized bindings remain unchanged."
+   }
   }
  },
  "process_evidence": {
