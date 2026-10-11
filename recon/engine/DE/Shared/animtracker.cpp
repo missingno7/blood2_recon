@@ -109,17 +109,16 @@ void trk_SetCurTime(AnimTracker *pTracker, DDWORD msTime, DBOOL bTransition)
     {
         pTracker->m_CurTime = 0;
         pTracker->m_PrevTime = 0;
+        pTracker->m_pPrevFrame = pTracker->m_pCurFrame = pTracker->m_pCurAnim->m_KeyFrames;
         pTracker->m_CurKey = 0;
-        pTracker->m_pCurFrame = pTracker->m_pCurAnim->m_KeyFrames;
-        pTracker->m_pPrevFrame = pTracker->m_pCurFrame;
         pTracker->m_iCurFrame = 0;
         pTracker->m_iPrevFrame = 0;
     }
 
     pTracker->m_CurTime = 0;
+    pTracker->m_pCurFrame = pTracker->m_pCurAnim->m_KeyFrames;
     pTracker->m_iCurFrame = 0;
     pTracker->m_CurKey = 0;
-    pTracker->m_pCurFrame = pTracker->m_pCurAnim->m_KeyFrames;
     trk_ScanToKeyFrame(pTracker, msTime, FALSE);
 }
 
@@ -128,14 +127,13 @@ DBOOL trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bTransition)
     if (iAnim >= pTracker->m_pModel->m_nAnims)
         return FALSE;
 
-    pTracker->m_pPrevAnim = pTracker->m_pCurAnim;
-    pTracker->m_pPrevFrame = pTracker->m_pCurFrame;
-    pTracker->m_PrevTime = pTracker->m_CurTime;
-    pTracker->m_iPrevFrame = pTracker->m_iCurFrame;
+    // OURS: native copies the complete 16-byte previous/current frame reference.
+    // AVP2 descendant expresses this as m_TimeRef.m_Prev = m_TimeRef.m_Cur.
+    memcpy(&pTracker->m_pPrevAnim, &pTracker->m_pCurAnim, 0x10);
     pTracker->m_Percent = 0.0f;
 
-    pTracker->m_CurKey = 0;
     pTracker->m_pCurAnim = &pTracker->m_pModel->m_Anims[iAnim];
+    pTracker->m_CurKey = 0;
     pTracker->m_pCurFrame = pTracker->m_pCurAnim->m_KeyFrames;
     pTracker->m_iCurFrame = 0;
     pTracker->m_CurTime = 0;
@@ -147,10 +145,7 @@ DBOOL trk_SetCurAnim(AnimTracker *pTracker, DDWORD iAnim, DBOOL bTransition)
     else
     {
         pTracker->m_InterpolationMS = NOT_INTERPOLATING;
-        pTracker->m_pPrevAnim = pTracker->m_pCurAnim;
-        pTracker->m_pPrevFrame = pTracker->m_pCurFrame;
-        pTracker->m_PrevTime = pTracker->m_CurTime;
-        pTracker->m_iPrevFrame = pTracker->m_iCurFrame;
+        memcpy(&pTracker->m_pPrevAnim, &pTracker->m_pCurAnim, 0x10);
     }
 
     return TRUE;
@@ -172,9 +167,26 @@ void trk_Reset(AnimTracker *pTracker)
     }
 }
 
+// Descendant helper name; original LT1 symbol spelling remains unproven.
+// Pointer equality and unsigned time expression: original Shogo22beta 0x5942;
+// Blood II Server.dll 0x136c and Client.exe scanner 0x11e0+0x127.
+// OURS reconstruction from original debug/native evidence and surviving ancestry.
+inline void trk_UpdatePositionInterpolant(AnimTracker *pTracker)
+{
+    if (pTracker->m_pPrevFrame == pTracker->m_pCurFrame)
+    {
+        pTracker->m_Percent = 0.0f;
+    }
+    else
+    {
+        pTracker->m_Percent = (float)(pTracker->m_CurTime - pTracker->m_pPrevFrame->m_Time) /
+            (pTracker->m_pCurFrame->m_Time - pTracker->m_pPrevFrame->m_Time);
+    }
+}
+
 void trk_ScanToKeyFrame(AnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKeys)
 {
-    ModelAnim *pCurAnim = pTracker->m_pCurAnim;
+    ModelAnim *pCurAnim;
     DDWORD iEndKey;
     DDWORD endTime;
 
@@ -195,11 +207,13 @@ void trk_ScanToKeyFrame(AnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKey
         }
     }
 
+    // OURS: both native images acquire the current animation after transition handling.
+    pCurAnim = pTracker->m_pCurAnim;
     if (pCurAnim->m_nKeyFrames <= 1)
     {
         pTracker->m_CurKey = 0;
-        pTracker->m_CurTime = 0;
         pTracker->m_Percent = 0.0f;
+        pTracker->m_CurTime = 0;
         return;
     }
 
@@ -208,8 +222,8 @@ void trk_ScanToKeyFrame(AnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKey
     pTracker->m_PrevTime = pTracker->m_CurTime;
     pTracker->m_CurTime += msDelta;
 
-    if (!(pTracker->m_Flags & AT_LOOPING) && pTracker->m_CurTime >= endTime + 1)
-        pTracker->m_CurTime = endTime + 1;
+    if (!(pTracker->m_Flags & AT_LOOPING))
+        pTracker->m_CurTime = DMIN(pTracker->m_CurTime, endTime + 1);
 
     AnimKeyFrame *pKey = &pCurAnim->m_KeyFrames[pTracker->m_CurKey];
     while (pTracker->m_CurKey <= iEndKey)
@@ -220,8 +234,8 @@ void trk_ScanToKeyFrame(AnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKey
         if (bProcessKeys)
             trk_ProcessKey(pTracker, pKey, pTracker->m_CurKey);
 
-        ++pKey;
         ++pTracker->m_CurKey;
+        ++pKey;
     }
 
     if (pTracker->m_CurKey == iEndKey + 1 && (pTracker->m_Flags & AT_LOOPING))
@@ -233,15 +247,7 @@ void trk_ScanToKeyFrame(AnimTracker *pTracker, DDWORD msDelta, DBOOL bProcessKey
     if (!bProcessKeys)
         pTracker->m_pPrevFrame = pTracker->m_pCurFrame = pKey;
 
-    if (pTracker->m_pPrevFrame != pTracker->m_pCurFrame)
-    {
-        pTracker->m_Percent = (float)(pTracker->m_CurTime - pTracker->m_pPrevFrame->m_Time) /
-            (long)(pTracker->m_pCurFrame->m_Time - pTracker->m_pPrevFrame->m_Time);
-    }
-    else
-    {
-        pTracker->m_Percent = 0.0f;
-    }
+    trk_UpdatePositionInterpolant(pTracker);
 
     pTracker->m_iPrevFrame = pTracker->m_pPrevFrame - pTracker->m_pCurAnim->m_KeyFrames;
     pTracker->m_iCurFrame = pTracker->m_pCurFrame - pTracker->m_pCurAnim->m_KeyFrames;

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["_memset","0x2c3d0","library ok"],["?sm_AllocateObjectOfClass@@YAPAUBaseClass_t@@PAVCServerMgr@@PAUClassDef_t@@@Z","0x19ea","bind"],["?sm_AddObjectToWorld@@YAKPAVCServerMgr@@PAUBaseClass_t@@PAUClassDef_t@@PAUObjectCreateStruct_t@@GMPAPAVDObject@@@Z","0x2736a","bind"]]}

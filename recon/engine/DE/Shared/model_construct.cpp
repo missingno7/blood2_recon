@@ -504,14 +504,15 @@ void model_ParseCommandString(Model *pModel)
 // Recovered v6 loader context. Model meanings/names not supplied by symbols are OURS.
 // ModelNode38 and AnimNode34 are separate native records, never one hybrid type.
 #include <math.h>
+struct ModelAnimKeyFrameView;
 struct ModelLoadAnimationView {
     char *ours_name00;
     unsigned long ours_unknown04;
-    float ours_dimensions08[3];
+    DVector ours_dimensions08;
     void *ours_flaggedNodes14;
-    float ours_min18[3], ours_max24[3];
+    DVector ours_min18, ours_max24;
     float ours_radius30;
-    void *ours_keyFrames34;
+    ModelAnimKeyFrameView *ours_keyFrames34;
     unsigned long ours_keyCount38;
     void *ours_nodes3c;
     char ours_root40[0x34];
@@ -521,7 +522,8 @@ struct ModelLoadView {
     void *ours_self08;
     char *ours_filename0c;
     unsigned long ours_geometryMemory10, ours_animationMemory14;
-    float ours_min18[3], ours_max24[3], ours_radius30;
+    DVector ours_min18, ours_max24;
+    float ours_radius30;
     char ours_links34[12];
     char ours_unknown40[8];
     char ours_root48[0x38];
@@ -762,7 +764,7 @@ extern unsigned long g_ModelAnimationMemory;          // OURS label for Client d
 typedef void (*ModelAnimKeyCallbackView)(AnimTracker_t *, ModelAnimKeyFrameView *);
 struct ModelAnimKeyFrameView {
     unsigned long ours_time00;
-    unsigned char ours_payload04[0x18];
+    DVector ours_min04, ours_max10; // OURS bound names; authentic twelve-byte vector API.
     char *ours_string1c;
     unsigned char ours_type20;
     unsigned char ours_padding21[3];
@@ -803,18 +805,6 @@ typedef struct ModelStringNodeCleanupView {
     struct ModelStringNodeCleanupView *ours_next00;
     char ours_string04[1];
 } ModelStringNodeCleanupView;
-
-static inline float model_VectorLengthSquared_OURS(const float *v)
-{
-    return v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-}
-
-static inline float model_MaxNativeCompare_OURS(float a, float b)
-{
-    // Native FCOM branches select b for a<b, a==b, and unordered; this form
-    // preserves that choice for unordered float inputs as well.
-    return (a > b) ? a : b;
-}
 
 static void model_LoadAnimNode_36f60(Model *pModel,
                                      ModelLoadAnimationView *pAnimation,
@@ -864,8 +854,6 @@ void model_LoadAnimation(Model *pModel, void *pRecord, DStream *pStream)
 {
     char name[0x1f5];
     unsigned long i, keyBytes;
-    float minSquared, maxSquared, negA;
-    float *derived;
     ModelLoadView *modelView = (ModelLoadView *)pModel;
     ModelLoadAnimationView *animation = (ModelLoadAnimationView *)pRecord;
     ModelAnimKeyFrameView *keys;
@@ -873,38 +861,38 @@ void model_LoadAnimation(Model *pModel, void *pRecord, DStream *pStream)
     pStream->ReadString(name, sizeof(name));
     animation->ours_name00 = model_AddToStringList(pModel, name);
     pStream->Read(&animation->ours_unknown04, 4);
-    pStream->Read(animation->ours_min18, 12);
-    pStream->Read(animation->ours_max24, 12);
+    pStream->Read(&animation->ours_min18, 12);
+    pStream->Read(&animation->ours_max24, 12);
 
-    minSquared = model_VectorLengthSquared_OURS(animation->ours_min18);
-    maxSquared = model_VectorLengthSquared_OURS(animation->ours_max24);
-    animation->ours_radius30 = (float)sqrt((double)model_MaxNativeCompare_OURS(minSquared, maxSquared));
+    // Shogo22beta /Od loader independently exposes this branch-owned VEC_MAG
+    // source form: comparison, then separate magnitude and store on each path.
+    if (VEC_MAGSQR(animation->ours_min18) > VEC_MAGSQR(animation->ours_max24))
+        animation->ours_radius30 = VEC_MAG(animation->ours_min18);
+    else
+        animation->ours_radius30 = VEC_MAG(animation->ours_max24);
 
     pStream->Read(&animation->ours_keyCount38, 4);
     keyBytes = animation->ours_keyCount38 * 0x2c;
-    animation->ours_keyFrames34 = dalloc(keyBytes);
+    animation->ours_keyFrames34 = (ModelAnimKeyFrameView *)dalloc(keyBytes);
     modelView->ours_animationMemory14 += keyBytes;
-    keys = (ModelAnimKeyFrameView *)animation->ours_keyFrames34;
-
     for (i = 0; i < animation->ours_keyCount38; ++i) {
-        pStream->Read(&keys[i].ours_time00, 4);
-        pStream->Read(keys[i].ours_payload04, 12);
-        pStream->Read(keys[i].ours_payload04 + 12, 12);
+        keys = &animation->ours_keyFrames34[i];
+        pStream->Read(&keys->ours_time00, 4);
+        pStream->Read(&keys->ours_min04, 12);
+        pStream->Read(&keys->ours_max10, 12);
         pStream->ReadString(name, sizeof(name));
-        keys[i].ours_string1c = model_AddToStringList(pModel, name);
-        keys[i].ours_type20 = 0;
+        keys->ours_string1c = model_AddToStringList(pModel, name);
+        keys->ours_type20 = 0;
         // Native code leaves +21..+2b as returned by dalloc.
     }
 
     if (animation->ours_keyCount38) {
-        // The observed helper derives +8/+c/+10 from the first 0x2c record.
-        // These are offset labels only; their semantic field names are OURS.
-        derived = animation->ours_dimensions08;
-        for (i = 0; i < 3; ++i) {
-            negA = -((float *)(keys[0].ours_payload04))[i];
-            derived[i] = model_MaxNativeCompare_OURS(negA,
-                ((float *)(keys[0].ours_payload04 + 12))[i]);
-        }
+        // Native B2 selects the farther signed extent of the first key per
+        // component. Shogo names its three-vector API model_GetDimsFromBounding.
+        keys = animation->ours_keyFrames34;
+        animation->ours_dimensions08.x = DMAX(-keys->ours_min04.x, keys->ours_max10.x);
+        animation->ours_dimensions08.y = DMAX(-keys->ours_min04.y, keys->ours_max10.y);
+        animation->ours_dimensions08.z = DMAX(-keys->ours_min04.z, keys->ours_max10.z);
     }
 
     // The native root call uses Model+0x48 and the embedded AnimNode at +0x40;
@@ -1464,11 +1452,9 @@ void model_Destroy(Model *);
 int model_InternalLoad(Model *pModel, DStream *pStream)
 {
     char header[100], command[500];
-    unsigned long i, size;
+    unsigned long i;
     unsigned short triangleIndex;
     ModelLoadView *p = (ModelLoadView *)pModel;
-    ModelLoadAnimationView *anim;
-    float minSquared, maxSquared;
     if (!model_SeekToSection(pStream, "Header")) return 0;
     pStream->ReadString(header, sizeof(header));
     if (strcmp(header, "MonolithExport Model File v6")) return 0;
@@ -1476,8 +1462,8 @@ int model_InternalLoad(Model *pModel, DStream *pStream)
     p->ours_commandsd0 = model_AddToStringList(pModel, command);
     model_ParseCommandString(pModel);
     if (!model_SeekToSection(pStream, "Geometry")) return 0;
-    pStream->Read(p->ours_min18, 12);
-    pStream->Read(p->ours_max24, 12);
+    pStream->Read(&p->ours_min18, 12);
+    pStream->Read(&p->ours_max24, 12);
     model_LoadGeometry(pModel, pStream);
     if (!model_SeekToSection(pStream, "Nodes")) return 0;
     model_LoadNode(pModel, (OursModelNode38 *)p->ours_root48, pStream);
@@ -1486,49 +1472,50 @@ int model_InternalLoad(Model *pModel, DStream *pStream)
     model_ResizeAnimArrayStorage((ModelAnimArrayStorageView *)pModel);
     if (!model_SeekToSection(pStream, "Animation")) return 0;
     *pStream >> p->ours_animationCountf8;
-    size = p->ours_animationCountf8 * sizeof(ModelLoadAnimationView);
-    p->ours_animationsf4 = (ModelLoadAnimationView *)dalloc(size);
-    memset(p->ours_animationsf4, 0, size);
-    p->ours_animationMemory14 += size;
+    // Native owner reads occur again after each allocator or loader call.
+    // These calls can change the record pointer/count; no cached-size contract
+    // has been established for the original API.
+    p->ours_animationsf4 = (ModelLoadAnimationView *)dalloc(
+        p->ours_animationCountf8 * sizeof(ModelLoadAnimationView));
+    memset(p->ours_animationsf4, 0,
+        p->ours_animationCountf8 * sizeof(ModelLoadAnimationView));
+    p->ours_animationMemory14 +=
+        p->ours_animationCountf8 * sizeof(ModelLoadAnimationView);
     for (i=0; i < p->ours_animationCountf8; ++i) {
-        anim = &p->ours_animationsf4[i];
-        model_LoadAnimation(pModel, anim, pStream);
+        model_LoadAnimation(pModel, &p->ours_animationsf4[i], pStream);
         model_BuildNodePointerArray((ModelNodeArrayCountView *)pModel,
-                                  (ModelNodeArrayOwnerView *)anim);
+            (ModelNodeArrayOwnerView *)&p->ours_animationsf4[i]);
         model_BuildAnimNodeTable((ModelAnimNodeOwnerView *)pModel,
-                                (ModelAnimNodeTableView *)anim);
+            (ModelAnimNodeTableView *)&p->ours_animationsf4[i]);
     }
-    size = p->ours_triangleCounta0 * 24;
-    p->ours_workac = dalloc(size);
-    p->ours_geometryMemory10 += size;
+    p->ours_workac = dalloc(p->ours_triangleCounta0 * 24);
+    p->ours_geometryMemory10 += p->ours_triangleCounta0 * 24;
     model_GenerateGeometry(pModel, 0, 0);
-    p->ours_min18[0] = p->ours_min18[1] = p->ours_min18[2] = 200.0f;
-    p->ours_max24[0] = p->ours_max24[1] = p->ours_max24[2] = -200.0f;
+    // The original native loader stores x, y, then z. Use the released
+    // LT1 vector initialization API rather than a reconstructed assignment chain.
+    VEC_SET(p->ours_min18, 200.0f, 200.0f, 200.0f);
+    VEC_NEGATE(p->ours_max24, p->ours_min18);
     for (i=0; i < p->ours_animationCountf8; ++i) {
-        anim = &p->ours_animationsf4[i];
-        p->ours_min18[0] = DMIN(p->ours_min18[0], anim->ours_min18[0]);
-        p->ours_min18[1] = DMIN(p->ours_min18[1], anim->ours_min18[1]);
-        p->ours_min18[2] = DMIN(p->ours_min18[2], anim->ours_min18[2]);
-        p->ours_max24[0] = DMAX(p->ours_max24[0], anim->ours_max24[0]);
-        p->ours_max24[1] = DMAX(p->ours_max24[1], anim->ours_max24[1]);
-        p->ours_max24[2] = DMAX(p->ours_max24[2], anim->ours_max24[2]);
+        // Original /Od loader accesses the owner array afresh for each bound
+        // component. The genuine released macros express that source API.
+        VEC_MIN(p->ours_min18, p->ours_min18, p->ours_animationsf4[i].ours_min18);
+        VEC_MAX(p->ours_max24, p->ours_max24, p->ours_animationsf4[i].ours_max24);
     }
-    minSquared = p->ours_min18[0]*p->ours_min18[0] + p->ours_min18[1]*p->ours_min18[1] + p->ours_min18[2]*p->ours_min18[2];
-    maxSquared = p->ours_max24[0]*p->ours_max24[0] + p->ours_max24[1]*p->ours_max24[1] + p->ours_max24[2]*p->ours_max24[2];
-    p->ours_radius30 = (float)sqrt(DMAX(minSquared, maxSquared));
+    if (VEC_MAGSQR(p->ours_min18) > VEC_MAGSQR(p->ours_max24))
+        p->ours_radius30 = VEC_MAG(p->ours_min18);
+    else
+        p->ours_radius30 = VEC_MAG(p->ours_max24);
     if (model_SeekToSection(pStream, "AnimDims")) {
         for (i=0; i < p->ours_animationCountf8; ++i)
-            pStream->Read(p->ours_animationsf4[i].ours_dimensions08, 12);
+            pStream->Read(&p->ours_animationsf4[i].ours_dimensions08, 12);
     }
     if (model_SeekToSection(pStream, "TriStrips")) {
         *pStream >> p->ours_stripIndexCounte8;
-        size = p->ours_stripIndexCounte8 * 2;
-        p->ours_stripse4 = (unsigned short *)dalloc(size);
-        pStream->Read(p->ours_stripse4, size);
+        p->ours_stripse4 = (unsigned short *)dalloc(p->ours_stripIndexCounte8 * 2);
+        pStream->Read(p->ours_stripse4, p->ours_stripIndexCounte8 * 2);
         *pStream >> p->ours_stripCounte0;
-        size = p->ours_stripCounte0 * 4;
-        p->ours_stripLengthsdc = (unsigned long *)dalloc(size);
-        pStream->Read(p->ours_stripLengthsdc, size);
+        p->ours_stripLengthsdc = (unsigned long *)dalloc(p->ours_stripCounte0 * 4);
+        pStream->Read(p->ours_stripLengthsdc, p->ours_stripCounte0 * 4);
         *pStream >> p->ours_stripTriangleCountf0;
         p->ours_stripTrianglesec = (void **)dalloc(p->ours_stripTriangleCountf0 * 4);
         for (i=0; i < p->ours_stripTriangleCountf0; ++i) {

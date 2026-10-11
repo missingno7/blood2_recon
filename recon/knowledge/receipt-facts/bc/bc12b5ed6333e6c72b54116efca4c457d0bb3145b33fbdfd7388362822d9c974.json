@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Shogo Linux fts_WriteFileDesc(414812),93B calls SetPacketID379264,WriteWord379756,WriteDWord379800,WriteString378804; native B2 Client AddFile calls strict WORD0x235e0 and inlines DWORD."}

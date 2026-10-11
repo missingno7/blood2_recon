@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Server SetCurAnim 0x10e1+0x21 and+0x67 calls memcpy length16 with src tracker+0x30 dst+0x20. Client0x1110 uses four dword source/destination-offset copies; AVP2 src/model/animtracker.cpp assigns m_TimeRef.m_Prev=m_TimeRef.m_Cur."}

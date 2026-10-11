@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Original O0 TCP methods use actual packet helpers, including ResetRead missing from current header. Authentic wrapper context is now established, providing new evidence for restoring complete source API calls without alternate declaration positions."}

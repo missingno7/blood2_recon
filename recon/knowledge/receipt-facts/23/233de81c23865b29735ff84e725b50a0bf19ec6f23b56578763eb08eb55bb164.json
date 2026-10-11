@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"AVP2 descendant has inline trk_UpdatePositionInterpolant; Server native ScanToKeyFrame calls 0x136c at+0xfc while Client has the same calculation inlined at+0x127. Native helper is63B and identical-unique across b1.0/b2.0/sdk24.2a/shogo_demo2.1."}

@@ -812,11 +812,8 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 	CPacketRef cGroup, cAck;
 	CQueuedPacket *pQueued, *pCur;
 	GPOS pos;
-	DDWORD dataLen;
 	float rate, limit, dropChance;
 	CPacketRestore restore;
-
-	pQueued = NULL;
 
 	// Guaranteed packets get their frame number at the end.
 	if(pPacket->m_Data[0] & MESSAGE_GUARANTEED)
@@ -824,7 +821,7 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 		restore.m_pPacket = pPacket;
 		restore.m_DataLen = pPacket->m_DataLen;
 		restore.m_Pos = pPacket->m_ReadWritePos;
-		pPacket->WriteType(idSendTo->m_OutgoingFrame);
+		pPacket->WriteDWord(idSendTo->m_OutgoingFrame);
 	}
 
 	if(pPacket->m_ErrorFlags & (PACKETERR_READOVERFLOW|PACKETERR_WRITEOVERFLOW))
@@ -839,6 +836,7 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 		return FALSE;
 	}
 
+	pQueued = NULL;
 	if(pPacket->m_Data[0] & MESSAGE_GUARANTEED)
 	{
 		// Keep it until it's acked.
@@ -882,16 +880,15 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 	}
 
 	// Send along any guaranteed packets waiting to go out.
-	if((pPacket->m_ErrorFlags & PACKETERR_GROUPED) && idSendTo->m_SendQueue.GetHeadPosition())
+	if(pPacket->m_ErrorFlags & PACKETERR_GROUPED)
 	{
-		for(pos=idSendTo->m_SendQueue.GetHeadPosition(); pos; )
+		for(pos=idSendTo->m_SendQueue; pos; )
 		{
 			pCur = idSendTo->m_SendQueue.GetNext(pos);
 			if(!pCur->m_Unk_1C)
 				continue;
 
-			dataLen = pCur->m_Unk_10;
-			if((int)(dataLen + 4) < pPacket->NumBytesToWrite())
+			if((int)(pCur->m_Unk_10 + 4) < pPacket->NumBytesToWrite())
 			{
 				if(!IsGroupPacket(pPacket))
 				{
@@ -904,7 +901,7 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 			}
 			else
 			{
-				idSendTo->m_pDriver->SendPacket(pCur->m_pData, dataLen, pCur->m_nBytes - dataLen, idSendTo);
+				idSendTo->m_pDriver->SendPacket(pCur->m_pData, pCur->m_Unk_10, pCur->m_nBytes - pCur->m_Unk_10, idSendTo);
 				pCur->m_Unk_1C = FALSE;
 			}
 		}

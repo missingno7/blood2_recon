@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"4 of 112 unmasked bytes differ at expected rva\n   UNPROVEN                     0x19c0   ?ima_OnSectionEnded@@YAXPAX@Z                      88 of 108 unmasked bytes differ at expected rva\n   vtables: 2 located and fully verified of 2\n"}

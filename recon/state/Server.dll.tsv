@@ -257,6 +257,7 @@ NetMgr.obj	?OnRecvGuaranteedPacket@CNetMgr@@QAEXPAVCBaseConn@@@Z	0x19202	28	EXAC
 NetMgr.obj	?ReadType@CPacket@@QAEEE@Z	0x10a79	104	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?ReadType@CPacket@@QAEGG@Z	0xb548	109	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?ReadType@CPacket@@QAEKK@Z	0x10ae1	106	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
+NetMgr.obj	?ReallySendPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@@Z	0x1933f	903	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?Remove@?$CMoArray@PAVCBaseConn@@VDefaultCache@@@@QAEXK@Z	0xe900	205	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?Remove@?$CMoArray@PAVCBaseDriver@@VDefaultCache@@@@QAEXK@Z	0xe900	205	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?RemoveAt@?$CGLinkedList@PAUCQueuedPacket@@@@QAEXPAVCGLLNode@@@Z	0x2b719	45	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
@@ -492,7 +493,11 @@ animtracker.obj	?trk_IsStopped@@YADPAUAnimTracker_t@@@Z	0x106f	42	EXACT_MATCH	re
 animtracker.obj	?trk_NextPositionFrame@@YAPAUAnimKeyFrame_t@@PAUAnimTracker_t@@KAAK@Z	0x132c	64	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_ProcessKey@@YAXPAUAnimTracker_t@@PAUAnimKeyFrame_t@@K@Z	0x12b2	122	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_Reset@@YAXPAUAnimTracker_t@@@Z	0x115d	46	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
+animtracker.obj	?trk_ScanToKeyFrame@@YAXPAUAnimTracker_t@@KD@Z	0x118b	295	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
+animtracker.obj	?trk_SetCurAnim@@YADPAUAnimTracker_t@@KD@Z	0x10e1	124	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
+animtracker.obj	?trk_SetCurTime@@YAXPAUAnimTracker_t@@KD@Z	0x1099	72	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_Update@@YAXPAUAnimTracker_t@@K@Z	0x1055	26	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
+animtracker.obj	?trk_UpdatePositionInterpolant@@YAXPAUAnimTracker_t@@@Z	0x136c	63	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 basehash.obj	.text$x#9	0x41a60	21	EXACT_MATCH	recon/libs/rezmgr/basehash.cpp
 basehash.obj	??0CBaseHash@@QAE@I@Z	0x3f750	112	EXACT_MATCH	recon/libs/rezmgr/basehash.cpp
 basehash.obj	??0CBaseHash@@QAE@XZ	0x3f740	16	EXACT_MATCH	recon/libs/rezmgr/basehash.cpp
@@ -969,6 +974,7 @@ objectmgr.obj	?PSGetCenter@@YAPAV?$_CVector@M@@PAVDObject@@@Z	0x1a6a8	10	EXACT_M
 objectmgr.obj	?PSGetRadius@@YAMPAVDObject@@@Z	0x1a6b2	11	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?PSInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z	0x1a53e	229	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?PSTerm@@YAXPAUObjectMgr_t@@PAVDObject@@@Z	0x1a623	133	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
+objectmgr.obj	?SpriteGetRadius@@YAMPAVDObject@@@Z	0x1a4b5	52	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?SpriteInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z	0x1a482	51	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?WorldModelGetRadius@@YAMPAVDObject@@@Z	0x1a46f	19	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?WorldModelInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z	0x1a450	12	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp

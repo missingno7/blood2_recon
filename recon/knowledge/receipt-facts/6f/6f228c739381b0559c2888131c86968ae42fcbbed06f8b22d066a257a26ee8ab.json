@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["Server.dll InternalLoad original0x13906+0x10b/+0x11d/+0x12b count reloads","Server.dll original0x13906+0x144/+0x155/+0x168 animation pointer reloads","Server.dll original+0x1a2/+0x36a/+0x399 size rederivation after allocation","Client.exe corresponding original0x36240 owner dataflow"]}

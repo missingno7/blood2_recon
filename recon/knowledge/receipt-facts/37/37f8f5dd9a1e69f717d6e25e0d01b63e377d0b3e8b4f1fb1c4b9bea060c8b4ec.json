@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Original ELF UpdateQuery at0x7a62f pushes this+0x50 directly; original helper receives CMoArray pointer and uses its records/count. Byte wrapper bodies now proved in original ELF. Prior subID/index family is combined only because the actual query interface is a fresh discriminator."}

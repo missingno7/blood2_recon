@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Recovering one same-frame chained binding and resetting CurKey after selecting the frame pointer should remove the isolated SetCurTime native state-binding region, retain strict SetCurAnim and all six other bodies."}

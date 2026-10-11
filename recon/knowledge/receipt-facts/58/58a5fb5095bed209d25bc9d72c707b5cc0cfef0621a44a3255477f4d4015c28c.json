@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Original ELF JoinSession uses ReadByte/WriteByte; replacing its direct byte template calls repairs ClientJoin while other methods retain existing protected source context. Earlier canonical-handler trial also converted handler/update calls, so it does not falsify this bounded Join recovery."}

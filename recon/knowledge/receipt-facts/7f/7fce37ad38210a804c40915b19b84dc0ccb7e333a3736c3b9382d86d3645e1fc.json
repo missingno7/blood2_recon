@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z","0xeae0","bind"],["?si_Init@@YAHPAUSoundInstance@@PAUSSoundInfo@@K@Z","0x1a50","bind"],["?si_GetDuration@@YAKPAUSoundInstance@@@Z","0x1cc0","bind"]]}

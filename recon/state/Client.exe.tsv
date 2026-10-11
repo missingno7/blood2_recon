@@ -602,6 +602,7 @@ SoundMgr.obj	?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z	0xafa0	96	EXACT_MATCH
 SoundMgr.obj	?SetVolume@CSoundMgr@@QAEXE@Z	0x62a00	112	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?ShutdownRefObj@RefObj@@UAEXXZ	0x3f330	16	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?StopAllSounds@CSoundMgr@@QAEKXZ	0x62100	64	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
+SoundMgr.obj	?StreamingThreadProc@@YGKPAX@Z	0x61290	192	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?Term@CSoundMgr@@QAEXH@Z	0x61350	656	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?UntagAllSoundBuffers@CSoundMgr@@QAEKXZ	0x63070	64	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?UpdateStreamingSounds@CSoundMgr@@QAEXXZ	0x63000	112	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
@@ -622,6 +623,9 @@ animtracker.obj	?trk_IsStopped@@YADPAUAnimTracker_t@@@Z	0x1080	64	EXACT_MATCH	re
 animtracker.obj	?trk_NextPositionFrame@@YAPAUAnimKeyFrame_t@@PAUAnimTracker_t@@KAAK@Z	0x1410	80	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_ProcessKey@@YAXPAUAnimTracker_t@@PAUAnimKeyFrame_t@@K@Z	0x1380	144	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_Reset@@YAXPAUAnimTracker_t@@@Z	0x11b0	48	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
+animtracker.obj	?trk_ScanToKeyFrame@@YAXPAUAnimTracker_t@@KD@Z	0x11e0	416	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
+animtracker.obj	?trk_SetCurAnim@@YADPAUAnimTracker_t@@KD@Z	0x1110	160	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
+animtracker.obj	?trk_SetCurTime@@YAXPAUAnimTracker_t@@KD@Z	0x10c0	80	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 animtracker.obj	?trk_Update@@YAXPAUAnimTracker_t@@K@Z	0x1060	32	EXACT_MATCH	recon/engine/DE/Shared/animtracker.cpp
 basehash.obj	.text$x#9	0x7e1b0	21	EXACT_MATCH	recon/libs/rezmgr/basehash.cpp
 basehash.obj	??0CBaseHash@@QAE@I@Z	0x6b320	112	EXACT_MATCH	recon/libs/rezmgr/basehash.cpp
@@ -1481,6 +1485,7 @@ objectmgr.obj	?PSGetCenter@@YAPAV?$_CVector@M@@PAVDObject@@@Z	0x41c60	16	EXACT_M
 objectmgr.obj	?PSGetRadius@@YAMPAVDObject@@@Z	0x41c70	16	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?PSInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z	0x41b00	208	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?PSTerm@@YAXPAUObjectMgr_t@@PAVDObject@@@Z	0x41bd0	144	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
+objectmgr.obj	?SpriteGetRadius@@YAMPAVDObject@@@Z	0x41a60	64	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?SpriteInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z	0x41a20	64	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?WorldModelGetRadius@@YAMPAVDObject@@@Z	0x41a00	32	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?WorldModelInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z	0x419d0	16	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp

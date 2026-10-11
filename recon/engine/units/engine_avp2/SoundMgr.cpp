@@ -368,13 +368,16 @@ static DWORD WINAPI StreamingThreadProc(void *pParam)
 {
 	GetSoundMgr()->LockThread();
 
-	while (GetSoundMgr()->m_bStopThread != TRUE)
+	// OURS local name: the native entry and locked loop backedge sample this stop state.
+	BOOL bStopThread = GetSoundMgr()->m_bStopThread;
+	while (bStopThread != TRUE)
 	{
 		GetSoundMgr()->UpdateStreamingSounds();
 
 		GetSoundMgr()->UnlockThread();
 		Sleep(GetSoundMgr()->GetThreadSleepTime());
 		GetSoundMgr()->LockThread();
+		bStopThread = GetSoundMgr()->m_bStopThread;
 	}
 
 	GetSoundMgr()->UnlockThread();

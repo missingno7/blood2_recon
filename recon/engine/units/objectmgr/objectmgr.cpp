@@ -358,7 +358,9 @@ void SpriteInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 // RVA 0x41a60, 51 bytes. Native uses sqrt(131072.0) times max(scale.x, scale.y).
 float SpriteGetRadius(DObject *pObject)
 {
-    return (float)sqrt(131072.0) * om_Max2(om_Float(pObject, 0x54), om_Float(pObject, 0x58));
+    float baseMax;
+    baseMax = (float)sqrt(256*256 + 256*256);
+    return baseMax * DMAX(pObject->m_Scale.x, pObject->m_Scale.y);
 }
 
 // RVA 0x41aa0, 15 bytes. The native stores IEEE-754 100.0f at +0x128.

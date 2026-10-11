@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Restoring the ancestor current-animation then key-reset sequence should eliminate the remaining SetCurAnim store/test scheduling island in both optimization modes and retain all six strict peers."}

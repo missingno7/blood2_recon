@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":["animtracker.obj!?trk_SetCurTime@@YAXPAUAnimTracker_t@@KD@Z","animtracker.obj!?trk_ScanToKeyFrame@@YAXPAUAnimTracker_t@@KD@Z"],"losses":[]},"Server.dll":{"__warm_fact__":"b5627005782a74e964c82f53fca7f323292dc07c7f1d3d293acce8736e6cbf1a"}}}
