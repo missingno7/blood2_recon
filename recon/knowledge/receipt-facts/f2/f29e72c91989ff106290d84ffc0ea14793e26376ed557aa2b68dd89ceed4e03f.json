@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":["objectmgr.obj!?om_CreateObject@@YAKPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAPAVDObject@@@Z"],"losses":[]},"Server.dll":{"gains":["objectmgr.obj!?om_CreateObject@@YAKPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAPAVDObject@@@Z"],"losses":[]}}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Falsified for strict-safe gain. Complete get/set accessor source leaves lighting unchanged and loses one Server plus two Client accepted bodies. Partial get-only form also leaves Server lighting unchanged, worsens Client lighting and loses two Server plus two Client bodies."}

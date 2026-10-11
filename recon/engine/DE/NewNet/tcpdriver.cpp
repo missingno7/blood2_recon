@@ -457,16 +457,7 @@ DRESULT TCPDriver::Init()
 
 void TCPDriver::Term2(int bCleanup)
 {
-	MPOS pos;
-	TCPConn *pConn;
-
-	
-	for(pos=m_Connections; pos; )
-	{
-		pConn = m_Connections.GetNext(pos);
-		delete pConn;
-	}
-	m_Connections.RemoveAll();
+	MDeleteAndRemoveElements(m_Connections);
 
 	if(m_socket)
 	{
@@ -1123,9 +1114,10 @@ BOOL TCPDriver::GetPacket(CPacket *pPacket)
 	if(!m_socket)
 		return FALSE;
 
-	while((nBytes = tcp_RecvFromSocket(this, m_socket, pPacket->m_Data.GetArray(), pPacket->m_Data.GetSize(), &addr)) != -1)
+	while(TRUE)
 	{
-		if(nBytes == 0)
+		nBytes = tcp_RecvFromSocket(this, m_socket, pPacket->m_Data.GetArray(), pPacket->m_Data.GetSize(), &addr);
+		if(nBytes == -1 || nBytes == 0)
 			break;
 
 		pPacket->m_DataLen = (D_WORD)nBytes;
@@ -1279,7 +1271,6 @@ DRESULT TCPDriver::JoinSession(sockaddr_in *pAddr)
 	if(!tcp_SetupLocalSockaddr(&localAddr, 0))
 		return LT_ERROR;
 
-	theSocket = udp_BindToPort(this, &localAddr, &localAddr);
 	sprintf(addrStr, "%d.%d.%d.%d:%d",
 		pAddr->sin_addr.S_un.S_un_b.s_b1,
 		pAddr->sin_addr.S_un.S_un_b.s_b2,
@@ -1287,6 +1278,7 @@ DRESULT TCPDriver::JoinSession(sockaddr_in *pAddr)
 		pAddr->sin_addr.S_un.S_un_b.s_b4,
 		ntohs(pAddr->sin_port));
 
+	theSocket = udp_BindToPort(this, &localAddr, &localAddr);
 	if(!theSocket)
 	{
 		RETURN_ERROR_PARAM(2, TCPDriver::JoinSession, LT_CANTBINDTOPORT, addrStr);
@@ -1314,7 +1306,7 @@ DRESULT TCPDriver::JoinSession(sockaddr_in *pAddr)
 		{
 			if(g_CV_IPDebug)
 			{
-				dsi_PrintToConsole("IP: Sending conn request to %d.%d.%d.%d:%d",
+				dsi_PrintToConsole("IP: Sending conn request to %d.%d.%d.%d:%d:%d",
 					addr.sin_addr.S_un.S_un_b.s_b1,
 					addr.sin_addr.S_un.S_un_b.s_b2,
 					addr.sin_addr.S_un.S_un_b.s_b3,
@@ -1421,7 +1413,7 @@ DRESULT TCPDriver::JoinSession(sockaddr_in *pAddr)
 		{
 			if(g_CV_IPDebug)
 			{
-				dsi_PrintToConsole("IP: %d.%d.%d.%d:%d not using same app GUID",
+				dsi_PrintToConsole("IP: %d.%d.%d.%d:%d not using same app DGUID",
 					addr.sin_addr.S_un.S_un_b.s_b1,
 					addr.sin_addr.S_un.S_un_b.s_b2,
 					addr.sin_addr.S_un.S_un_b.s_b3,

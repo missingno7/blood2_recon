@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":["objectmgr.obj!?om_RemoveAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@PAUAttachment_t@@@Z"],"losses":[]},"Server.dll":{"gains":["objectmgr.obj!?om_RemoveAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@PAUAttachment_t@@@Z"],"losses":[]}}}

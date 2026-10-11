@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_refs":{"__warm_fact__":"91bfe7d9a77807efa75be59233f73c78a1ec130ead67652453e3145e128adcfa"},"candidate_refs":{"__warm_fact__":"91bfe7d9a77807efa75be59233f73c78a1ec130ead67652453e3145e128adcfa"},"equal_raw_refs":true,"same_effective_refs":true,"symbol":"?w_InitLightTableFromLightObjects@@YAXPAVDStream@@PAUWorldBsp_t@@PAULightTable_t@@@Z"}}

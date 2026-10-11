@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"after_TCP_extents":46,"after_image_strict":1563,"before_TCP_extents":43,"before_image_strict":1560,"new_strict":["TCPDriver::GetPacket183B","TCPDriver::Term2 107B","MDeleteAndRemoveElements<TCPConn*>"]}}

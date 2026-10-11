@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The original light body uses the recovered inline get/set accessors and does not keep a source pData local. Inlining these calls changes the sample color lifetime and removes the extra Client conversion temporary."}

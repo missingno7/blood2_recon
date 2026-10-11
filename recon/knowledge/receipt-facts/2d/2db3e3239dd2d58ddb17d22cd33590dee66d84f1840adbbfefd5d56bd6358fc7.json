@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"after":{"__warm_fact__":"861ffef03ab00b3142ebe2b9a0ec783091ac409a55ef6658fa4c1d72cf2d3f37"},"before":{"__warm_fact__":"f42e45aed5c9e501d27ffe29524506829f98d43ec3d5a7c4f1cf26edb9217495"},"function":"?si_GetAttachedModelNodeTransform@@YAKPAUHATTACHMENT_t@@PADPAV?$_CVector@M@@PAUDRotation_t@@@Z"}}

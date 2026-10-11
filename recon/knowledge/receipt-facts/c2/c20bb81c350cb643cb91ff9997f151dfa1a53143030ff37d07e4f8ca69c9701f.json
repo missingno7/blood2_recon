@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["artifacts",{"aa4e90c91d6563c2b495a14a6eca9efc6e8b5560fb2dd045d42fa44e3042d419":{"files":["recon/engine/units/objectmgr/objectmgr.cpp"],"kind":"region_patch"}}],["handoff",{"__warm_fact__":"ae62b54f925c48a3542e1a18585974f2827af5d72dd58df244430b45f8af317f"}]]}

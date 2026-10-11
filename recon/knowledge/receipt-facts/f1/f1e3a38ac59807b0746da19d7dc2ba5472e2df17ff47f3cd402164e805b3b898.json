@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["?w_CalcBoundingSpheres@@YAXPAUWorldBsp_t@@@Z","?w_CreateLightTable@@YAXPAULightTable_t@@PAUWorldBsp_t@@PAV?$_CVector@M@@@Z","?w_InitFogTable@@YAXPAUFogTable_t@@PAUWorldBsp_t@@@Z","?w_LoadWorld@@YAKPAULoadWorldRequest_t@@@Z","?w_LoadWorldBsp@@YAKPAULoadWorldRequest_t@@PAUMainWorld_t@@HPAPAUWorldBsp_t@@PAK3H@Z","_$E1","_$E4"]}

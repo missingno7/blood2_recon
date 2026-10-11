@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"after_TCP_extents":39,"after_image_strict":2081,"before_TCP_extents":38,"before_image_strict":2080,"new_strict":["TCPDriver::GetPacket240B including13natural NOP bytes"]}}

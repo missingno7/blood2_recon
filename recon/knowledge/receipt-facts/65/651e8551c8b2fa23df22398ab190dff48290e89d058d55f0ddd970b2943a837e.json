@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"ServerStart remains strict; Client848B/diff705 versus canonical816B/diff722. Constructor inlining differs; its cause is not proved and no order/count sweep performed."}

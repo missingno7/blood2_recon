@@ -574,7 +574,8 @@ extern char *model_AddToStringList(Model *pModel, char *pString); // Shogo symbo
 struct OursModelVertex28
 {
     float ours_positionOrVector00[3]; // +0x00..+0x0b; geometric role inferred, not named natively.
-    BYTE ours_unread0c[8];            // +0x0c..+0x13; not written by 0x36960.
+    float ours_u0c;                  // OURS: assigned by the native default-coordinate pass.
+    float ours_v10;                  // OURS: assigned by the native default-coordinate pass.
     BYTE ours_payload14[4];           // +0x14..+0x17; +0x17 selects a node matrix in renderer code.
     WORD ours_payload18;              // +0x18..+0x19; directly read as a word.
     WORD ours_payload1a;              // +0x1a..+0x1b; directly read as a word.
@@ -638,10 +639,10 @@ struct OursModelNodeOwnerView
 void model_LoadGeometry(Model *pModel, DStream *pStream)
 {
     OursModelGeometryView *pView = (OursModelGeometryView *)pModel;
-    unsigned long i;
-    unsigned long bytes;
+    unsigned long i, j, bytes;
     OursModelFace10 *pFace;
     OursModelVertex28 *pVertex;
+    float *coords;
 
     pStream->Read(&pView->ours_offsetCountb0, 4);
     bytes = pView->ours_offsetCountb0 * 2 + 2;
@@ -650,53 +651,28 @@ void model_LoadGeometry(Model *pModel, DStream *pStream)
     pStream->Read(pView->ours_frameOffsetsc4, bytes);
 
     pStream->Read(&pView->ours_triangleCounta0, 4);
-    bytes = pView->ours_triangleCounta0 * 10;
-    pView->ours_facesa4 = (OursModelFace10 *)dalloc(bytes);
-    pView->ours_allocatedBytes10 += bytes;
+    pView->ours_facesa4 = (OursModelFace10 *)dalloc(pView->ours_triangleCounta0 * 10);
+    pView->ours_allocatedBytes10 += pView->ours_triangleCounta0 * 10;
     pView->ours_faceUVsa8 = (float *)dalloc(pView->ours_triangleCounta0 * 24);
-
-    for (i = 0; i < pView->ours_triangleCounta0; ++i)
-    {
-        pFace = &pView->ours_facesa4[i];
-        pStream->Read(&pView->ours_faceUVsa8[i * 6 + 0], 4);
-        pStream->Read(&pView->ours_faceUVsa8[i * 6 + 1], 4);
-        if (pView->ours_faceUVsa8[i * 6 + 0] < 0.0001f)
-            pView->ours_faceUVsa8[i * 6 + 0] = 0.0001f;
-        else if (pView->ours_faceUVsa8[i * 6 + 0] > 0.9999f)
-            pView->ours_faceUVsa8[i * 6 + 0] = 0.9999f;
-        if (pView->ours_faceUVsa8[i * 6 + 1] < 0.0001f)
-            pView->ours_faceUVsa8[i * 6 + 1] = 0.0001f;
-        else if (pView->ours_faceUVsa8[i * 6 + 1] > 0.9999f)
-            pView->ours_faceUVsa8[i * 6 + 1] = 0.9999f;
-
-        pStream->Read(&pView->ours_faceUVsa8[i * 6 + 2], 4);
-        pStream->Read(&pView->ours_faceUVsa8[i * 6 + 3], 4);
-        if (pView->ours_faceUVsa8[i * 6 + 2] < 0.0001f)
-            pView->ours_faceUVsa8[i * 6 + 2] = 0.0001f;
-        else if (pView->ours_faceUVsa8[i * 6 + 2] > 0.9999f)
-            pView->ours_faceUVsa8[i * 6 + 2] = 0.9999f;
-        if (pView->ours_faceUVsa8[i * 6 + 3] < 0.0001f)
-            pView->ours_faceUVsa8[i * 6 + 3] = 0.0001f;
-        else if (pView->ours_faceUVsa8[i * 6 + 3] > 0.9999f)
-            pView->ours_faceUVsa8[i * 6 + 3] = 0.9999f;
-
-        pStream->Read(&pView->ours_faceUVsa8[i * 6 + 4], 4);
-        pStream->Read(&pView->ours_faceUVsa8[i * 6 + 5], 4);
-        if (pView->ours_faceUVsa8[i * 6 + 4] < 0.0001f)
-            pView->ours_faceUVsa8[i * 6 + 4] = 0.0001f;
-        else if (pView->ours_faceUVsa8[i * 6 + 4] > 0.9999f)
-            pView->ours_faceUVsa8[i * 6 + 4] = 0.9999f;
-        if (pView->ours_faceUVsa8[i * 6 + 5] < 0.0001f)
-            pView->ours_faceUVsa8[i * 6 + 5] = 0.0001f;
-        else if (pView->ours_faceUVsa8[i * 6 + 5] > 0.9999f)
-            pView->ours_faceUVsa8[i * 6 + 5] = 0.9999f;
-
+    pFace = pView->ours_facesa4;
+    coords = pView->ours_faceUVsa8;
+    for (i = 0; i < pView->ours_triangleCounta0; ++i) {
+        // Native stream geometry owns advancing face/UV cursors. Recreating
+        // array indices each read was an invented rendition of this loop.
+        for (j = 0; j < 3; ++j) {
+            pStream->Read(&coords[0], 4);
+            pStream->Read(&coords[1], 4);
+            coords[0] = DCLAMP(coords[0], 0.0001f, 0.9999f);
+            coords[1] = DCLAMP(coords[1], 0.0001f, 0.9999f);
+            coords += 2;
+        }
         pStream->Read(&pFace->ours_vertexIndex[0], 2);
         pStream->Read(&pFace->ours_vertexIndex[1], 2);
         pStream->Read(&pFace->ours_vertexIndex[2], 2);
         pStream->Read(&pFace->ours_unknown06[0], 1);
         pStream->Read(&pFace->ours_unknown06[1], 1);
         pStream->Read(&pFace->ours_unknown06[2], 1);
+        ++pFace;
     }
 
     pStream->Read(&pView->ours_vertexCount94, 4);
@@ -704,22 +680,23 @@ void model_LoadGeometry(Model *pModel, DStream *pStream)
     pView->ours_vertices98 = (OursModelVertex28 *)dalloc(pView->ours_vertexCount94 * 0x1c);
     pView->ours_allocatedBytes10 += pView->ours_vertexCount94 * 0x1c;
     pVertex = pView->ours_vertices98;
-
-    for (i = 0; i < pView->ours_vertexCount94; ++i)
-    {
-        pStream->Read(&pVertex[i].ours_positionOrVector00[0], 0x0c);
-        pStream->Read(&pVertex[i].ours_payload14[0], 1);
-        pStream->Read(&pVertex[i].ours_payload14[1], 1);
-        pStream->Read(&pVertex[i].ours_payload14[2], 1);
-        pStream->Read(&pVertex[i].ours_payload14[3], 1);
-        pStream->Read(&pVertex[i].ours_payload18, 2);
-        pStream->Read(&pVertex[i].ours_payload1a, 2);
+    for (i = 0; i < pView->ours_vertexCount94; ++i) {
+        pStream->Read(pVertex->ours_positionOrVector00, 12);
+        pStream->Read(&pVertex->ours_payload14[0], 1);
+        pStream->Read(&pVertex->ours_payload14[1], 1);
+        pStream->Read(&pVertex->ours_payload14[2], 1);
+        pStream->Read(&pVertex->ours_payload14[3], 1);
+        pStream->Read(&pVertex->ours_payload18, 2);
+        pStream->Read(&pVertex->ours_payload1a, 2);
+        ++pVertex;
     }
 
-    for (i = 0; i < pView->ours_triangleCounta0; ++i)
-    {
-        pFace = &pView->ours_facesa4[i];
-        pFace->ours_nodeSelector09 = pVertex[pFace->ours_vertexIndex[0]].ours_payload14[3];
+    unsigned long triangleCount = pView->ours_triangleCounta0;
+    pFace = pView->ours_facesa4;
+    for (i = 0; i < triangleCount; ++i) {
+        pFace->ours_nodeSelector09 =
+            pView->ours_vertices98[pFace->ours_vertexIndex[0]].ours_payload14[3];
+        ++pFace;
     }
 }
 
@@ -1056,80 +1033,55 @@ DMatrix *model_MakeTransforms(Model *pModel, void *pAnimA, void *pAnimB,
 // establishes 0x74-byte animation records, +0x34 keyframe data, 0x2c-byte
 // selected records, 0x1c-byte vertex records, 0x40-byte matrices, three
 // 16-bit indices per 10-byte triangle row, and six 32-bit outputs per row.
+// BINARY_GUIDED function-local key bounds view. All field names are OURS.
+struct OursGeometryKeyBounds2c {
+    unsigned long ours_time00;
+    DVector ours_min04, ours_max10;
+    char ours_other1c[0x10];
+};
+typedef char OursGeometryKeyBoundsSize[(sizeof(OursGeometryKeyBounds2c)==0x2c)?1:-1];
+
 void model_GenerateGeometry(Model *pModel, unsigned long animationIndex,
                             unsigned long frameIndex)
 {
     ModelGeometryTablesViewOURS *p = (ModelGeometryTablesViewOURS *)pModel;
-    unsigned char *pAnimation;
-    unsigned char *pKeyframe;
-    unsigned char *pTriangleIndices;
-    unsigned char *pVertexRecords;
-    unsigned char *pMatrixBase;
-    float *pOutput;
-    unsigned long triangleCount;
-    unsigned long triangle;
-
-    pAnimation = (unsigned char *)p->ours_animationsf4 + animationIndex * 0x74;
-    pKeyframe = *(unsigned char **)(pAnimation + 0x34) + frameIndex * 0x2c;
-    model_MakeTransforms(pModel, pAnimation, pAnimation,
+    ModelLoadAnimationView *animation =
+        (ModelLoadAnimationView *)p->ours_animationsf4 + animationIndex;
+    OursGeometryKeyBounds2c *key =
+        (OursGeometryKeyBounds2c *)animation->ours_keyFrames34 + frameIndex;
+    model_MakeTransforms(pModel, animation, animation,
                          frameIndex, frameIndex, 0.0f, (DMatrix *)p->ours_matricesc8);
 
-    pTriangleIndices = (unsigned char *)p->ours_triangleIndicesa4;
-    pVertexRecords = p->ours_vertexRecords98;
-    pMatrixBase = (unsigned char *)p->ours_matricesc8;
-    pOutput = (float *)p->ours_triangleWorkac;
-    triangleCount = p->ours_triangleCounta0;
-
-    for (triangle = 0; triangle < triangleCount; ++triangle) {
-        float point[3][3];
+    float *coords = (float *)p->ours_triangleWorkac;
+    OursModelFace10 *face = (OursModelFace10 *)p->ours_triangleIndicesa4;
+    OursModelFace10 *endFace = face + p->ours_triangleCounta0;
+    for (; face < endFace; ++face) {
+        DVector points[3];
         unsigned long corner;
-        unsigned char *pIndexRow = pTriangleIndices + triangle * 10;
-
         for (corner = 0; corner < 3; ++corner) {
-            unsigned short vertexIndex =
-                *(unsigned short *)(pIndexRow + corner * 2);
-            unsigned char *pVertex = pVertexRecords + vertexIndex * 0x1c;
-            unsigned char matrixIndex = pVertex[0x17];
-            float *matrix = (float *)(pMatrixBase + matrixIndex * 0x40);
-            float *v = (float *)pVertex;
-
-            point[corner][0] = matrix[0] * v[0] + matrix[1] * v[1] +
-                               matrix[2] * v[2] + matrix[3];
-            point[corner][1] = matrix[4] * v[0] + matrix[5] * v[1] +
-                               matrix[6] * v[2] + matrix[7];
-            point[corner][2] = matrix[8] * v[0] + matrix[9] * v[1] +
-                               matrix[10] * v[2] + matrix[11];
+            OursModelVertex28 *vertex =
+                (OursModelVertex28 *)p->ours_vertexRecords98 + face->ours_vertexIndex[corner];
+            // Native Server calls the released MatVMul at RVA0x7caf. Client
+            // expands the same API. The matrix selector is byte +0x17.
+            MatVMul(&points[corner],
+                (DMatrix *)p->ours_matricesc8 + vertex->ours_payload14[3],
+                (DVector *)vertex->ours_positionOrVector00);
         }
 
-        // OURS: the observed sign test is the signed XY area of the three
-        // transformed points. Its downstream use is kept unnamed.
-        {
-            float area = (point[1][0] - point[0][0]) *
-                         (point[2][1] - point[0][1]) -
-                         (point[1][1] - point[0][1]) *
-                         (point[2][0] - point[0][0]);
-            unsigned long positiveArea = area > 0.0f;
-
-            for (corner = 0; corner < 3; ++corner) {
-                float first = (point[corner][0] - *(float *)(pKeyframe + 4)) /
-                    (*(float *)(pKeyframe + 0x10) - *(float *)(pKeyframe + 4));
-                float second = (point[corner][1] - *(float *)(pKeyframe + 8)) /
-                    (*(float *)(pKeyframe + 0x14) - *(float *)(pKeyframe + 8));
-                float encodedFirst = first * 0.5f;
-                long firstInteger, secondInteger;
-                unsigned long firstByte, secondByte;
-
-                if (!positiveArea)
-                    encodedFirst += 0.5f;
-                encodedFirst *= 255.0f;
-                firstInteger = (long)encodedFirst;
-                secondInteger = (long)(second * 255.0f);
-                firstByte = (unsigned long)firstInteger & 0xffUL;
-                secondByte = (unsigned long)secondInteger & 0xffUL;
-
-                pOutput[triangle * 6 + corner * 2] = (float)firstByte;
-                pOutput[triangle * 6 + corner * 2 + 1] = (float)secondByte;
-            }
+        int positiveArea = ((points[1].x - points[0].x) * (points[2].y - points[0].y) -
+                            (points[1].y - points[0].y) * (points[2].x - points[0].x)) > 0.0f;
+        for (corner = 0; corner < 3; ++corner) {
+            float u = (points[corner].x - key->ours_min04.x) /
+                      (key->ours_max10.x - key->ours_min04.x);
+            float v = (points[corner].y - key->ours_min04.y) /
+                      (key->ours_max10.y - key->ours_min04.y);
+            u *= 0.5f;
+            if (!positiveArea) u += 0.5f;
+            // Native FTOL result is consumed as one unsigned byte (movzx al),
+            // then converted back to float; it is not a manually masked DWORD.
+            coords[0] = (float)(BYTE)(u * 255.0f);
+            coords[1] = (float)(BYTE)(v * 255.0f);
+            coords += 2;
         }
     }
 }
@@ -1140,36 +1092,27 @@ void model_GenerateGeometry(Model *pModel, unsigned long animationIndex,
 // two 16-bit indices at each record's +0x18/+0x1a. Field meanings stay local.
 void model_FinishGeometry(Model *pModel)
 {
-    unsigned char *p = (unsigned char *)pModel;
-    unsigned long triangleCount = *(unsigned long *)(p + 0xa0);
-    unsigned short *pIndices = *(unsigned short **)(p + 0xa4);
-    unsigned char *pSourcePairs = *(unsigned char **)(p + 0xa8);
-    unsigned char *pVertices = *(unsigned char **)(p + 0x98);
-    unsigned long triangle;
+    OursModelGeometryView *pView = (OursModelGeometryView *)pModel;
+    unsigned long i, j;
+    float *coords = pView->ours_faceUVsa8;
 
-    for (triangle = 0; triangle < triangleCount; ++triangle) {
-        unsigned long corner;
-        unsigned char *pIndexRow = (unsigned char *)pIndices + triangle * 10;
-        for (corner = 0; corner < 3; ++corner) {
-            unsigned short index = *(unsigned short *)(pIndexRow + corner * 2);
-            unsigned char *pVertex = pVertices + index * 0x1c;
-            *(float *)(pVertex + 0x0c) = *(float *)pSourcePairs;
-            *(float *)(pVertex + 0x10) = *(float *)(pSourcePairs + 4);
-            pSourcePairs += 8;
+    // BINARY_GUIDED: each store indexes the owner again. Native Server+Client
+    // both reload the vertex base and face index between the two stores.
+    for (i = 0; i < pView->ours_triangleCounta0; ++i) {
+        WORD *indices = pView->ours_facesa4[i].ours_vertexIndex;
+        for (j = 0; j < 3; ++j) {
+            pView->ours_vertices98[*indices].ours_u0c = coords[0];
+            pView->ours_vertices98[*indices].ours_v10 = coords[1];
+            ++indices;
+            coords += 2;
         }
     }
 
-    {
-        unsigned long index = *(unsigned long *)(p + 0x9c);
-        unsigned long limit = *(unsigned long *)(p + 0x94);
-        while (index < limit) {
-            unsigned char *pVertex = pVertices + index * 0x1c;
-            unsigned short firstIndex = *(unsigned short *)(pVertex + 0x18);
-            unsigned char *pFirst = pVertices + firstIndex * 0x1c;
-            *(float *)(pVertex + 0x0c) = *(float *)(pFirst + 0x0c);
-            *(float *)(pVertex + 0x10) = *(float *)(pFirst + 0x10);
-            ++index;
-        }
+    for (i = pView->ours_relatedCount9c; i < pView->ours_vertexCount94; ++i) {
+        pView->ours_vertices98[i].ours_u0c =
+            pView->ours_vertices98[pView->ours_vertices98[i].ours_payload18].ours_u0c;
+        pView->ours_vertices98[i].ours_v10 =
+            pView->ours_vertices98[pView->ours_vertices98[i].ours_payload18].ours_v10;
     }
 }
 
@@ -1233,7 +1176,7 @@ __inline void quat_ConvertToMatrix(DRotation &rotation, DMatrix &matrix)
 	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
 
 	// get the values for matrix calcuation...
-	s = 2.0f / ((pQuat[0] * pQuat[0]) + (pQuat[1] * pQuat[1]) + 
+	s = 2.0f / ((pQuat[0] * pQuat[0]) + (pQuat[1] * pQuat[1]) +
 		(pQuat[2] * pQuat[2]) + (pQuat[3] * pQuat[3]));
 
 	xs = pQuat[0] * s;
@@ -1257,7 +1200,7 @@ __inline void quat_ConvertToMatrix(DRotation &rotation, DMatrix &matrix)
 	mat[0][0] = 1.0f - (yy + zz);
 	mat[0][1] = xy - wz;
 	mat[0][2] = xz + wy;
-	
+
 	mat[1][0] = xy + wz;
 	mat[1][1] = 1.0f - (xx + zz);
 	mat[1][2] = yz - wx;

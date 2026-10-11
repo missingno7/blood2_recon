@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Unoptimized original ELF uses typed ReadByte/WriteByte wrappers; their Blood context and effect remain unproven. Current brief forbids declaration/context changes; no wrapper guard activated."}

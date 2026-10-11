@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"after":{"comparison":{"note":"no known RVA","present":true},"status":"IGNORED"},"before":{"comparison":{"note":"no known RVA","present":true},"status":"IGNORED"},"function":"?w_DoLightLookup@@YAXPAULightTable_t@@PAV?$_CVector@M@@PAUDRGBColor@@@Z"}}

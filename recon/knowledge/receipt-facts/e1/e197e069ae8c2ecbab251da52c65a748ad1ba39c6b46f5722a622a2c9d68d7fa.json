@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Read-only Blood Server GetPacket 0x2ac7c and Client0x66180 share one receive call per loop; original breaks on receive -1 or0. Original Server Join0x2af15 and Client0x664d0 format addrStr before udp_BindToPort; canonical inherited AVP2 seed formats afterward."}

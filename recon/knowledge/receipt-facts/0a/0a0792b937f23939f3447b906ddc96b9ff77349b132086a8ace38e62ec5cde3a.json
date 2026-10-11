@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_refs":[{"addend":0,"offset":20,"symbol":"?du_UpperStrcmp@@YAHPBD0@Z","type":20}],"candidate_refs":[{"addend":0,"offset":20,"symbol":"?du_UpperStrcmp@@YAHPBD0@Z","type":20}],"equal_raw_refs":true,"same_effective_refs":true,"symbol":"?w_FindEffect@@YAPAUSurfaceEffectReg_t@@PAU1@PAD@Z"}}

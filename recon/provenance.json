@@ -3258,7 +3258,257 @@
      "origin": "Native ordinary reconstruction; AVP2/Jupiter object-manager ancestry and ShogoMac/Linux symbol-family support",
      "evidence": "Both-image callback table10x16 provides init/term/center/radius roles and exact peers. Complete factory/defaults, destruction/freeing, attachment, hidden-node sentinel and visit-code wrap lifecycle. Source-owner medium due mixed PEF TU attribution. Parent ABI audit corrected factory all-stack signature, float stores/vector assignments/true Model_t mangling; helper/default table names explicitly OURS when exact original not established. Complete existing three bodies preserved; no strict claims until gate."
     }
-   ]
+   ],
+   "native_source_region_20261011_evening": {
+    "classification": "NATIVE_SOURCE_AND_RELEASED_API_GUIDED_WITH_SCOPED_STRICT_PROOFS",
+    "source_sha256": "b54416dda529e916e0e6040be16be23c4e3722084b8cabbfeb85b3ca31356edf",
+    "publications": [
+     "recon/results/20261011T171039564108Z-worker-c5e556fc3c34.json",
+     "recon/results/20261011T171926102667Z-worker-0e1cab7d8f39.json",
+     "recon/results/20261011T173602247144Z-worker-5cca7367fa31.json"
+    ],
+    "new_strict_facts": {
+     "Client.exe": [
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?BaseTerm@@YAXPAUObjectMgr_t@@PAVDObject@@@Z",
+       "rva": "0x418a0",
+       "size": "48",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?LSTerm@@YAXPAUObjectMgr_t@@PAVDObject@@@Z",
+       "rva": "0x41e20",
+       "size": "96",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?ModelGetRadius@@YAMPAVDObject@@@Z",
+       "rva": "0x41970",
+       "size": "96",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?ModelInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z",
+       "rva": "0x418f0",
+       "size": "80",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?PGInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z",
+       "rva": "0x41c80",
+       "size": "96",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?PSInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z",
+       "rva": "0x41b00",
+       "size": "208",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?PSTerm@@YAXPAUObjectMgr_t@@PAVDObject@@@Z",
+       "rva": "0x41bd0",
+       "size": "144",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?SpriteInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z",
+       "rva": "0x41a20",
+       "size": "64",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?om_CreateObject@@YAKPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAPAVDObject@@@Z",
+       "rva": "0x420e0",
+       "size": "592",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?om_DestroyObject@@YAKPAUObjectMgr_t@@PAVDObject@@@Z",
+       "rva": "0x42330",
+       "size": "208",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?om_GetNumHiddenNodes@@YAKPAUModelInstance_t@@@Z",
+       "rva": "0x42400",
+       "size": "48",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?om_IsModelNodeHidden@@YAHPAUModelInstance_t@@KPAK@Z",
+       "rva": "0x42430",
+       "size": "64",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?om_RemoveAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@PAUAttachment_t@@@Z",
+       "rva": "0x42530",
+       "size": "112",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      }
+     ],
+     "Server.dll": [
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?BaseTerm@@YAXPAUObjectMgr_t@@PAVDObject@@@Z",
+       "rva": "0x1a357",
+       "size": "16",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?CameraInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z",
+       "rva": "0x1a505",
+       "size": "57",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?LSInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z",
+       "rva": "0x1a7cd",
+       "size": "123",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?LSTerm@@YAXPAUObjectMgr_t@@PAVDObject@@@Z",
+       "rva": "0x1a848",
+       "size": "81",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?ModelGetRadius@@YAMPAVDObject@@@Z",
+       "rva": "0x1a407",
+       "size": "73",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?ModelInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z",
+       "rva": "0x1a39f",
+       "size": "68",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?PGInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z",
+       "rva": "0x1a6bd",
+       "size": "98",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?PSInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z",
+       "rva": "0x1a53e",
+       "size": "229",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?PSTerm@@YAXPAUObjectMgr_t@@PAVDObject@@@Z",
+       "rva": "0x1a623",
+       "size": "133",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?SpriteInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z",
+       "rva": "0x1a482",
+       "size": "51",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?om_CreateObject@@YAKPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAPAVDObject@@@Z",
+       "rva": "0x1aaab",
+       "size": "551",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?om_DestroyObject@@YAKPAUObjectMgr_t@@PAVDObject@@@Z",
+       "rva": "0x1acd2",
+       "size": "188",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?om_GetNumHiddenNodes@@YAKPAUModelInstance_t@@@Z",
+       "rva": "0x1ad8e",
+       "size": "30",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?om_IsModelNodeHidden@@YAHPAUModelInstance_t@@KPAK@Z",
+       "rva": "0x1adac",
+       "size": "47",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?om_RemoveAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@PAUAttachment_t@@@Z",
+       "rva": "0x1ae6e",
+       "size": "101",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      },
+      {
+       "object": "objectmgr.obj",
+       "symbol": "?om_RemoveAttachments@@YAXPAUObjectMgr_t@@PAVDObject@@@Z",
+       "rva": "0x1a367",
+       "size": "41",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/objectmgr/objectmgr.cpp"
+      }
+     ]
+    },
+    "evidence": "Original ELF source/call groups, released VEC/list/memory APIs, measured object fields, concrete callback views and typed descriptor table recover initialization, cleanup, attachments, hidden-node helpers, destruction and creation. Explicit rotation-vector/spin copying is native-evidenced. Exact public attachment error caption recovered in both images; native ObjectMgr argument stays on the stack. Reconstructed views/field labels remain OURS and original private header placement remains uncertain.",
+    "remaining": "Sprite radius remains non-strict in both images; Server BaseInit empty body has no resolved native location. Remaining raw-byte access helpers are unproven reconstructions; no obsolete helper retained through dead calls. Source annotation and byte/line-ending maintenance preserves unchanged source blocks.",
+    "validation": "Every publication passed unchanged baseline/candidate/independent stored-source builds across all eight images. All 4714 starting accepted rows retain every field, with protected ignored/not-linked, vtable, call/data/literal/IAT/relocation and conflict facts retained."
+   }
   },
   "recon/libs/packet/Packet.cpp": {
    "origin": "AVP2-Reconstructed",
@@ -5393,6 +5643,63 @@
     "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
     "base_path": "src/kernel/net/sys/win/udpdriver.cpp",
     "base_sha256": "22261fa6b654e63e53f057f6e7e483d7e13769acf6c2b6b54f9400192aade268"
+   },
+   "native_source_region_20261011_evening": {
+    "classification": "NATIVE_SOURCE_AND_RELEASED_API_GUIDED_WITH_SCOPED_STRICT_PROOFS",
+    "source_sha256": "4a437d26ef69d09179674da8b11ec50a723388ce1680f458178bd442d1cfba48",
+    "publications": [
+     "recon/results/20261011T165146110976Z-worker-8a348f993e70.json",
+     "recon/results/20261011T170238822714Z-worker-b32ac9133947.json"
+    ],
+    "new_strict_facts": {
+     "Client.exe": [
+      {
+       "object": "tcpdriver.obj",
+       "symbol": "?GetPacket@TCPDriver@@UAEHPAVCPacket@@@Z",
+       "rva": "0x66180",
+       "size": "240",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/NewNet/tcpdriver.cpp"
+      }
+     ],
+     "Server.dll": [
+      {
+       "object": "tcpdriver.obj",
+       "symbol": "?GetPacket@TCPDriver@@UAEHPAVCPacket@@@Z",
+       "rva": "0x2ac7c",
+       "size": "183",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/NewNet/tcpdriver.cpp"
+      },
+      {
+       "object": "tcpdriver.obj",
+       "symbol": "?JoinSession@TCPDriver@@QAEKPAUsockaddr_in@@@Z",
+       "rva": "0x2af15",
+       "size": "1405",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/NewNet/tcpdriver.cpp"
+      },
+      {
+       "object": "tcpdriver.obj",
+       "symbol": "?MDeleteAndRemoveElements@@YAXAAV?$CMultiLinkList@PAVTCPConn@@@@@Z",
+       "rva": "0x2b746",
+       "size": "53",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/NewNet/tcpdriver.cpp"
+      },
+      {
+       "object": "tcpdriver.obj",
+       "symbol": "?Term2@TCPDriver@@QAEXH@Z",
+       "rva": "0x29c17",
+       "size": "107",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/NewNet/tcpdriver.cpp"
+      }
+     ]
+    },
+    "evidence": "Native one-site receive loop, explicit zero/error exits, genuine MDeleteAndRemoveElements API, format-before-bind sequencing, and two exact original diagnostic literals. Includes original malformed extra format placeholder without adding an argument. No interface/flags/verification changes.",
+    "remaining": "ReadInternalPacket source recovery remains private because it drops an accepted Client smart-pointer destructor. Actual typed packet/query-array interface is a separate reviewed source question; no declaration or casting compensation.",
+    "validation": "Every publication passed unchanged baseline/candidate/independent stored-source builds across all eight images. All 4714 starting accepted rows retain every field, with protected ignored/not-linked, vtable, call/data/literal/IAT/relocation and conflict facts retained."
    }
   },
   "recon/engine/DE/Common/World/visit_pvs.cpp": {
@@ -5481,7 +5788,48 @@
      "base_sha256": "705def733104ebd5edaa1f7d0c309c9777f75b8cb27477c7ce5b4e1c985cabb0",
      "scope": "InitTransform/Recurse structural analogy only; native standalone two-animation v6 algorithms and separate node records differ from weightset/childmodel AVP2 machinery."
     }
-   ]
+   ],
+   "native_source_region_20261011_evening": {
+    "classification": "NATIVE_SOURCE_AND_RELEASED_API_GUIDED_WITH_SCOPED_STRICT_PROOFS",
+    "source_sha256": "53193008053e2bfcc573e06734e2615ac23226733604aeb6c1648e63fe1c35d0",
+    "publications": [
+     "recon/results/20261011T172340844041Z-worker-19665e934b75.json",
+     "recon/results/20261011T174023627792Z-worker-82f4e939c4a5.json"
+    ],
+    "new_strict_facts": {
+     "Client.exe": [
+      {
+       "object": "model_construct.obj",
+       "symbol": "??_H@YGXPAXIHP6EX0@Z@Z",
+       "rva": "0x1460",
+       "size": "48",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/Shared/model_construct.cpp"
+      },
+      {
+       "object": "model_construct.obj",
+       "symbol": "?model_LoadGeometry@@YAXPAUModel_t@@PAVDStream@@@Z",
+       "rva": "0x36960",
+       "size": "720",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/Shared/model_construct.cpp"
+      }
+     ],
+     "Server.dll": [
+      {
+       "object": "model_construct.obj",
+       "symbol": "?model_LoadGeometry@@YAXPAUModel_t@@PAVDStream@@@Z",
+       "rva": "0x13ed2",
+       "size": "652",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/Shared/model_construct.cpp"
+      }
+     ]
+    },
+    "evidence": "Coherent v6 geometry region uses advancing face/UV/vertex cursors, original three-corner reads, released DCLAMP/MatVMul APIs, native BYTE conversion and typed coordinate stores. Both geometry loaders are strict; generated Client array constructor is also proved. Alternative generator-only source was withheld because it would regress the chosen loader region. All new semantic names/comments are OURS; no binary code enters reconstructed source.",
+    "remaining": "Generator and coordinate postpass remain UNPROVEN. The earlier alternate Server generator equality cannot be combined with the strict loader in current authentic context; no term/declaration/count/order tuning. Token-identical final formatting restores original untouched line endings and removes two inherited trailing spaces.",
+    "validation": "Every publication passed unchanged baseline/candidate/independent stored-source builds across all eight images. All 4714 starting accepted rows retain every field, with protected ignored/not-linked, vtable, call/data/literal/IAT/relocation and conflict facts retained."
+   }
   },
   "recon/engine/DE/Shared/lasm.cpp": {
    "origin": "binary-guided own",

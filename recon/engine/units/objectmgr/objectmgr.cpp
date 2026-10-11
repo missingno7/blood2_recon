@@ -105,6 +105,157 @@ struct Model_t;
 extern void trk_Init(AnimTracker *, Model_t *, DDWORD);
 extern void dfree(void *);
 
+// OURS local concrete object views. C-style containment, offsets and initializer
+// operations are corroborated by B2.1 and Shogo ELF; member names follow the
+// AVP2 descendant where applicable. They do not refine any shared header.
+#include "sprite_lt1.h"
+struct SharedTexture;
+struct ObjectMgrBanksView_OURS
+{
+    DLink m_InternalLink;
+    StructBank m_ParticleBank;
+    StructBank m_LineBank;
+    StructBank m_AttachmentBank;
+    StructBank m_ObjectBanks_OURS[NUM_OBJECTTYPES]; // Native array at +0x60, stride0x1c.
+    DList m_ObjectLists[NUM_OBJECTTYPES];
+};
+struct ObjectModelInitView_OURS
+{
+    DObject m_Object;
+    SharedTexture *m_pSkin;
+    AnimTracker m_AnimTracker;
+    DVector m_LightDirection_OURS; // +0x170; direction meaning/name remains uncertain.
+    DBYTE *m_HiddenNodes;
+};
+struct ObjectSpriteInitView_OURS;
+struct ObjectSpriteControlView_OURS
+{
+    void *m_VTable_OURS; // +0x140 is not initialized by this native callback.
+    ObjectSpriteInitView_OURS *m_pSprite;
+};
+struct ObjectSpriteInitView_OURS
+{
+    DObject m_Object;
+    SpriteTracker_t m_SpriteTracker;
+    HPOLY m_ClipperPoly;
+    ObjectSpriteControlView_OURS m_SCImpl;
+};
+// Original CameraInstance_t name: Shogo and the existing ClientMgr source view.
+typedef struct CameraInstance_t
+{
+    DObject m_Object;
+    int m_Left, m_Top, m_Right, m_Bottom;
+    float m_xFov, m_yFov;
+    BOOL m_bFullScreen;
+    DVector m_LightAdd;
+} CameraInstance;
+// PSParticle_t / ParticleSystem_t names: Shogo; DEParticle's released prefix.
+typedef struct PSParticle_t
+{
+    DVector m_Velocity;
+    DVector m_Color;
+    struct PSParticle_t *m_pNext;
+    DVector m_Pos;
+    float m_Lifetime;
+    struct PSParticle_t *m_pPrev;
+} PSParticle;
+typedef struct ParticleSystem_t
+{
+    DObject m_Object;
+    PSParticle m_ParticleHead;
+    StructBank *m_pParticleBank;
+    SharedTexture *m_pCurTexture;
+    DBYTE m_SoftwareR, m_SoftwareG, m_SoftwareB, m_Padding;
+    Sprite_t *m_pSprite;
+    SpriteTracker_t m_SpriteTracker;
+    DVector m_SystemCenter;
+    float m_SystemRadius;
+    DVector m_OldCenter;
+    float m_OldRadius;
+    DDWORD m_nParticles, m_nChangedParticles;
+    DVector m_MinPos, m_MaxPos;
+    float m_GravityAccel;
+    float m_ParticleRadius;
+    DDWORD m_PSFlags; // OURS name; actual flag role established by SetupParticleSystem.
+} ParticleSystem;
+// PolyGrid_t name: Shogo. Fields follow the same native layout as clientde_impl.
+typedef struct PolyGrid_t
+{
+    DObject m_Object;
+    char *m_Data;
+    unsigned short *m_Indices;
+    Sprite_t *m_pSprite;
+    SpriteTracker_t m_SpriteTracker;
+    SharedTexture *m_pEnvMap;
+    float m_xPan, m_yPan, m_xScale, m_yScale;
+    DDWORD m_nTris, m_nIndices;
+    DLink m_LeafLinks;
+    DDWORD m_Width, m_Height;
+    PGColor m_ColorTable[256]; // Native allocation size 0x1178; untouched by PGInit.
+} PolyGrid;
+// LineSystem_t follows Shogo naming; LSLine_t tag spelling is OURS after the
+// descendant LSLine. Point/prev/next fields and 0x44-byte size are native-measured.
+struct LineSystem_t;
+struct LSLinePt_OURS { DVector m_Pos; float r, g, b, a; };
+typedef struct LSLine_t
+{
+    LSLinePt_OURS m_Points[2];
+    LineSystem_t *m_pSystem;
+    LSLine_t *m_pPrev, *m_pNext;
+} LSLine;
+typedef struct LineSystem_t
+{
+    DObject m_Object;
+    StructBank *m_pLineBank;
+    BOOL m_bChanged;
+    LSLine m_LineHead;
+    DVector m_MinPos, m_MaxPos, m_SystemCenter;
+    float m_SystemRadius;
+} LineSystem;
+
+
+// OURS full consumed DObject view. Known fields follow servermgr_lt1.h; the
+// interpolation subobject is the existing predict.cpp ClientPredictionData layout.
+// Unknown +0x0c/+0x1c link names remain OURS. No shared DObject declaration changes.
+struct ObjectPredictionFields_OURS
+{
+    float m_fMoveAccumulatedTime;
+    DVector m_LastUpdatePosServer;
+    DLink m_MovingLink;
+    float m_fRotAccumulatedTime;
+    DRotation m_rLastUpdateRotServer;
+    DLink m_RotatingLink;
+};
+struct ObjectLifecycleView_OURS
+{
+    DLink m_WTLink;
+    DLink m_NodeLink_OURS;
+    void *m_pBspLinks;
+    DLink m_ObjectLink_OURS;
+    DDWORD m_Flags, m_UserFlags;
+    DBYTE m_ColorR, m_ColorG, m_ColorB, m_ColorA;
+    Attachment *m_Attachments;
+    DVector m_Pos;
+    DRotation m_Rotation;
+    DVector m_Scale;
+    float m_Radius, m_Unk64_OURS;
+    WORD m_ObjectID, m_SerializeID, m_WTFrameCode;
+    char m_ObjectType;
+    DBYTE m_BPriority;
+    void *m_pUserData;
+    DVector m_Velocity, m_Acceleration;
+    float m_FrictionCoefficient, m_Mass, m_ForceIgnoreLimitSqr;
+    DObject *m_pStandingOn;
+    Node_t *m_pNodeStandingOn;
+    DVector m_MinBox, m_MaxBox, m_Dims;
+    DLink m_ObjectsStandingOn, m_StandingOnLink;
+    DDWORD m_InternalFlags;
+    ObjectPredictionFields_OURS cd;
+    WORD m_ClientFlags;
+    BYTE m_Unk11E_OURS[6];
+    SObjData *sd;
+};
+
 inline BYTE *om_Bytes(DObject *pObject) { return (BYTE *)pObject; }
 inline BYTE *om_BankBytes(ObjectMgr *pMgr) { return (BYTE *)pMgr; }
 inline DDWORD &om_Dword(DObject *pObject, DDWORD offset)
@@ -129,17 +280,16 @@ inline float om_Max2(float x, float y)
     return x > y ? x : y;
 }
 
-// RVA 0x418a0, 44 bytes. Target walks Attachment::m_pNext at +0x24,
-// pushes each node onto StructBank's free-list at ObjectMgr+0x5c, then clears +0x34.
-inline void om_FreeAttachments(ObjectMgr *pMgr, DObject *pObject)
+// Original helper name/API: Shogo ELF om_RemoveAttachments(ObjectMgr_t*, DObject*).
+// Released sb_Free and the native Attachment/StructBank fields recover the same loop.
+// Server native helper is RVA 0x1a367; Client inlines it into BaseTerm at 0x418a0.
+inline void om_RemoveAttachments(ObjectMgr *pMgr, DObject *pObject)
 {
     Attachment *pAttachment = pObject->m_Attachments;
-    void **ppFree = (void **)(om_BankBytes(pMgr) + 0x5c);
     while (pAttachment)
     {
         Attachment *pNext = pAttachment->m_pNext;
-        *(void **)pAttachment = *ppFree;
-        *ppFree = pAttachment;
+        sb_Free(&pMgr->m_AttachmentBank, pAttachment);
         pAttachment = pNext;
     }
     pObject->m_Attachments = 0;
@@ -154,12 +304,13 @@ float BaseGetRadius(DObject *) { return 1.0f; }
 // RVA 0x418f0, 76 bytes. OCS and manager are unused by the native body.
 void ModelInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    om_Float(pObject, 0x170) = 0;
-    om_Float(pObject, 0x174) = -0.707000017f;
-    om_Float(pObject, 0x178) = 0.707000017f;
-    om_Pointer(pObject, 0x128) = 0;
-    trk_Init((AnimTracker *)(om_Bytes(pObject) + 0x12c), 0, 0);
-    om_Pointer(pObject, 0x17c) = 0;
+    ObjectModelInitView_OURS *pInstance = (ObjectModelInitView_OURS *)pObject;
+    pInstance->m_LightDirection_OURS.x = 0.0f;
+    pInstance->m_LightDirection_OURS.y = -0.707000017f;
+    pInstance->m_LightDirection_OURS.z = 0.707000017f;
+    pInstance->m_pSkin = 0;
+    trk_Init(&pInstance->m_AnimTracker, 0, 0);
+    pInstance->m_HiddenNodes = 0;
 }
 
 // RVA 0x41940, 40 bytes. Frees ModelInstance+0x17c when non-null, then BaseTerm.
@@ -170,10 +321,12 @@ void ModelTerm(ObjectMgr *pMgr, DObject *pObject)
     BaseTerm(pMgr, pObject);
 }
 
-// RVA 0x41970, 95 bytes. Native selects max of scale xyz and multiplies Model+0x30.
+// Native selects max of scale xyz and multiplies Model+0x30.
+// Released DMAX evaluates the nested scale expression again on its false branch;
+// Shogo ELF and the AVP2 descendant corroborate that source form. Model radius name is unresolved here.
 float ModelGetRadius(DObject *pObject)
 {
-    float scale = om_Max3(om_Float(pObject, 0x54), om_Float(pObject, 0x58), om_Float(pObject, 0x5c));
+    float scale = DMAX(pObject->m_Scale.x, DMAX(pObject->m_Scale.y, pObject->m_Scale.z));
     Model_t *pModel = *(Model_t **)(om_Bytes(pObject) + 0x140);
     return scale * *(float *)((BYTE *)pModel + 0x30);
 }
@@ -195,14 +348,11 @@ float WorldModelGetRadius(DObject *pObject)
 // RVA 0x41a20, 54 bytes.
 void SpriteInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
+    ObjectSpriteInitView_OURS *pInstance = (ObjectSpriteInitView_OURS *)pObject;
     pObject->m_ColorR = pObject->m_ColorG = pObject->m_ColorB = 0xff;
-    om_Dword(pObject, 0x128) = 0;
-    om_Dword(pObject, 0x12c) = 0;
-    om_Dword(pObject, 0x130) = 0;
-    om_Dword(pObject, 0x134) = 0;
-    om_Dword(pObject, 0x138) = 0;
-    om_Dword(pObject, 0x13c) = 0xffffffff;
-    om_Pointer(pObject, 0x144) = pObject;
+    memset(&pInstance->m_SpriteTracker, 0, sizeof(pInstance->m_SpriteTracker));
+    pInstance->m_ClipperPoly = 0xffffffff;
+    pInstance->m_SCImpl.m_pSprite = pInstance;
 }
 
 // RVA 0x41a60, 51 bytes. Native uses sqrt(131072.0) times max(scale.x, scale.y).
@@ -223,67 +373,56 @@ float LightGetRadius(DObject *pObject) { return om_Float(pObject, 0x128); }
 // RVA 0x41ac0, 52 bytes. Two half-pi values, unit zoom, remaining words zero.
 void CameraInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    om_Float(pObject, 0x13c) = 1.57079637f;
-    om_Float(pObject, 0x138) = 1.57079637f;
-    om_Dword(pObject, 0x140) = 1;
-    om_Dword(pObject, 0x144) = 0;
-    om_Dword(pObject, 0x148) = 0;
-    om_Dword(pObject, 0x14c) = 0;
+    CameraInstance *pCamera = (CameraInstance *)pObject;
+    pCamera->m_bFullScreen = TRUE;
+    pCamera->m_xFov = pCamera->m_yFov = 1.57079637f;
+    pCamera->m_LightAdd.x = 0.0f;
+    pCamera->m_LightAdd.y = 0.0f;
+    pCamera->m_LightAdd.z = 0.0f;
 }
 
-// RVA 0x41b00, 206 bytes. Private offsets preserve the measured initialization stores;
-// names of the particle-only fields remain unresolved.
+// Original Shogo PSInit source groups recovered from its ELF instructions:
+// bounds/center/radii, resource/bank fields, colors, then particle sentinel/counts.
+// Names follow the descendant; LT1 names remain hypotheses where not corroborated.
 void PSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
 {
-    BYTE *p = om_Bytes(pObject);
+    ParticleSystem *pSystem = (ParticleSystem *)pObject;
+    pSystem->m_pCurTexture = 0;
+    VEC_INIT(pSystem->m_MinPos);
+    VEC_INIT(pSystem->m_MaxPos);
+    VEC_INIT(pSystem->m_SystemCenter);
+    pSystem->m_SystemRadius = 1.0f;
+    VEC_INIT(pSystem->m_OldCenter);
+    pSystem->m_OldRadius = 1.0f;
+    pSystem->m_ParticleRadius = 300.0f;
+    pSystem->m_GravityAccel = -500.0f;
+    pSystem->m_PSFlags = 0;
+    pSystem->m_pParticleBank = &((ObjectMgrBanksView_OURS *)pMgr)->m_ParticleBank;
+    pSystem->m_pSprite = 0;
     pObject->m_ColorR = pObject->m_ColorG = pObject->m_ColorB = 0xff;
-    p[0x160] = p[0x161] = p[0x162] = 0xff;
-    om_Float(pObject, 0x188) = 1.0f;
-    om_Float(pObject, 0x198) = 1.0f;
-    om_Dword(pObject, 0x15c) = 0;
-    om_Float(pObject, 0x1ac) = 0;
-    om_Dword(pObject, 0x158) = (DDWORD)(om_BankBytes(pMgr) + 0x0c);
-    om_Float(pObject, 0x1a8) = 0;
-    om_Float(pObject, 0x1a4) = 0;
-    om_Float(pObject, 0x1b8) = 0;
-    om_Float(pObject, 0x1b4) = 0;
-    om_Float(pObject, 0x1b0) = 0;
-    om_Float(pObject, 0x184) = 0;
-    om_Float(pObject, 0x180) = 0;
-    om_Float(pObject, 0x17c) = 0;
-    om_Float(pObject, 0x194) = 0;
-    om_Float(pObject, 0x190) = 0;
-    om_Float(pObject, 0x18c) = 0;
-    om_Float(pObject, 0x1c0) = 300.0f; // native 300.0f
-    om_Float(pObject, 0x1bc) = -500.0f; // native -500.0f
-    om_Dword(pObject, 0x1c4) = 0;
-    om_Dword(pObject, 0x164) = 0;
-    om_Dword(pObject, 0x154) = (DDWORD)(p + 0x128);
-    om_Dword(pObject, 0x140) = (DDWORD)(p + 0x128);
-    om_Dword(pObject, 0x19c) = 0;
-    om_Dword(pObject, 0x1a0) = 0;
+    pSystem->m_SoftwareR = pSystem->m_SoftwareG = pSystem->m_SoftwareB = 0xff;
+    pSystem->m_ParticleHead.m_pNext = pSystem->m_ParticleHead.m_pPrev = &pSystem->m_ParticleHead;
+    pSystem->m_nParticles = 0;
+    pSystem->m_nChangedParticles = 0;
 }
 
-// RVA 0x41bd0, 136 bytes. Releases the particle-system nodes through the manager free-list.
+// Original Shogo PSTerm calls sb_Free on the particle bank, VEC_SET initializes
+// independent bounds components, and the particle sentinel is tied off afterward.
 void PSTerm(ObjectMgr *pMgr, DObject *pObject)
 {
-    BYTE *p = om_Bytes(pObject);
-    BYTE *pSentinel = p + 0x128;
-    BYTE *pNode = *(BYTE **)(p + 0x140);
-    void **ppFree = (void **)(om_BankBytes(pMgr) + 0x24);
-    om_Float(pObject, 0x1a4) = om_Float(pObject, 0x1a8) = om_Float(pObject, 0x1ac) = 9.99999993e+36f;
-    om_Float(pObject, 0x1b0) = om_Float(pObject, 0x1b4) = om_Float(pObject, 0x1b8) = -9.99999993e+36f;
-    om_Dword(pObject, 0x15c) = 0;
-    while (pNode != pSentinel)
+    ParticleSystem *pSystem = (ParticleSystem *)pObject;
+    VEC_SET(pSystem->m_MinPos, 1e37f, 1e37f, 1e37f);
+    VEC_SET(pSystem->m_MaxPos, -1e37f, -1e37f, -1e37f);
+    pSystem->m_pCurTexture = 0;
+    PSParticle *pCur = pSystem->m_ParticleHead.m_pNext;
+    while (pCur != &pSystem->m_ParticleHead)
     {
-        BYTE *pNext = *(BYTE **)(pNode + 0x18);
-        *(void **)pNode = *ppFree;
-        *ppFree = pNode;
-        pNode = pNext;
+        PSParticle *pNext = pCur->m_pNext;
+        sb_Free(&((ObjectMgrBanksView_OURS *)pMgr)->m_ParticleBank, pCur);
+        pCur = pNext;
     }
-    om_Dword(pObject, 0x154) = (DDWORD)pSentinel;
-    om_Dword(pObject, 0x140) = (DDWORD)pSentinel;
-    om_Dword(pObject, 0x19c) = 0;
+    pSystem->m_ParticleHead.m_pNext = pSystem->m_ParticleHead.m_pPrev = &pSystem->m_ParticleHead;
+    pSystem->m_nParticles = 0;
     BaseTerm(pMgr, pObject);
 }
 
@@ -296,21 +435,17 @@ float PSGetRadius(DObject *pObject) { return om_Float(pObject, 0x188); }
 // RVA 0x41c80, 95 bytes. The +0x164 list head is self-linked in both directions.
 void PGInit(ObjectMgr *, ObjectCreateStruct *, DObject *pObject)
 {
-    BYTE *p = om_Bytes(pObject);
-    om_Float(pObject, 0x158) = 1.0f;
-    om_Dword(pObject, 0x128) = 0;
-    om_Dword(pObject, 0x12c) = 0;
-    om_Dword(pObject, 0x130) = 0;
-    om_Float(pObject, 0x150) = 0;
-    om_Float(pObject, 0x14c) = 0;
-    om_Float(pObject, 0x154) = 1.0f;
-    om_Float(pObject, 0x148) = 0;
-    om_Dword(pObject, 0x15c) = 0;
-    om_Dword(pObject, 0x160) = 0;
-    om_Dword(pObject, 0x174) = 0;
-    om_Dword(pObject, 0x170) = 0;
-    *(DDWORD *)(p + 0x164) = (DDWORD)(p + 0x164);
-    *(DDWORD *)(p + 0x168) = (DDWORD)(p + 0x164);
+    PolyGrid *pGrid = (PolyGrid *)pObject;
+    dl_TieOff(&pGrid->m_LeafLinks);
+    pGrid->m_Data = 0;
+    pGrid->m_Indices = 0;
+    pGrid->m_pSprite = 0;
+    pGrid->m_xPan = pGrid->m_yPan = 0.0f;
+    pGrid->m_xScale = pGrid->m_yScale = 1.0f;
+    pGrid->m_pEnvMap = 0;
+    pGrid->m_nTris = 0;
+    pGrid->m_nIndices = 0;
+    pGrid->m_Width = pGrid->m_Height = 0;
 }
 
 // RVA 0x41ce0, 79 bytes. Native frees both auxiliary pointers and then BaseTerm.
@@ -335,42 +470,29 @@ float PGGetRadius(DObject *pObject)
 // RVA 0x41db0, 104 bytes. pMgr+0x28 is stored as the line-system bank pointer.
 void LSInit(ObjectMgr *pMgr, ObjectCreateStruct *, DObject *pObject)
 {
-    BYTE *p = om_Bytes(pObject);
-    BYTE *pHead = p + 0x130;
-    om_Dword(pObject, 0x16c) = (DDWORD)pHead;
-    om_Dword(pObject, 0x170) = (DDWORD)pHead;
-    om_Dword(pObject, 0x128) = (DDWORD)(om_BankBytes(pMgr) + 0x28);
-    om_Float(pObject, 0x198) = 0;
-    om_Dword(pObject, 0x12c) = 0;
-    om_Float(pObject, 0x194) = 0;
-    om_Float(pObject, 0x190) = 0;
-    om_Float(pObject, 0x18c) = 0;
-    om_Float(pObject, 0x17c) = 0;
-    om_Float(pObject, 0x178) = 0;
-    om_Float(pObject, 0x174) = 0;
-    om_Float(pObject, 0x188) = 0;
-    om_Float(pObject, 0x184) = 0;
-    om_Float(pObject, 0x180) = 0;
+    LineSystem *pSystem = (LineSystem *)pObject;
+    pSystem->m_LineHead.m_pNext = pSystem->m_LineHead.m_pPrev = &pSystem->m_LineHead;
+    pSystem->m_pLineBank = &((ObjectMgrBanksView_OURS *)pMgr)->m_LineBank;
+    pSystem->m_SystemRadius = 0.0f;
+    pSystem->m_bChanged = FALSE;
+    VEC_INIT(pSystem->m_SystemCenter);
+    VEC_INIT(pSystem->m_MinPos);
+    VEC_INIT(pSystem->m_MaxPos);
 }
 
 // RVA 0x41e20, 86 bytes.
 void LSTerm(ObjectMgr *pMgr, DObject *pObject)
 {
-    BYTE *p = om_Bytes(pObject);
-    BYTE *pHead = p + 0x130;
-    BYTE *pNode = *(BYTE **)(p + 0x170);
-    BYTE *pBank = *(BYTE **)(p + 0x128);
-    void **ppFree = (void **)(pBank + 0x18);
-    while (pNode != pHead)
+    LineSystem *pSystem = (LineSystem *)pObject;
+    LSLine *pCur = pSystem->m_LineHead.m_pNext;
+    while (pCur != &pSystem->m_LineHead)
     {
-        BYTE *pNext = *(BYTE **)(pNode + 0x40);
-        *(void **)pNode = *ppFree;
-        *ppFree = pNode;
-        pNode = pNext;
+        LSLine *pNext = pCur->m_pNext;
+        sb_Free(pSystem->m_pLineBank, pCur);
+        pCur = pNext;
     }
-    om_Dword(pObject, 0x16c) = (DDWORD)pHead;
-    om_Dword(pObject, 0x170) = (DDWORD)pHead;
-    om_Dword(pObject, 0x128) = 0;
+    pSystem->m_LineHead.m_pNext = pSystem->m_LineHead.m_pPrev = &pSystem->m_LineHead;
+    pSystem->m_pLineBank = 0;
     BaseTerm(pMgr, pObject);
 }
 
@@ -396,27 +518,28 @@ DVector *ContainerGetCenter(DObject *pObject)
     return (DVector *)(pWorldData + 0x18);
 }
 
-void BaseTerm(ObjectMgr *pMgr,DObject *pObject) { om_FreeAttachments(pMgr,pObject); }
+void BaseTerm(ObjectMgr *pMgr,DObject *pObject) { om_RemoveAttachments(pMgr,pObject); }
 
 
 // OURS table/global names reuse the already recovered ClientMgr/ClientShell API identity.
 // Callback roles/names are corroborated by Shogo; exact historical table name is unknown.
 typedef struct ObjectTypeFns_t {
- void *m_Fn0; void *m_Fn1;
+ void (*m_Fn0)(ObjectMgr *, ObjectCreateStruct *, DObject *);
+ void (*m_Fn1)(ObjectMgr *, DObject *);
  DVector *(*m_CenterFn)(DObject *); float (*m_RadiusFn)(DObject *);
 } ObjectTypeFns;
 void BaseInit(ObjectMgr *,ObjectCreateStruct *,DObject *) {}
 ObjectTypeFns g_ObjectTypeFns[NUM_OBJECTTYPES] = {
- {(void *)BaseInit,(void *)BaseTerm,BaseGetCenter,BaseGetRadius},
- {(void *)ModelInit,(void *)ModelTerm,BaseGetCenter,ModelGetRadius},
- {(void *)WorldModelInit,(void *)BaseTerm,BaseGetCenter,WorldModelGetRadius},
- {(void *)SpriteInit,(void *)BaseTerm,BaseGetCenter,SpriteGetRadius},
- {(void *)LightInit,(void *)BaseTerm,BaseGetCenter,LightGetRadius},
- {(void *)CameraInit,(void *)BaseTerm,BaseGetCenter,BaseGetRadius},
- {(void *)PSInit,(void *)PSTerm,PSGetCenter,PSGetRadius},
- {(void *)PGInit,(void *)PGTerm,BaseGetCenter,PGGetRadius},
- {(void *)LSInit,(void *)LSTerm,LSGetCenter,LSGetRadius},
- {(void *)ContainerInit,(void *)BaseTerm,ContainerGetCenter,WorldModelGetRadius}
+ {BaseInit,BaseTerm,BaseGetCenter,BaseGetRadius},
+ {ModelInit,ModelTerm,BaseGetCenter,ModelGetRadius},
+ {WorldModelInit,BaseTerm,BaseGetCenter,WorldModelGetRadius},
+ {SpriteInit,BaseTerm,BaseGetCenter,SpriteGetRadius},
+ {LightInit,BaseTerm,BaseGetCenter,LightGetRadius},
+ {CameraInit,BaseTerm,BaseGetCenter,BaseGetRadius},
+ {PSInit,PSTerm,PSGetCenter,PSGetRadius},
+ {PGInit,PGTerm,BaseGetCenter,PGGetRadius},
+ {LSInit,LSTerm,LSGetCenter,LSGetRadius},
+ {ContainerInit,BaseTerm,ContainerGetCenter,WorldModelGetRadius}
 };
 
 D_WORD g_ObjectFrameCode_OURS = 1;
@@ -428,123 +551,96 @@ static OMTypeInitFn om_TypeInitAt(int type)
 {
     return (OMTypeInitFn)g_ObjectTypeFns[type].m_Fn0;
 }
-static OMTypeTermFn om_TypeTermAt(int type)
-{
-    return (OMTypeTermFn)g_ObjectTypeFns[type].m_Fn1;
-}
+
 static DWORD *om_DwordAt(DObject *pObject, DWORD offset)
 {
     return (DWORD *)((BYTE *)pObject + offset);
 }
-static float *om_FloatAt(DObject *pObject, DWORD offset)
+
+
+// Original Shogo obj_InitializeObjectNode(DObject*) weak helper: clear BSP links,
+// set node-link data (+0x14)=self and tie off the WT link; original factory uses it.
+inline void obj_InitializeObjectNode(DObject *pObject)
 {
-    return (float *)((BYTE *)pObject + offset);
+    ObjectLifecycleView_OURS *pView = (ObjectLifecycleView_OURS *)pObject;
+    pView->m_pBspLinks = 0;
+    pView->m_NodeLink_OURS.m_pData = pObject;
+    dl_TieOff(&pView->m_WTLink);
 }
 
 // NATIVE GUIDED: Client.exe RVA 0x420e0 / 583 bytes; Server.dll RVA 0x1aaab / 551 bytes.
-// The ObjectMgr argument is ECX/this in Client.exe and stack arg 1 in Server.dll.
+// Both images pass ObjectMgr on the stack; native Client ECX carries the object type.
 DRESULT om_CreateObject(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, DObject **ppObject)
 {
     *ppObject = 0;
     unsigned short objectType = pStruct->m_ObjectType;
     if (objectType >= NUM_OBJECTTYPES)
-    {
         RETURN_ERROR_PARAM(1, om_CreateObject, DE_ERROR, pStruct->m_Filename);
-    }
-
-    // Bank array stride 0x1c; source StructBank::Allocate is inlined in Client.exe
-    // and calls the equivalent allocator in Server.dll. Native has no recoverable
-    // null-result path after allocation (page-allocation failure is assumed fatal).
-    StructBank *pBank = (StructBank *)((BYTE *)pMgr + 0x60 + objectType * 0x1c);
-    DObject *pObject = (DObject *)sb_Allocate(pBank);
-    BYTE *p = (BYTE *)pObject;
-    DWORD zero = 0;
-
-    // Common DObject state written by native before the type-specific initializer.
-    *(DWORD *)(p + 0x00) = (DWORD)pObject;
-    *(DWORD *)(p + 0x04) = (DWORD)pObject;
-    *(DWORD *)(p + 0x0c) = (DWORD)(p + 0x0c); // embedded link at +0x0c: prev
-    *(DWORD *)(p + 0x10) = (DWORD)(p + 0x0c); // embedded link at +0x0c: next
-    *(DWORD *)(p + 0x14) = (DWORD)pObject;       // embedded link data
-    *(DWORD *)(p + 0x18) = zero;
-    *(DWORD *)(p + 0x28) = pStruct->m_Flags;
-    *(DWORD *)(p + 0x2c) = zero;
-    p[0x30] = p[0x31] = p[0x32] = 0;
-    p[0x33] = 0xff;
-    *(DWORD *)(p + 0x34) = zero;
-    pObject->m_Pos = pStruct->m_Pos;
-    pObject->m_Rotation = pStruct->m_Rotation;
-    pObject->m_Scale = pStruct->m_Scale;
-
-    *(float *)(p + 0x60) = zero;
-    *(WORD  *)(p + 0x68) = 0xffff;
-    // Native reads (without changing) the global world-tree/frame serial at Client
-    // VA 0x4890d8 / Server VA 0x10049098, decrements it, and stores its low word.
-    *(WORD  *)(p + 0x6c) = (WORD)(g_ObjectFrameCode_OURS - 1);
-    p[0x6e] = (BYTE)objectType;
-    p[0x6f] = 0;
-    *(DWORD *)(p + 0x70) = zero;
-    *(float *)(p + 0x74) = *(float *)(p + 0x78) = *(float *)(p + 0x7c) = zero;
-    *(float *)(p + 0x80) = *(float *)(p + 0x84) = *(float *)(p + 0x88) = zero;
-    *(float *)(p + 0x8c) = 5.0f;             // 5.0f
-    *(float *)(p + 0x90) = 30.0f;             // 30.0f
-    *(float *)(p + 0x94) = 1000000.0f;             // 1000000.0f
-    *(DWORD *)(p + 0x98) = *(DWORD *)(p + 0x9c) = zero;
-    *(float *)(p + 0xa0) = *(float *)(p + 0xa4) = *(float *)(p + 0xa8) = zero;
-    *(float *)(p + 0xac) = *(float *)(p + 0xb0) = *(float *)(p + 0xb4) = zero;
-    *(DVector *)(p + 0xb8) = DVector(1.0f,1.0f,1.0f);
-    *(DWORD *)(p + 0xc4) = *(DWORD *)(p + 0xc8) = (DWORD)(p + 0xc4);
-    // The +0xd0 DLink's data is self; native leaves its prev/next untouched here.
-    *(DWORD *)(p + 0xd8) = (DWORD)pObject;
-    *(DWORD *)(p + 0xdc) = zero;
-    *(float *)(p + 0xe0) = zero;
-    *(DWORD *)(p + 0xf0) = *(DWORD *)(p + 0xf4) = (DWORD)(p + 0xf0);
-    *(DWORD *)(p + 0xf8) = (DWORD)pObject;
-    *(float *)(p + 0xfc) = zero;
-    *(DWORD *)(p + 0x110) = *(DWORD *)(p + 0x114) = (DWORD)(p + 0x110);
-    *(DWORD *)(p + 0x118) = (DWORD)pObject;
-    *(WORD  *)(p + 0x11c) = 0;
-    *(DWORD *)(p + 0x124) = zero;
-
-    // Native inserts the object's +0x1c DLink at the head of the per-type list,
-    // writes m_pData=pObject, increments DList::m_nElements, then calls table slot 0.
-    DList *pList = &pMgr->m_ObjectLists[objectType];
-    dl_AddHead(pList, (DLink *)(p + 0x1c), pObject);
-    om_TypeInitAt(objectType)(pMgr, pStruct, pObject);
-
+    ObjectMgrBanksView_OURS *pMgrView = (ObjectMgrBanksView_OURS *)pMgr;
+    DObject *pObject = (DObject *)sb_Allocate(&pMgrView->m_ObjectBanks_OURS[objectType]);
+    ObjectLifecycleView_OURS *pView = (ObjectLifecycleView_OURS *)pObject;
+    dl_TieOff(&pView->m_WTLink);
+    dl_TieOff(&pView->m_NodeLink_OURS);
+    obj_InitializeObjectNode(pObject);
+    pView->m_Flags = pStruct->m_Flags;
+    pView->m_UserFlags = 0;
+    pView->m_ColorR = pView->m_ColorG = pView->m_ColorB = 0;
+    pView->m_ColorA = 0xff;
+    pView->m_Attachments = 0;
+    VEC_COPY(pView->m_Pos, pStruct->m_Pos);
+    VEC_COPY(pView->m_Rotation.m_Vec, pStruct->m_Rotation.m_Vec);
+    pView->m_Rotation.m_Spin = pStruct->m_Rotation.m_Spin;
+    VEC_COPY(pView->m_Scale, pStruct->m_Scale);
+    pView->m_Radius = 0.0f;
+    pView->m_ObjectID = 0xffff;
+    pView->m_WTFrameCode = g_ObjectFrameCode_OURS - 1;
+    pView->m_ObjectType = (char)objectType;
+    pView->m_pUserData = 0;
+    VEC_INIT(pView->m_Velocity);
+    VEC_INIT(pView->m_Acceleration);
+    pView->m_FrictionCoefficient = 5.0f;
+    pView->m_Mass = 30.0f;
+    pView->m_pStandingOn = 0;
+    pView->m_pNodeStandingOn = 0;
+    VEC_INIT(pView->m_MinBox);
+    VEC_INIT(pView->m_MaxBox);
+    VEC_SET(pView->m_Dims, 1.0f, 1.0f, 1.0f);
+    dl_TieOff(&pView->m_ObjectsStandingOn);
+    pView->m_StandingOnLink.m_pData = pObject;
+    pView->sd = 0;
+    pView->m_BPriority = 0;
+    pView->m_ForceIgnoreLimitSqr = 1000.0f * 1000.0f;
+    pView->m_InternalFlags = 0;
+    pView->m_ClientFlags = 0;
+    pView->cd.m_fMoveAccumulatedTime = 0.0f;
+    pView->cd.m_MovingLink.m_pData = pObject;
+    dl_TieOff(&pView->cd.m_MovingLink);
+    pView->cd.m_fRotAccumulatedTime = 0.0f;
+    pView->cd.m_RotatingLink.m_pData = pObject;
+    dl_TieOff(&pView->cd.m_RotatingLink);
+    dl_AddHead(&pMgrView->m_ObjectLists[objectType], &pView->m_ObjectLink_OURS, pObject);
+    g_ObjectTypeFns[objectType].m_Fn0(pMgr, pStruct, pObject);
     *ppObject = pObject;
     return DE_OK;
 }
 
-// NATIVE GUIDED: Client.exe RVA 0x42330 / 204 bytes; Server.dll RVA 0x1acd2 / 188 bytes.
+// Original typed callback table, dl_RemoveAt and sb_Free interface: Shogo ELF.
+// Prediction subobject fields follow existing predict.cpp and native gates/links.
+// Object type is reloaded after callbacks, as in the original source.
+// Native Client.exe0x42330/204 and Server.dll0x1acd2/188.
 DRESULT om_DestroyObject(ObjectMgr *pMgr, DObject *pObject)
 {
-    BYTE *p = (BYTE *)pObject;
-    int objectType = (signed char)p[0x6e];
-
-    // Unknown scalar gates are compared to native zero constants. Nonzero removes the
-    // adjacent DLink; their field meanings are not established by this audit.
-    if (*om_FloatAt(pObject, 0xe0) != 0.0f)
-        dl_Remove((DLink *)(p + 0xf0));
-    if (*om_FloatAt(pObject, 0xfc) != 0.0f)
-        dl_Remove((DLink *)(p + 0x110));
-
-    // obj_RemoveNodeObjFromBsp itself unlinks +0x18 when present and has the native
-    // object-type-7 cleanup path. This target is in the existing source/API contract.
+    ObjectLifecycleView_OURS *pView = (ObjectLifecycleView_OURS *)pObject;
+    ObjectMgrBanksView_OURS *pMgrView = (ObjectMgrBanksView_OURS *)pMgr;
+    if (pView->cd.m_fMoveAccumulatedTime != 0.0f)
+        dl_Remove(&pView->cd.m_MovingLink);
+    if (pView->cd.m_fRotAccumulatedTime != 0.0f)
+        dl_Remove(&pView->cd.m_RotatingLink);
     obj_RemoveNodeObjFromBsp(pObject);
-
-    // Remove from DList::m_Head; native decrements the list's +0 count.
-    dl_Remove((DLink *)(p + 0x1c));
-    --pMgr->m_ObjectLists[objectType].m_nElements;
-
-    // Signed-type native guard exactly follows cmp type,10 / jge (no lower-bound check).
-    if (objectType < NUM_OBJECTTYPES)
-        om_TypeTermAt(objectType)(pMgr, pObject);
-
-    // Push object to the matching StructBank freelist after the type-specific Term.
-    StructBank *pBank = (StructBank *)((BYTE *)pMgr + 0x60 + objectType * 0x1c);
-    *(DWORD *)p = *(DWORD *)((BYTE *)pBank + 0x18);
-    *(DWORD *)((BYTE *)pBank + 0x18) = (DWORD)pObject;
+    dl_RemoveAt(&pMgrView->m_ObjectLists[pView->m_ObjectType], &pView->m_ObjectLink_OURS);
+    if (pView->m_ObjectType < NUM_OBJECTTYPES)
+        g_ObjectTypeFns[pView->m_ObjectType].m_Fn1(pMgr, pObject);
+    sb_Free(&pMgrView->m_ObjectBanks_OURS[pView->m_ObjectType], pObject);
     return DE_OK;
 }
 
@@ -560,29 +656,25 @@ extern DLink g_ObjectMgrs;
 // Exact released/native name: om_GetNumHiddenNodes (not om_GetNumModelHiddenNodes).
 DDWORD om_GetNumHiddenNodes(ModelInstance *pInstance)
 {
-    BYTE *pHiddenNodes = pInstance->m_HiddenNodes;
-    if (!pHiddenNodes)
+    if (!pInstance->m_HiddenNodes)
         return 0;
-
-    BYTE *pEnd = pHiddenNodes;
-    while (*pEnd != 0xff)
-        ++pEnd;
-    return (DDWORD)(pEnd - pHiddenNodes);
+    DBYTE *pCur = pInstance->m_HiddenNodes;
+    while (*pCur != 0xff)
+        ++pCur;
+    return (DDWORD)(pCur - pInstance->m_HiddenNodes);
 }
 
 // Client.exe RVA 0x42430 / 62 bytes; Server.dll RVA 0x1adac / 47 bytes.
 BOOL om_IsModelNodeHidden(ModelInstance *pInstance, DDWORD iNode, DDWORD *pIndex)
 {
-    BYTE *pHiddenNodes = pInstance->m_HiddenNodes;
-    if (!pHiddenNodes)
+    if (!pInstance->m_HiddenNodes)
         return FALSE;
-
-    BYTE *pCur = pHiddenNodes;
+    DBYTE *pCur = pInstance->m_HiddenNodes;
     while (*pCur != 0xff)
     {
-        if (*pCur == (BYTE)iNode)
+        if (*pCur == (DBYTE)iNode)
         {
-            *pIndex = (DDWORD)(pCur - pHiddenNodes);
+            *pIndex = (DDWORD)(pCur - pInstance->m_HiddenNodes);
             return TRUE;
         }
         ++pCur;
@@ -593,17 +685,20 @@ BOOL om_IsModelNodeHidden(ModelInstance *pInstance, DDWORD iNode, DDWORD *pIndex
 // Client.exe RVA 0x42530 / 108 bytes; Server.dll RVA 0x1ae6e / 101 bytes.
 DRESULT om_RemoveAttachment(ObjectMgr *pMgr, DObject *pParent, Attachment *pAttachment)
 {
-    Attachment **ppCur = &pParent->m_Attachments;
-    while (*ppCur && *ppCur != pAttachment)
-        ppCur = &(*ppCur)->m_pNext;
-
-    if (!*ppCur)
-        RETURN_ERROR(1, om_RemoveAttachment, DE_ERROR);
-
-    *ppCur = pAttachment->m_pNext;
-    ((StructLink *)pAttachment)->m_pSLNext = pMgr->m_AttachmentBank.m_FreeListHead;
-    pMgr->m_AttachmentBank.m_FreeListHead = (StructLink *)pAttachment;
-    return DE_OK;
+    Attachment **ppPrev = &pParent->m_Attachments;
+    Attachment *pCur = pParent->m_Attachments;
+    while (pCur)
+    {
+        if (pCur == pAttachment)
+        {
+            *ppPrev = pCur->m_pNext;
+            sb_Free(&pMgr->m_AttachmentBank, pAttachment);
+            return DE_OK;
+        }
+        ppPrev = &pCur->m_pNext;
+        pCur = pCur->m_pNext;
+    }
+    RETURN_ERROR(1, ServerDE::RemoveAttachment, DE_ERROR);
 }
 
 // Client.exe RVA 0x425a0 / 99 bytes; Server.dll RVA 0x1aed3 / 90 bytes.
