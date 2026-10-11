@@ -429,6 +429,12 @@ def strict_set(status, module):
 def peer_delta(before, after, module, obj=None):
     """Strict gains / losses between two statuses of MODULE (optionally only one object)."""
     a, b = strict_set(before, module), strict_set(after, module)
+    prior, current = A.ledgercheck.rows(before), A.ledgercheck.rows(after)
+    for key, row in prior.items():
+        if key[0] != module or row['status'] not in A.STRICT: continue
+        corrected = A.ledgercheck.proof_key(key, row, current)
+        if corrected != key:
+            a.discard(key[1:]); a.add(corrected[1:])
     if obj:
         a = {k for k in a if k[0] == obj}
         b = {k for k in b if k[0] == obj}

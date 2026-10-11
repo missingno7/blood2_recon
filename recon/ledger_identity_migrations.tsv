@@ -1,4 +1,5 @@
 image	old_object	old_symbol	new_object	new_symbol	rva	size	evidence
+Client.exe	input.obj	?Term@InputMgr@@QAEPAU1@K@Z	input.obj	??_GInputMgr@@QAEPAXI@Z	0x2c8e0	96	User approved scoped correction 2026-10-11; clean original CV destructor/delete source removes invented unused Term. Identical exact bytes, mask and head0x90670/delete0x17bf0 bindings; recon/results/20261011T203448596949Z-continue-input-bind-1011-f381a9f199ab.json and candidates/continue-input-bind-1011/clean-proof/mapping-proof.json. Full strict verification required again.
 Server.dll	NetMgr.obj	?GetWordCRC@@YAGPAEG@Z	NetMgr.obj	?GetWordCRC@@YAGPADG@Z	0x18518	87	Shogo Linux GetWordCRC__FPcUs (char*); body already reads bytes as char
 Client.exe	NetMgr.obj	?GetWordCRC@@YAGPAEG@Z	NetMgr.obj	?GetWordCRC@@YAGPADG@Z	0x3e900	112	Shogo Linux GetWordCRC__FPcUs (char*); body already reads bytes as char
 Server.dll	SoundData.obj	?Init@CSoundData@@QAEHPAUUsedFile@@PAVDStream@@K@Z	SoundData.obj	?Init@CSoundData@@QAEHPAUUsedFile_t@@PAVDStream@@K@Z	0x28e5f	113	Shogo Linux Init__10CSoundDataP10UsedFile_tP7DStreamUl

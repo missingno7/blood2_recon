@@ -81,12 +81,15 @@ def protect(base, cand, fn):
     """Refusal reasons for strict/NOT_LINKED/IGNORED regressions, vtables and binding conflicts."""
     bad = []
     me = (fn.get('obj'), fn.get('symbol'))
+    current = ledgercheck.rows(cand)
     for mod in base:
         b, c = S.rows(base, mod), S.rows(cand, mod)
         for k, r in b.items():
             if k == me:
                 continue
-            st, cr = r['status'], c.get(k)
+            st = r['status']
+            resolved = ledgercheck.proof_key((mod, *k), r, current) if st in A.STRICT else (mod, *k)
+            cr = c.get(resolved[1:])
             cst = cr['status'] if cr else 'MISSING'
             if st in A.STRICT and A.RANK.get(cst, 0) < A.RANK[st]:
                 bad.append('%s %s!%s: %s -> %s' % (mod, k[0], k[1], st, cst))
@@ -109,12 +112,16 @@ def target_gate(base, cand, fn):
     if fn.get('kind') in ('TU','cluster'):
         objects = {A.tu_obj(t) for t in fn['tus']}
         gained,weakened,per = [],[],{}
+        current = ledgercheck.rows(cand)
         for mod in fn['modules']:
             old,new = S.rows(base,mod),S.rows(cand,mod)
-            gains = [k for k,r in new.items() if k[0] in objects and r['status'] in A.STRICT and
+            resolved = {k:ledgercheck.proof_key((mod,*k),r,current)[1:] if r['status'] in A.STRICT else k
+                        for k,r in old.items()}
+            corrections = {v for k,v in resolved.items() if k != v}
+            gains = [k for k,r in new.items() if k[0] in objects and k not in corrections and r['status'] in A.STRICT and
                      A.RANK.get(r['status'],0)>A.RANK.get(old.get(k,{}).get('status'),0)]
             losses = [k for k,r in old.items() if k[0] in objects and
-                      (r['status'] in A.STRICT and A.RANK.get(new.get(k,{}).get('status'),0)<A.RANK[r['status']] or
+                      (r['status'] in A.STRICT and A.RANK.get(new.get(resolved[k],{}).get('status'),0)<A.RANK[r['status']] or
                        r['status'] in ('IGNORED','NOT_LINKED') and new.get(k,{}).get('status')!=r['status'])]
             per[mod] = {'gains':[o+'!'+s for o,s in gains],'losses':[o+'!'+s for o,s in losses]}
             if gains: gained.append(mod)

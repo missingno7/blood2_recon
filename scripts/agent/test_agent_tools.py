@@ -697,7 +697,91 @@ class LedgerTests(Base):
             self.assertTrue(L.compare(base, st(('a.obj', '0x10', 'IGNORED'), ('b.obj', '0x10', 'EXACT_MATCH'))))
 
 
+    def test_reviewed_correction_guards_fail_closed_and_count_no_gain(self):
+        L = A.ledgercheck
+        old, new = ('m','a.obj','old'), ('m','a.obj','new')
+        def status(name='new', **changes):
+            row = dict(obj='a.obj',func=name,rva='0x10',size=8,status='EXACT_MATCH')
+            row.update(changes)
+            return {'m':{'results':[row]}}
+        base, good = status('old'), status()
+        scope = dict(id='a.cpp',kind='TU',tus=[dict(source='a.cpp',obj='a.obj')],modules=['m'])
+        with mock.patch.object(L,'identity_migrations',return_value={old:(new,'0x10',8)}):
+            self.assertEqual(L.proof_key(old,L.rows(base)[old],L.rows(good)),new)
+            self.assertEqual(L.compare(base,good),[])
+            self.assertTrue(L.compare(base,good,exact=True))
+            self.assertEqual(P.protect(base,good,scope),[])
+            self.assertEqual(P.target_gate(base,good,scope),([],[],{'m':{'gains':[],'losses':[]}}))
+            self.assertEqual(S.peer_delta(base,good,'m'),([],[]))
+            feedback,_=SE.region_feedback({'status':good,'objects':{},'rc':0},{'status':base,'objects':{}},scope)
+            counts=feedback['images']['m']['counts']
+            self.assertEqual((counts['newly_strict'],counts['unchanged_strict'],counts['regressed']),(0,1,0))
+            self.assertEqual(feedback['images']['m']['identity_corrections'],{'a.obj!old':'a.obj!new'})
+            self.assertTrue(feedback['strict_safe_exploratory'])
+            # An already accepted replacement copy must not become a false loss.
+            duplicate = {'m':{'results':base['m']['results']+good['m']['results']}}
+            self.assertEqual(S.peer_delta(duplicate,good,'m'),([],[]))
+            for bad in ({'m':{'results':[]}}, status(rva='0x20'), status(size=7),
+                        status(status='FUNCTION_MATCH_STRICT'), status(status='UNPROVEN'),
+                        status(status='CODEGEN_EQUIVALENT'), status(obj='b.obj'),
+                        {'other':good['m']}):
+                with self.subTest(candidate=bad):
+                    self.assertEqual(L.proof_key(old,L.rows(base)[old],L.rows(bad)),old)
+                    self.assertTrue(L.compare(base,bad))
+                    self.assertTrue(P.protect(base,bad,scope))
+                    self.assertEqual(P.target_gate(base,bad,scope)[1],['m'])
+                    self.assertIn('a.obj!old',S.peer_delta(base,bad,'m')[1])
+            # Never hide a still-strict old key that has weakened or moved.
+            still_old = {'m':{'results':status('old',status='FUNCTION_MATCH_STRICT')['m']['results']+good['m']['results']}}
+            self.assertEqual(L.proof_key(old,L.rows(base)[old],L.rows(still_old)),old)
+            self.assertTrue(L.compare(base,still_old))
+            # Binding conflicts and fully verified vtables retain independent vetoes.
+            conflicts = json.loads(json.dumps(good)); conflicts['m']['conflicts']={'new binding':[]}
+            self.assertTrue(P.protect(base,conflicts,scope))
+            vbase = json.loads(json.dumps(base));vbase['m']['vtables']=[dict(vtable='v',rva='0x40',slots=[[0,'f','0x10',True]])]
+            self.assertTrue(P.protect(vbase,good,scope))
+            for protected in ('NOT_LINKED','IGNORED'):
+                pbase=status('old',status=protected)
+                self.assertTrue(P.protect(pbase,good,scope))
+                self.assertEqual(P.target_gate(pbase,good,scope)[1],['m'])
+        for moves in ({}, {old:(new,'0x20',8)}, {old:(new,'0x10',9)}):
+            with mock.patch.object(L,'identity_migrations',return_value=moves):
+                self.assertEqual(L.identity_target(old,L.rows(base)[old]),old)
+                self.assertTrue(L.compare(base,good))
+                self.assertTrue(P.protect(base,good,scope))
+                self.assertEqual(P.target_gate(base,good,scope)[1],['m'])
+                self.assertIn('a.obj!old',S.peer_delta(base,good,'m')[1])
+
+
 class RegionTests(Base):
+    def test_local_correction_rechecks_original_extent_and_bytes(self):
+        L=A.ledgercheck
+        old,new=('m','a.obj','old'),('m','a.obj','new')
+        row=dict(obj='a.obj',func='old',rva='0x10',size=5,status='EXACT_MATCH')
+        base={'status':{'m':{'results':[row]}}}
+        local={'status':base['status'],'objects':{'m':{'a.obj':'unused/a.obj'}}}
+        scope={'tus':[{'source':'a.cpp','obj':'a.obj'}],'modules':['m']}
+        code=bytes.fromhex('e900000000');mask=bytes([1,0,0,0,0])
+        def run(body, moves, old_body=None):
+            def lookup(path,sym): return old_body if sym=='old' else body if sym=='new' else None
+            with mock.patch.object(L,'identity_migrations',return_value=moves), \
+                    mock.patch.object(A,'module_config',return_value={'image':'mock'}), \
+                    mock.patch.object(A.suites,'input_path',return_value='mock'), \
+                    mock.patch.object(S,'obj_function',side_effect=lookup), \
+                    mock.patch.object(S,'image_text',return_value=(0x10,code+bytes.fromhex('c3')+bytes(192))), \
+                    mock.patch.object(S,'original_size',return_value=198):
+                return SE.local_discriminator([local],base,scope)
+        moves={old:(new,'0x10',5)}
+        body=(None,0,code,mask,[])
+        self.assertIsNone(run(body,moves))
+        for bad in (None,(None,0,b'\xc3'+code[1:],mask,[]),
+                    (None,0,code[:-1],mask[:-1],[]),(None,0,code+b'\xc3',mask+b'\x01',[])):
+            self.assertEqual(run(bad,moves)['known_strict_byte_losses'],['m:a.obj!old'])
+        for wrong in ({},{old:(new,'0x20',5)},{old:(new,'0x10',6)}):
+            self.assertEqual(run(body,wrong)['known_strict_byte_losses'],['m:a.obj!old'])
+        changed_old=(None,0,b'\xc3'+code[1:],mask,[])
+        self.assertEqual(run(body,moves,old_body=changed_old)['known_strict_byte_losses'],['m:a.obj!old'])
+
     def test_object_lookup_keeps_anonymous_global_section_identity_and_relocations(self):
         import coff, objmatch
         path = self.tmp / 'ima.obj'

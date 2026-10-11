@@ -166,13 +166,16 @@ def region_feedback(candidate, base, scope):
     """Whole-module exploratory checks grouped by owning region and residual shape."""
     objects = {A.tu_obj(t):t for t in scope['tus']}
     summary, observations, groups = {}, {}, {}
+    current = A.ledgercheck.rows(candidate['status'])
     for mod in scope['modules']:
         old, new = S.rows(base['status'],mod), S.rows(candidate['status'],mod)
+        corrections = {A.ledgercheck.proof_key((mod,*k),r,current)[1:]:k for k,r in old.items()
+                       if r['status'] in A.STRICT and A.ledgercheck.proof_key((mod,*k),r,current) != (mod,*k)}
         buckets = {k:[] for k in ('newly_strict','unchanged_strict','improved_non_strict','unchanged',
                                   'regressed','reference_failures','structural_mismatches')}
         for key,r in new.items():
             if key[0] not in objects: continue
-            before = old.get(key,{})
+            before = old.get(key,old.get(corrections.get(key),{}))
             fn = key[1]
             obs = observations.setdefault(key,{'function':fn,'obj':key[0],'suite':A.SUITE,
                                'tu':A.tu_key(objects[key[0]]),'modules':{}})
@@ -182,7 +185,7 @@ def region_feedback(candidate, base, scope):
             located = r.get('rva') or r.get('expected') or objects[key[0]].get('functions',{}).get(mod,{}).get(fn)
             rva = int(located,16) if isinstance(located,str) else located
             path = candidate['objects'].get(mod,{}).get(key[0])
-            oldpath = base['objects'].get(mod,{}).get(key[0])
+            oldpath = base['objects'].get(mod,{}).get(before.get('obj',key[0]))
             if path and rva is not None:
                 image = A.suites.input_path(A.module_config(mod)['image'])
                 needs_detail = r['status'] not in A.STRICT or before.get('status') not in A.STRICT
@@ -213,7 +216,8 @@ def region_feedback(candidate, base, scope):
                 if residual['class']=='structural source': buckets['structural_mismatches'].append(label)
         # Missing rows and collateral losses are always visible, including outside the region.
         for key,r in old.items():
-            if key[0] in objects and key not in new: buckets['regressed'].append(key[0]+'!'+key[1]+' [missing]')
+            if key[0] in objects and key not in new and key not in corrections.values():
+                buckets['regressed'].append(key[0]+'!'+key[1]+' [missing]')
         gains,losses = S.peer_delta(base['status'],candidate['status'],mod)
         for key,obs in observations.items():
             if mod in obs['modules']:
@@ -221,6 +225,7 @@ def region_feedback(candidate, base, scope):
                 obs['modules'][mod]['peer_gains'] = [x for x in gains if x!=me]
                 obs['modules'][mod]['peer_losses'] = [x for x in losses if x!=me]
         summary[mod] = {'counts':{k:len(v) for k,v in buckets.items()}, 'items':buckets,
+                        'identity_corrections':{o+'!'+s:n+'!'+f for (n,f),(o,s) in corrections.items()},
                         'whole_module_gains':gains,'whole_module_losses':losses,
                         'binding_conflicts':candidate['status'].get(mod,{}).get('conflicts',{})}
     from promote import protect
@@ -252,6 +257,11 @@ def local_discriminator(local_builds, base, scope):
             path = objects.get(module,{}).get(key[0])
             if not path: continue
             response = S.compare(module,A.suites.input_path(A.module_config(module)['image']),path,row['func'],int(row['rva'],16),with_delta=False,expected_size=row['size'])
+            if not response.get('present'):
+                corrected = A.ledgercheck.identity_target((module,*key),row)
+                replacement = objects.get(module,{}).get(corrected[1])
+                if corrected != (module,*key) and replacement:
+                    response = S.compare(module,A.suites.input_path(A.module_config(module)['image']),replacement,corrected[2],int(row['rva'],16),with_delta=False,expected_size=row['size'])
             if (not response.get('present') or response.get('candidate_size') != row['size'] or
                     response.get('differing_bytes',0)>0):
                 losses.append(module+':'+key[0]+'!'+key[1])

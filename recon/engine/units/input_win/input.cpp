@@ -104,7 +104,7 @@ struct InputMgr {
     TriggerAction *field0;
     DECommandVar_t *field4;
     InputMgr *next;
-    InputMgr *Term(unsigned long flags);
+    ~InputMgr(); // OURS: restored ancestor CV-node destructor; native class spelling remains unknown.
     InputMgr() { field0=0; field4=0; }
     char *GetCommandName();
     void InitCommandVar();
@@ -136,7 +136,7 @@ struct TriggerAction {
     CTriggerActionConsoleVar *m_pConsoleVar;
     TriggerAction() : m_pConsoleString(0), m_pAction(0), m_pNext(0), m_pConsoleVar(0) {}
     ~TriggerAction() { if(m_pConsoleString) delete m_pConsoleString;
-      if(m_pConsoleVar) { m_pConsoleVar->Term(1); m_pConsoleVar=0; } }
+      if(m_pConsoleVar) { delete m_pConsoleVar; m_pConsoleVar=0; } }
 };
 struct DeviceDef;
 struct TriggerObject : CGLLNode {
@@ -187,9 +187,9 @@ struct DeviceDef {
     int IsEnabled() {return !!m_pDevice;}
     int IsJoystick() { return (unsigned char)m_DeviceType == DIDEVTYPE_JOYSTICK; }
 };
-// OURS: method name; unlink/delete behavior is binary-guided, resembling a deleting destructor.
-// Verified: Client.exe 0x2c8e0 /96 B strict; operator delete binds to 0x17bf0.
-InputMgr *InputMgr::Term(unsigned long flags)
+// OURS: actual Jupiter/AVP2 CV-node lifetime source, with the existing recovered field aliases.
+// Native ClearBindings and AddBinding inline this unlink before deallocating the CV node.
+inline InputMgr::~InputMgr()
 {
     field0 = 0;
     field4 = 0;
@@ -197,21 +197,17 @@ InputMgr *InputMgr::Term(unsigned long flags)
         g_pInputMgrHead = next;
     } else {
         InputMgr *pLink = g_pInputMgrHead;
-        while (pLink) {
-            InputMgr *pNext = pLink->next;
-            if (pNext == this) {
-                pNext = next;
-                pLink->next = pNext;
+        while (pLink != 0) {
+            if (pLink->next == this) {
+                pLink->next = next;
                 pLink = 0;
             } else {
-                pLink = pNext;
-							}
-						}
-					}
-    if (flags & 1)
-        ::operator delete(this);
-    return this;
-					}
+                pLink = pLink->next;
+            }
+        }
+    }
+}
+
 void *dsi_GetInstanceHandle();
 void *dsi_GetMainWindow();
 extern BOOL CALLBACK DeviceEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID);
@@ -903,25 +899,22 @@ int input_ClearInput()
 int input_ClearBindings( InputMgr *pMgr, char *pDeviceName, char *pTriggerName )
 {
 	DeviceDef *pDef = input_FindDeviceByName(pDeviceName);
-	if(!pDef)
-		return FALSE;
+	// OURS: all native invalid-device/disabled-device/missing-trigger guards join the final failure path.
+	if(pDef && pDef->IsEnabled())
+	{
+		TriggerObject *pTrigger = input_FindTrigger(pDef, pTriggerName);
+		if(pTrigger)
+		{
+			pDef->m_Triggers.RemoveAt(pTrigger);
+			delete pTrigger;
 
-	if(!pDef->IsEnabled())
-		return FALSE;
+			if(g_DebugLevel > 10)
+				dsi_PrintToConsole("Cleared bindings for %s (on %s)", pTriggerName, pDeviceName);
 
-	TriggerObject *pTrigger = input_FindTrigger(pDef, pTriggerName);
-	if(!pTrigger)
-		return FALSE;
-
-	// Delete the trigger and remove it from the list.
-	pDef->m_Triggers.RemoveAt(pTrigger);
-	delete pTrigger;
-
-	if(g_DebugLevel > 10)
-		dsi_PrintToConsole("Cleared bindings for %s (on %s)", pTriggerName, pDeviceName);
-
-	// Re-setup the device data formats / possibly acquire the device.
-	return input_SetupDeviceFormats(pDef);
+			return input_SetupDeviceFormats(pDef);
+		}
+	}
+	return FALSE;
 }
 
 // Source-guided LT1 recovery; donor algorithm constrained by this region oracle.

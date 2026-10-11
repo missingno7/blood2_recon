@@ -1310,6 +1310,7 @@ impl_common.obj	?ic_WriteCompressRotation@@YAXPAVCPacket@@PAUDRotation_t@@@Z	0x2
 impl_common.obj	?ic_WriteCompressVector@@YAXPAVCPacket@@PAV?$_CVector@M@@@Z	0x29d80	992	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_WriteCompressWorldPosition@@YAXPAVCPacket@@PAV?$_CVector@M@@PAUMainWorld_t@@@Z	0x2a690	48	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_WriteYRotation@@YAXPAVCPacket@@PAUDRotation_t@@@Z	0x2b850	352	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
+input.obj	??_GInputMgr@@QAEPAXI@Z	0x2c8e0	96	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?DeviceEnumCallback@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z	0x2c9b0	192	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?DeviceObjectCountProc@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z	0x2f330	32	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?DeviceObjectEnumCallback@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z	0x2e8d0	224	EXACT_MATCH	recon/engine/units/input_win/input.cpp
@@ -1319,9 +1320,10 @@ input.obj	?FindDeviceByTypeWithSkip@@YAPAUDeviceDef@@KH@Z	0x2f980	64	EXACT_MATCH
 input.obj	?GetDeviceObjectTypeString@@YAPADPBUDIDEVICEOBJECTINSTANCEA@@@Z	0x2cb60	288	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?ListDeviceObjectsEnumCallback@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z	0x2cb30	48	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?ListDevicesEnumCallback@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z	0x2cac0	112	EXACT_MATCH	recon/engine/units/input_win/input.cpp
-input.obj	?Term@InputMgr@@QAEPAU1@K@Z	0x2c8e0	96	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_AddAction@@YAXPAUInputMgr@@PBDH@Z	0x2dd20	112	EXACT_MATCH	recon/engine/units/input_win/input.cpp
+input.obj	?input_AddBinding@@YAHPAUInputMgr@@PAD11MM@Z	0x2df80	736	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_AddTrigger@@YAPAUTriggerObject@@PAUDeviceDef@@PBD@Z	0x2e260	1648	EXACT_MATCH	recon/engine/units/input_win/input.cpp
+input.obj	?input_ClearBindings@@YAHPAUInputMgr@@PAD1@Z	0x2ddd0	320	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_ClearInput@@YAHXZ	0x2d980	48	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_EndDeviceTrack@@YAHXZ	0x2f810	128	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_FindAction@@YAPAUActionDef@@PBD@Z	0x2dd90	64	EXACT_MATCH	recon/engine/units/input_win/input.cpp
@@ -1348,6 +1350,7 @@ input.obj	?input_Term@@YAXPAUInputMgr@@@Z	0x2c740	416	EXACT_MATCH	recon/engine/u
 input.obj	_$E1	0x2c670	16	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	_$E2	0x2c660	16	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	_$E4	0x2c690	32	EXACT_MATCH	recon/engine/units/input_win/input.cpp
+input.obj	_$E5	0x2c6c0	128	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	_$E6	0x2c6b0	16	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	_$E7	0x2c680	16	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 interface_helpers.obj	??RCRightWarpClip@@QAEXAAULTWarpPt@@0PAU1@@Z	0x306b0	96	EXACT_MATCH	recon/engine/units/engine_avp2/interface_helpers.cpp

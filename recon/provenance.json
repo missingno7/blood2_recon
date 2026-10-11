@@ -2226,6 +2226,58 @@
     "wave_handoff": "recon/results/20261011T200915759348Z-continue-core-late-1011-cc168b45faef.json",
     "uncertainty": "Reconstructed names and views remain OURS. Only explicit strict rows count; residual functions remain unproven.",
     "validation": "Unchanged baseline/candidate/independent stored-source clean builds across all eight images, all4762 starting row fields and protected not-linked/ignored/vtable/binding/conflict facts retained."
+   },
+   "native_cv_lifetime_region_20261011": {
+    "classification": "ORIGINAL_SOURCE_GUIDED_SCOPED_STRICT_PROOFS",
+    "source_sha256": "9c14a1ed9def6c09559e1bd09d52837d368c77864eb78d5013e651bfc6ac51cd",
+    "new_strict_facts": [
+     {
+      "object": "input.obj",
+      "symbol": "?input_AddBinding@@YAHPAUInputMgr@@PAD11MM@Z",
+      "rva": "0x2df80",
+      "size": "736",
+      "status": "EXACT_MATCH",
+      "tu": "recon/engine/units/input_win/input.cpp"
+     },
+     {
+      "object": "input.obj",
+      "symbol": "?input_ClearBindings@@YAHPAUInputMgr@@PAD1@Z",
+      "rva": "0x2ddd0",
+      "size": "320",
+      "status": "EXACT_MATCH",
+      "tu": "recon/engine/units/input_win/input.cpp"
+     },
+     {
+      "object": "input.obj",
+      "symbol": "_$E5",
+      "rva": "0x2c6c0",
+      "size": "128",
+      "status": "EXACT_MATCH",
+      "tu": "recon/engine/units/input_win/input.cpp"
+     }
+    ],
+    "reviewed_identity_correction": {
+     "before": {
+      "object": "input.obj",
+      "symbol": "?Term@InputMgr@@QAEPAU1@K@Z",
+      "rva": "0x2c8e0",
+      "size": "96",
+      "status": "EXACT_MATCH",
+      "tu": "recon/engine/units/input_win/input.cpp"
+     },
+     "after": {
+      "object": "input.obj",
+      "symbol": "??_GInputMgr@@QAEPAXI@Z",
+      "rva": "0x2c8e0",
+      "size": "96",
+      "status": "EXACT_MATCH",
+      "tu": "recon/engine/units/input_win/input.cpp"
+     }
+    },
+    "publication": "recon/results/20261011T213206095072Z-worker-83e1fd6d0534.json",
+    "wave_handoff": "recon/results/20261011T213228747989Z-continue-input-promotion-1011-b1b1161c1df8.json",
+    "evidence": "Restored actual CV-node destructor and ordinary delete; removed invented Term declaration/body/calls; original native ClearBindings guard structure. Names/field aliases remain OURS.",
+    "uncertainty": "Recovered native class/field names remain OURS; only strict rows count."
    }
   },
   "recon/engine/include/input_win/input_lt1.h": {

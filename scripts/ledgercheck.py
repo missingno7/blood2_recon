@@ -91,6 +91,30 @@ def identity_migrations(path=MIGRATIONS):
     return out
 
 
+def identity_target(key, row):
+    """Return a reviewed replacement only for the recorded accepted extent."""
+    move = identity_migrations().get(key)
+    if move and row.get('status') in STRICT and (row.get('rva'), row.get('size')) == move[1:]:
+        return move[0]
+    return key
+
+
+def proof_key(key, row, current):
+    """Resolve a reviewed correction only after the replacement is proven again.
+
+    A still-strict old identity is checked directly. Missing, weaker or moved
+    replacement proofs leave the old key unresolved, so callers refuse them.
+    """
+    if current.get(key, {}).get('status') in STRICT:
+        return key
+    new = identity_target(key, row)
+    candidate = current.get(new, {})
+    if (new != key and RANK.get(candidate.get('status'), 0) >= RANK[row['status']] and
+            (candidate.get('rva'), candidate.get('size')) == (row.get('rva'), row.get('size'))):
+        return new
+    return key
+
+
 def compare(before, after, exact=False):
     a, b = rows(before), rows(after)
     bad = []
