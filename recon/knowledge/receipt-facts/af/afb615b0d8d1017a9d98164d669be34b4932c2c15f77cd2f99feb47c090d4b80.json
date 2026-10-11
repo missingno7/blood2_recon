@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"byte_offset":60,"candidate_byte":1,"candidate_instruction":"3b: mov eax, dword ptr [ecx]","target_byte":2,"target_instruction":"3b: mov eax, dword ptr [edx]"}}

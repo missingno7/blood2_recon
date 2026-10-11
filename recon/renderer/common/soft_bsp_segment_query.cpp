@@ -1,0 +1,95 @@
+// Reconstructed software LT1 BSP segment walk; original Windows TU filename remains unknown.
+// Existing logical query/type names are OURS; native six-formal walker evidence is shared.
+#include "r_slots.h"
+#include "lt1_segment_query.h"
+#include <stddef.h>
+
+// OURS state names; native stack record is 32 bytes, 400 entries.
+struct OursSegmentWalkFrame
+{
+    Node *deferredSide;
+    Node *splitNode;
+    DVector splitPoint;
+    DVector oldEnd;
+};
+
+Node *ours_QueryWorldNode_00c390(Node *rootNode,
+                               DVector *objectPos,
+                               DVector *queryPos,
+                               DVector *hitPoint,
+                               OursModelPlaneHit *hitPlane,
+                               void (*visitNode)(Node *))
+{
+    OursSegmentWalkFrame deferred[400];
+    OursSegmentWalkFrame *frame = deferred;
+    Node *lastCrossing = 0;
+    Node *node = rootNode;
+    DVector start;
+    DVector end;
+    VEC_COPY(start, *objectPos);
+    VEC_COPY(end, *queryPos);
+
+    for (;;)
+    {
+        if (node->m_Flags & 1)
+        {
+            if (frame == deferred)
+                return 0;
+            --frame;
+            lastCrossing = frame->splitNode;
+            start = frame->splitPoint;
+            end = frame->oldEnd;
+            node = frame->deferredSide;
+            continue;
+        }
+
+        if (node->m_Flags & 2)
+        {
+            if (lastCrossing)
+            {
+                VEC_COPY(*hitPoint, start);
+                if (VEC_DOT(*objectPos, lastCrossing->m_pPlane->m_Normal)
+                    - lastCrossing->m_pPlane->m_Dist > 0.0f)
+                {
+                    hitPlane->values[0] = lastCrossing->m_pPlane->m_Normal.x;
+                    hitPlane->values[1] = lastCrossing->m_pPlane->m_Normal.y;
+                    hitPlane->values[2] = lastCrossing->m_pPlane->m_Normal.z;
+                    hitPlane->values[3] = lastCrossing->m_pPlane->m_Dist;
+                }
+                else
+                {
+                    hitPlane->values[0] = -lastCrossing->m_pPlane->m_Normal.x;
+                    hitPlane->values[1] = -lastCrossing->m_pPlane->m_Normal.y;
+                    hitPlane->values[2] = -lastCrossing->m_pPlane->m_Normal.z;
+                    hitPlane->values[3] = -lastCrossing->m_pPlane->m_Dist;
+                }
+            }
+            return lastCrossing;
+        }
+
+        if (visitNode)
+            visitNode(node);
+
+        const DPlane *plane = node->m_pPlane;
+        const float startDistance = VEC_DOT(plane->m_Normal, start) - plane->m_Dist;
+        const float endDistance = VEC_DOT(plane->m_Normal, end) - plane->m_Dist;
+
+        if (startDistance > -0.1f && endDistance > -0.1f)
+            node = node->m_Sides[1];
+        else if (startDistance < 0.1f && endDistance < 0.1f)
+            node = node->m_Sides[0];
+        else
+        {
+            const int nearSide = startDistance > 0.0f;
+            const float fraction = -startDistance / (endDistance - startDistance);
+            VEC_LERP(frame->splitPoint, start, end, fraction);
+            frame->deferredSide = node->m_Sides[!nearSide];
+            VEC_COPY(frame->oldEnd, end);
+            frame->splitNode = node;
+            VEC_COPY(end, frame->splitPoint);
+            ++frame;
+            node = node->m_Sides[nearSide];
+        }
+    }
+}
+

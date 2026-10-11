@@ -244,6 +244,43 @@ class ObjectCacheTests(Base):
 
 
 class NextTaskRankingTests(Base):
+    def test_current_emitted_header_helper_is_written_without_manifest_anchor(self):
+        source=self.tmp/'helper.cpp'
+        source.write_text('ordinary source')
+        manifest={'translation_units':[{'source':str(source),'obj':'helper.obj',
+            'modules':['Server.dll'],'functions':{'Server.dll':{'entry':'0x100'}}}]}
+        baseline={'status':{'Server.dll':{'results':[
+            {'obj':'helper.obj','func':'void __cdecl MatMul(struct DMatrix *,struct DMatrix *,struct DMatrix *)',
+             'size':532,'rva':None,'expected':None,'status':'UNPROVEN'},
+            {'obj':'library.obj','func':'Library','rva':'0x200','status':'EXACT_MATCH'},
+            {'obj':'helper.obj','func':'Ignored','rva':'0x300','status':'IGNORED'},
+            {'obj':'helper.obj','func':'Unlinked','rva':'0x400','status':'NOT_LINKED'},
+            {'obj':'helper.obj','func':'Unknown','rva':None,'status':'UNPROVEN'}]}}}
+        with mock.patch.object(A.suites,'SUITES',('engine',)), \
+             mock.patch.object(A.suites,'manifest',return_value=manifest), \
+             mock.patch.object(A,'read_json',return_value={'functions':[
+                 {'module':'Server.dll','cluster':'transformmaker','rva':'0x8670','size':532,
+                  'name':'MatMul(DMatrix*, DMatrix*, DMatrix*)'},
+                 {'module':'Server.dll','cluster':'other','rva':'0x500','size':532,
+                  'name':'MatMul(DMatrix*, DMatrix*, int)'}]}), \
+             mock.patch.object(E,'baseline',return_value=baseline) as current:
+            _, compiled, _=K._next_ranking_evidence()
+        self.assertEqual(compiled,{('Server.dll',0x100),('Server.dll',0x8670)})
+        current.assert_called_once_with(build=False)
+
+    def test_absent_current_build_never_uses_stale_generated_status(self):
+        manifest={'translation_units':[{'source':'recon/helper.cpp','obj':'helper.obj',
+            'modules':['Server.dll'],'functions':{'Server.dll':{'entry':'0x100'}}}]}
+        with mock.patch.object(A.suites,'SUITES',('engine',)), \
+             mock.patch.object(A.suites,'manifest',return_value=manifest), \
+             mock.patch.object(A,'read_json',return_value={'functions':[]}), \
+             mock.patch.object(E,'baseline',return_value=None) as current, \
+             mock.patch.object(A,'read_status') as stale:
+            _, compiled, _=K._next_ranking_evidence()
+        self.assertEqual(compiled,{('Server.dll',0x100)})
+        current.assert_called_once_with(build=False)
+        stale.assert_not_called()
+
     def test_next_prioritizes_supported_unwritten_regions_then_clusters_then_discriminators(self):
         targets = {
             'regions/client': {'kind':'region','modules':['Client.exe'],'tu':'client_src',

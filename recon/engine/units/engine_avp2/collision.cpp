@@ -237,11 +237,12 @@ inline BOOL CalculateCollisionResponse(DObject *pObj, DVector *pObjectVel, DVect
 #define PBLOCK_STACK_SIZE					1000	// OURS: name (both PBlock walks keep 1000 node indices on the stack)
 #define MAX_CREAL							1e37	// (A)
 
-typedef struct
+// OURS: named struct source spelling follows surviving NOLF2 collision.h; Windows tag unknown.
+struct PhysicsSphere
 {
 	float		m_Radius;
 	DVector		m_Center;
-} PhysicsSphere;
+};
 
 // A plane the box got pushed out of (0x14 bytes).
 struct PushPlane
@@ -728,7 +729,8 @@ static BOOL ClipBoxIntoTree2(D_WORD iRoot, CollideInfo *pInfo, BOOL bPushOffInte
 	PBlockNode *pBN;
 	Node *pRoot;
 	ClassifyPoints cp[2];
-	DVector vBasePt, moveDir;
+	// OURS: used subtraction staging from Shogo Linux, +0x496..0x4e4.
+	DVector vTemp, moveDir, vBasePt;
 	DDWORD count;
 
 	cp[0].m_pPoints = g_MovePoints[0];
@@ -807,8 +809,8 @@ static BOOL ClipBoxIntoTree2(D_WORD iRoot, CollideInfo *pInfo, BOOL bPushOffInte
 					if (bPushOffIntersecting)
 					{
 						// Just move them backwards (and off the plane).
-						VEC_SUB(moveDir, g_Pos[1], g_Pos[0]);
-						VEC_NEGATE(moveDir, moveDir);
+						VEC_SUB(vTemp, g_Pos[1], g_Pos[0]);
+						VEC_NEGATE(moveDir, vTemp);
 						VEC_NORM(moveDir);
 						VEC_ADD(moveDir, moveDir, pRoot->m_pPlane->m_Normal);
 
@@ -1108,8 +1110,9 @@ void DoPointCollision(CollideRequest *pRequest, CollideInfo *pInfo)
 	{
 		bHit = FALSE;
 
-		if (IntersectLine(pRequest->m_pWorld->m_RootNode, &pRequest->m_OriginalPos, &pInfo->m_FinalPos,
-			&intersectPt, &intersectPlane, NULL))
+		pNode = IntersectLine(pRequest->m_pWorld->m_RootNode, &pRequest->m_OriginalPos, &pInfo->m_FinalPos,
+			&intersectPt, &intersectPlane, NULL);
+		if (pNode)
 		{
 			dist = DIST_TO_PLANE(pInfo->m_FinalPos, intersectPlane);
 			if (dist < 0.01f)

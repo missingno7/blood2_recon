@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"__warm_fact__":"b7a5c41a865c63d285ad9bad6123b667d6b33c984dc33c54a29037f376504ef9"},"Server.dll":{"count":29,"losses":[{"diff":4,"first":52,"size":148,"symbol":"?SimpleBoxBSPIntersect@@YAHPAUNode_t@@PAUPhysicsSphere@@@Z"}]}}}

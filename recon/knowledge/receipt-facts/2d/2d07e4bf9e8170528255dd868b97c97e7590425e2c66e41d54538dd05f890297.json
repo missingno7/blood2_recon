@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"diff":54,"first":35,"size":640,"symbol":"?DoInterObjectCollisionResponse@@YAXPAVSMoveAbstract@@PAVDObject@@1PAV?$_CVector@M@@M@Z"},{"diff":4,"first":53,"size":192,"symbol":"?SimpleBoxBSPIntersect@@YAHPAUNode_t@@PAUPhysicsSphere@@@Z"}]}

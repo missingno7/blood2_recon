@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"offset":"0x19a","operations":["fld dword ptr [pObj1+0x90]","fadd dword ptr [pObj2+0x90]","fld dword ptr [0xb4258]","fmulp st(1)","fstp dword ptr [ebp-0xc]"],"pObj1":"[ebp+0xc]","pObj2":"[ebp+0x10]"}}

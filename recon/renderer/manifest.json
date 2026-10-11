@@ -3250,6 +3250,29 @@
      "D3D_SDK242"
     ]
    }
+  },
+  {
+   "source": "recon/renderer/common/soft_bsp_segment_query.cpp",
+   "original": "OURS reconstructed software owner for the native callback-aware IntersectLine family; original LT1 TU path unknown",
+   "modules": [
+    "soft.ren",
+    "soft.ren@sdk24.2a"
+   ],
+   "functions": {
+    "soft.ren": {
+     "ours_QueryWorldNode_00c390": "0x8090"
+    },
+    "soft.ren@sdk24.2a": {
+     "ours_QueryWorldNode_00c390": "0x81c0"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common"
+   ],
+   "notes": "Coordinator reviewed: same six-formal Node/vector/plane/void-visitor interface and 400x32 deferred-state algorithm as the reconstructed D3D query; independent all-four-image/shipping-engine/Shogo audit. Native software functional extents are845 retail and813 SDK. Module-default ICL3/2.4 -O2 -Qip modes retained; no flag override, invented original owner, aliases, ignored copies or data-layout changes. Logical function/type/member names remain OURS; retail private match is exploratory until the all-eight publication gate. SDK remains unproven."
   }
  ]
 }

@@ -762,6 +762,15 @@
      "recon/results/20261011T094114606803Z-worker-0db70b5e227e.json"
     ],
     "source_byte_preservation": "Neutral all-eight three-build gate restores original mixed line endings outside the proven coordinate/comment edits. Original untouched source bytes are preserved; all three new claims and every parent fact remain strict."
+   },
+   "native_source_context_20261011": {
+    "classification": "SIBLING_SOURCE_GUIDED",
+    "source_sha256": "487c770ddc82529563e8158df6ca772a61815cd45dcaa08969b9882aa8f7ad8b",
+    "publication": "recon/results/20261011T122703782920Z-worker-5796437c7820.json",
+    "evidence": "Closest Shogo Windows debug and Linux independently retain point IntersectLine return and separate used subtraction/negation vector. Surviving NOLF2 collision.h named PhysicsSphere has the same active layout; original Windows tag spelling remains unknown. All95 external symbols and57 accepted body extents/bytes retain before full-image/all-eight checks.",
+    "measurement": "Client point masked differences215->198; Clip478->2 (first+0x1f7). ClientClip native and object both end at+0x8f8 with identical8-byte NOP padding. Server residuals unchanged. These gains remain UNPROVEN and add no strict claim.",
+    "literal_audit": "98 aligned VC5 initialized scalar operands,43 Server/55 Client, zero mismatches; includes all retained complete caller/response bodies, excludes runtime globals and unaligned tails.",
+    "names": "New temporary, comments and reconstruction form OURS; PhysicsSphere tag supported by descendant, original Windows source spelling unknown."
    }
   },
   "recon/engine/units/engine_avp2/conparse.cpp": {
@@ -23387,6 +23396,27 @@
     "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
     "source_sha256": "9ef62577227e3d6e3e99ab6242a683f54116c991219cd1655f8ae70290026a4c",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
+   },
+   "segment_walk_20261011": {
+    "classification": "EXACT_BINARY_RECONSTRUCTION",
+    "source_sha256": "b5755e4ed1181e74da6fd987a16d3c9b4ce604610bb8adfdee20c9ceceee0573",
+    "publication": "recon/results/20261011T120127610833Z-worker-e95d1e95a9ec.json",
+    "functions": {
+     "ours_QueryWorldNode_00c390": {
+      "d3d.ren": [
+       "0xc390",
+       704,
+       "EXACT_MATCH"
+      ],
+      "d3d.ren@sdk24.2a": [
+       "0xdde0",
+       816,
+       "EXACT_MATCH"
+      ]
+     }
+    },
+    "evidence": "Native400x32 deferred pointer walk, nested outside-leaf pop, authentic vector-copy dataflow and split-plane rereads reproduce both complete queries. Both constructor copies and retail cached-lightmap binding remain strict. Initialized +/-0.1 literals, CRT probe, all-eight parent facts and independent clean reproduction checked.",
+    "names": "Logical function/type/member names and reconstructed TU path remain OURS; original Windows TU filename unknown."
    }
   },
   "recon/renderer/include/lt1_light_grid.h": {
@@ -23903,7 +23933,15 @@
      "date": "2026-10-08",
      "evidence": "Both-image static native transcripts/slice fingerprints and exact Node/Surface/WorldPoly/vertex layouts. Native separate traversal algorithms, 400-entry iterative stack, solid polygon edges with no later sphere/filter/clipping behavior. Parent fixed seed-field alias m_Vec to native m_pPoint and variable-tail vertex location44 to m_Vertices; sizeof(WorldPoly) is not vertex origin."
     }
-   ]
+   ],
+   "native_semantics_20261011": {
+    "classification": "BINARY_DECOMPILED",
+    "source_sha256": "ed4e2303942dc107be4de8abb8192312effa5593099f7efb019daebcab50b55d",
+    "publication": "recon/results/20261011T123744507913Z-worker-24f5493f6fb3.json",
+    "evidence": "Fresh shipping and closest sibling audit corrects old pinned hypotheses: overlap +/-0.1 bands; orientation rereads original input after output stores; static recursive interpolation and pointer rereads; zero edge threshold and original released reversed-cross macros. Original released vector handedness retained; these bodies remain unproven. No unused pPlane or obsolete epsilon source remains.",
+    "measurement": "Server iterative509->35 masked differences, recursive362->216, convex218->6; Client iterative727->515, recursive757->205. All remain UNPROVEN; parent48-byte helper retained. Initialized literal and aligned static point/scalar/guard correspondence audited.",
+    "names": "Original exact LT1 TU attribution remains uncertain. Source/helper/local names and comments OURS; original AppHeaders vector handedness preserved."
+   }
   },
   "recon/renderer/d3d/d3d_list_device_caps.cpp": {
    "origin": "binary-guided own",
@@ -24373,6 +24411,35 @@
     "scope": "Entry wrappers and recursive continuations are strict on all four renderer images. Software entry RVAs 0x27c20 / SDK 0x24130 are directly inspected native prologues and complete byte/binding matches; continuations 0x28120 / SDK 0x24610 were uniquely discovered by the unchanged oracle. Empty software callbacks remain ambiguous.",
     "software_modes": "Unchanged software -O2 -Qip modes independently reproduce both entry and continuation pairs. Software fallback intentionally dispatches objectScratch[j], ignoring a callback-updated ppObjects pointer; D3D uses ppObjects[j]. This is observed original behavior, including the version/backend differences."
    }
+  },
+  "recon/renderer/common/soft_bsp_segment_query.cpp": {
+   "origin": "binary-guided own, using the reconstructed D3D query as ordinary algorithm/interface ancestry",
+   "classification": "BINARY_DECOMPILED",
+   "source_sha256": "14fb6df0601da67ccc9bc229a88693c0ac9644b1a9a42a544f837ee8d190670d",
+   "source_ancestry": {
+    "file": "recon/renderer/d3d/d3d_bsp_segment_query.cpp",
+    "sha256": "b5755e4ed1181e74da6fd987a16d3c9b4ce604610bb8adfdee20c9ceceee0573",
+    "kind": "existing ordinary reconstructed source, not shipping executable code"
+   },
+   "interface_evidence": {
+    "file": "recon/renderer/include/lt1_segment_query.h",
+    "sha256": "5c7f81b82d7e436fca0519573ec243562b0b6d7607c779efad2ac9d82f204a1b"
+   },
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/common/soft_bsp_segment_query.cpp",
+     "modules": [
+      "soft.ren",
+      "soft.ren@sdk24.2a"
+     ]
+    }
+   ],
+   "publication": "recon/results/20261011T121704877934Z-worker-54cfc1d877de.json",
+   "source_status": "Retail query EXACT_MATCH at0x8090/848; SDK query remains UNPROVEN at0x81c0. Functional native return extents845/813; strict ledger extent includes original matching alignment padding.",
+   "evidence": "All four renderers and both engine shipping copies, plus Shogo symbols/callers, independently establish six-formal callback interface,400x32 traversal, +/-0.1 overlap, original-point orientation reread, and layout. Software single-pop source under unchanged module-default /O2 -Qip yields the retail strict result. Newly registered source passed three clean all-eight builds; parent accepted rows retained.",
+   "remaining": "SDK stack allocation/context differs. Role-normalized diagnostic is explicitly not proof and never changes verification.",
+   "names": "Reconstructed coherent software owner/path and existing logical API/type/member/local names are OURS; no original TU attribution is invented. No flag overrides, ignored aliases or header/layout changes."
   }
  },
  "process_evidence": {

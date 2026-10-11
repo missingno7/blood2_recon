@@ -1,4 +1,4 @@
-// Recovered ordinary source (written-unproven) for B2 d3d.ren 0xC390..0xC642.
+// Reconstructed ordinary source for B2 d3d.ren 0xc390 and SDK 24.2a 0xdde0.
 // OURS: function and local names. Node/DVector/DPlane layouts come from the
 // verified engine header; visitor is an ordinary void(Node*) callback.
 #include "r_slots.h"
@@ -9,22 +9,14 @@
 OursModelPlaneHit::OursModelPlaneHit()
 {
 }
+// OURS state names; native stack record is 32 bytes, 400 entries.
 struct OursSegmentWalkFrame
 {
     Node *deferredSide;
     Node *splitNode;
-    float splitPoint[3];
-    float oldEnd[3];
+    DVector splitPoint;
+    DVector oldEnd;
 };
-
-static float ours_SignedDistanceToNodePlane(const Node *node, const float point[3])
-{
-    const DPlane *plane = node->m_pPlane;
-    return plane->m_Normal.x * point[0]
-         + plane->m_Normal.y * point[1]
-         + plane->m_Normal.z * point[2]
-         - plane->m_Dist;
-}
 
 Node *ours_QueryWorldNode_00c390(Node *rootNode,
                                DVector *objectPos,
@@ -33,109 +25,76 @@ Node *ours_QueryWorldNode_00c390(Node *rootNode,
                                OursModelPlaneHit *hitPlane,
                                void (*visitNode)(Node *))
 {
-    OursSegmentWalkFrame deferred[400]; // Native reserves 0x3200 bytes: 400 x 0x20.
-    unsigned int deferredCount = 0;
-    Node *node = rootNode;
+    OursSegmentWalkFrame deferred[400];
+    OursSegmentWalkFrame *frame = deferred;
     Node *lastCrossing = 0;
-    float start[3] = { objectPos->x, objectPos->y, objectPos->z };
-    float end[3] = { queryPos->x, queryPos->y, queryPos->z };
+    Node *node = rootNode;
+    DVector start;
+    DVector end;
+    VEC_COPY(start, *objectPos);
+    VEC_COPY(end, *queryPos);
 
     for (;;)
     {
-        if ((node->m_Flags & 1) != 0) // NODE_OUT: resume the saved far-side interval.
+        while (node->m_Flags & 1)
         {
-            if (deferredCount == 0)
+            if (frame == deferred)
                 return 0;
-
-            const OursSegmentWalkFrame &frame = deferred[--deferredCount];
-            lastCrossing = frame.splitNode;
-            node = frame.deferredSide;
-            start[0] = frame.splitPoint[0];
-            start[1] = frame.splitPoint[1];
-            start[2] = frame.splitPoint[2];
-            end[0] = frame.oldEnd[0];
-            end[1] = frame.oldEnd[1];
-            end[2] = frame.oldEnd[2];
-            continue;
+            --frame;
+            lastCrossing = frame->splitNode;
+            start = frame->splitPoint;
+            end = frame->oldEnd;
+            node = frame->deferredSide;
         }
 
-        if ((node->m_Flags & 2) != 0) // NODE_IN: hit only after crossing a splitter.
+        if (node->m_Flags & 2)
         {
-            if (!lastCrossing)
-                return 0;
-
-            hitPoint->x = start[0];
-            hitPoint->y = start[1];
-            hitPoint->z = start[2];
-
-            const DPlane *splitPlane = lastCrossing->m_pPlane;
-            // Native rereads the original formal after output point stores;
-            // preserve that order even if a caller aliases those pointers.
-            const float orientationPoint[3] = {objectPos->x,objectPos->y,objectPos->z};
-            if (ours_SignedDistanceToNodePlane(lastCrossing,
-                                               orientationPoint) > 0.0f)
+            if (lastCrossing)
             {
-                hitPlane->values[0] = splitPlane->m_Normal.x;
-                hitPlane->values[1] = splitPlane->m_Normal.y;
-                hitPlane->values[2] = splitPlane->m_Normal.z;
-                hitPlane->values[3] = splitPlane->m_Dist;
-            }
-            else
-            {
-                hitPlane->values[0] = 0.0f - splitPlane->m_Normal.x;
-                hitPlane->values[1] = 0.0f - splitPlane->m_Normal.y;
-                hitPlane->values[2] = 0.0f - splitPlane->m_Normal.z;
-                hitPlane->values[3] = 0.0f - splitPlane->m_Dist;
+                VEC_COPY(*hitPoint, start);
+                if (VEC_DOT(*objectPos, lastCrossing->m_pPlane->m_Normal)
+                    - lastCrossing->m_pPlane->m_Dist > 0.0f)
+                {
+                    hitPlane->values[0] = lastCrossing->m_pPlane->m_Normal.x;
+                    hitPlane->values[1] = lastCrossing->m_pPlane->m_Normal.y;
+                    hitPlane->values[2] = lastCrossing->m_pPlane->m_Normal.z;
+                    hitPlane->values[3] = lastCrossing->m_pPlane->m_Dist;
+                }
+                else
+                {
+                    hitPlane->values[0] = -lastCrossing->m_pPlane->m_Normal.x;
+                    hitPlane->values[1] = -lastCrossing->m_pPlane->m_Normal.y;
+                    hitPlane->values[2] = -lastCrossing->m_pPlane->m_Normal.z;
+                    hitPlane->values[3] = -lastCrossing->m_pPlane->m_Dist;
+                }
             }
             return lastCrossing;
         }
 
         if (visitNode)
-            visitNode(node); // Native ignores the callback's return value.
+            visitNode(node);
 
-        const float startDistance = ours_SignedDistanceToNodePlane(node, start);
-        const float endDistance = ours_SignedDistanceToNodePlane(node, end);
+        const DPlane *plane = node->m_pPlane;
+        const float startDistance = VEC_DOT(plane->m_Normal, start) - plane->m_Dist;
+        const float endDistance = VEC_DOT(plane->m_Normal, end) - plane->m_Dist;
 
-        // Native B2 and SDK compare against the open +/-0.1 band. The order is
-        // significant: a segment in the band is assigned to side 1 first.
         if (startDistance > -0.1f && endDistance > -0.1f)
-        {
             node = node->m_Sides[1];
-            continue;
-        }
-        if (!(startDistance >= 0.1f) && !(endDistance >= 0.1f))
-        {
+        else if (startDistance < 0.1f && endDistance < 0.1f)
             node = node->m_Sides[0];
-            continue;
+        else
+        {
+            const int nearSide = startDistance > 0.0f;
+            const float fraction = -startDistance / (endDistance - startDistance);
+            VEC_LERP(frame->splitPoint, start, end, fraction);
+            frame->deferredSide = node->m_Sides[!nearSide];
+            VEC_COPY(frame->oldEnd, end);
+            frame->splitNode = node;
+            VEC_COPY(end, frame->splitPoint);
+            ++frame;
+            node = node->m_Sides[nearSide];
         }
-
-        const float fraction = startDistance / (startDistance - endDistance);
-        const float crossing[3] = {
-            start[0] + fraction * (end[0] - start[0]),
-            start[1] + fraction * (end[1] - start[1]),
-            start[2] + fraction * (end[2] - start[2])
-        };
-        const unsigned int nearSide = startDistance > 0.0f ? 1u : 0u;
-        const unsigned int farSide = nearSide ^ 1u;
-
-        // Native fixed stack has no overflow or null-child branch. Asset tree
-        // depth/capacity is an unresolved precondition, not a new safety policy.
-        OursSegmentWalkFrame &frame = deferred[deferredCount++];
-        frame.deferredSide = node->m_Sides[farSide];
-        frame.splitNode = node;
-        frame.splitPoint[0] = crossing[0];
-        frame.splitPoint[1] = crossing[1];
-        frame.splitPoint[2] = crossing[2];
-        frame.oldEnd[0] = end[0];
-        frame.oldEnd[1] = end[1];
-        frame.oldEnd[2] = end[2];
-
-        node = node->m_Sides[nearSide];
-        end[0] = crossing[0];
-        end[1] = crossing[1];
-        end[2] = crossing[2];
     }
-
 }
 
 // r_BindCachedLightmap (B2 0xc6c0) is the last function of this unit: it is called with

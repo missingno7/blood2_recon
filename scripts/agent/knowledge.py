@@ -386,11 +386,24 @@ def guard_family(fn, meta, idx=None):
             if name == family or value['verdict'] == 'falsified'}
 
 
+def _source_signature(name):
+    """Exact named interface key, ignoring MSVC spelling of type/calling-convention keywords.
+
+    Keep all argument types and qualifiers; a name alone never joins overloads.
+    This locates source candidates for scheduling, not corresponding binary targets.
+    """
+    text = re.sub(r'\b(?:struct|class|enum|union|__cdecl|__stdcall|__fastcall|__thiscall)\s+',
+                  '', A.undecorate(name))
+    match = re.search(r'([^\s()]+)\((.*)\)$', text)
+    return (match[1], re.sub(r'\s+', '', match[2])) if match else None
+
+
 def _next_ranking_evidence():
-    """Return current compiled RVAs and native byte sizes grouped by leverage cluster."""
+    """Return current source-candidate coverage and native sizes for advisory task ranking."""
     import leverage as L
+    import evidence as E
     leverage = A.read_json(A.ROOT / 'analysis/leverage.json')
-    clusters = {}
+    clusters, named = {}, {}
     for row in leverage.get('functions', []):
         key = (row.get('module'), row.get('cluster'))
         if not all(key):
@@ -401,17 +414,45 @@ def _next_ranking_evidence():
         except (KeyError, TypeError, ValueError):
             continue
         clusters.setdefault(key, []).append((rva, size))
+        signature = _source_signature(row.get('name') or '')
+        if signature:
+            named.setdefault((row['module'], signature), set()).add(rva)
 
     compiled = set()
+    owners = {}
     for suite in A.suites.SUITES:
         manifest = A.suites.manifest(suite)
         for tu in manifest.get('translation_units', []):
+            for module in tu.get('modules', []):
+                owners[(module, A.tu_obj(tu))] = tu['source']
             for module, functions in tu.get('functions', {}).items():
                 for rva in functions.values():
                     try:
                         compiled.add((module, int(rva, 16) if isinstance(rva, str) else int(rva)))
                     except (TypeError, ValueError):
                         continue
+    # Header COMDATs and generated helpers need not have explicit manifest anchors.
+    # A current, accepted-state-checked cached build identifies their ordinary TU.
+    # Never build for ranking, use stale generated status, or count binary-library owners.
+    baseline = E.baseline(build=False)
+    for module, status in (baseline or {}).get('status', {}).items():
+        for row in status.get('results', []):
+            source = owners.get((module, row.get('obj')))
+            if (not source or not (A.ROOT / source).is_file() or
+                    row.get('status') in ('IGNORED', 'NOT_LINKED', 'NOT_LINKED_UNCONFIRMED')):
+                continue
+            try:
+                rva = row['rva']
+                compiled.add((module, int(rva, 16) if isinstance(rva, str) else int(rva)))
+            except (KeyError, TypeError, ValueError):
+                pass
+            # A currently emitted body can already provide the recovered named interface
+            # even when its native locator is unresolved (e.g. MatMul header copies).
+            # This is source availability only: duplicate targets, ownership and strict
+            # correspondence remain unresolved and acceptance never reads this ranking.
+            if row.get('size', 0) > 0:
+                signature = _source_signature(row.get('func') or '')
+                compiled.update((module, rva) for rva in named.get((module, signature), ()))
     return clusters, compiled, L.PRIORITY
 
 

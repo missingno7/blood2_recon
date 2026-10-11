@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"No-inline Shogo Linux ELF DoPointCollision at 0x5ffd8 stores the IntersectLine result back into the same pNode stack slot (-8) and branches on it. The canonical source discarded this result; this is used source dataflow, not a declaration-count sweep."}

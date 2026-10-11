@@ -70,6 +70,7 @@ project_screen.obj	?r_TransformFlatClipVertex@@YAXPAVTLVertex@@PAUViewParams@@@Z
 renderer_visit_pvs.obj	?r_RenderWorldBlocks@@YAXPAUTagDrawContext@@@Z	0x27c20	1280	EXACT_MATCH	recon/renderer/common/visit_pvs.cpp
 renderer_visit_pvs.obj	?r_WalkVisibleFastNode@@YAXPAUFastNode@@PAPAULTObject@@H@Z	0x28120	912	EXACT_MATCH	recon/renderer/common/visit_pvs.cpp
 setupmodel.obj	?d3d_GetSphereClipFlags@@YAHPAV?$_CVector@M@@MPAUDPlane_t@@PAK@Z	0x1ac70	128	EXACT_MATCH	recon/renderer/common/setupmodel.cpp
+soft_bsp_segment_query.obj	?ours_QueryWorldNode_00c390@@YAPAUNode@@PAU1@PAV?$_CVector@M@@11PAUOursModelPlaneHit@@P6AX0@Z@Z	0x8090	848	EXACT_MATCH	recon/renderer/common/soft_bsp_segment_query.cpp
 soft_device.obj	?d3d_DeleteContext@@YAXPAURenderContext@@@Z	0x14280	32	EXACT_MATCH	recon/renderer/soft/soft_device.cpp
 soft_device.obj	?d3d_End3D@@YAHXZ	0x142e0	48	EXACT_MATCH	recon/renderer/soft/soft_device.cpp
 soft_device.obj	?d3d_EndOptimized2D@@YAXXZ	0x14330	16	EXACT_MATCH	recon/renderer/soft/soft_device.cpp

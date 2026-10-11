@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Recover both complete D3D segment queries with the native 400-entry deferred-state pointer, nested outside-leaf walk, vector copy dataflow and per-component split-plane rereads. Original ICL 3.0 and 2.4 /O1 -Qip modes locally emit zero masked differences and full local query EXACT_MATCH; protect both ctor copies and retail lightmap binding."}
