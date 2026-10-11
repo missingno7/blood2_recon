@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Shogo original /Od3114b+bf..cd passes local[ebp-40] to quaternion matrix API and+274..2e7 rewrites that same local after all child calls. B2Server14baf+87..91 and+14f..222 likewise use[ebp-40] both times; no live original pose use occurs after the affine stores."}

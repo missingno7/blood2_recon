@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native queued-pointer lifetime/control flow now keeps Server ReallySendPacket strict while the original Init interface recovers Client field-load scheduling without losing other protected parents."}

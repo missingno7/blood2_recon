@@ -550,7 +550,8 @@ TriggerObject* input_AddTrigger(DeviceDef *pDevice, const char *pTriggerName)
 	if( hResult != DI_OK || !g_bFoundObject )
 		return LTNULL;
 
-	// Found an object with that name.  Make sure DirectEngine supports its type of input.
+	// OURS: the shipping type dispatch and Jupiter descendant preserve -1 for unsupported objects.
+	inputType = -1;
 	if( g_DeviceEnumFindings.dwType & DIDFT_PSHBUTTON )
 		inputType = Input_PushButton;
 	else if( g_DeviceEnumFindings.dwType & DIDFT_TGLBUTTON )
@@ -561,7 +562,7 @@ TriggerObject* input_AddTrigger(DeviceDef *pDevice, const char *pTriggerName)
 		inputType = Input_AbsAxis;
 	else if( g_DeviceEnumFindings.dwType & DIDFT_POV )
 		inputType = Input_Pov;
-	else
+	if (inputType == -1)
 		return LTNULL;
 
 	// Setup a TriggerObject for it.
@@ -804,7 +805,11 @@ int input_IsDeviceEnabled(char*);
 int input_ShowDeviceObjects(char*);
 // AVP2 node methods; the local InputMgr spelling is retained solely for provenance
 // continuity with the accepted deleting-destructor reconstruction.
-inline char *InputMgr::GetCommandName() { return field0 ? field0->m_pAction->m_ActionName : 0; }
+// OURS: restore the surviving Jupiter CV-node accessor source branch; field aliases remain reconstructed.
+inline char *InputMgr::GetCommandName() {
+ if (field0 == LTNULL) return LTNULL;
+ return field0->m_pAction->m_ActionName;
+}
 inline void InputMgr::InitCommandVar() {field4=cc_FindConsoleVar((ConsoleState_t*)g_pInputConsoleState,GetCommandName());}
 inline float InputMgr::GetFloat() { return field4 ? field4->floatVal : 0.0f; }
 inline void InputMgr::SetFloat(float val) {
@@ -1789,13 +1794,12 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 	pDevice = g_pDeviceHead;
 	while (pDevice != LTNULL) {
 		while (pDevice->m_pDevice != LTNULL) {
+			// OURS: independent disable and polling checks follow the shipping device path.
+			if (pDevice->IsJoystick() && g_CV_JoystickDisable)
+				break;
 			dwFrameDelta = dwTickCount - pDevice->m_dwLastTime;
-
-			if (pDevice->IsJoystick()) {
-				if (g_CV_JoystickDisable)
-					break;
+			if (pDevice->IsJoystick())
 				pDevice->m_pDevice->Poll();
-			}
 
 			memset(data, 0, sizeof(data));
 			if (pDevice->m_bSysMouse)
@@ -1849,33 +1853,35 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 					pTrigger->m_Rate = 0.0f;
 					pTrigger->m_AccumulatedTime = 0;
 					pTrigger->m_LastSampleTime = pDevice->m_dwLastTime;
+				} else {
+					// OURS: shipping +0x25c skips this rescale on the first sample.
+					pTrigger->m_Rate =
+						(float)pTrigger->m_AccumulatedTime * pTrigger->m_Rate;
 				}
-
-				// Preserve the accumulated rate numerator before adding this sample.
-				pTrigger->m_Rate =
-					(float)pTrigger->m_AccumulatedTime * pTrigger->m_Rate;
 
 				nEventDelta = data[i].dwTimeStamp - pTrigger->m_LastSampleTime;
 				if (pTrigger->m_AccumulatedTime < (dwFrameDelta + dwFrameDelta)) {
                     nMinimumSampleInterval = (uint32)g_CV_InputRate;
 					if (nEventDelta <= nMinimumSampleInterval)
 						nEventDelta = nMinimumSampleInterval;
-					nEventDelta -= nMinimumSampleInterval;
+					// OURS: shipping +0x2a4 continues with the clamped interval.
 				}
 				pTrigger->m_AccumulatedTime += nEventDelta;
 				pTrigger->m_LastSampleTime = data[i].dwTimeStamp;
 
+				// OURS: the shipping relative and absolute paths each finish their rate calculation.
 				if (pTrigger->m_InputType == Input_RelAxis) {
 					nFixedDelta = (int32)(data[i].dwData * (uint32)10000);
+					pTrigger->m_Rate = (pTrigger->m_Rate + (float)nFixedDelta) /
+						(float)pTrigger->m_AccumulatedTime;
 				} else {
 					nSample = (int32)data[i].dwData;
 					nSampleDelta = nSample - pTrigger->m_LastSample;
 					pTrigger->m_LastSample = nSample;
 					nFixedDelta = (int32)((uint32)nSampleDelta * (uint32)10000);
+					pTrigger->m_Rate = (pTrigger->m_Rate + (float)nFixedDelta) /
+						(float)pTrigger->m_AccumulatedTime;
 				}
-
-				pTrigger->m_Rate += (float)nFixedDelta;
-				pTrigger->m_Rate /= (float)(int32)pTrigger->m_AccumulatedTime;
 			}
 
 			for (pos = pDevice->m_Triggers; pos; ) {
@@ -2011,6 +2017,9 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 					data[i].dwData == 0) {
 					pTrigger->m_State = (int32)data[i].dwData;
 				}
+				// OURS: shipping +0x9bf..0x9c4 also clears the relative event state.
+				if (pTrigger->m_InputType == Input_RelAxis)
+					pTrigger->m_State = 0;
 			}
 
 			if (nEvents == 0 || !pDevice->m_bSysMouse)

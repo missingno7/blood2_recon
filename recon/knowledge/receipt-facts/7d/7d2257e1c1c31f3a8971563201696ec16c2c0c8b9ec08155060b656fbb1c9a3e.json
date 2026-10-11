@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native VisitPVS reads the caller request afresh through traversal, uses direct zero-count root recursion, and invokes only object callbacks in no-leaf fallback. Matching this removes the unrelated leaf callback and 64 extra Server bytes."}

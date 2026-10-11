@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"A for loop with identical declarations and traversal order will emit the original EAX entry load and EDI loop copy at release +0x15..0x21, reducing GetPlayList four differing bytes to zero without changing other functions."}

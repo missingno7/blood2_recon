@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"B2 Server VisitPVS 2b91f+96..e0 and Shogo ELF VisitPVS+15a..200 contain AddObjects/Object callbacks only in fallback and use request world fields afresh; B2 Server+70 directly passes literal 0 and objectBuffer to root traversal."}

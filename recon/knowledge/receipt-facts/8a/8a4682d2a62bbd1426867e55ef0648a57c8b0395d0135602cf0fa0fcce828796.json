@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["Server.dll NetMgr.obj!?CheckUnguaranteedInternal@CNetMgr@@QAEHPAVCBaseConn@@PAVCPacket@@@Z: EXACT_MATCH -> UNPROVEN","Server.dll NetMgr.obj!?CheckUnguaranteedInternal@CNetMgr@@QAEHPAVCBaseConn@@PAVCPacket@@@Z: ['EXACT_MATCH', '0x1995a', 1050] -> ['UNPROVEN', None, 1050]"]}

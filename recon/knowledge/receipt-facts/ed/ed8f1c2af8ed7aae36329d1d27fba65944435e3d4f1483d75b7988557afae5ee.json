@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Original B2 Server14baf+117/+121 reloads [esi] after child calls; Shogo /Od3114b+16b..173 and+1ab..1b0 independently reload the raw AnimNode owner at each loop condition and post-order flag. Private candidate emits those reloads. Cached baseline lacks them."}

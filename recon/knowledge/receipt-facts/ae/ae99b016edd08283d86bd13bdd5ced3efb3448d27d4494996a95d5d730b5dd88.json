@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"B2 native AddClientObjects terminates on sd != 0; AddServerObjects terminates on sd == 0 or full buffer. Correct early exits produce native save/load ordering and strict callbacks in both peer images."}

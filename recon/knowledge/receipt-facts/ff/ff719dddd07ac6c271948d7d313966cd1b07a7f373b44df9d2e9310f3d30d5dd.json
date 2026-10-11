@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"UNPROVEN","peer_gains":["visit_pvs.obj!?AddClientObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z","visit_pvs.obj!?AddServerObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z"],"peer_losses":[],"problems":[],"rva":null,"size":48,"status":"UNPROVEN","strict":false}}

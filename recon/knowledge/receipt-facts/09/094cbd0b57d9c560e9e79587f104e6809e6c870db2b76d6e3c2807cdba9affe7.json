@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Client ReadInput +0xc2..0xf1 has independent joystick tests around frame delta; +0x2c8..0x2f1 and +0x309..0x332 create separate zero-extended unsigned interval denominator spills and divide before merging; +0x9bf..0x9c4 clears relative axis event state. Jupiter source independently splits disable/poll checks."}

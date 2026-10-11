@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["version",1],["kind","handoff"],["scope","recon/engine/units/input_win/input.cpp"],["suite","engine"],["lane","continue-input-read-late-1011"],["model","gpt-6.1-sol"],["source_identity",{"recon/engine/units/input_win/input.cpp":"3cae983ee45506dd6ae5b4425aa518062c3bcc8759405f552853c25e3c9555b5"}]]}

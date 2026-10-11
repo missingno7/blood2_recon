@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Original PacketLenRestore privately closes Client sender1152 and retains Server sender903, but changes20 bytes in protected Server CheckUnguaranteedInternal1050 first208. Genuine getter/typed-call/queued-pad trials do not resolve loss. No publication."}

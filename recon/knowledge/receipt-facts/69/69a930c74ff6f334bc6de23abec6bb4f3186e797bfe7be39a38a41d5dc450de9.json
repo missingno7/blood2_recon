@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Client ReadInput +0x234..0x25c skips rate rescale upon initialization; +0x296..0x2a4 clamps event delta and jumps directly to accumulator addition with no minimum subtraction. These are new function control-flow discriminators, not emitter tuning."}

@@ -2202,7 +2202,31 @@
      "worker": "region-lead-2",
      "note": "Complete input region source added from pinned AVP2 ancestry and released API records, constrained by Client.exe 0x2c660..0x2fd9c. LT1 TriggerObject uses integer 10000-scale state and elapsed-time rate integration, not donor moving-average fields. DeviceDef is 0x300, trigger 0x144, tracking record 0x11c, public records 0xe0/0xcc/0xd4. Existing InputMgr tag denotes the CV node; new InputInterface spelling is OURS. CV_InputRate identity at 0x90290 remains provisional. Unproven functions stay unproven; publication only through unchanged all-eight gate."
     }
-   ]
+   ],
+   "native_source_region_20261011_late": {
+    "classification": "NATIVE_AND_ORIGINAL_SOURCE_GUIDED_WITH_SCOPED_STRICT_PROOFS",
+    "source_sha256": "691089dcb14bdca05bf44f42f030f8471357dd29a7915b99a58449c0806faadf",
+    "publications": [
+     "recon/results/20261011T194954497998Z-worker-1fb18b3a19e5.json",
+     "recon/results/20261011T200759876699Z-worker-d82a8b0a2d00.json"
+    ],
+    "new_strict_facts": {
+     "Client.exe": [
+      {
+       "object": "input.obj",
+       "symbol": "?input_AddTrigger@@YAPAUTriggerObject@@PAUDeviceDef@@PBD@Z",
+       "rva": "0x2e260",
+       "size": "1648",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/units/input_win/input.cpp"
+      }
+     ]
+    },
+    "evidence": "Native/Jupiter -1 unsupported-object sentinel closes input_AddTrigger (1648 aligned/native1641), all previous input claims retained. A separately gated neutral native input-read maintenance correction is recorded under source_maintenance; it adds no proof count.",
+    "wave_handoff": "recon/results/20261011T200915759348Z-continue-core-late-1011-cc168b45faef.json",
+    "uncertainty": "Reconstructed names and views remain OURS. Only explicit strict rows count; residual functions remain unproven.",
+    "validation": "Unchanged baseline/candidate/independent stored-source clean builds across all eight images, all4762 starting row fields and protected not-linked/ignored/vtable/binding/conflict facts retained."
+   }
   },
   "recon/engine/include/input_win/input_lt1.h": {
    "origin": "binary-guided own",
@@ -5596,7 +5620,48 @@
       "Client.exe"
      ]
     }
-   ]
+   ],
+   "native_source_region_20261011_late": {
+    "classification": "NATIVE_AND_ORIGINAL_SOURCE_GUIDED_WITH_SCOPED_STRICT_PROOFS",
+    "source_sha256": "deb2772868ce9e3eaf7e502e2680af1dc6e6d1abfb9e19de76c22e3ce8c13c89",
+    "publications": [
+     "recon/results/20261011T200040194291Z-worker-c0dfab366c57.json"
+    ],
+    "new_strict_facts": {
+     "Client.exe": [
+      {
+       "object": "s_record.obj",
+       "symbol": "?sm_DemoRecordPacket@@YAKPAVCServerMgr@@PAUClient_t@@PAVCPacket@@@Z",
+       "rva": "0x4d270",
+       "size": "208",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/MiniServ/s_record.cpp"
+      },
+      {
+       "object": "s_record.obj",
+       "symbol": "?sm_UpdateDemoPlayback@@YAKPAVCServerMgr@@PAK@Z",
+       "rva": "0x4d630",
+       "size": "400",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/MiniServ/s_record.cpp"
+      }
+     ],
+     "Server.dll": [
+      {
+       "object": "s_record.obj",
+       "symbol": "?sm_UpdateDemoPlayback@@YAKPAVCServerMgr@@PAK@Z",
+       "rva": "0x1fdd2",
+       "size": "282",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/MiniServ/s_record.cpp"
+      }
+     ]
+    },
+    "evidence": "Original debug shared eight-byte word/packet aggregate, read-result while and common client local close Server playback282, Client recorder208/native206, Client playback400/native388. All mapped demo functions strict in both images.",
+    "wave_handoff": "recon/results/20261011T200915759348Z-continue-core-late-1011-cc168b45faef.json",
+    "uncertainty": "Reconstructed names and views remain OURS. Only explicit strict rows count; residual functions remain unproven.",
+    "validation": "Unchanged baseline/candidate/independent stored-source clean builds across all eight images, all4762 starting row fields and protected not-linked/ignored/vtable/binding/conflict facts retained."
+   }
   },
   "recon/engine/DE/MiniServ/slmessagehelper.cpp": {
    "origin": "binary-guided own",
@@ -5800,7 +5865,88 @@
       "Client.exe"
      ]
     }
-   ]
+   ],
+   "native_source_region_20261011_late": {
+    "classification": "NATIVE_AND_ORIGINAL_SOURCE_GUIDED_WITH_SCOPED_STRICT_PROOFS",
+    "source_sha256": "8a67b4faebbb1f4d195e2534c36c306c78e4efb95c84ed36c0bbc93ee819ade4",
+    "publications": [
+     "recon/results/20261011T195718329689Z-worker-398c8aa14a4b.json"
+    ],
+    "new_strict_facts": {
+     "Client.exe": [
+      {
+       "object": "visit_pvs.obj",
+       "symbol": "?AddClientObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z",
+       "rva": "0x67bd0",
+       "size": "96",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/Common/World/visit_pvs.cpp"
+      },
+      {
+       "object": "visit_pvs.obj",
+       "symbol": "?AddServerObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z",
+       "rva": "0x67c30",
+       "size": "96",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/Common/World/visit_pvs.cpp"
+      },
+      {
+       "object": "visit_pvs.obj",
+       "symbol": "?pv_VisitNode@@YAXPAUVisitFastNodeView@@PAPAVDObject@@H@Z",
+       "rva": "0x680c0",
+       "size": "768",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/Common/World/visit_pvs.cpp"
+      }
+     ],
+     "Server.dll": [
+      {
+       "object": "visit_pvs.obj",
+       "symbol": "?AddClientObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z",
+       "rva": "0x2b881",
+       "size": "78",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/Common/World/visit_pvs.cpp"
+      },
+      {
+       "object": "visit_pvs.obj",
+       "symbol": "?AddServerObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z",
+       "rva": "0x2b8cf",
+       "size": "80",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/Common/World/visit_pvs.cpp"
+      },
+      {
+       "object": "visit_pvs.obj",
+       "symbol": "?VisitPVS@@YAXPAUVisitPVSRequest@@@Z",
+       "rva": "0x2b91f",
+       "size": "231",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/Common/World/visit_pvs.cpp"
+      },
+      {
+       "object": "visit_pvs.obj",
+       "symbol": "?pv_ClipFront@@YAPAPAVDObject@@PAUDPlane_t@@PAPAV1@HPAH@Z",
+       "rva": "0x2bbd9",
+       "size": "131",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/Common/World/visit_pvs.cpp"
+      },
+      {
+       "object": "visit_pvs.obj",
+       "symbol": "?pv_VisitNode@@YAXPAUVisitFastNodeView@@PAPAVDObject@@H@Z",
+       "rva": "0x2ba06",
+       "size": "299",
+       "status": "EXACT_MATCH",
+       "tu": "recon/engine/DE/Common/World/visit_pvs.cpp"
+      }
+     ]
+    },
+    "evidence": "Original linked-list class/buffer exits, direct request dataflow, genuine Shogo recursion statics/inline helpers, pointer traversal and staged plane distance recover eight strict claims: Server5/Client3.",
+    "wave_handoff": "recon/results/20261011T200915759348Z-continue-core-late-1011-cc168b45faef.json",
+    "uncertainty": "Reconstructed names and views remain OURS. Only explicit strict rows count; residual functions remain unproven.",
+    "validation": "Unchanged baseline/candidate/independent stored-source clean builds across all eight images, all4762 starting row fields and protected not-linked/ignored/vtable/binding/conflict facts retained."
+   }
   },
   "recon/engine/DE/Shared/model_construct.cpp": {
    "origin": "binary-guided own; AVP2-Reconstructed structural ancestry for section scan",

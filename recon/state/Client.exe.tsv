@@ -1319,6 +1319,7 @@ input.obj	?ListDeviceObjectsEnumCallback@@YGHPBUDIDEVICEOBJECTINSTANCEA@@PAX@Z	0
 input.obj	?ListDevicesEnumCallback@@YGHPBUDIDEVICEINSTANCEA@@PAX@Z	0x2cac0	112	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?Term@InputMgr@@QAEPAU1@K@Z	0x2c8e0	96	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_AddAction@@YAXPAUInputMgr@@PBDH@Z	0x2dd20	112	EXACT_MATCH	recon/engine/units/input_win/input.cpp
+input.obj	?input_AddTrigger@@YAPAUTriggerObject@@PAUDeviceDef@@PBD@Z	0x2e260	1648	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_ClearInput@@YAHXZ	0x2d980	48	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_EndDeviceTrack@@YAHXZ	0x2f810	128	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_FindAction@@YAPAUActionDef@@PBD@Z	0x2dd90	64	EXACT_MATCH	recon/engine/units/input_win/input.cpp
@@ -1707,12 +1708,14 @@ s_concommand.obj	?sm_VarChange@@YAXPAUConsoleState_t@@PAUDECommandVar_t@@@Z	0x49
 s_record.obj	?sm_DemoRecordClientEnter@@YAKPAVCServerMgr@@PAUClient_t@@@Z	0x4d1f0	64	EXACT_MATCH	recon/engine/DE/MiniServ/s_record.cpp
 s_record.obj	?sm_DemoRecordClientExit@@YAKPAVCServerMgr@@PAUClient_t@@@Z	0x4d230	64	EXACT_MATCH	recon/engine/DE/MiniServ/s_record.cpp
 s_record.obj	?sm_DemoRecordFrame@@YAKPAVCServerMgr@@K@Z	0x4d340	48	EXACT_MATCH	recon/engine/DE/MiniServ/s_record.cpp
+s_record.obj	?sm_DemoRecordPacket@@YAKPAVCServerMgr@@PAUClient_t@@PAVCPacket@@@Z	0x4d270	208	EXACT_MATCH	recon/engine/DE/MiniServ/s_record.cpp
 s_record.obj	?sm_FreeDemoBuffer@@YAXPAVCServerMgr@@@Z	0x4d4d0	80	EXACT_MATCH	recon/engine/DE/MiniServ/s_record.cpp
 s_record.obj	?sm_PlayDemo@@YAKPAVCServerMgr@@PADH@Z	0x4d370	352	EXACT_MATCH	recon/engine/DE/MiniServ/s_record.cpp
 s_record.obj	?sm_ReadDemoData@@YAKPAVCServerMgr@@PAXH@Z	0x4d100	80	EXACT_MATCH	recon/engine/DE/MiniServ/s_record.cpp
 s_record.obj	?sm_ReadDemoRecord@@YAKPAVCServerMgr@@PAXPAEPAG@Z	0x4d590	160	EXACT_MATCH	recon/engine/DE/MiniServ/s_record.cpp
 s_record.obj	?sm_StopDemoPlayback@@YAKPAVCServerMgr@@@Z	0x4d520	112	EXACT_MATCH	recon/engine/DE/MiniServ/s_record.cpp
 s_record.obj	?sm_StopDemoRecord@@YAKPAVCServerMgr@@@Z	0x4d1b0	64	EXACT_MATCH	recon/engine/DE/MiniServ/s_record.cpp
+s_record.obj	?sm_UpdateDemoPlayback@@YAKPAVCServerMgr@@PAK@Z	0x4d630	400	EXACT_MATCH	recon/engine/DE/MiniServ/s_record.cpp
 s_record.obj	?sm_WriteDemoRecord@@YAKPAVCServerMgr@@EPAXG@Z	0x4d150	96	EXACT_MATCH	recon/engine/DE/MiniServ/s_record.cpp
 server_extradata.obj	?BackupExtraData@@YAKPAVDObject@@PAVExtraDataBackup@@@Z	0x4dd70	128	EXACT_MATCH	recon/engine/units/managers/server_extradata.cpp
 server_extradata.obj	?RestoreExtraData@@YAKPAVDObject@@PAVExtraDataBackup@@@Z	0x4ddf0	128	EXACT_MATCH	recon/engine/units/managers/server_extradata.cpp
@@ -2097,6 +2100,9 @@ timemgr.obj	_$E1	0x67b90	16	EXACT_MATCH	recon/engine/DE/win/timemgr.cpp
 timemgr.obj	_$E2	0x67b80	16	EXACT_MATCH	recon/engine/DE/win/timemgr.cpp
 virtlist.obj	?Delete@CVirtBaseList@@QAEXPAVCVirtBaseListItem@@@Z	0x6c280	64	EXACT_MATCH	recon/libs/rezmgr/virtlist.cpp
 virtlist.obj	?InsertFirst@CVirtBaseList@@QAEXPAVCVirtBaseListItem@@@Z	0x6c250	48	EXACT_MATCH	recon/libs/rezmgr/virtlist.cpp
+visit_pvs.obj	?AddClientObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z	0x67bd0	96	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
+visit_pvs.obj	?AddServerObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z	0x67c30	96	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
 visit_pvs.obj	?DummyIterateLeaf@@YAXPAULeaf_t@@PAX@Z	0x20b40	16	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
 visit_pvs.obj	?DummyIterateObject@@YAXPAVDObject@@PAX@Z	0x20b40	16	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
 visit_pvs.obj	?DummyPortalTest@@YAHPAUUserPortal_t@@@Z	0x6bdc0	16	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
+visit_pvs.obj	?pv_VisitNode@@YAXPAUVisitFastNodeView@@PAPAVDObject@@H@Z	0x680c0	768	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp

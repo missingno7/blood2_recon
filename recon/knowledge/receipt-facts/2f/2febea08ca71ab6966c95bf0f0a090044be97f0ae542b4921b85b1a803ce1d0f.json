@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Release GetPlayList has EAX entry load/cmp plus EDI copy, whereas the current header has a direct EDI load/cmp; statement semantics and debug GetPlayList traversal agree."}

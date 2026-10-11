@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Missing original GetFullPacketID/IsGuaranteed method interfaces and actual GetData/getter calls in sender/receiver account for the current NumBytesToRead/receive dataflow conflict under authentic PacketLenRestore."}

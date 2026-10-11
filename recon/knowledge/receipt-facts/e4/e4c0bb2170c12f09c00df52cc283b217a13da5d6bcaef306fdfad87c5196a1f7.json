@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"UNPROVEN","peer_gains":["NetMgr.obj!?ReadType@CPacket@@QAEEE@Z","NetMgr.obj!?ReadType@CPacket@@QAEKK@Z","NetMgr.obj!?ReallySendPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@@Z"],"peer_losses":["NetMgr.obj!??1?$SmartPointer@VCPacket@@@@QAE@XZ"],"problems":[],"rva":null,"size":832,"status":"UNPROVEN","strict":false}}

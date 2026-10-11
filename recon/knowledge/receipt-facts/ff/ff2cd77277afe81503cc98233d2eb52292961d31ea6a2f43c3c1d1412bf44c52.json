@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Original release at +0x29 computes &m_dwCurSong in edx before increment/store, while debug callback 0x1ff5 advances a copied DWORD and the current release compile hoists zero into edx."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Prior two-CRC preparation failed an assertion and was never compiled. Current canonical send-path queued lifetime/control flow is newly published; received/calculated values are independently visible in original Shogo debug +0x204/+0x226 and ELF 0x5ae54/0x5ae87."}

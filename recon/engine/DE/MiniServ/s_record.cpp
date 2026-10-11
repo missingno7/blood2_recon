@@ -13,7 +13,7 @@
 //   len bytes (<= 8)}. The recorders pass their word through a one-element array (a plain D_WORD local is
 //   stored as a dword by VC5; the image stores a word into the slot's upper half -- form ours). Types: client enter/exit (recorded client ID), frame (a word), packet, end.
 // 2.1 as shipped: nothing opens CServerMgr::m_pDemoFile (the recorders are no-ops), the packet record
-//   writes m_DataLen - 0x3f8 bytes from a two-byte local, and playback of a packet record uses an empty
+//   writes m_DataLen - 0x3f8 bytes from the shared record object, and playback of a packet record uses an empty
 //   CPacketRef -- kept as in the binary.
 #include <stdio.h>
 #include <string.h>
@@ -105,20 +105,28 @@ DRESULT sm_DemoRecordClientExit(CServerMgr *pServerMgr, Client *pClient)
 }
 
 
+// OURS: type and member names. The original Shogo debug record and playback share
+// an eight-byte aggregate, with a word ID at +0 and a packet reference at +4.
+struct DemoRecord
+{
+	D_WORD		m_Data;
+	CPacketRef	m_pPacket;
+};
+
+
 // Records a packet from a client (called by S_Net.cpp's update and message handlers).
 DRESULT sm_DemoRecordPacket(CServerMgr *pServerMgr, Client *pClient, CPacket *pPacket)
 {
-	CPacketRef pCopy;
-	D_WORD id[2];
+	DemoRecord rec;
 
 	if(!pServerMgr->m_pDemoFile)
 		return DE_OK;
 
-	pCopy = packet_Get();
-	id[0] = pClient->m_ClientID;
-	pCopy->m_DataLen = pPacket->m_DataLen;
-	memcpy(pCopy->m_Data.GetArray(), pPacket->m_Data.GetArray(), pPacket->m_DataLen);
-	sm_WriteDemoRecord(pServerMgr, DEMOREC_PACKET, id, (D_WORD)(pPacket->m_DataLen - 0x3f8));
+	rec.m_pPacket = packet_Get();
+	rec.m_Data = pClient->m_ClientID;
+	rec.m_pPacket->m_DataLen = pPacket->m_DataLen;
+	memcpy(rec.m_pPacket->m_Data.GetArray(), pPacket->m_Data.GetArray(), pPacket->m_DataLen);
+	sm_WriteDemoRecord(pServerMgr, DEMOREC_PACKET, &rec, (D_WORD)(pPacket->m_DataLen - 0x3f8));
 	return DE_OK;
 }
 
@@ -247,15 +255,6 @@ DRESULT sm_ReadDemoRecord(CServerMgr *pServerMgr, void *pData, DBYTE *pType, D_W
 }
 
 
-// A record's data as read back (8 bytes at most): the recorded word and a packet reference. (Layout ours:
-// the image reads up to 8 bytes over both and releases the packet reference on the way out.)
-struct DemoRecord
-{
-	DDWORD		m_Data;
-	CPacketRef	m_pPacket;
-};
-
-
 // Plays the demo's records up to the next frame record (whose word goes to *pFrameTime); 2 at its end.
 DRESULT sm_UpdateDemoPlayback(CServerMgr *pServerMgr, DDWORD *pFrameTime)
 {
@@ -264,18 +263,13 @@ DRESULT sm_UpdateDemoPlayback(CServerMgr *pServerMgr, DDWORD *pFrameTime)
 	DBYTE type;
 	DRESULT dResult;
 	Client *pClient;
-	ServerPacketHandlerFn handler;
 
 	*pFrameTime = 0;
 	if(!pServerMgr->m_pDemoBuffer)
 		return DE_OK;
 
-	while(1)
+	while((dResult = sm_ReadDemoRecord(pServerMgr, &rec, &type, &len)) == DE_OK)
 	{
-		dResult = sm_ReadDemoRecord(pServerMgr, &rec, &type, &len);
-		if(dResult != DE_OK)
-			return dResult;
-
 		switch(type)
 		{
 			case DEMOREC_CLIENTENTER:
@@ -288,7 +282,8 @@ DRESULT sm_UpdateDemoPlayback(CServerMgr *pServerMgr, DDWORD *pFrameTime)
 
 			case DEMOREC_CLIENTEXIT:
 			{
-				sm_RemoveClient(pServerMgr, sm_FindClientByVirtualID(pServerMgr, (D_WORD)rec.m_Data));
+				pClient = sm_FindClientByVirtualID(pServerMgr, (D_WORD)rec.m_Data);
+				sm_RemoveClient(pServerMgr, pClient);
 			}
 			break;
 
@@ -305,9 +300,8 @@ DRESULT sm_UpdateDemoPlayback(CServerMgr *pServerMgr, DDWORD *pFrameTime)
 				{
 					rec.m_pPacket->m_pSender = NULL;
 					rec.m_pPacket->m_ReadWritePos = 1;
-					handler = g_ServerHandlers[rec.m_pPacket->m_Data.GetArray()[0] & 0x3f];
-					if(handler)
-						handler(pServerMgr, rec.m_pPacket, pClient);
+					if(g_ServerHandlers[rec.m_pPacket->GetPacketID()])
+						g_ServerHandlers[rec.m_pPacket->GetPacketID()](pServerMgr, rec.m_pPacket, pClient);
 				}
 			}
 			break;
@@ -319,4 +313,6 @@ DRESULT sm_UpdateDemoPlayback(CServerMgr *pServerMgr, DDWORD *pFrameTime)
 			}
 		}
 	}
+
+	return dResult;
 }
