@@ -328,6 +328,17 @@ class NextTaskRankingTests(Base):
 
 
 class HistoryTests(Base):
+    def test_handoff_prose_preserved_without_becoming_matching_history(self):
+        prose = ['Native caller pinned; signature remains unknown.', 'No build or strict credit.']
+        row = {'function':FUNC,'obj':'bindmgr.obj','round':4,'suite':'engine','modules':{}}
+        value = {'kind':'handoff','observations':prose+[row]}
+        p=K.write_receipt(value)
+        self.assertEqual(K.read_receipt(p),value)
+        self.assertEqual(list(K.receipt_rows(K.read_receipt(p))),[row])
+        for kind in ('search','region-search'):
+            with self.assertRaisesRegex(ValueError,'structured records'):
+                list(K.receipt_rows({'kind':kind,'observations':prose}))
+
     def test_warm_budget_preserves_every_json_fact(self):
         import receipts as R
         text = 'hypothesis / falsifier / reentry ' * 800
@@ -412,7 +423,8 @@ class HistoryTests(Base):
         with self.assertRaises(FileExistsError): K.write_receipt({'observations':[]},path)
         self.assertEqual(before,path.read_bytes())
         self.assertEqual(K.index()['outputs']['same-output'][0]['target'],K.target_id('engine',fn['obj'],FUNC))
-        self.assertEqual(E.history(FUNC)[0]['conclusion'],r['conclusion'])
+        observed=next(row for row in E.history(FUNC) if row.get('effective_output_id')=='same-output')
+        self.assertEqual(observed['conclusion'],r['conclusion'])
         with self.assertRaisesRegex(ValueError,'new_discriminator'):
             K.guard_family(fn,{'family':'register order'})
         K.guard_family(fn,{'family':'register order','new_discriminator':'Changed prototype evidence'})
@@ -646,6 +658,51 @@ class CleanBuildTests(Base):
 
 
 class LedgerTests(Base):
+    def test_library_game_guard_requires_full_images_and_native_proofs(self):
+        import library_gate as LG
+        names=[t[0] for t in LG.measure.TARGETS]
+        def state():
+            return {'images':{n:{'image':n,'report':{'functions':{'status':{'f|a.obj':'EXACT_MATCH'}}},
+                                 'facts':[['f','a.obj',0x20,0x10,8,'SAME_ADDR_EXACT',1]]} for n in names}}
+        base=state()
+        with mock.patch.object(LG.PC,'Image',side_effect=lambda p:p), \
+                mock.patch.object(LG.PC,'normalized',return_value=b'fixed image'):
+            self.assertEqual(LG.game_guard(base,state()),[])
+            bad=state();bad['images'].pop(names[0]);self.assertTrue(LG.game_guard(base,bad))
+            bad=state();bad['images'][names[0]]['report']['functions']['status']['f|a.obj']='FUNCTION_MATCH_STRICT'
+            self.assertTrue(LG.game_guard(base,bad))
+            for field,value in ((3,0x14),(4,7),(1,'different.obj')):
+                bad=state();bad['images'][names[0]]['facts'][0][field]=value
+                self.assertTrue(LG.game_guard(base,bad))
+        with mock.patch.object(LG.PC,'Image',side_effect=lambda p:p), \
+                mock.patch.object(LG.PC,'normalized',side_effect=[b'old',b'new']*len(names)):
+            self.assertTrue(LG.game_guard(base,state()))
+
+    def test_library_object_guard_keeps_all_methods_and_relocations(self):
+        import library_gate as LG
+        oracle=self.tmp/'BareList.lib';oracle.write_bytes(b'fixture oracle')
+        obj=self.tmp/'BareList.obj';obj.write_bytes(b'fixture candidate')
+        facts={'rows':[{'class':'code','key':name,'size_ref':size,'status':'EXACT'} for name,size in LG.METHODS.items()]+
+                      [{'class':'data','key':'data','size_ref':0,'status':'EXACT'},
+                       {'class':'meta','key':'directives','size_ref':8,'status':'EXACT'}]}
+        with mock.patch.object(LG.A.suites,'input_path',return_value=str(oracle)), \
+                mock.patch.object(LG,'LIBRARY_SHA',A.sha(oracle.read_bytes())), \
+                mock.patch.object(LG.OC,'load',return_value=[('BareList.obj',b'original')]), \
+                mock.patch.object(LG.OC,'compare_objects',return_value=facts):
+            self.assertEqual(LG.object_proof(obj),facts)
+            diagnostic=dict(facts,_objs=(object(),object(),{},{}))
+            with mock.patch.object(LG.OC,'compare_objects',return_value=diagnostic):
+                result=LG.object_proof(obj)
+                self.assertEqual(json.loads(A.json_bytes(result)),facts)
+                self.assertIn('_objs',diagnostic)
+            for index in (0,3,5,6):
+                bad=json.loads(json.dumps(facts));bad['rows'][index]['status']='DIFF'
+                with mock.patch.object(LG.OC,'compare_objects',return_value=bad):
+                    with self.assertRaisesRegex(RuntimeError,'differ'):LG.object_proof(obj)
+            bad=json.loads(json.dumps(facts));bad['rows'].pop(0)
+            with mock.patch.object(LG.OC,'compare_objects',return_value=bad):
+                with self.assertRaisesRegex(RuntimeError,'differ'):LG.object_proof(obj)
+
     def test_state_roundtrip_and_two_lane_merge(self):
         import subprocess
         ledger = A.ledgercheck.load()

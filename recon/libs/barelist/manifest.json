@@ -1,0 +1,29 @@
+{
+ "kind": "first-party-source-library",
+ "library": "BareList",
+ "source": "recon/libs/barelist/BareList.cpp",
+ "header": "recon/libs/misc/common/BareList.h",
+ "header_sha256": "54df1e6d2f9dcd852bd76ce605fa369bb5407bac41deb91566c7a45ed88cc3b3",
+ "oracle": "assets/blood2src/Misc/BareList.lib",
+ "oracle_sha256": "0ed535883444bf5a0d99060385c14899185f3e65bd4e5f18129d3a386e066bcb",
+ "methods": {
+  "?InsertFirst@CBareList@@QAEXPAVCBareListItem@@@Z": 48,
+  "?InsertLast@CBareList@@QAEXPAVCBareListItem@@@Z": 48,
+  "?InsertAfter@CBareList@@QAEXPAVCBareListItem@@0@Z": 64,
+  "?InsertBefore@CBareList@@QAEXPAVCBareListItem@@0@Z": 64,
+  "?Delete@CBareList@@QAEXPAVCBareListItem@@@Z": 64
+ },
+ "source_build": "scripts/build_barelist.py",
+ "linked_targets": [
+  "cres_2.1",
+  "cres_nm",
+  "cshell_2.1",
+  "cshell_nm",
+  "object_2.1",
+  "object_nm",
+  "blood2sv_2.1",
+  "b2nmsrv_nm"
+ ],
+ "classification": "SIBLING_SOURCE_GUIDED_AND_LIBRARY_OBJECT_MATCHED",
+ "limits": "No new engine/renderer/driver ledger claim; original library functions absent from linked peers remain library proof only."
+}

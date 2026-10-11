@@ -1,7 +1,7 @@
-// PRIVATE CANDIDATE ONLY. No canonical target consolecommands.cpp exists in recon/engine.
-// Source lineage: assets/external/gh_avp2_recon/src/client/consolecommands.cpp, adapted only where target native
-// bytes or strings establish a Blood II 2.1 difference. This file asserts no original target filename.
-// Parent owns registration/table publication and shared ABI changes; this is not compile/oracle validated.
+// OURS: ordinary reconstruction of native LT1 console command callbacks.
+// Ancestry: assets/external/gh_avp2_recon/src/client/consolecommands.cpp; native Blood II
+// bytes, data and call lifetimes establish target differences. Original target filename/TU
+// attribution remains uncertain; strict proof is recorded per image in the ledger.
 #define __CLIENTSHELL_METHODS__ // This TU calls InitConsole and SendCommandToServer.
 #include <new.h>
 #include <stdio.h>
@@ -435,7 +435,12 @@ extern void cm_SetMasterPalette(CClientMgr *, char *);
 void con_MasterPalette(int argc, char *argv[])
 {
     if(g_pClientMgr2)
-        cm_SetMasterPalette(g_pClientMgr2, argc > 0 ? argv[0] : NULL);
+    {
+        if(argc == 0)
+            cm_SetMasterPalette(g_pClientMgr2, NULL);
+        else
+            cm_SetMasterPalette(g_pClientMgr2, argv[0]);
+    }
 }
 
 // Target command-table handler at RVA 0x179b0. Renderer callback variable name is an explicit scratch hypothesis;
@@ -443,15 +448,21 @@ void con_MasterPalette(int argc, char *argv[])
 
 void con_SoftSky(int argc, char *argv[])
 {
-    static char *suffixes[6] = {"_fr.dtx", "_bk.dtx", "_up.dtx", "_dn.dtx", "_rt.dtx", "_lf.dtx"};
-    if(!g_pClientMgr2)
+    CClientMgr *pClientMgr = g_pClientMgr2;
+    if(!pClientMgr)
         return;
-    memset(g_pClientMgr2->m_Unk_101C, 0, sizeof(g_pClientMgr2->m_Unk_101C));
+    memset(pClientMgr->m_Unk_101C, 0, sizeof(pClientMgr->m_Unk_101C));
     if(argc > 0)
-        for(int i = 0; i < 6; ++i)
-            _AddSoftSkyTexture(g_pClientMgr2, i, argv[0], suffixes[i]);
+    {
+        _AddSoftSkyTexture(pClientMgr, 0, argv[0], "_lf.dtx");
+        _AddSoftSkyTexture(pClientMgr, 1, argv[0], "_rt.dtx");
+        _AddSoftSkyTexture(pClientMgr, 2, argv[0], "_dn.dtx");
+        _AddSoftSkyTexture(pClientMgr, 3, argv[0], "_up.dtx");
+        _AddSoftSkyTexture(pClientMgr, 4, argv[0], "_bk.dtx");
+        _AddSoftSkyTexture(pClientMgr, 5, argv[0], "_fr.dtx");
+    }
     if(g_Render.m_bInitted)
-        g_Render.SetSoftSky((SharedTexture **)g_pClientMgr2->m_Unk_101C);
+        g_Render.SetSoftSky((SharedTexture **)pClientMgr->m_Unk_101C);
 }
 
 // Target helper at RVA 0x17a70; native name is supported by the Shogo Mac sibling symbol.

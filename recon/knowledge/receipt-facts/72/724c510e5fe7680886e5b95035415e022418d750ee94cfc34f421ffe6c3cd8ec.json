@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["NetMgr.obj!?FreeSessionList@CNetMgr@@QAEKPAVNetSession@@@Z","NetMgr.obj!?GetDriver@CNetMgr@@QAEPAVCBaseDriver@@PAD@Z","NetMgr.obj!?GetSessionList@CNetMgr@@QAEKAAPAVNetSession@@PAD@Z","NetMgr.obj!?ReallySendPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@@Z"]}

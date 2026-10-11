@@ -57,6 +57,12 @@ def main(argv):
                    '--dx', a.dx, '--src', src, '--out', bdir, '--map']
             if a.link_tc:
                 cmd += ['--link-tc', a.link_tc]
+            if proj in ('cshell','object'):
+                import build_barelist
+                if os.path.isfile(os.path.join(ROOT,build_barelist.SOURCE)):
+                    bare = os.path.join(ROOT,'build','measure',tag,'barelist')
+                    build_barelist.build(ROOT,bare)
+                    cmd += ['--lib-first',bare]
             if proj == 'cshell' and not a.released_ltguimgr:
                 # LTGUIMgr: reconstructed source (recon/ltguimgr), shipping revision, built with the
                 # back end that reproduces most of it (see docs/STATUS.md); the released .lib is newer

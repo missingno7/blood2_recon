@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"First explicit-call search produced240-byte SoftSky with six callee mismatches. Native disassembly at0x179b0 loads g_pClientMgr2 into ESI once at offset2, computes skyarray EBX once, and reuses ESI for every helper call and EBX for SetSoftSky. The current global-expression calls must reload after callbacks; candidate snapshots native lifetime."}

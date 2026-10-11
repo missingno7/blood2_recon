@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Read-only Client.exe native disassembly: MasterPalette 0x17980 is a zero-test plus two separate call/return branches; SoftSky 0x179b0 has six literal-index calls to _AddSoftSkyTexture. Current source uses argc>0 ternary and a loop respectively."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"GetSessionList, FreeSessionList and GetDriver compile to the native Client.exe locators and close the missing calls; all previous 82 Server and 62 Client strict claims remain intact. Server object is unchanged because these native Client-only definitions are guarded."}

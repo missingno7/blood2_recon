@@ -1015,6 +1015,7 @@ consolecommands.obj	?con_EnvMap@@YAXHQAPAD@Z	0x178f0	112	EXACT_MATCH	recon/engin
 consolecommands.obj	?con_HeapCompact@@YAXHQAPAD@Z	0x17af0	16	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_ListCommands@@YAXHQAPAD@Z	0x17b70	48	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_ListInputDevices@@YAXHQAPAD@Z	0x178d0	32	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
+consolecommands.obj	?con_MasterPalette@@YAXHQAPAD@Z	0x17980	48	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_ModelAdd@@YAXHQAPAD@Z	0x16e00	256	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_ModelDirAdd@@YAXHQAPAD@Z	0x16f00	256	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_Quit@@YAXHQAPAD@Z	0x178c0	16	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
@@ -1030,6 +1031,7 @@ consolecommands.obj	?con_ServerCommand@@YAXHQAPAD@Z	0x17810	176	EXACT_MATCH	reco
 consolecommands.obj	?con_Set@@YAXHQAPAD@Z	0x17ba0	80	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_ShowDeviceObjects@@YAXHQAPAD@Z	0x17590	64	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_ShowInputDevices@@YAXHQAPAD@Z	0x175d0	48	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
+consolecommands.obj	?con_SoftSky@@YAXHQAPAD@Z	0x179b0	192	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_TimeDemo@@YAXHQAPAD@Z	0x171f0	288	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_UpdateServer@@YAXHQAPAD@Z	0x17680	32	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_World@@YAXHQAPAD@Z	0x17000	48	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp

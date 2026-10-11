@@ -24719,8 +24719,19 @@
      "base_path": "src/client/consolecommands.cpp",
      "base_sha256": "acdebfdf7293f676c3f5ddf3b152db35c5b51ab69aa01eddf1a902493296dbb9",
      "evidence": "Native dual logging vsprintf three args/10000B replaces descendant bounded formatter; complete nativePolyGrid insertion with old headers; Scale104 Sourceexact descendant algorithm/API. No new shared layout claims."
+    },
+    {
+     "worker": "fullgame-console-1012 and integrator",
+     "date": "2026-10-12",
+     "evidence": "Native Client MasterPalette17980 argc==0/null versus argv[0] branch; SoftSky179b0 six explicit helper calls retain one live client-manager pointer and native face-index mapping: lf, rt, dn, up, bk, fr. All32 existing owner strict rows preserved, two new EXACT_MATCH extents48/192. Helper names sibling-supported; Blood II original names/TU attribution remain uncertain.",
+     "worker_receipt": "recon/results/20261011T225248491767Z-fullgame-console-1012-f78d4be65f10.json",
+     "promotion_receipt": "recon/results/20261011T225531194776Z-worker-8758965588fa.json",
+     "worker_source_sha256": "22c9be28bc159c09fc946fd59f9dc306c3cae9763519ff4c3de75f7d77331dad",
+     "integrator_source_sha256": "ef38b6477f0eef971d6d4c35d4aec73c42e83f5ed7ded6ee5c719f7d864b8d9c",
+     "integrator_delta": "Only four stale private/unverified header comments corrected; all remaining donor bytes preserved."
     }
-   ]
+   ],
+   "source_sha256": "ef38b6477f0eef971d6d4c35d4aec73c42e83f5ed7ded6ee5c719f7d864b8d9c"
   },
   "recon/engine/units/engine_avp2/linesystem.cpp": {
    "origin": "AVP2 reconstructed client linesystem.cpp helper/algorithm seed; native BloodII LT1 back-evolution",
@@ -25295,6 +25306,36 @@
     "publication": "recon/results/20261011T125139633822Z-worker-255d6429e7e2.json",
     "evidence": "Neutral three-clean-build all-eight gate removes only one extra blank EOF line; all source code,strict facts and initialized bindings remain unchanged."
    }
+  },
+  "recon/libs/barelist/BareList.cpp": {
+   "origin": "NOLF sibling source, Blood II released header and library oracle",
+   "base_repo": "assets/external/gh_nolf_osgcc",
+   "base_commit": null,
+   "base_path": "NOLF/Shared/BareList.cpp",
+   "base_sha256": "4de0c84dfce608ceb7699dbd87c5468b01aa2a2151ba7f2b9ea015baed0d1f45",
+   "extra_bases": {
+    "assets/external/gh_katana_lithtech/lithtech/NOLF/Shared/BareList.cpp": "4de0c84dfce608ceb7699dbd87c5468b01aa2a2151ba7f2b9ea015baed0d1f45",
+    "assets/external/jupiter_jsj2008/NOLF/Shared/BareList.cpp": "4de0c84dfce608ceb7699dbd87c5468b01aa2a2151ba7f2b9ea015baed0d1f45"
+   },
+   "historical_unit": "BareList",
+   "source_sha256": "53488f222a23efcb810a701edc3d8b8dbc1dcd3339ce32c81e8e819579c71bc8",
+   "proofs": [],
+   "evidence": {
+    "header": "assets/blood2src/Misc/BareList.h",
+    "header_sha256": "54df1e6d2f9dcd852bd76ce605fa369bb5407bac41deb91566c7a45ed88cc3b3",
+    "oracle": "assets/blood2src/Misc/BareList.lib",
+    "oracle_sha256": "0ed535883444bf5a0d99060385c14899185f3e65bd4e5f18129d3a386e066bcb",
+    "member": ".\\Release\\BareList.obj",
+    "member_sha256": "a5509fe24c300f7bb7c88337fcf87536a3375790cc24dcd467a6a4a621c6c9af",
+    "promotion": "recon/results/20261011T224728244874Z-barelist-integrator-b5207becc170.json"
+   },
+   "notes": [
+    "OURS source reconstruction guided by three byte-identical descendants; no original Blood II implementation source survives in the released source tree.",
+    "All five methods (288 code bytes), section payloads and symbolic relocations match the authentic library. Two REL32 calls: InsertAfter+0x13 to InsertFirst; InsertBefore+0x13 to InsertLast. Whole COFF source-file metadata and timestamps are not original.",
+    "Three clean all-eight core rounds plus all-eight linked released-game targets per round; linked images unchanged except existing timestamp/checksum normalization. No new engine ledger claim.",
+    "InsertAfter is absent from all four linked CShell/Object peers; InsertFirst and InsertBefore are also absent from both Object peers. Their library proof is not an invented native game extent.",
+    "Original null-item fallthrough behavior is preserved. Full-game runtime, renderer data ownership and SDL3 closure remain open."
+   ]
   }
  },
  "process_evidence": {

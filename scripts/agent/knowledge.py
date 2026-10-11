@@ -86,6 +86,12 @@ def read_receipt(path, dependencies=None):
 
 def receipt_rows(value):
     for r in value.get('observations', []):
+        if not isinstance(r, dict):
+            # Audit prose remains in the immutable receipt; it is not a function
+            # matching round. Malformed search evidence still fails closed.
+            if value.get('kind') in ('handoff', 'claim', 'insight'):
+                continue
+            raise ValueError('Matching observations must be structured records')
         for round_id in r.get('legacy_rounds', [r.get('round')]):
             yield dict(r, round=round_id, suite=r.get('suite', value.get('suite')), obj=r.get('obj', value.get('obj')))
 

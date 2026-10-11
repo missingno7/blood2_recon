@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["version",1],["kind","handoff"],["scope","recon/engine/units/clientde_impl/clientde_impl.cpp"],["lane","fullgame-client-api-1012"],["source_identity",{"recon/engine/units/clientde_impl/clientde_impl.cpp":"c6a859be6bf1af43735638bc519bcf69743db8b306d07895d0b8b2509200e592"}],["model","gpt-6.1-sol"],["tokens",null]]}

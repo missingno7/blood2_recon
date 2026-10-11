@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Same actual3 missing API bodies plus unchanged existing public inline accessor under NetMgr guard restores full-interface context and keeps all82Server/62Client parents. Existing ClientShell GetDriver remains in its old guard to avoid duplicate declaration."}

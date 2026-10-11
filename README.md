@@ -74,6 +74,11 @@ under `recon/results/`; compact facts replace retired histories under `recon/kno
 `scripts/mktree.py make --series b2_21` materialises pristine source + patches into `build/src/b2_21`;
 `scripts/build.py` builds one project/configuration with a chosen historical toolchain.
 
+`recon/libs/barelist/BareList.cpp` replaces the released BareList archive in normal
+CShell/Object measurement builds. It is compiled with VC5 SP3; the authentic archive stays
+a read-only comparison oracle. This closes source for five library methods without adding
+engine/renderer/driver ledger claims.
+
 ## Reconstruction workflow
 
 Read [AGENTS.md](AGENTS.md) and [docs/WORKFLOW.md](docs/WORKFLOW.md). All three historical suites build

@@ -73,6 +73,16 @@ not a distributed lease service; the coordinator assigns overlapping work delibe
 
 ## Integrate and verify
 
+BareList source closure uses `python scripts/agent/promote.py --library BareList
+candidates/my-lane/BareList.cpp --allow-neutral`. This additive library path runs the normal
+three clean all-eight engine/renderer/driver builds, plus all eight linked released-game
+targets in every round, retaining source-built shipping LTGUI. It requires exact library
+code/data/relocations/directives, unchanged linked game images after the existing
+timestamp/checksum normalization, and every prior strict class, owner, RVA and size. It
+publishes ordinary library source and its manifest through the same journal. No library
+extent becomes an engine ledger claim. `measure.py` selects source-built BareList by default.
+The coordinator records ancestry and commits after publication.
+
 ```powershell
 python scripts/agent/promote.py --tu Huffman.cpp candidates/my-lane/huffman.cpp
 python scripts/agent/promote.py FUNC candidates/my-lane/body.cpp
