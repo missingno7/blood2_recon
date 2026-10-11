@@ -5821,6 +5821,23 @@
     "evidence": "Native common-tail iteration and frame/queue branch structure, typed explicit plane-array clipping argument, retained D3D attachment register entry, software flag0x400/handler-null and request-frame filters, and software mask/sky-only leaf behavior. Eight new EXACT_MATCH claims, 3136 accepted function bytes; both unchanged three-clean-build all-eight gates retain every protected parent fact.",
     "unresolved": "Software visibility driver, bounds-field meaning and drawing traversal remain unproven. Adjacent r_DrawBSP experiments and incomplete callers remain private and unpublished.",
     "labels": "Private type/member/global/callback labels and comments remain OURS unless explicitly supported. Original Windows renderer TU filename remains unknown; no sibling code replaces the shipping oracle."
+   },
+   "software_world_draw_20261011": {
+    "classification": "EXACT_BINARY_RECONSTRUCTION",
+    "functions": {
+     "r_DrawBSP": "Both software images",
+     "r_TagVisibleLeaves": "Both software images"
+    },
+    "publication_receipts": [
+     "recon/results/20261011T080009442427Z-worker-60efb1e1e7a4.json",
+     "recon/results/20261011T081747306683Z-worker-b3f97212a8ee.json"
+    ],
+    "source_sha256": "abc09ad824605c6a3d9f1a20664d36a261901a90ec27b2b023246d5aafce19c9",
+    "source_ancestry": "Binary-guided own reconstruction. Shogo software symbols and call graph support the global BSP interface and route-poly family; released vector macros and prior reconstructed renderer layouts provide ordinary source context. No executable code is transplanted.",
+    "evidence": "Read-only inherited mask plus mutable local recovers ICL recursive register entry. Scalar first-node expansion recovers the complete wrapper, including all-leaf fallback, ordered BSP dispatch and sky call. Four new EXACT_MATCH claims cover 2352 function bytes: BSP 352/368 and wrapper 800/832. Both publication gates use clean baseline, candidate and independent stored-source builds across all eight images without protected losses; the second enforces initialized x87 FP scalar contents as well as existing address bindings.",
+    "literal_evidence": "Native zero-distance fallback is 65000.0f at retail 0x644f4 / SDK 0x604b4. BSP and inline-first-node threshold is 0.001f at retail 0x64500/0x64508 and SDK 0x604c0/0x604c8. The prior UNPROVEN driver's 1.0 fallback and private BSP 0.01 threshold assumptions are falsified. BSP literals were corrected before promotion; the driver remains UNPROVEN.",
+    "names": "r_DrawBSP(Node_t*,unsigned long) is supported by Shogo software symbols. New helpers, partial types, fields and comments are OURS. Existing provisional g_pWorldBounds corresponds to the viewer-leaf global; +0x28 float meaning and original Windows TU filename remain uncertain.",
+    "unresolved": "Software r_VLTagPolies remains UNPROVEN: 272/288-byte candidates, 92/104 differing bytes from +0x63. Source-selection use contexts are recorded as falsified; no driver strict claim is added."
    }
   },
   "recon/renderer/soft/soft_stipple.cpp": {
@@ -24372,6 +24389,18 @@
   },
   "recon/experiments/consolidation-migration.json": {
    "origin": "OURS: exact pinned Git archive proof before removal"
+  },
+  "scripts/engverify.py": {
+   "origin": "OURS: reconstruction verification tooling",
+   "initialized_fp_scalars_20261011": {
+    "evidence": "Address-only .data1 bindings admitted a private wrong-threshold candidate. Add initialized-byte checks for identified DIR32 absolute x87 scalar reads at widths 4/8/10, while preserving all original bindings, imports, literals, location, ignore-copy and conflict checks. Independent audit of 369 prior accepted operands found zero mismatches; wrong objects now fail both real software oracles. All parent claims and four new claims survive the all-eight three-build gate.",
+    "scope": "Intel .data1 absolute scalar reads; other initialized-data encodings and indexed tables retain existing rules. This strengthens matching and introduces no relaxation.",
+    "gate_receipt": "recon/results/20261011T081747306683Z-worker-b3f97212a8ee.json"
+   }
+  },
+  "scripts/test_engverify_fp.py": {
+   "origin": "OURS: in-memory regression tests for verifier evidence",
+   "evidence": "Ordinary test-only float/double C++ compiled by original ICL3 -Qvc5 -O2 -Qip supplies instruction fixtures. No shipping code is copied or modified. Six passing cases cover full literal bytes/addends, mismatches/truncation, retained binding, external mutable globals and declared ignored-copy ownership."
   }
  }
 }

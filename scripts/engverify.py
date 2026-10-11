@@ -10,6 +10,8 @@ For each function (COMDAT) in the objects:
   2. verify every relocation:
        __imp_* symbols      -> the image IAT slot names the same DLL function
        ??_C@ / $SG literals -> referenced image contents equal the object's literal bytes
+       .data1 FP scalars    -> identified absolute x87 reads match the object's initialized bytes,
+                               in addition to the existing symbol/address bijection
        other symbols        -> bound to the image address the operand resolves to; across ALL
                                verified objects a symbol must bind to one address and an address to
                                one symbol (bijection); atlas library names (e.g. _malloc) must agree,
@@ -47,6 +49,7 @@ import argparse, collections, json, os, struct, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import coff, pefile
 from objmatch import patterns, find_all
+from capstone import Cs, CS_ARCH_X86, CS_MODE_32, CS_OP_MEM
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 
@@ -70,6 +73,26 @@ def load_atlas_names(module):
 
 # CRT objects whose public entry symbols are labels the library matcher does not report by name.
 LIB_OBJECT_ALIASES = {'/chkstk.obj': ['__chkstk', '__alloca_probe']}
+
+
+def fp_literal_widths(data):
+    """Widths of absolute scalar x87 reads, keyed by their DIR32 operand offset.
+
+    An indexed/base-relative operand does not identify a single initialized word.
+    Keep its existing address/ownership checks; never guess a table index here.
+    """
+    md = Cs(CS_ARCH_X86, CS_MODE_32)
+    md.detail = True
+    reads = {'fld', 'fadd', 'fmul', 'fsub', 'fsubr', 'fdiv', 'fdivr', 'fcom', 'fcomp'}
+    widths = {}
+    for insn in md.disasm(data, 0):
+        if insn.mnemonic not in reads:
+            continue
+        mem = [op for op in insn.operands if op.type == CS_OP_MEM]
+        if (len(mem) == 1 and not mem[0].mem.base and not mem[0].mem.index and
+                mem[0].size in (4, 8, 10) and insn.disp_size == 4):
+            widths[insn.address + insn.disp_offset] = mem[0].size
+    return widths
 
 
 def lib_name_ok(names, sym):
@@ -158,6 +181,7 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
             raw_equal = all(text[where - trva + k] == data[k] for k in range(len(data)) if mask[k])
             checks = []
             local_refs = set()          # references to symbols local to this object (literals excluded)
+            fp_widths = fp_literal_widths(data)
             for va, symidx, typ in o.relocs(i):
                 sym = sym_by_index.get(symidx, {'name': '?', 'section': 0, 'value': 0})
                 name = qual(sym['name']) if not sym['name'].startswith('??_C@') else sym['name']
@@ -208,6 +232,19 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
                         checks.append((name, tgt, 'ignored copy: not bound'))
                     else:
                         checks.append((name, tgt, 'bind'))
+                    # Intel's file-local .data1 is its initialized FP pool. A bijective
+                    # pool address alone cannot prove the scalar value used by the code.
+                    # Preserve the address binding above and additionally compare the
+                    # exact initialized bytes at every identified scalar read operand.
+                    if (typ == 0x06 and sym['name'] == '.data1' and va in fp_widths and
+                            not ((ob, fname) in ignore or fname in ignore)):
+                        width = fp_widths[va]
+                        sec = sym['section'] - 1
+                        off = sym['value'] + inplace
+                        lit = o.section_data(sec)[off:off + width] if sec >= 0 else b''
+                        ok = len(lit) == width and img(tgt + inplace, width) == lit
+                        checks.append((name, tgt + inplace, 'FP literal ok' if ok else
+                                       'FP literal differs (%d bytes at operand +0x%x)' % (width, va)))
             pending.append({'obj': os.path.basename(objpath), 'func': fname, 'qfunc': qual(fname), 'size': len(data),
                             'rva': hex(where), 'raw_equal': raw_equal, 'checks': checks,
                             'unique_hit': len(hit_rvas) == 1, 'local_refs': local_refs,

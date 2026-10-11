@@ -280,7 +280,8 @@ void r_CollectVisibleObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint3
 // Leaf tagging is EXACT_MATCH on both D3D images after the unchanged all-eight publication gate.
 // Shared VisitPVS traversal proof is recorded in visit_pvs.cpp.
 // Software attachment/collector/leaf callback variants follow native request-proven entries.
-// The software visibility driver is BINARY_DECOMPILED and remains UNPROVEN; software drawing traversal is unrecovered.
+// The software visibility driver remains UNPROVEN. Software BSP and complete world-tag/draw
+// wrappers are EXACT_MATCH on both software images after the unchanged all-eight publication gate.
 struct Node
 {
     uint32 m_Flags;
@@ -430,6 +431,25 @@ static void r_TagLeafObjects(Leaf *pLeaf, uint32 callbackData)
         ++ppPoly;
     }
 }
+#endif
+
+#ifdef RENDERER_SOFT
+// OURS partial software view. Existing ViewParams provider and measured offsets.
+struct ViewParams // Partial layout agrees with the existing common_draw.cpp provider.
+{
+    uint8 m_Unknown00[0x3a8];
+    DVector m_Forward;
+    DVector m_Pos;
+};
+extern ViewParams g_ViewParams;
+struct SoftWorldBoundsView // OURS: +0x28 float meaning remains provisional.
+{
+    uint8 m_Unknown00[0x28];
+    float m_Distance;
+};
+static Plane s_SoftClipPlanes[6]; // OURS: renderer working copy at retail0x5c5d0 / SDK0x585c0.
+
+
 #endif
 
 #ifndef RENDERER_SOFT
@@ -636,20 +656,6 @@ inline TagDrawContext::TagDrawContext()
 }
 
 #ifdef RENDERER_SOFT
-// OURS partial software view. Existing ViewParams provider and measured offsets.
-struct ViewParams // Partial layout agrees with the existing common_draw.cpp provider.
-{
-    uint8 m_Unknown00[0x3a8];
-    DVector m_Forward;
-    DVector m_Pos;
-};
-extern ViewParams g_ViewParams;
-struct SoftWorldBoundsView // OURS: +0x28 float meaning remains provisional.
-{
-    uint8 m_Unknown00[0x28];
-    float m_Distance;
-};
-static Plane s_SoftClipPlanes[6]; // OURS: renderer working copy at retail0x5c5d0 / SDK0x585c0.
 static void r_VLTagPolies(int drawWorld)
 {
     TagDrawContext context;
@@ -658,8 +664,8 @@ static void r_VLTagPolies(int drawWorld)
     if (g_pWorldBounds && !drawWorld)
     {
         SoftWorldBoundsView *pBounds = (SoftWorldBoundsView *)g_pWorldBounds;
-        // Native substitutes 1.0 for a zero value; source selection/codegen remains unproven.
-        float distance = 1.0f;
+        // Native viewer-leaf distance is replaced by 65000.0f when zero; literal directly measured.
+        float distance = 65000.0f;
         if (pBounds->m_Distance)
             distance = pBounds->m_Distance;
         DVector point;
@@ -678,6 +684,77 @@ static void r_VLTagPolies(int drawWorld)
     context.m_PortalTest = r_IsPortalVisible;
     r_RenderWorldBlocks(&context);
 }
+
+// BINARY_DECOMPILED: software BSP sphere clipping and ordered traversal.
+// r_DrawBSP(Node*,unsigned long) is supported by the Shogo software symbol/call graph.
+// Private names are OURS; globals are observed retail0x5c630/+4 / SDK0x58620/+4.
+static int s_SoftClipPlaneIndex;
+static float s_SoftClipDistance;
+extern void r_SoftDrawWorldPoly(WorldPoly *); // OURS label: retail0x15a80 / SDK0x15fc0; Shogo r_RouteWorldPoly family.
+static inline int r_SoftClipNode(Node *pNode, uint32 *pMask)
+{
+    for (s_SoftClipPlaneIndex = 0; s_SoftClipPlaneIndex < 6; ++s_SoftClipPlaneIndex)
+    {
+        uint32 bit = 1 << s_SoftClipPlaneIndex;
+        if (*pMask & bit)
+        {
+            Plane *pPlane = &s_SoftClipPlanes[s_SoftClipPlaneIndex];
+            s_SoftClipDistance = VEC_DOT(pNode->m_Center, pPlane->m_Normal) - pPlane->m_Distance;
+            if (s_SoftClipDistance > pNode->m_Radius)
+                *pMask &= ~bit;
+            else if (s_SoftClipDistance < -pNode->m_Radius)
+                return 0;
+        }
+    }
+    return 1;
+}
+// OURS source form of the native scalar first-node expansion observed in r_TagVisibleLeaves.
+// This path keeps clipping state in scalar values. Recursive children use the supported global
+// r_DrawBSP interface below, whose inherited formal stays read-only and whose mutable local
+// is passed to the clip helper. Original Windows helper names/source spelling remain unknown.
+void r_DrawBSP(Node *pNode, uint32 inheritedMask);
+static inline void r_ExpandSoftDrawBSP(Node *pNode, uint32 inheritedMask)
+{
+    uint32 clipMask = inheritedMask;
+    for (s_SoftClipPlaneIndex = 0; s_SoftClipPlaneIndex < 6; ++s_SoftClipPlaneIndex)
+    {
+        uint32 bit = 1 << s_SoftClipPlaneIndex;
+        if (clipMask & bit)
+        {
+            Plane *pPlane = &s_SoftClipPlanes[s_SoftClipPlaneIndex];
+            s_SoftClipDistance = VEC_DOT(pNode->m_Center, pPlane->m_Normal) - pPlane->m_Distance;
+            if (s_SoftClipDistance > pNode->m_Radius)
+                clipMask &= ~bit;
+            else if (s_SoftClipDistance < -pNode->m_Radius)
+                return;
+        }
+    }
+    Plane *pPlane = pNode->m_pPlane;
+    float distance = VEC_DOT(g_ViewParams.m_Pos, pPlane->m_Normal) - pPlane->m_Distance;
+    int side = distance > 0.001f;
+    if (pNode->m_Sides[side]->m_Flags & 8)
+        r_DrawBSP(pNode->m_Sides[side], clipMask);
+    if (side == 1 && pNode->m_pPoly && pNode->m_pPoly->m_FrameCode == g_CurFrameCode)
+        r_SoftDrawWorldPoly(pNode->m_pPoly);
+    if (pNode->m_Sides[!side]->m_Flags & 8)
+        r_DrawBSP(pNode->m_Sides[!side], clipMask);
+}
+void r_DrawBSP(Node *pNode, uint32 inheritedMask)
+{
+    uint32 clipMask = inheritedMask;
+    if (!r_SoftClipNode(pNode, &clipMask))
+        return;
+    Plane *pPlane = pNode->m_pPlane;
+    float distance = VEC_DOT(g_ViewParams.m_Pos, pPlane->m_Normal) - pPlane->m_Distance;
+    int side = distance > 0.001f;
+    if (pNode->m_Sides[side]->m_Flags & 8)
+        r_DrawBSP(pNode->m_Sides[side], clipMask);
+    if (side == 1 && pNode->m_pPoly && pNode->m_pPoly->m_FrameCode == g_CurFrameCode)
+        r_SoftDrawWorldPoly(pNode->m_pPoly);
+    if (pNode->m_Sides[!side]->m_Flags & 8)
+        r_DrawBSP(pNode->m_Sides[!side], clipMask);
+}
+
 #else
 static void r_VLTagPolies(int drawWorld)
 {
@@ -785,6 +862,26 @@ static void r_VLTagPolies(int drawWorld)
 }
 #endif
 
+#ifdef RENDERER_SOFT
+// BINARY_DECOMPILED: complete software visibility/tag/draw caller.
+void r_TagVisibleLeaves()
+{
+    if (g_pWorldBounds && g_pWorldBsp->m_nLeafListData > 0 && !g_CV_DrawWorld)
+        r_VLTagPolies(0);
+    else
+    {
+        r_VLTagPolies(1);
+        for (uint32 leafIndex = 0; leafIndex < g_pWorldBsp->m_nLeaves; ++leafIndex)
+        {
+            Leaf *pLeaf = &g_pWorldBsp->m_pLeaves[leafIndex];
+            r_TagLeafObjects(pLeaf, 0);
+        }
+    }
+    r_ExpandSoftDrawBSP(g_pWorldBsp->m_pDrawRoot, 0x3f);
+    r_DrawSky();
+}
+
+#else
 void r_TagVisibleLeaves()
 {
     if (g_pWorldBounds && g_pWorldBsp->m_nLeafListData > 0 && !g_CV_DrawWorld)
@@ -794,3 +891,4 @@ void r_TagVisibleLeaves()
     }
     r_VLTagPolies(1);
 }
+#endif
