@@ -251,8 +251,9 @@ def local_discriminator(local_builds, base, scope):
             if key[0] not in owners or row['status'] not in A.STRICT: continue
             path = objects.get(module,{}).get(key[0])
             if not path: continue
-            response = S.compare(module,A.suites.input_path(A.module_config(module)['image']),path,row['func'],int(row['rva'],16),with_delta=False)
-            if not response.get('present') or response.get('differing_bytes',0)>0:
+            response = S.compare(module,A.suites.input_path(A.module_config(module)['image']),path,row['func'],int(row['rva'],16),with_delta=False,expected_size=row['size'])
+            if (not response.get('present') or response.get('candidate_size') != row['size'] or
+                    response.get('differing_bytes',0)>0):
                 losses.append(module+':'+key[0]+'!'+key[1])
     if not losses: return None
     status = {}

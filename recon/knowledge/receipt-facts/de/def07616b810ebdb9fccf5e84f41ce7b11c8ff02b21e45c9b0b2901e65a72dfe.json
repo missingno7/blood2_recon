@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"__warm_fact__":"9f6c6fc61597c7c15e96a00fb43b1b30f6f936164d536eefdc53042e2ea5170a"},"Server.dll":{"gains":["collision.obj!?CollideWithWorld@@YAXPAUCollideRequest@@PAUCollideInfo@@@Z"],"losses":[]}}}

@@ -661,6 +661,39 @@ class LedgerTests(Base):
 
 
 class RegionTests(Base):
+    def local_stub_gate(self, code, mask, missing=False):
+        # Fixture: VC5 /O1 emits this five-byte relocated initializer jump and
+        # the following one-byte ret for an ordinary empty-ctor global object.
+        # These bytes stay in the mock image; no oracle/build is modified.
+        stub = bytes.fromhex('e900000000')
+        row = dict(obj='a.obj',func='initializer',rva='0x10',size=5,status='EXACT_MATCH')
+        base = {'status':{'m':{'results':[row]}}}
+        local = {'status':base['status'],'objects':{'m':{'a.obj':'unused/a.obj'}}}
+        scope = {'tus':[{'source':'a.cpp','obj':'a.obj'}],'modules':['m']}
+        body = None if missing else (None,0,code,mask,[])
+        with mock.patch.object(A,'module_config',return_value={'image':'mock'}), \
+                mock.patch.object(A.suites,'input_path',return_value='mock'), \
+                mock.patch.object(S,'obj_function',return_value=body), \
+                mock.patch.object(S,'image_text',return_value=(0x10,stub+bytes.fromhex('c3')+bytes(192))), \
+                mock.patch.object(S,'original_size',return_value=198):
+            return SE.local_discriminator([local],base,scope)
+
+    def test_local_gate_uses_accepted_extent_when_inventory_coalesces_neighbors(self):
+        self.assertIsNone(self.local_stub_gate(bytes.fromhex('e900000000'),bytes([1,0,0,0,0])))
+
+    def test_local_gate_rejects_changed_instruction_missing_body_and_size(self):
+        stub = bytes.fromhex('e900000000');mask=bytes([1,0,0,0,0])
+        for code,keep,missing in [(bytes([stub[0]^1])+stub[1:],mask,False),
+                                  (stub[:-1],mask[:-1],False),
+                                  (stub+bytes.fromhex('c3'),mask+bytes([1]),False),
+                                  (stub,mask,True)]:
+            with self.subTest(size=len(code),missing=missing):
+                result=self.local_stub_gate(code,keep,missing)
+                self.assertEqual(result['known_strict_byte_losses'],['m:a.obj!initializer'])
+
+    def test_local_gate_still_defers_relocated_operand_binding_to_full_verifier(self):
+        self.assertIsNone(self.local_stub_gate(bytes.fromhex('e901020304'),bytes([1,0,0,0,0])))
+
     def test_source_artifact_keeps_only_separated_unique_hunks(self):
         man=A.manifest(); tu=A.find_tu(man,'Huffman.cpp')
         with S.tree(label='hunk-replay') as root:

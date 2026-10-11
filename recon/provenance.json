@@ -742,7 +742,27 @@
       "Client.exe"
      ]
     }
-   ]
+   ],
+   "collision_coordinate_aggregate_20261011": {
+    "classification": "EXACT_BINARY_RECONSTRUCTION",
+    "functions": {
+     "CollideWithWorld": "Server.dll and Client.exe",
+     "DoInterObjectCollisionResponse": "Client.exe only; Server remains unproven"
+    },
+    "source_ancestry": "Existing AVP2-derived LT1 reconstruction retained; direct Blood II stack-slot evidence motivates a used three-coordinate integer aggregate. No original executable code is copied into source or builds.",
+    "source_sha256": "1ddcb45625c89ecf5ddcdb63b903e91d4cadf45e5c1fc143ddbe9aa46bcdca39",
+    "publication": "recon/results/20261011T092941223524Z-worker-a9d34c969f29.json",
+    "evidence": "Native block coordinates occupy one contiguous 12-byte temporary region reused by the later saved stair-step vector. int indices[3] retains every original cast/clamp/check/table operation and reproduces both full callers. Source context also recovers Client object-collision response. Three new EXACT_MATCH claims cover 2678 bytes (Server caller 966, Client caller 1072, Client response 640); all-eight clean baseline, candidate and independent stored-source builds retain every parent strict fact.",
+    "literal_evidence": "Read-only audit checks 98 aligned initialized VC5 scalar operands (Server 43, Client 55), including all newly strict caller/response reads, with zero mismatches; prior baseline 82 operands also agree. Other unaligned operands/runtime globals are outside this bounded audit.",
+    "names": "Aggregate representation, identifier and new comments are OURS; original Windows source spelling remains unknown. Existing Shogo-supported function/global names and pinned source ancestry remain unchanged.",
+    "remaining": "Server response mass-load order remains 2 bytes different from +0xae. Other point/clip/floor/stair routines remain unproven. Client clipper is a non-strict codegen regression (73 to 478 masked differences) under the new TU context; no source operation in that helper changed and no accepted claim is lost.",
+    "initial_source_sha256": "0f27104c8789b309a7b45ecb08188b7871217d3fee8fd49e56fd8fb41d3c2854",
+    "publication_receipts": [
+     "recon/results/20261011T092941223524Z-worker-a9d34c969f29.json",
+     "recon/results/20261011T094114606803Z-worker-0db70b5e227e.json"
+    ],
+    "source_byte_preservation": "Neutral all-eight three-build gate restores original mixed line endings outside the proven coordinate/comment edits. Original untouched source bytes are preserved; all three new claims and every parent fact remain strict."
+   }
   },
   "recon/engine/units/engine_avp2/conparse.cpp": {
    "origin": "AVP2-Reconstructed",
@@ -24401,6 +24421,27 @@
   "scripts/test_engverify_fp.py": {
    "origin": "OURS: in-memory regression tests for verifier evidence",
    "evidence": "Ordinary test-only float/double C++ compiled by original ICL3 -Qvc5 -O2 -Qip supplies instruction fixtures. No shipping code is copied or modified. Six passing cases cover full literal bytes/addends, mismatches/truncation, retained binding, external mutable globals and declared ignored-copy ownership."
+  },
+  "scripts/agent/scratch.py": {
+   "origin": "OURS: reconstruction workflow tooling",
+   "accepted_extents_20261011": {
+    "evidence": "Fix the false accepted-byte-loss screen caused by coalesced atlas initializer extents. Screen with each exact accepted row size and reject candidate-size changes; keep exploratory inventory guidance and all full verification/promotion rules. Three new focused regression tests and40 fast-suite tests pass (5 full-build smoke tests skipped). Test-only initializer bytes are confirmed by ordinary Empty constructor/global C++ compiled with VC5 /O1.",
+    "publication_gate": "recon/results/20261011T092941223524Z-worker-a9d34c969f29.json"
+   }
+  },
+  "scripts/agent/search.py": {
+   "origin": "OURS: reconstruction workflow tooling",
+   "accepted_extents_20261011": {
+    "evidence": "Fix the false accepted-byte-loss screen caused by coalesced atlas initializer extents. Screen with each exact accepted row size and reject candidate-size changes; keep exploratory inventory guidance and all full verification/promotion rules. Three new focused regression tests and40 fast-suite tests pass (5 full-build smoke tests skipped). Test-only initializer bytes are confirmed by ordinary Empty constructor/global C++ compiled with VC5 /O1.",
+    "publication_gate": "recon/results/20261011T092941223524Z-worker-a9d34c969f29.json"
+   }
+  },
+  "scripts/agent/test_agent_tools.py": {
+   "origin": "OURS: reconstruction workflow tooling",
+   "accepted_extents_20261011": {
+    "evidence": "Fix the false accepted-byte-loss screen caused by coalesced atlas initializer extents. Screen with each exact accepted row size and reject candidate-size changes; keep exploratory inventory guidance and all full verification/promotion rules. Three new focused regression tests and40 fast-suite tests pass (5 full-build smoke tests skipped). Test-only initializer bytes are confirmed by ordinary Empty constructor/global C++ compiled with VC5 /O1.",
+    "publication_gate": "recon/results/20261011T092941223524Z-worker-a9d34c969f29.json"
+   }
   }
  }
 }

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The native PBlock x/y/z temporary slots form one contiguous 12-byte region reused by the later saved stair-step position. Represent the three integer coordinates as a used int[3] aggregate, preserving every cast, clamp and indexing operation. The unchanged compiler should reproduce both native CollideWithWorld frames while retaining strict peers."}

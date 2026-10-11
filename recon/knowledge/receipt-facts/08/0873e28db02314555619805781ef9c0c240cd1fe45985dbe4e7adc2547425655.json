@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["fstp R(0)","mov dword ptr [R + 0xc], R","fld dword ptr [R + 0x90]","fadd dword ptr [R + 0x90]","fmul dword ptr [A]"],["fstp R(0)","mov dword ptr [R + 0xc], R","fld dword ptr [R + 0x90]","fadd dword ptr [R + 0x90]","fmul dword ptr [0]"]]}

@@ -336,7 +336,7 @@ def original_size(module, rva):
     return _PE[key].get(rva)
 
 
-def compare(module, image, objpath, sym, rva, with_delta=True):
+def compare(module, image, objpath, sym, rva, with_delta=True, expected_size=None):
     """Byte/instruction response of SYM in OBJPATH against the image at RVA (masked comparison like
     engverify: relocation fields are wildcards). Guidance only -- never a status."""
     got = obj_function(objpath, sym)
@@ -349,7 +349,10 @@ def compare(module, image, objpath, sym, rva, with_delta=True):
         return res
     trva, text = image_text(image)
     off = rva - trva
-    osize = original_size(module, rva)
+    # Accepted claims have independently verified COMDAT extents. Inventory extents
+    # may coalesce an initializer stub with the following ret/body; they remain
+    # useful exploratory guidance but cannot extend an existing proof's boundary.
+    osize = expected_size if expected_size is not None else original_size(module, rva)
     res['original_size'] = osize
     diffs = [k for k in range(len(data)) if mask[k] and not (0 <= off + k < len(text) and text[off + k] == data[k])]
     if osize is not None and osize > len(data):

@@ -29,7 +29,9 @@
 //   CollideWithWorld, FitIntoPushawayPlanes after AddAndPushAway).
 // Residues (not strict, see the agent report / LOG): commutative x87 operand and term order of dot
 //   products and adds (TU context: the order follows the declaration history, not the source text),
-//   CollideWithWorld's stack slots for the block indices (the image shares them with vSavedPos).
+// PBlock-coordinate indices use one int[3] aggregate, reproducing the native contiguous stack
+// region and its reuse by the saved stair-step vector. This source representation and its names
+// are OURS; original Windows source spelling remains unknown.
 
 #include <math.h>
 #include "bdefs.h"
@@ -1202,19 +1204,20 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 	// Find the PBlock the start point is in.  (The block table stores the block size first, then
 	// the table's origin: de_world_lt1.h's m_Min / m_BlockSize names are swapped -- OURS.)
 	{
-		int x, y, z;
+		// OURS: int[3] represents the observed contiguous 12-byte coordinate region.
+		int indices[3];
 
 		pWorld = g_pRequest->m_pWorld;
 		pTable = &pWorld->m_PBlockTable;
-		x = (int)((g_Pos[0].x - pTable->m_BlockSize.x) / pTable->m_Min.x);
-		y = (int)((g_Pos[0].y - pTable->m_BlockSize.y) / pTable->m_Min.y);
-		z = (int)((g_Pos[0].z - pTable->m_BlockSize.z) / pTable->m_Min.z);
+		indices[0] = (int)((g_Pos[0].x - pTable->m_BlockSize.x) / pTable->m_Min.x);
+		indices[1] = (int)((g_Pos[0].y - pTable->m_BlockSize.y) / pTable->m_Min.y);
+		indices[2] = (int)((g_Pos[0].z - pTable->m_BlockSize.z) / pTable->m_Min.z);
 
-		x = DCLAMP(x, 0, pTable->m_Size[0]-1);
-		y = DCLAMP(y, 0, pTable->m_Size[1]-1);
-		z = DCLAMP(z, 0, pTable->m_Size[2]-1);
+		indices[0] = DCLAMP(indices[0], 0, pTable->m_Size[0]-1);
+		indices[1] = DCLAMP(indices[1], 0, pTable->m_Size[1]-1);
+		indices[2] = DCLAMP(indices[2], 0, pTable->m_Size[2]-1);
 
-	if (x < 0 || y < 0 || z < 0)
+	if (indices[0] < 0 || indices[1] < 0 || indices[2] < 0)
 		{
 			dsi_PrintToConsole("World %s doesn't have PBlocks!", pWorld->m_WorldName);
 			g_pRequest = pOldRequest;
@@ -1222,7 +1225,7 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 			return;
 		}
 
-		g_pPBlock = &pTable->m_Blocks[x + y*pTable->m_Size[0] + z*pTable->m_XSizeTimesYSize];
+		g_pPBlock = &pTable->m_Blocks[indices[0] + indices[1]*pTable->m_Size[0] + indices[2]*pTable->m_XSizeTimesYSize];
 	}
 
 	// Stairstep
