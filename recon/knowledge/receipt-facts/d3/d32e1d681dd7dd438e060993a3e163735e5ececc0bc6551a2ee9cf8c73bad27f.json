@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Restoring the real ancestor class-defined destructor implicit-inline interface reproduces native inline CV unlink plus scalar-deleting destruction at the protected Term address, retaining all40 strict bodies and references."}

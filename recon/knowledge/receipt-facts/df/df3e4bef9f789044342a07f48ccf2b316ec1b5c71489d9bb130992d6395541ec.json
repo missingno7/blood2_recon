@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"differing_bytes":0,"expected":null,"first_difference":null,"original_size":319,"problems":["?DummyIterateObject@@YAXPAVDObject@@PAX@Z: binding not bijective","?DummyIterateLeaf@@YAXPAULeaf_t@@PAX@Z: binding not bijective"],"rva":"0x584d0","size":320,"status":"CODEGEN_EQUIVALENT"}}

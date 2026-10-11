@@ -309,13 +309,14 @@ def islands(offsets):
 
 
 def obj_function(objpath, sym):
-    """(section index, data, mask, relocations [(offset, symbol)]) of the COMDAT whose first symbol is SYM."""
+    """Return the named COMDAT or exact anonymous section identity used by engverify."""
     import coff
     from objmatch import patterns
     o = coff.CoffObj(Path(objpath).read_bytes())
     by = {s['index']: s for s in o.symbols}
     for i, sname, funcs, data, mask in patterns(o):
-        if funcs and (funcs[0][0] == sym or A.ledgercheck.stable_symbol(Path(objpath).parent.name,Path(objpath).name,funcs[0][0]) == A.ledgercheck.stable_symbol(Path(objpath).parent.name,Path(objpath).name,sym)):
+        fname = funcs[0][0] if funcs else '%s#%d' % (sname, i + 1)
+        if fname == sym or A.ledgercheck.stable_symbol(Path(objpath).parent.name,Path(objpath).name,fname) == A.ledgercheck.stable_symbol(Path(objpath).parent.name,Path(objpath).name,sym):
             rel = [(va, by.get(si, {'name': '?'})['name']) for va, si, typ in o.relocs(i)]
             return o, i, data, mask, rel
     return None

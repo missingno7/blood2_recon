@@ -1421,9 +1421,9 @@ DRESULT sm_EndCachingFiles(CServerMgr *pServerMgr)
 			pInstance = (ModelInstance*)pCur->m_pData;
         ASSERT(pInstance->m_Object.m_ObjectType == OT_MODEL);   // (S) original ASSERT text (Mac Shogo)
 
-        pModel = pInstance->m_AnimTracker.m_pModel;
-        if(pModel)
-			pModel->m_Flags |= MODELFLAG_CACHED;
+        // Original Shogo ELF reads the instance model directly; no model-pointer local here.
+        if(pInstance->m_AnimTracker.m_pModel)
+            pInstance->m_AnimTracker.m_pModel->m_Flags |= MODELFLAG_CACHED;
 }
 
     // Client-side objects share the model cache in the client build (Client.exe 0x117e0; absent from
@@ -2278,6 +2278,7 @@ DRESULT sm_SendToVisibleClients(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pP
 	VisitPVSRequest request;
 	SendToVisibleInfo info;
 	Client *pClient;
+	FastNode_t *pNode; // OURS name; separate FindPointInTree result in original Shogo ELF.
 
 	if(pServerMgr->m_Clients.m_nElements)
 	{
@@ -2292,16 +2293,18 @@ DRESULT sm_SendToVisibleClients(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pP
 			}
 		}
 
-		request.m_pViewNode = FindPointInTree(pServerMgr->m_pWorld->m_pWorldBsp->m_RootNode, pPos);
+		pNode = FindPointInTree(pServerMgr->m_pWorld->m_pWorldBsp->m_RootNode, pPos);
 
-		request.m_AddObjects = sm_AddObjectsWithClients;
-		request.m_ObjectCallback = sm_SendClientInfo;
-		request.m_pUserData = &info;
 		info.m_pServerMgr = pServerMgr;
 		info.m_pPacket = pPacket;
 		info.m_bOnlyIfVisible = bOnlyIfVisible;
 		info.m_MsgID = msgID;
 		info.m_Flags = flags;
+
+		request.m_AddObjects = sm_AddObjectsWithClients;
+		request.m_ObjectCallback = sm_SendClientInfo;
+		request.m_pUserData = &info;
+		request.m_pViewNode = pNode;
 		sm_IterateVisList(pServerMgr, &request);
 	}
 

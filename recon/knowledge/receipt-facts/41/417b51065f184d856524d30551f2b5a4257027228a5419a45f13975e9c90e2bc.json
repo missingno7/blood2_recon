@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Actual surviving CV destructor plus delete in TriggerAction reproduces native inline unlink/deallocation in AddBinding/ClearBindings, retaining40 strict functions and all target references; the protected Term body remains bytewise unchanged source."}

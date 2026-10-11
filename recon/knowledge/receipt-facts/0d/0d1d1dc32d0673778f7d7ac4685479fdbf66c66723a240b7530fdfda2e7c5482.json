@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Original unmodified Jan99 debugSHA b5c2...51c8ed at44b3d state+2a8=2 then44b4a stage+2ac=0; ELF ConnectClientToWorld+25f state then+26c stage; actual surviving AVP2src/server/s_client.cpp1062/1063 and Jupiter runtime/server/src/s_client.cpp545/546 same state/stage transition."}

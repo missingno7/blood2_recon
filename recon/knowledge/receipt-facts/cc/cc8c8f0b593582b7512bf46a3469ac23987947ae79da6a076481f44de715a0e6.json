@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Client ClearBindings +0x1c,+0x24,+0x3c all branch to same +0x12f final failure epilogue; the canonical descendant early-returns emit three separate failure epilogues. With native CV unlink recovered, this is the remaining explicit control-flow discriminator, not variable/constructor/order tuning."}

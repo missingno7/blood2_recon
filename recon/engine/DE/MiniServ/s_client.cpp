@@ -1010,8 +1010,9 @@ DRESULT sm_ConnectClientToWorld(CServerMgr *pServerMgr, Client *pClient)
 		SendToClient(pServerMgr, pClient, SMSG_LOADWORLD, cPacket, FALSE, MESSAGE_GUARANTEED);
 
 		// Alrighty.. wait till we get the acknowledgement back.
-		pClient->m_PuttingIntoWorldStage = PUTTINGINTOWORLD_LOADINGWORLD;
+		// OURS: original Shogo transition and both surviving descendants set state before stage.
 		pClient->m_State = CLIENT_PUTTINGINWORLD;
+		pClient->m_PuttingIntoWorldStage = PUTTINGINTOWORLD_LOADINGWORLD;
 
 		// Get them in right away if they're local.
         if(pClient->m_ClientFlags & CFLAG_LOCAL)

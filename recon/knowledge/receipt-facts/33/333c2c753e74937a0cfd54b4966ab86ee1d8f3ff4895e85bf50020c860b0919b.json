@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Client ClearBindings +0xa3..0xe0 and AddBinding +0x189..0x1c6/+0x249..0x286 inline the 12-byte CV unlink/deallocation; actual Jupiter input.cpp destructor237..261 and TriggerAction cleanup387..398 use real destructor and delete. Current accepted OURS Term tag is a deleting-destructor hypothesis, not a true source destructor."}

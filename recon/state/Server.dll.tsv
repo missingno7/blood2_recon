@@ -466,6 +466,7 @@ ServerMgr.obj	?sm_RemoveAllUnusedSoundData@@YAXPAVCServerMgr@@@Z	0x28192	72	EXAC
 ServerMgr.obj	?sm_RemoveAllUnusedSoundTracks@@YAXPAVCServerMgr@@@Z	0x281da	116	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?sm_RemoveObjectFromWorld@@YAKPAVCServerMgr@@PAUBaseClass_t@@@Z	0x27517	377	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?sm_SendClientInfo@@YAXPAVDObject@@PAX@Z	0x28628	38	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
+ServerMgr.obj	?sm_SendToVisibleClients@@YAKPAVCServerMgr@@EPAVCPacket@@HPAV?$_CVector@M@@K@Z	0x28536	165	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?sm_SetPortalFlags@@YAKPAVCServerMgr@@PADK@Z	0x283b6	275	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?sm_SetupError@@YAKPAVCServerMgr@@KZZ	0x2809e	40	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?sm_StartCachingFiles@@YAKPAVCServerMgr@@H@Z	0x27690	94	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp

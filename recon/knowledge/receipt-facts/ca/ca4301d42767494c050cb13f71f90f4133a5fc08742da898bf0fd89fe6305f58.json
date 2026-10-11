@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"gains":["ServerMgr.obj!?sm_EndCachingFiles@@YAKPAVCServerMgr@@@Z","ServerMgr.obj!?sm_SendToVisibleClients@@YAKPAVCServerMgr@@EPAVCPacket@@HPAV?$_CVector@M@@K@Z"],"losses":[]}}

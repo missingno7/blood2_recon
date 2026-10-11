@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["input.obj!_g_pInputMgrHead$S30272","0x90670","bind"],["input.obj!_g_pInputMgrHead$S30272","0x90670","bind"],["??3@YAXPAX@Z","0x17bf0","bind"]],"func":"??_GInputMgr@@QAEPAXI@Z","obj":"input.obj","problems":[],"qfunc":"??_GInputMgr@@QAEPAXI@Z","raw_equal":true,"rva":"0x2c8e0","size":96,"status":"EXACT_MATCH","unique_hit":true}}

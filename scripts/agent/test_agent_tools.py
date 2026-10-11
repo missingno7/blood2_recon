@@ -698,6 +698,24 @@ class LedgerTests(Base):
 
 
 class RegionTests(Base):
+    def test_object_lookup_keeps_anonymous_global_section_identity_and_relocations(self):
+        import coff, objmatch
+        path = self.tmp / 'ima.obj'
+        path.write_bytes(b'fixture')
+        obj = mock.Mock()
+        obj.symbols = [{'index': 42, 'name': 'handler'}]
+        obj.relocs.return_value = [(1, 42, 6)]
+        code, mask = bytes.fromhex('e900000000'), bytes([1, 0, 0, 0, 0])
+        sections = [(3, '.text', [('named',)], b'\xc3', b'\x01'),
+                    (14, '.text$x', [], code, mask)]
+        with mock.patch.object(coff, 'CoffObj', return_value=obj), \
+                mock.patch.object(objmatch, 'patterns', return_value=sections):
+            self.assertEqual(S.obj_function(path, '.text$x#15'),
+                             (obj, 14, code, mask, [(1, 'handler')]))
+            self.assertEqual(S.obj_function(path, 'named')[1:4], (3, b'\xc3', b'\x01'))
+            for wrong in ('.text$x#2', '.text$x#14', '.text#15', '.text$x#16', 'missing'):
+                self.assertIsNone(S.obj_function(path, wrong), wrong)
+
     def local_stub_gate(self, code, mask, missing=False):
         # Fixture: VC5 /O1 emits this five-byte relocated initializer jump and
         # the following one-byte ret for an ordinary empty-ctor global object.
