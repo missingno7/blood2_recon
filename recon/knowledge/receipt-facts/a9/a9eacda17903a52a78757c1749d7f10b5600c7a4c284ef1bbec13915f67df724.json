@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Read-only Shogo2.2beta Server.dll0x55f56: model pointer stored ebp-4 after modelcast/+140, test model+d0 and reload for strncpy; assets/external/gh_avp2_recon/src/server/serverde_impl.cpp4120 uses Model*pModel early invalid return and two field accesses."}

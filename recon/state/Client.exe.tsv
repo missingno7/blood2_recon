@@ -1848,6 +1848,7 @@ serverde_impl.obj	?si_GetLastCollision@@YAKPAVCollisionInfo@@@Z	0x521d0	240	EXAC
 serverde_impl.obj	?si_GetLightColor@@YAXPAVDObject@@PAM11@Z	0x54240	48	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_GetLightRadius@@YAMPAVDObject@@@Z	0x542b0	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_GetModelAnimation@@YAKPAVDObject@@@Z	0x546c0	64	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
+serverde_impl.obj	?si_GetModelCommandString@@YAKPAVDObject@@PADK@Z	0x543d0	176	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_GetModelFilenames@@YADPAVDObject@@PADH1H@Z	0x549c0	160	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_GetModelFrameBox@@YAKPAVDObject@@PAV?$_CVector@M@@1@Z	0x4f9c0	224	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_GetModelLooping@@YADPAVDObject@@@Z	0x549a0	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp

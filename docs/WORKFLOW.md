@@ -27,6 +27,12 @@ residuals, a small frontier, tested families and blockers. Accepted bodies and c
 omitted. `--more`, `--diff`, `--asm`, `--seed`, `--callers` progressively expand evidence. Types
 come from source signatures/header references; unrecovered binary layouts remain uncertain.
 
+Manifest RVAs identify native locations, not emitted source bodies. Anchored `NOT_EMITTED`
+functions remain unresolved in HOT. Advisory ranking counts accepted source-owned extents or
+positive-size emitted bodies from a current cached build; it never builds for ranking or uses
+stale generated status. These guidance facts create no accepted proof. Immutable cluster
+receipts retain and deduplicate confirmed source owners and members through normal TU validation.
+
 Queries use the same CLI: `state FUNC`, `best FUNC`, `tried FUNC`, `residual FUNC`, `similar FUNC`,
 `blockers`, `next`. `recon/routing.json` maps capability classes to tools/models; workflow logic
 contains no model names. Unknown residual classes and unmapped evidence stay explicit.

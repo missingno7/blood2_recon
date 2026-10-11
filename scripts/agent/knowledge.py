@@ -267,6 +267,13 @@ def _ingest(p, value, targets, histories, outputs, clusters, claims, regions):
             clusters[value['id']] = copy.deepcopy(value)
             return
         c = clusters.setdefault(value['id'], {'id':value['id'],'kind':'cluster','members':[]})
+        for field in ('sources','members'):
+            if field not in value: continue
+            seen={A.digest(item) for item in c.get(field,[])}
+            for item in value[field]:
+                identity=A.digest(item)
+                if identity not in seen:
+                    c.setdefault(field,[]).append(copy.deepcopy(item));seen.add(identity)
         c['insights'] = list(dict.fromkeys(c.get('insights',[]) + value.get('insights',[])))
         if 'blocked' in value: c['blocked'] = value['blocked']
         for field in ('new_evidence','next_discriminator','reentry'):
@@ -431,12 +438,13 @@ def _next_ranking_evidence():
         for tu in manifest.get('translation_units', []):
             for module in tu.get('modules', []):
                 owners[(module, A.tu_obj(tu))] = tu['source']
-            for module, functions in tu.get('functions', {}).items():
-                for rva in functions.values():
-                    try:
-                        compiled.add((module, int(rva, 16) if isinstance(rva, str) else int(rva)))
-                    except (TypeError, ValueError):
-                        continue
+    # A manifest anchor identifies an oracle location, not an implemented body.
+    # Accepted source-owned extents remain known when no current cache exists.
+    for module, rows in A.ledgercheck.load()['images'].items():
+        for row in rows:
+            source = owners.get((module, row[0]))
+            if source and (A.ROOT / source).is_file():
+                compiled.add((module, int(row[2], 16)))
     # Header COMDATs and generated helpers need not have explicit manifest anchors.
     # A current, accepted-state-checked cached build identifies their ordinary TU.
     # Never build for ranking, use stale generated status, or count binary-library owners.
@@ -445,7 +453,8 @@ def _next_ranking_evidence():
         for row in status.get('results', []):
             source = owners.get((module, row.get('obj')))
             if (not source or not (A.ROOT / source).is_file() or
-                    row.get('status') in ('IGNORED', 'NOT_LINKED', 'NOT_LINKED_UNCONFIRMED')):
+                    row.get('status') in ('IGNORED', 'NOT_LINKED', 'NOT_LINKED_UNCONFIRMED', 'NOT_EMITTED', 'MISSING') or
+                    row.get('size', 0) <= 0):
                 continue
             try:
                 rva = row['rva']

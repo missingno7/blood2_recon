@@ -248,8 +248,11 @@ class NextTaskRankingTests(Base):
         source=self.tmp/'helper.cpp'
         source.write_text('ordinary source')
         manifest={'translation_units':[{'source':str(source),'obj':'helper.obj',
-            'modules':['Server.dll'],'functions':{'Server.dll':{'entry':'0x100'}}}]}
+            'modules':['Server.dll'],'functions':{'Server.dll':{'entry':'0x100','missing':'0x600','not_emitted':'0x700','anchor_only':'0x900'}}}]}
         baseline={'status':{'Server.dll':{'results':[
+            {'obj':'helper.obj','func':'entry','size':32,'rva':'0x100','status':'UNPROVEN'},
+            {'obj':'helper.obj','func':'missing','size':64,'rva':'0x600','status':'MISSING'},
+            {'obj':'helper.obj','func':'not_emitted','size':64,'rva':'0x700','status':'NOT_EMITTED'},
             {'obj':'helper.obj','func':'void __cdecl MatMul(struct DMatrix *,struct DMatrix *,struct DMatrix *)',
              'size':532,'rva':None,'expected':None,'status':'UNPROVEN'},
             {'obj':'library.obj','func':'Library','rva':'0x200','status':'EXACT_MATCH'},
@@ -258,6 +261,7 @@ class NextTaskRankingTests(Base):
             {'obj':'helper.obj','func':'Unknown','rva':None,'status':'UNPROVEN'}]}}}
         with mock.patch.object(A.suites,'SUITES',('engine',)), \
              mock.patch.object(A.suites,'manifest',return_value=manifest), \
+             mock.patch.object(A.ledgercheck,'load',return_value={'images':{}}), \
              mock.patch.object(A,'read_json',return_value={'functions':[
                  {'module':'Server.dll','cluster':'transformmaker','rva':'0x8670','size':532,
                   'name':'MatMul(DMatrix*, DMatrix*, DMatrix*)'},
@@ -273,13 +277,28 @@ class NextTaskRankingTests(Base):
             'modules':['Server.dll'],'functions':{'Server.dll':{'entry':'0x100'}}}]}
         with mock.patch.object(A.suites,'SUITES',('engine',)), \
              mock.patch.object(A.suites,'manifest',return_value=manifest), \
+             mock.patch.object(A.ledgercheck,'load',return_value={'images':{}}), \
              mock.patch.object(A,'read_json',return_value={'functions':[]}), \
              mock.patch.object(E,'baseline',return_value=None) as current, \
              mock.patch.object(A,'read_status') as stale:
             _, compiled, _=K._next_ranking_evidence()
-        self.assertEqual(compiled,{('Server.dll',0x100)})
+        self.assertEqual(compiled,set())
         current.assert_called_once_with(build=False)
         stale.assert_not_called()
+
+    def test_accepted_source_owner_remains_written_without_current_cache(self):
+        source=self.tmp/'known.cpp';source.write_text('void known() {}')
+        manifest={'translation_units':[{'source':str(source),'obj':'known.obj','modules':['Server.dll'],
+                                       'functions':{'Server.dll':{'anchor_only':'0x100'}}}]}
+        ledger={'images':{'Server.dll':[['known.obj','known','0x200',16,'EXACT_MATCH',str(source)],
+                                      ['opaque.obj','opaque','0x300',16,'EXACT_MATCH','opaque.cpp']]}}
+        with mock.patch.object(A.suites,'SUITES',('engine',)), \
+             mock.patch.object(A.suites,'manifest',return_value=manifest), \
+             mock.patch.object(A,'read_json',return_value={'functions':[]}), \
+             mock.patch.object(A.ledgercheck,'load',return_value=ledger), \
+             mock.patch.object(E,'baseline',return_value=None):
+            _,compiled,_=K._next_ranking_evidence()
+        self.assertEqual(compiled,{('Server.dll',0x200)})
 
     def test_next_prioritizes_supported_unwritten_regions_then_clusters_then_discriminators(self):
         targets = {
@@ -811,6 +830,28 @@ class LedgerTests(Base):
 
 
 class RegionTests(Base):
+    def test_missing_native_anchor_stays_hot_without_inventing_emitted_or_unlocated_bytes(self):
+        import context
+        tu=A.find_tu(A.manifest(),'Huffman.cpp');obj=A.tu_obj(tu)
+        decode='?Decode@Huffman@@QAEHPAXK0AAK@Z'
+        funcs=[{'symbol':name,'tu':tu,'obj':obj,'modules':{'Client.exe':{'expected':rva,'not_linked':False}}}
+               for name,rva in ((decode,0x27920),('unlocated',None),('inlined_unanchored',None))]
+        scope={'id':A.tu_key(tu),'kind':'TU','tus':[tu],'functions':funcs,'modules':{'Client.exe':{}}}
+        full={'Client.exe':{'results':[{'obj':obj,'func':'unlocated','size':16,'status':'UNPROVEN'}]}}
+        index={'targets':{},'claims':{},'region_frontiers':{},'clusters':{}}
+        with mock.patch.object(K,'index',return_value=index), \
+             mock.patch.object(A,'resolve_scope',return_value=scope), \
+             mock.patch.object(A,'read_status',return_value=full), \
+             mock.patch.object(K,'record',side_effect=lambda fn,*args:{'id':fn['symbol']}), \
+             mock.patch.object(S,'original_size',return_value=123) as native:
+            packet=context.region_packet(tu_hint='Huffman.cpp')
+        self.assertEqual({row['function'] for row in packet['unresolved']},{decode,'unlocated'})
+        row=packet['functions'][0]['images']['Client.exe']
+        self.assertEqual(row['status'],'NOT_EMITTED');self.assertFalse(row['accepted'])
+        self.assertEqual(row['rva'],'0x27920');self.assertIn('not an emitted-body claim',row['location_basis'])
+        self.assertEqual(packet['unresolved_native_bytes'],{'Client.exe':123})
+        native.assert_called_once_with('Client.exe',0x27920)
+
     def test_local_correction_rechecks_original_extent_and_bytes(self):
         L=A.ledgercheck
         old,new=('m','a.obj','old'),('m','a.obj','new')
@@ -908,10 +949,13 @@ class RegionTests(Base):
     def test_multi_tu_cluster_uses_all_owning_contexts(self):
         import context
         tus=[A.find_tu(A.manifest(),name) for name in ('Huffman.cpp','bindmgr.cpp')]
-        A.write_json(A.KNOWLEDGE/'cluster-test.json',{'kind':'cluster','id':'test:two-tus',
-                    'sources':[t['source'] for t in tus],'members':[], 'insights':['Reviewed common interface scope.']})
+        K.write_receipt({'kind':'cluster','id':'test:two-tus',
+                        'sources':[tus[0]['source']],'members':[], 'insights':['Reviewed common interface scope.']})
+        K.write_receipt({'kind':'cluster','id':'test:two-tus',
+                        'sources':[t['source'] for t in tus],'members':[]})
         scope=A.resolve_scope(cluster='test:two-tus')
         self.assertEqual(len(scope['tus']),2)
+        self.assertEqual(K.index()['clusters']['test:two-tus']['sources'],[t['source'] for t in tus])
         self.assertEqual(set(scope['modules']),{'Server.dll','Client.exe'})
         self.assertEqual(len(context.region_packet(cluster='test:two-tus')['owning_tus']),2)
         with S.tree(label='cluster-test') as root:

@@ -1062,6 +1062,18 @@
       "Client.exe"
      ]
     }
+   ],
+   "source_sha256": "10111bbd10a99263f069880b07edc17a8c99de4d6466bfdcf17eab3623e29c8c",
+   "reconstruction_notes": [
+    {
+     "worker": "fullgame-server-model-api-1012 and integrator",
+     "date": "2026-10-12",
+     "evidence": "Closest AVP2 source and Shogo original Windows debug establish retained Model* for command-string test/reload, attachment node-position/rotation constructor identities and used tracker lifetimes, and three sequential VEC_ADDSCALED position passes. Two ordinary bodies restored; untouched mixed line endings and other source bytes preserved.",
+     "worker_receipt": "recon/results/20261011T232047971010Z-fullgame-server-model-api-1012-a66c0fc07980.json",
+     "promotion_receipt": "recon/results/20261011T233317087054Z-worker-a3371969e945.json",
+     "strict": "Client GetModelCommandString EXACT_MATCH at0x543d0/176 including166 instruction bytes and10 native alignment bytes; all prior claims preserved.",
+     "limits": "Attachment remains UNPROVEN: Server12 differences from0xe3, Client903 from0x5c3; no original private-header or quaternion source-context closure claimed."
+    }
    ]
   },
   "recon/engine/units/engine_avp2/shellbind.cpp": {

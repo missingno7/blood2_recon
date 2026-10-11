@@ -2906,9 +2906,12 @@ static DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *p
     Attachment *pAttach;
     DObject *pParent, *pChild;
     Model_t *pModel;
+    AnimTracker *pTracker;
     DDWORD iNode;
-    DVector forward, up, right, nodePos;
+    // OURS: names; child node result lifetime and constructor order follow Shogo debug.
+    DVector nodePos;
     DRotation nodeRot;
+    DVector right, up, forward;
     DMatrix mParent, mOffset, mNode, mTemp;
 
     pAttach = (Attachment*)hAttachment;
@@ -2923,8 +2926,9 @@ static DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *p
     if(!pChild)
         return DE_ERROR;
 
-    pModel = SIMODEL(pChild)->m_pModel;
-    if(!SIMODEL(pChild)->m_pCurAnim)
+    pTracker = &((ModelInstance*)pChild)->m_AnimTracker;
+    pModel = pTracker->m_pModel;
+    if(!pTracker->m_pCurAnim)
         return DE_ERROR;
 
     if(!ic_FindModelNode(pModel, pChildNodeName, &iNode))
@@ -2933,7 +2937,8 @@ static DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *p
     // The attachment point on the parent.
     if(pParent->m_ObjectType == OT_MODEL)
     {
-        if(!SIMODEL(pParent)->m_pCurAnim)
+        AnimTracker *pParentTracker = &((ModelInstance*)pParent)->m_AnimTracker;
+        if(!pParentTracker->m_pCurAnim)
             return DE_ERROR;
 
         ic_SetupModelNodeTransform((ModelInstance*)pParent, pAttach->m_iSocket, pPos, pRot);
@@ -2960,9 +2965,10 @@ static DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *p
     ic_SetupRotationFromMatrix(&nodeRot, &mNode);
 
     quat_GetVectors((float*)pRot, (float*)&right, (float*)&up, (float*)&forward);
-    pPos->x += right.x*nodePos.x + up.x*nodePos.y + forward.x*nodePos.z;
-    pPos->y += right.y*nodePos.x + up.y*nodePos.y + forward.y*nodePos.z;
-    pPos->z += right.z*nodePos.x + up.z*nodePos.y + forward.z*nodePos.z;
+    // OURS: sequential composition follows Shogo 2.2 debug 0x54d55+0x376..0x40f.
+    VEC_ADDSCALED(*pPos, *pPos, right, nodePos.x);
+    VEC_ADDSCALED(*pPos, *pPos, up, nodePos.y);
+    VEC_ADDSCALED(*pPos, *pPos, forward, nodePos.z);
 
     quat_ConvertToMatrix((float*)&nodeRot, mOffset.m);
     MatMul(&mParent, &mOffset, &mTemp);
@@ -3375,19 +3381,18 @@ static void si_SetLightRadius(HOBJECT hObj, float radius)
 
 static DRESULT si_GetModelCommandString(HOBJECT hObj, char *pStr, DDWORD maxLen)
 {
-    char *pCommandString;
+    // OURS: model view; retained model local follows Shogo 2.2 debug + AVP2 ancestry.
+    SIModel *pModel;
 
-    if(hObj && pStr && hObj->m_ObjectType == OT_MODEL)
-    {
-        pCommandString = ((SIModel*)SIMODEL(hObj)->m_pModel)->m_CommandString;
-        if(!pCommandString)
-            RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_ERROR);
+    if(!hObj || !pStr || hObj->m_ObjectType != OT_MODEL)
+        RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_INVALIDPARAMS);
 
-        strncpy(pStr, pCommandString, maxLen);
-	return LT_OK;
-}
+    pModel = (SIModel*)SIMODEL(hObj)->m_pModel;
+    if(!pModel->m_CommandString)
+        RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_ERROR);
 
-    RETURN_ERROR(1, ServerDE::GetModelCommandString, DE_INVALIDPARAMS);
+    strncpy(pStr, pModel->m_CommandString, maxLen);
+    return LT_OK;
 }
 
 static DRESULT si_SetModelNodeHideStatus(HOBJECT hObj, char *pNodeName, DBOOL bHidden)

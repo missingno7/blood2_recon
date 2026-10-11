@@ -54,16 +54,21 @@ def region_packet(tu_hint=None, cluster=None, more=0, diff=False, asm=False, cal
         per = {}
         for m in fn['modules']:
             observed = E.result_row(full,m,fn['obj'],fn['symbol']) or {}
-            located = accepted.get(m,{}).get('rva') or observed.get('rva') or observed.get('expected')
+            expected = fn['modules'][m].get('expected')
+            anchor = hex(expected) if isinstance(expected,int) else expected
+            located = accepted.get(m,{}).get('rva') or observed.get('rva') or observed.get('expected') or anchor
             per[m] = {'status':accepted.get(m,{}).get('status',observed.get('status','NOT_EMITTED')),
-                      'accepted':m in accepted,'rva':located,'location_basis':'accepted' if m in accepted else 'last generated/expected',
+                      'accepted':m in accepted,'rva':located,'location_basis':'accepted' if m in accepted else
+                          'last generated/expected' if observed else 'manifest locator; not an emitted-body claim' if anchor else
+                          'no emitted result or native locator',
                       'size':accepted.get(m,{}).get('size',observed.get('size'))}
-            if m not in accepted and observed and observed.get('status') not in ('IGNORED','NOT_LINKED','NOT_LINKED_UNCONFIRMED'):
+            if m not in accepted and located and observed.get('status') not in ('IGNORED','NOT_LINKED','NOT_LINKED_UNCONFIRMED'):
                 if located:
                     native.setdefault(m,{})[located] = S.original_size(m,int(located,16)) or observed.get('size',0)
         row = {'function':fn['symbol'],'object':fn['obj'],'images':per}
         rows.append(row)
-        if any(not v['accepted'] and v['status'] not in ('IGNORED','NOT_LINKED','NOT_LINKED_UNCONFIRMED','NOT_EMITTED') for v in per.values()):
+        if any(not v['accepted'] and v['status'] not in ('IGNORED','NOT_LINKED','NOT_LINKED_UNCONFIRMED') and
+               (v['status']!='NOT_EMITTED' or v['rva']) for v in per.values()):
             k = K.record(fn,idx,ledger)
             unresolved.append({'target':k['id'],'function':fn['symbol'],'declaration':A.undecorate(fn['symbol']),'object':fn['obj'],
                                'residuals':k.get('residuals',{}),'residual_current':k.get('residual_current',False),
@@ -84,7 +89,7 @@ def region_packet(tu_hint=None, cluster=None, more=0, diff=False, asm=False, cal
            'interfaces':[{'file':t['source'],'direct_includes':[name for _,name in A.INCLUDE.findall((A.ROOT/t['source']).read_bytes().decode('latin-1'))]}
                          for t in scope['tus']],
            'functions':rows,'unresolved_native_bytes':{m:sum(rr.values()) for m,rr in native.items()},
-           'opportunity_scope':'Located emitted functions, deduplicated by image/RVA; missing/unwritten extents not invented',
+           'opportunity_scope':'Explicit native locators, deduplicated by image/RVA; NOT_EMITTED anchors remain source/compilation work, never proof of an emitted body',
            'unresolved':unresolved if more else [{k:v for k,v in r.items() if k not in ('families','frontier','insights')}
                  | {'frontier':[{'candidate':f.get('candidate_sha256'),'unsafe':f['unsafe'],'ref':f['ref']} for f in r['frontier']],
                     'families_total':len(r['families']),

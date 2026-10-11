@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["Server.dll serverde_impl.obj!?si_GetPropGeneric@@YAKPADPAUGenericProp_t@@@Z: EXACT_MATCH -> UNPROVEN","Server.dll serverde_impl.obj!?si_GetPropGeneric@@YAKPADPAUGenericProp_t@@@Z: ['EXACT_MATCH', '0x2397e', 433] -> ['UNPROVEN', None, 435]"]}
