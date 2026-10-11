@@ -233,5 +233,6 @@ world_visibility.obj	?r_CollectVisibleObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@
 world_visibility.obj	?r_DrawBspPrepass@@YAXPAUNode@@@Z	0x35350	1488	EXACT_MATCH	recon/renderer/common/world_visibility.cpp
 world_visibility.obj	?r_DrawWorldRoot@@YAXPAUNode@@@Z	0x35920	1536	EXACT_MATCH	recon/renderer/common/world_visibility.cpp
 world_visibility.obj	?r_ProcessObjectAttachments@@YAXPAULTObject@@K@Z	0x34ec0	144	EXACT_MATCH	recon/renderer/common/world_visibility.cpp
+world_visibility.obj	?r_TagLeafObjects@@YAXPAULeaf@@K@Z	0x34fd0	896	EXACT_MATCH	recon/renderer/common/world_visibility.cpp
 world_visibility.obj	?r_TagVisibleLeaves@@YAXXZ	0x36320	64	EXACT_MATCH	recon/renderer/common/world_visibility.cpp
 world_visibility.obj	?r_VLTagPolies@@YAXH@Z	0x35f20	1024	EXACT_MATCH	recon/renderer/common/world_visibility.cpp

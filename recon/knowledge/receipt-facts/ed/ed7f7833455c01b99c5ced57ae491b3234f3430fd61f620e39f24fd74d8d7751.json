@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":[],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":["world_visibility.obj!?_DeleteAndDestroyArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEXXZ"],"unchanged_strict":{"__warm_fact__":"d65761d58e26725164137f0831d381937884464d712ab6f0d8c4b66dbe4fe9d5"}}}

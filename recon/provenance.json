@@ -5805,6 +5805,22 @@
     "evidence": "Typed VisitPVSRequest-compatible constructor, distinct native dummy callbacks, separate shared callee ownership, original clipping-mask lifetime and surface-flag lifetime, and native traversal-before-driver constant-pool order recover both D3D driver images. Uses existing g_ClipMask, g_nVisibleLeaves and signed g_nWorldPoliesProcessed declarations; no alias binding is weakened.",
     "source_ancestry": "Binary-guided own reconstruction with Shogo GLX name/call-graph support and our engine request constructor as structural context.",
     "names": "TagDrawContext and its member labels remain OURS. g_ClipMask/g_nVisibleLeaves/g_nWorldPoliesProcessed reuse existing renderer declarations and supported Shogo labels."
+   },
+   "visibility_callbacks_20261011": {
+    "classification": "EXACT_BINARY_RECONSTRUCTION",
+    "functions": {
+     "r_TagLeafObjects": "All four renderer images",
+     "r_ProcessObjectAttachments": "Both software images; both D3D claims retained",
+     "r_CollectLeafObjects": "Both software images; both D3D claims retained"
+    },
+    "publication_receipts": [
+     "recon/results/20261011T002727095759Z-worker-b9417447dd5c.json",
+     "recon/results/20261011T003742406351Z-worker-a282b70888d7.json"
+    ],
+    "source_ancestry": "Binary-guided own reconstruction; shared sphere source context from reconstructed setupmodel/particle units and released AppHeaders VEC_DOT. D3D leaf-grid helper name/call graph supported by Shogo GLX. Software entries read directly from native VisitPVS request construction.",
+    "evidence": "Native common-tail iteration and frame/queue branch structure, typed explicit plane-array clipping argument, retained D3D attachment register entry, software flag0x400/handler-null and request-frame filters, and software mask/sky-only leaf behavior. Eight new EXACT_MATCH claims, 3136 accepted function bytes; both unchanged three-clean-build all-eight gates retain every protected parent fact.",
+    "unresolved": "Software visibility driver, bounds-field meaning and drawing traversal remain unproven. Adjacent r_DrawBSP experiments and incomplete callers remain private and unpublished.",
+    "labels": "Private type/member/global/callback labels and comments remain OURS unless explicitly supported. Original Windows renderer TU filename remains unknown; no sibling code replaces the shipping oracle."
    }
   },
   "recon/renderer/soft/soft_stipple.cpp": {
