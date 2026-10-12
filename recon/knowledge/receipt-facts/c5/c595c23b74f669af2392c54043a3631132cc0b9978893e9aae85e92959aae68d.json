@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["version",1],["kind","handoff"],["suite","engine"],["scope","recon/engine/units/engine_avp2/setupobject.cpp@setupobject.obj"],["lane","client-loader-source-1012"],["source_identity",{"recon/engine/units/engine_avp2/setupobject.cpp":"aec6fab03e3edf9ad09897bac942abb04e54871b5a648e592b0b183ec8353033"}],["model","gpt-6.1-sol"],["tokens",null]]}

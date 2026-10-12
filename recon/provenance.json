@@ -23435,6 +23435,13 @@
      "new_exact_extents": 1,
      "new_unique_native_bytes": 416,
      "LoadModel": "UNPROVEN, improved size/control-flow only"
+    },
+    {
+     "receipt": "recon/results/20261012T072231726237Z-client-model-root-integration-1012-e3173fc05b81.json",
+     "gate": "recon/results/20261012T072115750708Z-worker-36d48b806316.json",
+     "source_sha256": "fbaefd81e62ade273dc00743b86d751e17b4975afa03da4112c1e9550406acf0",
+     "source_review": "Genuine used LT1 Nexus create/add helper composition in synchronous model loader. Original Mac cm_LoadModelData(a7d40/360) calls original-signature nexus_CreateLeech(LeechDef_t*,void*)136080/84 then nexus_AddLeech(Nexus*,Leech*)136230/120. NativeB2Model+179/+17b guardsDef/UserData, then+186/+18b separatelyguardsNexusinsertion. Current manual block merges one guard. Current ClientShell.cpp uses the genuine twoinlinehelperbodies for inheritedmodels. Candidate preserves these exact helper statements, uses composition in real newModelsuccesspath, removes superseded manual locals, leaves providers/headers/globals/existingfunctionorder unchanged. Helper source spelling and original declaration placement remain uncertain; placement solely satisfies actual use. Model remains UNPROVEN; no partial native bytes or gameplay claim.",
+     "new_strict_native_bytes": 0
     }
    ]
   },

@@ -37,6 +37,32 @@ extern char *model_AddToStringList(Model *, char *);
 #include "leech_lt1.h"
 extern LeechDef g_ClientModelLeechDef;
 
+// OURS placement: genuine used LT1 Nexus helpers, original signatures attested
+// by Shogo Mac; bodies preserved from current ClientShell.cpp source.
+inline Leech* nexus_CreateLeech(LeechDef *pDef, void *pUserData)
+{
+	Leech *pRet;
+
+	pRet = (Leech*)sb_Allocate(&g_LeechBank);
+	if(pRet)
+	{
+		pRet->m_pDef = pDef;
+		pRet->m_pUserData = pUserData;
+	}
+
+	return pRet;
+}
+
+inline void nexus_AddLeech(Nexus *pNexus, Leech *pLeech)
+{
+	if(pLeech)
+	{
+		dl_Insert((DLink*)&pNexus->m_LeechHead, &pLeech->m_Link);
+		pLeech->m_Link.m_pData = pLeech;
+	}
+}
+
+
 // BINARY_GUIDED body for Client.exe 0x58d70 / 234 bytes.
 // The AVP2 setupobject.cpp function is a structural seed; its additional dimensions
 // work is absent from this Blood II body and is deliberately omitted here.
@@ -167,8 +193,6 @@ DRESULT LoadModel(CClientMgr *pClientMgr, FileRef_t *pRef, Model **ppModel)
     DStream *pStream;
     Model *pModel;
     DLink *pModelListHead;
-    DLink *pLeechHead;
-    Leech *pLeech;
 
     *ppModel = 0;
     pFilename = cf_GetFilename(pClientMgr->m_hFileMgr, pRef);
@@ -177,56 +201,55 @@ DRESULT LoadModel(CClientMgr *pClientMgr, FileRef_t *pRef, Model **ppModel)
     // the distinct stream-error exit and tail identifier-error exit.
     if (pIdent)
     {
+        // OURS: native cached result joins the same pModel ownership/result
+        // path as the newly loaded model, like the exact LoadSprite source.
         if (pIdent->m_pData)
         {
-            *ppModel = (Model *)pIdent->m_pData;
-            return DE_OK;
+            pModel = (Model *)pIdent->m_pData;
         }
-
-        pStream = cf_OpenFile(pClientMgr->m_hFileMgr, pRef);
-        if (!pStream)
+        else
         {
-            cm_SetupError(pClientMgr, DE_MISSINGMODELFILE, pFilename);
-            RETURN_ERROR_PARAM(1, LoadModel, DE_MISSINGMODELFILE, pFilename);
+            pStream = cf_OpenFile(pClientMgr->m_hFileMgr, pRef);
+            if (!pStream)
+            {
+                cm_SetupError(pClientMgr, DE_MISSINGMODELFILE, pFilename);
+                RETURN_ERROR_PARAM(1, LoadModel, DE_MISSINGMODELFILE, pFilename);
+            }
+
+            if (g_DebugLevel >= 2)
+                dsi_PrintToConsole("(Client) loading model: %s", (char *)pFilename);
+
+            pModel = model_Load(pStream);
+            if (!pModel)
+            {
+                // No stream Release edge occurs on this native failure path.
+                cm_SetupError(pClientMgr, DE_INVALIDMODELFILE, pFilename);
+                RETURN_ERROR_PARAM(1, LoadModel, DE_INVALIDMODELFILE, pFilename);
+            }
+
+            // Native CClientMgr model-list head is +0xa34; Model begins with DLink.
+            pModelListHead = &pClientMgr->m_Models.m_Head;
+            dl_Insert(pModelListHead, &pModel->m_Link);
+            pModel->m_pFilename = model_AddToStringList(pModel, (char *)pFilename);
+
+            // Native Model Nexus head is +0x34; FileIdentifier::m_pData is +0x00.
+            // Genuine create/add boundaries independently occur in original Mac
+            // cm_LoadModelData and native B2 separate Def/UserData/link null guards.
+            nexus_AddLeech(&pModel->m_Nexus,
+                nexus_CreateLeech(&g_ClientModelLeechDef, pIdent));
+
+            pIdent->m_pData = pModel;
+            pStream->Release();
         }
-
-        if (g_DebugLevel >= 2)
-            dsi_PrintToConsole("(Client) loading model: %s", (char *)pFilename);
-
-        pModel = model_Load(pStream);
-        if (!pModel)
-        {
-            // No stream Release edge occurs on this native failure path.
-            cm_SetupError(pClientMgr, DE_INVALIDMODELFILE, pFilename);
-            RETURN_ERROR_PARAM(1, LoadModel, DE_INVALIDMODELFILE, pFilename);
-        }
-
-        // Native CClientMgr model-list head is +0xa34; Model begins with DLink.
-        pModelListHead = &pClientMgr->m_Models.m_Head;
-        dl_Insert(pModelListHead, &pModel->m_Link);
-        pModel->m_pFilename = model_AddToStringList(pModel, (char *)pFilename);
-
-        // Native Model Nexus head is +0x34; FileIdentifier::m_pData is +0x00.
-        pLeech = (Leech*)sb_Allocate(&g_LeechBank);
-        if (pLeech)
-        {
-            pLeech->m_pDef = &g_ClientModelLeechDef;
-            pLeech->m_pUserData = pIdent;
-            pLeechHead = (DLink *)&pModel->m_Nexus.m_LeechHead;
-            dl_Insert(pLeechHead, &pLeech->m_Link);
-            pLeech->m_Link.m_pData = pLeech;
-        }
-
-        pIdent->m_pData = pModel;
-        pStream->Release();
-        *ppModel = pModel;
-        return DE_OK;
     }
     else
     {
         cm_SetupError(pClientMgr, DE_MISSINGMODELFILE, pFilename);
         RETURN_ERROR_PARAM(1, LoadModel, DE_MISSINGMODELFILE, pFilename);
     }
+
+    *ppModel = pModel;
+    return DE_OK;
 }
 
 static DRESULT ModelExtraInit(CClientMgr *pClientMgr, DObject *pObject,
