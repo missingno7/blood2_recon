@@ -70,30 +70,62 @@ char* cl_FindCommandLineArg(const char *pArgName)
 // Back-evolved AVP2 startup. Native inline FPU-control assembly is represented
 // by the ordinary CRT control-word API; this is a documented codegen residue,
 // not a strict-byte claim or newly invented inline assembly.
-BOOL StartClient(ClientGlob *glob, CmdLineArgs *args)
+// Form: Jupiter runtime/kernel/src/sys/win/client.cpp StartClient: the original FPU control-word
+// _asm block (single precision), the -rez resource-tree scan and the noinput/workingdir/config
+// handling, back-evolved to LT1 cl_FindArg and CClientMgr::Init [Client.exe 0x3590].
+// The _asm block is the original LithTech source block (Jupiter client.cpp, identical text); the native
+// prologue has the same wait/fnstcw/and/fldcw sequence on the [ebp-2] control word and no _controlfp call.
+// The host test goes through a pointer local (OURS name): VC5 emits the native xor/test/setne only then.
+BOOL StartClient(ClientGlob *pGlob, CmdLineArgs *pArgs)
 {
-    _controlfp(_PC_24, _MCW_PC);
-    glob->m_bHost = cl_FindArg("host", args->m_Argc, args->m_Argv) != 0;
-    glob->m_pWorldName = cl_FindArg("world", args->m_Argc, args->m_Argv);
-    char *trees[20];
-    DWORD count=0;
-    for(int i=0; i<args->m_Argc-1; ++i) {
-        if(stricmp(args->m_Argv[i], "-rez")==0) {
-            trees[count++]=args->m_Argv[i+1];
-            if(count>=20) break;
-        }
-    }
-    if(cl_FindArg("noinput", args->m_Argc, args->m_Argv)) glob->m_bInputEnabled=FALSE;
-    char *directory=cl_FindArg("workingdir", args->m_Argc, args->m_Argv);
-    if(directory) SetCurrentDirectory(directory);
-    char *config=cl_FindArg("config", args->m_Argc, args->m_Argv);
-    if(!config) config="autoexec.cfg";
-    DWORD started=timeGetTime();
-    if(glob->m_pClientMgr->Init(trees,count,config)!=DE_OK) return FALSE;
-    // Native unsigned elapsed milliseconds promoted directly to double.
-    DebugOut("LithTech build %s initialized in %.2f seconds.\n", "26.8",
-        (double)(timeGetTime()-started)*0.001f);
-    return TRUE;
+	DDWORD initStartTime;
+	char *resTrees[20];
+	DDWORD nResTrees;
+	int i;
+	char *pDir, *pConfig, *pArg;
+	short control;
+
+	_asm {
+		fstcw	control			// Get FPU control word
+		and		control, 0xfcff	// PC field = 00 for single precision
+		fldcw	control
+	}
+
+	// Init the client mugger.
+	pArg = cl_FindArg("host", pArgs->m_Argc, pArgs->m_Argv);
+	pGlob->m_bHost = pArg != NULL;
+	pGlob->m_pWorldName = cl_FindArg("world", pArgs->m_Argc, pArgs->m_Argv);
+
+	// Find all the res trees.
+	nResTrees = 0;
+	for(i=0; i < pArgs->m_Argc-1; i++)
+	{
+		if(stricmp(pArgs->m_Argv[i], "-rez") == 0)
+		{
+			resTrees[nResTrees++] = pArgs->m_Argv[i+1];
+			if(nResTrees >= 20)
+				break;
+		}
+	}
+
+	if(cl_FindArg("noinput", pArgs->m_Argc, pArgs->m_Argv))
+		pGlob->m_bInputEnabled = FALSE;
+
+	pDir = cl_FindArg("workingdir", pArgs->m_Argc, pArgs->m_Argv);
+	if(pDir)
+		SetCurrentDirectory(pDir);
+
+	pConfig = cl_FindArg("config", pArgs->m_Argc, pArgs->m_Argv);
+	if(!pConfig)
+		pConfig = "autoexec.cfg";
+
+	initStartTime = timeGetTime();
+	if(pGlob->m_pClientMgr->Init(resTrees, nResTrees, pConfig) != DE_OK)
+		return FALSE;
+
+	DebugOut("LithTech build %s initialized in %.2f seconds.\n", "26.8",
+		(double)((timeGetTime() - initStartTime) * 0.001f));
+	return TRUE;
 }
 
 
