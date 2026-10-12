@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Singlepass alone declares the current WorldLMVertex view as class while dispatcher/global provider, material/global consumer and lightmap-pages producer use struct and the same0x24 field prefix. Correcting that class-key restores the current shared global interface without changing record fields, access, algorithm or layout."}

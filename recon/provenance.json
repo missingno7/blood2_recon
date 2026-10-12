@@ -22446,7 +22446,17 @@
      "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
     ]
    },
-   "body_status_2026_10_10": "Helpers strict (B2); SDK clippers strict; body unproven: ICL keeps our first clip pass out of line while the native inlines both passes."
+   "body_status_2026_10_10": "Helpers strict (B2); SDK clippers strict; body unproven: ICL keeps our first clip pass out of line while the native inlines both passes.",
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T101204452663Z-world-lm-root-integration-1012-c5d786130cb1.json",
+     "gate": "recon/results/20261012T101134489217Z-worker-d9be6c40c7ae.json",
+     "source_sha256": "57af1f63bd8a79786d586e00d3efd4aefde5db7f2b06410f7cfbea6f86e9f40f",
+     "interface_evidence": "Singlepass alone declares the current WorldLMVertex view as class while dispatcher/global provider, material/global consumer and lightmap-pages producer use struct and the same0x24 field prefix. Correcting that class-key restores the current shared global interface without changing record fields, access, algorithm or layout.",
+     "uncertainty": "WorldLMVertex and field labels are OURS reconstructed names, not recovered original SDK/LT1 source declarations. PE bytes cannot prove original class-key or first emitter. SDK dispatcher is unproven/older shape; do not invent a native SDK global RVA.",
+     "new_strict_native_bytes": 0
+    }
+   ]
   },
   "recon/renderer/d3d/d3d_world_material.cpp": {
    "origin": "binary-guided own",

@@ -58,7 +58,7 @@ struct WorldPoly
 
 // The 0x24-byte FVF 0x244 vertex (position, rhw, diffuse, texture UV, lightmap UV) with the clip interpolation of its
 // extra fields: UVs linearly, colour bytes truncated (the native sets the x87 rounding to chop for each byte).
-class WorldLMVertex
+struct WorldLMVertex
 {
 public:
     static void ClipExtra(WorldLMVertex *pPrev, WorldLMVertex *pCur, WorldLMVertex *pOut, float t)

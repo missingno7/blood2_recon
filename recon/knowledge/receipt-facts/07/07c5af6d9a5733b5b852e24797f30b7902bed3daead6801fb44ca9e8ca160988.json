@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?g_nClipTests@@3HA","0x489e8","bind"]],"func":"?ClipTop@@YAHPAUWorldLMVertex@@AAPAU1@AAH1@Z","obj":"d3d_worldpoly_singlepass.obj","problems":[],"qfunc":"?ClipTop@@YAHPAUWorldLMVertex@@AAPAU1@AAH1@Z","raw_equal":true,"rva":"0x320d0","size":848,"status":"EXACT_MATCH","unique_hit":true}}
