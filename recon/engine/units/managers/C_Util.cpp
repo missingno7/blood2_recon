@@ -339,7 +339,7 @@ void cm_MoveObject(CClientMgr *,DObject *,DVector *,BOOL);
 void cm_RotateObject(CClientMgr *,DObject *,DRotation *);
 void cm_UpdateModelDims(CClientMgr *,ModelInstance *);
 void _TagWorldBspTextures(WorldBsp_t *);
-void obj_AddNodeObjToBsp(WorldBsp_t *,DObject *,DVector *,float);
+void *obj_AddNodeObjToBsp(WorldBsp_t *,DObject *,DVector *,float);
 void obj_SetupWorldModelTransform(WorldModelInstance *);
 void RetransformWorldModel(WorldModelInstance *);
 

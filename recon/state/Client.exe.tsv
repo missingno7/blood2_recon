@@ -1169,6 +1169,7 @@ de_memory.obj	?dm_NewHandler@@YAHI@Z	0x1c590	16	EXACT_MATCH	recon/engine/units/e
 de_memory.obj	?dm_Term@@YAXXZ	0x1c5a0	80	EXACT_MATCH	recon/engine/units/engine_avp2/de_memory.cpp
 de_objects.obj	?DebugOut@@YAXPADZZ	0x1dba0	64	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0x1d2d0	720	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
+de_objects.obj	?obj_AddNodeObjToBsp@@YAPAXPAUWorldBsp_t@@PAVDObject@@PAV?$_CVector@M@@M@Z	0x1ccd0	128	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_FindMinimumNode@@YAPAUFastNode_t@@PAU1@PAV?$_CVector@M@@M@Z	0x1cd50	128	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_Init@@YAXXZ	0x1c7f0	48	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_RecurseAndAddObjectToLeaves@@YAXPAUNode_t@@PAV?$_CVector@M@@HPAVDObject@@PAVDLink@@@Z	0x1c840	400	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp

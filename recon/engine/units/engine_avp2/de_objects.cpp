@@ -253,11 +253,11 @@ void obj_RemovePolyGridFromLeaves(PolyGrid *pGrid)
 }
 
 
-// UNCERTAINTY: the native code returns the node (EAX = node at Server 0x82f6 / Client 0x1cdc3;
-// AVP2 w_AddObjectToLeaf returns pNode), but the shared servermgr_lt1.h prototype keeps the protected
-// void ABI: declaring the FastNode_t return there shifts the declaration context of four strict
-// functions in other TUs (C_Util, S_Net, shellnet, NetMgr). Written, not strict (the final EAX load).
-void obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos, float radius)
+// The native code returns the node in EAX on both exits (Server 0x82f6 / Client 0x1cdc3; the Shogo debug
+// body ends mov eax,[ebp-4]; AVP2 w_AddObjectToLeaf returns pNode). OURS: the return type is void *; Shogo's GCC
+// symbol does not encode it, and a FastNode_t return in the shared servermgr_lt1.h declares a new tag there, which
+// shifts the VC5 count context of strict functions in S_Net.cpp/shellnet.cpp. Owner approved 2026-10-13.
+void *obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos, float radius)
 {
 	FastNode_t *pNode;
 
@@ -279,6 +279,8 @@ void obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos,
 
 		pObject->m_pBspLinks = pNode;
 	}
+
+	return pNode;
 }
 
 

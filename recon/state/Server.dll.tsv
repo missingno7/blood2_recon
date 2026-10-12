@@ -677,6 +677,7 @@ de_objects.obj	??0Node_t@@QAE@K@Z	0x7f42	58	EXACT_MATCH	recon/engine/units/engin
 de_objects.obj	?DebugOut@@YAXPADZZ	0x890b	50	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?MatTranspose3x3@@YAXPAUDMatrix@@@Z	0x8647	41	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@M@@@Z	0x8884	135	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
+de_objects.obj	?obj_AddNodeObjToBsp@@YAPAXPAUWorldBsp_t@@PAVDObject@@PAV?$_CVector@M@@M@Z	0x8287	117	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_AddPolyGridToLeaves@@YAXPAUWorldBsp_t@@PAUPolyGrid_t@@@Z	0x811b	282	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_FindMinimumNode@@YAPAUFastNode_t@@PAU1@PAV?$_CVector@M@@M@Z	0x82fc	97	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_Init@@YAXXZ	0x7f8e	33	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp

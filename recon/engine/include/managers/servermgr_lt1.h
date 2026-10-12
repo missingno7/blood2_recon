@@ -1079,7 +1079,7 @@ void        BreakInterLinks(CServerMgr *pServerMgr, DObject *pObject, DDWORD lin
 #define CLIENT_WAITINGTOENTERWORLD  1                   // [STRICT DoEndWorld] (A) name
 #define SERV_RUNNINGWORLD           0                   // [STRICT DoRunWorld] (A)
 #define SERV_NOSTATE                1                   // [STRICT DoEndWorld] (A)
-void        obj_AddNodeObjToBsp(struct WorldBsp_t *pWorldBsp, DObject *pObj, DVector *pPos, float radius);  // 0x8287 (ours: name)
+void       *obj_AddNodeObjToBsp(struct WorldBsp_t *pWorldBsp, DObject *pObj, DVector *pPos, float radius);  // 0x8287 (ours: name; returns the node)
 void        sm_UpdateClientState(CServerMgr *pServerMgr, Client *pClient);     // s_client.cpp 0x1c655
 void        sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient);   // s_client.cpp 0x1ccea
 void        sm_RemoveObjectsThatNeedToGetRemoved(CServerMgr *pServerMgr);      // S_Object.cpp 0x1f6d4
