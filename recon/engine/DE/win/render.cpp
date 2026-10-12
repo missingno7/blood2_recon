@@ -1,6 +1,7 @@
 // RECONSTRUCTED ordinary LT1 renderer-host source. Names marked OURS are descriptive.
 // AVP2 render.cpp supplies ancestry; native LT1 cache/palette/attachment/DLL ABI is authoritative.
 #define __CLIENTSHELL_METHODS__ // CClientMgr::InitConsole is used by this TU.
+#define __LT1_PACKET_MEMBERS__   // OURS: packet.h TU-context guard (full LT1 CPacket member set; Shogo Linux symbols)
 #include "bdefs.h"
 #include "clientmgr_lt1.h"
 #include "dsys_interface.h"

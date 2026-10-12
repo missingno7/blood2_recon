@@ -7,6 +7,7 @@
 //   no save-game serialize IDs on the client; objects come from cm_FindObject; the world is the current
 //   shell's. Names: Mac Shogo CLMessageHelper(CClientMgr*); methods as LMessageHelper. File name: OURS (link
 //   order ClientShell.cpp < this < cmoveabstract.cpp).
+#define __LT1_PACKET_MEMBERS__   // OURS: packet.h TU-context guard (full LT1 CPacket member set; Shogo Linux symbols)
 #include <stdarg.h>
 #include "lmessagehelper.h"
 #include "servermgr_lt1.h"

@@ -5,6 +5,7 @@
 // OURS: complete TU-private ParticleSystem_t view; existing ClientDE consumed fields
 // and native instructions establish offsets. No later alpha/size/total-lifetime fields.
 // No shared header edits, template body duplication or force-placement techniques.
+#define __LT1_PACKET_MEMBERS__   // OURS: packet.h TU-context guard (full LT1 CPacket member set; Shogo Linux symbols)
 #include <windows.h>
 #include <string.h>
 #include <stdlib.h>

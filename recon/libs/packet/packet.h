@@ -143,6 +143,34 @@ public:
     // Not inlined by Server.dll /O1: the out-of-line copy is 0xb204 (emitted by an earlier TU).
     int     NumBytesAvailableToWrite() { return NumBytesToWrite(); }
     DBYTE*  GetData()           { return m_Data.GetArray(); }
+#ifdef __LT1_PACKET_MEMBERS__  // OURS: TU-context guard for the full LT1 CPacket inline member set (Shogo
+                                //   Linux CPacket symbols, in their order); TUs that define it define no other guard.
+    DDWORD  IsGuaranteed()          { return m_Data[0] & 0x80; }
+    void    SetPacketSender(void *pSender) { m_pSender = pSender; }
+    void*   GetPacketSender()       { return m_pSender; }
+    DBYTE   GetFullPacketID()       { return m_Data[0]; }
+    void    SetExtraHeaderBytes(D_WORD n) { m_Unknown3A = n; }
+    void    ResetRead()             { m_ReadWritePos = 1; }
+    void    ResetReadData()         { m_ReadWritePos = m_Unknown3A; }
+    void    ResetLen()              { m_DataLen = 1; }
+    DBYTE   ReadByte()              {return ReadType((DBYTE)0);}
+    D_WORD  ReadWord()              {return ReadType((D_WORD)0);}
+    DDWORD  ReadDWord()             {return ReadType((DDWORD)0);}
+    float   ReadFloat()             {return ReadType((float)0);}
+    void*   ReadPointer()           {return (void*)ReadType((DDWORD)0);}
+    void    WriteByte(DBYTE val)    {WriteType(val);}
+    void    WriteWord(D_WORD val)   {WriteType(val);}
+    void    WriteDWord(DDWORD val)  {WriteType(val);}
+    void    WriteFloat(float val)   {WriteType(val);}
+    void    WritePointer(void *ptr) {WriteType((DDWORD)ptr);}
+    void    IncWritePos(D_WORD n)   { m_ReadWritePos += n; m_DataLen += n; }
+    void    IncReadPos(D_WORD n)    { m_ReadWritePos += n; }
+    D_WORD  GetReadPos()            { return m_ReadWritePos; }
+    D_WORD  GetWritePos()           { return m_DataLen; }
+    DDWORD  GetFlags()              { return m_ErrorFlags; }
+    void    SetFlags(DDWORD flags)  { m_ErrorFlags = flags; }
+    LMessage* GetLMessage()         { return &m_Message; }
+#endif
     // LT1 inline accessors (names: Shogo Linux CPacket::GetFlags / SetFlags / SetExtraHeaderBytes /
     // GetLMessage, which its unoptimized build calls from sm_SaveObjectData, sm_RestoreNextObject,
     // OnMessagePacket, MaybeResetRead, the LTServerDE Start*Message functions, ...). Their use in
