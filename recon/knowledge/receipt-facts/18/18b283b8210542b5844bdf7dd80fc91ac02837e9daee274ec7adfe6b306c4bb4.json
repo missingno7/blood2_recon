@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"initial_hex":"","initial_value_source":"PE loader zero-fill for unbacked data","native_loaded_initial_hex":"00000000","native_zero_fill":true,"raw_range":["0x33000","0x37400"],"rva":"0x37b14","section":".data","symbol":"?g_ScreenHeight@@3KA","virtual_range":["0x33000","0x5e6c0"]}}

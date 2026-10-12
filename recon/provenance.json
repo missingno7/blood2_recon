@@ -6374,6 +6374,16 @@
       "soft.ren@sdk24.2a"
      ]
     }
+   ],
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T060233141460Z-renderer-init-root-integration-1012-7b8019a71ffc.json",
+     "gate": "recon/results/20261012T060213377402Z-worker-df3c7c36e2c7.json",
+     "source_sha256": "b806fbf8bf158058ac2c6bee288d3af3e2e67ebe1ce9f7f980e5f9f6e1ab4375",
+     "source_responsibility": "SIBLING_SOURCE_GUIDED Jupiter common_stuff main-global block; LT1 native widths/initial values/setup/read lifetimes; original Windows emitting TU unknown",
+     "strict_code_delta": 0,
+     "natural_unresolved_delta": -5
+    }
    ]
   },
   "recon/renderer/soft/soft_draw.cpp": {

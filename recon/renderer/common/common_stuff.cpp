@@ -13,6 +13,15 @@
 #include <ctype.h>
 #include "r_common.h"
 
+// SIBLING_SOURCE_GUIDED: shared main-global responsibility from surviving Jupiter
+// common_stuff.cpp; native LT1 setup/Init/read references and initial storage
+// corroborate these definitions. Original Windows emitting TU is unrecovered.
+// LT1 uses four-byte int window-mode storage; Jupiter uses later bool spelling.
+RenderStruct *g_pStruct = NULL;
+HWND g_hWnd;
+int g_bRunWindowed;
+uint32 g_ScreenWidth, g_ScreenHeight;
+
 // One renderer console variable: created with its default by d3d_CreateConsoleVariables, copied into the int or
 // float it is linked to by d3d_ReadConsoleVariables (20 bytes; d3d.ren table 0x1004e194, soft.ren 0x10037184).
 struct RConVar

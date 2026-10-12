@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"?d3d_ReadExtraConsoleVariables@@YAXXZ":"0x24120","?g_ConVars@@3PAURConVar@@A":"0x33184","?g_DebugLevel@@3HA":"0x379f8","?g_FogEnableVar@@3HA":"0x33178","?g_bFogDisabled@@3HA":"0x37b0c","?g_pStruct@@3PAURenderStruct@@A":"0x37b50","_free":"0x24f50","_malloc":"0x24d80","_sprintf":"0x250e0","_vsprintf":"0x25070"}}
