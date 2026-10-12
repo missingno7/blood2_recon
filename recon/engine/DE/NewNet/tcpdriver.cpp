@@ -124,7 +124,6 @@ public:
 
 
 
-struct TCPQueryListView { TCPQuery *records; DDWORD count; };
 
 
 // OURS body; Shogo Linux and Mac symbols agree on method name/signature.
@@ -337,7 +336,7 @@ int tcp_SetupLocalSockaddr(sockaddr_in *pAddress, unsigned short port);
 SOCKET udp_BindToPort(TCPDriver *, sockaddr_in *pAddress,
                       sockaddr_in *pFinalAddress);
 char *tcp_GetLastError();
-int tcp_FindQueryByAddress(const sockaddr_in *address, TCPQueryListView *queries);
+static int FindAddrInList(sockaddr_in *pAddr, CMoArray<TCPQuery> &list);
 TCPConn *tcp_FindConnByAddress(TCPDriver *pDriver, sockaddr_in *pAddress);
 CBaseDriver* tcp_CreateDriver();
 int udp_BuildSockaddrFromString(const char *pCmdData, sockaddr_in *pSockInfo)
@@ -680,7 +679,7 @@ DRESULT TCPDriver::UpdateQuery()
     TCPQuery *pQuery;
     sockaddr_in addr;
     DBYTE queryIndex;
-    DBYTE subID;
+    DDWORD subID;
     char *pInfo;
     DDWORD i;
     int nBytes;
@@ -716,7 +715,7 @@ DRESULT TCPDriver::UpdateQuery()
 
             cQueryPacket->WriteType(queryIndex);
             SendTo(m_querySocket, cQueryPacket->m_Data.GetArray(),
-                   cQueryPacket->m_DataLen, &pQuery->address);
+                   cQueryPacket->m_DataLen, &m_queries[i].address);
         }
         m_lastQuerySendTime = time_GetTime();
     }
@@ -738,23 +737,17 @@ DRESULT TCPDriver::UpdateQuery()
         if (cPacket->m_ErrorFlags & PACKETERR_READOVERFLOW)
             continue;
 
-        {
-            TCPQueryListView queryView;
-            queryView.records = m_queries.GetArray();
-            queryView.count = m_queries.GetSize();
-            index = tcp_FindQueryByAddress(&addr, &queryView);
-        }
+        index = FindAddrInList(&addr, m_queries);
         if (index == -1)
         {
             memset(&tempQuery, 0, sizeof(tempQuery));
             tempQuery.address = addr;
-            if (!m_queries.Append(tempQuery))
-                continue;
-
-            index = (int)m_queries.GetSize() - 1;
-            if (index == -1)
-                continue;
+            if (m_queries.Append(tempQuery))
+                index = m_queries.LastI();
         }
+
+        if (index == -1)
+            continue;
 
         pQuery = &m_queries[index];
         pQuery->m_LastResponseTime = time_GetTime();
@@ -789,11 +782,12 @@ DRESULT TCPDriver::UpdateQuery()
     return LT_OK;
 }
 
-int tcp_FindQueryByAddress(const sockaddr_in *address, TCPQueryListView *queries)
+// Name and signature: Shogo Linux local FindAddrInList(sockaddr_in*, CMoArray<TCPQuery,DefaultCache>&).
+static int FindAddrInList(sockaddr_in *pAddr, CMoArray<TCPQuery> &list)
 {
-    for (DDWORD i = 0; i < queries->count; ++i)
+    for (DDWORD i = 0; i < list.GetSize(); ++i)
     {
-        if (memcmp(address, &queries->records[i].address, sizeof(sockaddr_in)) == 0)
+        if (memcmp(pAddr, &list[i].address, sizeof(sockaddr_in)) == 0)
             return (int)i;
     }
     return -1;
@@ -963,12 +957,15 @@ DRESULT TCPDriver::JoinSession(NetSession *pSession)
 
 void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
 {
+    // Statement form follows the Shogo 2.2 debug server body (debug 0x64649):
+    // the hosting branches fall through to the disconnect test, and the connect
+    // request decides through bAccepted / bWrongGUID before one reject reply.
     DBYTE subPacketID;
     DBYTE queryIndex;
     DGUID guid;
     TCPConn *pConn;
     SmartPointer<CPacket> cReply;
-    BOOL bWrongGUID;
+    BOOL bWrongGUID, bAccepted;
     int i;
 
     pPacket->m_ReadWritePos = 1;
@@ -1006,7 +1003,6 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
             cReply->WriteString(m_pSessionName ? m_pSessionName : g_EmptyString);
             cReply->WriteType(queryIndex);
             SendTo(m_socket, cReply->m_Data.GetArray(), cReply->m_DataLen, pSender);
-            return;
         }
         else if (subPacketID == TCPSUB_CONNECTREQUEST)
         {
@@ -1028,14 +1024,18 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
             bWrongGUID = FALSE;
             if (memcmp(&m_pNetMgr->m_guidApp, &guid, sizeof(guid)) != 0)
             {
+                bAccepted = FALSE;
                 bWrongGUID = TRUE;
             }
-            else if (m_Connections.GetSize() < m_maxConnections)
+            else if (m_Connections.GetSize() >= m_maxConnections)
+            {
+                bAccepted = FALSE;
+            }
+            else
             {
                 pConn = new TCPConn;
                 pConn->address = *pSender;
                 pConn->m_pDriver = this;
-                pConn->m_socket = 0;
                 pConn->connected = FALSE;
 
                 if (m_pNetMgr->NewConnectionNotify(pConn))
@@ -1043,54 +1043,55 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
                     cReply = packet_Get();
                     cReply->m_Data[0] = 0;
                     cReply->WriteType((DBYTE)TCPSUB_CONNECTACCEPTED);
-                    for (i = 0; i < 5; ++i)
-                        SendTo(m_socket, cReply->m_Data.GetArray(),
-                               cReply->m_DataLen, pSender);
+                    for (i = 0; i < 5; i++)
+                        SendTo(m_socket, cReply->m_Data.GetArray(), cReply->m_DataLen, pSender);
 
                     pConn->connected = TRUE;
                     m_pNetMgr->ResendConnQueues(pConn);
+                    bAccepted = TRUE;
                     m_Connections.AddHead(pConn, &pConn->link);
-                    return;
                 }
                 else
                 {
+                    bAccepted = FALSE;
                     delete pConn;
                 }
             }
 
-            cReply = packet_Get();
-            cReply->m_Data[0] = 0;
-            if (bWrongGUID)
-                cReply->WriteType((DBYTE)TCPSUB_NOTSAMEGUID);
-            else
-                cReply->WriteType((DBYTE)TCPSUB_CONNECTREJECTED);
-            SendTo(m_socket, cReply->m_Data.GetArray(), cReply->m_DataLen, pSender);
-            return;
+            if (!bAccepted)
+            {
+                cReply = packet_Get();
+                cReply->m_Data[0] = 0;
+                if (bWrongGUID)
+                    cReply->WriteType((DBYTE)TCPSUB_NOTSAMEGUID);
+                else
+                    cReply->WriteType((DBYTE)TCPSUB_CONNECTREJECTED);
+                SendTo(m_socket, cReply->m_Data.GetArray(), cReply->m_DataLen, pSender);
+            }
         }
     }
 
     if (subPacketID == TCPSUB_DISCONNECT)
     {
         pConn = FindConnByAddr(pSender);
-        if (!pConn)
-            return;
-
-        if (g_CV_IPDebug)
+        if (pConn)
         {
-            dsi_PrintToConsole("Got TCPSUB_DISCONNECT from %d.%d.%d.%d:%d",
-                pSender->sin_addr.S_un.S_un_b.s_b1,
-                pSender->sin_addr.S_un.S_un_b.s_b2,
-                pSender->sin_addr.S_un.S_un_b.s_b3,
-                pSender->sin_addr.S_un.S_un_b.s_b4,
-                ntohs(pSender->sin_port));
-        }
+            if (g_CV_IPDebug)
+            {
+                dsi_PrintToConsole("Got TCPSUB_DISCONNECT from %d.%d.%d.%d:%d",
+                    pSender->sin_addr.S_un.S_un_b.s_b1,
+                    pSender->sin_addr.S_un.S_un_b.s_b2,
+                    pSender->sin_addr.S_un.S_un_b.s_b3,
+                    pSender->sin_addr.S_un.S_un_b.s_b4,
+                    ntohs(pSender->sin_port));
+            }
 
-        m_pNetMgr->DisconnectNotify(pConn);
-        m_Connections.RemoveAt(&pConn->link);
-        delete pConn;
+            m_pNetMgr->DisconnectNotify(pConn);
+            m_Connections.RemoveAt(&pConn->link);
+            delete pConn;
+        }
     }
 }
-
 TCPConn *tcp_FindConnByAddress(TCPDriver *pDriver, sockaddr_in *pAddress)
 {
     MPOS pos;

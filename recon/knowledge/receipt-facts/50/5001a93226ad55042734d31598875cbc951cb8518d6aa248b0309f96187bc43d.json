@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"tcpdriver.obj!?tcp_FindQueryByAddress@@YAHPBUsockaddr_in@@PAUTCPQueryListView@@@Z":"tcpdriver.obj!?FindAddrInList@@YAHPAUsockaddr_in@@AAV?$CMoArray@VTCPQuery@@VDefaultCache@@@@@Z"}}

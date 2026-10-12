@@ -225,7 +225,7 @@ int input_Init(InputMgr *pMgr, ConsoleState *pState)
     g_pDirectInput->EnumDevices(0, DeviceEnumCallback, 0, DIEDFL_ATTACHEDONLY);
     return 1;
 }
-bool input_IsInitted(InputMgr *pMgr)
+LTBOOL input_IsInitted(InputMgr *pMgr)
 {
 	return g_pDirectInput != 0;
 }
@@ -1175,12 +1175,17 @@ void input_FreeDeviceBindings(DeviceBinding *pBindings)
 }
 
 // FUNCTION: Client.exe 0x2eeb0
+// OURS: declaration and initialization order follow the AVP2 seed (pBindingsHead, then
+// pDevice/pTrigger assignments); the Client.exe body copies only device and trigger names.
 DeviceBinding *input_GetDeviceBindings(uint32 nDevice)
 {
-    DeviceDef *pDevice = LTNULL;
+    DeviceDef *pDevice;
     DeviceBinding *pBindingsHead = LTNULL;
-    TriggerObject *pTrigger = LTNULL;
+    TriggerObject *pTrigger;
     GPOS triggerPos;
+
+    pDevice = LTNULL;
+    pTrigger = LTNULL;
 
     if (nDevice == DEVICETYPE_KEYBOARD)
         pDevice = input_FindDeviceByType(DIDEVTYPE_KEYBOARD);
@@ -1670,6 +1675,9 @@ BOOL CALLBACK DeviceEnumCallback(LPCDIDEVICEINSTANCE pDevice, LPVOID pvRef)
 }
 
 
+// OURS: input_EnableDevice follows the AVP2 seed control flow (GUID copy, mouse/keyboard
+// special names, CreateDevice/QueryInterface/SetCooperativeLevel/SetDataFormat/Acquire); each
+// failure is a separate inline return FALSE as in the Client.exe listing (no shared Failed label).
 LTBOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName)
 {
 	DeviceDef *pDevice;
@@ -1679,11 +1687,11 @@ LTBOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName)
 	LPDIRECTINPUTDEVICE pDIDevice;
 
 	if(!input_IsInitted(pMgr))
-		goto Failed;
+		return FALSE;
 
 	pDevice = input_FindDeviceByName(pDeviceName);
 	if(!pDevice)
-		goto Failed;
+		return FALSE;
 
 	if(!pDevice->m_pDevice)
 	{
@@ -1701,7 +1709,7 @@ LTBOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName)
 
 		hResult = g_pDirectInput->CreateDevice(theGuid, &pDIDevice, LTNULL);
 		if(hResult != DI_OK)
-			goto Failed;
+			return FALSE;
 
 		hResult = pDIDevice->QueryInterface(IID_IDirectInputDevice2, (void**)&pDevice->m_pDevice);
 		if(hResult != DI_OK)
@@ -1736,7 +1744,7 @@ LTBOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName)
 		{
 			pDevice->m_pDevice->Release();
 			pDevice->m_pDevice = LTNULL;
-			goto Failed;
+			return FALSE;
 		}
 
 		// Client.exe ignores Acquire's result at this point.
@@ -1744,9 +1752,6 @@ LTBOOL input_EnableDevice(InputMgr *pMgr, char *pDeviceName)
 	}
 
 	return TRUE;
-
-Failed:
-	return FALSE;
 }
 
 
@@ -2036,7 +2041,7 @@ long input_PlayJoystickEffect(InputMgr *pMgr,char *name,float x,float y)
 struct InputInterface {
     int (*Init)(InputMgr*,ConsoleState*);
     void (*Term)(InputMgr*);
-    bool (*IsInitted)(InputMgr*);
+    LTBOOL (*IsInitted)(InputMgr*);
     void (*ListDevices)(InputMgr*);
     long (*PlayJoystickEffect)(InputMgr*,char*,float,float);
     void (*ReadInput)(InputMgr*,uint8*,float*);
