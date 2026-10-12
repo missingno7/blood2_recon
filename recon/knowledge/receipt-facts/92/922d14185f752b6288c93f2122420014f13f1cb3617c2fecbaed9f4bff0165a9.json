@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x36c30","func":"?d3d_PageInLightmaps@@YAHPAURenderContext@@@Z","hits":[],"obj":"d3d_lightmap_pages.obj","problems":["524 of 960 unmasked bytes differ at expected rva"],"size":1056,"status":"UNPROVEN"}}

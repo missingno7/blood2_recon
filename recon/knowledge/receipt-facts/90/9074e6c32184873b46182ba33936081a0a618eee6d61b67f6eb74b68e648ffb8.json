@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["?d3d_DrawSolidSprites@@YAXXZ","0x21900","bind"],["?d3d_DrawModels@@YAXXZ","0x15f10","bind"],["?d3d_DrawSolidPolyGrids@@YAXXZ","0x1b1d0","bind"],["?d3d_DrawTranslucentSprites@@YAXXZ","0x21990","bind"],["?d3d_DrawParticleSystems@@YAXXZ","0x1a550","bind"],["?d3d_DrawTranslucentPolyGrids@@YAXXZ","0x1d6a0","bind"]]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["_free","0x24f50","bind"]],"func":"?dfree@@YAXPAX@Z","obj":"common_stuff.obj","problems":[],"qfunc":"?dfree@@YAXPAX@Z","raw_equal":true,"rva":"0x4bd0","size":32,"status":"EXACT_MATCH","unique_hit":false}}

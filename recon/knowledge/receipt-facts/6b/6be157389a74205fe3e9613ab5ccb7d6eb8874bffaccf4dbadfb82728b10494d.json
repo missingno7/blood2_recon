@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d_ApplyWorldPolyLights":"0x378d0","d3d_AssignLeafLightmaps":"0x36be0","d3d_AssignWorldPolyLightmap":"0x37050","d3d_CreateLightmapPage":"0x36a60","d3d_FreeLightmapPages":"0x37670","d3d_PageInLightmaps":"0x36c30"}}

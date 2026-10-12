@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?g_DebugLevel@@3HA","0x48b58","bind"],["_vsprintf","0x378d0","bind"],["?g_pStruct@@3PAURenderStruct@@A","0x48cb0","bind"]],"func":"?AddDebugMessage@@YAXHPBDZZ","obj":"common_stuff.obj","problems":[],"qfunc":"?AddDebugMessage@@YAXHPBDZZ","raw_equal":true,"rva":"0x17a50","size":80,"status":"EXACT_MATCH","unique_hit":true}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["duplicate_errors",["appheaders_inl_plain.obj : error LNK2005: \"void * * g_AppHeadersInlines\" (?g_AppHeadersInlines@@3PAPAXA) already defined in appheaders_inl_h.obj"]],["CRT_warnings",[]],["PE_exists",false]]}

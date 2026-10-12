@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["??_7CSLActiveEdgeTable@@6B@","0x37980","bind"]],"func":"??0CSLActiveEdgeTable@@QAE@XZ","obj":"soft_scanline.obj","problems":[],"qfunc":"??0CSLActiveEdgeTable@@QAE@XZ","raw_equal":true,"rva":"0x11030","size":16,"status":"EXACT_MATCH","unique_hit":false}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x22160","func":"?r_CalcRamps@@YAXPAUPaletteTable@@PAURPaletteColor@@@Z","hits":[],"obj":"soft_texture.obj","problems":["1088 of 1192 unmasked bytes differ at expected rva"],"size":1248,"status":"UNPROVEN"}}

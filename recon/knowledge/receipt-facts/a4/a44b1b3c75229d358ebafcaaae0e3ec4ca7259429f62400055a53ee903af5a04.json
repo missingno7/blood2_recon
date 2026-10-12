@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["??_7CGradients@@6B@","0x37900","bind"],["??3@YAXPAX@Z","0x28820","bind"]],"func":"??_GCGradients@@UAEPAXI@Z","obj":"soft_gradients.obj","problems":[],"qfunc":"??_GCGradients@@UAEPAXI@Z","raw_equal":true,"rva":"0x7730","size":48,"status":"EXACT_MATCH","unique_hit":false}}

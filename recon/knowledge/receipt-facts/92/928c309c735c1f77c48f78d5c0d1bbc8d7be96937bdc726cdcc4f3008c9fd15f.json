@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?g_ObjectHandlers@@3PAUObjectHandler@@A","0x4e9a0","bind"],["?g_ObjectHandlers@@3PAUObjectHandler@@A","0x4e9a0","bind"]],"func":"?d3d_InitObjectModules@@YAXXZ","obj":"drawobjects.obj","problems":[],"qfunc":"?d3d_InitObjectModules@@YAXXZ","raw_equal":true,"rva":"0x29e30","size":64,"status":"EXACT_MATCH","unique_hit":true}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":{"__warm_fact__":"3b089991b4db9c8162abb5db9bf029abe28ca36d19123cc4feaad7328737f72e"},"func":"?r_TermSkyClipperPolies@@YAXXZ","obj":"d3d_sky.obj","problems":[],"qfunc":"?r_TermSkyClipperPolies@@YAXXZ","raw_equal":true,"rva":"0x2a220","size":64,"status":"EXACT_MATCH","unique_hit":true}}

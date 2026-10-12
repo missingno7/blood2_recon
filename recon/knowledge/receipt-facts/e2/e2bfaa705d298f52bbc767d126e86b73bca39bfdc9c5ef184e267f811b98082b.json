@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x26460","func":"?ours_ModelAuxiliary_28444@@YAXPAX@Z","hits":[],"obj":"d3d_model_shadow_caller_28444.obj","problems":["3135 of 3308 unmasked bytes differ at expected rva"],"size":3808,"status":"UNPROVEN"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":null,"func":"?Init@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@QAEHKG@Z","hits":["0x28190","0x36450"],"obj":"d3d_world_visibility_storage.obj","problems":[],"size":64,"status":"CONTENT_EQUIVALENT_AMBIGUOUS"}}

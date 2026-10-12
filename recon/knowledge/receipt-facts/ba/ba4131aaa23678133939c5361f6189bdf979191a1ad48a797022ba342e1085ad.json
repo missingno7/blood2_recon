@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"func":"?d3d_CreateContext@@YAPAURenderContext@@PAURenderContextInit@@@Z","oracle":"d3d.ren@sdk24.2a","oracle_rva":"0x1bc60","oracle_status":"EXACT_MATCH","target_rva":"0x1d1a0","target_status":"EXACT_MATCH"}}

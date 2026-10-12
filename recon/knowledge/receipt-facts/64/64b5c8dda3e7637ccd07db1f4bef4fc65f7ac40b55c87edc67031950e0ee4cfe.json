@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":{"__warm_fact__":"eecd48009ee1ee2614cec3f5f297f710d46a7e591bbfa19d041b1113efa98fc6"},"func":"?r_QueuePanningSkyPoly@@YAXPAUWorldPoly@@@Z","obj":"d3d_panning_sky.obj","problems":[],"qfunc":"?r_QueuePanningSkyPoly@@YAXPAUWorldPoly@@@Z","raw_equal":true,"rva":"0xc420","size":96,"status":"EXACT_MATCH","unique_hit":true}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x1a40","func":"?r_InitFrame@@YAHPAUSceneDesc@@PAVTLVertex@@@Z","hits":[],"obj":"common_draw.obj","problems":["1758 of 1864 unmasked bytes differ at expected rva"],"size":2176,"status":"UNPROVEN"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d_BindTexture":"0x24fd0","d3d_DisableTexture":"0x257f0","d3d_FreePaletteTables":"0x25800","d3d_FreeTextureData":"0x255c0","d3d_QueryDeletePalette":"0x25640","d3d_SetTexture":"0x25720","d3d_SetTexturePolygon":"0x25790","d3d_UnbindTexture":"0x25620","d3d_UpdatePaletteRamps":"0x25880","r_CalcRamps":"0x25900","r_GetPaletteTable":"0x24f20"}}

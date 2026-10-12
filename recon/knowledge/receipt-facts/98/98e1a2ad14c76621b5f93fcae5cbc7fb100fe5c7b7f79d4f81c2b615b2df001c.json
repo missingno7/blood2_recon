@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"defines":{"d3d.ren@sdk24.2a":["D3D_SDK242"]},"functions":{"d3d.ren":{"d3d_ListDeviceCaps":"0x1c2d0"},"d3d.ren@sdk24.2a":{"d3d_ListDeviceCaps":"0x1adf0"}},"include_dirs":["recon/renderer/include","recon/libs/appheaders"],"modules":["d3d.ren","d3d.ren@sdk24.2a"],"source":"recon/renderer/d3d/d3d_list_device_caps.cpp"}}

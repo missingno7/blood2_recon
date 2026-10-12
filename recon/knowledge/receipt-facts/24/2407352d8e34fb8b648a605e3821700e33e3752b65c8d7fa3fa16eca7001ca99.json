@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d_DrawSolidPolyGrids":"0x2a2f0","d3d_DrawTranslucentPolyGrids":"0x2cc90","d3d_GetSphereClipFlags":"0x2a1c0","d3d_PolyGridInit":"0x2cd40","d3d_PolyGridTerm":"0x2cd00","r_DrawPolyGrid":"0x2a360"}}

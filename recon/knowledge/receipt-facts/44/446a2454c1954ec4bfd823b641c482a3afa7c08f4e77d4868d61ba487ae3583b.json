@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x20460","func":"?d3d_TransferTexture@@YAHPAUTextureData@@PAUIDirectDrawSurface4@@HKK@Z","hits":[],"obj":"d3d_texture.obj","problems":["622 of 1860 unmasked bytes differ at expected rva"],"size":1936,"status":"UNPROVEN"}}

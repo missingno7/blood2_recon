@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"cflags":"-nologo -Qvc5 -O2 -Qip /MT","compiler":"icl.exe","defines":["WIN32","RENDERER_D3D"],"dx":"dx61sdk","image":"assets/b2.1/d3d.ren","include_dirs":[],"toolchain":"intel_cc_3.0"}}

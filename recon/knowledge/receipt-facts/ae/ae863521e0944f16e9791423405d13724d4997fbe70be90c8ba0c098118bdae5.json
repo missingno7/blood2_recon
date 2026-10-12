@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"MT":false,"flags":"-nologo -Qvc5 -O1 -Qip","module":"d3d.ren@sdk24.2a","owner_manifest":"recon/renderer/manifest_visit_pvs.json","source":"recon/renderer/common/visit_pvs.cpp","toolchain":"intel_cc_2.4"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d.ren":{"MatVMul":"0x2e460","MatVMul_3x3":"0xfd80","dl_Insert":"0x8f00"},"d3d.ren@sdk24.2a":{"MatVMul":"0x2a960","MatVMul_3x3":"0xfde0","dl_Insert":"0xb730"},"soft.ren":{"MatVMul":"0x1dbf0","MatVMul_3x3":"0xe2a0","MatVMul_InPlace_3x3":"0xeb50"},"soft.ren@sdk24.2a":{}}}

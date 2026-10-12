@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x4d90","func":"?d3d_StrUpper@@YAXPAD@Z","hits":[],"obj":"common_stuff.obj","problems":["40 of 76 unmasked bytes differ at expected rva"],"size":80,"status":"UNPROVEN"}}

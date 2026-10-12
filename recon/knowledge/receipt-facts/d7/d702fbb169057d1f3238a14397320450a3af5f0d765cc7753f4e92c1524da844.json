@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d_BlitToScreen3D":"0x1d4e0","d3d_DeoptimizeSurface":"0x1ce50","d3d_DestroyTiles":"0x1c9a0","d3d_EndOptimized2D":"0x1d410","d3d_IsInOptimized2D":"0x1d4d0","d3d_OptimizeSurface":"0x1ced0","d3d_StartOptimized2D":"0x1d330","ours_CreateOptimizedTiles":"0x1ca20"}}

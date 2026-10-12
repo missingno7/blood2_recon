@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"functions":{"__warm_fact__":"6103ebe36594ed3f0783e8e02bc3e2f7429ebdb6a0518fef8940ea1757f3b5b3"},"include_dirs":["recon/renderer/include","recon/libs/appheaders"],"modules":["soft.ren","soft.ren@sdk24.2a"],"source":"recon/renderer/soft/soft_scanline.cpp"}}

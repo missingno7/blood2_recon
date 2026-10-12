@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"func":"?d3d_GetInterfaceTextureFormat@@YAPAUTextureFormat@@XZ","oracle":"d3d.ren@sdk24.2a","oracle_rva":"0x1e820","oracle_status":"EXACT_MATCH","target_rva":"0x1fcb0","target_status":"EXACT_MATCH"}}

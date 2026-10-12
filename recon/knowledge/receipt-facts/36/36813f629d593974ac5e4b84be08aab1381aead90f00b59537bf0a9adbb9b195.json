@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[],"func":"?OURS_CopyUVFromVertex@TLVertex@@QAIXPAV1@PAX@Z","obj":"d3d_clip.obj","problems":[],"qfunc":"?OURS_CopyUVFromVertex@TLVertex@@QAIXPAV1@PAX@Z","raw_equal":true,"rva":"0x51f0","size":16,"status":"EXACT_MATCH","unique_hit":true}}

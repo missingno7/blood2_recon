@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?g_bIn3D@@3HA","0x53074","bind"],["?g_pD3DDevice@@3PAUIDirect3DDevice3@@A","0x53238","bind"],["?g_bIn3D@@3HA","0x53074","bind"]],"func":"?d3d_Start3D@@YAHXZ","obj":"d3d_init.obj","problems":[],"qfunc":"?d3d_Start3D@@YAHXZ","raw_equal":true,"rva":"0x1d0e0","size":64,"status":"EXACT_MATCH","unique_hit":true}}

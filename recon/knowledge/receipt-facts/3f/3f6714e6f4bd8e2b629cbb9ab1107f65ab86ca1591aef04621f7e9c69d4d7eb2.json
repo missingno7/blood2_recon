@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":{"__warm_fact__":"f3b80f73e116fb7f27b55194db9266e00fb25d31ba1bd2714275d7526e70fc41"},"func":"??0CGradientsAffine@@QAE@XZ","obj":"soft_gradients_affine.obj","problems":[],"qfunc":"??0CGradientsAffine@@QAE@XZ","raw_equal":true,"rva":"0x79b0","size":112,"status":"EXACT_MATCH","unique_hit":false}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["__imp__QueryPerformanceCounter@4","0x4b014","import ok"],["__imp__QueryPerformanceCounter@4","0x4b014","import ok"]],"func":"??0Counter@@QAE@K@Z","obj":"counter.obj","problems":[],"qfunc":"??0Counter@@QAE@K@Z","raw_equal":true,"rva":"0x166a0","size":48,"status":"EXACT_MATCH","unique_hit":true}}

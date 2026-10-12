@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"defines":{"d3d.ren@sdk24.2a":["D3D_SDK242"]},"functions":{"__warm_fact__":"3bcabfaaf4dd673f514b11c8845cd7d414f7028c9aa3f7356da21d13b308449a"},"include_dirs":["recon/renderer/include/renderer_avp2","recon/renderer/include","recon/libs/appheaders"],"modules":["d3d.ren","d3d.ren@sdk24.2a"],"source":"recon/renderer/d3d/d3d_init.cpp"}}

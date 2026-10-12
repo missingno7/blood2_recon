@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d_DrawModel":"0x13b70","ours_DrawModelBody":"0x11250","ours_InvokeModelHook_010630":"0x106e0","ours_IsModelVisible":"0x13a60","ours_ModelHookDispatch":"0x10d60","ours_ModelShadowFinalize_11210":"0x10d30","ours_ModulateModelLightFromCloud_010680":"0x10730","ours_SetupModelFrameState":"0x108f0","re:^___sti__d3d_model_core_cpp_.*$":"0x140b0"}}

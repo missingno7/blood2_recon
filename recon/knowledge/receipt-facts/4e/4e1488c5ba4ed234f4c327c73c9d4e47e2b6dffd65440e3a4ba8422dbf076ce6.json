@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"functions":{"__warm_fact__":"eac30b1c70d6b2a83fb19c81d1cca8b237d3ba0a3fa93fb9b578e3d0abeb088d"},"include_dirs":["recon/renderer/include","recon/libs/appheaders","recon/libs/misc/released","recon/libs/misc/common"],"modules":["d3d.ren","d3d.ren@sdk24.2a"],"source":"recon/renderer/d3d/d3d_drawqueues.cpp"}}

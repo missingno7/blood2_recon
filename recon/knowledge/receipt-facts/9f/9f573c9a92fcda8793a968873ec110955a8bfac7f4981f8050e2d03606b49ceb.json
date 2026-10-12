@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x19cf8","func":"?ours_DrawSkyWorldPoly@@YAXPAUWorldPoly@@PAUDMatrix@@@Z","hits":[],"obj":"d3d_sky_world.obj","problems":["1035 of 1080 unmasked bytes differ at expected rva"],"size":1248,"status":"UNPROVEN"}}

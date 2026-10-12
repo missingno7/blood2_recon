@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x28330","func":"?r_DrawPolyGrid@@YAXPAUPolyGrid_t@@PAUViewParams@@H@Z","hits":[],"obj":"d3d_polygrid_queues.obj","problems":["1664 of 1892 unmasked bytes differ at expected rva"],"size":1984,"status":"UNPROVEN"}}

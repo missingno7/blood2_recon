@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x8590","func":"?ours_ModelShadowGeometry_06d10@@YAXK@Z","hits":[],"obj":"d3d_model_shadow_geometry.obj","problems":["1680 of 1788 unmasked bytes differ at expected rva"],"size":1920,"status":"UNPROVEN"}}

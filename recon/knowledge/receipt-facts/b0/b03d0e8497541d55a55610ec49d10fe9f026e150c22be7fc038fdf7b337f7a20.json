@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":{"__warm_fact__":"264e520c99cbec9afe659a1232f6bd9a97ccec7606722b46f9ce36b755cacfb8"},"func":"?r_DrawCachedWorldTextureBatches@@YAXXZ","obj":"d3d_world_cached.obj","problems":[],"qfunc":"?r_DrawCachedWorldTextureBatches@@YAXXZ","raw_equal":true,"rva":"0xe2b0","size":976,"status":"EXACT_MATCH","unique_hit":true}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x21470","func":"?r_DrawTexturedGouraudWorldPoly@@YAXPAUWorldPoly@@@Z","hits":[],"obj":"d3d_world_gouraud.obj","problems":["1742 of 1828 unmasked bytes differ at expected rva"],"size":2064,"status":"UNPROVEN"}}

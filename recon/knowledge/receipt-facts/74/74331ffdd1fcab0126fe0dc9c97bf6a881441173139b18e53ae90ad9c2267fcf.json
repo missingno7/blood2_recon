@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["_DirectDrawCreate@12","0x41070","bind"],["_memset","0x418e0","library ok"],["_memset","0x418e0","library ok"],["?dalloc@@YAPAXK@Z","0x16430","bind"],["_strncpy","0x41a10","library ok"],["_strncpy","0x41a10","library ok"],["?g_DeviceList@@3VDLink@@A","0x4e0f0","bind"],["?g_DeviceList@@3VDLink@@A","0x4e0f0","bind"]]}

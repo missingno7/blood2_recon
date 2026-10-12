@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?dfree@@YAXPAX@Z","0x4bd0","bind"]],"func":"?d3d_DeleteContext@@YAXPAURenderContext@@@Z","obj":"soft_device.obj","problems":[],"qfunc":"?d3d_DeleteContext@@YAXPAURenderContext@@@Z","raw_equal":true,"rva":"0x147b0","size":32,"status":"EXACT_MATCH","unique_hit":false}}

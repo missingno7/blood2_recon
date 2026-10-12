@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["_free","0x377b0","bind"]],"func":"_FreeModeList","obj":"common_init.obj","problems":[],"qfunc":"_FreeModeList","raw_equal":true,"rva":"0x173f0","size":48,"status":"EXACT_MATCH","unique_hit":true}}

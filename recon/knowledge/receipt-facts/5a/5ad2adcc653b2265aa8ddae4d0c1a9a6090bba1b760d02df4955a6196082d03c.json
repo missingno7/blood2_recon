@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"reason":"Genuine complete library TU emits unlinked methods; native absence declaration for new SDK module is explicit and source-derived.","rva":null,"size":64,"status":"NOT_LINKED","symbol":"?sb_IsObjectAllocated@@YAHPAUStructBank_t@@PAX@Z"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x1f540","func":"?r_DrawSprite@@YAXPAUSpriteInstance@@@Z","hits":[],"obj":"drawsprite.obj","problems":["1266 of 1304 unmasked bytes differ at expected rva"],"size":1456,"status":"UNPROVEN"}}

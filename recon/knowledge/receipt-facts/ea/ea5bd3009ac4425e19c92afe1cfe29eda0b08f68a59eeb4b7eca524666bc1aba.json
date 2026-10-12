@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[],"func":"?SetDestBuffer@CPolyRasterize@@QAEXPAGHHH@Z","obj":"soft_polyraster.obj","problems":[],"qfunc":"?SetDestBuffer@CPolyRasterize@@QAEXPAGHHH@Z","raw_equal":true,"rva":"0xa200","size":48,"status":"EXACT_MATCH","unique_hit":true}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[],"func":"?dl_Insert@@YAXPAVDLink@@0@Z","obj":"appheaders_inl_plain.obj","problems":[],"qfunc":"?dl_Insert@@YAXPAVDLink@@0@Z","raw_equal":true,"rva":"0x8f00","size":32,"status":"EXACT_MATCH","unique_hit":true}}

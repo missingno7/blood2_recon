@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x23fb0","func":"?ours_ModelDebugClipSegment@@YAHQAVTLVertex@@K@Z","hits":[],"obj":"d3d_model_debug_bounds.obj","problems":["942 of 988 unmasked bytes differ at expected rva"],"size":1040,"status":"UNPROVEN"}}

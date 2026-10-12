@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["soft_sky.obj!.bss","0x3cc5c","bind"],["soft_sky.obj!.bss","0x3cc5c","bind"],["soft_sky.obj!.bss","0x3cc5c","bind"]],"func":"?r_InitSkyClipperPolies@@YAXXZ","obj":"soft_sky.obj","problems":[],"qfunc":"?r_InitSkyClipperPolies@@YAXXZ","raw_equal":true,"rva":"0x7490","size":16,"status":"EXACT_MATCH","unique_hit":false}}

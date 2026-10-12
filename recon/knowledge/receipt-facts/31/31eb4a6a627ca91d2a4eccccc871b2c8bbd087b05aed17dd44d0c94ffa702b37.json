@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":null,"func":"?d3d_UpdateWorldLightmapUVs@@YAXPAUWorldPoly@@PAVWorldLMVertex@@PAUSPolyVertex@@J@Z","hits":[],"obj":"d3d_worldpoly_singlepass.obj","problems":[],"size":160,"status":"UNPROVEN"}}

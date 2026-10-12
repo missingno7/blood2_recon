@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x32d40","func":"?ours_DrawTranslucentWorldModelsList@@YAXPAVDLink@@H@Z","hits":[],"obj":"d3d_worldmodel_queues.obj","problems":["1959 of 2144 unmasked bytes differ at expected rva"],"size":2800,"status":"UNPROVEN"}}

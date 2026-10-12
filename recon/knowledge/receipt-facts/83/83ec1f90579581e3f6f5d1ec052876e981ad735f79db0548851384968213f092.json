@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x1b9c0","func":"?ours_DrawSkyObjects@@YAXXZ","hits":[],"obj":"d3d_sky_objects.obj","problems":["714 of 756 unmasked bytes differ at expected rva"],"size":912,"status":"UNPROVEN"}}

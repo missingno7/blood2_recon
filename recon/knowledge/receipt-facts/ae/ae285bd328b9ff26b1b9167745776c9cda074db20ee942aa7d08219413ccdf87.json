@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?d3d_LoadTexture@@YAPAURTexture@@PAUSharedTexture@@KK@Z","0x22030","bind"]],"func":"?d3d_IsTextureFullbrite@@YAHPAUSharedTexture@@K@Z","obj":"d3d_texture.obj","problems":[],"qfunc":"?d3d_IsTextureFullbrite@@YAHPAUSharedTexture@@K@Z","raw_equal":true,"rva":"0x22400","size":48,"status":"EXACT_MATCH","unique_hit":true}}

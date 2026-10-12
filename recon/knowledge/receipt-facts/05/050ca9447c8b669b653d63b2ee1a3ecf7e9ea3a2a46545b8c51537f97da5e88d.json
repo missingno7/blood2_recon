@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":{"__warm_fact__":"5c744861595c9d7b46bc61cbe7bfa809d43ca39c91b14a798b95cd12ef47b780"},"func":"?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z","obj":"d3d_clippoly.obj","problems":[],"qfunc":"?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z","raw_equal":true,"rva":"0x9290","size":416,"status":"EXACT_MATCH","unique_hit":true}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":{"__warm_fact__":"6959b7c522d41c411d00146bbe13ccb34f7dcbd8b80b44e8201a8a65d3614eb2"},"func":"?d3d_SetTLVertexBufferSize@@YAHH@Z","obj":"d3d_drawstate.obj","problems":[],"qfunc":"?d3d_SetTLVertexBufferSize@@YAHH@Z","raw_equal":true,"rva":"0x17f20","size":112,"status":"EXACT_MATCH","unique_hit":true}}

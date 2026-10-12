@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?g_WarbleStart@@3MA","0x52428","bind"],["?g_WarbleIndex@@3KA","0x52420","bind"]],"func":"?d3d_ResetModelWarble@@YAXXZ","obj":"d3d_model_core.obj","problems":[],"qfunc":"?d3d_ResetModelWarble@@YAXXZ","raw_equal":true,"rva":"0x10cd0","size":64,"status":"EXACT_MATCH","unique_hit":true}}

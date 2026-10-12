@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x337a0","func":"?ours_DrawTranslucentWorldModelTree@@YAXPAUNode@@@Z","hits":[],"obj":"d3d_worldmodel_queues.obj","problems":["5650 of 6012 unmasked bytes differ at expected rva"],"size":6256,"status":"UNPROVEN"}}

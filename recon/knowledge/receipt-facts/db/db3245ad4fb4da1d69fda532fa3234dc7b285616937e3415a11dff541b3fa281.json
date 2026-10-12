@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"flags":["layout_or_constant_delta(11)","duplication"],"func":"?ours_SampleModelFogAlpha@@YAXPBMPAE@Z","label":"SOURCE_OR_COMPILER_DELTA","oracle":"d3d.ren@sdk24.2a","oracle_rva":"0x14330","oracle_status":"EXACT_MATCH","ratio_events":0.778,"shipping_delta":"NEAR_LOCAL_DELTA","target_rva":"0x12e60","target_status":"UNPROVEN"}}

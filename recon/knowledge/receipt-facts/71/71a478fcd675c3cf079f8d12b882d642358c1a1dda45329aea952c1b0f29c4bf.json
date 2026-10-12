@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[],"func":"?_InitArray@?$CMoArray@GVDefaultCache@@@@AAEXG@Z","obj":"d3d_particles.obj","problems":[],"qfunc":"?_InitArray@?$CMoArray@GVDefaultCache@@@@AAEXG@Z","raw_equal":true,"rva":"0x28170","size":32,"status":"EXACT_MATCH","unique_hit":true}}

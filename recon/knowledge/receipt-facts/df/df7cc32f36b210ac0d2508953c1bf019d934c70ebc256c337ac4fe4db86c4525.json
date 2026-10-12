@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["?g_pDirectDraw@@3PAUIDirectDraw4@@A","0x48af8","bind"],["_memset","0x37580","bind"],["?g_pDirectDraw@@3PAUIDirectDraw4@@A","0x48af8","bind"],["?dalloc_z@@YAPAXK@Z","0x179e0","bind"],["_memset","0x37580","bind"]]}

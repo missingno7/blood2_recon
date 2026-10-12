@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d.ren":{"r_AddSkyPoly":"0x2cd60","r_CalcSkyExtents":"0x2ce30","r_DrawSky":"0x2e280","r_InitSkyClipperPolies":"0x2e450","r_TermSkyClipperPolies":"0x2cdd0"},"d3d.ren@sdk24.2a":{"r_AddSkyPoly":"0x2a1b0","r_CalcSkyExtents":"0x2a260","r_DrawSky":"0x2a770","r_InitSkyClipperPolies":"0x2a950","r_TermSkyClipperPolies":"0x2a220"}}}

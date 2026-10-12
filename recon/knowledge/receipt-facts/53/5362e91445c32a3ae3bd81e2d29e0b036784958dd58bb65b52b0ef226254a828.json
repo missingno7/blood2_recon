@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x12e60","func":"?ours_SampleModelFogAlpha@@YAXPBMPAE@Z","hits":[],"obj":"3d_ops.obj","problems":["12 of 788 unmasked bytes differ at expected rva"],"size":832,"status":"UNPROVEN"}}

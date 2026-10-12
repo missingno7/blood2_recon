@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x1ced0","func":"?d3d_OptimizeSurface@@YAHPAURSurface@@K@Z","hits":[],"obj":"d3d_optimizedsurface.obj","problems":["1094 of 1188 unmasked bytes differ at expected rva"],"size":1248,"status":"UNPROVEN"}}

@@ -223,6 +223,11 @@ renderer_visit_pvs.obj	?DummyIterateLeaf@@YAXPAULeaf@@K@Z	0x36360	16	EXACT_MATCH
 renderer_visit_pvs.obj	?DummyIterateObject@@YAXPAULTObject@@K@Z	0x36360	16	EXACT_MATCH	recon/renderer/common/visit_pvs.cpp
 renderer_visit_pvs.obj	?r_RenderWorldBlocks@@YAXPAUTagDrawContext@@@Z	0x36500	1216	EXACT_MATCH	recon/renderer/common/visit_pvs.cpp
 renderer_visit_pvs.obj	?r_WalkVisibleFastNode@@YAXPAUFastNode@@PAPAULTObject@@H@Z	0x369c0	864	EXACT_MATCH	recon/renderer/common/visit_pvs.cpp
+struct_bank.obj	?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z	0x36e00	96	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
+struct_bank.obj	?sb_Init2@@YAHPAUStructBank_t@@KKK@Z	0x36d80	48	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
+struct_bank.obj	?sb_Init@@YAXPAUStructBank_t@@KK@Z	0x36d30	80	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
+struct_bank.obj	?sb_Term2@@YAXPAUStructBank_t@@H@Z	0x36db0	64	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
+struct_bank.obj	?sb_Term@@YAXPAUStructBank_t@@@Z	0x36df0	16	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
 transform.obj	?d3d_SetupTransformation@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@@Z	0xc580	320	EXACT_MATCH	recon/renderer/common/transform.cpp
 transform.obj	?quat_ConvertToMatrix@@YAXPAMQAY03M@Z	0xc480	256	EXACT_MATCH	recon/renderer/common/transform.cpp
 w_get_light_val.obj	?w_GetLightVal@@YAXPAUSpriteLightTable@@PAV?$_CVector@M@@PAUSpriteRGB@@@Z	0xfe40	2144	EXACT_MATCH	recon/renderer/common/w_get_light_val.cpp

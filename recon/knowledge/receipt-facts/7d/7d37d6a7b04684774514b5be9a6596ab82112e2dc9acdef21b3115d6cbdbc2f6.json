@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"FreeModeList":"0x173f0","GetSupportedModes":"0x172f0","RenderDLLSetup":"0x17420","d3d_EnumModesCallback":"0x17250","d3d_FreeDDraw":"0x17030","d3d_FreeDeviceList":"0x16f00","d3d_GetHook":"0x16fe0","d3d_GetSurfaceFormat":"0x17180","d3d_Init":"0x17560","d3d_IsNullRenderOn":"0x16f50","d3d_ListDevices":"0x16f90","d3d_Term":"0x17130"}}

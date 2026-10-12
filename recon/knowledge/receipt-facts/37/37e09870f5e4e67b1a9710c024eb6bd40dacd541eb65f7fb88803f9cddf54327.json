@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x26390","func":"?ours_DrawModelDebugEdge_28370@@YAXABV?$_CVector@M@@0@Z","hits":[],"obj":"d3d_model_debug_bounds.obj","problems":["428 of 432 unmasked bytes differ at expected rva"],"size":592,"status":"UNPROVEN"}}

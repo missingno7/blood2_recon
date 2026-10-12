@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["_DirectDrawCreate@12","0x284b0","bind"],["?dalloc@@YAPAXK@Z","0x4b40","bind"],["_strncpy","0x28970","library ok"],["_strncpy","0x28970","library ok"],["?g_DeviceList@@3VDLink@@A","0x370e0","bind"],["?g_DeviceList@@3VDLink@@A","0x370e0","bind"]]}

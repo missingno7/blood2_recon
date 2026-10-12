@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?g_CV_ShowTextureUpload@@3HA","0x52b9c","bind"],["?g_UploadCounts@@3PAY06HA","0x53580","bind"]],"func":"?d3d_ClearTextureUploadStats@@YAXXZ","obj":"d3d_texture.obj","problems":[],"qfunc":"?d3d_ClearTextureUploadStats@@YAXXZ","raw_equal":true,"rva":"0x21e60","size":32,"status":"EXACT_MATCH","unique_hit":true}}

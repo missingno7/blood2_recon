@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x1ca20","func":"?ours_CreateOptimizedTiles@@YAHPAURSurface@@PAUTextureFormat@@K@Z","hits":[],"obj":"d3d_optimizedsurface.obj","problems":["883 of 944 unmasked bytes differ at expected rva"],"size":960,"status":"UNPROVEN"}}

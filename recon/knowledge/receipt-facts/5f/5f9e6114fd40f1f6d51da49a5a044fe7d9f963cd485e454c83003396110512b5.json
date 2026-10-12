@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?m_pStippleMap@CSWStipple@@2PAPAEA","0x60660","bind"]],"func":"?SetAlpha@CPolyRasterize@@QAEXE@Z","obj":"soft_polyraster.obj","problems":[],"qfunc":"?SetAlpha@CPolyRasterize@@QAEXE@Z","raw_equal":true,"rva":"0xa290","size":64,"status":"EXACT_MATCH","unique_hit":true}}

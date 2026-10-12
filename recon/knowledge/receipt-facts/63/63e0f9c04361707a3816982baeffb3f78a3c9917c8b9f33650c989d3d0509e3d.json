@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["?g_pOffscreen@@3PAUIDirectDrawSurface4@@A","0x3798c","bind"],["?g_bInOptimized2D@@3HA","0x3c028","bind"],["?g_bIn3D@@3HA","0x3c02c","bind"],["d3d_surface.obj!?d3d_ReallyBlitToScreen.@@YAXPAUBlitRequest@@@Z","0x5224","bind"],["?d3d_BlitToScreen3D@@YAXPAUBlitRequest@@@Z","0x20710","bind"]]}

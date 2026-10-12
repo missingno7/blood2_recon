@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?g_CV_InvertHack@@3HA","0x52bf8","bind"],["?g_pD3DDevice@@3PAUIDirect3DDevice3@@A","0x53238","bind"]],"func":"?d3d_UnsetLightAddStates@@YAXXZ","obj":"d3d_lightadd.obj","problems":[],"qfunc":"?d3d_UnsetLightAddStates@@YAXXZ","raw_equal":true,"rva":"0x24130","size":48,"status":"EXACT_MATCH","unique_hit":true}}

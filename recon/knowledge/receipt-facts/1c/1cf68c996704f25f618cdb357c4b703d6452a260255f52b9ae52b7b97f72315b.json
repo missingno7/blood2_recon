@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["counter.obj!?EndMicro.@Counter@@QAEKXZ","0x17cc4","bind"]],"func":"?cnt_EndCounter@@YAKPAVCounter@@@Z","obj":"counter.obj","problems":[],"qfunc":"?cnt_EndCounter@@YAKPAVCounter@@@Z","raw_equal":true,"rva":"0x17c80","size":16,"status":"EXACT_MATCH","unique_hit":true}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["soft_scanline.obj!??1CSLRenderer.@@UAE@XZ","0x13bf4","bind"],["??3@YAXPAX@Z","0x25af0","bind"]],"func":"??_GCSLRenderer@@UAEPAXI@Z","obj":"soft_scanline.obj","problems":[],"qfunc":"??_GCSLRenderer@@UAEPAXI@Z","raw_equal":true,"rva":"0x13bb0","size":48,"status":"EXACT_MATCH","unique_hit":false}}

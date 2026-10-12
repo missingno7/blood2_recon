@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d_DrawModels":"0x163e0","d3d_ParticleSystemPreFrame":"0x19370","d3d_PolyGridPreFrame":"0x1a040","d3d_ProcessModel":"0x16360","d3d_ProcessPolyGrid":"0x1a070","d3d_ProcessSprite":"0x1ecc0","d3d_ProcessWorldModel":"0x1ee70","d3d_SpritePreFrame":"0x1ec90"}}

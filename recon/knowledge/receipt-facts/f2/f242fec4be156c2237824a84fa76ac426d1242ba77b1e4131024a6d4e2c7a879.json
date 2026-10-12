@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d_CreateContext":"0x148c0","d3d_DeleteContext":"0x147b0","d3d_End3D":"0x14800","d3d_EndOptimized2D":"0x14850","d3d_GetInfoFlags":"0x14870","d3d_IsIn3D":"0x14830","d3d_IsInOptimized2D":"0x14860","d3d_SetSoftSky":"0x14880","d3d_Start3D":"0x147d0","d3d_StartOptimized2D":"0x14840"}}

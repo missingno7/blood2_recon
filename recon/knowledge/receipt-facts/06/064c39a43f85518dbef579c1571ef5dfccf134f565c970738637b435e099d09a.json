@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[],"func":"?r_TransformFlatClipVertex@@YAXPAVTLVertex@@PAUViewParams@@@Z","obj":"project_screen.obj","problems":[],"qfunc":"?r_TransformFlatClipVertex@@YAXPAVTLVertex@@PAUViewParams@@@Z","raw_equal":true,"rva":"0x12aa0","size":144,"status":"EXACT_MATCH","unique_hit":true}}

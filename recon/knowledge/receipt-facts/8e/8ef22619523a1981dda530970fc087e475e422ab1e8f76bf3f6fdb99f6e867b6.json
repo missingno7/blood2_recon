@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d_DisableTexture":"0x16700","d3d_FreeObjectQueue":"0x190d0","d3d_SetTLVertexBufferSize":"0x16970","d3d_SetTextureStates2D":"0x16750","d3d_SetTranslucentObjectStates":"0x16880","d3d_UnsetTranslucentObjectStates":"0x16910"}}

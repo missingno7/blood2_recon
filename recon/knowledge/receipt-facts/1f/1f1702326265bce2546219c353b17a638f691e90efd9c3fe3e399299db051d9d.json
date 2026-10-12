@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0xb9a0","func":"?r_DrawPanningSkyPolies@@YAXXZ","hits":[],"obj":"d3d_panning_sky.obj","problems":["58 of 68 unmasked bytes differ at expected rva"],"size":112,"status":"UNPROVEN"}}

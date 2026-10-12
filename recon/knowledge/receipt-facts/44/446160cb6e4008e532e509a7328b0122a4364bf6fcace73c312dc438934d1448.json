@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d.ren":{"d3d_ApplyGouraudPolyLights":"0x9000","r_DrawGouraudPolies":"0x24160","r_DrawTexturedGouraudWorldPoly":"0x22ae0","r_QueueGouraudPoly":"0x22a20"},"d3d.ren@sdk24.2a":{"r_DrawGouraudPolies":"0x21f20","r_DrawTexturedGouraudWorldPoly":"0x21470","r_QueueGouraudPoly":"0x213b0"}}}

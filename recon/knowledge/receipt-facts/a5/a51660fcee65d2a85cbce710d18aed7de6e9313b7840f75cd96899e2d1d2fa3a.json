@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d_DrawSolidSprites":"0x21900","d3d_DrawTranslucentSprites":"0x21990","d3d_TransformSpriteVerts":"0x1ae20","r_DrawRotatableSprite":"0x1de80","r_DrawSprite":"0x1f540"}}

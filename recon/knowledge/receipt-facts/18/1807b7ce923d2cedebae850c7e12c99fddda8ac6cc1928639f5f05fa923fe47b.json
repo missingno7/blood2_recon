@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"cflags":{"d3d.ren":"-nologo -Qvc5 -O1 -Qip /MT"},"functions":{"d3d.ren":{"d3d_SetLightAddStates":"0x240e0","d3d_UnsetLightAddStates":"0x24130"}},"include_dirs":["recon/renderer/include","recon/libs/appheaders"],"modules":["d3d.ren"],"source":"recon/renderer/d3d/d3d_lightadd.cpp"}}

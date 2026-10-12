@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"raw_sha256":"55db8a8471b9312f7171489e6dbb3974f34097917b1731d416d34c82cffed0aa","relocation_targets":[{"native_target_rva":"0x4b40","offset":25,"symbol":"?dalloc@@YAPAXK@Z","type":20}],"rva":"0x24ac0","size":96}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["??_7CSWStipple@@6B@","0x33b80","bind"],["??3@YAXPAX@Z","0x25af0","bind"]],"func":"??_GCSWStipple@@UAEPAXI@Z","obj":"soft_stipple.obj","problems":[],"qfunc":"??_GCSWStipple@@UAEPAXI@Z","raw_equal":true,"rva":"0x230b0","size":48,"status":"EXACT_MATCH","unique_hit":false}}

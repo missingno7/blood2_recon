@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":null,"func":"?DummyIterateLeaf@@YAXPAULeaf@@K@Z","hits":["0x2350","0x3ec0","0x41f0","0x59f0","0x5ed0","0x85e0","0x9820","0x15410"],"obj":"renderer_visit_pvs.obj","problems":[],"size":16,"status":"CONTENT_EQUIVALENT_AMBIGUOUS"}}

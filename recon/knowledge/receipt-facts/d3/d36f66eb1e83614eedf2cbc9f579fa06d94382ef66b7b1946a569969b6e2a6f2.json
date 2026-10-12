@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"func":"?sb_Init@@YAXPAUStructBank_t@@KK@Z","oracle":"soft.ren@sdk24.2a","oracle_rva":"0x249b0","oracle_status":"EXACT_MATCH","target_rva":"0x284c0","target_status":"EXACT_MATCH"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"MT":true,"flags":"-nologo -Qvc5 -O2 /MT","module":"soft.ren@sdk24.2a","owner_manifest":"recon/renderer/manifest.json","source":"recon/renderer/common/transform.cpp","toolchain":"intel_cc_2.4"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[],"func":"?SLPolygonInit@@YAXPAU_SLPolygon@@H@Z","obj":"soft_scanline.obj","problems":[],"qfunc":"?SLPolygonInit@@YAXPAU_SLPolygon@@H@Z","raw_equal":true,"rva":"0x13600","size":32,"status":"EXACT_MATCH","unique_hit":true}}

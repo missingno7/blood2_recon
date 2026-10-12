@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d_SetLightmapStageStates":"0x3e0a0","r_DrawSinglePassLMPolies":"0x3da30","r_QueueLMSinglePass":"0x3dfe0","r_UnsetSinglePassLMStates":"0x3e190","r_UpdatePanningSkyUV":"0xabc0"}}

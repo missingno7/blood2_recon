@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x10d30","func":"?ours_ModelShadowFinalize_11210@@YAXXZ","hits":[],"obj":"d3d_model_core.obj","problems":["11 of 16 unmasked bytes differ at expected rva"],"size":32,"status":"UNPROVEN"}}

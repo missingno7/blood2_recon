@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?g_pD3DViewport@@3PAUIDirect3DViewport3@@A","0x53228","bind"],["?g_nRendersSinceClear@@3HA","0x52cd8","bind"]],"func":"?d3d_Clear@@YAXPAULTRect@@K@Z","obj":"d3d_draw.obj","problems":[],"qfunc":"?d3d_Clear@@YAXPAULTRect@@K@Z","raw_equal":true,"rva":"0x19650","size":144,"status":"EXACT_MATCH","unique_hit":true}}

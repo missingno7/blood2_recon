@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d_BlitToScreen":"0x5350","d3d_CreateSurface":"0x4eb0","d3d_DeleteSurface":"0x5000","d3d_GetBufferFormat":"0x5770","d3d_GetSurfaceInfo":"0x5040","d3d_LockScreen":"0x5100","d3d_LockSurface":"0x5070","d3d_MakeScreenShot":"0x53a0","d3d_ReallyBlitToScreen":"0x5220","d3d_SwapBuffers":"0x5780","d3d_UnlockScreen":"0x51e0","d3d_UnlockSurface":"0x50d0"}}

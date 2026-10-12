@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?dalloc@@YAPAXK@Z","0x16430","bind"]],"func":"?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z","obj":"struct_bank.obj","problems":[],"qfunc":"?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z","raw_equal":true,"rva":"0x41150","size":96,"status":"EXACT_MATCH","unique_hit":true}}

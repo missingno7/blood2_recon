@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"func":"?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z","oracle":"d3d.ren@sdk24.2a","oracle_rva":"0x36e00","oracle_status":"EXACT_MATCH","target_rva":"0x41150","target_status":"EXACT_MATCH"}}

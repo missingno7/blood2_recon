@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"functions":{},"include_dirs":["recon/renderer/include","recon/libs/appheaders"],"modules":["d3d.ren","soft.ren","d3d.ren@sdk24.2a","soft.ren@sdk24.2a"],"source":"recon/renderer/common/lt1_port_abi.cpp"}}

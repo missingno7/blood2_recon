@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["??1CGradientsPerspective@@UAE@XZ","0x7da0","bind"],["??3@YAXPAX@Z","0x25af0","bind"]],"func":"??_GCGradientsPerspective@@UAEPAXI@Z","obj":"soft_gradients_perspective.obj","problems":[],"qfunc":"??_GCGradientsPerspective@@UAEPAXI@Z","raw_equal":true,"rva":"0x7d00","size":48,"status":"EXACT_MATCH","unique_hit":false}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["_malloc","0x41940","library ok"],["?g_pEnumDevice@@3PAUD3DDeviceNode@@A","0x52ad0","bind"],["_strncpy","0x41a10","library ok"],["?g_pEnumDevice@@3PAUD3DDeviceNode@@A","0x52ad0","bind"],["_strncpy","0x41a10","library ok"],["?g_pModeList@@3PAURMode_t@@A","0x52ad4","bind"],["?g_pModeList@@3PAURMode_t@@A","0x52ad4","bind"]]}

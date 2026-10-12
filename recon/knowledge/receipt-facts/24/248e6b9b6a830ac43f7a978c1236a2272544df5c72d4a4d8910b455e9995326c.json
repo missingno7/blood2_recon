@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?g_bInOptimized2D@@3HA","0x3c028","bind"]],"func":"?d3d_EndOptimized2D@@YAXXZ","obj":"soft_device.obj","problems":[],"qfunc":"?d3d_EndOptimized2D@@YAXXZ","raw_equal":true,"rva":"0x14850","size":16,"status":"EXACT_MATCH","unique_hit":false}}

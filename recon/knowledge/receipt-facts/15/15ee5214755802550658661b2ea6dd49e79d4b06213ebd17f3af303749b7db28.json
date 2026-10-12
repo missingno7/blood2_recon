@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x3f200","func":"?ours_BlendFrameVertices_03f200@@YAXPAUOursModelData@@PAUOursModelAnim@@1KKM@Z","hits":[],"obj":"d3d_model_blend_frame.obj","problems":["191 of 360 unmasked bytes differ at expected rva"],"size":368,"status":"UNPROVEN"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[],"func":"?d3d_DeoptimizeSurface@@YAXPAURSurface@@@Z","obj":"soft_stubs.obj","problems":[],"qfunc":"?d3d_DeoptimizeSurface@@YAXPAURSurface@@@Z","raw_equal":true,"rva":"0x27c00","size":16,"status":"EXACT_MATCH","unique_hit":false}}

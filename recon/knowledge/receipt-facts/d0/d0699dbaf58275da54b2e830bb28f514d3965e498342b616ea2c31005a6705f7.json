@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x1faf0","func":"?d3d_CreateAndLoadTexture@@YAPAURTextureNode@@PAUSharedTexture@@PAUTextureData@@@Z","hits":[],"obj":"d3d_texture.obj","problems":["916 of 1004 unmasked bytes differ at expected rva"],"size":1120,"status":"UNPROVEN"}}

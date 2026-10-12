@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"defines":{"d3d.ren@sdk24.2a":["D3D_SDK242"]},"functions":{"__warm_fact__":"18abd586d8eeebf690d3522df4bb4b8043063959add52b047b2d262b2e53449e"},"include_dirs":["recon/renderer/include","recon/libs/appheaders"],"modules":["d3d.ren","d3d.ren@sdk24.2a"],"source":"recon/renderer/d3d/d3d_dynamic_lightmap.cpp"}}

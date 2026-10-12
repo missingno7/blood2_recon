@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"functions":{"__warm_fact__":"964b886154e6157e14946e752041b9a1a35326e746035c83648619dd280c4908"},"include_dirs":["recon/renderer/include/renderer_jupiter","recon/renderer/include","recon/libs/appheaders"],"modules":["d3d.ren","soft.ren","d3d.ren@sdk24.2a","soft.ren@sdk24.2a"],"source":"recon/renderer/common/drawobjects.cpp"}}

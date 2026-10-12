@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0xbaf0","func":"?ours_DrawQueuedPanningSkyPoly@@YAXPAUWorldPoly@@@Z","hits":[],"obj":"d3d_panning_sky.obj","problems":["1155 of 1180 unmasked bytes differ at expected rva"],"size":1440,"status":"UNPROVEN"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"cflags":{"d3d.ren":"-nologo -Qvc5 -O1 -Qip /MT"},"functions":{"d3d.ren":{"d3d_ClipPolygon":"0x9290","d3d_GetPolyVertices":"0x8f20"}},"include_dirs":["recon/renderer/include","recon/libs/appheaders"],"modules":["d3d.ren"],"source":"recon/renderer/d3d/d3d_clippoly.cpp"}}

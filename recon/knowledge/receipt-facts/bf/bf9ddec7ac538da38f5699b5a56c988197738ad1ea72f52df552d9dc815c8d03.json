@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x3e710","func":"?ours_BlendModelPose@@YAXPAXPAUOursModelAnim@@1KKMPBUDMatrix@@PAU2@@Z","hits":[],"obj":"d3d_model_pose.obj","problems":["287 of 304 unmasked bytes differ at expected rva"],"size":400,"status":"UNPROVEN"}}

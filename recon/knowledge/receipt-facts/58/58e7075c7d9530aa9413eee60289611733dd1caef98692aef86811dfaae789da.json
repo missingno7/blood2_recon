@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"functions":{"d3d.ren":{"d3d_BindWorldTexture":"0xae40"}},"include_dirs":["recon/renderer/include","recon/libs/appheaders","recon/libs/misc/common"],"modules":["d3d.ren"],"source":"recon/renderer/d3d/d3d_bind_world_texture.cpp"}}

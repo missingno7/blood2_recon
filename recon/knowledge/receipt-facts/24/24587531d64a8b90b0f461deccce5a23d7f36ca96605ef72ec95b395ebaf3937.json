@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0xbd00","func":"?ours_DrawParticleBatch@@YAPAUOursParticle@@PAUOursParticleObject@@PAU1@KPAUDMatrix@@HM@Z","hits":[],"obj":"d3d_particle_batch.obj","problems":["1419 of 1520 unmasked bytes differ at expected rva"],"size":1696,"status":"UNPROVEN"}}

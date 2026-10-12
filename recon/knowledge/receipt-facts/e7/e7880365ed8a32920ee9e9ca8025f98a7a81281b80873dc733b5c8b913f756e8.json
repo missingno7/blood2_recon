@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["?d3d_LoadTexture@@YAPAURTexture@@PAUSharedTexture@@KK@Z","0x22030","bind"],["?d3d_LoadTexture@@YAPAURTexture@@PAUSharedTexture@@KK@Z","0x22030","bind"],["?g_pBoundTextures@@3PAPAURTexture@@A","0x53560","bind"],["?r_SetCurrentTexture@@YAXPAURTexture@@@Z","0x8f60","bind"]]}

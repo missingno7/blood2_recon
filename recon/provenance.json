@@ -5667,6 +5667,21 @@
       "softsnd.dll"
      ]
     }
+   ],
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T053711762583Z-sdk-structbank-root-integration-1012-864f2cc3bedd.json",
+     "gate": "recon/results/20261012T053654531061Z-worker-bbd9786c6686.json",
+     "source_sha256": "1cf45239e0798d5bc03b8f0c41fbf1a9bdf66ab74170f297fe7042a0deecce5a",
+     "modules_added": [
+      "d3d.ren@sdk24.2a",
+      "soft.ren@sdk24.2a"
+     ],
+     "new_exact_extents": 11,
+     "new_unique_native_bytes": 672,
+     "compiler_recipe": "unchanged VC5 SP3 /MT source recipe",
+     "retail_protected_declarations": "unchanged"
+    }
    ]
   },
   "recon/engine/units/streamsim/streamsim.cpp": {
@@ -25467,6 +25482,16 @@
      "runtime_mode": "/MT selected using native multithread CRT evidence; literal historic flag inferred",
      "source_bytes_changed": false,
      "strict_native_bytes_unchanged": 659262
+    }
+   ]
+  },
+  "recon/renderer/manifest_visit_pvs.json": {
+   "origin": "OURS reviewed build metadata",
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T053711762583Z-sdk-structbank-root-integration-1012-864f2cc3bedd.json",
+     "gate": "recon/results/20261012T053654531061Z-worker-bbd9786c6686.json",
+     "runtime_recipe": "Four explicit VisitPVS /MT overrides; existing compiler/optimization/source/anchors conserved, completes the effective merged renderer runtime mode."
     }
    ]
   }

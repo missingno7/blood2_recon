@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":null,"func":"?d3d_CopyNoExtra@@YIXPAVTLVertex@@0@Z","hits":["0xc570","0x16f40","0x17c70","0x1b990","0x213a0","0x27cb0","0x27e60","0x28230"],"obj":"d3d_clip.obj","problems":[],"size":16,"status":"CONTENT_EQUIVALENT_AMBIGUOUS"}}

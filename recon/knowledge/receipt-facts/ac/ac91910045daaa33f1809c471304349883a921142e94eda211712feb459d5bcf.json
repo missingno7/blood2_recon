@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"StdLith.lib member linked into both renderers (identical bytes to the engine's Server.dll / Client.exe copies): the engine reconstruction's seeded struct_bank.cpp compiled unchanged with Visual C++ 5.0 SP3 and the engine's StdLith flags."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":{"__warm_fact__":"ae6c9f8519cb8aaa3e9e81c2dd0d1d9a16e1b87ac08469f1d10ccd5fcd5687bc"},"func":"?r_DrawGouraudPolies@@YAXXZ","obj":"d3d_world_gouraud.obj","problems":[],"qfunc":"?r_DrawGouraudPolies@@YAXXZ","raw_equal":true,"rva":"0x24160","size":112,"status":"EXACT_MATCH","unique_hit":true}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x26d0","func":"?ours_ModelFallback_026d0@@YAXKP6AXPAVTLVertex@@0PAM@Z2P6AX00@ZPAX@Z","hits":[],"obj":"d3d_model_fallback.obj","problems":["2376 of 2456 unmasked bytes differ at expected rva"],"size":2816,"status":"UNPROVEN"}}

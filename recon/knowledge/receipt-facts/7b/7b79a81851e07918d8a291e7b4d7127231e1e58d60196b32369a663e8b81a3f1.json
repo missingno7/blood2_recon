@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"flags":["codegen","callee_mismatch(1)"],"func":"??0CGradientsAffine@@QAE@XZ","label":"COMPILER_VARIANT_CANDIDATE","oracle":"soft.ren@sdk24.2a","oracle_rva":"0x79b0","oracle_status":"EXACT_MATCH","ratio_events":1.0,"shipping_delta":"NEAR_CODEGEN_ONLY","target_rva":"0x77b0","target_status":"CODEGEN_EQUIVALENT"}}

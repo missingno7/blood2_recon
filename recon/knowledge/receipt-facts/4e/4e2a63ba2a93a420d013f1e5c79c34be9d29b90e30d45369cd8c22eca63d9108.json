@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?d3d_DestroyTiles@@YAXPAURSurface@@@Z","0x1ded0","bind"],["?dfree@@YAXPAX@Z","0x164a0","bind"]],"func":"?d3d_DeleteSurface@@YAXPAURSurface@@@Z","obj":"d3d_surface.obj","problems":[],"qfunc":"?d3d_DeleteSurface@@YAXPAURSurface@@@Z","raw_equal":true,"rva":"0x1ee30","size":48,"status":"EXACT_MATCH","unique_hit":true}}

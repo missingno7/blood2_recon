@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":{"__warm_fact__":"a851cf7ff1d9b07a05660562c33ac996e183b80e8bf009e3330d83028b92dd5e"},"func":"?SetTexture@CPolyRasterize@@QAEXPAUSoftTextureRef@@@Z","obj":"soft_polyraster.obj","problems":[],"qfunc":"?SetTexture@CPolyRasterize@@QAEXPAUSoftTextureRef@@@Z","raw_equal":true,"rva":"0xa230","size":96,"status":"EXACT_MATCH","unique_hit":true}}

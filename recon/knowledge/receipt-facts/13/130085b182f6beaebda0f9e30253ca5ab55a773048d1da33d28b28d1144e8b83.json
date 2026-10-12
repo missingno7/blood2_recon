@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":{"__warm_fact__":"38e6ca5d0d5b9694151935a17aed4baa66dcd03412e83ec5dd34eaf8227b185a"},"func":"??0CPolyRasterize@@QAE@XZ","obj":"soft_polyraster.obj","problems":[],"qfunc":"??0CPolyRasterize@@QAE@XZ","raw_equal":true,"rva":"0xa2c0","size":112,"status":"EXACT_MATCH","unique_hit":true}}

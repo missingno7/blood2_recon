@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["d3d_sky.obj!.bss","0x5479c","bind"],["d3d_sky.obj!.bss","0x5479c","bind"],["d3d_sky.obj!.bss","0x5479c","bind"]],"func":"?r_InitSkyClipperPolies@@YAXXZ","obj":"d3d_sky.obj","problems":[],"qfunc":"?r_InitSkyClipperPolies@@YAXXZ","raw_equal":true,"rva":"0x2e450","size":16,"status":"EXACT_MATCH","unique_hit":false}}

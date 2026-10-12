@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?g_LitPolyHead@@3PAULitPoly@@A","0x52acc","bind"]],"func":"?r_InitLitPolyList@@YAXXZ","obj":"common_draw.obj","problems":[],"qfunc":"?r_InitLitPolyList@@YAXXZ","raw_equal":true,"rva":"0x135b0","size":16,"status":"EXACT_MATCH","unique_hit":true}}

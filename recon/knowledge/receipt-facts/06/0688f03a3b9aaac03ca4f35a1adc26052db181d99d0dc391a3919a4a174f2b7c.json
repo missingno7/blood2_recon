@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"func":"?d3d_GetPFFlagString@@YAPADK@Z","oracle":"d3d.ren@sdk24.2a","oracle_rva":"0x1e150","oracle_status":"EXACT_MATCH","target_rva":"0x1f600","target_status":"EXACT_MATCH"}}

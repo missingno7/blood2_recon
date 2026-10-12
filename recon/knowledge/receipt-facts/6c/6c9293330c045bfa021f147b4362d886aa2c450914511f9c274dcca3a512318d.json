@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["?g_pPageInRenderContext@@3PAURenderContext@@A","0x4aee4","bind"],["?g_pPageInDrawContext@@3PAULightmapPageInState@@A","0x4aee0","bind"],["d3d_lightmap_pages.obj!?d3d_AssignWorldPolyLightmap.@@YAHPAURenderContext@@PAULightmapPageInState@@PAUWorldPoly@@@Z","0x312dc","bind"]]}

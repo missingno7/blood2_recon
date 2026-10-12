@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d.ren":{"d3d_BuildLightmap":"0x361f0","d3d_InitLightmapStuff":"0x36970","r_InitSaturateTable":"0x369d0"},"d3d.ren@sdk24.2a":{"d3d_BuildLightmap":"0x30420","d3d_InitLightmapStuff":"0x30bc0","r_InitSaturateTable":"0x30c00"}}}

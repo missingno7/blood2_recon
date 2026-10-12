@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"r_ClearLitPolyList":"0x19f0","r_DrawCommonInit":"0x1a80","r_DrawCommonTerm":"0x1a50","r_InitFrame":"0x1b00","r_InitFrustrum":"0x3d60","r_InitFrustrum2":"0x2360","r_InitLitPolyList":"0x1af0","r_IsPortalVisible":"0x1830","r_SetupFastProjection":"0x19a0","r_SetupPerspectiveMatrix":"0x16b0","r_SetupSkyStuff":"0x1750"}}

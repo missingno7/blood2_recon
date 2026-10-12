@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"soft.ren":{"d3d_BlitToScreen3D":"0x23ea0","d3d_Clear":"0x24000","d3d_InitFrameStuff":"0x240b0","d3d_RenderScene":"0x23ec0"},"soft.ren@sdk24.2a":{"d3d_BlitToScreen3D":"0x20710","d3d_Clear":"0x20860","d3d_InitFrameStuff":"0x20910","d3d_RenderScene":"0x20730"}}}

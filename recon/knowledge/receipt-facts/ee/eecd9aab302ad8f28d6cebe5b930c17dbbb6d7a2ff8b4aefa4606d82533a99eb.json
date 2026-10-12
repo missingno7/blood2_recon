@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"functions":{"soft.ren":{"d3d_GetSphereClipFlags":"0x1ac70"}},"include_dirs":["recon/renderer/include","recon/libs/appheaders"],"modules":["soft.ren"],"source":"recon/renderer/common/setupmodel.cpp"}}

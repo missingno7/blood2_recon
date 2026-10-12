@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"001: unresolved external symbol \"int g_CV_DrawWorld\" (?g_CV_DrawWorld@@3HA)\nD:\\Prog\\blood2_recon\\candidates\\fullgame-renderer-unresolved-source-1012\\fragment-links\\soft.ren@sdk24.2a\\fragment-only\\renderer.ren : fatal error LNK1120: 116 unresolved externals\n"}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?g_pCurTexture@@3PAUSoftTextureRef@@A","0x37b20","bind"]],"func":"?d3d_DisableTexture@@YAXXZ","obj":"soft_texture.obj","problems":[],"qfunc":"?d3d_DisableTexture@@YAXXZ","raw_equal":true,"rva":"0x257f0","size":16,"status":"EXACT_MATCH","unique_hit":false}}

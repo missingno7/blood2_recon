@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x22760","func":"?ours_DrawLineSystem_24930@@YAXPAUOursLineSystemObject@@@Z","hits":[],"obj":"d3d_line_systems.obj","problems":["1604 of 1716 unmasked bytes differ at expected rva"],"size":2032,"status":"UNPROVEN"}}

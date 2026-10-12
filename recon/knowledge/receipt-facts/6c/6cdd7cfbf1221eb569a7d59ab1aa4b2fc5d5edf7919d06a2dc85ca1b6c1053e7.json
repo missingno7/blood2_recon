@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"cflags":"-nologo -Qvc5 -O2 -Qip /MT","compiler":"icl.exe","defines":["WIN32","RENDERER_SOFT"],"dx":"dx61sdk","image":"build/engine_evidence/ltsdk242/data/core/soft.ren","include_dirs":[],"oracle_of":"soft.ren","toolchain":"intel_cc_2.4"}}

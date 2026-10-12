@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x241d0","func":"?ours_AddDynamicLightToWorldBsp@@YAXPAULTObject@@@Z","hits":[],"obj":"d3d_world_light_add.obj","problems":["917 of 1108 unmasked bytes differ at expected rva"],"size":1248,"status":"UNPROVEN"}}

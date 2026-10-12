@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"?d3d_NullPreFrameCallback@@YAXXZ: folded empty body at 0x27c00 with ?d3d_DeoptimizeSurface@@YAXPAURSurface@@@Z, ?d3d_DestroyTiles@@YAXPAURSurface@@@Z, ?d3d_ReadExtraConsoleVariables@@YAXXZ, ?d3d_RenderCommand@@YAXHPAPAD@Z (not reconstructed; identical code by ICF)"}

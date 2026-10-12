@@ -1453,19 +1453,27 @@
    "_doc": "StdLith.lib member linked into both renderers (identical bytes to the engine's Server.dll / Client.exe copies): the engine reconstruction's seeded struct_bank.cpp compiled unchanged with Visual C++ 5.0 SP3 and the engine's StdLith flags.",
    "modules": [
     "d3d.ren",
-    "soft.ren"
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
    ],
    "toolchain": {
     "d3d.ren": "msvc5_sp3",
-    "soft.ren": "msvc5_sp3"
+    "soft.ren": "msvc5_sp3",
+    "d3d.ren@sdk24.2a": "msvc5_sp3",
+    "soft.ren@sdk24.2a": "msvc5_sp3"
    },
    "compiler": {
     "d3d.ren": "cl.exe",
-    "soft.ren": "cl.exe"
+    "soft.ren": "cl.exe",
+    "d3d.ren@sdk24.2a": "cl.exe",
+    "soft.ren@sdk24.2a": "cl.exe"
    },
    "cflags": {
     "d3d.ren": "/nologo /MT /W3 /GX /O2 /D NDEBUG /D _WINDOWS /D _MBCS",
-    "soft.ren": "/nologo /MT /W3 /GX /O2 /D NDEBUG /D _WINDOWS /D _MBCS"
+    "soft.ren": "/nologo /MT /W3 /GX /O2 /D NDEBUG /D _WINDOWS /D _MBCS",
+    "d3d.ren@sdk24.2a": "/nologo /MT /W3 /GX /O2 /D NDEBUG /D _WINDOWS /D _MBCS",
+    "soft.ren@sdk24.2a": "/nologo /MT /W3 /GX /O2 /D NDEBUG /D _WINDOWS /D _MBCS"
    },
    "include_dirs": [
     "recon/libs/stdlith",
@@ -1488,6 +1496,21 @@
      "?sb_Term2@@YAXPAUStructBank_t@@H@Z": "0x28580",
      "?sb_Term@@YAXPAUStructBank_t@@@Z": "0x285c0",
      "?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z": "0x285d0"
+    },
+    "d3d.ren@sdk24.2a": {
+     "?sb_Init@@YAXPAUStructBank_t@@KK@Z": "0x36d30",
+     "?sb_Init2@@YAHPAUStructBank_t@@KKK@Z": "0x36d80",
+     "?sb_Term2@@YAXPAUStructBank_t@@H@Z": "0x36db0",
+     "?sb_Term@@YAXPAUStructBank_t@@@Z": "0x36df0",
+     "?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z": "0x36e00"
+    },
+    "soft.ren@sdk24.2a": {
+     "?sb_Init@@YAXPAUStructBank_t@@KK@Z": "0x249b0",
+     "?sb_Init2@@YAHPAUStructBank_t@@KKK@Z": "0x24a00",
+     "?sb_FreeAll@@YAXPAUStructBank_t@@@Z": "0x24a30",
+     "?sb_Term2@@YAXPAUStructBank_t@@H@Z": "0x24a70",
+     "?sb_Term@@YAXPAUStructBank_t@@@Z": "0x24ab0",
+     "?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z": "0x24ac0"
     }
    },
    "not_linked": {
@@ -1497,6 +1520,13 @@
     ],
     "soft.ren": [
      "?sb_FreeAll@@YAXPAUStructBank_t@@@Z",
+     "?sb_IsObjectAllocated@@YAHPAUStructBank_t@@PAX@Z"
+    ],
+    "d3d.ren@sdk24.2a": [
+     "?sb_FreeAll@@YAXPAUStructBank_t@@@Z",
+     "?sb_IsObjectAllocated@@YAHPAUStructBank_t@@PAX@Z"
+    ],
+    "soft.ren@sdk24.2a": [
      "?sb_IsObjectAllocated@@YAHPAUStructBank_t@@PAX@Z"
     ]
    }

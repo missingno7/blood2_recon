@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x148c0","func":"?d3d_CreateContext@@YAPAURenderContext@@PAURenderContextInit@@@Z","hits":[],"obj":"soft_device.obj","problems":["616 of 832 unmasked bytes differ at expected rva"],"size":864,"status":"UNPROVEN"}}

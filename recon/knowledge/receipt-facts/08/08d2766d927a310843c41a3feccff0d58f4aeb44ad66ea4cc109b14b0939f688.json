@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x71e0","func":"?ClipFar@@YAHPAVTLVertex@@AAPAV1@AAH1@Z","hits":[],"obj":"d3d_clip.obj","problems":["8 of 700 unmasked bytes differ at expected rva"],"size":720,"status":"UNPROVEN"}}

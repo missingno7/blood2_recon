@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["?ours_ModelDistance@@3MA","0x5240c","bind"],["?g_pWorldBsp@@3PAUWorldBsp@@A","0x52a64","bind"],["d3d_model_shadow_helpers.obj!.data1","0x57200","bind"],["d3d_model_shadow_helpers.obj!.data1","0x57204","FP literal ok"],["?ours_QueryWorldNode_00c390@@YAPAUNode@@PAU1@PAV?$_CVector@M@@11PAUOursModelPlaneHit@@P6AX0@Z@Z","0xc390","bind"]]}

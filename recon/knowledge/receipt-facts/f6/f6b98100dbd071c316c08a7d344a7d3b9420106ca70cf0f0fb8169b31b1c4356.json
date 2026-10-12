@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"?d3d_SetDualPassLMStates@@YAXXZ: folded empty body at 0x36360 with ?DummyIterateLeaf@@YAXPAULeaf@@K@Z, ?DummyIterateObject@@YAXPAULTObject@@K@Z, ?d3d_NullPreFrameCallback@@YAXXZ, ?d3d_SetSoftSky@@YAXPAPAUSharedTexture@@@Z (not reconstructed; identical code by ICF)"}

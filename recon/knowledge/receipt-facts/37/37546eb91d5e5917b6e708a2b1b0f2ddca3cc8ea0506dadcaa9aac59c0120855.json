@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"functions":{"__warm_fact__":"b78f37208e41953b77af176a0f8b645c831ede5c80b9d031097dbd841d0bd6d3"},"include_dirs":["recon/renderer/include","recon/libs/appheaders","recon/libs/misc/released","recon/libs/misc/common"],"modules":["soft.ren","soft.ren@sdk24.2a"],"source":"recon/renderer/soft/soft_objectqueues.cpp"}}

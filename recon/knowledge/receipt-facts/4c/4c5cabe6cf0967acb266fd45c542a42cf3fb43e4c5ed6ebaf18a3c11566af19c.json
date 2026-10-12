@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["??2@YAPAXI@Z","0x28810","bind"]],"func":"?Init@CSLEdgeTable@@QAEHH@Z","obj":"soft_scanline.obj","problems":[],"qfunc":"?Init@CSLEdgeTable@@QAEHH@Z","raw_equal":true,"rva":"0x13590","size":112,"status":"EXACT_MATCH","unique_hit":true}}

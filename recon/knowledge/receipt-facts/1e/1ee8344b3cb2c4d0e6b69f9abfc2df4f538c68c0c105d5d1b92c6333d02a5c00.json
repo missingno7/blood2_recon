@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?sb_Term2@@YAXPAUStructBank_t@@H@Z","0x36db0","bind"]],"func":"?sb_Term@@YAXPAUStructBank_t@@@Z","obj":"struct_bank.obj","problems":[],"qfunc":"?sb_Term@@YAXPAUStructBank_t@@@Z","raw_equal":true,"rva":"0x36df0","size":16,"status":"EXACT_MATCH","unique_hit":true}}

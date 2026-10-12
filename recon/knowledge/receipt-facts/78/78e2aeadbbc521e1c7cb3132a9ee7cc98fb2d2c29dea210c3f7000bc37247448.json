@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?g_CV_FixTJunc@@3HA","0x52c58","bind"]],"func":"?d3d_GetPolyVertices@@YAXPAUWorldPoly@@PAPAUSPolyVertex@@PAH@Z","obj":"d3d_clippoly.obj","problems":[],"qfunc":"?d3d_GetPolyVertices@@YAXPAUWorldPoly@@PAPAUSPolyVertex@@PAH@Z","raw_equal":true,"rva":"0x8f20","size":64,"status":"EXACT_MATCH","unique_hit":true}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":null,"func":"?sb_FreeAll@@YAXPAUStructBank_t@@@Z","hits":["0x28540"],"obj":"struct_bank.obj","problems":["declared not_linked, but its relocation-masked pattern occurs in the image (1 hit(s); generic for tiny functions)"],"size":64,"status":"NOT_LINKED_UNCONFIRMED"}}

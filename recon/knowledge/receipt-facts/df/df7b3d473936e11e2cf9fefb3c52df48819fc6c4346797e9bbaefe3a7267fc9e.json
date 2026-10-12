@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[],"func":"?d3d_LightmapPortalVisible@@YAHPAX@Z","obj":"d3d_lightmap_pages.obj","problems":[],"qfunc":"d3d_lightmap_pages.obj!?d3d_LightmapPortalVisible@@YAHPAX@Z","raw_equal":true,"rva":"0x364f0","size":16,"status":"EXACT_MATCH","unique_hit":true}}

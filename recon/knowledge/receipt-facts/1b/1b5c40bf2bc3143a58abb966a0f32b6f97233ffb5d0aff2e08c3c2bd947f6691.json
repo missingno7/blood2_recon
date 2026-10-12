@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[["?g_pD3DDevice@@3PAUIDirect3DDevice3@@A","0x49228","bind"],["?g_pD3DDevice@@3PAUIDirect3DDevice3@@A","0x49228","bind"]],"func":"?r_UnsetSinglePassLMStates@@YAXXZ","obj":"d3d_world_dispatch.obj","problems":[],"qfunc":"?r_UnsetSinglePassLMStates@@YAXXZ","raw_equal":true,"rva":"0x33c90","size":64,"status":"EXACT_MATCH","unique_hit":true}}
