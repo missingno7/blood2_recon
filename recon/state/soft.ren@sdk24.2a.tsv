@@ -1,7 +1,5 @@
 object	symbol	rva	size	status	tu
 3d_ops.obj	?d3d_CalcLightAdd@@YAXPAULTObject@@PAV?$_CVector@M@@@Z	0x1000	304	EXACT_MATCH	recon/renderer/common/3d_ops.cpp
-appheaders_inl_plain.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0x1450	608	EXACT_MATCH	recon/renderer/common/appheaders_inl.cpp
-appheaders_inl_plain.obj	?Mat_Identity@@YAXPAUDMatrix@@@Z	0x19c70	64	EXACT_MATCH	recon/renderer/common/appheaders_inl.cpp
 common_draw.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0x1450	608	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?Mat_Identity@@YAXPAUDMatrix@@@Z	0x19c70	64	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_ClearLitPolyList@@YAXXZ	0x19f0	96	EXACT_MATCH	recon/renderer/common/common_draw.cpp

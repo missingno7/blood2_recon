@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"object":"appheaders_inl_h.obj","rva":"0x1b940","size":"128","status":"EXACT_MATCH","symbol":"?MatVMul_H@@YAMPAV?$_CVector@M@@PAUDMatrix@@0@Z","tu":"recon/renderer/common/appheaders_inl.cpp"}}

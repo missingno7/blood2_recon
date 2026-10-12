@@ -1243,30 +1243,21 @@
    },
    "functions": {
     "d3d.ren": {
-     "Mat_Identity": "0x2a180",
-     "MatMul": "0xfb60",
      "MatVMul": "0x2e460",
      "MatVMul_3x3": "0xfd80",
      "dl_Insert": "0x8f00"
     },
     "soft.ren": {
-     "Mat_Identity": "0x1ac30",
-     "MatMul": "0x13d0",
      "MatVMul": "0x1dbf0",
      "MatVMul_3x3": "0xe2a0",
      "MatVMul_InPlace_3x3": "0xeb50"
     },
     "d3d.ren@sdk24.2a": {
-     "Mat_Identity": "0x281d0",
-     "MatMul": "0xfae0",
      "MatVMul": "0x2a960",
      "MatVMul_3x3": "0xfde0",
      "dl_Insert": "0xb730"
     },
-    "soft.ren@sdk24.2a": {
-     "Mat_Identity": "0x19c70",
-     "MatMul": "0x1450"
-    }
+    "soft.ren@sdk24.2a": {}
    },
    "not_linked": {
     "soft.ren@sdk24.2a": [

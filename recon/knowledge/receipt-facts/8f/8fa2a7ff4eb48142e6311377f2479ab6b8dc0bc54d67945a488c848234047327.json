@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"5badb752dbcd6355a666d5b88aa9fd5e27291c16edc76f1b5258468d994f1809","equal":true,"expected_sha256":"5badb752dbcd6355a666d5b88aa9fd5e27291c16edc76f1b5258468d994f1809","kind":"reported library input","path":"C:\\tools\\msvc5_sp3\\VC\\LIB\\user32.lib"}}

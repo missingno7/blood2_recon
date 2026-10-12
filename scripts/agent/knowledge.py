@@ -473,7 +473,7 @@ def _next_ranking_evidence():
 
 def _task_reason(task, no_source_bytes):
     task['no_source_bytes'] = int(no_source_bytes)
-    task['why'] = '%s; no-source native bytes: %d' % (str(task['why']).rstrip('; '), no_source_bytes)
+    task['why'] = '%s; native bytes without current emitted-source evidence: %d' % (str(task['why']).rstrip('; '), no_source_bytes)
     return task
 
 
@@ -518,7 +518,7 @@ def next_tasks(capability=None):
             has_owner = bool(label) and not str(label).startswith('(unlabelled ')
             unwritten = bool(rows) and not any_compiled and not k.get('sources') and has_owner and has_support
             if unwritten:
-                why = 'Unwritten coherent region with TU ownership and ancestry/layout support'
+                why = 'Region needs current emitted-source evidence, with TU ownership and ancestry/layout support'
                 rank_band, rank_subband = 0, 0
             elif any_compiled or k.get('sources'):
                 why = 'Recover supported region in existing source/TU context'

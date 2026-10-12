@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"52cf776fef327cff805828da63f405b169f776812a918124f35b26ecfde5844a","equal":true,"expected_sha256":"52cf776fef327cff805828da63f405b169f776812a918124f35b26ecfde5844a","kind":"compiler executable","path":"C:\\tools\\intel_cc_3.0_p98309\\bin\\icl.exe"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"-defaultlib:libm -defaultlib:LIBC -defaultlib:OLDNAMES -export:_RenderDLLSetup  -export:_FreeModeList  -export:_GetSupportedModes  -defaultlib:libm -defaultlib:LIBC -defaultlib:OLDNAMES"}

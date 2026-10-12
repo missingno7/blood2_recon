@@ -17,8 +17,6 @@
 void *g_AppHeadersInlines[] =
 {
 #ifdef INL_SET_PLAIN
-	(void *)Mat_Identity,
-	(void *)MatMul,
 	(void *)MatVMul,
 	(void *)MatVMul_3x3,
 #ifdef INL_SOFT

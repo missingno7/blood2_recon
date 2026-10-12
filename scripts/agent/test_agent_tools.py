@@ -342,7 +342,8 @@ class NextTaskRankingTests(Base):
         self.assertEqual(scopes[-1],'engine/bounded')
         self.assertEqual(tasks[0]['no_source_bytes'],3500)
         self.assertIn('ownership and ancestry/layout support',tasks[0]['why'])
-        self.assertIn('no-source native bytes: 3500',tasks[0]['why'])
+        self.assertIn('native bytes without current emitted-source evidence: 3500',tasks[0]['why'])
+        self.assertNotIn('Unwritten',tasks[0]['why'])
         self.assertEqual(next(t for t in tasks if t['scope']=='regions/written')['no_source_bytes'],0)
 
 

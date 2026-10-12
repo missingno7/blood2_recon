@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"call_rva":"0x106b9","caller_rva":"0x106a0","caller_size":64,"helper":"MatVMul_3x3","instruction_hex":"e822f7ffff","known_caller_source":[{"name":"MatVMul_InPlace_3x3","object":"appheaders_inl_o1.obj","source":"recon/renderer/common/appheaders_inl_o1.cpp"}],"size_evidence":"existing accepted strict extent","target_rva":"0xfde0"}}

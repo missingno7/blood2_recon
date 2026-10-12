@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"call_rva":"0x2281a","caller_rva":"0x22760","caller_size":6032,"helper":"MatVMul_H","instruction_hex":"e821d5feff","known_caller_source":[{"name":"ours_DrawLineSystem_24930","object":"d3d_line_systems.obj","source":"recon/renderer/d3d/d3d_line_systems.cpp"}],"size_evidence":"next known manifest start, not proved extent","target_rva":"0xfd40"}}

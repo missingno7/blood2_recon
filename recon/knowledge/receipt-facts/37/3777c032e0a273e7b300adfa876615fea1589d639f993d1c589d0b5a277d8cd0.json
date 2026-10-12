@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[],"func":"?Mat_Identity@@YAXPAUDMatrix@@@Z","obj":"common_draw.obj","problems":[],"qfunc":"?Mat_Identity@@YAXPAUDMatrix@@@Z","raw_equal":true,"rva":"0x2a180","size":64,"status":"EXACT_MATCH","unique_hit":true}}

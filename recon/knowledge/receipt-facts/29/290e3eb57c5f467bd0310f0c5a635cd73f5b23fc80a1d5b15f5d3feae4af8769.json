@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"expected":"0x2360","func":"?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z","hits":[],"obj":"common_draw.obj","problems":["3755 of 3936 unmasked bytes differ at expected rva"],"size":4080,"status":"UNPROVEN"}}

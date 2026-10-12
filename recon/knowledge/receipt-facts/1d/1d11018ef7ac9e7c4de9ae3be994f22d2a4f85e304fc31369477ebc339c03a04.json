@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"call_rva":"0x2e978","caller_rva":"0x2e7f0","caller_size":7565,"helper":"MatVMul_InPlace_3x3","instruction_hex":"e8731cfeff","known_caller_source":[{"name":"r_DrawRotatableSprite","object":"drawsprite.obj","source":"recon/renderer/common/drawsprite.cpp"}],"size_evidence":"inventory","target_rva":"0x105f0"}}

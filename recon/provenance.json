@@ -6422,7 +6422,7 @@
   },
   "recon/renderer/common/appheaders_inl.cpp": {
    "origin": "binary-guided own",
-   "evidence": "Existing source header; preserved unchanged",
+   "evidence": "OURS residual inline-emission proxy using ORIGINAL_RELEASED_SOURCE header helpers. Removed forced Mat_Identity/MatMul references after proving current genuinely used common_draw emitters; historical first-emitter TU remains unknown. Remaining forced references and constant-pool ownership remain explicit source debt.",
    "proofs": [
     {
      "manifest": "recon/renderer/manifest.json",
@@ -6450,6 +6450,18 @@
       "d3d.ren",
       "d3d.ren@sdk24.2a"
      ]
+    }
+   ],
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T043600530271Z-renderer-cleanup-root-integration-1012-59573f3260c0.json",
+     "gate": "recon/results/20261012T043501171277Z-worker-16b91c9668a2.json",
+     "sha256": "1120e1a4954bb09886489f94adb6df563fdacd7c5af771f3d28cd3fcab778d78",
+     "retired_helpers": [
+      "Mat_Identity",
+      "MatMul"
+     ],
+     "unique_native_coverage_unchanged": true
     }
    ]
   },

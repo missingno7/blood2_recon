@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"caller":null,"caller_status":null,"native_manifest_caller":false,"object":"appheaders_inl_o1.obj","offset":4,"reference_class":"forced proxy anchor","reference_kind":6,"section":".data","source":"recon/renderer/common/appheaders_inl_o1.cpp","used_native_caller":false}}

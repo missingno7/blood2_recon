@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"call_rva":"0x197b6","caller_rva":"0x18130","caller_size":5873,"helper":"MatVMul_H","instruction_hex":"e845afffff","known_caller_source":[],"size_evidence":"inventory","target_rva":"0x14700"}}

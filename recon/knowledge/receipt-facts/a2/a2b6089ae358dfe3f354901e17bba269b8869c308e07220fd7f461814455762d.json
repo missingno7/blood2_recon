@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Every old row retains native RVA,size,EXACT_MATCH and empty helper relocation/constant-pool dependencies. Existing natural owner already has the same accepted facts; this is identity-conservation evidence, not permission to collapse claims."}

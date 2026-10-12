@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"a996cf8e569b6f2dd0a478119a57c325733af545ffee2e6c6fa7dba40bfba260","equal":true,"expected_sha256":"a996cf8e569b6f2dd0a478119a57c325733af545ffee2e6c6fa7dba40bfba260","kind":"reported library input","path":"C:\\tools\\msvc5_sp3\\VC\\LIB\\winmm.lib"}}

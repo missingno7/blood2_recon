@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"37cadc2a03d84334fb0e1e3f9c2bfea62e0d294e5e69972e9eabe39f8db9aeab","equal":true,"expected_sha256":"37cadc2a03d84334fb0e1e3f9c2bfea62e0d294e5e69972e9eabe39f8db9aeab","kind":"reported library input","path":"C:\\tools\\dx61sdk\\LIB\\ddraw.lib"}}

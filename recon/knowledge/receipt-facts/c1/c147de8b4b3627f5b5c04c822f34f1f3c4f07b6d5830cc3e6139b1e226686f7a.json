@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"call_rva":"0x283cc","caller_rva":"0x28370","caller_size":206,"helper":"MatVMul_InPlace_H","instruction_hex":"e8afdcffff","known_caller_source":[{"name":"ours_DrawModelDebugEdge_28370","object":"d3d_model_debug_bounds.obj","source":"recon/renderer/d3d/d3d_model_debug_bounds.cpp"}],"size_evidence":"inventory","target_rva":"0x26080"}}

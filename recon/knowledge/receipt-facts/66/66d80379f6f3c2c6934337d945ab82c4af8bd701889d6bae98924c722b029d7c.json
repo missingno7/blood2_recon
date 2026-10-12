@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"object":"appheaders_inl_o1.obj","rva":"0x8ec0","size":"64","status":"EXACT_MATCH","symbol":"?sb_Allocate@@YAPAXPAUStructBank_t@@@Z","tu":"recon/renderer/common/appheaders_inl_o1.cpp"}}
