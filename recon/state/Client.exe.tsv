@@ -169,6 +169,7 @@ ClientShell.obj	?cs_MaybeSetMasterPalette@@YAXPAVCClientShell@@PAUMainWorld_t@@@
 ClientShell.obj	?cs_UnloadWorld@@YAXPAVCClientShell@@@Z	0x11430	32	EXACT_MATCH	recon/engine/units/engine_avp2/ClientShell.cpp
 ClientShell.obj	?cs_UpdateSurfaceEffects@@YAXPAVCClientShell@@@Z	0x10c10	128	EXACT_MATCH	recon/engine/units/engine_avp2/ClientShell.cpp
 DPlayDriver2.obj	?AddServerPlayerConnection@CDPlayDriver2@@QAEHXZ	0x209b0	400	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	?AddService@CDPlayDriver2@@QAEPAVOursDPlayService@@PAU_GUID@@PAD@Z	0x1f580	384	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?ClearConnections@CDPlayDriver2@@QAEXXZ	0x20280	112	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?ClearServices@CDPlayDriver2@@QAEXXZ	0x1f420	112	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?ConnectTCP@CBaseDriver@@UAEKPAD@Z	0x1ec70	16	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
@@ -208,6 +209,7 @@ DPlayDriver2.obj	?ReleaseNames@OursDPlaySession@@QAEXXZ	0x1efe0	80	EXACT_MATCH	r
 DPlayDriver2.obj	?Reset@OursBufferedDPlaySession@@QAEXXZ	0x1ee00	64	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?SaveProviderGuid@CDPlayDriver2@@QAEXPAU_GUID@@@Z	0x1f550	48	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?SelectService@CBaseDriver@@UAEKPAUBaseService@@@Z	0x1ec80	16	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	?SelectService@CDPlayDriver2@@UAEKPAUBaseService@@@Z	0x1f810	240	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?SendPacket@CDPlayDriver2@@UAEKPAXKKPAVCBaseConn@@@Z	0x201f0	80	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?SendTcpIp@CBaseDriver@@UAEKPBXKPBDK@Z	0x1eca0	16	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?Set@OursDPlayService@@QAEHPAU_GUID@@PADPAVCDPlayDriver2@@@Z	0x1f190	128	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp

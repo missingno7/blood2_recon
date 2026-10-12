@@ -533,8 +533,6 @@ static BOOL FAR PASCAL ours_DPlay_EnumerateSession_1f9e0(
     LPDWORD timeout,
     DWORD flags,
     LPVOID context);
-static void ours_DPlay_ClearServicesExcept_OURS(
-    CDPlayDriver2 *driver, OursDPlayService *keep);
 
 // Native 0x1f700/0x1f730 clear the inline name and enter the base vtable phase.
 // C++ supplies the corresponding destructor phase for this OURS layout.
@@ -576,14 +574,16 @@ BOOL OursDPlayService::IsTCP()
 }
 
 // Native 0x1f580: allocate/initialize an internal provider and append it.
-// Array Add failure leaves the allocated provider alive, as the native return path does.
+// OURS: separate guard returns, no name-clearing store before Set (Server debug 0x16e21 has none,
+// the constructor clears the name), Set failure deletes, Add result is ignored.
 OursDPlayService *CDPlayDriver2::AddService(GUID *guid, char *name)
 {
-    if (guid == 0 || name == 0)
+    if (guid == 0)
+        return 0;
+    if (name == 0)
         return 0;
 
     OursDPlayService *service = new OursDPlayService;
-    service->ours_name08[0] = 0;
     if (!service->Set(guid, name, this))
     {
         delete service;
@@ -677,21 +677,12 @@ BOOL CDPlayDriver2::HasProvider(OursDPlayService *service)
     return FALSE;
 }
 
-static void ours_DPlay_ClearServicesExcept_OURS(
-    CDPlayDriver2 *driver, OursDPlayService *keep)
-{
-    DWORD count = driver->ours_services115c.GetSize();
-    for (DWORD i = 0; i < count; ++i)
-    {
-        OursDPlayService *service = driver->ours_services115c[i];
-        if (service != 0 && service != keep)
-            delete service;
-    }
-    driver->ours_services115c.SetSize(0);
-}
 
 // Native 0x1f810 validates registration/owner, creates DirectPlay, QIs v3A,
 // then retains only the selected provider object.
+// OURS: Server debug 0x16fe7 keeps the GUID pointer test, the owner check, and an inline
+// ClearServicesExcept loop with a GetSize() re-read per iteration, ending in Term(); the native
+// shared return-1 block is placed last (if-block with success return, then return 1).
 DRESULT CDPlayDriver2::SelectService(BaseService *baseService)
 {
     if (baseService == 0)
@@ -701,8 +692,12 @@ DRESULT CDPlayDriver2::SelectService(BaseService *baseService)
         return 1;
     if (service->ours_owner04 != this)
         return 1;
-
-    HRESULT result = DirectPlayCreate(&service->ours_guid88, &ours_directPlay1174, 0);
+    // OURS: debug 0x16fe7 obtains the GUID through an accessor (thunk 0x1ffa -> 0x1a320, returns this+0x88) and tests
+    // the result before DirectPlayCreate; release inlines it to the address test kept here.
+    GUID *guid = &service->ours_guid88;
+    if (guid == 0)
+        return 1;
+    HRESULT result = DirectPlayCreate(guid, &ours_directPlay1174, 0);
     if (result != DP_OK)
         return 1;
     if (ours_directPlay1174 == 0)
@@ -711,12 +706,19 @@ DRESULT CDPlayDriver2::SelectService(BaseService *baseService)
         IID_IDirectPlay3A, (void **)&ours_directPlay3_117c);
     if (result != DP_OK)
         return 1;
-    if (ours_directPlay3_117c == 0)
-        return 1;
-
-    ours_DPlay_ClearServicesExcept_OURS(this, service);
-    ours_selectedService11ac = service;
-    return 0;
+    if (ours_directPlay3_117c != 0)
+    {
+        for (DWORD i = 0; i < ours_services115c.GetSize(); ++i)
+        {
+            OursDPlayService *element = ours_services115c[i];
+            if (element != 0 && element != service)
+                delete element;
+        }
+        ours_services115c.Term();
+        ours_selectedService11ac = service;
+        return 0;
+    }
+    return 1;
 }
 
 // Native 0x1f900 requires both DirectPlay3A and the owning NetMgr before clearing
@@ -740,19 +742,21 @@ DWORD CDPlayDriver2::EnumerateSessions()
 
 // Native 0x1fa10 allocates an owned descriptor view and appends it; the callback
 // discards this return value, matching the declared OURS helper's pointer result.
+// OURS: the session local has the Add element type (OursDPlaySession*), so Add takes its
+// frame slot by reference without a conversion temporary (Server debug 0x17283 [ebp-4]).
 OursBufferedDPlaySession *CDPlayDriver2::AddSession(DPSESSIONDESC2 *descriptor)
 {
     if (descriptor == 0)
         return 0;
 
-    OursBufferedDPlaySession *session = new OursBufferedDPlaySession(this);
+    OursDPlaySession *session = new OursBufferedDPlaySession(this);
     if (!session->SetDesc(descriptor))
     {
         delete session;
         return 0;
     }
     ours_sessions50.Add(session);
-    return session;
+    return (OursBufferedDPlaySession *)session;
 }
 
 // Exact IDirectPlay2::EnumSessions callback body at native 0x1f9e0.
