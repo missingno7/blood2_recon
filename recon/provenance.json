@@ -4738,7 +4738,18 @@
      "source_sha256": "75316f7eb96950a0ec27c5472bfedf054884def56ee75af6af5c664976fc8a65"
     }
    ],
-   "d3d_unit_split": "Provisional packaging (OURS), not a native unit boundary: the D3D builds compile the file in parts (DRAWSPRITE_PART 1 drawsprite.obj: bias/projection helpers and r_DrawRotatableSprite; 2 drawsprite_list.obj: r_DrawSprite and d3d_DrawSprites; 3, B2 only, drawsprite_xform.obj: d3d_TransformSpriteVerts). It reproduces the plain stack entry of the bias projector 0x2e6d0 (called with a plain call from r_DrawSprite at 0x32bd0), which a single-unit compile gives a -Qip register entry. Native counter-evidence: the rotatable body 0x2e7f0 and the colour helper 0x2e4c0 take register arguments (static -Qip convention), so natively they share r_DrawSprite's unit; the native r_DrawSprite (9,378 B, ours 5.8 KB) probably exhausts its inline budget. B2 d3d_TransformSpriteVerts natively lies in the polygrid unit (0x2cbd0, pool constant 0x58ec0), whose pool order needs r_DrawPolyGrid first."
+   "d3d_unit_split": "Provisional packaging (OURS), not a native unit boundary: the D3D builds compile the file in parts (DRAWSPRITE_PART 1 drawsprite.obj: bias/projection helpers and r_DrawRotatableSprite; 2 drawsprite_list.obj: r_DrawSprite and d3d_DrawSprites; 3, B2 only, drawsprite_xform.obj: d3d_TransformSpriteVerts). It reproduces the plain stack entry of the bias projector 0x2e6d0 (called with a plain call from r_DrawSprite at 0x32bd0), which a single-unit compile gives a -Qip register entry. Native counter-evidence: the rotatable body 0x2e7f0 and the colour helper 0x2e4c0 take register arguments (static -Qip convention), so natively they share r_DrawSprite's unit; the native r_DrawSprite (9,378 B, ours 5.8 KB) probably exhausts its inline budget. B2 d3d_TransformSpriteVerts natively lies in the polygrid unit (0x2cbd0, pool constant 0x58ec0), whose pool order needs r_DrawPolyGrid first.",
+   "packaging_updates": [
+    {
+     "receipt": "recon/results/20261012T050007240027Z-renderer-recipe-root-integration-1012-ffd574245f38.json",
+     "module": "d3d.ren@sdk24.2a",
+     "packaging": "one genuine current-source compile; provisional DRAWSPRITE_PART SDK split retired",
+     "native_first_emitter": "unrecovered",
+     "source_sha256": "96d6e9bf74516fc8faf8b7edde9032489a761dba29454cc4625513b03186bde5",
+     "strict_owner": "d3d_DrawSprites same0x2c420/368 EXACT_MATCH; list.obj to sprite.obj",
+     "unproven_residuals": "SDK rotatable and camera-facing bytes remain worse than previous split; source/link ownership debt remains explicit"
+    }
+   ]
   },
   "recon/renderer/include/renderer_jupiter/polyclip.h": {
    "origin": "Jupiter",
@@ -25443,6 +25454,19 @@
      "promotion_receipt": "recon/results/20261012T035341355741Z-de_msg-resources-integrator-aa6e7defd63a.json",
      "strict_credit": 0,
      "limits": "Resource payload proof only; all existing code claims and source stay unchanged. Two CRT raw .text differences at104/4217 remain unmasked and uncredited; no gameplay/full PE/SDL3 closure."
+    }
+   ]
+  },
+  "recon/renderer/manifest.json": {
+   "origin": "OURS reviewed build metadata",
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T050007240027Z-renderer-recipe-root-integration-1012-ffd574245f38.json",
+     "gate": "recon/results/20261012T045638348969Z-worker-295c0012c287.json",
+     "manifest_sha256": "cfe8c1e341c85ad4850e9d82b66d6138d06673a9e6bfbf67101f1ed2e6e9d885",
+     "runtime_mode": "/MT selected using native multithread CRT evidence; literal historic flag inferred",
+     "source_bytes_changed": false,
+     "strict_native_bytes_unchanged": 659262
     }
    ]
   }

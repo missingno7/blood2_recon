@@ -216,7 +216,7 @@ drawobjects.obj	?d3d_InitObjectModules@@YAXXZ	0x27e30	64	EXACT_MATCH	recon/rende
 drawobjects.obj	?d3d_InitObjectQueues@@YAXXZ	0x27e10	32	EXACT_MATCH	recon/renderer/common/drawobjects.cpp
 drawobjects.obj	?d3d_TermObjectModules@@YAXXZ	0x27d30	64	EXACT_MATCH	recon/renderer/common/drawobjects.cpp
 drawsprite.obj	?ClipExtra@TLVertex@@SAXPAV1@00M@Z	0x224d0	272	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
-drawsprite_list.obj	?d3d_DrawSprites@@YAXXZ	0x2c420	368	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
+drawsprite.obj	?d3d_DrawSprites@@YAXXZ	0x2c420	368	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 project_screen.obj	?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x2a960	112	EXACT_MATCH	recon/renderer/common/project_screen.cpp
 project_screen.obj	?ProjectVertexToScreen@@YAXPAVTLVertex@@PAUViewParams@@@Z	0x22450	112	EXACT_MATCH	recon/renderer/common/project_screen.cpp
 renderer_visit_pvs.obj	?DummyIterateLeaf@@YAXPAULeaf@@K@Z	0x36360	16	EXACT_MATCH	recon/renderer/common/visit_pvs.cpp

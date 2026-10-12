@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"relocations":[{"class":2,"offset":3,"symbol":"__imp__QueryPerformanceCounter@4","target_data":null,"type":6,"value":0}],"sha256":"c090534489d1b69a36bbac48cafcd8b700c2ac0493877089dc170a78419c84cc","size":16}}

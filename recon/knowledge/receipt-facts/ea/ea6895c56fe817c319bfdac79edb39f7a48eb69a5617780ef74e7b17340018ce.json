@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"relocations":[{"class":2,"offset":23,"symbol":"?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z","target_data":null,"type":20,"value":0}],"sha256":"f4d1ca42fd0c77fc6a81d2c37c85668bd47c5db94a9dbef595218f57c99788ae","size":64}}

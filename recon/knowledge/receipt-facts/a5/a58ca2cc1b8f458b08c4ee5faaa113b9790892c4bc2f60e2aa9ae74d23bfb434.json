@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"native_target_rva":"0x26820","offset":1,"target_symbol":"__mtdeletelocks","type":20},{"native_target_rva":"0x36110","offset":6,"target_symbol":"___tlsindex","type":6},{"native_target_rva":"0x30090","offset":18,"target_symbol":"__imp__TlsFree@4","type":6},{"native_target_rva":"0x36110","offset":24,"target_symbol":"___tlsindex","type":6}]}

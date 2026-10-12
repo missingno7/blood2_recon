@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"its@@3PAEA)\nrenderer_visit_pvs.obj : error LNK2001: unresolved external symbol \"unsigned long g_VisibilityBitIndex\" (?g_VisibilityBitIndex@@3KA)\nD:\\Prog\\blood2_recon\\candidates\\fullgame-renderer-crt-selection-1012\\natural-links\\d3d.ren\\verbose-MT\\renderer.ren : fatal error LNK1120: 97 unresolved externals\n"}

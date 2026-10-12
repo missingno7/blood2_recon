@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"class":2,"offset":2,"symbol":"?d3d_InitObjectModules@@YAXXZ","target_data":null,"type":20,"value":0},{"class":2,"offset":7,"symbol":"?d3d_InitPolyDrawPools@@YAXXZ","target_data":null,"type":20,"value":0},{"class":2,"offset":12,"symbol":"?d3d_NullPreFrameCallback@@YAXXZ","target_data":null,"type":20,"value":0}]}

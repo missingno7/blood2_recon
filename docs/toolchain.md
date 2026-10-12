@@ -147,8 +147,12 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   -> intel_cc_3.0 for the 2.x renderers, intel_cc_2.4 for the B1.0 / SDK 24.2a / Shogo-1998 renderers.
 - **[EVIDENCE] Rich header / CRT do not constrain the Intel version:** every 2.x renderer object is "Unmarked" (Intel
   objects carry no `@comp.id`; 261 / 276 entries, same as B1.0 260 / 273), plus `Linker512` 8034 (DirectX 6.x import libs),
-  `Cvtres500` 1668 and `Linker510` 7287; the only linked library code is Microsoft LIBCMT (incl. `chkstk`); no Intel
-  `libm`/`libirc` member is linked. Idiom census (`scripts/iclidioms.py`, non-esp memory-operand calls / `shl;sar 24`):
+  `Cvtres500` 1668 and `Linker510` 7287; native startup/thread-management code has unique body-pattern matches to VC5 SP3 LIBCMT. Private natural links
+  load Intel `libm`/`libmmt` members; selected floor/modf/sin/cos members, plus D3D sqrt/tr_X, have masked native
+  body-pattern correspondences in the four oracles. Ancillary loaded sections without native hits stay unproven.
+  These patterns do not establish complete original archive identity or strict relocation-target equivalence; the
+  exact original math-library selection and literal per-TU `/MT` spelling remain inferred. No successful PE/link/gameplay
+  claim follows from these diagnostics. `chkstk` alone is interchangeable across runtime variants. See immutable diagnostics in `recon/results/20261012T044620658401Z-fullgame-renderer-crt-selection-1012-f015a473a056.json`. Idiom census (`scripts/iclidioms.py`, non-esp memory-operand calls / `shl;sar 24`):
   B1.0 and B2-demo d3d.ren (Oct/Nov 1998) 1-2 / 17, SDK 24.2a and Shogo smpr21u (Dec 1998) 1 / 11-16, ICL 2.4 objects 0 / 19;
   B2.0 = B2.1 d3d.ren 552 / 0 (identical `.text`), soft.ren 62 / 0. **Shogo 2.214 soft.ren (1999-03-01) is the B2.1 soft.ren
   build** (6 differing bytes, timestamps); Shogo 2.214 d3d.ren (1999-03-09) is still an ICL 2.4 build (the 2.4 objects of

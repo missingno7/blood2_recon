@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"# ADD BASE CPP /nologo /G5 /MTd /W3 /Gm /Zi /Od /Ob1 /I \"\\proj\\blood2\\Source\\AppHeaders\" /I \"\\proj\\blood2\\Source\\shared\" /D \"WIN32\" /D \"_DEBUG\" /D \"_WINDOWS\" /FR /YX /FD /c"}

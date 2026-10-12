@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Provisional D3D packaging of drawsprite.cpp (DRAWSPRITE_PART, not a native unit boundary): r_DrawSprite and the list pass build as drawsprite_list.obj so the bias projector 0x2e6d0 keeps its plain stack entry; see the drawsprite.cpp provenance note"}

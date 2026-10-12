@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["version",1],["kind","handoff"],["scope","renderer-runtime-and-sdk-sprite-1012"],["lane","renderer-recipe-root-integration-1012"],["source_identity",{"recon/renderer/common/drawsprite.cpp":"96d6e9bf74516fc8faf8b7edde9032489a761dba29454cc4625513b03186bde5"}]]}

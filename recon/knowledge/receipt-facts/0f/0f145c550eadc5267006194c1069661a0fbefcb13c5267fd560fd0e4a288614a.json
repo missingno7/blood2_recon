@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Current strict scalar-pool binding differs from native clip pool0x57020. Moving exact template copies here cannot establish native kept-copy ownership and would require protecting every existing scalar/relocation fact."}

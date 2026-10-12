@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"func":"?DoClip@@YAHAAVTopClip@@AAPAVTLVertex@@AAH1@Z","obj":"d3d_draw.obj","problems":["d3d_draw.obj!.data1: binding not bijective"],"rva":"0x4610","size":688,"status":"CODEGEN_EQUIVALENT"}}

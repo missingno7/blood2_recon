@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"confidence":"medium","detail":"LIBCMT.LIB:build\\intel\\mt_obj\\mlock.obj (pattern found 2 times)","name":"__unlock_file","original_symbol":true,"source":"library_symbol"}}
