@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["removed",["\"struct OursSDKTextureNode * __cdecl d3d_LoadTexture(struct SharedTexture *)\" (?d3d_LoadTexture@@YAPAUOursSDKTextureNode@@PAUSharedTexture@@@Z)"]],["added",[]],["duplicate_symbol_sets_equal",true]]}

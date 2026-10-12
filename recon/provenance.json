@@ -23295,7 +23295,16 @@
     "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
     "source_sha256": "9ae9cd82e4e68a2831a89d71d1aff6e7259b44e40f5f087566f5368f484ac992",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
-   }
+   },
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T070116191674Z-texture-cache-root-integration-1012-118e19c71ec9.json",
+     "gate": "recon/results/20261012T065948948567Z-worker-272343c0218e.json",
+     "source_sha256": "9a36dfdf60996598cf10d1a154e6d6e202c07e20ddc0e67d51e042fc00e9e7cc",
+     "source_review": "Coherent SDK model texture caller uses the existing RTextureNode* interface, tests loader success, then reloads producer-populated SharedTexture+8 and uses node+18. Four native model caller windows and independently strict cached-world source/store support this contract. Only an UNPROVEN SDK48B helper changes; all exact backend helpers and layouts remain unchanged. Original model source/tag/header/emitter unknown; large orchestration remains UNPROVEN. Prior signature-only root review was superseded before any gate/publication by this coherent native-contract candidate.",
+     "new_strict_native_bytes": 0
+    }
+   ]
   },
   "recon/renderer/d3d/d3d_model_mesh.cpp": {
    "origin": "binary-guided own",

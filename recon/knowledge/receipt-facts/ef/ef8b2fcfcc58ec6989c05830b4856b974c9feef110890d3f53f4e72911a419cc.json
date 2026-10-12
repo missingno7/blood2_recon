@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"SDK model helper emits a post-call SharedTexture+8 reload and assumes the producer cache is populated after successful load. Retail source output and both exact ReadModelState27 helpers remain unchanged; all strict/protected whole-image facts, native bindings, vtables, conflicts and natural unresolved/duplicate sets stay conserved."}

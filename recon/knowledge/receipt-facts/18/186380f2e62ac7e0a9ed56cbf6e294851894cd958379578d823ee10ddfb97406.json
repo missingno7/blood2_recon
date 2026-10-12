@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The backend uses an invented partial-view nominal return tag while the existing strictly verified SDK loader and other genuine current source consumers expose RTextureNode*. The existing measured view can read that pointer through an ordinary cast without changing record layout or execution."}

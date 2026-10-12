@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"flags":1615859744,"name":".text","raw_sha256":"efd74d0bafc23d4d65f758f333e05c684f3ecb65c211ffbf1d2a813e373533c3","relocations":[{"offset":7,"symbol":"?g_pD3DDevice@@3PAUIDirect3DDevice3@@A","symbol_section":0,"symbol_value":0,"type":6}],"section":10,"size":48}}

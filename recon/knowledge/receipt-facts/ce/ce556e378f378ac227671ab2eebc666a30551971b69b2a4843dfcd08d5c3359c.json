@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Only the SDK undefined d3d_LoadTexture return-type reference changes. Native call ABI and every emitted backend code/data byte, relocation site/type/addend, defined identity, whole-image binding/status/vtable/conflict remain conserved; SDK natural unresolved96->95 with no new unresolved/duplicates."}

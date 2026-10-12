@@ -100,7 +100,9 @@ extern int g_nTextureChanges;
 #ifndef D3D_SDK242
 extern RTexture *d3d_LoadTexture(SharedTexture *shared, uint32 stage, uint32 flags);
 #else
-extern OursSDKTextureNode *d3d_LoadTexture(SharedTexture *shared);
+// Existing texture-unit interface; OURS partial node field view remains unchanged.
+struct RTextureNode;
+extern RTextureNode *d3d_LoadTexture(SharedTexture *shared);
 extern float g_LightmapUVScale[2];
 #endif
 
@@ -138,8 +140,12 @@ static RTexture *ours_ModelTextureForStage(SharedTexture *shared, uint32 stage)
     (void)stage;
     if (!shared) return 0;
     node = shared->renderData;
-    if (!node) node = d3d_LoadTexture(shared);
-    return node ? &node->texture : 0;
+    if (!node)
+    {
+        if (!d3d_LoadTexture(shared)) return 0;
+        node = shared->renderData;
+    }
+    return &node->texture;
 #endif
 }
 
