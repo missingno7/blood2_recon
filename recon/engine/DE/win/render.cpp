@@ -366,49 +366,50 @@ void ic_SetupModelNodeTransform(ModelInstance *,DDWORD,DVector *,DRotation *);
 void ic_SetupRotationFromMatrix(DRotation *,DMatrix *);
 DObject *r_ProcessAttachment(DObject *pParent, Attachment_t *pAttachment)
 {
+    // Native Client 0x44450: two complete paths (model socket / object origin) sharing only the
+    // cm_RotateObject tail. Locals: position, socket rotation, result rotation and four matrices.
     CClientMgr *pMgr=g_ClientGlob.m_pClientMgr;
     DObject *pChild;
     DVector pos, right, up, forward;
-    DRotation baseRot, childRot;
-    DMatrix baseMatrix, offsetMatrix, composedMatrix;
+    DRotation socketRot, childRot;
+    DMatrix mTemp, mParent, mOffset;
 
     pChild = cm_FindObject(pMgr, pAttachment->m_nChildID);
-    if(!pChild)
-        return NULL;
-
-    BOOL useSocket=(pParent->m_ObjectType == OT_MODEL && pAttachment->m_iSocket != (DDWORD)-1);
-    // A valid model socket supplies the attachment origin and base rotation.
-    // The positional offset remains expressed in the parent's object basis.
-    if(useSocket)
+    if(pChild)
     {
-        ic_SetupModelNodeTransform((ModelInstance*)pParent, pAttachment->m_iSocket, &pos, &baseRot);
+    if(pParent->m_ObjectType == OT_MODEL && pAttachment->m_iSocket != (DDWORD)-1)
+    {
+        ic_SetupModelNodeTransform((ModelInstance*)pParent, pAttachment->m_iSocket, &pos, &socketRot);
+
+        quat_GetVectors((float*)&pParent->m_Rotation, (float*)&right, (float*)&up, (float*)&forward);
+        VEC_ADDSCALED(pos, pos, right, pAttachment->m_OffsetPos.x);
+        VEC_ADDSCALED(pos, pos, up, pAttachment->m_OffsetPos.y);
+        VEC_ADDSCALED(pos, pos, forward, pAttachment->m_OffsetPos.z);
+        cm_MoveObject(pMgr, pChild, &pos, FALSE);
+
+        quat_ConvertToMatrix((float*)&socketRot, mParent.m);
+        quat_ConvertToMatrix((float*)&pAttachment->m_OffsetRot, mOffset.m);
+        MatMul(&mTemp, &mOffset, &mParent);
+        quat_ConvertFromMatrix((float*)&childRot, mTemp.m);
     }
     else
     {
         pos = pParent->m_Pos;
-        // Native fallback reads the parent rotation after cm_MoveObject.
+
+        quat_GetVectors((float*)&pParent->m_Rotation, (float*)&right, (float*)&up, (float*)&forward);
+        VEC_ADDSCALED(pos, pos, right, pAttachment->m_OffsetPos.x);
+        VEC_ADDSCALED(pos, pos, up, pAttachment->m_OffsetPos.y);
+        VEC_ADDSCALED(pos, pos, forward, pAttachment->m_OffsetPos.z);
+        cm_MoveObject(pMgr, pChild, &pos, FALSE);
+
+        quat_ConvertToMatrix((float*)&pParent->m_Rotation, mParent.m);
+        quat_ConvertToMatrix((float*)&pAttachment->m_OffsetRot, mOffset.m);
+        MatMul(&mTemp, &mOffset, &mParent);
+        ic_SetupRotationFromMatrix(&childRot, &mTemp);
     }
 
-    quat_GetVectors((float*)&pParent->m_Rotation,
-                    (float*)&right, (float*)&up, (float*)&forward);
-    VEC_ADDSCALED(pos, pos, right, pAttachment->m_OffsetPos.x);
-    VEC_ADDSCALED(pos, pos, up, pAttachment->m_OffsetPos.y);
-    VEC_ADDSCALED(pos, pos, forward, pAttachment->m_OffsetPos.z);
-
-    cm_MoveObject(pMgr, pChild, &pos, FALSE);
-
-    // Native fallback path multiplies offset rotation by parent rotation;
-    // the socket path composes the same offset with the model-node rotation.
-    if(useSocket) quat_ConvertToMatrix((float*)&baseRot, baseMatrix.m);
-    else quat_ConvertToMatrix((float*)&pParent->m_Rotation, baseMatrix.m);
-    quat_ConvertToMatrix((float*)&pAttachment->m_OffsetRot, offsetMatrix.m);
-    MatMul(&composedMatrix, &offsetMatrix, &baseMatrix);
-    if(useSocket)
-        quat_ConvertFromMatrix((float*)&childRot, composedMatrix.m);
-    else
-        ic_SetupRotationFromMatrix(&childRot, &composedMatrix);
     cm_RotateObject(pMgr, pChild, &childRot);
+    }
 
-    // Native common epilogue restores the child object pointer to EAX.
     return pChild;
 }
