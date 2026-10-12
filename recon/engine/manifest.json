@@ -6660,13 +6660,9 @@
    "ignore": {
     "Server.dll": [
      "?MagSqr@?$_CVector@M@@QBEMXZ"
-    ],
-    "Client.exe": [
-     "??Y?$_CVector@M@@QAEXV0@@Z",
-     "??0?$_CVector@M@@QAE@MMM@Z"
     ]
    },
-   "notes": "region-lead-2: newly registered unwritten motion TU. Native CalcMotion Client 2921B / Server1847B, Cross58B Server. Existing strict Server MagSqr0x15aaa remains owned by SMoveAbstract.cpp; this emitted copy is IGNORED. LT1 gravity slope logic recovered from both static oracles; node plane direct+8, preserved legacy cross convention. No flags/RVA/parent mappings changed. Client constructor0x3e600 and operator+=0x3e700 emitted copies are IGNORED: their already-strict kept copies remain MoveObject.cpp. Search3 complete algorithms are written-unproven (CalcMotion both images, Server Cross x87 operand order8B); no duplicate header-copy gains counted.",
+   "notes": "region-lead-2: newly registered unwritten motion TU. Native CalcMotion Client 2921B / Server1847B, Cross58B Server. Existing strict Server MagSqr0x15aaa remains owned by SMoveAbstract.cpp; this emitted copy is IGNORED. LT1 gravity slope logic recovered from both static oracles; node plane direct+8, preserved legacy cross convention. No flags/RVA/parent mappings changed. Client constructor0x3e600 and operator+=0x3e700 emitted copies are IGNORED: their already-strict kept copies remain MoveObject.cpp. Search3 complete algorithms are written-unproven (CalcMotion both images, Server Cross x87 operand order8B); no duplicate header-copy gains counted. 2026-10-13: with the q/slopeVel tests as VEC_MAGSQR (Shogo debug inline arithmetic) Client CalcMotion inlines the constructor and operator+= like native (no calls), so their two IGNORED emitted copies are retired.",
    "include_dirs": [
     "recon/engine/include/engine_avp2",
     "recon/engine/DE/Shared",

@@ -4,7 +4,10 @@
 // identity follows Shogo symbols and its placement before MoveObject.cpp.
 // Local names/comments are seed-derived unless explicitly marked OURS.
 // OURS: native-guided vector/scalar dataflow from Shogo Windows debug and ELF.
-// CalcMotion remains UNPROVEN; magnitude macro/method context remains unresolved.
+// Magnitudes: v/a, the clamp's v and vel use the MagSqr method (four out-of-line calls in Shogo debug
+// and in both release images); the q and slopeVel tests are VEC_MAGSQR (inline arithmetic in Shogo
+// debug; release reuses the q value for VEC_NORM's sqrt). CalcMotion remains UNPROVEN: Server x87
+// operand order of the first component in the friction/no-friction operator tail, Client slot packing.
 #include <math.h>
 #include "servermgr_lt1.h"
 
@@ -72,7 +75,7 @@ BOOL CalcMotion(MotionInfo *pInfo)
             if(accelMagSqr > 0.001f)
             {
                 q = n->Cross(a);
-                if(q.MagSqr() > 0.1f)
+                if(VEC_MAGSQR(q) > 0.1f)
                 {
                     VEC_NORM(q);
                     slopeAccel = q.Cross(*n);
@@ -84,7 +87,7 @@ BOOL CalcMotion(MotionInfo *pInfo)
             if(velocityMagSqr > 0.001f)
             {
                 q = n->Cross(v);
-                if(q.MagSqr() > 0.001f)
+                if(VEC_MAGSQR(q) > 0.001f)
                 {
                     VEC_NORM(q);
                     slopeVel = q.Cross(*n);
@@ -97,7 +100,7 @@ BOOL CalcMotion(MotionInfo *pInfo)
                 float fNormalDot = v.Dot(*n);
                 if(fNormalDot < 0.001f)
                 {
-                    if(slopeVel.MagSqr() < 0.001)
+                    if(VEC_MAGSQR(slopeVel) < 0.001)
                     {
                         v.Init();
                         velocityMagSqr = 0;
