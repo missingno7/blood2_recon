@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":531,"text":"void d3d_DrawSolidPolyGrids()"}],"provenance":null,"source":"recon/renderer/d3d/d3d_polygrid_queues.cpp","source_sha256":"52cf5d974e2c4364ca0c97c9c4493f6b9e95e4d099f879c90cd9a69441691241"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":254,"text":"if (!g_bScreen555)"},{"line":288,"text":"return g_bScreen555;"}],"provenance":null,"source":"recon/renderer/d3d/d3d_surface.cpp","source_sha256":"cff36d8cbcfcd87e3ca3918364d25724679b4faef4619b314c9749cfbe7198bd"}}

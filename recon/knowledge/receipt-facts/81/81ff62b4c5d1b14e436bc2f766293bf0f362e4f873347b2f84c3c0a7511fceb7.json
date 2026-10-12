@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":45,"text":"extern float g_NearZ;                     // B2 global 0x525e4."},{"line":57,"text":"case 0: return !(point.z < g_NearZ);"},{"line":71,"text":"case 0: return (g_NearZ - a.z) / (b.z - a.z);"},{"line":112,"text":"case 0: z = g_NearZ; break;"}]}

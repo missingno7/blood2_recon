@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"__warm_fact__":"91d4a7b4a31a574d5f1579f727cc5406cce05ba4f92517ee2e711ccc49ab8280"},["user32.dll",["GetDesktopWindow","MessageBoxA","LoadStringA"]],["ole32.dll",["CoUninitialize","CoInitialize"]],["winmm.dll",["timeGetTime"]],{"__warm_fact__":"3e608d40209b4a81e1398840951cc7d9ea444d1c302cd7271e5f37a05857ec6c"},["dplayx.dll",["#1","#2","#4"]]]}

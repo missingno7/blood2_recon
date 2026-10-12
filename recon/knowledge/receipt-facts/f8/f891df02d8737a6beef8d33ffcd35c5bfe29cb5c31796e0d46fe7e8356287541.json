@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":59,"text":"extern int g_NormalTextureStage;         // B2 RVA 0x5307c"},{"line":189,"text":"if(g_pBoundTextures[g_NormalTextureStage])"},{"line":192,"text":"g_pBoundTextures[g_NormalTextureStage]=0;"}]}

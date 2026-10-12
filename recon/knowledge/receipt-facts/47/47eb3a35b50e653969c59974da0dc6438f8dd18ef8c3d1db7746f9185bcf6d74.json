@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":86,"text":"return g_pOffscreen;"},{"line":143,"text":"g_pOffscreen = 0;"},{"line":153,"text":"if(g_pOffscreen)"},{"line":154,"text":"g_pOffscreen = 0;"}]}

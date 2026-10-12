@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"bf9f9c74f756fed96e13f7f9a4273495c7dde0a1fb968e3ef6d760ad6d73dfeb","equal":true,"exists":true,"expected_sha256":"bf9f9c74f756fed96e13f7f9a4273495c7dde0a1fb968e3ef6d760ad6d73dfeb","path":"C:\\tools\\msvc5_sp3\\VC\\BIN\\cl.exe","role":"renderer compiler"}}

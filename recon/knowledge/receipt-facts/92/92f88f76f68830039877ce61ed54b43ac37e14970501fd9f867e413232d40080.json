@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":106,"text":"extern int g_NormalTextureStage;"},{"line":444,"text":"if(!baseTexture || !d3d_BindWorldTexture(baseTexture, g_NormalTextureStage))"},{"line":471,"text":"int stage = g_NormalTextureStage;"},{"line":497,"text":"if(!d3d_BindWorldTexture(pGrid->m_pEnvMap, g_NormalTextureStage))"}]}

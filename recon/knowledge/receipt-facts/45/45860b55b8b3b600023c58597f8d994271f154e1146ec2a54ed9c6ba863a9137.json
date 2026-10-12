@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":123,"text":"extern int\t\t\tg_bAdditiveBlend;\t\t// 0x10053218 (ONE / ONE blending)"},{"line":721,"text":"g_bAdditiveBlend = 1;"},{"line":723,"text":"g_bAdditiveBlend = 0;"}]}

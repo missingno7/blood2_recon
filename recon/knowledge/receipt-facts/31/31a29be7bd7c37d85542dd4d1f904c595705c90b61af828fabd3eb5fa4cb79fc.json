@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"0fab99b009b7fb57b701b044e920daee39b442b8a6f20f01cad10a09ca32e189","equal":true,"exists":true,"expected_sha256":"0fab99b009b7fb57b701b044e920daee39b442b8a6f20f01cad10a09ca32e189","path":"recon/engine/units/engine_jupiter/classbind.cpp","role":"runtime compile source"}}

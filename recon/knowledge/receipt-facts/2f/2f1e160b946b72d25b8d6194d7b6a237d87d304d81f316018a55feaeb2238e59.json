@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":177,"text":"extern int\t\tg_NormalTextureStage;\t// 0x1005307c (d3d_init)"},{"line":817,"text":"#define TEXTURE_STAGE\tg_NormalTextureStage\t\t// (SDK: every texture is created for the normal stage)"},{"line":1590,"text":"d3d_LoadTexture(pTexture, g_NormalTextureStage, 0);"}]}

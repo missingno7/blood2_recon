@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":12,"text":"// six COM objects released by d3d_FreeDevice), the caps kept in one global struct, the four LT1 console commands of"},{"line":41,"text":"// d3d_FreeDevice (names ours; the Talon release order with LT1's colour control, viewport and material). The colour"},{"line":303,"text":"void d3d_FreeDevice()"}]}

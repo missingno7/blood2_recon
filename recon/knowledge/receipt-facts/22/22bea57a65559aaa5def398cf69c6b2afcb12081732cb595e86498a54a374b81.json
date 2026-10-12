@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":33,"text":"extern LPDIRECTDRAWCOLORCONTROL g_pColorControl; // d3d_init.cpp, B2 +0x52af4"},{"line":85,"text":"if (g_pColorControl)"},{"line":91,"text":"hResult = g_pColorControl->SetColorControls(&colorControl);"}]}

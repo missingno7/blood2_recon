@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":25,"text":"extern float\tg_NearZ;\t\t// d3d.ren 0x100525e4 (SDK 24.2a 0x100485d4)"},{"line":46,"text":"#define NEARTEST(v)\t\t(!((v).z < g_NearZ))"},{"line":57,"text":"t = (g_NearZ - pt1.z) / (pt2.z - pt1.z); \\"},{"line":60,"text":"vOut.z = g_NearZ; \\"}]}

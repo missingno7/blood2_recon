@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":57,"text":"extern int g_ScreenPitch, g_ScreenPitchWords;"},{"line":75,"text":"g_ScreenPitchWords=g_ScreenPitch>>1;"}],"provenance":null,"source":"recon/renderer/soft/soft_draw.cpp","source_sha256":"71b05ae97324757dff16975a64a651e34b3ed2500cc3ca7d96b89183ac3f967c"}}

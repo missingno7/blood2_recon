@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":76,"text":"extern DynamicLight *g_ObjectDynamicLights[];"},{"line":100,"text":"g_ObjectDynamicLights[g_nNumObjectDynamicLights++] = pLight;"}],"provenance":null,"source":"recon/renderer/d3d/d3d_world_light_add.cpp","source_sha256":"754006f990844464bcf8534f1991319ff2261a4744b7610bec3d1f5b2f07a7b3"}}

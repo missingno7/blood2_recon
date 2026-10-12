@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":19,"text":"extern int g_bScreenLocked;\t\t\t// d3d.ren 0x10053240 / soft.ren 0x1003bb70 (defined with the screen state)"},{"line":108,"text":"if (!g_pOffscreen || g_bScreenLocked)"},{"line":122,"text":"g_bScreenLocked = 1;"},{"line":128,"text":"if (!g_pOffscreen || !g_bScreenLocked)"},{"line":131,"text":"g_bScreenLocked = 0;"}]}

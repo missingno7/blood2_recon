@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":40,"text":"extern int\t\t\t\tg_SysMem;\t\t\t\t// 0x10052c70: the \"SysMem\" console variable"},{"line":215,"text":"g_SysMem = (int)g_pStruct->GetVarValueFloat(g_pStruct->GetConsoleVar(\"SysMem\"));"}]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":323,"text":"LTObject *pAttached = (LTObject *)g_pStruct->GetAttachmentObject(pObject, pAttachment);"},{"line":501,"text":"LTObject *pAttached = (LTObject *)g_pStruct->GetAttachmentObject(pObject, pAttachment);"}]}

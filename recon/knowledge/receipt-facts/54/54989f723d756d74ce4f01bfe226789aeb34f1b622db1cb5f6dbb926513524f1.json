@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":511,"text":"extern DLink g_SolidPolyGridList;"},{"line":533,"text":"if(g_SolidPolyGridList.m_pNext==&g_SolidPolyGridList)"},{"line":535,"text":"ours_DrawPolyGridList(&g_SolidPolyGridList);"}]}

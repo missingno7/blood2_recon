@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":461,"text":"extern uint32\tg_TextureCaps;\t\t\t\t\t\t// 0x100531f4 (d3d_init: dpcTriCaps.dwTextureCaps)"},{"line":851,"text":"if(g_TextureCaps & D3DPTEXTURECAPS_SQUAREONLY)"},{"line":883,"text":"if(g_TextureCaps & D3DPTEXTURECAPS_SQUAREONLY)"}]}

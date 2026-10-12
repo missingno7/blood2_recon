@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"02c8ba952169c39f79733e3e08911fa92901ea0e76d63e7512021bfc19b43267","equal":true,"exists":true,"expected_sha256":"02c8ba952169c39f79733e3e08911fa92901ea0e76d63e7512021bfc19b43267","path":"recon/renderer/common/soft_bsp_segment_query.cpp","role":"renderer compile source"}}

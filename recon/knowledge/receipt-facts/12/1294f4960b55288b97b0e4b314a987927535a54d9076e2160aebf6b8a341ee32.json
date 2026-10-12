@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":75,"text":"// callback is inferred from the measured g_ObjectHandlers row; this name is"}],"provenance":null,"source":"recon/renderer/d3d/d3d_model_shadow_helpers.cpp","source_sha256":"5351670bad857c229e318e77a3293c5b6b1324d32ec20f274c6b1ad0d4b2ef05"}}

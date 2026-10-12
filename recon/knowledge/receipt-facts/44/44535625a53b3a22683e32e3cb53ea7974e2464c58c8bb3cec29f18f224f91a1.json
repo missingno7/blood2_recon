@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"883c568dc80f9a65854464bf86f8ff7b69e84ec814dd9525692f6b2660acf34e","equal":true,"exists":true,"expected_sha256":"883c568dc80f9a65854464bf86f8ff7b69e84ec814dd9525692f6b2660acf34e","path":"recon/libs/stdlith/MemoryIO.cpp","role":"runtime compile source"}}

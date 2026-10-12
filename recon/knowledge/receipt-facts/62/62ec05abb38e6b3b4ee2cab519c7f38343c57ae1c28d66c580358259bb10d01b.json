@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":41,"text":"extern int\t\t\t\tg_TextureMemory;\t\t// 0x10052c8c (ours: 0x4000 at Init)"},{"line":220,"text":"g_TextureMemory = 0x4000;"},{"line":229,"text":"g_TextureMemory = 0x800;"}]}

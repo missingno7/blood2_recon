@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":302,"text":"if (g_pPrimary)"},{"line":330,"text":"g_pPrimary->Blt(&destRect, g_pBackBuffer, &srcRect, DDBLT_WAIT, &fx);"},{"line":334,"text":"g_pPrimary->BltFast(pt.x, pt.y, g_pBackBuffer, &srcRect, DDBLTFAST_WAIT);"}]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":90,"text":"g_pStruct->m_Unknown40[0]+=tex->memory;"},{"line":181,"text":"g_pStruct->m_Unknown40[0]+=tex->memory;"}],"provenance":null,"source":"recon/renderer/d3d/d3d_world_dispatch.cpp","source_sha256":"bb5e6bde9a33872b127a0d504a2b78c97ffcbc600056ffb3937520674752b458"}}

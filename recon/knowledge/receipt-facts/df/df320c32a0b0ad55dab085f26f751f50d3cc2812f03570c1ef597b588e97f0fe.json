@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":3,"text":"// Natively these close the one model unit 0x10630..0x12c01 that d3d_model_core.cpp holds up to d3d_DrawModel (the"}],"provenance":null,"source":"recon/renderer/d3d/d3d_model_shadow_helpers.cpp","source_sha256":"5351670bad857c229e318e77a3293c5b6b1324d32ec20f274c6b1ad0d4b2ef05"}}

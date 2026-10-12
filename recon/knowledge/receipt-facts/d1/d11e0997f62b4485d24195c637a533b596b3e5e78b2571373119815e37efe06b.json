@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"4a826b8d1d8d44bf741e14f3fc13c203228d3d1300344086ff0879e7f6ad2882","equal":true,"exists":true,"expected_sha256":"4a826b8d1d8d44bf741e14f3fc13c203228d3d1300344086ff0879e7f6ad2882","path":"recon/renderer/d3d/d3d_drawqueues.cpp","role":"renderer compile source"}}

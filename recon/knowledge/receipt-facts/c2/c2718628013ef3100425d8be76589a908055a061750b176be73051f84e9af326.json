@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"c9544a2e8d8f8c749d30d0910d67021b3e9dc0cbf988046e295687f2fe1468ca","equal":true,"exists":true,"expected_sha256":"c9544a2e8d8f8c749d30d0910d67021b3e9dc0cbf988046e295687f2fe1468ca","path":"recon/renderer/d3d/d3d_optimizedsurface.cpp","role":"renderer compile source"}}

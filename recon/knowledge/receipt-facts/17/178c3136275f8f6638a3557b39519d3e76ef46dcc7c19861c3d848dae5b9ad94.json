@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":78,"text":"extern float g_CV_SkyScale;                   // B2 D3D RVA 0x4e110; OURS label."},{"line":260,"text":"DVector scale(g_CV_SkyScale, g_CV_SkyScale, g_CV_SkyScale);"}]}

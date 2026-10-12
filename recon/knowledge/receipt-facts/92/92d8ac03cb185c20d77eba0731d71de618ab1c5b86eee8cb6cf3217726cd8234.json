@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":25,"text":"extern DLink\t\tg_ParticleSystemList;\t// 0x100536ec"}],"provenance":null,"source":"recon/renderer/d3d/d3d_drawqueues.cpp","source_sha256":"4a826b8d1d8d44bf741e14f3fc13c203228d3d1300344086ff0879e7f6ad2882"}}

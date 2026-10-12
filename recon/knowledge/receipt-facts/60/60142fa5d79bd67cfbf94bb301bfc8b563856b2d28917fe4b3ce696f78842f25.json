@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":334,"text":"g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0x1c4,"},{"line":395,"text":"g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0x1c4,"},{"line":406,"text":"g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0x1c4,"}]}

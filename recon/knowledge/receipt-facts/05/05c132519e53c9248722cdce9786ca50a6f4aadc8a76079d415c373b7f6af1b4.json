@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":512,"text":"extern DLink g_TranslucentPolyGridList;"},{"line":540,"text":"if(g_TranslucentPolyGridList.m_pNext==&g_TranslucentPolyGridList)"},{"line":542,"text":"ours_DrawPolyGridList(&g_TranslucentPolyGridList);"}]}

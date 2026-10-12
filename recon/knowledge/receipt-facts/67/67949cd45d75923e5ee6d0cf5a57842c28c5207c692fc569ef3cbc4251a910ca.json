@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"dff59143e956766f52403a1f7cea776e7693bd9c760e07c9f5bee062d5de1964","equal":true,"exists":true,"expected_sha256":"dff59143e956766f52403a1f7cea776e7693bd9c760e07c9f5bee062d5de1964","path":"recon/libs/rezmgr/dprintf.cpp","role":"runtime compile source"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"52f4e156b82dbf36132f0e30794ff7f8ab3202e532f983db9d34f50a0d48e64c","equal":true,"exists":true,"expected_sha256":"52f4e156b82dbf36132f0e30794ff7f8ab3202e532f983db9d34f50a0d48e64c","path":"recon/engine/units/objectmgr/objectmgr.cpp","role":"runtime compile source"}}

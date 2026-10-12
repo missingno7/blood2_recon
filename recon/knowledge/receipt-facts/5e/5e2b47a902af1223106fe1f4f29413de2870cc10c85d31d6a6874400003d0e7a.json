@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":107,"text":"extern float g_NearZ, g_FarZ;                     // 0x100525e4, 0x100525ec"},{"line":141,"text":"#define NEARTEST(v)\t\t(!((v).z < g_NearZ))"},{"line":150,"text":"t = (g_NearZ - pt1.z) / (pt2.z - pt1.z); \\"},{"line":153,"text":"vOut.z = g_NearZ; \\"}]}

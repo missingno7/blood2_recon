@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":17,"text":"// StdLith (linked from StdLith.lib: sb_Term 0x10041140; sb_Init2 0x100410d0)"},{"line":20,"text":"void\tsb_Term(StructBank *pBank);"},{"line":165,"text":"sb_Term(&g_ObjectBank);"}]}

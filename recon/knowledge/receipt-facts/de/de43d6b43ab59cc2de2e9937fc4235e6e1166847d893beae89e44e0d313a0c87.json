@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":1534,"text":"g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FLUSHBATCH, 0);"},{"line":1543,"text":"g_pD3DDevice->SetTexture(g_LightmapTextureStage, TEX(pTex)->m_pD3DTexture);"},{"line":1669,"text":"g_pD3DDevice->EnumTextureFormats(d3d_EnumTextureFormatsCallback, 0);"}]}

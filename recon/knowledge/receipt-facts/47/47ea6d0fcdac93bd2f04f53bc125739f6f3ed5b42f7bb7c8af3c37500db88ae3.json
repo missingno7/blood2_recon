@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"header":"recon/renderer/include/r_common.h","lines":[{"line":117,"text":"extern LPDIRECTDRAWSURFACE4\tg_pOffscreen;\t\t// the render target (LockScreen, BlitToScreen, MakeScreenShot)"}]}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"5a6918429e66e9cceb6697a98cb358ac1de5f348e3f420462ec4443da0be7128","equal":true,"exists":true,"expected_sha256":"5a6918429e66e9cceb6697a98cb358ac1de5f348e3f420462ec4443da0be7128","path":"recon/renderer/d3d/d3d_solid_worldmodels.cpp","role":"renderer compile source"}}

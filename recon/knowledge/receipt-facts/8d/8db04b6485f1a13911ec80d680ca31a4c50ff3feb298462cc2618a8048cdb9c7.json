@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":38,"text":"extern uint8\t\t\t*g_pCloudMapIntensity;\t// 0x10052cb4 (glx.ren name: the panning sky's cloud map grey levels, d3d_draw.cpp)"},{"line":126,"text":"if(g_pCloudMapIntensity)"},{"line":128,"text":"dfree(g_pCloudMapIntensity);"},{"line":129,"text":"g_pCloudMapIntensity = 0;"}]}

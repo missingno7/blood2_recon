@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":46,"text":"extern float g_FarZ;                      // B2 global 0x525ec."},{"line":62,"text":"default: return !(point.z > g_FarZ);"},{"line":76,"text":"default: return (g_FarZ - a.z) / (b.z - a.z);"},{"line":117,"text":"default: z = g_FarZ; break;"}]}

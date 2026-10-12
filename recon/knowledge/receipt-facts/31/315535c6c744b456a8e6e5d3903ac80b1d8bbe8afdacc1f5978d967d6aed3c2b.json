@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":28,"text":"extern uint32 g_ClipMask;                           // B2 +0x10052554"},{"line":155,"text":"g_ClipMask, &clipPlanes, v[0], v[1], v[2]);"}],"provenance":null,"source":"recon/renderer/d3d/d3d_model_shadow_geometry.cpp","source_sha256":"30b3ea0af4e67171418ae2eaad89d19cea168132eef6a3dacb90cfcd7c036fd5"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":43,"text":"extern int\t\t\t\tg_TexturePageSize;\t\t// 0x10052c94 (ours: 16 at Init)"},{"line":218,"text":"g_TexturePageSize = 16;"},{"line":227,"text":"g_TexturePageSize = 16;"},{"line":237,"text":"g_TexturePageSize = 16;"}]}

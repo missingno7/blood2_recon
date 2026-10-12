@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":891,"text":"sb_Term(&g_SkyClipperBank);"},{"line":892,"text":"sb_Term(&g_TextureQBank);"},{"line":893,"text":"sb_Term(&g_ObjectQueueBank);"}],"provenance":null,"source":"recon/renderer/d3d/d3d_draw.cpp","source_sha256":"6c07a4ad4ad18d686f5cb5792757749fc4d8d52e63ab4be882e7e00aa5c71aa1"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"header":"recon/renderer/include/r_common.h","lines":[{"line":130,"text":"extern int\t\tg_bScreen555;\t\t\t\t\t// GetBufferFormat: 16-bit screen is 5-5-5 (else 5-6-5)"}]}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"66":"Object DLL %1!s! is an invalid version (%2!d!).  Current version is %3!d!.","76":"Invalid shell DLL %1!s!.","77":"Invalid shell DLL version for %1!s!.  DLL version is %2!d!, current version is %3!d!.","78":"Missing shell DLL %1!s!."}}

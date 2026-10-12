@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":32,"text":"extern int g_bZBufferHSR;          // existing canonical consumer: d3d_init.cpp, 0x10053214"},{"line":68,"text":"ours_YesNo(g_bZBufferHSR), ours_YesNo(g_bAlphaBlend));"}]}

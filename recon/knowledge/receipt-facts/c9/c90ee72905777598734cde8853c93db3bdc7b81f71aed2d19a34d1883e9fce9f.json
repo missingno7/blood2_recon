@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":633,"text":"extern DLink g_SpriteList, g_NoZSpriteList;"},{"line":655,"text":"if(g_SpriteList.m_pNext==&g_SpriteList && g_NoZSpriteList.m_pNext==&g_NoZSpriteList)"},{"line":659,"text":"d3d_DrawSpriteList(&g_NoZSpriteList);"}]}

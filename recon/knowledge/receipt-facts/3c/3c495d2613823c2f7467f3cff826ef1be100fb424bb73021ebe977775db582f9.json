@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":43,"text":"extern int r_CalcSkyExtents();               // Shogo Linux r_CalcSkyExtents__Fv; B2 soft 0x5ed0."},{"line":73,"text":"if (!r_CalcSkyExtents())"}]}

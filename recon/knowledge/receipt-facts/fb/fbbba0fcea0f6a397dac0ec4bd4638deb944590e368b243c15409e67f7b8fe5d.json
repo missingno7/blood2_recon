@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":73,"text":"extern float g_NearZ, g_FarZ;"},{"line":103,"text":"case WORLD_CLIP_NEAR:   return !(v.z < g_NearZ);"},{"line":119,"text":"case WORLD_CLIP_NEAR:   return (g_NearZ-a.z)/(b.z-a.z);"},{"line":136,"text":"case WORLD_CLIP_NEAR:   out.z=g_NearZ; break;"}]}

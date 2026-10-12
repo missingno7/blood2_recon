@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"line":378,"text":"g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,pVerts,nSource,(D3DDP_DONOTCLIP | D3DDP_DONOTLIGHT | D3DDP_DONOTUPDATEEXTENTS));"}}

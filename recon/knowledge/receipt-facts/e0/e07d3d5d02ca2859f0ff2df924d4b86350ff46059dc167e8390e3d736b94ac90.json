@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":97,"text":"extern float\t\t\tg_CV_SoftBrightScale;\t// 0x1003bb30 \"SoftBrightScale\""},{"line":265,"text":"scale = g_CV_SoftBrightScale * (1.0f / 765.0f);"},{"line":468,"text":"if(fabs(g_CV_SoftBrightScale - g_LastBrightScale) > 0.01f)"},{"line":478,"text":"g_LastBrightScale = g_CV_SoftBrightScale;"}]}

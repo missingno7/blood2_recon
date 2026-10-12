@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"3c2b6815034071fdc6f5176b63b79e5a3c2ef3eb82c9a1a1617a16bea536d64b","equal":true,"exists":true,"expected_sha256":"3c2b6815034071fdc6f5176b63b79e5a3c2ef3eb82c9a1a1617a16bea536d64b","path":"recon/libs/stdlith/AbstractIO.cpp","role":"runtime compile source"}}

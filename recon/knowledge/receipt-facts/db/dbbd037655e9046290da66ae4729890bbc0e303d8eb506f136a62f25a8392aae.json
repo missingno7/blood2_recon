@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":50,"text":"extern DLink\t\tg_SolidPolyGridList;\t// 0x10053700"},{"line":104,"text":"dl_TieOff(&g_SolidPolyGridList);"},{"line":115,"text":"pList = (pObject->m_ColorA == 255) ? &g_SolidPolyGridList : &g_TranslucentPolyGridList;"}]}

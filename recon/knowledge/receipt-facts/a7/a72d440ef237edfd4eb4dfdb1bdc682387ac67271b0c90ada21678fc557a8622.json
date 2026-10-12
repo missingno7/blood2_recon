@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":53,"text":"extern uint8 *g_pCloudMapIntensity;              // B2 +0x52cb4, d3d_draw.cpp provider."},{"line":106,"text":"if (!g_CV_CloudMapLight || !g_pCloudMapIntensity || !g_pWorldBsp)"},{"line":123,"text":"light += (float)g_pCloudMapIntensity[(uint32)x + (uint32)y * g_CloudMapSize[0]] * (1.0f / 255.0f);"}]}

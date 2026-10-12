@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":130,"text":"void d3d_DrawParticleSystems()"}],"provenance":null,"source":"recon/renderer/d3d/d3d_particles.cpp","source_sha256":"0685ebef8b2e1ed3bf7bc969b58618ba7fd34018dea995e994e2c38da13da854"}}

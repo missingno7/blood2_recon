@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"095f231e13cb3e6a6c4913d33ca8048506011034c89774b6ba0857466abba3cf","equal":true,"exists":true,"expected_sha256":"095f231e13cb3e6a6c4913d33ca8048506011034c89774b6ba0857466abba3cf","path":"C:\\tools\\msvc5_sp3\\VC\\LIB\\kernel32.lib","role":"renderer library"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":46,"text":"extern IUnknown *ours_ModelReleaseObject_522d4;"}],"provenance":null,"source":"recon/renderer/d3d/d3d_model_module_lifecycle.cpp","source_sha256":"a8fce59473bd15d839d90b433c97284bc733a758f937a88f0ffa35fc3ebde124"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":148,"text":"int g_DebugLevel = 0x00000000; // OWNERSHIP: sole current source provider; initial words measured in both images."},{"line":253,"text":"CV_I(\"RenderDebug\", g_DebugLevel, 0.0f),"}]}

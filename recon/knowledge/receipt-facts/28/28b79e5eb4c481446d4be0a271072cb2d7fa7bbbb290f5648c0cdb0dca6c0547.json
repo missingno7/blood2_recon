@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"a988936f02b66cc830d1af49a7827bb3b86f711e480cf063c9d66d6edfea8513","equal":true,"exists":true,"expected_sha256":"a988936f02b66cc830d1af49a7827bb3b86f711e480cf063c9d66d6edfea8513","path":"recon/engine/DE/win/dsys_interface.cpp","role":"runtime compile source"}}

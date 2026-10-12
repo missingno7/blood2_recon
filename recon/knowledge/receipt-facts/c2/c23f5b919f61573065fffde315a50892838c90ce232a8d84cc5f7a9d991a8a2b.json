@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":1122,"text":"extern DLink g_ChromaKeySpriteList, g_SpriteList;"},{"line":1133,"text":"for(pCur=g_ChromaKeySpriteList.m_pNext; pCur!=&g_ChromaKeySpriteList; pCur=pNext)"},{"line":1140,"text":"dl_TieOff(&g_ChromaKeySpriteList);"}]}

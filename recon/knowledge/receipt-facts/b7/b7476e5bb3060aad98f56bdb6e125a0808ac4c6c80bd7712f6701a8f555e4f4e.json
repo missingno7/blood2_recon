@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":30,"text":"extern int g_CV_DrawWorld; // OURS: console variable at d3d.ren RVA 0x52b90."},{"line":866,"text":"if (g_pWorldBounds && g_pWorldBsp->m_nLeafListData > 0 && !g_CV_DrawWorld)"},{"line":884,"text":"if (g_pWorldBounds && g_pWorldBsp->m_nLeafListData > 0 && !g_CV_DrawWorld)"}]}

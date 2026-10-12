@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":556,"text":"if(g_pDirectDraw->CreatePalette(DDPCAPS_8BIT|DDPCAPS_ALLOW256, entries, &pData->m_pDDPalette, 0) != DD_OK)"},{"line":857,"text":"if(g_pDirectDraw->CreateSurface(&ddsd, &pSurface, 0) != DD_OK)"},{"line":1108,"text":"if(g_pDirectDraw->CreateSurface(&ddsd, &pSurface, 0) != DD_OK)"}]}

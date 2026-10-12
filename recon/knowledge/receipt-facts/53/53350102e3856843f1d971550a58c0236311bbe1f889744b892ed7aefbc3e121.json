@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":84,"text":"return g_pDirectDraw;"},{"line":157,"text":"if(g_pDirectDraw)"},{"line":159,"text":"g_pDirectDraw->RestoreDisplayMode();"},{"line":160,"text":"g_pDirectDraw->SetCooperativeLevel(0, DDSCL_NORMAL);"},{"line":161,"text":"g_pDirectDraw->Release();"},{"line":162,"text":"g_pDirectDraw = 0;"}]}

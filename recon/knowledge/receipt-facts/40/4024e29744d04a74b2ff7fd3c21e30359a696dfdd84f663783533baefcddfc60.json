@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":745,"text":"extern uint32 g_dwScreenWidth, g_dwScreenHeight;"},{"line":867,"text":"if(!pTexture || !pTexture->m_pPalette || !g_pScreenBytes || !g_dwScreenWidth || !g_dwScreenHeight)"},{"line":885,"text":"if(maxX>=(int)g_dwScreenWidth) maxX=(int)g_dwScreenWidth-1;"}]}

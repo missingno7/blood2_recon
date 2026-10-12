@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":445,"text":"extern uint8 ours_ModelColorBias;                   // B2 +0x52550"},{"line":851,"text":"uint8 alpha = ours_ModelAmbient[3], bias = ours_ModelColorBias;"}]}

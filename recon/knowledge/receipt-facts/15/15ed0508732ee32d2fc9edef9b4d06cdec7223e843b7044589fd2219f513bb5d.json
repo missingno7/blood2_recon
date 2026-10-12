@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":193,"text":"extern int\t\tg_CV_DrawFlat;\t\t\t\t// 0x10052b60"},{"line":434,"text":"else if(g_CV_DrawFlat)"}],"provenance":null,"source":"recon/renderer/d3d/d3d_draw.cpp","source_sha256":"6c07a4ad4ad18d686f5cb5792757749fc4d8d52e63ab4be882e7e00aa5c71aa1"}}

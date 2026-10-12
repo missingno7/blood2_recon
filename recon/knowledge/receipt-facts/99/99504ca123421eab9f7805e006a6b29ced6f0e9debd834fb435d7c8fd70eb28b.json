@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":58,"text":"extern uint32 g_WidthShifts[];"},{"line":134,"text":"lookupY=g_TileOffsets[(uint8)g_WidthShifts[textureWidth]];"}],"provenance":null,"source":"recon/renderer/soft/soft_polyraster.cpp","source_sha256":"4d69768fb67fc2c4b608cb4d5407f4cd22fb7b2d001c3357864756672c3f207d"}}

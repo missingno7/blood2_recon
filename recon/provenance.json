@@ -25348,6 +25348,40 @@
     "InsertAfter is absent from all four linked CShell/Object peers; InsertFirst and InsertBefore are also absent from both Object peers. Their library proof is not an invented native game extent.",
     "Original null-item fallthrough behavior is preserved. Full-game runtime, renderer data ownership and SDL3 closure remain open."
    ]
+  },
+  "recon/engine/resources/Server/server.rc": {
+   "origin": "Jupiter surviving source",
+   "classification": "SIBLING_SOURCE_GUIDED",
+   "base_path": "assets/external/jupiter_jsj2008/runtime/winbuild/server/server.rc",
+   "base_sha256": "2bc8ae2ddd26373404c4f7d2f6a80c5da3eeb50bb6d95df681a6757ea833acb0",
+   "source_sha256": "2bc8ae2ddd26373404c4f7d2f6a80c5da3eeb50bb6d95df681a6757ea833acb0",
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-12",
+     "worker": "server-resource-gate integrator",
+     "evidence": "Unmodified surviving RC/header pair. All two Blood II Server typed resource tuples and complete payloads reproduce exactly with authentic VC5 RC in three fresh natural source-object links; inherited code_page directive preserved.",
+     "promotion_receipt": "recon/results/20261012T032437161062Z-server-resources-integrator-b7ec70d19805.json",
+     "strict_credit": 0,
+     "limits": "Resource payload proof only; existing code claims remain unchanged. No gameplay, full linked PE match or SDL3 closure claimed."
+    }
+   ]
+  },
+  "recon/engine/resources/Server/resource.h": {
+   "origin": "Jupiter surviving source",
+   "classification": "SIBLING_SOURCE_GUIDED",
+   "base_path": "assets/external/jupiter_jsj2008/runtime/winbuild/server/resource.h",
+   "base_sha256": "fb3cf30d40a3195bf9ae91149e8d6d38c85c08a271051161402c62ed6568a821",
+   "source_sha256": "fb3cf30d40a3195bf9ae91149e8d6d38c85c08a271051161402c62ed6568a821",
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-12",
+     "worker": "server-resource-gate integrator",
+     "evidence": "Unmodified surviving RC/header pair. All two Blood II Server typed resource tuples and complete payloads reproduce exactly with authentic VC5 RC in three fresh natural source-object links; inherited code_page directive preserved.",
+     "promotion_receipt": "recon/results/20261012T032437161062Z-server-resources-integrator-b7ec70d19805.json",
+     "strict_credit": 0,
+     "limits": "Resource payload proof only; existing code claims remain unchanged. No gameplay, full linked PE match or SDL3 closure claimed."
+    }
+   ]
   }
  },
  "process_evidence": {

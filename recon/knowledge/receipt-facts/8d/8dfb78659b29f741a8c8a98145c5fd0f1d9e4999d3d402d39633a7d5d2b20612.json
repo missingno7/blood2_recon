@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":37,"text":"extern StructBank\t\tg_ObjectBank;\t\t\t// 0x10052ad8 (ours: what it holds is not identified yet)"},{"line":165,"text":"sb_Term(&g_ObjectBank);"},{"line":317,"text":"sb_Init2(&g_ObjectBank, 16, 32, 128);"}]}

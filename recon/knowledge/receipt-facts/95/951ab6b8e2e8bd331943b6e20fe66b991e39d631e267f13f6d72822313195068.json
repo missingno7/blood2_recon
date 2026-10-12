@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":507,"text":"extern float g_EnvUAdd, g_EnvVAdd;            // B2 +0x52538/+0x52534."},{"line":528,"text":"output->tu = (nx * row[0] + ny * row[1] + nz * row[2]) * g_EnvUScale + g_EnvUAdd;"}]}

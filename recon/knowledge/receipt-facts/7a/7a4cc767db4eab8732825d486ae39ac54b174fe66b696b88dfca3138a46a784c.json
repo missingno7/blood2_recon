@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":690,"text":"extern void r_SoftDrawWorldPoly(WorldPoly *); // OURS label: retail0x15a80 / SDK0x15fc0; Shogo r_RouteWorldPoly family."},{"line":735,"text":"r_SoftDrawWorldPoly(pNode->m_pPoly);"},{"line":750,"text":"r_SoftDrawWorldPoly(pNode->m_pPoly);"}]}

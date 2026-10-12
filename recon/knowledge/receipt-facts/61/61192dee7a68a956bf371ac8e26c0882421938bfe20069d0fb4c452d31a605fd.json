@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":52,"text":"return sb_AllocateNewStructPage(pBank, nPreallocations);"},{"line":130,"text":"int sb_AllocateNewStructPage(StructBank *pBank, unsigned long nAllocations)"}]}

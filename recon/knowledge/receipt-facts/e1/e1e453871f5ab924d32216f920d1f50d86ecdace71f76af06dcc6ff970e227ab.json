@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":42,"text":"extern DLink\t\tg_WorldModelList;\t\t// 0x1005c1f0"},{"line":117,"text":"dl_Insert(&g_WorldModelList, pLink);"}],"provenance":null,"source":"recon/renderer/soft/soft_objectqueues.cpp","source_sha256":"7077465130b2e13589a8ff123931fb1c8aac0e8b11e11f8b1d2b15f04a2fefdc"}}

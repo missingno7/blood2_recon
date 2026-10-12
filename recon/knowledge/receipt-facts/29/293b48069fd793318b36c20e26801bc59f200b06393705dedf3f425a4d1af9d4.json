@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"e3896c6bc5ac99cc28c5dcf9d4af3312a2a9da58e72f36bd8654872344541fac","equal":true,"exists":true,"expected_sha256":"e3896c6bc5ac99cc28c5dcf9d4af3312a2a9da58e72f36bd8654872344541fac","path":"recon/libs/ratetracker/ratetracker.cpp","role":"runtime compile source"}}

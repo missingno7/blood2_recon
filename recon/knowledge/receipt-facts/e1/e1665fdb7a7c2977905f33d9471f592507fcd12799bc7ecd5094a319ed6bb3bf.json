@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":175,"text":"extern ObjectHandler\tg_ObjectHandlers[NUM_OBJECTTYPES];\t// 0x1004e9a0 (drawobjects.cpp)"},{"line":817,"text":"fn = g_ObjectHandlers[type].m_ProcessObjectFn;"}]}

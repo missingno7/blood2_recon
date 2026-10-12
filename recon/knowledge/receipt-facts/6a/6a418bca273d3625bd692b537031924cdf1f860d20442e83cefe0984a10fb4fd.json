@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"05c89e532b63716f32d17f6951ea605cebd08c898ec40d540eb572f5bb32df7b","equal":true,"exists":true,"expected_sha256":"05c89e532b63716f32d17f6951ea605cebd08c898ec40d540eb572f5bb32df7b","path":"recon/engine/DE/Shared/nexus.cpp","role":"runtime compile source"}}

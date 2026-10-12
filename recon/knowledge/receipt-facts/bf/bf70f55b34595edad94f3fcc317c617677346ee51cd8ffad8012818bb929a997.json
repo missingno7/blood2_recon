@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":89,"text":"extern float g_NearZ, g_FarZ;                       // B2 +0x100525e4 / +0x100525ec"},{"line":97,"text":"inside = !(v0->m_Vec.z < g_NearZ) + !(v1->m_Vec.z < g_NearZ) + !(v2->m_Vec.z < g_NearZ);"}]}

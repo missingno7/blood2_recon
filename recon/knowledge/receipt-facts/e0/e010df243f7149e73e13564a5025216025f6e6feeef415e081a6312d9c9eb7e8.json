@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":186,"text":"extern TLVertex\t\t\t*g_pTLVertexBuffer;\t\t// 0x10053058 (glx.ren: g_VertexQ)"},{"line":894,"text":"if(g_pTLVertexBuffer)"},{"line":896,"text":"dfree(g_pTLVertexBuffer);"},{"line":897,"text":"g_pTLVertexBuffer = 0;"},{"line":907,"text":"g_pTLVertexBuffer = 0;"}]}

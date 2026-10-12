@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":49,"text":"void\td3d_FreeDevice();\t\t\t\t\t// 0x1001ced0 (d3d_init)"},{"line":124,"text":"d3d_FreeDevice();"}],"provenance":null,"source":"recon/renderer/common/common_init.cpp","source_sha256":"8c72ddc35a5d08ede8264bce973778bf5c4a1bf4f2b58aa4540297ba3a94f210"}}

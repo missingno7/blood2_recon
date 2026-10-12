@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":28,"text":"if(!g_pOffscreen)"},{"line":39,"text":"g_pOffscreen->Blt(&rect, NULL, NULL, DDBLT_COLORFILL | DDBLT_WAIT, &fx);"},{"line":71,"text":"if(g_pOffscreen->Lock(0,pSurface,DDLOCK_WAIT,0)==DD_OK)"},{"line":83,"text":"g_pOffscreen->Unlock(0);"}]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"if (g_WorldViewPoints[1].x * pSidePlane->m_Normal.x + g_WorldViewPoints[1].y * pSidePlane->m_Normal.y + g_WorldViewPoints[1].z * pSidePlane->m_Normal.z - pSidePlane->m_Distance <= 0.0f) goto drawPositiveLeft;"}

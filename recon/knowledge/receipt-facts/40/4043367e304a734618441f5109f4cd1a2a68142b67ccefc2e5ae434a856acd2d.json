@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"header":"recon/renderer/include/r_common.h","lines":[{"line":118,"text":"extern LPDIRECTDRAWSURFACE4\tg_pBackBuffer;\t\t// SwapBuffers source / flip chain"}]}}

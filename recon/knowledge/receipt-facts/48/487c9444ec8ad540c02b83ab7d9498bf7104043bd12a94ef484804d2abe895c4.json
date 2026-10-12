@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":446,"text":"extern int g_CV_CoolFog;        // B2 +0x52bec"},{"line":494,"text":"extern int g_CV_CoolFog;                // B2 +0x52bec, verified by console-variable table."},{"line":848,"text":"if(g_CV_CoolFog)"}]}

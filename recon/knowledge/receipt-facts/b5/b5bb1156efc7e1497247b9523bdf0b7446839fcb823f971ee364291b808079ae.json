@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":150,"text":"extern LPDIRECT3DDEVICE3 g_pD3DDevice;"},{"line":458,"text":"g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,"}],"provenance":null,"source":"recon/renderer/d3d/d3d_worldmodel_queues.cpp","source_sha256":"883d627a0fd535f110e0afb1491fb5a022fad7bbf7465ba21e1702b51c602575"}}

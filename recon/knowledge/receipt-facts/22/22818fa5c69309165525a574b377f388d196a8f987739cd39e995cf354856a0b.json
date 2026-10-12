@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":746,"text":"extern uint32 *g_pZbuffer;"},{"line":915,"text":"pDepth=g_pZbuffer ? g_pZbuffer+y*g_ZBPitchDWords+x : 0;"}],"provenance":null,"source":"recon/renderer/common/drawsprite.cpp","source_sha256":"96d6e9bf74516fc8faf8b7edde9032489a761dba29454cc4625513b03186bde5"}}

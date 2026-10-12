@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":53,"text":"extern int\t\t\tg_bZBufferEnable;\t\t// 0x10053234 (ours: the ZENABLE value of the device)"},{"line":186,"text":"g_bZBufferEnable = 1;"},{"line":210,"text":"SETRS(D3DRENDERSTATE_ZENABLE, g_bZBufferEnable);"}]}

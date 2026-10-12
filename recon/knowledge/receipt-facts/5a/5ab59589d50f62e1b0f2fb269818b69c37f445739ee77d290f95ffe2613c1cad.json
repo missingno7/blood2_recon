@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":47,"text":"extern float g_NearZ, g_FarZ;                       // B2 +0x525e4/+0x525ec"},{"line":75,"text":"default: return !((v.z) > g_FarZ); // plane 2"}]}

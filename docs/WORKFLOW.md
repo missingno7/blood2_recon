@@ -89,6 +89,17 @@ publishes ordinary library source and its manifest through the same journal. No 
 extent becomes an engine ledger claim. `measure.py` selects source-built BareList by default.
 The coordinator records ancestry and commits after publication.
 
+Server resources use `python scripts/agent/promote.py --resources Server WINNERDIR
+--allow-neutral`. This additive path publishes the pinned surviving ordinary
+`server.rc`/`resource.h` pair and its component manifest under
+`recon/engine/resources/Server/` through the same lock and rollback journal. It runs
+the same three clean all-eight core builds and protections, plus a fresh historical RC
+compile and natural source-object Server link in each round. Every native resource
+(type, ID, language) tuple and full payload must equal the read-only Blood II oracle;
+fresh RC products and linked images must reproduce under the existing timestamp/checksum
+normalization. RC tools and header closures are pinned in the component manifest. This
+resource evidence adds no strict code ledger claim and does not prove gameplay.
+
 ```powershell
 python scripts/agent/promote.py --tu Huffman.cpp candidates/my-lane/huffman.cpp
 python scripts/agent/promote.py FUNC candidates/my-lane/body.cpp

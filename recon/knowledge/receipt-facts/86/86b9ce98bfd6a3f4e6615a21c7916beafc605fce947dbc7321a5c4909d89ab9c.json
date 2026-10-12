@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":96,"text":"extern int\t\t\t\tg_CV_BrightRamps;\t\t// 0x1003bae4 \"BrightRamps\""},{"line":252,"text":"if(g_CV_BrightRamps)"}],"provenance":null,"source":"recon/renderer/soft/soft_texture.cpp","source_sha256":"b09d257cb0a6ba602059d5d7aa494582a9a7bfcf43935f057489519ca6d87bc5"}}

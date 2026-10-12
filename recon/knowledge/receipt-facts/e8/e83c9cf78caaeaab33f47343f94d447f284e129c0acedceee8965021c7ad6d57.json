@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":29,"text":"extern int\t\t\t\tg_CV_DynamicLight;\t\t\t\t// soft.ren 0x10037158 (ours; d3d.ren: bound by the build)"},{"line":42,"text":"if(!g_CV_DynamicLight)"}]}

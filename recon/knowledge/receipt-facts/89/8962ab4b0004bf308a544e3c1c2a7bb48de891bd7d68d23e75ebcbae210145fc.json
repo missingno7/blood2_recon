@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":122,"text":"extern int\t\t\tg_bAlphaBlend;\t\t\t// 0x10053220 (... and blends with SRCALPHA)"},{"line":711,"text":"g_bAlphaBlend = 1;"},{"line":713,"text":"g_bAlphaBlend = 0;"}]}

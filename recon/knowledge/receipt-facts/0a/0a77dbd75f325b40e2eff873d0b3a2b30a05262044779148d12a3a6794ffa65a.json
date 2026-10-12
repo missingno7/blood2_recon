@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":55,"text":"extern int g_NormalTextureStage;"},{"line":104,"text":"int stage = g_NormalTextureStage;"},{"line":118,"text":"stage = g_NormalTextureStage;"}]}

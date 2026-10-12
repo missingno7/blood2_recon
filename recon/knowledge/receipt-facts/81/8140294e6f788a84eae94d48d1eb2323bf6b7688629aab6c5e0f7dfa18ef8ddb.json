@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":80,"text":"extern uint32\t\tg_ClipMask;"},{"line":139,"text":"g_ClipMask = 0x3f;"}],"provenance":null,"source":"recon/renderer/d3d/d3d_solid_worldmodels.cpp","source_sha256":"5a6918429e66e9cceb6697a98cb358ac1de5f348e3f420462ec4443da0be7128"}}

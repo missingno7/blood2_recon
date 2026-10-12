@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":7,"text":"// ObjectLinks from g_ObjectBank (released AppHeaders dlink.h, StdLith struct_bank.h inlines). The radius is the"},{"line":48,"text":"extern StructBank\tg_ObjectBank;\t\t\t// 0x10052ad8 (common_init)"},{"line":123,"text":"pLink = (ObjectLink*)sb_Allocate(&g_ObjectBank);"},{"line":142,"text":"sb_Free(&g_ObjectBank, pLink);"}]}

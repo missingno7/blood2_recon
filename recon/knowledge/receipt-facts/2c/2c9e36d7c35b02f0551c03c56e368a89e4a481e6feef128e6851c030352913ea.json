@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":81,"text":"extern int g_nTLVertexBuffer;"},{"line":258,"text":"if(g_VertexQCount+count>g_nTLVertexBuffer)"},{"line":260,"text":"if(!d3d_SetTLVertexBufferSize(g_nTLVertexBuffer+count+0x5dc))"}]}

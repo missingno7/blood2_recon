@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["wsock32.dll",["getsockname","setsockopt","sendto","closesocket","WSACleanup","WSAStartup","bind","recvfrom","inet_addr","ntohl","gethostbyname","htonl","htons","socket","ioctlsocket","WSAGetLastError","ntohs","gethostname","select"]]}

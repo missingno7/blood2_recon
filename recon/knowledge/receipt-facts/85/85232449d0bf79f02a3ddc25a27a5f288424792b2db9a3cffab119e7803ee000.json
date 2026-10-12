@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":{"__warm_fact__":"2d0969cc6e74ceca5ebe5baad65f83314ad7104fbbab765a6e85036de0b7c25c"},"provenance":null,"source":"recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp","source_sha256":"3d4f8865a9aad1abd2d26d0131fca4b9a58a778c46b405db7444b9f4038cbce5"}}

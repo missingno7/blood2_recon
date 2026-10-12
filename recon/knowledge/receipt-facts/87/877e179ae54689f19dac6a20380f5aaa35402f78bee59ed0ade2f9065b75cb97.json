@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"line":101,"text":"// not reconstructed here yet: its g_PaletteList / g_TextureList stores come out in a different relocation order (see docs/seed_pass/renderer_phase4.md)."}}

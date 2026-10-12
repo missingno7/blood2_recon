@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":97,"text":"extern LTObject **g_ObjectOutputLimit;"},{"line":154,"text":"if ((int)(ppOut + count) >= (int)g_ObjectOutputLimit)"},{"line":182,"text":"if ((int)(ppOut + count) >= (int)g_ObjectOutputLimit)"},{"line":254,"text":"g_ObjectOutputLimit = objectScratch + 5000;"}]}

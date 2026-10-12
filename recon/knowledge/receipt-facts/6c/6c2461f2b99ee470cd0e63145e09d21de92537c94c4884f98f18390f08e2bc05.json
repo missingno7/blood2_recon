@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":16,"text":"void d3d_NullPreFrameCallback();\t\t\t\t\t\t// soft.ren 0x10027c00 (the folded empty function)"},{"line":47,"text":"d3d_NullPreFrameCallback();"}]}

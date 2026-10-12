@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"e773a3771c2f829a653e3b0c69cc18c232d91b0cdc8e820334ac79183869326e","equal":true,"exists":true,"expected_sha256":"e773a3771c2f829a653e3b0c69cc18c232d91b0cdc8e820334ac79183869326e","path":"recon/engine/units/managers/server_extradata.cpp","role":"runtime compile source"}}

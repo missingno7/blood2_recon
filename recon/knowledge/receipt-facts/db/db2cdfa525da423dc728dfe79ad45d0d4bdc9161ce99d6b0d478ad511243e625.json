@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":124,"text":"void sb_Term(StructBank *pBank)"}],"provenance":null,"source":"recon/libs/stdlith/struct_bank.cpp","source_sha256":"1cf45239e0798d5bc03b8f0c41fbf1a9bdf66ab74170f297fe7042a0deecce5a"}}

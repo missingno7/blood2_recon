@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":37,"text":"extern float g_NearZ, g_FarZ;                       // B2 +0x525e4/+0x525ec"},{"line":59,"text":"case 1:  return !((v.z) < g_NearZ);"}],"provenance":null,"source":"recon/renderer/d3d/d3d_model_biased_fallback.cpp","source_sha256":"16c35e1b8519dd4a2a5a51d65d7dbe173b60c44a03db9a804df9a776c520520f"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"5445f97f500fcce0ed355990b7a7be21efb7a28bc9c8424e000f45d38f9d429d","equal":true,"exists":true,"expected_sha256":"5445f97f500fcce0ed355990b7a7be21efb7a28bc9c8424e000f45d38f9d429d","path":"recon/libs/stdlith/StringHolder.cpp","role":"runtime compile source"}}

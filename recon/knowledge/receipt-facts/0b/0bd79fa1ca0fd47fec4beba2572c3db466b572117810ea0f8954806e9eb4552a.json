@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":81,"text":"extern float g_NearZ;                                            // existing renderer global at B2 +0x100525e4"},{"line":297,"text":"if (ours_ModelClipScale & 0x40) g_NearZ = 7.0f;"}]}

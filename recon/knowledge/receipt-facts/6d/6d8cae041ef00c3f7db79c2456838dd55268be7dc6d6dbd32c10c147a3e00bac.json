@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":65,"text":"extern uint32 g_ClipMask;                              // B2 +0x10052554"},{"line":356,"text":"if (g_ClipMask & 0x3f)"}],"provenance":null,"source":"recon/renderer/d3d/d3d_model_mesh.cpp","source_sha256":"0be0106a3ad3d358bc534a098e3af60c873d69480b87cf20baecc0eea9580662"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":217,"text":"g_hWnd = pInit->m_hWnd;"},{"line":302,"text":"SetWindowPos(g_hWnd, 0, rcWindow.left, rcWindow.top,"},{"line":307,"text":"SetWindowPos(g_hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);"}]}

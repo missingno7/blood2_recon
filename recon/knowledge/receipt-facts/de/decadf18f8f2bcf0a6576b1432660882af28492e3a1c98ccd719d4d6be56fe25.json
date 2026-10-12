@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":41,"text":"extern DLink\t\tg_ModelList;\t\t\t// 0x1003cfd0"},{"line":104,"text":"dl_Insert(&g_ModelList, &pLink->m_Link);"},{"line":127,"text":"for(pCur=g_ModelList.m_pNext; pCur != &g_ModelList; pCur=pNext)"},{"line":135,"text":"dl_TieOff(&g_ModelList);"}]}

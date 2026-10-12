@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":44,"text":"void d3d_DrawModel(LTObject *pObject);\t\t// 0x10010c60 (ours)"},{"line":131,"text":"d3d_DrawModel(pLink->m_pObject);"}],"provenance":null,"source":"recon/renderer/soft/soft_objectqueues.cpp","source_sha256":"7077465130b2e13589a8ff123931fb1c8aac0e8b11e11f8b1d2b15f04a2fefdc"}}

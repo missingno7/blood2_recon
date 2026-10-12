@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":309,"text":"extern void r_DrawTexturedWorldPoly(WorldPoly *pPoly); // OURS: D3D 0x22ae0."},{"line":585,"text":"r_DrawTexturedWorldPoly(pPoly);"}],"provenance":null,"source":"recon/renderer/common/world_visibility.cpp","source_sha256":"9156e21de7aaeec5f1fc54dc3d8389d356f0f31c290f7be9e11ed7825028daa0"}}

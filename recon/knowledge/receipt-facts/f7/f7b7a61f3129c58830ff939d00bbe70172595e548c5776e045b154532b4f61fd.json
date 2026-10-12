@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":93,"text":"// One object queued for a later draw pass (the queue helper 0x169e0 allocates them from g_ObjectQueueBank; names ours)."},{"line":102,"text":"extern StructBank\tg_ObjectQueueBank;\t// 0x10053018"},{"line":112,"text":"sb_Free(&g_ObjectQueueBank, pEntry);"}]}

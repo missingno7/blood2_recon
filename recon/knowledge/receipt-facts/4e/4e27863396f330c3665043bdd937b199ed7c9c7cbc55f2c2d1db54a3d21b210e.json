@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":60,"text":"extern int g_ZBufferPitch, g_ZPitch, g_ZBPitchDWords; // OURS: g_ZBufferPitch names the device pitch source."},{"line":80,"text":"g_ZPitch=g_ZBufferPitch;"}]}

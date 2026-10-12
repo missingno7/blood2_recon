@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":254,"text":"extern LTObject **g_ObjectOutputLimit; // OURS pointer bound at B2 D3D +0x54fe0."},{"line":266,"text":"*ppObjects < g_ObjectOutputLimit &&"}]}

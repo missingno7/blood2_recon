@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":5,"text":"// g_pZbuffer, methods DrawTriangle/DrawTrianglePoints/DrawTriangleAffine/DrawScanLineAffineStipple/GetArea2/ConvertVertex/Step"},{"line":57,"text":"extern uint32 *g_pZbuffer;"},{"line":198,"text":"if(z<g_pZbuffer[offset]) {"},{"line":203,"text":"g_pZbuffer[offset]=z;"}]}

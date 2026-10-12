@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":167,"text":"extern LPDIRECT3DVIEWPORT3 g_pD3DViewport;\t// 0x10053228 (d3d_init.cpp)"},{"line":539,"text":"if(!g_pD3DViewport)"},{"line":553,"text":"g_pD3DViewport->Clear(1, &rect, d3dFlags);"}]}

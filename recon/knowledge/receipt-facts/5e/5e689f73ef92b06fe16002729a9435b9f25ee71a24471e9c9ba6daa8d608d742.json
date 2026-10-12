@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":95,"text":"extern LPDIRECT3DDEVICE3 g_pD3DDevice;"},{"line":304,"text":"g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,0x1c4,pVertices,nVertices,0x1c);"},{"line":340,"text":"g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,0x1c4,pVertices,nVertices,0x1c);"}]}

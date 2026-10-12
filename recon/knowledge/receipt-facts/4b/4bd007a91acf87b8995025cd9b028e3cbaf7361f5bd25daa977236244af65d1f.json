@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":48,"text":"extern int g_bShadows;                              // canonical d3d_init global, B2 +0x10053210"},{"line":113,"text":"// Native early exits: MaxModelShadows<=0 or the canonical g_bShadows gate off."},{"line":114,"text":"if (!shadowCount || !g_bShadows)"}]}

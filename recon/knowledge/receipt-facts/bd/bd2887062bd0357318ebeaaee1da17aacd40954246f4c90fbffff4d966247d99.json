@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":150,"text":"int g_FogEnableVar = 0x00000001; // OWNERSHIP: sole current source provider; initial words measured in both images."},{"line":255,"text":"CV_I(\"LightMap\", g_FogEnableVar, 1.0f),"}]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":95,"text":"extern void\t\t\t\t*g_MipData[4];\t\t\t// 0x10037af0 (ours)"},{"line":180,"text":"g_CurTexture.m_pData = g_CurTexture.m_pData2 = g_MipData[iMipmap];"},{"line":196,"text":"g_CurTexture.m_pData = g_CurTexture.m_pData2 = g_MipData[iLevel];"}]}

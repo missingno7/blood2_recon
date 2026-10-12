@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":18,"text":"#define SETRS(state, value)\t\t\t\tg_pD3DDevice->SetRenderState(state, value)"},{"line":19,"text":"#define SETTSS(stage, state, value)\t\tg_pD3DDevice->SetTextureStageState(stage, state, value)"},{"line":38,"text":"g_pD3DDevice->SetTexture(0, 0);"}]}

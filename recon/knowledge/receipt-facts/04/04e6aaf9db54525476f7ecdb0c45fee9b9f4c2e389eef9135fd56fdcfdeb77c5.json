@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":19,"text":"#include \"struct_bank.h\"\t// released StdLith header (Misc): sb_Free, sb_Init2, sb_Term"},{"line":384,"text":"sb_Init2(&g_LightLinkBank, sizeof(LightLink), 64, 64);"},{"line":385,"text":"sb_Init2(&g_LitPolyBank, sizeof(LitPoly), 64, 64);"},{"line":386,"text":"sb_Init2(&g_DLinkBank, sizeof(DLink), 512, 2048);"}]}

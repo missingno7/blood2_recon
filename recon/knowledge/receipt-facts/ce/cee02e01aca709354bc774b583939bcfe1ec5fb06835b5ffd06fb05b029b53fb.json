@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":78,"text":"extern StructBank\tg_ObjectBank;"},{"line":191,"text":"sb_Free(&g_ObjectBank, pEntry);"}],"provenance":null,"source":"recon/renderer/d3d/d3d_solid_worldmodels.cpp","source_sha256":"5a6918429e66e9cceb6697a98cb358ac1de5f348e3f420462ec4443da0be7128"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":45,"text":"extern int\t\t\t\tg_bFogDisabled;\t\t\t// common_stuff"},{"line":219,"text":"g_bFogDisabled = 0;"},{"line":228,"text":"g_bFogDisabled = 1;"}]}

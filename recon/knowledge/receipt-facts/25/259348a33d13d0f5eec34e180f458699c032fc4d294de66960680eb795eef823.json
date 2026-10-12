@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":150,"text":"if (g_pD3DDevice)"},{"line":151,"text":"g_pD3DDevice->EndScene();"},{"line":183,"text":"if (g_pD3DDevice)"},{"line":184,"text":"g_pD3DDevice->BeginScene();"}]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":47,"text":"extern DLink\t\tg_NoZSpriteList;\t\t// 0x100547bc (FLAG_SPRITE_NOZ)"},{"line":59,"text":"dl_TieOff(&g_NoZSpriteList);"},{"line":69,"text":"pList = (pObject->m_Flags & FLAG_SPRITE_NOZ) ? &g_NoZSpriteList : &g_SpriteList;"}]}

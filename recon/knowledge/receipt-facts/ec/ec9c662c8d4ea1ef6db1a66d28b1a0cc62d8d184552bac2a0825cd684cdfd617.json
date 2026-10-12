@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"ee2823b115556b17ece357407d16ac475de072a49ad8ab3583f654adfe3ed106","equal":true,"exists":true,"expected_sha256":"ee2823b115556b17ece357407d16ac475de072a49ad8ab3583f654adfe3ed106","path":"recon/engine/units/engine_avp2/counter.cpp","role":"runtime compile source"}}

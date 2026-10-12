@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":35,"text":"extern int g_bAdditiveBlend;       // existing canonical consumer: d3d_init.cpp, 0x10053218"},{"line":70,"text":"ours_YesNo(g_bLightmapping), ours_YesNo(g_bAdditiveBlend));"}]}

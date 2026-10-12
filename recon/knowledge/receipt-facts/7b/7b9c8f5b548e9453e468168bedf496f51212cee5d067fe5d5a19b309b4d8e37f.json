@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":234,"text":"extern IUnknown *ours_ModelReleaseObject_522d4;"},{"line":239,"text":"if (ours_ModelReleaseObject_522d4)"},{"line":241,"text":"ours_ModelReleaseObject_522d4->Release();"},{"line":242,"text":"ours_ModelReleaseObject_522d4 = 0;"}]}

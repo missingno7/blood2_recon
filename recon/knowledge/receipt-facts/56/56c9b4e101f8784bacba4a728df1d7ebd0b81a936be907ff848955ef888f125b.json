@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["ddraw.dll",["DirectDrawEnumerateA","DirectDrawCreate"]],["winmm.dll",["timeGetTime"]],{"__warm_fact__":"94bf5b129769ae1c7d8dafc3c6d0b8414c02fc8f6fa159300d38c99499376828"},["user32.dll",["AdjustWindowRect","GetClientRect","ClientToScreen","SetWindowPos","GetWindowRect","ShowCursor","GetDesktopWindow"]]]}

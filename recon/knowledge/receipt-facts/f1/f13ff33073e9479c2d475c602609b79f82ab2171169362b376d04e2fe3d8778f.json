@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":12,"text":"#define SETRS(state, value)\t\t\t\tg_pD3DDevice->SetRenderState(state, value)"}],"provenance":null,"source":"recon/renderer/d3d/d3d_drawqueues.cpp","source_sha256":"4a826b8d1d8d44bf741e14f3fc13c203228d3d1300344086ff0879e7f6ad2882"}}

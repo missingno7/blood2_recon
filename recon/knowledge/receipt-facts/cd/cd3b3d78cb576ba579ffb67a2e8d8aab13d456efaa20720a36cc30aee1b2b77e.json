@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":29,"text":"extern float g_NearZ, g_FarZ;                      // B2 +0x100525e4/+0x100525ec"}],"provenance":null,"source":"recon/renderer/d3d/d3d_model_shadow_geometry.cpp","source_sha256":"30b3ea0af4e67171418ae2eaad89d19cea168132eef6a3dacb90cfcd7c036fd5"}}

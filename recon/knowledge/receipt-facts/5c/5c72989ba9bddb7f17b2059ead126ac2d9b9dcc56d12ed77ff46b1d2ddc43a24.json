@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":55,"text":"extern int g_bZBufferEnable;"},{"line":142,"text":"g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE,g_bZBufferEnable);"}],"provenance":null,"source":"recon/renderer/d3d/d3d_sky_objects.cpp","source_sha256":"be99718649b9b010791bd77a1768adc24a4ccbfcc2aba18a9f5dcea325e45714"}}

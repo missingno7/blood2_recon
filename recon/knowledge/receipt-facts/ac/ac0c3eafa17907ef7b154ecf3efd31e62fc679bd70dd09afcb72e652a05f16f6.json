@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":44,"text":"extern int\t\t\t\tg_FrameStat0, g_FrameStat1, g_FrameStat2, g_FrameStat3, g_FrameStat4, g_FrameStat5, g_FrameStat6;"},{"line":292,"text":"g_FrameStat0 = g_FrameStat1 = g_FrameStat2 = g_FrameStat3 = g_FrameStat4 = g_FrameStat5 = g_FrameStat6 = 0;"}]}

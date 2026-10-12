@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"77abc9b78037928144430d0c26788a29e9d3b7aaa6a282b3294e15b258c6159f","equal":true,"exists":true,"expected_sha256":"77abc9b78037928144430d0c26788a29e9d3b7aaa6a282b3294e15b258c6159f","path":"recon/engine/DE/win/timemgr.cpp","role":"runtime compile source"}}

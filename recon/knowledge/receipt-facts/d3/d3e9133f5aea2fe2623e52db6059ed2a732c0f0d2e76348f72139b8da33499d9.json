@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":455,"text":"extern int g_CV_DrawModels;                          // Existing renderer console variable, B2 +0x4e180"},{"line":985,"text":"if (g_CV_DrawModels && ours_IsModelVisible(object, &g_ClipMask))"}]}

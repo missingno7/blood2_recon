@@ -1,0 +1,112 @@
+{
+ "version": 1,
+ "kind": "first-party-source-resource-component",
+ "component": "Server",
+ "source_files": {
+  "server.rc": {
+   "path": "recon/engine/resources/Server/server.rc",
+   "sha256": "2bc8ae2ddd26373404c4f7d2f6a80c5da3eeb50bb6d95df681a6757ea833acb0",
+   "ancestry": "assets/external/jupiter_jsj2008/runtime/winbuild/server/server.rc",
+   "ancestry_sha256": "2bc8ae2ddd26373404c4f7d2f6a80c5da3eeb50bb6d95df681a6757ea833acb0"
+  },
+  "resource.h": {
+   "path": "recon/engine/resources/Server/resource.h",
+   "sha256": "fb3cf30d40a3195bf9ae91149e8d6d38c85c08a271051161402c62ed6568a821",
+   "ancestry": "assets/external/jupiter_jsj2008/runtime/winbuild/server/resource.h",
+   "ancestry_sha256": "fb3cf30d40a3195bf9ae91149e8d6d38c85c08a271051161402c62ed6568a821"
+  }
+ },
+ "classification": "SIBLING_SOURCE_GUIDED_NATIVE_RESOURCE_PAYLOAD_MATCHED",
+ "oracle": "assets/b2.1/Server.dll",
+ "oracle_sha256": "4f56e6d9729c1b07e387eb9e5b1dd06344c53dd543071df7baa543ddd95ccfa5",
+ "native_resources": [
+  {
+   "type": 6,
+   "id": 7,
+   "language": 1033,
+   "size": 44,
+   "sha256": "12b62edc614d8090f9f64ed25d0775d86284ffc748abdb769d90c75ca54c911a"
+  },
+  {
+   "type": 16,
+   "id": 1,
+   "language": 1033,
+   "size": 716,
+   "sha256": "a097aacc9953ca0d4bf6f3bf1e8d1db9e37c2ed37fe306a34c94e3414872865c"
+  }
+ ],
+ "build": {
+  "gate": "scripts/agent/resource_gate.py",
+  "toolchain": "msvc5_sp3",
+  "dx": "dx6sdk",
+  "rc_flags": [
+   "/l",
+   "0x409",
+   "/d",
+   "NDEBUG"
+  ],
+  "linked_module": "Server.dll",
+  "libraries": [
+   "kernel32.lib",
+   "user32.lib",
+   "gdi32.lib",
+   "winspool.lib",
+   "comdlg32.lib",
+   "advapi32.lib",
+   "shell32.lib",
+   "ole32.lib",
+   "oleaut32.lib",
+   "uuid.lib",
+   "winmm.lib",
+   "wsock32.lib",
+   "ddraw.lib",
+   "dsound.lib",
+   "dplayx.lib",
+   "dxguid.lib",
+   "dinput.lib"
+  ],
+  "rc_identity": {
+   "tool": "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\rc.EXE",
+   "sha256": "14a84379d318c76760bd550afaece03b5e8b39b49cbf6de7e0f7f0eac8216242",
+   "include": "C:\\tools\\dx6sdk\\INCLUDE;C:\\tools\\msvc5_sp3\\VC\\INCLUDE;C:\\tools\\msvc5_sp3\\VC\\MFC\\INCLUDE;C:\\tools\\msvc5_sp3\\VC\\ATL\\INCLUDE",
+   "header_closure": {
+    "C:\\tools\\msvc5_sp3\\VC\\MFC\\INCLUDE\\WINRES.H": "2025a39f70db36852437b19924f4b1bb96eaf237bd45e4d8231e1165a4978eb6",
+    "C:\\tools\\msvc5_sp3\\VC\\INCLUDE\\WINRESRC.H": "11b7cb81346fdb5868a17e28e6d478a33e63a0e30cab57b9fb0fdf7b77620cdf",
+    "C:\\tools\\msvc5_sp3\\VC\\INCLUDE\\WINVER.H": "3300c37a50556184b9350efed0340bd745543c90e5b4eb732b545c0e5ffbd9ab",
+    "C:\\tools\\msvc5_sp3\\VC\\INCLUDE\\DLGS.H": "574abaa60ee96ca80c660badf12201a26d705f0aa0d2fd8461b3dfb2f3a64c44"
+   },
+   "compiler_dependencies": {
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\AUTOLAYT.DLL": "01ce1944c7915dee97f984b6ec437d1d3c7b15aeee5ab59a51900fc99af86b82",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\DEVCRD.DLL": "46f262ddc5b9141d01391e632a1e2400e4e3d58fb69686414f6921b8f9ebead2",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\DEVSHL.DLL": "d8e98cecde40f27019421fbbaae520bb62fd390b3185fd72fa227507d02a80f9",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\DEVTLDC.DLL": "eeae5b684b250847ac9d74395a2ffd7632df060958ae2927084917ab295c388e",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\DM.DLL": "4db6ea4df319347234341521a5dd818820ff82d024a96b62cc403d80028f5380",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\DMJAV.DLL": "2ece036eb98e33060d8db1c91a6e0063f63b0b7aeefa9ce1d0ac11bfca3452d7",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\EECXX.DLL": "2e2c06dac10417d3e6f959589d867af37aeea181614c5fcddb58ebfbc5d2ab47",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\EM.DLL": "03285b5a6968f37116286424bb3ae122eda44c6d911c2f479fcd9813aef66f9b",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\EMJAV.DLL": "0501926676f8bd6b0c925a4a4217af25420820ea91cf4585fa136d973fb5d6b2",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\IVAUTO.DLL": "26acf6e2449f6870b27e8bff4dbb275cb4b12e47ed62194e786c5fd576d50179",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\IVTMON.DLL": "8f2b9d1b4c6d6e8147a06fc36bf503e327f8a25e701f3b10e87033374bfb94b7",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\MFCCLWZ.DLL": "55e622c97f37f60c121a87a301dcd42da0c3d230f501106396e0d55e07d27e86",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\MSDEV.EXE": "428cf58ab10a937cc293bfde6fe24d0a33031bac9adcd4b3612a1f767e50705e",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\MSDIS100.DLL": "2abf240e688910b903065c2c26321d1dc3aecb82186fdbee113a01c9ef3d8943",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\MSPDB50.DLL": "730497a2cc447ad0ea91c52ed9aa1b9d21572f4ca37ce686937946c5a98f7f8c",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\MSVCMON.EXE": "b6900aba51222bca6f679ac5c0c1f76f5c411e9b8602bf8fc54f880890efc60a",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\MSVCP50.DLL": "91cd76f9fa3b25008decb12c005c194bdf66c8d6526a954de7051bec9aae462a",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\MVJK20N.DLL": "9c0e1bb3f574e40ac6c450a96a90f494fb17bbb342e7678605abda3080e403db",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\RC.EXE": "14a84379d318c76760bd550afaece03b5e8b39b49cbf6de7e0f7f0eac8216242",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\RCDLL.DLL": "3c36f9b3d433eb5354655796659d6247684df8158b367d334969183b35454f3c",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\RCXDTI.DLL": "3c3bc692978046df830b837f1a7460c84c7ecce8676bec4feb770e6aef72b849",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\REGSVR32.EXE": "ea8bb5cb31357ee2866e0fce651a29694cb286be9b5e2f96508a92b5f4b3dfeb",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\SETUPDBG.EXE": "2d56541e21dfee111bcf083032f427b44213717b535372b6dc1036c31672f1b0",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\SHCV.DLL": "ae496614e7717b8076c23a1afa7ff91932085061ef9016863d3261db69077f44",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\SYMCVT.DLL": "53ea4080fc1212f1e3fc95b02b4f313c3f9587c7e29d65d43eb31a30dc99b878",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\TLLOC.DLL": "09c317fe3b10142b2924f4e9e4fcc8eb2cc63e47782cf98654a84fb7acb4707d",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\TLN0T.DLL": "06e743cfb033f1f7f4f64a9fdb9849f135dff00422c7786ed78183c65fcc80fe",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\VCSPAWN.EXE": "2f93dd4093dd9e75edcb74ea5f533bb37fe39ffcfa84fb9489dbc1c0fe0e6cd8",
+    "C:\\tools\\msvc5_sp3\\SHAREDIDE\\BIN\\WDBRKJPN.DLL": "4ad0cd36036419be94159666b7e1a7a3cb3a2802fffbcfb3a4d1b1762b01c041"
+   }
+  }
+ },
+ "limits": "Resource payload evidence only; zero new strict code ledger claims. Natural Server link is not gameplay or portable closure."
+}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":386,"text":"void\td3d_SetDualPassLMStates();\t\t\t\t\t// 0x1001d170 (empty; folded with d3d_SetSoftSky)"},{"line":586,"text":"d3d_SetDualPassLMStates();"}]}

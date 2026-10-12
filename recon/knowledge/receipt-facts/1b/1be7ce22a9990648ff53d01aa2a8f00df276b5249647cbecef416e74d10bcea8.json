@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":27,"text":"void d3d_DrawModel(LTObject *pObject);\t\t\t\t// 0x10012670 (ours)"},{"line":45,"text":"d3d_DrawModel(pLink->m_pObject);"},{"line":64,"text":"d3d_DrawModel(pLink->m_pObject);"}]}

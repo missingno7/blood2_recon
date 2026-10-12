@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":82,"text":"extern TLVertex *g_pTLVertexBuffer;"},{"line":263,"text":"memcpy(g_pTLVertexBuffer+g_VertexQCount,vertices,(size_t)count*sizeof(TLVertex));"}]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":47,"text":"if(g_pDirectDraw)"},{"line":51,"text":"if(g_pDirectDraw->GetDeviceIdentifier(&ident, 0) == DD_OK)"}],"provenance":null,"source":"recon/renderer/d3d/d3d_list_device_caps.cpp","source_sha256":"6d910ef543dc6cfd3eba930b11473c174bd0ba58599d5b06d4b62ebbf9a40aea"}}

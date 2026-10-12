@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":98,"text":"extern uint32\t\t\tg_WidthShifts[];\t\t// 0x10057dd8 (ours: the tile row shift per texture width)"},{"line":391,"text":"shift = g_WidthShifts[pTex->m_Mips[iMip].m_Width];"},{"line":412,"text":"shift = g_WidthShifts[pTex->m_Mips[iMip].m_Width];"}]}

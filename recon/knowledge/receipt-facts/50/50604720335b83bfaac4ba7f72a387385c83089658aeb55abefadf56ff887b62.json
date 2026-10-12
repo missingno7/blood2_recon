@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":100,"text":"// g_TileRowOffsets[256] 0x10060254 and g_TileOffsets[15][256] 0x1005c654 (ours) are filled by d3d_InitTextureTables 0x25e50,"}],"provenance":null,"source":"recon/renderer/soft/soft_texture.cpp","source_sha256":"b09d257cb0a6ba602059d5d7aa494582a9a7bfcf43935f057489519ca6d87bc5"}}

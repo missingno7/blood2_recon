@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":113,"text":"extern RenderStruct *g_pStruct;"},{"line":129,"text":"g_pStruct->m_Unknown40[1] += pPage->m_MemoryBytes; // RenderStruct +0x44"}],"provenance":null,"source":"recon/renderer/d3d/d3d_bsp_segment_query.cpp","source_sha256":"b5755e4ed1181e74da6fd987a16d3c9b4ce604610bb8adfdee20c9ceceee0573"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":122,"text":"if(g_bInOptimized2D)"},{"line":137,"text":"g_bInOptimized2D = 1;"},{"line":146,"text":"if(!g_bInOptimized2D)"},{"line":160,"text":"g_bInOptimized2D = 0;"},{"line":165,"text":"return g_bInOptimized2D;"}]}

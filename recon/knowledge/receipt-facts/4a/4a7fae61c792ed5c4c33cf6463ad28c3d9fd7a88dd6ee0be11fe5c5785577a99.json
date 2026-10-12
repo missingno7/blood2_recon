@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":226,"text":"extern float\tg_EnvUScale, g_EnvVScale;\t// 0x10052530, 0x1005252c"},{"line":745,"text":"g_EnvUScale = g_EnvVScale = (1.0f / 254.0f) / g_CV_EnvScale;"}]}

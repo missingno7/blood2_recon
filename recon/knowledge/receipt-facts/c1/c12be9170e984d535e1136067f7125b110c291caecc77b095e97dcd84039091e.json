@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":30,"text":"// between r_DrawPolyGrid and d3d_DrawTranslucentPolyGrids and its 1.0 constant (0x58ec0) is in that unit's pool, which"}],"provenance":null,"source":"recon/renderer/common/drawsprite.cpp","source_sha256":"96d6e9bf74516fc8faf8b7edde9032489a761dba29454cc4625513b03186bde5"}}

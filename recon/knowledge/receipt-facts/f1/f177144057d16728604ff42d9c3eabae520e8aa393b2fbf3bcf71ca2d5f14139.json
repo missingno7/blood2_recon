@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":743,"text":"extern uint8 *g_pScreenBytes;"},{"line":867,"text":"if(!pTexture || !pTexture->m_pPalette || !g_pScreenBytes || !g_dwScreenWidth || !g_dwScreenHeight)"},{"line":917,"text":"((WORD *)(g_pScreenBytes+y*g_ScreenPitch))[x]=pPalette->m_Ramps[ramp][texel];"}]}

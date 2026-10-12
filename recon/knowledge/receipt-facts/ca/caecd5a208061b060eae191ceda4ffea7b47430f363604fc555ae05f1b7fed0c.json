@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":159,"text":"extern float g_ViewOriginY; // OURS: scalar at RVA 0x52914."},{"__warm_fact__":"b99fa42e90e61c42ec81773a3462706fd952b417e5def4e2fc1feaf64cf71df3"},{"__warm_fact__":"7c72cf3bb9791ab6ad17e6c459288916312ee3d97b7cd7ee3a1a19eea196e36b"},{"line":813,"text":"distance += g_ViewOriginY * pViewPlane->m_Normal.y;"}]}

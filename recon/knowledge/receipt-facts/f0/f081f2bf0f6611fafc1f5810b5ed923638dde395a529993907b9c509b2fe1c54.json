@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":632,"text":"extern StructBank g_ObjectBank;"},{"line":647,"text":"sb_Free(&g_ObjectBank,pLink);"},{"line":1121,"text":"extern StructBank g_ObjectBank;"},{"line":1138,"text":"sb_Free(&g_ObjectBank,pLink);"},{"line":1159,"text":"sb_Free(&g_ObjectBank,pLink);"}]}

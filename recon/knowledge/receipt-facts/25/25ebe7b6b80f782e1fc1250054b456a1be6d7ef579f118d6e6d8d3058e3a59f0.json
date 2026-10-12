@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":35,"text":"extern RMode\t\t\t*g_pModeList;\t\t\t// 0x10052ad4: GetSupportedModes' result list"},{"line":350,"text":"pMode->m_pNext = g_pModeList;"},{"line":351,"text":"g_pModeList = pMode;"},{"line":365,"text":"g_pModeList = 0;"},{"line":386,"text":"return g_pModeList;"}]}

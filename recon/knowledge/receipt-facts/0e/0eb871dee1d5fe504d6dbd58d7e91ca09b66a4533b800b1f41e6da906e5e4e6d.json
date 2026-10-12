@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"30b3ea0af4e67171418ae2eaad89d19cea168132eef6a3dacb90cfcd7c036fd5","equal":true,"exists":true,"expected_sha256":"30b3ea0af4e67171418ae2eaad89d19cea168132eef6a3dacb90cfcd7c036fd5","path":"recon/renderer/d3d/d3d_model_shadow_geometry.cpp","role":"renderer compile source"}}

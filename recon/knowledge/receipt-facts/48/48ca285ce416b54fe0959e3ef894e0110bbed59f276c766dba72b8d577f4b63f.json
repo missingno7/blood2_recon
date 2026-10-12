@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":33,"text":"void d3d_DrawSolidPolyGrids();\t\t\t// soft.ren 0x1001b1d0"},{"line":40,"text":"void d3d_DrawSolidPolyGrids();\t\t\t// d3d.ren 0x1002a2f0"},{"line":71,"text":"d3d_DrawSolidPolyGrids();"},{"line":81,"text":"d3d_DrawSolidPolyGrids();"}]}

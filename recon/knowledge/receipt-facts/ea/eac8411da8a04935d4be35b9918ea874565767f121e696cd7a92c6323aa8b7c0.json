@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"ab21e93c78f8ffdd88585b5bcf71d846eb11ca72f274e17beac240bcc3334438","equal":true,"exists":true,"expected_sha256":"ab21e93c78f8ffdd88585b5bcf71d846eb11ca72f274e17beac240bcc3334438","path":"assets/b2.1/Smackw32.dll","role":"runtime dependency/oracle"}}

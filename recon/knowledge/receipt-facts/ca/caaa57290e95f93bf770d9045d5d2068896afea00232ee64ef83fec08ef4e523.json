@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":47,"text":"extern int g_bZBufferEnable;              // B2 global 0x53234."},{"line":200,"text":"g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)7, g_bZBufferEnable);"}]}

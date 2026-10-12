@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":40,"text":"extern int g_NormalTextureStage,g_LightmapTextureStage,g_nTextureChanges;"},{"line":111,"text":"return d3d_IsTextureFullbrite(shared,g_NormalTextureStage);"},{"line":298,"text":"r_BindCachedTexture(texture,g_NormalTextureStage);"},{"line":370,"text":"d3d_BindWorldTexture(texture,g_NormalTextureStage);"}]}

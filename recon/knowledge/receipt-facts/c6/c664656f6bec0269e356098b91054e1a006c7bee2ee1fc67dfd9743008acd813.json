@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"f2bfe19ca5fd882d71cb8166da5e4eb517bc88d31a1c5b0847b91410c7f308c0","equal":true,"exists":true,"expected_sha256":"f2bfe19ca5fd882d71cb8166da5e4eb517bc88d31a1c5b0847b91410c7f308c0","path":"recon/renderer/d3d/d3d_panning_sky.cpp","role":"renderer compile source"}}

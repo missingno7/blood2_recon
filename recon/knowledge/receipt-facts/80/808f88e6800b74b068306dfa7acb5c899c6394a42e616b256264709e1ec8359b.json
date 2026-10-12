@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":552,"text":"extern int g_CV_CoolFog; // CV name/default confirmed from the shipping table; link address 0x10052bec."},{"line":660,"text":"if (g_CV_CoolFog)"}]}

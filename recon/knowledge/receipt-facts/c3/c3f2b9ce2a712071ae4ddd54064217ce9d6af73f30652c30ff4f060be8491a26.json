@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":65,"text":"// These are the existing values prepared by d3d_InitDevice; the console command"}],"provenance":null,"source":"recon/renderer/d3d/d3d_list_device_caps.cpp","source_sha256":"6d910ef543dc6cfd3eba930b11473c174bd0ba58599d5b06d4b62ebbf9a40aea"}}

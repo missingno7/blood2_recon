@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":91,"text":"extern float g_NearZ, g_FarZ;"}],"provenance":null,"source":"recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp","source_sha256":"3d4f8865a9aad1abd2d26d0131fca4b9a58a778c46b405db7444b9f4038cbce5"}}

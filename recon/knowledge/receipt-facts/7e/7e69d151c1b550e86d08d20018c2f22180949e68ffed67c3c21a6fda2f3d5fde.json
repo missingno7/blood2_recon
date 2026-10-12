@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":97,"text":"extern void ours_DrawSkyObjects();           // Object-pass body recovered separately."},{"line":264,"text":"ours_DrawSkyObjects();"}],"provenance":null,"source":"recon/renderer/d3d/d3d_sky.cpp","source_sha256":"6bf24f447d0519a36c82cb45ae573cb876e0f037079b3b5c192b86d6e65d305b"}}

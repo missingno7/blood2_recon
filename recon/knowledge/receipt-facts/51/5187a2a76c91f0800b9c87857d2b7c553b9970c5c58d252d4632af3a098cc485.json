@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":15,"text":"void d3d_InitPolyDrawPools();\t\t\t\t\t\t\t// soft.ren 0x100019c0 (ours: the struct banks of the draw code)"},{"line":46,"text":"d3d_InitPolyDrawPools();"}]}

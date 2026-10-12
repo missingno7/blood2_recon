@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":173,"text":"extern float g_NearZ, g_FarZ;"},{"line":176,"text":"#define FARTEST(v)\t\t(!((v).z > g_FarZ))"},{"line":195,"text":"t = (g_FarZ - pt1.z) / (pt2.z - pt1.z); \\"},{"line":198,"text":"vOut.z = g_FarZ; \\"}]}

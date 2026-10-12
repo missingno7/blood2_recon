@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"5be767e1519259de40454ad73257e8a63d5c39b8784439a01fb8172f4385d280","equal":true,"exists":true,"expected_sha256":"5be767e1519259de40454ad73257e8a63d5c39b8784439a01fb8172f4385d280","path":"recon/engine/DE/Common/World/clippoly.cpp","role":"runtime compile source"}}

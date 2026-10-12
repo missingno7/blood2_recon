@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":77,"text":"extern DLink\t\tg_SolidWorldModelList;"},{"line":113,"text":"DLink *pHead = &g_SolidWorldModelList;"}],"provenance":null,"source":"recon/renderer/d3d/d3d_solid_worldmodels.cpp","source_sha256":"5a6918429e66e9cceb6697a98cb358ac1de5f348e3f420462ec4443da0be7128"}}

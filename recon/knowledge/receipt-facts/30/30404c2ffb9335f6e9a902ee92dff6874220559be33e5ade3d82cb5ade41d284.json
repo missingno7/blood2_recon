@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":72,"text":"extern int g_NormalTextureStage;"},{"line":217,"text":"textureBound=d3d_BindWorldTexture(surface->m_pTexture,g_NormalTextureStage);"},{"line":223,"text":"texture=g_pBoundTextures[g_NormalTextureStage];"}]}

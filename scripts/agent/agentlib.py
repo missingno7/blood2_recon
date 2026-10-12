@@ -40,7 +40,7 @@ RANK = {'EXACT_MATCH': 5, 'FUNCTION_MATCH_STRICT': 4, 'CODEGEN_EQUIVALENT': 3,
 PROOF_SCRIPTS = ['build_engine.py', 'build_renderer.py', 'build_drivers.py', 'engverify.py', 'suites.py', 'ledgercheck.py', 'coff.py', 'objmatch.py', 'build.py',
                  'agent/agentlib.py', 'agent/scratch.py', 'agent/promote.py',
                  'agent/transaction.py', 'build_barelist.py', 'build_ltguimgr.py', 'measure.py',
-                 'mktree.py', 'pecompare.py', 'objcompare.py', 'agent/library_gate.py']
+                 'mktree.py', 'pecompare.py', 'objcompare.py', 'agent/library_gate.py', 'agent/resource_gate.py']
 
 
 # ------------------------------------------------------------------------------------------------
@@ -154,7 +154,7 @@ def canonical_inputs(pin_rev=None):
     out = {}
     for p in _files(ROOT / 'recon'):
         source = p.relative_to(ROOT / 'recon').parts[0] in ('engine', 'renderer', 'drivers', 'libs')
-        if (source and (p.suffix.lower() in ('.cpp', '.c', '.h', '.hpp', '.inl') or p.name.startswith('manifest'))) or p.parent == STATE or p.name == 'provenance.json':
+        if (source and (p.suffix.lower() in ('.cpp', '.c', '.h', '.hpp', '.inl', '.rc') or p.name.startswith('manifest'))) or p.parent == STATE or p.name == 'provenance.json':
             out[p.relative_to(ROOT).as_posix()] = sha(p.read_bytes())
     for suite in suites.SUITES:
         man = suites.manifest(suite)

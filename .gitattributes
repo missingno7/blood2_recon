@@ -8,6 +8,7 @@ recon/**/*.c -text
 recon/**/*.h -text
 recon/**/*.hpp -text
 recon/**/*.inl -text
+recon/**/*.rc -text
 recon/engine/LOG.md merge=union
 recon/experiments/**/*.jsonl merge=union
 recon/provenance.json merge=jsonkeys

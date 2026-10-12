@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":80,"text":"extern int g_CV_CoolFog;                // B2 +0x52bec"},{"line":104,"text":"if (g_CV_CoolFog)"}],"provenance":null,"source":"recon/renderer/common/3d_ops.cpp","source_sha256":"79c2729f78df938e6335b7cd3e299e38c3b6b30f2b06a9f52a1f64867ee1a118"}}

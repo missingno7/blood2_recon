@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":37,"text":"extern DLink\t\tg_SpriteList;\t\t\t// 0x1005c1dc"},{"line":49,"text":"dl_TieOff(&g_SpriteList);"},{"line":59,"text":"pList = (pObject->m_Flags & FLAG_SPRITECHROMAKEY) ? &g_ChromaKeySpriteList : &g_SpriteList;"}]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"346875d8a7264e079250819c198f783f216d63b40831d3afbf920dcbc23164ad","equal":true,"exists":true,"expected_sha256":"346875d8a7264e079250819c198f783f216d63b40831d3afbf920dcbc23164ad","path":"recon/engine/DE/Shared/model_construct.cpp","role":"runtime compile source"}}

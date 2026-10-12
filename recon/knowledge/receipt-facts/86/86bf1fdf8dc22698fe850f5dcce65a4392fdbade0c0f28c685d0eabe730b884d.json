@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"1cf45239e0798d5bc03b8f0c41fbf1a9bdf66ab74170f297fe7042a0deecce5a","equal":true,"exists":true,"expected_sha256":"1cf45239e0798d5bc03b8f0c41fbf1a9bdf66ab74170f297fe7042a0deecce5a","path":"recon/libs/stdlith/struct_bank.cpp","role":"runtime compile source"}}

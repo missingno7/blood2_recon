@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":{"__warm_fact__":"5e2b47a902af1223106fe1f4f29413de2870cc10c85d31d6a6874400003d0e7a"},"provenance":null,"source":"recon/renderer/d3d/d3d_worldpoly_singlepass.cpp","source_sha256":"b43d5b3020316fdd6ead3e9d8196f7879df2b8891d7f4e327f740d59cd3bb807"}}

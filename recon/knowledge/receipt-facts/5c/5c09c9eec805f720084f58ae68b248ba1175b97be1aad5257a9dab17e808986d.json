@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"appheaders_inl_ih.obj : warning LNK4006: \"void * * g_AppHeadersInlines\" (?g_AppHeadersInlines@@3PAPAXA) already defined in appheaders_inl_plain.obj; second definition ignored"}

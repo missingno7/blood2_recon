@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":321,"text":"srcRect.bottom = g_ScreenHeight;"},{"line":327,"text":"destRect.bottom = g_ScreenHeight * g_ScreenScaleY + pt.y;"}],"provenance":null,"source":"recon/renderer/d3d/d3d_surface.cpp","source_sha256":"cff36d8cbcfcd87e3ca3918364d25724679b4faef4619b314c9749cfbe7198bd"}}

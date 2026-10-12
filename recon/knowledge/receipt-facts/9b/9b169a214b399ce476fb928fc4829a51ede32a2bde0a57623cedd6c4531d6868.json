@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":168,"text":"extern int g_nRendersSinceClear;\t// 0x10052cd8 (glx.ren name: RenderScene counts the scenes since the last Clear)"},{"line":554,"text":"g_nRendersSinceClear = 0;"},{"line":884,"text":"g_nRendersSinceClear++;"}]}

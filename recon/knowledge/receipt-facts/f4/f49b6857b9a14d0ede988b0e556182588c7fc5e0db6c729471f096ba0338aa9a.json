@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":47,"text":"uint32 m_FirstTLVertex;        // +0x04, index in g_pTLVertexBuffer"},{"line":93,"text":"extern TLVertex *g_pTLVertexBuffer;           // Existing logical global, B2 RVA 0x53058."},{"line":196,"text":"pTLVertices=g_pTLVertexBuffer+pItem->m_FirstTLVertex;"}]}

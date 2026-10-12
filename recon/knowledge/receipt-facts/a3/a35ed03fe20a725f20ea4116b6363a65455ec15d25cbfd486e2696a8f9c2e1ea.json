@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":86,"text":"extern uint32 ours_ModelTextureGate4e0c4;                        // B2 +0x1004e0c4; bit 0 test"},{"line":240,"text":"if (shared && (ours_ModelTextureGate4e0c4 & 1) && ours_ModelTextureGate4e158)"}]}

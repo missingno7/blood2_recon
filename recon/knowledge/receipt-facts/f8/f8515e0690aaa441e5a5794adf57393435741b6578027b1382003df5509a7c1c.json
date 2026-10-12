@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"ead5f9cde54ea1bb7a5c5c20ce77c9854f4b4176440ed0ea7dadd512a5d1a314","equal":true,"exists":true,"expected_sha256":"ead5f9cde54ea1bb7a5c5c20ce77c9854f4b4176440ed0ea7dadd512a5d1a314","path":"recon/engine/DE/Shared/leech.cpp","role":"runtime compile source"}}

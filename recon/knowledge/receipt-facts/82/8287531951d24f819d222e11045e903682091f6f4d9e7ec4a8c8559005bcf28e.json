@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":33,"text":"extern LPDIRECT3DDEVICE3 g_pD3DDevice;             // B2 +0x10053238"},{"line":122,"text":"g_pD3DDevice->DrawPrimitive((D3DPRIMITIVETYPE)4, (DWORD)0x1c4,"}]}

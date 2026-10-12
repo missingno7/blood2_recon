@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"64229f330a349756ea5c0d4aaae5a2d9d5678dcb75895ded0b0f5ba164404578","equal":true,"exists":true,"expected_sha256":"64229f330a349756ea5c0d4aaae5a2d9d5678dcb75895ded0b0f5ba164404578","path":"recon/libs/stdlith/Helpers.cpp","role":"runtime compile source"}}

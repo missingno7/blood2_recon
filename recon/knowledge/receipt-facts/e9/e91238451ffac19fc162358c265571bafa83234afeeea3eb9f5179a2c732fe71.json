@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":195,"text":"extern int g_LightmapTextureStage;        // target global 0x10053078."},{"line":294,"text":"desc.dwTextureStage = g_LightmapTextureStage;"}]}

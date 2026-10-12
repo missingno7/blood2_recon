@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":97,"text":"extern TLVertex *g_pTLVertexBuffer;"},{"line":270,"text":"pVertices = g_ClipMask ? localVertices : g_pTLVertexBuffer+g_VertexQCount;"},{"line":314,"text":"memcpy(g_pTLVertexBuffer+g_VertexQCount,pVertices,nVertices*sizeof(TLVertex));"}]}

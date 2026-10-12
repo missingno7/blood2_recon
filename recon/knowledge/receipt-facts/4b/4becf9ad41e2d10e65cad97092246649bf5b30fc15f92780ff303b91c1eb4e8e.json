@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["ddraw.dll",["DirectDrawEnumerateA","DirectDrawCreate"]],{"__warm_fact__":"25cec140f8e90c52106bde95abf595d2cfd016ea65e270c3b81bfd84d5675c5d"},["user32.dll",["ShowCursor","SetWindowPos","GetClientRect","ClientToScreen","GetDesktopWindow","GetWindowRect","AdjustWindowRect"]]]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":89,"text":"extern int g_NormalTextureStage;                                // existing texture-stage global"},{"line":184,"text":"if (stage == (uint32)g_NormalTextureStage)"},{"line":250,"text":"uint32 stage = (uint32)g_NormalTextureStage;"}]}

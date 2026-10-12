@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":58,"text":"extern uint32 ours_ModelClipScale;                     // B2 +0x1004e0c8"},{"line":350,"text":"if (ours_ModelClipScale & 0x40)"}],"provenance":null,"source":"recon/renderer/d3d/d3d_model_mesh.cpp","source_sha256":"0be0106a3ad3d358bc534a098e3af60c873d69480b87cf20baecc0eea9580662"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"02356c0adcb0b58f3aaee73097d39f472bdc36e79d1493bd3043e5123db98478","equal":true,"exists":true,"expected_sha256":"02356c0adcb0b58f3aaee73097d39f472bdc36e79d1493bd3043e5123db98478","path":"recon/engine/units/engine_avp2/game_serialize.cpp","role":"runtime compile source"}}

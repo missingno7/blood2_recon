@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"if ((g_ViewOriginX * pNode->m_pPlane->m_Normal.x + g_ViewOriginY * pNode->m_pPlane->m_Normal.y + g_ViewOriginZ * pNode->m_pPlane->m_Normal.z - pNode->m_pPlane->m_Distance) > 0.001f && pNode->m_pPoly)"}

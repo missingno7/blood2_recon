@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"10111bbd10a99263f069880b07edc17a8c99de4d6466bfdcf17eab3623e29c8c","equal":true,"exists":true,"expected_sha256":"10111bbd10a99263f069880b07edc17a8c99de4d6466bfdcf17eab3623e29c8c","path":"recon/engine/DE/MiniServ/serverde_impl.cpp","role":"runtime compile source"}}

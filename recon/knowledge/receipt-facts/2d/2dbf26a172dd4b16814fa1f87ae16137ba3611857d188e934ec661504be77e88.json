@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"92944ec5d1d68779f907d9c95557a2e70d01bb32220c79aefb8b780174ebd492","equal":true,"exists":true,"expected_sha256":"92944ec5d1d68779f907d9c95557a2e70d01bb32220c79aefb8b780174ebd492","path":"C:\\tools\\dx61sdk\\LIB\\dxguid.lib","role":"renderer library"}}

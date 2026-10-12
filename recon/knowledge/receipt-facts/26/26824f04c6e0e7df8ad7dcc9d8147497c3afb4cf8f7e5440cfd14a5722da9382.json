@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":155,"text":"extern uint32 g_ClipMask; // Existing draw global at RVA 0x52554."},{"line":819,"text":"g_ClipMask = pPoly->m_SkyClipMask;"},{"line":820,"text":"if (g_ClipMask)"},{"line":825,"text":"if (g_ClipMask & (1 << plane))"},{"line":834,"text":"g_ClipMask &= ~(1 << plane);"}]}

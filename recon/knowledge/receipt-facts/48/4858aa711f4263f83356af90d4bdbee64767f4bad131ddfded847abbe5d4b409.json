@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":281,"text":"extern StructBank g_ObjectQueueBank, g_TextureQBank;"},{"line":294,"text":"sb_Free(&g_ObjectQueueBank,pItem);"},{"line":323,"text":"PolyQ *entry = (PolyQ *)sb_Allocate(&g_ObjectQueueBank);"}]}

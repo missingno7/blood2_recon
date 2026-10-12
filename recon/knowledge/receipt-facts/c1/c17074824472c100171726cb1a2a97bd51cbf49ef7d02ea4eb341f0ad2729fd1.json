@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":160,"text":"int r_CalcSkyExtents()"},{"line":233,"text":"if (!r_CalcSkyExtents())"}],"provenance":null,"source":"recon/renderer/d3d/d3d_sky.cpp","source_sha256":"6bf24f447d0519a36c82cb45ae573cb876e0f037079b3b5c192b86d6e65d305b"}}

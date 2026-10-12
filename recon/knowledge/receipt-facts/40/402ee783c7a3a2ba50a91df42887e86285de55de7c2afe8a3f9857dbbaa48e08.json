@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":42,"text":"extern int\t\t\t\tg_bUseMMX, g_bUseRGB;\t// soft.ren 0x1003bb18 / 0x1003bb14 (ours: the \"d3dmmx\" / \"d3drgb\" variables)"},{"line":236,"text":"g_bUseRGB = 1;"}]}

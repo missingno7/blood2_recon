@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":48,"text":"extern DLink\t\tg_SolidWorldModelList;\t// 0x100547d0"},{"line":80,"text":"dl_TieOff(&g_SolidWorldModelList);"},{"line":99,"text":"dl_Insert(&g_SolidWorldModelList, &pLink->m_Link);"}]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":110,"text":"if(g_bIn3D)"},{"line":113,"text":"g_bIn3D = 1;"},{"line":119,"text":"if(!g_bIn3D)"},{"line":122,"text":"g_bIn3D = 0;"},{"line":128,"text":"return g_bIn3D;"}]}

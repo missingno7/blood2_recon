@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":68,"text":"extern uint32 g_ClipMask;"},{"line":197,"text":"if(g_ClipMask)"},{"line":203,"text":"if(!d3d_ClipPolygon(g_ClipMask,&pVerts,&nVerts)) return;"},{"line":292,"text":"g_ClipMask=pItem->m_ClipMask;"},{"line":327,"text":"entry->m_ClipMask = g_ClipMask;"}]}

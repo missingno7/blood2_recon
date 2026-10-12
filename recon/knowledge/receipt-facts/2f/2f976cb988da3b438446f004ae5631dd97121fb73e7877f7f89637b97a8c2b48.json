@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":146,"text":"if (g_bIn3D)"},{"line":181,"text":"if (g_bIn3D)"},{"line":194,"text":"if (pRequest->m_hBuffer->m_pTiles && g_bInOptimized2D && g_bIn3D)"}]}

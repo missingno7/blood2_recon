@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":138,"text":"if(g_pBackBuffer)"},{"line":140,"text":"g_pBackBuffer->Release();"},{"line":141,"text":"g_pBackBuffer = 0;"},{"line":147,"text":"if(g_pBackBuffer)"},{"line":149,"text":"g_pBackBuffer->Release();"},{"line":150,"text":"g_pBackBuffer = 0;"},{"line":310,"text":"if(!d3d_GetSurfaceFormat(g_pBackBuffer, &g_bScreen555))"}]}

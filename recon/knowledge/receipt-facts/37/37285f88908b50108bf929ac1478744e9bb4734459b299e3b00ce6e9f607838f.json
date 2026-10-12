@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":300,"text":"if (g_pDirectDraw->CreateSurface(&desc, &pPage->m_pSurface, 0) != DD_OK)"}],"provenance":null,"source":"recon/renderer/d3d/d3d_lightmap_pages.cpp","source_sha256":"55955c56586909952af4255a404dc54bd47e4521ccb18981df2dbfbd247c2e36"}}

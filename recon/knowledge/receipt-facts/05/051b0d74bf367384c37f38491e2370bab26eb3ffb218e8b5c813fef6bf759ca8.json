@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"32d87a7cf4a1df8ab20fa2bd6970d002de421d3c22fda0487c8ef8c6eb5a95ad","equal":true,"exists":true,"expected_sha256":"32d87a7cf4a1df8ab20fa2bd6970d002de421d3c22fda0487c8ef8c6eb5a95ad","path":"recon/renderer/common/drawobjects.cpp","role":"renderer compile source"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":17,"text":"// StdLith (linked from StdLith.lib: sb_Term 0x10041140; sb_Init2 0x100410d0)"},{"line":19,"text":"int\t\tsb_Init2(StructBank *pBank, unsigned long structSize, unsigned long cacheSize, unsigned long nPreallocations);"},{"line":317,"text":"sb_Init2(&g_ObjectBank, 16, 32, 128);"}]}

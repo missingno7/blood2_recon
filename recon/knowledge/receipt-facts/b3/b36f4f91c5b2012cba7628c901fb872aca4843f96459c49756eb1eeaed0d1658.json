@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"04c892989f4cc8076ef45e033215eb7aefbdf1459cbee9b13a81f8ddb718b579","equal":true,"exists":true,"expected_sha256":"04c892989f4cc8076ef45e033215eb7aefbdf1459cbee9b13a81f8ddb718b579","path":"C:\\tools\\msvc5_sp3\\VC\\BIN\\link.exe","role":"renderer linker"}}

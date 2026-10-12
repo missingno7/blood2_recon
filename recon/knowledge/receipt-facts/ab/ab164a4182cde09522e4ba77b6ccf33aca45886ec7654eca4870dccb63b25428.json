@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":41,"text":"extern DLink g_TranslucentWorldModelList;"},{"line":507,"text":"ours_DrawTranslucentWorldModelsList(&g_TranslucentWorldModelList, 1);"}],"provenance":null,"source":"recon/renderer/d3d/d3d_worldmodel_queues.cpp","source_sha256":"883d627a0fd535f110e0afb1491fb5a022fad7bbf7465ba21e1702b51c602575"}}

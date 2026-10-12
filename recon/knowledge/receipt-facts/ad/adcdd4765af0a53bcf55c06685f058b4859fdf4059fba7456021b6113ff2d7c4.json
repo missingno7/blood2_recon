@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":121,"text":"extern int\t\t\tg_bZBufferHSR;\t\t\t// 0x10053214 (the card is not D3DPRASTERCAPS_ZBUFFERLESSHSR)"},{"line":708,"text":"g_bZBufferHSR = !(g_DeviceCaps.m_TriCaps.dwRasterCaps & D3DPRASTERCAPS_ZBUFFERLESSHSR);"},{"line":710,"text":"if(g_bZBufferHSR && (g_DeviceCaps.m_TriCaps.dwSrcBlendCaps & D3DPBLENDCAPS_SRCALPHA))"}]}

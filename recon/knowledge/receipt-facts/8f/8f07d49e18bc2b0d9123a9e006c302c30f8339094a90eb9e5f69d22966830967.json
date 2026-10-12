@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"6d910ef543dc6cfd3eba930b11473c174bd0ba58599d5b06d4b62ebbf9a40aea","equal":true,"exists":true,"expected_sha256":"6d910ef543dc6cfd3eba930b11473c174bd0ba58599d5b06d4b62ebbf9a40aea","path":"recon/renderer/d3d/d3d_list_device_caps.cpp","role":"renderer compile source"}}

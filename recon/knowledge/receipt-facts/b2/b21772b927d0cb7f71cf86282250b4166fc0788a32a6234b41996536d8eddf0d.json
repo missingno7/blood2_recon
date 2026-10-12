@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":235,"text":"extern uint32 ours_ModelTermState_522d0;"},{"line":244,"text":"ours_ModelTermState_522d0 = 0;"}],"provenance":null,"source":"recon/renderer/d3d/d3d_model_shadow_no_clip.cpp","source_sha256":"9874b6d02be1191ef9d320487c5d907dafbf3d669f96df60831f66d8d0e1a6f3"}}

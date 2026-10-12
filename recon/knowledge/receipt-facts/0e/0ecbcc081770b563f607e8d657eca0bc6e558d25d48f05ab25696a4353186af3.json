@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":32,"text":"extern int\t\t\t\t\tg_nTLVertexBuffer;\t\t// 0x10053050 (ours: its size in vertices)"},{"line":84,"text":"memcpy(pNew, g_pTLVertexBuffer, g_nTLVertexBuffer * sizeof(TLVertex));"},{"line":89,"text":"g_nTLVertexBuffer = nVertices;"}]}

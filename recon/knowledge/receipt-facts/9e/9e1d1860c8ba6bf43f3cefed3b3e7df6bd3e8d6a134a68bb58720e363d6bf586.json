@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":184,"text":"extern int\t\t\t\tg_FogEnableVar;\t\t\t// 0x1004e188 (common_stuff; glx.ren: g_CV_LightMap)"},{"line":438,"text":"else if(!g_FogEnableVar || !g_bLightmapping || !g_pWorldBsp->m_pLightmapData)"}]}

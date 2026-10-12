@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":95,"text":"extern int\t\t\tg_TexturePageSize;\t\t// 0x10052c94 (common_init; the bit depth SetDisplayMode is given)"},{"line":521,"text":"if(g_pDirectDraw->SetDisplayMode(pInit->m_Mode.m_Width, pInit->m_Mode.m_Height, g_TexturePageSize, 0, 0) != DD_OK)"}]}

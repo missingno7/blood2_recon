@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":50,"text":"extern int\t\t\tg_bLightmapping;\t\t// 0x10053224"},{"line":289,"text":"g_bLightmapping = 0;"},{"line":428,"text":"if(g_bLightmapping)"},{"line":433,"text":"g_bLightmapping = 0;"},{"line":716,"text":"g_bLightmapping = 1;"},{"line":718,"text":"g_bLightmapping = 0;"}]}

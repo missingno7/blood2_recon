@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"#define RSP_DOFAR(pt1, pt2) { DVector &vOut = pOut->m_Vec; t = (g_FarZ - pt1.z) / (pt2.z - pt1.z); vOut.x = pt1.x + t * (pt2.x - pt1.x); vOut.y = pt1.y + t * (pt2.y - pt1.y); vOut.z = g_FarZ; }"}

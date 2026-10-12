@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":504,"text":"if(g_bRunWindowed)"},{"line":511,"text":"g_bRunWindowed ? DDSCL_NORMAL : DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN) != DD_OK)"},{"line":519,"text":"if(!g_bRunWindowed)"},{"line":536,"text":"if(g_bRunWindowed || g_bFogDisabled)"}]}

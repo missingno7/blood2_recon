@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":47,"text":"extern float g_NearZ, g_FarZ;"}],"provenance":null,"source":"recon/renderer/d3d/d3d_sky_world.cpp","source_sha256":"f3bfa8767741f89beda38ee18b0d8c54a8f6a6fa0b55917e7bff7f68793baec9"}}

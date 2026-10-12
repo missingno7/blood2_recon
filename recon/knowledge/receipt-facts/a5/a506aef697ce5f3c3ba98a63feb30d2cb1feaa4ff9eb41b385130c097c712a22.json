@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":71,"text":"extern uint32 g_ClipMask;"},{"line":215,"text":"if(g_ClipMask)"},{"line":219,"text":"if(!d3d_ClipPolygon(g_ClipMask,&vertices,&count))"},{"line":256,"text":"polyQueue->clipMask=g_ClipMask;"},{"line":285,"text":"g_ClipMask=current->clipMask;"},{"line":301,"text":"entry->clipMask=g_ClipMask;"}]}

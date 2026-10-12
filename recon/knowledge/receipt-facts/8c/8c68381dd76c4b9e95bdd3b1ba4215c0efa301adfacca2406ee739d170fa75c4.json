@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":43,"text":"extern int\t\t\tg_CV_DrawPolyGrids;\t\t// 0x1004e160 \"DrawPolyGrids\""},{"line":113,"text":"if(g_CV_DrawPolyGrids)"}],"provenance":null,"source":"recon/renderer/d3d/d3d_objectqueues.cpp","source_sha256":"e83421f8282fffe93a0508978b2e75f21b288d4749b822c93fed4378079a0d7b"}}

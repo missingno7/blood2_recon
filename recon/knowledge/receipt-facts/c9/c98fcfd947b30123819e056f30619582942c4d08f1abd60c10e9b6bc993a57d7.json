@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":97,"text":"extern float g_NearZ, g_FarZ;                 // B2 RVAs 0x525e4/0x525ec."}],"provenance":null,"source":"recon/renderer/d3d/d3d_world_cached.cpp","source_sha256":"f4560cbc1ad2b43975ac1d451a9dce51958c4dee0d75275bbaba3b6e1d0e7cd0"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"\"int __cdecl d3d_GetSphereClipFlags(class _CVector<float> *,float,struct DPlane_t *,unsigned long *)\" (?d3d_GetSphereClipFlags@@YAHPAV?$_CVector@M@@MPAUDPlane_t@@PAK@Z)"}

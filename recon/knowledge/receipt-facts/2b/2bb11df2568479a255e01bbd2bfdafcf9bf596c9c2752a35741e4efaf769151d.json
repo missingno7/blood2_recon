@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":3,"text":"// object is drawn and the ObjectLink goes back to g_ObjectBank. Part of the unit 0x29b50-0x2a23f (the model /"},{"line":22,"text":"extern StructBank\tg_ObjectBank;\t\t\t// 0x10052ad8 (common_init)"},{"line":46,"text":"sb_Free(&g_ObjectBank, pLink);"},{"line":65,"text":"sb_Free(&g_ObjectBank, pLink);"}]}

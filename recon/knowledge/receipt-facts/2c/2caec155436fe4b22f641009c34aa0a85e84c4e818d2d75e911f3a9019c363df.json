@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":415,"text":"extern float g_NearZ;                              // Existing renderer global, B2 +0x525e4"},{"line":803,"text":"g_NearZ = 0.01f;"}],"provenance":null,"source":"recon/renderer/d3d/d3d_model_core.cpp","source_sha256":"617ebd0fff1de5e603e2f523f5530d2986f50e5f661547250cc3902cd3a70d0b"}}

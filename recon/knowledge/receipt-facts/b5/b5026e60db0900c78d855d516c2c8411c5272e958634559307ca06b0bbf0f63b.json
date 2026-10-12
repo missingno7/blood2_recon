@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":174,"text":"extern int\t\tg_bNoFullbrites;\t\t// 0x1005320c (d3d_init)"},{"line":415,"text":"if(g_bNoFullbrites)"},{"line":924,"text":"if(g_bNoFullbrites)"}]}

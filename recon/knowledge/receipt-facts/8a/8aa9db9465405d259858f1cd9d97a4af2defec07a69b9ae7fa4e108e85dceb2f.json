@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":96,"text":"extern int\t\t\tg_bFogDisabled;\t\t\t// 0x10052c7c (common_stuff; also selects the windowed surface set-up)"},{"line":536,"text":"if(g_bRunWindowed || g_bFogDisabled)"}]}

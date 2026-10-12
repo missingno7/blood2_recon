@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":112,"text":"int g_CV_CoolFog = 0x00000000; // OWNERSHIP: sole current source provider; initial words measured in both images."},{"line":211,"text":"CV_I(\"CoolFog\", g_CV_CoolFog, 0.0f),"}]}

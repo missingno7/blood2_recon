@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":227,"text":"extern float\tg_EnvUAdd, g_EnvVAdd;\t\t// 0x10052538, 0x10052534"},{"line":743,"text":"g_EnvUAdd = g_CV_EnvPanSpeed * pDesc->m_Pos.x + 0.5f;"}]}

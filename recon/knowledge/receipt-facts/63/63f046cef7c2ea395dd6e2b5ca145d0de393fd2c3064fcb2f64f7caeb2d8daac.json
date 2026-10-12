@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"4afaac9f2f16222792ac167e171fc09088145ce84859cb4ca22a2c16d2270996","equal":true,"exists":true,"expected_sha256":"4afaac9f2f16222792ac167e171fc09088145ce84859cb4ca22a2c16d2270996","path":"recon/renderer/soft/soft_gradients_affine.cpp","role":"renderer compile source"}}

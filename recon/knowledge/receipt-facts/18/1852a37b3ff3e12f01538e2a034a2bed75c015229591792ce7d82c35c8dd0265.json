@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":33,"text":"extern int g_bFogDisabled;\t\t\t// d3d.ren 0x10052c7c, soft.ren 0x1003bb1c (ours: meaning unverified)"},{"line":120,"text":"if (g_bFogDisabled)"}]}

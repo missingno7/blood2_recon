@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":36,"text":"extern D3DDeviceNode\t*g_pEnumDevice;\t\t\t// 0x10052ad0: the device whose modes are being enumerated"},{"line":345,"text":"strncpy(pMode->m_InternalName, g_pEnumDevice->m_Name, 99);"},{"line":346,"text":"strncpy(pMode->m_Description, g_pEnumDevice->m_Description, 99);"},{"line":376,"text":"g_pEnumDevice = pDevice;"}]}

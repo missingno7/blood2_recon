@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":252,"text":"SharedTexture\t*g_pLastCloudMap;\t\t\t\t// 0x10052ca0 the cloud map g_pCloudMapIntensity was made from"},{"line":652,"text":"if(g_pLastCloudMap == g_pPanningSkyInfo->m_pCloudMap)"},{"line":655,"text":"g_pLastCloudMap = 0;"},{"line":699,"text":"g_pLastCloudMap = g_pPanningSkyInfo->m_pCloudMap;"}]}

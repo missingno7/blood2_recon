@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":59,"text":"extern uint32 g_TileOffsets[15][256]; // OURS: same lookup identity as soft_texture."},{"line":134,"text":"lookupY=g_TileOffsets[(uint8)g_WidthShifts[textureWidth]];"}]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"2ade6cc14e1790c7202a6e8fd71e0f72641e90b7c175baeda5221457fdb0676e","equal":true,"exists":true,"expected_sha256":"2ade6cc14e1790c7202a6e8fd71e0f72641e90b7c175baeda5221457fdb0676e","path":"recon/renderer/d3d/d3d_particle_driver.cpp","role":"renderer compile source"}}

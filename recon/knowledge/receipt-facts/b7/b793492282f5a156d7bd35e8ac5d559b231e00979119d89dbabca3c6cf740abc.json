@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":27,"text":"extern int\t\t\t\t\tg_NormalTextureStage;\t// 0x1005307c (d3d_init.cpp)"},{"line":36,"text":"if(g_pBoundTextures[g_NormalTextureStage])"},{"line":39,"text":"g_pBoundTextures[g_NormalTextureStage] = 0;"}]}

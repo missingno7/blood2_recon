@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"bc89d555cef4857eefa6e4484098d72ff5ef4ce51a07c9157441f057891b9adc","equal":true,"exists":true,"expected_sha256":"bc89d555cef4857eefa6e4484098d72ff5ef4ce51a07c9157441f057891b9adc","path":"recon/renderer/d3d/d3d_dynamic_lightmap.cpp","role":"renderer compile source"}}

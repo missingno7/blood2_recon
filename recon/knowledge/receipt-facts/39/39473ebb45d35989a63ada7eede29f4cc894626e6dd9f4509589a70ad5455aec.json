@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":691,"text":"if((g_CV_EnvMapAll || (object->flags & 0x20)) && g_CV_EnvMapEnable && g_pStruct->m_pEnvMapTexture)"}],"provenance":null,"source":"recon/renderer/d3d/d3d_model_core.cpp","source_sha256":"617ebd0fff1de5e603e2f523f5530d2986f50e5f661547250cc3902cd3a70d0b"}}

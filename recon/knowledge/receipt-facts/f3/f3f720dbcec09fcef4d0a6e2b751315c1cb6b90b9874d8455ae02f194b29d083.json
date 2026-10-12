@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":181,"text":"extern int\t\t\t\tg_bAdditiveBlend;\t\t// 0x10053218 (d3d_init; glx.ren: g_bLightAddPolyCapable)"},{"line":484,"text":"if(!g_CV_LightAddPoly || !g_bAdditiveBlend)"}]}

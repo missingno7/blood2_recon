@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":116,"text":"extern RenderStruct *g_pStruct;"},{"line":132,"text":"g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryBytes;"}],"provenance":null,"source":"recon/renderer/d3d/d3d_panning_sky.cpp","source_sha256":"f2bfe19ca5fd882d71cb8166da5e4eb517bc88d31a1c5b0847b91410c7f308c0"}}

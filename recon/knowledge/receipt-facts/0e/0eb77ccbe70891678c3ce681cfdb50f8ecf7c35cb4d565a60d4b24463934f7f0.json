@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":46,"text":"WorldLMVertex *g_pWorldLMClipVerts; // B2 +54f10, points into dispatcher scratch."},{"line":227,"text":"g_pWorldLMClipVerts=scratch;"},{"line":326,"text":"g_pWorldLMClipVerts=scratch;"}]}

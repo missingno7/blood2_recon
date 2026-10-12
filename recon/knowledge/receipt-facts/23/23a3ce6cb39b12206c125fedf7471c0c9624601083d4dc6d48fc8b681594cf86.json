@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":133,"text":"g_bInOptimized2D = 1;"},{"line":139,"text":"g_bInOptimized2D = 0;"},{"line":144,"text":"return g_bInOptimized2D;"}],"provenance":null,"source":"recon/renderer/soft/soft_device.cpp","source_sha256":"ab9daf8a52e7b1f028126dad822e5c875cce88b77682472da062364cab13d38d"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"66de21e6d6741f3bf2e91f6f7ccd9370cb317a9a367378e66003c7d75e08921a","equal":true,"exists":true,"expected_sha256":"66de21e6d6741f3bf2e91f6f7ccd9370cb317a9a367378e66003c7d75e08921a","path":"recon/renderer/common/w_get_light_val.cpp","role":"renderer compile source"}}

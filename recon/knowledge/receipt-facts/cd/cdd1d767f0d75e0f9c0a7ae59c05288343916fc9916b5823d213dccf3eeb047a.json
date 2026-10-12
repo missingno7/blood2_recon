@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":125,"text":"extern int r_IsPortalVisible(void *pPortal); // 0x13310; manifest-bound common_draw function."},{"line":681,"text":"context.m_PortalTest = r_IsPortalVisible;"},{"line":790,"text":"context.m_PortalTest = (int (*)(void *))r_IsPortalVisible;"}]}

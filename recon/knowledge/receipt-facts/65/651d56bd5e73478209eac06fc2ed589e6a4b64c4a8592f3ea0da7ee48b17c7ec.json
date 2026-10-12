@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":125,"text":"extern int\t\t\tg_NormalTextureStage;\t// 0x1005307c"},{"line":727,"text":"g_NormalTextureStage = 0;"}],"provenance":null,"source":"recon/renderer/d3d/d3d_init.cpp","source_sha256":"2887f653d6060e0619dfa681948ca61a1cf63bf2f8cd1aae797506ff8a35f1ea"}}

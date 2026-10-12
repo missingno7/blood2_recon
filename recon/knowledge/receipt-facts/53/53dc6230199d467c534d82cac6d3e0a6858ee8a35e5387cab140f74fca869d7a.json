@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":51,"text":"extern int\t\t\tg_bShadows;\t\t\t\t// 0x10053210 (ours: cleared for the PowerVR / Permedia 2 cards)"},{"line":260,"text":"g_bShadows = 1;"},{"line":284,"text":"g_bShadows = 0;"},{"line":290,"text":"g_bShadows = 0;"}]}

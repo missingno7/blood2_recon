@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":103,"text":"float g_CV_SkyScale = 1.0f; // OWNERSHIP: sole current source provider; initial words measured in both images."},{"line":191,"text":"CV_F(\"SkyScale\", g_CV_SkyScale, 1.0f),"}]}

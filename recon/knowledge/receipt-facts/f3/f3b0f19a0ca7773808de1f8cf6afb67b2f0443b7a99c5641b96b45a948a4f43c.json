@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":78,"text":"extern IDirect3DDevice3 *g_pD3DDevice;"},{"line":135,"text":"g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);"},{"line":231,"text":"g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,"}]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":744,"text":"extern int g_ScreenPitch, g_ScreenPitchWords;"},{"line":917,"text":"((WORD *)(g_pScreenBytes+y*g_ScreenPitch))[x]=pPalette->m_Ramps[ramp][texel];"}]}

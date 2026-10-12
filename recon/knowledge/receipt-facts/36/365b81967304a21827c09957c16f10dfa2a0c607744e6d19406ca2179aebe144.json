@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":749,"text":"extern SoftTextureRef *g_pCurTexture;"},{"line":852,"text":"if(!d3d_SetTexture((SharedTexture *)pTexture,0,0) || !g_pCurTexture || !g_CurTexture.m_pTexture)"}]}

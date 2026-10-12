@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"bf048d605d4c8f371e7c9729a6b27d8156fb15fb87f0e88ee6629ff1f9cac590","equal":true,"exists":true,"expected_sha256":"bf048d605d4c8f371e7c9729a6b27d8156fb15fb87f0e88ee6629ff1f9cac590","path":"recon/renderer/soft/soft_stipple.cpp","role":"renderer compile source"}}

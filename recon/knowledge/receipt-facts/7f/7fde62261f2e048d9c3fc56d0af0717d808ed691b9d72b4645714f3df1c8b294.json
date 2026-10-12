@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"e39781e4710fa1623183702153b7de2762ca1ee13802722da84b14dd55663f46","equal":true,"exists":true,"expected_sha256":"e39781e4710fa1623183702153b7de2762ca1ee13802722da84b14dd55663f46","path":"recon/engine/DE/win/bindmgr.cpp","role":"runtime compile source"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":95,"text":"extern SharedTexture\t*g_pSoftSkyTextures[6];\t\t// soft.ren 0x10040020 (ours)"},{"line":149,"text":"memcpy(g_pSoftSkyTextures, ppTextures, sizeof(g_pSoftSkyTextures));"}]}

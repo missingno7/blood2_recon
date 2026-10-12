@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"dc8522ff426c6653dabf74aa8b06153bad958e16020e19b408a8ec24fd950390","equal":true,"exists":true,"expected_sha256":"dc8522ff426c6653dabf74aa8b06153bad958e16020e19b408a8ec24fd950390","path":"recon/libs/stdlith/LithException.cpp","role":"runtime compile source"}}

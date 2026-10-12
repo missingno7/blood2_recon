@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":35,"text":"void d3d_DrawParticleSystems();\t\t\t// soft.ren 0x1001a550"},{"line":43,"text":"void d3d_DrawParticleSystems();\t\t\t// d3d.ren 0x1002a0b0"},{"line":73,"text":"d3d_DrawParticleSystems();"},{"line":87,"text":"d3d_DrawParticleSystems();"}]}

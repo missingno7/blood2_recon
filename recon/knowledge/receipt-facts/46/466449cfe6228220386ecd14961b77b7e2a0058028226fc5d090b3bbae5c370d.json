@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":39,"text":"extern SharedTexture\t*g_pLastCloudMap;\t\t// 0x10052ca0 (glx.ren name: the cloud map the grey levels were made from)"},{"line":131,"text":"g_pLastCloudMap = 0;"}]}

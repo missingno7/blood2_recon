@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":157,"text":"extern int g_nVisibleLeaves; // Existing renderer statistic; Shogo g_nVisibleLeaves and D3D print callback."},{"line":365,"text":"++g_nVisibleLeaves;"},{"line":408,"text":"++g_nVisibleLeaves;"},{"line":659,"text":"g_nVisibleLeaves = 0;"},{"line":759,"text":"g_nVisibleLeaves = 0;"}]}

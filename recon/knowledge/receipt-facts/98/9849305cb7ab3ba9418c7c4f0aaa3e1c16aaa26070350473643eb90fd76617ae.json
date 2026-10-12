@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":213,"text":"g_bRunWindowed = pWindowed ? (atoi(pWindowed) == 1) : 0;"},{"line":294,"text":"if(g_bRunWindowed || d3d_IsNullRenderOn())"}],"provenance":null,"source":"recon/renderer/common/common_init.cpp","source_sha256":"8c72ddc35a5d08ede8264bce973778bf5c4a1bf4f2b58aa4540297ba3a94f210"}}

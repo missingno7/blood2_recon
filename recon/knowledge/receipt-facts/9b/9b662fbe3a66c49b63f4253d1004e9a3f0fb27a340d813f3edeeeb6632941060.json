@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"329a1c43e46c8df245974bb5024e1a5222eb9a7683e64d0ca6b98e6b0baaca46","equal":true,"exists":true,"expected_sha256":"329a1c43e46c8df245974bb5024e1a5222eb9a7683e64d0ca6b98e6b0baaca46","path":"recon/libs/rezmgr/virtlist.cpp","role":"runtime compile source"}}

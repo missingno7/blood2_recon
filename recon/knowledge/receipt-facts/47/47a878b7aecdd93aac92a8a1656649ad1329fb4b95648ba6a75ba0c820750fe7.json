@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":717,"text":"if(!pDesc || !g_pBackBuffer || !g_pD3DDevice || !g_pDirectDraw || !g_bIn3D)"}],"provenance":null,"source":"recon/renderer/d3d/d3d_draw.cpp","source_sha256":"6c07a4ad4ad18d686f5cb5792757749fc4d8d52e63ab4be882e7e00aa5c71aa1"}}

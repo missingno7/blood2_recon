@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"8b895550bbbc713e7e83ad14e04546d216d6d53bc2251f145ae2358061f69405","equal":true,"exists":true,"expected_sha256":"8b895550bbbc713e7e83ad14e04546d216d6d53bc2251f145ae2358061f69405","path":"recon/engine/DE/NewNet/LocalDriver.cpp","role":"runtime compile source"}}

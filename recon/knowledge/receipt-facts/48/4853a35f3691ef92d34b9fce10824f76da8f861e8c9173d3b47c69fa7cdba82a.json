@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"487c770ddc82529563e8158df6ca772a61815cd45dcaa08969b9882aa8f7ad8b","equal":true,"exists":true,"expected_sha256":"487c770ddc82529563e8158df6ca772a61815cd45dcaa08969b9882aa8f7ad8b","path":"recon/engine/units/engine_avp2/collision.cpp","role":"runtime compile source"}}

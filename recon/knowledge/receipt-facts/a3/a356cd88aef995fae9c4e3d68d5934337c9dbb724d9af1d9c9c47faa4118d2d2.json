@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":66,"text":"void\td3d_NullPreFrameCallback();\t\t\t// 0x1001d170: an empty function (folded with d3d_SetSoftSky)"},{"line":347,"text":"d3d_NullPreFrameCallback();"},{"line":409,"text":"d3d_NullPreFrameCallback();"}]}

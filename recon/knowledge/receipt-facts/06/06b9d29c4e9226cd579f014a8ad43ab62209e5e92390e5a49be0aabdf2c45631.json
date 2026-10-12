@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":129,"text":"extern uint8 *g_VisibilityBits; // D3D +0x54fec."},{"line":136,"text":"uint8 bit = (uint8)((1 << (g_VisibilityBitIndex & 7)) & g_VisibilityBits[g_VisibilityBitIndex >> 3]);"},{"line":269,"text":"g_VisibilityBits = pList->m_pList;"}]}

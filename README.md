@@ -87,6 +87,10 @@ renderer images (including SDK oracles), and both drivers share the same scratch
 Promotion protects all eight images and proves a clean rebuild before journaled source/state publication.
 The coordinator reviews and commits. Public copy-range export and its audit are optional tooling.
 
+The engine/renderer/driver suites compile and verify object files. Linking complete runtime
+executables/DLLs, recovering first-party resources and validating gameplay are separate closure
+steps; an all-eight promotion alone does not establish a runnable game.
+
 ```powershell
 python scripts/agent/context.py FUNC --suite engine --body --diff --history
 python scripts/agent/search.py FUNC candidates/me/file.cpp --suite engine

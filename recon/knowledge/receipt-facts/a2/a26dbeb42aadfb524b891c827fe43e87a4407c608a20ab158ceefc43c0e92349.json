@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":221,"text":"g_ScreenScaleX = g_ScreenScaleY = 1;"},{"line":224,"text":"g_ScreenScaleX = g_ScreenScaleY = 2;"},{"line":226,"text":"g_ScreenHeight = pInit->m_Mode.m_Height / g_ScreenScaleY;"},{"line":321,"text":"g_pStruct->m_Height /= g_ScreenScaleY;"}]}

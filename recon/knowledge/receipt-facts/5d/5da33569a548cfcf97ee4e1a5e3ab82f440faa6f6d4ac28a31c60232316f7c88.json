@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"ab9daf8a52e7b1f028126dad822e5c875cce88b77682472da062364cab13d38d","equal":true,"exists":true,"expected_sha256":"ab9daf8a52e7b1f028126dad822e5c875cce88b77682472da062364cab13d38d","path":"recon/renderer/soft/soft_device.cpp","role":"renderer compile source"}}

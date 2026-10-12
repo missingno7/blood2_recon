@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":304,"text":"extern void r_AddSkyPoly(WorldPoly *pPoly); // OURS: D3D 0x2cd60."},{"line":376,"text":"r_AddSkyPoly(pPoly);"},{"line":421,"text":"r_AddSkyPoly(pPoly);"},{"line":533,"text":"r_AddSkyPoly(s_pPrepassPoly);"}]}

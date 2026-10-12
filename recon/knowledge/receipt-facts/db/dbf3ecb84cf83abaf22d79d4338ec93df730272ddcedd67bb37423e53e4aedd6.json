@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":85,"text":"extern StructBank g_ObjectQueueBank; // B2 +0x53018"},{"line":249,"text":"polyQueue=(PolyQ *)sb_Allocate(&g_ObjectQueueBank);"},{"line":287,"text":"sb_Free(&g_ObjectQueueBank,current);"},{"line":297,"text":"PolyQ *entry=(PolyQ *)sb_Allocate(&g_ObjectQueueBank);"}]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":32,"text":"extern int g_DebugLevel;\t\t\t// d3d.ren 0x10052b68, soft.ren 0x1003ba08: AddDebugMessage threshold"},{"line":75,"text":"if (level <= g_DebugLevel)"}]}

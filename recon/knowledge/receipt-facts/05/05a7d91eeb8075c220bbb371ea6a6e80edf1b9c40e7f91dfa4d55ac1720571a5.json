@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"51d08fbbcd8db003a090a3685528491ed0b53188954ac43219befbd935f3f25d","equal":true,"exists":true,"expected_sha256":"51d08fbbcd8db003a090a3685528491ed0b53188954ac43219befbd935f3f25d","path":"recon/renderer/d3d/d3d_world_gouraud.cpp","role":"renderer compile source"}}

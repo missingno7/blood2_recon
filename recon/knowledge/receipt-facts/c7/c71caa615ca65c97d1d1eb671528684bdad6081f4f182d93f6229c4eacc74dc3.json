@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":31,"text":"extern TLVertex\t\t\t\t*g_pTLVertexBuffer;\t\t// 0x10053058 (ours)"},{"line":84,"text":"memcpy(pNew, g_pTLVertexBuffer, g_nTLVertexBuffer * sizeof(TLVertex));"},{"line":85,"text":"if(g_pTLVertexBuffer)"},{"line":86,"text":"dfree(g_pTLVertexBuffer);"},{"line":88,"text":"g_pTLVertexBuffer = pNew;"}]}

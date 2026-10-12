@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":36,"text":"void d3d_DrawTranslucentPolyGrids();\t// soft.ren 0x1001d6a0"},{"line":44,"text":"void d3d_DrawTranslucentPolyGrids();\t// d3d.ren 0x1002cc90"},{"line":74,"text":"d3d_DrawTranslucentPolyGrids();"},{"line":89,"text":"d3d_DrawTranslucentPolyGrids();"}]}

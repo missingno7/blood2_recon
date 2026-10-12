@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"ff199784008421f6aa77322c4e8647997299b5be8cf40e9da70f3240ec530255","equal":true,"exists":true,"expected_sha256":"ff199784008421f6aa77322c4e8647997299b5be8cf40e9da70f3240ec530255","path":"recon/engine/DE/Shared/MoveObject.cpp","role":"runtime compile source"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"line":140,"text":"int g_CV_DynamicLight = 0x00000001; // Existing common/3d_ops.cpp declaration; B2/SDK native code binds this name to LightModels at 0x4e168/0x44168."}}

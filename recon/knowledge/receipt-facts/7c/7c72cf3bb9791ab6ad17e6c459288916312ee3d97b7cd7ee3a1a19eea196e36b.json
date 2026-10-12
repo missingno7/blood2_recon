@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"line":567,"text":"float distance = g_ViewOriginX * pPlane->m_Normal.x + g_ViewOriginY * pPlane->m_Normal.y + g_ViewOriginZ * pPlane->m_Normal.z - pPlane->m_Distance;"}}

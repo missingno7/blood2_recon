@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":31,"text":"extern DynamicLight\t\t*g_ObjectDynamicLights[];\t\t// soft.ren 0x1003b7dc"},{"line":47,"text":"pLight = g_ObjectDynamicLights[i];"}],"provenance":null,"source":"recon/renderer/common/3d_ops.cpp","source_sha256":"79c2729f78df938e6335b7cd3e299e38c3b6b30f2b06a9f52a1f64867ee1a118"}}

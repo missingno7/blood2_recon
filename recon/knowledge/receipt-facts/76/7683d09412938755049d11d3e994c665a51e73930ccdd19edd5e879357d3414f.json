@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"actual_sha256":"be99718649b9b010791bd77a1768adc24a4ccbfcc2aba18a9f5dcea325e45714","equal":true,"exists":true,"expected_sha256":"be99718649b9b010791bd77a1768adc24a4ccbfcc2aba18a9f5dcea325e45714","path":"recon/renderer/d3d/d3d_sky_objects.cpp","role":"renderer compile source"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":53,"text":"extern int g_NormalTextureStage;                    // canonical renderer texture-stage global, B2 +0x1005307c"},{"line":195,"text":"uint32 stage = (uint32)g_NormalTextureStage;"}]}

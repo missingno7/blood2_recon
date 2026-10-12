@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":34,"text":"extern int g_FogEnableVar;\t\t\t// d3d.ren 0x1004e188, soft.ren 0x10037178 (ours: meaning unverified)"},{"line":121,"text":"g_FogEnableVar = 0;"}]}

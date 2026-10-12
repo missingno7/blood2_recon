@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"lines":[{"line":8,"text":"// sb_Init2(&g_ObjectBank, 16, 32, 128)) linked at the head of a DLink list (released AppHeaders dlink.h, StdLith"}],"provenance":null,"source":"recon/renderer/d3d/d3d_objectqueues.cpp","source_sha256":"e83421f8282fffe93a0508978b2e75f21b288d4749b822c93fed4378079a0d7b"}}
