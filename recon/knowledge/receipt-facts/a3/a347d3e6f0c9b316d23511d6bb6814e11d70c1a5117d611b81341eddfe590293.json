@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"One authentic dependency closure from AVP2 netmgr.h ownership removes unrelated ServerMgr/object/sound declarations. Existing network definitions and live API/group calls remain unchanged; all parent strict code is preserved if the aggregate shim was the spurious source context."}

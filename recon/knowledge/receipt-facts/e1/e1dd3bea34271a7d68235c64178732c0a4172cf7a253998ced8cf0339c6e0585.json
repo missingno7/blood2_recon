@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"first-party implementation/provider ownership or recipe gap","exact_defined_objects":[],"referencing_objects":["d3d_init.obj"],"same_name_current_definitions":[],"symbol":"?g_pD3DMaterial@@3PAUIDirect3DMaterial3@@A","unresolved":"\"struct IDirect3DMaterial3 * g_pD3DMaterial\" (?g_pD3DMaterial@@3PAUIDirect3DMaterial3@@A)"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"candidate_size":336,"differing_bytes":1,"first_difference":105,"function":"?WriteType@CPacket@@QAEXE@Z","mismatch_islands":[[105,106]],"protected_rva":"0x1820","protected_size":336}}

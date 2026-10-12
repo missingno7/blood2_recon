@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"first-party implementation/provider ownership or recipe gap","exact_defined_objects":[],"referencing_objects":["drawobjects.obj"],"same_name_current_definitions":[],"symbol":"?d3d_DrawParticleSystems@@YAXXZ","unresolved":"\"void __cdecl d3d_DrawParticleSystems(void)\" (?d3d_DrawParticleSystems@@YAXXZ)"}}

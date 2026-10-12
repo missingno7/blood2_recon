@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Private lt1-calls.json: original unmodified Shogo Linux server.dll SHA25626561e91...; CreateGroupPacket@5c040+0xad calls SetPacketID, +0xcc calls WriteByte with3; full typed-call prior candidates kept group WriteType unchanged."}

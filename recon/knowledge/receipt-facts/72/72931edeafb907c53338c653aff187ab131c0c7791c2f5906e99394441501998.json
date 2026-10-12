@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"first-party implementation/provider ownership or recipe gap","exact_defined_objects":[],"referencing_objects":["d3d_draw.obj"],"same_name_current_definitions":[],"symbol":"?g_ProjMat@@3UDMatrix@@A","unresolved":"\"struct DMatrix g_ProjMat\" (?g_ProjMat@@3UDMatrix@@A)"}}

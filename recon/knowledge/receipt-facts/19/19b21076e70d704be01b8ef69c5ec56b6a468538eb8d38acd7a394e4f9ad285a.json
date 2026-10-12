@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"EXACT_MATCH","candidate_size":384,"differing_bytes":3,"expected_rva":"0x41320","first_difference":166,"original_size":384,"scope":"private NetMgr-only byte discriminator; outside peers and whole-image bindings unverified","status":"UNPROVEN","strict":false}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The original LT1 group call chain uses WriteByte(3), not the current direct WriteType call. Recover only that live call with the three exact API bodies; retain every parent strict extent/code/reference while resolving the3-byte protected SIB loss."}

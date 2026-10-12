@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"first-party implementation/provider ownership or recipe gap","exact_defined_objects":[],"referencing_objects":["3d_ops.obj"],"same_name_current_definitions":[],"symbol":"?g_ObjectDynamicLights@@3PAPAUDynamicLight@@A","unresolved":"\"struct DynamicLight * * g_ObjectDynamicLights\" (?g_ObjectDynamicLights@@3PAPAUDynamicLight@@A)"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"first-party implementation/provider ownership or recipe gap","exact_defined_objects":[],"referencing_objects":["d3d_draw.obj","d3d_init.obj"],"same_name_current_definitions":[],"symbol":"?g_pZBuffer@@3PAUIDirectDrawSurface4@@A","unresolved":"\"struct IDirectDrawSurface4 * g_pZBuffer\" (?g_pZBuffer@@3PAUIDirectDrawSurface4@@A)"}}

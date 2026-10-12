@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"lt1-calls.json original AddToGroup2 calls WriteWord and WriteRaw; native_group.py unmodified Client414c0..41580 is193B code/208B aligned, with CMoArray<BYTE>::Insert call at414fe, direct WordWrite+WriteRaw semantics. Prior broad typed proposal predated exact API3 body source context and did not add this context."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"first-party implementation/provider ownership or recipe gap","exact_defined_objects":[],"referencing_objects":["d3d_surface.obj","soft_device.obj"],"same_name_current_definitions":[],"symbol":"?g_bInOptimized2D@@3HA","unresolved":"\"int g_bInOptimized2D\" (?g_bInOptimized2D@@3HA)"}}

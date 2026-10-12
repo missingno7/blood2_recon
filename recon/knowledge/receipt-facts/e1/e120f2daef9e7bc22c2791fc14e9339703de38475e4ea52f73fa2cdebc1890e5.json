@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"candidate_size":384,"differing_bytes":3,"first_difference":166,"function":"?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z","mismatch_islands":[[166,167],[188,189],[259,260]],"protected_rva":"0x41320","protected_size":384}}

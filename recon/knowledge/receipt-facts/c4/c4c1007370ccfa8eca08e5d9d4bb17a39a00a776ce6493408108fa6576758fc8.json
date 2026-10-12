@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"first-party implementation/provider ownership or recipe gap","exact_defined_objects":[],"referencing_objects":["d3d_model_backend.obj","d3d_model_core.obj","d3d_model_mesh.obj"],"same_name_current_definitions":[],"symbol":"?ours_ModelClipScale@@3KA","unresolved":"\"unsigned long ours_ModelClipScale\" (?ours_ModelClipScale@@3KA)"}}

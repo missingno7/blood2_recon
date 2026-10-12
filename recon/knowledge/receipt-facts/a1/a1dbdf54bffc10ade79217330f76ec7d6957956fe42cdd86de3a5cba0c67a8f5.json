@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"first-party implementation/provider ownership or recipe gap","exact_defined_objects":[],"referencing_objects":["d3d_init.obj"],"same_name_current_definitions":[],"symbol":"?g_ZBufferFormat@@3U_DDPIXELFORMAT@@A","unresolved":"\"struct _DDPIXELFORMAT g_ZBufferFormat\" (?g_ZBufferFormat@@3U_DDPIXELFORMAT@@A)"}}

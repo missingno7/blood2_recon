@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"first-party implementation/provider ownership or recipe gap","exact_defined_objects":[],"referencing_objects":["drawsprite.obj","soft_polyraster.obj","soft_texture.obj"],"same_name_current_definitions":[],"symbol":"?g_WidthShifts@@3PAKA","unresolved":"\"unsigned long * g_WidthShifts\" (?g_WidthShifts@@3PAKA)"}}
