@@ -5,6 +5,7 @@ Shipping PE resources are read-only comparison data, never linker inputs.
 """
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pefile
@@ -253,66 +254,72 @@ def component_manifest(payload):
             'limits': 'Resource payload evidence only; zero new strict code ledger claims. Natural Server link is not gameplay or portable closure.'}
 
 
-def promote(winner, allow_neutral=False, failpoint=None):
+def promote(winner, allow_neutral=False, failpoint=None, component='Server'):
     import promote as P
+    if component == 'Server':
+        gate = sys.modules[__name__]
+    elif component == 'DE_Msg':
+        import message_resource_gate as gate
+    else:
+        raise ValueError('Unknown resource component: ' + str(component))
     if not allow_neutral:
-        raise ValueError('Server resource closure adds no core ledger claim; use --allow-neutral')
+        raise ValueError(gate.COMPONENT + ' resource closure adds no core ledger claim; use --allow-neutral')
     A.ensure_consistent()
-    payload = source_payload(winner)
-    payload[MANIFEST] = (json.dumps(component_manifest(payload), indent=1) + '\n').encode()
+    payload = gate.source_payload(winner)
+    payload[gate.MANIFEST] = (json.dumps(gate.component_manifest(payload), indent=1) + '\n').encode()
     with A.exclusive(A.LOCK):
         A.ensure_consistent()
         if A.RECOVERY_LOCK.exists():
             raise RuntimeError('Publication recovery is in progress')
         inputs = A.canonical_inputs()
-        external = resource_inputs()
+        external = gate.resource_inputs()
         ledger = L.load()
-        native = native_resources()
+        native = gate.native_resources()
         images = {image for suite in A.suites.SUITES for image in A.suites.manifest(suite)['modules']}
         if len(images) != 8:
             raise RuntimeError('Resource gate requires the normal all-eight core image inventory')
         # First publication has no canonical RC pair. Stage only this pinned
         # non-code source component; the baseline core remains canonical.
-        existing = [A.ROOT / SOURCE_DIR / name for name in SOURCE_HASHES]
+        existing = [A.ROOT / gate.SOURCE_DIR / name for name in gate.SOURCE_HASHES]
         if any(path.exists() for path in existing) and not all(path.exists() for path in existing):
-            raise RuntimeError('Incomplete canonical Server resource source pair')
+            raise RuntimeError('Incomplete canonical ' + gate.COMPONENT + ' resource source component')
         baseline_overrides = None if all(path.exists() for path in existing) else payload
         with S.tree(overrides=baseline_overrides, label='resources-base') as broot:
             B = S.build(broot)
             if B['rc'] or set(B['status']) != images or L.compare(L.expand(ledger), B['status']):
                 raise RuntimeError('Fresh core baseline failed')
-            BG = resource_build(broot, B, native)
+            BG = gate.resource_build(broot, B, native)
             with S.tree(overrides=payload, label='resources-cand') as croot:
                 for rel, data in payload.items():
                     if (croot / rel).read_bytes() != data:
-                        raise RuntimeError('Stored Server resource candidate source differs: ' + rel)
+                        raise RuntimeError('Stored ' + gate.COMPONENT + ' resource candidate source differs: ' + rel)
                 C = S.build(croot)
                 bad = P.protect(B['status'], C['status'], {}) + L.compare(L.expand(ledger), C['status'])
                 if C['rc'] or set(C['status']) != images or bad:
                     raise RuntimeError('Core resource candidate refused: ' + str(bad[:20]))
-                CG = resource_build(croot, C, native)
-                bad = linked_guard(BG, CG)
+                CG = gate.resource_build(croot, C, native)
+                bad = gate.linked_guard(BG, CG)
                 if bad:
-                    raise RuntimeError('Linked Server resource candidate refused: ' + str(bad))
+                    raise RuntimeError('Linked ' + gate.COMPONENT + ' resource candidate refused: ' + str(bad))
                 with S.tree(overrides=payload, label='resources-repro') as rroot:
                     for rel, data in payload.items():
                         if (rroot / rel).read_bytes() != data:
-                            raise RuntimeError('Stored Server resource reproduction source differs: ' + rel)
+                            raise RuntimeError('Stored ' + gate.COMPONENT + ' resource reproduction source differs: ' + rel)
                     R = S.build(rroot)
                     bad = P.protect(B['status'], R['status'], {}) + L.compare(L.expand(ledger), R['status'])
                     if (R['rc'] or set(R['status']) != images or bad or P.reproducibility_status(C['status']) != P.reproducibility_status(R['status'])
                             or not P.same_object_inventory(C['objects'], R['objects'])):
                         raise RuntimeError('Normal core stored-source reproducibility failed: ' + str(bad[:20]))
-                    RG = resource_build(rroot, R, native)
-                    bad = linked_guard(CG, RG)
+                    RG = gate.resource_build(rroot, R, native)
+                    bad = gate.linked_guard(CG, RG)
                     if bad:
-                        raise RuntimeError('Linked Server resource stored-source reproducibility failed: ' + str(bad))
-                if A.canonical_inputs() != inputs or resource_inputs() != external:
+                        raise RuntimeError('Linked ' + gate.COMPONENT + ' resource stored-source reproducibility failed: ' + str(bad))
+                if A.canonical_inputs() != inputs or gate.resource_inputs() != external:
                     raise RuntimeError('Canonical/resource build inputs changed during resource gate')
-                report = {'kind': 'resources', 'component': COMPONENT, 'scope': SOURCE_DIR,
+                report = {'kind': 'resources', 'component': gate.COMPONENT, 'scope': gate.SOURCE_DIR,
                           'source_identity': {rel: A.sha(data) for rel, data in payload.items()},
                           'build_inputs_sha256': A.digest(inputs), 'resource_inputs_sha256': A.digest(external),
-                          'result': 'PROMOTED Server resource source closure; zero new core strict claims',
+                          'result': 'PROMOTED ' + gate.COMPONENT + ' resource source closure; zero new core strict claims',
                           'baseline': {m: {'strict': sum(row['status'] in A.STRICT for row in detail['results'])}
                                        for m, detail in B['status'].items()},
                           'candidate': {m: {'strict': sum(row['status'] in A.STRICT for row in detail['results'])}
@@ -321,15 +328,15 @@ def promote(winner, allow_neutral=False, failpoint=None):
                           'resource_rounds': [{'round': label, 'resource_sha256': result['resource_sha256'],
                                                'normalized_linked_sha256': result['normalized_image_sha256'],
                                                'object_inventory': result['object_inventory'], 'resources': result['resources'],
-                                               'linked_facts': result['linked_facts']}
+                                               'linked_facts': result['linked_facts'], 'component_facts': result.get('component_facts') }
                                               for label, result in (('baseline', BG), ('candidate', CG), ('reproduction', RG))],
                           'protected_failures': [], 'publish': list(payload),
-                          'gate': 'Three clean all-eight core builds; three fresh RC compiles and natural Server links; exact typed native resource tuple/payload equality and linked reproduction.',
-                          'limits': component_manifest(payload)['limits']}
+                          'gate': 'Three clean all-eight core builds; three fresh component source/RC compiles and natural ' + gate.COMPONENT + ' links; exact typed native resource tuple/payload equality and linked reproduction.',
+                          'limits': gate.component_manifest(payload)['limits']}
                 A.json_bytes(report)
                 changes = [(rel, (A.ROOT / rel).read_bytes() if (A.ROOT / rel).exists() else None, data)
                            for rel, data in payload.items()]
                 T.publish(changes, failpoint=failpoint)
                 report['result_file'] = str(K.write_receipt({'version': 1, 'kind': 'resource-promotion',
-                                                           'lane': 'server-resources-integrator', 'report': report}))
+                                                           'lane': gate.COMPONENT.lower() + '-resources-integrator', 'report': report}))
                 return report

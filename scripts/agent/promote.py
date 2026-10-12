@@ -286,7 +286,7 @@ def main(argv):
     ap.add_argument('--tu')
     ap.add_argument('--cluster')
     ap.add_argument('--library', choices=['BareList'], help='source-close a first-party library with additional linked game checks')
-    ap.add_argument('--resources', choices=['Server'], help='source-close the pinned Server resource component with native payload and natural-link checks')
+    ap.add_argument('--resources', choices=['Server', 'DE_Msg'], help='source-close a pinned resource component with native payload and natural-link checks')
     ap.add_argument('--rva', action='append')
     ap.add_argument('--verify-only', action='store_true')
     ap.add_argument('--allow-neutral', action='store_true', help='permit source maintenance with no strict gain; all protection and reproducibility checks still apply')
@@ -306,9 +306,9 @@ def main(argv):
         a.winner, a.function = Path(a.function), None
     if a.resources:
         if (not a.winner or a.function or a.tu or a.cluster or a.library or a.patch or a.rva or a.verify_only or a.pin_rev):
-            ap.error('Resource promotion needs --resources Server WINNERDIR --allow-neutral, without function/TU/library options')
+            ap.error('Resource promotion needs --resources Server|DE_Msg WINNERDIR --allow-neutral, without function/TU/library options')
         from resource_gate import promote as promote_resources
-        print(json.dumps(promote_resources(a.winner, a.allow_neutral), indent=1))
+        print(json.dumps(promote_resources(a.winner, a.allow_neutral, component=a.resources), indent=1))
         return
     if a.library:
         if (not a.winner or a.function or a.tu or a.cluster or a.patch or a.rva or a.verify_only or a.pin_rev):

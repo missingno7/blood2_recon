@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"cflags":"-nologo -Qvc5 -O1 -Qip","defines":[],"include_dirs":["recon/renderer/include/renderer_avp2","recon/renderer/include","recon/libs/appheaders","recon/libs/misc/released","recon/libs/misc/common"]}}

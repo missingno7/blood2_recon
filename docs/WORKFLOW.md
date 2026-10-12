@@ -100,6 +100,18 @@ fresh RC products and linked images must reproduce under the existing timestamp/
 normalization. RC tools and header closures are pinned in the component manifest. This
 resource evidence adds no strict code ledger claim and does not prove gameplay.
 
+DE_Msg resources use the same command with `--resources DE_Msg WINNERDIR --allow-neutral`.
+The pinned adapted `Lang/EN/ltmsg.rc`, unchanged sibling `resource.h` and empty `Init.cpp`
+publish under `recon/engine/resources/DE_Msg/`. Each of the three rounds also freshly
+compiles Init.cpp, proves its object has zero implementation/data/globals/relocations
+and only the authentic CRT directives, then RC-compiles and naturally links DE_Msg.dll
+against historical Microsoft CRT/platform libraries. All eight native resource tuples
+and payloads must equal the oracle, and the entire linked image must reproduce. The
+manifest separately pins the adapted RC and its genuine sibling ancestry, CL/RC/link
+tools, headers and CRT dependencies. BINARY_GUIDED dialogs retain native numeric IDs
+with their original symbolic names explicitly unrecovered. Native CRT code differences
+remain raw diagnostic facts and confer no strict code or runtime claim.
+
 ```powershell
 python scripts/agent/promote.py --tu Huffman.cpp candidates/my-lane/huffman.cpp
 python scripts/agent/promote.py FUNC candidates/my-lane/body.cpp

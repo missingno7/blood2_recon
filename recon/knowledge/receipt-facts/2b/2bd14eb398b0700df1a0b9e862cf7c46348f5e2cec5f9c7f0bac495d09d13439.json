@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Six COFF REL32 references from used r_InitFrustrum2 body to released MatMul symbol, and six corresponding native direct calls to the protected RVA. This does not prove the entire caller or original first-emitting TU."}

@@ -25382,6 +25382,57 @@
      "limits": "Resource payload proof only; existing code claims remain unchanged. No gameplay, full linked PE match or SDL3 closure claimed."
     }
    ]
+  },
+  "recon/engine/resources/DE_Msg/Lang/EN/ltmsg.rc": {
+   "origin": "Jupiter surviving source and native DE_Msg resource evidence",
+   "classification": "SIBLING_SOURCE_GUIDED_AND_BINARY_GUIDED",
+   "base_path": "assets/external/jupiter_jsj2008/runtime/winbuild/ltmsg/Lang/EN/ltmsg.rc",
+   "base_sha256": "78434d8d1468d425d6ad70d09593ef8e139584d24513ae3d56d0974470abdbc4",
+   "source_sha256": "ff3ac55e9136185cc6625b424ffb51dbc53d1697a7b44a46447675dd38e96064",
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-12",
+     "worker": "message-resource-gate integrator",
+     "evidence": "Native DirectEngine wording and three native dialogs restored as ordinary RC definitions; original symbolic dialog/control names remain unknown and use native numeric IDs. Authentic unchanged header and empty Init.cpp emit no implementation/data/globals. All eight complete native resource tuples/payloads reproduce in three fresh CPP/RC/CRT DLL links.",
+     "promotion_receipt": "recon/results/20261012T035341355741Z-de_msg-resources-integrator-aa6e7defd63a.json",
+     "strict_credit": 0,
+     "limits": "Resource payload proof only; all existing code claims and source stay unchanged. Two CRT raw .text differences at104/4217 remain unmasked and uncredited; no gameplay/full PE/SDL3 closure."
+    }
+   ]
+  },
+  "recon/engine/resources/DE_Msg/resource.h": {
+   "origin": "Jupiter surviving source and native DE_Msg resource evidence",
+   "classification": "SIBLING_SOURCE_GUIDED",
+   "base_path": "assets/external/jupiter_jsj2008/runtime/winbuild/ltmsg/resource.h",
+   "base_sha256": "be9c11c870f887f0a0881279117b59b092ba0a14b74062dbedf5b536ffec40c9",
+   "source_sha256": "be9c11c870f887f0a0881279117b59b092ba0a14b74062dbedf5b536ffec40c9",
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-12",
+     "worker": "message-resource-gate integrator",
+     "evidence": "Native DirectEngine wording and three native dialogs restored as ordinary RC definitions; original symbolic dialog/control names remain unknown and use native numeric IDs. Authentic unchanged header and empty Init.cpp emit no implementation/data/globals. All eight complete native resource tuples/payloads reproduce in three fresh CPP/RC/CRT DLL links.",
+     "promotion_receipt": "recon/results/20261012T035341355741Z-de_msg-resources-integrator-aa6e7defd63a.json",
+     "strict_credit": 0,
+     "limits": "Resource payload proof only; all existing code claims and source stay unchanged. Two CRT raw .text differences at104/4217 remain unmasked and uncredited; no gameplay/full PE/SDL3 closure."
+    }
+   ]
+  },
+  "recon/engine/resources/DE_Msg/Init.cpp": {
+   "origin": "Jupiter surviving source and native DE_Msg resource evidence",
+   "classification": "SIBLING_SOURCE_GUIDED",
+   "base_path": "assets/external/jupiter_jsj2008/runtime/winbuild/ltmsg/Init.cpp",
+   "base_sha256": "42828b3c36a59d356553afe7b268f47a961be1415e5d640879686140175c6a6e",
+   "source_sha256": "42828b3c36a59d356553afe7b268f47a961be1415e5d640879686140175c6a6e",
+   "reconstruction_notes": [
+    {
+     "date": "2026-10-12",
+     "worker": "message-resource-gate integrator",
+     "evidence": "Native DirectEngine wording and three native dialogs restored as ordinary RC definitions; original symbolic dialog/control names remain unknown and use native numeric IDs. Authentic unchanged header and empty Init.cpp emit no implementation/data/globals. All eight complete native resource tuples/payloads reproduce in three fresh CPP/RC/CRT DLL links.",
+     "promotion_receipt": "recon/results/20261012T035341355741Z-de_msg-resources-integrator-aa6e7defd63a.json",
+     "strict_credit": 0,
+     "limits": "Resource payload proof only; all existing code claims and source stay unchanged. Two CRT raw .text differences at104/4217 remain unmasked and uncredited; no gameplay/full PE/SDL3 closure."
+    }
+   ]
   }
  },
  "process_evidence": {

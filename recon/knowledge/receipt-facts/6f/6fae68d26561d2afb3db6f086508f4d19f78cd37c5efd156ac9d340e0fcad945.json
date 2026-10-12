@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Falsified: native camera caller has no direct call to the existing quat_ConvertToMatrix helper; replacing its expanded quaternion body with a call is unsupported by the oracle."}
