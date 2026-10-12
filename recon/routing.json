@@ -1,16 +1,18 @@
 {
-  "version": 2,
-  "principle": "Luna does the volume. Sol does the leverage. The binary oracle decides correctness.",
+  "version": 3,
+  "principle": "Haiku workers do mechanical volume. The main Opus session does structure, coordination and integration. The binary oracle decides correctness.",
   "defaults": {
     "worker": {
-      "model": "gpt-6-luna",
-      "reasoning": "xhigh",
-      "use_for": "bounded functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; mechanical cleanup; non-ambiguous symbol/type/prototype work; parallel independent targets. Keep going while it makes real progress; a first non-match is not a reason to escalate."
+      "model": "claude-haiku-5-5",
+      "agent_model": "haiku",
+      "reasoning": "default",
+      "use_for": "mechanical, bounded work in private scratch: functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state."
     },
     "hard": {
-      "model": "gpt-6.1-sol",
-      "reasoning": "high",
-      "use_for": "structural problems: genuine Luna plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets, TU/subsystem leads needing architecture. Solve the hard part, then return the remaining straightforward work to Luna."
+      "model": "claude-opus-5-5",
+      "agent_model": "opus",
+      "reasoning": "default",
+      "use_for": "structural problems and region leads (normally the main Claude session, which also coordinates and integrates): genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets, TU/subsystem leads needing architecture, unit moves, inlining budgets, frame layout. Solve the hard part, then hand remaining mechanical work to Haiku workers."
     }
   },
   "not_escalation_reasons": [
@@ -18,62 +20,69 @@
     "task took time",
     "first candidate did not match",
     "many bytes remain",
-    "Sol is available"
+    "a stronger model is available"
   ],
-  "exceptions": "Sol xhigh/max only exceptionally; a cheaper Luna effort only for trivial bulk work. No review of oracle-verified results by Sol: build + binary comparison + original binary are the reviewer.",
-  "parallelism": "Parallel Luna workers only on isolated ownership (separate functions/files/evidence tasks/hypotheses). Shared global assumptions (central structs, common headers, ABI, compiler config, global symbol/type ownership, build fundamentals) get one strong pass, not many workers.",
+  "exceptions": "Raise effort only exceptionally. No model review of oracle-verified results: build + binary comparison + original binary are the reviewer.",
+  "parallelism": "Parallel Haiku workers only on isolated ownership (separate functions/files/evidence tasks/hypotheses). Shared global assumptions (central structs, common headers, ABI, compiler config, global symbol/type ownership, build fundamentals) get one strong pass in the main session, not many workers.",
   "not_used": [
-    "gpt-6-astra"
+    "Codex / GPT workers (codex exec, gpt-6-luna, gpt-6.1-sol, gpt-6-astra): retired by owner 2026-10-09; all work runs in Claude since 2026-10-12"
   ],
-  "evidence": "Retrobench (matching-decompilation benchmark: Luna strong and cheap on bounded matching, Sol far stronger on long-horizon/coupled/optimizer-sensitive work); Artificial Analysis index 2026-10 (Sol low 42 > Luna max 38). Adjust only on repeated evidence from this repository.",
+  "evidence": "Owner instructions 2026-10-09 (Haiku 5.5 for mechanical worker tasks, no Codex subagents) and 2026-10-12 (work proceeds independently in Claude). Adjust only on repeated evidence from this repository.",
   "capabilities": {
     "cheap": {
-      "model": "gpt-6-luna",
-      "reasoning": "xhigh",
-      "use_for": "bounded functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; mechanical cleanup; non-ambiguous symbol/type/prototype work; parallel independent targets. Keep going while it makes real progress; a first non-match is not a reason to escalate.",
+      "model": "claude-haiku-5-5",
+      "agent_model": "haiku",
+      "reasoning": "default",
+      "use_for": "mechanical, bounded work in private scratch: functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state.",
       "tool": "scripts/agent/search.py",
       "default": "worker"
     },
     "medium": {
-      "model": "gpt-6-luna",
-      "reasoning": "xhigh",
-      "use_for": "bounded functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; mechanical cleanup; non-ambiguous symbol/type/prototype work; parallel independent targets. Keep going while it makes real progress; a first non-match is not a reason to escalate.",
+      "model": "claude-haiku-5-5",
+      "agent_model": "haiku",
+      "reasoning": "default",
+      "use_for": "mechanical, bounded work in private scratch: functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state.",
       "tool": "scripts/agent/context.py --tu NAME --more",
       "default": "worker",
-      "note": "TU leads: start with Luna xhigh when the module/context is understood; use Sol high when the region needs architectural/coupled reasoning"
+      "note": "TU leads: the main Opus session when the region needs architectural/coupled reasoning; Haiku workers for bounded sub-questions inside an understood TU"
     },
     "brute_force": {
-      "model": "gpt-6-luna",
-      "reasoning": "xhigh",
-      "use_for": "bounded functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; mechanical cleanup; non-ambiguous symbol/type/prototype work; parallel independent targets. Keep going while it makes real progress; a first non-match is not a reason to escalate.",
+      "model": "claude-haiku-5-5",
+      "agent_model": "haiku",
+      "reasoning": "default",
+      "use_for": "mechanical, bounded work in private scratch: functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state.",
       "tool": "scripts/agent/search.py",
       "default": "worker"
     },
     "mechanical": {
-      "model": "gpt-6-luna",
-      "reasoning": "xhigh",
-      "use_for": "bounded functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; mechanical cleanup; non-ambiguous symbol/type/prototype work; parallel independent targets. Keep going while it makes real progress; a first non-match is not a reason to escalate.",
+      "model": "claude-haiku-5-5",
+      "agent_model": "haiku",
+      "reasoning": "default",
+      "use_for": "mechanical, bounded work in private scratch: functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state.",
       "tool": "scripts/agent/search.py",
       "default": "worker"
     },
     "residual": {
-      "model": "gpt-6-luna",
-      "reasoning": "xhigh",
-      "use_for": "bounded functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; mechanical cleanup; non-ambiguous symbol/type/prototype work; parallel independent targets. Keep going while it makes real progress; a first non-match is not a reason to escalate.",
+      "model": "claude-haiku-5-5",
+      "agent_model": "haiku",
+      "reasoning": "default",
+      "use_for": "mechanical, bounded work in private scratch: functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state.",
       "tool": "scripts/agent/context.py similar",
       "default": "worker"
     },
     "deep": {
-      "model": "gpt-6.1-sol",
-      "reasoning": "high",
-      "use_for": "structural problems: genuine Luna plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets, TU/subsystem leads needing architecture. Solve the hard part, then return the remaining straightforward work to Luna.",
+      "model": "claude-opus-5-5",
+      "agent_model": "opus",
+      "reasoning": "default",
+      "use_for": "structural problems and region leads (normally the main Claude session, which also coordinates and integrates): genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets, TU/subsystem leads needing architecture, unit moves, inlining budgets, frame layout. Solve the hard part, then hand remaining mechanical work to Haiku workers.",
       "tool": "scripts/agent/context.py similar",
       "default": "hard"
     },
     "synthesis": {
-      "model": "gpt-6.1-sol",
-      "reasoning": "high",
-      "use_for": "structural problems: genuine Luna plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets, TU/subsystem leads needing architecture. Solve the hard part, then return the remaining straightforward work to Luna.",
+      "model": "claude-opus-5-5",
+      "agent_model": "opus",
+      "reasoning": "default",
+      "use_for": "structural problems and region leads (normally the main Claude session, which also coordinates and integrates): genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets, TU/subsystem leads needing architecture, unit moves, inlining budgets, frame layout. Solve the hard part, then hand remaining mechanical work to Haiku workers.",
       "tool": "scripts/agent/context.py --more --seed --callers",
       "default": "hard"
     },

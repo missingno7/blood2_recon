@@ -32,9 +32,10 @@ push, reset, stash or rewrite history. Never delete a journal: use `promote.py -
 Do not touch assets, other workers' scratch, or constitution rules without an explicit brief.
 Coordinator-only `context.py gc --apply` deletes only archive-proven disposable artifacts.
 
-Models (recon/routing.json): Luna xhigh is the default worker; Sol high only for structural blockers or
-region leads needing architectural reasoning, then hand straightforward work back to Luna. The
-oracle reviews results; never ask a stronger model to re-review an exact match.
+Models (recon/routing.json): all work runs in Claude. The main Opus session coordinates, integrates
+and takes structural blockers or region leads needing architectural reasoning; Claude Haiku
+sub-agents do bounded mechanical work in private scratch. No Codex/GPT workers. The oracle
+reviews results; never ask a stronger model to re-review an exact match.
 
 Time-box execution around 100 minutes with verified increments and a resumable region handoff;
 runtime cutoffs do not cap semantic scope. Report every image, before/after strict facts, first
