@@ -108,9 +108,11 @@ uint32 g_UnknownRenderState52c6c = 0x00000000u; // OWNERSHIP: sole current sourc
 int g_CV_Bilinear = 0x00000000; // OWNERSHIP: sole current source provider; initial words measured in both images.
 int ours_CVarStorage_52ba8 = 0x00000000; // OWNERSHIP: sole current source provider; initial words measured in both images.
 int g_CV_FixTJunc = 0x00000000; // OWNERSHIP: sole current source provider; initial words measured in both images.
-float ours_CVarStorage_4e134 = 150.0f; // OWNERSHIP: sole current source provider; initial words measured in both images.
-float ours_CVarStorage_4e138 = 250.0f; // OWNERSHIP: sole current source provider; initial words measured in both images.
-float ours_CVarStorage_4e13c = 350.0f; // OWNERSHIP: sole current source provider; initial words measured in both images.
+// SOURCE_DERIVED: common_stuff.h declares float g_ModelDists[3]; original
+// Shogo soft/glx ELF symbols both retain one12-byte object with these values.
+// All four native tables link ModelDist1/2/3 at offsets0/4/8, initial150/250/350.
+// Original Windows source spelling/owning TU remains inferred from sibling evidence.
+float g_ModelDists[3] = { 150.0f, 250.0f, 350.0f };
 float g_CV_LightSaturate = 0.0f; // OWNERSHIP: sole current source provider; initial words measured in both images.
 int g_bNoBilinear = 0x00000000; // OWNERSHIP: sole current source provider; initial words measured in both images.
 int g_UnknownWorldDrawSwitch52c40 = 0x00000000; // OWNERSHIP: sole current source provider; initial words measured in both images.
@@ -192,9 +194,9 @@ RConVar g_ConVars[NUM_RCONVARS] =
     CV_I("EnvMapEnable", g_CV_EnvMapEnable, 0.0f),
     CV_I("Texture4444", ours_CVarStorage_52ba8, 0.0f),
     CV_I("FixTJunc", g_CV_FixTJunc, 0.0f),
-    CV_F("ModelDist1", ours_CVarStorage_4e134, 150.0f),
-    CV_F("ModelDist2", ours_CVarStorage_4e138, 250.0f),
-    CV_F("ModelDist3", ours_CVarStorage_4e13c, 350.0f),
+    CV_F("ModelDist1", g_ModelDists[0], 150.0f),
+    CV_F("ModelDist2", g_ModelDists[1], 250.0f),
+    CV_F("ModelDist3", g_ModelDists[2], 350.0f),
     CV_F("LightSaturate", g_CV_LightSaturate, 1.0f),
     CV_I("FilterOptimized", g_bNoBilinear, 0.0f),
     CV_I("ShowPVS", g_UnknownWorldDrawSwitch52c40, 0.0f),

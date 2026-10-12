@@ -25064,6 +25064,13 @@
      "source_sha256": "4f65235fe3192ac2e4e85d1d4e580e3107149696929113187b3769810642a8d3",
      "source_responsibility": "Shared console table/storage reconstructed responsibility in existing renderer data TU; native all4 records/initial words, original ELF symbols and source ancestry. Original Windows emitting filename/TU unknown. Existing names/types retained; actual backend handlers guarded with existing define.",
      "strict_code_delta": 0
+    },
+    {
+     "receipt": "recon/results/20261012T070752225752Z-modeldists-root-integration-1012-0841a1dd5f70.json",
+     "gate": "recon/results/20261012T070518331430Z-worker-4893aa48bb29.json",
+     "source_sha256": "064ee7eb8b236344052b97fe6c749fc47978bbeb009af51e9a26e00cda526bf4",
+     "source_review": "Authentic source float g_ModelDists[3] and two original ELF GLOBAL OBJECT12 witnesses replace three unsupported independent scalar views. Native all4 ModelDist1/2/3 links use0/4/8 addends and150/250/350 words. All378 rows, section bytes and resolved relocation targets unchanged; no alias/placement/newuse. Original Windows source spelling/owner inferred. Frozen ceeab9b2 outside-bank context is explicit; fresh gate checks current combined state.",
+     "new_strict_native_bytes": 0
     }
    ]
   },
