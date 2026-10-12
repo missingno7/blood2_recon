@@ -669,6 +669,7 @@ de_objects.obj	??0Node_t@@QAE@K@Z	0x7f42	58	EXACT_MATCH	recon/engine/units/engin
 de_objects.obj	?DebugOut@@YAXPADZZ	0x890b	50	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?MatTranspose3x3@@YAXPAUDMatrix@@@Z	0x8647	41	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@M@@@Z	0x8884	135	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
+de_objects.obj	?obj_AddPolyGridToLeaves@@YAXPAUWorldBsp_t@@PAUPolyGrid_t@@@Z	0x811b	282	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_FindMinimumNode@@YAPAUFastNode_t@@PAU1@PAV?$_CVector@M@@M@Z	0x82fc	97	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_Init@@YAXXZ	0x7f8e	33	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
 de_objects.obj	?obj_RecurseAndAddObjectToLeaves@@YAXPAUNode_t@@PAV?$_CVector@M@@HPAVDObject@@PAVDLink@@@Z	0x7fc3	344	EXACT_MATCH	recon/engine/units/engine_avp2/de_objects.cpp
@@ -862,6 +863,7 @@ intersect_line.obj	?IntersectLineNode@@YAHPAUNode_t@@PAUIntersectRequest@@@Z	0x1
 lasm.obj	?internal_Add@@YAXPAULAsmMgr_t@@@Z	0x11918	33	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_Div@@YAXPAULAsmMgr_t@@@Z	0x119d0	33	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_EqualZero@@YAXPAULAsmMgr_t@@@Z	0x11bdb	94	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
+lasm.obj	?internal_Equals@@YAXPAULAsmMgr_t@@@Z	0x11a1b	214	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_Greater@@YAXPAULAsmMgr_t@@@Z	0x11c39	94	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_GreaterOrEqual@@YAXPAULAsmMgr_t@@@Z	0x11c97	94	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_Less@@YAXPAULAsmMgr_t@@@Z	0x11cf5	94	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
@@ -893,6 +895,7 @@ lasm.obj	?lasm_PopFloat@@YAMXZ	0x11939	20	EXACT_MATCH	recon/engine/DE/Shared/las
 lasm.obj	?lasm_PushFloat@@YAXM@Z	0x11899	31	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_ReadLVarFloat@@YAMPAULVar_t@@@Z	0x1194d	65	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_RemoveFunction@@YAKPAULAsmMgr_t@@PAULFunction_t@@@Z	0x12a3f	28	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
+lasm.obj	?lasm_RunFunction@@YAKPAULFunction_t@@@Z	0x11f4d	184	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_SkipPast@@YAHPAPADD@Z	0x129ad	31	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_StartVMachine@@YAHPAULAsmMgr_t@@@Z	0x125c7	43	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_Update@@YAKPAULAsmMgr_t@@@Z	0x129cc	53	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp

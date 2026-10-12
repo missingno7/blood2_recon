@@ -1038,32 +1038,35 @@ typedef char OursGeometryKeyBoundsSize[(sizeof(OursGeometryKeyBounds2c)==0x2c)?1
 void model_GenerateGeometry(Model *pModel, unsigned long animationIndex,
                             unsigned long frameIndex)
 {
-    ModelGeometryTablesViewOURS *p = (ModelGeometryTablesViewOURS *)pModel;
     ModelLoadAnimationView *animation =
-        (ModelLoadAnimationView *)p->ours_animationsf4 + animationIndex;
+        (ModelLoadAnimationView *)((ModelGeometryTablesViewOURS *)pModel)->ours_animationsf4 + animationIndex;
     OursGeometryKeyBounds2c *key =
         (OursGeometryKeyBounds2c *)animation->ours_keyFrames34 + frameIndex;
     model_MakeTransforms(pModel, animation, animation,
-                         frameIndex, frameIndex, 0.0f, (DMatrix *)p->ours_matricesc8);
+                         frameIndex, frameIndex, 0.0f, (DMatrix *)((ModelGeometryTablesViewOURS *)pModel)->ours_matricesc8);
 
-    float *coords = (float *)p->ours_triangleWorkac;
-    OursModelFace10 *face = (OursModelFace10 *)p->ours_triangleIndicesa4;
-    OursModelFace10 *endFace = face + p->ours_triangleCounta0;
+    float *coords = (float *)((ModelGeometryTablesViewOURS *)pModel)->ours_triangleWorkac;
+    OursModelFace10 *face = (OursModelFace10 *)((ModelGeometryTablesViewOURS *)pModel)->ours_triangleIndicesa4;
+    OursModelFace10 *endFace = face + ((ModelGeometryTablesViewOURS *)pModel)->ours_triangleCounta0;
+    DVector points[3];
+    unsigned long corner;
+    // OURS: debug 0x2f12d keeps points/cross/edge temporaries as function-scope DVector locals and
+    // computes cross.z through VEC_CROSS; positiveArea is cross.z > 0 (native Server/Client area order).
+    DVector cross, edge1, edge2;
     for (; face < endFace; ++face) {
-        DVector points[3];
-        unsigned long corner;
         for (corner = 0; corner < 3; ++corner) {
             OursModelVertex28 *vertex =
-                (OursModelVertex28 *)p->ours_vertexRecords98 + face->ours_vertexIndex[corner];
+                (OursModelVertex28 *)((ModelGeometryTablesViewOURS *)pModel)->ours_vertexRecords98 + face->ours_vertexIndex[corner];
             // Native Server calls the released MatVMul at RVA0x7caf. Client
             // expands the same API. The matrix selector is byte +0x17.
             MatVMul(&points[corner],
-                (DMatrix *)p->ours_matricesc8 + vertex->ours_payload14[3],
+                (DMatrix *)((ModelGeometryTablesViewOURS *)pModel)->ours_matricesc8 + vertex->ours_payload14[3],
                 (DVector *)vertex->ours_positionOrVector00);
         }
-
-        int positiveArea = ((points[1].x - points[0].x) * (points[2].y - points[0].y) -
-                            (points[1].y - points[0].y) * (points[2].x - points[0].x)) > 0.0f;
+        VEC_SUB(edge1, points[2], points[0]);
+        VEC_SUB(edge2, points[1], points[0]);
+        VEC_CROSS(cross, edge1, edge2);
+        int positiveArea = cross.z > 0.0f;
         for (corner = 0; corner < 3; ++corner) {
             float u = (points[corner].x - key->ours_min04.x) /
                       (key->ours_max10.x - key->ours_min04.x);

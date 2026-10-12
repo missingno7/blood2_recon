@@ -199,26 +199,29 @@ static void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int
 
 // Seed: AVP2-Reconstructed src/world/de_nodes.cpp w_AddPolyGridToLeaves (pGrid->SetupTransform there;
 // gr_SetupTransformation with the grid's position/rotation/scale here, as the native call shows).
-// Server 0x811b / Client 0x1c9d0: written, not yet strict (local stack-slot assignment of the
-// half extents differs).
+// Server 0x811b: EXACT with the extents form below. OURS, from the Shogo debug body (0x1482b): the
+// half extents are one DVector local (ext [ebp-0x4c], between pts and mat) with ext.y = 127.0f,
+// and the eight corners copy its components; the AVP2 seed's halfX/halfZ floats were not strict.
+// Client 0x1c9d0: 49 of 620 bytes differ (inlined MatVMul_InPlace_H x87 operand grouping; open).
 void obj_AddPolyGridToLeaves(WorldBsp_t *pWorldBsp, PolyGrid *pGrid)
 {
 	DVector pts[8];
+	DVector ext;
 	DMatrix mat;
-	float halfX, halfZ;
 	int i;
 
-	halfX = (float)pGrid->m_Width * 0.5f;
-	halfZ = (float)pGrid->m_Height * 0.5f;
+	ext.x = (float)pGrid->m_Width * 0.5f;
+	ext.y = 127.0f;
+	ext.z = (float)pGrid->m_Height * 0.5f;
 
-	pts[0].x = -halfX; pts[0].y = -127.0f; pts[0].z = -halfZ;
-	pts[1].x =  halfX; pts[1].y = -127.0f; pts[1].z = -halfZ;
-	pts[2].x =  halfX; pts[2].y =  127.0f; pts[2].z = -halfZ;
-	pts[3].x = -halfX; pts[3].y =  127.0f; pts[3].z = -halfZ;
-	pts[4].x = -halfX; pts[4].y = -127.0f; pts[4].z =  halfZ;
-	pts[5].x =  halfX; pts[5].y = -127.0f; pts[5].z =  halfZ;
-	pts[6].x =  halfX; pts[6].y =  127.0f; pts[6].z =  halfZ;
-	pts[7].x = -halfX; pts[7].y =  127.0f; pts[7].z =  halfZ;
+	pts[0].x = -ext.x; pts[0].y = -ext.y; pts[0].z = -ext.z;
+	pts[1].x =  ext.x; pts[1].y = -ext.y; pts[1].z = -ext.z;
+	pts[2].x =  ext.x; pts[2].y =  ext.y; pts[2].z = -ext.z;
+	pts[3].x = -ext.x; pts[3].y =  ext.y; pts[3].z = -ext.z;
+	pts[4].x = -ext.x; pts[4].y = -ext.y; pts[4].z =  ext.z;
+	pts[5].x =  ext.x; pts[5].y = -ext.y; pts[5].z =  ext.z;
+	pts[6].x =  ext.x; pts[6].y =  ext.y; pts[6].z =  ext.z;
+	pts[7].x = -ext.x; pts[7].y =  ext.y; pts[7].z =  ext.z;
 
 	gr_SetupTransformation(&pGrid->m_Pos, (float *)&pGrid->m_Rotation,
 		&pGrid->m_Scale, &mat);
