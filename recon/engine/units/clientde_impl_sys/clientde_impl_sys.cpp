@@ -825,12 +825,26 @@ void cis_GetSurfaceDims(HSURFACE hSurf, DDWORD *pWidth, DDWORD *pHeight)
 	}
 }
 
-DBOOL cis_DrawBitmapToSurface(HSURFACE hDest,char *pSourceBitmapName,DRect *pSrcRect,int destX,int destY) {
- LoadedBitmap *pBitmap=cis_LoadPcx(pSourceBitmapName);
- if(!pBitmap) return DFALSE;
- cis_InternalBitmapToSurface((CisSurface*)hDest,pBitmap,pSrcRect,destX,destY);
- pcx_Destroy(pBitmap);
- return DTRUE;
+// Form: AVP2 winclientde_impl.cpp cis_DrawBitmapToSurface (NULL-surface check first); LT1 cis_LoadPcx
+// returns the bitmap, which is destroyed after the copy [STRICT Client.exe 0xbf90].
+DBOOL cis_DrawBitmapToSurface(HSURFACE hDest, char *pSourceBitmapName,
+	DRect *pSrcRect, int destX, int destY)
+{
+	LoadedBitmap *pBitmap;
+	CisSurface *pSurface;
+
+
+	pSurface = (CisSurface*)hDest;
+	if(!pSurface)
+		return DFALSE;
+
+	pBitmap = cis_LoadPcx(pSourceBitmapName);
+	if(!pBitmap)
+		return DFALSE;
+
+	cis_InternalBitmapToSurface(pSurface, pBitmap, pSrcRect, destX, destY);
+	pcx_Destroy(pBitmap);
+	return DTRUE;
 }
 
 DRESULT cis_DrawSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
@@ -844,6 +858,8 @@ DRESULT cis_DrawSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
 	return cis_DoDrawSurfaceToSurface(hDest, hSrc, pSrcRect, destX, destY, cis_SolidColorDraw);
 }
 
+// Form: AVP2 winclientde_impl.cpp cis_SolidColorDrawLine (pointer walk, dest = fill colour unless transparent);
+// native 0xc0f0 inner loop shares the end-pointer / row-delta shape of cis_TransparentDraw.
 DDWORD cis_SolidColorDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect)
 {
@@ -855,11 +871,15 @@ DDWORD cis_SolidColorDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 
 	for(y = 0; y < height; ++y)
 	{
-		DDWORD x;
-		for(x = 0; x < width; ++x)
+		WORD *pSrcPos = pSrcLine;
+		WORD *pDestPos = pDestLine;
+		WORD *pSrcEnd = pSrcLine + width;
+		while(pSrcPos < pSrcEnd)
 		{
-			if(pSrcLine[x] != g_TransparentColor.wVal)
-				pDestLine[x] = g_SolidColor.wVal;
+			if(*pSrcPos != g_TransparentColor.wVal)
+				*pDestPos = g_SolidColor.wVal;
+			++pSrcPos;
+			++pDestPos;
 		}
 
 		pSrcLine += srcPitch;
@@ -957,6 +977,8 @@ DDWORD cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	return LT_OK;
 }
 
+// Form: AVP2 winclientde_impl.cpp cis_TransparentDrawLine (pointer walk, dest = src unless transparent); native
+// 0xc510 inner loop: end-pointer compare, dest addressed as src + (pDest - pSrc) row delta.
 DDWORD cis_TransparentDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect)
 {
@@ -968,12 +990,15 @@ DDWORD cis_TransparentDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 
 	for(y = 0; y < height; ++y)
 	{
-		DDWORD x;
-		for(x = 0; x < width; ++x)
+		WORD *pSrcPos = pSrcLine;
+		WORD *pDestPos = pDestLine;
+		WORD *pSrcEnd = pSrcLine + width;
+		while(pSrcPos < pSrcEnd)
 		{
-			WORD pixel = pSrcLine[x];
-			if(pixel != g_TransparentColor.wVal)
-				pDestLine[x] = pixel;
+			if(*pSrcPos != g_TransparentColor.wVal)
+				*pDestPos = *pSrcPos;
+			++pSrcPos;
+			++pDestPos;
 		}
 
 		pSrcLine += srcPitch;

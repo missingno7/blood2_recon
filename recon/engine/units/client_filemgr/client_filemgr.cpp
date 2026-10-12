@@ -248,37 +248,9 @@ extern void ftc_SetUserData1(FTClient_t *hClient, void *pUserData);
 extern void ftc_ProcessPacket(FTClient_t *hClient, CPacket *pPacket);
 extern void con_WhitePrintf(char *pMsg, ...);
 
-// Native struct-bank functions use the standard 0x1c-byte StructBank body at the start of
-// each current 0x20-byte StructBank_t slot. The current private header's tag is reused for ABI naming.
-extern void sb_Init(StructBank_t *pBank, unsigned long structSize, unsigned long cacheSize);
-extern int sb_Init2(StructBank_t *pBank, unsigned long structSize, unsigned long cacheSize,
-                    unsigned long nPreallocations);
-extern void sb_Term2(StructBank_t *pBank, int bCheckObjects);
-extern int sb_AllocateNewStructPage(StructBank_t *pBank, unsigned long nAllocations);
 
-static void *cf_AllocateBankItem(StructBank_t *pBank)
-{
-    void *pItem;
-    unsigned long cacheSize;
-
-    pItem = pBank->m_pFreeList;
-    if(!pItem)
-    {
-        // Native sb_Init stores its cache count at bank +8. The current private header labels
-        // that slot m_StructSize; parent should normalize this name against the native layout.
-        cacheSize = pBank->m_CacheSize;
-        sb_AllocateNewStructPage(pBank, cacheSize);
-        pItem = pBank->m_pFreeList;
-        if(!pItem)
-            return 0;
-    }
-
-    pBank->m_pFreeList = *(void **)pItem;
-    return pItem;
-}
-
-
-// Native Client.exe 0x4060, 217 bytes: cf_Init(CClientMgr*).
+// Native Client.exe 0x4060, 224 bytes: cf_Init(CClientMgr*). The new-expression runs the implicit
+// ClientFileMgr_t constructor (CStringHolder, then two ObjectBank ctors = sb_Init cache 32), as seed.
 ClientFileMgr_t *cf_Init(CClientMgr *pClientMgr)
 {
     ClientFileMgr_t *pMgr;
@@ -286,28 +258,21 @@ ClientFileMgr_t *cf_Init(CClientMgr *pClientMgr)
 
     pMgr = new ClientFileMgr_t;
 
-    // These are the two ObjectBank/StructBank constructors emitted before the body.
-    if(pMgr)
-    {
-        sb_Init(&pMgr->m_FileIdentifierBank, sizeof(FileIdentifier_t), 32);
-        sb_Init(&pMgr->m_ServerFileBank, sizeof(ServerFile_t), 32);
-    }
-
     pMgr->m_hCacheTree = 0;
     pMgr->m_hFTClient = 0;
     pMgr->m_Strings.SetAllocSize(0x1000);
 
-    // Native Init(64/128, 1024): sb_Term2(bCheckObjects=1), then sb_Init2.
-    sb_Term2(&pMgr->m_FileIdentifierBank, 1);
-    sb_Init2(&pMgr->m_FileIdentifierBank, sizeof(FileIdentifier_t), 64, 0x400);
-    sb_Term2(&pMgr->m_ServerFileBank, 1);
-    sb_Init2(&pMgr->m_ServerFileBank, sizeof(ServerFile_t), 128, 0x400);
+    // ObjectBank::Init(64/128, 1024) = sb_Term2(bCheckObjects=1), then sb_Init2 (seed form; native 0x4060).
+    pMgr->m_FileIdentifierBank.Init(64, 1024);
+    pMgr->m_ServerFileBank.Init(128, 1024);
 
     for(i = 0; i < NUM_CFM_SERVER_FILES; i++)
         dl_TieOff(&pMgr->m_ServerFiles[i]);
 
-    dl_TieOff(&pMgr->m_FileTrees);
+    // OURS: store order measured from native cf_Init (0x4060): m_FileTrees tie-off as prev, m_pClientMgr, next.
+    pMgr->m_FileTrees.m_pPrev = &pMgr->m_FileTrees;
     pMgr->m_pClientMgr = pClientMgr;
+    pMgr->m_FileTrees.m_pNext = &pMgr->m_FileTrees;
 
     for(i = 0; i < NUM_HASHED_IDENTIFIERS; i++)
         dl_TieOff(&pMgr->m_FileIdentifiers[i]);
@@ -343,14 +308,12 @@ void cf_Term(ClientFileMgr_t *pMgr)
         while(pCur != &pMgr->m_FileIdentifiers[i])
         {
             pNext = pCur->m_pNext;
-            pMgr->m_FileIdentifierBank.Free(pCur->m_pData);
+            pMgr->m_FileIdentifierBank.Free((FileIdentifier_t *)pCur->m_pData);
             pCur = pNext;
         }
     }
 
-    // The current private StructBank_t has no destructor; native ObjectBank teardown calls these.
-    sb_Term2(&pMgr->m_ServerFileBank, 1);
-    sb_Term2(&pMgr->m_FileIdentifierBank, 1);
+    // ~ClientFileMgr_t runs ~ObjectBank (sb_Term2) for the ServerFile bank, then the FileIdentifier bank.
     delete pMgr;
 }
 
@@ -400,15 +363,16 @@ void cf_OnConnect(ClientFileMgr_t *pMgr, CBaseConn *pConn)
 
     df_OpenTree("c:\\de_cache", &pMgr->m_hCacheTree);
 
+    // Seed store order (m_pNetMgr, m_ConnID, then callbacks) matches native Client.exe 0x4200.
+    // Native ClientMgr.m_NetMgr address is m_pClientMgr + 0x50. Keep this measured view
+    // until parent ABI integration supplies a non-conflicting named ClientMgr view.
+    initStruct.m_pNetMgr = (CNetMgr *)((unsigned char *)pMgr->m_pClientMgr + 0x50);
+    initStruct.m_ConnID = pConn;
     initStruct.m_NewFile = cf_OnNewFile;
     initStruct.m_Fn04 = cf_OnFileDone;
     initStruct.m_Fn08 = cf_OnFn08;
     initStruct.m_Fn0C = cf_OnFn0C;
     initStruct.m_Fn10 = cf_OnFn10;
-    // Native ClientMgr.m_NetMgr address is m_pClientMgr + 0x50. Keep this measured view
-    // until parent ABI integration supplies a non-conflicting named ClientMgr view.
-    initStruct.m_pNetMgr = (CNetMgr *)((unsigned char *)pMgr->m_pClientMgr + 0x50);
-    initStruct.m_ConnID = pConn;
 
     pMgr->m_hFTClient = ftc_Init(&initStruct);
     ftc_SetUserData1((FTClient_t *)pMgr->m_hFTClient, pMgr);
@@ -438,7 +402,7 @@ static int cf_OnNewFile(FTClient_t *hClient, char *pFilename,
     if(pFile)
         return 0;
 
-    pFile = (ServerFile_t *)cf_AllocateBankItem(&pMgr->m_ServerFileBank);
+    pFile = pMgr->m_ServerFileBank.Allocate();
     memset(pFile, 0, sizeof(ServerFile_t));
     pFile->m_Filename = pMgr->m_Strings.AddString(formattedFilename);
     pFile->m_ClientFilename = pFile->m_Filename;
@@ -528,7 +492,7 @@ FileIdentifier_t *cf_GetFileIdentifier(ClientFileMgr_t *pMgr, FileRef_t *pDesc,
     if(!pTree)
         return 0;
 
-    pIdentifier = (FileIdentifier_t *)cf_AllocateBankItem(&pMgr->m_FileIdentifierBank);
+    pIdentifier = pMgr->m_FileIdentifierBank.Allocate();
     memset(pIdentifier, 0, sizeof(FileIdentifier_t));
     pIdentifier->m_hFileTree = pTree->m_hFileTree;
     pIdentifier->m_FileID = (unsigned short)-1;

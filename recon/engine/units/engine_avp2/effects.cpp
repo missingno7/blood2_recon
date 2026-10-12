@@ -86,9 +86,10 @@ static int Pan_Update(SurfaceData *pSurfaceData, void *pVoidData)
     pData->m_Offset[0] += g_pClientMgr->m_FrameTime * pData->m_Speed[0];
     pData->m_Offset[1] += g_pClientMgr->m_FrameTime * pData->m_Speed[1];
 
-    pSurfaceData->O = pData->m_P * pData->m_Offset[0];
-    pSurfaceData->O += pData->m_Q * pData->m_Offset[1];
-    pSurfaceData->O += pData->m_O;
+    // Member-wise macros: native has no DVector operator temporaries.
+    VEC_MULSCALAR(pSurfaceData->O, pData->m_P, pData->m_Offset[0]);
+    VEC_ADDSCALED(pSurfaceData->O, pSurfaceData->O, pData->m_Q, pData->m_Offset[1]);
+    VEC_ADD(pSurfaceData->O, pSurfaceData->O, pData->m_O);
     return 1;
 }
 
@@ -113,9 +114,11 @@ static void *Rotate_Init(SurfaceData *pSurfaceData, int argc, char **argv)
 
     pData = se_CreateData(pSurfaceData, 1, argc, argv);
     if (pData) {
+        // Native stores the parsed speed unscaled (no degree-to-radian factor, unlike the AVP2 seed) and
+        // builds the normal with the member-wise VEC_CROSS (no Cross() temporary) [Client.exe 0x22d40].
         if (argc >= 2)
-            pData->m_Speed[0] = (float)atof(argv[1]) * 0.017453292f;
-        pData->m_Normal = pSurfaceData->P.Cross(pSurfaceData->Q);
+            pData->m_Speed[0] = (float)atof(argv[1]);
+        VEC_CROSS(pData->m_Normal, pSurfaceData->P, pSurfaceData->Q);
     }
     return pData;
 }
@@ -167,8 +170,9 @@ static int Warble_Update(SurfaceData *pSurfaceData, void *pVoidData)
     pData->m_Offset[1] += g_pClientMgr->m_FrameTime * pData->m_Speed[1];
     fPScale = (float)cos(pData->m_Offset[0]) + 1.2f;
     fQScale = (float)sin(pData->m_Offset[1]) + 1.3f;
-    pSurfaceData->P = pData->m_P * fPScale;
-    pSurfaceData->Q = pData->m_Q * fQScale;
+    // Member-wise macros: native has no DVector operator temporaries [Client.exe 0x23060].
+    VEC_MULSCALAR(pSurfaceData->P, pData->m_P, fPScale);
+    VEC_MULSCALAR(pSurfaceData->Q, pData->m_Q, fQScale);
     return 1;
 }
 

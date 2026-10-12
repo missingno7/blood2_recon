@@ -4,7 +4,7 @@
 // Seed: none copied; AVP2/Jupiter console implementations differ structurally (major source delta).
 // Names/signatures: Shogo Mac/Linux sibling symbols and Blood II caller/disassembly evidence.
 // Layout names/fields for ConsoleState and TextLine are OURS, inferred from disassembly offsets.
-// con_PrintString is an own-text structural reconstruction and remains non-strict in this candidate.
+// con_PrintString: list order follows native store order (tail insertion) and is strict in this candidate.
 // Verification: scratch build against Blood II 2.1 Client.exe; strict status recorded separately.
 #include <stdarg.h>
 #include <stdio.h>
@@ -123,7 +123,7 @@ void con_CycleCommandsForward()
 }
 
 extern int g_CV_TraceConsole;
-extern "C" void __stdcall OutputDebugStringA(const char *text);
+// OURS: tail insertion before lineHead (native store order), unsigned lineCount test (native jbe), windows.h OutputDebugStringA import declaration (native IAT hoist) (strict).
 void con_PrintString(uint32 color, int filterLevel, char *text)
 {
     if (filterLevel > g_Console.filterLevel)
@@ -134,13 +134,12 @@ void con_PrintString(uint32 color, int filterLevel, char *text)
         OutputDebugStringA(text);
         OutputDebugStringA("\n");
     }
-    if (g_Console.lineCount > 0) {
+    if ((uint32)g_Console.lineCount > 0) {
         TextLine *line = g_Console.lineHead;
-        TextLine *next = line->next;
-        line->prev->next = next;
+        line->prev->next = line->next;
         line->next->prev = line->prev;
         if (line == g_Console.lineHead)
-            g_Console.lineHead = next;
+            g_Console.lineHead = g_Console.lineHead->next;
         --g_Console.lineCount;
         if (g_Console.lineCount == 0)
             g_Console.lineHead = 0;
@@ -148,11 +147,11 @@ void con_PrintString(uint32 color, int filterLevel, char *text)
         strncpy(line->text, text, 255);
         if (g_Console.lineHead) {
             TextLine *head = g_Console.lineHead;
-            next = head->next;
-            next->prev = line;
-            line->next = next;
-            line->prev = head;
-            head->next = line;
+            TextLine *tail = head->prev;
+            tail->next->prev = line;
+            line->next = tail->next;
+            line->prev = tail;
+            tail->next = line;
             ++g_Console.lineCount;
         } else {
             line->next = line;
@@ -207,13 +206,14 @@ static unsigned long con_GetTextWidth(char *text, WORD *widths)
     while(*text) { width+=widths[(signed char)*text]; ++text; }
     return width;
 }
+// OURS: cursorRect.left is re-read from the local copy after con_GetTextWidth (native stack reload) (strict).
 void CConCommandBox::Draw()
 {
     if(!console || !console->render) return;
     DRect cursorRect=rect;
     con_DrawTextLine(console->render,text,&cursorRect,color,console->fontPixels,
         console->fontPitch,console->metrics,console->metrics+127,console->metrics[255]);
-    cursorRect.left=rect.left+con_GetTextWidth(text,console->metrics+127)+2;
+    cursorRect.left=cursorRect.left+con_GetTextWidth(text,console->metrics+127)+2;
     uint32 phase=timeGetTime()%(flashTime*2);
     if(phase>flashTime) phase=flashTime*2-phase;
     uint32 cursorColor=0x646400|(((phase*255)/flashTime)&255);
@@ -230,6 +230,7 @@ static void con_TermCommandList(CConsole *p)
     p->historyCount=0;
     p->historyPosition=0;
 }
+// OURS: native branchless line=(line==lineHead)?0:line in the removal loop (strict).
 void con_Term(int removeText)
 {
     if(removeText)
@@ -239,7 +240,7 @@ void con_Term(int removeText)
         {
             TextLine *old=line;
             line=line->next;
-            if(line==g_Console.lineHead) line=0;
+            line=(line==g_Console.lineHead)?0:line;
             delete old;
         }
         g_Console.lineHead=0;
@@ -362,6 +363,7 @@ static BOOL con_InitFont(CConsole *p)
     return result;
 }
 // Native callers ignore the result, but the native body returns success/failure.
+// OURS: local visibleLines and native store order (console, visibleLines, top, bottom, left, right) (strict).
 BOOL con_Init(DRect *rect,void (*handler)(char *),RenderStruct_t *render)
 {
     HWND window=dsi_GetMainWindow();
@@ -373,12 +375,13 @@ BOOL con_Init(DRect *rect,void (*handler)(char *),RenderStruct_t *render)
     if(!con_InitFont(&g_Console)) { con_Term(TRUE); return FALSE; }
     con_AllocateTextLines(&g_Console);
     int height=g_Console.metrics[254];
-    g_Console.visibleLines=(g_Console.rect.bottom-g_Console.rect.top)/height-2;
+    int visibleLines=(g_Console.rect.bottom-g_Console.rect.top)/height-2;
     g_Console.commandBox.console=&g_Console;
+    g_Console.visibleLines=visibleLines;
+    g_Console.commandBox.rect.top=g_Console.rect.top+visibleLines*height+5;
+    g_Console.commandBox.rect.bottom=g_Console.rect.top+(visibleLines+1)*height+1;
     g_Console.commandBox.rect.left=g_Console.rect.left+8;
-    g_Console.commandBox.rect.top=g_Console.rect.top+g_Console.visibleLines*height+5;
     g_Console.commandBox.rect.right=g_Console.rect.right-1;
-    g_Console.commandBox.rect.bottom=g_Console.rect.top+(g_Console.visibleLines+1)*height+1;
     if(!g_Console.history) con_InitCommandList(&g_Console);
     return TRUE;
 }

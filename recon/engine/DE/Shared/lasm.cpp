@@ -498,60 +498,66 @@ unsigned long lasm_FindFunctionVar(LFunction_t *, char *, unsigned short *);
 unsigned long lasm_AddOp(LAsmMgr_t *, unsigned char, void *, unsigned long);
 
 
-// OURS descriptive name inferred from opcode 1 in both B2.1 dispatch tables.
+// OURS descriptive name inferred from opcode 1 in both B2.1 dispatch tables. Native evidence (both images): the
+// string header is written before the frame advance, and the cursor global is walked and stored on each step.
 static void internal_PushString()
 {
-    char *cursor = (char *)g_lasm_code;
-    char *text = cursor;
+    char *text = (char *)g_lasm_code;
     g_lasm_stack->type = 2;
     *(char **)((char *)g_lasm_stack + 4) = text;
     ++g_lasm_stack;
-    do { ++cursor; } while (cursor[-1] != 0);
-    g_lasm_code = (unsigned short *)cursor;
+    while (*(char *)g_lasm_code)
+        g_lasm_code = (unsigned short *)((char *)g_lasm_code + 1);
+    g_lasm_code = (unsigned short *)((char *)g_lasm_code + 1);
 }
 
-// OURS descriptive names inferred from the opcode 3/4 handlers in both B2.1 images.
+// OURS descriptive names inferred from the opcode 3/4 handlers in both B2.1 images. Native evidence: the
+// return-frame element pointer is formed before the type word is stored, and the code cursor advances by 2 first.
 static void internal_PushFunctionVar()
 {
     unsigned short index = *(unsigned short *)g_lasm_code;
     g_lasm_code = (unsigned short *)((char *)g_lasm_code + 2);
+    LVar_t *variable = g_lasm_return_value + index;
     g_lasm_stack->type = 3;
-    *(LVar_t **)((char *)g_lasm_stack + 4) = g_lasm_return_value + index;
+    *(LVar_t **)((char *)g_lasm_stack + 4) = variable;
     ++g_lasm_stack;
 }
+// Native evidence (both images): the bytecode cursor advances by 4 only after the stack slot is pushed.
 static void internal_PushConsoleVar()
 {
     DECommandVar_t *variable = *(DECommandVar_t **)g_lasm_code;
-    g_lasm_code = (unsigned short *)((char *)g_lasm_code + 4);
     g_lasm_stack->type = 0;
     *(DECommandVar_t **)((char *)g_lasm_stack + 4) = variable;
     ++g_lasm_stack;
+    g_lasm_code = (unsigned short *)((char *)g_lasm_code + 4);
 }
 
 // OURS descriptive names; native bodies pop right then left and push one numeric result.
+// Native evidence (both images): an 8-byte frame holds the first popped float at the LVar_t value word
+// (offset 4), so the right operand is kept in an LVar_t-shaped local.
 void internal_Add(LAsmMgr_t *)
 {
-    float right = lasm_PopFloat();
-    float left = lasm_PopFloat();
-    lasm_PushFloat(left + right);
+    LVar_t right;
+    right.value = lasm_PopFloat();
+    lasm_PushFloat(lasm_PopFloat() + right.value);
 }
 void internal_Sub(LAsmMgr_t *)
 {
-    float right = lasm_PopFloat();
-    float left = lasm_PopFloat();
-    lasm_PushFloat(left - right);
+    LVar_t right;
+    right.value = lasm_PopFloat();
+    lasm_PushFloat(lasm_PopFloat() - right.value);
 }
 void internal_Mul(LAsmMgr_t *)
 {
-    float right = lasm_PopFloat();
-    float left = lasm_PopFloat();
-    lasm_PushFloat(left * right);
+    LVar_t right;
+    right.value = lasm_PopFloat();
+    lasm_PushFloat(lasm_PopFloat() * right.value);
 }
 void internal_Div(LAsmMgr_t *)
 {
-    float right = lasm_PopFloat();
-    float left = lasm_PopFloat();
-    lasm_PushFloat(left / right);
+    LVar_t right;
+    right.value = lasm_PopFloat();
+    lasm_PushFloat(lasm_PopFloat() / right.value);
 }
 
 // OURS reconstructed from B2.1: the l-value must be a function variable or console variable.

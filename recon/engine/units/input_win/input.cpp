@@ -614,6 +614,9 @@ TriggerObject* input_AddTrigger(DeviceDef *pDevice, const char *pTriggerName)
 // The format/property prefix follows that seed. The state tail follows the
 // target listings and corrected TriggerObject field map supplied by the lead.
 // Client data constants: 0x47fa3c = 0.5f; 0x47fa08 = 0.0001f.
+// OURS (Client.exe 0x2d9b0 native evidence, byte-exact): the rate-init stores follow the
+// if/else join, the else branch stores LastSample before State, and the scale uses a
+// float (not double) constant in both sample conversions.
 int input_SetupDeviceFormats(DeviceDef *pDevice)
 {
     DIOBJECTDATAFORMAT objectFormats[MAX_OBJECT_BINDINGS];
@@ -695,13 +698,12 @@ int input_SetupDeviceFormats(DeviceDef *pDevice)
             int nInitialSample = (int)(((pTrigger->m_DataMax - pTrigger->m_DataMin) * 0.5f) +
                                        nPreCenterOffset);
             pTrigger->m_State = (int)((uint32)nInitialSample * 10000);
-            pTrigger->m_LastSample = (int)((double)(uint32)pTrigger->m_State * 0.0001f);
-            pTrigger->m_bRateInitialized = FALSE;
-            pTrigger->m_AccumulatedTime = 0;
+            pTrigger->m_LastSample = (int)((uint32)pTrigger->m_State * 0.0001f);
         } else {
-            pTrigger->m_State = 0;
-            pTrigger->m_LastSample = 0;
+            pTrigger->m_State = pTrigger->m_LastSample = 0;
         }
+        pTrigger->m_bRateInitialized = FALSE;
+        pTrigger->m_AccumulatedTime = 0;
     }
 
     hResult = pDevice->m_pDevice->Acquire();
@@ -719,9 +721,10 @@ int input_SetupDeviceFormats(DeviceDef *pDevice)
                 pTrigger->m_InputType == Input_AbsAxis) {
                 pTrigger->m_State = (int)(dwStates[pTrigger->m_StateIndex] * 10000);
                 pTrigger->m_LastSample =
-                    (int)((double)(uint32)pTrigger->m_State * 0.0001f);
+                    (int)((uint32)pTrigger->m_State * 0.0001f);
             } else {
                 pTrigger->m_State = (int)dwStates[pTrigger->m_StateIndex];
+                pTrigger->m_LastSample = pTrigger->m_State;
             }
         }
     }

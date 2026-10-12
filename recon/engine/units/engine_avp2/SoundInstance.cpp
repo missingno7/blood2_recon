@@ -81,6 +81,10 @@ public:
 	DDWORD			GetDuration() const
 	{ return m_dwDuration; } // In milliseconds
 
+	// (A) seed accessor (AVP2/Jupiter soundbuffer.h); native StartRendering tests its result [Client.exe 0x5f3e0].
+	WAVEFORMATEX *	GetWaveFormat()
+	{ return &m_WaveFormat; }
+
 	FileIdentifier_t *GetFileIdent() const
 	{ return m_pFileIdent; }
 
@@ -315,49 +319,87 @@ static void AILCALL EOSSampleCallback(HSAMPLE hSample) {
 CSoundStream::CSoundStream() {
  m_Buffers[0]=m_Buffers[1]=0; m_Position=0; m_pSoundBuffer=0;
 }
-DRESULT CSoundStream::Init(CSoundBuffer *pBuffer, CSoundInstance *pInstance) {
- Term(); CSoundMgr *pMgr=GetSoundMgr(); WAVEFORMATEX *pFormat=&pBuffer->m_WaveFormat;
- DDWORD size=0;
- if(pFormat) {
-  AIL_lock(); size=AIL_minimum_sample_buffer_size(pMgr->m_hDigDriver,pFormat->nSamplesPerSec,pBuffer->m_nSampleType); AIL_unlock();
-  if(size<10240) size=10240;
-  DDWORD timedSize=(DDWORD)(pFormat->nAvgBytesPerSec*pMgr->m_fMinStreamTime*0.5f);
-  if(size<timedSize) size=timedSize;
-  size-=size%pFormat->nBlockAlign;
- }
- m_BufferSize=size;
- if(!size) return LT_ERROR;
- m_pSoundBuffer=pBuffer; m_pSoundInstance=pInstance;
- m_Buffers[0]=new BYTE[size*2]; m_Buffers[1]=m_Buffers[0]+size;
- g_dwSoundMemory+=size*2;
- m_Position=((CStreamingSoundBuffer*)pBuffer)->m_dwDataStart;
- return LT_OK;
+// Form: binary-guided (no seed for the LT1 stream ring); buffer size is the larger of the AIL
+// minimum, 10240 bytes and half the minimum stream time, block aligned [Client.exe 0x5ea70].
+DRESULT CSoundStream::Init(CSoundBuffer *pBuffer, CSoundInstance *pInstance)
+{
+	CSoundMgr *pSoundMgr;
+	WAVEFORMATEX *pWaveFormat;
+	DDWORD dwBufferSize;
+
+	Term();
+
+	pSoundMgr = GetSoundMgr();
+	pWaveFormat = pBuffer->GetWaveFormat();
+	if (!pWaveFormat)
+		dwBufferSize = 0;
+	else
+	{
+		AIL_lock();
+		dwBufferSize = AIL_minimum_sample_buffer_size(pSoundMgr->m_hDigDriver, pWaveFormat->nSamplesPerSec, pBuffer->m_nSampleType);
+		AIL_unlock();
+		dwBufferSize = DMAX(dwBufferSize, 10240);
+		dwBufferSize = DMAX(dwBufferSize, (DDWORD)(pWaveFormat->nAvgBytesPerSec * pSoundMgr->m_fMinStreamTime * 0.5f));
+		dwBufferSize -= dwBufferSize % pWaveFormat->nBlockAlign;
+	}
+
+	m_BufferSize = dwBufferSize;
+	if (!dwBufferSize)
+		return LT_ERROR;
+
+	m_pSoundBuffer = pBuffer;
+	m_pSoundInstance = pInstance;
+	m_Buffers[0] = new BYTE[dwBufferSize * 2];
+	m_Buffers[1] = m_Buffers[0] + m_BufferSize;
+	g_dwSoundMemory += m_BufferSize * 2;
+	m_Position = ((CStreamingSoundBuffer*)pBuffer)->m_dwDataStart;
+	return LT_OK;
 }
 void CSoundStream::Term() {
  if(m_Buffers[0]) {g_dwSoundMemory-=m_BufferSize*2; delete [] m_Buffers[0]; m_Buffers[0]=0;}
  m_Buffers[1]=0; m_Position=0; m_pSoundBuffer=0;
 }
-DDWORD CSoundStream::Read(void *pData,DDWORD length) {
- CStreamingSoundBuffer *pBuffer=(CStreamingSoundBuffer*)m_pSoundBuffer;
- DDWORD endPos=m_Position+length;
- if(endPos>pBuffer->m_dwDataEnd) {
-  if(m_Position>=pBuffer->m_dwDataEnd) return 0;
-  length=pBuffer->m_dwDataEnd-m_Position;
- }
- DStream *pStream=pBuffer->m_pStream;
- pStream->SeekTo(m_Position); pStream->Read(pData,length);
- DDWORD newPos=pStream->GetPos(); DDWORD readSize=newPos-m_Position;
- m_Position=newPos; return readSize;
+// Form: binary-guided; the stream is re-read through the buffer for every call and the past-end
+// case returns from the else branch [STRICT Client.exe 0x5ebb0].
+DDWORD CSoundStream::Read(void *pData, DDWORD length)
+{
+	DDWORD newPos, readSize;
+
+	if(m_Position + length > ((CStreamingSoundBuffer*)m_pSoundBuffer)->m_dwDataEnd)
+	{
+		if(m_Position < ((CStreamingSoundBuffer*)m_pSoundBuffer)->m_dwDataEnd)
+			length = ((CStreamingSoundBuffer*)m_pSoundBuffer)->m_dwDataEnd - m_Position;
+		else
+			return 0;
+	}
+
+	((CStreamingSoundBuffer*)m_pSoundBuffer)->m_pStream->SeekTo(m_Position);
+	((CStreamingSoundBuffer*)m_pSoundBuffer)->m_pStream->Read(pData, length);
+	newPos = ((CStreamingSoundBuffer*)m_pSoundBuffer)->m_pStream->GetPos();
+	readSize = newPos - m_Position;
+	m_Position = newPos;
+	return readSize;
 }
-DDWORD CSoundStream::FillBuffer(BYTE index) {
- DDWORD size=Read(m_Buffers[index],m_BufferSize);
- while(size<m_BufferSize && (m_pSoundInstance->m_dwPlaySoundFlags&PLAYSOUND_LOOP)) {
-  m_Position=((CStreamingSoundBuffer*)m_pSoundBuffer)->m_dwDataStart;
-  DDWORD more=Read(m_Buffers[index]+size,m_BufferSize-size);
-  if(!more) break;
-  size+=more;
- }
- return size;
+// Form: binary-guided; the buffer pointer is cached, locals declared size-first (SIB order)
+// [STRICT Client.exe 0x5ec20].
+DDWORD CSoundStream::FillBuffer(BYTE index)
+{
+	DDWORD size, more;
+	BYTE *pBuffer;
+
+	pBuffer = m_Buffers[index];
+	size = Read(pBuffer, m_BufferSize);
+	while(size < m_BufferSize && (m_pSoundInstance->m_dwPlaySoundFlags & PLAYSOUND_LOOP))
+	{
+		m_Position = ((CStreamingSoundBuffer*)m_pSoundBuffer)->m_dwDataStart;
+		more = Read(&pBuffer[size], m_BufferSize - size);
+		if(!more)
+			break;
+
+		size += more;
+	}
+
+	return size;
 }
 CSoundInstance::CSoundInstance()
 {
@@ -385,13 +427,13 @@ CSoundInstance::CSoundInstance()
 
 DRESULT CSoundInstance::GetPosition(DVector &vPos)
 {
-    vPos = m_vPosition;
+    VEC_COPY(vPos, m_vPosition);    // member-wise copy [STRICT Client.exe 0x5ecd0]
     return LT_OK;
 }
 
 DRESULT CSoundInstance::SetPosition(const DVector &vPos, BOOL bTeleport)
 {
-    m_vPosition = vPos;
+    VEC_COPY(m_vPosition, vPos);
     return LT_OK;
 }
 
@@ -692,6 +734,8 @@ DRESULT CSoundInstance::SetSample(void *hSample)
 
 DRESULT CSoundInstance::Set3DSample(void *h3DSample)
 {
+    float fReverbMix;   // function scope: native reserves its own frame slot
+
     if (m_h3DSample)
         GetSoundMgr()->Release3DSample(m_h3DSample);
 
@@ -734,7 +778,7 @@ DRESULT CSoundInstance::Set3DSample(void *h3DSample)
     CSoundMgr *pSoundMgr = GetSoundMgr();
     if (pSoundMgr->m_b3DReverb && !(m_dwPlaySoundFlags & 0x80))
     {
-        float fReverbMix = 0.0f;
+        fReverbMix = 0.0f;
         AIL_set_3D_sample_preference(m_h3DSample,
                                      "EAX sample reverb mix",
                                      &fReverbMix);
@@ -743,154 +787,155 @@ DRESULT CSoundInstance::Set3DSample(void *h3DSample)
     return LT_OK;
 }
 
+// Form: AVP2 src/sound/soundinstance.cpp CSoundInstance::StartRendering (wave-format check, loop
+// setup, timer/duration branches), back-evolved to the LT1 CSoundStream ring for streaming buffers.
 DRESULT CSoundInstance::StartRendering()
 {
-    if (!m_hSample && !m_h3DSample)
-        return LT_ERROR;
-    if (!m_pSoundBuffer)
-        return LT_ERROR;
+	WAVEFORMATEX *pWaveFormat;
+	DDWORD dwCurPos;
+	S32 nBuffer;
+	CSoundBuffer *pSoundBuffer;
 
-    const DWORD dwBufferFlags = m_pSoundBuffer->m_dwFlags;
-    if ((m_dwPlaySoundFlags & 4) && !(dwBufferFlags & SOUNDBUFFERFLAG_STREAM))
-    {
-        AIL_lock();
-        if (m_hSample)
-            AIL_set_sample_loop_count(m_hSample, 0);
-        else
-            AIL_set_3D_sample_loop_count(m_h3DSample, 0);
-        AIL_unlock();
-    }
+	if (!m_hSample && !m_h3DSample)
+		return LT_ERROR;
 
-    m_nNumCollisions = 0;
+	if (!m_pSoundBuffer)
+		return LT_ERROR;
 
-    if (dwBufferFlags & SOUNDBUFFERFLAG_STREAM)
-    {
-        CSoundMgr *pSoundMgr = GetSoundMgr();
-        pSoundMgr->LockThread();
+	// Check if we're to loop the sound.
+	if ((m_dwPlaySoundFlags & PLAYSOUND_LOOP) && !(m_pSoundBuffer->GetSoundBufferFlags() & SOUNDBUFFERFLAG_STREAM))
+	{
+		AIL_lock();
+		if (m_hSample)
+			AIL_set_sample_loop_count(m_hSample, 0);
+		else
+			AIL_set_3D_sample_loop_count(m_h3DSample, 0);
+		AIL_unlock();
+	}
 
-        CSoundStream *pStream = m_pStream;
-        CStreamingSoundBuffer *pStreamingBuffer =
-            static_cast<CStreamingSoundBuffer *>(m_pSoundBuffer);
-        const DWORD dwDataStart = pStreamingBuffer->m_dwDataStart;
-        const DWORD dwDuration = m_pSoundBuffer->m_dwDuration;
-        if (m_dwTimer == dwDuration)
-        {
-            AIL_lock();
-            const S32 nReady = AIL_sample_buffer_ready(m_hSample);
-            if (nReady != -1)
-            {
-                AIL_load_sample_buffer(m_hSample, nReady,
-                    m_pSoundBuffer->m_pFileData, m_pSoundBuffer->m_dwDataSize);
-                pStream->m_Position = dwDataStart + pStream->m_BufferSize;
-            }
-            else
-            {
-                pStream->m_Position = dwDataStart;
-            }
-            AIL_unlock();
-        }
-        else
-        {
-            const DWORD dwElapsed = dwDuration - m_dwTimer;
-            const DWORD dwScaledBytes =
-                dwElapsed * m_pSoundBuffer->m_WaveFormat.nAvgBytesPerSec;
-            const DWORD dwByteOffset = static_cast<DWORD>(
-                static_cast<double>(dwScaledBytes) * 0.001);
-            const DWORD dwBlockAlign = m_pSoundBuffer->m_WaveFormat.nBlockAlign;
-            const DWORD dwBase = dwDataStart;
-            DWORD dwPosition = dwBase + (dwByteOffset - (dwByteOffset % dwBlockAlign));
-            const DWORD dwEnd = dwBase + m_pSoundBuffer->m_dwFileSize;
-            if (dwPosition >= dwEnd)
-                dwPosition = dwEnd;
-            pStream->m_Position = dwPosition;
+	pSoundBuffer = m_pSoundBuffer;
+	m_nNumCollisions = 0;
 
-            AIL_lock();
-            const S32 nReady = AIL_sample_buffer_ready(m_hSample);
-            if (nReady != -1)
-            {
-                const U32 nFilled = pStream->FillBuffer(static_cast<BYTE>(nReady));
-                AIL_load_sample_buffer(m_hSample, nReady,
-                    pStream->m_Buffers[nReady], nFilled);
-            }
-            AIL_unlock();
-        }
+	pWaveFormat = pSoundBuffer->GetWaveFormat();
+	if (!pWaveFormat)
+		return LT_ERROR;
 
-        GetSoundMgr()->UnlockThread();
-    }
-    else if (m_h3DSample)
-    {
-        const DWORD dwDuration = m_pSoundBuffer->m_dwDuration;
-        const DWORD dwDataLength = m_pSoundBuffer->m_dwFileSize;
-        const WORD wBlockAlign = m_pSoundBuffer->m_WaveFormat.nBlockAlign;
-        const float fRemaining = 1.0f -
-            static_cast<float>(m_dwTimer) / static_cast<float>(dwDuration);
-        DWORD dwOffset = static_cast<DWORD>(fRemaining * dwDataLength);
-        dwOffset -= dwOffset % wBlockAlign;
+	// Handle streaming sounds.
+	if (pSoundBuffer->GetSoundBufferFlags() & SOUNDBUFFERFLAG_STREAM)
+	{
+		GetSoundMgr()->LockThread();
 
-        AIL_lock();
-        AIL_set_3D_sample_offset(m_h3DSample, dwOffset);
-        AIL_resume_3D_sample(m_h3DSample);
-        AIL_unlock();
-    }
-    else
-    {
-        const DWORD dwDuration = m_pSoundBuffer->m_dwDuration;
-        AIL_lock();
-        AIL_set_sample_ms_position(m_hSample, dwDuration - m_dwTimer);
-        AIL_resume_sample(m_hSample);
-        AIL_unlock();
-    }
+		// If the timer is at the beginning, the first buffer is the preloaded data.
+		if (m_dwTimer == pSoundBuffer->GetDuration())
+		{
+			AIL_lock();
+			nBuffer = AIL_sample_buffer_ready(m_hSample);
+			if (nBuffer != -1)
+			{
+				AIL_load_sample_buffer(m_hSample, nBuffer, pSoundBuffer->m_pFileData, pSoundBuffer->m_dwDataSize);
+				m_pStream->m_Position = ((CStreamingSoundBuffer*)pSoundBuffer)->m_dwDataStart + m_pStream->m_BufferSize;
+			}
+			else
+			{
+				m_pStream->m_Position = ((CStreamingSoundBuffer*)pSoundBuffer)->m_dwDataStart;
+			}
+			AIL_unlock();
+		}
+		else
+		{
+			// Byte offset into the data, on a block boundary.
+			dwCurPos = (DDWORD)((double)((pSoundBuffer->GetDuration() - m_dwTimer) * pWaveFormat->nAvgBytesPerSec) * 0.001);
+			dwCurPos = ((CStreamingSoundBuffer*)pSoundBuffer)->m_dwDataStart + dwCurPos - (dwCurPos % pWaveFormat->nBlockAlign);
+			if (dwCurPos >= ((CStreamingSoundBuffer*)pSoundBuffer)->m_dwDataStart + pSoundBuffer->m_dwFileSize)
+				dwCurPos = ((CStreamingSoundBuffer*)pSoundBuffer)->m_dwDataStart + pSoundBuffer->m_dwFileSize;
+			m_pStream->m_Position = dwCurPos;
 
-    m_dwSoundInstanceFlags = (m_dwSoundInstanceFlags & ~0x40u) | 0x0au;
-    AIL_lock();
-    m_dwLastTime = AIL_ms_count();
-    AIL_unlock();
-    return LT_OK;
+			AIL_lock();
+			nBuffer = AIL_sample_buffer_ready(m_hSample);
+			if (nBuffer != -1)
+				AIL_load_sample_buffer(m_hSample, nBuffer, m_pStream->m_Buffers[nBuffer], m_pStream->FillBuffer((BYTE)nBuffer));
+			AIL_unlock();
+		}
+
+		GetSoundMgr()->UnlockThread();
+	}
+	else if (m_h3DSample)
+	{
+		// Byte offset into the data, on a block boundary.
+		dwCurPos = (DDWORD)((1.0f - (float)m_dwTimer / (float)pSoundBuffer->GetDuration()) * (float)pSoundBuffer->m_dwFileSize);
+		dwCurPos -= dwCurPos % pWaveFormat->nBlockAlign;
+
+		AIL_lock();
+		AIL_set_3D_sample_offset(m_h3DSample, dwCurPos);
+		AIL_resume_3D_sample(m_h3DSample);
+		AIL_unlock();
+	}
+	else
+	{
+		dwCurPos = pSoundBuffer->GetDuration() - m_dwTimer;
+		AIL_lock();
+		AIL_set_sample_ms_position(m_hSample, dwCurPos);
+		AIL_resume_sample(m_hSample);
+		AIL_unlock();
+	}
+
+	m_dwSoundInstanceFlags &= ~SOUNDINSTANCEFLAG_ENDLOOP;
+	m_dwSoundInstanceFlags |= SOUNDINSTANCEFLAG_PLAYING | SOUNDINSTANCEFLAG_WASPLAYING;
+
+	// Record time
+	AIL_lock();
+	m_dwLastTime = AIL_ms_count();
+	AIL_unlock();
+
+	return LT_OK;
 }
 
 // OURS: recovered remaining local/base sound-instance functions,
 // Client.exe 2.1; private ABI fields above are constrained by native accesses.
 
+// Form: Jupiter runtime/sound/src/soundbuffer.cpp CSoundBuffer::CanPlay (accessor calls, ABS-style
+// timer difference), back-evolved to the LT1 member of CSoundInstance [STRICT Client.exe 0x5f660].
 BOOL CSoundInstance::CanPlay()
 {
+    DLink *pCur;
+    DDWORD dwPlaying;
+    CSoundInstance *pSoundInstance;
+
     if (!m_pSoundBuffer)
         return TRUE;
 
-    if (m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PAUSED)
+    if (GetSoundInstanceFlags() & SOUNDINSTANCEFLAG_PAUSED)
         return FALSE;
 
-    if (m_dwTimer > m_pSoundBuffer->m_dwDuration)
+    if (GetTimer() > m_pSoundBuffer->GetDuration())
         return FALSE;
 
-    DList *pInstances = m_pSoundBuffer->GetInstanceList();
-    if (pInstances->m_nElements <= 1)
-        return TRUE;
-
-    DLink *pLink = pInstances->m_Head.m_pNext;
-    unsigned int nPlaying = 0;
-    while (pLink != &pInstances->m_Head && nPlaying < 1)
+    if (m_pSoundBuffer->GetInstanceList()->m_nElements > 1)
     {
-        CSoundInstance *pOther = (CSoundInstance *)pLink->m_pData;
-        pLink = pLink->m_pNext;
+        pCur = m_pSoundBuffer->GetInstanceList()->m_Head.m_pNext;
+        dwPlaying = 0;
+        while (pCur != &m_pSoundBuffer->GetInstanceList()->m_Head && dwPlaying < 1)
+        {
+            pSoundInstance = (CSoundInstance *)pCur->m_pData;
+            pCur = pCur->m_pNext;
+            if (!pSoundInstance)
+                continue;
 
-        if (!pOther || pOther == this)
-            continue;
-        if (!pOther->m_hSample && !pOther->m_h3DSample)
-            continue;
+            if (pSoundInstance == this)
+                continue;
 
-        // Match the target's signed 32-bit absolute timer difference while
-        // keeping the magnitude arithmetic unsigned (including INT_MIN).
-        unsigned int difference = pOther->m_dwTimer - m_dwTimer;
-        if ((int)difference < 0)
-            difference = 0u - difference;
-        if (difference < 5)
-            ++nPlaying;
-    }
+            if (!pSoundInstance->GetSample() && !pSoundInstance->Get3DSample())
+                continue;
 
-    if (nPlaying != 0)
-    {
-        ++m_nNumCollisions;
-        return FALSE;
+            if (abs((long)pSoundInstance->GetTimer() - (long)GetTimer()) < 5)
+                dwPlaying++;
+        }
+
+        if (dwPlaying > 0)
+        {
+            ++m_nNumCollisions;
+            return FALSE;
+        }
     }
 
     return TRUE;
@@ -980,63 +1025,59 @@ DRESULT CLocalSoundInstance::Preupdate(DVector &)
     return LT_OK;
 }
 
-DRESULT CLocalSoundInstance::UpdateOutput(DDWORD)
+// Form: Jupiter runtime/sound/src/soundinstance.cpp CLocalSoundInstance::UpdateOutput (locals, manager
+// fetched per use, listener read before the lock), back-evolved to LT1 AIL calls. The commit flag is read
+// through the CommitChanges() accessor (Client sign-extends it; OURS: accessor shape).
+DRESULT CLocalSoundInstance::UpdateOutput(DDWORD dwFrameTime)
 {
-    if (!m_hSample && !m_h3DSample)
-        return LT_ERROR;
+	ReverbProperties reverbProperties;
+	DVector vPosition, vUp;
+	DVector vTemp;
 
-    CSoundMgr *pSoundMgr = GetSoundMgr();
-    if (pSoundMgr->m_bCommitChanges ||
-        !(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING))
-    {
-        if (m_hSample)
-        {
-            if (pSoundMgr->m_bSWReverb && (m_dwPlaySoundFlags & PLAYSOUND_REVERB))
-            {
-                ReverbProperties reverbProperties;
-                reverbProperties.m_dwParams = REVERBPARAM_VOLUME |
-                                               REVERBPARAM_REFLECTTIME |
-                                               REVERBPARAM_DECAYTIME;
-                pSoundMgr->GetReverbProperties(&reverbProperties);
+	H3DPOBJECT h3DListener;
 
-                AIL_lock();
-                AIL_set_sample_reverb(m_hSample,
-                                      reverbProperties.m_fVolume,
-                                      reverbProperties.m_fReflectTime,
-                                      reverbProperties.m_fDecayTime);
-                AIL_unlock();
-            }
-        }
-        else if (m_h3DSample)
-        {
-            DVector vPosition;
-            DVector vUp;
-            DVector vCurrentPosition;
+	if (!m_hSample && !m_h3DSample)
+		return LT_ERROR;
 
-            AIL_lock();
-            AIL_3D_orientation(pSoundMgr->m_h3DListener,
-                               &vPosition.x, &vPosition.y, &vPosition.z,
-                               &vUp.x, &vUp.y, &vUp.z);
-            vPosition *= 5.0f;
+	if (GetSoundMgr()->CommitChanges() || !(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING))
+	{
+		if (m_hSample)
+		{
+			// Set new reverb
+			if (GetSoundMgr()->m_bSWReverb && (m_dwPlaySoundFlags & PLAYSOUND_REVERB))
+			{
+				reverbProperties.m_dwParams = REVERBPARAM_VOLUME | REVERBPARAM_REFLECTTIME | REVERBPARAM_DECAYTIME;
+				GetSoundMgr()->GetReverbProperties(&reverbProperties);
+				AIL_lock();
+				AIL_set_sample_reverb(m_hSample, reverbProperties.m_fVolume, reverbProperties.m_fReflectTime,
+					reverbProperties.m_fDecayTime);
+				AIL_unlock();
+			}
+		}
+		else
+		{
+			// Put the sound right in front of the listener
+			h3DListener = GetSoundMgr()->m_h3DListener;
+			AIL_lock();
+			AIL_3D_orientation(h3DListener, &vPosition.x, &vPosition.y, &vPosition.z, &vUp.x, &vUp.y, &vUp.z);
+			vPosition *= 5.0f;
 
-            AIL_3D_position(m_h3DSample, &vCurrentPosition.x,
-                            &vCurrentPosition.y, &vCurrentPosition.z);
-            if (VEC_DISTSQR(vCurrentPosition, vPosition) > 0.5f)
-            {
-                AIL_set_3D_position(m_h3DSample,
-                                    vPosition.x, vPosition.y, vPosition.z);
-            }
-            AIL_unlock();
-        }
-    }
+			// Update the position
+			AIL_3D_position(m_h3DSample, &vTemp.x, &vTemp.y, &vTemp.z);
+			if (VEC_DISTSQR(vTemp, vPosition) > 0.5f)
+				AIL_set_3D_position(m_h3DSample, vPosition.x, vPosition.y, vPosition.z);
+			AIL_unlock();
+		}
+	}
 
-    if (!(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING) &&
-        StartRendering() != LT_OK)
-    {
-        return LT_ERROR;
-    }
+	// Check if not played yet
+	if (!(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING))
+	{
+		if (StartRendering() != LT_OK)
+			return LT_ERROR;
+	}
 
-    return LT_OK;
+	return LT_OK;
 }
 
 // OURS: recovered ambient instance; layout evidence in the immutable region handoff.
@@ -1067,9 +1108,8 @@ DRESULT CAmbientSoundInstance::Preupdate(DVector &vListenerPos)
 {
     if (m_dwPlaySoundFlags & PLAYSOUND_CLIENTLOCAL)
     {
-        CClientShell *pShell = g_pClientMgr->m_pCurShell;
-        if (pShell && pShell->m_pFrameClientObject)
-            m_vPosition = pShell->m_pFrameClientObject->m_Pos;
+        if (g_pClientMgr->m_pCurShell && g_pClientMgr->m_pCurShell->m_pFrameClientObject)
+            VEC_COPY(m_vPosition, g_pClientMgr->m_pCurShell->m_pFrameClientObject->m_Pos);
     }
 
     float fDist = VEC_DIST(vListenerPos, m_vPosition);
@@ -1220,21 +1260,16 @@ DRESULT C3DSoundInstance::Init(CSoundBuffer &soundBuffer,
 
 DRESULT C3DSoundInstance::Preupdate(DVector &vListenerPos)
 {
-	float fDistX, fDistY, fDistZ;
 	float fDist;
 
 	// The 0x800 test corresponds to the sibling PLAYSOUND_CLIENTLOCAL name.
 	if (m_dwPlaySoundFlags & PLAYSOUND_CLIENTLOCAL)
 	{
-		CClientShell *pCurShell = g_pClientMgr->m_pCurShell;
-		if (pCurShell && pCurShell->m_pFrameClientObject)
-			m_vPosition = pCurShell->m_pFrameClientObject->m_Pos;
+		if (g_pClientMgr->m_pCurShell && g_pClientMgr->m_pCurShell->m_pFrameClientObject)
+			VEC_COPY(m_vPosition, g_pClientMgr->m_pCurShell->m_pFrameClientObject->m_Pos);
 	}
 
-	fDistX = vListenerPos.x - m_vPosition.x;
-	fDistY = vListenerPos.y - m_vPosition.y;
-	fDistZ = vListenerPos.z - m_vPosition.z;
-	fDist = (float)sqrt(fDistX * fDistX + fDistY * fDistY + fDistZ * fDistZ);
+	fDist = VEC_DIST(vListenerPos, m_vPosition);
 
 	if (fDist > 1.0f)
 		m_fModifiedPriority = ((float)m_nVolume * 0.01f) / fDist;

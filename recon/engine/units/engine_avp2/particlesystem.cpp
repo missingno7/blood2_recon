@@ -83,9 +83,10 @@ inline PSParticle* ps_AddParticle(ParticleSystem *pSystem, DVector *pPos, DVecto
 
 	ps_UpdateBox(pSystem, pPos);
 
-	pParticle->m_Pos = *pPos;
-	pParticle->m_Color = *pColor;
-	pParticle->m_Velocity = *pVel;
+	// Member-wise VEC_COPY (DVector.h) matches the native copies; struct assignment emits a base lea first.
+	VEC_COPY(pParticle->m_Pos, *pPos);
+	VEC_COPY(pParticle->m_Color, *pColor);
+	VEC_COPY(pParticle->m_Velocity, *pVel);
 	pParticle->m_Lifetime = lifeTime;
 
 	// Add it to the end of the list.
@@ -279,7 +280,8 @@ void ps_UpdateParticleBoundingBox(ParticleSystem *pSystem)
 // AVP2 seed location (not Blood II native): 0x00469fc0
 void ps_StartUpdatingPositions(ParticleSystem *pSystem)
 {
-	pSystem->m_OldCenter = pSystem->m_SystemCenter;
+	// Member-wise VEC_COPY (DVector.h) matches the native eax-relative copy; plain struct assignment adds lea/push.
+	VEC_COPY(pSystem->m_OldCenter, pSystem->m_SystemCenter);
 	pSystem->m_OldRadius = pSystem->m_SystemRadius;
 }
 
@@ -306,19 +308,20 @@ void ps_OptimizeParticles(ParticleSystem *pSystem)
 {
 	PSParticle *pCur;
 
-	if((PSParticle*)pSystem->m_ParticleHead.m_pNext == &pSystem->m_ParticleHead)
+	// Native: the empty-list test and the else-branch share one head.next load, and the
+	// Init stores use VEC_INIT (z,y,x order); -MinPos folds to the literal -100000.0f.
+	if(pSystem->m_ParticleHead.m_pNext == &pSystem->m_ParticleHead)
 	{
-		pSystem->m_MinPos.Init();
-		pSystem->m_MaxPos.Init();
-		pSystem->m_SystemCenter.Init();
+		VEC_INIT(pSystem->m_MinPos);
+		VEC_INIT(pSystem->m_MaxPos);
+		VEC_INIT(pSystem->m_SystemCenter);
 		pSystem->m_SystemRadius = 1.0f;
 	}
 	else
 	{
-		pSystem->m_MinPos.Init(100000.0f, 100000.0f, 100000.0f);
-		pSystem->m_MaxPos = -pSystem->m_MinPos;
-
 		pCur = (PSParticle*)pSystem->m_ParticleHead.m_pNext;
+		pSystem->m_MinPos.Init(100000.0f, 100000.0f, 100000.0f);
+		pSystem->m_MaxPos.Init(-100000.0f, -100000.0f, -100000.0f);
 		while(pCur != &pSystem->m_ParticleHead)
 		{
 			if (pCur->m_Pos.x < pSystem->m_MinPos.x)	pSystem->m_MinPos.x = pCur->m_Pos.x;

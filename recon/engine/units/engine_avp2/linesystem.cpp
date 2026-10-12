@@ -54,14 +54,14 @@ typedef char ls_system_radius_offset[(offsetof(LineSystemView_OURS, m_SystemRadi
 typedef char ls_system_size_check[(sizeof(LineSystemView_OURS) == 0x19c) ? 1 : -1];
 
 // AVP2 helper algorithms, back-evolved to native LT1 views.
+// Same native-evidenced copy form as linesystem_CopyLSLineView_OURSToDELine below (VEC_COPY for m_Pos).
 inline void linesystem_CopyDELineToLSLineView_OURS(DELine *pIn, LSLineView_OURS *pFillIn)
 {
 	int i;
 
 	for(i=0; i < 2; i++)
 	{
-		pFillIn->m_Points[i].m_Pos = pIn->m_Points[i].m_Pos;
-
+		VEC_COPY(pFillIn->m_Points[i].m_Pos, pIn->m_Points[i].m_Pos);
 		pFillIn->m_Points[i].r = pIn->m_Points[i].r;
 		pFillIn->m_Points[i].g = pIn->m_Points[i].g;
 		pFillIn->m_Points[i].b = pIn->m_Points[i].b;
@@ -70,13 +70,16 @@ inline void linesystem_CopyDELineToLSLineView_OURS(DELine *pIn, LSLineView_OURS 
 }
 
 
+// Source form: the seed's per-point member copy; m_Pos is copied with VEC_COPY (x,y,z) instead of
+// a DVector assignment, because native GetLineInfo 0x33250 copies each point as one inline dword
+// sequence. A whole DELinePt struct copy compiles to rep movsd, which native does not use.
 inline void linesystem_CopyLSLineView_OURSToDELine(LSLineView_OURS *pIn, DELine *pFillIn)
 {
 	int i;
 
 	for(i=0; i < 2; i++)
 	{
-		pFillIn->m_Points[i].m_Pos = pIn->m_Points[i].m_Pos;
+		VEC_COPY(pFillIn->m_Points[i].m_Pos, pIn->m_Points[i].m_Pos);
 
 		pFillIn->m_Points[i].r = pIn->m_Points[i].r;
 		pFillIn->m_Points[i].g = pIn->m_Points[i].g;
@@ -93,15 +96,17 @@ inline void linesystem_ExtendBounds(LineSystemView_OURS *pSystem, DVector *pPt)
 }
 
 
-// Blood II calls a distinct native extents body at 0x33820; later seed declares it inline.
-void linesystem_CalcExtents(LineSystemView_OURS *pSystem)
+// Seed declares this inline; native SetLineInfo and AddLine inline it, and a standalone copy is
+// also present at 0x33820. The DVector operator forms (-, +, Mag()) compile with extra stack
+// temporaries that native lacks; VEC_SUB/VEC_MULSCALAR/VEC_ADD/VEC_MAG match native's order.
+inline void linesystem_CalcExtents(LineSystemView_OURS *pSystem)
 {
 	DVector half;
 
-	half = (pSystem)->m_MaxPos - (pSystem)->m_MinPos;
-	half *= 0.5f;
-	(pSystem)->m_SystemCenter = (pSystem)->m_MinPos + half;
-	(pSystem)->m_SystemRadius = half.Mag() + 1.0f;
+	VEC_SUB(half, pSystem->m_MaxPos, pSystem->m_MinPos);
+	VEC_MULSCALAR(half, half, 0.5f);
+	VEC_ADD(pSystem->m_SystemCenter, pSystem->m_MinPos, half);
+	pSystem->m_SystemRadius = VEC_MAG(half) + 1.0f;
 }
 
 
@@ -128,20 +133,19 @@ void linesystem_GetLineInfo(HDELINE hLine, DELine *pFillIn)
 }
 
 // Target ClientDE callback, RVA 0x332b0 (728 bytes), public identity from AppHeaders slot +0x2f4.
+// Seed member form: pLine->m_pSystem is read at each call after the copy (native reloads it there).
 void linesystem_SetLineInfo(HDELINE hLine, DELine *pInput)
 {
     LSLineView_OURS *pLine;
-    LineSystemView_OURS *pSystem;
     if (!hLine || !pInput)
         return;
 
     pLine = (LSLineView_OURS *)hLine;
-    pSystem = pLine->m_pSystem;
     linesystem_CopyDELineToLSLineView_OURS(pInput, pLine);
-    linesystem_ExtendBounds(pSystem, &pLine->m_Points[0].m_Pos);
-    linesystem_ExtendBounds(pSystem, &pLine->m_Points[1].m_Pos);
-    linesystem_CalcExtents(pSystem);
-    pSystem->m_bChanged = 1;
+    linesystem_ExtendBounds(pLine->m_pSystem, &pLine->m_Points[0].m_Pos);
+    linesystem_ExtendBounds(pLine->m_pSystem, &pLine->m_Points[1].m_Pos);
+    linesystem_CalcExtents(pLine->m_pSystem);
+    pLine->m_pSystem->m_bChanged = 1;
 }
 
 // Target ClientDE callback, RVA 0x33590 (653 bytes), public identity from AppHeaders slot +0x2f8.
@@ -155,8 +159,8 @@ HDELINE linesystem_AddLine(HLOCALOBJ hObj, DELine *pInput)
     pLine = (LSLineView_OURS *)sb_Allocate(pSystem->m_pLineBank);
     pLine->m_pNext = &pSystem->m_LineHead;
     pLine->m_pPrev = pSystem->m_LineHead.m_pPrev;
-    pLine->m_pPrev->m_pNext = pLine;
-    pLine->m_pNext->m_pPrev = pLine;
+    // Seed chained link form; native stores pNext->m_pPrev before pPrev->m_pNext.
+    pLine->m_pPrev->m_pNext = pLine->m_pNext->m_pPrev = pLine;
     pLine->m_pSystem = pSystem;
 
     linesystem_CopyDELineToLSLineView_OURS(pInput, pLine);

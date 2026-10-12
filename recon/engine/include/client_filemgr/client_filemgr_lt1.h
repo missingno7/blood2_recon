@@ -13,6 +13,7 @@
 #include "basedefs_de.h"
 #include "impl_common.h"
 #include "StringHolder.h"
+#include "object_bank.h"
 struct ClientFileTree_t { DLink m_Link; HDEFILETREE m_hFileTree; };
 struct FileRef_t { int m_FileType; char *m_pFilename; unsigned short m_FileID; };
 struct FileIdentifier_t {
@@ -38,27 +39,13 @@ struct ServerFile_t {
     unsigned short m_Unused_22;
     char *m_Filename;
 };
-struct StructBank_t {
-    unsigned long m_StructSize;       // +0x00, native sb_Init
-    unsigned long m_AlignedStructSize;// +0x04
-    unsigned long m_CacheSize;        // +0x08
-    unsigned long m_nPages;           // +0x0c
-    unsigned long m_nTotalObjects;    // +0x10
-    void *m_PageHead;                 // +0x14
-    void *m_pFreeList;                // +0x18
-    unsigned char m_Unused_1c[4];
-    void Free(void *p) {
-        *(void **)p = m_pFreeList;
-        m_pFreeList = p;
-    }
-};
 // OURS: offsets inferred from sibling field layout and the Blood II caller accesses.
 class CClientMgr;
 struct ClientFileMgr_t {
     DLink m_FileTrees;
     CStringHolder m_Strings;
-    StructBank_t m_FileIdentifierBank;
-    StructBank_t m_ServerFileBank;
+    ObjectBank<FileIdentifier_t> m_FileIdentifierBank;  // (A) AVP2 seed client_filemgr.cpp ObjectBank members; common ObjectBank = StructBank (0x1c) + NullCS, 0x20 bytes
+    ObjectBank<ServerFile_t> m_ServerFileBank;
     HDEFILETREE m_hCacheTree;
     DLink m_ServerFiles[100];
     DLink m_FileIdentifiers[200];

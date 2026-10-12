@@ -148,6 +148,7 @@ int sc_MakeRoom(CClientMgr *,SysCache *pCache,unsigned long required)
     return evicted;
 }
 
+// OURS: system-cache load path (Client 0x44f70/272); insertion re-read matches native, the rest is the existing form.
 TextureData *r_LoadSystemTexture(SharedTexture *pShared,int *pEvicted)
 {
     TextureData *pData=0;
@@ -165,7 +166,7 @@ TextureData *r_LoadSystemTexture(SharedTexture *pShared,int *pEvicted)
     pLink->m_pData=pData;
     pLink->m_pPrev=&g_SysCache.m_List.m_Head;
     pLink->m_pNext=g_SysCache.m_List.m_Head.m_pNext;
-    pLink->m_pNext->m_pPrev=pLink;
+    g_SysCache.m_List.m_Head.m_pNext->m_pPrev=pLink;   // OURS: native 0x44f70 re-reads the head global here (same as r_GetTexture)
     pLink->m_pPrev->m_pNext=pLink;
     ++g_SysCache.m_List.m_nElements;
     g_SysCache.m_CurMem+=pData->m_AllocSize;
@@ -174,6 +175,7 @@ TextureData *r_LoadSystemTexture(SharedTexture *pShared,int *pEvicted)
     return pData;
 }
 
+// OURS: MRU-touch path of r_GetTexture; Client 0x44ef0/128 bytes incl. padding is EXACT with the head re-read above.
 TextureData *r_GetTexture(SharedTexture *pShared,void *pOut)
 {
     TextureData *pData=pShared->m_pEngineData;
@@ -184,7 +186,7 @@ TextureData *r_GetTexture(SharedTexture *pShared,void *pOut)
         pLink->m_pData=pData;
         pLink->m_pPrev=&g_SysCache.m_List.m_Head;
         pLink->m_pNext=g_SysCache.m_List.m_Head.m_pNext;
-        pLink->m_pNext->m_pPrev=pLink;
+        g_SysCache.m_List.m_Head.m_pNext->m_pPrev=pLink;   // OURS: native 0x44ef0 re-reads the head global here (not the copied pLink->m_pNext)
         pLink->m_pPrev->m_pNext=pLink;
         ++g_SysCache.m_List.m_nElements;
         return pData;

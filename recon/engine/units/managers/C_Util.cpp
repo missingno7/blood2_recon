@@ -428,10 +428,11 @@ DRESULT cm_AddSurfaceEffect(CClientMgr *pMgr,SurfaceEffectDesc *pDesc)
     return DE_OK;
 }
 void CClientMgr::UpdateFrameRate() { m_FPSTracker.Add(1.0f); m_FPSTracker.Update(m_FrameTime); }
+// Form: AVP2 src/client/cutil.cpp cm_AddSharedTexture (dl_AddHead onto m_SharedTextures; null test as an enclosing if).
 SharedTexture *cm_AddSharedTexture(CClientMgr *pMgr,FileRef_t *pRef)
 {
     FileIdentifier_t *id=cf_GetFileIdentifier(pMgr->m_hFileMgr,pRef,3);
-    if(!id) return NULL;
+    if(id) {
     SharedTexture *t=(SharedTexture *)id->m_pData;
     if(t) {
         if(!t->m_pRenderData) { r_BindTexture(t); cm_OnTextureBound(pMgr); }
@@ -440,8 +441,10 @@ SharedTexture *cm_AddSharedTexture(CClientMgr *pMgr,FileRef_t *pRef)
     t=(SharedTexture *)sb_Allocate((StructBank *)pMgr->m_Unk_C94);
     // Native allocation path has no null guard before memset.
     memset(t,0,sizeof(SharedTexture));
-    t->m_Link.m_pData=t; dl_Insert(&pMgr->m_SharedTextures.m_Head,&t->m_Link); ++pMgr->m_SharedTextures.m_nElements;
+    dl_AddHead(&pMgr->m_SharedTextures,&t->m_Link,t);
     t->m_pFile=id; id->m_pData=t; r_BindTexture(t); cm_OnTextureBound(pMgr); return t;
+    }
+    return NULL;
 }
 void cm_FreeSharedTexture(CClientMgr *pMgr,SharedTexture *t)
 {
@@ -495,10 +498,10 @@ void _TagWorldBspTextures(WorldBsp_t *pBsp)
     CUtilBspView_OURS *b=(CUtilBspView_OURS *)pBsp;
     for(DDWORD i=0;i<b->m_nSurfaces;++i) TagTexture(b->m_pSurfaces[i].m_pTexture);
 }
+// Form: AVP2 src/client/cutil.cpp cm_BindUnboundTextures (list walk from m_SharedTextures.m_Head).
 void cm_BindUnboundTextures(CClientMgr *pMgr)
 {
-    DLink *head=&pMgr->m_SharedTextures.m_Head;
-    for(DLink *p=head->m_pNext;p!=head;p=p->m_pNext) {
+    for(DLink *p=pMgr->m_SharedTextures.m_Head.m_pNext;p!=&pMgr->m_SharedTextures.m_Head;p=p->m_pNext) {
         SharedTexture *t=(SharedTexture *)p->m_pData;
         if(!t->m_pRenderData) { r_BindTexture(t); cm_OnTextureBound(pMgr); }
     }
@@ -558,11 +561,13 @@ void cm_MoveObject(CClientMgr *pMgr,DObject *o,DVector *pos,BOOL force)
         obj_AddNodeObjToBsp(w->m_pMainBsp,o,actualPos,o->m_Radius);
     }
 }
+// Form: Client.exe 2.1 cm_RotateObject; m_Rotation copied member-wise (VEC_COPY + spin), and the
+//   DObject::HasWorldModel predicate written inline (same compares, branch form of the native body).
 void cm_RotateObject(CClientMgr *pMgr,DObject *o,DRotation *rotation)
 {
-    o->m_Rotation=*rotation;
+    VEC_COPY(o->m_Rotation.m_Vec,rotation->m_Vec); o->m_Rotation.m_Spin=rotation->m_Spin;
     CUtilWorldView_OURS *w=pMgr->m_pCurShell?((CUtilShellView_OURS *)pMgr->m_pCurShell)->m_pWorld:NULL;
-    if(w && o->HasWorldModel() && ((WorldModelInstance *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance *)o);
+    if(w && (o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) && ((WorldModelInstance *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance *)o);
 }
 void cm_MoveAndRotateObject(CClientMgr *pMgr,DObject *o,DVector *pos,DRotation *rotation)
 {

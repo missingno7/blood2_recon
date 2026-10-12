@@ -177,8 +177,7 @@ struct SIContainer                  // ContainerInstance_t
 struct SIClientRef                  // ClientRef
 {
     DLink       m_Link;
-    DBYTE       m_ClientFlags;      // +0x0c CFLAG_
-    BYTE        m_Unk_0D[3];
+    DDWORD      m_ClientFlags;      // +0x0c CFLAG_; DDWORD as ClientRef in servermgr_lt1.h (A); the native byte-load forms (Server movzx, Client dword+0xff) need the dword field
     D_WORD      m_ObjectID;         // +0x10
     char        m_ClientName[1];    // +0x12
 };
@@ -2568,12 +2567,17 @@ static HCLIENTREF si_GetNextClientRef(HCLIENTREF hRef)
     return (HCLIENTREF)pLink->m_pData;
 	}
 
+// Seed form (serverde_impl.cpp si_GetClientRefInfoFlags): CFLAG_LOCAL test selects CIF_LOCAL.
+// Native evidence: Server.dll 0x242be and Client.exe 0x51f10 both EXACT with DDWORD m_ClientFlags.
 static DDWORD si_GetClientRefInfoFlags(HCLIENTREF hClient)
 {
     if(!hClient)
         return 0;
 
-    return (((SIClientRef*)hClient)->m_ClientFlags >> 1) & CIF_LOCAL;
+    if(((SIClientRef*)hClient)->m_ClientFlags & CFLAG_LOCAL)
+        return CIF_LOCAL;
+    else
+        return 0;
 }
 
 static DBOOL si_GetClientRefName(HCLIENTREF hClient, char *pName, int maxLen)

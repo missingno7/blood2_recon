@@ -210,11 +210,13 @@ DRESULT CSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
     {
         if (m_WaveFormat.wBitsPerSample == 16 && m_WaveFormat.wFormatTag == 1)
         {
+            // OURS: statement order chosen by measured native match (permutation search);
+            // the seed has no equivalent sequence.
             m_dwFileSize >>= 1;
-            m_WaveFormat.nBlockAlign >>= 1;
             m_dwDataSize = m_dwFileSize;
             m_WaveFormat.wBitsPerSample = 8;
             m_WaveFormat.nAvgBytesPerSec >>= 1;
+            m_WaveFormat.nBlockAlign >>= 1;
 
             BYTE *pConvertedData = new BYTE[m_dwDataSize];
             Convert16To8(pConvertedData, m_pFileData, m_dwDataSize);
@@ -236,18 +238,21 @@ DRESULT CSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
             return LT_ERROR;
     }
 
+    // OURS: field order follows AVP2 seed soundbuffer.cpp (format, data_len, rate, bits,
+    // channels, samples, block_size, data_ptr, initial_ptr); reproduces the native codegen.
     m_SoundInfo.format = m_WaveFormat.wFormatTag;
-    m_SoundInfo.data_ptr = m_pFileData;
     m_SoundInfo.data_len = m_dwFileSize;
     m_SoundInfo.rate = m_WaveFormat.nSamplesPerSec;
-    m_SoundInfo.samples = m_dwFileSize / m_WaveFormat.nBlockAlign;
-    m_SoundInfo.channels = m_WaveFormat.nChannels;
     m_SoundInfo.bits = m_WaveFormat.wBitsPerSample;
+    m_SoundInfo.channels = m_WaveFormat.nChannels;
+    m_SoundInfo.samples = m_dwFileSize / m_WaveFormat.nBlockAlign;
     m_SoundInfo.block_size = m_WaveFormat.nBlockAlign;
+    m_SoundInfo.data_ptr = m_pFileData;
     m_SoundInfo.initial_ptr = m_pFileData;
 
+    // OURS: parenthesized (1000 * size) / avg measured to match native fsub order.
     m_dwDuration = static_cast<DDWORD>(
-        m_dwFileSize * 1000.0f / m_WaveFormat.nAvgBytesPerSec + 0.5f);
+        (m_dwFileSize * 1000.0f) / m_WaveFormat.nAvgBytesPerSec + 0.5f);
 
     if (g_DebugLevel >= 2)
         dsi_PrintToConsole("Loaded sound file %s", m_pFileIdent->m_Filename);
@@ -287,18 +292,20 @@ DRESULT CSoundBuffer::Reload()
     pFileStream->SeekTo(dwDataOffset);
     m_dwDataSize = m_dwFileSize;
     m_pFileData = new BYTE[m_dwDataSize];
-    pFileStream->Read(m_pFileData, m_dwDataSize);
+    pFileStream->Read(m_pFileData, m_dwFileSize);
     pFileStream->Release();
 
     if ((m_dwFlags & 4) || GetSoundMgr()->m_bConvert16to8)
     {
         if (m_WaveFormat.wBitsPerSample == 16 && m_WaveFormat.wFormatTag == 1)
         {
+            // OURS: statement order chosen by measured native match (permutation search);
+            // the seed has no equivalent sequence.
             m_dwFileSize >>= 1;
-            m_WaveFormat.nBlockAlign >>= 1;
             m_dwDataSize = m_dwFileSize;
             m_WaveFormat.wBitsPerSample = 8;
             m_WaveFormat.nAvgBytesPerSec >>= 1;
+            m_WaveFormat.nBlockAlign >>= 1;
 
             BYTE *pConvertedData = new BYTE[m_dwDataSize];
             Convert16To8(pConvertedData, m_pFileData, m_dwDataSize);
@@ -320,18 +327,21 @@ DRESULT CSoundBuffer::Reload()
             return LT_ERROR;
     }
 
+    // OURS: field order follows AVP2 seed soundbuffer.cpp (format, data_len, rate, bits,
+    // channels, samples, block_size, data_ptr, initial_ptr); reproduces the native codegen.
     m_SoundInfo.format = m_WaveFormat.wFormatTag;
-    m_SoundInfo.data_ptr = m_pFileData;
     m_SoundInfo.data_len = m_dwFileSize;
     m_SoundInfo.rate = m_WaveFormat.nSamplesPerSec;
-    m_SoundInfo.samples = m_dwFileSize / m_WaveFormat.nBlockAlign;
-    m_SoundInfo.channels = m_WaveFormat.nChannels;
     m_SoundInfo.bits = m_WaveFormat.wBitsPerSample;
+    m_SoundInfo.channels = m_WaveFormat.nChannels;
+    m_SoundInfo.samples = m_dwFileSize / m_WaveFormat.nBlockAlign;
     m_SoundInfo.block_size = m_WaveFormat.nBlockAlign;
+    m_SoundInfo.data_ptr = m_pFileData;
     m_SoundInfo.initial_ptr = m_pFileData;
 
+    // OURS: parenthesized (1000 * size) / avg measured to match native fsub order.
     m_dwDuration = static_cast<DDWORD>(
-        m_dwFileSize * 1000.0f / m_WaveFormat.nAvgBytesPerSec + 0.5f);
+        (m_dwFileSize * 1000.0f) / m_WaveFormat.nAvgBytesPerSec + 0.5f);
 
     if (g_DebugLevel >= 2)
         dsi_PrintToConsole("Loaded sound file %s", m_pFileIdent->m_Filename);
@@ -345,18 +355,15 @@ DRESULT CSoundBuffer::Reload()
 
 
 // OURS: free cdecl name/signature from call sites and the four stack arguments.
+// OURS: recovered native wave parser; the statement structure follows the strict
+// sibling CSoundData::GetWaveInfo (recon/engine/DE/win/SoundData.cpp, Client 0x5e840,
+// same 432-byte body): one shared chunkID slot for the RIFF form type, while-loop.
 BOOL soundbuffer_GetWaveInfo(DStream *pStream, void *pFmt,
                              DDWORD *pDataPos, DDWORD *pDataSize)
 {
-    DDWORD riffID;
-    DDWORD chunkSize;
-    DDWORD formID;
-    DDWORD chunkID;
-    DDWORD endPos;
-    DDWORD fmtEnd;
-    DDWORD fmtSize;
-    BOOL gotFormat;
-    BOOL gotData;
+    DDWORD riffID, chunkID, chunkSize, endPos;
+    BOOL gotFormat, gotData;
+    DDWORD fmtSize, fmtEnd;
 
     gotFormat = FALSE;
     gotData = FALSE;
@@ -364,22 +371,19 @@ BOOL soundbuffer_GetWaveInfo(DStream *pStream, void *pFmt,
     pStream->SeekTo(0);
     pStream->Read(&riffID, 4);
     pStream->Read(&chunkSize, 4);
-    pStream->Read(&formID, 4);
+    pStream->Read(&chunkID, 4);
 
     if (riffID != mmioFOURCC('R', 'I', 'F', 'F'))
         return FALSE;
 
-    if (formID != mmioFOURCC('W', 'A', 'V', 'E'))
+    if (chunkID != mmioFOURCC('W', 'A', 'V', 'E'))
         return FALSE;
 
     endPos = pStream->GetPos() + chunkSize - 4;
     if (endPos > pStream->GetLen())
         endPos = pStream->GetLen();
 
-    if (pStream->GetPos() >= endPos)
-        return FALSE;
-
-    do
+    while (pStream->GetPos() < endPos)
     {
         pStream->Read(&chunkID, 4);
         pStream->Read(&chunkSize, 4);
@@ -387,7 +391,7 @@ BOOL soundbuffer_GetWaveInfo(DStream *pStream, void *pFmt,
         if (chunkID == mmioFOURCC('f', 'm', 't', ' '))
         {
             fmtEnd = pStream->GetPos() + chunkSize;
-            fmtSize = 0x12;
+            fmtSize = sizeof(WAVEFORMATEX);
             if (chunkSize < fmtSize)
                 fmtSize = chunkSize;
 
@@ -405,12 +409,10 @@ BOOL soundbuffer_GetWaveInfo(DStream *pStream, void *pFmt,
         if (gotFormat && gotData)
             return TRUE;
 
-        // The target aligns the current stream position, including after an
-        // unknown/data chunk; it does not seek over those chunk payloads.
-        if (pStream->GetPos() & 1)
+        // Chunks are word aligned.
+        if ((pStream->GetPos() & 1) == 1)
             pStream->SeekTo(pStream->GetPos() + 1);
-
-    } while (pStream->GetPos() < endPos);
+    }
 
     return FALSE;
 }

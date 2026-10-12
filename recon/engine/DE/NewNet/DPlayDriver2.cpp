@@ -540,9 +540,12 @@ OursDPlayService::~OursDPlayService()
 }
 
 // Native 0x1f190: GUID and name are required; owner is written last.
+// OURS: each guard returns separately (Server 0x92cd, Client 0x1f190 block layout).
 BOOL OursDPlayService::Set(GUID *guid, char *name, CDPlayDriver2 *owner)
 {
-    if (guid == 0 || name == 0)
+    if (guid == 0)
+        return FALSE;
+    if (name == 0)
         return FALSE;
     memcpy(&ours_guid88, guid, sizeof(GUID));
     strcpy(ours_name08, name);
@@ -655,6 +658,7 @@ DRESULT CDPlayDriver2::GetServiceList(NetService *&head)
 }
 
 // Native 0x1f7c0 tests exact pointer identity in the current provider array.
+// OURS: each element is tested non-null before identity (Server 0x969d, Client 0x1f7c0).
 // OURS member spelling for the native __thiscall pointer-identity helper at 0x1f7c0.
 BOOL CDPlayDriver2::HasProvider(OursDPlayService *service)
 {
@@ -663,7 +667,7 @@ BOOL CDPlayDriver2::HasProvider(OursDPlayService *service)
     DWORD count = ours_services115c.GetSize();
     for (DWORD i = 0; i < count; ++i)
     {
-        if (ours_services115c[i] == service)
+        if (ours_services115c[i] != 0 && ours_services115c[i] == service)
             return TRUE;
     }
     return FALSE;
@@ -938,6 +942,7 @@ void CDPlayDriver2::ClearConnections()
     ours_connections1168.Term();
 }
 
+// OURS: the match path returns ours_connections1168[i] reloaded, as the native image does.
 // Client.exe 0x202f0 (84 bytes), Server.dll 0x9dad (51 bytes). Native code compares
 // the appended DPID at connection +0xa0 and writes the index only when the optional
 // output pointer is non-null. The array entries are dereferenced without a null test.
@@ -947,12 +952,11 @@ OursDPlayConn *CDPlayDriver2::FindConnection(DPID playerID, unsigned long *pInde
 
     for(i = 0; i < ours_connections1168.GetSize(); ++i)
     {
-        OursDPlayConn *pConnection = ours_connections1168[i];
-        if(pConnection->ours_playerIDa0 == playerID)
+        if(ours_connections1168[i]->ours_playerIDa0 == playerID)
         {
             if(pIndex)
                 *pIndex = i;
-            return pConnection;
+            return ours_connections1168[i];
         }
     }
 
@@ -962,6 +966,7 @@ OursDPlayConn *CDPlayDriver2::FindConnection(DPID playerID, unsigned long *pInde
 // Client.exe 0x20350 (427 bytes), Server.dll 0x9df3 (128 bytes), vtable slot 23.
 // The literal native log string is "CDPlayDriver2::Disconnect\n". The reason argument
 // is not read by either implementation.
+// OURS: the per-iteration element local reproduces the Server 0x9df3 register order.
 void CDPlayDriver2::Disconnect(CBaseConn *pConn, int reason)
 {
     unsigned long i;
@@ -977,16 +982,18 @@ void CDPlayDriver2::Disconnect(CBaseConn *pConn, int reason)
 
     for(i = 0; i < ours_connections1168.GetSize(); ++i)
     {
-        if(ours_connections1168[i] == pConn)
+        OursDPlayConn *pConnection = ours_connections1168[i];
+        if(pConnection == pConn)
         {
-            if(ours_connections1168[i])
-                delete ours_connections1168[i];
+            if(pConnection)
+                delete pConnection;
             ours_connections1168.Remove(i);
         }
     }
 }
 
 // Client.exe 0x201f0 (78 bytes), Server.dll 0x9d00 (64 bytes), vtable slot 24.
+// OURS: separate guard returns and an HRESULT local for the boolean result (Server 0x9d00, Client 0x201f0).
 // The third parameter is native-unused. A zero result is returned for missing DirectPlay
 // or connection; otherwise the method converts DP_OK into BOOL/DRESULT.
 DRESULT CDPlayDriver2::SendPacket(void *pData,
@@ -994,15 +1001,18 @@ DRESULT CDPlayDriver2::SendPacket(void *pData,
                                   DDWORD flags,
                                   CBaseConn *pConn)
 {
-    if(!ours_directPlay3_117c || !pConn)
+    if(!ours_directPlay3_117c)
+        return FALSE;
+    if(!pConn)
         return FALSE;
 
     OursDPlayConn *pDPlayConn = (OursDPlayConn *)pConn;
-    return ours_directPlay3_117c->Send(ours_localPlayer11b4,
+    HRESULT sendResult = ours_directPlay3_117c->Send(ours_localPlayer11b4,
                                        pDPlayConn->ours_playerIDa0,
                                        0,
                                        pData,
-                                       dataLen) == DP_OK;
+                                       dataLen);
+    return sendResult == DP_OK;
 }
 
 // Client.exe 0x20500 (686 bytes), Server.dll 0x9e73 (397 bytes). Host mode receives
@@ -1182,15 +1192,18 @@ BOOL CDPlayDriver2::IsLobbyLaunched()
     return GetLobbyLaunchInfo(&settings);
 }
 
+// OURS: named HRESULT locals at the DP_OK tests reproduce the Server 0xa181 compare form.
 DRESULT CDPlayDriver2::GetLobbyLaunchInfo(void **out)
 {
     if (!out) return FALSE;
     ours_lobby_1180 = 0;
-    if (DirectPlayLobbyCreateA(0, &ours_lobby_1180, 0, 0, 0) != DP_OK || !ours_lobby_1180)
+    HRESULT created = DirectPlayLobbyCreateA(0, &ours_lobby_1180, 0, 0, 0);
+    if (created != DP_OK || !ours_lobby_1180)
         return FALSE;
     ours_lobby3_1184 = 0;
-    if (ours_lobby_1180->QueryInterface(IID_IDirectPlayLobby3A,
-        (void **)&ours_lobby3_1184) != DP_OK || !ours_lobby3_1184)
+    HRESULT qiResult = ours_lobby_1180->QueryInterface(IID_IDirectPlayLobby3A,
+        (void **)&ours_lobby3_1184);
+    if (qiResult != DP_OK || !ours_lobby3_1184)
         return FALSE;
     if (ours_lobbySettings1188) {
         delete [] (BYTE*)ours_lobbySettings1188;
@@ -1209,7 +1222,8 @@ DRESULT CDPlayDriver2::GetLobbyLaunchInfo(void **out)
         ours_lobby3_1184 = 0;
         return FALSE;
     }
-    if (ours_lobby3_1184->GetConnectionSettings(0, ours_lobbySettings1188, &size) != DP_OK) {
+    HRESULT settingsResult = ours_lobby3_1184->GetConnectionSettings(0, ours_lobbySettings1188, &size);
+    if (settingsResult != DP_OK) {
         ours_lobby3_1184->Release();
         ours_lobby3_1184 = 0;
         return FALSE;

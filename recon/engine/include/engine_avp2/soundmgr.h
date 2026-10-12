@@ -130,6 +130,11 @@ public:
 	const DVector	&GetLastListenerPosition() const
 	{ return m_vLastListenerPosition; }
 
+	// OURS hypothesis: Jupiter ILTSoundMgrImpl::CommitChanges() accessor shape; the native Client
+	// UpdateOutput readers sign-extend the DBOOL through this int return [Client.exe 0x5f8d0].
+	BOOL		CommitChanges() const
+	{ return m_bCommitChanges; }
+
 	DRESULT		Get3DProviderLists(CProvider *&p3DProviderList, BOOL bVerifyOpens);
 	void		ReleaseProviderList(CProvider *pProviderList);
 
