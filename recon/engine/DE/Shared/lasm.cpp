@@ -490,6 +490,8 @@ extern DECommandVar_t *cc_FindConsoleVar(ConsoleState_t *, char *);
 
 // OURS: measured VM views for globals referenced by B2.1 dispatch and RunFunction.
 static LVar_t *g_lasm_stack_limit;
+// OURS name: global at Server 0x4efa0, written only by lasm_StartVMachine from mgr->code_buffer (no reader found in Server.dll).
+static unsigned short *g_lasm_code_base;
 
 unsigned long lasm_Process(LAsmMgr_t *, char *);
 unsigned long lasm_Update(LAsmMgr_t *);
@@ -655,13 +657,15 @@ void internal_Printf(LAsmMgr_t *mgr)
 }
 
 // OURS measured VM entry: the dispatch table is opcode 0..4 (call, string, float, local ref, console ref).
+// Native evidence (both images) and Shogo debug body: the stack limit is formed from the code base first,
+// then return and stack slots are set from the same base; the cursor global is not written here.
 int lasm_StartVMachine(LAsmMgr_t *mgr)
 {
     g_lasm_active_manager = mgr;
-    g_lasm_code = (unsigned short *)mgr->code_buffer;
-    g_lasm_return_value = (LVar_t *)mgr->code_buffer;
-    g_lasm_stack = (LVar_t *)mgr->code_buffer;
-    g_lasm_stack_limit = (LVar_t *)(mgr->code_buffer + mgr->max_stack_slots * 8);
+    g_lasm_code_base = (unsigned short *)mgr->code_buffer;
+    g_lasm_stack_limit = (LVar_t *)g_lasm_code_base + mgr->max_stack_slots;
+    g_lasm_return_value = (LVar_t *)g_lasm_code_base;
+    g_lasm_stack = g_lasm_return_value;
     return 0;
 }
 

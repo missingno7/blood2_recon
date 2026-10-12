@@ -1463,77 +1463,81 @@ int model_InternalLoad(Model *pModel, DStream *pStream)
     char header[100], command[500];
     unsigned long i;
     unsigned short triangleIndex;
-    ModelLoadView *p = (ModelLoadView *)pModel;
+    // DEBUG ORACLE: Shogo 2.2 beta debug body (0x2e8a4, frame 0x280) has no pointer
+    // alias slot; every field is addressed through the pModel parameter. Measured:
+    // Server.dll 0x13906 and Client.exe 0x361e0 become EXACT only when the alias is
+    // removed from the whole body (the three loop-call sites alone stay inert).
+    // OURS label for the cast spelling; no seed text.
     if (!model_SeekToSection(pStream, "Header")) return 0;
     pStream->ReadString(header, sizeof(header));
     if (strcmp(header, "MonolithExport Model File v6")) return 0;
     pStream->ReadString(command, sizeof(command));
-    p->ours_commandsd0 = model_AddToStringList(pModel, command);
+    ((ModelLoadView *)pModel)->ours_commandsd0 = model_AddToStringList(pModel, command);
     model_ParseCommandString(pModel);
     if (!model_SeekToSection(pStream, "Geometry")) return 0;
-    pStream->Read(&p->ours_min18, 12);
-    pStream->Read(&p->ours_max24, 12);
+    pStream->Read(&((ModelLoadView *)pModel)->ours_min18, 12);
+    pStream->Read(&((ModelLoadView *)pModel)->ours_max24, 12);
     model_LoadGeometry(pModel, pStream);
     if (!model_SeekToSection(pStream, "Nodes")) return 0;
-    model_LoadNode(pModel, (OursModelNode38 *)p->ours_root48, pStream);
+    model_LoadNode(pModel, (OursModelNode38 *)((ModelLoadView *)pModel)->ours_root48, pStream);
     model_BuildAllNodeArray(pModel);
     model_BuildFlaggedNodeArray((ModelFlaggedNodeOwnerView *)pModel);
     model_ResizeAnimArrayStorage((ModelAnimArrayStorageView *)pModel);
     if (!model_SeekToSection(pStream, "Animation")) return 0;
-    *pStream >> p->ours_animationCountf8;
+    *pStream >> ((ModelLoadView *)pModel)->ours_animationCountf8;
     // Native owner reads occur again after each allocator or loader call.
     // These calls can change the record pointer/count; no cached-size contract
     // has been established for the original API.
-    p->ours_animationsf4 = (ModelLoadAnimationView *)dalloc(
-        p->ours_animationCountf8 * sizeof(ModelLoadAnimationView));
-    memset(p->ours_animationsf4, 0,
-        p->ours_animationCountf8 * sizeof(ModelLoadAnimationView));
-    p->ours_animationMemory14 +=
-        p->ours_animationCountf8 * sizeof(ModelLoadAnimationView);
-    for (i=0; i < p->ours_animationCountf8; ++i) {
-        model_LoadAnimation(pModel, &p->ours_animationsf4[i], pStream);
+    ((ModelLoadView *)pModel)->ours_animationsf4 = (ModelLoadAnimationView *)dalloc(
+        ((ModelLoadView *)pModel)->ours_animationCountf8 * sizeof(ModelLoadAnimationView));
+    memset(((ModelLoadView *)pModel)->ours_animationsf4, 0,
+        ((ModelLoadView *)pModel)->ours_animationCountf8 * sizeof(ModelLoadAnimationView));
+    ((ModelLoadView *)pModel)->ours_animationMemory14 +=
+        ((ModelLoadView *)pModel)->ours_animationCountf8 * sizeof(ModelLoadAnimationView);
+    for (i=0; i < ((ModelLoadView *)pModel)->ours_animationCountf8; ++i) {
+        model_LoadAnimation(pModel, &((ModelLoadView *)pModel)->ours_animationsf4[i], pStream);
         model_BuildNodePointerArray((ModelNodeArrayCountView *)pModel,
-            (ModelNodeArrayOwnerView *)&p->ours_animationsf4[i]);
+            (ModelNodeArrayOwnerView *)&((ModelLoadView *)pModel)->ours_animationsf4[i]);
         model_BuildAnimNodeTable((ModelAnimNodeOwnerView *)pModel,
-            (ModelAnimNodeTableView *)&p->ours_animationsf4[i]);
+            (ModelAnimNodeTableView *)&((ModelLoadView *)pModel)->ours_animationsf4[i]);
     }
-    p->ours_workac = dalloc(p->ours_triangleCounta0 * 24);
-    p->ours_geometryMemory10 += p->ours_triangleCounta0 * 24;
+    ((ModelLoadView *)pModel)->ours_workac = dalloc(((ModelLoadView *)pModel)->ours_triangleCounta0 * 24);
+    ((ModelLoadView *)pModel)->ours_geometryMemory10 += ((ModelLoadView *)pModel)->ours_triangleCounta0 * 24;
     model_GenerateGeometry(pModel, 0, 0);
     // The original native loader stores x, y, then z. Use the released
     // LT1 vector initialization API rather than a reconstructed assignment chain.
-    VEC_SET(p->ours_min18, 200.0f, 200.0f, 200.0f);
-    VEC_NEGATE(p->ours_max24, p->ours_min18);
-    for (i=0; i < p->ours_animationCountf8; ++i) {
+    VEC_SET(((ModelLoadView *)pModel)->ours_min18, 200.0f, 200.0f, 200.0f);
+    VEC_NEGATE(((ModelLoadView *)pModel)->ours_max24, ((ModelLoadView *)pModel)->ours_min18);
+    for (i=0; i < ((ModelLoadView *)pModel)->ours_animationCountf8; ++i) {
         // Original /Od loader accesses the owner array afresh for each bound
         // component. The genuine released macros express that source API.
-        VEC_MIN(p->ours_min18, p->ours_min18, p->ours_animationsf4[i].ours_min18);
-        VEC_MAX(p->ours_max24, p->ours_max24, p->ours_animationsf4[i].ours_max24);
+        VEC_MIN(((ModelLoadView *)pModel)->ours_min18, ((ModelLoadView *)pModel)->ours_min18, ((ModelLoadView *)pModel)->ours_animationsf4[i].ours_min18);
+        VEC_MAX(((ModelLoadView *)pModel)->ours_max24, ((ModelLoadView *)pModel)->ours_max24, ((ModelLoadView *)pModel)->ours_animationsf4[i].ours_max24);
     }
-    if (VEC_MAGSQR(p->ours_min18) > VEC_MAGSQR(p->ours_max24))
-        p->ours_radius30 = VEC_MAG(p->ours_min18);
+    if (VEC_MAGSQR(((ModelLoadView *)pModel)->ours_min18) > VEC_MAGSQR(((ModelLoadView *)pModel)->ours_max24))
+        ((ModelLoadView *)pModel)->ours_radius30 = VEC_MAG(((ModelLoadView *)pModel)->ours_min18);
     else
-        p->ours_radius30 = VEC_MAG(p->ours_max24);
+        ((ModelLoadView *)pModel)->ours_radius30 = VEC_MAG(((ModelLoadView *)pModel)->ours_max24);
     if (model_SeekToSection(pStream, "AnimDims")) {
-        for (i=0; i < p->ours_animationCountf8; ++i)
-            pStream->Read(&p->ours_animationsf4[i].ours_dimensions08, 12);
+        for (i=0; i < ((ModelLoadView *)pModel)->ours_animationCountf8; ++i)
+            pStream->Read(&((ModelLoadView *)pModel)->ours_animationsf4[i].ours_dimensions08, 12);
     }
     if (model_SeekToSection(pStream, "TriStrips")) {
-        *pStream >> p->ours_stripIndexCounte8;
-        p->ours_stripse4 = (unsigned short *)dalloc(p->ours_stripIndexCounte8 * 2);
-        pStream->Read(p->ours_stripse4, p->ours_stripIndexCounte8 * 2);
-        *pStream >> p->ours_stripCounte0;
-        p->ours_stripLengthsdc = (unsigned long *)dalloc(p->ours_stripCounte0 * 4);
-        pStream->Read(p->ours_stripLengthsdc, p->ours_stripCounte0 * 4);
-        *pStream >> p->ours_stripTriangleCountf0;
-        p->ours_stripTrianglesec = (void **)dalloc(p->ours_stripTriangleCountf0 * 4);
-        for (i=0; i < p->ours_stripTriangleCountf0; ++i) {
+        *pStream >> ((ModelLoadView *)pModel)->ours_stripIndexCounte8;
+        ((ModelLoadView *)pModel)->ours_stripse4 = (unsigned short *)dalloc(((ModelLoadView *)pModel)->ours_stripIndexCounte8 * 2);
+        pStream->Read(((ModelLoadView *)pModel)->ours_stripse4, ((ModelLoadView *)pModel)->ours_stripIndexCounte8 * 2);
+        *pStream >> ((ModelLoadView *)pModel)->ours_stripCounte0;
+        ((ModelLoadView *)pModel)->ours_stripLengthsdc = (unsigned long *)dalloc(((ModelLoadView *)pModel)->ours_stripCounte0 * 4);
+        pStream->Read(((ModelLoadView *)pModel)->ours_stripLengthsdc, ((ModelLoadView *)pModel)->ours_stripCounte0 * 4);
+        *pStream >> ((ModelLoadView *)pModel)->ours_stripTriangleCountf0;
+        ((ModelLoadView *)pModel)->ours_stripTrianglesec = (void **)dalloc(((ModelLoadView *)pModel)->ours_stripTriangleCountf0 * 4);
+        for (i=0; i < ((ModelLoadView *)pModel)->ours_stripTriangleCountf0; ++i) {
             *pStream >> triangleIndex;
-            p->ours_stripTrianglesec[i] = p->ours_trianglesa4 + triangleIndex * 5;
+            ((ModelLoadView *)pModel)->ours_stripTrianglesec[i] = ((ModelLoadView *)pModel)->ours_trianglesa4 + triangleIndex * 5;
         }
-        for (i=0; i < p->ours_baseVertexCount9c; ++i) {
-            pStream->Read(p->ours_vertices98 + i*28 + 12, 4);
-            pStream->Read(p->ours_vertices98 + i*28 + 16, 4);
+        for (i=0; i < ((ModelLoadView *)pModel)->ours_baseVertexCount9c; ++i) {
+            pStream->Read(((ModelLoadView *)pModel)->ours_vertices98 + i*28 + 12, 4);
+            pStream->Read(((ModelLoadView *)pModel)->ours_vertices98 + i*28 + 16, 4);
         }
     }
     model_FinishGeometry(pModel);

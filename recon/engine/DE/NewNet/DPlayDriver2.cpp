@@ -797,6 +797,10 @@ DRESULT CDPlayDriver2::GetSessionList(NetSession *&head, char *info)
 // Native 0x1fc40 (Client) / Server 0x990d constructs or joins a session and
 // creates the local player. Server RVA 0x9081 has the same descriptor-copy
 // semantics as OursDPlaySession::SetDesc; all internal labels here are OURS.
+// OURS: statement order is the debug body order (Server debug 0x173aa: dwSize,
+// dwMaxPlayers, name, dwFlags, guid copy, password); the guid copy is memcpy
+// (native push 0x10 + call, Server 0x99b9); each IDirectPlay result is a named
+// HRESULT local compared with DP_OK (debug [ebp-0x6c]; native cmp eax,zero-reg).
 DRESULT CDPlayDriver2::HostSession(NetHost *host)
 {
     if (host == 0)
@@ -809,16 +813,17 @@ DRESULT CDPlayDriver2::HostSession(NetHost *host)
     DPSESSIONDESC2 description;
     memset(&description, 0, sizeof(description));
     description.dwSize = 0x50;
-    description.dwFlags = host->m_dwFlags | 0x1040;
-    description.guidApplication = ours_guid118c;
     description.dwMaxPlayers = host->m_dwMaxPlayers + 1;
     description.lpszSessionNameA = host->m_sName;
-    if (host->m_sPassword[0] != 0)
+    description.dwFlags = host->m_dwFlags | 0x1040;
+    memcpy(&description.guidApplication, &ours_guid118c, sizeof(GUID));
+    if (host->m_sPassword && host->m_sPassword[0] != 0)
         description.lpszPasswordA = host->m_sPassword;
 
     if (ours_lobbySettings1188 == 0)
     {
-        if (ours_directPlay3_117c->Open(&description, DPOPEN_CREATE) != DP_OK)
+        HRESULT openResult = ours_directPlay3_117c->Open(&description, DPOPEN_CREATE);
+        if (openResult != DP_OK)
             RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR,
                                "IDirectPlay::Open() failed");
     }
@@ -831,7 +836,8 @@ DRESULT CDPlayDriver2::HostSession(NetHost *host)
     void *descriptorBytes = ::operator new(descriptorSize);
     if (descriptorBytes == 0)
         RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR, "Out of memory");
-    if (ours_directPlay3_117c->GetSessionDesc(descriptorBytes, &descriptorSize) != DP_OK)
+    HRESULT sessionResult = ours_directPlay3_117c->GetSessionDesc(descriptorBytes, &descriptorSize);
+    if (sessionResult != DP_OK)
     {
         ::operator delete(descriptorBytes);
         RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR,
@@ -846,8 +852,9 @@ DRESULT CDPlayDriver2::HostSession(NetHost *host)
     memset(&playerName, 0, sizeof(playerName));
     playerName.dwSize = 0x10;
     playerName.lpszShortNameA = m_pNetMgr->m_PlayerName;
-    if (ours_directPlay3_117c->CreatePlayer(
-            &ours_serverPlayer11b8, &playerName, 0, 0, 0, 0x100) != DP_OK)
+    HRESULT createResult = ours_directPlay3_117c->CreatePlayer(
+            &ours_serverPlayer11b8, &playerName, 0, 0, 0, 0x100);
+    if (createResult != DP_OK)
         RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR,
                            "IDirectPlay::CreatePlayer() failed");
     ours_hostMode11b0 = TRUE;

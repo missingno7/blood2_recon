@@ -72,6 +72,7 @@ DPlayDriver2.obj	?GetSessionName@CBaseDriver@@UAEKPADK@Z	0x593a	6	EXACT_MATCH	re
 DPlayDriver2.obj	?HasProvider@CDPlayDriver2@@QAEHPAVOursDPlayService@@@Z	0x969d	57	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?HostLobbyLaunchSession@CBaseDriver@@UAEKPAUNetHost_t@@@Z	0x8ec8	6	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?HostSession@CBaseDriver@@UAEKPAUNetHost_t@@@Z	0x8ec8	6	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	?HostSession@CDPlayDriver2@@UAEKPAUNetHost_t@@@Z	0x990d	670	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?Init@CDPlayDriver2@@UAEKXZ	0x937d	55	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?InitializeFields@CDPlayDriver2@@QAEXXZ	0x8ff3	105	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?Insert@?$CMoArray@PAVOursDPlayConn@@VDefaultCache@@@@QAEHKABQAVOursDPlayConn@@@Z	0xa6e2	172	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
@@ -893,6 +894,7 @@ lasm.obj	?lasm_PushFloat@@YAXM@Z	0x11899	31	EXACT_MATCH	recon/engine/DE/Shared/l
 lasm.obj	?lasm_ReadLVarFloat@@YAMPAULVar_t@@@Z	0x1194d	65	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_RemoveFunction@@YAKPAULAsmMgr_t@@PAULFunction_t@@@Z	0x12a3f	28	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_SkipPast@@YAHPAPADD@Z	0x129ad	31	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
+lasm.obj	?lasm_StartVMachine@@YAHPAULAsmMgr_t@@@Z	0x125c7	43	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_Update@@YAKPAULAsmMgr_t@@@Z	0x129cc	53	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 leech.obj	?BaseLeechFn@@YAKPAUNexus_t@@PAVLeech@@HPAX@Z	0x1a2c8	44	EXACT_MATCH	recon/engine/DE/Shared/leech.cpp
 leech.obj	?ld_InitLeechBank@@YAHXZ	0x1a2f4	22	EXACT_MATCH	recon/engine/DE/Shared/leech.cpp
@@ -960,6 +962,7 @@ model_construct.obj	?model_FillFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView
 model_construct.obj	?model_FillNodePointerArray@@YAXPAUModelNodeArrayOwnerView@@PAUModelNodeStorageView@@PAK@Z	0x14a3e	73	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z	0x151d0	74	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_FinishGeometry@@YAXPAUModel_t@@@Z	0x13800	191	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
+model_construct.obj	?model_InternalLoad@@YAHPAUModel_t@@PAVDStream@@@Z	0x13906	1112	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_Load@@YAPAUModel_t@@PAVDStream@@@Z	0x138bf	71	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_LoadAnimNode_36f60@@YAXPAUModel_t@@PAUModelLoadAnimationView@@PAUAnimNodeAnimationView@@2PAUModelNodeAnimationView@@PAVDStream@@@Z	0x14417	300	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_LoadAnimation@@YAXPAUModel_t@@PAXPAVDStream@@@Z	0x1424d	458	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
