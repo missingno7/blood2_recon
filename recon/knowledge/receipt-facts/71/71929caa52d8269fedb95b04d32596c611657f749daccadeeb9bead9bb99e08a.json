@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"data_type":{"__warm_fact__":"e7c01b1503e5165212f0af10868ee3e01541a085aa9e3b04886bd4be99b2c4e2"},"edits":{"__warm_fact__":"1e684c5ca404e72e4bff9eb601486ba44f6f871b5b06f7724894fe22d303c470"},"scope":"Shared ObjectLink/D3D queued-poly allocator lifetime plus existing software-mode initialization flag"}}

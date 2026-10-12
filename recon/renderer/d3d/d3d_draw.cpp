@@ -182,7 +182,7 @@ extern int				g_bAdditiveBlend;		// 0x10053218 (d3d_init; glx.ren: g_bLightAddPo
 extern int				g_bLightmapping;		// 0x10053224 (d3d_init; glx.ren: g_bLightmapCapable)
 extern int				g_bZBufferEnable;		// 0x10053234 (d3d_init)
 extern int				g_FogEnableVar;			// 0x1004e188 (common_stuff; glx.ren: g_CV_LightMap)
-extern StructBank		g_ObjectQueueBank;		// 0x10053018 (glx.ren: g_PolyQBank)
+DECLARE_STRUCTBANK(g_ObjectQueueBank) // OURS name; native24-byte queued-poly allocator, original Linux g_PolyQBank.
 extern TLVertex			*g_pTLVertexBuffer;		// 0x10053058 (glx.ren: g_VertexQ)
 extern float			g_WarbleStart;			// 0x10052428 (drawmodel.cpp; glx.ren: g_ModelWarbleOffset)
 extern float			g_WarbleScale;			// 0x10052424 (drawmodel.cpp; glx.ren: g_ModelWarbleBetween)

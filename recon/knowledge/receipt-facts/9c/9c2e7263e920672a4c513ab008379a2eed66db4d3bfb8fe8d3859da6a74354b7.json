@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":{"__warm_fact__":"94f3f281aac981d434142bcffbbabfc4d970032089ed2903c986cd7b35bf0b50"},"func":"?d3d_IsNullRenderOn@@YAHXZ","obj":"common_init.obj","problems":[],"qfunc":"?d3d_IsNullRenderOn@@YAHXZ","raw_equal":true,"rva":"0x3f30","size":64,"status":"EXACT_MATCH","unique_hit":true}}

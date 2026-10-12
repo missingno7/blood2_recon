@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"access":0,"bank":"?g_ObjectBank@@3UStructBank_t@@A","bank_rva":"0x3b978","field_offset":0,"instruction":"mov dword ptr [esp], 0x1003b978","operand_bytes":4,"site_rva":"0x40b7"}}

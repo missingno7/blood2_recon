@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"class":null,"const":false,"demangled":"r_ProcessSprite(DObject*)","is_member":false,"kind":"function","method":"r_ProcessSprite","name":"r_ProcessSprite","nparams":1,"params":["DObject*"],"variadic":false}}

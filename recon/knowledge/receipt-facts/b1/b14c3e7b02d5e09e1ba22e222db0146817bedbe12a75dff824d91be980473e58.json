@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"base_sha256":"25d050e480c9992b24cae472201b8cb481f56eb7a96daafdf2acb9e53132ea41","file":"recon/renderer/common/common_init.cpp","new":"#include \"../../libs/misc/common/StdLithDefs.h\"\r\n#include \"../../libs/misc/common/struct_bank.h\"","old":"typedef struct StructBank_t StructBank;"}}

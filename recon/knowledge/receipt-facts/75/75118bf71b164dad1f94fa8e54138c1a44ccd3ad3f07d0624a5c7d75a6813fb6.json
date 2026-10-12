@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"class":null,"const":false,"demangled":"r_ProcessPolyGrid(DObject*)","is_member":false,"kind":"function","method":"r_ProcessPolyGrid","name":"r_ProcessPolyGrid","nparams":1,"params":["DObject*"],"variadic":false}}

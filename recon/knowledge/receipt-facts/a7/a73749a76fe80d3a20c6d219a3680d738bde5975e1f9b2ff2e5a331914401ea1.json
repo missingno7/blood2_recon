@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"base_sha256":"6c07a4ad4ad18d686f5cb5792757749fc4d8d52e63ab4be882e7e00aa5c71aa1","file":"recon/renderer/d3d/d3d_draw.cpp","new":"DECLARE_STRUCTBANK(g_ObjectQueueBank) // OURS name; native24-byte queued-poly allocator, original Linux g_PolyQBank.","old":"extern StructBank\t\tg_ObjectQueueBank;\t\t// 0x10053018 (glx.ren: g_PolyQBank)"}}

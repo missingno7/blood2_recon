@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"last_instructions":[{"bytes":"c3","mnemonic":"ret","operand":"","rva":"0x2a450"}],"original_symbol":{"address":173136,"binding":1,"name":"r_ReadExtraConsoleVariables__Fv","raw_symbol_offset":377104,"section":16,"size":1,"type":2},"raw_code_sha256":"ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e"}}

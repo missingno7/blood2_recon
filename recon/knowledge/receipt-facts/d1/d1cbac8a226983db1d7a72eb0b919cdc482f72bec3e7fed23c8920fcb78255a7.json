@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"code_sha256":"e75c4f5b338f94ca12b1e573fd583302ef1bb396cdb5d3201b010a8718acdccf","object":"common_init.obj","references":{"__warm_fact__":"d09d7ceca116eee0a404324145c8e281023c3408cd55b191bd9d5d3a9d345679"},"rva":"0x3fa0","size":"288","source":"recon/renderer/common/common_init.cpp","status":"EXACT_MATCH","symbol":"?d3d_FreeDDraw@@YAXXZ"}}

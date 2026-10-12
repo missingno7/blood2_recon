@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"base_sha256":"b806fbf8bf158058ac2c6bee288d3af3e2e67ebe1ce9f7f980e5f9f6e1ab4375","file":"recon/renderer/common/common_stuff.cpp","new":"int g_bRunWindowed;\nint g_bFogDisabled; // OURS name; native software-mode flag (original Linux g_bSoftware), initial0.","old":"int g_bRunWindowed;"}}

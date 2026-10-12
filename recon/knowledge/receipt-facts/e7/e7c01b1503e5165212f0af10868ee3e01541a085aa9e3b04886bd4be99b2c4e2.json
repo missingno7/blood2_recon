@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Genuine released StructBank_t28B and DECLARE_STRUCTBANK initializer; all six native instances measured zero. Existing native init/cache/preallocate/free consumers unchanged. Original Windows emitting TU and source names remain uncertain."}

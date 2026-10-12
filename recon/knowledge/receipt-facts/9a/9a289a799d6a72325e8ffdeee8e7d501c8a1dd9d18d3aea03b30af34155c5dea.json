@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"bytes":"c7051cbb031000000000","mnemonic":"mov","operand":"dword ptr [0x1003bb1c], 0","rva":"0x4632"},{"bytes":"c7051cbb031001000000","mnemonic":"mov","operand":"dword ptr [0x1003bb1c], 1","rva":"0x46aa"}]}

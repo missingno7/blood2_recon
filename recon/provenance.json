@@ -4476,6 +4476,13 @@
      "interface_evidence": "Original Shogo Linux soft/glx and Mac UserPortal_t nominal symbols; unchanged engine callback type/native layout and int-return frame implementations",
      "uncertainty": "Original LT1 header and emitting TU remain unknown; record fields stay labeled binary-observed OURS",
      "new_strict_native_bytes": 0
+    },
+    {
+     "receipt": "recon/results/20261012T064055913106Z-renderer-banks-root-integration-1012-ed8b9c5da028.json",
+     "gate": "recon/results/20261012T064005412524Z-worker-dfc7a37683e4.json",
+     "source_sha256": "9aa2164130710bcb849500d49f5895454b3431671be896c589ca8c3878efbf74",
+     "source_responsibility": "Original released28B StructBank type/zero initializer and original Linux allocator/software-mode symbols with native B2 initialization/release/used consumers; existing nominal OURS names retained. Original Windows emitting TU/order/names unknown.",
+     "strict_code_delta": 0
     }
    ]
   },
@@ -4497,7 +4504,16 @@
      ]
     }
    ],
-   "phase10_note": "Binary-guided ordinary flat-poly draw algorithm (UNPROVEN); existing renderer_jupiter/polyclip.h and released matrix_ops.h seeded bodies. Flat queue flush strict B2 0x19260 / SDK 0x18b60, 80 B each. Corrected flat/gouraud queue bindings using flush oracle. New labels/provisional layouts OURS."
+   "phase10_note": "Binary-guided ordinary flat-poly draw algorithm (UNPROVEN); existing renderer_jupiter/polyclip.h and released matrix_ops.h seeded bodies. Flat queue flush strict B2 0x19260 / SDK 0x18b60, 80 B each. Corrected flat/gouraud queue bindings using flush oracle. New labels/provisional layouts OURS.",
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T064055913106Z-renderer-banks-root-integration-1012-ed8b9c5da028.json",
+     "gate": "recon/results/20261012T064005412524Z-worker-dfc7a37683e4.json",
+     "source_sha256": "47eda6493dddfc4d6f051c42e33a01c2a720a96d18a98db35a2cd86e478a05c4",
+     "source_responsibility": "Original released28B StructBank type/zero initializer and original Linux allocator/software-mode symbols with native B2 initialization/release/used consumers; existing nominal OURS names retained. Original Windows emitting TU/order/names unknown.",
+     "strict_code_delta": 0
+    }
+   ]
   },
   "recon/renderer/d3d/d3d_init.cpp": {
    "origin": "AVP2-Reconstructed",
@@ -6412,6 +6428,13 @@
      "source_responsibility": "SIBLING_SOURCE_GUIDED Jupiter common_stuff main-global block; LT1 native widths/initial values/setup/read lifetimes; original Windows emitting TU unknown",
      "strict_code_delta": 0,
      "natural_unresolved_delta": -5
+    },
+    {
+     "receipt": "recon/results/20261012T064055913106Z-renderer-banks-root-integration-1012-ed8b9c5da028.json",
+     "gate": "recon/results/20261012T064005412524Z-worker-dfc7a37683e4.json",
+     "source_sha256": "b4aa9d22a7f02ba449c7ac864920086d227b1efd0a3019bd7021c9b23e2538c4",
+     "source_responsibility": "Original released28B StructBank type/zero initializer and original Linux allocator/software-mode symbols with native B2 initialization/release/used consumers; existing nominal OURS names retained. Original Windows emitting TU/order/names unknown.",
+     "strict_code_delta": 0
     }
    ]
   },

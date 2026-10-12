@@ -15,7 +15,8 @@
 #include "r_slots.h"
 
 // StdLith (linked from StdLith.lib: sb_Term 0x10041140; sb_Init2 0x100410d0)
-typedef struct StructBank_t StructBank;
+#include "../../libs/misc/common/StdLithDefs.h"
+#include "../../libs/misc/common/struct_bank.h"
 int		sb_Init2(StructBank *pBank, unsigned long structSize, unsigned long cacheSize, unsigned long nPreallocations);
 void	sb_Term(StructBank *pBank);
 
@@ -34,7 +35,7 @@ struct D3DDeviceNode
 extern DLink			g_DeviceList;			// 0x1004e0f0 (DECLARE_DLINK)
 extern RMode			*g_pModeList;			// 0x10052ad4: GetSupportedModes' result list
 extern D3DDeviceNode	*g_pEnumDevice;			// 0x10052ad0: the device whose modes are being enumerated
-extern StructBank		g_ObjectBank;			// 0x10052ad8 (ours: what it holds is not identified yet)
+DECLARE_STRUCTBANK(g_ObjectBank) // OURS name; native16-byte ObjectLink allocator, original Linux g_ObjectDrawBank.
 extern uint8			*g_pCloudMapIntensity;	// 0x10052cb4 (glx.ren name: the panning sky's cloud map grey levels, d3d_draw.cpp)
 extern SharedTexture	*g_pLastCloudMap;		// 0x10052ca0 (glx.ren name: the cloud map the grey levels were made from)
 extern int				g_SysMem;				// 0x10052c70: the "SysMem" console variable

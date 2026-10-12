@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"code_sha256":"02d3f00ee9c006009f9126d1dbd177784997b2e592a118dcbae60e2637395437","object":"d3d_drawqueues.obj","references":{"__warm_fact__":"c885854e16b0f9b771f3b1061ede646e9b30bffde0c32235ce898b8a44c371bd"},"rva":"0x29c10","size":"192","source":"recon/renderer/d3d/d3d_drawqueues.cpp","status":"EXACT_MATCH","symbol":"?d3d_DrawSolidModels@@YAXXZ"}}

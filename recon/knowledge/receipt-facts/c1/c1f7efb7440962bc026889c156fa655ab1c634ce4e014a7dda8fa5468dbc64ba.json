@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"code_sha256":"28a0d35f09a8739d239fbf44f630cd1a122ed0a99092942b95ef9561fc21969a","object":"drawsprite.obj","references":{"__warm_fact__":"7922d80f502c04c0b047ccd52c28d1356f2492ed8e7eb836371c649fd3726a77"},"rva":"0x1ed50","size":"144","source":"recon/renderer/common/drawsprite.cpp","status":"EXACT_MATCH","symbol":"?d3d_DrawSolidSprites@@YAXXZ"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"r_CreateConsoleVariables__Fv":{"__warm_fact__":"8dc6b03f542f4b8b6742e496d20dbc9daf5cd136dc2cee95b5be396c4346ff77"},"r_ReadConsoleVariables__Fv":{"__warm_fact__":"94d9d9afe92cd5cb3a72db81d0874135adfb12aaae7d20bcefddb4495908769d"},"r_ReadExtraConsoleVariables__Fv":{"__warm_fact__":"17ec3d0360445ea05014be7645f15300afc1af9f84ea986e4053d8ec21887825"}}}

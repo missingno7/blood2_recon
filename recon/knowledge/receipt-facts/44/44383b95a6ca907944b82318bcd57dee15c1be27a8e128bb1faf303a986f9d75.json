@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"object":"common_stuff.obj","rva":"0x16590","size":"144","status":"EXACT_MATCH","symbol":"?d3d_ReadConsoleVariables@@YAXXZ","tu":"recon/renderer/common/common_stuff.cpp"}}

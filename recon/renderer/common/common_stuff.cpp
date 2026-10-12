@@ -20,6 +20,7 @@
 RenderStruct *g_pStruct = NULL;
 HWND g_hWnd;
 int g_bRunWindowed;
+int g_bFogDisabled; // OURS name; native software-mode flag (original Linux g_bSoftware), initial0.
 uint32 g_ScreenWidth, g_ScreenHeight;
 
 // One renderer console variable: created with its default by d3d_CreateConsoleVariables, copied into the int or
