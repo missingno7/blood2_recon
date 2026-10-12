@@ -772,6 +772,7 @@ static BOOL FAR PASCAL ours_DPlay_EnumerateSession_1f9e0(
 // Native 0x1fa10's allocator result is returned independently of array insertion.
 // The typed AddSession method above has this same result and control flow.
 
+// OURS: loop form follows Server 0x98b8 (GetSize re-read each iteration, no per-element null test).
 // Native 0x1fbe0 exposes the accumulated sessions as a linked list, then frees
 // only the temporary pointer array; the returned session objects remain alive.
 DRESULT CDPlayDriver2::GetSessionList(NetSession *&head, char *info)
@@ -779,16 +780,12 @@ DRESULT CDPlayDriver2::GetSessionList(NetSession *&head, char *info)
     (void)info;
     head = 0;
     EnumerateSessions();
-    DWORD count = ours_sessions50.GetSize();
-    for (DWORD i = 0; i < count; ++i)
+    for (DWORD i = 0; i < ours_sessions50.GetSize(); ++i)
     {
         OursDPlaySession *session = ours_sessions50[i];
-        if (session != 0)
-        {
-            session->GetPublic((NetSession *)session);
-            session->m_pNext = head;
-            head = session;
-        }
+        session->GetPublic((NetSession *)session);
+        session->m_pNext = head;
+        head = session;
     }
     ours_sessions50.SetSize(0);
     return 0;
@@ -910,16 +907,21 @@ DRESULT CDPlayDriver2::SetSessionName(const char *name)
 }
 
 // Native 0x20150 copies the embedded name only when maxLen can hold the NUL.
+// OURS: four separate guards and no name-pointer test (Server debug 0x179c7 and native 0x9cb1 both
+// read the embedded pointer directly into strlen/strcpy).
 DRESULT CDPlayDriver2::GetSessionName(char *out, DDWORD maxLen)
 {
-    if (out == 0 || ours_state1158 == 0 || ours_directPlay3_117c == 0 ||
-        ours_currentSession5c.ours_desc10a0.lpszSessionNameA == 0)
+    if (out == 0)
         return 1;
-    const char *name = ours_currentSession5c.ours_desc10a0.lpszSessionNameA;
-    unsigned long length = (unsigned long)strlen(name);
-    if (length >= maxLen)
+    if (ours_state1158 == 0)
         return 1;
-    strcpy(out, name);
+    if (ours_directPlay3_117c == 0)
+        return 1;
+    if (maxLen == 0)
+        return 1;
+    if ((unsigned long)strlen(ours_currentSession5c.ours_desc10a0.lpszSessionNameA) >= maxLen)
+        return 1;
+    strcpy(out, ours_currentSession5c.ours_desc10a0.lpszSessionNameA);
     return 0;
 }
 
@@ -1300,7 +1302,9 @@ DRESULT CDPlayDriver2::JoinLobbyLaunchSession()
     memset(&name, 0, sizeof(name));
     name.dwSize = sizeof(name);
     name.lpszShortNameA = m_pNetMgr->m_PlayerName;
-    return ours_directPlay3_117c->CreatePlayer(&ours_localPlayer11b4, &name, 0, 0, 0, 0) == DP_OK;
+    // OURS: named HRESULT result compared with DP_OK (Server debug 0x18840 [ebp-0x14]; native zero-reg compare).
+    result = ours_directPlay3_117c->CreatePlayer(&ours_localPlayer11b4, &name, 0, 0, 0, 0);
+    return result == DP_OK;
 }
 
 DRESULT CDPlayDriver2::ConnectTCP(char *address)

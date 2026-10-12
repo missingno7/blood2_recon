@@ -398,46 +398,51 @@ static inline int lasm_OURSTokenCharacter(char c)
 }
 
 // OURS binary-decompiled tokenizer; name/signature supported by high-confidence Shogo sibling symbols.
+// Source form: Shogo debug body 0x2cdb5 (low-confidence mapping, confirmed by its 14 calls and string constants):
+// statement order, one shared `out` cursor for every branch, returns placed per branch.
 int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
 {
     char *p = *text;
+    char *out;
     if (lasm_SkipPast(&p, ' '))
         return 61;
 
     if (p[0] == '(' && p[1] == ')')
     {
         p += 2;
-        char *out = token;
-        while (lasm_OURSTokenCharacter((unsigned char)*p) && out - token < 99)
+        out = token;
+        while (lasm_OURSTokenCharacter(*p) && out - token < 99)
             *out++ = *p++;
         *out = 0;
-        *text = p;
         *type = 6;
+        *text = p;
         return *token ? 0 : 61;
     }
 
     if (lasm_SkipPast(&p, '(') || lasm_SkipPast(&p, ')') || lasm_SkipPast(&p, ' '))
-    {
-        *text = p;
         return 61;
-    }
 
     if (*p == '"')
     {
         ++p;
-        char *out = token;
-        while (*p && *p != '\n' && *p != '"')
+        out = token;
+        while (*p && *p != '\n')
+        {
+            if (*p == '"')
+            {
+                ++p;
+                break;
+            }
             *out++ = *p++;
-        if (*p == '"')
-            ++p;
-        *out = 0;
+        }
         *text = p;
+        *out = 0;
         *type = 2;
         return 0;
     }
 
-    char *out = token;
-    while (lasm_OURSTokenCharacter((unsigned char)*p) && out - token < 99)
+    out = token;
+    while (lasm_OURSTokenCharacter(*p) && out - token < 99)
         *out++ = *p++;
     *out = 0;
     if (!*token)
@@ -456,30 +461,35 @@ int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
         return 0;
     }
 
-    if ((*token >= '0' && *token <= '9') || *token == '.' ||
-        (*token == '-' && ((token[1] >= '0' && token[1] <= '9') || token[1] == '.')))
+    if (((*token >= '0' && *token <= '9') || *token == '.') || (*token == '-' && ((token[1] >= '0' && token[1] <= '9') || token[1] == '.')))
     {
-        *type = (*p == ':') ? 8 : 3;
+        if (*p == ':')
+        {
+            ++p;
+            *type = 8;
+            return 0;
+        }
+        *type = 3;
         return 0;
     }
 
     if (*token == '[')
     {
-        char *close = token + strlen(token);
-        if (close > token + 1 && close[-1] == ']')
-        {
-            --close;
-            *close = 0;
-            memmove(token, token + 1, (unsigned int)(close - token));
-        }
+        if (token[strlen(token) - 1] == ']')
+            token[strlen(token) - 1] = 0;
+        memmove(token, token + 1, strlen(token));
         *type = 5;
         return 0;
     }
 
     LFunction_t *function = lasm_FindFunction(mgr, token);
-    *type = (function && function->type == 1) ? 0 : 4;
+    if (function && function->type == 1)
+        *type = 0;
+    else
+        *type = 4;
     return 0;
 }
+
 
 // CANDIDATE: bodies below are reconstructed from static B2.1 Client.exe/Server.dll evidence.
 // Names not backed by Shogo Linux/Mac symbols are descriptive OURS labels. No sibling source text

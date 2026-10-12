@@ -69,7 +69,9 @@ DPlayDriver2.obj	?GetQueryResults@CBaseDriver@@UAEKAAPAVNetSession@@@Z	0x8ec8	6	
 DPlayDriver2.obj	?GetServiceList@CBaseDriver@@UAEKAAPAVNetService@@@Z	0x8ec8	6	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?GetServiceList@CDPlayDriver2@@UAEKAAPAVNetService@@@Z	0x962c	113	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?GetSessionList@CBaseDriver@@UAEKAAPAVNetSession@@PAD@Z	0x593a	6	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	?GetSessionList@CDPlayDriver2@@UAEKAAPAVNetSession@@PAD@Z	0x98b8	85	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?GetSessionName@CBaseDriver@@UAEKPADK@Z	0x593a	6	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	?GetSessionName@CDPlayDriver2@@UAEKPADK@Z	0x9cb1	79	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?HasProvider@CDPlayDriver2@@QAEHPAVOursDPlayService@@@Z	0x969d	57	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?HostLobbyLaunchSession@CBaseDriver@@UAEKPAUNetHost_t@@@Z	0x8ec8	6	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?HostLobbyLaunchSession@CDPlayDriver2@@UAEKPAUNetHost_t@@@Z	0xa255	285	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
@@ -84,6 +86,7 @@ DPlayDriver2.obj	?IsLobbyLaunched@CBaseDriver@@UAEHXZ	0x8ece	3	EXACT_MATCH	recon
 DPlayDriver2.obj	?IsLobbyLaunched@CDPlayDriver2@@UAEHXZ	0xa16e	19	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?IsTCP@OursDPlayService@@QAEHXZ	0x9361	28	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?JoinLobbyLaunchSession@CBaseDriver@@UAEKXZ	0x8ece	3	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	?JoinLobbyLaunchSession@CDPlayDriver2@@UAEKXZ	0xa372	244	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?JoinSession@CBaseDriver@@UAEKPAVNetSession@@@Z	0x8ec8	6	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?LocalConnect@CBaseDriver@@UAEXPAV1@@Z	0x8ec1	3	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?RefreshName@OursDPlaySession@@QAEHPAD@Z	0x927d	80	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
@@ -892,6 +895,7 @@ lasm.obj	?lasm_FindFunctionVar@@YAKPAULFunction_t@@PADPAG@Z	0x126c2	57	EXACT_MAT
 lasm.obj	?lasm_OURSCallBytecodeFunction@@YAXXZ	0x11830	22	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_OURSPushFloatConstant@@YAXPAULAsmMgr_t@@@Z	0x11880	25	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_OURSTokenCharacter@@YAHD@Z	0x12983	42	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
+lasm.obj	?lasm_ParseToken@@YAHPAULAsmMgr_t@@PAPADPADPAK@Z	0x12768	539	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_Pop@@YAPAULVar_t@@XZ	0x11b35	13	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_PopFloat@@YAMXZ	0x11939	20	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_Process@@YAKPAULAsmMgr_t@@PAD@Z	0x1228e	825	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
