@@ -434,7 +434,8 @@ struct FrameSceneDesc
     DVector m_GlobalLightScale;             // +0x50
     DVector m_GlobalVertexTint;             // +0x5c
     float m_FrameTime;                      // +0x68
-    uint32 m_FrameTicks;                    // +0x6c
+    WORD m_FrameTicks;                      // +0x6c (A.5a: the engine writes 16 bits)
+    WORD m_Unknown6e;
     uint8 m_Unknown70[0x18];
     DVector m_ViewMin;                      // +0x88
     DVector m_ViewMax;                      // +0x94
@@ -458,19 +459,20 @@ struct FrameDLink
     void *m_pData;
 };
 struct MainWorld;
+struct FrameFogTable // LT1 FogTable_t (Shogo symbols; layout de_world_lt1.h)
+{
+    uint8 *m_pData;                         // +0x00
+    uint32 m_DataSize;                      // +0x04
+    int m_Dims[3];                          // +0x08
+    int m_XSizeTimesYSize;                  // +0x14
+    DVector m_Min;                          // +0x18
+};
 struct FrameMainWorld
 {
     uint32 m_Unknown00;
     WorldBsp *m_pWorldBsp;                  // +0x04, verified by world_visibility.cpp
-    uint8 *m_pLightSamples;                 // +0x08, inferred sample volume base
-    uint32 m_Unknown0c;
-    uint32 m_nLightSamplesX;                // +0x10
-    uint8 m_Unknown14[8];
-    uint32 m_nLightSamplesZ;                // +0x1c, inferred volume plane stride
-    DVector m_LightSampleOrigin;            // +0x20
-    uint8 m_Unknown2c[0x18];
-    void *m_pLightTree;                     // +0x44
-    uint8 m_Unknown48[0x58];
+    FrameFogTable m_FogTable;               // +0x08
+    uint8 m_Unknown2c[0x74];
     void ***m_ppWorldModels;                // +0xa0
     uint32 m_nWorldModels;                  // +0xa4
 };
@@ -482,7 +484,9 @@ struct FrameWorldBsp
     uint8 m_Unknown20[0x10];
     uint8 *m_pWorldPolies;                  // +0x30
     uint32 m_nWorldPolies;                  // +0x34
-    uint8 m_Unknown38[0x14];
+    uint8 m_Unknown38[0x0c];
+    void *m_pRootNode;                      // +0x44
+    uint32 m_Unknown48;
     void **m_ppWorldElements;               // +0x4c
     uint32 m_nWorldElements;                // +0x50
     uint8 *m_pPoints;                       // +0x54, contiguous 0x10-byte records
@@ -496,8 +500,7 @@ struct FrameBspLeaf
     uint32 m_Unknown0c;
     void *m_pWorldBounds;                   // +0x10 (tree payload observed)
     uint8 m_Unknown14[0x18];
-    FrameBspLeaf *m_pChild0;                // +0x2c
-    FrameBspLeaf *m_pChild1;                // +0x30
+    FrameBspLeaf *m_Sides[2];               // +0x2c
 };
 struct FramePackedColor { uint8 b, g, r, a; };
 
@@ -528,7 +531,7 @@ DVector g_FrameLightScale255;
 DVector g_FrameLightScaleNormalized;
 FramePackedColor g_FrameLightColorPacked;
 uint8 g_FrameByte_52a14; // OURS: observed per-frame opaque byte at d3d 0x10052a14; meaning unknown.
-uint8 g_FrameLightSampleValue;
+uint8 g_FrameLightSampleValue; // OURS: camera fog-table byte from CoolFog (d3d 0x10052550, read at 0x11975).
 int g_FrameStat_52a08; // OURS: individual counter slot observed cleared at 0x10052a08.
 
 int g_FrameSequenceCounter; // OURS: increment-only frame sequence slot at 0x10052c80.
@@ -581,23 +584,24 @@ static void r_ResetFrameWorldCodes(FrameWorldBsp *pWorld)
         *(WORD *)(pWorld->m_pPoints + i * 0x10 + 0x0c) = 0;
     for (i = 0; i < pWorld->m_nWorldElements; ++i)
         *(WORD *)((uint8 *)pWorld->m_ppWorldElements[i] + 0x3a) = 0;
+    // Native: the leaf loop is repeated after the poly loop (both inlined copies, d3d 0x13756 / 0x1386e).
+    for (i = 0; i < pWorld->m_nWorldPolies; ++i)
+        *(WORD *)(pWorld->m_pWorldPolies + i * 0x30 + 0x26) = 0;
 }
 
-// The frame function's scene records and several renderer statistics use offsets
-// recovered from LT1 disassembly; names in this local view are ours.
+// BINARY_GUIDED, B2 d3d 0x135c0 (instruction sequence reproduced 2026-10-12; the frame slots of the
+// CoolFog temporaries still differ) / soft 0x1a40. Statement order follows the native stores: the
+// AVP2-Reconstructed d3d_InitFrame (assets/external/gh_avp2_recon common_draw.cpp) supplies the
+// context-first clear, the VEC_COPY / scale-on-the-global light block and the packed-color reads.
+// CoolFog samples the LT1 FogTable_t of the main world (MainWorld_t +0x08: data, dims,
+// XSizeTimesYSize, min) at the camera in the strict w_GetLightVal trilinear form; native stores
+// (255 - sample) / 4. Field and global names are OURS labels.
 int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
 {
     FrameSceneDesc *pDesc = (FrameSceneDesc *)pSceneDesc;
     FrameRenderContext *pContext;
-    FrameMainWorld *pMainWorld;
-    FrameWorldBsp *pWorld;
-    FrameBspLeaf *pLeaf;
-    void *pBounds;
-    DVector vOne;
-    float fNearZ;
     uint32 i;
 
-    // The B2 frame entry uses the surviving Jupiter inline helper's precision-control operation.
     d3d_SetFPState();
     d3d_ReadConsoleVariables();
 
@@ -611,93 +615,107 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
     {
         if (!pContext)
             return 0;
-        pMainWorld = *(FrameMainWorld **)((uint8 *)pContext + 8);
-        g_pMainWorld = (MainWorld *)pMainWorld;
-        pWorld = (FrameWorldBsp *)pMainWorld->m_pWorldBsp;
-        g_pWorldBsp = pMainWorld->m_pWorldBsp;
+
+        g_pMainWorld = *(MainWorld **)((uint8 *)pContext + 8);
+        g_pWorldBsp = ((FrameMainWorld *)g_pMainWorld)->m_pWorldBsp;
         g_FrameRenderContext = pContext;
+        // Native 0x13642: an unsigned compare of the root node with zero (never taken).
+        if ((uint32)((FrameWorldBsp *)g_pWorldBsp)->m_pRootNode < 0)
+            return 0;
+
         g_CurFrameCode = pContext->m_CurFrameCode;
         if (pContext->m_CurFrameCode == 0xffff)
         {
             pContext->m_CurFrameCode = 1;
-            r_ResetFrameWorldCodes(pWorld);
-            for (i = 0; i < pMainWorld->m_nWorldModels; ++i)
-                r_ResetFrameWorldCodes((FrameWorldBsp *)*pMainWorld->m_ppWorldModels[i]);
+            r_ResetFrameWorldCodes((FrameWorldBsp *)((FrameMainWorld *)g_pMainWorld)->m_pWorldBsp);
+            for (i = 0; i < ((FrameMainWorld *)g_pMainWorld)->m_nWorldModels; i++)
+                r_ResetFrameWorldCodes((FrameWorldBsp *)*((FrameMainWorld *)g_pMainWorld)->m_ppWorldModels[i]);
         }
         ++pContext->m_CurFrameCode;
     }
     else
     {
-        pContext = 0;
-        pMainWorld = 0;
-        pWorld = 0;
+        g_FrameRenderContext = 0;
         g_pMainWorld = 0;
         g_pWorldBsp = 0;
-        g_FrameRenderContext = 0;
     }
 
     g_CurObjectFrameCode = (WORD)pDesc->m_FrameTicks;
-    g_ClipMask = 0x3f;
 
-    // Three scene vectors are copied directly; the global scale also feeds the packed-color values.
-    g_FrameLightColor = pDesc->m_GlobalLightColor;
-    g_FrameLightDirection = pDesc->m_GlobalLightDirection;
-    g_FrameLightScale255.x = pDesc->m_GlobalLightScale.x * 255.0f;
-    g_FrameLightScale255.y = pDesc->m_GlobalLightScale.y * 255.0f;
-    g_FrameLightScale255.z = pDesc->m_GlobalLightScale.z * 255.0f;
-    // Native (0x13b97..0x13be8) multiplies the scene scale itself by 1/255 here (stored at
-    // 0x10052a1c..24, the particle colour scale); it is not the 255 copy renormalized.
-    g_FrameLightScaleNormalized.x = pDesc->m_GlobalLightScale.x * (1.0f / 255.0f);
-    g_FrameLightScaleNormalized.y = pDesc->m_GlobalLightScale.y * (1.0f / 255.0f);
-    g_FrameLightScaleNormalized.z = pDesc->m_GlobalLightScale.z * (1.0f / 255.0f);
-    g_GlobalLightScale = pDesc->m_GlobalLightScale;
-    g_FrameLightColorPacked.r = (uint8)RoundFloatToInt(pDesc->m_GlobalLightScale.x * 255.0f);
-    g_FrameLightColorPacked.g = (uint8)RoundFloatToInt(pDesc->m_GlobalLightScale.y * 255.0f);
-    g_FrameLightColorPacked.b = (uint8)RoundFloatToInt(pDesc->m_GlobalLightScale.z * 255.0f);
-    g_FrameLightColorPacked.a = 0xff;
-    g_FrameByte_52a14 = 0xff;
-                
-    // CoolFog selects the static byte-volume query. The exact meaning of its returned fog byte is provisional.
+    // CoolFog: fog-table byte at the camera, 1/400 world-unit grid (constant 0.0025f at d3d 0x572bc).
     if (g_CV_CoolFog)
     {
-        float x, y, z, fx, fy, fz;
-        int ix, iy, iz;
-        uint32 base, row, plane;
-        float c000, c100, c010, c110, c001, c101, c011, c111;
-        float c00, c10, c01, c11, c0, c1;
+        FrameFogTable *pTable = &((FrameMainWorld *)g_pMainWorld)->m_FogTable;
+        DVector fSamplePt;
+        float samples[8];
+        float ySamples[2];
+        float xySamples[2];
+        DVector vInv;
+        float finalVal;
+        int gridCoords[3];
+        uint8 *pBase;
 
-        x = (pDesc->m_Pos.x - pMainWorld->m_LightSampleOrigin.x) * 0.0025f;
-        y = (pDesc->m_Pos.y - pMainWorld->m_LightSampleOrigin.y) * 0.0025f;
-        z = (pDesc->m_Pos.z - pMainWorld->m_LightSampleOrigin.z) * 0.0025f;
-        ix = (int)floor(x); iy = (int)floor(y); iz = (int)floor(z);
-        fx = x - (float)ix; fy = y - (float)iy; fz = z - (float)iz;
-        row = pMainWorld->m_nLightSamplesX;
-        plane = pMainWorld->m_nLightSamplesZ;
-        base = (uint32)iz * plane + (uint32)iy * row + (uint32)ix;
-        c000 = pMainWorld->m_pLightSamples[base];
-        c100 = pMainWorld->m_pLightSamples[base + 1];
-        c010 = pMainWorld->m_pLightSamples[base + row];
-        c110 = pMainWorld->m_pLightSamples[base + row + 1];
-        c001 = pMainWorld->m_pLightSamples[base + plane];
-        c101 = pMainWorld->m_pLightSamples[base + plane + 1];
-        c011 = pMainWorld->m_pLightSamples[base + plane + row];
-        c111 = pMainWorld->m_pLightSamples[base + plane + row + 1];
-        c00 = c000 + (c100 - c000) * fx;
-        c10 = c010 + (c110 - c010) * fx;
-        c01 = c001 + (c101 - c001) * fx;
-        c11 = c011 + (c111 - c011) * fx;
-        c0 = c00 + (c10 - c00) * fy;
-        c1 = c01 + (c11 - c01) * fy;
-        {
-            uint8 sampled = (uint8)(int)(c0 + (c1 - c0) * fz);
-            int remaining = 255 - (int)sampled;
-            g_FrameLightSampleValue = (uint8)((remaining * 3) / 8);
-        }
+        fSamplePt.x = pDesc->m_Pos.x - pTable->m_Min.x;
+        fSamplePt.y = pDesc->m_Pos.y - pTable->m_Min.y;
+        fSamplePt.z = pDesc->m_Pos.z - pTable->m_Min.z;
+        fSamplePt.x *= 0.0025f;
+        fSamplePt.y *= 0.0025f;
+        fSamplePt.z *= 0.0025f;
+
+        gridCoords[0] = (int)fSamplePt.x;
+        gridCoords[1] = (int)fSamplePt.y;
+        gridCoords[2] = (int)fSamplePt.z;
+
+        fSamplePt.x = fSamplePt.x - (float)floor(fSamplePt.x);
+        fSamplePt.y = fSamplePt.y - (float)floor(fSamplePt.y);
+        fSamplePt.z = fSamplePt.z - (float)floor(fSamplePt.z);
+        vInv.x = 1.0f - fSamplePt.x;
+        vInv.y = 1.0f - fSamplePt.y;
+        vInv.z = 1.0f - fSamplePt.z;
+
+        pBase = &pTable->m_pData[gridCoords[2]*pTable->m_XSizeTimesYSize + gridCoords[1]*pTable->m_Dims[0] + gridCoords[0]];
+        samples[0] = pBase[pTable->m_Dims[0]];
+        samples[1] = pBase[pTable->m_Dims[0] + 1];
+        samples[2] = pBase[0];
+        samples[3] = pBase[1];
+
+        pBase += pTable->m_XSizeTimesYSize;
+        samples[4] = pBase[pTable->m_Dims[0]];
+        samples[5] = pBase[pTable->m_Dims[0] + 1];
+        samples[6] = pBase[0];
+        samples[7] = pBase[1];
+
+        ySamples[0] = samples[2] * vInv.y;
+        ySamples[0] += samples[0] * fSamplePt.y;
+        ySamples[1] = samples[3] * vInv.y;
+        ySamples[1] += samples[1] * fSamplePt.y;
+        xySamples[0] = ySamples[0] * vInv.x;
+        xySamples[0] += ySamples[1] * fSamplePt.x;
+        ySamples[0] = samples[6] * vInv.y;
+        ySamples[0] += samples[4] * fSamplePt.y;
+        ySamples[1] = samples[7] * vInv.y;
+        ySamples[1] += samples[5] * fSamplePt.y;
+        xySamples[1] = ySamples[0] * vInv.x;
+        xySamples[1] += ySamples[1] * fSamplePt.x;
+        finalVal = xySamples[0] * vInv.z;
+        finalVal += xySamples[1] * fSamplePt.z;
+
+        g_FrameLightSampleValue = (uint8)((255 - (uint8)(int)finalVal) / 4);
     }
 
-    // Per-frame counters reset at these stores in the B2 body. The first group has
-    // corroborating renderer-unit names; remaining counters stay as indexed OURS fields.
-    g_TriAreaDrawn = 0.0f;
+    g_ClipMask = 0x3f;
+
+    VEC_COPY(g_FrameLightColor, pDesc->m_GlobalLightColor);
+    VEC_COPY(g_FrameLightDirection, pDesc->m_GlobalLightDirection);
+    VEC_COPY(g_GlobalLightScale, pDesc->m_GlobalLightScale);
+    VEC_MULSCALAR(g_FrameLightScale255, g_GlobalLightScale, 255.0f);
+    VEC_MULSCALAR(g_FrameLightScaleNormalized, g_GlobalLightScale, (1.0f / 255.0f));
+    g_FrameLightColorPacked.r = (uint8)RoundFloatToInt(g_FrameLightScale255.x);
+    g_FrameLightColorPacked.g = (uint8)RoundFloatToInt(g_GlobalLightScale.y * 255.0f);
+    g_FrameLightColorPacked.b = (uint8)RoundFloatToInt(g_GlobalLightScale.z * 255.0f);
+    g_FrameLightColorPacked.a = 0xff;
+    g_FrameByte_52a14 = 0xff;
+
     g_nWorldPoliesProcessed = 0;
     g_nWorldPoliesDrawn = 0;
     g_nModelTrisDrawn = 0;
@@ -712,33 +730,37 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
     g_nTextureChanges = 0;
     g_nLightmapUploads = 0;
     g_nLightmapUploadFailures = 0;
+    g_TriAreaDrawn = 0.0f;
     g_nNumObjectDynamicLights = 0;
     g_FrameStat_52a08 = 0;
 
     // LockPVS suppresses the per-frame BSP lookup; otherwise the current camera path is queried.
-    if (!pWorld)
-        g_pWorldBounds = 0;
-    else if (!g_CV_LockPVS)
+    if (g_pWorldBsp)
     {
-        pBounds = 0;
-        pLeaf = (FrameBspLeaf *)*(void **)((uint8 *)pWorld + 0x44);
-        while (!(pLeaf->m_Flags & 3))
+    if (!g_CV_LockPVS)
+    {
+        FrameBspLeaf *pNode = (FrameBspLeaf *)((FrameWorldBsp *)g_pWorldBsp)->m_pRootNode;
+        void *pBounds = 0;
+
+        for (;;)
         {
-            if (pLeaf->m_pWorldBounds)
-                pBounds = pLeaf->m_pWorldBounds;
-            if (pLeaf->m_pPlane->m_Normal.Dot(pDesc->m_Pos) - pLeaf->m_pPlane->m_Dist < -0.0001f)
-                pLeaf = pLeaf->m_pChild0;
-            else
-                pLeaf = pLeaf->m_pChild1;
+            if (pNode->m_Flags & 3)
+                break;
+            if (pNode->m_pWorldBounds)
+                pBounds = pNode->m_pWorldBounds;
+            pNode = pNode->m_Sides[pNode->m_pPlane->m_Normal.Dot(pDesc->m_Pos) - pNode->m_pPlane->m_Dist >= -0.0001f];
         }
         g_pWorldBounds = pBounds;
     }
+    }
+    else
+    {
+        g_pWorldBounds = 0;
+    }
 
-    fNearZ = 7.0f; // immediate argument at B2 0x13d73 / stack offset +0x18.
-    vOne.Init(1.0f, 1.0f, 1.0f);
     return r_InitFrustrum(&g_ViewParams,
-        vOne.x, vOne.y, vOne.z,
-        pDesc->m_xFov, pDesc->m_yFov, fNearZ, pDesc->m_FarZ,
+        1.0f, 1.0f, 1.0f,
+        pDesc->m_xFov, pDesc->m_yFov, 7.0f, pDesc->m_FarZ,
         (float)pDesc->m_Rect[0], (float)pDesc->m_Rect[1],
         (float)pDesc->m_Rect[2] - 0.1f, (float)pDesc->m_Rect[3] - 0.1f,
         &pDesc->m_Pos, &pDesc->m_Rotation);
