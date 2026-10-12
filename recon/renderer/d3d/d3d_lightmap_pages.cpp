@@ -598,6 +598,10 @@ int d3d_PageInLightmaps(RenderContext *pContext)
 // contribution as c - (255 - c) in floating point (fsubr 255.0 / fsubp at
 // 0x37967..0x37987), the LT1 light-colour convention of the strict
 // d3d_CalcLightAdd; colours below 128 darken. The contribution conversion truncates.
+// Source form (OURS, binary-verified, not original text): statement order of the AVP2 sibling
+// FUN_10019923 (copy the light position, colours, light-test count, plane distance); at -O1 the
+// vertex pointer and unsigned countdown are explicit, the abs is a ternary and the clamps are
+// if/else-if chains stored after all three.
 void d3d_ApplyWorldPolyLights(WorldPoly *pPoly, WorldLMVertex *pVertices)
 {
     LightLink *pLink = pPoly->m_pDynamicLights;
@@ -605,44 +609,59 @@ void d3d_ApplyWorldPolyLights(WorldPoly *pPoly, WorldLMVertex *pVertices)
     {
         DynamicLight *pLight = (DynamicLight *)pLink->m_pLight;
         LightmapPlane *pPlane;
-        float lightX, lightY, lightZ;
+        DVector lightPos, delta;
         float red, green, blue;
         float invRadius, radiusSquared;
         float planeDistance;
+        WorldLMVertex *pVertex;
+        uint32 nVertices;
 
-        ++g_nLightTests;
-        lightX = pLight->m_Position.x;
-        lightY = pLight->m_Position.y;
-        lightZ = pLight->m_Position.z;
-        pPlane = pPoly->m_pSurface->m_pPlane;
-        planeDistance = lightX * pPlane->m_Normal.x + lightY * pPlane->m_Normal.y +
-            lightZ * pPlane->m_Normal.z - pPlane->m_Distance;
+        lightPos.x = pLight->m_Position.x;
+        lightPos.y = pLight->m_Position.y;
+        lightPos.z = pLight->m_Position.z;
         red = (float)pLight->m_Color[0] - (255.0f - (float)pLight->m_Color[0]);
         green = (float)pLight->m_Color[1] - (255.0f - (float)pLight->m_Color[1]);
         blue = (float)pLight->m_Color[2] - (255.0f - (float)pLight->m_Color[2]);
-        if (planeDistance < 0.0f)
-            planeDistance = -planeDistance;
+        ++g_nLightTests;
+        pPlane = pPoly->m_pSurface->m_pPlane;
+        planeDistance = lightPos.x * pPlane->m_Normal.x + lightPos.y * pPlane->m_Normal.y +
+            lightPos.z * pPlane->m_Normal.z - pPlane->m_Distance;
+        planeDistance = planeDistance < 0.0f ? -planeDistance : planeDistance;
         if (planeDistance >= pLight->m_Radius)
             continue;
 
         invRadius = 1.0f / pLight->m_Radius;
         radiusSquared = pLight->m_Radius * pLight->m_Radius;
-        for (uint32 i = 0; i < pPoly->m_nVertices; ++i)
+        pVertex = pVertices;
+        for (nVertices = pPoly->m_nVertices; nVertices > 0; --nVertices)
         {
-            WorldLMVertex *pVertex = (WorldLMVertex *)((uint8 *)pVertices + i * 0x24);
-            float dx = pVertex->m_X - lightX;
-            float dy = pVertex->m_Y - lightY;
-            float dz = pVertex->m_Z - lightZ;
-            float distanceSquared = dx * dx + dy * dy + dz * dz;
-            if (distanceSquared >= radiusSquared)
-                continue;
-            float attenuation = 1.0f - sqrt(distanceSquared) * invRadius;
-            int red8 = pVertex->m_Color[2] + (int)(attenuation * red);
-            int green8 = pVertex->m_Color[1] + (int)(attenuation * green);
-            int blue8 = pVertex->m_Color[0] + (int)(attenuation * blue);
-            pVertex->m_Color[2] = (uint8)(red8 < 0 ? 0 : red8 > 255 ? 255 : red8);
-            pVertex->m_Color[1] = (uint8)(green8 < 0 ? 0 : green8 > 255 ? 255 : green8);
-            pVertex->m_Color[0] = (uint8)(blue8 < 0 ? 0 : blue8 > 255 ? 255 : blue8);
+            delta.x = pVertex->m_X - lightPos.x;
+            delta.y = pVertex->m_Y - lightPos.y;
+            delta.z = pVertex->m_Z - lightPos.z;
+            float distanceSquared = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+            if (distanceSquared < radiusSquared)
+            {
+                float attenuation = 1.0f - (float)sqrt(distanceSquared) * invRadius;
+                int red8 = pVertex->m_Color[2] + (int)(attenuation * red);
+                int green8 = pVertex->m_Color[1] + (int)(attenuation * green);
+                int blue8 = pVertex->m_Color[0] + (int)(attenuation * blue);
+                if (red8 > 255)
+                    red8 = 255;
+                else if (red8 < 0)
+                    red8 = 0;
+                if (green8 > 255)
+                    green8 = 255;
+                else if (green8 < 0)
+                    green8 = 0;
+                if (blue8 > 255)
+                    blue8 = 255;
+                else if (blue8 < 0)
+                    blue8 = 0;
+                pVertex->m_Color[2] = (uint8)red8;
+                pVertex->m_Color[1] = (uint8)green8;
+                pVertex->m_Color[0] = (uint8)blue8;
+            }
+            ++pVertex;
         }
     }
 }

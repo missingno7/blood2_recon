@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":3,"distinct_outputs":1,"falsifier":"remaining bytes differ at 0x36a60/0x30ca0","prediction":"d3d_CreateLightmapPage strict on d3d.ren and SDK","refs":{"__warm_fact__":"3c945732c70f45562780667d6387dd685ed1c728e94ea986366bb1bd1b1038f7"},"verdict":"inconclusive"}}

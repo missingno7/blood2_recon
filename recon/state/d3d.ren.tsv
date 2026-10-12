@@ -108,6 +108,7 @@ d3d_init.obj	?d3d_Start3D@@YAHXZ	0x1d0e0	64	EXACT_MATCH	recon/renderer/d3d/d3d_i
 d3d_init.obj	?d3d_TermDevice@@YAXXZ	0x1cf90	32	EXACT_MATCH	recon/renderer/d3d/d3d_init.cpp
 d3d_lightadd.obj	?d3d_SetLightAddStates@@YAXH@Z	0x240e0	80	EXACT_MATCH	recon/renderer/d3d/d3d_lightadd.cpp
 d3d_lightadd.obj	?d3d_UnsetLightAddStates@@YAXXZ	0x24130	48	EXACT_MATCH	recon/renderer/d3d/d3d_lightadd.cpp
+d3d_lightmap_pages.obj	?d3d_ApplyWorldPolyLights@@YAXPAUWorldPoly@@PAUWorldLMVertex@@@Z	0x378d0	656	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_lightmap_pages.obj	?d3d_AssignLeafLightmaps@@YAXPAULeaf@@K@Z	0x36be0	80	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_lightmap_pages.obj	?d3d_CreateLightmapPage@@YAPAULightmapPage@@PAURenderContext@@@Z	0x36a60	384	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_lightmap_pages.obj	?d3d_FreeLightmapPages@@YAXPAURenderContext@@@Z	0x37670	240	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
