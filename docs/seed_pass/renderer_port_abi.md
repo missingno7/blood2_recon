@@ -1,5 +1,11 @@
 # LT1 renderer port ABI (Blood II 2.1) -- consolidated reference
 
+> **Superseded in part (2026-10-12).** The renderer closure (`docs/renderer_closure.md`, sections in
+> `docs/renderer_closure/`, header `recon/renderer/include/lt1_port_abi.h`) corrects this table: RMode offsets
+> (DBOOL = char), SceneDesc +0x18 = Lighting ticks and +0x6c = u16, SharedTexture = exactly 0x24 with +0x00 the
+> engine used-tag, sprite clipper 0xffffffff = none, AnimTracker bracket records, model per-face UVs 0x18 per face.
+> The full old -> new list is A.9 / B.8 / C "Corrections" / D "Corrections" / E.5. Where they differ, the closure wins.
+
 For renderer ports that run in Blood II (d_ren / `gh_lt1_renderer`, the SDL3 port). Every structure the renderer
 DLL reads or writes, with byte offsets. Companion header with compile-time offset checks:
 `recon/renderer/include/lt1_port_abi.h`.

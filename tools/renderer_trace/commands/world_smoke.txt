@@ -1,0 +1,16 @@
+# no keys before the world exists; then Space until 3D scenes run
+waitctx 120000
+mark world-loaded
+untilscene 60000
+mark in-game
+wait 3000
+snapshot
+wait 5000
+mark t+8s
+console FogEnable 0
+wait 2000
+mark fog-off
+snapshot
+wait 2000
+mark end
+quit

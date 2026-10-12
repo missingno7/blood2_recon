@@ -1,5 +1,10 @@
 # Port note: model chain (d3d.ren 2.1)
 
+> **Correction (2026-10-12, `docs/renderer_closure.md` X1):** the model directional light is **world-fixed**
+> (`normalize(0,2,1)` in world space), not camera-relative as "Lighting" below states: ViewParams +0x9c is the
+> world->camera matrix and the lighting pose is (+0x9c)*obj*node, so the view rotation cancels (NATIVE d3d.ren
+> 0x1199d..0x119d6, 0x121a0..0x1227f, 0x143b6..0x14621). LOD/warble/console-variable corrections: D "Corrections".
+
 Units, in pipeline order:
 - `recon/renderer/d3d/d3d_model_core.cpp`, the native model unit 0x10630..0x12c01 up to `d3d_DrawModel`: frame
   lighting (0x10840 / 0x10630 / 0x10680), the vertex callbacks, the draw body (0x11230), visibility (0x12580),

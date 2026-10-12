@@ -1,0 +1,5 @@
+LIBRARY "trace.ren"
+EXPORTS
+    GetSupportedModes
+    FreeModeList
+    RenderDLLSetup
