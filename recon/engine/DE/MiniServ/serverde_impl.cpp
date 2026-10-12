@@ -2156,7 +2156,8 @@ static DRESULT si_GetPropGeneric(char *pPropName, GenericProp *pProp)
 		case PT_FLAGS:
 		case PT_LONGINT:
 		{
-            _SetNumProp(pProp, PROP_FLOAT(pEntry));
+            // OURS: Client /O2 native pushes the value dword raw (mov eax,[pEntry+0x58]; push eax); plain *(float*) deref matches, the PROP_FLOAT macro does not.
+            _SetNumProp(pProp, *(float*)pEntry->m_String);
         }
         break;
 

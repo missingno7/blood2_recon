@@ -309,24 +309,28 @@ BOOL OursDPlaySession::SetDesc(DPSESSIONDESC2 *pSource)
     return TRUE;
 }
 
-// Client 0x1ef30. Required declaration in the lead-owned class header:
+// Client 0x1ef30 / Server 0x9130. Required declaration in the lead-owned class header:
 // BOOL OursDPlaySession::RefreshNames(OursDPlaySession *pSource);
 // This updates only the owned name/password strings; ReleaseNames also clears
 // dwSize, matching the native helper's intentionally partial refresh.
+// OURS: each source string pointer is loaded once into a local, as the native code
+// keeps it in a register across strlen/new/strcpy (Server 0x9130, Client 0x1ef30).
 BOOL OursDPlaySession::RefreshNames(OursDPlaySession *pSource)
 {
     ReleaseNames();
 
-    if (pSource->ours_desc10a0.lpszSessionNameA) {
-        unsigned long bytes = (unsigned long)strlen(pSource->ours_desc10a0.lpszSessionNameA) + 1;
+    const char *sourceName = pSource->ours_desc10a0.lpszSessionNameA;
+    if (sourceName) {
+        unsigned long bytes = (unsigned long)strlen(sourceName) + 1;
         ours_desc10a0.lpszSessionNameA = new char[bytes];
-        strcpy(ours_desc10a0.lpszSessionNameA, pSource->ours_desc10a0.lpszSessionNameA);
+        strcpy(ours_desc10a0.lpszSessionNameA, sourceName);
     }
 
-    if (pSource->ours_desc10a0.lpszPasswordA) {
-        unsigned long bytes = (unsigned long)strlen(pSource->ours_desc10a0.lpszPasswordA) + 1;
+    const char *sourcePassword = pSource->ours_desc10a0.lpszPasswordA;
+    if (sourcePassword) {
+        unsigned long bytes = (unsigned long)strlen(sourcePassword) + 1;
         ours_desc10a0.lpszPasswordA = new char[bytes];
-        strcpy(ours_desc10a0.lpszPasswordA, pSource->ours_desc10a0.lpszPasswordA);
+        strcpy(ours_desc10a0.lpszPasswordA, sourcePassword);
     }
 
     return TRUE;
@@ -878,16 +882,24 @@ DRESULT CDPlayDriver2::JoinSession(NetSession *publicSession)
     return 0;
 }
 
-// Native 0x200c0 changes the hosted session name and updates DirectPlay's desc.
+// Native 0x200c0 (Client) / 0x9c56 (Server) change the hosted session name and update
+// DirectPlay's desc. OURS: separate guard returns and an HRESULT local for the boolean
+// result (Server 0x9c56, Client 0x200c0 block layout).
 DRESULT CDPlayDriver2::SetSessionName(const char *name)
 {
-    if (name == 0 || ours_state1158 == 0 || ours_directPlay3_117c == 0 ||
-        ours_hostMode11b0 == 0)
+    if (name == 0)
+        return 1;
+    if (ours_state1158 == 0)
+        return 1;
+    if (ours_directPlay3_117c == 0)
+        return 1;
+    if (ours_hostMode11b0 == 0)
         return 1;
     if (!ours_currentSession5c.RefreshName((char *)name))
         return 1;
-    return ours_directPlay3_117c->SetSessionDesc(
-        &ours_currentSession5c.ours_desc10a0, 0) == DP_OK ? 0 : 1;
+    HRESULT result = ours_directPlay3_117c->SetSessionDesc(
+        &ours_currentSession5c.ours_desc10a0, 0);
+    return result != DP_OK;
 }
 
 // Native 0x20150 copies the embedded name only when maxLen can hold the NUL.
@@ -1147,8 +1159,10 @@ BOOL CDPlayDriver2::ReceiveClient(CPacket *pPacket)
 
 // Client.exe 0x209b0 (399 bytes), Server.dll 0xa0db (147 bytes). These are the only
 // initial guards: native tests DirectPlay3 (+0x117c) and NetMgr (+0x48). The latter is
-// inherited m_pNetMgr. It sets the server DPID before allocation, registers with NetMgr,
-// then appends to the driver array; failure deletes the allocation without notification.
+// inherited m_pNetMgr. It sets the server DPID before allocation and registers with NetMgr.
+// A NetMgr failure deletes the allocation without notification. Native evidence: the
+// inlined CMoArray Insert's FALSE exit joins the success return (Client je 0x420b18 ->
+// mov eax,1), so the append result is not tested and the connection is not deleted there.
 BOOL CDPlayDriver2::AddServerPlayerConnection()
 {
     if(!ours_directPlay3_117c || !m_pNetMgr)
@@ -1159,9 +1173,11 @@ BOOL CDPlayDriver2::AddServerPlayerConnection()
     pConnection->ours_playerIDa0 = ours_serverPlayer11b8;
     pConnection->m_pDriver = this;
 
-    if(m_pNetMgr->NewConnectionNotify(pConnection) &&
-       ours_connections1168.Add(pConnection))
+    if(m_pNetMgr->NewConnectionNotify(pConnection))
+    {
+        ours_connections1168.Add(pConnection);
         return TRUE;
+    }
 
     delete pConnection;
     return FALSE;

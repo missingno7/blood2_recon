@@ -876,7 +876,9 @@ void model_LoadAnimation(Model *pModel, void *pRecord, DStream *pStream)
     animation->ours_keyFrames34 = (ModelAnimKeyFrameView *)dalloc(keyBytes);
     modelView->ours_animationMemory14 += keyBytes;
     for (i = 0; i < animation->ours_keyCount38; ++i) {
-        keys = &animation->ours_keyFrames34[i];
+        // OURS: key address read through the pRecord parameter (not the local animation);
+        // measured operand order for Server.dll 0x1424d and Client.exe 0x36d60.
+        keys = &((ModelLoadAnimationView *)pRecord)->ours_keyFrames34[i];
         pStream->Read(&keys->ours_time00, 4);
         pStream->Read(&keys->ours_min04, 12);
         pStream->Read(&keys->ours_max10, 12);
@@ -914,7 +916,9 @@ void model_Destroy(Model *pModel)
 
     nexus_SendMessage((Nexus *)((char *)pModel + 0x34), 0, 0);
     for (i = 0; i < p->ours_animationCountf8; ++i)
-        model_TermAnimationRecord((ModelAnim_t *)&p->ours_animationsf4[i]);
+        // OURS: animation base read through the pModel parameter; measured operand order for
+        // Server.dll 0x1462f and Client.exe 0x37220.
+        model_TermAnimationRecord((ModelAnim_t *)&((ModelLoadView *)pModel)->ours_animationsf4[i]);
     model_ReleaseNestedStorage((ModelCleanupView *)((char *)pModel + 0x48));
 
     stringNode = (ModelStringNodeCleanupView *)p->ours_stringsd4;
@@ -1087,12 +1091,15 @@ void model_FinishGeometry(Model *pModel)
     // BINARY_GUIDED: each store indexes the owner again. Native Server+Client
     // both reload the vertex base and face index between the two stores.
     for (i = 0; i < pView->ours_triangleCounta0; ++i) {
-        WORD *indices = pView->ours_facesa4[i].ours_vertexIndex;
+        // OURS: face index base read through the pModel parameter; measured for Server.dll
+        // 0x13800 and Client.exe 0x36070.
+        WORD *indices = ((OursModelGeometryView *)pModel)->ours_facesa4[i].ours_vertexIndex;
         for (j = 0; j < 3; ++j) {
             pView->ours_vertices98[*indices].ours_u0c = coords[0];
             pView->ours_vertices98[*indices].ours_v10 = coords[1];
-            ++indices;
+            // OURS: coordinate advance is emitted before the index advance in native Client.exe 0x36070.
             coords += 2;
+            ++indices;
         }
     }
 
