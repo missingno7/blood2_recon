@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":["lasm.obj!?lasm_Process@@YAKPAULAsmMgr_t@@PAD@Z"],"losses":[]},"Server.dll":{"gains":["lasm.obj!?lasm_Process@@YAKPAULAsmMgr_t@@PAD@Z"],"losses":[]}}}

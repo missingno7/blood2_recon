@@ -155,6 +155,7 @@ float lasm_PopFloat()
 
 extern unsigned long lasm_RunFunction(LFunction_t *function);
 extern "C" double atof(const char *text);
+extern "C" int atoi(const char *text);
 float lasm_ReadLVarFloat(LVar_t *value)
 {
     if (value->type == 0)
@@ -382,6 +383,7 @@ extern "C" int strcmp(const char *, const char *);
 extern "C" void *memmove(void *, const void *, unsigned int);
 extern "C" void *memcpy(void *, const void *, unsigned int);
 extern "C" char *strcpy(char *, const char *);
+extern "C" char *strncpy(char *, const char *, unsigned int);
 typedef unsigned long TypeOfToken;
 
 static inline int lasm_OURSTokenCharacter(char c)
@@ -764,99 +766,135 @@ unsigned long lasm_Create(LAsmMgr_t **out)
 }
 
 // OURS symbol/logic reconstruction from B2.1; error strings are directly readable native data.
+// Source form: Shogo debug sibling 0x2c6a0 (medium confidence): statement order, the switch on type (case order 8,0,2,3,4,5,6,7),
+// `return 1` after each lasm_Error, and the state test before the VM start. Release evidence (both images): the 9-entry
+// jump table has no body for case 1, type 4 (bare name) is the function-variable push, type 5 (`[name]`) the console push.
+// OURS: char command[112] is the largest size that fits the release frame (0xe4) beside token[100].
+// Native evidence: the CRT calls are atoi (label), atof (float), strncpy (function name, n=99) and memcpy
+// (struct copy of 0x70 bytes; Client inlines it as rep movsd, Server calls the memcpy shared with AddOp).
 unsigned long lasm_Process(LAsmMgr_t *mgr, char *text)
 {
-    char token[100];
     char *cursor = text;
+    char token[100];
     TypeOfToken type;
+    LFunction_t *function;
     while (lasm_ParseToken(mgr, &cursor, token, &type) == 0)
     {
-        if (type == 0)
+        switch (type)
         {
-            LFunction_t *function = lasm_FindFunction(mgr, token);
-            if (!function)
-                return lasm_Error(mgr, "Error: Function %s does not exist", token) + 1;
-            lasm_AddOp(mgr, 0, &function, 4);
+        case 8:
+        {
+            if (mgr->state != 1)
+            {
+                lasm_Error(mgr, "Error: Labels only valid inside functions");
+                return 1;
+            }
+            unsigned short label = (unsigned short)atoi(token);
+            if (label >= 20)
+            {
+                lasm_Error(mgr, "Error: Can't have more than %d labels", 20);
+                return 1;
+            }
+            if (((long *)((char *)&mgr->current_function + 0x0c))[label] != -1)
+            {
+                lasm_Error(mgr, "Error: Label redefinition (%d)", label);
+                return 1;
+            }
+            ((long *)((char *)&mgr->current_function + 0x0c))[label] = (long)mgr->current_function.compiled_size;
+            break;
         }
-        else if (type == 2)
+        case 0:
+            function = lasm_FindFunction(mgr, token);
+            if (!function)
+            {
+                lasm_Error(mgr, "Error: Function %s does not exist", token);
+                return 1;
+            }
+            lasm_AddOp(mgr, 0, &function, 4);
+            break;
+        case 2:
             lasm_AddOp(mgr, 1, token, strlen(token) + 1);
-        else if (type == 3)
+            break;
+        case 3:
         {
             float value = (float)atof(token);
             lasm_AddOp(mgr, 2, &value, 4);
+            break;
         }
-        else if (type == 4)
+        case 4:
+        {
+            unsigned short index;
+            function = &mgr->current_function;
+            if (lasm_FindFunctionVar(function, token, &index))
+            {
+                index = (unsigned short)function->variable_count;
+                lasm_AddFunctionVar(mgr, function, token);
+            }
+            lasm_AddOp(mgr, 3, &index, 2);
+            break;
+        }
+        case 5:
         {
             DECommandVar_t *variable = cc_FindConsoleVar((ConsoleState_t *)mgr->m_pUser, token);
             if (!variable)
             {
-                char command[160];
+                char command[112];
                 sprintf(command, "#%s 0", token);
                 cc_HandleCommand((ConsoleState_t *)mgr->m_pUser, command);
                 variable = cc_FindConsoleVar((ConsoleState_t *)mgr->m_pUser, token);
+                if (!variable)
+                {
+                    lasm_Error(mgr, "Error: unable to setup console variable '%s'", token);
+                    return 1;
+                }
             }
-            if (!variable)
-                return lasm_Error(mgr, "Error: unable to setup console variable '%s'", token) + 1;
             lasm_AddOp(mgr, 4, &variable, 4);
+            break;
         }
-        else if (type == 5)
-        {
-            unsigned short index = 0;
-            if (lasm_FindFunctionVar(&mgr->current_function, token, &index))
+        case 6:
+            if (mgr->state == 1)
             {
-                index = (unsigned short)mgr->current_function.variable_count;
-                lasm_AddFunctionVar(mgr, &mgr->current_function, token);
+                lasm_Error(mgr, "Error: Already defining a function");
+                return 1;
             }
-            lasm_AddOp(mgr, 3, &index, 2);
-        }
-        else if (type == 6)
+            function = &mgr->current_function;
+            lasm_ClearFunction(mgr, function);
+            strncpy(mgr->function_name, token, 99);
+            while (lasm_ParseToken(mgr, &cursor, token, &type) == 0)
+            {
+                lasm_AddFunctionVar(mgr, function, token);
+                function->parameter_count = function->variable_count;
+            }
+            mgr->state = 1;
+            break;
+        case 7:
         {
             if (mgr->state == 1)
-                return lasm_Error(mgr, "Error: Already defining a function") + 1;
-            lasm_ClearFunction(mgr, &mgr->current_function);
-            for (unsigned long i = 0; i < 99 && token[i]; ++i)
-                mgr->function_name[i] = token[i];
-            mgr->function_name[99] = 0;
-            while (lasm_ParseToken(mgr, &cursor, token, &type) == 0)
-                lasm_AddFunctionVar(mgr, &mgr->current_function, token);
-            mgr->current_function.parameter_count = mgr->current_function.variable_count;
-            mgr->state = 1;
+            {
+                function = lasm_FindFunction(mgr, mgr->function_name);
+                if (function)
+                    lasm_ClearFunction(mgr, function);
+                else
+                    function = lasm_AllocateFunction();
+                memcpy(function, &mgr->current_function, 0x70);
+                memset(&mgr->current_function, 0, 0x70);
+                unsigned long name_size = strlen(mgr->function_name) + 1;
+                function->element = hs_AddElement(mgr->m_pFunctionTable, mgr->function_name, name_size);
+                hs_SetElementUserData(function->element, function);
+                function->type = 2;
+                mgr->state = 0;
+                return 0;
+            }
+            lasm_Error(mgr, "Error: no current function to 'end'");
+            return 1;
         }
-        else if (type == 7)
-        {
-            if (mgr->state != 1)
-                return lasm_Error(mgr, "Error: no current function to 'end'") + 1;
-            mgr->state = 0;
-            LFunction_t *function = lasm_FindFunction(mgr, mgr->function_name);
-            if (function)
-                lasm_ClearFunction(mgr, function);
-            else
-                function = lasm_AllocateFunction();
-            memmove(function, &mgr->current_function, 0x70);
-            memset(&mgr->current_function, 0, 0x70);
-            unsigned long name_size = strlen(mgr->function_name) + 1;
-            function->element = hs_AddElement(mgr->m_pFunctionTable, mgr->function_name, name_size);
-            hs_SetElementUserData(function->element, function);
-            function->type = 2;
-        }
-        else if (type == 8)
-        {
-            if (mgr->state != 1)
-                return lasm_Error(mgr, "Error: Labels only valid inside functions") + 1;
-            unsigned short label = (unsigned short)atof(token);
-            if (label >= 20)
-                return lasm_Error(mgr, "Error: Can't have more than %d labels", 20) + 1;
-            long *labels = (long *)((char *)&mgr->current_function + 0x0c);
-            if (labels[label] != -1)
-                return lasm_Error(mgr, "Error: Label redefinition (%d)", label) + 1;
-            labels[label] = (long)mgr->current_function.compiled_size;
         }
     }
 
     if (mgr->state != 1)
     {
-        lasm_StartVMachine(mgr);
-        lasm_RunFunction(&mgr->current_function);
+        if (!lasm_StartVMachine(mgr))
+            lasm_RunFunction(&mgr->current_function);
         lasm_ClearFunction(mgr, &mgr->current_function);
     }
     return 0;

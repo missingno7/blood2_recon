@@ -188,6 +188,7 @@ DPlayDriver2.obj	?GetSessionList@CBaseDriver@@UAEKAAPAVNetSession@@PAD@Z	0x1ec50
 DPlayDriver2.obj	?GetSessionName@CBaseDriver@@UAEKPADK@Z	0x1ec50	16	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?HasProvider@CDPlayDriver2@@QAEHPAVOursDPlayService@@@Z	0x1f7c0	80	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?HostLobbyLaunchSession@CBaseDriver@@UAEKPAUNetHost_t@@@Z	0x1ec80	16	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	?HostLobbyLaunchSession@CDPlayDriver2@@UAEKPAUNetHost_t@@@Z	0x20cb0	400	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?HostSession@CBaseDriver@@UAEKPAUNetHost_t@@@Z	0x1ec80	16	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?HostSession@CDPlayDriver2@@UAEKPAUNetHost_t@@@Z	0x1fc40	896	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?InitializeAddress@CDPlayDriver2@@QAEKPAXK@Z	0x21120	192	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
@@ -1441,6 +1442,7 @@ lasm.obj	?lasm_OURSCallBytecodeFunction@@YAXXZ	0x31a90	32	EXACT_MATCH	recon/engi
 lasm.obj	?lasm_OURSPushFloatConstant@@YAXPAULAsmMgr_t@@@Z	0x31b00	32	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_Pop@@YAPAULVar_t@@XZ	0x31e80	16	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_PopFloat@@YAMXZ	0x31c10	32	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
+lasm.obj	?lasm_Process@@YAKPAULAsmMgr_t@@PAD@Z	0x32770	1120	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_PushFloat@@YAXM@Z	0x31b20	48	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_ReadLVarFloat@@YAMPAULVar_t@@@Z	0x31c30	80	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?lasm_RemoveFunction@@YAKPAULAsmMgr_t@@PAULFunction_t@@@Z	0x331f0	32	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp

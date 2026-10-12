@@ -82,7 +82,6 @@ public:
     virtual BOOL GetPacket(CPacket *);
     // Observed nonvirtual helpers; names are OURS.
     void ClearServices();
-    void ClearSessions();
     void ClearConnections();
     OursDPlayConn *FindConnection(DPID, unsigned long *);
     BOOL ReceiveHost(CPacket *);
@@ -469,6 +468,7 @@ DRESULT CDPlayDriver2::Init()
     return 1;
 }
 
+
 // Client 0x1f320. The final interface order follows native cleanup exactly.
 void CDPlayDriver2::Term()
 {
@@ -726,7 +726,7 @@ DWORD CDPlayDriver2::EnumerateSessions()
     if (ours_directPlay3_117c == 0 || m_pNetMgr == 0)
         return 0;
 
-    ClearSessions();
+    DeleteAndClearArray(ours_sessions50);   // Dynarray.h template; native Server out-of-line copy 0xa78e
     DPSESSIONDESC2 filter;
     memset(&filter, 0, sizeof(filter));
     filter.dwSize = 0x50;
@@ -923,18 +923,6 @@ DRESULT CDPlayDriver2::GetSessionName(char *out, DDWORD maxLen)
     return 0;
 }
 
-// Native 0x1f900 clear path owns every buffered session before freeing the array.
-void CDPlayDriver2::ClearSessions()
-{
-    DWORD count = ours_sessions50.GetSize();
-    for (DWORD i = 0; i < count; ++i)
-    {
-        OursDPlaySession *session = ours_sessions50[i];
-        if (session != 0)
-            delete session;
-    }
-    ours_sessions50.SetSize(0);
-}
 
 
 
@@ -1078,10 +1066,12 @@ BOOL CDPlayDriver2::ReceiveHost(CPacket *pPacket)
                     pConnection->ours_playerIDa0 = pCreated->dpId;
                     pConnection->m_pDriver = this;
 
-                    // Native order: notify first, append second. If either operation
-                    // fails, delete the connection without a compensating notification.
-                    if(!m_pNetMgr->NewConnectionNotify(pConnection) ||
-                       !ours_connections1168.Add(pConnection))
+                    // Native (Server notify call 0x9f24, Add call 0x9f3a with no result test) and the Shogo debug body (0x17e3a): notify first; on
+                    // success append and ignore Add's result, otherwise delete the connection (same shape as
+                    // AddServerPlayerConnection).
+                    if(m_pNetMgr->NewConnectionNotify(pConnection))
+                        ours_connections1168.Add(pConnection);
+                    else
                         delete pConnection;
                 }
             }
@@ -1257,19 +1247,31 @@ DRESULT CDPlayDriver2::GetLobbyLaunchInfo(void **out)
 
 DRESULT CDPlayDriver2::HostLobbyLaunchSession(NetHost *host)
 {
+    // OURS: the second guard sits inside the first block (Server debug 0xa255 jne to the
+    // common path; native 0xa26e jne 0xa2b6 skips both checks when the lobby is set).
     if (!ours_lobby3_1184) {
         void *settings;
         GetLobbyLaunchInfo(&settings);
+        if (!ours_lobby3_1184)
+            RETURN_ERROR(1, DPlayDriver2::HostLobbyLaunchSession, DE_ERROR);
     }
-    if (!ours_lobby3_1184)
-        RETURN_ERROR(1, DPlayDriver2::HostLobbyLaunchSession, DE_ERROR);
     if (!(ours_lobbySettings1188->dwFlags & DPLCONNECTION_CREATESESSION))
         RETURN_ERROR(1, DPlayDriver2::HostLobbyLaunchSession, DE_INVALIDPARAMS);
+    // OURS: separate guards and one HRESULT local reused for both IDirectPlay results
+    // (Server debug 0xa255 [ebp-4]; native zero-reg compares); ours_directPlay3_117c is zeroed before QI.
+    HRESULT result;
     ours_directPlay2_1178 = 0;
-    if (ours_lobby3_1184->Connect(0, &ours_directPlay2_1178, 0) != DP_OK || !ours_directPlay2_1178)
+    result = ours_lobby3_1184->Connect(0, &ours_directPlay2_1178, 0);
+    if (result != DP_OK)
         RETURN_ERROR(1, DPlayDriver2::HostLobbyLaunchSession, DE_CANTINITDIRECTPLAY);
-    if (ours_directPlay2_1178->QueryInterface(IID_IDirectPlay3A,
-        (void **)&ours_directPlay3_117c) != DP_OK || !ours_directPlay3_117c)
+    if (!ours_directPlay2_1178)
+        RETURN_ERROR(1, DPlayDriver2::HostLobbyLaunchSession, DE_CANTINITDIRECTPLAY);
+    ours_directPlay3_117c = 0;
+    result = ours_directPlay2_1178->QueryInterface(IID_IDirectPlay3A,
+        (void **)&ours_directPlay3_117c);
+    if (result != DP_OK)
+        return 0;
+    if (!ours_directPlay3_117c)
         return 0;
     return HostSession(host);
 }
@@ -1278,12 +1280,19 @@ DRESULT CDPlayDriver2::JoinLobbyLaunchSession()
 {
     if (!m_pNetMgr || !ours_lobby3_1184 || !ours_lobbySettings1188 ||
         !(ours_lobbySettings1188->dwFlags & DPLCONNECTION_JOINSESSION)) return FALSE;
-    if (ours_lobby3_1184->Connect(0, &ours_directPlay2_1178, 0) != DP_OK || !ours_directPlay2_1178)
+    // OURS: each output interface is cleared before its call (Server debug 0x18700 and 0x1874f;
+    // native zero stores before each call) and the HRESULT local is named.
+    HRESULT result;
+    ours_directPlay2_1178 = 0;
+    result = ours_lobby3_1184->Connect(0, &ours_directPlay2_1178, 0);
+    if (result != DP_OK || !ours_directPlay2_1178)
         return FALSE;
-    if (ours_directPlay2_1178->QueryInterface(IID_IDirectPlay3A,
-        (void **)&ours_directPlay3_117c) != DP_OK || !ours_directPlay3_117c)
+    ours_directPlay3_117c = 0;
+    result = ours_directPlay2_1178->QueryInterface(IID_IDirectPlay3A,
+        (void **)&ours_directPlay3_117c);
+    if (result != DP_OK || !ours_directPlay3_117c)
         return FALSE;
-    ClearSessions();
+    DeleteAndClearArray(ours_sessions50);   // Dynarray.h template; native Server out-of-line copy 0xa78e
     ours_state1158 = ours_currentSession5c.SetDesc(ours_lobbySettings1188->lpSessionDesc);
     ours_hostMode11b0 = FALSE;
     if (!AddServerPlayerConnection()) return FALSE;
