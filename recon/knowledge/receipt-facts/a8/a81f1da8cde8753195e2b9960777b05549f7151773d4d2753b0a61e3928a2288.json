@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"default_word":"0000803f","initial_word":"0000803f","module":"soft.ren","name":"g_CV_LodScale","offset":0,"size":4,"type":"float"},{"default_word":"0000803f","initial_word":"0000803f","module":"glx.ren","name":"g_CV_LodScale","offset":0,"size":4,"type":"float"}]}

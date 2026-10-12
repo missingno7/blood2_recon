@@ -51,7 +51,7 @@ extern DVector g_GlobalLightScale;               // B2 +0x52a34, common_draw.cpp
 extern uint32 g_CloudMapSize[2];                 // B2 +0x52cac, d3d_draw.cpp provider.
 extern uint32 g_CloudMapMask[2];                 // B2 +0x52ca4, d3d_draw.cpp provider.
 extern uint8 *g_pCloudMapIntensity;              // B2 +0x52cb4, d3d_draw.cpp provider.
-int g_CV_CloudMapLight = 1;                          // B2 +0x4e10c, CloudMapLight console link.
+extern int g_CV_CloudMapLight; // Common convar provider owns native linked storage.
 
 // Ordinary global views of three independently measured output locations.
 DVector ours_ModelInverseLightColor;             // B2 +0x52354; byte-grid/cloud contribution.
@@ -490,7 +490,7 @@ typedef char OursAssert_ModelVertexSize[(sizeof(OursModelVertex) == 0x1c) ? 1 : 
 
 extern MainWorld *g_pMainWorld;
 // CVar names/links/defaults measured in both tables; C++ owners are OURS.
-int g_CV_EnvMapEnable, g_CV_EnvMapAll; // both defaults and initial BSS are zero.
+extern int g_CV_EnvMapEnable, g_CV_EnvMapAll; // Common convar provider owns native linked storage.
 extern int g_CV_CoolFog;                // B2 +0x52bec, verified by console-variable table.
 
 extern OursModelData *ours_ModelCurrentData; // B2 +0x5241c.

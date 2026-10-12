@@ -77,7 +77,7 @@ struct D3DDeviceCaps
 extern D3DDeviceCaps g_DeviceCaps;			// 0x100530a4, d3d_init.cpp
 typedef char OURS_TextureCapsOffsetCheck[(offsetof(D3DDeviceCaps, m_TriCaps) + offsetof(D3DPRIMCAPS, dwTextureCaps) == 0x150) ? 1 : -1];
 // RConVar OptimizeSurfaces: B2 0x4e2c0 -> int0x52c2c, SDK0x442ac -> int0x48c1c; default0.
-int g_CV_OptimizeSurfaces;
+extern int g_CV_OptimizeSurfaces; // Common convar provider owns native linked storage.
 
 extern int		g_bNoBilinear;			// 0x10052c5c (ours)
 extern int		g_CV_Bilinear;			// 0x10052b54 (ours: the "Bilinear" console variable)

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"default_word":"00008841","initial_word":"00008841","module":"soft.ren","name":"g_CV_ShadowZRange","offset":0,"size":4,"type":"float"},{"default_word":"00008841","initial_word":"00008841","module":"glx.ren","name":"g_CV_ShadowZRange","offset":0,"size":4,"type":"float"}]}

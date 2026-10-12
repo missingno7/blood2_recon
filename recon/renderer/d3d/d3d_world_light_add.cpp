@@ -71,7 +71,7 @@ typedef char LightAddNodeSize[(sizeof(Node)==0x34)?1:-1];
 typedef char LightAddLinkSize[(sizeof(LightLink)==8)?1:-1];
 typedef char LightAddLitPolySize[(sizeof(LitPoly)==8)?1:-1];
 
-int g_CV_DynamicLightWorld = 1;    // OURS label: B2 CVar table entry "DynamicLight", link +0x4e164.
+extern int g_CV_DynamicLightWorld; // Common convar provider owns native linked storage.
 extern uint32 g_nNumObjectDynamicLights;
 extern DynamicLight *g_ObjectDynamicLights[];
 extern WorldBsp *g_pWorldBsp;        // +0x52a64; renderer ABI view, root at WorldBsp +0x44.

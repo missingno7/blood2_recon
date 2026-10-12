@@ -37,7 +37,7 @@ DDWORD g_WarbleIndex;                       // existing common/drawmodel.cpp nom
 float g_WarbleTable1[32];                    // B2 +0x5242c; sole candidate storage
 float g_WarbleTable2[32];                    // B2 +0x524ac; sole candidate storage
 // NativeBSS is zero; RConVar row20 float-link initializes WarbleScale to0.92.
-float g_CV_WarbleScale;               // B2 +0x52c50
+extern float g_CV_WarbleScale; // Common convar provider owns native linked storage.
 extern DLink g_SolidModelList;               // B2 +0x523f0
 extern DLink g_TranslucentModelList;         // B2 +0x523e4
 

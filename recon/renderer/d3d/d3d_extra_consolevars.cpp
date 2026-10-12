@@ -40,11 +40,11 @@ extern DWORD g_MipMapBias;                      // d3d_init.cpp, raw state value
 // Console-variable links identified in the shipping 20-byte RConVar table.
 // These OURS ordinary owners use the measured defaults. RConVar link/table
 // source remains an explicit integration dependency; no fixed placement is used.
-float ours_CV_Gamma4e114 = 100.0f;
-int ours_CV_FogR4e124 = 255;
-int ours_CV_FogG4e128 = 255;
-int ours_CV_FogB4e12c = 255;
-int ours_CV_Dither4e18c = 1;
+extern float ours_CV_Gamma4e114; // Common convar provider owns native linked storage.
+extern int ours_CV_FogR4e124; // Common convar provider owns native linked storage.
+extern int ours_CV_FogG4e128; // Common convar provider owns native linked storage.
+extern int ours_CV_FogB4e12c; // Common convar provider owns native linked storage.
+extern int ours_CV_Dither4e18c; // Common convar provider owns native linked storage.
 
 // Ordinary recovered cache owners; labels OURS, initial flags zero. Fields
 // are independent C++ variables, with no fixed addresses or placement rules.

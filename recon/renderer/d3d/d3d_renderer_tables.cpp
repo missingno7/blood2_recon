@@ -1,3 +1,6 @@
+// RECONSTRUCTED SOURCE: common console responsibility in existing renderer data TU.
+// Original Windows emitting filename/TU remains unknown; RENDERER_D3D guards actual backend object handlers.
+#ifdef RENDERER_D3D
 // OURS: binary-guided renderer data/API closure; written-unproven ordinary source.
 // Table records and link storage are ordinary C++ globals. Names marked OURS are provisional.
 // Source providers already present in other TUs stay extern here; this TU defines only storage
@@ -48,6 +51,23 @@ ObjectHandler g_ObjectHandlers[10] =
     { 0, 0, 0, 0, d3d_ProcessWorldModel }
 };
 
+
+// Existing SDK model storage has no SDK convar-table witness; ownership unchanged.
+#ifdef D3D_SDK242
+uint32 ours_ModelAlternatePlaneMode = 0x00000000u; // OWNERSHIP: sole current source provider; initial words measured in both images.
+#endif
+
+#endif
+
+// RECONSTRUCTED SOURCE: review-only common console table/storage replacement.
+// BINARY_GUIDED: every row/default/linked storage initial word independently measured
+// in all four unmodified PE oracles and corroborated by both original Shogo ELF tables.
+// AUTHENTIC sibling source/ELF: ordinary direct int/float links, g_ConVars, and arrays.
+// Existing canonical storage interfaces/types are retained. OURS labels include
+// RConVar and several globals; native B2 source spellings and exact owning TU are uncertain.
+// Replacement only: remove former g_ConVars and migrated storage definitions per
+// coherent-results.json; never link this alongside another table/storage provider.
+#include "r_common.h"
 // Keep the exact nominal tag used by common_stuff.cpp; this must remain a 20-byte record.
 struct RConVar
 {
@@ -65,20 +85,22 @@ typedef char RConVarSize[(sizeof(RConVar) == 20) ? 1 : -1];
 #define NUM_RCONVARS 95
 #endif
 #endif
-extern int g_CV_EnvMapEnable;
-extern int g_CV_OptimizeSurfaces;
-extern float g_CV_WarbleScale;
-extern int g_CV_EnvMapAll;
-extern int g_CV_CloudMapLight;
-extern float ours_CV_Gamma4e114;
-extern int ours_CV_FogR4e124;
-extern int ours_CV_FogG4e128;
-extern int ours_CV_FogB4e12c;
-extern int g_CV_DynamicLightWorld;
-extern int g_CV_ShadowLodOffset;
-extern int g_CV_MaxModelShadows;
-extern int ours_CV_Dither4e18c;
+int g_CV_EnvMapEnable; // Original linked storage; moved from current source owner below.
+int g_CV_OptimizeSurfaces; // Original linked storage; moved from current source owner below.
+float g_CV_WarbleScale; // Original linked storage; moved from current source owner below.
+int g_CV_EnvMapAll; // Original linked storage; moved from current source owner below.
+int g_CV_CloudMapLight = 1; // Original linked storage; moved from current source owner below.
+float ours_CV_Gamma4e114 = 100.0f; // Original linked storage; moved from current source owner below.
+int ours_CV_FogR4e124 = 255; // Original linked storage; moved from current source owner below.
+int ours_CV_FogG4e128 = 255; // Original linked storage; moved from current source owner below.
+int ours_CV_FogB4e12c = 255; // Original linked storage; moved from current source owner below.
+int g_CV_DynamicLightWorld = 1; // Original linked storage; moved from current source owner below.
+int g_CV_ShadowLodOffset = 100; // Original linked storage; moved from current source owner below.
+int g_CV_MaxModelShadows = 1; // Original linked storage; moved from current source owner below.
+int ours_CV_Dither4e18c = 1; // Original linked storage; moved from current source owner below.
+#ifndef D3D_SDK242
 uint32 ours_ModelAlternatePlaneMode = 0x00000000u; // OWNERSHIP: sole current source provider; initial words measured in both images.
+#endif
 float g_CV_ColorScale = 0.0f; // OWNERSHIP: sole current source provider; initial words measured in both images.
 uint32 ours_ModelTextureFeature = 0x00000001u; // OWNERSHIP: sole current source provider; initial words measured in both images.
 float ours_CVarStorage_52c90 = 0.0f; // OWNERSHIP: sole current source provider; initial words measured in both images.

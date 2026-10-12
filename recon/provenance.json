@@ -4559,6 +4559,15 @@
    },
    "evidence": [
     "recon/experiments/renderer_source5_evidence.md"
+   ],
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T063457831894Z-renderer-convars-root-integration-1012-8746d5c5e59a.json",
+     "gate": "recon/results/20261012T063344577343Z-worker-10f2ff2fc173.json",
+     "source_sha256": "5d8ee7e48fc815a9809059458fba5f00db6256a4e37491eee87103e1cb3ee4fd",
+     "source_responsibility": "Shared console table/storage reconstructed responsibility in existing renderer data TU; native all4 records/initial words, original ELF symbols and source ancestry. Original Windows emitting filename/TU unknown. Existing names/types retained; actual backend handlers guarded with existing define.",
+     "strict_code_delta": 0
+    }
    ]
   },
   "recon/renderer/common/3d_ops.cpp": {
@@ -23220,7 +23229,16 @@
     }
    ],
    "active_native_bytes_b2": 7525,
-   "behavioral_limits": "SDK dispatcher10d60 ignores the three incoming addresses and calls fixed blend helper34d30; compiling B2 callback logic with SDK flags does not establish SDK behavior. Policy/template object interpretation remains hypothesis."
+   "behavioral_limits": "SDK dispatcher10d60 ignores the three incoming addresses and calls fixed blend helper34d30; compiling B2 callback logic with SDK flags does not establish SDK behavior. Policy/template object interpretation remains hypothesis.",
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T063457831894Z-renderer-convars-root-integration-1012-8746d5c5e59a.json",
+     "gate": "recon/results/20261012T063344577343Z-worker-10f2ff2fc173.json",
+     "source_sha256": "af6d0b9670a87f8fb338f4195b65950e652def5df895f3b592209c3edb9beddf",
+     "source_responsibility": "Shared console table/storage reconstructed responsibility in existing renderer data TU; native all4 records/initial words, original ELF symbols and source ancestry. Original Windows emitting filename/TU unknown. Existing names/types retained; actual backend handlers guarded with existing define.",
+     "strict_code_delta": 0
+    }
+   ]
   },
   "recon/renderer/d3d/d3d_model_backend.cpp": {
    "origin": "binary-guided own",
@@ -24221,7 +24239,16 @@
     "last_publication": "recon/results/20261008T004527775836Z-worker-9efc2ada9a64.json",
     "source_sha256": "437cd575a8fb90442236a75ca3dafd8b607b5cd0e663333e1d23c11465bc8915",
     "evidence_note": "recon/experiments/renderer_source4_evidence.md"
-   }
+   },
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T063457831894Z-renderer-convars-root-integration-1012-8746d5c5e59a.json",
+     "gate": "recon/results/20261012T063344577343Z-worker-10f2ff2fc173.json",
+     "source_sha256": "acadf39cf4b5f8d18809ee1feeb5731129b7e41e879a653697d0618b82d4346a",
+     "source_responsibility": "Shared console table/storage reconstructed responsibility in existing renderer data TU; native all4 records/initial words, original ELF symbols and source ancestry. Original Windows emitting filename/TU unknown. Existing names/types retained; actual backend handlers guarded with existing define.",
+     "strict_code_delta": 0
+    }
+   ]
   },
   "recon/renderer/d3d/d3d_model_frame_lighting.cpp": {
    "origin": "binary-guided own",
@@ -24502,7 +24529,16 @@
     "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
     "source_sha256": "5669a461cf2ce1d31a6d7631f4f94894521b9f5eead1b3b6ed02db921c9b57c2",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
-   }
+   },
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T063457831894Z-renderer-convars-root-integration-1012-8746d5c5e59a.json",
+     "gate": "recon/results/20261012T063344577343Z-worker-10f2ff2fc173.json",
+     "source_sha256": "9452edc72c200908e3d143f191677adf8c7877f854a11d830c286f22ae2eb303",
+     "source_responsibility": "Shared console table/storage reconstructed responsibility in existing renderer data TU; native all4 records/initial words, original ELF symbols and source ancestry. Original Windows emitting filename/TU unknown. Existing names/types retained; actual backend handlers guarded with existing define.",
+     "strict_code_delta": 0
+    }
+   ]
   },
   "recon/renderer/d3d/d3d_model_shadow_helpers.cpp": {
    "origin": "binary-guided own",
@@ -24591,7 +24627,16 @@
     "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
     "source_sha256": "754006f990844464bcf8534f1991319ff2261a4744b7610bec3d1f5b2f07a7b3",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
-   }
+   },
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T063457831894Z-renderer-convars-root-integration-1012-8746d5c5e59a.json",
+     "gate": "recon/results/20261012T063344577343Z-worker-10f2ff2fc173.json",
+     "source_sha256": "5272c5364da8785f398d61b4c0745b564f611543a6e293f87b7d1acc5af987c8",
+     "source_responsibility": "Shared console table/storage reconstructed responsibility in existing renderer data TU; native all4 records/initial words, original ELF symbols and source ancestry. Original Windows emitting filename/TU unknown. Existing names/types retained; actual backend handlers guarded with existing define.",
+     "strict_code_delta": 0
+    }
+   ]
   },
   "recon/renderer/d3d/d3d_model_shadow_preframe_12840.cpp": {
    "origin": "binary-guided own",
@@ -24722,6 +24767,15 @@
      "evidence": "recon/experiments/renderer_converge1_evidence.md",
      "publication": "recon/results/20261008T044627708458Z-worker-91b1a2949c28.json",
      "source_sha256": "5b528dd950ced9ba563f2b9edbcac1052677c28c6e2dfe42dcf78a586dd2380b"
+    }
+   ],
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T063457831894Z-renderer-convars-root-integration-1012-8746d5c5e59a.json",
+     "gate": "recon/results/20261012T063344577343Z-worker-10f2ff2fc173.json",
+     "source_sha256": "e95bca4699fc275f76a8521673189462bf0be62727a66a610381cf0d5082e2de",
+     "source_responsibility": "Shared console table/storage reconstructed responsibility in existing renderer data TU; native all4 records/initial words, original ELF symbols and source ancestry. Original Windows emitting filename/TU unknown. Existing names/types retained; actual backend handlers guarded with existing define.",
+     "strict_code_delta": 0
     }
    ]
   },
@@ -24959,7 +25013,16 @@
     "gate_receipts": [
      "recon/results/20261008T031006383570Z-worker-98695081663c.json"
     ]
-   }
+   },
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T063457831894Z-renderer-convars-root-integration-1012-8746d5c5e59a.json",
+     "gate": "recon/results/20261012T063344577343Z-worker-10f2ff2fc173.json",
+     "source_sha256": "4f65235fe3192ac2e4e85d1d4e580e3107149696929113187b3769810642a8d3",
+     "source_responsibility": "Shared console table/storage reconstructed responsibility in existing renderer data TU; native all4 records/initial words, original ELF symbols and source ancestry. Original Windows emitting filename/TU unknown. Existing names/types retained; actual backend handlers guarded with existing define.",
+     "strict_code_delta": 0
+    }
+   ]
   },
   "recon/renderer/d3d/d3d_world_visibility_storage.cpp": {
    "origin": "binary-guided own",

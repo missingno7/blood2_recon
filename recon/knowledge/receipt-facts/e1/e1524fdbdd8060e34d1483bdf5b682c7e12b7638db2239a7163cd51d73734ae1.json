@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"default_word":"0000803f","initial_word":"01000000","module":"soft.ren","name":"g_CV_LightAddPoly","offset":0,"size":4,"type":"int"},{"default_word":"0000803f","initial_word":"01000000","module":"glx.ren","name":"g_CV_LightAddPoly","offset":0,"size":4,"type":"int"}]}

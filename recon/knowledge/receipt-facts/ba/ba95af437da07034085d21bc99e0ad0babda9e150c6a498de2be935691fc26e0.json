@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"line":17,"text":"BaseConVar* g_pConVars\t= NULL;"},{"line":67,"text":"\tfor(pCur=g_pConVars; pCur; pCur=pCur->m_pNext)"},{"line":79,"text":"\tfor(pCur=g_pConVars; pCur; pCur=pCur->m_pNext)"},{"line":81,"text":"\t\tpCur->SetFloat(g_pStruct->GetParameterValueFloat(pCur->m_hParam));"}]}

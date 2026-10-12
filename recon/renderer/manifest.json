@@ -3192,11 +3192,15 @@
    "source": "recon/renderer/d3d/d3d_renderer_tables.cpp",
    "modules": [
     "d3d.ren",
-    "d3d.ren@sdk24.2a"
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
    ],
    "functions": {
     "d3d.ren": {},
-    "d3d.ren@sdk24.2a": {}
+    "soft.ren": {},
+    "d3d.ren@sdk24.2a": {},
+    "soft.ren@sdk24.2a": {}
    },
    "include_dirs": [
     "recon/renderer/include",
@@ -3207,6 +3211,9 @@
    ],
    "defines": {
     "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ],
+    "soft.ren@sdk24.2a": [
      "D3D_SDK242"
     ]
    }

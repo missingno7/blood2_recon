@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"default_word":"0000c842","initial_word":"0000c842","module":"soft.ren","name":"g_CV_Gamma","offset":0,"size":4,"type":"float"},{"default_word":"0000c842","initial_word":"0000c842","module":"glx.ren","name":"g_CV_Gamma","offset":0,"size":4,"type":"float"}]}

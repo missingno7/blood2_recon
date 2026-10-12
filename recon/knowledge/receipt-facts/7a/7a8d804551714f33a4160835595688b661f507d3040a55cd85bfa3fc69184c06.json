@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"default_word":"00000000","initial_word":"00000000","module":"soft.ren","name":"g_CV_MipmapBias","offset":0,"size":4,"type":"float"},{"default_word":"00000000","initial_word":"00000000","module":"glx.ren","name":"g_CV_MipmapBias","offset":0,"size":4,"type":"float"}]}

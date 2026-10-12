@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"default_word":"0000af43","initial_word":"0000af43","module":"soft.ren","name":"g_ModelDists","offset":8,"size":12,"type":"float"},{"default_word":"0000af43","initial_word":"0000af43","module":"glx.ren","name":"g_ModelDists","offset":8,"size":12,"type":"float"}]}

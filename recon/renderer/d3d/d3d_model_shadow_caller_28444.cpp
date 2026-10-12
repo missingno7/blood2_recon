@@ -48,8 +48,8 @@ extern LPDIRECT3DDEVICE3 g_pD3DDevice;             // B2 +0x10053238
 extern int g_bShadows;                              // canonical d3d_init global, B2 +0x10053210
 // The RConVar table links these integer globals directly. Defaults are backed
 // by entries 82/83 at table RVA 0x4e194 (float defaults round to 100 and 1).
-int g_CV_ShadowLodOffset = 100;                     // OURS owner, link RVA +0x4e170
-int g_CV_MaxModelShadows = 1;                       // OURS owner, link RVA +0x4e174
+extern int g_CV_ShadowLodOffset; // Common convar provider owns native linked storage.
+extern int g_CV_MaxModelShadows; // Common convar provider owns native linked storage.
 extern int g_NormalTextureStage;                    // canonical renderer texture-stage global, B2 +0x1005307c
 extern RTexture *g_pBoundTextures[2];               // canonical partial RTexture cache, B2 +0x10053560
 
