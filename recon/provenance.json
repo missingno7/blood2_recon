@@ -23416,6 +23416,17 @@
      "worker": "region-lead-5",
      "note": "Native wrappers use synchronous model_Load, not laterCLoaderThread falsefriend. Shogo highconfidenceWorldModelExtraInit/LoadSprite signatures plus native callbacks/ten-entrytable supportownership. Ordinarynativeerrorcallbacks/cache/list/leech/streamflow recovered; failurerelease absence preserved. Parent ownsABI integration; neutral registrationbaseline only untilpromotion."
     }
+   ],
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T065030256277Z-client-loader-root-integration-1012-e57089610206.json",
+     "gate": "recon/results/20261012T064722799040Z-worker-7c13d06f8d19.json",
+     "source_sha256": "aec6fab03e3edf9ad09897bac942abb04e54871b5a648e592b0b183ec8353033",
+     "source_control_flow": "Surviving AVP2 setupobject positive identifier nesting plus independent native synchronous loader ABI and error branches. Existing source owner hypothesis/offset OURS views retained.",
+     "new_exact_extents": 1,
+     "new_unique_native_bytes": 416,
+     "LoadModel": "UNPROVEN, improved size/control-flow only"
+    }
    ]
   },
   "recon/engine/units/engine_jupiter/musicdriver.cpp": {

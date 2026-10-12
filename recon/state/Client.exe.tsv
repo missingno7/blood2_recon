@@ -1948,6 +1948,7 @@ serverde_impl.obj	_$E5	0x4e3e0	16	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_
 serverde_impl.obj	_$E7	0x4e410	16	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	_$E8	0x4e400	16	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 setupobject.obj	?ContainerExtraInit@@YAKPAVCClientMgr@@PAVDObject@@PAUInternalObjectSetup_t@@H@Z	0x58eb0	64	EXACT_MATCH	recon/engine/units/engine_avp2/setupobject.cpp
+setupobject.obj	?LoadSprite@@YAKPAVCClientMgr@@PAUFileRef_t@@PAPAUSprite_t@@@Z	0x58970	416	EXACT_MATCH	recon/engine/units/engine_avp2/setupobject.cpp
 setupobject.obj	?ModelExtraInit@@YAKPAVCClientMgr@@PAVDObject@@PAUInternalObjectSetup_t@@H@Z	0x58d10	96	EXACT_MATCH	recon/engine/units/engine_avp2/setupobject.cpp
 setupobject.obj	?SpriteExtraInit@@YAKPAVCClientMgr@@PAVDObject@@PAUInternalObjectSetup_t@@H@Z	0x58e60	80	EXACT_MATCH	recon/engine/units/engine_avp2/setupobject.cpp
 setupobject.obj	?WorldModelExtraInit@@YAKPAVCClientMgr@@PAVDObject@@PAUInternalObjectSetup_t@@H@Z	0x58d70	240	EXACT_MATCH	recon/engine/units/engine_avp2/setupobject.cpp

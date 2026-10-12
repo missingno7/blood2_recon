@@ -116,40 +116,44 @@ DRESULT LoadSprite(CClientMgr *pClientMgr, FileRef_t *pRef, Sprite_t **ppSprite)
     *ppSprite = 0;
     pFilename = cf_GetFilename(pClientMgr->m_hFileMgr, pRef);
     pIdent = cf_GetFileIdentifier(pClientMgr->m_hFileMgr, pRef, 2); // native push 2: TYPECODE_SPRITE
-    if (!pIdent)
+    // OURS source reconstruction: native positive identifier branch preserves
+    // the distinct stream-error exit and tail identifier-error exit.
+    if (pIdent)
     {
-        cm_SetupError(pClientMgr, DE_MISSINGSPRITEFILE, (char *)pFilename);
-        RETURN_ERROR_PARAM(1, LoadSprite, DE_MISSINGSPRITEFILE, pFilename);
-    }
+        if (pIdent->m_pData)
+        {
+            pSprite = (Sprite_t *)pIdent->m_pData;
+        }
+        else
+        {
+            pStream = cf_OpenFile(pClientMgr->m_hFileMgr, pRef);
+            if (!pStream)
+            {
+                cm_SetupError(pClientMgr, DE_MISSINGSPRITEFILE, (char *)pFilename);
+                RETURN_ERROR_PARAM(1, LoadSprite, DE_MISSINGSPRITEFILE, pFilename);
+            }
 
-    if (pIdent->m_pData)
-    {
-        pSprite = (Sprite_t *)pIdent->m_pData;
+            if (g_DebugLevel >= 2)
+                dsi_PrintToConsole("Loading sprite: %s\n",
+                    (char *)cf_GetFilename(pClientMgr->m_hFileMgr, pRef));
+
+            pSprite = spr_Create(pClientMgr, pStream);
+            if (!pSprite)
+            {
+                // The native invalid-sprite path reports the error without a stream Release edge.
+                cm_SetupError(pClientMgr, DE_INVALIDSPRITEFILE, (char *)pFilename);
+                RETURN_ERROR_PARAM(1, LoadSprite, DE_INVALIDSPRITEFILE, pFilename);
+            }
+
+            pIdent->m_pData = pSprite;
+            dl_AddHead(&pClientMgr->m_Sprites, (DLink *)pSprite, pSprite);
+            pStream->Release();
+        }
     }
     else
     {
-        pStream = cf_OpenFile(pClientMgr->m_hFileMgr, pRef);
-        if (!pStream)
-        {
-            cm_SetupError(pClientMgr, DE_MISSINGSPRITEFILE, (char *)pFilename);
-            RETURN_ERROR_PARAM(1, LoadSprite, DE_MISSINGSPRITEFILE, pFilename);
-        }
-
-        if (g_DebugLevel >= 2)
-            dsi_PrintToConsole("Loading sprite: %s\n",
-                (char *)cf_GetFilename(pClientMgr->m_hFileMgr, pRef));
-
-        pSprite = spr_Create(pClientMgr, pStream);
-        if (!pSprite)
-        {
-            // The native invalid-sprite path reports the error without a stream Release edge.
-            cm_SetupError(pClientMgr, DE_INVALIDSPRITEFILE, (char *)pFilename);
-            RETURN_ERROR_PARAM(1, LoadSprite, DE_INVALIDSPRITEFILE, pFilename);
-        }
-
-        pIdent->m_pData = pSprite;
-        dl_AddHead(&pClientMgr->m_Sprites, (DLink *)pSprite, pSprite);
-        pStream->Release();
+        cm_SetupError(pClientMgr, DE_MISSINGSPRITEFILE, (char *)pFilename);
+        RETURN_ERROR_PARAM(1, LoadSprite, DE_MISSINGSPRITEFILE, pFilename);
     }
 
     *ppSprite = pSprite;
@@ -169,56 +173,60 @@ DRESULT LoadModel(CClientMgr *pClientMgr, FileRef_t *pRef, Model **ppModel)
     *ppModel = 0;
     pFilename = cf_GetFilename(pClientMgr->m_hFileMgr, pRef);
     pIdent = cf_GetFileIdentifier(pClientMgr->m_hFileMgr, pRef, 1); // native push 1: TYPECODE_MODEL
-    if (!pIdent)
+    // OURS source reconstruction: native positive identifier branch preserves
+    // the distinct stream-error exit and tail identifier-error exit.
+    if (pIdent)
     {
-        cm_SetupError(pClientMgr, DE_MISSINGMODELFILE, pFilename);
-        RETURN_ERROR_PARAM(1, LoadModel, DE_MISSINGMODELFILE, pFilename);
-    }
+        if (pIdent->m_pData)
+        {
+            *ppModel = (Model *)pIdent->m_pData;
+            return DE_OK;
+        }
 
-    if (pIdent->m_pData)
-    {
-        *ppModel = (Model *)pIdent->m_pData;
+        pStream = cf_OpenFile(pClientMgr->m_hFileMgr, pRef);
+        if (!pStream)
+        {
+            cm_SetupError(pClientMgr, DE_MISSINGMODELFILE, pFilename);
+            RETURN_ERROR_PARAM(1, LoadModel, DE_MISSINGMODELFILE, pFilename);
+        }
+
+        if (g_DebugLevel >= 2)
+            dsi_PrintToConsole("(Client) loading model: %s", (char *)pFilename);
+
+        pModel = model_Load(pStream);
+        if (!pModel)
+        {
+            // No stream Release edge occurs on this native failure path.
+            cm_SetupError(pClientMgr, DE_INVALIDMODELFILE, pFilename);
+            RETURN_ERROR_PARAM(1, LoadModel, DE_INVALIDMODELFILE, pFilename);
+        }
+
+        // Native CClientMgr model-list head is +0xa34; Model begins with DLink.
+        pModelListHead = &pClientMgr->m_Models.m_Head;
+        dl_Insert(pModelListHead, &pModel->m_Link);
+        pModel->m_pFilename = model_AddToStringList(pModel, (char *)pFilename);
+
+        // Native Model Nexus head is +0x34; FileIdentifier::m_pData is +0x00.
+        pLeech = (Leech*)sb_Allocate(&g_LeechBank);
+        if (pLeech)
+        {
+            pLeech->m_pDef = &g_ClientModelLeechDef;
+            pLeech->m_pUserData = pIdent;
+            pLeechHead = (DLink *)&pModel->m_Nexus.m_LeechHead;
+            dl_Insert(pLeechHead, &pLeech->m_Link);
+            pLeech->m_Link.m_pData = pLeech;
+        }
+
+        pIdent->m_pData = pModel;
+        pStream->Release();
+        *ppModel = pModel;
         return DE_OK;
     }
-
-    pStream = cf_OpenFile(pClientMgr->m_hFileMgr, pRef);
-    if (!pStream)
+    else
     {
         cm_SetupError(pClientMgr, DE_MISSINGMODELFILE, pFilename);
         RETURN_ERROR_PARAM(1, LoadModel, DE_MISSINGMODELFILE, pFilename);
     }
-
-    if (g_DebugLevel >= 2)
-        dsi_PrintToConsole("(Client) loading model: %s", (char *)pFilename);
-
-    pModel = model_Load(pStream);
-    if (!pModel)
-    {
-        // No stream Release edge occurs on this native failure path.
-        cm_SetupError(pClientMgr, DE_INVALIDMODELFILE, pFilename);
-        RETURN_ERROR_PARAM(1, LoadModel, DE_INVALIDMODELFILE, pFilename);
-    }
-
-    // Native CClientMgr model-list head is +0xa34; Model begins with DLink.
-    pModelListHead = &pClientMgr->m_Models.m_Head;
-    dl_Insert(pModelListHead, &pModel->m_Link);
-    pModel->m_pFilename = model_AddToStringList(pModel, (char *)pFilename);
-
-    // Native Model Nexus head is +0x34; FileIdentifier::m_pData is +0x00.
-    pLeech = (Leech*)sb_Allocate(&g_LeechBank);
-    if (pLeech)
-    {
-        pLeech->m_pDef = &g_ClientModelLeechDef;
-        pLeech->m_pUserData = pIdent;
-        pLeechHead = (DLink *)&pModel->m_Nexus.m_LeechHead;
-        dl_Insert(pLeechHead, &pLeech->m_Link);
-        pLeech->m_Link.m_pData = pLeech;
-    }
-
-    pIdent->m_pData = pModel;
-    pStream->Release();
-    *ppModel = pModel;
-    return DE_OK;
 }
 
 static DRESULT ModelExtraInit(CClientMgr *pClientMgr, DObject *pObject,

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Restore the native Client LoadModel512B and LoadSprite416B control-flow by preserving separate native identifier/stream failure paths, retain every5strict callback and all outside-TU parents. One coherent source-only trial; no global/header edits."}
