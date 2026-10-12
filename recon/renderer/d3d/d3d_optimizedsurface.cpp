@@ -263,107 +263,116 @@ int ours_CreateOptimizedTiles(RSurface *pSurface, TextureFormat *pFormatArg, uin
 	return 1;
 }
 
-static uint32 OURS_NextTileTextureSize(uint32 remaining)
+// LT1 tile sizes: the Jupiter table (static uint32 g_ValidTileSizes[] = {2..64}) with 128 added (0x1004e900,
+// 7 entries; 128-pixel tiles).
+static uint32 g_ValidTileSizes[] = {2, 4, 8, 16, 32, 64, 128};
+#define NUM_VALIDTILESIZES (sizeof(g_ValidTileSizes) / sizeof(g_ValidTileSizes[0]))
+
+// Jupiter d3d_GetValidTileSize; static here (inlined by both loops, no out-of-line copy in d3d.ren).
+static uint32 d3d_GetValidTileSize(uint32 size)
 {
-	uint32 size = 2;
-	while (size < remaining && size < 128)
-		size <<= 1;
-	return size;
+	for (uint32 i=0; i < NUM_VALIDTILESIZES; ++i) {
+		if (size < g_ValidTileSizes[i]) {
+			return g_ValidTileSizes[i]; } }
+	return g_ValidTileSizes[NUM_VALIDTILESIZES-1];
 }
 
-// OURS: optimized-surface vtable body recovered from 0x1e3a0.
+// Back-evolved from the Jupiter/Talon d3d_OptimizeSurface (SIBLING_SOURCE_GUIDED): LT1 has 128-pixel tiles, a
+// DirectDraw surface plus its IDirect3DTexture2 interface per tile, and no last-transparent-colour field.
 int d3d_OptimizeSurface(RSurface *pSurface, uint32 transparentColor)
 {
-	uint32 width, height, countX, countY, allocationBytes;
-	uint32 tileX, tileY, startX, startY, remainingW, remainingH;
-	uint32 sizeW, sizeH;
-	OptTiles *pTiles;
+	uint32 x, y, tileXSize, tileYSize;
+	uint32 nTilesX, nTilesY;
 	TextureFormat *pFormat;
-	OURS_TextureFormatView *pFormatView;
-	DDSURFACEDESC2 ddsd;
+	OptTile *pTile;
+	DDSURFACEDESC2 desc;
 
-	if (!pSurface || !g_CV_OptimizeSurfaces || (g_DeviceCaps.m_TriCaps.dwTextureCaps & 0x20))
+	if (!pSurface || !g_CV_OptimizeSurfaces || (g_DeviceCaps.m_TriCaps.dwTextureCaps & D3DPTEXTURECAPS_SQUAREONLY))
 		return 0;
+
+	// Do we have a texture format we can use?
 	pFormat = g_TextureFormats[3];
 	if (!pFormat)
 		return 0;
-	pFormatView = (OURS_TextureFormatView*)pFormat;
 
-	pTiles = (OptTiles*)pSurface->m_pTiles;
-	if (pTiles)
-	{
-		if (ours_CreateOptimizedTiles(pSurface, pFormat, transparentColor))
-			return 1;
-		d3d_DestroyTiles(pSurface);
-		return 0;
-	}
-
-	width = pSurface->m_Desc.dwWidth;
-	height = pSurface->m_Desc.dwHeight;
-	countX = width >> 7;
-	countY = height >> 7;
-	if ((countX << 7) != width)
-		++countX;
-	if ((countY << 7) != height)
-		++countY;
-	if (!countX || !countY)
-		return 0;
-
-	allocationBytes = (countX * countY - 1) * 0x20 + 0x28;
-	pSurface->m_pTiles = dalloc_z(allocationBytes);
+	// Create the tiles if there aren't any yet.
 	if (!pSurface->m_pTiles)
-		return 0;
-	pTiles = (OptTiles*)pSurface->m_pTiles;
-	pTiles->m_nTilesX = countX;
-	pTiles->m_nTilesY = countY;
-
-	for (tileX = 0; tileX < countX; ++tileX)
 	{
-		startX = tileX * 128;
-		remainingW = width - startX;
-		sizeW = OURS_NextTileTextureSize(remainingW);
-		for (tileY = 0; tileY < countY; ++tileY)
+		// How many tiles do we need?
+		nTilesX = pSurface->m_Desc.dwWidth >> 7;
+		nTilesY = pSurface->m_Desc.dwHeight >> 7;
+		if ((nTilesX << 7) != pSurface->m_Desc.dwWidth)
+			nTilesX++;
+		if ((nTilesY << 7) != pSurface->m_Desc.dwHeight)
+			nTilesY++;
+
+		if (nTilesX == 0 && nTilesY == 0)
+			return 0;
+
+		// allocate the memory and setup the tile holder
+		pSurface->m_pTiles = dalloc_z(sizeof(OptTiles) + sizeof(OptTile) * ((nTilesX * nTilesY) - 1));
+		if (!pSurface->m_pTiles)
+			return 0;
+
+		((OptTiles*)pSurface->m_pTiles)->m_nTilesX = nTilesX;
+		((OptTiles*)pSurface->m_pTiles)->m_nTilesY = nTilesY;
+
+		// now go through each tile and setup the dimensions
+		for (x = 0; x < nTilesX; ++x)
 		{
-			OptTile *pTile = &pTiles->m_Tiles[tileY * countX + tileX];
-			startY = tileY * 128;
-			remainingH = height - startY;
-			sizeH = OURS_NextTileTextureSize(remainingH);
+			tileXSize = pSurface->m_Desc.dwWidth - x * 128;
+			tileXSize = d3d_GetValidTileSize(tileXSize);
 
-			// The second test is re-read after the external DirectDraw calls can mutate globals.
-			if (g_DeviceCaps.m_TriCaps.dwTextureCaps & 0x20)
+			for (y = 0; y < nTilesY; ++y)
 			{
-				uint32 square = sizeW > sizeH ? sizeW : sizeH;
-				sizeW = square;
-				sizeH = square;
-			}
-			pTile->m_TextureWidth = sizeW;
-			pTile->m_TextureHeight = sizeH;
+				tileYSize = pSurface->m_Desc.dwHeight - y * 128;
+				tileYSize = d3d_GetValidTileSize(tileYSize);
 
-			memset(&ddsd, 0, sizeof(ddsd));
-			ddsd.dwSize = sizeof(ddsd);
-			ddsd.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
-			ddsd.ddsCaps.dwCaps = DDSCAPS_TEXTURE;
-			ddsd.dwWidth = sizeW;
-			ddsd.dwHeight = sizeH;
-			memcpy(&ddsd.ddpfPixelFormat, &pFormatView->m_PF, sizeof(pFormatView->m_PF));
-			if (g_pDirectDraw->CreateSurface(&ddsd, &pTile->m_pSurface, NULL) != DD_OK)
-			{
-				d3d_DestroyTiles(pSurface);
-				return 0;
-			}
-			if (pTile->m_pSurface->QueryInterface(IID_IDirect3DTexture2, (void**)&pTile->m_pTexture) != DD_OK)
-			{
-				d3d_DestroyTiles(pSurface);
-				return 0;
+				pTile = &((OptTiles*)pSurface->m_pTiles)->m_Tiles[y * nTilesX + x];
+
+				// handle square textures
+				if (g_DeviceCaps.m_TriCaps.dwTextureCaps & D3DPTEXTURECAPS_SQUAREONLY)
+				{
+					pTile->m_TextureWidth = DMAX(tileXSize, tileYSize);
+					pTile->m_TextureHeight = DMAX(tileXSize, tileYSize);
+				}
+				else
+				{
+					pTile->m_TextureWidth = tileXSize;
+					pTile->m_TextureHeight = tileYSize;
+				}
+
+				// Create the texture surface.
+				memset(&desc, 0, sizeof(desc));
+				desc.dwSize = sizeof(desc);
+				desc.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
+				desc.ddsCaps.dwCaps = DDSCAPS_TEXTURE;
+				desc.ddsCaps.dwCaps2 = DDSCAPS2_TEXTUREMANAGE;
+				desc.dwWidth = pTile->m_TextureWidth;
+				desc.dwHeight = pTile->m_TextureHeight;
+				memcpy(&desc.ddpfPixelFormat, &((OURS_TextureFormatView*)pFormat)->m_PF, sizeof(DDPIXELFORMAT));
+				if (g_pDirectDraw->CreateSurface(&desc, &pTile->m_pSurface, NULL) != DD_OK)
+				{
+					d3d_DestroyTiles(pSurface);
+					return 0;
+				}
+
+				if (pTile->m_pSurface->QueryInterface(IID_IDirect3DTexture2, (void**)&pTile->m_pTexture) != DD_OK)
+				{
+					d3d_DestroyTiles(pSurface);
+					return 0;
+				}
 			}
 		}
 	}
 
+	// Convert the data.
 	if (!ours_CreateOptimizedTiles(pSurface, pFormat, transparentColor))
 	{
 		d3d_DestroyTiles(pSurface);
 		return 0;
 	}
+
 	return 1;
 }
 
