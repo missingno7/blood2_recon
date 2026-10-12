@@ -615,70 +615,99 @@ void internal_Equals(LAsmMgr_t *mgr)
     lasm_OURSPushWords(left->type, *(unsigned long *)&left->value);
 }
 
-// OURS reconstructed formatter: the binary counts recognized conversions first, consumes that many
-// arguments plus the format LVar, supports %d/%f/%s and %%, then sends one completed string to +0x0c.
+// Statement form follows the Shogo 2.2 debug server body (debug 0x2bea8): count the %d/%f/%s
+// conversions, pop them with the format LVar, then format into one buffer (sprintf + strlen per
+// conversion; %% copies one '%') and hand it to the print callback. Local names are OURS.
 void internal_Printf(LAsmMgr_t *mgr)
 {
-    LVar_t *old_stack = g_lasm_stack;
-    LVar_t *format_value = old_stack - 1;
-    if (format_value->type != 2)
-    {
-        float value = lasm_ReadLVarFloat(format_value);
-        g_lasm_stack = format_value;
-        if (mgr->print_callback)
-            mgr->print_callback("%.3f", (double)value);
-        return;
-    }
+    char str[256];
+    char *pOut;
+    unsigned long iArg;
+    char *pStr;
+    LVar_t *pVar;
+    unsigned long nArgs;
+    float val;
 
-    char *format = *(char **)((char *)format_value + 4);
-    unsigned long conversions = 0;
-    for (char *p = format; *p; ++p)
-        if (*p == '%' && (p[1] == 'd' || p[1] == 'f' || p[1] == 's'))
-            ++conversions;
-    LVar_t *arguments = format_value - conversions;
-    g_lasm_stack = arguments;
-    char output[256];
-    char *out = output;
-    LVar_t *argument = arguments;
-    for (char *cursor = format; *cursor; ++cursor)
+    pVar = g_lasm_stack - 1;
+    if (pVar->type == 2)
     {
-        if (*cursor == '%' && cursor[1] == 'd')
+        nArgs = 0;
+        for (pStr = *(char **)((char *)pVar + 4); *pStr; pStr++)
         {
-            char piece[32];
-            sprintf(piece, "%d", (int)lasm_ReadLVarFloat(argument++));
-            for (char *q = piece; *q; ++q) *out++ = *q;
-            ++cursor;
+            if (*pStr == '%' && (pStr[1] == 'd' || pStr[1] == 'f' || pStr[1] == 's'))
+                nArgs++;
         }
-        else if (*cursor == '%' && cursor[1] == 'f')
+
+        g_lasm_stack -= nArgs + 1;
+
+        iArg = 0;
+        pStr = *(char **)((char *)pVar + 4);
+        pOut = str;
+        while (*pStr)
         {
-            char piece[64];
-            sprintf(piece, "%.3f", (double)lasm_ReadLVarFloat(argument++));
-            for (char *q = piece; *q; ++q) *out++ = *q;
-            ++cursor;
-        }
-        else if (*cursor == '%' && cursor[1] == 's')
-        {
-            if (argument->type == 2)
+            if (*pStr == '%')
             {
-                char *piece = *(char **)((char *)argument + 4);
-                while (*piece) *out++ = *piece++;
+                if (pStr[1] == 'd')
+                {
+                    val = lasm_ReadLVarFloat(&g_lasm_stack[iArg]);
+                    sprintf(pOut, "%d", (int)val);
+                    pOut += strlen(pOut);
+                    iArg++;
+                    pStr += 2;
+                }
+                else if (pStr[1] == 'f')
+                {
+                    val = lasm_ReadLVarFloat(&g_lasm_stack[iArg]);
+                    sprintf(pOut, "%.3f", val);
+                    pOut += strlen(pOut);
+                    iArg++;
+                    pStr += 2;
+                }
+                else if (pStr[1] == 's')
+                {
+                    pVar = &g_lasm_stack[iArg];
+                    if (pVar->type == 2)
+                    {
+                        sprintf(pOut, "%s", *(char **)((char *)pVar + 4));
+                        pOut += strlen(pOut);
+                    }
+                    iArg++;
+                    pStr += 2;
+                }
+                else if (pStr[1] == '%')
+                {
+                    *pOut = *pStr;
+                    pOut++;
+                    pStr++;
+                    pStr++;
+                }
+                else
+                {
+                    *pOut = *pStr;
+                    pOut++;
+                    pStr++;
+                }
             }
-            ++argument;
-            ++cursor;
+            else
+            {
+                *pOut = *pStr;
+                pOut++;
+                pStr++;
+            }
         }
-        else if (*cursor == '%' && cursor[1] == '%')
-        {
-            *out++ = '%';
-            ++cursor;
-        }
-        else
-            *out++ = *cursor;
-    }
-    *out = 0;
-    if (mgr->print_callback)
-        mgr->print_callback(output);
-}
 
+        *pOut = 0;
+        if (mgr->print_callback)
+            mgr->print_callback(str);
+    }
+    else
+    {
+        val = lasm_ReadLVarFloat(g_lasm_stack - 1);
+        g_lasm_stack--;
+        if (mgr->print_callback)
+            mgr->print_callback("%.3f", val);
+    }
+}
 // OURS measured VM entry: the dispatch table is opcode 0..4 (call, string, float, local ref, console ref).
 // Native evidence (both images) and Shogo debug body: the stack limit is formed from the code base first,
 // then return and stack slots are set from the same base; the cursor global is not written here.

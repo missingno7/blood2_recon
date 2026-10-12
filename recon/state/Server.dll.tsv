@@ -975,6 +975,7 @@ model_construct.obj	?model_FillFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView
 model_construct.obj	?model_FillNodePointerArray@@YAXPAUModelNodeArrayOwnerView@@PAUModelNodeStorageView@@PAK@Z	0x14a3e	73	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z	0x151d0	74	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_FinishGeometry@@YAXPAUModel_t@@@Z	0x13800	191	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
+model_construct.obj	?model_GetNodeTransform@@YAXPAUModel_t@@PAUModelAnim_t@@1KKMKPAUDMatrix@@2@Z	0x14f57	535	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_InternalLoad@@YAHPAUModel_t@@PAVDStream@@@Z	0x13906	1112	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_Load@@YAPAUModel_t@@PAVDStream@@@Z	0x138bf	71	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	?model_LoadAnimNode_36f60@@YAXPAUModel_t@@PAUModelLoadAnimationView@@PAUAnimNodeAnimationView@@2PAUModelNodeAnimationView@@PAVDStream@@@Z	0x14417	300	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp

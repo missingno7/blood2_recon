@@ -1164,15 +1164,14 @@ void model_BuildAllNodeArray(Model *pModel)
 }
 
 #include "quat_lt1.h"
-// LT1 API-generation view: genuine Shogo ELF symbol
-// quat_ConvertToMatrix__FR11DRotation_tR7DMatrix supplies this overload.
-// NOLF-derived canonical quaternion algorithm retained, with released LT1 types.
-// The distinct native model helper is Server14e40; float-array geometry helper8532
-// retains its own binding. This is a source/ABI hypothesis, not a placement trick.
-__inline void quat_ConvertToMatrix(DRotation &rotation, DMatrix &matrix)
+// Genuine Shogo Linux ELF symbol quat_ConvertToMatrixTransposed__FPfPA3_f
+// (float *, float [4][4]) supplies this routine. Native Server 0x14e40 stores the
+// transposed matrix column by column (xy-wz -> m[1][0], xy+wz -> m[0][1]); its
+// model-code callers keep the quaternion in a non-class static (no init guard in
+// Server 0x14f57). Body: NOLF-derived algorithm with transposed stores. The
+// non-transposed float-array helper Server 0x8532 keeps its own binding.
+__inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 {
-	float *pQuat = (float *)&rotation;
-	float (*mat)[4] = matrix.m;
 	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
 
 	// get the values for matrix calcuation...
@@ -1198,15 +1197,15 @@ __inline void quat_ConvertToMatrix(DRotation &rotation, DMatrix &matrix)
 
 	// Fill in matrix
 	mat[0][0] = 1.0f - (yy + zz);
-	mat[0][1] = xy - wz;
-	mat[0][2] = xz + wy;
+	mat[1][0] = xy - wz;
+	mat[2][0] = xz + wy;
 
-	mat[1][0] = xy + wz;
+	mat[0][1] = xy + wz;
 	mat[1][1] = 1.0f - (xx + zz);
-	mat[1][2] = yz - wx;
+	mat[2][1] = yz - wx;
 
-	mat[2][0] = xz - wy;
-	mat[2][1] = yz + wx;
+	mat[0][2] = xz - wy;
+	mat[1][2] = yz + wx;
 	mat[2][2] = 1.0f - (xx + yy);
 
 	mat[0][3] = mat[1][3] = mat[2][3] = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
@@ -1235,90 +1234,85 @@ DMatrix *ours_InterpolateAnimNodesRecursive(
     DMatrix *ours_parent_matrix,
     DMatrix *ours_output_cursor)
 {
-    // Client's two lazy local DVector objects are evidenced by the CRT callback
-    // registrations at 0x37940 and their one-byte `ret` callbacks at 0x382d0/2e0.
-    // The released _CVector<float> default constructor is empty; every component
-    // is assigned before use below. Do not hand-code the compiler's lifetime path.
-    static DVector ours_interpolated_node_scale;       // Client 0x490e80..0x490e88
-    static DVector ours_interpolated_node_translation; // Client 0x490ea8..0x490eb0
-
-    // Client stores these scratch values in static data (quat 0x490eb8, matrix
-    // copy 0x490ec8); Server counterparts are 0x4f000 and 0x4f010.
-    static DRotation ours_interpolated_rotation;
-    static DMatrix ours_saved_current_matrix;
-
-    ours_AnimKeyFrame1c *ours_key_a = ours_node_a->ours_keyframes + g_ModelTransformFrameA_OURS;
-    ours_AnimKeyFrame1c *ours_key_b = ours_node_b->ours_keyframes + g_ModelTransformFrameB_OURS;
+    // Statement form follows the Shogo 2.2 debug server body (debug 0x3114b):
+    // static key pointers, static rotation and matrix scratch, one local DMatrix,
+    // the saved output matrix pointer, and MAT_SET / MAT_COPY (released
+    // basetypes_de.h macros). Open: native has two init guards (the DVectors);
+    // a non-class quat here shifts the TU count context (Client GenerateGeometry),
+    // so quat stays DRotation until that context is resolved.
+    // Static-local names and order from the unstripped Shogo Linux server
+    // (model_RecurseAndCreateTransforms: mTemp, pKey1, pKey2, quat, scale, shift).
+    static DMatrix mTemp;                               // Server 0x4f010
+    static ours_AnimKeyFrame1c *pKey1;                  // Server 0x4efe0
+    static ours_AnimKeyFrame1c *pKey2;                  // Server 0x4efc4
+    static DRotation quat;                              // Server 0x4f000
+    static DVector scale;                               // Server 0x4efc8
+    static DVector shift;                               // Server 0x4eff0
     DMatrix ours_local_matrix;
-
-    quat_Slerp((float *)&ours_interpolated_rotation,
-               ours_key_a->ours_quaternion,
-               ours_key_b->ours_quaternion,
-               g_ModelTransformFraction_OURS);
-    quat_ConvertToMatrix(ours_interpolated_rotation, ours_local_matrix);
-
-    ours_local_matrix.m[0][3] = ours_key_a->ours_translation[0] +
-        (ours_key_b->ours_translation[0] - ours_key_a->ours_translation[0]) * g_ModelTransformFraction_OURS;
-    ours_local_matrix.m[1][3] = ours_key_a->ours_translation[1] +
-        (ours_key_b->ours_translation[1] - ours_key_a->ours_translation[1]) * g_ModelTransformFraction_OURS;
-    ours_local_matrix.m[2][3] = ours_key_a->ours_translation[2] +
-        (ours_key_b->ours_translation[2] - ours_key_a->ours_translation[2]) * g_ModelTransformFraction_OURS;
-
-    // This is parent * local. Client expands this matrix product in the body;
-    // Server 0x14baf calls its MatMul counterpart (Server RVA 0x8670).
-    MatMul(ours_output_cursor, ours_parent_matrix, &ours_local_matrix);
-
-    // Advance one 64-byte DMatrix, then let each child consume its full subtree.
-    DMatrix *ours_next_output = ours_output_cursor + 1;
-    ours_ModelNode38 *ours_model_node = ours_node_a->ours_model_node;
+    DMatrix *ours_current_matrix;
     unsigned int ours_child_index;
+
+    pKey1 = ours_node_a->ours_keyframes + g_ModelTransformFrameA_OURS;
+    pKey2 = ours_node_b->ours_keyframes + g_ModelTransformFrameB_OURS;
+
+    quat_Slerp((float *)&quat,
+               pKey1->ours_quaternion,
+               pKey2->ours_quaternion,
+               g_ModelTransformFraction_OURS);
+    quat_ConvertToMatrixTransposed((float *)&quat, ours_local_matrix.m);
+
+    ours_local_matrix.m[0][3] = pKey1->ours_translation[0] +
+        (pKey2->ours_translation[0] - pKey1->ours_translation[0]) * g_ModelTransformFraction_OURS;
+    ours_local_matrix.m[1][3] = pKey1->ours_translation[1] +
+        (pKey2->ours_translation[1] - pKey1->ours_translation[1]) * g_ModelTransformFraction_OURS;
+    ours_local_matrix.m[2][3] = pKey1->ours_translation[2] +
+        (pKey2->ours_translation[2] - pKey1->ours_translation[2]) * g_ModelTransformFraction_OURS;
+
+    // parent * local into this node's output slot, then advance past it.
+    ours_current_matrix = ours_output_cursor;
+    MatMul(ours_output_cursor, ours_parent_matrix, &ours_local_matrix);
+    ours_output_cursor++;
+
     for (ours_child_index = 0;
-         ours_child_index < ours_model_node->ours_child_count_34;
-         ++ours_child_index)
+         ours_child_index < ours_node_a->ours_model_node->ours_child_count_34;
+         ours_child_index++)
     {
-        ours_next_output = ours_InterpolateAnimNodesRecursive(
-            ours_node_a->ours_children + ours_child_index,
-            ours_node_b->ours_children + ours_child_index,
-            ours_output_cursor,
-            ours_next_output);
+        ours_output_cursor = ours_InterpolateAnimNodesRecursive(
+            &ours_node_a->ours_children[ours_child_index],
+            &ours_node_b->ours_children[ours_child_index],
+            ours_current_matrix,
+            ours_output_cursor);
     }
 
-    // The native post-order branch is after all children. Bit 2 is observed;
-    // its original semantic flag name is unresolved. It composes the interpolated
-    // AnimNode +0x10 scale and +0x1c translation onto this node's output matrix.
-    if (ours_model_node->ours_flags_2e & 4)
+    // Post-order: node flag value 4 composes the interpolated AnimNode +0x10
+    // scale and +0x1c translation onto this node's output matrix.
+    if (ours_node_a->ours_model_node->ours_flags_2e & 4)
     {
-        DMatrix ours_scale_translation;
-
-        ours_interpolated_node_scale.x = ours_node_a->ours_node_scale.x +
+        scale.x = ours_node_a->ours_node_scale.x +
             (ours_node_b->ours_node_scale.x - ours_node_a->ours_node_scale.x) * g_ModelTransformFraction_OURS;
-        ours_interpolated_node_scale.y = ours_node_a->ours_node_scale.y +
+        scale.y = ours_node_a->ours_node_scale.y +
             (ours_node_b->ours_node_scale.y - ours_node_a->ours_node_scale.y) * g_ModelTransformFraction_OURS;
-        ours_interpolated_node_scale.z = ours_node_a->ours_node_scale.z +
+        scale.z = ours_node_a->ours_node_scale.z +
             (ours_node_b->ours_node_scale.z - ours_node_a->ours_node_scale.z) * g_ModelTransformFraction_OURS;
 
-        ours_interpolated_node_translation.x = ours_node_a->ours_node_translation.x +
+        shift.x = ours_node_a->ours_node_translation.x +
             (ours_node_b->ours_node_translation.x - ours_node_a->ours_node_translation.x) * g_ModelTransformFraction_OURS;
-        ours_interpolated_node_translation.y = ours_node_a->ours_node_translation.y +
+        shift.y = ours_node_a->ours_node_translation.y +
             (ours_node_b->ours_node_translation.y - ours_node_a->ours_node_translation.y) * g_ModelTransformFraction_OURS;
-        ours_interpolated_node_translation.z = ours_node_a->ours_node_translation.z +
+        shift.z = ours_node_a->ours_node_translation.z +
             (ours_node_b->ours_node_translation.z - ours_node_a->ours_node_translation.z) * g_ModelTransformFraction_OURS;
 
-        Mat_Identity(&ours_scale_translation);
-        ours_scale_translation.m[0][0] = ours_interpolated_node_scale.x;
-        ours_scale_translation.m[1][1] = ours_interpolated_node_scale.y;
-        ours_scale_translation.m[2][2] = ours_interpolated_node_scale.z;
-        ours_scale_translation.m[0][3] = ours_interpolated_node_translation.x;
-        ours_scale_translation.m[1][3] = ours_interpolated_node_translation.y;
-        ours_scale_translation.m[2][3] = ours_interpolated_node_translation.z;
+        MAT_SET(ours_local_matrix,
+            scale.x, 0.0f, 0.0f, shift.x,
+            0.0f, scale.y, 0.0f, shift.y,
+            0.0f, 0.0f, scale.z, shift.z,
+            0.0f, 0.0f, 0.0f, 1.0f);
 
-        // MatMul's destination aliases its first input in the target call. The
-        // native code copies the current matrix to static storage before multiplying.
-        ours_saved_current_matrix = *ours_output_cursor;
-        MatMul(ours_output_cursor, &ours_saved_current_matrix, &ours_scale_translation);
+        MAT_COPY(mTemp, *ours_current_matrix);
+        MatMul(ours_current_matrix, &mTemp, &ours_local_matrix);
     }
 
-    return ours_next_output;
+    return ours_output_cursor;
 }
 
 typedef ModelAnim_t ModelAnim;
@@ -1358,8 +1352,6 @@ struct OursNodeTransformModelNodeView
     unsigned char ours_flags2e;
 };
 
-typedef char OursNodeTransformFrameSize[(sizeof(OursNodeTransformFrame1c) == 0x1c) ? 1 : -1];
-typedef char OursNodeTransformAnimNodeSize[(sizeof(OursNodeTransformAnimNode34) == 0x34) ? 1 : -1];
 
 extern unsigned long g_ModelTransformFrameA_OURS;
 extern unsigned long g_ModelTransformFrameB_OURS;
@@ -1372,35 +1364,32 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
                             DDWORD nodeIndex, DMatrix *pInstanceMatrix,
                             DMatrix *pOutputMatrix)
 {
-    OursNodeTransformAnimTableView *tableA;
-    OursNodeTransformAnimTableView *tableB;
+    // Statement form follows the Shogo 2.2 debug server body (debug 0x31556).
+    // Static-local names from the unstripped Shogo Linux server (pKey1, pKey2, quat).
+    static OursNodeTransformFrame1c *pKey1;
+    static OursNodeTransformFrame1c *pKey2;
+    static float quat[4];
+    DMatrix local;
     OursNodeTransformAnimNode34 *nodeA;
     OursNodeTransformAnimNode34 *nodeB;
-    OursNodeTransformModelNodeView *modelNodeA;
     DMatrix accumulated;
+    DMatrix composed;
 
-    (void)pModel;
     g_ModelTransformFrameA_OURS = frameA;
     g_ModelTransformFrameB_OURS = frameB;
     g_ModelTransformFraction_OURS = fraction;
 
-    tableA = (OursNodeTransformAnimTableView *)pAnimA;
-    tableB = (OursNodeTransformAnimTableView *)pAnimB;
-    nodeA = tableA->ours_nodes3c[nodeIndex];
-    nodeB = tableB->ours_nodes3c[nodeIndex];
-    modelNodeA = (OursNodeTransformModelNodeView *)nodeA->ours_modelNode00;
+    nodeA = ((OursNodeTransformAnimTableView *)pAnimA)->ours_nodes3c[nodeIndex];
+    nodeB = ((OursNodeTransformAnimTableView *)pAnimB)->ours_nodes3c[nodeIndex];
 
-    if (modelNodeA->ours_flags2e & 4)
+    if (((OursNodeTransformModelNodeView *)nodeA->ours_modelNode00)->ours_flags2e & 4)
     {
         float *affine = (float *)((unsigned char *)nodeB + 0x10);
-        memset(&accumulated, 0, sizeof(accumulated));
-        accumulated.m[0][0] = affine[0];
-        accumulated.m[1][1] = affine[1];
-        accumulated.m[2][2] = affine[2];
-        accumulated.m[0][3] = affine[3];
-        accumulated.m[1][3] = affine[4];
-        accumulated.m[2][3] = affine[5];
-        accumulated.m[3][3] = 1.0f;
+        MAT_SET(accumulated,
+            affine[0], 0.0f, 0.0f, affine[3],
+            0.0f, affine[1], 0.0f, affine[4],
+            0.0f, 0.0f, affine[2], affine[5],
+            0.0f, 0.0f, 0.0f, 1.0f);
     }
     else
     {
@@ -1409,40 +1398,29 @@ void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
 
     while (nodeA && nodeB)
     {
-        OursNodeTransformModelNodeView *currentModelNodeA =
-            (OursNodeTransformModelNodeView *)nodeA->ours_modelNode00;
-        OursNodeTransformFrame1c *keyA;
-        OursNodeTransformFrame1c *keyB;
-        DRotation rotation;
-        DMatrix pose;
-        DMatrix composed;
-
-        if ((currentModelNodeA->ours_flags2e & 4) && nodeA != nodeB)
+        if ((((OursNodeTransformModelNodeView *)nodeA->ours_modelNode00)->ours_flags2e & 4) && nodeA != nodeB)
         {
-            keyA = nodeA->ours_frames28 + g_ModelTransformFrameA_OURS;
-            keyB = keyA;
+            pKey2 = nodeA->ours_frames28 + g_ModelTransformFrameA_OURS;
+            pKey1 = pKey2;
         }
         else
         {
-            keyA = nodeA->ours_frames28 + g_ModelTransformFrameA_OURS;
-            keyB = nodeB->ours_frames28 + g_ModelTransformFrameB_OURS;
+            pKey1 = nodeA->ours_frames28 + g_ModelTransformFrameA_OURS;
+            pKey2 = nodeB->ours_frames28 + g_ModelTransformFrameB_OURS;
         }
 
-        quat_Slerp((float *)&rotation, keyA->ours_rotation, keyB->ours_rotation,
-                   g_ModelTransformFraction_OURS);
-        quat_ConvertToMatrix(rotation, pose);
-        pose.m[0][3] = keyA->ours_position[0] +
-            (keyB->ours_position[0] - keyA->ours_position[0]) *
-            g_ModelTransformFraction_OURS;
-        pose.m[1][3] = keyA->ours_position[1] +
-            (keyB->ours_position[1] - keyA->ours_position[1]) *
-            g_ModelTransformFraction_OURS;
-        pose.m[2][3] = keyA->ours_position[2] +
-            (keyB->ours_position[2] - keyA->ours_position[2]) *
-            g_ModelTransformFraction_OURS;
+        quat_Slerp(quat, pKey1->ours_rotation, pKey2->ours_rotation, g_ModelTransformFraction_OURS);
+        quat_ConvertToMatrixTransposed(quat, local.m);
+        local.m[0][3] = pKey1->ours_position[0] +
+            (pKey2->ours_position[0] - pKey1->ours_position[0]) * g_ModelTransformFraction_OURS;
+        local.m[1][3] = pKey1->ours_position[1] +
+            (pKey2->ours_position[1] - pKey1->ours_position[1]) * g_ModelTransformFraction_OURS;
+        local.m[2][3] = pKey1->ours_position[2] +
+            (pKey2->ours_position[2] - pKey1->ours_position[2]) * g_ModelTransformFraction_OURS;
 
-        MatMul(&composed, &pose, &accumulated);
-        accumulated = composed;
+        MatMul(&composed, &local, &accumulated);
+        MAT_COPY(accumulated, composed);
+
         nodeA = nodeA->ours_parent2c;
         nodeB = nodeB->ours_parent2c;
     }
