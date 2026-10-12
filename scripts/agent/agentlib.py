@@ -609,12 +609,38 @@ def acceptance_syntax_body(body):
                          'pragma/declspec: %s' % (forbidden_tokens(body) or ['#'])[:5])
 
 
+APPROVED_DIRECTIVES = ROOT / 'recon' / 'approved_directives.tsv'
+
+
+def approved_directives(path):
+    """Owner-approved, evidence-backed directive lines for one source file (recon/approved_directives.tsv:
+    path, exact directive line, approval, evidence). Only these exact lines may be introduced."""
+    if not path or not APPROVED_DIRECTIVES.is_file():
+        return []
+    rel = Path(path).as_posix()
+    rows = []
+    for line in APPROVED_DIRECTIVES.read_text(encoding='utf-8').splitlines()[1:]:
+        cols = line.split('\t')
+        if len(cols) >= 4 and cols[0] == rel and cols[1].strip() and cols[2].strip() and cols[3].strip():
+            rows.append(cols[1].strip())
+    return rows
+
+
+def _directive_lines(text, directive):
+    plain = re.sub(r'//[^\n]*|/\*.*?\*/', ' ', re.sub(r'\\\r?\n', '', text), flags=re.S)
+    return sum(1 for l in plain.splitlines() if l.strip() == directive)
+
+
 def acceptance_syntax_patch(edits):
-    """A patch may restructure (includes, declarations), but may not introduce asm/volatile/pragma tokens."""
+    """A patch may restructure (includes, declarations), but may not introduce asm/volatile/pragma tokens,
+    except the exact owner-approved directive lines recorded for that file in recon/approved_directives.tsv."""
     for e in edits:
         added = len(forbidden_tokens(e['new'])) - len(forbidden_tokens(e['old']))
         if added > 0:
-            raise ValueError('Patch introduces asm/volatile/pragma/declspec tokens: %s' % forbidden_tokens(e['new'])[:5])
+            allowed = sum(max(0, _directive_lines(e['new'], d) - _directive_lines(e['old'], d)) * len(forbidden_tokens(d))
+                          for d in approved_directives(e.get('file')))
+            if added > allowed:
+                raise ValueError('Patch introduces asm/volatile/pragma/declspec tokens: %s' % forbidden_tokens(e['new'])[:5])
 
 
 # ------------------------------------------------------------------------------------------------

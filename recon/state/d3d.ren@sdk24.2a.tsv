@@ -7,13 +7,14 @@ appheaders_inl_o1.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xfde0	9
 appheaders_inl_o1.obj	?MatVMul_InPlace_3x3@@YAXPAUDMatrix@@PAV?$_CVector@M@@@Z	0x106a0	64	EXACT_MATCH	recon/renderer/common/appheaders_inl_o1.cpp
 appheaders_inl_plain.obj	?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x2a960	112	EXACT_MATCH	recon/renderer/common/appheaders_inl.cpp
 appheaders_inl_plain.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xfde0	96	EXACT_MATCH	recon/renderer/common/appheaders_inl.cpp
+appheaders_inl_plain.obj	?Mat_Identity@@YAXPAUDMatrix@@@Z	0x281d0	64	EXACT_MATCH	recon/renderer/common/appheaders_inl.cpp
 appheaders_inl_plain.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	recon/renderer/common/appheaders_inl.cpp
 common_draw.obj	??0ViewBoxDef@@QAE@XZ	0xddd0	16	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	recon/renderer/common/common_draw.cpp
-common_draw.obj	?Mat_Identity@@YAXPAUDMatrix@@@Z	0x281d0	64	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_ClearLitPolyList@@YAXXZ	0x14a00	96	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_DrawCommonInit@@YAXXZ	0x14aa0	80	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_DrawCommonTerm@@YAXXZ	0x14a60	48	EXACT_MATCH	recon/renderer/common/common_draw.cpp
+common_draw.obj	?r_InitFrustrum2@@YAHPAUViewParams@@PAUViewBoxDef@@MMMMPAV?$_CVector@M@@PAUDRotation_t@@2@Z	0x15390	6720	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_InitFrustrum@@YAHPAUViewParams@@MMMMMMMMMMMPAV?$_CVector@M@@PAUDRotation_t@@@Z	0x16dd0	304	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_InitLitPolyList@@YAXXZ	0x14af0	16	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_IsPortalVisible@@YAHPAUUserPortal_t@@@Z	0x14850	352	EXACT_MATCH	recon/renderer/common/common_draw.cpp

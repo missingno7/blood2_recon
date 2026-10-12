@@ -79,6 +79,12 @@ not a distributed lease service; the coordinator assigns overlapping work delibe
 
 ## Integrate and verify
 
+Promotion refuses candidates that introduce `asm`/`volatile`/`#pragma`/`__declspec` tokens. The only exception is
+an exact directive line recorded for that exact source file in `recon/approved_directives.tsv` (path, directive,
+owner approval, evidence receipt). Rows are added only on an explicit owner decision backed by binary evidence,
+e.g. the optimization-off `#pragma optimize("", off)`/`on` pair around r_InitFrustrum2 (2026-10-12). They never
+relax strict verification.
+
 BareList source closure uses `python scripts/agent/promote.py --library BareList
 candidates/my-lane/BareList.cpp --allow-neutral`. This additive library path runs the normal
 three clean all-eight engine/renderer/driver builds, plus all eight linked released-game

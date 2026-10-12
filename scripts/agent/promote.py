@@ -201,7 +201,8 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 if kind == 'body':
                     A.acceptance_syntax_body(data.decode('latin-1'))
                 elif kind in ('source','region_source'):
-                    A.acceptance_syntax_patch([{'old': pre[A.tu_text_path(tu)].decode('latin-1'), 'new': data.decode('latin-1')}])
+                    A.acceptance_syntax_patch([{'old': pre[A.tu_text_path(tu)].decode('latin-1'), 'new': data.decode('latin-1'),
+                                                'file': A.tu_text_path(tu)}])
                 else:
                     A.acceptance_syntax_patch(A.load_patch(winner)['edits'])
                 originals = {rel: pre.get(rel) or (broot / rel).read_bytes() for rel in files}

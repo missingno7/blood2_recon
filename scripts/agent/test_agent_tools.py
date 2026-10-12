@@ -135,6 +135,26 @@ class SearchTests(Base):
         with self.assertRaisesRegex(ValueError, 'introduces'):
             A.acceptance_syntax_patch([{'old': 'int x;', 'new': 'volatile int x;'}])
         A.acceptance_syntax_patch([{'old': 'volatile int x;', 'new': 'volatile int  x;'}])   # existing token kept
+        # owner-approved directive lines: exact line, exact file only
+        saved = A.APPROVED_DIRECTIVES
+        with tempfile.TemporaryDirectory() as d:
+            A.APPROVED_DIRECTIVES = Path(d) / 'approved_directives.tsv'
+            A.APPROVED_DIRECTIVES.write_text('path\tdirective\tapproval\tevidence\n'
+                                             'recon/x.cpp\t#pragma optimize("", off)\towner\treceipt\n', encoding='utf-8')
+            try:
+                A.acceptance_syntax_patch([{'old': 'int f();', 'new': '#pragma optimize("", off)\nint f();',
+                                            'file': 'recon/x.cpp'}])
+                with self.assertRaisesRegex(ValueError, 'introduces'):
+                    A.acceptance_syntax_patch([{'old': 'int f();', 'new': '#pragma optimize("", off)\nint f();',
+                                                'file': 'recon/y.cpp'}])
+                with self.assertRaisesRegex(ValueError, 'introduces'):
+                    A.acceptance_syntax_patch([{'old': 'int f();', 'new': '#pragma optimize("as", on)\nint f();',
+                                                'file': 'recon/x.cpp'}])
+                with self.assertRaisesRegex(ValueError, 'introduces'):
+                    A.acceptance_syntax_patch([{'old': 'int f();', 'new': '#pragma optimize("", off)\n_asm nop\nint f();',
+                                                'file': 'recon/x.cpp'}])
+            finally:
+                A.APPROVED_DIRECTIVES = saved
 
 class ReproducibilityTests(Base):
     def test_unproven_codegen_drift_does_not_hide_proof_fact_changes(self):

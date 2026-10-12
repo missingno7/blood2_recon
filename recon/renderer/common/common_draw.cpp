@@ -3,7 +3,7 @@
 // Original TU: common_draw.cpp (Shogo sibling symbols); AVP2-Reconstructed descendant seed, licence unclear.
 // OURS: LT1 field declarations and observed sky/perspective/frustum operations from binary reads.
 // Strict helpers verified with scripts/build_renderer.py on Blood II 2.1 and SDK 24.2a, d3d and soft.
-// r_InitFrustrum2 remains UNPROVEN: floating-point evaluation/order and integer rounding need reconstruction.
+// r_InitFrustrum2 is strict (2026-10-12): Jupiter d3d_InitFrustum2 form under the LithTech optimize-off pragma.
 // Blood II reconstruction -- LT1 renderers, common draw unit (best-effort closure): the portal visibility test, the projection cache
 // of a ViewParams, the lit-poly list of the frame, the unit's StructBanks and the renderer's ViewParams. d3d.ren 2.1
 // 0x13310-0x135bb (ICL 3.0 -O1 -Qip: frame-pointer and push-style code), soft.ren 2.1 0x1760-0x1a3b (-O2 -Qip), LithTech
@@ -31,8 +31,8 @@ struct ViewParams
     int m_Rect[4];                             // +0x01c
     float m_fScreenMinX, m_fScreenMaxX;        // +0x02c
     float m_fScreenMinY, m_fScreenMaxY;        // +0x034
-    int m_nScreenMinX, m_nScreenMinY;          // +0x03c
-    int m_nScreenMaxX, m_nScreenMaxY;          // +0x044
+    int m_nScreenMinX, m_nScreenMaxX;          // +0x03c (rounded from the float bounds in this order)
+    int m_nScreenMinY, m_nScreenMaxY;          // +0x044
     uint8 m_Unknown04c[8];                      // +0x04c
     float m_fScreenWidth, m_fScreenHeight;      // +0x054
     float m_fHalfScreenWidth, m_fHalfScreenHeight; // +0x05c
@@ -56,7 +56,7 @@ struct ViewParams
     DPlane m_CSClipPlanes[6];                    // +0x270
     DPlane m_ClipPlanes[6];                      // +0x2d0
     DPlane m_ReallyCloseClipPlanes[6];            // +0x330
-    DVector m_Right, m_Up, m_Forward;             // OURS: observed basis +0x390/+0x39c/+0x3a8
+    DVector m_Up, m_Right, m_Forward;             // +0x390/+0x39c/+0x3a8 (Jupiter ViewParams order)
     DVector m_Pos;                               // +0x3b4
     DVector m_SkyViewPos;                        // +0x3c0
 };
@@ -138,174 +138,6 @@ void r_SetupSkyStuff()
 void r_SetupPerspectiveMatrix(DMatrix *pMatrix, float nearZ, float farZ);
 void r_SetupFastProjection(ViewParams *pParams);
 
-// OURS: observed LT1 algorithm from d3d.ren r_InitFrustrum2 (0x13e00); not strict.
-// Uses the existing renderer RoundFloatToInt with the current x87 rounding mode; evaluation/storage order remains unproven.
-// Its observed caller converts integer viewport bounds to floats, but the general float-input case is unproven.
-int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,
-	float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
-    DVector *pPos, DRotation *pRot, DVector *pScale)
-{
-    DMatrix mRotation, mBackTranslate, mTempWorld, mScale, mShear, mFOVScale;
-    DMatrix mDevice, mBackTransform, mProjectionTransform;
-    DVector forwardVec, zPlanePos;
-    float xFarZ, yFarZ;
-	float leftX, rightX, topY, bottomY, normalZ;
-    float qx, qy, qz, qw, qScale;
-    float xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
-	uint32 i;
-
-    memcpy(&pParams->m_ViewBox, pViewBox, 0x1c);
-    pParams->m_Pos = *pPos;
-	pParams->m_NearZ = pViewBox->m_NearZ;
-	pParams->m_FarZ = pViewBox->m_FarZ;
-	if (pParams->m_FarZ < 3.0f) pParams->m_FarZ = 3.0f;
-    if (pParams->m_FarZ > 50000.0f) pParams->m_FarZ = 50000.0f;
-	pParams->m_ClipFarZ = pParams->m_FarZ;
-
-    float viewportCoordinates[4] = {screenMinX, screenMinY, screenMaxX, screenMaxY};
-    for (i=0; i<4; ++i)
-        pParams->m_Rect[i] = RoundFloatToInt(viewportCoordinates[i]);
-	pParams->m_fScreenMinX = (float)pParams->m_Rect[0];
-	pParams->m_fScreenMinY = (float)pParams->m_Rect[1];
-	pParams->m_fScreenMaxX = (float)pParams->m_Rect[2] - 1.0f;
-	pParams->m_fScreenMaxY = (float)pParams->m_Rect[3] - 1.0f;
-    pParams->m_nScreenMinX = (int)(pParams->m_fScreenMinX);
-    pParams->m_nScreenMinY = (int)(pParams->m_fScreenMinY);
-    pParams->m_nScreenMaxX = (int)(pParams->m_fScreenMaxX);
-    pParams->m_nScreenMaxY = (int)(pParams->m_fScreenMaxY);
-
-    qx = pRot->m_Vec.x; qy = pRot->m_Vec.y; qz = pRot->m_Vec.z; qw = pRot->m_Spin;
-    qScale = 2.0f / ((qx*qx) + (qy*qy) + (qz*qz) + (qw*qw));
-    xs = qx*qScale; ys = qy*qScale; zs = qz*qScale;
-    wx = qw*xs; wy = qw*ys; wz = qw*zs;
-    xx = qx*xs; xy = qx*ys; xz = qx*zs;
-    yy = qy*ys; yz = qy*zs; zz = qz*zs;
-    MAT_SET(mRotation,
-        1.0f-(yy+zz), xy-wz, xz+wy, 0.0f,
-        xy+wz, 1.0f-(xx+zz), yz-wx, 0.0f,
-        xz-wy, yz+wx, 1.0f-(xx+yy), 0.0f,
-        0.0f, 0.0f, 0.0f, 1.0f);
-
-    // Expanded ordinary matrix operations: the target stores the basis directly and
-    // swaps the 3x3 off-diagonal terms before composing the view transform.
-    pParams->m_Up.x = mRotation.m[0][0];
-    pParams->m_Up.y = mRotation.m[1][0];
-    pParams->m_Up.z = mRotation.m[2][0];
-    pParams->m_Right.x = mRotation.m[0][1];
-    pParams->m_Right.y = mRotation.m[1][1];
-    pParams->m_Right.z = mRotation.m[2][1];
-    pParams->m_Forward.x = mRotation.m[0][2];
-    pParams->m_Forward.y = mRotation.m[1][2];
-    pParams->m_Forward.z = mRotation.m[2][2];
-    float matrixTemp;
-    matrixTemp = mRotation.m[0][1]; mRotation.m[0][1] = mRotation.m[1][0]; mRotation.m[1][0] = matrixTemp;
-    matrixTemp = mRotation.m[0][2]; mRotation.m[0][2] = mRotation.m[2][0]; mRotation.m[2][0] = matrixTemp;
-    matrixTemp = mRotation.m[1][2]; mRotation.m[1][2] = mRotation.m[2][1]; mRotation.m[2][1] = matrixTemp;
-    MAT_SET(mBackTranslate,
-        1.0f, 0.0f, 0.0f, -pPos->x,
-        0.0f, 1.0f, 0.0f, -pPos->y,
-        0.0f, 0.0f, 1.0f, -pPos->z,
-        0.0f, 0.0f, 0.0f, 1.0f);
-	MatMul(&mTempWorld, &mRotation, &mBackTranslate);
-    MAT_SET(mScale,
-        pScale->x, 0, 0, 0,
-        0, pScale->y, 0, 0,
-        0, 0, pScale->z, 0,
-        0, 0, 0, 1.0f);
-    MatMul(&pParams->m_mInvView, &mScale, &mTempWorld);
-    MAT_SET(mShear,
-        1.0f, 0.0f, (0.0f-pViewBox->m_COP.x)/pViewBox->m_COP.z, 0.0f,
-        0.0f, 1.0f, (0.0f-pViewBox->m_COP.y)/pViewBox->m_COP.z, 0.0f,
-		0.0f, 0.0f, 1.0f, 0.0f,
-		0.0f, 0.0f, 0.0f, 1.0f);
-	pParams->m_fFovXScale = pViewBox->m_COP.z / pViewBox->m_WindowSize[0];
-	pParams->m_fFovYScale = pViewBox->m_COP.z / pViewBox->m_WindowSize[1];
-    MAT_SET(mFOVScale,
-        pParams->m_fFovXScale, 0, 0, 0,
-        0, pParams->m_fFovYScale, 0, 0,
-        0, 0, 1.0f, 0,
-        0, 0, 0, 1.0f);
-    MatMul(&mProjectionTransform, &mFOVScale, &mShear);
-    MatMul(&pParams->m_mView, &mProjectionTransform, &pParams->m_mInvView);
-
-    r_SetupPerspectiveMatrix(&pParams->m_mProjection, pViewBox->m_NearZ, pParams->m_FarZ);
-    pParams->m_fScreenWidth = screenMaxX - screenMinX;
-    pParams->m_fScreenHeight = screenMaxY - screenMinY;
-	pParams->m_fHalfScreenWidth = pParams->m_fScreenWidth * 0.5f;
-	pParams->m_fHalfScreenHeight = pParams->m_fScreenHeight * 0.5f;
-	pParams->m_fInvHalfScreenWidth = 1.0f / pParams->m_fHalfScreenWidth;
-	pParams->m_fInvHalfScreenHeight = 1.0f / pParams->m_fHalfScreenHeight;
-	pParams->m_fScreenCenterX = pParams->m_fHalfScreenWidth + screenMinX;
-	pParams->m_fScreenCenterY = pParams->m_fHalfScreenHeight + screenMinY;
-	pParams->m_fProjectionScaleX = pParams->m_fHalfScreenWidth * pParams->m_fFovXScale;
-	pParams->m_fProjectionScaleY = pParams->m_fHalfScreenHeight * pParams->m_fFovYScale;
-	pParams->m_fInvProjectionScaleX = 1.0f / pParams->m_fProjectionScaleX;
-	pParams->m_fInvProjectionScaleY = 1.0f / pParams->m_fProjectionScaleY;
-	pParams->m_fProjectionScaleProduct = pParams->m_fProjectionScaleY * pParams->m_fProjectionScaleX;
-    Mat_Identity(&mDevice);
-	mDevice.m[0][0] = pParams->m_fHalfScreenWidth - 0.0001f;
-	mDevice.m[0][3] = pParams->m_fScreenCenterX;
-	mDevice.m[1][1] = -(pParams->m_fHalfScreenHeight - 0.0001f);
-	mDevice.m[1][3] = pParams->m_fScreenCenterY;
-    MatMul(&pParams->m_DeviceTimesProjection, &mDevice, &pParams->m_mProjection);
-    MatMul(&pParams->m_FullTransform, &pParams->m_DeviceTimesProjection, &pParams->m_mView);
-    r_SetupFastProjection(pParams);
-
-	xFarZ = (pParams->m_FarZ * pViewBox->m_WindowSize[0]) / pViewBox->m_COP.z;
-	yFarZ = (pViewBox->m_WindowSize[1] * pParams->m_FarZ) / pViewBox->m_COP.z;
-	pParams->m_ViewPoints[0].Init(0.0f, 0.0f, 0.0f);
-	pParams->m_ViewPoints[1].Init(-xFarZ, yFarZ, pParams->m_FarZ);
-	pParams->m_ViewPoints[2].Init(xFarZ, yFarZ, pParams->m_FarZ);
-	pParams->m_ViewPoints[3].Init(-xFarZ, -yFarZ, pParams->m_FarZ);
-	pParams->m_ViewPoints[4].Init(xFarZ, -yFarZ, pParams->m_FarZ);
-    for (i=0; i<5; ++i)
-	{
-        MatVMul_InPlace_Transposed3x3(&pParams->m_mInvView, &pParams->m_ViewPoints[i]);
-        pParams->m_ViewPoints[i] += *pPos;
-	}
-
-	leftX = pViewBox->m_COP.x - pViewBox->m_WindowSize[0];
-	rightX = pViewBox->m_COP.x + pViewBox->m_WindowSize[0];
-	topY = pViewBox->m_COP.y + pViewBox->m_WindowSize[1];
-	bottomY = pViewBox->m_COP.y - pViewBox->m_WindowSize[1];
-	normalZ = pViewBox->m_COP.z;
-    pParams->m_CSClipPlanes[0].m_Normal.Init(0.0f,0.0f,1.0f);
-	pParams->m_CSClipPlanes[0].m_Dist = 1.0f;
-    pParams->m_CSClipPlanes[1].m_Normal.Init(0.0f,0.0f,-1.0f);
-	pParams->m_CSClipPlanes[1].m_Dist = -pParams->m_FarZ;
-    pParams->m_CSClipPlanes[2].m_Normal.Init(normalZ,0.0f,-leftX);
-    pParams->m_CSClipPlanes[4].m_Normal.Init(-normalZ,0.0f,rightX);
-    pParams->m_CSClipPlanes[3].m_Normal.Init(0.0f,-normalZ,topY);
-    pParams->m_CSClipPlanes[5].m_Normal.Init(0.0f,normalZ,-bottomY);
-	pParams->m_CSClipPlanes[2].m_Normal.Norm();
-	pParams->m_CSClipPlanes[3].m_Normal.Norm();
-	pParams->m_CSClipPlanes[4].m_Normal.Norm();
-	pParams->m_CSClipPlanes[5].m_Normal.Norm();
-	pParams->m_CSClipPlanes[3].m_Dist = pParams->m_CSClipPlanes[5].m_Dist = 0.0f;
-	pParams->m_CSClipPlanes[2].m_Dist = pParams->m_CSClipPlanes[4].m_Dist = 0.0f;
-    mBackTransform = pParams->m_mInvView;
-	MatTranspose3x3(&mBackTransform);
-    for (i=2; i<6; ++i)
-		{
-			MatVMul_3x3(&pParams->m_ClipPlanes[i].m_Normal, &mBackTransform, &pParams->m_CSClipPlanes[i].m_Normal);
-        pParams->m_ClipPlanes[i].m_Dist = pParams->m_ClipPlanes[i].m_Normal.Dot(*pPos);
-    }
-	forwardVec.Init(mRotation.m[2][0], mRotation.m[2][1], mRotation.m[2][2]);
-	zPlanePos = forwardVec * pViewBox->m_NearZ;
-    zPlanePos += *pPos;
-    MatVMul_3x3(&pParams->m_ClipPlanes[0].m_Normal, &mBackTransform, &pParams->m_CSClipPlanes[0].m_Normal);
-    pParams->m_ClipPlanes[0].m_Dist = pParams->m_ClipPlanes[0].m_Normal.Dot(zPlanePos);
-	zPlanePos = forwardVec * pParams->m_FarZ;
-    zPlanePos += *pPos;
-    MatVMul_3x3(&pParams->m_ClipPlanes[1].m_Normal, &mBackTransform, &pParams->m_CSClipPlanes[1].m_Normal);
-    pParams->m_ClipPlanes[1].m_Dist = pParams->m_ClipPlanes[1].m_Normal.Dot(zPlanePos);
-    memcpy(pParams->m_ReallyCloseClipPlanes, pParams->m_ClipPlanes, sizeof(pParams->m_ClipPlanes));
-    zPlanePos = forwardVec * 0.01f;
-    zPlanePos += *pPos;
-    pParams->m_ReallyCloseClipPlanes[0].m_Dist = pParams->m_ClipPlanes[0].m_Normal.Dot(zPlanePos);
-    r_SetupSkyStuff();
-    return 1;
-}
 
 int r_IsPortalVisible(UserPortal_t *pPortal)
 {
@@ -380,18 +212,15 @@ void r_DrawCommonTerm()
 
 ViewParams g_ViewParams;
 
-void r_DrawCommonInit()
-{
-	sb_Init2(&g_LightLinkBank, sizeof(LightLink), 64, 64);
-	sb_Init2(&g_LitPolyBank, sizeof(LitPoly), 64, 64);
-	sb_Init2(&g_DLinkBank, sizeof(DLink), 512, 2048);
-}
+int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,
+	float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
+	DVector *pPos, DRotation *pRot, DVector *pScale);
 
-void r_InitLitPolyList()
-{
-	g_LitPolyHead = 0;
-	}
 
+// Definition order (2026-10-12 measurement): ICL 3.0 -Qip defers functions that call inline candidates and
+// compiles them in reverse source order after the eager ones; the native code and .data1 pool order
+// (DrawCommonInit, InitLitPolyList, r_InitFrame, r_InitFrustrum2, r_InitFrustrum) therefore fixes the source order
+// r_InitFrustrum, r_InitFrustrum2, r_InitFrame, r_InitLitPolyList, r_DrawCommonInit.
 // OURS spelling; B2 0x158b0 / soft 0x3dc0 and SDK 0x16dd0 / soft0x3d60.
 // Full fourteen-argument wrapper inferred from its caller and stack reads, using released math.
 // OURS: native camera reciprocal/trig constants have distinct data identities
@@ -418,6 +247,252 @@ int r_InitFrustrum(ViewParams *pParams, float sx, float sy, float sz,
     r_InitFrustrum2(pParams, &box, minX, minY, maxX, maxY, pPos, pRot, &scale);
     return 1;
 }
+
+// The released LithTech quaternion routine (sdk ltquatbase quat_ConvertToMatrix, the strict d3d.ren
+// 0xac10 body of transform.cpp), expanded inline into r_InitFrustrum2 in B2 (parameter homes at
+// d3d 0x13e00 frame -0x3e0/-0x3dc). OURS: the inline copy's linkage in the original is unknown.
+static INLINE_FN void quat_ConvertToMatrixInline(float *pQuat, float mat[4][4])
+{
+	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
+
+	s = 2.0f / ((pQuat[0] * pQuat[0]) + (pQuat[1] * pQuat[1]) +
+		(pQuat[2] * pQuat[2]) + (pQuat[3] * pQuat[3]));
+
+	xs = pQuat[0] * s;
+	ys = pQuat[1] * s;
+	zs = pQuat[2] * s;
+
+	wx = pQuat[3] * xs;
+	wy = pQuat[3] * ys;
+	wz = pQuat[3] * zs;
+
+	xx = pQuat[0] * xs;
+	xy = pQuat[0] * ys;
+	xz = pQuat[0] * zs;
+
+	yy = pQuat[1] * ys;
+	yz = pQuat[1] * zs;
+
+	zz = pQuat[2] * zs;
+
+	mat[0][0] = 1.0f - (yy + zz);
+	mat[0][1] = xy - wz;
+	mat[0][2] = xz + wy;
+
+	mat[1][0] = xy + wz;
+	mat[1][1] = 1.0f - (xx + zz);
+	mat[1][2] = yz - wx;
+
+	mat[2][0] = xz - wy;
+	mat[2][1] = yz + wx;
+	mat[2][2] = 1.0f - (xx + yy);
+
+	mat[0][3] = mat[1][3] = mat[2][3] = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
+	mat[3][3] = 1.0f;
+}
+
+extern float g_OURS_ProjectionFarZ; // OURS: d3d 0x100525e8 (initial 2.0f), the far argument of the projection setup.
+
+// BINARY_GUIDED, B2 d3d 0x13e00 / soft 0x2340. Seed: Jupiter runtime/render_a common_draw.cpp
+// d3d_InitFrustum2, back-evolved to the LT1 interface (position, quaternion and scale arguments,
+// five frustum points, near and far planes handled after the side planes). The native body is
+// compiled without optimization (every operand reloaded from its home, inline helpers with memory
+// parameter homes, per-use constant packets), which ICL 3.0 reproduces for exactly this function with
+// the LithTech `#pragma optimize("", off)` (as in FullIntersectLine.cpp).
+#pragma optimize("", off)
+int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,
+	float screenMinX, float screenMinY, float screenMaxX, float screenMaxY,
+	DVector *pPos, DRotation *pRot, DVector *pScale)
+{
+	DVector forwardVec, zPlanePos;
+	DMatrix mRotation, mBackTranslate, mTempWorld, mScale, mShear, mFOVScale;
+	DMatrix mProjectionTransform, mDevice;
+	float xFarZ, yFarZ;
+	uint32 i;
+	float leftX, rightX, topY, bottomY, normalZ;
+	DMatrix mBackTransform;
+
+	/////// Copy stuff in and setup view limits.
+
+	memcpy(&pParams->m_ViewBox, pViewBox, sizeof(pParams->m_ViewBox));
+	VEC_COPY(pParams->m_Pos, *pPos);
+
+	pParams->m_FarZ = pViewBox->m_FarZ;
+	if(pParams->m_FarZ < 3.0f) pParams->m_FarZ = 3.0f;
+	if(pParams->m_FarZ > 50000.0f) pParams->m_FarZ = 50000.0f;
+	pParams->m_NearZ = pViewBox->m_NearZ;
+	pParams->m_ClipFarZ = pParams->m_FarZ;
+
+	pParams->m_Rect[0] = RoundFloatToInt(screenMinX);
+	pParams->m_Rect[1] = RoundFloatToInt(screenMinY);
+	pParams->m_Rect[2] = RoundFloatToInt(screenMaxX);
+	pParams->m_Rect[3] = RoundFloatToInt(screenMaxY);
+
+	pParams->m_fScreenMinX = (float)pParams->m_Rect[0];
+	pParams->m_fScreenMinY = (float)pParams->m_Rect[1];
+	pParams->m_fScreenMaxX = (float)pParams->m_Rect[2] - 1.0f;
+	pParams->m_fScreenMaxY = (float)pParams->m_Rect[3] - 1.0f;
+
+	pParams->m_nScreenMinX = RoundFloatToInt(pParams->m_fScreenMinX);
+	pParams->m_nScreenMaxX = RoundFloatToInt(pParams->m_fScreenMaxX);
+	pParams->m_nScreenMinY = RoundFloatToInt(pParams->m_fScreenMinY);
+	pParams->m_nScreenMaxY = RoundFloatToInt(pParams->m_fScreenMaxY);
+
+	/////// Setup all the matrices.
+
+	quat_ConvertToMatrixInline((float*)pRot, mRotation.m);
+	Mat_GetBasisVectors(&mRotation, &pParams->m_Right, &pParams->m_Up, &pParams->m_Forward);
+
+	// We want to transpose (ie: when we're looking left, rotate the world to the right..)
+	MatTranspose3x3(&mRotation);
+	MAT_SET(mBackTranslate,
+		1, 0, 0, -pPos->x,
+		0, 1, 0, -pPos->y,
+		0, 0, 1, -pPos->z,
+		0, 0, 0, 1);
+	MatMul(&mTempWorld, &mRotation, &mBackTranslate);
+
+	// Scale it to get the full world transform.
+	MAT_SET(mScale,
+		pScale->x, 0, 0, 0,
+		0, pScale->y, 0, 0,
+		0, 0, pScale->z, 0,
+		0, 0, 0, 1);
+	MatMul(&pParams->m_mInvView, &mScale, &mTempWorld);
+
+	// Shear so the center of projection is (0,0,COP.z)
+	MAT_SET(mShear,
+		1.0f, 0.0f, -pViewBox->m_COP.x/pViewBox->m_COP.z, 0.0f,
+		0.0f, 1.0f, -pViewBox->m_COP.y/pViewBox->m_COP.z, 0.0f,
+		0.0f, 0.0f, 1.0f, 0.0f,
+		0.0f, 0.0f, 0.0f, 1.0f);
+
+	// Figure out X and Y scale to get frustum into unit slopes.
+	pParams->m_fFovXScale = pViewBox->m_COP.z / pViewBox->m_WindowSize[0];
+	pParams->m_fFovYScale = pViewBox->m_COP.z / pViewBox->m_WindowSize[1];
+
+	// Squash the sides to 45 degree angles.
+	MAT_SET(mFOVScale,
+		pParams->m_fFovXScale, 0.0f, 0.0f, 0.0f,
+		0.0f, pParams->m_fFovYScale, 0.0f, 0.0f,
+		0.0f, 0.0f, 1.0f, 0.0f,
+		0.0f, 0.0f, 0.0f, 1.0f);
+
+	MatMul(&mProjectionTransform, &mFOVScale, &mShear);
+	MatMul(&pParams->m_mView, &mProjectionTransform, &pParams->m_mInvView);
+
+	// Setup the projection transform.
+	r_SetupPerspectiveMatrix(&pParams->m_mProjection, pViewBox->m_NearZ, g_OURS_ProjectionFarZ);
+
+	// Setup the projection space (-1<x<1) to device space transformation.
+	pParams->m_fScreenWidth = (screenMaxX - screenMinX);
+	pParams->m_fScreenHeight = (screenMaxY - screenMinY);
+	pParams->m_fHalfScreenWidth = pParams->m_fScreenWidth * 0.5f;
+	pParams->m_fHalfScreenHeight = pParams->m_fScreenHeight * 0.5f;
+	pParams->m_fInvHalfScreenWidth = 1.0f / pParams->m_fHalfScreenWidth;
+	pParams->m_fInvHalfScreenHeight = 1.0f / pParams->m_fHalfScreenHeight;
+	pParams->m_fScreenCenterX = screenMinX + pParams->m_fHalfScreenWidth;
+	pParams->m_fScreenCenterY = screenMinY + pParams->m_fHalfScreenHeight;
+	pParams->m_fProjectionScaleX = pParams->m_fHalfScreenWidth * pParams->m_fFovXScale;
+	pParams->m_fProjectionScaleY = pParams->m_fHalfScreenHeight * pParams->m_fFovYScale;
+	pParams->m_fInvProjectionScaleX = 1.0f / pParams->m_fProjectionScaleX;
+	pParams->m_fInvProjectionScaleY = 1.0f / pParams->m_fProjectionScaleY;
+	pParams->m_fProjectionScaleProduct = pParams->m_fProjectionScaleX * pParams->m_fProjectionScaleY;
+
+	// Setup the device transform.
+	Mat_Identity(&mDevice);
+	mDevice.m[0][0] = pParams->m_fHalfScreenWidth - 0.0001f;
+	mDevice.m[0][3] = pParams->m_fScreenCenterX;
+	mDevice.m[1][1] = -(pParams->m_fHalfScreenHeight - 0.0001f);
+	mDevice.m[1][3] = pParams->m_fScreenCenterY;
+
+	// Precalculate useful matrices.
+	MatMul(&pParams->m_DeviceTimesProjection, &mDevice, &pParams->m_mProjection);
+	MatMul(&pParams->m_FullTransform, &pParams->m_DeviceTimesProjection, &pParams->m_mView);
+	r_SetupFastProjection(pParams);
+
+	/////// Setup the view frustum points in camera space.
+
+	xFarZ = (pParams->m_FarZ * pViewBox->m_WindowSize[0]) / pViewBox->m_COP.z;
+	yFarZ = (pParams->m_FarZ * pViewBox->m_WindowSize[1]) / pViewBox->m_COP.z;
+
+	VEC_SET(pParams->m_ViewPoints[0], 0.0f, 0.0f, 0.0f);
+	VEC_SET(pParams->m_ViewPoints[1], -xFarZ, yFarZ, pParams->m_FarZ);
+	VEC_SET(pParams->m_ViewPoints[2], xFarZ, yFarZ, pParams->m_FarZ);
+	VEC_SET(pParams->m_ViewPoints[3], -xFarZ, -yFarZ, pParams->m_FarZ);
+	VEC_SET(pParams->m_ViewPoints[4], xFarZ, -yFarZ, pParams->m_FarZ);
+
+	// Transform them into world space.
+	for(i=0; i < 5; i++)
+	{
+		MatVMul_InPlace_Transposed3x3(&pParams->m_mInvView, &pParams->m_ViewPoints[i]);
+		VEC_ADD(pParams->m_ViewPoints[i], pParams->m_ViewPoints[i], *pPos);
+	}
+
+	/////// Setup the camera-space clipping planes.
+
+	leftX = pViewBox->m_COP.x - pViewBox->m_WindowSize[0];
+	rightX = pViewBox->m_COP.x + pViewBox->m_WindowSize[0];
+	topY = pViewBox->m_COP.y + pViewBox->m_WindowSize[1];
+	bottomY = pViewBox->m_COP.y - pViewBox->m_WindowSize[1];
+	normalZ = pViewBox->m_COP.z;
+
+	VEC_SET(pParams->m_CSClipPlanes[0].m_Normal, 0.0f, 0.0f, 1.0f);		// Near Z
+	pParams->m_CSClipPlanes[0].m_Dist = 1.0f;
+
+	VEC_SET(pParams->m_CSClipPlanes[1].m_Normal, 0.0f, 0.0f, -1.0f);		// Far Z
+	pParams->m_CSClipPlanes[1].m_Dist = -pParams->m_FarZ;
+
+	VEC_SET(pParams->m_CSClipPlanes[2].m_Normal, normalZ,  0.0f, -leftX);	// Left
+	VEC_SET(pParams->m_CSClipPlanes[4].m_Normal, -normalZ, 0.0f, rightX);	// Right
+	VEC_SET(pParams->m_CSClipPlanes[3].m_Normal, 0.0f,  -normalZ, topY);	// Top
+	VEC_SET(pParams->m_CSClipPlanes[5].m_Normal, 0.0f,  normalZ, -bottomY);	// Bottom
+
+	VEC_NORM(pParams->m_CSClipPlanes[2].m_Normal);
+	VEC_NORM(pParams->m_CSClipPlanes[3].m_Normal);
+	VEC_NORM(pParams->m_CSClipPlanes[4].m_Normal);
+	VEC_NORM(pParams->m_CSClipPlanes[5].m_Normal);
+
+	pParams->m_CSClipPlanes[3].m_Dist = pParams->m_CSClipPlanes[5].m_Dist = 0.0f;
+	pParams->m_CSClipPlanes[2].m_Dist = pParams->m_CSClipPlanes[4].m_Dist = 0.0f;
+
+	// Now setup the world space clipping planes.
+	MAT_COPY(mBackTransform, pParams->m_mInvView);
+	MatTranspose3x3(&mBackTransform);
+	for(i=0; i < 6; i++)
+	{
+		if(i != 0 && i != 1)
+		{
+			MatVMul_3x3(&pParams->m_ClipPlanes[i].m_Normal, &mBackTransform, &pParams->m_CSClipPlanes[i].m_Normal);
+			pParams->m_ClipPlanes[i].m_Dist = VEC_DOT(pParams->m_ClipPlanes[i].m_Normal, *pPos);
+		}
+	}
+
+	// The Z planes need to be handled a little differently.
+	VEC_SET(forwardVec, mRotation.m[2][0], mRotation.m[2][1], mRotation.m[2][2]);
+
+	VEC_MULSCALAR(zPlanePos, forwardVec, pViewBox->m_NearZ);
+	VEC_ADD(zPlanePos, zPlanePos, *pPos);
+
+	MatVMul_3x3(&pParams->m_ClipPlanes[0].m_Normal, &mBackTransform, &pParams->m_CSClipPlanes[0].m_Normal);
+	pParams->m_ClipPlanes[0].m_Dist = VEC_DOT(pParams->m_ClipPlanes[0].m_Normal, zPlanePos);
+
+	VEC_MULSCALAR(zPlanePos, forwardVec, pParams->m_FarZ);
+	VEC_ADD(zPlanePos, zPlanePos, *pPos);
+
+	MatVMul_3x3(&pParams->m_ClipPlanes[1].m_Normal, &mBackTransform, &pParams->m_CSClipPlanes[1].m_Normal);
+	pParams->m_ClipPlanes[1].m_Dist = VEC_DOT(pParams->m_ClipPlanes[1].m_Normal, zPlanePos);
+
+	// The really-close set (PV weapons) moves the near plane to 0.01.
+	memcpy(pParams->m_ReallyCloseClipPlanes, pParams->m_ClipPlanes, sizeof(pParams->m_ClipPlanes));
+	VEC_MULSCALAR(zPlanePos, forwardVec, 0.01f);
+	VEC_ADD(zPlanePos, zPlanePos, *pPos);
+	pParams->m_ReallyCloseClipPlanes[0].m_Dist = VEC_DOT(pParams->m_ClipPlanes[0].m_Normal, zPlanePos);
+
+	r_SetupSkyStuff();
+	return 1;
+}
+#pragma optimize("", on)
 
 // OURS: phase 11 frame closure, BINARY_DECOMPILED from Blood II 2.1 D3D 0x135c0
 // and soft 0x1a40, with the AVP2 common_draw frame setup as SIBLING_SOURCE_GUIDED
@@ -765,3 +840,18 @@ int r_InitFrame(SceneDesc *pSceneDesc, TLVertex *pClipScratch)
         (float)pDesc->m_Rect[2] - 0.1f, (float)pDesc->m_Rect[3] - 0.1f,
         &pDesc->m_Pos, &pDesc->m_Rotation);
 }
+
+void r_InitLitPolyList()
+{
+	g_LitPolyHead = 0;
+	}
+
+void r_DrawCommonInit()
+{
+	sb_Init2(&g_LightLinkBank, sizeof(LightLink), 64, 64);
+	sb_Init2(&g_LitPolyBank, sizeof(LitPoly), 64, 64);
+	sb_Init2(&g_DLinkBank, sizeof(DLink), 512, 2048);
+}
+
+
+
