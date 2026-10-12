@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"access":1,"instruction":"mov ebx, dword ptr [0x1003bae8]","name":"?g_ScreenScaleY@@3HA","native_target":"0x3bae8","operand_bytes":4,"raw_hex":"8b1de8ba0310","site_rva":"0x5835"}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"access":2,"instruction":"mov dword ptr [0x1003b970], ebp","name":"?g_pEnumDevice@@3PAUD3DDeviceNode@@A","native_target":"0x3b970","operand_bytes":4,"raw_hex":"892d70b90310","site_rva":"0x4367"}}

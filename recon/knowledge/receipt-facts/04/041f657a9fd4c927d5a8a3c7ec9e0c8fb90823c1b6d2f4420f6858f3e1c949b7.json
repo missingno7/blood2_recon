@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"base_sha256":"b4aa9d22a7f02ba449c7ac864920086d227b1efd0a3019bd7021c9b23e2538c4","file":"recon/renderer/common/common_stuff.cpp","new":{"__warm_fact__":"0e41b498408e368bfbb2313550c510ebd4ddaa1448afc5b12aa10f9b6cdd596b"},"old":"uint32 g_ScreenWidth, g_ScreenHeight;"}}

@@ -33,8 +33,8 @@ struct D3DDeviceNode
 };
 
 extern DLink			g_DeviceList;			// 0x1004e0f0 (DECLARE_DLINK)
-extern RMode			*g_pModeList;			// 0x10052ad4: GetSupportedModes' result list
-extern D3DDeviceNode	*g_pEnumDevice;			// 0x10052ad0: the device whose modes are being enumerated
+RMode				*g_pModeList;			// Genuine sibling source name/type; native initial NULL.
+D3DDeviceNode		*g_pEnumDevice;			// OURS name; borrowed enumeration callback device, native initial NULL.
 DECLARE_STRUCTBANK(g_ObjectBank) // OURS name; native16-byte ObjectLink allocator, original Linux g_ObjectDrawBank.
 extern uint8			*g_pCloudMapIntensity;	// 0x10052cb4 (glx.ren name: the panning sky's cloud map grey levels, d3d_draw.cpp)
 extern SharedTexture	*g_pLastCloudMap;		// 0x10052ca0 (glx.ren name: the cloud map the grey levels were made from)

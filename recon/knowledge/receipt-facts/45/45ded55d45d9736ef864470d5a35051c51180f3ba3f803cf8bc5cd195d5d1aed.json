@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"access":1,"instruction":"mov eax, dword ptr [0x10048ac4]","name":"?g_pModeList@@3PAURMode_t@@A","native_target":"0x48ac4","operand_bytes":4,"raw_hex":"a1c48a0410","site_rva":"0x172cd"}}

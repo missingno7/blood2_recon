@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["\"int g_ScreenScaleX\" (?g_ScreenScaleX@@3HA)","\"int g_ScreenScaleY\" (?g_ScreenScaleY@@3HA)","\"int g_bScreen555\" (?g_bScreen555@@3HA)","\"struct D3DDeviceNode * g_pEnumDevice\" (?g_pEnumDevice@@3PAUD3DDeviceNode@@A)","\"struct RMode_t * g_pModeList\" (?g_pModeList@@3PAURMode_t@@A)"]}

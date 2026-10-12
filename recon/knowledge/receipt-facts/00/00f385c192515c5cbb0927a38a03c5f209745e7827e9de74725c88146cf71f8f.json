@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"checks":[[".data1","0x6418c","bind"],[".data1","0x6418c","FP literal ok"]],"func":"?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z","obj":"drawsprite.obj","problems":[],"qfunc":"?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z","raw_equal":true,"rva":"0x1ae20","size":192,"status":"EXACT_MATCH","unique_hit":true}}

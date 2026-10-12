@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"uint32 g_ScreenWidth, g_ScreenHeight;\n// Genuine sibling int scale state, initialized by common_init and read by SwapBuffers.\nint g_ScreenScaleX, g_ScreenScaleY;\nint g_bScreen555; // OURS name; native DWORD 5-5-5 format result, initial0, set by common_init."}

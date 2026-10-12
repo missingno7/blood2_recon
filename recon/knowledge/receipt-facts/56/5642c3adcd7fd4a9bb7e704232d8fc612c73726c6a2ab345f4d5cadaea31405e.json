@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"encoding":"latin-1 exact raw-byte roundtrip","fragments":{"__warm_fact__":"066d24aee059de6711e5f8d4473a9ad71d2315fc16534979670b237ec95d2cc5"},"path":"candidates/fullgame-renderer-shared-context-1012/test_context.py","raw_sha256":"0af4d4a9e9de3218987af10eb78b7b863a0cea750d612c07ba99c8481c7b4ebd","raw_size":8893}]}

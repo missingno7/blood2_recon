@@ -4483,6 +4483,13 @@
      "source_sha256": "9aa2164130710bcb849500d49f5895454b3431671be896c589ca8c3878efbf74",
      "source_responsibility": "Original released28B StructBank type/zero initializer and original Linux allocator/software-mode symbols with native B2 initialization/release/used consumers; existing nominal OURS names retained. Original Windows emitting TU/order/names unknown.",
      "strict_code_delta": 0
+    },
+    {
+     "receipt": "recon/results/20261012T102005177313Z-mode-screen-root-integration-1012-ca11c1e7574c.json",
+     "gate": "recon/results/20261012T101932459759Z-worker-cced4f7b6d10.json",
+     "source_sha256": "3affd36245a7f53b41fb2644d3b5d3df2bd2f52cfe88a28cb55b9b5e560ff83b",
+     "source_review": "Genuine mode-enumeration and screen setup state/lifetime provider restoration",
+     "new_strict_native_bytes": 0
     }
    ]
   },
@@ -6435,6 +6442,13 @@
      "source_sha256": "b4aa9d22a7f02ba449c7ac864920086d227b1efd0a3019bd7021c9b23e2538c4",
      "source_responsibility": "Original released28B StructBank type/zero initializer and original Linux allocator/software-mode symbols with native B2 initialization/release/used consumers; existing nominal OURS names retained. Original Windows emitting TU/order/names unknown.",
      "strict_code_delta": 0
+    },
+    {
+     "receipt": "recon/results/20261012T102005177313Z-mode-screen-root-integration-1012-ca11c1e7574c.json",
+     "gate": "recon/results/20261012T101932459759Z-worker-cced4f7b6d10.json",
+     "source_sha256": "26c4794434678d3b4e36dd17eb0a2717342a40bced17c2e2cf1979c598fd9878",
+     "source_review": "Genuine mode-enumeration and screen setup state/lifetime provider restoration",
+     "new_strict_native_bytes": 0
     }
    ]
   },

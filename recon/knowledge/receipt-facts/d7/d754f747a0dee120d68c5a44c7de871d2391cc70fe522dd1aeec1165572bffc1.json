@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"base_sha256":"9aa2164130710bcb849500d49f5895454b3431671be896c589ca8c3878efbf74","file":"recon/renderer/common/common_init.cpp","new":"RMode\t\t\t\t*g_pModeList;\t\t\t// Genuine sibling source name/type; native initial NULL.","old":"extern RMode\t\t\t*g_pModeList;\t\t\t// 0x10052ad4: GetSupportedModes' result list"}}

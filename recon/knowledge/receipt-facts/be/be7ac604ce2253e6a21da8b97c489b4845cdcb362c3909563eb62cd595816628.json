@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"code_sha256":"d3fcb206fee979075b4867507415100556e7682a4399acc574172300faf1110b","object":"d3d_surface.obj","references":{"__warm_fact__":"3a65c4a7a7fdeaec035c388f5632a74cd20e5e528368f9be1bebcbda2e14b2fd"},"rva":"0x5780","size":"480","source":"recon/renderer/d3d/d3d_surface.cpp","status":"EXACT_MATCH","symbol":"?d3d_SwapBuffers@@YAXXZ"}}

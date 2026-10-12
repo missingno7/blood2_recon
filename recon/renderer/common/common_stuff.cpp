@@ -22,6 +22,9 @@ HWND g_hWnd;
 int g_bRunWindowed;
 int g_bFogDisabled; // OURS name; native software-mode flag (original Linux g_bSoftware), initial0.
 uint32 g_ScreenWidth, g_ScreenHeight;
+// Genuine sibling int scale state, initialized by common_init and read by SwapBuffers.
+int g_ScreenScaleX, g_ScreenScaleY;
+int g_bScreen555; // OURS name; native DWORD 5-5-5 format result, initial0, set by common_init.
 
 // One renderer console variable: created with its default by d3d_CreateConsoleVariables, copied into the int or
 // float it is linked to by d3d_ReadConsoleVariables (20 bytes; d3d.ren table 0x1004e194, soft.ren 0x10037184).

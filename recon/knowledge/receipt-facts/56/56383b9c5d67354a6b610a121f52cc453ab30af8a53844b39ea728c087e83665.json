@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"access":1,"instruction":"mov eax, dword ptr [0x10037960]","name":"?g_pEnumDevice@@3PAUD3DDeviceNode@@A","native_target":"0x37960","operand_bytes":4,"raw_hex":"a160790310","site_rva":"0x422b"}}
