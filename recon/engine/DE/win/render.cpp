@@ -220,14 +220,18 @@ float r_GetParameterValueFloat(HCONSOLEVAR_t *pVar) { return pVar?((DECommandVar
     if(g_DebugLevel>=1) dsi_PrintToConsole(g_ReturnErrString,"r_InitRender",#err,param); \
     g_ClientGlob.m_bInitializingRenderer=FALSE; return err; }
 
+// OURS: r_InitRender guard orientation (if(!flag){...} else return DE_OK), setup-NULL exit before the
+// setup call, and Init-failure exit as an if/else; chosen by native block layout (shared DE_OK epilogue,
+// fallthrough error tails). Residual 2-byte diff: native compares Init result with cmp eax,edi (zero reg).
 DRESULT r_InitRender(CClientMgr *pClientMgr,RMode *pMode)
 {
     RenderStructInit_t init;
+    int initResult;   // OURS name: native compares the Init result with the zeroed edi (cmp eax,edi), a result local
     typedef void (*RenderDLLSetupFn)(RenderStruct_t *);
     RenderDLLSetupFn setup;
     char str[200];
     HWND hWnd;
-    if(g_ClientGlob.m_bInitializingRenderer) return DE_OK;
+    if(!g_ClientGlob.m_bInitializingRenderer) {
     g_ClientGlob.m_bInitializingRenderer=TRUE;
     r_TermRender(pClientMgr,0);
     hWnd=(HWND)dsi_GetMainWindow();
@@ -242,11 +246,23 @@ DRESULT r_InitRender(CClientMgr *pClientMgr,RMode *pMode)
         RETURN_INITRENDER_ERROR(DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
     }
     setup=(RenderDLLSetupFn)GetProcAddress(g_Render.m_hRenderDLL,"RenderDLLSetup");
-    if(setup) {
-        setup(&g_Render);
+    if(!setup) {
+        FreeLibrary(g_Render.m_hRenderDLL);
+        g_Render.m_hRenderDLL=0;
+        cm_SetupError(pClientMgr,DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
+        RETURN_INITRENDER_ERROR(DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
+    }
+    setup(&g_Render);
         g_Render.m_Width=pMode->m_Width;
         g_Render.m_Height=pMode->m_Height;
-        if(g_Render.Init(&init)==0) {
+        initResult=g_Render.Init(&init);
+        if(initResult!=0) {
+            FreeLibrary(g_Render.m_hRenderDLL);
+            g_Render.m_hRenderDLL=0;
+            cm_SetupError(pClientMgr,DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
+            RETURN_INITRENDER_ERROR(DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
+        }
+        else {
             pClientMgr->InitConsole();
             g_Render.m_PaletteList=pal_CreatePalMgr();
             if(pClientMgr->m_pMasterPalette && g_Render.SetMasterPalette)
@@ -279,10 +295,7 @@ DRESULT r_InitRender(CClientMgr *pClientMgr,RMode *pMode)
             return DE_OK;
         }
     }
-    FreeLibrary(g_Render.m_hRenderDLL);
-    g_Render.m_hRenderDLL=0;
-    cm_SetupError(pClientMgr,DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
-    RETURN_INITRENDER_ERROR(DE_ERRORLOADINGRENDERDLL,pMode->m_RenderDLL);
+    else return DE_OK;
 }
 
 DRESULT r_TermRender(CClientMgr *pClientMgr,int surfaceHandling)

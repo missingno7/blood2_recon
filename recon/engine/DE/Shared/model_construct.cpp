@@ -463,14 +463,16 @@ struct ModelCommandView {
 // only these five two-argument float properties; AVP2-only command cases are
 // intentionally absent. cp_Parse returns true when a semicolon leaves more
 // command text, but the final parsed command is still processed on false.
+// OURS: parse state as separate function-scope locals, in this declaration order.
+// Measured: this order reproduces the Client.exe (/O2) frame (commandPos at +0, nArgs +4,
+// args +8, argBuffer +0x80) and the Server.dll (/O1) frame (argBuffer lowest, nArgs at
+// -4), where commandPos lives in the dead pModel parameter slot.
 void model_ParseCommandString(Model *pModel)
 {
-    struct ParseScratch {
-        char *commandPos;
-        int nArgs;
-        char *args[30];
-        char argBuffer[0x960];
-    } parse;
+    char *commandPos;
+    int nArgs;
+    char *args[30];
+    char argBuffer[0x960];
     ModelCommandView *pView;
     BOOL moreCommands;
 
@@ -480,21 +482,21 @@ void model_ParseCommandString(Model *pModel)
     if (!pView->ours_commandStringd0)
         return;
 
-    parse.commandPos = pView->ours_commandStringd0;
+    commandPos = pView->ours_commandStringd0;
     do {
-        moreCommands = cp_Parse(parse.commandPos, &parse.commandPos,
-                                parse.argBuffer, parse.args, &parse.nArgs);
-        if (parse.nArgs == 2) {
-            if (stricmp("LODSTARTDIST", parse.args[0]) == 0)
-                pView->ours_lodStartDistb4 = (float)atof(parse.args[1]);
-            else if (stricmp("LODINCREMENT", parse.args[0]) == 0)
-                pView->ours_lodIncrementb8 = (float)atof(parse.args[1]);
-            else if (stricmp("LODMAXDIST", parse.args[0]) == 0)
-                pView->ours_lodMaxDistbc = (float)atof(parse.args[1]);
-            else if (stricmp("MIPMAPDISTADD", parse.args[0]) == 0)
-                pView->ours_mipmapDistAddc0 = (float)atof(parse.args[1]);
-            else if (stricmp("DrawIndexedDist", parse.args[0]) == 0)
-                pView->ours_drawIndexedDistd8 = (float)atof(parse.args[1]);
+        moreCommands = cp_Parse(commandPos, &commandPos,
+                                argBuffer, args, &nArgs);
+        if (nArgs == 2) {
+            if (stricmp("LODSTARTDIST", args[0]) == 0)
+                pView->ours_lodStartDistb4 = (float)atof(args[1]);
+            else if (stricmp("LODINCREMENT", args[0]) == 0)
+                pView->ours_lodIncrementb8 = (float)atof(args[1]);
+            else if (stricmp("LODMAXDIST", args[0]) == 0)
+                pView->ours_lodMaxDistbc = (float)atof(args[1]);
+            else if (stricmp("MIPMAPDISTADD", args[0]) == 0)
+                pView->ours_mipmapDistAddc0 = (float)atof(args[1]);
+            else if (stricmp("DrawIndexedDist", args[0]) == 0)
+                pView->ours_drawIndexedDistd8 = (float)atof(args[1]);
         }
     } while (moreCommands);
 }

@@ -55,6 +55,7 @@ C_Util.obj	?cm_FindRecord@@YAPAUDRecord_t@@PAVCClientMgr@@G@Z	0x2480	48	EXACT_MA
 C_Util.obj	?cm_FreeSharedTexture@@YAXPAVCClientMgr@@PAUSharedTexture@@@Z	0x2070	80	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_FreeSharedTextures@@YAXPAVCClientMgr@@@Z	0x20c0	64	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_FreeUnusedSharedTextures@@YAXPAVCClientMgr@@@Z	0x2340	64	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
+C_Util.obj	?cm_MoveAndRotateObject@@YAXPAVCClientMgr@@PAVDObject@@PAV?$_CVector@M@@PAUDRotation_t@@@Z	0x28c0	192	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_ProcessError@@YAKPAVCClientMgr@@K@Z	0x1dc0	160	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_RelocateObject@@YAXPAVCClientMgr@@PAVDObject@@@Z	0x25d0	32	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_RotateObject@@YAXPAVCClientMgr@@PAVDObject@@PAUDRotation_t@@@Z	0x2860	96	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
@@ -62,8 +63,10 @@ C_Util.obj	?cm_ScaleObject@@YAXPAVCClientMgr@@PAVDObject@@PAV?$_CVector@M@@@Z	0x
 C_Util.obj	?cm_SetupError@@YAKPAVCClientMgr@@KZZ	0x1d90	48	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_TagUsedTextures@@YAXPAVCClientMgr@@@Z	0x2190	304	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_UntagAllTextures@@YAXPAVCClientMgr@@@Z	0x2160	48	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
+C_Util.obj	?cm_UpdateAnimations@@YAXPAVCClientMgr@@@Z	0x1ac0	144	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_UpdateLineSystems@@YAXPAVCClientMgr@@@Z	0x1cd0	80	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_UpdateModelDims@@YAXPAVCClientMgr@@PAUModelInstance_t@@@Z	0x25f0	192	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
+C_Util.obj	?cm_UpdateParticleSystems@@YAXPAVCClientMgr@@@Z	0x19b0	272	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 C_Util.obj	?cm_UpdatePolyGrids@@YAXPAVCClientMgr@@@Z	0x1c50	128	EXACT_MATCH	recon/engine/units/managers/C_Util.cpp
 ClassMgr.obj	??0CClassMgr@@QAE@XZ	0x2b90	32	EXACT_MATCH	recon/engine/DE/MiniServ/ClassMgr.cpp
 ClassMgr.obj	??1CClassMgr@@QAE@XZ	0x2bb0	16	EXACT_MATCH	recon/engine/DE/MiniServ/ClassMgr.cpp
@@ -1568,6 +1571,7 @@ particlesystem.obj	?ps_EndUpdatingPositions@@YAHPAUParticleSystem_t@@@Z	0x439d0	
 particlesystem.obj	?ps_OptimizeParticles@@YAXPAUParticleSystem_t@@@Z	0x43a40	320	EXACT_MATCH	recon/engine/units/engine_avp2/particlesystem.cpp
 particlesystem.obj	?ps_SetTexture@@YAKPAUParticleSystem_t@@PAVCClientMgr@@PAD@Z	0x43180	256	EXACT_MATCH	recon/engine/units/engine_avp2/particlesystem.cpp
 particlesystem.obj	?ps_StartUpdatingPositions@@YAXPAUParticleSystem_t@@@Z	0x43990	64	EXACT_MATCH	recon/engine/units/engine_avp2/particlesystem.cpp
+particlesystem.obj	?ps_UpdateParticleBoundingBox@@YAXPAUParticleSystem_t@@@Z	0x438c0	208	EXACT_MATCH	recon/engine/units/engine_avp2/particlesystem.cpp
 polygrid.obj	?pg_Init@@YAHPAUPolyGrid_t@@KKH@Z	0x43b80	336	EXACT_MATCH	recon/engine/units/clientde_impl/polygrid.cpp
 polygrid.obj	?pg_Term@@YAXPAUPolyGrid_t@@@Z	0x43cd0	80	EXACT_MATCH	recon/engine/units/clientde_impl/polygrid.cpp
 predict.obj	?pd_InitialServerUpdate@@YAXPAVCClientShell@@M@Z	0x43d20	48	EXACT_MATCH	recon/engine/units/engine_avp2/predict.cpp
@@ -1588,6 +1592,7 @@ render.obj	?r_GetPaletteUnknownFunc@@YAPAXPAUDEPalette@@@Z	0x45170	16	EXACT_MATC
 render.obj	?r_GetParameterValueFloat@@YAMPAUHCONSOLEVAR_t@@@Z	0x45210	32	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_GetRendererTextureMemory@@YAKXZ	0x44e40	16	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_GetTexture@@YAPAUTextureData@@PAUSharedTexture@@PAX@Z	0x44ef0	128	EXACT_MATCH	recon/engine/DE/win/render.cpp
+render.obj	?r_InitRender@@YAKPAVCClientMgr@@PAURMode_t@@@Z	0x45230	1024	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_InitRenderStruct@@YAXH@Z	0x44e50	160	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_LoadSystemTexture@@YAPAUTextureData@@PAUSharedTexture@@PAH@Z	0x44f70	272	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_RunConsoleString@@YAXPAD@Z	0x45190	32	EXACT_MATCH	recon/engine/DE/win/render.cpp

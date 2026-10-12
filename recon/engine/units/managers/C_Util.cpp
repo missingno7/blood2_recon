@@ -350,7 +350,9 @@ void CClientMgr::UpdateObjects()
 }
 void cm_UpdateParticleSystems(CClientMgr *pMgr)
 {
-    int ms=(int)(pMgr->m_FrameTime*g_ClientMillisecondsPerSecond_OURS);
+    // OURS: frame-time local; native loads m_FrameTime onto the FPU before the ms scale [Client.exe cm_UpdateParticleSystems].
+    float ft=pMgr->m_FrameTime;
+    int ms=(int)(ft*g_ClientMillisecondsPerSecond_OURS);
     if(ms>0) for(DLink *p=pMgr->m_ObjectMgr.m_ObjectLists[OT_PARTICLESYSTEM].m_Head.m_pNext;
         p!=&pMgr->m_ObjectMgr.m_ObjectLists[OT_PARTICLESYSTEM].m_Head;p=p->m_pNext) {
         ParticleSystem_t *s=(ParticleSystem_t *)p->m_pData; DDWORD flags=s->m_Flags;
@@ -359,7 +361,9 @@ void cm_UpdateParticleSystems(CClientMgr *pMgr)
         s->m_Flags|=0x10;
         if(s->m_pSprite) {
             spr_UpdateTracker(&s->m_SpriteTracker,ms);
-            s->m_pCurTexture=s->m_SpriteTracker.m_pCurFrame?(SharedTexture *)s->m_SpriteTracker.m_pCurFrame->m_Value:NULL;
+            // OURS form: if/else texture store (measured: the ?: spelling is not strict).
+            if(s->m_SpriteTracker.m_pCurFrame) s->m_pCurTexture=(SharedTexture *)s->m_SpriteTracker.m_pCurFrame->m_Value;
+            else s->m_pCurTexture=NULL;
         }
         int changed=s->m_nChangedParticles;
         ps_StartUpdatingPositions(s); ps_UpdateParticles(s,pMgr->m_FrameTime);
@@ -368,6 +372,7 @@ void cm_UpdateParticleSystems(CClientMgr *pMgr)
         s->m_nChangedParticles=0;
     }
 }
+// OURS: Client.exe 0x1ac0 native keeps &m->m_AnimTracker in one register: the callback store and trk_Update share a pointer local.
 void cm_UpdateAnimations(CClientMgr *pMgr)
 {
     int ms=(int)(pMgr->m_FrameTime*g_ClientMillisecondsPerSecond_OURS);
@@ -375,8 +380,9 @@ void cm_UpdateAnimations(CClientMgr *pMgr)
         DLink *head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_MODEL].m_Head;
         for(DLink *p=head->m_pNext;p!=head;p=p->m_pNext) {
             ModelInstance *m=(ModelInstance *)p->m_pData; g_pCUtilCurrentModelInstance=m;
-            m->m_AnimTracker.m_StringKeyCallback=ClientStringKeyCallback;
-            trk_Update(&m->m_AnimTracker,ms);
+            AnimTracker *pTracker=&m->m_AnimTracker;
+            pTracker->m_StringKeyCallback=ClientStringKeyCallback;
+            trk_Update(pTracker,ms);
         }
         head=&pMgr->m_ObjectMgr.m_ObjectLists[OT_SPRITE].m_Head;
         for(p=head->m_pNext;p!=head;p=p->m_pNext)
@@ -548,10 +554,11 @@ void cm_UpdateModelDims(CClientMgr *pMgr,ModelInstance *pInstance)
     dims.x*=o->m_Scale.x; dims.y*=o->m_Scale.y; dims.z*=o->m_Scale.z;
     ChangeObjectDimensions(&state,dims,FALSE,TRUE);
 }
+// OURS: Client.exe 0x26b0 native copies pos member-wise (VEC_COPY); the bounding box is formed with VEC_SUB/VEC_ADD.
 void cm_MoveObject(CClientMgr *pMgr,DObject *o,DVector *pos,BOOL force)
 {
     if(!force) { DVector diff=o->m_Pos-*pos; if(diff.MagSqr()<0.001f) return; }
-    o->m_Pos=*pos; o->m_MinBox=o->m_Pos-o->m_Dims; o->m_MaxBox=o->m_Pos+o->m_Dims;
+    VEC_COPY(o->m_Pos,*pos); VEC_SUB(o->m_MinBox,o->m_Pos,o->m_Dims); VEC_ADD(o->m_MaxBox,o->m_Pos,o->m_Dims);
     CUtilWorldView_OURS *w=pMgr->m_pCurShell?((CUtilShellView_OURS *)pMgr->m_pCurShell)->m_pWorld:NULL;
     if(w) {
         if(o->HasWorldModel() && ((WorldModelInstance *)o)->m_pWorldData) RetransformWorldModel((WorldModelInstance *)o);
@@ -569,12 +576,14 @@ void cm_RotateObject(CClientMgr *pMgr,DObject *o,DRotation *rotation)
     CUtilWorldView_OURS *w=pMgr->m_pCurShell?((CUtilShellView_OURS *)pMgr->m_pCurShell)->m_pWorld:NULL;
     if(w && (o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) && ((WorldModelInstance *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance *)o);
 }
+// Form: Client.exe 2.1 cm_MoveAndRotateObject; pos and rotation copied member-wise (VEC_COPY + spin) and the
+//   DObject::HasWorldModel predicate written inline (same compares as cm_RotateObject).
 void cm_MoveAndRotateObject(CClientMgr *pMgr,DObject *o,DVector *pos,DRotation *rotation)
 {
-    o->m_Pos=*pos; o->m_Rotation=*rotation;
+    VEC_COPY(o->m_Pos,*pos); VEC_COPY(o->m_Rotation.m_Vec,rotation->m_Vec); o->m_Rotation.m_Spin=rotation->m_Spin;
     CUtilWorldView_OURS *w=pMgr->m_pCurShell?((CUtilShellView_OURS *)pMgr->m_pCurShell)->m_pWorld:NULL;
     if(w) {
-        if(o->HasWorldModel() && ((WorldModelInstance *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance *)o);
+        if((o->m_ObjectType==OT_WORLDMODEL || o->m_ObjectType==OT_CONTAINER) && ((WorldModelInstance *)o)->m_pWorldData) obj_SetupWorldModelTransform((WorldModelInstance *)o);
         DVector *actualPos=g_ObjectTypeFns[o->m_ObjectType].m_CenterFn(o);
         o->m_Radius=g_ObjectTypeFns[o->m_ObjectType].m_RadiusFn(o);
         obj_AddNodeObjToBsp(w->m_pMainBsp,o,actualPos,o->m_Radius);

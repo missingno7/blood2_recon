@@ -179,7 +179,9 @@ void ps_UpdateParticles(ParticleSystem *pSystem, float t)
 {
 	ClientIntersectQuery iQuery;
 	ClientIntersectInfo iInfo;
-	DVector basePos = pSystem->m_Pos;
+	// Member-wise VEC_COPY (DVector.h) matches the native copy of m_Pos; struct initialization emits a base lea first.
+	DVector basePos;
+	VEC_COPY(basePos, pSystem->m_Pos);
 	DDWORD flags = pSystem->m_PSFlags;
 
 	// See if this is a dumb particle system. If it is, bail.
@@ -261,19 +263,18 @@ void ps_UpdateParticles(ParticleSystem *pSystem, float t)
 }
 
 
-// The original copies the box size into halfBox (vSize, then a separate copy) before halving it: that copy is what
-// keeps the halved components in FPU registers (Jupiter's single `(max - min) * 0.5f` spills them).
-// AVP2 seed location (not Blood II native): 0x00469ea0
+// Native frame is one 12-byte halfBox (sub esp,0xc): Max-Min goes straight into halfBox, then the 0.5f scale.
+// AVP2 seed location (not Blood II native): 0x00469ea0. OURS: VEC_* macros (no operator temporaries, no vSize local).
 void ps_UpdateParticleBoundingBox(ParticleSystem *pSystem)
 {
-	DVector vSize = pSystem->m_MaxPos - pSystem->m_MinPos;
-	DVector halfBox = vSize;
-	halfBox *= 0.5f;
+	DVector halfBox;
+	VEC_SUB(halfBox, pSystem->m_MaxPos, pSystem->m_MinPos);
+	VEC_MULSCALAR(halfBox, halfBox, 0.5f);
 
-	pSystem->m_SystemCenter = pSystem->m_MinPos + halfBox;
-	pSystem->m_SystemCenter += pSystem->m_Pos;
+	VEC_ADD(pSystem->m_SystemCenter, pSystem->m_MinPos, halfBox);
+	VEC_ADD(pSystem->m_SystemCenter, pSystem->m_SystemCenter, pSystem->m_Pos);
 
-	pSystem->m_SystemRadius = halfBox.Mag();
+	pSystem->m_SystemRadius = VEC_MAG(halfBox);
 }
 
 
