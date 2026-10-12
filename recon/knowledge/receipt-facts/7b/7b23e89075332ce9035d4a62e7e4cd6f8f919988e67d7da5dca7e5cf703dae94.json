@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["call F","test R, R","je J","movsx R, byte ptr [R + 0xc9]","lea R, [R + 0xc9]"],["call F","test R, R","je J","movsx R, byte ptr [R + 0xc9]","lea R, [R + 0xc9]"]]}

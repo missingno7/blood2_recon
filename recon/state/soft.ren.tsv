@@ -12,7 +12,7 @@ common_draw.obj	?r_DrawCommonInit@@YAXXZ	0x19c0	112	EXACT_MATCH	recon/renderer/c
 common_draw.obj	?r_DrawCommonTerm@@YAXXZ	0x1990	48	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_InitFrustrum@@YAHPAUViewParams@@MMMMMMMMMMMPAV?$_CVector@M@@PAUDRotation_t@@@Z	0x3dc0	288	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_InitLitPolyList@@YAXXZ	0x1a30	16	EXACT_MATCH	recon/renderer/common/common_draw.cpp
-common_draw.obj	?r_IsPortalVisible@@YAHPAUUserPortal@@@Z	0x1760	368	EXACT_MATCH	recon/renderer/common/common_draw.cpp
+common_draw.obj	?r_IsPortalVisible@@YAHPAUUserPortal_t@@@Z	0x1760	368	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_SetupFastProjection@@YAXPAUViewParams@@@Z	0x18d0	80	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z	0x15f0	160	EXACT_MATCH	recon/renderer/common/common_draw.cpp
 common_draw.obj	?r_SetupSkyStuff@@YAXXZ	0x1690	208	EXACT_MATCH	recon/renderer/common/common_draw.cpp

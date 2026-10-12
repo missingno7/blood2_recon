@@ -61,8 +61,9 @@ struct ViewParams
     DVector m_SkyViewPos;                        // +0x3c0
 };
 
-// A world portal as the vis query hands it over (LT1 UserPortal; the members used here).
-struct UserPortal
+// UserPortal_t pointer name is supported by Shogo Linux soft/glx and Mac renderer symbols.
+// OURS: partial record fields/layout below remain binary-observed LT1 views.
+struct UserPortal_t
 {
 	uint32		m_Unknown00[3];
 	DVector		m_Center;					// +0x0c
@@ -306,7 +307,7 @@ int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,
     return 1;
 }
 
-int r_IsPortalVisible(UserPortal *pPortal)
+int r_IsPortalVisible(UserPortal_t *pPortal)
 {
 	DVector aCorners[8];
 	DPlane *pPlane;

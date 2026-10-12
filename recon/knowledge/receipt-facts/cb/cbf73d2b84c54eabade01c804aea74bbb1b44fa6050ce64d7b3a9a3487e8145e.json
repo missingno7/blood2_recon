@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"class":null,"const":false,"demangled":"r_IsPortalVisible(UserPortal_t*)","is_member":false,"kind":"function","method":"r_IsPortalVisible","name":"r_IsPortalVisible","nparams":1,"params":["UserPortal_t*"],"variadic":false}}

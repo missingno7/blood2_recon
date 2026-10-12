@@ -1,4 +1,5 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
+// UserPortal_t pointer name follows Shogo Linux/Mac renderer symbols; fields remain OURS.
 // VisitPVS boundary is supported by the Shogo symbol/call graph and engine visit_pvs.cpp.
 // Renderer function names and fields remain OURS except the supported DummyIterate* labels.
 // VisitPVS entry and recursive continuation are EXACT_MATCH on all four renderer images.
@@ -9,7 +10,7 @@
 struct Node;
 struct FastNode;
 struct LeafList;
-struct WorldPortal;
+struct UserPortal_t;
 struct WorldPoly;
 struct Plane;
 struct TagDLink
@@ -45,7 +46,7 @@ struct WorldBsp // OURS field labels; partial layout uses engine wave 4 offsets.
     Node *m_pDrawRoot; // OURS: node/root passed to the BSP draw helper at +0x44.
     FastNode *m_pFastRoot; // +0x48, recovered engine layout.
     uint8 prefix4c[0x10];
-    WorldPortal *m_pPortals; // +0x5c, recovered engine layout.
+    UserPortal_t *m_pPortals; // +0x5c, recovered engine layout.
 };
 
 struct LTObject // OURS field labels; renderer runtime offsets are binary-observed.
@@ -72,7 +73,7 @@ struct TagDrawContext // OURS member names; VisitPVSRequest layout supported by 
     void (*m_ObjectCallback)(LTObject *, uint32);
     void (*m_LeafCallback)(Leaf *, uint32);
     void (*m_AddObjects)(TagDLink *, LTObject ***, uint32 *);
-    int (*m_PortalTest)(void *);
+    int (*m_PortalTest)(UserPortal_t *);
     uint32 m_UserData;
     WORD m_FrameCode;
 };
@@ -103,7 +104,7 @@ struct LeafList
     WORD m_PortalID, m_ListSize;
     uint8 *m_pList;
 };
-struct WorldPortal
+struct UserPortal_t
 {
     char *m_pName;
     WORD m_Unknown04, m_Flags;
@@ -121,7 +122,7 @@ struct FastNode
 typedef char TagCheckLeafSize[sizeof(Leaf) == 0x30 ? 1 : -1];
 typedef char TagCheckNodeSize[sizeof(Node) == 0x34 ? 1 : -1];
 typedef char TagCheckFastNodeSize[sizeof(FastNode) == 0x18 ? 1 : -1];
-typedef char TagCheckPortalSize[sizeof(WorldPortal) == 0x24 ? 1 : -1];
+typedef char TagCheckPortalSize[sizeof(UserPortal_t) == 0x24 ? 1 : -1];
 typedef char TagCheckLeafPolies[offsetof(Leaf, m_ppPolies) == 0x20 ? 1 : -1];
 typedef char TagCheckObjectRadius[offsetof(LTObject, m_Radius) == 0x60 ? 1 : -1];
 typedef char TagCheckContextFrame[offsetof(TagDrawContext, m_FrameCode) == 0x1c ? 1 : -1];
@@ -262,7 +263,7 @@ void r_RenderWorldBlocks(TagDrawContext *pContext)
             LeafList *pList = &((Leaf *)pContext->m_pWorldBounds)->m_pLeafLists[i];
             if (i != 0)
             {
-                WorldPortal *pPortal = &((WorldBsp *)pContext->m_pWorldData)->m_pPortals[pList->m_PortalID];
+                UserPortal_t *pPortal = &((WorldBsp *)pContext->m_pWorldData)->m_pPortals[pList->m_PortalID];
                 if (!(pPortal->m_Flags & 1) || !pContext->m_PortalTest(pPortal))
                     continue;
             }

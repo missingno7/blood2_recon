@@ -4436,7 +4436,17 @@
     ],
     "source_status": "Reconstructed CANDIDATE where not EXACT_MATCH/FUNCTION_MATCH_STRICT; accepted state/gate alone defines strict proof",
     "note": "Both FOV axes consume those objects instead of pooled literals. Wrapper strict B2 D3D/B2 soft/SDK soft; SDK D3D12-byte residual. Three protected portal/perspective/sky peers each retained; rejected literal-pool variant not canonical."
-   }
+   },
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T060747552974Z-renderer-interface-root-integration-1012-0ee32aa9ea6b.json",
+     "gate": "recon/results/20261012T060725168845Z-worker-82ad7a0bb55f.json",
+     "source_sha256": "ea8e272160d5c0b032a6a90ad09b42175e21a38eec95a6fe937f5fb5e7fffa84",
+     "interface_evidence": "Original Shogo Linux soft/glx and Mac UserPortal_t nominal symbols; unchanged engine callback type/native layout and int-return frame implementations",
+     "uncertainty": "Original LT1 header and emitting TU remain unknown; record fields stay labeled binary-observed OURS",
+     "new_strict_native_bytes": 0
+    }
+   ]
   },
   "recon/renderer/common/common_init.cpp": {
    "origin": "AVP2-Reconstructed",
@@ -4456,6 +4466,16 @@
       "d3d.ren@sdk24.2a",
       "soft.ren@sdk24.2a"
      ]
+    }
+   ],
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T060747552974Z-renderer-interface-root-integration-1012-0ee32aa9ea6b.json",
+     "gate": "recon/results/20261012T060725168845Z-worker-82ad7a0bb55f.json",
+     "source_sha256": "25d050e480c9992b24cae472201b8cb481f56eb7a96daafdf2acb9e53132ea41",
+     "interface_evidence": "Original Shogo Linux soft/glx and Mac UserPortal_t nominal symbols; unchanged engine callback type/native layout and int-return frame implementations",
+     "uncertainty": "Original LT1 header and emitting TU remain unknown; record fields stay labeled binary-observed OURS",
+     "new_strict_native_bytes": 0
     }
    ]
   },
@@ -6672,7 +6692,17 @@
     "publication": "recon/results/20261011T140215619877Z-worker-fd6671d26930.json",
     "evidence": "Released descendant Leaf::m_MaxVisDist documentation, CalcLeafVisDist center/radius maximum and float serialization agree with the BloodII reconstructed loader slot+0x28 and native software float reads. Replace provisional uint32/duplicate bounds view with the coherent Leaf float. Original BloodII field spelling remains unproven; descendant name and reconstruction comments labelled.",
     "measurement": "All renderer body/reference responses unchanged; three clean all-eight builds retain every accepted/protected fact. Software driver remains UNPROVEN272/288 candidate bytes,92/104 differences first+0x63; native65000.0f fallback and0.001f BSP threshold retained. No strict gain."
-   }
+   },
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T060747552974Z-renderer-interface-root-integration-1012-0ee32aa9ea6b.json",
+     "gate": "recon/results/20261012T060725168845Z-worker-82ad7a0bb55f.json",
+     "source_sha256": "1358423b40815f8d9f87f3afe2aee3f94f881753a961d1c2285748739326dc64",
+     "interface_evidence": "Original Shogo Linux soft/glx and Mac UserPortal_t nominal symbols; unchanged engine callback type/native layout and int-return frame implementations",
+     "uncertainty": "Original LT1 header and emitting TU remain unknown; record fields stay labeled binary-observed OURS",
+     "new_strict_native_bytes": 0
+    }
+   ]
   },
   "recon/renderer/soft/soft_stipple.cpp": {
    "origin": "binary-guided own",
@@ -25331,7 +25361,17 @@
     "names": "VisitPVS family and DummyIterate* names are supported by Shogo. Renderer function/type/member/global/helper names and new comments remain OURS unless separately cited.",
     "scope": "Entry wrappers and recursive continuations are strict on all four renderer images. Software entry RVAs 0x27c20 / SDK 0x24130 are directly inspected native prologues and complete byte/binding matches; continuations 0x28120 / SDK 0x24610 were uniquely discovered by the unchanged oracle. Empty software callbacks remain ambiguous.",
     "software_modes": "Unchanged software -O2 -Qip modes independently reproduce both entry and continuation pairs. Software fallback intentionally dispatches objectScratch[j], ignoring a callback-updated ppObjects pointer; D3D uses ppObjects[j]. This is observed original behavior, including the version/backend differences."
-   }
+   },
+   "integration_evidence": [
+    {
+     "receipt": "recon/results/20261012T060747552974Z-renderer-interface-root-integration-1012-0ee32aa9ea6b.json",
+     "gate": "recon/results/20261012T060725168845Z-worker-82ad7a0bb55f.json",
+     "source_sha256": "1282025626fdcc15dae4b4c74f2ab18dac823547ec113ec3e7b1717f7b30973b",
+     "interface_evidence": "Original Shogo Linux soft/glx and Mac UserPortal_t nominal symbols; unchanged engine callback type/native layout and int-return frame implementations",
+     "uncertainty": "Original LT1 header and emitting TU remain unknown; record fields stay labeled binary-observed OURS",
+     "new_strict_native_bytes": 0
+    }
+   ]
   },
   "recon/renderer/common/soft_bsp_segment_query.cpp": {
    "origin": "binary-guided own, using the reconstructed D3D query as ordinary algorithm/interface ancestry",

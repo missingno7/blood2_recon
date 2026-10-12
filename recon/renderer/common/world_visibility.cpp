@@ -18,7 +18,7 @@ struct WorldPoly;
 struct Node;
 struct FastNode;
 struct LeafList;
-struct WorldPortal;
+struct UserPortal_t;
 extern void *g_pWorldBounds; // OURS: global at d3d.ren RVA 0x52928.
 extern WorldBsp *g_pWorldBsp;
 struct MainWorld
@@ -66,7 +66,7 @@ struct WorldBsp // OURS field labels; partial layout uses engine wave 4 offsets.
     Node *m_pDrawRoot; // OURS: node/root passed to the BSP draw helper at +0x44.
     FastNode *m_pFastRoot; // +0x48, recovered engine layout.
     uint8 prefix4c[0x10];
-    WorldPortal *m_pPortals; // +0x5c, recovered engine layout.
+    UserPortal_t *m_pPortals; // +0x5c, recovered engine layout.
 };
 
 struct LTObject // OURS field labels; renderer runtime offsets are binary-observed.
@@ -109,10 +109,11 @@ struct TagDrawContext // OURS member names; VisitPVSRequest layout supported by 
     void (*m_ObjectCallback)(LTObject *, uint32);
     void (*m_LeafCallback)(Leaf *, uint32);
     void (*m_AddObjects)(TagDLink *, LTObject ***, uint32 *);
-    int (*m_PortalTest)(void *);
+    int (*m_PortalTest)(UserPortal_t *);
     uint32 m_UserData;
     WORD m_FrameCode;
 };
+// UserPortal_t pointer type follows original Shogo Linux/Mac renderer symbols.
 // These call-target labels remain provisional; each address is binary-observed, names are OURS.
 // Unit-local helpers are static: native 0x3f370 (attachments callback) starts with the -Qip stack-to-register entry
 // and is never called directly (its callers inline it), the static-function convention of this compiler.
@@ -122,7 +123,7 @@ extern void r_RenderWorldBlocks(TagDrawContext *pContext); // OURS label for sha
 static void r_ProcessObjectAttachments(LTObject *pObject, uint32 callbackData); // OURS: callback target 0x3f370.
 static void r_TagLeafObjects(Leaf *pLeaf, uint32 callbackData); // OURS: callback target 0x3f490.
 extern void r_CollectLeafObjects(TagDLink *pObjectList, LTObject ***ppObjects, uint32 *pCount); // OURS: callback target 0x3f3f0.
-extern int r_IsPortalVisible(void *pPortal); // 0x13310; manifest-bound common_draw function.
+extern int r_IsPortalVisible(UserPortal_t *pPortal); // 0x13310; manifest-bound common_draw function.
 void r_DrawBspPrepass(Node *pRoot); // OURS: target 0x3f824.
 void r_DrawWorldRoot(Node *pRoot); // OURS: alternate target 0x3fdd4.
 extern void r_DrawSky(); // target 0x2e280; name mapping provisional.
@@ -648,7 +649,7 @@ inline TagDrawContext::TagDrawContext()
     m_ObjectCallback = DummyIterateObject;
     m_LeafCallback = DummyIterateLeaf;
     m_AddObjects = r_CollectVisibleObjects;
-    m_PortalTest = (int (*)(void *))r_AlwaysTrue;
+    m_PortalTest = (int (*)(UserPortal_t *))r_AlwaysTrue;
     m_UserData = 0;
 }
 
@@ -787,7 +788,7 @@ static void r_VLTagPolies(int drawWorld)
         context.m_ObjectCallback = (void (*)(LTObject *, uint32))r_ProcessObjectAttachments;
         context.m_LeafCallback = (void (*)(Leaf *, uint32))r_TagLeafObjects;
         context.m_AddObjects = (void (*)(TagDLink *, LTObject ***, uint32 *))r_CollectLeafObjects;
-        context.m_PortalTest = (int (*)(void *))r_IsPortalVisible;
+        context.m_PortalTest = r_IsPortalVisible;
         r_RenderWorldBlocks(&context);
     }
     r_DrawSky();

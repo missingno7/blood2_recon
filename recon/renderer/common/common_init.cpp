@@ -49,7 +49,7 @@ int		d3d_EnumerateDevices();				// 0x10036160 (device enumeration unit)
 void	d3d_FreeDevice();					// 0x1001ced0 (d3d_init)
 void	d3d_TermDevice();					// 0x1001cf90 (d3d_init)
 int		d3d_InitDevice(D3DDeviceNode *pDevice, RenderStructInit *pInit);	// 0x1001d210 (d3d_init)
-void	d3d_InitFrameStuff();				// 0x1001d180 (d3d_init)
+int		d3d_InitFrameStuff();				// 0x1001d180 (d3d_init)
 int		d3d_IsNullRenderOn();
 void	d3d_StrUpper(char *pStr);			// common_stuff
 int		d3d_CountSetBits(uint32 mask);		// common_stuff

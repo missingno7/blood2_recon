@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["unresolved_count",112],["portal_unresolved",["\"int __cdecl r_IsPortalVisible(void *)\" (?r_IsPortalVisible@@YAHPAX@Z)"]],["frame_unresolved",["\"void __cdecl d3d_InitFrameStuff(void)\" (?d3d_InitFrameStuff@@YAXXZ)"]],["duplicate_errors",[]]]}
