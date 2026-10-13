@@ -491,7 +491,8 @@ static void ours_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform)
 
 // Native wrapper 0x35fa0 passes the list head (eax) and 1 (edx); -Qip propagates both into
 // this single-caller body, which then reads the sentinel directly. The second argument is not read.
-void ours_DrawTranslucentWorldModelsList(DLink *pList, int unused)
+// Static: native has no external stack-argument entry. The alpha store precedes the matrix saves.
+static void ours_DrawTranslucentWorldModelsList(DLink *pList, int unused)
 {
     (void)unused;
     ViewParams *pParams = &g_ViewParams;
@@ -501,9 +502,9 @@ void ours_DrawTranslucentWorldModelsList(DLink *pList, int unused)
         DLink *next = link->m_pNext;
         OursWorldModelLink *entry = (OursWorldModelLink *)link->m_pData;
         OursQueueWorldModel *object = entry->object;
+        g_FrameByte_52a14 = object->alpha;
         DMatrix savedView = pParams->m_mView;
         DMatrix savedFull = pParams->m_FullTransform;
-        g_FrameByte_52a14 = object->alpha;
         // MatMul's destination must not alias its inputs. Saved view is required
         // independently for restoring the camera after each instance.
         MatMul(&pParams->m_mView, &savedView, &object->transform);
