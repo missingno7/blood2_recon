@@ -27,7 +27,28 @@ struct Surface
     SharedTexture *m_pTexture;
 };
 struct FramePackedColor { uint8 b, g, r, a; };
+#ifdef D3D_SDK242
 struct RTexture { float m_UScale, m_VScale; };
+#else
+#include "dlink.h"
+struct RTexture
+{
+    float m_UScale, m_VScale;
+    LPDIRECT3DTEXTURE2 m_pD3DTexture;
+    IDirectDrawSurface4 *m_pSurface;
+    uint32 m_MemoryBytes;
+    WORD m_FrameCode;
+    void *m_pData;
+    DLink m_Link;
+    WORD m_Width, m_Height;
+    SharedTexture *m_pSharedTexture;
+    uint8 m_bFullbrite, m_Stage;
+    WORD m_b8Bit;
+    uint32 m_Flags;
+    RTexture *m_pNext;
+};
+struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTexture *m_pRenderData; };
+#endif
 struct ViewParams
 {
     uint8 m_Unknown00[0x11c];
@@ -54,7 +75,6 @@ extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 extern uint8 g_LightScaleMaps[3][256];
 extern uint8 g_FrameByte_52a14;
 extern ViewParams g_SkyViewParams;
-extern int d3d_BindWorldTexture(SharedTexture *, int);
 extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
 extern void d3d_ApplyGouraudPolyLights(WorldPoly *, TLVertex *, int);
 #ifdef D3D_SDK242
@@ -62,6 +82,76 @@ extern float g_NormalTextureUScale; // SDK +4954c, normal-stage U
 extern float g_NormalTextureVScale; // SDK +49548, normal-stage V
 #else
 extern float g_TextureUVScale[2][2];
+#endif
+
+#ifndef D3D_SDK242
+// The B2 world passes expand the texture bind inline (the steps of d3d_BindWorldTexture 0xae40 and its make-current
+// core 0x8f60: two d3d_LoadTexture calls and the SetTexture calls appear in the body). The image calls the TLVertex
+// array constructor 0x50e0 out of line here, which is what ICL's inline budget does once this bind and the
+// d3d_ClipPolygon expansion are inlined. Same helpers as d3d_world_cached.cpp (OURS names).
+extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
+extern WORD g_CurFrameCode;
+extern DLink g_Textures;
+extern int g_nTextureChanges;
+inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
+{
+    RTexture *pCur;
+    for(pCur=pList;pCur;pCur=pCur->m_pNext)
+        if(pCur->m_Stage==(uint8)stage)
+            return pCur;
+    return 0;
+}
+inline void r_SetCurrentTexture(RTexture *pTexture)
+{
+    g_pBoundTextures[pTexture->m_Stage]=pTexture;
+    if(pTexture->m_FrameCode!=g_CurFrameCode)
+    {
+        dl_Remove(&pTexture->m_Link);
+        dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
+        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryBytes;
+        pTexture->m_FrameCode=g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
+    float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
+    float *pUVScale=g_TextureUVScale[pTexture->m_Stage];
+    pUVScale[0]=uScale;
+    pUVScale[1]=vScale;
+    ++g_nTextureChanges;
+}
+inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
+{
+    RTexture *pTexture, *pHead=pShared->m_pRenderData;
+    if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
+    {
+        if(g_pBoundTextures[stage]==pTexture)
+            return 1;
+    }
+    else
+    {
+        pTexture=pShared->m_pRenderData;
+        if(pTexture)
+        {
+            RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
+            if(!pNew)
+                return 0;
+            pNew->m_pNext=pTexture->m_pNext;
+            pTexture->m_pNext=pNew;
+            pTexture=pNew;
+        }
+        else
+        {
+            pTexture=d3d_LoadTexture(pShared,stage,0);
+            if(!pTexture)
+                return 0;
+        }
+    }
+    r_SetCurrentTexture(pTexture);
+    return 1;
+}
+#define r_BindSkyTexture(pShared, stage)	r_BindCachedTexture(pShared, stage)
+#else
+extern int d3d_BindWorldTexture(SharedTexture *, int);
+#define r_BindSkyTexture(pShared, stage)	d3d_BindWorldTexture(pShared, stage)
 #endif
 
 void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
@@ -105,7 +195,7 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
 
     surface=*(Surface **)((uint8 *)pPoly+0x10);
     if(!g_CV_ShowSkySplits && surface->m_pTexture)
-        textureBound=d3d_BindWorldTexture(surface->m_pTexture,stage);
+        textureBound=r_BindSkyTexture(surface->m_pTexture,stage);
 
     if(!textureBound && g_pBoundTextures[stage])
     {

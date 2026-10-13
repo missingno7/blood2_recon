@@ -87,7 +87,78 @@ extern float g_TextureUVScale[2][2];
 #endif
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
+#ifndef D3D_SDK242
+struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTexture *m_pRenderData; };
+#endif
+#ifndef D3D_SDK242
+// The B2 world passes expand the texture bind inline (the steps of d3d_BindWorldTexture 0xae40 and its make-current
+// core 0x8f60: two d3d_LoadTexture calls and the SetTexture calls appear in the body). The image calls the TLVertex
+// array constructor 0x50e0 out of line here, which is what ICL's inline budget does once this bind and the
+// d3d_ClipPolygon expansion are inlined. Same helpers as d3d_world_cached.cpp (OURS names).
+extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
+extern WORD g_CurFrameCode;
+extern DLink g_Textures;
+extern int g_nTextureChanges;
+inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
+{
+    RTexture *pCur;
+    for(pCur=pList;pCur;pCur=pCur->m_pNext)
+        if(pCur->m_Stage==(uint8)stage)
+            return pCur;
+    return 0;
+}
+inline void r_SetCurrentTexture(RTexture *pTexture)
+{
+    g_pBoundTextures[pTexture->m_Stage]=pTexture;
+    if(pTexture->m_FrameCode!=g_CurFrameCode)
+    {
+        dl_Remove(&pTexture->m_Link);
+        dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
+        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryUse;
+        pTexture->m_FrameCode=g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
+    float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
+    float *pUVScale=g_TextureUVScale[pTexture->m_Stage];
+    pUVScale[0]=uScale;
+    pUVScale[1]=vScale;
+    ++g_nTextureChanges;
+}
+inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
+{
+    RTexture *pTexture, *pHead=pShared->m_pRenderData;
+    if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
+    {
+        if(g_pBoundTextures[stage]==pTexture)
+            return 1;
+    }
+    else
+    {
+        pTexture=pShared->m_pRenderData;
+        if(pTexture)
+        {
+            RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
+            if(!pNew)
+                return 0;
+            pNew->m_pNext=pTexture->m_pNext;
+            pTexture->m_pNext=pNew;
+            pTexture=pNew;
+        }
+        else
+        {
+            pTexture=d3d_LoadTexture(pShared,stage,0);
+            if(!pTexture)
+                return 0;
+        }
+    }
+    r_SetCurrentTexture(pTexture);
+    return 1;
+}
+#define r_BindPanningTexture(pShared, stage)	r_BindCachedTexture(pShared, stage)
+#else
 extern int d3d_BindWorldTexture(SharedTexture *, int);
+#define r_BindPanningTexture(pShared, stage)	d3d_BindWorldTexture(pShared, stage)
+#endif
 extern void d3d_ApplyWorldPolyLights(WorldPoly *, WorldLMVertex *);
 
 enum WorldClipPlane
@@ -361,7 +432,7 @@ int r_DrawSinglePassPanningPoly(WorldPoly *pPoly)
     }
 
     Surface *surface=*(Surface **)((uint8 *)pPoly+0x10);
-    d3d_BindWorldTexture(surface->texture,g_NormalTextureStage);
+    r_BindPanningTexture(surface->texture,g_NormalTextureStage);
 #ifdef D3D_SDK242
     float uScale=g_pBoundTextures[g_NormalTextureStage]->m_UScale;
     float vScale=g_pBoundTextures[g_NormalTextureStage]->m_VScale;
