@@ -77,6 +77,7 @@ d3d_draw.obj	?d3d_SetD3DTransformStates@@YAXXZ	0x198a0	208	EXACT_MATCH	recon/ren
 d3d_draw.obj	?d3d_TermPolyDrawPools@@YAXXZ	0x1a350	80	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_DisableTexture@@YAXXZ	0x19210	80	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_DrawFlatPolies@@YAXXZ	0x19260	80	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
+d3d_draw.obj	?r_ReallyDrawFlatPoly@@YAXPAUWorldPoly@@@Z	0x17dc0	4880	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_SetPolyFunctions@@YAXH@Z	0x19110	256	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_StartDrawWorld@@YAXH@Z	0x196e0	128	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	re:^___sti__d3d_draw_cpp_	0x1a3a0	32	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
@@ -263,7 +264,9 @@ d3d_world_lightmap_dualpass.obj	?r_QueueTexturePoly@@YAPAUPolyQ@@PAUWorldPoly@@P
 d3d_world_lightmap_dualpass.obj	?r_TransformFlatClipVertex@@YAXPAVTLVertex@@PAUViewParams@@@Z	0x3b010	144	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
 d3d_world_lightmap_dualpass.obj	?sb_Allocate@@YAPAXPAUStructBank_t@@@Z	0x8ec0	64	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
 d3d_world_material.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_material.cpp
+d3d_world_material.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0x9290	416	EXACT_MATCH	recon/renderer/d3d/d3d_world_material.cpp
 d3d_world_material.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_material.cpp
+d3d_world_material.obj	?r_DrawFullbriteBasePoly@@YAHPAUWorldPoly@@@Z	0x3b0a0	4944	EXACT_MATCH	recon/renderer/d3d/d3d_world_material.cpp
 d3d_world_material.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_MATCH	recon/renderer/d3d/d3d_world_material.cpp
 d3d_world_visibility_storage.obj	re:^__[0-9a-f]+$	0x407b0	48	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_world_visibility_storage.obj	re:^___sti__d3d_world_visibility_storage_cpp_.*$	0x40760	80	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp

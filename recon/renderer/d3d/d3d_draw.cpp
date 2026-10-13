@@ -291,14 +291,61 @@ extern void d3d_DisableTexture();
 #define D3D_CLIPPER_UNIT_TLVERTEX
 #include "d3d_clipper.h"
 
+#ifndef D3D_SDK242
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+{
+    TLVertex *pVert;
+    int i;
+
+    if(!g_ClipMask)
+    {
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            pVert->rhw = MatVMul_InPlace_H((DMatrix *)((uint8 *)pParams+0x1dc), &pVert->m_Vec);
+            ++pVert;
+        }
+        return 1;
+    }
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        r_TransformFlatClipVertex(pVert, pParams);
+        ++pVert;
+    }
+
+    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
+        return 0;
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        ProjectVertexToScreen(pVert, pParams);
+        ++pVert;
+    }
+    return 1;
+}
+
+// OURS: transform/clip/project and draw a flat vertex fan (inlined; its address-taken parameters are the frame
+// homes the clip writes back to).
+inline void r_DrawFlatVertices(TLVertex *pVerts, int nVerts)
+{
+    if(TransformClipProject(&pVerts, &nVerts, &g_ViewParams, 0))
+    {
+        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,pVerts,nVerts,(D3DDP_DONOTCLIP | D3DDP_DONOTLIGHT | D3DDP_DONOTUPDATEEXTENTS));
+        ++g_nWorldPoliesDrawn;
+    }
+}
+#endif
 void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
 {
     SPolyVertex *pSource;
     int nSource, nRemaining;
     TLVertex vertices[40];
-    TLVertex *pVerts=vertices;
-    TLVertex *pCur=vertices;
+    TLVertex *pCur;
 #ifdef D3D_SDK242
+    TLVertex *pVerts;
     TLVertex *pOut=g_pClipVerts;
     TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
 #endif
@@ -318,16 +365,19 @@ void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
     d3d_DisableTexture();
     d3d_GetPolyVertices(pPoly, &pSource, &nSource);
 #endif
+    pCur=vertices;
     nRemaining=nSource;
     while(nRemaining>0)
     {
         --nRemaining;
-        pCur->m_Vec=*pSource->m_pPos;
+        VEC_COPY(pCur->m_Vec, *pSource->m_pPos);
         *(uint32 *)&pCur->color=color;
         ++pCur;
         ++pSource;
     }
     g_nHardwareTriangles += nSource-2;
+#ifdef D3D_SDK242
+    pVerts=vertices;
     if(g_ClipMask)
     {
         pCur=pVerts;
@@ -381,6 +431,9 @@ void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
     }
     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,pVerts,nSource,(D3DDP_DONOTCLIP | D3DDP_DONOTLIGHT | D3DDP_DONOTUPDATEEXTENTS));
     ++g_nWorldPoliesDrawn;
+#else
+    r_DrawFlatVertices(vertices, nSource);
+#endif
 }
 void	r_DrawPanningSkyPolies();					// 0x10009430
 void	r_DrawLMPolies();							// 0x1000fb40

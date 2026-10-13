@@ -320,6 +320,43 @@ static int r_ClipPanning(WorldLMVertex *&v, int &n, WorldLMVertex *&out)
 #define MAT_USCALE g_TextureUVScale[0][0]
 #define MAT_VSCALE g_TextureUVScale[0][1]
 #endif
+#ifndef D3D_SDK242
+// The world-poly transform/clip/project helper of the dual-pass unit (d3d_world_lightmap_dualpass.cpp), inlined here.
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+{
+    TLVertex *pVert;
+    int i;
+
+    if(!g_ClipMask)
+    {
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
+            ++pVert;
+        }
+        return 1;
+    }
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        r_TransformFlatClipVertex(pVert, pParams);
+        ++pVert;
+    }
+
+    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
+        return 0;
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        ProjectVertexToScreen(pVert, pParams);
+        ++pVert;
+    }
+    return 1;
+}
+#endif
 // OURS role label for 0x3b0a0: fullbrite/base pass, FVF 0x1c4, triangle fan. The clip path is the shared
 // inline d3d_ClipPolygon (d3d_clipper.h) with its six clippers, as in the native body.
 int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
@@ -353,6 +390,15 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
         ++pCur;
         ++source;
     }
+#ifndef D3D_SDK242
+    vertices=localVertices;
+    count=pPoly->m_nVertices;
+    if(!TransformClipProject(&vertices,&count,&g_ViewParams,0))
+        return 0;
+    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+        (LPVOID)vertices,count,D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
+    return 1;
+#else
     vertices=localVertices;
     count=pPoly->m_nVertices;
     if(!g_ClipMask)
@@ -384,6 +430,7 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
         (LPVOID)vertices,count,D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
     return 1;
+#endif
 }
 
 // OURS role label for 0x3c3f0: single-pass panning/lightmapped pass,
