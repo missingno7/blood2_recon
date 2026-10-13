@@ -2906,33 +2906,6 @@
    }
   },
   {
-   "source": "recon/renderer/d3d/d3d_particle_batch.cpp",
-   "modules": [
-    "d3d.ren",
-    "d3d.ren@sdk24.2a"
-   ],
-   "functions": {
-    "d3d.ren": {
-     "ours_DrawParticleBatch": "0xbd00"
-    },
-    "d3d.ren@sdk24.2a": {
-     "ours_DrawParticleBatch": "0xd720"
-    }
-   },
-   "include_dirs": [
-    "recon/renderer/include/renderer_jupiter",
-    "recon/renderer/include",
-    "recon/libs/appheaders",
-    "recon/libs/misc/common",
-    "recon/libs/misc/released"
-   ],
-   "defines": {
-    "d3d.ren@sdk24.2a": [
-     "D3D_SDK242"
-    ]
-   }
-  },
-  {
    "source": "recon/renderer/d3d/d3d_extra_consolevars.cpp",
    "modules": [
     "d3d.ren",
@@ -3013,10 +2986,12 @@
    ],
    "functions": {
     "d3d.ren": {
-     "d3d_DrawParticleSystem": "0xaef0"
+     "d3d_DrawParticleSystem": "0xaef0",
+     "ours_DrawParticleBatch": "0xbd00"
     },
     "d3d.ren@sdk24.2a": {
-     "d3d_DrawParticleSystem": "0xc6f0"
+     "d3d_DrawParticleSystem": "0xc6f0",
+     "ours_DrawParticleBatch": "0xd720"
     }
    },
    "include_dirs": [
@@ -3024,6 +2999,7 @@
     "recon/renderer/include",
     "recon/libs/appheaders",
     "recon/libs/misc/common",
+    "recon/libs/misc/released",
     "recon/engine/DE/win"
    ],
    "defines": {
