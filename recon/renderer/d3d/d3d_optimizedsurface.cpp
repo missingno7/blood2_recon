@@ -165,100 +165,123 @@ DBOOL d3d_IsInOptimized2D()
 	return g_bInOptimized2D;
 }
 
-// OURS: CreateTiles body recovered from 0x1df4c (the 0x1df40 entry is a 3-stack-argument adapter).
-// The source surface is 16-bit; each tile surface receives a converted 16-bit image.
-int ours_CreateOptimizedTiles(RSurface *pSurface, TextureFormat *pFormatArg, uint32 transparentColor)
+// Back-evolved from the Talon d3d_FillSurfaceTiles (SIBLING_SOURCE_GUIDED: lock the source, then per tile (x outer,
+// y inner) lock, set the source rectangle and convert). LT1 converts the 16-bit source itself with the destination
+// format's shift/mask set for the screen layout instead of FormatMgr, and one surface description serves both locks.
+// UNPROVEN: register allocation differs throughout (native keeps pSurface in esi and the format in edi, the
+// destination line in esi across the rows); the shift pairs load second-first as in native (rShiftL before rShiftR).
+int ours_CreateOptimizedTiles(RSurface *pSurface, TextureFormat *pDestFormat, uint32 transparentColor)
 {
-	DDSURFACEDESC2 sourceDesc;
-	DDSURFACEDESC2 tileDesc;
-	OptTiles *pTiles;
-	OURS_TextureFormatView *pFormat;
-	WORD *pSourceBits;
-	WORD transparentPixel;
-	int sourcePitchWords, tilePitchWords;
-	uint32 tileX, tileY;
-	int sourceX, sourceY, copyWidth, copyHeight, row;
-	WORD *pSourceLine, *pDestinationLine;
-	uint32 x;
-	int shiftBase;
-	WORD alphaMask;
-	WORD pixel, packed;
-	int red, green, blue;
+	OURS_TextureFormatView *pFormat = (OURS_TextureFormatView*)pDestFormat;
+	int rShiftR, rShiftL, gShiftR, gShiftL, bShiftR, bShiftL;
+	uint32 transparentPixel, alphaMask;
+	RECT rect;
+	DDSURFACEDESC2 desc;
+	WORD *pSrcData, *pSrcLine, *pDestLine, *pSrc, *pDest;
+	long srcPitch, destPitch;
+	uint32 x, y, nPixels;
+	int nRows, pixel;
 
-	pTiles = (OptTiles*)pSurface->m_pTiles;
-	pFormat = (OURS_TextureFormatView*)pFormatArg;
-	transparentPixel = (WORD)transparentColor;
-	shiftBase = g_bScreen555 ? 14 : 8;
+	// The destination format's conversion shifts for the screen layout.
+	if (g_bScreen555 == 1)
+	{
+		rShiftL = pFormat->m_Shifts[15];
+		rShiftR = pFormat->m_Shifts[14];
+		gShiftL = pFormat->m_Shifts[17];
+		gShiftR = pFormat->m_Shifts[16];
+		bShiftL = pFormat->m_Shifts[19];
+		bShiftR = pFormat->m_Shifts[18];
+	}
+	else
+	{
+		rShiftL = pFormat->m_Shifts[9];
+		rShiftR = pFormat->m_Shifts[8];
+		gShiftL = pFormat->m_Shifts[11];
+		gShiftR = pFormat->m_Shifts[10];
+		bShiftL = pFormat->m_Shifts[13];
+		bShiftR = pFormat->m_Shifts[12];
+	}
 	alphaMask = pFormat->m_Masks[3];
+	transparentPixel = transparentColor & 0xFFFF;
 
-	memset(&sourceDesc, 0, sizeof(sourceDesc));
-	sourceDesc.dwSize = sizeof(sourceDesc);
-	if (pSurface->m_pSurface->Lock(NULL, &sourceDesc, 0x11, NULL) != DD_OK)
+	// Convert the data over..
+	memset(&desc, 0, sizeof(desc));
+	desc.dwSize = sizeof(desc);
+	if (pSurface->m_pSurface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_READONLY, NULL) != DD_OK)
 		return 0;
 
-	pSourceBits = (WORD*)sourceDesc.lpSurface;
-	sourcePitchWords = sourceDesc.lPitch >> 1;
-	for (tileY = 0; tileY < pTiles->m_nTilesY; ++tileY)
+	srcPitch = desc.lPitch >> 1;
+	pSrcData = (WORD*)desc.lpSurface;
+
+	for (x = 0; x < ((OptTiles*)pSurface->m_pTiles)->m_nTilesX; x++)
 	{
-		sourceY = tileY * 128;
-		copyHeight = (int)sourceDesc.dwHeight - sourceY;
-		if (copyHeight > 128)
-			copyHeight = 128;
-
-		for (tileX = 0; tileX < pTiles->m_nTilesX; ++tileX)
+		for (y = 0; y < ((OptTiles*)pSurface->m_pTiles)->m_nTilesY; y++)
 		{
-			OptTile *pTile = &pTiles->m_Tiles[tileY * pTiles->m_nTilesX + tileX];
-			RECT sourceRect;
+			OptTile *pTile = &((OptTiles*)pSurface->m_pTiles)->m_Tiles[y * ((OptTiles*)pSurface->m_pTiles)->m_nTilesX + x];
 
-			sourceX = tileX * 128;
-			copyWidth = (int)sourceDesc.dwWidth - sourceX;
-			if (copyWidth > 128)
-				copyWidth = 128;
-
-			sourceRect.left = sourceX;
-			sourceRect.top = sourceY;
-			sourceRect.right = sourceX + copyWidth;
-			sourceRect.bottom = sourceY + copyHeight;
-
-			memset(&tileDesc, 0, sizeof(tileDesc));
-			tileDesc.dwSize = sizeof(tileDesc);
-			if (pTile->m_pSurface->Lock(NULL, &tileDesc, 0x21, NULL) != DD_OK)
+			memset(&desc, 0, sizeof(desc));
+			desc.dwSize = sizeof(desc);
+			if (pTile->m_pSurface->Lock(NULL, &desc, DDLOCK_WAIT | DDLOCK_WRITEONLY, NULL) != DD_OK)
 			{
 				pSurface->m_pSurface->Unlock(NULL);
 				return 0;
 			}
 
-			// Native 0x1e0f5 copies the full local LTRB RECT to tile +0 after Lock succeeds.
-			memcpy(&pTile->m_Rect, &sourceRect, sizeof(sourceRect));
-			tilePitchWords = tileDesc.lPitch >> 1;
-			pSourceLine = pSourceBits + sourceY * sourcePitchWords + sourceX;
-			pDestinationLine = (WORD*)tileDesc.lpSurface;
-			for (row = 0; row < (int)(sourceRect.bottom - sourceRect.top); ++row)
+			destPitch = desc.lPitch >> 1;
+			pDestLine = (WORD*)desc.lpSurface;
+
+			rect.left = x * 128;
+			rect.right = rect.left + 128;
+			if (rect.right > (int)pSurface->m_Desc.dwWidth)
+				rect.right = pSurface->m_Desc.dwWidth;
+			rect.top = y * 128;
+			rect.bottom = rect.top + 128;
+			if (rect.bottom > (int)pSurface->m_Desc.dwHeight)
+				rect.bottom = pSurface->m_Desc.dwHeight;
+			memcpy(&pTile->m_Rect, &rect, sizeof(rect));
+
+			pSrcLine = &pSrcData[rect.top * srcPitch + rect.left];
+			nRows = rect.bottom - rect.top;
+			while (nRows--)
 			{
-				WORD *pIn = pSourceLine;
-				WORD *pOut = pDestinationLine;
-				for (x = 0; x < (uint32)copyWidth; ++x)
+				nPixels = rect.right - rect.left;
+				pSrc = pSrcLine;
+				pDest = pDestLine;
+				if (transparentColor == 0xFFFFFFFF)
 				{
-					pixel = *pIn++;
-					if (transparentColor != 0xffffffff && pixel == transparentPixel)
+					while (nPixels)
 					{
-						*pOut++ = 0;
-					}
-					else
-					{
-						red = ((pixel >> pFormat->m_Shifts[shiftBase + 0]) << pFormat->m_Shifts[shiftBase + 1]) & pFormat->m_Masks[0];
-						green = ((pixel >> pFormat->m_Shifts[shiftBase + 2]) << pFormat->m_Shifts[shiftBase + 3]) & pFormat->m_Masks[1];
-						blue = ((pixel >> pFormat->m_Shifts[shiftBase + 4]) << pFormat->m_Shifts[shiftBase + 5]) & pFormat->m_Masks[2];
-						packed = (WORD)(red | green | blue | alphaMask);
-						*pOut++ = packed;
+						pixel = *pSrc++;
+						*pDest++ = (WORD)(((pixel >> rShiftR) << rShiftL) & pFormat->m_Masks[0] |
+							((pixel >> gShiftR) << gShiftL) & pFormat->m_Masks[1] |
+							((pixel >> bShiftR) << bShiftL) & pFormat->m_Masks[2] | alphaMask);
+						nPixels--;
 					}
 				}
-				pSourceLine += sourcePitchWords;
-				pDestinationLine += tilePitchWords;
+				else
+				{
+					while (nPixels)
+					{
+						pixel = *pSrc;
+						if (pixel == transparentPixel)
+							*pDest = 0;
+						else
+							*pDest = (WORD)(((pixel >> rShiftR) << rShiftL) & pFormat->m_Masks[0] |
+								((pixel >> gShiftR) << gShiftL) & pFormat->m_Masks[1] |
+								((pixel >> bShiftR) << bShiftL) & pFormat->m_Masks[2] | alphaMask);
+						pSrc++;
+						pDest++;
+						nPixels--;
+					}
+				}
+				pSrcLine += srcPitch;
+				pDestLine += destPitch;
 			}
+
 			pTile->m_pSurface->Unlock(NULL);
 		}
 	}
+
 	pSurface->m_pSurface->Unlock(NULL);
 	return 1;
 }
