@@ -101,7 +101,8 @@ float ours_ParticleSceneRed, ours_ParticleSceneGreen, ours_ParticleSceneBlue;
 // The batch helper (B2 0xbd00): mode 1 transforms, culls and clips up to count screen-aligned quads and draws them;
 // any other mode only walks the list. Talon batch shape; LT1 transforms through the AppHeaders MatVMul_H /
 // MatVMul_InPlace_H inlines, sizes every quad from the system radius and has no per-particle size or alpha.
-// Returns the particle after the last one walked.
+// Returns the particle after the last one walked. The clips interpolate as t * range + base (the operand order
+// that reproduces the native x87 stack order in both images).
 static OursParticle *ours_DrawParticleBatch(OursParticleSystemView *object,
     OursParticle *pParticle, uint32 nCount, DMatrix *pMat,
     int nMode, float fRadius)
@@ -154,22 +155,22 @@ static OursParticle *ours_DrawParticleBatch(OursParticleSystemView *object,
 
                 if (x0 < g_ViewParams.screenMinX)
                 {
-                    u0 = (uMax - uMin) * ((g_ViewParams.screenMinX - x0) / (x1 - x0)) + uMin;
+                    u0 = ((g_ViewParams.screenMinX - x0) / (x1 - x0)) * (uMax - uMin) + uMin;
                     x0 = g_ViewParams.screenMinX;
                 }
                 if (y0 < g_ViewParams.screenMinY)
                 {
-                    v0 = (vMax - vMin) * ((g_ViewParams.screenMinY - y0) / (y1 - y0)) + vMin;
+                    v0 = ((g_ViewParams.screenMinY - y0) / (y1 - y0)) * (vMax - vMin) + vMin;
                     y0 = g_ViewParams.screenMinY;
                 }
                 if (x1 > g_ViewParams.screenMaxX)
                 {
-                    u1 = (uMax - u0) * ((g_ViewParams.screenMaxX - x0) / (x1 - x0)) + u0;
+                    u1 = ((g_ViewParams.screenMaxX - x0) / (x1 - x0)) * (uMax - u0) + u0;
                     x1 = g_ViewParams.screenMaxX;
                 }
                 if (y1 > g_ViewParams.screenMaxY)
                 {
-                    v1 = (vMax - v0) * ((g_ViewParams.screenMaxY - y0) / (y1 - y0)) + v0;
+                    v1 = ((g_ViewParams.screenMaxY - y0) / (y1 - y0)) * (vMax - v0) + v0;
                     y1 = g_ViewParams.screenMaxY;
                 }
 
