@@ -712,10 +712,9 @@ static int IsHorzSpanSolidColor(WORD *pBuf, WORD color, DDWORD width)
 {
     while(width)
     {
-        if(*pBuf != color)
+        if(*pBuf++ != color)
             return 0;
         --width;
-        ++pBuf;
     }
     return 1;
 }

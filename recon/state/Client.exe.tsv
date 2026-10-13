@@ -925,6 +925,7 @@ clientde_impl.obj	?ci_UpdateVideo@@YAKXZ	0x8970	16	EXACT_MATCH	recon/engine/unit
 clientde_impl.obj	?ci_WriteConfigFile@@YAKPAD@Z	0x7d70	32	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ctik_ResetCounters@@YAXXZ	0x4a00	64	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ctik_ShowTickStatus@@YAXXZ	0x4a40	512	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
+clientde_impl_sys.obj	?IsHorzSpanSolidColor@@YAHPAGGK@Z	0xbce0	64	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?IsVertSpanSolidColor@@YAHPAGGKJ@Z	0xbca0	64	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_BackupSurface@@YAHPAVCisSurface@@@Z	0xde60	192	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_CreateColor@@YAKMMMD@Z	0xb9b0	80	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
