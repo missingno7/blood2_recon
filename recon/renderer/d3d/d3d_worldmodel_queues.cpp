@@ -157,106 +157,32 @@ extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 extern int d3d_BindWorldTexture(SharedTexture *, int);
 extern void d3d_DisableTexture();
 extern void r_ReallyDrawFlatPoly(WorldPoly *);
-// The vertex list of a world polygon (the extra T-junction set when FixTJunc is on). The tree inlines it with its
-// out-parameters kept in memory, as native does; the other units call the out-of-line copy (d3d_clippoly.cpp, 0x8f20).
-inline void d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVertices, int *pnVertices)
-{
-    if(g_CV_FixTJunc)
-    {
-        *ppVertices = &pPoly->m_Vertices[pPoly->m_nVertices];
-        *pnVertices = pPoly->m_nExtraVertices;
-    }
-    else
-    {
-        *ppVertices = pPoly->m_Vertices;
-        *pnVertices = pPoly->m_nVertices;
-    }
-}
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
 #ifndef D3D_SDK242
 extern float g_TextureUVScale[2][2];       // B2.1 normal-stage scale at 0x10053550
 #endif
 
-// The shared clippers: B2 inlines their bodies into the tree (five of six fit ICL's per-caller budget here: ClipNear
-// stays a call, a known residue); the SDK image calls them (d3d.ren 0x97b0..).
+// The shared clippers and d3d_ClipPolygon: B2 inlines the dispatcher with all six clippers into the tree (the flag
+// tests read a memory copy of g_ClipMask, the dispatcher's flags parameter); the SDK image calls the clippers.
 #include "d3d_clipper.h"
-
-// The light loop is inlined in the target (0x3394c..0x33c56). Native forms each light's contribution as
-// c - (255 - c) in floating point (fsubr 255.0 / fsubp at 0x339e8..0x33a07), the LT1 light-colour convention of the
-// strict d3d_CalcLightAdd; colours below 128 darken. The contribution conversion truncates. Talon light-loop shape
-// (AVP2-Reconstructed FUN_10030370: a copy of the light position, a delta vector per vertex). Field labels are OURS.
-static void r_ApplyWorldModelLights(WorldPoly *pPoly, TLVertex *pVertices)
-{
-    LightLink *pLink;
-
-    for(pLink = pPoly->m_pLightLinks; pLink; pLink = pLink->m_pNext)
-    {
-        DynamicLightView *pLight = (DynamicLightView *)pLink->m_pLight;
-        DVector vLightPos = pLight->m_Position;
-        PlaneView *pPlane = pPoly->m_pSurface->m_pPlane;
-        float fLightR = (float)pLight->m_Red;
-        float fLightG = (float)pLight->m_Green;
-        float fLightB = (float)pLight->m_Blue;
-        float fDist;
-
-        ++g_nLightTests;
-        fDist = vLightPos.x * pPlane->m_Normal.x + vLightPos.y * pPlane->m_Normal.y +
-            vLightPos.z * pPlane->m_Normal.z - pPlane->m_Distance;
-        fLightR = fLightR - (255.0f - fLightR);
-        fLightG = fLightG - (255.0f - fLightG);
-        fLightB = fLightB - (255.0f - fLightB);
-        if(fDist < 0.0f)
-            fDist = -fDist;
-        if(fDist < pLight->m_Radius)
-        {
-            float fRadius = pLight->m_Radius;
-            float fInvRadius = 1.0f / fRadius;
-            float fRadiusSqr = fRadius * fRadius;
-            TLVertex *pVertex = pVertices;
-            uint32 n;
-
-            // The target uses the base vertex count here even when FixTJunc chose the extra-vertex stream.
-            for(n = pPoly->m_nVertices; n > 0; n--)
-            {
-                DVector vDelta;
-                float fDistSqr;
-
-                vDelta.x = pVertex->m_Vec.x - vLightPos.x;
-                vDelta.y = pVertex->m_Vec.y - vLightPos.y;
-                vDelta.z = pVertex->m_Vec.z - vLightPos.z;
-                fDistSqr = vDelta.MagSqr();
-                if(fDistSqr < fRadiusSqr)
-                {
-                    float fAmount = 1.0f - (float)sqrt(fDistSqr) * fInvRadius;
-                    int r = pVertex->rgb.r + (int)(fAmount * fLightR);
-                    int g = pVertex->rgb.g + (int)(fAmount * fLightG);
-                    int b = pVertex->rgb.b + (int)(fAmount * fLightB);
-
-                    if(r > 255) r = 255;
-                    else if(r < 0) r = 0;
-                    if(g > 255) g = 255;
-                    else if(g < 0) g = 0;
-                    if(b > 255) b = 255;
-                    else if(b < 0) b = 0;
-                    pVertex->rgb.r = (uint8)r;
-                    pVertex->rgb.g = (uint8)g;
-                    pVertex->rgb.b = (uint8)b;
-                }
-                pVertex++;
-            }
-        }
-    }
-}
 
 // OURS role label for B2.1 d3d.ren 0x337a0. The sole caller supplies the original WorldBsp root at Node+0x44;
 // the walk is the solid drawer's (a node-pointer stack, sentinel nodes with low flag bits set). Each visible poly is
-// staged with the inline vertex fetch (the FixTJunc extra set when on), lit by the touching dynamic lights, clipped by
-// the six shared clippers called directly (as the SDK image does), projected and drawn as a fan with the frame alpha.
-// Native has a second register parameter that is never read; it is kept so the entry matches.
+// staged from its vertex list (the FixTJunc extra set when on), lit by the touching dynamic lights, clipped through
+// d3d_ClipPolygon, projected and drawn as a fan with the frame alpha. Native has a second register parameter that is
+// never read; it is kept so the entry matches.
+//
+// Inline budget (ICL 3.0 -Qip, measured with mcpcom -mIPOPT_trace): an inline call is accepted only while the
+// caller's running total of inlined statements+expressions stays <= 2000 (IPOPT_inline_max_total_stats). Call sites
+// are decided in reverse source order, so the d3d_ClipPolygon expansion (2015 with our clipper spellings) is charged
+// first and nothing earlier in the body fits after it. The image has no array-constructor call here (the other
+// clip-inlining bodies call 0x50e0, the TLVertex vector constructor): the vertices are plain D3DTLVERTEX storage
+// viewed as TLVertex (as AVP2-Reconstructed does for the same reason). The light loop is written in the body.
 static void ours_DrawTranslucentWorldModelTree(Node *pNode, int unused)
 {
-    TLVertex localVertices[40];
+    D3DTLVERTEX localVertexData[40];
+    TLVertex *localVertices = (TLVertex *)localVertexData;
     Node *nodeStack[1000];
     Node **pStack;
     TLVertex *pVertices;
@@ -279,11 +205,23 @@ static void ours_DrawTranslucentWorldModelTree(Node *pNode, int unused)
         {
             SPolyVertex *pSource;
             TLVertex *pDest, *pCur;
+            LightLink *pLink;
             int nVertices;
             uint32 n;
 
+            // Native inlines d3d_GetPolyVertices here (its out-parameters stay in memory); with our clipper expansion
+            // it no longer fits the budget, so the fetch is written out (residue: register homes for pSource).
             pDest = localVertices;
-            d3d_GetPolyVertices(pPoly, &pSource, &nVertices);
+            if(g_CV_FixTJunc)
+            {
+                pSource = &pPoly->m_Vertices[pPoly->m_nVertices];
+                nVertices = pPoly->m_nExtraVertices;
+            }
+            else
+            {
+                pSource = pPoly->m_Vertices;
+                nVertices = pPoly->m_nVertices;
+            }
             for(n = nVertices; n > 0; n--)
             {
                 pDest->m_Vec = *pSource->m_pPosition;
@@ -298,7 +236,67 @@ static void ours_DrawTranslucentWorldModelTree(Node *pNode, int unused)
             }
 
             pVertices = localVertices;
-            r_ApplyWorldModelLights(pPoly, pVertices);
+            // The light loop (0x3394c..0x33c56). Native forms each light's contribution as c - (255 - c) in floating
+            // point (fsubr 255.0 / fsubp at 0x339e8..0x33a07), the LT1 light-colour convention of the strict
+            // d3d_CalcLightAdd; colours below 128 darken. The contribution conversion truncates. Talon light-loop shape
+            // (AVP2-Reconstructed FUN_10030370: a copy of the light position, a delta vector per vertex). Field labels
+            // are OURS. Residue: native keeps the light-position copy in memory.
+            for(pLink = pPoly->m_pLightLinks; pLink; pLink = pLink->m_pNext)
+            {
+                DynamicLightView *pLight = (DynamicLightView *)pLink->m_pLight;
+                DVector vLightPos = pLight->m_Position;
+                PlaneView *pPlane = pPoly->m_pSurface->m_pPlane;
+                float fLightR = (float)pLight->m_Red;
+                float fLightG = (float)pLight->m_Green;
+                float fLightB = (float)pLight->m_Blue;
+                float fDist;
+
+                ++g_nLightTests;
+                fDist = vLightPos.x * pPlane->m_Normal.x + vLightPos.y * pPlane->m_Normal.y +
+                    vLightPos.z * pPlane->m_Normal.z - pPlane->m_Distance;
+                fLightR = fLightR - (255.0f - fLightR);
+                fLightG = fLightG - (255.0f - fLightG);
+                fLightB = fLightB - (255.0f - fLightB);
+                if(fDist < 0.0f)
+                    fDist = -fDist;
+                if(fDist < pLight->m_Radius)
+                {
+                    float fRadius = pLight->m_Radius;
+                    float fInvRadius = 1.0f / fRadius;
+                    float fRadiusSqr = fRadius * fRadius;
+                    TLVertex *pVertex = pVertices;
+
+                    // The target uses the base vertex count here even when FixTJunc chose the extra-vertex stream.
+                    for(n = pPoly->m_nVertices; n > 0; n--)
+                    {
+                        DVector vDelta;
+                        float fDistSqr;
+
+                        vDelta.x = pVertex->m_Vec.x - vLightPos.x;
+                        vDelta.y = pVertex->m_Vec.y - vLightPos.y;
+                        vDelta.z = pVertex->m_Vec.z - vLightPos.z;
+                        fDistSqr = VEC_MAGSQR(vDelta);
+                        if(fDistSqr < fRadiusSqr)
+                        {
+                            float fAmount = 1.0f - (float)sqrt(fDistSqr) * fInvRadius;
+                            int r = pVertex->rgb.r + (int)(fAmount * fLightR);
+                            int g = pVertex->rgb.g + (int)(fAmount * fLightG);
+                            int b = pVertex->rgb.b + (int)(fAmount * fLightB);
+
+                            if(r > 255) r = 255;
+                            else if(r < 0) r = 0;
+                            if(g > 255) g = 255;
+                            else if(g < 0) g = 0;
+                            if(b > 255) b = 255;
+                            else if(b < 0) b = 0;
+                            pVertex->rgb.r = (uint8)r;
+                            pVertex->rgb.g = (uint8)g;
+                            pVertex->rgb.b = (uint8)b;
+                        }
+                        pVertex++;
+                    }
+                }
+            }
             g_ClipMask = 0x3f;
             pCur = pVertices;
             for(n = nVertices; n; n--)
@@ -306,18 +304,8 @@ static void ours_DrawTranslucentWorldModelTree(Node *pNode, int unused)
                 r_TransformFlatClipVertex(pCur, &g_ViewParams);
                 pCur++;
             }
-            {
-                TLVertex *pVerts = pVertices, *pOut = g_pClipVerts;
-                int nVerts = nVertices;
-                if((g_ClipMask&1) && !ClipNear(0,pVerts,nVerts,pOut)) goto next_node;
-                if((g_ClipMask&4) && !ClipLeft(0,pVerts,nVerts,pOut)) goto next_node;
-                if((g_ClipMask&8) && !ClipTop(0,pVerts,nVerts,pOut)) goto next_node;
-                if((g_ClipMask&0x10) && !ClipRight(0,pVerts,nVerts,pOut)) goto next_node;
-                if((g_ClipMask&0x20) && !ClipBottom(0,pVerts,nVerts,pOut)) goto next_node;
-                if((g_ClipMask&2) && !ClipFar(0,pVerts,nVerts,pOut)) goto next_node;
-                pVertices = pVerts;
-                nVertices = nVerts;
-            }
+            if(!d3d_ClipPolygon(g_ClipMask, &pVertices, &nVertices))
+                goto next_node;
             pCur = pVertices;
             for(n = nVertices; n; n--)
             {

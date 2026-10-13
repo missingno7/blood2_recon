@@ -37,14 +37,18 @@ struct TLRGB { uint8 b, g, r, a; };
 class TLVertex
 {
 public:
+			// The colour lines go through the byte view, as in the shared 3d_ops.h ClipExtra. The code is the same as through
+			// the bit fields, but ICL charges the bit-field form more against its per-caller inline budget
+			// (IPOPT_inline_max_total_stats): with it the sixth clipper (ClipFar) no longer fit into the inlined
+			// d3d_ClipPolygon of r_ReallyDrawFlatPoly, which inlines all six in the image (0x17dc0).
 			static void ClipExtra(TLVertex *pPrev, TLVertex *pCur, TLVertex *pOut, float t)
 			{
 				pOut->tu = pPrev->tu + t * (pCur->tu - pPrev->tu);
 				pOut->tv = pPrev->tv + t * (pCur->tv - pPrev->tv);
-				pOut->color.r = (uint8)RoundFloatToInt(pPrev->color.r + t * ((int)pCur->color.r - (int)pPrev->color.r));
-				pOut->color.g = (uint8)RoundFloatToInt(pPrev->color.g + t * ((int)pCur->color.g - (int)pPrev->color.g));
-				pOut->color.b = (uint8)RoundFloatToInt(pPrev->color.b + t * ((int)pCur->color.b - (int)pPrev->color.b));
-				pOut->color.a = (uint8)RoundFloatToInt(pPrev->color.a + t * ((int)pCur->color.a - (int)pPrev->color.a));
+				pOut->rgb.r = (uint8)RoundFloatToInt(pPrev->rgb.r + t * (pCur->rgb.r - pPrev->rgb.r));
+				pOut->rgb.g = (uint8)RoundFloatToInt(pPrev->rgb.g + t * (pCur->rgb.g - pPrev->rgb.g));
+				pOut->rgb.b = (uint8)RoundFloatToInt(pPrev->rgb.b + t * (pCur->rgb.b - pPrev->rgb.b));
+				pOut->rgb.a = (uint8)RoundFloatToInt(pPrev->rgb.a + t * (pCur->rgb.a - pPrev->rgb.a));
 			}
 	DVector		m_Vec;
 	float		rhw;

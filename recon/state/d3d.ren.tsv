@@ -66,6 +66,9 @@ d3d_clippoly.obj	?d3d_GetPolyVertices@@YAXPAUWorldPoly@@PAPAUSPolyVertex@@PAH@Z	
 d3d_device_enumeration.obj	?d3d_EnumerateDevices@@YAHXZ	0x36160	144	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
 d3d_device_enumeration.obj	?ours_DDDeviceCallbackA@@YGHPAU_GUID@@PAD1PAX@Z	0x35fc0	368	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
 d3d_device_enumeration.obj	?ours_DDDeviceCallbackExA@@YGHPAU_GUID@@PAD1PAX2@Z	0x36130	48	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
+d3d_draw.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
+d3d_draw.obj	?ClipFar@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x4e30	688	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
+d3d_draw.obj	?ClipNear@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x40a0	688	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?d3d_Clear@@YAXPAULTRect@@K@Z	0x19650	144	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?d3d_ConvertMatrix@@YAXPAUDMatrix@@PAU_D3DMATRIX@@@Z	0x197d0	208	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?d3d_InitPolyDrawPools@@YAXXZ	0x1a3c0	128	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
@@ -235,6 +238,7 @@ d3d_world_gouraud.obj	?r_QueueGouraudPoly@@YAXPAUWorldPoly@@@Z	0x22a20	192	EXACT
 d3d_world_material.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_material.cpp
 d3d_world_visibility_storage.obj	re:^__[0-9a-f]+$	0x407b0	48	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_world_visibility_storage.obj	re:^___sti__d3d_world_visibility_storage_cpp_.*$	0x40760	80	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
+d3d_worldmodel_queues.obj	?ClipFar@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x4e30	688	EXACT_MATCH	recon/renderer/d3d/d3d_worldmodel_queues.cpp
 d3d_worldmodel_queues.obj	?ClipNear@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x40a0	688	EXACT_MATCH	recon/renderer/d3d/d3d_worldmodel_queues.cpp
 d3d_worldmodel_queues.obj	?d3d_DrawSolidWorldModels@@YAXXZ	0x35110	3728	EXACT_MATCH	recon/renderer/d3d/d3d_worldmodel_queues.cpp
 d3d_worldmodel_queues.obj	?d3d_DrawTranslucentWorldModels@@YAXXZ	0x35fa0	32	EXACT_MATCH	recon/renderer/d3d/d3d_worldmodel_queues.cpp
