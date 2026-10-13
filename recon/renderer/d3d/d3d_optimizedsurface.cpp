@@ -376,114 +376,81 @@ int d3d_OptimizeSurface(RSurface *pSurface, uint32 transparentColor)
 	return 1;
 }
 
-static int OURS_Min(int a, int b)
-{
-	return a < b ? a : b;
-}
-
-static int OURS_Max(int a, int b)
-{
-	return a > b ? a : b;
-}
-
-static void OURS_SetScreenVertex(TLVertex *pVertex, float x, float y, float u, float v)
-{
-	pVertex->m_Vec.x = x;
-	pVertex->m_Vec.y = y;
-	pVertex->rhw = 1.0f;
-	pVertex->color = 0xffffffff;
-	pVertex->tu = u;
-	pVertex->tv = v;
-	// Native code explicitly stores X/Y, RHW, diffuse, and UV only.
-}
-
-// OURS: behavior recovered from the D3D-only body at 0x1e990.
+// Back-evolved from the Talon d3d_BlitToScreen3D (SIBLING_SOURCE_GUIDED: x in tile steps with a do/while, a
+// triangle fan per tile). LT1 steps 128 pixels, has no surface alpha, colour state, transparent-colour re-optimize,
+// fill-convention bias or InvalidateRect, and draws through IDirect3DDevice3::DrawPrimitive.
+// UNPROVEN (d3d.ren and SDK alike): the reload of the shared z = 1.0f takes edx where native takes ecx, so the
+// SetTexture device load is not scheduled ahead of the four z stores; Init/explicit/interleaved forms tested.
 void d3d_BlitToScreen3D(BlitRequest *pRequest)
 {
-	RSurface *pSurface = pRequest->m_hBuffer;
-	OptTiles *pTiles = (OptTiles*)pSurface->m_pTiles;
-	LTRect *pSourceRect = pRequest->m_pSrcRect;
-	LTRect *pDestinationRect = pRequest->m_pDestRect;
-	IDirect3DTexture2 *pOldTexture = NULL;
-	int sourceWidth, sourceHeight, destinationWidth, destinationHeight;
-	double screenScaleX, screenScaleY;
-	int sourceX, sourceY;
-	uint32 tileX, tileY;
-	OptTile *pTile;
-	int left, top, right, bottom;
-	int nextX, nextY;
-	double inverseTextureWidth, inverseTextureHeight;
-	float screenLeft, screenTop, screenRight, screenBottom;
-	float textureLeft, textureTop, textureRight, textureBottom;
-	TLVertex vertices[4];
-
+	RSurface *pRSurface = pRequest->m_hBuffer;
+	OptTiles *pTiles = (OptTiles*)pRSurface->m_pTiles;
 	if (!pTiles)
 		return;
 
-	sourceWidth = pSourceRect->right - pSourceRect->left;
-	sourceHeight = pSourceRect->bottom - pSourceRect->top;
-	destinationWidth = pDestinationRect->right - pDestinationRect->left;
-	destinationHeight = pDestinationRect->bottom - pDestinationRect->top;
-	screenScaleX = (double)destinationWidth / (double)sourceWidth;
-	screenScaleY = (double)destinationHeight / (double)sourceHeight;
+	LTRect *pSrcRect = pRequest->m_pSrcRect;
+	float srcRectWidth = (float)(pSrcRect->right - pSrcRect->left);
+	float srcRectHeight = (float)(pSrcRect->bottom - pSrcRect->top);
 
-	// Native 0x1ea5a saves stage 0, then restores it at 0x1ecf4; no Release is observed.
+	LTRect *pDestRect = pRequest->m_pDestRect;
+	float destRectWidth = (float)(pDestRect->right - pDestRect->left);
+	float destRectHeight = (float)(pDestRect->bottom - pDestRect->top);
+
+	// Init default stuff in the verts.
+	TLVertex verts[4];
+	verts[0].color = verts[1].color = verts[2].color = verts[3].color = 0xFFFFFFFF;
+	verts[0].rhw = verts[1].rhw = verts[2].rhw = verts[3].rhw = 1.0f;
+
+	// Remember the previous texture in there.
+	IDirect3DTexture2 *pOldTexture = NULL;
 	g_pD3DDevice->GetTexture(0, &pOldTexture);
 
-	for (sourceX = pSourceRect->left; sourceX < pSourceRect->right; )
+	// Draw each tile.
+	int x, y, nextX, nextY;
+	x = pSrcRect->left;
+	if (x < pSrcRect->right)
+	do
 	{
-		tileX = sourceX / 128;
-		pTile = &pTiles->m_Tiles[tileX];
-		nextX = OURS_Min(pSourceRect->right, sourceX + 128);
-		nextX = OURS_Min(nextX, pTile->m_Rect.right);
-		left = OURS_Max(sourceX, pTile->m_Rect.left);
-		right = nextX;
+		int nTileX = x / 128;
+		OptTile *pColTile = &pTiles->m_Tiles[nTileX];
+		nextX = DMIN(pColTile->m_Rect.right, DMIN(x + 128, pSrcRect->right));
 
-		for (sourceY = pSourceRect->top; sourceY < pSourceRect->bottom; )
+		for (y = pSrcRect->top; y < pSrcRect->bottom; y = nextY)
 		{
-			tileY = sourceY / 128;
-			pTile = &pTiles->m_Tiles[tileY * pTiles->m_nTilesX + tileX];
-			nextY = OURS_Min(pSourceRect->bottom, sourceY + 128);
-			nextY = OURS_Min(nextY, pTile->m_Rect.bottom);
-			top = OURS_Max(sourceY, pTile->m_Rect.top);
-			bottom = nextY;
+			OptTile *pTile = &pTiles->m_Tiles[(y / 128) * pTiles->m_nTilesX + nTileX];
+			nextY = DMIN(pTile->m_Rect.bottom, DMIN(y + 128, pSrcRect->bottom));
 
-			if (left < right && top < bottom)
-			{
-				g_pD3DDevice->SetTexture(0, pTile->m_pTexture);
-				inverseTextureWidth = 1.0 / (double)pTile->m_TextureWidth;
-				inverseTextureHeight = 1.0 / (double)pTile->m_TextureHeight;
+			float destLeft = ((float)(x - pSrcRect->left) / srcRectWidth) * destRectWidth + (float)pDestRect->left;
+			float destRight = ((float)(nextX - pSrcRect->left) / srcRectWidth) * destRectWidth + (float)pDestRect->left;
+			float destTop = ((float)(y - pSrcRect->top) / srcRectHeight) * destRectHeight + (float)pDestRect->top;
+			float destBottom = ((float)(nextY - pSrcRect->top) / srcRectHeight) * destRectHeight + (float)pDestRect->top;
 
-				screenLeft = (float)((double)pDestinationRect->left +
-					(double)(left - pSourceRect->left) * screenScaleX);
-				screenRight = (float)((double)pDestinationRect->left +
-					(double)(right - pSourceRect->left) * screenScaleX);
-				screenTop = (float)((double)pDestinationRect->top +
-					(double)(top - pSourceRect->top) * screenScaleY);
-				screenBottom = (float)((double)pDestinationRect->top +
-					(double)(bottom - pSourceRect->top) * screenScaleY);
+			float tDestLeft = (float)(x - pTile->m_Rect.left) / (float)pTile->m_TextureWidth;
+			float tDestRight = (float)(nextX - pTile->m_Rect.left) / (float)pTile->m_TextureWidth;
+			float tDestTop = (float)(y - pTile->m_Rect.top) / (float)pTile->m_TextureHeight;
+			float tDestBottom = (float)(nextY - pTile->m_Rect.top) / (float)pTile->m_TextureHeight;
 
-				// The native UV equations have no observed half-texel term.
-				textureLeft = (float)((double)(left - pTile->m_Rect.left) * inverseTextureWidth);
-				textureRight = (float)((double)(right - pTile->m_Rect.left) * inverseTextureWidth);
-				textureTop = (float)((double)(top - pTile->m_Rect.top) * inverseTextureHeight);
-				textureBottom = (float)((double)(bottom - pTile->m_Rect.top) * inverseTextureHeight);
+			// Draw the poly!
+			verts[0].m_Vec.Init(destLeft, destTop, 1.0f);
+			verts[1].m_Vec.Init(destRight, destTop, 1.0f);
+			verts[2].m_Vec.Init(destRight, destBottom, 1.0f);
+			verts[3].m_Vec.Init(destLeft, destBottom, 1.0f);
 
-				// Native 0x1ecae uses FVF 0x1c4 (DX6 descriptor), not the older
-				// vertex-type enum. Slot stores establish TL, TR, BR, BL fan order.
-				OURS_SetScreenVertex(&vertices[0], screenLeft, screenTop, textureLeft, textureTop);
-				OURS_SetScreenVertex(&vertices[1], screenRight, screenTop, textureRight, textureTop);
-				OURS_SetScreenVertex(&vertices[2], screenRight, screenBottom, textureRight, textureBottom);
-				OURS_SetScreenVertex(&vertices[3], screenLeft, screenBottom, textureLeft, textureBottom);
+			verts[0].tu = tDestLeft;
+			verts[0].tv = tDestTop;
+			verts[1].tu = tDestRight;
+			verts[1].tv = tDestTop;
+			verts[2].tu = tDestRight;
+			verts[2].tv = tDestBottom;
+			verts[3].tu = tDestLeft;
+			verts[3].tv = tDestBottom;
 
-				g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, TLVERTEX_FORMAT,
-					vertices, 4, 0x1c);
-			}
-
-			sourceY = nextY;
+			g_pD3DDevice->SetTexture(0, pTile->m_pTexture);
+			g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, TLVERTEX_FORMAT, verts, 4, 0x1c);
 		}
-		sourceX = nextX;
-	}
+
+		x = nextX;
+	} while (x < pSrcRect->right);
 
 	g_pD3DDevice->SetTexture(0, pOldTexture);
 }
