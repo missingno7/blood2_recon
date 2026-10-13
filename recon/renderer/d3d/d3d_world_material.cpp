@@ -1,6 +1,8 @@
-// Recovered ordinary source (written-unproven) for d3d.ren 2.1 bodies 0x3b0a0 and 0x3c3f0.
-// Function and descriptive field labels are OURS. Binary evidence: world_3b0a0.asm,
-// world_3c3f0.asm; clipping planes corroborate d3d_clip.cpp. Names and TU boundary are OURS; algorithms measured from the oracle.
+// Recovered ordinary source (written-unproven) for the SDK 24.2a counterparts of the d3d.ren 2.1 fullbrite base and
+// single-pass panning passes (SDK reference only; neither body is located). The B2 bodies (0x3b0a0, 0x3c3f0) are in
+// the single-pass world polygon unit, d3d_worldpoly_singlepass.cpp (2026-10-13): this file is compiled for the SDK
+// image only and keeps its earlier, unproven SDK forms, including the panning pass's per-plane clip helpers (OURS).
+// Function and descriptive field labels are OURS. Names and TU boundary are OURS; algorithms measured from the oracle.
 #include "r_slots.h"
 #include "matrix_ops.h"
 #include "renderer_jupiter/3d_ops.h"
@@ -46,17 +48,7 @@ struct RTexture
     uint32 m_MemoryUse;
     WORD m_FrameCode;
     void *m_pData;
-#ifdef D3D_SDK242
     // SDK 24.2a texture node embeds this RTexture at node +0x18.
-#else
-    DLink m_Link;
-    WORD m_Width, m_Height;
-    SharedTexture *m_pSharedTexture;
-    uint8 m_bFullbrite, m_Stage;
-    WORD m_b8Bit;
-    uint32 m_Flags;
-    RTexture *m_pNext;
-#endif
 };
 
 
@@ -82,83 +74,10 @@ extern uint8 g_FrameByte_52a14;
 extern float g_PanningSkyUScale, g_PanningSkyVScale;
 extern float g_PanningSkyUOffset, g_PanningSkyVOffset;
 extern RTexture *g_pBoundTextures[2];
-#ifndef D3D_SDK242
-extern float g_TextureUVScale[2][2];
-#endif
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
-#ifndef D3D_SDK242
-struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTexture *m_pRenderData; };
-#endif
-#ifndef D3D_SDK242
-// The B2 world passes expand the texture bind inline (the steps of d3d_BindWorldTexture 0xae40 and its make-current
-// core 0x8f60: two d3d_LoadTexture calls and the SetTexture calls appear in the body). The image calls the TLVertex
-// array constructor 0x50e0 out of line here, which is what ICL's inline budget does once this bind and the
-// d3d_ClipPolygon expansion are inlined. Same helpers as d3d_world_cached.cpp (OURS names).
-extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
-extern WORD g_CurFrameCode;
-extern DLink g_Textures;
-extern int g_nTextureChanges;
-inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
-{
-    RTexture *pCur;
-    for(pCur=pList;pCur;pCur=pCur->m_pNext)
-        if(pCur->m_Stage==(uint8)stage)
-            return pCur;
-    return 0;
-}
-inline void r_SetCurrentTexture(RTexture *pTexture)
-{
-    g_pBoundTextures[pTexture->m_Stage]=pTexture;
-    if(pTexture->m_FrameCode!=g_CurFrameCode)
-    {
-        dl_Remove(&pTexture->m_Link);
-        dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
-        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryUse;
-        pTexture->m_FrameCode=g_CurFrameCode;
-    }
-    g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
-    float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
-    float *pUVScale=g_TextureUVScale[pTexture->m_Stage];
-    pUVScale[0]=uScale;
-    pUVScale[1]=vScale;
-    ++g_nTextureChanges;
-}
-inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
-{
-    RTexture *pTexture, *pHead=pShared->m_pRenderData;
-    if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
-    {
-        if(g_pBoundTextures[stage]==pTexture)
-            return 1;
-    }
-    else
-    {
-        pTexture=pShared->m_pRenderData;
-        if(pTexture)
-        {
-            RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
-            if(!pNew)
-                return 0;
-            pNew->m_pNext=pTexture->m_pNext;
-            pTexture->m_pNext=pNew;
-            pTexture=pNew;
-        }
-        else
-        {
-            pTexture=d3d_LoadTexture(pShared,stage,0);
-            if(!pTexture)
-                return 0;
-        }
-    }
-    r_SetCurrentTexture(pTexture);
-    return 1;
-}
-#define r_BindPanningTexture(pShared, stage)	r_BindCachedTexture(pShared, stage)
-#else
 extern int d3d_BindWorldTexture(SharedTexture *, int);
 #define r_BindPanningTexture(pShared, stage)	d3d_BindWorldTexture(pShared, stage)
-#endif
 extern void d3d_ApplyWorldPolyLights(WorldPoly *, WorldLMVertex *);
 
 enum WorldClipPlane
@@ -313,50 +232,8 @@ static int r_ClipPanning(WorldLMVertex *&v, int &n, WorldLMVertex *&out)
     return 1;
 }
 
-#ifdef D3D_SDK242
 #define MAT_USCALE uScale
 #define MAT_VSCALE vScale
-#else
-#define MAT_USCALE g_TextureUVScale[0][0]
-#define MAT_VSCALE g_TextureUVScale[0][1]
-#endif
-#ifndef D3D_SDK242
-// The world-poly transform/clip/project helper of the dual-pass unit (d3d_world_lightmap_dualpass.cpp), inlined here.
-inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
-{
-    TLVertex *pVert;
-    int i;
-
-    if(!g_ClipMask)
-    {
-        pVert = *ppVertices;
-        for(i=*pnVertices; i; --i)
-        {
-            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
-            ++pVert;
-        }
-        return 1;
-    }
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        r_TransformFlatClipVertex(pVert, pParams);
-        ++pVert;
-    }
-
-    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
-        return 0;
-
-    pVert = *ppVertices;
-    for(i=*pnVertices; i; --i)
-    {
-        ProjectVertexToScreen(pVert, pParams);
-        ++pVert;
-    }
-    return 1;
-}
-#endif
 // OURS role label for 0x3b0a0: fullbrite/base pass, FVF 0x1c4, triangle fan. The clip path is the shared
 // inline d3d_ClipPolygon (d3d_clipper.h) with its six clippers, as in the native body.
 int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
@@ -368,10 +245,8 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
     unsigned int n;
     DVector *position;
     float u, v;
-#ifdef D3D_SDK242
     RTexture *bound=g_pBoundTextures[g_NormalTextureStage];
     float uScale=bound->m_UScale, vScale=bound->m_VScale;
-#endif
 
     pCur=localVertices;
     source=pPoly->m_Vertices;
@@ -390,15 +265,6 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
         ++pCur;
         ++source;
     }
-#ifndef D3D_SDK242
-    vertices=localVertices;
-    count=pPoly->m_nVertices;
-    if(!TransformClipProject(&vertices,&count,&g_ViewParams,0))
-        return 0;
-    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
-        (LPVOID)vertices,count,D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
-    return 1;
-#else
     vertices=localVertices;
     count=pPoly->m_nVertices;
     if(!g_ClipMask)
@@ -430,7 +296,6 @@ int r_DrawFullbriteBasePoly(WorldPoly *pPoly)
     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
         (LPVOID)vertices,count,D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
     return 1;
-#endif
 }
 
 // OURS role label for 0x3c3f0: single-pass panning/lightmapped pass,
@@ -480,13 +345,8 @@ int r_DrawSinglePassPanningPoly(WorldPoly *pPoly)
 
     Surface *surface=*(Surface **)((uint8 *)pPoly+0x10);
     r_BindPanningTexture(surface->texture,g_NormalTextureStage);
-#ifdef D3D_SDK242
     float uScale=g_pBoundTextures[g_NormalTextureStage]->m_UScale;
     float vScale=g_pBoundTextures[g_NormalTextureStage]->m_VScale;
-#else
-    // The B2 path uses the current scales even when loading a texture fails.
-    float uScale=g_TextureUVScale[0][0], vScale=g_TextureUVScale[0][1];
-#endif
     for(i=0; i<count; ++i)
     {
         vertices[i].u*=uScale;

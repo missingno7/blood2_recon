@@ -592,6 +592,10 @@ int d3d_PageInLightmaps(RenderContext *pContext)
 
 // d3d_BuildWorldLightmapVertex (0x37760) and d3d_UpdateWorldLightmapUVs (0x37830) are static helpers of the
 // single-pass polygon unit (d3d_worldpoly_singlepass.cpp): register arguments, called only from 0x37b60.
+// 2026-10-13: B2's d3d_ApplyWorldPolyLights (0x378d0) is the out-of-line copy of an inline function of that unit too
+// (its code and FP constants lie between the unit's helpers and its single-pass body; the panning pass calls it); the
+// SDK 24.2a build keeps the earlier two-argument definition here for its own (unproven) panning pass.
+#ifdef D3D_SDK242
 
 // Target d3d.ren 2.1 0x378d0. Applies every linked dynamic light to the diffuse RGB
 // bytes of the 0x24-byte world-light vertex records. Native forms each light's
@@ -665,3 +669,4 @@ void d3d_ApplyWorldPolyLights(WorldPoly *pPoly, WorldLMVertex *pVertices)
         }
     }
 }
+#endif

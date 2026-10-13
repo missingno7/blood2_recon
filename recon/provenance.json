@@ -22420,7 +22420,8 @@
     "source_sha256": "bba84201deafc5964ba899448a4112c175b4580f2fdb73a9faa7f862860e181e",
     "evidence_note": "recon/experiments/renderer_source2_evidence.md"
    },
-   "notes_2026_10_10": "d3d_BuildWorldLightmapVertex / d3d_UpdateWorldLightmapUVs moved to d3d_worldpoly_singlepass.cpp (static helpers of that native unit)."
+   "notes_2026_10_10": "d3d_BuildWorldLightmapVertex / d3d_UpdateWorldLightmapUVs moved to d3d_worldpoly_singlepass.cpp (static helpers of that native unit).",
+   "notes_2026_10_13": "B2 d3d_ApplyWorldPolyLights (0x378d0) moved to d3d_worldpoly_singlepass.cpp as an inline function of that unit (its copy's code and constants lie inside the single-pass unit; the lightmap page functions are their own object, .data1 ending at 0x591bf). The SDK 24.2a build keeps the earlier two-argument definition here."
   },
   "recon/renderer/d3d/d3d_worldpoly_singlepass.cpp": {
    "origin": "binary-guided own",
@@ -22470,7 +22471,8 @@
      "uncertainty": "WorldLMVertex and field labels are OURS reconstructed names, not recovered original SDK/LT1 source declarations. PE bytes cannot prove original class-key or first emitter. SDK dispatcher is unproven/older shape; do not invent a native SDK global RVA.",
      "new_strict_native_bytes": 0
     }
-   ]
+   ],
+   "notes_2026_10_13": "Native single-pass world polygon unit (B2 0x37760..0x3da2f, .data1 0x591c0..0x5925f): d3d_ApplyWorldPolyLights (from d3d_lightmap_pages.cpp; inline, its copy 0x378d0, three-argument interface of its one caller) and the B2 fullbrite/panning bodies 0x3b0a0/0x3c3f0 (from d3d_world_material.cpp) join the unit. Source-level reconstruction: the lightmapped passes use the world-poly TransformClipProject shape (TransformClipProjectLM, projection written out); the single-pass body expands it twice, the first pass through a small inline step (ours_TransformClipProjectWorldLM), the rebuild pass directly; the lightmap bind has the dual-pass shape; the panning pass is the single-pass shape after its light-scale-map colours, CPrint and dynamic lights (its invented per-plane clip helpers are retired for B2). Unit order and inline structure follow ICL's compile order and inline budget (copies refused at a call site compile at their definition, copies refused inside a clone right after the owning routine): static inline helpers first, then TransformClipProjectLM, the plain TransformClipProject and d3d_clipper.h, the lightmapped clippers, d3d_ApplyWorldPolyLights, the bodies; the lightmapped ClipExtra converts colour through an inline truncating helper (OURS; inferred from the budget: r_TransformFlatClipVertex refused and its copy kept after the body at 0x3b010, the projection inlined, the TransformClipProjectLM copy's 1.0f at 0x591d0). The dead d3d_ClipLMPolygon copy is declared not_linked for d3d.ren (no copy in the image; its bytes equal the TLVertex dispatcher 0x9290). The SDK 24.2a build keeps its earlier single-pass body and bare-cast ClipExtra (SDK object unchanged)."
   },
   "recon/renderer/d3d/d3d_world_material.cpp": {
    "origin": "binary-guided own",
@@ -22489,7 +22491,6 @@
      "manifest": "recon/renderer/manifest.json",
      "tu": "recon/renderer/d3d/d3d_world_material.cpp",
      "modules": [
-      "d3d.ren",
       "d3d.ren@sdk24.2a"
      ]
     }
@@ -22508,7 +22509,8 @@
     "gate_receipts": [
      "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
     ]
-   }
+   },
+   "notes_2026_10_13": "B2 bodies r_DrawFullbriteBasePoly 0x3b0a0 and r_DrawSinglePassPanningPoly 0x3c3f0 moved to d3d_worldpoly_singlepass.cpp (one native unit with the single-pass body). This file is compiled for SDK 24.2a only and keeps its earlier, unproven SDK forms (SDK object unchanged)."
   },
   "recon/renderer/d3d/d3d_model_pose.cpp": {
    "origin": "binary-guided own",

@@ -2017,8 +2017,7 @@
      "d3d_AssignLeafLightmaps": "0x36be0",
      "d3d_PageInLightmaps": "0x36c30",
      "d3d_AssignWorldPolyLightmap": "0x37050",
-     "d3d_FreeLightmapPages": "0x37670",
-     "d3d_ApplyWorldPolyLights": "0x378d0"
+     "d3d_FreeLightmapPages": "0x37670"
     },
     "d3d.ren@sdk24.2a": {
      "d3d_PageInLightmaps": "0x30e80",
@@ -2052,9 +2051,17 @@
     "d3d.ren": {
      "d3d_BuildWorldLightmapVertex": "0x37760",
      "d3d_UpdateWorldLightmapUVs": "0x37830",
-     "r_ReallyDrawSinglePassLMPoly": "0x37b60"
+     "d3d_ApplyWorldPolyLights": "0x378d0",
+     "r_ReallyDrawSinglePassLMPoly": "0x37b60",
+     "r_DrawFullbriteBasePoly": "0x3b0a0",
+     "r_DrawSinglePassPanningPoly": "0x3c3f0"
     },
     "d3d.ren@sdk24.2a": {}
+   },
+   "not_linked": {
+    "d3d.ren": [
+     "d3d_ClipLMPolygon"
+    ]
    },
    "include_dirs": [
     "recon/renderer/include/renderer_jupiter",
@@ -2074,14 +2081,9 @@
   {
    "source": "recon/renderer/d3d/d3d_world_material.cpp",
    "modules": [
-    "d3d.ren",
     "d3d.ren@sdk24.2a"
    ],
    "functions": {
-    "d3d.ren": {
-     "r_DrawFullbriteBasePoly": "0x3b0a0",
-     "r_DrawSinglePassPanningPoly": "0x3c3f0"
-    },
     "d3d.ren@sdk24.2a": {}
    },
    "include_dirs": [
@@ -2095,7 +2097,6 @@
     ]
    },
    "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O1 -Qip /MT",
     "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT"
    }
   },
