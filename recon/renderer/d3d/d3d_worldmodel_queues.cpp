@@ -157,324 +157,206 @@ extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 extern int d3d_BindWorldTexture(SharedTexture *, int);
 extern void d3d_DisableTexture();
 extern void r_ReallyDrawFlatPoly(WorldPoly *);
-extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
+// The vertex list of a world polygon (the extra T-junction set when FixTJunc is on). The tree inlines it with its
+// out-parameters kept in memory, as native does; the other units call the out-of-line copy (d3d_clippoly.cpp, 0x8f20).
+inline void d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVertices, int *pnVertices)
+{
+    if(g_CV_FixTJunc)
+    {
+        *ppVertices = &pPoly->m_Vertices[pPoly->m_nVertices];
+        *pnVertices = pPoly->m_nExtraVertices;
+    }
+    else
+    {
+        *ppVertices = pPoly->m_Vertices;
+        *pnVertices = pPoly->m_nVertices;
+    }
+}
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
-extern int d3d_ClipPolygon(uint32, TLVertex **, int *);
 #ifndef D3D_SDK242
 extern float g_TextureUVScale[2][2];       // B2.1 normal-stage scale at 0x10053550
 #endif
 
-// OURS: per-image clipping context. B2 embeds six released-polyclip-style
-// passes in this walk; SDK calls the existing six external plane routines.
+// The shared clippers: B2 inlines their bodies into the tree (five of six fit ICL's per-caller budget here: ClipNear
+// stays a call, a known residue); the SDK image calls them (d3d.ren 0x97b0..).
+#include "d3d_clipper.h"
 
-#ifdef D3D_SDK242
-extern int ClipNear(TLVertex *,TLVertex *&,int &,TLVertex *&);
-extern int ClipLeft(TLVertex *,TLVertex *&,int &,TLVertex *&);
-extern int ClipTop(TLVertex *,TLVertex *&,int &,TLVertex *&);
-extern int ClipRight(TLVertex *,TLVertex *&,int &,TLVertex *&);
-extern int ClipBottom(TLVertex *,TLVertex *&,int &,TLVertex *&);
-extern int ClipFar(TLVertex *,TLVertex *&,int &,TLVertex *&);
-#else
-extern float g_NearZ, g_FarZ;
-// Inside tests (point in camera space; the frustum planes are x = +-z, y = +-z).
-#define NEARTEST(v)		(!((v).z < g_NearZ))
-#define FARTEST(v)		(!((v).z > g_FarZ))
-#define LEFTTEST(v)		(!(-(v).z >= (v).x))
-#define TOPTEST(v)		(!((v).y >= (v).z))
-#define RIGHTTEST(v)	(!((v).x >= (v).z))
-#define BOTTOMTEST(v)	(!(-(v).z >= (v).y))
-
-// Intersections: t along pt1 -> pt2, written into the output vertex's position.
-#define DONEARCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		t = (g_NearZ - pt1.z) / (pt2.z - pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		vOut.z = g_NearZ; \
-	}
-
-#define DOFARCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		t = (g_FarZ - pt1.z) / (pt2.z - pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		vOut.z = g_FarZ; \
-	}
-
-#define DOLEFTCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.x + pt1.z) / ((pt2.x - pt1.x) + pt2.z - pt1.z); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.x = -z; \
-	}
-
-#define DOTOPCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.y - pt1.z) / ((pt2.y - pt1.y) - pt2.z + pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.y = z; \
-	}
-
-#define DORIGHTCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.x - pt1.z) / ((pt2.x - pt1.x) - pt2.z + pt1.z); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.x = z; \
-	}
-
-#define DOBOTTOMCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.y + pt1.z) / ((pt2.y - pt1.y) + pt2.z - pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.y = -z; \
-	}
-
-#define RWM_CLIP_BLOCK(TEST, INTERSECT) \
-{ \
-    ++g_nClipTests; \
-int bInside[50], *pInside; \
-uint32 nInside=0;  \
-TLVertex *pPrev, *pCur, *pEnd, *pOldOut;  \
-int iPrev, iCur;	 \
-float t;  \
- \
-pCur = pVerts; \
-pEnd = pCur + nVerts; \
-pInside = bInside; \
-while(pCur != pEnd) \
-{ \
-	*pInside = TEST(pCur->m_Vec); \
-	nInside += *pInside; \
-	++pInside; \
-	++pCur; \
-}  \
-  \
-if( nInside == 0 )  \
-{  \
-	goto next_node;  \
-}  \
-else if( nInside != nVerts )  \
-{        \
-	pOldOut = pOut;  \
- \
-	iPrev = nVerts - 1;  \
-	pPrev = pVerts + iPrev;  \
-	for( iCur=0; iCur < nVerts; iCur++ )  \
-	{  \
-		pCur = pVerts + iCur;  \
- \
-		if( bInside[iPrev] )  \
-			*pOut++ = *pPrev;  \
- \
-		if( bInside[iPrev] != bInside[iCur] )  \
-		{  \
-			INTERSECT(pPrev->m_Vec, pCur->m_Vec)  \
- \
-			TLVertex::ClipExtra(pPrev, pCur, pOut, t); \
-		  \
-			++pOut;  \
-		}  \
-	  \
-		iPrev = iCur;  \
-		pPrev = pCur;  \
-	}  \
- \
-	nVerts = pOut - pOldOut;  \
-	pVerts = pOldOut;  \
-	pOut += nVerts; \
-} \
-}
-#endif
-
-static int r_ClampWorldModelLight(int c)
-{
-    if(c < 0) return 0;
-    if(c > 255) return 255;
-    return c;
-}
-
-// The light loop is inlined in the target (0x3394c..0x33c56). Native forms each
-// light's contribution as c - (255 - c) in floating point (fsubr 255.0 / fsubp at
-// 0x339e8..0x33a07), the LT1 light-colour convention of the strict
-// d3d_CalcLightAdd; colours below 128 darken. The contribution conversion truncates. Field labels are OURS.
+// The light loop is inlined in the target (0x3394c..0x33c56). Native forms each light's contribution as
+// c - (255 - c) in floating point (fsubr 255.0 / fsubp at 0x339e8..0x33a07), the LT1 light-colour convention of the
+// strict d3d_CalcLightAdd; colours below 128 darken. The contribution conversion truncates. Talon light-loop shape
+// (AVP2-Reconstructed FUN_10030370: a copy of the light position, a delta vector per vertex). Field labels are OURS.
 static void r_ApplyWorldModelLights(WorldPoly *pPoly, TLVertex *pVertices)
 {
-    LightLink *pLink=pPoly->m_pLightLinks;
-    for(;pLink;pLink=pLink->m_pNext)
+    LightLink *pLink;
+
+    for(pLink = pPoly->m_pLightLinks; pLink; pLink = pLink->m_pNext)
     {
-        DynamicLightView *pLight=(DynamicLightView *)pLink->m_pLight;
-        PlaneView *pPlane;
-        float lightX, lightY, lightZ;
-        float red, green, blue;
-        float invRadius, radiusSquared;
-        float signedDistance;
-        int i;
+        DynamicLightView *pLight = (DynamicLightView *)pLink->m_pLight;
+        DVector vLightPos = pLight->m_Position;
+        PlaneView *pPlane = pPoly->m_pSurface->m_pPlane;
+        float fLightR = (float)pLight->m_Red;
+        float fLightG = (float)pLight->m_Green;
+        float fLightB = (float)pLight->m_Blue;
+        float fDist;
 
         ++g_nLightTests;
-        lightX=pLight->m_Position.x;
-        lightY=pLight->m_Position.y;
-        lightZ=pLight->m_Position.z;
-        pPlane=pPoly->m_pSurface->m_pPlane;
-        signedDistance=lightX*pPlane->m_Normal.x + lightY*pPlane->m_Normal.y +
-            lightZ*pPlane->m_Normal.z - pPlane->m_Distance;
-        red=(float)pLight->m_Red - (255.0f - (float)pLight->m_Red);
-        green=(float)pLight->m_Green - (255.0f - (float)pLight->m_Green);
-        blue=(float)pLight->m_Blue - (255.0f - (float)pLight->m_Blue);
-        if(signedDistance < 0.0f) signedDistance=-signedDistance;
-        if(signedDistance >= pLight->m_Radius) continue;
-
-        invRadius=1.0f/pLight->m_Radius;
-        radiusSquared=pLight->m_Radius*pLight->m_Radius;
-        // The target uses the base vertex count here even when FixTJunc chose
-        // the separate extra-vertex stream for staging.
-        for(i=0;i<pPoly->m_nVertices;++i)
+        fDist = vLightPos.x * pPlane->m_Normal.x + vLightPos.y * pPlane->m_Normal.y +
+            vLightPos.z * pPlane->m_Normal.z - pPlane->m_Distance;
+        fLightR = fLightR - (255.0f - fLightR);
+        fLightG = fLightG - (255.0f - fLightG);
+        fLightB = fLightB - (255.0f - fLightB);
+        if(fDist < 0.0f)
+            fDist = -fDist;
+        if(fDist < pLight->m_Radius)
         {
-            TLVertex *pVertex=&pVertices[i];
-            float dx=pVertex->m_Vec.x-lightX;
-            float dy=pVertex->m_Vec.y-lightY;
-            float dz=pVertex->m_Vec.z-lightZ;
-            float distanceSquared=dx*dx+dy*dy+dz*dz;
-            if(distanceSquared < radiusSquared)
+            float fRadius = pLight->m_Radius;
+            float fInvRadius = 1.0f / fRadius;
+            float fRadiusSqr = fRadius * fRadius;
+            TLVertex *pVertex = pVertices;
+            uint32 n;
+
+            // The target uses the base vertex count here even when FixTJunc chose the extra-vertex stream.
+            for(n = pPoly->m_nVertices; n > 0; n--)
             {
-                float amount=1.0f-sqrt(distanceSquared)*invRadius;
-                pVertex->rgb.r=(uint8)r_ClampWorldModelLight(
-                    (int)pVertex->rgb.r+(int)(amount*red));
-                pVertex->rgb.g=(uint8)r_ClampWorldModelLight(
-                    (int)pVertex->rgb.g+(int)(amount*green));
-                pVertex->rgb.b=(uint8)r_ClampWorldModelLight(
-                    (int)pVertex->rgb.b+(int)(amount*blue));
+                DVector vDelta;
+                float fDistSqr;
+
+                vDelta.x = pVertex->m_Vec.x - vLightPos.x;
+                vDelta.y = pVertex->m_Vec.y - vLightPos.y;
+                vDelta.z = pVertex->m_Vec.z - vLightPos.z;
+                fDistSqr = vDelta.MagSqr();
+                if(fDistSqr < fRadiusSqr)
+                {
+                    float fAmount = 1.0f - (float)sqrt(fDistSqr) * fInvRadius;
+                    int r = pVertex->rgb.r + (int)(fAmount * fLightR);
+                    int g = pVertex->rgb.g + (int)(fAmount * fLightG);
+                    int b = pVertex->rgb.b + (int)(fAmount * fLightB);
+
+                    if(r > 255) r = 255;
+                    else if(r < 0) r = 0;
+                    if(g > 255) g = 255;
+                    else if(g < 0) g = 0;
+                    if(b > 255) b = 255;
+                    else if(b < 0) b = 0;
+                    pVertex->rgb.r = (uint8)r;
+                    pVertex->rgb.g = (uint8)g;
+                    pVertex->rgb.b = (uint8)b;
+                }
+                pVertex++;
             }
         }
     }
 }
 
-// OURS role label for B2.1 d3d.ren 0x337a0. The sole caller supplies the
-// original WorldBsp root at Node+0x44. The native walk uses sentinel nodes
-// whose low flag bits are set; no additional null/bounds behavior is inferred.
-static void ours_DrawTranslucentWorldModelTree(Node *pNode)
+// OURS role label for B2.1 d3d.ren 0x337a0. The sole caller supplies the original WorldBsp root at Node+0x44;
+// the walk is the solid drawer's (a node-pointer stack, sentinel nodes with low flag bits set). Each visible poly is
+// staged with the inline vertex fetch (the FixTJunc extra set when on), lit by the touching dynamic lights, clipped by
+// the six shared clippers called directly (as the SDK image does), projected and drawn as a fan with the frame alpha.
+// Native has a second register parameter that is never read; it is kept so the entry matches.
+static void ours_DrawTranslucentWorldModelTree(Node *pNode, int unused)
 {
-    Node *pending[1000];
-    int pendingCount=0;
     TLVertex localVertices[40];
+    Node *nodeStack[1000];
+    Node **pStack;
+    TLVertex *pVertices;
 
-    g_ClipMask=0x3f;
+    (void)unused;
+    pVertices = localVertices;
+    pStack = nodeStack;
+    g_ClipMask = 0x3f;
     for(;;)
     {
-        while(pNode->m_Flags&3)
+        while(pNode->m_Flags & 3)
         {
-            if(pendingCount==0) return;
-            pNode=pending[--pendingCount];
+            if(pStack == nodeStack)
+                return;
+            pNode = *--pStack;
         }
 
-        WorldPoly *pPoly=pNode->m_pPoly;
-        if(pPoly && !(pPoly->m_pSurface->m_Flags&4))
+        WorldPoly *pPoly = pNode->m_pPoly;
+        if(pPoly && !(pPoly->m_pSurface->m_Flags & 4))
         {
             SPolyVertex *pSource;
-            int nVertices, i;
-            TLVertex *pVertices=localVertices;
-            d3d_GetPolyVertices(pPoly,&pSource,&nVertices);
-            for(i=0;i<nVertices;++i)
+            TLVertex *pDest, *pCur;
+            int nVertices;
+            uint32 n;
+
+            pDest = localVertices;
+            d3d_GetPolyVertices(pPoly, &pSource, &nVertices);
+            for(n = nVertices; n > 0; n--)
             {
-                TLVertex *pVertex=&localVertices[i];
-                SPolyVertex *pSrc=&pSource[i];
-                pVertex->m_Vec=*pSrc->m_pPosition;
-                pVertex->rgb.b=g_LightScaleMaps[2][pSrc->m_BGRA[0]];
-                pVertex->rgb.g=g_LightScaleMaps[1][pSrc->m_BGRA[1]];
-                pVertex->rgb.r=g_LightScaleMaps[0][pSrc->m_BGRA[2]];
-                pVertex->rgb.a=g_FrameByte_52a14;
-                pVertex->tu=pSrc->m_U;
-                pVertex->tv=pSrc->m_V;
+                pDest->m_Vec = *pSource->m_pPosition;
+                pDest->rgb.r = g_LightScaleMaps[0][pSource->m_BGRA[2]];
+                pDest->rgb.g = g_LightScaleMaps[1][pSource->m_BGRA[1]];
+                pDest->rgb.b = g_LightScaleMaps[2][pSource->m_BGRA[0]];
+                pDest->rgb.a = g_FrameByte_52a14;
+                pDest->tu = pSource->m_U;
+                pDest->tv = pSource->m_V;
+                pSource++;
+                pDest++;
             }
 
-            r_ApplyWorldModelLights(pPoly,pVertices);
-            g_ClipMask=0x3f;
-            for(i=0;i<nVertices;++i)
-                r_TransformFlatClipVertex(&pVertices[i],&g_ViewParams);
-            TLVertex *pVerts=pVertices, *pOut=g_pClipVerts;
-            int nVerts=nVertices;
-#ifdef D3D_SDK242
-            if((g_ClipMask&1) && !ClipNear(0,pVerts,nVerts,pOut)) goto next_node;
-            if((g_ClipMask&4) && !ClipLeft(0,pVerts,nVerts,pOut)) goto next_node;
-            if((g_ClipMask&8) && !ClipTop(0,pVerts,nVerts,pOut)) goto next_node;
-            if((g_ClipMask&0x10) && !ClipRight(0,pVerts,nVerts,pOut)) goto next_node;
-            if((g_ClipMask&0x20) && !ClipBottom(0,pVerts,nVerts,pOut)) goto next_node;
-            if((g_ClipMask&2) && !ClipFar(0,pVerts,nVerts,pOut)) goto next_node;
-#else
-            if(g_ClipMask&1) RWM_CLIP_BLOCK(NEARTEST,DONEARCLIP);
-            if(g_ClipMask&4) RWM_CLIP_BLOCK(LEFTTEST,DOLEFTCLIP);
-            if(g_ClipMask&8) RWM_CLIP_BLOCK(TOPTEST,DOTOPCLIP);
-            if(g_ClipMask&0x10) RWM_CLIP_BLOCK(RIGHTTEST,DORIGHTCLIP);
-            if(g_ClipMask&0x20) RWM_CLIP_BLOCK(BOTTOMTEST,DOBOTTOMCLIP);
-            if(g_ClipMask&2) RWM_CLIP_BLOCK(FARTEST,DOFARCLIP);
-#endif
-            pVertices=pVerts;
-            nVertices=nVerts;
+            pVertices = localVertices;
+            r_ApplyWorldModelLights(pPoly, pVertices);
+            g_ClipMask = 0x3f;
+            pCur = pVertices;
+            for(n = nVertices; n; n--)
             {
-                for(i=0;i<nVertices;++i)
-                    ProjectVertexToScreen(&pVertices[i],&g_ViewParams);
-
-                WorldModelSurfaceView *pSurface=pPoly->m_pSurface;
-                int textureBound=0;
-                if(!pSurface->m_pTexture)
-                    d3d_DisableTexture();
-                else
-                {
-                    textureBound=d3d_BindWorldTexture(pSurface->m_pTexture,
-                        g_NormalTextureStage);
-                    if(!textureBound)
-                    {
-                        r_ReallyDrawFlatPoly(pPoly);
-                        goto next_node;
-                    }
-                }
-
-                for(i=0;i<nVertices;++i)
-                {
-#ifdef D3D_SDK242
-                    if(textureBound)
-                    {
-                        RTexture *pTexture=g_pBoundTextures[g_NormalTextureStage];
-                        pVertices[i].tu*=pTexture->m_UScale;
-                        pVertices[i].tv*=pTexture->m_VScale;
-                    }
-#else
-                    pVertices[i].tu*=g_TextureUVScale[0][0];
-                    pVertices[i].tv*=g_TextureUVScale[0][1];
-#endif
-                }
-                g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
-                    (LPVOID)pVertices,nVertices,
-                    D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
+                r_TransformFlatClipVertex(pCur, &g_ViewParams);
+                pCur++;
             }
+            {
+                TLVertex *pVerts = pVertices, *pOut = g_pClipVerts;
+                int nVerts = nVertices;
+                if((g_ClipMask&1) && !ClipNear(0,pVerts,nVerts,pOut)) goto next_node;
+                if((g_ClipMask&4) && !ClipLeft(0,pVerts,nVerts,pOut)) goto next_node;
+                if((g_ClipMask&8) && !ClipTop(0,pVerts,nVerts,pOut)) goto next_node;
+                if((g_ClipMask&0x10) && !ClipRight(0,pVerts,nVerts,pOut)) goto next_node;
+                if((g_ClipMask&0x20) && !ClipBottom(0,pVerts,nVerts,pOut)) goto next_node;
+                if((g_ClipMask&2) && !ClipFar(0,pVerts,nVerts,pOut)) goto next_node;
+                pVertices = pVerts;
+                nVertices = nVerts;
+            }
+            pCur = pVertices;
+            for(n = nVertices; n; n--)
+            {
+                ProjectVertexToScreen(pCur, &g_ViewParams);
+                pCur++;
+            }
+
+            if(pPoly->m_pSurface->m_pTexture)
+            {
+                if(!d3d_BindWorldTexture(pPoly->m_pSurface->m_pTexture, g_NormalTextureStage))
+                {
+                    r_ReallyDrawFlatPoly(pPoly);
+                    goto next_node;
+                }
+            }
+            else
+                d3d_DisableTexture();
+
+            pCur = pVertices;
+            for(n = nVertices; n; n--)
+            {
+#ifdef D3D_SDK242
+                RTexture *pTexture = g_pBoundTextures[g_NormalTextureStage];
+                pCur->tv *= pTexture->m_VScale;
+                pCur->tu *= pTexture->m_UScale;
+#else
+                pCur->tv *= g_TextureUVScale[0][1];
+                pCur->tu = g_TextureUVScale[0][0] * pCur->tu;
+#endif
+                pCur++;
+            }
+            g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, (DWORD)0x1c4, (LPVOID)pVertices, nVertices,
+                D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
         }
 
 next_node:
-        // The first child is pushed only when its low two flag bits are clear;
-        // the second child is then visited immediately. This yields the native
-        // depth-first order and mirrors its 1000-pointer stack without a new cap.
-        Node *pFirst=pNode->m_Sides[0];
-        if(!(pFirst->m_Flags&3))
-            pending[pendingCount++]=pFirst;
-        pNode=pNode->m_Sides[1];
+        if(!(pNode->m_Sides[0]->m_Flags & 3))
+            *pStack++ = pNode->m_Sides[0];
+        pNode = pNode->m_Sides[1];
     }
 }
 
@@ -510,7 +392,7 @@ static void ours_DrawTranslucentWorldModelsList(DLink *pList, int unused)
         MatMul(&pParams->m_mView, &savedView, &object->transform);
         MatMul(&pParams->m_FullTransform,
                &pParams->m_DeviceTimesProjection, &pParams->m_mView);
-        ours_DrawTranslucentWorldModelTree(object->world->original->root);
+        ours_DrawTranslucentWorldModelTree(object->world->original->root, 0);
         ours_RestoreViewTransforms(&savedView, &savedFull);
         sb_Free(&g_ObjectBank, entry);
         link = next;
@@ -617,6 +499,3 @@ void d3d_DrawTranslucentWorldModels()
     ours_DrawTranslucentWorldModelsList(&g_TranslucentWorldModelList, 1);
 }
 
-#ifndef D3D_SDK242
-#undef RWM_CLIP_BLOCK
-#endif
