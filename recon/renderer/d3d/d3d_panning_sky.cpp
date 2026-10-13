@@ -84,7 +84,7 @@ extern PolyQ *g_LMQHead; // B2 +0x52ff8 is stored as a TextureQ chain here.
 extern StructBank g_TextureQBank;  // B2 +0x52ffc
 extern StructBank g_ObjectQueueBank; // B2 +0x53018
 PolyQ *g_PanningSkyQueueHead; // OURS view of B2 +0x522e0.
-struct PanningSkyInfo { SharedTexture *cloud; };
+struct PanningSkyInfo { SharedTexture *cloud; float offsetX, offsetZ, scaleX, scaleZ; };
 extern PanningSkyInfo *g_pPanningSkyInfo;
 extern int g_NormalTextureStage;
 extern void r_UpdatePanningSkyUV();
@@ -172,9 +172,62 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 }
 #define r_BindPanningCloud(pShared, stage)	r_BindCachedTexture(pShared, stage)
 #else
-struct RTexture;
-extern int d3d_BindWorldTexture(SharedTexture *,int);
-#define r_BindPanningCloud(pShared, stage)	d3d_BindWorldTexture(pShared, stage)
+// SDK 24.2a 0xb9a0 expands its cloud bind inline too: the B2 bind's shape (a texture already present is tested
+// against the bound one; a freshly loaded one is not) on the SDK texture node (one node per SharedTexture, its RTexture
+// at +0x18), setting the normal-stage scale pair. The unit's out-of-line d3d_BindWorldTexture (d3d_world_dispatch.cpp)
+// also has the lightmap-stage branch; this one does not. Native reads the texture fields through the node and the
+// stage once at the merge, keeping it in a register across the list update. Views and names (r_BindSDKCloud) are ours.
+struct RTexture
+{
+    float m_UScale, m_VScale;
+    LPDIRECT3DTEXTURE2 m_pD3DTexture;
+    IDirectDrawSurface4 *m_pSurface;
+    uint32 m_MemoryBytes;
+    WORD m_FrameCode;
+    void *m_pData;
+};
+struct RTextureNode { DLink m_Link; WORD m_Width, m_Height; SharedTexture *m_pSharedTexture; WORD m_bFullbrite, m_b8Bit; RTexture m_Texture; };
+extern RTexture *g_pBoundTextures[2];
+extern RTextureNode *d3d_LoadTexture(SharedTexture *);
+extern WORD g_CurFrameCode;
+extern DLink g_Textures;
+extern int g_nTextureChanges;
+extern RenderStruct *g_pStruct;
+extern float g_NormalTextureUScale, g_NormalTextureVScale;
+inline int r_BindSDKCloud(SharedTexture *pShared)
+{
+    RTextureNode *pNode;
+    RTexture *pTexture;
+    if(pShared->renderData)
+    {
+        pNode=(RTextureNode *)pShared->renderData;
+        pTexture=&pNode->m_Texture;
+        if(g_pBoundTextures[g_NormalTextureStage]==pTexture)
+            return 1;
+    }
+    else
+    {
+        if(!d3d_LoadTexture(pShared))
+            return 0;
+        pNode=(RTextureNode *)pShared->renderData;
+        pTexture=&pNode->m_Texture;
+    }
+    int stage=g_NormalTextureStage;
+    g_pBoundTextures[stage]=pTexture;
+    if(pNode->m_Texture.m_FrameCode!=g_CurFrameCode)
+    {
+        dl_Remove(&pNode->m_Link);
+        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
+        g_pStruct->m_Unknown40[0]+=pNode->m_Texture.m_MemoryBytes;
+        pNode->m_Texture.m_FrameCode=g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(stage,pNode->m_Texture.m_pD3DTexture);
+    g_NormalTextureUScale=pNode->m_Texture.m_UScale;
+    g_NormalTextureVScale=pNode->m_Texture.m_VScale;
+    ++g_nTextureChanges;
+    return 1;
+}
+#define r_BindPanningCloud(pShared, stage)	r_BindSDKCloud(pShared)
 #endif
 
 extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
@@ -276,7 +329,18 @@ void r_DrawPanningSkyPolies()
     {
         // Native nonempty queue requires the frame panning-info/cloud pointers.
         r_BindPanningCloud(g_pPanningSkyInfo->cloud,g_NormalTextureStage);
+#ifdef D3D_SDK242
+        // SDK 24.2a also expands the UV update here: the normal-stage scale over the world panning scale, without the
+        // B2 helper's null test.
+        float uScale=g_NormalTextureUScale/g_pPanningSkyInfo->scaleX;
+        float vScale=g_NormalTextureVScale/g_pPanningSkyInfo->scaleZ;
+        g_PanningSkyUOffset=g_pPanningSkyInfo->offsetX;
+        g_PanningSkyVOffset=g_pPanningSkyInfo->offsetZ;
+        g_PanningSkyUScale=uScale;
+        g_PanningSkyVScale=vScale;
+#else
         r_UpdatePanningSkyUV();
+#endif
 
         current=g_PanningSkyQueueHead;
         while(current)
