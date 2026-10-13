@@ -2204,37 +2204,13 @@
     "d3d.ren": {
      "ours_DrawTranslucentWorldModelsList": "0x32d40",
      "d3d_DrawTranslucentWorldModels": "0x35fa0",
-     "ours_DrawTranslucentWorldModelTree": "0x337a0"
+     "ours_DrawTranslucentWorldModelTree": "0x337a0",
+     "d3d_DrawSolidWorldModels": "0x35110"
     },
     "d3d.ren@sdk24.2a": {
      "ours_DrawTranslucentWorldModelsList": "0x2dbb0",
      "d3d_DrawTranslucentWorldModels": "0x301b0",
-     "ours_DrawTranslucentWorldModelTree": "0x2e720"
-    }
-   },
-   "include_dirs": [
-    "recon/renderer/include/renderer_jupiter",
-    "recon/renderer/include",
-    "recon/libs/appheaders",
-    "recon/libs/misc/common"
-   ],
-   "defines": {
-    "d3d.ren@sdk24.2a": [
-     "D3D_SDK242"
-    ]
-   }
-  },
-  {
-   "source": "recon/renderer/d3d/d3d_solid_worldmodels.cpp",
-   "modules": [
-    "d3d.ren",
-    "d3d.ren@sdk24.2a"
-   ],
-   "functions": {
-    "d3d.ren": {
-     "d3d_DrawSolidWorldModels": "0x35110"
-    },
-    "d3d.ren@sdk24.2a": {
+     "ours_DrawTranslucentWorldModelTree": "0x2e720",
      "d3d_DrawSolidWorldModels": "0x2f2d0"
     }
    },
@@ -2248,10 +2224,6 @@
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
     ]
-   },
-   "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O1 -Qip /MT",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT"
    }
   },
   {

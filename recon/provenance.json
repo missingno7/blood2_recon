@@ -22962,9 +22962,12 @@
      "note": "Final LF/trailing-whitespace maintenance only; ordinary source algorithms/declarations unchanged.",
      "publication": "recon/results/20261008T045918032985Z-worker-93445b8e36de.json",
      "source_sha256": "7d573740260557f465edce2e2a171a068fdfb9268f56159040c5dbd799e1f4c1"
+    },
+    {
+     "note": "2026-10-13: d3d_DrawSolidWorldModels (0x35110, from d3d_solid_worldmodels.cpp, retired) joins the unit: B2 0x32d40..0x35fb3 holds the translucent list, its tree, the solid drawer and the 0x35fa0 wrapper contiguously, and the solid drawer only matches at this unit's -O2 (esp frame, unrolled in-order matrix saves). It is written in the Talon d3d_DrawSolidWorldModel order through a ViewParams pointer, with the BSP walk an inlined helper taking the BSP and the view position by pointer; both world-model drawers restore the view through ours_RestoreViewTransforms (in-order saves need the saved matrices' addresses taken). Node's children are the m_Sides[2] array (+0x2c), its +8 the splitting plane."
     }
    ],
-   "active_native_bytes_b2": 9186,
+   "active_native_bytes_b2": 12899,
    "clipping_seed_bases": [
     {
      "canonical_source": "recon/renderer/include/renderer_jupiter/polyclip.h",
@@ -23052,7 +23055,9 @@
     "last_publication": "recon/results/20261007T221629430273Z-worker-7ad023a961c5.json",
     "source_sha256": "5a6918429e66e9cceb6697a98cb358ac1de5f348e3f420462ec4443da0be7128",
     "evidence_note": "recon/experiments/renderer_source3_evidence.md"
-   }
+   },
+   "active_source_status": "Retired unchanged provenance snapshot; d3d_DrawSolidWorldModels (0x35110) moved into recon/renderer/d3d/d3d_worldmodel_queues.cpp: B2 0x32d40..0x35fb3 is one native unit.",
+   "active_owner": "recon/renderer/d3d/d3d_worldmodel_queues.cpp"
   },
   "recon/renderer/d3d/d3d_sky_objects.cpp": {
    "origin": "binary-guided own",
@@ -24280,7 +24285,9 @@
     "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
     "source_sha256": "ae1758eacce15044038c5c64dd67bd3b5e607774dbc9275686c2d223086350e1",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
-   }
+   },
+   "active_source_status": "Retired unchanged provenance snapshot; the batch helper (0xbd00) is a static function of recon/renderer/d3d/d3d_particle_driver.cpp: B2 0xaef0..0xc376 is one native unit (-Qip register entry from both driver passes).",
+   "active_owner": "recon/renderer/d3d/d3d_particle_driver.cpp"
   },
   "recon/renderer/d3d/d3d_extra_consolevars.cpp": {
    "origin": "binary-guided own",
@@ -24569,7 +24576,14 @@
     "gate_receipts": [
      "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
     ]
-   }
+   },
+   "reconstruction_notes": [
+    {
+     "note": "2026-10-13: the file is the native particle unit 0xaef0..0xc376: the static batch helper (0xbd00) moved in from d3d_particle_batch.cpp, which is retired (both images call it through a -Qip register entry). d3d_DrawParticleSystem rewritten on the native shape (inlined batch-loop helper, inline texture unbind, DPlane hit plane, MAT_SET shadow projection, typed SceneDesc/RTexture/WorldBsp views that fit ICL's per-caller inline budget); the batch clips spelled t * range + base.",
+     "publication": "recon/results/20261013T080055826903Z-worker-358d4df9cf45.json"
+    }
+   ],
+   "active_native_bytes_b2": 5254
   },
   "recon/renderer/d3d/d3d_model_shadow_caller_28444.cpp": {
    "origin": "binary-guided own",

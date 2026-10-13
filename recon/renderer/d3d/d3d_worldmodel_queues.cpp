@@ -1,8 +1,9 @@
 // BINARY_DECOMPILED, written-unproven LT1 D3D world-model queue/tree unit.
 // OURS: merged caller/callee context follows the measured native private
 // EAX root argument; no invented register convention is declared.
-// OURS: file, private views and helper name. Native B2.1 32d40/2655B,
-// 35fa0/20B; SDK 24.2a call-linked driver 2dbb0 and wrapper 301b0.
+// OURS: file, private views and helper names. Native B2.1 0x32d40..0x35fb3: the translucent list 0x32d40, its
+// tree 0x337a0, d3d_DrawSolidWorldModels 0x35110 and the wrapper 0x35fa0 (SDK 24.2a 0x2dbb0, 0x2e720, 0x2f2d0,
+// 0x301b0, same order). The solid drawer lies between the tree and the wrapper and only matches at this unit's -O2.
 // This is recovered ordinary source, not original Monolith source.
 #include "r_slots.h"
 #include "matrix_ops.h"
@@ -33,12 +34,17 @@ struct ViewParams
     DMatrix m_DeviceTimesProjection;
     uint8 unknown19c[0x40];
     DMatrix m_FullTransform;
+    uint8 unknown21c[0x198];
+    DVector m_Pos;                  // +0x3b4 the view position
 };
 typedef char OursAssert_World[(offsetof(OursQueueWorldModel,world)==0x128)?1:-1];
 typedef char OursAssert_Transform[(offsetof(OursQueueWorldModel,transform)==0x12c)?1:-1];
 typedef char OursAssert_Full[(offsetof(ViewParams,m_FullTransform)==0x1dc)?1:-1];
+typedef char OursAssert_Pos[(offsetof(ViewParams,m_Pos)==0x3b4)?1:-1];
+typedef char OursAssert_BackTransform[(offsetof(OursQueueWorldModel,backTransform)==0x16c)?1:-1];
 extern ViewParams g_ViewParams;
 extern DLink g_TranslucentWorldModelList;
+extern DLink g_SolidWorldModelList;
 extern StructBank g_ObjectBank;
 extern uint8 g_FrameByte_52a14;
 struct SharedTexture;
@@ -50,9 +56,9 @@ struct Node
 {
     uint32 m_Flags;                 // +0
     WorldPoly *m_pPoly;             // +4
-    uint8 m_Unknown08[0x24];        // plane and other BSP data
-    Node *m_pChild0;                // +0x2c
-    Node *m_pChild1;                // +0x30
+    struct PlaneView *m_pPlane;     // +8 the splitting plane
+    uint8 m_Unknown0c[0x20];
+    Node *m_Sides[2];               // +0x2c, +0x30
 };
 
 struct SPolyVertex
@@ -465,41 +471,144 @@ next_node:
         // The first child is pushed only when its low two flag bits are clear;
         // the second child is then visited immediately. This yields the native
         // depth-first order and mirrors its 1000-pointer stack without a new cap.
-        Node *pFirst=pNode->m_pChild0;
+        Node *pFirst=pNode->m_Sides[0];
         if(!(pFirst->m_Flags&3))
             pending[pendingCount++]=pFirst;
-        pNode=pNode->m_pChild1;
+        pNode=pNode->m_Sides[1];
     }
 }
 
 
+
+// Puts the camera transforms back after a world model. OURS helper: both world-model drawers save the view and
+// full transforms in order before their MatMuls and restore them in order, which ICL only does for saved matrices
+// whose address is taken; a restore through their addresses gives that in both callers.
+static void ours_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform)
+{
+    g_ViewParams.m_mView = *pView;
+    g_ViewParams.m_FullTransform = *pFullTransform;
+}
 
 // Native wrapper 0x35fa0 passes the list head (eax) and 1 (edx); -Qip propagates both into
 // this single-caller body, which then reads the sentinel directly. The second argument is not read.
 void ours_DrawTranslucentWorldModelsList(DLink *pList, int unused)
 {
     (void)unused;
+    ViewParams *pParams = &g_ViewParams;
     DLink *link = pList->m_pNext;
     while(link != pList)
     {
         DLink *next = link->m_pNext;
         OursWorldModelLink *entry = (OursWorldModelLink *)link->m_pData;
         OursQueueWorldModel *object = entry->object;
-        DMatrix savedView = g_ViewParams.m_mView;
-        DMatrix savedFull = g_ViewParams.m_FullTransform;
+        DMatrix savedView = pParams->m_mView;
+        DMatrix savedFull = pParams->m_FullTransform;
         g_FrameByte_52a14 = object->alpha;
         // MatMul's destination must not alias its inputs. Saved view is required
         // independently for restoring the camera after each instance.
-        MatMul(&g_ViewParams.m_mView, &savedView, &object->transform);
-        MatMul(&g_ViewParams.m_FullTransform,
-               &g_ViewParams.m_DeviceTimesProjection, &g_ViewParams.m_mView);
+        MatMul(&pParams->m_mView, &savedView, &object->transform);
+        MatMul(&pParams->m_FullTransform,
+               &pParams->m_DeviceTimesProjection, &pParams->m_mView);
         ours_DrawTranslucentWorldModelTree(object->world->original->root);
-        g_ViewParams.m_mView = savedView;
-        g_ViewParams.m_FullTransform = savedFull;
+        ours_RestoreViewTransforms(&savedView, &savedFull);
         sb_Free(&g_ObjectBank, entry);
         link = next;
     }
     dl_TieOff(pList);
+}
+
+typedef void (*PolyFn)(WorldPoly *pPoly);
+extern PolyFn g_GouraudFn, g_FlatFn, g_LightmapFn, g_PanningSkyFn;
+extern int g_nWorldPoliesProcessed;
+void r_StartDrawWorld(int mode);
+void r_EndDrawWorld(int mode);
+
+// Draws a solid world model's BSP from the view position (in the model's space): every node whose plane faces
+// the viewer draws its poly through the poly routing of the world draw. Inlined into its single caller; the
+// view position stays a pointer (native keeps it in edi).
+static void ours_DrawSolidWorldModelTree(OursQueueBsp *pBsp, DVector *pViewPos)
+{
+    Node *nodeStack[1000];
+    Node **pStack;
+    Node *pNode;
+
+    g_ClipMask = 0x3f;
+    pNode = pBsp->root;
+    pStack = nodeStack;
+    for(;;)
+    {
+        while(pNode->m_Flags & 3)
+        {
+            if(pStack == nodeStack)
+                return;
+            pNode = *--pStack;
+        }
+
+        PlaneView *pPlane = pNode->m_pPlane;
+        if(pPlane->m_Normal.x * pViewPos->x + pPlane->m_Normal.y * pViewPos->y +
+            pPlane->m_Normal.z * pViewPos->z - pPlane->m_Distance > 0.0001f && pNode->m_pPoly)
+        {
+            WorldPoly *pPoly = pNode->m_pPoly;
+            ++g_nWorldPoliesProcessed;
+
+            // 0x04 is SURF_INVISIBLE in the engine object API.
+            uint32 flags = pPoly->m_pSurface->m_Flags;
+            if(!(flags & 4))
+            {
+                if(pPoly->m_pSurface->m_pTexture)
+                {
+                    if(flags & 0x80)
+                        g_LightmapFn(pPoly);
+                    else if(flags & 0x8000)
+                        g_PanningSkyFn(pPoly);
+                    else
+                        g_GouraudFn(pPoly);
+                }
+                else
+                    g_FlatFn(pPoly);
+            }
+        }
+
+        if(!(pNode->m_Sides[0]->m_Flags & 3))
+            *pStack++ = pNode->m_Sides[0];
+        pNode = pNode->m_Sides[1];
+    }
+}
+
+// B2 d3d.ren 0x35110 (SDK 0x2f2d0): the queued solid world models, each drawn with its transform composed into
+// the view (Talon d3d_DrawSolidWorldModel order, through a ViewParams pointer) and the view restored afterwards.
+void d3d_DrawSolidWorldModels()
+{
+    DLink *pLink, *pNext;
+    OursWorldModelLink *pEntry;
+    OursQueueWorldModel *pWorldModel;
+    ViewParams *pParams = &g_ViewParams;
+    DMatrix mSavedView, mSavedFullTransform;
+    DVector vViewPos;
+
+    pLink = g_SolidWorldModelList.m_pNext;
+    while(pLink != &g_SolidWorldModelList)
+    {
+        pEntry = (OursWorldModelLink *)pLink->m_pData;
+        pNext = pLink->m_pNext;
+        pWorldModel = pEntry->object;
+
+        mSavedView = pParams->m_mView;
+        mSavedFullTransform = pParams->m_FullTransform;
+        MatMul(&pParams->m_mView, &mSavedView, &pWorldModel->transform);
+        MatMul(&pParams->m_FullTransform, &pParams->m_DeviceTimesProjection, &pParams->m_mView);
+
+        r_StartDrawWorld(0);
+        MatVMul_H(&vViewPos, &pWorldModel->backTransform, &pParams->m_Pos);
+        ours_DrawSolidWorldModelTree(pWorldModel->world->original, &vViewPos);
+        r_EndDrawWorld(0);
+
+        ours_RestoreViewTransforms(&mSavedView, &mSavedFullTransform);
+        sb_Free(&g_ObjectBank, pEntry);
+        pLink = pNext;
+    }
+
+    dl_TieOff(&g_SolidWorldModelList);
 }
 
 void d3d_DrawTranslucentWorldModels()
