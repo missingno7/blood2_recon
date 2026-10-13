@@ -154,8 +154,65 @@ extern uint8 g_FrameByte_52a14;            // B2.1 0x10052a14
 extern ViewParams g_ViewParams;            // transform context
 extern TLVertex *g_pClipVerts;             // B2.1 0x10052558
 extern LPDIRECT3DDEVICE3 g_pD3DDevice;
+#ifdef D3D_SDK242
+// SDK 24.2a: the tree expands the world bind and the texture unbind inline (0x2f020..0x2f1cf), the SDK form of the bind
+// d3d_panning_sky.cpp also expands (one texture node per SharedTexture, the RTexture at +0x18, the normal-stage scale
+// pair). Views and names are ours.
+struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; void *m_pRenderData; };
+struct RTextureNode { DLink m_Link; WORD m_Width, m_Height; SharedTexture *m_pSharedTexture; WORD m_bFullbrite, m_b8Bit; RTexture m_Texture; };
+extern RTextureNode *d3d_LoadTexture(SharedTexture *);
+extern WORD g_CurFrameCode;
+extern DLink g_Textures;
+extern int g_nTextureChanges;
+extern RenderStruct *g_pStruct;
+extern float g_NormalTextureUScale, g_NormalTextureVScale;
+inline int r_BindSDKTexture(SharedTexture *pShared)
+{
+    RTextureNode *pNode;
+    RTexture *pTexture;
+    if(pShared->m_pRenderData)
+    {
+        pNode=(RTextureNode *)pShared->m_pRenderData;
+        pTexture=&pNode->m_Texture;
+        if(g_pBoundTextures[g_NormalTextureStage]==pTexture)
+            return 1;
+    }
+    else
+    {
+        if(!d3d_LoadTexture(pShared))
+            return 0;
+        pNode=(RTextureNode *)pShared->m_pRenderData;
+        pTexture=&pNode->m_Texture;
+    }
+    int stage=g_NormalTextureStage;
+    g_pBoundTextures[stage]=pTexture;
+    if(pNode->m_Texture.m_FrameCode!=g_CurFrameCode)
+    {
+        dl_Remove(&pNode->m_Link);
+        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
+        g_pStruct->m_Unknown40[0]+=pNode->m_Texture.m_MemoryUse;
+        pNode->m_Texture.m_FrameCode=g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(stage,pNode->m_Texture.m_pD3DTexture);
+    g_NormalTextureUScale=pNode->m_Texture.m_UScale;
+    g_NormalTextureVScale=pNode->m_Texture.m_VScale;
+    ++g_nTextureChanges;
+    return 1;
+}
+inline void r_UnbindSDKTexture()
+{
+    if(g_pBoundTextures[g_NormalTextureStage])
+    {
+        g_pD3DDevice->SetTexture(0, 0);
+        g_pBoundTextures[g_NormalTextureStage] = 0;
+    }
+}
+#define d3d_BindWorldTexture(pShared, stage)	r_BindSDKTexture(pShared)
+#define d3d_DisableTexture	r_UnbindSDKTexture
+#else
 extern int d3d_BindWorldTexture(SharedTexture *, int);
 extern void d3d_DisableTexture();
+#endif
 extern void r_ReallyDrawFlatPoly(WorldPoly *);
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
@@ -328,9 +385,9 @@ static void ours_DrawTranslucentWorldModelTree(Node *pNode, int unused)
             for(n = nVertices; n; n--)
             {
 #ifdef D3D_SDK242
-                RTexture *pTexture = g_pBoundTextures[g_NormalTextureStage];
-                pCur->tv *= pTexture->m_VScale;
-                pCur->tu *= pTexture->m_UScale;
+                // SDK 24.2a scales by the normal-stage pair the inline bind set (0x1004954c U, 0x10049548 V).
+                pCur->tv *= g_NormalTextureVScale;
+                pCur->tu = g_NormalTextureUScale * pCur->tu;
 #else
                 pCur->tv *= g_TextureUVScale[0][1];
                 pCur->tu = g_TextureUVScale[0][0] * pCur->tu;

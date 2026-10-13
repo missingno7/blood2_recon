@@ -207,6 +207,7 @@ d3d_world_visibility_storage.obj	?_InitArray@?$CMoArray@PAUWorldPoly@@VDefaultCa
 d3d_world_visibility_storage.obj	re:^__[0-9a-f]+$	0x36430	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_world_visibility_storage.obj	re:^___sti__d3d_world_visibility_storage_cpp_.*$	0x363e0	80	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_worldmodel_queues.obj	?d3d_DrawTranslucentWorldModels@@YAXXZ	0x301b0	32	EXACT_MATCH	recon/renderer/d3d/d3d_worldmodel_queues.cpp
+d3d_worldmodel_queues.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	recon/renderer/d3d/d3d_worldmodel_queues.cpp
 d3d_worldpoly_singlepass.obj	??_HWorldLMVertex@@QAEPAU0@H@Z	0x224c0	16	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
 d3d_worldpoly_singlepass.obj	?ClipBottom@@YAHPAUWorldLMVertex@@AAPAU1@AAH1@Z	0x32770	848	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
 d3d_worldpoly_singlepass.obj	?ClipFar@@YAHPAUWorldLMVertex@@AAPAU1@AAH1@Z	0x32ac0	832	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
