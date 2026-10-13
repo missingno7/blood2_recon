@@ -133,6 +133,51 @@ static int r_CachedFullbrite(SharedTexture *shared,RTexture *bound)
 #endif
 }
 
+// The world-poly transform/clip/project helper of the dual-pass unit (d3d_world_lightmap_dualpass.cpp), inlined here.
+inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+{
+    TLVertex *pVert;
+    int i;
+
+    if(!g_ClipMask)
+    {
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
+            ++pVert;
+        }
+        return 1;
+    }
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        r_TransformFlatClipVertex(pVert, pParams);
+        ++pVert;
+    }
+
+    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
+        return 0;
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        ProjectVertexToScreen(pVert, pParams);
+        ++pVert;
+    }
+    return 1;
+}
+
+// OURS name: the scaled UV pair of a rebuilt vertex. Native stores both through one load of the (address-taken)
+// vertex cursor, tu then tv, which a store sequence written in the caller does not give (it reloads the cursor).
+inline void r_SetCachedVertexUV(TLVertex *pVert, float u, float v)
+{
+    pVert->tu=u;
+    pVert->tv=v;
+}
+
 // One queued polygon (inline: native 0xe680 expands it into the batch loop together with the d3d_ClipPolygon
 // dispatcher and its six clippers). The cached fast route reuses the TL buffer positions and only rewrites diffuse
 // and UVs; the rebuild route copies the WorldPoly positions, forces white and clips/projects as needed.
@@ -146,56 +191,31 @@ inline void r_DrawCachedWorldPoly(TLVertex *pLocal, PolyQ *pItem)
     d3d_GetPolyVertices(pItem->m_pPoly,&pSource,&nSourceVertices);
     if(pItem->m_bRebuildFromPoly)
     {
-        pVertices=pLocal;
-        for(i=nSourceVertices;i;--i)
+        // Counted with i-- (native copies the count edx -> eax -> ecx; for(;i;--i) loads it straight into the counter).
+        for(pVertices=pLocal,i=nSourceVertices;i--;)
         {
             pVertices->m_Vec.x=pSource->m_pPosition->x;
             pVertices->m_Vec.y=pSource->m_pPosition->y;
             pVertices->m_Vec.z=pSource->m_pPosition->z;
             v=CACHED_VSCALE*pSource->m_V;
             u=pSource->m_U*CACHED_USCALE;
-            pVertices->tv=v;
-            pVertices->tu=u;
+            r_SetCachedVertexUV(pVertices,u,v);
             pVertices->color=0xffffffff;
             ++pVertices;
             ++pSource;
         }
         pVertices=pLocal;
         g_ClipMask=pItem->m_ClipMask;
-        if(!g_ClipMask)
-        {
-            pCur=pVertices;
-            for(i=nSourceVertices;i;--i)
-            {
-                pCur->rhw=MatVMul_InPlace_H(&g_ViewParams.m_FullTransform,&pCur->m_Vec);
-                ++pCur;
-            }
-        }
-        else
-        {
-            pCur=pVertices;
-            for(i=nSourceVertices;i;--i)
-            {
-                r_TransformFlatClipVertex(pCur,&g_ViewParams);
-                ++pCur;
-            }
-            if(!d3d_ClipPolygon(g_ClipMask,&pVertices,&nSourceVertices))
-                return;
-            pCur=pVertices;
-            for(i=nSourceVertices;i;--i)
-            {
-                ProjectVertexToScreen(pCur,&g_ViewParams);
-                ++pCur;
-            }
-        }
-        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
-            pVertices,(DWORD)nSourceVertices,0x1c);
+        if(TransformClipProject(&pVertices,&nSourceVertices,&g_ViewParams,0))
+            g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+                pVertices,(DWORD)nSourceVertices,0x1c);
     }
     else
     {
         pTLVertices=g_pTLVertexBuffer+pItem->m_FirstTLVertex;
         pCur=pTLVertices;
-        for(i=pItem->m_nTLVertices;i;--i)
+        i=pItem->m_nTLVertices;
+        while(i--)
         {
             u=pSource->m_U*CACHED_USCALE;
             v=CACHED_VSCALE*pSource->m_V;

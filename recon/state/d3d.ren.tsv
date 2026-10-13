@@ -235,6 +235,7 @@ d3d_texture.obj	?d3d_UnbindTexture@@YAXPAUSharedTexture@@@Z	0x22450	224	EXACT_MA
 d3d_world_cached.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0x9290	416	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
+d3d_world_cached.obj	?r_DrawCachedWorldTextureBatch@@YAXPAUTextureQ@@@Z	0xe680	5312	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?r_DrawCachedWorldTextureBatches@@YAXXZ	0xe2b0	976	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?r_DrawLMPolies@@YAXXZ	0xfb40	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
