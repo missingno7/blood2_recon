@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"UNPROVEN","peer_gains":["d3d_world_gouraud.obj!?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z","d3d_world_gouraud.obj!?r_DrawTexturedGouraudWorldPoly@@YAXPAUWorldPoly@@@Z"],"peer_losses":[],"problems":[],"rva":null,"size":704,"status":"UNPROVEN","strict":false}}

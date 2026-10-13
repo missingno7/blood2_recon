@@ -30,7 +30,14 @@ struct Surface
     uint8 m_Unknown00[0x48];
     SharedTexture *m_pTexture;
 };
-struct ViewParams { uint8 m_Unknown00[0x22c]; };
+struct ViewParams
+{
+    uint8 m_Unknown00[0x11c];
+    DMatrix m_TransformMatrix;  // +11c, the camera transform the clip path applies
+    uint8 m_Unknown15c[0x80];
+    DMatrix m_FullMatrix;       // +1dc, the combined transform/projection of the no-clip path
+    float m_fProjXScale, m_fProjXOffset, m_fProjYScale, m_fProjYOffset, m_fProjZScale, m_fProjZOffset; // +21c..+230
+};
 struct FramePackedColor { uint8 b, g, r, a; };
 struct RTexture
 {
@@ -160,9 +167,140 @@ extern void d3d_ApplyGouraudPolyLights(WorldPoly *, TLVertex *, int);
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
 
+#ifndef D3D_SDK242
+// The world-poly transform/clip/project helper of the dual-pass unit (d3d_world_lightmap_dualpass.cpp), inlined here.
+inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+{
+    TLVertex *pVert;
+    int i;
+
+    if(!g_ClipMask)
+    {
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullMatrix, &pVert->m_Vec);
+            ++pVert;
+        }
+        return 1;
+    }
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        r_TransformFlatClipVertex(pVert, pParams);
+        ++pVert;
+    }
+
+    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
+        return 0;
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        ProjectVertexToScreen(pVert, pParams);
+        ++pVert;
+    }
+    return 1;
+}
+#endif
+
 #include "d3d_clipper.h"	// OURS: shared frustum clippers and d3d_ClipPolygon dispatcher (see the header)
 
 // OURS role label: render one queued, vertex-lit world polygon with its normal texture.
+#ifndef D3D_SDK242
+void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
+{
+    TLVertex localVertices[40]; // Target's no-op array construction count is 0x28.
+    TLVertex *vertices, *out;
+    SPolyVertex *source;
+    int count, i;
+    uint32 remaining;
+    Surface *surface;
+
+    out=localVertices;
+    d3d_GetPolyVertices(pPoly,&source,&count);
+    for(remaining=count;remaining>0;--remaining)
+    {
+        DVector *position=source->m_pPos;
+        float u, v;
+
+        VEC_COPY(out->m_Vec,*position);
+        out->rgb.r=g_LightScaleMaps[0][source->BGRA[2]];
+        out->rgb.g=g_LightScaleMaps[1][source->BGRA[1]];
+        out->rgb.b=g_LightScaleMaps[2][source->BGRA[0]];
+        out->rgb.a=g_FrameByte_52a14;
+        u=source->U;
+        v=source->V;
+        out->tu=u;
+        out->tv=v;
+        ++out;
+        ++source;
+    }
+    vertices=localVertices;
+    d3d_ApplyGouraudPolyLights(pPoly,vertices,count);
+
+    if(TransformClipProject(&vertices,&count,&g_ViewParams,0))
+    {
+        surface=*(Surface **)((uint8 *)pPoly+0x10);
+        if(!r_BindGouraudTexture(surface->m_pTexture,g_NormalTextureStage))
+        {
+            r_ReallyDrawFlatPoly(pPoly);
+            return;
+        }
+
+        {
+            TLVertex *pVert=vertices;
+            int bFullbrite;
+
+            i=count;
+            while(i--)
+            {
+                float u, v;
+
+                // OURS spelling: B2 loads tv before its scale (tu after its scale); a direct product of the two
+                // operands compiles scale-first.
+                v=pVert->tv;
+                v*=g_TextureUVScale[0][1];
+                u=pVert->tu*g_TextureUVScale[0][0];
+                pVert->tv=v;
+                pVert->tu=u;
+                ++pVert;
+            }
+            bFullbrite=((RTexture *)g_pBoundTextures[g_NormalTextureStage]->m_pData)->m_bFullbrite;
+            if(bFullbrite && g_bGouraudFullbrites)
+            {
+                g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+                    (LPVOID)vertices,count,
+                    D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
+                if(g_CV_FogEnable)
+                    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE,FALSE);
+                pVert=vertices;
+                for(i=count;i;--i)
+                {
+                    pVert->color=0xffffffff;
+                    ++pVert;
+                }
+                g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,TRUE);
+                g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+                    (LPVOID)vertices,count,
+                    D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
+                g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,FALSE);
+                if(g_CV_FogEnable)
+                    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE,TRUE);
+            }
+            else
+            {
+                g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
+                    (LPVOID)vertices,count,
+                    D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
+            }
+        }
+        ++g_nWorldPoliesDrawn;
+    }
+}
+#else
 void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
 {
     TLVertex localVertices[40]; // Target's no-op array construction count is 0x28.
@@ -256,6 +394,7 @@ void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
     }
     ++g_nWorldPoliesDrawn;
 }
+#endif
 
 // B2 RVA 0x24160 is a queue-flush wrapper in this existing TU; definition is
 // absent there. The queue record labels and this role name are OURS.

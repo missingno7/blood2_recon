@@ -240,8 +240,10 @@ d3d_world_dispatch.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT
 d3d_world_dispatch.obj	?r_UnsetSinglePassLMStates@@YAXXZ	0x3e190	64	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
 d3d_world_dispatch.obj	?r_UpdatePanningSkyUV@@YAXXZ	0xabc0	80	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
 d3d_world_gouraud.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
+d3d_world_gouraud.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0x9290	416	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_gouraud.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_gouraud.obj	?r_DrawGouraudPolies@@YAXXZ	0x24160	112	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
+d3d_world_gouraud.obj	?r_DrawTexturedGouraudWorldPoly@@YAXPAUWorldPoly@@@Z	0x22ae0	5632	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_gouraud.obj	?r_QueueGouraudPoly@@YAXPAUWorldPoly@@@Z	0x22a20	192	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_gouraud.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_lightmap_dualpass.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
