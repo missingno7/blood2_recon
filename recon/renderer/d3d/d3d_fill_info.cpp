@@ -70,6 +70,90 @@ void r_QueueFlatPoly(WorldPoly *poly)
 }
 
 
+#ifndef D3D_SDK242
+// The world-poly transform/clip/project helper of the dual-pass unit (d3d_world_lightmap_dualpass.cpp), inlined here.
+inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+{
+    TLVertex *pVert;
+    int i;
+
+    if(!g_ClipMask)
+    {
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
+            ++pVert;
+        }
+        return 1;
+    }
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        r_TransformFlatClipVertex(pVert, pParams);
+        ++pVert;
+    }
+
+    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
+        return 0;
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        ProjectVertexToScreen(pVert, pParams);
+        ++pVert;
+    }
+    return 1;
+}
+
+#include "d3d_clipper.h"
+
+// OURS name: twice the signed screen area of a fan triangle (B2 0x17d8c, a global function: its in-unit caller uses
+// the -Qip register entry, 0x17d80 is the stack-to-register stub).
+float ours_FillInfoTriangleArea2(TLVertex *pA, TLVertex *pB, TLVertex *pC)
+{
+    return pA->m_Vec.x*pB->m_Vec.y - pB->m_Vec.x*pA->m_Vec.y +
+           pA->m_Vec.y*pC->m_Vec.x - pA->m_Vec.x*pC->m_Vec.y +
+           pC->m_Vec.y*pB->m_Vec.x - pC->m_Vec.x*pB->m_Vec.y;
+}
+
+void r_CalcFillInfo(WorldPoly *pPoly)
+{
+    TLVertex localVertices[30];               // target passes 30 to its local array helper.
+    int nVertices = pPoly->m_nVertices;
+    TLVertex *pVertices = localVertices, *pOut;
+    SPolyVertex *pSource;
+    WORD n, i;
+    float doubledArea;
+
+    pSource = pPoly->m_Vertices;
+    pOut = localVertices;
+    // WORD counters (B2 masks them to 16 bits); the doubled area accumulates in a float local (spilled as qword).
+    for(n = (WORD)nVertices; n > 0; --n)
+    {
+        VEC_COPY(pOut->m_Vec, *pSource->m_pPosition);
+        ++pSource;
+        ++pOut;
+    }
+
+    if(TransformClipProject(&pVertices, &nVertices, &g_ViewParams, 0))
+    {
+        doubledArea = 0.0f;
+        for(i = 0; i < nVertices-2; ++i)
+            doubledArea += ours_FillInfoTriangleArea2(pVertices, &pVertices[i+1], &pVertices[i+2]);
+        // The doubling stays in line in B2 (an early skip; a plain if-block is laid out of line).
+        if(!(pPoly->m_pSurface->m_UnknownFlags50 & 0x80))
+            goto Halve;
+        doubledArea += doubledArea;
+Halve:
+        g_TriAreaDrawn += doubledArea * 0.5f;
+
+        r_QueueFlatPoly(pPoly);
+    }
+}
+#else
 // The target's call at 0x17d16 passes (fan origin, next, next+1) in EAX/EDX/ECX.
 // It returns the signed doubled 2D area; winding is preserved.
 static double ours_FillInfoTriangleArea2(TLVertex *pA, TLVertex *pB, TLVertex *pC)
@@ -136,3 +220,4 @@ void r_CalcFillInfo(WorldPoly *pPoly)
 
     r_QueueFlatPoly(pPoly);
 }
+#endif
