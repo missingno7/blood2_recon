@@ -159,10 +159,13 @@ d3d_optimizedsurface.obj	?d3d_IsInOptimized2D@@YADXZ	0x1e980	16	EXACT_MATCH	reco
 d3d_optimizedsurface.obj	?d3d_OptimizeSurface@@YAHPAURSurface@@K@Z	0x1e3a0	1104	EXACT_MATCH	recon/renderer/d3d/d3d_optimizedsurface.cpp
 d3d_optimizedsurface.obj	?d3d_StartOptimized2D@@YAHXZ	0x1e7f0	208	EXACT_MATCH	recon/renderer/d3d/d3d_optimizedsurface.cpp
 d3d_panning_sky.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
+d3d_panning_sky.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0x9290	416	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_panning_sky.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
+d3d_panning_sky.obj	?ours_DrawQueuedPanningSkyPoly@@YAXPAUWorldPoly@@@Z	0x95a0	5456	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_panning_sky.obj	?r_DrawPanningSkyPolies@@YAXXZ	0x9430	368	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_panning_sky.obj	?r_QueuePanningSkyPoly@@YAXPAUWorldPoly@@@Z	0xab60	96	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_panning_sky.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
+d3d_panning_sky.obj	?sb_Allocate@@YAPAXPAUStructBank_t@@@Z	0x8ec0	64	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_particle_driver.obj	?d3d_DrawParticleSystem@@YAXPAULTObject@@@Z	0xaef0	3600	EXACT_MATCH	recon/renderer/d3d/d3d_particle_driver.cpp
 d3d_particles.obj	?d3d_DrawParticleSystems@@YAXXZ	0x2a0b0	80	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
 d3d_particles.obj	?d3d_ParticleSystemPreFrame@@YAXXZ	0x29e70	256	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
