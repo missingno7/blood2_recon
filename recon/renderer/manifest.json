@@ -2669,7 +2669,9 @@
    ],
    "functions": {
     "d3d.ren": {
-     "r_DrawLMDualPass": "0xcb80"
+     "r_DrawLMDualPass": "0xcb80",
+     "?SetDynamicLightmapUVs@@YAXPAUWorldPoly@@PAVTLVertex@@PAUSPolyVertex@@HH@Z": "0xca40",
+     "?SetVertexBufferLightmapUVs@@YAXPAUWorldPoly@@PAVTLVertex@@PAUSPolyVertex@@HH@Z": "0xcae0"
     },
     "d3d.ren@sdk24.2a": {
      "r_DrawLMDualPass": "0xe340"
@@ -3241,6 +3243,60 @@
     "recon/libs/misc/common"
    ],
    "notes": "Coordinator reviewed: same six-formal Node/vector/plane/void-visitor interface and 400x32 deferred-state algorithm as the reconstructed D3D query; independent all-four-image/shipping-engine/Shogo audit. Native software functional extents are845 retail and813 SDK. Module-default ICL3/2.4 -O2 -Qip modes retained; no flag override, invented original owner, aliases, ignored copies or data-layout changes. Logical function/type/member names remain OURS; retail private match is exploratory until the all-eight publication gate. SDK remains unproven."
+  },
+  {
+   "modules": [
+    "d3d.ren",
+    "soft.ren",
+    "d3d.ren@sdk24.2a",
+    "soft.ren@sdk24.2a"
+   ],
+   "include_dirs": [
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/released",
+    "recon/libs/misc/common",
+    "recon/engine/DE/win"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ],
+    "soft.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   },
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O1 -Qip /MT",
+    "soft.ren": "-nologo -Qvc5 -O2 -Qip /MT",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT",
+    "soft.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip /MT"
+   },
+   "source": "recon/renderer/common/visit_pvs.cpp",
+   "object": "renderer_visit_pvs",
+   "functions": {
+    "d3d.ren": {
+     "r_RenderWorldBlocks": "0x40860",
+     "r_WalkVisibleFastNode": "0x40d20",
+     "DummyIterateObject": "0x1d170",
+     "DummyIterateLeaf": "0x1d170"
+    },
+    "d3d.ren@sdk24.2a": {
+     "r_RenderWorldBlocks": "0x36500",
+     "r_WalkVisibleFastNode": "0x369c0",
+     "DummyIterateObject": "0x36360",
+     "DummyIterateLeaf": "0x36360"
+    },
+    "soft.ren": {
+     "r_RenderWorldBlocks": "0x27c20",
+     "r_WalkVisibleFastNode": "0x28120"
+    },
+    "soft.ren@sdk24.2a": {
+     "r_RenderWorldBlocks": "0x24130",
+     "r_WalkVisibleFastNode": "0x24610"
+    }
+   },
+   "notes": "Shared VisitPVS family, supported by Shogo GLX VisitPVSRequest/VisitPVS and engine visit_pvs.cpp. Renderer labels/layout fields are OURS. All four entry/continuation pairs are strict after the unchanged all-eight gate. D3D -O1 -Qip modes are measured from complete native bodies; software retains default -O2 -Qip. Every image uses its unchanged original compiler. SDK omits arena guards and appends child lists; retail reuses/guards space. Software fallback dispatches the original arena rather than the collector-updated pointer. Empty software callbacks stay ambiguous and have no invented locations."
   }
  ]
 }

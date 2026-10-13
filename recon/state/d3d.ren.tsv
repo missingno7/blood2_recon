@@ -244,6 +244,8 @@ d3d_world_gouraud.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_
 d3d_world_lightmap_dualpass.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
 d3d_world_lightmap_dualpass.obj	?BuildDynamicLightmapVertices@@YAXPAUWorldPoly@@PAVTLVertex@@PAUSPolyVertex@@H@Z	0xc780	192	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
 d3d_world_lightmap_dualpass.obj	?CopyLightmapVertices@@YAXPAVTLVertex@@PAUSPolyVertex@@H@Z	0xc740	64	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
+d3d_world_lightmap_dualpass.obj	?SetDynamicLightmapUVs@@YAXPAUWorldPoly@@PAVTLVertex@@PAUSPolyVertex@@HH@Z	0xca40	160	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
+d3d_world_lightmap_dualpass.obj	?SetVertexBufferLightmapUVs@@YAXPAUWorldPoly@@PAVTLVertex@@PAUSPolyVertex@@HH@Z	0xcae0	160	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
 d3d_world_lightmap_dualpass.obj	?TransformClipProject@@YAHPAPAVTLVertex@@PAHPAUViewParams@@H@Z	0xc840	512	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
 d3d_world_lightmap_dualpass.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0x9290	416	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
 d3d_world_lightmap_dualpass.obj	?r_DrawLMDualPass@@YAXPAUWorldPoly@@@Z	0xcb80	5936	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
