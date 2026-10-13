@@ -187,10 +187,11 @@ d3d_sky.obj	?r_AddSkyPoly@@YAXPAUWorldPoly@@@Z	0x2cd60	112	EXACT_MATCH	recon/ren
 d3d_sky.obj	?r_DrawSky@@YAXXZ	0x2e280	464	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
 d3d_sky.obj	?r_InitSkyClipperPolies@@YAXXZ	0x2e450	16	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
 d3d_sky.obj	?r_TermSkyClipperPolies@@YAXXZ	0x2cdd0	96	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
-d3d_sky_world.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_sky_world.cpp
-d3d_sky_world.obj	?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x2e460	96	EXACT_MATCH	recon/renderer/d3d/d3d_sky_world.cpp
-d3d_sky_world.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	recon/renderer/d3d/d3d_sky_world.cpp
-d3d_sky_world.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_MATCH	recon/renderer/d3d/d3d_sky_world.cpp
+d3d_sky_objects.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_sky_objects.cpp
+d3d_sky_objects.obj	?d3d_GetPolyVertices@@YAXPAUWorldPoly@@PAPAUSPolyVertex@@PAH@Z	0x8f20	64	EXACT_MATCH	recon/renderer/d3d/d3d_sky_objects.cpp
+d3d_sky_objects.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	recon/renderer/d3d/d3d_sky_objects.cpp
+d3d_sky_objects.obj	?ours_DrawSkyObjects@@YAXXZ	0x1b9c0	816	EXACT_MATCH	recon/renderer/d3d/d3d_sky_objects.cpp
+d3d_sky_objects.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_MATCH	recon/renderer/d3d/d3d_sky_objects.cpp
 d3d_surface.obj	?d3d_BlitToScreen@@YAXPAUBlitRequest@@@Z	0x1f0f0	80	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp
 d3d_surface.obj	?d3d_CreateSurface@@YAPAURSurface@@HH@Z	0x1ed10	288	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp
 d3d_surface.obj	?d3d_DeleteSurface@@YAXPAURSurface@@@Z	0x1ee30	48	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp

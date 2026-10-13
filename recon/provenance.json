@@ -6342,7 +6342,8 @@
       "d3d.ren"
      ]
     }
-   ]
+   ],
+   "notes_2026_10_13": "d3d_GetPolyVertices and d3d_ApplyGouraudPolyLights moved to the shared headers d3d_worldpoly_verts.h and d3d_gouraud_lights.h (external inline functions, as d3d_ClipPolygon in d3d_clipper.h); this file emits all three out of line (D3D_WORLDPOLY_OUT_OF_LINE), byte-identical. The image keeps the panning-sky unit's copies (0x8f00..0x9430 ahead of its bodies 0x9430/0x95a0); this file stands in until that unit is recovered."
   },
   "recon/renderer/common/setupmodel.cpp": {
    "origin": "binary-guided own",
@@ -23069,9 +23070,10 @@
    "evidence": [
     "B2.1 native whole-body instructions; B2.0 control-flow/body corroboration",
     "SDK24.2a call-linked older counterpart: semantic comparator, not identity",
-    "DrawSky wrapper calls, SceneDesc sky-object list, type-specific state transitions, 500-node BSP stack and instance-transform polygon callee"
+    "DrawSky wrapper calls, SceneDesc sky-object list, type-specific state transitions, 500-node BSP stack and instance-transform polygon callee",
+    "B2 0x1a440..0x1bce6 one unit: stub 0x1a440 called only from 0x1bc2f; MatVMul_H copy 0x1b940 between the poly and objects; .data1 0x10057de0..0x10057e2f"
    ],
-   "native_bytes_b2": 806,
+   "native_bytes_b2": 6172,
    "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
    "proofs": [
     {
@@ -23089,7 +23091,8 @@
     "last_publication": "recon/results/20261007T222042411144Z-worker-669fcca5e3a3.json",
     "source_sha256": "cd02a0f9a83748469a71725f7d2002909389a251d80d46a47d72bb4f88be9370",
     "evidence_note": "recon/experiments/renderer_source3_evidence.md"
-   }
+   },
+   "notes_2026_10_13": "Native sky-object unit recovered: ours_DrawSkyWorldPoly (from d3d_sky_world.cpp, retired) and ours_DrawSkyObjects are one -Qip object (the poly has a stub and register arguments because its one caller is in the unit; SDK 24.2a has the same pair). Compile order poly, MatVMul_H copy 0x1b940, objects follows the measured ICL rule (a callee called from a loop of the caller compiles after it, before it when the loop is in an inlined helper): the back-to-front BSP walk is an inline helper taking the object. .data1 0x10057de0..0x10057e2f in compile order: the discarded d3d_ApplyGouraudPolyLights copy (an external inline function, now d3d_gouraud_lights.h), the clipper copies, poly, MatVMul_H, objects; native has 4 more bytes between the clippers and the poly (unexplained). ours_DrawSkyObjects rewritten from the B2 body (object types compared 2, 7, 3; translucency predicate for world models; polygrid opaque test != 255; reinterpret-loaded fog floats). B2 poly rewritten (0.99 in scratch; residues: rotated d3d_ClipPolygon local slots and the count load after the lights call). SDK keeps the earlier poly; the objects body is shared (SDK comparator 0.39 -> 0.88)."
   },
   "recon/renderer/d3d/d3d_polygrid_queues.cpp": {
    "origin": "binary-guided own",
@@ -23219,7 +23222,9 @@
     "gate_receipts": [
      "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
     ]
-   }
+   },
+   "active_source_status": "Retired unchanged provenance snapshot; ours_DrawSkyWorldPoly (B2 stub 0x1a440, register body 0x1a448; SDK 0x19cf0/0x19cf8) moved into recon/renderer/d3d/d3d_sky_objects.cpp: B2 0x1a440..0x1bce6 is one native unit with its only caller 0x1b9c0.",
+   "active_owner": "recon/renderer/d3d/d3d_sky_objects.cpp"
   },
   "recon/renderer/d3d/d3d_model_core.cpp": {
    "origin": "binary-guided own",
@@ -25702,6 +25707,58 @@
      "receipt": "recon/results/20261012T053711762583Z-sdk-structbank-root-integration-1012-864f2cc3bedd.json",
      "gate": "recon/results/20261012T053654531061Z-worker-bbd9786c6686.json",
      "runtime_recipe": "Four explicit VisitPVS /MT overrides; existing compiler/optimization/source/anchors conserved, completes the effective merged renderer runtime mode."
+    }
+   ]
+  },
+  "recon/renderer/include/d3d_worldpoly_verts.h": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "Header name and packaging macro OURS; d3d_GetPolyVertices body moved unchanged from d3d_clippoly.cpp",
+   "evidence": [
+    "B2 0x8f20 copy with plain stack entry among the panning-sky unit's kept inline copies 0x8f00..0x9290 ahead of 0x9430/0x95a0"
+   ],
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_clippoly.cpp",
+     "modules": [
+      "d3d.ren"
+     ]
+    },
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_sky_objects.cpp",
+     "modules": [
+      "d3d.ren"
+     ]
+    }
+   ]
+  },
+  "recon/renderer/include/d3d_gouraud_lights.h": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "Header name, packaging macro and light-type labels OURS; d3d_ApplyGouraudPolyLights body moved unchanged from d3d_clippoly.cpp",
+   "evidence": [
+    "B2 0x9000 copy with plain stack entry among the panning-sky unit's kept inline copies; constant packet 1,0,255,0,1 (0x10057070) repeated at the head of the sky (0x10057de0) and Gouraud (0x10058d40) units' .data1 as discarded copies"
+   ],
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_clippoly.cpp",
+     "modules": [
+      "d3d.ren"
+     ]
+    },
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_sky_objects.cpp",
+     "modules": [
+      "d3d.ren"
+     ]
     }
    ]
   }

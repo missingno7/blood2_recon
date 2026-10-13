@@ -2235,9 +2235,11 @@
    ],
    "functions": {
     "d3d.ren": {
+     "ours_DrawSkyWorldPoly": "0x1a448",
      "ours_DrawSkyObjects": "0x1b9c0"
     },
     "d3d.ren@sdk24.2a": {
+     "ours_DrawSkyWorldPoly": "0x19cf8",
      "ours_DrawSkyObjects": "0x1a4f0"
     }
    },
@@ -2324,36 +2326,6 @@
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
     ]
-   }
-  },
-  {
-   "source": "recon/renderer/d3d/d3d_sky_world.cpp",
-   "modules": [
-    "d3d.ren",
-    "d3d.ren@sdk24.2a"
-   ],
-   "functions": {
-    "d3d.ren": {
-     "ours_DrawSkyWorldPoly": "0x1a448"
-    },
-    "d3d.ren@sdk24.2a": {
-     "ours_DrawSkyWorldPoly": "0x19cf8"
-    }
-   },
-   "include_dirs": [
-    "recon/renderer/include/renderer_jupiter",
-    "recon/renderer/include",
-    "recon/libs/appheaders",
-    "recon/libs/misc/common"
-   ],
-   "defines": {
-    "d3d.ren@sdk24.2a": [
-     "D3D_SDK242"
-    ]
-   },
-   "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O1 -Qip /MT",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT"
    }
   },
   {
