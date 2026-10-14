@@ -255,6 +255,7 @@ NetMgr.obj	?GetPacket@CNetMgr@@QAEHPAVCPacket@@@Z	0x18f37	377	EXACT_MATCH	recon/
 NetMgr.obj	?GetServiceList@CNetMgr@@QAEKAAPAVNetService@@@Z	0x18831	44	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?GetSessionName@CNetMgr@@QAEKPADK@Z	0x188d8	37	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?GetWordCRC@@YAGPADG@Z	0x18518	87	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
+NetMgr.obj	?HandleReceivedPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@H@Z	0x196c6	660	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?IncRecvCounter@CNetMgr@@QAEXPAVCBaseConn@@K@Z	0x191a6	47	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?IncSendCounter@CNetMgr@@QAEXPAVCBaseConn@@K@Z	0x191d5	45	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?Init@?$CMoArray@PAVCBaseConn@@VDefaultCache@@@@QAEHKG@Z	0xa6b4	46	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
@@ -270,7 +271,6 @@ NetMgr.obj	?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z	0x190f5	177	EXA
 NetMgr.obj	?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ	0x1a06b	102	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?NetDebugOut@CNetMgr@@QAAXHPADZZ	0x1a017	84	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?NewConnectionNotify@CNetMgr@@QAEHPAVCBaseConn@@@Z	0x1921e	192	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
-NetMgr.obj	?NumBytesToWrite@CPacket@@QAEHXZ	0xb204	18	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?OnRecvGuaranteedPacket@CNetMgr@@QAEXPAVCBaseConn@@@Z	0x19202	28	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?ReadType@CPacket@@QAEEE@Z	0x10a79	104	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?ReadType@CPacket@@QAEGG@Z	0xb548	109	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp

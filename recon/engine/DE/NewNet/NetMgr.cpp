@@ -13,8 +13,7 @@
 
 #include <stdlib.h>
 extern float g_CV_AckTimeout; // Native mutable console descriptor, default1.5 in both images.
-#define __PACKET_ACCESSORS__       // OURS: LT1 CPacket typed inline accessors for selected packet callers
-#define __NETMGR_PACKET_ACCESSORS__ // OURS: NetMgr-only LT1 typed writes
+#define __LT1_PACKET_MEMBERS__     // LT1 CPacket inline member set (Shogo Linux symbols); the Shogo 2.2 debug NetMgr calls its typed wrappers
 #define __NETMGR_DRIVER_CALLS__     // OURS: netmgr_lt1.h's network-implementation declarations (see there)
 #include "servermgr_lt1.h"
 
@@ -409,11 +408,11 @@ void CNetMgr::BuildAckPacket(CBaseConn *pConn, CPacket *pPacket)
 {
 	DDWORD nNaks, frame, i;
 	GPOS pos;
-	CQueuedPacket *pQueued;
+	CQueuedPacket *pQueued, *pNext;
 
 	pPacket->ResetWrite();
 	pPacket->SetPacketID(0x41);
-	pPacket->WriteType((DBYTE)0);
+	pPacket->WriteByte(0);
 
 	// Ask for a ping every few seconds.
 	if(pConn->m_PingTimer < 0.0f)
@@ -422,31 +421,33 @@ void CNetMgr::BuildAckPacket(CBaseConn *pConn, CPacket *pPacket)
 		pConn->m_PingCounter.StartMS();
 		pConn->m_PingTimer = ((float)rand() / RAND_MAX) * 3.0f;
 
-		pPacket->WriteType((DBYTE)1);
-		pPacket->WriteType(pConn->m_PingID);
+		pPacket->WriteByte(1);
+		pPacket->WriteWord(pConn->m_PingID);
 	}
 	else
 	{
-		pPacket->WriteType((DBYTE)0);
+		pPacket->WriteByte(0);
 	}
 
 	// The last frame we got in order and the next one we'll send.
-	pPacket->WriteType(pConn->m_AckFrame ? pConn->m_AckFrame - 1 : (DDWORD)-1);
-	pPacket->WriteType(pConn->m_OutgoingFrame);
+	pPacket->WriteDWord(pConn->m_AckFrame ? pConn->m_AckFrame - 1 : (DDWORD)-1);
+	pPacket->WriteDWord(pConn->m_OutgoingFrame);
 
 	// NAK the frames missing between the ones we have.
 	nNaks = 0;
 	frame = pConn->m_AckFrame;
-	for(pos=pConn->m_SentQueue; pos; )
+	pos = pConn->m_SentQueue.GetHeadPosition();
+	while(pos)
 	{
 		pQueued = pConn->m_SentQueue.GetNext(pos);
 
 		if(pos)
 		{
-			for(i=pQueued->m_FrameCode+1; i < ((CQueuedPacket*)pos)->m_FrameCode; i++)
+			pNext = pConn->m_SentQueue.GetAt(pos);
+			for(i=pQueued->m_FrameCode+1; i < pNext->m_FrameCode; i++)
 			{
 				frame = i;
-				pPacket->WriteType(i);
+				pPacket->WriteDWord(i);
 				if(++nNaks >= 8)
 			break;
 		}
@@ -460,7 +461,7 @@ void CNetMgr::BuildAckPacket(CBaseConn *pConn, CPacket *pPacket)
 	{
 		for(i=frame; i < pConn->m_HighestFrame; i++)
 		{
-			pPacket->WriteType(i);
+			pPacket->WriteDWord(i);
 			if(++nNaks >= 8)
 			break;
 		}
@@ -936,9 +937,13 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 
 BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bMaybeDrop)
 {
-	DDWORD frame;
-	D_WORD dataLen, trailer, crc;
+	CPacketRef cPacket;			// unused; the Shogo 2.2 debug body constructs and releases it (name ours)
+	float randVal;				// (name ours)
 	CQueuedPacket *pQueued;
+	D_WORD calcCRC;
+	DDWORD frame;
+	D_WORD packetCRC;
+	D_WORD trailer;
 
 	if(g_CV_DropRate > 0.0001f && bMaybeDrop)
 	{
@@ -949,7 +954,8 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 		}
 
 		// Ok, maybe drop the packet.
-		if(((float)rand() / RAND_MAX) * 100.0f < g_CV_DropRate)
+		randVal = ((float)rand() / RAND_MAX) * 100.0f;
+		if(randVal < g_CV_DropRate)
 		{
 			++m_nDroppedPackets;
 
@@ -981,12 +987,12 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 
 	if(pSender->m_ConnFlags & CONNFLAG_CRC)
 	{
-		dataLen = pPacket->m_DataLen;
-		if(dataLen < 2)
+		if(pPacket->m_DataLen < 2)
 			return FALSE;
 
-		crc = *((D_WORD*)&pPacket->m_Data[dataLen - 2]);
-		if(crc != GetWordCRC((char*)pPacket->m_Data.GetArray(), dataLen - 2))
+		packetCRC = *((D_WORD*)&pPacket->m_Data[pPacket->m_DataLen - 2]);
+		calcCRC = GetWordCRC((char*)pPacket->m_Data.GetArray(), pPacket->m_DataLen - 2);
+		if(packetCRC != calcCRC)
 		{
 			NetDebugOut2(pSender, 1, "Bad CRC packet .. first byte %d.", (char)pPacket->m_Data[0]);
 			return FALSE;
@@ -1000,7 +1006,7 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 	{
 		trailer = 4;
 		if(pSender->m_ConnFlags & CONNFLAG_CRC)
-			trailer = 6;
+			trailer += 2;
 		if(pPacket->m_DataLen < trailer)
 			return FALSE;
 
@@ -1037,14 +1043,13 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 
 		trailer = 4;
 		if(pSender->m_ConnFlags & CONNFLAG_CRC)
-			trailer = 6;
+			trailer += 2;
 
 		if(pPacket->m_DataLen < trailer)
 			return FALSE;
 
 		pPacket->m_DataLen -= trailer;
 		++pSender->m_nPacketsReceived;
-		return TRUE;
 	}
 	else
 	{
@@ -1053,17 +1058,16 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 
 		trailer = 0;
 		if(pSender->m_ConnFlags & CONNFLAG_CRC)
-			trailer = 2;
+			trailer += 2;
 
 		if(pPacket->m_DataLen < trailer)
 			return FALSE;
 
 		pPacket->m_DataLen -= trailer;
 		++pSender->m_nPacketsReceived;
-		return TRUE;
 	}
 
-	return FALSE;
+	return TRUE;
 }
 
 
@@ -1078,36 +1082,36 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 	DDWORD requested[16];
 	CQueuedPacket *pQueued;
 
-	if((pPacket->m_Data[0] & 0x3F) != 1)
+	if(pPacket->GetPacketID() != 1)
 		return FALSE;
 
-	subType = pPacket->ReadType((DBYTE)0);
+	subType = pPacket->ReadByte();
 	if(subType == 0)
 	{
 		// Ack.
 		id->m_AckWait = 0.0f;
 
 		// Ping request?
-		if(pPacket->ReadType((DBYTE)0))
+		if(pPacket->ReadByte())
 		{
-			pingID = pPacket->ReadType((D_WORD)0);
+			pingID = pPacket->ReadWord();
 
 			cPong = packet_Get();
 			cPong->ResetWrite();
 			cPong->SetPacketID(1);
-			cPong->WriteType((DBYTE)2);
-			cPong->WriteType(pingID);
+			cPong->WriteByte(2);
+			cPong->WriteWord(pingID);
 			SendPacket(cPong, id, 0);
 	}
 
-		ackFrame = pPacket->ReadType((DDWORD)0);
-		id->m_HighestFrame = pPacket->ReadType((DDWORD)0);
+		ackFrame = pPacket->ReadDWord();
+		id->m_HighestFrame = pPacket->ReadDWord();
 
 		// The frames the other side is missing.
 		nRequested = 0;
 		while(pPacket->NumBytesToRead() >= sizeof(DDWORD))
 		{
-			requested[nRequested++] = pPacket->ReadType((DDWORD)0);
+			requested[nRequested++] = pPacket->ReadDWord();
 			if(nRequested >= 8)
 				break;
 }
@@ -1120,7 +1124,7 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 
 		cResend = packet_Get();
 		cResend->SetPacketID(1);
-		cResend->WriteType((DBYTE)3);
+		cResend->WriteByte(3);
 
 		for(i=0; i < nRequested; i++)
 {
@@ -1137,14 +1141,14 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 
 					if(cResend->NumBytesToWrite() <= (int)(pQueued->m_Unk_10 + 2))
 					{
-						id->m_pDriver->SendPacket(cResend->m_Data.GetArray(), cResend->m_DataLen, cResend->NumBytesToWrite(), id);
+						id->m_pDriver->SendPacket(cResend->GetData(), cResend->m_DataLen, cResend->NumBytesToWrite(), id);
 						cResend->ResetWrite();
-						cResend->WriteType((DBYTE)3);
+						cResend->WriteByte(3);
 }
 
 					if(cResend->NumBytesToWrite() >= (int)(pQueued->m_Unk_10 + 2))
 					{
-						cResend->WriteType((D_WORD)pQueued->m_Unk_10);
+						cResend->WriteWord((D_WORD)pQueued->m_Unk_10);
 						cResend->WriteRaw(pQueued->m_pData, (D_WORD)pQueued->m_Unk_10);
 					}
 					else
@@ -1162,7 +1166,7 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 		}
 
 		if(cResend->NumBytesWritten() > 0)
-			id->m_pDriver->SendPacket(cResend->m_Data.GetArray(), cResend->m_DataLen, cResend->NumBytesToWrite(), id);
+			id->m_pDriver->SendPacket(cResend->GetData(), cResend->m_DataLen, cResend->NumBytesToWrite(), id);
 	}
 	else if(subType == 1)
 	{
@@ -1172,7 +1176,7 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 	else if(subType == 2)
 	{
 		// Ping reply.
-		if(pPacket->ReadType((D_WORD)0) == id->m_PingID)
+		if(pPacket->ReadWord() == id->m_PingID)
 		{
 			id->m_Ping = id->m_PingCounter.EndMS() / 1000.0f;
 			id->m_Ping -= m_FrameTime * g_PingFrameTimeScale;
@@ -1185,7 +1189,7 @@ BOOL CNetMgr::CheckUnguaranteedInternal(CBaseConn *id, CPacket *pPacket)
 		// Packet group: unpack the subpackets into the ready queue.
 		while(pPacket->NumBytesToRead() >= sizeof(D_WORD))
 		{
-			groupLen = pPacket->ReadType((D_WORD)0);
+			groupLen = pPacket->ReadWord();
 			if((int)groupLen <= pPacket->NumBytesToRead())
 			{
 				pQueued = GetFreeQueuedPacket(groupLen);

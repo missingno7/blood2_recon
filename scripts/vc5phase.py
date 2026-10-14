@@ -1,0 +1,303 @@
+"""VC5 (MSVC 5.0 SP3, engine suite) symbol-counter diagnostics. Diagnostic only: nothing here is ever promoted,
+and filler declarations are measurement probes, never source (docs/vc5_phase_model.md).
+
+VC5 numbers front-end symbols (declarations, parameters, locals, source labels) and back-end temporaries (inline-
+expansion copies, labels, float constants) from ONE translation-unit-wide counter; the back end starts after the
+last front-end number of the whole TU. Tie-breaks (register choice, SIB base/index, commutative x87 operands) depend
+on bits of these absolute numbers, so a function's code can move when anything else in the TU changes.
+
+subcommands
+  scan MODULE TU [--src FILE] --at top|late|end|before:TEXT --range A:B[:STEP] [--jobs N] [--json OUT]
+      Insert K `extern int` declarations at the position (top = forced include before everything, late = after the
+      last #include, end = after all source, before:TEXT = before the first occurrence of TEXT) and verify the
+      object alone against the image. Prints, per function whose status changes, the K values where it is strict.
+      end shifts only back-end numbers (and template instances, numbered after all source); before:F shifts F's own
+      front-end numbers and everything after it; top/late shift everything.
+  listing MODULE TU [--src FILE] [--out DIR]      compile with /FAs and print the listing path
+  countermap LISTING [LISTING2]                   per function (compile order): lowest/highest $L/$T number; with two
+                                                  listings, the shift of each function's numbers
+  calib                                           counter cost of common constructs (micro TU)
+  inline-budget                                   reproduce VC5 /O2 per-caller inline budget and wrapper order
+  callcmp MODULE [--top N]                        non-strict rows whose native call list differs from ours (inline-pattern
+                                                  and wrapper-signature candidates; uses build/engine objects)
+"""
+import argparse, json, os, re, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import suites
+from build import toolchain_env, tool
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+STRICT = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
+
+
+def _tu(mod, key):
+    man = suites.manifest('engine', ROOT)
+    tus = [t for t in man['translation_units'] if mod in t['modules'] and (key.lower() in t['source'].lower())]
+    if len(tus) != 1:
+        raise SystemExit('TU %r for %s: %d matches %s' % (key, mod, len(tus), [t['source'] for t in tus][:5]))
+    return man, tus[0]
+
+
+def _cmdline(man, tu, mod, extra_flags=''):
+    cfg = man['modules'][mod]
+    env = toolchain_env(cfg['toolchain'], None)
+    incs = [x for d in tu.get('include_dirs', man['include_dirs']) for x in ('/I', suites.include_path(ROOT, d))]
+    lib = man.get('libraries', {}).get(tu.get('lib'), {})
+    cflags = tu.get('cflags', {}).get(mod, lib.get('cflags', cfg['cflags'])) + ' ' + extra_flags
+    defs = [x for d in tu.get('defines', {}).get(mod, []) for x in ('/D', d)]
+    incs = ['/I', os.path.dirname(os.path.join(ROOT, tu['source']))] + incs
+    return env, [tool(env, 'cl')] + cflags.split() + defs + incs
+
+
+def _filler(k):
+    return ''.join('extern int vc5phase_fill_%d;\n' % i for i in range(k))
+
+
+def _place(raw, at, k):
+    """raw: bytes of the TU source; returns (text bytes, forced-include text or None)."""
+    f = _filler(k).encode()
+    if at == 'top':
+        return raw, f
+    if at == 'end':
+        return raw + b'\r\n' + f, None
+    if at == 'late':
+        lines = raw.split(b'\n')
+        last = max(i for i, l in enumerate(lines) if l.lstrip().startswith(b'#include'))
+        lines.insert(last + 1, f.rstrip(b'\n'))
+        return b'\n'.join(lines), None
+    if at.startswith('before:'):
+        anchor = at[7:].encode()
+        i = raw.index(anchor)
+        return raw[:i] + f + raw[i:], None
+    raise SystemExit('bad --at %r' % at)
+
+
+def cmd_scan(a):
+    import engverify
+    engverify.ROOT = str(suites.oracle_root())
+    man, tu = _tu(a.module, a.tu)
+    env, base_cmd = _cmdline(man, tu, a.module)
+    src = os.path.abspath(a.src or os.path.join(ROOT, tu['source']))
+    raw = open(src, 'rb').read()
+    stem = os.path.splitext(os.path.basename(tu['source']))[0]
+    image = suites.input_path(man['modules'][a.module]['image'])
+    expected0 = {fn: int(rv, 16) for fn, rv in tu.get('functions', {}).get(a.module, {}).items()}
+    absent0 = set(tu.get('not_linked', {}).get(a.module, []))
+    ignore0 = set(tu.get('ignore', {}).get(a.module, []))
+    work = tempfile.mkdtemp(prefix='vc5phase_')
+    r0, r1, step = (list(map(int, a.range.split(':'))) + [1])[:3]
+
+    def run(k):
+        d = os.path.join(work, 'k%s' % k); os.makedirs(d, exist_ok=True)
+        text, fi = _place(raw, a.at, k if k is not None else 0)
+        s = os.path.join(d, os.path.basename(src)); open(s, 'wb').write(text)
+        extra = []
+        if fi is not None and k:
+            fip = os.path.join(d, 'fill.h'); open(fip, 'wb').write(fi); extra = ['/FI' + fip]
+        obj = os.path.join(d, stem + '.obj')
+        r = subprocess.run(base_cmd + extra + ['/c', '/Fo' + obj, s], env=env, cwd=os.path.dirname(src),
+                           capture_output=True, text=True, errors='replace')
+        if r.returncode or not os.path.exists(obj): return k, None
+        ob = os.path.basename(obj)
+        res, _, _ = engverify.verify(image, a.module, [obj], {(ob, f): v for f, v in expected0.items()},
+                                     {(ob, f) for f in absent0}, {(ob, f) for f in ignore0})
+        out = {x['func']: (x['status'] in STRICT, x['size']) for x in res if x['func'] not in ignore0}
+        shutil.rmtree(d, ignore_errors=True)
+        return k, out
+
+    ks = list(range(r0, r1 + 1, step))
+    with ThreadPoolExecutor(a.jobs) as ex:
+        res = dict(ex.map(run, ks))
+    shutil.rmtree(work, ignore_errors=True)
+    base = res.get(0) or res[ks[0]]
+    funcs = sorted({f for r in res.values() if r for f in r})
+    changing = {}
+    for f in funcs:
+        row = [bool(res[k] and res[k].get(f, (False,))[0]) for k in ks]
+        if len(set(row)) > 1: changing[f] = row
+    print('%s %s at=%s K=%d..%d step %d; %d functions, %d change status' % (a.tu, a.module, a.at, r0, r1, step, len(funcs), len(changing)))
+    def intervals(row):
+        out, start = [], None
+        for k, ok in zip(ks, row + [False]):
+            pass
+        for i, ok in enumerate(row):
+            if ok and start is None: start = ks[i]
+            if not ok and start is not None: out.append((start, ks[i - 1])); start = None
+        if start is not None: out.append((start, ks[-1]))
+        return out
+    for f, row in sorted(changing.items(), key=lambda kv: -max(z for r in res.values() if r for (s, z) in [r.get(kv[0], (0, 0))])):
+        size = max(r[f][1] for r in res.values() if r and f in r)
+        print('  %5d %-60s strict at %s' % (size, f[:60], ' '.join('%d..%d' % iv if iv[0] != iv[1] else '%d' % iv[0] for iv in intervals(row)) or '-'))
+    strict0 = {f for f, (s, z) in base.items() if s} if base else set()
+    joint = [k for k in ks if res[k] and strict0 <= {f for f, (s, z) in res[k].items() if s}]
+    print('  K keeping every K=%d-strict function strict: %s' % (ks[0], ' '.join(map(str, joint[:60])) + (' ...' if len(joint) > 60 else '')))
+    if a.json:
+        json.dump({'tu': tu['source'], 'module': a.module, 'at': a.at, 'ks': ks,
+                   'status': {f: [bool(res[k] and res[k].get(f, (False,))[0]) for k in ks] for f in funcs}}, open(a.json, 'w'))
+
+
+def cmd_listing(a):
+    man, tu = _tu(a.module, a.tu)
+    env, cmd = _cmdline(man, tu, a.module, '/FAs')
+    src = os.path.abspath(a.src or os.path.join(ROOT, tu['source']))
+    out = os.path.abspath(a.out or tempfile.mkdtemp(prefix='vc5list_'))
+    os.makedirs(out, exist_ok=True)
+    s = os.path.join(out, os.path.basename(src))
+    if os.path.abspath(s) != src: shutil.copyfile(src, s)
+    obj = os.path.join(out, os.path.splitext(os.path.basename(src))[0] + '.obj')
+    r = subprocess.run(cmd + ['/c', '/Fo' + obj, '/Fa' + out + os.sep, s], env=env, cwd=os.path.dirname(src),
+                       capture_output=True, text=True, errors='replace')
+    if r.returncode: raise SystemExit(r.stdout[-2000:])
+    print(os.path.join(out, os.path.splitext(os.path.basename(src))[0] + '.asm'))
+
+
+def _parse_listing(p):
+    funcs, cur = [], None
+    for l in open(p, encoding='latin-1'):
+        m = re.match(r'^(\S+)\s+PROC NEAR', l)
+        if m: cur = [m.group(1), []]; funcs.append(cur); continue
+        if re.match(r'^\S+\s+ENDP', l): cur = None; continue
+        if cur is not None: cur[1].extend(int(x) for x in re.findall(r'\$[LT](\d+)', l))
+    return [(n, min(v), max(v)) for n, v in funcs if v]
+
+
+def cmd_countermap(a):
+    A = _parse_listing(a.listing)
+    if not a.listing2:
+        for n, lo, hi in A: print('%7d %7d  %s' % (lo, hi, n[:100]))
+        return
+    B = {n: lo for n, lo, hi in _parse_listing(a.listing2)}
+    for n, lo, hi in A:
+        if n in B: print('%7d %+6d  %s' % (lo, B[n] - lo, n[:100]))
+
+
+def _micro(text, flags='/nologo /O2'):
+    man = suites.manifest('engine', ROOT)
+    env = toolchain_env(man['modules']['Client.exe']['toolchain'], None)
+    d = tempfile.mkdtemp(prefix='vc5micro_')
+    s = os.path.join(d, 'm.cpp'); open(s, 'w').write(text)
+    obj = os.path.join(d, 'm.obj')
+    r = subprocess.run([tool(env, 'cl')] + flags.split() + ['/c', '/Fo' + obj, s], env=env, cwd=d, capture_output=True, text=True)
+    if r.returncode: raise RuntimeError(r.stdout[-1500:])
+    out = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'objdis.py'), '--no-data', '--no-debug', obj],
+                         capture_output=True, text=True).stdout
+    tnums = [int(x) for x in re.findall(r'\$T(\d+)', open(obj, 'rb').read().decode('latin-1'))]
+    shutil.rmtree(d, ignore_errors=True)
+    return out, tnums
+
+
+def cmd_calib(a):
+    probe = '\nfloat zz_probe(float x) { return x * 1.25f; }\n'
+    def counter(t): return max(_micro('int g0;\n' + t + probe)[1])
+    C = [('extern int', 'extern int c_x;\n'), ('typedef', 'typedef int c_t;\n'), ('prototype f(int,int)', 'int c_f(int a, int b);\n'),
+         ('struct (any members)', 'struct c_S { int a, b, c; };\n'), ('enum 3', 'enum c_E { c_A, c_B, c_C };\n'),
+         ('fn(int){return}', 'int c_fn(int a) { return a; }\n'), ('fn + 1 local', 'int c_fn(int a) { int l = a; return l; }\n'),
+         ('fn + if', 'int c_fn(int a) { if(a) a = 3; return a; }\n'), ('fn + float const', 'float c_fn(float a) { return a * 3.5f; }\n'),
+         ('fn + 1 inline expansion', 'inline int c_i(int a) { int t = a * 3; return t + 1; }\nint c_fn(int a) { return c_i(a); }\n'),
+         ('fn + 2 inline expansions', 'inline int c_i(int a) { int t = a * 3; return t + 1; }\nint c_fn(int a) { return c_i(c_i(a)); }\n')]
+    b = counter('')
+    for name, t in C: print('%-26s %+d' % (name, counter(t) - b))
+
+
+_BUDGET_HDR = '''extern void ext(int); extern void *alloc(unsigned); extern int g_dbg; extern char *g_err;
+extern void dprint(char *, char *, ...);
+template<class T> class Arr { public: T *m_p; unsigned m_n, m_cache;
+  int Append(const T &v) { return Insert(m_n, v); } int Insert(unsigned idx, const T &v); };
+template<class T> int Arr<T>::Insert(unsigned idx, const T &v) { T *pNew; unsigned i;
+  if(m_cache == 0) { pNew = (T*)alloc(m_n + 8); if(!pNew) return 0; for(i = 0; i < idx; i++) pNew[i] = m_p[i];
+    for(i = idx; i < m_n; i++) pNew[i+1] = m_p[i]; m_p = pNew; m_cache = 8; }
+  else { for(i = m_n; i > idx; i--) m_p[i] = m_p[i-1]; m_cache--; } ++m_n; m_p[idx] = v; return 1; }
+struct P { unsigned short len, pos, dlen; unsigned err; Arr<unsigned char> data;
+  void WB(unsigned char v) { W(v); }
+  template<class T> void W(T v) { if(pos + sizeof(T) < len) { while(dlen + sizeof(T) >= data.m_n) data.Append(0);
+      *((T*)&data.m_p[pos]) = v; pos += sizeof(T); dlen += sizeof(T); }
+    else { ext(1); if(g_dbg >= 1) dprint(g_err, "%s %s", "W", "overrun"); err |= 2; } } };
+'''
+
+
+def cmd_inline_budget(a):
+    def seq(body):
+        out, _ = _micro(_BUDGET_HDR + 'void C(P *p, int n)\n{\n    int i;\n' + body + '}\n')
+        s, cur = '', None
+        for l in out.splitlines():
+            m = re.match(r'^  (\S+):$', l)
+            if m: cur = m.group(1); continue
+            if cur and cur.startswith('?C@') and ' call ' in l:
+                t = l.split(' call ')[-1]
+                s += 'W' if '?W@' in t else 'I' if 'Insert' in t else 'x' if 'ext' in t else 'd' if 'dprint' in t else 'a' if 'alloc' in t else '?'
+        return s
+    print('legend: W = call to the inline W<T> (refused), I = call to Insert inside an inlined W, a = inlined Insert, x/d = W\'s error path')
+    print('8 direct W sites          ', seq(''.join('    p->W((unsigned char)%d);\n' % i for i in range(8))))
+    print('8 wrapper WB sites        ', seq(''.join('    p->WB(%d);\n' % i for i in range(8))))
+    print('6 wrapper + 2 direct loop ', seq(''.join('    p->WB(%d);\n' % i for i in range(6)) + '    for(i = 0; i < n; i++) p->W((unsigned long)i);\n    for(i = 1; i < n; i++) p->W((unsigned long)i);\n'))
+
+
+def cmd_callcmp(a):
+    """For every non-strict row with a known RVA: calls native makes that our object inlines, and the reverse."""
+    import struct, collections, pefile
+    from capstone import Cs, CS_ARCH_X86, CS_MODE_32
+    st = json.load(open(os.path.join(ROOT, 'analysis', 'engine_recon_status.json')))[a.module]['results']
+    man = suites.manifest('engine', ROOT)
+    pe = pefile.PE(suites.input_path(man['modules'][a.module]['image']), fast_load=True)
+    names = {}
+    for l in open(os.path.join(ROOT, 'recon', 'state', a.module + '.tsv')):
+        p_ = l.rstrip('\n').split('\t')
+        if len(p_) > 3 and p_[2].startswith('0x'): names.setdefault(int(p_[2], 16), p_[1])
+    md = Cs(CS_ARCH_X86, CS_MODE_32)
+    objcache = {}
+    def ours(obj, func):
+        if obj not in objcache:
+            path = os.path.join(ROOT, 'build', 'engine', a.module, obj)
+            out = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'objdis.py'), '--no-data', '--no-debug', path],
+                                 capture_output=True, text=True).stdout if os.path.exists(path) else ''
+            d, cur = collections.defaultdict(list), None
+            for l in out.splitlines():
+                m = re.match(r'^  (\S+):$', l)
+                if m: cur = m.group(1); continue
+                if cur and ' call ' in l: d[cur].append(l.split(' call ')[-1].strip())
+            objcache[obj] = d
+        return objcache[obj].get(func, [])
+    rows = [r for r in st if r['status'] not in STRICT and (r.get('rva') or r.get('expected'))]
+    report = []
+    for r in rows:
+        rva = int(r.get('rva') or r.get('expected'), 16)
+        nat = collections.Counter()
+        for i in md.disasm(pe.get_data(rva, r['size']), rva):
+            if i.mnemonic == 'call' and i.bytes[0] == 0xE8:
+                t = i.address + 5 + struct.unpack_from('<i', i.bytes, 1)[0]
+                nat[names.get(t, '0x%x' % t)] += 1
+        our = collections.Counter(x for x in ours(r['obj'], r['func']) if x.startswith('?'))  # C/CRT names are often unnamed natively
+        only_n = {k: v - our.get(k, 0) for k, v in nat.items() if v > our.get(k, 0) and not k.startswith('0x')}
+        only_o = {k: v - nat.get(k, 0) for k, v in our.items() if v > nat.get(k, 0)}
+        if only_n or only_o:
+            report.append((r['size'], r['func'], only_n, only_o))
+    inl = re.compile(r'WriteType@CPacket|ReadType@CPacket|Insert@\?\$CMoArray')
+    wrap = [x for x in report if any(inl.search(k) for k in x[2])]
+    print('wrapper/budget signature (native calls an inline packet/array helper that ours inlines): %d rows, %d B'
+          % (len(wrap), sum(x[0] for x in wrap)))
+    for size, f, n_, o_ in sorted(wrap, key=lambda x: -x[0]): print('   %5d %s' % (size, f[:90]))
+    print()
+    for size, f, n_, o_ in sorted(report, key=lambda x: -x[0])[:a.top]:
+        print('%5d %s' % (size, f[:80]))
+        if n_: print('        native calls, ours inlines/omits: %s' % ', '.join('%s x%d' % (k[:50], v) for k, v in n_.items()))
+        if o_: print('        ours calls, native inlines/omits: %s' % ', '.join('%s x%d' % (k[:50], v) for k, v in o_.items()))
+    print('%d of %d non-strict located rows differ in their call lists' % (len(report), len(rows)))
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest='cmd', required=True)
+    s = sp.add_parser('scan'); s.add_argument('module'); s.add_argument('tu'); s.add_argument('--src'); s.add_argument('--at', default='top')
+    s.add_argument('--range', default='0:64'); s.add_argument('--jobs', type=int, default=6); s.add_argument('--json')
+    s = sp.add_parser('listing'); s.add_argument('module'); s.add_argument('tu'); s.add_argument('--src'); s.add_argument('--out')
+    s = sp.add_parser('countermap'); s.add_argument('listing'); s.add_argument('listing2', nargs='?')
+    sp.add_parser('calib'); sp.add_parser('inline-budget')
+    s = sp.add_parser('callcmp'); s.add_argument('module'); s.add_argument('--top', type=int, default=40)
+    a = ap.parse_args(argv)
+    {'scan': cmd_scan, 'listing': cmd_listing, 'countermap': cmd_countermap, 'calib': cmd_calib,
+     'inline-budget': cmd_inline_budget, 'callcmp': cmd_callcmp}[a.cmd](a)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

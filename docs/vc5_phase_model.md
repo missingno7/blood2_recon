@@ -1,0 +1,117 @@
+# VC5 symbol counter, cross-function coupling and the per-caller inline budget
+
+Evidence-backed model of how MSVC 5.0 SP3 (`cl` = `c1xx` front end + `c2` back end, engine suite) turns
+*the rest of the translation unit* into register, operand-order and inlining decisions of one function.
+Established 2026-10-14 on `recon/engine/DE/NewNet/NetMgr.cpp` (Client.exe /O2, Server.dll /O1) and micro TUs.
+It extends the "TU symbol count" lever of docs/vc5_codegen_map.md and docs/object_residue.md.
+Tool: `python scripts/vc5phase.py` (diagnostic only; filler declarations are probes, never source).
+
+## 1. One counter, two numbering domains (CONFIRMED)
+
+* Every front-end symbol gets the next number of one TU-wide counter: declarations (including ones from headers),
+  prototype parameters, locals, enumerators, implicit class members, and the labels of source control flow.
+* The back end continues the same counter for its own objects: inline-expansion copies of the callee's
+  parameters and locals, the labels those expansions create, and float constants (`$T` symbols in the object).
+  It starts after the last front-end number of the whole TU.
+* Template members are instantiated after all source, so their front-end numbers follow everything else.
+* Both domains are visible: `$L<n>`/`$T<n>` in `/FAs` listings, `$T<n>` constant symbols in the `.obj`.
+  `vc5phase.py listing` + `countermap` show each function's range and, for two sources, the shift per function.
+* Costs (`vc5phase.py calib`): extern/typedef/global 1; prototype 1 + named parameters; struct 7 (independent of
+  member count); enum 1 + enumerators; function shell about 4-5; local 1; if-label 1; float constant 2;
+  each inline expansion = callee parameters + locals (2 for a one-parameter, one-local callee).
+
+Consequences:
+* **Back-end-numbered decisions depend on everything in the TU**, including declarations *after* the function
+  (they push the back-end start) and the inline expansions of every function compiled *before* it.
+* **Front-end-numbered decisions depend only on what precedes the function's own symbols.**
+* So the placement of a probe separates the domains. `--at end` shifts only back-end numbers and template
+  instances. `--at before:FUNC` shifts FUNC's own front-end numbers. `--at top|late` shifts both.
+
+## 2. Decisions are windows of absolute numbers (CONFIRMED)
+
+| function | decision | domain | window (probe shift) |
+|---|---|---|---|
+| micro `Target` (t0) | which parameter gets edi/esi | back end | period 64 of the constant's `$T` |
+| CreateGroupPacket (Client) | SIB base/index in inlined `CMoArray::Insert` (3 sites) | back end | good while bit 8 of one temp is 1 (0x95xx, 0x97xx, ..), a second temp adds its own window |
+| ReallySendPacket (Client) | register / scheduling | front end | 8 of every 16 (`before:` 2..9, `top` 1..6) |
+| CMoArray::Insert / WriteType copies | operand order | template instance | 256-wide windows |
+
+* Top-of-TU and end-of-TU probes give the same CreateGroupPacket pattern, so only back-end numbers matter there.
+* End-of-TU probes never move ReallySendPacket, so its decision is front-end numbered.
+* Exact mechanism inside `c2` is unknown (bucketed sets keyed by number are the likely cause); the windows are
+  measured, not derived.
+
+## 3. Cross-function coupling (CONFIRMED)
+
+* Adding an unused `CPacketRef` local to HandleReceivedPacket (evidenced by the Shogo debug body) costs
+  15 front-end and 40 back-end numbers. The 40 come from 13 inlined destructor copies.
+* That moved CreateGroupPacket's back-end numbers by +55, past the end of its window (+0..29), and flipped three
+  SIB orders. Declaration names, CRC-local names, filler counts at the TU top and the debug forms of
+  CheckUnguaranteedInternal's own locals could not undo it. All of these are recorded failures.
+* Rule of thumb: a source change in function A moves later functions by (front-end delta + back-end delta of
+  A), and every function by the front-end delta. A change that is right for A can break a strict B; that is
+  evidence that something else between A and B is still wrong, not that A's change is wrong.
+
+## 4. The per-caller inline budget (CONFIRMED in micro TUs, explains native)
+
+`vc5phase.py inline-budget` reproduces it:
+
+* /O2 inlines inline functions *and* out-of-class template members (`CMoArray::Insert`) until a per-caller budget
+  is spent. About six `WriteType`-sized expansions fit, nested expansions included.
+* The budget is per caller. Ten earlier expansion-heavy functions change nothing. It is independent of the
+  counter phase (75 phase shifts, identical choice), of loop nesting and of where the callee is defined.
+* **Order:** direct call sites are decided in source order, so the early sites are inlined and the late ones
+  called. Sites that appear *inside an inlined wrapper* (`WriteByte(v) { WriteType(v); }`) are decided later and
+  latest first, so the early wrapper sites end up calling `WriteType` out of line while late ones inline.
+* Diagnostic signature: native calls `?WriteType@CPacket@@QAEXE@Z` (or another inline) at its *early* sites
+  and inlines its *late* ones. The original code went through wrappers; ours calls the inline directly.
+
+Applied (debug-oracle evidence, Shogo 2.2 server.dll):
+* BuildAckPacket: writes through `WriteByte`/`WriteWord`/`WriteDWord`, plus `GetHeadPosition`/`GetNext`/
+  `GetAt` with a `pNext` local. Client went from 28 ops off to exact. The second step was *predicted*: the
+  debug loop's three accessor expansions spend the last bit of budget that kept site 6 inline.
+* CheckUnguaranteedInternal: `ReadByte`/`ReadWord`/`ReadDWord`, `WriteByte`/`WriteWord`, `GetPacketID`,
+  `GetData`. Client went from 2,960 B (ours) toward native's 1,414 B; ours is now 1,424 B with one `NumBytesToRead`
+  load-order residue.
+* Because CheckUnguaranteedInternal now inlines far less, CreateGroupPacket's back-end numbers came back into
+  its window. HandleReceivedPacket's debug form then became compatible with it.
+  The earlier canonical match of CreateGroupPacket rested on two errors cancelling: over-inlining in
+  CheckUnguaranteedInternal and the missing HandleReceivedPacket locals.
+
+## 5. Deriving constraints about the original
+
+* For a TU, `vc5phase.py scan` at several positions gives each function's windows. Intersections are
+  constraints on how many symbols the original had relative to ours, and *where*.
+* NetMgr (Client, after the source-form fixes): a top-of-TU offset of 52..59 (also 68..75 and 84..91) adds
+  ReallySendPacket without any loss. The original most likely had about 4..11 (mod 16) more front-end symbols
+  before ReallySendPacket than ours; their location is not yet identified.
+  CheckUnguaranteedInternal, AddToGroup2 and the `CPacket` constructor are not reachable by any offset in
+  0..600, so they are source-form residues, not count residues.
+* Earlier, with the HandleReceivedPacket form alone, a top offset of 465..470 fixed ReallySendPacket and
+  CreateGroupPacket together. That was a correct signal that something was missing (several hundred numbers'
+  worth), but the true cause was in-TU over-inlining, not header size.
+* Lesson: when a scan shows a joint window, look for a *source* explanation (debug-oracle forms, wrapper usage,
+  unused locals), not for padding. Counting with `countermap` tells you how many numbers a candidate explanation
+  must account for.
+
+## 6. Artifact duplicate COMDAT copies
+
+* A non-linked COMDAT copy (for example NetMgr.obj's `WriteType<BYTE>` at Client 0x1820, whose linked copy sits
+  in an earlier object) is compiled in its own TU's counter phase. Its bytes in the original object are
+  unknowable, so it may change when its TU moves toward the original.
+* Retire it through `recon/ledger_identity_migrations.tsv` onto a strict copy at the same RVA (owner approval
+  2026-10-12). Done for Client WriteType<BYTE>, Client SmartPointer<CPacket> dtor and Server NumBytesToWrite.
+
+## 7. How to use this on a stubborn near-match
+
+1. Run `vc5phase.py countermap` on before/after listings of any change to see which functions moved and by how
+   much in which domain.
+2. Run `vc5phase.py scan MODULE TU --at end` and `--at before:FUNC` for the target.
+   * If only `end` reaches it, look for back-end causes: inline patterns of earlier functions, or constructs
+     after it.
+   * If only `before:` reaches it, look for front-end causes: locals/declarations preceding its symbols.
+   * If neither reaches it, it is source form.
+3. Compare native call lists with ours. An inline helper called out of line at early sites and inlined at late
+   ones is the wrapper signature (section 4). Check the Shogo debug body (`scripts/debug_sibling.py`) for the
+   wrapper.
+4. Never add filler declarations, dummy locals or reordered declarations to canonical source to reach a window.
