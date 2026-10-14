@@ -24921,6 +24921,7 @@
    "origin": "AVP2-Reconstructed seeded ordinary source back-evolved against Blood II 2.1 Client.exe",
    "base_repo": "assets/external/gh_avp2_recon",
    "base_commit": "589e337b99e89de37529e1d7cc41999ea90f3528",
+   "notes_2026_10_14": "ftc_ProcessPacket reads and writes through the LT1 typed wrappers (__LT1_PACKET_MEMBERS__): native Client calls ReadType<WORD>, ReadType<DWORD> and WriteType<WORD> out of line at every site (VC5 /O2 per-caller inline budget, wrapper-nested sites refused), and the Shogo Mac body calls ReadWord/ReadDWord/WriteWord. Its packet-ID test guards a block instead of returning: native sends that early-out to the shared CPacketRef destructor test (0x23489, keeping the entry xor edi,edi), a return is folded past it (three declaration placements tested); the Mac body has a destructor call only on the !pClient return. Result: Client ftc_ProcessPacket 0x23360 exact, and ftclient.obj (the linked owner, 0x234d0/0x23560 follow clienthack_NewFile) proves ReadType<WORD>/<DWORD>; its CMoArray<BYTE>::Insert duplicate migrates to ClientMgr.obj (0x102c0 follows ClientMgr). The Mac NumBytesAvailableToWrite form is strict-neutral and not yet applied.",
    "base_path": "src/shared/ftclient.cpp",
    "base_sha256": "853a4c5a09838b31ffed140cdfbd78f05f9ddcaaf6bea25a3af5c9445f3aaad0",
    "extra_bases": {

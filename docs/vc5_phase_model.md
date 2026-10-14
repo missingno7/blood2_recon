@@ -169,3 +169,49 @@ blocked on header reconstruction, not on call sites. Remaining TUs: ClientMgr Se
 StartQuery, impl_common ic_ReadCompressRotation, ftclient/ftserv, ServerMgr TransferNetDriver, lmessage
 ReadMessageFL. `vc5phase.py wrapmap TU` gives the per-site wrapper; scan before converting to see whether the
 LT1 member set alone already costs strict rows.
+
+## 9. Client-side statement evidence and header completeness (2026-10-14, later)
+
+**Shogo Mac call lists** (`vc5phase.py maccalls NAME`, CodeWarrior PPC retail 1.0 PEF + traceback names). The Mac
+build calls header inline members out of line, and an emitted copy follows its first user. So a Mac body's `bl`
+list shows which accessors and wrappers the source called. This covers client-side code that the Shogo debug
+server.dll lacks.
+
+* ftc_ProcessPacket (Mac): ReadWord, ReadDWord, WriteWord, NumBytesAvailableToWrite, SetPacketID. A destructor call
+  appears only on the `!pClient` early return.
+* TransferNetDriver (Mac): FindElement, Remove, Append, SetMainDriver.
+* MyServerInterface::HostGame (Mac): GetMainDriver.
+
+**Return vs block (CONFIRMED, ftclient.cpp, promoted).**
+* Native ftc_ProcessPacket keeps an apparently dead `xor edi,edi` (the CPacketRef constructor) at entry.
+* Its `!pClient` early-out jumps to the epilogue. Its packet-ID early-out jumps to the shared destructor test
+  (0x23489).
+* With `return`, VC5 folds the destructor test and drops the xor, wherever the declaration sits (three placements
+  tested).
+* With an if-block that falls through to the end of the scope, the two paths join, so the test and the xor stay.
+  That form is exact, and the Mac destructor calls agree.
+* Rule: an early-out that targets a destructor test instead of the epilogue is a block, not a `return`.
+
+**One tiny inline expansion moves the budget (CONFIRMED).**
+* Native TransferNetDriver inlines FindElement, Remove and Append, but calls Append's nested Insert out of line.
+  Ours inlined Insert.
+* A one-line inline setter call (a diagnostic probe) makes it exact (0 real diff ops). The Mac evidence says the
+  original called the genuine inline member `CNetMgr::SetMainDriver`.
+
+**Header completeness (measured, not promoted).** Declaring `SetMainDriver`/`GetMainDriver` in `netmgr_lt1.h` for
+every TU (private `build_engine.py --root`):
+* Client gains:
+  * TransferNetDriver and its Insert<CBaseDriver*> copy;
+  * ci_FitPolyGrid and WriteHStringArgList;
+  * ReallySendPacket (1,152 B), whose front-end window (section 5) said the original has about 4..11 (mod 16) more
+    symbols before it.
+* Losses:
+  * Client s_client (sm_UpdateClientInWorld, sm_ProcessNagledPackets), shellnet (OnUpdatePacket,
+    OnPacketGroupPacket), S_Net (sm_AddOrQueueClientMessage), SoundBuffer Reload, ftc_ProcessPacket and two
+    Insert duplicates;
+  * Server OnSoundUpdatePacket, sm_RestoreNextObject and si_AnyPointsOnBackside.
+* Using GetMainDriver in HostGame changes nothing more.
+* Reading: the genuine class is larger than ours. `netmgr_lt1.h` and `packet.h` declare many genuine members only
+  under per-TU OURS guards, so each TU's windows are met by a partial class. The current strict rows of the losers
+  rest on compensating differences that the guards hide. Converging needs the complete headers (all evidenced
+  members for every TU) plus finding what each loser then lacks. Adding guards would hide the problem further.

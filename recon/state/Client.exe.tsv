@@ -1279,10 +1279,12 @@ engine_vars.obj	_$E5	0x231b0	16	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.c
 errorlog.obj	?InitErrorLog@@YAXXZ	0x23240	80	EXACT_MATCH	recon/engine/units/engine_avp2/errorlog.cpp
 errorlog.obj	?PrintToErrorLog@@YAXPAD@Z	0x23200	64	EXACT_MATCH	recon/engine/units/engine_avp2/errorlog.cpp
 errorlog.obj	?TermErrorLog@@YAXXZ	0x23290	48	EXACT_MATCH	recon/engine/units/engine_avp2/errorlog.cpp
-ftclient.obj	?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z	0x102c0	192	EXACT_MATCH	recon/engine/DE/Shared/ftclient.cpp
+ftclient.obj	?ReadType@CPacket@@QAEGG@Z	0x234d0	144	EXACT_MATCH	recon/engine/DE/Shared/ftclient.cpp
+ftclient.obj	?ReadType@CPacket@@QAEKK@Z	0x23560	128	EXACT_MATCH	recon/engine/DE/Shared/ftclient.cpp
 ftclient.obj	?clienthack_NewFile@@YAXGKPAD@Z	0x234a0	48	EXACT_MATCH	recon/engine/DE/Shared/ftclient.cpp
 ftclient.obj	?ftc_GetUserData1@@YAPAXPAUFTClient_t@@@Z	0x23340	16	EXACT_MATCH	recon/engine/DE/Shared/ftclient.cpp
 ftclient.obj	?ftc_Init@@YAPAUFTClient_t@@PAUFTCInitStruct_t@@@Z	0x232c0	64	EXACT_MATCH	recon/engine/DE/Shared/ftclient.cpp
+ftclient.obj	?ftc_ProcessPacket@@YAXPAUFTClient_t@@PAVCPacket@@@Z	0x23360	320	EXACT_MATCH	recon/engine/DE/Shared/ftclient.cpp
 ftclient.obj	?ftc_SetUserData1@@YAXPAUFTClient_t@@PAX@Z	0x23350	16	EXACT_MATCH	recon/engine/DE/Shared/ftclient.cpp
 ftclient.obj	?ftc_Term@@YAXPAUFTClient_t@@@Z	0x23300	64	EXACT_MATCH	recon/engine/DE/Shared/ftclient.cpp
 ftserv.obj	?WriteType@CPacket@@QAEXG@Z	0x235e0	336	EXACT_MATCH	recon/engine/DE/Shared/ftserv.cpp

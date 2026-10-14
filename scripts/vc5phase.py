@@ -20,10 +20,12 @@ subcommands
   inline-budget                                   reproduce VC5 /O2 per-caller inline budget and wrapper order
   wrapmap TU                                      per site: the typed wrapper implied by the Shogo debug body (source
                                                   order) or the Server.dll object, with an explicit-cast check
+  maccalls NAME                                   Shogo Mac call list (inline members are calls there: accessor /
+                                                  wrapper use of client-side functions)
   callcmp MODULE [--top N]                        non-strict rows whose native call list differs from ours (inline-pattern
                                                   and wrapper-signature candidates; uses build/engine objects)
 """
-import argparse, json, os, re, shutil, subprocess, sys, tempfile
+import struct, argparse, json, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import suites
@@ -365,6 +367,36 @@ def cmd_wrapmap(a):
             print('   %5d %-11s %s%s' % (n, w, l[:90], '   <-- cast disagrees' if bad else ''))
 
 
+_MAC_PEF = os.path.join(ROOT, 'build', 'candidates', 'shogo_mac', 'engine', 'retail10_2000-11_Shogo.pef')
+_MAC_TB = os.path.join(ROOT, 'build', 'candidates', 'shogo_mac', 'symbols', 'retail10_Shogo.tbnames.txt')
+
+
+def cmd_maccalls(a):
+    """Shogo Mac (CodeWarrior PPC, retail 1.0) call list of every function whose traceback name contains NAME. The Mac
+    build calls header inline members out of line (an emitted copy follows the first user), so its bl list shows
+    which accessors/wrappers the source called -- the client-side counterpart of the Shogo debug server.dll."""
+    import bisect
+    from capstone import Cs, CS_ARCH_PPC, CS_MODE_32, CS_MODE_BIG_ENDIAN
+    d = open(_MAC_PEF, 'rb').read()
+    off = None
+    for i in range(struct.unpack_from('>H', d, 32)[0]):
+        f = struct.unpack_from('>iIIIIIB', d, 40 + 28 * i)
+        if f[6] == 0 and off is None: off, size = f[5], f[4]
+    code = d[off:off + size]
+    L = sorted((int(x, 16), int(z), n.strip().lstrip('.')) for x, z, n in (l.split(None, 2) for l in open(_MAC_TB) if l.strip()))
+    starts = [x[0] for x in L]
+    def name(t):
+        i = bisect.bisect_right(starts, t) - 1
+        return (L[i][2] + ('' if L[i][0] == t else '+0x%x' % (t - L[i][0]))) if i >= 0 else hex(t)
+    md = Cs(CS_ARCH_PPC, CS_MODE_32 | CS_MODE_BIG_ENDIAN)
+    for x, z, n in L:
+        if a.name in n:
+            print('%x %d %s' % (x, z, n))
+            for ins in md.disasm(code[x:x + z], x):
+                if ins.mnemonic == 'bl': print('   %x bl %s' % (ins.address, name(int(ins.op_str, 16))))
+                elif ins.mnemonic == 'bctrl': print('   %x bctrl (indirect)' % ins.address)
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest='cmd', required=True)
@@ -374,10 +406,11 @@ def main(argv):
     s = sp.add_parser('countermap'); s.add_argument('listing'); s.add_argument('listing2', nargs='?')
     sp.add_parser('calib'); sp.add_parser('inline-budget')
     s = sp.add_parser('wrapmap'); s.add_argument('tu')
+    s = sp.add_parser('maccalls'); s.add_argument('name')
     s = sp.add_parser('callcmp'); s.add_argument('module'); s.add_argument('--top', type=int, default=40)
     a = ap.parse_args(argv)
     {'scan': cmd_scan, 'listing': cmd_listing, 'countermap': cmd_countermap, 'calib': cmd_calib,
-     'inline-budget': cmd_inline_budget, 'callcmp': cmd_callcmp, 'wrapmap': cmd_wrapmap}[a.cmd](a)
+     'inline-budget': cmd_inline_budget, 'callcmp': cmd_callcmp, 'wrapmap': cmd_wrapmap, 'maccalls': cmd_maccalls}[a.cmd](a)
 
 
 if __name__ == '__main__':
