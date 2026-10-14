@@ -113,7 +113,7 @@ Applied (debug-oracle evidence, Shogo 2.2 server.dll):
    * If neither reaches it, it is source form.
 3. Compare native call lists with ours. An inline helper called out of line at early sites and inlined at late
    ones is the wrapper signature (section 4). Check the Shogo debug body (`scripts/debug_sibling.py`) for the
-   wrapper.
+   wrapper; `vc5phase.py wrapmap TU` lists each site with the wrapper the debug body or Server object implies.
 4. Never add filler declarations, dummy locals or reordered declarations to canonical source to reach a window.
 
 ## 8. Applying it elsewhere (status 2026-10-14)
@@ -135,10 +135,37 @@ times.
 * Duplicate COMDAT copies in s_client.obj change, including the copies that NetMgr's duplicates were just
   migrated to (Client WriteType<BYTE> 0x1820, Server NumBytesToWrite 0xb204).
 
-Next steps for that TU:
-1. Convert the 19 typed-argument sites per their debug bodies, keeping each call's `WriteType<T>` instantiation
-   type.
-2. Re-derive or remove the `sclient_WriteType` helper.
-3. Migrate the duplicate copies onto the object whose copy is linked. 0x1820 lies at the start of `.text`, so it
-   is an early object, not s_client.
-4. Run `vc5phase.py scan` on the result.
+Full s_client conversion (`candidates/claude-1018/vc5/scl/s_client2.cpp`, not promoted): every site converted per
+`vc5phase.py wrapmap` (debug order where the debug body has the same site count, else the Server object order) and
+`sclient_WriteType` removed.
+* Client gains: sm_TellClientAboutFogLights, WriteObjectRemoves, sm_SendCompressionTables.
+* Client losses: WriteEndUpdateInfo (SIB order), sm_ProcessNagledPackets (scheduling), `_$E2`/`_$E3`, duplicate
+  COMDAT copies.
+* `scan --at top`: a joint window at K = 53..57 makes every real function strict, adds sm_TellClientToPreloadStuff,
+  and loses only a `CMoArray::Insert` duplicate. So the conversion is right, and the TU still lacks about 53..57
+  (mod the window) numbers ahead of the affected functions (a top probe moves both domains). Reaching that window with filler is
+  forbidden. The missing source has not been identified.
+
+S_Net.cpp (`snet/S_Net*.cpp`, not promoted): the Shogo debug bodies call WriteByte/WriteWord/WriteDWord/WriteFloat.
+* Even before any site changes, adding the LT1 member set breaks Server FillPacketFromInfo (strict only at top
+  K = 63) and OnSoundUpdatePacket (K = 2..9 mod 16). Packet.h already notes OnSoundUpdatePacket as context-sensitive.
+* With FillSoundTrackPacketFromInfo, FillInPlaysoundMessage and FillPacketFromInfo converted, Client gains the
+  first two and loses sm_AddOrQueueClientMessage (K = 9..10 mod 16).
+* No offset in 0..63 satisfies all three windows. The blocker is the declaration context of the member set, not
+  the call sites.
+
+Layout checks as count context (measured with a private `build_engine.py --root` tree, never promoted):
+* Emptying `LT1_CHECKOFFSET`/`LT1_CHECKSIZE` everywhere leaves servermgr_lt1.h's 17 checks count-neutral.
+* de_mainworld.cpp's 20 checks are load-bearing. Without them it loses Client w_LoadWorldBsp (4,400 B),
+  w_ReadClientData and w_GenerateTextureCoordinates, and Server w_GenerateTextureCoordinates and
+  w_TransformWorldModel.
+* Its header comment already labels the checks as OURS TU context. The measurement says they stand in for about
+  20 (mod the windows) front-end numbers of unknown original declarations. They do not explain the s_client
+  window.
+
+Status: in this family, a conversion supported by debug evidence is necessary but not sufficient. Each TU then
+lands outside a counter window that only missing declarations can fill (s_client, S_Net), so the family is
+blocked on header reconstruction, not on call sites. Remaining TUs: ClientMgr SendUpdateUnGuaranteed, tcpdriver
+StartQuery, impl_common ic_ReadCompressRotation, ftclient/ftserv, ServerMgr TransferNetDriver, lmessage
+ReadMessageFL. `vc5phase.py wrapmap TU` gives the per-site wrapper; scan before converting to see whether the
+LT1 member set alone already costs strict rows.

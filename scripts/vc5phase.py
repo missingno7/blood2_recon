@@ -18,6 +18,8 @@ subcommands
                                                   listings, the shift of each function's numbers
   calib                                           counter cost of common constructs (micro TU)
   inline-budget                                   reproduce VC5 /O2 per-caller inline budget and wrapper order
+  wrapmap TU                                      per site: the typed wrapper implied by the Shogo debug body (source
+                                                  order) or the Server.dll object, with an explicit-cast check
   callcmp MODULE [--top N]                        non-strict rows whose native call list differs from ours (inline-pattern
                                                   and wrapper-signature candidates; uses build/engine objects)
 """
@@ -285,6 +287,84 @@ def cmd_callcmp(a):
     print('%d of %d non-strict located rows differ in their call lists' % (len(report), len(rows)))
 
 
+_DBG_WRAP = {'0x28df0': 'WriteByte', '0x1d600': 'WriteWord', '0x1d620': 'WriteDWord', '0x28e10': 'WriteFloat',
+             '0x28d90': 'ReadByte', '0x1d7c0': 'ReadWord', '0x28db0': 'ReadDWord'}   # Shogo 2.2 debug server.dll
+
+
+def _dbg(args):
+    return subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'debug_sibling.py')] + args,
+                          capture_output=True, text=True).stdout
+
+
+def _dbg_calls(addr):
+    lines = _dbg(['--raw', addr]).splitlines()
+    out, cache = [], {}
+    for l in lines[1:]:
+        if re.match(r'\s*\S+ push ebp$', l) and out: break
+        m = re.search(r' call (0x[0-9a-f]+)$', l)
+        if m:
+            t = m.group(1)
+            if t not in cache:
+                j = _dbg(['--raw', t]).splitlines()
+                mm = re.match(r'\s*\S+ jmp (0x[0-9a-f]+)', j[0]) if j else None
+                cache[t] = mm.group(1) if mm else t
+            out.append(cache[t])
+        if re.search(r' ret( |$)', l): break
+    return out
+
+
+def _dbg_for(server_rva):
+    out = _dbg([server_rva])
+    m = re.search(r'debug sibling (0x[0-9a-f]+)', out)
+    if m: return m.group(1)
+    out = _dbg(['--range', server_rva])
+    rel = re.findall(r'release (0x[0-9a-f]+) size', out); dbg = re.findall(r'^debug ([0-9a-f]+) size', out, re.M)
+    return '0x' + dbg[rel.index(server_rva)] if len(rel) == len(dbg) and server_rva in rel else None
+
+
+def cmd_wrapmap(a):
+    """Per function of an engine TU: each direct CPacket WriteType/ReadType site, the typed wrapper the Shogo debug body
+    (source order) or the Server.dll object (layout order, fallback) implies, and an explicit-cast check."""
+    man, tu = _tu('Server.dll', a.tu)
+    src = os.path.join(ROOT, tu['source'])
+    obj = os.path.join(ROOT, 'build', 'engine', 'Server.dll', os.path.splitext(os.path.basename(src))[0] + '.obj')
+    out = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'objdis.py'), '--no-data', '--no-debug', obj],
+                         capture_output=True, text=True).stdout
+    objseq, cur = {}, None
+    for l in out.splitlines():
+        m = re.match(r'^  (\S+):$', l)
+        if m: cur = re.match(r'\?(\w+)@', m.group(1)); cur = cur.group(1) if cur else None; continue
+        mm = re.search(r' call \?(Write|Read)Type@CPacket@@QAE(.)(.)', l) if cur else None
+        if mm:
+            T = mm.group(3) if mm.group(1) == 'Write' else mm.group(2)
+            objseq.setdefault(cur, []).append(mm.group(1) + {'E': 'Byte', 'G': 'Word', 'K': 'DWord', 'M': 'Float'}.get(T, '?' + T))
+    rvas = {}
+    for l in open(os.path.join(ROOT, 'recon', 'state', 'Server.dll.tsv')):
+        p_ = l.split('\t')
+        m = re.match(r'\?(\w+)@', p_[1]) if len(p_) > 3 else None
+        if m: rvas.setdefault(m.group(1), p_[2])
+    text = open(src, 'rb').read().decode('latin-1').split('\n')
+    fn, sites = None, {}
+    for i, l in enumerate(text, 1):
+        m = re.match(r'^(?:inline\s+|static\s+)*[A-Za-z][\w \t\*&]*?\b(\w+)\s*\([^;{]*\)\s*\r?$', l)
+        if m: fn = m.group(1)
+        if fn and re.search(r'->(WriteType|ReadType)\(', l): sites.setdefault(fn, []).append((i, l.strip()))
+    CAST = {'DBYTE': 'Byte', 'D_WORD': 'Word', 'DDWORD': 'DWord', 'float': 'Float'}
+    for f, ss in sites.items():
+        seq, origin = objseq.get(f, []), 'obj'
+        d = _dbg_for(rvas[f]) if f in rvas else None
+        if d:
+            ds = [_DBG_WRAP[t] for t in _dbg_calls(d) if t in _DBG_WRAP]
+            if len(ds) == len(ss): seq, origin = ds, 'debug ' + d
+        ok = len(seq) == len(ss)
+        print('%s: %d sites, %s sequence %d%s' % (f, len(ss), origin, len(seq), '' if ok else '  (count differs: map by hand)'))
+        for k, (n, l) in enumerate(ss):
+            w = seq[k] if ok else '?'
+            mc = re.search(r'(?:Write|Read)Type\(\((DBYTE|D_WORD|DDWORD|float)\)', l)
+            bad = mc and ok and not w.endswith(CAST[mc.group(1)])
+            print('   %5d %-11s %s%s' % (n, w, l[:90], '   <-- cast disagrees' if bad else ''))
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest='cmd', required=True)
@@ -293,10 +373,11 @@ def main(argv):
     s = sp.add_parser('listing'); s.add_argument('module'); s.add_argument('tu'); s.add_argument('--src'); s.add_argument('--out')
     s = sp.add_parser('countermap'); s.add_argument('listing'); s.add_argument('listing2', nargs='?')
     sp.add_parser('calib'); sp.add_parser('inline-budget')
+    s = sp.add_parser('wrapmap'); s.add_argument('tu')
     s = sp.add_parser('callcmp'); s.add_argument('module'); s.add_argument('--top', type=int, default=40)
     a = ap.parse_args(argv)
     {'scan': cmd_scan, 'listing': cmd_listing, 'countermap': cmd_countermap, 'calib': cmd_calib,
-     'inline-budget': cmd_inline_budget, 'callcmp': cmd_callcmp}[a.cmd](a)
+     'inline-budget': cmd_inline_budget, 'callcmp': cmd_callcmp, 'wrapmap': cmd_wrapmap}[a.cmd](a)
 
 
 if __name__ == '__main__':
