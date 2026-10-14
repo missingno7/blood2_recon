@@ -24149,7 +24149,8 @@
     "source_sha256": "423243a92cd58c5565bda4d011e5bdda720db616b2db6974d18f3945543f021a",
     "evidence_note": "recon/experiments/renderer_source4_evidence.md"
    },
-   "notes_2026_10_14": "The segment clip uses the shared inline line clipper ours_ClipLineSegment (d3d_clipper.h, OURS name) with the full mask; the body moves from masked 0.088 to 0.603 and the unit emits the ClipExtra copy that is native 0x246a0. The earlier plane-loop helpers (OURS) are removed. Later the same day: the clipper tests the inside case of the first point first (native branch layout); the body moves to masked 0.897."
+   "notes_2026_10_14": "The segment clip uses the shared inline line clipper ours_ClipLineSegment (d3d_clipper.h, OURS name) with the full mask; the body moves from masked 0.088 to 0.603 and the unit emits the ClipExtra copy that is native 0x246a0. The earlier plane-loop helpers (OURS) are removed. Later the same day: the clipper tests the inside case of the first point first (native branch layout); the body moves to masked 0.897.",
+   "notes_2026_10_14b": "B2 body 0x24930 rewritten to the native form (SDK branch unchanged, object byte-identical): d3d_SetupTransformation and ProjectVertexToScreen visible inline through lt1_object_transform.h / lt1_project_vertex.h (pool 0x10058da0.. = quat_ConvertToMatrix, SetupTransformation, ProjectVertexToScreen copies, body, MatVMul_H copy), vertex pair through a pointer local, the rejection with its own advance; the shared line clipper's second-point test takes the inside case as the then-part (d3d_clipper.h). Names OURS."
   },
   "recon/renderer/d3d/d3d_model_shadow_geometry.cpp": {
    "origin": "binary-guided own",

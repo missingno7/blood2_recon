@@ -125,6 +125,7 @@ d3d_line_systems.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/rende
 d3d_line_systems.obj	?ClipExtra@TLVertex@@SAXPAV1@00M@Z	0x246a0	272	EXACT_MATCH	recon/renderer/d3d/d3d_line_systems.cpp
 d3d_line_systems.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	recon/renderer/d3d/d3d_line_systems.cpp
 d3d_line_systems.obj	?d3d_DrawLineSystems@@YAXXZ	0x24830	256	EXACT_MATCH	recon/renderer/d3d/d3d_line_systems.cpp
+d3d_line_systems.obj	?ours_DrawLineSystem_24930@@YAXPAUOursLineSystemObject@@@Z	0x24930	5968	EXACT_MATCH	recon/renderer/d3d/d3d_line_systems.cpp
 d3d_list_device_caps.obj	?d3d_ListDeviceCaps@@YAXXZ	0x1c2d0	1040	EXACT_MATCH	recon/renderer/d3d/d3d_list_device_caps.cpp
 d3d_model_backend.obj	?ours_ReadModelState27@@YAKXZ	0x29b50	48	EXACT_MATCH	recon/renderer/d3d/d3d_model_backend.cpp
 d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp

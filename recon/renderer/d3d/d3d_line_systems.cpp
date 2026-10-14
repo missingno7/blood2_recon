@@ -46,10 +46,10 @@ struct ViewParams
     uint8 m_Unknown000[0x11c];
     DMatrix m_View;              // +0x11c
     uint8 m_Unknown15c[0xc0];
-    float m_Projection[6];       // +0x21c
+    float m_fProjXScale, m_fProjXOffset, m_fProjYScale, m_fProjYOffset, m_fProjZScale, m_fProjZOffset; // +0x21c
 };
 typedef char OursLineViewMatrixOffset[(offsetof(ViewParams,m_View)==0x11c)?1:-1];
-typedef char OursLineViewProjectionOffset[(offsetof(ViewParams,m_Projection)==0x21c)?1:-1];
+typedef char OursLineViewProjectionOffset[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
 
 struct RTexture;
 DLink g_LineSystemList;           // B2 RVA 0x536c0
@@ -60,8 +60,18 @@ extern int g_CV_FogEnable;               // B2 RVA 0x52bd8
 extern int g_NormalTextureStage;         // B2 RVA 0x5307c
 extern RTexture *g_pBoundTextures[2];    // B2 RVA 0x53560
 extern IDirect3DDevice3 *g_pD3DDevice;   // B2 RVA 0x53238
+#ifdef D3D_SDK242
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
+#else
+// B2: the transform setup and the screen projection are visible inline (lt1_object_transform.h, lt1_project_vertex.h).
+// The body calls d3d_SetupTransformation out of line (the kept copy 0xad10) and expands both projections; the unit's
+// .data1 0x10058da0.. holds the discarded copies' packets in definition order: quat_ConvertToMatrix (quat_lt1.h,
+// refused in the SetupTransformation copy), d3d_SetupTransformation, ProjectVertexToScreen, then the body's.
+#include "lt1_object_transform.h"
+#include "lt1_project_vertex.h"
+#endif
 
+#ifdef D3D_SDK242
 static void ours_BuildLineObjectMatrix(OursLineSystemObject *pObject, DMatrix *pMatrix)
 {
     float *q=pObject->m_Rotation;
@@ -85,6 +95,7 @@ static void ours_BuildLineObjectMatrix(OursLineSystemObject *pObject, DMatrix *p
     pMatrix->m[3][1]=0.0f;
     pMatrix->m[3][3]=1.0f;
 }
+#endif
 
 #ifdef D3D_SDK242
 // SDK 24.2a: the earlier plane-loop clipper (the SDK clipper header only declares the clippers).
@@ -155,6 +166,7 @@ static int ours_ClipLineSegment(TLVertex vertices[2])
 // mask: native expands it here (ClipExtra 0x246a0 is this unit's copy, called where the inline budget is spent).
 #endif
 
+#ifdef D3D_SDK242
 static void ours_DrawLineSystem_24930(OursLineSystemObject *pObject)
 {
     DMatrix objectToWorld, objectToCamera;
@@ -177,11 +189,7 @@ static void ours_DrawLineSystem_24930(OursLineSystemObject *pObject)
         v[1].rgb.g=(uint8)RoundFloatToInt(pLine->m_EndColor[1]*255.0f);
         v[1].rgb.b=(uint8)RoundFloatToInt(pLine->m_EndColor[2]*255.0f);
         v[1].rgb.a=(uint8)RoundFloatToInt(pLine->m_EndColor[3]*pObject->m_Alpha);
-#ifdef D3D_SDK242
         if(ours_ClipLineSegment(v))
-#else
-        if(ours_ClipLineSegment(v, 0x3f))
-#endif
         {
             ProjectVertexToScreen(&v[0],&g_ViewParams);
             ProjectVertexToScreen(&v[1],&g_ViewParams);
@@ -190,6 +198,47 @@ static void ours_DrawLineSystem_24930(OursLineSystemObject *pObject)
         pLine=pLine->m_pNext;
     }
 }
+#else
+// B2 0x24930 (5,955 bytes): the object transform, then per line both end points transformed to camera space and
+// coloured (alpha scaled by the object's alpha), clipped by the inline line clipper with the full plane mask, projected
+// and drawn as a two-vertex line list. A rejected line takes its own copy of the advance (0x25dd1, shared by every
+// plane's rejection); the vertex pair is addressed through a pointer local.
+static void ours_DrawLineSystem_24930(OursLineSystemObject *pObject)
+{
+    TLVertex verts[2], *pVerts;
+    DMatrix objectToWorld, objectToCamera;
+    OursLineSegment *pLine;
+    float alpha;
+
+    d3d_SetupTransformation(&pObject->m_Position, pObject->m_Rotation, &pObject->m_Scale, &objectToWorld);
+    MatMul(&objectToCamera, &g_ViewParams.m_View, &objectToWorld);
+    alpha = (float)pObject->m_Alpha;
+    pVerts = verts;
+    pLine = pObject->m_pLines;
+    while(pLine != (OursLineSegment *)((uint8 *)pObject + 0x130))
+    {
+        pVerts[0].rhw = MatVMul_H(&pVerts[0].m_Vec, &objectToCamera, &pLine->m_Start);
+        pVerts[0].rgb.r = (uint8)RoundFloatToInt(255.0f * pLine->m_StartColor[0]);
+        pVerts[0].rgb.g = (uint8)RoundFloatToInt(255.0f * pLine->m_StartColor[1]);
+        pVerts[0].rgb.b = (uint8)RoundFloatToInt(255.0f * pLine->m_StartColor[2]);
+        pVerts[0].rgb.a = (uint8)RoundFloatToInt(alpha * pLine->m_StartColor[3]);
+        pVerts[1].rhw = MatVMul_H(&pVerts[1].m_Vec, &objectToCamera, &pLine->m_End);
+        pVerts[1].rgb.r = (uint8)RoundFloatToInt(255.0f * pLine->m_EndColor[0]);
+        pVerts[1].rgb.g = (uint8)RoundFloatToInt(255.0f * pLine->m_EndColor[1]);
+        pVerts[1].rgb.b = (uint8)RoundFloatToInt(255.0f * pLine->m_EndColor[2]);
+        pVerts[1].rgb.a = (uint8)RoundFloatToInt(alpha * pLine->m_EndColor[3]);
+        if(!ours_ClipLineSegment(pVerts, 0x3f))
+        {
+            pLine = pLine->m_pNext;
+            continue;
+        }
+        ProjectVertexToScreen(&pVerts[0], &g_ViewParams);
+        ProjectVertexToScreen(&pVerts[1], &g_ViewParams);
+        g_pD3DDevice->DrawPrimitive(D3DPT_LINELIST, (DWORD)0x1c4, pVerts, 2, 0x1c);
+        pLine = pLine->m_pNext;
+    }
+}
+#endif
 
 // OURS semantic recovery of B2.1 0x24830. The target drains the intrusive
 // queue from its next link, unbinds the current normal stage, disables fog while line
