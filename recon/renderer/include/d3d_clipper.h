@@ -183,6 +183,32 @@ D3D_CLIPPER_FN int ClipFar(T *pUnused, T *&pVerts, int &nVerts, T *&pOut)
 
 #undef T
 
+#ifndef D3D_CLIPPER_OUT_OF_LINE
+// Clip a line segment (two vertices, in place) against the frustum planes selected by a flag mask, in the dispatcher's
+// plane order with the same tests and intersections: per plane, an end point outside is moved onto the plane toward the
+// other one (ClipExtra for the rest of the vertex); both outside rejects the line. OURS name and macro; evidence: the B2
+// d3d.ren line-system body 0x24930 expands it with a constant full mask (ClipExtra 0x246a0, that unit's copy, is called
+// at five of its twelve sites once the inline budget is spent) and model debug 0x26120 is its out-of-line copy (all
+// twelve ClipExtra calls refused there, as in any inline function's copy).
+#define CLIPLINESEGMENT(bit, TEST, DOCLIP) 	if(flags & (bit)) 	{ 		if(!TEST(pVerts[0].m_Vec)) 		{ 			if(!TEST(pVerts[1].m_Vec)) 				return 0; 			pOut = &pVerts[0]; 			DOCLIP(pVerts[0].m_Vec, pVerts[1].m_Vec) 			TLVertex::ClipExtra(&pVerts[0], &pVerts[1], pOut, t); 		} 		else if(!TEST(pVerts[1].m_Vec)) 		{ 			pOut = &pVerts[1]; 			DOCLIP(pVerts[0].m_Vec, pVerts[1].m_Vec) 			TLVertex::ClipExtra(&pVerts[0], &pVerts[1], pOut, t); 		} 	}
+
+inline int ours_ClipLineSegment(TLVertex *pVerts, uint32 flags)
+{
+	TLVertex *pOut;
+	float t;
+
+	CLIPLINESEGMENT(1, NEARTEST, DONEARCLIP)
+	CLIPLINESEGMENT(4, LEFTTEST, DOLEFTCLIP)
+	CLIPLINESEGMENT(8, TOPTEST, DOTOPCLIP)
+	CLIPLINESEGMENT(0x10, RIGHTTEST, DORIGHTCLIP)
+	CLIPLINESEGMENT(0x20, BOTTOMTEST, DOBOTTOMCLIP)
+	CLIPLINESEGMENT(2, FARTEST, DOFARCLIP)
+	return 1;
+}
+
+#undef CLIPLINESEGMENT
+#endif
+
 #else
 
 int ClipNear(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);

@@ -215,7 +215,9 @@
      "r_ProjectSpriteVerts": "0x2e7b0",
      "r_DrawRotatableSprite": "0x2e7f0",
      "OURS_D3D_BiasProjectSpriteVertex": "0x2e6d0",
-     "r_SpriteColor": "0x2e4c0"
+     "r_SpriteColor": "0x2e4c0",
+     "d3d_DrawSprites": "0x30630",
+     "r_DrawSprite": "0x307b0"
     },
     "soft.ren": {
      "d3d_TransformSpriteVerts": "0x1ae20",
@@ -253,34 +255,6 @@
     "soft.ren@sdk24.2a": [
      "SOFT_SDK242"
     ]
-   }
-  },
-  {
-   "source": "recon/renderer/common/drawsprite.cpp",
-   "include_dirs": [
-    "recon/renderer/include/renderer_jupiter",
-    "recon/renderer/include",
-    "recon/libs/appheaders",
-    "recon/libs/misc/common",
-    "recon/engine/DE/win"
-   ],
-   "object": "drawsprite_list",
-   "modules": [
-    "d3d.ren"
-   ],
-   "functions": {
-    "d3d.ren": {
-     "r_DrawSprite": "0x307b0",
-     "d3d_DrawSprites": "0x30630"
-    }
-   },
-   "defines": {
-    "d3d.ren": [
-     "DRAWSPRITE_PART=2"
-    ]
-   },
-   "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O2 -Qip /MT"
    }
   },
   {

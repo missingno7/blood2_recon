@@ -4801,7 +4801,8 @@
      "strict_owner": "d3d_DrawSprites same0x2c420/368 EXACT_MATCH; list.obj to sprite.obj",
      "unproven_residuals": "SDK rotatable and camera-facing bytes remain worse than previous split; source/link ownership debt remains explicit"
     }
-   ]
+   ],
+   "notes_2026_10_14": "B2 sprite unit recovered (DRAWSPRITE_PART 1 = native unit 0x2e460..0x32c5a; part 2 drawsprite_list retired, reviewed identity migrations). B2 section: static inline colour helper, inline billboard body (OURS name r_DrawBillboardSprite, expanded into r_DrawSprite) defined after it, inline bias/projection helpers with unread trailing arguments, d3d_clipper.h, lt1_light_grid_sample.h, inline TransformClipProject, d3d_ClipSprite (Jupiter d3d_ClipSprite shape with polyclip.h and a DPlane edge plane), static rotatable body, list pass and r_DrawSprite. The rotatable body 0x2e7f0 is the new strict claim; r_DrawSprite is written-unproven (masked 0.980). SDK 24.2a and software keep the earlier bodies."
   },
   "recon/renderer/include/renderer_jupiter/polyclip.h": {
    "origin": "Jupiter",
@@ -24142,7 +24143,8 @@
     "last_publication": "recon/results/20261008T001900501975Z-worker-74d52bf39d14.json",
     "source_sha256": "423243a92cd58c5565bda4d011e5bdda720db616b2db6974d18f3945543f021a",
     "evidence_note": "recon/experiments/renderer_source4_evidence.md"
-   }
+   },
+   "notes_2026_10_14": "The segment clip uses the shared inline line clipper ours_ClipLineSegment (d3d_clipper.h, OURS name) with the full mask; the body moves from masked 0.088 to 0.603 and the unit emits the ClipExtra copy that is native 0x246a0. The earlier plane-loop helpers (OURS) are removed."
   },
   "recon/renderer/d3d/d3d_model_shadow_geometry.cpp": {
    "origin": "binary-guided own",
@@ -24253,7 +24255,8 @@
     "last_publication": "recon/results/20261008T021451246057Z-worker-c4542ba2d005.json",
     "source_sha256": "88a310491fba7cdfbb8bb06bc3ac63bffa31337176ef0ed446b4982326c0b954",
     "evidence_note": "recon/experiments/renderer_source5_evidence.md"
-   }
+   },
+   "notes_2026_10_14": "Body moved unchanged into recon/renderer/include/lt1_light_grid_sample.h (shared with the sprite unit, which expands it inline); this file emits the ordinary function via W_GETLIGHTVAL_OUT_OF_LINE. Objects byte-identical in all four images."
   },
   "recon/renderer/d3d/d3d_particle_batch.cpp": {
    "origin": "binary-guided own",
@@ -25756,6 +25759,35 @@
     {
      "manifest": "recon/renderer/manifest.json",
      "tu": "recon/renderer/d3d/d3d_sky_objects.cpp",
+     "modules": [
+      "d3d.ren"
+     ]
+    }
+   ]
+  },
+  "recon/renderer/include/lt1_light_grid_sample.h": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "Header name and packaging macro OURS; w_GetLightVal body moved unchanged from w_get_light_val.cpp",
+   "evidence": [
+    "B2 r_DrawSprite 0x307b8 expands the light-grid sample inline (0x30bff..0x31433); the colour helper copy 0x2e4c0 calls the kept copy 0xfde0; the sprite unit's discarded copy leaves its packet at 0x10058f7c after the clipper copies"
+   ],
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/common/w_get_light_val.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a",
+      "soft.ren",
+      "soft.ren@sdk24.2a"
+     ]
+    },
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/common/drawsprite.cpp",
      "modules": [
       "d3d.ren"
      ]

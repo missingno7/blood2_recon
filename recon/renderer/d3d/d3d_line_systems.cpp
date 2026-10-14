@@ -5,6 +5,7 @@
 #include "r_slots.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
+#include "d3d_clipper.h"
 #include "quat_lt1.h"
 #include <stddef.h>
 #define ASSERT(exp)
@@ -85,6 +86,8 @@ static void ours_BuildLineObjectMatrix(OursLineSystemObject *pObject, DMatrix *p
     pMatrix->m[3][3]=1.0f;
 }
 
+#ifdef D3D_SDK242
+// SDK 24.2a: the earlier plane-loop clipper (the SDK clipper header only declares the clippers).
 enum OursLinePlane { LINE_NEAR, LINE_LEFT, LINE_TOP, LINE_RIGHT, LINE_BOTTOM, LINE_FAR };
 static int ours_LinePointInside(const DVector &p, OursLinePlane plane)
 {
@@ -147,6 +150,11 @@ static int ours_ClipLineSegment(TLVertex vertices[2])
     return 1;
 }
 
+#else
+// The segment clip is the shared inline line clipper ours_ClipLineSegment (d3d_clipper.h) with the full plane
+// mask: native expands it here (ClipExtra 0x246a0 is this unit's copy, called where the inline budget is spent).
+#endif
+
 static void ours_DrawLineSystem_24930(OursLineSystemObject *pObject)
 {
     DMatrix objectToWorld, objectToCamera;
@@ -169,7 +177,11 @@ static void ours_DrawLineSystem_24930(OursLineSystemObject *pObject)
         v[1].rgb.g=(uint8)RoundFloatToInt(pLine->m_EndColor[1]*255.0f);
         v[1].rgb.b=(uint8)RoundFloatToInt(pLine->m_EndColor[2]*255.0f);
         v[1].rgb.a=(uint8)RoundFloatToInt(pLine->m_EndColor[3]*pObject->m_Alpha);
+#ifdef D3D_SDK242
         if(ours_ClipLineSegment(v))
+#else
+        if(ours_ClipLineSegment(v, 0x3f))
+#endif
         {
             ProjectVertexToScreen(&v[0],&g_ViewParams);
             ProjectVertexToScreen(&v[1],&g_ViewParams);

@@ -9,15 +9,11 @@
 // are that inline's code) in an `if(n) do {} while(--n)` loop (the while(n--) forms set the counter up differently).
 // The AVP2 seed drawsprite.cpp FUN_1002eaf0 is the same function (NEAR_CODEGEN_ONLY 0.97). Name ours; the rest of the
 // remaining large draw bodies below are best-effort reconstruction.
-// Packaging (OURS, provisional): the D3D builds compile this file in parts. DRAWSPRITE_PART 1 (drawsprite.obj): the
-// bias/projection helpers and r_DrawRotatableSprite; 2 (drawsprite_list.obj): r_DrawSprite and d3d_DrawSprites; 3 (B2
-// only): d3d_TransformSpriteVerts alone (see there). The software builds leave DRAWSPRITE_PART unset. Native facts:
-// r_DrawSprite calls the bias projector 0x2e6d0 and the projection helper 0x2e7b0 with plain stack calls (0x32bd0,
-// 0x32b58), which our single-unit compile turned into a -Qip register entry for the small leaf 0x2e6d0. But the native
-// rotatable body 0x2e7f0 and the colour helper 0x2e4c0 take register arguments (the -Qip convention of static
-// functions), so natively all of them share r_DrawSprite's unit; the likely cause of the plain calls is the native
-// r_DrawSprite (9,378 B against our 5.8 KB) exhausting its inline budget. The split stands in until that body is
-// reconstructed; it is not a native unit boundary.
+// Packaging (OURS): the B2 d3d.ren build compiles this file twice. DRAWSPRITE_PART 1 (drawsprite.obj) is the native
+// sprite unit (0x2e460..0x32c5a, one -Qip object: compile order and .data1 0x10058f48..): the colour helper, the
+// bias/projection helpers, the rotatable body, the list pass and r_DrawSprite (see the B2 section below); 3
+// (drawsprite_xform.obj) is d3d_TransformSpriteVerts alone (see there). The software builds and SDK 24.2a leave
+// DRAWSPRITE_PART unset and keep the earlier bodies (SDK: the clippers are called, older revision).
 #include "r_slots.h"
 #include "lt1_light_grid.h"
 #include "3d_ops.h"
@@ -46,12 +42,12 @@ void d3d_TransformSpriteVerts(TLVertex *pVerts, int nVerts, DMatrix *pMat)
 void d3d_TransformSpriteVerts(TLVertex *pVerts, int nVerts, DMatrix *pMat);
 #endif
 
-// OURS: projection pass helper (name ours); d3d.ren 2.1 0x2e7b0.
+// OURS: projection pass helper (name ours), software and SDK builds; the B2 form is in the B2 section below.
 struct ViewParams;
 extern ViewParams g_ViewParams;
 extern void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams);
 
-#if !defined(DRAWSPRITE_PART) || DRAWSPRITE_PART == 1
+#if !defined(DRAWSPRITE_PART)
 void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts)
 {
     if(nVerts)
@@ -153,19 +149,23 @@ static inline int r_ClipSpriteFrustum(TLVertex *&pVerts, uint32 &nVerts)
 #endif
 }
 
-struct SpriteViewParams
+// OURS partial view of the LT1 ViewParams (offsets measured; the world units keep their own views).
+struct ViewParams
 {
     uint8 m_Unknown000[0x94];
-    float m_FovScaleX, m_FovScaleY;
+    float m_FovScaleX, m_FovScaleY;         // +0x94
     uint8 m_Unknown09c[0x80];
-    DMatrix m_View;
-    DMatrix m_DeviceTimesProjection;
+    DMatrix m_View;                         // +0x11c
+    DMatrix m_DeviceTimesProjection;        // +0x15c
     uint8 m_Unknown19c[0x40];
-    DMatrix m_InverseView;
-    uint8 m_Unknown21c[0x198];
-    DVector m_Position;
+    DMatrix m_FullTransform;                // +0x1dc
+    uint8 m_Unknown21c[0xb4];
+    DPlane m_ClipPlanes[6];                 // +0x2d0
+    uint8 m_Unknown330[0x84];
+    DVector m_Position;                     // +0x3b4
     DVector m_SkyPosition;
 };
+typedef ViewParams SpriteViewParams;
 #ifdef D3D_SDK242
 // OURS: SDK 24.2a's engine render-data slot points at the SDK RTextureNode:
 // dimensions at +0x0c/+0x0e and the embedded renderer texture at +0x18.
@@ -226,6 +226,7 @@ extern float g_NormalTextureUScale, g_NormalTextureVScale;
 extern float g_TextureUVScale[2][2];
 #endif
 
+#ifdef D3D_SDK242
 // OURS, from the native half-texel endpoints: UV bounds use the active texture
 // surface size and scale. B2.1's draw bodies read table slot 0 directly; SDK
 // 24.2a keeps the normal-stage pair in dedicated globals.
@@ -260,6 +261,8 @@ static void r_SpriteRecordLoadedUVScale(void *pLoadedTexture)
 #endif
 }
 
+#endif
+
 // Provisional renderer-side views of released LT1 world poly records. Offsets
 // are corroborated by de_world_lt1.h and d3d_clippoly.cpp; world-model lookup
 // is handled best-effort below; handle encoding and exact original BSP selection remain uncertain.
@@ -291,7 +294,8 @@ extern void d3d_CalcLightAdd(LTObject *, DVector *);
 
 
 
-// B2 d3d.ren 0x2e4c0 (the billboard path at 0x30bf4.. inlines the same form): lit sprites add the
+#ifdef D3D_SDK242
+// SDK 24.2a (earlier revision; the B2 forms are in the section below). Lit sprites add the
 // light-grid sample and the dynamic-light add to the object colour scaled by the scene's
 // GlobalLightScale (0x10052a34..3c), clamped to 0..255; FLAG_NOLIGHT gives the scaled object colour
 // unclamped. SceneDesc +0x38 is not read.
@@ -660,6 +664,539 @@ void d3d_DrawSprites()
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE,FALSE);
     d3d_DrawSpriteList(&g_NoZSpriteList);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE,g_bZBufferEnable);
+}
+#endif
+
+#elif DRAWSPRITE_PART == 1
+// ---------------------------------------------------------------------------------------------------------------
+// B2 2.1 (d3d.ren 0x2e460..0x32c5a): one unit holds the colour helper, the bias/projection helpers, the rotatable
+// body, the list pass and the billboard body r_DrawSprite. The world-poly transform/clip/project helper, the shared
+// clippers (d3d_clipper.h), the stage texture bind and the light-grid sample are expanded inline.
+// ---------------------------------------------------------------------------------------------------------------
+extern DVector g_GlobalLightScale;
+extern int g_NormalTextureStage;
+extern float g_TextureUVScale[2][2];
+extern IDirect3DDevice3 *g_pD3DDevice;
+extern int d3d_GetSphereClipFlags(DVector *pPos, float radius, DPlane *pPlanes, DDWORD *pFlags);
+extern void d3d_SetupTransformation(DVector *, float *, DVector *, DMatrix *);
+extern void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams);
+extern void ours_SampleModelFogAlpha(const float *position, uint8 *output);
+extern void d3d_CalcLightAdd(LTObject *, DVector *);
+
+// OURS partial view of the B2 RTexture (as in the world units): a bound stage copy's m_pData is the base texture.
+struct RTexture
+{
+    float m_UScale, m_VScale;
+    LPDIRECT3DTEXTURE2 m_pD3DTexture;
+    IDirectDrawSurface4 *m_pSurface;
+    uint32 m_MemoryBytes;
+    WORD m_FrameCode;
+    void *m_pData;
+    DLink m_Link;
+    WORD m_Width, m_Height;
+    SharedTexture *m_pSharedTexture;
+    uint8 m_bFullbrite, m_Stage;
+    WORD m_b8Bit;
+    uint32 m_Flags;
+    RTexture *m_pNext;
+};
+struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTexture *m_pRenderData; };
+extern RTexture *g_pBoundTextures[2];
+extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
+extern WORD g_CurFrameCode;
+extern DLink g_Textures;
+extern int g_nTextureChanges;
+
+// The stage texture bind of the B2 draw passes (the steps of d3d_BindWorldTexture 0xae40 and its make-current core
+// 0x8f60; same helpers as d3d_world_cached.cpp). The rotatable body calls the out-of-line copy 0xae40.
+inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
+{
+    RTexture *pCur;
+    for(pCur=pList;pCur;pCur=pCur->m_pNext)
+        if(pCur->m_Stage==(uint8)stage)
+            return pCur;
+    return 0;
+}
+inline void r_SetCurrentTexture(RTexture *pTexture)
+{
+    g_pBoundTextures[pTexture->m_Stage]=pTexture;
+    if(pTexture->m_FrameCode!=g_CurFrameCode)
+    {
+        dl_Remove(&pTexture->m_Link);
+        dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
+        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryBytes;
+        pTexture->m_FrameCode=g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
+    float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
+    float *pUVScale=g_TextureUVScale[pTexture->m_Stage];
+    pUVScale[0]=uScale;
+    pUVScale[1]=vScale;
+    ++g_nTextureChanges;
+}
+inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
+{
+    RTexture *pTexture, *pHead=pShared->m_pRenderData;
+    if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
+    {
+        if(g_pBoundTextures[stage]==pTexture)
+            return 1;
+    }
+    else
+    {
+        pTexture=pShared->m_pRenderData;
+        if(pTexture)
+        {
+            RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
+            if(!pNew)
+                return 0;
+            pNew->m_pNext=pTexture->m_pNext;
+            pTexture->m_pNext=pNew;
+            pTexture=pNew;
+        }
+        else
+        {
+            pTexture=d3d_LoadTexture(pShared,stage,0);
+            if(!pTexture)
+                return 0;
+        }
+    }
+    r_SetCurrentTexture(pTexture);
+    return 1;
+}
+
+// B2 0x2e4c0: the sprite colour (static inline: its out-of-line copy takes -Qip register arguments and, compiled with
+// the default heuristic only, calls w_GetLightVal; r_DrawSprite expands both). Lit sprites add the light-grid sample
+// and the dynamic-light add to the object colour scaled by the scene's GlobalLightScale (0x10052a34..3c), clamped to
+// 0..255; FLAG_NOLIGHT gives the scaled object colour unclamped. The third argument (the camera-space position) is
+// not read. The FLAG_NOLIGHT case is tested first: native jumps to it out of line (then-part) and its rounding
+// temporaries take the lowest frame slots (first defined).
+static inline void r_SpriteColor(SpriteInstance *pInstance, TLRGB *pColor, DVector *pUnused)
+{
+    DVector add, c;
+    SpriteRGB lightRGB;
+    pColor->a=pInstance->m_Color.a;
+    if(pInstance->m_Flags & FLAG_NOLIGHT)
+    {
+        pColor->r=(uint8)RoundFloatToInt((float)pInstance->m_Color.r*g_GlobalLightScale.x);
+        pColor->g=(uint8)RoundFloatToInt((float)pInstance->m_Color.g*g_GlobalLightScale.y);
+        pColor->b=(uint8)RoundFloatToInt((float)pInstance->m_Color.b*g_GlobalLightScale.z);
+    }
+    else
+    {
+        w_GetLightVal(&((SpriteMainWorld *)g_pMainWorld)->m_LightTable,&pInstance->m_Position,&lightRGB);
+        d3d_CalcLightAdd((LTObject *)pInstance,&add);
+        c.x=(float)pInstance->m_Color.r*g_GlobalLightScale.x+(float)lightRGB.r+add.x;
+        c.x=c.x<0.0f ? 0.0f : (c.x>255.0f ? 255.0f : c.x);
+        c.y=(float)pInstance->m_Color.g*g_GlobalLightScale.y+(float)lightRGB.g+add.y;
+        c.y=c.y<0.0f ? 0.0f : (c.y>255.0f ? 255.0f : c.y);
+        c.z=(float)pInstance->m_Color.b*g_GlobalLightScale.z+(float)lightRGB.b+add.z;
+        c.z=c.z<0.0f ? 0.0f : (c.z>255.0f ? 255.0f : c.z);
+        pColor->r=(uint8)RoundFloatToInt(c.x); pColor->g=(uint8)RoundFloatToInt(c.y); pColor->b=(uint8)RoundFloatToInt(c.z);
+    }
+}
+
+// The camera-facing body is defined right after the colour helper: the bias/projection copies it leaves out of line
+// are compiled right after their owning routine, which puts the bias packet after the colour packet (0x10058f50).
+inline void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, float fBias, int unused);
+inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused);
+inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
+
+// OURS name; B2 0x30870..0x32c31 (inline, expanded into r_DrawSprite): a camera-facing sprite, the sibling of the
+// rotatable body with the same arguments. The quad is built around the camera-space position (texture size times the
+// FOV scale and the object's scale; glow sprites shrink near the camera), lit and fogged, frustum-clipped in camera
+// space and projected (with a depth bias for FLAG_SPRITEBIAS). Expanded inline, its call sites are decided in source
+// order: the bind, the colour (with the light-grid sample) and the clip expansion fit the budget, after which the
+// bias/projection helpers are called out of line.
+static inline void r_DrawBillboardSprite(ViewParams *pParams, SpriteInstance *pInstance, DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture)
+{
+    TLVertex verts[4];
+    TLVertex *pVerts;
+    int nVerts;
+    RTexture *pRTexture;
+    DVector vCameraPos;
+    RGBColor fogColor;
+    uint32 color;
+    float width, height, halfX, halfY, uMin, vMin, uMax, vMax, factor, bias;
+    int i;
+
+    MatVMul(&vCameraPos, &pParams->m_View, pPos);
+    ours_SampleModelFogAlpha((const float *)pPos, (uint8 *)&fogColor);
+    if(vCameraPos.z <= 7.0f)
+        return;
+
+    if(!d3d_BindWorldTexture((SharedTexture *)pTexture, g_NormalTextureStage))
+        return;
+
+    pRTexture = (RTexture *)g_pBoundTextures[g_NormalTextureStage]->m_pData;
+    width = (float)pRTexture->m_Width;
+    height = (float)pRTexture->m_Height;
+    uMin = g_TextureUVScale[0][0] * 2.0f;
+    uMax = (width - 2.0f) * g_TextureUVScale[0][0];
+    vMin = g_TextureUVScale[0][1] * 2.0f;
+    vMax = (height - 2.0f) * g_TextureUVScale[0][1];
+    halfX = width * fScaleX * pParams->m_FovScaleX;
+    halfY = height * fScaleY * pParams->m_FovScaleY;
+
+    if(pInstance->m_Flags & FLAG_GLOWSPRITE)
+    {
+        factor = (vCameraPos.z - 10.0f) * 0.0020408162f;
+        factor = DCLAMP(factor, 0.0f, 1.0f);
+        factor = factor * 1.9f + 0.1f;
+        halfX *= factor;
+        halfY *= factor;
+    }
+
+    r_SpriteColor(pInstance, (TLRGB *)&color, &vCameraPos);
+
+    verts[0].tu = uMin;
+    verts[0].tv = vMin;
+    verts[0].m_Vec.Init(vCameraPos.x - halfX, vCameraPos.y + halfY, vCameraPos.z);
+    verts[0].color = color;
+    verts[0].specular = fogColor;
+
+    verts[1].tu = uMax;
+    verts[1].tv = vMin;
+    verts[1].m_Vec.Init(vCameraPos.x + halfX, vCameraPos.y + halfY, vCameraPos.z);
+    verts[1].color = color;
+    verts[1].specular = fogColor;
+
+    verts[2].tu = uMax;
+    verts[2].tv = vMax;
+    verts[2].m_Vec.Init(vCameraPos.x + halfX, vCameraPos.y - halfY, vCameraPos.z);
+    verts[2].color = color;
+    verts[2].specular = fogColor;
+
+    verts[3].tu = uMin;
+    verts[3].tv = vMax;
+    verts[3].m_Vec.Init(vCameraPos.x - halfX, vCameraPos.y - halfY, vCameraPos.z);
+    verts[3].color = color;
+    verts[3].specular = fogColor;
+
+    pVerts = verts;
+    nVerts = 4;
+    if(d3d_ClipPolygon(g_ClipMask, &pVerts, &nVerts))
+    {
+        if(pInstance->m_Flags & FLAG_SPRITEBIAS)
+        {
+            bias = -20.0f;
+            if(vCameraPos.z + bias < 7.0f)
+                bias = 7.0f - vCameraPos.z;
+            for(i = 0; i < nVerts; i++)
+                OURS_D3D_BiasProjectSpriteVertex(&pVerts[i], &pVerts[i].m_Vec, bias, 0);
+        }
+        else
+        {
+            r_ProjectSpriteVerts(pVerts, nVerts, 0);
+        }
+
+        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, (DWORD)0x1c4, (LPVOID)pVerts, nVerts,
+            D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
+    }
+}
+
+// B2 0x2e6d0 (inline: r_DrawSprite calls its out-of-line copy with a plain stack call). Depth-biased projection of one
+// camera-space vertex; the trailing argument is not read (native passes 0).
+inline void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, float fBias, int unused)
+{
+    DMatrix *pMatrix = (DMatrix *)((uint8 *)&g_ViewParams + 0x15c);
+    float zBiased = pSrc->z + fBias;
+    float wBiased = 1.0f / (pMatrix->m[3][0] * pSrc->x + pMatrix->m[3][1] * pSrc->y + pMatrix->m[3][2] * zBiased + pMatrix->m[3][3]);
+    float w = 1.0f / (pMatrix->m[3][0] * pSrc->x + pMatrix->m[3][1] * pSrc->y + pMatrix->m[3][2] * pSrc->z + pMatrix->m[3][3]);
+    DVector vProjected(
+        (pMatrix->m[0][0] * pSrc->x + pMatrix->m[0][1] * pSrc->y + pMatrix->m[0][2] * pSrc->z + pMatrix->m[0][3]) * w,
+        (pMatrix->m[1][0] * pSrc->x + pMatrix->m[1][1] * pSrc->y + pMatrix->m[1][2] * pSrc->z + pMatrix->m[1][3]) * w,
+        (pMatrix->m[2][0] * pSrc->x + pMatrix->m[2][1] * pSrc->y + pMatrix->m[2][2] * zBiased + pMatrix->m[2][3]) * wBiased);
+    pDest->m_Vec.z = vProjected.z;
+    pDest->rhw = wBiased;
+    pDest->m_Vec.x = vProjected.x;
+    pDest->m_Vec.y = vProjected.y;
+}
+
+// B2 0x2e7b0 (inline, plain stack call from r_DrawSprite): project camera-space vertices; the trailing argument is
+// not read (native passes 0).
+inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused)
+{
+    if(nVerts)
+    {
+        do
+        {
+            --nVerts;
+            ProjectVertexToScreen(pVerts, &g_ViewParams);
+            ++pVerts;
+        }
+        while(nVerts);
+    }
+}
+
+// The shared clippers and their dispatcher (d3d_clipper.h), expanded inline in both draw bodies.
+#include "d3d_clipper.h"
+
+// The light-grid sample, expanded inline in r_DrawSprite. Included after the clippers: its discarded copy's packet
+// follows theirs (0x10058f7c).
+#include "lt1_light_grid_sample.h"
+
+// The world-poly transform/clip/project helper (as in d3d_world_cached.cpp), inlined into the rotatable body: native
+// 0x2f0fd.. (flat-clip transform loop, d3d_ClipPolygon expansion, projection loop) and 0x30430.. (no clip flags: the
+// in-place homogeneous transform).
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+{
+    TLVertex *pVert;
+    int i;
+
+    if(!g_ClipMask)
+    {
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
+            ++pVert;
+        }
+        return 1;
+    }
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        r_TransformFlatClipVertex(pVert, pParams);
+        ++pVert;
+    }
+
+    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
+        return 0;
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        ProjectVertexToScreen(pVert, pParams);
+        ++pVert;
+    }
+    return 1;
+}
+
+// OURS names: the corner orders of a rotatable sprite (B2 .data 0x1004ea70 / 0x1004ea80). Seen from behind, the
+// reversed order keeps the fan's winding.
+static int g_SpriteBackOrder[4] = {3, 2, 1, 0};
+static int g_SpriteFrontOrder[4] = {0, 1, 2, 3};
+
+// The sprite's world-polygon clip (LT1 form of the Jupiter d3d_ClipSprite; native 0x2ebb2..0x2f0f7, inline): the quad
+// is clipped against the planes through the edges of the polygon the sprite is attached to (HPOLY: world-model index
+// in the high word, 0xffff for the main world BSP; node index in the low word), with polyclip.h. Nothing is drawn
+// when the camera is behind that polygon. The edge plane is a DPlane local (native keeps its distance in memory
+// after the normal and tests DIST_TO_PLANE).
+#define PLANETEST(pt) (DIST_TO_PLANE(pt, edgePlane) > 0.0f)
+#define DOPLANECLIP(pt1, pt2) \
+    { \
+        d1 = DIST_TO_PLANE(pt1, edgePlane); \
+        d2 = DIST_TO_PLANE(pt2, edgePlane); \
+        t = -d1 / (d2 - d1); \
+        pOut->m_Vec.x = pt1.x + ((pt2.x - pt1.x) * t); \
+        pOut->m_Vec.y = pt1.y + ((pt2.y - pt1.y) * t); \
+        pOut->m_Vec.z = pt1.z + ((pt2.z - pt1.z) * t); \
+    }
+
+inline int d3d_ClipSprite(uint32 hPoly, TLVertex **ppPoints, int *pnPoints, TLVertex *pOut)
+{
+    SpriteWorldBsp *pBsp;
+    SpriteWorldPoly *pPoly;
+    SpritePolyVertex *pPrevPoint, *pCurPoint, *pEndPoint;
+    DVector vecTo;
+    DPlane edgePlane;
+    float d1, d2;
+    TLVertex *pVerts;
+    int nVerts;
+    uint32 iWorld, iPoly;
+
+    if(!g_pMainWorld)
+        return 0;
+    iPoly = hPoly & 0xffff;
+    iWorld = hPoly >> 16;
+    if(iWorld == 0xffff)
+        pBsp = ((SpriteMainWorld *)g_pMainWorld)->m_pWorldBsp;
+    else
+    {
+        if(iWorld >= ((SpriteMainWorld *)g_pMainWorld)->m_nWorldModels)
+            return 0;
+        pBsp = ((SpriteMainWorld *)g_pMainWorld)->m_WorldModels[iWorld]->m_pWorldBsp;
+    }
+    if(iPoly >= pBsp->m_nNodes)
+        return 0;
+    pPoly = pBsp->m_pNodes[iPoly].m_pPoly;
+    if(!pPoly)
+        return 0;
+
+    if(DIST_TO_PLANE(g_ViewParams.m_Position, *pPoly->m_pSurface->m_pPlane) <= 0.01f)
+        return 0;
+
+    pVerts = *ppPoints;
+    nVerts = *pnPoints;
+    pEndPoint = &pPoly->m_Vertices[pPoly->m_nVertices];
+    pPrevPoint = pEndPoint - 1;
+    for(pCurPoint = pPoly->m_Vertices; pCurPoint != pEndPoint; pCurPoint++)
+    {
+        VEC_SUB(vecTo, *pCurPoint->m_pPoint, *pPrevPoint->m_pPoint);
+        VEC_CROSS(edgePlane.m_Normal, vecTo, pPoly->m_pSurface->m_pPlane->m_Normal);
+        VEC_NORM(edgePlane.m_Normal);
+        edgePlane.m_Dist = VEC_DOT(edgePlane.m_Normal, *pCurPoint->m_pPoint);
+
+        ++g_nClipTests;
+        {
+            #define T TLVertex
+            #define CLIPTEST PLANETEST
+            #define DOCLIP DOPLANECLIP
+            #include "polyclip.h"
+            #undef CLIPTEST
+            #undef DOCLIP
+            #undef T
+        }
+
+        pPrevPoint = pCurPoint;
+    }
+
+    *ppPoints = pVerts;
+    *pnPoints = nVerts;
+    return 1;
+}
+
+// B2 0x2e7f0 (static: -Qip register arguments, no stub): a sprite drawn in its own plane. The texture-sized quad is
+// transformed by the object's rotation and scale, clipped to its world polygon if it has one, then transformed,
+// frustum-clipped and projected like a world polygon. The scale arguments are not read.
+static void r_DrawRotatableSprite(ViewParams *pParams, SpriteInstance *pInstance, DVector *pPos, float fScaleX, float fScaleY, SpriteTexture *pTexture)
+{
+    TLVertex verts[4];
+    TLVertex clippedVerts[300];
+    TLVertex *pVerts, *pVert;
+    int nVerts;
+    DMatrix mat;
+    DVector forward, toCamera, vCameraPos;
+    float width, height, uMin, vMin, uMax, vMax;
+    int *pOrder;
+    uint32 color;
+    RGBColor fogColor;
+    RTexture *pRTexture;
+
+    if(!d3d_BindWorldTexture((SharedTexture *)pTexture, g_NormalTextureStage))
+        return;
+
+    pRTexture = (RTexture *)g_pBoundTextures[g_NormalTextureStage]->m_pData;
+    width = (float)pRTexture->m_Width;
+    height = (float)pRTexture->m_Height;
+
+    ours_SampleModelFogAlpha((const float *)&pInstance->m_Position, (uint8 *)&fogColor);
+
+    uMin = 2.0f * g_TextureUVScale[0][0];
+    uMax = (width - 2.0f) * g_TextureUVScale[0][0];
+    vMin = 2.0f * g_TextureUVScale[0][1];
+    vMax = (height - 2.0f) * g_TextureUVScale[0][1];
+
+    d3d_SetupTransformation(&pInstance->m_Position, pInstance->m_Rotation, &pInstance->m_Scale, &mat);
+    VEC_SET(forward, 0.0f, 0.0f, -1.0f);
+    MatVMul_InPlace_3x3(&mat, &forward);
+    VEC_SUB(toCamera, pParams->m_Position, *pPos);
+    pOrder = VEC_DOT(toCamera, forward) < 0.0f ? g_SpriteBackOrder : g_SpriteFrontOrder;
+
+    MatVMul(&vCameraPos, &pParams->m_View, &pInstance->m_Position);
+    r_SpriteColor(pInstance, (TLRGB *)&color, &vCameraPos);
+
+    pVert = &verts[pOrder[0]];
+    pVert->m_Vec.Init(-width, height, 0.0f);
+    pVert->color = color;
+    pVert->specular = fogColor;
+    pVert->tu = uMin;
+    pVert->tv = vMin;
+
+    pVert = &verts[pOrder[1]];
+    pVert->m_Vec.Init(width, height, 0.0f);
+    pVert->color = color;
+    pVert->specular = fogColor;
+    pVert->tu = uMax;
+    pVert->tv = vMin;
+
+    pVert = &verts[pOrder[2]];
+    pVert->m_Vec.Init(width, -height, 0.0f);
+    pVert->color = color;
+    pVert->specular = fogColor;
+    pVert->tu = uMax;
+    pVert->tv = vMax;
+
+    pVert = &verts[pOrder[3]];
+    pVert->m_Vec.Init(-width, -height, 0.0f);
+    pVert->color = color;
+    pVert->specular = fogColor;
+    pVert->tu = uMin;
+    pVert->tv = vMax;
+
+    d3d_TransformSpriteVerts(verts, 4, &mat);
+
+    pVerts = verts;
+    nVerts = 4;
+    if(pInstance->m_ClipperPoly != INVALID_HPOLY)
+    {
+        if(!d3d_ClipSprite(pInstance->m_ClipperPoly, &pVerts, &nVerts, clippedVerts))
+            return;
+    }
+
+    if(TransformClipProject(&pVerts, &nVerts, &g_ViewParams, 0))
+    {
+        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, (DWORD)0x1c4, (LPVOID)pVerts, nVerts,
+            D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
+    }
+}
+
+// OURS: queue pass name and scene tick field are assigned from B2/SDK caller evidence.
+struct ObjectLink { DLink m_Link; LTObject *m_pObject; };
+extern StructBank g_ObjectBank;
+extern DLink g_SpriteList, g_NoZSpriteList;
+extern int g_bZBufferEnable;
+void r_DrawSprite(ViewParams *pParams, SpriteInstance *pInstance);
+static void d3d_DrawSpriteList(DLink *pList)
+{
+    DLink *pCur, *pNext;
+    ObjectLink *pLink;
+    Counter counter(0);
+    cnt_StartCounter(&counter);
+    for(pCur=pList->m_pNext; pCur!=pList; pCur=pNext)
+    {
+        pLink=(ObjectLink *)pCur->m_pData;
+        pNext=pCur->m_pNext;
+        r_DrawSprite(&g_ViewParams,(SpriteInstance *)pLink->m_pObject);
+        sb_Free(&g_ObjectBank,pLink);
+    }
+    dl_TieOff(pList);
+    *(*(uint32 **)((uint8 *)g_pSceneDesc+0x0c))+=cnt_EndCounter(&counter);
+}
+
+void d3d_DrawSprites()
+{
+    if(g_SpriteList.m_pNext==&g_SpriteList && g_NoZSpriteList.m_pNext==&g_NoZSpriteList)
+        return;
+    d3d_DrawSpriteList(&g_SpriteList);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE,FALSE);
+    d3d_DrawSpriteList(&g_NoZSpriteList);
+    g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE,g_bZBufferEnable);
+}
+
+// B2 0x307b8 (stub 0x307b0: d3d_DrawSprites calls it in-unit): one sprite: frustum flags from its bounding sphere,
+// then the rotatable or the camera-facing body.
+void r_DrawSprite(ViewParams *pParams, SpriteInstance *pInstance)
+{
+    SpriteFrame *pFrame;
+    float radius;
+
+    pFrame = pInstance->m_pFrame;
+    if(pInstance->m_pAnimation && pFrame && pFrame->m_pTexture)
+    {
+        radius = DMAX(pInstance->m_Scale.x, pInstance->m_Scale.y) * 362.038666f;
+        if(d3d_GetSphereClipFlags(&pInstance->m_Position, radius, pParams->m_ClipPlanes, (DDWORD *)&g_ClipMask))
+        {
+            if(pInstance->m_Flags & FLAG_ROTATEABLESPRITE)
+                r_DrawRotatableSprite(pParams, pInstance, &pInstance->m_Position, pInstance->m_Scale.x,
+                    pInstance->m_Scale.y, pFrame->m_pTexture);
+            else
+                r_DrawBillboardSprite(pParams, pInstance, &pInstance->m_Position, pInstance->m_Scale.x,
+                    pInstance->m_Scale.y, pFrame->m_pTexture);
+        }
+    }
 }
 #endif
 
