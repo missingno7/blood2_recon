@@ -6567,7 +6567,8 @@
      ],
      "unique_native_coverage_unchanged": true
     }
-   ]
+   ],
+   "notes_2026_10_14": "The appheaders_inl_ih object is no longer built for B2 d3d.ren: its MatVMul_InPlace_H 0x26080 is the model-debug unit's own copy (d3d_model_debug_bounds.obj, reviewed identity migration). SDK 24.2a keeps it."
   },
   "recon/renderer/common/appheaders_inl_o1.cpp": {
    "origin": "binary-guided own",
@@ -24110,7 +24111,8 @@
     "last_publication": "recon/results/20261008T001641746110Z-worker-034c73b21ba4.json",
     "source_sha256": "867606d49f9b3ad9dd06afad5005a47c91ca902e6c879da85375e9acc7b0ae38",
     "evidence_note": "recon/experiments/renderer_source4_evidence.md"
-   }
+   },
+   "notes_2026_10_14": "B2 unit is -O2 (manifest cflags corrected from the -O1 guess; native 0x28370 passes arguments through the outgoing area). 0x26120 is the out-of-line copy of the shared inline line clipper ours_ClipLineSegment (d3d_clipper.h; manifest name updated); the edge helper 0x28370 is a static inline function whose copy calls the transform, the clipper and the projection out of line (field-wise vector copies, D3DDP_DONOTCLIP). The SDK build keeps the earlier plane-loop clipper. The bounds body 0x269b0 is unchanged and unproven."
   },
   "recon/renderer/d3d/d3d_line_systems.cpp": {
    "origin": "binary-guided own",
@@ -24144,7 +24146,7 @@
     "source_sha256": "423243a92cd58c5565bda4d011e5bdda720db616b2db6974d18f3945543f021a",
     "evidence_note": "recon/experiments/renderer_source4_evidence.md"
    },
-   "notes_2026_10_14": "The segment clip uses the shared inline line clipper ours_ClipLineSegment (d3d_clipper.h, OURS name) with the full mask; the body moves from masked 0.088 to 0.603 and the unit emits the ClipExtra copy that is native 0x246a0. The earlier plane-loop helpers (OURS) are removed."
+   "notes_2026_10_14": "The segment clip uses the shared inline line clipper ours_ClipLineSegment (d3d_clipper.h, OURS name) with the full mask; the body moves from masked 0.088 to 0.603 and the unit emits the ClipExtra copy that is native 0x246a0. The earlier plane-loop helpers (OURS) are removed. Later the same day: the clipper tests the inside case of the first point first (native branch layout); the body moves to masked 0.897."
   },
   "recon/renderer/d3d/d3d_model_shadow_geometry.cpp": {
    "origin": "binary-guided own",

@@ -1,11 +1,13 @@
 // Private ordinary-source proposal for B2.1 d3d.ren model debug-bounds
-// (RVA 0x269b0, 6,592 mapped bytes), line clipper (0x26120, 2,191 B), and
-// line helper (0x28370, 206 B). Names and field labels are OURS. The main
+// (RVA 0x269b0, 6,592 mapped bytes), line clipper (0x26120, 2,191 B: the out-of-line copy of the shared inline
+// ours_ClipLineSegment, d3d_clipper.h), and line helper (0x28370, 206 B). One -O2 unit: the vector-transform copy
+// 0x26080, the clipper copy, the bounds body and the helper copy, in that order. Names and field labels are OURS. The main
 // function's inline vertical-edge path has the same clip-plane sequence and
 // projection work as the helper; exact numeric/codegen equivalence is unproven.
 #include "r_slots.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
+#include "d3d_clipper.h"
 #include <stddef.h>
 
 struct LTObject;
@@ -48,6 +50,9 @@ extern int g_bZBufferEnable;              // B2 global 0x53234.
 extern void d3d_DisableTexture();
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
 
+#ifdef D3D_SDK242
+// SDK 24.2a: the earlier plane-loop proposal (the SDK clipper header only declares the clippers). B2 uses the shared
+// inline line clipper ours_ClipLineSegment (d3d_clipper.h), whose out-of-line copy is 0x26120.
 static int ours_ModelDebugPointInside(const DVector &point, unsigned plane)
 {
     // Keep the target's comparison polarity; unordered values follow the
@@ -123,25 +128,37 @@ static int ours_ModelDebugClipSegment(TLVertex vertices[2], uint32 clipMask)
     }
     return 1;
 }
+#endif
 
-// OURS: source-level recovery of 0x28370. Native transforms a TLVertex pair by
-// ViewParams+0x11c, clips with mask 0x3f, projects, then submits one line.
-static void ours_DrawModelDebugEdge_28370(const DVector &a, const DVector &b)
+// OURS: source-level recovery of 0x28370. B2: a static inline helper whose out-of-line copy (compiled with the default
+// heuristic only) calls the vector transform, the line clipper and the projection out of line; the native copy takes
+// its arguments in registers. It transforms a TLVertex pair by ViewParams+0x11c, clips it with the full mask, projects
+// it and submits one line.
+static inline void ours_DrawModelDebugEdge_28370(const DVector &a, const DVector &b)
 {
     TLVertex vertices[2];
-    vertices[0].m_Vec = a;
-    vertices[1].m_Vec = b;
-    vertices[0].color = 0xffffffff;
     vertices[1].color = 0xffffffff;
+    vertices[0].color = 0xffffffff;
+    vertices[0].m_Vec.x = a.x;
+    vertices[0].m_Vec.y = a.y;
+    vertices[0].m_Vec.z = a.z;
+    vertices[1].m_Vec.x = b.x;
+    vertices[1].m_Vec.y = b.y;
+    vertices[1].m_Vec.z = b.z;
 
     MatVMul_InPlace_H(&g_ViewParams.m_View, &vertices[0].m_Vec);
     MatVMul_InPlace_H(&g_ViewParams.m_View, &vertices[1].m_Vec);
-    if(!ours_ModelDebugClipSegment(vertices, 0x3f))
-        return;
-    ProjectVertexToScreen(&vertices[0], &g_ViewParams);
-    ProjectVertexToScreen(&vertices[1], &g_ViewParams);
-    g_pD3DDevice->DrawPrimitive(D3DPT_LINELIST, D3DFVF_TLVERTEX,
-                                vertices, 2, D3DDP_DONOTLIGHT);
+#ifdef D3D_SDK242
+    if(ours_ModelDebugClipSegment(vertices, 0x3f))
+#else
+    if(ours_ClipLineSegment(vertices, 0x3f))
+#endif
+    {
+        ProjectVertexToScreen(&vertices[0], &g_ViewParams);
+        ProjectVertexToScreen(&vertices[1], &g_ViewParams);
+        g_pD3DDevice->DrawPrimitive(D3DPT_LINELIST, D3DFVF_TLVERTEX,
+                                    vertices, 2, D3DDP_DONOTCLIP);
+    }
 }
 
 // OURS: source-level proposal for 0x269b0. It recovers the eight AABB corners,
