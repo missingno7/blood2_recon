@@ -214,7 +214,8 @@
     "d3d.ren": {
      "r_ProjectSpriteVerts": "0x2e7b0",
      "r_DrawRotatableSprite": "0x2e7f0",
-     "OURS_D3D_BiasProjectSpriteVertex": "0x2e6d0"
+     "OURS_D3D_BiasProjectSpriteVertex": "0x2e6d0",
+     "r_SpriteColor": "0x2e4c0"
     },
     "soft.ren": {
      "d3d_TransformSpriteVerts": "0x1ae20",

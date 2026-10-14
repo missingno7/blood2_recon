@@ -298,12 +298,20 @@ extern void d3d_CalcLightAdd(LTObject *, DVector *);
 extern DVector g_GlobalLightScale;
 // B2 0x2e4c0 takes the colour output in EDX and a third register argument (ECX, the caller's
 // camera-space position) that the body never reads; OURS keeps it as an unused parameter.
+// The FLAG_NOLIGHT case is tested first: native jumps to it out of line (then-part) and its rounding temporaries take
+// the lowest frame slots (first defined).
 static void r_SpriteColor(SpriteInstance *pInstance, TLRGB *pColor, DVector *pUnused)
 {
     DVector add, c;
     SpriteRGB lightRGB;
     pColor->a=pInstance->m_Color.a;
-    if(!(pInstance->m_Flags & FLAG_NOLIGHT))
+    if(pInstance->m_Flags & FLAG_NOLIGHT)
+    {
+        pColor->r=(uint8)RoundFloatToInt((float)pInstance->m_Color.r*g_GlobalLightScale.x);
+        pColor->g=(uint8)RoundFloatToInt((float)pInstance->m_Color.g*g_GlobalLightScale.y);
+        pColor->b=(uint8)RoundFloatToInt((float)pInstance->m_Color.b*g_GlobalLightScale.z);
+    }
+    else
     {
         w_GetLightVal(&((SpriteMainWorld *)g_pMainWorld)->m_LightTable,&pInstance->m_Position,&lightRGB);
         d3d_CalcLightAdd((LTObject *)pInstance,&add);
@@ -314,12 +322,6 @@ static void r_SpriteColor(SpriteInstance *pInstance, TLRGB *pColor, DVector *pUn
         c.z=(float)pInstance->m_Color.b*g_GlobalLightScale.z+(float)lightRGB.b+add.z;
         c.z=c.z<0.0f ? 0.0f : (c.z>255.0f ? 255.0f : c.z);
         pColor->r=(uint8)RoundFloatToInt(c.x); pColor->g=(uint8)RoundFloatToInt(c.y); pColor->b=(uint8)RoundFloatToInt(c.z);
-    }
-    else
-    {
-        pColor->r=(uint8)RoundFloatToInt((float)pInstance->m_Color.r*g_GlobalLightScale.x);
-        pColor->g=(uint8)RoundFloatToInt((float)pInstance->m_Color.g*g_GlobalLightScale.y);
-        pColor->b=(uint8)RoundFloatToInt((float)pInstance->m_Color.b*g_GlobalLightScale.z);
     }
 }
 

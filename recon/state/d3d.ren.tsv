@@ -296,9 +296,11 @@ drawsprite.obj	?ClipExtra@TLVertex@@SAXPAV1@00M@Z	0x246a0	272	EXACT_MATCH	recon/
 drawsprite.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xfd80	96	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 drawsprite.obj	?OURS_D3D_BiasProjectSpriteVertex@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z	0x2e6d0	224	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 drawsprite.obj	?r_ProjectSpriteVerts@@YAXPAVTLVertex@@H@Z	0x2e7b0	64	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
+drawsprite.obj	?r_SpriteColor@@YAXPAUSpriteInstance@@PAUTLRGB@@PAV?$_CVector@M@@@Z	0x2e4c0	528	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 drawsprite_list.obj	?ClipExtra@TLVertex@@SAXPAV1@00M@Z	0x246a0	272	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 drawsprite_list.obj	?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x2e460	96	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 drawsprite_list.obj	?d3d_DrawSprites@@YAXXZ	0x30630	384	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
+drawsprite_list.obj	?r_SpriteColor@@YAXPAUSpriteInstance@@PAUTLRGB@@PAV?$_CVector@M@@@Z	0x2e4c0	528	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 drawsprite_xform.obj	?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z	0x2cbd0	192	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 project_screen.obj	?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x2e460	96	EXACT_MATCH	recon/renderer/common/project_screen.cpp
 project_screen.obj	?ProjectVertexToScreen@@YAXPAVTLVertex@@PAUViewParams@@@Z	0xaaf0	112	EXACT_MATCH	recon/renderer/common/project_screen.cpp
