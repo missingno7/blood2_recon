@@ -82,8 +82,10 @@ D3D_WORLDPOLY_FN void d3d_ApplyGouraudPolyLights(WorldPoly *pPoly, TLVertex *pVe
         planeDistance=planeDistance<0.0f ? -planeDistance : planeDistance;
         if(planeDistance>=pLight->m_Radius)
             continue;
-        invRadius=1.0f/pLight->m_Radius;
+        // Squared radius assigned first: the translucent world-model tree (0x337a0), where this body is inlined into a
+        // loop, keeps both values on the x87 stack and pushes them in that order (the out-of-line copy is unaffected).
         radiusSquared=pLight->m_Radius*pLight->m_Radius;
+        invRadius=1.0f/pLight->m_Radius;
         pVertex=pVertices;
         for(nVertices=pPoly->m_nVertices; nVertices>0; --nVertices)
         {

@@ -220,32 +220,145 @@ extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
 extern float g_TextureUVScale[2][2];       // B2.1 normal-stage scale at 0x10053550
 #endif
 
-// The shared clippers and d3d_ClipPolygon: B2 inlines the dispatcher with all six clippers into the tree (the flag
-// tests read a memory copy of g_ClipMask, the dispatcher's flags parameter); the SDK image calls the clippers.
+// The shared clippers and d3d_ClipPolygon: B2 inlines the dispatcher with all six clippers into the tree; the SDK image
+// calls the clippers.
+#ifndef D3D_SDK242
+// Shared external inline functions of the world units (see the headers).
+#include "d3d_worldpoly_verts.h"
+#include "d3d_gouraud_lights.h"
+// The world-poly transform/clip/project helper (d3d_world_lightmap_dualpass.cpp), inlined here.
+inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
+inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
+{
+    TLVertex *pVert;
+    int i;
+
+    if(!g_ClipMask)
+    {
+        pVert = *ppVertices;
+        for(i=*pnVertices; i; --i)
+        {
+            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
+            ++pVert;
+        }
+        return 1;
+    }
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        r_TransformFlatClipVertex(pVert, pParams);
+        ++pVert;
+    }
+
+    if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
+        return 0;
+
+    pVert = *ppVertices;
+    for(i=*pnVertices; i; --i)
+    {
+        ProjectVertexToScreen(pVert, pParams);
+        ++pVert;
+    }
+    return 1;
+}
+#endif
 #include "d3d_clipper.h"
 
+#ifndef D3D_SDK242
+// OURS name: one translucent world-model polygon, expanded inline in the tree walk (B2). Native inlines the vertex
+// fetch (d3d_GetPolyVertices, its out-parameters memory-homed), the lights (d3d_ApplyGouraudPolyLights, light position
+// copied to memory) and TransformClipProject with the whole clipper chain. ICL decides a routine's own call sites
+// latest-block first, so written in the walk the clip expansion is charged first and the 2000-statement budget then
+// refuses the fetch and the lights (traced); inside an inlined function's clone the sites are decided in source order
+// and all three fit, as in the image. The vertex storage is this function's (native frame: it lies below the walk's
+// node stack, the clippers' arrays above); plain D3DTLVERTEX storage viewed as TLVertex, as the image has no
+// array-constructor call. The copy and UV-scale loops use the forms of the other world passes (u/v locals).
+inline void r_DrawTranslucentWorldPoly(WorldPoly *pPoly)
+{
+    D3DTLVERTEX localVertexData[40];
+    TLVertex *localVertices = (TLVertex *)localVertexData;
+    SPolyVertex *pSource;
+    TLVertex *pDest, *pCur, *pVertices;
+    int nVertices, i;
+    uint32 n;
+
+    pDest = localVertices;
+    d3d_GetPolyVertices(pPoly, &pSource, &nVertices);
+    for(n = nVertices; n > 0; n--)
+    {
+        pDest->m_Vec = *pSource->m_pPosition;
+        pDest->rgb.r = g_LightScaleMaps[0][pSource->m_BGRA[2]];
+        pDest->rgb.g = g_LightScaleMaps[1][pSource->m_BGRA[1]];
+        pDest->rgb.b = g_LightScaleMaps[2][pSource->m_BGRA[0]];
+        pDest->rgb.a = g_FrameByte_52a14;
+        {
+            float u = pSource->m_U, v = pSource->m_V;
+            pDest->tu = u;
+            pDest->tv = v;
+        }
+        pSource++;
+        pDest++;
+    }
+
+    pVertices = localVertices;
+    d3d_ApplyGouraudPolyLights(pPoly, pVertices, nVertices);
+    g_ClipMask = 0x3f;
+    if(TransformClipProject(&pVertices, &nVertices, &g_ViewParams, 0))
+    {
+        if(pPoly->m_pSurface->m_pTexture)
+        {
+            if(!d3d_BindWorldTexture(pPoly->m_pSurface->m_pTexture, g_NormalTextureStage))
+            {
+                r_ReallyDrawFlatPoly(pPoly);
+                return;
+            }
+        }
+        else
+            d3d_DisableTexture();
+
+        pCur = pVertices;
+        i = nVertices;
+        while(i--)
+        {
+            float u, v;
+
+            v = pCur->tv;
+            v *= g_TextureUVScale[0][1];
+            u = pCur->tu * g_TextureUVScale[0][0];
+            pCur->tv = v;
+            pCur->tu = u;
+            ++pCur;
+        }
+        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, (DWORD)0x1c4, (LPVOID)pVertices, nVertices,
+            D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
+    }
+}
+
+#endif
 // OURS role label for B2.1 d3d.ren 0x337a0. The sole caller supplies the original WorldBsp root at Node+0x44;
 // the walk is the solid drawer's (a node-pointer stack, sentinel nodes with low flag bits set). Each visible poly is
 // staged from its vertex list (the FixTJunc extra set when on), lit by the touching dynamic lights, clipped through
 // d3d_ClipPolygon, projected and drawn as a fan with the frame alpha. Native has a second register parameter that is
 // never read; it is kept so the entry matches.
-//
-// Inline budget (ICL 3.0 -Qip, measured with mcpcom -mIPOPT_trace): an inline call is accepted only while the
-// caller's running total of inlined statements+expressions stays <= 2000 (IPOPT_inline_max_total_stats). Call sites
-// are decided in reverse source order, so the d3d_ClipPolygon expansion (2015 with our clipper spellings) is charged
-// first and nothing earlier in the body fits after it. The image has no array-constructor call here (the other
-// clip-inlining bodies call 0x50e0, the TLVertex vector constructor): the vertices are plain D3DTLVERTEX storage
-// viewed as TLVertex (as AVP2-Reconstructed does for the same reason). The light loop is written in the body.
+// B2 draws each polygon through r_DrawTranslucentWorldPoly; the SDK 24.2a path keeps the earlier written-out body
+// (written-unproven; the SDK image calls the clippers and expands its own texture bind).
 static void ours_DrawTranslucentWorldModelTree(Node *pNode, int unused)
 {
+#ifdef D3D_SDK242
     D3DTLVERTEX localVertexData[40];
     TLVertex *localVertices = (TLVertex *)localVertexData;
+#endif
     Node *nodeStack[1000];
     Node **pStack;
+#ifdef D3D_SDK242
     TLVertex *pVertices;
+#endif
 
     (void)unused;
+#ifdef D3D_SDK242
     pVertices = localVertices;
+#endif
     pStack = nodeStack;
     g_ClipMask = 0x3f;
     for(;;)
@@ -257,6 +370,12 @@ static void ours_DrawTranslucentWorldModelTree(Node *pNode, int unused)
             pNode = *--pStack;
         }
 
+#ifndef D3D_SDK242
+        WorldPoly *pPoly = pNode->m_pPoly;
+        if(pPoly && !(pPoly->m_pSurface->m_Flags & 4))
+            r_DrawTranslucentWorldPoly(pPoly);
+
+#else
         WorldPoly *pPoly = pNode->m_pPoly;
         if(pPoly && !(pPoly->m_pSurface->m_Flags & 4))
         {
@@ -398,6 +517,7 @@ static void ours_DrawTranslucentWorldModelTree(Node *pNode, int unused)
                 D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
         }
 
+#endif
 next_node:
         if(!(pNode->m_Sides[0]->m_Flags & 3))
             *pStack++ = pNode->m_Sides[0];
@@ -452,14 +572,21 @@ void r_StartDrawWorld(int mode);
 void r_EndDrawWorld(int mode);
 
 // Draws a solid world model's BSP from the view position (in the model's space): every node whose plane faces
-// the viewer draws its poly through the poly routing of the world draw. Inlined into its single caller; the
-// view position stays a pointer (native keeps it in edi).
-static void ours_DrawSolidWorldModelTree(OursQueueBsp *pBsp, DVector *pViewPos)
+// the viewer draws its poly through the poly routing of the world draw. An ordinary external function, inlined into
+// its single caller: its own out-of-line copy is still compiled (and dropped at link), which is what leaves its
+// constant packet (1.0 of MatVMul_H, the 0.0001 plane threshold; .data1 0x10059028) between the tree's and the
+// solid drawer's in the image. It computes the view position itself (MatVMul_H, the address kept in a register as
+// in native) and sets the clip mask between fetching the original BSP and reading its root.
+void ours_DrawSolidWorldModelTree(OursQueueWorldModel *pWorldModel)
 {
     Node *nodeStack[1000];
     Node **pStack;
     Node *pNode;
+    OursQueueBsp *pBsp;
+    DVector vViewPos, *pViewPos = &vViewPos;
 
+    MatVMul_H(&vViewPos, &pWorldModel->backTransform, &g_ViewParams.m_Pos);
+    pBsp = pWorldModel->world->original;
     g_ClipMask = 0x3f;
     pNode = pBsp->root;
     pStack = nodeStack;
@@ -512,7 +639,6 @@ void d3d_DrawSolidWorldModels()
     OursQueueWorldModel *pWorldModel;
     ViewParams *pParams = &g_ViewParams;
     DMatrix mSavedView, mSavedFullTransform;
-    DVector vViewPos;
 
     pLink = g_SolidWorldModelList.m_pNext;
     while(pLink != &g_SolidWorldModelList)
@@ -527,8 +653,7 @@ void d3d_DrawSolidWorldModels()
         MatMul(&pParams->m_FullTransform, &pParams->m_DeviceTimesProjection, &pParams->m_mView);
 
         r_StartDrawWorld(0);
-        MatVMul_H(&vViewPos, &pWorldModel->backTransform, &pParams->m_Pos);
-        ours_DrawSolidWorldModelTree(pWorldModel->world->original, &vViewPos);
+        ours_DrawSolidWorldModelTree(pWorldModel);
         r_EndDrawWorld(0);
 
         ours_RestoreViewTransforms(&mSavedView, &mSavedFullTransform);
