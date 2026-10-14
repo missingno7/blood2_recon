@@ -1,11 +1,9 @@
-// Candidate ordinary-source recovery for the Blood II 2.1 PolyGrid draw body
-// at d3d.ren RVA 0x2a36c (9,444 bytes). Provenance: OURS, BINARY_DECOMPILED
-// for the control flow, vertex record size, field offsets, and draw calls.
-// AVP2-Reconstructed drawpolygrid.cpp was consulted only for algorithm ideas;
-// no AVP2 source text is seeded or retained in this proposal.
-// The AVP2 40-byte/two-UV vertex is not used: B2.1 uses the verified 32-byte
-// TLVertex and FVF 0x1c4. Clipping and texture-path details marked below remain
-// written-unproven and require the integrator's full-image gate.
+// Blood II reconstruction -- d3d.ren polygrid drawing and its queue drivers. File name OURS.
+// B2 2.1 (the #else branch below): the native polygrid unit, BINARY_DECOMPILED from the shipping instructions
+// (r_DrawPolyGrid 0x2a360/0x2a36c and its three static helpers; header inlines shared through d3d_clipper.h,
+// lt1_object_transform.h and lt1_project_vertex.h). SDK 24.2a (D3D_SDK242): the earlier written-unproven body, an older
+// counterpart of the same algorithm (SDK 0x28330 calls the clippers), kept until that build is reconstructed.
+// AVP2-Reconstructed drawpolygrid.cpp was consulted only for algorithm ideas; no AVP2 source text is retained.
 
 #include "r_common.h"
 #include "3d_ops.h"
@@ -14,6 +12,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#ifdef D3D_SDK242
 struct PolyGrid_t;
 struct ViewParams;
 struct RTexture;
@@ -105,16 +104,9 @@ float g_PolyGridAlphaScale;
 extern uint8 g_LightScaleMaps[3][256];
 extern int g_NormalTextureStage;
 extern int g_LightmapTextureStage;
-#ifdef D3D_SDK242
 extern float g_NormalTextureUScale, g_NormalTextureVScale;
-#else
-extern float g_TextureUVScale[2][2];
-#endif
 extern float g_NearZ, g_FarZ;
-// The sphere clip test. Natively it is a shared inline: d3d_particles.cpp expands it in d3d_ProcessParticleSystem,
-// and this unit calls it out of line from r_DrawPolyGrid, so the image's copy at B2 0x2a1c0 is this unit's COMDAT
-// (placed ahead of the unit, its .data1 constant inside this unit's pool). OURS: a plain definition here, because the
-// reconstructed r_DrawPolyGrid (not yet on the native shape: no inline d3d_SetupTransformation) would inline it.
+// The sphere clip test (the B2 branch below has the native inline form).
 #define ALL_CLIP_FLAGS 0x3f
 int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
 {
@@ -153,13 +145,8 @@ static void PolyGridProjectClippedVertex(TLVertex *pVertex)
 
 static float PolyGridUVScale(int stage, int axis)
 {
-#ifdef D3D_SDK242
     (void)stage;
     return axis ? g_NormalTextureVScale : g_NormalTextureUScale;
-#else
-    (void)stage;
-    return g_TextureUVScale[0][axis];
-#endif
 }
 
 static int PolyGridInsidePlane(const TLVertex *pVertex, unsigned plane)
@@ -499,6 +486,510 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParamsTag, int forceClip)
             envPass = 1;
         }
 }
+
+#else
+// ---------------------------------------------------------------------------------------------------------------------
+// Blood II 2.1 d3d.ren (B2): the native polygrid unit, 0x2a180..0x2cd5f. BINARY_DECOMPILED against the shipping
+// instructions; all names below are OURS unless they are existing renderer interfaces. Native unit order (code and
+// .data1 0x10058e50..): the discarded copies of the header inlines (Mat_Identity 0x2a180 kept, the sphere test 0x2a1c0
+// kept, d3d_SetupTransformation, the six clippers, ProjectVertexToScreen), d3d_PolyGridPreFrame, d3d_ProcessPolyGrid,
+// d3d_DrawSolidPolyGrids, r_DrawPolyGrid (stack entry 0x2a360, register body 0x2a36c), its three static helpers
+// 0x2c850/0x2c990/0x2cad0, d3d_TransformSpriteVerts 0x2cbd0, d3d_DrawTranslucentPolyGrids, d3d_PolyGridTerm,
+// d3d_PolyGridInit. Still packaged elsewhere (OURS): PreFrame/ProcessPolyGrid and the two lists (d3d_objectqueues.cpp,
+// .bss 0x10053700/0x1005370c just below this unit's statics) and d3d_TransformSpriteVerts (drawsprite.cpp part 3).
+
+struct PolyGrid_t;
+
+// OURS partial view of the LT1 ViewParams (offsets measured; projection terms named as in project_screen.cpp).
+struct ViewParams
+{
+    uint8 m_Unknown000[0x11c];
+    DMatrix m_View;                         // +0x11c
+    DMatrix m_DeviceTimesProjection;        // +0x15c
+    uint8 m_Unknown19c[0x40];
+    DMatrix m_FullTransform;                // +0x1dc
+    float m_fProjXScale, m_fProjXOffset, m_fProjYScale, m_fProjYOffset, m_fProjZScale, m_fProjZOffset;   // +0x21c
+    uint8 m_Unknown234[0x9c];
+    DPlane m_ClipPlanes[6];                 // +0x2d0
+};
+extern ViewParams g_ViewParams;
+
+struct PolyGridColorView
+{
+    float r, g, b, a;
+};
+
+struct SharedTexture;
+struct PolyGridSpriteFrame
+{
+    SharedTexture *m_pTex;                // +0 of the current frame record
+};
+struct PolyGridSpriteTracker
+{
+    uint8 m_Unknown00[8];
+    PolyGridSpriteFrame *m_pCurFrame;     // +8 (grid +0x13c)
+    uint8 m_Unknown0c[8];
+};
+
+// Private partial view of the released PolyGrid_t (recon/engine/include/clientde_impl/de_objects_lt1.h).
+struct PolyGridView
+{
+    uint8 m_Unknown00[0x28];
+    uint32 m_Flags;                       // +0x28
+    uint32 m_Unknown2c;
+    uint8 m_ColorR, m_ColorG, m_ColorB, m_ColorA;   // +0x30
+    void *m_pAttachments;                 // +0x34
+    DVector m_Pos;                        // +0x38
+    float m_Rotation[4];                  // +0x44
+    DVector m_Scale;                      // +0x54
+    uint8 m_Unknown60[0x128 - 0x60];
+    char *m_pData;                        // +0x128
+    WORD *m_pIndices;                     // +0x12c
+    void *m_pSprite;                      // +0x130
+    PolyGridSpriteTracker m_SpriteTracker;// +0x134
+    SharedTexture *m_pEnvMap;             // +0x148
+    float m_xPan;                         // +0x14c
+    float m_yPan;                         // +0x150
+    float m_xScale;                       // +0x154
+    float m_yScale;                       // +0x158
+    uint32 m_nTriangles;                  // +0x15c, label provisional
+    uint32 m_nIndices;                    // +0x160
+    uint32 m_Unknown164[3];
+    uint32 m_Width;                       // +0x170
+    uint32 m_Height;                      // +0x174
+    PolyGridColorView m_ColorTable[256];  // +0x178
+};
+typedef char PGIndexOffset[(offsetof(PolyGridView, m_pIndices) == 0x12c) ? 1 : -1];
+typedef char PGIndexCountOffset[(offsetof(PolyGridView, m_nIndices) == 0x160) ? 1 : -1];
+typedef char PGColorTableOffset[(offsetof(PolyGridView, m_ColorTable) == 0x178) ? 1 : -1];
+typedef char PGVertexSize[(sizeof(TLVertex) == 0x20) ? 1 : -1];
+
+#define FLAG_UNSIGNED           (1<<1)    // released basetypes_de.h: polygrid data bytes are unsigned
+#define FLAG_ENVIRONMENTMAPONLY (1<<5)    // released: polygrids draw only the environment map
+#define FLAG_INTERNAL1          (1<<29)   // released: did the renderer see the object
+
+// The unit's file statics (.bss 0x10053718..0x1005373b; names OURS). Static: the UV terms are not aliased by the grid
+// pointer, so the (float)width shared by the UV scale and the object scale is converted once (0x2a4ba). ICL lays them
+// out in first-reference order of r_DrawPolyGrid.
+static TLVertex *g_pPolyGridVertices;        // 0x10053730
+static uint32 g_PolyGridVertexCapacity;      // 0x1005372c
+static WORD *g_pPolyGridIndices;             // 0x10053738
+static uint32 g_PolyGridIndexCapacity;       // 0x10053734
+static float g_PolyGridUOffset, g_PolyGridVOffset;    // 0x10053718
+static float g_PolyGridUScale, g_PolyGridVScale;      // 0x10053720
+static float g_PolyGridAlphaScale;                    // 0x10053728
+
+extern uint8 g_LightScaleMaps[3][256];
+extern int g_NormalTextureStage;
+extern float g_TextureUVScale[2][2];
+extern IDirect3DDevice3 *g_pD3DDevice;
+
+// The sphere clip test (OURS: header placement of an inline the particle unit expands; this unit refuses it at its
+// only call, so the kept copy 0x2a1c0 is this unit's, its zero packet 0x10058e58).
+#define ALL_CLIP_FLAGS 0x3f
+inline int d3d_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes, DDWORD *pFlags)
+{
+	int i;
+	float dot;
+	DPlane *pPlane;
+
+	*pFlags = ALL_CLIP_FLAGS;
+	pPlane = pPlanes;
+	for(i=0; i < 6; i++)
+	{
+		dot = VEC_DOT(pPlane->m_Normal, *pPos) - pPlane->m_Dist;
+		if(dot < -fRadius)
+			return 0;
+		else if(dot > fRadius)
+			*pFlags &= ~(1 << i);
+		++pPlane;
+	}
+	return 1;
+}
+
+#include "lt1_object_transform.h"
+
+extern void d3d_DisableTexture();
+extern void *dalloc(unsigned long);
+extern void dfree(void *);
+extern void d3d_TransformSpriteVerts(TLVertex *pVerts, int nVerts, DMatrix *pMat);
+// The triangle classifier of the model shadow unit (0x8610): 0 inside, 1 outside, else crossing (*pOutFlags = the
+// planes still to clip). Name of the kept definition OURS.
+extern int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes, TLVertex *v0, TLVertex *v1, TLVertex *v2);
+
+// The stage texture bind of the B2 draw passes (same helpers as d3d_world_cached.cpp and drawsprite.cpp): the base
+// texture site calls the kept copy 0xae40, the environment-map site expands it (0x2c68d..0x2c7e6).
+struct RTexture
+{
+    float m_UScale, m_VScale;
+    LPDIRECT3DTEXTURE2 m_pD3DTexture;
+    IDirectDrawSurface4 *m_pSurface;
+    uint32 m_MemoryBytes;
+    WORD m_FrameCode;
+    void *m_pData;
+    DLink m_Link;
+    WORD m_Width, m_Height;
+    SharedTexture *m_pSharedTexture;
+    uint8 m_bFullbrite, m_Stage;
+    WORD m_b8Bit;
+    uint32 m_Flags;
+    RTexture *m_pNext;
+};
+struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTexture *m_pRenderData; };
+extern RTexture *g_pBoundTextures[2];
+extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
+extern WORD g_CurFrameCode;
+extern DLink g_Textures;
+extern int g_nTextureChanges;
+
+inline RTexture *r_FindStageTexture(RTexture *pList, int stage)
+{
+    RTexture *pCur;
+    for(pCur=pList;pCur;pCur=pCur->m_pNext)
+        if(pCur->m_Stage==(uint8)stage)
+            return pCur;
+    return 0;
+}
+inline void r_SetCurrentTexture(RTexture *pTexture)
+{
+    g_pBoundTextures[pTexture->m_Stage]=pTexture;
+    if(pTexture->m_FrameCode!=g_CurFrameCode)
+    {
+        dl_Remove(&pTexture->m_Link);
+        dl_Insert(g_Textures.m_pPrev,&pTexture->m_Link);
+        g_pStruct->m_Unknown40[0]+=pTexture->m_MemoryBytes;
+        pTexture->m_FrameCode=g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(pTexture->m_Stage,pTexture->m_pD3DTexture);
+    float uScale=pTexture->m_UScale, vScale=pTexture->m_VScale;
+    float *pUVScale=g_TextureUVScale[pTexture->m_Stage];
+    pUVScale[0]=uScale;
+    pUVScale[1]=vScale;
+    ++g_nTextureChanges;
+}
+inline int d3d_BindWorldTexture(SharedTexture *pShared, int stage)
+{
+    RTexture *pTexture, *pHead=pShared->m_pRenderData;
+    if(pHead && (pTexture=r_FindStageTexture(pHead,stage)))
+    {
+        if(g_pBoundTextures[stage]==pTexture)
+            return 1;
+    }
+    else
+    {
+        pTexture=pShared->m_pRenderData;
+        if(pTexture)
+        {
+            RTexture *pNew=d3d_LoadTexture(pShared,stage,1);
+            if(!pNew)
+                return 0;
+            pNew->m_pNext=pTexture->m_pNext;
+            pTexture->m_pNext=pNew;
+            pTexture=pNew;
+        }
+        else
+        {
+            pTexture=d3d_LoadTexture(pShared,stage,0);
+            if(!pTexture)
+                return 0;
+        }
+    }
+    r_SetCurrentTexture(pTexture);
+    return 1;
+}
+
+#include "d3d_clipper.h"
+#include "lt1_project_vertex.h"
+
+static void PolyGrid_SetupVertexUnsigned(PolyGridView *pGrid, TLVertex *pVert, float x, float z, uint32 value);
+static void PolyGrid_SetupVertexSigned(PolyGridView *pGrid, TLVertex *pVert, float x, float z, int value);
+static void PolyGrid_SetupEnvMapUVs(PolyGridView *pGrid);
+
+// B2 0x2a360 (stack entry) / 0x2a36c (register body, 9,444 bytes). Bounding-sphere test, base texture bind, the UV and
+// object-scale terms, the grid transform (object x centre; view x that for the clipped path), the shared vertex
+// buffer, then one pass with the base texture and, when the grid has an environment map, a second pass with the env
+// map bound and its UVs regenerated from the height field. Each pass fills the vertices through the static helpers,
+// then either transforms them all with the full transform (no clip plane touched) or classifies every grid triangle
+// against the touched planes: inside triangles go to an index list drawn at the end, crossing ones are copied, clipped
+// (inline d3d_ClipPolygon), projected and drawn as fans. The native code expands MatMul once (no-clip path),
+// MatVMul_InPlace_H twice, the clipper chain, ProjectVertexToScreen and the env-map bind; the inline budget order
+// reproduces which calls stay out of line. The third argument forces the clipped path.
+void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
+{
+    PolyGridView *pGrid = (PolyGridView *)pGridTag;
+    TLVertex clipVerts[3], *pClipVerts = clipVerts;
+    DVector vHalf, vScale;
+    DDWORD clipFlags, triFlags;
+    DMatrix mObject, mCenter, mTemp, mGrid, mTemp2, mFinal;
+    int bEnvMap, bClip;
+    uint32 nVerts, x, y, i;
+    TLVertex *pVerts, *pVert, *pClip;
+    int nClip, result, nIndices;
+    float fV;
+    WORD *pRow, *pTri, *pOutIndex;
+
+    if(!pGrid->m_pData)
+        return;
+
+    vHalf.x = (float)pGrid->m_Width * 0.5f * pGrid->m_Scale.x;
+    vHalf.y = 128.0f * pGrid->m_Scale.y;
+    vHalf.z = (float)pGrid->m_Height * 0.5f * pGrid->m_Scale.z;
+    if(!d3d_GetSphereClipFlags(&pGrid->m_Pos, VEC_MAG(vHalf) + 1.0f, pParams->m_ClipPlanes, &clipFlags))
+        return;
+    // Statement placement OURS: computed right after the UV statics it reorders their .bss layout (native UO..alpha).
+    bClip = (clipFlags & ALL_CLIP_FLAGS) != 0;
+
+    if(!pGrid->m_pSprite || !pGrid->m_SpriteTracker.m_pCurFrame || !pGrid->m_SpriteTracker.m_pCurFrame->m_pTex ||
+        !d3d_BindWorldTexture(pGrid->m_SpriteTracker.m_pCurFrame->m_pTex, g_NormalTextureStage))
+        d3d_DisableTexture();
+
+    bEnvMap = 0;
+    pGrid->m_Flags |= FLAG_INTERNAL1;
+    g_PolyGridUOffset = g_TextureUVScale[0][0] * pGrid->m_xPan;
+    g_PolyGridVOffset = g_TextureUVScale[0][1] * pGrid->m_yPan;
+    g_PolyGridUScale = (g_TextureUVScale[0][0] / pGrid->m_xScale) * pGrid->m_Scale.x * ((float)pGrid->m_Width / (float)(pGrid->m_Width - 1));
+    g_PolyGridVScale = (g_TextureUVScale[0][1] / pGrid->m_yScale) * pGrid->m_Scale.z * ((float)pGrid->m_Height / (float)(pGrid->m_Height - 1));
+    g_PolyGridAlphaScale = (float)pGrid->m_ColorA * (1.0f / 255.0f);
+
+    vScale.x = pGrid->m_Scale.x * (float)(pGrid->m_Width + 1) / (float)pGrid->m_Width;
+    vScale.y = pGrid->m_Scale.y;
+    vScale.z = pGrid->m_Scale.z * (float)(pGrid->m_Height + 1) / (float)pGrid->m_Height;
+    d3d_SetupTransformation(&pGrid->m_Pos, pGrid->m_Rotation, &vScale, &mObject);
+    Mat_Identity(&mCenter);
+    mCenter.m[0][3] = -((float)(pGrid->m_Width - 1) * 0.5f);
+    mCenter.m[2][3] = -((float)(pGrid->m_Height - 1) * 0.5f);
+    if(pGrid->m_Flags & FLAG_UNSIGNED)
+        mCenter.m[1][3] = -128.0f;
+    MatMul(&mTemp, &pParams->m_View, &mObject);
+    MatMul(&mGrid, &mTemp, &mCenter);
+
+    nVerts = pGrid->m_Width * pGrid->m_Height;
+    if(nVerts > g_PolyGridVertexCapacity)
+    {
+        dfree(g_pPolyGridVertices);
+        g_pPolyGridVertices = (TLVertex *)dalloc(nVerts * sizeof(TLVertex));
+        if(!g_pPolyGridVertices)
+        {
+            g_PolyGridVertexCapacity = 0;
+            return;
+        }
+        g_PolyGridVertexCapacity = nVerts;
+    }
+
+DrawPass:
+    if(!(pGrid->m_Flags & FLAG_ENVIRONMENTMAPONLY) || bEnvMap)
+    {
+        pVerts = g_pPolyGridVertices;
+        pVert = pVerts;
+        fV = 0.0f;
+        if(pGrid->m_Flags & FLAG_UNSIGNED)
+        {
+            uint8 *pDataRow, *pData;
+            uint32 x, y;
+            float fU;
+
+            pDataRow = (uint8 *)pGrid->m_pData;
+            y = pGrid->m_Height;
+            while(y--)
+            {
+                pData = pDataRow;
+                fU = 0.0f;
+                x = pGrid->m_Width;
+                while(x--)
+                {
+                    PolyGrid_SetupVertexUnsigned(pGrid, pVert, fU, fV, *pData);
+                    fU += 1.0f;
+                    pVert++;
+                    pData++;
+                }
+                fV += 1.0f;
+                pDataRow += pGrid->m_Width;
+            }
+        }
+        else
+        {
+            char *pDataRow, *pData;
+            uint32 x, y;
+            float fU;
+
+            pDataRow = pGrid->m_pData;
+            y = pGrid->m_Height;
+            while(y--)
+            {
+                pData = pDataRow;
+                fU = 0.0f;
+                x = pGrid->m_Width;
+                while(x--)
+                {
+                    PolyGrid_SetupVertexSigned(pGrid, pVert, fU, fV, *pData);
+                    fU += 1.0f;
+                    pVert++;
+                    pData++;
+                }
+                fV += 1.0f;
+                pDataRow += pGrid->m_Width;
+            }
+        }
+
+        if(bEnvMap)
+            PolyGrid_SetupEnvMapUVs(pGrid);
+
+        if(bForceClip || bClip)
+        {
+            // Native grows the index list without freeing the previous one.
+            if(pGrid->m_nIndices > g_PolyGridIndexCapacity)
+            {
+                g_pPolyGridIndices = (WORD *)dalloc(pGrid->m_nIndices * sizeof(WORD));
+                if(!g_pPolyGridIndices)
+                {
+                    g_PolyGridIndexCapacity = 0;
+                    return;
+                }
+                g_PolyGridIndexCapacity = pGrid->m_nIndices;
+            }
+
+            d3d_TransformSpriteVerts(pVerts, nVerts, &mGrid);
+
+            pRow = pGrid->m_pIndices;
+            pOutIndex = g_pPolyGridIndices;
+            for(y=pGrid->m_Height-1; y; y--)
+            {
+                pTri = pRow;
+                for(x=pGrid->m_Width*2-2; x; x--)
+                {
+                    result = ours_ClassifyShadowTriangle_08610(clipFlags, &triFlags,
+                        &pVerts[pTri[0]], &pVerts[pTri[1]], &pVerts[pTri[2]]);
+                    if(result == 0)
+                    {
+                        *pOutIndex++ = pTri[0];
+                        *pOutIndex++ = pTri[1];
+                        *pOutIndex++ = pTri[2];
+                    }
+                    else if(result != 1)
+                    {
+                        clipVerts[0] = pVerts[pTri[0]];
+                        clipVerts[1] = pVerts[pTri[1]];
+                        clipVerts[2] = pVerts[pTri[2]];
+                        pClip = pClipVerts;
+                        nClip = 3;
+                        if(d3d_ClipPolygon(triFlags, &pClip, &nClip))
+                        {
+                            TLVertex *pProj = pClip;
+                            int j;
+                            for(j=nClip; j; --j)
+                            {
+                                ProjectVertexToScreen(pProj, &g_ViewParams);
+                                ++pProj;
+                            }
+                            g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0x1c4, pClip, nClip, 0x1c);
+                        }
+                    }
+                    pTri += 3;
+                }
+                pRow += (pGrid->m_Width*3-3)*2;
+            }
+
+            nIndices = pOutIndex - g_pPolyGridIndices;
+            if(nIndices > 0)
+            {
+                pVert = pVerts;
+                for(i=nVerts; i; i--)
+                {
+                    pVert->rhw = MatVMul_InPlace_H(&g_ViewParams.m_DeviceTimesProjection, &pVert->m_Vec);
+                    pVert++;
+                }
+                g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0x1c4, pVerts, nVerts,
+                    g_pPolyGridIndices, nIndices, 0x1c);
+            }
+        }
+        else
+        {
+            MatMul(&mTemp2, &pParams->m_FullTransform, &mObject);
+            MatMul(&mFinal, &mTemp2, &mCenter);
+            pVert = pVerts;
+            for(i=nVerts; i; i--)
+            {
+                pVert->rhw = MatVMul_InPlace_H(&mFinal, &pVert->m_Vec);
+                pVert++;
+            }
+            if(pGrid->m_nIndices)
+                g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0x1c4, pVerts, nVerts,
+                    pGrid->m_pIndices, pGrid->m_nIndices, 0x1c);
+        }
+    }
+
+    if(pGrid->m_pEnvMap && !bEnvMap)
+    {
+        if(d3d_BindWorldTexture(pGrid->m_pEnvMap, g_NormalTextureStage))
+        {
+            bEnvMap = 1;
+            goto DrawPass;
+        }
+    }
+}
+
+// B2 0x2c850 (unsigned data) / 0x2c990 (signed: colour index biased by 128): one grid vertex from its column x, row z
+// and height sample. -Qip static helpers: grid, vertex and sample in eax/edx/ecx, the column in st0 (the first float
+// argument), the row on the stack; that argument order is fixed by those slots. The specular word is not written.
+static void PolyGrid_SetupVertexUnsigned(PolyGridView *pGrid, TLVertex *pVert, float x, float z, uint32 value)
+{
+    pVert->m_Vec.x = x;
+    pVert->m_Vec.y = (float)value;
+    pVert->m_Vec.z = z;
+    pVert->rgb.r = g_LightScaleMaps[0][(uint8)pGrid->m_ColorTable[value].r];
+    pVert->rgb.g = g_LightScaleMaps[1][(uint8)pGrid->m_ColorTable[value].g];
+    pVert->rgb.b = g_LightScaleMaps[2][(uint8)pGrid->m_ColorTable[value].b];
+    pVert->rgb.a = (uint8)(g_PolyGridAlphaScale * pGrid->m_ColorTable[value].a);
+    pVert->tu = (x + g_PolyGridUOffset) * g_PolyGridUScale;
+    pVert->tv = (z + g_PolyGridVOffset) * g_PolyGridVScale;
+}
+
+static void PolyGrid_SetupVertexSigned(PolyGridView *pGrid, TLVertex *pVert, float x, float z, int value)
+{
+    pVert->m_Vec.x = x;
+    pVert->m_Vec.y = (float)value;
+    pVert->m_Vec.z = z;
+    pVert->rgb.r = g_LightScaleMaps[0][(uint8)pGrid->m_ColorTable[value+128].r];
+    pVert->rgb.g = g_LightScaleMaps[1][(uint8)pGrid->m_ColorTable[value+128].g];
+    pVert->rgb.b = g_LightScaleMaps[2][(uint8)pGrid->m_ColorTable[value+128].b];
+    pVert->rgb.a = (uint8)(g_PolyGridAlphaScale * pGrid->m_ColorTable[value+128].a);
+    pVert->tu = (x + g_PolyGridUOffset) * g_PolyGridUScale;
+    pVert->tv = (z + g_PolyGridVOffset) * g_PolyGridVScale;
+}
+
+// B2 0x2cad0: the environment-map UVs of the interior vertices from the (signed) height field: the sample plus its
+// left and upper neighbours give the two slope terms, normalised and biased into 0..1. Border vertices keep the base
+// UVs.
+static void PolyGrid_SetupEnvMapUVs(PolyGridView *pGrid)
+{
+    TLVertex *pVertRow, *pVert;
+    char *pDataRow, *pData;
+    uint32 x, y;
+    float a, b, inv;
+
+    pVertRow = g_pPolyGridVertices + pGrid->m_Width + 1;
+    pDataRow = pGrid->m_pData + pGrid->m_Width + 1;
+    y = pGrid->m_Height - 2;
+    while(y--)
+    {
+        pVert = pVertRow;
+        pData = pDataRow;
+        x = pGrid->m_Width - 2;
+        while(x--)
+        {
+            a = (float)(*pData + *(pData-1));
+            b = (float)(*pData + *(pData - pGrid->m_Width));
+            inv = 1.0f / (float)sqrt(a*a + b*b);
+            pVert->tu = a*inv + 0.5f;
+            pVert->tv = b*inv + 0.5f;
+            pVert++;
+            pData++;
+        }
+        pVertRow += pGrid->m_Width;
+        pDataRow += pGrid->m_Width;
+    }
+}
+#endif
 
 // BINARY_DECOMPILED, written-unproven queue drivers. File name OURS.
 // B2.1 2a2f0/98 and2cc90/98; SDK ordered queue calls282d0/2a0f0.

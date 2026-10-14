@@ -13,14 +13,10 @@ struct ViewParams
     float m_fProjXScale, m_fProjXOffset, m_fProjYScale, m_fProjYOffset, m_fProjZScale, m_fProjZOffset;
 };
 
-void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
-{
-    float reciprocalZ = 1.0f / pVert->m_Vec.z;
-    pVert->rhw = reciprocalZ;
-    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
-    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
-    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
-}
+// The body is shared with the callers that expand it inline (lt1_project_vertex.h); this file emits the ordinary
+// function.
+#define PROJECTVERTEX_OUT_OF_LINE
+#include "lt1_project_vertex.h"
 
 // OURS: provisional name for the no-divide camera transform. Strict B2 D3D 0x3b010
 // and soft 0x12aa0; SDK copies are unproven. The body uses released matrix_ops.h.

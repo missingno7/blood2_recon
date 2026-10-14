@@ -2238,6 +2238,9 @@
      "d3d_GetSphereClipFlags": "0x2a1c0",
      "d3d_DrawSolidPolyGrids": "0x2a2f0",
      "r_DrawPolyGrid": "0x2a360",
+     "PolyGrid_SetupVertexUnsigned": "0x2c850",
+     "PolyGrid_SetupVertexSigned": "0x2c990",
+     "PolyGrid_SetupEnvMapUVs": "0x2cad0",
      "d3d_DrawTranslucentPolyGrids": "0x2cc90",
      "d3d_PolyGridTerm": "0x2cd00",
      "d3d_PolyGridInit": "0x2cd40"

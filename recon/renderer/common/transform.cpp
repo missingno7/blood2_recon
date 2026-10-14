@@ -70,38 +70,8 @@ void quat_ConvertToMatrix(float *pQuat, float mat[4][4]);
 #endif
 
 #if XFORM_PART != 1
-#define ROTATION_MAX	100000.0f
-
-void d3d_SetupTransformation(DVector *pPos, float *pRotation, DVector *pScale, DMatrix *pMat)
-{
-	if(pRotation[0] > ROTATION_MAX || pRotation[0] < -ROTATION_MAX)
-		pRotation[0] = 0.0f;
-
-	if(pRotation[1] > ROTATION_MAX || pRotation[1] < -ROTATION_MAX)
-		pRotation[1] = 0.0f;
-
-	if(pRotation[2] > ROTATION_MAX || pRotation[2] < -ROTATION_MAX)
-		pRotation[2] = 0.0f;
-
-	if(pRotation[3] > ROTATION_MAX || pRotation[3] < -ROTATION_MAX)
-		pRotation[3] = 1.0f;
-
-	quat_ConvertToMatrix(pRotation, pMat->m);
-
-	pMat->m[0][0] *= pScale->x;
-	pMat->m[1][0] *= pScale->x;
-	pMat->m[2][0] *= pScale->x;
-
-	pMat->m[0][1] *= pScale->y;
-	pMat->m[1][1] *= pScale->y;
-	pMat->m[2][1] *= pScale->y;
-
-	pMat->m[0][2] *= pScale->z;
-	pMat->m[1][2] *= pScale->z;
-	pMat->m[2][2] *= pScale->z;
-
-	pMat->m[0][3] = pPos->x;
-	pMat->m[1][3] = pPos->y;
-	pMat->m[2][3] = pPos->z;
-}
+// The body is shared with the callers that expand it inline (lt1_object_transform.h); this file emits the ordinary
+// function.
+#define D3D_SETUPTRANSFORMATION_OUT_OF_LINE
+#include "lt1_object_transform.h"
 #endif

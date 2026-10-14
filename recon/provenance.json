@@ -4866,7 +4866,8 @@
       "soft.ren@sdk24.2a"
      ]
     }
-   ]
+   ],
+   "notes_2026_10_14": "Body moved unchanged to a shared header (lt1_object_transform.h) and emitted out of line here; objects byte-identical in all images."
   },
   "recon/renderer/d3d/d3d_surface.cpp": {
    "origin": "AVP2-Reconstructed",
@@ -6627,7 +6628,8 @@
      ]
     }
    ],
-   "phase10_note": "Binary-guided camera transform r_TransformFlatClipVertex (provisional OURS name), strict B2 D3D 0x3b010 and soft 0x12aa0; ordinary released matrix_ops.h MatVMul_InPlace body. SDK copies unproven."
+   "phase10_note": "Binary-guided camera transform r_TransformFlatClipVertex (provisional OURS name), strict B2 D3D 0x3b010 and soft 0x12aa0; ordinary released matrix_ops.h MatVMul_InPlace body. SDK copies unproven.",
+   "notes_2026_10_14": "Body moved unchanged to a shared header (lt1_project_vertex.h) and emitted out of line here; objects byte-identical in all images."
   },
   "recon/renderer/common/world_visibility.cpp": {
    "origin": "mixed",
@@ -23155,7 +23157,8 @@
      "recon/results/20261008T032717421552Z-worker-08da766bbb82.json",
      "recon/results/20261008T033721006568Z-worker-5e98c3143a90.json"
     ]
-   }
+   },
+   "notes_2026_10_14": "B2 branch rewritten to the native polygrid unit shape (r_DrawPolyGrid 0x2a360/0x2a36c with the static helpers 0x2c850/0x2c990/0x2cad0); SDK branch is the earlier written-unproven body, byte-identical object. Evidence: the B2 inline budget order (MatMul once, MatVMul_InPlace_H twice, d3d_ClipPolygon, ProjectVertexToScreen and the env-map bind expanded; sphere test, SetupTransformation, Mat_Identity, MatMul x3, the base bind, d3d_TransformSpriteVerts and the classifier 0x8610 called), the -Qip register slots of the helpers (first float in st0), file-static UV terms (alias-free CSE at 0x2a4ba; .bss 0x10053718.. in first-reference order) and the unit .data1 pool 0x10058e50.. (Mat_Identity, sphere test, SetupTransformation, six clippers, ProjectVertexToScreen, body, env helper). Statement forms (helper argument order, *pData forms, bClip placement) are fixed by those measurements; names OURS. r_DrawPolyGrid itself is not strict (frame-slot order and register choice differ)."
   },
   "recon/renderer/d3d/d3d_sky.cpp": {
    "origin": "binary-guided own",
@@ -25790,6 +25793,62 @@
     {
      "manifest": "recon/renderer/manifest.json",
      "tu": "recon/renderer/common/drawsprite.cpp",
+     "modules": [
+      "d3d.ren"
+     ]
+    }
+   ]
+  },
+  "recon/renderer/include/lt1_object_transform.h": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "Header name and packaging macro OURS; d3d_SetupTransformation body moved unchanged from transform.cpp (Jupiter 3d_ops.h inline form)",
+   "evidence": [
+    "B2 polygrid and line-system pools hold the discarded copy packet (100000, 0, 1, -100000) at 0x10058e5c and 0x10058db0; the kept copy is transform.cpp 0xad10; transform.cpp objects byte-identical in all four images after the move"
+   ],
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/common/transform.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    },
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_polygrid_queues.cpp",
+     "modules": [
+      "d3d.ren"
+     ]
+    }
+   ]
+  },
+  "recon/renderer/include/lt1_project_vertex.h": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "Header name and packaging macro OURS; ProjectVertexToScreen body moved unchanged from project_screen.cpp",
+   "evidence": [
+    "B2 polygrid expands it in the crossing-triangle loop (0x2c423..) and its pool holds the copy packet at 0x10058e94 (line systems 0x10058dc0); ICL 3.0 compiles that copy because an extern declaration precedes the inline definition (measured 2026-10-14); project_screen.cpp objects byte-identical in all four images after the move"
+   ],
+   "source_status": "Canonical ordinary source; strict claims solely gate/state facts",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/common/project_screen.cpp",
+     "modules": [
+      "d3d.ren",
+      "soft.ren",
+      "d3d.ren@sdk24.2a",
+      "soft.ren@sdk24.2a"
+     ]
+    },
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_polygrid_queues.cpp",
      "modules": [
       "d3d.ren"
      ]
