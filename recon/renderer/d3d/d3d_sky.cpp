@@ -86,12 +86,18 @@ extern int g_nSkyPortals;                     // B2 D3D RVA 0x529f0.
 extern StructBank g_DLinkBank;                 // common_draw.cpp; 12-byte queue links.
 float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // OURS names for B2 extents at 0x5374c..0x53740.
 
+#ifdef D3D_SDK242
 extern int ClipNear(TLVertex *, TLVertex *&, int &, TLVertex *&);
 extern int ClipLeft(TLVertex *, TLVertex *&, int &, TLVertex *&);
 extern int ClipTop(TLVertex *, TLVertex *&, int &, TLVertex *&);
 extern int ClipRight(TLVertex *, TLVertex *&, int &, TLVertex *&);
 extern int ClipBottom(TLVertex *, TLVertex *&, int &, TLVertex *&);
 extern int ClipFar(TLVertex *, TLVertex *&, int &, TLVertex *&);
+#else
+// B2: the shared clippers and their dispatcher (d3d_clipper.h), expanded inline in r_CalcSkyExtents. Their copies
+// compile first in this unit (their packets head its .data1 at 0x58ed0, as in the other clip units).
+#include "d3d_clipper.h"
+#endif
 extern int r_InitFrustrum2(ViewParams *, ViewBoxDef *, float, float, float, float,
                            DVector *, DRotation *, DVector *);
 extern void ours_DrawSkyObjects();           // Object-pass body recovered separately.
@@ -157,12 +163,56 @@ static void r_AccumulateSkyBounds(const DVector *pPoint)
     if (y > g_SkyMaxY) g_SkyMaxY = y;
 }
 
+// B2 0x2ce30: the screen extents of the queued sky-portal polygons. Each polygon goes through the view matrix
+// (MatVMul_H) into a 50-vertex local, is clipped by the shared dispatcher against all six planes (inlined with its
+// clippers), and its clipped vertices widen the extents through the device projection; the queue links go back to
+// the bank. The chained initialisations give native's store order (MinX, MinY, MaxY, MaxX). The SDK 24.2a path keeps
+// the earlier written-unproven body (the SDK image calls the clippers).
 int r_CalcSkyExtents()
 {
-    g_SkyMinX = 10000.0f;
-    g_SkyMinY = 10000.0f;
-    g_SkyMaxX = -10000.0f;
-    g_SkyMaxY = -10000.0f;
+#ifndef D3D_SDK242
+    TLVertex vertices[50];
+    TLVertex *pVerts, *pVert, *pEnd;
+    int nVerts, i;
+    SkyPolyLink *pLink, *pPrev;
+    WorldPoly *pPoly;
+    DVector vScreen;
+
+    g_SkyMinX = g_SkyMinY = 10000.0f;
+    g_SkyMaxX = g_SkyMaxY = -10000.0f;
+
+    for(pLink = g_SkyQueueSentinel.m_pPrev; pLink != &g_SkyQueueSentinel; pLink = pPrev)
+    {
+        pPoly = pLink->m_pPoly;
+        for(i=0; i < pPoly->m_nVertices; i++)
+            MatVMul_H(&vertices[i].m_Vec, &g_ViewMat, pPoly->m_Vertices[i].m_pPosition);
+
+        pVerts = vertices;
+        nVerts = pPoly->m_nVertices;
+        if(d3d_ClipPolygon(0x3f, &pVerts, &nVerts))
+        {
+            pEnd = pVerts + nVerts;
+            for(pVert = pVerts; pVert != pEnd; pVert++)
+            {
+                MatVMul_H(&vScreen, &g_ViewParams.m_DeviceTimesProjection, &pVert->m_Vec);
+                g_SkyMinX = DMIN(g_SkyMinX, vScreen.x);
+                g_SkyMinY = DMIN(g_SkyMinY, vScreen.y);
+                g_SkyMaxX = DMAX(g_SkyMaxX, vScreen.x);
+                g_SkyMaxY = DMAX(g_SkyMaxY, vScreen.y);
+            }
+            ++g_nSkyPortals;
+        }
+
+        pPrev = pLink->m_pPrev;
+        sb_Free(&g_DLinkBank, pLink);
+    }
+
+    g_SkyQueueSentinel.m_pNext = &g_SkyQueueSentinel;
+    g_SkyQueueSentinel.m_pPrev = &g_SkyQueueSentinel;
+    return (g_SkyMaxX - g_SkyMinX > 0.9f) && (g_SkyMaxY - g_SkyMinY > 0.9f);
+#else
+    g_SkyMinX = g_SkyMinY = 10000.0f;
+    g_SkyMaxX = g_SkyMaxY = -10000.0f;
 
     SkyPolyLink *pLink = g_SkyQueueSentinel.m_pPrev;
     while (pLink != &g_SkyQueueSentinel)
@@ -208,6 +258,7 @@ int r_CalcSkyExtents()
     g_SkyQueueSentinel.m_pPrev = &g_SkyQueueSentinel;
     return (g_SkyMaxX - g_SkyMinX > 0.9f) &&
            (g_SkyMaxY - g_SkyMinY > 0.9f);
+#endif
 }
 
 static float r_LerpSkyWindow(float start, float end, float amount)
