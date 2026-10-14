@@ -115,3 +115,30 @@ Applied (debug-oracle evidence, Shogo 2.2 server.dll):
    ones is the wrapper signature (section 4). Check the Shogo debug body (`scripts/debug_sibling.py`) for the
    wrapper.
 4. Never add filler declarations, dummy locals or reordered declarations to canonical source to reach a window.
+
+## 8. Applying it elsewhere (status 2026-10-14)
+
+`vc5phase.py callcmp Client.exe` lists 16 non-strict Client rows (18,352 B in our objects) with the wrapper
+signature. Server.dll has none, because /O1 does not inline `WriteType` either way. That is why the same
+server-side functions are strict in Server and not in Client:
+
+FillPacketFromInfo, sm_TellClientToPreloadStuff, FillSoundTrackPacketFromInfo, sm_SendCompressionTables,
+sm_UpdatePuttingInWorld, si_SetObjectFilenames, CClientMgr::SendUpdateUnGuaranteed, sm_TellClientAboutFogLights,
+WriteObjectRemoves, TCPDriver::StartQuery, WriteUnguaranteedInfo, ic_ReadCompressRotation, ftc_ProcessPacket,
+CServerMgr::TransferNetDriver, fts_AddFile, LMessageImpl::ReadMessageFL.
+
+First probe on s_client.cpp (not promoted): add the LT1 member set and convert only the 28 explicit-cast sites to
+WriteByte/WriteWord/WriteDWord. The Shogo debug sm_SendCompressionTables (debug 0x4412a) calls WriteByte six
+times.
+* Client gains: sm_SendCompressionTables (1,376 B) and WriteObjectRemoves (816 B).
+* Client loses: WriteEndUpdateInfo (38 B native; it writes through the OURS helper `sclient_WriteType`).
+* Duplicate COMDAT copies in s_client.obj change, including the copies that NetMgr's duplicates were just
+  migrated to (Client WriteType<BYTE> 0x1820, Server NumBytesToWrite 0xb204).
+
+Next steps for that TU:
+1. Convert the 19 typed-argument sites per their debug bodies, keeping each call's `WriteType<T>` instantiation
+   type.
+2. Re-derive or remove the `sclient_WriteType` helper.
+3. Migrate the duplicate copies onto the object whose copy is linked. 0x1820 lies at the start of `.text`, so it
+   is an early object, not s_client.
+4. Run `vc5phase.py scan` on the result.
