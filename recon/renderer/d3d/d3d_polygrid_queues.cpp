@@ -727,17 +727,17 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
     int nClip, result, nIndices;
     float fV;
     WORD *pRow, *pTri, *pOutIndex;
+    uint32 nRowTris, nRowIndices;
 
     if(!pGrid->m_pData)
         return;
 
+    // Half extents written x, z, y: native converts the height before the y term (0x2a3d8).
     vHalf.x = (float)pGrid->m_Width * 0.5f * pGrid->m_Scale.x;
-    vHalf.y = 128.0f * pGrid->m_Scale.y;
     vHalf.z = (float)pGrid->m_Height * 0.5f * pGrid->m_Scale.z;
+    vHalf.y = 128.0f * pGrid->m_Scale.y;
     if(!d3d_GetSphereClipFlags(&pGrid->m_Pos, VEC_MAG(vHalf) + 1.0f, pParams->m_ClipPlanes, &clipFlags))
         return;
-    // Statement placement OURS: computed right after the UV statics it reorders their .bss layout (native UO..alpha).
-    bClip = (clipFlags & ALL_CLIP_FLAGS) != 0;
 
     if(!pGrid->m_pSprite || !pGrid->m_SpriteTracker.m_pCurFrame || !pGrid->m_SpriteTracker.m_pCurFrame->m_pTex ||
         !d3d_BindWorldTexture(pGrid->m_SpriteTracker.m_pCurFrame->m_pTex, g_NormalTextureStage))
@@ -745,10 +745,14 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
 
     bEnvMap = 0;
     pGrid->m_Flags |= FLAG_INTERNAL1;
-    g_PolyGridUOffset = g_TextureUVScale[0][0] * pGrid->m_xPan;
-    g_PolyGridVOffset = g_TextureUVScale[0][1] * pGrid->m_yPan;
-    g_PolyGridUScale = (g_TextureUVScale[0][0] / pGrid->m_xScale) * pGrid->m_Scale.x * ((float)pGrid->m_Width / (float)(pGrid->m_Width - 1));
-    g_PolyGridVScale = (g_TextureUVScale[0][1] / pGrid->m_yScale) * pGrid->m_Scale.z * ((float)pGrid->m_Height / (float)(pGrid->m_Height - 1));
+    // The stage-0 UV scale through a row pointer (the global is loaded before the grid terms, 0x2a4f7..); bClip here:
+    // computed right after the UV statics it reorders their .bss layout (native UO..alpha).
+    float *pUVScale = g_TextureUVScale[0];
+    bClip = (clipFlags & ALL_CLIP_FLAGS) != 0;
+    g_PolyGridUOffset = pUVScale[0] * pGrid->m_xPan;
+    g_PolyGridVOffset = pUVScale[1] * pGrid->m_yPan;
+    g_PolyGridUScale = (pUVScale[0] / pGrid->m_xScale) * pGrid->m_Scale.x * ((float)pGrid->m_Width / (float)(pGrid->m_Width - 1));
+    g_PolyGridVScale = (pUVScale[1] / pGrid->m_yScale) * pGrid->m_Scale.z * ((float)pGrid->m_Height / (float)(pGrid->m_Height - 1));
     g_PolyGridAlphaScale = (float)pGrid->m_ColorA * (1.0f / 255.0f);
 
     vScale.x = pGrid->m_Scale.x * (float)(pGrid->m_Width + 1) / (float)pGrid->m_Width;
@@ -782,14 +786,14 @@ DrawPass:
         pVerts = g_pPolyGridVertices;
         pVert = pVerts;
         fV = 0.0f;
+        y = pGrid->m_Height;    // read once for both data forms (0x2a776)
         if(pGrid->m_Flags & FLAG_UNSIGNED)
         {
             uint8 *pDataRow, *pData;
-            uint32 x, y;
+            uint32 x;
             float fU;
 
             pDataRow = (uint8 *)pGrid->m_pData;
-            y = pGrid->m_Height;
             while(y--)
             {
                 pData = pDataRow;
@@ -799,8 +803,8 @@ DrawPass:
                 {
                     PolyGrid_SetupVertexUnsigned(pGrid, pVert, fU, fV, *pData);
                     fU += 1.0f;
-                    pVert++;
                     pData++;
+                    pVert++;
                 }
                 fV += 1.0f;
                 pDataRow += pGrid->m_Width;
@@ -809,11 +813,10 @@ DrawPass:
         else
         {
             char *pDataRow, *pData;
-            uint32 x, y;
+            uint32 x;
             float fU;
 
             pDataRow = pGrid->m_pData;
-            y = pGrid->m_Height;
             while(y--)
             {
                 pData = pDataRow;
@@ -823,8 +826,8 @@ DrawPass:
                 {
                     PolyGrid_SetupVertexSigned(pGrid, pVert, fU, fV, *pData);
                     fU += 1.0f;
-                    pVert++;
                     pData++;
+                    pVert++;
                 }
                 fV += 1.0f;
                 pDataRow += pGrid->m_Width;
@@ -850,12 +853,16 @@ DrawPass:
 
             d3d_TransformSpriteVerts(pVerts, nVerts, &mGrid);
 
+            // Row counts kept in locals (computed before the row loop, 0x2ae9c): with them the grid pointer leaves its
+            // register for the whole pass loop, as native.
+            nRowIndices = (pGrid->m_Width*3-3)*2;
+            nRowTris = (pGrid->m_Width-1)*2;
             pRow = pGrid->m_pIndices;
             pOutIndex = g_pPolyGridIndices;
             for(y=pGrid->m_Height-1; y; y--)
             {
                 pTri = pRow;
-                for(x=pGrid->m_Width*2-2; x; x--)
+                for(x=nRowTris; x; x--)
                 {
                     result = ours_ClassifyShadowTriangle_08610(clipFlags, &triFlags,
                         &pVerts[pTri[0]], &pVerts[pTri[1]], &pVerts[pTri[2]]);
@@ -886,7 +893,7 @@ DrawPass:
                     }
                     pTri += 3;
                 }
-                pRow += (pGrid->m_Width*3-3)*2;
+                pRow += nRowIndices;
             }
 
             nIndices = pOutIndex - g_pPolyGridIndices;
