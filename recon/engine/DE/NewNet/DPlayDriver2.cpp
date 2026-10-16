@@ -248,9 +248,14 @@ inline CBaseDriver::~CBaseDriver()
 
 // Native NetSession-derived record. NetSession::NetSession calls its released
 // Clear() implementation; the extension fields have no additional state here.
-OursDPlaySession::OursDPlaySession(CDPlayDriver2 *owner)
-    : NetSession(), ours_owner109c(owner)
+// OURS: the constructors, destructors, Reset and InitializeFields below are inline members, as the
+// native code shows: Client /O2 expands them in dp2_CreateDriver (0x1ea80, where the per-caller inline
+// budget leaves Reset a call), AddSession, Init and two scalar deleting destructors, while Server /O1
+// keeps out-of-line copies (compiler_kb VC5-INL-05).
+inline OursDPlaySession::OursDPlaySession(CDPlayDriver2 *owner)
+    : NetSession()
 {
+    ours_owner109c = owner;
     // The native constructor initializes only the extension DWORD here. The
     // embedded current-session descriptor is cleared later by Reset(); newly
     // enumerated records are populated through SetDesc().
@@ -259,7 +264,7 @@ OursDPlaySession::OursDPlaySession(CDPlayDriver2 *owner)
 // Server0x987c: enumerated snapshots receive their owner during construction,
 // then initialize their descriptor/buffer. The embedded default snapshot uses
 // the separate default constructor and is reset by driver initialization.
-OursBufferedDPlaySession::OursBufferedDPlaySession(CDPlayDriver2 *owner)
+inline OursBufferedDPlaySession::OursBufferedDPlaySession(CDPlayDriver2 *owner)
     : OursDPlaySession(owner)
 {
     Reset();
@@ -268,14 +273,14 @@ OursBufferedDPlaySession::OursBufferedDPlaySession(CDPlayDriver2 *owner)
 // Client 0x1ecf0. The native buffered-record destructor releases the copied
 // strings before the CMoArray member destructor releases its backing buffer.
 // C++ performs the confirmed base/member destructor phases and vptr changes.
-OursBufferedDPlaySession::~OursBufferedDPlaySession()
+inline OursBufferedDPlaySession::~OursBufferedDPlaySession()
 {
     ReleaseNames();
 }
 
 // Client 0x1ee00. The description is reset byte-for-byte and the actual
 // CMoArray method owns freeing/resetting the embedded byte buffer.
-void OursBufferedDPlaySession::Reset()
+inline void OursBufferedDPlaySession::Reset()
 {
     memset(&ours_desc10a0, 0, 0x50);
     ours_buffer10f0.SetSize(0);
@@ -414,7 +419,7 @@ CBaseDriver *dp2_CreateDriver()
 
 // Construction order and CMoArray cache defaults reproduce the native arrays.
 // Both native images retain CBaseDriver's authentic 120.0f bandwidth default.
-CDPlayDriver2::CDPlayDriver2()
+inline CDPlayDriver2::CDPlayDriver2()
     : CBaseDriver(),
       ours_sessions50(),
       ours_currentSession5c(),
@@ -426,7 +431,7 @@ CDPlayDriver2::CDPlayDriver2()
 
 // OURS helper spelling. Server0x8ff3 retains this ordinary no-argument member;
 // Client factory0x1ea80 inlines the same native initialization flow.
-void CDPlayDriver2::InitializeFields()
+inline void CDPlayDriver2::InitializeFields()
 {
     ours_directPlay1174=0;
     ours_directPlay2_1178=0;
@@ -444,7 +449,7 @@ void CDPlayDriver2::InitializeFields()
 
 // Client 0x1ed50. Term releases active resources; ordinary reverse member
 // destruction then tears down the three CMoArrays and buffered session member.
-CDPlayDriver2::~CDPlayDriver2()
+inline CDPlayDriver2::~CDPlayDriver2()
 {
     Term();
 }
@@ -1034,75 +1039,74 @@ DRESULT CDPlayDriver2::SendPacket(void *pData,
 // until an application packet has a known sender or DirectPlay reports no message.
 BOOL CDPlayDriver2::ReceiveHost(CPacket *pPacket)
 {
-    for(;;)
+    // OURS: statement form of the Shogo 2.2 debug body (0x17d28): dataSize set once before the loop,
+    // the packet buffer re-read through CPacket::GetData() at each use, one connection local, the
+    // system-message branch first, a session-lost branch whose local the release build discards, and
+    // the failure return as the else of the result test (no return after the loop, as in the debug body).
+    DWORD dataSize = 0x400;
+    OursDPlayConn *pConnection;
+    while (1)
     {
-        DPID fromPlayer;
         DPID toPlayer = ours_localPlayer11b4;
-        DWORD dataSize = 0x400;
-        DBYTE *pData = (DBYTE *)pPacket->m_Data.GetArray();
-        HRESULT result = ours_directPlay3_117c->Receive(&fromPlayer,
-                                                        &toPlayer,
-                                                        DPRECEIVE_TOPLAYER,
-                                                        pData,
-                                                        &dataSize);
-        if(result != DP_OK)
-            return FALSE;
-
-        if(fromPlayer != DPID_SYSMSG)
+        DPID fromPlayer;
+        HRESULT result = ours_directPlay3_117c->Receive(&fromPlayer, &toPlayer, DPRECEIVE_TOPLAYER,
+                                                        pPacket->GetData(), &dataSize);
+        if (result == DP_OK)
         {
-            OursDPlayConn *pConnection = FindConnection(fromPlayer, NULL);
-            if(pConnection)
+            if (fromPlayer == DPID_SYSMSG)
             {
-                pPacket->m_pSender = pConnection;
-                pPacket->m_DataLen = (D_WORD)dataSize;
-                return TRUE;
+                DPMSG_GENERIC *pMessage = (DPMSG_GENERIC *)pPacket->GetData();
+                if (pMessage->dwType == DPSYS_CREATEPLAYERORGROUP)
+                {
+                    DebugOut("DPSYS_CREATEPLAYERORGROUP\n");
+                    DPMSG_CREATEPLAYERORGROUP *pCreated = (DPMSG_CREATEPLAYERORGROUP *)pPacket->GetData();
+                    if (pCreated->dwPlayerType == DPPLAYERTYPE_PLAYER && pCreated->dpId != ours_localPlayer11b4)
+                    {
+                        pConnection = new OursDPlayConn;
+                        pConnection->ours_playerIDa0 = pCreated->dpId;
+                        pConnection->m_pDriver = this;
+                        // Native (Server notify call 0x9f24, Add call 0x9f3a with no result test): notify first;
+                        // on success append and ignore Add's result, otherwise delete the connection.
+                        if (m_pNetMgr->NewConnectionNotify(pConnection))
+                            ours_connections1168.Add(pConnection);
+                        else
+                            delete pConnection;
+                    }
+                }
+                else if (pMessage->dwType == DPSYS_DESTROYPLAYERORGROUP)
+                {
+                    DebugOut("DPSYS_DESTROYPLAYERORGROUP\n");
+                    DPMSG_DESTROYPLAYERORGROUP *pDestroyed = (DPMSG_DESTROYPLAYERORGROUP *)pPacket->GetData();
+                    if (pDestroyed->dpId != ours_localPlayer11b4)
+                    {
+                        unsigned long connectionIndex;
+                        pConnection = FindConnection(pDestroyed->dpId, &connectionIndex);
+                        if (pConnection)
+                        {
+                            m_pNetMgr->DisconnectNotify(pConnection);
+                            delete pConnection;
+                            ours_connections1168.Remove(connectionIndex);
+                        }
+                    }
+                }
+                else if (pMessage->dwType == DPSYS_SESSIONLOST)
+                {
+                    DPMSG_SESSIONLOST *pLost = (DPMSG_SESSIONLOST *)pMessage;
+                }
+            }
+            else
+            {
+                pConnection = FindConnection(fromPlayer, NULL);
+                if (pConnection)
+                {
+                    pPacket->m_pSender = pConnection;
+                    pPacket->m_DataLen = (D_WORD)dataSize;
+                    return TRUE;
+                }
             }
         }
         else
-        {
-            DPMSG_GENERIC *pMessage = (DPMSG_GENERIC *)pData;
-            if(pMessage->dwType == DPSYS_CREATEPLAYERORGROUP)
-            {
-                DPMSG_CREATEPLAYERORGROUP *pCreated =
-                    (DPMSG_CREATEPLAYERORGROUP *)pData;
-                DebugOut("DPSYS_CREATEPLAYERORGROUP\n");
-
-                if(pCreated->dwPlayerType == DPPLAYERTYPE_PLAYER &&
-                   pCreated->dpId != ours_localPlayer11b4)
-                {
-                    OursDPlayConn *pConnection = new OursDPlayConn;
-                    pConnection->ours_playerIDa0 = pCreated->dpId;
-                    pConnection->m_pDriver = this;
-
-                    // Native (Server notify call 0x9f24, Add call 0x9f3a with no result test) and the Shogo debug body (0x17e3a): notify first; on
-                    // success append and ignore Add's result, otherwise delete the connection (same shape as
-                    // AddServerPlayerConnection).
-                    if(m_pNetMgr->NewConnectionNotify(pConnection))
-                        ours_connections1168.Add(pConnection);
-                    else
-                        delete pConnection;
-                }
-            }
-            else if(pMessage->dwType == DPSYS_DESTROYPLAYERORGROUP)
-            {
-                DPMSG_DESTROYPLAYERORGROUP *pDestroyed =
-                    (DPMSG_DESTROYPLAYERORGROUP *)pData;
-                DebugOut("DPSYS_DESTROYPLAYERORGROUP\n");
-
-                if(pDestroyed->dpId != ours_localPlayer11b4)
-                {
-                    unsigned long connectionIndex;
-                    OursDPlayConn *pConnection =
-                        FindConnection(pDestroyed->dpId, &connectionIndex);
-                    if(pConnection)
-                    {
-                        m_pNetMgr->DisconnectNotify(pConnection);
-                        delete pConnection;
-                        ours_connections1168.Remove(connectionIndex);
-                    }
-                }
-            }
-        }
+            return FALSE;
     }
 }
 
@@ -1112,54 +1116,55 @@ BOOL CDPlayDriver2::ReceiveHost(CPacket *pPacket)
 // exact destroy literal, including system messages of other types.
 BOOL CDPlayDriver2::ReceiveClient(CPacket *pPacket)
 {
-    for(;;)
+    // OURS: statement form of the Shogo 2.2 debug body (0x17f72): dataSize set once before the loop,
+    // the packet buffer re-read through CPacket::GetData() at each use, one connection local, the
+    // system-message branch first, and the failure return as the else of the result test.
+    DWORD dataSize = 0x400;
+    OursDPlayConn *pConnection;
+    while (1)
     {
-        DPID fromPlayer = ours_serverPlayer11b8;
         DPID toPlayer = ours_localPlayer11b4;
-        DWORD dataSize = 0x400;
-        DBYTE *pData = (DBYTE *)pPacket->m_Data.GetArray();
-        HRESULT result = ours_directPlay3_117c->Receive(&fromPlayer,
-                                                        &toPlayer,
+        DPID fromPlayer = ours_serverPlayer11b8;
+        HRESULT result = ours_directPlay3_117c->Receive(&fromPlayer, &toPlayer,
                                                         DPRECEIVE_TOPLAYER | DPRECEIVE_FROMPLAYER,
-                                                        pData,
-                                                        &dataSize);
-        if(result != DP_OK)
-            return FALSE;
-
-        if(fromPlayer != DPID_SYSMSG)
+                                                        pPacket->GetData(), &dataSize);
+        if (result == DP_OK)
         {
-            OursDPlayConn *pConnection = FindConnection(fromPlayer, NULL);
-            if(pConnection)
+            if (fromPlayer == DPID_SYSMSG)
             {
-                pPacket->m_pSender = pConnection;
-                pPacket->m_DataLen = (D_WORD)dataSize;
-                return TRUE;
-            }
-        }
-        else
-        {
-            DPMSG_GENERIC *pMessage = (DPMSG_GENERIC *)pData;
-            DebugOut("DPSYS_DESTROYPLAYERORGROUP\n");
-
-            if(pMessage->dwType == DPSYS_DESTROYPLAYERORGROUP)
-            {
-                DPMSG_DESTROYPLAYERORGROUP *pDestroyed =
-                    (DPMSG_DESTROYPLAYERORGROUP *)pData;
-                if(pDestroyed->dpId != ours_localPlayer11b4)
+                DPMSG_GENERIC *pMessage = (DPMSG_GENERIC *)pPacket->GetData();
+                DebugOut("DPSYS_DESTROYPLAYERORGROUP\n");
+                if (pMessage->dwType == DPSYS_DESTROYPLAYERORGROUP)
                 {
-                    unsigned long connectionIndex;
-                    OursDPlayConn *pConnection =
-                        FindConnection(pDestroyed->dpId, &connectionIndex);
-                    if(pConnection)
+                    DPMSG_DESTROYPLAYERORGROUP *pDestroyed = (DPMSG_DESTROYPLAYERORGROUP *)pPacket->GetData();
+                    if (pDestroyed->dpId != ours_localPlayer11b4)
                     {
-                        m_pNetMgr->DisconnectNotify(pConnection);
-                        delete pConnection;
-                        ours_connections1168.Remove(connectionIndex);
+                        unsigned long connectionIndex;
+                        pConnection = FindConnection(pDestroyed->dpId, &connectionIndex);
+                        if (pConnection)
+                        {
+                            m_pNetMgr->DisconnectNotify(pConnection);
+                            delete pConnection;
+                            ours_connections1168.Remove(connectionIndex);
+                        }
                     }
                 }
             }
+            else
+            {
+                pConnection = FindConnection(fromPlayer, NULL);
+                if (pConnection)
+                {
+                    pPacket->m_DataLen = (D_WORD)dataSize;
+                    pPacket->m_pSender = pConnection;
+                    return TRUE;
+                }
+            }
         }
+        else
+            return FALSE;
     }
+    return FALSE;
 }
 
 // Client.exe 0x209b0 (399 bytes), Server.dll 0xa0db (147 bytes). These are the only
@@ -1315,37 +1320,57 @@ DRESULT CDPlayDriver2::JoinLobbyLaunchSession()
 
 DRESULT CDPlayDriver2::ConnectTCP(char *address)
 {
+    // OURS: statement form of the Shogo 2.2 debug body (0x18997): the provider count and both DirectPlay
+    // results in named locals, the buffer size set after the lobby exists, and separate error guards
+    // for the address and connection steps before the success return.
     if (!address) return DE_INVALIDPARAMS;
-    if ((long)EnumerateProviders() <= 0)
+    long providers = (long)EnumerateProviders();
+    if (providers <= 0)
         RETURN_ERROR(1, ConnectTCP, DE_NOTFOUND);
     BYTE buffer[0x800];
-    DWORD size = sizeof(buffer);
+    DWORD size;
     LPDIRECTPLAYLOBBYA lobby = 0;
-    if (DirectPlayLobbyCreateA(0, &lobby, 0, 0, 0) != DP_OK || !lobby)
+    HRESULT result = DirectPlayLobbyCreateA(0, &lobby, 0, 0, 0);
+    if (result != DP_OK || !lobby)
         RETURN_ERROR(1, ConnectTCP, DE_ERROR);
-    HRESULT result = lobby->CreateAddress(ours_guid119c, DPAID_INet, address,
+    size = sizeof(buffer);
+    result = lobby->CreateAddress(ours_guid119c, DPAID_INet, address,
         strlen(address), buffer, &size);
     lobby->Release();
-    if (result == DP_OK && InitializeAddress(buffer, size)) return DE_OK;
-    RETURN_ERROR(1, ConnectTCP, LT_CANTBINDTOPORT);
+    if (result != DP_OK)
+        RETURN_ERROR(1, ConnectTCP, LT_CANTBINDTOPORT);
+    if (!InitializeAddress(buffer, size))
+        RETURN_ERROR(1, ConnectTCP, LT_CANTBINDTOPORT);
+    return DE_OK;
 }
 
 // Client 0x21120: the second argument is present in the ABI but unused.
 // Native result is JoinSession's DRESULT unchanged; ConnectTCP tests it as BOOL.
 DRESULT CDPlayDriver2::InitializeAddress(void *address, DWORD size)
 {
+    // OURS: statement form of the Shogo 2.2 debug body (0x18b7e): one HRESULT local for the three
+    // DirectPlay calls, the create guard merged and the QueryInterface guard split, and named locals
+    // for the session count and the first session. Native Client81ae0 is the all-zero GUID, not
+    // DPSPGUID_TCPIP87240; memcpy: Server /O1 calls it (push 0x10 + call), Client /O2 expands it inline.
     if (!address) return 0;
-    // Native Client81ae0 is the all-zero GUID, not DPSPGUID_TCPIP87240.
-    // The address blob identifies the transport during InitializeConnection.
-    // OURS: memcpy (Server /O1 calls it, push 0x10 + call; Client /O2 expands it inline).
     GUID provider;
     memcpy(&provider, &GUID_NULL, sizeof(GUID));
-    if (DirectPlayCreate(&provider, &ours_directPlay1174, 0) != DP_OK || !ours_directPlay1174)
+    HRESULT result = DirectPlayCreate(&provider, &ours_directPlay1174, 0);
+    if (result != DP_OK || !ours_directPlay1174)
         return 0;
-    if (ours_directPlay1174->QueryInterface(IID_IDirectPlay3A,
-        (void **)&ours_directPlay3_117c) != DP_OK || !ours_directPlay3_117c)
+    result = ours_directPlay1174->QueryInterface(IID_IDirectPlay3A, (void **)&ours_directPlay3_117c);
+    if (result != DP_OK)
         return 0;
-    if (ours_directPlay3_117c->InitializeConnection(address, 0) != DP_OK) return 0;
-    if ((long)EnumerateSessions() <= 0 || !ours_sessions50[0]) return 0;
-    return JoinSession(ours_sessions50[0]);
+    if (!ours_directPlay3_117c)
+        return 0;
+    result = ours_directPlay3_117c->InitializeConnection(address, 0);
+    if (result != DP_OK)
+        return 0;
+    long sessions = (long)EnumerateSessions();
+    if (sessions <= 0)
+        return 0;
+    OursDPlaySession *pSession = ours_sessions50[0];
+    if (!pSession)
+        return 0;
+    return JoinSession(pSession);
 }

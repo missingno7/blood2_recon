@@ -5,8 +5,9 @@ Nothing here is proof: strict status comes only from engverify / the promotion g
 
   python scripts/compiler_kb.py hints FUNC [--module M] [--obj OBJ] [--top 3]
       symptoms of OUR object (current cached build, or --obj) against the oracle + the best rules
-  python scripts/compiler_kb.py try FUNC [--body BODY.cpp] [--module M]
-      seconds-fast scratch compile of FUNC's TU (optionally with a braced candidate body): diff, bytes, rules
+  python scripts/compiler_kb.py try FUNC [--body BODY.cpp | --src TU.cpp] [--module M] [--peers]
+      seconds-fast scratch compile of FUNC's TU (optionally with a braced candidate body): diff, bytes, rules;
+      --peers verifies the whole object and lists functions gained/lost against the canonical compile
   python scripts/compiler_kb.py query [--symptom TAG ...] [--text WORDS] [--opt O1|O2] [--compiler vc5|icl]
   python scripts/compiler_kb.py rule ID          full rule with evidence references
   python scripts/compiler_kb.py symptoms ORACLE CANDIDATE   (deltaclass specs: pe:IMAGE:RVA / obj:FILE:SUBSTR)
@@ -709,6 +710,15 @@ KNOWN_TAGS = {'regalloc_only', 'reorder_only', 'reorder_regalloc', 'store_reorde
 # ------------------------------------------------------------------------------------------------
 # CLI
 
+def _overlay_text(A, data, sym, body):
+    t = data.decode('latin-1')
+    spans = A.function_spans(t, sym)
+    if len(spans) != 1:
+        raise SystemExit('%d definitions of %s in --src' % (len(spans), sym))
+    lo, hi = spans[0]
+    return (t[:lo] + open(body, 'rb').read().decode('latin-1') + t[hi:]).encode('latin-1')
+
+
 def _try_cli(a):
     """Single-TU scratch compile of FUNC's TU (optionally with a braced BODY) for one image: instruction diff,
     differing bytes and ranked rules. Seconds per experiment; search.py remains the regression-checked step."""
@@ -719,21 +729,53 @@ def _try_cli(a):
     A.configure(a.suite)
     fn = A.resolve(a.func)
     tu, man = fn['tu'], A.manifest()
-    text = (A.ROOT / A.tu_text_path(tu)).read_bytes()
+    canonical = (A.ROOT / A.tu_text_path(tu)).read_bytes()
+    text = open(a.src, 'rb').read() if a.src else canonical
     if a.body:
-        text = A.overlay_body(A.ROOT, man, tu, fn['symbol'], open(a.body, 'rb').read().decode('latin-1'))[A.tu_text_path(tu)]
+        text = A.overlay_body(A.ROOT, man, tu, fn['symbol'], open(a.body, 'rb').read().decode('latin-1'),
+                              ) [A.tu_text_path(tu)] if not a.src else _overlay_text(A, text, fn['symbol'], a.body)
+
+    def compile_obj(cmd, env, d, data, name):
+        src = os.path.join(d, os.path.basename(tu['source'])); open(src, 'wb').write(data)
+        obj = os.path.join(d, name)
+        r = subprocess.run(cmd + ['/c', '/Fo' + obj, src], env=env, capture_output=True, text=True, errors='replace',
+                           cwd=os.path.dirname(os.path.join(ROOT, tu['source'])))
+        return (None, r.stdout[-1200:]) if r.returncode else (obj, None)
     out = {}
     for module in ([a.module] if a.module else list(fn['modules'])):
         env, cmd = _cmdline(man, tu, module)
         d = tempfile.mkdtemp(prefix='kbtry_')
         try:
-            src = os.path.join(d, os.path.basename(tu['source'])); open(src, 'wb').write(text)
-            obj = os.path.join(d, 'x.obj')
-            r = subprocess.run(cmd + ['/c', '/Fo' + obj, src], env=env, capture_output=True, text=True, errors='replace',
-                               cwd=os.path.dirname(os.path.join(ROOT, tu['source'])))
-            if r.returncode:
-                out[module] = {'compile_error': r.stdout[-1200:]}
+            obj, err = compile_obj(cmd, env, d, text, 'x.obj')
+            if err:
+                out[module] = {'compile_error': err}
                 continue
+            peers = None
+            if a.peers:
+                import engverify
+                engverify.ROOT = str(suites.oracle_root())
+                base_obj, _ = compile_obj(cmd, env, d, canonical, 'base.obj')
+                expected = {f: int(v, 16) for f, v in tu.get('functions', {}).get(module, {}).items()}
+                absent = set(tu.get('not_linked', {}).get(module, []))
+                ignore = set(tu.get('ignore', {}).get(module, []))
+                image0 = suites.input_path(A.module_config(module)['image'])
+
+                def strict(o_path):
+                    import shutil as _sh
+                    named = os.path.join(d, A.tu_obj(tu))
+                    _sh.copyfile(o_path, named)
+                    ob = os.path.basename(named)
+                    res, _, _ = engverify.verify(image0, module, [named], {(ob, f): v for f, v in expected.items()},
+                                                 {(ob, f) for f in absent}, {(ob, f) for f in ignore})
+                    rows = [x for x in res if x['func'] not in ignore]
+                    strict.rows = rows
+                    return {x['func'] for x in rows if x['status'] in ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')}
+                before, after = strict(base_obj), strict(obj)
+                peers = {'strict_before': len(before), 'strict_after': len(after),
+                         'gained': sorted(after - before), 'lost': sorted(before - after),
+                         'still_not_strict': sorted(x['func'] for x in strict.rows if x['func'] in expected
+                                                    and x['status'] not in ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')),
+                         'scope': 'this object alone against the image (search.py remains the all-image regression check)'}
             rva = fn['modules'][module]['expected']
             image = suites.input_path(A.module_config(module)['image'])
             pe = D._pe(image)
@@ -753,6 +795,8 @@ def _try_cli(a):
             out[module] = {'differing_bytes': S.compare(module, image, obj, fn['symbol'], rva, with_delta=False).get('differing_bytes'),
                            'tags': sm.get('tags'), 'rules': ranked_ids(sm.get('tags') or [], opt_of(cf), compiler_of(module, cf), top=5),
                            'diff': diff[:a.lines]}
+            if peers is not None:
+                out[module]['peers'] = peers
         finally:
             shutil.rmtree(d, ignore_errors=True)
     print(json.dumps(out, indent=1))
@@ -790,6 +834,8 @@ def main(argv):
     s = sp.add_parser('hints'); s.add_argument('func'); s.add_argument('--module'); s.add_argument('--obj')
     s.add_argument('--suite', default='engine'); s.add_argument('--top', type=int, default=3)
     s = sp.add_parser('try'); s.add_argument('func'); s.add_argument('--body'); s.add_argument('--module')
+    s.add_argument('--src', help='whole candidate TU text (multi-function candidates)')
+    s.add_argument('--peers', action='store_true', help='also verify the whole object: functions gained/lost vs canonical')
     s.add_argument('--suite', default='engine'); s.add_argument('--lines', type=int, default=60)
     s = sp.add_parser('query'); s.add_argument('--symptom', nargs='*', default=[]); s.add_argument('--text')
     s.add_argument('--opt'); s.add_argument('--compiler', default='vc5'); s.add_argument('--top', type=int, default=5)

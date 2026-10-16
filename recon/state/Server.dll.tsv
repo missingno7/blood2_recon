@@ -46,6 +46,9 @@ ClassMgr.obj	?SetupClassNullFunctions@@YAXPAUClassDef_t@@K@Z	0x190f	48	EXACT_MAT
 ClassMgr.obj	?Term@CClassMgr@@QAEXXZ	0x15f8	157	EXACT_MATCH	recon/engine/DE/MiniServ/ClassMgr.cpp
 ClassMgr.obj	?sb_Allocate@@YAPAXPAUStructBank_t@@@Z	0x1a1c	39	EXACT_MATCH	recon/engine/DE/MiniServ/ClassMgr.cpp
 ClassMgr.obj	?sm_AllocateObjectOfClass@@YAPAUBaseClass_t@@PAVCServerMgr@@PAUClassDef_t@@@Z	0x19ea	50	EXACT_MATCH	recon/engine/DE/MiniServ/ClassMgr.cpp
+DPlayDriver2.obj	??0CDPlayDriver2@@QAE@XZ	0x8e76	75	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	??0OursBufferedDPlaySession@@QAE@PAVCDPlayDriver2@@@Z	0x987c	60	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	??0OursBufferedDPlaySession@@QAE@XZ	0x8efe	48	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	??1CDPlayDriver2@@UAE@XZ	0x8fb1	66	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	??1OursBufferedDPlaySession@@UAE@XZ	0x8f72	35	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GCDPlayDriver2@@UAEPAXI@Z	0x8f95	28	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
@@ -57,6 +60,7 @@ DPlayDriver2.obj	?Clear@NetSession@@QAEXXZ	0x8f2e	40	EXACT_MATCH	recon/engine/DE
 DPlayDriver2.obj	?ClearConnections@CDPlayDriver2@@QAEXXZ	0x9d69	68	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?ClearServices@CDPlayDriver2@@QAEXXZ	0x9486	58	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?ConnectTCP@CBaseDriver@@UAEKPAD@Z	0x8ed6	5	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	?ConnectTCP@CDPlayDriver2@@UAEKPAD@Z	0xa466	324	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?DeleteAndClearArray@@YAXAAV?$CMoArray@PAVOursDPlaySession@@VDefaultCache@@@@@Z	0xa78e	46	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?Disconnect@CDPlayDriver2@@UAEXPAVCBaseConn@@H@Z	0x9df3	128	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?EndQuery@CBaseDriver@@UAEKXZ	0x8ec4	4	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
@@ -82,6 +86,7 @@ DPlayDriver2.obj	?HostLobbyLaunchSession@CDPlayDriver2@@UAEKPAUNetHost_t@@@Z	0xa
 DPlayDriver2.obj	?HostSession@CBaseDriver@@UAEKPAUNetHost_t@@@Z	0x8ec8	6	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?HostSession@CDPlayDriver2@@UAEKPAUNetHost_t@@@Z	0x990d	670	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?Init@CDPlayDriver2@@UAEKXZ	0x937d	55	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	?InitializeAddress@CDPlayDriver2@@QAEKPAXK@Z	0xa5aa	146	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?InitializeFields@CDPlayDriver2@@QAEXXZ	0x8ff3	105	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?Insert@?$CMoArray@PAVOursDPlayConn@@VDefaultCache@@@@QAEHKABQAVOursDPlayConn@@@Z	0xa6e2	172	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?Insert@?$CMoArray@PAVOursDPlayService@@VDefaultCache@@@@QAEHKABQAVOursDPlayService@@@Z	0xa6e2	172	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
@@ -94,6 +99,8 @@ DPlayDriver2.obj	?JoinLobbyLaunchSession@CDPlayDriver2@@UAEKXZ	0xa372	244	EXACT_
 DPlayDriver2.obj	?JoinSession@CBaseDriver@@UAEKPAVNetSession@@@Z	0x8ec8	6	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?JoinSession@CDPlayDriver2@@UAEKPAVNetSession@@@Z	0x9bab	171	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?LocalConnect@CBaseDriver@@UAEXPAV1@@Z	0x8ec1	3	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	?ReceiveClient@CDPlayDriver2@@QAEHPAVCPacket@@@Z	0xa000	219	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	?ReceiveHost@CDPlayDriver2@@QAEHPAVCPacket@@@Z	0x9e73	397	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?RefreshName@OursDPlaySession@@QAEHPAD@Z	0x927d	80	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?RefreshNames@OursDPlaySession@@QAEHPAV1@@Z	0x9130	103	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?ReleaseNames@OursDPlaySession@@QAEXXZ	0x9197	66	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp

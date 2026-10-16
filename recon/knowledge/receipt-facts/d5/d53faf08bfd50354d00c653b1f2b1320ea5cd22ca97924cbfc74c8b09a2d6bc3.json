@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Debug-body statement forms (ReceiveHost/ReceiveClient/ConnectTCP/InitializeAddress) plus inline constructors/destructors/Reset/InitializeFields (Client /O2 expands them, Server /O1 keeps copies) make every DPlayDriver2.obj function strict in both images with no regressions elsewhere."}

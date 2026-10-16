@@ -10,6 +10,10 @@ held-out retrieval test (scripts/compiler_kb_eval.py).
   python scripts/vc5mine.py run [--tu SUBSTR ...] [--transform NAME ...] [--jobs N] [--max-sites 2] [--out FILE]
   python scripts/vc5mine.py summary [FILE]          per transform x optimisation mode table
   python scripts/vc5mine.py list                    transformations and what they test
+  python scripts/vc5mine.py repair [--tu SUBSTR ...] [--transform NAME ...] [--func SUBSTR ...]
+      apply KB transformations to functions that are NOT strict yet: per variant and image, differing bytes
+      before -> after, strictness, and strict peers gained/lost in the same object (scratch only; search.py and
+      promote.py remain the regression-checked steps)
   python scripts/vc5mine.py publish [FILE]          compact derived facts -> recon/knowledge/compiler/vc5_corpus.json
 
 Output rows (JSONL, ignored build/vc5mine/): tu, module, opt, split (train/test by TU hash), transform, target,
@@ -58,6 +62,8 @@ TRANSFORMS = {
     'index_to_ptr': 'p[i] -> *(p + (i))',
     'vec_copy_to_assign': 'member-wise copy macro (a.x = b.x; a.y = b.y; a.z = b.z) -> a = b; (struct assignment)',
     'vec_init_split': 'chained zeroing v.x = v.y = v.z = 0 -> three separate statements',
+    'split_or_guard': 'if (a || b) EXIT; -> if (a) EXIT; if (b) EXIT; (EXIT = return / RETURN_ERROR / goto / break / continue)',
+    'merge_guards': 'if (a) EXIT; if (b) EXIT; (same exit) -> if ((a) || (b)) EXIT;',
     'const_bump': 'NEGATIVE CONTROL (semantic): an integer literal >= 2 incremented',
     'cmp_relax': 'NEGATIVE CONTROL (semantic): a < b -> a <= b in a condition',
     'count_shift': 'TU-CONTEXT CONTROL: K extern declarations before the TU (forced include)',
@@ -429,6 +435,96 @@ def t_vec_init_split(s, t, ctx):
         yield [(m.start(), m.end(), '(%s).x = 0.0f; (%s).y = 0.0f; (%s).z = 0.0f;' % (a, a, a))], _norm(a)
 
 
+EXIT = re.compile(r'\s*(?:return\b|RETURN_ERROR\w*\s*\(|goto\b|break\b|continue\b)')
+
+
+def _if_stmt(s, k):
+    """Parse `if (COND) STMT` at s[k] (sanitized). -> (cond_lo, cond_hi, stmt_lo, stmt_hi) or None.
+    STMT is one exit statement, optionally in braces; no else may follow."""
+    m = re.match(r'if\s*\(', s[k:])
+    if not m:
+        return None
+    po = k + m.end() - 1
+    pc = _match(s, po, '(', ')')
+    if pc < 0:
+        return None
+    j = pc + 1
+    while j < len(s) and s[j].isspace(): j += 1
+    if j < len(s) and s[j] == '{':
+        b = _match(s, j, '{', '}')
+        inner = s[j + 1:b]
+        if b < 0 or inner.count(';') != 1 or not EXIT.match(inner):
+            return None
+        end = b + 1
+    else:
+        if not EXIT.match(s[j:]):
+            return None
+        depth, e = 0, j
+        while e < len(s):
+            if s[e] == '(': depth += 1
+            elif s[e] == ')': depth -= 1
+            elif s[e] == ';' and depth == 0: break
+            e += 1
+        end = e + 1
+    if re.match(r'\s*else\b', s[end:]):
+        return None
+    return po + 1, pc, j, end
+
+
+def _top_or(s, lo, hi):
+    """Split s[lo:hi] at top-level || -> list of (a, b) spans, or [] when there is no top-level ||."""
+    parts, depth, start, k = [], 0, lo, lo
+    while k < hi:
+        c = s[k]
+        if c == '(': depth += 1
+        elif c == ')': depth -= 1
+        elif c == '|' and s[k + 1:k + 2] == '|' and depth == 0:
+            parts.append((start, k)); start = k + 2; k += 2; continue
+        elif c == '&' and s[k + 1:k + 2] == '&' and depth == 0:
+            return []                                # mixed && / || at top level: precedence makes splitting unsafe
+        elif c == '?' and depth == 0:
+            return []
+        k += 1
+    parts.append((start, hi))
+    return parts if len(parts) > 1 else []
+
+
+def t_split_or_guard(s, t, ctx):
+    for m in re.finditer(r'(?<![\w])if\s*\(', s):
+        if re.search(r'else\s*$', s[:m.start()]):
+            continue
+        p = _if_stmt(s, m.start())
+        if not p:
+            continue
+        clo, chi, slo, shi = p
+        parts = _top_or(s, clo, chi)
+        if not parts:
+            continue
+        line = s.rfind('\n', 0, m.start()) + 1
+        indent = re.match(r'[ \t]*', t[line:m.start()]).group(0) if t[line:m.start()].strip() == '' else ''
+        stmt = t[slo:shi].strip()
+        new = ('\n' + indent).join('if (%s)\n%s    %s' % (t[a:b].strip(), indent, stmt) for a, b in parts)
+        yield [(m.start(), shi, new)], _norm(t[clo:chi])[:50]
+
+
+def t_merge_guards(s, t, ctx):
+    for m in re.finditer(r'(?<![\w])if\s*\(', s):
+        if re.search(r'else\s*$', s[:m.start()]):
+            continue
+        p = _if_stmt(s, m.start())
+        if not p:
+            continue
+        clo, chi, slo, shi = p
+        n = re.match(r'\s*', s[shi:]).end() + shi
+        q = _if_stmt(s, n)
+        if not q:
+            continue
+        if _norm(s[slo:shi]).strip('{}') != _norm(s[q[2]:q[3]]).strip('{}'):
+            continue
+        new = 'if ((%s) || (%s))\n    %s' % (t[clo:chi].strip(), t[q[0]:q[1]].strip(), t[slo:shi].strip())
+        yield [(m.start(), q[3], new)], _norm(t[clo:chi])[:25] + '|' + _norm(t[q[0]:q[1]])[:25]
+
+
 def t_const_bump(s, t, ctx):
     for m in re.finditer(r'(?<=[=(,+\-*<>\s])([2-9]|[1-9]\d{1,3})(?=\s*[);,+\-*<>&|])', s):
         line_start = s.rfind('\n', 0, m.start()) + 1
@@ -489,6 +585,16 @@ def _compile_verify(job):
         rvas = {x['func']: int(x['rva'], 16) if isinstance(x.get('rva'), str) else x.get('rva')
                 for x in res if x['status'] in STRICT and x.get('rva') is not None}
         sym = {}
+        if isinstance(want, tuple):                  # repair mode: (rvas for symptoms, functions to measure bytes for)
+            want, measure = want
+            import scratch as S
+            sym['_bytes'] = {}
+            for f, rv in measure.items():
+                if rv is not None and not status.get(f, False):
+                    try:
+                        sym['_bytes'][f] = S.compare(module, image, obj, f, rv, with_delta=False).get('differing_bytes')
+                    except Exception:
+                        sym['_bytes'][f] = None
         for f, rv in (want or {}).items():
             if rv is not None and not status.get(f, False):
                 try:
@@ -704,6 +810,97 @@ def summary(path):
               ' '.join('%s:%d' % (k, v) for v, k in tags)))
 
 
+REPAIR_OUT = os.path.join(ROOT, 'build', 'vc5mine', 'repair.jsonl')
+REPAIR_SKIP = ('count_shift', 'const_bump', 'cmp_relax')
+
+
+def repair(a):
+    """Apply KB transformations to functions that are NOT strict yet and measure byte deltas and TU side effects."""
+    import agentlib as A
+    A.configure('engine')
+    transforms = a.transform or [t for t in TRANSFORMS if t not in REPAIR_SKIP]
+    man, jobs, meta = plan(a.tu, [], a.max_sites)
+    t0 = time.time()
+    with Pool(a.jobs, initializer=_winit) as pool:
+        res = pool.map(_compile_verify, [j[:7] + (({}, dict(j[4])),) for j in jobs], chunksize=1)
+        base = {(m['tu'], m['module']): (r, j) for m, r, j in zip(meta, res, jobs)}
+        pj, pm = [], []
+        for tu_src in sorted({k[0] for k in base}):
+            mods = [m for (t, m) in base if t == tu_src and base[(t, m)][0].get('compiled')]
+            if not mods:
+                continue
+            targets = {}
+            for mod in mods:
+                r, j = base[(tu_src, mod)]
+                for f, rv in j[4].items():
+                    if not r['status'].get(f) and (a.func is None or any(x in f for x in a.func)):
+                        targets.setdefault(f, {})[mod] = rv
+            if not targets:
+                continue
+            text, spans = bodies(tu_src, targets)
+            ctx = {'text': text, 'is_c': tu_src.lower().endswith('.c'), 'headers': None}
+            tu = next(t for t in man['translation_units'] if t['source'] == tu_src)
+            for f, per in targets.items():
+                if f not in spans:
+                    continue
+                lo, hi = spans[f]
+                body = text[lo:hi]
+                sb = A.sanitized(body)
+                for name in transforms:
+                    if name == 'direct_to_local' and ctx['headers'] is None:
+                        ctx['headers'] = _headers(man, tu) + [text]
+                    try:
+                        sites = list(FUNCS[name](sb, body, ctx))
+                    except Exception:
+                        sites = []
+                    for n, (edits, note) in enumerate(sites[:a.max_sites]):
+                        new_body = _apply(body, edits if isinstance(edits, list) else [edits])
+                        if new_body == body:
+                            continue
+                        new_text = (text[:lo] + new_body + text[hi:]).encode('latin-1')
+                        for mod in mods:
+                            j = base[(tu_src, mod)][1]
+                            pm.append(dict(tu=tu_src, module=mod, function=f, transform=name, site=note, variant='%s#%d' % (name, n)))
+                            pj.append(j[:2] + (new_text,) + j[3:7] + (({}, {f: per[mod]} if mod in per else {}),))
+        print('repair variants x images: %d (%.0fs)' % (len(pj), time.time() - t0), flush=True)
+        with open(a.out, 'w') as out:
+            for m, r in zip(pm, pool.imap(_compile_verify, pj, chunksize=1)):
+                b = base[(m['tu'], m['module'])][0]
+                row = dict(m, compiled=r.get('compiled', False))
+                if r.get('compiled'):
+                    st = r['status']
+                    row['before'] = b['symptoms'].get('_bytes', {}).get(m['function']) if not b['status'].get(m['function']) else 0
+                    row['after'] = 0 if st.get(m['function']) else r['symptoms'].get('_bytes', {}).get(m['function'])
+                    row['strict'] = bool(st.get(m['function']))
+                    row['lost'] = [g for g, ok in b['status'].items() if ok and not st.get(g)]
+                    row['gained'] = [g for g, ok in st.items() if ok and not b['status'].get(g) and g != m['function']]
+                out.write(json.dumps(row) + '\n')
+    repair_summary(a.out)
+
+
+def repair_summary(path, top=40):
+    rows = [json.loads(l) for l in open(path)]
+    var = collections.OrderedDict()
+    for r in rows:
+        if r.get('compiled'):
+            var.setdefault((r['tu'], r['function'], r['variant']), []).append(r)
+    scored = []
+    for k, rr in var.items():
+        if any(r['lost'] for r in rr):
+            continue
+        gain = sum((r['before'] or 0) - (r['after'] or 0) for r in rr if r.get('before') is not None and r.get('after') is not None)
+        strict = sum(1 for r in rr if r['strict'] and r['before'])
+        if gain > 0 or strict:
+            scored.append((-strict, -gain, k, rr))
+    scored.sort(key=lambda x: (x[0], x[1]))
+    by_t = collections.Counter()
+    for s, g, k, rr in scored:
+        by_t[k[2].split('#')[0]] += 1
+    print('improving variants without peer losses: %d; by transform %s' % (len(scored), dict(by_t)))
+    for s, g, k, rr in scored[:top]:
+        print('%2d strict %5d B  %-34s %-44s %s' % (-s, -g, k[2], k[1][:44], ' '.join('%s:%s->%s' % (r['module'][:6], r['before'], r['after']) for r in rr)))
+
+
 CORPUS = os.path.join(ROOT, 'recon', 'knowledge', 'compiler', 'vc5_corpus.json')
 
 
@@ -755,10 +952,16 @@ def main(argv):
     s = sp.add_parser('summary'); s.add_argument('file', nargs='?', default=OUT)
     sp.add_parser('list')
     s = sp.add_parser('publish'); s.add_argument('file', nargs='?', default=OUT)
+    s = sp.add_parser('repair'); s.add_argument('--tu', nargs='*'); s.add_argument('--transform', nargs='*')
+    s.add_argument('--func', nargs='*'); s.add_argument('--jobs', type=int, default=16); s.add_argument('--max-sites', type=int, default=4)
+    s.add_argument('--out', default=REPAIR_OUT)
+    s = sp.add_parser('repair-summary'); s.add_argument('file', nargs='?', default=REPAIR_OUT)
     a = ap.parse_args(argv)
     if a.cmd == 'run': run(a)
     elif a.cmd == 'summary': summary(a.file)
     elif a.cmd == 'publish': publish(a.file)
+    elif a.cmd == 'repair': repair(a)
+    elif a.cmd == 'repair-summary': repair_summary(a.file)
     else:
         for k, v in TRANSFORMS.items(): print('%-22s %s' % (k, v))
 
