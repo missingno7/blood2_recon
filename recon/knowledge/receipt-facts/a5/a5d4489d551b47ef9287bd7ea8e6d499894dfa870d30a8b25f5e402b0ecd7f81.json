@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"WriteHStringArgList (Client) is back-end-number sensitive (any extra 7+ symbols in the TU); replacing the OURS str_* stand-in prototypes by the genuine-lineage stringmgr.h already used by clientde_impl.cpp supplies them and makes it strict without losses."}

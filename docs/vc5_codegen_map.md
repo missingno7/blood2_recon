@@ -33,10 +33,11 @@ tables are pinned at `git show 77f088e6:docs/vc5_codegen_map.md`. Look a lever u
 | renderer: inline budget in reverse textual order | ICL-INL-02 |
 
 ## Parked engine tails (still open on 2026-10-16; discriminator for the next attempt)
-- CDPlayDriver2::ReceiveHost/ReceiveClient: native reloads `m_Data.GetArray()` after `DebugOut`, ours keeps it in `edi`. ReceiveClient debug-form candidate 177 -> 117 / 416 -> 46 B (insight receipt 20261016T200208721000Z).
-- CDPlayDriver2::ConnectTCP: result locals 58 -> 28 / 132 -> 72 B; return-DE_OK block placement open (receipt 20261016T200209009623Z).
-- CDPlayDriver2::InitializeAddress: Server 5 B register choice (edi vs eax for `ours_sessions50[0]`); local / split-guard variants inert.
+- GrowDim (Server 13 B): exact with the debug body's separate half-range local (VC5-LOC-03); the extra symbol costs Client MaybeCollideWorldModel. K = 5..7 at any anchor from the top to line 1346 keeps both images strict: find 5..7 genuine missing declarations (VC5-CTX-03). Receipt 20261016T212906848569Z.
+- CollideAgainstObjects (Server 5 B): `-0.5`/fsubr sign fold on `a + b*0.5f`; spellings and the TU constant table ruled out, count-invariant 0..48 (VC5-X87-03).
+- FitIntoPushawayPlanes (Server 5 B) and the other collision.cpp dot products: front-end count windows conflict, no K keeps all.
+- CDPlayDriver2 `??_GOursDPlayService`: stays out of line (inlining the virtual dtor breaks sibling vtable binding, VC5-CPP-05).
 - LMessageImpl::Read*FL (Client, 4 B each): inlined CheckAutoReset load order; count-unreachable at every probe position, so source form (receipt 20261016T193458520512Z).
 - DoSolidWMCollision (Client), InsideConvex (Client): argument-push / load-slot scheduling, end-pointer form and cross-product operand order.
 - IntersectLine (state record layout/frame), StartRendering (diffuse register allocation; `condition_mirrored` tags suggest VC5-EXP-06).
-- Closed since the 2026-10-14 list: model_LoadAnimation, trk_SetCurTime, ModelInit, internal_PushFunctionVar/PushConsoleVar, lasm_Process, model_Destroy, model_AddToStringList.
+- Closed since the 2026-10-14 list: CDPlayDriver2 ReceiveHost/ReceiveClient/ConnectTCP/InitializeAddress, internal_Printf, WriteHStringArgList, model_LoadAnimation, trk_SetCurTime, ModelInit, internal_PushFunctionVar/PushConsoleVar, lasm_Process, model_Destroy, model_AddToStringList.

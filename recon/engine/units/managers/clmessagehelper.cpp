@@ -13,12 +13,11 @@
 #include "servermgr_lt1.h"
 #include "clientmgr_lt1.h"
 #include "clmessagehelper.h"
+#include "stringmgr.h"
 
 struct ShellBindModule;
 class CBindModuleType;
 CBindModuleType*    sb_GetBindModule(ShellBindModule *pModule);
-DBYTE*              str_FormatString(CBindModuleType *hModule, int stringCode, va_list *marker, int *bufferLen);
-void                str_FreeStringBuffer(DBYTE *pBuffer);
 
 
 CLMessageHelper::CLMessageHelper(CClientMgr *pClientMgr)

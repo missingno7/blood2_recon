@@ -65,7 +65,7 @@ if (hr != DP_OK) return FALSE;
 
 **Why:** VC5 allocates stack slots per scope; inner-block locals are packed into slots whose previous owner is dead.
 
-**Experiment:** Move the local between function scope and the innermost block that uses it; for several locals try the debug-build declaration order.
+**Experiment:** Move the local between function scope and the innermost block that uses it; for several locals try the debug-build declaration order. A value reused for a second purpose (one local assigned twice) can be two named locals in the debug body: a distinct /Od slot that is stored and read across statements is a separate variable.
 
 **Do not apply when:** Only register choice differs (no stack offsets): see VC5-CTX-01.
 
@@ -388,6 +388,8 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Experiment:** Count native exits per image. Split `||`/`&&` guards into one `if` per condition (an /Od sibling shows them as separate `mov eax,N; jmp epilogue` blocks), or let guards fall through to one exit, as the native jumps show. When /O1 shows only a block reorder (VC5-CTL-01 hint), try the guard structure first: the reorder is often a downstream effect.
 
+**Do not apply when:** Which guards are separate is a per-guard fact: take it from the sibling/debug body. Splitting a guard whose exit is a large block (RETURN_ERROR) duplicates that block unless native has two (ConnectTCP: the lobby guard stays merged, 58 -> 152 B when split; the two later guards are separate in the debug body and close the function).
+
 ### VC5-CTL-04 — Loop form is mostly normalised; the loop's variable lifetimes are not
 
 *Evidence: CORPUS; scope: general; flags: any.*
@@ -429,6 +431,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 **Experiment:** Do not expect a gain; only try when native slot sharing suggests a scope boundary.
 
 **Corpus measurement** (share of perturbed matching functions whose code changed, per mode and site count): else_after_return: O1 6% of 51, O2 3% of 63
+
+### VC5-CTL-07 — Failure exit of an infinite loop: else-return or break, not an inline return
+
+*Evidence: PROVEN; scope: general; flags: any.*
+
+**Symptom:** In a while(1) receive/poll loop, native jumps from the failed test straight to the loop head or past the loop, and the return-FALSE block sits after the loop; ours places a `xor eax,eax; jmp` block in the middle and a jne/jmp pair before the success block.
+
+**Source construct:** `if (r == OK) { ... } else return FALSE;` at the end of the loop body, or `if (r != OK) break; ... } return FALSE;`, versus `if (r != OK) return FALSE;` at the top of the body.
+
+**Why:** VC5 keeps the failure exit where the source puts it; in the /Od sibling a branch return is `mov eax,X; jmp epilogue` emitted inline, so a forward jump from the test to a value-setting block placed after the loop identifies the else/break structure.
+
+**Experiment:** Read the /Od sibling's jump targets for the loop's failure test and write the matching structure (else-return and break forms gave identical release code here).
+
+**Do not apply when:** Loops whose exits are all inline returns in the sibling body.
 
 ## Inline expansion and wrappers
 
@@ -486,17 +502,17 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Do not apply when:** The helper is static/inline and native inlines it everywhere (then keep it if the sibling has it).
 
-### VC5-INL-05 — /O1 leaves multi-statement inline members out of line
+### VC5-INL-05 — /O1 leaves multi-statement inline members out of line; /O2 expands them
 
 *Evidence: PROVEN; scope: optimization-specific; flags: O1.*
 
-**Symptom:** At /O1 native calls an inline member (or the arithmetic appears expanded where the source used a method); /O2 inlines the same member.
+**Symptom:** At /O1 native calls an inline member (or the arithmetic appears expanded where the source used a method); /O2 inlines the same member. Typical pair: the Server (/O1) copy of a constructor/destructor/helper is strict and called, while in the Client (/O2) image no out-of-line copy exists natively and every caller expands it; ours then has UNPROVEN Client-only copies and calls them (tags ours_calls_tu_function / native_calls_tu_function).
 
-**Source construct:** Class-body inline methods (MagSqr, operators, GetSpaceLeft) versus macros or explicit arithmetic.
+**Source construct:** Whether a member (constructor, destructor, small helper such as Reset) is declared inline (in-class or with the inline keyword); macros/explicit arithmetic versus a method.
 
 **Why:** The /O1 inliner only expands trivial bodies; inline arithmetic in an /O1 image means the source used a macro or wrote the arithmetic.
 
-**Experiment:** Use the macro/explicit form where the /O1 image has inline arithmetic; keep the method call where it has a call.
+**Experiment:** Make the member inline when /O2 expands it and /O1 calls it, then re-verify the whole object: callers that exceed the per-caller budget still call it (VC5-INL-01), which keeps the out-of-line copy native has. Watch for vtable/deleting-destructor side effects in other objects (VC5-CPP-05).
 
 ### VC5-INL-06 — inline on an explicit specialization changes callers
 
@@ -618,7 +634,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Why:** Front-end numbers depend only on what precedes the function; back-end numbers start after the whole TU's front end, so declarations after the function and earlier inline expansions move them.
 
-**Experiment:** Scan K at --at end (back end only), --at before:FUNC (own front end) and --at top (both). Only end reaches it: look for inline patterns of earlier functions or declarations after it. Only before: reaches it: look for locals/declarations preceding it.
+**Experiment:** Scan K at --at end (back end only), --at before:FUNC (own front end) and --at top (both). Then move the before: anchor upwards (bisect) to localise where the missing symbols must be; look for genuine declarations of that region (library prototypes, headers, file-static state); never keep filler.
 
 ### VC5-CTX-04 — A correct change in A can break a strict B (cross-function coupling)
 
@@ -720,6 +736,18 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Experiment:** Match the native sequence of constructor and assignment.
 
+### VC5-CPP-05 — Inlining a virtual destructor can make sibling vtables bind ambiguously
+
+*Evidence: INDICATED; scope: tu-context; flags: any.*
+
+**Symptom:** After making a virtual destructor inline, functions in another object that store a vtable (ctor/dtor of a sibling class) drop from EXACT to CODEGEN_EQUIVALENT with new binding conflicts on two ??_7 vtables.
+
+**Source construct:** inline versus out-of-line virtual destructor of a small polymorphic class whose vtable shape equals another class's.
+
+**Why:** The scalar deleting destructor then expands the body and the two classes' vtables become content-identical, so the verifier can no longer bind each vtable to its native copy (strict requires unambiguous targets).
+
+**Experiment:** Keep that destructor out of line (accept its ??_G residue) and record the conflict; check vtable binding conflicts in the whole-image search, not only the object.
+
 ## Floating point (x87)
 
 ### VC5-X87-01 — Commutative x87 operand order is context, not term order
@@ -747,6 +775,18 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 **Why:** c2 rewrites x += c as x - (-c) and x / c as x * (1/c) when exact; the source form is still the addition/division.
 
 **Experiment:** Write the natural source constant; do not invent the negated constant.
+
+### VC5-X87-03 — A parenthesised float product as an operand changes evaluation order
+
+*Evidence: HYPOTHESIS; scope: hypothesis; flags: O1.*
+
+**Symptom:** a + b*c compiles to fmul [-c]; fsubr [a] in ours where native has fmul [c]; fadd [a], with the same evaluation order.
+
+**Source construct:** `a + (b * c)` versus `a + b * c` (parentheses around one operand or the whole expression are inert).
+
+**Why:** With the product parenthesised, VC5 evaluated it first (the /Od order) and dropped the sign fold; without parentheses it evaluated a first and folded c into -c. Neither spelling reproduced native, which evaluates a first without the fold.
+
+**Experiment:** Try parenthesisation only as an evaluation-order lever; the sign fold itself was not reached by spelling (order, 2.0 / 2 divisors, double constants, casts) or by the TU's -0.5 constant (removing it changed nothing).
 
 ## Flags and compiler builds
 
@@ -877,7 +917,7 @@ memcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /
 
 **Symptom:** x87/register residue that resisted flag and pragma changes.
 
-**Source construct:** Compiler flag variants (/G3-/G6, /Op, /Oy-, /Ob1) for engine x87 residue; /YX for the engine; #pragma inline_depth(0) (also suppresses wanted inlining); explicit instantiation alone for a specialization; reordering local declarations for a context residue.
+**Source construct:** Compiler flag variants (/G3-/G6, /Op, /Oy-, /Ob1) for engine x87 residue; /YX for the engine; #pragma inline_depth(0) (also suppresses wanted inlining); explicit instantiation alone for a specialization; reordering local declarations for a context residue. Also inert (2026-10-16): declaration forms for internal_Pow's extra frame slot (5 variants; count-unreachable top 0..63, end 0..31); spill-reload order of CheckIntersectOnMovement (count-unreachable top 0..127, end 0..63).
 
 **Why:** Each was tried on real residues and changed nothing or broke other functions.
 
@@ -893,7 +933,7 @@ memcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /
 
 **Source construct:** Statement boundaries, every inline call (calls in /Od), each named local (own [ebp-N] slot), return-in-branch shapes (`mov eax,N; jmp epilogue`), class-local constructors in declaration order.
 
-**Why:** An /Od build of the same or an ancestor codebase preserves the source shape that /O1-/O2 erase; release bytes still win where they disagree (debug-only asserts, older field offsets).
+**Why:** An /Od build of the same or an ancestor codebase preserves the source shape that /O1-/O2 erase; release bytes still win where they disagree (debug-only asserts, older field offsets). Several levers are usually jointly necessary: InitializeAddress was inert to each single lever (result local, split guards, session local) and exact with the complete debug form; a mechanical sweep applying one KB transformation at a time to all 185 unresolved engine functions (3,682 variants) produced 37 small improvements and no strict function.
 
 **Experiment:** Map the function to the unoptimised build (neighbouring functions keep link order), copy its statement and accessor forms, then iterate against the optimised oracle.
 

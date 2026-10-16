@@ -32,7 +32,7 @@ python scripts/compiler_kb.py query --text "memcpy struct copy" [--symptom nativ
 * `try` compiles the TU in scratch with a candidate body (seconds) and prints the remaining instruction diff,
   differing bytes and ranked rules. `search.py` stays the regression-checked step; its output lines and
   receipts now carry `hints=` rule ids for every non-strict image.
-* Hints come in three lists: `likely` (rules calibrated on the corpus, with probability `p`),
+* Hints come in three lists: `likely` (rules calibrated on the corpus, with a relative `corpus_score` -- not a probability),
   `also_consider` (rules whose symptom predicate matches but which the corpus cannot calibrate, ranked by tag
   specificity) and `already_falsified` (inert spellings: do not spend experiments there).
 * Symptom tags describe NATIVE vs OURS (`regalloc_only`, `reorder_only`/`store_reorder`, `x87_operand_order`,
@@ -84,6 +84,7 @@ reference; `refs`; `corpus_transforms` naming the miner transformations that mea
 | semantic controls (constant / comparison changed) -> VC5-SEM-01 | 145 | 84-90% | 85-93% | |
 | context control (count shift only) -> VC5-CTX-01 | 77 | 53% | 56% | |
 | real historical strict gains, pre-fix source replayed | 75 | 27% | 43% (48% of the 5 shown) | |
+| same after pass 2 (exact TU-call tags, 77 cases) | 77 | 27% | 40% (47% shown) | pass-1 tree 28/41/47 |
 
 * First (hand-written predicates) version: 31.9% / 48.2% held out, below the prior — kept as the reason for the
   calibrated model. Relocation normalisation (found by the real-object test) raised held out to 58.7% / 78.2%.
@@ -120,6 +121,43 @@ effect of the merged guard); the Read*FL load-order family is count-unreachable 
 insight receipt 20261016T193458520512Z); HNode::Load exposed an extractor false positive (`and [m],0` counted
 as a read; fixed) and an open zero-register-CSE pattern (VC5-EXP-09, hypothesis). Partial, recorded for
 resumption: ReceiveClient (Server 177 -> 117, Client 416 -> 46), ConnectTCP (58 -> 28 / 132 -> 72).
+
+## Pass 2: knowledge-assisted matching (2026-10-16)
+
+Strict: Client 2213 -> 2232 rows (335,514 -> 339,802 B), Server 1640 -> 1648 (185,643 -> 187,258 B); zero strict
+losses (every promotion through `promote.py`). Closed: all of `DPlayDriver2.obj` except `??_GOursDPlayService`
+(ReceiveHost, ReceiveClient, ConnectTCP, InitializeAddress, the inline ctors/dtors and the template copies they
+release), `lasm` internal_Printf (both images), `clmessagehelper` WriteHStringArgList.
+
+What the KB contributed, honestly: the levers that closed functions were VC5-DIA-01 (write the complete /Od
+statement form), VC5-INL-05 (inline members: /O1 calls, /O2 expands), VC5-CTL-07 (new: loop failure exit as
+else-return/break), VC5-CTL-03 (per-guard evidence) and VC5-CTX-03 (anchor bisection: internal_Printf needed the
+library prototypes before line 149). The calibrated `likely` list was right for none of the closing levers;
+the exact TU-call tags (`ours_calls_tu_function`/`native_calls_tu_function`, compared by native RVA) were the
+retrieval change that pointed at INL-05 directly. Misleading: CTL-01 for merged guards (pass 1), mechanical
+guard splitting for ConnectTCP's lobby guard (58 -> 152 B), inlining `~OursDPlayService` (VC5-CPP-05: sibling
+vtables bind ambiguously).
+
+Measurements:
+* Repair sweep (`vc5mine.py repair`): each KB transformation applied alone to the 185 unresolved engine
+  functions, 3,682 variants: 37 small improvements, **0 strict**. Single mechanical levers do not close real
+  residues; levers are jointly necessary (VC5-DIA-01).
+* Retrieval: name-based TU-call tags gave false positives (replaced by address-based ones); promoting
+  `bool_idiom` by evidence lowered history top-3 (reverted); giving the new `stack_slot_differs` /
+  `x87_sign_form` tags the evidence lead lowered history top-1 28% -> 23% (they fire inside large structural
+  diffs; kept as plain predicate tags).
+
+Parked with evidence (next experiments in the rules named):
+* GrowDim (Server 13 B): exact with the debug body's separate half-range local (VC5-LOC-03), but that symbol
+  costs Client MaybeCollideWorldModel; K = 5..7 extra symbols anywhere from the file top to line 1346 keep every
+  function strict in both images (VC5-CTX-03) -- look for genuine missing declarations, not filler.
+* CollideAgainstObjects (Server 5 B): `a + b*0.5f` compiles to a folded `-0.5`/fsubr; 13 spellings and the TU
+  constant table ruled out; parenthesising the product changes evaluation order (VC5-X87-03, hypothesis).
+* FitIntoPushawayPlanes, collision.cpp dot products: front-end count windows conflict (no K keeps all).
+* effects Rotate_Init (>= 11 symbols before it), model_GenerateGeometry (24..39 before line ~1000),
+  gr_SetupTransformation (1 symbol), internal_Pow / CheckIntersectOnMovement (count-unreachable: source form),
+  CSoundMgr ctor (CPacket header family), w_DoLightLookup (best private 839 -> 539 / 1174 -> 959),
+  ic_ReadCompressWorldPosition (x87), ours_InterpolateAnimNodesRecursive (VC5-CPP-06 atexit stubs).
 
 ## Extending it
 

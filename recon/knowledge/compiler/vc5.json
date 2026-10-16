@@ -204,16 +204,22 @@
     "any": [
      "native_more_stack",
      "native_fewer_stack",
-     "frame_differs"
+     "frame_differs",
+     "stack_slot_differs"
     ]
    },
    "symptom": "Frame size or stack-slot offsets differ while the instruction skeleton is the same; native reuses a dead parameter/local slot or does not.",
    "construct": "Where a local is declared: inside a nested block (VC5 overlays it on dead slots, including dead parameter slots) or at function scope (own slot).",
    "explanation": "VC5 allocates stack slots per scope; inner-block locals are packed into slots whose previous owner is dead.",
-   "experiment": "Move the local between function scope and the innermost block that uses it; for several locals try the debug-build declaration order.",
+   "experiment": "Move the local between function scope and the innermost block that uses it; for several locals try the debug-build declaration order. A value reused for a second purpose (one local assigned twice) can be two named locals in the debug body: a distinct /Od slot that is stored and read across statements is a separate variable.",
    "not_when": "Only register choice differs (no stack offsets): see VC5-CTX-01.",
    "evidence": {
     "examples": [
+     {
+      "function": "GrowDim (Server 13 B parameter-slot swap -> 0: the half-range is its own local, debug 0x38943 [ebp-0x88], not a reuse of fDiff; parked for the Client counter, see VC5-CTX-03)",
+      "image": "Server.dll",
+      "ref": "recon/results/20261016T212906848569Z-claude-kb2-5748725b3034.json"
+     },
      {
       "function": "CSoundInstance::Set3DSample (fReverbMix moved to function scope)",
       "image": "Client.exe",
@@ -241,7 +247,8 @@
     "any": [
      "sib_order",
      "native_more_stack",
-     "native_fewer_stack"
+     "native_fewer_stack",
+     "stack_slot_differs"
     ]
    },
    "symptom": "Stack-slot order or [a+b] address operand order differs.",
@@ -675,7 +682,8 @@
    "symptoms": {
     "any": [
      "immediate_differs",
-     "size_differs"
+     "size_differs",
+     "x87_sign_form"
     ]
    },
    "symptom": "Native adds two constants separately (add 1 ... add 7) where ours adds 8 (or the reverse).",
@@ -1018,7 +1026,7 @@
    "construct": "One guard per statement (`if (!a) return 0; if (!b) return 0;`) versus a merged condition (`if (!a || !b) return 0;`); separate guard returns versus nested conditions / goto-to-one-exit / flag-and-fall-through; separate error blocks versus one goto Error label.",
    "explanation": "At /O2 every separate `return` statement gets its own epilogue copy (xor eax,eax; pop; add esp; ret), while one merged condition shares a single exit; at /O1 the exits are merged but their position (and hence block order and jump polarity) still follows the statement structure. VC5 tail-merges identical error blocks in some forms, so the exit structure is largely visible.",
    "experiment": "Count native exits per image. Split `||`/`&&` guards into one `if` per condition (an /Od sibling shows them as separate `mov eax,N; jmp epilogue` blocks), or let guards fall through to one exit, as the native jumps show. When /O1 shows only a block reorder (VC5-CTL-01 hint), try the guard structure first: the reorder is often a downstream effect.",
-   "not_when": "",
+   "not_when": "Which guards are separate is a per-guard fact: take it from the sibling/debug body. Splitting a guard whose exit is a large block (RETURN_ERROR) duplicates that block unless native has two (ConnectTCP: the lobby guard stays merged, 58 -> 152 B when split; the two later guards are separate in the debug body and close the function).",
    "evidence": {
     "examples": [
      {
@@ -1030,6 +1038,11 @@
       "function": "CDPlayDriver2::JoinSession (split guards + one HRESULT local; each lever alone insufficient)",
       "image": "Client.exe+Server.dll",
       "ref": "recon/results/20261016T192644456367Z-claude-kb-0facd6b3541f.json"
+     },
+     {
+      "function": "CDPlayDriver2::ConnectTCP (two separate RETURN_ERROR guards after a merged one, from debug 0x18997)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T203331469839Z-worker-d38feee251d2.json"
      },
      {
       "function": "TCPDriver::ReadInternalPacket / UpdateQuery (fall through to the disconnect test)",
@@ -1158,6 +1171,47 @@
     ]
    },
    "keywords": "else after return"
+  },
+  {
+   "id": "VC5-CTL-07",
+   "section": "control",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Failure exit of an infinite loop: else-return or break, not an inline return",
+   "symptoms": {
+    "any": [
+     "block_reorder",
+     "branch_flip",
+     "size_differs"
+    ],
+    "none": [
+     "condition_differs",
+     "immediate_differs"
+    ]
+   },
+   "symptom": "In a while(1) receive/poll loop, native jumps from the failed test straight to the loop head or past the loop, and the return-FALSE block sits after the loop; ours places a `xor eax,eax; jmp` block in the middle and a jne/jmp pair before the success block.",
+   "construct": "`if (r == OK) { ... } else return FALSE;` at the end of the loop body, or `if (r != OK) break; ... } return FALSE;`, versus `if (r != OK) return FALSE;` at the top of the body.",
+   "explanation": "VC5 keeps the failure exit where the source puts it; in the /Od sibling a branch return is `mov eax,X; jmp epilogue` emitted inline, so a forward jump from the test to a value-setting block placed after the loop identifies the else/break structure.",
+   "experiment": "Read the /Od sibling's jump targets for the loop's failure test and write the matching structure (else-return and break forms gave identical release code here).",
+   "not_when": "Loops whose exits are all inline returns in the sibling body.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CDPlayDriver2::ReceiveHost (Server 320 -> 0, Client 554 -> 0 with the debug locals/accessor forms)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T203331469839Z-worker-d38feee251d2.json"
+     },
+     {
+      "function": "CDPlayDriver2::ReceiveClient (Server 177 -> 0, Client 416 -> 0)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T203331469839Z-worker-d38feee251d2.json"
+     }
+    ]
+   },
+   "keywords": "loop break else return receive poll exit layout"
   },
   {
    "id": "VC5-INL-01",
@@ -1328,7 +1382,7 @@
    "applies": {
     "opt": "O1"
    },
-   "title": "/O1 leaves multi-statement inline members out of line",
+   "title": "/O1 leaves multi-statement inline members out of line; /O2 expands them",
    "symptoms": {
     "any": [
      "native_calls_more",
@@ -1337,13 +1391,18 @@
      "native_calls_tu_function"
     ]
    },
-   "symptom": "At /O1 native calls an inline member (or the arithmetic appears expanded where the source used a method); /O2 inlines the same member.",
-   "construct": "Class-body inline methods (MagSqr, operators, GetSpaceLeft) versus macros or explicit arithmetic.",
+   "symptom": "At /O1 native calls an inline member (or the arithmetic appears expanded where the source used a method); /O2 inlines the same member. Typical pair: the Server (/O1) copy of a constructor/destructor/helper is strict and called, while in the Client (/O2) image no out-of-line copy exists natively and every caller expands it; ours then has UNPROVEN Client-only copies and calls them (tags ours_calls_tu_function / native_calls_tu_function).",
+   "construct": "Whether a member (constructor, destructor, small helper such as Reset) is declared inline (in-class or with the inline keyword); macros/explicit arithmetic versus a method.",
    "explanation": "The /O1 inliner only expands trivial bodies; inline arithmetic in an /O1 image means the source used a macro or wrote the arithmetic.",
-   "experiment": "Use the macro/explicit form where the /O1 image has inline arithmetic; keep the method call where it has a call.",
+   "experiment": "Make the member inline when /O2 expands it and /O1 calls it, then re-verify the whole object: callers that exceed the per-caller budget still call it (VC5-INL-01), which keeps the out-of-line copy native has. Watch for vtable/deleting-destructor side effects in other objects (VC5-CPP-05).",
    "not_when": "",
    "evidence": {
     "examples": [
+     {
+      "function": "DPlayDriver2: CDPlayDriver2/OursDPlaySession/OursBufferedDPlaySession ctors and dtors, Reset, InitializeFields inline -> dp2_CreateDriver, AddSession, Init, 2 scalar deleting dtors, 4 template copies strict (Client), ctors strict (Server)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T203331469839Z-worker-d38feee251d2.json"
+     },
      {
       "function": "CalcMotion / model_LoadAnimation (VEC_MAGSQR, not DVector::MagSqr)",
       "image": "Server.dll",
@@ -1683,10 +1742,20 @@
    "symptom": "A context-type residue (VC5-CTX-01) that you need to locate.",
    "construct": "Where the missing symbols are: before the function (front end), anywhere in the TU incl. after it (back end), or in earlier functions' inline expansions.",
    "explanation": "Front-end numbers depend only on what precedes the function; back-end numbers start after the whole TU's front end, so declarations after the function and earlier inline expansions move them.",
-   "experiment": "Scan K at --at end (back end only), --at before:FUNC (own front end) and --at top (both). Only end reaches it: look for inline patterns of earlier functions or declarations after it. Only before: reaches it: look for locals/declarations preceding it.",
+   "experiment": "Scan K at --at end (back end only), --at before:FUNC (own front end) and --at top (both). Then move the before: anchor upwards (bisect) to localise where the missing symbols must be; look for genuine declarations of that region (library prototypes, headers, file-static state); never keep filler.",
    "not_when": "",
    "evidence": {
     "examples": [
+     {
+      "function": "MoveObject.cpp: the genuine GrowDim local costs Client MaybeCollideWorldModel; K = 5..7 at any anchor from the file top to line 1346 keeps every function strict in both images (window-edge canonical: the TU lacks 5..7 genuine symbols before ChangeObjectDimensions)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T212906848569Z-claude-kb2-5748725b3034.json"
+     },
+     {
+      "function": "internal_Printf (Server/Client): top K>=9, before:g_lasm_stack K>=10, nothing after line 149 -> hoisting the library prototypes there closes both images",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T205501327145Z-worker-c85fd7048452.json"
+     },
      {
       "function": "ReallySendPacket (front end, 8 of every 16)",
       "image": "Client.exe",
@@ -1982,6 +2051,58 @@
    "keywords": "constructor initializer assignment default construction"
   },
   {
+   "id": "VC5-CPP-05",
+   "section": "cpp",
+   "tier": "INDICATED",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Inlining a virtual destructor can make sibling vtables bind ambiguously",
+   "symptoms": {},
+   "symptom": "After making a virtual destructor inline, functions in another object that store a vtable (ctor/dtor of a sibling class) drop from EXACT to CODEGEN_EQUIVALENT with new binding conflicts on two ??_7 vtables.",
+   "construct": "inline versus out-of-line virtual destructor of a small polymorphic class whose vtable shape equals another class's.",
+   "explanation": "The scalar deleting destructor then expands the body and the two classes' vtables become content-identical, so the verifier can no longer bind each vtable to its native copy (strict requires unambiguous targets).",
+   "experiment": "Keep that destructor out of line (accept its ??_G residue) and record the conflict; check vtable binding conflicts in the whole-image search, not only the object.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "~OursDPlayService inline -> TCPDriver ctor/dtor CODEGEN_EQUIVALENT, ??_7OursDPlayBaseService / ??_7TCPService conflicts",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T202837171353Z-claude-kb2-00be7201cf91.json"
+     }
+    ]
+   },
+   "keywords": "virtual destructor inline vtable binding conflict deleting destructor"
+  },
+  {
+   "id": "VC5-CPP-06",
+   "section": "cpp",
+   "tier": "HYPOTHESIS",
+   "scope": "project-specific",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "atexit stubs for local statics imply the class had a destructor",
+   "symptoms": {},
+   "symptom": "Native registers 1-byte `ret` destructor stubs with atexit for function-local static vector objects; ours registers none (or atexit(0)).",
+   "construct": "A (trivial) destructor declared in the vector class header.",
+   "explanation": "VC5 emits a static-destructor thunk and atexit registration only for classes with a destructor.",
+   "experiment": "Header-level decision (shared header): measure with a private full build before changing the class.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "ours_InterpolateAnimNodesRecursive static DVectors (Server 0x14f55/0x14f56 ret stubs)",
+      "image": "Server.dll",
+      "ref": "candidates/claude-kb2-w1/SUMMARY.md (worker, 2026-10-16)"
+     }
+    ]
+   },
+   "keywords": "atexit static local destructor stub dvector header"
+  },
+  {
    "id": "VC5-X87-01",
    "section": "x87",
    "tier": "PROVEN",
@@ -2027,7 +2148,8 @@
    "title": "VC5 canonicalises float constants",
    "symptoms": {
     "any": [
-     "immediate_differs"
+     "immediate_differs",
+     "x87_sign_form"
     ]
    },
    "symptom": "Native uses -0.5 with fsub where the source says += 0.5f, or multiplies by -0.0025 for / 400.0f.",
@@ -2045,6 +2167,37 @@
     ]
    },
    "keywords": "float constant fsub negative division reciprocal"
+  },
+  {
+   "id": "VC5-X87-03",
+   "section": "x87",
+   "tier": "HYPOTHESIS",
+   "scope": "hypothesis",
+   "applies": {
+    "opt": "O1"
+   },
+   "title": "A parenthesised float product as an operand changes evaluation order",
+   "symptoms": {
+    "any": [
+     "x87_sign_form",
+     "x87_operand_order"
+    ]
+   },
+   "symptom": "a + b*c compiles to fmul [-c]; fsubr [a] in ours where native has fmul [c]; fadd [a], with the same evaluation order.",
+   "construct": "`a + (b * c)` versus `a + b * c` (parentheses around one operand or the whole expression are inert).",
+   "explanation": "With the product parenthesised, VC5 evaluated it first (the /Od order) and dropped the sign fold; without parentheses it evaluated a first and folded c into -c. Neither spelling reproduced native, which evaluates a first without the fold.",
+   "experiment": "Try parenthesisation only as an evaluation-order lever; the sign fold itself was not reached by spelling (order, 2.0 / 2 divisors, double constants, casts) or by the TU's -0.5 constant (removing it changed nothing).",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CollideAgainstObjects m_MoveRadius (Server 5 B; 13 spellings: 3 inert, parenthesised product 129 B, others worse; count-invariant 0..48)",
+      "image": "Server.dll",
+      "ref": "candidates/claude-kb2/mo (2026-10-16, compiler_kb try)"
+     }
+    ]
+   },
+   "keywords": "parentheses evaluation order x87 sign fold fsubr constant negation"
   },
   {
    "id": "VC5-FLG-01",
@@ -2341,7 +2494,7 @@
     ]
    },
    "symptom": "x87/register residue that resisted flag and pragma changes.",
-   "construct": "Compiler flag variants (/G3-/G6, /Op, /Oy-, /Ob1) for engine x87 residue; /YX for the engine; #pragma inline_depth(0) (also suppresses wanted inlining); explicit instantiation alone for a specialization; reordering local declarations for a context residue.",
+   "construct": "Compiler flag variants (/G3-/G6, /Op, /Oy-, /Ob1) for engine x87 residue; /YX for the engine; #pragma inline_depth(0) (also suppresses wanted inlining); explicit instantiation alone for a specialization; reordering local declarations for a context residue. Also inert (2026-10-16): declaration forms for internal_Pow's extra frame slot (5 variants; count-unreachable top 0..63, end 0..31); spill-reload order of CheckIntersectOnMovement (count-unreachable top 0..127, end 0..63).",
    "explanation": "Each was tried on real residues and changed nothing or broke other functions.",
    "experiment": "Use the count probe and genuine-declaration search instead.",
    "not_when": "",
@@ -2375,11 +2528,16 @@
    },
    "symptom": "Structural or call-list differences you cannot explain from the optimised code alone.",
    "construct": "Statement boundaries, every inline call (calls in /Od), each named local (own [ebp-N] slot), return-in-branch shapes, class-local constructors in declaration order.",
-   "explanation": "An /Od build of the same or an ancestor codebase preserves the source shape that /O1-/O2 erase; release bytes still win where they disagree (debug-only asserts, older field offsets).",
-   "experiment": "Map the function to the debug build, copy its statement and accessor forms, then iterate against the release oracle.",
+   "explanation": "An /Od build of the same or an ancestor codebase preserves the source shape that /O1-/O2 erase; release bytes still win where they disagree (debug-only asserts, older field offsets). Several levers are usually jointly necessary: InitializeAddress was inert to each single lever (result local, split guards, session local) and exact with the complete debug form; a mechanical sweep applying one KB transformation at a time to all 185 unresolved engine functions (3,682 variants) produced 37 small improvements and no strict function.",
+   "experiment": "Map the function to the debug build, write its complete statement form (locals, accessor calls, guard and loop structure, statement order), then iterate against the release oracle and bisect only after a full-form attempt.",
    "not_when": "Operand order of debug (x87, dot/cross products) is not authoritative for release code; at /Od the frame order of locals follows a hash of their names, not their declaration order, so do not infer declaration order from debug slot offsets.",
    "evidence": {
     "examples": [
+     {
+      "function": "DPlayDriver2 pass 2: ReceiveHost, ReceiveClient, ConnectTCP, InitializeAddress (both images) from debug forms",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T203331469839Z-worker-d38feee251d2.json"
+     },
      {
       "function": "DPlayDriver2.cpp: EnumerateSessions, JoinSession, SetDesc, GetPublic, Term (5 Server + 4 Client rows from debug-body forms, 2026-10-16)",
       "image": "Client.exe+Server.dll",

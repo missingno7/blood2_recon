@@ -30,6 +30,8 @@ describe the difference, never which side is right. Tags (all optional):
   branch_flip          complementary conditional jumps at aligned positions (condition/layout form)
   block_reorder        same blocks in another order (equal once jcc polarity is ignored): branch layout
   condition_mirrored   jl<->jg style mirrored conditions / fcom status masks: comparison operand order
+  stack_slot_differs   the same instruction addresses another stack/parameter slot (slot assignment, scope)
+  x87_sign_form        fadd on one side, fsub/fsubr on the other at the same place (sign folded into a constant)
   ours_calls_tu_function / native_calls_tu_function   one side calls a function our TU defines and the other
                        does not (inline member expanded there: inline keyword, /O1 vs /O2, per-caller budget)
   branch_count_differs number of conditional jumps differs
@@ -167,7 +169,7 @@ def symptoms(native, ours, local=None):
             tags.append('x87_operand_order')
     # aligned pairwise features
     sm = difflib.SequenceMatcher(None, [i.l2 for i in a], [i.l2 for i in b], autojunk=False)
-    flips = conds = imms = disps = sibs = mirrors = 0
+    flips = conds = imms = disps = sibs = mirrors = slots = signs = 0
     for op, i1, i2, j1, j2 in sm.get_opcodes():
         if op not in ('equal', 'replace') or i2 - i1 != j2 - j1:
             continue
@@ -190,6 +192,14 @@ def symptoms(native, ours, local=None):
             if _sib_swap(x.text, y.text):
                 sibs += 1
                 continue
+            if x.mn == y.mn and STACK.search(x.text) and STACK.search(y.text) and \
+                    re.sub(r'0x[0-9a-f]+|\b\d+\b', 'N', x.text) == re.sub(r'0x[0-9a-f]+|\b\d+\b', 'N', y.text):
+                slots += 1                            # same instruction on another stack slot / parameter slot
+                continue
+            if x.mn.startswith('f') and y.mn.startswith('f') and x.mn != y.mn and \
+                    {x.mn.rstrip('p').rstrip('r'), y.mn.rstrip('p').rstrip('r')} == {'fadd', 'fsub'}:
+                signs += 1                            # a + b*c versus a - b*c' (sign folded into the constant)
+                continue
             if x.l1 != y.l1 and x.mn == y.mn:
                 ox = REGS.sub('R', x.l0.split(None, 1)[-1]) if ' ' in x.l0 else ''
                 oy = REGS.sub('R', y.l0.split(None, 1)[-1]) if ' ' in y.l0 else ''
@@ -211,6 +221,8 @@ def symptoms(native, ours, local=None):
     if imms: tags.append('immediate_differs')
     if disps: tags.append('displacement_differs')
     if sibs: tags.append('sib_order')
+    if slots: tags.append('stack_slot_differs')
+    if signs: tags.append('x87_sign_form')
     out.update(branch_flips=flips, condition_changes=conds, immediate_changes=imms,
                displacement_changes=disps, sib_swaps=sibs, mirrored_conditions=mirrors)
     la, lb = sum(map(_nonstack_reads, a)), sum(map(_nonstack_reads, b))
@@ -786,7 +798,7 @@ KNOWN_TAGS = {'regalloc_only', 'reorder_only', 'reorder_regalloc', 'store_reorde
               'native_fewer_stack', 'frame_differs', 'saved_regs_differ', 'native_calls_more', 'ours_calls_more',
               'branch_flip', 'branch_count_differs', 'ret_count_differs', 'immediate_differs', 'displacement_differs',
               'condition_differs', 'bool_idiom', 'size_differs', 'structural', 'block_reorder', 'condition_mirrored',
-              'ours_calls_tu_function', 'native_calls_tu_function'}
+              'ours_calls_tu_function', 'native_calls_tu_function', 'stack_slot_differs', 'x87_sign_form'}
 
 
 # ------------------------------------------------------------------------------------------------

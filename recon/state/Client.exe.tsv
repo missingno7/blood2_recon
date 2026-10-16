@@ -989,6 +989,7 @@ clmessagehelper.obj	??0CLMessageHelper@@QAE@PAVCClientMgr@@@Z	0x11c90	32	EXACT_M
 clmessagehelper.obj	?GetWorld@CLMessageHelper@@UAEKAAPAUMainWorld_t@@@Z	0x121c0	48	EXACT_MATCH	recon/engine/units/managers/clmessagehelper.cpp
 clmessagehelper.obj	?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z	0x102c0	192	EXACT_MATCH	recon/engine/units/managers/clmessagehelper.cpp
 clmessagehelper.obj	?ReadObjectFL@CLMessageHelper@@UAEKPAVLMessageImpl@@AAPAVDObject@@@Z	0x11cb0	176	EXACT_MATCH	recon/engine/units/managers/clmessagehelper.cpp
+clmessagehelper.obj	?WriteHStringArgList@CLMessageHelper@@UAEKPAVLMessageImpl@@HPAPAD@Z	0x11f70	592	EXACT_MATCH	recon/engine/units/managers/clmessagehelper.cpp
 clmessagehelper.obj	?WriteObject@CLMessageHelper@@UAEKPAVLMessageImpl@@PAVDObject@@@Z	0x11d60	528	EXACT_MATCH	recon/engine/units/managers/clmessagehelper.cpp
 clmessagehelper.obj	?_DeleteAndDestroyArray@?$CMoArray@EVDefaultCache@@@@AAEXXZ	0xb000	32	EXACT_MATCH	recon/engine/units/managers/clmessagehelper.cpp
 cmoveabstract.obj	?CheckMaxPos@CMoveAbstract@@UAEXPAUMoveState@@PAV?$_CVector@M@@@Z	0x121f0	16	EXACT_MATCH	recon/engine/units/managers/cmoveabstract.cpp
