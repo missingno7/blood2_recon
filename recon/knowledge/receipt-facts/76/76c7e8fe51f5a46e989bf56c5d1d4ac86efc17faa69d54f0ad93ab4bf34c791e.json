@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"vc5phase scan: internal_Printf (Server) is strict for >=10 extra symbols before g_lasm_stack; hoisting the C library prototypes (declared in the original through headers at file scope) into that region makes it strict in Server and Client without losses."}

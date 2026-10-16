@@ -30,6 +30,8 @@ describe the difference, never which side is right. Tags (all optional):
   branch_flip          complementary conditional jumps at aligned positions (condition/layout form)
   block_reorder        same blocks in another order (equal once jcc polarity is ignored): branch layout
   condition_mirrored   jl<->jg style mirrored conditions / fcom status masks: comparison operand order
+  ours_calls_tu_function / native_calls_tu_function   one side calls a function our TU defines and the other
+                       does not (inline member expanded there: inline keyword, /O1 vs /O2, per-caller budget)
   branch_count_differs number of conditional jumps differs
   ret_count_differs    number of returns differs (epilogue merging / early-return form)
   immediate_differs    aligned instruction differs only in an immediate (constant / semantic)
@@ -124,8 +126,9 @@ def _sib_swap(x, y):
     return a != b and sorted(a) == sorted(b)
 
 
-def symptoms(native, ours):
-    """Tags + measures describing how OURS differs from NATIVE (lists of deltaclass.Insn)."""
+def symptoms(native, ours, local=None):
+    """Tags + measures describing how OURS differs from NATIVE (lists of deltaclass.Insn).
+    LOCAL: name keys of the functions our object defines (enables the *_calls_tu_function tags)."""
     a, b = _strip(list(native)), _strip(list(ours))
     A0, B0 = [i.l0 for i in a], [i.l0 for i in b]
     out = {'tags': [], 'native_insns': len(a), 'ours_insns': len(b),
@@ -229,6 +232,19 @@ def symptoms(native, ours):
     elif nb > na: tags.append('ours_calls_more')
     out['native_only_calls'] = sorted(k for k in ca if ca[k] > cb.get(k, 0) and k != '?')[:6]
     out['ours_only_calls'] = sorted(k for k in cb if cb[k] > ca.get(k, 0) and k != '?')[:6]
+    if local:
+        # A call to a function this TU defines, made on one side only: an inline member expanded on the other
+        # side (inline keyword, /O1 vs /O2, per-caller budget). Compared by native address, never by name:
+        # LOCAL = {our symbol: native RVA} for TU-defined functions whose native location is known;
+        # OURS_CALLS = our direct call target symbols.
+        native_targets = {i.call_rva for i in a if i.mn == 'call' and i.call_rva is not None}
+        ours_calls = set(getattr(local, 'ours_calls', ()))
+        mine = sorted(f for f in ours_calls if f in local and local[f] not in native_targets)
+        theirs = sorted(f for f, rv in local.items() if rv in native_targets and f not in ours_calls)
+        if mine:
+            tags.append('ours_calls_tu_function'); out['ours_tu_calls'] = mine[:4]
+        if theirs:
+            tags.append('native_calls_tu_function'); out['native_tu_calls'] = theirs[:4]
     ja = sum(1 for i in a if i.branch == 'cond'); jb = sum(1 for i in b if i.branch == 'cond')
     if ja != jb: tags.append('branch_count_differs')
     if sum(1 for i in a if i.mn.startswith('ret')) != sum(1 for i in b if i.mn.startswith('ret')):
@@ -302,6 +318,43 @@ def _insns_obj_patched(o, secidx, base, size, rva=None):
     return D._stack_addr_fix(out)
 
 
+class _Local(dict):
+    pass
+
+
+_RVAS = {}
+
+
+def _native_rvas(module):
+    """{symbol: native RVA} from accepted strict rows and manifest anchors of every suite (cached)."""
+    if module not in _RVAS:
+        sys.path.insert(0, os.path.join(ROOT, 'scripts', 'agent'))
+        import suites
+        out = {}
+        for suite in suites.SUITES:
+            for tu in suites.manifest(suite, ROOT).get('translation_units', []):
+                for f, v in tu.get('functions', {}).get(module, {}).items():
+                    out.setdefault(f, int(v, 16))
+        st = os.path.join(ROOT, 'recon', 'state', module + '.tsv')
+        if os.path.exists(st):
+            for line in open(st, encoding='utf-8').read().splitlines()[1:]:
+                c = line.split('	')
+                if len(c) > 3 and c[2].startswith('0x'):
+                    out[c[1]] = int(c[2], 16)
+        _RVAS[module] = out
+    return _RVAS[module]
+
+
+def tu_calls(module, o, secidx):
+    """LOCAL for symptoms(): TU-defined functions with a known native RVA, plus our direct call targets."""
+    import deltaclass as D
+    rvas = _native_rvas(module)
+    local = _Local((f[0], rvas[f[0]]) for f in D.obj_functions(o) if f[0] in rvas)
+    byidx = {s['index']: s for s in o.symbols}
+    local.ours_calls = {byidx[si]['name'] for va, si, typ in o.relocs(secidx) if typ == 20 and si in byidx}
+    return local
+
+
 def symptoms_for(module, image, objpath, sym, rva, size=None):
     """Symptoms of SYM in OBJPATH against IMAGE@RVA, or None when the object lacks the function."""
     import deltaclass as D
@@ -319,7 +372,7 @@ def symptoms_for(module, image, objpath, sym, rva, size=None):
     if end < len(data):                                  # a switch table follows the code: compare code only
         size = min(size, end)
     native = _renorm(D.insns_pe(image, rva, size, D.atlas_names(module)), pe.base, top)
-    return symptoms(native, ours)
+    return symptoms(native, ours, tu_calls(module, o, i))
 
 
 # ------------------------------------------------------------------------------------------------
@@ -488,27 +541,53 @@ def rank(tags, opt=None, compiler='vc5', text=None, top=3, include_negative=True
     # Open world: the calibrated families do not cover every cause. An uncalibrated rule whose predicate
     # matches a tag the corpus (almost) never produces outranks calibrated guesses below p = 0.5.
     spec = specific_tags(compiler) & set(tags or ())
+    unseen = unseen_tags(compiler) & set(tags or ())
     for i, (score, r) in enumerate(also):
-        sym = r.get('symptoms') or {}
-        if spec & set(sym.get('any', []) + sym.get('all', [])):
-            also[i] = (score, dict(r, specific=sorted(spec & set(sym.get('any', []) + sym.get('all', [])))))
+        sym = set((r.get('symptoms') or {}).get('any', []) + (r.get('symptoms') or {}).get('all', []))
+        extra = {}
+        if spec & sym:
+            extra['specific'] = sorted(spec & sym)
+        if unseen & sym:
+            # The corpus model never produces this tag: its scores say nothing about the cause, so a reviewed
+            # rule keyed on the tag is evidence-led and is shown before the corpus-scored rules.
+            extra['evidence_led'] = sorted(unseen & sym)
+            score += 1000
+        if extra:
+            also[i] = (score, dict(r, **extra))
     also.sort(key=lambda x: (-x[0], x[1]['id']))
     avoid.sort(key=lambda x: (-x[0], x[1]['id']))
     return ([r for _, r in likely[:top]], [r for _, r in also[:top]],
             [r for _, r in avoid[:2]] if include_negative else [])
 
 
+# Exact, address-based tags (not heuristics): when present they outrank corpus scores
+EVIDENCE_TAGS = {'ours_calls_tu_function', 'native_calls_tu_function'}
+
+
+def unseen_tags(compiler='vc5'):
+    """Exact tags the corpus model has never produced (no calibration exists for them)."""
+    return {t for t, r in tag_rates(compiler).items() if r == 0.0 and t in EVIDENCE_TAGS} if corpus(compiler) else set()
+
+
 def ranked_ids(tags, opt=None, compiler='vc5', top=3):
-    """The order an agent sees: calibrated rules by probability, then uncalibrated ones by tag specificity."""
+    """The order an agent sees: evidence-led rules (keyed on tags the corpus model has never seen), then the
+    corpus-scored rules, then the remaining uncalibrated predicate matches by tag specificity."""
     likely, also, _ = rank(tags, opt, compiler, top=3)
-    return [r['id'] for r in likely[:3] + also[:2]][:top]
+    lead = [r for r in also if r.get('evidence_led')]
+    rest = [r for r in also if not r.get('evidence_led')]
+    out = []
+    for r in lead[:1] + likely[:3] + lead[1:2] + rest[:2]:
+        if r['id'] not in out:
+            out.append(r['id'])
+    return out[:top]
 
 
 def brief(r):
     """Compact retrieval form: what to try, why, when not to, where the evidence is."""
     out = {'id': r['id'], 'tier': r['tier'], 'scope': r['scope'], 'title': r['title'],
            'try': r.get('experiment'), 'not_when': r.get('not_when') or None}
-    if 'p' in r: out['p'] = r['p']
+    if 'p' in r: out['corpus_score'] = r['p']
+    if r.get('evidence_led'): out['evidence_led'] = r['evidence_led']
     ev = r.get('evidence', {})
     ex = ev.get('examples', [])[:2]
     if ex: out['examples'] = ex
@@ -539,10 +618,12 @@ def hints_for(response_symptoms, opt=None, compiler='vc5', top=3):
     if not tags:
         return None
     likely, also, avoid = rank(tags, opt, compiler, top=top)
-    return {'symptoms': tags, 'likely': [brief(r) for r in likely[:3]], 'also_consider': [brief(r) for r in also[:2]],
+    return {'symptoms': tags, 'order': ranked_ids(tags, opt, compiler, 5),
+            'likely': [brief(r) for r in likely[:3]], 'also_consider': [brief(r) for r in also[:2]],
             'already_falsified': [{'id': r['id'], 'title': r['title']} for r in avoid],
             'scope': 'guidance from recon/knowledge/compiler; experiments, never proof (scripts/compiler_kb.py rule ID); '
-                     'p = calibrated on perturbed strict functions'}
+                     'corpus_score = share of the synthetic-perturbation model, NOT a probability that the rule '
+                     'fixes this function; evidence_led rules are keyed on symptoms that model has never seen'}
 
 
 def module_cflags(module):
@@ -564,7 +645,7 @@ def hint_ids(module, image, objpath, sym, rva, cflags=None, top=3):
         return None
     cflags = cflags or module_cflags(module)
     likely, also, avoid = rank(s['tags'], opt_of(cflags), compiler_of(module, cflags), top=top)
-    return {'tags': s['tags'], 'rules': ['%s(p=%.2f)' % (r['id'], r['p']) for r in likely] + [r['id'] for r in also],
+    return {'tags': s['tags'], 'rules': ranked_ids(s['tags'], opt_of(cflags), compiler_of(module, cflags), top),
             'avoid': [r['id'] for r in avoid]}
 
 
@@ -704,7 +785,8 @@ KNOWN_TAGS = {'regalloc_only', 'reorder_only', 'reorder_regalloc', 'store_reorde
               'x87_operand_order', 'sib_order', 'native_more_loads', 'native_fewer_loads', 'native_more_stack',
               'native_fewer_stack', 'frame_differs', 'saved_regs_differ', 'native_calls_more', 'ours_calls_more',
               'branch_flip', 'branch_count_differs', 'ret_count_differs', 'immediate_differs', 'displacement_differs',
-              'condition_differs', 'bool_idiom', 'size_differs', 'structural', 'block_reorder', 'condition_mirrored'}
+              'condition_differs', 'bool_idiom', 'size_differs', 'structural', 'block_reorder', 'condition_mirrored',
+              'ours_calls_tu_function', 'native_calls_tu_function'}
 
 
 # ------------------------------------------------------------------------------------------------
@@ -790,11 +872,14 @@ def _try_cli(a):
             for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, [x.l0 for x in na], [x.l0 for x in nb], autojunk=False).get_opcodes():
                 if op != 'equal':
                     diff += ['N %4x %s' % (x.off, x.text) for x in na[i1:i2]] + ['O %4x %s' % (x.off, x.text) for x in nb[j1:j2]] + ['--']
-            sm = symptoms(na, nb)
+            sm = symptoms(na, nb, tu_calls(module, o, i))
             cf = A.module_config(module)['cflags']
             out[module] = {'differing_bytes': S.compare(module, image, obj, fn['symbol'], rva, with_delta=False).get('differing_bytes'),
                            'tags': sm.get('tags'), 'rules': ranked_ids(sm.get('tags') or [], opt_of(cf), compiler_of(module, cf), top=5),
                            'diff': diff[:a.lines]}
+            calls = {k: sm[k] for k in ('ours_tu_calls', 'native_tu_calls', 'ours_only_calls', 'native_only_calls') if sm.get(k)}
+            if calls:
+                out[module]['calls'] = calls
             if peers is not None:
                 out[module]['peers'] = peers
         finally:

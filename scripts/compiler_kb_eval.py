@@ -177,7 +177,7 @@ def history(k=3, verbose=False):
         tot['cases'] += 1; tot['top1'] += hit1; tot['topk'] += hitk; tot['top5'] += hit5
         b = by[c['lever']]; b['cases'] += 1; b['top1'] += hit1; b['topk'] += hitk; b['top5'] += hit5
         if verbose:
-            print('%-5s %-12s %-44s %-28s -> %s' % ('HIT' if hitk else 'miss', c['image'][:12], c['function'][:44], ','.join(tags)[:28], ','.join(ids)))
+            print('%-5s %-12s %-44s %s -> %s' % ('HIT' if hitk else 'miss', c['image'][:12], c['function'][:44], ','.join(tags), ','.join(ids)))
     print('%-44s %5s %6s %6s %6s' % ('lever (historical strict gains)', 'cases', 'top1', 'top%d' % k, 'shown'))
     for lever, b in sorted(by.items(), key=lambda kv: -kv[1]['cases']):
         print('%-44s %5d %5.0f%% %5.0f%% %5.0f%%' % (lever[:44], b['cases'], 100.0 * b['top1'] / b['cases'],

@@ -891,6 +891,7 @@ lasm.obj	?internal_Less@@YAXPAULAsmMgr_t@@@Z	0x11cf5	94	EXACT_MATCH	recon/engine
 lasm.obj	?internal_LessOrEqual@@YAXPAULAsmMgr_t@@@Z	0x11d53	94	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_Mul@@YAXPAULAsmMgr_t@@@Z	0x119af	33	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_NotZero@@YAXPAULAsmMgr_t@@@Z	0x11b7d	94	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
+lasm.obj	?internal_Printf@@YAXPAULAsmMgr_t@@@Z	0x11db1	346	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_PushConsoleVar@@YAXXZ	0x118f0	40	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_PushFunctionVar@@YAXXZ	0x118b8	56	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_PushString@@YAXXZ	0x11846	58	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp

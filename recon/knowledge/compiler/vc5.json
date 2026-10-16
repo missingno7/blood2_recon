@@ -1171,7 +1171,8 @@
    "symptoms": {
     "any": [
      "native_calls_more",
-     "ours_calls_more"
+     "ours_calls_more",
+     "native_calls_tu_function"
     ]
    },
    "symptom": "Native calls an inline function out of line at its early call sites and inlines it at the late ones (or calls a nested callee out of line); ours inlines differently.",
@@ -1219,7 +1220,8 @@
    "symptoms": {
     "any": [
      "native_calls_more",
-     "ours_calls_more"
+     "ours_calls_more",
+     "native_calls_tu_function"
     ]
    },
    "symptom": "Native inlines A, B, C but calls a nested D out of line; ours inlines D.",
@@ -1252,7 +1254,8 @@
      "regalloc_only",
      "reorder_regalloc",
      "native_more_loads",
-     "native_fewer_loads"
+     "native_fewer_loads",
+     "ours_calls_tu_function"
     ]
    },
    "symptom": "Same operations, different register allocation or load placement, where ours writes the member expression inline.",
@@ -1292,7 +1295,8 @@
    "title": "A helper with no native copy anywhere is a reconstruction artifact",
    "symptoms": {
     "any": [
-     "ours_calls_more"
+     "ours_calls_more",
+     "ours_calls_tu_function"
     ]
    },
    "symptom": "Ours calls (or emits) a helper that has no counterpart in the image.",
@@ -1328,7 +1332,9 @@
    "symptoms": {
     "any": [
      "native_calls_more",
-     "ours_calls_more"
+     "ours_calls_more",
+     "ours_calls_tu_function",
+     "native_calls_tu_function"
     ]
    },
    "symptom": "At /O1 native calls an inline member (or the arithmetic appears expanded where the source used a method); /O2 inlines the same member.",
@@ -1546,7 +1552,9 @@
     "any": [
      "native_calls_more",
      "ours_calls_more",
-     "structural"
+     "structural",
+     "ours_calls_tu_function",
+     "native_calls_tu_function"
     ]
    },
    "symptom": "The /O1 image calls a helper, the /O2 image has its body inline; ours has a loop or explicit stores in both.",

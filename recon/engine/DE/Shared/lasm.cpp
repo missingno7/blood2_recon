@@ -36,6 +36,15 @@ struct LAsmMgr_t {
 };
 extern unsigned long lasm_AddUserFunction2(LAsmMgr_t *, char *, LAsmUserFunction, unsigned long);
 extern void *dalloc_z(unsigned long);
+// OURS: the remaining library/allocator declarations sit with the other file-scope externs, ahead of the VM
+// state (the original declared them through headers; internal_Printf codegen depends on their position).
+extern "C" int strcmp(const char *, const char *);
+extern "C" void *memmove(void *, const void *, unsigned int);
+extern "C" void *memcpy(void *, const void *, unsigned int);
+extern "C" char *strcpy(char *, const char *);
+extern "C" char *strncpy(char *, const char *, unsigned int);
+extern "C" int sprintf(char *, const char *, ...);
+extern void *dalloc(unsigned long);
 #include <stdarg.h>
 extern "C" int vsprintf(char *, const char *, va_list);
 extern "C" void *memset(void *, int, unsigned int);
@@ -379,11 +388,6 @@ void lasm_OURSCallBytecodeFunction()
 #include <ctype.h>
 #undef isalnum
 extern "C" int isalnum(int);
-extern "C" int strcmp(const char *, const char *);
-extern "C" void *memmove(void *, const void *, unsigned int);
-extern "C" void *memcpy(void *, const void *, unsigned int);
-extern "C" char *strcpy(char *, const char *);
-extern "C" char *strncpy(char *, const char *, unsigned int);
 typedef unsigned long TypeOfToken;
 
 static inline int lasm_OURSTokenCharacter(char c)
@@ -494,8 +498,6 @@ int lasm_ParseToken(LAsmMgr_t *mgr, char **text, char *token, TypeOfToken *type)
 // CANDIDATE: bodies below are reconstructed from static B2.1 Client.exe/Server.dll evidence.
 // Names not backed by Shogo Linux/Mac symbols are descriptive OURS labels. No sibling source text
 // was copied. Manager/function offsets remain local to this candidate pending parent review.
-extern "C" int sprintf(char *, const char *, ...);
-extern void *dalloc(unsigned long);
 extern __hhashtable *hs_CreateHashTable(unsigned long, int);
 struct ConsoleState_t;
 struct DECommandVar_t { char m_Buffer[16]; char *pVarName; char *pStringVal; float floatVal; char private_1c[8]; };
