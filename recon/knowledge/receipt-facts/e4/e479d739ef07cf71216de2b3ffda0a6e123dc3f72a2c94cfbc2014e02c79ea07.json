@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"VC5-CTL-03 (debug body 0x1718d has two separate guard returns): v1 gives Client native's separate return-0 epilogues per guard and shrinks the Client diff to (near) zero; VC5-CTL-01: v2 additionally fixes the Server je/jmp polarity."}

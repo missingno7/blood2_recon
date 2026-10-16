@@ -1,0 +1,780 @@
+{
+ "kind": "compiler-corpus",
+ "compiler": "vc5",
+ "generator": "python scripts/vc5mine.py run && python scripts/vc5mine.py publish",
+ "source": "perturbations of strict engine functions (Client.exe /O2, Server.dll /O1); derived, regenerate rather than edit",
+ "split": "model = train TUs only (vc5mine.split_of); stats = all TUs",
+ "transforms": {
+  "swap_adjacent_assign": "two adjacent independent assignment statements swapped (statement/store order)",
+  "local_to_direct": "a cached local initialised from a member chain replaced by the chain at every use",
+  "direct_to_local": "a member read repeated in the body cached in a new local before its first use",
+  "decl_swap": "two adjacent local declarations swapped",
+  "rename_local": "a local renamed (same length)",
+  "rename_local_longer": "a local renamed (longer name)",
+  "not_to_eq0": "if (!x) -> if (x == 0)",
+  "if_to_ne0": "if (x) -> if (x != 0)",
+  "postinc_to_preinc": "x++; -> ++x;",
+  "incr_to_addassign": "x++; -> x += 1;",
+  "compound_expand": "x op= y; -> x = x op (y);",
+  "commute_operands": "a * b -> b * a, a + b -> b + a (simple operands)",
+  "eq_operand_swap": "a == b -> b == a in a condition",
+  "ternary_to_if": "x = c ? a : b; -> if (c) x = a; else x = b;",
+  "if_else_swap": "if (c) {A} else {B} -> if (!(c)) {B} else {A}",
+  "for_to_while": "for (i; c; s) {B} -> i; while (c) {B s;}",
+  "else_after_return": "if (c) {...return;} REST -> if (c) {...return;} else {REST}",
+  "index_to_ptr": "p[i] -> *(p + (i))",
+  "vec_copy_to_assign": "member-wise copy macro (a.x = b.x; a.y = b.y; a.z = b.z) -> a = b; (struct assignment)",
+  "vec_init_split": "chained zeroing v.x = v.y = v.z = 0 -> three separate statements",
+  "const_bump": "NEGATIVE CONTROL (semantic): an integer literal >= 2 incremented",
+  "cmp_relax": "NEGATIVE CONTROL (semantic): a < b -> a <= b in a condition",
+  "count_shift": "TU-CONTEXT CONTROL: K extern declarations before the TU (forced include)"
+ },
+ "stats": {
+  "cmp_relax": {
+   "O1": {
+    "sites": 191,
+    "compiled": 191,
+    "changed": 188
+   },
+   "O2": {
+    "sites": 261,
+    "compiled": 261,
+    "changed": 258,
+    "collateral": 2
+   }
+  },
+  "commute_operands": {
+   "O1": {
+    "sites": 133,
+    "compiled": 129,
+    "changed": 8
+   },
+   "O2": {
+    "sites": 200,
+    "compiled": 186,
+    "changed": 3
+   }
+  },
+  "compound_expand": {
+   "O1": {
+    "sites": 175,
+    "compiled": 175,
+    "collateral": 2,
+    "changed": 4
+   },
+   "O2": {
+    "sites": 246,
+    "compiled": 246,
+    "changed": 8,
+    "collateral": 2
+   }
+  },
+  "const_bump": {
+   "O1": {
+    "sites": 267,
+    "compiled": 267,
+    "changed": 260,
+    "collateral": 1
+   },
+   "O2": {
+    "sites": 436,
+    "compiled": 436,
+    "changed": 429,
+    "collateral": 3
+   }
+  },
+  "count_shift": {
+   "O1": {
+    "probes": 497,
+    "strict_functions": 11137,
+    "lost": 127
+   },
+   "O2": {
+    "probes": 791,
+    "strict_functions": 15323,
+    "lost": 177
+   }
+  },
+  "decl_swap": {
+   "O1": {
+    "sites": 434,
+    "compiled": 434,
+    "changed": 7
+   },
+   "O2": {
+    "sites": 612,
+    "compiled": 612,
+    "changed": 5
+   }
+  },
+  "direct_to_local": {
+   "O1": {
+    "sites": 54,
+    "compiled": 54,
+    "changed": 36,
+    "collateral": 2
+   },
+   "O2": {
+    "sites": 88,
+    "compiled": 86,
+    "collateral": 14,
+    "changed": 51
+   }
+  },
+  "else_after_return": {
+   "O1": {
+    "sites": 53,
+    "compiled": 51,
+    "changed": 3,
+    "collateral": 10
+   },
+   "O2": {
+    "sites": 71,
+    "compiled": 63,
+    "changed": 2,
+    "collateral": 4
+   }
+  },
+  "eq_operand_swap": {
+   "O1": {
+    "sites": 464,
+    "compiled": 464,
+    "changed": 80
+   },
+   "O2": {
+    "sites": 644,
+    "compiled": 644,
+    "changed": 126,
+    "collateral": 1
+   }
+  },
+  "for_to_while": {
+   "O2": {
+    "sites": 239,
+    "compiled": 238
+   },
+   "O1": {
+    "sites": 171,
+    "compiled": 170,
+    "changed": 4
+   }
+  },
+  "if_else_swap": {
+   "O1": {
+    "sites": 146,
+    "compiled": 146,
+    "changed": 131,
+    "collateral": 3
+   },
+   "O2": {
+    "sites": 188,
+    "compiled": 188,
+    "changed": 164,
+    "collateral": 5
+   }
+  },
+  "if_to_ne0": {
+   "O1": {
+    "sites": 370,
+    "compiled": 370
+   },
+   "O2": {
+    "sites": 652,
+    "compiled": 652
+   }
+  },
+  "incr_to_addassign": {
+   "O2": {
+    "sites": 75,
+    "compiled": 75
+   },
+   "O1": {
+    "sites": 75,
+    "compiled": 75
+   }
+  },
+  "index_to_ptr": {
+   "O1": {
+    "sites": 303,
+    "compiled": 151
+   },
+   "O2": {
+    "sites": 473,
+    "compiled": 262
+   }
+  },
+  "local_to_direct": {
+   "O1": {
+    "sites": 17,
+    "compiled": 15,
+    "changed": 11,
+    "collateral": 1
+   },
+   "O2": {
+    "sites": 32,
+    "compiled": 30,
+    "changed": 19,
+    "collateral": 2
+   }
+  },
+  "not_to_eq0": {
+   "O1": {
+    "sites": 259,
+    "compiled": 259
+   },
+   "O2": {
+    "sites": 446,
+    "compiled": 446
+   }
+  },
+  "postinc_to_preinc": {
+   "O2": {
+    "sites": 75,
+    "compiled": 75
+   },
+   "O1": {
+    "sites": 75,
+    "compiled": 75
+   }
+  },
+  "rename_local": {
+   "O1": {
+    "sites": 994,
+    "compiled": 990,
+    "changed": 18
+   },
+   "O2": {
+    "sites": 1402,
+    "compiled": 1400
+   }
+  },
+  "rename_local_longer": {
+   "O1": {
+    "sites": 994,
+    "compiled": 990,
+    "changed": 12
+   },
+   "O2": {
+    "sites": 1402,
+    "compiled": 1400
+   }
+  },
+  "swap_adjacent_assign": {
+   "O1": {
+    "sites": 473,
+    "compiled": 473,
+    "changed": 365,
+    "collateral": 15
+   },
+   "O2": {
+    "sites": 705,
+    "compiled": 705,
+    "changed": 593,
+    "collateral": 26
+   }
+  },
+  "ternary_to_if": {
+   "O2": {
+    "sites": 12,
+    "compiled": 11,
+    "changed": 2,
+    "collateral": 3
+   },
+   "O1": {
+    "sites": 10,
+    "compiled": 9,
+    "changed": 7
+   }
+  },
+  "vec_copy_to_assign": {
+   "O2": {
+    "sites": 63,
+    "compiled": 63,
+    "changed": 63,
+    "collateral": 3
+   },
+   "O1": {
+    "sites": 38,
+    "compiled": 38,
+    "changed": 38
+   }
+  },
+  "vec_init_split": {
+   "O2": {
+    "sites": 33,
+    "compiled": 33,
+    "changed": 33,
+    "collateral": 2
+   },
+   "O1": {
+    "sites": 23,
+    "compiled": 23,
+    "changed": 23,
+    "collateral": 2
+   }
+  }
+ },
+ "model": {
+  "cmp_relax": {
+   "O2": {
+    "n": 210,
+    "tags": {
+     "block_reorder": 1,
+     "branch_count_differs": 75,
+     "condition_differs": 145,
+     "condition_mirrored": 21,
+     "displacement_differs": 2,
+     "frame_differs": 7,
+     "immediate_differs": 22,
+     "native_fewer_loads": 2,
+     "native_fewer_stack": 4,
+     "native_more_loads": 39,
+     "native_more_stack": 25,
+     "reorder_only": 18,
+     "ret_count_differs": 5,
+     "saved_regs_differ": 21,
+     "size_differs": 90,
+     "structural": 1
+    }
+   },
+   "O1": {
+    "n": 167,
+    "tags": {
+     "branch_count_differs": 57,
+     "branch_flip": 1,
+     "condition_differs": 143,
+     "condition_mirrored": 1,
+     "frame_differs": 5,
+     "immediate_differs": 10,
+     "native_fewer_stack": 7,
+     "native_more_loads": 38,
+     "native_more_stack": 15,
+     "reorder_only": 16,
+     "saved_regs_differ": 9,
+     "size_differs": 65
+    }
+   }
+  },
+  "commute_operands": {
+   "O1": {
+    "n": 7,
+    "tags": {
+     "frame_differs": 1,
+     "native_fewer_loads": 1,
+     "native_more_stack": 2,
+     "saved_regs_differ": 1,
+     "size_differs": 3,
+     "x87_operand_order": 4
+    }
+   },
+   "O2": {
+    "n": 2,
+    "tags": {
+     "displacement_differs": 1,
+     "frame_differs": 1,
+     "native_fewer_loads": 1,
+     "native_more_stack": 2,
+     "size_differs": 2
+    }
+   }
+  },
+  "compound_expand": {
+   "O2": {
+    "n": 7,
+    "tags": {
+     "frame_differs": 2,
+     "native_fewer_stack": 2,
+     "native_more_loads": 2,
+     "native_more_stack": 1,
+     "size_differs": 4,
+     "x87_operand_order": 3
+    }
+   },
+   "O1": {
+    "n": 3,
+    "tags": {
+     "frame_differs": 1,
+     "native_fewer_stack": 1,
+     "native_more_stack": 1,
+     "size_differs": 2,
+     "x87_operand_order": 1
+    }
+   }
+  },
+  "const_bump": {
+   "O1": {
+    "n": 193,
+    "tags": {
+     "branch_count_differs": 2,
+     "displacement_differs": 16,
+     "frame_differs": 1,
+     "immediate_differs": 153,
+     "native_fewer_stack": 4,
+     "native_more_loads": 1,
+     "native_more_stack": 1,
+     "ours_calls_more": 1,
+     "saved_regs_differ": 4,
+     "size_differs": 28
+    }
+   },
+   "O2": {
+    "n": 334,
+    "tags": {
+     "branch_count_differs": 2,
+     "condition_mirrored": 1,
+     "displacement_differs": 18,
+     "frame_differs": 1,
+     "immediate_differs": 295,
+     "native_calls_more": 1,
+     "native_fewer_loads": 4,
+     "native_fewer_stack": 5,
+     "native_more_loads": 3,
+     "native_more_stack": 4,
+     "ret_count_differs": 2,
+     "saved_regs_differ": 1,
+     "size_differs": 33
+    }
+   }
+  },
+  "count_shift": {
+   "O2": {
+    "n": 114,
+    "tags": {
+     "load_reorder": 43,
+     "push_reorder": 1,
+     "regalloc_only": 26,
+     "reorder_only": 26,
+     "reorder_regalloc": 30,
+     "sib_order": 10,
+     "size_differs": 15,
+     "store_reorder": 5,
+     "x87_operand_order": 44
+    }
+   },
+   "O1": {
+    "n": 95,
+    "tags": {
+     "load_reorder": 51,
+     "regalloc_only": 21,
+     "reorder_only": 29,
+     "reorder_regalloc": 25,
+     "sib_order": 9,
+     "size_differs": 10,
+     "x87_operand_order": 52
+    }
+   }
+  },
+  "decl_swap": {
+   "O2": {
+    "n": 4,
+    "tags": {
+     "load_reorder": 3,
+     "push_reorder": 2,
+     "reorder_only": 1,
+     "reorder_regalloc": 2,
+     "saved_regs_differ": 1,
+     "size_differs": 1
+    }
+   },
+   "O1": {
+    "n": 7,
+    "tags": {
+     "load_reorder": 1,
+     "push_reorder": 1,
+     "reorder_only": 5,
+     "saved_regs_differ": 1,
+     "size_differs": 2
+    }
+   }
+  },
+  "direct_to_local": {
+   "O1": {
+    "n": 33,
+    "tags": {
+     "branch_count_differs": 2,
+     "frame_differs": 6,
+     "immediate_differs": 1,
+     "native_fewer_loads": 2,
+     "native_fewer_stack": 12,
+     "native_more_loads": 27,
+     "ours_calls_more": 1,
+     "regalloc_only": 3,
+     "saved_regs_differ": 6,
+     "sib_order": 3,
+     "size_differs": 27
+    }
+   },
+   "O2": {
+    "n": 39,
+    "tags": {
+     "branch_count_differs": 1,
+     "displacement_differs": 2,
+     "frame_differs": 4,
+     "immediate_differs": 1,
+     "load_reorder": 3,
+     "native_fewer_stack": 10,
+     "native_more_loads": 25,
+     "native_more_stack": 3,
+     "regalloc_only": 4,
+     "reorder_only": 1,
+     "reorder_regalloc": 2,
+     "ret_count_differs": 1,
+     "saved_regs_differ": 13,
+     "sib_order": 3,
+     "size_differs": 33,
+     "structural": 1
+    }
+   }
+  },
+  "else_after_return": {
+   "O1": {
+    "n": 2,
+    "tags": {
+     "branch_count_differs": 2,
+     "native_calls_more": 1,
+     "native_more_stack": 1,
+     "size_differs": 2
+    }
+   },
+   "O2": {
+    "n": 2,
+    "tags": {
+     "branch_count_differs": 1,
+     "native_fewer_stack": 1,
+     "native_more_loads": 1,
+     "ret_count_differs": 1,
+     "size_differs": 2
+    }
+   }
+  },
+  "eq_operand_swap": {
+   "O2": {
+    "n": 106,
+    "tags": {
+     "condition_mirrored": 69,
+     "load_reorder": 2,
+     "native_fewer_stack": 2,
+     "regalloc_only": 50,
+     "reorder_regalloc": 9,
+     "saved_regs_differ": 3,
+     "size_differs": 8,
+     "x87_operand_order": 19
+    }
+   },
+   "O1": {
+    "n": 58,
+    "tags": {
+     "branch_count_differs": 1,
+     "condition_mirrored": 43,
+     "load_reorder": 1,
+     "native_more_loads": 10,
+     "regalloc_only": 20,
+     "reorder_regalloc": 1,
+     "saved_regs_differ": 1,
+     "size_differs": 9,
+     "x87_operand_order": 5
+    }
+   }
+  },
+  "for_to_while": {
+   "O1": {
+    "n": 4,
+    "tags": {
+     "size_differs": 4
+    }
+   }
+  },
+  "if_else_swap": {
+   "O2": {
+    "n": 135,
+    "tags": {
+     "block_reorder": 78,
+     "branch_count_differs": 3,
+     "branch_flip": 6,
+     "condition_mirrored": 1,
+     "displacement_differs": 2,
+     "frame_differs": 3,
+     "native_calls_more": 5,
+     "native_fewer_loads": 4,
+     "native_fewer_stack": 6,
+     "native_more_loads": 4,
+     "native_more_stack": 8,
+     "ours_calls_more": 5,
+     "ret_count_differs": 22,
+     "saved_regs_differ": 1,
+     "size_differs": 76,
+     "structural": 3
+    }
+   },
+   "O1": {
+    "n": 104,
+    "tags": {
+     "block_reorder": 87,
+     "branch_flip": 6,
+     "displacement_differs": 2,
+     "frame_differs": 1,
+     "native_fewer_loads": 1,
+     "native_fewer_stack": 3,
+     "native_more_stack": 1,
+     "reorder_only": 1,
+     "ret_count_differs": 2,
+     "saved_regs_differ": 1,
+     "size_differs": 32,
+     "structural": 1
+    }
+   }
+  },
+  "local_to_direct": {
+   "O2": {
+    "n": 11,
+    "tags": {
+     "displacement_differs": 3,
+     "frame_differs": 1,
+     "native_fewer_loads": 9,
+     "native_fewer_stack": 3,
+     "native_more_stack": 4,
+     "saved_regs_differ": 3,
+     "size_differs": 10
+    }
+   },
+   "O1": {
+    "n": 6,
+    "tags": {
+     "native_fewer_loads": 6,
+     "native_more_stack": 1,
+     "saved_regs_differ": 3,
+     "sib_order": 1,
+     "size_differs": 6
+    }
+   }
+  },
+  "swap_adjacent_assign": {
+   "O1": {
+    "n": 270,
+    "tags": {
+     "branch_flip": 1,
+     "displacement_differs": 8,
+     "frame_differs": 1,
+     "immediate_differs": 3,
+     "load_reorder": 56,
+     "native_fewer_loads": 7,
+     "native_fewer_stack": 1,
+     "native_more_loads": 8,
+     "native_more_stack": 3,
+     "push_reorder": 12,
+     "regalloc_only": 1,
+     "reorder_only": 200,
+     "reorder_regalloc": 29,
+     "saved_regs_differ": 9,
+     "sib_order": 1,
+     "size_differs": 31,
+     "store_reorder": 130,
+     "structural": 4,
+     "x87_operand_order": 10
+    }
+   },
+   "O2": {
+    "n": 439,
+    "tags": {
+     "branch_count_differs": 1,
+     "branch_flip": 1,
+     "condition_mirrored": 2,
+     "displacement_differs": 13,
+     "frame_differs": 2,
+     "immediate_differs": 3,
+     "load_reorder": 78,
+     "native_fewer_loads": 8,
+     "native_fewer_stack": 6,
+     "native_more_loads": 11,
+     "native_more_stack": 5,
+     "push_reorder": 12,
+     "regalloc_only": 13,
+     "reorder_only": 256,
+     "reorder_regalloc": 110,
+     "ret_count_differs": 1,
+     "saved_regs_differ": 4,
+     "size_differs": 61,
+     "store_reorder": 267,
+     "structural": 1,
+     "x87_operand_order": 8
+    }
+   }
+  },
+  "ternary_to_if": {
+   "O2": {
+    "n": 2,
+    "tags": {
+     "native_more_stack": 1,
+     "size_differs": 2
+    }
+   },
+   "O1": {
+    "n": 7,
+    "tags": {
+     "frame_differs": 6,
+     "native_more_stack": 6,
+     "size_differs": 7
+    }
+   }
+  },
+  "vec_copy_to_assign": {
+   "O2": {
+    "n": 52,
+    "tags": {
+     "displacement_differs": 36,
+     "frame_differs": 1,
+     "load_reorder": 1,
+     "native_fewer_stack": 4,
+     "native_more_loads": 11,
+     "native_more_stack": 9,
+     "reorder_regalloc": 2,
+     "ret_count_differs": 1,
+     "saved_regs_differ": 19,
+     "size_differs": 51,
+     "store_reorder": 2,
+     "structural": 2
+    }
+   },
+   "O1": {
+    "n": 32,
+    "tags": {
+     "displacement_differs": 7,
+     "frame_differs": 7,
+     "immediate_differs": 3,
+     "native_fewer_loads": 9,
+     "native_fewer_stack": 11,
+     "native_more_loads": 12,
+     "native_more_stack": 6,
+     "ret_count_differs": 2,
+     "saved_regs_differ": 19,
+     "size_differs": 32,
+     "structural": 1
+    }
+   }
+  },
+  "vec_init_split": {
+   "O2": {
+    "n": 27,
+    "tags": {
+     "native_fewer_loads": 1,
+     "reorder_only": 26,
+     "reorder_regalloc": 1,
+     "store_reorder": 22
+    }
+   },
+   "O1": {
+    "n": 19,
+    "tags": {
+     "load_reorder": 16,
+     "native_fewer_stack": 1,
+     "native_more_loads": 1,
+     "push_reorder": 1,
+     "reorder_only": 17,
+     "reorder_regalloc": 1,
+     "size_differs": 1,
+     "x87_operand_order": 17
+    }
+   }
+  }
+ }
+}

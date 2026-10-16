@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Combined TU: EnumerateSessions and JoinSession strict in Client.exe and Server.dll, InitializeAddress Client stays strict and Server improves to 5 differing bytes; no strict regressions elsewhere (the edits add no declarations before other functions except one HRESULT local and split guards)."}

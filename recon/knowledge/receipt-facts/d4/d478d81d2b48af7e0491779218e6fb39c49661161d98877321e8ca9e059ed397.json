@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"CONTENT_EQUIVALENT_AMBIGUOUS","peer_gains":["DPlayDriver2.obj!?EnumerateSessions@CDPlayDriver2@@QAEKXZ","DPlayDriver2.obj!?JoinSession@CDPlayDriver2@@UAEKPAVNetSession@@@Z"],"peer_losses":[],"problems":[],"rva":null,"size":29,"status":"CONTENT_EQUIVALENT_AMBIGUOUS","strict":false}}

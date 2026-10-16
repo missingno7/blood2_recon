@@ -293,15 +293,15 @@ BOOL OursDPlaySession::SetDesc(DPSESSIONDESC2 *pSource)
     ours_desc10a0.lpszSessionNameA = 0;
     ours_desc10a0.lpszPasswordA = 0;
 
-    if (pSource->lpszSessionNameA && pSource->lpszSessionNameA[0]) {
-        unsigned long bytes = (unsigned long)strlen(pSource->lpszSessionNameA) + 8;
-        ours_desc10a0.lpszSessionNameA = new char[bytes];
+    // OURS: debug 0x16587 tests strlen(...) > 0 (unsigned compare) and allocates strlen+8
+    // directly in new-expression form, with no bytes local (Shogo /Od statement form).
+    if (pSource->lpszSessionNameA && strlen(pSource->lpszSessionNameA) > 0) {
+        ours_desc10a0.lpszSessionNameA = new char[strlen(pSource->lpszSessionNameA) + 8];
         strcpy(ours_desc10a0.lpszSessionNameA, pSource->lpszSessionNameA);
     }
 
-    if (pSource->lpszPasswordA && pSource->lpszPasswordA[0]) {
-        unsigned long bytes = (unsigned long)strlen(pSource->lpszPasswordA) + 8;
-        ours_desc10a0.lpszPasswordA = new char[bytes];
+    if (pSource->lpszPasswordA && strlen(pSource->lpszPasswordA) > 0) {
+        ours_desc10a0.lpszPasswordA = new char[strlen(pSource->lpszPasswordA) + 8];
         strcpy(ours_desc10a0.lpszPasswordA, pSource->lpszPasswordA);
     }
 
@@ -374,20 +374,14 @@ BOOL OursDPlaySession::GetPublic(NetSession *pOutput)
     if (!pOutput)
         return FALSE;
 
-    pOutput->m_dwFlags = 0;
-    pOutput->m_dwMaxPlayers = 0;
-    pOutput->m_dwCurPlayers = 0;
-    pOutput->m_Ping = 0;
-    pOutput->m_HostIP[0] = 0;
-    pOutput->m_HostPort = 0xffff;
-    pOutput->m_sName[0] = 0;
-    pOutput->m_sPassword[0] = 0;
-    pOutput->m_pNext = 0;
+    // OURS: debug 0x167c1 calls NetSession::Clear() (debug 0x19a80, inline member in basedefs_de.h)
+    // first, then the max/current counts, then the GUID copies, then the strings.
+    pOutput->Clear();
+    pOutput->m_dwMaxPlayers = ours_desc10a0.dwMaxPlayers;
+    pOutput->m_dwCurPlayers = ours_desc10a0.dwCurrentPlayers;
 
     memcpy(&pOutput->m_guidApp, &ours_desc10a0.guidApplication, sizeof(GUID));
     memcpy(&pOutput->m_guidInst, &ours_desc10a0.guidInstance, sizeof(GUID));
-    pOutput->m_dwMaxPlayers = ours_desc10a0.dwMaxPlayers;
-    pOutput->m_dwCurPlayers = ours_desc10a0.dwCurrentPlayers;
 
     if (ours_desc10a0.lpszSessionNameA) {
         strncpy(pOutput->m_sName, ours_desc10a0.lpszSessionNameA, 0xfff);
@@ -472,13 +466,11 @@ DRESULT CDPlayDriver2::Init()
 // Client 0x1f320. The final interface order follows native cleanup exactly.
 void CDPlayDriver2::Term()
 {
-    DWORD i;
-
     ClearConnections();
 
-    for (i = 0; i < ours_sessions50.GetSize(); ++i)
-        delete ours_sessions50[i];
-    ours_sessions50.Term();
+    // OURS: debug 0x16ab2 calls the Dynarray DeleteAndClearArray template (deletes each
+    // element, then SetSize(0)) for the session array; no separate loop in the statement form.
+    DeleteAndClearArray(ours_sessions50);
 
     if (ours_selectedService11ac) {
         delete ours_selectedService11ac;
@@ -725,7 +717,9 @@ DRESULT CDPlayDriver2::SelectService(BaseService *baseService)
 // existing sessions, then enumerates with the application GUID and zero flags.
 DWORD CDPlayDriver2::EnumerateSessions()
 {
-    if (ours_directPlay3_117c == 0 || m_pNetMgr == 0)
+    if (ours_directPlay3_117c == 0)
+        return 0;
+    if (m_pNetMgr == 0)
         return 0;
 
     DeleteAndClearArray(ours_sessions50);   // Dynarray.h template; native Server out-of-line copy 0xa78e
@@ -867,11 +861,18 @@ DRESULT CDPlayDriver2::HostSession(NetHost *host)
 // creates this peer's local DirectPlay player.
 DRESULT CDPlayDriver2::JoinSession(NetSession *publicSession)
 {
-    if (publicSession == 0 || ours_directPlay3_117c == 0 || m_pNetMgr == 0)
+    HRESULT result;
+
+    if (publicSession == 0)
+        return 1;
+    if (ours_directPlay3_117c == 0)
+        return 1;
+    if (m_pNetMgr == 0)
         return 1;
 
     OursDPlaySession *session = (OursDPlaySession *)publicSession;
-    if (ours_directPlay3_117c->Open(&session->ours_desc10a0, DPOPEN_JOIN) != DP_OK)
+    result = ours_directPlay3_117c->Open(&session->ours_desc10a0, DPOPEN_JOIN);
+    if (result != DP_OK)
         return 1;
 
     ours_currentSession5c.RefreshNames(session);
@@ -884,8 +885,9 @@ DRESULT CDPlayDriver2::JoinSession(NetSession *publicSession)
     memset(&playerName, 0, sizeof(playerName));
     playerName.dwSize = 0x10;
     playerName.lpszShortNameA = m_pNetMgr->m_PlayerName;
-    if (ours_directPlay3_117c->CreatePlayer(
-            &ours_localPlayer11b4, &playerName, 0, 0, 0, 0) != DP_OK)
+    result = ours_directPlay3_117c->CreatePlayer(
+            &ours_localPlayer11b4, &playerName, 0, 0, 0, 0);
+    if (result != DP_OK)
         return 1;
     return 0;
 }
@@ -1335,7 +1337,9 @@ DRESULT CDPlayDriver2::InitializeAddress(void *address, DWORD size)
     if (!address) return 0;
     // Native Client81ae0 is the all-zero GUID, not DPSPGUID_TCPIP87240.
     // The address blob identifies the transport during InitializeConnection.
-    GUID provider = GUID_NULL;
+    // OURS: memcpy (Server /O1 calls it, push 0x10 + call; Client /O2 expands it inline).
+    GUID provider;
+    memcpy(&provider, &GUID_NULL, sizeof(GUID));
     if (DirectPlayCreate(&provider, &ours_directPlay1174, 0) != DP_OK || !ours_directPlay1174)
         return 0;
     if (ours_directPlay1174->QueryInterface(IID_IDirectPlay3A,

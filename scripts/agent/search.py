@@ -8,6 +8,7 @@ import scratch as S
 import evidence as E
 import progress as G
 import knowledge as K
+import compiler_kb as KB
 
 
 def failure_summary(log):
@@ -80,6 +81,9 @@ def respond(build, base, fn, man, sym, scratch_man):
         objpath = build['objects'].get(mod, {}).get(fn['obj'])
         if objpath and rva is not None:
             m.update(S.compare(mod, A.suites.input_path(image), objpath, sym, rva))
+            if m['status'] not in A.STRICT:
+                # Selective compiler knowledge (recon/knowledge/compiler): tags + rule ids, never proof.
+                m['compiler_hints'] = KB.hint_ids(mod, A.suites.input_path(image), objpath, sym, rva)
         gains, losses = S.peer_delta(base['status'], build['status'], mod)
         me = '%s!%s' % (fn['obj'], sym)
         m['peer_gains'] = [g for g in gains if g != me]
@@ -288,8 +292,8 @@ def search_region(paths, tu_hint=None, cluster=None, patch=False, meta=None, kee
     prior = K.index()
     analysis_id = A.digest([A.sha(Path(__file__).read_bytes()),A.sha(Path(K.__file__).read_bytes())])
     previous_receipts = [value for _,value in prior.get('_regions',{}).get(scope['id'],[])]
-    round_id = meta.get('round',max([r.get('round',0) for rr in prior['histories'].values() for r in rr
-                                   if r.get('tu') in {A.tu_key(t) for t in scope['tus']} and isinstance(r.get('round'),int)]+[0])+1)
+    round_id = meta.get('round') or max([(r.get('round') or 0) for rr in prior['histories'].values() for r in rr
+                                   if r.get('tu') in {A.tu_key(t) for t in scope['tus']} and isinstance(r.get('round'),int)]+[0])+1
     if not isinstance(round_id,int) or round_id<1: raise ValueError('Round must be a positive integer')
     recent = {}
     records, summaries, artifacts, output_ids = [], [], {}, set()
@@ -400,7 +404,7 @@ def search(func, paths, patch=False, tu_hint=None, meta=None, insight=None, rvas
     inputs = A.canonical_inputs(pin_rev)
     base = E.baseline(inputs, pin_rev=pin_rev)
     prior = E.history(sym, fn['obj'])
-    round_id = meta.get('round', max([r.get('round', 0) for r in prior] + [0]) + 1)
+    round_id = meta.get('round') or max([r.get('round') or 0 for r in prior] + [0]) + 1
     if not isinstance(round_id, int) or round_id < 1:
         raise ValueError('Round must be a positive integer')
     environment = {'function': sym, 'tu': A.tu_key(tu), 'tu_entry': A.digest(tu), 'canonical_inputs': A.inputs_digest(inputs),
@@ -485,6 +489,8 @@ def search(func, paths, patch=False, tu_hint=None, meta=None, insight=None, rvas
                     parts.append('%s:%s diff=%s first=%s losses=%d gains=%d' % (
                         mod, m['status'], m.get('differing_bytes'), m.get('first_difference'), len(m['peer_losses']),
                         len(m['peer_gains'])))
+                    if m.get('compiler_hints'):
+                        parts.append('hints=%s' % ','.join(m['compiler_hints']['rules'][:3]))
                 if record.get('error'):
                     parts.append(record['error'][:200])
                 print('  '.join(str(p) for p in parts), flush=True)

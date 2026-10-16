@@ -54,6 +54,9 @@ python scripts/shsyms.py
 python scripts/kiss_dc.py [--report] # analysis/kiss_dc_evidence.json
 ```
 
+Compiler knowledge: `docs/compiler_knowledge.md` (rules in `recon/knowledge/compiler/`, retrieval via
+`python scripts/agent/context.py hints FUNC`); portable VC5 reference: `docs/vc5_compiler_reference.md`.
+
 `python scripts/iclidioms.py FILE [FILE...]` counts Intel compiler code-generation idioms in PE images
 or COFF objects. Engine function work uses `scripts/agent/` in scratch copies:
 

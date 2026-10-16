@@ -13,8 +13,9 @@ import agentlib as A
 import scratch as S
 import evidence as E
 import knowledge as K
+import compiler_kb as KB
 
-COMMANDS = ('context', 'state', 'best', 'tried', 'residual', 'similar', 'blockers', 'next',
+COMMANDS = ('context', 'hints', 'state', 'best', 'tried', 'residual', 'similar', 'blockers', 'next',
             'gc', 'refresh', 'record', 'migrate', 'claim', 'resume', 'status', 'index')
 
 
@@ -77,7 +78,9 @@ def region_packet(tu_hint=None, cluster=None, more=0, diff=False, asm=False, cal
                                'blockers':k.get('blockers',[]),'stagnant_rounds':k.get('stagnant_rounds',0),
                                'reentry':k.get('new_evidence') or k.get('bounded_discriminator') or
                                           'State a new discriminator/evidence before repeating a failed family',
-                               'cold_refs':k.get('cold_refs',[]),'seed_support':k.get('seed_support')})
+                               'cold_refs':k.get('cold_refs',[]),'seed_support':k.get('seed_support'),
+                               'compiler_hints':{m:[r['id'] for r in h['rules']] for m,h in KB.hints_from_residuals(
+                                   k.get('residuals',{}),{m:flags(fn['tu'],m)['cflags'] for m in fn['modules']}).items()}})
     provenance = A.read_json(A.ROOT/'recon/provenance.json')['files']
     sources = [{ 'file':t['source'],'object':A.tu_obj(t),'sha256':A.sha((A.ROOT/t['source']).read_bytes()),
                  'provenance':{k:v for k,v in provenance.get(t['source'],{}).items() if k in ('origin','base_path','base_commit','evidence')},
@@ -146,6 +149,9 @@ def packet(func, module=None, tu_hint=None, other=False, build=False, pin_rev=No
         res['blockers'] = knowledge.get('blockers', [])
         res['insights'] = (knowledge.get('insights', []) + knowledge.get('shared_insights', []))[-(12 if more else 4):]
         res['stagnant_rounds'] = knowledge.get('stagnant_rounds',0)
+        # Selective compiler knowledge (recon/knowledge/compiler): a few rule ids, never proof.
+        coarse = KB.hints_from_residuals(knowledge.get('residuals',{}),{m:flags(tu,m)['cflags'] for m in mods})
+        if coarse: res['compiler_hints'] = coarse
     if more:
         inc = A.include_closure(A.ROOT, src, A.tu_include_dirs(A.ROOT, A.manifest(), tu))
         res['types_and_prototypes'] = {'scope': 'source declarations; referenced headers, not inferred binary types',
@@ -162,6 +168,9 @@ def packet(func, module=None, tu_hint=None, other=False, build=False, pin_rev=No
             if obj and rva is not None:
                 image = A.suites.input_path(A.module_config(m)['image'])
                 res['modules'][m]['response'] = S.compare(m,image,obj,sym,rva)
+                cflags = flags(tu,m)['cflags']
+                hint = KB.hints_for(KB.symptoms_for(m,image,obj,sym,rva),KB.opt_of(cflags),KB.compiler_of(m,cflags))
+                if hint: res['modules'][m]['compiler_hints'] = hint
                 if diff:
                     detail = S.delta_show(m,image,obj,sym,rva)
                     res['modules'][m]['diff'] = {k:v for k,v in (detail or {}).items() if k != 'diff'}
@@ -222,6 +231,11 @@ def query(command, func=None, **options):
                                 'next_discriminator':meta.get('next_discriminator'),'status':'claimed',
                                 'last_verified_checkpoint':'accepted state; exploration not yet started'}}
             return {'claim_file':str(K.write_receipt(value)),'scope':region_data['scope'],'functions':len(region_data['functions'])}
+    if command == 'hints':
+        full = packet(func,options.get('module'),options.get('tu'),False,True,options.get('pin_rev'))
+        return {'function':full['function'],'modules':{m:{k:v.get(k) for k in ('verified_observation','compiler_hints')}
+                                                     for m,v in full['modules'].items()},
+                'rule':'python scripts/compiler_kb.py rule ID (evidence, experiment, limits)'}
     if command == 'next': return K.next_tasks(options.get('capability'))[:options.get('top',10)]
     if command == 'blockers':
         return [{'target':tid, 'blockers':k.get('blockers',[]), 'stagnant_rounds':k.get('stagnant_rounds',0)}

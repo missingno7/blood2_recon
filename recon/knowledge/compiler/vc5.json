@@ -1,0 +1,2409 @@
+{
+ "kind": "compiler-rules",
+ "compiler": "vc5",
+ "version": 1,
+ "toolchain": "Microsoft Visual C++ 5.0 SP3 (cl 11.00.7303 = c1xx front end + c2 back end), x86, /G5 default scheduling",
+ "configurations": {
+  "O1": "/O1 (Blood II Server.dll engine build): size-optimised, implies /Gy and /Ob1-style inlining",
+  "O2": "/O2 (Blood II Client.exe engine build, ObjectDLL /G5 /O2)",
+  "Ot-Ob1": "/Ot /Oi /Oy /Ob1 without /Og (Blood II CShell)"
+ },
+ "maintenance": "Reviewed rules only. Tiers: PROVEN = oracle-confirmed strict gain(s) in real code; CORPUS = measured by perturbing strict functions (scripts/vc5mine.py, recon/knowledge/compiler/vc5_corpus.json); MICRO = micro-TU compiler experiment; INDICATED = consistent evidence, no strict gain; HYPOTHESIS; FALSIFIED. Scope: general | optimization-specific | tu-context | project-specific | hypothesis | negative. 'symptoms' are compiler_kb tags of the NATIVE-vs-OURS difference used for retrieval. Edit this file, then run `python scripts/compiler_kb.py lint` and `python scripts/compiler_kb.py portable`.",
+ "portable_intro": "Rules for matching decompilation against binaries built with Microsoft Visual C++ 5.0 SP3 (`cl` 11.00, `c1xx` + `c2`). Each rule says what you see in a byte/instruction diff (*native* = the original binary, *ours* = your compile), which source construct most likely causes it, why, the cheapest experiment, and when not to apply it. Evidence tiers: **PROVEN** (the change produced strict matches in real code), **CORPUS** (measured by applying the transformation to thousands of already-matching functions and recompiling), **MICRO** (small compiler experiment), **INDICATED**, **HYPOTHESIS**, **FALSIFIED**. Rules are derived from the Blood II (Monolith, 1998) reconstruction: ~3,800 strict engine functions in two optimisation modes (/O1 and /O2) of one source tree, plus the matched game modules. Percentages below come from that corpus; treat them as rates for ordinary late-90s C++ game code, not guarantees.\n\n**How to use this.** (1) Classify the diff: register-only, reorder-only, x87 operand order, address operand order, load-count, frame/stack, call-vs-inline, branch layout, constant/condition. (2) A register-, x87- or address-operand-order-only residue in otherwise identical code is usually *translation-unit context* (VC5-CTX-01): the rest of the file is not yet the original; do not churn the function's expressions. (3) Load-count, store-order, branch-layout and call-vs-inline residues are usually *source form* in the function itself: apply the matching rule. (4) Constant, condition and displacement differences are *semantic* (wrong constant, comparison or struct layout). (5) Before trying a spelling variant, check the inert list (VC5-NEG-*): VC5 normalises many equivalent spellings completely.",
+ "portable_outro": "## Diagnostic workflow for a stubborn near-match\n\n1. Diff instructions with registers abstracted. Equal modulo registers, or only commutative operand order differs: suspect TU context first (VC5-CTX-01..03). Probe by adding N dummy `extern int` declarations before the file (forced include), after the whole file, or just before the function, in a scratch copy only; whichever placement reaches the native code tells you whether a front-end or back-end numbered decision is involved. Never keep such padding in real source.\n2. Count non-stack memory reads on both sides: native re-reads a field each time -> no cached local (VC5-LOC-01); native reads once -> a local held it (VC5-LOC-02).\n3. Compare call lists: native calls an inline function out of line at early sites only -> per-caller inline budget / wrapper functions (VC5-INL-01).\n4. Compare store sequences: VC5 /O2 keeps source statement order; /O1 may move independent stores (VC5-ORD-01/02).\n5. Compare branch layout: VC5 lays out the then-block first and keeps source condition polarity (VC5-CTL-01).\n6. If an unoptimised (debug) build of the same or a sibling codebase exists, read its body first: every inline call, each named local's stack slot and each statement boundary is visible there (VC5-DIA-01).\n",
+ "sections": [
+  {
+   "id": "locals",
+   "title": "Locals, caching and stack slots"
+  },
+  {
+   "id": "order",
+   "title": "Statement and store order"
+  },
+  {
+   "id": "expr",
+   "title": "Expressions, types and idioms"
+  },
+  {
+   "id": "control",
+   "title": "Branches, returns and loops"
+  },
+  {
+   "id": "inline",
+   "title": "Inline expansion and wrappers"
+  },
+  {
+   "id": "macro",
+   "title": "Macros versus inline functions"
+  },
+  {
+   "id": "context",
+   "title": "Translation-unit context (the symbol counter)"
+  },
+  {
+   "id": "cpp",
+   "title": "C++ objects, templates and COMDATs"
+  },
+  {
+   "id": "x87",
+   "title": "Floating point (x87)"
+  },
+  {
+   "id": "flags",
+   "title": "Flags and compiler builds"
+  },
+  {
+   "id": "semantic",
+   "title": "Real differences"
+  },
+  {
+   "id": "negative",
+   "title": "Inert spellings (do not try these)"
+  },
+  {
+   "id": "diagnosis",
+   "title": "Diagnostic methods"
+  }
+ ],
+ "rules": [
+  {
+   "id": "VC5-LOC-01",
+   "section": "locals",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Native re-reads a field at every use: the source had no cached local",
+   "symptoms": {
+    "any": [
+     "native_more_loads"
+    ],
+    "none": [
+     "immediate_differs",
+     "condition_differs"
+    ]
+   },
+   "symptom": "Native loads [reg+off] (or reg->a->b) again at each use; ours loads once and keeps it in a register or a stack slot (often with an extra callee-saved register or, at /O1, an ebp frame).",
+   "construct": "Decompiler-style cached locals (T *p = obj->m_p; ... p->x ... p->y) where the original wrote obj->m_p->x each time.",
+   "explanation": "VC5 does not CSE a member load across intervening stores or calls through possibly aliasing pointers, so direct member access re-loads; a named local is a separate allocation candidate and is kept live.",
+   "experiment": "Replace the cached local by the full member chain at every use (whole body: removing it at only some sites is often inert) and recompile.",
+   "not_when": "Native reads the value exactly once and reuses a register (VC5-LOC-02); or the extra loads come from a call between uses that the original also had (check the call list first).",
+   "portable_example": "// native: mov eax,[esi+8] before each field access\nfor (i = 0; i < pModel->m_nAnims; i++)\n    Use(pModel->m_Anims[i]);      // not: ModelAnim **a = pModel->m_Anims; ... a[i]",
+   "evidence": {
+    "examples": [
+     {
+      "function": "model_FindAnimationRecord",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:677f93c6"
+     },
+     {
+      "function": "model_FillAnimNodeTable / model_FillAllNodes",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:05aa9414"
+     },
+     {
+      "function": "model_InternalLoad (whole-body alias removal; partial removal inert)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:a2b3f7e8"
+     },
+     {
+      "function": "lasm_AddOp / lasm_AddFunctionVar",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:e614f8d3"
+     },
+     {
+      "function": "model_LoadAnimation / model_Destroy (array base from the parameter)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:3abb7a9f"
+     }
+    ],
+    "refs": [
+     "git:77f088e6:docs/vc5_codegen_map.md (source-form levers)",
+     "recon/experiments/opus-structural-1/engine_findings.md"
+    ],
+    "corpus_transforms": [
+     "direct_to_local"
+    ]
+   },
+   "keywords": "cached local alias pointer reload member access register spill"
+  },
+  {
+   "id": "VC5-LOC-02",
+   "section": "locals",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Native reads a value once and keeps it: the source had a named local",
+   "symptoms": {
+    "any": [
+     "native_fewer_loads"
+    ],
+    "none": [
+     "immediate_differs",
+     "condition_differs"
+    ]
+   },
+   "symptom": "Native loads a field, call result or list head once and reuses the register (cmp [reg+4],reg; result tested from a callee-saved register); ours re-loads it.",
+   "construct": "A named local holding a call result (HRESULT hr = f(); if (hr != DP_OK)), a list head, a source pointer used across calls, or a size computed once and used twice.",
+   "explanation": "A local forces one evaluation; repeated expressions are re-evaluated when an intervening call or store may alias.",
+   "experiment": "Introduce exactly one local for the value native keeps (declared where the original likely declared it; debug builds show its slot) and use it at every site.",
+   "not_when": "Native keeps the value only because of one cheap expression VC5 itself CSEs (no intervening call/store): then the local is inert or worse.",
+   "portable_example": "HRESULT hr = pDP->CreatePlayer(&id, ...);   // native: result kept in esi, cmp esi,DP_OK\nif (hr != DP_OK) return FALSE;",
+   "evidence": {
+    "examples": [
+     {
+      "function": "sc_MakeRoom (list head)",
+      "image": "Client.exe",
+      "ref": "git:ba24ee19"
+     },
+     {
+      "function": "OursDPlaySession::RefreshNames (string pointers across strlen/new/strcpy)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:3abb7a9f"
+     },
+     {
+      "function": "CDPlayDriver2::JoinLobbyLaunchSession (HRESULT local)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:e564c8cb"
+     },
+     {
+      "function": "sf_AddResources (open result in an int local)",
+      "image": "Client.exe",
+      "ref": "git:e7dec229"
+     },
+     {
+      "function": "model_LoadAnimNode (one imul result for alloc and counter)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:77f088e6:docs/vc5_codegen_map.md"
+     },
+     {
+      "function": "TCPDriver SendTo (named result local; direct return/cast variants fail)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/engine/LOG.md:975-979"
+     }
+    ],
+    "corpus_transforms": [
+     "local_to_direct"
+    ]
+   },
+   "keywords": "result local hresult list head cache once register"
+  },
+  {
+   "id": "VC5-LOC-03",
+   "section": "locals",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Block-scope locals share dead slots; function-scope locals get their own",
+   "symptoms": {
+    "any": [
+     "native_more_stack",
+     "native_fewer_stack",
+     "frame_differs"
+    ]
+   },
+   "symptom": "Frame size or stack-slot offsets differ while the instruction skeleton is the same; native reuses a dead parameter/local slot or does not.",
+   "construct": "Where a local is declared: inside a nested block (VC5 overlays it on dead slots, including dead parameter slots) or at function scope (own slot).",
+   "explanation": "VC5 allocates stack slots per scope; inner-block locals are packed into slots whose previous owner is dead.",
+   "experiment": "Move the local between function scope and the innermost block that uses it; for several locals try the debug-build declaration order.",
+   "not_when": "Only register choice differs (no stack offsets): see VC5-CTX-01.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CSoundInstance::Set3DSample (fReverbMix moved to function scope)",
+      "image": "Client.exe",
+      "ref": "memory:vc5-source-form-rules (2026-10-12)"
+     },
+     {
+      "function": "model_ParseCommandString (parse state as function-scope locals in fixed order)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:6bfa971b"
+     }
+    ]
+   },
+   "keywords": "scope block local stack slot frame overlay parameter slot"
+  },
+  {
+   "id": "VC5-LOC-04",
+   "section": "locals",
+   "tier": "CORPUS",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Local declaration order is almost always inert",
+   "symptoms": {
+    "any": [
+     "sib_order",
+     "native_more_stack",
+     "native_fewer_stack"
+    ]
+   },
+   "symptom": "Stack-slot order or [a+b] address operand order differs.",
+   "construct": "The textual order of local declarations.",
+   "explanation": "Optimised VC5 assigns slots and registers independently of declaration order in the vast majority of functions; rare exceptions flip an address-operand order or slot order.",
+   "experiment": "Only after VC5-LOC-03 and VC5-CTX-01: try the declaration order of a debug/sibling body (one variant, not a permutation sweep).",
+   "not_when": "Do not sweep permutations of declarations: the corpus shows them inert in nearly every function.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CSoundStream::FillBuffer (size declared before pBuffer: SIB order)",
+      "image": "Client.exe",
+      "ref": "memory:vc5-source-form-rules"
+     },
+     {
+      "function": "CDPlayDriver2::ReceiveHost (three orders identical)",
+      "image": "Client.exe",
+      "ref": "git:77f088e6:docs/vc5_codegen_map.md"
+     }
+    ],
+    "corpus_transforms": [
+     "decl_swap"
+    ]
+   },
+   "keywords": "declaration order locals permutation"
+  },
+  {
+   "id": "VC5-LOC-05",
+   "section": "locals",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Local names can decide operand order at /O1",
+   "symptoms": {
+    "any": [
+     "sib_order",
+     "regalloc_only",
+     "reorder_regalloc"
+    ]
+   },
+   "symptom": "A one-byte [base+index] or register difference that no count probe and no expression form fixes.",
+   "construct": "The spelling (not the length) of local variable names.",
+   "explanation": "Measured: renaming a local changes /O1 code in a few percent of functions and /O2 code almost never. VC5 keeps symbols in hashed tables (at /Od the frame order of locals visibly follows a hash of the names), so some allocation tie-breaks iterate in name-hash order; names do not change counter numbers.",
+   "experiment": "If a genuine sibling/descendant body exists, adopt its local names exactly; never invent names to search for a match.",
+   "not_when": "No original-name evidence exists: a name search is a fishing expedition and the result has no provenance.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "TCPDriver::GetLocalIpAddress (Jupiter names pHostName/name/status/nAddr/curPart)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:5185d40f"
+     }
+    ],
+    "corpus_transforms": [
+     "rename_local",
+     "rename_local_longer"
+    ]
+   },
+   "keywords": "local names rename identifier spelling sib order"
+  },
+  {
+   "id": "VC5-LOC-06",
+   "section": "locals",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "An unused class local with inline ctor/dtor is invisible but still steers codegen",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "reorder_regalloc"
+    ]
+   },
+   "symptom": "Register choice differs; the debug body constructs a local (lea ecx,[ebp-N]; call ctor) that release code never uses.",
+   "construct": "An unused smart-pointer/RAII local declared in the original.",
+   "explanation": "Release code drops the object entirely, but its symbols and the inline-expansion copies of its ctor/dtor consume counter numbers (VC5-CTX-01), moving tie-breaks in this and later functions.",
+   "experiment": "Copy every constructed local of the debug entry block, even unused ones; check later functions of the TU for collateral moves.",
+   "not_when": "There is no debug/sibling evidence of the local: adding unevidenced locals is padding.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CNetMgr::HandleReceivedPacket (unused CPacketRef from the Shogo debug body)",
+      "image": "Server.dll",
+      "ref": "git:13d58d7b"
+     }
+    ]
+   },
+   "keywords": "unused local smart pointer constructor destructor debug body",
+   "portable": {
+    "symptom": "Register choice differs; an unoptimised build of the same code constructs a local (lea ecx,[ebp-N]; call ctor) that the optimised code never uses."
+   }
+  },
+  {
+   "id": "VC5-ORD-01",
+   "section": "order",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Statement order is visible: write the native store/read order",
+   "symptoms": {
+    "any": [
+     "store_reorder",
+     "load_reorder",
+     "reorder_only",
+     "reorder_regalloc"
+    ],
+    "none": [
+     "immediate_differs",
+     "condition_differs"
+    ]
+   },
+   "symptom": "Same instructions, different order of stores (or of loads feeding them).",
+   "construct": "The textual order of independent assignment statements (field initialisation, struct members, chained statements).",
+   "explanation": "VC5 schedules mostly in source order; independent statements are rarely interchanged at /O2. Measured: swapping two adjacent independent assignments changes the code in about three quarters of the cases.",
+   "experiment": "Reorder the statements to the native store sequence (read it off the oracle), one swap at a time.",
+   "not_when": "Only one of two images (/O1 vs /O2) disagrees: see VC5-ORD-02.",
+   "portable_example": "tv.tv_usec = 0;   // native stores usec first\ntv.tv_sec = 0;",
+   "evidence": {
+    "examples": [
+     {
+      "function": "tcp_RecvFromSocket (tv_usec before tv_sec)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:71d061dc"
+     },
+     {
+      "function": "lasm_Create (field init before the allocation call)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:71d061dc"
+     },
+     {
+      "function": "model_Construct (Client statement order)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/engine/LOG.md:1126-1128"
+     },
+     {
+      "function": "model_FinishGeometry (coordinate advance before index advance)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:3abb7a9f"
+     }
+    ],
+    "corpus_transforms": [
+     "swap_adjacent_assign"
+    ]
+   },
+   "keywords": "statement order store order field initialisation sequence"
+  },
+  {
+   "id": "VC5-ORD-02",
+   "section": "order",
+   "tier": "PROVEN",
+   "scope": "optimization-specific",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "/O1 may move independent stores; /O2 keeps source order",
+   "symptoms": {
+    "any": [
+     "store_reorder",
+     "reorder_only"
+    ]
+   },
+   "symptom": "The /O2 image and the /O1 image of the same source store in different orders; ours matches one of them.",
+   "construct": "Order of independent stores when one source is compiled at /O1 and /O2.",
+   "explanation": "The /O1 (size) path reschedules independent stores; the /O2 path keeps source order. The source order is therefore the /O2 order.",
+   "experiment": "Write the /O2 image's order; expect the /O1 image to follow automatically.",
+   "not_when": "Only one optimisation mode is available: use VC5-ORD-01.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "model_LoadAnimNode",
+      "image": "Client.exe (O2) + Server.dll (O1)",
+      "ref": "git:74239666"
+     },
+     {
+      "function": "trk_Reset",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:732312da"
+     }
+    ],
+    "refs": [
+     "recon/engine/LOG.md:406-407"
+    ]
+   },
+   "keywords": "O1 O2 store order dual image reorder"
+  },
+  {
+   "id": "VC5-ORD-03",
+   "section": "order",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "A constant store is slotted between a load and its dependent store",
+   "symptoms": {
+    "any": [
+     "store_reorder",
+     "reorder_only"
+    ]
+   },
+   "symptom": "Native: load X; store constant; store f(X). Ours: store constant first (or last).",
+   "construct": "Source order `a = f(X); b = CONST;` (the constant statement comes second).",
+   "explanation": "VC5 fills the load-use latency slot with the following independent constant store.",
+   "experiment": "Write the dependent store first and the constant store after it.",
+   "not_when": "The constant store comes from a separate block or a call boundary.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "trk_Reset (m_pCurFrame before m_iCurFrame)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:732312da"
+     }
+    ],
+    "refs": [
+     "git:77f088e6:docs/vc5_codegen_map.md"
+    ]
+   },
+   "keywords": "constant store latency slot scheduling"
+  },
+  {
+   "id": "VC5-ORD-04",
+   "section": "order",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Chained assignment stores right to left",
+   "symptoms": {
+    "any": [
+     "store_reorder",
+     "reorder_only"
+    ]
+   },
+   "symptom": "Native stores the same value to z, y, x (or prev then next) in reverse textual order.",
+   "construct": "a = b = c = v; (including macros that expand to chained assignment, e.g. VEC_INIT).",
+   "explanation": "A chained assignment is evaluated right to left; separate statements store in source order.",
+   "experiment": "Replace three separate stores with one chained assignment (or the project macro that expands to one).",
+   "not_when": "The stores are separated by other statements in native.",
+   "portable_example": "v.x = v.y = v.z = 0.0f;   // native: store z, y, x",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CAmbientSoundInstance / C3DSoundInstance constructors (VEC_INIT)",
+      "image": "Client.exe",
+      "ref": "git:718f850c"
+     },
+     {
+      "function": "trk_ProcessKey (current then previous frame in one chain)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:ba24ee19"
+     },
+     {
+      "function": "con_AllocateTextLines (prev field first)",
+      "image": "Client.exe",
+      "ref": "git:e7dec229"
+     }
+    ],
+    "corpus_transforms": [
+     "vec_init_split"
+    ]
+   },
+   "keywords": "chained assignment right to left vec_init zero",
+   "portable": {
+    "construct": "a = b = c = v; (including macros that expand to a chained assignment such as `#define ZERO3(v) (v).x = (v).y = (v).z = 0.0f`)."
+   }
+  },
+  {
+   "id": "VC5-ORD-05",
+   "section": "order",
+   "tier": "HYPOTHESIS",
+   "scope": "hypothesis",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Call-argument pushes interleaved with unrelated loads",
+   "symptoms": {
+    "all": [
+     "push_reorder"
+    ]
+   },
+   "symptom": "Native interleaves argument pushes with a load used after the call; ours loads before or after all pushes.",
+   "construct": "Unknown: candidates are a temporary local for the loaded value, the argument expression form, or TU context.",
+   "explanation": "Open: no tested source form reproduces it yet.",
+   "experiment": "Run a count probe (VC5-CTX-03) first; if unreachable, try computing the loaded value in its own statement before the call.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "DoSolidWMCollision (Client, still open); trk_SetCurTime and ModelInit showed the same symptom and were closed later (lever not recorded)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:77f088e6:docs/vc5_codegen_map.md (parked tails)"
+     }
+    ]
+   },
+   "keywords": "push argument interleave call scheduling"
+  },
+  {
+   "id": "VC5-EXP-01",
+   "section": "expr",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Boolean from a call: != 0 on the call vs on a local",
+   "symptoms": {
+    "any": [
+     "bool_idiom"
+    ]
+   },
+   "symptom": "neg/sbb/neg (or neg/sbb) on one side, xor/test/setne on the other.",
+   "construct": "`x = f() != 0;` (neg/sbb/neg) versus `p = f(); x = p != NULL;` (xor reg,reg; test; setne).",
+   "explanation": "Comparing the call result directly takes the arithmetic idiom; comparing a named value takes the setcc idiom. !=NULL, !!, ?: and casts are inert.",
+   "experiment": "Switch between comparing the call expression and comparing a local holding it.",
+   "not_when": "The difference is a char vs int return width (VC5-EXP-03).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CDPlayDriver2::JoinSession (Open/CreatePlayer results in one HRESULT local, not tested directly)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T192644456367Z-claude-kb-0facd6b3541f.json"
+     },
+     {
+      "function": "StartClient (g->m = p != NULL)",
+      "image": "Client.exe",
+      "ref": "memory:vc5-source-form-rules"
+     },
+     {
+      "function": "model_CountFlaggedNodes (single default + conjunctive test)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:05aa9414"
+     }
+    ]
+   },
+   "keywords": "boolean setne neg sbb idiom bool conversion"
+  },
+  {
+   "id": "VC5-EXP-02",
+   "section": "expr",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Bit tests: 0/1 predicates vs shift-and-mask",
+   "symptoms": {
+    "any": [
+     "bool_idiom",
+     "structural",
+     "size_differs"
+    ]
+   },
+   "symptom": "Native computes an index from a 0/1 flag (setcc/and) where ours shifts and masks, or vice versa.",
+   "construct": "`char bFlag = (x & MASK) != 0;` used as an index versus `(x >> n) & 1`.",
+   "explanation": "VC5 does not canonicalise between the two forms.",
+   "experiment": "Write each bit test as a separate 0/1 predicate (char/BOOL) and index with it.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "sm_AddOrQueueClientMessage",
+      "image": "Server.dll",
+      "ref": "git:9671cdd2"
+     }
+    ]
+   },
+   "keywords": "bit test mask shift predicate index"
+  },
+  {
+   "id": "VC5-EXP-03",
+   "section": "expr",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Return/flag width shows in the idiom: xor eax,eax vs xor al,al",
+   "symptoms": {
+    "any": [
+     "size_differs",
+     "regalloc_only"
+    ]
+   },
+   "symptom": "Native materialises results in eax (xor eax,eax / mov eax,1); ours uses al (or the reverse); movsx/movzx differs on byte members.",
+   "construct": "BOOL/int vs char-sized (DBOOL, bool) return types and member types; signed vs unsigned char members.",
+   "explanation": "The declared width selects 8- vs 32-bit instructions; a signed char member is loaded with movsx.",
+   "experiment": "Change the return/member type width to match the native register width; check the shared prototype too.",
+   "not_when": "The prototype is fixed by released SDK headers that other matched code depends on.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "ic_FindModelNode (BOOL return)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/engine/LOG.md:440, 630-631"
+     },
+     {
+      "function": "om_Term (DRESULT return, not void)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/engine/LOG.md:1151-1154"
+     },
+     {
+      "function": "pg_Init / DemoMgr GatherInput (full-word results)",
+      "image": "Client.exe",
+      "ref": "recon/engine/LOG.md:1640-1644"
+     },
+     {
+      "function": "sm_InitExtraData (signed char member -> movsx)",
+      "image": "Server.dll",
+      "ref": "recon/engine/LOG.md:197-198"
+     }
+    ]
+   },
+   "keywords": "return type width bool char int movsx movzx signedness"
+  },
+  {
+   "id": "VC5-EXP-04",
+   "section": "expr",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "No constant folding across statements; folded within one",
+   "symptoms": {
+    "any": [
+     "immediate_differs",
+     "size_differs"
+    ]
+   },
+   "symptom": "Native adds two constants separately (add 1 ... add 7) where ours adds 8 (or the reverse).",
+   "construct": "`len = strlen(s) + 1; p = alloc(len + 7);` (two statements) vs `alloc(strlen(s) + 8)`.",
+   "explanation": "Constants are folded inside an expression but not through a stored local.",
+   "experiment": "Split or merge the arithmetic at the statement boundary the native code shows.",
+   "not_when": "The constants genuinely differ (VC5-SEM-01).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "model_AddToStringList",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:88138be6"
+     },
+     {
+      "function": "om_Term (+0x1c advance as its own statement)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/engine/LOG.md:1152-1154"
+     }
+    ]
+   },
+   "keywords": "constant folding statement split add"
+  },
+  {
+   "id": "VC5-EXP-05",
+   "section": "expr",
+   "tier": "CORPUS",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "?: versus if/else assignment is visible",
+   "symptoms": {
+    "any": [
+     "native_more_stack",
+     "native_fewer_stack",
+     "frame_differs",
+     "branch_count_differs",
+     "size_differs"
+    ]
+   },
+   "symptom": "Native computes the value into one register and stores once (or branches to two stores); ours does the other.",
+   "construct": "`x = c ? a : b;` versus `if (c) x = a; else x = b;`.",
+   "explanation": "The conditional operator creates a temporary that is stored once; the if/else form stores in each branch. VC5 does not convert between them. Measured: rewriting one as the other changed the code in every sampled case.",
+   "experiment": "Rewrite the conditional assignment in the other form.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "cm_UpdateParticleSystems (if/else store strict, ?: not)",
+      "image": "Client.exe",
+      "ref": "git:6bfa971b"
+     },
+     {
+      "function": "SetSessionName (result != DP_OK instead of ternary)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:3abb7a9f"
+     }
+    ],
+    "corpus_transforms": [
+     "ternary_to_if"
+    ]
+   },
+   "keywords": "ternary conditional operator if else assignment"
+  },
+  {
+   "id": "VC5-EXP-06",
+   "section": "expr",
+   "tier": "CORPUS",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Comparison operand order is visible (a == b vs b == a)",
+   "symptoms": {
+    "any": [
+     "condition_mirrored"
+    ],
+    "none": [
+     "condition_differs"
+    ]
+   },
+   "symptom": "cmp operands swapped or loaded in a different order; for floats, fcomp operand order and the following test mask differ.",
+   "construct": "Operand order of == / != (and the corresponding mirrored < / >) in a condition.",
+   "explanation": "Unlike arithmetic commutative operators, VC5 evaluates comparison operands in source order and does not canonicalise; swapping them changes the code in roughly a quarter of the cases (float compares more often).",
+   "experiment": "Swap the operands of the comparison whose loads differ.",
+   "not_when": "The only difference is the jump condition (VC5-SEM-01) or an arithmetic commutative operand (VC5-NEG-02).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "tcp_FindConnByAddress (memcmp operands swapped to the native order)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:e7dec229"
+     }
+    ],
+    "corpus_transforms": [
+     "eq_operand_swap"
+    ]
+   },
+   "keywords": "comparison operand order equality swap cmp fcomp"
+  },
+  {
+   "id": "VC5-EXP-07",
+   "section": "expr",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Post-increment folded into the use orders load and advance",
+   "symptoms": {
+    "any": [
+     "reorder_only",
+     "reorder_regalloc",
+     "load_reorder"
+    ]
+   },
+   "symptom": "Native loads through the pointer and advances it before the compare; ours advances later (or the reverse).",
+   "construct": "`if (*p++ != v)` versus `if (*p != v) ...; p++;`.",
+   "explanation": "The side effect's position in the expression fixes where the add is scheduled.",
+   "experiment": "Fold the increment into the dereference (or split it out) to match the native order.",
+   "not_when": "A standalone `p++;` vs `++p;` vs `p += 1;` statement: inert (VC5-NEG-01).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "IsHorzSpanSolidColor (*pBuf++)",
+      "image": "Client.exe",
+      "ref": "git:fa0f1430"
+     },
+     {
+      "function": "model_FillAllNodes (++*index through the pointer)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:05aa9414"
+     }
+    ]
+   },
+   "keywords": "post increment pointer advance dereference"
+  },
+  {
+   "id": "VC5-EXP-08",
+   "section": "expr",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Local type equal to the callee parameter type avoids a conversion temporary",
+   "symptoms": {
+    "any": [
+     "native_fewer_stack",
+     "native_more_stack",
+     "frame_differs"
+    ]
+   },
+   "symptom": "Ours builds a temporary on the stack before passing a reference; native passes the local's own slot.",
+   "construct": "A local whose type differs from the reference parameter it is passed to (implicit conversion creates a temporary).",
+   "explanation": "Binding a const T& to a different type materialises a temporary in its own slot.",
+   "experiment": "Declare the local with exactly the parameter's element type.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CDPlayDriver2::AddSession",
+      "image": "Server.dll",
+      "ref": "git:d6518eab"
+     }
+    ]
+   },
+   "keywords": "conversion temporary reference parameter type"
+  },
+  {
+   "id": "VC5-EXP-09",
+   "section": "expr",
+   "tier": "HYPOTHESIS",
+   "scope": "hypothesis",
+   "applies": {
+    "opt": "O1"
+   },
+   "title": "A shared zero kept in a register vs immediate zero stores",
+   "symptoms": {},
+   "symptom": "/O1: native writes zeros as `and [m],0` / `cmp byte ptr [m],0` immediates, ours materialises `xor eax,eax` once and stores/compares the register (or the reverse).",
+   "construct": "Unknown: how many zero constants share one expression region (comparisons, loop init, NULL stores); candidates are the statement structure around the zeros and TU context.",
+   "explanation": "c2 CSEs a constant into a register when it is used often enough in one region; the threshold and region are not yet measured.",
+   "experiment": "Count the zero uses per region in the sibling body; try separating the zero-using statements into different blocks; run a count probe.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "HNode::Load (bHasChildren test, i = 0, NULL stores)",
+      "image": "Server.dll",
+      "ref": "recon/engine/LOG.md:332-334"
+     }
+    ]
+   },
+   "keywords": "zero constant register xor and immediate store cse"
+  },
+  {
+   "id": "VC5-EXP-10",
+   "section": "expr",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Equivalent emptiness tests are not canonicalised (strlen(s) > 0 vs s[0])",
+   "symptoms": {
+    "any": [
+     "native_calls_more",
+     "ours_calls_more",
+     "size_differs",
+     "structural"
+    ]
+   },
+   "symptom": "Native scans the string (repne scasb at /O2, a strlen call at /O1) before deciding, where ours tests one byte (or the reverse).",
+   "construct": "`if (s && strlen(s) > 0)` versus `if (s && s[0])`.",
+   "explanation": "VC5 does not prove that strlen(s) > 0 is s[0] != 0; the call or intrinsic expansion stays.",
+   "experiment": "Write the test the way the native code computes it (scan or byte load).",
+   "not_when": "",
+   "portable_example": "if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not cmp byte ptr [eax],0",
+   "evidence": {
+    "examples": [
+     {
+      "function": "OursDPlaySession::SetDesc (Server 96 -> 0, Client 172 -> 0; the s[0] variant stays at baseline)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T195116979653Z-claude-kb-w1-2870676cf5f4.json"
+     }
+    ]
+   },
+   "keywords": "strlen empty string test scasb byte compare canonicalise"
+  },
+  {
+   "id": "VC5-CTL-01",
+   "section": "control",
+   "tier": "CORPUS",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Branch layout follows source: then-block first, source polarity kept",
+   "symptoms": {
+    "any": [
+     "block_reorder",
+     "branch_flip",
+     "structural",
+     "ret_count_differs"
+    ],
+    "none": [
+     "condition_differs",
+     "immediate_differs",
+     "condition_mirrored"
+    ]
+   },
+   "symptom": "Same blocks in a different order; conditional jumps of opposite polarity at corresponding places.",
+   "construct": "`if (c) {A} else {B}` versus `if (!c) {B} else {A}` (and guard orientation of early-outs).",
+   "explanation": "VC5 does not reorder basic blocks by profile or size: the then-block follows the test and the jump goes to the else-block. Measured: inverting an if/else changes the code in ~85% of sampled cases.",
+   "experiment": "Invert the condition and swap the branches so the native fall-through block is the then-block.",
+   "not_when": "The condition itself differs (VC5-SEM-01).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CSoundInstance::UpdateTimer (modulo branch first)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:ba24ee19"
+     },
+     {
+      "function": "OnFogLightPacket (inverted fog comparison)",
+      "image": "Client.exe",
+      "ref": "git:369fe263"
+     },
+     {
+      "function": "r_InitRender (guard orientation)",
+      "image": "Client.exe",
+      "ref": "git:6bfa971b"
+     }
+    ],
+    "corpus_transforms": [
+     "if_else_swap"
+    ]
+   },
+   "keywords": "branch order if else invert condition layout fall through"
+  },
+  {
+   "id": "VC5-CTL-02",
+   "section": "control",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Early-out to a destructor test is a block, not a return",
+   "symptoms": {
+    "any": [
+     "ret_count_differs",
+     "branch_count_differs",
+     "size_differs",
+     "structural"
+    ]
+   },
+   "symptom": "Native keeps a dead-looking `xor reg,reg` (object constructor) at entry and one early-out jumps to the shared destructor test instead of the epilogue; ours has no such test.",
+   "construct": "`if (cond) { ... }` falling through to scope end versus `if (!cond) return;` in a function with an RAII local.",
+   "explanation": "On a return path VC5 knows the object state and folds the destructor test away (and with it the constructor's zeroing); paths that join at scope end keep both.",
+   "experiment": "Turn the return into an if-block that falls through to the end of the object's scope.",
+   "not_when": "The function has no local with a destructor.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "ftc_ProcessPacket (packet-ID early-out)",
+      "image": "Client.exe",
+      "ref": "git:77f088e6"
+     }
+    ],
+    "refs": [
+     "docs/vc5_phase_model.md section 9"
+    ]
+   },
+   "keywords": "return block destructor smart pointer early out raii"
+  },
+  {
+   "id": "VC5-CTL-03",
+   "section": "control",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Guard returns vs a joined single exit",
+   "symptoms": {
+    "any": [
+     "ret_count_differs",
+     "branch_count_differs",
+     "block_reorder",
+     "structural"
+    ],
+    "none": [
+     "condition_differs",
+     "immediate_differs"
+    ]
+   },
+   "symptom": "Native has one shared failure exit (or several separate ones) where ours has the other; error blocks are tail-merged or not.",
+   "construct": "One guard per statement (`if (!a) return 0; if (!b) return 0;`) versus a merged condition (`if (!a || !b) return 0;`); separate guard returns versus nested conditions / goto-to-one-exit / flag-and-fall-through; separate error blocks versus one goto Error label.",
+   "explanation": "At /O2 every separate `return` statement gets its own epilogue copy (xor eax,eax; pop; add esp; ret), while one merged condition shares a single exit; at /O1 the exits are merged but their position (and hence block order and jump polarity) still follows the statement structure. VC5 tail-merges identical error blocks in some forms, so the exit structure is largely visible.",
+   "experiment": "Count native exits per image. Split `||`/`&&` guards into one `if` per condition (an /Od sibling shows them as separate `mov eax,N; jmp epilogue` blocks), or let guards fall through to one exit, as the native jumps show. When /O1 shows only a block reorder (VC5-CTL-01 hint), try the guard structure first: the reorder is often a downstream effect.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CDPlayDriver2::EnumerateSessions (split guard; KB-guided 2026-10-16; CTL-01 polarity hint falsified)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T192054810987Z-claude-kb-b62a7356500d.json"
+     },
+     {
+      "function": "CDPlayDriver2::JoinSession (split guards + one HRESULT local; each lever alone insufficient)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T192644456367Z-claude-kb-0facd6b3541f.json"
+     },
+     {
+      "function": "TCPDriver::ReadInternalPacket / UpdateQuery (fall through to the disconnect test)",
+      "image": "Server.dll",
+      "ref": "git:74a36ff7"
+     },
+     {
+      "function": "input_ClearBindings (one failure exit)",
+      "image": "Client.exe",
+      "ref": "git:8c2eb5f2"
+     },
+     {
+      "function": "CDPlayDriver2::AddService / GetSessionName (separate guards)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:d6518eab, git:e564c8cb"
+     },
+     {
+      "function": "w_LoadWorld error paths as separate blocks, not goto Error",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/engine/LOG.md:632-633, 652-653"
+     }
+    ]
+   },
+   "keywords": "guard return single exit goto error tail merge"
+  },
+  {
+   "id": "VC5-CTL-04",
+   "section": "control",
+   "tier": "CORPUS",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Loop form is mostly normalised; the loop's variable lifetimes are not",
+   "symptoms": {
+    "any": [
+     "native_more_loads",
+     "native_fewer_loads",
+     "frame_differs",
+     "size_differs"
+    ]
+   },
+   "symptom": "Loop bound re-read per iteration (or hoisted), counter in a different register, extra loop-exit test.",
+   "construct": "Where the bound/advance is evaluated (GetSize() re-read in the condition vs hoisted), counter reuse, while(1)+break vs for(;;).",
+   "explanation": "Rewriting a for loop as an equivalent while loop is nearly always inert (VC5 builds the same flow graph), but what the condition re-reads and which variable carries the count are visible.",
+   "experiment": "Keep the loop shape of the sibling body; change what the condition evaluates or which variable counts, not for/while spelling.",
+   "not_when": "Plain for <-> while conversions: inert in the corpus at /O2 and rarely visible at /O1.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CDPlayDriver2::GetSessionList (GetSize re-read each iteration)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:e564c8cb"
+     },
+     {
+      "function": "tcp_FindConnByAddress (advance inside the body)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:e7dec229"
+     },
+     {
+      "function": "OnClientUpdatePacket (count reused as scan index)",
+      "image": "Client.exe",
+      "ref": "git:cad1bc5a"
+     }
+    ],
+    "corpus_transforms": [
+     "for_to_while"
+    ]
+   },
+   "keywords": "loop for while bound hoist counter lifetime"
+  },
+  {
+   "id": "VC5-CTL-05",
+   "section": "control",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "switch emits a jump table in case-value order; an if-chain does not",
+   "symptoms": {
+    "any": [
+     "structural",
+     "branch_count_differs"
+    ]
+   },
+   "symptom": "Native dispatches through `jmp [reg*4+table]` with case blocks in a fixed order; ours compares sequentially (or the reverse).",
+   "construct": "switch versus if/else-if chain; order of case labels in the source.",
+   "explanation": "Dense switches become jump tables; block order follows the case label order in the source.",
+   "experiment": "Use a switch with cases in the native block order (read the table targets).",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "lasm_Process (case order 8,0,2,3,4,5,6,7)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:43f4273b"
+     }
+    ]
+   },
+   "keywords": "switch jump table case order if chain"
+  },
+  {
+   "id": "VC5-CTL-06",
+   "section": "control",
+   "tier": "CORPUS",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "else after a returning if is (almost) inert",
+   "symptoms": {
+    "any": [
+     "ret_count_differs",
+     "branch_count_differs"
+    ]
+   },
+   "symptom": "Rarely anything: the two spellings give the same flow graph.",
+   "construct": "`if (c) { ...; return x; } rest` versus `if (c) { ...; return x; } else { rest }`.",
+   "explanation": "Both forms give the same flow graph; measured changes are rare (~10%) and come from scope/slot effects.",
+   "experiment": "Do not expect a gain; only try when native slot sharing suggests a scope boundary.",
+   "not_when": "",
+   "evidence": {
+    "corpus_transforms": [
+     "else_after_return"
+    ]
+   },
+   "keywords": "else after return"
+  },
+  {
+   "id": "VC5-INL-01",
+   "section": "inline",
+   "tier": "PROVEN",
+   "scope": "optimization-specific",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "Per-caller inline budget: early sites called, late sites inlined means wrappers",
+   "symptoms": {
+    "any": [
+     "native_calls_more",
+     "ours_calls_more"
+    ]
+   },
+   "symptom": "Native calls an inline function out of line at its early call sites and inlines it at the late ones (or calls a nested callee out of line); ours inlines differently.",
+   "construct": "Calls through small inline wrappers (WriteByte(v) { WriteType(v); }) versus direct calls to the inline template; extra genuine inline accessor calls elsewhere in the function.",
+   "explanation": "/O2 inlines until a per-caller budget (about six small expansions, nested ones included) is spent. Direct sites are decided in source order (early ones inlined first); sites nested inside an inlined wrapper are decided later and latest first, so early wrapper sites end up as calls.",
+   "experiment": "Compare call lists (native vs ours); route the calls through the typed wrappers / accessors the debug or sibling body uses; recheck collateral functions.",
+   "not_when": "At /O1 most of these templates are never inlined, so the same source can be strict at /O1 and not at /O2: do not change an /O1-strict body to chase an /O2-only call list without dual verification.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CNetMgr::BuildAckPacket / HandleReceivedPacket",
+      "image": "Client.exe",
+      "ref": "git:13d58d7b"
+     },
+     {
+      "function": "ftc_ProcessPacket (typed wrappers)",
+      "image": "Client.exe",
+      "ref": "git:77f088e6"
+     },
+     {
+      "function": "TCPDriver::JoinSession (byte accessors)",
+      "image": "Client.exe",
+      "ref": "git:761745e5"
+     }
+    ],
+    "refs": [
+     "docs/vc5_phase_model.md section 4",
+     "scripts/vc5phase.py inline-budget / callcmp / wrapmap"
+    ]
+   },
+   "keywords": "inline budget wrapper accessor call site out of line template writetype",
+   "portable": {
+    "construct": "Calls through small inline wrappers (`void WriteByte(BYTE v) { WriteT(v); }`) versus direct calls to the inline template `WriteT<T>`; extra genuine inline accessor calls elsewhere in the function."
+   }
+  },
+  {
+   "id": "VC5-INL-02",
+   "section": "inline",
+   "tier": "PROVEN",
+   "scope": "optimization-specific",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "One missing tiny inline call shifts the budget for everything after it",
+   "symptoms": {
+    "any": [
+     "native_calls_more",
+     "ours_calls_more"
+    ]
+   },
+   "symptom": "Native inlines A, B, C but calls a nested D out of line; ours inlines D.",
+   "construct": "A genuine one-line inline accessor (setter/getter) the original called and ours open-codes or omits.",
+   "explanation": "Each inline expansion spends budget; one small accessor at the right place is enough to push a later nested expansion out of line.",
+   "experiment": "Look for an accessor the original used (sibling/Mac/debug call lists) before the first site where inlining differs.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CServerMgr::TransferNetDriver (SetMainDriver)",
+      "image": "Client.exe",
+      "ref": "docs/vc5_phase_model.md section 9"
+     }
+    ]
+   },
+   "keywords": "accessor setter getter inline budget nested"
+  },
+  {
+   "id": "VC5-INL-03",
+   "section": "inline",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Call the inline member, do not open-code it",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "reorder_regalloc",
+     "native_more_loads",
+     "native_fewer_loads"
+    ]
+   },
+   "symptom": "Same operations, different register allocation or load placement, where ours writes the member expression inline.",
+   "construct": "obj->GetX() (inline accessor) versus obj->m_x; si_IsSoundDone calling CSoundTrack::IsDone versus the expression.",
+   "explanation": "An inline expansion introduces its own parameter/local copies (and counter numbers), which changes allocation even though the arithmetic is identical.",
+   "experiment": "Use the accessor methods of the descendant/sibling code for each member read.",
+   "not_when": "The accessor is not inlined in this mode (then you would see a call).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "OursDPlaySession::GetPublic (NetSession::Clear() instead of nine zero stores, counts before GUIDs; Clear alone 45/175 B, with order 0/0)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T195239425496Z-claude-kb-w1-c07dd614f616.json"
+     },
+     {
+      "function": "CSoundInstance::CanPlay (Jupiter accessors)",
+      "image": "Client.exe",
+      "ref": "memory:vc5-source-form-rules"
+     },
+     {
+      "function": "si_IsSoundDone (inline CSoundTrack::IsDone)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:e17ed99f"
+     }
+    ]
+   },
+   "keywords": "accessor inline member getter open code"
+  },
+  {
+   "id": "VC5-INL-04",
+   "section": "inline",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "A helper with no native copy anywhere is a reconstruction artifact",
+   "symptoms": {
+    "any": [
+     "ours_calls_more"
+    ]
+   },
+   "symptom": "Ours calls (or emits) a helper that has no counterpart in the image.",
+   "construct": "An out-of-line helper invented during decompilation.",
+   "explanation": "If the original had it, an out-of-line copy or a call would exist somewhere in the image.",
+   "experiment": "Inline the helper's expression at each call site and delete the helper.",
+   "not_when": "The helper is static/inline and native inlines it everywhere (then keep it if the sibling has it).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "lasm_CurrentFunction removed (+lasm_AddOp/AddFunctionVar)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:e614f8d3"
+     },
+     {
+      "function": "CDPlayDriver2::SelectService (clear helper inlined)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:d6518eab"
+     }
+    ]
+   },
+   "keywords": "helper artifact unanchored inline call site"
+  },
+  {
+   "id": "VC5-INL-05",
+   "section": "inline",
+   "tier": "PROVEN",
+   "scope": "optimization-specific",
+   "applies": {
+    "opt": "O1"
+   },
+   "title": "/O1 leaves multi-statement inline members out of line",
+   "symptoms": {
+    "any": [
+     "native_calls_more",
+     "ours_calls_more"
+    ]
+   },
+   "symptom": "At /O1 native calls an inline member (or the arithmetic appears expanded where the source used a method); /O2 inlines the same member.",
+   "construct": "Class-body inline methods (MagSqr, operators, GetSpaceLeft) versus macros or explicit arithmetic.",
+   "explanation": "The /O1 inliner only expands trivial bodies; inline arithmetic in an /O1 image means the source used a macro or wrote the arithmetic.",
+   "experiment": "Use the macro/explicit form where the /O1 image has inline arithmetic; keep the method call where it has a call.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CalcMotion / model_LoadAnimation (VEC_MAGSQR, not DVector::MagSqr)",
+      "image": "Server.dll",
+      "ref": "recon/engine/LOG.md:408"
+     },
+     {
+      "function": "CPacket::GetSpaceLeft out of line",
+      "image": "Server.dll",
+      "ref": "recon/engine/LOG.md:154-155, 183-184"
+     }
+    ]
+   },
+   "keywords": "O1 inline method macro magsqr out of line"
+  },
+  {
+   "id": "VC5-INL-06",
+   "section": "inline",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "inline on an explicit specialization changes callers",
+   "symptoms": {
+    "any": [
+     "size_differs",
+     "native_calls_more",
+     "ours_calls_more"
+    ]
+   },
+   "symptom": "A caller grows or shrinks by a whole expansion; a specialization copy appears or disappears.",
+   "construct": "`template<> inline T X<float>::f()` versus the same specialization without inline.",
+   "explanation": "The inline qualifier makes the specialization an inline candidate and a COMDAT; without it, calls stay calls.",
+   "experiment": "Restore the released inline qualifier on explicit specializations.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "_CVector<float>::Norm (DoSolidWMCollision 2,400 B -> 2,144 B)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:9671cdd2"
+     }
+    ]
+   },
+   "keywords": "explicit specialization inline template"
+  },
+  {
+   "id": "VC5-INL-07",
+   "section": "inline",
+   "tier": "INDICATED",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Operand order inside an inlined header body is the same in every caller",
+   "symptoms": {
+    "any": [
+     "x87_operand_order",
+     "sib_order",
+     "regalloc_only"
+    ]
+   },
+   "symptom": "The same operand-order residue appears inside the inlined copy of one header inline (matrix, quaternion, packet or array helper) in several callers.",
+   "construct": "The header inline's own body (and the TU context in which it is expanded), not the caller's spelling.",
+   "explanation": "Each expansion copies the callee's tree; the caller's expression forms cannot change the order inside it. Its tie-breaks follow the back-end counter of each copy (VC5-CTX-03).",
+   "experiment": "Fix the header inline's form (sibling/released header) or the TU context; stop varying the callers.",
+   "not_when": "Only one caller shows it: then check that caller's arguments first.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "inlined CMoArray<BYTE>::Insert copies (SoundMgr::Update, CLMessageHelper, lmessage, CreateGroupPacket)",
+      "image": "Client.exe",
+      "ref": "memory:vc5-count-context; recon/engine/LOG.md:552-556"
+     },
+     {
+      "function": "matrix_ops.h / quat_lt1.h callers",
+      "image": "Client.exe",
+      "ref": "receipt insights (impl_common, clientde_impl)"
+     }
+    ]
+   },
+   "keywords": "header inline expansion operand order shared helper callers"
+  },
+  {
+   "id": "VC5-MAC-01",
+   "section": "macro",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Member-wise copy macro vs struct assignment",
+   "symptoms": {
+    "any": [
+     "reorder_regalloc",
+     "size_differs",
+     "regalloc_only"
+    ]
+   },
+   "symptom": "Native copies x,y,z with [reg+off] operands; ours first forms the address (add ecx,off) and copies through it (or the reverse).",
+   "construct": "VEC_COPY(dst, src) (three member stores) versus `dst = src;` (struct assignment).",
+   "explanation": "Struct assignment takes the aggregate-copy path; the macro is three scalar statements.",
+   "experiment": "Switch between the member-wise macro and assignment.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CSoundInstance::GetPosition / SetPosition, C3DSoundInstance::SetPosition",
+      "image": "Client.exe",
+      "ref": "memory:vc5-source-form-rules; git:718f850c"
+     }
+    ],
+    "corpus_transforms": [
+     "vec_copy_to_assign"
+    ]
+   },
+   "keywords": "vec_copy struct assignment member copy macro",
+   "portable": {
+    "construct": "A member-wise copy macro (`#define COPY3(d, s) {(d).x = (s).x; (d).y = (s).y; (d).z = (s).z;}`) versus `d = s;` (struct assignment)."
+   }
+  },
+  {
+   "id": "VC5-MAC-02",
+   "section": "macro",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Macro arguments are re-evaluated per use",
+   "symptoms": {
+    "any": [
+     "native_calls_more",
+     "native_more_loads"
+    ]
+   },
+   "symptom": "Native calls the same getter (or loads the same chain) once per component.",
+   "construct": "A macro whose argument is a call or member chain, e.g. VEC_DISTSQR(a, GetMgr()->m_v).",
+   "explanation": "Each textual use of a macro parameter re-evaluates the argument.",
+   "experiment": "Pass the call/chain directly to the macro instead of a local.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CSoundMgr listener distance (VEC_DISTSQR with GetSoundMgr())",
+      "image": "Client.exe",
+      "ref": "memory:vc5-source-form-rules"
+     }
+    ]
+   },
+   "keywords": "macro argument re-evaluation getter per component",
+   "portable": {
+    "construct": "A macro whose argument is a call or member chain, e.g. `DISTSQR(a, GetMgr()->m_v)`: every use of the parameter in the expansion re-evaluates it."
+   }
+  },
+  {
+   "id": "VC5-MAC-03",
+   "section": "macro",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Macro expansion shape fixes component evaluation order",
+   "symptoms": {
+    "any": [
+     "x87_operand_order",
+     "reorder_regalloc",
+     "load_reorder"
+    ]
+   },
+   "symptom": "Native evaluates components in y,z,x (or x,y,z) order; ours in another order.",
+   "construct": "VEC_DISTSQR inside a compare (evaluates y,z,x) versus VEC_SUB into a local then VEC_MAGSQR (x,y,z); assigning an intermediate to a float local changes fld st0/fmul m to fld m/fmul st1.",
+   "explanation": "The expression tree shape of the expansion determines x87 evaluation order.",
+   "experiment": "Try the macro composition the sibling code uses; split/merge through a float local.",
+   "not_when": "Other VEC_* macros (SUB/ADD/LERP/CROSS/NEGATE) expand to exactly the hand-written x,y,z triples: converting those is inert.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "collision / MoveObject distance tests",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/engine/LOG.md:409-410"
+     },
+     {
+      "function": "PGGetRadius (VEC_MAG of a local, native y-product order)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:e7dec229"
+     }
+    ]
+   },
+   "keywords": "macro expansion order x87 distsqr magsqr float local",
+   "portable": {
+    "construct": "A distance macro inside a compare versus subtracting into a local and then a magnitude macro (different component order); assigning an intermediate to a float local changes `fld st0; fmul m` into `fld m; fmul st1`."
+   }
+  },
+  {
+   "id": "VC5-MAC-04",
+   "section": "macro",
+   "tier": "PROVEN",
+   "scope": "optimization-specific",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "A header inline called at /O1 and expanded at /O2 is one source form",
+   "symptoms": {
+    "any": [
+     "native_calls_more",
+     "ours_calls_more",
+     "structural"
+    ]
+   },
+   "symptom": "The /O1 image calls a helper, the /O2 image has its body inline; ours has a loop or explicit stores in both.",
+   "construct": "A header inline or template helper (e.g. Mat_Identity(&m), DeleteAndClearArray(arr)) versus its body written out.",
+   "explanation": "/O1 does not expand it, /O2 does; the call is the common source.",
+   "experiment": "Call the header inline.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "model_MakeTransforms (Mat_Identity)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:05aa9414"
+     },
+     {
+      "function": "CDPlayDriver2::Term (Dynarray DeleteAndClearArray template instead of an explicit delete loop)",
+      "image": "Server.dll",
+      "ref": "recon/results/20261016T200042365442Z-worker-2a4ada3ff32d.json"
+     }
+    ]
+   },
+   "keywords": "header inline O1 call O2 expand identity",
+   "portable": {
+    "construct": "A header inline function (e.g. `MatIdentity(&m)`) versus its body written out at the call site."
+   }
+  },
+  {
+   "id": "VC5-CTX-01",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "One TU-wide symbol counter decides tie-breaks",
+   "symptoms": {
+    "any": [
+     "x87_operand_order",
+     "sib_order",
+     "regalloc_only",
+     "reorder_regalloc"
+    ],
+    "none": [
+     "immediate_differs",
+     "condition_differs",
+     "native_calls_more",
+     "ours_calls_more"
+    ]
+   },
+   "symptom": "Same-size code differing only in commutative x87 operand order, [a+b] order, register choice, stack-slot choice or scheduling of temporaries.",
+   "construct": "Not this function's source: the number of symbols declared in the translation unit (declarations, prototype parameters, struct/enum tags, locals and labels of earlier functions, inline-expansion copies, float constants, each distinct header file opened).",
+   "explanation": "c1xx numbers every symbol from one TU-wide counter; c2 continues the same counter for its own temporaries after the whole TU's front end. Register/operand tie-breaks depend on bits of these absolute numbers (windows of 16/64/256 observed). Names, comments, blank lines and #defines do not count. Measured: one extra declaration before the file moves ~1% of strict functions.",
+   "experiment": "In a scratch copy, add K dummy `extern int` declarations (forced include, K = 1..256) and see whether the native code appears; place them at the end of the TU to test back-end numbers only, or just before the function to test its front-end numbers. Then look for the missing *genuine* declarations (headers, members, locals, include files).",
+   "not_when": "Never keep padding in real source. If no K reaches the native code, the residue is source form. A scan window that fixes one function and breaks another means something between them is still wrong. Example: the Client LMessageImpl::Read*FL family (inlined CheckAutoReset load order) is unreachable at --at end 0..63, top 0..255 and before:CheckAutoReset 0..127, so it is source form despite looking like a tie-break (recon/results/20261016T193458520512Z-worker-ac6ea1de05e5.json).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CreateGroupPacket / ReallySendPacket windows",
+      "image": "Client.exe",
+      "ref": "docs/vc5_phase_model.md sections 1-5"
+     },
+     {
+      "function": "ObjectDLL AI_STATE_* x87 residue (symbol-count periodic)",
+      "image": "Object.lto",
+      "ref": "docs/object_residue.md section 2"
+     },
+     {
+      "function": "collision.cpp ClipBoxIntoTree2 / FitIntoPushawayPlanes (file-top count)",
+      "image": "Server.dll",
+      "ref": "recon/engine/LOG.md:782-785"
+     }
+    ],
+    "refs": [
+     "scripts/vc5phase.py scan|countermap|calib",
+     "docs/vc5_phase_model.md"
+    ],
+    "corpus_transforms": [
+     "count_shift"
+    ]
+   },
+   "keywords": "symbol counter declaration count tu context window phase operand order",
+   "portable": {
+    "not_when": "Never keep padding in real source. If no K reaches the native code, the residue is source form (a real case: a 4-byte load-order residue shared by six functions was unreachable at every probe position and range). A scan window that fixes one function and breaks another means something between them is still wrong."
+   }
+  },
+  {
+   "id": "VC5-CTX-02",
+   "section": "context",
+   "tier": "MICRO",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Counter cost of constructs",
+   "symptoms": {},
+   "symptom": "Needed when estimating how many symbols a missing declaration set accounts for.",
+   "construct": "extern/typedef/global 1; prototype 1 + named parameters; struct 7 (any member count); enum 1 + enumerators; function shell ~4-5; local 1; if-label 1; float constant 2; inline expansion = callee parameters + locals; each distinct header file opened 1 (an empty file counts, a re-included guarded file does not).",
+   "explanation": "Measured on micro TUs with /FAs listings ($L/$T numbers).",
+   "experiment": "`vc5phase.py calib` / `countermap` on before/after listings.",
+   "not_when": "",
+   "evidence": {
+    "refs": [
+     "docs/vc5_phase_model.md section 1",
+     "scripts/vc5phase.py calib"
+    ],
+    "examples": []
+   },
+   "keywords": "counter cost calibration declaration struct enum prototype header file"
+  },
+  {
+   "id": "VC5-CTX-03",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Probe placement separates front-end from back-end numbered decisions",
+   "symptoms": {
+    "any": [
+     "x87_operand_order",
+     "sib_order",
+     "regalloc_only"
+    ]
+   },
+   "symptom": "A context-type residue (VC5-CTX-01) that you need to locate.",
+   "construct": "Where the missing symbols are: before the function (front end), anywhere in the TU incl. after it (back end), or in earlier functions' inline expansions.",
+   "explanation": "Front-end numbers depend only on what precedes the function; back-end numbers start after the whole TU's front end, so declarations after the function and earlier inline expansions move them.",
+   "experiment": "Scan K at --at end (back end only), --at before:FUNC (own front end) and --at top (both). Only end reaches it: look for inline patterns of earlier functions or declarations after it. Only before: reaches it: look for locals/declarations preceding it.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "ReallySendPacket (front end, 8 of every 16)",
+      "image": "Client.exe",
+      "ref": "docs/vc5_phase_model.md section 2"
+     },
+     {
+      "function": "CreateGroupPacket (back end SIB windows)",
+      "image": "Client.exe",
+      "ref": "docs/vc5_phase_model.md section 2"
+     }
+    ]
+   },
+   "keywords": "probe front end back end scan before end top"
+  },
+  {
+   "id": "VC5-CTX-04",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "A correct change in A can break a strict B (cross-function coupling)",
+   "symptoms": {},
+   "symptom": "A source fix makes function A strict and a later, unchanged function B non-strict.",
+   "construct": "Front-end + back-end symbol delta of A shifts every later function.",
+   "explanation": "B's earlier match rested on compensating errors; the shift exposes that something between A and B is still not original.",
+   "experiment": "Keep the evidenced change in scratch, look for the next missing source fact between A and B (debug locals, wrapper calls, header members); never revert a well-evidenced form just to keep B.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "HandleReceivedPacket CPacketRef -> CreateGroupPacket SIB flip, later resolved by CheckUnguaranteedInternal wrappers",
+      "image": "Client.exe",
+      "ref": "docs/vc5_phase_model.md section 3-4"
+     }
+    ]
+   },
+   "keywords": "coupling collateral compensating errors later function"
+  },
+  {
+   "id": "VC5-CTX-05",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Shared header edits move every includer; invented declarations are context too",
+   "symptoms": {},
+   "symptom": "Adding a prototype/member/type to a shared header gains in one TU and loses strict functions elsewhere.",
+   "construct": "Declarations in shared headers, layout-check typedefs, per-TU guards, file structure (merged vs split headers).",
+   "explanation": "Every declaration and every distinct file costs counter numbers in each includer. Invented declarations (layout checks, stand-ins) both hide and create residues.",
+   "experiment": "Validate shared-header edits with a private full build of all images; prefer types the header already knows (e.g. void* over a new struct tag); test file-structure hypotheses with counts.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CPacket::GetMessageImpl in packet.h (Client +6/-10, Server -5)",
+      "image": "Client.exe+Server.dll",
+      "ref": "memory:vc5-source-form-rules"
+     },
+     {
+      "function": "de_mainworld layout checks are load-bearing (w_LoadWorldBsp 4,400 B)",
+      "image": "Client.exe+Server.dll",
+      "ref": "docs/vc5_phase_model.md section 8"
+     },
+     {
+      "function": "obj_AddNodeObjToBsp returning void* (a new tag cost 2 Client rows)",
+      "image": "Client.exe+Server.dll",
+      "ref": "git:4d6dc415"
+     },
+     {
+      "function": "removing invented typedef layout checks restored GenerateGeometry",
+      "image": "Client.exe",
+      "ref": "memory:shogo-debug-oracle"
+     }
+    ]
+   },
+   "keywords": "shared header declaration includer guard layout check typedef file structure",
+   "portable": {
+    "construct": "Declarations in shared headers, invented layout-check typedefs, per-file guards, file structure (merged versus split headers: each distinct file opened costs one counter number)."
+   }
+  },
+  {
+   "id": "VC5-CTX-06",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Automatic PCH (/YX) shifts the count; build exactly as the IDE did",
+   "symptoms": {},
+   "symptom": "Count-type residue across many TUs of a project built from the IDE.",
+   "construct": "Building with or without /YX /Fp /FD.",
+   "explanation": "Creating an automatic PCH yields exactly the code of the non-PCH TU plus a TU-specific number of extra declarations. Game modules gained +3 pp strict with faithful /YX builds; the engine was not built with /YX (falsified).",
+   "experiment": "Reproduce the original project's build procedure (msdev order, /YX, /FD) before any source-form work in a project-wide residue.",
+   "not_when": "Projects shown not to use /YX.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "ObjectDLL prophet/thief/Gideon... (+8.3 KB, -9.3 KB elsewhere, net +3.07 pp)",
+      "image": "Object.lto",
+      "ref": "docs/object_residue.md section 2"
+     }
+    ]
+   },
+   "keywords": "yx pch precompiled header build procedure msdev"
+  },
+  {
+   "id": "VC5-CTX-07",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Definition order inside the TU is a lever",
+   "symptoms": {
+    "any": [
+     "x87_operand_order",
+     "sib_order",
+     "regalloc_only"
+    ]
+   },
+   "symptom": "Two coupled functions only match together for a particular order of definitions.",
+   "construct": "Order of function definitions (static helpers before/after users; helper definitions before primitives).",
+   "explanation": "Moving a definition moves counter numbers and inline-expansion order of everything after it.",
+   "experiment": "Try the sibling's definition order (Linux/Mac symbol order, debug link order) for the TU.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "Huffman::Save + PopSmallest (static non-inline PopSmallest first)",
+      "image": "Client.exe",
+      "ref": "recon/engine/LOG.md:335-336"
+     },
+     {
+      "function": "lmessage WriteMessage/WriteRaw before primitives",
+      "image": "Client.exe",
+      "ref": "recon/engine/LOG.md:1424-1426"
+     }
+    ]
+   },
+   "keywords": "definition order function order static helper"
+  },
+  {
+   "id": "VC5-CTX-08",
+   "section": "context",
+   "tier": "INDICATED",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Dual-image conflict means a missing common cause, not two sources",
+   "symptoms": {},
+   "symptom": "A form that makes the /O1 copy strict breaks the /O2 copy of the same function (or the reverse), and no common form is found.",
+   "construct": "Both images come from one source file; the conflict is a context or header difference that affects the two modes differently.",
+   "explanation": "The two modes have different inline decisions and counter consumption, so the same missing declaration/accessor moves their windows differently.",
+   "experiment": "Keep the form both images' evidence supports; look for the missing genuine declarations/accessors with count probes in each image separately; never fork the source per image.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "ic_EulerRotateZ (full impl_common TU: Client loses one x87 order)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/engine/LOG.md:888-897"
+     },
+     {
+      "function": "sm_AddOrQueueClientMessage (Server strict, Client unproven)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/engine/LOG.md:1410-1415"
+     }
+    ]
+   },
+   "keywords": "dual oracle conflict O1 O2 both images"
+  },
+  {
+   "id": "VC5-CPP-01",
+   "section": "cpp",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Strict bytes are not enough: the call must bind the same overload/COMDAT",
+   "symptoms": {},
+   "symptom": "A TU-level exact candidate stays CODEGEN_EQUIVALENT in the full build, or peers regress.",
+   "construct": "Calling a different overload or a different duplicate COMDAT copy than native (e.g. float* vs class& overload).",
+   "explanation": "Strict matching includes relocation targets; identical code that calls another symbol is not the same function.",
+   "experiment": "Check native call targets before changing call expressions or globals; run a full build of the module.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "model_GetNodeTransform (quat_ConvertToMatrix overload)",
+      "image": "Server.dll",
+      "ref": "memory:shogo-debug-oracle"
+     }
+    ]
+   },
+   "keywords": "overload comdat binding relocation call target"
+  },
+  {
+   "id": "VC5-CPP-02",
+   "section": "cpp",
+   "tier": "PROVEN",
+   "scope": "project-specific",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Duplicate header COMDAT copies compile in their own TU's phase",
+   "symptoms": {},
+   "symptom": "A non-linked duplicate of an inline/template function changes whenever its TU changes; its original bytes are unknowable.",
+   "construct": "Template/inline COMDATs emitted in several objects; the linker keeps one.",
+   "explanation": "Each copy is numbered in its own TU; only the linked copy is verifiable.",
+   "experiment": "Verify only the linked copy; retire non-linked duplicates through the project's identity mechanism.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "WriteType<BYTE>, SmartPointer<CPacket> dtor, NumBytesToWrite duplicates",
+      "image": "Client.exe+Server.dll",
+      "ref": "docs/vc5_phase_model.md section 6"
+     }
+    ]
+   },
+   "keywords": "comdat duplicate template copy linker"
+  },
+  {
+   "id": "VC5-CPP-03",
+   "section": "cpp",
+   "tier": "INDICATED",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Destructor cleanup is duplicated at each early return",
+   "symptoms": {
+    "any": [
+     "size_differs",
+     "ret_count_differs",
+     "structural"
+    ]
+   },
+   "symptom": "Native repeats the destructor chain at each return; ours shares one cleanup block (or the reverse).",
+   "construct": "Returns inside the scope of several RAII locals versus a single exit.",
+   "explanation": "VC5 emits the cleanup per return path; joins only happen at scope end (see VC5-CTL-02).",
+   "experiment": "Match the native number of returns inside the object's scope.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "ReallySendPacket overflow returns (CPacketRestore/CPacketRef)",
+      "image": "Server.dll",
+      "ref": "recon/engine/LOG.md:879-880"
+     }
+    ]
+   },
+   "keywords": "destructor cleanup return duplicated raii"
+  },
+  {
+   "id": "VC5-CPP-04",
+   "section": "cpp",
+   "tier": "INDICATED",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Default construction plus assignment differs from an initializer",
+   "symptoms": {
+    "any": [
+     "size_differs",
+     "native_more_stack",
+     "native_fewer_stack"
+    ]
+   },
+   "symptom": "Native default-constructs an object and then assigns (constant/reference copy); ours constructs from the initializer (or the reverse).",
+   "construct": "`T x; x = v;` versus `T x = v;` / `T x(v);`.",
+   "explanation": "Different constructor/operator calls (or inline expansions) are emitted; VC5 does not merge them.",
+   "experiment": "Match the native sequence of constructor and assignment.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "Server body 400 -> 376 B with an initializer (native: default + assignment)",
+      "image": "Server.dll",
+      "ref": "receipt insights (falsified family)"
+     }
+    ]
+   },
+   "keywords": "constructor initializer assignment default construction"
+  },
+  {
+   "id": "VC5-X87-01",
+   "section": "x87",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Commutative x87 operand order is context, not term order",
+   "symptoms": {
+    "all": [
+     "x87_operand_order"
+    ]
+   },
+   "symptom": "fld a / fmul b versus fld b / fmul a, fsub vs fsubr, in otherwise identical code.",
+   "construct": "TU context (VC5-CTX-01); occasionally the expression tree shape (VC5-MAC-03).",
+   "explanation": "Measured: all 12 term orders of a dot product compile identically; the order follows the symbol counter.",
+   "experiment": "Run the count probe; if a window reaches it, look for missing declarations, not for term orders.",
+   "not_when": "Do not permute operands of + and * in the source.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "collision.cpp dot products (12 term orders identical)",
+      "image": "Server.dll",
+      "ref": "recon/engine/LOG.md:782-785"
+     },
+     {
+      "function": "ObjectDLL AI_STATE_* functions",
+      "image": "Object.lto",
+      "ref": "docs/object_residue.md"
+     }
+    ]
+   },
+   "keywords": "x87 fmul fadd operand order commutative float"
+  },
+  {
+   "id": "VC5-X87-02",
+   "section": "x87",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "VC5 canonicalises float constants",
+   "symptoms": {
+    "any": [
+     "immediate_differs"
+    ]
+   },
+   "symptom": "Native uses -0.5 with fsub where the source says += 0.5f, or multiplies by -0.0025 for / 400.0f.",
+   "construct": "Additions of constants and divisions by constants.",
+   "explanation": "c2 rewrites x += c as x - (-c) and x / c as x * (1/c) when exact; the source form is still the addition/division.",
+   "experiment": "Write the natural source constant; do not invent the negated constant.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "m_fDuration += 0.5f (fsub -0.5)",
+      "image": "Client.exe",
+      "ref": "recon/engine/LOG.md:132-133, 654-655"
+     }
+    ]
+   },
+   "keywords": "float constant fsub negative division reciprocal"
+  },
+  {
+   "id": "VC5-FLG-01",
+   "section": "flags",
+   "tier": "MICRO",
+   "scope": "optimization-specific",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Which flags matter",
+   "symptoms": {},
+   "symptom": "Choosing compile flags for a module.",
+   "construct": "/G5, /G6, /GB, /Ox produce byte-identical code to /G5 /O2 with SP3; /Ob2 is far worse than the default; /Os suppresses template inlining everywhere; /O1 implies /Gy (unreferenced functions are dropped); StdLith-style /O2 aligns functions to 16 bytes.",
+   "explanation": "Measured on ObjectDLL and engine TUs.",
+   "experiment": "Pin the flags per module by matching a few small functions before any source work; /G3-/G6, /Op, /Oy- were falsified for x87 residues.",
+   "not_when": "",
+   "evidence": {
+    "refs": [
+     "docs/toolchain.md (Compiler evidence)",
+     "recon/engine/LOG.md:12-13, 108-110, 569-570"
+    ],
+    "examples": []
+   },
+   "keywords": "flags G5 G6 Ox Ob2 Os O1 Gy alignment"
+  },
+  {
+   "id": "VC5-FLG-02",
+   "section": "flags",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Apparent back-end differences were front-end count effects",
+   "symptoms": {},
+   "symptom": "Functions that only another c2.exe build seems to reproduce.",
+   "construct": "Compiler build choice (RTM/SP2/SP3/NT5 betas).",
+   "explanation": "RTM c1xx + SP3 c2 equals SP3 plus N declarations: the RTM front end numbers symbols differently. No alternative c2 reproduced a residual function SP3 misses under the real context. SP3 c2 is the best match (95.6% vs RTM 64.9% of ObjectDLL bytes).",
+   "experiment": "Use SP3; treat 'other back end only' functions as context residue.",
+   "not_when": "",
+   "evidence": {
+    "refs": [
+     "docs/object_residue.md section 2",
+     "docs/toolchain.md"
+    ],
+    "examples": []
+   },
+   "keywords": "compiler build rtm sp2 sp3 back end c2 c1xx"
+  },
+  {
+   "id": "VC5-FLG-03",
+   "section": "flags",
+   "tier": "PROVEN",
+   "scope": "project-specific",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "An unoptimised island needs an optimize-off region, not per-TU /Od",
+   "symptoms": {
+    "any": [
+     "frame_differs",
+     "structural"
+    ]
+   },
+   "symptom": "One function in an optimised image has an ebp frame and debug-style code.",
+   "construct": "#pragma optimize(\"\", off/on) around the function (inline helpers keep their optimised COMDATs; /Oi stays enabled).",
+   "explanation": "Per-TU /Od also de-optimises the TU's template COMDATs, which native keeps optimised.",
+   "experiment": "Requires project-owner approval for directives; compare against per-TU flags first.",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "r_InitFrustrum2",
+      "image": "Client.exe",
+      "ref": "git:a0550cac"
+     }
+    ],
+    "refs": [
+     "recon/engine/LOG.md:623-629, 658-660"
+    ]
+   },
+   "keywords": "pragma optimize off od unoptimized frame"
+  },
+  {
+   "id": "VC5-FLG-04",
+   "section": "flags",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "C++ EH frames and funclets need /GX",
+   "symptoms": {
+    "any": [
+     "frame_differs",
+     "structural"
+    ]
+   },
+   "symptom": "Native constructors/destructors or functions with RAII locals set up fs:[0] EH frames and have unwind funclets; ours has none (or the reverse).",
+   "construct": "/GX (synchronous EH) per library/TU.",
+   "explanation": "Without /GX no EH state is emitted. A library built once with /GX /O2 is byte-identical in images whose own modules use other flags.",
+   "experiment": "Compile the library/TU with /GX; check whether the module links a separately built library (same bytes in both images).",
+   "not_when": "",
+   "evidence": {
+    "examples": [
+     {
+      "function": "RezMgr library (/GX /O2: 62 functions vs 31 for /O2, 4 for /O1)",
+      "image": "Client.exe+Server.dll",
+      "ref": "docs/seed_pass/rezmgr.md:15-16, 52-55"
+     },
+     {
+      "function": "StdLith (/O2 /GX, 16-byte aligned)",
+      "image": "Client.exe",
+      "ref": "recon/engine/LOG.md:108-110"
+     }
+    ]
+   },
+   "keywords": "exception handling GX EH frame funclet library flags"
+  },
+  {
+   "id": "VC5-FLG-05",
+   "section": "flags",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Constructs SP3 cannot compile",
+   "symptoms": {},
+   "symptom": "Compile errors (C2433, C2239, C2059, C2511) or missing conversions when porting later-era source.",
+   "construct": "Member-template explicit specialization spellings; explicit unsigned __int64 -> double conversion; MASM syntax newer than the toolchain.",
+   "explanation": "VC5 template support predates these forms; such source cannot be the original.",
+   "experiment": "Use the pre-standard spelling (inline specialization of a class template member, DWORD conversion) that VC5 accepts.",
+   "not_when": "",
+   "evidence": {
+    "refs": [
+     "recon/engine/LOG.md:1550-1553",
+     "recon/experiments/region-lead-4/handoff.md:41"
+    ],
+    "examples": []
+   },
+   "keywords": "compile error template specialization int64 conversion compiler limitation"
+  },
+  {
+   "id": "VC5-FLG-06",
+   "section": "flags",
+   "tier": "PROVEN",
+   "scope": "optimization-specific",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "memcpy/memset are calls at /O1 and inline at /O2; struct copies are inline in both",
+   "symptoms": {
+    "any": [
+     "native_calls_more",
+     "ours_calls_more"
+    ]
+   },
+   "symptom": "The /O1 image pushes a size (push 0x10) and calls memcpy/memmove where ours expands movsd (or the reverse), while the /O2 image of the same source copies inline.",
+   "construct": "memcpy(&dst, &src, sizeof(T)) (or memset) versus struct assignment / initialisation.",
+   "explanation": "/O1 does not enable /Oi intrinsics, so the CRT routine is called; /O2 (with /Oi) expands small constant-size copies inline. Struct assignment is always expanded. One source form therefore explains both images.",
+   "experiment": "Where an /O1 image calls memcpy/memset with a constant size, write memcpy/memset; check that the /O2 image still matches.",
+   "not_when": "Both images call the routine (then the size is not constant or the copy is large).",
+   "portable_example": "GUID provider;\nmemcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /O2: four dword moves",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CDPlayDriver2::HostSession (memcpy for the GUID; strict in both)",
+      "image": "Client.exe+Server.dll",
+      "ref": "memory:shogo-debug-oracle"
+     },
+     {
+      "function": "CDPlayDriver2::InitializeAddress (Server 108 -> 5 differing bytes, Client stays strict)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T192840820239Z-claude-kb-9551979b8b27.json"
+     }
+    ]
+   },
+   "keywords": "memcpy memset intrinsic Oi O1 O2 struct copy movsd call"
+  },
+  {
+   "id": "VC5-SEM-01",
+   "section": "semantic",
+   "tier": "CORPUS",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Constant, condition or field-offset differences are real differences",
+   "symptoms": {
+    "any": [
+     "immediate_differs",
+     "condition_differs",
+     "displacement_differs"
+    ]
+   },
+   "symptom": "An aligned instruction differs only in an immediate, a field displacement or a non-complementary jump/setcc condition.",
+   "construct": "A wrong constant, a wrong comparison operator (< vs <=, signed vs unsigned), or a different struct layout / member offset.",
+   "explanation": "VC5 never changes constants, conditions or offsets for scheduling reasons: these follow from the source and the types. Measured: semantic perturbations produce these tags in nearly every case; pure source-form perturbations almost never do.",
+   "experiment": "Check the constant, the comparison operator and its signedness (jl/jb), and the struct layout (offsets) against the oracle before any form change.",
+   "not_when": "The constant is a canonicalised float (VC5-X87-02) or a size folded across statements (VC5-EXP-04).",
+   "evidence": {
+    "examples": [],
+    "corpus_transforms": [
+     "const_bump",
+     "cmp_relax"
+    ]
+   },
+   "keywords": "constant immediate condition comparison signed unsigned layout offset semantic"
+  },
+  {
+   "id": "VC5-NEG-01",
+   "section": "negative",
+   "tier": "CORPUS",
+   "scope": "negative",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Equivalent spellings VC5 normalises completely",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "x87_operand_order",
+     "sib_order",
+     "reorder_regalloc"
+    ]
+   },
+   "symptom": "Not a symptom: spellings that never change VC5 code.",
+   "construct": "`if (!x)` vs `if (x == 0)`; `if (x)` vs `if (x != 0)`; `x++;` vs `++x;` vs `x += 1;`; `p[i]` vs `*(p + i)`; `!= NULL` vs `!= 0`, `!!`, redundant casts and parentheses.",
+   "explanation": "These are identical after the front end. Measured: 0 changed functions out of several hundred perturbations per spelling, in both /O1 and /O2.",
+   "experiment": "Do not spend experiments on them.",
+   "not_when": "Post-increment folded into a dereference expression is not inert (VC5-EXP-07).",
+   "evidence": {
+    "corpus_transforms": [
+     "not_to_eq0",
+     "if_to_ne0",
+     "postinc_to_preinc",
+     "incr_to_addassign",
+     "index_to_ptr"
+    ],
+    "examples": []
+   },
+   "keywords": "inert spelling negation increment index pointer cast parentheses"
+  },
+  {
+   "id": "VC5-NEG-02",
+   "section": "negative",
+   "tier": "CORPUS",
+   "scope": "negative",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Arithmetic operand order and compound assignment are (nearly) inert",
+   "symptoms": {
+    "any": [
+     "x87_operand_order",
+     "sib_order",
+     "regalloc_only"
+    ]
+   },
+   "symptom": "Commutative operand order differs (x87, imul, lea, or).",
+   "construct": "`a * b` vs `b * a`, `a + b` vs `b + a`, `|`, parentheses; `x op= y` vs `x = x op y`.",
+   "explanation": "VC5 canonicalises commutative operands; the occasional change after a swap comes from operand evaluation of non-trivial terms (loads), not from the order itself. Operand-order residues are TU context (VC5-CTX-01, VC5-X87-01).",
+   "experiment": "Do not sweep operand orders; run a count probe instead.",
+   "not_when": "Comparison operands are not commutative for VC5 (VC5-EXP-06).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "cis_ConvertColor / cis_BackupSurface imul (term order, parentheses, casts, suffixes inert)",
+      "image": "Client.exe",
+      "ref": "memory:vc5-source-form-rules"
+     }
+    ],
+    "corpus_transforms": [
+     "commute_operands",
+     "compound_expand"
+    ]
+   },
+   "keywords": "commutative operand order multiply add compound assignment inert"
+  },
+  {
+   "id": "VC5-NEG-03",
+   "section": "negative",
+   "tier": "FALSIFIED",
+   "scope": "negative",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Falsified levers for x87/register residue",
+   "symptoms": {
+    "any": [
+     "x87_operand_order",
+     "regalloc_only"
+    ]
+   },
+   "symptom": "x87/register residue that resisted flag and pragma changes.",
+   "construct": "Compiler flag variants (/G3-/G6, /Op, /Oy-, /Ob1) for engine x87 residue; /YX for the engine; #pragma inline_depth(0) (also suppresses wanted inlining); explicit instantiation alone for a specialization; reordering local declarations for a context residue.",
+   "explanation": "Each was tried on real residues and changed nothing or broke other functions.",
+   "experiment": "Use the count probe and genuine-declaration search instead.",
+   "not_when": "",
+   "evidence": {
+    "refs": [
+     "memory:shogo-debug-oracle (CalcMotion)",
+     "git:77f088e6:docs/vc5_codegen_map.md (/YX)",
+     "recon/engine/LOG.md:570-572, 1033-1035, 1419"
+    ],
+    "examples": []
+   },
+   "keywords": "falsified flags yx inline_depth pragma declaration reorder"
+  },
+  {
+   "id": "VC5-DIA-01",
+   "section": "diagnosis",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Read an unoptimised sibling body before guessing statement forms",
+   "symptoms": {
+    "any": [
+     "structural",
+     "native_calls_more",
+     "ours_calls_more",
+     "ret_count_differs",
+     "branch_count_differs"
+    ]
+   },
+   "symptom": "Structural or call-list differences you cannot explain from the optimised code alone.",
+   "construct": "Statement boundaries, every inline call (calls in /Od), each named local (own [ebp-N] slot), return-in-branch shapes, class-local constructors in declaration order.",
+   "explanation": "An /Od build of the same or an ancestor codebase preserves the source shape that /O1-/O2 erase; release bytes still win where they disagree (debug-only asserts, older field offsets).",
+   "experiment": "Map the function to the debug build, copy its statement and accessor forms, then iterate against the release oracle.",
+   "not_when": "Operand order of debug (x87, dot/cross products) is not authoritative for release code; at /Od the frame order of locals follows a hash of their names, not their declaration order, so do not infer declaration order from debug slot offsets.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "DPlayDriver2.cpp: EnumerateSessions, JoinSession, SetDesc, GetPublic, Term (5 Server + 4 Client rows from debug-body forms, 2026-10-16)",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261016T200042365442Z-worker-2a4ada3ff32d.json"
+     },
+     {
+      "function": "model_InternalLoad (+2.5 KB, both images)",
+      "image": "Client.exe+Server.dll",
+      "ref": "memory:shogo-debug-oracle"
+     },
+     {
+      "function": "CDPlayDriver2::HostSession (+1.6 KB)",
+      "image": "Client.exe+Server.dll",
+      "ref": "memory:shogo-debug-oracle"
+     },
+     {
+      "function": "CalcMotion (Server 1,291 -> 53 differing bytes)",
+      "image": "Server.dll",
+      "ref": "memory:shogo-debug-oracle"
+     }
+    ],
+    "refs": [
+     "scripts/debug_sibling.py",
+     "scripts/vc5phase.py maccalls",
+     "recon/engine/LOG.md:663-664 (/Od frame order = name hash)"
+    ]
+   },
+   "keywords": "debug build sibling unoptimized statement form oracle",
+   "portable": {
+    "construct": "Statement boundaries, every inline call (calls in /Od), each named local (own [ebp-N] slot), return-in-branch shapes (`mov eax,N; jmp epilogue`), class-local constructors in declaration order.",
+    "experiment": "Map the function to the unoptimised build (neighbouring functions keep link order), copy its statement and accessor forms, then iterate against the optimised oracle."
+   }
+  }
+ ]
+}

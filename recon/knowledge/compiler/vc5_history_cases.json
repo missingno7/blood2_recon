@@ -1,0 +1,1166 @@
+{
+ "kind": "compiler-history-cases",
+ "compiler": "vc5",
+ "description": "Real strict gains: the function was non-strict at <commit>^ and became strict at <commit> through the named lever. scripts/compiler_kb_eval.py --history replays the parent source and checks which rules the KB ranks.",
+ "cases": [
+  {
+   "commit": "77f088e6c7",
+   "function": "?ftc_ProcessPacket@@YAXPAUFTClient_t@@PAVCPacket@@@Z",
+   "tu": "recon/engine/DE/Shared/ftclient.cpp",
+   "image": "Client.exe",
+   "lever": "wrapper/accessor-call",
+   "rules": [
+    "VC5-INL-01",
+    "VC5-INL-02",
+    "VC5-INL-03",
+    "VC5-MAC-04"
+   ],
+   "source": "git 77f088e6: Message: native calls the LT1 typed packet templates out of line (wrapper call signature of the VC5 per-caller inline budget); the packet-ID early-out becomes a"
+  },
+  {
+   "commit": "13d58d7b4f",
+   "function": "?BuildAckPacket@CNetMgr@@QAEXPAVCBaseConn@@PAVCPacket@@@Z",
+   "tu": "recon/engine/DE/NewNet/NetMgr.cpp",
+   "image": "Server.dll",
+   "lever": "wrapper/accessor-call",
+   "rules": [
+    "VC5-INL-01",
+    "VC5-INL-02",
+    "VC5-INL-03",
+    "VC5-MAC-04"
+   ],
+   "source": "git 13d58d7b: Message: VC5 /O2 has a per-caller inline budget where early call sites stay out of line and late sites (nested in inlined wrappers) inline; the typed wrapper fo"
+  },
+  {
+   "commit": "13d58d7b4f",
+   "function": "?BuildAckPacket@CNetMgr@@QAEXPAVCBaseConn@@PAVCPacket@@@Z",
+   "tu": "recon/engine/DE/NewNet/NetMgr.cpp",
+   "image": "Client.exe",
+   "lever": "wrapper/accessor-call",
+   "rules": [
+    "VC5-INL-01",
+    "VC5-INL-02",
+    "VC5-INL-03",
+    "VC5-MAC-04"
+   ],
+   "source": "git 13d58d7b: Message: VC5 /O2 has a per-caller inline budget where early call sites stay out of line and late sites (nested in inlined wrappers) inline; the typed wrapper fo"
+  },
+  {
+   "commit": "13d58d7b4f",
+   "function": "?HandleReceivedPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@H@Z",
+   "tu": "recon/engine/DE/NewNet/NetMgr.cpp",
+   "image": "Server.dll",
+   "lever": "wrapper/accessor-call",
+   "rules": [
+    "VC5-INL-01",
+    "VC5-INL-02",
+    "VC5-INL-03",
+    "VC5-MAC-04"
+   ],
+   "source": "git 13d58d7b: Message: VC5 /O2 has a per-caller inline budget where early call sites stay out of line and late sites (nested in inlined wrappers) inline; the typed wrapper fo"
+  },
+  {
+   "commit": "13d58d7b4f",
+   "function": "?HandleReceivedPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@H@Z",
+   "tu": "recon/engine/DE/NewNet/NetMgr.cpp",
+   "image": "Client.exe",
+   "lever": "wrapper/accessor-call",
+   "rules": [
+    "VC5-INL-01",
+    "VC5-INL-02",
+    "VC5-INL-03",
+    "VC5-MAC-04"
+   ],
+   "source": "git 13d58d7b: Message: VC5 /O2 has a per-caller inline budget where early call sites stay out of line and late sites (nested in inlined wrappers) inline; the typed wrapper fo"
+  },
+  {
+   "commit": "74a36ff76f",
+   "function": "?ReadInternalPacket@TCPDriver@@QAEXPAVCPacket@@PAUsockaddr_in@@@Z",
+   "tu": "recon/engine/DE/NewNet/tcpdriver.cpp",
+   "image": "Server.dll",
+   "lever": "return-vs-block",
+   "rules": [
+    "VC5-CTL-02",
+    "VC5-CTL-03"
+   ],
+   "source": "git 74a36ff7: Message: the Shogo debug body falls through the hosting branches to the disconnect test and decides the connect request through bAccepted/bWrongGUID before one "
+  },
+  {
+   "commit": "74a36ff76f",
+   "function": "?UpdateQuery@TCPDriver@@UAEKXZ",
+   "tu": "recon/engine/DE/NewNet/tcpdriver.cpp",
+   "image": "Server.dll",
+   "lever": "return-vs-block",
+   "rules": [
+    "VC5-CTL-02",
+    "VC5-CTL-03"
+   ],
+   "source": "git 74a36ff7: Message: the Shogo debug body falls through the hosting branches to the disconnect test and decides the connect request through bAccepted/bWrongGUID before one "
+  },
+  {
+   "commit": "4d6dc41543",
+   "function": "?obj_AddNodeObjToBsp@@YAPAXPAUWorldBsp_t@@PAVDObject@@PAV?$_CVector@M@@M@Z",
+   "tu": "recon/engine/units/engine_avp2/de_objects.cpp",
+   "image": "Server.dll",
+   "lever": "return-vs-block",
+   "rules": [
+    "VC5-CTL-02",
+    "VC5-CTL-03"
+   ],
+   "source": "git 4d6dc415: Both release images return the node in EAX; the source now returns it, declared void* (the FastNode_t return would have changed the shared header's declaration "
+  },
+  {
+   "commit": "4d6dc41543",
+   "function": "?obj_AddNodeObjToBsp@@YAPAXPAUWorldBsp_t@@PAVDObject@@PAV?$_CVector@M@@M@Z",
+   "tu": "recon/engine/units/engine_avp2/de_objects.cpp",
+   "image": "Client.exe",
+   "lever": "return-vs-block",
+   "rules": [
+    "VC5-CTL-02",
+    "VC5-CTL-03"
+   ],
+   "source": "git 4d6dc415: Both release images return the node in EAX; the source now returns it, declared void* (the FastNode_t return would have changed the shared header's declaration "
+  },
+  {
+   "commit": "fa0f1430a3",
+   "function": "?IsHorzSpanSolidColor@@YAHPAGGK@Z",
+   "tu": "recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp",
+   "image": "Client.exe",
+   "lever": "statement-reorder",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-EXP-07"
+   ],
+   "source": "git fa0f1430: Native loads the pixel into a register and advances the pointer before the compare; folding the post-increment into the test reproduces that order (48-byte func"
+  },
+  {
+   "commit": "562a9a3846",
+   "function": "?ps_UpdateParticles@@YAXPAUParticleSystem_t@@M@Z",
+   "tu": "recon/engine/units/engine_avp2/particlesystem.cpp",
+   "image": "Client.exe",
+   "lever": "header/declaration-context",
+   "rules": [
+    "VC5-CTX-01",
+    "VC5-CTX-05"
+   ],
+   "source": "git 562a9a38: Declaring the full LT1 CPacket member set behind a TU-context guard (enabled in particlesystem.cpp, clmessagehelper.cpp, render.cpp) changes the inline context "
+  },
+  {
+   "commit": "562a9a3846",
+   "function": "?WriteObject@CLMessageHelper@@UAEKPAVLMessageImpl@@PAVDObject@@@Z",
+   "tu": "recon/engine/units/managers/clmessagehelper.cpp",
+   "image": "Client.exe",
+   "lever": "header/declaration-context",
+   "rules": [
+    "VC5-CTX-01",
+    "VC5-CTX-05"
+   ],
+   "source": "git 562a9a38: Declaring the full LT1 CPacket member set behind a TU-context guard (enabled in particlesystem.cpp, clmessagehelper.cpp, render.cpp) changes the inline context "
+  },
+  {
+   "commit": "8171b0ac68",
+   "function": "??0CServerMgr@@QAE@XZ",
+   "tu": "recon/engine/DE/win/server_interface.cpp",
+   "image": "Server.dll",
+   "lever": "header/declaration-context",
+   "rules": [
+    "VC5-CTX-01",
+    "VC5-CTX-05"
+   ],
+   "source": "git 8171b0ac: The inline constructor/destructor move into the shared header behind a TU-context guard so the TUs that construct a CServerMgr (server_interface.cpp, ClientShel"
+  },
+  {
+   "commit": "8171b0ac68",
+   "function": "??1CServerMgr@@UAE@XZ",
+   "tu": "recon/engine/DE/win/server_interface.cpp",
+   "image": "Server.dll",
+   "lever": "header/declaration-context",
+   "rules": [
+    "VC5-CTX-01",
+    "VC5-CTX-05"
+   ],
+   "source": "git 8171b0ac: The inline constructor/destructor move into the shared header behind a TU-context guard so the TUs that construct a CServerMgr (server_interface.cpp, ClientShel"
+  },
+  {
+   "commit": "e17ed99f94",
+   "function": "?si_IsSoundDone@@YAKPAUHSOUNDDE_t@@PAD@Z",
+   "tu": "recon/engine/DE/MiniServ/serverde_impl.cpp",
+   "image": "Server.dll",
+   "lever": "wrapper/accessor-call",
+   "rules": [
+    "VC5-INL-01",
+    "VC5-INL-02",
+    "VC5-INL-03",
+    "VC5-MAC-04"
+   ],
+   "source": "git e17ed99f: Native is the expansion of the inline CSoundTrack::IsDone; calling the member instead of open-coding the expression reproduces it. The member is guarded so othe"
+  },
+  {
+   "commit": "e17ed99f94",
+   "function": "?si_IsSoundDone@@YAKPAUHSOUNDDE_t@@PAD@Z",
+   "tu": "recon/engine/DE/MiniServ/serverde_impl.cpp",
+   "image": "Client.exe",
+   "lever": "wrapper/accessor-call",
+   "rules": [
+    "VC5-INL-01",
+    "VC5-INL-02",
+    "VC5-INL-03",
+    "VC5-MAC-04"
+   ],
+   "source": "git e17ed99f: Native is the expansion of the inline CSoundTrack::IsDone; calling the member instead of open-coding the expression reproduces it. The member is guarded so othe"
+  },
+  {
+   "commit": "88138be64b",
+   "function": "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Server.dll",
+   "lever": "loop-form",
+   "rules": [
+    "VC5-CTL-04"
+   ],
+   "source": "git 88138be6: Search as a for loop, and the allocation length computed in its own statement (native adds 1, then 7, with no constant folding); both forms are needed for the e"
+  },
+  {
+   "commit": "88138be64b",
+   "function": "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Client.exe",
+   "lever": "loop-form",
+   "rules": [
+    "VC5-CTL-04"
+   ],
+   "source": "git 88138be6: Search as a for loop, and the allocation length computed in its own statement (native adds 1, then 7, with no constant folding); both forms are needed for the e"
+  },
+  {
+   "commit": "e7dec22902",
+   "function": "?PGGetRadius@@YAMPAVDObject@@@Z",
+   "tu": "recon/engine/units/objectmgr/objectmgr.cpp",
+   "image": "Server.dll",
+   "lever": "macro-instead-of-inline",
+   "rules": [
+    "VC5-MAC-01",
+    "VC5-MAC-02",
+    "VC5-MAC-03",
+    "VC5-INL-05"
+   ],
+   "source": "git e7dec229: The CalcRadius form: a DVector local with VEC_MAG(vDims) (the macro path), and the y product written with its operands in the native order."
+  },
+  {
+   "commit": "e7dec22902",
+   "function": "?PGGetRadius@@YAMPAVDObject@@@Z",
+   "tu": "recon/engine/units/objectmgr/objectmgr.cpp",
+   "image": "Client.exe",
+   "lever": "macro-instead-of-inline",
+   "rules": [
+    "VC5-MAC-01",
+    "VC5-MAC-02",
+    "VC5-MAC-03",
+    "VC5-INL-05"
+   ],
+   "source": "git e7dec229: The CalcRadius form: a DVector local with VEC_MAG(vDims) (the macro path), and the y product written with its operands in the native order."
+  },
+  {
+   "commit": "e7dec22902",
+   "function": "?tcp_FindConnByAddress@@YAPAVTCPConn@@PAVTCPDriver@@PAUsockaddr_in@@@Z",
+   "tu": "recon/engine/DE/NewNet/tcpdriver.cpp",
+   "image": "Server.dll",
+   "lever": "loop-form",
+   "rules": [
+    "VC5-CTL-04"
+   ],
+   "source": "git e7dec229: Jupiter FindConnByAddr loop layout: pos and pConn declared first, a for loop with the advance inside the body, and the memcmp operands swapped to the native ord"
+  },
+  {
+   "commit": "e7dec22902",
+   "function": "?tcp_FindConnByAddress@@YAPAVTCPConn@@PAVTCPDriver@@PAUsockaddr_in@@@Z",
+   "tu": "recon/engine/DE/NewNet/tcpdriver.cpp",
+   "image": "Client.exe",
+   "lever": "loop-form",
+   "rules": [
+    "VC5-CTL-04"
+   ],
+   "source": "git e7dec229: Jupiter FindConnByAddr loop layout: pos and pConn declared first, a for loop with the advance inside the body, and the memcmp operands swapped to the native ord"
+  },
+  {
+   "commit": "e7dec22902",
+   "function": "?sf_AddResources@@YAXPAUServerFileMgr_t@@PAPADHPAW4TreeType@@PAH@Z",
+   "tu": "recon/engine/units/managers/server_filemgr.cpp",
+   "image": "Client.exe",
+   "lever": "cached-local-introduced",
+   "rules": [
+    "VC5-LOC-02"
+   ],
+   "source": "git e7dec229: The Jupiter IServerFileMgr::AddResources locals form: the open result is held in its own int local, which reproduces the native register-held result test."
+  },
+  {
+   "commit": "e7dec22902",
+   "function": "?con_AllocateTextLines@@YAXPAUCConsole@@@Z",
+   "tu": "recon/engine/DE/Client/console.cpp",
+   "image": "Client.exe",
+   "lever": "store-order",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-ORD-04"
+   ],
+   "source": "git e7dec229: The chained store writes the prev field first, as the native code does (+4 store before the next store)."
+  },
+  {
+   "commit": "ba24ee1943",
+   "function": "?trk_ProcessKey@@YAXPAUAnimTracker_t@@PAUAnimKeyFrame_t@@K@Z",
+   "tu": "recon/engine/DE/Shared/animtracker.cpp",
+   "image": "Server.dll",
+   "lever": "store-order",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-ORD-04"
+   ],
+   "source": "git ba24ee19: Native stores the current frame and then the previous frame in one chained expression (same form as trk_Init)."
+  },
+  {
+   "commit": "ba24ee1943",
+   "function": "?trk_ProcessKey@@YAXPAUAnimTracker_t@@PAUAnimKeyFrame_t@@K@Z",
+   "tu": "recon/engine/DE/Shared/animtracker.cpp",
+   "image": "Client.exe",
+   "lever": "store-order",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-ORD-04"
+   ],
+   "source": "git ba24ee19: Native stores the current frame and then the previous frame in one chained expression (same form as trk_Init)."
+  },
+  {
+   "commit": "ba24ee1943",
+   "function": "?UpdateTimer@CSoundInstance@@QAEHK@Z",
+   "tu": "recon/engine/units/engine_avp2/SoundInstance.cpp",
+   "image": "Client.exe",
+   "lever": "branch-order/condition-form",
+   "rules": [
+    "VC5-CTL-01",
+    "VC5-CTL-03",
+    "VC5-CTL-05",
+    "VC5-EXP-05"
+   ],
+   "source": "git ba24ee19: The modulo branch is tested first (condition inverted, branches swapped). The commit also fixes a behaviour bug: the end test now uses SOUNDINSTANCEFLAG_ENDLOOP"
+  },
+  {
+   "commit": "ba24ee1943",
+   "function": "?sc_MakeRoom@@YAHPAVCClientMgr@@PAUSysCache@@K@Z",
+   "tu": "recon/engine/DE/win/render.cpp",
+   "image": "Client.exe",
+   "lever": "cached-local-introduced",
+   "rules": [
+    "VC5-LOC-02"
+   ],
+   "source": "git ba24ee19: The list head is held in a local, matching the native cmp [head+4],head with the head address in a register."
+  },
+  {
+   "commit": "71d061dce4",
+   "function": "?lasm_Create@@YAKPAPAULAsmMgr_t@@@Z",
+   "tu": "recon/engine/DE/Shared/lasm.cpp",
+   "image": "Server.dll",
+   "lever": "store-order",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-ORD-04"
+   ],
+   "source": "git 71d061dc: VC5 /O1 places the constant store where the native order has it; putting max_stack_slots before the allocation reproduces the native store sequence."
+  },
+  {
+   "commit": "71d061dce4",
+   "function": "?lasm_Create@@YAKPAPAULAsmMgr_t@@@Z",
+   "tu": "recon/engine/DE/Shared/lasm.cpp",
+   "image": "Client.exe",
+   "lever": "store-order",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-ORD-04"
+   ],
+   "source": "git 71d061dc: VC5 /O1 places the constant store where the native order has it; putting max_stack_slots before the allocation reproduces the native store sequence."
+  },
+  {
+   "commit": "71d061dce4",
+   "function": "?tcp_RecvFromSocket@@YAHPAVTCPDriver@@HPAXHPAUsockaddr_in@@@Z",
+   "tu": "recon/engine/DE/NewNet/tcpdriver.cpp",
+   "image": "Server.dll",
+   "lever": "store-order",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-ORD-04"
+   ],
+   "source": "git 71d061dc: Field store order in the select timeout struct: tv_usec first, as native."
+  },
+  {
+   "commit": "71d061dce4",
+   "function": "?tcp_RecvFromSocket@@YAHPAVTCPDriver@@HPAXHPAUsockaddr_in@@@Z",
+   "tu": "recon/engine/DE/NewNet/tcpdriver.cpp",
+   "image": "Client.exe",
+   "lever": "store-order",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-ORD-04"
+   ],
+   "source": "git 71d061dc: Field store order in the select timeout struct: tv_usec first, as native."
+  },
+  {
+   "commit": "732312dad1",
+   "function": "?trk_Reset@@YAXPAUAnimTracker_t@@@Z",
+   "tu": "recon/engine/DE/Shared/animtracker.cpp",
+   "image": "Server.dll",
+   "lever": "store-order",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-ORD-04"
+   ],
+   "source": "git 732312da: Message: VC5 slots the following constant store between the load and the dependent store; assigning m_pCurFrame first matches native."
+  },
+  {
+   "commit": "732312dad1",
+   "function": "?trk_Reset@@YAXPAUAnimTracker_t@@@Z",
+   "tu": "recon/engine/DE/Shared/animtracker.cpp",
+   "image": "Client.exe",
+   "lever": "store-order",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-ORD-04"
+   ],
+   "source": "git 732312da: Message: VC5 slots the following constant store between the load and the dependent store; assigning m_pCurFrame first matches native."
+  },
+  {
+   "commit": "74239666b8",
+   "function": "?model_LoadAnimNode_36f60@@YAXPAUModel_t@@PAUModelLoadAnimationView@@PAUAnimNodeAnimationView@@2PAUModelNodeAnimationView@@PAVDStream@@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Client.exe",
+   "lever": "store-order",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-ORD-04"
+   ],
+   "source": "git 74239666: Message: source stores in Client (/O2) order; VC5 /O1 reorders independent stores, so the /O2 order is what matches the Client image."
+  },
+  {
+   "commit": "59218465db",
+   "function": "?model_LoadAnimNode_36f60@@YAXPAUModel_t@@PAUModelLoadAnimationView@@PAUAnimNodeAnimationView@@2PAUModelNodeAnimationView@@PAVDStream@@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Server.dll",
+   "lever": "statement-reorder",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-EXP-07"
+   ],
+   "source": "git 59218465: Native read order: key records first, then the 3-byte-per-vertex block, then the two vectors; the child count is re-read per iteration. The commit also changes "
+  },
+  {
+   "commit": "718f850c5e",
+   "function": "??0CAmbientSoundInstance@@QAE@XZ",
+   "tu": "recon/engine/units/engine_avp2/SoundInstance.cpp",
+   "image": "Client.exe",
+   "lever": "macro-instead-of-inline",
+   "rules": [
+    "VC5-MAC-01",
+    "VC5-MAC-02",
+    "VC5-MAC-03",
+    "VC5-INL-05"
+   ],
+   "source": "git 718f850c: Native chained z,y,x stores come from VEC_INIT/VEC_COPY; m_eType moves last to match the native store sequence."
+  },
+  {
+   "commit": "718f850c5e",
+   "function": "??0C3DSoundInstance@@QAE@XZ",
+   "tu": "recon/engine/units/engine_avp2/SoundInstance.cpp",
+   "image": "Client.exe",
+   "lever": "macro-instead-of-inline",
+   "rules": [
+    "VC5-MAC-01",
+    "VC5-MAC-02",
+    "VC5-MAC-03",
+    "VC5-INL-05"
+   ],
+   "source": "git 718f850c: Native chained z,y,x stores come from VEC_INIT/VEC_COPY; m_eType moves last to match the native store sequence."
+  },
+  {
+   "commit": "718f850c5e",
+   "function": "?SetPosition@C3DSoundInstance@@UAEKABV?$_CVector@M@@H@Z",
+   "tu": "recon/engine/units/engine_avp2/SoundInstance.cpp",
+   "image": "Client.exe",
+   "lever": "macro-instead-of-inline",
+   "rules": [
+    "VC5-MAC-01",
+    "VC5-MAC-02",
+    "VC5-MAC-03",
+    "VC5-INL-05"
+   ],
+   "source": "git 718f850c: Native chained z,y,x stores come from VEC_INIT/VEC_COPY; m_eType moves last to match the native store sequence."
+  },
+  {
+   "commit": "05aa94148d",
+   "function": "?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Server.dll",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git 05aa9414: Cached modelNode local removed; each field is reached through node->ours_model_node00, matching native re-reads. Message lists this among four functions strict "
+  },
+  {
+   "commit": "05aa94148d",
+   "function": "?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Client.exe",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git 05aa9414: Cached modelNode local removed; each field is reached through node->ours_model_node00, matching native re-reads. Message lists this among four functions strict "
+  },
+  {
+   "commit": "05aa94148d",
+   "function": "?model_CountFlaggedNodes@@YAKPAUModelFlaggedNodeView@@K@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Server.dll",
+   "lever": "boolean-idiom",
+   "rules": [
+    "VC5-EXP-01",
+    "VC5-EXP-02"
+   ],
+   "source": "git 05aa9414: Same result with a single default and a conjunctive test; the boolean form is the one the VC5 code generator matches."
+  },
+  {
+   "commit": "05aa94148d",
+   "function": "?model_CountFlaggedNodes@@YAKPAUModelFlaggedNodeView@@K@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Client.exe",
+   "lever": "boolean-idiom",
+   "rules": [
+    "VC5-EXP-01",
+    "VC5-EXP-02"
+   ],
+   "source": "git 05aa9414: Same result with a single default and a conjunctive test; the boolean form is the one the VC5 code generator matches."
+  },
+  {
+   "commit": "05aa94148d",
+   "function": "?model_FillAllNodes@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Server.dll",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git 05aa9414: The index cached in a local is replaced by re-reading *index through the pointer, and the increment is written as ++*index, matching native memory-operand acces"
+  },
+  {
+   "commit": "05aa94148d",
+   "function": "?model_FillAllNodes@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Client.exe",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git 05aa9414: The index cached in a local is replaced by re-reading *index through the pointer, and the increment is written as ++*index, matching native memory-operand acces"
+  },
+  {
+   "commit": "05aa94148d",
+   "function": "?model_MakeTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Server.dll",
+   "lever": "wrapper/accessor-call",
+   "rules": [
+    "VC5-INL-01",
+    "VC5-INL-02",
+    "VC5-INL-03",
+    "VC5-MAC-04"
+   ],
+   "source": "git 05aa9414: The identity matrix is built by the Mat_Identity helper call instead of the inline loop and four diagonal stores."
+  },
+  {
+   "commit": "05aa94148d",
+   "function": "?model_MakeTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Client.exe",
+   "lever": "wrapper/accessor-call",
+   "rules": [
+    "VC5-INL-01",
+    "VC5-INL-02",
+    "VC5-INL-03",
+    "VC5-MAC-04"
+   ],
+   "source": "git 05aa9414: The identity matrix is built by the Mat_Identity helper call instead of the inline loop and four diagonal stores."
+  },
+  {
+   "commit": "e614f8d38a",
+   "function": "?lasm_Process@@YAKPAULAsmMgr_t@@PAD@Z",
+   "tu": "recon/engine/DE/Shared/lasm.cpp",
+   "image": "Server.dll",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git e614f8d3: The artifact helper and cached current local are removed; the embedded function is addressed as &mgr->current_function, with the member declared as LFunction_t "
+  },
+  {
+   "commit": "e614f8d38a",
+   "function": "?lasm_Process@@YAKPAULAsmMgr_t@@PAD@Z",
+   "tu": "recon/engine/DE/Shared/lasm.cpp",
+   "image": "Client.exe",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git e614f8d3: The artifact helper and cached current local are removed; the embedded function is addressed as &mgr->current_function, with the member declared as LFunction_t "
+  },
+  {
+   "commit": "e614f8d38a",
+   "function": "?lasm_AddOp@@YAKPAULAsmMgr_t@@EPAXK@Z",
+   "tu": "recon/engine/DE/Shared/lasm.cpp",
+   "image": "Server.dll",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git e614f8d3: The artifact helper and cached current local are removed; the embedded function is addressed as &mgr->current_function, with the member declared as LFunction_t "
+  },
+  {
+   "commit": "e614f8d38a",
+   "function": "?lasm_AddOp@@YAKPAULAsmMgr_t@@EPAXK@Z",
+   "tu": "recon/engine/DE/Shared/lasm.cpp",
+   "image": "Client.exe",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git e614f8d3: The artifact helper and cached current local are removed; the embedded function is addressed as &mgr->current_function, with the member declared as LFunction_t "
+  },
+  {
+   "commit": "e614f8d38a",
+   "function": "?lasm_AddFunctionVar@@YAKPAULAsmMgr_t@@PAULFunction_t@@PAD@Z",
+   "tu": "recon/engine/DE/Shared/lasm.cpp",
+   "image": "Server.dll",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git e614f8d3: The artifact helper and cached current local are removed; the embedded function is addressed as &mgr->current_function, with the member declared as LFunction_t "
+  },
+  {
+   "commit": "e614f8d38a",
+   "function": "?lasm_AddFunctionVar@@YAKPAULAsmMgr_t@@PAULFunction_t@@PAD@Z",
+   "tu": "recon/engine/DE/Shared/lasm.cpp",
+   "image": "Client.exe",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git e614f8d3: The artifact helper and cached current local are removed; the embedded function is addressed as &mgr->current_function, with the member declared as LFunction_t "
+  },
+  {
+   "commit": "a2b3f7e862",
+   "function": "?model_InternalLoad@@YAHPAUModel_t@@PAVDStream@@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Server.dll",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git a2b3f7e8: Message: the debug body has no pointer alias slot; every field is addressed through the pModel parameter. Measured: Server 0x13906 and Client 0x361e0 become EXA"
+  },
+  {
+   "commit": "a2b3f7e862",
+   "function": "?model_InternalLoad@@YAHPAUModel_t@@PAVDStream@@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Client.exe",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git a2b3f7e8: Message: the debug body has no pointer alias slot; every field is addressed through the pModel parameter. Measured: Server 0x13906 and Client 0x361e0 become EXA"
+  },
+  {
+   "commit": "3abb7a9f89",
+   "function": "?model_LoadAnimation@@YAXPAUModel_t@@PAXPAVDStream@@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Server.dll",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git 3abb7a9f: Array element addresses derived from the parameter instead of a local alias; message: reproduces the native ADD operand order in both images."
+  },
+  {
+   "commit": "3abb7a9f89",
+   "function": "?model_LoadAnimation@@YAXPAUModel_t@@PAXPAVDStream@@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Client.exe",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git 3abb7a9f: Array element addresses derived from the parameter instead of a local alias; message: reproduces the native ADD operand order in both images."
+  },
+  {
+   "commit": "3abb7a9f89",
+   "function": "?model_Destroy@@YAXPAUModel_t@@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Server.dll",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git 3abb7a9f: Array element addresses derived from the parameter instead of a local alias; message: reproduces the native ADD operand order in both images."
+  },
+  {
+   "commit": "3abb7a9f89",
+   "function": "?model_Destroy@@YAXPAUModel_t@@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Client.exe",
+   "lever": "direct-member-access-instead-of-cached-local",
+   "rules": [
+    "VC5-LOC-01"
+   ],
+   "source": "git 3abb7a9f: Array element addresses derived from the parameter instead of a local alias; message: reproduces the native ADD operand order in both images."
+  },
+  {
+   "commit": "3abb7a9f89",
+   "function": "?model_FinishGeometry@@YAXPAUModel_t@@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Server.dll",
+   "lever": "statement-reorder",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-EXP-07"
+   ],
+   "source": "git 3abb7a9f: Coordinate advance is emitted before the index advance in native Client.exe 0x36070."
+  },
+  {
+   "commit": "3abb7a9f89",
+   "function": "?model_FinishGeometry@@YAXPAUModel_t@@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Client.exe",
+   "lever": "statement-reorder",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-EXP-07"
+   ],
+   "source": "git 3abb7a9f: Coordinate advance is emitted before the index advance in native Client.exe 0x36070."
+  },
+  {
+   "commit": "3abb7a9f89",
+   "function": "?RefreshNames@OursDPlaySession@@QAEHPAV1@@Z",
+   "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+   "image": "Server.dll",
+   "lever": "cached-local-introduced",
+   "rules": [
+    "VC5-LOC-02"
+   ],
+   "source": "git 3abb7a9f: Source string pointers are loaded once into locals, which the native code keeps in a register across strlen, new and strcpy."
+  },
+  {
+   "commit": "3abb7a9f89",
+   "function": "?RefreshNames@OursDPlaySession@@QAEHPAV1@@Z",
+   "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+   "image": "Client.exe",
+   "lever": "cached-local-introduced",
+   "rules": [
+    "VC5-LOC-02"
+   ],
+   "source": "git 3abb7a9f: Source string pointers are loaded once into locals, which the native code keeps in a register across strlen, new and strcpy."
+  },
+  {
+   "commit": "3abb7a9f89",
+   "function": "?si_GetPropGeneric@@YAKPADPAUGenericProp_t@@@Z",
+   "tu": "recon/engine/DE/MiniServ/serverde_impl.cpp",
+   "image": "Server.dll",
+   "lever": "inline-instead-of-macro",
+   "rules": [
+    "VC5-MAC-01",
+    "VC5-MAC-02",
+    "VC5-MAC-03",
+    "VC5-INL-05"
+   ],
+   "source": "git 3abb7a9f: Client /O2 pushes the value dword raw (mov eax,[pEntry+0x58]; push eax); the plain float dereference matches, the PROP_FLOAT macro does not."
+  },
+  {
+   "commit": "3abb7a9f89",
+   "function": "?si_GetPropGeneric@@YAKPADPAUGenericProp_t@@@Z",
+   "tu": "recon/engine/DE/MiniServ/serverde_impl.cpp",
+   "image": "Client.exe",
+   "lever": "inline-instead-of-macro",
+   "rules": [
+    "VC5-MAC-01",
+    "VC5-MAC-02",
+    "VC5-MAC-03",
+    "VC5-INL-05"
+   ],
+   "source": "git 3abb7a9f: Client /O2 pushes the value dword raw (mov eax,[pEntry+0x58]; push eax); the plain float dereference matches, the PROP_FLOAT macro does not."
+  },
+  {
+   "commit": "d6518eab2e",
+   "function": "?AddService@CDPlayDriver2@@QAEPAVOursDPlayService@@PAU_GUID@@PAD@Z",
+   "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+   "image": "Server.dll",
+   "lever": "return-vs-block",
+   "rules": [
+    "VC5-CTL-02",
+    "VC5-CTL-03"
+   ],
+   "source": "git d6518eab: Separate guard returns; the name-clearing store before Set is removed (Server debug 0x16e21 has none, the constructor clears the name)."
+  },
+  {
+   "commit": "d6518eab2e",
+   "function": "?AddService@CDPlayDriver2@@QAEPAVOursDPlayService@@PAU_GUID@@PAD@Z",
+   "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+   "image": "Client.exe",
+   "lever": "return-vs-block",
+   "rules": [
+    "VC5-CTL-02",
+    "VC5-CTL-03"
+   ],
+   "source": "git d6518eab: Separate guard returns; the name-clearing store before Set is removed (Server debug 0x16e21 has none, the constructor clears the name)."
+  },
+  {
+   "commit": "d6518eab2e",
+   "function": "?SelectService@CDPlayDriver2@@UAEKPAUBaseService@@@Z",
+   "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+   "image": "Server.dll",
+   "lever": "removed-helper",
+   "rules": [
+    "VC5-INL-04"
+   ],
+   "source": "git d6518eab: The out-of-line clear helper is removed and its loop inlined at the call site, with a GetSize re-read per iteration as in the debug body; the shared return 1 mo"
+  },
+  {
+   "commit": "d6518eab2e",
+   "function": "?SelectService@CDPlayDriver2@@UAEKPAUBaseService@@@Z",
+   "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+   "image": "Client.exe",
+   "lever": "removed-helper",
+   "rules": [
+    "VC5-INL-04"
+   ],
+   "source": "git d6518eab: The out-of-line clear helper is removed and its loop inlined at the call site, with a GetSize re-read per iteration as in the debug body; the shared return 1 mo"
+  },
+  {
+   "commit": "d6518eab2e",
+   "function": "?AddSession@CDPlayDriver2@@QAEPAVOursBufferedDPlaySession@@PAUDPSESSIONDESC2@@@Z",
+   "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+   "image": "Server.dll",
+   "lever": "type/cast/signedness",
+   "rules": [
+    "VC5-EXP-03",
+    "VC5-EXP-08"
+   ],
+   "source": "git d6518eab: The local has the Add element type, so Add takes its frame slot by reference without a conversion temporary (Server debug 0x17283 [ebp-4])."
+  },
+  {
+   "commit": "e564c8cbd2",
+   "function": "?GetSessionList@CDPlayDriver2@@UAEKAAPAVNetSession@@PAD@Z",
+   "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+   "image": "Server.dll",
+   "lever": "loop-form",
+   "rules": [
+    "VC5-CTL-04"
+   ],
+   "source": "git e564c8cb: GetSize re-read each iteration and no per-element null test, as in native (Server 0x98b8)."
+  },
+  {
+   "commit": "e564c8cbd2",
+   "function": "?GetSessionList@CDPlayDriver2@@UAEKAAPAVNetSession@@PAD@Z",
+   "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+   "image": "Client.exe",
+   "lever": "loop-form",
+   "rules": [
+    "VC5-CTL-04"
+   ],
+   "source": "git e564c8cb: GetSize re-read each iteration and no per-element null test, as in native (Server 0x98b8)."
+  },
+  {
+   "commit": "e564c8cbd2",
+   "function": "?GetSessionName@CDPlayDriver2@@UAEKPADK@Z",
+   "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+   "image": "Server.dll",
+   "lever": "branch-order/condition-form",
+   "rules": [
+    "VC5-CTL-01",
+    "VC5-CTL-03",
+    "VC5-CTL-05",
+    "VC5-EXP-05"
+   ],
+   "source": "git e564c8cb: Four separate guards and no name-pointer test (native and debug read the embedded pointer directly into strlen and strcpy)."
+  },
+  {
+   "commit": "e564c8cbd2",
+   "function": "?GetSessionName@CDPlayDriver2@@UAEKPADK@Z",
+   "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+   "image": "Client.exe",
+   "lever": "branch-order/condition-form",
+   "rules": [
+    "VC5-CTL-01",
+    "VC5-CTL-03",
+    "VC5-CTL-05",
+    "VC5-EXP-05"
+   ],
+   "source": "git e564c8cb: Four separate guards and no name-pointer test (native and debug read the embedded pointer directly into strlen and strcpy)."
+  },
+  {
+   "commit": "e564c8cbd2",
+   "function": "?JoinLobbyLaunchSession@CDPlayDriver2@@UAEKXZ",
+   "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+   "image": "Server.dll",
+   "lever": "cached-local-introduced",
+   "rules": [
+    "VC5-LOC-02"
+   ],
+   "source": "git e564c8cb: The CreatePlayer result is held in an HRESULT local (Server debug 0x18840 [ebp-0x14]) and compared with DP_OK."
+  },
+  {
+   "commit": "e564c8cbd2",
+   "function": "?JoinLobbyLaunchSession@CDPlayDriver2@@UAEKXZ",
+   "tu": "recon/engine/DE/NewNet/DPlayDriver2.cpp",
+   "image": "Client.exe",
+   "lever": "cached-local-introduced",
+   "rules": [
+    "VC5-LOC-02"
+   ],
+   "source": "git e564c8cb: The CreatePlayer result is held in an HRESULT local (Server debug 0x18840 [ebp-0x14]) and compared with DP_OK."
+  },
+  {
+   "commit": "43f4273b75",
+   "function": "?lasm_Process@@YAKPAULAsmMgr_t@@PAD@Z",
+   "tu": "recon/engine/DE/Shared/lasm.cpp",
+   "image": "Server.dll",
+   "lever": "branch-order/condition-form",
+   "rules": [
+    "VC5-CTL-01",
+    "VC5-CTL-03",
+    "VC5-CTL-05",
+    "VC5-EXP-05"
+   ],
+   "source": "git 43f4273b: The if/else-if chain becomes a switch in the native jump-table case order (8,0,2,3,4,5,6,7), with return 1 after each error and labels parsed with atoi; the tok"
+  },
+  {
+   "commit": "43f4273b75",
+   "function": "?lasm_Process@@YAKPAULAsmMgr_t@@PAD@Z",
+   "tu": "recon/engine/DE/Shared/lasm.cpp",
+   "image": "Client.exe",
+   "lever": "branch-order/condition-form",
+   "rules": [
+    "VC5-CTL-01",
+    "VC5-CTL-03",
+    "VC5-CTL-05",
+    "VC5-EXP-05"
+   ],
+   "source": "git 43f4273b: The if/else-if chain becomes a switch in the native jump-table case order (8,0,2,3,4,5,6,7), with return 1 after each error and labels parsed with atoi; the tok"
+  },
+  {
+   "commit": "8c2eb5f26d",
+   "function": "?input_ClearBindings@@YAHPAUInputMgr@@PAD1@Z",
+   "tu": "recon/engine/units/input_win/input.cpp",
+   "image": "Client.exe",
+   "lever": "return-vs-block",
+   "rules": [
+    "VC5-CTL-02",
+    "VC5-CTL-03"
+   ],
+   "source": "git 8c2eb5f2: All native invalid-device, disabled and missing-trigger guards join one failure exit at the end; the Term(flags) method is replaced by the ordinary destructor ("
+  },
+  {
+   "commit": "6bfa971b6c",
+   "function": "?cm_UpdateParticleSystems@@YAXPAVCClientMgr@@@Z",
+   "tu": "recon/engine/units/managers/C_Util.cpp",
+   "image": "Client.exe",
+   "lever": "branch-order/condition-form",
+   "rules": [
+    "VC5-CTL-01",
+    "VC5-CTL-03",
+    "VC5-CTL-05",
+    "VC5-EXP-05"
+   ],
+   "source": "git 6bfa971b: Source comment (measured): the conditional-operator spelling is not strict; the if/else store is. The same commit also holds the frame-time value in a float loc"
+  },
+  {
+   "commit": "6bfa971b6c",
+   "function": "?model_ParseCommandString@@YAXPAUModel_t@@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Server.dll",
+   "lever": "local-scope (block vs function)",
+   "rules": [
+    "VC5-LOC-03"
+   ],
+   "source": "git 6bfa971b: Parse state as separate function-scope locals in a fixed declaration order; that order reproduces both the /O2 and /O1 frames (commandPos in the dead pModel slo"
+  },
+  {
+   "commit": "6bfa971b6c",
+   "function": "?model_ParseCommandString@@YAXPAUModel_t@@@Z",
+   "tu": "recon/engine/DE/Shared/model_construct.cpp",
+   "image": "Client.exe",
+   "lever": "local-scope (block vs function)",
+   "rules": [
+    "VC5-LOC-03"
+   ],
+   "source": "git 6bfa971b: Parse state as separate function-scope locals in a fixed declaration order; that order reproduces both the /O2 and /O1 frames (commandPos in the dead pModel slo"
+  },
+  {
+   "commit": "6bfa971b6c",
+   "function": "?r_InitRender@@YAKPAVCClientMgr@@PAURMode_t@@@Z",
+   "tu": "recon/engine/DE/win/render.cpp",
+   "image": "Client.exe",
+   "lever": "return-vs-block",
+   "rules": [
+    "VC5-CTL-02",
+    "VC5-CTL-03"
+   ],
+   "source": "git 6bfa971b: Guard orientation chosen by native block layout (shared DE_OK epilogue); the Init result is in a named int local compared with zero (native cmp eax,edi). A 2-by"
+  },
+  {
+   "commit": "9671cdd2b1",
+   "function": "?sm_AddOrQueueClientMessage@@YAKPAVCServerMgr@@PAUClient_t@@EPAVCPacket@@K@Z",
+   "tu": "recon/engine/DE/MiniServ/S_Net.cpp",
+   "image": "Server.dll",
+   "lever": "boolean-idiom",
+   "rules": [
+    "VC5-EXP-01",
+    "VC5-EXP-02"
+   ],
+   "source": "git 9671cdd2: Two char-valued bit predicates (each 0/1) index the packet buffers instead of shift-and-mask expressions; the LOG shows Server EXACT (5 differences before, 0 af"
+  },
+  {
+   "commit": "9671cdd2b1",
+   "function": "?Norm@?$_CVector@M@@QAEXM@Z",
+   "tu": "recon/engine/DE/Shared/MoveObject.cpp",
+   "image": "Server.dll",
+   "lever": "header/declaration-context",
+   "rules": [
+    "VC5-CTX-01",
+    "VC5-CTX-05"
+   ],
+   "source": "git 9671cdd2: The released inline qualifier on the explicit float specialization keeps both exact copies; the non-inline form grew DoSolidWMCollision (2,400 B vs 2,144 B) and"
+  },
+  {
+   "commit": "9671cdd2b1",
+   "function": "?Norm@?$_CVector@M@@QAEXM@Z",
+   "tu": "recon/engine/DE/Shared/MoveObject.cpp",
+   "image": "Client.exe",
+   "lever": "header/declaration-context",
+   "rules": [
+    "VC5-CTX-01",
+    "VC5-CTX-05"
+   ],
+   "source": "git 9671cdd2: The released inline qualifier on the explicit float specialization keeps both exact copies; the non-inline form grew DoSolidWMCollision (2,400 B vs 2,144 B) and"
+  },
+  {
+   "commit": "c0014620d0",
+   "function": "?WriteEndUpdateInfo@@YAXPAVCServerMgr@@PAUClient_t@@PAVCPacket@@@Z",
+   "tu": "recon/engine/DE/MiniServ/s_client.cpp",
+   "image": "Client.exe",
+   "lever": "wrapper/accessor-call",
+   "rules": [
+    "VC5-INL-01",
+    "VC5-INL-02",
+    "VC5-INL-03",
+    "VC5-MAC-04"
+   ],
+   "source": "git c0014620: A TU-local const-reference forwarding template wraps WriteType in the two update paths; the helper name is OURS and the change moves the inline decision of the "
+  },
+  {
+   "commit": "c0014620d0",
+   "function": "?WriteRaw@CPacket@@QAEXPAXG@Z",
+   "tu": "recon/libs/packet/Packet.cpp",
+   "image": "Client.exe",
+   "lever": "wrapper/accessor-call",
+   "rules": [
+    "VC5-INL-01",
+    "VC5-INL-02",
+    "VC5-INL-03",
+    "VC5-MAC-04"
+   ],
+   "source": "git c0014620: A TU-local const-reference forwarding template wraps WriteType in the two update paths; the helper name is OURS and the change moves the inline decision of the "
+  },
+  {
+   "commit": "cad1bc5ab0",
+   "function": "?OnClientUpdatePacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient_t@@@Z",
+   "tu": "recon/engine/DE/MiniServ/S_Net.cpp",
+   "image": "Client.exe",
+   "lever": "loop-form",
+   "rules": [
+    "VC5-CTL-04"
+   ],
+   "source": "git cad1bc5a: The exhausted command count is reused as the scan index, so the second loop's counter lifetime matches native; message: +1 Client strict (+464 B)."
+  },
+  {
+   "commit": "369fe263d0",
+   "function": "?Encode@Huffman@@QAEHPAXK0AAK@Z",
+   "tu": "recon/engine/DE/Shared/Huffman.cpp",
+   "image": "Client.exe",
+   "lever": "statement-reorder",
+   "rules": [
+    "VC5-ORD-01",
+    "VC5-ORD-02",
+    "VC5-ORD-03",
+    "VC5-EXP-07"
+   ],
+   "source": "git 369fe263: Gate (seeded edits): the bit-cursor store is hoisted above the maxOutBits store; the comment is moved out."
+  },
+  {
+   "commit": "5185d40f29",
+   "function": "?GetLocalIpAddress@TCPDriver@@UAEKPADKAAG@Z",
+   "tu": "recon/engine/DE/NewNet/tcpdriver.cpp",
+   "image": "Server.dll",
+   "lever": "local-names",
+   "rules": [
+    "VC5-LOC-05"
+   ],
+   "source": "git 5185d40f: Message: the native base/index order of the address-byte load (Server 0x2ae91, Client loop) is name-dependent VC5 ordering; adopting the original Jupiter CUDPDr"
+  },
+  {
+   "commit": "5185d40f29",
+   "function": "?GetLocalIpAddress@TCPDriver@@UAEKPADKAAG@Z",
+   "tu": "recon/engine/DE/NewNet/tcpdriver.cpp",
+   "image": "Client.exe",
+   "lever": "local-names",
+   "rules": [
+    "VC5-LOC-05"
+   ],
+   "source": "git 5185d40f: Message: the native base/index order of the address-byte load (Server 0x2ae91, Client loop) is name-dependent VC5 ordering; adopting the original Jupiter CUDPDr"
+  },
+  {
+   "commit": "200af1a364",
+   "function": "?fts_ProcessPacket@@YAHPAUFTServ_t@@PAVCPacket@@@Z",
+   "tu": "recon/engine/DE/Shared/ftserv.cpp",
+   "image": "Client.exe",
+   "lever": "return-vs-block",
+   "rules": [
+    "VC5-CTL-02",
+    "VC5-CTL-03"
+   ],
+   "source": "git 200af1a3: Native returns 1/0 (Jupiter: bool, unknown id gives false): BOOL return with an if/else-if chain ending in return FALSE, and the NumBytesToRead accessor as the "
+  }
+ ]
+}

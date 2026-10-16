@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Debug body 0x177d5: three separate guard returns (VC5-CTL-03 fixes the Client ret_count residue) and one HRESULT local reused for Open and CreatePlayer (VC5-EXP-01: removes the Server neg/sbb bool idiom). 'both' strict in both images; 'guards' fixes only the exit structure; 'local' only the idiom."}

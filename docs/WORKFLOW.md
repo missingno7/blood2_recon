@@ -44,7 +44,14 @@ Copy-Item recon/engine/DE/Shared/Huffman.cpp candidates/my-lane/huffman.cpp
 python scripts/agent/search.py --tu Huffman.cpp candidates/my-lane/huffman.cpp --meta round.json
 python scripts/agent/search.py FUNC candidates/my-lane/body.cpp --meta round.json
 python scripts/agent/context.py record --meta insight.json
+python scripts/agent/context.py hints FUNC
+python scripts/compiler_kb.py try FUNC --body candidates/my-lane/body.cpp
 ```
+
+Compiler knowledge (`docs/compiler_knowledge.md`): `context.py hints FUNC` ranks the few reviewed VC5/ICL
+rules that fit the native-vs-ours symptoms, with evidence references and inert spellings to skip;
+`compiler_kb.py try` checks one body in scratch in seconds before the regression-checked search. Hints are
+guidance, never proof. New lessons go into `recon/knowledge/compiler/*.json` (reviewed, lint-checked).
 
 `round.json` states `lane`, `family`, `prediction`, `falsifier`, optional `conclusion`,
 `verdict` (falsified/inconclusive/blocked-by), `new_discriminator` / `new_evidence`, `blocker`,

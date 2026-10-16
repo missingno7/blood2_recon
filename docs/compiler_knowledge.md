@@ -1,0 +1,138 @@
+# Compiler knowledge base (VC5 first, ICL separate)
+
+Evidence-backed rules about how the historical compilers turn source into the bytes we must match, with
+retrieval wired into the matching workflow. Guidance only: strict status still comes only from engverify and
+the promotion gate. Established 2026-10-16.
+
+| what | where |
+|---|---|
+| VC5 rules (reviewed, edited by hand) | `recon/knowledge/compiler/vc5.json` |
+| ICL renderer rules (kept separate) | `recon/knowledge/compiler/icl.json` |
+| corpus measurements + tag model (derived) | `recon/knowledge/compiler/vc5_corpus.json` (`vc5mine.py publish`) |
+| real historical fixes (validation set) | `recon/knowledge/compiler/vc5_history_cases.json` |
+| portable reference for other VC5 projects (generated) | `docs/vc5_compiler_reference.md` (`compiler_kb.py portable`) |
+| extractor, retrieval, CLI | `scripts/compiler_kb.py` |
+| perturbation miner (diagnostic, scratch only) | `scripts/vc5mine.py` |
+| held-out and history evaluation | `scripts/compiler_kb_eval.py` |
+| tests | `scripts/test_compiler_kb.py` |
+
+The rule files are WARM reviewed facts: `knowledge.index()` ignores them (no `id`/cluster), GC never collects
+them, and no proof script reads them, so editing them changes no build identity.
+
+## Using it while matching
+
+```powershell
+python scripts/agent/context.py FUNC              # packet: coarse hints from the stored residual class
+python scripts/agent/context.py hints FUNC        # build-based: symptom tags + ranked rules per image
+python scripts/compiler_kb.py try FUNC --body candidates/me/body.cpp [--module Server.dll]
+python scripts/compiler_kb.py rule VC5-CTL-03     # full rule: evidence refs, experiment, limits
+python scripts/compiler_kb.py query --text "memcpy struct copy" [--symptom native_calls_more]
+```
+
+* `try` compiles the TU in scratch with a candidate body (seconds) and prints the remaining instruction diff,
+  differing bytes and ranked rules. `search.py` stays the regression-checked step; its output lines and
+  receipts now carry `hints=` rule ids for every non-strict image.
+* Hints come in three lists: `likely` (rules calibrated on the corpus, with probability `p`),
+  `also_consider` (rules whose symptom predicate matches but which the corpus cannot calibrate, ranked by tag
+  specificity) and `already_falsified` (inert spellings: do not spend experiments there).
+* Symptom tags describe NATIVE vs OURS (`regalloc_only`, `reorder_only`/`store_reorder`, `x87_operand_order`,
+  `sib_order`, `native_more_loads`/`native_fewer_loads`, `native_calls_more`, `block_reorder`, `branch_flip`,
+  `ret_count_differs`, `condition_mirrored`, `condition_differs`, `immediate_differs`, `displacement_differs`,
+  `bool_idiom`, ...; full list in the `compiler_kb.py` docstring). Relocated fields are normalised (object
+  DIR32 fields get an in-image sentinel; in-function switch tables their linked value and are cut).
+
+Practical reading order for a residue: a register/x87/SIB-only diff is usually TU context (VC5-CTX-01) — prove
+it with a count probe before touching the function; if no probe reaches it, it is source form (the rule says
+so). Load-count, store-order, branch-layout, exit-structure and call-list diffs are source form in the
+function: apply the rule, check an unoptimised sibling body (VC5-DIA-01). Constant/condition/offset diffs are
+real differences (VC5-SEM-01).
+
+## Rule format and evidence tiers
+
+Each rule: `id`, `section`, `title`, `tier`, `scope`, `applies.opt`, `symptoms` (machine predicate over tags:
+`any`/`all`/`none`), `symptom`, `construct`, `explanation`, `experiment`, `not_when`, optional
+`portable_example`/`portable` overrides, `evidence` (`examples` with function, image and receipt/commit/doc
+reference; `refs`; `corpus_transforms` naming the miner transformations that measure it), `keywords`.
+
+* Tiers: PROVEN (strict gains in real code), CORPUS (measured by perturbing strict functions), MICRO (compiler
+  micro-experiment), INDICATED, HYPOTHESIS, FALSIFIED.
+* Scopes: general, optimization-specific, tu-context, project-specific (excluded from the portable doc),
+  hypothesis, negative.
+* Evidence is by reference (receipts, `git:` commits, LOG/doc line ranges); no function bodies are copied.
+
+## How it was built
+
+1. **Audit and consolidation** of `docs/vc5_codegen_map.md`, `docs/vc5_phase_model.md`, `docs/object_residue.md`,
+   `docs/toolchain.md`, the frozen `recon/engine/LOG.md`, the 205 falsified/blocked families and 1,306 insights of
+   the receipt index, 95 source-changing commits (63 attributed strict-gain levers) and the agents' private memory
+   notes (which held most of the 2026-10-12..15 source-form rules and were not reachable by other agents).
+2. **Perturbation mining of the strict corpus** (`vc5mine.py`): 23 mechanical rewrites applied to bodies of
+   1,457 already-strict engine functions in 111 TUs, both images (Client /O2, Server /O1): 14,074 variants,
+   13,661 compiled, 2,951 changed the target; plus 1,288 count-shift probes (26,460 strict function-probes).
+   Each change records the symptom tags and collateral changes in other functions of the TU. TUs are split
+   train/test by path hash (19 test TUs); the tag model uses train only.
+3. **Retrieval**: Bernoulli naive Bayes over tags for corpus-backed rules (uniform prior over rewrites that
+   visibly change code), predicate matching weighted by tag specificity (-log base rate) for the rest. Chosen
+   after the first, purely hand-written predicate ranking measured below the frequency prior.
+
+## Validation (2026-10-16)
+
+| test | cases | top-1 | top-3 | baseline |
+|---|---:|---:|---:|---|
+| held-out perturbations (test TUs only), all mapped | 508 | 60.4% | 78.1% | frequency prior 28.5% / 68.7% |
+| same, macro-average over 9 rewrites with >= 10 cases | | 59.9% | 80.4% | prior: 0% on 6 of 9 |
+| semantic controls (constant / comparison changed) -> VC5-SEM-01 | 145 | 84-90% | 85-93% | |
+| context control (count shift only) -> VC5-CTX-01 | 77 | 53% | 56% | |
+| real historical strict gains, pre-fix source replayed | 75 | 27% | 43% (48% of the 5 shown) | |
+
+* First (hand-written predicates) version: 31.9% / 48.2% held out, below the prior — kept as the reason for the
+  calibrated model. Relocation normalisation (found by the real-object test) raised held out to 58.7% / 78.2%.
+* History replay is the honest real-world number: strong where the corpus calibrates the lever (store order 89%,
+  cached-local both directions 77-80%, branch order 83%, TU context 75% top-3), weak for wrapper/inline-budget,
+  loop-form, macro and boolean levers (0-20%): their symptoms are generic (`size_differs`, `structural`), so use
+  `query --text` and the debug body there. 10 of 93 historical gains had identical code before the fix
+  (binding/context gains elsewhere in the TU).
+* Extractor audit: 3,848 strict engine functions -> 98.3% give no tags; the rest are mostly compiler-generated
+  `_$E*` initialisers whose inventory size disagrees with the object.
+
+## New empirical findings (corpus, all in `vc5.json`)
+
+* Fully inert in both modes (0 of 150..1,022 compiled sites changed): `if (!x)`/`x == 0`, `if (x)`/`x != 0`,
+  `x++`/`++x`/`x += 1`, `p[i]`/`*(p + i)`. Near-inert: local renames (0% /O2, 1-2% /O1), declaration swaps (1-2%),
+  for->while (0% /O2, 2% /O1), compound assignment (2-3%), arithmetic operand order (2-6%).
+* Visible: if/else inversion 87-90%, adjacent statement swap 77-84%, member-wise copy vs struct assignment 100%,
+  chained vs separate zeroing 100%, cached local vs direct access 59-73% (both directions), `?:` vs if/else
+  (78% /O1), comparison operand order 18-20% (not commutative for VC5, unlike arithmetic).
+* TU coupling: one extra declaration before the file moves 1.1-1.2% of strict functions per probe; adding a
+  local moves other functions of the TU in 16% of /O2 cases; `else` after a returning `if` is almost never
+  visible in the function itself (3-6%) but moves other functions in 6-20% of cases.
+
+## Application to unresolved functions (2026-10-16)
+
+Promoted through the gate (two `DPlayDriver2.cpp` promotions, zero losses): Client 2209 -> 2213, Server 1635 ->
+1640 strict (+9 rows, 1,775 B): EnumerateSessions and JoinSession (VC5-CTL-03 separate guard returns +
+VC5-EXP-01 HRESULT local; attribution: each lever alone leaves 17-206 B), SetDesc (VC5-EXP-10), GetPublic
+(VC5-INL-03 + ORD-01), Term (VC5-MAC-04), all from /Od sibling forms (VC5-DIA-01); InitializeAddress Server
+108 -> 5 B with Client kept strict (VC5-FLG-06 memcpy by mode). Each had 3-4 earlier unsuccessful region
+attempts; today 1-4 variants each.
+Falsified/negative: the calibrated VC5-CTL-01 hint for EnumerateSessions Server (block reorder was a downstream
+effect of the merged guard); the Read*FL load-order family is count-unreachable (so source form, not context;
+insight receipt 20261016T193458520512Z); HNode::Load exposed an extractor false positive (`and [m],0` counted
+as a read; fixed) and an open zero-register-CSE pattern (VC5-EXP-09, hypothesis). Partial, recorded for
+resumption: ReceiveClient (Server 177 -> 117, Client 416 -> 46), ConnectTCP (58 -> 28 / 132 -> 72).
+
+## Extending it
+
+* New lesson from a strict gain: add or extend a rule in `vc5.json` (evidence = receipt path or `git:` commit),
+  then `python scripts/compiler_kb.py lint`, `python scripts/compiler_kb.py portable`,
+  `python scripts/test_compiler_kb.py`.
+* New measurable construct: add a transformation to `vc5mine.TRANSFORMS` (+ `t_<name>`), name it in the rule's
+  `evidence.corpus_transforms`, then `python scripts/vc5mine.py run --jobs 16` (~10 min),
+  `python scripts/vc5mine.py publish`, `python scripts/compiler_kb_eval.py` and `--history`. Never tune
+  predicates on the test split; report evaluation changes with their before/after numbers.
+* New historical cases: append to `vc5_history_cases.json` (commit, decorated function, TU, image, lever, rule ids).
+* Another compiler: a new `<compiler>.json` with the same schema; `compiler_of()` routes by module toolchain/flags.
+
+Limitations: the corpus is one codebase (late-90s game C++); the tag model knows only its 23 rewrites;
+history replay compiles the parent tree with its own manifest, so header context differences can blur it;
+symptom tags are heuristics on instruction alignment.
