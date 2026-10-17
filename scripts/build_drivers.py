@@ -5,7 +5,7 @@ Use --root for private source trees, --module to select an image, --tu for parti
 import argparse, glob, json, os, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from build import toolchain_env, tool
+from build import toolchain_env, tool, compile_slot
 import coff, engverify
 import suites, ledgercheck
 
@@ -71,7 +71,8 @@ def main(argv):
             obj = os.path.join(out, tu.get('obj', os.path.splitext(os.path.basename(src))[0] + '.obj'))
             # compiled from the source's directory by base name (object .file record = file name only)
             cmd = [tool(env, 'cl')] + cflags.split() + defs + tu_incs + ['/c', '/Fo' + obj, os.path.basename(src)]
-            r = subprocess.run(cmd, env=env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')
+            with compile_slot():
+                r = subprocess.run(cmd, env=env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')
             if r.returncode:
                 print('COMPILE FAILED', tu['source']); print(r.stdout[-3000:]); rc = 1; continue
             if a.verbose and 'warning' in r.stdout:

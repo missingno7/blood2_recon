@@ -5,7 +5,7 @@ Use --root for private source trees, --module to select an image, --tu for parti
 import argparse, json, os, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from build import toolchain_env, tool
+from build import toolchain_env, tool, compile_slot
 import engverify, suites, ledgercheck
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -52,7 +52,8 @@ def main(argv):
             # only the file name, so an object does not depend on where its text lives (recon/engine or
             # a materialized seeded unit) or on the checkout path
             cmd = [tool(env, 'cl')] + cflags.split() + defs + tu_incs + ['/c', '/Fo' + obj, os.path.basename(src)]
-            r = subprocess.run(cmd, env=env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')
+            with compile_slot():
+                r = subprocess.run(cmd, env=env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')
             if r.returncode:
                 print('COMPILE FAILED', tu['source']); print(r.stdout[-2000:]); rc = 1; continue
             objs.append(obj)

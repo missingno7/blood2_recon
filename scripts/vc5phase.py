@@ -33,7 +33,7 @@ import struct, argparse, json, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import suites
-from build import toolchain_env, tool
+from build import toolchain_env, tool, run_compiler
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 STRICT = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
@@ -124,7 +124,7 @@ def _scan(module, tu_key, src, at, ks, jobs):
         if fi is not None and k:
             fip = os.path.join(d, 'fill.h'); open(fip, 'wb').write(fi); extra = ['/FI' + fip]
         obj = os.path.join(d, stem + '.obj')
-        r = subprocess.run(base_cmd + extra + ['/c', '/Fo' + obj, s], env=env, cwd=os.path.dirname(src),
+        r = run_compiler(base_cmd + extra + ['/c', '/Fo' + obj, s], env=env, cwd=os.path.dirname(src),
                            capture_output=True, text=True, errors='replace')
         if r.returncode or not os.path.exists(obj): return k, None
         ob = os.path.basename(obj)
@@ -219,7 +219,7 @@ def cmd_listing(a):
     s = os.path.join(out, os.path.basename(src))
     if os.path.abspath(s) != src: shutil.copyfile(src, s)
     obj = os.path.join(out, os.path.splitext(os.path.basename(src))[0] + '.obj')
-    r = subprocess.run(cmd + ['/c', '/Fo' + obj, '/Fa' + out + os.sep, s], env=env, cwd=os.path.dirname(src),
+    r = run_compiler(cmd + ['/c', '/Fo' + obj, '/Fa' + out + os.sep, s], env=env, cwd=os.path.dirname(src),
                        capture_output=True, text=True, errors='replace')
     if r.returncode: raise SystemExit(r.stdout[-2000:])
     print(os.path.join(out, os.path.splitext(os.path.basename(src))[0] + '.asm'))
@@ -251,7 +251,7 @@ def _micro(text, flags='/nologo /O2'):
     d = tempfile.mkdtemp(prefix='vc5micro_')
     s = os.path.join(d, 'm.cpp'); open(s, 'w').write(text)
     obj = os.path.join(d, 'm.obj')
-    r = subprocess.run([tool(env, 'cl')] + flags.split() + ['/c', '/Fo' + obj, s], env=env, cwd=d, capture_output=True, text=True)
+    r = run_compiler([tool(env, 'cl')] + flags.split() + ['/c', '/Fo' + obj, s], env=env, cwd=d, capture_output=True, text=True)
     if r.returncode: raise RuntimeError(r.stdout[-1500:])
     out = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'objdis.py'), '--no-data', '--no-debug', obj],
                          capture_output=True, text=True).stdout

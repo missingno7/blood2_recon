@@ -571,7 +571,8 @@ def _compile_verify(job):
         if fi:
             fp = os.path.join(d, 'kbfill.h'); open(fp, 'w').write(fi); extra = ['/FI' + fp]
         obj = os.path.join(d, os.path.splitext(os.path.basename(src))[0] + '.obj')
-        r = subprocess.run(cmd + extra + ['/c', '/Fo' + obj, s], env=env, cwd=os.path.dirname(src),
+        from build import run_compiler
+        r = run_compiler(cmd + extra + ['/c', '/Fo' + obj, s], env=env, cwd=os.path.dirname(src),
                            capture_output=True, text=True, errors='replace')
         if r.returncode or not os.path.exists(obj):
             return {'compiled': False, 'error': r.stdout[-300:]}

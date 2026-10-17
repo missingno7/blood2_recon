@@ -116,6 +116,11 @@
       "function": "model_LoadAnimation / model_Destroy (array base from the parameter)",
       "image": "Client.exe+Server.dll",
       "ref": "git:3abb7a9f"
+     },
+     {
+      "function": "Cross-project: validated on BLUPI.EXE (PlaceDecor6, decdesign)",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@94f57cc:msvc5kb/catalog.json"
      }
     ],
     "refs": [
@@ -346,6 +351,76 @@
    }
   },
   {
+   "id": "VC5-LOC-07",
+   "section": "locals",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "Local arrays: function scope by ascending size; sibling-block arrays share one slot",
+   "symptoms": {
+    "any": [
+     "stack_slot_differs",
+     "frame_differs",
+     "displacement_differs",
+     "native_more_stack",
+     "native_fewer_stack"
+    ]
+   },
+   "symptom": "Stack displacements of local buffers differ (e.g. [esp+0x10c] vs [esp+0xa8]) while the frame size matches, or the frame is larger/smaller by one buffer.",
+   "construct": "Which scope each local array is declared in, and which arrays live in disjoint sibling blocks/cases.",
+   "explanation": "Measured in 35 isolated probes (Speedy Blupi 1 project, VC5 SP3 /O2 /GX): function-scope arrays are placed in ascending size order independent of declaration or first-use order; arrays declared in sibling blocks/cases share one slot sized to the largest; small (12/28-byte) arrays keep separate slots; taking an address or using a struct of equal size does not move a slot; a destructor in a throwing try adds a 4-byte slot.",
+   "experiment": "Map every native [esp+N]/[ebp-N] buffer to a source variable (compiler_kb.py try FUNC --frame); group them into ascending runs; each run is one scope level (function scope first, then inner block groups); declare buffers accordingly and recompile.",
+   "not_when": "Scalar spills and register-allocated locals follow other rules (VC5-LOC-03); /O1 is unmeasured; inner-block group ordering is still a hypothesis.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-LOC-01: 35 micro probes; CEvent::ChangePhase target map consistent",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@94f57cc:docs/EVENT_TU.md#vc5-local-array-layout"
+     }
+    ]
+   },
+   "keywords": "local array buffer stack layout ascending size sibling block slot frame"
+  },
+  {
+   "id": "VC5-LOC-08",
+   "section": "locals",
+   "tier": "INDICATED",
+   "scope": "general",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "SIB base/index order follows the identity of the index variable (shared vs separate locals)",
+   "symptoms": {
+    "any": [
+     "sib_order",
+     "regalloc_only"
+    ]
+   },
+   "symptom": "Same effective address with SIB base and index commuted (e.g. 8a 54 0e 25 vs 8a 54 31 25); address spellings, count probes and compiler builds do not change it.",
+   "construct": "Whether two loops/blocks reuse ONE index local for the same role or each use their own.",
+   "explanation": "In the Speedy Blupi 1 project (VC5 SP3 /O2) the base/index choice for [reg+reg+disp] followed which variable supplied the index: reusing the single player-index local the original had reproduced the target order, separate locals commuted it. Lexical scope and unused locals did not matter; reproduced in a 112-byte micro TU.",
+   "experiment": "For each commuted SIB, identify the index variable; merge same-role index locals into one (or split a shared one) and recompile; check the debug body (VC5-DIA-01) for how many index locals the original declared.",
+   "not_when": "If wide count probes flip it, it is TU context (VC5-CTX-01); if another block's control-flow shape flips it, see VC5-CTL-08.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-REG-02: CEvent::ChangeButtons STRICT (2,854 B, 83 relocations) after sharing one player-index local; 36 TreatEventBase variants",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@94f57cc:docs/SOLSIB.md"
+     },
+     {
+      "function": "Blood II (2026-10-17): the four CPacket::WriteType -> CMoArray<DBYTE>::Insert byte-copy residues (sm_FlushUpdate, CSoundMgr::Update, LMessageImpl::WriteWord/WriteFloat) did not respond to caller forms (direct WriteType, typed WriteByte/WriteWord/WriteFloat wrappers); the one SIB fixed there came from an accessor call (VC5-INL-03).",
+      "image": "Client.exe",
+      "ref": "candidates/codex-sib/REPORT.md (Codex worker, 2026-10-17)"
+     }
+    ]
+   },
+   "keywords": "sib base index register order loop index variable shared local commuted"
+  },
+  {
    "id": "VC5-ORD-01",
    "section": "order",
    "tier": "PROVEN",
@@ -393,6 +468,11 @@
       "function": "model_FinishGeometry (coordinate advance before index advance)",
       "image": "Client.exe+Server.dll",
       "ref": "git:3abb7a9f"
+     },
+     {
+      "function": "Cross-project: validated on BLUPI.EXE (CMenu::Delete, DrawButtons)",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@94f57cc:msvc5kb/catalog.json"
      }
     ],
     "corpus_transforms": [
@@ -1214,6 +1294,37 @@
    "keywords": "loop break else return receive poll exit layout"
   },
   {
+   "id": "VC5-CTL-08",
+   "section": "control",
+   "tier": "INDICATED",
+   "scope": "general",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "A SIB base/index swap can come from the control-flow shape of another block",
+   "symptoms": {
+    "any": [
+     "sib_order",
+     "regalloc_only"
+    ]
+   },
+   "symptom": "Same effective address with base and index swapped, early in a large function; equivalent address spellings do not change it and wide count probes never flip it.",
+   "construct": "Shape of other blocks in the same function (switch vs if-chain, block order), not the address expression.",
+   "explanation": "VC5 allocates registers function-wide: in the Speedy Blupi 1 project changing a later block from a switch to the target's if-chain shape fixed the SIB of an earlier loop (identical prefix 172 -> 730 bytes); end probes 0..512 and top/before 0..64 never flipped it.",
+   "experiment": "After 2-4 genuine address spellings fail, rule out context with WIDE probes (vc5phase scan --at end and top/before), then align other blocks of the function with the target's shape (debug body, native compare chains) and re-check the early SIB.",
+   "not_when": "Narrow probes (0..2) prove nothing; a wide end-probe flip means back-end TU context instead.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-REG-01: CEvent::TreatEventBase +0xAC SIB matched after the Escape handling took the target if-chain shape",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@94f57cc:docs/EVENT_TU.md#compiler-findings"
+     }
+    ]
+   },
+   "keywords": "sib base index swap control flow shape switch if chain block function-wide register"
+  },
+  {
    "id": "VC5-INL-01",
    "section": "inline",
    "tier": "PROVEN",
@@ -1319,6 +1430,11 @@
    "not_when": "The accessor is not inlined in this mode (then you would see a call).",
    "evidence": {
     "examples": [
+     {
+      "function": "TCPDriver::ReadInternalPacket (Client 1-byte commuted SIB in the inlined packet write): three reply `m_Data[0] = 0` stores -> `SetPacketID(0)` (Shogo Mac call list) -> strict; found by a Codex worker",
+      "image": "Client.exe",
+      "ref": "recon/results/20261017T171348416977Z-worker-e4e8618bf227.json"
+     },
      {
       "function": "OursDPlaySession::GetPublic (NetSession::Clear() instead of nine zero stores, counts before GUIDs; Clear alone 45/175 B, with order 0/0)",
       "image": "Client.exe+Server.dll",
@@ -1684,6 +1800,11 @@
       "function": "collision.cpp ClipBoxIntoTree2 / FitIntoPushawayPlanes (file-top count)",
       "image": "Server.dll",
       "ref": "recon/engine/LOG.md:782-785"
+     },
+     {
+      "function": "Cross-project: validated on BLUPI.EXE (StopSound / MouseMove)",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@94f57cc:msvc5kb/catalog.json"
      }
     ],
     "refs": [
@@ -1742,7 +1863,7 @@
    "symptom": "A context-type residue (VC5-CTX-01) that you need to locate.",
    "construct": "Where the missing symbols are: before the function (front end), anywhere in the TU incl. after it (back end), or in earlier functions' inline expansions.",
    "explanation": "Front-end numbers depend only on what precedes the function; back-end numbers start after the whole TU's front end, so declarations after the function and earlier inline expansions move them.",
-   "experiment": "Scan K at --at end (back end only), --at before:FUNC (own front end) and --at top (both). Then move the before: anchor upwards (bisect) to localise where the missing symbols must be; look for genuine declarations of that region (library prototypes, headers, file-static state); never keep filler.",
+   "experiment": "Scan K at --at end (back end only), --at before:FUNC (own front end) and --at top (both). Then move the before: anchor upwards (bisect) to localise where the missing symbols must be; look for genuine declarations of that region (library prototypes, headers, file-static state); never keep filler. Seeded headers (AVP2/LT2) are a prime place for surplus declarations (VC5-CTX-09).",
    "not_when": "",
    "evidence": {
     "examples": [
@@ -1765,6 +1886,11 @@
       "function": "CreateGroupPacket (back end SIB windows)",
       "image": "Client.exe",
       "ref": "docs/vc5_phase_model.md section 2"
+     },
+     {
+      "function": "LMessageImpl::WriteWord: end/top windows K=86..102, 117..133, 149+ (WriteFloat none through 256); PopSmallest top K=5,13,21,37.. (period 8) at every anchor before it; bisect localised no declaration",
+      "image": "Client.exe",
+      "ref": "candidates/codex-sib/REPORT.md (Codex worker, 2026-10-17)"
      }
     ]
    },
@@ -1933,6 +2059,44 @@
     ]
    },
    "keywords": "dual oracle conflict O1 O2 both images"
+  },
+  {
+   "id": "VC5-CTX-09",
+   "section": "context",
+   "tier": "INDICATED",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Surplus type declarations in a shared seeded header shift the TU counter",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "reorder_regalloc",
+     "sib_order",
+     "x87_operand_order"
+    ]
+   },
+   "symptom": "A correct layout change in a shared header regresses an unrelated strict function in another TU, or a TU sits at the edge of a count window although its own declarations look complete.",
+   "construct": "Extra or missing type declarations inside classes/headers inherited from a seed (anonymous unions, nested structs, unused fields or prototypes of the seed's later engine version).",
+   "explanation": "Every declaration in a header consumes symbol-counter numbers in every including TU (VC5-CTX-01). In the Speedy Blupi 1 project an unused anonymous union carried over from the sequel's header shifted all including TUs; removing it kept MouseMove strict and made the 25,269-byte BlupiStep strict. Missing genuine helper declarations restored another TU (StopSound with its four real sound-helper prototypes, never filler).",
+   "experiment": "When a probe window shows surplus or missing symbols, diff the header against the target version's evidence (symbol tables of related builds, debug-build symbols, SDK headers): remove declarations the original did not have and add genuine missing ones, then re-run the whole-tree gate.",
+   "not_when": "Never remove a type/member the original code uses; never add filler to compensate (VC5-NEG-03).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-CTX-02: decor.h unused anonymous union removed -> BlupiStep 117 fixed differences -> 0, whole tree 324/324 accepted",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@94f57cc:docs/LAYOUT_DEBT.md"
+     },
+     {
+      "function": "BLUPI-CTX-01: StopSound/MouseMove resolved by the genuine sound-helper declarations, not fillers",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@94f57cc:docs/MSVC5KB_VALIDATION.md#experiment-7"
+     }
+    ]
+   },
+   "keywords": "header seed surplus declaration union nested struct counter shift layout avp2 lt2"
   },
   {
    "id": "VC5-CPP-01",
@@ -2400,7 +2564,13 @@
    "experiment": "Check the constant, the comparison operator and its signedness (jl/jb), and the struct layout (offsets) against the oracle before any form change.",
    "not_when": "The constant is a canonicalised float (VC5-X87-02) or a size folded across statements (VC5-EXP-04).",
    "evidence": {
-    "examples": [],
+    "examples": [
+     {
+      "function": "Cross-project: validated on BLUPI.EXE (CurrentWrite)",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@94f57cc:msvc5kb/catalog.json"
+     }
+    ],
     "corpus_transforms": [
      "const_bump",
      "cmp_relax"
@@ -2507,6 +2677,36 @@
     "examples": []
    },
    "keywords": "falsified flags yx inline_depth pragma declaration reorder"
+  },
+  {
+   "id": "VC5-NEG-04",
+   "section": "negative",
+   "tier": "INDICATED",
+   "scope": "negative",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Commuted SIB residues are not a compiler-build difference",
+   "symptoms": {
+    "any": [
+     "sib_order"
+    ]
+   },
+   "symptom": "SIB base/index commuted and spellings/probes did not flip it; tempting to try another VC5 build.",
+   "construct": "Compiling the same source with other VC5 compiler trees.",
+   "explanation": "The Speedy Blupi 1 project compiled the same TU with seven VC5 trees (SP3, SP2, RTM, NT5 1592/1691, SP3 DEU/JPN): identical bytes at both SIB sites and no change in 50 accepted functions.",
+   "experiment": "Do not spend compiles on compiler-tree sweeps for SIB order; look for index-variable identity (VC5-LOC-08) or block shape (VC5-CTL-08).",
+   "not_when": "Other residue classes can be build-sensitive (RTM changed two Blupi sound helpers).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-NEG-02: 7 compiler trees x 3 function forms, 0/50 accepted functions changed",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@94f57cc:docs/EVENT_TU.md#compiler-findings"
+     }
+    ]
+   },
+   "keywords": "sib compiler build tree sp2 rtm sweep negative"
   },
   {
    "id": "VC5-DIA-01",

@@ -5,7 +5,7 @@ Use --root for private source trees, --module to select an image, --tu for parti
 import argparse, collections, glob, json, os, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build import toolchain_env, tool
+from build import toolchain_env, tool, compile_slot
 import suites, ledgercheck
 import coff, engverify
 import deltaclass as D
@@ -67,7 +67,8 @@ def compile_module(mod, cfg, man, out, tus, flags_override=None, verbose=False, 
         if os.path.exists(obj):
             os.remove(obj)
         cmd = [tu_cc] + flags.split() + defs + tu_incs + ['/c', '/Fo' + obj, os.path.basename(src)]
-        r = subprocess.run(cmd, env=tu_env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')
+        with compile_slot():
+            r = subprocess.run(cmd, env=tu_env, cwd=os.path.dirname(src), capture_output=True, text=True, errors='replace')
         if r.returncode or not os.path.exists(obj):
             failed.append((tu['source'], (r.stdout + r.stderr)[-3000:]))
             continue

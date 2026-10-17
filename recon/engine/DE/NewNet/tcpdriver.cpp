@@ -999,7 +999,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
 
             queryIndex = pPacket->ReadByte();
             cReply = packet_Get();
-            cReply->m_Data[0] = 0;
+            cReply->SetPacketID(0);
             cReply->WriteByte(TCPSUB_QUERYRESPONSE);
             cReply->WriteString(m_pSessionName ? m_pSessionName : g_EmptyString);
             cReply->WriteByte(queryIndex);
@@ -1042,7 +1042,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
                 if (m_pNetMgr->NewConnectionNotify(pConn))
                 {
                     cReply = packet_Get();
-                    cReply->m_Data[0] = 0;
+                    cReply->SetPacketID(0);
                     cReply->WriteByte(TCPSUB_CONNECTACCEPTED);
                     for (i = 0; i < 5; i++)
                         SendTo(m_socket, cReply->m_Data.GetArray(), cReply->m_DataLen, pSender);
@@ -1062,7 +1062,7 @@ void TCPDriver::ReadInternalPacket(CPacket *pPacket, sockaddr_in *pSender)
             if (!bAccepted)
             {
                 cReply = packet_Get();
-                cReply->m_Data[0] = 0;
+                cReply->SetPacketID(0);
                 if (bWrongGUID)
                     cReply->WriteByte(TCPSUB_NOTSAMEGUID);
                 else

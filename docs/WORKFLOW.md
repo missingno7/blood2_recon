@@ -45,8 +45,12 @@ python scripts/agent/search.py --tu Huffman.cpp candidates/my-lane/huffman.cpp -
 python scripts/agent/search.py FUNC candidates/my-lane/body.cpp --meta round.json
 python scripts/agent/context.py record --meta insight.json
 python scripts/agent/context.py hints FUNC
-python scripts/compiler_kb.py try FUNC --body candidates/my-lane/body.cpp
+python scripts/compiler_kb.py try FUNC --body candidates/my-lane/body.cpp [--frame]
 ```
+
+All compiles (builds, scans, `try`, the KB miner) share a machine-wide cap of concurrent compiler processes
+(`BLOOD2_COMPILE_SLOTS`, default half the CPUs; `build.run_compiler`), so parallel workers queue instead of
+overloading the host. `try --frame` prints the native vs ours stack-slot access table (VC5-LOC-03/07).
 
 Compiler knowledge (`docs/compiler_knowledge.md`): `context.py hints FUNC` ranks the few reviewed VC5/ICL
 rules that fit the native-vs-ours symptoms, with evidence references and inert spellings to skip;

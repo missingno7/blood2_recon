@@ -55,5 +55,25 @@ class BodyFile(unittest.TestCase):
             KB._body_text(p)
 
 
+class FrameMap(unittest.TestCase):
+    class I:
+        def __init__(self, off, text):
+            self.off, self.text, self.mn = off, text, text.split()[0]
+
+    def test_slot_table_and_alloc(self):
+        I = self.I
+        na = [I(0, 'push ebp'), I(1, 'mov ebp, esp'), I(3, 'sub esp, 0x10'), I(6, 'mov dword ptr [ebp - 4], eax'),
+              I(9, 'fld dword ptr [ebp + 8]'), I(0xc, 'lea eax, [ebp - 0x10]')]
+        nb = [I(0, 'push ebp'), I(1, 'mov ebp, esp'), I(3, 'sub esp, 0x14'), I(6, 'mov dword ptr [ebp - 8], eax'),
+              I(9, 'fld dword ptr [ebp + 8]'), I(0xc, 'add dword ptr [ebp - 0x10], 1')]
+        f = KB.frame_map(na, nb)
+        self.assertEqual((f['native_alloc'], f['ours_alloc']), (0x10, 0x14))
+        rows = {r.split()[0]: r for r in f['rows']}
+        self.assertEqual(set(rows), {'ebp-0x10', 'ebp-0x8', 'ebp-0x4'})       # ebp+0x8 is the same on both sides
+        self.assertIn('native 1 A @c', rows['ebp-0x10']); self.assertIn('ours 1 RW @c', rows['ebp-0x10'])
+        self.assertIn('native 1 W @6', rows['ebp-0x4']); self.assertTrue(rows['ebp-0x4'].endswith('ours -'))
+        self.assertEqual(len(KB.frame_map(na, nb, all_rows=True)['rows']), 4)
+
+
 if __name__ == '__main__':
     unittest.main()

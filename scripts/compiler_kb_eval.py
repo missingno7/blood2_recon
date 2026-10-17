@@ -134,7 +134,8 @@ def replay(case):
     d = tempfile.mkdtemp(prefix='kbhist_')
     try:
         obj = os.path.join(d, 'x.obj')
-        r = subprocess.run([tool(env, 'cl')] + cflags.split() + defs + incs + ['/c', '/Fo' + obj, os.path.join(root, tu['source'])],
+        from build import run_compiler
+        r = run_compiler([tool(env, 'cl')] + cflags.split() + defs + incs + ['/c', '/Fo' + obj, os.path.join(root, tu['source'])],
                            env=env, cwd=os.path.dirname(os.path.join(root, tu['source'])), capture_output=True, text=True, errors='replace')
         if r.returncode:
             return {'skip': 'parent TU does not compile'}

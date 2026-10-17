@@ -35,6 +35,47 @@ PROJECTS = {
 _env_cache = {}
 
 
+def compile_slot():
+    """Machine-wide cap on concurrent compiler processes (all workers, scans and builds of this checkout share
+    it): byte-range locks on build/locks/compile-N.lock, BLOOD2_COMPILE_SLOTS (default half the CPUs, >= 2).
+    Windows releases a lock when its process exits, so a killed compile never leaks a slot. Too many parallel
+    compiles froze a sibling project's host twice (blupi_recon, 2026-10-17)."""
+    import contextlib, time
+    slots = max(1, int(os.environ.get('BLOOD2_COMPILE_SLOTS') or max(2, (os.cpu_count() or 4) // 2)))
+    lock_dir = os.path.join(ROOT, 'build', 'locks')
+    os.makedirs(lock_dir, exist_ok=True)
+
+    @contextlib.contextmanager
+    def held():
+        if os.name != 'nt':
+            yield
+            return
+        import msvcrt
+        while True:
+            for index in range(slots):
+                handle = open(os.path.join(lock_dir, 'compile-%d.lock' % index), 'a+b')
+                try:
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                except OSError:
+                    handle.close()
+                    continue
+                try:
+                    yield
+                finally:
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                    handle.close()
+                return
+            time.sleep(0.05)
+    return held()
+
+
+def run_compiler(cmd, **kw):
+    """subprocess.run for a compiler process, inside a machine-wide compile slot."""
+    with compile_slot():
+        return subprocess.run(cmd, **kw)
+
+
 def toolchain_env(tc, dx):
     key = (tc, dx)
     if key in _env_cache:

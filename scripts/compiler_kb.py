@@ -297,6 +297,59 @@ def _renorm(ins, base, top):
     return ins
 
 
+FRAME_OP = re.compile(r'(?:(byte|word|dword|qword|tbyte) ptr )?\[(esp|ebp)(?: ([+-]) (0x[0-9a-f]+|\d+))?\]')
+_WRITE1 = {'mov', 'movzx', 'movsx', 'fst', 'fstp', 'fist', 'fistp', 'fnstsw', 'fnstcw', 'pop', 'lea'}
+_RW1 = {'add', 'sub', 'and', 'or', 'xor', 'inc', 'dec', 'neg', 'not', 'shl', 'shr', 'sar', 'adc', 'sbb', 'xchg'}
+
+
+def _frame_ops(ins):
+    """Raw stack operands of one body: {'ebp-0x10': {'n', 'modes', 'first', 'width'}} (R read, W write, A address
+    taken by lea). esp offsets are raw (they move with pushes), as in the image."""
+    out = {}
+    for i in ins:
+        parts = i.text.split(None, 1)
+        ops = [x.strip() for x in (parts[1] if len(parts) > 1 else '').split(',')]
+        for k, op in enumerate(ops):
+            m = FRAME_OP.search(op)
+            if not m:
+                continue
+            off = int(m.group(4), 0) * (-1 if m.group(3) == '-' else 1) if m.group(4) else 0
+            key = '%s%s0x%x' % (m.group(2), '-' if off < 0 else '+', abs(off))
+            mode = 'A' if i.mn == 'lea' else ('W' if k == 0 and (i.mn in _WRITE1 or i.mn.startswith('set')) else
+                                              'RW' if k == 0 and i.mn in _RW1 else 'R')
+            e = out.setdefault(key, {'n': 0, 'modes': set(), 'first': i.off, 'width': m.group(1) or ''})
+            e['n'] += 1
+            e['modes'].update(mode)
+    return out
+
+
+def frame_map(na, nb, all_rows=False):
+    """Native vs ours stack-slot access table (VC5-LOC-03/07): frame allocation, then per raw operand the use
+    count, access modes and first instruction offset on each side. By default only rows that differ."""
+    def alloc(ins):
+        for i in ins[:12]:
+            m = re.fullmatch(r'sub esp, (0x[0-9a-f]+|\d+)', i.text)
+            if m:
+                return int(m.group(1), 0)
+        return 0
+    a, b = _frame_ops(na), _frame_ops(nb)
+
+    def cell(e):
+        return '%d %s @%x' % (e['n'], ''.join(sorted(e['modes'])), e['first']) if e else '-'
+
+    def key(k):
+        reg, off = k[:3], int(k[3:].replace('0x', ''), 16) * (-1 if k[3] == '-' else 1)
+        return (reg, off)
+    rows = []
+    for k in sorted(set(a) | set(b), key=key):
+        ea, eb = a.get(k), b.get(k)
+        same = bool(ea and eb and ea['n'] == eb['n'] and ea['modes'] == eb['modes'])
+        if all_rows or not same:
+            rows.append('%-10s native %-16s ours %s' % (k, cell(ea), cell(eb)))
+    return {'native_alloc': alloc(na), 'ours_alloc': alloc(nb), 'slots_native': len(a), 'slots_ours': len(b),
+            'rows': rows}
+
+
 def _insns_obj_patched(o, secidx, base, size, rva=None):
     """deltaclass.insns_obj with every DIR32 field rewritten to base+0x1000+addend, so relocated operands print as
     in-image addresses (capstone otherwise prints [0] / omits a zero displacement, unlike the linked image).
@@ -841,7 +894,8 @@ def _try_cli(a):
     def compile_obj(cmd, env, d, data, name):
         src = os.path.join(d, os.path.basename(tu['source'])); open(src, 'wb').write(data)
         obj = os.path.join(d, name)
-        r = subprocess.run(cmd + ['/c', '/Fo' + obj, src], env=env, capture_output=True, text=True, errors='replace',
+        from build import run_compiler
+        r = run_compiler(cmd + ['/c', '/Fo' + obj, src], env=env, capture_output=True, text=True, errors='replace',
                            cwd=os.path.dirname(os.path.join(ROOT, tu['source'])))
         return (None, r.stdout[-1200:]) if r.returncode else (obj, None)
     out = {}
@@ -900,6 +954,8 @@ def _try_cli(a):
             out[module] = {'differing_bytes': S.compare(module, image, obj, fn['symbol'], rva, with_delta=False).get('differing_bytes'),
                            'tags': sm.get('tags'), 'rules': ranked_ids(sm.get('tags') or [], opt_of(cf), compiler_of(module, cf), top=5),
                            'diff': diff[:a.lines]}
+            if a.frame:
+                out[module]['frame'] = frame_map(na, nb, all_rows=a.frame == 'all')
             calls = {k: sm[k] for k in ('ours_tu_calls', 'native_tu_calls', 'ours_only_calls', 'native_only_calls') if sm.get(k)}
             if calls:
                 out[module]['calls'] = calls
@@ -945,6 +1001,8 @@ def main(argv):
     s.add_argument('--src', help='whole candidate TU text (multi-function candidates)')
     s.add_argument('--peers', action='store_true', help='also verify the whole object: functions gained/lost vs canonical')
     s.add_argument('--suite', default='engine'); s.add_argument('--lines', type=int, default=60)
+    s.add_argument('--frame', nargs='?', const='diff', choices=['diff', 'all'],
+                   help='native vs ours stack-slot access table (differing rows; "all" for every slot)')
     s = sp.add_parser('query'); s.add_argument('--symptom', nargs='*', default=[]); s.add_argument('--text')
     s.add_argument('--opt'); s.add_argument('--compiler', default='vc5'); s.add_argument('--top', type=int, default=5)
     s = sp.add_parser('rule'); s.add_argument('id')

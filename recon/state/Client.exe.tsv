@@ -2188,6 +2188,7 @@ tcpdriver.obj	?Init@TCPDriver@@UAEKXZ	0x649d0	144	EXACT_MATCH	recon/engine/DE/Ne
 tcpdriver.obj	?Insert@?$CMoArray@VTCPQuery@@VDefaultCache@@@@QAEHKABVTCPQuery@@@Z	0x66d20	400	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?JoinSession@TCPDriver@@QAEKPAUsockaddr_in@@@Z	0x664d0	1856	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?JoinSession@TCPDriver@@UAEKPAVNetSession@@@Z	0x65bd0	32	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	?ReadInternalPacket@TCPDriver@@QAEXPAVCPacket@@PAUsockaddr_in@@@Z	0x65bf0	1344	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?ReadType@CPacket@@QAEEE@Z	0x2c300	128	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?SendDisconnectMessage@TCPDriver@@QAEXPAVTCPConn@@@Z	0x64b90	64	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?SendPacket@TCPDriver@@UAEKPAXKKPAVCBaseConn@@@Z	0x66270	64	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp

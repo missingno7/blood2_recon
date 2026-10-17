@@ -115,6 +115,34 @@ if (hr != DP_OK) return FALSE;
 
 **Do not apply when:** There is no debug/sibling evidence of the local: adding unevidenced locals is padding.
 
+### VC5-LOC-07 — Local arrays: function scope by ascending size; sibling-block arrays share one slot
+
+*Evidence: MICRO; scope: general; flags: O2.*
+
+**Symptom:** Stack displacements of local buffers differ (e.g. [esp+0x10c] vs [esp+0xa8]) while the frame size matches, or the frame is larger/smaller by one buffer.
+
+**Source construct:** Which scope each local array is declared in, and which arrays live in disjoint sibling blocks/cases.
+
+**Why:** Measured in 35 isolated probes (Speedy Blupi 1 project, VC5 SP3 /O2 /GX): function-scope arrays are placed in ascending size order independent of declaration or first-use order; arrays declared in sibling blocks/cases share one slot sized to the largest; small (12/28-byte) arrays keep separate slots; taking an address or using a struct of equal size does not move a slot; a destructor in a throwing try adds a 4-byte slot.
+
+**Experiment:** Map every native [esp+N]/[ebp-N] buffer to a source variable (compiler_kb.py try FUNC --frame); group them into ascending runs; each run is one scope level (function scope first, then inner block groups); declare buffers accordingly and recompile.
+
+**Do not apply when:** Scalar spills and register-allocated locals follow other rules (VC5-LOC-03); /O1 is unmeasured; inner-block group ordering is still a hypothesis.
+
+### VC5-LOC-08 — SIB base/index order follows the identity of the index variable (shared vs separate locals)
+
+*Evidence: INDICATED; scope: general; flags: O2.*
+
+**Symptom:** Same effective address with SIB base and index commuted (e.g. 8a 54 0e 25 vs 8a 54 31 25); address spellings, count probes and compiler builds do not change it.
+
+**Source construct:** Whether two loops/blocks reuse ONE index local for the same role or each use their own.
+
+**Why:** In the Speedy Blupi 1 project (VC5 SP3 /O2) the base/index choice for [reg+reg+disp] followed which variable supplied the index: reusing the single player-index local the original had reproduced the target order, separate locals commuted it. Lexical scope and unused locals did not matter; reproduced in a 112-byte micro TU.
+
+**Experiment:** For each commuted SIB, identify the index variable; merge same-role index locals into one (or split a shared one) and recompile; check the debug body (VC5-DIA-01) for how many index locals the original declared.
+
+**Do not apply when:** If wide count probes flip it, it is TU context (VC5-CTX-01); if another block's control-flow shape flips it, see VC5-CTL-08.
+
 ## Statement and store order
 
 ### VC5-ORD-01 — Statement order is visible: write the native store/read order
@@ -446,6 +474,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Do not apply when:** Loops whose exits are all inline returns in the sibling body.
 
+### VC5-CTL-08 — A SIB base/index swap can come from the control-flow shape of another block
+
+*Evidence: INDICATED; scope: general; flags: O2.*
+
+**Symptom:** Same effective address with base and index swapped, early in a large function; equivalent address spellings do not change it and wide count probes never flip it.
+
+**Source construct:** Shape of other blocks in the same function (switch vs if-chain, block order), not the address expression.
+
+**Why:** VC5 allocates registers function-wide: in the Speedy Blupi 1 project changing a later block from a switch to the target's if-chain shape fixed the SIB of an earlier loop (identical prefix 172 -> 730 bytes); end probes 0..512 and top/before 0..64 never flipped it.
+
+**Experiment:** After 2-4 genuine address spellings fail, rule out context with WIDE probes (vc5phase scan --at end and top/before), then align other blocks of the function with the target's shape (debug body, native compare chains) and re-check the early SIB.
+
+**Do not apply when:** Narrow probes (0..2) prove nothing; a wide end-probe flip means back-end TU context instead.
+
 ## Inline expansion and wrappers
 
 ### VC5-INL-01 — Per-caller inline budget: early sites called, late sites inlined means wrappers
@@ -634,7 +676,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Why:** Front-end numbers depend only on what precedes the function; back-end numbers start after the whole TU's front end, so declarations after the function and earlier inline expansions move them.
 
-**Experiment:** Scan K at --at end (back end only), --at before:FUNC (own front end) and --at top (both). Then move the before: anchor upwards (bisect) to localise where the missing symbols must be; look for genuine declarations of that region (library prototypes, headers, file-static state); never keep filler.
+**Experiment:** Scan K at --at end (back end only), --at before:FUNC (own front end) and --at top (both). Then move the before: anchor upwards (bisect) to localise where the missing symbols must be; look for genuine declarations of that region (library prototypes, headers, file-static state); never keep filler. Seeded headers (AVP2/LT2) are a prime place for surplus declarations (VC5-CTX-09).
 
 ### VC5-CTX-04 — A correct change in A can break a strict B (cross-function coupling)
 
@@ -697,6 +739,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 **Why:** The two modes have different inline decisions and counter consumption, so the same missing declaration/accessor moves their windows differently.
 
 **Experiment:** Keep the form both images' evidence supports; look for the missing genuine declarations/accessors with count probes in each image separately; never fork the source per image.
+
+### VC5-CTX-09 — Surplus type declarations in a shared seeded header shift the TU counter
+
+*Evidence: INDICATED; scope: tu-context; flags: any.*
+
+**Symptom:** A correct layout change in a shared header regresses an unrelated strict function in another TU, or a TU sits at the edge of a count window although its own declarations look complete.
+
+**Source construct:** Extra or missing type declarations inside classes/headers inherited from a seed (anonymous unions, nested structs, unused fields or prototypes of the seed's later engine version).
+
+**Why:** Every declaration in a header consumes symbol-counter numbers in every including TU (VC5-CTX-01). In the Speedy Blupi 1 project an unused anonymous union carried over from the sequel's header shifted all including TUs; removing it kept MouseMove strict and made the 25,269-byte BlupiStep strict. Missing genuine helper declarations restored another TU (StopSound with its four real sound-helper prototypes, never filler).
+
+**Experiment:** When a probe window shows surplus or missing symbols, diff the header against the target version's evidence (symbol tables of related builds, debug-build symbols, SDK headers): remove declarations the original did not have and add genuine missing ones, then re-run the whole-tree gate.
+
+**Do not apply when:** Never remove a type/member the original code uses; never add filler to compensate (VC5-NEG-03).
 
 ## C++ objects, templates and COMDATs
 
@@ -922,6 +978,20 @@ memcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /
 **Why:** Each was tried on real residues and changed nothing or broke other functions.
 
 **Experiment:** Use the count probe and genuine-declaration search instead.
+
+### VC5-NEG-04 — Commuted SIB residues are not a compiler-build difference
+
+*Evidence: INDICATED; scope: negative; flags: any.*
+
+**Symptom:** SIB base/index commuted and spellings/probes did not flip it; tempting to try another VC5 build.
+
+**Source construct:** Compiling the same source with other VC5 compiler trees.
+
+**Why:** The Speedy Blupi 1 project compiled the same TU with seven VC5 trees (SP3, SP2, RTM, NT5 1592/1691, SP3 DEU/JPN): identical bytes at both SIB sites and no change in 50 accepted functions.
+
+**Experiment:** Do not spend compiles on compiler-tree sweeps for SIB order; look for index-variable identity (VC5-LOC-08) or block shape (VC5-CTL-08).
+
+**Do not apply when:** Other residue classes can be build-sensitive (RTM changed two Blupi sound helpers).
 
 ## Diagnostic methods
 
