@@ -27,7 +27,14 @@ python scripts/agent/context.py hints FUNC        # build-based: symptom tags + 
 python scripts/compiler_kb.py try FUNC --body candidates/me/body.cpp [--module Server.dll]
 python scripts/compiler_kb.py rule VC5-CTL-03     # full rule: evidence refs, experiment, limits
 python scripts/compiler_kb.py query --text "memcpy struct copy" [--symptom native_calls_more]
+python scripts/debug_sibling.py GrowDim           # Shogo /Od body (name, symbol or Server RVA; candidates if unmapped)
+python scripts/vc5phase.py bisect MoveObject.cpp GrowDim --src CAND   # where a count window holds (VC5-CTX-03)
+python scripts/vc5phase.py listing Server.dll MoveObject.cpp          # /FAs listing: constants, temps, line map
+python scripts/agent/receipts.py --stage "20261017T*" > list.txt     # commit: receipts + the fact files they need
 ```
+
+`try --body` takes a braced body or a whole definition; without a manifest anchor it uses the accepted strict
+row's RVA.
 
 * `try` compiles the TU in scratch with a candidate body (seconds) and prints the remaining instruction diff,
   differing bytes and ranked rules. `search.py` stays the regression-checked step; its output lines and

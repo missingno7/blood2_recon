@@ -7,12 +7,16 @@ last front-end number of the whole TU. Tie-breaks (register choice, SIB base/ind
 on bits of these absolute numbers, so a function's code can move when anything else in the TU changes.
 
 subcommands
-  scan MODULE TU [--src FILE] --at top|late|end|before:TEXT --range A:B[:STEP] [--jobs N] [--json OUT]
+  scan MODULE TU [--src FILE] --at top|late|end|before:TEXT|line:N --range A:B[:STEP] (or A..B) [--jobs N] [--json OUT]
       Insert K `extern int` declarations at the position (top = forced include before everything, late = after the
-      last #include, end = after all source, before:TEXT = before the first occurrence of TEXT) and verify the
-      object alone against the image. Prints, per function whose status changes, the K values where it is strict.
-      end shifts only back-end numbers (and template instances, numbered after all source); before:F shifts F's own
-      front-end numbers and everything after it; top/late shift everything.
+      last #include, end = after all source, before:TEXT = before the first occurrence of TEXT, line:N = before
+      source line N) and verify the object alone against the image. Prints, per function whose status changes, the K
+      values where it is strict. end shifts only back-end numbers (and template instances, numbered after all
+      source); before:F shifts F's own front-end numbers and everything after it; top/late shift everything.
+  bisect TU FUNC [--src FILE] [--modules M,M] [--range A:B] [--step N] [--jobs N]
+      Anchor bisection (VC5-CTX-03): scan before every N-th top-level declaration line of the TU, for each module;
+      per anchor print the K where FUNC is strict and the K keeping every K=first-strict function strict. A K window
+      that holds from the top down to some line localises where genuine declarations are missing (or surplus).
   listing MODULE TU [--src FILE] [--out DIR]      compile with /FAs and print the listing path
   countermap LISTING [LISTING2]                   per function (compile order): lowest/highest $L/$T number; with two
                                                   listings, the shift of each function's numbers
@@ -72,29 +76,49 @@ def _place(raw, at, k):
         return b'\n'.join(lines), None
     if at.startswith('before:'):
         anchor = at[7:].encode()
-        i = raw.index(anchor)
+        i = raw.find(anchor)
+        if i < 0:
+            raise SystemExit('--at before: text not found in the source: %r (use line:N for a line number)' % at[7:])
         return raw[:i] + f + raw[i:], None
+    if at.startswith('line:'):
+        n = int(at[5:])
+        lines = raw.split(b'\n')
+        if not 1 <= n <= len(lines):
+            raise SystemExit('--at line:%d outside 1..%d' % (n, len(lines)))
+        return b'\n'.join(lines[:n - 1]) + (b'\n' if n > 1 else b'') + f + b'\n'.join(lines[n - 1:]), None
     raise SystemExit('bad --at %r' % at)
 
 
-def cmd_scan(a):
+def _ks(spec):
+    """K range: A:B[:STEP] or A..B."""
+    parts = spec.replace('..', ':').split(':')
+    try:
+        r0, r1, step = (list(map(int, parts)) + [1])[:3]
+    except ValueError:
+        raise SystemExit('bad --range %r (A:B[:STEP] or A..B)' % spec)
+    return list(range(r0, r1 + 1, step))
+
+
+def _scan(module, tu_key, src, at, ks, jobs):
+    """Compile the TU with K filler declarations at AT for each K and verify the object alone against the image.
+    Returns {K: {func: (strict, size)} or None when the compile failed}."""
     import engverify
     engverify.ROOT = str(suites.oracle_root())
-    man, tu = _tu(a.module, a.tu)
-    env, base_cmd = _cmdline(man, tu, a.module)
-    src = os.path.abspath(a.src or os.path.join(ROOT, tu['source']))
+    man, tu = _tu(module, tu_key)
+    env, base_cmd = _cmdline(man, tu, module)
+    src = os.path.abspath(src or os.path.join(ROOT, tu['source']))
     raw = open(src, 'rb').read()
+    _place(raw, at, 0)                                  # fail fast on a bad anchor
     stem = os.path.splitext(os.path.basename(tu['source']))[0]
-    image = suites.input_path(man['modules'][a.module]['image'])
-    expected0 = {fn: int(rv, 16) for fn, rv in tu.get('functions', {}).get(a.module, {}).items()}
-    absent0 = set(tu.get('not_linked', {}).get(a.module, []))
-    ignore0 = set(tu.get('ignore', {}).get(a.module, []))
+    image = suites.input_path(man['modules'][module]['image'])
+    expected0 = {fn: int(rv, 16) for fn, rv in tu.get('functions', {}).get(module, {}).items()}
+    absent0 = set(tu.get('not_linked', {}).get(module, []))
+    ignore0 = set(tu.get('ignore', {}).get(module, []))
     work = tempfile.mkdtemp(prefix='vc5phase_')
-    r0, r1, step = (list(map(int, a.range.split(':'))) + [1])[:3]
 
     def run(k):
         d = os.path.join(work, 'k%s' % k); os.makedirs(d, exist_ok=True)
-        text, fi = _place(raw, a.at, k if k is not None else 0)
+        text, fi = _place(raw, at, k if k is not None else 0)
         s = os.path.join(d, os.path.basename(src)); open(s, 'wb').write(text)
         extra = []
         if fi is not None and k:
@@ -104,16 +128,39 @@ def cmd_scan(a):
                            capture_output=True, text=True, errors='replace')
         if r.returncode or not os.path.exists(obj): return k, None
         ob = os.path.basename(obj)
-        res, _, _ = engverify.verify(image, a.module, [obj], {(ob, f): v for f, v in expected0.items()},
+        res, _, _ = engverify.verify(image, module, [obj], {(ob, f): v for f, v in expected0.items()},
                                      {(ob, f) for f in absent0}, {(ob, f) for f in ignore0})
         out = {x['func']: (x['status'] in STRICT, x['size']) for x in res if x['func'] not in ignore0}
         shutil.rmtree(d, ignore_errors=True)
         return k, out
 
-    ks = list(range(r0, r1 + 1, step))
-    with ThreadPoolExecutor(a.jobs) as ex:
+    with ThreadPoolExecutor(jobs) as ex:
         res = dict(ex.map(run, ks))
     shutil.rmtree(work, ignore_errors=True)
+    return res
+
+
+def _intervals(ks, row):
+    out, start = [], None
+    for i, ok in enumerate(row):
+        if ok and start is None: start = ks[i]
+        if not ok and start is not None: out.append((start, ks[i - 1])); start = None
+    if start is not None: out.append((start, ks[-1]))
+    return ' '.join('%d..%d' % iv if iv[0] != iv[1] else '%d' % iv[0] for iv in out) or '-'
+
+
+def _joint(ks, res):
+    """K values keeping every function strict at the first K strict."""
+    base = res.get(ks[0])
+    strict0 = {f for f, (s, z) in base.items() if s} if base else set()
+    return [k for k in ks if res[k] and strict0 <= {f for f, (s, z) in res[k].items() if s}]
+
+
+def cmd_scan(a):
+    man, tu = _tu(a.module, a.tu)
+    ks = _ks(a.range)
+    r0, r1, step = ks[0], ks[-1], (ks[1] - ks[0] if len(ks) > 1 else 1)
+    res = _scan(a.module, a.tu, a.src, a.at, ks, a.jobs)
     base = res.get(0) or res[ks[0]]
     funcs = sorted({f for r in res.values() if r for f in r})
     changing = {}
@@ -121,24 +168,46 @@ def cmd_scan(a):
         row = [bool(res[k] and res[k].get(f, (False,))[0]) for k in ks]
         if len(set(row)) > 1: changing[f] = row
     print('%s %s at=%s K=%d..%d step %d; %d functions, %d change status' % (a.tu, a.module, a.at, r0, r1, step, len(funcs), len(changing)))
-    def intervals(row):
-        out, start = [], None
-        for k, ok in zip(ks, row + [False]):
-            pass
-        for i, ok in enumerate(row):
-            if ok and start is None: start = ks[i]
-            if not ok and start is not None: out.append((start, ks[i - 1])); start = None
-        if start is not None: out.append((start, ks[-1]))
-        return out
     for f, row in sorted(changing.items(), key=lambda kv: -max(z for r in res.values() if r for (s, z) in [r.get(kv[0], (0, 0))])):
         size = max(r[f][1] for r in res.values() if r and f in r)
-        print('  %5d %-60s strict at %s' % (size, f[:60], ' '.join('%d..%d' % iv if iv[0] != iv[1] else '%d' % iv[0] for iv in intervals(row)) or '-'))
-    strict0 = {f for f, (s, z) in base.items() if s} if base else set()
-    joint = [k for k in ks if res[k] and strict0 <= {f for f, (s, z) in res[k].items() if s}]
+        print('  %5d %-60s strict at %s' % (size, f[:60], _intervals(ks, row)))
+    joint = _joint(ks, res)
     print('  K keeping every K=%d-strict function strict: %s' % (ks[0], ' '.join(map(str, joint[:60])) + (' ...' if len(joint) > 60 else '')))
     if a.json:
         json.dump({'tu': tu['source'], 'module': a.module, 'at': a.at, 'ks': ks,
                    'status': {f: [bool(res[k] and res[k].get(f, (False,))[0]) for k in ks] for f in funcs}}, open(a.json, 'w'))
+
+
+def _anchor_lines(raw):
+    """1-based numbers of top-level declaration lines (brace depth 0, not comments/preprocessor/braces)."""
+    out, depth = [], 0
+    for n, l in enumerate(raw.decode('latin-1').split('\n'), 1):
+        t = l.strip()
+        if depth == 0 and t and not t.startswith(('//', '/*', '*', '{', '}', '#')):
+            out.append((n, t))
+        depth += l.count('{') - l.count('}')
+    return out
+
+
+def cmd_bisect(a):
+    man = suites.manifest('engine', ROOT)
+    tus = [t for t in man['translation_units'] if a.tu.lower() in t['source'].lower()]
+    if not tus:
+        raise SystemExit('no TU matches %r' % a.tu)
+    modules = a.modules.split(',') if a.modules else list(tus[0]['modules'])
+    src = os.path.abspath(a.src or os.path.join(ROOT, tus[0]['source']))
+    anchors = _anchor_lines(open(src, 'rb').read())[::a.step]
+    ks = _ks(a.range)
+    print('%s: %d anchors, K %d..%d, modules %s; T = K where %s is strict, keep = K keeping every K=%d-strict '
+          'function strict' % (tus[0]['source'], len(anchors), ks[0], ks[-1], ','.join(modules), a.func, ks[0]), flush=True)
+    for n, text in anchors:
+        cols = []
+        for m in modules:
+            res = _scan(m, a.tu, a.src, 'line:%d' % n, ks, a.jobs)
+            hit = [f for f in {f for r in res.values() if r for f in r} if a.func in f]
+            t = _intervals(ks, [bool(res[k] and res[k].get(hit[0], (False,))[0]) for k in ks]) if hit else 'n/a'
+            cols.append('%s T[%s] keep[%s]' % (m[:1], t, ' '.join(map(str, _joint(ks, res)))))
+        print('%5d %-44s %s' % (n, text[:44], ' | '.join(cols)), flush=True)
 
 
 def cmd_listing(a):
@@ -402,6 +471,9 @@ def main(argv):
     sp = ap.add_subparsers(dest='cmd', required=True)
     s = sp.add_parser('scan'); s.add_argument('module'); s.add_argument('tu'); s.add_argument('--src'); s.add_argument('--at', default='top')
     s.add_argument('--range', default='0:64'); s.add_argument('--jobs', type=int, default=6); s.add_argument('--json')
+    s = sp.add_parser('bisect'); s.add_argument('tu'); s.add_argument('func'); s.add_argument('--src')
+    s.add_argument('--modules'); s.add_argument('--range', default='0:8'); s.add_argument('--step', type=int, default=4)
+    s.add_argument('--jobs', type=int, default=8)
     s = sp.add_parser('listing'); s.add_argument('module'); s.add_argument('tu'); s.add_argument('--src'); s.add_argument('--out')
     s = sp.add_parser('countermap'); s.add_argument('listing'); s.add_argument('listing2', nargs='?')
     sp.add_parser('calib'); sp.add_parser('inline-budget')
@@ -409,7 +481,7 @@ def main(argv):
     s = sp.add_parser('maccalls'); s.add_argument('name')
     s = sp.add_parser('callcmp'); s.add_argument('module'); s.add_argument('--top', type=int, default=40)
     a = ap.parse_args(argv)
-    {'scan': cmd_scan, 'listing': cmd_listing, 'countermap': cmd_countermap, 'calib': cmd_calib,
+    {'scan': cmd_scan, 'bisect': cmd_bisect, 'listing': cmd_listing, 'countermap': cmd_countermap, 'calib': cmd_calib,
      'inline-budget': cmd_inline_budget, 'callcmp': cmd_callcmp, 'wrapmap': cmd_wrapmap, 'maccalls': cmd_maccalls}[a.cmd](a)
 
 

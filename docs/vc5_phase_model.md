@@ -111,6 +111,10 @@ Applied (debug-oracle evidence, Shogo 2.2 server.dll):
      after it.
    * If only `before:` reaches it, look for front-end causes: locals/declarations preceding its symbols.
    * If neither reaches it, it is source form.
+   * If a window exists, localise it: `vc5phase.py bisect TU FUNC [--src CAND] --range 0:8 --step 2` scans
+     before every N-th top-level line in every image (`--at line:N` for a single position) and shows where
+     the target's window holds while every other function stays strict; then look for genuine declarations
+     there (internal_Printf: library prototypes before line 149; GrowDim: 5..7 symbols before line 1346).
 3. Compare native call lists with ours. An inline helper called out of line at early sites and inlined at late
    ones is the wrapper signature (section 4). Check the Shogo debug body (`scripts/debug_sibling.py`) for the
    wrapper; `vc5phase.py wrapmap TU` lists each site with the wrapper the debug body or Server object implies.

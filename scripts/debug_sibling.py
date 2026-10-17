@@ -5,16 +5,38 @@ keeps every inline method/operator out of line, so inline arithmetic in its body
 return placement and named locals ([ebp-N]) are literal. Release bytes stay the only proof.
 
 usage:
-  debug_sibling.py SERVER_RVA          body of the mapped debug sibling (analysis/engine_functions.json)
+  debug_sibling.py FUNC                body of the mapped debug sibling (analysis/engine_functions.json); without a
+                                       mapping, the candidates between the mapped neighbours (as --range)
   debug_sibling.py --raw DEBUG_ADDR    body at any debug address
-  debug_sibling.py --range SERVER_RVA  debug functions between the mapped neighbours of an unmapped function
+  debug_sibling.py --range FUNC        debug functions between the mapped neighbours of an unmapped function
                                        (link order is preserved): address, size, call and x87 counts
+FUNC: a Server.dll RVA (0x17bf9), a decorated symbol or a unique name substring (GrowDim); names resolve through
+manifest anchors and accepted strict rows.
 """
-import json, sys
+import json, os, sys
 import pefile, capstone
 
-DEBUG_DLL = 'build/engine_evidence/shogo22beta/server.dll'
-FUNCTIONS = 'analysis/engine_functions.json'
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+DEBUG_DLL = os.path.join(ROOT, 'build', 'engine_evidence', 'shogo22beta', 'server.dll')
+FUNCTIONS = os.path.join(ROOT, 'analysis', 'engine_functions.json')
+
+
+def server_rva(func):
+    """FUNC -> Server.dll RVA (int)."""
+    try:
+        return int(func, 16)
+    except ValueError:
+        pass
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from compiler_kb import _native_rvas
+    rvas = _native_rvas('Server.dll')
+    if func in rvas:
+        return rvas[func]
+    hits = sorted({(s, v) for s, v in rvas.items() if func in s})
+    if len(hits) != 1:
+        sys.exit('%s: %d Server.dll matches %s' % (func, len(hits), [h[0] for h in hits[:8]]))
+    print('# %s -> Server.dll 0x%x' % hits[0])
+    return hits[0][1]
 
 
 def server_functions():
@@ -53,17 +75,18 @@ def candidates(pe, rva):
 
 
 def main(argv):
-    if len(argv) < 2:
+    if len(argv) < 2 or argv[1] in ('-h', '--help'):
         sys.exit(__doc__)
     pe = pefile.PE(DEBUG_DLL, fast_load=True)
     if argv[1] == '--raw':
         return body(pe, int(argv[2], 16))
     if argv[1] == '--range':
-        return candidates(pe, int(argv[2], 16))
-    rva = '0x%x' % int(argv[1], 16)
+        return candidates(pe, server_rva(argv[2]))
+    rva = '0x%x' % server_rva(argv[1])
     rec = [r for r in server_functions() if r['rva'] == rva]
     if not rec or 'debug_sibling' not in rec[0]:
-        sys.exit('no mapped debug sibling for Server.dll %s; try --range' % rva)
+        print('# no mapped debug sibling for Server.dll %s; candidates (then --raw DEBUG_ADDR):' % rva)
+        return candidates(pe, int(rva, 16))
     ds = rec[0]['debug_sibling']
     print('# debug sibling %s confidence %s (%s)' % (ds['rva'], ds['confidence'], ds['evidence']))
     body(pe, int(ds['rva'], 16))

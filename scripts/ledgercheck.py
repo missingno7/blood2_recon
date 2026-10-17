@@ -123,8 +123,9 @@ def compare(before, after, exact=False):
         c = b.get(key, {})
         # A reviewed migration also covers an old identity that is still emitted but no longer
         # strict (e.g. a COMDAT copy now IGNORED because another object's copy is the kept one);
-        # the new identity must still be strict at the same RVA/size.
-        if key in moves and (not c or c.get('status') not in STRICT):
+        # the new identity must still be strict at the same RVA/size. Only a strict old row carries a
+        # claim to move: a non-strict baseline row (e.g. an unlocated duplicate copy, rva None) has none.
+        if key in moves and r.get('status') in STRICT and (not c or c.get('status') not in STRICT):
             new, rva, size = moves[key]
             if r.get('rva') != rva or r['size'] != size:
                 bad.append('%s %s!%s: identity migration does not match the accepted row %s' % (*key, [r.get('rva'), r['size']]))

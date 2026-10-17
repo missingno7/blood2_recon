@@ -215,10 +215,33 @@ def check():
     return {'receipts': count, 'facts': total, 'missing_facts': 0}
 
 
+def stage_list(patterns):
+    """Coordinator commit helper: repo-relative paths of the uncommitted receipts matching PATTERNS (globs under
+    recon/results) plus every uncommitted WARM fact file they reference, so a commit never carries a receipt
+    without its facts. One path per line, for `git add --pathspec-from-file=FILE`."""
+    import subprocess
+    root = A.ROOT
+    untracked = set(subprocess.run(['git', 'ls-files', '--others', '--exclude-standard', '--', 'recon/results',
+                                    'recon/knowledge/receipt-facts'], cwd=root, capture_output=True, text=True,
+                                   check=True).stdout.split())
+    receipts = sorted({p.relative_to(root).as_posix() for pat in patterns for p in A.RESULTS.glob(pat)} & untracked)
+    deps = set()
+    for rel in receipts:
+        d = set(); read(root / rel, d)
+        deps |= {Path(x).resolve().relative_to(Path(root).resolve()).as_posix() for x in d}
+    return receipts + sorted(deps & untracked)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true')
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--read', type=Path, help='expand one WARM receipt without reading COLD')
+    parser.add_argument('--stage', nargs='+', metavar='GLOB',
+                        help='print uncommitted receipts matching GLOB (e.g. 20261017T*) and the fact files they need')
     args = parser.parse_args()
-    print(json.dumps(read(args.read) if args.read else check() if args.check else compact(args.apply), indent=1))
+    if args.stage:
+        import sys
+        sys.stdout.buffer.write(''.join(x + '\n' for x in stage_list(args.stage)).encode())   # LF on Windows too
+    else:
+        print(json.dumps(read(args.read) if args.read else check() if args.check else compact(args.apply), indent=1))

@@ -790,6 +790,10 @@ class LedgerTests(Base):
             self.assertTrue(L.compare(base, st(('b.obj', '0x10', 'EXACT_MATCH')), exact=True))
         with mock.patch.object(L, 'identity_migrations', return_value={old_key: (new_key, '0x20', 8)}):
             self.assertTrue(L.compare(base, st(('b.obj', '0x10', 'EXACT_MATCH'))))
+            # A non-strict baseline row of a migrated identity (an unlocated duplicate copy, rva None)
+            # carries no claim: nothing to move, nothing to refuse.
+            self.assertEqual(L.compare(st(('a.obj', None, 'UNPROVEN')), st(('a.obj', None, 'UNPROVEN'))), [])
+            self.assertEqual(L.compare(st(('a.obj', None, 'UNPROVEN')), {}), [])
         with mock.patch.object(L, 'identity_migrations', return_value={}):
             self.assertTrue(L.compare(base, st(('a.obj', '0x10', 'IGNORED'), ('b.obj', '0x10', 'EXACT_MATCH'))))
 

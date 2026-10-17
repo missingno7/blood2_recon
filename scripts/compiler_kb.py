@@ -804,13 +804,22 @@ KNOWN_TAGS = {'regalloc_only', 'reorder_only', 'reorder_regalloc', 'store_reorde
 # ------------------------------------------------------------------------------------------------
 # CLI
 
+def _body_text(path):
+    """--body file: a braced body, or a whole definition (everything outside the outer braces is dropped)."""
+    t = open(path, 'rb').read().decode('latin-1')
+    lo, hi = t.find('{'), t.rfind('}')
+    if lo < 0 or hi < lo:
+        raise SystemExit('--body %s: no braced body' % path)
+    return t[lo:hi + 1]
+
+
 def _overlay_text(A, data, sym, body):
     t = data.decode('latin-1')
     spans = A.function_spans(t, sym)
     if len(spans) != 1:
         raise SystemExit('%d definitions of %s in --src' % (len(spans), sym))
     lo, hi = spans[0]
-    return (t[:lo] + open(body, 'rb').read().decode('latin-1') + t[hi:]).encode('latin-1')
+    return (t[:lo] + _body_text(body) + t[hi:]).encode('latin-1')
 
 
 def _try_cli(a):
@@ -826,7 +835,7 @@ def _try_cli(a):
     canonical = (A.ROOT / A.tu_text_path(tu)).read_bytes()
     text = open(a.src, 'rb').read() if a.src else canonical
     if a.body:
-        text = A.overlay_body(A.ROOT, man, tu, fn['symbol'], open(a.body, 'rb').read().decode('latin-1'),
+        text = A.overlay_body(A.ROOT, man, tu, fn['symbol'], _body_text(a.body),
                               ) [A.tu_text_path(tu)] if not a.src else _overlay_text(A, text, fn['symbol'], a.body)
 
     def compile_obj(cmd, env, d, data, name):
@@ -870,12 +879,14 @@ def _try_cli(a):
                          'still_not_strict': sorted(x['func'] for x in strict.rows if x['func'] in expected
                                                     and x['status'] not in ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')),
                          'scope': 'this object alone against the image (search.py remains the all-image regression check)'}
-            rva = fn['modules'][module]['expected']
+            # manifest anchor, else the accepted (verified) strict row's RVA: a strict function needs no anchor
+            rva = fn['modules'][module]['expected'] or _native_rvas(module).get(fn['symbol'])
             image = suites.input_path(A.module_config(module)['image'])
             pe = D._pe(image)
             got = S.obj_function(obj, fn['symbol'])
             if got is None or rva is None:
-                out[module] = {'note': 'function or RVA missing'}
+                out[module] = {'note': 'function not in the object' if got is None else
+                               'no native RVA (no manifest anchor and no strict row): add the anchor or use search.py'}
                 continue
             o, i, data, _, _ = got
             na = _renorm(D.insns_pe(image, rva, S.original_size(module, rva) or len(data), D.atlas_names(module)), pe.base, pe.base + pe.size)
