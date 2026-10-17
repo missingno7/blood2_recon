@@ -1,18 +1,25 @@
 {
-  "version": 3,
-  "principle": "Haiku workers do mechanical volume. The main Opus session does structure, coordination and integration. The binary oracle decides correctness.",
+  "version": 4,
+  "principle": "Codex Luna workers do the volume, Codex Sol takes structural sub-leads, both launched through cx. The main Claude session coordinates, integrates and publishes. The binary oracle decides correctness.",
   "defaults": {
     "worker": {
-      "model": "claude-haiku-5-5",
-      "agent_model": "haiku",
-      "reasoning": "default",
-      "use_for": "mechanical, bounded work in private scratch: functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state."
+      "model": "gpt-6-luna",
+      "reasoning": "xhigh",
+      "launcher": "cx",
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e xhigh < PROMPT.md (one background task per worker; see the codex-workers skill)",
+      "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote."
     },
     "hard": {
+      "model": "gpt-6.1-sol",
+      "reasoning": "high",
+      "launcher": "cx",
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
+      "use_for": "structural sub-leads delegated by the coordinator: genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, TU symbol-counter windows, inline budgets, frame layout, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets. Solve the hard part, then hand remaining mechanical work back to Luna workers. Shared headers and global assumptions stay with one owner (the coordinator or one Sol worker)."
+    },
+    "coordinator": {
       "model": "claude-opus-5-5",
-      "agent_model": "opus",
       "reasoning": "default",
-      "use_for": "structural problems and region leads (normally the main Claude session, which also coordinates and integrates): genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets, TU/subsystem leads needing architecture, unit moves, inlining budgets, frame layout. Solve the hard part, then hand remaining mechanical work to Haiku workers."
+      "use_for": "task selection, briefs, design decisions, review of worker results against the oracle, integration, promote.py, commits; region leads that need the whole session's context."
     }
   },
   "not_escalation_reasons": [
@@ -22,69 +29,76 @@
     "many bytes remain",
     "a stronger model is available"
   ],
-  "exceptions": "Raise effort only exceptionally. No model review of oracle-verified results: build + binary comparison + original binary are the reviewer.",
-  "parallelism": "Parallel Haiku workers only on isolated ownership (separate functions/files/evidence tasks/hypotheses). Shared global assumptions (central structs, common headers, ABI, compiler config, global symbol/type ownership, build fundamentals) get one strong pass in the main session, not many workers.",
+  "exceptions": "Sol xhigh only exceptionally; a cheaper Luna effort only for trivial bulk work. Claude sub-agents (Haiku) only for short read-only lookups inside the coordinator's turn. No model review of oracle-verified results: build + binary comparison + original binary are the reviewer.",
+  "parallelism": "Parallel Codex workers only on isolated ownership (separate functions/files/evidence tasks/hypotheses), each writing only its private scratch or its own worktree passed as -C. Shared global assumptions (central structs, common headers, ABI, compiler config, global symbol/type ownership, build fundamentals) get one strong owner, not many workers. Whole-image builds and promote.py run one at a time (parallel builds of the same tree interfere).",
   "not_used": [
-    "Codex / GPT workers (codex exec, gpt-6-luna, gpt-6.1-sol, gpt-6-astra): retired by owner 2026-10-09; all work runs in Claude since 2026-10-12"
+    "gpt-6-astra"
   ],
-  "evidence": "Owner instructions 2026-10-09 (Haiku 5.5 for mechanical worker tasks, no Codex subagents) and 2026-10-12 (work proceeds independently in Claude). Adjust only on repeated evidence from this repository.",
+  "evidence": "Owner instruction 2026-10-17: use Codex workers for blood2_recon (the 2026-10-09/12 Claude-only routing is withdrawn). Model split from Retrobench (Luna strong and cheap on bounded matching, Sol stronger on long-horizon/coupled/optimizer-sensitive work). cx runs Windows workers in the unelevated sandbox (~0.5 s per command; elevated measured 15-60 s). Adjust only on repeated evidence from this repository.",
   "capabilities": {
     "cheap": {
-      "model": "claude-haiku-5-5",
-      "agent_model": "haiku",
-      "reasoning": "default",
-      "use_for": "mechanical, bounded work in private scratch: functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state.",
+      "model": "gpt-6-luna",
+      "reasoning": "xhigh",
+      "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote.",
       "tool": "scripts/agent/search.py",
-      "default": "worker"
+      "default": "worker",
+      "launcher": "cx",
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e xhigh < PROMPT.md (one background task per worker; see the codex-workers skill)"
     },
     "medium": {
-      "model": "claude-haiku-5-5",
-      "agent_model": "haiku",
-      "reasoning": "default",
-      "use_for": "mechanical, bounded work in private scratch: functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state.",
+      "model": "gpt-6-luna",
+      "reasoning": "xhigh",
+      "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote.",
       "tool": "scripts/agent/context.py --tu NAME --more",
       "default": "worker",
-      "note": "TU leads: the main Opus session when the region needs architectural/coupled reasoning; Haiku workers for bounded sub-questions inside an understood TU"
+      "note": "TU leads: the coordinator or a Sol worker when the region needs architectural/coupled reasoning; Luna workers for bounded sub-questions inside an understood TU",
+      "launcher": "cx",
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e xhigh < PROMPT.md (one background task per worker; see the codex-workers skill)"
     },
     "brute_force": {
-      "model": "claude-haiku-5-5",
-      "agent_model": "haiku",
-      "reasoning": "default",
-      "use_for": "mechanical, bounded work in private scratch: functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state.",
+      "model": "gpt-6-luna",
+      "reasoning": "xhigh",
+      "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote.",
       "tool": "scripts/agent/search.py",
-      "default": "worker"
+      "default": "worker",
+      "launcher": "cx",
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e xhigh < PROMPT.md (one background task per worker; see the codex-workers skill)"
     },
     "mechanical": {
-      "model": "claude-haiku-5-5",
-      "agent_model": "haiku",
-      "reasoning": "default",
-      "use_for": "mechanical, bounded work in private scratch: functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state.",
+      "model": "gpt-6-luna",
+      "reasoning": "xhigh",
+      "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote.",
       "tool": "scripts/agent/search.py",
-      "default": "worker"
+      "default": "worker",
+      "launcher": "cx",
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e xhigh < PROMPT.md (one background task per worker; see the codex-workers skill)"
     },
     "residual": {
-      "model": "claude-haiku-5-5",
-      "agent_model": "haiku",
-      "reasoning": "default",
-      "use_for": "mechanical, bounded work in private scratch: functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration; local near-matches; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state.",
+      "model": "gpt-6-luna",
+      "reasoning": "xhigh",
+      "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote.",
       "tool": "scripts/agent/context.py similar",
-      "default": "worker"
+      "default": "worker",
+      "launcher": "cx",
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e xhigh < PROMPT.md (one background task per worker; see the codex-workers skill)"
     },
     "deep": {
-      "model": "claude-opus-5-5",
-      "agent_model": "opus",
-      "reasoning": "default",
-      "use_for": "structural problems and region leads (normally the main Claude session, which also coordinates and integrates): genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets, TU/subsystem leads needing architecture, unit moves, inlining budgets, frame layout. Solve the hard part, then hand remaining mechanical work to Haiku workers.",
+      "model": "gpt-6.1-sol",
+      "reasoning": "high",
+      "use_for": "structural sub-leads delegated by the coordinator: genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, TU symbol-counter windows, inline budgets, frame layout, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets. Solve the hard part, then hand remaining mechanical work back to Luna workers. Shared headers and global assumptions stay with one owner (the coordinator or one Sol worker).",
       "tool": "scripts/agent/context.py similar",
-      "default": "hard"
+      "default": "hard",
+      "launcher": "cx",
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)"
     },
     "synthesis": {
-      "model": "claude-opus-5-5",
-      "agent_model": "opus",
-      "reasoning": "default",
-      "use_for": "structural problems and region leads (normally the main Claude session, which also coordinates and integrates): genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets, TU/subsystem leads needing architecture, unit moves, inlining budgets, frame layout. Solve the hard part, then hand remaining mechanical work to Haiku workers.",
+      "model": "gpt-6.1-sol",
+      "reasoning": "high",
+      "use_for": "structural sub-leads delegated by the coordinator: genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, TU symbol-counter windows, inline budgets, frame layout, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets. Solve the hard part, then hand remaining mechanical work back to Luna workers. Shared headers and global assumptions stay with one owner (the coordinator or one Sol worker).",
       "tool": "scripts/agent/context.py --more --seed --callers",
-      "default": "hard"
+      "default": "hard",
+      "launcher": "cx",
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)"
     },
     "verification": {
       "tool": "scripts/agent/promote.py",
