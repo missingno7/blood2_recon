@@ -209,3 +209,39 @@ count fixes both: the original builds differed in per-image context. Residue map
 Limitations: the corpus is one codebase (late-90s game C++); the tag model knows only its 23 rewrites;
 history replay compiles the parent tree with its own manifest, so header context differences can blur it;
 symptom tags are heuristics on instruction alignment.
+
+## Verified Blupi transfer checks (sol-xfer, 2026-10-18)
+
+[EVIDENCE] Provenance: blupi_recon@303e9742c06bad9b2d966f7c25a43b89202c9746 (source inputs),
+docs/SYMBOL_ORDER.md, ALLOCATOR.md, SCHEDULER.md, HISTLINK.md and LINK_ICF.md;
+docs/COMPILER_STUDY.md at 21fb0292618fe636917e54e12d2872fbaf8f4787 includes the latest
+sol-env summary. Full experiment/provenance: blupi_recon/scratch/sol-xfer/
+FINDINGS.md and provenance.json. This patch was prepared against Blood II
+4e3f16bcc523bf981e9a521b4b2f3efa75b4acf1; no Blood II build was performed.
+
+[EVIDENCE] Fresh micros through Blupi tools with our Object and CShell flag
+sets reproduce Blupi's declaration and statement ID costs (VC5-CTX-11).
+The c1xx and c2 hashes match the Blood II tool inventory exactly. Those flags
+are not equivalent: saved-register/stack/key-call micro payloads agree between
+the two /O2 profiles but differ under /Ot /Oi /Oy /Ob1. Do not transfer exact
+code or corpus rates across these settings from binary identity alone.
+
+[EVIDENCE] Blupi's serial 19-TU shared-/YX rebuild recreates every PCH and
+changes no function payload or emitted $S suffix; event stays $S33910.
+A shared-header positive micro uses A's PCH in B and adds one ID, whereas
+same-TU reuse does not, under all three flag sets. /YX's non-neutrality is
+context-specific (VC5-CTX-06), not a guaranteed nonzero shift.
+
+[EVIDENCE] sol-env's per-function rotor/LR/value-number/web resets do not
+reset c2's TU-wide generated-symbol counter (VC5-RA-13). These findings
+exclude inherited rotor history, not inline-renumbered symbol-ID history.
+
+[EVIDENCE] Blupi's unchanged LINK 5.10.7303 imports MSVCRT qsort; changing
+only the host CRT changes ICF survivors and import INT/IAT order. The Rich
+writer counts all loaded modules, including weak OLDNAMES aliases and members
+later discarded by REF. Existing modern- and historical-host EXEs both have
+Rich order (0,268) then (6,1668,1), directly contradicting a universal
+"7303 emits Cvtres first" rule. This does not resolve exporting-DLL ordering
+or compare unavailable 7287 against 7303 on identical inputs/host. An EXE
+without exports records no Linker510 export-object stamp; its linker build
+cannot be inferred from that absence.

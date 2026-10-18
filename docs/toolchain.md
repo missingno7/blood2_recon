@@ -49,6 +49,11 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
 - **[EVIDENCE]** Our VS97 SP3 `link.exe` (5.10.**7303**) produces the same Rich layout (same
   unmarked-object count, e.g. 456 for CShell 2.1, same Cvtres 5.00.1668 entry) but records
   build 7303 and orders entries / import thunks differently.
+  **[CONTESTED 2026-10-18]** The *attribution* of the different import/thunk order to the linker build is
+  a hypothesis: Blupi (same VC5 SP3 tools) showed that LINK 5.10.7303 sorts import contributions and ICF
+  candidates with the host's imported MSVCRT `qsort` (unstable), so the host CRT alone changes INT/IAT
+  order and ICF survivors with an unchanged linker (blupi_recon docs/HISTLINK.md, scratch/sol-xfer/FINDINGS.md).
+  The 7287 Rich stamp of exporting modules (below) is unaffected; the host-CRT control is experiment (a).
   → the original linker is **link.exe 5.10.7287**. Known builds: 5.00.7022 (RTM), 5.02.7132 (SP1/SP2,
   no Rich), 5.10.7168 (PSDK 11/97, no Rich), 5.010.7255 (CE beta1, no Rich), **5.10.7287 (target)**,
   5.10.7303 (SP3), 5.011.7351 (CE 2.0). Not found on any VS97/SP/MSDN/PSDK/CE medium searched
@@ -56,7 +61,9 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   MSDN 1997-99, PSDK/DDK, NT5 betas (c2 11.00.7156 = SP2-like, link 5.00.7168), CE toolkits
   (link 5.02.7188), VS97/VS6, Fortran, Intel CDs). **[HYPOTHESIS]** an SP3 pre-release (≈Oct 1997) — which would
   also explain the SP3-adjacent compiler back end. Required for byte-exact import tables, Rich
-  header (build number and entry order: 7303 emits the Cvtres entry first regardless of input order)
+  header (build number and entry order; **[CONTESTED 2026-10-18]** "7303 emits the Cvtres entry first
+  regardless of input order" is false for EXEs in Blupi: its 7303 links under modern and historical hosts
+  emit (0,N) before (6,1668,1), matching its oracle)
   and layout.
 - **[EVIDENCE]** 1.0 game modules (CSHELL/OBJECT/CRES/SRES, Nov 1998) were linked by a **5.00**
   linker (no Rich header, separate `.idata` section) — the game team updated its linker between
@@ -187,5 +194,6 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
 - msdev adds `/incremental:no`, `/pdb:`, `/implib:` to Release links; `build.py` does the same.
 - Objects are passed to the linker in `.dsp` order (= msdev order). **[EVIDENCE, partial]** with the
   current patches 160 KB of CShell 2.1 functions sit at byte-identical RVAs and the rest match with
-  small shifts (caused by LTGUIMgr size differences and the import-table ordering of link 7303);
+  small shifts (caused by LTGUIMgr size differences and the import-table ordering of link 7303 -
+  **[CONTESTED 2026-10-18]** possibly the host CRT's qsort rather than the linker build, see Linker);
   full confirmation needs link 5.10.7287.

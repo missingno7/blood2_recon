@@ -752,7 +752,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Source construct:** Building with or without /YX /Fp /FD.
 
-**Why:** Creating an automatic PCH yields exactly the code of the non-PCH TU plus a TU-specific number of extra declarations. Game modules gained +3 pp strict with faithful /YX builds; the engine was not built with /YX (falsified).
+**Why:** Creating an automatic PCH yields exactly the code of the non-PCH TU plus a TU-specific number of extra declarations. Game modules gained +3 pp strict with faithful /YX builds; the engine was not built with /YX (falsified). The effect is TU/context-specific, not necessarily a nonzero shift: Blupi's serial 19-TU shared-PCH rebuild recreates each PCH but changes no function payload or emitted $S suffix. Shared-header micros under Blupi/Object/CShell flags give $S178 on create and $S179 when another TU uses that PCH; same-TU reuse stays $S178.
 
 **Experiment:** Reproduce the original project's build procedure (msdev order, /YX, /FD) before any source-form work in a project-wide residue.
 
@@ -810,7 +810,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Do not apply when:** Residues that no count moves (source form, VC5-RA-07 colouring, x87).
 
-### VC5-CTX-11 — Front-end id costs of declarations, and a local static's $S suffix reads the counter directly
+### VC5-CTX-11 — Front-end id costs of declarations/statements; a local static's $S suffix reads the counter
 
 *Evidence: MICRO; scope: general; flags: any.*
 
@@ -818,7 +818,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Source construct:** extern/global/typedef, prototypes, enums, structs, guarded headers, unused locals, unused inline functions.
 
-**Why:** Measured on fresh micros (VC5 SP3 /GX /O2): extern, global or typedef 1; prototype without parameters 1, with two parameters (named or unnamed) 3; enum with three enumerators 4; empty or two-field struct 7; opening an empty guarded header 1; unused local 1; unused inline function returning a constant 2 (one parameter 3). A function-local static's COFF symbol suffix (name$S<number>) IS its front-end id, so the counter can be read from any object without counting declarations.
+**Why:** Measured on fresh micros (VC5 SP3 /GX /O2): extern, global or typedef 1; prototype without parameters 1, with two parameters (named or unnamed) 3; enum with three enumerators 4; empty or two-field struct 7; opening an empty guarded header 1; unused local 1; unused inline function returning a constant 2 (one parameter 3). A function-local static's COFF symbol suffix (name$S<number>) IS its front-end id, so the counter can be read from any object without counting declarations. Statement costs measured by a later $S suffix: if 1, if/else 2, if(a&&b) 1, if(a||b) 2, while 3, for 3, switch 4 plus 1 per case, goto+label 2, cast 1, local 1, ternary 0. Fresh declaration/statement controls give the same costs under Blupi /W3 /GX /O2 /ML /Gd /Gy, Object /G5 /MT /W3 /O2, and CShell /G5 /MT /W3 /Ot /Oi /Oy /Ob1; these are bounded micro results.
 
 **Experiment:** Compile the candidate, read the $S suffix of a local static in or near the target before and after a header/include change: the difference is the exact id cost. Compare with the cost the c2trace predictor requires. Our vc5phase calib numbers (named parameters, inline shells) are approximations of these.
 
@@ -993,6 +993,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 **Experiment:** Check each call-crossing value's last real use in native vs ours (`colour` shows saved-register picks); look for a genuine source position of that use. Never move observable state writes just to improve bytes.
 
 **Do not apply when:** Constants can be rematerialised at a last use instead.
+
+### VC5-RA-13 — Rotor and allocator pools reset per function; c2 generated-symbol IDs remain TU-wide
+
+*Evidence: MICRO; scope: general; flags: O2.*
+
+**Symptom:** A residue is attributed to the previous function leaving the temp rotor or allocator state behind.
+
+**Source construct:** Distinguish per-function scratch/allocation state from symbol IDs used by operand keys and inline renumbering.
+
+**Why:** Blupi sol-env traced c2 resetting, at every function start, the temp rotor, the live-range free list (next live-range id back to 1), the value-number buckets and the constant-web buckets. Twenty fixed-IL function-order controls change no common function payload. However c2's generated-symbol counter persists across functions (TreatEventBase: next symbol 35593 alone versus 35607 after the constructor); the negative is bounded to those inputs. This does not contradict VC5-RA-08 inline symbol renumbering.
+
+**Experiment:** Keep IL and IDs fixed, vary preceding function execution, and trace reset values and generated-symbol IDs separately; test an inline-heavy caller before generalizing the negative.
+
+**Do not apply when:** Never infer that only c1 IDs can cross functions: c2-generated symbol IDs do persist. The reset controls were measured on Blupi /O2 /GX, not a Blood II game workload.
 
 ## C++ objects, templates and COMDATs
 

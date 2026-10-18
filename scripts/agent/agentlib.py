@@ -744,6 +744,44 @@ def private_files(root, man, tu):
     return {f for f in mine if f not in others} | {tu_text_path(tu)}
 
 
+SOURCE_TREES = ('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/libs/')
+HEADER_SUFFIXES = ('.h', '.hpp', '.inl')
+
+
+def dependency_graph(root):
+    """{relpath: {(suite, TU key)}}: every file under ROOT reachable through #include from a manifest TU of any
+    suite (TU texts included). The same include resolution as private_files/closures."""
+    root = Path(root)
+    out = {}
+    for suite in suites.SUITES:
+        m = suites.manifest(suite, root)
+        for t in m['translation_units']:
+            for f in include_closure(root, root / tu_text_path(t), tu_include_dirs(root, m, t)):
+                out.setdefault(f, set()).add((suite, tu_key(t)))
+    return out
+
+
+def shared_headers(root, graph=None):
+    """{header relpath: consumers} of the dependency graph: headers in the reconstructed source trees that some
+    manifest TU includes, excluding every TU's own text."""
+    graph = dependency_graph(root) if graph is None else graph
+    texts = {tu_text_path(t) for s in suites.SUITES for t in suites.manifest(s, root)['translation_units']}
+    return {f: v for f, v in graph.items() if f not in texts and f.startswith(SOURCE_TREES)
+            and f.endswith(HEADER_SUFFIXES)}
+
+
+def affected_tus(root, rels, graph=None):
+    """[TU dict] of every suite whose include closure contains one of RELS (the consumers of shared edits)."""
+    graph = dependency_graph(root) if graph is None else graph
+    keys = {sk for r in rels for sk in graph.get(r, ())}
+    out = []
+    for suite in suites.SUITES:
+        for t in suites.manifest(suite, root)['translation_units']:
+            if (suite, tu_key(t)) in keys and t not in out:
+                out.append(t)
+    return out
+
+
 # ------------------------------------------------------------------------------------------------
 # candidates
 
@@ -757,30 +795,61 @@ def load_patch(path):
     return p
 
 
-def apply_patch(root, man, tu, patch):
-    """Apply a one-TU replacement patch to scratch ROOT: every edited file must be the TU's text or a
-    private header; each file's base_sha256 must identify the current text; each 'old' occurs once.
-    Returns {relpath: new bytes}."""
+def apply_edits(root, edits, private):
+    """Hash-checked replacement edits on ROOT. Authorised files: PRIVATE (claimed TU texts and their private
+    headers), shared headers of the dependency graph (consequences are verified image-wide by the gate), and new
+    headers under the source trees (`create: true`, absent before; they must be included by a manifest TU after the
+    patch, see verify_created). Every other file is refused. Returns ({relpath: new bytes}, [created relpaths])."""
     root = Path(root)
-    if patch.get('tu') and find_tu(man, patch['tu']) is not tu:
-        raise ValueError('Patch names TU %s, not the owning TU %s' % (patch['tu'], tu_key(tu)))
-    private = private_files(root, man, tu)
-    texts = {}
-    for e in patch['edits']:
+    shared = None
+    texts, created = {}, []
+    for e in edits:
         rel = e['file'].replace('\\', '/')
-        if rel not in private:
-            raise ValueError('Patch edits %s, which is not the TU text or a header private to %s '
-                             '(shared/cross-TU edits need a reviewed gate extension)' % (rel, tu_key(tu)))
         if rel not in texts:
+            if e.get('create'):
+                if (root / rel).exists() or e['old'] or e.get('base_sha256') or not (
+                        rel.startswith(SOURCE_TREES) and rel.endswith(HEADER_SUFFIXES)):
+                    raise ValueError('Patch may create only absent headers in the reconstructed source trees '
+                                     '(empty old, no base_sha256): %s' % rel)
+                texts[rel] = e['new']
+                created.append(rel)
+                continue
+            if rel not in private:
+                shared = shared_headers(root) if shared is None else shared
+                if rel not in shared:
+                    raise ValueError('Patch outside claimed sources, private headers and the shared headers of '
+                                     'the dependency graph: %s' % rel)
             data = (root / rel).read_bytes()
             want = e.get('base_sha256')
             if want != sha(data):
                 raise ValueError('Patch base_sha256 of %s does not identify the current text (%s)' % (rel, sha(data)))
             texts[rel] = data.decode('latin-1')
+        elif rel in created:
+            raise ValueError('A created header takes exactly one edit: %s' % rel)
         if not e['old'] or texts[rel].count(e['old']) != 1:
             raise ValueError('Patch old text must occur exactly once in %s' % rel)
         texts[rel] = texts[rel].replace(e['old'], e['new'], 1)
-    return {rel: t.encode('latin-1') for rel, t in texts.items()}
+    return {rel: t.encode('latin-1') for rel, t in texts.items()}, created
+
+
+def verify_created(root, created):
+    """After the candidate is written: every created header must be included by some manifest TU."""
+    if created:
+        graph = dependency_graph(root)
+        orphan = [c for c in created if c not in graph]
+        if orphan:
+            raise ValueError('Created headers not included by any manifest TU: %s' % orphan)
+
+
+def apply_patch(root, man, tu, patch):
+    """Apply a replacement patch owned by TU to scratch ROOT (see apply_edits for the authorised files: the TU's
+    text and private headers, shared headers of the dependency graph, created headers); each file's base_sha256
+    must identify the current text; each 'old' occurs once. Returns {relpath: new bytes}."""
+    root = Path(root)
+    if patch.get('tu') and find_tu(man, patch['tu']) is not tu:
+        raise ValueError('Patch names TU %s, not the owning TU %s' % (patch['tu'], tu_key(tu)))
+    files, _ = apply_edits(root, patch['edits'], private_files(root, man, tu))
+    return files
 
 
 def locate_body(root, man, tu, sym):

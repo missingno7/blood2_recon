@@ -2099,7 +2099,7 @@
    "symptoms": {},
    "symptom": "Count-type residue across many TUs of a project built from the IDE.",
    "construct": "Building with or without /YX /Fp /FD.",
-   "explanation": "Creating an automatic PCH yields exactly the code of the non-PCH TU plus a TU-specific number of extra declarations. Game modules gained +3 pp strict with faithful /YX builds; the engine was not built with /YX (falsified).",
+   "explanation": "Creating an automatic PCH yields exactly the code of the non-PCH TU plus a TU-specific number of extra declarations. Game modules gained +3 pp strict with faithful /YX builds; the engine was not built with /YX (falsified). The effect is TU/context-specific, not necessarily a nonzero shift: Blupi's serial 19-TU shared-PCH rebuild recreates each PCH but changes no function payload or emitted $S suffix. Shared-header micros under Blupi/Object/CShell flags give $S178 on create and $S179 when another TU uses that PCH; same-TU reuse stays $S178.",
    "experiment": "Reproduce the original project's build procedure (msdev order, /YX, /FD) before any source-form work in a project-wide residue.",
    "not_when": "Projects shown not to use /YX.",
    "evidence": {
@@ -2108,6 +2108,11 @@
       "function": "ObjectDLL prophet/thief/Gideon... (+8.3 KB, -9.3 KB elsewhere, net +3.07 pp)",
       "image": "Object.lto",
       "ref": "docs/object_residue.md section 2"
+     },
+     {
+      "function": "19-TU serial Blupi rebuild; shared-header A/B micro controls",
+      "image": "BLUPI.EXE (Speedy Blupi 1); compiler micros",
+      "ref": "blupi_recon@303e9742c06bad9b2d966f7c25a43b89202c9746:docs/SYMBOL_ORDER.md; scratch/sol-xfer/FINDINGS.md, part-a/analysis.json, micros/controls.json"
      }
     ]
    },
@@ -2285,7 +2290,7 @@
    "applies": {
     "opt": "any"
    },
-   "title": "Front-end id costs of declarations, and a local static's $S suffix reads the counter directly",
+   "title": "Front-end id costs of declarations/statements; a local static's $S suffix reads the counter",
    "symptoms": {
     "any": [
      "regalloc_only",
@@ -2295,7 +2300,7 @@
    },
    "symptom": "You need the exact number of front-end symbol ids a header, declaration block or include adds before a function (VC5-CTX-10 cost).",
    "construct": "extern/global/typedef, prototypes, enums, structs, guarded headers, unused locals, unused inline functions.",
-   "explanation": "Measured on fresh micros (VC5 SP3 /GX /O2): extern, global or typedef 1; prototype without parameters 1, with two parameters (named or unnamed) 3; enum with three enumerators 4; empty or two-field struct 7; opening an empty guarded header 1; unused local 1; unused inline function returning a constant 2 (one parameter 3). A function-local static's COFF symbol suffix (name$S<number>) IS its front-end id, so the counter can be read from any object without counting declarations.",
+   "explanation": "Measured on fresh micros (VC5 SP3 /GX /O2): extern, global or typedef 1; prototype without parameters 1, with two parameters (named or unnamed) 3; enum with three enumerators 4; empty or two-field struct 7; opening an empty guarded header 1; unused local 1; unused inline function returning a constant 2 (one parameter 3). A function-local static's COFF symbol suffix (name$S<number>) IS its front-end id, so the counter can be read from any object without counting declarations. Statement costs measured by a later $S suffix: if 1, if/else 2, if(a&&b) 1, if(a||b) 2, while 3, for 3, switch 4 plus 1 per case, goto+label 2, cast 1, local 1, ternary 0. Fresh declaration/statement controls give the same costs under Blupi /W3 /GX /O2 /ML /Gd /Gy, Object /G5 /MT /W3 /O2, and CShell /G5 /MT /W3 /Ot /Oi /Oy /Ob1; these are bounded micro results.",
    "experiment": "Compile the candidate, read the $S suffix of a local static in or near the target before and after a header/include change: the difference is the exact id cost. Compare with the cost the c2trace predictor requires. Our vc5phase calib numbers (named parameters, inline shells) are approximations of these.",
    "not_when": "Templates, classes with members and special members are not measured.",
    "evidence": {
@@ -2304,6 +2309,11 @@
       "function": "BLUPI-CTX-04: micro costs; CButton::Create ttypes$S34693 suffix equals its front-end id",
       "image": "BLUPI.EXE (Speedy Blupi 1)",
       "ref": "blupi_recon@5aa5251:msvc5kb/catalog.json"
+     },
+     {
+      "function": "51 declaration and 39 statement micros, three flag profiles",
+      "image": "compiler micros",
+      "ref": "blupi_recon@303e9742c06bad9b2d966f7c25a43b89202c9746:docs/SYMBOL_ORDER.md; scratch/sol-xfer/micros/results.json"
      }
     ]
    },
@@ -3455,6 +3465,37 @@
     "construct": "Statement boundaries, every inline call (calls in /Od), each named local (own [ebp-N] slot), return-in-branch shapes (`mov eax,N; jmp epilogue`), class-local constructors in declaration order.",
     "experiment": "Map the function to the unoptimised build (neighbouring functions keep link order), copy its statement and accessor forms, then iterate against the optimised oracle."
    }
+  },
+  {
+   "id": "VC5-RA-13",
+   "section": "regalloc",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "Rotor and allocator pools reset per function; c2 generated-symbol IDs remain TU-wide",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "reorder_regalloc"
+    ]
+   },
+   "symptom": "A residue is attributed to the previous function leaving the temp rotor or allocator state behind.",
+   "construct": "Distinguish per-function scratch/allocation state from symbol IDs used by operand keys and inline renumbering.",
+   "explanation": "Blupi sol-env traced c2 resetting, at every function start, the temp rotor, the live-range free list (next live-range id back to 1), the value-number buckets and the constant-web buckets. Twenty fixed-IL function-order controls change no common function payload. However c2's generated-symbol counter persists across functions (TreatEventBase: next symbol 35593 alone versus 35607 after the constructor); the negative is bounded to those inputs. This does not contradict VC5-RA-08 inline symbol renumbering.",
+   "experiment": "Keep IL and IDs fixed, vary preceding function execution, and trace reset values and generated-symbol IDs separately; test an inline-heavy caller before generalizing the negative.",
+   "not_when": "Never infer that only c1 IDs can cross functions: c2-generated symbol IDs do persist. The reset controls were measured on Blupi /O2 /GX, not a Blood II game workload.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "event.cpp/decblock.cpp: 20 fixed-IL function-order tests [c2.exe SP3: rotor reset 0x42a90b, LR free list 0x414aa7 / next id 0x414ab3, value numbers 0x4218dc, constant webs 0x414ba6, persistent counter 0x491050] (imported via blupi_recon scratch/sol-xfer/blood2-kb.patch, reviewed 2026-10-18)",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@21fb0292618fe636917e54e12d2872fbaf8f4787:docs/COMPILER_STUDY.md; scratch/sol-env/FINDINGS.md (E2); scratch/sol-xfer/provenance.json pins the ignored report"
+     }
+    ]
+   },
+   "keywords": "per-function reset rotor LR live range free list value number constant web c2 symbol counter inline history"
   }
  ]
 }

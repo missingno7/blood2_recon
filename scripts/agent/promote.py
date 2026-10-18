@@ -205,7 +205,18 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                                                 'file': A.tu_text_path(tu)}])
                 else:
                     A.acceptance_syntax_patch(A.load_patch(winner)['edits'])
-                originals = {rel: pre.get(rel) or (broot / rel).read_bytes() for rel in files}
+                originals = {rel: pre.get(rel) or ((broot / rel).read_bytes() if (broot / rel).exists() else None)
+                             for rel in files}
+                # Shared/created headers: gains and losses are counted over every consumer TU (all suites); the
+                # strict-peer, NOT_LINKED/IGNORED, vtable and conflict protections below are image-wide anyway.
+                shared = sorted(set(files) - private)
+                if shared:
+                    consumers = A.affected_tus(croot, shared)
+                    report['shared_headers'] = shared
+                    report['affected_tus'] = [A.tu_key(t) for t in consumers]
+                    if region:
+                        tus = list(scope['tus']) + [t for t in consumers if t not in scope['tus']]
+                        fn = dict(fn, tus=tus, modules={m: {} for t in tus for m in t['modules']})
                 plain = dict(files)
                 publish = dict(files)
                 if any(not r.startswith(('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/libs/')) for r in files):
@@ -273,8 +284,10 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                     return report
                 T.publish(changes, failpoint=failpoint)
                 ledgercheck.status_report(apply=True)
-                report['result'] = 'PROMOTED %s (%s): strict in %s; peers, NOT_LINKED/IGNORED facts, vtables, ' \
-                                   'reproducibility and ledger protected.' % (sym, A.tu_key(tu), ', '.join(gained))
+                report['result'] = 'PROMOTED %s (%s): %s; peers, NOT_LINKED/IGNORED facts, vtables, ' \
+                                   'reproducibility and ledger protected.' % (
+                                       sym, A.tu_key(tu), 'strict in ' + ', '.join(gained) if gained
+                                       else 'no new strict rows (neutral maintenance)')
                 report['result_file'] = str(K.write_receipt({'version':1, 'kind':'promotion', 'report':report}))
                 return report
 

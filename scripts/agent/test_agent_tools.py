@@ -117,15 +117,52 @@ class SearchTests(Base):
         with S.tree(label='test') as root:
             rel = A.tu_text_path(fn['tu'])
             text = (root / rel).read_text(encoding='latin-1')
-            # shared header: refused by the private-header rule
+            # shared header of the dependency graph: authorised (consequences are verified image-wide)
             shared = next(f for f in sorted(A.include_closure(root, root / rel, A.tu_include_dirs(root, man, fn['tu'])))
                           if f.endswith('.h') and f not in A.private_files(root, man, fn['tu']))
+            self.assertIn(shared, A.shared_headers(root))
             stext = (root / shared).read_text(encoding='latin-1')
             line = next(l for l in stext.splitlines() if l.strip())
-            bad = {'tu': A.tu_key(fn['tu']), 'edits': [{'file': shared, 'base_sha256': A.sha((root / shared).read_bytes()),
-                                                       'old': line, 'new': line + ' '}]}
-            with self.assertRaisesRegex(ValueError, 'not the TU text or a header private'):
+            ok = {'tu': A.tu_key(fn['tu']), 'edits': [{'file': shared, 'base_sha256': A.sha((root / shared).read_bytes()),
+                                                      'old': line, 'new': line + ' '}]}
+            out = A.apply_patch(root, man, fn['tu'], ok)
+            self.assertEqual(out[shared].decode('latin-1').count(line + ' '), 1)
+            # another TU's own text: refused
+            other = next(A.tu_text_path(t) for t in man['translation_units'] if t is not fn['tu'])
+            bad = {'edits': [{'file': other, 'base_sha256': A.sha((root / other).read_bytes()), 'old': 'x', 'new': 'y'}]}
+            with self.assertRaisesRegex(ValueError, 'outside claimed sources'):
                 A.apply_patch(root, man, fn['tu'], bad)
+            # a header no manifest TU includes: refused
+            stray = 'recon/engine/include/ours_unincluded_test.h'
+            (root / stray).write_bytes(b'int ours_unincluded;\n')
+            bad = {'edits': [{'file': stray, 'base_sha256': A.sha((root / stray).read_bytes()),
+                              'old': 'int', 'new': 'long'}]}
+            with self.assertRaisesRegex(ValueError, 'outside claimed sources'):
+                A.apply_patch(root, man, fn['tu'], bad)
+            # created headers: only absent headers in the source trees ...
+            for path in ('scripts/ours_created_test.h', 'recon/engine/include/ours_created_test.cpp', stray):
+                with self.assertRaisesRegex(ValueError, 'may create only'):
+                    A.apply_edits(root, [{'file': path, 'create': True, 'old': '', 'new': '/* OURS */'}], set())
+            # ... and only when some manifest TU includes them after the patch
+            created_rel = os.path.join(os.path.dirname(rel), 'ours_created_test.h').replace(os.sep, '/')
+            create = {'file': created_rel, 'create': True, 'old': '', 'new': '/* OURS: test */'}
+            files, created = A.apply_edits(root, [create], set())
+            self.assertEqual(created, [created_rel])
+            (root / created_rel).write_bytes(files[created_rel])
+            with self.assertRaisesRegex(ValueError, 'not included by any manifest TU'):
+                A.verify_created(root, created)
+            raw = (root / rel).read_bytes()
+            first = next(l for l in raw.decode('latin-1').splitlines(True) if l.strip())
+            (root / created_rel).unlink()
+            include = {'file': rel, 'base_sha256': A.sha((root / rel).read_bytes()), 'old': first,
+                       'new': '#include "ours_created_test.h"\n' + first}
+            files, created = A.apply_edits(root, [create, include], A.private_files(root, man, fn['tu']))
+            for path, data in files.items():
+                (root / path).write_bytes(data)
+            A.verify_created(root, created)                     # the TU includes it now: accepted
+            self.assertIn(fn['tu'], A.affected_tus(root, [created_rel]))
+            (root / created_rel).unlink()
+            (root / rel).write_bytes(raw)
             # stale base hash refused
             stale = {'edits': [{'file': rel, 'base_sha256': '0' * 64, 'old': 'BIND_CANTFINDMODULE;', 'new': 'x'}]}
             with self.assertRaisesRegex(ValueError, 'base_sha256'):
@@ -1063,6 +1100,24 @@ class RegionTests(Base):
         self.assertEqual(reused['summaries'][0]['stage'],'identical-region/regression-reused')
         self.assertEqual(receipt['summaries'][0]['region_output_id'],reused['summaries'][0]['region_output_id'])
         self.assertEqual(len(reused['summaries'][0]['feedback']['protected_failures']),0)
+
+    def test_region_patch_may_edit_shared_headers(self):
+        scope = A.resolve_scope(tu_hint='Huffman.cpp')
+        tu = scope['tus'][0]
+        with S.tree(label='region-shared-test') as root:
+            man = A.manifest()
+            shared = next(f for f in sorted(A.include_closure(root, root / A.tu_text_path(tu), A.tu_include_dirs(root, man, tu)))
+                          if f in A.shared_headers(root) and f not in A.private_files(root, man, tu))
+            data = (root / shared).read_bytes()
+            line = next(l for l in data.decode('latin-1').splitlines() if l.strip())
+            patch = self.tmp / 'shared.json'
+            A.write_json(patch, {'edits': [{'file': shared, 'base_sha256': A.sha(data), 'old': line,
+                                            'new': line + ' '}]})
+            changed, *_ = SE.region_candidate(root, man, scope, patch, True)
+            self.assertEqual(set(changed), {shared})
+            consumers = A.affected_tus(root, [shared])
+            self.assertIn(tu, consumers)
+            self.assertGreater(len(consumers), 1)              # a shared header has several consumers
 
     def test_region_patch_cannot_escape_claimed_tu(self):
         scope = A.resolve_scope(tu_hint='Huffman.cpp')

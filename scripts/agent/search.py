@@ -48,6 +48,7 @@ def candidate_tree(root, man, tu, sym, path, patch):
         p = A.load_patch(path)
         files = A.apply_patch(root, man, tu, p)
         data, kind = Path(path).read_bytes(), 'tu_patch'
+        created = [rel for rel in files if not (Path(root) / rel).exists()]
     else:
         data = Path(path).read_bytes()
         if A.sanitized(data.decode('latin-1')).strip().startswith('{'):
@@ -56,9 +57,13 @@ def candidate_tree(root, man, tu, sym, path, patch):
             data, kind = body.encode('latin-1'), 'body'
         else:
             files, kind = {A.tu_text_path(tu): data}, 'source'
-    files = {rel: b for rel, b in files.items() if (Path(root) / rel).read_bytes() != b}   # no-op edits dropped
+    files = {rel: b for rel, b in files.items()
+             if not (Path(root) / rel).exists() or (Path(root) / rel).read_bytes() != b}   # no-op edits dropped
     for rel, b in files.items():
+        (Path(root) / rel).parent.mkdir(parents=True, exist_ok=True)
         (Path(root) / rel).write_bytes(b)
+    if patch:
+        A.verify_created(root, created)
     return files, data, kind
 
 
@@ -133,8 +138,8 @@ def source_artifact(tu, before, after):
 
 
 def region_candidate(root, man, scope, path, patch=False):
-    """Whole TU source or hash-checked edits across the claimed TUs/private headers.
-    Shared headers outside the claimed scope retain the existing refusal rule.
+    """Whole TU source or hash-checked edits across the claimed TUs/private headers, the shared headers of the
+    dependency graph and created headers (agentlib.apply_edits); other files are refused.
     """
     if not patch:
         if len(scope['tus']) != 1: raise ValueError('Multi-TU cluster candidates require --patch')
@@ -149,20 +154,13 @@ def region_candidate(root, man, scope, path, patch=False):
         artifact = source_artifact(tu,old,data) if files else None
         return files,data,'region_source',artifact
     value = A.load_patch(path)
-    by_source = {A.tu_text_path(t):t for t in scope['tus']}
-    # Resolve private headers with the existing rule, never authorize a global header implicitly.
-    allowed = {rel:t for t in scope['tus'] for rel in A.private_files(root,man,t)}
-    edits = {}
-    for e in value['edits']:
-        rel = e['file'].replace('\\','/')
-        if rel not in allowed: raise ValueError('Patch outside claimed sources/private headers: '+rel)
-        edits.setdefault(A.tu_key(allowed[rel]),[]).append(e)
-    files = {}
-    for key,ee in edits.items():
-        t = A.find_tu(man,key)
-        files.update(A.apply_patch(root,man,t,{'tu':key,'edits':ee}))
-    files = {rel:b for rel,b in files.items() if (root/rel).read_bytes()!=b}
-    for rel,b in files.items(): (root/rel).write_bytes(b)
+    private = {rel for t in scope['tus'] for rel in A.private_files(root,man,t)}
+    files, created = A.apply_edits(root, value['edits'], private)
+    files = {rel:b for rel,b in files.items() if not (root/rel).exists() or (root/rel).read_bytes()!=b}
+    for rel,b in files.items():
+        (root/rel).parent.mkdir(parents=True, exist_ok=True)
+        (root/rel).write_bytes(b)
+    A.verify_created(root, created)
     return files,Path(path).read_bytes(),'region_patch',value
 
 

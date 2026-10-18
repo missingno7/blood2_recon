@@ -165,7 +165,8 @@ public:
     void    WritePointer(void *ptr) {WriteType((DDWORD)ptr);}
     void    IncWritePos(D_WORD n)   { m_ReadWritePos += n; m_DataLen += n; }
     void    IncReadPos(D_WORD n)    { m_ReadWritePos += n; }
-    D_WORD  GetReadPos()            { return m_ReadWritePos; }
+    // OURS: Mac GetReadPos at 0x3fd3c calls byte-array operator[] with m_ReadWritePos.
+    DBYTE*  GetReadPos()            { return &m_Data[m_ReadWritePos]; }
     D_WORD  GetWritePos()           { return m_DataLen; }
     DDWORD  GetFlags()              { return m_ErrorFlags; }
     void    SetFlags(DDWORD flags)  { m_ErrorFlags = flags; }
