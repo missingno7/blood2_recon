@@ -40,26 +40,7 @@ def _write(p, data):
         A.atomic_bytes(p, data)
 
 
-def running(pid):
-    if os.name == 'nt':
-        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
-        kernel.OpenProcess.restype = ctypes.c_void_p
-        handle = kernel.OpenProcess(0x00100000, False, pid)        # SYNCHRONIZE only, never terminate
-        if not handle:
-            return ctypes.get_last_error() == 5                    # access denied: conservatively live
-        kernel.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
-        kernel.CloseHandle.argtypes = [ctypes.c_void_p]
-        try:
-            return kernel.WaitForSingleObject(handle, 0) != 0
-        finally:
-            kernel.CloseHandle(handle)
-    try:
-        os.kill(pid, 0)
-        return True
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
+running = A.running                                                 # one liveness check (agentlib)
 
 
 def rollback(root, journal):

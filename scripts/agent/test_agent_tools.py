@@ -1,5 +1,5 @@
 """Scratch-only self-test of current ordinary-source gate, locks, rollback, and historical clean builds."""
-import json, os, shutil, sys, tempfile, time, unittest
+import json, os, shutil, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -498,6 +498,23 @@ class HistoryTests(Base):
         self.assertEqual(plateau['Client.exe',hex(fn['modules']['Client.exe']['expected'])]['stagnant_rounds'],11)
 
 class LockTests(Base):
+    def test_stale_lock_of_a_dead_process_is_reclaimed(self):
+        lock = self.tmp / 'stale.lock'
+        dead = subprocess.Popen([sys.executable, '-c', 'pass']); dead.wait()
+        lock.write_text(str(dead.pid))
+        with A.exclusive(lock):
+            self.assertEqual(lock.read_text(), str(os.getpid()))
+        self.assertFalse(lock.exists())
+        lock.write_text('')                                    # no PID yet: a creator may still be writing it
+        with self.assertRaises(A.LockHeld):
+            with A.exclusive(lock):
+                pass
+        lock.write_text(str(os.getpid()))                      # live owner
+        with self.assertRaises(A.LockHeld):
+            with A.exclusive(lock):
+                pass
+        lock.unlink()
+
     def test_search_lock_refuses(self):
         lock = A.AGENT / 'locks' / ('search-%s.lock' % A.slug(FUNC))
         with A.exclusive(lock):

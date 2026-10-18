@@ -296,7 +296,7 @@ v.x = v.y = v.z = 0.0f;   // native: store z, y, x
 
 **Why:** The conditional operator creates a temporary that is stored once; the if/else form stores in each branch. VC5 does not convert between them. Measured: rewriting one as the other changed the code in every sampled case.
 
-**Experiment:** Rewrite the conditional assignment in the other form.
+**Experiment:** Rewrite the conditional assignment in the other form. An if/else assignment to a local (or the reassigned parameter) compiles to the same branchless setcc/sbb as the ternary but gives the variable its own live range, which changes register choice and scheduling (Speedy Blupi 1: CNetwork::Send, CPixmap::Create strict); ternary arguments, `!!x` and `x != 0` fold back.
 
 **Corpus measurement** (share of perturbed matching functions whose code changed, per mode and site count): ternary_to_if: O1 78% of 9, O2 18% of 11
 
@@ -350,9 +350,9 @@ v.x = v.y = v.z = 0.0f;   // native: store z, y, x
 
 **Source construct:** Unknown: how many zero constants share one expression region (comparisons, loop init, NULL stores); candidates are the statement structure around the zeros and TU context.
 
-**Why:** c2 CSEs a constant into a register when it is used often enough in one region; the threshold and region are not yet measured.
+**Why:** c2 CSEs a constant into a register when it is used often enough in one region; the threshold and region are not yet measured. Mechanism measured by the Speedy Blupi 1 project: VC5-RA-09 (score = zero stores - materialisations; positive keeps the register).
 
-**Experiment:** Count the zero uses per region in the sibling body; try separating the zero-using statements into different blocks; run a count probe.
+**Experiment:** See VC5-RA-09: count zero stores and materialisations in the range.
 
 ### VC5-EXP-10 — Equivalent emptiness tests are not canonicalised (strlen(s) > 0 vs s[0])
 
@@ -371,6 +371,20 @@ v.x = v.y = v.z = 0.0f;   // native: store z, y, x
 ```cpp
 if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not cmp byte ptr [eax],0
 ```
+
+### VC5-EXP-11 — By-value struct arguments: field-assignment order decides constant preloads and dead stores
+
+*Evidence: INDICATED; scope: general; flags: O2.*
+
+**Symptom:** Constant RECT/POINT-like by-value arguments: an extra frame slot with one dead store of a shared zero, or the preloaded constants of the other argument in rotated scratch registers.
+
+**Source construct:** Named struct locals with field assignments (and their order: the later-pushed argument first; top before left) versus helper temporaries or brace initialisers.
+
+**Why:** VC5 /O2 promotes the fields of a local struct used only as a by-value argument. Initialising the later-pushed argument first makes c2 preload its constants before the earlier argument's stores; when two fields share constant 0 and the offset-0 field is assigned first, one field store survives as a dead store into a frame slot.
+
+**Experiment:** Write the argument structs as named locals with field assignments, initialise the later-pushed one first, try the field orders.
+
+**Do not apply when:** Arguments with distinct or non-constant fields; helper temporaries when native stores each constant at its push site.
 
 ## Branches, returns and loops
 
@@ -501,6 +515,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 **Experiment:** When a cleanup block is displaced, restore the goto-error structure with the label at the end (check the debug/ancestor body).
 
 **Do not apply when:** Functions whose native block really is at the end.
+
+### VC5-CTL-10 — An OR chain inside an outer && (even a constant one) ends with an inverted last test
+
+*Evidence: INDICATED; scope: general; flags: O2.*
+
+**Symptom:** `if (A || B || ... || E) X else Y` with a shared tail: ours ends the chain with `je X` and places Y first; native ends with `jne Y`, X falls through. Arm order, De Morgan and `!(...)` forms are inert.
+
+**Source construct:** `if (!b && (A || ... || E))` with b a FALSE-initialised flag never set (constant-folded) versus the bare OR chain.
+
+**Why:** A bare OR chain is lowered `if A goto X; ...; if E goto X;` with the else arm following; inside an outer && it ends `if E goto X; goto Y; X:`, which c2 turns into `if !E goto Y`, also when the other && term is a constant.
+
+**Experiment:** When an OR chain's last test is inverted, look for an ancestor/debug-body condition with an extra && term (a flag that is constant in this build) and restore it.
+
+**Do not apply when:** Single conditions and AND chains already fall into the then arm.
 
 ## Inline expansion and wrappers
 
@@ -782,6 +810,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Do not apply when:** Residues that no count moves (source form, VC5-RA-07 colouring, x87).
 
+### VC5-CTX-11 — Front-end id costs of declarations, and a local static's $S suffix reads the counter directly
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** You need the exact number of front-end symbol ids a header, declaration block or include adds before a function (VC5-CTX-10 cost).
+
+**Source construct:** extern/global/typedef, prototypes, enums, structs, guarded headers, unused locals, unused inline functions.
+
+**Why:** Measured on fresh micros (VC5 SP3 /GX /O2): extern, global or typedef 1; prototype without parameters 1, with two parameters (named or unnamed) 3; enum with three enumerators 4; empty or two-field struct 7; opening an empty guarded header 1; unused local 1; unused inline function returning a constant 2 (one parameter 3). A function-local static's COFF symbol suffix (name$S<number>) IS its front-end id, so the counter can be read from any object without counting declarations.
+
+**Experiment:** Compile the candidate, read the $S suffix of a local static in or near the target before and after a header/include change: the difference is the exact id cost. Compare with the cost the c2trace predictor requires. Our vc5phase calib numbers (named parameters, inline shells) are approximations of these.
+
+**Do not apply when:** Templates, classes with members and special members are not measured.
+
 ## Register allocation (c2.exe model)
 
 ### VC5-RA-01 — Temp registers: preference, then a per-function eax/ecx/edx rotor, then first free
@@ -895,6 +937,62 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 **Experiment:** Trace the renumber groups for the residue (which inline levels assign the deciding ids, with old -> new ids and buckets), then look for the genuine source property that changes the old ids at the last level: inline nesting (a wrapper layer more/less), which helper expands in the caller first, earlier inline expansions in the TU (back-end counter). Header definition order alone is inert.
 
 **Do not apply when:** Variables of the function itself (not inlined) keep their front-end ids (VC5-CTX-10).
+
+### VC5-RA-09 — Pooled zero: memory zero stores share one register only at a positive score
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** Ours hoists `xor reg,reg` and uses the register for `mov [m],reg` stores and `cmp [m],reg` tests; native stores immediate 0 and tests with `mov reg,[m]; test reg,reg` (or the reverse).
+
+**Source construct:** The number of member zero stores (`m_x = 0`, `= FALSE`), zero materialisations and zero compares in one range of the function.
+
+**Why:** c2 interns eligible memory zero operands as one function-wide virtual constant before colouring and scores the surviving range: each zero store +1, each materialisation -1, zero compares 0; a positive range keeps a register, 0 or less spills back to immediates. Late in allocation a callee-saved register below an aggregate score of 3 is demoted again (definitions deleted, immediates restored).
+
+**Experiment:** Count zero stores / materialisations in the range: one store more or less flips the shape. Read the native code at each zero site before removing or adding anything.
+
+**Do not apply when:** When native keeps every zero store, the score difference comes from range splitting or another block, not from a missing statement.
+
+### VC5-RA-10 — A byte load is a rotor temp only when it must survive a destructive update
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** One temp-rotor step is missing (VC5-RA-01 shift closes it) while the suspected value's bytes already match.
+
+**Source construct:** `if (T[r][p] == 0)` after `p++` (compare-only: scratch pick) versus forms that keep the old value across the update (`T[r][p++ + 1]`), or a local holding the old index (`i = p++`, a 32-bit address temp).
+
+**Why:** c2 keeps an 8-bit memory value that must survive a destructive index update in the same expression as an independent copy tuple that takes a rotor register; compare-only uses, named locals and assignments inside the condition fold to the scratch picker (VC5-RA-02) and do not advance the rotor.
+
+**Experiment:** In `c2trace assigns` read the tuple width and source kind, not only the register: an edx assignment can be the wrong tuple.
+
+**Do not apply when:** Store-first sequences stayed scratch loads in all 50 tested shapes.
+
+### VC5-RA-11 — Stack homes: grouped by size, ordered by reference weight with history-dependent ties
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** Two equal-size locals have exchanged stack offsets although their final reference counts are equal.
+
+**Source construct:** Real operand traversal (which local is referenced when), not declaration order.
+
+**Why:** c2 groups stack homes by increasing size; each reference increments a node's weight and moves it backward only past strictly lighter same-size predecessors; exact ties keep the current order, which records earlier transient overtakes. The list is then packed with a backward ordinary-slot search. Large frames, fixed homes and interference can modify offsets later.
+
+**Experiment:** Compare the stack-reference stream of native and ours (compiler_kb.py try --frame): the first divergence in reference order is the source construct to change; declaration reordering is not a substitute.
+
+**Do not apply when:** Arrays follow VC5-LOC-07; block-scope reuse VC5-LOC-03.
+
+### VC5-RA-12 — A real last use, not a lexical scope, frees a callee-saved colour across calls
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** Native uses one callee-saved register fewer (or a different one); adding braces or moving declarations changes nothing.
+
+**Source construct:** Where a value's last real use sits relative to calls: a scalar live across a call needs a preserved colour or memory; one dead before the call drops out of the global set.
+
+**Why:** Pooled literals are function-wide; a local index crossing calls occupies a saved colour; moving its last actual use before those calls removes that occupancy and changes colouring elsewhere (penalties per VC5-RA-07). Pressure cuts protect already committed ranges; a later higher-priority range cannot change an earlier choice.
+
+**Experiment:** Check each call-crossing value's last real use in native vs ours (`colour` shows saved-register picks); look for a genuine source position of that use. Never move observable state writes just to improve bytes.
+
+**Do not apply when:** Constants can be rematerialised at a last use instead.
 
 ## C++ objects, templates and COMDATs
 

@@ -40,6 +40,10 @@
 #include "physics_lt.h"		// OURS: TU-context hypothesis (released AppHeaders PhysicsLT interface; the original include list
 							// is unknown -- this header reproduces the declaration context several functions need)
 
+// OURS: missing transitive memory-interface context hypothesis;
+// Jupiter bdefs.h includes de_memory.h, unlike the reduced LT1 reconstruction.
+#include "de_memory.h"
+
 // OURS: float specialization body follows the released AppHeaders/DVector.h _CVector<T>::Norm implementation.
 // The TU-local specialization is a code-generation-context hypothesis; whether the original TU had an explicit
 // specialization is unknown. This body is called by MoveObject.cpp vector Norm uses.
@@ -1405,7 +1409,8 @@ void GrowDim(MoveState *pState, int nDim, float &newDim)
 {
 	MoveState moveState;
 	DVector vNewPos, vTemp;
-	float fDiff, fOldPos, fLow, fHigh;
+	float fDiff, fOldPos, fLow, fHigh, fMove;	// fMove: the half-range is its own local, not fDiff (Shogo debug
+												// 0x38943 [ebp-0x88]; release parameter-slot reuse needs it). OURS: name
 	DObject *pObj;
 
 	pObj = pState->m_pObj;
@@ -1440,8 +1445,8 @@ void GrowDim(MoveState *pState, int nDim, float &newDim)
 		if(fOldPos - fDiff < fLow)
 		{
 			VEC_COPY(vNewPos, pObj->m_Pos);
-			fDiff = (fHigh - fLow) * 0.5f;
-			vNewPos[nDim] -= fDiff;
+			fMove = (fHigh - fLow) * 0.5f;
+			vNewPos[nDim] -= fMove;
 		}
 		else
 		{
@@ -1453,22 +1458,22 @@ void GrowDim(MoveState *pState, int nDim, float &newDim)
 			VEC_COPY(vTemp, pObj->m_Pos);
 			fLow = vTemp[nDim];
 			VEC_COPY(vNewPos, pObj->m_Pos);
-			fDiff = (fHigh - fLow) * 0.5f;
-			vNewPos[nDim] += fDiff;
+			fMove = (fHigh - fLow) * 0.5f;
+			vNewPos[nDim] += fMove;
 		}
 	}
 	else
 	{
 		VEC_COPY(vNewPos, pObj->m_Pos);
-		fDiff = (fHigh - fLow) * 0.5f;
-		vNewPos[nDim] -= fDiff;
+		fMove = (fHigh - fLow) * 0.5f;
+		vNewPos[nDim] -= fMove;
 	}
 
 	// Center object...
 	MoveObject(&moveState, vNewPos, MO_DETACHSTANDING|MO_SETCHANGEFLAG|MO_MOVESTANDINGONS);
 
 	// Set the dim...
-	pObj->m_Dims[nDim] += fDiff;
+	pObj->m_Dims[nDim] += fMove;
 }
 
 

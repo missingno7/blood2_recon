@@ -812,7 +812,7 @@
    "symptom": "Native computes the value into one register and stores once (or branches to two stores); ours does the other.",
    "construct": "`x = c ? a : b;` versus `if (c) x = a; else x = b;`.",
    "explanation": "The conditional operator creates a temporary that is stored once; the if/else form stores in each branch. VC5 does not convert between them. Measured: rewriting one as the other changed the code in every sampled case.",
-   "experiment": "Rewrite the conditional assignment in the other form.",
+   "experiment": "Rewrite the conditional assignment in the other form. An if/else assignment to a local (or the reassigned parameter) compiles to the same branchless setcc/sbb as the ternary but gives the variable its own live range, which changes register choice and scheduling (Speedy Blupi 1: CNetwork::Send, CPixmap::Create strict); ternary arguments, `!!x` and `x != 0` fold back.",
    "not_when": "",
    "evidence": {
     "examples": [
@@ -825,6 +825,11 @@
       "function": "SetSessionName (result != DP_OK instead of ternary)",
       "image": "Client.exe+Server.dll",
       "ref": "git:3abb7a9f"
+     },
+     {
+      "function": "BLUPI-SRC-02: if/else assignment behind setcc / neg-sbb sequences",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@5aa5251:msvc5kb/catalog.json"
      }
     ],
     "corpus_transforms": [
@@ -950,8 +955,8 @@
    "symptoms": {},
    "symptom": "/O1: native writes zeros as `and [m],0` / `cmp byte ptr [m],0` immediates, ours materialises `xor eax,eax` once and stores/compares the register (or the reverse).",
    "construct": "Unknown: how many zero constants share one expression region (comparisons, loop init, NULL stores); candidates are the statement structure around the zeros and TU context.",
-   "explanation": "c2 CSEs a constant into a register when it is used often enough in one region; the threshold and region are not yet measured.",
-   "experiment": "Count the zero uses per region in the sibling body; try separating the zero-using statements into different blocks; run a count probe.",
+   "explanation": "c2 CSEs a constant into a register when it is used often enough in one region; the threshold and region are not yet measured. Mechanism measured by the Speedy Blupi 1 project: VC5-RA-09 (score = zero stores - materialisations; positive keeps the register).",
+   "experiment": "See VC5-RA-09: count zero stores and materialisations in the range.",
    "not_when": "",
    "evidence": {
     "examples": [
@@ -997,6 +1002,39 @@
     ]
    },
    "keywords": "strlen empty string test scasb byte compare canonicalise"
+  },
+  {
+   "id": "VC5-EXP-11",
+   "section": "expr",
+   "tier": "INDICATED",
+   "scope": "general",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "By-value struct arguments: field-assignment order decides constant preloads and dead stores",
+   "symptoms": {
+    "any": [
+     "store_reorder",
+     "regalloc_only",
+     "native_more_stack",
+     "native_fewer_stack"
+    ]
+   },
+   "symptom": "Constant RECT/POINT-like by-value arguments: an extra frame slot with one dead store of a shared zero, or the preloaded constants of the other argument in rotated scratch registers.",
+   "construct": "Named struct locals with field assignments (and their order: the later-pushed argument first; top before left) versus helper temporaries or brace initialisers.",
+   "explanation": "VC5 /O2 promotes the fields of a local struct used only as a by-value argument. Initialising the later-pushed argument first makes c2 preload its constants before the earlier argument's stores; when two fields share constant 0 and the offset-0 field is assigned first, one field store survives as a dead store into a frame slot.",
+   "experiment": "Write the argument structs as named locals with field assignments, initialise the later-pushed one first, try the field orders.",
+   "not_when": "Arguments with distinct or non-constant fields; helper temporaries when native stores each constant at its push site.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-SRC-03: CDecor::DrawMap strict via field-assigned src/dst RECT locals",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@5aa5251:msvc5kb/catalog.json"
+     }
+    ]
+   },
+   "keywords": "struct by value argument rect point field assignment order dead store preload"
   },
   {
    "id": "VC5-CTL-01",
@@ -1359,6 +1397,38 @@
     ]
    },
    "keywords": "goto error cleanup block layout label end return false"
+  },
+  {
+   "id": "VC5-CTL-10",
+   "section": "control",
+   "tier": "INDICATED",
+   "scope": "general",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "An OR chain inside an outer && (even a constant one) ends with an inverted last test",
+   "symptoms": {
+    "any": [
+     "branch_flip",
+     "block_reorder",
+     "condition_mirrored"
+    ]
+   },
+   "symptom": "`if (A || B || ... || E) X else Y` with a shared tail: ours ends the chain with `je X` and places Y first; native ends with `jne Y`, X falls through. Arm order, De Morgan and `!(...)` forms are inert.",
+   "construct": "`if (!b && (A || ... || E))` with b a FALSE-initialised flag never set (constant-folded) versus the bare OR chain.",
+   "explanation": "A bare OR chain is lowered `if A goto X; ...; if E goto X;` with the else arm following; inside an outer && it ends `if E goto X; goto Y; X:`, which c2 turns into `if !E goto Y`, also when the other && term is a constant.",
+   "experiment": "When an OR chain's last test is inverted, look for an ancestor/debug-body condition with an extra && term (a flag that is constant in this build) and restore it.",
+   "not_when": "Single conditions and AND chains already fall into the then arm.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-SRC-04: AddCDPath strict via Planet Blupi's constant !bDaniel && term",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@5aa5251:msvc5kb/catalog.json"
+     }
+    ]
+   },
+   "keywords": "or chain && constant flag branch inverted last test fall through tail"
   },
   {
    "id": "VC5-INL-01",
@@ -2136,6 +2206,16 @@
    "evidence": {
     "examples": [
      {
+      "function": "de_memory.h (the Jupiter bdefs.h includes it; our reduced LT1 headers did not): restoring it closed Rotate_Init (effects.cpp, Client) and, with the debug-body fMove local, GrowDim (MoveObject.cpp, Server) with no losses",
+      "image": "Client.exe+Server.dll",
+      "ref": "recon/results/20261018T125118914961Z-worker-18e793fe46c7.json"
+     },
+     {
+      "function": "dsys_interface.h (ancestor bdefs/dsys chain, DE_CLIENT_COMPILE conditionals) shifts Huffman.cpp front-end ids by +77 in Client but +31 in Server: genuine headers create per-image id differences (the PopSmallest / collision.cpp Client-vs-Server contradictions need exactly such per-image context); the whole interface alone loses Save",
+      "image": "Client.exe+Server.dll",
+      "ref": "candidates/codex-p-fe/REPORT.md (Codex worker, 2026-10-18)"
+     },
+     {
       "function": "BLUPI-CTX-02: decor.h unused anonymous union removed -> BlupiStep 117 fixed differences -> 0, whole tree 324/324 accepted",
       "image": "BLUPI.EXE (Speedy Blupi 1)",
       "ref": "blupi_recon@94f57cc:docs/LAYOUT_DEBT.md"
@@ -2187,10 +2267,47 @@
       "function": "MaybeCollideWorldModel (with the GrowDim fMove local): X/Y/Z product keys need (F(matrix_tmp) ^ F(pos2)) & 0xC == 4: genuine cost 5..7 before the locals (both domains) or 12..15 back-end only; 4/4 locked key predictions",
       "image": "Client.exe",
       "ref": "candidates/codex-c2counter/REPORT.md (Codex compiler study, 2026-10-18)"
+     },
+     {
+      "function": "collision.cpp (6 rows): every deciding dependency is front-end; Server and Client need conflicting sphere/plane orders, so no uniform declaration block fixes both (per-image context, VC5-CTX-09)",
+      "image": "Client.exe+Server.dll",
+      "ref": "candidates/codex-p-collision/REPORT.md (Codex worker, 2026-10-18)"
      }
     ]
    },
    "keywords": "count window period inequality id hash front-end back-end predictor declaration cost"
+  },
+  {
+   "id": "VC5-CTX-11",
+   "section": "context",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Front-end id costs of declarations, and a local static's $S suffix reads the counter directly",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "sib_order",
+     "x87_operand_order"
+    ]
+   },
+   "symptom": "You need the exact number of front-end symbol ids a header, declaration block or include adds before a function (VC5-CTX-10 cost).",
+   "construct": "extern/global/typedef, prototypes, enums, structs, guarded headers, unused locals, unused inline functions.",
+   "explanation": "Measured on fresh micros (VC5 SP3 /GX /O2): extern, global or typedef 1; prototype without parameters 1, with two parameters (named or unnamed) 3; enum with three enumerators 4; empty or two-field struct 7; opening an empty guarded header 1; unused local 1; unused inline function returning a constant 2 (one parameter 3). A function-local static's COFF symbol suffix (name$S<number>) IS its front-end id, so the counter can be read from any object without counting declarations.",
+   "experiment": "Compile the candidate, read the $S suffix of a local static in or near the target before and after a header/include change: the difference is the exact id cost. Compare with the cost the c2trace predictor requires. Our vc5phase calib numbers (named parameters, inline shells) are approximations of these.",
+   "not_when": "Templates, classes with members and special members are not measured.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-CTX-04: micro costs; CButton::Create ttypes$S34693 suffix equals its front-end id",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@5aa5251:msvc5kb/catalog.json"
+     }
+    ]
+   },
+   "keywords": "declaration cost symbol id counter local static suffix $S readout header include"
   },
   {
    "id": "VC5-RA-01",
@@ -2390,6 +2507,11 @@
       "function": "WriteEndUpdateInfo / CSoundMgr::Update: the SIBs are decided by the ids of Dynarray.h `_i` (CMoArray::Insert) and `_tPtr` (_AllocateTArray); reversing those inputs in memory makes both exact with no other change [c2.exe: sort 0x40922a, comparator 0x408d58, keys 0x4071f1/0x405301/0x4053bf, address formation 0x410f45]",
       "image": "Client.exe",
       "ref": "candidates/codex-c2colour/REPORT.md (Codex compiler study, 2026-10-18)"
+     },
+     {
+      "function": "BLUPI-CTX-03: independent reconstruction of the same key/sort mechanism (key = cost<<16 | H, unsigned descending merge sort); for two equal-cost operands only the highest differing bit of the XOR-ed ids decides",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@5aa5251:docs/COMPILER_STUDY.md"
      }
     ]
    },
@@ -2422,6 +2544,11 @@
       "function": "PopSmallest `_nodes` -> esi, `_iSmallest` -> edi, `_tPtr` -> ebx; 118 picks, 221 queue insertions, zero model disagreements [c2.exe picker 0x41b785, queue insertion 0x41b6fa, ordinal 0x416a8d]",
       "image": "Client.exe",
       "ref": "candidates/codex-c2colour/REPORT.md (Codex compiler study, 2026-10-18)"
+     },
+     {
+      "function": "BLUPI-ALLOC-01/02: same queue order and penalty-minimising colour choice measured independently",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@5aa5251:msvc5kb/micros/alloc"
      }
     ]
    },
@@ -2458,6 +2585,135 @@
     ]
    },
    "keywords": "inline renumber bucket hash 1024 symbol id helper local sib order"
+  },
+  {
+   "id": "VC5-RA-09",
+   "section": "regalloc",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Pooled zero: memory zero stores share one register only at a positive score",
+   "symptoms": {
+    "any": [
+     "immediate_differs",
+     "native_more_loads",
+     "native_fewer_loads",
+     "regalloc_only",
+     "saved_regs_differ"
+    ]
+   },
+   "symptom": "Ours hoists `xor reg,reg` and uses the register for `mov [m],reg` stores and `cmp [m],reg` tests; native stores immediate 0 and tests with `mov reg,[m]; test reg,reg` (or the reverse).",
+   "construct": "The number of member zero stores (`m_x = 0`, `= FALSE`), zero materialisations and zero compares in one range of the function.",
+   "explanation": "c2 interns eligible memory zero operands as one function-wide virtual constant before colouring and scores the surviving range: each zero store +1, each materialisation -1, zero compares 0; a positive range keeps a register, 0 or less spills back to immediates. Late in allocation a callee-saved register below an aggregate score of 3 is demoted again (definitions deleted, immediates restored).",
+   "experiment": "Count zero stores / materialisations in the range: one store more or less flips the shape. Read the native code at each zero site before removing or adding anything.",
+   "not_when": "When native keeps every zero store, the score difference comes from range splitting or another block, not from a missing statement.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-REG-09 / BLUPI-ALLOC-05: CDecor::Build zero range of 9 references at score +1; constants_equal vs constants_plus_one demotion at score 2 vs 3",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@5aa5251:msvc5kb/catalog.json"
+     }
+    ]
+   },
+   "keywords": "zero constant pooled xor register immediate store score demotion"
+  },
+  {
+   "id": "VC5-RA-10",
+   "section": "regalloc",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "A byte load is a rotor temp only when it must survive a destructive update",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "reorder_regalloc"
+    ]
+   },
+   "symptom": "One temp-rotor step is missing (VC5-RA-01 shift closes it) while the suspected value's bytes already match.",
+   "construct": "`if (T[r][p] == 0)` after `p++` (compare-only: scratch pick) versus forms that keep the old value across the update (`T[r][p++ + 1]`), or a local holding the old index (`i = p++`, a 32-bit address temp).",
+   "explanation": "c2 keeps an 8-bit memory value that must survive a destructive index update in the same expression as an independent copy tuple that takes a rotor register; compare-only uses, named locals and assignments inside the condition fold to the scratch picker (VC5-RA-02) and do not advance the rotor.",
+   "experiment": "In `c2trace assigns` read the tuple width and source kind, not only the register: an edx assignment can be the wrong tuple.",
+   "not_when": "Store-first sequences stayed scratch loads in all 50 tested shapes.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-REG-10: TreatEventBase 8 -> fewer bytes via the destructive-update form",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@5aa5251:msvc5kb/catalog.json"
+     }
+    ]
+   },
+   "keywords": "byte load temp rotor destructive update increment scratch"
+  },
+  {
+   "id": "VC5-RA-11",
+   "section": "regalloc",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Stack homes: grouped by size, ordered by reference weight with history-dependent ties",
+   "symptoms": {
+    "any": [
+     "stack_slot_differs",
+     "frame_differs",
+     "displacement_differs"
+    ]
+   },
+   "symptom": "Two equal-size locals have exchanged stack offsets although their final reference counts are equal.",
+   "construct": "Real operand traversal (which local is referenced when), not declaration order.",
+   "explanation": "c2 groups stack homes by increasing size; each reference increments a node's weight and moves it backward only past strictly lighter same-size predecessors; exact ties keep the current order, which records earlier transient overtakes. The list is then packed with a backward ordinary-slot search. Large frames, fixed homes and interference can modify offsets later.",
+   "experiment": "Compare the stack-reference stream of native and ours (compiler_kb.py try --frame): the first divergence in reference order is the source construct to change; declaration reordering is not a substitute.",
+   "not_when": "Arrays follow VC5-LOC-07; block-scope reuse VC5-LOC-03.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-ALLOC-03: slots_ab / slots_decl_ba / slots_b_extra micros",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@5aa5251:msvc5kb/micros/alloc"
+     }
+    ]
+   },
+   "keywords": "stack slot home offset order weight reference tie local frame"
+  },
+  {
+   "id": "VC5-RA-12",
+   "section": "regalloc",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "A real last use, not a lexical scope, frees a callee-saved colour across calls",
+   "symptoms": {
+    "any": [
+     "saved_regs_differ",
+     "regalloc_only",
+     "frame_differs"
+    ]
+   },
+   "symptom": "Native uses one callee-saved register fewer (or a different one); adding braces or moving declarations changes nothing.",
+   "construct": "Where a value's last real use sits relative to calls: a scalar live across a call needs a preserved colour or memory; one dead before the call drops out of the global set.",
+   "explanation": "Pooled literals are function-wide; a local index crossing calls occupies a saved colour; moving its last actual use before those calls removes that occupancy and changes colouring elsewhere (penalties per VC5-RA-07). Pressure cuts protect already committed ranges; a later higher-priority range cannot change an earlier choice.",
+   "experiment": "Check each call-crossing value's last real use in native vs ours (`colour` shows saved-register picks); look for a genuine source position of that use. Never move observable state writes just to improve bytes.",
+   "not_when": "Constants can be rematerialised at a last use instead.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-ALLOC-04/07/08/09: call_live vs call_dead, clique_table vs table_index_dies micros",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@5aa5251:msvc5kb/micros/alloc"
+     }
+    ]
+   },
+   "keywords": "callee-saved last use call live range scope pressure colour"
   },
   {
    "id": "VC5-CPP-01",
@@ -2747,6 +3003,11 @@
    "not_when": "Constant/sign-fold residues (VC5-X87-02/03) are tree-shape questions, not operand order.",
    "evidence": {
     "examples": [
+     {
+      "function": "quat_ConvertToMatrixTransposed (model_construct.cpp, Server 11 B): its sibling-attested inline helper defined before #include \"quat_lt1.h\" changes the deciding front-end ids -> strict, no losses (Codex worker codex-p-x87)",
+      "image": "Server.dll",
+      "ref": "recon/results/20261018T125840529501Z-worker-da322967bfe4.json"
+     },
      {
       "function": "ic_UncompressSuperRotation (Server 4 B): forcing one sort comparison reverses exactly `fld [eax]; fmul [ecx]` -> `fld [ecx]; fmul [eax]`; deciding ids `_forward` 32449 / `_up` 32448; 16/16 held-out K predictions [c2.exe lowering 0x462ba7, opcode choice 0x45f3df]",
       "image": "Server.dll",

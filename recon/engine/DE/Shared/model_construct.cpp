@@ -1163,7 +1163,8 @@ void model_BuildAllNodeArray(Model *pModel)
         ++*(unsigned long *)((unsigned char *)pModel + 0x90);
 }
 
-#include "quat_lt1.h"
+// OURS: group the sibling-attested inline helper before the quaternion header.
+// Exact original declaration placement is unknown; this source context passes local strict verification.
 // Genuine Shogo Linux ELF symbol quat_ConvertToMatrixTransposed__FPfPA3_f
 // (float *, float [4][4]) supplies this routine. Native Server 0x14e40 stores the
 // transposed matrix column by column (xy-wz -> m[1][0], xy+wz -> m[0][1]); its
@@ -1211,6 +1212,9 @@ __inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 	mat[0][3] = mat[1][3] = mat[2][3] = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
 	mat[3][3] = 1.0f;
 }
+
+#include "quat_lt1.h"
+
 // Private ordinary-source fragment for Client.exe 0x37940 / Server.dll 0x14baf.
 // Provenance: BINARY_DECOMPILED, guided by the pinned AVP2 transformmaker sibling.
 // All `ours_` type, function, global, and member spellings below are invented labels.

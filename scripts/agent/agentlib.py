@@ -82,13 +82,21 @@ def write_json(path, value):
 
 @contextlib.contextmanager
 def exclusive(path):
-    """Create-exclusive lock file holding our PID; refuses (FileExistsError) when held."""
+    """Create-exclusive lock file holding our PID; refuses (LockHeld) when held. A lock whose recorded PID no
+    longer runs (a killed or cancelled worker) is reclaimed once; a lock without a PID yet stays held."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:
-        raise LockHeld('Lock held: %s (pid %s)' % (path, _read_pid(path)))
+        pid = _read_pid(path)
+        if not (pid.isdigit() and not running(int(pid))):
+            raise LockHeld('Lock held: %s (pid %s)' % (path, pid))
+        try:
+            path.unlink()                                  # stale: owner process is gone
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except (FileExistsError, FileNotFoundError):
+            raise LockHeld('Lock held: %s (pid %s)' % (path, _read_pid(path)))
     try:
         os.write(fd, str(os.getpid()).encode())
         os.close(fd)
@@ -106,6 +114,30 @@ def _read_pid(path):
         return Path(path).read_text().strip()
     except OSError:
         return '?'
+
+
+def running(pid):
+    """True while a process with this PID runs (access denied counts as running: never reclaim on doubt)."""
+    if os.name == 'nt':
+        import ctypes
+        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+        kernel.OpenProcess.restype = ctypes.c_void_p
+        handle = kernel.OpenProcess(0x00100000, False, pid)        # SYNCHRONIZE only, never terminate
+        if not handle:
+            return ctypes.get_last_error() == 5                    # access denied: conservatively live
+        kernel.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+        try:
+            return kernel.WaitForSingleObject(handle, 0) != 0
+        finally:
+            kernel.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
 
 
 def ensure_consistent():
