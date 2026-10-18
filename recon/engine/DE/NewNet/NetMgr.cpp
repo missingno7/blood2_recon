@@ -77,7 +77,7 @@ WORD GetWordCRC(char *pData, WORD dataLen)	// char*: Shogo Linux GetWordCRC__FPc
 // Is this one of our group packets?
 BOOL IsGroupPacket(CPacket *pPacket)
 {
-	if((pPacket->m_Data[0] & 0x3F) == 1 && pPacket->m_Data[1] == 3)
+	if((pPacket->GetPacketID()) == 1 && pPacket->m_Data[1] == 3)
 		return TRUE;
 
 	return FALSE;
@@ -607,7 +607,7 @@ BOOL CNetMgr::GetPacket(CPacket *pPacket)
 		{
 			pQueued = pConn->m_Unk4CQueue.GetNext(pos);
 
-			memcpy(pPacket->m_Data.GetArray(), pQueued->m_pData, pQueued->m_Unk_10);
+			memcpy(pPacket->GetData(), pQueued->m_pData, pQueued->m_Unk_10);
 			pPacket->m_DataLen = (D_WORD)pQueued->m_Unk_10;
 			pPacket->m_ReadWritePos = 1;
 			pPacket->m_pSender = pConn;
@@ -632,7 +632,7 @@ BOOL CNetMgr::GetPacket(CPacket *pPacket)
 					headerLen = 6;
 
 				pPacket->m_DataLen = (D_WORD)(pQueued->m_Unk_10 - headerLen);
-				memcpy(pPacket->m_Data.GetArray(), pQueued->m_pData, pPacket->m_DataLen);
+				memcpy(pPacket->GetData(), pQueued->m_pData, pPacket->m_DataLen);
 
 				pConn->m_SentQueue.RemoveAt(pQueued);
 				AddPacketToFreeList(pQueued);
@@ -675,7 +675,7 @@ BOOL CNetMgr::LagOrSend(CPacket *pPacket, CBaseConn *idSendTo, DBYTE oldPacketID
 		// Add it as a latent packet on this connection
 		pLatent = m_LatentPacketBank.Allocate();
 		pLatent->m_Packet.Init(pPacket->m_DataLen + 50, MAX_PACKET_LEN);
-		memcpy(pLatent->m_Packet.m_Data.GetArray(), pPacket->m_Data.GetArray(), pPacket->m_DataLen);
+		memcpy(pLatent->m_Packet.m_Data.GetArray(), pPacket->GetData(), pPacket->m_DataLen);
 		pLatent->m_Packet.m_DataLen = pPacket->m_DataLen;
 		pLatent->m_Packet.m_ReadWritePos = pPacket->m_ReadWritePos;
 		idSendTo->m_Latent.AddTail(pLatent);
@@ -794,6 +794,16 @@ public:
 				m_pPacket = NULL;
 		}
 
+	// OURS: Mac PacketLenRestore::Init at 0x45834 copies +0x34/+0x38 and returns 1.
+	// Keep this reconstruction's existing class name; BOOL return is inferred.
+	BOOL Init(CPacket *pPacket)
+	{
+		m_pPacket = pPacket;
+		m_DataLen = pPacket->m_DataLen;
+		m_Pos = pPacket->m_ReadWritePos;
+		return TRUE;
+	}
+
 			~CPacketRestore()
 		{
 				if(m_pPacket)
@@ -819,9 +829,7 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 	// Guaranteed packets get their frame number at the end.
 	if(pPacket->m_Data[0] & MESSAGE_GUARANTEED)
 	{
-		restore.m_pPacket = pPacket;
-		restore.m_DataLen = pPacket->m_DataLen;
-		restore.m_Pos = pPacket->m_ReadWritePos;
+		restore.Init(pPacket);
 		pPacket->WriteDWord(idSendTo->m_OutgoingFrame);
 	}
 
@@ -844,7 +852,7 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 		if(!(idSendTo->m_ConnFlags & CONNFLAG_LOCAL))
 		{
 			pQueued = GetFreeQueuedPacket(pPacket->m_DataLen);
-			memcpy(pQueued->m_pData, pPacket->m_Data.GetArray(), pPacket->m_DataLen);
+			memcpy(pQueued->m_pData, pPacket->GetData(), pPacket->m_DataLen);
 			pQueued->m_Unk_10 = pPacket->m_DataLen;
 			pQueued->m_FrameCode = idSendTo->m_OutgoingFrame;
 			idSendTo->m_SendQueue.AddTail(pQueued);
@@ -860,7 +868,7 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 	}
 
 	NetDebugOut2(idSendTo, 5, "Sent packet %d to connection %p (packet ID %d (%d), length %d).",
-		idSendTo->m_OutgoingFrame, idSendTo, pPacket->m_Data[0] & 0x3F, pPacket->m_Data[0], pPacket->m_DataLen);
+		idSendTo->m_OutgoingFrame, idSendTo, pPacket->GetPacketID(), pPacket->m_Data[0], pPacket->m_DataLen);
 
 	// Throttle to the send bandwidth: drop unguaranteed packets, and guaranteed ones by chance.
 	if(g_CV_SendBandwidth)
@@ -930,7 +938,7 @@ BOOL CNetMgr::ReallySendPacket(CPacket *pPacket, CBaseConn *idSendTo)
 			}
 		}
 
-	return idSendTo->m_pDriver->SendPacket(pPacket->m_Data.GetArray(), pPacket->m_DataLen,
+	return idSendTo->m_pDriver->SendPacket(pPacket->GetData(), pPacket->m_DataLen,
 			pPacket->m_Data.GetSize() - pPacket->m_DataLen, idSendTo);
 }
 
@@ -974,7 +982,7 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 	{
 		++pSender->m_nPacketsReceived;
 		NetDebugOut2(pSender, 4, "Got packet %d from connection %p (packet ID %d, length %d).",
-			pSender->m_nPacketsReceived, pSender, pPacket->m_Data[0] & 0x3F, pPacket->m_DataLen);
+			pSender->m_nPacketsReceived, pSender, pPacket->GetPacketID(), pPacket->m_DataLen);
 
 		if(CheckGuaranteedInternal(pSender, pPacket) || CheckUnguaranteedInternal(pSender, pPacket))
 			return FALSE;
@@ -991,7 +999,7 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 			return FALSE;
 
 		packetCRC = *((D_WORD*)&pPacket->m_Data[pPacket->m_DataLen - 2]);
-		calcCRC = GetWordCRC((char*)pPacket->m_Data.GetArray(), pPacket->m_DataLen - 2);
+		calcCRC = GetWordCRC((char*)pPacket->GetData(), pPacket->m_DataLen - 2);
 		if(packetCRC != calcCRC)
 		{
 			NetDebugOut2(pSender, 1, "Bad CRC packet .. first byte %d.", (char)pPacket->m_Data[0]);
@@ -1026,7 +1034,7 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 				// Hold onto it until we get the frames before it.
 				pQueued = GetFreeQueuedPacket(pPacket->m_DataLen);
 				pQueued->m_Unk_10 = pPacket->m_DataLen;
-				memcpy(pQueued->m_pData, pPacket->m_Data.GetArray(), pPacket->m_DataLen);
+				memcpy(pQueued->m_pData, pPacket->GetData(), pPacket->m_DataLen);
 				pQueued->m_FrameCode = frame;
 				SortPacketIntoList(pSender->m_SentQueue, pQueued);
 			}
@@ -1036,7 +1044,7 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 		}
 
 		NetDebugOut2(pSender, 4, "Got packet %d from %p (packet ID %d (%d), length %d).",
-			pSender->m_AckFrame, pSender, pPacket->m_Data[0] & 0x3F, pPacket->m_Data[0], pPacket->m_DataLen);
+			pSender->m_AckFrame, pSender, pPacket->GetPacketID(), pPacket->m_Data[0], pPacket->m_DataLen);
 
 		if(CheckGuaranteedInternal(pSender, pPacket))
 			return FALSE;
@@ -1054,7 +1062,7 @@ BOOL CNetMgr::HandleReceivedPacket(CPacket *pPacket, CBaseConn *pSender, BOOL bM
 	else
 	{
 		NetDebugOut2(pSender, 4, "Got packet from %p (packet ID %d, length %d).",
-			pSender, pPacket->m_Data[0] & 0x3F, pPacket->m_DataLen);
+			pSender, pPacket->GetPacketID(), pPacket->m_DataLen);
 
 		trailer = 0;
 		if(pSender->m_ConnFlags & CONNFLAG_CRC)

@@ -228,6 +228,25 @@ DWORD HBNode::Count()
 // HuffmanBuilder
 // ------------------------------------------------------------------ //
 
+// OURS: Shogo Linux orders PopSmallest before HuffmanBuilder::Begin;
+// Blood II placement remains a source-order hypothesis.
+static HBNode* PopSmallest(CMoArray<HBNode*> &nodes)
+{
+    DWORD i, iSmallest;
+    HBNode *pRet;
+
+    iSmallest = 0;
+    for(i=0; i < nodes.GetSize(); i++)
+    {
+        if(nodes[i]->m_Count < nodes[iSmallest]->m_Count)
+            iSmallest = i;
+    }
+
+    pRet = nodes[iSmallest];
+    nodes.Remove(iSmallest);
+    return pRet;
+}
+
 DRESULT HuffmanBuilder::Begin()
 {
     memset(m_Counts, 0, sizeof(m_Counts));
@@ -252,9 +271,12 @@ DRESULT HuffmanBuilder::FeedData(void *pData, DWORD len)
 
 BOOL HuffmanBuilder::Save(DStream *pStream)
 {
+    // Source-order hypothesis from Shogo Linux's unoptimized local allocation; names remain OURS.
+    // Both sibling builds store the node count in a 16-bit local.
     CMoArray<HBNode*> nodes;
-    HBNode *pNode, *pSmallest1, *pSmallest2;
-    DWORD i, nNodes;
+    DWORD i;
+    HBNode *pNode, *pSmallest2, *pSmallest1;
+    unsigned short nNodes;
 
     for(i=0; i < 256; i++)
     {
@@ -281,21 +303,6 @@ BOOL HuffmanBuilder::Save(DStream *pStream)
 
 
 // Removes and returns the node with the smallest count.
-static HBNode* PopSmallest(CMoArray<HBNode*> &nodes)
-{
-    DWORD i, iSmallest;
-    HBNode *pRet;
 
-    iSmallest = 0;
-    for(i=0; i < nodes.GetSize(); i++)
-    {
-        if(nodes[i]->m_Count < nodes[iSmallest]->m_Count)
-            iSmallest = i;
-    }
-
-    pRet = nodes[iSmallest];
-    nodes.Remove(iSmallest);
-    return pRet;
-}
 
 
