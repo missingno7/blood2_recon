@@ -34,6 +34,9 @@ python scripts/c2trace/c2trace.py build-stub                          # once; th
 python scripts/c2trace/c2trace.py capture NAME Huffman.cpp --module Client.exe [--src CAND]
 python scripts/c2trace/c2trace.py assigns NAME PopSmallest --module Client.exe   # c2.exe temp register choices
 python scripts/c2trace/c2trace.py shift NAME PopSmallest --module Client.exe     # rotor step that closes a residue (VC5-RA-01)
+python scripts/c2trace/c2trace.py colour NAME PopSmallest --module Client.exe    # SIB inputs/sort keys, callee-saved picks (VC5-RA-06/07)
+python scripts/c2trace/c2trace.py keys NAME PopSmallest --module Client.exe      # expression-key comparisons with symbol ids
+python scripts/c2trace/c2trace.py predict ... --native-profile                   # id shifts / declaration cost giving the native order (VC5-CTX-10)
 python scripts/agent/receipts.py --stage "20261017T*" > list.txt     # commit: receipts + the fact files they need
 ```
 
@@ -169,6 +172,27 @@ Parked with evidence (next experiments in the rules named):
   gr_SetupTransformation (1 symbol), internal_Pow / CheckIntersectOnMovement (count-unreachable: source form),
   CSoundMgr ctor (CPacket header family), w_DoLightLookup (best private 839 -> 539 / 1174 -> 959),
   ic_ReadCompressWorldPosition (x87), ours_InterpolateAnimNodesRecursive (VC5-CPP-06 atexit stubs).
+
+## Compiler study: how c2.exe decides (2026-10-18)
+
+Codex study lanes traced VC5 SP3 c2.exe (read-only binary, debugger perturbations in process memory only) and turned
+the mechanisms into rules and `scripts/c2trace` commands; every claim below was verified causally (forcing one
+compiler decision changes exactly the predicted bytes) and by locked predictions.
+
+| Mechanism | Rule | Tool |
+|---|---|---|
+| Temp registers: preference, per-function eax/ecx/edx rotor, first free (blupi_recon) | VC5-RA-01..05 | `assigns`, `shift`, `map` |
+| Commutative operands (SIB base/index, x87 operand order) sorted by hashed symbol-id keys, F(id) = (id ^ id>>16) & 0xffff | VC5-RA-06, VC5-X87-04 | `keys`, `force` |
+| Callee-saved registers: graph colouring scored by copy affinity, queue by priority then reverse-tuple ordinal | VC5-RA-07 | `colour` |
+| Inline expansion renumbers callee symbols by hash bucket (id & 1023) | VC5-RA-08 | (trace scripts in candidates/codex-dynarray) |
+| Count windows = inequality on hashed ids (not a period); front-end vs back-end domains; required genuine declaration cost | VC5-CTX-10 | `predict --native-profile`, `probe` |
+| x87 lowering by stack residence, fxch by the physical permutation pass | VC5-X87-04 | `x87 [--physical]` |
+
+Applied the same day: internal_Equals (shift said +2 temps; the debug form adds exactly 2 -> strict), Rotate_Init
+(predictor said genuine cost +15; the ancestor include plus registration prototypes give exactly +15 -> strict).
+Insight: PopSmallest needs opposite comparison results in Client and Server from identical ids, so no declaration
+count fixes both: the original builds differed in per-image context. Residue map of all 59 small engine rows
+(candidates/codex-residues): register choice and x87 order dominate; every count window is a front-end one.
 
 ## Extending it
 

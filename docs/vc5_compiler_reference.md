@@ -660,7 +660,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Source construct:** Not this function's source: the number of symbols declared in the translation unit (declarations, prototype parameters, struct/enum tags, locals and labels of earlier functions, inline-expansion copies, float constants, each distinct header file opened).
 
-**Why:** c1xx numbers every symbol from one TU-wide counter; c2 continues the same counter for its own temporaries after the whole TU's front end. Register/operand tie-breaks depend on bits of these absolute numbers (windows of 16/64/256 observed). Names, comments, blank lines and #defines do not count. Measured: one extra declaration before the file moves ~1% of strict functions.
+**Why:** c1xx numbers every symbol from one TU-wide counter; c2 continues the same counter for its own temporaries after the whole TU's front end. Register/operand tie-breaks depend on bits of these absolute numbers (windows of 16/64/256 observed). Names, comments, blank lines and #defines do not count. Measured: one extra declaration before the file moves ~1% of strict functions. Mechanism for SIB/commutative order: VC5-RA-06 (hashed symbol-id sort keys); windows: VC5-CTX-10.
 
 **Experiment:** In a scratch copy, add K dummy `extern int` declarations (forced include, K = 1..256) and see whether the native code appears; place them at the end of the TU to test back-end numbers only, or just before the function to test its front-end numbers. Then look for the missing *genuine* declarations (headers, members, locals, include files).
 
@@ -768,6 +768,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Do not apply when:** Never remove a type/member the original code uses; never add filler to compensate (VC5-NEG-03).
 
+### VC5-CTX-10 — Count windows are an inequality on hashed ids, not a period
+
+*Evidence: MICRO; scope: tu-context; flags: any.*
+
+**Symptom:** vc5phase scan shows strict windows such as K=5,13,21,37 that look periodic but skip some members (K=29).
+
+**Source construct:** How many genuine symbols precede the deciding variables (front-end ids) or how many back-end numbers precede a compiler temporary.
+
+**Why:** Adding K symbols shifts the ids that feed VC5-RA-06's hash; whether the sorted order flips is the exact inequality between F(id+K) XOR terms, which is only roughly periodic. The front-end and back-end domains shift differently (declarations before the function move both; constructs after it move only back-end numbers). If two images compiled from the same source need opposite results from the same ids, no single count fixes both: the original builds differed in per-image declaration context or source form.
+
+**Experiment:** Run the counter predictor (scripts/c2trace) to get the required id relation per domain, convert it to genuine declaration cost with `vc5phase.py calib` (extern +1, prototype +3, enum(3) +4, struct ~+7, function +5, inline expansion ~+7), then look for declarations of that cost and position in genuine headers / symbol lists. Never keep filler.
+
+**Do not apply when:** Residues that no count moves (source form, VC5-RA-07 colouring, x87).
+
 ## Register allocation (c2.exe model)
 
 ### VC5-RA-01 — Temp registers: preference, then a per-function eax/ecx/edx rotor, then first free
@@ -840,6 +854,48 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Do not apply when:** Callees that read the struct as a unit; arguments that are existing variables.
 
+### VC5-RA-06 — Commutative operands are sorted by hashed symbol-ID keys; the order decides SIB base/index
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** Same effective address with SIB base and index commuted (or commutative operands swapped) and nothing else different; the choice flips when unrelated declarations are added, in irregular windows of K.
+
+**Source construct:** The front-end ids of the variables in the expression (assigned by the TU-wide counter in declaration / parse / template-instantiation order) and the recycled slot ids of compiler temporaries. For inlined helpers the ids are re-assigned at each inline level (VC5-RA-08).
+
+**Why:** c2 computes a 32-bit key per expression node: high half = expression cost/shape, low 16 bits = an XOR hash: for a source variable F(id) = (id ^ (id >> 16)) & 0xffff, for an expression the XOR of its operands' hashes with the opcode, for a definition-free compiler temporary its recycled internal slot id. Commutative operand lists are merge-sorted by these keys, unsigned descending; address formation then takes the sorted order as base/index. Verified causally on this compiler (reversing one comparison in process memory changes exactly the target byte) and by 40/40 predicted count-probe outcomes.
+
+**Experiment:** Use scripts/c2trace (`colour` prints each SIB with its sorted inputs and symbol ids; the counter predictor reports which ids decide a choice and which id shifts give the native order). Then look for the genuine source difference that changes those ids: declaration order of the variables, iterator/local scope in an inline helper, the order in which template members are instantiated, declarations before the function (front-end ids) or inline expansions after it (back-end ids).
+
+**Do not apply when:** Values in eax/ecx/edx temporaries follow the temp rotor (VC5-RA-01); callee-saved choices follow colouring (VC5-RA-07).
+
+### VC5-RA-07 — Callee-saved registers come from a graph-colouring pick scored by copy affinity
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** A value lives in esi where native uses edi (or ebx/ebp), with the same instructions otherwise.
+
+**Source construct:** Live sets, weighted uses across calls, copy relationships (a = b), and the order of definitions walked backwards through each block.
+
+**Why:** c2 colours live ranges from a priority queue (descending priority, then descending reverse-tuple ordinal assigned while walking block instructions backwards). For each node it scores the allowed registers: neighbours' copy-affinity weights, 100 x benefit for neighbours with a single allowed register, minus its own copy affinities; the first minimum in register order wins. A model built from captured inputs reproduced all 118 measured picks.
+
+**Experiment:** scripts/c2trace `colour` prints each pick with its allowed set and scores; change the genuine source property that feeds the score (a copy into a local, uses across a call, definition order).
+
+**Do not apply when:** Temporaries (VC5-RA-01), compare-only loads (VC5-RA-02), x87 stack slots.
+
+### VC5-RA-08 — Inline expansion renumbers the callee's symbols by hash bucket (id & 1023)
+
+*Evidence: MICRO; scope: general; flags: O2.*
+
+**Symptom:** A SIB or commutative-order residue inside an inlined helper (e.g. a container Insert expanded into a caller) whose deciding variables are the helper's locals; reordering the helper's definitions or declarations is inert.
+
+**Source construct:** The ids the helper's locals carry when each inline level is integrated: they are re-assigned at every inline step, so the whole TU's inline-allocation history before the site decides them.
+
+**Why:** When c2 integrates an inline body it re-numbers that body's symbols from the TU counter, walking a 1,024-bucket hash table in ascending bucket order (bucket = current id & 1023; chain order for equal buckets). Each nested inline level repeats this, so the final ids that feed the VC5-RA-06 sort keys follow (old_id & 1023) of the previous level, not the original declaration order. A helper local declared earlier can therefore end up with the larger id (the strict WriteEndUpdateInfo shows exactly that).
+
+**Experiment:** Trace the renumber groups for the residue (which inline levels assign the deciding ids, with old -> new ids and buckets), then look for the genuine source property that changes the old ids at the last level: inline nesting (a wrapper layer more/less), which helper expands in the caller first, earlier inline expansions in the TU (back-end counter). Header definition order alone is inert.
+
+**Do not apply when:** Variables of the function itself (not inlined) keep their front-end ids (VC5-CTX-10).
+
 ## C++ objects, templates and COMDATs
 
 ### VC5-CPP-01 — Strict bytes are not enough: the call must bind the same overload/COMDAT
@@ -900,7 +956,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Source construct:** TU context (VC5-CTX-01); occasionally the expression tree shape (VC5-MAC-03).
 
-**Why:** Measured: all 12 term orders of a dot product compile identically; the order follows the symbol counter.
+**Why:** Measured: all 12 term orders of a dot product compile identically; the order follows the symbol counter. Mechanism: VC5-X87-04 (hashed-id operand sort + residence lowering).
 
 **Experiment:** Run the count probe; if a window reaches it, look for missing declarations, not for term orders.
 
@@ -929,6 +985,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 **Why:** With the product parenthesised, VC5 evaluated it first (the /Od order) and dropped the sign fold; without parentheses it evaluated a first and folded c into -c. Neither spelling reproduced native, which evaluates a first without the fold.
 
 **Experiment:** Try parenthesisation only as an evaluation-order lever; the sign fold itself was not reached by spelling (order, 2.0 / 2 divisors, double constants, casts) or by the TU's -0.5 constant (removing it changed nothing).
+
+### VC5-X87-04 — x87 operand order: hashed-id operand sort, then lowering by stack residence
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** `fld a; fmul b` versus `fld b; fmul a`, fsub versus fsubr, or an fxch placed differently, in otherwise identical x87 code; often flips with count probes.
+
+**Source construct:** The front-end ids of the operands (declaration order/count before the function, file statics, parameters) and whether an operand is already on the x87 stack when the operation is lowered.
+
+**Why:** Commutative x87 operations go through the same expression-key merge sort as integer operands (VC5-RA-06: low 16 bits of the key = F(id) XOR the opcode, larger unsigned key first). The lowering step then chooses ordinary, reversed or popping opcodes from operand residence: when both operands are on the virtual stack it compares the current top's alias with the right operand's; a resident right operand alone gives the reversed form plus a swap; fxch insertion follows a later physical permutation pass. 559 lowering decisions in all 19 x87 residue rows reproduced with zero disagreements; 36/36 locked predictions.
+
+**Experiment:** scripts/c2trace `keys` / `predict --native-profile --x87` for the deciding sort and `x87 NAME SYMBOL [--physical]` for residence/opcode/fxch decisions; then change the genuine source property: declarations before the function (id shift, VC5-CTX-10), which value is computed first (residence), product/constant tree shape (VC5-X87-03).
+
+**Do not apply when:** Constant/sign-fold residues (VC5-X87-02/03) are tree-shape questions, not operand order.
 
 ## Flags and compiler builds
 

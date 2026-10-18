@@ -1286,6 +1286,7 @@ dtxmgr.obj	?dtx_Destroy@@YAXPAUTextureData_t@@@Z	0x229b0	160	EXACT_MATCH	recon/e
 dutil.obj	?du_UpperStrcmp@@YAHPBD0@Z	0x22a50	80	EXACT_MATCH	recon/engine/units/dutil/dutil.cpp
 effects.obj	?InitPan@@YAPAXPAUSurfaceData_t@@HPAPAD@Z	0x22aa0	80	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Pan_Term@@YAXPAX@Z	0x22d10	16	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
+effects.obj	?Rotate_Init@@YAPAXPAUSurfaceData_t@@HPAPAD@Z	0x22d40	128	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Rotate_Term@@YAXPAX@Z	0x22ff0	16	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Warble_Init@@YAPAXPAUSurfaceData_t@@HPAPAD@Z	0x23000	96	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Warble_Term@@YAXPAX@Z	0x23110	16	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
@@ -1453,6 +1454,7 @@ intersect_line.obj	??_H@YGXPAXIHP6EX0@Z@Z	0x1460	48	EXACT_MATCH	recon/engine/DE/
 lasm.obj	?internal_Add@@YAXPAULAsmMgr_t@@@Z	0x31be0	48	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_Div@@YAXPAULAsmMgr_t@@@Z	0x31ce0	48	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_EqualZero@@YAXPAULAsmMgr_t@@@Z	0x31f30	112	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
+lasm.obj	?internal_Equals@@YAXPAULAsmMgr_t@@@Z	0x31d40	240	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_Greater@@YAXPAULAsmMgr_t@@@Z	0x31fa0	112	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_GreaterOrEqual@@YAXPAULAsmMgr_t@@@Z	0x32010	112	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_Less@@YAXPAULAsmMgr_t@@@Z	0x32080	112	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp

@@ -16,7 +16,7 @@ if os.name != "nt":
 
 K = ctypes.WinDLL("kernel32", use_last_error=True)
 C2 = Path(r"C:\tools\msvc5_sp3\VC\BIN\c2.exe")
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "scripts").is_dir())
 FUNC_MARK, ASSIGN, SET = 0x42A918, 0x435C37, 0x435F38
 ROTOR, ROTOR_LIST, ROTOR_FLAG = 0x491120, 0x491100, 0x48FB60
 REG = {1: "eax", 2: "ecx", 3: "edx", 4: "ebx", 5: "esp", 6: "ebp", 7: "esi", 8: "edi"}
@@ -122,12 +122,14 @@ class Process:
             raise ctypes.WinError(ctypes.get_last_error())
 
 
-def run(capdir: Path, breakpoints, on_hit, watch=(), on_watch=None):
+def run(capdir: Path, breakpoints, on_hit, watch=(), on_watch=None, dynamic_watch=False):
     """Run c2.exe on captured IL and return its object path.
 
     ``on_hit(proc, ctx, addr)`` runs before the breakpoint instruction and may
     change child memory. ``watch`` accepts up to four 4-byte hardware write
     watchpoints; events are reported through ``on_watch(proc, ctx, index)``.
+    OURS: ``dynamic_watch=True`` also fetches/commits debug registers in hit
+    handlers, allowing allocation-index replay to arm data watches dynamically.
     """
     capdir = Path(capdir).resolve()
     flags_file = capdir / "flags.txt"
@@ -150,6 +152,8 @@ def run(capdir: Path, breakpoints, on_hit, watch=(), on_watch=None):
         if f.is_file():
             shutil.copy2(f, work / f.name)
     obj = capdir / "trace.obj"
+    # OURS: a compiler/debugger failure must not reuse a prior diagnostic object.
+    obj.unlink(missing_ok=True)
     parts[parts.index("-il") + 1] = str(work / stem)
     parts = [p if not p.startswith("-Fo") else "-Fo" + str(obj) for p in parts]
     tmp = ROOT / "build" / "c2trace" / "tmp"
@@ -194,7 +198,10 @@ def run(capdir: Path, breakpoints, on_hit, watch=(), on_watch=None):
             status = DBG_CONTINUE
             if ev.Code == 5:  # EXIT_PROCESS_DEBUG_EVENT
                 exited = True
+                exit_code = ev.Exc.Code
                 ContinueDebugEvent(ev.Pid, ev.Tid, DBG_CONTINUE)
+                if exit_code:
+                    raise RuntimeError('c2.exe exited with code %#x' % exit_code)
                 break
             if ev.Code == 1:
                 ec, addr = ev.Exc.Code, ev.Exc.Addr or 0
@@ -212,7 +219,7 @@ def run(capdir: Path, breakpoints, on_hit, watch=(), on_watch=None):
                         ctx.Dr[5] = dr7
                         commit(ht, ctx)
                 elif ec in BP_CODES and addr in orig:
-                    ht, ctx = context(ev.Tid, 0x10007)
+                    ht, ctx = context(ev.Tid, 0x10017 if dynamic_watch else 0x10007)
                     ctx.Eip = addr
                     proc.wr(addr, orig[addr])
                     on_hit(proc, ctx, addr)
@@ -226,7 +233,7 @@ def run(capdir: Path, breakpoints, on_hit, watch=(), on_watch=None):
                 elif ec in SS_CODES:
                     if ev.Tid in rearm:
                         proc.wr(rearm.pop(ev.Tid), b"\xcc")
-                    if watch:
+                    if watch or dynamic_watch:
                         ht, ctx = context(ev.Tid, 0x10017)
                         for i in range(4):
                             if ctx.Dr[4] & (1 << i) and on_watch:
@@ -242,6 +249,8 @@ def run(capdir: Path, breakpoints, on_hit, watch=(), on_watch=None):
             TerminateProcess(pi.hProcess, 1)
         CloseHandle(pi.hThread)
         CloseHandle(pi.hProcess)
+    if not obj.is_file():
+        raise RuntimeError('c2.exe did not produce a fresh diagnostic object')
     return obj
 
 
@@ -276,6 +285,29 @@ def assigns(capdir: Path, perturb=None):
         for a in f:
             a["path"] = "pref" if a["pref"] == a["reg"] and a["pref"] else ("rotor" if a["flag"] else "first")
     return funcs, obj
+
+
+def function_names(capdir: Path):
+    """OURS: direct, non-perturbing compile-order map, including assignment-free functions.
+
+    At FUNC_MARK, current_function[0] is the original symbol record and its
+    +0x18 field points to the decorated name. Names are compiler evidence.
+    """
+    names = []
+    def hit(p, ctx, addr):
+        fn = p.u32(0x48FB48)
+        sym = p.u32(fn)
+        ptr = p.u32(sym + 0x18)
+        raw = bytearray()
+        for i in range(16384):
+            b = p.rd(ptr+i,1)
+            if b == b'\0':
+                names.append(raw.decode('ascii'))
+                return
+            raw.extend(b)
+        raise ValueError('unterminated compiler function name')
+    obj = run(capdir, [FUNC_MARK], hit)
+    return names, obj
 
 
 SCRATCH = 0x42B2C4                     # pick(liveset=ecx, byteonly=edx)

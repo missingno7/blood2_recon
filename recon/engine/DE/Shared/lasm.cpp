@@ -134,7 +134,18 @@ unsigned long lasm_RemoveFunction(LAsmMgr_t *mgr, LFunction_t *function)
 }
 
 
-struct LVar_t { unsigned long type; float value; };
+struct DECommandVar_t;
+struct LVar_t
+{
+    unsigned long type;
+    union
+    {
+        float float_value; // OURS: name for observed float payload at +4
+        char *string_value; // OURS: name for observed string payload at +4
+        LVar_t *lvalue_target; // OURS: name for observed l-value target payload at +4
+        DECommandVar_t *command_var; // OURS: name for observed command-variable payload at +4
+    } value; // OURS: name for the four-way payload union
+};
 // OURS: symbol label for the verified stack-top pointer; backing stack extent is not reconstructed here.
 static LVar_t *g_lasm_stack;
 // OURS: VM frame block. Server 0x1004ef90..0x1004ef9f holds, in order, the active function, the return-value base,
@@ -150,7 +161,7 @@ static LAsmFrame_t g_lasm_frame;
 void lasm_PushFloat(float value)
 {
     g_lasm_stack->type = 1;
-    *(unsigned long *)(&g_lasm_stack->value) = *(unsigned long *)(&value);
+    *(unsigned long *)(&g_lasm_stack->value.float_value) = *(unsigned long *)(&value);
     g_lasm_stack = (LVar_t *)((char *)g_lasm_stack + 8);
 }
 
@@ -170,11 +181,11 @@ float lasm_ReadLVarFloat(LVar_t *value)
     if (value->type == 0)
         return *(float *)(*(char **)((char *)value + 4) + 0x18);
     if (value->type == 1)
-        return value->value;
+        return value->value.float_value;
     if (value->type == 2)
-        return (float)atof(*(char **)((char *)value + 4));
+        return (float)atof(value->value.string_value);
     if (value->type == 3)
-        return lasm_ReadLVarFloat((LVar_t *)*(char **)((char *)value + 4));
+        return lasm_ReadLVarFloat(value->value.lvalue_target);
     lasm_RunFunction((LFunction_t *)*(char **)((char *)value + 4));
     return lasm_PopFloat();
 }
@@ -375,7 +386,7 @@ void internal_Greater(LAsmMgr_t *mgr)
 void lasm_CopyLVar(LVar_t *source, LVar_t *destination)
 {
     if (source->type == 3)
-        *destination = *(LVar_t *)*(char **)((char *)source + 4);
+        *destination = *source->value.lvalue_target;
     else
         *destination = *source;
 }
@@ -522,7 +533,7 @@ static void internal_PushString()
 {
     char *text = (char *)g_lasm_frame.code;
     g_lasm_stack->type = 2;
-    *(char **)((char *)g_lasm_stack + 4) = text;
+    g_lasm_stack->value.string_value = text;
     ++g_lasm_stack;
     while (*(char *)g_lasm_frame.code)
         g_lasm_frame.code = (unsigned short *)((char *)g_lasm_frame.code + 1);
@@ -537,7 +548,7 @@ static void internal_PushFunctionVar()
     g_lasm_frame.code = (unsigned short *)((char *)g_lasm_frame.code + 2);
     LVar_t *variable = g_lasm_frame.return_value + index;
     g_lasm_stack->type = 3;
-    *(LVar_t **)((char *)g_lasm_stack + 4) = variable;
+    g_lasm_stack->value.lvalue_target = variable;
     ++g_lasm_stack;
 }
 // Native evidence (both images): the bytecode cursor advances by 4 only after the stack slot is pushed.
@@ -545,7 +556,7 @@ static void internal_PushConsoleVar()
 {
     DECommandVar_t *variable = *(DECommandVar_t **)g_lasm_frame.code;
     g_lasm_stack->type = 0;
-    *(DECommandVar_t **)((char *)g_lasm_stack + 4) = variable;
+    g_lasm_stack->value.command_var = variable;
     ++g_lasm_stack;
     g_lasm_frame.code = (unsigned short *)((char *)g_lasm_frame.code + 4);
 }
@@ -556,26 +567,26 @@ static void internal_PushConsoleVar()
 void internal_Add(LAsmMgr_t *)
 {
     LVar_t right;
-    right.value = lasm_PopFloat();
-    lasm_PushFloat(lasm_PopFloat() + right.value);
+    right.value.float_value = lasm_PopFloat();
+    lasm_PushFloat(lasm_PopFloat() + right.value.float_value);
 }
 void internal_Sub(LAsmMgr_t *)
 {
     LVar_t right;
-    right.value = lasm_PopFloat();
-    lasm_PushFloat(lasm_PopFloat() - right.value);
+    right.value.float_value = lasm_PopFloat();
+    lasm_PushFloat(lasm_PopFloat() - right.value.float_value);
 }
 void internal_Mul(LAsmMgr_t *)
 {
     LVar_t right;
-    right.value = lasm_PopFloat();
-    lasm_PushFloat(lasm_PopFloat() * right.value);
+    right.value.float_value = lasm_PopFloat();
+    lasm_PushFloat(lasm_PopFloat() * right.value.float_value);
 }
 void internal_Div(LAsmMgr_t *)
 {
     LVar_t right;
-    right.value = lasm_PopFloat();
-    lasm_PushFloat(lasm_PopFloat() / right.value);
+    right.value.float_value = lasm_PopFloat();
+    lasm_PushFloat(lasm_PopFloat() / right.value.float_value);
 }
 
 // OURS: push helper inferred from the Shogo debug body 0x2b6be (the debug build calls it from every push opcode and
@@ -584,29 +595,33 @@ void internal_Div(LAsmMgr_t *)
 static inline void lasm_OURSPushWords(unsigned long type, unsigned long value)
 {
     g_lasm_stack->type = type;
-    *(unsigned long *)&g_lasm_stack->value = value;
+    *(unsigned long *)&g_lasm_stack->value.float_value = value;
     ++g_lasm_stack;
 }
 
 // OURS reconstructed from B2.1: the l-value must be a function variable or console variable. Source form from the
-// Shogo debug body 0x2b938 (EXACT in Server): pop right then left, if/else-if/else on left->type, the type-3 and
-// type-0 paths fall into one push of *left, and the error path pushes 1 and 0 through the push helper below.
+// Shogo debug body 0x2b938 (EXACT in Server): pop right then left; the type-3 and type-0 paths each push *left,
+// while the error path pushes 1 and 0 through the helper below and returns.
 void internal_Equals(LAsmMgr_t *mgr)
 {
-    LVar_t *right = lasm_Pop();
-    LVar_t *left = lasm_Pop();
+    LVar_t *left;
+    LVar_t *right;
+    right = lasm_Pop();
+    left = lasm_Pop();
     if (left->type == 3)
     {
-        lasm_CopyLVar(right, *(LVar_t **)((char *)left + 4));
+        lasm_CopyLVar(right, left->value.lvalue_target);
+        lasm_OURSPushWords(left->type, *(unsigned long *)&left->value.float_value);
     }
     else if (left->type == 0)
     {
         char command[256];
         if (right->type == 2)
-            sprintf(command, "#%s %s", (*(DECommandVar_t **)((char *)left + 4))->pVarName, *(char **)((char *)right + 4));
+            sprintf(command, "#%s %s", left->value.command_var->pVarName, right->value.string_value);
         else
-            sprintf(command, "#%s %f", (*(DECommandVar_t **)((char *)left + 4))->pVarName, (double)lasm_ReadLVarFloat(right));
+            sprintf(command, "#%s %f", left->value.command_var->pVarName, (double)lasm_ReadLVarFloat(right));
         cc_HandleCommand((ConsoleState_t *)mgr->m_pUser, command);
+        lasm_OURSPushWords(left->type, *(unsigned long *)&left->value.float_value);
     }
     else
     {
@@ -614,7 +629,6 @@ void internal_Equals(LAsmMgr_t *mgr)
         lasm_OURSPushWords(1, 0);
         return;
     }
-    lasm_OURSPushWords(left->type, *(unsigned long *)&left->value);
 }
 
 // Statement form follows the Shogo 2.2 debug server body (debug 0x2bea8): count the %d/%f/%s

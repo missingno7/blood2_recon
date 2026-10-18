@@ -14,20 +14,29 @@ Usage (run one compiler/debugger command at a time):
   python c2trace.py assigns NAME SYMBOL [--module Client.exe|Server.dll]
   python c2trace.py shift NAME SYMBOL [--module Client.exe|Server.dll]
   python c2trace.py map NAME SYMBOL K [K ...] [--module Client.exe|Server.dll]
+  python c2trace.py colour NAME SYMBOL [--module Client.exe|Server.dll] [--json OUT]
+  python c2trace.py keys NAME SYMBOL [--module Client.exe|Server.dll]
+  python c2trace.py predict NAME SYMBOL [--native-profile] [--choice N] [--max-shift N] [--domain both|front_end|back_end]
+  python c2trace.py force NAME SYMBOL EVENT RESULT
+  python c2trace.py probe TU MODULE K [--at top|end|line:N]
 
 TU is a unique source-name substring such as Huffman.cpp. SYMBOL is an exact
 decorated name or a unique substring of a function in the captured object.
-Captures, compiler objects and debugger outputs live under build/c2trace/.
+Captures, compiler objects, debugger outputs, and probes live under build/c2trace/.
+Colour, key, predictor, force, and count-probe results are diagnostic only.
 """
 import argparse
+import hashlib
 import json
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
+ROOT = next(p for p in HERE.parents if (p / "scripts").is_dir())
 SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "agent"))
@@ -38,7 +47,9 @@ import vc5phase  # noqa: E402
 from build import run_compiler, tool, toolchain_env  # noqa: E402
 
 WORK = ROOT / "build" / "c2trace"
-STUB = WORK / "stub" / "c2stub.exe"
+SHARED_STUB = WORK / "stub" / "c2stub.exe"
+STUB = SHARED_STUB if SHARED_STUB.is_file() else WORK / "stub" / "c2stub.exe"
+c2dbg.ROOT = ROOT
 
 
 def _safe_name(name):
@@ -70,7 +81,8 @@ def build_stub():
     if STUB.is_file():
         print(STUB)
         return
-    work = STUB.parent
+    # OURS: build new artifacts inside the private lane; the shared stub is read-only.
+    work = WORK / "stub"
     work.mkdir(parents=True, exist_ok=True)
     src = HERE / "c2stub.c"
     obj = work / "c2stub.obj"
@@ -133,6 +145,8 @@ def capture(name, tu_key, src=None, module=None):
     if not source.is_file():
         raise FileNotFoundError(source)
     cap = _prepare_capture(name)
+    source_bytes=source.read_bytes()
+    (cap/'source-snapshot.cpp').write_bytes(source_bytes)
     obj = cap / (Path(tu["source"]).stem + ".obj")
     cmd = base_cmd + ["/B2" + str(STUB), "/c", "/Fo" + str(obj), str(source)]
     compile_cwd = (ROOT / tu["source"]).resolve().parent
@@ -146,7 +160,9 @@ def capture(name, tu_key, src=None, module=None):
     if not (cap / "flags.txt").is_file():
         raise RuntimeError("/B2 stub did not save MSC_CMD_FLAGS; see " + str(cap / "compile.log"))
     _write_metadata(cap, name=name, mode="tu", module=module, tu=tu_key, source=tu["source"],
-                    source_path=str(source), object=str(obj), modules=tu["modules"])
+                    source_path=str(source), source_sha256=hashlib.sha256(source_bytes).hexdigest(),
+                    object=str(obj), modules=tu["modules"],command=cmd,
+                    compiler_sha256=hashlib.sha256(c2dbg.C2.read_bytes()).hexdigest())
     print(cap)
 
 
@@ -216,12 +232,21 @@ def _load_capture(name, module=None):
 def find_index(name, symbol, module=None):
     """Find the c2 compile-order function index corresponding to SYMBOL.
 
-    The match is discovered by perturbing each c2 function's first assignment
-    and observing which COFF function changes; the result is cached per capture.
+    OURS: resolve the decorated name directly from c2's current-function symbol.
+    This also handles functions whose first temp assignment is inert or absent.
+    The legacy perturbation fallback remains for captures with differing names.
     """
     cap, meta, _ = _load_capture(name, module)
     cache_path = cap / "index.json"
     cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.is_file() else {}
+    names, named_obj = c2dbg.function_names(cap)
+    named_functions = _object_functions(named_obj)
+    target = resolve_symbol(symbol, list(named_functions))
+    indices = [i for i, n in enumerate(names) if n == target]
+    if len(indices) == 1:
+        cache[target] = indices[0]
+        cache_path.write_text(json.dumps(cache,indent=2,sort_keys=True)+'\n',encoding='utf8')
+        return indices[0], target
     funcs, obj = c2dbg.assigns(cap)
     base = _object_functions(obj)
     target = resolve_symbol(symbol, list(base))
@@ -335,6 +360,138 @@ def cmd_map(name, symbol, ks, module=None):
             print("assign %d: no change" % k)
 
 
+def cmd_colour(name, symbol, module=None, json_out=None):
+    """OURS: print measured graph register choices and SIB input order."""
+    import colour
+    colour.check_compiler()
+    cap, meta, module = _load_capture(name, module)
+    index, target = find_index(name, symbol, module)
+    result, obj = colour.trace(cap, index, target)
+    result.update(symbol=target, capture=str(cap), module=module)
+    baseline = _object_functions(meta['object'])
+    current = _object_functions(obj)
+    result['unperturbed_functions_equal'] = baseline == current
+    if baseline != current:
+        raise ValueError('unperturbed debugger output differs from the captured object')
+    if module:
+        result['native_comparison'] = _compare(cap, meta, module, target, obj)
+    if json_out:
+        Path(json_out).write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
+    print('%s: c2 function %d; unperturbed function bytes equal' % (target,index))
+    for e in result['events']:
+        if e['kind']=='colour':
+            scores=','.join('%s:%d'%(c2dbg.REG.get(r,r),colour.signed(e['scores'][r]))
+                            for r in e['order'] if r in e['available'])
+            print('COLOUR lr=%d sym=%d priority=%d reverse_tuple=%d allowed={%s} -> %s predicted=%s' %
+                  (e['lr'],e['source_symbol']['id_1c'],e['priority_0c'],e['tie_40'],scores,
+                   c2dbg.REG.get(e['chosen'],e['chosen']),c2dbg.REG.get(e['predicted'],e['predicted'])))
+        elif e['kind']=='formation':
+            def sid(o):
+                return str(o['symbol']['id_1c']) if o and o.get('symbol') else '?'
+            inp=e.get('input') or {}
+            print('FORM tuple=%#x inputs=[%s] -> base sym=%s index sym=%s' %
+                  (inp.get('tuple_op') or 0,','.join(sid(o) for o in inp.get('inputs',[])),sid(e['base']),sid(e['index'])))
+        elif e['kind']=='sib':
+            b,ix=e['address']['base'],e['address']['index']
+            print('SIB base=%s(sym %d) index=%s(sym %d) scale=%d disp=%d -> %#04x predicted=%#04x' %
+                  (c2dbg.REG.get(b['range']['id_1c'],'?'),b['symbol']['id_1c'],
+                   c2dbg.REG.get(ix['range']['id_1c'],'?'),ix['symbol']['id_1c'],
+                   1<<e['address']['scale_log2'],e['address']['displacement'],e['observed'],e['predicted']))
+    graph=[e for e in result['events'] if e['kind']=='colour']
+    sib=[e for e in result['events'] if e['kind']=='sib']
+    inserts=[e for e in result['events'] if e['kind']=='queue_insert']
+    expressions=[e for e in result['events'] if e['kind']=='expression_compare']
+    mismatches=(sum(e['predicted']!=e['chosen'] or e['predicted_scores']!=e['scores'] for e in graph)
+                +sum(e['predicted']!=e['observed'] for e in sib)
+                +sum(e['predicted']!=e['observed'] for e in inserts+expressions))
+    print('model: %d colour, %d SIB, %d queue insertions, %d expression comparisons, %d mismatches' %
+          (len(graph),len(sib),len(inserts),len(expressions),mismatches))
+    if result.get('native_comparison'):
+        d=result['native_comparison']
+        print('native: %s differing bytes; first=%s (diagnostic, no acceptance gate)' % (d.get('differing_bytes'),d.get('first_difference')))
+    if mismatches:
+        raise ValueError('decision model disagrees with trace')
+    return result
+
+
+def cmd_keys(name, symbol, module=None, json_out=None, refresh=False):
+    import counter
+    cap, _, _ = _load_capture(name, module)
+    events = counter.keys(cap, refresh=refresh)
+    result = counter.selected_keys(events, symbol)
+    if not result:
+        raise ValueError("no expression-key comparisons found for %r" % symbol)
+    if json_out:
+        Path(json_out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    print("%d expression-key comparisons for %s" % (len(result), symbol))
+    for row in result:
+        print("KEY event=%d caller=%s left=%#010x right=%#010x compare=%+d" %
+              (row["event"], row["caller"], row["a"]["key"], row["b"]["key"], row["result"]))
+        print("    left IDs:  %s" % counter.format_ids(row["a"]))
+        print("    right IDs: %s" % counter.format_ids(row["b"]))
+    return result
+
+
+def cmd_predict(name, symbol, module=None, native_profile=False, choice=None,
+                max_shift=64, domain="both", target=None, overhead=0, json_out=None, x87_profile=False):
+    import counter
+    cap, _, _ = _load_capture(name, module)
+    if native_profile and x87_profile:   # x87 operand-order native profiles (x87.py)
+        import x87
+        result=x87.native_profile(cap,symbol,max_shift,domain,overhead)
+    else:
+        result = (counter.native_profile(cap, symbol, max_shift, domain, overhead)
+                  if native_profile else
+                  counter.inspect(cap, symbol, max_shift, domain, choice, target, overhead))
+    text = json.dumps(result, indent=2)
+    if json_out:
+        Path(json_out).write_text(text + "\n", encoding="utf-8")
+    print(text)
+    return result
+
+
+def cmd_force(name, symbol, event, result, module=None):
+    import counter
+    cap, meta, _ = _load_capture(name, module)
+    report = counter.force(cap, meta, symbol, event, result)
+    print(json.dumps(report, indent=2))
+    return report
+
+
+def cmd_probe(tu, module, k, at="top", source=None, tag=None):
+    import counter
+    return counter.probe(tu, module, k, at, source, tag)
+
+
+def cmd_x87(name, symbol, module=None, json_out=None, physical_stack=False):
+    import x87
+    cap, _, module = _load_capture(name,module)
+    if physical_stack:
+        import physical
+        result=physical.trace(cap,symbol)
+    else:
+        result=x87.trace(cap,symbol)
+    result.update(capture=str(cap),module=module)
+    output=Path(json_out) if json_out else cap / (('physical-' if physical_stack else 'x87-')+_safe_name(symbol)+'.json')
+    output.write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
+    if result['mismatches']:
+        raise ValueError('x87 model disagrees with captured inputs; evidence saved to '+str(output))
+    if physical_stack and not result['physical_checks']:
+        raise ValueError('physical permutation pass was not invoked for this function; no physical checks claimed')
+    print('%s: %d %s checks, %d disagreements; all captured function bytes reproduced' %
+          (symbol,result.get('binary_checks',result.get('physical_checks')), 'physical stack' if physical_stack else 'arithmetic lowering',result['mismatches']))
+    if result.get('spill_plan_checks'):
+        print('SPILL plans checked: %d' % result['spill_plan_checks'])
+    for event in result['events']:
+        if event.get('kind')=='binary':
+            t=event['before']
+            print('X87 op=%#x left kind=%d resident=%s right kind=%d resident=%s calls=%s' %
+                  (t['op'],t['left']['kind'],t['left']['resident'],t['right']['kind'],
+                   t['right']['resident'],event['predicted_calls']))
+    print(output)
+    return result
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -360,6 +517,49 @@ def build_parser():
     p.add_argument("symbol")
     p.add_argument("k", nargs="+", type=int)
     p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    p = sub.add_parser("colour", help="print graph-colour scores and SIB/address-formation inputs (OURS)")
+    p.add_argument("name")
+    p.add_argument("symbol")
+    p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    p.add_argument("--json", dest="json_out", help="write full measured decisions and input snapshots")
+    p = sub.add_parser("keys", help="trace expression-key comparisons and FE/BE symbol IDs (diagnostic)")
+    p.add_argument("name")
+    p.add_argument("symbol")
+    p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    p.add_argument("--json", dest="json_out")
+    p.add_argument("--refresh", action="store_true", help="rerun the read-only c2 trace")
+    p = sub.add_parser("x87", help="trace and model x87 arithmetic residence/reversal choices (OURS)")
+    p.add_argument("name")
+    p.add_argument("symbol")
+    p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    p.add_argument("--json", dest="json_out")
+    p.add_argument("--physical", action="store_true", help="trace physical stack permutations, descriptors and fxch insertion")
+    p = sub.add_parser("predict", help="predict counter-sensitive expression ordering (diagnostic)")
+    p.add_argument("name")
+    p.add_argument("symbol")
+    p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    p.add_argument("--native-profile", action="store_true")
+    p.add_argument("--x87", action="store_true", help="with --native-profile: use the x87 operand-order profile")
+    p.add_argument("--choice", type=int, help="comparison event index from keys output")
+    p.add_argument("--max-shift", type=int, default=64)
+    p.add_argument("--domain", choices=("both", "front_end", "back_end"), default="both")
+    p.add_argument("--target", choices=("a-first", "b-first"))
+    p.add_argument("--overhead", type=int, default=0,
+                   help="measured diagnostic symbol overhead; positive K means K+overhead")
+    p.add_argument("--json", dest="json_out")
+    p = sub.add_parser("force", help="override one comparison return in the c2 child process (diagnostic)")
+    p.add_argument("name")
+    p.add_argument("symbol")
+    p.add_argument("event", type=lambda value: int(value, 0))
+    p.add_argument("result", type=lambda value: int(value, 0))
+    p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    p = sub.add_parser("probe", help="capture a TU with a diagnostic count probe")
+    p.add_argument("tu")
+    p.add_argument("module", choices=("Client.exe", "Server.dll"))
+    p.add_argument("k", type=int)
+    p.add_argument("--at", default="top", help="count-probe placement accepted by vc5phase, e.g. top, end, line:N")
+    p.add_argument("--source", help="optional candidate source to probe")
+    p.add_argument("--tag", help="optional safe suffix for the probe directory")
     return parser
 
 
@@ -379,6 +579,19 @@ def main(argv=None):
             cmd_shift(args.name, args.symbol, args.module)
         elif args.command == "map":
             cmd_map(args.name, args.symbol, args.k, args.module)
+        elif args.command == "colour":
+            cmd_colour(args.name, args.symbol, args.module, args.json_out)
+        elif args.command == "keys":
+            cmd_keys(args.name, args.symbol, args.module, args.json_out, args.refresh)
+        elif args.command == "x87":
+            cmd_x87(args.name,args.symbol,args.module,args.json_out,args.physical)
+        elif args.command == "predict":
+            cmd_predict(args.name, args.symbol, args.module, args.native_profile, args.choice,
+                        args.max_shift, args.domain, args.target, args.overhead, args.json_out, args.x87)
+        elif args.command == "force":
+            cmd_force(args.name, args.symbol, args.event, args.result, args.module)
+        elif args.command == "probe":
+            cmd_probe(args.tu, args.module, args.k, args.at, args.source, args.tag)
     except (OSError, RuntimeError, ValueError) as exc:
         parser.exit(2, "c2trace: %s\n" % exc)
 

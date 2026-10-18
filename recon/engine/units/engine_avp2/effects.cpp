@@ -6,6 +6,13 @@
 #include <stdlib.h>
 #include "bdefs.h"
 #include "clientmgr_lt1.h"
+// OURS: restore the memory interface included by the AVP2 effects.cpp ancestor.
+#include "de_memory.h"
+// OURS: public effect-registration declarations, corresponding to the AVP2 effects.h
+// interface; LT1 ee_ names/signatures are evidenced by Shogo Mac and the native callers.
+// Original LT1 header text/placement is not recovered.
+void ee_InitSurfaceEffects(CClientMgr *pClientMgr);
+void ee_TermSurfaceEffects(CClientMgr *pClientMgr);
 #include <ctype.h>
 struct SEData
 {
@@ -17,7 +24,6 @@ struct SEData
     float m_Offset[2]; // +0x38
 };
 // Existing engine helper signatures; parent owns their canonical ABI declarations.
-extern void *dalloc_z(DDWORD);
 extern DBOOL ci_GetSurfaceBounds(SurfaceData *, DVector *, DVector *);
 
 SEData *se_CreateData(SurfaceData *pSurfaceData, int bSetOrigin, int argc, char **argv)
@@ -75,7 +81,6 @@ typedef char SEData_speed_check[(offsetof(SEData,m_Speed)==0x30)?1:-1];
 #include <math.h>
 #include "matrix_ops.h"
 #include "surface_effect_lt1.h"
-extern void dfree(void*);
 extern DRESULT cm_AddSurfaceEffect(CClientMgr*,SurfaceEffectDesc*);
 // Pan_Update, native Client.exe RVA 0x22c50. Native returns EAX=1; SurfaceEffectDesc
 // declares int UpdateEffect and documents 1 as ?surface changed?.

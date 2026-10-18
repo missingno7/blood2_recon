@@ -3,7 +3,7 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "c2trace"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import c2trace
 
 

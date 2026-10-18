@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Memory-only capture has pSurfaceData ID 35679 (baseline 35668). AVP2 effects.cpp includes de_memory.h and effects.h; effects.h declares the two public manager registration methods. LT1 ee_InitSurfaceEffects/ee_TermSurfaceEffects signatures are canonical native entries and Shogo Mac symbols. Header spelling/location remains inferred."}

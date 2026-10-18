@@ -1832,7 +1832,7 @@
    },
    "symptom": "Same-size code differing only in commutative x87 operand order, [a+b] order, register choice, stack-slot choice or scheduling of temporaries.",
    "construct": "Not this function's source: the number of symbols declared in the translation unit (declarations, prototype parameters, struct/enum tags, locals and labels of earlier functions, inline-expansion copies, float constants, each distinct header file opened).",
-   "explanation": "c1xx numbers every symbol from one TU-wide counter; c2 continues the same counter for its own temporaries after the whole TU's front end. Register/operand tie-breaks depend on bits of these absolute numbers (windows of 16/64/256 observed). Names, comments, blank lines and #defines do not count. Measured: one extra declaration before the file moves ~1% of strict functions.",
+   "explanation": "c1xx numbers every symbol from one TU-wide counter; c2 continues the same counter for its own temporaries after the whole TU's front end. Register/operand tie-breaks depend on bits of these absolute numbers (windows of 16/64/256 observed). Names, comments, blank lines and #defines do not count. Measured: one extra declaration before the file moves ~1% of strict functions. Mechanism for SIB/commutative order: VC5-RA-06 (hashed symbol-id sort keys); windows: VC5-CTX-10.",
    "experiment": "In a scratch copy, add K dummy `extern int` declarations (forced include, K = 1..256) and see whether the native code appears; place them at the end of the TU to test back-end numbers only, or just before the function to test its front-end numbers. Then look for the missing *genuine* declarations (headers, members, locals, include files).",
    "not_when": "Never keep padding in real source. If no K reaches the native code, the residue is source form. A scan window that fixes one function and breaks another means something between them is still wrong. Example: the Client LMessageImpl::Read*FL family (inlined CheckAutoReset load order) is unreachable at --at end 0..63, top 0..255 and before:CheckAutoReset 0..127, so it is source form despite looking like a tie-break (recon/results/20261016T193458520512Z-worker-ac6ea1de05e5.json).",
    "evidence": {
@@ -2150,6 +2150,49 @@
    "keywords": "header seed surplus declaration union nested struct counter shift layout avp2 lt2"
   },
   {
+   "id": "VC5-CTX-10",
+   "section": "context",
+   "tier": "MICRO",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Count windows are an inequality on hashed ids, not a period",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "sib_order",
+     "reorder_regalloc",
+     "x87_operand_order"
+    ]
+   },
+   "symptom": "vc5phase scan shows strict windows such as K=5,13,21,37 that look periodic but skip some members (K=29).",
+   "construct": "How many genuine symbols precede the deciding variables (front-end ids) or how many back-end numbers precede a compiler temporary.",
+   "explanation": "Adding K symbols shifts the ids that feed VC5-RA-06's hash; whether the sorted order flips is the exact inequality between F(id+K) XOR terms, which is only roughly periodic. The front-end and back-end domains shift differently (declarations before the function move both; constructs after it move only back-end numbers). If two images compiled from the same source need opposite results from the same ids, no single count fixes both: the original builds differed in per-image declaration context or source form.",
+   "experiment": "Run the counter predictor (scripts/c2trace) to get the required id relation per domain, convert it to genuine declaration cost with `vc5phase.py calib` (extern +1, prototype +3, enum(3) +4, struct ~+7, function +5, inline expansion ~+7), then look for declarations of that cost and position in genuine headers / symbol lists. Never keep filler.",
+   "not_when": "Residues that no count moves (source form, VC5-RA-07 colouring, x87).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "Rotate_Init (effects.cpp, Client 2 B): predictor required genuine cost +15 before the parameter; restoring the AVP2-ancestor #include \"de_memory.h\" and the effects.h registration prototypes gives exactly +15 -> strict, all peers kept (Codex worker codex-fewindows)",
+      "image": "Client.exe",
+      "ref": "recon/results/20261018T114834361182Z-worker-9429ce9337c3.json"
+     },
+     {
+      "function": "PopSmallest: Client needs the opposite comparison of Server with identical ids -> per-image context, not a count",
+      "image": "Client.exe+Server.dll",
+      "ref": "candidates/codex-c2counter/REPORT.md (Codex compiler study, 2026-10-18)"
+     },
+     {
+      "function": "MaybeCollideWorldModel (with the GrowDim fMove local): X/Y/Z product keys need (F(matrix_tmp) ^ F(pos2)) & 0xC == 4: genuine cost 5..7 before the locals (both domains) or 12..15 back-end only; 4/4 locked key predictions",
+      "image": "Client.exe",
+      "ref": "candidates/codex-c2counter/REPORT.md (Codex compiler study, 2026-10-18)"
+     }
+    ]
+   },
+   "keywords": "count window period inequality id hash front-end back-end predictor declaration cost"
+  },
+  {
    "id": "VC5-RA-01",
    "section": "regalloc",
    "tier": "MICRO",
@@ -2172,6 +2215,11 @@
    "not_when": "Values in callee-saved registers (global colouring), compare-only loads (VC5-RA-02), forced registers. If wide count probes flip it, see VC5-CTX-01.",
    "evidence": {
     "examples": [
+     {
+      "function": "internal_Equals (lasm.cpp, Client 30 B): c2trace shift said +2 temp steps at assignment 1; the Shogo debug form (branch-local pushes, payload union instead of raw casts) adds exactly 2 temps (16 -> 18 assignments) -> strict (Codex worker codex-equals)",
+      "image": "Client.exe",
+      "ref": "recon/results/20261018T114533908772Z-worker-f8617703c245.json"
+     },
      {
       "function": "BLUPI-REG-05/06: micro TUs and traced c2.exe; TreatEventBase residue localised to one rotor step between two assignments [c2.exe SP3 addresses: 0x435c37, 0x491120]",
       "image": "BLUPI.EXE (Speedy Blupi 1)",
@@ -2308,6 +2356,108 @@
     ]
    },
    "keywords": "struct temporary argument point scalar signature rotate register"
+  },
+  {
+   "id": "VC5-RA-06",
+   "section": "regalloc",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Commutative operands are sorted by hashed symbol-ID keys; the order decides SIB base/index",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "sib_order",
+     "reorder_regalloc",
+     "x87_operand_order"
+    ]
+   },
+   "symptom": "Same effective address with SIB base and index commuted (or commutative operands swapped) and nothing else different; the choice flips when unrelated declarations are added, in irregular windows of K.",
+   "construct": "The front-end ids of the variables in the expression (assigned by the TU-wide counter in declaration / parse / template-instantiation order) and the recycled slot ids of compiler temporaries. For inlined helpers the ids are re-assigned at each inline level (VC5-RA-08).",
+   "explanation": "c2 computes a 32-bit key per expression node: high half = expression cost/shape, low 16 bits = an XOR hash: for a source variable F(id) = (id ^ (id >> 16)) & 0xffff, for an expression the XOR of its operands' hashes with the opcode, for a definition-free compiler temporary its recycled internal slot id. Commutative operand lists are merge-sorted by these keys, unsigned descending; address formation then takes the sorted order as base/index. Verified causally on this compiler (reversing one comparison in process memory changes exactly the target byte) and by 40/40 predicted count-probe outcomes.",
+   "experiment": "Use scripts/c2trace (`colour` prints each SIB with its sorted inputs and symbol ids; the counter predictor reports which ids decide a choice and which id shifts give the native order). Then look for the genuine source difference that changes those ids: declaration order of the variables, iterator/local scope in an inline helper, the order in which template members are instantiated, declarations before the function (front-end ids) or inline expansions after it (back-end ids).",
+   "not_when": "Values in eax/ecx/edx temporaries follow the temp rotor (VC5-RA-01); callee-saved choices follow colouring (VC5-RA-07).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "PopSmallest (Huffman.cpp, Client 1 B): sorted ADD [262,260] vs native [260,262]; 40/40 locked K predictions (held-out 38/38; K29 predicted not to flip and did not)",
+      "image": "Client.exe",
+      "ref": "candidates/codex-c2counter/REPORT.md (Codex compiler study, 2026-10-18)"
+     },
+     {
+      "function": "WriteEndUpdateInfo / CSoundMgr::Update: the SIBs are decided by the ids of Dynarray.h `_i` (CMoArray::Insert) and `_tPtr` (_AllocateTArray); reversing those inputs in memory makes both exact with no other change [c2.exe: sort 0x40922a, comparator 0x408d58, keys 0x4071f1/0x405301/0x4053bf, address formation 0x410f45]",
+      "image": "Client.exe",
+      "ref": "candidates/codex-c2colour/REPORT.md (Codex compiler study, 2026-10-18)"
+     }
+    ]
+   },
+   "keywords": "sib base index commutative operand sort key hash symbol id xor counter"
+  },
+  {
+   "id": "VC5-RA-07",
+   "section": "regalloc",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Callee-saved registers come from a graph-colouring pick scored by copy affinity",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "saved_regs_differ",
+     "reorder_regalloc"
+    ]
+   },
+   "symptom": "A value lives in esi where native uses edi (or ebx/ebp), with the same instructions otherwise.",
+   "construct": "Live sets, weighted uses across calls, copy relationships (a = b), and the order of definitions walked backwards through each block.",
+   "explanation": "c2 colours live ranges from a priority queue (descending priority, then descending reverse-tuple ordinal assigned while walking block instructions backwards). For each node it scores the allowed registers: neighbours' copy-affinity weights, 100 x benefit for neighbours with a single allowed register, minus its own copy affinities; the first minimum in register order wins. A model built from captured inputs reproduced all 118 measured picks.",
+   "experiment": "scripts/c2trace `colour` prints each pick with its allowed set and scores; change the genuine source property that feeds the score (a copy into a local, uses across a call, definition order).",
+   "not_when": "Temporaries (VC5-RA-01), compare-only loads (VC5-RA-02), x87 stack slots.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "PopSmallest `_nodes` -> esi, `_iSmallest` -> edi, `_tPtr` -> ebx; 118 picks, 221 queue insertions, zero model disagreements [c2.exe picker 0x41b785, queue insertion 0x41b6fa, ordinal 0x416a8d]",
+      "image": "Client.exe",
+      "ref": "candidates/codex-c2colour/REPORT.md (Codex compiler study, 2026-10-18)"
+     }
+    ]
+   },
+   "keywords": "callee-saved esi edi ebx colouring graph priority copy affinity register"
+  },
+  {
+   "id": "VC5-RA-08",
+   "section": "regalloc",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "Inline expansion renumbers the callee's symbols by hash bucket (id & 1023)",
+   "symptoms": {
+    "any": [
+     "sib_order",
+     "regalloc_only",
+     "reorder_regalloc"
+    ]
+   },
+   "symptom": "A SIB or commutative-order residue inside an inlined helper (e.g. a container Insert expanded into a caller) whose deciding variables are the helper's locals; reordering the helper's definitions or declarations is inert.",
+   "construct": "The ids the helper's locals carry when each inline level is integrated: they are re-assigned at every inline step, so the whole TU's inline-allocation history before the site decides them.",
+   "explanation": "When c2 integrates an inline body it re-numbers that body's symbols from the TU counter, walking a 1,024-bucket hash table in ascending bucket order (bucket = current id & 1023; chain order for equal buckets). Each nested inline level repeats this, so the final ids that feed the VC5-RA-06 sort keys follow (old_id & 1023) of the previous level, not the original declaration order. A helper local declared earlier can therefore end up with the larger id (the strict WriteEndUpdateInfo shows exactly that).",
+   "experiment": "Trace the renumber groups for the residue (which inline levels assign the deciding ids, with old -> new ids and buckets), then look for the genuine source property that changes the old ids at the last level: inline nesting (a wrapper layer more/less), which helper expands in the caller first, earlier inline expansions in the TU (back-end counter). Header definition order alone is inert.",
+   "not_when": "Variables of the function itself (not inlined) keep their front-end ids (VC5-CTX-10).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CSoundMgr::Update / sm_FlushUpdate / typed WriteEndUpdateInfo: Dynarray.h `_i` / `_tPtr` renumbered through _AllocateTArray -> Insert -> Append -> WriteType -> caller; native needs old_tPtr & 1023 < old_i & 1023 at the last level; moving the allocator body before Insert inert; 2,905 renumber groups / 7,928 assignments measured [c2.exe renumber walk 0x44ac08, bucket insert 0x4285e8]",
+      "image": "Client.exe",
+      "ref": "candidates/codex-dynarray/REPORT.md (Codex compiler study, 2026-10-18)"
+     }
+    ]
+   },
+   "keywords": "inline renumber bucket hash 1024 symbol id helper local sib order"
   },
   {
    "id": "VC5-CPP-01",
@@ -2493,7 +2643,7 @@
    },
    "symptom": "fld a / fmul b versus fld b / fmul a, fsub vs fsubr, in otherwise identical code.",
    "construct": "TU context (VC5-CTX-01); occasionally the expression tree shape (VC5-MAC-03).",
-   "explanation": "Measured: all 12 term orders of a dot product compile identically; the order follows the symbol counter.",
+   "explanation": "Measured: all 12 term orders of a dot product compile identically; the order follows the symbol counter. Mechanism: VC5-X87-04 (hashed-id operand sort + residence lowering).",
    "experiment": "Run the count probe; if a window reaches it, look for missing declarations, not for term orders.",
    "not_when": "Do not permute operands of + and * in the source.",
    "evidence": {
@@ -2573,6 +2723,38 @@
     ]
    },
    "keywords": "parentheses evaluation order x87 sign fold fsubr constant negation"
+  },
+  {
+   "id": "VC5-X87-04",
+   "section": "x87",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "x87 operand order: hashed-id operand sort, then lowering by stack residence",
+   "symptoms": {
+    "any": [
+     "x87_operand_order",
+     "x87_sign_form",
+     "reorder_regalloc"
+    ]
+   },
+   "symptom": "`fld a; fmul b` versus `fld b; fmul a`, fsub versus fsubr, or an fxch placed differently, in otherwise identical x87 code; often flips with count probes.",
+   "construct": "The front-end ids of the operands (declaration order/count before the function, file statics, parameters) and whether an operand is already on the x87 stack when the operation is lowered.",
+   "explanation": "Commutative x87 operations go through the same expression-key merge sort as integer operands (VC5-RA-06: low 16 bits of the key = F(id) XOR the opcode, larger unsigned key first). The lowering step then chooses ordinary, reversed or popping opcodes from operand residence: when both operands are on the virtual stack it compares the current top's alias with the right operand's; a resident right operand alone gives the reversed form plus a swap; fxch insertion follows a later physical permutation pass. 559 lowering decisions in all 19 x87 residue rows reproduced with zero disagreements; 36/36 locked predictions.",
+   "experiment": "scripts/c2trace `keys` / `predict --native-profile --x87` for the deciding sort and `x87 NAME SYMBOL [--physical]` for residence/opcode/fxch decisions; then change the genuine source property: declarations before the function (id shift, VC5-CTX-10), which value is computed first (residence), product/constant tree shape (VC5-X87-03).",
+   "not_when": "Constant/sign-fold residues (VC5-X87-02/03) are tree-shape questions, not operand order.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "ic_UncompressSuperRotation (Server 4 B): forcing one sort comparison reverses exactly `fld [eax]; fmul [ecx]` -> `fld [ecx]; fmul [eax]`; deciding ids `_forward` 32449 / `_up` 32448; 16/16 held-out K predictions [c2.exe lowering 0x462ba7, opcode choice 0x45f3df]",
+      "image": "Server.dll",
+      "ref": "candidates/codex-x87/REPORT.md (Codex compiler study, 2026-10-18)"
+     }
+    ]
+   },
+   "keywords": "x87 fmul fadd fsubr operand order fxch stack residence lowering sort key"
   },
   {
    "id": "VC5-FLG-01",
