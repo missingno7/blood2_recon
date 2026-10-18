@@ -294,6 +294,7 @@ Huffman.obj	?Count@HBNode@@QAEKXZ	0x27a40	48	EXACT_MATCH	recon/engine/DE/Shared/
 Huffman.obj	?Encode@Huffman@@QAEHPAXK0AAK@Z	0x27800	288	EXACT_MATCH	recon/engine/DE/Shared/Huffman.cpp
 Huffman.obj	?FeedData@HuffmanBuilder@@QAEKPAXK@Z	0x27a80	48	EXACT_MATCH	recon/engine/DE/Shared/Huffman.cpp
 Huffman.obj	?Insert@?$CMoArray@PAVHBNode@@VDefaultCache@@@@QAEHKABQAVHBNode@@@Z	0x21280	208	EXACT_MATCH	recon/engine/DE/Shared/Huffman.cpp
+Huffman.obj	?Load@HNode@@QAEHPAVHuffman@@PAVDStream@@AAK@Z	0x274f0	192	EXACT_MATCH	recon/engine/DE/Shared/Huffman.cpp
 Huffman.obj	?Load@Huffman@@QAEHPAVDStream@@@Z	0x27700	256	EXACT_MATCH	recon/engine/DE/Shared/Huffman.cpp
 Huffman.obj	?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z	0x27ab0	320	EXACT_MATCH	recon/engine/DE/Shared/Huffman.cpp
 Huffman.obj	?SetSize@?$CMoArray@PAVHBNode@@VDefaultCache@@@@QAEHK@Z	0x27d00	96	EXACT_MATCH	recon/engine/DE/Shared/Huffman.cpp

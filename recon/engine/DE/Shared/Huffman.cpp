@@ -40,6 +40,8 @@ HNode::HNode()
 
 BOOL HNode::Load(Huffman *pHuffman, DStream *pStream, DWORD &curNode)
 {
+    // OURS name; Shogo debug 0x2338d stores and tests the recursive result.
+    BOOL bRet;
     unsigned char bHasChildren;
     HNode *pChild;
     DWORD i;
@@ -53,11 +55,16 @@ BOOL HNode::Load(Huffman *pHuffman, DStream *pStream, DWORD &curNode)
         {
             curNode++;
             pChild = &pHuffman->m_Nodes[curNode];
-            if(!pChild->Load(pHuffman, pStream, curNode))
+            bRet = pChild->Load(pHuffman, pStream, curNode);
+            if(bRet)
+            {
+                pChild->m_pParent = this;
+                m_Children[i] = pChild;
+            }
+            else
+            {
                 return FALSE;
-
-            pChild->m_pParent = this;
-            m_Children[i] = pChild;
+            }
         }
     }
     else
