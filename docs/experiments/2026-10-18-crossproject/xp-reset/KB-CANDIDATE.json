@@ -1,0 +1,21 @@
+{
+  "status": "proposed; coordinator review and integration only",
+  "provenance": "candidates/xp-reset/REPORT.md, AUDIT.json, EVIDENCE.json; compiler internals named by us",
+  "updates": [
+    {
+      "target": "recon/knowledge/compiler/vc5.json VC5-RA-13",
+      "evidence": "Blood II Client.exe /O2 /MT fixed-IL controls on Huffman.cpp, NetMgr.cpp and SoundMgr.cpp: 24 valid root-order controls, 3 inconclusive emission controls, 49 total replays. 1,895 post-reset samples per family all pass. Hardware watch records seed once then 74,782 consecutive generated-symbol increments across all replays.",
+      "suggested_explanation_addition": "Blood II workload validation separates reset pools from persistent generated IDs. Eight fixed-IL order controls change 16 distinct payload offsets across five NetMgr/SoundMgr functions, all causally restored by measured key comparisons; eleven narrower pair interventions map each offset. Huffman remains byte-inert although generated IDs and some keys change. A general c2-history-is-absent claim is false.",
+      "suggested_not_when": "Never infer that only c1 IDs cross functions: c2-generated symbol IDs persist. Blupi's byte-inert result remains bounded to its tested inputs; Blood II NetMgr and SoundMgr demonstrate a byte-active generated-ID/inline-renumber path while all sampled per-function resets remain correct."
+    },
+    {
+      "target": "recon/knowledge/compiler/vc5.json VC5-RA-08",
+      "evidence": "NetMgr WriteType<word>: original FE i=35974, tPtr=35997 unchanged. Observe final i/tPtr=38674/38691; reverse final=36997/36986. The Insert-stage tPtr bucket moves from 740 to 77 while original i stays bucket 134; last-group buckets become 103/92. Forcing only keys 0x1907a/0x19085 reverses only destination SIB +0x6d (3 hits). Sound Update changes I/P and X/P consumers while retaining I<T.",
+      "limit": "Diagnostic root-list and compiler-child edits identify a causal mechanism, not a recovered historical source difference or strict-safe source candidate. No generated object is build input."
+    },
+    {
+      "target": "docs/compiler_knowledge.md and the relevant phase-model discussion",
+      "suggested_text": "Per-function rotor, live-range free-list/next-ID, value-number and constant-web resets do not reset c2's TU-wide generated-symbol counter. Fixed c1 IL can therefore emit different bytes after preceding-root changes when inline-renumbered IDs reverse a measured expression-key comparison. Preserve per-workload negatives, require causal byte maps, and do not confuse pruned-root payload diagnostics with valid relocation or whole-image proof. PopSmallest's emission bit must be considered in isolated-root controls; removing callees can leave .file relocation placeholders."
+    }
+  ]
+}

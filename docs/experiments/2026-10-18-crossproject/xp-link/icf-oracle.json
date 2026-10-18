@@ -1,0 +1,1224 @@
+{
+  "cshell": {
+    "total_groups": {
+      "modern": 83,
+      "historical": 83
+    },
+    "shared_group_sets": 83,
+    "changed_owner_groups": [
+      {
+        "symbols": [
+          "??1?$CMoArray@PAUHSTRING_t@@VDefaultCache@@@@QAE@XZ",
+          "??1?$CMoArray@PAULTGUIColumn@@VDefaultCache@@@@QAE@XZ",
+          "??1?$CMoArray@PAVCLTGUICtrl@@VDefaultCache@@@@QAE@XZ",
+          "??1?$CMoArray@ULTGUIKeyMessage_t@@VDefaultCache@@@@QAE@XZ"
+        ],
+        "modern": {
+          "rva": 602928,
+          "symbols": [
+            "??1?$CMoArray@PAUHSTRING_t@@VDefaultCache@@@@QAE@XZ",
+            "??1?$CMoArray@PAULTGUIColumn@@VDefaultCache@@@@QAE@XZ",
+            "??1?$CMoArray@PAVCLTGUICtrl@@VDefaultCache@@@@QAE@XZ",
+            "??1?$CMoArray@ULTGUIKeyMessage_t@@VDefaultCache@@@@QAE@XZ"
+          ],
+          "map_owners": [
+            "LTGUIMgr:LTGUIMessageBox.obj"
+          ],
+          "first_sort_candidate": [
+            436,
+            "??1?$CMoArray@ULTGUIKeyMessage_t@@VDefaultCache@@@@QAE@XZ",
+            ".\\Release\\LTGUIMessageBox.obj"
+          ],
+          "oracle_location": {
+            "rva": 612928,
+            "core_size": 48,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 610384,
+          "symbols": [
+            "??1?$CMoArray@PAUHSTRING_t@@VDefaultCache@@@@QAE@XZ",
+            "??1?$CMoArray@PAULTGUIColumn@@VDefaultCache@@@@QAE@XZ",
+            "??1?$CMoArray@PAVCLTGUICtrl@@VDefaultCache@@@@QAE@XZ",
+            "??1?$CMoArray@ULTGUIKeyMessage_t@@VDefaultCache@@@@QAE@XZ"
+          ],
+          "map_owners": [
+            "LTGUIMgr:LTGUITextItemCtrl.obj"
+          ],
+          "first_sort_candidate": [
+            436,
+            "??1?$CMoArray@PAUHSTRING_t@@VDefaultCache@@@@QAE@XZ",
+            ".\\Release\\LTGUITextItemCtrl.obj"
+          ],
+          "oracle_location": {
+            "rva": 612928,
+            "core_size": 48,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?GetHeight@CLTGUIFadeItemCtrl@@UAEHXZ",
+          "?GetHeight@CLTGUISliderCtrl@@UAEHXZ",
+          "?GetWidth@CLTGUIColumnTextCtrl@@UAEHXZ"
+        ],
+        "modern": {
+          "rva": 613136,
+          "symbols": [
+            "?GetHeight@CLTGUIFadeItemCtrl@@UAEHXZ",
+            "?GetHeight@CLTGUISliderCtrl@@UAEHXZ",
+            "?GetWidth@CLTGUIColumnTextCtrl@@UAEHXZ"
+          ],
+          "map_owners": [
+            "LTGUIMgr:LTGUISliderCtrl.obj"
+          ],
+          "first_sort_candidate": [
+            186,
+            "?GetHeight@CLTGUISliderCtrl@@UAEHXZ",
+            ".\\Release\\LTGUISliderCtrl.obj"
+          ],
+          "oracle_location": {
+            "rva": 614096,
+            "core_size": 16,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 611792,
+          "symbols": [
+            "?GetHeight@CLTGUIFadeItemCtrl@@UAEHXZ",
+            "?GetHeight@CLTGUISliderCtrl@@UAEHXZ",
+            "?GetWidth@CLTGUIColumnTextCtrl@@UAEHXZ"
+          ],
+          "map_owners": [
+            "LTGUIMgr:LTGUIColumnTextCtrl.obj"
+          ],
+          "first_sort_candidate": [
+            171,
+            "?GetWidth@CLTGUIColumnTextCtrl@@UAEHXZ",
+            ".\\Release\\LTGUIColumnTextCtrl.obj"
+          ],
+          "oracle_location": {
+            "rva": 614096,
+            "core_size": 16,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?GetWidth@CLTGUIFadeItemCtrl@@UAEHXZ",
+          "?GetWidth@CLTGUISliderCtrl@@UAEHXZ"
+        ],
+        "modern": {
+          "rva": 613120,
+          "symbols": [
+            "?GetWidth@CLTGUIFadeItemCtrl@@UAEHXZ",
+            "?GetWidth@CLTGUISliderCtrl@@UAEHXZ"
+          ],
+          "map_owners": [
+            "LTGUIMgr:LTGUISliderCtrl.obj"
+          ],
+          "first_sort_candidate": [
+            185,
+            "?GetWidth@CLTGUISliderCtrl@@UAEHXZ",
+            ".\\Release\\LTGUISliderCtrl.obj"
+          ],
+          "oracle_location": {
+            "rva": 609392,
+            "core_size": 16,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 608672,
+          "symbols": [
+            "?GetWidth@CLTGUIFadeItemCtrl@@UAEHXZ",
+            "?GetWidth@CLTGUISliderCtrl@@UAEHXZ"
+          ],
+          "map_owners": [
+            "LTGUIMgr:LTGUIFadeItemCtrl.obj"
+          ],
+          "first_sort_candidate": [
+            196,
+            "?GetWidth@CLTGUIFadeItemCtrl@@UAEHXZ",
+            ".\\Release\\LTGUIFadeItemCtrl.obj"
+          ],
+          "oracle_location": {
+            "rva": 609392,
+            "core_size": 16,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?OnSelChange@CLTGUIColumnTextCtrl@@MAEXXZ",
+          "?OnSelChange@CLTGUIEditCtrl@@MAEXXZ",
+          "?OnSelChange@CLTGUISliderCtrl@@MAEXXZ",
+          "?OnSelChange@CLTGUITextItemCtrl@@MAEXXZ"
+        ],
+        "modern": {
+          "rva": 614192,
+          "symbols": [
+            "?OnSelChange@CLTGUIColumnTextCtrl@@MAEXXZ",
+            "?OnSelChange@CLTGUIEditCtrl@@MAEXXZ",
+            "?OnSelChange@CLTGUISliderCtrl@@MAEXXZ",
+            "?OnSelChange@CLTGUITextItemCtrl@@MAEXXZ"
+          ],
+          "map_owners": [
+            "LTGUIMgr:LTGUISliderCtrl.obj"
+          ],
+          "first_sort_candidate": [
+            211,
+            "?OnSelChange@CLTGUISliderCtrl@@MAEXXZ",
+            ".\\Release\\LTGUISliderCtrl.obj"
+          ],
+          "oracle_location": {
+            "rva": 616016,
+            "core_size": 16,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 613088,
+          "symbols": [
+            "?OnSelChange@CLTGUIColumnTextCtrl@@MAEXXZ",
+            "?OnSelChange@CLTGUIEditCtrl@@MAEXXZ",
+            "?OnSelChange@CLTGUISliderCtrl@@MAEXXZ",
+            "?OnSelChange@CLTGUITextItemCtrl@@MAEXXZ"
+          ],
+          "map_owners": [
+            "LTGUIMgr:LTGUIColumnTextCtrl.obj"
+          ],
+          "first_sort_candidate": [
+            211,
+            "?OnSelChange@CLTGUIColumnTextCtrl@@MAEXXZ",
+            ".\\Release\\LTGUIColumnTextCtrl.obj"
+          ],
+          "oracle_location": {
+            "rva": 616016,
+            "core_size": 16,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?_DeleteAndDestroyArray@?$CMoArray@PAVCLTGUITextItemCtrl@@VDefaultCache@@@@AAEXXZ",
+          "?_DeleteAndDestroyArray@?$CMoArray@PAVCMenuBase@@VDefaultCache@@@@AAEXXZ"
+        ],
+        "modern": {
+          "rva": 339504,
+          "symbols": [
+            "?_DeleteAndDestroyArray@?$CMoArray@PAVCLTGUITextItemCtrl@@VDefaultCache@@@@AAEXXZ",
+            "?_DeleteAndDestroyArray@?$CMoArray@PAVCMenuBase@@VDefaultCache@@@@AAEXXZ"
+          ],
+          "map_owners": [
+            "MenuBase.obj"
+          ],
+          "first_sort_candidate": [
+            485,
+            "?_DeleteAndDestroyArray@?$CMoArray@PAVCLTGUITextItemCtrl@@VDefaultCache@@@@AAEXXZ",
+            "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuBase.obj"
+          ],
+          "oracle_location": {
+            "rva": 329472,
+            "core_size": 51,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 329472,
+          "symbols": [
+            "?_DeleteAndDestroyArray@?$CMoArray@PAVCLTGUITextItemCtrl@@VDefaultCache@@@@AAEXXZ",
+            "?_DeleteAndDestroyArray@?$CMoArray@PAVCMenuBase@@VDefaultCache@@@@AAEXXZ"
+          ],
+          "map_owners": [
+            "MainMenus.obj"
+          ],
+          "first_sort_candidate": [
+            485,
+            "?_DeleteAndDestroyArray@?$CMoArray@PAVCMenuBase@@VDefaultCache@@@@AAEXXZ",
+            "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MainMenus.obj"
+          ],
+          "oracle_location": {
+            "rva": 329472,
+            "core_size": 51,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        }
+      }
+    ],
+    "oracle_same_rva_core_equal_counts": {
+      "modern": 2,
+      "historical": 6
+    },
+    "oracle_owner_identity": "unproven: matching bytes/placement do not name the original owner"
+  },
+  "blood2sv": {
+    "total_groups": {
+      "modern": 90,
+      "historical": 90
+    },
+    "shared_group_sets": 90,
+    "changed_owner_groups": [
+      {
+        "symbols": [
+          "??1?$CProcessLocal@V_AFX_BASE_MODULE_STATE@@@@QAE@XZ",
+          "??1?$CProcessLocal@V_AFX_COLOR_STATE@@@@QAE@XZ",
+          "??1?$CProcessLocal@V_AFX_CTL3D_STATE@@@@QAE@XZ",
+          "??1?$CProcessLocal@V_AFX_OLE_STATE@@@@QAE@XZ",
+          "??1?$CProcessLocal@V_AFX_SOCK_STATE@@@@QAE@XZ",
+          "??1?$CProcessLocal@V_AFX_WIN_STATE@@@@QAE@XZ"
+        ],
+        "modern": {
+          "rva": 191563,
+          "symbols": [
+            "??1?$CProcessLocal@V_AFX_BASE_MODULE_STATE@@@@QAE@XZ",
+            "??1?$CProcessLocal@V_AFX_COLOR_STATE@@@@QAE@XZ",
+            "??1?$CProcessLocal@V_AFX_CTL3D_STATE@@@@QAE@XZ",
+            "??1?$CProcessLocal@V_AFX_OLE_STATE@@@@QAE@XZ",
+            "??1?$CProcessLocal@V_AFX_SOCK_STATE@@@@QAE@XZ",
+            "??1?$CProcessLocal@V_AFX_WIN_STATE@@@@QAE@XZ"
+          ],
+          "map_owners": [
+            "nafxcw:oledata.obj"
+          ],
+          "first_sort_candidate": [
+            104,
+            "??1?$CProcessLocal@V_AFX_OLE_STATE@@@@QAE@XZ",
+            "$NW\\oledata.obj"
+          ],
+          "oracle_location": {
+            "rva": 191563,
+            "core_size": 5,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 186828,
+          "symbols": [
+            "??1?$CProcessLocal@V_AFX_BASE_MODULE_STATE@@@@QAE@XZ",
+            "??1?$CProcessLocal@V_AFX_COLOR_STATE@@@@QAE@XZ",
+            "??1?$CProcessLocal@V_AFX_CTL3D_STATE@@@@QAE@XZ",
+            "??1?$CProcessLocal@V_AFX_OLE_STATE@@@@QAE@XZ",
+            "??1?$CProcessLocal@V_AFX_SOCK_STATE@@@@QAE@XZ",
+            "??1?$CProcessLocal@V_AFX_WIN_STATE@@@@QAE@XZ"
+          ],
+          "map_owners": [
+            "nafxcw:afxstate.obj"
+          ],
+          "first_sort_candidate": [
+            105,
+            "??1?$CProcessLocal@V_AFX_BASE_MODULE_STATE@@@@QAE@XZ",
+            "$NW\\afxstate.obj"
+          ],
+          "oracle_location": {
+            "rva": 186828,
+            "core_size": 5,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "??1?$CThreadLocal@VAFX_MODULE_THREAD_STATE@@@@QAE@XZ",
+          "??1?$CThreadLocal@V_AFX_CTL3D_THREAD@@@@QAE@XZ",
+          "??1?$CThreadLocal@V_AFX_THREAD_STATE@@@@QAE@XZ"
+        ],
+        "modern": {
+          "rva": 190030,
+          "symbols": [
+            "??1?$CThreadLocal@VAFX_MODULE_THREAD_STATE@@@@QAE@XZ",
+            "??1?$CThreadLocal@V_AFX_CTL3D_THREAD@@@@QAE@XZ",
+            "??1?$CThreadLocal@V_AFX_THREAD_STATE@@@@QAE@XZ"
+          ],
+          "map_owners": [
+            "nafxcw:app3d.obj"
+          ],
+          "first_sort_candidate": [
+            106,
+            "??1?$CThreadLocal@V_AFX_CTL3D_THREAD@@@@QAE@XZ",
+            "$NW\\app3d.obj"
+          ],
+          "oracle_location": {
+            "rva": null,
+            "core_size": 5,
+            "location_class": "UNMATCHED",
+            "candidate_count": 0,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 186435,
+          "symbols": [
+            "??1?$CThreadLocal@VAFX_MODULE_THREAD_STATE@@@@QAE@XZ",
+            "??1?$CThreadLocal@V_AFX_CTL3D_THREAD@@@@QAE@XZ",
+            "??1?$CThreadLocal@V_AFX_THREAD_STATE@@@@QAE@XZ"
+          ],
+          "map_owners": [
+            "nafxcw:afxstate.obj"
+          ],
+          "first_sort_candidate": [
+            106,
+            "??1?$CThreadLocal@VAFX_MODULE_THREAD_STATE@@@@QAE@XZ",
+            "$NW\\afxstate.obj"
+          ],
+          "oracle_location": {
+            "rva": 186435,
+            "core_size": 5,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "??1CException@@UAE@XZ",
+          "??1CMemoryException@@UAE@XZ",
+          "??1CNotSupportedException@@UAE@XZ",
+          "??1CObject@@UAE@XZ",
+          "??1COleException@@UAE@XZ",
+          "??1CResourceException@@UAE@XZ",
+          "??1CUserException@@UAE@XZ"
+        ],
+        "modern": {
+          "rva": 40639,
+          "symbols": [
+            "??1CException@@UAE@XZ",
+            "??1CMemoryException@@UAE@XZ",
+            "??1CNotSupportedException@@UAE@XZ",
+            "??1CObject@@UAE@XZ",
+            "??1COleException@@UAE@XZ",
+            "??1CResourceException@@UAE@XZ",
+            "??1CUserException@@UAE@XZ"
+          ],
+          "map_owners": [
+            "nafxcw:except.obj"
+          ],
+          "first_sort_candidate": [
+            784,
+            "??1CMemoryException@@UAE@XZ",
+            "$NW\\except.obj"
+          ],
+          "oracle_location": {
+            "rva": 40273,
+            "core_size": 7,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 40273,
+          "symbols": [
+            "??1CException@@UAE@XZ",
+            "??1CMemoryException@@UAE@XZ",
+            "??1CNotSupportedException@@UAE@XZ",
+            "??1CObject@@UAE@XZ",
+            "??1COleException@@UAE@XZ",
+            "??1CResourceException@@UAE@XZ",
+            "??1CUserException@@UAE@XZ"
+          ],
+          "map_owners": [
+            "nafxcw:wingdi.obj"
+          ],
+          "first_sort_candidate": [
+            784,
+            "??1CUserException@@UAE@XZ",
+            "$NW\\wingdi.obj"
+          ],
+          "oracle_location": {
+            "rva": 40273,
+            "core_size": 7,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "??1CNoTrackObject@@UAE@XZ",
+          "??1COccManager@@UAE@XZ"
+        ],
+        "modern": {
+          "rva": 40133,
+          "symbols": [
+            "??1CNoTrackObject@@UAE@XZ",
+            "??1COccManager@@UAE@XZ"
+          ],
+          "map_owners": [
+            "nafxcw:occmgr.obj"
+          ],
+          "first_sort_candidate": [
+            793,
+            "??1COccManager@@UAE@XZ",
+            "$NW\\occmgr.obj"
+          ],
+          "oracle_location": {
+            "rva": null,
+            "core_size": 7,
+            "location_class": "UNMATCHED",
+            "candidate_count": 0,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 37593,
+          "symbols": [
+            "??1CNoTrackObject@@UAE@XZ",
+            "??1COccManager@@UAE@XZ"
+          ],
+          "map_owners": [
+            "nafxcw:appcore.obj"
+          ],
+          "first_sort_candidate": [
+            785,
+            "??1CNoTrackObject@@UAE@XZ",
+            "$NW\\appcore.obj"
+          ],
+          "oracle_location": {
+            "rva": 37593,
+            "core_size": 7,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "??_ECException@@UAEPAXI@Z",
+          "??_ECMemoryException@@UAEPAXI@Z",
+          "??_ECNotSupportedException@@UAEPAXI@Z",
+          "??_ECOleException@@UAEPAXI@Z",
+          "??_ECResourceException@@UAEPAXI@Z",
+          "??_ECUserException@@UAEPAXI@Z",
+          "??_GCException@@UAEPAXI@Z",
+          "??_GCMemoryException@@UAEPAXI@Z",
+          "??_GCNotSupportedException@@UAEPAXI@Z",
+          "??_GCOleException@@UAEPAXI@Z",
+          "??_GCResourceException@@UAEPAXI@Z",
+          "??_GCUserException@@UAEPAXI@Z"
+        ],
+        "modern": {
+          "rva": 40569,
+          "symbols": [
+            "??_ECException@@UAEPAXI@Z",
+            "??_ECMemoryException@@UAEPAXI@Z",
+            "??_ECNotSupportedException@@UAEPAXI@Z",
+            "??_ECOleException@@UAEPAXI@Z",
+            "??_ECResourceException@@UAEPAXI@Z",
+            "??_ECUserException@@UAEPAXI@Z",
+            "??_GCException@@UAEPAXI@Z",
+            "??_GCMemoryException@@UAEPAXI@Z",
+            "??_GCNotSupportedException@@UAEPAXI@Z",
+            "??_GCOleException@@UAEPAXI@Z",
+            "??_GCResourceException@@UAEPAXI@Z",
+            "??_GCUserException@@UAEPAXI@Z"
+          ],
+          "map_owners": [
+            "nafxcw:except.obj"
+          ],
+          "first_sort_candidate": [
+            1507,
+            "??_GCException@@UAEPAXI@Z",
+            "$NW\\except.obj"
+          ],
+          "oracle_location": {
+            "rva": 40203,
+            "core_size": 28,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 15,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 40203,
+          "symbols": [
+            "??_ECException@@UAEPAXI@Z",
+            "??_ECMemoryException@@UAEPAXI@Z",
+            "??_ECNotSupportedException@@UAEPAXI@Z",
+            "??_ECOleException@@UAEPAXI@Z",
+            "??_ECResourceException@@UAEPAXI@Z",
+            "??_ECUserException@@UAEPAXI@Z",
+            "??_GCException@@UAEPAXI@Z",
+            "??_GCMemoryException@@UAEPAXI@Z",
+            "??_GCNotSupportedException@@UAEPAXI@Z",
+            "??_GCOleException@@UAEPAXI@Z",
+            "??_GCResourceException@@UAEPAXI@Z",
+            "??_GCUserException@@UAEPAXI@Z"
+          ],
+          "map_owners": [
+            "nafxcw:wingdi.obj"
+          ],
+          "first_sort_candidate": [
+            1526,
+            "??_GCResourceException@@UAEPAXI@Z",
+            "$NW\\wingdi.obj"
+          ],
+          "oracle_location": {
+            "rva": 40203,
+            "core_size": 28,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?CanInPlaceActivate@XOleIPSite@COleControlSite@@UAGJXZ",
+          "?DiscardUndoState@XOleIPSite@COleControlSite@@UAGJXZ",
+          "?OnInPlaceActivate@XOleIPSite@COleControlSite@@UAGJXZ",
+          "?Release@CArchiveStream@@UAGKXZ",
+          "?Release@XEventSink@COleControlSite@@UAGKXZ",
+          "?Release@XNotifyDBEvents@COleControlSite@@UAGKXZ",
+          "?Release@XPropertyNotifySink@COleControlSite@@UAGKXZ"
+        ],
+        "modern": {
+          "rva": 59951,
+          "symbols": [
+            "?CanInPlaceActivate@XOleIPSite@COleControlSite@@UAGJXZ",
+            "?DiscardUndoState@XOleIPSite@COleControlSite@@UAGJXZ",
+            "?OnInPlaceActivate@XOleIPSite@COleControlSite@@UAGJXZ",
+            "?Release@CArchiveStream@@UAGKXZ",
+            "?Release@XEventSink@COleControlSite@@UAGKXZ",
+            "?Release@XNotifyDBEvents@COleControlSite@@UAGKXZ",
+            "?Release@XPropertyNotifySink@COleControlSite@@UAGKXZ"
+          ],
+          "map_owners": [
+            "nafxcw:arcstrm.obj"
+          ],
+          "first_sort_candidate": [
+            68,
+            "?Release@CArchiveStream@@UAGKXZ",
+            "$NW\\arcstrm.obj"
+          ],
+          "oracle_location": {
+            "rva": null,
+            "core_size": 5,
+            "location_class": "UNMATCHED",
+            "candidate_count": 0,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 52040,
+          "symbols": [
+            "?CanInPlaceActivate@XOleIPSite@COleControlSite@@UAGJXZ",
+            "?DiscardUndoState@XOleIPSite@COleControlSite@@UAGJXZ",
+            "?OnInPlaceActivate@XOleIPSite@COleControlSite@@UAGJXZ",
+            "?Release@CArchiveStream@@UAGKXZ",
+            "?Release@XEventSink@COleControlSite@@UAGKXZ",
+            "?Release@XNotifyDBEvents@COleControlSite@@UAGKXZ",
+            "?Release@XPropertyNotifySink@COleControlSite@@UAGKXZ"
+          ],
+          "map_owners": [
+            "nafxcw:occsite.obj"
+          ],
+          "first_sort_candidate": [
+            67,
+            "?Release@XPropertyNotifySink@COleControlSite@@UAGKXZ",
+            "$NW\\occsite.obj"
+          ],
+          "oracle_location": {
+            "rva": 52040,
+            "core_size": 5,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?CheckAutoCenter@CWnd@@UAEHXZ",
+          "?IsFrameWnd@CFrameWnd@@UBEHXZ",
+          "?OnCreateAggregates@CCmdTarget@@UAEHXZ"
+        ],
+        "modern": {
+          "rva": 156776,
+          "symbols": [
+            "?CheckAutoCenter@CWnd@@UAEHXZ",
+            "?IsFrameWnd@CFrameWnd@@UBEHXZ",
+            "?OnCreateAggregates@CCmdTarget@@UAEHXZ"
+          ],
+          "map_owners": [
+            "nafxcw:wincore.obj"
+          ],
+          "first_sort_candidate": [
+            58,
+            "?IsFrameWnd@CFrameWnd@@UBEHXZ",
+            "$NW\\wincore.obj"
+          ],
+          "oracle_location": {
+            "rva": null,
+            "core_size": 4,
+            "location_class": "UNMATCHED",
+            "candidate_count": 0,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 142398,
+          "symbols": [
+            "?CheckAutoCenter@CWnd@@UAEHXZ",
+            "?IsFrameWnd@CFrameWnd@@UBEHXZ",
+            "?OnCreateAggregates@CCmdTarget@@UAEHXZ"
+          ],
+          "map_owners": [
+            "nafxcw:cmdtarg.obj"
+          ],
+          "first_sort_candidate": [
+            50,
+            "?OnCreateAggregates@CCmdTarget@@UAEHXZ",
+            "$NW\\cmdtarg.obj"
+          ],
+          "oracle_location": {
+            "rva": 142398,
+            "core_size": 4,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?CopyTo@CArchiveStream@@UAGJPAUIStream@@T_ULARGE_INTEGER@@PAT3@2@Z",
+          "?GetIDsOfNames@XAmbientProps@COleControlSite@@UAGJABU_GUID@@PAPAGIKPAJ@Z",
+          "?GetIDsOfNames@XEventSink@COleControlSite@@UAGJABU_GUID@@PAPAGIKPAJ@Z",
+          "?LockRegion@CArchiveStream@@UAGJT_ULARGE_INTEGER@@0K@Z",
+          "?UnlockRegion@CArchiveStream@@UAGJT_ULARGE_INTEGER@@0K@Z"
+        ],
+        "modern": {
+          "rva": 60339,
+          "symbols": [
+            "?CopyTo@CArchiveStream@@UAGJPAUIStream@@T_ULARGE_INTEGER@@PAT3@2@Z",
+            "?GetIDsOfNames@XAmbientProps@COleControlSite@@UAGJABU_GUID@@PAPAGIKPAJ@Z",
+            "?GetIDsOfNames@XEventSink@COleControlSite@@UAGJABU_GUID@@PAPAGIKPAJ@Z",
+            "?LockRegion@CArchiveStream@@UAGJT_ULARGE_INTEGER@@0K@Z",
+            "?UnlockRegion@CArchiveStream@@UAGJT_ULARGE_INTEGER@@0K@Z"
+          ],
+          "map_owners": [
+            "nafxcw:arcstrm.obj"
+          ],
+          "first_sort_candidate": [
+            818,
+            "?UnlockRegion@CArchiveStream@@UAGJT_ULARGE_INTEGER@@0K@Z",
+            "$NW\\arcstrm.obj"
+          ],
+          "oracle_location": {
+            "rva": 52510,
+            "core_size": 8,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 52510,
+          "symbols": [
+            "?CopyTo@CArchiveStream@@UAGJPAUIStream@@T_ULARGE_INTEGER@@PAT3@2@Z",
+            "?GetIDsOfNames@XAmbientProps@COleControlSite@@UAGJABU_GUID@@PAPAGIKPAJ@Z",
+            "?GetIDsOfNames@XEventSink@COleControlSite@@UAGJABU_GUID@@PAPAGIKPAJ@Z",
+            "?LockRegion@CArchiveStream@@UAGJT_ULARGE_INTEGER@@0K@Z",
+            "?UnlockRegion@CArchiveStream@@UAGJT_ULARGE_INTEGER@@0K@Z"
+          ],
+          "map_owners": [
+            "nafxcw:occsite.obj"
+          ],
+          "first_sort_candidate": [
+            797,
+            "?GetIDsOfNames@XEventSink@COleControlSite@@UAGJABU_GUID@@PAPAGIKPAJ@Z",
+            "$NW\\occsite.obj"
+          ],
+          "oracle_location": {
+            "rva": 52510,
+            "core_size": 8,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?DoDataExchange@CWnd@@MAEXPAVCDataExchange@@@Z",
+          "?Dump@CObject@@UBEXAAVCDumpContext@@@Z",
+          "?Serialize@CObject@@UAEXAAVCArchive@@@Z"
+        ],
+        "modern": {
+          "rva": 16992,
+          "symbols": [
+            "?DoDataExchange@CWnd@@MAEXPAVCDataExchange@@@Z",
+            "?Dump@CObject@@UBEXAAVCDumpContext@@@Z",
+            "?Serialize@CObject@@UAEXAAVCArchive@@@Z"
+          ],
+          "map_owners": [
+            "GameServDlg.obj"
+          ],
+          "first_sort_candidate": [
+            976,
+            "?DoDataExchange@CWnd@@MAEXPAVCDataExchange@@@Z",
+            "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\blood2sv_2.1\\GameServDlg.obj"
+          ],
+          "oracle_location": {
+            "rva": 4144,
+            "core_size": 16,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 6,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 4144,
+          "symbols": [
+            "?DoDataExchange@CWnd@@MAEXPAVCDataExchange@@@Z",
+            "?Dump@CObject@@UBEXAAVCDumpContext@@@Z",
+            "?Serialize@CObject@@UAEXAAVCArchive@@@Z"
+          ],
+          "map_owners": [
+            "CoolServ.obj"
+          ],
+          "first_sort_candidate": [
+            976,
+            "?Serialize@CObject@@UAEXAAVCArchive@@@Z",
+            "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\blood2sv_2.1\\CoolServ.obj"
+          ],
+          "oracle_location": {
+            "rva": 4144,
+            "core_size": 16,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?GetConnectionHook@CCmdTarget@@MAEPAUIConnectionPoint@@ABU_GUID@@@Z",
+          "?GetDispatchIID@CCmdTarget@@UAEHPAU_GUID@@@Z",
+          "?GetExtraConnectionPoints@CCmdTarget@@MAEHPAVCPtrArray@@@Z",
+          "?GetInterfaceHook@CCmdTarget@@UAEPAUIUnknown@@PBX@Z",
+          "?GetScrollBarCtrl@CWnd@@UBEPAVCScrollBar@@H@Z",
+          "?SetOccDialogInfo@CWnd@@MAEHPAU_AFX_OCC_DIALOG_INFO@@@Z"
+        ],
+        "modern": {
+          "rva": 142271,
+          "symbols": [
+            "?GetConnectionHook@CCmdTarget@@MAEPAUIConnectionPoint@@ABU_GUID@@@Z",
+            "?GetDispatchIID@CCmdTarget@@UAEHPAU_GUID@@@Z",
+            "?GetExtraConnectionPoints@CCmdTarget@@MAEHPAVCPtrArray@@@Z",
+            "?GetInterfaceHook@CCmdTarget@@UAEPAUIUnknown@@PBX@Z",
+            "?GetScrollBarCtrl@CWnd@@UBEPAVCScrollBar@@H@Z",
+            "?SetOccDialogInfo@CWnd@@MAEHPAU_AFX_OCC_DIALOG_INFO@@@Z"
+          ],
+          "map_owners": [
+            "nafxcw:cmdtarg.obj"
+          ],
+          "first_sort_candidate": [
+            70,
+            "?GetDispatchIID@CCmdTarget@@UAEHPAU_GUID@@@Z",
+            "$NW\\cmdtarg.obj"
+          ],
+          "oracle_location": {
+            "rva": null,
+            "core_size": 5,
+            "location_class": "UNMATCHED",
+            "candidate_count": 0,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 152603,
+          "symbols": [
+            "?GetConnectionHook@CCmdTarget@@MAEPAUIConnectionPoint@@ABU_GUID@@@Z",
+            "?GetDispatchIID@CCmdTarget@@UAEHPAU_GUID@@@Z",
+            "?GetExtraConnectionPoints@CCmdTarget@@MAEHPAVCPtrArray@@@Z",
+            "?GetInterfaceHook@CCmdTarget@@UAEPAUIUnknown@@PBX@Z",
+            "?GetScrollBarCtrl@CWnd@@UBEPAVCScrollBar@@H@Z",
+            "?SetOccDialogInfo@CWnd@@MAEHPAU_AFX_OCC_DIALOG_INFO@@@Z"
+          ],
+          "map_owners": [
+            "nafxcw:wincore.obj"
+          ],
+          "first_sort_candidate": [
+            96,
+            "?GetScrollBarCtrl@CWnd@@UBEPAVCScrollBar@@H@Z",
+            "$NW\\wincore.obj"
+          ],
+          "oracle_location": {
+            "rva": 152603,
+            "core_size": 5,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?GetMoniker@XOleClientSite@COleControlSite@@UAGJKKPAPAUIMoniker@@@Z",
+          "?GetTypeInfo@XAmbientProps@COleControlSite@@UAGJIKPAPAUITypeInfo@@@Z",
+          "?GetTypeInfo@XEventSink@COleControlSite@@UAGJIKPAPAUITypeInfo@@@Z",
+          "?SetMenu@XOleIPFrame@COleControlContainer@@UAGJPAUHMENU__@@PAXPAUHWND__@@@Z"
+        ],
+        "modern": {
+          "rva": 44157,
+          "symbols": [
+            "?GetMoniker@XOleClientSite@COleControlSite@@UAGJKKPAPAUIMoniker@@@Z",
+            "?GetTypeInfo@XAmbientProps@COleControlSite@@UAGJIKPAPAUITypeInfo@@@Z",
+            "?GetTypeInfo@XEventSink@COleControlSite@@UAGJIKPAPAUITypeInfo@@@Z",
+            "?SetMenu@XOleIPFrame@COleControlContainer@@UAGJPAUHMENU__@@PAXPAUHWND__@@@Z"
+          ],
+          "map_owners": [
+            "nafxcw:occcont.obj"
+          ],
+          "first_sort_candidate": [
+            799,
+            "?SetMenu@XOleIPFrame@COleControlContainer@@UAGJPAUHMENU__@@PAXPAUHWND__@@@Z",
+            "$NW\\occcont.obj"
+          ],
+          "oracle_location": {
+            "rva": 51909,
+            "core_size": 8,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 51909,
+          "symbols": [
+            "?GetMoniker@XOleClientSite@COleControlSite@@UAGJKKPAPAUIMoniker@@@Z",
+            "?GetTypeInfo@XAmbientProps@COleControlSite@@UAGJIKPAPAUITypeInfo@@@Z",
+            "?GetTypeInfo@XEventSink@COleControlSite@@UAGJIKPAPAUITypeInfo@@@Z",
+            "?SetMenu@XOleIPFrame@COleControlContainer@@UAGJPAUHMENU__@@PAXPAUHWND__@@@Z"
+          ],
+          "map_owners": [
+            "nafxcw:occsite.obj"
+          ],
+          "first_sort_candidate": [
+            809,
+            "?GetTypeInfo@XAmbientProps@COleControlSite@@UAGJIKPAPAUITypeInfo@@@Z",
+            "$NW\\occsite.obj"
+          ],
+          "oracle_location": {
+            "rva": 51909,
+            "core_size": 8,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?GetTypeInfoCount@CCmdTarget@@UAEIXZ",
+          "?GetTypeLibCache@CCmdTarget@@UAEPAVCTypeLibCache@@XZ",
+          "?InitInstance@CWinThread@@UAEHXZ",
+          "?IsFrameWnd@CWnd@@UBEHXZ"
+        ],
+        "modern": {
+          "rva": 142276,
+          "symbols": [
+            "?GetTypeInfoCount@CCmdTarget@@UAEIXZ",
+            "?GetTypeLibCache@CCmdTarget@@UAEPAVCTypeLibCache@@XZ",
+            "?InitInstance@CWinThread@@UAEHXZ",
+            "?IsFrameWnd@CWnd@@UBEHXZ"
+          ],
+          "map_owners": [
+            "nafxcw:cmdtarg.obj"
+          ],
+          "first_sort_candidate": [
+            14,
+            "?GetTypeLibCache@CCmdTarget@@UAEPAVCTypeLibCache@@XZ",
+            "$NW\\cmdtarg.obj"
+          ],
+          "oracle_location": {
+            "rva": null,
+            "core_size": 3,
+            "location_class": "UNMATCHED",
+            "candidate_count": 0,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 140106,
+          "symbols": [
+            "?GetTypeInfoCount@CCmdTarget@@UAEIXZ",
+            "?GetTypeLibCache@CCmdTarget@@UAEPAVCTypeLibCache@@XZ",
+            "?InitInstance@CWinThread@@UAEHXZ",
+            "?IsFrameWnd@CWnd@@UBEHXZ"
+          ],
+          "map_owners": [
+            "nafxcw:thrdcore.obj"
+          ],
+          "first_sort_candidate": [
+            11,
+            "?InitInstance@CWinThread@@UAEHXZ",
+            "$NW\\thrdcore.obj"
+          ],
+          "oracle_location": {
+            "rva": 140106,
+            "core_size": 3,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?InitHashTable@CMapPtrToPtr@@QAEXIH@Z",
+          "?InitHashTable@CMapStringToPtr@@QAEXIH@Z"
+        ],
+        "modern": {
+          "rva": 139061,
+          "symbols": [
+            "?InitHashTable@CMapPtrToPtr@@QAEXIH@Z",
+            "?InitHashTable@CMapStringToPtr@@QAEXIH@Z"
+          ],
+          "map_owners": [
+            "nafxcw:map_sp.obj"
+          ],
+          "first_sort_candidate": [
+            2628,
+            "?InitHashTable@CMapStringToPtr@@QAEXIH@Z",
+            "$NW\\map_sp.obj"
+          ],
+          "oracle_location": {
+            "rva": 138473,
+            "core_size": 70,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 138473,
+          "symbols": [
+            "?InitHashTable@CMapPtrToPtr@@QAEXIH@Z",
+            "?InitHashTable@CMapStringToPtr@@QAEXIH@Z"
+          ],
+          "map_owners": [
+            "nafxcw:map_pp.obj"
+          ],
+          "first_sort_candidate": [
+            2628,
+            "?InitHashTable@CMapPtrToPtr@@QAEXIH@Z",
+            "$NW\\map_pp.obj"
+          ],
+          "oracle_location": {
+            "rva": 138473,
+            "core_size": 70,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?InsertMenus@XOleIPFrame@COleControlContainer@@UAGJPAUHMENU__@@PAUtagOleMenuGroupWidths@@@Z",
+          "?SetSize@CArchiveStream@@UAGJT_ULARGE_INTEGER@@@Z",
+          "?Stat@CArchiveStream@@UAGJPAUtagSTATSTG@@K@Z",
+          "?TranslateAcceleratorA@XOleControlSite@COleControlSite@@UAGJPAUtagMSG@@K@Z",
+          "?TranslateAcceleratorA@XOleIPFrame@COleControlContainer@@UAGJPAUtagMSG@@G@Z"
+        ],
+        "modern": {
+          "rva": 44149,
+          "symbols": [
+            "?InsertMenus@XOleIPFrame@COleControlContainer@@UAGJPAUHMENU__@@PAUtagOleMenuGroupWidths@@@Z",
+            "?SetSize@CArchiveStream@@UAGJT_ULARGE_INTEGER@@@Z",
+            "?Stat@CArchiveStream@@UAGJPAUtagSTATSTG@@K@Z",
+            "?TranslateAcceleratorA@XOleControlSite@COleControlSite@@UAGJPAUtagMSG@@K@Z",
+            "?TranslateAcceleratorA@XOleIPFrame@COleControlContainer@@UAGJPAUtagMSG@@G@Z"
+          ],
+          "map_owners": [
+            "nafxcw:occcont.obj"
+          ],
+          "first_sort_candidate": [
+            798,
+            "?InsertMenus@XOleIPFrame@COleControlContainer@@UAGJPAUHMENU__@@PAUtagOleMenuGroupWidths@@@Z",
+            "$NW\\occcont.obj"
+          ],
+          "oracle_location": {
+            "rva": 60347,
+            "core_size": 8,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 1,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 60347,
+          "symbols": [
+            "?InsertMenus@XOleIPFrame@COleControlContainer@@UAGJPAUHMENU__@@PAUtagOleMenuGroupWidths@@@Z",
+            "?SetSize@CArchiveStream@@UAGJT_ULARGE_INTEGER@@@Z",
+            "?Stat@CArchiveStream@@UAGJPAUtagSTATSTG@@K@Z",
+            "?TranslateAcceleratorA@XOleControlSite@COleControlSite@@UAGJPAUtagMSG@@K@Z",
+            "?TranslateAcceleratorA@XOleIPFrame@COleControlContainer@@UAGJPAUtagMSG@@G@Z"
+          ],
+          "map_owners": [
+            "nafxcw:arcstrm.obj"
+          ],
+          "first_sort_candidate": [
+            799,
+            "?SetSize@CArchiveStream@@UAGJT_ULARGE_INTEGER@@@Z",
+            "$NW\\arcstrm.obj"
+          ],
+          "oracle_location": {
+            "rva": 60347,
+            "core_size": 8,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "?MyTrace@@YAXPBDZZ",
+          "?SS_Trace@@YAXPBDZZ",
+          "?TraceSocketError@CGameSpyMgr@@AAEXXZ",
+          "__fpclear"
+        ],
+        "modern": {
+          "rva": 62688,
+          "symbols": [
+            "?MyTrace@@YAXPBDZZ",
+            "?SS_Trace@@YAXPBDZZ",
+            "?TraceSocketError@CGameSpyMgr@@AAEXXZ",
+            "__fpclear"
+          ],
+          "map_owners": [
+            "libcmt:fpinit.obj"
+          ],
+          "first_sort_candidate": [
+            978,
+            "__fpclear",
+            "..\\build\\intel\\mt_obj\\fpinit.obj"
+          ],
+          "oracle_location": {
+            "rva": 4160,
+            "core_size": 16,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 20,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 8016,
+          "symbols": [
+            "?MyTrace@@YAXPBDZZ",
+            "?SS_Trace@@YAXPBDZZ",
+            "?TraceSocketError@CGameSpyMgr@@AAEXXZ",
+            "__fpclear"
+          ],
+          "map_owners": [
+            "GameServDlg.obj"
+          ],
+          "first_sort_candidate": [
+            973,
+            "?SS_Trace@@YAXPBDZZ",
+            "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\blood2sv_2.1\\GameServDlg.obj"
+          ],
+          "oracle_location": {
+            "rva": 8016,
+            "core_size": 16,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      },
+      {
+        "symbols": [
+          "___init_collate",
+          "___init_dummy"
+        ],
+        "modern": {
+          "rva": 93968,
+          "symbols": [
+            "___init_collate",
+            "___init_dummy"
+          ],
+          "map_owners": [
+            "libcmt:setlocal.obj"
+          ],
+          "first_sort_candidate": [
+            988,
+            "___init_dummy",
+            "build\\intel\\mt_obj\\setlocal.obj"
+          ],
+          "oracle_location": {
+            "rva": 7951,
+            "core_size": 16,
+            "location_class": "MASKED_MATCH",
+            "candidate_count": 2,
+            "same_rva_core_equal": false
+          }
+        },
+        "historical": {
+          "rva": 107952,
+          "symbols": [
+            "___init_collate",
+            "___init_dummy"
+          ],
+          "map_owners": [
+            "libcmt:initcoll.obj"
+          ],
+          "first_sort_candidate": [
+            986,
+            "___init_collate",
+            "build\\intel\\mt_obj\\initcoll.obj"
+          ],
+          "oracle_location": {
+            "rva": 107952,
+            "core_size": 16,
+            "location_class": "SAME_ADDR_EXACT",
+            "candidate_count": 1,
+            "same_rva_core_equal": true
+          }
+        }
+      }
+    ],
+    "oracle_same_rva_core_equal_counts": {
+      "modern": 2,
+      "historical": 90
+    },
+    "oracle_owner_identity": "unproven: matching bytes/placement do not name the original owner"
+  }
+}

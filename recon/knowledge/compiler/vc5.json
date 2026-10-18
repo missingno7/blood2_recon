@@ -2095,15 +2095,20 @@
    "applies": {
     "opt": "any"
    },
-   "title": "Automatic PCH (/YX) shifts the count; build exactly as the IDE did",
+   "title": "Automatic PCH (/YX) can change code generation; build exactly as the IDE did",
    "symptoms": {},
    "symptom": "Count-type residue across many TUs of a project built from the IDE.",
    "construct": "Building with or without /YX /Fp /FD.",
-   "explanation": "Creating an automatic PCH yields exactly the code of the non-PCH TU plus a TU-specific number of extra declarations. Game modules gained +3 pp strict with faithful /YX builds; the engine was not built with /YX (falsified). The effect is TU/context-specific, not necessarily a nonzero shift: Blupi's serial 19-TU shared-PCH rebuild recreates each PCH but changes no function payload or emitted $S suffix. Shared-header micros under Blupi/Object/CShell flags give $S178 on create and $S179 when another TU uses that PCH; same-TU reuse stays $S178.",
-   "experiment": "Reproduce the original project's build procedure (msdev order, /YX, /FD) before any source-form work in a project-wide residue.",
+   "explanation": "Faithful serial DSP-order /YX /FD builds gained +3 pp strict in the game modules; the engine was not built with /YX (falsified). The mechanism is NOT a front-end count shift: in the real Object contexts (prophet, Gideon; Release and Release AddOn) the c1 continuation seed and every emitted local-static $S suffix are unchanged by /YX (delta 0), yet c2's persistent symbol cursor at the changed functions shifts (-13 prophet, -12 Gideon); that one measured back-end delta predicts the exact changed function set (349/349 key pairs) and fixed-IL interventions with those keys reproduce the payloads. Count-equivalent windows are empirical output correspondences, not measurements of a PCH symbol delta. The effect is context-specific: Blupi's serial 19-TU shared-PCH rebuild is neutral in both readouts and payloads; a create/use micro adds exactly one front-end id.",
+   "experiment": "Reproduce the original project build procedure (msdev order, /YX, /FD) before source-form work on a project-wide residue. To explain a changed function, measure the persistent c2 cursor / back-end key inputs (scripts/c2trace keys) rather than fitting a declaration count.",
    "not_when": "Projects shown not to use /YX.",
    "evidence": {
     "examples": [
+     {
+      "function": "prophet / Gideon Object TUs: /YX gl and $S delta 0; c2 cursor -13 / -12 predicts the changed set; strict 87.46 -> 90.53 % (2.1), 84.38 -> 86.85 % (NM) reproduced",
+      "image": "Object.lto",
+      "ref": "docs/experiments/2026-10-18-crossproject/xp-pch/REPORT.md, measurements.json, predictions/, outcomes.json (Codex experiment xp-pch, 2026-10-18)"
+     },
      {
       "function": "ObjectDLL prophet/thief/Gideon... (+8.3 KB, -9.3 KB elsewhere, net +3.07 pp)",
       "image": "Object.lto",
@@ -2547,7 +2552,7 @@
    "construct": "Live sets, weighted uses across calls, copy relationships (a = b), and the order of definitions walked backwards through each block.",
    "explanation": "c2 colours live ranges from a priority queue (descending priority, then descending reverse-tuple ordinal assigned while walking block instructions backwards). For each node it scores the allowed registers: neighbours' copy-affinity weights, 100 x benefit for neighbours with a single allowed register, minus its own copy affinities; the first minimum in register order wins. A model built from captured inputs reproduced all 118 measured picks.",
    "experiment": "scripts/c2trace `colour` prints each pick with its allowed set and scores; change the genuine source property that feeds the score (a copy into a local, uses across a call, definition order).",
-   "not_when": "Temporaries (VC5-RA-01), compare-only loads (VC5-RA-02), x87 stack slots.",
+   "not_when": "Temporaries (VC5-RA-01), compare-only loads (VC5-RA-02), x87 stack slots. Scheduler (Blupi SCHED-01) is not established for Blood II CShell flags (/Ot /Oi /Oy /Ob1, no /Og): three CShell functions produced no phase-driver callbacks; reachability is open.",
    "evidence": {
     "examples": [
      {
@@ -2559,6 +2564,11 @@
       "function": "BLUPI-ALLOC-01/02: same queue order and penalty-minimising colour choice measured independently",
       "image": "BLUPI.EXE (Speedy Blupi 1)",
       "ref": "blupi_recon@5aa5251:msvc5kb/micros/alloc"
+     },
+     {
+      "function": "Model-transfer gate: ObjectDLL CDebris::ReadProp (/G5 /MT /O2) passed all 13 locked allocator checks (queue order, register choice, saved-register demotion, stack-home packing) against Blupi's allocator model; exact ties, pressure cuts and large-frame density sorting not exercised",
+      "image": "Object.lto",
+      "ref": "docs/experiments/2026-10-18-crossproject/xp-model/REPORT.md (Codex experiment xp-model, 2026-10-18; locked predictions)"
      }
     ]
    },
@@ -2587,6 +2597,11 @@
    "not_when": "Variables of the function itself (not inlined) keep their front-end ids (VC5-CTX-10).",
    "evidence": {
     "examples": [
+     {
+      "function": "NetMgr WriteType<word>: original front-end ids _i 35974 / _tPtr 35997 unchanged, final 38674/38691 vs 36997/36986 after a preceding-root change (Insert-stage _tPtr bucket 740 -> 77); forcing only that key pair reverses only the destination SIB (+0x6d)",
+      "image": "Client.exe",
+      "ref": "docs/experiments/2026-10-18-crossproject/xp-reset/REPORT.md, AUDIT.json, EVIDENCE.json (Codex experiment xp-reset, 2026-10-18)"
+     },
      {
       "function": "CSoundMgr::Update / sm_FlushUpdate / typed WriteEndUpdateInfo: Dynarray.h `_i` / `_tPtr` renumbered through _AllocateTArray -> Insert -> Append -> WriteType -> caller; native needs old_tPtr & 1023 < old_i & 1023 at the last level; moving the allocator body before Insert inert; 2,905 renumber groups / 7,928 assignments measured [c2.exe renumber walk 0x44ac08, bucket insert 0x4285e8]",
       "image": "Client.exe",
@@ -2688,6 +2703,11 @@
       "function": "BLUPI-ALLOC-03: slots_ab / slots_decl_ba / slots_b_extra micros",
       "image": "BLUPI.EXE (Speedy Blupi 1)",
       "ref": "blupi_recon@5aa5251:msvc5kb/micros/alloc"
+     },
+     {
+      "function": "Stack-home packing transferred in CDebris::ReadProp (Object /O2 flags)",
+      "image": "Object.lto",
+      "ref": "docs/experiments/2026-10-18-crossproject/xp-model/REPORT.md (Codex experiment xp-model, 2026-10-18; locked predictions)"
      }
     ]
    },
@@ -2724,6 +2744,42 @@
     ]
    },
    "keywords": "callee-saved last use call live range scope pressure colour"
+  },
+  {
+   "id": "VC5-RA-13",
+   "section": "regalloc",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "Rotor and allocator pools reset per function; c2 generated-symbol IDs remain TU-wide",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "reorder_regalloc"
+    ]
+   },
+   "symptom": "A residue is attributed to the previous function leaving the temp rotor or allocator state behind.",
+   "construct": "Distinguish per-function scratch/allocation state from symbol IDs used by operand keys and inline renumbering.",
+   "explanation": "Blupi sol-env traced c2 resetting, at every function start, the temp rotor, the live-range free list (next live-range id back to 1), the value-number buckets and the constant-web buckets. Twenty fixed-IL function-order controls change no common function payload. However c2's generated-symbol counter persists across functions (TreatEventBase: next symbol 35593 alone versus 35607 after the constructor); the negative is bounded to those inputs. This does not contradict VC5-RA-08 inline symbol renumbering. A second-workload validation (/O2 game code; 24 valid fixed-IL root-order controls, 49 replays) separates the two: every sampled per-function reset holds, while the generated-symbol counter is seeded once and then increments consecutively across functions. Eight fixed-IL order controls change 16 payload offsets in five functions, each causally mapped to a measured key comparison over inline-renumbered ids (VC5-RA-08); other TUs stay byte-inert although generated ids change. \"c2 carries no history across functions\" is false.",
+   "experiment": "Keep IL and IDs fixed, vary preceding function execution, and trace reset values and generated-symbol IDs separately; test an inline-heavy caller before generalizing the negative.",
+   "not_when": "Never infer that only c1 ids cross functions: c2-generated symbol ids persist and can change bytes through inline renumbering. A byte-inert result is bounded to its tested inputs.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "Huffman/NetMgr/SoundMgr fixed-IL controls: 1,895 post-reset samples per family pass; 74,782 consecutive generated-symbol increments; 16 changed offsets all key-mapped",
+      "image": "Client.exe",
+      "ref": "docs/experiments/2026-10-18-crossproject/xp-reset/REPORT.md, AUDIT.json, EVIDENCE.json (Codex experiment xp-reset, 2026-10-18)"
+     },
+     {
+      "function": "event.cpp/decblock.cpp: 20 fixed-IL function-order tests [c2.exe SP3: rotor reset 0x42a90b, LR free list 0x414aa7 / next id 0x414ab3, value numbers 0x4218dc, constant webs 0x414ba6, persistent counter 0x491050] (imported via blupi_recon scratch/sol-xfer/blood2-kb.patch, reviewed 2026-10-18)",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@21fb0292618fe636917e54e12d2872fbaf8f4787:docs/COMPILER_STUDY.md; scratch/sol-env/FINDINGS.md (E2); scratch/sol-xfer/provenance.json pins the ignored report"
+     }
+    ]
+   },
+   "keywords": "per-function reset rotor LR live range free list value number constant web c2 symbol counter inline history"
   },
   {
    "id": "VC5-CPP-01",
@@ -3063,7 +3119,7 @@
    "symptoms": {},
    "symptom": "Functions that only another c2.exe build seems to reproduce.",
    "construct": "Compiler build choice (RTM/SP2/SP3/NT5 betas).",
-   "explanation": "RTM c1xx + SP3 c2 equals SP3 plus N declarations: the RTM front end numbers symbols differently. No alternative c2 reproduced a residual function SP3 misses under the real context. SP3 c2 is the best match (95.6% vs RTM 64.9% of ObjectDLL bytes).",
+   "explanation": "An RTM c1xx + SP3 c2 hybrid reproduced the original tested output comparisons of four game TUs; the RTM front end numbers symbols differently. This does NOT establish a uniform id offset: fresh real-header Object compiles measure the gl continuation +316 but all emitted $S suffixes +298 per TU/config, and a single-offset key predictor misses NM prophet Escape_RunAway and predicts four unchanged functions. No alternative c2 reproduced a residual function SP3 misses; SP3 c2 is the best match (95.6% vs RTM 64.9% of ObjectDLL bytes).",
    "experiment": "Use SP3; treat 'other back end only' functions as context residue.",
    "not_when": "",
    "evidence": {
@@ -3071,7 +3127,13 @@
      "docs/object_residue.md section 2",
      "docs/toolchain.md"
     ],
-    "examples": []
+    "examples": [
+     {
+      "function": "hybrid gl +316 vs $S +298; scalar N interpretation falsified",
+      "image": "Object.lto",
+      "ref": "docs/experiments/2026-10-18-crossproject/xp-pch/REPORT.md, measurements.json, predictions/, outcomes.json (Codex experiment xp-pch, 2026-10-18)"
+     }
+    ]
    },
    "keywords": "compiler build rtm sp2 sp3 back end c2 c1xx"
   },
@@ -3205,6 +3267,39 @@
     ]
    },
    "keywords": "memcpy memset intrinsic Oi O1 O2 struct copy movsd call"
+  },
+  {
+   "id": "VC5-LNK-01",
+   "section": "flags",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "LINK 5.10.7303 import and ICF order depends on the host MSVCRT; Rich order on input placement",
+   "symptoms": {
+    "any": []
+   },
+   "symptom": "A relinked module has the right imported set and counts but wrong INT/IAT slots or thunk order, a different folded-COMDAT survivor, or the Cvtres Rich entry before the unmarked objects.",
+   "construct": "The C runtime the linker process itself runs on (it imports MSVCRT qsort) and the position of the .res input on the link command line; not the source.",
+   "explanation": "LINK 5.10.7303 sorts import contributions (case-sensitive archive member name) and identical-COMDAT candidates (effective size, then relocation count, no further tie-break) with the host's MSVCRT qsort, which is unstable; a modern msvcrt therefore permutes equal keys differently from the period runtime. Rich entries follow input order: moving the .res input last puts the unmarked objects before Cvtres in both EXE and DLL. The 7287 linker stamp in the export object of exporting modules remains genuine evidence of the original linker build, but import order alone does not require it.",
+   "experiment": "Freeze objects, libraries, order and cvtres; link once under the system CRT and once bound to the VC5 SP3 redistributable MSVCRT with a period clock (lane tool docs/experiments/2026-10-18-crossproject/xp-link/histlink.py, adapted from blupi_recon tools/histlink.py) before attributing a layout difference to the linker build; test resource placement separately.",
+   "not_when": "No claim about the original CRT patch level, other images, hidden/dead inputs, all layout residue or the owner identity of ambiguous identical functions; strict verification is unchanged.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "CShell 2.1 and Blood2sv 2.1 relinks with unchanged 7303: historical CRT restores 128/128 and 375/375 oracle INT/IAT slots (modern host 52 and 24); .res last restores unmarked-first Rich order [LINK 7303 comparators 0x40f8d0, 0x432130]",
+      "image": "CShell.dll+Blood2sv.exe",
+      "ref": "docs/experiments/2026-10-18-crossproject/xp-link/REPORT.md, measurements.json, icf-oracle.json, summary.json (Codex experiment xp-link, 2026-10-18)"
+     },
+     {
+      "function": "Blupi HISTLINK / LINK_ICF controls (same 7303 binary)",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon:docs/HISTLINK.md; docs/LINK_ICF.md"
+     }
+    ]
+   },
+   "keywords": "link linker import order iat int thunk icf comdat fold msvcrt qsort host crt rich cvtres 7287 7303"
   },
   {
    "id": "VC5-SEM-01",
@@ -3465,37 +3560,6 @@
     "construct": "Statement boundaries, every inline call (calls in /Od), each named local (own [ebp-N] slot), return-in-branch shapes (`mov eax,N; jmp epilogue`), class-local constructors in declaration order.",
     "experiment": "Map the function to the unoptimised build (neighbouring functions keep link order), copy its statement and accessor forms, then iterate against the optimised oracle."
    }
-  },
-  {
-   "id": "VC5-RA-13",
-   "section": "regalloc",
-   "tier": "MICRO",
-   "scope": "general",
-   "applies": {
-    "opt": "O2"
-   },
-   "title": "Rotor and allocator pools reset per function; c2 generated-symbol IDs remain TU-wide",
-   "symptoms": {
-    "any": [
-     "regalloc_only",
-     "reorder_regalloc"
-    ]
-   },
-   "symptom": "A residue is attributed to the previous function leaving the temp rotor or allocator state behind.",
-   "construct": "Distinguish per-function scratch/allocation state from symbol IDs used by operand keys and inline renumbering.",
-   "explanation": "Blupi sol-env traced c2 resetting, at every function start, the temp rotor, the live-range free list (next live-range id back to 1), the value-number buckets and the constant-web buckets. Twenty fixed-IL function-order controls change no common function payload. However c2's generated-symbol counter persists across functions (TreatEventBase: next symbol 35593 alone versus 35607 after the constructor); the negative is bounded to those inputs. This does not contradict VC5-RA-08 inline symbol renumbering.",
-   "experiment": "Keep IL and IDs fixed, vary preceding function execution, and trace reset values and generated-symbol IDs separately; test an inline-heavy caller before generalizing the negative.",
-   "not_when": "Never infer that only c1 IDs can cross functions: c2-generated symbol IDs do persist. The reset controls were measured on Blupi /O2 /GX, not a Blood II game workload.",
-   "evidence": {
-    "examples": [
-     {
-      "function": "event.cpp/decblock.cpp: 20 fixed-IL function-order tests [c2.exe SP3: rotor reset 0x42a90b, LR free list 0x414aa7 / next id 0x414ab3, value numbers 0x4218dc, constant webs 0x414ba6, persistent counter 0x491050] (imported via blupi_recon scratch/sol-xfer/blood2-kb.patch, reviewed 2026-10-18)",
-      "image": "BLUPI.EXE (Speedy Blupi 1)",
-      "ref": "blupi_recon@21fb0292618fe636917e54e12d2872fbaf8f4787:docs/COMPILER_STUDY.md; scratch/sol-env/FINDINGS.md (E2); scratch/sol-xfer/provenance.json pins the ignored report"
-     }
-    ]
-   },
-   "keywords": "per-function reset rotor LR live range free list value number constant web c2 symbol counter inline history"
   }
  ]
 }

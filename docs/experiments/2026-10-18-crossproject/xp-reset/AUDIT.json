@@ -1,0 +1,6972 @@
+{
+  "replays": 49,
+  "stages": {
+    "vn-entry": 1895,
+    "vn-cleared": 1895,
+    "lr-entry": 1895,
+    "lr-reset": 1895,
+    "web-entry": 1895,
+    "web-cleared": 1895,
+    "rotor-reset": 1895
+  },
+  "renumber_groups": 15758,
+  "renumber_assignments": 47936,
+  "counter_write_sites": {
+    "0x452f21": 49,
+    "0x40d5f4": 74782
+  },
+  "sources": {
+    "recon/engine/DE/Shared/Huffman.cpp": "6614001d10a73edec47fbd2f5971bbb8cb48c9af8af956d7926eeffaeda4c95c",
+    "recon/engine/DE/NewNet/NetMgr.cpp": "e1bbde83b3c8f616ef2a4a1b57e39830ed6e7cf36f2112ac9a9ba65a5a02dc66",
+    "recon/engine/units/engine_avp2/SoundMgr.cpp": "42c9c9bff796af89c7a08f5fa13b7cf5279e36fff93f1f5909f31edb1ab8caeb"
+  },
+  "rows": [
+    {
+      "name": "huffman-after-save-rooted",
+      "tu": "huffman",
+      "mode": "after=?Save@HuffmanBuilder@@",
+      "target_present": true,
+      "common": 2,
+      "changed": [],
+      "raw_relocation_functions": 1,
+      "semantic_relocation_changes": [
+        "?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z"
+      ],
+      "omitted_root_relocations": [
+        {
+          "function": "?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z",
+          "offset": 35,
+          "removed_target": "?SetSize@?$CMoArray@PAVHBNode@@VDefaultCache@@@@QAEHK@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z",
+          "offset": 46,
+          "removed_target": "?_InitArray@?$CMoArray@PAVHBNode@@VDefaultCache@@@@AAEXG@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z",
+          "offset": 56,
+          "removed_target": "?SetSize@?$CMoArray@PAVHBNode@@VDefaultCache@@@@QAEHK@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z",
+          "offset": 83,
+          "removed_target": "??0HBNode@@QAE@KE@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z",
+          "offset": 112,
+          "removed_target": "?Insert@?$CMoArray@PAVHBNode@@VDefaultCache@@@@QAEHKABQAVHBNode@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z",
+          "offset": 188,
+          "removed_target": "??0HBNode@@QAE@XZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z",
+          "offset": 235,
+          "removed_target": "?Insert@?$CMoArray@PAVHBNode@@VDefaultCache@@@@QAEHKABQAVHBNode@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z",
+          "offset": 252,
+          "removed_target": "?Count@HBNode@@QAEKXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Save@HuffmanBuilder@@QAEHPAVDStream@@@Z",
+          "offset": 286,
+          "removed_target": "?Write@HBNode@@QAEXPAVDStream@@@Z",
+          "after": ".file"
+        }
+      ],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 31133,
+          "next_lr": 16,
+          "free_lr": 13136344,
+          "rotor": 4788488
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 31133,
+          "next_lr": 16,
+          "free_lr": 13136344,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 31133,
+          "next_lr": 16,
+          "free_lr": 13136344,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 31133,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 31133,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 31133,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 31133,
+          "next_lr": 26,
+          "free_lr": 13129708,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 31081,
+          "end": 31083,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 30894,
+                "kind": 1
+              },
+              "new_id": 31082
+            }
+          ]
+        },
+        {
+          "start": 31094,
+          "end": 31125,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 30848,
+                "kind": 1
+              },
+              "new_id": 31096
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 31082,
+                "kind": 1
+              },
+              "new_id": 31117
+            }
+          ]
+        }
+      ],
+      "root_emit": true,
+      "groups": 41,
+      "key_comparisons": 646
+    },
+    {
+      "name": "huffman-alone",
+      "tu": "huffman",
+      "mode": "alone",
+      "target_present": false,
+      "common": 0,
+      "changed": [],
+      "raw_relocation_functions": 0,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 0,
+      "key_comparisons": 0
+    },
+    {
+      "name": "huffman-alone-rooted",
+      "tu": "huffman",
+      "mode": "alone",
+      "target_present": true,
+      "common": 1,
+      "changed": [],
+      "raw_relocation_functions": 0,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 31041,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 31041,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 31041,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 31041,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 31041,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 31041,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 31041,
+          "next_lr": 26,
+          "free_lr": 17399228,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 30989,
+          "end": 30991,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 30894,
+                "kind": 1
+              },
+              "new_id": 30990
+            }
+          ]
+        },
+        {
+          "start": 31002,
+          "end": 31033,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 30848,
+                "kind": 1
+              },
+              "new_id": 31004
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 30990,
+                "kind": 1
+              },
+              "new_id": 31025
+            }
+          ]
+        }
+      ],
+      "root_emit": true,
+      "groups": 18,
+      "key_comparisons": 538
+    },
+    {
+      "name": "huffman-first",
+      "tu": "huffman",
+      "mode": "first",
+      "target_present": true,
+      "common": 18,
+      "changed": [],
+      "raw_relocation_functions": 0,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 31427,
+          "next_lr": 16,
+          "free_lr": 13120808,
+          "rotor": 4788488
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 31427,
+          "next_lr": 16,
+          "free_lr": 13120808,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 31427,
+          "next_lr": 16,
+          "free_lr": 13120808,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 31427,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 31427,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 31427,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 31427,
+          "next_lr": 26,
+          "free_lr": 13188460,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 31375,
+          "end": 31377,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 30894,
+                "kind": 1
+              },
+              "new_id": 31376
+            }
+          ]
+        },
+        {
+          "start": 31388,
+          "end": 31419,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 30848,
+                "kind": 1
+              },
+              "new_id": 31390
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 31376,
+                "kind": 1
+              },
+              "new_id": 31411
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 101,
+      "key_comparisons": 2117
+    },
+    {
+      "name": "huffman-last",
+      "tu": "huffman",
+      "mode": "last",
+      "target_present": true,
+      "common": 18,
+      "changed": [],
+      "raw_relocation_functions": 0,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 31471,
+          "next_lr": 6,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 31471,
+          "next_lr": 6,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 31471,
+          "next_lr": 6,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 31471,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 31471,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 31471,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 31471,
+          "next_lr": 26,
+          "free_lr": 12860268,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 31419,
+          "end": 31421,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 30894,
+                "kind": 1
+              },
+              "new_id": 31420
+            }
+          ]
+        },
+        {
+          "start": 31432,
+          "end": 31463,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 30848,
+                "kind": 1
+              },
+              "new_id": 31434
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 31420,
+                "kind": 1
+              },
+              "new_id": 31455
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 101,
+      "key_comparisons": 2117
+    },
+    {
+      "name": "huffman-observe",
+      "tu": "huffman",
+      "mode": "observe",
+      "target_present": true,
+      "common": 18,
+      "changed": [],
+      "raw_relocation_functions": 0,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 31427,
+          "next_lr": 16,
+          "free_lr": 13186344,
+          "rotor": 4788488
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 31427,
+          "next_lr": 16,
+          "free_lr": 13186344,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 31427,
+          "next_lr": 16,
+          "free_lr": 13186344,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 31427,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 31427,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 31427,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 31427,
+          "next_lr": 26,
+          "free_lr": 13253996,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 31375,
+          "end": 31377,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 30894,
+                "kind": 1
+              },
+              "new_id": 31376
+            }
+          ]
+        },
+        {
+          "start": 31388,
+          "end": 31419,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 30848,
+                "kind": 1
+              },
+              "new_id": 31390
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 31376,
+                "kind": 1
+              },
+              "new_id": 31411
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 101,
+      "key_comparisons": 2117
+    },
+    {
+      "name": "huffman-prefix1",
+      "tu": "huffman",
+      "mode": "prefix1",
+      "target_present": false,
+      "common": 1,
+      "changed": [],
+      "raw_relocation_functions": 0,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 0,
+      "key_comparisons": 18
+    },
+    {
+      "name": "huffman-prefix1-rooted",
+      "tu": "huffman",
+      "mode": "prefix1",
+      "target_present": true,
+      "common": 2,
+      "changed": [],
+      "raw_relocation_functions": 0,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 31042,
+          "next_lr": 3,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 31042,
+          "next_lr": 3,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 31042,
+          "next_lr": 3,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 31042,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 31042,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 31042,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 31042,
+          "next_lr": 26,
+          "free_lr": 39222716,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 30990,
+          "end": 30992,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 30894,
+                "kind": 1
+              },
+              "new_id": 30991
+            }
+          ]
+        },
+        {
+          "start": 31003,
+          "end": 31034,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 30848,
+                "kind": 1
+              },
+              "new_id": 31005
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 30991,
+                "kind": 1
+              },
+              "new_id": 31026
+            }
+          ]
+        }
+      ],
+      "root_emit": true,
+      "groups": 18,
+      "key_comparisons": 556
+    },
+    {
+      "name": "huffman-prefix3",
+      "tu": "huffman",
+      "mode": "prefix3",
+      "target_present": false,
+      "common": 3,
+      "changed": [],
+      "raw_relocation_functions": 0,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 2,
+      "key_comparisons": 262
+    },
+    {
+      "name": "huffman-prefix3-rooted",
+      "tu": "huffman",
+      "mode": "prefix3",
+      "target_present": true,
+      "common": 4,
+      "changed": [],
+      "raw_relocation_functions": 0,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 31055,
+          "next_lr": 16,
+          "free_lr": 39110240,
+          "rotor": 4788488
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 31055,
+          "next_lr": 16,
+          "free_lr": 39110240,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 31055,
+          "next_lr": 16,
+          "free_lr": 39110240,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 31055,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 31055,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 31055,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 31055,
+          "next_lr": 26,
+          "free_lr": 39296492,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 31003,
+          "end": 31005,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 30894,
+                "kind": 1
+              },
+              "new_id": 31004
+            }
+          ]
+        },
+        {
+          "start": 31016,
+          "end": 31047,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 30848,
+                "kind": 1
+              },
+              "new_id": 31018
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 31004,
+                "kind": 1
+              },
+              "new_id": 31039
+            }
+          ]
+        }
+      ],
+      "root_emit": true,
+      "groups": 20,
+      "key_comparisons": 800
+    },
+    {
+      "name": "huffman-reverse",
+      "tu": "huffman",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 18,
+      "changed": [],
+      "raw_relocation_functions": 0,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 31177,
+          "next_lr": 18,
+          "free_lr": 13693952,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 31177,
+          "next_lr": 18,
+          "free_lr": 13693952,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 31177,
+          "next_lr": 18,
+          "free_lr": 13693952,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 31177,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 31177,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 31177,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 31177,
+          "next_lr": 26,
+          "free_lr": 13650324,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 31125,
+          "end": 31127,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 30894,
+                "kind": 1
+              },
+              "new_id": 31126
+            }
+          ]
+        },
+        {
+          "start": 31138,
+          "end": 31169,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 30848,
+                "kind": 1
+              },
+              "new_id": 31140
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 31126,
+                "kind": 1
+              },
+              "new_id": 31161
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 101,
+      "key_comparisons": 2117
+    },
+    {
+      "name": "netmgr-after-create",
+      "tu": "netmgr",
+      "mode": "after=?CreateGroupPacket@CNetMgr@@",
+      "target_present": true,
+      "common": 2,
+      "changed": [
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              166,
+              16,
+              2
+            ],
+            [
+              188,
+              16,
+              2
+            ],
+            [
+              259,
+              7,
+              56
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 2,
+      "semantic_relocation_changes": [
+        "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+        "?Update@CNetMgr@@QAEXPADMH@Z"
+      ],
+      "omitted_root_relocations": [
+        {
+          "function": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "offset": 208,
+          "removed_target": "?_DeleteAndDestroyArray@?$CMoArray@EVDefaultCache@@@@AAEXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 202,
+          "removed_target": "?WriteType@CPacket@@QAEXE@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 213,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 224,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 235,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 245,
+          "removed_target": "?Disconnect@CNetMgr@@QAEXPAVCBaseConn@@H@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 334,
+          "removed_target": "?ReallySendPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 386,
+          "removed_target": "??1CPacket@@UAE@XZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 545,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 615,
+          "removed_target": "?BuildAckPacket@CNetMgr@@QAEXPAVCBaseConn@@PAVCPacket@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 626,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 797,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 853,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 908,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        }
+      ],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 36563,
+          "next_lr": 28,
+          "free_lr": 39643800,
+          "rotor": 4788488
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 36563,
+          "next_lr": 28,
+          "free_lr": 39643800,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 36565,
+          "next_lr": 28,
+          "free_lr": 39643800,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 36565,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 36565,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 36565,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 36571,
+          "next_lr": 61,
+          "free_lr": 39956848,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 63,
+      "key_comparisons": 1033
+    },
+    {
+      "name": "netmgr-after-create-forced",
+      "tu": "netmgr",
+      "mode": "after=?CreateGroupPacket@CNetMgr@@",
+      "target_present": true,
+      "common": 2,
+      "changed": [],
+      "raw_relocation_functions": 2,
+      "semantic_relocation_changes": [
+        "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+        "?Update@CNetMgr@@QAEXPADMH@Z"
+      ],
+      "omitted_root_relocations": [
+        {
+          "function": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "offset": 208,
+          "removed_target": "?_DeleteAndDestroyArray@?$CMoArray@EVDefaultCache@@@@AAEXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 202,
+          "removed_target": "?WriteType@CPacket@@QAEXE@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 213,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 224,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 235,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 245,
+          "removed_target": "?Disconnect@CNetMgr@@QAEXPAVCBaseConn@@H@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 334,
+          "removed_target": "?ReallySendPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 386,
+          "removed_target": "??1CPacket@@UAE@XZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 545,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 615,
+          "removed_target": "?BuildAckPacket@CNetMgr@@QAEXPAVCBaseConn@@PAVCPacket@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 626,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 797,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 853,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 908,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        }
+      ],
+      "forced_returns": 33,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 36563,
+          "next_lr": 28,
+          "free_lr": 13691544,
+          "rotor": 4788488
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 36563,
+          "next_lr": 28,
+          "free_lr": 13691544,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 36565,
+          "next_lr": 28,
+          "free_lr": 13691544,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 36565,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 36565,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 36565,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 36571,
+          "next_lr": 61,
+          "free_lr": 14004592,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 63,
+      "key_comparisons": 1033
+    },
+    {
+      "name": "netmgr-alone",
+      "tu": "netmgr",
+      "mode": "alone",
+      "target_present": true,
+      "common": 1,
+      "changed": [],
+      "raw_relocation_functions": 1,
+      "semantic_relocation_changes": [
+        "?Update@CNetMgr@@QAEXPADMH@Z"
+      ],
+      "omitted_root_relocations": [
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 202,
+          "removed_target": "?WriteType@CPacket@@QAEXE@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 213,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 224,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 235,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 245,
+          "removed_target": "?Disconnect@CNetMgr@@QAEXPAVCBaseConn@@H@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 334,
+          "removed_target": "?ReallySendPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 386,
+          "removed_target": "??1CPacket@@UAE@XZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 545,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 615,
+          "removed_target": "?BuildAckPacket@CNetMgr@@QAEXPAVCBaseConn@@PAVCPacket@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 626,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 797,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 853,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 908,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        }
+      ],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 36427,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 36427,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 36429,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 36429,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 36429,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 36429,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 36435,
+          "next_lr": 61,
+          "free_lr": 13410632,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 43,
+      "key_comparisons": 645
+    },
+    {
+      "name": "netmgr-first",
+      "tu": "netmgr",
+      "mode": "first",
+      "target_present": true,
+      "common": 75,
+      "changed": [],
+      "raw_relocation_functions": 2,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 36427,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 36427,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 36429,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 36429,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 36429,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 36429,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 36435,
+          "next_lr": 61,
+          "free_lr": 39625032,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-last",
+      "tu": "netmgr",
+      "mode": "last",
+      "target_present": true,
+      "common": 75,
+      "changed": [
+        {
+          "name": "?AddToGroup2@CNetMgr@@QAEXPAVCPacket@@PAXH@Z",
+          "differences": [
+            [
+              106,
+              2,
+              16
+            ],
+            [
+              129,
+              2,
+              16
+            ],
+            [
+              214,
+              56,
+              7
+            ]
+          ]
+        },
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              166,
+              16,
+              2
+            ],
+            [
+              188,
+              16,
+              2
+            ],
+            [
+              259,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXG@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXK@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38902,
+          "next_lr": 3,
+          "free_lr": 40420872,
+          "rotor": 4788484
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38902,
+          "next_lr": 3,
+          "free_lr": 40420872,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38903,
+          "next_lr": 3,
+          "free_lr": 40420872,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38909,
+          "next_lr": 61,
+          "free_lr": 14323216,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-last-detail",
+      "tu": "netmgr",
+      "mode": "last",
+      "target_present": true,
+      "common": 75,
+      "changed": [
+        {
+          "name": "?AddToGroup2@CNetMgr@@QAEXPAVCPacket@@PAXH@Z",
+          "differences": [
+            [
+              106,
+              2,
+              16
+            ],
+            [
+              129,
+              2,
+              16
+            ],
+            [
+              214,
+              56,
+              7
+            ]
+          ]
+        },
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              166,
+              16,
+              2
+            ],
+            [
+              188,
+              16,
+              2
+            ],
+            [
+              259,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXG@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXK@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38902,
+          "next_lr": 3,
+          "free_lr": 40486408,
+          "rotor": 4788484
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38902,
+          "next_lr": 3,
+          "free_lr": 40486408,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38903,
+          "next_lr": 3,
+          "free_lr": 40486408,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38909,
+          "next_lr": 61,
+          "free_lr": 39816720,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-last-forced",
+      "tu": "netmgr",
+      "mode": "last",
+      "target_present": true,
+      "common": 75,
+      "changed": [],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 128,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38902,
+          "next_lr": 3,
+          "free_lr": 39962120,
+          "rotor": 4788484
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38902,
+          "next_lr": 3,
+          "free_lr": 39962120,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38903,
+          "next_lr": 3,
+          "free_lr": 39962120,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38909,
+          "next_lr": 61,
+          "free_lr": 13012496,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-observe",
+      "tu": "netmgr",
+      "mode": "observe",
+      "target_present": true,
+      "common": 75,
+      "changed": [],
+      "raw_relocation_functions": 0,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 36766,
+          "next_lr": 4,
+          "free_lr": 39633688,
+          "rotor": 4788484
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 36766,
+          "next_lr": 4,
+          "free_lr": 39633688,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 36768,
+          "next_lr": 4,
+          "free_lr": 39633688,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 36768,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 36768,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 36768,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 36774,
+          "next_lr": 61,
+          "free_lr": 40289240,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-observe-detail",
+      "tu": "netmgr",
+      "mode": "observe",
+      "target_present": true,
+      "common": 75,
+      "changed": [],
+      "raw_relocation_functions": 0,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 36766,
+          "next_lr": 4,
+          "free_lr": 39568152,
+          "rotor": 4788484
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 36766,
+          "next_lr": 4,
+          "free_lr": 39568152,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 36768,
+          "next_lr": 4,
+          "free_lr": 39568152,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 36768,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 36768,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 36768,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 36774,
+          "next_lr": 61,
+          "free_lr": 40223704,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-pair-add-loads",
+      "tu": "netmgr",
+      "mode": "last",
+      "target_present": true,
+      "common": 75,
+      "changed": [
+        {
+          "name": "?AddToGroup2@CNetMgr@@QAEXPAVCPacket@@PAXH@Z",
+          "differences": [
+            [
+              214,
+              56,
+              7
+            ]
+          ]
+        },
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              166,
+              16,
+              2
+            ],
+            [
+              188,
+              16,
+              2
+            ],
+            [
+              259,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXG@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXK@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 22,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38902,
+          "next_lr": 3,
+          "free_lr": 39306760,
+          "rotor": 4788484
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38902,
+          "next_lr": 3,
+          "free_lr": 39306760,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38903,
+          "next_lr": 3,
+          "free_lr": 39306760,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38909,
+          "next_lr": 61,
+          "free_lr": 13012496,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-pair-add-store",
+      "tu": "netmgr",
+      "mode": "last",
+      "target_present": true,
+      "common": 75,
+      "changed": [
+        {
+          "name": "?AddToGroup2@CNetMgr@@QAEXPAVCPacket@@PAXH@Z",
+          "differences": [
+            [
+              106,
+              2,
+              16
+            ],
+            [
+              129,
+              2,
+              16
+            ]
+          ]
+        },
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              166,
+              16,
+              2
+            ],
+            [
+              188,
+              16,
+              2
+            ],
+            [
+              259,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXG@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXK@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 6,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38902,
+          "next_lr": 3,
+          "free_lr": 38848008,
+          "rotor": 4788484
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38902,
+          "next_lr": 3,
+          "free_lr": 38848008,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38903,
+          "next_lr": 3,
+          "free_lr": 38848008,
+          "rotor": 4788484
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38903,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788484
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38909,
+          "next_lr": 61,
+          "free_lr": 38178320,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-pair-create-loads",
+      "tu": "netmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 75,
+      "changed": [
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              259,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXG@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              109,
+              5,
+              40
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXK@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 22,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39308224,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39308224,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38205,
+          "next_lr": 16,
+          "free_lr": 39308224,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38211,
+          "next_lr": 61,
+          "free_lr": 38470048,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-pair-create-store",
+      "tu": "netmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 75,
+      "changed": [
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              166,
+              16,
+              2
+            ],
+            [
+              188,
+              16,
+              2
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXG@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              109,
+              5,
+              40
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXK@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 6,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39635904,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39635904,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38205,
+          "next_lr": 16,
+          "free_lr": 39635904,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38211,
+          "next_lr": 61,
+          "free_lr": 38797728,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-pair-dword-loads",
+      "tu": "netmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 75,
+      "changed": [
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              166,
+              16,
+              2
+            ],
+            [
+              188,
+              16,
+              2
+            ],
+            [
+              259,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXG@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              109,
+              5,
+              40
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXK@Z",
+          "differences": [
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 22,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39242688,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39242688,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38205,
+          "next_lr": 16,
+          "free_lr": 39242688,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38211,
+          "next_lr": 61,
+          "free_lr": 38404512,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-pair-dword-store",
+      "tu": "netmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 75,
+      "changed": [
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              166,
+              16,
+              2
+            ],
+            [
+              188,
+              16,
+              2
+            ],
+            [
+              259,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXG@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              109,
+              5,
+              40
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXK@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 6,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 40881088,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 40881088,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38205,
+          "next_lr": 16,
+          "free_lr": 40881088,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38211,
+          "next_lr": 61,
+          "free_lr": 40042912,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-pair-word-destination",
+      "tu": "netmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 75,
+      "changed": [
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              166,
+              16,
+              2
+            ],
+            [
+              188,
+              16,
+              2
+            ],
+            [
+              259,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXG@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXK@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 3,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 13618112,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 13618112,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38205,
+          "next_lr": 16,
+          "free_lr": 13618112,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38211,
+          "next_lr": 61,
+          "free_lr": 12779936,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-pair-word-loads",
+      "tu": "netmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 75,
+      "changed": [
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              166,
+              16,
+              2
+            ],
+            [
+              188,
+              16,
+              2
+            ],
+            [
+              259,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXG@Z",
+          "differences": [
+            [
+              109,
+              5,
+              40
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXK@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 22,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39766976,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39766976,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38205,
+          "next_lr": 16,
+          "free_lr": 39766976,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38211,
+          "next_lr": 61,
+          "free_lr": 38928800,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-pair-word-store",
+      "tu": "netmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 75,
+      "changed": [
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              166,
+              16,
+              2
+            ],
+            [
+              188,
+              16,
+              2
+            ],
+            [
+              259,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXG@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              109,
+              5,
+              40
+            ],
+            [
+              128,
+              16,
+              2
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXK@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 6,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 40487872,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 40487872,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38205,
+          "next_lr": 16,
+          "free_lr": 40487872,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38211,
+          "next_lr": 61,
+          "free_lr": 39649696,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-prefix1",
+      "tu": "netmgr",
+      "mode": "prefix1",
+      "target_present": true,
+      "common": 2,
+      "changed": [],
+      "raw_relocation_functions": 1,
+      "semantic_relocation_changes": [
+        "?Update@CNetMgr@@QAEXPADMH@Z"
+      ],
+      "omitted_root_relocations": [
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 202,
+          "removed_target": "?WriteType@CPacket@@QAEXE@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 213,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 224,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 235,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 245,
+          "removed_target": "?Disconnect@CNetMgr@@QAEXPAVCBaseConn@@H@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 334,
+          "removed_target": "?ReallySendPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 386,
+          "removed_target": "??1CPacket@@UAE@XZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 545,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 615,
+          "removed_target": "?BuildAckPacket@CNetMgr@@QAEXPAVCBaseConn@@PAVCPacket@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 626,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 797,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 853,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 908,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        }
+      ],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 36433,
+          "next_lr": 10,
+          "free_lr": 38798292,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 36433,
+          "next_lr": 10,
+          "free_lr": 38798292,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 36435,
+          "next_lr": 10,
+          "free_lr": 38798292,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 36435,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 36435,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 36435,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 36441,
+          "next_lr": 61,
+          "free_lr": 39358768,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 43,
+      "key_comparisons": 733
+    },
+    {
+      "name": "netmgr-prefix3",
+      "tu": "netmgr",
+      "mode": "prefix3",
+      "target_present": true,
+      "common": 4,
+      "changed": [],
+      "raw_relocation_functions": 1,
+      "semantic_relocation_changes": [
+        "?Update@CNetMgr@@QAEXPADMH@Z"
+      ],
+      "omitted_root_relocations": [
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 202,
+          "removed_target": "?WriteType@CPacket@@QAEXE@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 213,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 224,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 235,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 245,
+          "removed_target": "?Disconnect@CNetMgr@@QAEXPAVCBaseConn@@H@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 334,
+          "removed_target": "?ReallySendPacket@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 386,
+          "removed_target": "??1CPacket@@UAE@XZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 545,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 615,
+          "removed_target": "?BuildAckPacket@CNetMgr@@QAEXPAVCBaseConn@@PAVCPacket@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 626,
+          "removed_target": "?LagOrSend@CNetMgr@@QAEHPAVCPacket@@PAVCBaseConn@@E@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 797,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 853,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CNetMgr@@QAEXPADMH@Z",
+          "offset": 908,
+          "removed_target": "?NetDebugOut2@CNetMgr@@QAAXPAVCBaseConn@@HPADZZ",
+          "after": ".file"
+        }
+      ],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 36451,
+          "next_lr": 7,
+          "free_lr": 16037608,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 36451,
+          "next_lr": 7,
+          "free_lr": 16037608,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 36453,
+          "next_lr": 7,
+          "free_lr": 16037608,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 36453,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 36453,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 36453,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 36459,
+          "next_lr": 61,
+          "free_lr": 16560544,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 51,
+      "key_comparisons": 874
+    },
+    {
+      "name": "netmgr-reverse",
+      "tu": "netmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 75,
+      "changed": [
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              166,
+              16,
+              2
+            ],
+            [
+              188,
+              16,
+              2
+            ],
+            [
+              259,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXG@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              109,
+              5,
+              40
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXK@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39635904,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39635904,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38205,
+          "next_lr": 16,
+          "free_lr": 39635904,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38211,
+          "next_lr": 61,
+          "free_lr": 38797728,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-reverse-detail",
+      "tu": "netmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 75,
+      "changed": [
+        {
+          "name": "?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z",
+          "differences": [
+            [
+              166,
+              16,
+              2
+            ],
+            [
+              188,
+              16,
+              2
+            ],
+            [
+              259,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXG@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              109,
+              5,
+              40
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        },
+        {
+          "name": "?WriteType@CPacket@@QAEXK@Z",
+          "differences": [
+            [
+              105,
+              16,
+              2
+            ],
+            [
+              128,
+              16,
+              2
+            ],
+            [
+              213,
+              7,
+              56
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39766976,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39766976,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38205,
+          "next_lr": 16,
+          "free_lr": 39766976,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38211,
+          "next_lr": 61,
+          "free_lr": 38928800,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "netmgr-reverse-forced",
+      "tu": "netmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 75,
+      "changed": [],
+      "raw_relocation_functions": 8,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 98,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39766976,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38204,
+          "next_lr": 16,
+          "free_lr": 39766976,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38205,
+          "next_lr": 16,
+          "free_lr": 39766976,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38205,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38211,
+          "next_lr": 61,
+          "free_lr": 38928800,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [],
+      "root_emit": false,
+      "groups": 639,
+      "key_comparisons": 11749
+    },
+    {
+      "name": "soundmgr-after-init",
+      "tu": "soundmgr",
+      "mode": "after=?Init@CSoundMgr@@",
+      "target_present": true,
+      "common": 2,
+      "changed": [
+        {
+          "name": "?Update@CSoundMgr@@QAEKXZ",
+          "differences": [
+            [
+              1727,
+              2,
+              16
+            ],
+            [
+              1756,
+              2,
+              16
+            ],
+            [
+              1877,
+              56,
+              7
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 2,
+      "semantic_relocation_changes": [
+        "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+        "?Update@CSoundMgr@@QAEKXZ"
+      ],
+      "omitted_root_relocations": [
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 153,
+          "removed_target": "?RemoveInstance@CSoundMgr@@QAEKAAVCSoundInstance@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 220,
+          "removed_target": "?RemoveBuffer@CSoundMgr@@AAEKAAVCSoundBuffer@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 275,
+          "removed_target": "?Term@CSoundMgr@@QAEXH@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 305,
+          "removed_target": "?SetPreferences@CSoundMgr@@AAEXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 519,
+          "removed_target": "?Term@CSoundMgr@@QAEXH@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 565,
+          "removed_target": "?Get3DProviderLists@CSoundMgr@@QAEKAAPAUCProvider@@H@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 578,
+          "removed_target": "?Set3DProvider@CSoundMgr@@AAEKPAD@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 591,
+          "removed_target": "?Term@CSoundMgr@@QAEXH@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 783,
+          "removed_target": "?Create3DSamples@CSoundMgr@@AAEKXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 790,
+          "removed_target": "?CreateSWSamples@CSoundMgr@@AAEKXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 846,
+          "removed_target": "?Term@CSoundMgr@@QAEXH@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 1286,
+          "removed_target": "?RemoveBuffer@CSoundMgr@@AAEKAAVCSoundBuffer@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 1333,
+          "removed_target": "?RemoveInstance@CSoundMgr@@QAEKAAVCSoundInstance@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 1410,
+          "removed_target": "?StreamingThreadProc@@YGKPAX@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 1448,
+          "removed_target": "?Term@CSoundMgr@@QAEXH@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 1568,
+          "removed_target": "?SetVolume@CSoundMgr@@QAEXE@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 1640,
+          "removed_target": "?SetReverbProperties@CSoundMgr@@QAEKPAUReverbProperties@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 58,
+          "removed_target": "?ReacquireDigitalHandle@CSoundMgr@@QAEKXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 231,
+          "removed_target": "?quat_ConvertToMatrix@@YAXPAMQAY03M@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1024,
+          "removed_target": "?CompareSoundInstances@CSoundMgr@@SAHPBX0@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1236,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1263,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1350,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1376,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1535,
+          "removed_target": "?RemoveInstance@CSoundMgr@@QAEKAAVCSoundInstance@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 2074,
+          "removed_target": "?UpdateStreamingSounds@CSoundMgr@@QAEXXZ",
+          "after": ".file"
+        }
+      ],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 37923,
+          "next_lr": 83,
+          "free_lr": 16103264,
+          "rotor": 4788488
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 37923,
+          "next_lr": 83,
+          "free_lr": 16103264,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 37924,
+          "next_lr": 83,
+          "free_lr": 16103264,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 37924,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 37924,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 37924,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 37932,
+          "next_lr": 93,
+          "free_lr": 39667132,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 37783,
+          "end": 37785,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 37784
+            }
+          ]
+        },
+        {
+          "start": 37796,
+          "end": 37824,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 37799
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37784,
+                "kind": 1
+              },
+              "new_id": 37816
+            }
+          ]
+        },
+        {
+          "start": 37826,
+          "end": 37855,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37799,
+                "kind": 1
+              },
+              "new_id": 37830
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37816,
+                "kind": 1
+              },
+              "new_id": 37847
+            }
+          ]
+        },
+        {
+          "start": 37859,
+          "end": 37898,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37830,
+                "kind": 1
+              },
+              "new_id": 37871
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37847,
+                "kind": 1
+              },
+              "new_id": 37888
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 99,
+      "key_comparisons": 2903
+    },
+    {
+      "name": "soundmgr-after-init-forced",
+      "tu": "soundmgr",
+      "mode": "after=?Init@CSoundMgr@@",
+      "target_present": true,
+      "common": 2,
+      "changed": [],
+      "raw_relocation_functions": 2,
+      "semantic_relocation_changes": [
+        "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+        "?Update@CSoundMgr@@QAEKXZ"
+      ],
+      "omitted_root_relocations": [
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 153,
+          "removed_target": "?RemoveInstance@CSoundMgr@@QAEKAAVCSoundInstance@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 220,
+          "removed_target": "?RemoveBuffer@CSoundMgr@@AAEKAAVCSoundBuffer@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 275,
+          "removed_target": "?Term@CSoundMgr@@QAEXH@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 305,
+          "removed_target": "?SetPreferences@CSoundMgr@@AAEXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 519,
+          "removed_target": "?Term@CSoundMgr@@QAEXH@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 565,
+          "removed_target": "?Get3DProviderLists@CSoundMgr@@QAEKAAPAUCProvider@@H@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 578,
+          "removed_target": "?Set3DProvider@CSoundMgr@@AAEKPAD@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 591,
+          "removed_target": "?Term@CSoundMgr@@QAEXH@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 783,
+          "removed_target": "?Create3DSamples@CSoundMgr@@AAEKXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 790,
+          "removed_target": "?CreateSWSamples@CSoundMgr@@AAEKXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 846,
+          "removed_target": "?Term@CSoundMgr@@QAEXH@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 1286,
+          "removed_target": "?RemoveBuffer@CSoundMgr@@AAEKAAVCSoundBuffer@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 1333,
+          "removed_target": "?RemoveInstance@CSoundMgr@@QAEKAAVCSoundInstance@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 1410,
+          "removed_target": "?StreamingThreadProc@@YGKPAX@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 1448,
+          "removed_target": "?Term@CSoundMgr@@QAEXH@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 1568,
+          "removed_target": "?SetVolume@CSoundMgr@@QAEXE@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z",
+          "offset": 1640,
+          "removed_target": "?SetReverbProperties@CSoundMgr@@QAEKPAUReverbProperties@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 58,
+          "removed_target": "?ReacquireDigitalHandle@CSoundMgr@@QAEKXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 231,
+          "removed_target": "?quat_ConvertToMatrix@@YAXPAMQAY03M@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1024,
+          "removed_target": "?CompareSoundInstances@CSoundMgr@@SAHPBX0@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1236,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1263,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1350,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1376,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1535,
+          "removed_target": "?RemoveInstance@CSoundMgr@@QAEKAAVCSoundInstance@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 2074,
+          "removed_target": "?UpdateStreamingSounds@CSoundMgr@@QAEXXZ",
+          "after": ".file"
+        }
+      ],
+      "forced_returns": 29,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 37923,
+          "next_lr": 83,
+          "free_lr": 14727008,
+          "rotor": 4788488
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 37923,
+          "next_lr": 83,
+          "free_lr": 14727008,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 37924,
+          "next_lr": 83,
+          "free_lr": 14727008,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 37924,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 37924,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 37924,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 37932,
+          "next_lr": 93,
+          "free_lr": 40256956,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 37783,
+          "end": 37785,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 37784
+            }
+          ]
+        },
+        {
+          "start": 37796,
+          "end": 37824,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 37799
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37784,
+                "kind": 1
+              },
+              "new_id": 37816
+            }
+          ]
+        },
+        {
+          "start": 37826,
+          "end": 37855,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37799,
+                "kind": 1
+              },
+              "new_id": 37830
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37816,
+                "kind": 1
+              },
+              "new_id": 37847
+            }
+          ]
+        },
+        {
+          "start": 37859,
+          "end": 37898,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37830,
+                "kind": 1
+              },
+              "new_id": 37871
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37847,
+                "kind": 1
+              },
+              "new_id": 37888
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 99,
+      "key_comparisons": 2903
+    },
+    {
+      "name": "soundmgr-alone",
+      "tu": "soundmgr",
+      "mode": "alone",
+      "target_present": true,
+      "common": 1,
+      "changed": [],
+      "raw_relocation_functions": 1,
+      "semantic_relocation_changes": [
+        "?Update@CSoundMgr@@QAEKXZ"
+      ],
+      "omitted_root_relocations": [
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 58,
+          "removed_target": "?ReacquireDigitalHandle@CSoundMgr@@QAEKXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 231,
+          "removed_target": "?quat_ConvertToMatrix@@YAXPAMQAY03M@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1024,
+          "removed_target": "?CompareSoundInstances@CSoundMgr@@SAHPBX0@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1236,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1263,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1350,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1376,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1535,
+          "removed_target": "?RemoveInstance@CSoundMgr@@QAEKAAVCSoundInstance@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 2074,
+          "removed_target": "?UpdateStreamingSounds@CSoundMgr@@QAEXXZ",
+          "after": ".file"
+        }
+      ],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 37646,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 37646,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 37647,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 37647,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 37647,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 37647,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 37655,
+          "next_lr": 93,
+          "free_lr": 39978332,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 37506,
+          "end": 37508,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 37507
+            }
+          ]
+        },
+        {
+          "start": 37519,
+          "end": 37547,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 37522
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37507,
+                "kind": 1
+              },
+              "new_id": 37539
+            }
+          ]
+        },
+        {
+          "start": 37549,
+          "end": 37578,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37522,
+                "kind": 1
+              },
+              "new_id": 37553
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37539,
+                "kind": 1
+              },
+              "new_id": 37570
+            }
+          ]
+        },
+        {
+          "start": 37582,
+          "end": 37621,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37553,
+                "kind": 1
+              },
+              "new_id": 37594
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37570,
+                "kind": 1
+              },
+              "new_id": 37611
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 46,
+      "key_comparisons": 1894
+    },
+    {
+      "name": "soundmgr-first",
+      "tu": "soundmgr",
+      "mode": "first",
+      "target_present": true,
+      "common": 54,
+      "changed": [],
+      "raw_relocation_functions": 4,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 37646,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 37646,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 37647,
+          "next_lr": 0,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 37647,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 37647,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 37647,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 0
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 37655,
+          "next_lr": 93,
+          "free_lr": 40240476,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 37506,
+          "end": 37508,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 37507
+            }
+          ]
+        },
+        {
+          "start": 37519,
+          "end": 37547,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 37522
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37507,
+                "kind": 1
+              },
+              "new_id": 37539
+            }
+          ]
+        },
+        {
+          "start": 37549,
+          "end": 37578,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37522,
+                "kind": 1
+              },
+              "new_id": 37553
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37539,
+                "kind": 1
+              },
+              "new_id": 37570
+            }
+          ]
+        },
+        {
+          "start": 37582,
+          "end": 37621,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37553,
+                "kind": 1
+              },
+              "new_id": 37594
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37570,
+                "kind": 1
+              },
+              "new_id": 37611
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 361,
+      "key_comparisons": 8533
+    },
+    {
+      "name": "soundmgr-last",
+      "tu": "soundmgr",
+      "mode": "last",
+      "target_present": true,
+      "common": 54,
+      "changed": [
+        {
+          "name": "?Update@CSoundMgr@@QAEKXZ",
+          "differences": [
+            [
+              1727,
+              2,
+              16
+            ],
+            [
+              1756,
+              2,
+              16
+            ],
+            [
+              1877,
+              56,
+              7
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 5,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38811,
+          "next_lr": 3,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38811,
+          "next_lr": 3,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38811,
+          "next_lr": 3,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38811,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38811,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38811,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38819,
+          "next_lr": 93,
+          "free_lr": 40749820,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 38671,
+          "end": 38673,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 38672
+            }
+          ]
+        },
+        {
+          "start": 38684,
+          "end": 38712,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 38687
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 38672,
+                "kind": 1
+              },
+              "new_id": 38704
+            }
+          ]
+        },
+        {
+          "start": 38714,
+          "end": 38743,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 38687,
+                "kind": 1
+              },
+              "new_id": 38718
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 38704,
+                "kind": 1
+              },
+              "new_id": 38735
+            }
+          ]
+        },
+        {
+          "start": 38747,
+          "end": 38786,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 38718,
+                "kind": 1
+              },
+              "new_id": 38759
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 38735,
+                "kind": 1
+              },
+              "new_id": 38776
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 361,
+      "key_comparisons": 8533
+    },
+    {
+      "name": "soundmgr-last-forced",
+      "tu": "soundmgr",
+      "mode": "last",
+      "target_present": true,
+      "common": 54,
+      "changed": [],
+      "raw_relocation_functions": 5,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 33,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38811,
+          "next_lr": 3,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38811,
+          "next_lr": 3,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38811,
+          "next_lr": 3,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38811,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38811,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38811,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38819,
+          "next_lr": 93,
+          "free_lr": 40356604,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 38671,
+          "end": 38673,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 38672
+            }
+          ]
+        },
+        {
+          "start": 38684,
+          "end": 38712,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 38687
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 38672,
+                "kind": 1
+              },
+              "new_id": 38704
+            }
+          ]
+        },
+        {
+          "start": 38714,
+          "end": 38743,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 38687,
+                "kind": 1
+              },
+              "new_id": 38718
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 38704,
+                "kind": 1
+              },
+              "new_id": 38735
+            }
+          ]
+        },
+        {
+          "start": 38747,
+          "end": 38786,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 38718,
+                "kind": 1
+              },
+              "new_id": 38759
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 38735,
+                "kind": 1
+              },
+              "new_id": 38776
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 361,
+      "key_comparisons": 8533
+    },
+    {
+      "name": "soundmgr-observe",
+      "tu": "soundmgr",
+      "mode": "observe",
+      "target_present": true,
+      "common": 54,
+      "changed": [],
+      "raw_relocation_functions": 0,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 38532,
+          "next_lr": 11,
+          "free_lr": 39698496,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 38532,
+          "next_lr": 11,
+          "free_lr": 39698496,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 38533,
+          "next_lr": 11,
+          "free_lr": 39698496,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 38533,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 38533,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 38533,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 38541,
+          "next_lr": 93,
+          "free_lr": 40310900,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 38392,
+          "end": 38394,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 38393
+            }
+          ]
+        },
+        {
+          "start": 38405,
+          "end": 38433,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 38408
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 38393,
+                "kind": 1
+              },
+              "new_id": 38425
+            }
+          ]
+        },
+        {
+          "start": 38435,
+          "end": 38464,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 38408,
+                "kind": 1
+              },
+              "new_id": 38439
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 38425,
+                "kind": 1
+              },
+              "new_id": 38456
+            }
+          ]
+        },
+        {
+          "start": 38468,
+          "end": 38507,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 38439,
+                "kind": 1
+              },
+              "new_id": 38480
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 38456,
+                "kind": 1
+              },
+              "new_id": 38497
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 361,
+      "key_comparisons": 8533
+    },
+    {
+      "name": "soundmgr-pair-sound-loads",
+      "tu": "soundmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 54,
+      "changed": [
+        {
+          "name": "?Update@CSoundMgr@@QAEKXZ",
+          "differences": [
+            [
+              1877,
+              56,
+              7
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 6,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 22,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 37906,
+          "next_lr": 7,
+          "free_lr": 13518696,
+          "rotor": 4788488
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 37906,
+          "next_lr": 7,
+          "free_lr": 13518696,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 37906,
+          "next_lr": 7,
+          "free_lr": 13518696,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 37906,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 37906,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 37906,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 37914,
+          "next_lr": 93,
+          "free_lr": 39688116,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 37766,
+          "end": 37768,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 37767
+            }
+          ]
+        },
+        {
+          "start": 37779,
+          "end": 37807,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 37782
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37767,
+                "kind": 1
+              },
+              "new_id": 37799
+            }
+          ]
+        },
+        {
+          "start": 37809,
+          "end": 37838,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37782,
+                "kind": 1
+              },
+              "new_id": 37813
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37799,
+                "kind": 1
+              },
+              "new_id": 37830
+            }
+          ]
+        },
+        {
+          "start": 37842,
+          "end": 37881,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37813,
+                "kind": 1
+              },
+              "new_id": 37854
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37830,
+                "kind": 1
+              },
+              "new_id": 37871
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 361,
+      "key_comparisons": 8533
+    },
+    {
+      "name": "soundmgr-pair-sound-store",
+      "tu": "soundmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 54,
+      "changed": [
+        {
+          "name": "?Update@CSoundMgr@@QAEKXZ",
+          "differences": [
+            [
+              1727,
+              2,
+              16
+            ],
+            [
+              1756,
+              2,
+              16
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 6,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 6,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 37906,
+          "next_lr": 7,
+          "free_lr": 14567272,
+          "rotor": 4788488
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 37906,
+          "next_lr": 7,
+          "free_lr": 14567272,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 37906,
+          "next_lr": 7,
+          "free_lr": 14567272,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 37906,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 37906,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 37906,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 37914,
+          "next_lr": 93,
+          "free_lr": 39622580,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 37766,
+          "end": 37768,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 37767
+            }
+          ]
+        },
+        {
+          "start": 37779,
+          "end": 37807,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 37782
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37767,
+                "kind": 1
+              },
+              "new_id": 37799
+            }
+          ]
+        },
+        {
+          "start": 37809,
+          "end": 37838,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37782,
+                "kind": 1
+              },
+              "new_id": 37813
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37799,
+                "kind": 1
+              },
+              "new_id": 37830
+            }
+          ]
+        },
+        {
+          "start": 37842,
+          "end": 37881,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37813,
+                "kind": 1
+              },
+              "new_id": 37854
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37830,
+                "kind": 1
+              },
+              "new_id": 37871
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 361,
+      "key_comparisons": 8533
+    },
+    {
+      "name": "soundmgr-prefix1",
+      "tu": "soundmgr",
+      "mode": "prefix1",
+      "target_present": true,
+      "common": 2,
+      "changed": [
+        {
+          "name": "?Update@CSoundMgr@@QAEKXZ",
+          "differences": [
+            [
+              1727,
+              2,
+              16
+            ],
+            [
+              1756,
+              2,
+              16
+            ],
+            [
+              1877,
+              56,
+              7
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 2,
+      "semantic_relocation_changes": [
+        "??0CSoundMgr@@QAE@XZ",
+        "?Update@CSoundMgr@@QAEKXZ"
+      ],
+      "omitted_root_relocations": [
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 137,
+          "removed_target": "?Clear@?$CMoArray@EVDefaultCache@@@@AAEXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 145,
+          "removed_target": "?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 154,
+          "removed_target": "?_InitArray@?$CMoArray@EVDefaultCache@@@@AAEXG@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 162,
+          "removed_target": "?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 197,
+          "removed_target": "?Init@CPacket@@QAEXGG@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 58,
+          "removed_target": "?ReacquireDigitalHandle@CSoundMgr@@QAEKXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 231,
+          "removed_target": "?quat_ConvertToMatrix@@YAXPAMQAY03M@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1024,
+          "removed_target": "?CompareSoundInstances@CSoundMgr@@SAHPBX0@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1236,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1263,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1350,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1376,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1535,
+          "removed_target": "?RemoveInstance@CSoundMgr@@QAEKAAVCSoundInstance@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 2074,
+          "removed_target": "?UpdateStreamingSounds@CSoundMgr@@QAEXXZ",
+          "after": ".file"
+        }
+      ],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 37729,
+          "next_lr": 36,
+          "free_lr": 13018116,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 37729,
+          "next_lr": 36,
+          "free_lr": 13018116,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 37730,
+          "next_lr": 36,
+          "free_lr": 13018116,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 37730,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 37730,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 37730,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 37738,
+          "next_lr": 93,
+          "free_lr": 39011772,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 37589,
+          "end": 37591,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 37590
+            }
+          ]
+        },
+        {
+          "start": 37602,
+          "end": 37630,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 37605
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37590,
+                "kind": 1
+              },
+              "new_id": 37622
+            }
+          ]
+        },
+        {
+          "start": 37632,
+          "end": 37661,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37605,
+                "kind": 1
+              },
+              "new_id": 37636
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37622,
+                "kind": 1
+              },
+              "new_id": 37653
+            }
+          ]
+        },
+        {
+          "start": 37665,
+          "end": 37704,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37636,
+                "kind": 1
+              },
+              "new_id": 37677
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37653,
+                "kind": 1
+              },
+              "new_id": 37694
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 85,
+      "key_comparisons": 2385
+    },
+    {
+      "name": "soundmgr-prefix1-forced",
+      "tu": "soundmgr",
+      "mode": "prefix1",
+      "target_present": true,
+      "common": 2,
+      "changed": [],
+      "raw_relocation_functions": 2,
+      "semantic_relocation_changes": [
+        "??0CSoundMgr@@QAE@XZ",
+        "?Update@CSoundMgr@@QAEKXZ"
+      ],
+      "omitted_root_relocations": [
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 137,
+          "removed_target": "?Clear@?$CMoArray@EVDefaultCache@@@@AAEXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 145,
+          "removed_target": "?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 154,
+          "removed_target": "?_InitArray@?$CMoArray@EVDefaultCache@@@@AAEXG@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 162,
+          "removed_target": "?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 197,
+          "removed_target": "?Init@CPacket@@QAEXGG@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 58,
+          "removed_target": "?ReacquireDigitalHandle@CSoundMgr@@QAEKXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 231,
+          "removed_target": "?quat_ConvertToMatrix@@YAXPAMQAY03M@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1024,
+          "removed_target": "?CompareSoundInstances@CSoundMgr@@SAHPBX0@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1236,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1263,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1350,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1376,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1535,
+          "removed_target": "?RemoveInstance@CSoundMgr@@QAEKAAVCSoundInstance@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 2074,
+          "removed_target": "?UpdateStreamingSounds@CSoundMgr@@QAEXXZ",
+          "after": ".file"
+        }
+      ],
+      "forced_returns": 36,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 37729,
+          "next_lr": 36,
+          "free_lr": 13739012,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 37729,
+          "next_lr": 36,
+          "free_lr": 13739012,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 37730,
+          "next_lr": 36,
+          "free_lr": 13739012,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 37730,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 37730,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 37730,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 37738,
+          "next_lr": 93,
+          "free_lr": 39208380,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 37589,
+          "end": 37591,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 37590
+            }
+          ]
+        },
+        {
+          "start": 37602,
+          "end": 37630,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 37605
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37590,
+                "kind": 1
+              },
+              "new_id": 37622
+            }
+          ]
+        },
+        {
+          "start": 37632,
+          "end": 37661,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37605,
+                "kind": 1
+              },
+              "new_id": 37636
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37622,
+                "kind": 1
+              },
+              "new_id": 37653
+            }
+          ]
+        },
+        {
+          "start": 37665,
+          "end": 37704,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37636,
+                "kind": 1
+              },
+              "new_id": 37677
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37653,
+                "kind": 1
+              },
+              "new_id": 37694
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 85,
+      "key_comparisons": 2385
+    },
+    {
+      "name": "soundmgr-prefix3",
+      "tu": "soundmgr",
+      "mode": "prefix3",
+      "target_present": true,
+      "common": 4,
+      "changed": [
+        {
+          "name": "?Update@CSoundMgr@@QAEKXZ",
+          "differences": [
+            [
+              1727,
+              2,
+              16
+            ],
+            [
+              1756,
+              2,
+              16
+            ],
+            [
+              1877,
+              56,
+              7
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 3,
+      "semantic_relocation_changes": [
+        "??0CSoundMgr@@QAE@XZ",
+        "??1CSoundMgr@@QAE@XZ",
+        "?Update@CSoundMgr@@QAEKXZ"
+      ],
+      "omitted_root_relocations": [
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 137,
+          "removed_target": "?Clear@?$CMoArray@EVDefaultCache@@@@AAEXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 145,
+          "removed_target": "?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 154,
+          "removed_target": "?_InitArray@?$CMoArray@EVDefaultCache@@@@AAEXG@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 162,
+          "removed_target": "?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 197,
+          "removed_target": "?Init@CPacket@@QAEXGG@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??1CSoundMgr@@QAE@XZ",
+          "offset": 6,
+          "removed_target": "?Term@CSoundMgr@@QAEXH@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??1CSoundMgr@@QAE@XZ",
+          "offset": 20,
+          "removed_target": "?ReleaseProviderList@CSoundMgr@@QAEXPAUCProvider@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??1CSoundMgr@@QAE@XZ",
+          "offset": 43,
+          "removed_target": "?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 58,
+          "removed_target": "?ReacquireDigitalHandle@CSoundMgr@@QAEKXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 231,
+          "removed_target": "?quat_ConvertToMatrix@@YAXPAMQAY03M@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1024,
+          "removed_target": "?CompareSoundInstances@CSoundMgr@@SAHPBX0@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1236,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1263,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1350,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1376,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1535,
+          "removed_target": "?RemoveInstance@CSoundMgr@@QAEKAAVCSoundInstance@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 2074,
+          "removed_target": "?UpdateStreamingSounds@CSoundMgr@@QAEXXZ",
+          "after": ".file"
+        }
+      ],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 37745,
+          "next_lr": 9,
+          "free_lr": 39653176,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 37745,
+          "next_lr": 9,
+          "free_lr": 39653176,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 37746,
+          "next_lr": 9,
+          "free_lr": 39653176,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 37746,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 37746,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 37746,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 37754,
+          "next_lr": 93,
+          "free_lr": 40199660,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 37605,
+          "end": 37607,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 37606
+            }
+          ]
+        },
+        {
+          "start": 37618,
+          "end": 37646,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 37621
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37606,
+                "kind": 1
+              },
+              "new_id": 37638
+            }
+          ]
+        },
+        {
+          "start": 37648,
+          "end": 37677,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37621,
+                "kind": 1
+              },
+              "new_id": 37652
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37638,
+                "kind": 1
+              },
+              "new_id": 37669
+            }
+          ]
+        },
+        {
+          "start": 37681,
+          "end": 37720,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37652,
+                "kind": 1
+              },
+              "new_id": 37693
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37669,
+                "kind": 1
+              },
+              "new_id": 37710
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 94,
+      "key_comparisons": 2450
+    },
+    {
+      "name": "soundmgr-prefix3-forced",
+      "tu": "soundmgr",
+      "mode": "prefix3",
+      "target_present": true,
+      "common": 4,
+      "changed": [],
+      "raw_relocation_functions": 3,
+      "semantic_relocation_changes": [
+        "??0CSoundMgr@@QAE@XZ",
+        "??1CSoundMgr@@QAE@XZ",
+        "?Update@CSoundMgr@@QAEKXZ"
+      ],
+      "omitted_root_relocations": [
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 137,
+          "removed_target": "?Clear@?$CMoArray@EVDefaultCache@@@@AAEXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 145,
+          "removed_target": "?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 154,
+          "removed_target": "?_InitArray@?$CMoArray@EVDefaultCache@@@@AAEXG@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 162,
+          "removed_target": "?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??0CSoundMgr@@QAE@XZ",
+          "offset": 197,
+          "removed_target": "?Init@CPacket@@QAEXGG@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??1CSoundMgr@@QAE@XZ",
+          "offset": 6,
+          "removed_target": "?Term@CSoundMgr@@QAEXH@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??1CSoundMgr@@QAE@XZ",
+          "offset": 20,
+          "removed_target": "?ReleaseProviderList@CSoundMgr@@QAEXPAUCProvider@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "??1CSoundMgr@@QAE@XZ",
+          "offset": 43,
+          "removed_target": "?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 58,
+          "removed_target": "?ReacquireDigitalHandle@CSoundMgr@@QAEKXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 231,
+          "removed_target": "?quat_ConvertToMatrix@@YAXPAMQAY03M@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1024,
+          "removed_target": "?CompareSoundInstances@CSoundMgr@@SAHPBX0@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1236,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1263,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1350,
+          "removed_target": "?GetFreeSWSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1376,
+          "removed_target": "?GetFree3DSample@CSoundMgr@@QAEPAXXZ",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 1535,
+          "removed_target": "?RemoveInstance@CSoundMgr@@QAEKAAVCSoundInstance@@@Z",
+          "after": ".file"
+        },
+        {
+          "function": "?Update@CSoundMgr@@QAEKXZ",
+          "offset": 2074,
+          "removed_target": "?UpdateStreamingSounds@CSoundMgr@@QAEXXZ",
+          "after": ".file"
+        }
+      ],
+      "forced_returns": 37,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 37745,
+          "next_lr": 9,
+          "free_lr": 39063352,
+          "rotor": 4788480
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 37745,
+          "next_lr": 9,
+          "free_lr": 39063352,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 37746,
+          "next_lr": 9,
+          "free_lr": 39063352,
+          "rotor": 4788480
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 37746,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 37746,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 37746,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788480
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 37754,
+          "next_lr": 93,
+          "free_lr": 39609836,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 37605,
+          "end": 37607,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 37606
+            }
+          ]
+        },
+        {
+          "start": 37618,
+          "end": 37646,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 37621
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37606,
+                "kind": 1
+              },
+              "new_id": 37638
+            }
+          ]
+        },
+        {
+          "start": 37648,
+          "end": 37677,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37621,
+                "kind": 1
+              },
+              "new_id": 37652
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37638,
+                "kind": 1
+              },
+              "new_id": 37669
+            }
+          ]
+        },
+        {
+          "start": 37681,
+          "end": 37720,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37652,
+                "kind": 1
+              },
+              "new_id": 37693
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37669,
+                "kind": 1
+              },
+              "new_id": 37710
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 94,
+      "key_comparisons": 2450
+    },
+    {
+      "name": "soundmgr-reverse",
+      "tu": "soundmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 54,
+      "changed": [
+        {
+          "name": "?Update@CSoundMgr@@QAEKXZ",
+          "differences": [
+            [
+              1727,
+              2,
+              16
+            ],
+            [
+              1756,
+              2,
+              16
+            ],
+            [
+              1877,
+              56,
+              7
+            ]
+          ]
+        }
+      ],
+      "raw_relocation_functions": 6,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 0,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 37906,
+          "next_lr": 7,
+          "free_lr": 13191016,
+          "rotor": 4788488
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 37906,
+          "next_lr": 7,
+          "free_lr": 13191016,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 37906,
+          "next_lr": 7,
+          "free_lr": 13191016,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 37906,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 37906,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 37906,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 37914,
+          "next_lr": 93,
+          "free_lr": 40933300,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 37766,
+          "end": 37768,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 37767
+            }
+          ]
+        },
+        {
+          "start": 37779,
+          "end": 37807,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 37782
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37767,
+                "kind": 1
+              },
+              "new_id": 37799
+            }
+          ]
+        },
+        {
+          "start": 37809,
+          "end": 37838,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37782,
+                "kind": 1
+              },
+              "new_id": 37813
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37799,
+                "kind": 1
+              },
+              "new_id": 37830
+            }
+          ]
+        },
+        {
+          "start": 37842,
+          "end": 37881,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37813,
+                "kind": 1
+              },
+              "new_id": 37854
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37830,
+                "kind": 1
+              },
+              "new_id": 37871
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 361,
+      "key_comparisons": 8533
+    },
+    {
+      "name": "soundmgr-reverse-forced",
+      "tu": "soundmgr",
+      "mode": "reverse",
+      "target_present": true,
+      "common": 54,
+      "changed": [],
+      "raw_relocation_functions": 6,
+      "semantic_relocation_changes": [],
+      "omitted_root_relocations": [],
+      "forced_returns": 33,
+      "target_states": [
+        {
+          "stage": "vn-entry",
+          "next_symbol": 37906,
+          "next_lr": 7,
+          "free_lr": 39536488,
+          "rotor": 4788488
+        },
+        {
+          "stage": "vn-cleared",
+          "next_symbol": 37906,
+          "next_lr": 7,
+          "free_lr": 39536488,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-entry",
+          "next_symbol": 37906,
+          "next_lr": 7,
+          "free_lr": 39536488,
+          "rotor": 4788488
+        },
+        {
+          "stage": "lr-reset",
+          "next_symbol": 37906,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-entry",
+          "next_symbol": 37906,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "web-cleared",
+          "next_symbol": 37906,
+          "next_lr": 1,
+          "free_lr": 0,
+          "rotor": 4788488
+        },
+        {
+          "stage": "rotor-reset",
+          "next_symbol": 37914,
+          "next_lr": 93,
+          "free_lr": 40409012,
+          "rotor": 4788480
+        }
+      ],
+      "inline_locals": [
+        {
+          "start": 37766,
+          "end": 37768,
+          "symbols": [
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37193,
+                "kind": 1
+              },
+              "new_id": 37767
+            }
+          ]
+        },
+        {
+          "start": 37779,
+          "end": 37807,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37170,
+                "kind": 1
+              },
+              "new_id": 37782
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37767,
+                "kind": 1
+              },
+              "new_id": 37799
+            }
+          ]
+        },
+        {
+          "start": 37809,
+          "end": 37838,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37782,
+                "kind": 1
+              },
+              "new_id": 37813
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37799,
+                "kind": 1
+              },
+              "new_id": 37830
+            }
+          ]
+        },
+        {
+          "start": 37842,
+          "end": 37881,
+          "symbols": [
+            {
+              "old": {
+                "name": "_i",
+                "id": 37813,
+                "kind": 1
+              },
+              "new_id": 37854
+            },
+            {
+              "old": {
+                "name": "_tPtr",
+                "id": 37830,
+                "kind": 1
+              },
+              "new_id": 37871
+            }
+          ]
+        }
+      ],
+      "root_emit": false,
+      "groups": 361,
+      "key_comparisons": 8533
+    }
+  ],
+  "causal_controls": [
+    {
+      "control": "netmgr-after-create",
+      "forced": "netmgr-after-create-forced",
+      "functions": 1,
+      "bytes": 3
+    },
+    {
+      "control": "netmgr-last",
+      "forced": "netmgr-last-forced",
+      "functions": 4,
+      "bytes": 12
+    },
+    {
+      "control": "netmgr-reverse",
+      "forced": "netmgr-reverse-forced",
+      "functions": 3,
+      "bytes": 10
+    },
+    {
+      "control": "soundmgr-after-init",
+      "forced": "soundmgr-after-init-forced",
+      "functions": 1,
+      "bytes": 3
+    },
+    {
+      "control": "soundmgr-last",
+      "forced": "soundmgr-last-forced",
+      "functions": 1,
+      "bytes": 3
+    },
+    {
+      "control": "soundmgr-prefix1",
+      "forced": "soundmgr-prefix1-forced",
+      "functions": 1,
+      "bytes": 3
+    },
+    {
+      "control": "soundmgr-prefix3",
+      "forced": "soundmgr-prefix3-forced",
+      "functions": 1,
+      "bytes": 3
+    },
+    {
+      "control": "soundmgr-reverse",
+      "forced": "soundmgr-reverse-forced",
+      "functions": 1,
+      "bytes": 3
+    }
+  ],
+  "falsifier_fired": false,
+  "pair_predictions_passed": 11,
+  "unexplained_payload_changes": 0,
+  "limitation": "Huffman unrooted alone/prefix controls did not emit the target and are inconclusive."
+}

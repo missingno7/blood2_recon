@@ -1,0 +1,843 @@
+{
+  "status": "complete diagnostic experiment; no source winner or publication",
+  "counters": {
+    "captures": 3,
+    "c2_replays": 49,
+    "valid_primary_controls": 24,
+    "inconclusive_primary_controls": 3,
+    "detailed_repeats": 3,
+    "joint_causal_controls": 8,
+    "pair_causal_controls": 11,
+    "reset_samples_per_family": 1895,
+    "renumber_groups": 15758,
+    "renumber_assignments": 47936,
+    "changed_byte_instances": 40,
+    "distinct_changed_offsets": 16
+  },
+  "initial_reference_hashes": {
+    "D:\\Prog\\blood2_recon\\candidates\\CODEX_COMMON.md": "4f17a5c6b65471785d8b59db2c30823a91cdb5445fdf81adb1dd9d560940f6f0",
+    "D:\\Prog\\blood2_recon\\scripts\\c2trace\\c2dbg.py": "a50b580091866bac1a7343efbd12e69862bd964d6dfacfa484d17143bb6178a4",
+    "D:\\Prog\\blood2_recon\\scripts\\c2trace\\c2trace.py": "dc695bddf219084e24d8a50e954285ffa149c1e7c1f566114e51d082adb60ee7",
+    "D:\\Prog\\blupi_recon\\scratch\\sol-env\\state_c2.py": "9125a2b05f7af2b3072f51c60a5c94c91bd46fec74aa8a6bdea4477ff0cc3b77",
+    "D:\\Prog\\blupi_recon\\scratch\\sol-xfer\\FINDINGS.md": "f769f1ea08d292ab2bbcb716797d1cc7bb01ec1ab548040a39138f8de5384cd3"
+  },
+  "pins": {
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\audit.py": {
+      "bytes": 9368,
+      "sha256": "d639342b618163d3dfce58cd84a4f13165a058dec0d2cb466d97afa03f53e78b"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\finalize.py": {
+      "bytes": 3465,
+      "sha256": "805a9931bc501b7b48ef95b42d5a31028d0be154de26bdbb69832d91232c2b56"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\lab.py": {
+      "bytes": 14228,
+      "sha256": "780dd48509ccb39cb895f08b00d0f5ac669deababbdd0671e53fd568164e5935"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\pair_map.py": {
+      "bytes": 2744,
+      "sha256": "2728778448d2c4110c140974603bf11af5db2e6a8b666ce48a08e4b259ee90a2"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\PROMPT.md": {
+      "bytes": 1972,
+      "sha256": "0ed08a1b9dfa445521004bd73122f1d1574816a90762f866d9ffccbfbf03a539"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\REPORT.md": {
+      "bytes": 18507,
+      "sha256": "823c7a58be7eac74615f97411f72f41c847de7d43f86cdb42026aeab375e45a3"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\inputs.json": {
+      "bytes": 892,
+      "sha256": "9e0d60376772601424414ca7d9d5f0f0e55be536d614646d93ba8a0d50ace4ec"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\AUDIT.json": {
+      "bytes": 175323,
+      "sha256": "e685843739d3147dd7f07d71692bd3d3b6d5dce24380b14b2863a58dddf6991d"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\KB-CANDIDATE.json": {
+      "bytes": 2775,
+      "sha256": "c03b8425fe5e4a0aeae3fc44d49683916028ee0e84f92249d18698bed8343a63"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\static.txt": {
+      "bytes": 9245,
+      "sha256": "aa7afe5f93caac6175423c8204a47e9a2ed99c606b8e459e0e504307965c76fc"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\pair-map-predictions.json": {
+      "bytes": 2008,
+      "sha256": "3cb2a0164481f312d14156e8e11e1440e32c1fedf75b4886a0e47133bcd67422"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\pair-map-results.json": {
+      "bytes": 7523,
+      "sha256": "5d4ebe250ef7e0f87e528af630ef134435b38083972bac4a3f7933b467ecb1aa"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\sources\\Huffman.cpp": {
+      "bytes": 7123,
+      "sha256": "6614001d10a73edec47fbd2f5971bbb8cb48c9af8af956d7926eeffaeda4c95c"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\sources\\NetMgr.cpp": {
+      "bytes": 33999,
+      "sha256": "e1bbde83b3c8f616ef2a4a1b57e39830ed6e7cf36f2112ac9a9ba65a5a02dc66"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\sources\\SoundMgr.cpp": {
+      "bytes": 46670,
+      "sha256": "42c9c9bff796af89c7a08f5fa13b7cf5279e36fff93f1f5909f31edb1ab8caeb"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\c2trace\\c2dbg.py": {
+      "bytes": 14926,
+      "sha256": "a50b580091866bac1a7343efbd12e69862bd964d6dfacfa484d17143bb6178a4"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\c2trace\\c2trace.py": {
+      "bytes": 28528,
+      "sha256": "7404a57d239845919a9d78a9b47a1cc00bf43949dc77446327211c176abfce85"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\c2trace\\colour.py": {
+      "bytes": 10472,
+      "sha256": "5bab55a1e5a83ffea371f5e61f0cb2a4813900db81db36e9744eeb915aa694ed"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\c2trace\\counter.py": {
+      "bytes": 22869,
+      "sha256": "ad7bddf8d83fba451590d74e15cdc8b0458fcc3f13cb352a3ecdcf02b4a3977d"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\c2trace\\physical.py": {
+      "bytes": 8483,
+      "sha256": "512a9bdb26275d450e12e698baf6ab8cff27021f6e9ba4078e4d48a18f5a3bc8"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\c2trace\\retlog.py": {
+      "bytes": 2580,
+      "sha256": "60bc5c01fcbe30ed91855e6bf123217ed14d9d8aab984c96ec9f60527521ea27"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\c2trace\\test_c2trace.py": {
+      "bytes": 1405,
+      "sha256": "a9d9e1a748898807a9850d1f6a3df7506f1b2f525b7f274477215fafdce21819"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\c2trace\\test_colour.py": {
+      "bytes": 4253,
+      "sha256": "362b49be84e7212cc525e1739f1b32ed5dbd72e817d38b85cc2e4f0c4926fc01"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\c2trace\\test_counter.py": {
+      "bytes": 1806,
+      "sha256": "a3b07e5650268129af63025bf2e6fd8a0d47da7a3bf7c905f009c08bcdd8d865"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\c2trace\\test_x87.py": {
+      "bytes": 4822,
+      "sha256": "edc7543d7cf10976fbd84aad284c52da709b161957d36289f91ea9621646417e"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\c2trace\\x87.py": {
+      "bytes": 11555,
+      "sha256": "08c86504d563116fada7bdfd9cbac2ad0f7f3c23c115258c200c42c21a117c6c"
+    },
+    "D:\\Prog\\blood2_recon\\scripts\\build.py": {
+      "bytes": 11483,
+      "sha256": "00ddcc87b4f7a2eedb20150e2be8c07913f99034780f64c2ceb719a7afe681d2"
+    },
+    "D:\\Prog\\blood2_recon\\scripts\\vc5phase.py": {
+      "bytes": 27478,
+      "sha256": "6d8adfa4e7fc0428bc257ffa32fa47e21414caffecee4006fa5e5ca37cc34b4d"
+    },
+    "D:\\Prog\\blood2_recon\\scripts\\suites.py": {
+      "bytes": 2000,
+      "sha256": "39d267cf2bcd9b752ec40f801a8c3bcc0afeb031fdeba5a1471a0cb6ee7b0116"
+    },
+    "D:\\Prog\\blood2_recon\\scripts\\coff.py": {
+      "bytes": 4581,
+      "sha256": "56ed37f9b52012dbf3de54e8416169ee9064f7bda68a10619c81ae8854b80c60"
+    },
+    "D:\\Prog\\blood2_recon\\scripts\\deltaclass.py": {
+      "bytes": 32287,
+      "sha256": "67f9f062d3f6f83ec910af3ed9a7e3f9c3951d4b869a04976ee54b7981da2d22"
+    },
+    "D:\\Prog\\blood2_recon\\scripts\\objmatch.py": {
+      "bytes": 6669,
+      "sha256": "ea3ac1414bb3f07db449f17792f06cff85b43392fcac39ee0df5faad8f0b99f4"
+    },
+    "D:\\Prog\\blood2_recon\\scripts\\engverify.py": {
+      "bytes": 30159,
+      "sha256": "ceec56aedc5cc62f99a2a81552b7e178bfe902577e5fb4b7d7174c98413c4bec"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-after-save-rooted\\result.json": {
+      "bytes": 616916,
+      "sha256": "3330cabae44c6137a6e79832ee9128af0db9a7043a42c6e4263d93ef9139ea95"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-after-save-rooted\\trace.obj": {
+      "bytes": 1672,
+      "sha256": "6bc2ef6d8c52167a633ccc55e1bebb1522d5ab79c4238b6e8bdedb0239c50d11"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-alone\\result.json": {
+      "bytes": 16111,
+      "sha256": "a3ab933fb4769e6411a26831240c43d5642e3d71ac9efbc47d6de5541fac9259"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-alone\\trace.obj": {
+      "bytes": 353,
+      "sha256": "af25a1b4ce04e57147a097abd2d1fe195be34931575ab182ce9d72ec33850564"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-alone-rooted\\result.json": {
+      "bytes": 541568,
+      "sha256": "d098a5a1e5c8b645d0a6430588ff73e72c036a7c898fe0817b5454d92b2c9669"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-alone-rooted\\trace.obj": {
+      "bytes": 975,
+      "sha256": "308b36f6cd7c4fa06842d70272607ed3f682b79cb329edf5106ad30157e3e5d2"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-first\\result.json": {
+      "bytes": 1253674,
+      "sha256": "52334d8f244cb6512aa687822a936ee7a9b7c5c3dd2f0949291f6a8a6abaa628"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-first\\trace.obj": {
+      "bytes": 7292,
+      "sha256": "8a0680b412972e6b0ed320205868a98dc7afcad795adc747eb3afadf50e39c0a"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-last\\result.json": {
+      "bytes": 1253057,
+      "sha256": "f4be2ed65a79ab69bf6c324279ce5031cff404ae8025cacd17d22ab18c7d561b"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-last\\trace.obj": {
+      "bytes": 7292,
+      "sha256": "369bdca4afa4150e3b8f87ae0142d2e7f9e137b3db9072a1f2b9abb65699a941"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-last\\verify\\local-verification.json": {
+      "bytes": 14352,
+      "sha256": "9ba7ec166a1af4869358d42397218f5ff070cde20a042fcc66a9bdd453a0a110"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-observe\\result.json": {
+      "bytes": 1253682,
+      "sha256": "b17f9ffcf40f03978967405af8ac929a8e37c550a34d2f9e503724f68f1682d3"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-observe\\trace.obj": {
+      "bytes": 7292,
+      "sha256": "3fdde9482f18e84649ad38256329f55b6abe34ffcefdce7a2c2e696914ab7242"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-prefix1\\result.json": {
+      "bytes": 26777,
+      "sha256": "b83a253e7ddb74080218b5ce90943144a63310583ad2d42a731e6aa4b9ff7639"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-prefix1\\trace.obj": {
+      "bytes": 582,
+      "sha256": "b6ec1d6a77678fa5afebf25701fa8df7f3c59c4fe6f35693974bf615687cc31f"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-prefix1-rooted\\result.json": {
+      "bytes": 552335,
+      "sha256": "3801b357cc24244405670a45b5805d5af5da9915d826030dd53e967b05782ea8"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-prefix1-rooted\\trace.obj": {
+      "bytes": 1204,
+      "sha256": "e3618cfe1ba9b769d2a5ba49bf439485a074c04874d834c66a482e8f2102eb42"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-prefix3\\result.json": {
+      "bytes": 113301,
+      "sha256": "8763c2f7dea2ebf292a7cc466f618d97dfcb0edc13bb270753e4066e942c6a1a"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-prefix3\\trace.obj": {
+      "bytes": 1453,
+      "sha256": "320c8477bdde68b9fce654c50da5667b5dec0784b1432698045b7f9247c99844"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-prefix3-rooted\\result.json": {
+      "bytes": 639025,
+      "sha256": "06b048820b45ec41d178e6e1ae175777dd40a29c610ebe2a61021e2fd5da2f25"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-prefix3-rooted\\trace.obj": {
+      "bytes": 2075,
+      "sha256": "704e5e3535797726225ef71ff8032aa3fa5f81fa86ed9cfdd6807f82dd547133"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-reverse\\result.json": {
+      "bytes": 1253699,
+      "sha256": "b68df958dcc40176599d4c50dcfd9740e05be0bc25110736b43b01bebc21a553"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-reverse\\trace.obj": {
+      "bytes": 7292,
+      "sha256": "657ffa4ef789ec2b5e76d1196176125d2af38bcc918f352e8cb0e7c035483736"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\huffman-reverse\\verify\\local-verification.json": {
+      "bytes": 14352,
+      "sha256": "1b58ffb40480d4a8bea7b0edb103bb0026777f9b2b0ea960bc05917fa296c9d9"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-after-create\\result.json": {
+      "bytes": 816660,
+      "sha256": "2a2f5de84ec7b8ef514719b22ec49878dd711c65e21a97e2be061ec430ea8450"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-after-create\\trace.obj": {
+      "bytes": 5093,
+      "sha256": "5ec3e28ddfd339fbe6b40215542607be86ada4e9b21d9b6472b6279f131ea3ea"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-after-create-forced\\result.json": {
+      "bytes": 1070825,
+      "sha256": "b4cfa347582685e91de1af7f89b31346b6e9321e68190c72f44ecff3820299bd"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-after-create-forced\\trace.obj": {
+      "bytes": 5093,
+      "sha256": "0a4cefe4fdd0e7194cef49b4cfb08469cb85ce5f78828f776eff8bed64cf5f5f"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-after-create-forced\\force-prediction.json": {
+      "bytes": 509,
+      "sha256": "7c99c24080b58b6368c1e7c03d1b2506447240c8c46e5c5a80aa88e9ca03310d"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-alone\\result.json": {
+      "bytes": 634811,
+      "sha256": "73ec53fb4ffa4876b0a59224092797f73d54f3410d145a61f00602863423340a"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-alone\\trace.obj": {
+      "bytes": 3765,
+      "sha256": "b80c1d590988fb0c3379cd38f8af6d290c29a9c3ee763e2f09ed937eeffd2e54"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-first\\result.json": {
+      "bytes": 5309944,
+      "sha256": "00a9341572d06e665bd33e8b5ffb68d2eadd0addefa8349a0fdd6b14ded7a22e"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-first\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "8862d77504e63865fde095522eab6b40e6babca771fe88785125141b34f4470c"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-last\\result.json": {
+      "bytes": 5349056,
+      "sha256": "e620c2a2b8e6ffe0b949d3b6c70a914d7997a2de41924f8c0a1fd3a3be138dbd"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-last\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "0a1bad476ad5fa271d97dbbdc8e28f1e0f1b331a2616bf3c1626f8ef1af773ea"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-last\\verify\\local-verification.json": {
+      "bytes": 74831,
+      "sha256": "e49258ed8c909405782dcd0db967cf837340edf664f692ec148abc4cfaae0c57"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-last-detail\\result.json": {
+      "bytes": 6194994,
+      "sha256": "197f98e5674b44fb97db7f3314378a144adc9f5fb094d3ee935192a64c02685f"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-last-detail\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "0a179b7128f0fd3c391addc57637a73156a99e126c3f3f2351de6ca9d3cfb95f"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-last-forced\\result.json": {
+      "bytes": 6318949,
+      "sha256": "ae00afba9f55d0a6eee7d70b5aa68c52bb8555d1fbb345af42d71f9c9155614d"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-last-forced\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "0bb33207ece2ba0834894a7e477e3f3c4ff16fec3f78ea63805db229452dca18"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-last-forced\\force-prediction.json": {
+      "bytes": 634,
+      "sha256": "a0ba103b0bf875216c2e17e491b1d1a8f5ca1c9e0cb4ceebbd067cebc609b617"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-observe\\result.json": {
+      "bytes": 5298171,
+      "sha256": "74bf22e36eadbc2605a1b483b8661bab62430969be4214a55e89852516a5579b"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-observe\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "34e36b53f88e7e03d83c6b2436ab443875b7edddc07e714464066d3c6833454c"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-observe-detail\\result.json": {
+      "bytes": 6144109,
+      "sha256": "ad4735b0b48bbcbd24f9d6bcfaba56d48a0a679993c09649492a39a50804c0cd"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-observe-detail\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "46af702351cb3d83edb972fd6b6658655d18a0b5c21ed6bf3fc5746e731146de"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-add-loads\\result.json": {
+      "bytes": 5576859,
+      "sha256": "044af82135b27e264a7bc3f09a3962defb29706ca1c932c3314d072eb4e8d012"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-add-loads\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "5a9b4ddd7b9ba2a9351cef0a581f62996520bbc04a463136c6489070205977f9"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-add-loads\\pair-prediction.json": {
+      "bytes": 395,
+      "sha256": "87b7e6b965d23e2d53f69978281554c1cd9cb14dd2f5fae61267a300b648d12e"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-add-store\\result.json": {
+      "bytes": 5562357,
+      "sha256": "bfb66de5a078defeda7ed0d2f5cf3872d994e213acd12a8dc7da42bb65f4bba6"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-add-store\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "8d27d40d617e571a8e56a069c0363d34cd9fba40b6d7f2b8c8dedcd249f03e36"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-add-store\\pair-prediction.json": {
+      "bytes": 385,
+      "sha256": "c49c1e319172f90070a5f62a815fe10bf4d46f133676e7f54dcbecae76299017"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-create-loads\\result.json": {
+      "bytes": 5592569,
+      "sha256": "dea18548dd6d5dca6a253e27fbf1461ab38f3b5df22e92a76230cb5ec809443f"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-create-loads\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "f34fc75954032ca42f4fb6f4c686f9447baeefc3c127f8903bbd1cae3e1fb2b0"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-create-loads\\pair-prediction.json": {
+      "bytes": 415,
+      "sha256": "cc98222096523bea814dfd5ed9072e9dfca172bbd511886108a46ba6474d09d5"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-create-store\\result.json": {
+      "bytes": 5577750,
+      "sha256": "23cb529f8c22e7fda122a09393a2858c07d89549df52683bbe71de2a98f588f9"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-create-store\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "45ac1f10b92fe05baad5d553af4e451dc473d3909aa684c97e9c49b13e17e6c3"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-create-store\\pair-prediction.json": {
+      "bytes": 405,
+      "sha256": "074cc2c8c40001e82d45bf1f6665bcdadb477b927b10fdd494c3eba3e0a143cc"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-dword-loads\\result.json": {
+      "bytes": 5575889,
+      "sha256": "fb36fc35079e10c3b1fe19ea3bc453a313082ce8021ae1b7fb4a53fa071f1132"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-dword-loads\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "4597113c877ed9908fd5ac8649d18eb4e16aa6a537020d9fe2223ef892ccdcb5"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-dword-loads\\pair-prediction.json": {
+      "bytes": 378,
+      "sha256": "b637da6fdba38593228cccdac7eb31e0cc2c5bb3ae93641546e56610d5eee737"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-dword-store\\result.json": {
+      "bytes": 5561641,
+      "sha256": "8d26596720ee247839558a406a77ea3dccb6acdca5935eedd30f0507c1031fcf"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-dword-store\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "c34b37b46481a90d934cc3feec7258359fd4585daeb0cc240ab39b92b3d037a2"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-dword-store\\pair-prediction.json": {
+      "bytes": 368,
+      "sha256": "ae4023f94bcea55a6f8124637e7e31c2180446d39b6fa59a2b34160612b8abfa"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-word-destination\\result.json": {
+      "bytes": 5558562,
+      "sha256": "0c1ff03e2c091ebc9d7bffc3955feff0d21219e5f32e04cb024b0b0ecfe3e77e"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-word-destination\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "fccd1684f750c6e17002c9400fd92a4336f12ca9fefde4f2bc802f64b5a8e51a"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-word-destination\\pair-prediction.json": {
+      "bytes": 368,
+      "sha256": "9ecb72e1077e690dcb70c7a8945c16111e24e0f1fc806acc681e30435a91d022"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-word-loads\\result.json": {
+      "bytes": 5575888,
+      "sha256": "9a73d01adba78db68614247dfb0bded7efb784e87a43a3eb318d91e90c85dad4"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-word-loads\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "1fdc1ae34c8a6a70f2fd9da5ede5596ab7a664ce7220a4daac5e251cc8237ede"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-word-loads\\pair-prediction.json": {
+      "bytes": 378,
+      "sha256": "f01ba5d74b978385ff8be4ea81c055334611b1c0845a29cee1e8a625835cd321"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-word-store\\result.json": {
+      "bytes": 5561640,
+      "sha256": "5e4ec7feef7c536d59792f6026bf8dc35d9b15649772c90afb8626dfe5fd0400"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-word-store\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "66c74a9d2260ea55fd4d0eabc114e2cfa060d8e89cfd528a8dda93909cc05393"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-pair-word-store\\pair-prediction.json": {
+      "bytes": 368,
+      "sha256": "e9d289fedd79d97c303e8d99f1f8906df418073403de684a47f66d7ff1fba01c"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-prefix1\\result.json": {
+      "bytes": 665546,
+      "sha256": "64cab659bb718fb2cf3aa9520f80906b466c15681eeb383b42672ed887c88447"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-prefix1\\trace.obj": {
+      "bytes": 4096,
+      "sha256": "350702a5add3c4568cb3c65f454aaf21595f95e88c7ea700863e6d0c73025a48"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-prefix3\\result.json": {
+      "bytes": 722152,
+      "sha256": "80577f905a3d8178aa2e26a3b70ad694d3553c00365b4b9064e87cab9a130fa9"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-prefix3\\trace.obj": {
+      "bytes": 4800,
+      "sha256": "0a786df6d78ac646a0774a791ba35b9c43722a47823e36504ec4aea0441c9921"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-reverse\\result.json": {
+      "bytes": 5348859,
+      "sha256": "3d1164aab03d462a105d3bedc0b5a790d58eb1210f6fde6b329661df695f327e"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-reverse\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "88123818ac26bbe8a591f5efa2b5e054bf74db82307ce084f89683aa1bef6016"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-reverse\\verify\\local-verification.json": {
+      "bytes": 74898,
+      "sha256": "836c87156da25587a3837c3995d1a74fc1289e84857baae8b823ceb304f1ea09"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-reverse-detail\\result.json": {
+      "bytes": 6194810,
+      "sha256": "e0106edff726776a18ee16db119ee1c76b55b49adc0a3afd61c4d2057a25787c"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-reverse-detail\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "aab9d517fbb139c92ce9fbdf6f514bf4bd96cd26af913735a90a66b82add9679"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-reverse-forced\\result.json": {
+      "bytes": 6083266,
+      "sha256": "70032cdd243a6e870f74a3fae4fee8fa9c23321c1556007d06594153085c1f4d"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-reverse-forced\\trace.obj": {
+      "bytes": 48246,
+      "sha256": "ccd02530e6198feead0917a5f37331f9f6e5752f6ab3a4332018cf549913bfca"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\netmgr-reverse-forced\\force-prediction.json": {
+      "bytes": 581,
+      "sha256": "76dc7c04a81d8952eabd347fd7966a1ba6dad34c523497506e14dae56f909a65"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-after-init\\result.json": {
+      "bytes": 2650224,
+      "sha256": "38934e4786ec602820e2f33ad0ed1777455985ce1dca460fe5cde12d1150897c"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-after-init\\trace.obj": {
+      "bytes": 8262,
+      "sha256": "c1030a55cd3342fc2d33bd8530de53544f9960a97b45da3ffc2a0941e54bedf4"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-after-init-forced\\result.json": {
+      "bytes": 2675890,
+      "sha256": "e9810de451a31a6574ccc91750b34caa454b02be1d26bf7f66d8a7a3fc0b1a68"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-after-init-forced\\trace.obj": {
+      "bytes": 8262,
+      "sha256": "57b31158dad6b8bdae34dce8b08e95dbba45c05c7ce0c7cfb48f71b547d830e2"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-after-init-forced\\force-prediction.json": {
+      "bytes": 465,
+      "sha256": "dd241e5cd323d58007441996c59195d41b9f28d9443a6abdebded76b083722f1"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-alone\\result.json": {
+      "bytes": 2237965,
+      "sha256": "c8d4f257132913df612c500ada2ec95936e0f46b346f6ccd29848287eb6b5038"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-alone\\trace.obj": {
+      "bytes": 4390,
+      "sha256": "8ae64f71328ab67c74de8bae595276b4fca1d0f91777144607b1a7bb1bea0be4"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-first\\result.json": {
+      "bytes": 4932335,
+      "sha256": "28db9266f722885c629209975455d4ada099b9bb735e091c4cc5fafb9ec4171b"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-first\\trace.obj": {
+      "bytes": 39956,
+      "sha256": "8d1cad33f115027e966fcaf49d36c6ca71a5057df8fd0f03c7cbc7f8f38b8ae7"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-last\\result.json": {
+      "bytes": 4920456,
+      "sha256": "f2d2ed367a781c9ab5896a391d80f731c9cbe4aa514e6c2d15bc1fb335a66cb4"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-last\\trace.obj": {
+      "bytes": 39956,
+      "sha256": "f19a355b636807832fa13ba4371700799fd37505bd3cd781f0bfd92fa1a7b80b"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-last\\verify\\local-verification.json": {
+      "bytes": 61325,
+      "sha256": "bfbf5917a4b2a1ef3c9fa88746cacc86a8e02febb636f5af19e6fac333f1fbda"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-last-forced\\result.json": {
+      "bytes": 4958016,
+      "sha256": "49408fe226c2c8b323b5034ccb20144aa1f717cf1cce6c7b1adcedb04b61311e"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-last-forced\\trace.obj": {
+      "bytes": 39956,
+      "sha256": "69d7abbf0085aaec5e955296425e10508d9bffc8651f92e104822cd1e5c95d09"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-last-forced\\force-prediction.json": {
+      "bytes": 465,
+      "sha256": "dd241e5cd323d58007441996c59195d41b9f28d9443a6abdebded76b083722f1"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-observe\\result.json": {
+      "bytes": 4903193,
+      "sha256": "47f8a70b6a36eaf402ff11dbaaa987a5947567c26fefe2637cab2f345e50264b"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-observe\\trace.obj": {
+      "bytes": 39956,
+      "sha256": "80a1b87b3eb8e2a06e6a3a31bf075cb01377ecc2c3a404eeface72774cd68fdc"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-pair-sound-loads\\result.json": {
+      "bytes": 4954859,
+      "sha256": "f3789c6e1595aeba92c3ba4c62bb17cf9e32589e0a52b577468475d3aeb550ac"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-pair-sound-loads\\trace.obj": {
+      "bytes": 39956,
+      "sha256": "7dd6425cd5821c5db988d5d33685cbbcf0a7b9e956fc575030501b86e8c4ada2"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-pair-sound-loads\\pair-prediction.json": {
+      "bytes": 378,
+      "sha256": "bfaf4127086e4218bf35357ae829ed4f21ea077a0c16a2827f34f53cad3e440c"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-pair-sound-store\\result.json": {
+      "bytes": 4940630,
+      "sha256": "933e13c881931aa66572a21495247ec005c26d9ba35659f29870f62cb44a3155"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-pair-sound-store\\trace.obj": {
+      "bytes": 39956,
+      "sha256": "ea8bee26b2a8fd631acd5c9e913605c81252f1bd2dd56532702d35b67f358d40"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-pair-sound-store\\pair-prediction.json": {
+      "bytes": 367,
+      "sha256": "30d21f080660d7fed178e5972497eb900865afef3b8e984e16bd494a63d53b0d"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-prefix1\\result.json": {
+      "bytes": 2412804,
+      "sha256": "21e9fcf0ea20c4afd0d516fbf67e916395aedc6e2223d46e877b10c072f319cf"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-prefix1\\trace.obj": {
+      "bytes": 8928,
+      "sha256": "196372d0420c0171f946dcfb230ba0aba212c3f7e110288d906f1bc37c91e189"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-prefix1-forced\\result.json": {
+      "bytes": 2453249,
+      "sha256": "9c6e947a164fbde52e6c9a2270e849eb7593f0d5ec776e4cf50ae6797979c97e"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-prefix1-forced\\trace.obj": {
+      "bytes": 8928,
+      "sha256": "6720d86b9502e895d43dd10ce2b6735db75e475c2f00fff694a13263298e61a4"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-prefix1-forced\\force-prediction.json": {
+      "bytes": 465,
+      "sha256": "dd241e5cd323d58007441996c59195d41b9f28d9443a6abdebded76b083722f1"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-prefix3\\result.json": {
+      "bytes": 2451081,
+      "sha256": "e171cb46785b58ea47412c0137bb40c877f05533c1b6d25a801e5e3381052330"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-prefix3\\trace.obj": {
+      "bytes": 9749,
+      "sha256": "4ca424b2e4cb121a9d0db1ba31e0703cf6f633279fd566aaf10a144412076ef4"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-prefix3-forced\\result.json": {
+      "bytes": 2492428,
+      "sha256": "29f2df26f1238ffdbd230ce5d0442d849b3167a05024eec2f4a345afbf12616c"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-prefix3-forced\\trace.obj": {
+      "bytes": 9749,
+      "sha256": "18b013715efa81eaa6aec5b2dc614f136877663f12253e90cda84fcb161993f6"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-prefix3-forced\\force-prediction.json": {
+      "bytes": 465,
+      "sha256": "dd241e5cd323d58007441996c59195d41b9f28d9443a6abdebded76b083722f1"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-reverse\\result.json": {
+      "bytes": 4935259,
+      "sha256": "ecc09c8b45c4ffeed3d038210aade32f2dea7629b2bc36f79dc5593677ae238e"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-reverse\\trace.obj": {
+      "bytes": 39956,
+      "sha256": "92bf42680a25602dec8da5c66c293f8dbf1387f6aa7580b02c41955f70070188"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-reverse\\verify\\local-verification.json": {
+      "bytes": 61325,
+      "sha256": "951fb34bc22f8a4c86a286adc1ab4f17d1195109abb000411732241279790f2b"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-reverse-forced\\result.json": {
+      "bytes": 4972818,
+      "sha256": "d76e839da232d7311fe7b3a7f704ad70e9a0b10db68a835a3afeb7738c593b41"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-reverse-forced\\trace.obj": {
+      "bytes": 39956,
+      "sha256": "4172c988bd2f9c9616763b161057662d0e500056e40627f65e96905bade8873f"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\replays\\soundmgr-reverse-forced\\force-prediction.json": {
+      "bytes": 465,
+      "sha256": "dd241e5cd323d58007441996c59195d41b9f28d9443a6abdebded76b083722f1"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\huffman\\a43704ex": {
+      "bytes": 36886,
+      "sha256": "f7fcc9d84e80c8a318942862ef2ae6daa80cd7bbf7dcdfaf35e9710f0ced8bb2"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\huffman\\a43704gl": {
+      "bytes": 7759,
+      "sha256": "91243ffc14a4b99ab73e0fad4e439c4f8b3978907ed50cb10c11e4ca177d2543"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\huffman\\a43704in": {
+      "bytes": 555,
+      "sha256": "e3c009e555e2bd79e4501f7eab8b6612776ba40d0c51a7e8338e15083957d546"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\huffman\\a43704sy": {
+      "bytes": 8554,
+      "sha256": "f5a69b6e7df350b77ce9b6d084c362666089202f367b41827cb64a0519f0c26f"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\huffman\\args.txt": {
+      "bytes": 2,
+      "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\huffman\\capture.json": {
+      "bytes": 1761,
+      "sha256": "93079fa656615ad47bde0c1931bfb715a18e743b6386f73743e6057bc90f8705"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\huffman\\compile.log": {
+      "bytes": 13,
+      "sha256": "75f4029ceee62711257869ff7390f70ac9367c82885aab01a32f7df1f9cfc280"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\huffman\\flags.txt": {
+      "bytes": 242,
+      "sha256": "edf546e2eea2e6b6a3521a4f66c89c0a3818f47c8c9b0d953f9e644a25816e75"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\huffman\\Huffman.obj": {
+      "bytes": 7292,
+      "sha256": "0dc43ce825fe25d45cc54cacf68b5a443a9fdb433bd557cfddb56ee933da6440"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\huffman\\source-snapshot.cpp": {
+      "bytes": 7123,
+      "sha256": "6614001d10a73edec47fbd2f5971bbb8cb48c9af8af956d7926eeffaeda4c95c"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\huffman\\verify\\local-verification.json": {
+      "bytes": 14352,
+      "sha256": "bcdf23c011294268d7205455dd613bee605047d3cb59447eadc23b1172949329"
+    },
+    "D:\\Prog\\blood2_recon\\recon\\engine\\DE\\Shared\\Huffman.cpp": {
+      "bytes": 7123,
+      "sha256": "6614001d10a73edec47fbd2f5971bbb8cb48c9af8af956d7926eeffaeda4c95c"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\netmgr\\a34888ex": {
+      "bytes": 110842,
+      "sha256": "64b2dd029a61b52c4a1c03dfbd942911551081e9790f7625d4769a70dedeefec"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\netmgr\\a34888gl": {
+      "bytes": 30547,
+      "sha256": "95a6f32292734eebcc08c171733155d0e1c33ff844e12b1b8997facbbd5f5464"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\netmgr\\a34888in": {
+      "bytes": 4235,
+      "sha256": "04aa280c93730f865a5daaa1b377616301387ee3ee501f1772f1443d090ec260"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\netmgr\\a34888sy": {
+      "bytes": 27618,
+      "sha256": "162c8ef765c539e634dcfb31058790e2de020804e5e723caf340b953daeac0f1"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\netmgr\\args.txt": {
+      "bytes": 2,
+      "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\netmgr\\capture.json": {
+      "bytes": 1891,
+      "sha256": "65f2dbe55274dce6de220711a5b563e3c52cc5bd248c6b7604027309ee240352"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\netmgr\\compile.log": {
+      "bytes": 12,
+      "sha256": "50018b154af5af14ee546dc883df4ba2a6d3bc2ff1e1b8175357336d90144b71"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\netmgr\\flags.txt": {
+      "bytes": 239,
+      "sha256": "fc78524e24878d2559509f69bfe700f23a494adda9d2e238e8aa581619908dc8"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\netmgr\\NetMgr.obj": {
+      "bytes": 48246,
+      "sha256": "0e2908d8f5e0223ed59afee489c797ec56523dd917ea0c2572dc8940eef69d11"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\netmgr\\source-snapshot.cpp": {
+      "bytes": 33999,
+      "sha256": "e1bbde83b3c8f616ef2a4a1b57e39830ed6e7cf36f2112ac9a9ba65a5a02dc66"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\netmgr\\verify\\local-verification.json": {
+      "bytes": 76693,
+      "sha256": "d0a277eb0d7c8692886bdeeb16e435b9e7afc74977aafc8c129ce1267180bbb1"
+    },
+    "D:\\Prog\\blood2_recon\\recon\\engine\\DE\\NewNet\\NetMgr.cpp": {
+      "bytes": 33999,
+      "sha256": "e1bbde83b3c8f616ef2a4a1b57e39830ed6e7cf36f2112ac9a9ba65a5a02dc66"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\soundmgr\\a35820ex": {
+      "bytes": 109737,
+      "sha256": "07a82e3a60c446b7188ce0024a550ed4480b2da72fdf7909be202658f6af2b62"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\soundmgr\\a35820gl": {
+      "bytes": 27729,
+      "sha256": "42eb9d0aaac8ad9a1ed32b8d20283a7ac8ccdadd5878c25eb41237c6eabc7b4e"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\soundmgr\\a35820in": {
+      "bytes": 3437,
+      "sha256": "7d643cb69f631510353b3f698832568aeed95b95da7d965aba50df44ec313b38"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\soundmgr\\a35820sy": {
+      "bytes": 25659,
+      "sha256": "7ecc7e598b80d5b28c4b647e25b8d6ebe1333cb8f8fabcd187cce9f327811fde"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\soundmgr\\args.txt": {
+      "bytes": 2,
+      "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\soundmgr\\capture.json": {
+      "bytes": 2049,
+      "sha256": "252e4184a5884d745494443e13f866288bd7fa25624d2e3b51a7d6cf2f094e44"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\soundmgr\\compile.log": {
+      "bytes": 14,
+      "sha256": "764b625c25c081cd79540b36ec20363b7ade9dfd508b3cf2845f6a1f372c9073"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\soundmgr\\flags.txt": {
+      "bytes": 245,
+      "sha256": "ca08e13933ce6ef82949511e36b65cf72dc7953007dcc30e6ced93a2f3921c87"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\soundmgr\\SoundMgr.obj": {
+      "bytes": 39956,
+      "sha256": "1b8fa60e94d9ff25e8e32178b1ba74b15e1889a819841a77fb24481ad7248bd9"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\soundmgr\\source-snapshot.cpp": {
+      "bytes": 46670,
+      "sha256": "42c9c9bff796af89c7a08f5fa13b7cf5279e36fff93f1f5909f31edb1ab8caeb"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\xp-reset\\work\\cap\\soundmgr\\verify\\local-verification.json": {
+      "bytes": 61529,
+      "sha256": "82677e82c607f465efc4f81c163cda5b2356d7a98dd1d6ceebb33645ad5b78b0"
+    },
+    "D:\\Prog\\blood2_recon\\recon\\engine\\units\\engine_avp2\\SoundMgr.cpp": {
+      "bytes": 46670,
+      "sha256": "42c9c9bff796af89c7a08f5fa13b7cf5279e36fff93f1f5909f31edb1ab8caeb"
+    },
+    "C:\\tools\\msvc5_sp3\\VC\\BIN\\C2.EXE": {
+      "bytes": 660240,
+      "sha256": "e75aecaf4073b0817ffb638cae5fff636b2e2d1a090daabf8f68dbc954515fae"
+    },
+    "C:\\tools\\msvc5_sp3\\VC\\BIN\\C1XX.DLL": {
+      "bytes": 1051408,
+      "sha256": "e27df3bb9a37058c85dad3fb7d1ed30b9e52d38fb6c0f66c8fdba0a11111d3d9"
+    },
+    "D:\\Prog\\blood2_recon\\build\\c2trace\\stub\\c2stub.exe": {
+      "bytes": 36864,
+      "sha256": "c55f800b6e36d7f739cc8aa1eb0b4c917f58ed3a3f4e834606352f0fd5146b30"
+    },
+    "D:\\Prog\\blood2_recon\\assets\\b2.1\\Client.exe": {
+      "bytes": 602624,
+      "sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7"
+    },
+    "D:\\Prog\\blood2_recon\\candidates\\CODEX_COMMON.md": {
+      "bytes": 4895,
+      "sha256": "4f17a5c6b65471785d8b59db2c30823a91cdb5445fdf81adb1dd9d560940f6f0"
+    },
+    "D:\\Prog\\blood2_recon\\scripts\\c2trace\\c2dbg.py": {
+      "bytes": 14926,
+      "sha256": "a50b580091866bac1a7343efbd12e69862bd964d6dfacfa484d17143bb6178a4"
+    },
+    "D:\\Prog\\blood2_recon\\scripts\\c2trace\\c2trace.py": {
+      "bytes": 28456,
+      "sha256": "dc695bddf219084e24d8a50e954285ffa149c1e7c1f566114e51d082adb60ee7"
+    },
+    "D:\\Prog\\blupi_recon\\scratch\\sol-env\\state_c2.py": {
+      "bytes": 2695,
+      "sha256": "9125a2b05f7af2b3072f51c60a5c94c91bd46fec74aa8a6bdea4477ff0cc3b77"
+    },
+    "D:\\Prog\\blupi_recon\\scratch\\sol-xfer\\FINDINGS.md": {
+      "bytes": 27075,
+      "sha256": "f769f1ea08d292ab2bbcb716797d1cc7bb01ec1ab548040a39138f8de5384cd3"
+    }
+  },
+  "accepted_state_hashes_at_delivery": {
+    "D:\\Prog\\blood2_recon\\recon\\state\\Client.exe.tsv": "a87dc7c8739b15043f0cb7a86195d4ecffc2799879823acba90fb3af54c6f777",
+    "D:\\Prog\\blood2_recon\\recon\\state\\d3d.ren.tsv": "1431de0c4e0b11da8b8f5006cfa916c864dc05c8b0c8d5760514c9e8ae288cd6",
+    "D:\\Prog\\blood2_recon\\recon\\state\\d3d.ren@sdk24.2a.tsv": "f2372756275b260e9a7754ad4a8cebc705a664f86449ff4c939282cb44962364",
+    "D:\\Prog\\blood2_recon\\recon\\state\\ima.dll.tsv": "2aa723040dd804557b4af1b640fce77fde702eb0def4c2325c7f52e013694939",
+    "D:\\Prog\\blood2_recon\\recon\\state\\Server.dll.tsv": "494ee966b2b6f9c6619992d9d2e846cad8f7d9deee0aaece205703722234399c",
+    "D:\\Prog\\blood2_recon\\recon\\state\\soft.ren.tsv": "adca40433980c628a30401ed0f6d3e52de835483eab9c1849a7476ecf2a1e1a1",
+    "D:\\Prog\\blood2_recon\\recon\\state\\soft.ren@sdk24.2a.tsv": "5f01d68ae6d7fe56e9a12d6bdc9b92a556aab44a23297789b9920d2d698a910e",
+    "D:\\Prog\\blood2_recon\\recon\\state\\softsnd.dll.tsv": "78a3d0ab21564bcbd6572ea2012794b2ff2fcb61b2928df6998606006d1e4027"
+  },
+  "accepted_state_note": "Read-only snapshot at delivery, not a before/after claim about concurrent workers.",
+  "falsifier_fired": false,
+  "diagnostic_objects_must_not_enter_builds": true
+}

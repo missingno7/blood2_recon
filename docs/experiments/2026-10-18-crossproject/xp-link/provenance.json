@@ -1,0 +1,1547 @@
+{
+  "sibling_histlink_sha256": "eeef90cc9d524b35ed3cf8b37f89330b78061a8fa60f582badd176fd10ee6928",
+  "sibling_root": "D:\\Prog\\blupi_recon",
+  "local_c2dbg_sha256": "a50b580091866bac1a7343efbd12e69862bd964d6dfacfa484d17143bb6178a4",
+  "inputs": [
+    {
+      "source": "C:\\tools\\dx6sdk\\LIB\\D3DIM.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\dx6\\D3DIM.LIB",
+      "sha256": "b8cb5ab64dea612786ad174f73e89fd16534959cce3977a8679bff3ba7574f7a",
+      "size": 16972
+    },
+    {
+      "source": "C:\\tools\\dx6sdk\\LIB\\D3DRM.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\dx6\\D3DRM.LIB",
+      "sha256": "1108484d873fa0c8efcc7c9a8000923cb0b1a57bd1cc9daa504c0d9c687c26e4",
+      "size": 21540
+    },
+    {
+      "source": "C:\\tools\\dx6sdk\\LIB\\D3DXOF.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\dx6\\D3DXOF.LIB",
+      "sha256": "3c23ae2bee8f7b79c6324a93910d7ad3b5c114ff578461e7e2c9135fa4c81401",
+      "size": 2594
+    },
+    {
+      "source": "C:\\tools\\dx6sdk\\LIB\\DDRAW.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\dx6\\DDRAW.LIB",
+      "sha256": "09632af2299d3d7ea44c86cea9ca267671488d87abeaecd7c8d99ac0ac71c7d1",
+      "size": 25094
+    },
+    {
+      "source": "C:\\tools\\dx6sdk\\LIB\\DDRAW16.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\dx6\\DDRAW16.LIB",
+      "sha256": "458daaaee9d77153b30b9634d5bc6211aaf47849328a7ae637406386a494f153",
+      "size": 1536
+    },
+    {
+      "source": "C:\\tools\\dx6sdk\\LIB\\DINPUT.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\dx6\\DINPUT.LIB",
+      "sha256": "4164d8a8f4f866d0826f24a2a1a80819836c08e5a5b1fa07614c286f2285d211",
+      "size": 15336
+    },
+    {
+      "source": "C:\\tools\\dx6sdk\\LIB\\DPLAYX.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\dx6\\DPLAYX.LIB",
+      "sha256": "81340a188e583536243ed5ddcf766cbae23f987d7f1aaa426b0873d327fbb542",
+      "size": 7264
+    },
+    {
+      "source": "C:\\tools\\dx6sdk\\LIB\\DSETUP.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\dx6\\DSETUP.LIB",
+      "sha256": "92cf5e80b4cf70a440761911670b15741631fa3532a0a1729ff92faf4a5d9f30",
+      "size": 10090
+    },
+    {
+      "source": "C:\\tools\\dx6sdk\\LIB\\DSOUND.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\dx6\\DSOUND.LIB",
+      "sha256": "a1480afd1857da878317bde91b306bc3f6d494ab12a84aecd869e2d6a6e3ae97",
+      "size": 6734
+    },
+    {
+      "source": "C:\\tools\\dx6sdk\\LIB\\DXGUID.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\dx6\\DXGUID.LIB",
+      "sha256": "9527ecd17d5dc703c8c9aec374b8c2c9ce21d0e2e4a5c05361f0205a1f55c34a",
+      "size": 42584
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\ADVAPI32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\ADVAPI32.LIB",
+      "sha256": "2d7da3304b3f0b21fd5a3ddcec1aa91c7d64b270087793eb8e1dfd5be21e6ae5",
+      "size": 381586
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\ATL.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\ATL.LIB",
+      "sha256": "adc1e4c879a2a096ac89bf8d6b93b16b16f811b152579266478f5ab406230182",
+      "size": 14712
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\CAP.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\CAP.LIB",
+      "sha256": "efee44b63ea4a507316e06a587ad4effe14833b101c116bdb65b31c4d5fe50ea",
+      "size": 4656
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\COMCTL32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\COMCTL32.LIB",
+      "sha256": "c6ee0e9711255dad6cbf371221dfe7b47d38bea641cb31d462906f624e4a2a41",
+      "size": 118706
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\COMDLG32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\COMDLG32.LIB",
+      "sha256": "cf4320d34c6fa1cfa0738973bdf3e984dddaeadf5050ddf6a5054969e7a4d827",
+      "size": 23494
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\COMPMGR.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\COMPMGR.LIB",
+      "sha256": "be70035d9ac5fa6c5c79360031760896167a614fe8ff82b7e6e3ba2e2d3582fa",
+      "size": 619778
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\COMSUPP.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\COMSUPP.LIB",
+      "sha256": "55216154cdba0bd6e6ded40187620c5e49cf63b13f7bd4f9e70601183bf6a612",
+      "size": 14172
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\CTL3D32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\CTL3D32.LIB",
+      "sha256": "eeff32415ad626648a9344066dc56447f4d68eff848d2c3a82c225bd75063a3d",
+      "size": 15566
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\CTL3D32S.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\CTL3D32S.LIB",
+      "sha256": "ff4c5cb66df6f110fce8dd96430dfcfe38db0c3466fdd314e8a2b17883764ce5",
+      "size": 44754
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\D3DRM.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\D3DRM.LIB",
+      "sha256": "f165fd9b6e49e24a6eb4d1bff5f62953d710ed80c2be2cbdda0aba188c68a80d",
+      "size": 21640
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\DAOUUID.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\DAOUUID.LIB",
+      "sha256": "b5268477fee536eda1210b2245612c7dc59738dbea6676f21a7fa89b675158ba",
+      "size": 50774
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\DDRAW.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\DDRAW.LIB",
+      "sha256": "d2150aeb8c09eed04a566751c98ccd1738d186d304f0268f22d5f6f655e80a97",
+      "size": 19282
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\DFLAYOUT.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\DFLAYOUT.LIB",
+      "sha256": "291ba7af928350d837a1df36bceba5e598603d3d22f5f96a17e1af34b52b9717",
+      "size": 2668
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\DLCAPI.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\DLCAPI.LIB",
+      "sha256": "b6a2e7c655194ea9829c58662b163056905dcc227b51d41128830c5b5b409b79",
+      "size": 4332
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\DPLAY.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\DPLAY.LIB",
+      "sha256": "c2442965d9c0dfe330554a015731c9d439a56f2af82cb2053c26d6ebf4e20a7d",
+      "size": 3314
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\DSOUND.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\DSOUND.LIB",
+      "sha256": "4d6e8e1e0af841da16eb621f52ef40cab455b9bd31d4b9407a549e827d257773",
+      "size": 4550
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\FDI.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\FDI.LIB",
+      "sha256": "eeaa34f10cbdc7a22c00aae9837af9c46b23d45651e2770d4be93330b93a84b8",
+      "size": 84646
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\GDI32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\GDI32.LIB",
+      "sha256": "3c202569b76ec990be85393d484261fdb9b67614b35d7abd169eecf845d070f8",
+      "size": 307520
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\GLAUX.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\GLAUX.LIB",
+      "sha256": "4df0185164a86e228aa5303f70699155a54beb0f2e168e120b4ea3c91e47281c",
+      "size": 1273900
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\GLU32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\GLU32.LIB",
+      "sha256": "e66e56695eb26434d1beb45ed18598d0e2c562bee282d8a454c54dd6ee5919a4",
+      "size": 49514
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\HLINK.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\HLINK.LIB",
+      "sha256": "02785601ea675aa7d8c44cbe01fa27b8870bf7090b72a20691e31cd0e02a13e0",
+      "size": 19036
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\IMAGEHLP.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\IMAGEHLP.LIB",
+      "sha256": "5f83347991f41c5641b8f19de9b3a856551a81a5c4645c8527e4d47c46515d79",
+      "size": 59426
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\IMM32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\IMM32.LIB",
+      "sha256": "344b5fb1b649f4d1e3c1a63fbd09252f1f8db1ffee321f5f2df99c60cd1cb54b",
+      "size": 70420
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\KERNEL32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\KERNEL32.LIB",
+      "sha256": "095f231e13cb3e6a6c4913d33ca8048506011034c89774b6ba0857466abba3cf",
+      "size": 635638
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LARGEINT.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LARGEINT.LIB",
+      "sha256": "0261dbf0318d133b1d0f9530233f75624f722faea34bc78423ad50bdd51436bb",
+      "size": 3978
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LIBC.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LIBC.LIB",
+      "sha256": "3b5f43e920c37c8da086b0d3ef0396e6517d44fcdcb4e7d03a6058620bc13ee3",
+      "size": 900626
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LIBCD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LIBCD.LIB",
+      "sha256": "bb958bf53fcc9669a4737366a85f7ceae6a38f92fb4f87959a66aab487964364",
+      "size": 2382322
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LIBCI.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LIBCI.LIB",
+      "sha256": "d492d425fdb0b74894c65703418542dcd9a650d705140e0960b329bb551d083b",
+      "size": 173864
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LIBCID.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LIBCID.LIB",
+      "sha256": "c8c30073b6320eb50d5ace1436140459ea3e5f3b592feb87229a6dc2b50722a0",
+      "size": 385354
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LIBCIMT.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LIBCIMT.LIB",
+      "sha256": "58518ee872c0fa87121e161aaa1818545e81e38c728397169b0258df36cf6a0e",
+      "size": 182244
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LIBCIMTD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LIBCIMTD.LIB",
+      "sha256": "e1cdaf2890c6ecfd36309d6a674fc36fad17265459d6e9f0728ce1ac14ded5af",
+      "size": 581324
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LIBCMT.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LIBCMT.LIB",
+      "sha256": "200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3",
+      "size": 952914
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LIBCMTD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LIBCMTD.LIB",
+      "sha256": "855ae05356a5b4160b38c5c8def3df6e91fceedbf4487256c07b7db921a50039",
+      "size": 2957028
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LIBCP.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LIBCP.LIB",
+      "sha256": "b61d06be2ef65d90aa48fac042c8350c79d1ab69bef8864fe85e9c7e25b4fe48",
+      "size": 857142
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LIBCPD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LIBCPD.LIB",
+      "sha256": "528065bb5dd7cb0ac6d193cd3a09faf67628ee5ce44094f3d400bc2cd377ec09",
+      "size": 1727534
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LIBCPMT.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LIBCPMT.LIB",
+      "sha256": "a3eccb714492272144aa3f1b2e19449d4233eeb55ecdcb3e4fdb98e8f463443c",
+      "size": 889982
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LIBCPMTD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LIBCPMTD.LIB",
+      "sha256": "2a33e5187b1c437287763e29d6719cfbb2f38f5a4e47509c232bd8f17d3aaf26",
+      "size": 1736588
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LOADPERF.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LOADPERF.LIB",
+      "sha256": "f03821128540a2f8681500c96f02a530ffcdfe0b32b0cafa0b2f094e14e28310",
+      "size": 6704
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LSAPI32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LSAPI32.LIB",
+      "sha256": "36e0e15ef58d7acb0c6ce90697f950d6fd278293a31f4147779ac182fe2de062",
+      "size": 10714
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\LZ32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\LZ32.LIB",
+      "sha256": "dcb04c54bcb87c4e94f1ae5601ed749507f13bdc98a0ff07e808d97f94015fe0",
+      "size": 12198
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MAPI.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MAPI.LIB",
+      "sha256": "fb8b9268fe0cc030588450d4478c5ba9621ca72b64d0e649122789b689813859",
+      "size": 16896
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MAPI32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MAPI32.LIB",
+      "sha256": "d53667e8e0ad4fd9506c06918df92288c2eb0450e2c4c598011e60f2bf9ec8a1",
+      "size": 121082
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MFCAPWZ.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MFCAPWZ.LIB",
+      "sha256": "8f1e1e56fe8be526f516dbad457e97072660984a39ab9d479b7de69087f319c1",
+      "size": 32508
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MFCCLWZ.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MFCCLWZ.LIB",
+      "sha256": "daa1bb2984372573c3cb3f62d8da6cec10267b403f48d0088ecc5d0289238e90",
+      "size": 34340
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MFCUIA32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MFCUIA32.LIB",
+      "sha256": "268090880a0d4c9c2a376344240081bb40765334f545e3769a898a57fb346a9a",
+      "size": 8184
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MGMTAPI.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MGMTAPI.LIB",
+      "sha256": "2caf75ba75360d8e42df77068544397407d3c9be1ef45a3e9a7640acabecf5a7",
+      "size": 9976
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MPR.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MPR.LIB",
+      "sha256": "d17820cf99eed68ff0021c4439356d2dfe95481deccbb5e64ea051dd050f2319",
+      "size": 74104
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MSACM32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MSACM32.LIB",
+      "sha256": "72b9efa9587229e0705cd1b43055ca2be20d68e7754da20e8f2fa67c55e9675d",
+      "size": 42720
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MSCONF.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MSCONF.LIB",
+      "sha256": "1a080b0502604f1202a37afb0b566f49c7fe55157ab7bb267e9c0030698a5406",
+      "size": 12224
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MSLSP32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MSLSP32.LIB",
+      "sha256": "0eaa5b95cbb6f115f1fb1fca47ddc188cdf15b88e9efba1bc471713328ddbf70",
+      "size": 10714
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MSVCIRT.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MSVCIRT.LIB",
+      "sha256": "8a763ec9b9ab525f73b26e434dbf4cf46bd345a5c25219437adc260a0282637b",
+      "size": 281758
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MSVCIRTD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MSVCIRTD.LIB",
+      "sha256": "d2a32ce7e208fde2460919a6706ed8c81973890da50ffd6869b90ce391731668",
+      "size": 380430
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MSVCPRT.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MSVCPRT.LIB",
+      "sha256": "7527f05ff8fa29152bb57e8ac7cd3c5d5ffe56dfa17fe44a6003499d6103852c",
+      "size": 1880626
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MSVCPRTD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MSVCPRTD.LIB",
+      "sha256": "c7a827e006676ce32e4486ad67e3cb203be8782498eff225ac17e8e7e29435e8",
+      "size": 2466702
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MSVCRT.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MSVCRT.LIB",
+      "sha256": "c6a424c50fb019851d5a4503bb8e13b17abc4ab01be667b6e1d91a0b7f26ba0c",
+      "size": 524638
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MSVCRTD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MSVCRTD.LIB",
+      "sha256": "186f02c60148efb466e197829ae98bfc83a5a2e162bcbab2bc90a44a328b39f4",
+      "size": 819122
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MSWSOCK.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MSWSOCK.LIB",
+      "sha256": "7f68d6f24bdd4558e8c869c42b7d344348da831fa8a84583f26f219d67ccc858",
+      "size": 25332
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MTX.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MTX.LIB",
+      "sha256": "0b002739050042f00da8dcd0e8a81c0cd712a24710ade957456e26813d9e5398",
+      "size": 14936
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MTXGUID.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MTXGUID.LIB",
+      "sha256": "1cc682d2a9809acf2db2aa4362298da97286d10634e4ef0a252bc2c20ff37316",
+      "size": 3694
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\MTXIH.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\MTXIH.LIB",
+      "sha256": "dc9c04dd85c43cec39861ffd4cbfb2c4e87781e1fc5fad78039bec38eb086d02",
+      "size": 111180
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\NDDEAPI.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\NDDEAPI.LIB",
+      "sha256": "33cd48f11d3488161c9e212cba41b4119ed68eb9c8e23f2156a3160ff91c5518",
+      "size": 25062
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\NETAPI32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\NETAPI32.LIB",
+      "sha256": "1e61381702a2ea5236fe8f23a1da7c700a48251aaf95cd662a9dc04759b6662e",
+      "size": 261142
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\OCX96.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\OCX96.LIB",
+      "sha256": "7568c8b0b3429d5c5eb29017774515cfe130ac5bad0803f51043f8ead9744b20",
+      "size": 2646
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\ODBC32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\ODBC32.LIB",
+      "sha256": "6fffd03ae4eba02b942de00b2704fef8464d50be496d332632583b90bbbdc25e",
+      "size": 93752
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\ODBCCP32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\ODBCCP32.LIB",
+      "sha256": "be75944b80395ffdfa0d7d327c4737253d9c83cd9baedcdba5c2afb20a476406",
+      "size": 35724
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\OLDNAMES.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\OLDNAMES.LIB",
+      "sha256": "56190b253c7c5f127569cd1dc037e27600f42e4952f558e7ab1966cbb98cb1d6",
+      "size": 61232
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\OLE32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\OLE32.LIB",
+      "sha256": "6a5ed1bbacd3d09ae342d2f67f017bde26cd34c366c15833a4110916a6543c1b",
+      "size": 243180
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\OLEAUT32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\OLEAUT32.LIB",
+      "sha256": "8f62eae8090bfdf2a4c1199617d3eb2f6f65d20bb05443c45b38f6f9770c31c1",
+      "size": 227840
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\OLEDLG.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\OLEDLG.LIB",
+      "sha256": "e11ed024823625aafe01396bd4bb50685314897c8812e662c69b05b873c5dc9d",
+      "size": 21802
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\OLEPRO32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\OLEPRO32.LIB",
+      "sha256": "9f7476f8d8539f970fa4c1a175a30dab199d70b8d5ffc8e45f0e083485dd0cce",
+      "size": 5446
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\OPENGL32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\OPENGL32.LIB",
+      "sha256": "a536936ab9dc7c9a8f13d607d03c33791c16f15b6b771ac3140a52a6bcb84e35",
+      "size": 336274
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\PDH.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\PDH.LIB",
+      "sha256": "250debe17b6c5a4dc2191c8039380a6a066fc8ee9a44dae7b60fee200620b843",
+      "size": 46296
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\PENTER.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\PENTER.LIB",
+      "sha256": "fe63d73b9b40fcbbb26ce6121dbf8916be9b2d26849f3b3e7824d515c2ca9218",
+      "size": 3800
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\PENWIN32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\PENWIN32.LIB",
+      "sha256": "5bdd7a981405a17b5e1999d9ded8230ccb7e9659c631f93a8fbbc7f89fc92a00",
+      "size": 58186
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\PKPD32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\PKPD32.LIB",
+      "sha256": "3af37cc15487f47e95bc2c763136bd603a97438113fa18904ad8a5a827a77a4f",
+      "size": 21108
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\RASAPI32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\RASAPI32.LIB",
+      "sha256": "c9ceba8d9fd6c730805b62d137f0784565b80fb25321ec4043c68521babea9bc",
+      "size": 71930
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\RASDLG.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\RASDLG.LIB",
+      "sha256": "3cc97d4839879cca835227d22e182c7b9e2aba3dc878b3a30c1adb028b601b4f",
+      "size": 10926
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\RASSAPI.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\RASSAPI.LIB",
+      "sha256": "705f90c28c5842fc8f8cf8b628fccbcb88e92a728b262fbc829fcdff905f18db",
+      "size": 13554
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\RPCNDR.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\RPCNDR.LIB",
+      "sha256": "35f4e09ebdfd87b01e9d830486460a6db7c57f4df4902401b701eeb5c838b733",
+      "size": 21158
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\RPCNS4.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\RPCNS4.LIB",
+      "sha256": "fedd7ca1fa23829fb5032452c6b68d8f4fc042e5b4c09bac12a41347a9defd26",
+      "size": 57800
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\RPCRT4.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\RPCRT4.LIB",
+      "sha256": "533943c6ffe86c4c163dbe06e1d4ac5d26a713fe65c65630a059b3ec76d59167",
+      "size": 408848
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\SCRNSAVE.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\SCRNSAVE.LIB",
+      "sha256": "c66adcf15a0701e750d8bf9b4f4807f44ab7508f37b3e4a66ddd0e148e63f916",
+      "size": 33628
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\SETUPAPI.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\SETUPAPI.LIB",
+      "sha256": "db7c1405e64b36bbc08a69654c79778729882e413004d5e41aa01cfe03f9e5f7",
+      "size": 253596
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\SHELL32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\SHELL32.LIB",
+      "sha256": "2c717c106e8831b7b8dbc37ef93774f1978535b1122dbbcea2e29bd2bbe969c4",
+      "size": 837320
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\SNMPAPI.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\SNMPAPI.LIB",
+      "sha256": "2d4589ed6a90a0e22f0e6a7af38c2da5c8f24ea382fb09420597fa4960218b27",
+      "size": 37846
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\SPORDER.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\SPORDER.LIB",
+      "sha256": "132e11075f37a9ae1f54559c572eec5b5b45118d33bf13a5559c2efa65e58f8c",
+      "size": 2082
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\SVRAPI.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\SVRAPI.LIB",
+      "sha256": "b94ac333c218091d9393e6c49734e3449e0c41be0785629fa9579fcaa1952942",
+      "size": 14948
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\TAPI32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\TAPI32.LIB",
+      "sha256": "699549353ba601e9dc17bd8ea8651512c1a92594c76b182b472390336ffd900e",
+      "size": 294736
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\TH32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\TH32.LIB",
+      "sha256": "ca1a333206bb324f1be59778fac9b91a9de1735288bce50f0f087fd484a526a0",
+      "size": 9542
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\THUNK32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\THUNK32.LIB",
+      "sha256": "6261a017176c3c52b35451547c8a4f68c5774abe46dbf26d95c6bac5bc8be84b",
+      "size": 44284
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\URL.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\URL.LIB",
+      "sha256": "9b1e89931db7ee8505ce81d240ed5805b267646c4e1c8de6b0873e2e873c117d",
+      "size": 9160
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\URLHLINK.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\URLHLINK.LIB",
+      "sha256": "cbcb42cd4dfc2fdd0f342a3eecb937f4532ac6f1f8da7757db982bf376fffc3f",
+      "size": 98558
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\URLMON.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\URLMON.LIB",
+      "sha256": "8806ce27619ea366a6e4cbbd01b85cbc9f9a947e260c804825affb5c6edc50e2",
+      "size": 39628
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\USER32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\USER32.LIB",
+      "sha256": "5badb752dbcd6355a666d5b88aa9fd5e27291c16edc76f1b5258468d994f1809",
+      "size": 517018
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\UUID.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\UUID.LIB",
+      "sha256": "ccdf348b154990a69d662760c6dc567a974b81e5e655e4cb0eded28752696061",
+      "size": 295224
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\VDMDBG.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\VDMDBG.LIB",
+      "sha256": "ab988e9ba596529cb8f34d5a16c7d2758194687cc5e7dceb673f285c03365d67",
+      "size": 19422
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\VERSION.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\VERSION.LIB",
+      "sha256": "27c5ed550c358526fdce167735e1735a764ccb5bb9be38ced7f61f1d46c7ba38",
+      "size": 14862
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\VFW32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\VFW32.LIB",
+      "sha256": "2b98dc2edc69176f41c0e889a267c284cdc9dd1bf6eb3746a1a65fb25201b759",
+      "size": 122740
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\WEBPOST.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\WEBPOST.LIB",
+      "sha256": "537ebc2bb8906d5ebc0d60c14156323a1be6df07a9908381addd5d55b847064c",
+      "size": 6528
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\WIN32SPL.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\WIN32SPL.LIB",
+      "sha256": "937c43c0131f3b79e1b06ea58d8db16cd89ce4f54d6d8d7492c9e19be0c692be",
+      "size": 4542
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\WININET.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\WININET.LIB",
+      "sha256": "8a538bb50e1c13375260d9842c7f8adc19d89f4492c5389677ede7ef6389fa1c",
+      "size": 114282
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\WINMM.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\WINMM.LIB",
+      "sha256": "a996cf8e569b6f2dd0a478119a57c325733af545ffee2e6c6fa7dba40bfba260",
+      "size": 183196
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\WINSPOOL.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\WINSPOOL.LIB",
+      "sha256": "a27d801745ad55b08c4bc47fb21d2a9f374f38cb0821501858c1f41623641477",
+      "size": 131748
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\WINSTRM.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\WINSTRM.LIB",
+      "sha256": "4b55caae4686067b3d834336c2b9c1dc62dd265c4c00b5412db9ce13ab46739b",
+      "size": 7774
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\WINTRUST.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\WINTRUST.LIB",
+      "sha256": "17495bb880124281d6b96c34556e3675ce72c1118ffc4cc6b81d56796b378fe8",
+      "size": 4550
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\WOW32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\WOW32.LIB",
+      "sha256": "07e7f8125db036e3da72401ad8984310a72e78d88384b362f1f033a75997d328",
+      "size": 12886
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\WS2_32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\WS2_32.LIB",
+      "sha256": "4f7725f9dbfc7bdcc5b087851948319ba9ab85c980a0b8a58068cee714e3e48f",
+      "size": 93208
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\WSOCK32.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\WSOCK32.LIB",
+      "sha256": "0f94040eb6fba0408841b9d5e12d307deca926dbbb251b4eaad4fcafeb1719c7",
+      "size": 61422
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\LIB\\WST.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\vc\\WST.LIB",
+      "sha256": "d39add2cdc3282f55c2720f171f93040fcc7445da396bdac46fba7ef0068279a",
+      "size": 2496
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\EAFXIS.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\EAFXIS.LIB",
+      "sha256": "9a430dd6e9efc60c834e29536603bdec3e0b2e2b812a416fce4b688a266f67fb",
+      "size": 118494
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\EAFXISD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\EAFXISD.LIB",
+      "sha256": "1483c98b0e84b0b9bda6f6fb9356d4217a51da65f69c5829ed83b30fa59d594a",
+      "size": 116616
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFC42.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFC42.LIB",
+      "sha256": "f71498f3a592df39706bb1b545d74430aab093200fa3d319fa5894972a9ed286",
+      "size": 4313338
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFC42D.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFC42D.LIB",
+      "sha256": "94ac4bf11b15dcf1376b572d5b65b86fe7fd7eef5c96706b12e27acab2fee773",
+      "size": 3087322
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFC42U.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFC42U.LIB",
+      "sha256": "6aee230c387f811c9b4435a775671f06adf8f1943ea93d5433dd7fb2d3f885a3",
+      "size": 4317800
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFC42UD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFC42UD.LIB",
+      "sha256": "6393784ca1e37eeda6e2f7845b4ebc9eca1a74b218e11de2af7de7acabe655c6",
+      "size": 3094386
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFCD42D.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFCD42D.LIB",
+      "sha256": "13115424d7c548c551745e9aae8778e5da39315d9a32730b85fc542f62d0610b",
+      "size": 499472
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFCD42UD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFCD42UD.LIB",
+      "sha256": "33bb77c05cc8bc0129ea5c538d410029968364f514ed5178c253891e6858fe75",
+      "size": 499102
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFCN42D.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFCN42D.LIB",
+      "sha256": "e8011f072c019bb806ce810c5d08b1c970d71049bd9b810fc4b8d684a5176370",
+      "size": 93726
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFCN42UD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFCN42UD.LIB",
+      "sha256": "00d7f6ca33a0c0c5214bef274453081ea3b7fca8191e2a881faf35de85e751b2",
+      "size": 93314
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFCO42D.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFCO42D.LIB",
+      "sha256": "b2c45f7a9a580886b2f9ae74a6f1479ee3675d95f76fcebec22455fba817de67",
+      "size": 2228918
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFCO42UD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFCO42UD.LIB",
+      "sha256": "aa355a98dba90fec55054341b99db4415b7691a846dc18558e6fb779f29e2cf5",
+      "size": 2230332
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFCS42.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFCS42.LIB",
+      "sha256": "3f615621de9822d26457e584fdea8ce09959f69bcc1769aa4b7ce270c36e6343",
+      "size": 168392
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFCS42D.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFCS42D.LIB",
+      "sha256": "84f5003b593576384e43d766dcf8be02152532c9ae3e0d132362d7c1d8a33cb7",
+      "size": 169332
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFCS42U.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFCS42U.LIB",
+      "sha256": "eaea669f7b1d93c9adefc6e69a54c7bce8d8755adfc75daaa6198a214e86e366",
+      "size": 168360
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\MFCS42UD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\MFCS42UD.LIB",
+      "sha256": "d84ab32386737ce81968d23b6cfce6670cf711cc762a9db0012a5fa717becff5",
+      "size": 169526
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\NAFXCW.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\NAFXCW.LIB",
+      "sha256": "66b1a6039a983a5ba1d0d8921e5cae66dda2023f20fcef0f12be0b77166fd0f4",
+      "size": 7720024
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\NAFXCWD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\NAFXCWD.LIB",
+      "sha256": "f89c17778487c3ef550ace4070bfb19be6b92ccf2587376aa15f7925e8f6fc48",
+      "size": 8520624
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\NAFXIS.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\NAFXIS.LIB",
+      "sha256": "9b0ab419e25fcccf611db2486981135ded634bba998812e4c1cc64f54fd7bc7d",
+      "size": 91312
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\NAFXISD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\NAFXISD.LIB",
+      "sha256": "c40864a40e396a6c9e52ed39176f70c485d4829be68ad4ccaa1d5964d070db76",
+      "size": 100234
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\UAFXCW.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\UAFXCW.LIB",
+      "sha256": "1520633c67fef80a8a821ff3d54b71a608450ecfe574baf82014cd6c0d794f5b",
+      "size": 7727456
+    },
+    {
+      "source": "C:\\tools\\msvc5_sp3\\VC\\MFC\\LIB\\UAFXCWD.LIB",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\mfc\\UAFXCWD.LIB",
+      "sha256": "f12695bd80421b8df6a84136a63900053ed9df479a1fe44d54c77f4868ca8697",
+      "size": 8546594
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\src\\b2_21\\misc\\BareList.lib",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\misc\\BareList.lib",
+      "sha256": "0ed535883444bf5a0d99060385c14899185f3e65bd4e5f18129d3a386e066bcb",
+      "size": 2552
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\src\\b2_21\\misc\\GameSpyMgr.lib",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\misc\\GameSpyMgr.lib",
+      "sha256": "7cab9f9566605021658753656d774396a6df9f13671f83e47ff4617a82ec0df3",
+      "size": 32084
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\src\\b2_21\\misc\\LTGUIMgr.lib",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\misc\\LTGUIMgr.lib",
+      "sha256": "ac4fd10ab6163b2321a3669048309c31a5ee640d280df414ba6dc6e4287598c8",
+      "size": 256370
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\src\\b2_21\\misc\\StdLith.lib",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\misc\\StdLith.lib",
+      "sha256": "573722d210017b88da616765e9caf3012858619fbc851ed894b47185913b0fee",
+      "size": 50916
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\barelist\\BareList.lib",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\barelist\\BareList.lib",
+      "sha256": "4fca70de8fb98e9d45f679736761991de3b4a3a20be5719b6a92245e01f14b17",
+      "size": 2552
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\ltguimgr\\LTGUIMgr.lib",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\libs\\ltguimgr\\LTGUIMgr.lib",
+      "sha256": "d3ee8656f73038562637a668f588b92a2a02712500454ca7548765e0c9f25b74",
+      "size": 259904
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\BloodSplatFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\BloodSplatFX.obj",
+      "sha256": "975191c253440f08da67577588f3f224a1dde5fe2760d63ac6cc2090e1e429a3",
+      "size": 3967
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\BloodTrailFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\BloodTrailFX.obj",
+      "sha256": "bc7989d6c1e3efde706cd4338739675dc5bb9e2637085a45e73058aa51fb96e3",
+      "size": 1518
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\BloodTrailSegmentFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\BloodTrailSegmentFX.obj",
+      "sha256": "9435cc9582d6971ad38b57ce1331309a11c8ba19858e96e4ed057c61cabe0b44",
+      "size": 6445
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\gibfx.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\gibfx.obj",
+      "sha256": "8d95c9a4eb04f5d8bf7e2e21d98c3906b45241279b910dcbed0547e994ffabf2",
+      "size": 11064
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\ParticleExplosionFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\ParticleExplosionFX.obj",
+      "sha256": "4f80a60d940a2fdc44269aa89a14c2e845543780ee427d69b3054ba95ffcf799",
+      "size": 8138
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\ExplosionFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\ExplosionFX.obj",
+      "sha256": "0bf7a35db28b5737cfbef2208151e9b3e1e9f1f56f22ba05bb4392808aa82df7",
+      "size": 163856
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\LaserBeamFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\LaserBeamFX.obj",
+      "sha256": "f70f9a1f01ce9763e412878262be624b37ff829615b200c41984aa7ec822bb3c",
+      "size": 4090
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\LightningFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\LightningFX.obj",
+      "sha256": "00c027ac7525a4aed343436bed98eb100140195c3b362efe9845d9c2bff518c3",
+      "size": 9131
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\LightningSegmentFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\LightningSegmentFX.obj",
+      "sha256": "beb3af502ee4dc600f7dff9c9b2756651b28f563b656487b1191f4c48c2df843",
+      "size": 2618
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MarkSFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MarkSFX.obj",
+      "sha256": "56f1c5e185770a594546f7ec2313b61b8672c80dcc398d4b0e7925721734cf80",
+      "size": 2816
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\ShellCasingFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\ShellCasingFX.obj",
+      "sha256": "8da38200d7bdcff1102da4e547e8f3b2ebac47dded211cf51d8bfb659b606f55",
+      "size": 6924
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\SmokeFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\SmokeFX.obj",
+      "sha256": "1f794aa0f1ebcf0df590ab2c757326e8e2903fb53e7062c695a77ae7580f1b7f",
+      "size": 2475
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\SmokeImpactFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\SmokeImpactFX.obj",
+      "sha256": "faba46737376a57ae0a0248b5d2f4cf783c455df86c092c8ff5ee817f32befc1",
+      "size": 5453
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\SmokePuffFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\SmokePuffFX.obj",
+      "sha256": "1aef9a26ada66c4110dd0882aa1959b1bff619fb619ae86d59d261c93824a10f",
+      "size": 2888
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\SmokeTrailFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\SmokeTrailFX.obj",
+      "sha256": "6d1a5c552ebba8b96f5f45d80d468ab5f0950e975a022041d826ff8e7a89b0e8",
+      "size": 1782
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\SmokeTrailSegmentFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\SmokeTrailSegmentFX.obj",
+      "sha256": "6af0b88e417adee358d3cd919b679d8d613552dc7f4fdfe9e76b409df23e2d7b",
+      "size": 4158
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\SurfaceFragmentFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\SurfaceFragmentFX.obj",
+      "sha256": "a5178a0c2708f4e2b12225b94b63d404b77faf57df3d5c1fdf4b28c20f84e38f",
+      "size": 5249
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\TracerFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\TracerFX.obj",
+      "sha256": "53d269402f2534a3a7940c1961707bb5f4c096e4f82f4bc6597f597c1323d414",
+      "size": 2699
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\TripLaserFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\TripLaserFX.obj",
+      "sha256": "faecdc31b1010381a60bef46faf9d78d43d3e6e3468f1af2155619ed2188f481",
+      "size": 1448
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\WeaponFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\WeaponFX.obj",
+      "sha256": "727328b36ee2da257b80e2cfc0e405778e57e8b6c321494cc7558a1d60c8b332",
+      "size": 20611
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\WeaponPowerupFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\WeaponPowerupFX.obj",
+      "sha256": "3f71119d2e74d0dbd54ae365d59152f1577e3b4748f55672e5e7dac3c7e65081",
+      "size": 1879
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\BaseLineSystemFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\BaseLineSystemFX.obj",
+      "sha256": "97e2e6758395ec37ef14ffa9485c603855189d1075b63b42c0e6f4e3cea73671",
+      "size": 1264
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\BaseParticleSystemFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\BaseParticleSystemFX.obj",
+      "sha256": "b7c9425fcf50b17c1e336d604669ad6a179a8371f5ee1762319efd734da4914d",
+      "size": 2854
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\CastLineFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\CastLineFX.obj",
+      "sha256": "cee9988470cafe59c24470814fda610853292736f8980734d324b80c3c8f9926",
+      "size": 1930
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\FlashlightFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\FlashlightFX.obj",
+      "sha256": "1537397c9fa0c6f5a054e0e0964e8408b9d1eed457dd4ba487e3306ce20fed16",
+      "size": 2220
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\IKChainFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\IKChainFX.obj",
+      "sha256": "02a64f9767cdaf003b80f40e10dbbd5db0a5ec472faf9b800c925bab50b47875",
+      "size": 5914
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\LightFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\LightFX.obj",
+      "sha256": "0903707fbfb54f3928bb0ff36b29150b068c2440ac535ff3321ee7457feb2344",
+      "size": 6167
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\ObjectFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\ObjectFX.obj",
+      "sha256": "1d139c1e95ce24a7d90f895c347574b9987dabfe2a4cfa7a9737221f7e086b90",
+      "size": 52868
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\ParticleStreamFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\ParticleStreamFX.obj",
+      "sha256": "677e7011321de4cfbf21e34b9df62f2aa24fd73402d2d7e9bf494b712985a0f6",
+      "size": 4029
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\ParticleSystemFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\ParticleSystemFX.obj",
+      "sha256": "58951239c3d8128feb4f7d6513516185d08ab11a4ab04ab3eafafdde08d657a9",
+      "size": 5465
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\PickupObjectFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\PickupObjectFX.obj",
+      "sha256": "88011e51d058b0a25ccf18e4de535c93bb90357e993413e608ea7fd53393d568",
+      "size": 891
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\PolyGridFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\PolyGridFX.obj",
+      "sha256": "46bc7866fdececf542242b70dfea2973e8f2c052b20947fb88584eb709b3f21d",
+      "size": 6503
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\RainFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\RainFX.obj",
+      "sha256": "2499b49479f4dbba76401a64e1ac4cae71148aab3b65ab794e494877532a9bab",
+      "size": 8955
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\RippleFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\RippleFX.obj",
+      "sha256": "fb0104465f81615a67956fdd6821b4047bd1daf2936a8de8fcd4af915388f344",
+      "size": 4694
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\SFXMgr.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\SFXMgr.obj",
+      "sha256": "daabb6fc3339de721b063ae9965c91cf79eaefe3b2951dd6d203de6bf4c80b67",
+      "size": 79362
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\SparksFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\SparksFX.obj",
+      "sha256": "f9f41fd243443214637164b5d2acf0f5b0bda5629afac4c63024dba9e5d42560",
+      "size": 2913
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\SplashFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\SplashFX.obj",
+      "sha256": "6720a3401584c60c2143765d043d4850cdb3827d555dae5ca20e932145859c3d",
+      "size": 2195
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\WarpGateFX.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\WarpGateFX.obj",
+      "sha256": "0086fe7cbb6a91c1317646bee4b3e9276e4c11a13c24a1ec9341336e4405d615",
+      "size": 6569
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\CommLink.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\CommLink.obj",
+      "sha256": "1f5054e37a0085575e7f6a5191878e27b05df3d5a4564c6e590d40b5fda2f688",
+      "size": 7428
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\Credits.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\Credits.obj",
+      "sha256": "48261fbbcedc0af6be1a35658fd692a7b9a453c759473e7c5879960bbe25505b",
+      "size": 10228
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\CreditsWin.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\CreditsWin.obj",
+      "sha256": "d25060115820999267627b88c98426f2dea9cd95478c05bc917eb7c124c113df",
+      "size": 1032
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\FragInfo.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\FragInfo.obj",
+      "sha256": "f577758336af67e5887f4dfed32e9c50bd9c016b295a1654f9ba310e3fd5c640",
+      "size": 11473
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\KeyFixes.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\KeyFixes.obj",
+      "sha256": "d436173e04cec3d75b7cfef68ed26d2d1f043ab49e26a7f7db7fb4f7fdeada1d",
+      "size": 1373
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\LoadSave.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\LoadSave.obj",
+      "sha256": "4a65e1e293816a7b7019e964420e0023afa988f5482c01360e5614007e07a4e1",
+      "size": 7401
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\LoadScreenData.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\LoadScreenData.obj",
+      "sha256": "5d0eb639c093f6922b25a1fcdad8e60c8f0f82157a9ba9c1ed7a6e6f651972b8",
+      "size": 1160
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MainMenus.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MainMenus.obj",
+      "sha256": "961254ff62e9e782cc91dcf66c1056ca64b9f89a42d70154abdd1f3d48f0cea2",
+      "size": 25282
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuBase.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuBase.obj",
+      "sha256": "ef6edcb8207c864af0acc14092ac0204a3aae5b050cbd1da937ff1b56aaa200c",
+      "size": 17507
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuBloodBath.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuBloodBath.obj",
+      "sha256": "e7ba31ed9e865015f8f8a40f011ef55dba1e9586ed5fd4ac810929e3cb09ff7b",
+      "size": 4499
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuCharacter.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuCharacter.obj",
+      "sha256": "441e083bf069c7e834ab7621208d931779e2d0faf00951a48a96fd122eb43027",
+      "size": 19925
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuCharacterFiles.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuCharacterFiles.obj",
+      "sha256": "c0d0e96a9303fbf7fddd174d8ae072900eabdece7ff03966d56a842d5c0770fa",
+      "size": 5199
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuCharacterSelect.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuCharacterSelect.obj",
+      "sha256": "ea73f5ed99d1cf4f4fd575f0baf32603f699b2196144b62b08d3ddc72eefa863",
+      "size": 3144
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuControls.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuControls.obj",
+      "sha256": "ad1ff1f64279cea4144d0af4c60094d94d2e04cf630f0726e016e8a1a3130157",
+      "size": 11005
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuCustomLevel.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuCustomLevel.obj",
+      "sha256": "57a3c20693320f86b84a8a89ede35bfb067c57b597d6f8ac6392d10bd0811578",
+      "size": 5306
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuDifficulty.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuDifficulty.obj",
+      "sha256": "3d458ff2e133d1583a25425103e7d7c9adb4d923ff5d0569421813e9476fb87b",
+      "size": 3391
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuDisplay.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuDisplay.obj",
+      "sha256": "66969538130f2509668f9543081818abdef30fc58483f1dcd0575b12ff65a346",
+      "size": 19028
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuJoystick.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuJoystick.obj",
+      "sha256": "c37f2e15cee8d477861c213da378e3859ea175b39b05dc2cf609c3bffdaddab3",
+      "size": 7563
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuJoystickAxis.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuJoystickAxis.obj",
+      "sha256": "6cb91775babd0982a60b4517a0b11eb9c50b37e0e507368b9e9b12e135e1c6f8",
+      "size": 16851
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuKeyboard.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuKeyboard.obj",
+      "sha256": "a54a2b72b32bcdb57002a481c704917d9b7654673cb0f5bce15df417a43817a3",
+      "size": 3408
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuLoadGame.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuLoadGame.obj",
+      "sha256": "4e67a8ec1ba0e6f9009f29bd45837be4ac24a31ca6fe32e07930638e6189766c",
+      "size": 3802
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuMain.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuMain.obj",
+      "sha256": "25f8aa53a2063fe3adb2f38d6438c7a4e4a08fdcf56124d7d06987c5f5d18896",
+      "size": 3939
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuMouse.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuMouse.obj",
+      "sha256": "e9be6eb4825a6cdc0e7c30c0d5d8e52af041df4bcedb3783069a28f8c890eb78",
+      "size": 6761
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuOptions.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuOptions.obj",
+      "sha256": "47ceff2588133dfa9a2477181b0bf8271ee1c77e2f879978b2ddc01be8062a83",
+      "size": 3704
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuSaveGame.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuSaveGame.obj",
+      "sha256": "8960b11dcf7e66aa4446c31e0c40f07127efc4657d271c5bf24af0f9be5ac193",
+      "size": 3376
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuSinglePlayer.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuSinglePlayer.obj",
+      "sha256": "6295546a0120257fc573d5bfd5e67a8fa9e6c423fd053de1f822d02042fa50c5",
+      "size": 3569
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MenuSound.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MenuSound.obj",
+      "sha256": "96ad2add2ebb3eeaf5eba64817f648268aa77486104fd26e8917d895d9503158",
+      "size": 6018
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\NewStatusBar.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\NewStatusBar.obj",
+      "sha256": "caa96576b6e25ba437d9920a3a08f648bfeb99787989e3639e9f1531a609d449",
+      "size": 25639
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\Splash.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\Splash.obj",
+      "sha256": "9241099faa767dad992397cbe983bef18bed82ec4c1a7c1fdbbd12d91b01e83c",
+      "size": 2563
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\BloodClientShell.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\BloodClientShell.obj",
+      "sha256": "6448879a4a5d685fb599b8a2c2eee20a570dabf65426891a99dfa3550a7586a5",
+      "size": 144107
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\client_physics.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\client_physics.obj",
+      "sha256": "b97edab2d992977017d37d64978e2a1c99d4bd6cede8591d5b78d7195e851ea0",
+      "size": 2987
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\ClientUtilities.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\ClientUtilities.obj",
+      "sha256": "c7589585549cc31df5fd16ea457af5e92695915a189ae903b080cf03d697e5f9",
+      "size": 3644
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\ConfigMgr.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\ConfigMgr.obj",
+      "sha256": "622968041c3dc1b54ff33f4bd06e3cc4853d5b9f4c33f97513cc5011c81f6382",
+      "size": 11080
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\debugline.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\debugline.obj",
+      "sha256": "a8d70168af49b8249a9dba72efc8bd6e7b412677f68223535ff47d5cc8a170a2",
+      "size": 1144
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\GameStates.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\GameStates.obj",
+      "sha256": "16460cab19c0bca3950feb81792d65e2ee34f917faf56487a85a3926b1fa9186",
+      "size": 4217
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\GameWeapons.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\GameWeapons.obj",
+      "sha256": "e893947b4917eff11c6519edb9bb661189792a89a9cdcf09ac739cfae50dc46a",
+      "size": 6417
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MessageBoxHandler.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MessageBoxHandler.obj",
+      "sha256": "12909e22529c1c9052a03451d4e4f0cd8de4af3fffed95b043c850280c8266c5",
+      "size": 1728
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MessageMgr.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MessageMgr.obj",
+      "sha256": "e7891312f988883218c4a227dbe5d1f197e893cb90c7b28b352943e192e9d75f",
+      "size": 14208
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\MoveMgr.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\MoveMgr.obj",
+      "sha256": "ce0409b824c98b53c5d6f5afae32c07a51b03a2235c16039e1709e276d7c44eb",
+      "size": 21123
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\Music.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\Music.obj",
+      "sha256": "58feeeef1a56edbff5ffbb133bd8143a3a455577a0b24ed9ae81f628d3d4a671",
+      "size": 6297
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\NetInfo.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\NetInfo.obj",
+      "sha256": "21ed900890fdbac362ed5ff09949cc5ba5b457da7da2a002abfc663d959dbd7a",
+      "size": 6723
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\NetStart.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\NetStart.obj",
+      "sha256": "188afbfdc90e498b94cfa271f8301eeb532e295cb164a580a2721fc26d2130f0",
+      "size": 67583
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\plasma1.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\plasma1.obj",
+      "sha256": "d770ed592e4f0dbdfb7acf40d4f11f8d617110e1159b54f549ea5151e667974c",
+      "size": 356
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\PlayerCamera.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\PlayerCamera.obj",
+      "sha256": "d1294edcc1e2ad4ceeaff1e0496e28e74468db0c9734d5a466087c97fcfb1fe1",
+      "size": 8191
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\SharedResourceMgr.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\SharedResourceMgr.obj",
+      "sha256": "792b4e9f3348ce961793feb100f787d3baf71b0e5edaee65aae75a3730c16e6c",
+      "size": 4472
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\Sparam.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\Sparam.obj",
+      "sha256": "c2f7eefe2057a34aa1ef0a23ccfc8d69ac61e95230c2ee69178415aa8243686d",
+      "size": 1330
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\TheVoice.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\TheVoice.obj",
+      "sha256": "c74a968c74dd05293a54a20a8fd7e8d21f42a9558c3227f46f4c486612eac7e6",
+      "size": 35709
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\viewcreature.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\viewcreature.obj",
+      "sha256": "8a3f67f7436b192c6df5e8ddb60b99106b0566a1f60d8f6f7ab2f88c90c24e18",
+      "size": 3401
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\ViewWeapon.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\ViewWeapon.obj",
+      "sha256": "9a32dc4fa8f329d9ccfb970a38784d9b000e3d0182a6c450d60d025004386103",
+      "size": 18065
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\VoiceMgr.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\VoiceMgr.obj",
+      "sha256": "8aceb61ddec6453ee215005d70f9e0d755da8cdd25bd36d50235bc55cd4977bf",
+      "size": 8429
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\WeaponDefs.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\WeaponDefs.obj",
+      "sha256": "35f31c6a55cd291e89eda1b8e200aa2168c4ca6d00e5249aad1aaf2d52a3e1a7",
+      "size": 45021
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\WinUtil.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\WinUtil.obj",
+      "sha256": "0011c5592169c949e92e9a29f2b490c5a8196c3158551857e2440716e5f622f9",
+      "size": 5198
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\ClientShellDLL.res",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\ClientShellDLL.res",
+      "sha256": "b6f84c27dbc1484b0c0f37e8060c80e27daa4c6924225dabe0bd1fea2fde1e51",
+      "size": 792
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\IpMgr.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\IpMgr.obj",
+      "sha256": "8bbfb2502048fefc52c0f9f10f878df6976aee926893d7c41140dd784522cc20",
+      "size": 4813
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\SpecialFXList.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\SpecialFXList.obj",
+      "sha256": "266abc64eb84c9830bc67b3013715fc76df4b41c07fecb9d5c89eb60ddfa2c66",
+      "size": 774
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\obj\\TeamMgr.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\TeamMgr.obj",
+      "sha256": "c0a41cad9dbb44b7dd2f4d06ebf7ec491c79c30eaf217f3d89049dbd69b42f0d",
+      "size": 10477
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\blood2sv_2.1\\obj\\CoolServ.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\blood2sv_2.1\\CoolServ.obj",
+      "sha256": "de8c914190688ea0e2ac4611a784f06f9c4157ace4f590a4d4953ac01d51dcc2",
+      "size": 25705
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\blood2sv_2.1\\obj\\CoolServ.res",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\blood2sv_2.1\\CoolServ.res",
+      "sha256": "f74a332f8d90d095909ffa5ed894981491f5490f7b0f2b1afe8bd9d0af07fbe9",
+      "size": 36944
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\blood2sv_2.1\\obj\\GameServDlg.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\blood2sv_2.1\\GameServDlg.obj",
+      "sha256": "d761f2f1136bbb092119d4bd226b01592667607d992abc080ef152e903a93765",
+      "size": 66367
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\blood2sv_2.1\\obj\\MyGameSpyMgr.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\blood2sv_2.1\\MyGameSpyMgr.obj",
+      "sha256": "f35c74cec441e3e85445ba57ba091ffae2c8219592f6fad0a8414c60704e3c2b",
+      "size": 6067
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\blood2sv_2.1\\obj\\NetStart.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\blood2sv_2.1\\NetStart.obj",
+      "sha256": "039471f177fec63a1b2ccd65d32ecb8eed1f33f345bb8a6412c03c6cbd0a6538",
+      "size": 67674
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\blood2sv_2.1\\obj\\RezFind.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\blood2sv_2.1\\RezFind.obj",
+      "sha256": "92e2d15cb4a4a2fe05adf2666ca83ba47387a115b339b404a87f01a17dae7c1b",
+      "size": 4340
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\blood2sv_2.1\\obj\\ServerUtils.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\blood2sv_2.1\\ServerUtils.obj",
+      "sha256": "353e523e8ceff7589e829cc08273287fbd63ba2b3cfffd9316e2ae5851542494",
+      "size": 5548
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\blood2sv_2.1\\obj\\Sparam.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\blood2sv_2.1\\Sparam.obj",
+      "sha256": "976087c801badf2d62582f778f1b8f63057ab3ce13261671de2aa49429cc349c",
+      "size": 2556
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\blood2sv_2.1\\obj\\StdAfx.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\blood2sv_2.1\\StdAfx.obj",
+      "sha256": "a4a0dd76ec6503cd8e8da6415d639737a051006358ac10085ef2348246b15513",
+      "size": 578
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\blood2sv_2.1\\obj\\Utils.obj",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\blood2sv_2.1\\Utils.obj",
+      "sha256": "49ea3a50dd99a26d7bf81256a850a7b0026a8e53960edc80b12c7569ca0b20aa",
+      "size": 2428
+    },
+    {
+      "source": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\runs\\cshell-historical-original\\CShell.exp",
+      "snapshot": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\inputs\\cshell_2.1\\fixed-CShell.exp",
+      "sha256": "67610ade947cf17255783da9975bdb831120fb51bfb8d8f73ce9753bee03fb5f",
+      "size": 754
+    }
+  ],
+  "targets": {
+    "cshell_2.1": {
+      "source_response": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\cshell_2.1\\link.rsp",
+      "source_response_sha256": "192ac53e5ec004d15fbc75de570768b7acea8d018d2f8dfb4d2e9b57da66e204",
+      "oracle": "D:\\Prog\\blood2_recon\\oracle\\extracted\\b2.1\\BLOOD2P2.REZ\\CSHELL.DLL",
+      "oracle_sha256": "d86d89883ac8d776c10808d4d2c9c52dd21185acc02763ac8643effd1a1f65c3",
+      "timestamp": 920147443,
+      "output": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\current\\cshell_2.1\\CShell.dll",
+      "resource_original_index": 90,
+      "input_count": 94
+    },
+    "blood2sv_2.1": {
+      "source_response": "D:\\Prog\\blood2_recon\\build\\measure\\msvc5_sp3\\blood2sv_2.1\\link.rsp",
+      "source_response_sha256": "8c45d4b060f33c5dab96a9f731c3bba3d6cad336d23d8e1ebc87d6a11d55303f",
+      "oracle": "D:\\Prog\\blood2_recon\\assets\\b2.1\\Blood2sv.exe",
+      "oracle_sha256": "95a4aeb87ef20fafb8cb97bc600273e7cf13562252419d173083b1242e2d32fb",
+      "timestamp": 919489632,
+      "output": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\current\\blood2sv_2.1\\Blood2Sv.exe",
+      "resource_original_index": 1,
+      "input_count": 10
+    }
+  },
+  "tools": {
+    "C:\\tools\\msvc5_sp3\\VC\\BIN\\LINK.EXE": "04c892989f4cc8076ef45e033215eb7aefbdf1459cbee9b13a81f8ddb718b579",
+    "C:\\tools\\msvc5_sp3\\VC\\BIN\\CVTRES.EXE": "16a45886f9257d990a9478c32ee6c1cbf4ac1fbcf889e5755960539233962465",
+    "C:\\tools\\msvc5_sp3\\VC\\REDIST\\MSVCRT.DLL": "e390b0529fb9ee1214bb68302a4658b578134d92ab76bc5eb48f3badd843d210"
+  },
+  "fixed_export_note": "Supplementary discriminator only; unmodified EXP generated by our primary link."
+}

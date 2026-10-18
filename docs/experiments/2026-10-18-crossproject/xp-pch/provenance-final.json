@@ -1,0 +1,17 @@
+{
+  "utc": "2026-10-18T21:26:16.832364+00:00",
+  "inputs": {
+    "C:\\tools\\msvc5_sp3\\VC\\BIN\\cl.exe": "bf9f9c74f756fed96e13f7f9a4273495c7dde0a1fb968e3ef6d760ad6d73dfeb",
+    "C:\\tools\\msvc5_sp3\\VC\\BIN\\c1xx.dll": "e27df3bb9a37058c85dad3fb7d1ed30b9e52d38fb6c0f66c8fdba0a11111d3d9",
+    "C:\\tools\\msvc5_sp3\\VC\\BIN\\c2.exe": "e75aecaf4073b0817ffb638cae5fff636b2e2d1a090daabf8f68dbc954515fae",
+    "C:\\tools\\msvc5_rtm\\VC\\BIN\\c1xx.dll": "fea1e9fbbc2d204202f1a5ea61e5a938b17a92acda57e16dd53d4ec01c9d186b",
+    "D:\\Prog\\blupi_recon\\scratch\\sol-xfer\\FINDINGS.md": "f769f1ea08d292ab2bbcb716797d1cc7bb01ec1ab548040a39138f8de5384cd3",
+    "D:\\Prog\\blood2_recon\\oracle\\extracted\\b2.1\\BLOOD2P2.REZ\\OBJECT.LTO": "f7fe5db1d8664872bd051100daa8bf82169aeb11c15408b9fd9db21d8390efa7",
+    "D:\\Prog\\blood2_recon\\oracle\\extracted\\b2.1_nightmares\\BLOOD2NM.REZ\\OBJECT.LTO": "1fcf726cc29d65967bb4360df317d59c06565a32d20e2260ae49307737c514bb"
+  },
+  "lane_tools": {
+    "diagnose.py": "eba7e87fb7c139dd713ca1516505cd2d6a684dca09060c62ac52072950ce5f20",
+    "experiment.py": "4ad3a8d3ad4e38d309d255ca66158f57028d84d3f51c025bd36e4949006750c4",
+    "finalize.py": "ea72fc5d4d261c79a2f79c6289c1892b48b191bdfb88f6ec5a5cd4b321c247af"
+  }
+}

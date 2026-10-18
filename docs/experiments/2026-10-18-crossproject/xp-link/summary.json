@@ -1,0 +1,1831 @@
+{
+  "repeats": {
+    "cshell": {
+      "modern": {
+        "whole_file_equal": false,
+        "different_offsets": [
+          "0xab524",
+          "0xab525"
+        ]
+      },
+      "historical": {
+        "whole_file_equal": false,
+        "different_offsets": [
+          "0xab524",
+          "0xab525"
+        ]
+      }
+    },
+    "blood2sv": {
+      "modern": {
+        "whole_file_equal": true,
+        "different_offsets": []
+      },
+      "historical": {
+        "whole_file_equal": true,
+        "different_offsets": []
+      }
+    }
+  },
+  "sections": {
+    "cshell": {
+      "modern": {
+        ".text": {
+          "different_bytes": 104974,
+          "raw_sizes": [
+            687616,
+            687616
+          ],
+          "first_different_rva": "0x1443",
+          "first_values": [
+            89,
+            169
+          ]
+        },
+        ".rdata": {
+          "different_bytes": 901,
+          "raw_sizes": [
+            13312,
+            13312
+          ],
+          "first_different_rva": "0xa9000",
+          "first_values": [
+            182,
+            68
+          ]
+        },
+        ".data": {
+          "different_bytes": 148,
+          "raw_sizes": [
+            91136,
+            91136
+          ],
+          "first_different_rva": "0xad028",
+          "first_values": [
+            224,
+            48
+          ]
+        },
+        ".rsrc": {
+          "different_bytes": 0,
+          "raw_sizes": [
+            1024,
+            1024
+          ],
+          "first_different_rva": null,
+          "first_values": null
+        },
+        ".reloc": {
+          "different_bytes": 5234,
+          "raw_sizes": [
+            26112,
+            26112
+          ],
+          "first_different_rva": "0xd96ba",
+          "first_values": [
+            141,
+            158
+          ]
+        }
+      },
+      "historical": {
+        ".text": {
+          "different_bytes": 93751,
+          "raw_sizes": [
+            687616,
+            687616
+          ],
+          "first_different_rva": "0x1443",
+          "first_values": [
+            89,
+            169
+          ]
+        },
+        ".rdata": {
+          "different_bytes": 344,
+          "raw_sizes": [
+            13312,
+            13312
+          ],
+          "first_different_rva": "0xa9328",
+          "first_values": [
+            208,
+            80
+          ]
+        },
+        ".data": {
+          "different_bytes": 148,
+          "raw_sizes": [
+            91136,
+            91136
+          ],
+          "first_different_rva": "0xad028",
+          "first_values": [
+            224,
+            48
+          ]
+        },
+        ".rsrc": {
+          "different_bytes": 0,
+          "raw_sizes": [
+            1024,
+            1024
+          ],
+          "first_different_rva": null,
+          "first_values": null
+        },
+        ".reloc": {
+          "different_bytes": 5180,
+          "raw_sizes": [
+            26112,
+            26112
+          ],
+          "first_different_rva": "0xd96ba",
+          "first_values": [
+            141,
+            158
+          ]
+        }
+      }
+    },
+    "blood2sv": {
+      "modern": {
+        ".text": {
+          "different_bytes": 88222,
+          "raw_sizes": [
+            201728,
+            201728
+          ],
+          "first_different_rva": "0x1030",
+          "first_values": [
+            194,
+            195
+          ]
+        },
+        ".rdata": {
+          "different_bytes": 2753,
+          "raw_sizes": [
+            46080,
+            46080
+          ],
+          "first_different_rva": "0x33000",
+          "first_values": [
+            126,
+            140
+          ]
+        },
+        ".data": {
+          "different_bytes": 246,
+          "raw_sizes": [
+            20992,
+            20992
+          ],
+          "first_different_rva": "0x3f008",
+          "first_values": [
+            171,
+            166
+          ]
+        },
+        ".rsrc": {
+          "different_bytes": 0,
+          "raw_sizes": [
+            38400,
+            38400
+          ],
+          "first_different_rva": null,
+          "first_values": null
+        }
+      },
+      "historical": {
+        ".text": {
+          "different_bytes": 2,
+          "raw_sizes": [
+            201728,
+            201728
+          ],
+          "first_different_rva": "0x88aa",
+          "first_values": [
+            192,
+            184
+          ]
+        },
+        ".rdata": {
+          "different_bytes": 161,
+          "raw_sizes": [
+            46080,
+            46080
+          ],
+          "first_different_rva": "0x35908",
+          "first_values": [
+            72,
+            32
+          ]
+        },
+        ".data": {
+          "different_bytes": 191,
+          "raw_sizes": [
+            20992,
+            20992
+          ],
+          "first_different_rva": "0x402cb",
+          "first_values": [
+            86,
+            85
+          ]
+        },
+        ".rsrc": {
+          "different_bytes": 0,
+          "raw_sizes": [
+            38400,
+            38400
+          ],
+          "first_different_rva": null,
+          "first_values": null
+        }
+      }
+    }
+  },
+  "strict": {
+    "cshell": {
+      "modern": {
+        "strict_bytes": {
+          "EXACT_MATCH": 165279,
+          "FUNCTION_MATCH_STRICT": 505954,
+          "CONTENT_EQUIVALENT_AMBIGUOUS": 7513,
+          "CODEGEN_EQUIVALENT": 4661,
+          "UNPROVEN": 1904
+        },
+        "strict_total": 671233,
+        "total": 685311,
+        "pct": 97.95,
+        "function_count": 1887,
+        "unmatched": [
+          [
+            "?DrawFormatTimed@CoolFont@@QAEXPBDPAUHSURFACE_t@@FFFMD@Z",
+            "LTGUIMgr:CoolFont.obj",
+            800
+          ],
+          [
+            "?DrawSolid@CLTGUIFont@@QAEXPAUHSTRING_t@@PAUHSURFACE_t@@HHHK@Z",
+            "LTGUIMgr:LTGUIFont.obj",
+            304
+          ],
+          [
+            "?RenderSliderBar@CLTGUISliderCtrl@@IAEXPAUHSURFACE_t@@@Z",
+            "LTGUIMgr:LTGUISliderCtrl.obj",
+            272
+          ],
+          [
+            "?GetCurrentColor@CLTGUIFadeColorCtrl@@QAEKXZ",
+            "LTGUIMgr:LTGUIFadeColorCtrl.obj",
+            240
+          ],
+          [
+            "?Render@CLTGUIEditCtrl@@UAEXPAUHSURFACE_t@@@Z",
+            "LTGUIMgr:LTGUIEditCtrl.obj",
+            144
+          ],
+          [
+            "?GetWidth@CLTGUIListCtrl@@UAEHXZ",
+            "LTGUIMgr:LTGUIListCtrl.obj",
+            96
+          ],
+          [
+            "??1CLTGUICtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUICtrl.obj",
+            16
+          ],
+          [
+            "?ResetAnimation@CLTGUIFadeColorCtrl@@UAEXXZ",
+            "LTGUIMgr:LTGUIFadeColorCtrl.obj",
+            16
+          ],
+          [
+            "??1CLTGUIFadeColorCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUIFadeColorCtrl.obj",
+            16
+          ]
+        ],
+        "effective_only": [
+          [
+            "?CreateSFX@CSFXMgr@@QAEPAVCSpecialFX@@EPAUSFXCREATESTRUCT@@DPAV2@@Z",
+            "SFXMgr.obj",
+            7120,
+            0,
+            2
+          ],
+          [
+            "??0CPickupObjectFX@@QAE@XZ",
+            "SFXMgr.obj",
+            89,
+            0,
+            1
+          ],
+          [
+            "??0CFlashlightFX@@QAE@XZ",
+            "SFXMgr.obj",
+            89,
+            0,
+            1
+          ],
+          [
+            "?Draw@CCommLink@@QAEXD@Z",
+            "CommLink.obj",
+            1558,
+            3,
+            0
+          ],
+          [
+            "?DrawVersionString@CMainMenus@@IAEXPAUHSURFACE_t@@@Z",
+            "MainMenus.obj",
+            178,
+            1,
+            0
+          ],
+          [
+            "?Render@CMenuBase@@UAEXPAUHSURFACE_t@@@Z",
+            "MenuBase.obj",
+            267,
+            1,
+            0
+          ],
+          [
+            "?Update@CClientShellDE@@MAEXXZ",
+            "BloodClientShell.obj",
+            11,
+            0,
+            1
+          ],
+          [
+            "?PreLoadWorld@CClientShellDE@@MAEXPAD@Z",
+            "BloodClientShell.obj",
+            13,
+            0,
+            1
+          ],
+          [
+            "?OnTouchNotify@CClientShellDE@@MAEKPAVDObject@@PAVCollisionInfo@@M@Z",
+            "BloodClientShell.obj",
+            15,
+            0,
+            1
+          ],
+          [
+            "??_GCLTGUIMessageBox@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUIMessageBox.obj",
+            32,
+            0,
+            1
+          ],
+          [
+            "?Draw@CLTGUIFont@@QAEXPAUHSTRING_t@@PAUHSURFACE_t@@HHH@Z",
+            "LTGUIMgr:LTGUIFont.obj",
+            128,
+            1,
+            0
+          ],
+          [
+            "?DrawSolidFormat@CLTGUIFont@@QAEXPAUHSTRING_t@@PAUHSURFACE_t@@HHHK@Z",
+            "LTGUIMgr:LTGUIFont.obj",
+            672,
+            1,
+            0
+          ],
+          [
+            "??_GCLTGUICtrl@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUICtrl.obj",
+            32,
+            1,
+            1
+          ],
+          [
+            "__fpclear",
+            "LTGUIMgr:LTGUICtrl.obj",
+            16,
+            0,
+            1
+          ],
+          [
+            "??1CLTGUIListCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUIListCtrl.obj",
+            128,
+            1,
+            0
+          ],
+          [
+            "??1CLTGUIFadeItemCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUIFadeItemCtrl.obj",
+            80,
+            1,
+            0
+          ],
+          [
+            "??_GCLTGUIFadeColorCtrl@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUIFadeColorCtrl.obj",
+            32,
+            1,
+            1
+          ],
+          [
+            "??_GCLTGUITextItemCtrl@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUITextItemCtrl.obj",
+            32,
+            0,
+            2
+          ],
+          [
+            "??1CLTGUITextItemCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUITextItemCtrl.obj",
+            128,
+            1,
+            0
+          ],
+          [
+            "?Render@CLTGUITextItemCtrl@@UAEXPAUHSURFACE_t@@@Z",
+            "LTGUIMgr:LTGUITextItemCtrl.obj",
+            176,
+            2,
+            0
+          ],
+          [
+            "??_GCLTGUIColumnTextCtrl@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUIColumnTextCtrl.obj",
+            32,
+            0,
+            2
+          ],
+          [
+            "??1CLTGUIColumnTextCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUIColumnTextCtrl.obj",
+            128,
+            1,
+            0
+          ],
+          [
+            "?Render@CLTGUIColumnTextCtrl@@UAEXPAUHSURFACE_t@@@Z",
+            "LTGUIMgr:LTGUIColumnTextCtrl.obj",
+            112,
+            2,
+            0
+          ],
+          [
+            "??_GCLTGUISliderCtrl@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUISliderCtrl.obj",
+            32,
+            0,
+            2
+          ],
+          [
+            "??1CLTGUISliderCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUISliderCtrl.obj",
+            80,
+            1,
+            1
+          ],
+          [
+            "?Render@CLTGUISliderCtrl@@UAEXPAUHSURFACE_t@@@Z",
+            "LTGUIMgr:LTGUISliderCtrl.obj",
+            32,
+            1,
+            0
+          ],
+          [
+            "?RenderSliderText@CLTGUISliderCtrl@@IAEXPAUHSURFACE_t@@@Z",
+            "LTGUIMgr:LTGUISliderCtrl.obj",
+            80,
+            2,
+            0
+          ],
+          [
+            "??0CLTGUIOnOffCtrl@@QAE@XZ",
+            "LTGUIMgr:LTGUIOnOffCtrl.obj",
+            32,
+            1,
+            0
+          ],
+          [
+            "??_GCLTGUIOnOffCtrl@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUIOnOffCtrl.obj",
+            32,
+            0,
+            2
+          ],
+          [
+            "??1CLTGUIOnOffCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUIOnOffCtrl.obj",
+            80,
+            4,
+            1
+          ],
+          [
+            "??1CLTGUIEditCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUIEditCtrl.obj",
+            80,
+            1,
+            0
+          ],
+          [
+            "__toupper_lk",
+            "LIBCMT:toupper.obj",
+            658,
+            9,
+            0
+          ]
+        ],
+        "reasons": {
+          "amb:callee-identity": 2,
+          "code-target-unlocated": 31,
+          "iat-mismatch": 0,
+          "amb:other-copy": 4,
+          "code-target-differs": 3,
+          "data-differs": 2
+        }
+      },
+      "historical": {
+        "strict_bytes": {
+          "EXACT_MATCH": 196494,
+          "FUNCTION_MATCH_STRICT": 474778,
+          "CONTENT_EQUIVALENT_AMBIGUOUS": 7474,
+          "CODEGEN_EQUIVALENT": 4661,
+          "UNPROVEN": 1904
+        },
+        "strict_total": 671272,
+        "total": 685311,
+        "pct": 97.95,
+        "function_count": 1887,
+        "unmatched": [
+          [
+            "?DrawFormatTimed@CoolFont@@QAEXPBDPAUHSURFACE_t@@FFFMD@Z",
+            "LTGUIMgr:CoolFont.obj",
+            800
+          ],
+          [
+            "?DrawSolid@CLTGUIFont@@QAEXPAUHSTRING_t@@PAUHSURFACE_t@@HHHK@Z",
+            "LTGUIMgr:LTGUIFont.obj",
+            304
+          ],
+          [
+            "?RenderSliderBar@CLTGUISliderCtrl@@IAEXPAUHSURFACE_t@@@Z",
+            "LTGUIMgr:LTGUISliderCtrl.obj",
+            272
+          ],
+          [
+            "?GetCurrentColor@CLTGUIFadeColorCtrl@@QAEKXZ",
+            "LTGUIMgr:LTGUIFadeColorCtrl.obj",
+            240
+          ],
+          [
+            "?Render@CLTGUIEditCtrl@@UAEXPAUHSURFACE_t@@@Z",
+            "LTGUIMgr:LTGUIEditCtrl.obj",
+            144
+          ],
+          [
+            "?GetWidth@CLTGUIListCtrl@@UAEHXZ",
+            "LTGUIMgr:LTGUIListCtrl.obj",
+            96
+          ],
+          [
+            "??1CLTGUICtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUICtrl.obj",
+            16
+          ],
+          [
+            "?ResetAnimation@CLTGUIFadeColorCtrl@@UAEXXZ",
+            "LTGUIMgr:LTGUIFadeColorCtrl.obj",
+            16
+          ],
+          [
+            "??1CLTGUIFadeColorCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUIFadeColorCtrl.obj",
+            16
+          ]
+        ],
+        "effective_only": [
+          [
+            "?CreateSFX@CSFXMgr@@QAEPAVCSpecialFX@@EPAUSFXCREATESTRUCT@@DPAV2@@Z",
+            "SFXMgr.obj",
+            7120,
+            0,
+            2
+          ],
+          [
+            "??0CPickupObjectFX@@QAE@XZ",
+            "SFXMgr.obj",
+            89,
+            0,
+            1
+          ],
+          [
+            "??0CFlashlightFX@@QAE@XZ",
+            "SFXMgr.obj",
+            89,
+            0,
+            1
+          ],
+          [
+            "?Draw@CCommLink@@QAEXD@Z",
+            "CommLink.obj",
+            1558,
+            3,
+            0
+          ],
+          [
+            "?DrawVersionString@CMainMenus@@IAEXPAUHSURFACE_t@@@Z",
+            "MainMenus.obj",
+            178,
+            1,
+            0
+          ],
+          [
+            "?Render@CMenuBase@@UAEXPAUHSURFACE_t@@@Z",
+            "MenuBase.obj",
+            267,
+            1,
+            0
+          ],
+          [
+            "??_GCLTGUIMessageBox@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUIMessageBox.obj",
+            32,
+            0,
+            1
+          ],
+          [
+            "?Draw@CLTGUIFont@@QAEXPAUHSTRING_t@@PAUHSURFACE_t@@HHH@Z",
+            "LTGUIMgr:LTGUIFont.obj",
+            128,
+            1,
+            0
+          ],
+          [
+            "?DrawSolidFormat@CLTGUIFont@@QAEXPAUHSTRING_t@@PAUHSURFACE_t@@HHHK@Z",
+            "LTGUIMgr:LTGUIFont.obj",
+            672,
+            1,
+            0
+          ],
+          [
+            "??_GCLTGUICtrl@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUICtrl.obj",
+            32,
+            1,
+            1
+          ],
+          [
+            "__fpclear",
+            "LTGUIMgr:LTGUICtrl.obj",
+            16,
+            0,
+            1
+          ],
+          [
+            "??1CLTGUIListCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUIListCtrl.obj",
+            128,
+            1,
+            0
+          ],
+          [
+            "??_GCLTGUIFadeItemCtrl@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUIFadeItemCtrl.obj",
+            32,
+            0,
+            2
+          ],
+          [
+            "??1CLTGUIFadeItemCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUIFadeItemCtrl.obj",
+            80,
+            1,
+            1
+          ],
+          [
+            "??_GCLTGUIFadeColorCtrl@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUIFadeColorCtrl.obj",
+            32,
+            1,
+            1
+          ],
+          [
+            "??_GCLTGUITextItemCtrl@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUITextItemCtrl.obj",
+            32,
+            0,
+            2
+          ],
+          [
+            "??1CLTGUITextItemCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUITextItemCtrl.obj",
+            128,
+            1,
+            0
+          ],
+          [
+            "?Render@CLTGUITextItemCtrl@@UAEXPAUHSURFACE_t@@@Z",
+            "LTGUIMgr:LTGUITextItemCtrl.obj",
+            176,
+            2,
+            0
+          ],
+          [
+            "??_GCLTGUIColumnTextCtrl@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUIColumnTextCtrl.obj",
+            32,
+            0,
+            2
+          ],
+          [
+            "??1CLTGUIColumnTextCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUIColumnTextCtrl.obj",
+            128,
+            1,
+            0
+          ],
+          [
+            "?Render@CLTGUIColumnTextCtrl@@UAEXPAUHSURFACE_t@@@Z",
+            "LTGUIMgr:LTGUIColumnTextCtrl.obj",
+            112,
+            2,
+            0
+          ],
+          [
+            "??1CLTGUISliderCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUISliderCtrl.obj",
+            80,
+            1,
+            0
+          ],
+          [
+            "?Render@CLTGUISliderCtrl@@UAEXPAUHSURFACE_t@@@Z",
+            "LTGUIMgr:LTGUISliderCtrl.obj",
+            32,
+            1,
+            0
+          ],
+          [
+            "?RenderSliderText@CLTGUISliderCtrl@@IAEXPAUHSURFACE_t@@@Z",
+            "LTGUIMgr:LTGUISliderCtrl.obj",
+            80,
+            2,
+            0
+          ],
+          [
+            "??0CLTGUIOnOffCtrl@@QAE@XZ",
+            "LTGUIMgr:LTGUIOnOffCtrl.obj",
+            32,
+            1,
+            0
+          ],
+          [
+            "??_GCLTGUIOnOffCtrl@@UAEPAXI@Z",
+            "LTGUIMgr:LTGUIOnOffCtrl.obj",
+            32,
+            0,
+            2
+          ],
+          [
+            "??1CLTGUIOnOffCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUIOnOffCtrl.obj",
+            80,
+            4,
+            1
+          ],
+          [
+            "??1CLTGUIEditCtrl@@UAE@XZ",
+            "LTGUIMgr:LTGUIEditCtrl.obj",
+            80,
+            1,
+            0
+          ],
+          [
+            "__toupper_lk",
+            "LIBCMT:toupper.obj",
+            658,
+            9,
+            0
+          ]
+        ],
+        "reasons": {
+          "amb:callee-identity": 2,
+          "code-target-unlocated": 31,
+          "iat-mismatch": 0,
+          "amb:other-copy": 4,
+          "code-target-differs": 3,
+          "data-differs": 2
+        }
+      }
+    },
+    "blood2sv": {
+      "modern": {
+        "strict_bytes": {
+          "EXACT_MATCH": 34069,
+          "CONTENT_EQUIVALENT_AMBIGUOUS": 7424,
+          "FUNCTION_MATCH_STRICT": 153161,
+          "CODEGEN_EQUIVALENT": 5883,
+          "UNPROVEN": 108
+        },
+        "strict_total": 187230,
+        "total": 200645,
+        "pct": 93.31,
+        "function_count": 1821,
+        "unmatched": [
+          [
+            "_$E357",
+            "nafxcw:app3d.obj",
+            12
+          ],
+          [
+            "_$E358",
+            "nafxcw:app3d.obj",
+            10
+          ],
+          [
+            "_$E356",
+            "nafxcw:app3d.obj",
+            10
+          ],
+          [
+            "??1COccManager@@UAE@XZ",
+            "nafxcw:occmgr.obj",
+            7
+          ],
+          [
+            "?AddRef@XPropertyNotifySink@COleControlSite@@UAGKXZ",
+            "nafxcw:occsite.obj",
+            6
+          ],
+          [
+            "?GetConnectionMap@CCmdTarget@@MBEPBUAFX_CONNECTIONMAP@@XZ",
+            "nafxcw:cmdtarg.obj",
+            6
+          ],
+          [
+            "?GetCommandMap@CCmdTarget@@MBEPBUAFX_OLECMDMAP@@XZ",
+            "nafxcw:cmdtarg.obj",
+            6
+          ],
+          [
+            "?GetRuntimeClass@CMapPtrToPtr@@UBEPAUCRuntimeClass@@XZ",
+            "nafxcw:map_pp.obj",
+            6
+          ],
+          [
+            "??1CCommonDialog@@UAE@XZ",
+            "nafxcw:dlgclr.obj",
+            5
+          ],
+          [
+            "?OnShowWindow@XOleClientSite@COleControlSite@@UAGJH@Z",
+            "nafxcw:occsite.obj",
+            5
+          ],
+          [
+            "?Release@XPropertyNotifySink@COleControlSite@@UAGKXZ",
+            "nafxcw:arcstrm.obj",
+            5
+          ],
+          [
+            "?SetOccDialogInfo@CWnd@@MAEHPAU_AFX_OCC_DIALOG_INFO@@@Z",
+            "nafxcw:cmdtarg.obj",
+            5
+          ],
+          [
+            "?CompareItem@CListBox@@UAEHPAUtagCOMPAREITEMSTRUCT@@@Z",
+            "nafxcw:winctrl1.obj",
+            5
+          ],
+          [
+            "??1?$CThreadLocal@V_AFX_THREAD_STATE@@@@QAE@XZ",
+            "nafxcw:app3d.obj",
+            5
+          ],
+          [
+            "?GetID@COleControlSite@@QAEIXZ",
+            "nafxcw:occsite.obj",
+            4
+          ],
+          [
+            "?OnCreateAggregates@CCmdTarget@@UAEHXZ",
+            "nafxcw:wincore.obj",
+            4
+          ],
+          [
+            "?IsFrameWnd@CWnd@@UBEHXZ",
+            "nafxcw:cmdtarg.obj",
+            3
+          ],
+          [
+            "?MeasureItem@CListBox@@UAEXPAUtagMEASUREITEMSTRUCT@@@Z",
+            "nafxcw:winctrl1.obj",
+            3
+          ],
+          [
+            "_$E355",
+            "nafxcw:app3d.obj",
+            1
+          ]
+        ],
+        "effective_only": [
+          [
+            "?AssertValid@CObject@@UBEXXZ",
+            "CoolServ.obj",
+            16,
+            0,
+            1
+          ],
+          [
+            "??_GCCoolServApp@@UAEPAXI@Z",
+            "CoolServ.obj",
+            32,
+            0,
+            2
+          ],
+          [
+            "??1CCoolServApp@@UAE@XZ",
+            "CoolServ.obj",
+            16,
+            0,
+            1
+          ],
+          [
+            "_$E201",
+            "CoolServ.obj",
+            16,
+            0,
+            1
+          ],
+          [
+            "_$E199",
+            "CoolServ.obj",
+            16,
+            0,
+            1
+          ],
+          [
+            "?Term@CGameServDlg@@QAEXXZ",
+            "GameServDlg.obj",
+            208,
+            0,
+            4
+          ],
+          [
+            "?ThreadUpdate@@YGKPAX@Z",
+            "GameServDlg.obj",
+            144,
+            0,
+            1
+          ],
+          [
+            "?Serialize@CObject@@UAEXAAVCArchive@@@Z",
+            "GameServDlg.obj",
+            16,
+            0,
+            1
+          ],
+          [
+            "??_GCListBox@@UAEPAXI@Z",
+            "GameServDlg.obj",
+            32,
+            1,
+            1
+          ],
+          [
+            "??_GCEdit@@UAEPAXI@Z",
+            "GameServDlg.obj",
+            32,
+            1,
+            1
+          ],
+          [
+            "?NetStart_LoadConsoleVars@@YAXXZ",
+            "NetStart.obj",
+            704,
+            0,
+            4
+          ],
+          [
+            "?NetStart_SaveConsoleVars@@YAXXZ",
+            "NetStart.obj",
+            720,
+            0,
+            4
+          ],
+          [
+            "?NetStart_GoNoDialogs@@YAHPAUServerInfo_t@@PAUNetGame_t@@@Z",
+            "NetStart.obj",
+            1024,
+            0,
+            4
+          ],
+          [
+            "?NetStart_InitCtfOptions@@YAHPAUHWND__@@@Z",
+            "NetStart.obj",
+            144,
+            0,
+            2
+          ],
+          [
+            "?NetStart_FillCtfOptions@@YAHPAUHWND__@@@Z",
+            "NetStart.obj",
+            224,
+            0,
+            4
+          ],
+          [
+            "?NetStart_InitSoccerOptions@@YAHPAUHWND__@@@Z",
+            "NetStart.obj",
+            192,
+            0,
+            2
+          ],
+          [
+            "?NetStart_FillSoccerOptions@@YAHPAUHWND__@@@Z",
+            "NetStart.obj",
+            272,
+            0,
+            4
+          ],
+          [
+            "??_GCOccManager@@UAEPAXI@Z",
+            "nafxcw:occmgr.obj",
+            27,
+            1,
+            0
+          ],
+          [
+            "??0CResourceException@@QAE@HI@Z",
+            "nafxcw:wingdi.obj",
+            42,
+            1,
+            1
+          ],
+          [
+            "??0CUserException@@QAE@HI@Z",
+            "nafxcw:wingdi.obj",
+            42,
+            1,
+            1
+          ],
+          [
+            "??_GCGdiObject@@UAEPAXI@Z",
+            "nafxcw:wingdi.obj",
+            28,
+            1,
+            1
+          ],
+          [
+            "??1CGdiObject@@UAE@XZ",
+            "nafxcw:wingdi.obj",
+            51,
+            0,
+            1
+          ],
+          [
+            "??_GCUserException@@UAEPAXI@Z",
+            "nafxcw:except.obj",
+            28,
+            0,
+            1
+          ],
+          [
+            "??0CMemoryException@@QAE@HI@Z",
+            "nafxcw:except.obj",
+            42,
+            0,
+            1
+          ],
+          [
+            "??0CNotSupportedException@@QAE@HI@Z",
+            "nafxcw:except.obj",
+            42,
+            1,
+            1
+          ],
+          [
+            "??_GCFileException@@UAEPAXI@Z",
+            "nafxcw:filecore.obj",
+            28,
+            1,
+            1
+          ],
+          [
+            "??1CMenu@@UAE@XZ",
+            "nafxcw:winmenu.obj",
+            51,
+            1,
+            0
+          ],
+          [
+            "?FindItem@COleControlContainer@@UBEPAVCOleControlSite@@I@Z",
+            "nafxcw:occcont.obj",
+            74,
+            1,
+            0
+          ],
+          [
+            "??1COleControlSite@@UAE@XZ",
+            "nafxcw:occsite.obj",
+            254,
+            0,
+            1
+          ],
+          [
+            "?CreateControl@COleControlSite@@QAEJPAVCWnd@@ABU_GUID@@PBDKABUtagRECT@@IPAVCFile@@HPAG@Z",
+            "nafxcw:occsite.obj",
+            527,
+            0,
+            2
+          ],
+          [
+            "?QueryInterface@XNotifyDBEvents@COleControlSite@@UAGJABU_GUID@@PAPAX@Z",
+            "nafxcw:occsite.obj",
+            74,
+            1,
+            1
+          ],
+          [
+            "??_GCArchiveException@@UAEPAXI@Z",
+            "nafxcw:arcex.obj",
+            28,
+            1,
+            1
+          ],
+          [
+            "__fpclear",
+            "libcmt:fpinit.obj",
+            16,
+            0,
+            1
+          ],
+          [
+            "___sbh_new_region",
+            "libcmt:sbheap.obj",
+            368,
+            2,
+            0
+          ],
+          [
+            "___init_dummy",
+            "libcmt:setlocal.obj",
+            16,
+            0,
+            1
+          ],
+          [
+            "?Init@CGameSpyMgr@@UAEHPBD00HHHK@Z",
+            "GameSpyMgr:GameSpyMgr.obj",
+            240,
+            0,
+            1
+          ],
+          [
+            "?StartResponse@CGameSpyMgr@@AAEXPBDK@Z",
+            "GameSpyMgr:GameSpyMgr.obj",
+            64,
+            0,
+            1
+          ],
+          [
+            "?SendResponse@CGameSpyMgr@@AAEXXZ",
+            "GameSpyMgr:GameSpyMgr.obj",
+            128,
+            0,
+            2
+          ],
+          [
+            "?FlushResponse@CGameSpyMgr@@AAEXXZ",
+            "GameSpyMgr:GameSpyMgr.obj",
+            176,
+            0,
+            2
+          ],
+          [
+            "?GetNextQuery@CGameSpyMgr@@AAEHPAVCGameSpyQueryInfo@@@Z",
+            "GameSpyMgr:GameSpyMgr.obj",
+            288,
+            0,
+            1
+          ],
+          [
+            "?OnQuery@CGameSpyMgr@@QAEHPAVCGameSpyQueryInfo@@@Z",
+            "GameSpyMgr:GameSpyMgr.obj",
+            880,
+            0,
+            1
+          ],
+          [
+            "?SendSocketString@CGameSpyMgr@@AAEHPBDK0H@Z",
+            "GameSpyMgr:GameSpyMgr.obj",
+            144,
+            0,
+            1
+          ],
+          [
+            "?ProcessWndProcException@CWinApp@@UAEJPAVCException@@PBUtagMSG@@@Z",
+            "nafxcw:appcore.obj",
+            119,
+            0,
+            1
+          ],
+          [
+            "?afxMapHMENU@@YAPAVCHandleMap@@H@Z",
+            "nafxcw:winmenu.obj",
+            112,
+            0,
+            1
+          ],
+          [
+            "_$E351",
+            "nafxcw:appcore.obj",
+            10,
+            1,
+            0
+          ],
+          [
+            "_$E351",
+            "nafxcw:sockcore.obj",
+            10,
+            1,
+            0
+          ],
+          [
+            "_$E351",
+            "nafxcw:afxstate.obj",
+            10,
+            1,
+            0
+          ],
+          [
+            "_$E356",
+            "nafxcw:afxstate.obj",
+            10,
+            1,
+            0
+          ],
+          [
+            "_$E351",
+            "nafxcw:dlgclr.obj",
+            10,
+            1,
+            0
+          ],
+          [
+            "_$E350",
+            "nafxcw:wingdi.obj",
+            18,
+            0,
+            1
+          ],
+          [
+            "_$E355",
+            "nafxcw:wingdi.obj",
+            18,
+            0,
+            1
+          ],
+          [
+            "?GetRuntimeClass@CFont@@UBEPAUCRuntimeClass@@XZ",
+            "nafxcw:wingdi.obj",
+            6,
+            0,
+            1
+          ],
+          [
+            "?GetRuntimeClass@CException@@UBEPAUCRuntimeClass@@XZ",
+            "nafxcw:except.obj",
+            6,
+            0,
+            1
+          ],
+          [
+            "?GetRuntimeClass@CMemoryException@@UBEPAUCRuntimeClass@@XZ",
+            "nafxcw:except.obj",
+            6,
+            0,
+            1
+          ],
+          [
+            "_$E350",
+            "nafxcw:except.obj",
+            18,
+            0,
+            1
+          ],
+          [
+            "_$E355",
+            "nafxcw:except.obj",
+            18,
+            0,
+            1
+          ],
+          [
+            "_$E351",
+            "nafxcw:app3d.obj",
+            10,
+            1,
+            0
+          ],
+          [
+            "?CreateObject@CMenu@@SGPAVCObject@@XZ",
+            "nafxcw:winmenu.obj",
+            26,
+            1,
+            1
+          ],
+          [
+            "?GetRuntimeClass@CMenu@@UBEPAUCRuntimeClass@@XZ",
+            "nafxcw:winmenu.obj",
+            6,
+            1,
+            0
+          ],
+          [
+            "?GetRuntimeClass@CPtrList@@UBEPAUCRuntimeClass@@XZ",
+            "nafxcw:list_p.obj",
+            6,
+            1,
+            0
+          ],
+          [
+            "?GetRuntimeClass@CFileException@@UBEPAUCRuntimeClass@@XZ",
+            "nafxcw:filex.obj",
+            6,
+            1,
+            0
+          ],
+          [
+            "?GetRuntimeClass@CMemFile@@UBEPAUCRuntimeClass@@XZ",
+            "nafxcw:filemem.obj",
+            6,
+            1,
+            0
+          ],
+          [
+            "_$E351",
+            "nafxcw:oledata.obj",
+            10,
+            1,
+            0
+          ],
+          [
+            "??1?$CProcessLocal@V_AFX_WIN_STATE@@@@QAE@XZ",
+            "nafxcw:oledata.obj",
+            5,
+            1,
+            0
+          ],
+          [
+            "?Process@COleDispatchException@@SGXPAUtagEXCEPINFO@@PBVCException@@@Z",
+            "nafxcw:oledisp1.obj",
+            505,
+            0,
+            1
+          ],
+          [
+            "?AfxWinTerm@@YGXXZ",
+            "nafxcw:appterm.obj",
+            4890,
+            10,
+            0
+          ]
+        ],
+        "reasons": {
+          "amb:callee-identity": 3,
+          "iat-mismatch": 0,
+          "amb:other-copy": 17,
+          "code-target-differs": 11,
+          "code-target-unlocated": 14,
+          "amb:data-mapping-inconsistent": 33,
+          "data-differs": 10
+        }
+      },
+      "historical": {
+        "strict_bytes": {
+          "EXACT_MATCH": 196997,
+          "CONTENT_EQUIVALENT_AMBIGUOUS": 3280,
+          "CODEGEN_EQUIVALENT": 368
+        },
+        "strict_total": 196997,
+        "total": 200645,
+        "pct": 98.18,
+        "function_count": 1821,
+        "unmatched": [],
+        "effective_only": [
+          [
+            "?NetStart_LoadConsoleVars@@YAXXZ",
+            "NetStart.obj",
+            704,
+            0,
+            4
+          ],
+          [
+            "?NetStart_SaveConsoleVars@@YAXXZ",
+            "NetStart.obj",
+            720,
+            0,
+            4
+          ],
+          [
+            "?NetStart_GoNoDialogs@@YAHPAUServerInfo_t@@PAUNetGame_t@@@Z",
+            "NetStart.obj",
+            1024,
+            0,
+            4
+          ],
+          [
+            "?NetStart_InitCtfOptions@@YAHPAUHWND__@@@Z",
+            "NetStart.obj",
+            144,
+            0,
+            2
+          ],
+          [
+            "?NetStart_FillCtfOptions@@YAHPAUHWND__@@@Z",
+            "NetStart.obj",
+            224,
+            0,
+            4
+          ],
+          [
+            "?NetStart_InitSoccerOptions@@YAHPAUHWND__@@@Z",
+            "NetStart.obj",
+            192,
+            0,
+            2
+          ],
+          [
+            "?NetStart_FillSoccerOptions@@YAHPAUHWND__@@@Z",
+            "NetStart.obj",
+            272,
+            0,
+            4
+          ],
+          [
+            "___sbh_new_region",
+            "libcmt:sbheap.obj",
+            368,
+            2,
+            0
+          ]
+        ],
+        "reasons": {
+          "amb:callee-identity": 0,
+          "iat-mismatch": 0,
+          "amb:data-mapping-inconsistent": 24
+        }
+      }
+    }
+  },
+  "runtime_audits": {
+    "cshell-modern": {
+      "all_111_effective_import_owners_confirmed": true,
+      "files": [
+        {
+          "path": "C:\\Windows\\SysWOW64\\msvcrt.dll",
+          "sha256": "ee42755429a48f9101d014bfb0e6b9a8c639d28eebe954db928476d38271fc63"
+        }
+      ],
+      "different_from_primary_offsets": [
+        "0xab524",
+        "0xab525"
+      ]
+    },
+    "cshell-historical": {
+      "all_111_effective_import_owners_confirmed": true,
+      "files": [
+        {
+          "path": "C:\\Windows\\SysWOW64\\msvcrt.dll",
+          "sha256": "ee42755429a48f9101d014bfb0e6b9a8c639d28eebe954db928476d38271fc63"
+        },
+        {
+          "path": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\runs\\cshell-historical-original-audit\\msvcrt-vc5-e390b0529fb9ee12.dll",
+          "sha256": "e390b0529fb9ee1214bb68302a4658b578134d92ab76bc5eb48f3badd843d210"
+        }
+      ],
+      "different_from_primary_offsets": [
+        "0xab524",
+        "0xab525"
+      ]
+    },
+    "blood2sv-modern": {
+      "all_111_effective_import_owners_confirmed": true,
+      "files": [
+        {
+          "path": "C:\\Windows\\SysWOW64\\msvcrt.dll",
+          "sha256": "ee42755429a48f9101d014bfb0e6b9a8c639d28eebe954db928476d38271fc63"
+        }
+      ],
+      "different_from_primary_offsets": []
+    },
+    "blood2sv-historical": {
+      "all_111_effective_import_owners_confirmed": true,
+      "files": [
+        {
+          "path": "C:\\Windows\\SysWOW64\\msvcrt.dll",
+          "sha256": "ee42755429a48f9101d014bfb0e6b9a8c639d28eebe954db928476d38271fc63"
+        },
+        {
+          "path": "D:\\Prog\\blood2_recon\\candidates\\xp-link\\runs\\blood2sv-historical-original-audit\\msvcrt-vc5-e390b0529fb9ee12.dll",
+          "sha256": "e390b0529fb9ee1214bb68302a4658b578134d92ab76bc5eb48f3badd843d210"
+        }
+      ],
+      "different_from_primary_offsets": []
+    }
+  },
+  "fixed_exp": {
+    "modern": {
+      "sort_checks": [
+        {
+          "comparator": "0x40f8d0",
+          "before_equal_without_module_number": true,
+          "after_equal_without_module_number": true
+        },
+        {
+          "comparator": "0x40f8d0",
+          "before_equal_without_module_number": true,
+          "after_equal_without_module_number": true
+        },
+        {
+          "comparator": "0x432130",
+          "before_equal_without_module_number": true,
+          "after_equal_without_module_number": true
+        }
+      ],
+      "rich_unchanged": true,
+      "oracle_import_match": false
+    },
+    "historical": {
+      "sort_checks": [
+        {
+          "comparator": "0x40f8d0",
+          "before_equal_without_module_number": true,
+          "after_equal_without_module_number": true
+        },
+        {
+          "comparator": "0x40f8d0",
+          "before_equal_without_module_number": true,
+          "after_equal_without_module_number": true
+        },
+        {
+          "comparator": "0x432130",
+          "before_equal_without_module_number": true,
+          "after_equal_without_module_number": true
+        }
+      ],
+      "rich_unchanged": true,
+      "oracle_import_match": true
+    },
+    "historical_repeat_whole_file_equal": true
+  },
+  "file_checks": {
+    "snapshots_unchanged": 252,
+    "tool_and_oracle_hashes_unchanged": true
+  },
+  "resource_last_headers": {
+    "cshell": {
+      "oracle_SizeOfHeaders": 1024,
+      "equal": false,
+      "different_offsets": [
+        "0x3c",
+        "0x80",
+        "0x84",
+        "0x88",
+        "0x8c",
+        "0x90",
+        "0x94",
+        "0x98",
+        "0x9c",
+        "0xa0",
+        "0xa4",
+        "0xac",
+        "0xc0",
+        "0xc1",
+        "0xc4",
+        "0xc5",
+        "0xc6",
+        "0xc8",
+        "0xc9",
+        "0xca",
+        "0xcb",
+        "0xcc",
+        "0xcd",
+        "0xce",
+        "0xd0",
+        "0xd1",
+        "0xd2",
+        "0xd3",
+        "0xd4",
+        "0xd6",
+        "0xd7",
+        "0xd8",
+        "0xd9",
+        "0xda",
+        "0xdb",
+        "0xdc",
+        "0xdd",
+        "0xde",
+        "0xdf",
+        "0xe0",
+        "0xe1",
+        "0xe2",
+        "0xe3",
+        "0xe5",
+        "0xe6",
+        "0xe8",
+        "0xe9",
+        "0xea",
+        "0xed",
+        "0xf0",
+        "0xf1",
+        "0xf2",
+        "0xf5",
+        "0xf7",
+        "0xf9",
+        "0xfa",
+        "0xfd",
+        "0xff",
+        "0x100",
+        "0x101",
+        "0x105",
+        "0x110",
+        "0x111",
+        "0x112",
+        "0x115",
+        "0x119",
+        "0x11a",
+        "0x11c",
+        "0x11d",
+        "0x122",
+        "0x124",
+        "0x125",
+        "0x132",
+        "0x134",
+        "0x135",
+        "0x138",
+        "0x139",
+        "0x13a",
+        "0x13c",
+        "0x140",
+        "0x141",
+        "0x144",
+        "0x149",
+        "0x14a",
+        "0x14c",
+        "0x14d",
+        "0x151",
+        "0x152",
+        "0x154",
+        "0x155",
+        "0x161",
+        "0x162",
+        "0x164",
+        "0x165",
+        "0x169",
+        "0x16a",
+        "0x16c",
+        "0x16d",
+        "0x199",
+        "0x19a",
+        "0x19c",
+        "0x19d",
+        "0x1a1",
+        "0x1a2",
+        "0x1a4",
+        "0x1a5",
+        "0x1b8",
+        "0x1b9",
+        "0x1ba",
+        "0x1bb",
+        "0x1bc",
+        "0x1c0",
+        "0x1c1",
+        "0x1c2",
+        "0x1c3",
+        "0x1c4",
+        "0x1c5",
+        "0x1c8",
+        "0x1c9",
+        "0x1cd",
+        "0x1d1",
+        "0x1d2",
+        "0x1d5",
+        "0x1dc",
+        "0x1df",
+        "0x1e0",
+        "0x1e1",
+        "0x1e2",
+        "0x1e3",
+        "0x1e4",
+        "0x1e5",
+        "0x1e7",
+        "0x1e8",
+        "0x1e9",
+        "0x1ea",
+        "0x1eb",
+        "0x1ec",
+        "0x1ed",
+        "0x1ee",
+        "0x1f0",
+        "0x1f1",
+        "0x1f5",
+        "0x1f9",
+        "0x1fd",
+        "0x1fe",
+        "0x204",
+        "0x207",
+        "0x208",
+        "0x209",
+        "0x20a",
+        "0x20b",
+        "0x20c",
+        "0x20f",
+        "0x210",
+        "0x211",
+        "0x212",
+        "0x213",
+        "0x214",
+        "0x215",
+        "0x216",
+        "0x218",
+        "0x219",
+        "0x21a",
+        "0x21d",
+        "0x221",
+        "0x222",
+        "0x225",
+        "0x226",
+        "0x22c",
+        "0x22f",
+        "0x230",
+        "0x231",
+        "0x232",
+        "0x233",
+        "0x234",
+        "0x237",
+        "0x238",
+        "0x239",
+        "0x23a",
+        "0x23b",
+        "0x23c",
+        "0x23d",
+        "0x23e",
+        "0x240",
+        "0x241",
+        "0x245",
+        "0x246",
+        "0x249",
+        "0x24d",
+        "0x24e",
+        "0x254",
+        "0x257",
+        "0x258",
+        "0x259",
+        "0x25a",
+        "0x25b",
+        "0x25c",
+        "0x25d",
+        "0x25f",
+        "0x260",
+        "0x261",
+        "0x262",
+        "0x263",
+        "0x264",
+        "0x265",
+        "0x266",
+        "0x268",
+        "0x269",
+        "0x26d",
+        "0x26e",
+        "0x271",
+        "0x275",
+        "0x276",
+        "0x27c",
+        "0x27f",
+        "0x284",
+        "0x287"
+      ]
+    },
+    "blood2sv": {
+      "oracle_SizeOfHeaders": 1024,
+      "equal": true,
+      "different_offsets": []
+    }
+  },
+  "modern_crt": {
+    "path": "C:\\Windows\\SysWOW64\\msvcrt.dll",
+    "sha256": "ee42755429a48f9101d014bfb0e6b9a8c639d28eebe954db928476d38271fc63",
+    "version": "7.0.26100.9711"
+  },
+  "blood2sv_text_differences": [
+    {
+      "rva": "0x88aa",
+      "oracle": 192,
+      "ours": 184
+    },
+    {
+      "rva": "0x88cc",
+      "oracle": 148,
+      "ours": 144
+    }
+  ]
+}

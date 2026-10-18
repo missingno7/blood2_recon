@@ -744,7 +744,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Experiment:** Validate shared-header edits with a private full build of all images; prefer types the header already knows (e.g. void* over a new struct tag); test file-structure hypotheses with counts.
 
-### VC5-CTX-06 — Automatic PCH (/YX) shifts the count; build exactly as the IDE did
+### VC5-CTX-06 — Automatic PCH (/YX) can change code generation; build exactly as the IDE did
 
 *Evidence: PROVEN; scope: tu-context; flags: any.*
 
@@ -752,9 +752,9 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Source construct:** Building with or without /YX /Fp /FD.
 
-**Why:** Creating an automatic PCH yields exactly the code of the non-PCH TU plus a TU-specific number of extra declarations. Game modules gained +3 pp strict with faithful /YX builds; the engine was not built with /YX (falsified). The effect is TU/context-specific, not necessarily a nonzero shift: Blupi's serial 19-TU shared-PCH rebuild recreates each PCH but changes no function payload or emitted $S suffix. Shared-header micros under Blupi/Object/CShell flags give $S178 on create and $S179 when another TU uses that PCH; same-TU reuse stays $S178.
+**Why:** Faithful serial DSP-order /YX /FD builds gained +3 pp strict in the game modules; the engine was not built with /YX (falsified). The mechanism is NOT a front-end count shift: in the real Object contexts (prophet, Gideon; Release and Release AddOn) the c1 continuation seed and every emitted local-static $S suffix are unchanged by /YX (delta 0), yet c2's persistent symbol cursor at the changed functions shifts (-13 prophet, -12 Gideon); that one measured back-end delta predicts the exact changed function set (349/349 key pairs) and fixed-IL interventions with those keys reproduce the payloads. Count-equivalent windows are empirical output correspondences, not measurements of a PCH symbol delta. The effect is context-specific: Blupi's serial 19-TU shared-PCH rebuild is neutral in both readouts and payloads; a create/use micro adds exactly one front-end id.
 
-**Experiment:** Reproduce the original project's build procedure (msdev order, /YX, /FD) before any source-form work in a project-wide residue.
+**Experiment:** Reproduce the original project build procedure (msdev order, /YX, /FD) before source-form work on a project-wide residue. To explain a changed function, measure the persistent c2 cursor / back-end key inputs (scripts/c2trace keys) rather than fitting a declaration count.
 
 **Do not apply when:** Projects shown not to use /YX.
 
@@ -922,7 +922,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Experiment:** scripts/c2trace `colour` prints each pick with its allowed set and scores; change the genuine source property that feeds the score (a copy into a local, uses across a call, definition order).
 
-**Do not apply when:** Temporaries (VC5-RA-01), compare-only loads (VC5-RA-02), x87 stack slots.
+**Do not apply when:** Temporaries (VC5-RA-01), compare-only loads (VC5-RA-02), x87 stack slots. Scheduler (Blupi SCHED-01) is not established for Blood II CShell flags (/Ot /Oi /Oy /Ob1, no /Og): three CShell functions produced no phase-driver callbacks; reachability is open.
 
 ### VC5-RA-08 — Inline expansion renumbers the callee's symbols by hash bucket (id & 1023)
 
@@ -1002,11 +1002,11 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Source construct:** Distinguish per-function scratch/allocation state from symbol IDs used by operand keys and inline renumbering.
 
-**Why:** Blupi sol-env traced c2 resetting, at every function start, the temp rotor, the live-range free list (next live-range id back to 1), the value-number buckets and the constant-web buckets. Twenty fixed-IL function-order controls change no common function payload. However c2's generated-symbol counter persists across functions (TreatEventBase: next symbol 35593 alone versus 35607 after the constructor); the negative is bounded to those inputs. This does not contradict VC5-RA-08 inline symbol renumbering.
+**Why:** Blupi sol-env traced c2 resetting, at every function start, the temp rotor, the live-range free list (next live-range id back to 1), the value-number buckets and the constant-web buckets. Twenty fixed-IL function-order controls change no common function payload. However c2's generated-symbol counter persists across functions (TreatEventBase: next symbol 35593 alone versus 35607 after the constructor); the negative is bounded to those inputs. This does not contradict VC5-RA-08 inline symbol renumbering. A second-workload validation (/O2 game code; 24 valid fixed-IL root-order controls, 49 replays) separates the two: every sampled per-function reset holds, while the generated-symbol counter is seeded once and then increments consecutively across functions. Eight fixed-IL order controls change 16 payload offsets in five functions, each causally mapped to a measured key comparison over inline-renumbered ids (VC5-RA-08); other TUs stay byte-inert although generated ids change. "c2 carries no history across functions" is false.
 
 **Experiment:** Keep IL and IDs fixed, vary preceding function execution, and trace reset values and generated-symbol IDs separately; test an inline-heavy caller before generalizing the negative.
 
-**Do not apply when:** Never infer that only c1 IDs can cross functions: c2-generated symbol IDs do persist. The reset controls were measured on Blupi /O2 /GX, not a Blood II game workload.
+**Do not apply when:** Never infer that only c1 ids cross functions: c2-generated symbol ids persist and can change bytes through inline renumbering. A byte-inert result is bounded to its tested inputs.
 
 ## C++ objects, templates and COMDATs
 
@@ -1134,7 +1134,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Source construct:** Compiler build choice (RTM/SP2/SP3/NT5 betas).
 
-**Why:** RTM c1xx + SP3 c2 equals SP3 plus N declarations: the RTM front end numbers symbols differently. No alternative c2 reproduced a residual function SP3 misses under the real context. SP3 c2 is the best match (95.6% vs RTM 64.9% of ObjectDLL bytes).
+**Why:** An RTM c1xx + SP3 c2 hybrid reproduced the original tested output comparisons of four game TUs; the RTM front end numbers symbols differently. This does NOT establish a uniform id offset: fresh real-header Object compiles measure the gl continuation +316 but all emitted $S suffixes +298 per TU/config, and a single-offset key predictor misses NM prophet Escape_RunAway and predicts four unchanged functions. No alternative c2 reproduced a residual function SP3 misses; SP3 c2 is the best match (95.6% vs RTM 64.9% of ObjectDLL bytes).
 
 **Experiment:** Use SP3; treat 'other back end only' functions as context residue.
 
@@ -1182,6 +1182,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 GUID provider;
 memcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /O2: four dword moves
 ```
+
+### VC5-LNK-01 — LINK 5.10.7303 import and ICF order depends on the host MSVCRT; Rich order on input placement
+
+*Evidence: PROVEN; scope: general; flags: any.*
+
+**Symptom:** A relinked module has the right imported set and counts but wrong INT/IAT slots or thunk order, a different folded-COMDAT survivor, or the Cvtres Rich entry before the unmarked objects.
+
+**Source construct:** The C runtime the linker process itself runs on (it imports MSVCRT qsort) and the position of the .res input on the link command line; not the source.
+
+**Why:** LINK 5.10.7303 sorts import contributions (case-sensitive archive member name) and identical-COMDAT candidates (effective size, then relocation count, no further tie-break) with the host's MSVCRT qsort, which is unstable; a modern msvcrt therefore permutes equal keys differently from the period runtime. Rich entries follow input order: moving the .res input last puts the unmarked objects before Cvtres in both EXE and DLL. The 7287 linker stamp in the export object of exporting modules remains genuine evidence of the original linker build, but import order alone does not require it.
+
+**Experiment:** Freeze objects, libraries, order and cvtres; link once under the system CRT and once bound to the VC5 SP3 redistributable MSVCRT with a period clock (lane tool docs/experiments/2026-10-18-crossproject/xp-link/histlink.py, adapted from blupi_recon tools/histlink.py) before attributing a layout difference to the linker build; test resource placement separately.
+
+**Do not apply when:** No claim about the original CRT patch level, other images, hidden/dead inputs, all layout residue or the owner identity of ambiguous identical functions; strict verification is unchanged.
 
 ## Real differences
 

@@ -57,7 +57,11 @@ Measured by recompiling single TUs and searching every function in the oracle `.
   choice, stack-slot assignment and scheduling of vector temporaries (`VEC_DIST`,
   `m_MoveObj.GetPos()` copies). This is why the same functions (`AI_STATE_AttackClose/AttackFar/
   Escape_RunAway` of almost every AI class) are the residue in every build.
-* **`/YX` (automatic PCH) shifts the count.** A TU compiled while creating an automatic PCH
+* **`/YX` (automatic PCH) changes code generation.** [CORRECTED 2026-10-18, experiment xp-pch: the
+  mechanism is not a front-end count shift - the c1 continuation seed and all emitted $S suffixes are
+  unchanged (delta 0); c2's persistent back-end symbol cursor shifts (-13 prophet / -12 Gideon) and that
+  measured delta predicts the exact changed set. The window numbers below are empirical output
+  correspondences, not PCH symbol deltas.] A TU compiled while creating an automatic PCH
   produces exactly the code of the same TU compiled without PCH plus a TU-specific number of
   extra declarations (e.g. prophet/thief/boneleech: an odd shift, ShikariAI 117 mod 128, Gideon
   4 mod 16, SoulDrudge 115 mod 128). In an msdev "Rebuild All" no two ObjectDLL TUs share a
@@ -66,7 +70,8 @@ Measured by recompiling single TUs and searching every function in the oracle `.
   previously UNPROVEN Object 2.1 code (Fanatic, prophet, ShikariAI, DrudgeLord, UndeadGideon,
   behemoth, boneleech, thief ...) and broke 9.3 KB elsewhere (OpheliaREV, GabriellaAI/REV,
   OpheliaAI, AI_Mgr ...), with a net strict gain of +3.07 pp (more functions at identical layout).
-* **"Back end" differences were front-end/count effects.** Hybrid compiles (`cl /Bx<c1xx> /B2<c2>`,
+* **"Back end" differences were front-end/count effects.** [BOUNDED 2026-10-18, xp-pch: no uniform offset -
+  gl +316 but $S +298 under real Object headers; a single-offset predictor fails.] Hybrid compiles (`cl /Bx<c1xx> /B2<c2>`,
   `build/ctx2/hyb2.py`): RTM's `c1xx.dll` + SP3 `c2.exe` produces *exactly* SP3 + N declarations
   (whole-object identical for prophet, Gideon, EnhancedGideon, thief) -- the RTM front end simply
   numbers symbols differently; SP2 and NT5 (1592, 1691) `c1xx` behave like SP3's. Under `/YX`, no

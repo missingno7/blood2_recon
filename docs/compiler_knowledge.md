@@ -194,6 +194,15 @@ Insight: PopSmallest needs opposite comparison results in Client and Server from
 count fixes both: the original builds differed in per-image context. Residue map of all 59 small engine rows
 (candidates/codex-residues): register choice and x87 order dominate; every count window is a front-end one.
 
+## Cross-project experiments (2026-10-18, sibling project Speedy Blupi 1, same c1xx/c2)
+
+| Experiment | Prediction / falsifier | Result |
+|---|---|---|
+| (a) LINK 7303 host-CRT control (docs/experiments/2026-10-18-crossproject/xp-link) | historical CRT reproduces oracle import order -> 7287 attribution falsified | **Falsified the attribution**: CShell 128/128 and Blood2sv 375/375 INT/IAT slots with the VC5 SP3 msvcrt (modern host 52 / 24); .res placement decides Cvtres Rich order (VC5-LNK-01). The 7287 export stamp stays genuine. |
+| (b) per-function resets vs persistent ids (docs/experiments/2026-10-18-crossproject/xp-reset) | resets identical, generated ids shift, every byte change key-mapped | **Held**: all sampled resets pass; 16 changed offsets in NetMgr/SoundMgr all mapped to key comparisons over inline-renumbered ids (VC5-RA-13, RA-08). |
+| (c) /YX and RTM-c1xx hybrid with $S readout (docs/experiments/2026-10-18-crossproject/xp-pch) | one measured front-end delta predicts the changed set | **Scalar falsifier fired**: /YX front-end delta 0, back-end cursor -13/-12 predicts the set (349/349); hybrid gl +316 vs $S +298 (VC5-CTX-06, FLG-02 corrected). |
+| (d) allocator / scheduler model transfer (docs/experiments/2026-10-18-crossproject/xp-model) | locked predictions hold | Allocator 13/13 on ObjectDLL CDebris::ReadProp; scheduler unreachable in three CShell functions (no phase driver under CShell flags). No falsifier fired. |
+
 ## Extending it
 
 * New lesson from a strict gain: add or extend a rule in `vc5.json` (evidence = receipt path or `git:` commit),
