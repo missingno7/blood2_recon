@@ -488,6 +488,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Do not apply when:** Narrow probes (0..2) prove nothing; a wide end-probe flip means back-end TU context instead.
 
+### VC5-CTL-09 — An error block at the end of the source is laid out inline after the last check
+
+*Evidence: INDICATED; scope: general; flags: O2.*
+
+**Symptom:** Native has the cleanup (free/close; return FALSE) right after the last validity check and jumps over it; ours tests the inverse and places the cleanup at the end.
+
+**Source construct:** `if (bad) goto error; ... return TRUE; error: cleanup; return FALSE;` versus `if (ok) goto success; error: ...; success: ...`.
+
+**Why:** VC5 lays out an end-of-source error block directly after the last conditional goto (earlier checks jump into it); the goto-success arrangement moves it to the end.
+
+**Experiment:** When a cleanup block is displaced, restore the goto-error structure with the label at the end (check the debug/ancestor body).
+
+**Do not apply when:** Functions whose native block really is at the end.
+
 ## Inline expansion and wrappers
 
 ### VC5-INL-01 — Per-caller inline budget: early sites called, late sites inlined means wrappers
@@ -526,7 +540,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Why:** An inline expansion introduces its own parameter/local copies (and counter numbers), which changes allocation even though the arithmetic is identical.
 
-**Experiment:** Use the accessor methods of the descendant/sibling code for each member read.
+**Experiment:** Use the accessor methods of the descendant/sibling code for each member read. Convert a whole TU consistently (every reader and writer site to the typed wrapper the debug/Mac call lists show): partial conversions moved the per-caller inline budget and lost strict peers, the complete set kept them.
 
 **Do not apply when:** The accessor is not inlined in this mode (then you would see a call).
 
@@ -754,6 +768,78 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Do not apply when:** Never remove a type/member the original code uses; never add filler to compensate (VC5-NEG-03).
 
+## Register allocation (c2.exe model)
+
+### VC5-RA-01 — Temp registers: preference, then a per-function eax/ecx/edx rotor, then first free
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** Scratch-register differences (eax/ecx/edx) in otherwise identical code; inserting or removing an unrelated load earlier shifts the choices with period 3.
+
+**Source construct:** Number and kind of compiler temps (tuple-defined values) allocated before the site in block (layout) order: expression temporaries versus plain-copy named locals, extra or missing single-use loads.
+
+**Why:** c2.exe (VC5 SP3, traced with a debugger in the Speedy Blupi 1 project; the same c2.exe binary as this toolchain): the assignment routine gives each temp a register: a recorded preference (VC5-RA-03) if free and non-interfering; else the first free non-interfering register at or after the rotor pointer over eax, ecx, edx, which then moves past it; else first free from eax. The rotor resets to eax at every function start and is carried across calls, blocks and if/else arms in layout order; a loop body is allocated before its entry test. Forced registers (call results, cdq/idiv, shift counts) do not advance it; `a + b` advances it twice. A named local that is a plain copy of a load (`t = h[k]; V1(t);`) takes the first free register without advancing it; a computed local behaves as a temp; a local used twice goes to a callee-saved register.
+
+**Experiment:** Count the rotor steps between oracle and ours at the first differing free choice (mod 3); in code emitted BEFORE it, look for a single-use load that was a plain-copy local in the original (or the reverse), a missing/extra temp, or an argument form (VC5-RA-05). scripts/c2trace (assigns / shift) localises the assignment where the original had one step more or less.
+
+**Do not apply when:** Values in callee-saved registers (global colouring), compare-only loads (VC5-RA-02), forced registers. If wide count probes flip it, see VC5-CTX-01.
+
+### VC5-RA-02 — Compare-only loads use a per-block scratch picker: first non-live register after the last pick
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** `mov r,[mem]; cmp/test r` differs only in r; the load is the first of its basic block and native has eax while ours skips to ecx/edx (or the reverse).
+
+**Source construct:** Which values are live in IR (statement) order at the compare: a constant or value assigned by an earlier statement keeps its register busy.
+
+**Why:** c2.exe picks code-generation scratch registers: last-pick index is reset at every basic block (so a block starts at eax); pass 1 takes registers already used in the function, pass 2 any; live registers are skipped; byte operations exclude registers above ebx. It never touches the temp rotor (VC5-RA-01).
+
+**Experiment:** Find the block's earlier scratch picks and which register is live at the compare in statement order; move the assignment that holds it (e.g. a repeated constant store written inside the branch) to before the block and re-probe.
+
+**Do not apply when:** Loads used by more than the compare are temps (VC5-RA-01).
+
+### VC5-RA-03 — A temp copied into a register-holding value prefers that register
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** A setcc/toggle or computed result lands in the rotor's register in one context but in a specific register in another (e.g. `m = !m; b = m;`).
+
+**Source construct:** What the temp is copied into: a callee-saved local or an intermediate already in a scratch register.
+
+**Why:** A pass before assignment records the destination's register as the temp's preference; the assignment routine takes it if free and non-interfering without moving the rotor; if the preferred register is busy the rotor decides. Later uses elsewhere (another `b = <call result>`) can change which register b holds and so flip the preference.
+
+**Experiment:** Check what each differing temp is copied into and whether that register is live at the site; c2trace `assigns` shows path 'pref'.
+
+**Do not apply when:** Preferences cover registers 1-8 only, never esp.
+
+### VC5-RA-04 — Free register choices follow allocations emitted earlier in layout order
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** A free scratch-register choice changes when code is added elsewhere in the function, including in another switch case, with nothing changed near the site.
+
+**Source construct:** Allocations in blocks emitted before the site: earlier code and switch case bodies that the dispatch lays out ahead of it (emission order, not source order or case value).
+
+**Why:** Micro TU: an extra load in a case body emitted before the target case flips its choices wherever the case is written in the source; a case emitted after never does. Consequence of VC5-RA-01/02 being layout-ordered.
+
+**Experiment:** For a register-only residue look for differences in code emitted before the site (including out-of-line case bodies placed ahead of it), not in later source lines.
+
+**Do not apply when:** The rule says which code can influence a choice, not what the original difference was.
+
+### VC5-RA-05 — Struct temporaries versus scalar call arguments change scratch-register rotation
+
+*Evidence: INDICATED; scope: general; flags: O2.*
+
+**Symptom:** Identical instruction shapes; native rotates scratch registers (eax, ecx, edx, ...) where ours reuses eax for every temporary, also in later unrelated code.
+
+**Source construct:** A callee taking a small struct built per call (POINT(x, y) / MAKE_POINT temporaries) versus the same callee taking scalars (int x, int y).
+
+**Why:** With struct temporaries every argument temp was eax; with scalar parameters the same pushes rotated eax/ecx/edx and the following index calculation followed. Pushed bytes and the callee body are identical (only its mangled name differs, hidden by the relocation).
+
+**Experiment:** For calls whose struct-by-value arguments are built per call, try the scalar signature; keep the callee strict and update its accepted identity.
+
+**Do not apply when:** Callees that read the struct as a unit; arguments that are existing variables.
+
 ## C++ objects, templates and COMDATs
 
 ### VC5-CPP-01 — Strict bytes are not enough: the call must bind the same overload/COMDAT
@@ -933,6 +1019,20 @@ memcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /
 
 **Corpus measurement** (share of perturbed matching functions whose code changed, per mode and site count): const_bump: O1 97% of 267, O2 98% of 436; cmp_relax: O1 98% of 191, O2 99% of 261
 
+### VC5-SEM-02 — An uninitialized local can read the dead parameter slot
+
+*Evidence: INDICATED; scope: general; flags: any.*
+
+**Symptom:** Native loads from a parameter's stack slot on a path where ours copies an initialized local or a cached parameter register.
+
+**Source construct:** A local left uninitialized on some path (original bug) versus an explicit default assignment.
+
+**Why:** VC5 can place a local in a dead parameter's slot; with no assignment on a path, the read returns whatever the slot holds.
+
+**Experiment:** If native reads a parameter slot where the source has a default assignment, try removing the assignment; label the original bug in a comment.
+
+**Do not apply when:** When the value would be observably wrong in a way the original does not show.
+
 ## Inert spellings (do not try these)
 
 ### VC5-NEG-01 — Equivalent spellings VC5 normalises completely
@@ -987,7 +1087,7 @@ memcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /
 
 **Source construct:** Compiling the same source with other VC5 compiler trees.
 
-**Why:** The Speedy Blupi 1 project compiled the same TU with seven VC5 trees (SP3, SP2, RTM, NT5 1592/1691, SP3 DEU/JPN): identical bytes at both SIB sites and no change in 50 accepted functions.
+**Why:** The Speedy Blupi 1 project compiled the same TU with seven VC5 trees (SP3, SP2, RTM, NT5 1592/1691, SP3 DEU/JPN): identical bytes at both SIB sites and no change in 50 accepted functions. The same project later excluded ~150 code-neutral probes for two register residues (declaration order, case order, renames, count probes, flags) before tracing c2.exe (VC5-RA-01).
 
 **Experiment:** Do not spend compiles on compiler-tree sweeps for SIB order; look for index-variable identity (VC5-LOC-08) or block shape (VC5-CTL-08).
 

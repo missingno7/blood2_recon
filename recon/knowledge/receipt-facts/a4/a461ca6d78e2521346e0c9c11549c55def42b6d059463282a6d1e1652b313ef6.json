@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Retain all strict peers, add Client LMessageImpl WriteWord/WriteFloat and byte WriteType; ReadMessageFL shrinks to the four-byte auto-reset load-order residue."}

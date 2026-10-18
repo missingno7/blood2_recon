@@ -5,27 +5,81 @@
  "toolchain": "Intel C/C++ 3.0 (98309; Blood II 2.0/2.1 renderers) and 2.4 (P98012; SDK 24.2a renderers), -Qip, with MSVC 5 headers/linker",
  "maintenance": "Renderer-only rules, kept separate from VC5 (different optimiser, different context behaviour). Same schema and tiers as vc5.json; no corpus measurements yet. Sources: git:77f088e6:docs/vc5_codegen_map.md renderer table, docs/seed_pass/renderer_phase*.md, docs/toolchain.md, renderer receipts.",
  "sections": [
-  {"id": "context", "title": "Translation-unit membership and compile order"},
-  {"id": "locals", "title": "Frame slots and register homes"},
-  {"id": "order", "title": "Store order and layout"},
-  {"id": "inline", "title": "Inlining (-Qip)"},
-  {"id": "flags", "title": "Flags and compiler versions"},
-  {"id": "negative", "title": "Inert or falsified"}
+  {
+   "id": "context",
+   "title": "Translation-unit membership and compile order"
+  },
+  {
+   "id": "locals",
+   "title": "Frame slots and register homes"
+  },
+  {
+   "id": "order",
+   "title": "Store order and layout"
+  },
+  {
+   "id": "inline",
+   "title": "Inlining (-Qip)"
+  },
+  {
+   "id": "flags",
+   "title": "Flags and compiler versions"
+  },
+  {
+   "id": "negative",
+   "title": "Inert or falsified"
+  }
  ],
  "rules": [
-  {"id": "ICL-CTX-01", "section": "context", "tier": "PROVEN", "scope": "tu-context", "applies": {"opt": "any"},
+  {
+   "id": "ICL-CTX-01",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
    "title": "Register entry = static or in-TU callers; plain stack entry = no in-TU caller",
-   "symptoms": {"any": ["frame_differs", "native_more_stack", "native_fewer_stack"]},
+   "symptoms": {
+    "any": [
+     "frame_differs",
+     "native_more_stack",
+     "native_fewer_stack"
+    ]
+   },
    "symptom": "A stub `mov eax,[esp+4]` (+ edx/ecx) before the frame, or its absence; callers pass arguments in registers.",
    "construct": "Linkage and TU membership: -Qip gives static functions (and globals with in-TU callers) a register entry; an address-taken static with direct callers keeps a stack-to-register stub.",
    "explanation": "-Qip interprocedural register conventions apply only to callees whose callers are all visible.",
    "experiment": "Make the function static, or move it into/out of the TU of its callers, as the native entry shape demands; read TU membership from entry shapes.",
    "not_when": "The function contains inline asm (it then loses the register convention).",
-   "evidence": {"examples": [{"function": "r_ProcessObjectAttachments (static, address-taken)", "image": "d3d.ren + SDK", "ref": "git:e4576b1f"},
-                             {"function": "d3d_ApplyWorldPolyLights / ApplyGouraudPolyLights (TU membership)", "image": "d3d.ren", "ref": "git:c166f8df, git:a2c188d9"}],
-                "refs": ["git:77f088e6:docs/vc5_codegen_map.md (renderer)", "docs/seed_pass/renderer_phase9.md:77-79"]},
-   "keywords": "register entry static Qip stub linkage tu membership"},
-  {"id": "ICL-CTX-02", "section": "context", "tier": "PROVEN", "scope": "tu-context", "applies": {"opt": "any"},
+   "evidence": {
+    "examples": [
+     {
+      "function": "r_ProcessObjectAttachments (static, address-taken)",
+      "image": "d3d.ren + SDK",
+      "ref": "git:e4576b1f"
+     },
+     {
+      "function": "d3d_ApplyWorldPolyLights / ApplyGouraudPolyLights (TU membership)",
+      "image": "d3d.ren",
+      "ref": "git:c166f8df, git:a2c188d9"
+     }
+    ],
+    "refs": [
+     "git:77f088e6:docs/vc5_codegen_map.md (renderer)",
+     "docs/seed_pass/renderer_phase9.md:77-79"
+    ]
+   },
+   "keywords": "register entry static Qip stub linkage tu membership"
+  },
+  {
+   "id": "ICL-CTX-02",
+   "section": "context",
+   "tier": "PROVEN",
+   "scope": "tu-context",
+   "applies": {
+    "opt": "any"
+   },
    "title": "Deferred functions compile in reverse source order; .data1 pools follow",
    "symptoms": {},
    "symptom": "Object COMDAT order and the shared .data1 constant pool differ although every body matches.",
@@ -33,137 +87,473 @@
    "explanation": "-Qip defers callers of inline candidates; constants are emitted in compile order into one relocatable pool.",
    "experiment": "Read native code order from the image, reverse it for deferred functions; verify with /FAs PROC order.",
    "not_when": "",
-   "evidence": {"examples": [{"function": "r_InitFrustrum2 pool users", "image": "d3d.ren", "ref": "receipt insights (common_draw)"}], "refs": ["memory:icl-source-form-rules (2026-10-12)"]},
-   "keywords": "compile order reverse data1 pool constants deferred"},
-  {"id": "ICL-CTX-03", "section": "context", "tier": "INDICATED", "scope": "general", "applies": {"opt": "any"},
+   "evidence": {
+    "examples": [
+     {
+      "function": "r_InitFrustrum2 pool users",
+      "image": "d3d.ren",
+      "ref": "receipt insights (common_draw)"
+     }
+    ],
+    "refs": [
+     "memory:icl-source-form-rules (2026-10-12)"
+    ]
+   },
+   "keywords": "compile order reverse data1 pool constants deferred"
+  },
+  {
+   "id": "ICL-CTX-03",
+   "section": "context",
+   "tier": "INDICATED",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
    "title": "ICL output does not depend on unrelated TU context (unlike VC5)",
-   "symptoms": {"any": ["regalloc_only", "x87_operand_order"]},
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "x87_operand_order"
+    ]
+   },
    "symptom": "A register/operand residue that would be TU context under VC5.",
    "construct": "Other functions in the TU, file name, path and local names do not change ICL 3.0/2.4 code in tested cases.",
    "explanation": "No VC5-style global symbol-counter tie-breaks observed.",
    "experiment": "Treat the residue as source form or inline-context (what is inlined into the function), not as declaration count.",
    "not_when": "Changes that alter inlining or compile order (ICL-INL-*, ICL-CTX-02) do move code.",
-   "evidence": {"examples": [], "refs": ["memory:icl-source-form-rules"]},
-   "keywords": "context independent names path"},
-  {"id": "ICL-LOC-01", "section": "locals", "tier": "PROVEN", "scope": "general", "applies": {"opt": "any"},
+   "evidence": {
+    "examples": [],
+    "refs": [
+     "memory:icl-source-form-rules"
+    ]
+   },
+   "keywords": "context independent names path"
+  },
+  {
+   "id": "ICL-LOC-01",
+   "section": "locals",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
    "title": "Frame slots follow first-definition order, mirrored between ICL 3.0 and 2.4",
-   "symptoms": {"any": ["native_more_stack", "native_fewer_stack", "frame_differs", "regalloc_only"]},
+   "symptoms": {
+    "any": [
+     "native_more_stack",
+     "native_fewer_stack",
+     "frame_differs",
+     "regalloc_only"
+    ]
+   },
    "symptom": "Memory-homed locals sit at swapped offsets; array base-register roles swapped.",
    "construct": "Order of the first store/definition of each local (ICL 3.0: first defined = lowest address; ICL 2.4: highest). A top-of-function initialised declaration takes the first slot.",
    "explanation": "Declaration order, scope and names are inert; slots are assigned at the first definition.",
    "experiment": "Move assignments (not declarations): e.g. an early `int n = 0;` reproduces the native slot.",
-   "not_when": "",
-   "evidence": {"examples": [{"function": "r_DrawFullbriteBasePoly", "image": "d3d.ren", "ref": "receipt insights"}, {"function": "SDK r_InitFrustrum (float, not double)", "image": "d3d.ren@sdk24.2a", "ref": "git:b819f180"}]},
-   "keywords": "frame slot first definition order local"},
-  {"id": "ICL-LOC-02", "section": "locals", "tier": "PROVEN", "scope": "general", "applies": {"opt": "any"},
+   "not_when": "Arrays/aggregates: ICL-LOC-04.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "r_DrawFullbriteBasePoly",
+      "image": "d3d.ren",
+      "ref": "receipt insights"
+     },
+     {
+      "function": "SDK r_InitFrustrum (float, not double)",
+      "image": "d3d.ren@sdk24.2a",
+      "ref": "git:b819f180"
+     }
+    ]
+   },
+   "keywords": "frame slot first definition order local"
+  },
+  {
+   "id": "ICL-LOC-02",
+   "section": "locals",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
    "title": "A hoisted loop-invariant read is a named local",
-   "symptoms": {"any": ["native_fewer_loads"]},
+   "symptoms": {
+    "any": [
+     "native_fewer_loads"
+    ]
+   },
    "symptom": "Native loads a field once before a loop (movzx esi,[fmt+0x28]); ours re-reads it.",
    "construct": "A local assigned before the loop.",
    "explanation": "One local reshapes the register/memory homes of the whole function.",
    "experiment": "Introduce the local before the loop.",
    "not_when": "",
-   "evidence": {"examples": [{"function": "d3d_GetPaletteData (198 -> 16 differing)", "image": "d3d.ren + SDK", "ref": "git:13b3f163"}]},
-   "keywords": "hoist loop invariant local register"},
-  {"id": "ICL-LOC-03", "section": "locals", "tier": "PROVEN", "scope": "general", "applies": {"opt": "any"},
+   "evidence": {
+    "examples": [
+     {
+      "function": "d3d_GetPaletteData (198 -> 16 differing)",
+      "image": "d3d.ren + SDK",
+      "ref": "git:13b3f163"
+     }
+    ]
+   },
+   "keywords": "hoist loop invariant local register"
+  },
+  {
+   "id": "ICL-LOC-03",
+   "section": "locals",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
    "title": "Address-taken aggregates are not scalar-replaced",
-   "symptoms": {"any": ["store_reorder", "native_more_stack"]},
+   "symptoms": {
+    "any": [
+     "store_reorder",
+     "native_more_stack"
+    ]
+   },
    "symptom": "Native saves/restores a struct in memory in source order; ours defers or reorders the copy.",
    "construct": "Taking the aggregate's address (pointer local, pass by address).",
    "explanation": "ICL 3.0 scalar-replaces aggregates whose address is never taken.",
    "experiment": "Pass the aggregate by address to its helper / take a pointer to it.",
    "not_when": "",
-   "evidence": {"examples": [{"function": "ours_DrawTranslucentWorldModelsList", "image": "d3d.ren", "ref": "receipt insights"}]},
-   "keywords": "aggregate scalar replacement address taken struct copy"},
-  {"id": "ICL-ORD-01", "section": "order", "tier": "PROVEN", "scope": "general", "applies": {"opt": "any"},
+   "evidence": {
+    "examples": [
+     {
+      "function": "ours_DrawTranslucentWorldModelsList",
+      "image": "d3d.ren",
+      "ref": "receipt insights"
+     }
+    ]
+   },
+   "keywords": "aggregate scalar replacement address taken struct copy"
+  },
+  {
+   "id": "ICL-LOC-04",
+   "section": "locals",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Array/aggregate frame slots follow the lowest IR operation ID that references them",
+   "symptoms": {
+    "any": [
+     "stack_slot_differs",
+     "frame_differs",
+     "displacement_differs"
+    ]
+   },
+   "symptom": "Automatic arrays/aggregates sit in a different ascending frame order than ours although sizes and the frame allocation match; source declaration order, first use, size and names do not move them.",
+   "construct": "Whatever creates the earliest IR operation referencing each array: an address constant, an element store, an inlined helper's use, constructors, loop structure; not declaration order or size.",
+   "explanation": "ICL 3.0 -O2 -Qip allocates automatic array/aggregate packets in ascending frame address by the lowest internal operation-table ID that references each packet (398/398 micro routines; read-only inspection of the phase-2 storage walk corroborates numeric operation-table traversal). Inlining, lowering, dead-code removal and CSE create or recycle IDs, so source-first-use is only a heuristic. Straight-line sibling-block arrays do not share slots (unlike VC5-LOC-07).",
+   "experiment": "Print the IR with the print-only options `-Qoption,2,-mP2OPT_show_graph_pre_phase3=TRUE` (and `-mP2OPT_show_routine_symtab_pre_phase3=TRUE` for packet sizes/offsets; Boolean values TRUE/FALSE, driver component 2), read each array's first referencing operation ID in ours, compare the native slot order, and change the source construct that creates the earliest reference (e.g. initialisation order, which helper first takes the address).",
+   "not_when": "Scalars and register homes follow ICL-LOC-01. The rule orders packets; alignment still sets offsets.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "398 micro routines (candidates/codex-iclframe/graph_rule.py); r_DrawSprite 876 -> 839 B with billboard construction dataflow (still non-strict: one inlined light/colour frame home differs)",
+      "image": "d3d.ren",
+      "ref": "recon/results/20261017T222021031091Z-codex-iclframe-d70aabbe59b9.json"
+     }
+    ]
+   },
+   "keywords": "array frame slot order operation id ir graph packet allocation icl show_graph"
+  },
+  {
+   "id": "ICL-ORD-01",
+   "section": "order",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
    "title": "Independent store runs come out roughly reversed; chained assignment order differs by version",
-   "symptoms": {"any": ["store_reorder", "reorder_only"]},
+   "symptoms": {
+    "any": [
+     "store_reorder",
+     "reorder_only"
+    ]
+   },
    "symptom": "Global or field stores in the opposite order to the source.",
    "construct": "Source order of independent stores (ICL 3.0 emits them roughly in reverse); `a = b = x` stores innermost first under 3.0, outermost first under 2.4; comma increments emitted in reverse.",
    "explanation": "List scheduling of independent stores.",
    "experiment": "Permute the store statements (reverse first); for relocations, the order decides which symbol binds where.",
    "not_when": "Stores inside an inline helper are scheduled differently from the same stores in the caller.",
-   "evidence": {"examples": [{"function": "d3d/soft Init global stores", "image": "d3d.ren, soft.ren", "ref": "docs/seed_pass/renderer_phase2.md:75-76"}], "refs": ["docs/seed_pass/renderer_phase5.md:79-81"]},
-   "keywords": "store order reverse chained assignment"},
-  {"id": "ICL-ORD-02", "section": "order", "tier": "INDICATED", "scope": "general", "applies": {"opt": "any"},
+   "evidence": {
+    "examples": [
+     {
+      "function": "d3d/soft Init global stores",
+      "image": "d3d.ren, soft.ren",
+      "ref": "docs/seed_pass/renderer_phase2.md:75-76"
+     }
+    ],
+    "refs": [
+     "docs/seed_pass/renderer_phase5.md:79-81"
+    ]
+   },
+   "keywords": "store order reverse chained assignment"
+  },
+  {
+   "id": "ICL-ORD-02",
+   "section": "order",
+   "tier": "INDICATED",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
    "title": "if/else: the jumped-to block is the then-part",
-   "symptoms": {"any": ["block_reorder", "branch_flip"]},
+   "symptoms": {
+    "any": [
+     "block_reorder",
+     "branch_flip"
+    ]
+   },
    "symptom": "Native `je X` where X is the case tested first.",
    "construct": "ICL lays out the then-part out of line and the else-part as fall-through (-O1 shown on 555/565 tests).",
    "explanation": "Opposite of VC5's then-first layout.",
    "experiment": "Invert the test so the jumped-to block is the then-part.",
    "not_when": "",
-   "evidence": {"examples": [], "refs": ["memory:icl-source-form-rules", "docs/seed_pass/renderer_avp2.md:150-152"]},
-   "keywords": "branch layout then else fall through"},
-  {"id": "ICL-EXP-01", "section": "order", "tier": "PROVEN", "scope": "general", "applies": {"opt": "any"},
+   "evidence": {
+    "examples": [],
+    "refs": [
+     "memory:icl-source-form-rules",
+     "docs/seed_pass/renderer_avp2.md:150-152"
+    ]
+   },
+   "keywords": "branch layout then else fall through"
+  },
+  {
+   "id": "ICL-EXP-01",
+   "section": "order",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
    "title": "imul and clamp spellings",
-   "symptoms": {"any": ["reorder_regalloc", "size_differs"]},
+   "symptoms": {
+    "any": [
+     "reorder_regalloc",
+     "size_differs"
+    ]
+   },
    "symptom": "Native `mov eax,[A]; imul eax,[B]`; or a single movzx;cmp clamp.",
    "construct": "`B*A` (ICL loads the second operand, multiplies by the first); `(BYTE)(v > 255 ? 255 : v)` for a single movzx;cmp clamp.",
    "explanation": "Measured on palette/texture conversion bodies.",
    "experiment": "Swap the multiplication operands; use the ternary clamp.",
    "not_when": "",
-   "evidence": {"examples": [{"function": "d3d_GetPaletteData / d3d_TransferTexture", "image": "d3d.ren + SDK", "ref": "git:13b3f163, git:c33cb607"}]},
-   "keywords": "imul operand order clamp ternary"},
-  {"id": "ICL-INL-01", "section": "inline", "tier": "PROVEN", "scope": "general", "applies": {"opt": "any"},
+   "evidence": {
+    "examples": [
+     {
+      "function": "d3d_GetPaletteData / d3d_TransferTexture",
+      "image": "d3d.ren + SDK",
+      "ref": "git:13b3f163, git:c33cb607"
+     }
+    ]
+   },
+   "keywords": "imul operand order clamp ternary"
+  },
+  {
+   "id": "ICL-INL-01",
+   "section": "inline",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
    "title": "Huge native body = inlined helper chain; helpers must be visible",
-   "symptoms": {"any": ["native_calls_more", "ours_calls_more", "structural", "size_differs"]},
+   "symptoms": {
+    "any": [
+     "native_calls_more",
+     "ours_calls_more",
+     "structural",
+     "size_differs"
+    ]
+   },
    "symptom": "Native body is much larger and contains a full helper expansion (clippers) where ours calls it, or the reverse.",
    "construct": "Header inline helper bodies (one header emitted once and included) versus out-of-line calls.",
    "explanation": "-Qip inlines only visible bodies, under a per-routine budget (cost = statements + expressions; inline asm helpers count).",
    "experiment": "Put the helper bodies in the shared header; trace decisions with mcpcom -mIPOPT_trace.",
    "not_when": "",
-   "evidence": {"examples": [{"function": "d3d_clipper.h (16 world bodies)", "image": "d3d.ren", "ref": "recon/experiments/opus-structural-1/renderer_clipper_inlining.md"}], "refs": ["memory:icl-inliner-trace"]},
-   "keywords": "inline helper header clipper budget Qip"},
-  {"id": "ICL-INL-02", "section": "inline", "tier": "INDICATED", "scope": "general", "applies": {"opt": "any"},
+   "evidence": {
+    "examples": [
+     {
+      "function": "d3d_clipper.h (16 world bodies)",
+      "image": "d3d.ren",
+      "ref": "recon/experiments/opus-structural-1/renderer_clipper_inlining.md"
+     }
+    ],
+    "refs": [
+     "memory:icl-inliner-trace"
+    ]
+   },
+   "keywords": "inline helper header clipper budget Qip"
+  },
+  {
+   "id": "ICL-INL-02",
+   "section": "inline",
+   "tier": "INDICATED",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
    "title": "Inline decision order: own sites latest block first, clones in source order",
-   "symptoms": {"any": ["native_calls_more", "ours_calls_more"]},
+   "symptoms": {
+    "any": [
+     "native_calls_more",
+     "ours_calls_more"
+    ]
+   },
    "symptom": "Native inlines the late call sites of a helper and calls the early ones (or the reverse).",
    "construct": "Order and cost of inline call sites in the routine.",
    "explanation": "A routine's own inline sites are decided latest basic block first (right to left in a block); an inlined clone decides in source order; total budget 2000, per-callee 230.",
    "experiment": "Reproduce the caller's hand-written code first; the budget then follows.",
    "not_when": "",
-   "evidence": {"examples": [{"function": "ours_DrawTranslucentWorldModelTree", "image": "d3d.ren", "ref": "receipt insights"}], "refs": ["memory:icl-inliner-trace"]},
-   "keywords": "inline budget order reverse block"},
-  {"id": "ICL-INL-03", "section": "inline", "tier": "PROVEN", "scope": "general", "applies": {"opt": "any"},
+   "evidence": {
+    "examples": [
+     {
+      "function": "ours_DrawTranslucentWorldModelTree",
+      "image": "d3d.ren",
+      "ref": "receipt insights"
+     }
+    ],
+    "refs": [
+     "memory:icl-inliner-trace"
+    ]
+   },
+   "keywords": "inline budget order reverse block"
+  },
+  {
+   "id": "ICL-INL-03",
+   "section": "inline",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
    "title": "Inline asm anywhere changes the whole function",
-   "symptoms": {"any": ["native_more_loads", "frame_differs"]},
+   "symptoms": {
+    "any": [
+     "native_more_loads",
+     "frame_differs"
+    ]
+   },
    "symptom": "Every local live across an asm block is reloaded after each call; near jcc over short distances; register convention lost.",
    "construct": "Inline asm in the function or in an inlined helper.",
    "explanation": "ICL compiles asm-containing functions almost literally.",
    "experiment": "Keep asm in a separate inline helper; a near jcc over a short distance marks hand-written asm.",
    "not_when": "",
-   "evidence": {"examples": [{"function": "d3d_ConvertTo16Bit / SDK TransferTexture", "image": "d3d.ren@sdk24.2a", "ref": "memory:icl-source-form-rules"}], "refs": ["docs/seed_pass/renderer_phase4.md:58-60"]},
-   "keywords": "inline asm reload near jcc register convention"},
-  {"id": "ICL-FLG-01", "section": "flags", "tier": "PROVEN", "scope": "optimization-specific", "applies": {"opt": "any"},
+   "evidence": {
+    "examples": [
+     {
+      "function": "d3d_ConvertTo16Bit / SDK TransferTexture",
+      "image": "d3d.ren@sdk24.2a",
+      "ref": "memory:icl-source-form-rules"
+     }
+    ],
+    "refs": [
+     "docs/seed_pass/renderer_phase4.md:58-60"
+    ]
+   },
+   "keywords": "inline asm reload near jcc register convention"
+  },
+  {
+   "id": "ICL-FLG-01",
+   "section": "flags",
+   "tier": "PROVEN",
+   "scope": "optimization-specific",
+   "applies": {
+    "opt": "any"
+   },
    "title": "Per-TU -O1 vs -O2 and the compiler version are visible",
-   "symptoms": {"any": ["push_reorder", "frame_differs"]},
+   "symptoms": {
+    "any": [
+     "push_reorder",
+     "frame_differs"
+    ]
+   },
    "symptom": "push vs mov [esp+N] call setup, mov-saved callee registers, loop-head alignment pads (`mov esi,esi` at -O2), fsin/fcos at -O2; unary minus as 0.0-x (3.0) vs fchs (2.4); stack addresses via mov r,N/add r,esp (2.4) vs lea (3.0).",
    "construct": "Per-TU flags (-O1 -Qip vs -O2 -Qip) and ICL 3.0 vs 2.4.",
    "explanation": "Measured on the four renderer images.",
    "experiment": "Pin per-TU flags by matching small functions; check TU-specific cflags before trusting micro results.",
    "not_when": "",
-   "evidence": {"examples": [{"function": "d3d_world_dispatch / gouraud (-O1)", "image": "d3d.ren", "ref": "git:77f088e6:docs/vc5_codegen_map.md (renderer)"}], "refs": ["docs/toolchain.md:102-157", "docs/seed_pass/renderer_avp2.md:113-117"]},
-   "keywords": "O1 O2 flags version alignment push mov"},
-  {"id": "ICL-FLG-02", "section": "flags", "tier": "PROVEN", "scope": "project-specific", "applies": {"opt": "any"},
+   "evidence": {
+    "examples": [
+     {
+      "function": "d3d_world_dispatch / gouraud (-O1)",
+      "image": "d3d.ren",
+      "ref": "git:77f088e6:docs/vc5_codegen_map.md (renderer)"
+     }
+    ],
+    "refs": [
+     "docs/toolchain.md:102-157",
+     "docs/seed_pass/renderer_avp2.md:113-117"
+    ]
+   },
+   "keywords": "O1 O2 flags version alignment push mov"
+  },
+  {
+   "id": "ICL-FLG-02",
+   "section": "flags",
+   "tier": "PROVEN",
+   "scope": "project-specific",
+   "applies": {
+    "opt": "any"
+   },
    "title": "Reload-everything bodies are #pragma optimize(\"\", off) regions",
-   "symptoms": {"any": ["native_more_loads", "frame_differs"]},
+   "symptoms": {
+    "any": [
+     "native_more_loads",
+     "frame_differs"
+    ]
+   },
    "symptom": "Every operand reloaded from its home, constants recomputed per use, inline-helper parameters kept in memory.",
    "construct": "#pragma optimize(\"\", off) around the function (inlining still applies under the per-caller budget).",
    "explanation": "Precedent: LithTech FullIntersectLine.cpp.",
    "experiment": "Owner approval is required for directives (recon/approved_directives.tsv).",
    "not_when": "",
-   "evidence": {"examples": [{"function": "r_InitFrustrum2", "image": "d3d.ren + 3 peers", "ref": "git:a0550cac"}]},
-   "keywords": "pragma optimize off reload unoptimized"},
-  {"id": "ICL-NEG-01", "section": "negative", "tier": "FALSIFIED", "scope": "negative", "applies": {"opt": "any"},
+   "evidence": {
+    "examples": [
+     {
+      "function": "r_InitFrustrum2",
+      "image": "d3d.ren + 3 peers",
+      "ref": "git:a0550cac"
+     }
+    ]
+   },
+   "keywords": "pragma optimize off reload unoptimized"
+  },
+  {
+   "id": "ICL-NEG-01",
+   "section": "negative",
+   "tier": "FALSIFIED",
+   "scope": "negative",
+   "applies": {
+    "opt": "any"
+   },
    "title": "Inert for ICL 3.0",
-   "symptoms": {"any": ["regalloc_only", "native_more_stack", "native_fewer_stack", "block_reorder"]},
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "native_more_stack",
+     "native_fewer_stack",
+     "block_reorder"
+    ]
+   },
    "symptom": "Slot, register or block-layout residue that resisted these spellings.",
    "construct": "Declaration order, block vs function scope, local names (64 block splits inert); `register`/`volatile` qualifiers; #pragma auto_inline, wrappers or stubs to keep a single-call static out of line; control-flow rewrites of search/retry loops; alias locals; flag sweeps (-Oi, -Ob0/1, -Os/-Ot/-Og, -Gs, -G5/-G6, -Qip-, -Oy-); TBAA/declaration order in clipper bodies.",
    "explanation": "Each was tried on real residues without effect or with peer losses.",
    "experiment": "Use first-definition order (ICL-LOC-01), inline structure (ICL-INL-*) and compile order (ICL-CTX-02) instead.",
    "not_when": "",
-   "evidence": {"examples": [], "refs": ["renderer receipts (fog sample, DrawLightAddPoly, d3d_Init, StrUpper)", "recon/experiments/opus-structural-1/renderer_clipper_inlining.md:18-19"]},
-   "keywords": "inert falsified declaration order register volatile auto_inline flags"}
+   "evidence": {
+    "examples": [],
+    "refs": [
+     "renderer receipts (fog sample, DrawLightAddPoly, d3d_Init, StrUpper)",
+     "recon/experiments/opus-structural-1/renderer_clipper_inlining.md:18-19"
+    ]
+   },
+   "keywords": "inert falsified declaration order register volatile auto_inline flags"
+  }
  ]
 }

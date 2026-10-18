@@ -1,3 +1,4 @@
+// OURS: Shogo Mac-evidenced typed CPacket wrappers and NumBytesToRead accessor; underlying template operations retained.
 // lmessage.cpp -- LMessageImpl, the engine's LMessage implementation embedded in every CPacket.
 // Blood II 2.1 Server.dll 0x12a5b..0x13047 (the whole TU; vtable 0x426a0), between the lasm and
 // LocalDriver.cpp TUs in link order.
@@ -43,7 +44,7 @@ inline void CheckAutoReset(LMessageImpl *pMsg)
 {
 	CPacket *pPacket = pMsg->m_pPacket;
 
-	if((int)(pPacket->m_DataLen - pPacket->m_ReadWritePos) <= 0 && !(pPacket->m_ErrorFlags & 1))
+	if(pPacket->NumBytesToRead() <= 0 && !(pPacket->m_ErrorFlags & 1))
 		pPacket->m_ReadWritePos = 1;
 }
 
@@ -61,28 +62,28 @@ DRESULT LMessageImpl::Release()
 
 DRESULT LMessageImpl::ReadByteFL(DBYTE &val)
 	{
-	val = m_pPacket->ReadType((DBYTE)0);
+	val = m_pPacket->ReadByte();
 	CheckAutoReset(this);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::ReadWordFL(D_WORD &val)
 {
-	val = m_pPacket->ReadType((D_WORD)0);
+	val = m_pPacket->ReadWord();
 	CheckAutoReset(this);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::ReadDWordFL(DDWORD &val)
 {
-	val = m_pPacket->ReadType((DDWORD)0);
+	val = m_pPacket->ReadDWord();
 	CheckAutoReset(this);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::ReadFloatFL(float &val)
 {
-	val = m_pPacket->ReadType((float)0);
+	val = m_pPacket->ReadFloat();
 	CheckAutoReset(this);
 	return LT_OK;
 }
@@ -153,9 +154,9 @@ DRESULT LMessageImpl::ReadObjectFL(HOBJECT &hObj)
 
 DRESULT LMessageImpl::ReadVectorFL(DVector &vec)
 {
-	vec.x = m_pPacket->ReadType((float)0);
-	vec.y = m_pPacket->ReadType((float)0);
-	vec.z = m_pPacket->ReadType((float)0);
+	vec.x = m_pPacket->ReadFloat();
+	vec.y = m_pPacket->ReadFloat();
+	vec.z = m_pPacket->ReadFloat();
 	CheckAutoReset(this);
 	return LT_OK;
 }
@@ -179,10 +180,10 @@ DRESULT LMessageImpl::ReadCompPosFL(DVector &vec)
 
 DRESULT LMessageImpl::ReadRotationFL(DRotation &rot)
 {
-	rot.m_Vec.x = m_pPacket->ReadType((float)0);
-	rot.m_Vec.y = m_pPacket->ReadType((float)0);
-	rot.m_Vec.z = m_pPacket->ReadType((float)0);
-	rot.m_Spin = m_pPacket->ReadType((float)0);
+	rot.m_Vec.x = m_pPacket->ReadFloat();
+	rot.m_Vec.y = m_pPacket->ReadFloat();
+	rot.m_Vec.z = m_pPacket->ReadFloat();
+	rot.m_Spin = m_pPacket->ReadFloat();
 	CheckAutoReset(this);
 	return LT_OK;
 }
@@ -214,7 +215,7 @@ DRESULT LMessageImpl::ReadMessageFL(LMessage* &pMsg)
 	{
 		CPacket *pDest = pPacket;	// [STRICT] the smart pointer is converted before the read, every byte
 		theByte = m_pPacket->ReadByte();
-		pDest->WriteType(theByte);
+		pDest->WriteByte(theByte);
 	}
 
 	pPacket->AddRef();
@@ -232,15 +233,15 @@ DRESULT LMessageImpl::WriteMessage(LMessage &msg)
 	pMsg = (LMessageImpl*)&msg;
 	if(!pMsg)
 	{
-		m_pPacket->WriteType((D_WORD)0xFFFF);
+		m_pPacket->WriteWord((D_WORD)0xFFFF);
 		return LT_OK;
 	}
 
 	pPacket = pMsg->m_pPacket;
-	m_pPacket->WriteType((D_WORD)(pPacket->m_DataLen - 1));
+	m_pPacket->WriteWord((D_WORD)(pPacket->m_DataLen - 1));
 	for(i=0; i < pPacket->m_DataLen - 1; i++)
 	{
-		m_pPacket->WriteType(pPacket->m_Data[i+1]);
+		m_pPacket->WriteByte(pPacket->m_Data[i+1]);
 	}
 
 	return LT_OK;
@@ -254,25 +255,25 @@ DRESULT LMessageImpl::WriteRaw(void *pData, DDWORD len)
 
 DRESULT LMessageImpl::WriteByte(DBYTE val)
 {
-	m_pPacket->WriteType(val);
+	m_pPacket->WriteByte(val);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::WriteWord(D_WORD val)
 {
-	m_pPacket->WriteType(val);
+	m_pPacket->WriteWord(val);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::WriteDWord(DDWORD val)
 {
-	m_pPacket->WriteType(val);
+	m_pPacket->WriteDWord(val);
 	return LT_OK;
 }
 
 DRESULT LMessageImpl::WriteFloat(float val)
 {
-	m_pPacket->WriteType(val);
+	m_pPacket->WriteFloat(val);
 	return LT_OK;
 }
 
@@ -289,9 +290,9 @@ DRESULT LMessageImpl::WriteObject(HOBJECT hObj)
 
 DRESULT LMessageImpl::WriteVector(DVector &vec)
 {
-	m_pPacket->WriteType(vec.x);
-	m_pPacket->WriteType(vec.y);
-	m_pPacket->WriteType(vec.z);
+	m_pPacket->WriteFloat(vec.x);
+	m_pPacket->WriteFloat(vec.y);
+	m_pPacket->WriteFloat(vec.z);
 	return LT_OK;
 }
 
@@ -312,10 +313,10 @@ DRESULT LMessageImpl::WriteCompPos(DVector &vec)
 
 DRESULT LMessageImpl::WriteRotation(DRotation &rot)
 {
-	m_pPacket->WriteType(rot.m_Vec.x);
-	m_pPacket->WriteType(rot.m_Vec.y);
-	m_pPacket->WriteType(rot.m_Vec.z);
-	m_pPacket->WriteType(rot.m_Spin);
+	m_pPacket->WriteFloat(rot.m_Vec.x);
+	m_pPacket->WriteFloat(rot.m_Vec.y);
+	m_pPacket->WriteFloat(rot.m_Vec.z);
+	m_pPacket->WriteFloat(rot.m_Spin);
 	return LT_OK;
 }
 
@@ -352,12 +353,12 @@ DRESULT LMessageImpl::WriteHString(HSTRING hString)
 	if(hString)
 	{
 		pBytes = str_GetStringBytes(hString, &nBytes);
-		m_pPacket->WriteType((D_WORD)nBytes);
+		m_pPacket->WriteWord((D_WORD)nBytes);
 		m_pPacket->WriteRaw(pBytes, (D_WORD)nBytes);
 	}
 	else
 	{
-		m_pPacket->WriteType((D_WORD)0xFFFF);
+		m_pPacket->WriteWord((D_WORD)0xFFFF);
 	}
 
 	return LT_OK;

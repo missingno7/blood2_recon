@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Manifest-correct ICL compile reproduces baseline; local comparison across all four images found 21 accepted peer rows identical in masked code, size and symbol relocation lists."}

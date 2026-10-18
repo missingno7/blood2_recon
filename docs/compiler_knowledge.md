@@ -30,6 +30,10 @@ python scripts/compiler_kb.py query --text "memcpy struct copy" [--symptom nativ
 python scripts/debug_sibling.py GrowDim           # Shogo /Od body (name, symbol or Server RVA; candidates if unmapped)
 python scripts/vc5phase.py bisect MoveObject.cpp GrowDim --src CAND   # where a count window holds (VC5-CTX-03)
 python scripts/vc5phase.py listing Server.dll MoveObject.cpp          # /FAs listing: constants, temps, line map
+python scripts/c2trace/c2trace.py build-stub                          # once; then per TU / function:
+python scripts/c2trace/c2trace.py capture NAME Huffman.cpp --module Client.exe [--src CAND]
+python scripts/c2trace/c2trace.py assigns NAME PopSmallest --module Client.exe   # c2.exe temp register choices
+python scripts/c2trace/c2trace.py shift NAME PopSmallest --module Client.exe     # rotor step that closes a residue (VC5-RA-01)
 python scripts/agent/receipts.py --stage "20261017T*" > list.txt     # commit: receipts + the fact files they need
 ```
 

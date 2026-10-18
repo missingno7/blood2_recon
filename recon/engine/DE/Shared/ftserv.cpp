@@ -1,3 +1,6 @@
+// OURS: expose existing LT1 typed packet members; call forms evidenced by Shogo Mac fts_WriteFileDesc / fts_ProcessPacket.
+#define __PACKET_ACCESSORS__
+#define __NETMGR_PACKET_ACCESSORS__
 // ftserv.cpp -- LT1 server-side file transfer (Blood II Server.dll 0xaee4.., Client.exe 0x23730..).
 //
 // RECONSTRUCTED SOURCE -- back-evolved from the original Jupiter runtime/shared/src/ftserv.cpp to LT1:
@@ -201,8 +204,8 @@ inline int fts_FileDescLen(FTFile_t *pFile)
 inline void fts_WriteFileDesc(FTServ_t *pServ, FTFile_t *pFile, CPacket *pPacket)
 {
 	pPacket->SetPacketID(STC_FILEDESC);
-	pPacket->WriteType((D_WORD)pFile->m_FileID);
-	pPacket->WriteType(pFile->m_FileSize);
+	pPacket->WriteWord((D_WORD)pFile->m_FileID);
+	pPacket->WriteDWord(pFile->m_FileSize);
 	pPacket->WriteString(pFile->m_Filename);
 }
 
@@ -440,7 +443,7 @@ BOOL fts_ProcessPacket(FTServ_t *pServ, CPacket *pPacket)
 	{
 		while(pPacket->NumBytesToRead() > 0)
 		{
-			fileID = pPacket->ReadType((D_WORD)0);
+			fileID = pPacket->ReadWord();
 
 			pFile = fts_FindFileByID(pServ, fileID & 0x7fff);
 			if(pFile)
