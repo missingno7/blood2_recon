@@ -252,6 +252,11 @@
    "evidence": {
     "examples": [
      {
+      "function": "r_DrawPolyGrid (d3d.ren, 9,456 B) strict: 8,156 -> 2,277 -> 292 -> 41 -> 0 differing bytes over four rounds, each step reordering the lowest referencing IR operation ids of the clip/vertex packets (clip array declared before the grid view and used directly, live copy destination, named dimensions, helper boundaries for the projection stages). Forms are OURS-labelled practical representations: Stage-2 refinement candidates (Codex worker codex-d3d3)",
+      "image": "d3d.ren",
+      "ref": "recon/results/20261018T165531535495Z-worker-4d245a0a5743.json"
+     },
+     {
       "function": "398 micro routines (candidates/codex-iclframe/graph_rule.py); r_DrawSprite 876 -> 839 B with billboard construction dataflow (still non-strict: one inlined light/colour frame home differs)",
       "image": "d3d.ren",
       "ref": "recon/results/20261017T222021031091Z-codex-iclframe-d70aabbe59b9.json"

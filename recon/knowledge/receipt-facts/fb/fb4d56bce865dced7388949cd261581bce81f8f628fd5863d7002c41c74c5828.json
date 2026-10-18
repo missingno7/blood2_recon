@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Count-first int gives native output order but moves a dispatcher packet (118 B). Count-first uint32 removes that conversion/dispatch early reference while retaining identical fan loop instructions, giving local zero."}

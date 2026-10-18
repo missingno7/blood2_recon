@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The projection loop with direct released in-place arithmetic matches native instruction shape. Passing its existing temporary explicitly (same calculation body, no nested MatVMul_H boundary) moves the temporary after mFinal and repairs the matrix base without introducing a new packet."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Local 324 differing bytes, diagnostic prefix +184, 2354/2354 decoded instructions. Lower 250-byte and near-native-shape 514-byte diagnostics were refused as winners because their .bss static order differs from native. Source spelling remains unproven. Search pending."}

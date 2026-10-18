@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"First 24-byte candidate had an extra .data1 float-one and was rejected. Flattening the real projection stage removes that nested inline compile; pointer operands restore native x87 scheduling. Local peer bytes+relocations and whole pool now equal."}

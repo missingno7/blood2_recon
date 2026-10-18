@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"9456 bytes and 2354 aligned instruction shapes; left first IR367 before count439/pointer440; native left home -568; 24 to 10 differing bytes confined to swapped pointer/count homes. Original .data1 and all strict peer bytes/relocations preserved."}

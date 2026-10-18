@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native final epilogue +24e1..24ef proves full native extent 9456, not the inherited truncated 9440. Native clipped loop count uses ECX before the iterator operation; use pre-decrement loop dataflow, not declaration-only changes."}

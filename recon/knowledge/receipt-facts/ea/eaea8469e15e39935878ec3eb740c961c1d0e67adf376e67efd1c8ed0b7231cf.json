@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Per-vertex boundaries merely shifted early IDs; whole-loop boundary removes the original early reciprocal-output load from caller IR and places scratch after mFinal."}

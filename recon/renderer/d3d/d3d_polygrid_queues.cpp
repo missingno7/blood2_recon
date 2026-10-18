@@ -714,10 +714,43 @@ static void PolyGrid_SetupEnvMapUVs(PolyGridView *pGrid);
 // (inline d3d_ClipPolygon), projected and drawn as fans. The native code expands MatMul once (no-clip path),
 // MatVMul_InPlace_H twice, the clipper chain, ProjectVertexToScreen and the env-map bind; the inline budget order
 // reproduces which calls stay out of line. The third argument forces the clipped path.
+// OURS: existing homogeneous temporary supplied explicitly; no additional storage.
+static inline float OURS_ProjectGridWithTemp(DMatrix *pMat, DVector *pSrc, DVector &temp)
+	{
+		float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
+
+		temp.x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
+		temp.y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
+		temp.z = one_over_w * (pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3]);
+	
+		VEC_COPY(*pSrc, temp);
+		return one_over_w;
+	}
+// OURS: used setup conversion source-form diagnostics.
+static inline int OURS_GridNeedsClip(uint32 flags) { uint32 mask=flags & ALL_CLIP_FLAGS; return mask != 0; }
+// OURS: actual global indexed-grid projection stage.
+static inline void OURS_GridGlobalStage(TLVertex *pVert,uint32 i) { 
+                for(; i; i--)
+                {
+                    DMatrix *pMat=&g_ViewParams.m_DeviceTimesProjection; DVector *pSrc=&pVert->m_Vec;
+		float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
+		DVector temp;
+
+		temp.x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
+		temp.y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
+		temp.z = one_over_w * (pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3]);
+	
+		VEC_COPY(*pSrc, temp);
+		pVert->rhw=one_over_w;
+	
+                    pVert++;
+                }
+ }
 void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
 {
+    // OURS: construct the clip array before defining the grid view; use the array directly below.
+    TLVertex clipVerts[3];
     PolyGridView *pGrid = (PolyGridView *)pGridTag;
-    TLVertex clipVerts[3], *pClipVerts = clipVerts;
     DVector vHalf, vScale;
     DDWORD clipFlags, triFlags;
     DMatrix mObject, mCenter, mTemp, mGrid, mTemp2, mFinal;
@@ -732,10 +765,11 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
     if(!pGrid->m_pData)
         return;
 
-    // Half extents written x, z, y: native converts the height before the y term (0x2a3d8).
-    vHalf.x = (float)pGrid->m_Width * 0.5f * pGrid->m_Scale.x;
-    vHalf.z = (float)pGrid->m_Height * 0.5f * pGrid->m_Scale.z;
+    // OURS: named dimensions and X/Y/Z initialization reproduce native half-extent scheduling; source spelling unproven.
+    uint32 width=pGrid->m_Width, height=pGrid->m_Height;
+    vHalf.x = (float)width * 0.5f * pGrid->m_Scale.x;
     vHalf.y = 128.0f * pGrid->m_Scale.y;
+    vHalf.z = (float)height * 0.5f * pGrid->m_Scale.z;
     if(!d3d_GetSphereClipFlags(&pGrid->m_Pos, VEC_MAG(vHalf) + 1.0f, pParams->m_ClipPlanes, &clipFlags))
         return;
 
@@ -744,16 +778,17 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
         d3d_DisableTexture();
 
     bEnvMap = 0;
-    pGrid->m_Flags |= FLAG_INTERNAL1;
     // The stage-0 UV scale through a row pointer (the global is loaded before the grid terms, 0x2a4f7..); bClip here:
     // computed right after the UV statics it reorders their .bss layout (native UO..alpha).
     float *pUVScale = g_TextureUVScale[0];
-    bClip = (clipFlags & ALL_CLIP_FLAGS) != 0;
     g_PolyGridUOffset = pUVScale[0] * pGrid->m_xPan;
     g_PolyGridVOffset = pUVScale[1] * pGrid->m_yPan;
     g_PolyGridUScale = (pUVScale[0] / pGrid->m_xScale) * pGrid->m_Scale.x * ((float)pGrid->m_Width / (float)(pGrid->m_Width - 1));
     g_PolyGridVScale = (pUVScale[1] / pGrid->m_yScale) * pGrid->m_Scale.z * ((float)pGrid->m_Height / (float)(pGrid->m_Height - 1));
+    // OURS: late drawn-flag assignment matches setup scheduling more closely; original spelling unproven.
     g_PolyGridAlphaScale = (float)pGrid->m_ColorA * (1.0f / 255.0f);
+    pGrid->m_Flags |= FLAG_INTERNAL1;
+    bClip = OURS_GridNeedsClip(clipFlags);
 
     vScale.x = pGrid->m_Scale.x * (float)(pGrid->m_Width + 1) / (float)pGrid->m_Width;
     vScale.y = pGrid->m_Scale.y;
@@ -864,6 +899,8 @@ DrawPass:
                 pTri = pRow;
                 for(x=nRowTris; x; x--)
                 {
+    // OURS: live destination of the actual clipped triangle copy.
+    TLVertex *copy=clipVerts;
                     result = ours_ClassifyShadowTriangle_08610(clipFlags, &triFlags,
                         &pVerts[pTri[0]], &pVerts[pTri[1]], &pVerts[pTri[2]]);
                     if(result == 0)
@@ -874,20 +911,14 @@ DrawPass:
                     }
                     else if(result != 1)
                     {
-                        clipVerts[0] = pVerts[pTri[0]];
-                        clipVerts[1] = pVerts[pTri[1]];
-                        clipVerts[2] = pVerts[pTri[2]];
-                        pClip = pClipVerts;
+                        copy[0] = pVerts[pTri[0]];
+                        copy[1] = pVerts[pTri[1]];
+                        copy[2] = pVerts[pTri[2]];
+                        pClip = clipVerts;
                         nClip = 3;
                         if(d3d_ClipPolygon(triFlags, &pClip, &nClip))
                         {
-                            TLVertex *pProj = pClip;
-                            int j;
-                            for(j=nClip; j; --j)
-                            {
-                                ProjectVertexToScreen(pProj, &g_ViewParams);
-                                ++pProj;
-                            }
+                            uint32 j=(uint32)nClip; TLVertex *pProj=pClip; while(j) { --j; ProjectVertexToScreen(pProj,&g_ViewParams); ++pProj; }
                             g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0x1c4, pClip, nClip, 0x1c);
                         }
                     }
@@ -899,26 +930,18 @@ DrawPass:
             nIndices = pOutIndex - g_pPolyGridIndices;
             if(nIndices > 0)
             {
-                pVert = pVerts;
-                for(i=nVerts; i; i--)
-                {
-                    pVert->rhw = MatVMul_InPlace_H(&g_ViewParams.m_DeviceTimesProjection, &pVert->m_Vec);
-                    pVert++;
-                }
+                OURS_GridGlobalStage(pVerts,nVerts);
                 g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0x1c4, pVerts, nVerts,
                     g_pPolyGridIndices, nIndices, 0x1c);
             }
         }
         else
         {
-            MatMul(&mTemp2, &pParams->m_FullTransform, &mObject);
-            MatMul(&mFinal, &mTemp2, &mCenter);
-            pVert = pVerts;
-            for(i=nVerts; i; i--)
-            {
-                pVert->rhw = MatVMul_InPlace_H(&mFinal, &pVert->m_Vec);
-                pVert++;
-            }
+            DMatrix *tempMatrix=&mTemp2;
+            DVector finalTemp; DVector *tempPtr=&finalTemp;
+            MatMul(tempMatrix, &pParams->m_FullTransform, &mObject);
+            MatMul(&mFinal, tempMatrix, &mCenter);
+            pVert=pVerts; for(i=nVerts;i;--i) {pVert->rhw = OURS_ProjectGridWithTemp(&mFinal, &pVert->m_Vec,*tempPtr); ++pVert;}
             if(pGrid->m_nIndices)
                 g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0x1c4, pVerts, nVerts,
                     pGrid->m_pIndices, pGrid->m_nIndices, 0x1c);
