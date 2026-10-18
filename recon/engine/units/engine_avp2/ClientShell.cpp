@@ -30,7 +30,7 @@
 #include "render_host_lt1.h"
 #include "clientshell_de.h"
 #include "concommand.h"
-#include "dsys_interface.h"
+#include "dsys.h"
 
 #define CMSG_COMMANDSTRING	40		// Talon's plus 30 (S_Net.cpp)
 #define MESSAGE_GUARANTEED	(1<<7)
@@ -131,6 +131,7 @@ typedef struct LoadWorldRequest_t
 // The model leeches (LT1 nexus; (S) names Leech, LeechDef_t, nexus_CreateLeech, nexus_AddLeech; Nexus is the
 // released basetypes_de.h struct).
 #include "leech_lt1.h"
+#include "de_memory.h"
 
 extern LeechDef g_ClientModelLeechDef;		// Client.exe 0x486008 = {ModelInheritDestroy 0x10160, ..} (A) name
 
@@ -217,7 +218,6 @@ void		DetachObjectStanding(DObject *pObj);													// 0x39860 (S)
 void		DetachObjectsStandingOn(DObject *pObj);													// 0x398a0 (S)
 void		con_PrintString(DDWORD color, int filterLevel, char *pMsg);							// 0x16bb0 (A) name
 void		con_Printf(DDWORD color, int filterLevel, char *pMsg, ...);							// 0x16ca0 (S)
-void*		dalloc_z(unsigned long size);															// 0x1c6c0
 void		clienthack_Ping(int reason);															// (S) clienthack_Ping(PingReason)
 
 #define dsi_ConsolePrint dsi_PrintToConsole

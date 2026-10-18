@@ -16,7 +16,12 @@
 #define __DSYS_INTERFACE_H__
 	
 	#include <windows.h>
+	#include <tchar.h>
+	#include <mmsystem.h>
 	#include <setjmp.h>
+
+// SIBLING_SOURCE_GUIDED: platform marker and include closure from Jupiter Tools.
+#define DSYS_INCLUDED
 #include "bdefs.h"
 
 
@@ -71,49 +76,44 @@
 	#endif
 
 
-	class CClientMgr;
-	class CClassMgr;
+// LT1 equivalent of the descendant ltbasedefs.h dependency.
+#include "basedefs_de.h"
 
-// 0 = success, 1 = couldn't load the resource module (de_msg.dll).
-	int dsi_Init();
-	void dsi_Term();
 
-	void dsi_OnReturnError(int err);
-DRESULT dsi_SetupMessage(char *pMsg, int maxMsgLen, DRESULT dResult, va_list marker);
+// OURS: older J Tools API order/visibility rederived from genuine source.
+// B-used LT1 signatures retained. Placement and unused API availability are hypotheses.
+class CClientMgr;
+class CClassMgr;
+int dsi_Init();
+void dsi_Term();
+void dsi_OnReturnError(int err);
+RMode* dsi_GetRenderModes();
+void dsi_RelinquishRenderModes(RMode *pMode);
+DRESULT dsi_GetRenderMode(RMode *pMode);
+DRESULT dsi_SetRenderMode(RMode *pMode);
+DRESULT dsi_ShutdownRender(DDWORD flags);
+DRESULT dsi_InitClientShellDE(CClientMgr *pClientMgr);
 DRESULT dsi_LoadServerObjects(CClassMgr *pInfo);
-	void dsi_OnMemoryFailure();
-void    dsi_PrintToConsole(char *pMsg, ...);
-void*   dsi_GetMainWindow();
-
-#ifdef DE_CLIENT_COMPILE
-	// ClientDE implementations.
-	RMode* dsi_GetRenderModes();
-	void dsi_RelinquishRenderModes(RMode *pMode);
-	DRESULT dsi_GetRenderMode(RMode *pMode);
-	DRESULT dsi_SetRenderMode(RMode *pMode);
-	DRESULT dsi_ShutdownRender(DDWORD flags);
-
-	// Binds cshell.dll and cres.dll (copied to the temp directory when they are in a rez file).
-	DRESULT dsi_InitClientShellDE(CClientMgr *pClientMgr);
-
-	void    dsi_ClientSleep(DDWORD ms);
-	BOOL    dsi_IsInputEnabled();
-	WORD    dsi_NumKeyDowns();
-	WORD    dsi_NumKeyUps();
-	DDWORD  dsi_GetKeyDown(DDWORD i);
-	DDWORD  dsi_GetKeyDownRep(DDWORD i);
-	DDWORD  dsi_GetKeyUp(DDWORD i);
-	void dsi_ClearKeyDowns();
-	void dsi_ClearKeyUps();
-	void dsi_ClearKeyMessages();
-	BOOL    dsi_IsConsoleUp();
-	void    dsi_SetConsoleUp(BOOL bUp);
-	BOOL    dsi_IsClientActive();
-	void    dsi_OnClientShutdown(char *pMsg);
-	void*   dsi_GetInstanceHandle();
-	DRESULT dsi_DoErrorMessage(char *pMessage);
-	void    dsi_MessageBox(const char *pMessage, const char *pTitle);
-#endif
-
-
-#endif  // __DSYS_INTERFACE_H__
+void dsi_OnMemoryFailure();
+void dsi_ClientSleep(DDWORD ms);
+BOOL dsi_IsInputEnabled();
+WORD dsi_NumKeyDowns();
+WORD dsi_NumKeyUps();
+DDWORD dsi_GetKeyDown(DDWORD i);
+DDWORD dsi_GetKeyDownRep(DDWORD i);
+DDWORD dsi_GetKeyUp(DDWORD i);
+void dsi_ClearKeyDowns();
+void dsi_ClearKeyUps();
+void dsi_ClearKeyMessages();
+BOOL dsi_IsConsoleUp();
+void dsi_SetConsoleUp(BOOL bUp);
+BOOL dsi_IsClientActive();
+void dsi_OnClientShutdown(char *pMsg);
+DRESULT dsi_SetupMessage(char *pMsg, int maxMsgLen, DRESULT dResult, va_list marker);
+DRESULT dsi_DoErrorMessage(char *pMessage);
+void dsi_PrintToConsole(char *pMsg, ...);
+void* dsi_GetInstanceHandle();
+void* dsi_GetResourceModule();
+void* dsi_GetMainWindow();
+void dsi_MessageBox(const char *pMsg, const char *pTitle);
+#endif // __DSYS_INTERFACE_H__

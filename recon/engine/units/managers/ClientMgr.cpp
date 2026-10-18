@@ -59,7 +59,7 @@ struct SharedTexture			// (A) name; 0x24 bytes (the shared texture bank: sb_Init
 #include "musicmgr.h"
 #include "concommand.h"
 #include "de_memory.h"
-#include "dsys_interface.h"
+#include "dsys.h"
 
 
 // Jupiter clientmgr.cpp: 'ObjectBank<LTLink> g_DLinkBank(64, 1024);' -- Client.exe 0xdf60..0xdfaf

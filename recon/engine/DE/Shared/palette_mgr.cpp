@@ -8,11 +8,9 @@
 // EDF7442F26DCBEF72C3B69B4560D0FA41D6C9DAFA45E603FB12BD32FE6EB2DD7.
 
 #include "bdefs.h"
+#include "de_memory.h"
 #include "dlink.h"
 #include "palette_lt1.h"
-extern void *dalloc(unsigned long);
-extern void *dalloc_z(unsigned long);
-extern void dfree(void *);
 #include <string.h>
 
 typedef void (*PaletteVisitorFn)(DEPalette *, void *);

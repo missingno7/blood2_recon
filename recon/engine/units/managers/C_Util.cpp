@@ -14,7 +14,7 @@
 #define __NETMGR_DRIVER_CALLS__ // This TU calls the existing RateTracker::Update API.
 #define __CLIENTSHELL_METHODS__
 #include "cutil_clientmgr_lt1.h"
-#include "dsys_interface.h"
+#include "dsys.h"
 #include "client_time_data.h"
 
 

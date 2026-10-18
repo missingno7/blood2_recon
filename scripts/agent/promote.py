@@ -286,7 +286,7 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 ledgercheck.status_report(apply=True)
                 report['result'] = 'PROMOTED %s (%s): %s; peers, NOT_LINKED/IGNORED facts, vtables, ' \
                                    'reproducibility and ledger protected.' % (
-                                       sym, A.tu_key(tu), 'strict in ' + ', '.join(gained) if gained
+                                       sym, A.tu_key(tu) if len(scope['tus']) == 1 else '%d TUs' % len(scope['tus']), 'strict in ' + ', '.join(gained) if gained
                                        else 'no new strict rows (neutral maintenance)')
                 report['result_file'] = str(K.write_receipt({'version':1, 'kind':'promotion', 'report':report}))
                 return report

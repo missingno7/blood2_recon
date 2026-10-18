@@ -802,6 +802,7 @@ clientde_impl.obj	?ci_End3D@@YAKXZ	0x7bc0	144	EXACT_MATCH	recon/engine/units/cli
 clientde_impl.obj	?ci_EndDeviceTrack@@YAKXZ	0x9130	64	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_EndOptimized2D@@YAKXZ	0x7b30	144	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_FindObjectsInSphere@@YAKPAV?$_CVector@M@@MPAPAVDObject@@KPAK2@Z	0x8b50	608	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
+clientde_impl.obj	?ci_FitPolyGrid@@YAKPAVDObject@@PAV?$_CVector@M@@111@Z	0xa8e0	368	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_FlipScreen@@YAKK@Z	0x7690	96	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_FormatString@@YAPAUHSTRING_t@@HZZ	0x8990	112	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_FreeDeviceBindings@@YAXPAUDeviceBinding_t@@@Z	0x9080	32	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp

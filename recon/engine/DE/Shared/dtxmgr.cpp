@@ -6,12 +6,11 @@
 // header and 20-byte mip records; no PFormat, virtual TextureData, command string,
 // separate image allocation or descendant skip-image-data mode.
 #include "bdefs.h"
+#include "de_memory.h"
 #include "dstream.h"
 #include "dlink.h"
 #include <string.h>
 
-extern void *dalloc(unsigned long);
-extern void dfree(void *);
 
 #define CURRENT_DTX_VERSION -2
 #define LT_RESTYPE_DTX 0

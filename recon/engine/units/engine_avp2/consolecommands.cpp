@@ -8,13 +8,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include "bdefs.h"
+#include "de_memory.h"
 #include "concommand.h"
 #include "dhashtable.h"
 #include "clientmgr_lt1.h"
 #include "render_host_lt1.h"
 
 
-#include "dsys_interface.h"
+#include "dsys.h"
 // OURS TU-private consumed views, measured in native callbacks. No shared-header context changes.
 struct FileRef_t { int m_FileType; char *m_pFilename; unsigned short m_FileID; };
 typedef FileRef_t FileRef;
@@ -523,7 +524,6 @@ void con_Set(int argc, char *argv[])
 }
 
 // Target-native c_InitConsoleCommands (RVA 0x17c00): 30 entries, 2 save functions, three callback slots.
-void dfree(void *);
 // OURS allocator-hook name; native callback17bf0 frees throughdfree.
 void c_ConsoleFree(void *p) { dfree(p); }
 

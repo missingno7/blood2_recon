@@ -12,11 +12,10 @@
 // Ours: the edits and comments.
 
 #include "bdefs.h"
+#include "de_memory.h"
 #include "load_pcx.h"
 
 
-extern void* dalloc(unsigned long size);
-extern void dfree(void *ptr);
 
 
 LoadedBitmap* pcx_Create(DStream *pStream)

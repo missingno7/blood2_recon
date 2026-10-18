@@ -6,6 +6,8 @@
 // OURS: recovered prefixes of LASM manager/function structures for source-level reconstruction.
 // Verified: eleven reconstructed LASM functions are strict in both shipping images; immediate-float helper at Server 0x11880 /25 B and Client 0x31b00 /32 B. The stack-top pointer is recovered; backing storage extent remains unresolved.
 
+#include "de_memory.h"
+
 struct __hhashtable;
 struct __hhashelement;
 struct LAsmMgr_t;
@@ -35,7 +37,6 @@ struct LAsmMgr_t {
     char function_name[100];                        // +0xa4
 };
 extern unsigned long lasm_AddUserFunction2(LAsmMgr_t *, char *, LAsmUserFunction, unsigned long);
-extern void *dalloc_z(unsigned long);
 // OURS: the remaining library/allocator declarations sit with the other file-scope externs, ahead of the VM
 // state (the original declared them through headers; internal_Printf codegen depends on their position).
 extern "C" int strcmp(const char *, const char *);
@@ -44,7 +45,6 @@ extern "C" void *memcpy(void *, const void *, unsigned int);
 extern "C" char *strcpy(char *, const char *);
 extern "C" char *strncpy(char *, const char *, unsigned int);
 extern "C" int sprintf(char *, const char *, ...);
-extern void *dalloc(unsigned long);
 #include <stdarg.h>
 extern "C" int vsprintf(char *, const char *, va_list);
 extern "C" void *memset(void *, int, unsigned int);
@@ -112,7 +112,6 @@ int lasm_SkipPast(char **text, char delimiter)
 
 
 
-extern void dfree(void *);
 
 unsigned long lasm_ClearFunction(LAsmMgr_t *mgr, LFunction_t *function)
 {

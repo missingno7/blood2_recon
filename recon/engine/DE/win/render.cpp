@@ -3,11 +3,12 @@
 #define __CLIENTSHELL_METHODS__ // CClientMgr::InitConsole is used by this TU.
 #define __LT1_PACKET_MEMBERS__   // OURS: packet.h TU-context guard (full LT1 CPacket member set; Shogo Linux symbols)
 #include "bdefs.h"
+#include "de_memory.h"
 #include "clientmgr_lt1.h"
 #include "dsys_interface.h"
 #include "concommand.h"
 #include "dstream.h"
-#include "quat_lt1.h"
+
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
@@ -94,11 +95,13 @@ struct SharedTexture {
     struct FileIdentifier_t *m_pFile;
 };
 #include "palette_lt1.h"
+// OURS: quaternion implementations follow the reconstructed renderer interfaces.
+// Descendant dependencies support this grouping; LT1 textual placement is unproven.
+#include "quat_lt1.h"
 struct TextureData_t;
 DRESULT dtx_Create(DStream *,DEPalMgr_t *,TextureData_t **,int);
 void dtx_Destroy(TextureData_t *);
 DStream *cf_OpenFileIdent(ClientFileMgr_t *,FileIdentifier_t *);
-void dfree(void *);
 DEPalMgr_t *pal_CreatePalMgr();
 void pal_DestroyPalMgr(DEPalMgr_t *);
 void pal_DeletePalette(DEPalMgr_t *,DEPalette *);

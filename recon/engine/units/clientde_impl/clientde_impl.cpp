@@ -23,6 +23,8 @@
 
 #define __CLIENTDE_IMPL_CPP__		// OURS: TU-context guard (netmgr_lt1.h CNetMgr / clientmgr_lt1.h CClientMgr members only this TU calls)
 #include "clientmgr_lt1.h"
+// OURS: direct owner of the dsi render API; original LT1 include placement is uncertain.
+#include "dsys.h"
 #include "render_host_lt1.h"
 #include "musicmgr.h"
 #include "soundmgr.h"
@@ -79,11 +81,6 @@ DRESULT	ci_RenderObjects(HLOCALOBJ hCamera, HLOCALOBJ *pObjects, int nObjects);
 DRESULT	ci_StartOptimized2D();
 DRESULT	ci_EndOptimized2D();
 DRESULT	ci_End3D();
-RMode* dsi_GetRenderModes();
-void	dsi_RelinquishRenderModes(RMode *pModes);
-DRESULT	dsi_SetRenderMode(RMode *pMode);
-DRESULT	dsi_GetRenderMode(RMode *pMode);
-DRESULT	dsi_ShutdownRender(DDWORD flags);
 FileEntry*	ci_GetFileList(char *pDirName);
 void	ic_FreeFileList(FileEntry *pHead);
 DRESULT	ci_GetWorldInfoString(char *pFilename, char *pInfoString, DDWORD maxLen, DDWORD *pActualLen);

@@ -8,7 +8,7 @@
 #include "dstream.h"
 #include <stdlib.h>
 #include <string.h>
-#include "dsys_interface.h"
+#include "dsys.h"
 
 #define DEMO_VERSION 0xF0F0AABC
 #define LT_OK 0

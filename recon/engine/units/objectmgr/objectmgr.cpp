@@ -103,12 +103,12 @@ DRESULT om_CreateAttachment(ObjectMgr *pMgr, DObject *pParent, WORD childID, int
 void BaseTerm(ObjectMgr *,DObject *);
 struct Model_t;
 extern void trk_Init(AnimTracker *, Model_t *, DDWORD);
-extern void dfree(void *);
 
 // OURS local concrete object views. C-style containment, offsets and initializer
 // operations are corroborated by B2.1 and Shogo ELF; member names follow the
 // AVP2 descendant where applicable. They do not refine any shared header.
 #include "sprite_lt1.h"
+#include "de_memory.h"
 struct SharedTexture;
 struct ObjectMgrBanksView_OURS
 {

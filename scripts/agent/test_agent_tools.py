@@ -1119,6 +1119,25 @@ class RegionTests(Base):
             self.assertIn(tu, consumers)
             self.assertGreater(len(consumers), 1)              # a shared header has several consumers
 
+    def test_tu_set_claims_every_listed_tu(self):
+        one = A.resolve_scope(tu_hint='Huffman.cpp')
+        both = A.resolve_scope(tu_hint='Huffman.cpp, bindmgr.cpp,Huffman.cpp')
+        self.assertEqual([A.tu_key(t) for t in both['tus']],
+                         [A.tu_key(one['tus'][0]), A.tu_key(A.find_tu(A.manifest(), 'bindmgr.cpp'))])
+        self.assertTrue(both['id'].startswith('tuset-'))
+        self.assertTrue(set(one['modules']) <= set(both['modules']))
+        patch = self.tmp/'set.json'
+        with S.tree(label='tuset-patch-test') as root:
+            man = A.manifest()
+            rel = A.tu_text_path(both['tus'][1])
+            data = (root/rel).read_bytes()
+            line = next(l for l in data.decode('latin-1').splitlines() if l.strip())
+            A.write_json(patch,{'edits':[{'file':rel,'base_sha256':A.sha(data),'old':line,'new':line+' '}]})
+            changed, *_ = SE.region_candidate(root,man,both,patch,True)
+            self.assertEqual(set(changed),{rel})
+            with self.assertRaisesRegex(ValueError,'outside claimed'):
+                SE.region_candidate(root,man,one,patch,True)
+
     def test_region_patch_cannot_escape_claimed_tu(self):
         scope = A.resolve_scope(tu_hint='Huffman.cpp')
         patch = self.tmp/'escape.json'

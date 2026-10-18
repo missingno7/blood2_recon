@@ -132,6 +132,8 @@ remain raw diagnostic facts and confer no strict code or runtime claim.
 ```powershell
 python scripts/agent/promote.py --tu Huffman.cpp candidates/my-lane/huffman.cpp
 python scripts/agent/promote.py FUNC candidates/my-lane/body.cpp
+python scripts/agent/mkpatch.py candidates/my-lane/pkg.json --worktree DIR   # hash-checked edits/creates
+python scripts/agent/promote.py --patch --tu A.cpp,B.cpp candidates/my-lane/pkg.json
 python scripts/agent/promote.py --recover
 python scripts/agent/test_agent_tools.py
 ```
@@ -144,6 +146,10 @@ of engverify or linker checks is part of consolidation. `--verify-only` is an in
 run; running it immediately before publication repeats the same three builds. `--allow-neutral`
 permits source maintenance with every protection retained. Function `--rva IMAGE=0xRVA` remains
 available; region location/flag/interface changes need reviewed manifest integration.
+`--patch` edits may touch the claimed TU texts, their private headers, shared headers of the include
+dependency graph and newly created headers that some manifest TU includes; anything else is refused. A
+comma-separated `--tu` set claims one coherent cross-TU region (a header layer plus its consumers); every
+consumer TU of a changed shared header is accounted for and all protections stay image-wide.
 
 One lock and a rollback journal publish ordinary source, accepted rows and generated details.
 Readers fail closed on a pending journal; recovery preserves concurrent edits. Locks/journals

@@ -401,7 +401,11 @@ def resolve_scope(func=None, tu_hint=None, cluster=None):
         tus = [t for t in manifest()['translation_units'] if t['source'] in sources]
         if not tus: raise ValueError('Cluster TUs are not in selected suite')
     elif tu_hint:
-        tus = [find_tu(manifest(),tu_hint)]
+        # A comma-separated TU set claims one coherent cross-TU region (e.g. a header layer plus its consumers).
+        tus = []
+        for k in [k.strip() for k in tu_hint.split(',') if k.strip()]:
+            t = find_tu(manifest(),k)
+            if all(tu_key(t) != tu_key(u) for u in tus): tus.append(t)
     else:
         raise ValueError('Supply FUNC, --tu NAME or --cluster ID')
     modules, functions = {}, []
@@ -429,7 +433,8 @@ def resolve_scope(func=None, tu_hint=None, cluster=None):
             for p in suites.manifest(suite)['translation_units']:
                 if p['source']==t['source'] and tu_obj(p)==tu_obj(t):
                     for m in p['modules']: modules.setdefault(m,{})
-    return {'id':cluster or tu_key(tus[0]), 'kind':'cluster' if cluster else 'TU',
+    sid = cluster or (tu_key(tus[0]) if len(tus) == 1 else 'tuset-' + digest(sorted(tu_key(t) for t in tus))[:12])
+    return {'id':sid, 'kind':'cluster' if cluster else 'TU',
             'tus':tus,'functions':functions,'modules':modules}
 
 

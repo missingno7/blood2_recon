@@ -6,9 +6,11 @@
 // Verified: Create/Destroy/InitTracker/UpdateTracker are EXACT_MATCH in Client.exe under the unchanged full-module verifier.
 // The cm_AddSharedTexture dependency is bound by call evidence; its implementation is outside this TU.
 
+// SIBLING_SOURCE_GUIDED: base declarations precede the sprite implementation.
+#include "bdefs.h"
+#include "de_memory.h"
 #include "sprite_lt1.h"
 
-void dfree(void *pMemory);
 
 void spr_Destroy(Sprite_t *pSprite)
 {
@@ -75,7 +77,6 @@ struct SharedTexture;
 struct FileRef_t { int m_FileType; char *m_pFilename; unsigned short m_FileID; };
 typedef FileRef_t FileRef;
 enum { FILE_CLIENTFILE = 1 };
-extern void *dalloc(unsigned long);
 extern SharedTexture *cm_AddSharedTexture(CClientMgr *, FileRef *);
 
 Sprite_t* spr_Create(CClientMgr *pClientMgr, DStream *pStream)

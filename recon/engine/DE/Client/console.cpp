@@ -25,7 +25,7 @@ struct TextLine { TextLine *prev, *next; uint32 color; char text[256]; };
 #include "load_pcx.h"
 #include "concommand.h"
 #include "client_de.h"
-#include "dsys_interface.h"
+#include "dsys.h"
 
 struct RenderStruct_t;
 struct ConsoleRenderView {

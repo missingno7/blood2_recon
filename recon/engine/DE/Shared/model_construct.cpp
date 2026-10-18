@@ -9,9 +9,9 @@
 // only byte offsets, stored values, allocation size and calls are directly observed.
 #include <string.h>
 #include "bdefs.h"
+#include "de_memory.h"
 #include "dstream.h"
 #include "server_de.h"
-extern void *dalloc(unsigned long);
 extern char g_EmptyString[];
 // OURS: storage view used to express observed offsets, not a recovered class declaration.
 struct ModelInit {
@@ -62,7 +62,6 @@ struct ModelCleanupView {
     ModelCleanupView *ours_children30;
     unsigned long ours_child_count34;
 };
-extern void dfree(void *);
 void model_ReleaseNestedStorage(ModelCleanupView *p)
 {
     unsigned long i;
@@ -349,8 +348,6 @@ typedef struct Model_t Model;
 struct ModelAnim_t;
 struct ModelNodeStorageView;
 
-extern void *dalloc(unsigned long);
-extern void dfree(void *);
 extern void model_ReleaseNodeTreeStorage(ModelNodeStorageView *);
 extern BOOL cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer,
                      char **argPointers, int *nArgs);
@@ -570,7 +567,6 @@ extern unsigned long g_ModelGeometryMemory, g_ModelAnimationMemory;
 struct Model_t;
 typedef struct Model_t Model;
 
-extern void *dalloc(unsigned long);
 extern char *model_AddToStringList(Model *pModel, char *pString); // Shogo symbol, medium confidence.
 
 // OURS: fixed-width vertex bytes used by model geometry helper 0x36960.
@@ -751,8 +747,6 @@ void model_LoadNode(Model *pModel, OursModelNode38 *pNode, DStream *pStream)
 struct AnimTracker_t;
 struct ModelAnimKeyFrameView;
 
-extern void *dalloc(unsigned long);
-extern void dfree(void *);
 extern char *model_AddToStringList(Model *, char *);
 extern void model_TermAnimationRecord(ModelAnim_t *); // Client 0x38a70; OURS helper identity.
 extern DRESULT nexus_SendMessage(Nexus *pNexus, int msg, void *pUserData); // nexus.cpp (Client 0x41850, Server 0x1a318)

@@ -4,7 +4,7 @@
 #include "bdefs.h"
 #include "clientmgr_lt1.h"
 #include "render_host_lt1.h"
-#include "dsys_interface.h"
+#include "dsys.h"
 #include "struct_bank.h"
 #include <windows.h>
 #include <mmsystem.h>
