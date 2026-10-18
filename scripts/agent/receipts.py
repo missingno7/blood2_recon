@@ -258,8 +258,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.missing_facts:
         import sys
-        sys.stdout.buffer.write(''.join(x + '
-' for x in missing_facts()).encode())
+        sys.stdout.buffer.write(''.join(x + '\n' for x in missing_facts()).encode())
     elif args.stage:
         import sys
         sys.stdout.buffer.write(''.join(x + '\n' for x in stage_list(args.stage)).encode())   # LF on Windows too
