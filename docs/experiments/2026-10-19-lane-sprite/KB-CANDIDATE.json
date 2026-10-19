@@ -1,0 +1,50 @@
+{
+  "kind": "compiler-rule-candidate",
+  "compiler": "icl",
+  "proposed_id": "ICL-LOC-fixed-packet-members",
+  "tier": "INDICATED",
+  "scope": "lowered fixed-home automatic packets",
+  "applies": {
+    "toolchain": "Intel C/C++ 3.0",
+    "opt": "O2 with interprocedural optimization"
+  },
+  "title": "An address-taken scalar member inherits its container packet home; distinguish fixed packets from later spills",
+  "symptoms": {
+    "any": ["stack_slot_differs", "displacement_differs", "frame_differs"]
+  },
+  "construct": "Identify the containing automatic packet, its allocation class, size, alignment and lowest surviving referencing operation ID. Within the observed fixed-packet allocation stream, allocate by increasing ID with alignment; derive a member home by adding its field offset. Account separately for an already allocated argument/inline-input prefix and for later code-generator spill growth.",
+  "explanation": "A scalar whose address is taken can receive a fixed packet home just like an array or aggregate. Its member displacement is not determined by the first machine store or by the register allocator's later spill decisions. Source declaration order is inert when lowering produces the same references. Moving only a definition into an inline helper is insufficient if surviving caller address-taking uses still have earlier IDs; moving lexical ownership and every use can change the allocation rank. This extends the existing array/aggregate operation-ID rule; it is not a claim that all compiler-generated automatic packets share one allocation stream.",
+  "experiment": "Print the lowered graph and routine symbol table immediately before the final front-end phase. Build an aligned prefix-sum model from the packet references, and compare every predicted offset with the symbol table. Use major-state and code-generator traces to separate fixed automatic storage from subsequent register/spill frame growth. Preregister a source ownership change and predict its packet displacement from the model before compiling it.",
+  "not_when": "Do not apply the fixed-packet order blindly to outgoing argument blocks, eagerly allocated inline-argument copies, register-only values, or later spills. Do not infer an original source expression from the required packet order alone. A correct member home does not prove code bytes, data references, helper ownership, or peer safety.",
+  "diagnostics": {
+    "fixed_graph": "-Qoption,2,-mP2OPT_show_graph_pre_phase3=TRUE",
+    "fixed_symbols": "-Qoption,2,-mP2OPT_show_routine_symtab_pre_phase3=TRUE",
+    "automatic_cursor": "-Qoption,2,-mP2OPT_show_major_states=TRUE",
+    "codegen_stages": ["-Qoption,2,-mP3OPT_show_debug_trace=TRUE", "-Qoption,2,-mP3OPT_pcg_debug_level=255"]
+  },
+  "evidence": {
+    "base_rule": "ICL-LOC-04",
+    "source": "candidates/lane-sprite/winner.cpp",
+    "source_sha256": "041dd97f4a2654d69bd26f39c6b5bcf223b4b218ad8af5e7f1e12584d8519458",
+    "routine": "d3d.ren drawsprite.obj r_DrawSprite, manifest entry RVA0x307b0",
+    "model": "candidates/lane-sprite/r2-model-validation.json",
+    "model_result": "55 of55 fixed-packet offsets predicted in each of winner, declaration control, output-only ownership control and all-use tail ownership control;220 of220 total, four related contexts rather than independent corpus routines.",
+    "byte_field": "color is a4-byte address-taken packet at automatic offset0x3f4. Its alpha member has offset3; with final frame origin EBP-0x910, the home is EBP-0x519. Native color offset0x57c yields EBP-0x391.",
+    "exact_difference": "Native has two additional200-byte plane arrays before color, while the4-byte cursor and count move after color:400-8=392=0x188 bytes. Native right/bottom homes and cursor/count homes were mapped from same-offset, same-shaped instruction evidence, not assumed from source order.",
+    "control_1": "r2-declaration-control: predicted unchanged ID610 and offset0x3f4; observed unchanged raw target code/relocations and alpha-0x519.",
+    "control_2": "r2-output-ownership: attempted late definitions, but caller address uses survive at IDs334/343 before color611. Proposed source-to-rank prediction falsified; packet prefix-sum model still exact. Alpha stays-0x519.",
+    "control_3": "r2-tail-ownership: declaration and all uses moved together. Predicted offset0x3ec and alpha-0x521; observed exactly those homes, color ID562, cursor/count IDs1500/1520. Body9392/frame0x920, residue834 rather than816;12 of14 local accepted-peer raw identities retained, so rejected as a source winner.",
+    "trace_observations": "Major states: fixed automatic cursor1968=0x7b0. PCG stage frame1988 initially,2272 after allocation,2320 after scheduling. Machine reservation2336=0x920. No spill allocation occupies the alpha-gap interval; its objects are already assigned fixed packets.",
+    "trace_code_identity": "The graph/post-phase/major-state/PCG print-only outputs reproduce the winner target raw code and relocation identities. The compiler was not modified.",
+    "artifacts": [
+      "candidates/lane-sprite/r2-frame-assignment.txt",
+      "candidates/lane-sprite/winner-r2-packets.json",
+      "candidates/lane-sprite/r2-native-packet-map.json",
+      "candidates/lane-sprite/r2-traces/major.txt",
+      "candidates/lane-sprite/r2-traces/billboard-pcg.txt",
+      "candidates/lane-sprite/r2-spill-accesses.json",
+      "candidates/lane-sprite/r2-local-strict-peer-identities.json"
+    ],
+    "remaining_uncertainty": "No evidence-backed ordinary source property has yet been found that supplies the two missing early live array references, the native cursor/count rank, and all protected peer materialization together. The native home is an exact IR-order requirement, not a recovered source recipe. No new strict claim follows."
+  }
+}

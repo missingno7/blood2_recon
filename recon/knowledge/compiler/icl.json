@@ -266,6 +266,38 @@
    "keywords": "array frame slot order operation id ir graph packet allocation icl show_graph"
   },
   {
+   "id": "ICL-LOC-05",
+   "section": "locals",
+   "tier": "INDICATED",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Address-taken scalars and small aggregates get fixed packet homes in the same operation-ID stream; a member inherits its packet base",
+   "symptoms": {
+    "any": [
+     "stack_slot_differs",
+     "frame_differs",
+     "displacement_differs"
+    ]
+   },
+   "symptom": "A byte/scalar home (e.g. a colour channel) is at a different frame offset although the frame size matches; the differing slot is a member of an address-taken scalar/aggregate, not a spill.",
+   "construct": "The lowest surviving IR operation id referencing each fixed packet (arrays, aggregates AND address-taken scalars), after inlining/lowering/CSE; the field offset of the member inside its packet.",
+   "explanation": "Fixed-home automatic packets are allocated by an aligned prefix sum: visit surviving references in increasing operation id, place each not-yet-allocated containing packet at the cursor with its alignment, advance by its size; a member's home is the packet base plus its field offset. A leading group (outgoing argument block, then eagerly allocated inline-argument input copies, 8-aligned) is allocated before this stream, and register homes/spills are added later by the code generator (frame growth at register allocation and scheduling), so neither belongs to the operation-id order. Consequently an offset discrepancy decomposes exactly into whole packets that rank on the other side: find which packets the native layout places earlier and the source construct that gives them earlier references. Moving a definition into an inline helper is not enough while the caller's address-taking uses keep earlier ids. Declaration order is inert when lowering yields the same references.",
+   "experiment": "Print the lowered graph and routine symbol table before phase 3 (`-Qoption,2,-mP2OPT_show_graph_pre_phase3=TRUE`, `-mP2OPT_show_routine_symtab_pre_phase3=TRUE`); the automatic cursor with `-mP2OPT_show_major_states=TRUE`; code-generator frame stages with `-Qoption,2,-mP3OPT_show_debug_trace=TRUE -Qoption,2,-mP3OPT_pcg_debug_level=255` (print-only: identical target code). Model the prefix sum, check it predicts every packet offset, express the native-vs-ours offset as a sum of packet sizes, then preregister the source change that reorders exactly those packets.",
+   "not_when": "Outgoing argument blocks, inline-argument input copies, register-only values and later spills are outside this stream. The required packet order does not by itself identify the original source expression; a correct home proves no code bytes or peer safety.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "r_DrawSprite billboard (d3d.ren drawsprite.obj): 55/55 packet offsets predicted in four related contexts (220/220); colour packet at automatic 0x3f4, alpha member +3 -> EBP-0x519 vs native -0x391; the 392-byte gap = 2*200 - 2*4: native ranks the right and bottom classification arrays before the colour/cursor/count packets [frame origin EBP-0x910, reservation 0x920]",
+      "image": "d3d.ren",
+      "ref": "docs/experiments/2026-10-19-lane-sprite/REPORT.md (Round 2), r2_model.py, r2-model-validation.json (Codex lane lane-sprite, 2026-10-19)"
+     }
+    ]
+   },
+   "keywords": "icl frame packet address-taken scalar member alpha colour slot prefix sum operation id stack home spill argument block inline copy"
+  },
+  {
    "id": "ICL-ORD-01",
    "section": "order",
    "tier": "PROVEN",

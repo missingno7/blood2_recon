@@ -1,0 +1,109 @@
+offset  EBP          size first-id packet
+0000   -0x910..-0x8f8   24    18 _2_24_2ab_p_1
+0018   -0x8f8..-0x8f4    4   621 _2_24_2INLINE_149
+0020   -0x8f0..-0x8ec    4   630 _2_24_2INLINE_150
+0028   -0x8e8..-0x8e4    4   639 _2_24_2INLINE_151
+0030   -0x8e0..-0x8dc    4   650 _2_24_2INLINE_162
+0038   -0x8d8..-0x8d4    4   655 _2_24_2INLINE_161
+0040   -0x8d0..-0x8cc    4   657 _2_24_2INLINE_160
+0048   -0x8c8..-0x8c4    4  1857 _2_24_2INLINE_168
+0050   -0x8c0..-0x8bc    4  1873 _2_24_2INLINE_169
+0058   -0x8b8..-0x8b4    4  1889 _2_24_2INLINE_170
+0060   -0x8b0..-0x8ac    4  1905 _2_24_2INLINE_171
+0068   -0x8a8..-0x8a4    4  2160 _2_24_2INLINE_174
+0070   -0x8a0..-0x89c    4  2176 _2_24_2INLINE_175
+0078   -0x898..-0x894    4  2192 _2_24_2INLINE_176
+0080   -0x890..-0x88c    4  2208 _2_24_2INLINE_177
+0088   -0x888..-0x884    4  2461 _2_24_2INLINE_180
+0090   -0x880..-0x87c    4  2477 _2_24_2INLINE_181
+0098   -0x878..-0x874    4  2493 _2_24_2INLINE_182
+00a0   -0x870..-0x86c    4  2509 _2_24_2INLINE_183
+00a8   -0x868..-0x864    4  2762 _2_24_2INLINE_186
+00b0   -0x860..-0x85c    4  2778 _2_24_2INLINE_187
+00b8   -0x858..-0x854    4  2794 _2_24_2INLINE_188
+00c0   -0x850..-0x84c    4  2810 _2_24_2INLINE_189
+00c8   -0x848..-0x844    4  3065 _2_24_2INLINE_192
+00d0   -0x840..-0x83c    4  3081 _2_24_2INLINE_193
+00d8   -0x838..-0x834    4  3097 _2_24_2INLINE_194
+00e0   -0x830..-0x82c    4  3113 _2_24_2INLINE_195
+00e8   -0x828..-0x824    4  3355 _2_24_2INLINE_198
+00f0   -0x820..-0x81c    4  3371 _2_24_2INLINE_199
+00f8   -0x818..-0x814    4  3387 _2_24_2INLINE_200
+0100   -0x810..-0x80c    4  3403 _2_24_2INLINE_201
+0104   -0x80c..-0x78c  128     1 verts_7051.0.13.39
+0184   -0x78c..-0x788    4    77 fogColor_7051.0.13.39
+0188   -0x788..-0x77c   12    79 vCameraPos_7051.0.13.39
+0194   -0x77c..-0x6b4  200   208 bInside_7065.0.17.71
+025c   -0x6b4..-0x5ec  200   211 bInside_7074.0.18.77
+0324   -0x5ec..-0x524  200   214 bInside_7083.0.19.83
+03ec   -0x524..-0x520    4   270 nVerts_7051.0.13.39
+03f0   -0x520..-0x51c    4   340 pVerts_7051.0.13.39
+03f4   -0x51c..-0x518    4   610 color_7051.0.13.39
+03f8   -0x518..-0x514    4   623 nResult_6856.0.7.54
+03fc   -0x514..-0x510    4   632 nResult_6856.0.7.55
+0400   -0x510..-0x50c    4   640 nResult_6856.0.7.56
+0404   -0x50c..-0x508    4   643 nResult_6856.0.7.67
+0408   -0x508..-0x504    4   646 nResult_6856.0.7.66
+040c   -0x504..-0x4f8   12   649 c_7176.0.26.50
+0418   -0x4f8..-0x4f4    4   651 nResult_6856.0.7.65
+041c   -0x4f4..-0x4f0    4   666 lightRGB_7176.0.26.50
+0420   -0x4f0..-0x4e4   12   669 add_7176.0.26.50
+042c   -0x4e4..-0x4cc   24   746 ySamples_7179.0.26.50
+0444   -0x4cc..-0x4b4   24   958 xySamples_7179.0.26.50
+045c   -0x4b4..-0x454   96   992 samples_7179.0.26.50
+04bc   -0x454..-0x448   12  1182 finalColor_7179.0.26.50
+04c8   -0x448..-0x43c   12  1237 fSamplePt_7179.0.26.50
+04d4   -0x43c..-0x430   12  1258 vInv_7179.0.26.50
+04e0   -0x430..-0x424   12  1261 gridCoords_7179.0.26.50
+04ec   -0x424..-0x420    4  1546 pOut_7168.0.23.70
+04f0   -0x420..-0x41c    4  1548 pVerts_7168.0.23.70
+04f4   -0x41c..-0x418    4  1550 nVerts_7168.0.23.70
+04f8   -0x418..-0x350  200  1648 bInside_7092.0.20.89
+05c0   -0x350..-0x34c    4  1863 nResult_6856.0.7.73
+05c4   -0x34c..-0x348    4  1879 nResult_6856.0.7.74
+05c8   -0x348..-0x344    4  1895 nResult_6856.0.7.75
+05cc   -0x344..-0x340    4  1908 nResult_6856.0.7.76
+05d0   -0x340..-0x278  200  1938 bInside_7101.0.21.95
+0698   -0x278..-0x274    4  2166 nResult_6856.0.7.79
+069c   -0x274..-0x270    4  2182 nResult_6856.0.7.80
+06a0   -0x270..-0x26c    4  2198 nResult_6856.0.7.81
+06a4   -0x26c..-0x268    4  2211 nResult_6856.0.7.82
+06a8   -0x268..-0x1a0  200  2241 bInside_7110.0.22.101
+0770   -0x1a0..-0x19c    4  2467 nResult_6856.0.7.85
+0774   -0x19c..-0x198    4  2483 nResult_6856.0.7.86
+0778   -0x198..-0x194    4  2499 nResult_6856.0.7.87
+077c   -0x194..-0x190    4  2512 nResult_6856.0.7.88
+0780   -0x190..-0x18c    4  2768 nResult_6856.0.7.91
+0784   -0x18c..-0x188    4  2784 nResult_6856.0.7.92
+0788   -0x188..-0x184    4  2800 nResult_6856.0.7.93
+078c   -0x184..-0x180    4  2813 nResult_6856.0.7.94
+0790   -0x180..-0x17c    4  3071 nResult_6856.0.7.97
+0794   -0x17c..-0x178    4  3087 nResult_6856.0.7.98
+0798   -0x178..-0x174    4  3103 nResult_6856.0.7.99
+079c   -0x174..-0x170    4  3116 nResult_6856.0.7.100
+07a0   -0x170..-0x16c    4  3361 nResult_6856.0.7.103
+07a4   -0x16c..-0x168    4  3377 nResult_6856.0.7.104
+07a8   -0x168..-0x164    4  3393 nResult_6856.0.7.105
+07ac   -0x164..-0x160    4  3406 nResult_6856.0.7.106
+INTERVAL -0x51c..-0x390
+{"name": "color_7051.0.13.39", "size": 4, "offset": 1012, "ebp_start": -1308, "ebp_end": -1304, "align": "0 MOD 4", "first_id": 610, "first_reference": "610 ADD.NV.I32 853 t145 offset(color_7051_V2819.0.13.39)=0x000003f4(P32) t4"}
+{"name": "nResult_6856.0.7.54", "size": 4, "offset": 1016, "ebp_start": -1304, "ebp_end": -1300, "align": "0 MOD 4", "first_id": 623, "first_reference": "623 LD.NV.ND.NREG.SI32 957 t153 t4 offset(nResult_6856_V27b2.0.7.54)=0x000003f8(P32) nResult_6856_V27b2.0.7.54"}
+{"name": "nResult_6856.0.7.55", "size": 4, "offset": 1020, "ebp_start": -1300, "ebp_end": -1296, "align": "0 MOD 4", "first_id": 632, "first_reference": "632 LD.NV.ND.NREG.SI32 958 t159 t4 offset(nResult_6856_V27b2.0.7.55)=0x000003fc(P32) nResult_6856_V27b2.0.7.55"}
+{"name": "nResult_6856.0.7.56", "size": 4, "offset": 1024, "ebp_start": -1296, "ebp_end": -1292, "align": "0 MOD 4", "first_id": 640, "first_reference": "640 LD.NV.ND.NREG.SI32 959 t165 t4 offset(nResult_6856_V27b2.0.7.56)=0x00000400(P32) nResult_6856_V27b2.0.7.56"}
+{"name": "nResult_6856.0.7.67", "size": 4, "offset": 1028, "ebp_start": -1292, "ebp_end": -1288, "align": "0 MOD 4", "first_id": 643, "first_reference": "643 LD.NV.ND.NREG.SI32 1076 t1173 t4 offset(nResult_6856_V27b2.0.7.67)=0x00000404(P32) nResult_6856_V27b2.0.7.67"}
+{"name": "nResult_6856.0.7.66", "size": 4, "offset": 1032, "ebp_start": -1288, "ebp_end": -1284, "align": "0 MOD 4", "first_id": 646, "first_reference": "646 LD.NV.ND.NREG.SI32 1076 t1170 t4 offset(nResult_6856_V27b2.0.7.66)=0x00000408(P32) nResult_6856_V27b2.0.7.66"}
+{"name": "c_7176.0.26.50", "size": 12, "offset": 1036, "ebp_start": -1284, "ebp_end": -1272, "align": "0 MOD 4", "first_id": 649, "first_reference": "649 LD.NV.ND.NREG.F32 1076 t1172 t4 offset(c_7176_V28e6.0.26.50)=0x00000414(P32) c_7176_V28e6.0.26.50"}
+{"name": "nResult_6856.0.7.65", "size": 4, "offset": 1048, "ebp_start": -1272, "ebp_end": -1268, "align": "0 MOD 4", "first_id": 651, "first_reference": "651 LD.NV.ND.NREG.SI32 1076 t1167 t4 offset(nResult_6856_V27b2.0.7.65)=0x00000418(P32) nResult_6856_V27b2.0.7.65"}
+{"name": "lightRGB_7176.0.26.50", "size": 4, "offset": 1052, "ebp_start": -1268, "ebp_end": -1264, "align": "0 MOD 4", "first_id": 666, "first_reference": "666 LD.NV.ND.NREG.I8 1074 t1161 t4 offset(lightRGB_7176_V28e8.0.26.50)=0x0000041c(P32) lightRGB_7176_V28e8.0.26.50"}
+{"name": "add_7176.0.26.50", "size": 12, "offset": 1056, "ebp_start": -1264, "ebp_end": -1252, "align": "0 MOD 4", "first_id": 669, "first_reference": "669 LD.NV.ND.NREG.F32 1074 t1164 t4 offset(add_7176_V28e2.0.26.50)=0x00000428(P32) add_7176_V28e2.0.26.50"}
+{"name": "ySamples_7179.0.26.50", "size": 24, "offset": 1068, "ebp_start": -1252, "ebp_end": -1228, "align": "0 MOD 4", "first_id": 746, "first_reference": "746 ADD.NV.SI32 1022 t12 offset(ySamples_7179_V2900.0.26.50)=0x0000042c(P32) t4"}
+{"name": "xySamples_7179.0.26.50", "size": 24, "offset": 1092, "ebp_start": -1228, "ebp_end": -1204, "align": "0 MOD 4", "first_id": 958, "first_reference": "958 ADD.NV.SI32 1034 t9 offset(xySamples_7179_V2908.0.26.50)=0x00000444(P32) t4"}
+{"name": "samples_7179.0.26.50", "size": 96, "offset": 1116, "ebp_start": -1204, "ebp_end": -1108, "align": "0 MOD 4", "first_id": 992, "first_reference": "992 ST.NV.F32 995 t976 0(SI32) t15 samples_7179_V28f8.0.26.50"}
+{"name": "finalColor_7179.0.26.50", "size": 12, "offset": 1212, "ebp_start": -1108, "ebp_end": -1096, "align": "0 MOD 4", "first_id": 1182, "first_reference": "1182 ST.NV.F32 1061 t1105 t4 offset(finalColor_7179_V2910.0.26.50)=0x000004bc(P32) finalColor_7179_V2910.0.26.50"}
+{"name": "fSamplePt_7179.0.26.50", "size": 12, "offset": 1224, "ebp_start": -1096, "ebp_end": -1084, "align": "0 MOD 4", "first_id": 1237, "first_reference": "1237 LD.NV.ND.NREG.F32 987 t939 t4 offset(fSamplePt_7179_V28f0.0.26.50)=0x000004c8(P32) fSamplePt_7179_V28f0.0.26.50"}
+{"name": "vInv_7179.0.26.50", "size": 12, "offset": 1236, "ebp_start": -1084, "ebp_end": -1072, "align": "0 MOD 4", "first_id": 1258, "first_reference": "1258 ST.NV.F32 990 t957 t4 offset(vInv_7179_V290c.0.26.50)=0x000004d4(P32) vInv_7179_V290c.0.26.50"}
+{"name": "gridCoords_7179.0.26.50", "size": 12, "offset": 1248, "ebp_start": -1072, "ebp_end": -1060, "align": "0 MOD 4", "first_id": 1261, "first_reference": "1261 LD.NV.ND.NREG.SI32 994 t960 t16 8(SI32) gridCoords_7179_V2914.0.26.50"}
+{"name": "pOut_7168.0.23.70", "size": 4, "offset": 1260, "ebp_start": -1060, "ebp_end": -1056, "align": "0 MOD 4", "first_id": 1546, "first_reference": "1546 ST.NV.I32 266 t198 t4 offset(pOut_7168_V28a5.0.23.70)=0x000004ec(P32) pOut_7168_V28a5.0.23.70"}
+{"name": "pVerts_7168.0.23.70", "size": 4, "offset": 1264, "ebp_start": -1056, "ebp_end": -1052, "align": "0 MOD 4", "first_id": 1548, "first_reference": "1548 ST.NV.I32 267 t199 t4 offset(pVerts_7168_V28a4.0.23.70)=0x000004f0(P32) pVerts_7168_V28a4.0.23.70"}
+{"name": "nVerts_7168.0.23.70", "size": 4, "offset": 1268, "ebp_start": -1052, "ebp_end": -1048, "align": "0 MOD 4", "first_id": 1550, "first_reference": "1550 ST.NV.SI32 268 t200 t4 offset(nVerts_7168_V28a6.0.23.70)=0x000004f4(P32) nVerts_7168_V28a6.0.23.70"}
+{"name": "bInside_7092.0.20.89", "size": 200, "offset": 1272, "ebp_start": -1048, "ebp_end": -848, "align": "0 MOD 4", "first_id": 1648, "first_reference": "1648 ADD.NV.SI32 14 t19 offset(bInside_7092_V2871.0.20.89)=0x000004f8(P32) t4"}

@@ -1,0 +1,1574 @@
+{
+ "winner": {
+  "preallocated_prefix": 260,
+  "fixed_packets": 55,
+  "all_predicted_offsets_match": true,
+  "predicted_auto_end": 1968,
+  "observations": [
+   {
+    "name": "verts_7051.0.13.39",
+    "first_id": 1,
+    "predicted": 260,
+    "observed": 260,
+    "matches": true
+   },
+   {
+    "name": "fogColor_7051.0.13.39",
+    "first_id": 77,
+    "predicted": 388,
+    "observed": 388,
+    "matches": true
+   },
+   {
+    "name": "vCameraPos_7051.0.13.39",
+    "first_id": 79,
+    "predicted": 392,
+    "observed": 392,
+    "matches": true
+   },
+   {
+    "name": "bInside_7065.0.17.71",
+    "first_id": 208,
+    "predicted": 404,
+    "observed": 404,
+    "matches": true
+   },
+   {
+    "name": "bInside_7074.0.18.77",
+    "first_id": 211,
+    "predicted": 604,
+    "observed": 604,
+    "matches": true
+   },
+   {
+    "name": "bInside_7083.0.19.83",
+    "first_id": 214,
+    "predicted": 804,
+    "observed": 804,
+    "matches": true
+   },
+   {
+    "name": "nVerts_7051.0.13.39",
+    "first_id": 270,
+    "predicted": 1004,
+    "observed": 1004,
+    "matches": true
+   },
+   {
+    "name": "pVerts_7051.0.13.39",
+    "first_id": 340,
+    "predicted": 1008,
+    "observed": 1008,
+    "matches": true
+   },
+   {
+    "name": "color_7051.0.13.39",
+    "first_id": 610,
+    "predicted": 1012,
+    "observed": 1012,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.54",
+    "first_id": 623,
+    "predicted": 1016,
+    "observed": 1016,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.55",
+    "first_id": 632,
+    "predicted": 1020,
+    "observed": 1020,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.56",
+    "first_id": 640,
+    "predicted": 1024,
+    "observed": 1024,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.67",
+    "first_id": 643,
+    "predicted": 1028,
+    "observed": 1028,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.66",
+    "first_id": 646,
+    "predicted": 1032,
+    "observed": 1032,
+    "matches": true
+   },
+   {
+    "name": "c_7176.0.26.50",
+    "first_id": 649,
+    "predicted": 1036,
+    "observed": 1036,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.65",
+    "first_id": 651,
+    "predicted": 1048,
+    "observed": 1048,
+    "matches": true
+   },
+   {
+    "name": "lightRGB_7176.0.26.50",
+    "first_id": 666,
+    "predicted": 1052,
+    "observed": 1052,
+    "matches": true
+   },
+   {
+    "name": "add_7176.0.26.50",
+    "first_id": 669,
+    "predicted": 1056,
+    "observed": 1056,
+    "matches": true
+   },
+   {
+    "name": "ySamples_7179.0.26.50",
+    "first_id": 746,
+    "predicted": 1068,
+    "observed": 1068,
+    "matches": true
+   },
+   {
+    "name": "xySamples_7179.0.26.50",
+    "first_id": 958,
+    "predicted": 1092,
+    "observed": 1092,
+    "matches": true
+   },
+   {
+    "name": "samples_7179.0.26.50",
+    "first_id": 992,
+    "predicted": 1116,
+    "observed": 1116,
+    "matches": true
+   },
+   {
+    "name": "finalColor_7179.0.26.50",
+    "first_id": 1182,
+    "predicted": 1212,
+    "observed": 1212,
+    "matches": true
+   },
+   {
+    "name": "fSamplePt_7179.0.26.50",
+    "first_id": 1237,
+    "predicted": 1224,
+    "observed": 1224,
+    "matches": true
+   },
+   {
+    "name": "vInv_7179.0.26.50",
+    "first_id": 1258,
+    "predicted": 1236,
+    "observed": 1236,
+    "matches": true
+   },
+   {
+    "name": "gridCoords_7179.0.26.50",
+    "first_id": 1261,
+    "predicted": 1248,
+    "observed": 1248,
+    "matches": true
+   },
+   {
+    "name": "pOut_7168.0.23.70",
+    "first_id": 1546,
+    "predicted": 1260,
+    "observed": 1260,
+    "matches": true
+   },
+   {
+    "name": "pVerts_7168.0.23.70",
+    "first_id": 1548,
+    "predicted": 1264,
+    "observed": 1264,
+    "matches": true
+   },
+   {
+    "name": "nVerts_7168.0.23.70",
+    "first_id": 1550,
+    "predicted": 1268,
+    "observed": 1268,
+    "matches": true
+   },
+   {
+    "name": "bInside_7092.0.20.89",
+    "first_id": 1648,
+    "predicted": 1272,
+    "observed": 1272,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.73",
+    "first_id": 1863,
+    "predicted": 1472,
+    "observed": 1472,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.74",
+    "first_id": 1879,
+    "predicted": 1476,
+    "observed": 1476,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.75",
+    "first_id": 1895,
+    "predicted": 1480,
+    "observed": 1480,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.76",
+    "first_id": 1908,
+    "predicted": 1484,
+    "observed": 1484,
+    "matches": true
+   },
+   {
+    "name": "bInside_7101.0.21.95",
+    "first_id": 1938,
+    "predicted": 1488,
+    "observed": 1488,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.79",
+    "first_id": 2166,
+    "predicted": 1688,
+    "observed": 1688,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.80",
+    "first_id": 2182,
+    "predicted": 1692,
+    "observed": 1692,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.81",
+    "first_id": 2198,
+    "predicted": 1696,
+    "observed": 1696,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.82",
+    "first_id": 2211,
+    "predicted": 1700,
+    "observed": 1700,
+    "matches": true
+   },
+   {
+    "name": "bInside_7110.0.22.101",
+    "first_id": 2241,
+    "predicted": 1704,
+    "observed": 1704,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.85",
+    "first_id": 2467,
+    "predicted": 1904,
+    "observed": 1904,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.86",
+    "first_id": 2483,
+    "predicted": 1908,
+    "observed": 1908,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.87",
+    "first_id": 2499,
+    "predicted": 1912,
+    "observed": 1912,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.88",
+    "first_id": 2512,
+    "predicted": 1916,
+    "observed": 1916,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.91",
+    "first_id": 2768,
+    "predicted": 1920,
+    "observed": 1920,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.92",
+    "first_id": 2784,
+    "predicted": 1924,
+    "observed": 1924,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.93",
+    "first_id": 2800,
+    "predicted": 1928,
+    "observed": 1928,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.94",
+    "first_id": 2813,
+    "predicted": 1932,
+    "observed": 1932,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.97",
+    "first_id": 3071,
+    "predicted": 1936,
+    "observed": 1936,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.98",
+    "first_id": 3087,
+    "predicted": 1940,
+    "observed": 1940,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.99",
+    "first_id": 3103,
+    "predicted": 1944,
+    "observed": 1944,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.100",
+    "first_id": 3116,
+    "predicted": 1948,
+    "observed": 1948,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.103",
+    "first_id": 3361,
+    "predicted": 1952,
+    "observed": 1952,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.104",
+    "first_id": 3377,
+    "predicted": 1956,
+    "observed": 1956,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.105",
+    "first_id": 3393,
+    "predicted": 1960,
+    "observed": 1960,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.106",
+    "first_id": 3406,
+    "predicted": 1964,
+    "observed": 1964,
+    "matches": true
+   }
+  ]
+ },
+ "r2-declaration-control": {
+  "preallocated_prefix": 260,
+  "fixed_packets": 55,
+  "all_predicted_offsets_match": true,
+  "predicted_auto_end": 1968,
+  "observations": [
+   {
+    "name": "verts_7051.0.13.39",
+    "first_id": 1,
+    "predicted": 260,
+    "observed": 260,
+    "matches": true
+   },
+   {
+    "name": "fogColor_7051.0.13.39",
+    "first_id": 77,
+    "predicted": 388,
+    "observed": 388,
+    "matches": true
+   },
+   {
+    "name": "vCameraPos_7051.0.13.39",
+    "first_id": 79,
+    "predicted": 392,
+    "observed": 392,
+    "matches": true
+   },
+   {
+    "name": "bInside_7065.0.17.71",
+    "first_id": 208,
+    "predicted": 404,
+    "observed": 404,
+    "matches": true
+   },
+   {
+    "name": "bInside_7074.0.18.77",
+    "first_id": 211,
+    "predicted": 604,
+    "observed": 604,
+    "matches": true
+   },
+   {
+    "name": "bInside_7083.0.19.83",
+    "first_id": 214,
+    "predicted": 804,
+    "observed": 804,
+    "matches": true
+   },
+   {
+    "name": "nVerts_7051.0.13.39",
+    "first_id": 270,
+    "predicted": 1004,
+    "observed": 1004,
+    "matches": true
+   },
+   {
+    "name": "pVerts_7051.0.13.39",
+    "first_id": 340,
+    "predicted": 1008,
+    "observed": 1008,
+    "matches": true
+   },
+   {
+    "name": "color_7051.0.13.39",
+    "first_id": 610,
+    "predicted": 1012,
+    "observed": 1012,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.54",
+    "first_id": 623,
+    "predicted": 1016,
+    "observed": 1016,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.55",
+    "first_id": 632,
+    "predicted": 1020,
+    "observed": 1020,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.56",
+    "first_id": 640,
+    "predicted": 1024,
+    "observed": 1024,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.67",
+    "first_id": 643,
+    "predicted": 1028,
+    "observed": 1028,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.66",
+    "first_id": 646,
+    "predicted": 1032,
+    "observed": 1032,
+    "matches": true
+   },
+   {
+    "name": "c_7176.0.26.50",
+    "first_id": 649,
+    "predicted": 1036,
+    "observed": 1036,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.65",
+    "first_id": 651,
+    "predicted": 1048,
+    "observed": 1048,
+    "matches": true
+   },
+   {
+    "name": "lightRGB_7176.0.26.50",
+    "first_id": 666,
+    "predicted": 1052,
+    "observed": 1052,
+    "matches": true
+   },
+   {
+    "name": "add_7176.0.26.50",
+    "first_id": 669,
+    "predicted": 1056,
+    "observed": 1056,
+    "matches": true
+   },
+   {
+    "name": "ySamples_7179.0.26.50",
+    "first_id": 746,
+    "predicted": 1068,
+    "observed": 1068,
+    "matches": true
+   },
+   {
+    "name": "xySamples_7179.0.26.50",
+    "first_id": 958,
+    "predicted": 1092,
+    "observed": 1092,
+    "matches": true
+   },
+   {
+    "name": "samples_7179.0.26.50",
+    "first_id": 992,
+    "predicted": 1116,
+    "observed": 1116,
+    "matches": true
+   },
+   {
+    "name": "finalColor_7179.0.26.50",
+    "first_id": 1182,
+    "predicted": 1212,
+    "observed": 1212,
+    "matches": true
+   },
+   {
+    "name": "fSamplePt_7179.0.26.50",
+    "first_id": 1237,
+    "predicted": 1224,
+    "observed": 1224,
+    "matches": true
+   },
+   {
+    "name": "vInv_7179.0.26.50",
+    "first_id": 1258,
+    "predicted": 1236,
+    "observed": 1236,
+    "matches": true
+   },
+   {
+    "name": "gridCoords_7179.0.26.50",
+    "first_id": 1261,
+    "predicted": 1248,
+    "observed": 1248,
+    "matches": true
+   },
+   {
+    "name": "pOut_7168.0.23.70",
+    "first_id": 1546,
+    "predicted": 1260,
+    "observed": 1260,
+    "matches": true
+   },
+   {
+    "name": "pVerts_7168.0.23.70",
+    "first_id": 1548,
+    "predicted": 1264,
+    "observed": 1264,
+    "matches": true
+   },
+   {
+    "name": "nVerts_7168.0.23.70",
+    "first_id": 1550,
+    "predicted": 1268,
+    "observed": 1268,
+    "matches": true
+   },
+   {
+    "name": "bInside_7092.0.20.89",
+    "first_id": 1648,
+    "predicted": 1272,
+    "observed": 1272,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.73",
+    "first_id": 1863,
+    "predicted": 1472,
+    "observed": 1472,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.74",
+    "first_id": 1879,
+    "predicted": 1476,
+    "observed": 1476,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.75",
+    "first_id": 1895,
+    "predicted": 1480,
+    "observed": 1480,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.76",
+    "first_id": 1908,
+    "predicted": 1484,
+    "observed": 1484,
+    "matches": true
+   },
+   {
+    "name": "bInside_7101.0.21.95",
+    "first_id": 1938,
+    "predicted": 1488,
+    "observed": 1488,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.79",
+    "first_id": 2166,
+    "predicted": 1688,
+    "observed": 1688,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.80",
+    "first_id": 2182,
+    "predicted": 1692,
+    "observed": 1692,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.81",
+    "first_id": 2198,
+    "predicted": 1696,
+    "observed": 1696,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.82",
+    "first_id": 2211,
+    "predicted": 1700,
+    "observed": 1700,
+    "matches": true
+   },
+   {
+    "name": "bInside_7110.0.22.101",
+    "first_id": 2241,
+    "predicted": 1704,
+    "observed": 1704,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.85",
+    "first_id": 2467,
+    "predicted": 1904,
+    "observed": 1904,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.86",
+    "first_id": 2483,
+    "predicted": 1908,
+    "observed": 1908,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.87",
+    "first_id": 2499,
+    "predicted": 1912,
+    "observed": 1912,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.88",
+    "first_id": 2512,
+    "predicted": 1916,
+    "observed": 1916,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.91",
+    "first_id": 2768,
+    "predicted": 1920,
+    "observed": 1920,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.92",
+    "first_id": 2784,
+    "predicted": 1924,
+    "observed": 1924,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.93",
+    "first_id": 2800,
+    "predicted": 1928,
+    "observed": 1928,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.94",
+    "first_id": 2813,
+    "predicted": 1932,
+    "observed": 1932,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.97",
+    "first_id": 3071,
+    "predicted": 1936,
+    "observed": 1936,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.98",
+    "first_id": 3087,
+    "predicted": 1940,
+    "observed": 1940,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.99",
+    "first_id": 3103,
+    "predicted": 1944,
+    "observed": 1944,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.100",
+    "first_id": 3116,
+    "predicted": 1948,
+    "observed": 1948,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.103",
+    "first_id": 3361,
+    "predicted": 1952,
+    "observed": 1952,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.104",
+    "first_id": 3377,
+    "predicted": 1956,
+    "observed": 1956,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.105",
+    "first_id": 3393,
+    "predicted": 1960,
+    "observed": 1960,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.106",
+    "first_id": 3406,
+    "predicted": 1964,
+    "observed": 1964,
+    "matches": true
+   }
+  ]
+ },
+ "r2-output-ownership": {
+  "preallocated_prefix": 260,
+  "fixed_packets": 55,
+  "all_predicted_offsets_match": true,
+  "predicted_auto_end": 1968,
+  "observations": [
+   {
+    "name": "verts_7051.0.13.39",
+    "first_id": 1,
+    "predicted": 260,
+    "observed": 260,
+    "matches": true
+   },
+   {
+    "name": "fogColor_7051.0.13.39",
+    "first_id": 77,
+    "predicted": 388,
+    "observed": 388,
+    "matches": true
+   },
+   {
+    "name": "vCameraPos_7051.0.13.39",
+    "first_id": 79,
+    "predicted": 392,
+    "observed": 392,
+    "matches": true
+   },
+   {
+    "name": "bInside_7065.0.17.71",
+    "first_id": 214,
+    "predicted": 404,
+    "observed": 404,
+    "matches": true
+   },
+   {
+    "name": "bInside_7074.0.18.77",
+    "first_id": 217,
+    "predicted": 604,
+    "observed": 604,
+    "matches": true
+   },
+   {
+    "name": "bInside_7083.0.19.83",
+    "first_id": 220,
+    "predicted": 804,
+    "observed": 804,
+    "matches": true
+   },
+   {
+    "name": "nVerts_7051.0.13.39",
+    "first_id": 334,
+    "predicted": 1004,
+    "observed": 1004,
+    "matches": true
+   },
+   {
+    "name": "pVerts_7051.0.13.39",
+    "first_id": 343,
+    "predicted": 1008,
+    "observed": 1008,
+    "matches": true
+   },
+   {
+    "name": "color_7051.0.13.39",
+    "first_id": 611,
+    "predicted": 1012,
+    "observed": 1012,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.54",
+    "first_id": 626,
+    "predicted": 1016,
+    "observed": 1016,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.55",
+    "first_id": 635,
+    "predicted": 1020,
+    "observed": 1020,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.56",
+    "first_id": 643,
+    "predicted": 1024,
+    "observed": 1024,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.67",
+    "first_id": 651,
+    "predicted": 1028,
+    "observed": 1028,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.66",
+    "first_id": 654,
+    "predicted": 1032,
+    "observed": 1032,
+    "matches": true
+   },
+   {
+    "name": "c_7176.0.26.50",
+    "first_id": 657,
+    "predicted": 1036,
+    "observed": 1036,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.65",
+    "first_id": 659,
+    "predicted": 1048,
+    "observed": 1048,
+    "matches": true
+   },
+   {
+    "name": "lightRGB_7176.0.26.50",
+    "first_id": 674,
+    "predicted": 1052,
+    "observed": 1052,
+    "matches": true
+   },
+   {
+    "name": "add_7176.0.26.50",
+    "first_id": 677,
+    "predicted": 1056,
+    "observed": 1056,
+    "matches": true
+   },
+   {
+    "name": "ySamples_7179.0.26.50",
+    "first_id": 754,
+    "predicted": 1068,
+    "observed": 1068,
+    "matches": true
+   },
+   {
+    "name": "xySamples_7179.0.26.50",
+    "first_id": 966,
+    "predicted": 1092,
+    "observed": 1092,
+    "matches": true
+   },
+   {
+    "name": "samples_7179.0.26.50",
+    "first_id": 1000,
+    "predicted": 1116,
+    "observed": 1116,
+    "matches": true
+   },
+   {
+    "name": "finalColor_7179.0.26.50",
+    "first_id": 1190,
+    "predicted": 1212,
+    "observed": 1212,
+    "matches": true
+   },
+   {
+    "name": "fSamplePt_7179.0.26.50",
+    "first_id": 1245,
+    "predicted": 1224,
+    "observed": 1224,
+    "matches": true
+   },
+   {
+    "name": "vInv_7179.0.26.50",
+    "first_id": 1266,
+    "predicted": 1236,
+    "observed": 1236,
+    "matches": true
+   },
+   {
+    "name": "gridCoords_7179.0.26.50",
+    "first_id": 1269,
+    "predicted": 1248,
+    "observed": 1248,
+    "matches": true
+   },
+   {
+    "name": "pOut_7168.0.23.70",
+    "first_id": 1554,
+    "predicted": 1260,
+    "observed": 1260,
+    "matches": true
+   },
+   {
+    "name": "pVerts_7168.0.23.70",
+    "first_id": 1556,
+    "predicted": 1264,
+    "observed": 1264,
+    "matches": true
+   },
+   {
+    "name": "nVerts_7168.0.23.70",
+    "first_id": 1558,
+    "predicted": 1268,
+    "observed": 1268,
+    "matches": true
+   },
+   {
+    "name": "bInside_7092.0.20.89",
+    "first_id": 1656,
+    "predicted": 1272,
+    "observed": 1272,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.73",
+    "first_id": 1871,
+    "predicted": 1472,
+    "observed": 1472,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.74",
+    "first_id": 1887,
+    "predicted": 1476,
+    "observed": 1476,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.75",
+    "first_id": 1903,
+    "predicted": 1480,
+    "observed": 1480,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.76",
+    "first_id": 1916,
+    "predicted": 1484,
+    "observed": 1484,
+    "matches": true
+   },
+   {
+    "name": "bInside_7101.0.21.95",
+    "first_id": 1946,
+    "predicted": 1488,
+    "observed": 1488,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.79",
+    "first_id": 2174,
+    "predicted": 1688,
+    "observed": 1688,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.80",
+    "first_id": 2190,
+    "predicted": 1692,
+    "observed": 1692,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.81",
+    "first_id": 2206,
+    "predicted": 1696,
+    "observed": 1696,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.82",
+    "first_id": 2219,
+    "predicted": 1700,
+    "observed": 1700,
+    "matches": true
+   },
+   {
+    "name": "bInside_7110.0.22.101",
+    "first_id": 2249,
+    "predicted": 1704,
+    "observed": 1704,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.85",
+    "first_id": 2475,
+    "predicted": 1904,
+    "observed": 1904,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.86",
+    "first_id": 2491,
+    "predicted": 1908,
+    "observed": 1908,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.87",
+    "first_id": 2507,
+    "predicted": 1912,
+    "observed": 1912,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.88",
+    "first_id": 2520,
+    "predicted": 1916,
+    "observed": 1916,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.91",
+    "first_id": 2776,
+    "predicted": 1920,
+    "observed": 1920,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.92",
+    "first_id": 2792,
+    "predicted": 1924,
+    "observed": 1924,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.93",
+    "first_id": 2808,
+    "predicted": 1928,
+    "observed": 1928,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.94",
+    "first_id": 2821,
+    "predicted": 1932,
+    "observed": 1932,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.97",
+    "first_id": 3079,
+    "predicted": 1936,
+    "observed": 1936,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.98",
+    "first_id": 3095,
+    "predicted": 1940,
+    "observed": 1940,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.99",
+    "first_id": 3111,
+    "predicted": 1944,
+    "observed": 1944,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.100",
+    "first_id": 3124,
+    "predicted": 1948,
+    "observed": 1948,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.103",
+    "first_id": 3369,
+    "predicted": 1952,
+    "observed": 1952,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.104",
+    "first_id": 3385,
+    "predicted": 1956,
+    "observed": 1956,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.105",
+    "first_id": 3401,
+    "predicted": 1960,
+    "observed": 1960,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.106",
+    "first_id": 3414,
+    "predicted": 1964,
+    "observed": 1964,
+    "matches": true
+   }
+  ]
+ },
+ "r2-tail-ownership": {
+  "preallocated_prefix": 260,
+  "fixed_packets": 55,
+  "all_predicted_offsets_match": true,
+  "predicted_auto_end": 1968,
+  "observations": [
+   {
+    "name": "verts_7052.0.13.40",
+    "first_id": 1,
+    "predicted": 260,
+    "observed": 260,
+    "matches": true
+   },
+   {
+    "name": "fogColor_7052.0.13.40",
+    "first_id": 77,
+    "predicted": 388,
+    "observed": 388,
+    "matches": true
+   },
+   {
+    "name": "vCameraPos_7052.0.13.40",
+    "first_id": 79,
+    "predicted": 392,
+    "observed": 392,
+    "matches": true
+   },
+   {
+    "name": "bInside_7061.0.17.73",
+    "first_id": 207,
+    "predicted": 404,
+    "observed": 404,
+    "matches": true
+   },
+   {
+    "name": "bInside_7070.0.18.79",
+    "first_id": 210,
+    "predicted": 604,
+    "observed": 604,
+    "matches": true
+   },
+   {
+    "name": "bInside_7079.0.19.85",
+    "first_id": 213,
+    "predicted": 804,
+    "observed": 804,
+    "matches": true
+   },
+   {
+    "name": "color_7052.0.13.40",
+    "first_id": 562,
+    "predicted": 1004,
+    "observed": 1004,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.55",
+    "first_id": 575,
+    "predicted": 1008,
+    "observed": 1008,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.56",
+    "first_id": 584,
+    "predicted": 1012,
+    "observed": 1012,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.57",
+    "first_id": 592,
+    "predicted": 1016,
+    "observed": 1016,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.68",
+    "first_id": 595,
+    "predicted": 1020,
+    "observed": 1020,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.67",
+    "first_id": 598,
+    "predicted": 1024,
+    "observed": 1024,
+    "matches": true
+   },
+   {
+    "name": "c_7178.0.27.51",
+    "first_id": 601,
+    "predicted": 1028,
+    "observed": 1028,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.66",
+    "first_id": 603,
+    "predicted": 1040,
+    "observed": 1040,
+    "matches": true
+   },
+   {
+    "name": "lightRGB_7178.0.27.51",
+    "first_id": 618,
+    "predicted": 1044,
+    "observed": 1044,
+    "matches": true
+   },
+   {
+    "name": "add_7178.0.27.51",
+    "first_id": 621,
+    "predicted": 1048,
+    "observed": 1048,
+    "matches": true
+   },
+   {
+    "name": "ySamples_7181.0.27.51",
+    "first_id": 698,
+    "predicted": 1060,
+    "observed": 1060,
+    "matches": true
+   },
+   {
+    "name": "xySamples_7181.0.27.51",
+    "first_id": 910,
+    "predicted": 1084,
+    "observed": 1084,
+    "matches": true
+   },
+   {
+    "name": "samples_7181.0.27.51",
+    "first_id": 944,
+    "predicted": 1108,
+    "observed": 1108,
+    "matches": true
+   },
+   {
+    "name": "finalColor_7181.0.27.51",
+    "first_id": 1134,
+    "predicted": 1204,
+    "observed": 1204,
+    "matches": true
+   },
+   {
+    "name": "fSamplePt_7181.0.27.51",
+    "first_id": 1189,
+    "predicted": 1216,
+    "observed": 1216,
+    "matches": true
+   },
+   {
+    "name": "vInv_7181.0.27.51",
+    "first_id": 1210,
+    "predicted": 1228,
+    "observed": 1228,
+    "matches": true
+   },
+   {
+    "name": "gridCoords_7181.0.27.51",
+    "first_id": 1213,
+    "predicted": 1240,
+    "observed": 1240,
+    "matches": true
+   },
+   {
+    "name": "pVerts_7171.0.24.71",
+    "first_id": 1500,
+    "predicted": 1252,
+    "observed": 1252,
+    "matches": true
+   },
+   {
+    "name": "nVerts_7171.0.24.71",
+    "first_id": 1520,
+    "predicted": 1256,
+    "observed": 1256,
+    "matches": true
+   },
+   {
+    "name": "pOut_7164.0.23.72",
+    "first_id": 1554,
+    "predicted": 1260,
+    "observed": 1260,
+    "matches": true
+   },
+   {
+    "name": "pVerts_7164.0.23.72",
+    "first_id": 1556,
+    "predicted": 1264,
+    "observed": 1264,
+    "matches": true
+   },
+   {
+    "name": "nVerts_7164.0.23.72",
+    "first_id": 1558,
+    "predicted": 1268,
+    "observed": 1268,
+    "matches": true
+   },
+   {
+    "name": "bInside_7088.0.20.91",
+    "first_id": 1656,
+    "predicted": 1272,
+    "observed": 1272,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.75",
+    "first_id": 1871,
+    "predicted": 1472,
+    "observed": 1472,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.76",
+    "first_id": 1887,
+    "predicted": 1476,
+    "observed": 1476,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.77",
+    "first_id": 1903,
+    "predicted": 1480,
+    "observed": 1480,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.78",
+    "first_id": 1916,
+    "predicted": 1484,
+    "observed": 1484,
+    "matches": true
+   },
+   {
+    "name": "bInside_7097.0.21.97",
+    "first_id": 1946,
+    "predicted": 1488,
+    "observed": 1488,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.81",
+    "first_id": 2174,
+    "predicted": 1688,
+    "observed": 1688,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.82",
+    "first_id": 2190,
+    "predicted": 1692,
+    "observed": 1692,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.83",
+    "first_id": 2206,
+    "predicted": 1696,
+    "observed": 1696,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.84",
+    "first_id": 2219,
+    "predicted": 1700,
+    "observed": 1700,
+    "matches": true
+   },
+   {
+    "name": "bInside_7106.0.22.103",
+    "first_id": 2249,
+    "predicted": 1704,
+    "observed": 1704,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.87",
+    "first_id": 2475,
+    "predicted": 1904,
+    "observed": 1904,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.88",
+    "first_id": 2491,
+    "predicted": 1908,
+    "observed": 1908,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.89",
+    "first_id": 2507,
+    "predicted": 1912,
+    "observed": 1912,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.90",
+    "first_id": 2520,
+    "predicted": 1916,
+    "observed": 1916,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.93",
+    "first_id": 2776,
+    "predicted": 1920,
+    "observed": 1920,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.94",
+    "first_id": 2792,
+    "predicted": 1924,
+    "observed": 1924,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.95",
+    "first_id": 2808,
+    "predicted": 1928,
+    "observed": 1928,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.96",
+    "first_id": 2821,
+    "predicted": 1932,
+    "observed": 1932,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.99",
+    "first_id": 3079,
+    "predicted": 1936,
+    "observed": 1936,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.100",
+    "first_id": 3095,
+    "predicted": 1940,
+    "observed": 1940,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.101",
+    "first_id": 3111,
+    "predicted": 1944,
+    "observed": 1944,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.102",
+    "first_id": 3124,
+    "predicted": 1948,
+    "observed": 1948,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.105",
+    "first_id": 3369,
+    "predicted": 1952,
+    "observed": 1952,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.106",
+    "first_id": 3385,
+    "predicted": 1956,
+    "observed": 1956,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.107",
+    "first_id": 3401,
+    "predicted": 1960,
+    "observed": 1960,
+    "matches": true
+   },
+   {
+    "name": "nResult_6856.0.7.108",
+    "first_id": 3414,
+    "predicted": 1964,
+    "observed": 1964,
+    "matches": true
+   }
+  ]
+ }
+}
