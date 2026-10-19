@@ -74,22 +74,7 @@ def _baseline_locked(inputs, build, pin_rev, d):
                 raise RuntimeError('Baseline build failed; failure is not cached:\n' + r['log'][-4000:])
             if A.canonical_inputs(pin_rev) != inputs:
                 raise InputsChanged('Canonical inputs changed while building the baseline; retry')
-            tmp = Path(tempfile.mkdtemp(prefix='.b-', dir=BASELINES.mkdir(parents=True, exist_ok=True) or BASELINES))
-            objs = {}
-            for mod, files in r['objects'].items():
-                (tmp / mod).mkdir()
-                objs[mod] = {}
-                for n, p in files.items():
-                    shutil.copyfile(p, tmp / mod / n)
-                    objs[mod][n] = str(folder / mod / n)
-            (tmp / 'status.json').write_text(json.dumps(r['status']))
-            (tmp / 'baseline.json').write_text(json.dumps({'digest': d, 'rc': r['rc'], 'objects': objs, 'tools': r['tools'],
-                                                           'pin_rev': pin_rev,
-                                                           'log_tail': r['log'][-4000:]}))
-            try:
-                os.replace(tmp, folder)
-            except OSError:                       # a concurrent reader built the same baseline
-                shutil.rmtree(tmp, ignore_errors=True)
+            _store(folder, d, r, pin_rev)
     b = json.loads(meta.read_text())
     if b['rc']:
         raise RuntimeError('Old failed baseline cache; discard this derived folder: ' + str(folder))
@@ -98,6 +83,41 @@ def _baseline_locked(inputs, build, pin_rev, d):
     if bad:
         raise RuntimeError('Cached baseline does not reproduce accepted claims:\n' + '\n'.join(bad[:20]))
     return b
+
+
+def _store(folder, d, r, pin_rev):
+    """Write one clean build result R as the baseline folder for input digest D (atomic; first writer wins)."""
+    tmp = Path(tempfile.mkdtemp(prefix='.b-', dir=BASELINES.mkdir(parents=True, exist_ok=True) or BASELINES))
+    objs = {}
+    for mod, files in r['objects'].items():
+        (tmp / mod).mkdir()
+        objs[mod] = {}
+        for n, p in files.items():
+            shutil.copyfile(p, tmp / mod / n)
+            objs[mod][n] = str(folder / mod / n)
+    (tmp / 'status.json').write_text(json.dumps(r['status']))
+    (tmp / 'baseline.json').write_text(json.dumps({'digest': d, 'rc': r['rc'], 'objects': objs, 'tools': r['tools'],
+                                                   'pin_rev': pin_rev,
+                                                   'log_tail': r['log'][-4000:]}))
+    try:
+        os.replace(tmp, folder)
+    except OSError:                       # a concurrent reader built the same baseline
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def seed(r, inputs, pin_rev=None):
+    """After publication: store the gate's clean build of the published tree R as the baseline for INPUTS (the
+    canonical inputs it was built from), so rankings and searches see current emitted bodies without a rebuild.
+    Read-back still checks it against the accepted ledger (_baseline_locked)."""
+    if r['rc']:
+        raise ValueError('Only a clean build can seed the baseline cache')
+    build_inputs = {k:v for k,v in inputs.items() if not k.startswith('recon/state/') and k != 'recon/provenance.json'}
+    d = A.digest([A.inputs_digest(build_inputs), pinned_identity(pin_rev) if pin_rev else None])
+    folder = BASELINES / d
+    with A.exclusive(A.AGENT / 'locks' / ('baseline-' + d + '.lock')):
+        if not (folder / 'baseline.json').exists():
+            _store(folder, d, r, pin_rev)
+    return d
 
 
 def result_row(status, module, obj, sym):

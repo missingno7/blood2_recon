@@ -284,6 +284,11 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                     return report
                 T.publish(changes, failpoint=failpoint)
                 ledgercheck.status_report(apply=True)
+                # The clean candidate build is the published tree: keep the baseline cache current for rankings.
+                try:
+                    report['baseline_cache'] = E.seed(C, A.canonical_inputs(pin_rev), pin_rev)
+                except Exception as e:                 # advisory cache only; publication already succeeded
+                    report['baseline_cache'] = 'not seeded: %s' % e
                 report['result'] = 'PROMOTED %s (%s): %s; peers, NOT_LINKED/IGNORED facts, vtables, ' \
                                    'reproducibility and ledger protected.' % (
                                        sym, A.tu_key(tu) if len(scope['tus']) == 1 else '%d TUs' % len(scope['tus']), 'strict in ' + ', '.join(gained) if gained

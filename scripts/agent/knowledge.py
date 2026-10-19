@@ -432,12 +432,14 @@ def _next_ranking_evidence():
             named.setdefault((row['module'], signature), set()).add(rva)
 
     compiled = set()
-    owners = {}
+    owners, anchors = {}, {}
     for suite in A.suites.SUITES:
         manifest = A.suites.manifest(suite)
         for tu in manifest.get('translation_units', []):
             for module in tu.get('modules', []):
                 owners[(module, A.tu_obj(tu))] = tu['source']
+                for sym, rv in tu.get('functions', {}).get(module, {}).items():
+                    anchors[(module, A.tu_obj(tu), sym)] = rv
     # A manifest anchor identifies an oracle location, not an implemented body.
     # Accepted source-owned extents remain known when no current cache exists.
     for module, rows in A.ledgercheck.load()['images'].items():
@@ -456,10 +458,12 @@ def _next_ranking_evidence():
                     row.get('status') in ('IGNORED', 'NOT_LINKED', 'NOT_LINKED_UNCONFIRMED', 'NOT_EMITTED', 'MISSING') or
                     row.get('size', 0) <= 0):
                 continue
+            # A non-strict emitted body has no verified RVA; its TU's manifest anchor locates the native extent
+            # it is a candidate for (source availability for ranking only, never correspondence proof).
+            rva = row.get('rva') or anchors.get((module, row.get('obj'), row.get('func')))
             try:
-                rva = row['rva']
                 compiled.add((module, int(rva, 16) if isinstance(rva, str) else int(rva)))
-            except (KeyError, TypeError, ValueError):
+            except (TypeError, ValueError):
                 pass
             # A currently emitted body can already provide the recovered named interface
             # even when its native locator is unresolved (e.g. MatMul header copies).

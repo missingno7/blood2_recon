@@ -404,6 +404,30 @@ class NextTaskRankingTests(Base):
         self.assertEqual(next(t for t in tasks if t['scope']=='regions/written')['no_source_bytes'],0)
 
 
+    def test_ranking_counts_emitted_nonstrict_bodies_by_manifest_anchor(self):
+        import evidence as EV
+        lev = {'functions':[{'module':'Client.exe','cluster':'motion','rva':'0x38c20','size':2921,
+                             'name':'CalcMotion(MotionInfo*)'}]}
+        tu = {'source':'scripts/agent/knowledge.py','modules':['Client.exe'],
+              'functions':{'Client.exe':{'?CalcMotion@@YAHPAUMotionInfo_t@@@Z':'0x38c20'}}}
+        status = {'status':{'Client.exe':{'results':[{'obj':A.tu_obj(tu),'func':'?CalcMotion@@YAHPAUMotionInfo_t@@@Z',
+                                                       'rva':None,'size':2912,'status':'UNPROVEN'}]}}}
+        with mock.patch.object(A,'read_json',return_value=lev), \
+             mock.patch.object(A.suites,'SUITES',('engine',)), \
+             mock.patch.object(A.suites,'manifest',return_value={'translation_units':[tu]}), \
+             mock.patch.object(A.ledgercheck,'load',return_value={'images':{}}), \
+             mock.patch.object(EV,'baseline',return_value=status):
+            clusters, compiled, _ = K._next_ranking_evidence()
+        self.assertIn(('Client.exe',0x38c20), compiled)          # unproven row located by its manifest anchor
+        status['status']['Client.exe']['results'][0]['size'] = 0
+        with mock.patch.object(A,'read_json',return_value=lev), \
+             mock.patch.object(A.suites,'SUITES',('engine',)), \
+             mock.patch.object(A.suites,'manifest',return_value={'translation_units':[tu]}), \
+             mock.patch.object(A.ledgercheck,'load',return_value={'images':{}}), \
+             mock.patch.object(EV,'baseline',return_value=status):
+            self.assertNotIn(('Client.exe',0x38c20), K._next_ranking_evidence()[1])   # an anchor alone is not a body
+
+
 class HistoryTests(Base):
     def test_handoff_prose_preserved_without_becoming_matching_history(self):
         prose = ['Native caller pinned; signature remains unknown.', 'No build or strict credit.']
@@ -1118,6 +1142,20 @@ class RegionTests(Base):
             consumers = A.affected_tus(root, [shared])
             self.assertIn(tu, consumers)
             self.assertGreater(len(consumers), 1)              # a shared header has several consumers
+
+    def test_seed_stores_a_clean_build_once(self):
+        obj = self.tmp/'x.obj'; obj.write_bytes(b'obj')
+        r = {'rc':0,'status':{'M':{'results':[]}},'objects':{'M':{'x.obj':str(obj)}},'tools':{},'log':''}
+        with mock.patch.object(E,'BASELINES',self.tmp/'baselines'):
+            d = E.seed(r,{'recon/a.cpp':'1'})
+            meta = json.loads((self.tmp/'baselines'/d/'baseline.json').read_text())
+            self.assertEqual((self.tmp/'baselines'/d/'M'/'x.obj').read_bytes(), b'obj')
+            self.assertEqual(meta['digest'], d)
+            obj.write_bytes(b'changed')
+            self.assertEqual(E.seed(r,{'recon/a.cpp':'1','recon/state/x.tsv':'2'}), d)   # state is not a build input
+            self.assertEqual((self.tmp/'baselines'/d/'M'/'x.obj').read_bytes(), b'obj')  # first writer wins
+            with self.assertRaises(ValueError):
+                E.seed(dict(r,rc=1),{'recon/a.cpp':'1'})
 
     def test_tu_set_claims_every_listed_tu(self):
         one = A.resolve_scope(tu_hint='Huffman.cpp')
