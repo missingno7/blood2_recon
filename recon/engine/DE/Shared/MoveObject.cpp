@@ -647,7 +647,7 @@ void CollideAgainstObjects(MoveState *pState, DVector &startPos, DVector &destPo
 	pState->m_DestPos = destPos;
 	pState->m_Delta = destPos - startPos;
 	pState->m_MoveCenter = startPos + pState->m_Delta * 0.5f;
-	pState->m_MoveRadius = VEC_MAG(pState->m_pObj->m_Dims) + VEC_MAG(pState->m_Delta) * 0.5f;
+	pState->m_MoveRadius = VEC_MAG(pState->m_pObj->m_Dims) + (0.5f * VEC_MAG(pState->m_Delta));
 
 	GetMovementBox(&pState->m_MoveMin, &pState->m_MoveMax, &pState->m_Delta,
 		&pState->m_pObj->m_MinBox, &pState->m_pObj->m_MaxBox);
@@ -747,16 +747,17 @@ inline BOOL MaybeCollide(MoveState *pState, DObject *pTestObj)
 			{
 				bRet = DoSolidWMCollision(pState, pTestObj, *pState->m_pStartPos, pState->m_DestPos,
 					TRUE, bCollision);
+				if(bRet)
+					pState->m_pObj->m_Pos = pState->m_DestPos;
+				return bRet;
 			}
 			else
 			{
 				bRet = DoSolidBBoxCollision(pState, pTestObj, *pState->m_pStartPos, pState->m_DestPos);
+				if(bRet)
+					pState->m_pObj->m_Pos = pState->m_DestPos;
+				return bRet;
 			}
-
-			if(bRet)
-				pState->m_pObj->m_Pos = pState->m_DestPos;
-
-			return bRet;
 	}
 	else
 	{
