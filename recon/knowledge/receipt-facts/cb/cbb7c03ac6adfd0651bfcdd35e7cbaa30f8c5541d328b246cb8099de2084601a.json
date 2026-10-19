@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Registered in source-predictions.json before compiling: move add eax,4 after comparison; expected unchanged priority13/23. Actual try gives0 differing bytes and strict5->6 with no lost peers. The expectation of unchanged priorities is contradicted and is being traced; this receipt does not claim a validated source-to-priority prediction."}

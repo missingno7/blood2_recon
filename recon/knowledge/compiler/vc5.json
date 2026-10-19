@@ -946,7 +946,7 @@
   {
    "id": "VC5-EXP-09",
    "section": "expr",
-   "tier": "HYPOTHESIS",
+   "tier": "INDICATED",
    "scope": "hypothesis",
    "applies": {
     "opt": "O1"
@@ -955,7 +955,7 @@
    "symptoms": {},
    "symptom": "/O1: native writes zeros as `and [m],0` / `cmp byte ptr [m],0` immediates, ours materialises `xor eax,eax` once and stores/compares the register (or the reverse).",
    "construct": "Unknown: how many zero constants share one expression region (comparisons, loop init, NULL stores); candidates are the statement structure around the zeros and TU context.",
-   "explanation": "c2 CSEs a constant into a register when it is used often enough in one region; the threshold and region are not yet measured. Mechanism measured by the Speedy Blupi 1 project: VC5-RA-09 (score = zero stores - materialisations; positive keeps the register).",
+   "explanation": "c2 CSEs a constant into a register when it is used often enough in one region; the threshold and region are not yet measured. Mechanism measured by the Speedy Blupi 1 project: VC5-RA-09 (score = zero stores - materialisations; positive keeps the register). Measured in Blood II 2026-10-19: the zero range priority is the per-block crowding sum (VC5-RA-15), validated under /O1 on CDPlayDriver2::Term (+20). Use `scripts/c2trace/costs.py` on HNode::Load before guessing statement counts.",
    "experiment": "See VC5-RA-09: count zero stores and materialisations in the range.",
    "not_when": "",
    "evidence": {
@@ -1035,6 +1035,46 @@
     ]
    },
    "keywords": "struct by value argument rect point field assignment order dead store preload"
+  },
+  {
+   "id": "VC5-EXP-12",
+   "section": "expr",
+   "tier": "HYPOTHESIS",
+   "scope": "hypothesis",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "A stable scalar copy is propagated away unless a real source definition intervenes before its consumer",
+   "symptoms": {
+    "any": [
+     "native_more_loads",
+     "regalloc_only",
+     "reorder_regalloc"
+    ]
+   },
+   "symptom": "Native keeps an old value separately (extra copy/reload) where ours forwards it, or the reverse.",
+   "construct": "Whether the source updates the copied value between the copy and its use (e.g. a line advance before the call that consumes the saved start).",
+   "explanation": "Blupi (same c2.exe): 0x41c72e/0x41c9d1 delete a stable scalar working copy; early C2 (0x42127d) reconstructs expression/copy topology and per-loop LICM can move invariant copies, so source lifetime distinctions can vanish before allocation.",
+   "experiment": "Compare the native copy/test order with the source definitions between copy and consumer before inventing a barrier.",
+   "not_when": "cis_GetSurfaceMemory (copy vs test order) has no intervening definition in its source: copy-barrier falsified there. Unvalidated in Blood II otherwise.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-COPY-01 / C2-01: DrawTextCenter early-copy vs intervening-update controls; DrawButtons wrapper micros",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@7a500f2:msvc5kb/catalog.json BLUPI-COPY-01, BLUPI-C2-01"
+     },
+     {
+      "function": "Negative: cis_GetSurfaceMemory",
+      "image": "Client.exe",
+      "ref": "docs/experiments/2026-10-19-blupi-transfer/lanes/codex-copyform.md (Codex lane codex-copyform, 2026-10-19)"
+     }
+    ]
+   },
+   "keywords": "copy propagation scalar copy intervening definition licm early c2",
+   "portable": {
+    "explanation": "Measured in another VC5 SP3 project with the same c2.exe: copy propagation deletes a stable scalar working copy; early C2 reconstructs expression/copy topology and per-loop LICM can move invariant copies, so source lifetime distinctions can vanish before allocation."
+   }
   },
   {
    "id": "VC5-CTL-01",
@@ -2330,7 +2370,7 @@
    "tier": "MICRO",
    "scope": "general",
    "applies": {
-    "opt": "any"
+    "opt": "O2"
    },
    "title": "Temp registers: preference, then a per-function eax/ecx/edx rotor, then first free",
    "symptoms": {
@@ -2344,7 +2384,7 @@
    "construct": "Number and kind of compiler temps (tuple-defined values) allocated before the site in block (layout) order: expression temporaries versus plain-copy named locals, extra or missing single-use loads.",
    "explanation": "c2.exe (VC5 SP3, traced with a debugger in the Speedy Blupi 1 project; the same c2.exe binary as this toolchain): the assignment routine gives each temp a register: a recorded preference (VC5-RA-03) if free and non-interfering; else the first free non-interfering register at or after the rotor pointer over eax, ecx, edx, which then moves past it; else first free from eax. The rotor resets to eax at every function start and is carried across calls, blocks and if/else arms in layout order; a loop body is allocated before its entry test. Forced registers (call results, cdq/idiv, shift counts) do not advance it; `a + b` advances it twice. A named local that is a plain copy of a load (`t = h[k]; V1(t);`) takes the first free register without advancing it; a computed local behaves as a temp; a local used twice goes to a callee-saved register.",
    "experiment": "Count the rotor steps between oracle and ours at the first differing free choice (mod 3); in code emitted BEFORE it, look for a single-use load that was a plain-copy local in the original (or the reverse), a missing/extra temp, or an argument form (VC5-RA-05). scripts/c2trace (assigns / shift) localises the assignment where the original had one step more or less.",
-   "not_when": "Values in callee-saved registers (global colouring), compare-only loads (VC5-RA-02), forced registers. If wide count probes flip it, see VC5-CTX-01.",
+   "not_when": "Values in callee-saved registers (global colouring), compare-only loads (VC5-RA-02), forced registers. If wide count probes flip it, see VC5-CTX-01. Server.dll /O1: the rotor is off (c2 flag 0x48fb60 = 0 in every /O1 capture traced; Huffman.cpp 89 temps all assigned with the rotor at eax), so temps take their preference or the first free register and `shift` probes are meaningless there. CShell (/Ot /Oi /Oy /Ob1, no /Og) is untested.",
    "evidence": {
     "examples": [
      {
@@ -2356,10 +2396,18 @@
       "function": "BLUPI-REG-05/06: micro TUs and traced c2.exe; TreatEventBase residue localised to one rotor step between two assignments [c2.exe SP3 addresses: 0x435c37, 0x491120]",
       "image": "BLUPI.EXE (Speedy Blupi 1)",
       "ref": "blupi_recon@905e1f2:docs/COMPILER_STUDY.md#round-4-c2exe-temp-register-assignment-traced-evidence"
+     },
+     {
+      "function": "Rotor flag by image: Client /O2 Huffman.cpp flag 1, rotor eax/ecx/edx 44/32/23 over 99 temps; Server /O1 same TU flag 0, 89/89 at eax; booltemps routes every /O1 row `first` [c2.exe SP3 0x48fb60, 0x491120]",
+      "image": "Client.exe / Server.dll",
+      "ref": "coordinator replay 2026-10-19 (build/c2trace/cap/al-huffman-{client,server}); docs/experiments/2026-10-19-blupi-transfer/lanes/codex-booltemps.md (Codex lane codex-booltemps, 2026-10-19)"
      }
     ]
    },
-   "keywords": "register rotor eax ecx edx temp scratch allocation c2 period three preference first free"
+   "keywords": "register rotor eax ecx edx temp scratch allocation c2 period three preference first free",
+   "portable": {
+    "not_when": "Values in callee-saved registers (global colouring), compare-only loads (VC5-RA-02), forced registers. If wide count probes flip it, see VC5-CTX-01. /O1: the rotor is off (its enable flag is 0 in every /O1 capture traced; 89 of 89 temps of one TU assigned with the rotor at eax), so temps take their preference or the first free register and rotor-shift probes are meaningless there. /Ot /Oi /Oy /Ob1 without /Og is untested."
+   }
   },
   {
    "id": "VC5-RA-02",
@@ -2413,17 +2461,25 @@
    "construct": "What the temp is copied into: a callee-saved local or an intermediate already in a scratch register.",
    "explanation": "A pass before assignment records the destination's register as the temp's preference; the assignment routine takes it if free and non-interfering without moving the rotor; if the preferred register is busy the rotor decides. Later uses elsewhere (another `b = <call result>`) can change which register b holds and so flip the preference.",
    "experiment": "Check what each differing temp is copied into and whether that register is live at the site; c2trace `assigns` shows path 'pref'.",
-   "not_when": "Preferences cover registers 1-8 only, never esp.",
+   "not_when": "Preferences cover registers 1-8 only, never esp. A select whose only consumer is a memory store has its preference cleared (c2 0x42afe5) and takes the rotor (VC5-RA-16).",
    "evidence": {
     "examples": [
      {
       "function": "BLUPI-REG-08: TreatEventBase toggle reproduced in a micro copy (cheatlab) [c2.exe SP3 addresses: 0x42ac33, 0x435c37]",
       "image": "BLUPI.EXE (Speedy Blupi 1)",
       "ref": "blupi_recon@905e1f2:docs/COMPILER_STUDY.md#preference-pass-and-toggle-forms-evidence"
+     },
+     {
+      "function": "Census of 26 SETcc temps in 37 Client TUs: all 4 preference routes are the copy-into-register rule (0x42b051, returns copied into EAX, e.g. DPlayDriver2 IsTCP); no copy-from (0x42acf4) preference observed; 26/26 registers agree with native",
+      "image": "Client.exe",
+      "ref": "docs/experiments/2026-10-19-blupi-transfer/lanes/codex-booltemps.md (Codex lane codex-booltemps, 2026-10-19)"
      }
     ]
    },
-   "keywords": "preference copy register setcc toggle callee-saved local"
+   "keywords": "preference copy register setcc toggle callee-saved local",
+   "portable": {
+    "not_when": "Preferences cover registers 1-8 only, never esp. A select whose only consumer is a memory store has its preference cleared and takes the rotor (VC5-RA-16)."
+   }
   },
   {
    "id": "VC5-RA-04",
@@ -2636,7 +2692,7 @@
    },
    "symptom": "Ours hoists `xor reg,reg` and uses the register for `mov [m],reg` stores and `cmp [m],reg` tests; native stores immediate 0 and tests with `mov reg,[m]; test reg,reg` (or the reverse).",
    "construct": "The number of member zero stores (`m_x = 0`, `= FALSE`), zero materialisations and zero compares in one range of the function.",
-   "explanation": "c2 interns eligible memory zero operands as one function-wide virtual constant before colouring and scores the surviving range: each zero store +1, each materialisation -1, zero compares 0; a positive range keeps a register, 0 or less spills back to immediates. Late in allocation a callee-saved register below an aggregate score of 3 is demoted again (definitions deleted, immediates restored).",
+   "explanation": "c2 interns eligible memory zero operands as one function-wide virtual constant before colouring and scores the surviving range: each zero store +1, each materialisation -1, zero compares 0; a positive range keeps a register, 0 or less spills back to immediates. Late in allocation a callee-saved register below an aggregate score of 3 is demoted again (definitions deleted, immediates restored). The +1/-1 score is a simplification: the measured priority is the per-block crowding sum of VC5-RA-15 (the pooled constant is one range per value; it splits only by region adoption or pressure cuts).",
    "experiment": "Count zero stores / materialisations in the range: one store more or less flips the shape. Read the native code at each zero site before removing or adding anything.",
    "not_when": "When native keeps every zero store, the score difference comes from range splitting or another block, not from a missing statement.",
    "evidence": {
@@ -2645,6 +2701,11 @@
       "function": "BLUPI-REG-09 / BLUPI-ALLOC-05: CDecor::Build zero range of 9 references at score +1; constants_equal vs constants_plus_one demotion at score 2 vs 3",
       "image": "BLUPI.EXE (Speedy Blupi 1)",
       "ref": "blupi_recon@5aa5251:msvc5kb/catalog.json"
+     },
+     {
+      "function": "CDPlayDriver2::Term pooled zero in EBX: per-block crowding sum = traced priority, Client /O2 +12 (23 refs, 24 blocks), Server /O1 +20 (15 refs, 16 blocks), zero model disagreements",
+      "image": "Client.exe / Server.dll",
+      "ref": "docs/experiments/2026-10-19-blupi-transfer/lanes/codex-alloc.md (Codex lane codex-alloc, 2026-10-19)"
      }
     ]
    },
@@ -2699,7 +2760,7 @@
    },
    "symptom": "Two equal-size locals have exchanged stack offsets although their final reference counts are equal.",
    "construct": "Real operand traversal (which local is referenced when), not declaration order.",
-   "explanation": "c2 groups stack homes by increasing size; each reference increments a node's weight and moves it backward only past strictly lighter same-size predecessors; exact ties keep the current order, which records earlier transient overtakes. The list is then packed with a backward ordinary-slot search. Large frames, fixed homes and interference can modify offsets later.",
+   "explanation": "c2 groups stack homes by increasing size; each reference increments a node's weight and moves it backward only past strictly lighter same-size predecessors; exact ties keep the current order, which records earlier transient overtakes. The list is then packed with a backward ordinary-slot search. Large frames, fixed homes and interference can modify offsets later. Also (Blupi ALLOC-10..12, same c2.exe): range descriptors reuse the last-freed ID, so exact ties depend on allocation history; a density quicksort (unstable) runs only when packed ordinary stack bytes exceed 128; a source increment of a stack local counts a read and a write reference. Boundary-reload order and equal-weight homes after a split: VC5-RA-14.",
    "experiment": "Compare the stack-reference stream of native and ours (compiler_kb.py try --frame): the first divergence in reference order is the source construct to change; declaration reordering is not a substitute.",
    "not_when": "Arrays follow VC5-LOC-07; block-scope reuse VC5-LOC-03.",
    "evidence": {
@@ -2713,6 +2774,11 @@
       "function": "Stack-home packing transferred in CDebris::ReadProp (Object /O2 flags)",
       "image": "Object.lto",
       "ref": "docs/experiments/2026-10-18-crossproject/xp-model/REPORT.md (Codex experiment xp-model, 2026-10-18; locked predictions)"
+     },
+     {
+      "function": "BLUPI-ALLOC-10/11/12: registered micros, 11/12 predictions",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@7a500f2:docs/ALLOCATOR.md#byte-tactics-mechanisms-confirmed-evidence"
      }
     ]
    },
@@ -2785,6 +2851,166 @@
     ]
    },
    "keywords": "per-function reset rotor LR live range free list value number constant web c2 symbol counter inline history"
+  },
+  {
+   "id": "VC5-RA-14",
+   "section": "regalloc",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "Expression-interning order decides split fragment IDs, boundary reload order and equal-weight stack homes",
+   "symptoms": {
+    "any": [
+     "displacement_differs",
+     "load_reorder",
+     "stack_slot_differs"
+    ]
+   },
+   "symptom": "Two values with EQUAL stack-reference weight swap homes and their paired loop-boundary reloads appear in the other order; everything else matches.",
+   "construct": "Which of the two values' plain expressions is first interned by early C2 (0x42127d): the statement where each value first appears as its own expression.",
+   "explanation": "Boundary reloads (0x40fbfa mode 1) are emitted in ascending fragment ID. The first group split (0x437e67/0x438544) walks members in ascending LR order and pops IDs from the LIFO free list 0x493230 (drops of the 0x41a6f8 pass on top of earlier batches, each popping in descending ID). Web LR order follows expression-descriptor order, i.e. interning order. Writing the value's plain expression as its own statement where it first appears changes which web is walked first.",
+   "experiment": "`scripts/c2trace/freelist.py trace` (first split group, free-list top, children, boundary reloads), then `freelist.py force` (forced first-pass drop) to test whether the counts are robust; only then rewrite the statements carrying the two decisive subexpressions. First check the homes really have equal weight (`compiler_kb.py try FUNC --frame`).",
+   "not_when": "Unequal home weights (CheckIntersectOnMovement: three reload homes weigh 8/9/11, not a tie); operand-order residues inside inlined bodies (Rotate_Update). Folding part of the adjustment into the first statement re-folds and keeps the old order. Later passes can erase an emitted reload-order change (CSoundStream::Init).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-ALLOC-15: CDecor::Build 8 -> 0 B by splitting `y = 0 - a%64 + 2 - 64` into two statements; blind recovery 1 of 10 generic rewrites",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@7a500f2:docs/RESIDUAL_CAUSES.md, Build STRICT: B-r solved by the big-decor Y start"
+     },
+     {
+      "function": "P4 control CSoundStream::Init: forcing the first-pass drop of LR2 predicted free list [8,2,11] and reload order source3/2 then zero/8; all three predictions held (final code unchanged)",
+      "image": "Client.exe",
+      "ref": "docs/experiments/2026-10-19-blupi-transfer/lanes/codex-alloc.md (Codex lane codex-alloc, 2026-10-19)"
+     },
+     {
+      "function": "Negatives: CheckIntersectOnMovement (weights 8/9/11), Rotate_Update (no home swap)",
+      "image": "Client.exe",
+      "ref": "docs/experiments/2026-10-19-blupi-transfer/lanes/codex-copyform.md (Codex lane codex-copyform, 2026-10-19)"
+     }
+    ],
+    "refs": [
+     "blupi_recon@7a500f2:msvc5kb/catalog.json BLUPI-ALLOC-15"
+    ]
+   },
+   "keywords": "stack home swap reload order fragment split free list interning statement split equal weight",
+   "portable": {
+    "construct": "Which of the two values' plain expressions is first interned by early C2: the statement where each value first appears as its own expression.",
+    "explanation": "Loop-boundary reloads are emitted in ascending fragment ID. The first group split walks members in ascending LR order and pops IDs from the LIFO free list (drops of the low-use pruning pass on top of earlier batches, each popping in descending ID). Web LR order follows expression-descriptor order, i.e. interning order. Writing the value's plain expression as its own statement where it first appears changes which web is walked first."
+   }
+  },
+  {
+   "id": "VC5-RA-15",
+   "section": "regalloc",
+   "tier": "PROVEN",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Range priority is a per-block crowding sum: moving a reference to another block can flip two ranges",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "reorder_regalloc",
+     "load_reorder",
+     "saved_regs_differ"
+    ]
+   },
+   "symptom": "Two ranges (a pooled constant, a pointer, a loop bound) exchange registers; a count of references in the final code does not explain which one won.",
+   "construct": "In which blocks each competing range is referenced and how crowded those blocks are: e.g. a cursor advance folded into the loop compare (`*p++ != *q++`) vs written in the latch (`++p; ++q;`); a constant met as a memory operand (benefit 1) vs a register/temp (0) vs a zero compare (0); a result local assigned in if/else (an ordinary range survives to costing) vs a conditional expression (no range) in a crowded block.",
+   "explanation": "c2 cost pass 0x40ee1d, at each block end: P = W x n_b (n_b = ranges referenced in the block, 0x40eda6; W = loop-region weight). A range referenced there gains P x operand benefit (0x40fada: non-constant 2; pooled constant: zero compare 0, memory base/index or frame operand 1, register variable or temp 0); a range live but unreferenced loses P. The queue (0x41b6fa) sorts by this priority, so changing block membership of references changes who is coloured first. Late peepholes run after costing, so final code can misstate the cost-time operand forms.",
+   "experiment": "`scripts/c2trace/costs.py NAME --function F` on ours: name the competing ranges, their per-block deltas and the gap; a candidate must move the gap by the measured amount. Read the NATIVE position of the increment/advance in the diff first: the source should put it there.",
+   "not_when": "Do not move increments to tune costs: where native keeps the advance in the loop-test block the folded form is right (43 STRICT rows keep folded conditions; CheckIntersectOnMovement 6 -> 52 B, ReadMessageFL 4 -> 105 B, cis_RestoreSurface 50 -> 241 B, a Server /O1 strict row 0 -> 37 B when split). A cost prediction can be wrong even when the source form is right (palette: priorities predicted unchanged, gap actually moved by 24). A named early copy of a pointer was coalesced away (StartRendering 44 -> 63 B); named-local/inline-helper constant routes left HuffmanBuilder::Save priorities unchanged. Recost timing matters too: lowering a third range by 2 can move when a constant is (re)queued and flip the choice without changing the decisive gap (StartRendering).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "pal2_ArePalettesEqual 13 -> 0 B, STRICT, promoted: `if(*p != *q) return 0; ++p; ++q;` instead of `if(*p++ != *q++)`; crowding 3/2 -> 2/3 moves endpoint vs pointer-difference gap -10 -> +14; held-out control `p++; q++;` predicted and confirmed",
+      "image": "Client.exe",
+      "ref": "recon/results/20261019T182424173421Z-worker-62f960fb2f64.json; docs/experiments/2026-10-19-blupi-transfer/lanes/codex-alloc.md (Codex lane codex-alloc, 2026-10-19)"
+     },
+     {
+      "function": "P2 controls: CDPlayDriver2::Term pooled zero, sum = traced priority (Client /O2 +12, Server /O1 +20)",
+      "image": "Client.exe / Server.dll",
+      "ref": "docs/experiments/2026-10-19-blupi-transfer/lanes/codex-alloc.md (Codex lane codex-alloc, 2026-10-19)"
+     },
+     {
+      "function": "Code-neutral quantity witnesses: micros asym-if/asym-select (`int r; if(c) r=17; else r=0;` vs `int r = c ? 17 : 0;`): identical payloads (SHA-256 f039066c...), constant 17/zero priorities 16/12 vs 12/9 (gap 4 vs 3), both in EDI/EBX; STRICT ic_GetFileList with an if/else entry-type result: zero -121 -> -129, literal 4 -140 -> -148, 140/140 instructions same order, 9 bytes GPR choice only",
+      "image": "compiler micros / Client.exe",
+      "ref": "docs/experiments/2026-10-19-blupi-transfer/lanes/codex-alloc.md Round 2 (Codex lane codex-alloc, 2026-10-19)"
+     },
+     {
+      "function": "StartRendering: a joined position result lowers an AIL_lock-related range 15 -> 13, so the pointer (14) is selected before the zero (21) is requeued; diagnostic priority 13 at insertion 22 gives 44 -> 25 B (17 genuine forms, none better than 44)",
+      "image": "Client.exe",
+      "ref": "docs/experiments/2026-10-19-blupi-transfer/lanes/codex-alloc.md Round 2 (Codex lane codex-alloc, 2026-10-19)"
+     },
+     {
+      "function": "StartRendering 44 B: quantity component zero21 vs pointer14; diagnostic priority decrease gives 44 -> 25 B (remaining late island, so not the whole residue)",
+      "image": "Client.exe",
+      "ref": "docs/experiments/2026-10-19-blupi-transfer/lanes/codex-alloc.md (Codex lane codex-alloc, 2026-10-19)"
+     },
+     {
+      "function": "BLUPI-ALLOC-17 / ALLOC-14: ChangePhase -65/-78 reproduced exactly from per-block deltas; EventButtons guard order swaps two PLAY/PLAYTEST priorities",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@7a500f2:docs/RESIDUAL_CAUSES.md"
+     },
+     {
+      "function": "Negative: folded increments native in 43 STRICT rows; four split rewrites worsened",
+      "image": "Client.exe / Server.dll",
+      "ref": "docs/experiments/2026-10-19-blupi-transfer/lanes/codex-incsplit.md (Codex lane codex-incsplit, 2026-10-19)"
+     }
+    ],
+    "refs": [
+     "blupi_recon@7a500f2:msvc5kb/catalog.json BLUPI-ALLOC-17, BLUPI-ALLOC-14"
+    ]
+   },
+   "keywords": "priority cost crowding block weight benefit pooled constant post increment loop compare latch queue",
+   "portable": {
+    "explanation": "c2 cost pass, at each block end: P = W x n_b (n_b = number of ranges referenced in the block; W = loop-region weight). A range referenced there gains P x operand benefit (non-constant operand 2; pooled constant: zero compare 0, memory base/index or frame operand 1, register variable or temp 0); a range live but unreferenced loses P. The allocation queue sorts by this priority, so changing the block membership of references changes which range is coloured first. Late peepholes run after costing, so final code can misstate the cost-time operand forms."
+   }
+  },
+  {
+   "id": "VC5-RA-16",
+   "section": "regalloc",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "A store-only boolean takes the rotor (or skips busy compare inputs); preference needs a register consumer",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "bool_idiom"
+    ]
+   },
+   "symptom": "`xor r,r; cmp/test; setcc r8; mov [m],r` differs only in r by one rotor step, and later eax/ecx/edx temps shift with period 3.",
+   "construct": "What consumes the setcc value: a return or pushed argument (copy into a register-held range -> preference), only a memory store (preference cleared -> rotor), and whether the compare's register inputs are still live when the result is zeroed (rotor-skip).",
+   "explanation": "c2 0x435c37: (1) preference recorded by 0x42ac33 (rule 0x42b051 copy into a register-held range) is taken without moving the rotor; (2) rotor: first free at/after 0x491120, which advances; (3) rotor-skip: registers holding live compare inputs are skipped, the pointer still advances past the chosen slot. A store-only select has its preference cleared (0x42afe5).",
+   "experiment": "`python -B scripts/c2trace/booltemps.py CAPNAME` lists every setcc temp with route, rotor before/after, consumers and compare-input kind; combine with c2trace `shift`.",
+   "not_when": "Server /O1: rotor off, route `first` (VC5-RA-01). Callee-saved boolean ranges are coloured globally. No Blood II or Blupi witness of a store-only select that leaves the rotor unchanged.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "Census 37 Client TUs, 1,904 functions, 26 setcc rows, 26/26 registers agree with native: pref 4, rotor 14, rotor-skip 7, neutral 1; store-only rows 4 (2 rotor, 2 rotor-skip, 0 pref); strict store-only rotor-skip witness cis_InternalScaleSurfaceToSurface (`m_BlitOptions = (tType == 0) ? BLIT_TRANSPARENT : 0;`, ECX, EAX busy)",
+      "image": "Client.exe",
+      "ref": "docs/experiments/2026-10-19-blupi-transfer/lanes/codex-booltemps.md (Codex lane codex-booltemps, 2026-10-19)"
+     },
+     {
+      "function": "BLUPI-REG-11: 50 setcc temps over 18 TUs, 15/28/7 by route; TreatEventBase rank-0 toggle needs a rotor-neutral block",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@7a500f2:docs/RESIDUAL_CAUSES.md, Methodology test"
+     }
+    ],
+    "refs": [
+     "blupi_recon@7a500f2:msvc5kb/catalog.json BLUPI-REG-11"
+    ]
+   },
+   "keywords": "setcc boolean toggle rotor preference store only rotor skip sete",
+   "portable": {
+    "explanation": "c2 temp assignment: (1) a preference recorded by the preference pass (rule: copy into a register-held range) is taken without moving the rotor; (2) rotor: first free register at or after the rotor pointer, which then advances; (3) rotor-skip: registers holding live compare inputs are skipped, and the pointer still advances past the chosen slot. A store-only select has its preference cleared."
+   }
   },
   {
    "id": "VC5-CPP-01",
@@ -3504,6 +3730,37 @@
    "keywords": "sib compiler build tree sp2 rtm sweep negative"
   },
   {
+   "id": "VC5-NEG-05",
+   "section": "negative",
+   "tier": "INDICATED",
+   "scope": "negative",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "Dead local stores, trivial loop wrappers and line layout do not perturb allocation costs",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "saved_regs_differ"
+    ]
+   },
+   "symptom": "A register-allocation residue in otherwise identical code.",
+   "construct": "`x = 0;` dead local stores, `do { } while (0)` / `for (;;) { ...; break; }` wrappers, statements on one line vs several, blank lines.",
+   "explanation": "Blupi ChangePhase: decisive priorities stayed -65/-78 for all of them (removed before costing); also /Ox /G5 /GB /Op /Ob0 identical (Blood II independently: /G6 /GB /Ox identical to /G5 /O2, VC5-FLG-01).",
+   "experiment": "Do not spend compiles on them; move a real reference between blocks (VC5-RA-15) or change interning (VC5-RA-14).",
+   "not_when": "Dead stores to members/globals are real code; front-end id costs of statements (VC5-CTX-11) are a different mechanism.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-NEG-04",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@7a500f2:docs/RESIDUAL_CAUSES.md, Model closure tests (round 2)"
+     }
+    ]
+   },
+   "keywords": "dead store loop wrapper do while 0 line layout allocation negative"
+  },
+  {
    "id": "VC5-DIA-01",
    "section": "diagnosis",
    "tier": "PROVEN",
@@ -3564,6 +3821,49 @@
    "portable": {
     "construct": "Statement boundaries, every inline call (calls in /Od), each named local (own [ebp-N] slot), return-in-branch shapes (`mov eax,N; jmp epilogue`), class-local constructors in declaration order.",
     "experiment": "Map the function to the unoptimised build (neighbouring functions keep link order), copy its statement and accessor forms, then iterate against the optimised oracle."
+   }
+  },
+  {
+   "id": "VC5-DIA-02",
+   "section": "diagnosis",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "Classify an allocation residue as queue tie or cost quantity, after showing the queue causes it",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "saved_regs_differ",
+     "reorder_regalloc"
+    ]
+   },
+   "symptom": "Callee-saved roles or equal-size homes swapped with code otherwise identical.",
+   "construct": "Tie class: which decisive expression is interned/created first (code-neutral rewrites can fix it). Quantity class: references, block membership, operand forms (VC5-RA-15).",
+   "explanation": "Queue 0x41b6fa: signed priority, then rank +0x40, exact ties newest first. A placement inside an equal-priority group is identity-decided; between different priorities only a cost change helps.",
+   "experiment": "`scripts/c2trace/tiesweep.py enum|sweep|flip` (front: rank := UINT_MAX, back: priority - 1, or an absolute priority); then `costs.py` for the gap.",
+   "not_when": "A negative sweep is not proof of quantity: it excludes single endpoint placements only, not combinations, splits, requeues, expression-key sorts or x87 order. CSoundMgr::Update (SIB key order), obj_AddPolyGridToLeaves (x87/stack operand order) and cis_GetBorderSize (conversion lowering) are not queue cases although their sweeps are negative.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "P1 HNode::Load: k10 equal-priority 75 pair; front flip changes code (132 masked bytes)",
+      "image": "Client.exe",
+      "ref": "docs/experiments/2026-10-19-blupi-transfer/lanes/codex-alloc.md (Codex lane codex-alloc, 2026-10-19)"
+     },
+     {
+      "function": "BLUPI-ALLOC-16: Build tie fix recovered blind; ChangePhase 208 flips, 0 oracle (quantity)",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@7a500f2:docs/RESIDUAL_CAUSES.md, Methodology test"
+     }
+    ],
+    "refs": [
+     "blupi_recon@7a500f2:msvc5kb/catalog.json BLUPI-ALLOC-16"
+    ]
+   },
+   "keywords": "tie quantity queue priority flip sweep classification callee saved swap",
+   "portable": {
+    "explanation": "Allocation queue: signed priority, then definition rank, exact ties newest first. A placement inside an equal-priority group is identity-decided; between different priorities only a cost change helps."
    }
   }
  ]

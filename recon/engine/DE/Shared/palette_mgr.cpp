@@ -93,7 +93,9 @@ BOOL pal2_ArePalettesEqual(DEColor_t *pLeft, DEColor_t *pRight)
     DDWORD *q = (DDWORD*)pRight;
     DDWORD *end = p + 256;
     while(p < end) {
-        if(*p++ != *q++) return 0;
+        if(*p != *q) return 0;
+        ++p;
+        ++q;
     }
     return 1;
 }

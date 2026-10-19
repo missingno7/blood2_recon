@@ -37,6 +37,10 @@ python scripts/c2trace/c2trace.py shift NAME PopSmallest --module Client.exe    
 python scripts/c2trace/c2trace.py colour NAME PopSmallest --module Client.exe    # SIB inputs/sort keys, callee-saved picks (VC5-RA-06/07)
 python scripts/c2trace/c2trace.py keys NAME PopSmallest --module Client.exe      # expression-key comparisons with symbol ids
 python scripts/c2trace/c2trace.py predict ... --native-profile                   # id shifts / declaration cost giving the native order (VC5-CTX-10)
+python -B scripts/c2trace/costs.py NAME --function F --json OUT          # per-block crowding sum = range priority (VC5-RA-15)
+python -B scripts/c2trace/tiesweep.py enum|sweep|flip NAME ...            # queue tie vs cost quantity (VC5-DIA-02)
+python -B scripts/c2trace/freelist.py trace|force NAME ...               # split fragments, boundary reload order (VC5-RA-14)
+python -B scripts/c2trace/booltemps.py NAME                              # SETcc temp routes pref/rotor/rotor-skip (VC5-RA-16)
 python scripts/agent/receipts.py --stage "20261017T*" > list.txt     # commit: receipts + the fact files they need
 ```
 
@@ -202,6 +206,14 @@ count fixes both: the original builds differed in per-image context. Residue map
 | (b) per-function resets vs persistent ids (docs/experiments/2026-10-18-crossproject/xp-reset) | resets identical, generated ids shift, every byte change key-mapped | **Held**: all sampled resets pass; 16 changed offsets in NetMgr/SoundMgr all mapped to key comparisons over inline-renumbered ids (VC5-RA-13, RA-08). |
 | (c) /YX and RTM-c1xx hybrid with $S readout (docs/experiments/2026-10-18-crossproject/xp-pch) | one measured front-end delta predicts the changed set | **Scalar falsifier fired**: /YX front-end delta 0, back-end cursor -13/-12 predicts the set (349/349); hybrid gl +316 vs $S +298 (VC5-CTX-06, FLG-02 corrected). |
 | (d) allocator / scheduler model transfer (docs/experiments/2026-10-18-crossproject/xp-model) | locked predictions hold | Allocator 13/13 on ObjectDLL CDebris::ReadProp; scheduler unreachable in three CShell functions (no phase driver under CShell flags). No falsifier fired. |
+
+## Blupi VC5 transfer (2026-10-19)
+
+Speedy Blupi 1's allocator findings (blupi_recon@7a500f2) were classified against this KB and tested on Blood II
+(docs/experiments/2026-10-19-blupi-transfer/REPORT.md; return handoff BLUPI_HANDOFF.md there). New rules VC5-RA-14/15/16,
+DIA-02, EXP-12, NEG-05; corrections to RA-01 (**rotor off under /O1**), RA-03, RA-09, RA-11, EXP-09. Strict gain:
+pal2_ArePalettesEqual 13 -> 0 B through block membership of the loop advances (RA-15). Code-neutral quantity witness:
+if/else vs `?:` for a result local changes pooled-constant priorities with identical bytes.
 
 ## Extending it
 

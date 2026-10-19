@@ -344,13 +344,13 @@ v.x = v.y = v.z = 0.0f;   // native: store z, y, x
 
 ### VC5-EXP-09 — A shared zero kept in a register vs immediate zero stores
 
-*Evidence: HYPOTHESIS; scope: hypothesis; flags: O1.*
+*Evidence: INDICATED; scope: hypothesis; flags: O1.*
 
 **Symptom:** /O1: native writes zeros as `and [m],0` / `cmp byte ptr [m],0` immediates, ours materialises `xor eax,eax` once and stores/compares the register (or the reverse).
 
 **Source construct:** Unknown: how many zero constants share one expression region (comparisons, loop init, NULL stores); candidates are the statement structure around the zeros and TU context.
 
-**Why:** c2 CSEs a constant into a register when it is used often enough in one region; the threshold and region are not yet measured. Mechanism measured by the Speedy Blupi 1 project: VC5-RA-09 (score = zero stores - materialisations; positive keeps the register).
+**Why:** c2 CSEs a constant into a register when it is used often enough in one region; the threshold and region are not yet measured. Mechanism measured by the Speedy Blupi 1 project: VC5-RA-09 (score = zero stores - materialisations; positive keeps the register). Measured in Blood II 2026-10-19: the zero range priority is the per-block crowding sum (VC5-RA-15), validated under /O1 on CDPlayDriver2::Term (+20). Use `scripts/c2trace/costs.py` on HNode::Load before guessing statement counts.
 
 **Experiment:** See VC5-RA-09: count zero stores and materialisations in the range.
 
@@ -385,6 +385,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 **Experiment:** Write the argument structs as named locals with field assignments, initialise the later-pushed one first, try the field orders.
 
 **Do not apply when:** Arguments with distinct or non-constant fields; helper temporaries when native stores each constant at its push site.
+
+### VC5-EXP-12 — A stable scalar copy is propagated away unless a real source definition intervenes before its consumer
+
+*Evidence: HYPOTHESIS; scope: hypothesis; flags: O2.*
+
+**Symptom:** Native keeps an old value separately (extra copy/reload) where ours forwards it, or the reverse.
+
+**Source construct:** Whether the source updates the copied value between the copy and its use (e.g. a line advance before the call that consumes the saved start).
+
+**Why:** Measured in another VC5 SP3 project with the same c2.exe: copy propagation deletes a stable scalar working copy; early C2 reconstructs expression/copy topology and per-loop LICM can move invariant copies, so source lifetime distinctions can vanish before allocation.
+
+**Experiment:** Compare the native copy/test order with the source definitions between copy and consumer before inventing a barrier.
+
+**Do not apply when:** cis_GetSurfaceMemory (copy vs test order) has no intervening definition in its source: copy-barrier falsified there. Unvalidated in Blood II otherwise.
 
 ## Branches, returns and loops
 
@@ -828,7 +842,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 ### VC5-RA-01 — Temp registers: preference, then a per-function eax/ecx/edx rotor, then first free
 
-*Evidence: MICRO; scope: general; flags: any.*
+*Evidence: MICRO; scope: general; flags: O2.*
 
 **Symptom:** Scratch-register differences (eax/ecx/edx) in otherwise identical code; inserting or removing an unrelated load earlier shifts the choices with period 3.
 
@@ -838,7 +852,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Experiment:** Count the rotor steps between oracle and ours at the first differing free choice (mod 3); in code emitted BEFORE it, look for a single-use load that was a plain-copy local in the original (or the reverse), a missing/extra temp, or an argument form (VC5-RA-05). scripts/c2trace (assigns / shift) localises the assignment where the original had one step more or less.
 
-**Do not apply when:** Values in callee-saved registers (global colouring), compare-only loads (VC5-RA-02), forced registers. If wide count probes flip it, see VC5-CTX-01.
+**Do not apply when:** Values in callee-saved registers (global colouring), compare-only loads (VC5-RA-02), forced registers. If wide count probes flip it, see VC5-CTX-01. /O1: the rotor is off (its enable flag is 0 in every /O1 capture traced; 89 of 89 temps of one TU assigned with the rotor at eax), so temps take their preference or the first free register and rotor-shift probes are meaningless there. /Ot /Oi /Oy /Ob1 without /Og is untested.
 
 ### VC5-RA-02 — Compare-only loads use a per-block scratch picker: first non-live register after the last pick
 
@@ -866,7 +880,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Experiment:** Check what each differing temp is copied into and whether that register is live at the site; c2trace `assigns` shows path 'pref'.
 
-**Do not apply when:** Preferences cover registers 1-8 only, never esp.
+**Do not apply when:** Preferences cover registers 1-8 only, never esp. A select whose only consumer is a memory store has its preference cleared and takes the rotor (VC5-RA-16).
 
 ### VC5-RA-04 — Free register choices follow allocations emitted earlier in layout order
 
@@ -946,7 +960,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Source construct:** The number of member zero stores (`m_x = 0`, `= FALSE`), zero materialisations and zero compares in one range of the function.
 
-**Why:** c2 interns eligible memory zero operands as one function-wide virtual constant before colouring and scores the surviving range: each zero store +1, each materialisation -1, zero compares 0; a positive range keeps a register, 0 or less spills back to immediates. Late in allocation a callee-saved register below an aggregate score of 3 is demoted again (definitions deleted, immediates restored).
+**Why:** c2 interns eligible memory zero operands as one function-wide virtual constant before colouring and scores the surviving range: each zero store +1, each materialisation -1, zero compares 0; a positive range keeps a register, 0 or less spills back to immediates. Late in allocation a callee-saved register below an aggregate score of 3 is demoted again (definitions deleted, immediates restored). The +1/-1 score is a simplification: the measured priority is the per-block crowding sum of VC5-RA-15 (the pooled constant is one range per value; it splits only by region adoption or pressure cuts).
 
 **Experiment:** Count zero stores / materialisations in the range: one store more or less flips the shape. Read the native code at each zero site before removing or adding anything.
 
@@ -974,7 +988,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Source construct:** Real operand traversal (which local is referenced when), not declaration order.
 
-**Why:** c2 groups stack homes by increasing size; each reference increments a node's weight and moves it backward only past strictly lighter same-size predecessors; exact ties keep the current order, which records earlier transient overtakes. The list is then packed with a backward ordinary-slot search. Large frames, fixed homes and interference can modify offsets later.
+**Why:** c2 groups stack homes by increasing size; each reference increments a node's weight and moves it backward only past strictly lighter same-size predecessors; exact ties keep the current order, which records earlier transient overtakes. The list is then packed with a backward ordinary-slot search. Large frames, fixed homes and interference can modify offsets later. Also (Blupi ALLOC-10..12, same c2.exe): range descriptors reuse the last-freed ID, so exact ties depend on allocation history; a density quicksort (unstable) runs only when packed ordinary stack bytes exceed 128; a source increment of a stack local counts a read and a write reference. Boundary-reload order and equal-weight homes after a split: VC5-RA-14.
 
 **Experiment:** Compare the stack-reference stream of native and ours (compiler_kb.py try --frame): the first divergence in reference order is the source construct to change; declaration reordering is not a substitute.
 
@@ -1007,6 +1021,48 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 **Experiment:** Keep IL and IDs fixed, vary preceding function execution, and trace reset values and generated-symbol IDs separately; test an inline-heavy caller before generalizing the negative.
 
 **Do not apply when:** Never infer that only c1 ids cross functions: c2-generated symbol ids persist and can change bytes through inline renumbering. A byte-inert result is bounded to its tested inputs.
+
+### VC5-RA-14 — Expression-interning order decides split fragment IDs, boundary reload order and equal-weight stack homes
+
+*Evidence: MICRO; scope: general; flags: O2.*
+
+**Symptom:** Two values with EQUAL stack-reference weight swap homes and their paired loop-boundary reloads appear in the other order; everything else matches.
+
+**Source construct:** Which of the two values' plain expressions is first interned by early C2: the statement where each value first appears as its own expression.
+
+**Why:** Loop-boundary reloads are emitted in ascending fragment ID. The first group split walks members in ascending LR order and pops IDs from the LIFO free list (drops of the low-use pruning pass on top of earlier batches, each popping in descending ID). Web LR order follows expression-descriptor order, i.e. interning order. Writing the value's plain expression as its own statement where it first appears changes which web is walked first.
+
+**Experiment:** `scripts/c2trace/freelist.py trace` (first split group, free-list top, children, boundary reloads), then `freelist.py force` (forced first-pass drop) to test whether the counts are robust; only then rewrite the statements carrying the two decisive subexpressions. First check the homes really have equal weight (`compiler_kb.py try FUNC --frame`).
+
+**Do not apply when:** Unequal home weights (CheckIntersectOnMovement: three reload homes weigh 8/9/11, not a tie); operand-order residues inside inlined bodies (Rotate_Update). Folding part of the adjustment into the first statement re-folds and keeps the old order. Later passes can erase an emitted reload-order change (CSoundStream::Init).
+
+### VC5-RA-15 — Range priority is a per-block crowding sum: moving a reference to another block can flip two ranges
+
+*Evidence: PROVEN; scope: general; flags: any.*
+
+**Symptom:** Two ranges (a pooled constant, a pointer, a loop bound) exchange registers; a count of references in the final code does not explain which one won.
+
+**Source construct:** In which blocks each competing range is referenced and how crowded those blocks are: e.g. a cursor advance folded into the loop compare (`*p++ != *q++`) vs written in the latch (`++p; ++q;`); a constant met as a memory operand (benefit 1) vs a register/temp (0) vs a zero compare (0); a result local assigned in if/else (an ordinary range survives to costing) vs a conditional expression (no range) in a crowded block.
+
+**Why:** c2 cost pass, at each block end: P = W x n_b (n_b = number of ranges referenced in the block; W = loop-region weight). A range referenced there gains P x operand benefit (non-constant operand 2; pooled constant: zero compare 0, memory base/index or frame operand 1, register variable or temp 0); a range live but unreferenced loses P. The allocation queue sorts by this priority, so changing the block membership of references changes which range is coloured first. Late peepholes run after costing, so final code can misstate the cost-time operand forms.
+
+**Experiment:** `scripts/c2trace/costs.py NAME --function F` on ours: name the competing ranges, their per-block deltas and the gap; a candidate must move the gap by the measured amount. Read the NATIVE position of the increment/advance in the diff first: the source should put it there.
+
+**Do not apply when:** Do not move increments to tune costs: where native keeps the advance in the loop-test block the folded form is right (43 STRICT rows keep folded conditions; CheckIntersectOnMovement 6 -> 52 B, ReadMessageFL 4 -> 105 B, cis_RestoreSurface 50 -> 241 B, a Server /O1 strict row 0 -> 37 B when split). A cost prediction can be wrong even when the source form is right (palette: priorities predicted unchanged, gap actually moved by 24). A named early copy of a pointer was coalesced away (StartRendering 44 -> 63 B); named-local/inline-helper constant routes left HuffmanBuilder::Save priorities unchanged. Recost timing matters too: lowering a third range by 2 can move when a constant is (re)queued and flip the choice without changing the decisive gap (StartRendering).
+
+### VC5-RA-16 — A store-only boolean takes the rotor (or skips busy compare inputs); preference needs a register consumer
+
+*Evidence: MICRO; scope: general; flags: O2.*
+
+**Symptom:** `xor r,r; cmp/test; setcc r8; mov [m],r` differs only in r by one rotor step, and later eax/ecx/edx temps shift with period 3.
+
+**Source construct:** What consumes the setcc value: a return or pushed argument (copy into a register-held range -> preference), only a memory store (preference cleared -> rotor), and whether the compare's register inputs are still live when the result is zeroed (rotor-skip).
+
+**Why:** c2 temp assignment: (1) a preference recorded by the preference pass (rule: copy into a register-held range) is taken without moving the rotor; (2) rotor: first free register at or after the rotor pointer, which then advances; (3) rotor-skip: registers holding live compare inputs are skipped, and the pointer still advances past the chosen slot. A store-only select has its preference cleared.
+
+**Experiment:** `python -B scripts/c2trace/booltemps.py CAPNAME` lists every setcc temp with route, rotor before/after, consumers and compare-input kind; combine with c2trace `shift`.
+
+**Do not apply when:** Server /O1: rotor off, route `first` (VC5-RA-01). Callee-saved boolean ranges are coloured globally. No Blood II or Blupi witness of a store-only select that leaves the rotor unchanged.
 
 ## C++ objects, templates and COMDATs
 
@@ -1289,6 +1345,20 @@ memcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /
 
 **Do not apply when:** Other residue classes can be build-sensitive (RTM changed two Blupi sound helpers).
 
+### VC5-NEG-05 — Dead local stores, trivial loop wrappers and line layout do not perturb allocation costs
+
+*Evidence: INDICATED; scope: negative; flags: O2.*
+
+**Symptom:** A register-allocation residue in otherwise identical code.
+
+**Source construct:** `x = 0;` dead local stores, `do { } while (0)` / `for (;;) { ...; break; }` wrappers, statements on one line vs several, blank lines.
+
+**Why:** Blupi ChangePhase: decisive priorities stayed -65/-78 for all of them (removed before costing); also /Ox /G5 /GB /Op /Ob0 identical (Blood II independently: /G6 /GB /Ox identical to /G5 /O2, VC5-FLG-01).
+
+**Experiment:** Do not spend compiles on them; move a real reference between blocks (VC5-RA-15) or change interning (VC5-RA-14).
+
+**Do not apply when:** Dead stores to members/globals are real code; front-end id costs of statements (VC5-CTX-11) are a different mechanism.
+
 ## Diagnostic methods
 
 ### VC5-DIA-01 — Read an unoptimised sibling body before guessing statement forms
@@ -1304,6 +1374,20 @@ memcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /
 **Experiment:** Map the function to the unoptimised build (neighbouring functions keep link order), copy its statement and accessor forms, then iterate against the optimised oracle.
 
 **Do not apply when:** Operand order of debug (x87, dot/cross products) is not authoritative for release code; at /Od the frame order of locals follows a hash of their names, not their declaration order, so do not infer declaration order from debug slot offsets.
+
+### VC5-DIA-02 — Classify an allocation residue as queue tie or cost quantity, after showing the queue causes it
+
+*Evidence: MICRO; scope: general; flags: O2.*
+
+**Symptom:** Callee-saved roles or equal-size homes swapped with code otherwise identical.
+
+**Source construct:** Tie class: which decisive expression is interned/created first (code-neutral rewrites can fix it). Quantity class: references, block membership, operand forms (VC5-RA-15).
+
+**Why:** Allocation queue: signed priority, then definition rank, exact ties newest first. A placement inside an equal-priority group is identity-decided; between different priorities only a cost change helps.
+
+**Experiment:** `scripts/c2trace/tiesweep.py enum|sweep|flip` (front: rank := UINT_MAX, back: priority - 1, or an absolute priority); then `costs.py` for the gap.
+
+**Do not apply when:** A negative sweep is not proof of quantity: it excludes single endpoint placements only, not combinations, splits, requeues, expression-key sorts or x87 order. CSoundMgr::Update (SIB key order), obj_AddPolyGridToLeaves (x87/stack operand order) and cis_GetBorderSize (conversion lowering) are not queue cases although their sweeps are negative.
 
 ## Measured sensitivity of VC5 to source spellings
 

@@ -25337,6 +25337,10 @@
     {
      "worker": "region-lead-7",
      "evidence": "Client42e40..43009, native 30 DLink heads, palette keys/256colors, static native callgraph. Exact original TU/path unresolved; reconstructed names identified. Colour API tag preserved in protected renderer; DEColor_t view retained in DTX palette argument."
+    },
+    {
+     "worker": "codex-alloc (2026-10-19, Blupi VC5 transfer)",
+     "evidence": "pal2_ArePalettesEqual: loop compare and cursor advance written as separate statements (BINARY_GUIDED form choice; Client 13 -> 0 B). Traced c2 cost pass: moving the advances from the compare block to the latch flips the endpoint/pointer-difference priorities (vc5.json VC5-RA-15). Receipts recon/results/20261019T181506240163Z-codex-alloc-01447b23db40.json, promotion 20261019T182424173421Z-worker-62f960fb2f64.json."
     }
    ]
   },

@@ -9,6 +9,7 @@ import ctypes
 import ctypes.wintypes as W
 import os
 import shutil
+import time
 from pathlib import Path
 
 if os.name != "nt":
@@ -122,7 +123,7 @@ class Process:
             raise ctypes.WinError(ctypes.get_last_error())
 
 
-def run(capdir: Path, breakpoints, on_hit, watch=(), on_watch=None, dynamic_watch=False):
+def run(capdir: Path, breakpoints, on_hit, watch=(), on_watch=None, dynamic_watch=False, deadline=None):
     """Run c2.exe on captured IL and return its object path.
 
     ``on_hit(proc, ctx, addr)`` runs before the breakpoint instruction and may
@@ -130,6 +131,8 @@ def run(capdir: Path, breakpoints, on_hit, watch=(), on_watch=None, dynamic_watc
     watchpoints; events are reported through ``on_watch(proc, ctx, index)``.
     OURS: ``dynamic_watch=True`` also fetches/commits debug registers in hit
     handlers, allowing allocation-index replay to arm data watches dynamically.
+    OURS: ``deadline`` (seconds) bounds the whole replay, including waits without
+    breakpoint hits; the child is terminated and TimeoutError raised when it expires.
     """
     capdir = Path(capdir).resolve()
     flags_file = capdir / "flags.txt"
@@ -191,9 +194,14 @@ def run(capdir: Path, breakpoints, on_hit, watch=(), on_watch=None, dynamic_watc
         finally:
             CloseHandle(ht)
 
+    started = time.monotonic()
     try:
         while True:
-            if not WaitForDebugEvent(ctypes.byref(ev), 0xFFFFFFFF):
+            if deadline is not None and time.monotonic() - started > deadline:
+                raise TimeoutError("c2 replay exceeded %s seconds" % deadline)
+            if not WaitForDebugEvent(ctypes.byref(ev), 0xFFFFFFFF if deadline is None else 1000):
+                if deadline is not None and ctypes.get_last_error() == 121:  # ERROR_SEM_TIMEOUT
+                    continue
                 raise ctypes.WinError(ctypes.get_last_error())
             status = DBG_CONTINUE
             if ev.Code == 5:  # EXIT_PROCESS_DEBUG_EVENT

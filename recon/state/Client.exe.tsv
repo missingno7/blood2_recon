@@ -1616,6 +1616,7 @@ objectmgr.obj	?om_Init@@YAKPAUObjectMgr_t@@H@Z	0x41ec0	416	EXACT_MATCH	recon/eng
 objectmgr.obj	?om_IsModelNodeHidden@@YAHPAUModelInstance_t@@KPAK@Z	0x42430	64	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?om_RemoveAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@PAUAttachment_t@@@Z	0x42530	112	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?om_Term@@YAKPAUObjectMgr_t@@@Z	0x42060	128	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
+palette_mgr.obj	?pal2_ArePalettesEqual@@YAHPAUDEColor_t@@0@Z	0x42f80	64	EXACT_MATCH	recon/engine/DE/Shared/palette_mgr.cpp
 palette_mgr.obj	?pal_CreatePalMgr@@YAPAUDEPalMgr_t@@XZ	0x42e40	48	EXACT_MATCH	recon/engine/DE/Shared/palette_mgr.cpp
 palette_mgr.obj	?pal_DeletePalette@@YAXPAUDEPalMgr_t@@PAUDEPalette@@@Z	0x43010	48	EXACT_MATCH	recon/engine/DE/Shared/palette_mgr.cpp
 palette_mgr.obj	?pal_DestroyPalMgr@@YAXPAUDEPalMgr_t@@@Z	0x42e70	80	EXACT_MATCH	recon/engine/DE/Shared/palette_mgr.cpp

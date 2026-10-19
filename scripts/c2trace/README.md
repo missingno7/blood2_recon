@@ -1,14 +1,15 @@
 # c2trace
 
-OURS: this study copy writes generated output only under
-`candidates/codex-x87/work/`; the shared existing capture stub is read-only.
-Canonical `scripts/c2trace` is unchanged. Compiler and game images remain read-only.
+Diagnostic toolkit for the pinned VC5 SP3 c2.exe (SHA-256 e75aecaf...0515fae). Run commands from the repository root.
+Captures, replay objects, count probes and debugger temporaries are stored under `build/c2trace/` (`cap/`, `probes/`,
+`tmp/`, `alloc/`). The captured compiler and shipping game images remain read-only.
+(Paths fixed 2026-10-19: this file had been committed with a study lane's `candidates/codex-x87/` paths.)
 
 New command:
 
 ```text
-python candidates/codex-x87/c2trace/c2trace.py x87 NAME FUNCTION [--module Client.exe|Server.dll] [--json OUT]
-python candidates/codex-x87/c2trace/c2trace.py x87 NAME FUNCTION --physical [--json OUT]
+python scripts/c2trace/c2trace.py x87 NAME FUNCTION [--module Client.exe|Server.dll] [--json OUT]
+python scripts/c2trace/c2trace.py x87 NAME FUNCTION --physical [--json OUT]
 ```
 
 `x87` captures the ordered inputs, virtual stack top/aliases, arithmetic
@@ -26,7 +27,7 @@ workflow. The lane's `keys` snapshots additionally record the operand's 16-bit
 type field; `(type & 0xf000) == 0x4000` identifies float operands at these
 comparisons. Keep caller0x409324 (actual merge-sort comparisons) separate from
 other comparator consumers. Original source term spelling does not determine
-the sorted order. See `../REPORT.md` for isolated controls and held-out checks.
+the sorted order. See `candidates/codex-x87/REPORT.md` for isolated controls and held-out checks.
 
 `--physical` independently replays the later0x46333c permutation pass from
 ordered aliases, required stack positions, types and opcodes. It checks the
@@ -43,9 +44,9 @@ Three additional `predict --native-profile` shapes are recognized, with refusal
 for unrecognized or ambiguous inputs:
 
 ```text
-python candidates/codex-x87/c2trace/c2trace.py predict impl_common-Server ic_UncompressSuperRotation --native-profile
-python candidates/codex-x87/c2trace/c2trace.py predict impl_common-Client ic_EncodeCompressRotation --native-profile
-python candidates/codex-x87/c2trace/c2trace.py predict SMoveAbstract-Client MoveAttachments --native-profile --domain back_end --max-shift 512
+python scripts/c2trace/c2trace.py predict impl_common-Server ic_UncompressSuperRotation --native-profile
+python scripts/c2trace/c2trace.py predict impl_common-Client ic_EncodeCompressRotation --native-profile
+python scripts/c2trace/c2trace.py predict SMoveAbstract-Client MoveAttachments --native-profile --domain back_end --max-shift 512
 ```
 
 The first profile constrains only two of four rotation bytes. The other two
@@ -58,38 +59,38 @@ never a source candidate.
 Offline checks run from the repository root:
 
 ```text
-python -m unittest discover -s candidates/codex-x87/c2trace -p "test_*.py"
+python -m unittest discover -s scripts/c2trace -p "test_*.py"
 ```
 
 `c2trace` is a diagnostic toolkit for the pinned VC5 SP3 compiler. Run commands
 from the repository root. Captures, replay objects, count probes and debugger
-temporaries are stored under `candidates/codex-x87/work/`:
+temporaries are stored under `build/c2trace/`:
 `cap/`, `probes/` and `tmp/`. The existing shared stub in `build/c2trace/stub/` is read-only; a missing stub is built privately under `work/stub/`. The captured compiler and shipping
 game images remain read-only.
 
 ## Commands
 
 ```text
-python candidates/codex-x87/c2trace/c2trace.py build-stub
-python candidates/codex-x87/c2trace/c2trace.py capture NAME TU [--module Client.exe|Server.dll] [--src CANDIDATE]
-python candidates/codex-x87/c2trace/c2trace.py capture-micro NAME SOURCE
-python candidates/codex-x87/c2trace/c2trace.py assigns NAME SYMBOL [--module Client.exe|Server.dll]
-python candidates/codex-x87/c2trace/c2trace.py shift NAME SYMBOL [--module Client.exe|Server.dll]
-python candidates/codex-x87/c2trace/c2trace.py map NAME SYMBOL K [K ...] [--module Client.exe|Server.dll]
-python candidates/codex-x87/c2trace/c2trace.py colour NAME SYMBOL [--module Client.exe|Server.dll] [--json OUT]
-python candidates/codex-x87/c2trace/c2trace.py keys NAME SYMBOL [--module Client.exe|Server.dll] [--json OUT] [--refresh]
-python candidates/codex-x87/c2trace/c2trace.py predict NAME SYMBOL [--module Client.exe|Server.dll] [--native-profile] [--choice N] [--max-shift N] [--domain both|front_end|back_end] [--target a-first|b-first] [--overhead N]
-python candidates/codex-x87/c2trace/c2trace.py force NAME SYMBOL EVENT RESULT [--module Client.exe|Server.dll]
-python candidates/codex-x87/c2trace/c2trace.py probe TU MODULE K [--at top|end|line:N] [--source CANDIDATE] [--tag TAG]
+python scripts/c2trace/c2trace.py build-stub
+python scripts/c2trace/c2trace.py capture NAME TU [--module Client.exe|Server.dll] [--src CANDIDATE]
+python scripts/c2trace/c2trace.py capture-micro NAME SOURCE
+python scripts/c2trace/c2trace.py assigns NAME SYMBOL [--module Client.exe|Server.dll]
+python scripts/c2trace/c2trace.py shift NAME SYMBOL [--module Client.exe|Server.dll]
+python scripts/c2trace/c2trace.py map NAME SYMBOL K [K ...] [--module Client.exe|Server.dll]
+python scripts/c2trace/c2trace.py colour NAME SYMBOL [--module Client.exe|Server.dll] [--json OUT]
+python scripts/c2trace/c2trace.py keys NAME SYMBOL [--module Client.exe|Server.dll] [--json OUT] [--refresh]
+python scripts/c2trace/c2trace.py predict NAME SYMBOL [--module Client.exe|Server.dll] [--native-profile] [--choice N] [--max-shift N] [--domain both|front_end|back_end] [--target a-first|b-first] [--overhead N]
+python scripts/c2trace/c2trace.py force NAME SYMBOL EVENT RESULT [--module Client.exe|Server.dll]
+python scripts/c2trace/c2trace.py probe TU MODULE K [--at top|end|line:N] [--source CANDIDATE] [--tag TAG]
 ```
 
 For the PopSmallest study, run the capture and traces in order:
 
 ```text
-python candidates/codex-x87/c2trace/c2trace.py capture pop-client Huffman.cpp --module Client.exe
-python candidates/codex-x87/c2trace/c2trace.py colour pop-client PopSmallest --module Client.exe
-python candidates/codex-x87/c2trace/c2trace.py keys pop-client PopSmallest --module Client.exe
-python candidates/codex-x87/c2trace/c2trace.py predict pop-client PopSmallest --module Client.exe --native-profile --max-shift 39 --domain both --overhead 1
+python scripts/c2trace/c2trace.py capture pop-client Huffman.cpp --module Client.exe
+python scripts/c2trace/c2trace.py colour pop-client PopSmallest --module Client.exe
+python scripts/c2trace/c2trace.py keys pop-client PopSmallest --module Client.exe
+python scripts/c2trace/c2trace.py predict pop-client PopSmallest --module Client.exe --native-profile --max-shift 39 --domain both --overhead 1
 ```
 
 `TU` is a unique engine source-name substring such as `Huffman.cpp`. `SYMBOL`
@@ -108,21 +109,21 @@ comparison return in c2's child process. It writes a separate diagnostic
 object and byte-delta report under the capture directory. `probe` inserts a
 diagnostic count probe at the requested source location and stores the copied
 source, generated include, listing, object, and compiler log under
-`candidates/codex-x87/work/probes/`. A probe output directory is never reused.
+`build/c2trace/probes/`. A probe output directory is never reused.
 
 ## What the traces mean
 
 `assigns`, `shift`, and `map` trace the temp-register rotor, register preference,
 and the emitted instruction effect. Their observations relate to [VC5-RA-01
-through VC5-RA-05](../../../recon/knowledge/compiler/vc5.json): the per-function
+through VC5-RA-05](../../recon/knowledge/compiler/vc5.json): the per-function
 eax/ecx/edx rotor, compare-only scratch picker, copy preference, and call
 argument lowering.
 
 `colour` records graph-colouring scores, priority-queue order, expression-sort
 keys, address-formation inputs, and SIB bytes. The first-minimum score model
-and queue replay concern callee-saved register assignment ([VC5-RA-07](../../../recon/knowledge/compiler/vc5.json));
+and queue replay concern callee-saved register assignment ([VC5-RA-07](../../recon/knowledge/compiler/vc5.json));
 sorted expression keys flowing into address base/index concern
-[VC5-RA-06](../../../recon/knowledge/compiler/vc5.json). Function names are
+[VC5-RA-06](../../recon/knowledge/compiler/vc5.json). Function names are
 read from c2's current-function symbol, and an unperturbed replay must match
 every captured function's code bytes before results are reported.
 
@@ -131,8 +132,8 @@ keys combine expression cost/shape with an XOR of symbol-ID hashes; the
 commutative sort uses those keys, so a changed order can change the SIB base
 and index. The predictor distinguishes front-end IDs from back-end temporary
 IDs, evaluates requested shift windows, and reports sampled windows rather
-than extrapolating a global period. See [codex-c2colour findings](../../codex-c2colour/REPORT.md)
-and [codex-c2counter findings](../../codex-c2counter/REPORT.md), especially
+than extrapolating a global period. See [codex-c2colour findings](../../candidates/codex-c2colour/REPORT.md)
+and [codex-c2counter findings](../../candidates/codex-c2counter/REPORT.md), especially
 P02-P08.
 
 ## Diagnostic limits
@@ -149,5 +150,35 @@ The compact test fixtures in `fixtures/` replay captured colouring decisions
 and the 40 locked PopSmallest predictions without launching c2:
 
 ```text
-python -m unittest discover -s candidates/codex-c2int/c2trace -p "test_*.py"
+python -m unittest discover -s scripts/c2trace -p "test_*.py"
 ```
+
+## Allocator diagnostics: tie vs quantity, per-block costs, fragment order (2026-10-19)
+
+Ported from blupi_recon `tools/c2trace/{freelist,tiesweep}.py` (branch claude/final-blockers) by Codex lane
+codex-alloc, with a new per-block cost reader; adapter `alloc_common.py` (replays under `build/c2trace/alloc/`,
+300-second bound via `c2dbg.run(deadline=)`, unperturbed replays must reproduce the whole captured COFF except its
+timestamp, native comparison = the `shift` comparator). Rules: vc5.json VC5-RA-14..16, VC5-DIA-02.
+
+```text
+python -B scripts/c2trace/c2trace.py capture NAME TU --module Client.exe [--src CAND]
+python -B scripts/c2trace/costs.py NAME --function SUBSTR --json OUT          # per-block crowding sum = traced priority
+python -B scripts/c2trace/tiesweep.py enum|sweep NAME --function SUBSTR --json OUT
+python -B scripts/c2trace/tiesweep.py flip NAME K front|back|PRIORITY --function SUBSTR --json OUT
+python -B scripts/c2trace/freelist.py trace NAME --function SUBSTR --json OUT
+python -B scripts/c2trace/freelist.py force NAME LR[,LR] --function SUBSTR --json OUT   # forced first-pass drop
+python -B scripts/c2trace/test_alloc.py
+```
+
+* `costs.py`: every cost pass (0x40ee1d) with block weight W, crowding n_b (0x40eda6/0x40f5f5), referenced/live sets,
+  operand benefits (0x40fada) and per-range deltas; each range's sum is checked against the priority at pass return.
+  Range IDs are local to a pass (descriptors are reused). Benefits are cost-time IR, before late peepholes.
+* `tiesweep.py`: queue insertions (0x41b6fa; +0x0c signed priority, +0x40 rank, exact ties newest first) that land in
+  an equal-priority group; `flip` moves one to the other end (`front` rank := UINT_MAX, `back` priority - 1) or sets
+  an absolute priority. A negative sweep excludes only those single endpoint placements (not combinations, splits,
+  requeues, key sorts or x87 order), so it is not by itself proof of a quantity cause.
+* `freelist.py`: first-pass drops, the first group split's free-list top and children, boundary reloads (0x40fbfa)
+  with invocation numbers; `force` redirects one first-pass drop check (diagnostic only).
+* Controls passed on 2026-10-19 (docs/experiments/2026-10-19-blupi-transfer/lanes/codex-alloc.md): P1 HNode::Load Client tie flip changes code;
+  P2 CDPlayDriver2::Term pooled zero per-block sum = traced priority in Client /O2 (+12) and Server /O1 (+20);
+  P4 CSoundStream::Init forced drop flips the emitted boundary-reload order exactly as predicted.
