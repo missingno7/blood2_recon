@@ -182,3 +182,19 @@ python -B scripts/c2trace/test_alloc.py
 * Controls passed on 2026-10-19 (docs/experiments/2026-10-19-blupi-transfer/lanes/codex-alloc.md): P1 HNode::Load Client tie flip changes code;
   P2 CDPlayDriver2::Term pooled zero per-block sum = traced priority in Client /O2 (+12) and Server /O1 (+20);
   P4 CSoundStream::Init forced drop flips the emitted boundary-reload order exactly as predicted.
+
+## Key-context screen and lifetime (2026-10-20)
+
+```text
+python scripts/c2trace/c2trace.py keys NAME FUNC --module M
+python -B scripts/c2trace/keywindow.py NAME FUNC --equal-cost [--events A-B] [--force-results] [--json OUT]
+python -B scripts/c2trace/lifetime.py NAME [--function SUBSTR] [--base CAP | --base-function SUBSTR] --json OUT
+```
+
+* `keywindow.py` (port of Blupi `keyforce.py list --equal-cost --events`, lane codex-eqcost): only key comparisons
+  with equal high (cost) halves can depend on symbol IDs, i.e. on declaration/header context (vc5.json VC5-DIA-03).
+  `--force-results` maps existing `forced-event*.json` reports onto the residue instruction spans.
+* `lifetime.py` (port of Blupi `lifetime.py`, lane codex-steer): tuples, blocks, referenced range-id maximum and
+  web-allocator id high water at C1 read, first cost pass and preference pass, plus temp assignments and byte
+  identity with a base. Equal counts are not proof of an identity-only change (VC5-RA-15, VC5-DIA-04).
+* Lane reports: `docs/experiments/2026-10-20-key-context/lanes/`.

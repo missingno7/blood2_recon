@@ -838,6 +838,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Do not apply when:** Templates, classes with members and special members are not measured.
 
+### VC5-CTX-12 — Key-order windows follow template-body id timing and inline bucket walks, not one uniform id offset
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** A front-end key-order residue (VC5-DIA-03) whose predicted uniform id shift fails against genuine header changes.
+
+**Source construct:** When class-template specialization member bodies receive front-end ids (SP3: an unused in-class body costs nothing until used; RTM c1xx charges +2 per body plus its locals at completion), which unused bodies are materialised as function symbols, and the order of inline renumbering walks (ascending id & 1023, VC5-RA-08).
+
+**Why:** Measured with 75 calibration micros under SP3 and RTM c1xx (identical /O1 and /O2): plain declarations, prototypes, structs, enums, statements cost the same in both; only in-class template member bodies differ, and used bodies end at equal seeds with different intermediate ids. A key decided inside an intermediate inline walk (CSoundMgr::Update: the first mixed walk Insert -> Append orders I/T by bucket 306/505 vs 945/860) cannot be fixed by any final uniform shift. Back-end ids add function-symbol allocations (+103 at one allocation site in SMoveAbstract).
+
+**Experiment:** Predict original ids and every intermediate walk for both images (c2trace keys + inline-origin trace) before compiling a header candidate; read the FE counter from a local static $S suffix (VC5-CTX-11).
+
+**Do not apply when:** Never mimic another front end with unused instantiations, moved prototypes or declaration blocks. +286/+704 RTM shifts (bdefs, servermgr) are scheduling, not that many missing declarations.
+
 ## Register allocation (c2.exe model)
 
 ### VC5-RA-01 — Temp registers: preference, then a per-function eax/ecx/edx rotor, then first free
@@ -1353,11 +1367,11 @@ memcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /
 
 **Source construct:** `x = 0;` dead local stores, `do { } while (0)` / `for (;;) { ...; break; }` wrappers, statements on one line vs several, blank lines.
 
-**Why:** Blupi ChangePhase: decisive priorities stayed -65/-78 for all of them (removed before costing); also /Ox /G5 /GB /Op /Ob0 identical (Blood II independently: /G6 /GB /Ox identical to /G5 /O2, VC5-FLG-01).
+**Why:** Blupi ChangePhase: decisive priorities stayed -65/-78 for all of them (removed before costing); also /Ox /G5 /GB /Op /Ob0 identical (Blood II independently: /G6 /GB /Ox identical to /G5 /O2, VC5-FLG-01). Blupi lifetime matrix (94 micro functions): dead branches, unused calculations/loads/locals, self-assignments, dead calls, duplicated tests, identical arms, same-value phis, one-pass loops and inline getters reach the C1 IL and are gone before the first cost pass; only descriptor/range numbering and front-end ids remain.
 
 **Experiment:** Do not spend compiles on them; move a real reference between blocks (VC5-RA-15) or change interning (VC5-RA-14).
 
-**Do not apply when:** Dead stores to members/globals are real code; front-end id costs of statements (VC5-CTX-11) are a different mechanism.
+**Do not apply when:** Dead stores to members/globals are real code; front-end id costs of statements (VC5-CTX-11) are a different mechanism. Not every code-neutral construct is gone: a named result local assigned in if/else survives to costing with identical final bytes (VC5-RA-15). Equal tuple counts do not prove an identity-only change.
 
 ## Diagnostic methods
 
@@ -1388,6 +1402,34 @@ memcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /
 **Experiment:** `scripts/c2trace/tiesweep.py enum|sweep|flip` (front: rank := UINT_MAX, back: priority - 1, or an absolute priority); then `costs.py` for the gap.
 
 **Do not apply when:** A negative sweep is not proof of quantity: it excludes single endpoint placements only, not combinations, splits, requeues, expression-key sorts or x87 order. CSoundMgr::Update (SIB key order), obj_AddPolyGridToLeaves (x87/stack operand order) and cis_GetBorderSize (conversion lowering) are not queue cases although their sweeps are negative.
+
+### VC5-DIA-03 — Screen key comparisons by cost half before any count-window or header-context hypothesis
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** A register / SIB / x87-order residue that might be TU context (declaration counts, header revision).
+
+**Source construct:** Which expression-key comparisons in the function have EQUAL high (cost/shape) halves.
+
+**Why:** The c2 key comparator orders by the high 16 bits (cost/shape) before the hashed symbol-ID low bits. A pair with different high halves is decided before any hash bit, so no declaration, header or earlier-function context can flip it. Only equal-cost pairs can be context decisions; forcing one of them (diagnostic) shows whether it alone controls the residue, and `predict --choice` gives the needed front-end/back-end id shift.
+
+**Experiment:** `c2trace.py keys NAME FUNC`, then `scripts/c2trace/keywindow.py NAME FUNC --equal-cost [--events A-B]`; force each equal-cost pair reachable by a bounded shift (`c2trace.py force`), keep those whose changed bytes fall in the residue instructions.
+
+**Do not apply when:** CLOSED is bounded to the forced pairs and uniform shifts tested (+/-512); a nonuniform genuine edit can change topology. A forced comparison is a diagnostic object, never a candidate.
+
+### VC5-DIA-04 — Dead-arm steering classifies identity residues; it is never source (dead code is forbidden)
+
+*Evidence: INDICATED; scope: negative; flags: O2.*
+
+**Symptom:** An equal-weight home, reload-order or tie-decided residue suspected to be expression-interning order.
+
+**Source construct:** Diagnostic only: `j = 0; x = j ? E : x;` with j a local that only C2 proves zero, placed where E should be interned first.
+
+**Why:** C1 keeps the arm; early C2 interns E (expression-descriptor order -> web LR order, VC5-RA-14) and deletes the arm by constant propagation before costing. If such a probe closes a residue, the residue is identity class and the original source must produce the same interning order by a genuine form (e.g. the plain expression as its own statement where it first appears). Quantity and rotor decisions do not see it.
+
+**Experiment:** `scripts/c2trace/lifetime.py` (tuples/blocks/range-id high water at read, first cost pass, preference pass) on base and probe; probes only in scratch; then genuine forms with `compiler_kb.py try --peers`.
+
+**Do not apply when:** Never in a candidate or canonical source (AGENTS.md: no dead code). Blood II screen 2026-10-20: GrowDim, Rotate_Update, obj_AddPolyGridToLeaves, ic_EncodeCompressRotation, IntersectLine, cm_Init: no tie flip or dead-arm probe reduced a residue (Encode is an expression-key decision, VC5-DIA-03).
 
 ## Measured sensitivity of VC5 to source spellings
 

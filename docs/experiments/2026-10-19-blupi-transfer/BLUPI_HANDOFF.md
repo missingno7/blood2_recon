@@ -122,3 +122,36 @@ where native keeps the advance in the test block got worse (6 -> 52, 4 -> 105, 5
 
 Not transferred / still open: ALLOC-15 had no Blood II application (inspected home pairs had unequal weights);
 COPY-01 / C2-01 unvalidated (one negative); CShell `/Ot` without `/Og` not tested.
+
+## Update 2026-10-20 (after blupi_recon 78617ac..86053d0)
+
+**A genuine construct that survives the first cost pass and is deleted after it.** Your STEERING.md ends: "Steering
+could close them only with a construct that survives to the cost pass or temp assignment and is deleted after it; no
+such deletion exists in this compiler beyond the preference-coalesced copy." The asym-if / asym-select micros above
+are such a construct, measured with a port of your `lifetime.py`:
+
+| Stage | asym-if (`int r; if (c) r = 17; else r = 0;`) | asym-select (`int r = c ? 17 : 0;`) |
+|---|---|---|
+| C1 read (tuples/blocks/max id) | 39 / 1 / 0 | 29 / 1 / 0 |
+| first cost pass | 28 / 3 / 73, web high water 4 | 28 / 3 / 74, web high water 3 |
+| preference pass | 28 / 3 / 73 | 28 / 3 / 74 |
+| final payload | SHA-256 f039066c... | identical |
+
+The if/else form keeps an ordinary local range (`_result`, LR4, priority 56) at the cost pass; the ternary form uses an
+unnamed temporary at the same tuple positions. Crowding in the block is 4 vs 3, so both pooled constants move (16/12 vs
+12/9). A hardware write watch on the result-definition operand shows the range pointer replaced by the physical EAX
+descriptor at **c2 0x42abbb** (`mov [esi+0x18],eax`), i.e. in the post-allocation operand rewrite, after costing and
+before emission. Tuple counts are equal at cost and preference stage, so "equal counts" alone would misclassify this
+as identity-only. This is not dead code and not a steering construct: both spellings are ordinary original-style C++.
+For ChangePhase it suggests screening named 32-bit result locals assigned in if/else arms that end up coloured to a
+scratch register (EAX) inside blocks 3..99; as we read your matrix row "32-bit named select destination ... merges with the
+destination local ... changed", it covered a select whose destination is another named local, not a scratch-coloured result (please check against your micros).
+
+**Other Blood II results that bound your rules**
+- Equal-cost key screen (your CTX-05 method) over 42 Blood II residues: 17,842 comparisons, 4,982 equal-cost; 7 single
+  reversal closures (6 front-end shifts +1..+3 and +312, one back-end +166), 10 rows closed for symbol-ID context.
+- Component hybrids (your TOOL-01 method) on 26 Blood II engine TUs: no SP2 / RTM / NT5 c2 closes any of 49 residues;
+  RTM c1xx + SP3 c2 closes five front-end key-order residues and loses 37 peers. Blood II's engine back end is SP3 c2;
+  the opposite of your Planet 1.8 finding.
+- Dead-arm steering (STEER-01) used as a diagnostic on six Blood II identity-suspect rows: no reduction (Blood II
+  forbids dead code in source, so it is a classifier only).

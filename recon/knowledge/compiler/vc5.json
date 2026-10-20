@@ -2365,6 +2365,43 @@
    "keywords": "declaration cost symbol id counter local static suffix $S readout header include"
   },
   {
+   "id": "VC5-CTX-12",
+   "section": "context",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Key-order windows follow template-body id timing and inline bucket walks, not one uniform id offset",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "sib_order",
+     "x87_operand_order"
+    ]
+   },
+   "symptom": "A front-end key-order residue (VC5-DIA-03) whose predicted uniform id shift fails against genuine header changes.",
+   "construct": "When class-template specialization member bodies receive front-end ids (SP3: an unused in-class body costs nothing until used; RTM c1xx charges +2 per body plus its locals at completion), which unused bodies are materialised as function symbols, and the order of inline renumbering walks (ascending id & 1023, VC5-RA-08).",
+   "explanation": "Measured with 75 calibration micros under SP3 and RTM c1xx (identical /O1 and /O2): plain declarations, prototypes, structs, enums, statements cost the same in both; only in-class template member bodies differ, and used bodies end at equal seeds with different intermediate ids. A key decided inside an intermediate inline walk (CSoundMgr::Update: the first mixed walk Insert -> Append orders I/T by bucket 306/505 vs 945/860) cannot be fixed by any final uniform shift. Back-end ids add function-symbol allocations (+103 at one allocation site in SMoveAbstract).",
+   "experiment": "Predict original ids and every intermediate walk for both images (c2trace keys + inline-origin trace) before compiling a header candidate; read the FE counter from a local static $S suffix (VC5-CTX-11).",
+   "not_when": "Never mimic another front end with unused instantiations, moved prototypes or declaration blocks. +286/+704 RTM shifts (bdefs, servermgr) are scheduling, not that many missing declarations.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "RTM c1xx closes CSoundMgr::Update, MoveAttachments, ic_EncodeCompressRotation (pRot crosses 32768: 32456+312), AddAndMoveBack, si_GetAttachedModelNodeTransform; calibration table and real-header controls (+286 / +704)",
+      "image": "Client.exe / Server.dll",
+      "ref": "docs/experiments/2026-10-20-key-context/lanes/codex-rtmids.md"
+     },
+     {
+      "function": "Genuine complete CPacket interface (header-completion lead): SoundMgr Update 4 -> 1 B with 48/48 peers; MoveAttachments Client 23 -> 0 but Server 0 -> 19 (rejected)",
+      "image": "Client.exe / Server.dll",
+      "ref": "docs/experiments/2026-10-20-key-context/lanes/codex-rtmids.md"
+     }
+    ]
+   },
+   "keywords": "template specialization member body id timing rtm c1xx inline bucket walk renumber key order header completion"
+  },
+  {
    "id": "VC5-RA-01",
    "section": "regalloc",
    "tier": "MICRO",
@@ -2920,7 +2957,7 @@
    },
    "symptom": "Two ranges (a pooled constant, a pointer, a loop bound) exchange registers; a count of references in the final code does not explain which one won.",
    "construct": "In which blocks each competing range is referenced and how crowded those blocks are: e.g. a cursor advance folded into the loop compare (`*p++ != *q++`) vs written in the latch (`++p; ++q;`); a constant met as a memory operand (benefit 1) vs a register/temp (0) vs a zero compare (0); a result local assigned in if/else (an ordinary range survives to costing) vs a conditional expression (no range) in a crowded block.",
-   "explanation": "c2 cost pass 0x40ee1d, at each block end: P = W x n_b (n_b = ranges referenced in the block, 0x40eda6; W = loop-region weight). A range referenced there gains P x operand benefit (0x40fada: non-constant 2; pooled constant: zero compare 0, memory base/index or frame operand 1, register variable or temp 0); a range live but unreferenced loses P. The queue (0x41b6fa) sorts by this priority, so changing block membership of references changes who is coloured first. Late peepholes run after costing, so final code can misstate the cost-time operand forms.",
+   "explanation": "c2 cost pass 0x40ee1d, at each block end: P = W x n_b (n_b = ranges referenced in the block, 0x40eda6; W = loop-region weight). A range referenced there gains P x operand benefit (0x40fada: non-constant 2; pooled constant: zero compare 0, memory base/index or frame operand 1, register variable or temp 0); a range live but unreferenced loses P. The queue (0x41b6fa) sorts by this priority, so changing block membership of references changes who is coloured first. Late peepholes run after costing, so final code can misstate the cost-time operand forms. A genuine construct can survive costing and still vanish from the final code: an if/else result local keeps its own ordinary range through the cost pass (raising n_b) and is replaced by the physical register only in the post-allocation operand rewrite (c2 0x42abbb), so tuple counts at costing are equal while priorities differ.",
    "experiment": "`scripts/c2trace/costs.py NAME --function F` on ours: name the competing ranges, their per-block deltas and the gap; a candidate must move the gap by the measured amount. Read the NATIVE position of the increment/advance in the diff first: the source should put it there.",
    "not_when": "Do not move increments to tune costs: where native keeps the advance in the loop-test block the folded form is right (43 STRICT rows keep folded conditions; CheckIntersectOnMovement 6 -> 52 B, ReadMessageFL 4 -> 105 B, cis_RestoreSurface 50 -> 241 B, a Server /O1 strict row 0 -> 37 B when split). A cost prediction can be wrong even when the source form is right (palette: priorities predicted unchanged, gap actually moved by 24). A named early copy of a pointer was coalesced away (StartRendering 44 -> 63 B); named-local/inline-helper constant routes left HuffmanBuilder::Save priorities unchanged. Recost timing matters too: lowering a third range by 2 can move when a constant is (re)queued and flip the choice without changing the decisive gap (StartRendering).",
    "evidence": {
@@ -2959,6 +2996,11 @@
       "function": "Negative: folded increments native in 43 STRICT rows; four split rewrites worsened",
       "image": "Client.exe / Server.dll",
       "ref": "docs/experiments/2026-10-19-blupi-transfer/lanes/codex-incsplit.md (Codex lane codex-incsplit, 2026-10-19)"
+     },
+     {
+      "function": "asym-if/asym-select micros: `_result` LR4 (priority 56) present in the first cost pass of the if/else form only; hardware write watch catches its operand rewritten to the physical EAX descriptor at c2 0x42abbb; tuples 28/28 at cost and preference stage, payloads identical",
+      "image": "compiler micros",
+      "ref": "docs/experiments/2026-10-20-key-context/lanes/codex-steer.md"
      }
     ],
     "refs": [
@@ -3500,6 +3542,43 @@
    "keywords": "memcpy memset intrinsic Oi O1 O2 struct copy movsd call"
   },
   {
+   "id": "VC5-FLG-07",
+   "section": "flags",
+   "tier": "MICRO",
+   "scope": "project-specific",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Component hybrids: no other VC5 c2 closes an engine residue; RTM c1xx flips only front-end key orders",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "sib_order",
+     "x87_operand_order"
+    ]
+   },
+   "symptom": "Temptation to blame a residue on an unavailable pre-release back end (link 7287 hypothesis).",
+   "construct": "SP3 c1xx with SP2 / RTM / NT5 1592 / NT5 1691 c2, and SP2 / RTM c1xx with SP3 c2, on fixed source.",
+   "explanation": "196 serial single-TU builds over 26 residue TUs (49 residues) and strict controls: alternate c2 builds close 0/49 and lose peers (SP2 4, NT5 3 each, RTM 54). SP2 c1xx changes nothing. RTM c1xx + SP3 c2 closes exactly five residues that are front-end key-order decisions (CSoundMgr::Update, ic_EncodeCompressRotation, MoveAttachments, AddAndMoveBack, si_GetAttachedModelNodeTransform) and loses 37 peers; SoundMgr.cpp (48 peers) and SMoveAbstract.cpp (12) lose none. A different front end only moves symbol ids: the residues are TU context under SP3, not a back-end difference.",
+   "experiment": "Use the hybrid result as a working-id oracle: compare ids/keys at the deciding comparison under both front ends (lane codex-rtmids), then look for genuine SP3 context with that effect.",
+   "not_when": "Does not identify the unavailable 7287-era compiler; SP3 DEU/JPN were not crossed. Planet Blupi 1.8 is the opposite case (RTM c2 needed, BLUPI-TOOL-01).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "Hybrid screen: hashes, control and per-residue tables",
+      "image": "Client.exe / Server.dll",
+      "ref": "docs/experiments/2026-10-20-key-context/lanes/codex-c2hybrid.md"
+     },
+     {
+      "function": "BLUPI-TOOL-01: SP3 c1xx + RTM c2 reproduces Planet 1.8 BltFast/Display",
+      "image": "Planet Blupi 1.8",
+      "ref": "blupi_recon@86053d0:docs/PLANET_ORACLE.md"
+     }
+    ]
+   },
+   "keywords": "compiler build hybrid c2 c1xx rtm sp2 nt5 back end front end 7287 pre-release"
+  },
+  {
    "id": "VC5-LNK-01",
    "section": "flags",
    "tier": "PROVEN",
@@ -3746,15 +3825,20 @@
    },
    "symptom": "A register-allocation residue in otherwise identical code.",
    "construct": "`x = 0;` dead local stores, `do { } while (0)` / `for (;;) { ...; break; }` wrappers, statements on one line vs several, blank lines.",
-   "explanation": "Blupi ChangePhase: decisive priorities stayed -65/-78 for all of them (removed before costing); also /Ox /G5 /GB /Op /Ob0 identical (Blood II independently: /G6 /GB /Ox identical to /G5 /O2, VC5-FLG-01).",
+   "explanation": "Blupi ChangePhase: decisive priorities stayed -65/-78 for all of them (removed before costing); also /Ox /G5 /GB /Op /Ob0 identical (Blood II independently: /G6 /GB /Ox identical to /G5 /O2, VC5-FLG-01). Blupi lifetime matrix (94 micro functions): dead branches, unused calculations/loads/locals, self-assignments, dead calls, duplicated tests, identical arms, same-value phis, one-pass loops and inline getters reach the C1 IL and are gone before the first cost pass; only descriptor/range numbering and front-end ids remain.",
    "experiment": "Do not spend compiles on them; move a real reference between blocks (VC5-RA-15) or change interning (VC5-RA-14).",
-   "not_when": "Dead stores to members/globals are real code; front-end id costs of statements (VC5-CTX-11) are a different mechanism.",
+   "not_when": "Dead stores to members/globals are real code; front-end id costs of statements (VC5-CTX-11) are a different mechanism. Not every code-neutral construct is gone: a named result local assigned in if/else survives to costing with identical final bytes (VC5-RA-15). Equal tuple counts do not prove an identity-only change.",
    "evidence": {
     "examples": [
      {
       "function": "BLUPI-NEG-04",
       "image": "BLUPI.EXE (Speedy Blupi 1)",
       "ref": "blupi_recon@7a500f2:docs/RESIDUAL_CAUSES.md, Model closure tests (round 2)"
+     },
+     {
+      "function": "BLUPI-NEG-05: steering micro matrix; ChangePhase 36 and TreatEventBase 21 code-neutral variants unchanged",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@86053d0:docs/STEERING.md"
      }
     ]
    },
@@ -3865,6 +3949,85 @@
    "portable": {
     "explanation": "Allocation queue: signed priority, then definition rank, exact ties newest first. A placement inside an equal-priority group is identity-decided; between different priorities only a cost change helps."
    }
+  },
+  {
+   "id": "VC5-DIA-03",
+   "section": "diagnosis",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Screen key comparisons by cost half before any count-window or header-context hypothesis",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "sib_order",
+     "x87_operand_order",
+     "reorder_regalloc",
+     "load_reorder"
+    ]
+   },
+   "symptom": "A register / SIB / x87-order residue that might be TU context (declaration counts, header revision).",
+   "construct": "Which expression-key comparisons in the function have EQUAL high (cost/shape) halves.",
+   "explanation": "The c2 key comparator orders by the high 16 bits (cost/shape) before the hashed symbol-ID low bits. A pair with different high halves is decided before any hash bit, so no declaration, header or earlier-function context can flip it. Only equal-cost pairs can be context decisions; forcing one of them (diagnostic) shows whether it alone controls the residue, and `predict --choice` gives the needed front-end/back-end id shift.",
+   "experiment": "`c2trace.py keys NAME FUNC`, then `scripts/c2trace/keywindow.py NAME FUNC --equal-cost [--events A-B]`; force each equal-cost pair reachable by a bounded shift (`c2trace.py force`), keep those whose changed bytes fall in the residue instructions.",
+   "not_when": "CLOSED is bounded to the forced pairs and uniform shifts tested (+/-512); a nonuniform genuine edit can change topology. A forced comparison is a diagnostic object, never a candidate.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "42 rows, 17,842 comparisons, 4,982 equal-cost, 1,671 forced: 7 single-event closures (FitIntoPushawayPlanes Server FE+2, DoInterObjectCollisionResponse Server FE+1, ClipBoxIntoTree2 FE+2, PopSmallest FE+3, gr_SetupTransformation FE+1, ic_EncodeCompressRotation FE+312, MoveAttachments BE+166), 22 open, 10 closed for context (all seven LMessageImpl::Read*FL, StartRendering, SSMemStream::Write, CSoundTrack::Init)",
+      "image": "Client.exe / Server.dll",
+      "ref": "docs/experiments/2026-10-20-key-context/lanes/codex-eqcost.md"
+     },
+     {
+      "function": "BLUPI-CTX-05: ChangePhase cost region 480 comparisons, none equal-cost: symbol-ID context closed without forcing",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@86053d0:docs/RESIDUAL_CAUSES.md, Final targeted experiments"
+     }
+    ],
+    "refs": [
+     "blupi_recon@86053d0:msvc5kb/catalog.json BLUPI-CTX-05"
+    ]
+   },
+   "keywords": "equal cost key comparison hash symbol id count window header context screen force"
+  },
+  {
+   "id": "VC5-DIA-04",
+   "section": "diagnosis",
+   "tier": "INDICATED",
+   "scope": "negative",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "Dead-arm steering classifies identity residues; it is never source (dead code is forbidden)",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "displacement_differs",
+     "load_reorder"
+    ]
+   },
+   "symptom": "An equal-weight home, reload-order or tie-decided residue suspected to be expression-interning order.",
+   "construct": "Diagnostic only: `j = 0; x = j ? E : x;` with j a local that only C2 proves zero, placed where E should be interned first.",
+   "explanation": "C1 keeps the arm; early C2 interns E (expression-descriptor order -> web LR order, VC5-RA-14) and deletes the arm by constant propagation before costing. If such a probe closes a residue, the residue is identity class and the original source must produce the same interning order by a genuine form (e.g. the plain expression as its own statement where it first appears). Quantity and rotor decisions do not see it.",
+   "experiment": "`scripts/c2trace/lifetime.py` (tuples/blocks/range-id high water at read, first cost pass, preference pass) on base and probe; probes only in scratch; then genuine forms with `compiler_kb.py try --peers`.",
+   "not_when": "Never in a candidate or canonical source (AGENTS.md: no dead code). Blood II screen 2026-10-20: GrowDim, Rotate_Update, obj_AddPolyGridToLeaves, ic_EncodeCompressRotation, IntersectLine, cm_Init: no tie flip or dead-arm probe reduced a residue (Encode is an expression-key decision, VC5-DIA-03).",
+   "evidence": {
+    "examples": [
+     {
+      "function": "BLUPI-STEER-01: pre-fix CDecor::Build + dead ternary arm STRICT through the full gate (steering patch, not historical)",
+      "image": "BLUPI.EXE (Speedy Blupi 1)",
+      "ref": "blupi_recon@86053d0:docs/STEERING.md"
+     },
+     {
+      "function": "Six-row identity screen, 46 endpoint flips, five dead-arm probes: no reduction",
+      "image": "Client.exe / Server.dll",
+      "ref": "docs/experiments/2026-10-20-key-context/lanes/codex-steer.md"
+     }
+    ]
+   },
+   "keywords": "steering dead arm ternary interning identity diagnostic lifetime forbidden dead code"
   }
  ]
 }

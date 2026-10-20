@@ -1,0 +1,56 @@
+﻿[
+    {
+        "variant":  "sp3c1_sp2c2",
+        "component":  "c2",
+        "source":  "C:\\tools\\msvc5_sp2\\VC\\BIN\\C2.EXE",
+        "source_sha256":  "592c65eea2e159a8b7bf61fb20ed12fc0dfdb3c5b7179267d34634aa7a2dc6e4",
+        "sp3_original_sha256":  "e75aecaf4073b0817ffb638cae5fff636b2e2d1a090daabf8f68dbc954515fae",
+        "destination":  "candidates/codex-c2hybrid/trees/sp3c1_sp2c2/msvc5_sp3/VC/BIN/C2.EXE",
+        "destination_sha256":  "592c65eea2e159a8b7bf61fb20ed12fc0dfdb3c5b7179267d34634aa7a2dc6e4"
+    },
+    {
+        "variant":  "sp3c1_rtmc2",
+        "component":  "c2",
+        "source":  "C:\\tools\\msvc5_rtm\\VC\\BIN\\C2.EXE",
+        "source_sha256":  "6d1406af5f62647347cfa7175cd7e108b838d6841a546396f29252198a14d73d",
+        "sp3_original_sha256":  "e75aecaf4073b0817ffb638cae5fff636b2e2d1a090daabf8f68dbc954515fae",
+        "destination":  "candidates/codex-c2hybrid/trees/sp3c1_rtmc2/msvc5_sp3/VC/BIN/C2.EXE",
+        "destination_sha256":  "6d1406af5f62647347cfa7175cd7e108b838d6841a546396f29252198a14d73d"
+    },
+    {
+        "variant":  "sp3c1_nt51592c2",
+        "component":  "c2",
+        "source":  "C:\\tools\\msvc5_cc_nt5_1592\\bin\\c2.exe",
+        "source_sha256":  "67b7244e3579b67e38375b47303025df950ffebb2c23b7c6794d2108a3875f54",
+        "sp3_original_sha256":  "e75aecaf4073b0817ffb638cae5fff636b2e2d1a090daabf8f68dbc954515fae",
+        "destination":  "candidates/codex-c2hybrid/trees/sp3c1_nt51592c2/msvc5_sp3/VC/BIN/C2.EXE",
+        "destination_sha256":  "67b7244e3579b67e38375b47303025df950ffebb2c23b7c6794d2108a3875f54"
+    },
+    {
+        "variant":  "sp3c1_nt51691c2",
+        "component":  "c2",
+        "source":  "C:\\tools\\msvc5_cc_nt5_1691\\bin\\c2.exe",
+        "source_sha256":  "c7ca717fe5cb164f8cb660d9677cbfe759302a6ada583adb62c9cb37b5afb68b",
+        "sp3_original_sha256":  "e75aecaf4073b0817ffb638cae5fff636b2e2d1a090daabf8f68dbc954515fae",
+        "destination":  "candidates/codex-c2hybrid/trees/sp3c1_nt51691c2/msvc5_sp3/VC/BIN/C2.EXE",
+        "destination_sha256":  "c7ca717fe5cb164f8cb660d9677cbfe759302a6ada583adb62c9cb37b5afb68b"
+    },
+    {
+        "variant":  "sp2c1_sp3c2",
+        "component":  "c1xx",
+        "source":  "C:\\tools\\msvc5_sp2\\VC\\BIN\\C1XX.DLL",
+        "source_sha256":  "8b66d3f14035bfa228e79d45481318457594f65ed91f87319d23932372857d8b",
+        "sp3_original_sha256":  "e27df3bb9a37058c85dad3fb7d1ed30b9e52d38fb6c0f66c8fdba0a11111d3d9",
+        "destination":  "candidates/codex-c2hybrid/trees/sp2c1_sp3c2/msvc5_sp3/VC/BIN/C1XX.DLL",
+        "destination_sha256":  "8b66d3f14035bfa228e79d45481318457594f65ed91f87319d23932372857d8b"
+    },
+    {
+        "variant":  "rtmc1_sp3c2",
+        "component":  "c1xx",
+        "source":  "C:\\tools\\msvc5_rtm\\VC\\BIN\\C1XX.DLL",
+        "source_sha256":  "fea1e9fbbc2d204202f1a5ea61e5a938b17a92acda57e16dd53d4ec01c9d186b",
+        "sp3_original_sha256":  "e27df3bb9a37058c85dad3fb7d1ed30b9e52d38fb6c0f66c8fdba0a11111d3d9",
+        "destination":  "candidates/codex-c2hybrid/trees/rtmc1_sp3c2/msvc5_sp3/VC/BIN/C1XX.DLL",
+        "destination_sha256":  "fea1e9fbbc2d204202f1a5ea61e5a938b17a92acda57e16dd53d4ec01c9d186b"
+    }
+]
