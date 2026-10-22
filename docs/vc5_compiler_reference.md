@@ -792,7 +792,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Source construct:** Both images come from one source file; the conflict is a context or header difference that affects the two modes differently.
 
-**Why:** The two modes have different inline decisions and counter consumption, so the same missing declaration/accessor moves their windows differently.
+**Why:** The two modes have different inline decisions and counter consumption, so the same missing declaration/accessor moves their windows differently. Measured 2026-10-22 with scripts/c2trace/ctxwindows.py: Client and Server compile collision.cpp, Huffman.cpp and geomroutines_includes.cpp with identical front-end ids, and every key-order target is STRICT in the other image with an incompatible window, so no shared edit (header or body) can close it; only content that exists in one image can (DE_CLIENT_COMPILE code, a client-only function body).
 
 **Experiment:** Keep the form both images' evidence supports; look for the missing genuine declarations/accessors with count probes in each image separately; never fork the source per image.
 
@@ -1413,7 +1413,7 @@ memcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /
 
 **Why:** The c2 key comparator orders by the high 16 bits (cost/shape) before the hashed symbol-ID low bits. A pair with different high halves is decided before any hash bit, so no declaration, header or earlier-function context can flip it. Only equal-cost pairs can be context decisions; forcing one of them (diagnostic) shows whether it alone controls the residue, and `predict --choice` gives the needed front-end/back-end id shift.
 
-**Experiment:** `c2trace.py keys NAME FUNC`, then `scripts/c2trace/keywindow.py NAME FUNC --equal-cost [--events A-B]`; force each equal-cost pair reachable by a bounded shift (`c2trace.py force`), keep those whose changed bytes fall in the residue instructions.
+**Experiment:** `c2trace.py keys NAME FUNC`, then `scripts/c2trace/keywindow.py NAME FUNC --equal-cost [--events A-B]`; force each equal-cost pair reachable by a bounded shift (`c2trace.py force`), keep those whose changed bytes fall in the residue instructions. Then `scripts/c2trace/ctxwindows.py NAME` (per-function windows), `--plan EVENT:DIR [--confine]` (shifts that close a target without flipping any STRICT decision) and `--check FUNC:N` (the same source edit in the other image).
 
 **Do not apply when:** CLOSED is bounded to the forced pairs and uniform shifts tested (+/-512); a nonuniform genuine edit can change topology. A forced comparison is a diagnostic object, never a candidate.
 

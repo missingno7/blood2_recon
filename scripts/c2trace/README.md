@@ -198,3 +198,15 @@ python -B scripts/c2trace/lifetime.py NAME [--function SUBSTR] [--base CAP | --b
   web-allocator id high water at C1 read, first cost pass and preference pass, plus temp assignments and byte
   identity with a base. Equal counts are not proof of an identity-only change (VC5-RA-15, VC5-DIA-04).
 * Lane reports: `docs/experiments/2026-10-20-key-context/lanes/`.
+
+## TU context windows (2026-10-22)
+
+```text
+python -B scripts/c2trace/ctxwindows.py NAME                                  # per-function windows
+python -B scripts/c2trace/ctxwindows.py NAME --plan EVENT:a-first|b-first [--confine] [--at-id P] [--edit P:N]
+python -B scripts/c2trace/ctxwindows.py NAME --check FUNCSUBSTR:N [--check ...]  # same edit, every flipped decision
+```
+
+Reads cap/NAME/keys.json (`c2trace.py keys`). Model: a genuine change of cost N before front-end id P moves front-end
+ids >= P and all back-end ids by N (idea: blupi_recon tools/c2trace/ctxwindows.py). Predicts comparator decisions only;
+inline-walk renumbering (VC5-CTX-12) is not modelled. Controls: PopSmallest event 1183 needs +3 (eqcost force result).

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Object-local Client try gained Decode with no strict loss (17 to 18); Server PopSmallest remained strict (23 to 23). Candidate-specific ctxwindows keeps PopSmallest below the required +3 window."}

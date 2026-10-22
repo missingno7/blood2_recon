@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Candidate compilation measured +28 ids before setup (+54 total). Client setup remains 2 bytes open; Server setup remains exact and gains two strict inline methods. Initial FE estimate was falsified; continuing with body matching and full TU search."}

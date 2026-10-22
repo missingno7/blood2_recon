@@ -6,19 +6,24 @@
 //   0xe3a7..0xea5c (between FullIntersectLine.cpp and impl_common.cpp in link order).
 // Names: from the symbolised Shogo Linux server.dll (see Huffman.h). The Linux build also has
 //   HNode::GetIndex, HNode::TracePath, Huffman::Decode and ShowBytes; Blood II 2.1 Server.dll has no
-//   copy of them (not referenced in the server), so they are left out (their LT1 bodies are unknown).
+//   copy of them (not referenced in the server). Client.exe has Huffman::Decode at 0x27920 (called by
+//   pc_UncompressPacket): it is written below under DE_CLIENT_COMPILE, binary-guided (2026-10-22, Codex
+//   lane codex-huffbody); the other three have no Blood II copy and stay out (LT1 bodies unknown).
 // Seed: none (binary-guided decompilation).
 // Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
 // TU context: VC5's operand order of commutative operations depends on what precedes a function in
 //   its TU (docs/seed_pass/util.md section 2).
 // PopSmallest is a static, non-inline function defined after Save: Client.exe (/O2, which expands only
-//   inline functions) calls it, and Server.dll places it right after Save. Its prototype placement is
+//   inline functions) calls it, and both images place it right after Save. Its prototype placement is
 //   OURS.
 // Ours: all statement text, local names, g_ClearMasks.
 
 #include "bdefs.h"
 #include <string.h>
 #include "dstream.h"
+#if defined(DE_CLIENT_COMPILE)
+#define __HUFFMAN_DECODE_API__
+#endif
 #include "Huffman.h"
 
 
@@ -171,6 +176,44 @@ BOOL Huffman::Encode(void *pInput, DWORD inputLen, void *pOutput, DWORD &outputL
 }
 
 
+// OURS: Binary-guided reconstruction of Client.exe 0x27920; the body is absent from Server.dll.
+// OURS: Local names describe the observed bit walk; no original source text is available.
+#if defined(DE_CLIENT_COMPILE)
+// OURS Round 2 hypothesis: preserve the native split bit-limit update and a
+// separate extracted-bit value before advancing the cursor.
+BOOL Huffman::Decode(void *pInput, DWORD inputLen, void *pOutput, DWORD &outputLen)
+{
+    unsigned char *pIn, *pOut;
+    DWORD curBit, maxInBits, bit;
+    HNode *pNode;
+
+    pIn = (unsigned char*)pInput;
+    pOut = (unsigned char*)pOutput;
+
+    curBit = 3;
+    maxInBits = inputLen << 3;
+    maxInBits -= pIn[0] & 7;
+    while(curBit < maxInBits)
+    {
+        pNode = &m_Nodes[0];
+        do
+        {
+            bit = (pIn[curBit >> 3] >> (curBit & 7)) & 1;
+            curBit++;
+            pNode = pNode->m_Children[bit];
+        }
+        while(pNode->m_Children[0]);
+
+        *pOut = pNode->m_Value;
+        pOut++;
+    }
+
+    outputLen = pOut - (unsigned char*)pOutput;
+    return TRUE;
+}
+#endif
+
+
 
 // ------------------------------------------------------------------ //
 // HBNode
@@ -228,24 +271,6 @@ DWORD HBNode::Count()
 // HuffmanBuilder
 // ------------------------------------------------------------------ //
 
-// OURS: Shogo Linux orders PopSmallest before HuffmanBuilder::Begin;
-// Blood II placement remains a source-order hypothesis.
-static HBNode* PopSmallest(CMoArray<HBNode*> &nodes)
-{
-    DWORD i, iSmallest;
-    HBNode *pRet;
-
-    iSmallest = 0;
-    for(i=0; i < nodes.GetSize(); i++)
-    {
-        if(nodes[i]->m_Count < nodes[iSmallest]->m_Count)
-            iSmallest = i;
-    }
-
-    pRet = nodes[iSmallest];
-    nodes.Remove(iSmallest);
-    return pRet;
-}
 
 DRESULT HuffmanBuilder::Begin()
 {
@@ -301,8 +326,23 @@ BOOL HuffmanBuilder::Save(DStream *pStream)
     return TRUE;
 }
 
-
 // Removes and returns the node with the smallest count.
+// OURS: Native Client and Server place PopSmallest after HuffmanBuilder::Save.
+// This variant tests that observed definition order.
+static HBNode* PopSmallest(CMoArray<HBNode*> &nodes)
+{
+    DWORD i, iSmallest;
+    HBNode *pRet;
 
+    iSmallest = 0;
+    for(i=0; i < nodes.GetSize(); i++)
+    {
+        if(nodes[i]->m_Count < nodes[iSmallest]->m_Count)
+            iSmallest = i;
+    }
 
+    pRet = nodes[iSmallest];
+    nodes.Remove(iSmallest);
+    return pRet;
+}
 

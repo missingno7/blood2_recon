@@ -5804,6 +5804,10 @@
      "worker": "region-lead-7",
      "origin": "BINARY_DECOMPILED missing LT1 Client decode/decompression closure",
      "evidence": "Native directClientpc42de3 call27920, full123B decoder/146B packet extents, Huffman nodearray808 and nodevalue0/children8 agree existingsharedheader; thiscall fourargs/ret16/EAX1 and outputLen ref. BOOL API spelling follows paired Encode/Load; originalsamewidthtypedef uncertain. Packetpreservesid,lengthboundonlyafterdecode,position1; no returntest. No seedtext introduced beyond existingnativeSourcealgorithms."
+    },
+    {
+     "worker": "codex-huffbody (2026-10-22/23)",
+     "evidence": "Huffman::Decode written under DE_CLIENT_COMPILE at its native position after Encode: Client.exe 0x27920, 123 B, binary-guided (no surviving Decode source in Shogo/AVP2/LT1 seeds; Shogo Mac Decode corroborates the bit-walk shape). PopSmallest moved after HuffmanBuilder::Save, the native order in both images. Receipts recon/results/20261022T222458158007Z-codex-huffbody-d12b876c34cc.json (search), 20261022T223517493034Z-worker-716272332d67.json (promotion)."
     }
    ]
   },
