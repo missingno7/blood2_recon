@@ -1,4 +1,4 @@
-﻿# Ordinary-source reconstruction workflow
+# Ordinary-source reconstruction workflow
 
 Canonical source is ordinary C/C++ under `recon/{engine,renderer,drivers,libs}`. Ancestry is
 `recon/provenance.json`. Shipping binaries are read-only verification oracles; the historical
@@ -34,7 +34,8 @@ stale generated status. These guidance facts create no accepted proof. Immutable
 receipts retain and deduplicate confirmed source owners and members through normal TU validation.
 
 Queries use the same CLI: `state FUNC`, `best FUNC`, `tried FUNC`, `residual FUNC`, `similar FUNC`,
-`blockers`, `next`. `recon/routing.json` maps capability classes to tools/models; workflow logic
+`blockers`, `next`. `python -B scripts/agent/census.py` classifies every non-strict row of all eight images
+(code differs / binding only / ambiguous copy / missing locator / no native copy) and ranks blockers by rows unlocked. `recon/routing.json` maps capability classes to tools/models; workflow logic
 contains no model names. Unknown residual classes and unmapped evidence stay explicit.
 
 ## Iterate and compare
