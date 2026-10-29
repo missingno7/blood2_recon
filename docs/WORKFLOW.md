@@ -1,4 +1,4 @@
-# Ordinary-source reconstruction workflow
+﻿# Ordinary-source reconstruction workflow
 
 Canonical source is ordinary C/C++ under `recon/{engine,renderer,drivers,libs}`. Ancestry is
 `recon/provenance.json`. Shipping binaries are read-only verification oracles; the historical
