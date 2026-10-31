@@ -1,0 +1,45 @@
+Lane opus-fallback, third brief (drive the merged unit d3d_model_draw.cpp toward strict; base = canonical 22c37685,
+d3d_model_draw.cpp 8cbe6ca5..). Nothing outside candidates/opus-fallback/ edited except the search.py receipt.
+
+RESULT: no strict gain in the box; one safe closeness package.
+  receipt: recon/results/20261031T220127075287Z-opus-fallback-69bcd8d9cd9a.json  (round-4.json)  safe: true
+    d3d.ren: 4 strict retained, improved_non_strict 3 (0x1000, 0x26d0, 0x5250), regressed 0.
+    d3d.ren@sdk24.2a: 1 strict retained (shift), improved 2 (0x2bb0, 0x5df0), regressed 1 = SDK 0x1040 MeshSubmit
+    (non-strict, positional diff 5693 -> 5737); soft SDK unchanged.
+  winner: candidates/opus-fallback/s2/d3d_model_draw.cpp (LF, 73977995..; base 8cbe6ca5..)
+  promote: python scripts/agent/promote.py --suite renderer --tu d3d_model_draw.cpp candidates/opus-fallback/s2/d3d_model_draw.cpp --allow-neutral
+
+BYTES BEFORE/AFTER (emitted size; positional differing bytes; difflib-matched instructions vs native extent)
+  d3d.ren 0x26d0 (native 6593 B, 1567 insns): 6560 B / 5521 / 1048 -> 6480 B / 5433 / 1166 (74.4%)
+  d3d.ren 0x1000 (native 5829 B, 1376 insns): 5808 B / 4982 / 765  -> 5712 B / 4913 / 848  (61.6%)
+  d3d.ren 0x5250 (native 6834 B, 1637 insns): 6992 B / 5862 / 397  -> 7040 B / 5826 / 636  (38.9%)
+  SDK 0x5df0: 6400 B / 5391 -> 6384 B / 5327 (matched 1134);  SDK 0x2bb0: 5696 B / 5021 -> 5680 B / 4995 (943);
+  SDK 0x1040: 6832 B / 5693 -> 6896 B / 5737 (worse).
+
+1. FRAME LAYOUT (tools/symtab.py over -Qoption,2,-mP2OPT_show_routine_symtab_pre_phase3=TRUE)
+  - Cause of the excess: the facing test was an inline function, so each of its two expansions per template got its
+    own float rhw[3] and pt/vec1/vec2 DVector packets (+48 B). The native frame has them once per routine (0x24 and
+    0xbbb0/0xbbbc/0xbbc8 are used by both sites), i.e. routine-level locals with the statements written at each site
+    (OURS macro CALC_TRI_FACING + direct `> 0.0f` comparison). After the change every packet sits at its native offset
+    in 0x26d0 (batch 0x30, DVectors 0xbbb0.., clip-sequence locals 0xbbdc/0xbbe0, MatVMul_InPlace_H temp 0xbbe4,
+    newClipMask 0xbbf0, pOut 0xbbf4, clipper objects 0xbbf8..0xbc0c) except two swapped pairs:
+      native pVerts 0x18 / rhw 0x24  (ours rhw 0x18 / pVerts 0x24)
+      native nClipVerts 0xbbd4 / pClipVerts 0xbbd8 (ours reversed)
+    Inert for both pairs: declaration order (3 spellings), assignment order of nClipVerts/pClipVerts.
+  - Frames are now 0xbc4c in both templates (native 0xbc5c / 0xbc54): the remaining gap is the code generator's spill
+    area (native 19 / 17 spill dwords), not packets; it follows register pressure of the remaining statement forms.
+2. STATEMENT FORMS MEASURED (matched instructions 0x26d0 / 0x1000, base 1101 / 807 after the facing change)
+  - better: colour read through the global per GetColorShift call (native reloads [0x10052418] each time) 1117/824;
+    tint loop counting down (native `mov edx,0x5dc ... add edx,-5; jne`) 1109/828; UV cursor as UVPair_t* indexed
+    lod*6, += 3 per triangle (native builds lod*48 with the lea/add chain) 1112/812; all three 1166/848.
+  - worse: per-corner inline helper for the fully-inside corners (968/807); the native corner pointer spill stays open.
+  - inert: shift definition order; swapped clip-count assignment.
+3. UNCLIPPED ROUTE (0x5250): native has the template shape of the other routines - corner pointer array (loads [1],[0],
+  [2] in use order), area test (v1-v0)x(v2-v0) > 0.7 on the array, per corner five dword copies (x,y,z,rhw,colour) at
+  fixed corner offsets, callbacks with the corner re-read from the array, UVPair_t cursor. Written that way: 0x5250
+  matched 515 -> 636. The indexed route (dalloc/DrawIndexedPrimitive) is still the earlier OURS proposal.
+4. NEXT: the two swapped packet pairs (lowest surviving IR op id: print -mP2OPT_show_graph_pre_phase3 for the corner and
+  clip-count references), the prologue order (native: pEndVert, UV cursor, nTris, pseudo-index table, triangle cursor),
+  the indexed route of 0x5250 and the SDK 0x1040 variant.
+5. FILES: s2/ (winner), s1/ (canonical copy), var/f1,f2,d1-d3,g_*,h1 (variants), tools/symtab.py, mkface.py, mkg.py,
+  mkun.py, round-4.json.

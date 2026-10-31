@@ -246,7 +246,7 @@
    },
    "symptom": "Automatic arrays/aggregates sit in a different ascending frame order than ours although sizes and the frame allocation match; source declaration order, first use, size and names do not move them.",
    "construct": "Whatever creates the earliest IR operation referencing each array: an address constant, an element store, an inlined helper's use, constructors, loop structure; not declaration order or size.",
-   "explanation": "ICL 3.0 -O2 -Qip allocates automatic array/aggregate packets in ascending frame address by the lowest internal operation-table ID that references each packet (398/398 micro routines; read-only inspection of the phase-2 storage walk corroborates numeric operation-table traversal). Inlining, lowering, dead-code removal and CSE create or recycle IDs, so source-first-use is only a heuristic. Straight-line sibling-block arrays do not share slots (unlike VC5-LOC-07).",
+   "explanation": "ICL 3.0 -O2 -Qip allocates automatic array/aggregate packets in ascending frame address by the lowest internal operation-table ID that references each packet (398/398 micro routines; read-only inspection of the phase-2 storage walk corroborates numeric operation-table traversal). Inlining, lowering, dead-code removal and CSE create or recycle IDs, so source-first-use is only a heuristic. Straight-line sibling-block arrays do not share slots (unlike VC5-LOC-07). Address-taken scalar locals follow the same rule: the deciding reference is the lowest SURVIVING operation, often a load in a later loop's setup rather than the first store (d3d.ren 0x26d0: nClipVerts/pClipVerts take native slots only when the projection loop loads the count before the cursor, i.e. the end pointer is formed first); an &base[index] expression loads the index before the base. Array address constants created at function entry were numbered in reverse first-use order in one case (pVerts/rhw), not yet generalised.",
    "experiment": "Print the IR with the print-only options `-Qoption,2,-mP2OPT_show_graph_pre_phase3=TRUE` (and `-mP2OPT_show_routine_symtab_pre_phase3=TRUE` for packet sizes/offsets; Boolean values TRUE/FALSE, driver component 2), read each array's first referencing operation ID in ours, compare the native slot order, and change the source construct that creates the earliest reference (e.g. initialisation order, which helper first takes the address).",
    "not_when": "Scalars and register homes follow ICL-LOC-01. The rule orders packets; alignment still sets offsets.",
    "evidence": {
@@ -260,6 +260,11 @@
       "function": "398 micro routines (candidates/codex-iclframe/graph_rule.py); r_DrawSprite 876 -> 839 B with billboard construction dataflow (still non-strict: one inlined light/colour frame home differs)",
       "image": "d3d.ren",
       "ref": "recon/results/20261017T222021031091Z-codex-iclframe-d70aabbe59b9.json"
+     },
+     {
+      "function": "d3d.ren model-draw templates r_DrawModelTrisClipped<TLVertex> 0x26d0 (lane opus-fallback round 5, IR graph pre-phase-3)",
+      "image": "d3d.ren",
+      "ref": "docs/experiments/2026-10-31-campaign/lanes/opus-fallback-round5.txt"
      }
     ]
    },

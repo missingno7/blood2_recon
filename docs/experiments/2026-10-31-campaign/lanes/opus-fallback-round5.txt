@@ -1,0 +1,61 @@
+Lane opus-fallback, fourth brief (IR-graph reading of the swapped slot pairs, prologue order, indexed route of 0x5250,
+SDK 0x1040). Base: canonical 4357fa61 (d3d_model_draw.cpp 73977995..). Only the search.py receipt was written outside
+candidates/opus-fallback/.
+
+RESULT: no strict gain; one safe candidate, mixed on the gate's positional metric.
+  receipt: recon/results/20261031T220915606977Z-opus-fallback-b320e57b387d.json  (round-5.json)  safe: true
+    d3d.ren: 4 strict retained; improved 0x26d0 and 0x5250; "regressed" 0x1000 (positional bytes only).
+    SDK: 1 strict retained; improved 0x1040; "regressed" 0x2bb0 and 0x5df0 (positional bytes only).
+  candidate: candidates/opus-fallback/s3/d3d_model_draw.cpp (LF, b29e2c2b..; base 73977995..)
+  optional maintenance promote (instruction-level closer everywhere in d3d.ren; positional bytes mixed):
+    python scripts/agent/promote.py --suite renderer --tu d3d_model_draw.cpp candidates/opus-fallback/s3/d3d_model_draw.cpp --allow-neutral
+
+BYTES BEFORE (canonical) -> AFTER (s3): emitted size / positional differing bytes / difflib-matched instructions
+  d3d.ren 0x26d0 (native 6593 B, 1567 insns): 6480 / 5433 / 1166 -> 6496 / 5424 / 1208 (77.1%)
+  d3d.ren 0x1000 (native 5829 B, 1376 insns): 5712 / 4913 / 848  -> 5744 / 4960 / 975  (70.9%)
+  d3d.ren 0x5250 (native 6834 B, 1637 insns): 7040 / 5826 / 636  -> 7152 / 5734 / 847  (51.7%)
+  SDK 0x5df0: 6384 / 5327 -> 6416 / 5354;  SDK 0x2bb0: 5680 / 4995 -> 5728 / 5069;  SDK 0x1040: 6896 / 5737 -> 6960 / 5718
+  Frames: 0x26d0 0xbc54 (native 0xbc5c; was 0xbc4c), 0x1000 0xbc4c (native 0xbc54).
+
+1. SLOT PAIR nClipVerts / pClipVerts (fixed)
+  Graph (-Qoption,2,-mP2OPT_show_graph_pre_phase3=TRUE, tools: obj/r4g_fg1.txt): the stores `pClipVerts = pVert;
+  nClipVerts = 3;` are not the lowest references (ids ~395/991); the lowest are two loads in the projection-loop setup
+  `for(pProj=pClipVerts; pProj < &pClipVerts[nClipVerts]; ...)` (pClipVerts load first, then nClipVerts), so ours put
+  pClipVerts first. Native loads nClipVerts first (`mov edx,[0xbbd4]; mov eax,[0xbbd8]; shl edx,5; add edx,eax`):
+  the end pointer is formed before the cursor. `pProjEnd = &pClipVerts[nClipVerts]; for(pProj=pClipVerts; pProj <
+  pProjEnd; pProj++)` gives nClipVerts 0xbbd4 / pClipVerts 0xbbd8 (native) and +42 / +127 matched instructions in
+  0x26d0 / 0x1000. Inert before: declaration order (3 spellings), swapping the two stores. Index loop (i < n): wrong
+  order (pClipVerts 0xbbe0) and worse 0x26d0.
+2. SLOT PAIR pVerts / rhw (not fixed; mechanism read)
+  Both arrays are addressed through loop-invariant address constants created in the entry block with low ids (ours
+  rhw 27 < pVerts 29 < batch 30; source-line tags 361/353/340): the constants are numbered in the reverse order of
+  the arrays' first-use lines (latest first use = lowest id), so the array first used latest in the routine gets the
+  lowest frame address. Native has pVerts below rhw, i.e. in the original the corner array's first use comes after the
+  facing temporaries' first use, or pVerts is not reached through a hoisted constant. Not resolved in the box (only
+  displacement bytes: the corner-array lea and the rhw lea).
+3. PROLOGUE ORDER: native order pEnd/pVert, UV cursor (lod*48 via lea chain: reproduced), count load early, pseudo-index
+  table, triangle cursor last. Reordering the source statements (UV, count, table, triangles) changed the schedule
+  but not to native (1206 vs 1208 matched): inconclusive, not kept.
+4. INDEXED ROUTE OF 0x5250: native re-reads the model fields for the vertex count at every use
+  (lod + (count - per-LOD offset), recomputed before each DrawIndexedPrimitive and the tint loop), allocates
+  (n+1000)*2 bytes after computing the new capacity, and falls into the streamed route only when the allocation fails
+  (glx: r_DrawModelTrisUnclippedIndexed<TLVertex>(int, TLVertex&) returns int). Written as that inline routine with a
+  count macro, shifts through the global and a count-down tint loop: 0x5250 matched 636 -> 847.
+5. SDK 0x1040: improves with the same source (positional 5737 -> 5718); not examined separately.
+
+KB RULE DRAFT (id-less; ICL 3.0 -O2 -Qip, d3d.ren; evidence: this lane's graph dumps, 0x26d0/0x1000 frames)
+  Title: The first surviving reference to an address-taken local is often a later load in a loop setup, and an
+    address expression &base[index] loads the index before the base.
+  Symptom: two address-taken scalars (pointer + count passed by address to an inlined helper) sit in swapped frame
+    slots although their declarations and first stores are in native order; swapping declarations or stores is inert.
+  Construct: ICL-LOC-04/05 order packets by the lowest surviving IR operation id; dead or forwarded initial stores do
+    not count, while the setup loads of a following loop (cursor init, end-pointer computation) are numbered early.
+    In `p < &base[n]` / `pEnd = &base[n]` the index load precedes the base load.
+  Experiment: print -Qoption,2,-mP2OPT_show_graph_pre_phase3=TRUE, grep the packet names, take the lowest op id per
+    packet, and change the construct that owns that op (here: form the loop end pointer before the cursor).
+  Corollary (indicated, one case): loop-invariant address constants of local arrays are created in the entry block in
+    reverse order of the arrays' first-use lines, so the array used last gets the lowest frame address.
+  Not when: scalars kept in registers (no packet); the leading argument block and inline-argument copies.
+
+FILES: s3/ (candidate), r4/ (canonical copy), obj/r4g_fg1.txt (graph of 0x1000), var/p1,p3,q1,x1, tools/mkp.py,
+  mkidx.py, round-5.json.
