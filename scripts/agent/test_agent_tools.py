@@ -139,6 +139,11 @@ class SearchTests(Base):
                               'old': 'int', 'new': 'long'}]}
             with self.assertRaisesRegex(ValueError, 'outside claimed sources'):
                 A.apply_patch(root, man, fn['tu'], bad)
+            # region candidates may edit such a dormant header, but only when the same patch makes it reachable
+            files, pending = A.apply_edits(root, bad['edits'], set(), allow_dormant=True)
+            self.assertEqual(pending, [stray])
+            with self.assertRaisesRegex(ValueError, 'not included by any manifest TU'):
+                A.verify_created(root, pending)
             # created headers: only absent headers in the source trees ...
             for path in ('scripts/ours_created_test.h', 'recon/engine/include/ours_created_test.cpp', stray):
                 with self.assertRaisesRegex(ValueError, 'may create only'):

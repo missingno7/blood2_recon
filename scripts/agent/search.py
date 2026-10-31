@@ -164,7 +164,7 @@ def region_candidate(root, man, scope, path, patch=False):
         return files,data,'region_source',artifact
     value = A.load_patch(path)
     private = {rel for t in scope['tus'] for rel in A.private_files(root,man,t)}
-    files, created = A.apply_edits(root, value['edits'], private)
+    files, created = A.apply_edits(root, value['edits'], private, allow_dormant=True)
     files = {rel:b for rel,b in files.items() if not (root/rel).exists() or (root/rel).read_bytes()!=b}
     for rel,b in files.items():
         (root/rel).parent.mkdir(parents=True, exist_ok=True)

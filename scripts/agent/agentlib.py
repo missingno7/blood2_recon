@@ -800,14 +800,17 @@ def load_patch(path):
     return p
 
 
-def apply_edits(root, edits, private):
+def apply_edits(root, edits, private, allow_dormant=False):
     """Hash-checked replacement edits on ROOT. Authorised files: PRIVATE (claimed TU texts and their private
     headers), shared headers of the dependency graph (consequences are verified image-wide by the gate), and new
     headers under the source trees (`create: true`, absent before; they must be included by a manifest TU after the
-    patch, see verify_created). Every other file is refused. Returns ({relpath: new bytes}, [created relpaths])."""
+    patch, see verify_created). With ALLOW_DORMANT (region candidates) an existing header of the source trees that no
+    manifest TU includes yet may be edited too: like a created header it is returned in the second list and must
+    become reachable through the same patch. Every other file is refused.
+    Returns ({relpath: new bytes}, [created or newly reachable relpaths])."""
     root = Path(root)
     shared = None
-    texts, created = {}, []
+    texts, created, reachable = {}, [], []
     for e in edits:
         rel = e['file'].replace('\\', '/')
         if rel not in texts:
@@ -822,8 +825,12 @@ def apply_edits(root, edits, private):
             if rel not in private:
                 shared = shared_headers(root) if shared is None else shared
                 if rel not in shared:
-                    raise ValueError('Patch outside claimed sources, private headers and the shared headers of '
-                                     'the dependency graph: %s' % rel)
+                    dormant = allow_dormant and rel.startswith(SOURCE_TREES) and rel.endswith(HEADER_SUFFIXES) \
+                        and (root / rel).is_file() and rel not in dependency_graph(root)
+                    if not dormant:
+                        raise ValueError('Patch outside claimed sources, private headers and the shared headers of '
+                                         'the dependency graph: %s' % rel)
+                    reachable.append(rel)           # authorised only if the patch makes it reachable
             data = (root / rel).read_bytes()
             want = e.get('base_sha256')
             if want != sha(data):
@@ -834,11 +841,11 @@ def apply_edits(root, edits, private):
         if not e['old'] or texts[rel].count(e['old']) != 1:
             raise ValueError('Patch old text must occur exactly once in %s' % rel)
         texts[rel] = texts[rel].replace(e['old'], e['new'], 1)
-    return {rel: t.encode('latin-1') for rel, t in texts.items()}, created
+    return {rel: t.encode('latin-1') for rel, t in texts.items()}, created + reachable
 
 
 def verify_created(root, created):
-    """After the candidate is written: every created header must be included by some manifest TU."""
+    """After the candidate is written: every created (or newly reachable) header must be included by some manifest TU."""
     if created:
         graph = dependency_graph(root)
         orphan = [c for c in created if c not in graph]
