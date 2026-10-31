@@ -151,11 +151,12 @@ def region_candidate(root, man, scope, path, patch=False):
     dependency graph and created headers (agentlib.apply_edits); other files are refused.
     """
     if not patch:
-        if len(scope['tus']) != 1: raise ValueError('Multi-TU cluster candidates require --patch')
+        claimed = [t for t in scope['tus'] if A.tu_key(t) not in scope.get('created', ())]  # a delta's new TUs bring text
+        if len(claimed) != 1: raise ValueError('Multi-TU cluster candidates require --patch')
         data = Path(path).read_bytes()
         if A.sanitized(data.decode('latin-1')).strip().startswith('{'):
             raise ValueError('Region candidates need complete ordinary source or --patch; bodies need FUNC')
-        tu = scope['tus'][0]
+        tu = claimed[0]
         rel = A.tu_text_path(tu)
         old = (root/rel).read_bytes()
         (root/rel).write_bytes(data)
@@ -286,10 +287,23 @@ def local_discriminator(local_builds, base, scope):
             'uncertainty':'Local TU verdicts only; outside-region rows are baseline placeholders; whole-module binding checks skipped'}
 
 
-def search_region(paths, tu_hint=None, cluster=None, patch=False, meta=None, keep=False, pin_rev=None, quiet=False):
+def search_region(paths, tu_hint=None, cluster=None, patch=False, meta=None, keep=False, pin_rev=None, quiet=False,
+                  delta=None):
+    """DELTA: a reviewed manifest delta (agentlib.load_delta) applied to each candidate's scratch manifest and tree.
+    Accepted rows of the functions it moves keep their claims only under the reviewed identity-move rule."""
+    A.ensure_consistent()
+    unit = A.load_delta(delta) if delta else None
+    moves = A.delta_moves(unit, A.ledgercheck.load()) if unit else {}
+    with A.ledgercheck.reviewed_moves(moves):
+        return _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, unit, moves)
+
+
+def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, unit, moves):
     A.ensure_consistent()
     meta = meta or {}
     scope = A.resolve_scope(tu_hint=tu_hint,cluster=cluster)
+    if unit: scope = A.delta_scope(scope,unit)
+    man = unit['manifest'] if unit else A.manifest()
     prior = K.index()
     negative = {fn['obj']+'!'+fn['symbol']:K.guard_family(fn,meta,prior) for fn in scope['functions']}
     negative = {fn:families for fn,families in negative.items() if families}
@@ -304,9 +318,14 @@ def search_region(paths, tu_hint=None, cluster=None, patch=False, meta=None, kee
     if not isinstance(round_id,int) or round_id<1: raise ValueError('Round must be a positive integer')
     recent = {}
     records, summaries, artifacts, output_ids = [], [], {}, set()
+    if unit:
+        delta_id = E.put('patches',A.json_bytes({'manifest_delta':unit['value'],
+                         'files':{rel:b.decode('latin-1') for rel,b in unit['files'].items()}}),'.json')
+        artifacts[delta_id] = {'kind':'manifest_delta','files':sorted(unit['files'])}
     for path in paths:
-        with S.tree(keep=keep,label='region-search') as root:
-            files,data,kind,artifact = region_candidate(root,A.manifest(),scope,path,patch)
+        with S.tree(keep=keep,label='region-search',man=unit and unit['manifest'],overrides=unit and unit['files']) as root:
+            if unit: A.delta_tree(root,unit)
+            files,data,kind,artifact = region_candidate(root,man,scope,path,patch)
             private_identity = A.digest({rel:A.sha(b) for rel,b in files.items() if rel not in {t['source'] for t in scope['tus']}})
             aid = E.put('patches',A.json_bytes(artifact),'.json') if artifact else None
             if aid: artifacts[aid] = {'kind':'region_patch','files':sorted(files)}
@@ -325,6 +344,7 @@ def search_region(paths, tu_hint=None, cluster=None, patch=False, meta=None, kee
             region_id = A.digest({m:{obj:object_identity(root/'build'/next(s for s in A.suites.SUITES if m in A.suites.manifest(s)['modules'])/m/obj)
                                 for obj in {A.tu_obj(t) for t in scope['tus']} if (root/'build'/next(s for s in A.suites.SUITES if m in A.suites.manifest(s)['modules'])/m/obj).exists()}
                                for m in scope['modules']})
+            if unit: region_id = A.digest({'objects':region_id,'manifest_delta':unit['identity']})
             reusable = next((r for r in previous_receipts
                              if r.get('kind')=='region-search' and r.get('scope')==scope['id'] and
                              r.get('analysis_identity')==analysis_id and r.get('baseline')==base['digest'] and
@@ -373,12 +393,13 @@ def search_region(paths, tu_hint=None, cluster=None, patch=False, meta=None, kee
             if A.canonical_inputs(pin_rev)!=inputs: raise RuntimeError('Canonical inputs changed during region search')
     receipt = {'version':1,'kind':'region-search','scope':scope['id'],'scope_kind':scope['kind'],
                'suite':A.SUITE,'baseline':base['digest'],'analysis_identity':analysis_id,
-               'source_identity':{t['source']:inputs[t['source']] for t in scope['tus']},
+               'source_identity':{t['source']:inputs.get(t['source']) for t in scope['tus']},
+               **({'manifest_delta':A.delta_record(unit,moves)} if unit else {}),
                'lane':meta.get('lane','region-owner'),'model':meta.get('model'),'tokens':meta.get('tokens'),
                'round':round_id,'matching_negative_knowledge':negative,
                'observations':records,'summaries':summaries,'artifacts':artifacts,
                'handoff':{'claimed_region':scope['id'],'baseline_identity':base['digest'],
-                          'current_source_identity':{t['source']:inputs[t['source']] for t in scope['tus']},
+                          'current_source_identity':{t['source']:inputs.get(t['source']) for t in scope['tus']},
                           'candidate_identity':list(artifacts),'tested_hypothesis':meta,
                           'strict_safe_frontier':K.region_frontier([('this result',{'summaries':summaries})]),
                           'negative_knowledge':[{'candidate':s.get('candidate_sha256'),'failures':s.get('feedback',{}).get('protected_failures',[])}
@@ -388,6 +409,7 @@ def search_region(paths, tu_hint=None, cluster=None, patch=False, meta=None, kee
                           'ungated_work':meta.get('ungated_work'),'last_verified_checkpoint':'exploratory whole-module checks; no publication'}}
     path = K.write_receipt(receipt)
     out = {'result_file':str(path),'scope':scope['id'],'candidates':len(paths),
+           **({'manifest_delta':{'sha256':unit['sha256'],'identity_moves':len(moves)}} if unit else {}),
            'summaries':[{'variant':s.get('variant'),'stage':s.get('stage'),'error':s.get('error'),
                          'counts':{m:v['counts'] for m,v in s.get('feedback',{}).get('images',{}).items()},
                          'safe':s.get('feedback',{}).get('strict_safe_exploratory'),
@@ -536,6 +558,8 @@ def main(argv):
     ap.add_argument('--keep', action='store_true', help='keep the scratch trees (paths in the history record)')
     ap.add_argument('--pin-rev', help='use build_engine.py/engverify.py as committed at this git revision')
     ap.add_argument('--suite', choices=A.suites.SUITES, default='engine')
+    ap.add_argument('--manifest-delta', type=Path, help='reviewed TU structure change (JSON, agentlib.apply_delta) '
+                    'applied with a --tu/--cluster region candidate')
     a = ap.parse_args(argv)
     A.configure(a.suite)
     region = bool(a.cluster or (a.tu and Path(a.items[0]).exists()))
@@ -547,9 +571,11 @@ def main(argv):
     if not paths:
         ap.error('No candidates found')
     meta = A.read_json(a.meta) if a.meta else None
+    if a.manifest_delta and not region:
+        ap.error('--manifest-delta needs a --tu/--cluster region candidate')
     if region:
         if a.rva: ap.error('Region --rva needs a reviewed manifest edit; use FUNC --rva')
-        search_region(paths,a.tu,a.cluster,a.patch,meta,a.keep,a.pin_rev)
+        search_region(paths,a.tu,a.cluster,a.patch,meta,a.keep,a.pin_rev,delta=a.manifest_delta)
     else:
         search(function,paths,a.patch,a.tu,meta,a.insight,a.rva,a.keep,a.pin_rev)
 

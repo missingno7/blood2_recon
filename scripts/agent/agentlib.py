@@ -5,7 +5,7 @@ exclusive lock files, canonical-input identities, function resolution, C++ body 
 and compact one-TU replacement patches. Nothing here writes canonical state; promote.py alone does,
 through transaction.py.
 """
-import contextlib, ctypes, functools, hashlib, json, os, re, sys, tempfile
+import collections, contextlib, ctypes, functools, hashlib, json, os, re, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -887,3 +887,310 @@ def overlay_body(root, man, tu, sym, body):
     rel, lo, hi = locate_body(root, man, tu, sym)
     text = (Path(root) / rel).read_bytes().decode('latin-1')
     return {rel: (text[:lo] + body + text[hi:]).encode('latin-1')}
+
+
+# ------------------------------------------------------------------------------------------------
+# manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags)
+
+DELTA_OPS = ('set_flags', 'add_tu', 'move_functions', 'remove_tu')
+TU_FACTS = ('functions', 'not_linked', 'ignore')           # per-module symbol facts, each owned by one TU
+TU_FIELDS = ('source', 'modules', 'functions', 'not_linked', 'ignore', 'include_dirs', 'defines', 'cflags',
+             'object', 'obj', 'original', 'notes', '_doc', 'library', 'tu_confidence')
+SOURCE_SUFFIXES = ('.cpp', '.c')
+
+
+def manifest_identity(root=None):
+    """{relpath: sha256} of the selected suite's manifest*.json files: the base a manifest delta names."""
+    root = Path(root or ROOT)
+    return {p.relative_to(root).as_posix(): sha(p.read_bytes())
+            for p in sorted((root / 'recon' / SUITE).glob('manifest*.json'))}
+
+
+def _delta_fields(value, allowed, what):
+    extra = sorted(set(value) - set(allowed))
+    if extra:
+        raise ValueError('Manifest delta %s: unknown fields %s' % (what, extra))
+
+
+def _delta_tu(man, ref, what):
+    """The one TU of MAN whose key, else whose source path, is REF (exact; a reviewed delta uses no basename lookup)."""
+    tus = man['translation_units']
+    hits = [t for t in tus if tu_key(t) == ref] or [t for t in tus if t['source'] == ref]
+    if len(hits) != 1:
+        raise ValueError('Manifest delta %s: TU %r matches %d manifest entries' % (what, ref, len(hits)))
+    return hits[0]
+
+
+def _tu_facts(tus):
+    """Counter of (fact, module, symbol, locator or None) over TUS."""
+    out = collections.Counter()
+    for t in tus:
+        for fact in TU_FACTS:
+            for mod, v in t.get(fact, {}).items():
+                out.update((fact, mod, s, v[s] if isinstance(v, dict) else None) for s in v)
+    return out
+
+
+def _check_new_tu(man, t, what):
+    """An added TU entry carries the ordinary manifest fields only, keyed by its own modules."""
+    if not isinstance(t, dict) or set(t) - set(TU_FIELDS):
+        raise ValueError('Manifest delta %s: the TU entry may use only %s' % (what, ', '.join(TU_FIELDS)))
+    src, mods = t.get('source'), t.get('modules')
+    if not (isinstance(src, str) and src.startswith(SOURCE_TREES) and src.endswith(SOURCE_SUFFIXES) and
+            '\\' not in src and '..' not in src.split('/')):
+        raise ValueError('Manifest delta %s: the source must be a .cpp/.c path under %s' % (what, ', '.join(SOURCE_TREES)))
+    if not (isinstance(mods, list) and mods and len(set(mods)) == len(mods) and all(m in man['modules'] for m in mods)):
+        raise ValueError('Manifest delta %s: modules must be distinct images of the suite' % what)
+    keyed = all(isinstance(t.get(f, {}), dict) and set(t.get(f, {})) <= set(mods) for f in ('cflags', 'defines') + TU_FACTS)
+    names = lambda ss: all(isinstance(s, str) and s for s in ss)
+    shaped = keyed and (
+        all(isinstance(f, str) and f.strip() for f in t.get('cflags', {}).values()) and
+        all(isinstance(d, list) and names(d) for d in t.get('defines', {}).values()) and
+        all(isinstance(fs, dict) and names(fs) and all(isinstance(r, str) and re.fullmatch(r'0x[0-9a-fA-F]+', r) for r in fs.values())
+            for fs in t.get('functions', {}).values()) and
+        all(isinstance(ss, list) and names(ss) and len(set(ss)) == len(ss) for f in ('not_linked', 'ignore')
+            for ss in t.get(f, {}).values()) and
+        isinstance(t.get('include_dirs', []), list) and names(t.get('include_dirs', [])) and
+        not ('obj' in t and 'object' in t) and all(isinstance(t[k], str) and t[k] for k in ('obj', 'object') if k in t))
+    if not shaped:
+        raise ValueError('Manifest delta %s: malformed TU entry (cflags/defines/facts keyed by its modules, hex locators)' % what)
+    generated = [s for f in TU_FACTS for v in t.get(f, {}).values() for s in v if s.startswith('re:')]
+    if generated:
+        raise ValueError('Manifest delta %s: generated-name patterns name their own TU; use a reviewed migration: %s'
+                         % (what, generated[:3]))
+    outside = [d for d in t.get('include_dirs', []) if not d.startswith('recon/') and d not in suites.external_dirs(man)]
+    if outside:
+        raise ValueError('Manifest delta %s: include dirs outside recon/ must be existing external dirs of the suite: %s'
+                         % (what, outside))
+
+
+def apply_delta(man, value, exists=lambda rel: False, others=()):
+    """Apply a manifest delta's ordered ops to a copy of the suite manifest MAN (pure; load_delta reads the files).
+    EXISTS(rel): that source exists in the canonical tree; OTHERS: the sources of the other suites' TUs.
+
+    ops: set_flags {tu, cflags: {module: flags | null for the module default}};
+         add_tu {tu: manifest entry, after | before: existing TU} (manifest order is link order);
+         move_functions {from, to, functions: [symbol]}: the listed functions' locators, not_linked and ignore
+             facts move verbatim; a listed function without facts is an emitted strict claim (delta_moves);
+         remove_tu {tu, delete_source: bool} once the TU owns no facts.
+    files {published source: candidate path} holds exactly the sources of added TUs that do not exist yet.
+    TUs are named by TU key or source path. Returns (applied manifest, report)."""
+    if not isinstance(value, dict) or value.get('version') != 1 or not isinstance(value.get('ops'), list) or not value['ops']:
+        raise ValueError('Manifest delta needs version 1 and a non-empty ops list')
+    _delta_fields(value, ('version', 'suite', 'description', 'base', 'ops', 'files'), 'header')
+    files = value.get('files', {})
+    if not (isinstance(files, dict) and all(isinstance(k, str) and isinstance(v, str) and v for k, v in files.items())):
+        raise ValueError('Manifest delta files must map published source paths to candidate file paths')
+    out = json.loads(json.dumps(man))
+    tus = out['translation_units']
+    before, declared, listed = _tu_facts(tus), collections.Counter(), set()
+    report = {'created': [], 'touched': [], 'removed': [], 'deleted': [], 'moved': []}
+
+    def touch(t):
+        if tu_key(t) not in report['created'] + report['touched']:
+            report['touched'].append(tu_key(t))
+
+    for n, op in enumerate(value['ops'], 1):
+        kind = op.get('op') if isinstance(op, dict) else None
+        what = 'op %d (%s)' % (n, kind)
+        if kind not in DELTA_OPS:
+            raise ValueError('Manifest delta op %d: unknown op %r (%s)' % (n, kind, ', '.join(DELTA_OPS)))
+        if kind == 'set_flags':
+            _delta_fields(op, ('op', 'tu', 'cflags'), what)
+            t = _delta_tu(out, op.get('tu'), what)
+            flags = op.get('cflags')
+            if not (isinstance(flags, dict) and flags and all(m in t['modules'] and (f is None or isinstance(f, str) and f.strip())
+                                                              for m, f in flags.items())):
+                raise ValueError('Manifest delta %s: cflags maps modules of %s to flags (null: module default)' % (what, tu_key(t)))
+            merged = dict(t.get('cflags', {}))
+            merged.update(flags)
+            merged = {m: f for m, f in merged.items() if f is not None}
+            if merged:
+                t['cflags'] = merged
+            else:
+                t.pop('cflags', None)
+            touch(t)
+        elif kind == 'add_tu':
+            _delta_fields(op, ('op', 'tu', 'after', 'before'), what)
+            if ('after' in op) == ('before' in op):
+                raise ValueError('Manifest delta %s: give exactly one link position, after or before an existing TU' % what)
+            t = json.loads(json.dumps(op.get('tu')))
+            _check_new_tu(out, t, what)
+            if any(tu_key(u) == tu_key(t) for u in tus):
+                raise ValueError('Manifest delta %s: TU %s already exists' % (what, tu_key(t)))
+            anchor = _delta_tu(out, op.get('after', op.get('before')), what)
+            tus.insert(next(i for i, u in enumerate(tus) if u is anchor) + ('after' in op), t)
+            report['created'].append(tu_key(t))
+            declared.update(_tu_facts([t]))
+        elif kind == 'move_functions':
+            _delta_fields(op, ('op', 'from', 'to', 'functions'), what)
+            src, dst, syms = _delta_tu(out, op.get('from'), what), _delta_tu(out, op.get('to'), what), op.get('functions')
+            if src is dst or not (isinstance(syms, list) and syms and len(set(syms)) == len(syms) and
+                                  all(isinstance(s, str) and s for s in syms)):
+                raise ValueError('Manifest delta %s: needs distinct from/to TUs and distinct function symbols' % what)
+            if listed & set(syms):
+                raise ValueError('Manifest delta %s: moves %s a second time; state one move' % (what, sorted(listed & set(syms))))
+            listed.update(syms)
+            emitted = []
+            for s in syms:
+                if s.startswith('re:'):
+                    raise ValueError('Manifest delta %s: generated-name pattern %s names its own TU; use a reviewed migration'
+                                     % (what, s))
+                found = False
+                for fact in TU_FACTS:
+                    for mod, v in list(src.get(fact, {}).items()):
+                        if s not in v:
+                            continue
+                        found = True
+                        if mod not in dst['modules']:
+                            raise ValueError('Manifest delta %s: %s %s of %s would be lost; %s is not built into it'
+                                             % (what, fact, s, mod, tu_key(dst)))
+                        target = dst.setdefault(fact, {}).setdefault(mod, {} if isinstance(v, dict) else [])
+                        if s in target:
+                            raise ValueError('Manifest delta %s: %s %s of %s is already in %s' % (what, fact, s, mod, tu_key(dst)))
+                        if isinstance(v, dict):
+                            target[s] = v.pop(s)
+                        else:
+                            v.remove(s)
+                            target.append(s)
+                        if not v:
+                            del src[fact][mod]
+                    if fact != 'functions' and fact in src and not src[fact]:
+                        del src[fact]
+                if not found:
+                    emitted.append(s)
+            report['moved'].append({'from': tu_key(src), 'to': tu_key(dst), 'from_obj': tu_obj(src), 'to_obj': tu_obj(dst),
+                                    'to_modules': list(dst['modules']), 'functions': list(syms), 'emitted_only': emitted})
+            touch(src)
+            touch(dst)
+        else:
+            _delta_fields(op, ('op', 'tu', 'delete_source'), what)
+            t = _delta_tu(out, op.get('tu'), what)
+            owned = sorted('%s %s %s' % (f, m, s) for f in TU_FACTS for m, v in t.get(f, {}).items() for s in v)
+            if owned:
+                raise ValueError('Manifest delta %s: %s still owns %s; move them first' % (what, tu_key(t), owned[:6]))
+            if tu_key(t) in report['created'] or op.get('delete_source', False) not in (True, False):
+                raise ValueError('Manifest delta %s: removes a TU that existed before the delta; delete_source is true '
+                                 'or false' % what)
+            touch(t)
+            del tus[next(i for i, u in enumerate(tus) if u is t)]
+            report['removed'].append(tu_key(t))
+            if op.get('delete_source'):
+                report['deleted'].append(t['source'])
+    after, expected = _tu_facts(tus), before + declared
+    if after != expected:
+        raise ValueError('Manifest delta loses or duplicates TU facts: lost %s, duplicated %s'
+                         % (sorted(expected - after, key=str)[:6], sorted(after - expected, key=str)[:6]))
+    rvas = lambda c: collections.Counter((k[1], k[3]) for k, n in c.items() if k[0] == 'functions' for _ in range(n))
+    dup = sorted({'%s %s %s' % k[:3] for k in declared if any(o[:3] == k[:3] for o in before)})
+    dup += sorted('%s %s' % k for k, n in rvas(after).items() if n > max(1, rvas(before)[k]))
+    names = collections.Counter(tu_obj(t).lower() for t in tus) + collections.Counter(tu_key(t) for t in tus)
+    dup += sorted(k for k, n in names.items() if n > 1)
+    if dup:
+        raise ValueError('Manifest delta duplicates locators, RVAs, TUs or object names: %s' % dup[:6])
+    new = {t['source'] for t in tus if tu_key(t) in report['created'] and not exists(t['source'])}
+    if set(files) != new:
+        raise ValueError('Manifest delta files must be exactly the new TU sources: missing %s, unexpected %s'
+                         % (sorted(new - set(files)), sorted(set(files) - new)))
+    for rel in report['deleted']:
+        if not exists(rel) or any(t['source'] == rel for t in tus) or rel in others:
+            raise ValueError('Manifest delta cannot delete %s: absent or still the source of a TU' % rel)
+    homeless = [tu_key(t) for t in tus if not (exists(t['source']) or t['source'] in files)]
+    if homeless:
+        raise ValueError('Manifest delta leaves TUs without source: %s' % homeless)
+    return out, report
+
+
+def load_delta(path, root=None):
+    """Read and validate a reviewed manifest delta (apply_delta) of the selected suite against the current canonical
+    manifest files: a delta whose `base` ({manifest path: sha256}) differs is stale and refused. Candidate files are
+    read relative to the repository root. Returns the apply_delta report plus 'sha256' (of the delta file), 'value',
+    'manifest' (applied), 'files' {published source: bytes} and 'identity' (delta and file contents)."""
+    root = Path(root or ROOT)
+    raw = Path(path).read_bytes()
+    value = json.loads(raw.decode('utf-8-sig'))
+    if not isinstance(value, dict) or value.get('suite') != SUITE:
+        raise ValueError('Manifest delta names suite %r; the selected suite is %s (--suite)'
+                         % (value.get('suite') if isinstance(value, dict) else None, SUITE))
+    current = manifest_identity(root)
+    if value.get('base') != current:
+        raise ValueError('Stale manifest delta: base %s, current %s' % (value.get('base'), current))
+    others = {t['source'] for s in suites.SUITES if s != SUITE for t in suites.manifest(s, root)['translation_units']}
+    applied, report = apply_delta(suites.manifest(SUITE, root), value, lambda rel: (root / rel).is_file(), others)
+    files = {}
+    for rel, cand in sorted(value.get('files', {}).items()):
+        p = Path(cand) if Path(cand).is_absolute() else root / cand
+        if not p.is_file():
+            raise ValueError('Manifest delta file %s: candidate %s not found' % (rel, cand))
+        files[rel] = p.read_bytes()
+    identity = digest({'delta': value, 'files': {rel: sha(b) for rel, b in files.items()}})
+    return dict(report, sha256=sha(raw), value=value, manifest=applied, files=files, identity=identity)
+
+
+def delta_moves(info, ledger):
+    """Identity moves of a delta's moved functions, in the form of recon/ledger_identity_migrations.tsv rows:
+    {(image, old object, symbol): ((image, new object, symbol), rva, size)} for each accepted strict row (LEDGER:
+    ledgercheck.load) of the selected suite's images. ledgercheck.reviewed_moves applies them to one gate run under
+    the migration rule. A listed function that moved no manifest fact must be such a strict claim."""
+    out = {}
+    for mv in info['moved']:
+        for s in mv['functions']:
+            hits = [(image, r) for image, rows in sorted(ledger['images'].items()) if image in info['manifest']['modules']
+                    for r in rows if r[0] == mv['from_obj'] and (r[1] == s or not s.startswith('?') and undecorate(r[1], True) == s)]
+            if len({image for image, _ in hits}) != len(hits):
+                raise ValueError('Manifest delta: %s names several accepted rows of %s; use the decorated symbol' % (s, mv['from_obj']))
+            if not hits and s in mv['emitted_only']:
+                raise ValueError('Manifest delta: %s is neither a manifest fact of %s nor an accepted row of %s'
+                                 % (s, mv['from'], mv['from_obj']))
+            for image, r in hits:
+                if image not in mv['to_modules']:
+                    raise ValueError('Manifest delta: accepted %s!%s in %s would be lost; %s is not built into it'
+                                     % (r[0], r[1], image, mv['to']))
+                out[(image, r[0], r[1])] = ((image, mv['to_obj'], r[1]), r[2], r[3])
+    return out
+
+
+def delta_scope(scope, info):
+    """SCOPE (resolve_scope) as the delta builds it: the claimed TUs as the delta leaves them (removed ones drop out),
+    then the TUs it adds ('created'; their text comes with the delta). Every existing TU the delta changes must be
+    claimed."""
+    claimed = [tu_key(t) for t in scope['tus']]
+    outside = [k for k in info['touched'] if k not in claimed]
+    if outside:
+        raise ValueError('Manifest delta changes TUs outside the claimed scope (claim them with --tu): %s' % outside)
+    applied = {tu_key(t): t for t in info['manifest']['translation_units']}
+    tus = [applied[k] for k in claimed if k in applied]
+    if not tus:
+        raise ValueError('Manifest delta removes every claimed TU; claim the TU that receives the candidate')
+    tus += [applied[k] for k in info['created']]
+    modules = dict(scope['modules'])
+    for t in tus:
+        for m in t['modules']:
+            modules.setdefault(m, {})
+    return dict(scope, tus=tus, modules=modules, created=list(info['created']))
+
+
+def delta_tree(root, info):
+    """Finish a scratch tree populated with a delta's manifest and new sources (scratch.tree(man=, overrides=)): delete
+    the sources it retires, refused while a manifest TU still includes them, and require every TU's source."""
+    root = Path(root)
+    if info['deleted']:
+        graph = dependency_graph(root)
+        used = sorted(rel for rel in info['deleted'] if rel in graph)
+        if used:
+            raise ValueError('Manifest delta deletes sources that manifest TUs still include: %s' % used)
+        for rel in info['deleted']:
+            (root / rel).unlink()
+    missing = [tu_key(t) for s in suites.SUITES for t in suites.manifest(s, root)['translation_units']
+               if not (root / tu_text_path(t)).is_file()]
+    if missing:
+        raise ValueError('TUs without source: %s' % missing[:8])
+
+
+def delta_record(info, moves):
+    """Receipt form of an applied delta: its hashes and content, the new sources' hashes and the identity moves."""
+    return {'sha256': info['sha256'], 'identity': info['identity'], 'content': info['value'],
+            'manifest_sha256': sha((json.dumps(info['manifest'], indent=1) + '\n').encode()),
+            'files': {rel: sha(b) for rel, b in info['files'].items()},
+            **{k: info[k] for k in ('created', 'touched', 'removed', 'deleted')},
+            'identity_moves': [[k[0], k[1], k[2], v[0][1], v[1], v[2]] for k, v in sorted(moves.items())]}

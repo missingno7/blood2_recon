@@ -148,9 +148,16 @@ NOT_LINKED/IGNORED, verified vtables, relocations/data/IAT bindings and conflict
 of engverify or linker checks is part of consolidation. `--verify-only` is an intermediate dry
 run; running it immediately before publication repeats the same three builds. `--allow-neutral`
 permits source maintenance with every protection retained. Function `--rva IMAGE=0xRVA` remains
-available; region location/flag/interface changes need reviewed manifest integration.
+available. Reviewed TU structure changes (split, merge, one TU's cflags) travel as a manifest delta: JSON
+{version 1, suite, base {manifest file: sha256}, ops set_flags/add_tu/move_functions/remove_tu, files {new
+source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and `promote.py --tu NAME WINNER
+--manifest-delta D.json` build the candidate and reproduction trees from the applied manifest, keep every
+protection, accept moved strict claims only at the same RVA/size/rank under the new object, record the delta in
+the receipt and publish manifest and new sources in the same journal; a stale base refuses (scripts/agent/
+test_manifest_delta.py). Renames, defines and generated-name facts still need hand integration.
 `--patch` edits may touch the claimed TU texts, their private headers, shared headers of the include
-dependency graph and newly created headers that some manifest TU includes; anything else is refused. A
+dependency graph and newly created headers that some manifest TU includes; region patches may also edit an
+existing header no TU includes yet when the patch makes it reachable; anything else is refused. A
 comma-separated `--tu` set claims one coherent cross-TU region (a header layer plus its consumers); every
 consumer TU of a changed shared header is accounted for and all protections stay image-wide.
 

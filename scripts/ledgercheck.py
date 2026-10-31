@@ -3,7 +3,7 @@
 python scripts/ledgercheck.py --baseline build/refactor_baseline
 Full successful builds update their suite's ledger rows; partial/ranking builds never do.
 """
-import argparse, json, re
+import argparse, contextlib, json, re
 from functools import lru_cache
 from pathlib import Path
 import suites
@@ -65,13 +65,39 @@ def canonical_status(status):
 
 MIGRATIONS = Path(__file__).resolve().parent.parent / 'recon' / 'ledger_identity_migrations.tsv'
 MIGRATION_COLUMNS = ['image', 'old_object', 'old_symbol', 'new_object', 'new_symbol', 'rva', 'size', 'evidence']
+_SCOPED_MOVES = {}
+
+
+def identity_migrations(path=MIGRATIONS):
+    """Reviewed strict-row identity corrections (name or owning object): the recorded rows plus the moves of a
+    reviewed manifest delta while its search/gate runs (reviewed_moves). A migration only renames the key under
+    which an existing strict claim is checked: the old row must carry exactly the recorded RVA and size, and the
+    new identity must be strict again in the same build at that RVA and size (compare() below)."""
+    recorded = recorded_migrations(path)
+    return {**recorded, **_SCOPED_MOVES} if _SCOPED_MOVES else recorded
+
+
+@contextlib.contextmanager
+def reviewed_moves(moves):
+    """Scope a reviewed manifest delta's identity moves (agentlib.delta_moves: accepted rows of the functions it
+    moves to another object) to one search or gate run, as migrations under exactly the rule above. A move of an
+    identity that already has a different recorded or scoped migration is refused. Nothing is written."""
+    global _SCOPED_MOVES
+    known = {**recorded_migrations(), **_SCOPED_MOVES}
+    clash = sorted(k for k, v in moves.items() if known.get(k, v) != v)
+    if clash:
+        raise RuntimeError('Identity moves collide with existing migrations: %r' % (clash[:4],))
+    prior = _SCOPED_MOVES
+    _SCOPED_MOVES = {**prior, **moves}
+    try:
+        yield
+    finally:
+        _SCOPED_MOVES = prior
 
 
 @lru_cache(maxsize=None)
-def identity_migrations(path=MIGRATIONS):
-    """Reviewed strict-row identity corrections (name or owning object). A migration only renames the key under
-    which an existing strict claim is checked: the old row must carry exactly the recorded RVA and size, and the
-    new identity must be strict again in the same build at that RVA and size (compare() below)."""
+def recorded_migrations(path=MIGRATIONS):
+    """The reviewed rows of recon/ledger_identity_migrations.tsv."""
     out = {}
     if not Path(path).exists():
         return out

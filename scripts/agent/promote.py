@@ -1,5 +1,5 @@
 """Journaled ordinary-source promotion: ledger + fresh baseline, strict peers, clean reproducibility."""
-import argparse, json, os, shutil, sys, tempfile
+import argparse, contextlib, json, os, shutil, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -173,11 +173,11 @@ def emitted_target(sym, fn):
 def manifest_bytes(man_new):
     return A.MANIFEST.read_bytes(), (json.dumps(man_new, indent=1) + '\n').encode()
 
-def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=False, pin_rev=None, failpoint=None, log=print, allow_neutral=False, cluster=None):
+def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=False, pin_rev=None, failpoint=None, log=print, allow_neutral=False, cluster=None, delta=None):
     A.ensure_consistent()
     if A.RECOVERY_LOCK.exists():
         raise RuntimeError('Promotion recovery in progress')
-    with A.exclusive(A.LOCK):
+    with A.exclusive(A.LOCK), contextlib.ExitStack() as gate:
         if A.RECOVERY_LOCK.exists():
             raise RuntimeError('Promotion recovery in progress')
         inputs = A.canonical_inputs(pin_rev)
@@ -185,6 +185,13 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
         man = A.manifest()
         scope = A.resolve_scope(func,tu_hint,cluster)
         region = scope['kind'] != 'function'
+        if delta and not region: raise ValueError('A manifest delta needs a --tu/--cluster region scope')
+        # A reviewed TU structure change: what the candidate/reproduction trees build and what is published with them.
+        unit = A.load_delta(delta) if delta else None
+        moves = A.delta_moves(unit, ledgercheck.load()) if unit else {}
+        if unit:
+            scope = A.delta_scope(scope, unit)
+            gate.enter_context(ledgercheck.reviewed_moves(moves))
         fn = scope if region else scope['functions'][0]
         tu = scope['tus'][0]
         sym = scope['id'] if region else fn['symbol']
@@ -192,8 +199,9 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
         if not region:
             emitted_target(sym, fn)
         rv = {} if region else parse_rvas(rvas,fn)
-        cand_man = man if region else with_rvas(man,tu,sym,rv)[0]
+        cand_man = unit['manifest'] if unit else man if region else with_rvas(man,tu,sym,rv)[0]
         report = {'scope':scope['id'],'kind':scope['kind'],'function':sym,'tus':[A.tu_key(t) for t in scope['tus']]}
+        if unit: report['manifest_delta'] = A.delta_record(unit, moves)
 
         # 1. fresh clean baseline
         with S.tree(label='accept-base') as broot:
@@ -206,15 +214,16 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
             report['baseline'] = {m: E.module_counts(B['status'], m) for m in B['status']}
 
             # 2. candidate text in scratch
-            with S.tree(man=cand_man, label='accept-cand') as croot:
+            with S.tree(man=cand_man, overrides=unit and unit['files'], label='accept-cand') as croot:
+                if unit: A.delta_tree(croot, unit)
                 originals = {}
                 files, data, kind = None, None, None
                 pre = {}
-                private = {rel for t in scope['tus'] for rel in A.private_files(croot,man,t)}
+                private = {rel for t in scope['tus'] for rel in A.private_files(croot,cand_man,t)}
                 for rel in private:
                     pre[rel] = (croot / rel).read_bytes()
                 if region:
-                    files,data,kind,artifact = region_candidate(croot,man,scope,winner,patch)
+                    files,data,kind,artifact = region_candidate(croot,cand_man,scope,winner,patch)
                 else:
                     files,data,kind = candidate_tree(croot,man,tu,sym,winner,patch)
                 if kind == 'body':
@@ -238,9 +247,14 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                         fn = dict(fn, tus=tus, modules={m: {} for t in tus for m in t['modules']})
                 plain = dict(files)
                 publish = dict(files)
-                if any(not r.startswith(('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/libs/')) for r in files):
+                if unit:
+                    A.acceptance_syntax_patch([{'old': '', 'new': b.decode('latin-1'), 'file': rel} for rel, b in unit['files'].items()])
+                    plain.update(unit['files'])
+                    publish.update(unit['files'])
+                    publish.update(dict.fromkeys(unit['deleted']))
+                if any(not r.startswith(('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/libs/')) for r in publish):
                     raise RuntimeError('Candidate edits outside ordinary reconstructed source trees')
-                if rv:
+                if rv or unit:
                     publish[A.MANIFEST.relative_to(A.ROOT).as_posix()] = manifest_bytes(cand_man)[1]
                     # Driver fragments are merged for experiments; publication must not duplicate them.
                     for p in A.MANIFEST.parent.glob('manifest*.json'):
@@ -265,6 +279,7 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 # 4. reproducibility from the stored form, independent clean tree
                 overrides = dict(plain)
                 with S.tree(man=cand_man, overrides=overrides, label='accept-repro') as rroot:
+                    if unit: A.delta_tree(rroot, unit)
                     for rel, new in plain.items():
                         if (rroot / rel).read_bytes() != new:
                             raise RuntimeError('Stored form of %s differs from the verified text' % rel)
@@ -331,8 +346,12 @@ def main(argv):
     ap.add_argument('--recover', action='store_true')
     ap.add_argument('--pin-rev', help='use build_engine.py/engverify.py as committed at this git revision')
     ap.add_argument('--suite', choices=A.suites.SUITES, default='engine')
+    ap.add_argument('--manifest-delta', type=Path, help='reviewed TU structure change (JSON, agentlib.apply_delta) '
+                    'built, gated and published with a --tu/--cluster winner')
     a = ap.parse_args(argv)
     A.configure(a.suite)
+    if a.manifest_delta and (a.recover or a.library or a.resources or a.rva or not (a.tu or a.cluster)):
+        ap.error('--manifest-delta needs --tu/--cluster and the winning candidate, without --rva/--library/--resources')
     if a.recover:
         if a.function or a.winner:
             ap.error('--recover takes no candidate')
@@ -356,7 +375,8 @@ def main(argv):
         return
     if (not a.function and not a.tu and not a.cluster) or not a.winner:
         ap.error('Supply FUNC and the winning candidate')
-    r = promote(a.function, a.winner, a.patch, a.tu, a.rva, a.verify_only, a.pin_rev, allow_neutral=a.allow_neutral,cluster=a.cluster)
+    r = promote(a.function, a.winner, a.patch, a.tu, a.rva, a.verify_only, a.pin_rev, allow_neutral=a.allow_neutral,cluster=a.cluster,
+                delta=a.manifest_delta)
     print(json.dumps(r, indent=1))
 
 

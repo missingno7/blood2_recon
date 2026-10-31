@@ -1,0 +1,140 @@
+Lane opus-unitgate: a gated path for reviewed translation-unit structure changes (manifest deltas)
+==================================================================================================
+2026-10-31, Claude Opus 5.5 (hard-tier tooling worker). Nothing canonical was edited; no promote.py, no git writes.
+
+Deliverables (candidates/opus-unitgate/)
+- PATCH.diff: git diff against the current scripts/ (HEAD 6baf1bcc; pre-patch sha256 in base/SHA256SUMS,
+  `git apply --check` passes; applied to pristine copies it reproduces scripts/ below byte for byte, modulo CRLF):
+    scripts/agent/agentlib.py   +308 -1   delta primitives (format, validation, application, scope, tree, moves, record)
+    scripts/agent/search.py     +34 -8    --manifest-delta for --tu/--cluster region search
+    scripts/agent/promote.py    +30 -10   --manifest-delta for --tu/--cluster promotion
+    scripts/ledgercheck.py      +29 -3    reviewed_moves(): scoped identity moves under the existing migration rule
+    scripts/agent/test_manifest_delta.py  new, 10 unittest cases, no compiler runs
+- scripts/: the modified copies; base/: the upstream files they were rebased on (upstream eeb9398a "dormant header"
+  landed mid-task and was merged with git merge-file, no conflicts).
+- run.py: runs the copies against the real repository (see "How the copies were run").
+- pose/: the pose split as a delta: manifest_delta_pose.json, d3d_model_pose.cpp / d3d_model_quat.cpp (copied
+  unchanged from candidates/opus-d3d/unit/, sha256 f1c42f99.. / 72adb01c..), round-1.json (search meta),
+  search-1.out.txt / search-2.out.txt (CLI output), manifest.applied.diff.txt (the exact manifest change a promotion
+  of this delta would publish: one new TU entry before the pose unit, 2 locators moved, pose cflags +-Qip).
+
+1. Delta format (one JSON file, reviewed by the coordinator)
+   {"version": 1, "suite": "renderer", "description": "...",
+    "base": {"recon/renderer/manifest.json": "<sha256>"},       every manifest*.json of the suite (fragments too)
+    "ops": [...ordered...],
+    "files": {"recon/renderer/d3d/new.cpp": "candidates/<lane>/new.cpp"}}   candidate paths relative to the repo root
+   ops (TUs are named by exact TU key or source path, never by basename):
+   - set_flags      {tu, cflags: {module: flags | null}}          null drops the per-TU override (module default)
+   - add_tu         {tu: <ordinary manifest entry>, after|before: <existing TU>}   manifest order = link order;
+                    allowed fields: source modules functions not_linked ignore include_dirs defines cflags
+                    object|obj original notes _doc library tu_confidence (toolchain/compiler/lib are refused)
+   - move_functions {from, to, functions: [symbol]}  moves the listed symbols' functions/not_linked/ignore facts
+                    verbatim (same RVA strings). A listed symbol with no fact in `from` must be an accepted strict
+                    row of from's object (e.g. the emitted ?ours_Multiply4x4 copy); its claim moves (section 2).
+   - remove_tu      {tu, delete_source: bool}  only once the TU owns no facts; delete_source publishes the deletion
+                    of its source, refused while any TU of any suite uses it or includes it (#include graph).
+   Refused (agentlib.apply_delta / load_delta / delta_moves / delta_scope / delta_tree): unknown version, fields or
+   ops; another suite; stale base (any manifest file hash or an added/removed fragment); unknown/ambiguous TUs; a TU
+   key or object name (case-insensitive) twice; sources outside recon/{engine,renderer,drivers,libs}, not .cpp/.c,
+   with backslashes or '..'; include dirs outside recon/ that are not already external dirs of the suite; `files`
+   that are not exactly the sources of added TUs that do not exist yet (existing texts change only through the
+   ordinary candidate or --patch); missing candidate files; TUs left without source; facts lost (move into a TU not
+   built into that module, remove_tu of a TU still owning facts, final fact multiset != before + declared) or
+   duplicated (declared symbol or RVA already located, move onto an existing fact, a symbol moved twice);
+   generated-name (re:) facts, which name their own TU; a listed symbol that is neither a fact nor an accepted row;
+   an accepted row in an image the target TU is not built into; a plain name matching several accepted rows; a
+   delta that changes an existing TU outside the claimed --tu/--cluster scope.
+
+2. Gate integration: what is built changes, verification does not
+   - search.py --tu|--cluster CAND --manifest-delta FILE [--patch] and promote.py --tu|--cluster WINNER
+     --manifest-delta FILE [--patch] [--verify-only] [--allow-neutral]; FUNC mode, --rva, --library, --resources
+     and --recover refuse a delta. promote.py loads/validates it inside the promotion lock (stale = refused before
+     any build).
+   - The delta-applied manifest replaces the suite manifest of the candidate and of the independent reproduction
+     scratch trees (scratch.tree(man=..., overrides=new sources)); retired sources are deleted there; every TU's
+     source must exist. The scope is the claimed TUs as the delta leaves them plus the created TUs; a whole-TU
+     candidate still replaces the single claimed TU (new TU text comes from the delta or a --patch, which may edit it).
+   - Unchanged: local builds and local discriminator, whole-module builds of every scope image, region_feedback,
+     target_gate, protect() (strict, NOT_LINKED/IGNORED, fully verified vtables, binding conflicts),
+     ledgercheck.compare against recon/state, the three clean all-eight builds, reproducibility, journal.
+   - Moved claims. A strict row is keyed (image, object, symbol), so moving a function to a new object changes its
+     key; until now the coordinator added reviewed rows to recon/ledger_identity_migrations.tsv by hand. The delta
+     derives exactly those rows for the functions it lists (agentlib.delta_moves: old object -> new object, same
+     symbol, accepted RVA/size from recon/state) and ledgercheck.reviewed_moves applies them only for that search or
+     gate run through the unchanged identity_migrations()/compare()/proof_key()/identity_target() rule: the new
+     identity must be strict again in the same build at the same RVA and size and no lower rank (a resized,
+     relocated, weaker or unlisted move is refused; tests). A different recorded migration for the same old identity
+     refuses; an identical recorded row is accepted. Nothing is written to the TSV: after publication the ledger rows
+     carry the new object/TU (ledgercheck.updated reads the delta-applied manifest), so no later build needs it.
+   - Publication (promotion only, the existing transaction.publish journal; transaction.py unchanged): the applied
+     manifest (single manifest.json, fragments removed, exactly like the existing --rva path), the new sources
+     (acceptance_syntax_patch: no asm/volatile/pragma/declspec beyond approved directives), deleted sources, plus the
+     usual TU texts, recon/state rows and analysis status files.
+   - Receipts: region-search and promotion receipts carry manifest_delta {sha256 (delta file), identity (delta +
+     file contents), content, manifest_sha256 (published bytes), files {path: sha256}, created/touched/removed/
+     deleted, identity_moves}. Search also stores {delta, new source texts} as an artifact in
+     recon/experiments/patches and folds the delta identity into region_output_id (no reuse across deltas).
+
+3. Validation evidence (command -> result)
+   - python candidates/opus-unitgate/run.py test_manifest_delta -> Ran 10 tests, OK (34 s). The stubbed-promotion
+     case drives promote(..., delta, verify_only=True) on the canonical renderer state with S.build returning the
+     accepted ledger rows (moved to a self-test unit) and T.publish mocked, locks/results redirected to temp:
+     identity moves d3d_clip.obj!ClipNear d3d.ren 0x40a0 / SDK 0x97b0; publish set = manifest + new source + the
+     2 state TSVs + 3 status files; a resized moved row, an unreviewed move, a stale base and an unclaimed TU refuse.
+   - cp scripts/agent/test_agent_tools.py and test_promote_target.py into the lane, then run.py test_agent_tools
+     --fast with the 25 non-build cases (SearchTests.test_patch_rules, LedgerTests x5, 14 RegionTests, JournalTests
+     x4, ReproducibilityTests) -> OK; run.py test_promote_target -> OK. (Copies deleted afterwards.)
+   - Real run with the final tool (search.py analysis identity f738240b):
+       python candidates/opus-unitgate/run.py search --suite renderer --tu recon/renderer/d3d/d3d_model_pose.cpp
+         candidates/opus-unitgate/pose/d3d_model_pose.cpp --manifest-delta candidates/opus-unitgate/pose/manifest_delta_pose.json
+         --meta candidates/opus-unitgate/pose/round-1.json
+       -> recon/results/20261031T170129021417Z-opus-unitgate-d860b7d0e3c2.json, stage whole-module/regression-checked,
+          strict_safe_exploratory true, protected_failures [], 59 s, cache 137 hits / 1 miss, baseline 229f9174.
+       Run 1 with the pre-rebase tool gave the same items: recon/results/20261031T165223510807Z-opus-unitgate-b98f2608fd85.json
+       (baseline 17de51b7).
+     Per image (d3d.ren | d3d.ren@sdk24.2a): whole-module strict gains/losses none | none, binding conflicts none |
+     none; strict with unitsearch's (name, rva) keying 283 -> 283 | 235 -> 235 (unitsearch measured 282 -> 282 at
+     an older baseline; its p2 run shows 283 too); unchanged_strict = identity corrections pose.obj -> quat.obj for
+     ?ours_D3DQuatToMatrix (0x3e1d0, 256 B | 0x33cd0, 256 B) and ?ours_Multiply4x4 (0xfb60, 544 B | 0xfae0, 608 B),
+     0 differing bytes; BlendModelPose/BlendAnimNode stay UNPROVEN (SDK 603 / 622 differing bytes, as unitsearch);
+     the 5 helper rows (BuildAuxiliaryMatrix, FrameAt, InterpolateAux6, RootFrameAt, SlerpFrameRotation) vanish as
+     inlined under -Qip in both images (unitsearch vanished_rows); ApplyAuxiliaryMatrix unchanged UNPROVEN.
+     The delta-applied manifest equals the output of candidates/opus-d3d/specs/unit_pose.py apply() exactly.
+     => unitsearch's result reproduced through the ordinary region gate; the receipt is exploratory, not proof.
+
+4. How the copies were run (run.py)
+   agentlib.py and ledgercheck.py derive ROOT/MIGRATIONS from __file__, so run.py executes those copies under their
+   canonical file names; search.py and promote.py are preloaded from the copies (canonical scratch.py puts the
+   canonical agent dir first on sys.path when imported). scratch.py, its build worker subprocess, evidence.py,
+   knowledge.py, transaction.py and all build/verifier scripts are the canonical code. canonical_inputs() hashes the
+   canonical proof scripts, so the run reused the canonical baseline cache; round-1.json names the tool copies.
+
+5. Limits
+   - Four ops only. Defines/include-dir changes of an existing TU, new locators in an existing TU, symbol renames
+     and generated-name (re:) facts still need hand integration (+ TSV migration rows).
+   - Identity moves cover the selected suite's images; a source also listed in another suite's manifest is not
+     re-declared there (its strict rows would refuse at the gate: fail closed).
+   - Drivers: publication merges manifest_ima.json into manifest.json and writes LF (same as today's --rva path).
+   - HOT knowledge keeps the moved functions' history under the old object key (same as with TSV migrations).
+   - promote.py --manifest-delta was exercised only with stubbed builds and --verify-only (brief: never run
+     promote.py); the first real promotion is the integrator's.
+   - Observation, pre-existing and not delta-specific: objects served from the object cache keep the .comment
+     scratch root of the tree that compiled them, which normalized_object only rewrites for the current tree, so the
+     same sources can give different region_output_ids (pose/quat objects: identical across fresh compiles and across
+     cache hits, different between the two). Effect: missed reuse, never false reuse.
+
+6. For coordinator review
+   - The one semantic extension: reviewed_moves (a reviewed delta stands in for TSV migration rows during its own
+     gate, same rule, nothing persisted). Alternative if preferred: add the TSV rows first; identical rows pass.
+   - The pose delta (pose/manifest.applied.diff.txt; d3d_model_quat.cpp is an OURS unit name, BINARY_DECOMPILED
+     header) before anyone promotes it; provenance.json ancestry for the new source after publication.
+   - Suggested docs/WORKFLOW.md text, replacing "region location/flag/interface changes need reviewed manifest
+     integration":
+       Reviewed TU structure changes (split, merge, one TU's cflags) travel as a manifest delta: JSON {version 1,
+       suite, base {manifest file: sha256}, ops set_flags/add_tu/move_functions/remove_tu, files {new source:
+       candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and `promote.py --tu NAME WINNER
+       --manifest-delta D.json` build the candidate and reproduction trees from the applied manifest, keep every
+       protection, accept moved strict claims only at the same RVA/size/rank under the new object, record the
+       delta in the receipt and publish manifest and new sources in the same journal. A stale base refuses.
+   - Copy sha256: agentlib e9df8544.. search d24944e0.. promote d37b1257.. ledgercheck f17b4c0e..
+     test_manifest_delta cffbafc6.. run.py c42d87b5.. manifest_delta_pose.json 3098ff8e..
