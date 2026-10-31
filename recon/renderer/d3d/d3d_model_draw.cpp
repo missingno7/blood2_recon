@@ -222,23 +222,21 @@ inline int r_GetTriClipStatus(uint32 clipMask, uint32 *outClipMask, DVector *pV1
 	return 0;
 }
 
-// OURS: camera-space facing test of a triangle (projected x/z, y/z winding); form under test.
-inline float ours_GetTriFacing(TLVertex *pV0, TLVertex *pV1, TLVertex *pV2)
-{
-	float rhw[3];
-	DVector pt, vec1, vec2;
+// OURS: camera-space facing test of a triangle (projected x/z, y/z winding). The native frame holds one float[3]
+// and three DVectors per routine, shared by both sites, so the statements use routine-level locals; the caller
+// compares the winding with zero directly.
+#define CALC_TRI_FACING(pV0, pV1, pV2) \
+	rhw[0] = 1.0f / (pV0)->m_Vec.z; \
+	rhw[1] = 1.0f / (pV1)->m_Vec.z; \
+	rhw[2] = 1.0f / (pV2)->m_Vec.z; \
+	pt.x = (pV0)->m_Vec.x * rhw[0]; \
+	pt.y = (pV0)->m_Vec.y * rhw[0]; \
+	vec1.x = (pV1)->m_Vec.x * rhw[1] - pt.x; \
+	vec1.y = (pV1)->m_Vec.y * rhw[1] - pt.y; \
+	vec2.x = (pV2)->m_Vec.x * rhw[2] - pt.x; \
+	vec2.y = (pV2)->m_Vec.y * rhw[2] - pt.y;
 
-	rhw[0] = 1.0f / pV0->m_Vec.z;
-	rhw[1] = 1.0f / pV1->m_Vec.z;
-	rhw[2] = 1.0f / pV2->m_Vec.z;
-	pt.x = pV0->m_Vec.x * rhw[0];
-	pt.y = pV0->m_Vec.y * rhw[0];
-	vec1.x = pV1->m_Vec.x * rhw[1] - pt.x;
-	vec1.y = pV1->m_Vec.y * rhw[1] - pt.y;
-	vec2.x = pV2->m_Vec.x * rhw[2] - pt.x;
-	vec2.y = pV2->m_Vec.y * rhw[2] - pt.y;
-	return vec1.y * vec2.x - vec1.x * vec2.y;
-}
+#define TRI_FACING() (vec1.y * vec2.x - vec1.x * vec2.y)
 
 // OURS: the batch flush (name OURS; an inline helper: B2 calls GetColorShift at every one of its expansions, which
 // ICL's default heuristic does only for call sites outside loops, i.e. inside a helper body). Count 1500 is folded at
@@ -266,12 +264,11 @@ inline void r_FlushModelVerts(V *pVerts, int nVerts, int bDecal)
 	}
 	else if(ours_ModelOpaquePath)
 	{
-		uint8 *pColor = (uint8*)ours_ModelCurrentObject + 0x30;
-		int shiftR = ours_ColorChannelShift(pColor[0]);
-		int shiftG = ours_ColorChannelShift(pColor[1]);
-		int shiftB = ours_ColorChannelShift(pColor[2]);
+		int shiftR = ours_ColorChannelShift(((uint8*)ours_ModelCurrentObject)[0x30]);
+		int shiftG = ours_ColorChannelShift(((uint8*)ours_ModelCurrentObject)[0x31]);
+		int shiftB = ours_ColorChannelShift(((uint8*)ours_ModelCurrentObject)[0x32]);
 		V *pMask = pVerts;
-		for(i=0; i < nVerts; i++)
+		for(i=nVerts; i; i--)
 		{
 			pMask->rgb.r >>= shiftR;
 			pMask->rgb.g >>= shiftG;
@@ -295,21 +292,29 @@ inline void r_FlushModelVerts(V *pVerts, int nVerts, int bDecal)
 #define SETUP_PROJECTED_VERT(i) \
 	pVert->rhw = MatVMul_H(&pVert->m_Vec, &g_ViewParams.m_DeviceTimesProjection, &pVerts[i]->m_Vec); \
 	pVert->color = pVerts[i]->color; \
-	fnTCoords(pVert, pVerts[i], &pUVs->m_UVs[i]); \
+	fnTCoords(pVert, pVerts[i], &pUVs[i]); \
 	fnSpecular(pVert, pVerts[i]); \
 	++pVert;
 
 #define SETUP_BIASED_VERT(i) \
 	ProjectVertexWithBias(pVert, &pVerts[i]->m_Vec, 7.0f); \
 	pVert->color = pVerts[i]->color; \
-	fnTCoords(pVert, pVerts[i], &pUVs->m_UVs[i]); \
+	fnTCoords(pVert, pVerts[i], &pUVs[i]); \
 	fnSpecular(pVert, pVerts[i]); \
 	++pVert;
+
+// OURS: one corner of the unclipped route (already projected: position, rhw and colour copied).
+#define SETUP_UNCLIPPED_VERT(i) \
+	pVert[i].m_Vec = pVerts[i]->m_Vec; \
+	pVert[i].rhw = pVerts[i]->rhw; \
+	pVert[i].color = pVerts[i]->color; \
+	fnTCoords(&pVert[i], pVerts[i], &pUVs[i]); \
+	fnSpecular(&pVert[i], pVerts[i]);
 
 #define SETUP_CLIP_VERT(i) \
 	pVert[i].m_Vec = pVerts[i]->m_Vec; \
 	pVert[i].color = pVerts[i]->color; \
-	fnTCoordsRaw(&pVert[i], pVerts[i], &pUVs->m_UVs[i]); \
+	fnTCoordsRaw(&pVert[i], pVerts[i], &pUVs[i]); \
 	fnSpecular(&pVert[i], pVerts[i]);
 
 // B2 0x1000: genuine r_DrawModelTrisBiased<TLVertex> (glx.ren); OURS label kept (the manifest anchor; the delta
@@ -324,9 +329,11 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 	V *verts, *pVert, *pEndVert;
 	V *pVerts[3], *pClipVerts;
 	OursModelTri *pTri;
-	OursModelTriUVs *pUVs;
+	UVPair_t *pUVs;
 	V **pPseudoIndices;
 	uint32 nTris, newClipMask, status;
+	float rhw[3];
+	DVector pt, vec1, vec2;
 	int nClipVerts, nDrawVerts, i;
 	uint8 *pModel;
 
@@ -334,7 +341,7 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 	pVert = verts;
 	pEndVert = &verts[MODEL_MAX_VERTS];
 	pModel = (uint8*)ours_ModelCurrentData;
-	pUVs = &(*(OursModelTriUVs**)(pModel + 0xa8))[ours_ModelFrame * 2];
+	pUVs = &(*(UVPair_t**)(pModel + 0xa8))[ours_ModelFrame * 6];
 	pTri = &(*(OursModelTri**)(pModel + 0xa4))[ours_ModelFrame * 2];
 	nTris = *(uint32*)(pModel + 0xa0) - ours_ModelFrame * 2;
 	pPseudoIndices = (V**)ours_ModelBuffer94B;
@@ -351,7 +358,8 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 				&pVerts[0]->m_Vec, &pVerts[1]->m_Vec, &pVerts[2]->m_Vec);
 			if(status == 0)
 			{
-				if(ours_GetTriFacing(pVerts[0], pVerts[1], pVerts[2]) > 0.0f)
+				CALC_TRI_FACING(pVerts[0], pVerts[1], pVerts[2])
+				if(TRI_FACING() > 0.0f)
 				{
 					SETUP_BIASED_VERT(0)
 					SETUP_BIASED_VERT(1)
@@ -371,7 +379,8 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 				nClipVerts = 3;
 				if(d3d_ClipPolygon(newClipMask, &pClipVerts, &nClipVerts))
 				{
-					if(ours_GetTriFacing(&pClipVerts[0], &pClipVerts[1], &pClipVerts[2]) > 0.0f)
+					CALC_TRI_FACING(&pClipVerts[0], &pClipVerts[1], &pClipVerts[2])
+					if(TRI_FACING() > 0.0f)
 					{
 						V *pProj;
 						DVector vTemp;
@@ -397,7 +406,7 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 		}
 
 		++pTri;
-		++pUVs;
+		pUVs += 3;
 		--nTris;
 	}
 
@@ -415,9 +424,11 @@ void ours_ModelFallback_026d0(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 	V *verts, *pVert, *pEndVert;
 	V *pVerts[3], *pClipVerts;
 	OursModelTri *pTri;
-	OursModelTriUVs *pUVs;
+	UVPair_t *pUVs;
 	V **pPseudoIndices;
 	uint32 nTris, newClipMask, status;
+	float rhw[3];
+	DVector pt, vec1, vec2;
 	int nClipVerts, nDrawVerts, i;
 	uint8 *pModel;
 
@@ -425,7 +436,7 @@ void ours_ModelFallback_026d0(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 	pVert = verts;
 	pEndVert = &verts[MODEL_MAX_VERTS];
 	pModel = (uint8*)ours_ModelCurrentData;
-	pUVs = &(*(OursModelTriUVs**)(pModel + 0xa8))[ours_ModelFrame * 2];
+	pUVs = &(*(UVPair_t**)(pModel + 0xa8))[ours_ModelFrame * 6];
 	pTri = &(*(OursModelTri**)(pModel + 0xa4))[ours_ModelFrame * 2];
 	nTris = *(uint32*)(pModel + 0xa0) - ours_ModelFrame * 2;
 	pPseudoIndices = (V**)ours_ModelBuffer94B;
@@ -442,7 +453,8 @@ void ours_ModelFallback_026d0(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 				&pVerts[0]->m_Vec, &pVerts[1]->m_Vec, &pVerts[2]->m_Vec);
 			if(status == 0)
 			{
-				if(ours_GetTriFacing(pVerts[0], pVerts[1], pVerts[2]) > 0.0f)
+				CALC_TRI_FACING(pVerts[0], pVerts[1], pVerts[2])
+				if(TRI_FACING() > 0.0f)
 				{
 					SETUP_PROJECTED_VERT(0)
 					SETUP_PROJECTED_VERT(1)
@@ -462,7 +474,8 @@ void ours_ModelFallback_026d0(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 				nClipVerts = 3;
 				if(d3d_ClipPolygon(newClipMask, &pClipVerts, &nClipVerts))
 				{
-					if(ours_GetTriFacing(&pClipVerts[0], &pClipVerts[1], &pClipVerts[2]) > 0.0f)
+					CALC_TRI_FACING(&pClipVerts[0], &pClipVerts[1], &pClipVerts[2])
+					if(TRI_FACING() > 0.0f)
 					{
 						V *pProj;
 						for(pProj=pClipVerts; pProj < &pClipVerts[nClipVerts]; pProj++)
@@ -484,7 +497,7 @@ void ours_ModelFallback_026d0(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 		}
 
 		++pTri;
-		++pUVs;
+		pUVs += 3;
 		--nTris;
 	}
 
@@ -586,39 +599,39 @@ inline void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V 
 
 	{
 		D3DTLVERTEX vertBuffer[MODEL_MAX_VERTS];	// OURS: plain D3D vertices
-		V *verts, *pVert, *pEndVert, *pV0, *pV1, *pV2;
-		OursModelTri *pTri = pModel->facesA4 + ours_ModelFrame * 2;
-		OursModelTriUVs *pUVs = pModel->uvsA8 + ours_ModelFrame * 2;
-		uint32 nTris = pModel->faceCountA0 - ours_ModelFrame * 2;
+		V *verts, *pVert, *pEndVert;
+		V *pVerts[3];
+		V **pPseudoIndices;
+		OursModelTri *pTri;
+		UVPair_t *pUVs;
+		uint32 nTris;
+		uint8 *pModelBytes;
 
 		verts = (V*)vertBuffer;
 		pVert = verts;
 		pEndVert = &verts[MODEL_MAX_VERTS];
+		pModelBytes = (uint8*)ours_ModelCurrentData;
+		pUVs = &(*(UVPair_t**)(pModelBytes + 0xa8))[ours_ModelFrame * 6];
+		pTri = &(*(OursModelTri**)(pModelBytes + 0xa4))[ours_ModelFrame * 2];
+		nTris = *(uint32*)(pModelBytes + 0xa0) - ours_ModelFrame * 2;
+		pPseudoIndices = (V**)ours_ModelBuffer94B;
+
 		while(nTris)
 		{
 			if((signed char)ours_ModelNodeVisibility[pTri->m_iNode])
 			{
-				V **pPseudoIndices = (V**)ours_ModelBuffer94B;
-				pV0 = pPseudoIndices[pTri->m_Indices[0]];
-				pV1 = pPseudoIndices[pTri->m_Indices[1]];
-				pV2 = pPseudoIndices[pTri->m_Indices[2]];
+				pVerts[0] = pPseudoIndices[pTri->m_Indices[0]];
+				pVerts[1] = pPseudoIndices[pTri->m_Indices[1]];
+				pVerts[2] = pPseudoIndices[pTri->m_Indices[2]];
 
 				// Native draws only when the projected signed area exceeds the measured 0.7 threshold.
-				if((pV1->m_Vec.x - pV0->m_Vec.x) * (pV2->m_Vec.y - pV0->m_Vec.y) -
-					(pV1->m_Vec.y - pV0->m_Vec.y) * (pV2->m_Vec.x - pV0->m_Vec.x) > 0.7f)
+				if((pVerts[1]->m_Vec.x - pVerts[0]->m_Vec.x) * (pVerts[2]->m_Vec.y - pVerts[0]->m_Vec.y) -
+					(pVerts[1]->m_Vec.y - pVerts[0]->m_Vec.y) * (pVerts[2]->m_Vec.x - pVerts[0]->m_Vec.x) > 0.7f)
 				{
-					pVert->m_Vec = pV0->m_Vec; pVert->rhw = pV0->rhw; pVert->color = pV0->color;
-					fnTCoords(pVert, pV0, &pUVs->m_UVs[0]);
-					fnSpecular(pVert, pV0);
-					++pVert;
-					pVert->m_Vec = pV1->m_Vec; pVert->rhw = pV1->rhw; pVert->color = pV1->color;
-					fnTCoords(pVert, pV1, &pUVs->m_UVs[1]);
-					fnSpecular(pVert, pV1);
-					++pVert;
-					pVert->m_Vec = pV2->m_Vec; pVert->rhw = pV2->rhw; pVert->color = pV2->color;
-					fnTCoords(pVert, pV2, &pUVs->m_UVs[2]);
-					fnSpecular(pVert, pV2);
-					++pVert;
+					SETUP_UNCLIPPED_VERT(0)
+					SETUP_UNCLIPPED_VERT(1)
+					SETUP_UNCLIPPED_VERT(2)
+					pVert += 3;
 
 					if(pVert == pEndVert)
 						FLUSH_MODEL_VERTS(MODEL_MAX_VERTS)
@@ -626,7 +639,7 @@ inline void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V 
 			}
 
 			++pTri;
-			++pUVs;
+			pUVs += 3;
 			--nTris;
 		}
 
