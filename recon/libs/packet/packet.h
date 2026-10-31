@@ -94,7 +94,9 @@ public:
 public:
     DDWORD      m_Unknown04;        // +0x04
     CPacket     *m_pPacket;         // +0x08 (verified: CPacket::Init stores this at packet +0x10)
-    DDWORD      m_Unknown0C[8];     // +0x0c..+0x2b (Talon: message type, client, sender, object, id, position)
+    DDWORD      m_Unknown0C[5];     // +0x0c..+0x1f (Talon: message type, client, sender, object, id)
+    DVector     m_Unknown20;        // +0x20 (Talon: m_Pos). OURS: member type from the Shogo Mac LMessageImpl constructor, which calls
+                                    //   _CVector<f>::_CVector (its inline expansion costs Client /O2 inline budget in every embedded CPacket)
 };
 
 
@@ -104,8 +106,8 @@ class CPacket : public RefObj
 public:
 	CPacket()
 	{
-        m_ErrorFlags = 0;
 		m_Unknown3A = 1;
+        m_ErrorFlags = 0;     // order: AVP2 packet.h; Client.exe inline copy in CSoundMgr::CSoundMgr stores +0x3a first
 		Init(MAX_PACKET_LEN, MAX_PACKET_LEN);
 	}
 

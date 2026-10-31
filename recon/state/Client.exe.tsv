@@ -364,6 +364,7 @@ MoveObject.obj	_$E1	0x397a0	192	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cp
 MoveObject.obj	_$E2	0x39790	16	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 NetMgr.obj	??0CBaseConn@@QAE@XZ	0x3e990	96	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	??0CNetMgr@@QAE@XZ	0x3eb30	176	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
+NetMgr.obj	??0CPacket@@QAE@XZ	0x3fdb0	192	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	??1CBaseConn@@QAE@XZ	0x3e9f0	240	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	??1CNetMgr@@QAE@XZ	0x3ebe0	96	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	??1CPacket@@UAE@XZ	0x3f2e0	48	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
@@ -431,6 +432,7 @@ Packet.obj	??_GCPacket@@UAEPAXI@Z	0x3fe70	80	EXACT_MATCH	recon/libs/packet/Packe
 Packet.obj	??_GRefObj@@UAEPAXI@Z	0x3f340	32	EXACT_MATCH	recon/libs/packet/Packet.cpp
 Packet.obj	?AddRef@RefObj@@UAEXXZ	0x3f310	16	EXACT_MATCH	recon/libs/packet/Packet.cpp
 Packet.obj	?Append@CPacket@@QAEHAAV1@@Z	0x42950	80	EXACT_MATCH	recon/libs/packet/Packet.cpp
+Packet.obj	?Init@?$CMoArray@EVDefaultCache@@@@QAEHKG@Z	0x27190	144	EXACT_MATCH	recon/libs/packet/Packet.cpp
 Packet.obj	?Init@CPacket@@QAEXGG@Z	0x42820	208	EXACT_MATCH	recon/libs/packet/Packet.cpp
 Packet.obj	?ReadRaw@CPacket@@QAEXPAXG@Z	0x429f0	128	EXACT_MATCH	recon/libs/packet/Packet.cpp
 Packet.obj	?ReadString@CPacket@@QAEPADXZ	0x429a0	80	EXACT_MATCH	recon/libs/packet/Packet.cpp
@@ -440,7 +442,7 @@ Packet.obj	?ShutdownRefObj@CPacket@@UAEXXZ	0x428f0	96	EXACT_MATCH	recon/libs/pac
 Packet.obj	?ShutdownRefObj@RefObj@@UAEXXZ	0x3f330	16	EXACT_MATCH	recon/libs/packet/Packet.cpp
 Packet.obj	?WriteRaw@CPacket@@QAEXPAXG@Z	0x42ab0	352	EXACT_MATCH	recon/libs/packet/Packet.cpp
 Packet.obj	?WriteString@CPacket@@QAEXPAD@Z	0x42a70	64	EXACT_MATCH	recon/libs/packet/Packet.cpp
-Packet.obj	?_InitArray@?$CMoArray@EVDefaultCache@@@@AAEXG@Z	0x27d60	32	EXACT_MATCH	recon/libs/packet/Packet.cpp
+Packet.obj	?packet_Get@@YA?AV?$SmartPointer@VCPacket@@@@XZ	0x42700	288	EXACT_MATCH	recon/libs/packet/Packet.cpp
 Packet.obj	?packet_Init@@YAXXZ	0x42690	16	EXACT_MATCH	recon/libs/packet/Packet.cpp
 Packet.obj	?packet_Term@@YAXXZ	0x426a0	96	EXACT_MATCH	recon/libs/packet/Packet.cpp
 Packet.obj	_$E1	0x42660	16	EXACT_MATCH	recon/libs/packet/Packet.cpp
@@ -628,6 +630,7 @@ SoundInstance.obj	?UpdateStreamingOutput@CSoundInstance@@UAEKXZ	0x5f6f0	96	EXACT
 SoundInstance.obj	?UpdateTimer@CSoundInstance@@QAEHK@Z	0x5f0a0	224	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	_$E1	0x5ea00	32	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundMgr.obj	??0CLocalSoundInstance@@QAE@XZ	0x63690	32	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
+SoundMgr.obj	??0CSoundMgr@@QAE@XZ	0x60760	768	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	??1CSoundMgr@@QAE@XZ	0x60a60	144	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	??_GCPacket@@UAEPAXI@Z	0x3fe70	80	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?AddRef@RefObj@@UAEXXZ	0x3f310	16	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
@@ -644,6 +647,7 @@ SoundMgr.obj	?GetLink3DSampleSoundInstance@CSoundMgr@@QAEPAVCSoundInstance@@PAX@
 SoundMgr.obj	?GetLinkSampleSoundInstance@CSoundMgr@@QAEPAVCSoundInstance@@PAX@Z	0x62e20	48	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?GetReverbProperties@CSoundMgr@@QAEKPAUReverbProperties@@@Z	0x63610	128	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?GetVolume@CSoundMgr@@QAEEXZ	0x62b60	112	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
+SoundMgr.obj	?Init@?$CMoArray@EVDefaultCache@@@@QAEHKG@Z	0x27190	144	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?Init@CPacket@@QAEXGG@Z	0x42820	208	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?Init@CSoundMgr@@QAEKAAUInitSoundInfo_t@@@Z	0x60b30	1888	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?Link3DSampleSoundInstance@CSoundMgr@@QAEKPAXPAVCSoundInstance@@@Z	0x62e50	64	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
@@ -674,7 +678,6 @@ SoundMgr.obj	?StreamingThreadProc@@YGKPAX@Z	0x61290	192	EXACT_MATCH	recon/engine
 SoundMgr.obj	?Term@CSoundMgr@@QAEXH@Z	0x61350	656	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?UntagAllSoundBuffers@CSoundMgr@@QAEKXZ	0x63070	64	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?UpdateStreamingSounds@CSoundMgr@@QAEXXZ	0x63000	112	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
-SoundMgr.obj	?_InitArray@?$CMoArray@EVDefaultCache@@@@AAEXG@Z	0x27d60	32	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundTrack.obj	?Update@CSoundTrack@@QAEXM@Z	0x638b0	352	EXACT_MATCH	recon/engine/DE/MiniServ/SoundTrack.cpp
 StringHolder.obj	.text$x#7	0x7df80	18	EXACT_MATCH	recon/libs/stdlith/StringHolder.cpp
 StringHolder.obj	??0CStringHolder@@QAE@XZ	0x68880	96	EXACT_MATCH	recon/libs/stdlith/StringHolder.cpp
