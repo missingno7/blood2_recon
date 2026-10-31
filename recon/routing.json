@@ -1,6 +1,6 @@
 {
-  "version": 7,
-  "principle": "Three paired tiers, each with a Codex (cx) and a native Claude (Agent tool) option: mechanical = Luna xhigh / Haiku 5.5, medium = Sonnet 5.5 (lead) / Terra high, hard = Sol high / Opus 5.5. Work goes to the cheapest tier that can make real progress. The main Claude session coordinates, integrates and publishes. The binary oracle decides correctness.",
+  "version": 8,
+  "principle": "Three paired tiers, each with a Codex (cx) and a native Claude (Agent tool) option: mechanical = Luna xhigh / Haiku 5.5, medium = Sonnet 5.5 (lead) / Terra high, hard = Opus 5.5 (lead) / Sol high. Work goes to the cheapest tier that can make real progress. The main Claude session coordinates, integrates and publishes. The binary oracle decides correctness.",
   "defaults": {
     "worker": {
       "model": "gpt-6-luna",
@@ -31,18 +31,18 @@
       "use_for": "cheaper medium peer for well-scoped medium tasks with a clear check (binding/locator evidence, applying a known mechanism to listed rows, census triage). medium work between mechanical matching and structural blockers: leading an understood TU or small cluster, near-miss rows that need a few competing source-form hypotheses, applying a validated compiler-KB mechanism (c2trace keys, context windows) to a family of rows, binding/locator and integration preparation with evidence, census/diagnostic triage. Escalate to the hard tier on a genuine plateau or when one uncertainty spans many rows; hand repetitive application down to the mechanical tier. Same private-scratch / no-promotion rules."
     },
     "hard": {
-      "model": "gpt-6.1-sol",
-      "reasoning": "high",
-      "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
-      "use_for": "structural sub-leads delegated by the coordinator: genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, TU symbol-counter windows, inline budgets, frame layout, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets. Solve the hard part, then hand remaining mechanical work back to Luna workers. Shared headers and global assumptions stay with one owner (the coordinator or one Sol worker)."
-    },
-    "hard_peer": {
       "model": "claude-opus-5-5",
       "reasoning": "default",
       "launcher": "Agent tool",
       "launch": "Agent(subagent_type='general-purpose', model='opus', run_in_background) with a self-contained brief naming its private scratch dir or worktree; same rules as Codex workers",
-      "use_for": "hard shared blockers, as an equal peer of Sol: one uncertainty that unlocks many rows, distributed or contradictory mismatches, optimizer/allocator mechanism questions (c2/ICL tracing), coupled TU context, header/type ownership. Split a family of hard blockers between Opus and Sol (different blockers or competing hypotheses, never the same question twice); hand repetitive application of a finding back to Luna. Same scratch/worktree and no-promotion rules as Codex workers."
+      "use_for": "hard-tier lead (critical path): hard shared blockers, as an equal peer of Sol: one uncertainty that unlocks many rows, distributed or contradictory mismatches, optimizer/allocator mechanism questions (c2/ICL tracing), coupled TU context, header/type ownership. Split a family of hard blockers between Opus and Sol (different blockers or competing hypotheses, never the same question twice); hand repetitive application of a finding back to Luna. Same scratch/worktree and no-promotion rules as Codex workers."
+    },
+    "hard_peer": {
+      "model": "gpt-6.1-sol",
+      "reasoning": "high",
+      "launcher": "cx",
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
+      "use_for": "cheaper, slower hard peer for independent hard questions that are not on the critical path (a second blocker family in parallel, long compiler-mechanism investigations, competing hypotheses). structural sub-leads delegated by the coordinator: genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, TU symbol-counter windows, inline budgets, frame layout, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets. Solve the hard part, then hand remaining mechanical work back to Luna workers. Shared headers and global assumptions stay with one owner (the coordinator or one Sol worker)."
     },
     "coordinator": {
       "model": "claude-opus-5-5",
@@ -57,13 +57,13 @@
     "many bytes remain",
     "a stronger model is available"
   ],
-  "exceptions": "Sol xhigh only exceptionally. Pick the tier by difficulty, not by size or elapsed time; within a tier the Codex and Claude options are interchangeable peers (split independent tasks between them, never the same question twice). Terra and Sonnet are not first stages before Sol/Opus on hard blockers. No model review of oracle-verified results: build + binary comparison + original binary are the reviewer.",
+  "exceptions": "Sol xhigh only exceptionally. Pick the tier by difficulty, not by size or elapsed time; within a tier the Codex and Claude options are interchangeable peers (split independent tasks between them, never the same question twice). Terra and Sonnet are not first stages before Opus/Sol on hard blockers. No model review of oracle-verified results: build + binary comparison + original binary are the reviewer.",
   "parallelism": "Parallel Codex workers only on isolated ownership (separate functions/files/evidence tasks/hypotheses), each writing only its private scratch or its own worktree passed as -C. Shared global assumptions (central structs, common headers, ABI, compiler config, global symbol/type ownership, build fundamentals) get one strong owner, not many workers. Whole-image builds and promote.py run one at a time (parallel builds of the same tree interfere).",
   "not_used": [
     "gpt-6-astra",
     "claude-fable-5-1"
   ],
-  "evidence": "Owner instruction 2026-10-17: use Codex workers for blood2_recon (the 2026-10-09/12 Claude-only routing is withdrawn). Model split from Retrobench (Luna strong and cheap on bounded matching, Sol stronger on long-horizon/coupled/optimizer-sensitive work). cx runs Windows workers in the unelevated sandbox (~0.5 s per command; elevated measured 15-60 s). Adjust only on repeated evidence from this repository. Owner instruction 2026-10-31: use Opus 5.5 for some hard blockers as well. Retrobench v0.4.11 (N64 IDO matching, mean byte-match %, 25 builds): Opus 5.5 98.4, Fable 5.1 97.8, Sol 94.9, Astra 94.3, Sonnet 5.5 84.2, Luna 60.4; on the -O2 non-leaked targets FORGE/TEMPEST/COLOSSUS Opus 100/99.6/92, Sol 83/99.6/93, Luna 77/35/8. Different compiler and architecture, no cost data, run-to-run variance up to low double digits on the hardest targets; the board does not test mixed Claude/Codex teams. Hercules (2026-10-30) adopted the same Opus/Sol peer split. Owner instruction 2026-10-31 (later): tiers Opus 5.5/Sol hard, Sonnet 5.5/Terra medium, Luna/Haiku 5.5 mechanical; Fable 5.1 and Astra not used (cost). Retrobench v0.4.11 Sonnet 5.5 84.2 (FORGE 100, TEMPEST 65, COLOSSUS 56), Haiku 5.5 56.9; Terra not on the current board (archive v0.3 62.8). Hercules wave d (2026-10-26): three Terra runs given Sol-class investigator tasks returned triage only in 1-2 minutes, so Terra is used for medium work, not hard blockers. 2026-10-31 medium-tier comparison (owner asked whether Sonnet is smarter than Terra): Artificial Analysis Intelligence Index Sonnet 5.5 vs Terra 36/36 low, 41/41 medium, 47/44 high, 56/48 max; Terminal-Bench 4.0 independent 64% vs 56%, Humanity's Last Exam 55% vs 46%, SciCode 61% vs 55% (DataCamp summary). Vals.ai Terminal-Bench 4.0 (mini-swe-agent): Opus 5.5 65.15% $13.20/test, Sonnet 5.5 64.14% $16.51, Astra 59.60%, Fable 5.1 58.08%, Sol 55.05% $1.72, Terra 49.49% $2.16, Haiku 5.5 36.36% $3.12, Luna 13.64% $0.35. Terra list price is half of Sonnet's per token ($1/$5 vs $2/$10 per 1M). So Sonnet leads the medium tier; Terra is the cheaper peer for well-scoped tasks. Public benchmarks are not matching decompilation; adjust on repository evidence.",
+  "evidence": "Owner instruction 2026-10-17: use Codex workers for blood2_recon (the 2026-10-09/12 Claude-only routing is withdrawn). Model split from Retrobench (Luna strong and cheap on bounded matching, Sol stronger on long-horizon/coupled/optimizer-sensitive work). cx runs Windows workers in the unelevated sandbox (~0.5 s per command; elevated measured 15-60 s). Adjust only on repeated evidence from this repository. Owner instruction 2026-10-31: use Opus 5.5 for some hard blockers as well. Retrobench v0.4.11 (N64 IDO matching, mean byte-match %, 25 builds): Opus 5.5 98.4, Fable 5.1 97.8, Sol 94.9, Astra 94.3, Sonnet 5.5 84.2, Luna 60.4; on the -O2 non-leaked targets FORGE/TEMPEST/COLOSSUS Opus 100/99.6/92, Sol 83/99.6/93, Luna 77/35/8. Different compiler and architecture, no cost data, run-to-run variance up to low double digits on the hardest targets; the board does not test mixed Claude/Codex teams. Hercules (2026-10-30) adopted the same Opus/Sol peer split. Owner instruction 2026-10-31 (later): tiers Opus 5.5/Sol hard, Sonnet 5.5/Terra medium, Luna/Haiku 5.5 mechanical; Fable 5.1 and Astra not used (cost). Retrobench v0.4.11 Sonnet 5.5 84.2 (FORGE 100, TEMPEST 65, COLOSSUS 56), Haiku 5.5 56.9; Terra not on the current board (archive v0.3 62.8). Hercules wave d (2026-10-26): three Terra runs given Sol-class investigator tasks returned triage only in 1-2 minutes, so Terra is used for medium work, not hard blockers. 2026-10-31 medium-tier comparison (owner asked whether Sonnet is smarter than Terra): Artificial Analysis Intelligence Index Sonnet 5.5 vs Terra 36/36 low, 41/41 medium, 47/44 high, 56/48 max; Terminal-Bench 4.0 independent 64% vs 56%, Humanity's Last Exam 55% vs 46%, SciCode 61% vs 55% (DataCamp summary). Vals.ai Terminal-Bench 4.0 (mini-swe-agent): Opus 5.5 65.15% $13.20/test, Sonnet 5.5 64.14% $16.51, Astra 59.60%, Fable 5.1 58.08%, Sol 55.05% $1.72, Terra 49.49% $2.16, Haiku 5.5 36.36% $3.12, Luna 13.64% $0.35. Terra list price is half of Sonnet's per token ($1/$5 vs $2/$10 per 1M). So Sonnet leads the medium tier; Terra is the cheaper peer for well-scoped tasks. Public benchmarks are not matching decompilation; adjust on repository evidence. Owner 2026-10-31: Sol 6.1 is much slower than Opus 5.5; the coordinator picks the best routing. Opus leads the hard tier for blockers on the critical path; Sol, cheaper per task on Vals.ai ($1.72 vs $13.20) but slower, takes parallel hard questions whose latency does not block integration.",
   "capabilities": {
     "cheap": {
       "model": "gpt-6-luna",
@@ -117,24 +117,24 @@
       "peer": "claude-haiku-5-5 (defaults.worker_peer)"
     },
     "deep": {
-      "model": "gpt-6.1-sol",
-      "reasoning": "high",
-      "use_for": "structural sub-leads delegated by the coordinator: genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, TU symbol-counter windows, inline budgets, frame layout, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets. Solve the hard part, then hand remaining mechanical work back to Luna workers. Shared headers and global assumptions stay with one owner (the coordinator or one Sol worker).",
+      "model": "claude-opus-5-5",
+      "reasoning": "default",
+      "use_for": "hard-tier lead (critical path): hard shared blockers, as an equal peer of Sol: one uncertainty that unlocks many rows, distributed or contradictory mismatches, optimizer/allocator mechanism questions (c2/ICL tracing), coupled TU context, header/type ownership. Split a family of hard blockers between Opus and Sol (different blockers or competing hypotheses, never the same question twice); hand repetitive application of a finding back to Luna. Same scratch/worktree and no-promotion rules as Codex workers.",
       "tool": "scripts/agent/context.py similar",
       "default": "hard",
-      "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
-      "peer": "claude-opus-5-5 (defaults.hard_peer)"
+      "launcher": "Agent tool",
+      "launch": "Agent(subagent_type='general-purpose', model='opus', run_in_background) with a self-contained brief naming its private scratch dir or worktree; same rules as Codex workers",
+      "peer": "gpt-6.1-sol (defaults.hard_peer)"
     },
     "synthesis": {
-      "model": "gpt-6.1-sol",
-      "reasoning": "high",
-      "use_for": "structural sub-leads delegated by the coordinator: genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, TU symbol-counter windows, inline budgets, frame layout, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets. Solve the hard part, then hand remaining mechanical work back to Luna workers. Shared headers and global assumptions stay with one owner (the coordinator or one Sol worker).",
+      "model": "claude-opus-5-5",
+      "reasoning": "default",
+      "use_for": "hard-tier lead (critical path): hard shared blockers, as an equal peer of Sol: one uncertainty that unlocks many rows, distributed or contradictory mismatches, optimizer/allocator mechanism questions (c2/ICL tracing), coupled TU context, header/type ownership. Split a family of hard blockers between Opus and Sol (different blockers or competing hypotheses, never the same question twice); hand repetitive application of a finding back to Luna. Same scratch/worktree and no-promotion rules as Codex workers.",
       "tool": "scripts/agent/context.py --more --seed --callers",
       "default": "hard",
-      "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
-      "peer": "claude-opus-5-5 (defaults.hard_peer)"
+      "launcher": "Agent tool",
+      "launch": "Agent(subagent_type='general-purpose', model='opus', run_in_background) with a self-contained brief naming its private scratch dir or worktree; same rules as Codex workers",
+      "peer": "gpt-6.1-sol (defaults.hard_peer)"
     },
     "verification": {
       "tool": "scripts/agent/promote.py",
