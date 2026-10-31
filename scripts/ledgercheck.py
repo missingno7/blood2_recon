@@ -65,7 +65,7 @@ def canonical_status(status):
 
 MIGRATIONS = Path(__file__).resolve().parent.parent / 'recon' / 'ledger_identity_migrations.tsv'
 MIGRATION_COLUMNS = ['image', 'old_object', 'old_symbol', 'new_object', 'new_symbol', 'rva', 'size', 'evidence']
-_SCOPED_MOVES = {}
+_SCOPED_MOVES, _SCOPED_KEPT = {}, {}
 
 
 def identity_migrations(path=MIGRATIONS):
@@ -78,21 +78,35 @@ def identity_migrations(path=MIGRATIONS):
 
 
 @contextlib.contextmanager
-def reviewed_moves(moves):
-    """Scope a reviewed manifest delta's identity moves (agentlib.delta_moves: accepted rows of the functions it
-    moves to another object) to one search or gate run, as migrations under exactly the rule above. A move of an
-    identity that already has a different recorded or scoped migration is refused. Nothing is written."""
-    global _SCOPED_MOVES
+def reviewed_moves(moves, kept=None):
+    """Scope a reviewed manifest delta's identity moves (agentlib.delta_moves: accepted rows of the functions it moves
+    to another object or renames) to one search or gate run, as migrations under exactly the rule above, and its KEPT
+    moves (agentlib.delta_kept: NOT_LINKED/IGNORED rows of the same functions) for kept_key(). A move of an identity
+    that already has a different recorded or scoped move is refused. Nothing is written."""
+    global _SCOPED_MOVES, _SCOPED_KEPT
     known = {**recorded_migrations(), **_SCOPED_MOVES}
     clash = sorted(k for k, v in moves.items() if known.get(k, v) != v)
+    clash += sorted(k for k, v in (kept or {}).items() if _SCOPED_KEPT.get(k, v) != v)
     if clash:
         raise RuntimeError('Identity moves collide with existing migrations: %r' % (clash[:4],))
-    prior = _SCOPED_MOVES
-    _SCOPED_MOVES = {**prior, **moves}
+    prior = _SCOPED_MOVES, _SCOPED_KEPT
+    _SCOPED_MOVES, _SCOPED_KEPT = {**prior[0], **moves}, {**prior[1], **(kept or {})}
     try:
         yield
     finally:
-        _SCOPED_MOVES = prior
+        _SCOPED_MOVES, _SCOPED_KEPT = prior
+
+
+def kept_key(key, row, current):
+    """The identity under which a protected non-strict row (NOT_LINKED / IGNORED) of the baseline is checked: KEY, or
+    the identity a scoped delta move gave it, only when KEY is gone from CURRENT and both the baseline row and the
+    moved row carry exactly the recorded status, RVA and size. Anything else keeps KEY, so callers refuse."""
+    move = _SCOPED_KEPT.get(key)
+    if not move or key in current:
+        return key
+    new, status, rva, size = move
+    fact = lambda r: (r.get('status'), r.get('rva'), r.get('size'))
+    return new if fact(row) == (status, rva, size) == fact(current.get(new, {})) else key
 
 
 @lru_cache(maxsize=None)

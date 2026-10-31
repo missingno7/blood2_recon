@@ -88,7 +88,9 @@ def protect(base, cand, fn):
             if k == me:
                 continue
             st = r['status']
-            resolved = ledgercheck.proof_key((mod, *k), r, current) if st in A.STRICT else (mod, *k)
+            # Accepted rows resolve reviewed identity corrections; NOT_LINKED/IGNORED rows a reviewed delta moved
+            # resolve only with exactly the same status, RVA and size (ledgercheck.kept_key).
+            resolved = (ledgercheck.proof_key if st in A.STRICT else ledgercheck.kept_key)((mod, *k), r, current)
             cr = c.get(resolved[1:])
             cst = cr['status'] if cr else 'MISSING'
             if st in A.STRICT and A.RANK.get(cst, 0) < A.RANK[st]:
@@ -115,14 +117,14 @@ def target_gate(base, cand, fn):
         current = ledgercheck.rows(cand)
         for mod in fn['modules']:
             old,new = S.rows(base,mod),S.rows(cand,mod)
-            resolved = {k:ledgercheck.proof_key((mod,*k),r,current)[1:] if r['status'] in A.STRICT else k
+            resolved = {k:(ledgercheck.proof_key if r['status'] in A.STRICT else ledgercheck.kept_key)((mod,*k),r,current)[1:]
                         for k,r in old.items()}
             corrections = {v for k,v in resolved.items() if k != v}
             gains = [k for k,r in new.items() if k[0] in objects and k not in corrections and r['status'] in A.STRICT and
                      A.RANK.get(r['status'],0)>A.RANK.get(old.get(k,{}).get('status'),0)]
             losses = [k for k,r in old.items() if k[0] in objects and
                       (r['status'] in A.STRICT and A.RANK.get(new.get(resolved[k],{}).get('status'),0)<A.RANK[r['status']] or
-                       r['status'] in ('IGNORED','NOT_LINKED') and new.get(k,{}).get('status')!=r['status'])]
+                       r['status'] in ('IGNORED','NOT_LINKED') and new.get(resolved[k],{}).get('status')!=r['status'])]
             per[mod] = {'gains':[o+'!'+s for o,s in gains],'losses':[o+'!'+s for o,s in losses]}
             if gains: gained.append(mod)
             if losses: weakened.append(mod)
@@ -201,7 +203,6 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
         rv = {} if region else parse_rvas(rvas,fn)
         cand_man = unit['manifest'] if unit else man if region else with_rvas(man,tu,sym,rv)[0]
         report = {'scope':scope['id'],'kind':scope['kind'],'function':sym,'tus':[A.tu_key(t) for t in scope['tus']]}
-        if unit: report['manifest_delta'] = A.delta_record(unit, moves)
 
         # 1. fresh clean baseline
         with S.tree(label='accept-base') as broot:
@@ -212,6 +213,10 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
             bad = ledgercheck.compare(ledgercheck.expand(ledger), B['status'])
             if bad: raise RuntimeError('Fresh baseline does not reproduce the strict ledger:\n' + '\n'.join(bad[:20]))
             report['baseline'] = {m: E.module_counts(B['status'], m) for m in B['status']}
+            if unit:
+                kept = A.delta_kept(unit, B['status'])
+                gate.enter_context(ledgercheck.reviewed_moves({}, kept))
+                report['manifest_delta'] = A.delta_record(unit, moves, kept)
 
             # 2. candidate text in scratch
             with S.tree(man=cand_man, overrides=unit and unit['files'], label='accept-cand') as croot:
@@ -224,6 +229,7 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                     pre[rel] = (croot / rel).read_bytes()
                 if region:
                     files,data,kind,artifact = region_candidate(croot,cand_man,scope,winner,patch)
+                    if unit: A.delta_defined(croot, unit)
                 else:
                     files,data,kind = candidate_tree(croot,man,tu,sym,winner,patch)
                 if kind == 'body':

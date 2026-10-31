@@ -1,5 +1,5 @@
 """Private ordinary-source or function-body experiments; compact tracked history; whole-module verification. Use --suite engine|renderer|drivers."""
-import argparse, json, os, re, sys
+import argparse, contextlib, json, os, re, sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -181,8 +181,10 @@ def region_feedback(candidate, base, scope):
     current = A.ledgercheck.rows(candidate['status'])
     for mod in scope['modules']:
         old, new = S.rows(base['status'],mod), S.rows(candidate['status'],mod)
-        corrections = {A.ledgercheck.proof_key((mod,*k),r,current)[1:]:k for k,r in old.items()
-                       if r['status'] in A.STRICT and A.ledgercheck.proof_key((mod,*k),r,current) != (mod,*k)}
+        corrections = {}
+        for k,r in old.items():   # reviewed identity corrections; protected rows a reviewed delta moved (kept_key)
+            moved = (A.ledgercheck.proof_key if r['status'] in A.STRICT else A.ledgercheck.kept_key)((mod,*k),r,current)
+            if moved != (mod,*k): corrections[moved[1:]] = k
         buckets = {k:[] for k in ('newly_strict','unchanged_strict','improved_non_strict','unchanged',
                                   'regressed','reference_failures','structural_mismatches')}
         for key,r in new.items():
@@ -294,11 +296,12 @@ def search_region(paths, tu_hint=None, cluster=None, patch=False, meta=None, kee
     A.ensure_consistent()
     unit = A.load_delta(delta) if delta else None
     moves = A.delta_moves(unit, A.ledgercheck.load()) if unit else {}
-    with A.ledgercheck.reviewed_moves(moves):
-        return _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, unit, moves)
+    with contextlib.ExitStack() as gate:
+        gate.enter_context(A.ledgercheck.reviewed_moves(moves))
+        return _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, unit, moves, gate)
 
 
-def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, unit, moves):
+def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, unit, moves, gate):
     A.ensure_consistent()
     meta = meta or {}
     scope = A.resolve_scope(tu_hint=tu_hint,cluster=cluster)
@@ -310,6 +313,8 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
     if negative and not quiet: print('Relevant prior families: '+json.dumps(negative),flush=True)
     inputs = A.canonical_inputs(pin_rev)
     base = E.baseline(inputs,pin_rev=pin_rev)
+    kept = A.delta_kept(unit,base['status']) if unit else {}
+    gate.enter_context(A.ledgercheck.reviewed_moves({},kept))
     prior = K.index()
     analysis_id = A.digest([A.sha(Path(__file__).read_bytes()),A.sha(Path(K.__file__).read_bytes())])
     previous_receipts = [value for _,value in prior.get('_regions',{}).get(scope['id'],[])]
@@ -326,6 +331,7 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
         with S.tree(keep=keep,label='region-search',man=unit and unit['manifest'],overrides=unit and unit['files']) as root:
             if unit: A.delta_tree(root,unit)
             files,data,kind,artifact = region_candidate(root,man,scope,path,patch)
+            if unit: A.delta_defined(root,unit)
             private_identity = A.digest({rel:A.sha(b) for rel,b in files.items() if rel not in {t['source'] for t in scope['tus']}})
             aid = E.put('patches',A.json_bytes(artifact),'.json') if artifact else None
             if aid: artifacts[aid] = {'kind':'region_patch','files':sorted(files)}
@@ -394,7 +400,7 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
     receipt = {'version':1,'kind':'region-search','scope':scope['id'],'scope_kind':scope['kind'],
                'suite':A.SUITE,'baseline':base['digest'],'analysis_identity':analysis_id,
                'source_identity':{t['source']:inputs.get(t['source']) for t in scope['tus']},
-               **({'manifest_delta':A.delta_record(unit,moves)} if unit else {}),
+               **({'manifest_delta':A.delta_record(unit,moves,kept)} if unit else {}),
                'lane':meta.get('lane','region-owner'),'model':meta.get('model'),'tokens':meta.get('tokens'),
                'round':round_id,'matching_negative_knowledge':negative,
                'observations':records,'summaries':summaries,'artifacts':artifacts,
@@ -409,7 +415,7 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
                           'ungated_work':meta.get('ungated_work'),'last_verified_checkpoint':'exploratory whole-module checks; no publication'}}
     path = K.write_receipt(receipt)
     out = {'result_file':str(path),'scope':scope['id'],'candidates':len(paths),
-           **({'manifest_delta':{'sha256':unit['sha256'],'identity_moves':len(moves)}} if unit else {}),
+           **({'manifest_delta':{'sha256':unit['sha256'],'identity_moves':len(moves),'kept_moves':len(kept)}} if unit else {}),
            'summaries':[{'variant':s.get('variant'),'stage':s.get('stage'),'error':s.get('error'),
                          'counts':{m:v['counts'] for m,v in s.get('feedback',{}).get('images',{}).items()},
                          'safe':s.get('feedback',{}).get('strict_safe_exploratory'),

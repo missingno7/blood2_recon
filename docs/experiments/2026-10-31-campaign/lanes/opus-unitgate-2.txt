@@ -1,0 +1,123 @@
+Lane opus-unitgate, round 2: protected facts follow moved functions; reviewed rename_functions op
+=============================================================================================
+2026-10-31, Claude Opus 5.5. Brief: coordinator message after 917f8f39 / 0867df73. Nothing canonical was edited; no
+promote.py CLI run, no git writes (the agent-tool test suite runs promote() verify-only gates, as it always does).
+
+Deliverables (candidates/opus-unitgate/)
+- PATCH-2.diff: git diff against the current scripts/ (HEAD 44c670d8; pre-patch sha256 in base2/SHA256SUMS, equal to
+  the integrated 917f8f39 files). `git apply --check` passes; applied to pristine copies it reproduces the lane copies
+  (modulo CRLF):
+    scripts/ledgercheck.py              +23 -9    reviewed_moves(moves, kept), kept_key()
+    scripts/agent/agentlib.py           +122 -29  rename_functions op, _delta_follow, delta_moves/delta_kept/delta_defined
+    scripts/agent/search.py             +14 -8    kept moves after the baseline, definition check, feedback corrections
+    scripts/agent/promote.py            +10 -4    protect()/target_gate() via kept_key, kept moves after the fresh baseline
+    scripts/agent/test_manifest_delta.py +188 -3  7 new cases (17 total)
+    scripts/agent/test_agent_tools.py   +2 -0     pre-existing state-dependent failure, see 3
+- scripts/: the modified copies (test_agent_tools.py is the canonical test copied so it imports the copies; its only
+  edit is the 2-line fix in 3). base2/: the files they were written against.
+- unitA/: round-1.json (meta of the re-run), search-1.out.txt (CLI output). run.py now also runs a lane script path;
+  smoke_one.py: one pair of the gate smoke test per call (lane-only, not part of the patch).
+
+1. Protected facts follow the listed functions (NOT_LINKED / IGNORED)
+   - agentlib.delta_kept(info, baseline status): for every NOT_LINKED or IGNORED row of the baseline whose identity the
+     delta's ordered moves/renames change (same listed functions, same plain/decorated name matching as accepted
+     rows, images of the selected suite), the exact expectation {(image, old obj, old sym): ((image, new obj, new sym),
+     status, rva, size)}. A row in an image the receiving TU is not built into refuses ("would be lost").
+   - ledgercheck.kept_key(key, row, current): the old identity unless (a) a scoped kept move covers it, (b) the old
+     identity is gone from the candidate status (any surviving old row, whatever its status, is checked as before),
+     and (c) both the baseline row and the moved row carry exactly the recorded (status, RVA, size) - an absent RVA
+     must stay absent. Anything else keeps the old key, so protect()/target_gate refuse as before. Strict rows keep
+     proof_key; rows of other statuses are untouched (no kept move exists for them).
+   - Used by promote.protect(), promote.target_gate() (losses) and search.region_feedback() (identity_corrections, no
+     false [missing]). The kept moves are derived from the baseline the run compares against: search's cached
+     baseline, promotion's fresh clean baseline B, scoped with ledgercheck.reviewed_moves({}, kept) for that run only.
+   - Receipts: manifest_delta.kept_moves rows [image, old obj, old sym, new obj, new sym, status, rva, size].
+
+2. rename_functions {tu, renames: {old symbol: new symbol}}
+   - apply_delta: old/new non-empty, distinct, no chains (an old symbol may not also be a new one), no re: patterns, a
+     symbol of a TU renamed once per delta. Facts of that TU keyed by the old decorated symbol take the new one; facts
+     keyed by its plain name take the new plain name (dict order kept); a new key already present in the TU ("already
+     in") or located/declared in another TU ("duplicates") refuses; the fact accounting (lost/duplicated) includes the
+     relabels.
+   - delta_moves now follows every accepted row through the ordered moves and renames (_delta_follow), so a move and a
+     later rename in the receiving TU compose ((A, f) -> (B, g)). Every renamed symbol must name an accepted row of that
+     TU's object at that point ("names no accepted row": wrong TU, wrong order, non-strict function). Only listed
+     renames become scoped migrations; the unchanged identity rule then requires the new symbol strict in the same
+     build at the same RVA and size with no lower rank (a renamed row at another size, RVA, rank or object refuses).
+   - delta_defined(root, info) runs in search and promotion right after the candidate is written: each new symbol needs
+     a braced definition (agentlib.function_spans: name and parameter count) in the TU text or a file of its include
+     closure; a declaration, another name or a removed TU refuses before any candidate build. The gate itself then
+     requires the TU's object to emit it.
+   - Receipts: identity_moves rows are now [image, old obj, old sym, new obj, new sym, rva, size] (round 1 wrote
+     [image, old obj, sym, new obj, rva, size]; existing receipts are unchanged).
+   - Example for lane opus-d3d (not run here; their candidate must make d3d_model_quat.cpp emit the out-of-line copy):
+       {"op": "rename_functions", "tu": "recon/renderer/d3d/d3d_model_quat.cpp",
+        "renames": {"?ours_Multiply4x4@@YAXPAUDMatrix@@PBU1@1@Z": "?MatMul@@YAXPAUDMatrix@@00@Z"}}
+     MatMul is defined in recon/libs/appheaders/matrix_ops.h (INLINE_FN, 3 parameters), which the unit includes; the
+     d3d.ren 0xfb60/544 and SDK 0xfae0/608 rows then have to come back as d3d_model_quat.obj!?MatMul@@... at the same
+     RVA/size (four other objects already carry identical accepted ?MatMul copies at those RVAs).
+
+3. Validation evidence (command -> result)
+   - python candidates/opus-unitgate/run.py test_manifest_delta -> Ran 17 tests, OK (82 s). New: KeptTests (derivation
+     incl. another suite's image and a lost image; protect/target_gate/feedback accept only the identical fact and refuse
+     NOT_LINKED_UNCONFIRMED, UNPROVEN, EXACT, size 65, an added RVA, another object, a vanished row, a changed IGNORED
+     RVA and a surviving old row), RenameTests (relabels, composition with a move, wrong TU/order, kept rows renamed,
+     9 refusals, the migration rule, definition check incl. header/declaration cases) and a stubbed promote() rename on
+     the canonical renderer state (identity_moves, publish set with manifest + TU text + state TSVs, "do not define"
+     refused before the candidate build, a resized renamed row refused).
+   - Real re-run of opus-d3d unit A step 1 with the copies, their unchanged patch and delta:
+       python candidates/opus-unitgate/run.py search --suite renderer --tu
+         recon/renderer/d3d/d3d_clip.cpp,recon/renderer/d3d/d3d_model_mesh.cpp candidates/opus-d3d/unitA/unitA1.patch.json
+         --patch --manifest-delta candidates/opus-d3d/unitA/manifest_delta_unitA1.json --meta candidates/opus-unitgate/unitA/round-1.json
+       -> recon/results/20261031T181021326474Z-opus-unitgate-d74f9f077437.json: scope tuset-05659e08064b, whole-module/
+          regression-checked, strict_safe_exploratory true (was false), protected_failures [] (was the soft.ren@sdk24.2a
+          NOT_LINKED -> MISSING row), identity_moves 2 (d3d.ren 0x5210/64, SDK 0x1000/64), kept_moves 1 [soft.ren@sdk24.2a,
+          d3d_clip.obj, ?ours_ColorChannelShift@@YAEH@Z -> d3d_model_meshunit.obj, NOT_LINKED, rva none, 64 B].
+          Items of d3d.ren and d3d.ren@sdk24.2a identical to the opus-d3d receipt; soft.ren@sdk24.2a differs only by
+          the correction (no [missing]); whole-module gains/losses none; binding conflicts identical to the baseline's
+          (soft_gradients_perspective.obj .data1 / cppeh1.0.3 at 0x5fad0, pre-existing). Baseline 32bdd352 (newer than
+          their 51dfb85c: engine commits landed in between; one earlier attempt refused with "Canonical inputs changed").
+   - test_agent_tools against the copies (canonical file copied into the lane), run in chunks of < 10 min:
+       SearchTests ReproducibilityTests ObjectCacheTests NextTaskRankingTests -> 13 OK
+       HistoryTests LockTests JournalTests LedgerTests -> 21 OK
+       RegionTests --fast -> 16 OK, 1 FAIL test_missing_native_anchor_stays_hot_without_inventing_emitted_or_unlocated_bytes
+         The same failure occurs with the canonical scripts at HEAD: it reads the live ledger, and Huffman::Decode
+         (its sample anchor, Client 0x27920) became EXACT in d2586d48 (2026-10-23). PATCH-2 mocks the ledger in that
+         test (2 lines) -> OK.
+       RegionTests.test_region_full_gate_keeps_all_eight_protections -> OK (222 s)
+       CleanBuildTests.test_location_independence_and_cache, test_promote_refuses_wrong_body -> OK (372 s)
+       CleanBuildTests.test_promote_verify_only_accepts_pending_rva -> skipped by the test itself (RVA already promoted)
+       CleanBuildTests.test_renderer_driver_gate_smoke: its three verify-only gates (9 clean uncached all-eight builds)
+         do not fit one 10-minute tool call (no background processes allowed). Attempt 1 collided with the coordinator's
+         promotion lock (PID 50892, de_objects.cpp); attempt 2 hit the 590 s timeout and left a stale lock, reclaimed
+         through agentlib.exclusive's dead-PID rule. The identical body then ran per pair with smoke_one.py (lane-only;
+         T.publish raises, lock redirected to temp so no coordinator promotion is blocked):
+           run.py smoke_one.py renderer d3d.ren -> OK (common_draw.obj!re:^___sti__common_draw_cpp_, 207 s)
+           run.py smoke_one.py drivers softsnd.dll -> OK (DSMStrm.obj!??0CDirectSoundMgrStream@@QAE@XZ, 213 s)
+           run.py smoke_one.py drivers ima.dll -> OK (ImaMgr.obj!??0CImaNotifySink@@QAE@PAVCImaMgr@@@Z, 206 s)
+           run.py smoke_one.py intel -> OK (Intel generated-symbol normalization still rejects a code-byte edit)
+         (an earlier renderer pass also reported 'Strict acceptance passed' but its final unchanged-inputs assertion
+         tripped on the concurrent PopSmallest publication 44c670d8; re-run above is clean.)
+       Total: 54 of the 55 test_agent_tools cases pass (or skip by their own rule) as unittests; the smoke test's
+       body passes per pair. The coordinator can run the smoke test in one piece where 10-minute calls are no limit.
+   - run.py test_promote_target -> OK.
+   - Copy sha256: agentlib bb1d7586.. search a220b096.. promote 9e1bba99.. ledgercheck 98560aed..
+     test_manifest_delta 9ec64458.. test_agent_tools e6ae7957.. run.py b25cfc7c.. smoke_one.py 0330f980..
+     PATCH-2.diff a126de3b.. (against HEAD 44c670d8; the six base files are unchanged since 917f8f39).
+
+4. Limits
+   - Renames need an accepted row (an UNPROVEN-only function's name correction still goes by hand); re: patterns,
+     symbol renames across objects in one op (use move + rename) and renames inside a TU the delta removes are refused.
+   - Kept moves cover NOT_LINKED and IGNORED rows only (NOT_LINKED_UNCONFIRMED is not protected by the gate today).
+   - The definition check is textual (braced definition with the right name and parameter count somewhere in the
+     include closure); emission and the bytes are still proven only by the gate.
+
+5. For coordinator review
+   - kept_key: the one new resolution rule (protected non-strict facts may change object/name only identically).
+   - rename_functions semantics (plain-name relabel of manifest facts; accepted-row requirement) and the
+     identity_moves column change in receipts.
+   - The test_agent_tools fix is independent of the delta work (pre-existing since d2586d48).
+   - Suggested docs/WORKFLOW.md amendment to the delta paragraph: "... ops set_flags/add_tu/move_functions/remove_tu/
+     rename_functions ... NOT_LINKED/IGNORED facts of the listed functions move only with the same status, RVA and size;
+     rename_functions corrects accepted identities (same RVA/size/no lower rank under the new symbol, which the TU's
+     sources must define). Defines and generated-name facts still need hand integration."

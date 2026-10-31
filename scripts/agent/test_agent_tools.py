@@ -947,7 +947,9 @@ class RegionTests(Base):
         scope={'id':A.tu_key(tu),'kind':'TU','tus':[tu],'functions':funcs,'modules':{'Client.exe':{}}}
         full={'Client.exe':{'results':[{'obj':obj,'func':'unlocated','size':16,'status':'UNPROVEN'}]}}
         index={'targets':{},'claims':{},'region_frontiers':{},'clusters':{}}
+        # The anchor must stay unaccepted whatever the live ledger holds (Decode itself became strict in d2586d48).
         with mock.patch.object(K,'index',return_value=index), \
+             mock.patch.object(A.ledgercheck,'load',return_value={'images':{}}), \
              mock.patch.object(A,'resolve_scope',return_value=scope), \
              mock.patch.object(A,'read_status',return_value=full), \
              mock.patch.object(K,'record',side_effect=lambda fn,*args:{'id':fn['symbol']}), \

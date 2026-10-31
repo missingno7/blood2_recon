@@ -890,9 +890,10 @@ def overlay_body(root, man, tu, sym, body):
 
 
 # ------------------------------------------------------------------------------------------------
-# manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags)
+# manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags, identity renames)
 
-DELTA_OPS = ('set_flags', 'add_tu', 'move_functions', 'remove_tu')
+DELTA_OPS = ('set_flags', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions')
+PROTECTED = ('NOT_LINKED', 'IGNORED')                       # non-strict facts the gate keeps (promote.protect)
 TU_FACTS = ('functions', 'not_linked', 'ignore')           # per-module symbol facts, each owned by one TU
 TU_FIELDS = ('source', 'modules', 'functions', 'not_linked', 'ignore', 'include_dirs', 'defines', 'cflags',
              'object', 'obj', 'original', 'notes', '_doc', 'library', 'tu_confidence')
@@ -919,6 +920,11 @@ def _delta_tu(man, ref, what):
     if len(hits) != 1:
         raise ValueError('Manifest delta %s: TU %r matches %d manifest entries' % (what, ref, len(hits)))
     return hits[0]
+
+
+def _named(symbol, name):
+    """Does a row SYMBOL carry the listed NAME (the decorated symbol itself, or a plain manifest name)?"""
+    return symbol == name or not name.startswith('?') and undecorate(symbol, True) == name
 
 
 def _tu_facts(tus):
@@ -972,7 +978,9 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
          add_tu {tu: manifest entry, after | before: existing TU} (manifest order is link order);
          move_functions {from, to, functions: [symbol]}: the listed functions' locators, not_linked and ignore
              facts move verbatim; a listed function without facts is an emitted strict claim (delta_moves);
-         remove_tu {tu, delete_source: bool} once the TU owns no facts.
+         remove_tu {tu, delete_source: bool} once the TU owns no facts;
+         rename_functions {tu, renames: {old symbol: new symbol}}: identity corrections of accepted rows of that TU's
+             object (delta_moves); facts keyed by the old symbol (or its plain name) take the new one (plain name).
     files {published source: candidate path} holds exactly the sources of added TUs that do not exist yet.
     TUs are named by TU key or source path. Returns (applied manifest, report)."""
     if not isinstance(value, dict) or value.get('version') != 1 or not isinstance(value.get('ops'), list) or not value['ops']:
@@ -983,8 +991,8 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
         raise ValueError('Manifest delta files must map published source paths to candidate file paths')
     out = json.loads(json.dumps(man))
     tus = out['translation_units']
-    before, declared, listed = _tu_facts(tus), collections.Counter(), set()
-    report = {'created': [], 'touched': [], 'removed': [], 'deleted': [], 'moved': []}
+    before, declared, listed, relabeled = _tu_facts(tus), collections.Counter(), set(), []
+    report = {'created': [], 'touched': [], 'removed': [], 'deleted': [], 'moved': [], 'renamed': []}
 
     def touch(t):
         if tu_key(t) not in report['created'] + report['touched']:
@@ -1059,10 +1067,35 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
                         del src[fact]
                 if not found:
                     emitted.append(s)
-            report['moved'].append({'from': tu_key(src), 'to': tu_key(dst), 'from_obj': tu_obj(src), 'to_obj': tu_obj(dst),
+            report['moved'].append({'op': n, 'from': tu_key(src), 'to': tu_key(dst), 'from_obj': tu_obj(src), 'to_obj': tu_obj(dst),
                                     'to_modules': list(dst['modules']), 'functions': list(syms), 'emitted_only': emitted})
             touch(src)
             touch(dst)
+        elif kind == 'rename_functions':
+            _delta_fields(op, ('op', 'tu', 'renames'), what)
+            t, renames = _delta_tu(out, op.get('tu'), what), op.get('renames')
+            if not (isinstance(renames, dict) and renames and len(set(renames.values())) == len(renames) and
+                    not set(renames) & set(renames.values()) and
+                    all(isinstance(o, str) and isinstance(s, str) and o and s and not o.startswith('re:') and
+                        not s.startswith('re:') for o, s in renames.items())):
+                raise ValueError('Manifest delta %s: renames maps distinct symbols to distinct new ones (no chains, no re:)' % what)
+            if any(r['tu'] == tu_key(t) and set(r['renames']) & set(renames) for r in report['renamed']):
+                raise ValueError('Manifest delta %s: renames a symbol of %s a second time' % (what, tu_key(t)))
+            plain = lambda s: undecorate(s, True) if s.startswith('?') else s
+            for old, new in renames.items():
+                for fact in TU_FACTS:
+                    for mod, v in list(t.get(fact, {}).items()):
+                        for k in [k for k in v if k == old or not k.startswith('?') and k == plain(old)]:
+                            nk = new if k == old else plain(new)
+                            if nk in v:
+                                raise ValueError('Manifest delta %s: %s %s of %s is already in %s' % (what, fact, nk, mod, tu_key(t)))
+                            if isinstance(v, dict):
+                                t[fact][mod] = v = {(nk if x == k else x): y for x, y in v.items()}
+                            else:
+                                v[v.index(k)] = nk
+                            relabeled.append((fact, mod, k, nk, v[nk] if isinstance(v, dict) else None))
+            report['renamed'].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'renames': dict(renames)})
+            touch(t)
         else:
             _delta_fields(op, ('op', 'tu', 'delete_source'), what)
             t = _delta_tu(out, op.get('tu'), what)
@@ -1078,11 +1111,16 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
             if op.get('delete_source'):
                 report['deleted'].append(t['source'])
     after, expected = _tu_facts(tus), before + declared
+    for fact, mod, k, nk, value in relabeled:
+        expected[(fact, mod, k, value)] -= 1
+        expected[(fact, mod, nk, value)] += 1
+    expected = +expected
     if after != expected:
         raise ValueError('Manifest delta loses or duplicates TU facts: lost %s, duplicated %s'
                          % (sorted(expected - after, key=str)[:6], sorted(after - expected, key=str)[:6]))
     rvas = lambda c: collections.Counter((k[1], k[3]) for k, n in c.items() if k[0] == 'functions' for _ in range(n))
-    dup = sorted({'%s %s %s' % k[:3] for k in declared if any(o[:3] == k[:3] for o in before)})
+    new_keys = {k[:3] for k in declared} | {(fact, mod, nk) for fact, mod, _, nk, _ in relabeled}
+    dup = sorted({'%s %s %s' % k for k in new_keys if any(o[:3] == k for o in before)})
     dup += sorted('%s %s' % k for k, n in rvas(after).items() if n > max(1, rvas(before)[k]))
     names = collections.Counter(tu_obj(t).lower() for t in tus) + collections.Counter(tu_key(t) for t in tus)
     dup += sorted(k for k, n in names.items() if n > 1)
@@ -1127,27 +1165,79 @@ def load_delta(path, root=None):
     return dict(report, sha256=sha(raw), value=value, manifest=applied, files=files, identity=identity)
 
 
+def _delta_follow(info, keys):
+    """Follow row identities KEYS ((image, object, symbol)) through the delta's ordered moves and renames. Returns
+    ({key: final identity} for the keys that change, {(op number, listed name) that matched a row})."""
+    current, matched = {k: k for k in keys}, set()
+    for step in sorted(info['moved'] + info.get('renamed', []), key=lambda s: s.get('op', 0)):
+        if 'renames' in step:
+            for old, new in step['renames'].items():
+                for k, cur in current.items():
+                    if cur[1] == step['obj'] and cur[2] == old:
+                        current[k] = (cur[0], cur[1], new)
+                        matched.add((step['op'], old))
+            continue
+        for s in step['functions']:
+            hits = [k for k, cur in current.items() if cur[1] == step['from_obj'] and _named(cur[2], s)]
+            if len({current[k][0] for k in hits}) != len(hits):
+                raise ValueError('Manifest delta: %s names several rows of %s in one image; use the decorated symbol'
+                                 % (s, step['from_obj']))
+            for k in hits:
+                image, _, sym = current[k]
+                if image not in step['to_modules']:
+                    raise ValueError('Manifest delta: %s!%s in %s would be lost; %s is not built into it'
+                                     % (step['from_obj'], sym, image, step['to']))
+                current[k] = (image, step['to_obj'], sym)
+                matched.add((step.get('op', 0), s))
+    return {k: v for k, v in current.items() if v != k}, matched
+
+
 def delta_moves(info, ledger):
-    """Identity moves of a delta's moved functions, in the form of recon/ledger_identity_migrations.tsv rows:
-    {(image, old object, symbol): ((image, new object, symbol), rva, size)} for each accepted strict row (LEDGER:
-    ledgercheck.load) of the selected suite's images. ledgercheck.reviewed_moves applies them to one gate run under
-    the migration rule. A listed function that moved no manifest fact must be such a strict claim."""
-    out = {}
+    """Identity moves of a delta's moved and renamed functions, in the form of recon/ledger_identity_migrations.tsv
+    rows: {(image, old object, old symbol): ((image, new object, new symbol), rva, size)} for each accepted strict row
+    (LEDGER: ledgercheck.load) of the selected suite's images. ledgercheck.reviewed_moves applies them to one gate run
+    under the migration rule. A listed function that moved no manifest fact, and every renamed symbol, must name such
+    an accepted row."""
+    rows = {(image, r[0], r[1]): r for image, rr in sorted(ledger['images'].items())
+            if image in info['manifest']['modules'] for r in rr}
+    moved, matched = _delta_follow(info, rows)
     for mv in info['moved']:
-        for s in mv['functions']:
-            hits = [(image, r) for image, rows in sorted(ledger['images'].items()) if image in info['manifest']['modules']
-                    for r in rows if r[0] == mv['from_obj'] and (r[1] == s or not s.startswith('?') and undecorate(r[1], True) == s)]
-            if len({image for image, _ in hits}) != len(hits):
-                raise ValueError('Manifest delta: %s names several accepted rows of %s; use the decorated symbol' % (s, mv['from_obj']))
-            if not hits and s in mv['emitted_only']:
-                raise ValueError('Manifest delta: %s is neither a manifest fact of %s nor an accepted row of %s'
-                                 % (s, mv['from'], mv['from_obj']))
-            for image, r in hits:
-                if image not in mv['to_modules']:
-                    raise ValueError('Manifest delta: accepted %s!%s in %s would be lost; %s is not built into it'
-                                     % (r[0], r[1], image, mv['to']))
-                out[(image, r[0], r[1])] = ((image, mv['to_obj'], r[1]), r[2], r[3])
-    return out
+        unknown = [s for s in mv['emitted_only'] if (mv.get('op', 0), s) not in matched]
+        if unknown:
+            raise ValueError('Manifest delta: %s is neither a manifest fact of %s nor an accepted row of %s'
+                             % (unknown, mv['from'], mv['from_obj']))
+    for rn in info.get('renamed', []):
+        unknown = [s for s in rn['renames'] if (rn['op'], s) not in matched]
+        if unknown:
+            raise ValueError('Manifest delta: renamed %s names no accepted row of %s' % (unknown, rn['obj']))
+    return {k: (v, rows[k][2], rows[k][3]) for k, v in moved.items()}
+
+
+def delta_kept(info, status):
+    """The protected non-strict rows of the functions a delta moves or renames: {(image, old object, old symbol):
+    ((image, new object, new symbol), status, rva, size)} for each NOT_LINKED or IGNORED row of the baseline STATUS in
+    the selected suite's images. They carry no ledger claim; ledgercheck.kept_key lets protect() and target_gate find
+    them under the new identity only with exactly the same status, RVA and size."""
+    rows = {(image, r['obj'], ledgercheck.stable_symbol(image, r['obj'], r['func'])): r
+            for image, detail in sorted(status.items()) if image in info['manifest']['modules']
+            for r in detail.get('results', []) if r['status'] in PROTECTED}
+    moved, _ = _delta_follow(info, rows)
+    return {k: (v, rows[k]['status'], rows[k].get('rva'), rows[k].get('size')) for k, v in moved.items()}
+
+
+def delta_defined(root, info):
+    """After the candidate is written into scratch ROOT: each new symbol of a rename has a braced definition in its TU's
+    text or in a file of that TU's include closure (a rename corrects the identity of what the source defines)."""
+    root, man = Path(root), info['manifest']
+    for rn in info.get('renamed', []):
+        t = next((u for u in man['translation_units'] if tu_key(u) == rn['tu']), None)
+        if t is None:
+            raise ValueError('Manifest delta renames symbols of %s, which it removes' % rn['tu'])
+        texts = [(root / f).read_bytes().decode('latin-1')
+                 for f in sorted(include_closure(root, root / tu_text_path(t), tu_include_dirs(root, man, t)))]
+        missing = [s for s in rn['renames'].values() if not any(function_spans(x, s) for x in texts)]
+        if missing:
+            raise ValueError('Manifest delta renames to %s, which the sources of %s do not define' % (missing, rn['tu']))
 
 
 def delta_scope(scope, info):
@@ -1187,10 +1277,13 @@ def delta_tree(root, info):
         raise ValueError('TUs without source: %s' % missing[:8])
 
 
-def delta_record(info, moves):
-    """Receipt form of an applied delta: its hashes and content, the new sources' hashes and the identity moves."""
+def delta_record(info, moves, kept=None):
+    """Receipt form of an applied delta: its hashes and content, the new sources' hashes, the identity moves of accepted
+    rows [image, old object, old symbol, new object, new symbol, rva, size] and of protected rows [..., new symbol,
+    status, rva, size]."""
     return {'sha256': info['sha256'], 'identity': info['identity'], 'content': info['value'],
             'manifest_sha256': sha((json.dumps(info['manifest'], indent=1) + '\n').encode()),
             'files': {rel: sha(b) for rel, b in info['files'].items()},
             **{k: info[k] for k in ('created', 'touched', 'removed', 'deleted')},
-            'identity_moves': [[k[0], k[1], k[2], v[0][1], v[1], v[2]] for k, v in sorted(moves.items())]}
+            'identity_moves': [[*k, *v[0][1:], v[1], v[2]] for k, v in sorted(moves.items())],
+            'kept_moves': [[*k, *v[0][1:], *v[1:]] for k, v in sorted((kept or {}).items())]}

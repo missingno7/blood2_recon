@@ -152,12 +152,14 @@ of engverify or linker checks is part of consolidation. `--verify-only` is an in
 run; running it immediately before publication repeats the same three builds. `--allow-neutral`
 permits source maintenance with every protection retained. Function `--rva IMAGE=0xRVA` remains
 available. Reviewed TU structure changes (split, merge, one TU's cflags) travel as a manifest delta: JSON
-{version 1, suite, base {manifest file: sha256}, ops set_flags/add_tu/move_functions/remove_tu, files {new
-source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and `promote.py --tu NAME WINNER
---manifest-delta D.json` build the candidate and reproduction trees from the applied manifest, keep every
-protection, accept moved strict claims only at the same RVA/size/rank under the new object, record the delta in
-the receipt and publish manifest and new sources in the same journal; a stale base refuses (scripts/agent/
-test_manifest_delta.py). Renames, defines and generated-name facts still need hand integration.
+{version 1, suite, base {manifest file: sha256}, ops set_flags/add_tu/move_functions/remove_tu/
+rename_functions, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and
+`promote.py --tu NAME WINNER --manifest-delta D.json` build the candidate and reproduction trees from the applied
+manifest, keep every protection, accept moved or renamed strict claims only at the same RVA/size/rank under the new
+identity (a rename's new symbol must be defined in the TU's text or include closure), let a listed function's
+NOT_LINKED/IGNORED row follow it only with the identical status/RVA/size, record the delta in the receipt and
+publish manifest and new sources in the same journal; a stale base refuses (scripts/agent/test_manifest_delta.py).
+Defines and generated-name (re:) facts still need hand integration.
 `--patch` edits may touch the claimed TU texts, their private headers, shared headers of the include
 dependency graph and newly created headers that some manifest TU includes; region patches may also edit an
 existing header no TU includes yet when the patch makes it reachable; anything else is refused. A
