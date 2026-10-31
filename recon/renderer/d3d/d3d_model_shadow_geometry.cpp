@@ -7,7 +7,7 @@
 // Starting source context: current canonical TU plus the HOT-pinned candidates/claude-1017/msg/g1_S0_F012.cpp.
 // Corrections here follow the retail native walk: reversed triangle pointer array, signed visibility,
 // mixed-path in-place bias/projection, shared winding scratch, and cursor-based full-record fan copies.
-// The winding/stack/code-generation residue remains UNPROVEN; see this lane's REPORT.md.
+// The remaining two-byte x87 result-slot residue is UNPROVEN; see this lane's REPORT.md.
 #include <stddef.h>
 #include "r_slots.h"
 #include "matrix_ops.h"
@@ -159,15 +159,18 @@ extern int ours_ClassifyShadowTriangle_08610(uint32, uint32 *, TLVertex *, TLVer
 // The shared clippers and their dispatcher (d3d_clipper.h), expanded inline in the clipped path below.
 #include "d3d_clipper.h"
 
-static inline void ours_ProjectShadowVertexInPlace(TLVertex *dest, double bias, uint32 alphaDiffuse)
+static inline void ours_ProjectShadowVertexInPlace(TLVertex *dest, float bias, uint32 alphaDiffuse)
 {
     DMatrix *m = &g_ViewParams.m_DeviceTimesProjection;
     DVector projected;
     float w;
     w = 1.0f / (m->m[3][0]*dest->m_Vec.x + m->m[3][1]*dest->m_Vec.y + m->m[3][2]*dest->m_Vec.z + m->m[3][3]);
     dest->rhw = w;
+    // BINARY_GUIDED: snapshot row 1 after rhw, before the local X store; native hoists its four loads.
+    // OURS: coefficient names; reverse producer order gives the native ascending matrix-load sequence.
+    float y3=m->m[1][3], y2=m->m[1][2], y1=m->m[1][1], y0=m->m[1][0];
     projected.x = (m->m[0][0]*dest->m_Vec.x + m->m[0][1]*dest->m_Vec.y + m->m[0][2]*dest->m_Vec.z + m->m[0][3]) * w;
-    projected.y = (m->m[1][0]*dest->m_Vec.x + m->m[1][1]*dest->m_Vec.y + m->m[1][2]*dest->m_Vec.z + m->m[1][3]) * w;
+    projected.y = (y0*dest->m_Vec.x + y1*dest->m_Vec.y + y2*dest->m_Vec.z + y3) * w;
     dest->m_Vec.z += bias;
     w = 1.0f / (m->m[3][0]*dest->m_Vec.x + m->m[3][1]*dest->m_Vec.y + m->m[3][2]*dest->m_Vec.z + m->m[3][3]);
     dest->rhw = w;
@@ -206,7 +209,9 @@ void ours_ModelShadowGeometry_06d10(uint32 alphaDiffuse)
     TLVertex *v[3];
     uint32 nFaces, clipPlanes;
     int nVerts, i, bFacing;
-    double bias, biasStep;
+    // BINARY_GUIDED: F32 main/helper bias removes the non-native narrowing schedule node.
+    // UNCERTAIN: step precision is not unique in retail; F32 also reduces the SDK residue.
+    float bias, biasStep;
     float rz[3];
     DVector pt0, pt1, pt2;
 
@@ -218,7 +223,7 @@ void ours_ModelShadowGeometry_06d10(uint32 alphaDiffuse)
     vertexMap = (TLVertex **)ours_ModelBuffer94B;
     pBatchEnd = &batch[1500];
     pBatch = batch;
-    biasStep = ours_ShadowZRange4e108 / (double)((nFaces * 3) >> 2);
+    biasStep = ours_ShadowZRange4e108 / ((nFaces * 3) >> 2);
 
     while(nFaces)
     {

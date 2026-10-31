@@ -1,94 +1,110 @@
 STATUS: partial
 
-Two strict-safe source candidates are ready under `winners/`. None of the three requested main routines becomes strict. ShadowGeometry now contains the complete retail clipping/projection/batching walk and emits the native aligned extent. NoClip remains at its starting residue. No canonical source, manifest, accepted state, asset, or Git history was changed by this lane; no promotion was run.
+Follow-up 2 closes **12 of the last 14 retail ShadowGeometry bytes**, leaving **2/6160 differing bytes**, still UNPROVEN. The first projector call now matches exactly. The retained complete body, native frame 0xc258 and native packet/spill offsets match. The two-byte candidate's renderer search is **safe: true**, with no whole-module strict losses, binding conflicts, reference failures or protected failures in either affected image. No strict main-function gain is claimed.
 
-**Recommended files and checks**
+The requested 14-byte maintenance fallback was also searched once and is **safe: true**. Recommendation: the two-byte candidate for the retail-first brief; the 14-byte alternative is available if the coordinator prefers its better unproven SDK distance. The SDK strict row survives both. No publication, commit, canonical edit or promotion gate was run by this worker.
 
-| TU | Candidate | Renderer receipt | Result |
-|---|---|---|---|
-| d3d_model_core.cpp | [winners/d3d_model_core.cpp](winners/d3d_model_core.cpp) | `recon/results/20261031T214631747661Z-sol-shadowgeo-66998f4d6663.json` | `safe: true`; 13 retail and 7 SDK strict rows retained; zero whole-module losses/reference failures |
-| d3d_model_shadow_geometry.cpp | [winners/d3d_model_shadow_geometry.cpp](winners/d3d_model_shadow_geometry.cpp) | `recon/results/20261031T221820488012Z-sol-shadowgeo-8f659f4934a3.json` | `safe: true`; zero whole-module losses/reference failures/binding conflicts |
-| d3d_model_shadow_no_clip.cpp | No improved winner; retain canonical | Local negative experiments and rejected merge receipt below | Existing 3 retail / 1 SDK strict helper rows remain protected |
+## Ready source, receipts and exact commands
 
-Core SHA-256: `3d1496edea892d397b977137b8360449ad5c1f4ca3aedeb25a7de86b38a600db`.
-Geometry SHA-256: `8247aed000429fabed5a94cf577f64db5fb9c4bc7d5165986ba15c488fd6f404`.
-The core winner is byte-identical to the round-1 candidate despite its delivery filename. Canonical line endings are retained: LF for core; existing mixed endings on unchanged geometry lines and CRLF on reconstructed lines.
+Preferred source: [followup2/winner-sharedprecision-d3d_model_shadow_geometry.cpp](followup2/winner-sharedprecision-d3d_model_shadow_geometry.cpp).
+SHA-256: `c2d9a163c35d69010850c3f95a5d696f82e2d38193def6f5e928c466a24fd78b`.
+Renderer result: `recon/results/20261031T232734774080Z-sol-shadowgeo-47c7128ce084.json`; `safe: true`.
 
-The two candidates were searched separately against canonical sources. Their combined publication still requires the integrator's normal clean all-eight gate. The core change is strict-neutral. The final geometry search reports four newly strict retail rows and one SDK row, all duplicate helper/constructor implementations already represented elsewhere; this is not new distinct target coverage. The main target rows stay `UNPROVEN`. Its reported missing `ours_SubmitShadowBatch` row was an unproven invented helper replaced by the native inline flush statements.
+Exact maintenance promotion command, **for the designated integrator to run**:
 
-**Before/after native facts**
+```powershell
+python scripts/agent/promote.py --suite renderer --tu d3d_model_shadow_geometry.cpp candidates/sol-shadowgeo/followup2/winner-sharedprecision-d3d_model_shadow_geometry.cpp --allow-neutral
+```
 
-The following distances include missing native tails using independently audited reachable CFG extents, aligned to the next 16-byte boundary. They remain masked diagnostic distances, never strict proof. See [full-extents.json](full-extents.json), [audit_extents.py](audit_extents.py), and [final-facts.json](final-facts.json).
+`--allow-neutral` is required because no new strict row is added; it still runs all protection and reproducibility checks. The command was checked against promote.py --help and was not executed.
 
-| Image / target | Native RVA / aligned bytes | Emitted bytes before → final | Differing bytes before → final | First final raw difference |
-|---|---|---|---|---|
-| Retail Dispatch | `0x10e70` / 928 | 960 → 928 | **796 → 67** | `+0x16c` |
-| Retail Geometry | `0x6d10` / 6,160 | 2,016 → 6,160 | **5,984 → 477** | `+0x1359` |
-| Retail NoClip | `0x8990` / 1,280 | 1,280 → unchanged | **887 → unchanged** | `+0x5` |
-| SDK Dispatch | `0x10d60` / 1,264 | 1,056 → 992 | **1,168 → 1,134** | `+0x0` |
-| SDK Geometry | `0x8590` / 4,640 | 1,920 → 4,400 | **4,400 → 3,821** | `+0x1d` |
-| SDK NoClip | No independent anchor recovered | unchanged | No strict/distance claim | — |
+Requested 14-byte alternative: [followup2/d3d_model_shadow_geometry.cpp](followup2/d3d_model_shadow_geometry.cpp).
+SHA-256: `5507feaa1aad2f82bb5ee5b59d2578ba624cb4b7a5725912ebe17525350def20`.
+Renderer result: `recon/results/20261031T232323248546Z-sol-shadowgeo-aaf77c44e7b5.json`; `safe: true`.
 
-Native reachable ends are retail `0x1120f`, `0x851f`, `0x8e8f`; SDK `0x11246`, `0x97a3`. No unfollowed native CFG tails were found in these audits.
+```powershell
+python scripts/agent/promote.py --suite renderer --tu d3d_model_shadow_geometry.cpp candidates/sol-shadowgeo/followup2/d3d_model_shadow_geometry.cpp --allow-neutral
+```
 
-The stock search comparator lacks SDK inventory extents. It reports Dispatch 960 → 862 and Geometry 1,680 → 3,581 over their emitted ranges, classifying SDK Geometry as regressed while the completed body covers substantially more native code. The full-extent numbers above expose this difference rather than hiding it. SDK Geometry remains non-strict.
+Each source candidate was searched exactly once. The 14-byte search implements the coordinator's explicit fallback instruction. The first two-byte mixed-precision search is also retained: `recon/results/20261031T232019639344Z-sol-shadowgeo-38de5c0e60c5.json`, safe true, source [winner-d3d_model_shadow_geometry.cpp](followup2/winner-d3d_model_shadow_geometry.cpp), SHA-256 `50c982d21bbd052fab44df726644850db6aac2881b3277467e66d13814816aec`. Its SDK distance was3842. The final shared-precision candidate is a separate SDK discriminator: identical retail bytes and13fewer SDK differing bytes, with new object regression checks before its one search. No full build was used as a blind local source-search probe.
 
-**What changed and what remains**
+## Baseline, strict facts and images
 
-Dispatch follows Shogo Mac SW-Renderer `r_SetupVertexLists` at `0x8124`, checked against retail: transform before normal-light reads; three float colour/delta components; byte-wise RGBA writes into the native-sized palette; pointer walks; cached tail-map bound; grouped integer indices before pointer scaling; UV inputs read before either output store; two separate reverse output cursors; remap entries reloaded after callbacks. Retail frame is native `0x100`. The already promoted ModelHookTarget source was retained exactly; its accepted retail `0x10de0` / 144-byte row stays strict. Canonical core base is `56fd4e80d967d2a182860d356de1b53bb4e78eb6de37344306552a2677810ae9`.
+Canonical geometry still has SHA-256 `8247aed000429fabed5a94cf577f64db5fb9c4bc7d5165986ba15c488fd6f404`, the e3167a28 source named in the brief. Its row-snapshot-only copy is the 14-byte starting checkpoint; the final two-byte source adds F32 main/helper bias and step types with natural range/int division. [Review diff](followup2/review.diff) is against current canonical. Existing mixed line endings are preserved.
 
-Remaining Dispatch residue is 47 normalized instruction-diff lines: native register begin-call versus our memory call; matrix-address destination register; reverse-loop setup order. SDK still uses a different functor-object callback interface and is not source/strict-closed by the retail function-pointer reconstruction.
+| Image | Full aligned native extent | Canonical -> preferred candidate size | Canonical -> preferred full distance | Initial 14-byte candidate distance | Main status |
+|---|---|---|---|---|---|
+| d3d.ren | RVA 0x6d10 / 6160 (6159 reachable span) | 6160 -> 6160 | 477 -> **2** | 14 | UNPROVEN throughout |
+| d3d.ren@sdk24.2a | RVA 0x8590 / 4640 (4627 reachable span) | 4400 -> 4400 | 3821 -> **3829** | 3812 | UNPROVEN throughout |
 
-Geometry uses the shared, established `d3d_clipper.h` bodies. HOT led to `candidates/claude-1017/msg/g1_S0_F012.cpp`, which supplied a previously measured full-body starting context. The winner restores reversed triangle-pointer storage, signed visibility, native classifier/plane order, clipping into the existing arena, in-place running double bias, one real projected-vector packet, Z-before-X/Y output stores, a cached clipped-polygon end, complete record fan copies, and native cursor-based flushing. Three named DVector winding temporaries reproduce the native `-0x448/-0x43c/-0x430` packets and the clipPlanes/near/left array order; the frame is native `0xc258`.
+The preferred SDK non-strict distance regresses **8 bytes versus canonical**, or 17 versus the 14-byte alternative. Candidate-length SDK probes are 3581 -> 3589; full distance includes the missing 240-byte tail. Its first difference is +0x5, versus canonical +0x1d. The SDK result is explicitly reported as a regressed non-strict row, and is not counted as a gain. The 14-byte alternative improves SDK full distance by nine bytes versus canonical.
 
-Geometry's remaining retail diff is 47 normalized instruction-diff lines, chiefly mixed-path X/Y x87 scheduling, then resulting alignment/direct-path scheduling. Raw first difference is the branch displacement at `+0x1359`; the first different operation sequence is near `+0x13aa`, where native loads row-1 coefficients while row-0 work is still live. A 100-IL scheduling-region explanation is a hypothesis, not proven here. Do not substitute declaration-count/filler probes. SDK-only inline helper visibility is explicitly labelled OURS temporary packaging at the current TU seam; it preserves the exact retail region output while exposing the missing SDK expansion.
+Fresh object engverify checks retain all **8 retail / 1 SDK** strict emitted rows for the preferred source. The renderer search feedback retains **4 retail / 1 SDK** prior strict claims, has zero newly strict rows, empty whole_module_losses/binding_conflicts, zero reference/structural failures and empty protected_failures. These proof levels/count sets are reported separately; object-only rows are not added to accepted totals. The preferred main remains UNPROVEN at two bytes. The fallback search likewise has no strict loss.
 
-NoClip's 1,280-byte body is already present. Native frame is `0xbbdc`, ours `0xbbe4`; entry register selection creates the extra spill, with further spill/flush differences. Its strict siblings remain retail projection `0x8520` / 240, classifier `0x8610` / 896, release `0x8e90` / 48; SDK release `0xade0` / 48.
+The other six images—soft.ren, soft.ren@sdk24.2a, Client.exe, Server.dll, softsnd.dll and ima.dll—do not compile this TU and were not freshly built by this worker. The integrator's promotion gate owns clean all-eight acceptance. Dispatch promotion is coordinator work outside this follow-up; no model-core source or other lane was edited. No renderer fallback TU, oracle, header, manifest, provenance ledger, accepted-state row, compiler binary or verifier was modified. No manifest delta is needed: source, flags, object, modules, RVAs, NOT_LINKED/ignore rows and vtables are unchanged.
 
-**Tested families, predictions and falsifiers**
+## Classification: slots, source precision and scheduling
 
-Each source family was checked in canonical-path scratch with manifest-selected ICL 3.0/2.4, not VC5. The initial `compiler_kb.py try` calls selected `cl.exe` and failed target/anchor resolution; their results were discarded. [rc.py](rc.py) uses the actual renderer compiler/environment and ordinary scratch sources. Local object checks are weaker than the full renderer search; the rejected merger demonstrates why.
+The 14-byte starting frame already had native 0xc258 allocation and fixed packet order. The projected DVector is a 12-byte address-taken packet at automatic+48692, mapping to EBP-0x414. Bias is instead a **register-allocation spill**, RC304 at automatic+49720 / EBP-0x10. It is not an address-taken scalar packet. ICL-LOC-04/05 lowest-surviving-reference ordering applies to the former and does not explain the bias's scalar spill width. Turning bias into a reference/formal packet in the prior round changed the frame and failed.
 
-| Family / files | Prediction and falsifier | Observation |
-|---|---|---|
-| Core native palette/pointer flow, `core-v1..v3` | Native float/frame forms should replace double spills; falsified by unchanged double homes, worse distance or strict loss | Frame `0xe0 → 0x100`; 796 → 709 → 683; separate first/current cursor later mattered |
-| Core palette counter/linkage/scope/typedef forms, `core-v4..v15` | Alter native loop/input homes; falsified by identical output | Many inert at 683/710; helper ordering reached 680; unsigned ascending loop 611 before later corrections |
-| Core normal-record/UV/grouped indices/bound/dual cursors, `core-v16..v19` | Match transform/light order and native pointer arithmetic | 401 → 259; countdown with distinct first/current cursors reached 67, native extent/frame |
-| Core remaining spelling/type/call/arithmetic forms, `core-v20..v31` | Close the register-call/address/setup residue; falsified by identical or worse output | Typed callbacks, indexed matrices, assignment order, dereference/cast/wrapper calls, operand swaps mostly inert at 67; source assignment before begin worsened to 492 |
-| Geometry visible clippers and in-place projection, `geo-v1..v16` | Recover missing expansion and native bias behavior | 2,016 → roughly 6 KiB; corrected alias-safe copies and reversed pointer array; intermediate 5,798 / 5,433 distances; incomplete/wrong scratch representations not retained |
-| HOT full-body control flow, `geo-v17..v31` | Native switch/visibility/flush flow should retain complete clipping while reducing structural mismatches | 1,926 → 1,670 → 1,249; frame became exact. Template packaging, named classifier and pointer views were inert; reversed source case order worsened to 5,495 |
-| Cached polygon end / Z-first / named vectors, `geo-v32..v37` | Match native loop/store dependencies and packet ranks | 1,237 / 1,185 / 1,183; direct Z and three named vectors reached **477**, exact aligned extent and packet layout |
-| Last projection forms, `geo-v38..v41` | Match row-X/Y schedule without changing semantics or packet frame | Extra scalar/vector input caches worsened to 525; plain position pointer was inert at 477; MatVMul_H substitution worsened to 1,066 / 6,192 bytes |
-| NoClip flush/linkage/base-pointer forms, `snc-v1..v5` | Remove entry spill; falsified by identical output or helper loss | All remain 887; no new winner |
-| NoClip calls to genuine float inline projector, `snc-v6` | Native inline-helper context should remove spill while preserving helper copy | 904 and missing strict projector in the isolated TU: rejected locally |
-| Shared shadow unit, `merged-v1..v3`, round 4 | Preserve code and bijective literals while exposing SDK helper expansions | Local raw equality and later standalone strict checks were insufficient; full search rejected seven protected retail rows. No publication |
-| SDK visibility, round 5 | Expose SDK bodies while retail objects remain equal | Safe; retail effective output equals round 3; SDK 4,336-byte body. Superseded by final round 6 |
+The first-call block B118 had only **8 ILs**, including an F64-to-F32 FMOV which emits no standalone instruction. GRA added the bias QWORD FLD before that conversion. Its conversion/dependency priority made the scheduler issue bias FLD first, ahead of outgoing stack allocation and the destination load, then source/destination stores in the wrong order. There is no 100-IL scheduling-region boundary or alias barrier at this site. B108 is only 81 pre-schedule ILs; its remaining two bytes are a separate register-result choice.
 
-**Rejected shared-unit package — do not promote**
+The old inference "QWORD spill means source double" was false. Read-only inspection of **Intel 3.0 P98309 mcpcom.exe**, SHA-256 `e91f52e238f84185a40384531440e204bd274008be503174045ec813221890c9`, shows:
 
-`shadow-unit.patch.json`, `manifest_delta_shadow.json`, and `winner-shadow-unit.cpp` are rejected scratch artifacts, not recommended winners. Receipt: `recon/results/20261031T220120674379Z-sol-shadowgeo-d5364cffa89f.json`, **safe: false**. New `.data1` binding conflicts in `d3d_clip.obj` and `d3d_model_shadow_no_clip.obj` would downgrade these existing exact rows:
+- FP register-class spills normally allocate eight bytes at compiler VA 0x6e11f0..0x6e1287, independent of a C++ F32/F64 declaration.
+- GRA's ordinary FLD reload path at 0x700fc1..0x701012 uses double-width memory. Its dword specialization requires a canonical dword FLD producer; derived arithmetic values do not qualify.
+- Therefore an arithmetic result declared float can retain excess precision in a QWORD spill. This is directly corroborated by the candidate's unchanged QWORD loads/stores.
 
-`ClipLeft 0x4350/704`, `ClipTop 0x4610/688`, `ClipRight 0x48c0/688`, `ClipBottom 0x4b70/704`, `ProjectVertexWithBias 0x50f0/224`, shadow projector `0x8520/240`, shadow classifier `0x8610/896`.
+The causal trial used `float bias; double biasStep;` in main and `float bias` in the existing inline projection helper. Changing main alone introduced a separate promoted value/home; changing helper alone retained the old main F64 identity. **Together they remove the one narrowing FMOV**, retaining RC304 and EBP-0x10. The final recommended source uses both float variables; this subsequent step-type choice retains the identical retail output.
 
-The unused invented Wide helper caused an additional local literal-pool prefix problem; removing it repaired local checks but did not solve whole-image pool bindings. No ignores, parent-claim weakening, fallback-unit edits or literal placement tricks were used. The recommended winners require **no manifest delta** and leave the current source owners intact.
+Fresh trace `followup2/obj/bias32-trace.d3d.ren.log` proves B118 drops from eight to **seven ILs**. The resulting schedule is native: ADD ESP clock1, pBatch/EAX load2, bias QWORD FLD3, destination store5, source store6, float FSTP7, CALL11. Baseline was bias FLD1, FMOV3, ADD ESP5, pBatch6, source store7, destination store8, FSTP9, CALL13. All twelve setup bytes close with no frame/packet displacement. See [compiler proof and trace report](followup2/call_analysis/REPORT.md).
 
-**Every image / gate scope**
+`biasStep` can be float or double without changing the two-byte retail output. SDK testing distinguishes the emitted source choices: float step reduces its distance by13bytes versus double step. Natural range/int division and an explicit float denominator cast also give identical output in both images; the final source uses the natural expression. This supports the shared-source float choice but does not uniquely prove the original declaration, so the source comment retains uncertainty. A QWORD step spill or unsigned FILD alone cannot prove a source double type.
 
-| Image | Final evidence |
+## Remaining exact two bytes
+
+At function +0x13f6 / RVA 0x8106:
+
+```text
+native: fxch st(2); faddp st(1)
+ours:   fxch st(1); faddp st(2)
+```
+
+The differing operand bytes are +0x13f7 and +0x13f9. The preceding stack is `[reciprocal, dotSum, y3, bias]`; native retains dotSum's register for the addition, ours retains y3's. The shared following FMULP leaves the same product/stack. Prefix, following body, size, alignment and instruction count (1748) otherwise match diagnostically.
+
+The actual backend rule is located at compiler VA 0x721530 / decisive branch 0x721956: with an unassigned FP result and both operands dying, retain the **first canonical operand's register**, unless it is already TOS, in which case retain the second. Candidate canonical operands are early y3 (#19), later dotSum (#40); TOS is reciprocal. Thus y3 deterministically wins. Source FP width is not consulted on that branch. Source commutations and accumulator assignments canonicalize to the same operands. A real change must reverse canonical identity, extend an operand through an actual later use, or provide a genuine preassigned result context. No evidence-backed source form doing that while preserving the full prefix emerged. Dummy uses, artificial joins and arithmetic identities are rejected. [Backend classification](followup2/call_analysis/X87-TIE.md).
+
+Residual: `followup2/obj/bias32-formal32.d3d.ren.diff`. This is a classified, resumable strict blocker; it is not an accepted function match.
+
+## Bounded experiments and falsifiers
+
+All compiles were sequential, at canonical source paths with the manifest's Intel command. No VC5 allocation model was used. The -Qvc5 driver option remains the existing compatibility flag.
+
+| Family | Retail result / falsifier |
 |---|---|
-| d3d.ren | Both recommended renderer searches safe; core 13 parent rows retained; all whole-module protected rows retained, including the 3 no-clip helper rows |
-| d3d.ren@sdk24.2a | Both recommended searches safe; core 7 parent rows retained; no strict losses, including no-clip release |
-| soft.ren | No consumer TU changed; not freshly rebuilt by these selected searches |
-| soft.ren@sdk24.2a | No consumer TU changed; not freshly rebuilt by these selected searches |
-| Client.exe | Engine unchanged; not freshly built |
-| Server.dll | Engine unchanged; not freshly built |
-| softsnd.dll | Driver unchanged; not freshly built |
-| ima.dll | Driver unchanged; not freshly built |
+| Fresh canonical+row snapshots, full P2/P3 print-only capture | Reproduces 14/6160, native c258 frame |
+| Direct projection body in caller, local/shared packet | Inert14; source ownership alone does not change these webs |
+| Real pBatch++ three-call cursor walk | 343/6176; extra homes/updates, first-call mismatch persists |
+| Named dot accumulator / compound accumulation | Inert14; same canonical FADD |
+| Fixed-three triangle loops | 5792/6512 and5835/6528; unrolling/traffic/frame fail |
+| Main bias F32 only | 1049/6176; late -0x40 spill home and mixed-loop conversion |
+| Step F32 only | 18/6160; swaps update arithmetic operands, call mismatch remains |
+| Main bias+step F32, helper F64 | 350/6160; call order fixed, home -0x40 and redundant discard remain |
+| Main bias F32 + helper F32 | **2/6160**, native frame/home/call order |
+| Main bias+step/helper all F32 | Same2; step type not identified uniquely |
+| SDK cross-image step discriminator | F32 step lowers SDK full distance3842 ->3829 while retail stays2; natural float range/int division emits the same bytes as the retained explicit-double denominator form |
+| All 24 genuine four-coefficient producer orders (23 new plus retained reverse order) | Minimum2 in retained native load-order context; no zero. Another order gives3 raw masked bytes but wrong coefficient-load binding order, so is not a strict improvement |
+| Genuine F64 reciprocal expression | 4; two widened QWORD literal divides contradict native DWORD divides |
+| Early double translation / meaningful late FP precision conversions | Inert2; widening does not change backend canonical tie |
+| Remove snapshots in new F32-bias context | 465; reintroduces pre-GRA alias barrier |
+| POD / float-array projection packet in new context | 6752/6768 emitted and broad frame/body changes; rejected |
 
-Final full renderer gate: round 6 `safe: true`, zero reference failures, zero structural mismatches, zero binding conflicts, zero protected losses. All-eight promotion gate: **not run**, reserved for the integrator by `candidates/CODEX_COMMON.md`. No linked-game or runtime behavior claim is made.
+The prior 51 experiments remain in [REPORT-followup1.md](REPORT-followup1.md). Their negative families were not blindly repeated: the new F32 source-type/derived-spill fact supplied the discriminating context. Original candidate sources and logs remain in their respective private directories.
 
-Intermediate safe geometry receipts: round 2 `20261031T214813560537Z-sol-shadowgeo-b478886de895.json`; round 3 `20261031T215117644322Z-sol-shadowgeo-ba96ac41bead.json` reused identical region output after preserving line endings; round 5 `20261031T220459883076Z-sol-shadowgeo-b31e9110eda1.json`. Round 6 supersedes them. Useful local details are in `final-facts.json`, `full-extents.json`, `*-strict.json`, `obj/*.diff`, and the numbered variant scripts.
+## Verification and handoff
 
-Resume with the two recommended TUs, not the rejected merger. New evidence is needed for Dispatch's last register/address choices, Geometry's X/Y schedule, and NoClip's entry liveness/spill. Canonical source identities at handoff: core `56fd4e80…`, geometry `30b3ea0a…`, no-clip `d7ac7064…`; exact hashes are in the returned handoff metadata.
+The clean preferred file was frozen before its object checks and renderer search; its hash has not changed afterward. [facts.json](followup2/facts.json) retains full native-extent diagnostics, strict sets, expanded renderer feedback and the exact promotion command. Both searches are exploratory/regression-checked receipts; only the designated integrator can run journaled all-eight publication. No verify-only or promote command was run.
 
-Returned immutable handoffs: core `recon/results/20261031T222210441773Z-sol-shadowgeo-21cffed91fee.json`; geometry `recon/results/20261031T222213779963Z-sol-shadowgeo-5ab45666c5e9.json`; no-clip `recon/results/20261031T222216476361Z-sol-shadowgeo-e45c0886d3f4.json`.
+The recommended next work is a genuine producer/result-context reconstruction for the two-byte x87 tie, using the pinned backend rule. Further ordinary casts/names/assignments have already been falsified. This worker returns the TU so the maintenance improvement can land now without implying strict closure.
+
+Returned-TU receipt: `recon/results/20261031T232814846383Z-sol-shadowgeo-4ac7206b9b7a.json` (`status: returned`).
