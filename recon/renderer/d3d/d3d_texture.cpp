@@ -739,8 +739,15 @@ static int d3d_TransferTexture(TextureData *pData, LPDIRECTDRAWSURFACE4 pSurface
 					pRemapDest = pDestLine;
 					pRemapSrc = pSrc;
 					x = mipWidth;
+					// OURS spelling: the source cursor steps in its own statement. The retail binary updates the
+					// destination cursor's home before the source cursor's (ICL 3.0), and the SDK 24.2a object keeps
+					// g_PaletteRemap before g_SysToVidTicks in .bss (ICL 2.4); the forms that move the destination
+					// step out of the store change that .bss order.
 					while(x--)
-						*pRemapDest++ = g_PaletteRemap[*pRemapSrc++];
+					{
+						*pRemapDest++ = g_PaletteRemap[*pRemapSrc];
+						pRemapSrc++;
+					}
 				}
 			}
 			else

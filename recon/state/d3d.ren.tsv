@@ -255,6 +255,7 @@ d3d_texture.obj	?d3d_QueryDeletePalette@@YAHPAUDEPalette@@@Z	0x22530	48	EXACT_MA
 d3d_texture.obj	?d3d_SetMasterPalette@@YAHPAUSharedTexture@@@Z	0x22560	96	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?d3d_ShowTextureUploadStats@@YAXXZ	0x21e80	160	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?d3d_TermTextures@@YAXXZ	0x218e0	368	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
+d3d_texture.obj	?d3d_TransferTexture@@YAHPAUTextureData@@PAUIDirectDrawSurface4@@HKK@Z	0x20460	1936	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?d3d_UnbindTexture@@YAXPAUSharedTexture@@@Z	0x22450	224	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
 d3d_world_cached.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0x9290	416	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
