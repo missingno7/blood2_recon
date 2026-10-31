@@ -1,15 +1,26 @@
-// BINARY_DECOMPILED written-unproven reconstruction of D3D renderer bodies at RVAs
-// 0x3e1d0 (245 bytes), 0x3e2d0 (1078 bytes), and 0x3e710 (2787 bytes).
-// This is not original Monolith source. Function and structure names below are OURS;
-// the root body calling convention and the meanings of several fields remain uncertain.
-// The quaternion-to-matrix equations are also present in the NOLF-derived LT1 header
-// recon/libs/lt1quat/quat_lt1.h; that is ancestry evidence, while the B2.1 body remains
-// authoritative for this renderer copy.
+// BINARY_DECOMPILED written-unproven reconstruction of the B2.1 d3d.ren model transform unit: 0x3e2d0 (1078 bytes,
+// model_RecurseAndCreateTransforms), 0x3e710 (2787 bytes, model_CreateTransforms2) and 0x3f200 (364 bytes,
+// model_InterpolateDVertices); SDK 24.2a 0x33dd0 / 0x34220 / 0x34d30. Function order follows the LT1 model file
+// (Shogo Linux server.dll: CreateTransforms, CreateTransforms2, GetNodeTransform, InterpolateDVertices).
+// This is not original Monolith source. Genuine names come from the unstripped Shogo Linux images (LT1 model code);
+// record views, `ours_` routine names and field names below are OURS. The node routine's statement form follows the
+// Shogo 2.2 debug server body of the same routine (as the engine copy, recon/engine/DE/Shared/model_construct.cpp):
+// quat_Slerp (quat_lt1.h), quat_ConvertToMatrixTransposed, MatMul, MAT_SET / MAT_COPY, the saved output pointer.
+// Unit shape: -Qip expands the node routine inside model_CreateTransforms2 (explicit inline) together with the
+// conversion and MatMul, while the out-of-line node routine calls them (default heuristic refusals). The conversion
+// copy this unit emits is a duplicate COMDAT of the one d3d_model_quat.cpp supplies (linked first, 0x3e1d0); the
+// MatMul copy matches 0xfb60 like the other units' copies.
+// Pool evidence (.data1 0x592a0..; SDK 0x4f180..): model_CreateTransforms packet 0x592b0, node routine 0x592d8,
+// model_CreateTransforms2 0x592f8, model_GetNodeTransform 0x59320, model_InterpolateDVertices 0x59344, at the offsets
+// of this unit's packets; the first 16 bytes (0.0f, 0.0f, 1.0f, 0.0f) are unidentified here (ours: the duplicate
+// conversion copy's packet; no code reads either). model_CreateTransforms and model_GetNodeTransform are compiled but
+// unreferenced in the renderer: the original link dropped them (no code in B2.1 d3d.ren).
 
 #include <math.h>
 #include <stddef.h>
 #include "r_common.h"
 #include "matrix_ops.h"
+#include "../../../recon/libs/lt1quat/quat_lt1.h"
 
 // OURS: a seven-float model-animation frame. The D3D bodies index these with a
 // 0x1c-byte stride, read position at +0..+8, and quaternion at +0x0c..+0x18.
@@ -22,26 +33,35 @@ struct OursModelAnimFrame
 struct OursModelNode;
 
 // OURS: measured node-animation record view (0x34-byte stride in the tree).
-// `affine6` is used only when the associated ModelNode has flag bit 4. Its exact
-// semantic name is unresolved; the binary uses its first three values as the diagonal
-// of an additional affine matrix and its last three as translation.
+// The two DVectors are used only when the associated ModelNode has flag bit 4: the interpolated scale (diagonal) and
+// translation of an additional matrix (the engine copy's view has the same DVector pair at +0x10 / +0x1c). Member
+// access, not a float array, is what the native -Qip scheduling regions of model_CreateTransforms2 require.
 struct OursModelAnimNode
 {
     OursModelNode *modelNode;            // +0x00
     uint8 unknown04[0x0c];               // +0x04
-    float affine6[6];                    // +0x10
+    DVector nodeScale;                   // +0x10
+    DVector nodeTranslation;             // +0x1c
     OursModelAnimFrame *frames;          // +0x28
     uint32 unknown2c;                    // +0x2c
     OursModelAnimNode *children;         // +0x30; children are 0x34 bytes apart
 };
 
-// OURS: the target reads only these fields from the associated model-node object.
+// OURS: the target reads only these fields from the associated model-node object (SDK 24.2a: child count +0x04,
+// flags +0x36).
 struct OursModelNode
 {
+#ifdef D3D_SDK242
+    uint8 unknown00[4];
+    uint32 childCount;                   // +0x04
+    uint8 unknown08[0x2e];
+    uint8 flags;                         // +0x36
+#else
     uint8 unknown00[0x2e];
     uint8 flags;                         // +0x2e
     uint8 unknown2f[5];
     uint32 childCount;                   // +0x34
+#endif
 };
 
 // OURS: the 0x74-byte ModelAnim view evidenced by the inline root record.
@@ -65,209 +85,275 @@ typedef char OursAssert_RootChildrenOffset[
 
 typedef DMatrix OursMatrix4; // Released matrix ABI, shared with the verified renderer helper.
 
-// OURS: shared scratch globals observed at D3D RVAs +0x54f20 through +0x54f9c.
-// Their use makes the target routines non-reentrant. The target also tests and sets
-// bits 0 and 1 of a byte at +0x54f2c, but that byte has no initialization body or
-// consumer. Released basedefs_de.h/dvector.h declares empty default constructors for
-// DRotation and DVector; this guard sequence is treated as compiler lifetime
-// bookkeeping and is omitted from the recovered pose algorithm.
-static uint32 ours_frameA;
-static uint32 ours_frameB;
-static float ours_blend;
-static OursModelAnimFrame *ours_framePtrA;
-static OursModelAnimFrame *ours_framePtrB;
-static float ours_quaternion[4];
-static float ours_matrixCopy[4][4];
-static float ours_auxScratch[6];
+// Genuine names (Shogo Linux soft.ren/glx.ren symbols of the LT1 model transform code): the current key pair and the
+// blend percent are the file statics g_iCreateTransformKeys / g_CreateTransformPercent (B2 0x54f20..0x54f28).
+static uint32 g_iCreateTransformKeys[2];
+static float g_CreateTransformPercent;
 
-// The quaternion-to-matrix body (0x3e1d0) and the MatMul copy (0xfb60) are plain stack-entry routines of another
-// unit (d3d_model_quat.cpp, OURS name); this -Qip unit calls them out of line.
-void ours_D3DQuatToMatrix(const float *q, OursMatrix4 *matrix);
-void ours_Multiply4x4(OursMatrix4 *dest, const OursMatrix4 *left, const OursMatrix4 *right);
+// Genuine LT1 quat_ConvertToMatrixTransposed (Shogo Linux ELF symbol quat_ConvertToMatrixTransposed__FPfPA3_f):
+// an inline definition with an extern prototype. The node routine's expansion inside model_CreateTransforms2 inlines
+// it, while the out-of-line node routine calls it (kept copy: d3d_model_quat.cpp, 0x3e1d0 / SDK 0x33cd0).
+void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4]);
 
-static void ours_SlerpFrameRotation(const float *qA, const float *qB, float t,
-                                    float *dest)
+inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 {
-    float dot;
-    float adjustedB[4];
-    float scaleA, scaleB;
-    unsigned int i;
+	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
 
-    dot = qA[0] * qB[0] + qA[1] * qB[1] + qA[2] * qB[2] + qA[3] * qB[3];
-    if (dot < 0.0f)
-    {
-        dot = -dot;
-        for (i = 0; i < 4; ++i)
-            adjustedB[i] = -qB[i];
-    }
-    else
-    {
-        for (i = 0; i < 4; ++i)
-            adjustedB[i] = qB[i];
-    }
+	// get the values for matrix calcuation...
+	s = 2.0f / ((pQuat[0] * pQuat[0]) + (pQuat[1] * pQuat[1]) +
+		(pQuat[2] * pQuat[2]) + (pQuat[3] * pQuat[3]));
 
-    // Both B2.0 and B2.1 compare 1-dot against the measured 1e-5 double constant.
-    if ((1.0 - dot) > 0.00001f)
-    {
-        float omega = (float)atan2(sqrt((1.0f + dot) * (1.0f - dot)), dot);
-        float sinOmega = (float)sin(omega);
-        scaleA = (float)(sin((1.0f - t) * omega) / sinOmega);
-        scaleB = (float)(sin(t * omega) / sinOmega);
-    }
-    else
-    {
-        scaleA = 1.0f - t;
-        scaleB = t;
-    }
+	xs = pQuat[0] * s;
+	ys = pQuat[1] * s;
+	zs = pQuat[2] * s;
 
-    for (i = 0; i < 4; ++i)
-        dest[i] = scaleA * qA[i] + scaleB * adjustedB[i];
+	wx = pQuat[3] * xs;
+	wy = pQuat[3] * ys;
+	wz = pQuat[3] * zs;
+
+	xx = pQuat[0] * xs;
+	xy = pQuat[0] * ys;
+	xz = pQuat[0] * zs;
+
+	yy = pQuat[1] * ys;
+	yz = pQuat[1] * zs;
+
+	zz = pQuat[2] * zs;
+
+	// Fill in matrix
+	mat[0][0] = 1.0f - (yy + zz);
+	mat[1][0] = xy - wz;
+	mat[2][0] = xz + wy;
+
+	mat[0][1] = xy + wz;
+	mat[1][1] = 1.0f - (xx + zz);
+	mat[2][1] = yz - wx;
+
+	mat[0][2] = xz - wy;
+	mat[1][2] = yz + wx;
+	mat[2][2] = 1.0f - (xx + yy);
+
+	mat[0][3] = mat[1][3] = mat[2][3] = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
+	mat[3][3] = 1.0f;
 }
 
-static OursModelAnimFrame *ours_FrameAt(OursModelAnimNode *node, uint32 frame)
+// BINARY_DECOMPILED, RVA 0x3e2d0 (Shogo name model_RecurseAndCreateTransforms(AnimNode_t*, AnimNode_t*, DMatrix*,
+// DMatrix*), a static recursive routine; ours_BlendAnimNode is OURS). Its function-local statics follow the Shogo
+// symbols mTemp, pKey1, pKey2, quat, scale, shift (B2 0x54f30..0x54f9f); the two DVector statics carry the guard bits
+// 1 and 2 of 0x54f2c that native tests at entry (ICL -Qvc5 guard byte). B2's quat is a plain float[4] (no guard
+// bit). Statement order as the Shogo debug body: keys, slerp, conversion, interpolated translation, parent * local
+// into the saved output slot, children, then the post-order scale/shift composition. Returns the first unused
+// matrix slot after this node and every descendant (each matrix occupies 0x40 bytes).
+static inline OursMatrix4 *ours_BlendAnimNode(OursModelAnimNode *a, OursModelAnimNode *b,
+                                             OursMatrix4 *parent, OursMatrix4 *dest)
 {
-    return (OursModelAnimFrame *)((uint8 *)node->frames + frame * 0x1c);
-}
-
-static OursModelAnimFrame *ours_RootFrameAt(OursModelAnim *anim, uint32 frame)
-{
-    return (OursModelAnimFrame *)((uint8 *)anim->root.frames + frame * 0x1c);
-}
-
-static void ours_InterpolateAux6(const float *a, const float *b, float t, float *out)
-{
-    unsigned int i;
-    for (i = 0; i < 6; ++i)
-        out[i] = a[i] + (b[i] - a[i]) * t;
-}
-
-static void ours_BuildAuxiliaryMatrix(const float *v, OursMatrix4 *matrix)
-{
-    unsigned int i;
-    for (i = 0; i < 4; ++i)
-    {
-        matrix->m[i][0] = 0.0f;
-        matrix->m[i][1] = 0.0f;
-        matrix->m[i][2] = 0.0f;
-        matrix->m[i][3] = 0.0f;
-    }
-    matrix->m[0][0] = v[0];
-    matrix->m[0][3] = v[3];
-    matrix->m[1][1] = v[1];
-    matrix->m[1][3] = v[4];
-    matrix->m[2][2] = v[2];
-    matrix->m[2][3] = v[5];
-    matrix->m[3][3] = 1.0f;
-}
-
-static void ours_ApplyAuxiliaryMatrix(OursMatrix4 *dest, const float *v)
-{
-    OursMatrix4 aux;
-    ours_BuildAuxiliaryMatrix(v, &aux);
-    ours_matrixCopy[0][0] = dest->m[0][0];
-    ours_matrixCopy[0][1] = dest->m[0][1];
-    ours_matrixCopy[0][2] = dest->m[0][2];
-    ours_matrixCopy[0][3] = dest->m[0][3];
-    ours_matrixCopy[1][0] = dest->m[1][0];
-    ours_matrixCopy[1][1] = dest->m[1][1];
-    ours_matrixCopy[1][2] = dest->m[1][2];
-    ours_matrixCopy[1][3] = dest->m[1][3];
-    ours_matrixCopy[2][0] = dest->m[2][0];
-    ours_matrixCopy[2][1] = dest->m[2][1];
-    ours_matrixCopy[2][2] = dest->m[2][2];
-    ours_matrixCopy[2][3] = dest->m[2][3];
-    ours_matrixCopy[3][0] = dest->m[3][0];
-    ours_matrixCopy[3][1] = dest->m[3][1];
-    ours_matrixCopy[3][2] = dest->m[3][2];
-    ours_matrixCopy[3][3] = dest->m[3][3];
-    ours_Multiply4x4(dest, (const OursMatrix4 *)&ours_matrixCopy, &aux);
-}
-
-// BINARY_DECOMPILED, RVA 0x3e2d0. The returned pointer is the first unused matrix
-// slot after this node and every descendant (each matrix occupies 0x40 bytes).
-static OursMatrix4 *ours_BlendAnimNode(OursModelAnimNode *a, OursModelAnimNode *b,
-                                      const OursMatrix4 *parent, OursMatrix4 *dest)
-{
-    OursModelAnimFrame *frameA = ours_FrameAt(a, ours_frameA);
-    OursModelAnimFrame *frameB = ours_FrameAt(b, ours_frameB);
+    static OursMatrix4 mTemp;
+    static OursModelAnimFrame *pKey1, *pKey2;
+    static float quat[4];
+    static DVector scale, shift;
     OursMatrix4 local;
-    OursModelNode *modelNode = a->modelNode;
-    OursMatrix4 *next;
+    OursMatrix4 *current;
     uint32 i;
 
-    ours_framePtrA = frameA;
-    ours_framePtrB = frameB;
-    ours_SlerpFrameRotation(ours_framePtrA->quaternion, ours_framePtrB->quaternion,
-                            ours_blend, ours_quaternion);
-    ours_D3DQuatToMatrix(ours_quaternion, &local);
-    local.m[0][3] = ours_framePtrA->position[0] + (ours_framePtrB->position[0] - ours_framePtrA->position[0]) * ours_blend;
-    local.m[1][3] = ours_framePtrA->position[1] + (ours_framePtrB->position[1] - ours_framePtrA->position[1]) * ours_blend;
-    local.m[2][3] = ours_framePtrA->position[2] + (ours_framePtrB->position[2] - ours_framePtrA->position[2]) * ours_blend;
-    ours_Multiply4x4(dest, parent, &local);
+    pKey1 = a->frames + g_iCreateTransformKeys[0];
+    pKey2 = b->frames + g_iCreateTransformKeys[1];
+    quat_Slerp(quat, pKey1->quaternion, pKey2->quaternion, g_CreateTransformPercent);
+    quat_ConvertToMatrixTransposed(quat, local.m);
+    local.m[0][3] = pKey1->position[0] + (pKey2->position[0] - pKey1->position[0]) * g_CreateTransformPercent;
+    local.m[1][3] = pKey1->position[1] + (pKey2->position[1] - pKey1->position[1]) * g_CreateTransformPercent;
+    local.m[2][3] = pKey1->position[2] + (pKey2->position[2] - pKey1->position[2]) * g_CreateTransformPercent;
 
-    next = dest + 1;
-    for (i = 0; i < modelNode->childCount; ++i)
+    current = dest;
+    MatMul(dest, parent, &local);
+    dest++;
+
+    for (i = 0; i < a->modelNode->childCount; i++)
     {
-        OursModelAnimNode *childA = (OursModelAnimNode *)((uint8 *)a->children + i * 0x34);
-        OursModelAnimNode *childB = (OursModelAnimNode *)((uint8 *)b->children + i * 0x34);
-        next = ours_BlendAnimNode(childA, childB, dest, next);
+        dest = ours_BlendAnimNode(&a->children[i], &b->children[i], current, dest);
     }
 
-    // Observed after the child walk: the optional matrix changes this node's output
-    // after its children were formed from the pre-adjusted output.
-    if (modelNode->flags & 4)
+    if (a->modelNode->flags & 4)
     {
-        ours_InterpolateAux6(a->affine6, b->affine6, ours_blend, ours_auxScratch);
-        ours_ApplyAuxiliaryMatrix(dest, ours_auxScratch);
+        VEC_LERP(scale, a->nodeScale, b->nodeScale, g_CreateTransformPercent);
+        VEC_LERP(shift, a->nodeTranslation, b->nodeTranslation, g_CreateTransformPercent);
+
+        MAT_SET(local,
+            scale.x, 0.0f, 0.0f, shift.x,
+            0.0f, scale.y, 0.0f, shift.y,
+            0.0f, 0.0f, scale.z, shift.z,
+            0.0f, 0.0f, 0.0f, 1.0f);
+
+        MAT_COPY(mTemp, *current);
+        MatMul(current, &mTemp, &local);
     }
-    return next;
+
+    return dest;
 }
 
-// BINARY_DECOMPILED, RVA 0x3e710. The first stack slot is present at callers but is
-// not read by this body; its type and role are unresolved. The other arguments are
-// inferred from the wrapper's direct call sites. Matrix output is a preorder array.
+// LT1 model_CreateTransforms (Shogo Linux ELF model_CreateTransforms__FP5ModelP9ModelAnimT1UlUlfP7DMatrix; the engine
+// copy is Client.exe 0x37870): the identity-parent variant. Unreferenced in the renderer, so the original link dropped
+// it (no code in B2.1 d3d.ren), but it is compiled here: its .data1 packet is the pool bytes at 0x592b0..0x592d3
+// (SDK 0x4f190), and it fixes the SDK 24.2a .bss order of the unit statics (percent, pKey2, keys, pKey1, ...).
+void model_CreateTransforms(void *pModel, OursModelAnim *pAnim1, OursModelAnim *pAnim2,
+                            uint32 iKey1, uint32 iKey2, float percent, OursMatrix4 *pTransforms)
+{
+    OursMatrix4 mIdentity;
+
+    Mat_Identity(&mIdentity);
+    g_iCreateTransformKeys[0] = iKey1;
+    g_iCreateTransformKeys[1] = iKey2;
+    g_CreateTransformPercent = percent;
+    ours_BlendAnimNode(&pAnim1->root, &pAnim2->root, &mIdentity, pTransforms);
+}
+
+// BINARY_DECOMPILED, RVA 0x3e710 (Shogo name model_CreateTransforms2(Model*, ModelAnim*, ModelAnim*, unsigned long,
+// unsigned long, float, DMatrix*, DMatrix*); ours_BlendModelPose and the const parent are the existing OURS link
+// identity of its callers). The first argument is not read. It publishes the key pair and percent, then forms the
+// root and its subtree through the node routine (native expands that routine here).
 void ours_BlendModelPose(void *unreadFirstSlot, OursModelAnim *animA, OursModelAnim *animB,
                          uint32 frameA, uint32 frameB, float blend,
                          const OursMatrix4 *parent, OursMatrix4 *outputMatrices)
 {
-    OursModelAnimFrame *rootFrameA;
-    OursModelAnimFrame *rootFrameB;
-    OursModelNode *rootModelNode;
-    OursMatrix4 localRoot;
-    OursMatrix4 *next;
-    uint32 i;
+    g_iCreateTransformKeys[0] = frameA;
+    g_iCreateTransformKeys[1] = frameB;
+    g_CreateTransformPercent = blend;
+    ours_BlendAnimNode(&animA->root, &animB->root, (OursMatrix4 *)parent, outputMatrices);
+}
 
-    ours_frameA = frameA;
-    ours_frameB = frameB;
-    ours_blend = blend;
-    rootModelNode = animA->root.modelNode;
-    rootFrameA = ours_RootFrameAt(animA, frameA);
-    rootFrameB = ours_RootFrameAt(animB, frameB);
-    ours_framePtrA = rootFrameA;
-    ours_framePtrB = rootFrameB;
+// LT1 model_GetNodeTransform (Shogo Linux ELF model_GetNodeTransform__FP5ModelP9ModelAnimT1UlUlfUlP7DMatrixT7; engine
+// copy strict at Server.dll 0x14f57, model_construct.cpp, whose Shogo-debug statement form this follows). Unreferenced
+// in the renderer (dropped by the original link); compiled here, its .data1 packet is the pool bytes at 0x59320
+// (SDK 0x4f200). The node-table view (+0x3c) and the parent link (+0x2c) are OURS, as in the engine copy.
+struct OursNodeAnimTable
+{
+    uint8 unknown00[0x3c];
+    OursModelAnimNode **nodes;           // +0x3c
+};
 
-    ours_SlerpFrameRotation(ours_framePtrA->quaternion, ours_framePtrB->quaternion,
-                            ours_blend, ours_quaternion);
-    ours_D3DQuatToMatrix(ours_quaternion, &localRoot);
-    localRoot.m[0][3] = ours_framePtrA->position[0] + (ours_framePtrB->position[0] - ours_framePtrA->position[0]) * ours_blend;
-    localRoot.m[1][3] = ours_framePtrA->position[1] + (ours_framePtrB->position[1] - ours_framePtrA->position[1]) * ours_blend;
-    localRoot.m[2][3] = ours_framePtrA->position[2] + (ours_framePtrB->position[2] - ours_framePtrA->position[2]) * ours_blend;
-    ours_Multiply4x4(&outputMatrices[0], parent, &localRoot);
+void model_GetNodeTransform(void *pModel, OursModelAnim *pAnimA, OursModelAnim *pAnimB,
+                            uint32 frameA, uint32 frameB, float fraction,
+                            uint32 nodeIndex, OursMatrix4 *pInstanceMatrix,
+                            OursMatrix4 *pOutputMatrix)
+{
+    static OursModelAnimFrame *pKey1;
+    static OursModelAnimFrame *pKey2;
+    static float quat[4];
+    OursMatrix4 local;
+    OursModelAnimNode *nodeA;
+    OursModelAnimNode *nodeB;
+    OursMatrix4 accumulated;
+    OursMatrix4 composed;
 
-    next = outputMatrices + 1;
-    for (i = 0; i < rootModelNode->childCount; ++i)
+    g_iCreateTransformKeys[0] = frameA;
+    g_iCreateTransformKeys[1] = frameB;
+    g_CreateTransformPercent = fraction;
+
+    nodeA = ((OursNodeAnimTable *)pAnimA)->nodes[nodeIndex];
+    nodeB = ((OursNodeAnimTable *)pAnimB)->nodes[nodeIndex];
+
+    if (nodeA->modelNode->flags & 4)
     {
-        OursModelAnimNode *childA = (OursModelAnimNode *)((uint8 *)animA->root.children + i * 0x34);
-        OursModelAnimNode *childB = (OursModelAnimNode *)((uint8 *)animB->root.children + i * 0x34);
-        next = ours_BlendAnimNode(childA, childB, &outputMatrices[0], next);
+        MAT_SET(accumulated,
+            nodeB->nodeScale.x, 0.0f, 0.0f, nodeB->nodeTranslation.x,
+            0.0f, nodeB->nodeScale.y, 0.0f, nodeB->nodeTranslation.y,
+            0.0f, 0.0f, nodeB->nodeScale.z, nodeB->nodeTranslation.z,
+            0.0f, 0.0f, 0.0f, 1.0f);
+    }
+    else
+    {
+        Mat_Identity(&accumulated);
     }
 
-    // The root's six auxiliary values are at ModelAnim +0x50..+0x64, the same
-    // positions as root.affine6. As in the child helper, this is applied after children.
-    if (rootModelNode->flags & 4)
+    while (nodeA && nodeB)
     {
-        ours_InterpolateAux6(animA->root.affine6, animB->root.affine6,
-                             ours_blend, ours_auxScratch);
-        ours_ApplyAuxiliaryMatrix(&outputMatrices[0], ours_auxScratch);
+        if ((nodeA->modelNode->flags & 4) && nodeA != nodeB)
+        {
+            pKey2 = nodeA->frames + g_iCreateTransformKeys[0];
+            pKey1 = pKey2;
+        }
+        else
+        {
+            pKey1 = nodeA->frames + g_iCreateTransformKeys[0];
+            pKey2 = nodeB->frames + g_iCreateTransformKeys[1];
+        }
+
+        quat_Slerp(quat, pKey1->quaternion, pKey2->quaternion, g_CreateTransformPercent);
+        quat_ConvertToMatrixTransposed(quat, local.m);
+        local.m[0][3] = pKey1->position[0] + (pKey2->position[0] - pKey1->position[0]) * g_CreateTransformPercent;
+        local.m[1][3] = pKey1->position[1] + (pKey2->position[1] - pKey1->position[1]) * g_CreateTransformPercent;
+        local.m[2][3] = pKey1->position[2] + (pKey2->position[2] - pKey1->position[2]) * g_CreateTransformPercent;
+
+        MatMul(&composed, &local, &accumulated);
+        MAT_COPY(accumulated, composed);
+
+        nodeA = (OursModelAnimNode *)nodeA->unknown2c;
+        nodeB = (OursModelAnimNode *)nodeB->unknown2c;
+    }
+
+    MatMul(pOutputMatrix, pInstanceMatrix, &accumulated);
+}
+
+// model_InterpolateDVertices (Shogo Linux ELF model_InterpolateDVertices__FP5ModelP9ModelAnimT1UlUlf; the body and
+// labels below moved unchanged from the OURS unit d3d_model_blend_frame.cpp). It belongs to this -O2 -Qip unit: its
+// literals sit at 0x59344/0x59348 inside this unit's pool, right after the model_GetNodeTransform packet, and its loop
+// head carries the -O2 alignment pad (mov esi,esi at 0x3f2ae). Called through a plain stack entry from the model draw
+// unit.
+struct OursModelData;
+struct OursModelVertex
+{
+    float position[3];                 // +0x00
+    float baseU, baseV;                 // +0x0c
+    signed char normalX, normalY, normalZ; // +0x14
+    uint8 vertexType;                   // +0x17
+    WORD remapA, remapB;                 // +0x18, +0x1a; role unresolved
+};
+// OURS view of the model record's vertex array (+0x98): the typed member access gives native's base+index store
+// addressing; the byte-offset cast form did not.
+struct OursModelVertexTable { uint8 m_Unknown00[0x98]; OursModelVertex *m_pVertices; };
+typedef char OursAssert_ModelVertexSize[(sizeof(OursModelVertex) == 0x1c) ? 1 : -1];
+
+// BINARY_GUIDED B2 +0x3f200 (364 bytes). The animation frame records and their
+// packed point buffers are represented by measured offsets, not guessed source
+// types. Each record supplies a three-byte-per-node frame stride and a word map
+// selecting the model vertex whose position is updated.
+void ours_BlendFrameVertices_03f200(OursModelData *model, OursModelAnim *animA,
+                                    OursModelAnim *animB, uint32 frameA,
+                                    uint32 frameB, float blend)
+{
+#ifdef D3D_SDK242
+    const unsigned mapOffset=0x28, countOffset=0x2c;
+#else
+    const unsigned mapOffset=0x20, countOffset=0x24;
+#endif
+    uint8 *modelBytes = (uint8 *)model;
+    uint32 node, nPoints;
+    int q14;
+    int packed[3];
+    uint8 *frameInfoA, *frameInfoB, *packedA, *packedB;
+    WORD *vertexMap;
+    OursModelVertex *dst;
+
+    for (node = 0; node < *(uint32 *)(modelBytes + 0x8c); node++)
+    {
+        q14 = (int)(blend * 16384.0f);
+        frameInfoA = *(uint8 **)(*(uint8 **)((uint8 *)animA + 0x14) + node * 4);
+        frameInfoB = *(uint8 **)(*(uint8 **)((uint8 *)animB + 0x14) + node * 4);
+        packedA = *(uint8 **)(frameInfoA + 8) + frameA * *(uint32 *)(*(uint8 **)frameInfoA + countOffset) * 3;
+        nPoints = *(uint32 *)(*(uint8 **)frameInfoA + countOffset);
+        vertexMap = *(WORD **)(*(uint8 **)frameInfoA + mapOffset);
+        packedB = *(uint8 **)(frameInfoB + 8) + frameB * *(uint32 *)(*(uint8 **)frameInfoB + countOffset) * 3;
+        while (nPoints--)
+        {
+            packed[0] = (packedA[0] << 14) + (packedB[0] - packedA[0]) * q14;
+            packed[2] = (packedA[2] << 14) + (packedB[2] - packedA[2]) * q14;
+            packed[1] = (packedA[1] << 14) + (packedB[1] - packedA[1]) * q14;
+            dst = &((OursModelVertexTable *)model)->m_pVertices[*vertexMap];
+            dst->position[0] = (float)packed[0] * (1.0f / 16384.0f);
+            dst->position[1] = (float)packed[1] * (1.0f / 16384.0f);
+            dst->position[2] = (float)packed[2] * (1.0f / 16384.0f);
+            packedA += 3;
+            packedB += 3;
+            vertexMap++;
+        }
     }
 }

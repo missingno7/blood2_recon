@@ -22530,7 +22530,8 @@
    "evidence": [
     "B2.0/2.1 raw-identical model245/1078/2787B spans; SDK33cd0/33dd0/34220 call-linked counterparts",
     "Verified model/anim/frame layouts, shortest-arc interpolation and hierarchy/auxiliary transform control flow",
-    "Released DMatrix/MatMul used; native calls B2fb60/SDKfae0; names and first root argument remain provisional"
+    "Released DMatrix/MatMul used; native calls B2fb60/SDKfae0; names and first root argument remain provisional",
+    "2026-10-31 H3 (lane opus-d3d2): node routine in Shogo debug statement order with the LT1 helpers (quat_Slerp, MAT_SET/MAT_COPY, VEC_LERP); Shogo Linux names model_CreateTransforms2 (0x3e710) and static model_RecurseAndCreateTransforms (0x3e2d0); model_InterpolateDVertices (0x3f200 / SDK 0x34d30) moved in from the retired OURS unit d3d_model_blend_frame.cpp (its literals sit in this unit's pool)"
    ],
    "native_bytes_b2": 4110,
    "source_status": "Canonical source: recovered bodies written-unproven; existing/new strict helpers are identified by gate/state facts, not by this label",
@@ -25413,20 +25414,6 @@
     }
    ]
   },
-  "recon/renderer/d3d/d3d_model_blend_frame.cpp": {
-   "origin": "binary-guided own",
-   "classification": "BINARY_GUIDED",
-   "base": {
-    "path": "recon/renderer/d3d/d3d_model_core.cpp",
-    "sha256": "2e66d63ac50fe6ed608f31a31b734375744efd1dcc963713fcfbc2e71dcf70d7",
-    "kind": "moved verbatim from the model draw file; own native unit"
-   },
-   "names": "File, function and field labels OURS",
-   "source_status": "Canonical ordinary source; strict claims solely gate/state facts; body written-unproven",
-   "evidence": [
-    "B2 0x3f200 / SDK 0x34d30: stack-only entry (no -Qip register entry), called by a plain stack call from ours_ModelHookDispatch (B2 0x10e70); not part of the 0x10630..0x12c01 model unit"
-   ]
-  },
   "recon/renderer/d3d/d3d_bind_world_texture.cpp": {
    "origin": "binary-guided own",
    "classification": "BINARY_GUIDED",
@@ -25870,11 +25857,12 @@
    "origin": "binary-guided own",
    "classification": "BINARY_DECOMPILED",
    "base": null,
-   "names": "Unit name d3d_model_quat.cpp and function labels OURS (split from d3d_model_pose.cpp); released DMatrix/quat_ConvertToMatrix ABI retained",
+   "names": "Unit name d3d_model_quat.cpp OURS; the 0x3e1d0 / SDK 0x33cd0 row carries its genuine identity quat_ConvertToMatrixTransposed (Shogo Linux ELF; engine copy strict at Server.dll 0x14e40)",
    "evidence": [
     "Native callers pass stack arguments to B2 0x3e1d0 / SDK 0x33cd0 (quaternion to matrix) and the MatMul copy B2 0xfb60 / SDK 0xfae0, while the pose routines use -Qip register entries: the two bodies cannot share the -Qip pose unit (lane opus-d3d, 2026-10-31)",
     "ours_D3DQuatToMatrix = released quat_ConvertToMatrix body (strict copy at 0xac10, transform.cpp) with transposed rotation stores",
-    "Split published through the reviewed manifest delta candidates/opus-unitgate/pose/manifest_delta_pose.json (both functions keep EXACT_MATCH at the same RVA/size under the new object)"
+    "Split published through the reviewed manifest delta candidates/opus-unitgate/pose/manifest_delta_pose.json (both functions keep EXACT_MATCH at the same RVA/size under the new object)",
+    "2026-10-31 H3 (lane opus-d3d2): the pose unit defines quat_ConvertToMatrixTransposed and MatMul inline; this unit keeps the linked conversion copy because native has 16 unidentified constant bytes after its constants (0x592a0 / SDK 0x4f180) that a single-unit layout cannot place"
    ],
    "source_status": "Canonical source: both functions strict (moved claims); unit boundary and name are a reconstruction hypothesis",
    "proofs": [

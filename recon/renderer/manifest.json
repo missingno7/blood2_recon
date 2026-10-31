@@ -2076,10 +2076,10 @@
    ],
    "functions": {
     "d3d.ren": {
-     "ours_D3DQuatToMatrix": "0x3e1d0"
+     "quat_ConvertToMatrixTransposed": "0x3e1d0"
     },
     "d3d.ren@sdk24.2a": {
-     "ours_D3DQuatToMatrix": "0x33cd0"
+     "quat_ConvertToMatrixTransposed": "0x33cd0"
     }
    },
    "include_dirs": [
@@ -2106,11 +2106,13 @@
    "functions": {
     "d3d.ren": {
      "ours_BlendAnimNode": "0x3e2d0",
-     "ours_BlendModelPose": "0x3e710"
+     "ours_BlendModelPose": "0x3e710",
+     "ours_BlendFrameVertices_03f200": "0x3f200"
     },
     "d3d.ren@sdk24.2a": {
      "ours_BlendAnimNode": "0x33dd0",
-     "ours_BlendModelPose": "0x34220"
+     "ours_BlendModelPose": "0x34220",
+     "ours_BlendFrameVertices_03f200": "0x34d30"
     }
    },
    "include_dirs": [
@@ -2366,35 +2368,6 @@
     "recon/libs/appheaders",
     "recon/libs/misc/common",
     "recon/engine/DE/win"
-   ],
-   "defines": {
-    "d3d.ren@sdk24.2a": [
-     "D3D_SDK242"
-    ]
-   },
-   "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O1 -Qip /MT",
-    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT"
-   }
-  },
-  {
-   "source": "recon/renderer/d3d/d3d_model_blend_frame.cpp",
-   "modules": [
-    "d3d.ren",
-    "d3d.ren@sdk24.2a"
-   ],
-   "functions": {
-    "d3d.ren": {
-     "ours_BlendFrameVertices_03f200": "0x3f200"
-    },
-    "d3d.ren@sdk24.2a": {
-     "ours_BlendFrameVertices_03f200": "0x34d30"
-    }
-   },
-   "include_dirs": [
-    "recon/renderer/include/renderer_jupiter",
-    "recon/renderer/include",
-    "recon/libs/appheaders"
    ],
    "defines": {
     "d3d.ren@sdk24.2a": [

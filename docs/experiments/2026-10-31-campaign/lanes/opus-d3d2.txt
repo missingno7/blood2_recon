@@ -1,0 +1,95 @@
+Lane opus-d3d2 (hard tier, Claude Opus 5.5), 2026-10-31 20:25-21:25. d3d.ren model block, Intel C++ 3.0 / 2.4.
+Nothing outside candidates/opus-d3d2/ was edited. search.py wrote four receipts (rounds 1-4). No promote, no git.
+
+RESULT: two promotable, nested packages (both safe: true, +3 strict rows in d3d.ren and +3 in d3d.ren@sdk24.2a, 0 losses).
+  Newly EXACT in both: ours_BlendAnimNode (d3d.ren 0x3e2d0, 1078 B; SDK 0x33dd0), ours_BlendModelPose (0x3e710,
+  2787 B; SDK 0x34220) and the pose unit's own MatMul COMDAT copy row (0xfb60 544 B; SDK 0xfae0 608 B).
+  Retained: d3d_model_quat.obj 0x3e1d0/0x33cd0 (renamed to the genuine quat_ConvertToMatrixTransposed) and
+  ours_Multiply4x4 0xfb60/0xfae0. No binding conflicts, protected_failures []. "regressed [missing]" in both receipts =
+  two UNPROVEN rows whose symbols no longer exist (invented ours_ApplyAuxiliaryMatrix; the old const-parent
+  decoration of ours_BlendAnimNode); no strict claim involved.
+
+  H3 (recommended; superset of H2, the faithful unit):
+    recon/results/20261031T201540397035Z-opus-d3d2-acd21556cafa.json  (round-4.json)
+    + model_GetNodeTransform compiled in the unit (unlinked) and model_InterpolateDVertices (ours_BlendFrameVertices_03f200)
+      moved in from the -O1 OURS unit d3d_model_blend_frame.cpp, which is retired: 0x3f200 191 -> 6 B differ
+      (SDK 0x34d30 14 -> 14 B), still non-strict (one store pair order, see 3).
+    python scripts/agent/promote.py --suite renderer --patch --tu recon/renderer/d3d/d3d_model_quat.cpp,recon/renderer/d3d/d3d_model_pose.cpp,recon/renderer/d3d/d3d_model_blend_frame.cpp candidates/opus-d3d2/h3/h3.patch.json --manifest-delta candidates/opus-d3d2/h3/manifest_delta_h3.json
+    files: h3/d3d_model_pose.cpp (7b86e9a5..), h3/d3d_model_quat.cpp (4d3fa137..), h3/h3.patch.json (3a7518ae..),
+    h3/manifest_delta_h3.json (b44999de..: rename_functions quat unit; move_functions ours_BlendFrameVertices_03f200
+    blend_frame -> pose; remove_tu blend_frame, delete_source).
+  H2 (minimal alternative, pose functions only):
+    recon/results/20261031T200723258969Z-opus-d3d2-11626c226af4.json  (round-3.json)
+    python scripts/agent/promote.py --suite renderer --patch --tu recon/renderer/d3d/d3d_model_quat.cpp,recon/renderer/d3d/d3d_model_pose.cpp candidates/opus-d3d2/h2/h2.patch.json --manifest-delta candidates/opus-d3d2/h2/manifest_delta_h2.json
+    files: h2/d3d_model_pose.cpp (befb75f8..), h2/d3d_model_quat.cpp (4d3fa137..), h2/h2.patch.json (f14cd213..),
+    h2/manifest_delta_h2.json (87377c84..: the rename op only).
+  Both deltas: base manifest.json 1cee86e3..; patch bases pose f1c42f99.., quat 72adb01c.. (CRLF kept).
+  Hand-integration follow-up (no delta op exists): model_CreateTransforms (and in H3 model_GetNodeTransform) are
+  compiled but were dropped by the original link; they appear as UNPROVEN rows without RVA. not_linked facts
+  {d3d.ren, d3d.ren@sdk24.2a} on d3d_model_pose.cpp would record that.
+
+1. WHAT CLOSED THE POSE UNIT (source evidence, each step measured)
+  a. Node routine (0x3e2d0 = Shogo model_RecurseAndCreateTransforms) in the statement form of the Shogo 2.2 debug
+     server body, as the engine copy already uses (recon/engine/DE/Shared/model_construct.cpp
+     ours_InterpolateAnimNodesRecursive): static mTemp/pKey1/pKey2/quat/scale/shift; genuine quat_Slerp from
+     quat_lt1.h (int counters -> native "mov eax,-4 ... inc eax; jne", acos expansion, double 1.0); conversion;
+     interpolated translation; "current = dest; MatMul(dest, parent, &local); dest++"; child loop; post-order
+     MAT_SET + MAT_COPY + MatMul. e6 (706 B differ) -> 0 B in d3d.ren with this form alone (pose/s2).
+  b. 0x3e1d0 is the LT1 quat_ConvertToMatrixTransposed(float*, float[4][4]) (Shogo Linux ELF name; engine copy strict
+     at Server.dll 0x14e40). Passing local.m (array parameter) instead of the OURS DMatrix* signature makes the
+     inlined copy in model_CreateTransforms2 address the local esp-relative as native does: BlendModelPose
+     2075 -> 112 B (pose/s3).
+  c. SDK 24.2a ModelNode view: child count +0x04, flags +0x36 (retail +0x34/+0x2e) -> SDK BlendAnimNode 3 -> 0 B.
+  d. Last residue (112 / 128 B, one x87 schedule in the last column of the second inlined MatMul, both compilers):
+     ICL's code generator schedules long blocks in regions of 100 IL ops (Proton IL dump via
+     -Qoption,2,-mP3OPT_show_debug_trace=TRUE -Qoption,2,-mP3OPT_pcg_debug_level=255: flag-4 block = regions of
+     92/75/75/34 scheduled instructions). Our float-array view added two address ops (addi a+0x50 / b+0x50) to the
+     block, which moved the 300-op boundary inside m[1][3]. Member access of two DVector fields with the released
+     VEC_LERP macro removes them: 112 -> 0 (d3d.ren), 128 -> 0 (SDK). Probe statements (diagnostic only, var/v6.py)
+     confirmed the boundary dependence. Proposed KB rule text in handoff.json (ICL-SCH-01).
+  e. Inert here (each compiled, no change): cursor spellings (++dest, dest+1, current-based MatMul), MAT_SET with
+     int/double constants, MAT_COPY via current[0], const/non-const parent, static/local declaration order, inline
+     vs __inline, extern prototype present/absent. Worse: struct copy mTemp=*current (577 B), MAT_COPY before the
+     scale/shift block (1396 B), memcpy (2135 B), "current = dest++" (BlendAnimNode 746 B).
+
+2. UNIT SHAPE: WHY TWO UNITS, NOT THE PLAIN P1 REVERT
+  - Round 1 (P1 revert + MatMul rename + quat move, one unit): recon/results/20261031T194059673754Z-opus-d3d2-cd3562a45950.json,
+    safe: false. Code was byte-equal, but d3d_model_pose.obj .data1 bound two bases (0x59290 for the conversion copy,
+    0x592a0 for the node routine) and SDK .bss bound inconsistently -> quat row CODEGEN_EQUIVALENT (loss).
+  - Native pool (d3d.ren .data1 0x59290..0x5933f; SDK 0x4f170..): [conversion 16][16 B: 0.0f 0.0f 1.0f 0.0f]
+    [model_CreateTransforms 36+4 @0x592b0][node 32 @0x592d8][model_CreateTransforms2 36+4 @0x592f8][32 B packet
+    like the node's @0x59320]. Our model_CreateTransforms (LT1 7-argument identity-parent variant, engine copy at
+    Client.exe 0x37870) reproduces its 36-byte packet exactly and makes the SDK .bss order native (percent, pKey2,
+    keys, pKey1, quat, mTemp, shift, scale). It is unreferenced in the renderer (dropped by the original link).
+  - The 16 bytes after the conversion packet are unidentified (tested: zero-chain spellings of the conversion change
+    its code; model_GetNodeTransform compiled after CT2 inlines the conversion, so it is not the trailing packet).
+    The two-unit arrangement keeps the linked conversion copy in d3d_model_quat.cpp (now the genuine name; a
+    16-byte pool of its own at 0x59290) and lets the pose unit's own copy resolve as a duplicate COMDAT
+    (CONTENT_EQUIVALENT_AMBIGUOUS, binds nothing). Every referenced pose literal then binds with one base 0x592a0.
+    Known deviation: the pose pool's first 16 bytes are our duplicate copy's packet (1.0 2.0 1.0 0.0) where native
+    has (0.0 0.0 1.0 0.0); no code reads them. If the unidentified packet is found, the one-unit shape (P1 revert)
+    becomes possible.
+
+3. model_InterpolateDVertices (H3)
+  - Evidence it belongs to this -O2 -Qip unit: native loop-head pad mov esi,esi (0x3f2ae, an -O2 feature); its literals
+    0x59344/0x59348 (SDK 0x4f224/0x4f228) follow the model_GetNodeTransform packet inside this unit's pool (not a new
+    16-aligned section); 0x3f200 directly follows CT2 as in the Shogo file order. In the unit: 191 -> 6 B (d3d.ren),
+    SDK 14 B as before; its references bind to the pose pool base (+0xa4/+0xa8) in both images.
+  - Residue (both compilers): packed[2]'s array store and its fild temp store come out temp-first; native stores the
+    array first (elements 0 and 1 match). Inert: all 6 packed orders x 6 position orders (p021 best), long/int,
+    no-cast, division, scale local, dst-first, increment orders, q14 operand order; worse: unsigned, pointer local,
+    interleaved conversions. Scheduler dump (h3sched log): the two stores are ready together; the temp store wins.
+
+4. NOT DONE
+  - Fallback units 0x1000 / 0x26d0, MeshSubmit 0x5250, shadow units: not attempted this window (pose closure took the
+    time; previous lane's unit A step 1 delta stays available, safe but neutral; it is independent of H2/H3).
+  - Genuine-name renames of the now-strict pose rows (model_RecurseAndCreateTransforms / model_CreateTransforms2)
+    need the callers' extern declarations (d3d_model_core.cpp, d3d_model_shadow_caller_28444.cpp) changed with them.
+  - The 16-byte native packet at 0x592a0 (0.0f 0.0f 1.0f 0.0f; SDK 0x4f180): with it identified, the one-unit shape
+    (conversion copy inside the pose unit, P1 revert) can bind; until then the two-unit arrangement stands.
+
+5. FILES (lane)
+  h3/ (recommended), h2/ (minimal), h1/ (round 2, safe, BlendAnimNode only), p1/ (round 1, unsafe), pose/ (scratch
+  variants s1..s7, x1..x4, q1..q3, o1), var/ (variant scripts v1..v13 and builds; v6 = diagnostic probes only),
+  tools/ (rc.py, sbs.py, pool.py, varrun.py, lastcol.py, iptrace.py, natdis.py), trace/ (inliner traces), obj/
+  (scratch objects, scheduler logs h1sched/h2sched/h3sched), round-1..4.json, handoff.json.

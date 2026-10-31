@@ -1,8 +1,10 @@
-// BINARY_DECOMPILED written-unproven split (lane opus-d3d, OURS unit name): the plain stack-entry routines the
-// model pose unit calls out of line. B2 d3d.ren 0x3e1d0 (quaternion to matrix) and the MatMul copy at 0xfb60
-// (SDK 24.2a 0x33cd0 / 0xfae0). Native callers pass stack arguments ([esp], [esp+4], [esp+8]) while the pose
-// routines themselves use -Qip register entries, so these two bodies cannot share the pose unit (in one -Qip
-// unit with their callers ICL gives them register entries). This is not original Monolith source.
+// BINARY_DECOMPILED written-unproven unit (lane opus-d3d, OURS unit name): the out-of-line copies the model pose
+// unit links against. B2 d3d.ren 0x3e1d0 is the LT1 quat_ConvertToMatrixTransposed (Shogo Linux ELF symbol
+// quat_ConvertToMatrixTransposed__FPfPA3_f; the engine copy is strict at Server.dll 0x14e40, model_construct.cpp) and
+// 0xfb60 the released matrix_ops.h MatMul (SDK 24.2a 0x33cd0 / 0xfae0). The pose unit expands both inside
+// model_CreateTransforms2 and emits its own COMDAT copies; this unit, linked first, supplies the kept copy of the
+// conversion (its 16-byte .data1 packet is the pool at 0x59290, directly before the pose unit's pool at 0x592a0).
+// This is not original Monolith source.
 
 #include <math.h>
 #include <stddef.h>
@@ -11,44 +13,47 @@
 
 typedef DMatrix OursMatrix4; // Released matrix ABI, shared with the verified renderer helper.
 
-// BINARY_DECOMPILED, RVA 0x3e1d0. The order of the matrix stores follows the
-// row-major DMatrix layout used by the surrounding renderer.
-// B2 d3d.ren 0x3e1d0: the released quat_ConvertToMatrix body (strict copy at 0xac10, transform.cpp)
-// with the rotation stores transposed (identical instruction stream; they go to m[j][i]); the zero chain is
-// the released one.
-void ours_D3DQuatToMatrix(const float *q, OursMatrix4 *matrix)
+// BINARY_DECOMPILED, RVA 0x3e1d0: the genuine LT1 body (as the engine copy; the zero chain is the released one).
+void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 {
-    float (*mat)[4] = matrix->m;
-    float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
+	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
 
-    s = 2.0f / ((q[0] * q[0]) + (q[1] * q[1]) +
-        (q[2] * q[2]) + (q[3] * q[3]));
+	// get the values for matrix calcuation...
+	s = 2.0f / ((pQuat[0] * pQuat[0]) + (pQuat[1] * pQuat[1]) +
+		(pQuat[2] * pQuat[2]) + (pQuat[3] * pQuat[3]));
 
-    xs = q[0] * s;
-    ys = q[1] * s;
-    zs = q[2] * s;
-    wx = q[3] * xs;
-    wy = q[3] * ys;
-    wz = q[3] * zs;
-    xx = q[0] * xs;
-    xy = q[0] * ys;
-    xz = q[0] * zs;
-    yy = q[1] * ys;
-    yz = q[1] * zs;
-    zz = q[2] * zs;
+	xs = pQuat[0] * s;
+	ys = pQuat[1] * s;
+	zs = pQuat[2] * s;
 
-    mat[0][0] = 1.0f - (yy + zz);
-    mat[1][0] = xy - wz;
-    mat[2][0] = xz + wy;
+	wx = pQuat[3] * xs;
+	wy = pQuat[3] * ys;
+	wz = pQuat[3] * zs;
 
-    mat[0][1] = xy + wz;
-    mat[1][1] = 1.0f - (xx + zz);
-    mat[2][1] = yz - wx;
-    mat[0][2] = xz - wy;
-    mat[1][2] = yz + wx;
-    mat[2][2] = 1.0f - (xx + yy);
-    mat[0][3] = mat[1][3] = mat[2][3] = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
-    mat[3][3] = 1.0f;
+	xx = pQuat[0] * xs;
+	xy = pQuat[0] * ys;
+	xz = pQuat[0] * zs;
+
+	yy = pQuat[1] * ys;
+	yz = pQuat[1] * zs;
+
+	zz = pQuat[2] * zs;
+
+	// Fill in matrix
+	mat[0][0] = 1.0f - (yy + zz);
+	mat[1][0] = xy - wz;
+	mat[2][0] = xz + wy;
+
+	mat[0][1] = xy + wz;
+	mat[1][1] = 1.0f - (xx + zz);
+	mat[2][1] = yz - wx;
+
+	mat[0][2] = xz - wy;
+	mat[1][2] = yz + wx;
+	mat[2][2] = 1.0f - (xx + yy);
+
+	mat[0][3] = mat[1][3] = mat[2][3] = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
+	mat[3][3] = 1.0f;
 }
 
 // The target calls the existing MatMul helper (B2 +fb60, SDK +fae0).
