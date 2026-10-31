@@ -461,6 +461,30 @@ DRESULT CSoundBuffer::Convert16To8(DBYTE *pDest, DBYTE *pSource, DDWORD nSize)
 // its truth value follows the target helper at 0x5df20 (1 means valid RIFF/WAVE
 // fmt and data chunks were found; 0 means failure).
 
+// OURS: stand-in for the header-inline CSoundMgr::GetStreamingBufferSize(CStreamingSoundBuffer &) (Shogo Mac name:
+// a 256-byte member that calls CSoundBuffer::GetWaveFormat; CStreamingSoundBuffer::Init/Reload and CStreamingData::Init
+// call GetSoundMgr()->GetStreamingBufferSize). Client.exe expands it in Init 0x5e170 and Reload 0x5e4c0 (the same block
+// as CSoundStream::Init) with a separate return temporary (return 0 / return size), the manager fetched before the null
+// test. It is a static function here because CSoundMgr declares no member for it (a header declaration costs front-end
+// ids in every includer of soundmgr.h); the body is binary-guided.
+static inline DDWORD soundbuffer_GetStreamingBufferSize(CSoundMgr *pSoundMgr, CStreamingSoundBuffer &soundBuffer)
+{
+    WAVEFORMATEX *pWaveFormat;
+    DDWORD dwBufferSize;
+
+    pWaveFormat = soundBuffer.GetWaveFormat();
+    if (!pWaveFormat)
+        return 0;
+
+    AIL_lock();
+    dwBufferSize = AIL_minimum_sample_buffer_size(pSoundMgr->m_hDigDriver, pWaveFormat->nSamplesPerSec, soundBuffer.m_nSampleType);
+    AIL_unlock();
+    dwBufferSize = DMAX(dwBufferSize, 10240);
+    dwBufferSize = DMAX(dwBufferSize, (DDWORD)(pWaveFormat->nAvgBytesPerSec * pSoundMgr->m_fMinStreamTime * 0.5f));
+    dwBufferSize -= dwBufferSize % pWaveFormat->nBlockAlign;
+    return dwBufferSize;
+}
+
 CStreamingSoundBuffer::CStreamingSoundBuffer()
     : CSoundBuffer()
 {
@@ -480,7 +504,7 @@ DRESULT CStreamingSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
     Term();
 
     m_pFileIdent = &fileIdent;
-    m_dwFlags = dwFlags | SOUNDBUFFERFLAG_TOUCHED;
+    m_dwFlags = dwFlags;                    // no SOUNDBUFFERFLAG_TOUCHED here (Client.exe 0x5e170)
     m_pStream = cf_OpenFileIdent(g_pClientMgr->m_hFileMgr, m_pFileIdent);
     if (!m_pStream)
     {
@@ -500,45 +524,23 @@ DRESULT CStreamingSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
         return LT_ERROR;
     }
 
-    // LT1 recognizes exactly the four ordinary PCM channel/width combinations
-    // below.  This is the target's (channels + 1) * bits / 8 discriminator.
-    const DDWORD bytesPerFrameSample =
-        ((static_cast<DDWORD>(m_WaveFormat.nChannels) + 1) *
-            m_WaveFormat.wBitsPerSample) >> 3;
-    switch (bytesPerFrameSample)
+    // (channels + 1) * bits / 8 on the signed expression (native sar).
+    switch (((m_WaveFormat.nChannels + 1) * m_WaveFormat.wBitsPerSample) >> 3)
     {
-    case 2: m_nSampleType = 0; break; // mono, 8 bit
-    case 4: m_nSampleType = 1; break; // mono, 16 bit
-    case 3: m_nSampleType = 2; break; // stereo, 8 bit
-    case 6: m_nSampleType = 3; break; // stereo, 16 bit
+    case 2: m_nSampleType = 0; break;
+    case 4: m_nSampleType = 1; break;
+    case 3: m_nSampleType = 2; break;
+    case 6: m_nSampleType = 3; break;
     default:
-        // Invalid widths/channels go through the derived virtual Term slot.
         Term();
         return LT_ERROR;
     }
 
+    // Binary-guided: the parenthesised quotient is the spelling that reproduces the native x87 schedule here.
     m_dwDuration = static_cast<DDWORD>(
-        (1000.0f * static_cast<float>(m_dwFileSize) /
-            static_cast<float>(m_WaveFormat.nAvgBytesPerSec)) + 0.5f);
+        (m_dwFileSize * 1000.0f / m_WaveFormat.nAvgBytesPerSec) + 0.5f);
 
-    CSoundMgr *pSoundMgr = GetSoundMgr();
-    AIL_lock();
-    DDWORD minBufferSize = static_cast<DDWORD>(AIL_minimum_sample_buffer_size(
-        pSoundMgr->m_hDigDriver, m_WaveFormat.nSamplesPerSec, m_nSampleType));
-    AIL_unlock();
-    if (minBufferSize <= 0x2800)
-        minBufferSize = 0x2800;
-
-    DDWORD timeBufferSize = static_cast<DDWORD>(
-        static_cast<float>(m_WaveFormat.nAvgBytesPerSec) *
-        pSoundMgr->m_fMinStreamTime * 0.5f);
-    if (minBufferSize <= timeBufferSize)
-        minBufferSize = timeBufferSize;
-
-    const DDWORD blockAlign = m_WaveFormat.nBlockAlign;
-    m_dwDataSize = minBufferSize - (minBufferSize % blockAlign);
-    m_dwDataEnd = m_dwDataStart + m_dwFileSize;
-
+    m_dwDataSize = soundbuffer_GetStreamingBufferSize(GetSoundMgr(), *this);
     if (m_dwDataSize == 0)
     {
         // As above, retail releases but does not null the stored stream pointer.
@@ -553,19 +555,20 @@ DRESULT CStreamingSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
     g_dwSoundMemory += m_dwDataSize;
     m_pStream->Read(m_pFileData, m_dwDataSize);
 
+    m_dwDataEnd = m_dwDataStart + m_dwFileSize;
     m_SoundInfo.format = m_WaveFormat.wFormatTag;
-    m_SoundInfo.data_ptr = m_pFileData;
     m_SoundInfo.data_len = m_dwFileSize;
     m_SoundInfo.rate = m_WaveFormat.nSamplesPerSec;
     m_SoundInfo.bits = m_WaveFormat.wBitsPerSample;
     m_SoundInfo.channels = m_WaveFormat.nChannels;
-    m_SoundInfo.samples = m_dwFileSize / blockAlign;
-    m_SoundInfo.block_size = blockAlign;
+    m_SoundInfo.samples = m_dwFileSize / m_WaveFormat.nBlockAlign;
+    m_SoundInfo.block_size = m_WaveFormat.nBlockAlign;
+    m_SoundInfo.data_ptr = m_pFileData;
     m_SoundInfo.initial_ptr = m_pFileData;
 
-    m_pFileIdent->m_pData = this;
     if (g_DebugLevel >= 2)
         dsi_PrintToConsole("Loaded sound file %s", m_pFileIdent->m_Filename);
+    m_pFileIdent->m_pData = this;
     return LT_OK;
 }
 
@@ -620,10 +623,8 @@ DRESULT CStreamingSoundBuffer::Reload()
         return LT_ERROR;
     }
 
-    const DDWORD bytesPerFrameSample =
-        ((static_cast<DDWORD>(m_WaveFormat.nChannels) + 1) *
-            m_WaveFormat.wBitsPerSample) >> 3;
-    switch (bytesPerFrameSample)
+    // (channels + 1) * bits / 8 on the signed expression (native sar).
+    switch (((m_WaveFormat.nChannels + 1) * m_WaveFormat.wBitsPerSample) >> 3)
     {
     case 2: m_nSampleType = 0; break;
     case 4: m_nSampleType = 1; break;
@@ -634,28 +635,11 @@ DRESULT CStreamingSoundBuffer::Reload()
         return LT_ERROR;
     }
 
+    // Binary-guided: the parenthesised quotient is the spelling that reproduces the native x87 schedule here.
     m_dwDuration = static_cast<DDWORD>(
-        (1000.0f * static_cast<float>(m_dwFileSize) /
-            static_cast<float>(m_WaveFormat.nAvgBytesPerSec)) + 0.5f);
+        (m_dwFileSize * 1000.0f / m_WaveFormat.nAvgBytesPerSec) + 0.5f);
 
-    CSoundMgr *pSoundMgr = GetSoundMgr();
-    AIL_lock();
-    DDWORD minBufferSize = static_cast<DDWORD>(AIL_minimum_sample_buffer_size(
-        pSoundMgr->m_hDigDriver, m_WaveFormat.nSamplesPerSec, m_nSampleType));
-    AIL_unlock();
-    if (minBufferSize <= 0x2800)
-        minBufferSize = 0x2800;
-
-    DDWORD timeBufferSize = static_cast<DDWORD>(
-        static_cast<float>(m_WaveFormat.nAvgBytesPerSec) *
-        pSoundMgr->m_fMinStreamTime * 0.5f);
-    if (minBufferSize <= timeBufferSize)
-        minBufferSize = timeBufferSize;
-
-    const DDWORD blockAlign = m_WaveFormat.nBlockAlign;
-    m_dwDataSize = minBufferSize - (minBufferSize % blockAlign);
-    m_dwDataEnd = m_dwDataStart + m_dwFileSize;
-
+    m_dwDataSize = soundbuffer_GetStreamingBufferSize(GetSoundMgr(), *this);
     if (m_dwDataSize == 0)
     {
         m_pStream->Release();
@@ -669,17 +653,17 @@ DRESULT CStreamingSoundBuffer::Reload()
     g_dwSoundMemory += m_dwDataSize;
     m_pStream->Read(m_pFileData, m_dwDataSize);
 
+    m_dwDataEnd = m_dwDataStart + m_dwFileSize;
     m_SoundInfo.format = m_WaveFormat.wFormatTag;
-    m_SoundInfo.data_ptr = m_pFileData;
     m_SoundInfo.data_len = m_dwFileSize;
     m_SoundInfo.rate = m_WaveFormat.nSamplesPerSec;
     m_SoundInfo.bits = m_WaveFormat.wBitsPerSample;
     m_SoundInfo.channels = m_WaveFormat.nChannels;
-    m_SoundInfo.samples = m_dwFileSize / blockAlign;
-    m_SoundInfo.block_size = blockAlign;
+    m_SoundInfo.samples = m_dwFileSize / m_WaveFormat.nBlockAlign;
+    m_SoundInfo.block_size = m_WaveFormat.nBlockAlign;
+    m_SoundInfo.data_ptr = m_pFileData;
     m_SoundInfo.initial_ptr = m_pFileData;
 
-    m_pFileIdent->m_pData = this;
     if (g_DebugLevel >= 2)
         dsi_PrintToConsole("Loaded sound file %s", m_pFileIdent->m_Filename);
     return LT_OK;

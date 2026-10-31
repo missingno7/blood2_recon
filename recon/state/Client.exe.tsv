@@ -582,7 +582,9 @@ SoundBuffer.obj	??_GCSoundBuffer@@UAEPAXI@Z	0x5d900	32	EXACT_MATCH	recon/engine/
 SoundBuffer.obj	??_GCStreamingSoundBuffer@@UAEPAXI@Z	0x5e130	32	EXACT_MATCH	recon/engine/units/engine_avp2/SoundBuffer.cpp
 SoundBuffer.obj	?Convert16To8@CSoundBuffer@@QAEKPAE0K@Z	0x5e0e0	48	EXACT_MATCH	recon/engine/units/engine_avp2/SoundBuffer.cpp
 SoundBuffer.obj	?Init@CSoundBuffer@@UAEKAAUFileIdentifier_t@@K@Z	0x5d930	640	EXACT_MATCH	recon/engine/units/engine_avp2/SoundBuffer.cpp
+SoundBuffer.obj	?Init@CStreamingSoundBuffer@@UAEKAAUFileIdentifier_t@@K@Z	0x5e170	736	EXACT_MATCH	recon/engine/units/engine_avp2/SoundBuffer.cpp
 SoundBuffer.obj	?Reload@CSoundBuffer@@UAEKXZ	0x5dcb0	624	EXACT_MATCH	recon/engine/units/engine_avp2/SoundBuffer.cpp
+SoundBuffer.obj	?Reload@CStreamingSoundBuffer@@UAEKXZ	0x5e4c0	720	EXACT_MATCH	recon/engine/units/engine_avp2/SoundBuffer.cpp
 SoundBuffer.obj	?Term@CSoundBuffer@@UAEXXZ	0x5dbb0	144	EXACT_MATCH	recon/engine/units/engine_avp2/SoundBuffer.cpp
 SoundBuffer.obj	?Term@CStreamingSoundBuffer@@UAEXXZ	0x5e450	64	EXACT_MATCH	recon/engine/units/engine_avp2/SoundBuffer.cpp
 SoundBuffer.obj	?Unload@CSoundBuffer@@UAEKXZ	0x5dc40	112	EXACT_MATCH	recon/engine/units/engine_avp2/SoundBuffer.cpp

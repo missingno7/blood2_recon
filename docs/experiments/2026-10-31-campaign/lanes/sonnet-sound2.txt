@@ -1,0 +1,168 @@
+LANE sonnet-sound2 -- remaining Client sound rows (Client.exe /O2 only)
+Worker: Sonnet 5.5 (medium tier), 2026-10-31 19:56-21:35 local. Writes only under candidates/sonnet-sound2/ (plus the recon/results
+receipts that search.py creates). No promote, no git writes, no sub-agents, compiles one at a time.
+Baseline: canonical SoundBuffer.cpp / SoundInstance.cpp / SoundMgr.cpp / soundbuffer.h / soundinstance.h / soundmgr.h unchanged
+during the lane (cmp against base/ before every search).
+
+======================================================================================================================
+1. OUTCOME
+======================================================================================================================
+A. CLOSED, strict-safe: CStreamingSoundBuffer::Init (672 B, 578 differing) and ::Reload (688 B, 544 differing) -> EXACT.
+   Package: ONE file, no header edit.
+     candidates/sonnet-sound2/winner/SoundBuffer.cpp   -> recon/engine/units/engine_avp2/SoundBuffer.cpp
+   search.py (round-1.json): recon/results/20261031T191644009775Z-sonnet-sound2-8adfacdacc8f.json
+     python scripts/agent/search.py --tu SoundBuffer.cpp candidates/sonnet-sound2/x2/SoundBuffer.cpp --meta candidates/sonnet-sound2/round-1.json
+     Client.exe: newly_strict 2, unchanged_strict 14, regressed 0, reference_failures 0, structural_mismatches 0, safe = true
+     (SoundBuffer.obj 14 -> 16 strict; x2/SoundBuffer.cpp == winner/SoundBuffer.cpp).
+   Promote: python scripts/agent/promote.py --tu SoundBuffer.cpp candidates/sonnet-sound2/winner/SoundBuffer.cpp
+
+B. FOUND, gate needs the coordinator: CSoundMgr::CSoundMgr (784 B, 527 differing) -> EXACT with a genuine two-edit packet.h
+   change (CPacket constructor store order + LMessageImpl DVector member). It also makes Packet.obj!packet_Get, NetMgr.obj
+   ??0CPacket and the CMoArray<BYTE>::Init copies in SoundMgr.obj / Packet.obj strict. The gate says safe = false because two
+   duplicate-COMDAT rows (SoundMgr.obj!_InitArray, Packet.obj!_InitArray, 0x27d60) disappear, as they must (native Init
+   0x27190 has _InitArray and SetSize inlined), and 13 further rows show CODEGEN_EQUIVALENT in the bail-out stage (see 3d).
+   Package: candidates/sonnet-sound2/pk1/packet.h (-> recon/libs/packet/packet.h), patch pk1/pkg.json, includer list pk1/tus.txt.
+   Details in section 3.
+
+C. NOT closed (levers measured, section 4): CSoundMgr::Update (4 B; 1 B in the file-manager configuration), CSoundInstance::Init
+   375 B / Reload 107 B, CSoundInstance::StartRendering 44 B.
+
+======================================================================================================================
+2. PER-ROW BEFORE / AFTER (bytes = differing bytes of the function against the oracle, gate layout via compiler_kb.py try)
+======================================================================================================================
+row                                  size   before  after   state
+CStreamingSoundBuffer::Init          672    578     0       EXACT, search safe=true (A)
+CStreamingSoundBuffer::Reload        688    544     0       EXACT, search safe=true (A)
+CSoundMgr::CSoundMgr                 784    527     0       EXACT with pk1 packet.h; gate: see 3d (B)
+CSoundMgr::Update                    2144   4       4       unchanged; 1 B with the file-manager header in soundbuffer.h (x1/), identical with pk1
+CSoundInstance::Init                 448    375     375     unchanged
+CSoundInstance::Reload               192    107     107     unchanged (H1 allocator hypothesis: 104, see 4b)
+CSoundInstance::StartRendering       640    44      44      unchanged (entry-check variants, c2trace shift: no zero-difference perturbation)
+Strict totals in the claimed unit: SoundBuffer.obj 14 -> 16.  With pk1 (Client): SoundMgr.obj 48 -> 49 (ctor + Init gained, _InitArray
+copy gone), NetMgr.obj +1, Packet.obj +2 gained (Init, packet_Get) and -1 (_InitArray copy).
+
+======================================================================================================================
+3. WHAT WAS FOUND
+======================================================================================================================
+3a. CStreamingSoundBuffer::Init / Reload (A) -- hypothesis -> result
+  Native 0x5e170 / 0x5e4c0 (listings in work/sbinit.native.asm, work/sbreload.native.asm). Facts used, each from the asm:
+   - m_dwFlags = dwFlags (no SOUNDBUFFERFLAG_TOUCHED), print "Loaded sound file" BEFORE m_pFileIdent->m_pData = this (Init);
+     Reload has no m_pData store at all (ours had one).
+   - switch on the SIGNED expression ((nChannels + 1) * wBitsPerSample) >> 3 (sar), not a DDWORD temporary.
+   - the minimum-buffer-size block is the inline expansion of the Shogo Mac member CSoundMgr::GetStreamingBufferSize(
+     CStreamingSoundBuffer &) (256-byte member between GetReverbProperties and the GetWaveFormat copy, calls GetWaveFormat;
+     Mac CStreamingSoundBuffer::Init/Reload and CStreamingData::Init call GetSoundMgr()->GetStreamingBufferSize): GetSoundMgr()
+     is fetched BEFORE the GetWaveFormat null test, "return 0" / "return size" go through a result temporary (native `xor eax,eax`
+     / `mov eax,edi` at the join). An if/else with one variable (the form of the strict CSoundStream::Init) gives 226 B; a helper
+     function with two returns gives 5 B.
+   - m_dwDataEnd = m_dwDataStart + m_dwFileSize and the SoundInfo stores come after the stream Read, in the AVP2 statement order
+     (format, data_len, rate, bits, channels, samples, block_size, data_ptr, initial_ptr); c2 schedules the store order itself.
+   - last 5 B (a swapped `mov edx,[esi+0x20]` / `xor eax,eax` pair before the x87 conversion): duration spelled
+     `(m_dwFileSize * 1000.0f / nAvgBytesPerSec) + 0.5f` (the parenthesised quotient). Variants with the const first, the
+     addend first, an explicit (float) cast: 5 B (x2/spec_dur.py). No count window reaches it (vc5phase scan end/top 0..70: no
+     function changes status), so it is source form, not context.
+  Measured path (Init, Reload alike): 578/544 -> 226 (fold the helper block, signed switch, no TOUCHED, store order) -> 5 -> 0.
+  Design note: the helper is `static inline DDWORD soundbuffer_GetStreamingBufferSize(CSoundMgr *, CStreamingSoundBuffer &)`
+  placed before the CStreamingSoundBuffer constructor (OURS comment with the Mac provenance). It is a TU-local stand-in for the
+  header inline member: a declaration in soundmgr.h would cost front-end ids in every includer (clientde_impl SendToServer
+  tolerates <= ~22), whereas SoundBuffer.cpp now sits in the high window (r2: +261 file-manager ids) and tolerates K = 0..70 ids
+  at top and end (scan on the final file: 16 functions, 0 change status). A genuine member in soundmgr.h plus a completed
+  shared soundbuffer.h is therefore feasible for SoundBuffer.cpp but untested for the other four includers; this file does not
+  need it. Also tried (inert): hand-expanding the block in each function (226 B), caching blockAlign in a local.
+  Provenance for recon/provenance.json: AVP2 soundbuffer.cpp structure, Shogo Mac GetStreamingBufferSize name/shape, binary-guided
+  (Client.exe 0x5e170 / 0x5e4c0); helper name OURS.
+
+3b. CSoundMgr::CSoundMgr (B) -- the cause was the per-caller inline budget, fed by packet.h
+  Native ctor (work/smctor.native.asm) calls CMoArray<BYTE>::Clear (0x4211e0) AND ::Init (0x427190) out of line; ours expanded
+  Init (Term -> SetSize, _InitArray, SetSize: 3 extra calls, 527 B). Diagnostics (x4/spec_ctor*.py): ONE extra dl_InitList
+  expansion in the body flips Init to a call (470 B), twelve plain assignments flip it too and also inline Clear, so the margin
+  in ours is a single small unit (VC5 per-caller budget, docs/vc5_phase_model.md section 4). Which genuine unit is missing:
+  Shogo Mac __ct__7CPacketFv calls __ct__6RefObj, __ct__12LMessageImplFv, __ct__27CMoArray<Uc,12DefaultCache>Fv and Init, and
+  __ct__12LMessageImplFv calls __ct__8LMessageFv AND __ct__11_CVector<f>Fv: LMessageImpl contains a DVector (Talon/AVP2
+  packet.h: `LTVector m_Pos` at +0x20, after m_MsgType/m_pClient/m_hSender/m_hObject/m_MsgID). packet.h (OURS) declares that
+  area as DDWORD m_Unknown0C[8], so the empty _CVector() expansion that every embedded CPacket construction pays is missing.
+  Second half: AVP2 packet.h has CPacket() { m_Unknown3A = 1; m_ErrorFlags = 0; Init(...) } -- the native inline copy stores
+  +0x3a before +0x40, packet.h had the two statements the other way round.
+  pk1/packet.h = canonical packet.h with (1) the two statements swapped, (2) `DDWORD m_Unknown0C[5]; DVector m_Unknown20;`
+  (+0x0c..+0x1f, +0x20; sizeof unchanged, all offsets unchanged; serverde_impl/visit_pvs cast &m_Unknown0C, still compile).
+  Result: CSoundMgr::CSoundMgr 0 B (SoundMgr.cpp unchanged). Each half alone: swap only = neutral (pk2: ctor stays 527 B; search round-3 safe=true, 0 newly strict, 5 TUs);
+  DVector only = ctor 9 B, only the +0x3a/+0x40 store order (pk3).
+
+3c. Independent confirmations of 3b (53 packet.h includers, search round-2):
+  peer gains, Client.exe: SoundMgr.obj ??0CSoundMgr, SoundMgr.obj Init@CMoArray<BYTE>, Packet.obj Init@CMoArray<BYTE>,
+  Packet.obj packet_Get (previously non-strict), NetMgr.obj ??0CPacket. Server.dll: newly_strict 0, unchanged_strict 1087 (regressed 9: see 3d). Object-local screens (work/screen.py over the includers, v1 header): only NetMgr (+0CPacket) and SoundMgr change.
+
+3d. Gate result of the packet.h package and how to read it
+  python scripts/agent/search.py --patch --tu <53 TUs: pk1/tus.txt> candidates/sonnet-sound2/pk1/pkg.json --meta round-2.json
+  recon/results/20261031T193902218941Z-sonnet-sound2-4b767eaf3779.json, stage "local-TU/accepted-byte-loss", safe = false.
+   Client.exe: newly_strict 5, unchanged_strict 1505, regressed 6, reference_failures 4, structural_mismatches 4.
+   Server.dll: newly_strict 0, unchanged_strict 1087, regressed 9, reference_failures 9.
+  Regressed rows (receipt-facts): Client SoundMgr.obj!_InitArray and Packet.obj!_InitArray EXACT -> MISSING (duplicate COMDAT
+  copies of the 32-byte CMoArray<BYTE>::_InitArray at 0x27d60; five other objects keep a strict copy, and native Init 0x27190
+  inlines _InitArray, so these two copies were artifacts of the old inline decision -> ledger_identity_migrations.tsv retirement
+  as done for the other duplicates); Client ServerMgr.obj!Term/sm_PingObjectsFromObject/sm_SendToVisibleClients and s_client.obj!
+  sm_UpdateClientInWorld, Server s_client.obj (sm_AttachClient, UpdateMeasure, VisitPVSRequest ctor, _$E2, _$E3, WriteType<G,E,M,K>)
+  EXACT -> CODEGEN_EQUIVALENT ("binding not bijective"; engverify.py:347).
+  Evidence that these 13 are an artifact of the bail-out stage and not byte changes (hypothesis, not proof):
+   - s_client.obj of Server.dll compiled with the header has the identical function list and sizes (work/sc_base.txt vs sc_pk3.txt);
+     CServerMgr::Term diff against native is empty with the header (work/smterm.*); object-local peers screens: 0 lost.
+   - Claims that lose no accepted row go to the whole-module stage with 0 regressions: {NetMgr.cpp} (Client +1), {s_client.cpp},
+     {ServerMgr.cpp}, {s_client.cpp,ServerMgr.cpp}. The 13 appear only when the claim contains a TU that loses an accepted row
+     ({SoundMgr}, {Packet}, or {Packet,NetMgr,s_client}, {SoundMgr,s_client,ServerMgr}); {SoundMgr.cpp} alone with pk1 gives
+     newly_strict 2, regressed 1 (the _InitArray copy) (recon/results/20261031T200322307506Z-sonnet-sound2-8bee56c9c487.json).
+  Suggested next step for the coordinator: add the two retirements to recon/ledger_identity_migrations.tsv, e.g.
+   Client.exe  SoundMgr.obj  ?_InitArray@?$CMoArray@EVDefaultCache@@@@AAEXG@Z  NetMgr.obj  ?_InitArray@?$CMoArray@EVDefaultCache@@@@AAEXG@Z  0x27d60  32  native Init 0x27190 inlines _InitArray; copy not emitted in SoundMgr.obj
+   Client.exe  Packet.obj    (same symbol)  NetMgr.obj  (same)  0x27d60  32  same
+  then run the 53-TU claim again (or promote.py --patch --tu <pk1/tus.txt> pk1/pkg.json) and look for the whole-module stage; if
+  CODEGEN_EQUIVALENT rows remain, `engverify` problems for sm_UpdateClientInWorld name the symbol whose binding is not bijective.
+
+======================================================================================================================
+4. NOT CLOSED -- evidence and levers (do not repeat without new evidence)
+======================================================================================================================
+4a. CSoundMgr::Update (4 B; four Insert<BYTE> SIB bytes; 1 B = `mov [eax+ebp-1],cl` vs `[ebp+eax-1]` at 0x6c1 once the file-manager
+  header is in soundbuffer.h's chain, reproduced with x1/soundbuffer.h). pk1 (inline ctor budget, CPacket header) leaves it
+  at 4 B / 1 B. Not a count window (previous lane: K 0..140 flat; scans here not repeated). Per VC5-CTX-12 and the opus-packet
+  walk model the key is decided inside the Insert -> Append inline walk (bucket 306/505 vs 945/860); only a non-uniform genuine
+  change (what precedes the first Insert copy: ctor/packet inline topology) could move it. Open.
+  New measurements: the Shogo Mac Update calls CPacket::WriteWord(unsigned short) (full Mac call list decoded past the capstone stop:
+  ResetWrite ... GetHSoundDE, WriteWord), i.e. the LT1 typed wrapper, which packet.h defines only under OURS guards. Diagnostic (x5/spec_upd.py,
+  never a candidate): WriteWord + the __LT1_PACKET_MEMBERS__ guard on the canonical header -> 1 B; WriteWord + __NETMGR_PACKET_ACCESSORS__ -> 4 B;
+  with the file-manager soundbuffer.h (x1) base 1 B but WriteWord+LT1 guard 4 B (the four SIB decisions trade places with the context).
+  vc5phase scan top/end K = 0..48 on the WriteWord+LT1 configuration (x5/SoundMgr_ww.cpp): 51 functions, no change of status, Update never 0 B.
+4b. CSoundInstance::Init / Reload (early-copy sb_Allocate). Native Reload keeps `mov edi,eax` right after each `test eax,eax` of the
+  free-list head and has no `xor edi,edi` (the null path just joins), whereas df_Open (strict, same struct_bank.h) has the early copy
+  AND the xor. Tested with a struct_bank.h overlay (x3/): H1 `if (!pRet) page(); if (pRet) pop; return pRet` gives the native control
+  flow (second null test folded into `je`) but loads straight into edi: Reload 107 -> 104, Init 375 -> 374; H2 (`return pRet` in the
+  null path): inert. The remaining difference is the web split (load in eax, copy to edi), i.e. which source shape the original
+  inline allocator had; a shared-header body change is not justified by df_Open / CreateBuffer. Open (next discriminator:
+  c2trace colour on a micro with the ObjectBank<CStreamingData> member usage).
+4c. CSoundInstance::StartRendering (44 B): zero register ecx natively, eax in ours, the buffer pointer eax vs ecx. Entry-check
+  variants (|| form, nested ifs, local first/after, buffer check first, == 0): 44/44/489/63/67/44 (x5/spec_sr.py). c2trace shift
+  (capture ss2sr): "zero-difference shifts: none of 56 perturbations" -- not a temp-rotor shift, so not a count/rotor residue.
+4d. Header work not needed for A: GetStreamingBufferSize as a CSoundMgr member needs a completed shared soundbuffer.h
+  (GetWaveFormat, m_nSampleType named) and costs ids in clientde_impl (window <= ~22); only worth doing together with
+  CStreamingData-style users in SoundInstance.cpp (CSoundStream::Init is strict as written and was left alone).
+
+======================================================================================================================
+5. FALSIFIED / INERT FAMILIES
+======================================================================================================================
+ - hand-expanded GetStreamingBufferSize with an if/else single variable (226 B); caching blockAlign; unsigned temp for the switch.
+ - duration spellings: const-first, addend-first, (float) cast, `/ (avg / 1000.0f)` (338 B).
+ - explicit `LMessageImpl() {}` constructor in addition to the DVector member: identical to the member alone (packet_v2 = v1).
+ - extra plain statements / expansions in the CSoundMgr ctor as budget probes (diagnostics only, never kept).
+ - StartRendering entry-check variants (4c); sb_Allocate body variants H1/H2 (4b).
+
+======================================================================================================================
+6. FILES (candidates/sonnet-sound2/)
+======================================================================================================================
+ winner/SoundBuffer.cpp            promotable (A); x2/ holds the generator inputs (init_c.txt, reload_c.txt, hlp_c.txt, specs)
+ pk1/                              packet.h + pkg.json + tus.txt (B, needs retirements);  pk2/ swap only (neutral, safe);  pk3/ DVector only
+ round-1..4.json                   search metas (round-1 A, round-2 pk1 53 TUs, round-3 pk2, round-4 pk3 and bisections)
+ base/                             pristine copies of the six sound sources at lane start
+ x1/ x3/ x4/ x5/                   Update file-manager overlay, struct_bank hypotheses, ctor budget diagnostics + packet variants, StartRendering variants
+ work/                             lst.py (full native/ours listing + diff, --funcs), var.py (variant batches via try), gen.py (function replacement),
+                                   screen.py (object-local peers over the includers of a header), Mac call lists mac_*.txt, listings/diffs
+Handoff receipt (context.py record, return.json): recon/results/20261031T200935838903Z-sonnet-sound2-ad4258437cf3.json
+Images compiled/verified: Client.exe (all TUs here), Server.dll for the packet.h includers (search rounds 2-4). Renderer/driver images untouched.
+Friction: compiler_kb.py try --pkg refuses ambiguous names (soundbuffer.h exists twice): use --overlay recon/REL=PATH; --peers aborts on
+objects with ambiguous duplicate COMDAT copies (ServerMgr, Packet, ClientMgr, serverde_impl, MoveObject): only search.py can check those.
