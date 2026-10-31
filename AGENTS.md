@@ -33,8 +33,8 @@ Do not touch assets, other workers' scratch, or constitution rules without an ex
 Coordinator-only `context.py gc --apply` deletes only archive-proven disposable artifacts.
 
 Models (recon/routing.json): three tiers, each with a Codex worker (`cx`, codex-workers skill) and a
-native Claude agent as equal peers: mechanical = gpt-6-luna xhigh / Haiku 5.5 (default); medium =
-gpt-6.1-terra high / Sonnet 5.5; hard shared blockers = gpt-6.1-sol high / Opus 5.5, which hand
+native Claude agent as peers: mechanical = gpt-6-luna xhigh / Haiku 5.5 (default); medium =
+Sonnet 5.5 (lead) / gpt-6.1-terra high (cheaper, well-scoped tasks); hard shared blockers = gpt-6.1-sol high / Opus 5.5, which hand
 repetitive application back down. Split independent tasks between peers, never the same question
 twice. Fable and Astra are not used (cost). The main Claude session coordinates, briefs, reviews against
 the oracle, integrates and publishes. Workers write only private scratch or their own worktree

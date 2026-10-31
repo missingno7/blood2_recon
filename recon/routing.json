@@ -1,6 +1,6 @@
 {
-  "version": 6,
-  "principle": "Three paired tiers, each with a Codex (cx) and a native Claude (Agent tool) option: mechanical = Luna xhigh / Haiku 5.5, medium = Terra high / Sonnet 5.5, hard = Sol high / Opus 5.5. Work goes to the cheapest tier that can make real progress. The main Claude session coordinates, integrates and publishes. The binary oracle decides correctness.",
+  "version": 7,
+  "principle": "Three paired tiers, each with a Codex (cx) and a native Claude (Agent tool) option: mechanical = Luna xhigh / Haiku 5.5, medium = Sonnet 5.5 (lead) / Terra high, hard = Sol high / Opus 5.5. Work goes to the cheapest tier that can make real progress. The main Claude session coordinates, integrates and publishes. The binary oracle decides correctness.",
   "defaults": {
     "worker": {
       "model": "gpt-6-luna",
@@ -17,18 +17,18 @@
       "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote."
     },
     "medium": {
-      "model": "gpt-6.1-terra",
-      "reasoning": "high",
-      "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-terra -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
-      "use_for": "medium work between mechanical matching and structural blockers: leading an understood TU or small cluster, near-miss rows that need a few competing source-form hypotheses, applying a validated compiler-KB mechanism (c2trace keys, context windows) to a family of rows, binding/locator and integration preparation with evidence, census/diagnostic triage. Escalate to the hard tier on a genuine plateau or when one uncertainty spans many rows; hand repetitive application down to the mechanical tier. Same private-scratch / no-promotion rules."
-    },
-    "medium_peer": {
       "model": "claude-sonnet-5-5",
       "reasoning": "default",
       "launcher": "Agent tool",
       "launch": "Agent(subagent_type='general-purpose', model='sonnet', run_in_background) with a self-contained brief naming its private scratch dir or worktree; same rules as Codex workers",
-      "use_for": "medium work between mechanical matching and structural blockers: leading an understood TU or small cluster, near-miss rows that need a few competing source-form hypotheses, applying a validated compiler-KB mechanism (c2trace keys, context windows) to a family of rows, binding/locator and integration preparation with evidence, census/diagnostic triage. Escalate to the hard tier on a genuine plateau or when one uncertainty spans many rows; hand repetitive application down to the mechanical tier. Same private-scratch / no-promotion rules."
+      "use_for": "medium-tier lead: medium work between mechanical matching and structural blockers: leading an understood TU or small cluster, near-miss rows that need a few competing source-form hypotheses, applying a validated compiler-KB mechanism (c2trace keys, context windows) to a family of rows, binding/locator and integration preparation with evidence, census/diagnostic triage. Escalate to the hard tier on a genuine plateau or when one uncertainty spans many rows; hand repetitive application down to the mechanical tier. Same private-scratch / no-promotion rules. Preferred for medium tasks that need reasoning (competing hypotheses, mechanism application, cross-function evidence)."
+    },
+    "medium_peer": {
+      "model": "gpt-6.1-terra",
+      "reasoning": "high",
+      "launcher": "cx",
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-terra -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
+      "use_for": "cheaper medium peer for well-scoped medium tasks with a clear check (binding/locator evidence, applying a known mechanism to listed rows, census triage). medium work between mechanical matching and structural blockers: leading an understood TU or small cluster, near-miss rows that need a few competing source-form hypotheses, applying a validated compiler-KB mechanism (c2trace keys, context windows) to a family of rows, binding/locator and integration preparation with evidence, census/diagnostic triage. Escalate to the hard tier on a genuine plateau or when one uncertainty spans many rows; hand repetitive application down to the mechanical tier. Same private-scratch / no-promotion rules."
     },
     "hard": {
       "model": "gpt-6.1-sol",
@@ -63,7 +63,7 @@
     "gpt-6-astra",
     "claude-fable-5-1"
   ],
-  "evidence": "Owner instruction 2026-10-17: use Codex workers for blood2_recon (the 2026-10-09/12 Claude-only routing is withdrawn). Model split from Retrobench (Luna strong and cheap on bounded matching, Sol stronger on long-horizon/coupled/optimizer-sensitive work). cx runs Windows workers in the unelevated sandbox (~0.5 s per command; elevated measured 15-60 s). Adjust only on repeated evidence from this repository. Owner instruction 2026-10-31: use Opus 5.5 for some hard blockers as well. Retrobench v0.4.11 (N64 IDO matching, mean byte-match %, 25 builds): Opus 5.5 98.4, Fable 5.1 97.8, Sol 94.9, Astra 94.3, Sonnet 5.5 84.2, Luna 60.4; on the -O2 non-leaked targets FORGE/TEMPEST/COLOSSUS Opus 100/99.6/92, Sol 83/99.6/93, Luna 77/35/8. Different compiler and architecture, no cost data, run-to-run variance up to low double digits on the hardest targets; the board does not test mixed Claude/Codex teams. Hercules (2026-10-30) adopted the same Opus/Sol peer split. Owner instruction 2026-10-31 (later): tiers Opus 5.5/Sol hard, Sonnet 5.5/Terra medium, Luna/Haiku 5.5 mechanical; Fable 5.1 and Astra not used (cost). Retrobench v0.4.11 Sonnet 5.5 84.2 (FORGE 100, TEMPEST 65, COLOSSUS 56), Haiku 5.5 56.9; Terra not on the current board (archive v0.3 62.8). Hercules wave d (2026-10-26): three Terra runs given Sol-class investigator tasks returned triage only in 1-2 minutes, so Terra is used for medium work, not hard blockers.",
+  "evidence": "Owner instruction 2026-10-17: use Codex workers for blood2_recon (the 2026-10-09/12 Claude-only routing is withdrawn). Model split from Retrobench (Luna strong and cheap on bounded matching, Sol stronger on long-horizon/coupled/optimizer-sensitive work). cx runs Windows workers in the unelevated sandbox (~0.5 s per command; elevated measured 15-60 s). Adjust only on repeated evidence from this repository. Owner instruction 2026-10-31: use Opus 5.5 for some hard blockers as well. Retrobench v0.4.11 (N64 IDO matching, mean byte-match %, 25 builds): Opus 5.5 98.4, Fable 5.1 97.8, Sol 94.9, Astra 94.3, Sonnet 5.5 84.2, Luna 60.4; on the -O2 non-leaked targets FORGE/TEMPEST/COLOSSUS Opus 100/99.6/92, Sol 83/99.6/93, Luna 77/35/8. Different compiler and architecture, no cost data, run-to-run variance up to low double digits on the hardest targets; the board does not test mixed Claude/Codex teams. Hercules (2026-10-30) adopted the same Opus/Sol peer split. Owner instruction 2026-10-31 (later): tiers Opus 5.5/Sol hard, Sonnet 5.5/Terra medium, Luna/Haiku 5.5 mechanical; Fable 5.1 and Astra not used (cost). Retrobench v0.4.11 Sonnet 5.5 84.2 (FORGE 100, TEMPEST 65, COLOSSUS 56), Haiku 5.5 56.9; Terra not on the current board (archive v0.3 62.8). Hercules wave d (2026-10-26): three Terra runs given Sol-class investigator tasks returned triage only in 1-2 minutes, so Terra is used for medium work, not hard blockers. 2026-10-31 medium-tier comparison (owner asked whether Sonnet is smarter than Terra): Artificial Analysis Intelligence Index Sonnet 5.5 vs Terra 36/36 low, 41/41 medium, 47/44 high, 56/48 max; Terminal-Bench 4.0 independent 64% vs 56%, Humanity's Last Exam 55% vs 46%, SciCode 61% vs 55% (DataCamp summary). Vals.ai Terminal-Bench 4.0 (mini-swe-agent): Opus 5.5 65.15% $13.20/test, Sonnet 5.5 64.14% $16.51, Astra 59.60%, Fable 5.1 58.08%, Sol 55.05% $1.72, Terra 49.49% $2.16, Haiku 5.5 36.36% $3.12, Luna 13.64% $0.35. Terra list price is half of Sonnet's per token ($1/$5 vs $2/$10 per 1M). So Sonnet leads the medium tier; Terra is the cheaper peer for well-scoped tasks. Public benchmarks are not matching decompilation; adjust on repository evidence.",
   "capabilities": {
     "cheap": {
       "model": "gpt-6-luna",
@@ -76,15 +76,15 @@
       "peer": "claude-haiku-5-5 (defaults.worker_peer)"
     },
     "medium": {
-      "model": "gpt-6.1-terra",
-      "reasoning": "high",
-      "use_for": "medium work between mechanical matching and structural blockers: leading an understood TU or small cluster, near-miss rows that need a few competing source-form hypotheses, applying a validated compiler-KB mechanism (c2trace keys, context windows) to a family of rows, binding/locator and integration preparation with evidence, census/diagnostic triage. Escalate to the hard tier on a genuine plateau or when one uncertainty spans many rows; hand repetitive application down to the mechanical tier. Same private-scratch / no-promotion rules.",
+      "model": "claude-sonnet-5-5",
+      "reasoning": "default",
+      "use_for": "medium-tier lead: medium work between mechanical matching and structural blockers: leading an understood TU or small cluster, near-miss rows that need a few competing source-form hypotheses, applying a validated compiler-KB mechanism (c2trace keys, context windows) to a family of rows, binding/locator and integration preparation with evidence, census/diagnostic triage. Escalate to the hard tier on a genuine plateau or when one uncertainty spans many rows; hand repetitive application down to the mechanical tier. Same private-scratch / no-promotion rules. Preferred for medium tasks that need reasoning (competing hypotheses, mechanism application, cross-function evidence).",
       "tool": "scripts/agent/context.py --tu NAME --more",
       "default": "medium",
       "note": "TU leads: the medium tier for understood regions; the hard tier (Sol/Opus) when the region needs architectural/coupled reasoning; the mechanical tier for bounded sub-questions inside an understood TU",
-      "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-terra -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
-      "peer": "claude-sonnet-5-5 (defaults.medium_peer)"
+      "launcher": "Agent tool",
+      "launch": "Agent(subagent_type='general-purpose', model='sonnet', run_in_background) with a self-contained brief naming its private scratch dir or worktree; same rules as Codex workers",
+      "peer": "gpt-6.1-terra (defaults.medium_peer)"
     },
     "brute_force": {
       "model": "gpt-6-luna",
