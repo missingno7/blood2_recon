@@ -54,11 +54,7 @@ d3d_clip.obj	?ClipLeft@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x4350	704	EXACT_MATCH	rec
 d3d_clip.obj	?ClipNear@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x40a0	688	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_clip.obj	?ClipRight@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x48c0	688	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_clip.obj	?ClipTop@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x4610	688	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
-d3d_clip.obj	?OURS_CopyUVFromPair@TLVertex@@QAEXPAM@Z	0x51d0	32	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
-d3d_clip.obj	?OURS_CopyUVFromVertex@TLVertex@@QAIXPAV1@PAX@Z	0x51f0	16	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_clip.obj	?ProjectVertexWithBias@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z	0x50f0	224	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
-d3d_clip.obj	?d3d_CopyNoExtra@@YIXPAVTLVertex@@0@Z	0x5200	16	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
-d3d_clip.obj	?ours_ColorChannelShift@@YAEH@Z	0x5210	64	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_clippoly.obj	?d3d_ApplyGouraudPolyLights@@YAXPAUWorldPoly@@PAVTLVertex@@H@Z	0x9000	656	EXACT_MATCH	recon/renderer/d3d/d3d_clippoly.cpp
 d3d_clippoly.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0x9290	416	EXACT_MATCH	recon/renderer/d3d/d3d_clippoly.cpp
 d3d_clippoly.obj	?d3d_GetPolyVertices@@YAXPAUWorldPoly@@PAPAUSPolyVertex@@PAH@Z	0x8f20	64	EXACT_MATCH	recon/renderer/d3d/d3d_clippoly.cpp
@@ -147,6 +143,10 @@ d3d_model_debug_bounds.obj	?ClipExtra@TLVertex@@SAXPAV1@00M@Z	0x246a0	272	EXACT_
 d3d_model_debug_bounds.obj	?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@M@@@Z	0x26080	160	EXACT_MATCH	recon/renderer/d3d/d3d_model_debug_bounds.cpp
 d3d_model_debug_bounds.obj	?ours_ClipLineSegment@@YAHPAVTLVertex@@K@Z	0x26120	2192	EXACT_MATCH	recon/renderer/d3d/d3d_model_debug_bounds.cpp
 d3d_model_debug_bounds.obj	?ours_DrawModelDebugEdge_28370@@YAXABV?$_CVector@M@@0@Z	0x28370	208	EXACT_MATCH	recon/renderer/d3d/d3d_model_debug_bounds.cpp
+d3d_model_draw.obj	?Env_GetTCoords@@YIXPAVTLVertex@@0PAUUVPair_t@@@Z	0x51f0	16	EXACT_MATCH	recon/renderer/d3d/d3d_model_draw.cpp
+d3d_model_draw.obj	?Normal_GetTCoords@@YIXPAVTLVertex@@0PAUUVPair_t@@@Z	0x51d0	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_draw.cpp
+d3d_model_draw.obj	?d3d_CopyNoExtra@@YIXPAVTLVertex@@0@Z	0x5200	16	EXACT_MATCH	recon/renderer/d3d/d3d_model_draw.cpp
+d3d_model_draw.obj	?ours_ColorChannelShift@@YAEH@Z	0x5210	64	EXACT_MATCH	recon/renderer/d3d/d3d_model_draw.cpp
 d3d_model_module_lifecycle.obj	?d3d_ModelInit@@YAXXZ	0x12c10	304	EXACT_MATCH	recon/renderer/d3d/d3d_model_module_lifecycle.cpp
 d3d_model_pose.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_pose.obj	?ours_BlendAnimNode@@YAPAUDMatrix@@PAUOursModelAnimNode@@0PAU1@1@Z	0x3e2d0	1088	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp

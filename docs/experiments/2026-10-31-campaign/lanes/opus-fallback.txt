@@ -1,0 +1,73 @@
+Lane opus-fallback (hard tier, Claude Opus 5.5), 2026-10-31 ~22:05-00:10. d3d.ren model fallbacks, Intel C++ 3.0 / 2.4.
+Nothing outside candidates/opus-fallback/ was edited except the one search.py receipt the tool wrote. No promote, no git.
+
+RESULT: both fallback bodies completed in the genuine LT1 template shape; safe, no strict change (none was expected).
+  receipt: recon/results/20261031T213048223112Z-opus-fallback-31412b51e393.json  (round-1.json)  safe: true
+           d3d.ren and d3d.ren@sdk24.2a: 0 newly strict, 0 strict lost, reference_failures 0, structural 0.
+           "regressed 10" per image = the invented helper rows (ours_DrawFallbackPasses/Primitive/FallbackColorShift/
+           ProjectFallbackVertex, x2 TUs) and the old-signature fallback rows that no longer exist (all UNPROVEN).
+  closeness (instructions matched by difflib against the native extent; positional differing bytes; tools/closeness.py):
+    d3d.ren 0x26d0 : emitted 2816 -> 6576 B (native extent 6608, 6593 to ret); matched 148 -> 672 of 1567 insns
+                     (9.4% -> 42.9%); differing bytes 6168 -> 5463
+    d3d.ren 0x1000 : emitted 2656 -> 5856 B (native 5840 extent); matched 145 -> 750 of 1376 insns (10.5% -> 54.5%);
+                     differing bytes 5458 -> 4970
+    SDK 0x5df0     : emitted 2976 -> 6416 B; matched 166 -> 966 insns (6.4% -> 37.5%); differing 9723 -> 9125
+    SDK 0x2bb0     : emitted 2816 -> 5728 B; matched 156 -> 814 insns (4.9% -> 25.3%); differing 12518 -> 12167
+  promote (neutral maintenance + -O2 delta):
+    python scripts/agent/promote.py --suite renderer --patch --tu d3d_model_fallback.cpp,d3d_model_biased_fallback.cpp candidates/opus-fallback/final/fallbacks.patch.json --manifest-delta candidates/opus-fallback/final/manifest_delta_O2.json --allow-neutral
+  files: final/d3d_model_fallback.cpp (LF, 03e1525e..), final/d3d_model_biased_fallback.cpp (CRLF, e1444632..),
+         final/fallbacks.patch.json (whole-file edits on bases c1923810.. / 16c35e1b..), final/manifest_delta_O2.json
+         (478bac50..; base manifest 4502176a..; set_flags null = module default -O2 -Qip for both TUs, both images).
+  Hand-integration note: the fallback signatures changed (int, __fastcall GetTCoords x2, __fastcall GetSpecular,
+  TLVertex&); d3d_model_mesh.cpp still declares/calls the old cdecl signature (renderer builds do not link, so the
+  gate is unaffected), to be aligned when MeshSubmit is rewritten / the unit merged.
+
+1. GENUINE IDENTIFICATION (new evidence, tools/elfdis.py = GCC 2.95 PIC disassembler with GOT/PLT names)
+  - Shogo Linux glx.ren: r_DrawTheModelTris(int,int,int) calls r_DrawModelTrisBiased<TLVertex> x2, ...Clipped<TLVertex>
+    x2, ...Unclipped<TLVertex> x1 with (arg0, Env|Normal_GetTCoords, Env|Normal_GetTCoordsRaw, Null_GetSpecular,
+    TLVertex dummy&), selected by g_ModelHookData flag 0x40 and g_ClipMask & 0x3f (glx_drawthemodeltris.txt). B2 0x5250
+    (MeshSubmit) is r_DrawTheModelTris: same two-and-two calls of 0x1000/0x26d0 (both UV slots get the same callback
+    in B2) and the Unclipped template inlined twice (indexed path dfree/dalloc). 0x1004e0c8 = g_ModelHookData+8,
+    0x100523fc = g_bTintModel, 0x10052374 = g_PseudoIndices, 0x100523a4 = g_VisibleNodes, 0x10052410 = g_LodNum.
+  - Static callbacks of the same glx TU: Normal_GetTCoords (B2 0x51d0), Env_GetTCoords (0x51f0), Null_GetSpecular
+    (0x5200, empty), GetColorShift(unsigned char) (0x5210/register entry 0x5214). B2 calls them __fastcall (ecx dest,
+    edx src, UV pair on the stack, ret 4).
+  - 0x50e0 (unlisted, `mov eax,ecx; ret 4`) is ICL's vector-constructor iterator ??_HTLVertex@@QAEPAV0@H@Z: a scratch
+    compile with a `TLVertex verts[N]` local emits it byte-equal. Native world bodies call it (0x6d3c, 0x95c7, 0xcba5,
+    ... 17 sites); the fallbacks do not, so their 1500-vertex batch is not a constructed TLVertex array (OURS: a
+    D3DTLVERTEX buffer viewed as TLVertex*; uncertain).
+  - DoClip<C,TLVertex> (0x40a0..0x4e30) are called, not inlined, from both fallbacks: consistent with the genuine
+    non-inline `template<class C,class V> int DoClip(...)` beside the inline r_ClipPoly (Jupiter 3d_ops.h). With the
+    d3d_clipper.h inline bodies visible ICL inlines all six into the fallback (8112 B, budget then refuses
+    r_GetTriClipStatus) - so the candidate declares the clippers extern and inlines only the r_ClipPoly sequence.
+  - The biased fallback passes a 4th dword 0 to ProjectVertexWithBias (r_ProjectWithBias copy 0x50f0), unread by it.
+
+2. BODY STRUCTURE (both, native order): LOD-offset tri/UV/count setup; per visible tri the three vertex pointers into
+  pVerts[3]; inline r_GetTriClipStatus (TEST_TRICLIP with the d3d_clipper.h plane tests; outClipMask through a pointer:
+  matches native instruction for instruction); status 0: camera-space facing test, three written-out corners
+  (MatVMul_H / bias projection, colour, GetTCoords, GetSpecular), batch-full flush with constant 1500 (native folds
+  g_nModelTrisDrawn += 500 and unrolls the tint loop by 5 - reproduced); status 2: three camera-space corners at the
+  batch cursor with GetTCoordsRaw, r_ClipPoly sequence, facing test on the clipped poly, MatVMul_InPlace_H (biased:
+  vTemp copy + bias projection) pointer loop, room check `(pVert-verts)+(n-2)*3 >= 1500` (native signed jl), flush,
+  `--nClipVerts` (native stores it back) and the fan copy; final flush if pVert != verts. Flush = DrawPrimitive, then
+  decal pass (TEXTUREMAPBLEND 1/4, ALPHABLEND, FOG) or tint mask (GetColorShift x3, r/g/b shifts) + alpha pass.
+
+3. REMAINING RESIDUE (d3d.ren, ordered by size)
+  - Frame 0xbc7c vs native 0xbc5c (+0x20), which shifts every esp displacement: our spill/packet layout differs
+    (native: arg block, pVerts 0x18, float rhw[3] 0x24, batch 0x30, three DVectors 0xbbb0.., clip locals, newClipMask
+    0xbbf0, pOut, six clipper objects 0xbbf8..0xbc0c). Next: -mP2OPT_show_routine_symtab_pre_phase3 / ICL-LOC-04/05.
+  - Prologue order: native computes pEndVert (mov r,0x30; add r,esp) and the UV pointer before the tri pointer.
+  - Facing test: native stores rhw[3] early, keeps dead x/y stores of three DVectors and branches directly (jbe);
+    ours materialises a 0/1 result - the original is a direct comparison (macro or float-returning inline), form open.
+  - Unclipped corner: native keeps the source pointer in a spill across GetTCoords (inline-parameter copy), ours reloads
+    pVerts[i] - suggests an inline per-corner helper; clipped corners reload (as ours).
+  - GetColorShift is called through its register entry 0x5214 in native (needs the unit merge with 0x5210 / 0x5250).
+  - SDK 24.2a bodies are longer (extent to next manifest row 10144/12864 B) - separate inspection needed.
+
+4. NEXT STEP: unit A as the genuine model-draw TU (r_DrawTheModelTris + templates + Normal/Env/Null callbacks +
+  GetColorShift + DoClip instances + r_ProjectWithBias copy), which gives the register-entry calls and the 0x50e0
+  iterator; then frame/packet order and the facing-test form.
+
+5. FILES: final/ (winner), w1..w4 (scratch steps), tools/ (rc.py, sbs.py, natdis.py, vr.py, iptrace.py --extra,
+  elfdis.py, ocalls.py, closeness.py, mkw4.py, mkbiased.py, mkfinal.py), nat_*.txt (native listings), glx_*.txt (Shogo
+  glx listings), trace/w1 (inliner trace showing the clipper inlining), round-1.json.

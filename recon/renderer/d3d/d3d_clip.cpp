@@ -1,6 +1,9 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original TU: clipping/model draw unit (name uncertain); Jupiter seed headers, licence unclear.
 // OURS: ProjectVertexWithBias name and body, from d3d.ren 2.1 instructions at 0x50f0.
+// The UV/specular callbacks (0x51d0/0x51f0/0x5200) and the colour shift (0x5210) moved to the model-draw unit
+// d3d_model_draw.cpp (lane opus-fallback); the clippers and the projection copy stay here until their template
+// identities (DoClip<C,TLVertex>, r_ProjectWithBias<TLVertex>) are corrected with every d3d_clipper.h consumer.
 // Verified with scripts/build_renderer.py; SDK projection copy remains unproven.
 // Blood II reconstruction -- LT1 renderer (d3d.ren) polygon clippers for TLVertex polygons, one per view-frustum plane.
 // OURS (this file); the clipping body (now d3d_clipper.h) is the seeded polyclip.h (Jupiter runtime/render_a polyclip.h, LT1 form) and the
@@ -43,44 +46,4 @@ void ProjectVertexWithBias(TLVertex *pDest, DVector *pSrc, float fBias)
     pDest->rhw = wBiased;
     pDest->m_Vec.x = vProjected.x;
     pDest->m_Vec.y = vProjected.y;
-}
-
-// OURS: no-extra-copy callback label; original spelling unknown.
-// B2 0x6c38/0x6c76 supply 0x5200 in callback slot 4; consumers pass dst in ECX and src in EDX.
-// The oracle body is empty. SDK identity is unresolved and remains ambiguous.
-void __fastcall d3d_CopyNoExtra(TLVertex *pDest, TLVertex *pSource)
-{
-}
-
-// OURS: UV-copy callback labels from B2 0x51d0 and 0x51f0; member form models the observed ECX destination.
-// The vertex callback consumes an unused UV-pointer stack slot (ret 4), as supplied at 0x6515 and 0x2d52.
-void TLVertex::OURS_CopyUVFromPair(float *pUV)
-{
- float u=pUV[0];
- float v=pUV[1];
- tu=u;
- tv=v;
-}
-void __fastcall TLVertex::OURS_CopyUVFromVertex(TLVertex *pSrc, void *)
-{
- float u=pSrc->tu;
- float v=pSrc->tv;
- tu=u;
- tv=v;
-}
-
-// OURS: name and role. B2 0x5210 (-Qip stub + register entry 0x5214) maps one 0..255 object
-// colour channel (ModelInstance +0x30..+0x32) to a right shift for the model-tint paths at
-// 0x1000..0x6a14 (36 register calls, three per object); callers keep the low byte.
-uint8 ours_ColorChannelShift(int value)
-{
-    if(value >= 0xfd)
-        return 0;
-    if(value >= 0x7e)
-        return 1;
-    if(value >= 0x3e)
-        return 2;
-    if(value >= 0x1e)
-        return 3;
-    return 7;
 }

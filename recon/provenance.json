@@ -23353,103 +23353,6 @@
     }
    ]
   },
-  "recon/renderer/d3d/d3d_model_mesh.cpp": {
-   "origin": "binary-guided own",
-   "classification": "BINARY_DECOMPILED",
-   "base": null,
-   "names": "Partial layout/helper and TU names OURS; measured native interfaces retained",
-   "evidence": [
-    "B2.1 mesh5250/6834 mappedB,6817 reachableB; B2.0 exact static slice identity",
-    "Measured inlineUV payload48*LOD/24B perface, indexed/streamed paths, allocation-failure fallthrough,1500 TL32 records, winding/state/filter/color contracts",
-    "SDK1040 is only the call-linked semantic dispatcher seam; its older variant organization is not recovered by this B2 source",
-    "Fallback1000/26d0 use distinct projected/camera UV callbacks and ignore fifth pointer; no guessed scratch layout; reuse shared g_CV_FogEnable"
-   ],
-   "native_bytes_b2": 6834,
-   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
-   "proofs": [
-    {
-     "manifest": "recon/renderer/manifest.json",
-     "tu": "recon/renderer/d3d/d3d_model_mesh.cpp",
-     "modules": [
-      "d3d.ren",
-      "d3d.ren@sdk24.2a"
-     ]
-    }
-   ],
-   "renderer_source_3_measurement": {
-    "new_native_b2_strict_bytes": 0,
-    "new_native_b2_written_unproven_bytes": 6834,
-    "last_publication": "recon/results/20261007T224810318224Z-worker-0db7619c3b61.json",
-    "source_sha256": "0be0106a3ad3d358bc534a098e3af60c873d69480b87cf20baecc0eea9580662",
-    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
-   }
-  },
-  "recon/renderer/d3d/d3d_model_fallback.cpp": {
-   "origin": "binary-guided own",
-   "classification": "BINARY_DECOMPILED",
-   "base": null,
-   "names": "Partial layout/helper and TU names OURS; measured APIs retained",
-   "evidence": [
-    "B2.1 clipped model-face fallback26d0/6594 mappedB,6507 reachableB; B2.0 static slice identity",
-    "Measured first-mixed plane masks3f/3e/3a/32/22/2, three logical UV inputs, opposite camera winding>0, global device projection,1500 TL32 batch, flush>=capacity, full32B fan copies and state passes",
-    "SDK1040 variant0 clipped branch calls5df0; variant1 calls4650. These older split variants are call-linked comparator evidence, not reconstructed SDK algorithm/ABI equivalence",
-    "Existing g_ViewParams/g_pClipVerts/g_CV_FogEnable and ClipNear/Left/Top/Right/Bottom/Far retained; fifth formal is unused"
-   ],
-   "native_bytes_b2": 6594,
-   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
-   "proofs": [
-    {
-     "manifest": "recon/renderer/manifest.json",
-     "tu": "recon/renderer/d3d/d3d_model_fallback.cpp",
-     "modules": [
-      "d3d.ren",
-      "d3d.ren@sdk24.2a"
-     ]
-    }
-   ],
-   "renderer_source_3_measurement": {
-    "new_native_b2_strict_bytes": 0,
-    "new_native_b2_written_unproven_bytes": 6594,
-    "last_publication": "recon/results/20261007T230009398126Z-worker-6e7977a965b5.json",
-    "source_sha256": "c1923810ae6948ff4a8fe3741fed2469de1bb32d397dd5c24182b5f435130840",
-    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
-   }
-  },
-  "recon/renderer/d3d/d3d_model_biased_fallback.cpp": {
-   "origin": "binary-guided own",
-   "classification": "BINARY_DECOMPILED",
-   "base": {
-    "path": "recon/renderer/d3d/d3d_model_fallback.cpp",
-    "sha256": "c1923810ae6948ff4a8fe3741fed2469de1bb32d397dd5c24182b5f435130840",
-    "kind": "own gate-published recovery context; native1000 differences audited separately"
-   },
-   "names": "Partial layout/helper and TU names OURS; measured APIs retained",
-   "evidence": [
-    "B2.1 biased model-face fallback1000/5829 mappedB,5744 reachableB; B2.0 static body identity",
-    "Flag40 route from mesh5250; measured first-mixed masks, reversed camera winding>0, ProjectVertexWithBias(...,7.0), live batch callbacks, clipped projection in place,1500 TL32 records, >=capacity fan flush and state passes",
-    "SDK1040 flag40 variant0 calls2bb0; variant1 calls1150. Older split variant organization is not source-equivalent SDK behavior",
-    "Existing ProjectVertexWithBias and six Clip helpers retained; shared globals reused; fifth formal unused"
-   ],
-   "native_bytes_b2": 5829,
-   "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
-   "proofs": [
-    {
-     "manifest": "recon/renderer/manifest.json",
-     "tu": "recon/renderer/d3d/d3d_model_biased_fallback.cpp",
-     "modules": [
-      "d3d.ren",
-      "d3d.ren@sdk24.2a"
-     ]
-    }
-   ],
-   "renderer_source_3_measurement": {
-    "new_native_b2_strict_bytes": 0,
-    "new_native_b2_written_unproven_bytes": 5829,
-    "last_publication": "recon/results/20261007T231520032177Z-worker-b85feee1e559.json",
-    "source_sha256": "16c35e1b8519dd4a2a5a51d65d7dbe173b60c44a03db9a804df9a776c520520f",
-    "evidence_note": "recon/experiments/renderer_source3_evidence.md"
-   }
-  },
   "recon/engine/units/engine_avp2/setupobject.cpp": {
    "origin": "AVP2-Reconstructed source-family back-evolved with static Blood II2.1 Client oracle",
    "base_repo": "assets/external/gh_avp2_recon",
@@ -25869,6 +25772,28 @@
     {
      "manifest": "recon/renderer/manifest.json",
      "tu": "recon/renderer/d3d/d3d_model_quat.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ]
+  },
+  "recon/renderer/d3d/d3d_model_draw.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "Unit name d3d_model_draw.cpp OURS; template names r_DrawModelTrisClipped<TLVertex> (0x26d0), r_DrawModelTrisBiased<TLVertex> (0x1000), r_DrawTheModelTris (0x5250) and the callbacks Normal_GetTCoords, Env_GetTCoords, Null_GetSpecular, GetColorShift from the Shogo Linux GL renderer symbol table",
+   "evidence": [
+    "Lane opus-fallback 2026-10-31: the two fallback bodies completed in the LithTech template shape (native-size: 6,560 / 5,808 B emitted vs 6,593 / 5,829 B native); triangle submission 0x5250 completed (6,992 B emitted vs 6,834 native)",
+    "Unit A: 0x1000 / 0x26d0 / 0x5250 pass call arguments the -O2 way and call the colour shift's register entry, which ICL gives only to callers in the same -Qip unit (lane opus-d3d); merged through the reviewed manifest delta candidates/opus-fallback/u2/manifest_delta_unitA.json",
+    "Retires the OURS units d3d_model_fallback.cpp, d3d_model_biased_fallback.cpp and d3d_model_mesh.cpp; the clippers and ProjectVertexWithBias stay in d3d_clip.cpp (their facts are shared with the SDK and soft SDK images)"
+   ],
+   "source_status": "Canonical source: written-unproven bodies (not strict yet: frame 0x20/0x28 larger, unclipped path statement forms); moved strict callbacks keep EXACT_MATCH at the same RVA/size",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_draw.cpp",
      "modules": [
       "d3d.ren",
       "d3d.ren@sdk24.2a"
