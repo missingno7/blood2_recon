@@ -49,6 +49,31 @@ ObjectBank<DLink> g_DLinkBank;
 // IDs.
 // ----------------------------------------------------------------------- //
 
+// Native Client55120/105 and Server25cdc/94; shared server event bank lifecycle.
+// AVP2 serverevent.cpp algorithm back-evolved to native LT1 list/bank fields.
+// Exact original definition/header placement unknown; ServerMgr consumed view is used.
+void CServerEvent::DecrementRefCount()
+{
+    DLink *pCur, *pNext;
+    ClientStructNode *pNode;
+
+    --m_RefCount;
+    if(m_RefCount == 0)
+    {
+        pCur = m_ClientStructNodeList.m_Head.m_pNext;
+        while(pCur != &m_ClientStructNodeList.m_Head)
+        {
+            pNext = pCur->m_pNext;
+            pNode = (ClientStructNode *)pCur->m_pData;
+            sb_Free(&g_pServerMgr->m_ClientStructNodeBank, pNode);
+            pCur = pNext;
+        }
+
+        dl_InitList(&m_ClientStructNodeList);
+        sb_Free(&g_pServerMgr->m_ServerEventBank, this);
+    }
+}
+
 // Allocates a new ID for the object.
 DRESULT sm_AllocateID(CServerMgr *pServerMgr, DLink **ppIDLink, WORD objectID)
 {
@@ -461,6 +486,42 @@ void _ServerStringWhine(char *pString, void *pUser)
     ::dsi_PrintToConsole("Unfreed (server) string: %s", pString);
 }
 
+
+#ifdef DE_CLIENT_COMPILE
+// Local Client-host listen/driver surface; only Client linked copies established.
+// Client.exe 0x55b50, 71 bytes.
+BOOL CServerMgr::Listen(char *pDriverInfo, char *pListenInfo)
+{
+    SetupGlobals();
+
+    if(!m_NetMgr.AddDriver(pDriverInfo))
+    {
+        sm_SetupError(this, DE_ERRORINITTINGNETDRIVER, pDriverInfo);
+        return FALSE;
+    }
+
+    dsi_PrintToConsole("Listening on driver: %s", pDriverInfo);
+    return TRUE;
+}
+
+// Client.exe 0x55ba0, 321 bytes (Shogo Mac TransferNetDriver__10CServerMgrFP11CBaseDriver follows Listen): a local
+// game moves the client's driver into the server's net manager (ClientShell.cpp). AVP2 servermgr.cpp; the Mac
+// CNetMgr::SetMainDriver is an inline member there, written here as its assignment.
+BOOL CServerMgr::TransferNetDriver(CBaseDriver *pDriver)
+{
+    uint32 index;
+
+    index = pDriver->m_pNetMgr->m_Drivers.FindElement(pDriver);
+    if(index != BAD_INDEX)
+        pDriver->m_pNetMgr->m_Drivers.Remove(index);
+
+    m_NetMgr.m_Drivers.Append(pDriver);
+    m_NetMgr.m_pMainDriver = pDriver;
+    pDriver->m_pNetMgr = &m_NetMgr;
+    return TRUE;
+}
+
+#endif
 
 BOOL CServerMgr::AddResources(char **pResources, DDWORD nResources)
 {
@@ -1713,6 +1774,22 @@ void CServerMgr::HandleCommandChanges(Client *pClient, BYTE *pCommands, int nCom
 }
 
 
+#ifdef DE_CLIENT_COMPILE
+// Client.exe 0x57790, 121 bytes.
+CBaseDriver* CServerMgr::GetLocalDriver()
+{
+    uint32 i;
+
+    for(i = 0; i < m_NetMgr.m_Drivers.GetSize(); i++)
+    {
+        if(strcmp(m_NetMgr.m_Drivers[i]->m_Name, "local") == 0)
+            return m_NetMgr.m_Drivers[i];
+    }
+
+    return 0;
+}
+#endif
+
 void CServerMgr::InternalGetPlayerName(Client *pClient, char *pStr, int nMaxLen)
 {
     strncpy(pStr, pClient->m_Name, nMaxLen);
@@ -2441,77 +2518,3 @@ void CServerMgr::SetupPacket(CPacket *pPacket)
 
 DRESULT sm_CreateNewIDPlaceholderNeverDefined();   // (no-op declaration; keeps the list above readable)
 
-// Native Client55120/105 and Server25cdc/94; shared server event bank lifecycle.
-// AVP2 serverevent.cpp algorithm back-evolved to native LT1 list/bank fields.
-// Exact original definition/header placement unknown; ServerMgr consumed view is used.
-void CServerEvent::DecrementRefCount()
-{
-    DLink *pCur, *pNext;
-    ClientStructNode *pNode;
-
-    --m_RefCount;
-    if(m_RefCount == 0)
-    {
-        pCur = m_ClientStructNodeList.m_Head.m_pNext;
-        while(pCur != &m_ClientStructNodeList.m_Head)
-        {
-            pNext = pCur->m_pNext;
-            pNode = (ClientStructNode *)pCur->m_pData;
-            sb_Free(&g_pServerMgr->m_ClientStructNodeBank, pNode);
-            pCur = pNext;
-        }
-
-        dl_InitList(&m_ClientStructNodeList);
-        sb_Free(&g_pServerMgr->m_ServerEventBank, this);
-    }
-}
-
-#ifdef DE_CLIENT_COMPILE
-// Local Client-host listen/driver surface; only Client linked copies established.
-// Client.exe 0x55b50, 71 bytes.
-BOOL CServerMgr::Listen(char *pDriverInfo, char *pListenInfo)
-{
-    SetupGlobals();
-
-    if(!m_NetMgr.AddDriver(pDriverInfo))
-    {
-        sm_SetupError(this, DE_ERRORINITTINGNETDRIVER, pDriverInfo);
-        return FALSE;
-    }
-
-    dsi_PrintToConsole("Listening on driver: %s", pDriverInfo);
-    return TRUE;
-}
-
-// Client.exe 0x55ba0, 321 bytes (Shogo Mac TransferNetDriver__10CServerMgrFP11CBaseDriver follows Listen): a local
-// game moves the client's driver into the server's net manager (ClientShell.cpp). AVP2 servermgr.cpp; the Mac
-// CNetMgr::SetMainDriver is an inline member there, written here as its assignment.
-BOOL CServerMgr::TransferNetDriver(CBaseDriver *pDriver)
-{
-    uint32 index;
-
-    index = pDriver->m_pNetMgr->m_Drivers.FindElement(pDriver);
-    if(index != BAD_INDEX)
-        pDriver->m_pNetMgr->m_Drivers.Remove(index);
-
-    m_NetMgr.m_Drivers.Append(pDriver);
-    m_NetMgr.m_pMainDriver = pDriver;
-    pDriver->m_pNetMgr = &m_NetMgr;
-    return TRUE;
-}
-
-// Client.exe 0x57790, 121 bytes.
-CBaseDriver* CServerMgr::GetLocalDriver()
-{
-    uint32 i;
-
-    for(i = 0; i < m_NetMgr.m_Drivers.GetSize(); i++)
-    {
-        if(strcmp(m_NetMgr.m_Drivers[i]->m_Name, "local") == 0)
-            return m_NetMgr.m_Drivers[i];
-    }
-
-    return 0;
-}
-
-#endif

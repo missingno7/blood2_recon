@@ -201,48 +201,6 @@ static inline void pv_VisitNode(VisitFastNodeView *pNode, DObject **pObjects, in
     }
 }
 
-void VisitPVS(VisitPVSRequest *pRequest)
-{
-    DObject *objectBuffer[5000];
-    VisitLeafListView *pList;
-    VisitWorldPortalView *pPortal;
-    DObject **pObjects;
-    int nObjects;
-    DDWORD iList;
-    DDWORD iNode;
-    int i;
-    g_pVisBufEnd = &objectBuffer[5000];
-    g_pCurVisitRequest = pRequest;
-    if(pRequest->m_pViewNode && ((VisitLeafView *)pRequest->m_pViewNode)->m_nLists > 0)
-    {
-        for(iList = 0; iList < ((VisitLeafView *)pRequest->m_pViewNode)->m_nLists; ++iList)
-        {
-            pList = &((VisitLeafView *)pRequest->m_pViewNode)->m_pLists[iList];
-            if(iList != 0)
-            {
-                pPortal = &((VisitWorldBspView *)pRequest->m_pWorldBsp)->m_pPortals[pList->m_PortalID];
-                if(!(pPortal->m_Flags & 1))
-                    continue;
-                if(!pRequest->m_PortalTest((UserPortal_t *)pPortal))
-                    continue;
-            }
-            g_pVisBits = pList->m_pBits;
-            g_VisBitPos = 0;
-            pv_VisitNode(((VisitWorldBspView *)pRequest->m_pWorldBsp)->m_pFastRoot, objectBuffer, 0);
-        }
-    }
-    else
-    {
-        for(iNode = 0; iNode < ((VisitWorldBspView *)pRequest->m_pWorldBsp)->m_nFastNodes; ++iNode)
-        {
-            pObjects = objectBuffer;
-            nObjects = 0;
-            pRequest->m_AddObjects((FastNode_t *)&((VisitWorldBspView *)pRequest->m_pWorldBsp)->m_pFastNodes[iNode], pObjects, nObjects);
-            for(i = 0; i < nObjects; ++i)
-                pRequest->m_ObjectCallback(pObjects[i], pRequest->m_pUserData);
-        }
-    }
-}
 // The client callback visits list links in reverse order. Objects with server data belong to the
 // paired server callback.
 void AddClientObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
@@ -283,6 +241,49 @@ void AddServerObjects(FastNode_t *pNode, DObject **&ppObjects, int &nObjects)
         {
             ppObjects[nObjects] = pObject;
             nObjects++;
+        }
+    }
+}
+
+void VisitPVS(VisitPVSRequest *pRequest)
+{
+    DObject *objectBuffer[5000];
+    VisitLeafListView *pList;
+    VisitWorldPortalView *pPortal;
+    DObject **pObjects;
+    int nObjects;
+    DDWORD iList;
+    DDWORD iNode;
+    int i;
+    g_pVisBufEnd = &objectBuffer[5000];
+    g_pCurVisitRequest = pRequest;
+    if(pRequest->m_pViewNode && ((VisitLeafView *)pRequest->m_pViewNode)->m_nLists > 0)
+    {
+        for(iList = 0; iList < ((VisitLeafView *)pRequest->m_pViewNode)->m_nLists; ++iList)
+        {
+            pList = &((VisitLeafView *)pRequest->m_pViewNode)->m_pLists[iList];
+            if(iList != 0)
+            {
+                pPortal = &((VisitWorldBspView *)pRequest->m_pWorldBsp)->m_pPortals[pList->m_PortalID];
+                if(!(pPortal->m_Flags & 1))
+                    continue;
+                if(!pRequest->m_PortalTest((UserPortal_t *)pPortal))
+                    continue;
+            }
+            g_pVisBits = pList->m_pBits;
+            g_VisBitPos = 0;
+            pv_VisitNode(((VisitWorldBspView *)pRequest->m_pWorldBsp)->m_pFastRoot, objectBuffer, 0);
+        }
+    }
+    else
+    {
+        for(iNode = 0; iNode < ((VisitWorldBspView *)pRequest->m_pWorldBsp)->m_nFastNodes; ++iNode)
+        {
+            pObjects = objectBuffer;
+            nObjects = 0;
+            pRequest->m_AddObjects((FastNode_t *)&((VisitWorldBspView *)pRequest->m_pWorldBsp)->m_pFastNodes[iNode], pObjects, nObjects);
+            for(i = 0; i < nObjects; ++i)
+                pRequest->m_ObjectCallback(pObjects[i], pRequest->m_pUserData);
         }
     }
 }
