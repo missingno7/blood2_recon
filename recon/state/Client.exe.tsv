@@ -1439,6 +1439,7 @@ input.obj	?input_FindTrigger@@YAPAUTriggerObject@@PAUDeviceDef@@PBD@Z	0x2df10	11
 input.obj	?input_FlushInputBuffers@@YAHPAUInputMgr@@@Z	0x2d930	80	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_FreeDeviceBindings@@YAXPAUDeviceBinding_t@@@Z	0x2ee70	64	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_FreeDeviceObjects@@YAXPAUDeviceObject@@@Z	0x2fbf0	32	EXACT_MATCH	recon/engine/units/input_win/input.cpp
+input.obj	?input_GetDeviceBindings@@YAPAUDeviceBinding_t@@K@Z	0x2eeb0	480	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_GetDeviceName@@YAHKPADK@Z	0x2fc10	96	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_GetDeviceObjects@@YAPAUDeviceObject@@K@Z	0x2f890	240	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_GetManager@@YAHPAPAUInputMgr@@@Z	0x2fd90	16	EXACT_MATCH	recon/engine/units/input_win/input.cpp
@@ -1454,6 +1455,7 @@ input.obj	?input_ShowDeviceObjects@@YAHPAD@Z	0x2fc90	208	EXACT_MATCH	recon/engin
 input.obj	?input_ShowInputDevices@@YAHXZ	0x2fd60	48	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_StartDeviceTrack@@YAHPAUInputMgr@@KK@Z	0x2f090	672	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	?input_Term@@YAXPAUInputMgr@@@Z	0x2c740	416	EXACT_MATCH	recon/engine/units/input_win/input.cpp
+input.obj	?input_TrackDevice@@YAHPAUDeviceInput_t@@PAK@Z	0x2f3b0	1120	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	_$E1	0x2c670	16	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	_$E2	0x2c660	16	EXACT_MATCH	recon/engine/units/input_win/input.cpp
 input.obj	_$E4	0x2c690	32	EXACT_MATCH	recon/engine/units/input_win/input.cpp

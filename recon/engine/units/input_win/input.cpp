@@ -736,7 +736,12 @@ inline char *InputMgr::GetCommandName() {
 
 inline void InputMgr::InitCommandVar() {field4=cc_FindConsoleVar((ConsoleState_t*)g_pInputConsoleState,GetCommandName());}
 
-inline float InputMgr::GetFloat() { return field4 ? field4->floatVal : 0.0f; }
+// OURS: null-first like GetCommandName; Client.exe 0x2cf10 inlines it with the null case as the fall-through
+// (fldz, jmp) and the node load after it at all three console-variable sites of input_ReadInput.
+inline float InputMgr::GetFloat() {
+ if (field4 == LTNULL) return 0.0f;
+ return field4->floatVal;
+}
 
 inline void InputMgr::SetFloat(float val) {
  char text[100]; if(field0) { _snprintf(text,sizeof(text),"%f",val); text[99]=0;
@@ -946,9 +951,8 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 	GPOS pos;
 	CTriggerActionConsoleVar *pTrigConVar;
 
-	axisOffsets[0] = 0.0f;
-	axisOffsets[1] = 0.0f;
-	axisOffsets[2] = 0.0f;
+	// OURS: chained assignment; the image stores [2], [1], [0] in that order.
+	axisOffsets[0] = axisOffsets[1] = axisOffsets[2] = 0.0f;
 
 	pTrigConVar = g_pInputMgrHead;
 	while (pTrigConVar != LTNULL) {
@@ -1026,12 +1030,15 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 						(float)pTrigger->m_AccumulatedTime * pTrigger->m_Rate;
 				}
 
-				nEventDelta = data[i].dwTimeStamp - pTrigger->m_LastSampleTime;
+				// OURS: the image subtracts in each arm after the compare (not before it).
 				if (pTrigger->m_AccumulatedTime < (dwFrameDelta + dwFrameDelta)) {
+					nEventDelta = data[i].dwTimeStamp - pTrigger->m_LastSampleTime;
                     nMinimumSampleInterval = (uint32)g_CV_InputRate;
 					if (nEventDelta <= nMinimumSampleInterval)
 						nEventDelta = nMinimumSampleInterval;
 					// OURS: shipping +0x2a4 continues with the clamped interval.
+				} else {
+					nEventDelta = data[i].dwTimeStamp - pTrigger->m_LastSampleTime;
 				}
 				pTrigger->m_AccumulatedTime += nEventDelta;
 				pTrigger->m_LastSampleTime = data[i].dwTimeStamp;
@@ -1059,30 +1066,28 @@ void input_ReadInput(InputMgr *pMgr, uint8 *pActionsOn, float axisOffsets[3])
 				} else {
 					if (pTrigger->m_InputType != Input_Pov &&
 						pTrigger->m_bRateInitialized) {
-						nAppliedTime = pTrigger->m_AccumulatedTime;
-						if (nAppliedTime > dwFrameDelta)
-							nAppliedTime = dwFrameDelta;
+						// OURS: minimum as ?: (image: dwFrameDelta preloaded, replaced when the accumulated time is smaller).
+						nAppliedTime = (pTrigger->m_AccumulatedTime < dwFrameDelta) ? pTrigger->m_AccumulatedTime : dwFrameDelta;
 						pTrigger->m_State += (int32)
 							(pTrigger->m_Rate * (float)nAppliedTime);
 
-						if (pTrigger->m_AccumulatedTime <= dwFrameDelta) {
+						// OURS: subtract arm first (image: jbe to the reset arm).
+						if (pTrigger->m_AccumulatedTime > dwFrameDelta) {
+							pTrigger->m_AccumulatedTime -= dwFrameDelta;
+						} else {
 							pTrigger->m_bRateInitialized = FALSE;
 							pTrigger->m_LastSample = (int32)
-								((double)(uint32)pTrigger->m_State * 0.0001f);
+								((uint32)pTrigger->m_State * 0.0001f);
 							pTrigger->m_Rate = 0.0f;
 							pTrigger->m_AccumulatedTime = 0;
-						} else {
-							pTrigger->m_AccumulatedTime -= dwFrameDelta;
 						}
 					}
 
-					addAmt = (float)pTrigger->m_State * 0.0001f;
-					if (addAmt < pTrigger->m_DataMin)
-						addAmt = pTrigger->m_DataMin;
-					else if (addAmt > pTrigger->m_DataMax)
-						addAmt = pTrigger->m_DataMax;
+					// OURS: LTCLAMP (this file's macro) loads m_DataMin first as the image does; the image compares the
+					// pre-centre offset with a double 0.0 (fcomp qword).
+					addAmt = LTCLAMP((float)pTrigger->m_State * 0.0001f, pTrigger->m_DataMin, pTrigger->m_DataMax);
 
-					if (pTrigger->m_fRangeScalePreCenterOffset != 0.0f) {
+					if (pTrigger->m_fRangeScalePreCenterOffset != 0.0) {
 						if (addAmt <= pTrigger->m_fRangeScalePreCenter) {
 							addAmt = pTrigger->m_fRangeScaleOffsetLo +
 								pTrigger->m_fRangeScaleMultiplierLo * addAmt;
@@ -1583,6 +1588,14 @@ static DeviceBinding *input_GetDeviceBindings(uint32 nDevice)
             pTriggerAction = pTriggerAction->m_pNext;
         }
 
+        // OURS: the AVP2 seed keeps this check after the list walk (always false: the loop ends on NULL). The
+        // optimizer deletes the branch, but its extra reference to pTriggerAction decides the callee-saved
+        // colouring (pTriggerAction before pBinding: ebp and ebx as in Client.exe 0x2eeb0).
+        if (pTriggerAction) {
+            input_FreeDeviceBindings(pBindingsHead);
+            return LTNULL;
+        }
+
         pBinding->pActionHead = pActionHead;
         pBinding->pNext = pBindingsHead;
         pBindingsHead = pBinding;
@@ -1776,33 +1789,34 @@ static LTBOOL input_TrackDevice(DeviceInput *pInputArray, uint32 *pnInOut)
                             sizeof(pInputArray[*pnInOut].m_DeviceName) - 1);
 
                     uint32 nOffset = data[i].dwOfs >> 2;
+                    // OURS: no local pointer to the track object: the image re-reads pDevice->m_pTrackObjects[nOffset] at
+                    // each GUID compare and again for tszName (byte offset kept, base reloaded after the stores).
                     if (nOffset < pDevice->m_nTrackObjects) {
-                        TrackObjectInfo *pTrackObject = &pDevice->m_pTrackObjects[nOffset];
-                        if (pTrackObject->guidType == GUID_XAxis)
+                        if (pDevice->m_pTrackObjects[nOffset].guidType == GUID_XAxis)
                             pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_XAXIS;
-                        else if (pTrackObject->guidType == GUID_YAxis)
+                        else if (pDevice->m_pTrackObjects[nOffset].guidType == GUID_YAxis)
                             pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_YAXIS;
-                        else if (pTrackObject->guidType == GUID_ZAxis)
+                        else if (pDevice->m_pTrackObjects[nOffset].guidType == GUID_ZAxis)
                             pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_ZAXIS;
-                        else if (pTrackObject->guidType == GUID_RxAxis)
+                        else if (pDevice->m_pTrackObjects[nOffset].guidType == GUID_RxAxis)
                             pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_RXAXIS;
-                        else if (pTrackObject->guidType == GUID_RyAxis)
+                        else if (pDevice->m_pTrackObjects[nOffset].guidType == GUID_RyAxis)
                             pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_RYAXIS;
-                        else if (pTrackObject->guidType == GUID_RzAxis)
+                        else if (pDevice->m_pTrackObjects[nOffset].guidType == GUID_RzAxis)
                             pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_RZAXIS;
-                        else if (pTrackObject->guidType == GUID_Slider)
+                        else if (pDevice->m_pTrackObjects[nOffset].guidType == GUID_Slider)
                             pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_SLIDER;
-                        else if (pTrackObject->guidType == GUID_Button)
+                        else if (pDevice->m_pTrackObjects[nOffset].guidType == GUID_Button)
                             pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_BUTTON;
-                        else if (pTrackObject->guidType == GUID_Key)
+                        else if (pDevice->m_pTrackObjects[nOffset].guidType == GUID_Key)
                             pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_KEY;
-                        else if (pTrackObject->guidType == GUID_POV)
+                        else if (pDevice->m_pTrackObjects[nOffset].guidType == GUID_POV)
                             pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_POV;
-                        else if (pTrackObject->guidType == GUID_Unknown)
+                        else if (pDevice->m_pTrackObjects[nOffset].guidType == GUID_Unknown)
                             pInputArray[*pnInOut].m_ControlType = CONTROLTYPE_UNKNOWN;
 
                         strncpy(pInputArray[*pnInOut].m_ControlName,
-                                pTrackObject->tszName,
+                                pDevice->m_pTrackObjects[nOffset].tszName,
                                 sizeof(pInputArray[*pnInOut].m_ControlName) - 1);
                         pInputArray[*pnInOut].m_InputValue = data[i].dwData;
                         ++(*pnInOut);

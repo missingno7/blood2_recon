@@ -1,0 +1,123 @@
+LANE sonnet-near -- large Client rows close to native size (2026-10-31, ~20:30-21:50)
+=====================================================================================
+
+SUMMARY
+- WINNER: candidates/sonnet-near/input.cpp  (TU key for promote.py: input.obj; CRLF kept; Client.exe only)
+  search.py: recon/results/20261031T203318050470Z-sonnet-near-864bdaa21e3c.json  safe: true
+  Client.exe: newly_strict 2 (input_TrackDevice 1,088 B, input_GetDeviceBindings 480 B = +1,568 strict bytes),
+  unchanged_strict 45, improved_non_strict 1 (input_ReadInput), regressed 0, reference_failures 0.
+  Earlier confirmations of the same file family: round-1 20261031T194655744300Z-sonnet-near-fa17ebf93c5d.json (TrackDevice
+  only, safe), round-2 20261031T202831379213Z-sonnet-near-17bd4bf1bafa.json (comments added, safe).
+  One search run (round-3 first attempt) aborted with "Canonical inputs changed during region search" because the
+  coordinator committed meanwhile; re-run on the new canonical state was clean.
+- No winner for CalcMotion, w_DoLightLookup, ci_SetListener, ci_Get3DCameraPt (diagnoses below). The unchanged TU copies
+  (motion.cpp, clientde_impl.cpp) were removed from the lane again.
+- Tools used: compiler_kb try --peers (instruction-level, seconds), own scratch harness (variant batches, aligned
+  listings with register/slot masking), c2trace colour / assigns / shift / keys / predict / sweep, vc5phase scan.
+
+PROMOTION NOTE (for the coordinator, please decide)
+- input_GetDeviceBindings needs the AVP2 seed's post-loop check
+      if (pTriggerAction) { input_FreeDeviceBindings(pBindingsHead); return LTNULL; }
+  (assets/external/gh_avp2_recon/src/kernel/sys/win/input.cpp:2049). The branch is always false and the optimizer deletes
+  it, so no byte shows it, but it is seed-derived (not invented filler) and it is what flips the colouring (below).
+  It is labelled "OURS:" with that provenance in the file. If the owner rules out seed-derived dead branches, that one
+  block is the only line GetDeviceBindings depends on (everything else in the file is independent of it).
+
+ROWS
+----
+
+1. input_TrackDevice (input.obj, 1,088 B)  -- CLOSED (strict)
+   Residue class before: statement form (named local pointer) + callee-saved pick (ebx/ebp swapped), frame 0x214 vs 0x218.
+   Before: 221/338 insns equal, 916 differing bytes, size +3 vs native.   After: EXACT (0 differing bytes, 327/327).
+   Cause: the native has no `TrackObjectInfo *pTrackObject` local. It keeps nOffset*0x11c in a stack slot, re-computes
+   base+offset for the eleven GUID compares (eax) and re-loads pDevice->m_pTrackObjects after the stores for the tszName
+   strncpy source (`mov edx,[ecx+0x2ec]; lea ecx,[eax+edx+0x18]`). Source: every use is
+   pDevice->m_pTrackObjects[nOffset].guidType / .tszName. Falsified before finding it: none (first hypothesis).
+   Locating clue: masked listing diff (registers/slots/jump targets masked) left only the pTrackObject base handling.
+
+2. input_GetDeviceBindings (input.obj, 480 B)  -- CLOSED (strict)
+   Residue class: register-only (ebx<->ebp mirror of pDevice / pBinding / pTriggerAction), -1 B.
+   Before: 134/167 equal, 149 differing bytes.   After: EXACT.
+   Diagnosis via c2trace colour: queue order pNewAction(992)->esi, then pBinding(696) vs pTriggerAction(680). pBinding is
+   coloured first, its ebx score is penalised (+1500) by the single-register neighbour lr1 (pooled zero, byte-class ebx),
+   so it takes ebp, pTriggerAction ebx, pDevice ebx. The image has the mirror. Diagnostic (never kept): dropping one
+   pBinding NUL store lowers its priority to 632 -> 166/167 equal. Genuine counterpart: the seed's dead post-loop
+   `if (pTriggerAction)` adds one reference to pTriggerAction (> 696) -> exact. Inert variants (all 134/167): SAFE_STRCPY /
+   sizeof(...)-1 forms, for/while spellings, function-scope pBinding / pTriggerAction, init-on-declaration, dropping
+   pTrigger = LTNULL.
+
+3. input_ReadInput (input.obj, 2,592 B)  -- IMPROVED, not closed
+   Residue class before: statement forms (several) + callee-saved colouring.  -7 B.
+   Before: 570/761 equal, 2006 differing bytes.   After: 633/761 equal, 1194 differing bytes (ours 763 insns).
+   Found (each measured with try --peers, no peer ever lost):
+     a. InputMgr::GetFloat null-first (if (!field4) return 0.0f; return field4->floatVal) like GetCommandName: flips the
+        three inline CV sites (fldz fall-through, fadd [mem] operand form)   570 -> 588
+     b. axisOffsets[0] = axisOffsets[1] = axisOffsets[2] = 0.0f  (stores [2],[1],[0]; seed:1287)        -> 590
+     c. nEventDelta = ts - last computed inside BOTH arms of the AccumulatedTime test                    -> 621
+     d. nAppliedTime as ?: minimum                                                                       -> 622
+     e. AccumulatedTime > dwFrameDelta arm first                                                          -> 624
+     f. LTCLAMP((float)m_State*0.0001f, m_DataMin, m_DataMax) for addAmt (seed:1446)                      -> 632
+        and `m_fRangeScalePreCenterOffset != 0.0` (double compare, fcomp qword; seed:1448)               -> +1
+     g. LastSample rescale without the (double) cast (fmul dword)                                         -> 633
+   Remaining residue (masked structural diff = register allocation only, ~54 rows):
+     - trigger loop: native pTrigger = ebx, axisOffsets reloaded into edi after every call, pAction temp in esi;
+       ours pTrigger = edi (c2 lr142 prio 1416 picks edi first-fit), axisOffsets one long ebx LR, pAction temp edx, and one
+       extra `mov edi,ecx` (pos->pTrigger copy; native loads pos straight into pTrigger's register).
+     - device loop byte compare: native `mov al,[ebx+0x80]` (ecx/eax temps swapped).
+   Tested and falsified: temp-register rotor (c2trace shift: 0 closing of 94 perturbations), local declaration order (4
+   variants), for-vs-while action loop, dead hResult = Poll()/Acquire() stores, three GoodLinkList::GetNext spellings
+   (ternary, next-first, cur-copy), dead `if (pAction)` / `if (pos)` after the loops, single-reference removals (diagnostic).
+   The colouring model reproduces our picks with 0 mismatches, so the lever is a source-level change to the LR structure
+   (priorities), not the model. No seed form beyond (b),(f) was found (seed ReadInput matches ours in all dispatch code).
+
+4. CalcMotion (motion.obj, 2,912 B Client / 1,847 B Server)  -- NOT improved
+   Residue class: Client = frame/slot packing (frame 0x5c vs 0x58, 26 vs 22 slots; ours keeps the @22d temp in its own
+   slot where native shares slot 0x10 with the MagSqr copy temp) + pooled-zero register (ebp native, ebx ours) + x87 tail
+   order; Server = x87 operand order only.
+   Facts: Client 432/923 equal (2073 B); Server 676/715 equal (84 B, 39 rows: fmul/fadd operand order at 0x39e, 0x548,
+   0x60a, 0x69b, 0x6bc, 0x6e1, 0x6fa, 0x713 and the lea/mov order at 0x560/0x5ef) -- Server is not strict either, so the
+   body is not proven. Not strict in Server means the Client residue cannot be called "context only".
+   Tried: hoisting all five block floats to function scope, sharing one scratch float: both inert in both images.
+   AVP2 seed CalcMotion is a different (Talon) shape (goto DisablePhysics shared exit, vForce copies) -- no usable form.
+   Not tried (cost): c2trace sweep of the 1,725 key events (about 70 min).
+
+5. w_DoLightLookup (clientde_impl.obj, 1,120 B)  -- NOT improved
+   Residue class: structural (frame 0xc0 vs 0x5c; native stores samples/vInv to memory, ours forwards them; native
+   floor sequence `call floor; fsubr; add esp,8; sub esp,8; fstp` per component; x,y,z in ebx/ebp/edi, ours z spilled).
+   Before: 72/393 equal, 1167 B.   Best variant: vInv as a DVector (AVP2 w_GetLightVal naming) 97/393, 1166 B -- an
+   alignment gain only, not worth a gate run; AVP2 two-step interpolation (ySamples = a*invY; += b*fy) 92/393, 1125 B but
+   ours grows to 407 insns (native 393). Server copy is IGNORED (906 B /O1), so there is no second image to compare.
+   Next lever (not done): the Shogo Linux ELF sibling w_DoLightLookup (0xad7b0, 2599 B) for the statement form.
+
+6. ci_SetListener (clientde_impl.obj, 560 B)  -- NOT improved
+   Residue class: key order / x87 scheduling (VEC_DISTSQR with six GetSoundMgr() calls; inlined quat_GetVectors). -7 B
+   (+ padding). 129/188 equal, 421 B.
+   c2trace sweep: 427 key events, 488 forced builds, 0 closing (best 415 B vs 421 B) -- so no single comparison decides;
+   vc5phase scan at=top K=0..260: no target changes status (only FitPolyGrid/SendToServer flip). Peers 211 strict, unchanged.
+   Native hoists all four pPos loads (x,x,y,y) before the first fsub; ours subtracts as it loads.
+
+7. ci_Get3DCameraPt (clientde_impl.obj, 1,008 B)  -- NOT improved
+   Residue class: x87 residence/scheduling (+ one extra native spill slot [esp+0x14] @0x209, frame 0x38 vs 0x34).
+   Prefix to the quat_GetVectors inline is identical; Shogo Mac call list shows macros (no operator calls) -- ours agrees;
+   the AVP2 seed uses LTVector operators + named intermediates, which the Mac oracle contradicts for Blood II.
+
+8. Side finding (not a brief target): _RecurseAndFindContainers (clientde_impl.obj, 576 B, -4 B) differs only in the
+   term order of the inlined MatVMul_H rows (19 rows). c2trace keys: the deciding comparisons differ in the HIGH key half
+   (expression cost 0x01 vs 0x02), `predict --choice 11583` finds no flipping id shift in 0..64 -> shape-decided, not
+   declaration-count decided; 270 float key events would need a targeted sweep (~12 min), not run.
+
+NEGATIVES WORTH KEEPING
+- Seed-derived dead branches count: the optimizer deletes them after c2's callee-saved priority has been computed, so the
+  image cannot show them. Check the AVP2 seed for post-loop/guard checks before concluding "register-only residue closed
+  for context" (GetDeviceBindings was labelled regalloc_only).
+- A named local that aliases an array element or list node (pTrackObject) is a source-shape lock the equal-cost screen
+  cannot see; remove it and re-read the member chain at each use (VC5-LOC-01) -- here even the ebx/ebp colour followed.
+- Dead stores (hResult = ...) and declaration order are inert for colouring; reference COUNTS of a live range at
+  different loop depths are not (696 vs 680 decided GetDeviceBindings).
+- c2trace sweep on a 440-event function takes ~19 min wall (4.5 s/event under load); the tool prints only at the end,
+  but forced-event*.json are on disk per event.
+
+FILES
+- candidates/sonnet-near/input.cpp   winner (promote with: python scripts/agent/promote.py --tu input.obj candidates/sonnet-near/input.cpp)
+- candidates/sonnet-near/round-1.json, round-2.json, round-3.json   search meta (hypothesis / prediction / falsifier)
+- scratch harness and listings lived in the session scratchpad (outside the repo); nothing under recon/, scripts/, docs/ edited.
