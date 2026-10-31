@@ -506,7 +506,8 @@ extern uint8 ours_ModelFrameAlpha;            // B2 +0x5236c.
 extern float g_EnvUScale, g_EnvVScale;        // B2 +0x5252c/+0x52530 as bound by the strict d3d_RenderScene.
 extern float g_EnvUAdd, g_EnvVAdd;            // B2 +0x52538/+0x52534.
 
-typedef void (*OursModelBeginCallback)(void);
+// BINARY_GUIDED: the zero-argument begin callback uses fastcall register-call lowering.
+typedef void (__fastcall *OursModelBeginCallback)(void);
 typedef void (__fastcall *OursModelVertexCallback)(OursModelVertex *, TLVertex *);
 typedef void (__fastcall *OursModelTransformCallback)(DVector *, TLVertex *, DMatrix *);
 
@@ -552,9 +553,7 @@ static void ours_TransformModelRecord(OursModelVertex *source, TLVertex *output,
                                       OursModelVertexCallback vertexCallback,
                                       uint32 *palette)
 {
-    uint8 *modelBytes = (uint8 *)ours_ModelCurrentData;
-    DMatrix *matrix = (DMatrix *)(*(uint8 **)(modelBytes + 0xc8) +
-                                 (uint32)source->vertexType * 0x40);
+    DMatrix *matrix = &((DMatrix *)ours_ModelCurrentData->arrayC8)[source->vertexType];
     transform((DVector *)source->position, transformOutput, matrix);
     OursModelNormal *normal = (OursModelNormal *)ours_ModelNormalScratch[0] + (uint32)source->vertexType;
     int light = source->normalX * normal->x +
@@ -606,10 +605,10 @@ void ours_ModelHookDispatch(void *beginValue, void *transformValue, void *uvValu
         ++pColor;
     }
     begin();
-    OursModelVertex *source = first;
+    OursModelVertex *source;
     uint32 *pRemap = (uint32 *)ours_ModelBuffer94B + start;
     TLVertex *out = (TLVertex *)ours_ModelBuffer94A;
-    for(; source < end; ++source)
+    for(source = first; source < end; ++source)
     {
         *pRemap++ = (uint32)out;
         ours_TransformModelRecord(source, out, out, transform, vertexCallback, palette);
@@ -621,8 +620,9 @@ void ours_ModelHookDispatch(void *beginValue, void *transformValue, void *uvValu
     for(pRemap = pEnd; pRemap < mapEnd; ++pRemap)
         *pRemap = (uint32)out++;
 
-    out = (TLVertex *)ours_ModelBuffer94A + (*(uint32 *)((uint8 *)ours_ModelCurrentData + 0x9c) + ours_ModelFrame - 1 - start);
-    TLVertex *transformOutput = out;
+    // BINARY_GUIDED: form the transform cursor before the colour cursor; frame is the index base operand.
+    TLVertex *transformOutput = (TLVertex *)ours_ModelBuffer94A + (ours_ModelFrame + *(uint32 *)((uint8 *)ours_ModelCurrentData + 0x9c) - 1 - start);
+    out = transformOutput;
     source = end + ours_ModelFrame - 1;
     pRemap = pEnd + ours_ModelFrame - 1;
     for(; source >= end; --source)
