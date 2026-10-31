@@ -1,11 +1,14 @@
-// BINARY_DECOMPILED, written-unproven proposal for B2.1 d3d.ren RVA 0x06d10.
-// Native extent [0x06d10,0x0851f): 6,159 mapped bytes, 6,105 reachable
-// instruction bytes. B2.0 is byte-identical over this span (SHA-256 recorded
-// in evidence.md). Every descriptive name below is OURS unless called out as
-// a measured renderer symbol. This is the model-shadow geometry helper called
-// only from 0x28444; the state/fade caller is a separate source seam.
+// OURS: temporary version-specific visibility at the existing TU seam. The SDK needs the measured helper
+// bodies inline; the retail path retains its proven out-of-line owners. The attempted native TU merge is
+// rejected for non-bijective literal-pool bindings, not hidden by ignores or verifier changes.
+// BINARY_DECOMPILED, UNPROVEN reconstruction of B2.1 d3d.ren 0x6d10..0x851f.
+// Native 6,160-byte aligned extent; this proposal completes the clipping, projection and batching body.
+// OURS: names and source packaging. Shared clippers retain their released/Jupiter ancestry via d3d_clipper.h.
+// Starting source context: current canonical TU plus the HOT-pinned candidates/claude-1017/msg/g1_S0_F012.cpp.
+// Corrections here follow the retail native walk: reversed triangle pointer array, signed visibility,
+// mixed-path in-place bias/projection, shared winding scratch, and cursor-based full-record fan copies.
+// The winding/stack/code-generation residue remains UNPROVEN; see this lane's REPORT.md.
 #include <stddef.h>
-#include <string.h>
 #include "r_slots.h"
 #include "matrix_ops.h"
 #include "renderer_jupiter/3d_ops.h"
@@ -20,20 +23,14 @@ struct OursShadowFace
 typedef char OursAssert_ShadowFace10[(sizeof(OursShadowFace) == 10) ? 1 : -1];
 typedef char OursAssert_ShadowTLVertex32[(sizeof(TLVertex) == 32) ? 1 : -1];
 
-// Canonical model-core globals (same symbols/addresses, no new providers).
-extern OursModelData *ours_ModelCurrentData;       // B2 +0x1005241c
-extern uint32 ours_ModelFrame;                     // B2 +0x10052410
-extern void *ours_ModelBuffer94B;                  // B2 +0x10052374, TLVertex* table
-extern uint8 *ours_ModelNodeVisibility;            // B2 +0x100523a4
-extern uint32 g_ClipMask;                           // B2 +0x10052554
-extern float g_NearZ, g_FarZ;                      // B2 +0x100525e4/+0x100525ec
-extern TLVertex *g_pClipVerts;                      // B2 +0x10052558
-extern int g_nClipTests;                            // B2 +0x100529f8
-extern int g_nModelTrisDrawn;                       // B2 +0x10052a04
-extern LPDIRECT3DDEVICE3 g_pD3DDevice;             // B2 +0x10053238
-extern float ours_ShadowZRange4e108;                // OURS seam: CVar value at B2 +0x1004e108
+extern OursModelData *ours_ModelCurrentData;  // measured B2 +0x1005241c
+extern uint32 ours_ModelFrame;                // measured B2 +0x10052410
+extern void *ours_ModelBuffer94B;             // measured B2 +0x10052374: pointer table
+extern uint8 *ours_ModelNodeVisibility;       // measured B2 +0x100523a4
+extern int g_nModelTrisDrawn;                  // measured B2 +0x10052a04
+extern LPDIRECT3DDEVICE3 g_pD3DDevice;        // measured B2 +0x10053238
+extern float ours_ShadowZRange4e108;          // OURS seam, CVar value B2 +0x1004e108
 
-// Use the canonical tag and measured model ViewParams layout from model_core.
 struct OursClipPlane { float normal[3]; float distance; };
 struct ViewParams
 {
@@ -50,167 +47,254 @@ struct ViewParams
     uint8 unknown390[0x24];
     DVector m_Pos;
 };
-extern ViewParams g_ViewParams;
+extern ViewParams g_ViewParams; // canonical tag/layout; matrix base B2 +0x100526b8
 typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams) == 0x3c0) ? 1 : -1];
-typedef char OursAssert_ShadowProjectionOffset[(offsetof(ViewParams, m_DeviceTimesProjection) == 0x15c) ? 1 : -1];
 
-// Existing measured helper seam 0x8610 is the clip classifier implemented
-// below. The 0x8520 projection helper is ordinary source in
-// d3d_model_shadow_no_clip_8990.cpp. Clip functions preserve
-// the native plane order and interpolate diffuse/UV fields through polyclip.h.
-extern void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float bias);
-extern void ours_ModelShadowProjectWide_OURS(DVector *source, TLVertex *dest, double bias);
-extern int ClipNear(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipLeft(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipTop(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipRight(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipBottom(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipFar(TLVertex *, TLVertex *&, int &, TLVertex *&);
-
-// Native 0x8610 (d3d_model_shadow_no_clip.cpp, exact) classifies each triangle: 0 all inside,
-// 1 rejected, 2 mixed with the remaining active plane mask in *clipPlanes.
-extern int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes,
-                                             TLVertex *v0, TLVertex *v1, TLVertex *v2);
-
-static int ours_ClipShadowPolygon(uint32 mask, TLVertex *&vertices,
-                                 int &count, TLVertex *&out)
+extern uint32 g_ClipMask;                           // B2 +0x10052554
+extern float g_NearZ, g_FarZ;                      // B2 +0x100525e4/+0x100525ec
+extern TLVertex *g_pClipVerts;                      // B2 +0x10052558
+extern int g_nClipTests;                            // B2 +0x100529f8
+// Written-unproven ordinary-source restatement of native 0x8520. Its measured
+// argument order is source [esp+4], destination [esp+8], float bias [esp+0xc].
+// Native computes x/y with the unadjusted reciprocal W, then adds source.z and
+// bias and uses that value in both the adjusted W and row-2 Z numerator.
+#ifdef D3D_SDK242
+inline void ours_ModelShadowProject_08520(DVector *source, TLVertex *dest, float bias)
 {
-    TLVertex unused;
-    if ((mask & 1)  && !ClipNear(&unused, vertices, count, out)) return 0;
-    if ((mask & 4)  && !ClipLeft(&unused, vertices, count, out)) return 0;
-    if ((mask & 8)  && !ClipTop(&unused, vertices, count, out)) return 0;
-    if ((mask & 16) && !ClipRight(&unused, vertices, count, out)) return 0;
-    if ((mask & 32) && !ClipBottom(&unused, vertices, count, out)) return 0;
-    if ((mask & 2)  && !ClipFar(&unused, vertices, count, out)) return 0;
-    return 1;
+    DMatrix *m = &g_ViewParams.m_DeviceTimesProjection;
+    float w, z;
+    w = 1.0f / (source->x*m->m[3][0] + source->y*m->m[3][1] + source->z*m->m[3][2] + m->m[3][3]);
+    dest->rhw = w;
+    dest->m_Vec.x = (m->m[0][0]*source->x + source->y*m->m[0][1] + source->z*m->m[0][2] + m->m[0][3]) * w;
+    dest->m_Vec.y = (source->x*m->m[1][0] + source->y*m->m[1][1] + source->z*m->m[1][2] + m->m[1][3]) * w;
+    z = bias + source->z;
+    w = 1.0f / (m->m[3][0]*source->x + m->m[3][1]*source->y + m->m[3][2]*z + m->m[3][3]);
+    dest->rhw = w;
+    dest->m_Vec.z = (source->x*m->m[2][0] + source->y*m->m[2][1] + z*m->m[2][2] + m->m[2][3]) * w;
 }
 
-// OURS restatement of the 0x8049/0x83aa projected-camera winding compare.
-// The target compares against data RVA 0x57058, measured as +0.0f.
-static int ours_ShadowFrontFacing(const TLVertex *first,
-                                  const TLVertex *second,
-                                  const TLVertex *third)
+#else
+extern void ours_ModelShadowProject_08520(DVector *, TLVertex *, float);
+#endif
+
+// BINARY_DECOMPILED ordinary source for B2.1
+// d3d.ren RVA 0x08610 (896 bytes, cdecl). Plane tests run in native order:
+// near(1), left(4), top(8), right(16), bottom(32), far(2). Each block counts
+// inside vertices; 0 inside rejects, 3 inside continues, otherwise the result
+// is mixed and *clipPlanes receives the planes still active from that block.
+// Names are OURS; the 0x3f/0x3e/0x3a/0x32/0x22/2 masks are measured.
+
+#ifdef D3D_SDK242
+inline int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes,
+                                      TLVertex *v0, TLVertex *v1, TLVertex *v2)
 {
-    float iz0 = 1.0f / first->m_Vec.z;
-    float iz1 = 1.0f / second->m_Vec.z;
-    float iz2 = 1.0f / third->m_Vec.z;
-    float x0 = first->m_Vec.x * iz0, y0 = first->m_Vec.y * iz0;
-    float x1 = second->m_Vec.x * iz1, y1 = second->m_Vec.y * iz1;
-    float x2 = third->m_Vec.x * iz2, y2 = third->m_Vec.y * iz2;
-    float area = (y1 - y0) * (x2 - x0) - (x1 - x0) * (y2 - y0);
-    return area > 0.0f;
+    unsigned int inside;
+    if (active & 1)
+    {
+        inside = !(v0->m_Vec.z < g_NearZ) + !(v1->m_Vec.z < g_NearZ) + !(v2->m_Vec.z < g_NearZ);
+        if (!inside) return 1;
+        if (inside != 3)
+        {
+            *clipPlanes = active & 0x3f;
+            return 2;
+        }
+    }
+    if (active & 4)
+    {
+        inside = !(-v0->m_Vec.z >= v0->m_Vec.x) + !(-v1->m_Vec.z >= v1->m_Vec.x) + !(-v2->m_Vec.z >= v2->m_Vec.x);
+        if (!inside) return 1;
+        if (inside != 3)
+        {
+            *clipPlanes = active & 0x3e;
+            return 2;
+        }
+    }
+    if (active & 8)
+    {
+        inside = !(v0->m_Vec.y >= v0->m_Vec.z) + !(v1->m_Vec.y >= v1->m_Vec.z) + !(v2->m_Vec.y >= v2->m_Vec.z);
+        if (!inside) return 1;
+        if (inside != 3)
+        {
+            *clipPlanes = active & 0x3a;
+            return 2;
+        }
+    }
+    if (active & 0x10)
+    {
+        inside = !(v0->m_Vec.x >= v0->m_Vec.z) + !(v1->m_Vec.x >= v1->m_Vec.z) + !(v2->m_Vec.x >= v2->m_Vec.z);
+        if (!inside) return 1;
+        if (inside != 3)
+        {
+            *clipPlanes = active & 0x32;
+            return 2;
+        }
+    }
+    if (active & 0x20)
+    {
+        inside = !(-v0->m_Vec.z >= v0->m_Vec.y) + !(-v1->m_Vec.z >= v1->m_Vec.y) + !(-v2->m_Vec.z >= v2->m_Vec.y);
+        if (!inside) return 1;
+        if (inside != 3)
+        {
+            *clipPlanes = active & 0x22;
+            return 2;
+        }
+    }
+    if (active & 2)
+    {
+        inside = !(v0->m_Vec.z > g_FarZ) + !(v1->m_Vec.z > g_FarZ) + !(v2->m_Vec.z > g_FarZ);
+        if (!inside) return 1;
+        if (inside != 3)
+        {
+            *clipPlanes = active & 2;
+            return 2;
+        }
+    }
+    return 0;
 }
 
-static void ours_ProjectShadowVertex(DVector *source, TLVertex *dest,
-                                     float bias, uint32 alphaDiffuse)
-{
-    ours_ModelShadowProject_08520(source, dest, bias);
-    dest->color = alphaDiffuse; // caller supplies the alpha-only DWORD packed at 0x28444
-}
+#else
+extern int ours_ClassifyShadowTriangle_08610(uint32, uint32 *, TLVertex *, TLVertex *, TLVertex *);
+#endif
 
-static void ours_ProjectShadowVertexWide_OURS(DVector *source, TLVertex *dest,
-                                              double bias, uint32 alphaDiffuse)
+// The shared clippers and their dispatcher (d3d_clipper.h), expanded inline in the clipped path below.
+#include "d3d_clipper.h"
+
+static inline void ours_ProjectShadowVertexInPlace(TLVertex *dest, double bias, uint32 alphaDiffuse)
 {
-    ours_ModelShadowProjectWide_OURS(source, dest, bias);
+    DMatrix *m = &g_ViewParams.m_DeviceTimesProjection;
+    DVector projected;
+    float w;
+    w = 1.0f / (m->m[3][0]*dest->m_Vec.x + m->m[3][1]*dest->m_Vec.y + m->m[3][2]*dest->m_Vec.z + m->m[3][3]);
+    dest->rhw = w;
+    projected.x = (m->m[0][0]*dest->m_Vec.x + m->m[0][1]*dest->m_Vec.y + m->m[0][2]*dest->m_Vec.z + m->m[0][3]) * w;
+    projected.y = (m->m[1][0]*dest->m_Vec.x + m->m[1][1]*dest->m_Vec.y + m->m[1][2]*dest->m_Vec.z + m->m[1][3]) * w;
+    dest->m_Vec.z += bias;
+    w = 1.0f / (m->m[3][0]*dest->m_Vec.x + m->m[3][1]*dest->m_Vec.y + m->m[3][2]*dest->m_Vec.z + m->m[3][3]);
+    dest->rhw = w;
+    dest->m_Vec.z = (m->m[2][0]*dest->m_Vec.x + m->m[2][1]*dest->m_Vec.y + m->m[2][2]*dest->m_Vec.z + m->m[2][3]) * w;
+    dest->m_Vec.x = projected.x;
+    dest->m_Vec.y = projected.y;
     dest->color = alphaDiffuse;
 }
 
-static void ours_SubmitShadowBatch(TLVertex *vertices, uint32 count)
-{
-    if (!count) return;
-    g_nModelTrisDrawn += (int)(count / 3);
-    g_pD3DDevice->DrawPrimitive((D3DPRIMITIVETYPE)4, (DWORD)0x1c4,
-                                vertices, count, (DWORD)0x1c);
+// OURS name: the screen-space winding test of a shadow triangle (vertices v2, v1, v0 in native order), written out at
+// both of its sites (it is not an inlined call: the clip expansion leaves no inline budget for one). Native keeps the
+// three reciprocal depths and the three projected points (the first, then the other two relative to it) in the
+// caller's arrays rz and pt (one set for both sites).
+#define SHADOW_FACING(a, b, c, bFacing) \
+{ \
+    rz[0] = 1.0f / (a)->m_Vec.z; \
+    rz[1] = 1.0f / (b)->m_Vec.z; \
+    rz[2] = 1.0f / (c)->m_Vec.z; \
+    pt0.x = (a)->m_Vec.x * rz[0]; \
+    pt0.y = (a)->m_Vec.y * rz[0]; \
+    pt1.x = (b)->m_Vec.x * rz[1] - pt0.x; \
+    pt1.y = (b)->m_Vec.y * rz[1] - pt0.y; \
+    pt2.x = (c)->m_Vec.x * rz[2] - pt0.x; \
+    pt2.y = (c)->m_Vec.y * rz[2] - pt0.y; \
+    bFacing = pt1.y * pt2.x - pt1.x * pt2.y > 0.0f; \
 }
 
-// BINARY_DECOMPILED, written-unproven ordinary source for 0x06d10.
-// Formal zero is a scalar DWORD from 0x28444 (the packed shadow alpha); the
-// original semantic name is not established. Model +0xa0/+0xa4 and face +9
-// are measured offsets, with field meanings limited to current binary use.
+// B2 0x6d10: the shadow of the current model, its faces clipped against the planes the classifier leaves active and
+// drawn as a triangle list from a 1,500-vertex stack batch.
 void ours_ModelShadowGeometry_06d10(uint32 alphaDiffuse)
 {
-    uint8 *model = (uint8 *)ours_ModelCurrentData;
-    uint32 frame = ours_ModelFrame;
-    uint32 faceCount = *(uint32 *)(model + 0xa0) - frame * 2;
-    OursShadowFace *face = (OursShadowFace *)(*(void **)(model + 0xa4)) + frame * 2;
-    TLVertex **vertexMap = (TLVertex **)ours_ModelBuffer94B;
-    TLVertex batch[1500];                    // native 0x5dc-record output window
-    uint32 used = 0;
-    double shadowRange = (double)ours_ShadowZRange4e108;
-    uint32 denominator = (faceCount * 3) >> 2;
-    double bias = 0.0 - shadowRange;         // native constant at RVA 0x57054 is 0.0f
-    double biasStep = shadowRange / (double)denominator;
+    TLVertex batch[1500];
+    TLVertex *pBatch, *pBatchEnd, *pVerts;
+    OursShadowFace *pFace, *pFaceEnd;
+    TLVertex **vertexMap;
+    TLVertex *v[3];
+    uint32 nFaces, clipPlanes;
+    int nVerts, i, bFacing;
+    double bias, biasStep;
+    float rz[3];
+    DVector pt0, pt1, pt2;
 
-    while (faceCount)
+    pFace = (OursShadowFace *)(*(void **)((uint8 *)ours_ModelCurrentData + 0xa4)) + ours_ModelFrame * 2;
+    pFaceEnd = (OursShadowFace *)(*(void **)((uint8 *)ours_ModelCurrentData + 0xa4)) +
+        *(uint32 *)((uint8 *)ours_ModelCurrentData + 0xa0);
+    nFaces = pFaceEnd - pFace;
+    bias = 0.0f - ours_ShadowZRange4e108;
+    vertexMap = (TLVertex **)ours_ModelBuffer94B;
+    pBatchEnd = &batch[1500];
+    pBatch = batch;
+    biasStep = ours_ShadowZRange4e108 / (double)((nFaces * 3) >> 2);
+
+    while(nFaces)
     {
-        if ((signed char)ours_ModelNodeVisibility[face->visibilityIndex09])
+        if((signed char)ours_ModelNodeVisibility[pFace->visibilityIndex09])
         {
-            TLVertex *v[3];
-            uint32 clipPlanes = 0;
-            int classification;
-            v[0] = vertexMap[face->vertex[0]];
-            v[1] = vertexMap[face->vertex[1]];
-            v[2] = vertexMap[face->vertex[2]];
-            classification = ours_ClassifyShadowTriangle_08610(
-                g_ClipMask, &clipPlanes, v[0], v[1], v[2]);
 
-            if (classification == 0)
-            {
-                // Native 0x8310..0x83aa orders the tested vertices 2,1,0.
-                if (ours_ShadowFrontFacing(v[2], v[1], v[0]))
+        v[0] = vertexMap[pFace->vertex[2]];
+        v[1] = vertexMap[pFace->vertex[1]];
+        v[2] = vertexMap[pFace->vertex[0]];
+        switch(ours_ClassifyShadowTriangle_08610(g_ClipMask, &clipPlanes, v[0], v[1], v[2]))
+        {
+            case 0:
+                SHADOW_FACING(v[0], v[1], v[2], bFacing);
+                if(bFacing)
                 {
-                    unsigned int i;
-                    for (i = 3; i != 0; --i)
+                    ours_ModelShadowProject_08520(&v[0]->m_Vec, pBatch, (float)bias);
+                    pBatch[0].color = alphaDiffuse;
+                    ours_ModelShadowProject_08520(&v[1]->m_Vec, pBatch + 1, (float)bias);
+                    pBatch[1].color = alphaDiffuse;
+                    ours_ModelShadowProject_08520(&v[2]->m_Vec, pBatch + 2, (float)bias);
+                    bias += biasStep;
+                    pBatch[2].color = alphaDiffuse;
+                    pBatch += 3;
+                    if(pBatch == pBatchEnd)
                     {
-                        TLVertex *dest = &batch[used++];
-                        ours_ProjectShadowVertex(&v[i - 1]->m_Vec, dest,
-                                                 (float)bias, alphaDiffuse);
-                    }
-                    bias += biasStep; // native841f, accepted direct path
-                    if (used == 1500)
-                    {
-                        ours_SubmitShadowBatch(batch, used);
-                        used = 0;
+                        g_nModelTrisDrawn += (pBatch - batch) / 3;
+                        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, (DWORD)0x1c4, batch, 1500, (DWORD)0x1c);
+                        pBatch = batch;
                     }
                 }
-            }
-            else if (classification == 2)
-            {
-                // Native initial polygon uses the current batch window, writes
-                // only XYZ in 2,1,0 order, then clips into the shared arena.
-                TLVertex *poly = batch+used;
-                TLVertex *out = g_pClipVerts;
-                int count = 3;
-                poly[0].m_Vec = v[2]->m_Vec;
-                poly[1].m_Vec = v[1]->m_Vec;
-                poly[2].m_Vec = v[0]->m_Vec;
-                if(ours_ClipShadowPolygon(clipPlanes,poly,count,out) &&
-                   ours_ShadowFrontFacing(&poly[0],&poly[1],&poly[2]))
+                break;
+
+            case 2:
+                VEC_COPY(pBatch[0].m_Vec, v[0]->m_Vec);
+                VEC_COPY(pBatch[1].m_Vec, v[1]->m_Vec);
+                VEC_COPY(pBatch[2].m_Vec, v[2]->m_Vec);
+                pVerts = pBatch;
+                nVerts = 3;
+                if(!d3d_ClipPolygon(clipPlanes, &pVerts, &nVerts))
+                    break;
+                SHADOW_FACING(&pVerts[0], &pVerts[1], &pVerts[2], bFacing);
+                if(!bFacing)
+                    break;
                 {
-                    int i;
-                    // Native 8075..819d projects the polygon in place before
-                    // expanding it. Fan copies preserve all 32 record bytes.
-                    for(i=0;i<count;++i)
-                        ours_ProjectShadowVertexWide_OURS(&poly[i].m_Vec,&poly[i],
-                                                         bias,alphaDiffuse);
-                    bias += biasStep; // accepted mixed path, native81a9
-                    uint32 fanVertices = (uint32)(count-2)*3;
-                    if(used+fanVertices>=1500)
+                    TLVertex *pVert;
+                    TLVertex *pPolyEnd = pVerts + nVerts;
+                    for(pVert = pVerts; pVert < pPolyEnd; pVert++)
                     {
-                        ours_SubmitShadowBatch(batch,used);
-                        used=0;
-                    }
-                    for(i=1;i+1<count;++i)
-                    {
-                        memcpy(batch+used++,&poly[0],sizeof(TLVertex));
-                        memcpy(batch+used++,&poly[i],sizeof(TLVertex));
-                        memcpy(batch+used++,&poly[i+1],sizeof(TLVertex));
+                        ours_ProjectShadowVertexInPlace(pVert, bias, alphaDiffuse);
                     }
                 }
-            }
+                bias += biasStep;
+                if(pBatch + (nVerts - 2) * 3 >= pBatchEnd)
+                {
+                    g_nModelTrisDrawn += (pBatch - batch) / 3;
+                    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, (DWORD)0x1c4, batch, pBatch - batch, (DWORD)0x1c);
+                    pBatch = batch;
+                }
+                for(--nVerts, i = 1; i < nVerts; i++)
+                {
+                    pBatch[0] = pVerts[0];
+                    pBatch[1] = pVerts[i];
+                    pBatch[2] = pVerts[i + 1];
+                    pBatch += 3;
+                }
+                break;
         }
-        ++face;
-        --faceCount;
+        }
+        ++pFace;
+        --nFaces;
     }
-    ours_SubmitShadowBatch(batch, used);
+
+    if(pBatch != batch)
+    {
+        g_nModelTrisDrawn += (pBatch - batch) / 3;
+        g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, (DWORD)0x1c4, batch, pBatch - batch, (DWORD)0x1c);
+    }
 }
+

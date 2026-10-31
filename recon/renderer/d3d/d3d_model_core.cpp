@@ -543,16 +543,11 @@ void __fastcall ours_ModelHookTarget_10de0(OursModelVertex *source, TLVertex *ou
     output->tv = v;
 }
 
-static uint32 ours_PaletteColor(float b, float g, float r, uint8 a)
-{
-    uint32 bi = (uint32)RoundFloatToInt(b);
-    uint32 gi = (uint32)RoundFloatToInt(g);
-    uint32 ri = (uint32)RoundFloatToInt(r);
-    return (bi & 0xff) | ((gi & 0xff) << 8) | ((ri & 0xff) << 16) |
-           ((uint32)a << 24);
-}
+// OURS: measured 12-byte integer normal record; semantic field names inferred from its dot product.
+struct OursModelNormal { int x, y, z; };
 
-static void ours_TransformModelRecord(OursModelVertex *source, TLVertex *output,
+// OURS: binary-guided record expansion, native transform precedes the normal-light reads.
+static void ours_TransformModelRecord(OursModelVertex *source, TLVertex *output, TLVertex *transformOutput,
                                       OursModelTransformCallback transform,
                                       OursModelVertexCallback vertexCallback,
                                       uint32 *palette)
@@ -560,94 +555,85 @@ static void ours_TransformModelRecord(OursModelVertex *source, TLVertex *output,
     uint8 *modelBytes = (uint8 *)ours_ModelCurrentData;
     DMatrix *matrix = (DMatrix *)(*(uint8 **)(modelBytes + 0xc8) +
                                  (uint32)source->vertexType * 0x40);
-    int *normal = (int *)ours_ModelNormalScratch[0] + (uint32)source->vertexType * 3;
-    int light = source->normalX * normal[0] +
-                  source->normalY * normal[1] +
-                  source->normalZ * normal[2];
-    int paletteIndex = (light + 0x20000) >> 14;
-
-    transform((DVector *)source->position, output, matrix);
-    output->color = palette[paletteIndex];
-    output->tu = source->baseU;
-    output->tv = source->baseV;
+    transform((DVector *)source->position, transformOutput, matrix);
+    OursModelNormal *normal = (OursModelNormal *)ours_ModelNormalScratch[0] + (uint32)source->vertexType;
+    int light = source->normalX * normal->x +
+                  source->normalY * normal->y +
+                  source->normalZ * normal->z;
+    output->color = palette[(light + 0x20000) >> 14];
+    float u = source->baseU, v = source->baseV;
+    output->tu = u;
+    output->tv = v;
     vertexCallback(source, output);
 }
 
-// BINARY_GUIDED B2 +0x10e7c (915 bytes). The model's final two per-vertex
-// words feed a measured remap table; their semantic names remain unknown.
-// Callback order follows native EAX, EDX, ECX: begin, transform, per-vertex UV.
+// SIBLING_GUIDED: Shogo Mac r_SetupVertexLists (0x8124) confirms separate reverse-loop
+// transform and colour cursors. Binary-guided offsets and names otherwise remain OURS.
+// OURS: native pointer walks and per-channel palette writes at B2 0x10e70.
+// The 32-entry local palette extent is inferred from native frame offsets; only 16 entries are filled.
 void ours_ModelHookDispatch(void *beginValue, void *transformValue, void *uvValue)
 {
     uint8 *tracker = (uint8 *)ours_ModelCurrentTracker;
-    OursModelData *currentData = ours_ModelCurrentData;
     OursModelBeginCallback begin = (OursModelBeginCallback)beginValue;
     OursModelTransformCallback transform = (OursModelTransformCallback)transformValue;
     OursModelVertexCallback vertexCallback = (OursModelVertexCallback)uvValue;
-    uint8 *model;
-    OursModelVertex *vertices;
-    uint32 vertexCount;
-    WORD *frameStarts;
-    uint32 start;
-    uint32 extensionCount;
-    uint32 *remap;
-    TLVertex *out;
-    uint32 palette[16];
-    uint32 i, n;
-    float b, g, r, db, dg, dr;
-
-    // Native updates the packed pose stream before palette preparation.
-    ours_BlendFrameVertices_03f200(currentData,
+    ours_BlendFrameVertices_03f200(ours_ModelCurrentData,
         *(OursModelAnim **)(tracker + 0x20), *(OursModelAnim **)(tracker + 0x30),
         *(uint32 *)(tracker + 0x2c), *(uint32 *)(tracker + 0x3c),
         *(float *)(tracker + 0x40));
 
-    model = (uint8 *)currentData;
-    vertices = *(OursModelVertex **)(model + 0x98);
-    vertexCount = *(uint32 *)(model + 0x9c);
-    frameStarts = *(WORD **)(model + 0xc4);
-    start = frameStarts[ours_ModelFrame];
-    extensionCount = ours_ModelFrame;
-    remap = (uint32 *)ours_ModelBuffer94B;
-    out = (TLVertex *)ours_ModelBuffer94A;
-    b = (float)ours_ModelFrameLightColor.z;
-    g = (float)ours_ModelFrameLightColor.y;
-    r = (float)ours_ModelFrameLightColor.x;
-    db = (float)ours_ModelInverseLightColor.z * 0.0625f;
-    dg = (float)ours_ModelInverseLightColor.y * 0.0625f;
-    dr = (float)ours_ModelInverseLightColor.x * 0.0625f;
-
-    for (i = 0; i < 16; ++i)
+    uint8 *model = (uint8 *)ours_ModelCurrentData;
+    OursModelVertex *vertices = *(OursModelVertex **)(model + 0x98);
+    uint32 start = (*(WORD **)(model + 0xc4))[ours_ModelFrame];
+    uint32 vertexCount = *(uint32 *)(model + 0x9c);
+    uint32 i;
+    OursModelVertex *end = vertices + vertexCount;
+    OursModelVertex *first = vertices + start;
+    uint32 *remap = (uint32 *)ours_ModelBuffer94B;
+    uint32 *pEnd = remap + vertexCount;
+    DVector delta, color;
+    VEC_COPY(color, ours_ModelFrameLightColor);
+    VEC_MULSCALAR(delta, ours_ModelInverseLightColor, 0.0625f);
+    uint32 palette[32];
+    TLRGB *pColor = (TLRGB *)palette;
+    for(i=16; i; --i)
     {
-        palette[i] = ours_PaletteColor(b, g, r, ours_ModelFrameAlpha);
-        b += db;
-        g += dg;
-        r += dr;
+        pColor->r = (uint8)RoundFloatToInt(color.x);
+        pColor->g = (uint8)RoundFloatToInt(color.y);
+        pColor->b = (uint8)RoundFloatToInt(color.z);
+        pColor->a = ours_ModelFrameAlpha;
+        VEC_ADD(color, color, delta);
+        ++pColor;
     }
-
     begin();
-
-    for (i = start; i < vertexCount; ++i)
+    OursModelVertex *source = first;
+    uint32 *pRemap = (uint32 *)ours_ModelBuffer94B + start;
+    TLVertex *out = (TLVertex *)ours_ModelBuffer94A;
+    for(; source < end; ++source)
     {
-        OursModelVertex *source = vertices + i;
-        remap[i] = (uint32)out;
-        ours_TransformModelRecord(source, out, transform, vertexCallback, palette);
+        *pRemap++ = (uint32)out;
+        ours_TransformModelRecord(source, out, out, transform, vertexCallback, palette);
         ++out;
     }
+    uint32 count = *(uint32 *)((uint8 *)ours_ModelCurrentData + 0x9c);
+    out = (TLVertex *)ours_ModelBuffer94A + (count - start);
+    uint32 *mapEnd = pEnd + ours_ModelFrame;
+    for(pRemap = pEnd; pRemap < mapEnd; ++pRemap)
+        *pRemap = (uint32)out++;
 
-    // Native reserves an appended per-frame tail, then walks it backwards.
-    // Entries overwritten by a previous remap are skipped by the equality test.
-    TLVertex *tail = out;
-    for (i = 0; i < extensionCount; ++i)
-        remap[vertexCount + i] = (uint32)(tail + i);
-    for (n = extensionCount; n != 0; --n)
+    out = (TLVertex *)ours_ModelBuffer94A + (*(uint32 *)((uint8 *)ours_ModelCurrentData + 0x9c) + ours_ModelFrame - 1 - start);
+    TLVertex *transformOutput = out;
+    source = end + ours_ModelFrame - 1;
+    pRemap = pEnd + ours_ModelFrame - 1;
+    for(; source >= end; --source)
     {
-        uint32 i = n - 1;
-        OursModelVertex *source = vertices + vertexCount + i;
-        TLVertex *dest = (TLVertex *)remap[vertexCount + i];
-        if (dest == tail + i)
-            ours_TransformModelRecord(source, dest, transform, vertexCallback, palette);
-        remap[source->remapA] = (uint32)dest;
-        remap[source->remapB] = (uint32)dest;
+        if(*pRemap == (uint32)out)
+            ours_TransformModelRecord(source, out, transformOutput, transform, vertexCallback, palette);
+        remap[source->remapA] = *pRemap;
+        remap[source->remapB] = *pRemap;
+        --out;
+        --transformOutput;
+        --pRemap;
     }
 }
 
