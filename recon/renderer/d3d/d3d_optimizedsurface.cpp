@@ -402,8 +402,11 @@ int d3d_OptimizeSurface(RSurface *pSurface, uint32 transparentColor)
 // Back-evolved from the Talon d3d_BlitToScreen3D (SIBLING_SOURCE_GUIDED: x in tile steps with a do/while, a
 // triangle fan per tile). LT1 steps 128 pixels, has no surface alpha, colour state, transparent-colour re-optimize,
 // fill-convention bias or InvalidateRect, and draws through IDirect3DDevice3::DrawPrimitive.
-// UNPROVEN (d3d.ren and SDK alike): the reload of the shared z = 1.0f takes edx where native takes ecx, so the
-// SetTexture device load is not scheduled ahead of the four z stores; Init/explicit/interleaved forms tested.
+// OURS: direct XYZ fields plus the unit-local UV helper reproduce the observed device/depth load order.
+// The original helper name and exact source spelling are unknown; this is an ordinary C++ representation.
+// OURS: unit-local texture-coordinate output boundary.
+inline void OURS_BlitUV(TLVertex *p,float u,float v) { p->tu=u;p->tv=v; }
+
 void d3d_BlitToScreen3D(BlitRequest *pRequest)
 {
 	RSurface *pRSurface = pRequest->m_hBuffer;
@@ -454,19 +457,23 @@ void d3d_BlitToScreen3D(BlitRequest *pRequest)
 			float tDestBottom = (float)(nextY - pTile->m_Rect.top) / (float)pTile->m_TextureHeight;
 
 			// Draw the poly!
-			verts[0].m_Vec.Init(destLeft, destTop, 1.0f);
-			verts[1].m_Vec.Init(destRight, destTop, 1.0f);
-			verts[2].m_Vec.Init(destRight, destBottom, 1.0f);
-			verts[3].m_Vec.Init(destLeft, destBottom, 1.0f);
+			verts[0].m_Vec.x = destLeft;
+			verts[0].m_Vec.y = destTop;
+			verts[0].m_Vec.z = 1.0f;
+			verts[1].m_Vec.x = destRight;
+			verts[1].m_Vec.y = destTop;
+			verts[1].m_Vec.z = 1.0f;
+			verts[2].m_Vec.x = destRight;
+			verts[2].m_Vec.y = destBottom;
+			verts[2].m_Vec.z = 1.0f;
+			verts[3].m_Vec.x = destLeft;
+			verts[3].m_Vec.y = destBottom;
+			verts[3].m_Vec.z = 1.0f;
 
-			verts[0].tu = tDestLeft;
-			verts[0].tv = tDestTop;
-			verts[1].tu = tDestRight;
-			verts[1].tv = tDestTop;
-			verts[2].tu = tDestRight;
-			verts[2].tv = tDestBottom;
-			verts[3].tu = tDestLeft;
-			verts[3].tv = tDestBottom;
+			OURS_BlitUV(&verts[0],tDestLeft,tDestTop);
+			OURS_BlitUV(&verts[1],tDestRight,tDestTop);
+			OURS_BlitUV(&verts[2],tDestRight,tDestBottom);
+			OURS_BlitUV(&verts[3],tDestLeft,tDestBottom);
 
 			g_pD3DDevice->SetTexture(0, pTile->m_pTexture);
 			g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, TLVERTEX_FORMAT, verts, 4, 0x1c);
