@@ -62,7 +62,11 @@ LTBOOL cis_RectIntersection(LTRect *pDest, LTRect *pRect1, LTRect *pRect2)
 	pDest->bottom = LTMIN(pRect1->bottom, pRect2->bottom);
 
 	// Test for rejection..
-	return (pDest->left < pDest->right) ? (pDest->top < pDest->bottom) : LTFALSE;
+	// OURS (sonnet-missing): statement form measured against Client.exe 0x2fda0 (VC5 SP3 /O2, 100 B byte-identical in a
+	// scratch compile); the AVP2 ternary form compiles to 112 B and does not match.
+	if(pDest->left >= pDest->right)
+		return LTFALSE;
+	return pDest->top < pDest->bottom;
 }
 
 

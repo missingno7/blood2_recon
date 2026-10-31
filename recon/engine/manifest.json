@@ -6338,7 +6338,8 @@
      "?cis_ClipRectsScaled@@YAHHHHHHHHHHHHHPAVLTRect@@0@Z": "0x2fe10",
      "?cis_ClipRectsNonScaled@@YAHHHHHHHHHHHPAVLTRect@@0@Z": "0x2ffd0",
      "??RCRightWarpClip@@QAEXAAULTWarpPt@@0PAU1@@Z": "0x306b0",
-     "??RCTopWarpClip@@QAEXAAULTWarpPt@@0PAU1@@Z": "0x30710"
+     "??RCTopWarpClip@@QAEXAAULTWarpPt@@0PAU1@@Z": "0x30710",
+     "?cis_RectIntersection@@YAHPAVLTRect@@00@Z": "0x2fda0"
     }
    },
    "include_dirs": [
