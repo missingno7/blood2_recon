@@ -2188,7 +2188,7 @@
    "construct": "Order of function definitions (static helpers before/after users; helper definitions before primitives).",
    "explanation": "Moving a definition moves counter numbers and inline-expansion order of everything after it.",
    "experiment": "Try the sibling's definition order (Linux/Mac symbol order, debug link order) for the TU.",
-   "not_when": "",
+   "not_when": "Native address order does not show static helper positions (VC5-CTX-13).",
    "evidence": {
     "examples": [
      {
@@ -2415,6 +2415,50 @@
     ]
    },
    "keywords": "template specialization member body id timing rtm c1xx inline bucket walk renumber key order header completion"
+  },
+  {
+   "id": "VC5-CTX-13",
+   "section": "context",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Object emission order: a static helper follows its first user; address order shows only extern definition order",
+   "symptoms": {
+    "any": [
+     "regalloc_only",
+     "reorder_regalloc",
+     "sib_order",
+     "x87_operand_order"
+    ]
+   },
+   "symptom": "A TU reconstructed in the binary's address order keeps a whole region of key-order/register residues that move together with declaration-count probes.",
+   "construct": "Definition order of static helpers versus the extern functions that call them; reconstructing a file in address (emission) order.",
+   "explanation": "VC5 emits an extern function at its definition position but a static (non-inline) function right after its first user, even when it is defined earlier; several pending statics come out in definition order. Inline functions are not emitted at /O2, follow the first user at /O1 and go after all non-inline functions at /Od. The same deferral holds at /Od, so a debug build does not show static positions either. Address order therefore reveals the definition order of extern functions only; a file rebuilt in address order can have its static helpers (and everything after them) at the wrong front-end ids (VC5-CTX-07). Necessary condition for any candidate layout: compiled, it must emit its own functions in the native address order of every image it is linked into.",
+   "experiment": "Screen the TU: compile and compare the object's function emission order with the native order (own-function inversions). Then restore an evidenced definition order for the statics (ancestor sources that keep static positions: GCC/CodeWarrior builds or source text) and measure with try --peers in every image.",
+   "not_when": "A later-revision sibling order that native emission plus the deferral rule cannot reproduce is not evidence. Restoring order is not a count lever: measure it as a source structure fact with every strict peer kept.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "micro: entry_a < helper < entry_b emits the static helper after entry_a; two pending statics emit in definition order; same at /O2, /O1, /Od",
+      "image": "pinned VC5 SP3 micro",
+      "ref": "docs/experiments/2026-10-31-campaign/tools/micro_emit.py; lanes/sonnet-order.txt section 1"
+     },
+     {
+      "function": "clientde_impl_sys: ancestor definition order + genuine include closure closes ten FE colour-key rows with 57 unchanged bodies (35 -> 45 local strict)",
+      "image": "Client.exe",
+      "ref": "docs/experiments/2026-10-31-campaign/lanes/sol-cis.md; candidates sol-cis followup1"
+     },
+     {
+      "function": "emission screen of 112 engine TUs: model_construct, input, console, lasm, DPlayDriver2, visit_pvs, ServerMgr, render, cmoveabstract fail; console/input/visit_pvs/ServerMgr restored strict-neutral",
+      "image": "Client.exe / Server.dll",
+      "ref": "docs/experiments/2026-10-31-campaign/tools/emit.py, tools/emitscreen.py; lanes/sonnet-order.txt"
+     }
+    ]
+   },
+   "keywords": "emission order static helper first user definition order address order object layout",
+   "compiler": "vc5"
   },
   {
    "id": "VC5-RA-01",

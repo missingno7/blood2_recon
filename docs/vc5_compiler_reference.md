@@ -784,6 +784,8 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Experiment:** Try the sibling's definition order (Linux/Mac symbol order, debug link order) for the TU.
 
+**Do not apply when:** Native address order does not show static helper positions (VC5-CTX-13).
+
 ### VC5-CTX-08 — Dual-image conflict means a missing common cause, not two sources
 
 *Evidence: INDICATED; scope: tu-context; flags: any.*
@@ -851,6 +853,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 **Experiment:** Predict original ids and every intermediate walk for both images (c2trace keys + inline-origin trace) before compiling a header candidate; read the FE counter from a local static $S suffix (VC5-CTX-11).
 
 **Do not apply when:** Never mimic another front end with unused instantiations, moved prototypes or declaration blocks. +286/+704 RTM shifts (bdefs, servermgr) are scheduling, not that many missing declarations.
+
+### VC5-CTX-13 — Object emission order: a static helper follows its first user; address order shows only extern definition order
+
+*Evidence: MICRO; scope: general; flags: any.*
+
+**Symptom:** A TU reconstructed in the binary's address order keeps a whole region of key-order/register residues that move together with declaration-count probes.
+
+**Source construct:** Definition order of static helpers versus the extern functions that call them; reconstructing a file in address (emission) order.
+
+**Why:** VC5 emits an extern function at its definition position but a static (non-inline) function right after its first user, even when it is defined earlier; several pending statics come out in definition order. Inline functions are not emitted at /O2, follow the first user at /O1 and go after all non-inline functions at /Od. The same deferral holds at /Od, so a debug build does not show static positions either. Address order therefore reveals the definition order of extern functions only; a file rebuilt in address order can have its static helpers (and everything after them) at the wrong front-end ids (VC5-CTX-07). Necessary condition for any candidate layout: compiled, it must emit its own functions in the native address order of every image it is linked into.
+
+**Experiment:** Screen the TU: compile and compare the object's function emission order with the native order (own-function inversions). Then restore an evidenced definition order for the statics (ancestor sources that keep static positions: GCC/CodeWarrior builds or source text) and measure with try --peers in every image.
+
+**Do not apply when:** A later-revision sibling order that native emission plus the deferral rule cannot reproduce is not evidence. Restoring order is not a count lever: measure it as a source structure fact with every strict peer kept.
 
 ## Register allocation (c2.exe model)
 

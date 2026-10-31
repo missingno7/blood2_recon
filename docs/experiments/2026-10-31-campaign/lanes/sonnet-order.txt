@@ -1,0 +1,326 @@
+OURS (lane sonnet-order, 2026-10-31) -- definition-order audit of the engine TUs (VC5-CTX-07). Diagnostic report.
+Nothing under recon/, scripts/, docs/ was touched; no promote.py, no git write, no search.py run (see section 6).
+
+STATUS: done. 112 manifest TUs screened, about 50 candidate variants measured (20 consolidated in measure_all.txt),
+both images. NO zero-loss strict gain: every ancestor-order candidate outside the excluded TUs is neutral or loses rows.
+Four candidates restore the native emission order exactly at zero strict change (fidelity, not strictness). One coupled
+lead (section 4b) turns the A1 row RotateWorldModel (Client, 2304 B) strict by moving ONE ancestor-evidenced static helper
+before it, at the price of MaybeCollideWorldModel (1696 B): 31 -> 31 rows, not promotable.
+
+====================================================================================================================
+1. Mechanism facts established (new, measured with the pinned compiler; micro: candidates/sonnet-order/micro_emit.py)
+====================================================================================================================
+VC5 SP3 object emission order (identical at /O2, /O1, /Od and /MTd /Zi /Od /GX unless noted):
+  extern function            emitted at its definition position.
+  static (non-inline) func   emitted right AFTER ITS FIRST USER, even when defined before it (entry_a < helper < entry_b);
+                             defined after the user it is emitted at its definition position. Several pending statics
+                             come out in DEFINITION order, not call order (two_static_one_entry: h1 < h2 although
+                             entry_a calls h2 first). The micro defers statics under /Od as well, so the Shogo 2.2 DEBUG server.dll (MSVC /Od) cannot
+                             show static positions either.
+  inline function            /O1: after the first user; /O2: inlined (not emitted); /Od: after ALL non-inline functions.
+  VC5 /O2 inlines an inline function defined AFTER its caller as well (micro), so definition order does not change
+  inlining by itself.
+Consequences:
+  (a) Native address order reveals the definition order of EXTERN functions only. The position of a static helper
+      is invisible in every MSVC binary (release or debug); only GCC (Linux) / CodeWarrior (Mac) / source text show it.
+  (b) The Shogo 2.2 debug server.dll is a definition-order oracle for extern functions: its mapped order agrees with the
+      current source and with native for impl_common (40 mapped at any confidence, 0 inversions) and for the 17 consecutive
+      MoveObject functions (size/x87 shape alignment of debug_sibling.py --range).
+  (c) Shogo Linux (2000, GCC 2.95) and Mac (2000, CodeWarrior) are LATER source revisions: their orders contradict the
+      native order or the native deferral order in several shared TUs (MoveObject: the Linux static block orders
+      GetSmallestPushaway/FindObjectsInMovement before CollideAgainstObjects, native requires the opposite; visit_pvs:
+      Add*Objects before the Dummy* callbacks; tcpdriver and ServerMgr similar), so a Linux/Mac order is usable only where
+      native + the deferral rule of (a) can reproduce it.
+  (d) NECESSARY CONDITION (new objective screen, candidates/sonnet-order/emit.py + emitscreen.py): the original source,
+      compiled, must emit its OWN functions in the native address order of BOTH images. A candidate whose object emission
+      differs from the image is not the original layout, whatever its strict count. The current canonical objects of
+      model_construct (21/22 displaced functions), input (20), console (11), lasm, DPlayDriver2, visit_pvs, ServerMgr
+      (client-only members), render, cmoveabstract fail it; the other TUs pass (differences = linker-placed COMDAT only).
+
+====================================================================================================================
+2. Screen of every engine TU (recon/engine/manifest.json, 112 TUs; Client.exe and Server.dll)
+====================================================================================================================
+Columns: Cli/Srv r/B = non-strict CODE_DIFFERS rows / bytes (build/census/census.json, 2026-10-31 17:02).
+src-ancestor = AVP2-Reconstructed / Jupiter base file from recon/provenance.json: names defined in both / inverted pairs /
+functions that must move (LIS complement), top-level definition scanner on both texts.
+Linux, Mac = functions matched by unique demangled name / functions displaced against the current order (LIS complement)
+(build/candidates/shogo_linux nm, shogo_mac retail10 tbnames). debug = Shogo 2.2 debug server.dll mapping from
+analysis/engine_functions.json (confidence >= medium) n / inversions against the current order. emit = own functions
+displaced between the CURRENT object emission and the native image order (Client/Server; COMDAT/linker noise removed).
+Tools: screen.py analyze.py srccmp.py moved.py seq.py defer.py emitscreen.py report_table.py (all read-only, in this lane).
+
+TU                                             Cli r/B   Srv r/B   src-ancestor n/inv/moves   Linux   Mac     debug   emit   verdict
+engine/DE/Shared/MoveObject.cpp                4/10784   1/514     moveobject.cpp 23/26/5     29/14   19/5    -       0/0    CONSISTENT: externs follow native+debug; Linux statics-first order falsified (B -1/-1, A -2/-3); AVP2 inline-first I1 neutral, I2 -1/-1
+engine/DE/MiniServ/s_client.cpp                8/9296    -         s_client.cpp 31/1/1        39/15   38/13   7/0     3/5    parked
+engine/DE/Shared/impl_common.cpp               14/7344   4/1184    impl_common.cpp 10/1/1     64/3    45/2    31/0    0/0    CONSISTENT (debug 31/0). FindFileInList-before-GetFileList (Linux/Mac/Jupiter) neutral; needs static + impl_common.h edit; Jupiter UncompressRotation order -1 Client
+engine/DE/MiniServ/serverde_impl.cpp           7/6192    4/2276    serverde_impl.cpp 114/176/ 201/72  180/67  114/876 0/1    native==current (emit 0/1); debug block order differs (876 inv), no local fix found; OPEN
+engine/DE/MiniServ/S_Net.cpp                   4/7776    1/309     s_net.cpp 19/7/1           22/9    21/8    -       0/2    parked
+/units/clientde_impl_sys/clientde_impl_sys.cpp 22/7312   -         winclientde_impl.cpp 58/17 -       58/22   -       1/-    other lane (pending promotion)
+engine/units/engine_avp2/collision.cpp         3/3696    6/3456    collision.cpp 17/19/4      26/6    18/2    2/0     0/0    CONSISTENT: only inline helpers differ vs Linux/AVP2 (deferred, no definition evidence)
+engine/DE/Shared/model_construct.cpp           2/4128    2/1065    -                          11/6    11/4    4/5     21/22  MISMATCH 21/22 own fns in both images; S1 statics 11->7 neutral; M4b native order 11->4/3 but Server -1; OPEN (best structural lead)
+engine/units/engine_avp2/motion.cpp            1/2912    2/1905    -                          -       -       -       0/0    single function
+engine/units/input_win/input.cpp               3/4160    -         input.cpp 41/246/19        -       25/16   -       20/-   MISMATCH 20 -> H3 (Jupiter order + Jupiter statics) reproduces native (9->1), strict 45->45 neutral
+engine/units/clientde_impl/clientde_impl.cpp   5/3472    -         clientde_impl.cpp 145/67/1 -       183/49  -       0/-    CONSISTENT with AVP2 (1 displaced: ci_GetConsoleVar) and native (emit 0)
+engine/units/engine_avp2/SoundInstance.cpp     5/3296    -         soundinstance.cpp 24/0/0   -       30/4    -       1/-    other lane
+engine/units/engine_avp2/SoundMgr.cpp          2/2928    -         soundmgr.cpp 37/1/1        -       37/1    -       1/-    other lane
+engine/units/engine_jupiter/client.cpp         2/2544    -         client.cpp 7/1/1           -       4/1     -       -/-    Mac-only evidence, consistent
+engine/DE/Common/World/de_mainworld.cpp        2/1584    2/753     de_mainworld.cpp 7/14/3    27/1    25/1    3/2     1/1    Linux+Mac put w_ReadClientData first: FALSIFIED (Client -4, Server 0)
+engine/DE/NewNet/tcpdriver.cpp                 2/1936    1/266     -                          34/7    33/5    14/3    0/2    Linux static-helper positions neutral (T0/T1, both images)
+engine/DE/Common/World/intersect_line.cpp      2/1600    1/577     intersect_line.cpp 3/1/1   3/1     -       -       1/0    CONSISTENT
+engine/DE/win/render.cpp                       1/2096    -         render.cpp 14/22/3         -       14/2    -       6/-    Mac-only evidence; 6 own fns displaced; row r_ProcessAttachment structural; not pursued
+engine/DE/Client/console.cpp                   4/1600    -         -                          -       21/12   -       11/-   MISMATCH 11 -> C2 (Mac+native order, static DrawTextLine) reproduces native (4->0), strict 24->24 neutral
+engine/units/managers/C_Util.cpp               2/1408    -         cutil.cpp 25/51/5          -       31/11   -       8/-    parked
+engine/units/engine_avp2/SoundBuffer.cpp       2/1360    -         soundbuffer.cpp 6/2/1      -       12/1    -       1/-    other lane
+engine/DE/win/de_video.cpp                     2/1344    -         -                          -       -       -       2/-    no ancestor names; emit 2
+engine/units/engine_avp2/effects.cpp           4/1296    -         effects.cpp 10/1/1         -       3/0     -       1/-    CONSISTENT
+engine/units/engine_avp2/lmessage.cpp          7/1216    -         lmessage.cpp 33/81/6       33/2    33/2    -       2/2    order tuned on purpose (WriteMessage/WriteRaw early); ancestors differ; not pursued
+engine/DE/Shared/dtxmgr.cpp                    2/1168    -         dtxmgr.cpp 3/0/0           -       3/0     -       0/-    CONSISTENT
+engine/DE/Common/World/visit_pvs.cpp           1/1072    -         -                          6/2     6/2     -       3/3    MISMATCH 3/3 -> pvs_B native order: Server 1->0, strict neutral; Linux/Mac literal order -1 Server
+engine/units/engine_avp2/text_mgr.cpp          1/992     -         text_mgr.cpp 11/0/0        -       11/6    -       0/-    Mac-only helpers-first; AVP2 equals current; not pursued
+engine/units/engine_avp2/predict.cpp           1/912     -         predict.cpp 4/0/0          -       3/0     -       0/-    CONSISTENT
+engine/units/managers/ClientMgr.cpp            1/800     -         clientmgr.cpp 38/6/2       -       49/0    -       4/-    CONSISTENT (Mac 49/0)
+engine/DE/Common/World/clippoly.cpp            1/784     -         -                          -       -       -       0/0    no ancestor names
+engine/units/engine_avp2/de_objects.cpp        1/672     -         -                          10/1    7/0     1/0     1/1    obj_FindMinimumNode order tested by opus-cliplan (neutral)
+engine/units/engine_avp2/shellnet.cpp          1/624     -         shellnet.cpp 30/37/8       -       39/2    -       2/-    Mac displaced 2 (inline + OnFogLightPacket); not pursued
+engine/DE/Shared/geomroutines_includes.cpp     1/576     -         -                          -       -       1/0     0/0    single function
+engine/DE/MiniServ/ServerMgr.cpp               1/560     -         servermgr.cpp 49/230/12    68/14   66/12   17/0    4/5    MISMATCH Client-only Listen/TransferNetDriver/GetLocalDriver + DecrementRefCount placement -> SM1 neutral (Client 1->0)
+engine/DE/MiniServ/SoundTrack.cpp              1/512     -         -                          -       -       -       0/0    single function
+engine/units/engine_avp2/setupobject.cpp       1/512     -         setupobject.cpp 6/0/0      -       8/2     -       0/-    CONSISTENT
+libs/packet/Packet.cpp                         1/320     -         packet.cpp 6/0/0           9/0     9/0     -       0/0    CONSISTENT
+engine/units/streamsim/streamsim.cpp           1/288     -         streamsim.cpp 3/0/0        3/0     3/0     -       2/2    CONSISTENT (emission shared COMDAT noise only)
+engine/DE/Shared/Huffman.cpp                   1/272     -         -                          13/1    11/0    -       0/0    known (PopSmallest first, LOG)
+engine/units/managers/SMoveAbstract.cpp        1/224     -         smoveabstract.cpp 13/0/0   13/0    12/0    2/0     1/2    CONSISTENT
+engine/DE/NewNet/DPlayDriver2.cpp              1/32      1/28      -                          21/3    21/8    5/0     23/30  MISMATCH large (23/30) but only 60 B non-strict; not pursued
+engine/DE/Shared/lasm.cpp                      -         1/58      -                          30/14   30/14   5/4     25/26  MISMATCH large (25/26) but only 58 B non-strict; not pursued
+engine/units/engine_avp2/consolecommands.cpp   1/32      -         consolecommands.cpp 30/44/ -       33/3    -       1/-    Mac displaced 3; 32 B row; not pursued
+engine/DE/Shared/animtracker.cpp               -         -         animtracker.cpp 10/0/0     9/3     10/3    -       0/1    
+engine/DE/win/bindmgr.cpp                      -         -         bindmgr.cpp 5/0/0          5/0     5/0     1/0     0/0    
+engine/DE/win/stringmgr.cpp                    -         -         stringmgr.cpp 17/0/0       18/3    17/2    1/0     0/0    
+engine/DE/win/SoundData.cpp                    -         -         -                          3/0     3/0     1/0     0/0    
+engine/DE/Shared/dstream.cpp                   -         -         -                          -       -       -       0/0    
+engine/units/engine_jupiter/classbind.cpp      -         -         classbind.cpp 7/0/0        7/0     7/0     1/0     1/1    
+libs/dhashtable/dhashtable.cpp                 -         -         dhashtable.cpp 25/0/0      25/3    24/3    1/0     0/0    
+engine/units/defile/de_file.cpp                -         -         de_file.cpp 12/0/0         12/0    12/0    2/0     2/2    
+engine/units/engine_avp2/de_memory.cpp         -         -         de_memory.cpp 8/0/0        10/3    10/3    1/0     2/0    
+engine/DE/MiniServ/ClassMgr.cpp                -         -         classmgr.cpp 9/1/1         9/1     9/1     2/0     0/0    
+engine/units/engine_avp2/counter.cpp           -         -         counter.cpp 10/0/0         10/0    8/0     1/0     0/0    
+engine/units/engine_avp2/CSBase.cpp            -         -         -                          31/0    31/0    -       1/1    
+libs/stdlith/struct_bank.cpp                   -         -         struct_bank.cpp 7/0/0      6/0     5/0     -       0/0    
+libs/stdlith/StringHolder.cpp                  -         -         stringholder.cpp 6/0/0     4/0     6/1     -       0/0    
+libs/stdlith/Helpers.cpp                       -         -         helpers.cpp 7/0/0          6/0     -       -       -/0    
+libs/stdlith/LithException.cpp                 -         -         -                          -       -       -       0/0    
+libs/stdlith/AbstractIO.cpp                    -         -         -                          -       -       -       1/2    
+libs/stdlith/MemoryIO.cpp                      -         -         -                          -       -       -       1/2    
+engine/units/engine_avp2/conparse.cpp          -         -         conparse.cpp 5/3/2         4/0     4/0     1/0     0/0    
+engine/units/engine_jupiter/concommand.cpp     -         -         concommand.cpp 20/17/4     20/6    20/5    3/0     -/-    
+engine/DE/Common/World/FullIntersectLine.cpp   -         -         fullintersectline.cpp 7/0/ 13/7    8/3     -       0/0    
+engine/units/engine_avp2/game_serialize.cpp    -         -         game_serialize.cpp 9/2/1   11/6    11/5    -       0/0    
+engine/DE/win/server_interface.cpp             -         -         -                          29/2    27/2    26/20   -/2    
+engine/DE/NewNet/LocalDriver.cpp               -         -         localdriver.cpp 14/0/0     17/2    17/1    -       0/0    
+engine/units/engine_avp2/lttimer.cpp           -         -         lttimer.cpp 4/0/0          4/0     4/0     -       0/0    
+libs/rezmgr/rezmgr.cpp                         -         -         rezmgr.cpp 71/0/0          61/1    45/2    -       0/0    
+libs/rezmgr/rezhash.cpp                        -         -         rezhash.cpp 9/0/0          9/0     9/0     -       0/0    
+libs/rezmgr/basehash.cpp                       -         -         basehash.cpp 9/0/0         8/0     6/0     -       0/0    
+libs/rezmgr/dprintf.cpp                        -         -         dprintf.cpp 6/0/0          -       -       2/0     0/0    
+libs/rezmgr/rezfile.cpp                        -         -         rezfile.cpp 32/0/0         32/0    32/0    -       0/0    
+libs/rezmgr/baselist.cpp                       -         -         -                          5/0     -       -       0/0    
+libs/rezmgr/virtlist.cpp                       -         -         virtlist.cpp 5/0/0         5/0     -       -       0/0    
+engine/DE/win/dsys_interface.cpp               -         -         dsys_interface.cpp 36/45/2 14/2    38/2    3/1     0/1    
+engine/units/dutil/dutil.cpp                   -         -         -                          -       -       -       0/0    
+engine/units/load_pcx/load_pcx.cpp             -         -         -                          -       -       -       0/-    
+engine/DE/MiniServ/S_Object.cpp                -         -         s_object.cpp 14/0/0        21/4    20/3    2/0     0/2    
+engine/units/managers/clmessagehelper.cpp      -         -         -                          -       5/0     -       0/-    
+engine/units/managers/cmoveabstract.cpp        -         -         -                          -       12/1    -       3/-    
+engine/units/engine_avp2/ClientShell.cpp       -         -         clientshell.cpp 21/24/2    6/4     35/3    -       0/-    
+engine/DE/NewNet/NetMgr.cpp                    -         -         netmgr.cpp 35/0/0          49/0    49/0    9/0     1/4    emission 1/4, no code rows
+engine/DE/Shared/PacketCompress.cpp            -         -         -                          9/1     8/1     -       1/1    
+ne/units/parse_world_info/parse_world_info.cpp -         -         -                          -       -       1/0     0/0    
+libs/ratetracker/ratetracker.cpp               -         -         ratetracker.cpp 4/0/0      4/0     3/0     -       0/0    
+engine/units/managers/s_concommand.cpp         -         -         s_concommand.cpp 14/0/0    17/1    18/2    5/0     1/1    
+engine/units/managers/interlink.cpp            -         -         interlink.cpp 4/0/0        4/1     4/1     -       0/0    
+engine/units/managers/server_filemgr.cpp       -         -         server_filemgr.cpp 11/0/0  11/0    11/0    1/0     0/0    
+engine/DE/MiniServ/s_record.cpp                -         -         -                          -       -       2/0     0/0    
+engine/units/managers/server_extradata.cpp     -         -         server_extradata.cpp 8/0/0 8/0     8/0     6/0     0/0    
+engine/units/engine_avp2/shellbind.cpp         -         -         -                          3/0     3/0     1/0     0/0    
+engine/DE/MiniServ/slmessagehelper.cpp         -         -         -                          5/0     5/0     -       0/0    
+engine/units/client_filemgr/client_filemgr.cpp -         -         client_filemgr.cpp 20/88/1 -       14/7    -       12/-   emission 12, all strict
+engine/units/objectmgr/objectmgr.cpp           -         -         objectmgr.cpp 7/2/1        39/7    37/5    2/0     5/7    emission 5/7, all strict
+engine/units/sprite/sprite.cpp                 -         -         sprite.cpp 4/3/1           -       4/1     -       1/-    
+engine/units/cobject/cobject_wave.cpp          -         -         -                          -       -       -       0/-    
+engine/units/engine_avp2/interface_helpers.cpp -         -         interface_helpers.cpp 10/0 -       8/0     -       0/-    
+engine/DE/Shared/ftserv.cpp                    -         -         ftserv.cpp 18/0/0          21/3    19/3    -       0/1    
+engine/units/clientde_impl/polygrid.cpp        -         -         -                          -       -       -       0/-    
+engine/units/demomgr/DemoMgr.cpp               -         -         -                          -       9/0     -       0/-    
+engine/units/engine_avp2/memorywatch.cpp       -         -         -                          -       3/0     -       0/-    
+engine/units/engine_jupiter/musicdriver.cpp    -         -         musicdriver.cpp 3/0/0      -       3/0     -       0/-    
+engine/units/engine_avp2/errorlog.cpp          -         -         errorlog.cpp 3/0/0         -       3/0     -       0/-    
+engine/DE/Shared/ftclient.cpp                  -         -         ftclient.cpp 6/0/0         -       5/0     -       0/-    
+engine/units/engine_avp2/particlesystem.cpp    -         -         particlesystem.cpp 10/0/0  -       7/0     -       0/-    
+engine/units/engine_avp2/linesystem.cpp        -         -         linesystem.cpp 7/0/0       -       6/1     -       0/-    
+engine/DE/Shared/palette_mgr.cpp               -         -         -                          6/1     6/1     -       0/-    
+engine/DE/Shared/leech.cpp                     -         -         -                          -       -       -       0/0    
+engine/DE/Shared/nexus.cpp                     -         -         -                          -       -       -       0/0    
+engine/DE/win/timemgr.cpp                      -         -         -                          -       -       -       0/0    
+engine/DE/Shared/engine_vars.cpp               -         -         -                          -       -       -       0/0    
+
+Legend of verdicts: CONSISTENT = current order agrees with native and with the strongest applicable ancestor (extern
+order: debug dll; statics/inlines: no evidence beyond native deferral). MISMATCH = current object emission differs from
+native. OPEN = a lead remains. Rows excluded by the brief: clientde_impl_sys (pending promotion), SoundInstance/
+SoundBuffer/SoundMgr (pending), s_client/S_Net/C_Util (parked).
+
+====================================================================================================================
+3. Ranking (non-strict bytes x evidence)
+====================================================================================================================
+ 1 MoveObject (11.3 KB)      Linux statics-first order: FALSIFIED (the static order Linux has cannot reproduce native deferral).
+ 2 impl_common (8.5 KB)      consistent; Linux/Mac/Jupiter FindFileInList-before-GetFileList is the only ancestor disagreement.
+ 3 serverde_impl (8.5 KB)    native==current; block-level disagreement with the debug dll is a revision difference, no local fix.
+ 4 collision (7.2 KB)        consistent (only deferred inline helpers differ).
+ 5 model_construct (5.2 KB)  the only large MISMATCH with a structural lead; see section 5.
+ 6 input (4.2 KB)            MISMATCH fixed by Jupiter order (neutral).
+ 7 clientde_impl (3.5 KB)    consistent (AVP2: 145 common, 1 displaced: ci_GetConsoleVar).
+ 8 tcpdriver, intersect_line, render, console, de_mainworld, ...: see table and section 4.
+
+====================================================================================================================
+4. Candidates measured (compiler_kb.py try FUNC --module M --src CAND --peers; own-inversions via emit.py)
+====================================================================================================================
+Files: candidates/sonnet-order/{mo,dm,inp,con,tcp,pvs,ic,mc,sm}/ ; full log candidates/sonnet-order/measure_all.txt
+(reproduce: python -B candidates/sonnet-order/measure_all.py).  strict = rows of that object strict in the image.
+probe-diff = differing bytes of the probe function; own-inversions = native-order inversions of the object's own functions
+(baseline -> candidate).
+
+MoveObject_A statics-first (no static)               Server.dll strict 32 -> 30  gained[] lost[ChangeObjectDimensions,FindObjectsInMovement]  probe-diff=129  own-inversions 0 -> 3
+MoveObject_A statics-first (no static)               Client.exe strict 31 -> 28  gained[] lost[ChangeObjectDimensions,FindObjectsInMovement,MaybeCollideWorldModel]  probe-diff=0  own-inversions 0 -> 2
+MoveObject_B statics-first + static                  Server.dll strict 32 -> 31  gained[] lost[FindObjectsInMovement]  probe-diff=129  own-inversions 0 -> 1
+MoveObject_B statics-first + static                  Client.exe strict 31 -> 30  gained[] lost[FindObjectsInMovement]  probe-diff=0  own-inversions 0 -> 1
+MoveObject_I1 AVP2 inline helpers first              Server.dll strict 32 -> 32  gained[] lost[]  probe-diff=129  own-inversions 0 -> 1
+MoveObject_I1 AVP2 inline helpers first              Client.exe strict 31 -> 31  gained[] lost[]  probe-diff=0  own-inversions 0 -> 0
+de_mainworld_A ReadClientData first (unwrapped)      Server.dll strict 26 -> 20  gained[] lost[w_CreateLightTable,w_GenerateTextureCoordinates,w_InitFogTable,w_LoadWorldBsp,w_NodeForIndex,w_TransformWorldModel]  probe-diff=18  own-inversions 1 -> 1
+de_mainworld_A ReadClientData first (unwrapped)      Client.exe strict 28 -> 24  gained[] lost[w_CreateLightTable,w_InitFogTable,w_LoadWorldBsp,w_ReadClientData]  probe-diff=372  own-inversions 1 -> 1
+de_mainworld_B ReadClientData first (own ifdef)      Server.dll strict 26 -> 26  gained[] lost[]  probe-diff=14  own-inversions 1 -> 1
+de_mainworld_B ReadClientData first (own ifdef)      Client.exe strict 28 -> 24  gained[] lost[w_CreateLightTable,w_InitFogTable,w_LoadWorldBsp,w_ReadClientData]  probe-diff=372  own-inversions 1 -> 1
+input_H0 hoist decls, current order                  Client.exe strict 45 -> 45  gained[] lost[]  probe-diff=2006  own-inversions 9 -> 10
+input_H1 Jupiter order                               Client.exe strict 45 -> 45  gained[] lost[]  probe-diff=2006  own-inversions 9 -> 6
+input_H3 Jupiter order + Jupiter statics             Client.exe strict 45 -> 45  gained[] lost[]  probe-diff=2006  own-inversions 9 -> 1
+console_C1 Mac/native order                          Client.exe strict 24 -> 24  gained[] lost[]  probe-diff=372  own-inversions 4 -> 1
+console_C2 C1 + static DrawTextLine                  Client.exe strict 24 -> 24  gained[] lost[]  probe-diff=372  own-inversions 4 -> 0
+tcp_T0 Linux positions of 3 helpers                  Server.dll strict 50 -> 50  gained[] lost[]  probe-diff=0  own-inversions 2 -> 4
+tcp_T0 Linux positions of 3 helpers                  Client.exe strict 42 -> 42  gained[] lost[]  probe-diff=722  own-inversions 0 -> 2
+tcp_T1 T0 + static GetLastError/SetupLocalSockaddr   Server.dll strict 50 -> 50  gained[] lost[]  probe-diff=0  own-inversions 2 -> 3
+tcp_T1 T0 + static GetLastError/SetupLocalSockaddr   Client.exe strict 42 -> 42  gained[] lost[]  probe-diff=722  own-inversions 0 -> 1
+pvs_A Linux/Mac order (Add*Objects first)            Server.dll strict 9 -> 8  gained[] lost[pv_ClipFront]  probe-diff=0  own-inversions 1 -> 1
+pvs_A Linux/Mac order (Add*Objects first)            Client.exe strict 6 -> 6  gained[] lost[]  probe-diff=830  own-inversions 2 -> 2
+pvs_B native order (Add*Objects before VisitPVS)     Server.dll strict 9 -> 9  gained[] lost[]  probe-diff=0  own-inversions 1 -> 0
+pvs_B native order (Add*Objects before VisitPVS)     Client.exe strict 6 -> 6  gained[] lost[]  probe-diff=830  own-inversions 2 -> 1
+ic_F FindFileInList before GetFileList (extern)      Server.dll strict 72 -> 72  gained[] lost[]  probe-diff=4  own-inversions 0 -> 1
+ic_F FindFileInList before GetFileList (extern)      Client.exe strict 52 -> 52  gained[] lost[]  probe-diff=0  own-inversions 0 -> 1
+ic_U UncompressRotation after SuperRotation (Jupiter) Server.dll strict 72 -> 72  gained[] lost[]  probe-diff=4  own-inversions 0 -> 0
+ic_U UncompressRotation after SuperRotation (Jupiter) Client.exe strict 52 -> 51  gained[] lost[ic_UncompressRotation]  probe-diff=0  own-inversions 0 -> 0
+mc_S1 static Fill*/Count* helpers                    Server.dll strict 32 -> 32  gained[] lost[]  probe-diff=323  own-inversions 11 -> 7
+mc_S1 static Fill*/Count* helpers                    Client.exe strict 30 -> 30  gained[] lost[]  probe-diff=953  own-inversions 11 -> 7
+mc_S2 S1 + static load helpers                       Server.dll strict 32 -> 32  gained[] lost[]  probe-diff=323  own-inversions 11 -> 6
+mc_S2 S1 + static load helpers                       Client.exe strict 30 -> 29  gained[] lost[model_GenerateGeometry]  probe-diff=1013  own-inversions 11 -> 6
+mc_M4b hoist + native-consistent order + S1          Server.dll strict 32 -> 31  gained[] lost[quat_ConvertToMatrixTransposed]  probe-diff=312  own-inversions 11 -> 4
+mc_M4b hoist + native-consistent order + S1          Client.exe strict 30 -> 30  gained[] lost[]  probe-diff=1010  own-inversions 11 -> 3
+ServerMgr_SM1 native/Linux/Mac positions (4 fns)     Server.dll strict 86 -> 86  gained[] lost[]  probe-diff=0  own-inversions 7 -> 6
+ServerMgr_SM1 native/Linux/Mac positions (4 fns)     Client.exe strict 60 -> 60  gained[] lost[]  probe-diff=508  own-inversions 1 -> 0
+
+
+Reading (hypothesis -> prediction -> falsifier per family):
+ H1 "private static helpers were reconstructed in native emission order; the ancestor defines them first (and static)"
+    prediction: ancestor order + static reproduces native emission and gains tie-break rows. Falsifier: emission mismatch
+    or strict loss.  MoveObject_A/B (Linux statics block first): emission wrong (FindObjectsInMovement is emitted right after
+    CollideAgainstObjects instead of after IsWorldModel; the Linux static order DoBoxes < GetSmallestPushaway < FindObjects <
+    CollideAgainstObjects contradicts the native deferred order DoBoxes < CollideAgainstObjects < GetSmallestPushaway <
+    FindObjects) and strict -1/-1 (B), -2/-3 (A): FALSIFIED. tcpdriver T0/T1 strict-neutral but emission worse; pvs_A -1 Server; de_mainworld
+    ReadClientData first -4 Client (variant A also -6 Server because the Client-only function was unguarded): FALSIFIED.
+ H2 "the TU's layout is wrong where its object emission disagrees with native": console_C2, input_H3, pvs_B, ServerMgr_SM1
+    each remove the displacement (4->0, 9->1, 1->0 (Server), 1->0 (Client) own-function inversions) at ZERO strict change
+    in both images; the rows left (con_InitFont 372 B, input_ReadInput 2006 B, VisitPVS 830 B, TransferNetDriver 508 B,
+    StartQuery 722 B) are structural (size_differs), not tie-breaks, so order cannot close them.
+ H3 model_construct: static Fill*/Count* helpers (S1) neutral and 11->7 inversions; adding the load helpers as static
+    (S2) loses Client model_GenerateGeometry; native-order + hoisted declarations + 9 forward declarations + S1 (M4b)
+    reaches 11->4 (Server) / 11->3 (Client) inversions, Client 30->30, Server 32->31 (loses the out-of-line copy of
+    quat_ConvertToMatrixTransposed, whose declaration context moved). No gain; rows are structural (323 / 953 diff bytes).
+ H4 impl_common Jupiter compress order (UncompressRotation before EncodeCompressRotation): Client -1 (ic_UncompressRotation).
+ H5 count scan 0..40 before input_GetDeviceBindings on the faithful input_H3 layout (vc5phase scan): only K=0 keeps the
+    45 strict rows, nothing gained (the regalloc_only row stays at 149 bytes).
+ H6 MoveObject_I2 (all inline helpers defined before MoveObject, AVP2 style): -1/-1 (DoSolidBBoxCollision); MoveObject Client
+    row unchanged at 1341 bytes (inlining is not order dependent, see section 1).
+
+Neutral FIDELITY candidates (NOT winners; zero strict change; reproduce native emission; promotable only with --allow-neutral):
+  candidates/sonnet-order/con/console_C2.cpp   (Mac+native order, con_DrawTextLine static; no other TU references it)
+  candidates/sonnet-order/inp/input_H3.cpp     (declarations hoisted, Jupiter order, Jupiter storage classes; only input_SaveBindings
+                                                and input_GetManager have outside callers and stay extern)
+  candidates/sonnet-order/pvs/pvs_B.cpp        (AddClientObjects/AddServerObjects before VisitPVS)
+  candidates/sonnet-order/sm/ServerMgr_SM1.cpp (DecrementRefCount first; Listen/TransferNetDriver after Term and GetLocalDriver
+                                                after HandleCommandChanges, inside their own DE_CLIENT_COMPILE guards: native + Linux + Mac agree)
+  (also mc/mc_S1.cpp: neutral, 11 -> 7 inversions, a partial fidelity step.  tcp_T0/T1 and ic_F are neutral in strictness but
+  make the emission WORSE (own inversions 0->1/2, 2->3/4, 0->1), so they are rejected as layouts.)  Each was checked with try --peers in both images only;
+  no search.py / promotion gate was run, so full-build safety (link, all eight images) is NOT established.
+
+====================================================================================================================
+4b. Coupled lead: MoveObject RotateWorldModel (Client.exe, A1 row of opus-o2ctx) <-> MaybeCollideWorldModel
+====================================================================================================================
+Evidence: Linux (GrowDim 614t, MaybeCollideWorldModel 615t, RecurseAndCollideWorldModel 616t before RotateWorldModel 622T)
+and Mac (1898..1900 before 1908) both define the two helpers BEFORE RotateWorldModel; native emits them after it
+(Client 0x3d570 < 0x3de60 < 0x3e500), which VC5 reproduces only for static helpers defined before their user (section 1).
+The canonical source has them extern and after it.
+Result (candidates/sonnet-order/mo/MoveObject_M1.cpp: MaybeCollideWorldModel moved before RotateWorldModel, both helpers
+static, text otherwise identical, emission = native in both images):
+  Client: RotateWorldModel 583 differing bytes -> 0 (STRICT, +2304 B); MaybeCollideWorldModel strict -> 1289 differing bytes
+          (LOST, -1696 B); rows 31 -> 31.   Server: 32 -> 32 (RotateWorldModel is Server-insensitive, as opus-o2ctx predicted).
+Neighbourhood (mo_single.py, mo_pair.py, mo_tail.py): moving Maybe OR Recurse to ANY slot before RotateWorldModel gains
+RotateWorldModel (22 of 22 placements) but always costs one or two neighbours (Maybe; FindObjectsInMovement when the helper
+is placed before it; Server FindObjectsInMovement for the earliest slots); moving both leaves RotateWorldModel 18 bytes off
+(stack-slot displacement); the native-deferred-order statics block B2 and the Linux block B lose FindObjectsInMovement.
+Count windows on M1 (vc5phase scan, Client): before Maybe K=0..127: Maybe never strict, RotateWorldModel strict 0..5 15..20;
+--at end K=0..48: RotateWorldModel 0..6 15..20, Maybe 26..29 42..45 -> no joint K (canonical Maybe window before it:
+0..1 6..9 14..17 22..25 ..., period 8). The pair needs different back-end shifts, i.e. a genuine piece of content between or
+around them is still missing.  With Maybe placed before FindObjectsInMovement instead (mo/MoveObject_M3.cpp: Linux/Mac keep
+the statics together, Maybe next to the other helpers) RotateWorldModel AND MaybeCollideWorldModel are jointly strict at
+end-K 0..1 and 15..17 (line:K 0..1, 15..17), but FindObjectsInMovement (368 B) is then the loser in both images (Client 31->31, Server 32->31; strict only at line-K 48):
+the trade moves along the chain instead of disappearing.  The ancestor helpers supply the +15..17 ids opus-o2ctx measured for RotateWorldModel with real
+source (two static definitions) instead of filler.  Not promotable (loses a strict row).
+
+====================================================================================================================
+5. Open leads for the coordinator
+====================================================================================================================
+ 1. model_construct.cpp: the only TU with a large objective layout error AND non-strict bytes. The interleaved OURS type
+    views (about 400 declaration lines between the functions) make a pure block permutation uncompilable; hoisting them (M4b)
+    changes quat_ConvertToMatrixTransposed's context. Next step: move declaration chunks together with the functions that
+    need them, keep the id context of quat_ConvertToMatrixTransposed, then count-probe (vc5phase scan) the structural rows
+    on the faithful layout.
+ 2. The 52 Client rows strict in Server: extern definition order is pinned by native + the debug dll in impl_common,
+    MoveObject, de_mainworld, collision, Huffman, geomroutines, lmessage, and the static-helper positions tested there are
+    neutral or negative, with ONE responsive row: MoveObject RotateWorldModel reacts to the ancestor-evidenced static helper
+    positions (section 4b) with a coupled loss. The remaining rows point to per-image content (VC5-CTX-08), unchanged from
+    the opus-cliplan result.
+ 2b. Section 4b next step: find the genuine piece that restores MaybeCollideWorldModel (or FindObjectsInMovement in M3)
+    while RotateWorldModel stays strict; windows to hit (Client): M1 Rotate end-K 0..6 15..20 vs Maybe 26..29 42..45; M3
+    Rotate/Maybe jointly 0..1 15..17 vs FindObjectsInMovement line-K 48.  Candidate places for real content: declarations
+    or inline expansions between GrowDim and the helpers, MoveState members, the unseen original header set.
+ 3. impl_common.h declares ic_FindFileInList extern; making it static (Linux t) needs a shared-header edit
+    (7 consumer TUs), not testable from a lane copy. The order-only (extern) variant ic_F is neutral.
+ 4. Tooling suggestion (repeated friction): print the own-function native-order inversion count in compiler_kb.py try --peers
+    (emit.py logic); it flags the model_construct / input / console layouts without any ancestor.
+ 5. KB: refine VC5-CTX-07 with the deferral rule of section 1 (statics emitted after their first user at every opt level,
+    pending statics in definition order); sibling orders (Linux/Mac) are later revisions.
+
+====================================================================================================================
+6. Gate / search
+====================================================================================================================
+No search.py run: the brief reserves it for zero-loss GAINS and there is none. Winner result paths: none; safe: n/a.
+Canonical sources, headers, manifests, state, results untouched by this lane.
+
+====================================================================================================================
+7. Reproduction / inventory (all under candidates/sonnet-order/)
+====================================================================================================================
+screen.py (top-level definition scanner + data), analyze.py, srccmp.py, moved.py, seq.py, defer.py (call-edge deferral
+signature), emit.py / emitscreen.py (emission order vs native), reorder.py (block move / permutation / hoist / chunk,
+bytes preserved), mkstatic.py, protos.py, tryrow.py, greedy_static.py, measure_all.py, micro_emit.py, report_table.py,
+mo_single.py / mo_pair.py / mo_tail.py / mo_endscan.py (MoveObject placement and count-window scans).
+Candidate bodies are byte-identical to the canonical text: the multiset of non-blank lines (with a leading `static `
+removed) of every candidate equals the canonical one, except de_mainworld_B (+ one #ifdef DE_CLIENT_COMPILE / #endif pair),
+input_H3 (the extern prototype of DeviceEnumCallback became static), mc_M4b (+12 lines: forward declarations of the TU's
+own called-before-defined functions and one OURS comment) and ServerMgr_SM1 (+ one guard pair). Changes are therefore
+definition order, `static` on named functions, hoisting of non-definition text (input_H*, mc_*) and those lines only.
