@@ -164,12 +164,9 @@ DRESULT CSoundBuffer::Unload() {
 
 // OURS: name for the counter at Client VA 0x490e5c (incremented/decremented by
 // this unit's Init/Unload paths; this fragment assumes the TU owns its definition).
-extern DDWORD g_dwSoundMemory;
 
 // OURS: cdecl helper at Client 0x5df20. It parses WAVEFORMATEX and returns the
 // data-chunk file offset and byte length separately.
-extern BOOL soundbuffer_GetWaveInfo(DStream *pStream, void *pFormat,
-                                    DDWORD *pDataOffset, DDWORD *pDataLength);
 
 DRESULT CSoundBuffer::Init(FileIdentifier_t &fileIdent, DDWORD dwFlags)
 {

@@ -1,0 +1,97 @@
+OURS (lane opus-cliplan, 2026-10-31) -- H-POS: positional Client-only content in shared engine TUs. Diagnostic report.
+No canonical file touched, no search.py run (no genuine candidate gained without a loss), nothing promoted.
+
+Method
+------
+candidates/opus-cliplan/posmap.py (wraps vc5phase._scan): for every function boundary P of a TU (plus top/end and
+inter-function declaration lines) and K = 1..47 (MoveObject/de_objects 1..40/48, geomroutines 1..64), K filler
+`extern int` declarations before line P (vc5phase temp copies only), Client.exe object strict set recorded.
+A Client-only insertion leaves Server.dll unchanged by construction. Raw data: maps/*.json
+(`python -B candidates/opus-cliplan/posmap.py show maps/ic_C_a.json,maps/ic_C_b.json,maps/ic_C_c.json --loss 0`).
+"keep" = K keeping every K=0-strict row of the object; "+X" = rows gained at that K with no loss.
+
+1. Feasible single insertions (Client object, positive FE cost K, no strict loss)
+-------------------------------------------------------------------------------
+impl_common.cpp (Client 52/66 strict)
+  line 186 (before quat_lt1.h) .. 401 (GetStandingOn)   keep: none in 1..47
+  444 .. 736 (after GetStandingOn .. before InterpolateRotation)   keep 16 32 (no gain)
+  742 .. 1052                                           keep 2 16 18 32 34 (no gain)
+  1101 .. 1142 (after ic_UncompressRotation's body; before ic_ReadCompressRotation / ic_WriteYRotation /
+       ic_ReadYRotation / ic_AlignRotation)            keep 2 3 24 26 27 32 34 35; K=27, 35: +ic_AlignRotation (624 B)
+  1163 .. end, end                                      keep 2 3 24 26 27 32 34 35 (no gain)
+  Constraints: ic_UncompressRotation is back-end sensitive (end-scan window {2,3,24,26,27,32,34,35} in 1..47), so it
+  bounds the TOTAL Client-only cost added anywhere in the TU. quat_ConvertFromMatrix's deciding ids are its own,
+  numbered inside quat_lt1.h (line 186): only insertions before line 186 move it (K=2/6 there: +quat
+  +ic_GetPerpendicularVector, -InterpolateRotation / -UncompressRotation). GetPerp: positions <= 460, K 2/6/18/34,
+  always one loss. ic_SetupEuler: K 45..47 after line 742, loses UncompressRotation.
+  Header level, line 41 (right after bdefs.h), K 48..767 (maps/ic_C_hdr41_big.json): K in {432,448,464,480,496,512}
+  keep all 52 and gain 2-3: 432/448 +EncodeCompressRotation +EulerRotateZ +SetupEuler; 464 +Encode +EulerY +EulerZ;
+  480/496 +Encode +EulerZ; 512 +Encode +EulerX +EulerZ. K = 2 mod 16 in 434..518 adds quat_ConvertFromMatrix and
+  GetPerp but loses InterpolateRotation; 528..608 lose GetStandingOn.
+  Calibration: our dsys_interface.h costs +530 ids in the Client compile and +521 in the Server compile of
+  impl_common (countermap), i.e. its DE_CLIENT_COMPILE ClientGlob block = 9 ids. The opus-o2ctx Client-only include
+  (= K 530) result (+quat +GetPerp +Encode +EulerZ, -GetStandingOn -InterpolateRotation) is exactly the K=530 cell.
+MoveObject.cpp (Client 31/35)
+  50 .. 1283                                            keep 1 6 7 8 9 (no gain)
+  1351 .. 1482 (after FindObjectsInMovement; before ChangeObjectDimensions / GrowDim / RotateWorldModel)
+                                                        K=15, 16, 17: +RotateWorldModel (2304 B); keep also 14 22..25 30..33 38..40
+  1605 .. end                                           keep 1 6..9 14..17 22..25 ... / end 1 14..17 (no gain)
+de_objects.cpp (Client 14/15)
+  top                                                   every K 1..48 loses MatMul (its ids are numbered in matrix_ops.h)
+  128 .. 206 (before obj_Init / obj_Term / obj_RecurseAndAddObjectToLeaves / obj_AddPolyGridToLeaves)
+                                                        K in {19,21,22,27..30,35,37,38,43..46}: +obj_AddPolyGridToLeaves (672 B)
+  236 .. end                                            keep almost all K, no gain
+geomroutines_includes.cpp (Client 0/1)
+  line 6..12 (after the includes)                       every K = 1,2,3 mod 4 (except 34): +gr_SetupTransformation (576 B)
+  top                                                   same pattern shifted by one (/FI symbol)
+
+Verdict: H-POS prediction HOLDS (not falsified): each TU has a feasible insertion interval at plausible function
+boundaries. impl_common's single-insertion plan reaches only ic_AlignRotation; its FE rows (quat_ConvertFromMatrix,
+GetPerp) need content before quat_lt1.h plus compensation, i.e. at least two per-image blocks.
+
+2. Uniform header-level block (whole Client image, imgcheck --inc private bdefs.h with K filler under
+   DE_CLIENT_COMPILE in the scratchpad, --all-tus; diagnostic only)
+-----------------------------------------------------------------------------------------------------
+  K=9    2245 -> 2224  +gr_SetupTransformation; -21 (collision x4, de_mainworld x4, impl_common Interpolate/Uncompress,
+                       s_client x4, ftc_ProcessPacket, Huffman Decode, S_Net, SoundBuffer, shellnet, effects ...)
+  K=432  2245 -> 2222  +RotateWorldModel +Encode +EulerZ +SetupEuler +sm_FlushUpdate; 25 losses
+  K=448  2245 -> 2231  +RotateWorldModel +Encode +EulerZ +SetupEuler +SSMemStream::Write; losses incl. FindObjectsInMovement
+  K=464/480/496        20 / 17 / 16 losses
+  K=512  2245 -> 2241  +Encode +EulerX +EulerZ +SSMemStream::Write; -Packet WriteRaw, -PreUpdateObjects,
+                       -lmessage WriteByte/WriteHString, -model_GenerateGeometry, COMDAT copies
+  (K >= 464 used the newest stored baseline: canonical inputs changed during the run.)
+  A single bdefs-level Client-only block is falsified image-wide at these costs: the per-image content is per-TU
+  and positional, as H-POS says.
+
+3. Ancestry search
+------------------
+- Jupiter / katana / ltjs descendants: no DE_CLIENT_COMPILE in impl_common, compress, moveobject, de_objects,
+  geomroutines. Client/server conditionals exist only in dsys_interface.h (ClientGlob), servermgr.h
+  (DE_SERVER_COMPILE members), concommand, engine_vars, findobj, interface_linkage, model, udpdriver, perfcounter.
+- Shogo Linux server.dll (GCC 2.95, unstripped, no dead-strip; candidates/opus-cliplan/linuxorder.py):
+  impl_common tail ic_ReadYRotation, ic_AlignRotation adjacent; MoveObject FindObjectsInMovement .. RotateWorldModel
+  has no function absent from Blood II; de_nodes: obj_Init, obj_Term, obj_FindMinimumNode (static), obj_Recurse...,
+  obj_AddPolyGridToLeaves, ..., obj_SetupTransform (0x2f, absent from Blood II), obj_SetupWorldModelTransform;
+  geomroutines: gr_GetPerpendicularVector, gr_BuildFrameOfReference, gr_SetupMatrixEuler, gr_SetupTransformation
+  (a server build: shared content, not Client-only; Blood II keeps those bodies in ic_ functions).
+- Shogo Mac (CodeWarrior): same de_nodes order (obj_FindMinimumNode between obj_Term and obj_Recurse...); impl_common
+  tail adjacent; no extra function (dead-stripped functions are invisible there).
+- Tested (genuine order evidence, both images, compiler_kb try --peers): deobj/de_objects_A.cpp (obj_FindMinimumNode
+  defined after obj_Term, prototype kept) and de_objects_B.cpp (prototype dropped): Client 14 -> 14, Server 18 -> 18,
+  neutral, no gain. Not a winner (object-alone check; emission order not separately verified).
+- No genuine Client-only content of cost 27/35 (impl_common), 15..17 (MoveObject), 19..46 (de_objects) or
+  1..3 mod 4 (geomroutines) found at the feasible positions.
+
+4. Coordinator items
+--------------------
+- lmessage +9 (mod 16) Client-only FE: our ClientGlob block is exactly 9 ids, but any +9 anywhere in impl_common loses
+  ic_UncompressRotation (back-end window) and a 9-id bdefs-level block loses 21 rows image-wide. If ClientGlob is the
+  lmessage cause, it reaches lmessage through a header impl_common does not include (not through bdefs.h).
+- s_client: a monotone back-end profile growing in compile order (<=230, 266..409, 442..533) is what positional
+  Client-only FUNCTION BODIES with inline expansions produce (each adds its back-end cost to every later function);
+  consistent with the body form of H-POS, not with a declaration block.
+
+Winner: none. search.py: not run. safe: n/a.
+Next: (1) genuine Client-only function bodies (not declarations) at the feasible intervals: the Blood II 2.0 images
+and the client-only callers' TUs for unreferenced helpers; (2) a two-block impl_common plan scan (block before
+quat_lt1.h + compensation before InterpolateRotation) with posmap.py on a scratch probe copy.

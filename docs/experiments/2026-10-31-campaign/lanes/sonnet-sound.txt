@@ -1,0 +1,222 @@
+LANE sonnet-sound -- Client sound subsystem (SoundMgr / SoundInstance / SoundBuffer), Client.exe /O2 only
+Worker: Sonnet 5.5 (medium tier), 2026-10-31, time-box ~100 min (started 16:37 local, report 17:45).
+Rules kept: only candidates/sonnet-sound/ written; no promote.py, no git writes, compiles one at a time; the only
+repo-state writers used were search.py (recon/results receipt) and, at the end, one context.py record handoff.
+
+======================================================================================================================
+1. OUTCOME
+======================================================================================================================
+One strict-safe gain: C3DSoundInstance::UpdateOutput (1,248 B, 1,160 differing bytes -> 0, EXACT) with zero losses.
+
+  Winner package (header layer + two consumers, ready for the integrator):
+    candidates/sonnet-sound/winner/pkg.json            hash-checked patch (mkpatch.py), 3 files
+    candidates/sonnet-sound/winner/soundmgr.h          -> recon/engine/include/engine_avp2/soundmgr.h
+    candidates/sonnet-sound/winner/SoundInstance.cpp   -> recon/engine/units/engine_avp2/SoundInstance.cpp
+    candidates/sonnet-sound/winner/SoundBuffer.cpp     -> recon/engine/units/engine_avp2/SoundBuffer.cpp
+  search.py (round-1.json): recon/results/20261031T162818278059Z-sonnet-sound-c0f9e5de8b08.json
+    command: python scripts/agent/search.py --patch --tu SoundInstance.cpp,SoundBuffer.cpp
+             candidates/sonnet-sound/winner/pkg.json --meta candidates/sonnet-sound/round-1.json
+    Client.exe: newly_strict 1 (SoundInstance.obj!?UpdateOutput@C3DSoundInstance@@UAEKK@Z), unchanged_strict 46,
+    regressed 0, reference_failures 0, binding_conflicts none, safe = true.
+  Includers of soundmgr.h outside the claimed pair were checked in scratch (compiler_kb try --peers, object-local, same
+  canonical compile as baseline): SoundMgr.cpp 48 -> 48, clientde_impl.cpp 211 -> 211, client.cpp 7 -> 7, no losses.
+  A second search with all five includers claimed (round-1b.json) aborted with "Canonical inputs changed during region
+  search": scripts/agent/agentlib.py and search.py were being edited by someone else at that moment. It is an error, not
+  a verdict; the three patch base hashes are still current. Re-run it (or just promote) once the tools settle.
+  Suggested promote: python scripts/agent/promote.py --patch --tu SoundInstance.cpp,SoundBuffer.cpp[,SoundMgr.cpp,
+  clientde_impl.cpp,client.cpp] candidates/sonnet-sound/winner/pkg.json  (the gate runs its own three clean builds).
+
+  Returned handoff receipt (context.py record): recon/results/20261031T164229687753Z-sonnet-sound-281317f03897.json
+  (candidates/sonnet-sound/return.json). Provenance for the coordinator's recon/provenance.json: C3D UpdateOutput is
+  AVP2 soundinstance.cpp structure + Shogo Mac call list + DVector.h macros, binary-guided (Client.exe 0x60200); the three
+  accessors are Shogo-Mac-named, AVP2-shaped (OURS comment in the header).
+
+What the patch contains (all diffs reviewable with git diff --no-index --ignore-cr-at-eol):
+  * soundmgr.h: three inline const accessors after GetLastListenerPosition(): GetListenerFront(), GetListenerRight()
+    (const DVector &) and GetDistanceFactor() (float). Names are the Shogo Mac traceback names of CSoundMgr members
+    (GetListenerFront__9CSoundMgrCFv etc.); bodies after AVP2 soundmgr.h. Labelled OURS where the shape is inferred.
+  * SoundInstance.cpp: only C3DSoundInstance::UpdateOutput changed (full rewrite, see 3a).
+  * SoundBuffer.cpp: two redundant redeclarations removed (a second `extern DDWORD g_dwSoundMemory;` and the second
+    `extern BOOL soundbuffer_GetWaveInfo(...)` that repeat earlier declarations). Not cosmetic: it pays the id cost of
+    the three accessors so CSoundBuffer::Reload keeps its (very narrow) count window, see 4b.
+  Line endings kept byte-wise (SoundInstance.cpp/SoundBuffer.cpp all CRLF; soundmgr.h keeps its mixed LF/CRLF; new lines
+  are CRLF like their neighbours).
+
+======================================================================================================================
+2. PER-ROW BEFORE / AFTER (Client.exe; "bytes" = compiler_kb try differing bytes, object-local)
+======================================================================================================================
+row                                        before   best seen            in winner   state / cause
+-----------------------------------------  -------  -------------------  ----------  --------------------------------
+C3DSoundInstance::UpdateOutput  1248 B     1160     0 (EXACT)            0 EXACT     CLOSED: per-use GetSoundMgr(), DVector.h
+                                                                                     macros, accessors (3a)
+CAmbientSoundInstance::UpdateOutput 768 B  825      0 (EXACT, alt ctx)   825         exact source form found (3b); needs
+                                                    2 B (other ctx)                  4th accessor GetListenerPosition ->
+                                                                                     blocked by SoundBuffer count window
+CSoundInstance::Init 448 B                 375      295 (-4 B size left) 375         all statement forms found (3c); left:
+                                                                                     inline sb_Allocate "early copy" shape
+CSoundInstance::Reload 192 B               107      107                  107         same sb_Allocate shape only (3c)
+CSoundInstance::StartRendering 640 B       44       44                   44          register/zero-reg preference; 23 local-
+                                                                                     order variants and accessor forms inert
+CStreamingSoundBuffer::Init 672 B          578      536 (flags fix)      578         not closed; structure read (3d)
+CStreamingSoundBuffer::Reload 688 B        544      544                  544         same family as Init (3d)
+CSoundMgr::Update 2144 B                   4        4                    4           unchanged: prior lanes' key-order
+                                                                                     result stands; no new lever (see 5)
+CSoundMgr::CSoundMgr 784 B                 527      527                  527         CMoArray/CPacket inline-interface
+                                                                                     family; not touched (see 5)
+Strict totals in the claimed pair: SoundInstance.obj 32 -> 33, SoundBuffer.obj 14 -> 14 (search.py: 46 retained +1 new).
+
+======================================================================================================================
+3. WHAT WAS FOUND (hypothesis -> prediction -> result), by row
+======================================================================================================================
+3a. C3DSoundInstance::UpdateOutput -- CLOSED
+  False lead first: the census/try "calls" tags say ours-only ail_lock/ail_unlock/...; the native has them too, but the
+  repeated import is called through a cached register (call ebp / call ebx after mov ebp,[AIL_lock]), which the call
+  matcher does not name. The real call delta is GetSoundMgr(): the native calls the out-of-line 0x40dfb0 at EVERY use
+  (21 call sites in C3D, 24 in Ambient) whereas the TU cached `pSoundMgr` in a local.
+  Evidence for the source form (all three agree):
+    - Shogo Mac call list (vc5phase.py maccalls UpdateOutput): per-use GetSoundMgr() + GetListenerPosition()/CommitChanges()
+      const-member calls, six _CVector<f> locals in C3D, four in Ambient.
+    - AVP2 src/sound/soundinstance.cpp (assets/external/gh_avp2_recon): statement structure (velocity, rel/norm vector,
+      volume/pan, 3D position/velocity), minus the later volume-by-type/fade terms.
+    - Native asm: DVector.h macro expansions: VEC_SUB per component with one GetSoundMgr() per component, VEC_DIVSCALAR
+      (3 fdiv), VEC_INIT (z,y,x zero stores), VEC_COPY, VEC_NORM (1.0/sqrt, no zero guard), VEC_DOT, VEC_DISTSQR
+      (listener vector is the FIRST macro argument), `add reg,0x55c/0x568` address hoists = accessor returning a reference.
+  Measured steps (try, object-local): baseline (cached pSoundMgr local) 1160 -> per-use GetSoundMgr() + macros with
+  direct member reads 304 -> + Front/Right accessors 106 -> + DistanceFactor accessor 6 B (reorder/x87 operand order/
+  slot = key-order class) -> local declaration order floats-before-vectors 0 B. Position/Velocity/UseSWReverb accessors are inert (separate-statement uses compile the
+  same through the member); Front/Right (dot products) and GetDistanceFactor (float returned through an int-register temp
+  copy) are NOT inert.
+  Declaration-order lever: of the 119 permutations of the five declaration lines, 42 give 0 B; every one has the float
+  group before `DVector vRelPos, vNormRelPos, vTemp` (results: alt/c3d_decl_perm_results_frd.txt). The AVP2 order
+  (vectors before floats) gives 6 B. Chosen: reverb, DDWORD nVolume/nPan, floats, vRelPos/vNormRelPos/vTemp,
+  vPosition/vVelocity. Native keeps a separate vNormRelPos (VEC_COPY + VEC_NORM on the copy, fDistSqrd = VEC_MAGSQR(vRelPos)
+  inside the sample branch); a single in-place vector measured 815 B.
+
+3b. CAmbientSoundInstance::UpdateOutput -- source form found, strictness is context-dependent
+  Form: GetSoundMgr()->CommitChanges(); else-branch (no `else if (m_h3DSample)`); `VEC_DISTSQR(GetSoundMgr()->
+  GetListenerPosition(), m_vPosition)` (6 calls, 5 hoisted `add reg,0x538`); in the 3D branch VEC_DIST with the same
+  macro, VEC_COPY(vPosition, GetListenerFront()), then `VEC_CROSS(vUp, vPosition, GetListenerRight())` -- vUp is dead, but
+  VC5 keeps the SIX GetSoundMgr() calls of the macro's repeated argument (the six dead calls in the native); VEC_MULSCALAR;
+  nScaledVolume = DMIN(nScaledVolume, 100) (the if (>=100) spelling gives `cmp bl` instead of native `cmp al`);
+  ReverbProperties declared at function scope (only then the frame is the native 0x38 bytes / 13 slots).
+  Needs accessors GetListenerPosition + GetListenerFront + GetListenerRight (alt/soundmgr_8acc.h has them).
+  Results: 825 -> 727 (per-use, direct members) -> 675 (accessors) -> 507 (VEC_DISTSQR argument order) -> 484 (else
+  branch, reverb local at function scope) -> 2 B (DMIN; only the two address-spill slots [esp+0x10]/[esp+0x14] are
+  swapped = key-order class). Strict (0 B) in two
+  contexts: (i) lane header with 8 accessors + original Init: count probe `vc5phase.py scan --at top` strict only at K=23;
+  (ii) 8-accessor header + the Init edits of 3c: 0 B with no probe (alt/SoundInstance_ctx_ambient_exact.cpp: SI 32 -> 33,
+  Ambient exact, C3D 6 B). Not in the winner because it needs a 4th accessor (see 4b).
+
+3c. CSoundInstance::Init / Reload -- statement forms found, one construct left
+  Init edits that move 375 -> 295 B (alt/init_edits_blocks.txt): drop the `m_pStream &&` null guard (native calls
+  Init() on the allocation directly); pass/use `m_pSoundBuffer` (re-read from this, not the parameter) for the stream
+  Init, dl_AddTail and GetDuration; object-map update re-reads `(WORD)playSoundInfo.m_hSound` three times with
+  g_pClientMgr re-fetched (no soundID/pRecord locals; this is also the AVP2 form); `m_dwListIndex = 0` AFTER dl_AddTail.
+  Remaining in both Init and Reload: native inline ObjectBank<CSoundStream>::Allocate() = sb_Allocate expansion shows
+  `mov edi,eax` BEFORE each `jne/je` (early copy of the result web) while ours copies after the pop; Reload's native also
+  skips the `xor edi,edi` failure constant. df_Open (strict) has the early-copy shape with the same headers, CreateBuffer
+  (strict, member bank) has the late shape, so it is a web/placement decision, not a header difference. Count probes
+  (scan top 0..200, end 0..64) do not reach it; local pStream, extern bank, manual sb_Allocate+placement-new, store
+  order, `if ((m_pStream = ...)->Init())` all measured identical (107 B Reload). Open.
+  Mac evidence (new): Shogo calls the stream class CStreamingData (Init(CStreamingSoundBuffer&, CSoundInstance&),
+  ReadData, ReadFile, Append, Term); Init uses SetTimer() x3, GetInstanceList(), GetDuration(); UpdateTimer uses SetTimer
+  x5, Resume x1; EOS callback and PlaySound use SetSoundInstanceFlags()/SetListIndex(). Those inline mutators are absent in
+  our CSoundInstance, i.e. the unreproduced id cost of the 32 "strict" bodies sits here (see 5).
+
+3d. CStreamingSoundBuffer::Init / Reload (SoundBuffer.cpp) -- not closed, structure read
+  Native facts: m_dwFlags = dwFlags (no TOUCHED OR; ours ORs: 578 -> 536 B when removed); the sample-type switch is on the
+  SIGNED expression ((nChannels+1)*bits)>>3 (sar), ours uses a DDWORD temp (shr); the minimum-buffer-size block is an
+  inline expansion with the GetWaveFormat() null test (`test ebx,ebx`) = CSoundMgr::GetStreamingBufferSize(
+  CStreamingSoundBuffer&) (Mac: GetSoundMgr()->GetStreamingBufferSize in CStreamingData::Init), the same code as
+  CSoundStream::Init, which the TU writes inline; &m_dwFileSize/&m_dwDataStart/&m_WaveFormat are CSE'd into
+  callee-saved registers and reused ([edi],[ebp],[ebx+4..]) -- ours recomputes them. The shared include/engine_avp2/
+  soundbuffer.h is a trimmed view (m_Unknown0C pads), so GetStreamingBufferSize cannot live in soundmgr.h until that
+  header is completed.
+
+3e. CSoundInstance::StartRendering -- inert levers
+  44 B: zero register is ecx natively, eax in ours; two loads swapped. 23 declaration permutations of the four locals:
+  all 44 B. Mac StartRendering uses GetDataPos()/GetSoundDataLen() accessors; adding them (embedded classes, all uses
+  converted): still 44 B. Consistent with the equal-cost screen (not a count window; scan top 0..330 never strict).
+
+======================================================================================================================
+4. SHARED CAUSES (the point of the brief)
+======================================================================================================================
+4a. Missing genuine inline accessors + per-use manager fetches (the Mac traceback names are the checklist).
+    CSoundMgr (header lacks): GetListenerPosition/Velocity/Front/Right/Object, GetDistanceFactor, GetConvert16to8,
+    GetNumSoundsHeard/Playing, GetSoundUpdatePacket, GetStreamingBufferSize, SetEnable, UseSWReverb, Use3DReverb.
+    CSoundInstance (embedded view lacks): SetTimer, SetSoundInstanceFlags. CSoundBuffer/CStreamingSoundBuffer: GetSoundData,
+    GetSoundDataLen, GetSampleType, GetSampleInfo, GetPlaybackRate, GetDataPos, GetDataEnd, GetFileStream. Each accessor
+    consumes front-end ids and inline-expansion temporaries; accessor vs member read is code-neutral for single uses but
+    not id-neutral, and where an accessor returns a reference/float temp it is code-visible (C3D/Ambient).
+4b. Count-window budget conflict (the blocker for a full closure). Every includer of soundmgr.h shares the accessor ids.
+    SoundBuffer.cpp tolerates almost none: scan --at late/top 0..130: CSoundBuffer::Init strict K 0..34, CSoundBuffer::
+    Reload strict ONLY K 0..5. Measured:
+      8 accessors (Position,Velocity,Front,Right,Object,DistanceFactor,UseSWReverb,Use3DReverb)  SB loses Reload
+      13 accessors (full Mac-evidenced set)  SB loses Init+Reload AND clientde_impl loses LTClientDE::SendToServer
+      5, 4 (Pos/Front/Right/DistFactor, Pos/Vel/Front/Right) accessors: SB loses Reload even with both redeclarations removed
+      2-3 accessors ({Front,Right}, {Position,Front,Right}): SB keeps 14/14 only once the redundant `extern BOOL
+        soundbuffer_GetWaveInfo` redeclaration is removed (plain: loses Reload); {Front,Right,DistanceFactor} was measured
+        with both redundant redeclarations removed (14/14) -- that is the winner
+    Using GetSoundMgr()->GetConvert16to8() in SB, four Reload declaration orders: no help. So C3D (needs Front,Right,
+    DistFactor) and Ambient (needs Position,Front,Right) cannot both be had: union = 4 accessors. Under the 4-accessor header
+    C3D is 6 B and Ambient 506 B and none of 119 declaration permutations of either function closes it.
+4c. Two UpdateOutput bodies sit in complementary key-order windows. Count scan (8-accessor header, Init edits): C3D strict at
+    K=7..8,16,23..24,32,39..40,46..48,55..56,64,71..72,80,... (period 16 pattern, 0/7/8 mod 16); Ambient strict at K=0,31,63,
+    95,111,127,159,191,223,255,287,319; NO common K in 0..330. A relative shift between them is what the genuine
+    inline-mutator/accessor bodies in the functions between (and before) them would supply; `scan --at before:DRESULT
+    C3DSoundInstance::UpdateOutput` shows C3D strict at +4..5, 13, 20..21, 27..29, 36..37 relative ids.
+4d. The shared headers are trimmed views and the .cpp files embed OURS complete views (SoundBuffer.cpp, SoundInstance.cpp),
+    so the original id history is not reproducible per TU; header completion (soundbuffer.h, soundinstance.h, soundmgr.h
+    together) is the coherent next region -- GetStreamingBufferSize, SetTimer and the buffer accessors all need it.
+
+======================================================================================================================
+5. REMAINING / NEXT STEPS (ordered)
+======================================================================================================================
+1. Promote the winner (C3D, +1 strict, 1,248 B).
+2. Header-completion region soundbuffer.h + soundinstance.h + soundmgr.h (+ SoundBuffer/SoundInstance/SoundMgr .cpp):
+   re-measure with the four needed accessors; first fix CSoundBuffer::Reload's window (e.g. by using the real
+   soundbuffer.h instead of the embedded view, GetSoundMgr()->GetConvert16to8()/GetStreamingBufferSize in the buffer
+   bodies, SetTimer/SetSoundInstanceFlags in the instance bodies) and predict the original ids before compiling (VC5-CTX-12).
+   Expected yield: Ambient (alt context 0 B exists), then Init/Reload.
+3. Init/Reload: apply alt/init_edits_blocks.txt after step 2 (they change ids; re-tune C3D's declaration order, 42/119 work
+   in the current context) and investigate the early-copy web with c2trace colour/lifetime on a micro of df_Open vs Init.
+4. CStreamingSoundBuffer::Init/Reload: rewrite around the GetStreamingBufferSize inline body (3d) once the header allows it.
+5. Not touched: CSoundMgr::Update (4 B; prior lanes: RTM/CPacket result, key inequalities I/T/X/B) and CSoundMgr ctor
+   (CMoArray _InitArray/SetSize inline family under CPacket); both belong to the CPacket genuine-header project.
+
+======================================================================================================================
+6. FALSIFIED / INERT FAMILIES (do not repeat without new evidence)
+======================================================================================================================
+ - cached `pSoundMgr` local in UpdateOutput bodies (native fetches per use).
+ - member-wise direct reads of the listener vectors where the native shows reference accessors (Ambient 727 B, C3D 304 B).
+ - `if (>= 100)`/`if (> 99)`/if-else clamps for nScaledVolume (484 B); DMIN or ternary = native.
+ - Single in-place normalised vector in C3D (815 B); AVP2 declaration order (6 B).
+ - Reordering C3D::SetPosition after ::Init (Mac order): inert.
+ - StartRendering: 23 declaration orders, GetDataPos/GetSoundDataLen accessor forms: inert (44 B).
+ - Init/Reload allocation spellings: member vs local pStream, extern bank, manual sb_Allocate + placement new, assignment
+   inside the condition, store before/after: inert (early-copy shape unchanged); count probes top 0..200 / end 0..64: no hit.
+ - SoundBuffer.cpp Reload declaration orders and Convert16to8 accessor use as a window fix: inert.
+ - Header with the full Mac-evidenced accessor set: breaks clientde_impl and SoundBuffer (4b).
+
+======================================================================================================================
+7. FRICTION / TOOLING NOTES
+======================================================================================================================
+ - compiler_kb.py try cannot test a header edit: the candidate is compiled from a temp dir with the include dirs of the
+   manifest. I redirected `#include "soundmgr.h"` to an absolute lane path in scratch copies (work/evalhdr.py,
+   work/hdrcheck.py). An `--overlay REL=PATH` option on try/vc5phase scan would remove that hack.
+ - The call-delta symptom (ours_only_calls) cannot see register-indirect import calls; it pointed at the wrong lead
+   (AIL_lock/AIL_unlock) before the asm was read.
+ - Header edits are measured per includer: scripts in work/ (evalhdr.py: lane header + lane TU candidates on the five includers).
+
+======================================================================================================================
+8. FILES (all under candidates/sonnet-sound/)
+======================================================================================================================
+ winner/            pkg.json, soundmgr.h, SoundInstance.cpp, SoundBuffer.cpp (the strict-safe package)
+ alt/               SoundInstance_ctx_ambient_exact.cpp + soundmgr_8acc.h (Ambient exact, not SB-safe), ambient_updateoutput_function.txt,
+                    init_edits_blocks.txt, c3d_decl_perm_results_frd.txt
+ hdr*/              header variants (accessor subsets) used for the budget measurements
+ round-1.json       search meta (result above);  round-1b.json (aborted run, see 1)
+ work/              helpers and specs: asmdump.py (native/ours listings), v.py/multi.py/fb.py (variants), evalhdr.py, hdrcheck.py,
+                    sbtest.py, sbperm.py, mkhdr2.py, spec_*.py; generated scratch variants removed
+ SoundBuffer.cpp, SoundInstance.cpp, SoundMgr.cpp, BRIEF.md   pristine lane copies of the canonical sources / brief
+Images compiled/verified: Client.exe only (these TUs are not in Server.dll; renderer/driver images not built by this lane).

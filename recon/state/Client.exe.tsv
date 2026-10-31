@@ -617,6 +617,7 @@ SoundInstance.obj	?Stop@CSoundInstance@@UAEKXZ	0x5efb0	32	EXACT_MATCH	recon/engi
 SoundInstance.obj	?Term@CSoundInstance@@UAEXXZ	0x5ef00	176	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	?Term@CSoundStream@@QAEXXZ	0x5eb60	80	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	?Unload@CSoundInstance@@QAEKXZ	0x5f750	112	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
+SoundInstance.obj	?UpdateOutput@C3DSoundInstance@@UAEKK@Z	0x60200	1376	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	?UpdateOutput@CLocalSoundInstance@@UAEKK@Z	0x5f8d0	448	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	?UpdateStreamingOutput@CSoundInstance@@UAEKXZ	0x5f6f0	96	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp
 SoundInstance.obj	?UpdateTimer@CSoundInstance@@QAEHK@Z	0x5f0a0	224	EXACT_MATCH	recon/engine/units/engine_avp2/SoundInstance.cpp

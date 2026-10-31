@@ -1287,144 +1287,116 @@ DRESULT C3DSoundInstance::Preupdate(DVector &vListenerPos)
 	return LT_OK;
 }
 
+// Form: AVP2 src/sound/soundinstance.cpp C3DSoundInstance::UpdateOutput (statement structure), back-evolved to the
+// LT1 Client with the DVector.h macros (the Shogo Mac call list shows per-use GetSoundMgr() + const-accessor calls and
+// six _CVector locals) and checked against Client.exe 0x60200. OURS: local names and the declaration order (floats
+// before the vectors; measured, VC5-CTX-10 key order). The volume clamp, the pan clamp, the single-vector normalise
+// (VEC_NORM on the copy) and the per-component manager fetches are binary-guided; no AVP2 volume-by-type/fade terms.
 DRESULT C3DSoundInstance::UpdateOutput(DDWORD dwFrameTime)
 {
-	CSoundMgr *pSoundMgr;
-	float fDeltaX, fDeltaY, fDeltaZ;
-	float fDistSquared, fDist;
-	float fReciprocalDistance;
-	float fNormX, fNormY, fNormZ;
-	float fFalloff, fFrontScale;
-	DVector vRelativePosition;
-	DVector vCurrent;
-	DVector vTarget;
+	ReverbProperties reverbProperties;
 	DDWORD nVolume, nPan;
+	float fDistSqrd, fMinDistSqrd, fMaxDistSqrd, fScale, fFrontScale, fDist;
+	DVector vRelPos, vNormRelPos, vTemp;
+	DVector vPosition, vVelocity;
 
 	if (!m_hSample && !m_h3DSample)
 		return LT_ERROR;
 
-	pSoundMgr = GetSoundMgr();
-	if (pSoundMgr->m_bCommitChanges ||
-		!(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING))
+	if (GetSoundMgr()->CommitChanges() || !(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING))
 	{
+		// Update the velocity.
+		VEC_SUB(m_vVelocity, m_vPosition, m_vLastPosition);
 		if (dwFrameTime > 0)
 		{
-			m_vVelocity.x = (m_vPosition.x - m_vLastPosition.x) / (float)dwFrameTime;
-			m_vVelocity.y = (m_vPosition.y - m_vLastPosition.y) / (float)dwFrameTime;
-			m_vVelocity.z = (m_vPosition.z - m_vLastPosition.z) / (float)dwFrameTime;
+			VEC_DIVSCALAR(m_vVelocity, m_vVelocity, (float)dwFrameTime);
 		}
 		else
 		{
-			m_vVelocity.x = 0.0f;
-			m_vVelocity.y = 0.0f;
-			m_vVelocity.z = 0.0f;
+			VEC_INIT(m_vVelocity);
 		}
-		m_vLastPosition = m_vPosition;
+		VEC_COPY(m_vLastPosition, m_vPosition);
 
-		// Listener-to-source vector is used by the 2D pan/facing calculations.
-		vRelativePosition.x = pSoundMgr->m_vListenerPosition.x - m_vPosition.x;
-		vRelativePosition.y = pSoundMgr->m_vListenerPosition.y - m_vPosition.y;
-		vRelativePosition.z = pSoundMgr->m_vListenerPosition.z - m_vPosition.z;
-		fDistSquared = vRelativePosition.x * vRelativePosition.x +
-			vRelativePosition.y * vRelativePosition.y +
-			vRelativePosition.z * vRelativePosition.z;
-		fDist = (float)sqrt(fDistSquared);
-		// No zero-distance guard is present in the disassembly's reciprocal path.
-		fReciprocalDistance = 1.0f / fDist;
-		fNormX = vRelativePosition.x * fReciprocalDistance;
-		fNormY = vRelativePosition.y * fReciprocalDistance;
-		fNormZ = vRelativePosition.z * fReciprocalDistance;
+		// Listener-to-source vector (Client constants: 1.0f at 0x480100).
+		VEC_SUB(vRelPos, GetSoundMgr()->m_vListenerPosition, m_vPosition);
+		VEC_COPY(vNormRelPos, vRelPos);
+		VEC_NORM(vNormRelPos);
 
 		if (m_hSample)
 		{
-			float fMinDistSquared = m_fInnerRadius * m_fInnerRadius;
-			float fMaxDistSquared = m_fOuterRadius * m_fOuterRadius;
-			if (fDistSquared <= fMinDistSquared)
-				fFalloff = 1.0f;
-			else if (fDistSquared >= fMaxDistSquared)
-				fFalloff = 0.0f;
-			else
-				fFalloff = 1.0f - ((fDist - m_fInnerRadius) /
-					(m_fOuterRadius - m_fInnerRadius));
+			fDistSqrd = VEC_MAGSQR(vRelPos);
+			fMinDistSqrd = m_fInnerRadius * m_fInnerRadius;
+			fMaxDistSqrd = m_fOuterRadius * m_fOuterRadius;
 
-			fFrontScale = pSoundMgr->m_vListenerForward.x * fNormX +
-				pSoundMgr->m_vListenerForward.y * fNormY +
-				pSoundMgr->m_vListenerForward.z * fNormZ;
+			if (fDistSqrd <= fMinDistSqrd)
+				fScale = 1.0f;
+			else if (fDistSqrd >= fMaxDistSqrd)
+				fScale = 0.0f;
+			else
+			{
+				fDist = (float)sqrt(fDistSqrd);
+				fScale = 1.0f - ((fDist - m_fInnerRadius) / (m_fOuterRadius - m_fInnerRadius));
+			}
+
+			// Sounds behind the listener are quieter (Client constant 0.25f at 0x480114).
+			fFrontScale = VEC_DOT(GetSoundMgr()->GetListenerFront(), vNormRelPos);
 			if (fFrontScale < 0.0f)
 				fFrontScale = 1.0f;
 			else
 				fFrontScale = 1.0f - 0.25f * fFrontScale;
 
-			// Blood II's code has no AVP2 volume-by-type or fade-volume factor.
-			nVolume = (DDWORD)((float)m_nVolume * fFrontScale * fFalloff);
-			if (nVolume > 100)
-				nVolume = 100;
+			nVolume = (DDWORD)((float)m_nVolume * fFrontScale * fScale);
+			nVolume = DMIN(nVolume, 100);
 
 			AIL_lock();
 			if (nVolume != (DDWORD)AIL_sample_volume(m_hSample))
 				AIL_set_sample_volume(m_hSample, nVolume);
 			AIL_unlock();
 
-			// Client constants at 0x480118, 0x48011c, and 0x480120 are
-			// respectively -0.75f, +0.75f, and 64.0f.
-			fFrontScale = -(pSoundMgr->m_vListenerRight.x * fNormX +
-				pSoundMgr->m_vListenerRight.y * fNormY +
-				pSoundMgr->m_vListenerRight.z * fNormZ);
-			if (fFrontScale < -0.75f)
-				fFrontScale = -0.75f;
-			else if (fFrontScale > 0.75f)
-				fFrontScale = 0.75f;
-			nPan = (DDWORD)((fFrontScale + 1.0f) * 64.0f);
+			// Client constants at 0x480118, 0x48011c and 0x480120 are -0.75f, +0.75f and 64.0f.
+			fScale = -VEC_DOT(GetSoundMgr()->GetListenerRight(), vNormRelPos);
+			fScale = DCLAMP(fScale, -0.75f, 0.75f);
+			nPan = (DDWORD)((fScale + 1.0f) * 64.0f);
 
 			AIL_lock();
 			if (nPan != (DDWORD)AIL_sample_pan(m_hSample))
 				AIL_set_sample_pan(m_hSample, nPan);
 			AIL_unlock();
 
-			// The Client tests SW reverb and play flag bit 0x80. The property mask
-			// is the literal 13 from the stack initializer at 0x46053c.
-			if (pSoundMgr->m_bSWReverb && (m_dwPlaySoundFlags & PLAYSOUND_REVERB))
+			// SW reverb and play flag 0x80; the property mask is the literal 13 (stack initializer at 0x46053c).
+			if (GetSoundMgr()->m_bSWReverb && (m_dwPlaySoundFlags & PLAYSOUND_REVERB))
 			{
-				ReverbProperties reverbProperties;
 				reverbProperties.m_dwParams = 13;
-				pSoundMgr->GetReverbProperties(&reverbProperties);
+				GetSoundMgr()->GetReverbProperties(&reverbProperties);
+
 				AIL_lock();
 				AIL_set_sample_reverb(m_hSample,
-					reverbProperties.m_fVolume,
-					reverbProperties.m_fReflectTime,
-					reverbProperties.m_fDecayTime);
+				                      reverbProperties.m_fVolume,
+				                      reverbProperties.m_fReflectTime,
+				                      reverbProperties.m_fDecayTime);
 				AIL_unlock();
 			}
 		}
-		else if (m_h3DSample)
+		else
 		{
-			// Miles 3D position is sound-relative-to-listener, opposite the
-			// listener-to-source vector above.
-			vTarget.x = m_vPosition.x - pSoundMgr->m_vListenerPosition.x;
-			vTarget.y = m_vPosition.y - pSoundMgr->m_vListenerPosition.y;
-			vTarget.z = m_vPosition.z - pSoundMgr->m_vListenerPosition.z;
+			// Miles 3D position is sound-relative-to-listener (the reverse of vRelPos).
+			VEC_SUB(vPosition, m_vPosition, GetSoundMgr()->m_vListenerPosition);
 
 			AIL_lock();
-			AIL_3D_position(m_h3DSample, &vCurrent.x, &vCurrent.y, &vCurrent.z);
-			fDeltaX = vCurrent.x - vTarget.x;
-			fDeltaY = vCurrent.y - vTarget.y;
-			fDeltaZ = vCurrent.z - vTarget.z;
+			AIL_3D_position(m_h3DSample, &vTemp.x, &vTemp.y, &vTemp.z);
 			// Client constant 0x4800e8 is 0.5f.
-			if (fDeltaX * fDeltaX + fDeltaY * fDeltaY + fDeltaZ * fDeltaZ > 0.5f)
-				AIL_set_3D_position(m_h3DSample, vTarget.x, vTarget.y, vTarget.z);
+			if (VEC_DISTSQR(vTemp, vPosition) > 0.5f)
+				AIL_set_3D_position(m_h3DSample, vPosition.x, vPosition.y, vPosition.z);
 
-			vTarget.x = m_vVelocity.x - pSoundMgr->m_vListenerVelocity.x;
-			vTarget.y = m_vVelocity.y - pSoundMgr->m_vListenerVelocity.y;
-			vTarget.z = m_vVelocity.z - pSoundMgr->m_vListenerVelocity.z;
-			AIL_3D_velocity(m_h3DSample, &vCurrent.x, &vCurrent.y, &vCurrent.z);
-			fDeltaX = vCurrent.x - vTarget.x;
-			fDeltaY = vCurrent.y - vTarget.y;
-			fDeltaZ = vCurrent.z - vTarget.z;
-			if (fDeltaX * fDeltaX + fDeltaY * fDeltaY + fDeltaZ * fDeltaZ > 0.5f)
+			VEC_SUB(vVelocity, m_vVelocity, GetSoundMgr()->m_vListenerVelocity);
+			AIL_3D_velocity(m_h3DSample, &vTemp.x, &vTemp.y, &vTemp.z);
+			if (VEC_DISTSQR(vTemp, vVelocity) > 0.5f)
+			{
 				AIL_set_3D_velocity_vector(m_h3DSample,
-					vTarget.x * pSoundMgr->m_fDistanceFactor,
-					vTarget.y * pSoundMgr->m_fDistanceFactor,
-					vTarget.z * pSoundMgr->m_fDistanceFactor);
+				                           vVelocity.x * GetSoundMgr()->GetDistanceFactor(),
+				                           vVelocity.y * GetSoundMgr()->GetDistanceFactor(),
+				                           vVelocity.z * GetSoundMgr()->GetDistanceFactor());
+			}
 			AIL_unlock();
 		}
 	}
