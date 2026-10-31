@@ -180,6 +180,7 @@ d3d_panning_sky.obj	?r_QueuePanningSkyPoly@@YAXPAUWorldPoly@@@Z	0xab60	96	EXACT_
 d3d_panning_sky.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_panning_sky.obj	?sb_Allocate@@YAPAXPAUStructBank_t@@@Z	0x8ec0	64	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_particle_driver.obj	?d3d_DrawParticleSystem@@YAXPAULTObject@@@Z	0xaef0	3600	EXACT_MATCH	recon/renderer/d3d/d3d_particle_driver.cpp
+d3d_particle_driver.obj	?ours_DrawParticleBatch@@YAPAUOursParticle@@PAUOursParticleSystemView@@PAU1@KPAUDMatrix@@HM@Z	0xbd00	1664	EXACT_MATCH	recon/renderer/d3d/d3d_particle_driver.cpp
 d3d_particles.obj	?d3d_DrawParticleSystems@@YAXXZ	0x2a0b0	80	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
 d3d_particles.obj	?d3d_ParticleSystemPreFrame@@YAXXZ	0x29e70	256	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
 d3d_particles.obj	?d3d_ProcessParticleSystem@@YAXPAULTObject@@@Z	0x29f70	320	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp

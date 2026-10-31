@@ -128,7 +128,7 @@ static OursParticle *ours_DrawParticleBatch(OursParticleSystemView *object,
 
     if (nMode == 1)
     {
-        while (nCount--)
+        for (; nCount; --nCount)
         {
             vert.rhw = MatVMul_H(&vert.m_Vec, pMat, &pParticle->position);
 
