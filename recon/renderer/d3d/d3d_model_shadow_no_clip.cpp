@@ -155,79 +155,80 @@ int ours_ClassifyShadowTriangle_08610(uint32 active, uint32 *clipPlanes,
     return 0;
 }
 
-static int ours_ShadowNoClipFrontFacing(const DVector *a, const DVector *b,
-                                        const DVector *c)
+// OURS: the native 0x8990 body expands this projection three times (0x8aae, 0x8b97, 0x8c87): the 0x8520
+// statement order with the running depth bias kept in double precision.
+static inline void ours_ShadowNoClipProject(DVector *source, TLVertex *dest, double bias)
 {
-    // Native 0x8a74..0x8aa8 compares dx1*dy2 - dy1*dx2 > 0x5706c (.7f).
-    // 8a94/8a98 multiply dx1*dy2 and dy1*dx2; 8a9a FSUBP
-    // computes dx1*dy2 - dy1*dx2 (opposite the 6d10 reversed-order test).
-    float area = (b->x - a->x) * (c->y - a->y) -
-                 (b->y - a->y) * (c->x - a->x);
-    return area > 0.699999988079071f;
+    DMatrix *m = &g_ViewParams.m_DeviceTimesProjection;
+    float w, z;
+    w = 1.0f / (source->x*m->m[3][0] + source->y*m->m[3][1] + source->z*m->m[3][2] + m->m[3][3]);
+    dest->rhw = w;
+    dest->m_Vec.x = (m->m[0][0]*source->x + source->y*m->m[0][1] + source->z*m->m[0][2] + m->m[0][3]) * w;
+    dest->m_Vec.y = (source->x*m->m[1][0] + source->y*m->m[1][1] + source->z*m->m[1][2] + m->m[1][3]) * w;
+    z = bias + source->z;
+    w = 1.0f / (m->m[3][0]*source->x + m->m[3][1]*source->y + m->m[3][2]*z + m->m[3][3]);
+    dest->rhw = w;
+    dest->m_Vec.z = (source->x*m->m[2][0] + source->y*m->m[2][1] + z*m->m[2][2] + m->m[2][3]) * w;
 }
 
-static void ours_SubmitNoClipShadowBatch(TLVertex *vertices, uint32 count)
+// OURS: the batch submission both flushes of the native body expand (0x8d9f, 0x8e2a): the vertex count is
+// formed from the cursor difference inside the expansion, after the call's argument area is reserved.
+static inline void ours_FlushShadowBatch(TLVertex *pStart, TLVertex *pCur)
 {
-    if (!count) return;
-    g_nModelTrisDrawn += (int)(count / 3);
-    g_pD3DDevice->DrawPrimitive((D3DPRIMITIVETYPE)4, (DWORD)0x1c4,
-                                vertices, count, (DWORD)0x1c);
+    int count = pCur - pStart;
+    g_nModelTrisDrawn += count / 3;
+    g_pD3DDevice->DrawPrimitive((D3DPRIMITIVETYPE)4, (DWORD)0x1c4, pStart, count, (DWORD)0x1c);
 }
 
-// Native 0x8990 accepts the packed fade alpha as a stack DWORD by value. It
-// walks the current model's ten-byte face records without clip tests, projects
-// accepted triples into a fixed 1,500-vertex stack batch, and flushes at 500
-// triangles. Names remain OURS unless the address/offset is explicitly noted.
+// Native 0x8990 accepts the packed fade alpha as a stack DWORD by value. It walks the current model's ten-byte
+// face records (count = record-pointer difference, idiv 10) without clip tests, projects accepted triples
+// through a vertex cursor into a fixed 1,500-vertex stack batch and flushes when the cursor reaches the end
+// (count = cursor difference >> 5, triangles = count / 3). Names remain OURS.
 void ours_ModelShadowNoClip_08990(uint32 alphaDiffuse)
 {
-    uint8 *model = (uint8 *)ours_ModelCurrentData;
-    uint32 frame = ours_ModelFrame;
-    uint32 modelFaceCount = *(uint32 *)(model + 0xa0);
-    uint8 *facesBegin = (uint8 *)(*(void **)(model + 0xa4)) + frame * 20;
-    uint32 faceCount = modelFaceCount - frame * 2;
-    OursShadowFace *face = (OursShadowFace *)facesBegin;
-    // This body only reads the three floats at each pointed-to record +0..+8;
-    // keep that independently measured source view as DVector, not a TLVertex
-    // cast inherited from the clipped helper.
-    DVector **vertexMap = (DVector **)ours_ModelBuffer94B;
     TLVertex batch[1500];
-    uint32 used = 0;
-    uint32 denominator = (faceCount * 3) >> 2;
-    double range = (double)ours_ShadowZRange4e108;
-    double bias = 0.0 - range; // native constant RVA 0x57068 is 0.0f
-    double biasStep = range / (double)denominator;
+    TLVertex *pVert = batch;
+    TLVertex *pEnd = &batch[1500];
+    uint8 *model = (uint8 *)ours_ModelCurrentData;
+    OursShadowFace *pFaceEnd = (OursShadowFace *)(*(void **)(model + 0xa4)) + *(uint32 *)(model + 0xa0);
+    OursShadowFace *pFace = (OursShadowFace *)(*(void **)(model + 0xa4)) + ours_ModelFrame * 2;
+    uint32 nFaces = pFaceEnd - pFace;
+    DVector **vertexMap = (DVector **)ours_ModelBuffer94B;
+    double bias = 0.0f - ours_ShadowZRange4e108;
+    double biasStep = ours_ShadowZRange4e108 / (double)((nFaces * 3) >> 2);
+    DVector *pts[3];
 
-    while (faceCount)
+    while (nFaces)
     {
-        if ((signed char)ours_ModelNodeVisibility[face->visibilityIndex09])
+        if ((signed char)ours_ModelNodeVisibility[pFace->visibilityIndex09])
         {
-            DVector *v0 = vertexMap[face->vertex[0]];
-            DVector *v1 = vertexMap[face->vertex[1]];
-            DVector *v2 = vertexMap[face->vertex[2]];
-            if (ours_ShadowNoClipFrontFacing(v0, v1, v2))
+            pts[0] = vertexMap[pFace->vertex[0]];
+            pts[1] = vertexMap[pFace->vertex[1]];
+            pts[2] = vertexMap[pFace->vertex[2]];
+            if ((pts[1]->x - pts[0]->x) * (pts[2]->y - pts[0]->y) -
+                (pts[1]->y - pts[0]->y) * (pts[2]->x - pts[0]->x) > 0.699999988079071f)
             {
-                DVector *src[3];
-                unsigned int i;
-                src[0] = v0; src[1] = v1; src[2] = v2;
-                for (i = 0; i != 3; ++i)
+                ours_ShadowNoClipProject(pts[0], &pVert[0], bias);
+                pVert[0].color = alphaDiffuse;
+                ours_ShadowNoClipProject(pts[1], &pVert[1], bias);
+                pVert[1].color = alphaDiffuse;
+                ours_ShadowNoClipProject(pts[2], &pVert[2], bias);
+                pVert[2].color = alphaDiffuse;
+                bias += biasStep;
+                pVert += 3;
+                if (pVert == pEnd)
                 {
-                    TLVertex *dst = &batch[used++];
-                    ours_ModelShadowProjectWide_OURS(src[i], dst, bias);
-                    dst->color = alphaDiffuse;
-                    // Native leaves specular/UV words untouched in this path.
-                    if (used == 1500)
-                    {
-                        ours_SubmitNoClipShadowBatch(batch, used);
-                        used = 0;
-                    }
+                    ours_FlushShadowBatch(batch, pVert);
+                    pVert = batch;
                 }
-                bias += biasStep; // native 0x8d4a..0x8d58 advances accepted faces only
             }
         }
-        ++face;
-        --faceCount;
+        ++pFace;
+        --nFaces;
     }
-    ours_SubmitNoClipShadowBatch(batch, used);
+
+    if (pVert != batch)
+        ours_FlushShadowBatch(batch, pVert);
 }
 
 // Native 0x8e90 follows ours_ModelShadowNoClip_08990 ([0x8990,0x8e8f)) in this unit; d3d_ModelTerm calls it.
