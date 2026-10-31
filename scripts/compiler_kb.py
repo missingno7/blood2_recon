@@ -5,9 +5,18 @@ Nothing here is proof: strict status comes only from engverify / the promotion g
 
   python scripts/compiler_kb.py hints FUNC [--module M] [--obj OBJ] [--top 3]
       symptoms of OUR object (current cached build, or --obj) against the oracle + the best rules
-  python scripts/compiler_kb.py try FUNC [--body BODY.cpp | --src TU.cpp] [--module M] [--peers]
+  python scripts/compiler_kb.py try FUNC [--body BODY.cpp | --src TU.cpp] [--overlay REL=PATH ...] [--pkg DIR ...]
+                                    [--patch PATCH.json ...] [--module M] [--peers] [--frame] [--lines N] [--keep-tree]
       seconds-fast scratch compile of FUNC's TU (optionally with a braced candidate body): diff, bytes, rules;
-      --peers verifies the whole object and lists functions gained/lost against the canonical compile
+      --peers verifies the whole object and lists functions gained/lost against the canonical compile.
+      The TU is compiled as the gate builds it: in a scratch tree (scripts/agent/scratch.py) with the TU and every
+      candidate header at its CANONICAL path, the build script's command, cwd and base-name source. --overlay REL=PATH
+      places PATH at REL (under recon/; the pairs mkpatch.py --file takes); --pkg DIR places each source/header file of
+      DIR at the unique canonical file of the same name; --patch replays a mkpatch.py JSON patch (the artifact
+      search.py / promote.py --patch consume). Never redirect a header with an absolute-path #include: VC5 counts one
+      TU-counter id per distinct include path spelling, so a copy beside the redirected header shifts every later id by
+      one and the object differs from the gate's (warnings are reported). The shared-header consumers other than FUNC's
+      TU are not compiled: search.py (all-image) remains the regression check.
   python scripts/compiler_kb.py query [--symptom TAG ...] [--text WORDS] [--opt O1|O2] [--compiler vc5|icl]
   python scripts/compiler_kb.py rule ID          full rule with evidence references
   python scripts/compiler_kb.py symptoms ORACLE CANDIDATE   (deltaclass specs: pe:IMAGE:RVA / obj:FILE:SUBSTR)
@@ -42,7 +51,7 @@ describe the difference, never which side is right. Tags (all optional):
   bool_idiom           neg/sbb/neg on one side, setcc on the other
   size_differs, structural (low instruction similarity)
 """
-import argparse, collections, difflib, json, math, os, re, sys
+import argparse, collections, contextlib, difflib, json, math, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 RULES_DIR = os.path.join(ROOT, 'recon', 'knowledge', 'compiler')
@@ -876,58 +885,86 @@ def _overlay_text(A, data, sym, body):
 
 
 def _try_cli(a):
-    """Single-TU scratch compile of FUNC's TU (optionally with a braced BODY) for one image: instruction diff,
-    differing bytes and ranked rules. Seconds per experiment; search.py remains the regression-checked step."""
-    import subprocess, tempfile, shutil
+    """Single-TU scratch compile of FUNC's TU (optionally with a braced BODY, a whole-TU SRC and candidate files at their
+    canonical paths) for one image: instruction diff, differing bytes and ranked rules. Seconds per experiment; search.py
+    remains the regression-checked step. The compile is made the way the gate makes it (vc5phase._compile_tu in a
+    scripts/agent/scratch.py tree: canonical paths, the build script's command and cwd), so include resolution, path
+    spellings and with them the TU counter agree with search.py / promote.py."""
+    import tempfile, shutil
     sys.path.insert(0, os.path.join(ROOT, 'scripts', 'agent'))
     import agentlib as A, suites, scratch as S, deltaclass as D
-    from vc5phase import _cmdline
+    import vc5phase as V
     A.configure(a.suite)
     fn = A.resolve(a.func)
     tu, man = fn['tu'], A.manifest()
-    canonical = (A.ROOT / A.tu_text_path(tu)).read_bytes()
-    text = open(a.src, 'rb').read() if a.src else canonical
-    if a.body:
-        text = A.overlay_body(A.ROOT, man, tu, fn['symbol'], _body_text(a.body),
-                              ) [A.tu_text_path(tu)] if not a.src else _overlay_text(A, text, fn['symbol'], a.body)
+    tu_rel = A.tu_text_path(tu)
+    overlays = V.overlay_map(a.overlay, a.pkg, patches=a.patch)
+    own = overlays.pop(tu_rel, None)                     # an overlay of the TU's own text is the candidate text
+    if a.src and own is not None:
+        raise SystemExit('--src and an overlay of %s both name the TU text' % tu_rel)
+    text = V._read(a.src) if a.src else own             # None: the canonical TU text
+    if text is not None and a.body:
+        text = _overlay_text(A, text, fn['symbol'], a.body)
+    notes = {'layout': 'gate (scratch tree, canonical paths)'}
+    if overlays:
+        notes['overlays'] = V.overlay_report(overlays)
+    warnings = V.layout_warnings(dict(overlays, **({'--src' if a.src else tu_rel: text} if text is not None else {})))
+    if warnings:
+        notes['warnings'] = warnings
+    stem = os.path.splitext(os.path.basename(tu['source']))[0]
+    modules = [a.module] if a.module else list(fn['modules'])
+    out, stack, d = {}, contextlib.ExitStack(), tempfile.mkdtemp(prefix='kbtry_')
+    try:
+        root = str(stack.enter_context(S.tree(keep=a.keep_tree, label='kb-try')))
+        if a.keep_tree:
+            print('kept scratch tree: ' + root, file=sys.stderr)
 
-    def compile_obj(cmd, env, d, data, name):
-        src = os.path.join(d, os.path.basename(tu['source'])); open(src, 'wb').write(data)
-        obj = os.path.join(d, name)
-        from build import run_compiler
-        r = run_compiler(cmd + ['/c', '/Fo' + obj, src], env=env, capture_output=True, text=True, errors='replace',
-                           cwd=os.path.dirname(os.path.join(ROOT, tu['source'])))
-        return (None, r.stdout[-1200:]) if r.returncode else (obj, None)
-    out = {}
-    for module in ([a.module] if a.module else list(fn['modules'])):
-        env, cmd = _cmdline(man, tu, module)
-        d = tempfile.mkdtemp(prefix='kbtry_')
-        try:
-            obj, err = compile_obj(cmd, env, d, text, 'x.obj')
+        def obj_at(tag, module):                          # the gate's object path build/<suite>/<module>/<obj>
+            return os.path.join(root, 'build', A.SUITE + ('-base' if tag == 'base' else ''), module, stem + '.obj')
+
+        def put(rel, data):
+            os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+            with open(os.path.join(root, rel), 'wb') as f:
+                f.write(data)
+        base = {}
+        for module in modules if a.peers else ():         # the canonical TU, compiled before any candidate file is placed
+            base[module], err = V._compile_tu(man, tu, module, root, obj_at('base', module))
             if err:
-                out[module] = {'compile_error': err}
+                raise SystemExit('canonical %s does not compile for %s: %s' % (tu_rel, module, err))
+        for rel, data in overlays.items():                # candidate files at their canonical paths
+            put(rel, data)
+        if text is not None:
+            put(tu_rel, text)
+        elif a.body:
+            try:
+                for rel, data in A.overlay_body(root, man, tu, fn['symbol'], _body_text(a.body)).items():
+                    put(rel, data)
+            except ValueError as e:
+                raise SystemExit(str(e))
+        for module in modules:
+            obj, err = V._compile_tu(man, tu, module, root, obj_at('cand', module))
+            if err:
+                out[module] = dict(notes, compile_error=err)
                 continue
             peers = None
             if a.peers:
                 import engverify
                 engverify.ROOT = str(suites.oracle_root())
-                base_obj, _ = compile_obj(cmd, env, d, canonical, 'base.obj')
                 expected = {f: int(v, 16) for f, v in tu.get('functions', {}).get(module, {}).items()}
                 absent = set(tu.get('not_linked', {}).get(module, []))
                 ignore = set(tu.get('ignore', {}).get(module, []))
                 image0 = suites.input_path(A.module_config(module)['image'])
 
                 def strict(o_path):
-                    import shutil as _sh
                     named = os.path.join(d, A.tu_obj(tu))
-                    _sh.copyfile(o_path, named)
+                    shutil.copyfile(o_path, named)
                     ob = os.path.basename(named)
                     res, _, _ = engverify.verify(image0, module, [named], {(ob, f): v for f, v in expected.items()},
                                                  {(ob, f) for f in absent}, {(ob, f) for f in ignore})
                     rows = [x for x in res if x['func'] not in ignore]
                     strict.rows = rows
                     return {x['func'] for x in rows if x['status'] in ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')}
-                before, after = strict(base_obj), strict(obj)
+                before, after = strict(base[module]), strict(obj)
                 peers = {'strict_before': len(before), 'strict_after': len(after),
                          'gained': sorted(after - before), 'lost': sorted(before - after),
                          'still_not_strict': sorted(x['func'] for x in strict.rows if x['func'] in expected
@@ -939,8 +976,8 @@ def _try_cli(a):
             pe = D._pe(image)
             got = S.obj_function(obj, fn['symbol'])
             if got is None or rva is None:
-                out[module] = {'note': 'function not in the object' if got is None else
-                               'no native RVA (no manifest anchor and no strict row): add the anchor or use search.py'}
+                out[module] = dict(notes, note='function not in the object' if got is None else
+                                   'no native RVA (no manifest anchor and no strict row): add the anchor or use search.py')
                 continue
             o, i, data, _, _ = got
             na = _renorm(D.insns_pe(image, rva, S.original_size(module, rva) or len(data), D.atlas_names(module)), pe.base, pe.base + pe.size)
@@ -951,9 +988,9 @@ def _try_cli(a):
                     diff += ['N %4x %s' % (x.off, x.text) for x in na[i1:i2]] + ['O %4x %s' % (x.off, x.text) for x in nb[j1:j2]] + ['--']
             sm = symptoms(na, nb, tu_calls(module, o, i))
             cf = A.module_config(module)['cflags']
-            out[module] = {'differing_bytes': S.compare(module, image, obj, fn['symbol'], rva, with_delta=False).get('differing_bytes'),
-                           'tags': sm.get('tags'), 'rules': ranked_ids(sm.get('tags') or [], opt_of(cf), compiler_of(module, cf), top=5),
-                           'diff': diff[:a.lines]}
+            out[module] = dict({'differing_bytes': S.compare(module, image, obj, fn['symbol'], rva, with_delta=False).get('differing_bytes'),
+                                'tags': sm.get('tags'), 'rules': ranked_ids(sm.get('tags') or [], opt_of(cf), compiler_of(module, cf), top=5),
+                                'diff': diff[:a.lines]}, **notes)
             if a.frame:
                 out[module]['frame'] = frame_map(na, nb, all_rows=a.frame == 'all')
             calls = {k: sm[k] for k in ('ours_tu_calls', 'native_tu_calls', 'ours_only_calls', 'native_only_calls') if sm.get(k)}
@@ -961,8 +998,9 @@ def _try_cli(a):
                 out[module]['calls'] = calls
             if peers is not None:
                 out[module]['peers'] = peers
-        finally:
-            shutil.rmtree(d, ignore_errors=True)
+    finally:
+        stack.close()
+        shutil.rmtree(d, ignore_errors=True)
     print(json.dumps(out, indent=1))
 
 
@@ -999,6 +1037,14 @@ def main(argv):
     s.add_argument('--suite', default='engine'); s.add_argument('--top', type=int, default=3)
     s = sp.add_parser('try'); s.add_argument('func'); s.add_argument('--body'); s.add_argument('--module')
     s.add_argument('--src', help='whole candidate TU text (multi-function candidates)')
+    s.add_argument('--overlay', action='append', default=[], metavar='REL=PATH',
+                   help='candidate file PATH placed at its canonical path REL (under recon/) in the scratch tree (repeatable); '
+                        'headers must be tried this way, never by an absolute-path #include')
+    s.add_argument('--pkg', action='append', default=[], metavar='DIR',
+                   help='every source/header file of DIR placed at the unique canonical file of the same name (repeatable)')
+    s.add_argument('--patch', action='append', default=[], metavar='PATCH.json',
+                   help='hash-checked edit patch (scripts/agent/mkpatch.py output, as search.py --patch) replayed in the tree')
+    s.add_argument('--keep-tree', action='store_true', help='keep the scratch tree and print its path (stderr)')
     s.add_argument('--peers', action='store_true', help='also verify the whole object: functions gained/lost vs canonical')
     s.add_argument('--suite', default='engine'); s.add_argument('--lines', type=int, default=60)
     s.add_argument('--frame', nargs='?', const='diff', choices=['diff', 'all'],

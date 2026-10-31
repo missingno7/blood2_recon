@@ -6,18 +6,31 @@ expansion copies, labels, float constants) from ONE translation-unit-wide counte
 last front-end number of the whole TU. Tie-breaks (register choice, SIB base/index, commutative x87 operands) depend
 on bits of these absolute numbers, so a function's code can move when anything else in the TU changes.
 
+Candidate files are compiled the way the gate builds them: inside a scratch tree (scripts/agent/scratch.py: the whole
+recon/ tree, equal-length root path), the TU at its canonical path, compiled from its directory by base name with the
+tree's include directories (build_engine.py / build_drivers.py command). VC5 counts one TU-counter id per distinct include
+path SPELLING it opens, not per content or file identity: a copy of a header beside a redirected header, or a second
+spelling of the same file (slashes for backslashes, a path relative to the TU directory), costs one id more than the
+canonical layout, even when the copy is empty. A candidate header must therefore sit at its canonical path to be measured
+faithfully: --overlay REL=PATH puts PATH at REL (under recon/); --pkg DIR puts every source/header file of DIR at the
+unique canonical file of the same name; --patch replays a scripts/agent/mkpatch.py JSON patch (what search.py --patch
+gets). --src is the candidate text of the TU itself. Never redirect a header by an absolute-path #include (warned about).
+
 subcommands
-  scan MODULE TU [--src FILE] --at top|late|end|before:TEXT|line:N --range A:B[:STEP] (or A..B) [--jobs N] [--json OUT]
+  scan MODULE TU [--src FILE] [--overlay REL=PATH ...] [--pkg DIR ...] [--patch PATCH.json ...]
+       --at top|late|end|before:TEXT|line:N --range A:B[:STEP] (or A..B) [--jobs N] [--json OUT]
       Insert K `extern int` declarations at the position (top = forced include before everything, late = after the
       last #include, end = after all source, before:TEXT = before the first occurrence of TEXT, line:N = before
       source line N) and verify the object alone against the image. Prints, per function whose status changes, the K
       values where it is strict. end shifts only back-end numbers (and template instances, numbered after all
       source); before:F shifts F's own front-end numbers and everything after it; top/late shift everything.
-  bisect TU FUNC [--src FILE] [--modules M,M] [--range A:B] [--step N] [--jobs N]
+  bisect TU FUNC [--src FILE] [--overlay REL=PATH ...] [--pkg DIR ...] [--patch PATCH.json ...] [--modules M,M]
+       [--range A:B] [--step N] [--jobs N]
       Anchor bisection (VC5-CTX-03): scan before every N-th top-level declaration line of the TU, for each module;
       per anchor print the K where FUNC is strict and the K keeping every K=first-strict function strict. A K window
       that holds from the top down to some line localises where genuine declarations are missing (or surplus).
-  listing MODULE TU [--src FILE] [--out DIR]      compile with /FAs and print the listing path
+  listing MODULE TU [--src FILE] [--overlay REL=PATH ...] [--pkg DIR ...] [--patch PATCH.json ...] [--out DIR]
+                                                  compile with /FAs and print the listing path
   countermap LISTING [LISTING2]                   per function (compile order): lowest/highest $L/$T number; with two
                                                   listings, the shift of each function's numbers
   calib                                           counter cost of common constructs (micro TU)
@@ -29,7 +42,7 @@ subcommands
   callcmp MODULE [--top N]                        non-strict rows whose native call list differs from ours (inline-pattern
                                                   and wrapper-signature candidates; uses build/engine objects)
 """
-import struct, argparse, json, os, re, shutil, subprocess, sys, tempfile
+import struct, argparse, contextlib, json, os, posixpath, queue, re, shutil, subprocess, sys, tempfile, threading
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import suites
@@ -47,20 +60,213 @@ def _tu(mod, key):
     return man, tus[0]
 
 
-def _cmdline(man, tu, mod, extra_flags=''):
+def _cmdline(man, tu, mod, extra_flags='', root=None, exact=False):
+    """(toolchain env, compiler command up to the include dirs). ROOT: the tree whose include directories are used
+    (default: this checkout; a scratch root for compiles in the gate layout). EXACT: compose the command as
+    build_engine.py / build_drivers.py do -- no extra /I of the TU's own directory, because the gate compiles the TU
+    from that directory by base name (see _compile_tu). The default keeps the diagnostic form used by c2trace/vc5mine."""
+    root = root or ROOT
     cfg = man['modules'][mod]
     # as build_drivers.py: module-level include dirs and the DirectX SDK environment (drivers manifests), then the
     # TU's dirs, with a library's own dirs first; engine/renderer modules have neither module field
     env = toolchain_env(cfg['toolchain'], cfg.get('dx'))
     dirs = cfg.get('include_dirs', []) + tu.get('include_dirs', man.get('include_dirs', []))
-    incs = [x for d in dirs for x in ('/I', suites.include_path(ROOT, d))]
+    incs = [x for d in dirs for x in ('/I', suites.include_path(root, d))]
     lib = man.get('libraries', {}).get(tu.get('lib'), {})
     for d in lib.get('include_dirs', []):
-        incs = ['/I', os.path.join(ROOT, d)] + incs
+        incs = ['/I', os.path.join(root, d)] + incs
     cflags = tu.get('cflags', {}).get(mod, lib.get('cflags', cfg['cflags'])) + ' ' + extra_flags
     defs = [x for d in tu.get('defines', {}).get(mod, []) for x in ('/D', d)]
-    incs = ['/I', os.path.dirname(os.path.join(ROOT, tu['source']))] + incs
+    if not exact:
+        incs = ['/I', os.path.dirname(os.path.join(root, tu['source']))] + incs
     return env, [tool(env, 'cl')] + cflags.split() + defs + incs
+
+
+# ------------------------------------------------------------------------------------------------
+# gate layout: scratch trees, canonical-path overlays, one compile exactly as the build scripts make it
+
+SOURCE_EXT = ('.h', '.hpp', '.inl', '.c', '.cpp')
+_TREE_SKIP = ('experiments', 'results', 'knowledge', 'LOG.md')          # not carried by scratch.populate
+_ABS_INCLUDE = re.compile(rb'^[ \t]*#[ \t]*include[ \t]*["<]((?:[A-Za-z]:)?[\\/][^">\r\n]*)[">]', re.M)
+
+
+def _read(path):
+    with open(path, 'rb') as f:
+        return f.read()
+
+
+def _agent():
+    """scripts/agent modules (agentlib, scratch); imported on demand, the counter diagnostics need neither."""
+    p = os.path.join(ROOT, 'scripts', 'agent')
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    import agentlib, scratch
+    return agentlib, scratch
+
+
+def abs_includes(data):
+    """Absolute-path #include targets in candidate text (bytes). They bypass the canonical header layout."""
+    return [m.group(1).decode('latin-1') for m in _ABS_INCLUDE.finditer(data)]
+
+
+def layout_warnings(files):
+    """files: {label: bytes} of candidate texts -> one warning per absolute-path include."""
+    return ['%s: absolute #include "%s" bypasses the canonical header layout (VC5 counts one TU-counter id per include '
+            'path spelling opened, so ids differ from the gate); put the header at its canonical path with --overlay '
+            'REL=PATH or --pkg DIR' % (label, p) for label, data in sorted(files.items()) for p in abs_includes(data)]
+
+
+def _canonical_files(root=None):
+    """{lower-case base name: [path relative to ROOT]} of the files a scratch tree carries from recon/."""
+    root = root or ROOT
+    out = {}
+    base = os.path.join(root, 'recon')
+    for dirpath, dirs, files in os.walk(base):
+        dirs[:] = [d for d in dirs if d not in _TREE_SKIP]
+        for f in files:
+            if f not in _TREE_SKIP:
+                out.setdefault(f.lower(), []).append(os.path.relpath(os.path.join(dirpath, f), root).replace(os.sep, '/'))
+    return out
+
+
+def _overlay_rel(rel):
+    norm = posixpath.normpath(rel.replace('\\', '/'))
+    if not norm.startswith('recon/') or '..' in norm.split('/'):
+        raise SystemExit('--overlay %s: the target must be a path under recon/ relative to the checkout' % rel)
+    return norm
+
+
+def overlay_map(specs=(), pkgs=(), root=None, patches=()):
+    """Candidate files at their canonical locations: {path under ROOT: bytes}.
+    specs: 'REL=PATH' strings (REL under recon/; the pairs scripts/agent/mkpatch.py --file takes); pkgs: directories whose
+    source/header files each replace the one canonical file of the same name (a name with no or several canonical files is
+    an error: use REL=PATH); patches: hash-checked JSON edit patches (mkpatch.py output, the artifact search.py / promote.py
+    --patch consume), replayed on the checkout with agentlib.apply_edits."""
+    root = root or ROOT
+    out = {}
+
+    def put(rel, data, what):
+        if rel in out and out[rel] != data:
+            raise SystemExit('overlay: two different candidates for %s (%s)' % (rel, what))
+        out[rel] = data
+
+    def add(rel, path):
+        try:
+            put(rel, _read(path), path)
+        except OSError as e:
+            raise SystemExit('overlay %s: %s' % (path, e))
+    for spec in specs:
+        rel, sep, path = spec.partition('=')
+        if not sep or not rel or not path:
+            raise SystemExit('--overlay %r: expected REL=PATH' % spec)
+        add(_overlay_rel(rel), path)
+    index = None
+    for d in pkgs:
+        if not os.path.isdir(d):
+            raise SystemExit('--pkg %s: not a directory' % d)
+        index = index if index is not None else _canonical_files(root)
+        for name in sorted(os.listdir(d)):
+            path = os.path.join(d, name)
+            if not os.path.isfile(path) or not name.lower().endswith(SOURCE_EXT):
+                continue
+            hits = index.get(name.lower(), [])
+            exact = [h for h in hits if posixpath.basename(h) == name]
+            hits = exact if len(exact) == 1 else hits           # a case-exact name wins over case-variant twins
+            if len(hits) != 1:
+                raise SystemExit('--pkg %s: %s %s; use --overlay REL=PATH' % (
+                    d, name, 'has no canonical file of that name' if not hits else 'is ambiguous: ' + ', '.join(hits)))
+            add(hits[0], path)
+    for p in patches:
+        A, _ = _agent()
+        try:
+            edits = A.load_patch(p)['edits']
+            # every edited file is authorised here: the gate's scope rules are search.py's business, the bytes are what counts
+            files, _ = A.apply_edits(root, edits, {e['file'].replace('\\', '/') for e in edits}, allow_dormant=True)
+        except (ValueError, OSError) as e:
+            raise SystemExit('--patch %s: %s' % (p, e))
+        for rel, data in files.items():
+            put(_overlay_rel(rel), data, p)
+    return out
+
+
+def overlay_report(overlays, root=None):
+    """Compact, reproducible description of the overlays: path, sha256 prefix, whether the file is new."""
+    import hashlib
+    root = root or ROOT
+    return [{'path': rel, 'sha256': hashlib.sha256(data).hexdigest()[:16],
+             'new_file': not os.path.exists(os.path.join(root, rel))} for rel, data in sorted(overlays.items())]
+
+
+def _tu_text(tu, src, overlays):
+    """(TU text bytes, overlays without the TU itself): --src, else an overlay of the TU's own source, else the
+    canonical text. Naming the TU text twice is an error."""
+    rest = dict(overlays or {})
+    own = rest.pop(tu['source'].replace('\\', '/'), None)
+    if src and own is not None:
+        raise SystemExit('--src and an overlay of %s both name the TU text' % tu['source'])
+    if src:
+        return _read(src), rest
+    if own is not None:
+        return own, rest
+    return _read(os.path.join(ROOT, tu['source'])), rest
+
+
+class _Trees:
+    """Scratch roots in the gate layout (scripts/agent/scratch.tree: all of recon/, the external include directories,
+    equal-length root paths), leased one per concurrent compile and reused. OVERLAYS ({path: bytes}) are applied when a
+    tree is created, so every lease sees the candidate headers at their canonical paths."""
+
+    def __init__(self, overlays=None, label='vc5phase'):
+        self.overlays, self.label = dict(overlays or {}), label
+        self._free, self._lock = queue.LifoQueue(), threading.Lock()
+        self._stack = contextlib.ExitStack()
+
+    def _create(self):
+        _, S = _agent()
+        cm = S.tree(overrides=self.overlays, label=self.label)
+        root = str(cm.__enter__())                  # the copy runs outside the lock; cleanup is registered below
+        with self._lock:
+            self._stack.push(cm)
+        return root
+
+    @contextlib.contextmanager
+    def lease(self):
+        try:
+            root = self._free.get_nowait()
+        except queue.Empty:
+            root = self._create()
+        try:
+            yield root
+        finally:
+            self._free.put(root)
+
+    def close(self):
+        self._stack.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+
+def _compile_tu(man, tu, mod, root, obj, text=None, flags='', extra=()):
+    """Compile TU inside scratch ROOT exactly as build_engine.py / build_drivers.py do: the same command, cwd = the TU's
+    directory in ROOT, the source named by its base name, the include directories of ROOT. TEXT (bytes) replaces the TU
+    source first. Returns (obj, None), or (None, tail of the compiler output)."""
+    env, cmd = _cmdline(man, tu, mod, flags, root, exact=True)
+    src = os.path.join(root, tu['source'])
+    if text is not None:
+        with open(src, 'wb') as f:
+            f.write(text)
+    os.makedirs(os.path.dirname(obj), exist_ok=True)
+    if os.path.exists(obj):
+        os.remove(obj)
+    r = run_compiler(cmd + list(extra) + ['/c', '/Fo' + obj, os.path.basename(src)], env=env, cwd=os.path.dirname(src),
+                     capture_output=True, text=True, errors='replace')
+    if r.returncode or not os.path.exists(obj):
+        return None, (r.stdout or '')[-1200:]
+    return obj, None
 
 
 def _filler(k):
@@ -104,15 +310,15 @@ def _ks(spec):
     return list(range(r0, r1 + 1, step))
 
 
-def _scan(module, tu_key, src, at, ks, jobs):
+def _scan(module, tu_key, src, at, ks, jobs, overlays=None, trees=None):
     """Compile the TU with K filler declarations at AT for each K and verify the object alone against the image.
+    The TU is compiled in a gate-layout scratch tree (see _compile_tu); OVERLAYS ({path: bytes}) are candidate files at
+    their canonical paths; TREES: an open _Trees to reuse (bisect), else one is made for this scan.
     Returns {K: {func: (strict, size)} or None when the compile failed}."""
     import engverify
     engverify.ROOT = str(suites.oracle_root())
     man, tu = _tu(module, tu_key)
-    env, base_cmd = _cmdline(man, tu, module)
-    src = os.path.abspath(src or os.path.join(ROOT, tu['source']))
-    raw = open(src, 'rb').read()
+    raw, rest = _tu_text(tu, src, overlays)
     _place(raw, at, 0)                                  # fail fast on a bad anchor
     stem = os.path.splitext(os.path.basename(tu['source']))[0]
     image = suites.input_path(man['modules'][module]['image'])
@@ -120,28 +326,39 @@ def _scan(module, tu_key, src, at, ks, jobs):
     absent0 = set(tu.get('not_linked', {}).get(module, []))
     ignore0 = set(tu.get('ignore', {}).get(module, []))
     work = tempfile.mkdtemp(prefix='vc5phase_')
+    own_trees = trees is None
+    trees = _Trees(rest, 'vc5phase-scan') if own_trees else trees
+    failed = []
 
     def run(k):
-        d = os.path.join(work, 'k%s' % k); os.makedirs(d, exist_ok=True)
         text, fi = _place(raw, at, k if k is not None else 0)
-        s = os.path.join(d, os.path.basename(src)); open(s, 'wb').write(text)
         extra = []
         if fi is not None and k:
-            fip = os.path.join(d, 'fill.h'); open(fip, 'wb').write(fi); extra = ['/FI' + fip]
-        obj = os.path.join(d, stem + '.obj')
-        r = run_compiler(base_cmd + extra + ['/c', '/Fo' + obj, s], env=env, cwd=os.path.dirname(src),
-                           capture_output=True, text=True, errors='replace')
-        if r.returncode or not os.path.exists(obj): return k, None
-        ob = os.path.basename(obj)
-        res, _, _ = engverify.verify(image, module, [obj], {(ob, f): v for f, v in expected0.items()},
-                                     {(ob, f) for f in absent0}, {(ob, f) for f in ignore0})
+            d = os.path.join(work, 'k%s' % k); os.makedirs(d, exist_ok=True)
+            fip = os.path.join(d, 'fill.h')
+            with open(fip, 'wb') as f: f.write(fi)
+            extra = ['/FI' + fip]
+        with trees.lease() as root:
+            obj, err = _compile_tu(man, tu, module, root, os.path.join(root, 'build', 'engine', module, stem + '.obj'),
+                                   text, extra=extra)
+            if obj is None:
+                failed.append((k, err))
+                return k, None
+            ob = os.path.basename(obj)
+            res, _, _ = engverify.verify(image, module, [obj], {(ob, f): v for f, v in expected0.items()},
+                                         {(ob, f) for f in absent0}, {(ob, f) for f in ignore0})
         out = {x['func']: (x['status'] in STRICT, x['size']) for x in res if x['func'] not in ignore0}
-        shutil.rmtree(d, ignore_errors=True)
         return k, out
 
-    with ThreadPoolExecutor(jobs) as ex:
-        res = dict(ex.map(run, ks))
-    shutil.rmtree(work, ignore_errors=True)
+    try:
+        with ThreadPoolExecutor(jobs) as ex:
+            res = dict(ex.map(run, ks))
+    finally:
+        if own_trees: trees.close()
+        shutil.rmtree(work, ignore_errors=True)
+    if failed:                                          # a failed compile used to vanish into an empty row
+        k, err = min(failed, key=lambda x: (x[0] is None, x[0]))
+        print('warning: %d of %d compiles failed (first: K=%s):\n%s' % (len(failed), len(ks), k, err), file=sys.stderr)
     return res
 
 
@@ -161,11 +378,22 @@ def _joint(ks, res):
     return [k for k in ks if res[k] and strict0 <= {f for f, (s, z) in res[k].items() if s}]
 
 
+def _overlays(a):
+    """Overlays of the command line ({path: bytes}); absolute-path includes in any candidate file are warned about (stderr)."""
+    ov = overlay_map(a.overlay, a.pkg, patches=a.patch)
+    cand = dict(ov)
+    if a.src:
+        cand['--src'] = _read(a.src)
+    for w in layout_warnings(cand):
+        print('warning: ' + w, file=sys.stderr)
+    return ov
+
+
 def cmd_scan(a):
     man, tu = _tu(a.module, a.tu)
     ks = _ks(a.range)
     r0, r1, step = ks[0], ks[-1], (ks[1] - ks[0] if len(ks) > 1 else 1)
-    res = _scan(a.module, a.tu, a.src, a.at, ks, a.jobs)
+    res = _scan(a.module, a.tu, a.src, a.at, ks, a.jobs, overlays=_overlays(a))
     base = res.get(0) or res[ks[0]]
     funcs = sorted({f for r in res.values() if r for f in r})
     changing = {}
@@ -200,34 +428,34 @@ def cmd_bisect(a):
     if not tus:
         raise SystemExit('no TU matches %r' % a.tu)
     modules = a.modules.split(',') if a.modules else list(tus[0]['modules'])
-    src = os.path.abspath(a.src or os.path.join(ROOT, tus[0]['source']))
-    anchors = _anchor_lines(open(src, 'rb').read())[::a.step]
+    overlays = _overlays(a)
+    raw, rest = _tu_text(tus[0], a.src, overlays)
+    anchors = _anchor_lines(raw)[::a.step]
     ks = _ks(a.range)
     print('%s: %d anchors, K %d..%d, modules %s; T = K where %s is strict, keep = K keeping every K=%d-strict '
           'function strict' % (tus[0]['source'], len(anchors), ks[0], ks[-1], ','.join(modules), a.func, ks[0]), flush=True)
-    for n, text in anchors:
-        cols = []
-        for m in modules:
-            res = _scan(m, a.tu, a.src, 'line:%d' % n, ks, a.jobs)
-            hit = [f for f in {f for r in res.values() if r for f in r} if a.func in f]
-            t = _intervals(ks, [bool(res[k] and res[k].get(hit[0], (False,))[0]) for k in ks]) if hit else 'n/a'
-            cols.append('%s T[%s] keep[%s]' % (m[:1], t, ' '.join(map(str, _joint(ks, res)))))
-        print('%5d %-44s %s' % (n, text[:44], ' | '.join(cols)), flush=True)
+    with _Trees(rest, 'vc5phase-bisect') as trees:      # the scratch trees are reused by every anchor and module
+        for n, text in anchors:
+            cols = []
+            for m in modules:
+                res = _scan(m, a.tu, a.src, 'line:%d' % n, ks, a.jobs, overlays=overlays, trees=trees)
+                hit = [f for f in {f for r in res.values() if r for f in r} if a.func in f]
+                t = _intervals(ks, [bool(res[k] and res[k].get(hit[0], (False,))[0]) for k in ks]) if hit else 'n/a'
+                cols.append('%s T[%s] keep[%s]' % (m[:1], t, ' '.join(map(str, _joint(ks, res)))))
+            print('%5d %-44s %s' % (n, text[:44], ' | '.join(cols)), flush=True)
 
 
 def cmd_listing(a):
     man, tu = _tu(a.module, a.tu)
-    env, cmd = _cmdline(man, tu, a.module, '/FAs')
-    src = os.path.abspath(a.src or os.path.join(ROOT, tu['source']))
+    raw, rest = _tu_text(tu, a.src, _overlays(a))
     out = os.path.abspath(a.out or tempfile.mkdtemp(prefix='vc5list_'))
     os.makedirs(out, exist_ok=True)
-    s = os.path.join(out, os.path.basename(src))
-    if os.path.abspath(s) != src: shutil.copyfile(src, s)
-    obj = os.path.join(out, os.path.splitext(os.path.basename(src))[0] + '.obj')
-    r = run_compiler(cmd + ['/c', '/Fo' + obj, '/Fa' + out + os.sep, s], env=env, cwd=os.path.dirname(src),
-                       capture_output=True, text=True, errors='replace')
-    if r.returncode: raise SystemExit(r.stdout[-2000:])
-    print(os.path.join(out, os.path.splitext(os.path.basename(src))[0] + '.asm'))
+    stem = os.path.splitext(os.path.basename(tu['source']))[0]
+    with _Trees(rest, 'vc5phase-listing') as trees, trees.lease() as root:
+        obj, err = _compile_tu(man, tu, a.module, root, os.path.join(out, stem + '.obj'), raw, '/FAs',
+                               ['/Fa' + out + os.sep])
+    if obj is None: raise SystemExit(err)
+    print(os.path.join(out, stem + '.asm'))
 
 
 def _parse_listing(p):
@@ -474,12 +702,22 @@ def cmd_maccalls(a):
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest='cmd', required=True)
+    def layout_args(s):
+        s.add_argument('--overlay', action='append', default=[], metavar='REL=PATH',
+                       help='candidate file PATH placed at REL (under recon/) in the scratch tree (repeatable)')
+        s.add_argument('--pkg', action='append', default=[], metavar='DIR',
+                       help='every source/header file of DIR placed at the unique canonical file of the same name')
+        s.add_argument('--patch', action='append', default=[], metavar='PATCH.json',
+                       help='hash-checked edit patch (scripts/agent/mkpatch.py output, as search.py --patch) replayed in the tree')
     s = sp.add_parser('scan'); s.add_argument('module'); s.add_argument('tu'); s.add_argument('--src'); s.add_argument('--at', default='top')
     s.add_argument('--range', default='0:64'); s.add_argument('--jobs', type=int, default=6); s.add_argument('--json')
+    layout_args(s)
     s = sp.add_parser('bisect'); s.add_argument('tu'); s.add_argument('func'); s.add_argument('--src')
     s.add_argument('--modules'); s.add_argument('--range', default='0:8'); s.add_argument('--step', type=int, default=4)
     s.add_argument('--jobs', type=int, default=8)
+    layout_args(s)
     s = sp.add_parser('listing'); s.add_argument('module'); s.add_argument('tu'); s.add_argument('--src'); s.add_argument('--out')
+    layout_args(s)
     s = sp.add_parser('countermap'); s.add_argument('listing'); s.add_argument('listing2', nargs='?')
     sp.add_parser('calib'); sp.add_parser('inline-budget')
     s = sp.add_parser('wrapmap'); s.add_argument('tu')

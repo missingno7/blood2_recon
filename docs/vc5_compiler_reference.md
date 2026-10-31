@@ -868,6 +868,20 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Do not apply when:** A later-revision sibling order that native emission plus the deferral rule cannot reproduce is not evidence. Restoring order is not a count lever: measure it as a source structure fact with every strict peer kept.
 
+### VC5-CTX-14 — The TU counter spends one id per include path spelling opened: a copy or a second spelling of a header costs one more
+
+*Evidence: MICRO; scope: tu-context; flags: any.*
+
+**Symptom:** A candidate measured with a redirected or duplicated header (absolute-path #include, sibling copies in a lab directory, a '/' or TU-relative spelling of a file the include dirs also reach) closes or loses a function that the gate says the opposite about; the preprocessed text is identical after #line normalisation and every later front-end/back-end number is one id off.
+
+**Source construct:** Include resolution: a quoted include is searched beside the including file, then in the directories of the open includers, then /I, then INCLUDE; the path is spelled from whichever directory string found it.
+
+**Why:** Micro TUs: a header opened once costs its declarations; the nested re-include of the already open header through the same spelling +0; an identical sibling copy +1; an empty sibling copy +1; the same file reached as a TU-relative path +1; an absolute path with '/' separators where /I composes '' +1; the same path with '' +0. The id is the source-file entry keyed by the path text, not by content, declarations or file identity. The original project's own include lines are therefore count-relevant: a header reached through two spellings costs one id more than through one.
+
+**Experiment:** Measure candidate headers only at their canonical paths (compiler_kb.py try --pkg DIR | --overlay REL=PATH | --patch P.json; vc5phase.py scan/bisect/listing take the same flags); never through an absolute-path include or a lab directory of sibling copies; redo any count window found on such a layout. When a TU is one id off, count the distinct include spellings of its closure.
+
+**Do not apply when:** A genuinely different file of the original tree is not a duplicate. Changing a spelling is a count lever only with original evidence (VC5-CTX-07/12), never as a probe kept in source.
+
 ## Register allocation (c2.exe model)
 
 ### VC5-RA-01 — Temp registers: preference, then a per-function eax/ecx/edx rotor, then first free

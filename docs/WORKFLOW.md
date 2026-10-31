@@ -57,7 +57,10 @@ overloading the host. `try --frame` prints the native vs ours stack-slot access 
 
 Compiler knowledge (`docs/compiler_knowledge.md`): `context.py hints FUNC` ranks the few reviewed VC5/ICL
 rules that fit the native-vs-ours symptoms, with evidence references and inert spellings to skip;
-`compiler_kb.py try` checks one body in scratch in seconds before the regression-checked search. Hints are
+`compiler_kb.py try` checks one body in scratch in seconds before the regression-checked search. It compiles in a
+scratch tree at canonical paths exactly as the gate does; candidate headers go in with `--pkg DIR`, `--overlay
+REL=PATH` or `--patch P.json` (also for `vc5phase.py scan/bisect/listing`), never through an absolute-path include or a
+lab directory of sibling copies: VC5 spends one counter id per include path spelling (VC5-CTX-14). Hints are
 guidance, never proof. New lessons go into `recon/knowledge/compiler/*.json` (reviewed, lint-checked).
 
 `round.json` states `lane`, `family`, `prediction`, `falsifier`, optional `conclusion`,

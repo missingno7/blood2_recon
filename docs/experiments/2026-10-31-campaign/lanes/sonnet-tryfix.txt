@@ -1,0 +1,171 @@
+LANE sonnet-tryfix -- compiler_kb.py try / vc5phase.py scan|bisect|listing compile candidates the way the gate does
+Worker: Sonnet 5.5 (medium tier), 2026-10-31 ~18:40-19:35 local (~55 min of the 100 min box). Wrote only under candidates/sonnet-tryfix/
+(plus build/agent/tmp scratch trees, which the tools remove). No edit of scripts/ recon/ docs/, no git write, no promote, no sub-agent,
+compiles one at a time (scan: the tools' own machine-wide compile slots).
+
+======================================================================================================================
+0. DELIVERABLES
+======================================================================================================================
+PATCH.diff                     git diff against the CURRENT scripts (compiler_kb.py, vc5phase.py modified; scripts/test_vc5phase_faithful.py new).
+                               From the repo root: git apply candidates/sonnet-tryfix/PATCH.diff   (git apply --check passes; applying it to
+                               pristine copies reproduces work/scripts byte for byte). The scripts are LF files; the patch keeps LF.
+work/scripts/                  the three patched files (modified copies). orig/scripts = snapshot of the two originals the patch is against.
+run.py                         runs the COPIES as if they were scripts/ (a meta-path finder executes the copy's text with __file__ set to the real
+                               scripts/ path, so ROOT stays the checkout):
+                                 python candidates/sonnet-tryfix/run.py compiler_kb try FUNC ...      run.py vc5phase scan MODULE TU ...
+                                 python candidates/sonnet-tryfix/run.py test test_vc5phase_faithful.py [-v]   (any scripts/test_*.py)
+repro/mkrepro.py               the defect matrix on the sonnet-sound packages (section 1).   micro/micro.py   the mechanism micro (section 2).
+tools/                         gate_equal.py (direct object == gate worker object), oldnew.py (old vs fixed try on canonical rows), timing.py,
+                               bodytest.py (--body / --src paths), mkpatch.py (regenerates PATCH.diff and checks it).
+
+======================================================================================================================
+1. DEFECT REPRODUCED (CAmbientSoundInstance::UpdateOutput, Client.exe; lane sonnet-sound r2 packages)
+======================================================================================================================
+Note: the coordinator promoted final2 while this lane ran (commit c4967cd2), so the canonical tree equals r2/final2 now and "peers"
+baselines read 34 strict; the table below was re-run on that state (mkrepro.py PKG run).
+Lab = the sound lane's try-path layout: SoundInstance.cpp with `#include "<abs lab>/soundmgr.h"`; "sib" = the lab also holds sibling
+copies of the canonical soundbuffer.h / soundinstance.h (they had to, to try modified shared headers); "nosib" = soundmgr.h only.
+
+  package  gate (rb.py: scratch tree + build)  old try, lab sib   old try, lab nosib   FIXED try --pkg PKG
+  final         508 B                           0 B  (false +)     508 B                 508 B
+  final2          0 B                           2 B  (false -)       0 B                   0 B
+  (final = the first, try-tuned package; final2 = the winner. In both directions the sibling-copy lab is the odd one out, exactly the
+   sound lane's 3a: identical preprocessed text, one-id shift.)
+The old tool was not wrong for canonical sources: old vs fixed try on 14 non-strict Client.exe rows of 14 distinct objects (tools/oldnew.py)
+give identical differing_bytes AND identical tag sets (14/14). Only layouts that the canonical tree does not have (redirects, copies) differ.
+
+======================================================================================================================
+2. MECHANISM (micro/micro.py; max $T of a probe function = the TU counter; pinned VC5 SP3, /O2)
+======================================================================================================================
+b.h is a guarded header reached first through /I; a.h (named by an absolute path) includes "b.h" itself:
+  Z   b.h opened once, no a.h                                    172  (reference)
+  N   a.h in red/, nested "b.h" resolves through /I (no sibling) 174  (= Z +2: a.h's file + its extern)  <- the real-build behaviour, free re-include
+  S1  identical sibling copy red/b.h                             175  N+1
+  S2  EMPTY sibling copy red/b.h                                 175  N+1   (so it is not a declaration: it is the file)
+  R   a.h and b.h both in /I dir, a.h named with '/' separators  175  N+1   (nested b.h is spelled D:/.../inc/b.h, the /I form is D:\...\inc\b.h)
+  R2  same, a.h named with '\' separators                        174  N+0   (same spelling -> free)
+  P   b.h again as inc/b.h (relative to the TU dir)              175  N+1   (same file, other spelling)
+=> the extra id is the SOURCE-FILE entry of an opened include, keyed by the include PATH TEXT: not by content (empty copy costs the same),
+   not by declarations, not by file identity (same file, other spelling costs one). A re-open under the identical spelling is free (the
+   KB's "re-included guarded file does not count", VC5-CTX-02, is therefore about the spelling). The gate composes spellings from the
+   build script: cwd = the TU's directory, the TU by base name, /I paths of the tree root with backslashes, nested includes beside the
+   includer. A header redirected by absolute path with a sibling copy, or a candidate reached through a second spelling, adds one id to every
+   later front-end number and shifts the back-end start: identical preprocessed text (after #line normalisation), different object.
+Source location, path length of the root, /I order and cwd stay inert (sound lane); what matters is the spelling multiplicity inside one TU.
+Side evidence (same cause family): the old try object differs from the gate's even for a canonical TU (SoundInstance: 25,793 B vs 25,739 B;
+the static ?SoundVolumeToAIL@?%C:\Users\...\tmp...\SoundInstance.cpp<hash>@@... carries the temp source path; code identical).
+
+======================================================================================================================
+3. FIX (PATCH.diff)
+======================================================================================================================
+vc5phase.py
+  _cmdline(man, tu, mod, extra_flags='', root=None, exact=False)   default unchanged (c2trace, vc5mine keep the diagnostic form);
+      exact=True = build_engine.py / build_drivers.py command (no extra /I of the TU directory), include dirs of ROOT (a scratch root).
+  _compile_tu(man, tu, mod, root, obj, text=None, flags, extra)   one compile in a tree exactly as the build scripts: cwd = TU directory in
+      ROOT, the source by base name, /Fo<obj>; TEXT replaces the TU first. Returns (obj, None) | (None, compiler output tail).
+  _Trees(overlays)   pool of scripts/agent/scratch.tree roots (whole recon/ copy, equal-length root path, overlays applied at creation),
+      leased one per concurrent compile and reused (scan: up to --jobs trees; bisect: one pool for all anchors/modules).
+  overlay_map(specs, pkgs, root, patches)   candidate files at canonical paths: --overlay REL=PATH (REL under recon/, the pairs
+      scripts/agent/mkpatch.py --file takes), --pkg DIR (each .h/.hpp/.inl/.c/.cpp of DIR replaces the UNIQUE canonical file of that name;
+      case-exact name wins over case-variant twins; none/ambiguous -> error telling to use REL=PATH), --patch PATCH.json (mkpatch.py output
+      = the artifact search.py/promote.py --patch consume, replayed with agentlib.apply_edits, hash-checked like the gate).
+  layout_warnings / abs_includes   a warning (stderr for scan, "warnings" key for try) for every absolute-path #include of a candidate or
+      overlay file: such a redirect is the defect; the message says to use --overlay/--pkg.
+  scan / bisect / listing   compile in leased trees with the TU text at its canonical path (K variants written per compile; the /FI filler for
+      --at top stays outside the tree); take --overlay/--pkg/--patch; a compile that fails (bad overlay) is now reported on stderr with the
+      compiler output instead of vanishing into an empty row. listing: the .obj/.asm are named after the TU, no TU copy in --out.
+compiler_kb.py try
+  one scratch tree per call: canonical TU compiled FIRST (--peers baseline), then candidate files (overlays, --src/overlay TU text, --body),
+  then the candidate per module; objects at build/<suite>/<module>/<obj> (gate path). New flags --overlay --pkg --patch --keep-tree. JSON
+  keeps every old key; new keys layout, overlays (path, sha256 prefix, new_file), warnings. --body now also works for a function that lives
+  in a private header (was a KeyError on the TU text path). Module docstring (CLI help) rewritten with the rule.
+CLI compatibility: every old invocation parses and behaves as before for canonical sources (14/14 check above); new options only.
+
+======================================================================================================================
+4. VALIDATION (command -> result)
+======================================================================================================================
+python candidates/sonnet-tryfix/run.py test test_vc5phase_faithful.py   -> 16 tests OK, 3.7 s. It contains: exact command == what build_engine.main
+    really issues (compiler call recorded with a stub, nothing compiled) for EVERY TU of every engine module (command + cwd; drift alarm);
+    overlay/pkg/patch semantics on a fake checkout (REL escapes refused, unique/ambiguous/case-exact names, stale patch base_sha256 refused,
+    conflicting candidates refused); absolute-include detection; tree leases (equal-length roots, overlay at its canonical path, ONE copy of the
+    header, reuse, cleanup); a `#error` overlay is seen by the compiler through its canonical path; scan reports failed compiles; and ONE TU
+    compiled both ways in the same tree -- vc5phase._compile_tu vs the gate's worker (scratch.build -> build_engine.py) with a 40-declaration
+    header overlay -- byte-identical objects (COFF time stamp masked).
+python candidates/sonnet-tryfix/run.py test test_compiler_kb.py / test_vc5phase.py / test_vc5phase_cmdline.py   -> 24 / 7 / 1 tests OK.
+python candidates/sonnet-tryfix/tools/gate_equal.py   -> direct object 25,739 B == gate worker object 25,739 B (only the time stamp differs).
+python candidates/sonnet-tryfix/repro/mkrepro.py final run ; final2 run   -> section 1 table (gate = rb.py of the sound lane).
+vc5phase scan Client.exe SoundInstance.cpp --pkg r2/final2 --at late --range 0:12  -> C3D strict 0..2 5..9, Ambient strict 0; the sound lane's
+    real-path rbscan.py on the same package gives C3D [0,1,2,5,6,7,8,9], Ambient [0] (same windows). scan on canonical SoundBuffer / SoundInstance
+    equals the old scan.
+try ... --suite drivers (PercentToDB, softsnd.dll) and a two-module TU (bm_BindModule, bindmgr.cpp, Server.dll + Client.exe, --peers) -> same
+    results as before. try --body / --src --body / --src on bm_BindModule -> 0 B in both modules.
+git apply --check candidates/sonnet-tryfix/PATCH.diff -> ok; patch on pristine copies == work copies.
+
+======================================================================================================================
+5. TIMING (wall clock, 3 runs each, this machine; "before" = scripts/, "after" = the copies)
+======================================================================================================================
+try FUNC (no peers)            0.8-0.9 s  ->  1.3 s     (+0.4: scratch tree 0.23 s + cleanup 0.04 s; the compile itself is 0.3 s)
+try FUNC --peers               1.4-1.5 s  ->  1.9 s
+vc5phase scan K=0..11 (12 compiles, 6 jobs)   3.8-4.3 s -> 5.3-5.6 s   (+0.25 s per leased tree, up to --jobs trees, created in parallel)
+bisect reuses its trees across anchors/modules. The lane's rb.py evaluator needed ~3 s per TU and ~10 s per five-TU package; try --pkg is one TU.
+Hard links were considered and REJECTED: a candidate/TU write through a linked file would modify the canonical checkout.
+
+======================================================================================================================
+6. LIMITS / FOLLOW-UPS
+======================================================================================================================
+ - Only FUNC's own TU is compiled. A shared header overlay (soundmgr.h) reaches its other includers (SoundBuffer, SoundInstance, SoundMgr,
+   clientde_impl, client in the sound lane) only through search.py --patch; agentlib.affected_tus lists them (dependency_graph costs 2.4 s,
+   so it is not run by default).
+ - c2trace capture/probe (scripts/c2trace) and vc5mine still compile TU copies from a temp directory with the diagnostic _cmdline: the same
+   defect for --src candidates that redirect headers. Follow-up: scratch tree + _cmdline(root=tree, exact=True) there (they need the /B2 stub env).
+ - exact mode is drift-tested for the engine build only (drivers works, see section 4, but build_drivers cannot be recorded without running its
+   CRT/verify tail). build_engine ignores a library's include_dirs, _cmdline adds them (all engine libraries have none today).
+ - try --suite renderer (ICL) was never supported (cl is hard-coded in _cmdline); unchanged.
+ - The absolute-include check is a regex over literal #include lines (macro-built includes are not seen). Overlay targets must be under recon/;
+   a REL that does not exist is a new file (reported as new_file; the gate requires some manifest TU to include it).
+ - `scan --at top` K>=1 uses a forced-include file, one extra id against K=0 (pre-existing, unchanged).
+ - Window verdicts the sound lane took on the TRY path for redirect labs (lab_t3/lab_t4 packages) are not reusable; its real-path results
+   (rb.py, final2, round-3 search, now promoted) are unaffected.
+
+======================================================================================================================
+7. FOR THE COORDINATOR TO REVIEW
+======================================================================================================================
+ 1. vc5phase._cmdline signature change (defaults keep c2trace/vc5mine/test_vc5phase_cmdline behaviour) and the exact-mode contract.
+ 2. scan/bisect/listing now build scratch trees (cost above); listing's --out no longer receives a TU copy and is named after the TU.
+ 3. compiler_kb try rewritten around one tree (base compile before candidate files; objects under build/<suite>/<module>); output only gains keys.
+ 4. New scripts/test_vc5phase_faithful.py (16 tests, 3 of them compile: #error probe, scan failure probe, direct==gate object; ~3.7 s total).
+ 5. KB rule and doc text below (not applied: recon/knowledge and docs/ are outside the lane).
+
+KB RULE DRAFT (id-less; vc5.json, section context, next free VC5-CTX id by the coordinator)
+{
+ "section": "context", "tier": "MICRO", "scope": "tu-context", "applies": {"opt": "any"},
+ "title": "The TU counter spends one id per include path spelling opened: a copy or a second spelling of a header costs one more",
+ "symptoms": {},
+ "symptom": "A candidate measured with a redirected or duplicated header (absolute-path #include, sibling copies in a lab directory, '/' or TU-relative
+   spellings of a file the include dirs also reach) closes or loses a function that the gate says the opposite about; the preprocessed text is identical
+   after #line normalisation and the object differs by a one-id shift of every later front-end/back-end number.",
+ "construct": "Include resolution: a quoted include is searched beside the including file, then in the directories of the open includers, then /I, then
+   INCLUDE; the path is spelled from whichever directory string found it.",
+ "explanation": "Micro TUs (max $T of a probe): b.h opened once; the nested include of the already open b.h through the same spelling +0; an identical sibling
+   copy +1; an EMPTY sibling copy +1; the same file as inc/b.h (TU-relative) +1; an absolute path with '/' separators while /I composes '\\' +1; the same
+   path with '\\' +0. The id is the source-file entry keyed by the path text, not content, declarations or file identity (VC5-CTX-02's guarded re-include
+   is free only under an identical spelling). The gate compiles from the TU directory by base name with /I paths of the tree root.",
+ "experiment": "Measure candidate headers only at their canonical paths: compiler_kb.py try --pkg DIR | --overlay REL=PATH | --patch P.json, vc5phase.py scan ...
+   (same flags); never by an absolute-path include or a lab directory with sibling copies; redo any count window found on such a layout. When a TU is
+   one id off, also count the distinct include spellings of its closure: the original project's own include lines are count-relevant.",
+ "not_when": "A genuinely different file of the original tree is not a duplicate. The rule explains harness layout artefacts; changing a spelling is a count
+   lever only with original evidence (VC5-CTX-07/12), never as a probe kept in source.",
+ "evidence": {"examples": [
+   {"function": "CAmbientSoundInstance::UpdateOutput: try on a sibling-copy lab says 0 B (package final) / 2 B (final2); scratch-tree gate 508 B / 0 B",
+    "image": "Client.exe", "ref": "candidates/sonnet-sound/REPORT2.txt 3a; candidates/sonnet-tryfix/repro/mkrepro.py"},
+   {"function": "micro: sibling copy, empty copy, second spelling +1; same spelling +0", "image": "pinned VC5 SP3 micro",
+    "ref": "candidates/sonnet-tryfix/micro/micro.py"}]},
+ "keywords": "include path spelling header file counter id sibling copy redirect absolute path overlay gate layout scratch tree try scan"
+}
+
+DOC TEXT PROPOSAL (candidates/CODEX_COMMON.md, docs/WORKFLOW.md where try/scan are listed)
+  `python scripts/compiler_kb.py try FUNC [--module M] [--body FILE | --src TU_COPY] [--pkg DIR | --overlay REL=PATH | --patch P.json] [--peers] [--frame]`
+  Candidate headers go in with --pkg DIR (each file replaces the unique canonical file of its name), --overlay REL=PATH or --patch (the mkpatch.py
+  artifact) -- they are then compiled at their canonical paths in a scratch tree exactly as search.py/promote.py build them. Never try a header by an
+  absolute-path #include or a lab directory of sibling copies (VC5 counts one counter id per include path spelling, so the object differs from the
+  gate's by an id). vc5phase.py scan/bisect/listing take the same flags.
