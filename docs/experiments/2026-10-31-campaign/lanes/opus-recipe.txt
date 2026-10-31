@@ -1,0 +1,138 @@
+OURS (lane opus-recipe, hard tier, 2026-10-31) -- recipe lanes: ancestor definition order + storage classes + TU-owned
+includes on the TUs that fail the emission-order screen. Worker report; nothing under recon/, scripts/, docs/ was edited,
+no promote.py, no git write. All candidate bodies are copied byte-identically unless stated.
+
+STATUS: partial. One zero-loss winner (DPlayDriver2 + tcpdriver region patch, safe=true, +1 Server / +1 Client).
+model_construct and render: native emission order reproduced exactly (0 own inversions in every image) at zero strict
+change; model_construct V2gq (order + statics + quat float + Linux file statics) cuts Client GetNodeTransform 953 -> 22 B
+and Interp 1887 -> 1178 / 414 -> 399 B with zero loss, but no new strict row. lasm: residual is source form
+(count-inert). cmoveabstract: no non-strict rows, not pursued.
+
+Tools (this lane): emit.py/emitscreen.py (copied from sonnet-order; ROOT-correct here), mtry.py (try --peers in every
+image + listed rows + noise-filtered own inversions), mkmc.py + runmc.sh (model_construct layouts from canonical line
+chunks), render/mkrender.py, dp/mkdp2.py (DPlay/TCP candidates).
+
+=====================================================================================================================
+1. WINNER: DPlayDriver2.cpp + tcpdriver.cpp  (region patch candidates/opus-recipe/dp/patch_D3.json)
+=====================================================================================================================
+Row: ??_GOursDPlayService@@UAEPAXI@Z  Server 0x95ee (28 B), Client 0x1f700 (32 B): UNPROVEN -> EXACT in both.
+Evidence: the native scalar deleting destructor contains the destructor body inline (and byte [esi+8],0 / mov [esi],
+base vtable) -> the destructor is an inline member; ours called an out-of-line ??1. The base-vtable store targets ONE
+native vtable (Server 0x10042420) that tcpdriver's service member also uses; genuine Jupiter runtime net/src/netmgr.h
+and AVP2 netmgr.h declare `class BaseService { virtual ~BaseService() {} CBaseDriver *m_pDriver; }`.
+Candidate D3 (files dp/DPlayDriver2_D3.cpp, dp/tcpdriver_D3.cpp): both TUs declare the same TU-local polymorphic view
+`OursBaseService` (labelled OURS, genuine form cited); OursDPlayService derives from it and defines its destructor in
+the class; TCPDriver::m_Service uses it; member ours_owner04 -> m_pDriver (2 sites). Shared header untouched.
+search.py --patch --tu DPlayDriver2.cpp,tcpdriver.cpp:
+  recon/results/20261031T184403216744Z-opus-recipe-731a681aee54.json  stage whole-module/regression-checked, safe=true
+  Server.dll newly_strict 1 (unchanged_strict 130), Client.exe newly_strict 1 (unchanged_strict 120); peer losses 0;
+  binding conflicts none. "regressed" = 3 non-strict COMDATs that no longer exist (??1OursDPlayService,
+  ??_GOursDPlayBaseService, ??_GTCPService; none anchored in manifest/state). tcpdriver UpdateQuery (Client) stays a
+  structural residual (was non-strict before; try 42 -> 42).
+Promote: python scripts/agent/promote.py --patch --tu DPlayDriver2.cpp,tcpdriver.cpp candidates/opus-recipe/dp/patch_D3.json
+Falsified on the way (receipts kept):
+  D1 inline dtor only (dp/DPlayDriver2_D1.cpp): try +1/+1, but search safe=false
+     recon/results/20261031T183517319878Z-opus-recipe-2a7c49b2f390.json: ??_7OursDPlayBaseService and ??_7TCPService
+     both bind Server 0x42420 (non-bijective) -> TCPDriver ctor/dtor lost in both images.
+  D2 genuine BaseService in the shared netmgr_lt1.h (dp/patch_D2.json): +1/+1 but safe=false
+     recon/results/20261031T184014815066Z-opus-recipe-2c201b590a1c.json: 10 Client / 6 Server peer losses (MoveObject,
+     S_Net, SoundInstance, effects, ftclient, s_client, shellnet, serverde_impl, game_serialize, ftserv): count context of
+     the ~41 servermgr_lt1.h consumers (same family as the StdLith-through-bdefs negative). Re-entry: header-completion.
+DPlayDriver2 emission order (23/30 displaced) not reworked: after D3 no code row remains (only COMDAT noise).
+
+=====================================================================================================================
+2. model_construct.cpp (Client GetNodeTransform 953 B diff, Interp 1887; Server GenerateGeometry 323, Interp 414)
+=====================================================================================================================
+Screen: canonical object emits its own functions with 11 (Client) / 11 (Server) noise-filtered inversions.
+Ancestor: Shogo Linux server.dll (GCC, t/T kept) model.cpp order maps 1:1 onto the B2 functions:
+  GetSkinCoordinates=GenerateGeometry(t) LoadGeometry(t) LoadNode(t) LoadAnimNode(t) LoadAnim=LoadAnimation(t)
+  SeekToSection(t) SetDefaultTCoords=FinishGeometry(T) InternalLoad(t) Load(T) Create=Construct(T) Destroy(T)
+  DestroyNode=ReleaseNestedStorage(T) DestroyAnimNode=ReleaseNodeTreeStorage(T) RecurseAndCreateTransforms=Interp(t)
+  CalcNumNodes=Count(t) FillNodeList=FillAllNodes(t) FillDNodeList=FillFlagged(t) FillAnimNodeList=FillNodePointer(t)
+  FillAnimDNodeList=FillAnimNodeTable(t) BuildFlatNodeList=BuildAllNodeArray(T) BuildDNodeList=BuildFlagged(T)
+  BuildAnimNodeList=BuildNodePointer(T) BuildAnimDNodeList=BuildAnimNodeTable(T) BuildTransformList=Resize(T)
+  CreateTransforms=MakeTransforms(T) GetNodeTransform(T) AddToStringList(T) FindAnim(T) [TermAnim] ParseCommandString(T).
+  With VC5 deferral (static after first user, depth-first) this order + these storage classes reproduces the native
+  order of BOTH images exactly (0 inversions in every variant below). No other TU references the new statics.
+Measured (try --peers both images; strict Client/Server baseline 30/32):
+  V1  views hoisted (canonical relative order), 9 forward prototypes, quat helper in top block: C 30, S 32 (+GenerateGeometry
+      376 B, -quat_ConvertToMatrixTransposed 277 B: x87 operand order, 11 B)            -> not zero-loss
+  V1e/V1f (GNT views before GNT / quat helper after the forward block): same trade as V1
+  V1b/V1h/V1i (quat helper [+quat_lt1.h] moved before Interp): S 32 -> 31 (-quat helper), no GG gain
+  V1c (V1b + GNT views before GNT): neutral
+  V2  every view chunk before its first user, quat helper before Interp (mc/mc_V2.cpp): C 30->30, S 32->32, inversions
+      11/11 -> 0/0. FIDELITY candidate (promotable only with --allow-neutral; no search run per brief).
+  *q  `static float quat[4]` in Interp (Shogo debug 0x3114b: two guarded DVector statics + plain quat array; native has
+      exactly two guards): Server Interp 414 -> 399 only, and Client GenerateGeometry LOST in every layout (V1q/V1bq/V1cq/
+      V2q). Diagnostic: V2q Client GG strict at end-K 4..7 mod 8 (BE-only shift) -> the genuine TU has (4 mod 8) more FE
+      symbols than the candidate; the DRotation stand-in hides this.
+  Count diagnostics (vc5phase scan, never kept): V1 before the quat helper (line 477), K=0..256: GenerateGeometry strict at
+      0..8 25..40 57..72 217..232 249..256 (period 32), quat helper strict at 219..256 -> JOINT at K 219..232, 249..256: the
+      hoisted layout lacks ~220 front-end declarations before the helper (size of a genuine LT1 model.h types+API block).
+      V2 before GenerateGeometry K=0..40: inert.
+  *g  Shogo Linux model.cpp file statics replace the three OURS transform globals: `static DDWORD
+      g_iCreateTransformKeys[2]; static float g_CreateTransformPercent;` (Linux .bss: g_iCreateTransformKeys 8 B,
+      g_CreateTransformPercent 4 B, 'b'; B2 Server keys at 0x4efd8/0x4efdc consecutive = one array; redundant extern
+      redeclarations dropped). Linux .bss also confirms RecurseAndCreateTransforms statics mTemp, pKey1, pKey2, quat, scale,
+      shift (+ GetNodeTransform pKey1, pKey2, quat).
+      V2g : C 30->30 (GetNodeTransform 953 -> 636, Interp 1908), S 32->32.
+      V2gq (= V2 + quat float + Linux statics; mc/mc_V2gq.cpp): C 30->30 with GetNodeTransform 953 -> 22 and Interp
+           1887 -> 1178, Client GenerateGeometry KEPT (the statics change restores its count window); S 32->32, Interp
+           414 -> 399; own inversions 0/0 (only Mat_Identity/MatMul COMDAT noise). ZERO-LOSS, no strict gain.
+           RECOMMENDED model_construct candidate (fidelity + 3 rows improved); not searched (no strict gain; it renames
+           and localises three .bss symbols, so a search/--allow-neutral gate must check data binding before use).
+      V1gq: as V2gq in Client; Server +GenerateGeometry -quat helper (same V1 trade).
+      Inert spellings: `&p->keyframes[k]` / `k + p->keyframes` for pKey (V2gqA/B); statics at TU top or before the
+      first function (V2gqT/F); quat_lt1.h moved to the top include block loses the quat helper (V2gqH/H2).
+  Count diagnostics on V2gq (never kept): Client GetNodeTransform strict at end-K 1..3 33..35 41 43 49..50 57 59 and
+      identical windows when inserting right before it (=> BE-only), Client GenerateGeometry at end-K 0 6..8 13..16 21..24
+      30 32 ... -> no joint K: GetNodeTransform needs 1..3 (or 33..35) more BE temps consumed BETWEEN GenerateGeometry and
+      GetNodeTransform, i.e. inside the still-wrong Interp body (compiled between them). Server Interp strict at K 61..64
+      inserted before the transform statics (costs Server GetNodeTransform/quat helper there); before Interp itself and
+      K 0..64: inert.
+Remaining rows: Client/Server Interp (source form of the inlined quat_Slerp/quat_ConvertToMatrixTransposed path and the
+`k*0x1c + [node+0x28]` evaluation order), which is also the predicted lever for the last 22 B of Client GetNodeTransform.
+Next: work Interp's body on V2gq (c2trace capture/colour for the pKey block and the inlined dot product), then search.
+
+=====================================================================================================================
+3. render.cpp (Client r_ProcessAttachment 2096 B, 1161 B diff)
+=====================================================================================================================
+Screen: 6 own inversions. Shogo Mac order: UnloadSystemTexture, MakeRoomForTexture, (Install), LoadSystemTexture,
+ProcessAttachment, GetTexture, FreeTexture, palette/console/parameter callbacks, InitSysCache, Get*TextureMemory,
+InitRenderStruct, InitRender, TermRender, Bind/Unbind, DeletePalette(s). AVP2 render.cpp keeps the callbacks static.
+R1 (render/render_R1.cpp, mkrender.py): Mac order; cache helpers, callbacks and sc_Init static (no outside references);
+   the extern prototypes of those callbacks dropped. Emission == native (6 -> 0 inversions): ProcessAttachment, its
+   quat_ConvertToMatrix copy, Get*TextureMemory, InitRenderStruct, then the deferred callbacks (GetTexture -> Load ->
+   MakeRoom -> Unload ...), InitRender -> sc_Init. Strict 23 -> 23, ProcessAttachment 1161 -> 1150.
+R1A (render/render_R1A.cpp): R1 + else path calls quat_ConvertFromMatrix instead of ic_SetupRotationFromMatrix
+   (native call target 0x429970 = quat_ConvertFromMatrix copy anchored by impl_common; Shogo Mac calls it on both paths).
+   23 -> 23, 1161 -> 1139. FIDELITY candidate (improved non-strict, no search per brief).
+Residual: stack-slot assignment (frame 344 both; 68 vs 69 slots; address-taken pos slot esp+0x20 native vs 0x1c ours),
+   VC5-LOC-03/07 territory; Mac shows per-path cm_RotateObject (native tail-merged) -- not order.
+
+=====================================================================================================================
+4. lasm.cpp (Server internal_Pow 58 B, 37 B diff)
+=====================================================================================================================
+Screen: 14 own inversions (Server); Linux lasm order with statics (lasm_PopFloat/Pop/PushFloat/Error/... t) is consistent
+with native deferral (e.g. PushFloat after OURSPushFloatConstant, PopFloat/ReadLVarFloat after internal_Add), but the
+only residual cannot respond to order: internal_Pow frame is 8 B native vs 4 B ours; vc5phase scan before the function and
+at end, K=0..32: no status change (count-inert = source form). Shogo debug 0x2baab has three float locals (result stored
+by fst before the push); lasm/lasm_P1.cpp (three locals) and lasm_P2.cpp (assignment inside the argument) are inert
+(still 4 B). Not reordered (fidelity only, no strict effect possible). Next: find the source construct that keeps an
+extra 4-byte slot at /O1.
+
+=====================================================================================================================
+5. cmoveabstract.cpp
+=====================================================================================================================
+No non-strict code rows in either image (screen emit 3/-); recipe would be fidelity only. Not attempted.
+
+=====================================================================================================================
+6. Notes for the coordinator / KB
+=====================================================================================================================
+- Deferral is depth-first: a deferred static emitted after its first user immediately pulls its own pending static
+  callees (model: InternalLoad -> GenerateGeometry, LoadGeometry, LoadNode, LoadAnimation -> LoadAnimNode, SeekToSection;
+  render: InitRenderStruct -> GetTexture -> LoadSystemTexture -> sc_MakeRoom -> UnloadSystemTexture -> FreeTexture ...).
+  Candidate refinement for VC5-CTX-13.
+- Renderer callback tables: functions only referenced through r_InitRenderStruct's table are static and emitted after it.
+- A virtual destructor inlined into ??_G plus a base-vtable store that two TUs share means one class in both TUs;
+  two private stand-ins make the binding non-bijective (D1) -- check binding conflicts before calling such rows source form.

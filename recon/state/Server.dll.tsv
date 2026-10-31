@@ -53,6 +53,7 @@ DPlayDriver2.obj	??1CDPlayDriver2@@UAE@XZ	0x8fb1	66	EXACT_MATCH	recon/engine/DE/
 DPlayDriver2.obj	??1OursBufferedDPlaySession@@UAE@XZ	0x8f72	35	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GCDPlayDriver2@@UAEPAXI@Z	0x8f95	28	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GOursBufferedDPlaySession@@UAEPAXI@Z	0x8f56	28	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	??_GOursDPlayService@@UAEPAXI@Z	0x95ee	33	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?AddServerPlayerConnection@CDPlayDriver2@@QAEHXZ	0xa0db	147	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?AddService@CDPlayDriver2@@QAEPAVOursDPlayService@@PAU_GUID@@PAD@Z	0x957b	115	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?AddSession@CDPlayDriver2@@QAEPAVOursBufferedDPlaySession@@PAUDPSESSIONDESC2@@@Z	0x9818	100	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp

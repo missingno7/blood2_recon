@@ -52,13 +52,15 @@ public:
     SOCKET m_socket;    // BC
     BOOL connected;     // C0
 };
-// OURS partial polymorphic service view. Native BaseService type has one deleting-dtor
-// slot, unlike the shared non-polymorphic BaseService view. Class spelling is uncertain;
-// keep the shared header untouched and cast only at the exposed HNETSERVICE boundary.
-class TCPService
+// OURS: TU-local polymorphic view of the genuine BaseService (Jupiter runtime / AVP2 netmgr.h:
+// virtual ~BaseService() {}, m_pDriver). Native has ONE such vtable (Server 0x10042420) used by the
+// TCP service member and by the DirectPlay service destructor phase, so tcpdriver.cpp and
+// DPlayDriver2.cpp declare the same class. The shared netmgr_lt1.h view stays non-polymorphic:
+// changing it shifts the count context of every consumer (search 20261031T184014815066Z).
+class OursBaseService
 {
 public:
-    virtual ~TCPService() {}
+    virtual ~OursBaseService() {}
     CBaseDriver *m_pDriver;
 };
 #define DEFAULT_PORT 27888
@@ -118,7 +120,7 @@ public:
     char *m_pSessionName;          // +0x90 observed
     CMultiLinkList<TCPConn*> m_Connections; // 94
     BOOL m_wsaStarted; // 9C
-    TCPService m_Service; // A0
+    OursBaseService m_Service; // A0
 };
 
 

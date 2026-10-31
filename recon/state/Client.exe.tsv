@@ -170,6 +170,7 @@ ClientShell.obj	?cs_UnloadWorld@@YAXPAVCClientShell@@@Z	0x11430	32	EXACT_MATCH	r
 ClientShell.obj	?cs_UpdateSurfaceEffects@@YAXPAVCClientShell@@@Z	0x10c10	128	EXACT_MATCH	recon/engine/units/engine_avp2/ClientShell.cpp
 DPlayDriver2.obj	??_GCDPlayDriver2@@UAEPAXI@Z	0x1ed50	176	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GOursBufferedDPlaySession@@UAEPAXI@Z	0x1ecf0	96	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	??_GOursDPlayService@@UAEPAXI@Z	0x1f700	48	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?AddServerPlayerConnection@CDPlayDriver2@@QAEHXZ	0x209b0	400	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?AddService@CDPlayDriver2@@QAEPAVOursDPlayService@@PAU_GUID@@PAD@Z	0x1f580	384	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?AddSession@CDPlayDriver2@@QAEPAVOursBufferedDPlaySession@@PAUDPSESSIONDESC2@@@Z	0x1fa10	464	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp

@@ -14,18 +14,23 @@ class OursDPlayConn : public CBaseConn {
 public:
     DPID ours_playerIDa0;
 };
-// Direct native record +8 name[128], +88 GUID; BaseService is exactly8 bytes.
-// BaseService is an existing opaque8-byte view (unknown0/owner4). The native
-// provider's firstword is a genuine vptr; represent it with ordinary C++ here.
-class OursDPlayBaseService {
+// Direct native record +8 name[128], +88 GUID on the 8-byte polymorphic BaseService view.
+// OURS: TU-local polymorphic view of the genuine BaseService (Jupiter runtime / AVP2 netmgr.h:
+// virtual ~BaseService() {}, m_pDriver). Native has ONE such vtable (Server 0x10042420) used by the
+// TCP service member and by the DirectPlay service destructor phase, so tcpdriver.cpp and
+// DPlayDriver2.cpp declare the same class. The shared netmgr_lt1.h view stays non-polymorphic:
+// changing it shifts the count context of every consumer (search 20261031T184014815066Z).
+class OursBaseService
+{
 public:
-    virtual ~OursDPlayBaseService() {}
-    CBaseDriver *ours_owner04;
+    virtual ~OursBaseService() {}
+    CBaseDriver *m_pDriver;
 };
-class OursDPlayService : public OursDPlayBaseService {
+class OursDPlayService : public OursBaseService {
 public:
     OursDPlayService() { ours_name08[0]=0; }
-    virtual ~OursDPlayService();
+    // Native 0x1f700/0x95ee inline this destructor: clear the name, enter the BaseService vtable phase.
+    virtual ~OursDPlayService() { ours_name08[0] = 0; }
     char ours_name08[128];
     GUID ours_guid88;
     BOOL Set(GUID *, char *, CDPlayDriver2 *);
@@ -531,13 +536,6 @@ static BOOL FAR PASCAL ours_DPlay_EnumerateSession_1f9e0(
     DWORD flags,
     LPVOID context);
 
-// Native 0x1f700/0x1f730 clear the inline name and enter the base vtable phase.
-// C++ supplies the corresponding destructor phase for this OURS layout.
-OursDPlayService::~OursDPlayService()
-{
-    ours_name08[0] = 0;
-}
-
 // Native 0x1f190: GUID and name are required; owner is written last.
 // OURS: each guard returns separately (Server 0x92cd, Client 0x1f190 block layout).
 BOOL OursDPlayService::Set(GUID *guid, char *name, CDPlayDriver2 *owner)
@@ -548,7 +546,7 @@ BOOL OursDPlayService::Set(GUID *guid, char *name, CDPlayDriver2 *owner)
         return FALSE;
     memcpy(&ours_guid88, guid, sizeof(GUID));
     strcpy(ours_name08, name);
-    ours_owner04 = owner;
+    m_pDriver = owner;
     return TRUE;
 }
 
@@ -687,7 +685,7 @@ DRESULT CDPlayDriver2::SelectService(BaseService *baseService)
     OursDPlayService *service = (OursDPlayService *)baseService;
     if (!HasProvider(service))
         return 1;
-    if (service->ours_owner04 != this)
+    if (service->m_pDriver != this)
         return 1;
     // OURS: debug 0x16fe7 obtains the GUID through an accessor (thunk 0x1ffa -> 0x1a320, returns this+0x88) and tests
     // the result before DirectPlayCreate; release inlines it to the address test kept here.
