@@ -1,0 +1,58 @@
+# 2026-10-31 campaign: autonomous technical ownership, first day
+
+Coordinator report and resumable handoff (Claude Opus 5.5 as lead; Codex Sol/Terra/Luna and Claude Opus/Sonnet
+workers per recon/routing.json v8). Lane reports are in `lanes/`, small tools and micros in `tools/` and `micros/`.
+The living strategy is `docs/STRATEGY.md`.
+
+## Strict state (recon/state/*.tsv)
+
+| Image | Start of campaign | Now | Change |
+|---|---|---|---|
+| Client.exe | 2,244 / 344,986 B | 2,267 / 355,642 B | +23 / +10,656 B |
+| Server.dll | 1,651 / 188,186 B | 1,661 / 188,599 B | +10 / +413 B |
+| d3d.ren | 352 / 194,784 B | 360 / 210,016 B | +8 / +15,232 B |
+| d3d.ren@sdk24.2a (reference) | 247 / 76,576 B | 253 / 84,672 B | +6 / +8,096 B |
+| soft.ren / soft SDK / softsnd / ima | 154 / 139 / 182 / 90 | unchanged | |
+
+No strict row was lost; every promotion went through the full three-build all-eight gate.
+
+## What closed, and why (shared causes first)
+
+- Address-order reconstruction vs VC5 emission (VC5-CTX-13): clientde_impl_sys (ten colour rows, 57 unchanged
+  bodies, TU-owned StdLith include), de_objects (helper visibility + order), model_construct (Linux order and storage
+  classes: Server model_GenerateGeometry), Huffman PopSmallest (static helper position, OURS measured).
+- Genuine members/forms from the Shogo Mac traceback, AVP2 and Shogo debug bodies: sound (C3D and Ambient
+  UpdateOutput, streaming buffer Init/Reload, CSoundMgr ctor via genuine packet.h with two reviewed COMDAT
+  retirements), input (TrackDevice, GetDeviceBindings), DirectPlay/TCP shared base view.
+- ICL (d3d.ren): TransferTexture and particle batch (statement/loop-latch forms decided by the SDK image), sky world
+  poly (loop forms + per-unit clipper spelling), pose unit (debug statement order + LT1 helpers; ICL schedules long
+  blocks in 100-instruction regions), BlitToScreen3D, DrawLightAddPoly.
+- Locators: eight Server one-byte/static-init functions, cis_RectIntersection (Client).
+
+## Knowledge base (recon/knowledge/compiler/vc5.json, 122 rules)
+
+New: VC5-CTX-13 (static helpers follow their first user; address order shows only extern definition order),
+VC5-CTX-14 (one counter id per include path spelling). Extended: VC5-CTL-03 (/O2 exit and destructor tails),
+VC5-CTX-08 (per-image context, 52 Server-strict Client rows), VC5-RA-11 (count probe before editing stack locals),
+VC5-DIA-03 (the equal-cost screen misses source-shape key-class locks; sweep first), VC5-CTX-07.
+Proposed, not yet recorded: ICL-SCH-01 (100-instruction scheduling regions; lanes/opus-d3d2.txt).
+
+## Tools added or fixed
+
+census residual families / other-image-strict / native extents; c2trace `sweep`; reviewed manifest deltas
+(set_flags, add_tu, move_functions, remove_tu, rename_functions; protected rows follow moves); region patches may
+edit dormant headers they make reachable; try/scan compile at canonical paths (--pkg/--overlay/--patch); promote
+refuses plain keys for decorated targets; with_rvas keeps one manifest key; drivers try/scan include dirs; sqlite
+catalog waits for writers.
+
+## Open, with re-entry conditions
+
+See docs/STRATEGY.md "Blocked". In short: packet writers (non-uniform back-end profile on the update path),
+impl_common / MoveObject (genuine _CMatrix/_COrientationA and de_world/collision header ownership),
+FitIntoPushawayPlanes (Server-only prefix context), ima.dll (c2 allocation state; needs c2trace for drivers),
+model_construct GetNodeTransform (genuine nexus.h inline set), CSoundInstance Init/Reload (allocator early-copy web).
+
+## Running at handoff time
+
+opus-d3d3 (model fallback / mesh / shadow units), sol-colour (input_ReadInput, CalcMotion, StartRendering,
+CSoundMgr::Update). Their briefs are in candidates/<lane>/BRIEF.md.
