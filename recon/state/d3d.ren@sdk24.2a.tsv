@@ -115,8 +115,8 @@ d3d_model_core.obj	?ours_SetupModelFrameState@@YAXXZ	0x108f0	1088	EXACT_MATCH	re
 d3d_model_core.obj	re:^___sti__d3d_model_core_cpp_.*$	0x140b0	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_debug_bounds.obj	??_HTLVertex@@QAEPAV0@H@Z	0x224c0	16	EXACT_MATCH	recon/renderer/d3d/d3d_model_debug_bounds.cpp
 d3d_model_module_lifecycle.obj	?d3d_ModelInit@@YAXXZ	0x140d0	304	EXACT_MATCH	recon/renderer/d3d/d3d_model_module_lifecycle.cpp
-d3d_model_pose.obj	?ours_D3DQuatToMatrix@@YAXPBMPAUDMatrix@@@Z	0x33cd0	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
-d3d_model_pose.obj	?ours_Multiply4x4@@YAXPAUDMatrix@@PBU1@1@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
+d3d_model_quat.obj	?ours_D3DQuatToMatrix@@YAXPBMPAUDMatrix@@@Z	0x33cd0	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_quat.cpp
+d3d_model_quat.obj	?ours_Multiply4x4@@YAXPAUDMatrix@@PBU1@1@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_quat.cpp
 d3d_model_shadow_helpers.obj	?d3d_ModelPreFrame@@YAXXZ	0x13d00	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp
 d3d_model_shadow_helpers.obj	?d3d_ModelTerm@@YAXXZ	0x13fd0	224	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp
 d3d_model_shadow_helpers.obj	?ours_ModelShadowBuildPlane_12740@@YAXPAX000@Z	0x13c40	192	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp

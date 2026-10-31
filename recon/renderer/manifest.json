@@ -2069,21 +2069,17 @@
    }
   },
   {
-   "source": "recon/renderer/d3d/d3d_model_pose.cpp",
+   "source": "recon/renderer/d3d/d3d_model_quat.cpp",
    "modules": [
     "d3d.ren",
     "d3d.ren@sdk24.2a"
    ],
    "functions": {
     "d3d.ren": {
-     "ours_D3DQuatToMatrix": "0x3e1d0",
-     "ours_BlendAnimNode": "0x3e2d0",
-     "ours_BlendModelPose": "0x3e710"
+     "ours_D3DQuatToMatrix": "0x3e1d0"
     },
     "d3d.ren@sdk24.2a": {
-     "ours_D3DQuatToMatrix": "0x33cd0",
-     "ours_BlendAnimNode": "0x33dd0",
-     "ours_BlendModelPose": "0x34220"
+     "ours_D3DQuatToMatrix": "0x33cd0"
     }
    },
    "include_dirs": [
@@ -2099,6 +2095,37 @@
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O2 /MT",
     "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O2 /MT"
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_model_pose.cpp",
+   "modules": [
+    "d3d.ren",
+    "d3d.ren@sdk24.2a"
+   ],
+   "functions": {
+    "d3d.ren": {
+     "ours_BlendAnimNode": "0x3e2d0",
+     "ours_BlendModelPose": "0x3e710"
+    },
+    "d3d.ren@sdk24.2a": {
+     "ours_BlendAnimNode": "0x33dd0",
+     "ours_BlendModelPose": "0x34220"
+    }
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders"
+   ],
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   },
+   "cflags": {
+    "d3d.ren": "-nologo -Qvc5 -O2 -Qip /MT",
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O2 -Qip /MT"
    }
   },
   {

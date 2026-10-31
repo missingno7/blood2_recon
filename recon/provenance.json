@@ -25865,6 +25865,28 @@
      ]
     }
    ]
+  },
+  "recon/renderer/d3d/d3d_model_quat.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_DECOMPILED",
+   "base": null,
+   "names": "Unit name d3d_model_quat.cpp and function labels OURS (split from d3d_model_pose.cpp); released DMatrix/quat_ConvertToMatrix ABI retained",
+   "evidence": [
+    "Native callers pass stack arguments to B2 0x3e1d0 / SDK 0x33cd0 (quaternion to matrix) and the MatMul copy B2 0xfb60 / SDK 0xfae0, while the pose routines use -Qip register entries: the two bodies cannot share the -Qip pose unit (lane opus-d3d, 2026-10-31)",
+    "ours_D3DQuatToMatrix = released quat_ConvertToMatrix body (strict copy at 0xac10, transform.cpp) with transposed rotation stores",
+    "Split published through the reviewed manifest delta candidates/opus-unitgate/pose/manifest_delta_pose.json (both functions keep EXACT_MATCH at the same RVA/size under the new object)"
+   ],
+   "source_status": "Canonical source: both functions strict (moved claims); unit boundary and name are a reconstruction hypothesis",
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_quat.cpp",
+     "modules": [
+      "d3d.ren",
+      "d3d.ren@sdk24.2a"
+     ]
+    }
+   ]
   }
  },
  "process_evidence": {
