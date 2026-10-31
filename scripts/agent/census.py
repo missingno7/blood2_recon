@@ -642,6 +642,67 @@ def validate(rows, controls):
     return out
 
 
+FAMILY_ORDER = ('regalloc_only', 'reorder_only', 'reorder_regalloc', 'block_reorder', 'x87_operand_order')
+
+
+PEER_IMAGE = {'Client.exe': 'Server.dll', 'Server.dll': 'Client.exe'}
+
+
+def families(rows, images, ledgers=None):
+    """Residual families of CODE_DIFFERS rows: compiler_kb symptoms of each cached object at its declared RVA.
+
+    A family shared by several rows of one object (or one call delta shared across objects) points at a common
+    cause (TU context, header form, unit shape) to investigate before per-function work. A row whose same object
+    symbol is strict in the other engine image has a proven body there: its residue is image context (flags,
+    conditionals, header ids), not the function's statements. Diagnostic only."""
+    import compiler_kb
+    summary, clusters, calls = collections.Counter(), collections.defaultdict(list), collections.Counter()
+    peer, ledgers = collections.Counter(), ledgers or {}
+    for r in rows:
+        if r['class'] != 'CODE_DIFFERS':
+            continue
+        other = ledgers.get(PEER_IMAGE.get(r['module']), {})
+        r['other_image_strict'] = ((r['obj'], r['qualified_symbol']) in other or (r['obj'], r['func']) in other)
+        if r['other_image_strict']:
+            peer[r['module'], 'rows'] += 1
+            peer[r['module'], 'bytes'] += r['size'] or 0
+        rva = integer(r.get('comparison_rva'))
+        try:
+            s = compiler_kb.symptoms_for(r['module'], images[r['module']], str(ROOT / r['cached_object']),
+                                         r['qualified_symbol'], rva, r['size'])
+        except Exception as e:                              # a row we cannot decode stays visible as unmeasured
+            s = {'error': type(e).__name__ + ': ' + str(e)[:160]}
+        if not s:
+            fam, keep = 'unmeasured', {'note': 'symbol or location missing in the cached object'}
+        elif 'error' in s:
+            fam, keep = 'unmeasured', s
+        elif s.get('identical'):
+            fam, keep = 'identical_instructions', {'tags': []}
+        else:
+            tags = s['tags']
+            fam = next((t for t in FAMILY_ORDER if t in tags),
+                       'size_differs' if 'size_differs' in tags else 'same_size_other')
+            keep = {k: s.get(k) for k in ('tags', 'size_delta', 'native_insns', 'ours_insns', 'sib_swaps',
+                                          'ours_only_calls', 'native_only_calls')}
+            for c in s.get('ours_only_calls') or []:
+                calls[(r['module'], 'ours', c)] += 1
+            for c in s.get('native_only_calls') or []:
+                calls[(r['module'], 'native', c)] += 1
+        r['family'], r['symptoms'] = fam, keep
+        summary[(r['module'], fam)] += 1
+        clusters[(r['module'], r['obj'], fam)].append(r['id'])
+    return {'other_image_strict': [{'module': m, 'rows': peer[m, 'rows'], 'bytes': peer[m, 'bytes']}
+                                   for m in sorted({m for m, _ in peer})],
+            'per_image': [{'module': m, 'family': f, 'rows': n,
+                           'bytes': sum(x['size'] or 0 for x in rows if x['module'] == m and x.get('family') == f)}
+                          for (m, f), n in sorted(summary.items())],
+            'clusters': [{'module': m, 'object': o, 'family': f, 'rows': ids}
+                         for (m, o, f), ids in sorted(clusters.items(), key=lambda kv: -len(kv[1])) if len(ids) > 1
+                         and f not in ('size_differs', 'same_size_other', 'unmeasured')],
+            'call_deltas': [{'module': m, 'side': side, 'callee': c, 'rows': n}
+                            for (m, side, c), n in calls.most_common() if n > 2]}
+
+
 def markdown(report):
     totals = collections.Counter(r['class'] for r in report['rows'])
     binding_bytes = sum(r['size'] for r in report['rows'] if r['class'] == 'BINDING_ONLY')
@@ -761,6 +822,23 @@ def markdown(report):
             residue = (f"`{d['symbol']}`: {d['different_unmasked_bytes']} B, +{d['first_unmasked_offset']}" if d else 'none / not located')
             cats = ', '.join(f'{c}={n}' for c, n in sorted(t['classes'].items()))
             lines.append(f"| {m} | {t['object']} | {t['rows']} / {t['bytes']} | {cats} | {residue} |")
+    fam = report.get('families')
+    if fam:
+        lines += ['', '## Residual families (CODE_DIFFERS)', '',
+                  'compiler_kb symptoms of each cached object against the native bytes at its declared RVA. '
+                  '`regalloc_only` = same instructions up to registers; `reorder_only` = same instructions in another '
+                  'order; `reorder_regalloc` = both. Several rows of one object in one family, or one call delta across '
+                  'many rows, suggest a shared cause (TU context, header form, unit shape): investigate that first. '
+                  'Call names come from the atlas and can be wrong; verify a call delta before trusting it.', '',
+                  '| Image | Family | Rows | Bytes |', '|---|---|---:|---:|']
+        lines += [f"| {f['module']} | {f['family']} | {f['rows']} | {f['bytes']} |" for f in fam['per_image']]
+        lines += ['', 'Rows whose same object symbol is strict in the other engine image (the body is proven there; '
+                  'the residue is image context):', '', '| Image | Rows | Bytes |', '|---|---:|---:|']
+        lines += [f"| {p['module']} | {p['rows']} | {p['bytes']} |" for p in fam.get('other_image_strict', [])]
+        lines += ['', '| Image | Object | Family | Rows |', '|---|---|---|---:|']
+        lines += [f"| {c['module']} | {c['object']} | {c['family']} | {len(c['rows'])} |" for c in fam['clusters'][:25]]
+        lines += ['', '| Image | Only in | Callee | Rows |', '|---|---|---|---:|']
+        lines += [f"| {c['module']} | {c['side']} | `{c['callee']}` | {c['rows']} |" for c in fam['call_deltas'][:25]]
     skipped_absent = [r for r in report['rows'] if r['recorded_status'] == 'NOT_LINKED' and r.get('pattern_hit_count')]
     if skipped_absent:
         lines += ['', 'Tiny-pattern diagnostic: these recorded NOT_LINKED rows have byte occurrences that '
@@ -807,7 +885,7 @@ def main():
         ls = list(csv.DictReader(io.StringIO(read(p).decode('utf-8-sig')), delimiter='\t'))
         ledgers[p.stem] = {(r['object'], r['symbol']): r for r in ls}
     engverify.ROOT = str(suites.oracle_root())
-    rows, images, controls = [], {}, []
+    rows, images, controls, image_paths = [], {}, [], {}
     all_status, suite_status = {}, {}
     for suite in ('engine', 'renderer', 'drivers'):
         suite_status[suite] = load(ROOT / 'analysis' / (suite + '_recon_status.json'))
@@ -823,13 +901,16 @@ def main():
                                                 ledgers.get(mod, {}), review_available, snapshot)
             rows.extend(more)
             images[mod] = summary
+            image_paths[mod] = suites.input_path(cfg['image'])
             controls.extend(ctrl)
             print(f"  {len(more)} non-strict; {len(summary['cached_replay_drift'])} replay drift", flush=True)
     changed = [relpath(p) for p, v in IDENTITIES.items() if hashlib.sha256(Path(p).read_bytes()).hexdigest() != v['sha256']]
     validation = validate(rows, controls)
+    residual_families = families(rows, image_paths, {m: set(v) for m, v in ledgers.items()})
     report = {'schema': 'blood2-blocker-census-v1',
         'scope': 'Diagnostic only. No acceptance, build, source or oracle mutation.',
         'rows': rows, 'images': images, 'ranking': rank(rows), 'validation': validation,
+        'families': residual_families,
         'strict_controls': controls, 'inputs_stable': not changed, 'changed_inputs': changed,
         'cache_selection': cache_selection,
         'input_identities': {relpath(p): v for p, v in IDENTITIES.items()},

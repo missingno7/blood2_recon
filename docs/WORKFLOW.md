@@ -35,7 +35,9 @@ receipts retain and deduplicate confirmed source owners and members through norm
 
 Queries use the same CLI: `state FUNC`, `best FUNC`, `tried FUNC`, `residual FUNC`, `similar FUNC`,
 `blockers`, `next`. `python -B scripts/agent/census.py` classifies every non-strict row of all eight images
-(code differs / binding only / ambiguous copy / missing locator / no native copy) and ranks blockers by rows unlocked. `recon/routing.json` maps capability classes to tools/models; workflow logic
+(code differs / binding only / ambiguous copy / missing locator / no native copy) and ranks blockers by rows unlocked.
+Its residual families (compiler_kb symptoms per code-differs row, same-object clusters, shared call deltas, rows strict in
+the other engine image) show shared causes to investigate before per-function work. `recon/routing.json` maps capability classes to tools/models; workflow logic
 contains no model names. Unknown residual classes and unmapped evidence stay explicit.
 
 ## Iterate and compare
