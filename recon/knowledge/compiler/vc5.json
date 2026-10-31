@@ -1186,7 +1186,7 @@
    },
    "symptom": "Native has one shared failure exit (or several separate ones) where ours has the other; error blocks are tail-merged or not.",
    "construct": "One guard per statement (`if (!a) return 0; if (!b) return 0;`) versus a merged condition (`if (!a || !b) return 0;`); separate guard returns versus nested conditions / goto-to-one-exit / flag-and-fall-through; separate error blocks versus one goto Error label.",
-   "explanation": "At /O2 every separate `return` statement gets its own epilogue copy (xor eax,eax; pop; add esp; ret), while one merged condition shares a single exit; at /O1 the exits are merged but their position (and hence block order and jump polarity) still follows the statement structure. VC5 tail-merges identical error blocks in some forms, so the exit structure is largely visible.",
+   "explanation": "At /O2 every separate `return` statement gets its own epilogue copy (xor eax,eax; pop; add esp; ret), while one merged condition shares a single exit; at /O1 the exits are merged but their position (and hence block order and jump polarity) still follows the statement structure. VC5 tail-merges identical error blocks in some forms, so the exit structure is largely visible. The /O2 copy also duplicates the destructor tail of a local object per return; the spelling of one guard decides it: `if (c) return 0;` and `if (c) { return 0; } else { ... }` compile to identical /O1 bytes but to 2 vs 4 returns (3 vs 5 destructor calls) at /O2, and duplicated tails are scheduled differently, so they are not cross-jumped afterwards. A Server-strict (/O1) body therefore does not prove the exit spelling of its Client (/O2) copy.",
    "experiment": "Count native exits per image. Split `||`/`&&` guards into one `if` per condition (an /Od sibling shows them as separate `mov eax,N; jmp epilogue` blocks), or let guards fall through to one exit, as the native jumps show. When /O1 shows only a block reorder (VC5-CTL-01 hint), try the guard structure first: the reorder is often a downstream effect.",
    "not_when": "Which guards are separate is a per-guard fact: take it from the sibling/debug body. Splitting a guard whose exit is a large block (RETURN_ERROR) duplicates that block unless native has two (ConnectTCP: the lobby guard stays merged, 58 -> 152 B when split; the two later guards are separate in the debug body and close the function).",
    "evidence": {
@@ -1225,6 +1225,11 @@
       "function": "w_LoadWorld error paths as separate blocks, not goto Error",
       "image": "Client.exe+Server.dll",
       "ref": "recon/engine/LOG.md:632-633, 652-653"
+     },
+     {
+      "function": "micro ret_tail (ClipPolyIntoBox shape: CountAdder local, two guards, loop return): f_a/f_c identical at /O1 (1 ret), 2 vs 4 rets at /O2; Client ClipPolyIntoBox duplicates its second FALSE tail where native jumps to one shared tail",
+      "image": "Client.exe /O2 vs Server.dll /O1 flags",
+      "ref": "docs/experiments/2026-10-31-campaign/micros/ret_tail.cpp (+ ret_tail.out.txt); lanes/opus-o2ctx.md"
      }
     ]
    },
@@ -2212,7 +2217,7 @@
    "symptoms": {},
    "symptom": "A form that makes the /O1 copy strict breaks the /O2 copy of the same function (or the reverse), and no common form is found.",
    "construct": "Both images come from one source file; the conflict is a context or header difference that affects the two modes differently.",
-   "explanation": "The two modes have different inline decisions and counter consumption, so the same missing declaration/accessor moves their windows differently. Measured 2026-10-22 with scripts/c2trace/ctxwindows.py: Client and Server compile collision.cpp, Huffman.cpp and geomroutines_includes.cpp with identical front-end ids, and every key-order target is STRICT in the other image with an incompatible window, so no shared edit (header or body) can close it; only content that exists in one image can (DE_CLIENT_COMPILE code, a client-only function body).",
+   "explanation": "The two modes have different inline decisions and counter consumption, so the same missing declaration/accessor moves their windows differently. Measured 2026-10-22 with scripts/c2trace/ctxwindows.py: Client and Server compile collision.cpp, Huffman.cpp and geomroutines_includes.cpp with identical front-end ids, and every key-order target is STRICT in the other image with an incompatible window, so no shared edit (header or body) can close it; only content that exists in one image can (DE_CLIENT_COMPILE code, a client-only function body). Measured 2026-10-31 on the 52 Client CODE_DIFFERS rows whose same object symbol is strict in the /O1 image (46.7 KB, census `other_image_strict`): today's sources preprocess to identical Client/Server text for 11 of 13 TUs (only de_mainworld and Huffman differ), and rows such as quat_ConvertFromMatrix and ic_GetPerpendicularVector are strict at disjoint, alternating count windows in the two images. The original builds therefore had per-image declaration context. Adding the dsys_interface.h ClientGlob (DE_CLIENT_COMPILE) block after bdefs.h in Client only moved rows both ways (+5/-4 over impl_common, geomroutines, Huffman, model_construct): not the missing content by itself.",
    "experiment": "Keep the form both images' evidence supports; look for the missing genuine declarations/accessors with count probes in each image separately; never fork the source per image.",
    "not_when": "",
    "evidence": {
@@ -2231,6 +2236,11 @@
       "function": "Huffman.cpp: Client-only Huffman::Decode (0x27920, 123 B) written under DE_CLIENT_COMPILE became STRICT; geomroutines: the genuine shared CPropTypeTable/g_PropTypeOrder initializer chain (5 functions STRICT in both images) shifts both images by +31, closing Client gr_SetupTransformation but breaking the Server copy (window 0/-4/-8/-12 or 308..316)",
       "image": "Client.exe / Server.dll",
       "ref": "docs/experiments/2026-10-23-earlier-bodies/REPORT.md"
+     },
+     {
+      "function": "impl_common quat_ConvertFromMatrix / ic_GetPerpendicularVector complementary windows; dsys ClientGlob Client-only cross test +5/-4; 31-row classification (A1 uniform-shift 8 rows, B4 source form 9 rows)",
+      "image": "Client.exe / Server.dll",
+      "ref": "docs/experiments/2026-10-31-campaign/lanes/opus-o2ctx.md"
      }
     ]
    },
@@ -2804,7 +2814,7 @@
    "construct": "Real operand traversal (which local is referenced when), not declaration order.",
    "explanation": "c2 groups stack homes by increasing size; each reference increments a node's weight and moves it backward only past strictly lighter same-size predecessors; exact ties keep the current order, which records earlier transient overtakes. The list is then packed with a backward ordinary-slot search. Large frames, fixed homes and interference can modify offsets later. Also (Blupi ALLOC-10..12, same c2.exe): range descriptors reuse the last-freed ID, so exact ties depend on allocation history; a density quicksort (unstable) runs only when packed ordinary stack bytes exceed 128; a source increment of a stack local counts a read and a write reference. Boundary-reload order and equal-weight homes after a split: VC5-RA-14.",
    "experiment": "Compare the stack-reference stream of native and ours (compiler_kb.py try --frame): the first divergence in reference order is the source construct to change; declaration reordering is not a substitute.",
-   "not_when": "Arrays follow VC5-LOC-07; block-scope reuse VC5-LOC-03.",
+   "not_when": "Arrays follow VC5-LOC-07; block-scope reuse VC5-LOC-03. In a Client-only residue whose Server copy is strict, stack_slot_differs is usually downstream of id-dependent register ties (a pure count shift removed the slot differences in 7 of 7 such rows, 2026-10-31, docs/experiments/2026-10-31-campaign/lanes/opus-o2ctx.md): run a count probe before editing local declarations.",
    "evidence": {
     "examples": [
      {

@@ -440,7 +440,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Source construct:** One guard per statement (`if (!a) return 0; if (!b) return 0;`) versus a merged condition (`if (!a || !b) return 0;`); separate guard returns versus nested conditions / goto-to-one-exit / flag-and-fall-through; separate error blocks versus one goto Error label.
 
-**Why:** At /O2 every separate `return` statement gets its own epilogue copy (xor eax,eax; pop; add esp; ret), while one merged condition shares a single exit; at /O1 the exits are merged but their position (and hence block order and jump polarity) still follows the statement structure. VC5 tail-merges identical error blocks in some forms, so the exit structure is largely visible.
+**Why:** At /O2 every separate `return` statement gets its own epilogue copy (xor eax,eax; pop; add esp; ret), while one merged condition shares a single exit; at /O1 the exits are merged but their position (and hence block order and jump polarity) still follows the statement structure. VC5 tail-merges identical error blocks in some forms, so the exit structure is largely visible. The /O2 copy also duplicates the destructor tail of a local object per return; the spelling of one guard decides it: `if (c) return 0;` and `if (c) { return 0; } else { ... }` compile to identical /O1 bytes but to 2 vs 4 returns (3 vs 5 destructor calls) at /O2, and duplicated tails are scheduled differently, so they are not cross-jumped afterwards. A Server-strict (/O1) body therefore does not prove the exit spelling of its Client (/O2) copy.
 
 **Experiment:** Count native exits per image. Split `||`/`&&` guards into one `if` per condition (an /Od sibling shows them as separate `mov eax,N; jmp epilogue` blocks), or let guards fall through to one exit, as the native jumps show. When /O1 shows only a block reorder (VC5-CTL-01 hint), try the guard structure first: the reorder is often a downstream effect.
 
@@ -792,7 +792,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Source construct:** Both images come from one source file; the conflict is a context or header difference that affects the two modes differently.
 
-**Why:** The two modes have different inline decisions and counter consumption, so the same missing declaration/accessor moves their windows differently. Measured 2026-10-22 with scripts/c2trace/ctxwindows.py: Client and Server compile collision.cpp, Huffman.cpp and geomroutines_includes.cpp with identical front-end ids, and every key-order target is STRICT in the other image with an incompatible window, so no shared edit (header or body) can close it; only content that exists in one image can (DE_CLIENT_COMPILE code, a client-only function body).
+**Why:** The two modes have different inline decisions and counter consumption, so the same missing declaration/accessor moves their windows differently. Measured 2026-10-22 with scripts/c2trace/ctxwindows.py: Client and Server compile collision.cpp, Huffman.cpp and geomroutines_includes.cpp with identical front-end ids, and every key-order target is STRICT in the other image with an incompatible window, so no shared edit (header or body) can close it; only content that exists in one image can (DE_CLIENT_COMPILE code, a client-only function body). Measured 2026-10-31 on the 52 Client CODE_DIFFERS rows whose same object symbol is strict in the /O1 image (46.7 KB, census `other_image_strict`): today's sources preprocess to identical Client/Server text for 11 of 13 TUs (only de_mainworld and Huffman differ), and rows such as quat_ConvertFromMatrix and ic_GetPerpendicularVector are strict at disjoint, alternating count windows in the two images. The original builds therefore had per-image declaration context. Adding the dsys_interface.h ClientGlob (DE_CLIENT_COMPILE) block after bdefs.h in Client only moved rows both ways (+5/-4 over impl_common, geomroutines, Huffman, model_construct): not the missing content by itself.
 
 **Experiment:** Keep the form both images' evidence supports; look for the missing genuine declarations/accessors with count probes in each image separately; never fork the source per image.
 
@@ -1006,7 +1006,7 @@ if (p->name && strlen(p->name) > 0)   // native: repne scasb / call strlen, not 
 
 **Experiment:** Compare the stack-reference stream of native and ours (compiler_kb.py try --frame): the first divergence in reference order is the source construct to change; declaration reordering is not a substitute.
 
-**Do not apply when:** Arrays follow VC5-LOC-07; block-scope reuse VC5-LOC-03.
+**Do not apply when:** Arrays follow VC5-LOC-07; block-scope reuse VC5-LOC-03. In a Client-only residue whose Server copy is strict, stack_slot_differs is usually downstream of id-dependent register ties (a pure count shift removed the slot differences in 7 of 7 such rows, 2026-10-31, docs/experiments/2026-10-31-campaign/lanes/opus-o2ctx.md): run a count probe before editing local declarations.
 
 ### VC5-RA-12 — A real last use, not a lexical scope, frees a callee-saved colour across calls
 

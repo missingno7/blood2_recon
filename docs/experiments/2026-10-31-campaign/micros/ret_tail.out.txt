@@ -1,0 +1,501 @@
+?f_a@@YAHPAUPoly@@@Z                                       Server  140 B  Client  192 B
+  -- Server.dll
+       0 push ebp
+       1 mov ebp, esp
+       3 sub esp, 0xc
+       6 inc dword ptr [0]
+       c lea eax, [ebp - 0xc]
+       f push esi
+      10 push eax
+      11 mov dword ptr [ebp - 4], 0
+      18 call 0x1d
+      1d pop ecx
+      1e mov ecx, dword ptr [ebp + 8]
+      21 test byte ptr [ecx], 1
+      24 je 0x79
+      26 fld dword ptr [ecx + 4]
+      29 fadd dword ptr [0]
+      2f fld dword ptr [0]
+      35 fsub dword ptr [ecx + 8]
+      38 fld st(0)
+      3a fmul st(1)
+      3c fld st(2)
+      3e fmul st(3)
+      40 fcompp 
+      42 fnstsw ax
+      44 fstp st(0)
+      46 sahf 
+      47 fstp st(0)
+      49 jb 0x79
+      4b mov edx, dword ptr [ecx + 0x14]
+      4e xor esi, esi
+      50 test edx, edx
+      52 jle 0x64
+      54 lea eax, [ecx + 0x18]
+      57 cmp dword ptr [eax], 0
+      5a je 0x79
+      5c inc esi
+      5d add eax, 4
+      60 cmp esi, edx
+      62 jl 0x57
+      64 lea eax, [ebp - 0xc]
+      67 push eax
+      68 call 0x6d
+      6d pop ecx
+      6e mov ecx, dword ptr [ebp - 4]
+      71 push 1
+      73 add dword ptr [ecx], eax
+      75 pop eax
+      76 pop esi
+      77 leave 
+      78 ret 
+      79 lea eax, [ebp - 0xc]
+      7c push eax
+      7d call 0x82
+      82 pop ecx
+      83 mov ecx, dword ptr [ebp - 4]
+      86 add dword ptr [ecx], eax
+      88 xor eax, eax
+      8a jmp 0x76
+  -- Client.exe
+       0 sub esp, 0xc
+       3 mov eax, dword ptr [0]
+       8 inc eax
+       9 mov dword ptr [esp + 8], 0
+      11 mov dword ptr [0], eax
+      16 lea eax, [esp]
+      1a push eax
+      1b call 0x20
+      20 mov ecx, dword ptr [esp + 0x14]
+      24 add esp, 4
+      27 test byte ptr [ecx], 1
+      2a jne 0x33
+      2c lea ecx, [esp]
+      30 push ecx
+      31 jmp 0xa7
+      33 fld dword ptr [0]
+      39 fld dword ptr [ecx + 4]
+      3c fadd dword ptr [0]
+      42 fxch st(1)
+      44 fsub dword ptr [ecx + 8]
+      47 fxch st(1)
+      49 fst dword ptr [esp + 0x10]
+      4d fld st(1)
+      4f fmul st(2)
+      51 fxch st(1)
+      53 fmul dword ptr [esp + 0x10]
+      57 fcompp 
+      59 fnstsw ax
+      5b test ah, 1
+      5e fstp st(0)
+      60 je 0x69
+      62 lea edx, [esp]
+      66 push edx
+      67 jmp 0xa7
+      69 mov edx, dword ptr [ecx + 0x14]
+      6c xor eax, eax
+      6e test edx, edx
+      70 jle 0x82
+      72 add ecx, 0x18
+      75 cmp dword ptr [ecx], 0
+      78 je 0xa2
+      7a inc eax
+      7b add ecx, 4
+      7e cmp eax, edx
+      80 jl 0x75
+      82 lea ecx, [esp]
+      86 push ecx
+      87 call 0x8c
+      8c mov ecx, dword ptr [esp + 0xc]
+      90 add esp, 4
+      93 mov edx, dword ptr [ecx]
+      95 add edx, eax
+      97 mov eax, 1
+      9c mov dword ptr [ecx], edx
+      9e add esp, 0xc
+      a1 ret 
+      a2 lea eax, [esp]
+      a6 push eax
+      a7 call 0xac
+      ac mov ecx, dword ptr [esp + 0xc]
+      b0 add esp, 4
+      b3 mov edx, dword ptr [ecx]
+      b5 add edx, eax
+      b7 xor eax, eax
+      b9 mov dword ptr [ecx], edx
+      bb add esp, 0xc
+      be ret 
+      bf nop 
+?f_b@@YAHPAUPoly@@@Z                                       Server  140 B  Client  192 B
+  -- Server.dll
+       0 push ebp
+       1 mov ebp, esp
+       3 sub esp, 0xc
+       6 inc dword ptr [0]
+       c lea eax, [ebp - 0xc]
+       f push esi
+      10 push eax
+      11 mov dword ptr [ebp - 4], 0
+      18 call 0x1d
+      1d pop ecx
+      1e mov ecx, dword ptr [ebp + 8]
+      21 test byte ptr [ecx], 1
+      24 je 0x78
+      26 fld dword ptr [ecx + 4]
+      29 fadd dword ptr [0]
+      2f fld dword ptr [0]
+      35 fsub dword ptr [ecx + 8]
+      38 fld st(0)
+      3a fmul st(1)
+      3c fld st(2)
+      3e fmul st(3)
+      40 fcompp 
+      42 fnstsw ax
+      44 fstp st(0)
+      46 sahf 
+      47 fstp st(0)
+      49 jb 0x78
+      4b mov edx, dword ptr [ecx + 0x14]
+      4e xor esi, esi
+      50 test edx, edx
+      52 jle 0x64
+      54 lea eax, [ecx + 0x18]
+      57 cmp dword ptr [eax], 0
+      5a je 0x78
+      5c inc esi
+      5d add eax, 4
+      60 cmp esi, edx
+      62 jl 0x57
+      64 lea eax, [ebp - 0xc]
+      67 push eax
+      68 call 0x6d
+      6d pop ecx
+      6e mov ecx, dword ptr [ebp - 4]
+      71 push 1
+      73 add dword ptr [ecx], eax
+      75 pop eax
+      76 jmp 0x89
+      78 lea eax, [ebp - 0xc]
+      7b push eax
+      7c call 0x81
+      81 pop ecx
+      82 mov ecx, dword ptr [ebp - 4]
+      85 add dword ptr [ecx], eax
+      87 xor eax, eax
+      89 pop esi
+      8a leave 
+      8b ret 
+  -- Client.exe
+       0 sub esp, 0xc
+       3 mov eax, dword ptr [0]
+       8 inc eax
+       9 mov dword ptr [esp + 8], 0
+      11 mov dword ptr [0], eax
+      16 lea eax, [esp]
+      1a push eax
+      1b call 0x20
+      20 mov ecx, dword ptr [esp + 0x14]
+      24 add esp, 4
+      27 test byte ptr [ecx], 1
+      2a je 0x9b
+      2c fld dword ptr [0]
+      32 fld dword ptr [ecx + 4]
+      35 fadd dword ptr [0]
+      3b fxch st(1)
+      3d fsub dword ptr [ecx + 8]
+      40 fxch st(1)
+      42 fst dword ptr [esp + 0x10]
+      46 fld st(1)
+      48 fmul st(2)
+      4a fxch st(1)
+      4c fmul dword ptr [esp + 0x10]
+      50 fcompp 
+      52 fnstsw ax
+      54 test ah, 1
+      57 fstp st(0)
+      59 jne 0x9b
+      5b mov edx, dword ptr [ecx + 0x14]
+      5e xor eax, eax
+      60 test edx, edx
+      62 jle 0x74
+      64 add ecx, 0x18
+      67 cmp dword ptr [ecx], 0
+      6a je 0x94
+      6c inc eax
+      6d add ecx, 4
+      70 cmp eax, edx
+      72 jl 0x67
+      74 lea edx, [esp]
+      78 push edx
+      79 call 0x7e
+      7e mov ecx, dword ptr [esp + 0xc]
+      82 add esp, 4
+      85 mov edx, dword ptr [ecx]
+      87 add edx, eax
+      89 mov eax, 1
+      8e mov dword ptr [ecx], edx
+      90 add esp, 0xc
+      93 ret 
+      94 lea ecx, [esp]
+      98 push ecx
+      99 jmp 0xa0
+      9b lea eax, [esp]
+      9f push eax
+      a0 call 0xa5
+      a5 mov ecx, dword ptr [esp + 0xc]
+      a9 add esp, 4
+      ac mov edx, dword ptr [ecx]
+      ae add edx, eax
+      b0 xor eax, eax
+      b2 mov dword ptr [ecx], edx
+      b4 add esp, 0xc
+      b7 ret 
+      b8 nop 
+      b9 nop 
+      ba nop 
+      bb nop 
+      bc nop 
+      bd nop 
+      be nop 
+      bf nop 
+?f_c@@YAHPAUPoly@@@Z                                       Server  140 B  Client  240 B
+  -- Server.dll
+       0 push ebp
+       1 mov ebp, esp
+       3 sub esp, 0xc
+       6 inc dword ptr [0]
+       c lea eax, [ebp - 0xc]
+       f push esi
+      10 push eax
+      11 mov dword ptr [ebp - 4], 0
+      18 call 0x1d
+      1d pop ecx
+      1e mov ecx, dword ptr [ebp + 8]
+      21 test byte ptr [ecx], 1
+      24 je 0x79
+      26 fld dword ptr [ecx + 4]
+      29 fadd dword ptr [0]
+      2f fld dword ptr [0]
+      35 fsub dword ptr [ecx + 8]
+      38 fld st(0)
+      3a fmul st(1)
+      3c fld st(2)
+      3e fmul st(3)
+      40 fcompp 
+      42 fnstsw ax
+      44 fstp st(0)
+      46 sahf 
+      47 fstp st(0)
+      49 jb 0x79
+      4b mov edx, dword ptr [ecx + 0x14]
+      4e xor esi, esi
+      50 test edx, edx
+      52 jle 0x64
+      54 lea eax, [ecx + 0x18]
+      57 cmp dword ptr [eax], 0
+      5a je 0x79
+      5c inc esi
+      5d add eax, 4
+      60 cmp esi, edx
+      62 jl 0x57
+      64 lea eax, [ebp - 0xc]
+      67 push eax
+      68 call 0x6d
+      6d pop ecx
+      6e mov ecx, dword ptr [ebp - 4]
+      71 push 1
+      73 add dword ptr [ecx], eax
+      75 pop eax
+      76 pop esi
+      77 leave 
+      78 ret 
+      79 lea eax, [ebp - 0xc]
+      7c push eax
+      7d call 0x82
+      82 pop ecx
+      83 mov ecx, dword ptr [ebp - 4]
+      86 add dword ptr [ecx], eax
+      88 xor eax, eax
+      8a jmp 0x76
+  -- Client.exe
+       0 sub esp, 0xc
+       3 mov eax, dword ptr [0]
+       8 inc eax
+       9 mov dword ptr [esp + 8], 0
+      11 mov dword ptr [0], eax
+      16 lea eax, [esp]
+      1a push eax
+      1b call 0x20
+      20 mov ecx, dword ptr [esp + 0x14]
+      24 add esp, 4
+      27 test byte ptr [ecx], 1
+      2a jne 0x49
+      2c lea ecx, [esp]
+      30 push ecx
+      31 call 0x36
+      36 mov ecx, dword ptr [esp + 0xc]
+      3a add esp, 4
+      3d mov edx, dword ptr [ecx]
+      3f add edx, eax
+      41 xor eax, eax
+      43 mov dword ptr [ecx], edx
+      45 add esp, 0xc
+      48 ret 
+      49 fld dword ptr [0]
+      4f fld dword ptr [ecx + 4]
+      52 fadd dword ptr [0]
+      58 fxch st(1)
+      5a fsub dword ptr [ecx + 8]
+      5d fxch st(1)
+      5f fst dword ptr [esp + 0x10]
+      63 fld st(1)
+      65 fmul st(2)
+      67 fxch st(1)
+      69 fmul dword ptr [esp + 0x10]
+      6d fcompp 
+      6f fnstsw ax
+      71 test ah, 1
+      74 fstp st(0)
+      76 je 0x95
+      78 lea edx, [esp]
+      7c push edx
+      7d call 0x82
+      82 mov ecx, dword ptr [esp + 0xc]
+      86 add esp, 4
+      89 mov edx, dword ptr [ecx]
+      8b add edx, eax
+      8d xor eax, eax
+      8f mov dword ptr [ecx], edx
+      91 add esp, 0xc
+      94 ret 
+      95 mov edx, dword ptr [ecx + 0x14]
+      98 xor eax, eax
+      9a test edx, edx
+      9c jle 0xae
+      9e add ecx, 0x18
+      a1 cmp dword ptr [ecx], 0
+      a4 je 0xce
+      a6 inc eax
+      a7 add ecx, 4
+      aa cmp eax, edx
+      ac jl 0xa1
+      ae lea ecx, [esp]
+      b2 push ecx
+      b3 call 0xb8
+      b8 mov ecx, dword ptr [esp + 0xc]
+      bc add esp, 4
+      bf mov edx, dword ptr [ecx]
+      c1 add edx, eax
+      c3 mov eax, 1
+      c8 mov dword ptr [ecx], edx
+      ca add esp, 0xc
+      cd ret 
+      ce lea eax, [esp]
+      d2 push eax
+      d3 call 0xd8
+      d8 mov ecx, dword ptr [esp + 0xc]
+      dc add esp, 4
+      df mov edx, dword ptr [ecx]
+      e1 add edx, eax
+      e3 xor eax, eax
+      e5 mov dword ptr [ecx], edx
+      e7 add esp, 0xc
+      ea ret 
+      eb nop 
+      ec nop 
+      ed nop 
+      ee nop 
+      ef nop 
+?f_d@@YAHPAUPoly@@@Z                                       Server   84 B  Client  128 B
+  -- Server.dll
+       0 mov ecx, dword ptr [esp + 4]
+       4 inc dword ptr [0]
+       a test byte ptr [ecx], 1
+       d je 0x51
+       f fld dword ptr [ecx + 4]
+      12 fadd dword ptr [0]
+      18 fld dword ptr [0]
+      1e fsub dword ptr [ecx + 8]
+      21 fld st(0)
+      23 fmul st(1)
+      25 fld st(2)
+      27 fmul st(3)
+      29 fcompp 
+      2b fnstsw ax
+      2d fstp st(0)
+      2f sahf 
+      30 fstp st(0)
+      32 jb 0x51
+      34 mov eax, dword ptr [ecx + 0x14]
+      37 xor edx, edx
+      39 test eax, eax
+      3b jle 0x4d
+      3d add ecx, 0x18
+      40 cmp dword ptr [ecx], 0
+      43 je 0x51
+      45 inc edx
+      46 add ecx, 4
+      49 cmp edx, eax
+      4b jl 0x40
+      4d push 1
+      4f pop eax
+      50 ret 
+      51 xor eax, eax
+      53 ret 
+  -- Client.exe
+       0 mov ecx, dword ptr [0]
+       6 inc ecx
+       7 mov dword ptr [0], ecx
+       d mov ecx, dword ptr [esp + 4]
+      11 test byte ptr [ecx], 1
+      14 jne 0x19
+      16 xor eax, eax
+      18 ret 
+      19 fld dword ptr [0]
+      1f fld dword ptr [ecx + 4]
+      22 fadd dword ptr [0]
+      28 fxch st(1)
+      2a fsub dword ptr [ecx + 8]
+      2d fxch st(1)
+      2f fst dword ptr [esp + 4]
+      33 fld st(1)
+      35 fmul st(2)
+      37 fxch st(1)
+      39 fmul dword ptr [esp + 4]
+      3d fcompp 
+      3f fnstsw ax
+      41 test ah, 1
+      44 fstp st(0)
+      46 je 0x4b
+      48 xor eax, eax
+      4a ret 
+      4b mov edx, dword ptr [ecx + 0x14]
+      4e xor eax, eax
+      50 test edx, edx
+      52 jle 0x6d
+      54 add ecx, 0x18
+      57 cmp dword ptr [ecx], 0
+      5a je 0x6a
+      5c inc eax
+      5d add ecx, 4
+      60 cmp eax, edx
+      62 jl 0x57
+      64 mov eax, 1
+      69 ret 
+      6a xor eax, eax
+      6c ret 
+      6d mov eax, 1
+      72 ret 
+      73 nop 
+      74 nop 
+      75 nop 
+      76 nop 
+      77 nop 
+      78 nop 
+      79 nop 
+      7a nop 
+      7b nop 
+      7c nop 
+      7d nop 
+      7e nop 
+      7f nop 

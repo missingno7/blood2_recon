@@ -1,0 +1,137 @@
+{
+ "question": "Native first-party functions of Client.exe, Server.dll, d3d.ren, softsnd.dll, ima.dll with NO source row (no manifest function, no recon/state strict row, no census row), grouped, with ancestors.",
+ "method": [
+  "Native extents: analysis/engine_functions.json (x86disc recursive-descent inventory, 2026-10-06; padding excluded by byte inspection of assets/b2.1/<image>, plus 224 spurious d3d.ren \"gap\" functions that are alignment padding).",
+  "Source rows: recon/state/<image>.tsv (strict), build/census/census.json (all 951 non-strict emitted rows: located, candidate locations, ambiguous-duplicate pattern hits), manifest locators (recon/engine, recon/renderer, recon/drivers) and library funclet windows.",
+  "A native function is covered when row intervals overlap >=50% of its extent (strict / non-strict located); candidates and manifest anchors are kept as separate classes; generic tiny pattern hits from OTHER/NOT_LINKED rows are ignored (they are not locators).",
+  "Third party: inventory THIRD_PARTY_EXTERNAL (objmatch against LIBCMT/NAFXCW, import thunks) plus LIBREGION = uncovered fragment whose nearest non-fragment neighbours on both sides are third-party (link order: first-party objects, then CRT/MFC; objmatch --min 16 misses tiny CRT stubs).",
+  "Remaining uncovered functions were triaged by disassembly (capstone) and by their position between strict rows of known objects.",
+  "Pairing: every rowless native function was compared with the census source rows that have no locator (OTHER / UNLOCATED_*)."
+ ],
+ "summary": {
+  "headline": "Almost nothing is rowless: 758 B in 22 native first-party functions have no source row at all (Client.exe 677 B / 19 fn, Server.dll 81 B / 3 fn, d3d.ren 0, softsnd.dll 0, ima.dll 0), plus 100 B / 1 fn with a source row but no locator (Client 0x2fda0 = census row cis_RectIntersection, measured +1 strict object-alone). All rowless functions are compiler-generated static-initialiser plumbing (ctor / $E / atexit / dtor stubs of global objects), an empty body, or a second instantiation of an inline function.",
+  "missing_first_party_bytes": {
+   "Client.exe": 677,
+   "Server.dll": 81,
+   "d3d.ren": 0,
+   "softsnd.dll": 0,
+   "ima.dll": 0,
+   "total": 758,
+   "note": "plus 100 B paired (cis_RectIntersection, source row exists without locator): 677+81=758 rowless"
+  },
+  "first_party_share_with_source_row": {
+   "Client.exe": "99.84 %",
+   "Server.dll": "99.96 %",
+   "d3d.ren": "100 %",
+   "softsnd.dll": "100 %",
+   "ima.dll": "100 %"
+  },
+  "strict_share_of_first_party_bytes": {
+   "Client.exe": "75.7 %",
+   "Server.dll": "92.7 %",
+   "d3d.ren": "68.1 %",
+   "softsnd.dll": "100 %",
+   "ima.dll": "91.9 %"
+  },
+  "real_incomplete_mass": "d3d.ren model code: 10 truncated written-unproven rows, 39,891 B native, 24,115 B beyond the row extents (group B1); Client.exe NetMgr/Packet/S_Net/ServerMgr rows without locator: 7 fn / 3,913 B (B2); Server.dll 11 fn / 863 B (B3); Client truncated rows 776 B (B4).",
+  "stale_inputs": "analysis/atlas.json (2026-10-07) and analysis/reconstruction_debt.json (2026-10-06) are stale; only analysis/engine_functions.json native extents were reused.",
+  "libregion": "124 CRT fragments (9,744 B incl. 9 d3d.ren CRT-math functions) were attributed to third party by link-order neighbours; 100 % have a relocation-masked identical body in another unrelated image.",
+  "report_file_note": "REPORT.md could not be written: the Write tool refused report .md files for this agent type; the report content is in this file and in the final message."
+ },
+ "validation": [
+  {
+   "case": "Client NetMgr ReallySendPacket (0x40290, 1145 B)",
+   "expected": "source row exists (census UNLOCATED_NO_LOCATOR), not missing",
+   "result": "class CANDIDATE (also CheckUnguaranteedInternal 0x40a50, AddToGroup2 0x414c0, CPacket ctor 0x3fdb0, sm_SetPortalFlags 0x582a0, WriteType 0x23f70)",
+   "pass": true
+  },
+  {
+   "case": "Server consolecommands region = LIBCMT new/delete (0x2c940, 0x2c9d0)",
+   "expected": "not first-party",
+   "result": "class LIBREGION (both neighbours third-party); bytes are relocation-masked equal to the declared LIBCMT operator delete/new at softsnd.dll 0x3ea0/0x3eb0 (recon/drivers/manifest.json crt_functions); Client sc_Alloc/sc_Free 0x1c720/0x17bf0 carry the same bodies",
+   "pass": true
+  },
+  {
+   "case": "build/unwritten_inrange.json (2026-10-22 snapshot, 56 listed unwritten items: 18 Client.exe, 38 Server.dll)",
+   "expected": "none may be rowless today",
+   "result": "all are now STRICT / NONSTRICT / CANDIDATE / MANIFEST / DUPBODY; none MISSING",
+   "pass": true
+  },
+  {
+   "case": "sensitivity: drop every Huffman.obj source row (18 rows, 2192 B) from the inputs",
+   "expected": "bytes re-surface as MISSING",
+   "result": "15 functions / 2003 B (91%) re-surface as MISSING",
+   "pass": true
+  },
+  {
+   "case": "completeness: every recon/state row overlaps an inventory function",
+   "expected": "0 orphan rows",
+   "result": "0 orphan rows in all five images",
+   "pass": true
+  },
+  {
+   "case": "class byte sums",
+   "expected": "sum of classes == inventory bytes (padding excluded)",
+   "result": "equal for all five images",
+   "pass": true
+  }
+ ],
+ "plans": {
+  "realized": {
+   "group": "PAIRED cis_RectIntersection <-> Client.exe 0x2fda0",
+   "winner_file": "candidates/sonnet-missing/tu/interface_helpers.cpp (CRLF preserved; one body changed, OURS comment added)",
+   "change": "ternary `(l<r) ? (t<b) : LTFALSE` -> `if (l >= r) return LTFALSE; return t < b;`",
+   "evidence": [
+    "scratch VC5 SP3 /O2 compile of the standalone function: 100/100 bytes identical to native (no relocations), AVP2 ternary 112 B, `return a && b` form 102 B first diff at +79",
+    "`compiler_kb.py try ?cis_ClipRectsScaled@@YAHHHHHHHHHHHHHPAVLTRect@@0@Z --module Client.exe --src <winner> --peers`: strict_before 10 -> strict_after 11, gained ?cis_RectIntersection@@YAHPAVLTRect@@00@Z, lost none (object-alone check)",
+    "`try ?cis_RectIntersection...` itself refuses: no native RVA (no manifest anchor and no strict row)"
+   ],
+   "not_done": "whole-image search.py/promote.py are forbidden in this lane; meta prepared in candidates/sonnet-missing/round-1.json",
+   "next": "coordinator: search.py --tu interface_helpers candidates/sonnet-missing/tu/interface_helpers.cpp --meta candidates/sonnet-missing/round-1.json; add manifest anchor \"?cis_RectIntersection@@YAHPAVLTRect@@00@Z\": \"0x2fda0\" to the Client.exe functions of the interface_helpers TU if the verifier does not find it by unique body"
+  },
+  "top3": [
+   {
+    "rank": 1,
+    "group": "G5 Client 0x491d0 (331 B)",
+    "target": "no new source: find the inline-instantiating caller. Callers of 0x491d0 (rel32 scan): 0x45c49, 0x45c57 (render.obj region 0x45840) and 0x49dd9, 0x49de7 (S_Net.obj region 0x49a90); both regions are currently non-strict.",
+    "seed": "CPacket::WriteType(unsigned long) inline body = candidate 0x23f70 (rows NetMgr/S_Net/ftserv); Shogo Mac WriteDWord__7CPacketFUl",
+    "first_functions": [
+     "HandleUnknownPacket region 0x49ac0-0x4a92a (3690 B non-strict)",
+     "r_DeletePalettes region 0x45860-0x4620f"
+    ],
+    "expected_feedback": "appears as a gained peer as soon as the caller TU instantiates the second copy; masked diff vs 0x23f70 is 26 B (rel32 + string addresses)"
+   },
+   {
+    "rank": 2,
+    "group": "G1 console global ctor/dtor (162 B)",
+    "target": "recon/engine/DE/Client/console.cpp: give CConsole a constructor and the list members (+0x250 count, +0x254 head) an inline ctor/dtor.",
+    "seed": "assets/external/gh_avp2_recon/src/client/sys/win/winconsole_impl.cpp:535 CConsole::CConsole(); include/console.h CConsole/CConCommandBox",
+    "native_semantics": "ctor 0x15ce0 stores in order: +0x250=0,+0x254=0 (list member ctor), CConCommandBox ctor(+0x268), +0x24=0,+0x28=0,+0x2c=0,+0x24c=0,+0x390=0, +0x8=0,+0x264=0,+0x260=0,+0x25c=0,+0x10=0,+0x238=0,+0x34=0,+0x4=1,+0xc=0xffffff, WORD +0x234=1; dtor 0x15d70 stores +0x254=0 then +0x250=0; $E 0x15d60 = atexit(dtor); 0x15cd0 = call ctor; jmp $E",
+    "first_functions": [
+     "CConsole::CConsole (0x15ce0)",
+     "dtor stub 0x15d70",
+     "$E/atexit stubs 0x15cd0/0x15d60"
+    ],
+    "blockers": "needs manifest anchors for the new static-init symbols; changes the field types of lineCount/lineHead used by existing strict functions (re-measure all console.obj peers)",
+    "expected_feedback": "try --peers on console.cpp copy lists gained ??__E/ctor functions; neighbours are strict"
+   },
+   {
+    "rank": 3,
+    "group": "G2 8-byte index-table global (Client 103 B + Server 81 B)",
+    "target": "shared engine TU not identified (Client slot after game_serialize.obj / before Huffman.obj; Server slot after streamsim.obj / before geomroutines_includes.obj)",
+    "seed": "none found; semantics: ctor returns this and stores bytes idx[7]=0, idx[6]=1, idx[2]=2, idx[3]=3, idx[1]=4, idx[0]=5, idx[4]=6, idx[5]=7 (object @0x490388 / 0x1004ef58, table at +8); class has a user-declared empty destructor (atexit registered; dtor ICF-folded with DummyIterateObject)",
+    "first_functions": [
+     "Server 0xe28b ctor (59 B)",
+     "Client 0x27260 ctor (59 B)"
+    ],
+    "expected_feedback": "two independent oracles; compile a standalone class with these stores and compare masked bytes (relocation = the global address)"
+   }
+  ]
+ },
+ "blockers": [
+  "compiler_kb.py try refuses rowless functions (no manifest anchor / strict row); rowless groups need manifest anchors added by the integrator before they can be measured by try/search.",
+  "No whole-image build/search/promote in this lane: the cis_RectIntersection gain is an object-alone measurement.",
+  "Function granularity: inventory is the 2026-10-06 discovery (x86disc); jump tables, EH funclets and SEH thunks can fuse or split functions.",
+  "Data (vtables, command tables, strings, the 716 B data-in-.text block at Client 0x683e0) is out of scope of this function survey."
+ ]
+}
