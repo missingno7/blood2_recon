@@ -153,6 +153,23 @@ def strict_bodies(root, man, fn, status, files):
     return out
 
 
+def emitted_target(sym, fn):
+    """Refuse a manifest key that differs from the emitted (decorated) status symbol before any build: such a
+    target is MISSING in baseline and candidate and costs a full gate run. A symbol with no similar status row
+    is allowed (a newly written function appears only in the candidate)."""
+    if not A.STATUS.exists():
+        return
+    status = json.loads(A.STATUS.read_text(encoding='utf-8'))
+    names = {n for m in fn['modules'] for r in (status.get(m) or {}).get('results', [])
+             for n in (r.get('func'), r.get('qfunc')) if n}
+    if sym in names:
+        return
+    near = sorted(n for n in names if n.split('!', 1)[-1].startswith('?' + sym + '@'))
+    if near:
+        raise ValueError('Target %s is not an emitted status symbol; use the decorated name: %s'
+                         % (sym, ', '.join(near[:3])))
+
+
 def manifest_bytes(man_new):
     return A.MANIFEST.read_bytes(), (json.dumps(man_new, indent=1) + '\n').encode()
 
@@ -172,6 +189,8 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
         tu = scope['tus'][0]
         sym = scope['id'] if region else fn['symbol']
         if region and rvas: raise ValueError('Region location evidence needs a reviewed manifest edit; use FUNC --rva')
+        if not region:
+            emitted_target(sym, fn)
         rv = {} if region else parse_rvas(rvas,fn)
         cand_man = man if region else with_rvas(man,tu,sym,rv)[0]
         report = {'scope':scope['id'],'kind':scope['kind'],'function':sym,'tus':[A.tu_key(t) for t in scope['tus']]}
