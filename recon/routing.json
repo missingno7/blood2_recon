@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "principle": "Codex Luna workers do the volume, Codex Sol takes structural sub-leads, both launched through cx. The main Claude session coordinates, integrates and publishes. The binary oracle decides correctness.",
+  "version": 5,
+  "principle": "Codex Luna workers do the volume; hard blockers go to Codex Sol or a native Claude Opus 5.5 agent as equal peers. The main Claude session coordinates, integrates and publishes. The binary oracle decides correctness.",
   "defaults": {
     "worker": {
       "model": "gpt-6-luna",
@@ -16,6 +16,13 @@
       "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
       "use_for": "structural sub-leads delegated by the coordinator: genuine worker plateau (no improvement across serious attempts, same hypotheses retried, mismatches moving instead of shrinking), distributed mismatches, optimizer/codegen reasoning, coupled functions/types/globals, TU symbol-counter windows, inline budgets, frame layout, ABI/calling convention/struct layout/flags/build assumptions in doubt, contradictory evidence, one uncertainty that unlocks many targets. Solve the hard part, then hand remaining mechanical work back to Luna workers. Shared headers and global assumptions stay with one owner (the coordinator or one Sol worker)."
     },
+    "hard_peer": {
+      "model": "claude-opus-5-5",
+      "reasoning": "default",
+      "launcher": "Agent tool",
+      "launch": "Agent(subagent_type='general-purpose', model='opus', run_in_background) with a self-contained brief; -C equivalent: name the private scratch dir or worktree in the brief",
+      "use_for": "hard shared blockers, as an equal peer of Sol: one uncertainty that unlocks many rows, distributed or contradictory mismatches, optimizer/allocator mechanism questions (c2/ICL tracing), coupled TU context, header/type ownership. Split a family of hard blockers between Opus and Sol (different blockers or competing hypotheses, never the same question twice); hand repetitive application of a finding back to Luna. Same scratch/worktree and no-promotion rules as Codex workers."
+    },
     "coordinator": {
       "model": "claude-opus-5-5",
       "reasoning": "default",
@@ -29,12 +36,12 @@
     "many bytes remain",
     "a stronger model is available"
   ],
-  "exceptions": "Sol xhigh only exceptionally; a cheaper Luna effort only for trivial bulk work. Claude sub-agents (Haiku) only for short read-only lookups inside the coordinator's turn. No model review of oracle-verified results: build + binary comparison + original binary are the reviewer.",
+  "exceptions": "Sol xhigh only exceptionally; a cheaper Luna effort only for trivial bulk work. Claude Opus 5.5 agents only for hard blockers (defaults.hard_peer), not for bounded volume work. Claude Haiku sub-agents only for short read-only lookups inside the coordinator's turn. No model review of oracle-verified results: build + binary comparison + original binary are the reviewer.",
   "parallelism": "Parallel Codex workers only on isolated ownership (separate functions/files/evidence tasks/hypotheses), each writing only its private scratch or its own worktree passed as -C. Shared global assumptions (central structs, common headers, ABI, compiler config, global symbol/type ownership, build fundamentals) get one strong owner, not many workers. Whole-image builds and promote.py run one at a time (parallel builds of the same tree interfere).",
   "not_used": [
     "gpt-6-astra"
   ],
-  "evidence": "Owner instruction 2026-10-17: use Codex workers for blood2_recon (the 2026-10-09/12 Claude-only routing is withdrawn). Model split from Retrobench (Luna strong and cheap on bounded matching, Sol stronger on long-horizon/coupled/optimizer-sensitive work). cx runs Windows workers in the unelevated sandbox (~0.5 s per command; elevated measured 15-60 s). Adjust only on repeated evidence from this repository.",
+  "evidence": "Owner instruction 2026-10-17: use Codex workers for blood2_recon (the 2026-10-09/12 Claude-only routing is withdrawn). Model split from Retrobench (Luna strong and cheap on bounded matching, Sol stronger on long-horizon/coupled/optimizer-sensitive work). cx runs Windows workers in the unelevated sandbox (~0.5 s per command; elevated measured 15-60 s). Adjust only on repeated evidence from this repository. Owner instruction 2026-10-31: use Opus 5.5 for some hard blockers as well. Retrobench v0.4.11 (N64 IDO matching, mean byte-match %, 25 builds): Opus 5.5 98.4, Fable 5.1 97.8, Sol 94.9, Astra 94.3, Sonnet 5.5 84.2, Luna 60.4; on the -O2 non-leaked targets FORGE/TEMPEST/COLOSSUS Opus 100/99.6/92, Sol 83/99.6/93, Luna 77/35/8. Different compiler and architecture, no cost data, run-to-run variance up to low double digits on the hardest targets; the board does not test mixed Claude/Codex teams. Hercules (2026-10-30) adopted the same Opus/Sol peer split.",
   "capabilities": {
     "cheap": {
       "model": "gpt-6-luna",
@@ -89,7 +96,8 @@
       "tool": "scripts/agent/context.py similar",
       "default": "hard",
       "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)"
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
+      "peer": "claude-opus-5-5 (defaults.hard_peer)"
     },
     "synthesis": {
       "model": "gpt-6.1-sol",
@@ -98,7 +106,8 @@
       "tool": "scripts/agent/context.py --more --seed --callers",
       "default": "hard",
       "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)"
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
+      "peer": "claude-opus-5-5 (defaults.hard_peer)"
     },
     "verification": {
       "tool": "scripts/agent/promote.py",

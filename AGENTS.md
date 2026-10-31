@@ -34,7 +34,9 @@ Coordinator-only `context.py gc --apply` deletes only archive-proven disposable 
 
 Models (recon/routing.json): Codex workers launched through `cx` (codex-workers skill) do the
 work: gpt-6-luna xhigh is the default worker; gpt-6.1-sol high takes structural sub-leads, then
-hands mechanical work back to Luna. The main Claude session coordinates, briefs, reviews against
+hands mechanical work back to Luna. Native Claude Opus 5.5 agents are equal peers of Sol for hard
+shared blockers (split them; never the same question twice), under the same scratch/no-promotion
+rules. The main Claude session coordinates, briefs, reviews against
 the oracle, integrates and publishes. Workers write only private scratch or their own worktree
 (-C). The oracle reviews results; never ask a stronger model to re-review an exact match.
 
