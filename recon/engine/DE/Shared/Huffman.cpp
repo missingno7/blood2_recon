@@ -13,9 +13,10 @@
 // Verified (Blood II 2.1 Server.dll, strict): see manifest.json.
 // TU context: VC5's operand order of commutative operations depends on what precedes a function in
 //   its TU (docs/seed_pass/util.md section 2).
-// PopSmallest is a static, non-inline function defined after Save: Client.exe (/O2, which expands only
-//   inline functions) calls it, and both images place it right after Save. Its prototype placement is
-//   OURS.
+// PopSmallest is a static, non-inline function: Client.exe (/O2, which expands only inline functions)
+//   calls it, and both images place it right after Save. VC5 emits a static after its first user wherever
+//   the source defines it (VC5-CTX-13), so the image order does not show the definition position; the
+//   position below (directly before its user Save) is OURS, measured (see the definition).
 // Ours: all statement text, local names, g_ClearMasks.
 
 #include "bdefs.h"
@@ -25,9 +26,6 @@
 #define __HUFFMAN_DECODE_API__
 #endif
 #include "Huffman.h"
-
-
-static HBNode* PopSmallest(CMoArray<HBNode*> &nodes);
 
 
 // Masks that clear bit n of a byte.
@@ -294,6 +292,31 @@ DRESULT HuffmanBuilder::FeedData(void *pData, DWORD len)
 }
 
 
+// Removes and returns the node with the smallest count.
+// OURS: definition position (hypothesis, measured with compiler_kb try --peers). The ancestors (Shogo
+// Linux, Mac) define PopSmallest between HBNode::Count and HuffmanBuilder::Begin; at that position the
+// Server stays strict but the Client does not (the other local orders give the reverse): the residue is an
+// id-ordered key comparison of the two element loads, and the Client-only Huffman::Decode puts the Client's
+// front-end ids at a different phase than the Server's. Defined directly before its user Save, both images
+// are strict.
+static HBNode* PopSmallest(CMoArray<HBNode*> &nodes)
+{
+    DWORD i, iSmallest;
+    HBNode *pRet;
+
+    iSmallest = 0;
+    for(i=0; i < nodes.GetSize(); i++)
+    {
+        if(nodes[i]->m_Count < nodes[iSmallest]->m_Count)
+            iSmallest = i;
+    }
+
+    pRet = nodes[iSmallest];
+    nodes.Remove(iSmallest);
+    return pRet;
+}
+
+
 BOOL HuffmanBuilder::Save(DStream *pStream)
 {
     // Source-order hypothesis from Shogo Linux's unoptimized local allocation; names remain OURS.
@@ -324,25 +347,5 @@ BOOL HuffmanBuilder::Save(DStream *pStream)
     pStream->Write(&nNodes, 2);
     nodes[0]->Write(pStream);
     return TRUE;
-}
-
-// Removes and returns the node with the smallest count.
-// OURS: Native Client and Server place PopSmallest after HuffmanBuilder::Save.
-// This variant tests that observed definition order.
-static HBNode* PopSmallest(CMoArray<HBNode*> &nodes)
-{
-    DWORD i, iSmallest;
-    HBNode *pRet;
-
-    iSmallest = 0;
-    for(i=0; i < nodes.GetSize(); i++)
-    {
-        if(nodes[i]->m_Count < nodes[iSmallest]->m_Count)
-            iSmallest = i;
-    }
-
-    pRet = nodes[iSmallest];
-    nodes.Remove(iSmallest);
-    return pRet;
 }
 
