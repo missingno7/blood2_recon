@@ -4333,6 +4333,21 @@
       "tu": null,
       "name": "TCPQuery vector deleting destructor (compiler-generated; class identity hypothesis)",
       "evidence": " | engine-newtu-3 full eight-image gate: naturally emitted strict 144 B in real StartQuery TU context. Canonical owner recon/engine/DE/NewNet/tcpdriver.cpp; no helper-only gain claimed as Client StartQuery body."
+    },
+    "0x46800": {
+      "tu": "s_client.cpp",
+      "evidence": "lane opus-packet 2026-10-31 (candidates/opus-packet/REPORT.md): call-target bytes compared with our compiled bodies; the atlas named this address cpacket::writetype / a neighbour",
+      "name": "sm_SendCompressionTables"
+    },
+    "0x23860": {
+      "tu": "ftserv.cpp",
+      "evidence": "lane opus-packet 2026-10-31 (candidates/opus-packet/REPORT.md): call-target bytes compared with our compiled bodies; the atlas named this address cpacket::writetype / a neighbour",
+      "name": "fts_AddFile"
+    },
+    "0x46c90": {
+      "tu": "s_client.cpp",
+      "evidence": "lane opus-packet 2026-10-31 (candidates/opus-packet/REPORT.md): call-target bytes compared with our compiled bodies; the atlas named this address cpacket::writetype / a neighbour",
+      "name": "sm_DetachClient"
     }
   },
   "Server.dll": {

@@ -668,9 +668,10 @@ def families(rows, images, ledgers=None):
             peer[r['module'], 'bytes'] += r['size'] or 0
         rva = integer(r.get('comparison_rva'))
         try:
-            # object-qualified identities (obj!symbol) name the plain COFF symbol inside the cached object
+            # object-qualified identities (obj!symbol) name the plain COFF symbol inside the cached object; size
+            # None compares the native function's own extent (engine_functions.json), not our possibly shorter body
             s = compiler_kb.symptoms_for(r['module'], images[r['module']], str(ROOT / r['cached_object']),
-                                         r['qualified_symbol'].split('!', 1)[-1], rva, r['size'])
+                                         r['qualified_symbol'].split('!', 1)[-1], rva, None)
         except Exception as e:                              # a row we cannot decode stays visible as unmeasured
             s = {'error': type(e).__name__ + ': ' + str(e)[:160]}
         if not s:
