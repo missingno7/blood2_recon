@@ -1415,7 +1415,7 @@ memcpy(&provider, &GUID_NULL, sizeof(GUID));   // /O1: push 0x10; call memcpy  /
 
 **Experiment:** `c2trace.py keys NAME FUNC`, then `scripts/c2trace/keywindow.py NAME FUNC --equal-cost [--events A-B]`; force each equal-cost pair reachable by a bounded shift (`c2trace.py force`), keep those whose changed bytes fall in the residue instructions. Then `scripts/c2trace/ctxwindows.py NAME` (per-function windows), `--plan EVENT:DIR [--confine]` (shifts that close a target without flipping any STRICT decision) and `--check FUNC:N` (the same source edit in the other image).
 
-**Do not apply when:** CLOSED is bounded to the forced pairs and uniform shifts tested (+/-512); a nonuniform genuine edit can change topology. A forced comparison is a diagnostic object, never a candidate.
+**Do not apply when:** CLOSED is bounded to the forced pairs and uniform shifts tested (+/-512); a nonuniform genuine edit can change topology. A forced comparison is a diagnostic object, never a candidate. CLOSED does not cover comparisons whose high halves differ: a source shape can lock a pair into a different key class (e.g. a helper that keeps the read-position address in one shared temporary gives the position load key class 0x0001 and the length load 0x0101, so the length loads first in every inlined copy whatever the ids). Run `c2trace.py sweep` over all events before calling a row closed for context: one closing event with unequal halves means source shape (2026-10-31, seven LMessageImpl readers, docs/experiments/2026-10-31-campaign/lanes/sonnet-lmsg.txt).
 
 ### VC5-DIA-04 — Dead-arm steering classifies identity residues; it is never source (dead code is forbidden)
 

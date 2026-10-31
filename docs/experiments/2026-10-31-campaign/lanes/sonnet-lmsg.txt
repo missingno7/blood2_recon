@@ -1,0 +1,45 @@
+Lane sonnet-lmsg (Claude Sonnet 5.5), 2026-10-31 -- LMessageImpl::Read*FL readers and SSMemStream::Write
+(saved by the coordinator from the lane's final message; sub-agents cannot write .md reports)
+
+STATUS: partial. Shared cause found and verified by forced single compiler decisions; no promotable winner.
+
+Server: all seven readers and CheckAutoReset are EXACT in Server.dll (try --peers control Server 44/44). The residue is
+Client-only: /O2 expands the helper into 14 readers, /O1 calls it out of line.
+
+Layer 1 (source form): the canonical helper (`CPacket *pPacket = pMsg->m_pPacket; ... pPacket->m_ReadWritePos = 1`)
+makes the read-position address a shared temp. The m_ReadWritePos load and the m_DataLen load then get different
+sort-key classes (0x0001 vs 0x0101), so m_DataLen loads first in all 14 inline instances whatever the ids. The native
+loads m_ReadWritePos first in 7 of 14. The 2026-10-20 equal-cost screen forced only equal-high comparisons, so it
+missed this and called the rows closed. Evidence: `sweep.py sl-base ReadByteFL` -> exactly one closing key comparison
+(event 158 flipped -> 0 B); ReadObjectFL (event 993) and ReadCompVectorFL (event 1394) behave the same; `keysum.py
+sl-base` shows 14/14 instances in this locked class. (The sweep is now `scripts/c2trace/c2trace.py sweep`.)
+
+Layer 2 (ids): with a helper that does not share the address, the load order is decided by bit 3 of the inline
+pointer symbol's id. Native pattern over Byte, Word, DWord, Float, String, HString, Raw, Object, Vector, CompVector,
+CompPos, Rotation, CompRotation, Message = [0,0,1,1,1,1,1,0,0,0,0,1,1,0] (0 = m_ReadWritePos first). Forcing the
+decisive event closes DWord (473), CompVector (1480), Rotation (2014), Message (2237). Count-shift scan period 16.
+
+Mac oracle: MaybeResetRead re-reads pMsg->m_pPacket with no local and calls NumBytesToRead, GetFlags, ResetRead;
+ReadMessageFL uses GetLMessage/ResetRead; ReadHStringFL uses GetReadPos/IncReadPos. The shipping address order in both
+images has WriteRaw after WriteString and WriteMessage after WriteCompRotation.
+
+Lead: c/mf_binorder.cpp (Mac-faithful lmessage.cpp) with GetReadPos = &GetData()[pos] (c/hs/packet_d.h) and a
+diagnostic filler shift of 9 gives the Client 14/14 reader load orders; remaining: ReadHStringFL 8 B, WriteDWord 3 B,
+WriteHString 1 B, WriteType<E> 4 B (the last three = Insert/Append SIB clone chain). It needs genuine front-end content
+worth +9 mod 16 in the Client only. At zero shift Server stays 44/44 but Client drops 32 -> 26.
+
+try --peers strict counts (Client / Server): control 32 / 44; helper without local 32 -> 32 (+5/-5) / loses
+CheckAutoReset; c/mf_binorder.cpp no filler 32 -> 26 / 44; c/DIAG_mf_binorder_k10.cpp (diagnostic filler) 32 -> 34 /
+44 -> 43.
+
+Falsified: renaming to MaybeResetRead (inert); Mac accessors with the local kept; nine other helper spellings (never
+above 7/14, several lose writers); uniform shifts on the canonical form; a genuine dsys_interface.h include (shifts
+about 4, loses Server CheckAutoReset).
+
+SSMemStream::Write: a different mechanism; a single comparison (event 591: _tPtr id 31345 vs anonymous id 31328,
+Dynarray Insert/Append clones) flips it to 0 B and no uniform shift can flip it: dynarray/header-chain work.
+
+Next: genuine +9 mod 16 Client-only content (kscan.py --hdr, then try --peers, then search.py); re-run the sweep over
+all events on other rows called closed (StartRendering, cis_*, SoundTrack Init). Lane files:
+candidates/sonnet-lmsg/ (c/ candidates and negatives, lab.py, evalx.py, kscan.py, feas.py, keysum.py, sweep.py,
+reorder.py, insight.json, insight_ssmemstream.json).

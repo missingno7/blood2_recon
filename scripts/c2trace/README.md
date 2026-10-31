@@ -106,7 +106,12 @@ diagnostic `/FI` symbol cost; it is zero by default.
 
 `force` uses a zero-based event index from `keys` and overrides exactly one
 comparison return in c2's child process. It writes a separate diagnostic
-object and byte-delta report under the capture directory. `probe` inserts a
+object and byte-delta report under the capture directory. `sweep NAME SYMBOL
+[--module M] [--only-change] [--json OUT]` forces every key comparison of the
+function in turn (result flipped) and reports the native differing bytes of each
+forced object; a single closing event whose key halves differ means source shape
+(e.g. a shared address temporary), which the equal-cost screen cannot see
+(lane sonnet-lmsg, 2026-10-31: the seven LMessageImpl readers). `probe` inserts a
 diagnostic count probe at the requested source location and stores the copied
 source, generated include, listing, object, and compiler log under
 `build/c2trace/probes/`. A probe output directory is never reused.

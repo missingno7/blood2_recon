@@ -458,6 +458,43 @@ def cmd_force(name, symbol, event, result, module=None):
     return report
 
 
+def cmd_sweep(name, symbol, module=None, only_change=False, json_out=None):
+    """Force every expression-key comparison of SYMBOL in turn (result flipped) and compare the forced object
+    with the shipping image. A single closing event with unequal key halves points at source shape, not context:
+    the equal-cost screen (VC5-DIA-03) cannot see it. Ported from lane sonnet-lmsg (2026-10-31). Diagnostic only."""
+    import counter
+    sys.path.insert(0, str(ROOT / "scripts" / "agent"))
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import agentlib as A, compiler_kb as K, scratch as S, suites
+    cap, meta, module = _load_capture(name, module)
+    A.configure("engine")
+    events = counter.selected_keys(counter.keys(cap), symbol)
+    if not events:
+        raise ValueError("no key comparisons recorded for " + symbol)
+    sym = events[0]["function"]
+    image = suites.input_path(A.module_config(module)["image"])
+    rva = K._native_rvas(module).get(sym)
+    if rva is None:
+        raise ValueError("no native RVA known for " + sym)
+    rows = []
+    for e in events:
+        for forced in ((-e["result"],) if e["result"] else (1, -1)):
+            rep = counter.force(cap, meta, symbol, e["event"], forced)
+            cmp = S.compare(module, image, rep["forced_object"], sym, rva, with_delta=False)
+            row = {"event": e["event"], "forced": forced, "differing_bytes": cmp.get("differing_bytes"),
+                   "changed_functions": rep.get("changed_functions")}
+            rows.append(row)
+            if not only_change or row["changed_functions"]:
+                print("event %5d force %+d -> %s B  changed=%s" % (e["event"], forced, row["differing_bytes"],
+                                                                   row["changed_functions"]))
+                sys.stdout.flush()
+    closing = [r for r in rows if r["differing_bytes"] == 0]
+    print("%d events, %d forced builds, %d closing" % (len(events), len(rows), len(closing)))
+    if json_out:
+        Path(json_out).write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8")
+    return rows
+
+
 def cmd_probe(tu, module, k, at="top", source=None, tag=None):
     import counter
     return counter.probe(tu, module, k, at, source, tag)
@@ -553,6 +590,12 @@ def build_parser():
     p.add_argument("event", type=lambda value: int(value, 0))
     p.add_argument("result", type=lambda value: int(value, 0))
     p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    p = sub.add_parser("sweep", help="force every key comparison of a function in turn; report closing events")
+    p.add_argument("name")
+    p.add_argument("symbol")
+    p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    p.add_argument("--only-change", action="store_true")
+    p.add_argument("--json", dest="json_out")
     p = sub.add_parser("probe", help="capture a TU with a diagnostic count probe")
     p.add_argument("tu")
     p.add_argument("module", choices=("Client.exe", "Server.dll"))
@@ -590,6 +633,8 @@ def main(argv=None):
                         args.max_shift, args.domain, args.target, args.overhead, args.json_out, args.x87)
         elif args.command == "force":
             cmd_force(args.name, args.symbol, args.event, args.result, args.module)
+        elif args.command == "sweep":
+            cmd_sweep(args.name, args.symbol, args.module, args.only_change, args.json_out)
         elif args.command == "probe":
             cmd_probe(args.tu, args.module, args.k, args.at, args.source, args.tag)
     except (OSError, RuntimeError, ValueError) as exc:
