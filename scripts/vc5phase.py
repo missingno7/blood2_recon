@@ -49,9 +49,14 @@ def _tu(mod, key):
 
 def _cmdline(man, tu, mod, extra_flags=''):
     cfg = man['modules'][mod]
-    env = toolchain_env(cfg['toolchain'], None)
-    incs = [x for d in tu.get('include_dirs', man['include_dirs']) for x in ('/I', suites.include_path(ROOT, d))]
+    # as build_drivers.py: module-level include dirs and the DirectX SDK environment (drivers manifests), then the
+    # TU's dirs, with a library's own dirs first; engine/renderer modules have neither module field
+    env = toolchain_env(cfg['toolchain'], cfg.get('dx'))
+    dirs = cfg.get('include_dirs', []) + tu.get('include_dirs', man.get('include_dirs', []))
+    incs = [x for d in dirs for x in ('/I', suites.include_path(ROOT, d))]
     lib = man.get('libraries', {}).get(tu.get('lib'), {})
+    for d in lib.get('include_dirs', []):
+        incs = ['/I', os.path.join(ROOT, d)] + incs
     cflags = tu.get('cflags', {}).get(mod, lib.get('cflags', cfg['cflags'])) + ' ' + extra_flags
     defs = [x for d in tu.get('defines', {}).get(mod, []) for x in ('/D', d)]
     incs = ['/I', os.path.dirname(os.path.join(ROOT, tu['source']))] + incs

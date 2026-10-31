@@ -1,0 +1,107 @@
+Lane sonnet-ima -- ima.dll second pass (3 rows, 576 B)            2026-10-31, Sonnet 5.5
+=====================================================================================
+
+RESULT: no winner. Baseline and best are the same for all three rows (14 / 4 / 88 differing bytes); no variant gained a
+function. Variants whose strict peers were measured (g1-g4, h1-h5, l2, Dynarray/flag diagnostics) kept all 42 ima.obj
+peers unless a flag diagnostic is noted; the rest were measured on the three rows only (peer check = object alone vs
+assets/b2.1/ima.dll).
+search.py and the all-image gate were NOT run (no strict gain exists, so there is nothing to confirm).
+Accepted state, canonical sources, manifests and recon/state are untouched; only candidates/sonnet-ima/ was written.
+
+Image: ima.dll (assets/b2.1/ima.dll, drivers suite, VC5 SP3 /nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS).
+Strict facts before/after (unchanged): 90 strict functions in the image, 42 of them in ima.obj; 3 UNPROVEN rows, all in
+ima.obj, 576 B: AddPlayList 304 (14 B differ / 272 unmasked, one island at +0x65), ima_GetPlayList 128 (4 B in two islands
+at +0x15 and +0x1b), ima_OnSectionEnded 144 (88 B differ in 12 islands; object extent 144 B vs 141 B native code).
+
+-------------------------------------------------------------------------------------
+TOOL FRICTION (found first, worked around in the lane, not fixed -- scripts/ is out of bounds)
+-------------------------------------------------------------------------------------
+`python scripts/compiler_kb.py try FUNC --suite drivers ...` fails for ima.dll with C1083 'ImaMgr.h' (vc5phase._cmdline reads
+tu['include_dirs'] only; the drivers manifest keeps include_dirs and the dx6sdk environment at module level). The same
+flaw blocks vc5phase scan for drivers (luna patched vc5phase._tu). Suggested repo fix (with test): _cmdline should use
+cfg.get('include_dirs', []) + tu include dirs and toolchain_env(cfg['toolchain'], cfg.get('dx')), as build_drivers.py does.
+Lane wrappers (patch in-process, no repo edit; each run ~1.2 s incl. peer verification):
+  kbtry.py   `python candidates/sonnet-ima/kbtry.py FUNC NAME [--peers --frame]`   (NAME = v/NAME overlay dir or 'base')
+  run3.py    measures the three rows (+ strict peers) for variants        mkv.py/variants.py  build variants from text edits
+  scan.py    vc5phase count scan for ima.cpp (`scan.py AT A:B`)           showasm.py  our listing (+native) of one function
+  micro.py   compile a micro TU with the ima flags (/FAs listing)         scratch/    micro sources, capstone helper (disx.py)
+Baseline check: run3.py base -> Add=14 Get=4 OSE=88, strict 42->42.
+
+-------------------------------------------------------------------------------------
+HYPOTHESES (each: change -> bytes; peers = strict ima.obj functions kept; "-" = not measured)
+-------------------------------------------------------------------------------------
+A. Shared cause "TU symbol-counter context" (VC5-CTX-01) -- FALSIFIED for all three rows
+   prediction: some K of genuine-looking extern filler (front-end shift: top / late / before:FUNC; back-end shift: end)
+   gives native bytes.  falsifier: no status change anywhere.
+   scan.py K=0..200 at: top, late, before:ima_Term, before:ima_CreatePlayList, before:ima_GetPlayList,
+   before:ima_OnSectionEnded (luna already did end K=0..256): "45 functions, 0 change status" in every scan, i.e. not
+   even a strict function moves.  Direct byte check, late K = 1,2,3,5,9,17,33,64,129: 14 / 4 / 88 unchanged.
+   => the residues are source-form or compiler-state, not a tie-break on the symbol counter.  (luna's end-only scan left
+   the front-end numbers untested; now closed.)
+
+B. ima_GetPlayList (4 B): native `mov eax,[head+4]; cmp eax,&head; mov edi,eax; je`, ours `mov edi,[head+4]; cmp edi,&head`.
+   Idea: the loaded head needs two consumers (entry compare + cursor copy) so c2 keeps it in a rotor temp instead of
+   preferencing it into the cursor register (VC5-RA-01/03).  Falsifier: every single-loop spelling gives the direct edi load;
+   spellings that create the second consumer duplicate the test or the body.
+   In the TU (JukeBox.h edits):
+     g1 `if(m_Head.m_pNext==&m_Head) return NULL; pCur=m_Head.m_pNext; while..`   4 -> 91   (entry test duplicated)
+     g2 head read via DLink::operator[] (`m_Head[1]`)                                4 -> 4
+     g3 `pCur=..; if(pCur==&m_Head) return NULL; do{..}while(pCur!=&m_Head)`        4 -> 150  (loop body peeled twice)
+     g4 mirrored compare `&m_Head != pCur`                                           4 -> 4
+     k1 declaration order swapped / k2 pList declared in the loop / k3 `DLink *pCur = m_Head.m_pNext;`   4 -> 4 each
+     k4 ima_GetPlayList via a CPlayList local / k5 via `CJukeBox *p = &g_JukeBox`    4 -> 4 each
+   Micro replica (same flags) of 14 spellings: assign-in-condition advance from &m_Head, if+do-while (two forms),
+   if+while, for with declaration, for(;;)+break, result variable+break, mirrored compare, head-pointer local, pointer-to-
+   pointer, operator[], pList-first compare, plain: every one emits the direct `mov edi,[head+4]; cmp edi,&head`.
+   Debug 0x2b70 (head assignment, compare, node data, strcmp, tail advance) agrees with the current source.  Verdict
+   FALSIFIED as a source-spelling question; remaining cause is c2 allocation state (live-range split of the cursor at the
+   preheader, VC5-RA-14/15 territory) that none of these spellings reaches.
+
+C. ima_OnSectionEnded (88 B): native computes `lea edx,[eax+0x118]` (= &pList->m_dwCurSong) before the bounds compare,
+   stores through [edx], and consequently has no pooled zero (test/push 0/mov [m],0); ours has no lea and pools zero in edx
+   (`xor edx,edx; cmp eax,edx; cmp byte ptr [m],dl; push edx`).  Idea: a source form that makes the member address a shared
+   pointer value.  Falsifier: no lea for any form.  All 88 B (peers measured for h1-h4, l2; bytes only for the rest) and NO lea in any object:
+     e1 `SetCurSong(pList->GetCurSong()+1)` (no local)       e2 `dwCurSong = GetCurSong()+1`      e3 direct `pList->m_dwCurSong` read
+     e4 `SetCurSong(++dwCurSong)`                              l2 reference local to m_dwCurSong     h1 SetCurSong with inverted `if(<)`
+     h4 explicit `this->m_dwCurSong = ..`                      h2 GetNumSongs via `(DWORD)m_Songs`   h3 GetCurSongData via `m_Songs.Get()`
+     a1..a5 ASSERT expansions ((void)0), {}, do{}while(0), if(0), (void)(x) (whole TU)
+     h5 single-exit `bRet` SetCurSong 88 -> 133 (worse)
+   Zero-reference diagnostics (not source): PlaySection(.., 1, ..) 88 -> 90; paused guard removed 88 -> 108.  They move the
+   pooled-zero shape but never create the lea, so the lea is the cause and the zero pool the consequence (a live edx
+   address value displaces the pool; RA-09/RA-15).  Debug callback 0x1fae and SetCurSong 0x33c0 / GetCurSong 0x3430 /
+   GetNumSongs 0x3380 are value-in/value-out accessors with plain [this+0x1c], so the pointer value has no debug-visible source.
+   Verdict FALSIFIED for all forms tried.
+
+D. CJukeBox::AddPlayList (14 B): window 2 of the inlined CMoArray() ctor.  native `push 0; mov ecx,esi` BEFORE the three
+   _InitArray stores, ours between the 3rd and 4th store.
+   New cross-check (decisive for the header question): strict Client.exe holds the same two-window ctor at RVA 0x3eb7e..0x3eba8
+   (lea esi; push; mov ecx; stores; call; stores,[+0xa]=5; push; mov ecx; [+8]=0; call) and its window 2 is EXACTLY our order
+   (store,store,store imm 5, push, mov ecx, store, call).  So our Dynarray.h text and statement order are right and ima.obj's
+   native window differs from the shipping Client's output of the same header; the cause is not header form.
+   Diagnostics on a Dynarray.h overlay (OURS, never source; they also change store order, hence worse):
+     _InitArray store order swapped 14 -> 18;  Clear() store order swapped 14 -> 16;  Term() dropped from Init 14 -> 208.
+   CPlayList() : m_Songs(CACHE_DEFAULT_SIZE) and explicit m_Songs.Init() in the ctor: window 2 unchanged / extra EH-state store.
+   Processor/optimisation flags added to the ima.dll cflags (diagnostic, TU-level cflags would be a manifest change):
+     /G3 /G4 /G5 /GB /Og /Oi /Ot /Ox /Gs /Gy /GF /Oy -> 14/4/88, 42 strict;  /Ob2 29 strict;  /Gr, /Oy-, /Os, /G6 worse.
+   Verdict: FALSIFIED (header/ctor form, count context, CPU/opt flags).  Remaining cause: scheduling input order / scheduler
+   state of the ima.obj build (c2 P5 pairing window; the first window's push/mov hoist is AGI-driven after `lea esi`, the
+   second window has no such cause in ours and the native hoists anyway).
+
+-------------------------------------------------------------------------------------
+REMAINING CAUSE / NEXT DISCRIMINATOR (not repeating the families above)
+-------------------------------------------------------------------------------------
+* All three rows are in ima.obj and none in ImaMgr.obj / Section.obj; all three involve a value that c2 kept as a separate
+  rotor/CSE temp where ours coalesces (GetPlayList load temp, OnSectionEnded address temp) or a scheduling order
+  (AddPlayList).  No spelling reachable from the debug statement forms or from the header produces them.
+* The one tool that could still discriminate is the c2trace temp/colour trace for ima.dll (c2trace is engine-module only:
+  `--module Client.exe|Server.dll`); a drivers-suite adapter (capture + `colour`/`assigns` for ima_GetPlayList and
+  ima_OnSectionEnded, SIB/range split at the loop preheader, address-CSE materialisation) is the next step and needs a
+  scripts/ change, hence not done here.
+* Candidate probes not yet run because they leave the debug-evidenced source: member as a nested helper object (this-pointer
+  materialisation for the lea), CPlayList Insert/Remove-style accessors returning references.  Debug 0x33c0/0x3430 argue against.
+
+Insight drafts for `context.py record --meta` (coordinator): insight-addplaylist.json, insight-getplaylist.json,
+insight-section-ended.json (families cmoarray_ctor_window_order_header_and_context, loop_entry_temp_two_consumers,
+field_address_cse_lea_edx_and_pooled_zero -- all verdict falsified).
+
+Winner: none.  Winner file: none.  search.py result: none (safe: n/a).  Gate: not invoked.
