@@ -15,7 +15,9 @@ class Inputs:
         self.started = time.perf_counter()
         self.stats = {'hashed_inputs': 0, 'parsed_inputs': 0, 'added_inputs': 0, 'full_rebuild_requested': rebuild}
         A.AGENT.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(A.AGENT/'knowledge-inputs.sqlite')
+        # Parallel workers share this catalog: wait for a writer's transaction instead of failing after
+        # sqlite's 5 s default with "database is locked".
+        self.db = sqlite3.connect(A.AGENT/'knowledge-inputs.sqlite', timeout=120)
         self.db.execute('CREATE TABLE IF NOT EXISTS inputs (path TEXT PRIMARY KEY, size INTEGER, mtime INTEGER, hash TEXT)')
         self.db.execute('CREATE TABLE IF NOT EXISTS facts (path TEXT PRIMARY KEY, size INTEGER, mtime INTEGER)')
 
