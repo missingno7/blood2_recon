@@ -16,6 +16,12 @@ The living strategy is `docs/STRATEGY.md`.
 
 No strict row was lost; every promotion went through the full three-build all-eight gate.
 
+Ledger rows include emitted COMDAT copies of already-strict functions. Distinct native functions (unique RVAs)
+and their bytes, campaign start -> 22:35: Client.exe 2,094 -> 2,117 (+23, +10,432 B); Server.dll 1,486 -> 1,491 (+5,
++408 B; four new locators share one folded ret); d3d.ren 282 -> 290 (+8, +14,832 B); SDK 229 -> 234 (+5, +7,488 B).
+Later today: model-draw unit merge and body completion (fallbacks, triangle submission), ShadowGeometry completed at
+native size, HookDispatch 796 -> 67 B (maintenance promotions; their extra ledger rows are copies, no new native bytes).
+
 ## What closed, and why (shared causes first)
 
 - Address-order reconstruction vs VC5 emission (VC5-CTX-13): clientde_impl_sys (ten colour rows, 57 unchanged
