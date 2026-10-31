@@ -97,6 +97,11 @@ public:
 	DList *			GetInstanceList()
 	{ return &m_InstanceList; }
 
+	// Mac CSoundBuffer accessor (Set3DSample passes the sample info to AIL_set_3D_sample_info through it). OURS: the Mac
+	// prototype takes a non-const _AILSOUNDINFO*, so the const method returns a non-const pointer.
+	AILSOUNDINFO *	GetSampleInfo() const
+	{ return (AILSOUNDINFO *)&m_SoundInfo; }
+
 public:
 
 	FileIdentifier_t *m_pFileIdent;			// 0x04 [STRICT CSoundMgr::Term]
@@ -218,6 +223,14 @@ public:
 
 	DDWORD			GetTimer() const
 	{ return m_dwTimer; }
+
+	// Mac CSoundInstance mutators (SetTimer is called by Init/UpdateTimer/Resume, SetSoundInstanceFlags by the end-of-sample
+	// callback in the Shogo Mac build); AVP2 soundinstance.cpp uses SetTimer the same way.
+	void			SetTimer(DDWORD dwTimer)
+	{ m_dwTimer = dwTimer; }
+
+	void			SetSoundInstanceFlags(DDWORD dwFlags)
+	{ m_dwSoundInstanceFlags = dwFlags; }
 
 	BOOL			UpdateTimer(DDWORD dwFrameTime);	// Client.exe 0x5f0a0
 
@@ -1128,87 +1141,84 @@ DRESULT CAmbientSoundInstance::Preupdate(DVector &vListenerPos)
     return LT_OK;
 }
 
+// Form: AVP2 src/sound/soundinstance.cpp CAmbientSoundInstance::UpdateOutput (statement structure) back-evolved to the LT1
+// Client (0x5fc20) with the DVector.h macros and a GetSoundMgr() fetch at every use (Shogo Mac call list: GetSoundMgr +
+// GetListenerPosition per use). VEC_DISTSQR/VEC_DIST evaluate the listener-position accessor six times (five hoisted
+// address temps); VEC_CROSS(vUp, ...) keeps its six GetSoundMgr() calls although vUp is dead; the volume clamp is DMIN;
+// the 3D branch is a plain else. OURS: local names and the declaration order (reverb first: native frame).
 DRESULT CAmbientSoundInstance::UpdateOutput(DDWORD)
 {
-    if (!m_hSample && !m_h3DSample)
-        return LT_ERROR;
+	ReverbProperties reverbProperties;
+	DBYTE nScaledVolume;
+	float fDist, fDistSqrd, fMinDistSqrd, fMaxDistSqrd, fScale;
+	DVector vPosition, vUp;
+	DVector vTemp;
 
-    CSoundMgr *pSoundMgr = GetSoundMgr();
-    if (pSoundMgr->m_bCommitChanges ||
-        !(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING))
-    {
-        if (m_hSample)
-        {
-            float fDistSqrd = VEC_DISTSQR(m_vPosition, pSoundMgr->m_vListenerPosition);
-            float fMinDistSqrd = m_fInnerRadius * m_fInnerRadius;
-            float fMaxDistSqrd = m_fOuterRadius * m_fOuterRadius;
-            float fScale;
+	if (!m_hSample && !m_h3DSample)
+		return LT_ERROR;
 
-            if (fDistSqrd <= fMinDistSqrd)
-            {
-                fScale = 1.0f;
-            }
-            else if (fDistSqrd >= fMaxDistSqrd)
-            {
-                fScale = 0.0f;
-            }
-            else
-            {
-                float fDist = (float)sqrt(fDistSqrd);
-                fScale = 1.0f - ((fDist - m_fInnerRadius) /
-                                 (m_fOuterRadius - m_fInnerRadius));
-            }
+	if (GetSoundMgr()->CommitChanges() || !(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING))
+	{
+		if (m_hSample)
+		{
+			fDistSqrd = VEC_DISTSQR(GetSoundMgr()->GetListenerPosition(), m_vPosition);
+			fMinDistSqrd = m_fInnerRadius * m_fInnerRadius;
+			fMaxDistSqrd = m_fOuterRadius * m_fOuterRadius;
 
-            DBYTE nScaledVolume = (DBYTE)((float)m_nVolume * fScale);
-            if (nScaledVolume >= 100)
-                nScaledVolume = 100;
+			if (fDistSqrd <= fMinDistSqrd)
+				fScale = 1.0f;
+			else if (fDistSqrd >= fMaxDistSqrd)
+				fScale = 0.0f;
+			else
+			{
+				fDist = (float)sqrt(fDistSqrd);
+				fScale = 1.0f - ((fDist - m_fInnerRadius) / (m_fOuterRadius - m_fInnerRadius));
+			}
 
-            AIL_lock();
-            if (nScaledVolume != (DBYTE)AIL_sample_volume(m_hSample))
-                AIL_set_sample_volume(m_hSample, nScaledVolume);
-            AIL_unlock();
+			nScaledVolume = (DBYTE)((float)m_nVolume * fScale);
+			nScaledVolume = DMIN(nScaledVolume, 100);
 
-            if (pSoundMgr->m_bSWReverb && (m_dwPlaySoundFlags & PLAYSOUND_REVERB))
-            {
-                ReverbProperties reverbProperties;
-                reverbProperties.m_dwParams = REVERBPARAM_VOLUME |
-                                               REVERBPARAM_REFLECTTIME |
-                                               REVERBPARAM_DECAYTIME;
-                pSoundMgr->GetReverbProperties(&reverbProperties);
+			AIL_lock();
+			if (nScaledVolume != (DBYTE)AIL_sample_volume(m_hSample))
+				AIL_set_sample_volume(m_hSample, nScaledVolume);
+			AIL_unlock();
 
-                AIL_lock();
-                AIL_set_sample_reverb(m_hSample,
-                                      reverbProperties.m_fVolume,
-                                      reverbProperties.m_fReflectTime,
-                                      reverbProperties.m_fDecayTime);
-                AIL_unlock();
-            }
-        }
-        else if (m_h3DSample)
-        {
-            float fDist = VEC_DIST(m_vPosition, pSoundMgr->m_vListenerPosition);
-            DVector vPosition = pSoundMgr->m_vListenerForward * fDist;
-            DVector vCurrentPosition;
+			if (GetSoundMgr()->m_bSWReverb && (m_dwPlaySoundFlags & PLAYSOUND_REVERB))
+			{
+				reverbProperties.m_dwParams = REVERBPARAM_VOLUME | REVERBPARAM_REFLECTTIME | REVERBPARAM_DECAYTIME;
+				GetSoundMgr()->GetReverbProperties(&reverbProperties);
 
-            AIL_lock();
-            AIL_3D_position(m_h3DSample, &vCurrentPosition.x,
-                            &vCurrentPosition.y, &vCurrentPosition.z);
-            if (VEC_DISTSQR(vCurrentPosition, vPosition) > 0.5f)
-            {
-                AIL_set_3D_position(m_h3DSample,
-                                    vPosition.x, vPosition.y, vPosition.z);
-            }
-            AIL_unlock();
-        }
-    }
+				AIL_lock();
+				AIL_set_sample_reverb(m_hSample,
+				                      reverbProperties.m_fVolume,
+				                      reverbProperties.m_fReflectTime,
+				                      reverbProperties.m_fDecayTime);
+				AIL_unlock();
+			}
+		}
+		else
+		{
+			fDist = VEC_DIST(GetSoundMgr()->GetListenerPosition(), m_vPosition);
 
-    if (!(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING) &&
-        StartRendering() != LT_OK)
-    {
-        return LT_ERROR;
-    }
+			VEC_COPY(vPosition, GetSoundMgr()->GetListenerFront());
+			VEC_CROSS(vUp, vPosition, GetSoundMgr()->GetListenerRight());
+			VEC_MULSCALAR(vPosition, vPosition, fDist);
 
-    return LT_OK;
+			AIL_lock();
+			AIL_3D_position(m_h3DSample, &vTemp.x, &vTemp.y, &vTemp.z);
+			if (VEC_DISTSQR(vTemp, vPosition) > 0.5f)
+				AIL_set_3D_position(m_h3DSample, vPosition.x, vPosition.y, vPosition.z);
+			AIL_unlock();
+		}
+	}
+
+	if (!(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING) &&
+	    StartRendering() != LT_OK)
+	{
+		return LT_ERROR;
+	}
+
+	return LT_OK;
 }
 
 // OURS: recovered 3D instance; exact source spelling remains uncertain.

@@ -2,7 +2,7 @@
 // Blood II 2.1 Client.exe.
 //
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project, lineage-mining pass; NOT original source.
-// Original file name: UNKNOWN; "clientde_impl_sys.cpp" (atlas TU label) sorts between clientde_impl.cpp
+// Original file name: Shogo Mac __sinit_clientde_impl_sys_cpp names clientde_impl_sys.cpp; Blood II ownership is inferred; "clientde_impl_sys.cpp" (atlas TU label) sorts between clientde_impl.cpp
 //   and ClientMgr.cpp as Blood II's alphabetical link order requires (Jupiter/AVP2: winclientde_impl.cpp,
 //   which would sort elsewhere). Client.exe ~0xafa0..0xdab0.
 // Seeds: AVP2-Reconstructed src/client/sys/win/winclientde_impl.cpp (cis_Init: same slot order, same
@@ -12,13 +12,14 @@
 //   5-bit -> 8-bit colour table first (no seed has it; binary-derived); text manager init via tmgr_Init.
 // Ours: comments, the names g_ColorScale5To8 and tmgr_Init's argument type.
 
+// OURS: Win32 types precede the used StdLith list/bank umbrella; keep its CRT ASSERT policy before the engine fallback.
+#include <windows.h>
+#include "StdLith.h"
 #include "bdefs.h"
-#include "struct_bank.h"
 #include "cpp_client_de.h"
 #include "dsys_interface.h"
 #include "bindmgr.h"
 #include "surface_color_data.h"
-#include "GoodLinkList.h"
 #include "../../include/load_pcx/load_pcx.h"
 #include <math.h>
 
@@ -76,9 +77,9 @@ typedef DRESULT (*WarpDrawFn)(CisSurface*,CisSurface*,WarpCoords*,WarpCoords*,DD
 RenderStruct	*g_pCisRenderStruct;		// Client.exe 0x8f8f0 (A) name
 
 CisSurface*	cis_InternalCreateSurface(DDWORD width, DDWORD height);		// Client.exe 0xb080 (A) name
-DRESULT	cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY, DrawFn fn);	// Client.exe 0xc190 (A,S)
-DDWORD	cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);	// Client.exe 0xc480 (A) name
-DRESULT	cis_InternalWarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords, WarpDrawFn fn);	// Client.exe 0xcf80 (A,J) name
+static DRESULT	cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY, DrawFn fn);	// Client.exe 0xc190 (A,S)
+static DDWORD	cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);	// Client.exe 0xc480 (A) name
+static DRESULT	cis_InternalWarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords, WarpDrawFn fn);	// Client.exe 0xcf80 (A,J) name
 DRESULT	cis_DrawWarp(CisSurface*,CisSurface*,WarpCoords*,WarpCoords*,DDWORD,DDWORD);												// Client.exe 0x30770 (S) name
 
 // LT1 fixed 16-bit conversion. Native helper name is uncertain (OURS).
@@ -109,37 +110,37 @@ inline void cis_UnlockSurface(CisSurface *pSurface) {
 DRESULT cis_DrawWarpTransparent(CisSurface*,CisSurface*,WarpCoords*,WarpCoords*,DDWORD,DDWORD);
 DRESULT cis_DrawWarpSolidColor(CisSurface*,CisSurface*,WarpCoords*,WarpCoords*,DDWORD,DDWORD);
 // Slot functions (types of the released client_de.h ClientDE members).
-HDECOLOR	cis_CreateColor(float r, float g, float b, DBOOL bTransparent);
-void	cis_DeleteColor(HDECOLOR hColor);
-HDECOLOR	cis_SetupColor1(float r, float g, float b, DBOOL bTransparent);
-HDECOLOR	cis_SetupColor2(float r, float g, float b, DBOOL bTransparent);
-DRESULT	cis_GetBorderSize(HSURFACE hSurface, HDECOLOR hColor, DRect *pRect);
-DRESULT	cis_OptimizeSurface(HSURFACE hSurface, HDECOLOR hTransparentColor);
-DRESULT	cis_UnoptimizeSurface(HSURFACE hSurface);
-HSURFACE	cis_GetScreenSurface();
-HSURFACE	cis_CreateSurfaceFromBitmap(char *pBitmapName);
-HSURFACE	cis_CreateSurface(DDWORD width, DDWORD height);
+static HDECOLOR	cis_CreateColor(float r, float g, float b, DBOOL bTransparent);
+static void	cis_DeleteColor(HDECOLOR hColor);
+static HDECOLOR	cis_SetupColor1(float r, float g, float b, DBOOL bTransparent);
+static HDECOLOR	cis_SetupColor2(float r, float g, float b, DBOOL bTransparent);
+static DRESULT	cis_GetBorderSize(HSURFACE hSurface, HDECOLOR hColor, DRect *pRect);
+static DRESULT	cis_OptimizeSurface(HSURFACE hSurface, HDECOLOR hTransparentColor);
+static DRESULT	cis_UnoptimizeSurface(HSURFACE hSurface);
+static HSURFACE	cis_GetScreenSurface();
+static HSURFACE	cis_CreateSurfaceFromBitmap(char *pBitmapName);
+static HSURFACE	cis_CreateSurface(DDWORD width, DDWORD height);
 DRESULT	cis_DeleteSurface(HSURFACE hSurface);
-void*	cis_GetSurfaceUserData(HSURFACE hSurface);
-void	cis_SetSurfaceUserData(HSURFACE hSurface, void *pUserData);
+static void*	cis_GetSurfaceUserData(HSURFACE hSurface);
+static void	cis_SetSurfaceUserData(HSURFACE hSurface, void *pUserData);
 DRESULT	cis_GetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR *color);
 DRESULT	cis_SetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR color);
-void	cis_GetSurfaceDims(HSURFACE hSurf, DDWORD *pWidth, DDWORD *pHeight);
-DBOOL	cis_DrawBitmapToSurface(HSURFACE hDest, char *pSourceBitmapName, DRect *pSrcRect, int destX, int destY);
-DRESULT	cis_DrawSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY, HDECOLOR hTransColor, HDECOLOR hFillColor);
-DRESULT	cis_DrawSurfaceMasked(HSURFACE hDest, HSURFACE hSrc, HSURFACE hMask, DRect *pSrcRect, int destX, int destY, HDECOLOR hColor);
+static void	cis_GetSurfaceDims(HSURFACE hSurf, DDWORD *pWidth, DDWORD *pHeight);
+static DBOOL	cis_DrawBitmapToSurface(HSURFACE hDest, char *pSourceBitmapName, DRect *pSrcRect, int destX, int destY);
+static DRESULT	cis_DrawSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY, HDECOLOR hTransColor, HDECOLOR hFillColor);
+static DRESULT	cis_DrawSurfaceMasked(HSURFACE hDest, HSURFACE hSrc, HSURFACE hMask, DRect *pSrcRect, int destX, int destY, HDECOLOR hColor);
 DRESULT	cis_DrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY);
-DRESULT	cis_DrawSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY, HDECOLOR hColor);
-DRESULT	cis_ScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect, DRect *pSrcRect);
-DRESULT	cis_ScaleSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect, DRect *pSrcRect, HDECOLOR hColor);
-DRESULT	cis_ScaleSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect, DRect *pSrcRect, HDECOLOR hTransColor, HDECOLOR hFillColor);
-DRESULT	cis_WarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords);
-DRESULT	cis_WarpSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords, HDECOLOR hColor);
-DRESULT	cis_WarpSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords, HDECOLOR hTransColor, HDECOLOR hFillColor);
-DRESULT	cis_TransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DFloatPt *pOrigin, int destX, int destY, float angle, float scaleX, float scaleY);
-DRESULT	cis_TransformSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc, DFloatPt *pOrigin, int destX, int destY, float angle, float scaleX, float scaleY, HDECOLOR hColor);
-DRESULT	cis_FillRect(HSURFACE hDest, DRect *pRect, HDECOLOR hColor);
-DRESULT	cis_GetEngineHook(char *pName, void **pData);
+static DRESULT	cis_DrawSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY, HDECOLOR hColor);
+static DRESULT	cis_ScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect, DRect *pSrcRect);
+static DRESULT	cis_ScaleSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect, DRect *pSrcRect, HDECOLOR hColor);
+static DRESULT	cis_ScaleSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect, DRect *pSrcRect, HDECOLOR hTransColor, HDECOLOR hFillColor);
+static DRESULT	cis_WarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords);
+static DRESULT	cis_WarpSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords, HDECOLOR hColor);
+static DRESULT	cis_WarpSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords, HDECOLOR hTransColor, HDECOLOR hFillColor);
+static DRESULT	cis_TransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DFloatPt *pOrigin, int destX, int destY, float angle, float scaleX, float scaleY);
+static DRESULT	cis_TransformSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc, DFloatPt *pOrigin, int destX, int destY, float angle, float scaleX, float scaleY, HDECOLOR hColor);
+static DRESULT	cis_FillRect(HSURFACE hDest, DRect *pRect, HDECOLOR hColor);
+static DRESULT	cis_GetEngineHook(char *pName, void **pData);
 
 
 
@@ -186,8 +187,8 @@ DRESULT	cis_GetEngineHook(char *pName, void **pData);
 
 
 // Source-absent LT1 scale/transform entrypoints, AVP2 source ancestry with released LT1 types.
-DRESULT cis_InternalScaleSurfaceToSurface(HSURFACE,HSURFACE,DRect*,DRect*,int,HDECOLOR,HDECOLOR);
-DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE,HSURFACE,DFloatPt*,int,int,float,float,float,int,HDECOLOR);
+static DRESULT cis_InternalScaleSurfaceToSurface(HSURFACE,HSURFACE,DRect*,DRect*,int,HDECOLOR,HDECOLOR);
+static DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE,HSURFACE,DFloatPt*,int,int,float,float,float,int,HDECOLOR);
 
 
 
@@ -205,7 +206,7 @@ DRESULT bm_GetInstanceHandle(CBindModuleType*,void**);
 
 
 
-void cis_DeleteSurfaces();
+static void cis_DeleteSurfaces();
 void tmgr_Term();
 
 
@@ -214,7 +215,7 @@ void tmgr_Term();
 // Recovered LT1 remainder: AVP2 ancestry; retail code decides the deltas.
 
 
-void cis_InternalBitmapToSurface(CisSurface*,LoadedBitmap*,DRect*,int,int);
+static void cis_InternalBitmapToSurface(CisSurface*,LoadedBitmap*,DRect*,int,int);
 
 
 
@@ -295,13 +296,13 @@ WORD cis_ConvertColor(HDECOLOR color); // TU helper: packs 0x00RRGGBB as target 
 //   cis_ClipRectsNonScaled(..., LTRect *srcRect, LTRect *destRect)
 //   RenderStruct g_Render; BlitRequest (five 32-bit fields, 0x14 bytes)
 
-DDWORD cis_SolidColorDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
+static DDWORD cis_SolidColorDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
-DDWORD cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
+static DDWORD cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
-DDWORD cis_TransparentDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
+static DDWORD cis_TransparentDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
-DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
+static DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
 
 
@@ -330,536 +331,237 @@ DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 // Prototypes for native-order definitions. Order follows the retail TU and seed.
 CisSurface* cis_InternalCreateSurface(DDWORD width, DDWORD height);
 HSURFACE cis_CreateSurfaceFromPcx(LoadedBitmap *pLoadedBitmap);
-void cis_InternalBitmapToSurface(CisSurface *pDest,LoadedBitmap *pSrc,DRect *pSrcRect,int destX,int destY);
+static void cis_InternalBitmapToSurface(CisSurface *pDest,LoadedBitmap *pSrc,DRect *pSrcRect,int destX,int destY);
 DRESULT cis_DeleteSurface(HSURFACE hSurface);
-void cis_DeleteSurfaceBuffer(CisSurface *pSurface);
-void cis_DeleteSurfaceBackupBuffer(CisSurface *pSurface);
+static void cis_DeleteSurfaceBuffer(CisSurface *pSurface);
+static void cis_DeleteSurfaceBackupBuffer(CisSurface *pSurface);
 DRESULT cis_GetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR *color);
 DRESULT cis_SetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR color);
 void cis_Init(ClientDE *pClientDE);
-HDECOLOR cis_CreateColor(float r, float g, float b, DBOOL bTransparent);
-HDECOLOR cis_SetupColor1(float r, float g, float b, DBOOL bTransparent);
-HDECOLOR cis_SetupColor2(float r, float g, float b, DBOOL bTransparent);
-DRESULT cis_GetBorderSize(HSURFACE hSurface, HDECOLOR hColor, DRect *pRect);
+static HDECOLOR cis_CreateColor(float r, float g, float b, DBOOL bTransparent);
+static HDECOLOR cis_SetupColor1(float r, float g, float b, DBOOL bTransparent);
+static HDECOLOR cis_SetupColor2(float r, float g, float b, DBOOL bTransparent);
+static DRESULT cis_GetBorderSize(HSURFACE hSurface, HDECOLOR hColor, DRect *pRect);
 static int IsVertSpanSolidColor(WORD *pBuf, WORD color, DDWORD height, long pitch);
 static int IsHorzSpanSolidColor(WORD *pBuf, WORD color, DDWORD width);
-DRESULT cis_OptimizeSurface(HSURFACE hSurface,HDECOLOR hTransparentColor);
-DRESULT cis_UnoptimizeSurface(HSURFACE hSurface);
-HSURFACE cis_GetScreenSurface();
-HSURFACE cis_CreateSurfaceFromBitmap(char *pBitmapName);
+static DRESULT cis_OptimizeSurface(HSURFACE hSurface,HDECOLOR hTransparentColor);
+static DRESULT cis_UnoptimizeSurface(HSURFACE hSurface);
+static HSURFACE cis_GetScreenSurface();
+static HSURFACE cis_CreateSurfaceFromBitmap(char *pBitmapName);
 LoadedBitmap *cis_LoadPcx(char *pBitmapName);
-HSURFACE cis_CreateSurface(DDWORD width, DDWORD height);
-void* cis_GetSurfaceUserData(HSURFACE hSurf);
-void cis_SetSurfaceUserData(HSURFACE hSurf, void *pUserData);
-void cis_GetSurfaceDims(HSURFACE hSurf, DDWORD *pWidth, DDWORD *pHeight);
-DBOOL cis_DrawBitmapToSurface(HSURFACE hDest,char *pSourceBitmapName,DRect *pSrcRect,int destX,int destY);
-DRESULT cis_DrawSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
+static HSURFACE cis_CreateSurface(DDWORD width, DDWORD height);
+static void* cis_GetSurfaceUserData(HSURFACE hSurf);
+static void cis_SetSurfaceUserData(HSURFACE hSurf, void *pUserData);
+static void cis_GetSurfaceDims(HSURFACE hSurf, DDWORD *pWidth, DDWORD *pHeight);
+static DBOOL cis_DrawBitmapToSurface(HSURFACE hDest,char *pSourceBitmapName,DRect *pSrcRect,int destX,int destY);
+static DRESULT cis_DrawSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
 	DRect *pSrcRect, int destX, int destY, HDECOLOR hTransColor, HDECOLOR hFillColor);
-DDWORD cis_SolidColorDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
+static DDWORD cis_SolidColorDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
-DRESULT cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
+static DRESULT cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 	DRect *pSrcRect, int destX, int destY, DrawFn fn);
-DDWORD cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
+static DDWORD cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
-DDWORD cis_TransparentDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
+static DDWORD cis_TransparentDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
-DRESULT cis_DrawSurfaceMasked(HSURFACE hDest, HSURFACE hSrc, HSURFACE hMask,
+static DRESULT cis_DrawSurfaceMasked(HSURFACE hDest, HSURFACE hSrc, HSURFACE hMask,
 	DRect *pSrcRect, int destX, int destY, HDECOLOR hColor);
-DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
+static DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
 DRESULT cis_DrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY);
-DRESULT cis_DrawSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
+static DRESULT cis_DrawSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
 	DRect *pSrcRect, int destX, int destY, HDECOLOR hColor);
-DRESULT cis_ScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
+static DRESULT cis_ScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 	DRect *pDestRect, DRect *pSrcRect);
-DRESULT cis_InternalScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect, DRect *pSrcRect, int tType, HDECOLOR tColor, HDECOLOR fillColor);
-DRESULT cis_ScaleSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
+static DRESULT cis_InternalScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect, DRect *pSrcRect, int tType, HDECOLOR tColor, HDECOLOR fillColor);
+static DRESULT cis_ScaleSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
 	DRect *pDestRect, DRect *pSrcRect, HDECOLOR hColor);
-DRESULT cis_ScaleSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
+static DRESULT cis_ScaleSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
 	DRect *pDestRect, DRect *pSrcRect, HDECOLOR hTransColor, HDECOLOR hFillColor);
-DRESULT cis_WarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords);
-DRESULT cis_InternalWarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
+static DRESULT cis_WarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords);
+static DRESULT cis_InternalWarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 	DWarpPt *pCoords, int nCoords, WarpDrawFn fn);
-DRESULT cis_WarpSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
+static DRESULT cis_WarpSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
 	DWarpPt *pCoords, int nCoords, HDECOLOR hColor);
-DRESULT cis_WarpSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
+static DRESULT cis_WarpSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
 	DWarpPt *pCoords, int nCoords, HDECOLOR hTransColor, HDECOLOR hFillColor);
-DRESULT cis_TransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
+static DRESULT cis_TransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 	DFloatPt *pRotOrigin, int destX, int destY, float angle, float scaleX, float scaleY);
-DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
+static DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 	DFloatPt *pRotOrigin, int destX, int destY, float angle, float scaleX, float scaleY,
 	int bTransparent, HDECOLOR tColor);
-DRESULT cis_TransformSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
+static DRESULT cis_TransformSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
 	DFloatPt *pRotOrigin, int destX, int destY, float angle, float scaleX, float scaleY,
 	HDECOLOR hColor);
-DRESULT cis_FillRect(HSURFACE hDest,DRect *pRect,HDECOLOR hColor);
-DRESULT cis_GetEngineHook(char *pName,void **pData);
+static DRESULT cis_FillRect(HSURFACE hDest,DRect *pRect,HDECOLOR hColor);
+static DRESULT cis_GetEngineHook(char *pName,void **pData);
 void cis_Term();
 
-CisSurface* cis_InternalCreateSurface(DDWORD width, DDWORD height)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Shogo Mac order cis_CreateColor < cis_DeleteColor < cis_SetupColor1; colors are plain values in LT1, so the
+// body is empty (Client.exe call/table target 0x4480, folded with the other empty functions).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Form: AVP2 winclientde_impl.cpp cis_DrawBitmapToSurface (NULL-surface check first); LT1 cis_LoadPcx
+// returns the bitmap, which is destroyed after the copy [STRICT Client.exe 0xbf90].
+
+
+
+
+// Form: AVP2 winclientde_impl.cpp cis_SolidColorDrawLine (pointer walk, dest = fill colour unless transparent);
+// native 0xc0f0 inner loop shares the end-pointer / row-delta shape of cis_TransparentDraw.
+
+
+
+
+
+
+// Form: AVP2 winclientde_impl.cpp cis_TransparentDrawLine (pointer walk, dest = src unless transparent); native
+// 0xc510 inner loop: end-pointer compare, dest addressed as src + (pDest - pSrc) row delta.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ----------------------------------------------------------------- //
+// Renderer changes. Client.exe 0xdae0..0xdf5b (after cis_Term; the static helpers are emitted after
+// their first user). Seed: AVP2-Reconstructed winclientde_impl.cpp (same names and structure);
+// back-evolved to LT1's fixed 16-bit surfaces: the backup records whether it was taken in 5-5-5
+// (flag 4, OURS name) and a 5-5-5 / 5-6-5 change is converted in place on restore.
+// ----------------------------------------------------------------- //
+
+#define SURFFLAG_BACKUP555	4		// OURS name; value [cis_BackupSurface / cis_RestoreSurface]
+
+
+
+
+
+
+
+
+
+
+// The renderer's pixel format decides the 8-bit -> 16-bit palette shifts (5-5-5 or 5-6-5).
+
+
+
+
+
+
+
+
+
+
+
+
+// Memory watch (memorywatch.cpp): the surfaces' pixels, twice for optimized ones.
+
+
+// OURS name for the measured shared read-only native255.0 color scale.
+extern const float g_SurfaceFloatColorScale_OURS = 255.0f;
+
+// SIBLING_SOURCE_GUIDED: definition order/private visibility from Jupiter winclientde_impl.cpp; bodies remain LT1 reconstructions.
+static DDWORD cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
+	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect)
 {
-	CisSurface *pSurface;
-	void* hBuffer;
-	DDWORD surfWidth, surfHeight;
-	long surfPitch;
+	DDWORD y;
+	DDWORD width = (DDWORD)(pSrcRect->right - pSrcRect->left);
+	DDWORD height = (DDWORD)(pSrcRect->bottom - pSrcRect->top);
+	WORD *pSrcLine = pSrc + pSrcRect->top * srcPitch + pSrcRect->left;
+	WORD *pDestLine = pDest + pDestRect->top * destPitch + pDestRect->left;
 
-	if(width == 0 || height == 0 || width > 5000 || height > 5000)
-		return DNULL;
-
-	if(!g_pCisRenderStruct)
-		return DNULL;
-
-	hBuffer = g_pCisRenderStruct->CreateSurface(width, height);
-	if(!hBuffer)
-		return DNULL;
-
-	g_pCisRenderStruct->GetSurfaceInfo(hBuffer, &surfWidth, &surfHeight, &surfPitch);
-
-	pSurface = (CisSurface*)sb_Allocate(&g_SurfaceBank);
-	pSurface->m_hBuffer = hBuffer;
-	pSurface->m_pBackupBuffer = DNULL;
-	pSurface->m_Width = surfWidth;
-	pSurface->m_Height = surfHeight;
-	pSurface->m_Pitch = (DDWORD)surfPitch >> 1;
-	pSurface->m_Flags = 0;
-	pSurface->m_pUserData = DNULL;
-
-	g_Surfaces.AddHead(pSurface);
-	return pSurface;
-}
-
-HSURFACE cis_CreateSurfaceFromPcx(LoadedBitmap *pLoadedBitmap)
-{
-	CisSurface *pSurface;
-
-	// Create a surface for it.
-	pSurface = cis_InternalCreateSurface(pLoadedBitmap->m_Width, pLoadedBitmap->m_Height);
-	if(!pSurface)
+	for(y = 0; y < height; ++y)
 	{
-		return DNULL;
-	}
-
-	cis_InternalBitmapToSurface(pSurface, pLoadedBitmap, DNULL, 0, 0);
-	return (HSURFACE)pSurface;
-}
-
-void cis_InternalBitmapToSurface(CisSurface *pDest,LoadedBitmap *pSrc,DRect *pSrcRect,int destX,int destY) {
- DRect srcRect,destRect;
- DDWORD pitch;
- WORD *pDestBuffer;
- if(pSrcRect) cis_ClipRectsNonScaled(pSrc->m_Width,pSrc->m_Height,pSrcRect->left,pSrcRect->top,pSrcRect->right,pSrcRect->bottom,pDest->m_Width,pDest->m_Height,destX,destY,(LTRect*)&srcRect,(LTRect*)&destRect);
- else cis_ClipRectsNonScaled(pSrc->m_Width,pSrc->m_Height,0,0,pSrc->m_Width,pSrc->m_Height,pDest->m_Width,pDest->m_Height,destX,destY,(LTRect*)&srcRect,(LTRect*)&destRect);
- pDestBuffer=cis_LockSurface(pDest,pitch);
- if(!pDestBuffer) return;
- DBYTE *pSrcLine=pSrc->m_Data+srcRect.top*pSrc->m_Pitch+srcRect.left;
- WORD *pDestLine=pDestBuffer+destRect.top*pitch+destRect.left;
- DDWORD width=srcRect.right-srcRect.left, height=srcRect.bottom-srcRect.top;
- // OURS shift names. Values are the globals used by the retail palette conversion.
- extern DDWORD g_CisRedRightShift,g_CisRedLeftShift,g_CisGreenRightShift,g_CisGreenLeftShift,g_CisBlueRightShift,g_CisBlueLeftShift;
- for(DDWORD y=0;y<height;y++) {
-  DBYTE *pSrcPos=pSrcLine; WORD *pDestPos=pDestLine;
-  DBYTE *pEnd=pSrcPos+width;
-  while(pSrcPos<pEnd) {
-   DBYTE *pColor=&pSrc->m_Palette[*pSrcPos++*3];
-   *pDestPos++=(WORD)(((WORD)(pColor[0]>>g_CisRedRightShift)<<g_CisRedLeftShift)|((WORD)(pColor[1]>>g_CisGreenRightShift)<<g_CisGreenLeftShift)|((WORD)(pColor[2]>>g_CisBlueRightShift)<<g_CisBlueLeftShift));
-  }
-  pSrcLine+=pSrc->m_Pitch; pDestLine+=pitch;
- }
- cis_UnlockSurface(pDest);
-}
-
-DRESULT cis_DeleteSurface(HSURFACE hSurface)
-{
-	CisSurface *pSurface = (CisSurface*)hSurface;
-
-	if(!pSurface)
-	{
-		RETURN_ERROR_PARAM(1, ClientDE::DeleteSurface, DE_ERROR, "(null surface)");
-	}
-
-	if(!g_pCisRenderStruct)
-	{
-		RETURN_ERROR_PARAM(1, ClientDE::DeleteSurface, DE_ERROR, "(renderer not initialized)");
-	}
-
-	if(pSurface == &g_ScreenSurface)
-	{
-	}
-	else
-	{
-		g_Surfaces.RemoveAt(pSurface);
-		cis_DeleteSurfaceBackupBuffer(pSurface);
-		cis_DeleteSurfaceBuffer(pSurface);
-		sb_Free(&g_SurfaceBank, pSurface);
+		memcpy(pDestLine, pSrcLine, width * sizeof(WORD));
+		pSrcLine += srcPitch;
+		pDestLine += destPitch;
 	}
 
 	return LT_OK;
 }
 
-void cis_DeleteSurfaceBuffer(CisSurface *pSurface)
-{
-	if(pSurface->m_hBuffer)
-	{
-		g_pCisRenderStruct->DeleteSurface(pSurface->m_hBuffer);
-		pSurface->m_hBuffer = DNULL;
-	}
-}
-
-void cis_DeleteSurfaceBackupBuffer(CisSurface *pSurface)
-{
-	if(pSurface->m_pBackupBuffer)
-	{
-		dfree(pSurface->m_pBackupBuffer);
-		pSurface->m_pBackupBuffer = DNULL;
-	}
-}
-
-DRESULT cis_GetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR *color)
-{
-    CisSurface *pSurface;
-    WORD *pBuffer;
-    WORD pixel;
-
-    pSurface = (CisSurface*)hSurface;
-    if(!pSurface || x >= pSurface->m_Width || y >= pSurface->m_Height)
-        RETURN_ERROR(1, ClientDE::GetPixel, DE_INVALIDPARAMS);
-
-    pBuffer = (WORD*)g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
-    if(!pBuffer)
-        RETURN_ERROR(1, ClientDE::GetPixel, DE_ERROR);
-
-    pixel = pBuffer[y * pSurface->m_Pitch + x];
-    if(g_pCisRenderStruct->GetBufferFormat())
-    {
-        *color = (g_ColorScale5To8[(pixel >> 10) & 0x1f] << 16) |
-                 (g_ColorScale5To8[(pixel >> 5) & 0x1f] << 8) |
-                  g_ColorScale5To8[pixel & 0x1f];
-    }
-    else
-    {
-        *color = (g_ColorScale5To8[(pixel >> 11) & 0x1f] << 16) |
-                 (g_ColorScale5To8[(pixel >> 6) & 0x1f] << 8) |
-                  g_ColorScale5To8[pixel & 0x1f];
-    }
-
-    g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
-    return LT_OK;
-}
-
-DRESULT cis_SetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR color)
-{
-    CisSurface *pSurface;
-    WORD *pBuffer;
-
-    pSurface = (CisSurface*)hSurface;
-    if(!pSurface || x >= pSurface->m_Width || y >= pSurface->m_Height)
-        RETURN_ERROR(1, ClientDE::GetPixel, DE_INVALIDPARAMS);
-
-    pBuffer = (WORD*)g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
-    if(!pBuffer)
-        RETURN_ERROR(1, ClientDE::GetPixel, DE_ERROR);
-
-    pBuffer[y * pSurface->m_Pitch + x] = cis_ConvertColor(color);
-    g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
-    return LT_OK;
-}
-
-void cis_Init(ClientDE *pClientDE)
-{
-	DDWORD i;
-
-	for(i=0; i < 32; i++)
-		g_ColorScale5To8[i] = (DDWORD)(((float)i * g_SurfaceFloatColorScale_OURS) / 31.0f);
-
-	// Init the interface pointers.
-	pClientDE->CreateColor = cis_CreateColor;
-	pClientDE->DeleteColor = cis_DeleteColor;
-	pClientDE->SetupColor1 = cis_SetupColor1;
-	pClientDE->SetupColor2 = cis_SetupColor2;
-	pClientDE->GetBorderSize = cis_GetBorderSize;
-	pClientDE->OptimizeSurface = cis_OptimizeSurface;
-	pClientDE->UnoptimizeSurface = cis_UnoptimizeSurface;
-	pClientDE->GetScreenSurface = cis_GetScreenSurface;
-	pClientDE->CreateSurfaceFromBitmap = cis_CreateSurfaceFromBitmap;
-	pClientDE->CreateSurface = cis_CreateSurface;
-	pClientDE->DeleteSurface = cis_DeleteSurface;
-	pClientDE->GetSurfaceUserData = cis_GetSurfaceUserData;
-	pClientDE->SetSurfaceUserData = cis_SetSurfaceUserData;
-	pClientDE->GetPixel = cis_GetPixel;
-	pClientDE->SetPixel = cis_SetPixel;
-	pClientDE->GetSurfaceDims = cis_GetSurfaceDims;
-	pClientDE->DrawBitmapToSurface = cis_DrawBitmapToSurface;
-	pClientDE->DrawSurfaceSolidColor = cis_DrawSurfaceSolidColor;
-	pClientDE->DrawSurfaceMasked = cis_DrawSurfaceMasked;
-	pClientDE->DrawSurfaceToSurface = cis_DrawSurfaceToSurface;
-	pClientDE->DrawSurfaceToSurfaceTransparent = cis_DrawSurfaceToSurfaceTransparent;
-	pClientDE->ScaleSurfaceToSurface = cis_ScaleSurfaceToSurface;
-	pClientDE->ScaleSurfaceToSurfaceTransparent = cis_ScaleSurfaceToSurfaceTransparent;
-	pClientDE->ScaleSurfaceToSurfaceSolidColor = cis_ScaleSurfaceToSurfaceSolidColor;
-	pClientDE->WarpSurfaceToSurface = cis_WarpSurfaceToSurface;
-	pClientDE->WarpSurfaceToSurfaceTransparent = cis_WarpSurfaceToSurfaceTransparent;
-	pClientDE->WarpSurfaceToSurfaceSolidColor = cis_WarpSurfaceToSurfaceSolidColor;
-	pClientDE->TransformSurfaceToSurface = cis_TransformSurfaceToSurface;
-	pClientDE->TransformSurfaceToSurfaceTransparent = cis_TransformSurfaceToSurfaceTransparent;
-	pClientDE->FillRect = cis_FillRect;
-	pClientDE->GetEngineHook = cis_GetEngineHook;
-
-	// Init the screen surface.
-	g_ScreenSurface.m_Flags = SURFFLAG_SCREEN;
-
-	// Init the allocators..
-	sb_Init(&g_SurfaceBank, sizeof(CisSurface), 10);
-
-	// Init the mask lookup.
-	memset(g_MaskLookup, 0, sizeof(g_MaskLookup));
-	for(i=0; i < 8; i++)
-		g_MaskLookup[1 << i] = (1 << i) - 1;
-
-	// Init the text manager..
-	tmgr_Init(pClientDE);
-}
-
-HDECOLOR cis_CreateColor(float r, float g, float b, DBOOL bTransparent)
-{
-	HDECOLOR color;
-
-	color = ((DDWORD)(r * g_SurfaceFloatColorScale_OURS) << 16) |
-            ((DDWORD)(g * g_SurfaceFloatColorScale_OURS) << 8) |
-            (DDWORD)(b * g_SurfaceFloatColorScale_OURS);
-	if(bTransparent)
-		color |= COLOR_TRANSPARENCY_MASK;
-
-	return color;
-		}
-
-// Shogo Mac order cis_CreateColor < cis_DeleteColor < cis_SetupColor1; colors are plain values in LT1, so the
-// body is empty (Client.exe call/table target 0x4480, folded with the other empty functions).
-void cis_DeleteColor(HDECOLOR hColor)
-{
-}
-
-HDECOLOR cis_SetupColor1(float r, float g, float b, DBOOL bTransparent)
-{
-	return cis_CreateColor(r, g, b, bTransparent);
-}
-
-HDECOLOR cis_SetupColor2(float r, float g, float b, DBOOL bTransparent)
-{
-	return cis_CreateColor(r, g, b, bTransparent);
-}
-
-DRESULT cis_GetBorderSize(HSURFACE hSurface, HDECOLOR hColor, DRect *pRect)
-{
-    CisSurface *pSurface;
-    WORD *pBuffer;
-    WORD theColor;
-
-    pSurface = (CisSurface*)hSurface;
-    if(!pSurface || !pRect || !pSurface->m_hBuffer)
-        RETURN_ERROR(1, GetBorderSize, DE_INVALIDPARAMS);
-    if(!g_pCisRenderStruct)
-        RETURN_ERROR(1, GetBorderSize, LT_NOTINITIALIZED);
-
-    pBuffer = (WORD*)g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
-    if(!pBuffer)
-        RETURN_ERROR(1, GetBorderSize, DE_ERROR);
-
-    // Retail zeroes the output only for an empty surface. For nonempty surfaces, the
-    // caller's four values are the scan starting counts; AVP2's unconditional clear
-    // is contradicted by Client.exe at 0xbb04.
-    if(!pSurface->m_Width || !pSurface->m_Height)
-        pRect->left = pRect->top = pRect->right = pRect->bottom = 0;
-
-    theColor = cis_ConvertColor(hColor);
-
-    while(pRect->left < (int)pSurface->m_Width &&
-          IsVertSpanSolidColor(pBuffer + pRect->left, theColor,
-                               pSurface->m_Height, pSurface->m_Pitch))
-        ++pRect->left;
-
-    while(pRect->right < (int)pSurface->m_Width &&
-          IsVertSpanSolidColor(pBuffer + (int)pSurface->m_Width - pRect->right - 1,
-                               theColor, pSurface->m_Height, pSurface->m_Pitch))
-        ++pRect->right;
-
-    while(pRect->top < (int)pSurface->m_Height &&
-          IsHorzSpanSolidColor(pBuffer + pRect->top * pSurface->m_Pitch,
-                               theColor, pSurface->m_Width))
-        ++pRect->top;
-
-    while(pRect->bottom < (int)pSurface->m_Height &&
-          IsHorzSpanSolidColor(pBuffer + ((int)pSurface->m_Height - pRect->bottom - 1) *
-                               pSurface->m_Pitch, theColor, pSurface->m_Width))
-        ++pRect->bottom;
-
-    g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
-    return LT_OK;
-}
-
-static int IsVertSpanSolidColor(WORD *pBuf, WORD color, DDWORD height, long pitch)
-{
-    while(height)
-    {
-        if(*pBuf != color)
-            return 0;
-        --height;
-        pBuf += pitch;
-    }
-    return 1;
-}
-
-static int IsHorzSpanSolidColor(WORD *pBuf, WORD color, DDWORD width)
-{
-    while(width)
-    {
-        if(*pBuf++ != color)
-            return 0;
-        --width;
-    }
-    return 1;
-}
-
-DRESULT cis_OptimizeSurface(HSURFACE hSurface,HDECOLOR hTransparentColor) {
- CisSurface *pSurface=(CisSurface*)hSurface;
- if(!pSurface) RETURN_ERROR(1,OptimizeSurface,DE_INVALIDPARAMS);
- pSurface->m_Flags|=SURFFLAG_OPTIMIZED;
- pSurface->m_OptimizedTransparentColor=hTransparentColor;
- if(g_pCisRenderStruct && g_pCisRenderStruct->m_bInitted) {
-  DDWORD color=cis_ConvertColor(hTransparentColor);
-  if(!(pSurface->m_OptimizedTransparentColor & COLOR_TRANSPARENCY_MASK)) color=0xffffffff;
-  return g_pCisRenderStruct->OptimizeSurface(pSurface->m_hBuffer,color)?LT_OK:LT_ERROR;
- }
- return LT_OK;
-}
-
-DRESULT cis_UnoptimizeSurface(HSURFACE hSurface)
-{
-	CisSurface *pSurface;
-
-	if(!hSurface)
-		RETURN_ERROR(1, OptimizeSurface, DE_INVALIDPARAMS);
-
-	pSurface = (CisSurface*)hSurface;
-	if(!(pSurface->m_Flags & SURFFLAG_OPTIMIZED))
-		return LT_OK;
-
-	pSurface->m_Flags &= ~SURFFLAG_OPTIMIZED;
-	if(g_pCisRenderStruct->m_bInitted)
-	{
-		g_pCisRenderStruct->UnoptimizeSurface(pSurface->m_hBuffer);
-		return LT_OK;
-	}
-	else
-	{
-		return LT_OK;
-	}
-}
-
-HSURFACE cis_GetScreenSurface()
-{
-	if(!g_pCisRenderStruct)
-		return DNULL;
-
-	return (HSURFACE)&g_ScreenSurface;
-}
-
-HSURFACE cis_CreateSurfaceFromBitmap(char *pBitmapName) {
- LoadedBitmap *pBitmap=cis_LoadPcx(pBitmapName);
- if(!pBitmap) return DNULL;
- HSURFACE hSurface=cis_CreateSurfaceFromPcx(pBitmap);
- pcx_Destroy(pBitmap);
- return hSurface;
-}
-
-LoadedBitmap *cis_LoadPcx(char *pBitmapName) {
- FileRef_t ref; ref.m_FileType=1; ref.m_pFilename=pBitmapName;
- extern CClientMgr *g_pClientMgr;
- DStream *pStream=cf_OpenFile(g_pClientMgr->m_pFileMgr,&ref);
- if(!pStream) return DNULL;
- LoadedBitmap *pBitmap=pcx_Create(pStream);
- pStream->Release();
- return pBitmap;
-}
-
-HSURFACE cis_CreateSurface(DDWORD width, DDWORD height)
-{
-	return (HSURFACE)cis_InternalCreateSurface(width, height);
-}
-
-void* cis_GetSurfaceUserData(HSURFACE hSurf)
-{
-	if(hSurf)
-	{
-		return ((CisSurface*)hSurf)->m_pUserData;
-	}
-	else
-	{
-		return DNULL;
-	}
-}
-
-void cis_SetSurfaceUserData(HSURFACE hSurf, void *pUserData)
-{
-	if(hSurf)
-	{
-		((CisSurface*)hSurf)->m_pUserData = pUserData;
-	}
-}
-
-void cis_GetSurfaceDims(HSURFACE hSurf, DDWORD *pWidth, DDWORD *pHeight)
-{
-	CisSurface *pSurface = (CisSurface*)hSurf;
-
-	if(pSurface)
-	{
-		if(pWidth)
-			*pWidth = pSurface->m_Width;
-
-		if(pHeight)
-			*pHeight = pSurface->m_Height;
-	}
-	else
-	{
-		*pWidth = *pHeight = 0;
-	}
-}
-
-// Form: AVP2 winclientde_impl.cpp cis_DrawBitmapToSurface (NULL-surface check first); LT1 cis_LoadPcx
-// returns the bitmap, which is destroyed after the copy [STRICT Client.exe 0xbf90].
-DBOOL cis_DrawBitmapToSurface(HSURFACE hDest, char *pSourceBitmapName,
-	DRect *pSrcRect, int destX, int destY)
-{
-	LoadedBitmap *pBitmap;
-	CisSurface *pSurface;
-
-
-	pSurface = (CisSurface*)hDest;
-	if(!pSurface)
-		return DFALSE;
-
-	pBitmap = cis_LoadPcx(pSourceBitmapName);
-	if(!pBitmap)
-		return DFALSE;
-
-	cis_InternalBitmapToSurface(pSurface, pBitmap, pSrcRect, destX, destY);
-	pcx_Destroy(pBitmap);
-	return DTRUE;
-}
-
-DRESULT cis_DrawSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
-	DRect *pSrcRect, int destX, int destY, HDECOLOR hTransColor, HDECOLOR hFillColor)
-{
-	if(!g_pCisRenderStruct)
-		RETURN_ERROR(1, DrawSurfaceSolidColor, LT_NOTINITIALIZED);
-
-	g_TransparentColor.wVal = cis_ConvertColor(hTransColor);
-	g_SolidColor.wVal = cis_ConvertColor(hFillColor);
-	return cis_DoDrawSurfaceToSurface(hDest, hSrc, pSrcRect, destX, destY, cis_SolidColorDraw);
-}
-
-// Form: AVP2 winclientde_impl.cpp cis_SolidColorDrawLine (pointer walk, dest = fill colour unless transparent);
-// native 0xc0f0 inner loop shares the end-pointer / row-delta shape of cis_TransparentDraw.
-DDWORD cis_SolidColorDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
+static DDWORD cis_SolidColorDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect)
 {
 	DDWORD y;
@@ -888,7 +590,76 @@ DDWORD cis_SolidColorDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	return LT_OK;
 }
 
-DRESULT cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
+static DDWORD cis_TransparentDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
+	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect)
+{
+	DDWORD y;
+	DDWORD width = (DDWORD)(pSrcRect->right - pSrcRect->left);
+	DDWORD height = (DDWORD)(pSrcRect->bottom - pSrcRect->top);
+	WORD *pSrcLine = pSrc + pSrcRect->top * srcPitch + pSrcRect->left;
+	WORD *pDestLine = pDest + pDestRect->top * destPitch + pDestRect->left;
+
+	for(y = 0; y < height; ++y)
+	{
+		WORD *pSrcPos = pSrcLine;
+		WORD *pDestPos = pDestLine;
+		WORD *pSrcEnd = pSrcLine + width;
+		while(pSrcPos < pSrcEnd)
+		{
+			if(*pSrcPos != g_TransparentColor.wVal)
+				*pDestPos = *pSrcPos;
+			++pSrcPos;
+			++pDestPos;
+		}
+
+		pSrcLine += srcPitch;
+		pDestLine += destPitch;
+	}
+
+	return LT_OK;
+}
+
+static DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
+	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect)
+{
+	WORD *pMaskData;
+	DDWORD y, width, height, maskMaskX, maskMaskY;
+	DDWORD maskPitch;
+
+	width = (DDWORD)(pSrcRect->right - pSrcRect->left);
+	height = (DDWORD)(pSrcRect->bottom - pSrcRect->top);
+
+	if(!g_pMask || g_pMask->m_Width > 256 || g_pMask->m_Height > 256)
+		RETURN_ERROR(1, MaskedDraw, DE_INVALIDPARAMS);
+
+	maskMaskX = g_MaskLookup[g_pMask->m_Width];
+	maskMaskY = g_MaskLookup[g_pMask->m_Height];
+	if(!maskMaskX || !maskMaskY)
+		RETURN_ERROR(1, MaskedDraw, DE_INVALIDPARAMS);
+
+	pMaskData = cis_LockSurface(g_pMask, maskPitch);
+	if(!pMaskData)
+		RETURN_ERROR(1, MaskedDraw, LT_ERROR);
+
+	for(y = 0; y < height; ++y)
+	{
+		WORD *pSrcLine = pSrc + (pSrcRect->top + y) * srcPitch + pSrcRect->left;
+		WORD *pDestLine = pDest + (pDestRect->top + y) * destPitch + pDestRect->left;
+		WORD *pMaskLine = pMaskData + (((pSrcRect->top + y) & maskMaskY) * maskPitch);
+		DDWORD x, maskX = (DDWORD)pSrcRect->left;
+
+		for(x = 0; x < width; ++x, ++maskX)
+		{
+			if(pSrcLine[x] != g_TransparentColor.wVal)
+				pDestLine[x] = pMaskLine[maskX & maskMaskX];
+		}
+	}
+
+	cis_UnlockSurface(g_pMask);
+	return LT_OK;
+}
+
+static DRESULT cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 	DRect *pSrcRect, int destX, int destY, DrawFn fn)
 {
 	CisSurface *pSrc = (CisSurface*)hSrc;
@@ -957,135 +728,146 @@ DRESULT cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 	RETURN_ERROR(1, DrawSurfaceToSurface, LT_ERROR);
 }
 
-DDWORD cis_OpaqueDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
-	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect)
-{
-	DDWORD y;
-	DDWORD width = (DDWORD)(pSrcRect->right - pSrcRect->left);
-	DDWORD height = (DDWORD)(pSrcRect->bottom - pSrcRect->top);
-	WORD *pSrcLine = pSrc + pSrcRect->top * srcPitch + pSrcRect->left;
-	WORD *pDestLine = pDest + pDestRect->top * destPitch + pDestRect->left;
+static void cis_InternalBitmapToSurface(CisSurface *pDest,LoadedBitmap *pSrc,DRect *pSrcRect,int destX,int destY) {
+ DRect srcRect,destRect;
+ DDWORD pitch;
+ WORD *pDestBuffer;
+ if(pSrcRect) cis_ClipRectsNonScaled(pSrc->m_Width,pSrc->m_Height,pSrcRect->left,pSrcRect->top,pSrcRect->right,pSrcRect->bottom,pDest->m_Width,pDest->m_Height,destX,destY,(LTRect*)&srcRect,(LTRect*)&destRect);
+ else cis_ClipRectsNonScaled(pSrc->m_Width,pSrc->m_Height,0,0,pSrc->m_Width,pSrc->m_Height,pDest->m_Width,pDest->m_Height,destX,destY,(LTRect*)&srcRect,(LTRect*)&destRect);
+ pDestBuffer=cis_LockSurface(pDest,pitch);
+ if(!pDestBuffer) return;
+ DBYTE *pSrcLine=pSrc->m_Data+srcRect.top*pSrc->m_Pitch+srcRect.left;
+ WORD *pDestLine=pDestBuffer+destRect.top*pitch+destRect.left;
+ DDWORD width=srcRect.right-srcRect.left, height=srcRect.bottom-srcRect.top;
+ // OURS shift names. Values are the globals used by the retail palette conversion.
+ extern DDWORD g_CisRedRightShift,g_CisRedLeftShift,g_CisGreenRightShift,g_CisGreenLeftShift,g_CisBlueRightShift,g_CisBlueLeftShift;
+ for(DDWORD y=0;y<height;y++) {
+  DBYTE *pSrcPos=pSrcLine; WORD *pDestPos=pDestLine;
+  DBYTE *pEnd=pSrcPos+width;
+  while(pSrcPos<pEnd) {
+   DBYTE *pColor=&pSrc->m_Palette[*pSrcPos++*3];
+   *pDestPos++=(WORD)(((WORD)(pColor[0]>>g_CisRedRightShift)<<g_CisRedLeftShift)|((WORD)(pColor[1]>>g_CisGreenRightShift)<<g_CisGreenLeftShift)|((WORD)(pColor[2]>>g_CisBlueRightShift)<<g_CisBlueLeftShift));
+  }
+  pSrcLine+=pSrc->m_Pitch; pDestLine+=pitch;
+ }
+ cis_UnlockSurface(pDest);
+}
 
-	for(y = 0; y < height; ++y)
+static DRESULT cis_InternalWarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
+	DWarpPt *pCoords, int nCoords, WarpDrawFn fn)
+{
+	CisSurface *pSrc, *pDest;
+	int i;
+	int bIsVisible;
+	WarpCoords leftCoords[1000], rightCoords[1000];	// LT1 retail: two 1000-entry tables, 12-byte stride.
+	DDWORD minY, maxY;
+
+
+	pSrc = (CisSurface*)hSrc;
+	pDest = (CisSurface*)hDest;
+	if(!pSrc || !pDest)
+		RETURN_ERROR(1, InternalWarpSurfaceToSurface, DE_INVALIDPARAMS);
+
+	// Make sure they specified the coordinates correctly.
+	if(nCoords > MAX_WARP_POINTS)
+		nCoords = MAX_WARP_POINTS;
+
+	if(nCoords < 3)
+		RETURN_ERROR_PARAM(1, InternalWarpSurfaceToSurface, DE_INVALIDPARAMS, "nCoords < 3");
+
+	// Clamp the source coordinates.
+	for(i=0; i < nCoords; i++)
 	{
-		memcpy(pDestLine, pSrcLine, width * sizeof(WORD));
-		pSrcLine += srcPitch;
-		pDestLine += destPitch;
+		pCoords[i].source_x = LTCLAMP(pCoords[i].source_x, 0.0f, (float)(pSrc->m_Width-1));
+		pCoords[i].source_y = LTCLAMP(pCoords[i].source_y, 0.0f, (float)(pSrc->m_Height-1));
 	}
 
-	return LT_OK;
+	// Clip the dest coordinates..
+	bIsVisible = cis_Clip2dPoly((LTWarpPt*&)pCoords, nCoords, 0.0f, 0.0f,
+		(float)(pDest->m_Width-1), (float)(pDest->m_Height-1));
+	if(!bIsVisible)
+		return LT_OK;
+
+	// Get the warp coordinates into the lookup tables.
+	cis_GetWarpCoordinates(leftCoords, rightCoords, (LTWarpPt*)pCoords, nCoords, minY, maxY);
+
+	// Draw it.
+	return fn(pDest, pSrc, leftCoords, rightCoords, minY, maxY);
 }
 
-// Form: AVP2 winclientde_impl.cpp cis_TransparentDrawLine (pointer walk, dest = src unless transparent); native
-// 0xc510 inner loop: end-pointer compare, dest addressed as src + (pDest - pSrc) row delta.
-DDWORD cis_TransparentDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
-	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect)
+static DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
+	DFloatPt *pRotOrigin, int destX, int destY, float angle, float scaleX, float scaleY,
+	int bTransparent, HDECOLOR tColor)
 {
-	DDWORD y;
-	DDWORD width = (DDWORD)(pSrcRect->right - pSrcRect->left);
-	DDWORD height = (DDWORD)(pSrcRect->bottom - pSrcRect->top);
-	WORD *pSrcLine = pSrc + pSrcRect->top * srcPitch + pSrcRect->left;
-	WORD *pDestLine = pDest + pDestRect->top * destPitch + pDestRect->left;
+	CisSurface *pSrc, *pDest;
+	DFloatPt rotOrigin;
+	float ca, sa;
+	DWarpPt warpPoints[4];
+	DFloatPt points[4], translate, shiftBack;
+	int i;
 
-	for(y = 0; y < height; ++y)
+	pSrc = (CisSurface*)hSrc;
+	pDest = (CisSurface*)hDest;
+	if(!pSrc || !pDest)
+		RETURN_ERROR(1, InternalTransformSurfaceToSurface, DE_INVALIDPARAMS);
+
+	if(pRotOrigin)
 	{
-		WORD *pSrcPos = pSrcLine;
-		WORD *pDestPos = pDestLine;
-		WORD *pSrcEnd = pSrcLine + width;
-		while(pSrcPos < pSrcEnd)
-		{
-			if(*pSrcPos != g_TransparentColor.wVal)
-				*pDestPos = *pSrcPos;
-			++pSrcPos;
-			++pDestPos;
-		}
-
-		pSrcLine += srcPitch;
-		pDestLine += destPitch;
+		rotOrigin = *pRotOrigin;
+	}
+	else
+	{
+		rotOrigin.x = (float)destX + (float)pSrc->m_Width * 0.5f;
+		rotOrigin.y = (float)destY + (float)pSrc->m_Height * 0.5f;
 	}
 
-	return LT_OK;
-}
 
-DRESULT cis_DrawSurfaceMasked(HSURFACE hDest, HSURFACE hSrc, HSURFACE hMask,
-	DRect *pSrcRect, int destX, int destY, HDECOLOR hColor)
-{
-	if(!g_pCisRenderStruct)
-		RETURN_ERROR(1, DrawSurfaceMasked, LT_NOTINITIALIZED);
+	// Setup the points at the rotation origin.
+	translate.x = (float)destX - rotOrigin.x;
+	translate.y = (float)destY - rotOrigin.y;
+	points[0].x = translate.x;
+	points[0].y = translate.y;
+	points[1].x = translate.x + (float)pSrc->m_Width;
+	points[1].y = translate.y;
+	points[2].x = translate.x + (float)pSrc->m_Width;
+	points[2].y = translate.y + (float)pSrc->m_Height;
+	points[3].x = translate.x;
+	points[3].y = translate.y + (float)pSrc->m_Height;
 
-	g_pMask = (CisSurface*)hMask;
-	g_TransparentColor.wVal = cis_ConvertColor(hColor);
-	return cis_DoDrawSurfaceToSurface(hDest, hSrc, pSrcRect, destX, destY, cis_MaskedDraw);
-}
+	// Scale, rotate, and shift them back to the destX, destY offsets.
+	ca = (float)cos(angle);
+	sa = (float)sin(angle);
 
-DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
-	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect)
-{
-	WORD *pMaskData;
-	DDWORD y, width, height, maskMaskX, maskMaskY;
-	DDWORD maskPitch;
+	shiftBack.x = -translate.x + (float)destX;
+	shiftBack.y = -translate.y + (float)destY;
 
-	width = (DDWORD)(pSrcRect->right - pSrcRect->left);
-	height = (DDWORD)(pSrcRect->bottom - pSrcRect->top);
-
-	if(!g_pMask || g_pMask->m_Width > 256 || g_pMask->m_Height > 256)
-		RETURN_ERROR(1, MaskedDraw, DE_INVALIDPARAMS);
-
-	maskMaskX = g_MaskLookup[g_pMask->m_Width];
-	maskMaskY = g_MaskLookup[g_pMask->m_Height];
-	if(!maskMaskX || !maskMaskY)
-		RETURN_ERROR(1, MaskedDraw, DE_INVALIDPARAMS);
-
-	pMaskData = cis_LockSurface(g_pMask, maskPitch);
-	if(!pMaskData)
-		RETURN_ERROR(1, MaskedDraw, LT_ERROR);
-
-	for(y = 0; y < height; ++y)
+	for(i=0; i < 4; i++)
 	{
-		WORD *pSrcLine = pSrc + (pSrcRect->top + y) * srcPitch + pSrcRect->left;
-		WORD *pDestLine = pDest + (pDestRect->top + y) * destPitch + pDestRect->left;
-		WORD *pMaskLine = pMaskData + (((pSrcRect->top + y) & maskMaskY) * maskPitch);
-		DDWORD x, maskX = (DDWORD)pSrcRect->left;
+		points[i].x *= scaleX;
+		points[i].y *= scaleY;
 
-		for(x = 0; x < width; ++x, ++maskX)
-		{
-			if(pSrcLine[x] != g_TransparentColor.wVal)
-				pDestLine[x] = pMaskLine[maskX & maskMaskX];
-		}
+		warpPoints[i].dest_x = (ca * points[i].x) - (sa * points[i].y);
+		warpPoints[i].dest_y = (sa * points[i].x) + (ca * points[i].y);
+		warpPoints[i].dest_x += shiftBack.x;
+		warpPoints[i].dest_y += shiftBack.y;
 	}
 
-	cis_UnlockSurface(g_pMask);
-	return LT_OK;
+	warpPoints[0].source_x = warpPoints[0].source_y = 0.0f;
+	warpPoints[1].source_x = (float)(pSrc->m_Width-1);
+	warpPoints[1].source_y = 0.0f;
+	warpPoints[2].source_x = (float)(pSrc->m_Width-1);
+	warpPoints[2].source_y = (float)(pSrc->m_Height-1);
+	warpPoints[3].source_x = 0.0f;
+	warpPoints[3].source_y = (float)(pSrc->m_Height - 1);
+
+	// Run this case if any of the above fails
+	if(bTransparent)
+		return cis_WarpSurfaceToSurfaceTransparent(hDest, hSrc, warpPoints, 4, tColor);
+	else
+		return cis_WarpSurfaceToSurface(hDest, hSrc, warpPoints, 4);
 }
 
-DRESULT cis_DrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY)
-{
-	if(!g_pCisRenderStruct)
-		RETURN_ERROR(1, DrawSurfaceToSurface, LT_NOTINITIALIZED);
-
-	return cis_DoDrawSurfaceToSurface(hDest, hSrc, pSrcRect, destX, destY, cis_OpaqueDraw);
-}
-
-DRESULT cis_DrawSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
-	DRect *pSrcRect, int destX, int destY, HDECOLOR hColor)
-{
-	if(!g_pCisRenderStruct)
-		RETURN_ERROR(1, DrawSurfaceToSurfaceTransparent, LT_NOTINITIALIZED);
-
-	g_TransparentColor.wVal = cis_ConvertColor(hColor);
-	return cis_DoDrawSurfaceToSurface(hDest, hSrc, pSrcRect, destX, destY, cis_TransparentDraw);
-}
-
-DRESULT cis_ScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
-	DRect *pDestRect, DRect *pSrcRect)
-{
-	if(!g_pCisRenderStruct)
-		RETURN_ERROR(4, ScaleSurfaceToSurface, LT_NOTINITIALIZED);
-
-	return cis_InternalScaleSurfaceToSurface(hDest, hSrc, pDestRect, pSrcRect, 1, DNULL, DNULL);
-}
-
-DRESULT cis_InternalScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect, DRect *pSrcRect, int tType, HDECOLOR tColor, HDECOLOR fillColor)
+static DRESULT cis_InternalScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect, DRect *pSrcRect, int tType, HDECOLOR tColor, HDECOLOR fillColor)
 {
 	DRect destRect, srcRect;
 	CisSurface *pSrc, *pDest;
@@ -1179,260 +961,55 @@ DRESULT cis_InternalScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *
 		return cis_WarpSurfaceToSurfaceSolidColor(hDest, hSrc, warpPoints, 4, tColor, fillColor);
 }
 
-DRESULT cis_ScaleSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
-	DRect *pDestRect, DRect *pSrcRect, HDECOLOR hColor)
+static void cis_DeleteSurfaceBuffer(CisSurface *pSurface)
 {
-	if(!g_pCisRenderStruct)
-		RETURN_ERROR(1, ScaleSurfaceToSurfaceTransparent, LT_NOTINITIALIZED);
-
-	cis_SetTransparentColor(hColor);
-	return cis_InternalScaleSurfaceToSurface(hDest, hSrc, pDestRect, pSrcRect, 0, hColor, DNULL);
-}
-
-DRESULT cis_ScaleSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
-	DRect *pDestRect, DRect *pSrcRect, HDECOLOR hTransColor, HDECOLOR hFillColor)
-{
-	if(!g_pCisRenderStruct)
-		RETURN_ERROR(1, ScaleSurfaceToSurfaceSolidColor, LT_NOTINITIALIZED);
-
-	return cis_InternalScaleSurfaceToSurface(hDest, hSrc, pDestRect, pSrcRect, 2, hTransColor, hFillColor);
-}
-
-DRESULT cis_WarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords)
-{
-	if(!g_pCisRenderStruct)
-		RETURN_ERROR(1, WarpSurfaceToSurfaceTransparent, LT_NOTINITIALIZED);
-
-	return cis_InternalWarpSurfaceToSurface(hDest, hSrc, pCoords, nCoords, cis_DrawWarp);
-}
-
-DRESULT cis_InternalWarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
-	DWarpPt *pCoords, int nCoords, WarpDrawFn fn)
-{
-	CisSurface *pSrc, *pDest;
-	int i;
-	int bIsVisible;
-	WarpCoords leftCoords[1000], rightCoords[1000];	// LT1 retail: two 1000-entry tables, 12-byte stride.
-	DDWORD minY, maxY;
-
-
-	pSrc = (CisSurface*)hSrc;
-	pDest = (CisSurface*)hDest;
-	if(!pSrc || !pDest)
-		RETURN_ERROR(1, InternalWarpSurfaceToSurface, DE_INVALIDPARAMS);
-
-	// Make sure they specified the coordinates correctly.
-	if(nCoords > MAX_WARP_POINTS)
-		nCoords = MAX_WARP_POINTS;
-
-	if(nCoords < 3)
-		RETURN_ERROR_PARAM(1, InternalWarpSurfaceToSurface, DE_INVALIDPARAMS, "nCoords < 3");
-
-	// Clamp the source coordinates.
-	for(i=0; i < nCoords; i++)
+	if(pSurface->m_hBuffer)
 	{
-		pCoords[i].source_x = LTCLAMP(pCoords[i].source_x, 0.0f, (float)(pSrc->m_Width-1));
-		pCoords[i].source_y = LTCLAMP(pCoords[i].source_y, 0.0f, (float)(pSrc->m_Height-1));
+		g_pCisRenderStruct->DeleteSurface(pSurface->m_hBuffer);
+		pSurface->m_hBuffer = DNULL;
 	}
-
-	// Clip the dest coordinates..
-	bIsVisible = cis_Clip2dPoly((LTWarpPt*&)pCoords, nCoords, 0.0f, 0.0f,
-		(float)(pDest->m_Width-1), (float)(pDest->m_Height-1));
-	if(!bIsVisible)
-		return LT_OK;
-
-	// Get the warp coordinates into the lookup tables.
-	cis_GetWarpCoordinates(leftCoords, rightCoords, (LTWarpPt*)pCoords, nCoords, minY, maxY);
-
-	// Draw it.
-	return fn(pDest, pSrc, leftCoords, rightCoords, minY, maxY);
 }
 
-DRESULT cis_WarpSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
-	DWarpPt *pCoords, int nCoords, HDECOLOR hColor)
+static void cis_DeleteSurfaceBackupBuffer(CisSurface *pSurface)
 {
-	if(!g_pCisRenderStruct)
-		RETURN_ERROR(1, WarpSurfaceToSurfaceTransparent, LT_NOTINITIALIZED);
-
-	cis_SetTransparentColor(hColor);
-	return cis_InternalWarpSurfaceToSurface(hDest, hSrc, pCoords, nCoords, cis_DrawWarpTransparent);
-}
-
-DRESULT cis_WarpSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
-	DWarpPt *pCoords, int nCoords, HDECOLOR hTransColor, HDECOLOR hFillColor)
-{
-	if(!g_pCisRenderStruct)
-		RETURN_ERROR(1, WarpSurfaceToSurfaceSolidColor, LT_NOTINITIALIZED);
-
-	cis_SetTransparentColor(hTransColor);
-	cis_SetSolidColor(hFillColor);
-	return cis_InternalWarpSurfaceToSurface(hDest, hSrc, pCoords, nCoords, cis_DrawWarpSolidColor);
-}
-
-DRESULT cis_TransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
-	DFloatPt *pRotOrigin, int destX, int destY, float angle, float scaleX, float scaleY)
-{
-	if(!g_pCisRenderStruct)
-		RETURN_ERROR(1, TransformSurfaceToSurface, LT_NOTINITIALIZED);
-
-	return cis_InternalTransformSurfaceToSurface(hDest, hSrc, pRotOrigin, destX, destY,
-		angle, scaleX, scaleY, DFALSE, 0);
-}
-
-DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
-	DFloatPt *pRotOrigin, int destX, int destY, float angle, float scaleX, float scaleY,
-	int bTransparent, HDECOLOR tColor)
-{
-	CisSurface *pSrc, *pDest;
-	DFloatPt rotOrigin;
-	float ca, sa;
-	DWarpPt warpPoints[4];
-	DFloatPt points[4], translate, shiftBack;
-	int i;
-
-	pSrc = (CisSurface*)hSrc;
-	pDest = (CisSurface*)hDest;
-	if(!pSrc || !pDest)
-		RETURN_ERROR(1, InternalTransformSurfaceToSurface, DE_INVALIDPARAMS);
-
-	if(pRotOrigin)
+	if(pSurface->m_pBackupBuffer)
 	{
-		rotOrigin = *pRotOrigin;
+		dfree(pSurface->m_pBackupBuffer);
+		pSurface->m_pBackupBuffer = DNULL;
 	}
+}
+
+static BOOL cis_BackupSurface(CisSurface *pSurface)
+{
+	DDWORD y;
+	WORD *pSrcBuffer;
+
+	if(g_pCisRenderStruct->GetBufferFormat() == 1)
+		pSurface->m_Flags |= SURFFLAG_BACKUP555;
 	else
+		pSurface->m_Flags &= ~SURFFLAG_BACKUP555;
+
+	// Setup the backup buffer.
+	pSurface->m_pBackupBuffer = (DBYTE*)dalloc(sizeof(WORD) * pSurface->m_Width * pSurface->m_Height);
+
+	// Copy the pixels over.
+	pSrcBuffer = (WORD*)g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
+	if(!pSrcBuffer)
+		return FALSE;
+
+	for(y=0; y < pSurface->m_Height; y++)
 	{
-		rotOrigin.x = (float)destX + (float)pSrc->m_Width * 0.5f;
-		rotOrigin.y = (float)destY + (float)pSrc->m_Height * 0.5f;
+		memcpy(&((WORD*)pSurface->m_pBackupBuffer)[y*pSurface->m_Width], &pSrcBuffer[y*pSurface->m_Pitch],
+			pSurface->m_Width*2);
 	}
 
+	g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
 
-	// Setup the points at the rotation origin.
-	translate.x = (float)destX - rotOrigin.x;
-	translate.y = (float)destY - rotOrigin.y;
-	points[0].x = translate.x;
-	points[0].y = translate.y;
-	points[1].x = translate.x + (float)pSrc->m_Width;
-	points[1].y = translate.y;
-	points[2].x = translate.x + (float)pSrc->m_Width;
-	points[2].y = translate.y + (float)pSrc->m_Height;
-	points[3].x = translate.x;
-	points[3].y = translate.y + (float)pSrc->m_Height;
+	// Get rid of the buffer.
+	cis_DeleteSurfaceBuffer(pSurface);
 
-	// Scale, rotate, and shift them back to the destX, destY offsets.
-	ca = (float)cos(angle);
-	sa = (float)sin(angle);
-
-	shiftBack.x = -translate.x + (float)destX;
-	shiftBack.y = -translate.y + (float)destY;
-
-	for(i=0; i < 4; i++)
-	{
-		points[i].x *= scaleX;
-		points[i].y *= scaleY;
-
-		warpPoints[i].dest_x = (ca * points[i].x) - (sa * points[i].y);
-		warpPoints[i].dest_y = (sa * points[i].x) + (ca * points[i].y);
-		warpPoints[i].dest_x += shiftBack.x;
-		warpPoints[i].dest_y += shiftBack.y;
-	}
-
-	warpPoints[0].source_x = warpPoints[0].source_y = 0.0f;
-	warpPoints[1].source_x = (float)(pSrc->m_Width-1);
-	warpPoints[1].source_y = 0.0f;
-	warpPoints[2].source_x = (float)(pSrc->m_Width-1);
-	warpPoints[2].source_y = (float)(pSrc->m_Height-1);
-	warpPoints[3].source_x = 0.0f;
-	warpPoints[3].source_y = (float)(pSrc->m_Height - 1);
-
-	// Run this case if any of the above fails
-	if(bTransparent)
-		return cis_WarpSurfaceToSurfaceTransparent(hDest, hSrc, warpPoints, 4, tColor);
-	else
-		return cis_WarpSurfaceToSurface(hDest, hSrc, warpPoints, 4);
+	return TRUE;
 }
-
-DRESULT cis_TransformSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
-	DFloatPt *pRotOrigin, int destX, int destY, float angle, float scaleX, float scaleY,
-	HDECOLOR hColor)
-{
-	if(!g_pCisRenderStruct)
-		RETURN_ERROR(1, TransformSurfaceToSurfaceTransparent, LT_NOTINITIALIZED);
-
-	cis_SetTransparentColor(hColor);
-	return cis_InternalTransformSurfaceToSurface(hDest, hSrc, pRotOrigin, destX, destY,
-		angle, scaleX, scaleY, DTRUE, hColor);
-}
-
-DRESULT cis_FillRect(HSURFACE hDest,DRect *pRect,HDECOLOR hColor) {
- DRect theRect,tempRect;
- CisSurface *pDest=(CisSurface*)hDest;
- DDWORD pitch;
- if(!g_pCisRenderStruct) RETURN_ERROR(1,FillRect,LT_NOTINITIALIZED);
- if(!pDest) RETURN_ERROR(1,FillRect,DE_INVALIDPARAMS);
- if(pRect) {
-  tempRect.left=tempRect.top=0; tempRect.right=pDest->m_Width; tempRect.bottom=pDest->m_Height;
-  if(!cis_RectIntersection((LTRect*)&theRect,(LTRect*)&tempRect,(LTRect*)pRect)) return LT_OK;
- } else { theRect.left=theRect.top=0; theRect.right=pDest->m_Width; theRect.bottom=pDest->m_Height; }
- WORD color=cis_ConvertColor(hColor);
- WORD *pData=cis_LockSurface(pDest,pitch);
- if(!pData) RETURN_ERROR(1,FillRect,LT_ERROR);
- WORD *pLine=pData+theRect.top*pitch+theRect.left;
- for(int y=theRect.top;y<theRect.bottom;y++) {
-  WORD *pPos=pLine;
-  for(int x=theRect.left;x<theRect.right;x++) *pPos++=color;
-  pLine+=pitch;
- }
- cis_UnlockSurface(pDest);
- return LT_OK;
-}
-
-DRESULT cis_GetEngineHook(char *pName,void **pData)
-{
- if(stricmp(pName,"hwnd")==0) {
-  *pData=g_ClientGlob.m_hMainWnd;
-  return LT_OK;
- } else if(stricmp(pName,"cres_hinstance")==0) {
-  return bm_GetInstanceHandle(g_ClientGlob.m_pClientMgr->m_hClientResourceModule,pData);
- }
- return LT_ERROR;
-}
-
-void cis_Term()
-{
- cis_DeleteSurfaces();
- sb_Term(&g_SurfaceBank);
- tmgr_Term();
- g_pCisRenderStruct=DNULL;
-}
-
-
-// ----------------------------------------------------------------- //
-// Renderer changes. Client.exe 0xdae0..0xdf5b (after cis_Term; the static helpers are emitted after
-// their first user). Seed: AVP2-Reconstructed winclientde_impl.cpp (same names and structure);
-// back-evolved to LT1's fixed 16-bit surfaces: the backup records whether it was taken in 5-5-5
-// (flag 4, OURS name) and a 5-5-5 / 5-6-5 change is converted in place on restore.
-// ----------------------------------------------------------------- //
-
-#define SURFFLAG_BACKUP555	4		// OURS name; value [cis_BackupSurface / cis_RestoreSurface]
-
-void cis_DeleteSurfaces()
-{
-	GPOS pos;
-	CisSurface *pSurface;
-
-	for(pos=g_Surfaces; pos; )
-	{
-		pSurface = g_Surfaces.GetNext(pos);
-
-		cis_DeleteSurfaceBackupBuffer(pSurface);
-		cis_DeleteSurfaceBuffer(pSurface);
-
-		sb_Free(&g_SurfaceBank, pSurface);
-	}
-
-	g_Surfaces.RemoveAll();
-}
-
 
 static BOOL cis_RestoreSurface(CisSurface *pSurface)
 {
@@ -1505,6 +1082,21 @@ static BOOL cis_RestoreSurface(CisSurface *pSurface)
 	return TRUE;
 }
 
+static BOOL cis_BackupSurfaces()
+{
+	GPOS pos;
+	CisSurface *pSurface;
+
+	for(pos=g_Surfaces; pos; )
+	{
+		pSurface = g_Surfaces.GetNext(pos);
+
+		if(!cis_BackupSurface(pSurface))
+			return FALSE;
+	}
+
+	return TRUE;
+}
 
 static BOOL cis_RestoreSurfaces()
 {
@@ -1522,8 +1114,588 @@ static BOOL cis_RestoreSurfaces()
 	return TRUE;
 }
 
+static void cis_DeleteSurfaces()
+{
+	GPOS pos;
+	CisSurface *pSurface;
 
-// The renderer's pixel format decides the 8-bit -> 16-bit palette shifts (5-5-5 or 5-6-5).
+	for(pos=g_Surfaces; pos; )
+	{
+		pSurface = g_Surfaces.GetNext(pos);
+
+		cis_DeleteSurfaceBackupBuffer(pSurface);
+		cis_DeleteSurfaceBuffer(pSurface);
+
+		sb_Free(&g_SurfaceBank, pSurface);
+	}
+
+	g_Surfaces.RemoveAll();
+}
+
+CisSurface* cis_InternalCreateSurface(DDWORD width, DDWORD height)
+{
+	CisSurface *pSurface;
+	void* hBuffer;
+	DDWORD surfWidth, surfHeight;
+	long surfPitch;
+
+	if(width == 0 || height == 0 || width > 5000 || height > 5000)
+		return DNULL;
+
+	if(!g_pCisRenderStruct)
+		return DNULL;
+
+	hBuffer = g_pCisRenderStruct->CreateSurface(width, height);
+	if(!hBuffer)
+		return DNULL;
+
+	g_pCisRenderStruct->GetSurfaceInfo(hBuffer, &surfWidth, &surfHeight, &surfPitch);
+
+	pSurface = (CisSurface*)sb_Allocate(&g_SurfaceBank);
+	pSurface->m_hBuffer = hBuffer;
+	pSurface->m_pBackupBuffer = DNULL;
+	pSurface->m_Width = surfWidth;
+	pSurface->m_Height = surfHeight;
+	pSurface->m_Pitch = (DDWORD)surfPitch >> 1;
+	pSurface->m_Flags = 0;
+	pSurface->m_pUserData = DNULL;
+
+	g_Surfaces.AddHead(pSurface);
+	return pSurface;
+}
+
+static HDECOLOR cis_CreateColor(float r, float g, float b, DBOOL bTransparent)
+{
+	HDECOLOR color;
+
+	color = ((DDWORD)(r * g_SurfaceFloatColorScale_OURS) << 16) |
+            ((DDWORD)(g * g_SurfaceFloatColorScale_OURS) << 8) |
+            (DDWORD)(b * g_SurfaceFloatColorScale_OURS);
+	if(bTransparent)
+		color |= COLOR_TRANSPARENCY_MASK;
+
+	return color;
+		}
+
+static void cis_DeleteColor(HDECOLOR hColor)
+{
+}
+
+static HDECOLOR cis_SetupColor1(float r, float g, float b, DBOOL bTransparent)
+{
+	return cis_CreateColor(r, g, b, bTransparent);
+}
+
+static HDECOLOR cis_SetupColor2(float r, float g, float b, DBOOL bTransparent)
+{
+	return cis_CreateColor(r, g, b, bTransparent);
+}
+
+static int IsVertSpanSolidColor(WORD *pBuf, WORD color, DDWORD height, long pitch)
+{
+    while(height)
+    {
+        if(*pBuf != color)
+            return 0;
+        --height;
+        pBuf += pitch;
+    }
+    return 1;
+}
+
+static int IsHorzSpanSolidColor(WORD *pBuf, WORD color, DDWORD width)
+{
+    while(width)
+    {
+        if(*pBuf++ != color)
+            return 0;
+        --width;
+    }
+    return 1;
+}
+
+static DRESULT cis_GetBorderSize(HSURFACE hSurface, HDECOLOR hColor, DRect *pRect)
+{
+    CisSurface *pSurface;
+    WORD *pBuffer;
+    WORD theColor;
+
+    pSurface = (CisSurface*)hSurface;
+    if(!pSurface || !pRect || !pSurface->m_hBuffer)
+        RETURN_ERROR(1, GetBorderSize, DE_INVALIDPARAMS);
+    if(!g_pCisRenderStruct)
+        RETURN_ERROR(1, GetBorderSize, LT_NOTINITIALIZED);
+
+    pBuffer = (WORD*)g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
+    if(!pBuffer)
+        RETURN_ERROR(1, GetBorderSize, DE_ERROR);
+
+    // Retail zeroes the output only for an empty surface. For nonempty surfaces, the
+    // caller's four values are the scan starting counts; AVP2's unconditional clear
+    // is contradicted by Client.exe at 0xbb04.
+    if(!pSurface->m_Width || !pSurface->m_Height)
+        pRect->left = pRect->top = pRect->right = pRect->bottom = 0;
+
+    theColor = cis_ConvertColor(hColor);
+
+    while(pRect->left < (int)pSurface->m_Width &&
+          IsVertSpanSolidColor(pBuffer + pRect->left, theColor,
+                               pSurface->m_Height, pSurface->m_Pitch))
+        ++pRect->left;
+
+    while(pRect->right < (int)pSurface->m_Width &&
+          IsVertSpanSolidColor(pBuffer + (int)pSurface->m_Width - pRect->right - 1,
+                               theColor, pSurface->m_Height, pSurface->m_Pitch))
+        ++pRect->right;
+
+    while(pRect->top < (int)pSurface->m_Height &&
+          IsHorzSpanSolidColor(pBuffer + pRect->top * pSurface->m_Pitch,
+                               theColor, pSurface->m_Width))
+        ++pRect->top;
+
+    while(pRect->bottom < (int)pSurface->m_Height &&
+          IsHorzSpanSolidColor(pBuffer + ((int)pSurface->m_Height - pRect->bottom - 1) *
+                               pSurface->m_Pitch, theColor, pSurface->m_Width))
+        ++pRect->bottom;
+
+    g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
+    return LT_OK;
+}
+
+static DRESULT cis_OptimizeSurface(HSURFACE hSurface,HDECOLOR hTransparentColor) {
+ CisSurface *pSurface=(CisSurface*)hSurface;
+ if(!pSurface) RETURN_ERROR(1,OptimizeSurface,DE_INVALIDPARAMS);
+ pSurface->m_Flags|=SURFFLAG_OPTIMIZED;
+ pSurface->m_OptimizedTransparentColor=hTransparentColor;
+ if(g_pCisRenderStruct && g_pCisRenderStruct->m_bInitted) {
+  DDWORD color=cis_ConvertColor(hTransparentColor);
+  if(!(pSurface->m_OptimizedTransparentColor & COLOR_TRANSPARENCY_MASK)) color=0xffffffff;
+  return g_pCisRenderStruct->OptimizeSurface(pSurface->m_hBuffer,color)?LT_OK:LT_ERROR;
+ }
+ return LT_OK;
+}
+
+static DRESULT cis_UnoptimizeSurface(HSURFACE hSurface)
+{
+	CisSurface *pSurface;
+
+	if(!hSurface)
+		RETURN_ERROR(1, OptimizeSurface, DE_INVALIDPARAMS);
+
+	pSurface = (CisSurface*)hSurface;
+	if(!(pSurface->m_Flags & SURFFLAG_OPTIMIZED))
+		return LT_OK;
+
+	pSurface->m_Flags &= ~SURFFLAG_OPTIMIZED;
+	if(g_pCisRenderStruct->m_bInitted)
+	{
+		g_pCisRenderStruct->UnoptimizeSurface(pSurface->m_hBuffer);
+		return LT_OK;
+	}
+	else
+	{
+		return LT_OK;
+	}
+}
+
+static HSURFACE cis_GetScreenSurface()
+{
+	if(!g_pCisRenderStruct)
+		return DNULL;
+
+	return (HSURFACE)&g_ScreenSurface;
+}
+
+LoadedBitmap *cis_LoadPcx(char *pBitmapName) {
+ FileRef_t ref; ref.m_FileType=1; ref.m_pFilename=pBitmapName;
+ extern CClientMgr *g_pClientMgr;
+ DStream *pStream=cf_OpenFile(g_pClientMgr->m_pFileMgr,&ref);
+ if(!pStream) return DNULL;
+ LoadedBitmap *pBitmap=pcx_Create(pStream);
+ pStream->Release();
+ return pBitmap;
+}
+
+HSURFACE cis_CreateSurfaceFromPcx(LoadedBitmap *pLoadedBitmap)
+{
+	CisSurface *pSurface;
+
+	// Create a surface for it.
+	pSurface = cis_InternalCreateSurface(pLoadedBitmap->m_Width, pLoadedBitmap->m_Height);
+	if(!pSurface)
+	{
+		return DNULL;
+	}
+
+	cis_InternalBitmapToSurface(pSurface, pLoadedBitmap, DNULL, 0, 0);
+	return (HSURFACE)pSurface;
+}
+
+static HSURFACE cis_CreateSurfaceFromBitmap(char *pBitmapName) {
+ LoadedBitmap *pBitmap=cis_LoadPcx(pBitmapName);
+ if(!pBitmap) return DNULL;
+ HSURFACE hSurface=cis_CreateSurfaceFromPcx(pBitmap);
+ pcx_Destroy(pBitmap);
+ return hSurface;
+}
+
+static HSURFACE cis_CreateSurface(DDWORD width, DDWORD height)
+{
+	return (HSURFACE)cis_InternalCreateSurface(width, height);
+}
+
+DRESULT cis_DeleteSurface(HSURFACE hSurface)
+{
+	CisSurface *pSurface = (CisSurface*)hSurface;
+
+	if(!pSurface)
+	{
+		RETURN_ERROR_PARAM(1, ClientDE::DeleteSurface, DE_ERROR, "(null surface)");
+	}
+
+	if(!g_pCisRenderStruct)
+	{
+		RETURN_ERROR_PARAM(1, ClientDE::DeleteSurface, DE_ERROR, "(renderer not initialized)");
+	}
+
+	if(pSurface == &g_ScreenSurface)
+	{
+	}
+	else
+	{
+		g_Surfaces.RemoveAt(pSurface);
+		cis_DeleteSurfaceBackupBuffer(pSurface);
+		cis_DeleteSurfaceBuffer(pSurface);
+		sb_Free(&g_SurfaceBank, pSurface);
+	}
+
+	return LT_OK;
+}
+
+static void* cis_GetSurfaceUserData(HSURFACE hSurf)
+{
+	if(hSurf)
+	{
+		return ((CisSurface*)hSurf)->m_pUserData;
+	}
+	else
+	{
+		return DNULL;
+	}
+}
+
+static void cis_SetSurfaceUserData(HSURFACE hSurf, void *pUserData)
+{
+	if(hSurf)
+	{
+		((CisSurface*)hSurf)->m_pUserData = pUserData;
+	}
+}
+
+DRESULT cis_GetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR *color)
+{
+    CisSurface *pSurface;
+    WORD *pBuffer;
+    WORD pixel;
+
+    pSurface = (CisSurface*)hSurface;
+    if(!pSurface || x >= pSurface->m_Width || y >= pSurface->m_Height)
+        RETURN_ERROR(1, ClientDE::GetPixel, DE_INVALIDPARAMS);
+
+    pBuffer = (WORD*)g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
+    if(!pBuffer)
+        RETURN_ERROR(1, ClientDE::GetPixel, DE_ERROR);
+
+    pixel = pBuffer[y * pSurface->m_Pitch + x];
+    if(g_pCisRenderStruct->GetBufferFormat())
+    {
+        *color = (g_ColorScale5To8[(pixel >> 10) & 0x1f] << 16) |
+                 (g_ColorScale5To8[(pixel >> 5) & 0x1f] << 8) |
+                  g_ColorScale5To8[pixel & 0x1f];
+    }
+    else
+    {
+        *color = (g_ColorScale5To8[(pixel >> 11) & 0x1f] << 16) |
+                 (g_ColorScale5To8[(pixel >> 6) & 0x1f] << 8) |
+                  g_ColorScale5To8[pixel & 0x1f];
+    }
+
+    g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
+    return LT_OK;
+}
+
+DRESULT cis_SetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR color)
+{
+    CisSurface *pSurface;
+    WORD *pBuffer;
+
+    pSurface = (CisSurface*)hSurface;
+    if(!pSurface || x >= pSurface->m_Width || y >= pSurface->m_Height)
+        RETURN_ERROR(1, ClientDE::GetPixel, DE_INVALIDPARAMS);
+
+    pBuffer = (WORD*)g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
+    if(!pBuffer)
+        RETURN_ERROR(1, ClientDE::GetPixel, DE_ERROR);
+
+    pBuffer[y * pSurface->m_Pitch + x] = cis_ConvertColor(color);
+    g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
+    return LT_OK;
+}
+
+static void cis_GetSurfaceDims(HSURFACE hSurf, DDWORD *pWidth, DDWORD *pHeight)
+{
+	CisSurface *pSurface = (CisSurface*)hSurf;
+
+	if(pSurface)
+	{
+		if(pWidth)
+			*pWidth = pSurface->m_Width;
+
+		if(pHeight)
+			*pHeight = pSurface->m_Height;
+	}
+	else
+	{
+		*pWidth = *pHeight = 0;
+	}
+}
+
+static DBOOL cis_DrawBitmapToSurface(HSURFACE hDest, char *pSourceBitmapName,
+	DRect *pSrcRect, int destX, int destY)
+{
+	LoadedBitmap *pBitmap;
+	CisSurface *pSurface;
+
+
+	pSurface = (CisSurface*)hDest;
+	if(!pSurface)
+		return DFALSE;
+
+	pBitmap = cis_LoadPcx(pSourceBitmapName);
+	if(!pBitmap)
+		return DFALSE;
+
+	cis_InternalBitmapToSurface(pSurface, pBitmap, pSrcRect, destX, destY);
+	pcx_Destroy(pBitmap);
+	return DTRUE;
+}
+
+static DRESULT cis_DrawSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
+	DRect *pSrcRect, int destX, int destY, HDECOLOR hTransColor, HDECOLOR hFillColor)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(1, DrawSurfaceSolidColor, LT_NOTINITIALIZED);
+
+	g_TransparentColor.wVal = cis_ConvertColor(hTransColor);
+	g_SolidColor.wVal = cis_ConvertColor(hFillColor);
+	return cis_DoDrawSurfaceToSurface(hDest, hSrc, pSrcRect, destX, destY, cis_SolidColorDraw);
+}
+
+static DRESULT cis_DrawSurfaceMasked(HSURFACE hDest, HSURFACE hSrc, HSURFACE hMask,
+	DRect *pSrcRect, int destX, int destY, HDECOLOR hColor)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(1, DrawSurfaceMasked, LT_NOTINITIALIZED);
+
+	g_pMask = (CisSurface*)hMask;
+	g_TransparentColor.wVal = cis_ConvertColor(hColor);
+	return cis_DoDrawSurfaceToSurface(hDest, hSrc, pSrcRect, destX, destY, cis_MaskedDraw);
+}
+
+DRESULT cis_DrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(1, DrawSurfaceToSurface, LT_NOTINITIALIZED);
+
+	return cis_DoDrawSurfaceToSurface(hDest, hSrc, pSrcRect, destX, destY, cis_OpaqueDraw);
+}
+
+static DRESULT cis_DrawSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
+	DRect *pSrcRect, int destX, int destY, HDECOLOR hColor)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(1, DrawSurfaceToSurfaceTransparent, LT_NOTINITIALIZED);
+
+	g_TransparentColor.wVal = cis_ConvertColor(hColor);
+	return cis_DoDrawSurfaceToSurface(hDest, hSrc, pSrcRect, destX, destY, cis_TransparentDraw);
+}
+
+static DRESULT cis_ScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
+	DRect *pDestRect, DRect *pSrcRect)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(4, ScaleSurfaceToSurface, LT_NOTINITIALIZED);
+
+	return cis_InternalScaleSurfaceToSurface(hDest, hSrc, pDestRect, pSrcRect, 1, DNULL, DNULL);
+}
+
+static DRESULT cis_ScaleSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
+	DRect *pDestRect, DRect *pSrcRect, HDECOLOR hColor)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(1, ScaleSurfaceToSurfaceTransparent, LT_NOTINITIALIZED);
+
+	cis_SetTransparentColor(hColor);
+	return cis_InternalScaleSurfaceToSurface(hDest, hSrc, pDestRect, pSrcRect, 0, hColor, DNULL);
+}
+
+static DRESULT cis_ScaleSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
+	DRect *pDestRect, DRect *pSrcRect, HDECOLOR hTransColor, HDECOLOR hFillColor)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(1, ScaleSurfaceToSurfaceSolidColor, LT_NOTINITIALIZED);
+
+	return cis_InternalScaleSurfaceToSurface(hDest, hSrc, pDestRect, pSrcRect, 2, hTransColor, hFillColor);
+}
+
+static DRESULT cis_WarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords, int nCoords)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(1, WarpSurfaceToSurfaceTransparent, LT_NOTINITIALIZED);
+
+	return cis_InternalWarpSurfaceToSurface(hDest, hSrc, pCoords, nCoords, cis_DrawWarp);
+}
+
+static DRESULT cis_WarpSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
+	DWarpPt *pCoords, int nCoords, HDECOLOR hColor)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(1, WarpSurfaceToSurfaceTransparent, LT_NOTINITIALIZED);
+
+	cis_SetTransparentColor(hColor);
+	return cis_InternalWarpSurfaceToSurface(hDest, hSrc, pCoords, nCoords, cis_DrawWarpTransparent);
+}
+
+static DRESULT cis_WarpSurfaceToSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc,
+	DWarpPt *pCoords, int nCoords, HDECOLOR hTransColor, HDECOLOR hFillColor)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(1, WarpSurfaceToSurfaceSolidColor, LT_NOTINITIALIZED);
+
+	cis_SetTransparentColor(hTransColor);
+	cis_SetSolidColor(hFillColor);
+	return cis_InternalWarpSurfaceToSurface(hDest, hSrc, pCoords, nCoords, cis_DrawWarpSolidColor);
+}
+
+static DRESULT cis_TransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
+	DFloatPt *pRotOrigin, int destX, int destY, float angle, float scaleX, float scaleY)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(1, TransformSurfaceToSurface, LT_NOTINITIALIZED);
+
+	return cis_InternalTransformSurfaceToSurface(hDest, hSrc, pRotOrigin, destX, destY,
+		angle, scaleX, scaleY, DFALSE, 0);
+}
+
+static DRESULT cis_TransformSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
+	DFloatPt *pRotOrigin, int destX, int destY, float angle, float scaleX, float scaleY,
+	HDECOLOR hColor)
+{
+	if(!g_pCisRenderStruct)
+		RETURN_ERROR(1, TransformSurfaceToSurfaceTransparent, LT_NOTINITIALIZED);
+
+	cis_SetTransparentColor(hColor);
+	return cis_InternalTransformSurfaceToSurface(hDest, hSrc, pRotOrigin, destX, destY,
+		angle, scaleX, scaleY, DTRUE, hColor);
+}
+
+static DRESULT cis_FillRect(HSURFACE hDest,DRect *pRect,HDECOLOR hColor) {
+ DRect theRect,tempRect;
+ CisSurface *pDest=(CisSurface*)hDest;
+ DDWORD pitch;
+ if(!g_pCisRenderStruct) RETURN_ERROR(1,FillRect,LT_NOTINITIALIZED);
+ if(!pDest) RETURN_ERROR(1,FillRect,DE_INVALIDPARAMS);
+ if(pRect) {
+  tempRect.left=tempRect.top=0; tempRect.right=pDest->m_Width; tempRect.bottom=pDest->m_Height;
+  if(!cis_RectIntersection((LTRect*)&theRect,(LTRect*)&tempRect,(LTRect*)pRect)) return LT_OK;
+ } else { theRect.left=theRect.top=0; theRect.right=pDest->m_Width; theRect.bottom=pDest->m_Height; }
+ WORD color=cis_ConvertColor(hColor);
+ WORD *pData=cis_LockSurface(pDest,pitch);
+ if(!pData) RETURN_ERROR(1,FillRect,LT_ERROR);
+ WORD *pLine=pData+theRect.top*pitch+theRect.left;
+ for(int y=theRect.top;y<theRect.bottom;y++) {
+  WORD *pPos=pLine;
+  for(int x=theRect.left;x<theRect.right;x++) *pPos++=color;
+  pLine+=pitch;
+ }
+ cis_UnlockSurface(pDest);
+ return LT_OK;
+}
+
+static DRESULT cis_GetEngineHook(char *pName,void **pData)
+{
+ if(stricmp(pName,"hwnd")==0) {
+  *pData=g_ClientGlob.m_hMainWnd;
+  return LT_OK;
+ } else if(stricmp(pName,"cres_hinstance")==0) {
+  return bm_GetInstanceHandle(g_ClientGlob.m_pClientMgr->m_hClientResourceModule,pData);
+ }
+ return LT_ERROR;
+}
+
+void cis_Init(ClientDE *pClientDE)
+{
+	DDWORD i;
+
+	for(i=0; i < 32; i++)
+		g_ColorScale5To8[i] = (DDWORD)(((float)i * g_SurfaceFloatColorScale_OURS) / 31.0f);
+
+	// Init the interface pointers.
+	pClientDE->CreateColor = cis_CreateColor;
+	pClientDE->DeleteColor = cis_DeleteColor;
+	pClientDE->SetupColor1 = cis_SetupColor1;
+	pClientDE->SetupColor2 = cis_SetupColor2;
+	pClientDE->GetBorderSize = cis_GetBorderSize;
+	pClientDE->OptimizeSurface = cis_OptimizeSurface;
+	pClientDE->UnoptimizeSurface = cis_UnoptimizeSurface;
+	pClientDE->GetScreenSurface = cis_GetScreenSurface;
+	pClientDE->CreateSurfaceFromBitmap = cis_CreateSurfaceFromBitmap;
+	pClientDE->CreateSurface = cis_CreateSurface;
+	pClientDE->DeleteSurface = cis_DeleteSurface;
+	pClientDE->GetSurfaceUserData = cis_GetSurfaceUserData;
+	pClientDE->SetSurfaceUserData = cis_SetSurfaceUserData;
+	pClientDE->GetPixel = cis_GetPixel;
+	pClientDE->SetPixel = cis_SetPixel;
+	pClientDE->GetSurfaceDims = cis_GetSurfaceDims;
+	pClientDE->DrawBitmapToSurface = cis_DrawBitmapToSurface;
+	pClientDE->DrawSurfaceSolidColor = cis_DrawSurfaceSolidColor;
+	pClientDE->DrawSurfaceMasked = cis_DrawSurfaceMasked;
+	pClientDE->DrawSurfaceToSurface = cis_DrawSurfaceToSurface;
+	pClientDE->DrawSurfaceToSurfaceTransparent = cis_DrawSurfaceToSurfaceTransparent;
+	pClientDE->ScaleSurfaceToSurface = cis_ScaleSurfaceToSurface;
+	pClientDE->ScaleSurfaceToSurfaceTransparent = cis_ScaleSurfaceToSurfaceTransparent;
+	pClientDE->ScaleSurfaceToSurfaceSolidColor = cis_ScaleSurfaceToSurfaceSolidColor;
+	pClientDE->WarpSurfaceToSurface = cis_WarpSurfaceToSurface;
+	pClientDE->WarpSurfaceToSurfaceTransparent = cis_WarpSurfaceToSurfaceTransparent;
+	pClientDE->WarpSurfaceToSurfaceSolidColor = cis_WarpSurfaceToSurfaceSolidColor;
+	pClientDE->TransformSurfaceToSurface = cis_TransformSurfaceToSurface;
+	pClientDE->TransformSurfaceToSurfaceTransparent = cis_TransformSurfaceToSurfaceTransparent;
+	pClientDE->FillRect = cis_FillRect;
+	pClientDE->GetEngineHook = cis_GetEngineHook;
+
+	// Init the screen surface.
+	g_ScreenSurface.m_Flags = SURFFLAG_SCREEN;
+
+	// Init the allocators..
+	sb_Init(&g_SurfaceBank, sizeof(CisSurface), 10);
+
+	// Init the mask lookup.
+	memset(g_MaskLookup, 0, sizeof(g_MaskLookup));
+	for(i=0; i < 8; i++)
+		g_MaskLookup[1 << i] = (1 << i) - 1;
+
+	// Init the text manager..
+	tmgr_Init(pClientDE);
+}
+
+void cis_Term()
+{
+ cis_DeleteSurfaces();
+ sb_Term(&g_SurfaceBank);
+ tmgr_Term();
+ g_pCisRenderStruct=DNULL;
+}
+
 BOOL cis_RendererIsHere(RenderStruct *pStruct)
 {
 	g_pCisRenderStruct = pStruct;
@@ -1550,57 +1722,6 @@ BOOL cis_RendererIsHere(RenderStruct *pStruct)
 	return cis_RestoreSurfaces();
 }
 
-
-static BOOL cis_BackupSurface(CisSurface *pSurface)
-{
-	DDWORD y;
-	WORD *pSrcBuffer;
-
-	if(g_pCisRenderStruct->GetBufferFormat() == 1)
-		pSurface->m_Flags |= SURFFLAG_BACKUP555;
-	else
-		pSurface->m_Flags &= ~SURFFLAG_BACKUP555;
-
-	// Setup the backup buffer.
-	pSurface->m_pBackupBuffer = (DBYTE*)dalloc(sizeof(WORD) * pSurface->m_Width * pSurface->m_Height);
-
-	// Copy the pixels over.
-	pSrcBuffer = (WORD*)g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
-	if(!pSrcBuffer)
-		return FALSE;
-
-	for(y=0; y < pSurface->m_Height; y++)
-	{
-		memcpy(&((WORD*)pSurface->m_pBackupBuffer)[y*pSurface->m_Width], &pSrcBuffer[y*pSurface->m_Pitch],
-			pSurface->m_Width*2);
-	}
-
-	g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
-
-	// Get rid of the buffer.
-	cis_DeleteSurfaceBuffer(pSurface);
-
-	return TRUE;
-}
-
-
-static BOOL cis_BackupSurfaces()
-{
-	GPOS pos;
-	CisSurface *pSurface;
-
-	for(pos=g_Surfaces; pos; )
-	{
-		pSurface = g_Surfaces.GetNext(pos);
-
-		if(!cis_BackupSurface(pSurface))
-			return FALSE;
-	}
-
-	return TRUE;
-}
-
-
 BOOL cis_RendererGoingAway()
 {
 	BOOL bRet;
@@ -1611,8 +1732,6 @@ BOOL cis_RendererGoingAway()
 	return bRet;
 }
 
-
-// Memory watch (memorywatch.cpp): the surfaces' pixels, twice for optimized ones.
 DDWORD cis_GetSurfaceMemory()
 {
 	GPOS pos;
@@ -1632,6 +1751,3 @@ DDWORD cis_GetSurfaceMemory()
 
 	return total;
 }
-
-// OURS name for the measured shared read-only native255.0 color scale.
-extern const float g_SurfaceFloatColorScale_OURS = 255.0f;

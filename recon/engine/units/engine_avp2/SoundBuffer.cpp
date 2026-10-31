@@ -32,19 +32,10 @@ class CSoundInstance;
 #define SOUNDBUFFERFLAG_TOUCHED		(1<<1)		// OURS: name (Talon keeps a separate m_bTouched)
 
 
-// FileIdentifier (client file manager): tag name FileIdentifier_t from the Mac symbol
-// CreateBuffer__9CSoundMgrFR16FileIdentifier_tUl; member names AVP2 client_filemgr.h.
-struct FileIdentifier_t
-{
-	void		*m_pData;		// 0x00 [STRICT CSoundMgr::CreateBuffer]
-	DLink		m_Link;			// 0x04
-	void		*m_hFileTree;	// 0x10
-	D_WORD		m_FileID;		// 0x14
-	D_WORD		m_NameLen;		// 0x16
-	DBYTE		m_TypeCode;		// 0x18 [STRICT CSoundMgr::CreateBuffer]
-	DBYTE		m_Flags;		// 0x19
-	char		*m_Filename;	// 0x1c [STRICT CSoundMgr::Term]
-};
+// FileIdentifier_t and the client file manager structures come from the client file manager header (AVP2
+// soundbuffer.h includes client_filemgr.h for FileIdentifier and cf_OpenFileIdent). OURS: reached through the
+// dormant reconstructed header in recon/engine/include/client_filemgr (relative include).
+#include "../../include/client_filemgr/client_filemgr_lt1.h"
 
 #define TYPECODE_SOUND		4
 
@@ -71,6 +62,10 @@ public:
 	DDWORD			GetDuration() const
 	{ return m_dwDuration; } // In milliseconds
 
+	// (A) seed accessor (AVP2/Jupiter soundbuffer.h); native StartRendering tests its result [Client.exe 0x5f3e0].
+	WAVEFORMATEX *	GetWaveFormat()
+	{ return &m_WaveFormat; }
+
 	FileIdentifier_t *GetFileIdent() const
 	{ return m_pFileIdent; }
 
@@ -82,6 +77,25 @@ public:
 
 	DList *			GetInstanceList()
 	{ return &m_InstanceList; }
+
+	// Mac CSoundBuffer const accessors (GetSoundData, GetSoundDataLen, GetSampleType, GetSampleInfo, GetPlaybackRate;
+	// CStreamingSoundBuffer: GetDataPos, GetDataEnd, GetFileStream); bodies after AVP2 soundbuffer.h with this class's
+	// measured offsets. OURS: result types (GetSampleInfo: the Mac prototype of AIL_set_3D_sample_info takes a non-const
+	// _AILSOUNDINFO*).
+	BYTE *			GetSoundData() const
+	{ return m_pFileData; }
+
+	DDWORD			GetSoundDataLen() const
+	{ return m_dwFileSize; }
+
+	S32				GetSampleType() const
+	{ return m_nSampleType; }
+
+	AILSOUNDINFO *	GetSampleInfo() const
+	{ return (AILSOUNDINFO *)&m_SoundInfo; }
+
+	DDWORD			GetPlaybackRate() const
+	{ return m_WaveFormat.nSamplesPerSec; }
 
 public:
 
@@ -108,6 +122,15 @@ public:
 	virtual void		Term();
 	virtual DRESULT		Unload();
 	virtual DRESULT		Reload();
+
+	DDWORD			GetDataPos() const
+	{ return m_dwDataStart; }
+
+	DDWORD			GetDataEnd() const
+	{ return m_dwDataEnd; }
+
+	DStream *		GetFileStream() const
+	{ return m_pStream; }
 
 public:
 

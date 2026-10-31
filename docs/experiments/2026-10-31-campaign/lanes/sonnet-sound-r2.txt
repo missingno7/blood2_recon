@@ -1,0 +1,121 @@
+LANE sonnet-sound -- round 2: header-completion region (soundmgr.h / soundbuffer / soundinstance views), Client.exe /O2
+Worker: Sonnet 5.5 (medium tier), 2026-10-31 17:57-19:0x local, time-box ~90 min. Writes only under candidates/sonnet-sound/
+(plus the recon/results receipts that search.py and context.py record create). No promote, no git writes, compiles one at a time.
+
+======================================================================================================================
+1. OUTCOME
+======================================================================================================================
+CAmbientSoundInstance::UpdateOutput (768 B, 825 differing bytes -> 0) is EXACT in the whole-image region search, with no strict
+loss in any of the five includers of soundmgr.h. C3DSoundInstance::UpdateOutput (promoted in b1364044) stays strict.
+
+Winner package (edits based on the CURRENT canonical files, base hashes verified with cmp before every search):
+  candidates/sonnet-sound/r2/pkg3.json                     hash-checked patch (mkpatch.py), 3 files
+  candidates/sonnet-sound/r2/final2/soundmgr.h             -> recon/engine/include/engine_avp2/soundmgr.h
+  candidates/sonnet-sound/r2/final2/SoundInstance.cpp      -> recon/engine/units/engine_avp2/SoundInstance.cpp
+  candidates/sonnet-sound/r2/final2/SoundBuffer.cpp        -> recon/engine/units/engine_avp2/SoundBuffer.cpp
+Region search (round-3.json), all five includer TUs claimed:
+  python scripts/agent/search.py --patch --tu SoundInstance.cpp,SoundBuffer.cpp,SoundMgr.cpp,clientde_impl.cpp,client.cpp
+         candidates/sonnet-sound/r2/pkg3.json --meta candidates/sonnet-sound/round-3.json
+  result: recon/results/20261031T174031556281Z-sonnet-sound-4e7b639fe41c.json    safe = true
+  Client.exe: newly_strict 1 (SoundInstance.obj!?UpdateOutput@CAmbientSoundInstance@@UAEKK@Z), unchanged_strict 313 (SoundInstance 33,
+  SoundBuffer 14, SoundMgr 48, clientde_impl 211, client 7), reference_failures 0, binding_conflicts none, structural_mismatches 1
+  (SoundInstance.obj!?Reload@CSoundInstance@@QAEKXZ, non-strict before and after), regressed 1 = clientde_impl.obj!ci_Get3DCameraPt
+  (NON-strict, 345 -> 373 differing bytes; caused by the +4 ids of the shared GetListenerPosition accessor; real-path scan K 0..40:
+  only 373/465, never strict). No other image is built from these TUs (Server.dll, renderers, drivers untouched).
+Earlier first run, same family (round-2.json, recon/results/20261031T172848319552Z-sonnet-sound-c135aaa2e990.json): safe=true but Ambient
+only "improved_non_strict" -- the package had been tuned on compiler_kb.py try, see 3a. Kept as evidence, superseded by the run above.
+Suggested gate: python scripts/agent/promote.py --patch --tu SoundInstance.cpp,SoundBuffer.cpp,SoundMgr.cpp,clientde_impl.cpp,client.cpp
+  candidates/sonnet-sound/r2/pkg3.json   (Ambient: 2,246 -> 2,247 strict Client rows expected).
+
+What the patch contains (git diff --no-index --ignore-cr-at-eol against the canonical files):
+  * soundmgr.h: + const DVector &GetListenerPosition() const (the 4th CSoundMgr accessor; Mac name GetListenerPosition__9CSoundMgrCFv), 4
+    front-end ids; OURS comment updated.
+  * SoundBuffer.cpp (TU-private complete view of CSoundBuffer/CStreamingSoundBuffer): the private FileIdentifier_t copy is replaced by the
+    reconstructed client file manager header (AVP2 soundbuffer.h includes client_filemgr.h: FileIdentifier and cf_OpenFileIdent),
+    reached by the relative include ../../include/client_filemgr/client_filemgr_lt1.h (dormant for the sound TUs; +261 ids); GetWaveFormat
+    (as in the instance view) and the Mac const accessors GetSoundData, GetSoundDataLen, GetSampleType, GetSampleInfo, GetPlaybackRate and
+    CStreamingSoundBuffer::GetDataPos/GetDataEnd/GetFileStream (+25 ids).
+  * SoundInstance.cpp (TU-private view): Mac mutators SetTimer, SetSoundInstanceFlags and the Mac accessor GetSampleInfo (+12 ids); the
+    new Ambient UpdateOutput body (provenance comment included).
+  Line endings kept (CRLF in the .cpp files; soundmgr.h's mixed LF/CRLF preserved, new lines CRLF).
+
+======================================================================================================================
+2. PER-ROW BEFORE / AFTER (real build path; bytes = differing bytes of the function against the oracle)
+======================================================================================================================
+CAmbientSoundInstance::UpdateOutput  768 B   825 -> 0 EXACT (new this round)
+C3DSoundInstance::UpdateOutput      1248 B     0 -> 0 EXACT (kept)
+CSoundBuffer::Init / ::Reload                  0 -> 0 (strict, kept inside their +286..+512 window)
+CSoundInstance::UpdateTimer                    0 -> 0 (kept; it is strict only for <= +54 or >= +325 ids)
+SoundInstance.obj 33 -> 34 strict;  SoundBuffer.obj 14 -> 14;  SoundMgr.obj 48 -> 48;  clientde_impl.obj 211 -> 211;  client.obj 7 -> 7.
+Untouched this round (unchanged bytes): CSoundInstance::Init 375, ::Reload 107, ::StartRendering 44, CStreamingSoundBuffer::Init 578 /
+::Reload 544, CSoundMgr::Update 4 (1 B when soundbuffer.h includes the file manager header, see 5), ctor 527.
+
+======================================================================================================================
+3. WHAT WAS FOUND
+======================================================================================================================
+3a. compiler_kb.py try and vc5phase.py scan are NOT a faithful oracle for window-width-1 residues when the candidate redirects a header
+    by absolute path. Same preprocessed text (193,888 lines, identical after #line normalisation), different object: try path -> Ambient 0 B,
+    scratch-tree build (what search.py/promote.py use) -> 508 B. Cause isolated by a 2x2 matrix: only where the redirected soundmgr.h finds
+    its nested "soundbuffer.h"/"soundinstance.h" changes the result (sibling copies in the redirect directory -> 0 B; the shared headers found
+    through the include dirs, as in the real build -> 508 B). Source location, source path length, include-root path length, /I order and
+    cwd are all inert. Confirmed with the tuned package (final2, which is strict on the real path): redirect directory WITH sibling
+    copies of the shared headers -> Ambient 2 B, WITHOUT siblings (nested includes through the include dirs, as in the gate) -> 0 B,
+    i.e. the sibling-copy resolution acts as a one-id shift. Consequence: all window hunting for this round was redone on the real path with new lane tools
+    (r2/rb.py: scratch-tree evaluator, strict sets via engverify, ~10 s per package; r2/rbscan.py: count probes on the real path;
+    r2/rbvar.py: variant batches). The earlier C3D result was unaffected only because its window is wide (pairs of K).
+3b. Count windows (real path), in extra front-end ids K on top of the state named:
+      SoundBuffer.cpp (canonical): CSoundBuffer::Init strict K 0..29 and 286..541; ::Reload strict only K = 0 and 257..512 -> both: 0, 286..512
+        (canonical sits on the top edge of the low window; any extra id before Reload is fatal, hence the +261 jump to the high window).
+      SoundInstance.cpp (canonical): C3D pairs (0..1, 8..9, 24..25, 40..41, 56..57, 64..65, 72..73, ...); UpdateTimer 0..68 and 325..560.
+      SoundInstance.cpp (final package, real path): Ambient strict at K = 1 and 33, C3D strict at 0..3,6..10,16..19,..., UpdateTimer <= 54.
+      SoundMgr.cpp: all 48 strict functions stay strict for K 0..560 (no window), Update/ctor never strict.
+      clientde_impl.cpp: SendToServer strict K 0..24, 320..328, 352..360, 384..560; ci_FitPolyGrid 0..240 and 504..600 (coarse scan).
+    => the shared header can take only about +22 ids (SendToServer: K <= 22 on the real path), SoundBuffer.cpp can only be fixed by moving to
+       the +286..+512 window (not by trimming), SoundInstance.cpp needs a total of exactly +1 (or +33) relative to the P-accessor state.
+3c. Why the genuine accessors live in the TU-private views and not in the shared soundbuffer.h/soundinstance.h: completing the shared
+    headers with the 8 buffer accessors + 2 mutators costs clientde_impl.cpp its strict LTClientDE::SendToServer (211 -> 210); a shared
+    soundbuffer.h that includes the file manager header does not even compile in clientde_impl.cpp (its own typedef struct FileRef_t
+    redefines the header's struct FileRef_t) and would put +261 ids outside every SendToServer/ci_FitPolyGrid window. Completing the
+    shared views only up to the TU-private content (named members instead of pads, GetWaveFormat) is free (SM 48, CDI 211, CLI 7;
+    r2/lab_sh2), but buys nothing for the windows.
+3d. The offset arithmetic that worked (ids per member measured with c2trace captures): const accessor returning a member/reference = 3,
+    accessor with a parameter or a cast = 4. SoundBuffer.cpp: 36351 -> 36636..: file manager include (+261) + 8 accessors + GetWaveFormat
+    (+28) lands both Init and Reload in the high window. SoundInstance.cpp: SetTimer (4) + SetSoundInstanceFlags (4) + GetSampleInfo with the
+    cast (4) = +12 over the P state puts Ambient/C3D/UpdateTimer in their joint window; GetSoundDataLen (3), the const-correct
+    GetSampleInfo (3), the AVP2 non-const forms (GetPlaybackRate calling GetWaveFormat(), GetSampleInfo()) all missed by one id.
+    GetSampleInfo is typed after the Mac prototype AIL_set_3D_sample_info(void*, _AILSOUNDINFO*) (non-const result from a const method).
+
+======================================================================================================================
+4. FALSIFIED / INERT FAMILIES (this round)
+======================================================================================================================
+ - shared-header completion as the budget fix: shared accessors beyond P break SendToServer (3c); shared file-manager include: compile
+   break + out of window.
+ - trimming ids inside SoundBuffer.cpp to keep the low window with 4 accessors: no source of >= 4 genuine ids left (both redundant
+   redeclarations were already removed in b1364044); Reload declaration orders and GetConvert16to8 use do not move the window.
+ - declaration-order permutations of Ambient/C3D locals under the 4-accessor header on the try path: all inert (506 / 6 B); superseded by
+   the real-path window, where the default declaration order works.
+ - try-path tuning (lab_t3/lab_t4 packages) for window-width-1 targets: wrong oracle (3a).
+
+======================================================================================================================
+5. FINDINGS FOR THE NEXT ROUND
+======================================================================================================================
+ - CSoundMgr::Update: 4 B -> 1 B (regalloc_only) when the file manager header is pulled into soundmgr.h's include chain (r2/smfm, REAL path,
+   SoundMgr.cpp only: 48/48 strict kept; the 1 B is constant over K = 0..140 late probes, i.e. not a count window; lab_fm1, try path:
+   SM 48/48). SoundMgr.cpp tolerates any K, so a SoundMgr.cpp-private file-manager include (like SoundBuffer.cpp's) is an untested route
+   to the Update residue; it needs the shared soundbuffer.h not to define FileIdentifier_t twice (the shared copy is OURS).
+ - CStreamingSoundBuffer::Init/Reload (578 / 544 B): native inlines CSoundMgr::GetStreamingBufferSize (Mac name; same code as
+   CSoundStream::Init), stores m_dwFlags = dwFlags (no TOUCHED), switches on the signed >>3 expression. The body needs a complete
+   CStreamingSoundBuffer in soundmgr.h; with SendToServer's +22 allowance it can only be a declaration in the class with the inline
+   definition placed where a complete buffer view exists (SoundBuffer.cpp/SoundInstance.cpp private views) -- untested.
+ - CSoundInstance::Init/Reload: the inline sb_Allocate "early copy" shape is still the only difference (see REPORT.txt 3c).
+ - ci_Get3DCameraPt (clientde_impl, non-strict) moved 345 -> 373 B with the shared accessor; its window never reaches strict on K 0..40.
+
+======================================================================================================================
+6. TOOLS AND FILES (all under candidates/sonnet-sound/)
+======================================================================================================================
+ r2/base/      current canonical copies at the start of the round;   r2/final2/ winner files;  r2/final/ first (try-tuned) package
+ r2/rb.py rbscan.py rbvar.py   real-build-path evaluator / count probes / variant batches (scratch tree + engverify)
+ r2/mklab.py mklab2.py evallab.py idof.py   try-path labs (shared-header and TU-private designs) and c2trace id probe
+ round-2.json round-3.json   search metas;  REPORT.txt = round 1;  REPORT2.txt = this report
+Friction worth fixing in the repo tools: compiler_kb.py try / vc5phase.py scan should build candidates through scratch.tree (or document that
+a redirected header changes include resolution); an --overlay REL=PATH option would also remove the absolute-include hack.

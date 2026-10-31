@@ -130,8 +130,8 @@ public:
 	const DVector	&GetLastListenerPosition() const
 	{ return m_vLastListenerPosition; }
 
-	// OURS: GetListenerFront/GetListenerRight/GetDistanceFactor are inline const CSoundMgr members that the Shogo Mac
-	// traceback table lists (with GetListenerPosition/Velocity/Object, UseSWReverb, Use3DReverb); shapes follow
+	// OURS: GetListenerFront/GetListenerRight/GetDistanceFactor/GetListenerPosition are inline const CSoundMgr members that
+	// the Shogo Mac traceback table lists (with GetListenerVelocity/Object, UseSWReverb, Use3DReverb); shapes follow
 	// AVP2 soundmgr.h. The Client C3D/Ambient UpdateOutput bodies call them on a per-use GetSoundMgr().
 	const DVector	&GetListenerFront() const
 	{ return m_vListenerForward; }
@@ -141,6 +141,9 @@ public:
 
 	float		GetDistanceFactor() const
 	{ return m_fDistanceFactor; }
+
+	const DVector	&GetListenerPosition() const
+	{ return m_vListenerPosition; }
 
 	// OURS hypothesis: Jupiter ILTSoundMgrImpl::CommitChanges() accessor shape; the native Client
 	// UpdateOutput readers sign-extend the DBOOL through this int return [Client.exe 0x5f8d0].
