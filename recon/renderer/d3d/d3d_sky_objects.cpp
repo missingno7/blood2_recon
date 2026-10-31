@@ -15,7 +15,7 @@
 //    objects pass (0.0). Native has four more bytes between the clipper packets and the poly than this source
 //    (unexplained; the routines linked from this unit bind at one base either way).
 // Status: ours_DrawSkyObjects is reconstructed from the B2 body (instruction-equal in scratch); ours_DrawSkyWorldPoly
-// B2 is written-unproven (two residues, see there); the SDK branches are the earlier written-unproven forms.
+// B2 has a byte-equal scratch candidate (see there); the SDK branches are the earlier written-unproven forms.
 #include "r_slots.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
@@ -213,13 +213,46 @@ inline void r_DisableSkyTexture()
     }
 }
 
+// OURS: sky-unit spelling of the shared d3d_clipper.h dispatcher. The original helper name and exact source
+// packaging are not recovered. Its plane order, tests and live state are the shared binary-guided implementation;
+// the live pointer aliases at the result copies reproduce this unit's native pOut/pVerts/nVerts packet order.
+// Applying this spelling globally changes protected copies in other units, so the shared header stays unchanged.
+inline int r_ClipSkyPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
+{
+	TLVertex *pVerts, *pOut;
+	int nVerts;
+	TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
+
+	pOut = g_pClipVerts;
+	pVerts = *ppVerts;
+	nVerts = *pnVerts;
+
+	if((flags & 1) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 4) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 8) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x10) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x20) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 2) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
+		return 0;
+
+	TLVertex **pVertexResult=&pVerts;
+	int *pCountResult=&nVerts;
+	*ppVerts = *pVertexResult;
+	*pnVerts = *pCountResult;
+	return 1;
+}
+
 // B2 0x1a440 (stub) / 0x1a448 (register body): one world polygon of a sky world model. Build the vertices through the
 // instance transform with the light-scale-map colours, apply the polygon's dynamic lights, move them into sky view
 // space, clip against all six planes, bind (or unbind) the texture, project with the stage-0 UV scale and draw a fan.
-// Written-unproven (0.99 of the body in scratch): the three d3d_ClipPolygon locals take a rotated frame-slot order
-// (native pOut, pVerts, nVerts from low to high; this source pVerts, nVerts, pOut), and native schedules the count load
-// before the add esp after the lights call. Declaration order, local names, loop counters and pointers, the place of
-// the vertices assignment and helper wrappers around the clip were measured and do not change either residue.
+// OURS source-form refinement: full 5,376-byte stub-plus-body comparison is byte-equal in scratch. The transform
+// loop's post-decrement test restores the count-load/stack-cleanup schedule; guarded do/while projection restores
+// the native count register and zero test. Strict target/data/call binding proof belongs to the renderer search.
 void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
 {
     TLVertex localVertices[40];
@@ -250,14 +283,15 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
     d3d_ApplyGouraudPolyLights(pPoly,vertices,count);
 
     pVert=vertices;
-    for(i=count; i; --i)
+    i=count;
+    while(i--)
     {
         r_TransformFlatClipVertex(pVert,&g_SkyViewParams);
         ++pVert;
     }
 
     // All six planes (mask 0x3f: near 1, far 2, left 4, top 8, right 0x10, bottom 0x20).
-    if(!d3d_ClipPolygon(0x3f,&vertices,&count))
+    if(!r_ClipSkyPolygon(0x3f,&vertices,&count))
         return;
 
     if(g_CV_ShowSkySplits || !pPoly->m_pSurface->m_pTexture)
@@ -266,24 +300,27 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
         r_DisableSkyTexture();
 
     pVert=vertices;
-    for(n=count; n; --n)
+    n=count;
+    if(n)
     {
-        float reciprocalZ=1.0f/pVert->m_Vec.z;
-        pVert->rhw=reciprocalZ;
-        pVert->m_Vec.x=(pVert->m_Vec.x*g_SkyViewParams.m_Projection[0]+pVert->m_Vec.z*g_SkyViewParams.m_Projection[1])*reciprocalZ;
-        pVert->m_Vec.y=(pVert->m_Vec.y*g_SkyViewParams.m_Projection[2]+pVert->m_Vec.z*g_SkyViewParams.m_Projection[3])*reciprocalZ;
-        pVert->m_Vec.z=(pVert->m_Vec.z*g_SkyViewParams.m_Projection[4]+g_SkyViewParams.m_Projection[5])*reciprocalZ;
+        do
         {
-            float u, v;
-            v=pVert->tv;
-            v*=g_TextureUVScale[0][1];
-            u=pVert->tu*g_TextureUVScale[0][0];
-            pVert->tv=v;
-            pVert->tu=u;
-        }
-        ++pVert;
+            float reciprocalZ=1.0f/pVert->m_Vec.z;
+            pVert->rhw=reciprocalZ;
+            pVert->m_Vec.x=(pVert->m_Vec.x*g_SkyViewParams.m_Projection[0]+pVert->m_Vec.z*g_SkyViewParams.m_Projection[1])*reciprocalZ;
+            pVert->m_Vec.y=(pVert->m_Vec.y*g_SkyViewParams.m_Projection[2]+pVert->m_Vec.z*g_SkyViewParams.m_Projection[3])*reciprocalZ;
+            pVert->m_Vec.z=(pVert->m_Vec.z*g_SkyViewParams.m_Projection[4]+g_SkyViewParams.m_Projection[5])*reciprocalZ;
+            {
+                float u, v;
+                v=pVert->tv;
+                v*=g_TextureUVScale[0][1];
+                u=pVert->tu*g_TextureUVScale[0][0];
+                pVert->tv=v;
+                pVert->tu=u;
+            }
+            ++pVert;
+        } while(--n);
     }
-
     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,(LPVOID)vertices,count,(DWORD)0x1c);
 }
 #else
