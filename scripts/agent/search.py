@@ -34,11 +34,20 @@ def parse_rvas(items, fn):
 
 
 def with_rvas(man, tu, sym, rvas):
-    """Manifest copy with FUNC's expected RVAs added/overridden for the given modules."""
+    """Manifest copy with FUNC's expected RVAs added/overridden for the given modules. A function keyed by its
+    plain name (renderer manifests) keeps that single key: it is updated, never shadowed by a decorated twin,
+    unless an overload makes the plain name ambiguous."""
     man = json.loads(json.dumps(man))
     t = next(x for x in man['translation_units'] if A.tu_key(x) == A.tu_key(tu))
+    plain = A.undecorate(sym, name_only=True) if sym.startswith('?') else sym
     for mod, rva in rvas.items():
-        t.setdefault('functions', {}).setdefault(mod, {})[sym] = '0x%x' % rva
+        fs = t.setdefault('functions', {}).setdefault(mod, {})
+        key = sym
+        overloads = [k for k in fs if k.startswith('?') and k != sym and A.undecorate(k, name_only=True) == plain]
+        if plain != sym and plain in fs and not overloads:
+            key = plain
+            fs.pop(sym, None)                   # a decorated twin added before this rule existed
+        fs[key] = '0x%x' % rva
     return man, t
 
 
