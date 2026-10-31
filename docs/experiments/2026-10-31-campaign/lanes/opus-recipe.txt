@@ -2,6 +2,10 @@ OURS (lane opus-recipe, hard tier, 2026-10-31) -- recipe lanes: ancestor definit
 includes on the TUs that fail the emission-order screen. Worker report; nothing under recon/, scripts/, docs/ was edited,
 no promote.py, no git write. All candidate bodies are copied byte-identically unless stated.
 
+ROUND 2 (section 7): model_construct winner mc/mc_W1L3.cpp, search 20261031T193533429374Z-opus-recipe-7ac8a06b7cb9.json
+safe=true, Server 32 -> 33 (+model_GenerateGeometry 376 B), Client 30 -> 30, zero losses; Client GetNodeTransform 22 B,
+Client Interp 59 B, Server Interp 399 B remain (classification in section 7).
+
 STATUS: partial. One zero-loss winner (DPlayDriver2 + tcpdriver region patch, safe=true, +1 Server / +1 Client).
 model_construct and render: native emission order reproduced exactly (0 own inversions in every image) at zero strict
 change; model_construct V2gq (order + statics + quat float + Linux file statics) cuts Client GetNodeTransform 953 -> 22 B
@@ -136,3 +140,77 @@ No non-strict code rows in either image (screen emit 3/-); recipe would be fidel
 - Renderer callback tables: functions only referenced through r_InitRenderStruct's table are static and emitted after it.
 - A virtual destructor inlined into ??_G plus a base-vtable store that two TUs share means one class in both TUs;
   two private stand-ins make the binding non-bijective (D1) -- check binding conflicts before calling such rows source form.
+
+=====================================================================================================================
+7. ROUND 2 (coordinator brief 20:03): model_construct on the mc_V2gq base -- c2trace classification + fixes
+=====================================================================================================================
+WINNER: candidates/opus-recipe/mc/mc_W1L3.cpp  (generator: mkmc.py variant W1L3)
+  search.py --tu model_construct.cpp: recon/results/20261031T193533429374Z-opus-recipe-7ac8a06b7cb9.json
+  whole-module/regression-checked, safe=true. Server.dll 32 -> 33 (newly strict ?model_GenerateGeometry@@YAXPAUModel_t@@KK@Z,
+  376 B); Client.exe 30 -> 30; peer losses 0; binding conflicts none; reference failures none. "regressed" = only
+  _$E4 [missing] (the third atexit thunk of the old DRotation quat; native has exactly $E2/$E3).
+  Non-strict rows improved (same candidate): Client GetNodeTransform 953 -> 22 B, Client Interp 1887 -> 59 B,
+  Server Interp 414 -> 399 B. Own-function emission inversions 11/11 -> 0/0.
+  Content vs canonical (bodies byte-identical except the quat declaration/uses and the transform globals):
+   - definition order + storage classes = Shogo Linux server model.cpp (t -> static): reproduces native emission
+     of both images under VC5 deferral (depth-first: InternalLoad pulls GenerateGeometry, LoadGeometry, LoadNode,
+     LoadAnimation -> LoadAnimNode, SeekToSection);
+   - `static float quat[4]` in Interp (Shogo debug 0x3114b passes the plain array; native has exactly two guards);
+   - transform state = genuine Jupiter runtime model_ops.cpp lines 12-13: `static int g_iCreateTransformKeys[2];
+     static float g_CreateTransformPercent;` right after the includes (Shogo Linux .bss: same names/sizes, b);
+     replaces g_ModelTransformFrameA/B/Fraction_OURS. The gate verified the data identities (no conflicts, W1/W1c/W1L3);
+     keep the genuine names (no identity item needed);
+   - OURS offset views (stand-ins for the unrecovered model header): loader/node/string views before the first
+     function, construct/cleanup views before Construct/ReleaseNested, transform views + inline quaternion helper +
+     quat_lt1.h before Interp, node-transform views before GetNodeTransform. This placement is a measured choice
+     among layouts of existing OURS declarations (no filler, no new declarations except the forward prototypes the
+     new order needs); alternatives: all hoisted (mc_W1c, safe=true, strict-neutral, Client Interp 59 B:
+     recon/results/20261031T193142706357Z-opus-recipe-1faadf619d08.json), all chunked (mc_W1, safe=true,
+     strict-neutral: recon/results/20261031T192004278750Z-opus-recipe-740bead31dc3.json).
+Promote: python scripts/agent/promote.py --tu model_construct.cpp candidates/opus-recipe/mc/mc_W1L3.cpp
+
+c2trace classification (captures opr-mc-srv = V2gq Server, opr-w1-srv / opr-w1-cli = W1, opr-w1c-cli = W1c):
+  Server GenerateGeometry (W1, 312 B): ID ORDER (front end). keywindow 90 equal-cost events; forcing event 2306
+    (_pModel#31064 vs _animationIndex#31065, cost 0x0101/0x0101) alone closes it (0 B); predict: FE shift >= 40
+    flips it; scan before it on W1: strict at K 54..69 86..101 118..133 (quat helper keeps 0..58). Closed by W1L3's
+    genuine-declaration placement.
+  Server Interp (399 B): SOURCE SHAPE / structure, not id order. The whole residue is the pKey block: native
+    `mov eax,[keys0]; imul; ... add eax,[esi+0x28]` (index computed into pKey1's register, keyframe pointer folded) vs ours
+    base loaded first; everything after is identical (shifted). Equal-cost flips (51): none close; full forcing of the
+    first 92 key events: no code change; temp-rotor shifts (68): none; allocator tie flips: none (heuristic class
+    "structural source", size +5). Our /Od compile of this block equals the Shogo debug body byte for byte, so the
+    difference is not a statement-form one. Inert spellings: &p->kf[k], k + p->kf, int vs DDWORD keys, statics at
+    top. Only context probe that reaches it: K 61..64 before the statics (V2gq), at the cost of Server GetNodeTransform
+    and the quat helper.
+  Client GetNodeTransform (22 B): ID ORDER (back end). The two quaternion pointers of the inlined quat_Slerp dot product
+    get esi/edi swapped (colour picks lr12 prio 240 -> esi, lr11 prio 152 -> edi); tie flips inert; equal-cost flips of
+    the inline-parameter key comparisons (#32441/#32442) change but do not close it; BE-only windows end-K 1..3 33..35
+    vs Client GenerateGeometry 0 6..8 13..16 ... -> needs 1..3 more back-end ids consumed BETWEEN GenerateGeometry and
+    GetNodeTransform (Interp is compiled in between and is the remaining wrong body).
+  Client Interp (59 B on W1c/W1L3): x87 operand order in the same inlined quat_Slerp dot product plus MatMul-expansion
+    stack-slot order; 1112 equal-cost comparisons (not swept inside the box). Next: sweep the slerp/MatMul regions on
+    opr-w1c-cli and look for the genuine Interp form that also supplies GetNodeTransform's 1..3 back-end ids.
+Tools added (lane): subsweep.py (c2trace sweep on selected/equal-cost events), odlist.py (/Od listing of a candidate),
+  sbs.py (native vs object side-by-side).
+  Lead for Client GetNodeTransform (diagnostic only, not a candidate): replacing Construct's OURS inline
+    `p->links.Init(p)` by three direct stores (mc/diag_W1L3_noinline.cpp) makes Client GetNodeTransform STRICT (0 B) and
+    Interp 59 -> 55 B, but loses Client Construct (direct stores schedule differently; native stores through the inline
+    parameter pointer after `lea eax,[edx+0x34]`) and Client GenerateGeometry (total front-end count). This confirms the
+    back-end-delta model: the inline expansions compiled between GenerateGeometry and GetNodeTransform decide the last
+    22 B. The +0x34 record is the released `Nexus` (CheapDLink m_LeechHead + m_pData, "set in nexus_Init"); the genuine
+    LT1 nexus_Init form (inline function vs macro, parameter count, nested dl_TieOff) is the next thing to recover;
+    measure it on W1L3 (Construct must keep next/prev/owner stores through the pointer).
+  Follow-up on that lead (try --peers only, not searched):
+    mc/mc_W1N2.cpp = W1L3 with the genuine +0x34 Nexus: ModelInit view member `Nexus m_Nexus` (released basetypes_de.h)
+      and a TU-local nexus.h-style inline `nexus_Init(Nexus *, void *)` storing m_pPrev, m_pNext (CheapDLink order),
+      m_pData -- Construct stays strict in both images (native stores through the parameter pointer).
+      Result: Client +model_GetNodeTransform (1632 B) but -model_GenerateGeometry (560 B); Server +GenerateGeometry;
+      Interp Client 59 -> 47 B. Not promotable (one Client loss). BE-only windows on W1N2 (Client, end-K 0..48):
+      GetNodeTransform 0 6..8 38..40 46 48, GenerateGeometry 3 5 11..13 18..21 26..29 35 37 43 45 -> the remaining
+      genuine difference must add 3/5/11..13 back-end ids before GenerateGeometry's compile point and keep
+      GetNodeTransform's relative delta (e.g. the rest of the genuine nexus.h / model.h content).
+      Variants: dl_TieOff body (W1N3) and chained store (W1N4) keep Construct strict but leave GetNodeTransform 22/4 B;
+      adding an inline nexus_Term wrapper in Destroy (W1N5) restores Client GenerateGeometry but undoes GetNodeTransform.
+  Next step: recover the LT1 nexus.h inline set (nexus_Init/Term/CreateLeech/AddLeech, assert path Proj/De/Shared/
+    nexus.h) as one shared header used by model_construct, ClientShell.cpp and setupobject.cpp (header-completion
+    workstream), then re-measure W1N2 on it; the Server Interp pKey residue stays open (source shape, not context).

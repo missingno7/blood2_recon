@@ -13,324 +13,12 @@
 #include "dstream.h"
 #include "server_de.h"
 extern char g_EmptyString[];
-// OURS: storage view used to express observed offsets, not a recovered class declaration.
-struct ModelInit {
-    char pad0[8]; // OURS: leading bytes, meaning unknown.
-    ModelInit *self; // OURS: pointer field at +0x08, type/meaning inferred from self value.
-    char *filename; // OURS: pointer field at +0x0c; receives g_EmptyString.
-    unsigned long allocation; // OURS: dalloc size accounting word at +0x10, observed += 0xfc.
-    unsigned long zero14; // OURS: zeroed field at +0x14, purpose unknown.
-    float bounds[6]; // OURS: six float fields at +0x18..+0x2c; bounds meaning inferred.
-    char pad30[4]; // OURS: padding/unknown bytes.
-    struct Link { Link *next; Link *prev; ModelInit *owner; inline void Init(ModelInit *p) { next = this; prev = this; owner = p; } } links; // OURS: self-linked 3-word node at +0x34.
-    char pad40[0x74]; // OURS: unmodeled bytes.
-    float radius; // OURS: float at +0xb4; semantic name uncertain.
-    float count; // OURS: observed 7.0f at +0xb8; field meaning uncertain.
-    unsigned long tag; // OURS: observed 0x48435000 at +0xbc; stored type uncertain.
-    float padding0; // OURS: observed zero float at +0xc0; semantic name uncertain.
-    char padc4[0x0c]; // OURS: unmodeled bytes.
-    char *secondFilename; // OURS: pointer field at +0xd0; receives g_EmptyString.
-    char padD4[4]; // OURS: unmodeled bytes.
-    float radius2; // OURS: observed 500.0f at +0xd8; semantic name uncertain.
-    char padDC[0x20]; // OURS: remaining zeroed bytes through object size 0xfc.
-};
-void *model_Construct()
-{
-    ModelInit *p = (ModelInit *)dalloc(0xfc);
-    memset(p, 0, 0xfc);
-    p->allocation += 0xfc;
-    p->filename = g_EmptyString;
-    p->secondFilename = g_EmptyString;
-    p->self = p;
-    p->bounds[0] = 200.0f; p->bounds[1] = 200.0f; p->bounds[2] = 200.0f;
-    p->bounds[3] = -200.0f; p->bounds[4] = -200.0f; p->bounds[5] = -200.0f;
-    p->radius = 200.0f;
-    p->count = 7.0f;
-    p->tag = 0x48435000;
-    p->padding0 = 0.0f;
-    p->radius2 = 500.0f;
-    p->links.Init(p);
-    return p;
-}
-
-// OURS: recursive cleanup helper; the observed fields are named by offset only.
-struct ModelCleanupView {
-    char pad00[0x20];
-    void *ours_pointer20;
-    unsigned long ours_word24;
-    char pad28[8];
-    ModelCleanupView *ours_children30;
-    unsigned long ours_child_count34;
-};
-void model_ReleaseNestedStorage(ModelCleanupView *p)
-{
-    unsigned long i;
-    if (p->ours_pointer20) {
-        dfree(p->ours_pointer20);
-        p->ours_pointer20 = 0;
-    }
-    p->ours_word24 = 0;
-    if (p->ours_children30) {
-        for (i = 0; i < p->ours_child_count34; ++i) {
-            model_ReleaseNestedStorage(&p->ours_children30[i]);
-        }
-        dfree(p->ours_children30);
-    }
-}
-
-
-// OURS: private wave-6 view of the recursive model-node storage cleanup at
-// Server 0x147c4 / Client 0x37400. Field names describe observed offsets only.
-struct ModelNodeStorageView {
-    ModelNodeStorageView *ours_owner00;
-    char ours_pad04[4];
-    void *ours_storage08;
-    char ours_pad0c[0x1c];
-    void *ours_storage28;
-    char ours_pad2c[4];
-    ModelNodeStorageView *ours_children30;
-};
-struct ModelNodeStorageOwnerView {
-    char ours_pad00[0x34];
-    unsigned long ours_child_count34;
-};
-void model_ReleaseNodeTreeStorage(ModelNodeStorageView *p)
-{
-    unsigned long i;
-    if (p->ours_storage28) {
-        dfree(p->ours_storage28);
-        p->ours_storage28 = 0;
-    }
-    if (p->ours_storage08) {
-        dfree(p->ours_storage08);
-        p->ours_storage08 = 0;
-    }
-    if (p->ours_children30) {
-        i = 0;
-        if (i < ((ModelNodeStorageOwnerView *)p->ours_owner00)->ours_child_count34) {
-            do {
-                model_ReleaseNodeTreeStorage(&p->ours_children30[i]);
-                ++i;
-            } while (i < ((ModelNodeStorageOwnerView *)p->ours_owner00)->ours_child_count34);
-        }
-        dfree(p->ours_children30);
-        p->ours_children30 = 0;
-    }
-}
-
-
-// OURS: private wave-6 offset view of the storage resize helper at Server
-// 0x14b26 / Client 0x37820; field meanings remain unknown.
-struct ModelAnimArrayStorageView {
-    char ours_pad00[0x14];
-    unsigned long ours_allocation14;
-    char ours_pad18[0x6c];
-    unsigned long ours_count84;
-    char ours_pad88[0x40];
-    void *ours_arrayc8;
-    unsigned long ours_countcc;
-};
-void model_ResizeAnimArrayStorage(ModelAnimArrayStorageView *p)
-{
-    unsigned long size;
-    if (p->ours_arrayc8) {
-        dfree(p->ours_arrayc8);
-        p->ours_arrayc8 = 0;
-    }
-    p->ours_countcc = p->ours_count84;
-    size = p->ours_count84 << 6;
-    p->ours_arrayc8 = dalloc(size);
-    p->ours_allocation14 += size;
-}
-
-
-// OURS: measured model-node pointer table views for the binary-guided helpers below.
-struct ModelNodeArrayOwnerView {
-    char ours_pad00[0x3c];
-    ModelNodeStorageView **ours_node_array3c;
-    ModelNodeStorageView ours_root_node40;
-};
-struct ModelNodeArrayCountView {
-    char ours_pad00[0x14];
-    unsigned long ours_allocation14;
-    char ours_pad18[0x6c];
-    unsigned long ours_node_count84;
-};
-// OURS: recursive node-pointer fill; native helper name remains unknown.
-// Verified: Server.dll 0x14a3e /73 B and Client.exe 0x37700 /96 B, whole-module strict.
-void model_FillNodePointerArray(ModelNodeArrayOwnerView *owner, ModelNodeStorageView *node, unsigned long *index)
-{
-    unsigned long i = 0;
-    owner->ours_node_array3c[*index] = node;
-    ++*index;
-    if (((ModelNodeStorageOwnerView *)node->ours_owner00)->ours_child_count34 <= 0) return;
-    do {
-        model_FillNodePointerArray(owner, (ModelNodeStorageView *)((char *)node->ours_children30 + i * 0x34), index);
-        ++i;
-    } while (i < ((ModelNodeStorageOwnerView *)node->ours_owner00)->ours_child_count34);
-}
-void model_BuildNodePointerArray(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner)
-{
-    unsigned long size;
-    unsigned long index;
-    if (pOwner->ours_node_array3c) {
-        dfree(pOwner->ours_node_array3c);
-        pOwner->ours_node_array3c = 0;
-    }
-    size = pCountOwner->ours_node_count84 << 2;
-    pOwner->ours_node_array3c = (ModelNodeStorageView **)dalloc(size);
-    pCountOwner->ours_allocation14 += size;
-    index = 0;
-    model_FillNodePointerArray(pOwner, &pOwner->ours_root_node40, &index);
-}
-
-// OURS: Shogo model_SeekToSection identity is medium confidence. The scan
-// shape is back-evolved from AVP2 FindSection and the released DStream API.
-int model_SeekToSection(DStream *stream, char *sectionName)
-{
-    char name[256];
-    unsigned long nextSection;
-    stream->SeekTo(0);
-    for (;;) {
-        stream->ReadString(name, sizeof(name));
-        *stream >> nextSection;
-        if (strcmp(sectionName, name) == 0)
-            return 1;
-        if (nextSection == 0xffffffffUL)
-            break;
-        stream->SeekTo(nextSection);
-    }
-    return 0;
-}
-
-// OURS: binary-guided animation-node table hypotheses (Blood II target bytes take precedence).
-// Seed algorithm: AVP2-Reconstructed src/model/model.cpp, commit 589e337b99e89de37529e1d7cc41999ea90f3528.
-// Target observations: Anim node child array +0x30/count +0x34, child stride 0x34;
-// associated node pointer +0, measured flag word +0x2e; animation table +0x14;
-// Model node count +0x8c and allocation counter +0x14. These are function-local offset views,
-// not a unified Model layout; the constructor's +0xb4 observation remains separate.
-struct ModelAnimNodeView {
-    void *ours_model_node00;
-    char ours_pad04[0x2c];
-    ModelAnimNodeView *ours_children30;
-    unsigned long ours_child_count34;
-};
-struct ModelAnimNodeTableView {
-    char ours_pad00[0x14];
-    ModelAnimNodeView **ours_table14;
-};
-struct ModelAnimNodeOwnerView {
-    char ours_pad00[0x14];
-    unsigned long ours_allocation14;
-    char ours_pad18[0x74];
-    unsigned long ours_model_node_count8c;
-};
-struct ModelAnimModelNodeFlagsView {
-    char ours_pad00[0x2e];
-    unsigned char ours_flags2e;
-    char ours_pad2f[5];
-    unsigned long ours_child_count34;
-};
-void model_FillAnimNodeTable(void *animation, ModelAnimNodeView *node, unsigned long *index)
-{
-    unsigned long i;
-    if (((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->ours_flags2e & 4) {
-        ((ModelAnimNodeTableView *)animation)->ours_table14[*index] = node;
-        ++*index;
-    }
-    i = 0;
-    if (i < ((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->ours_child_count34) {
-        do {
-            model_FillAnimNodeTable(animation,
-                (ModelAnimNodeView *)((char *)node->ours_children30 + i * 0x34), index);
-            ++i;
-        } while (i < ((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->ours_child_count34);
-    }
-}
-void model_BuildAnimNodeTable(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation)
-{
-    unsigned long size;
-    unsigned long index;
-    if (animation->ours_table14) {
-        dfree(animation->ours_table14);
-        animation->ours_table14 = 0;
-    }
-    size = model->ours_model_node_count8c << 2;
-    animation->ours_table14 = (ModelAnimNodeView **)dalloc(size);
-    model->ours_allocation14 += size;
-    index = 0;
-    model_FillAnimNodeTable(animation, (ModelAnimNodeView *)((char *)animation + 0x40), &index);
-}
-
-// OURS: second private wave-3 model-node closure hypothesis, measured from Blood II target code.
-// Node view: flags +0x2e, children +0x30, count +0x34, child stride +0x38.
-// Owner view: root +0x48, allocation counter +0x10, all-node table +0x80/count +0x84,
-// flagged-node table +0x88/count +0x8c. These are function-local observations, not a global class.
-struct ModelFlaggedNodeView {
-    char ours_pad00[0x2e];
-    unsigned char ours_flags2e;
-    char ours_pad2f;
-    ModelFlaggedNodeView *ours_children30;
-    unsigned long ours_child_count34;
-};
-struct ModelFlaggedNodeOwnerView {
-    char ours_pad00[0x10];
-    unsigned long ours_allocation10;
-    char ours_pad14[0x34];
-    ModelFlaggedNodeView ours_root48;
-    void *ours_all_nodes80;
-    unsigned long ours_all_node_count84;
-    void *ours_flagged_nodes88;
-    unsigned long ours_flagged_count8c;
-};
-unsigned long model_CountFlaggedNodes(ModelFlaggedNodeView *node, unsigned long flagsOnly)
-{
-    unsigned long count;
-    unsigned long i;
-    count = 1;
-    if (flagsOnly && !(node->ours_flags2e & 4))
-        count = 0;
-    i = 0;
-    if (i < node->ours_child_count34) {
-        do {
-            count += model_CountFlaggedNodes(
-                (ModelFlaggedNodeView *)((char *)node->ours_children30 + i * 0x38), flagsOnly);
-            ++i;
-        } while (i < node->ours_child_count34);
-    }
-    return count;
-}
-void model_FillFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner, ModelFlaggedNodeView *node, unsigned long *index)
-{
-    unsigned long i;
-    if (node->ours_flags2e & 4) {
-        ((void **)owner->ours_flagged_nodes88)[*index] = node;
-        ++*index;
-    }
-    i = 0;
-    if (i < node->ours_child_count34) {
-        do {
-            model_FillFlaggedNodeArray(owner,
-                (ModelFlaggedNodeView *)((char *)node->ours_children30 + i * 0x38), index);
-            ++i;
-        } while (i < node->ours_child_count34);
-    }
-}
-void model_BuildFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner)
-{
-    unsigned long size;
-    unsigned long index;
-    if (owner->ours_flagged_nodes88) {
-        dfree(owner->ours_flagged_nodes88);
-        owner->ours_flagged_nodes88 = 0;
-    }
-    owner->ours_flagged_count8c = model_CountFlaggedNodes(&owner->ours_root48, 1);
-    size = owner->ours_all_node_count84 << 2;
-    owner->ours_flagged_nodes88 = dalloc(size);
-    owner->ours_allocation10 += size;
-    index = 0;
-    model_FillFlaggedNodeArray(owner, &owner->ours_root48, &index);
-}
+// Transform-state file statics: genuine names, types and top-of-file position from the Jupiter runtime
+// model_ops.cpp (lines 12-13, right after its includes); the Shogo Linux server keeps them as model.cpp
+// statics (b: g_iCreateTransformKeys 8 bytes, g_CreateTransformPercent 4 bytes). Blood II binds the keys
+// at Server 0x4efd8/0x4efdc (Client 0x490e90/0x490e94) and the percent at Server 0x4efe8 (Client 0x490ea0).
+static int g_iCreateTransformKeys[2];
+static float g_CreateTransformPercent;
 
 // Complete LT1 model string/animation-record/command closure; recovered ordinary source.
 // Client.exe 2.1 model helper cluster: 0x38950 (172), 0x38a00 (101),
@@ -352,157 +40,11 @@ extern void model_ReleaseNodeTreeStorage(ModelNodeStorageView *);
 extern BOOL cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer,
                      char **argPointers, int *nArgs);
 
-// Observed Model string-list layout: accounting at +0x14, head at +0xd4.
-// The node has next at +0 and the interned string at +4; allocation is
-// strlen(string)+8. Names and types are descriptive OURS.
-struct ModelStringNodeView {
-    ModelStringNodeView *ours_next;
-    char ours_string[1];
-};
-struct ModelStringOwnerView {
-    char ours_pad00[0x14];
-    unsigned long ours_allocation14;
-    char ours_pad18[0xbc];
-    ModelStringNodeView *ours_stringListd4;
-};
-
-// Shogo name: model_AddToStringList(Model *, char *).
-char *model_AddToStringList(Model *pModel, char *pString)
-{
-    ModelStringOwnerView *pOwner = (ModelStringOwnerView *)pModel;
-    ModelStringNodeView *pCur;
-    unsigned long size, nameLen;
-    ModelStringNodeView *pNew;
-
-    for (pCur = pOwner->ours_stringListd4; pCur; pCur = pCur->ours_next) {
-        if (strcmp(pCur->ours_string, pString) == 0)
-            return pCur->ours_string;
-    }
-
-    nameLen = strlen(pString) + 1; // separate statement: native adds 1, then 7 (no constant folding)
-    size = sizeof(ModelStringNodeView) - 1 + nameLen;
-    pNew = (ModelStringNodeView *)dalloc(size);
-    pOwner->ours_allocation14 += size;
-    pNew->ours_next = pOwner->ours_stringListd4;
-    pOwner->ours_stringListd4 = pNew;
-    strcpy(pNew->ours_string, pString);
-    return pNew->ours_string;
-}
-
-// Target ModelAnim records are contiguous, 0x74 bytes each (Model+0xf4,
-// count +0xf8). Only fields used in this cluster are named; +0x34, +0x14,
-// +0x3c are independently freed, and node-tree storage starts at +0x40.
-struct ModelAnimRecordView {
-    char *ours_name00;
-    char ours_pad04[0x10];
-    void *ours_allocation14;
-    char ours_pad18[0x1c];
-    void *ours_allocation34;
-    char ours_pad38[4];
-    void *ours_allocation3c;
-    char ours_nodeTree40[0x34];
-};
-struct ModelAnimArrayView {
-    char ours_pad00[0xf4];
-    ModelAnimRecordView *ours_animRecordsf4;
-    unsigned long ours_animCountf8;
-};
-
-// Shogo Linux name model_FindAnim (three arguments there, two in 2.1; impl_common.cpp calls it). It searches
-// the ModelAnim record array by its first string pointer, using the target's case-insensitive comparator.
-ModelAnim_t *model_FindAnim(Model *pModel, char *pName)
-{
-    ModelAnimArrayView *pModelView = (ModelAnimArrayView *)pModel;
-    unsigned long i;
-
-    for (i = 0; i < pModelView->ours_animCountf8; ++i) {
-        if (stricmp(pModelView->ours_animRecordsf4[i].ours_name00, pName) == 0)
-            return (ModelAnim_t *)&pModelView->ours_animRecordsf4[i];
-    }
-    return 0;
-}
-
-// OURS: inferred helper name. Native order is free +0x34, +0x14, +0x3c,
-// then release nested node-tree storage at ModelAnim record+0x40.
-void model_TermAnimationRecord(ModelAnim_t *pRecord)
-{
-    ModelAnimRecordView *pView = (ModelAnimRecordView *)pRecord;
-    if (pView->ours_allocation34) {
-        dfree(pView->ours_allocation34);
-        pView->ours_allocation34 = 0;
-    }
-    if (pView->ours_allocation14) {
-        dfree(pView->ours_allocation14);
-        pView->ours_allocation14 = 0;
-    }
-    if (pView->ours_allocation3c) {
-        dfree(pView->ours_allocation3c);
-        pView->ours_allocation3c = 0;
-    }
-    model_ReleaseNodeTreeStorage((ModelNodeStorageView *)pView->ours_nodeTree40);
-}
-
-// Parser view: command string +0xd0, float fields +0xb4/+0xb8/+0xbc/+0xc0
-// and +0xd8. This view deliberately does not define a unified Model class.
-struct ModelCommandView {
-    char ours_pad00[0xb4];
-    float ours_lodStartDistb4;
-    float ours_lodIncrementb8;
-    float ours_lodMaxDistbc;
-    float ours_mipmapDistAddc0;
-    char ours_padc4[0x0c];
-    char *ours_commandStringd0;
-    void *ours_stringListd4;
-    float ours_drawIndexedDistd8;
-};
-
-// Shogo name: model_ParseCommandString(Model *). The LT1 target recognizes
-// only these five two-argument float properties; AVP2-only command cases are
-// intentionally absent. cp_Parse returns true when a semicolon leaves more
-// command text, but the final parsed command is still processed on false.
-// OURS: parse state as separate function-scope locals, in this declaration order.
-// Measured: this order reproduces the Client.exe (/O2) frame (commandPos at +0, nArgs +4,
-// args +8, argBuffer +0x80) and the Server.dll (/O1) frame (argBuffer lowest, nArgs at
-// -4), where commandPos lives in the dead pModel parameter slot.
-void model_ParseCommandString(Model *pModel)
-{
-    char *commandPos;
-    int nArgs;
-    char *args[30];
-    char argBuffer[0x960];
-    ModelCommandView *pView;
-    BOOL moreCommands;
-
-    if (!pModel)
-        return;
-    pView = (ModelCommandView *)pModel;
-    if (!pView->ours_commandStringd0)
-        return;
-
-    commandPos = pView->ours_commandStringd0;
-    do {
-        moreCommands = cp_Parse(commandPos, &commandPos,
-                                argBuffer, args, &nArgs);
-        if (nArgs == 2) {
-            if (stricmp("LODSTARTDIST", args[0]) == 0)
-                pView->ours_lodStartDistb4 = (float)atof(args[1]);
-            else if (stricmp("LODINCREMENT", args[0]) == 0)
-                pView->ours_lodIncrementb8 = (float)atof(args[1]);
-            else if (stricmp("LODMAXDIST", args[0]) == 0)
-                pView->ours_lodMaxDistbc = (float)atof(args[1]);
-            else if (stricmp("MIPMAPDISTADD", args[0]) == 0)
-                pView->ours_mipmapDistAddc0 = (float)atof(args[1]);
-            else if (stricmp("DrawIndexedDist", args[0]) == 0)
-                pView->ours_drawIndexedDistd8 = (float)atof(args[1]);
-        }
-    } while (moreCommands);
-}
-
-
 #include "matrix_ops.h"
 // Recovered v6 loader context. Model meanings/names not supplied by symbols are OURS.
 // ModelNode38 and AnimNode34 are separate native records, never one hybrid type.
 #include <math.h>
+
 struct ModelAnimKeyFrameView;
 struct ModelLoadAnimationView {
     char *ours_name00;
@@ -551,10 +93,10 @@ struct ModelLoadView {
     ModelLoadAnimationView *ours_animationsf4;
     unsigned long ours_animationCountf8;
 };
+
 // Shared display/accounting names introduced in region-lead-3. Native ownership
 // is not established by the recovered names; both images bind through manifest.
 extern unsigned long g_ModelGeometryMemory, g_ModelAnimationMemory;
-
 
 // Static B2.1 model-loader fragment for Client.exe 0x36960 and 0x36c30.
 // All helper/type/field labels marked OURS are descriptive reconstruction names.
@@ -635,99 +177,35 @@ struct OursModelNodeOwnerView
     unsigned long ours_allocatedBytes10;
 };
 
-// OURS name for the void helper at Client.exe 0x36960 / Server.dll 0x13ed2.
-void model_LoadGeometry(Model *pModel, DStream *pStream)
-{
-    OursModelGeometryView *pView = (OursModelGeometryView *)pModel;
-    unsigned long i, j, bytes;
-    OursModelFace10 *pFace;
-    OursModelVertex28 *pVertex;
-    float *coords;
+// OURS: private offset views for the Client.exe 0x36730 / 0x36070 geometry
+// routines. The comments describe only directly observed byte fields; these
+// are not recovered original declarations.
+struct ModelGeometryTablesViewOURS {
+    char ours_pad00[0x98];
+    unsigned char *ours_vertexRecords98;
+    unsigned long ours_count9c;
+    unsigned long ours_triangleCounta0;
+    unsigned short *ours_triangleIndicesa4;
+    unsigned char *ours_sourcePairsa8;
+    unsigned char *ours_triangleWorkac;
+    char ours_padb0[0x18];
+    float *ours_matricesc8;
+    char ours_padcc[0x28];
+    unsigned char *ours_animationsf4;
+};
 
-    pStream->Read(&pView->ours_offsetCountb0, 4);
-    bytes = pView->ours_offsetCountb0 * 2 + 2;
-    pView->ours_frameOffsetsc4 = (WORD *)dalloc(bytes);
-    pView->ours_allocatedBytes10 += bytes;
-    pStream->Read(pView->ours_frameOffsetsc4, bytes);
-
-    pStream->Read(&pView->ours_triangleCounta0, 4);
-    pView->ours_facesa4 = (OursModelFace10 *)dalloc(pView->ours_triangleCounta0 * 10);
-    pView->ours_allocatedBytes10 += pView->ours_triangleCounta0 * 10;
-    pView->ours_faceUVsa8 = (float *)dalloc(pView->ours_triangleCounta0 * 24);
-    pFace = pView->ours_facesa4;
-    coords = pView->ours_faceUVsa8;
-    for (i = 0; i < pView->ours_triangleCounta0; ++i) {
-        // Native stream geometry owns advancing face/UV cursors. Recreating
-        // array indices each read was an invented rendition of this loop.
-        for (j = 0; j < 3; ++j) {
-            pStream->Read(&coords[0], 4);
-            pStream->Read(&coords[1], 4);
-            coords[0] = DCLAMP(coords[0], 0.0001f, 0.9999f);
-            coords[1] = DCLAMP(coords[1], 0.0001f, 0.9999f);
-            coords += 2;
-        }
-        pStream->Read(&pFace->ours_vertexIndex[0], 2);
-        pStream->Read(&pFace->ours_vertexIndex[1], 2);
-        pStream->Read(&pFace->ours_vertexIndex[2], 2);
-        pStream->Read(&pFace->ours_unknown06[0], 1);
-        pStream->Read(&pFace->ours_unknown06[1], 1);
-        pStream->Read(&pFace->ours_unknown06[2], 1);
-        ++pFace;
-    }
-
-    pStream->Read(&pView->ours_vertexCount94, 4);
-    pStream->Read(&pView->ours_relatedCount9c, 4);
-    pView->ours_vertices98 = (OursModelVertex28 *)dalloc(pView->ours_vertexCount94 * 0x1c);
-    pView->ours_allocatedBytes10 += pView->ours_vertexCount94 * 0x1c;
-    pVertex = pView->ours_vertices98;
-    for (i = 0; i < pView->ours_vertexCount94; ++i) {
-        pStream->Read(pVertex->ours_positionOrVector00, 12);
-        pStream->Read(&pVertex->ours_payload14[0], 1);
-        pStream->Read(&pVertex->ours_payload14[1], 1);
-        pStream->Read(&pVertex->ours_payload14[2], 1);
-        pStream->Read(&pVertex->ours_payload14[3], 1);
-        pStream->Read(&pVertex->ours_payload18, 2);
-        pStream->Read(&pVertex->ours_payload1a, 2);
-        ++pVertex;
-    }
-
-    unsigned long triangleCount = pView->ours_triangleCounta0;
-    pFace = pView->ours_facesa4;
-    for (i = 0; i < triangleCount; ++i) {
-        pFace->ours_nodeSelector09 =
-            pView->ours_vertices98[pFace->ours_vertexIndex[0]].ours_payload14[3];
-        ++pFace;
-    }
-}
-
-// OURS name for the void recursive record helper at Client.exe 0x36c30 /
-// Server.dll 0x1415e. It makes no allocation/error checks; the outer Model
-// wrapper observes DStream errors only after the complete InternalLoad path.
-void model_LoadNode(Model *pModel, OursModelNode38 *pNode, DStream *pStream)
-{
-    char name[0x1f4];
-    unsigned long childBytes;
-    OursModelNodeOwnerView *pOwner = (OursModelNodeOwnerView *)pModel;
-    unsigned long i;
-
-    pStream->Read(&pNode->ours_data04[0], 0x0c);
-    pStream->Read(&pNode->ours_data10[0], 0x0c);
-    pStream->ReadString(name, sizeof(name));
-    pNode->ours_name00 = model_AddToStringList(pModel, name);
-    pStream->Read(&pNode->ours_word2c, 2);
-    pStream->Read(&pNode->ours_flags2e, 1);
-    pStream->Read(&pNode->ours_wordCount24, 4);
-    pNode->ours_wordArray20 = (WORD *)dalloc(pNode->ours_wordCount24 * 2);
-    pStream->Read(pNode->ours_wordArray20, pNode->ours_wordCount24 * 2);
-    pStream->Read(&pNode->ours_childCount34, 4);
-
-    childBytes = pNode->ours_childCount34 * 0x38;
-    pNode->ours_children30 = (OursModelNode38 *)dalloc(childBytes);
-    pOwner->ours_allocatedBytes10 += childBytes;
-    memset(pNode->ours_children30, 0, childBytes);
-    for (i = 0; i < pNode->ours_childCount34; ++i)
-        model_LoadNode(pModel, &pNode->ours_children30[i], pStream);
-}
+// OURS: per-triangle vertex/coordinate table builder for Client.exe 0x36730.
+// The source/keyframe names and meanings remain uncertain. Native evidence
+// establishes 0x74-byte animation records, +0x34 keyframe data, 0x2c-byte
+// selected records, 0x1c-byte vertex records, 0x40-byte matrices, three
+// 16-bit indices per 10-byte triangle row, and six 32-bit outputs per row.
+// BINARY_GUIDED function-local key bounds view. All field names are OURS.
+struct OursGeometryKeyBounds2c {
+    unsigned long ours_time00;
+    DVector ours_min04, ours_max10;
+    char ours_other1c[0x10];
+};
+typedef char OursGeometryKeyBoundsSize[(sizeof(OursGeometryKeyBounds2c)==0x2c)?1:-1];
 
 // BINARY_GUIDED ordinary-source fragment for Client.exe model animation helpers.
 // Native source ownership remains unresolved. The function-local views below
@@ -802,6 +280,296 @@ typedef struct ModelStringNodeCleanupView {
     char ours_string04[1];
 } ModelStringNodeCleanupView;
 
+// OURS: second private wave-3 model-node closure hypothesis, measured from Blood II target code.
+// Node view: flags +0x2e, children +0x30, count +0x34, child stride +0x38.
+// Owner view: root +0x48, allocation counter +0x10, all-node table +0x80/count +0x84,
+// flagged-node table +0x88/count +0x8c. These are function-local observations, not a global class.
+struct ModelFlaggedNodeView {
+    char ours_pad00[0x2e];
+    unsigned char ours_flags2e;
+    char ours_pad2f;
+    ModelFlaggedNodeView *ours_children30;
+    unsigned long ours_child_count34;
+};
+struct ModelFlaggedNodeOwnerView {
+    char ours_pad00[0x10];
+    unsigned long ours_allocation10;
+    char ours_pad14[0x34];
+    ModelFlaggedNodeView ours_root48;
+    void *ours_all_nodes80;
+    unsigned long ours_all_node_count84;
+    void *ours_flagged_nodes88;
+    unsigned long ours_flagged_count8c;
+};
+
+// OURS: private wave-6 offset view of the storage resize helper at Server
+// 0x14b26 / Client 0x37820; field meanings remain unknown.
+struct ModelAnimArrayStorageView {
+    char ours_pad00[0x14];
+    unsigned long ours_allocation14;
+    char ours_pad18[0x6c];
+    unsigned long ours_count84;
+    char ours_pad88[0x40];
+    void *ours_arrayc8;
+    unsigned long ours_countcc;
+};
+
+// OURS: private wave-6 view of the recursive model-node storage cleanup at
+// Server 0x147c4 / Client 0x37400. Field names describe observed offsets only.
+struct ModelNodeStorageView {
+    ModelNodeStorageView *ours_owner00;
+    char ours_pad04[4];
+    void *ours_storage08;
+    char ours_pad0c[0x1c];
+    void *ours_storage28;
+    char ours_pad2c[4];
+    ModelNodeStorageView *ours_children30;
+};
+struct ModelNodeStorageOwnerView {
+    char ours_pad00[0x34];
+    unsigned long ours_child_count34;
+};
+
+// OURS: measured model-node pointer table views for the binary-guided helpers below.
+struct ModelNodeArrayOwnerView {
+    char ours_pad00[0x3c];
+    ModelNodeStorageView **ours_node_array3c;
+    ModelNodeStorageView ours_root_node40;
+};
+struct ModelNodeArrayCountView {
+    char ours_pad00[0x14];
+    unsigned long ours_allocation14;
+    char ours_pad18[0x6c];
+    unsigned long ours_node_count84;
+};
+
+// OURS: binary-guided animation-node table hypotheses (Blood II target bytes take precedence).
+// Seed algorithm: AVP2-Reconstructed src/model/model.cpp, commit 589e337b99e89de37529e1d7cc41999ea90f3528.
+// Target observations: Anim node child array +0x30/count +0x34, child stride 0x34;
+// associated node pointer +0, measured flag word +0x2e; animation table +0x14;
+// Model node count +0x8c and allocation counter +0x14. These are function-local offset views,
+// not a unified Model layout; the constructor's +0xb4 observation remains separate.
+struct ModelAnimNodeView {
+    void *ours_model_node00;
+    char ours_pad04[0x2c];
+    ModelAnimNodeView *ours_children30;
+    unsigned long ours_child_count34;
+};
+struct ModelAnimNodeTableView {
+    char ours_pad00[0x14];
+    ModelAnimNodeView **ours_table14;
+};
+struct ModelAnimNodeOwnerView {
+    char ours_pad00[0x14];
+    unsigned long ours_allocation14;
+    char ours_pad18[0x74];
+    unsigned long ours_model_node_count8c;
+};
+struct ModelAnimModelNodeFlagsView {
+    char ours_pad00[0x2e];
+    unsigned char ours_flags2e;
+    char ours_pad2f[5];
+    unsigned long ours_child_count34;
+};
+
+// Observed Model string-list layout: accounting at +0x14, head at +0xd4.
+// The node has next at +0 and the interned string at +4; allocation is
+// strlen(string)+8. Names and types are descriptive OURS.
+struct ModelStringNodeView {
+    ModelStringNodeView *ours_next;
+    char ours_string[1];
+};
+struct ModelStringOwnerView {
+    char ours_pad00[0x14];
+    unsigned long ours_allocation14;
+    char ours_pad18[0xbc];
+    ModelStringNodeView *ours_stringListd4;
+};
+
+// Target ModelAnim records are contiguous, 0x74 bytes each (Model+0xf4,
+// count +0xf8). Only fields used in this cluster are named; +0x34, +0x14,
+// +0x3c are independently freed, and node-tree storage starts at +0x40.
+struct ModelAnimRecordView {
+    char *ours_name00;
+    char ours_pad04[0x10];
+    void *ours_allocation14;
+    char ours_pad18[0x1c];
+    void *ours_allocation34;
+    char ours_pad38[4];
+    void *ours_allocation3c;
+    char ours_nodeTree40[0x34];
+};
+struct ModelAnimArrayView {
+    char ours_pad00[0xf4];
+    ModelAnimRecordView *ours_animRecordsf4;
+    unsigned long ours_animCountf8;
+};
+
+// Parser view: command string +0xd0, float fields +0xb4/+0xb8/+0xbc/+0xc0
+// and +0xd8. This view deliberately does not define a unified Model class.
+struct ModelCommandView {
+    char ours_pad00[0xb4];
+    float ours_lodStartDistb4;
+    float ours_lodIncrementb8;
+    float ours_lodMaxDistbc;
+    float ours_mipmapDistAddc0;
+    char ours_padc4[0x0c];
+    char *ours_commandStringd0;
+    void *ours_stringListd4;
+    float ours_drawIndexedDistd8;
+};
+
+// OURS layout note: function order and storage classes follow the Shogo Linux server model.cpp (t = static),
+// which reproduces the native emission order of Client.exe and Server.dll under VC5 deferral. The OURS offset
+// views stand in for the unrecovered model header: the loader/node/string views precede the first function,
+// the construct/cleanup, transform and node-transform views precede their functions (placement measured).
+// OURS: forward declaration of this TU's own extern function called before its definition.
+DMatrix *model_MakeTransforms(Model *pModel, void *pAnimA, void *pAnimB,
+                              unsigned long frameA, unsigned long frameB,
+                              float fraction, DMatrix *pOutputMatrices);
+
+static void model_GenerateGeometry(Model *pModel, unsigned long animationIndex,
+                            unsigned long frameIndex)
+{
+    ModelLoadAnimationView *animation =
+        (ModelLoadAnimationView *)((ModelGeometryTablesViewOURS *)pModel)->ours_animationsf4 + animationIndex;
+    OursGeometryKeyBounds2c *key =
+        (OursGeometryKeyBounds2c *)animation->ours_keyFrames34 + frameIndex;
+    model_MakeTransforms(pModel, animation, animation,
+                         frameIndex, frameIndex, 0.0f, (DMatrix *)((ModelGeometryTablesViewOURS *)pModel)->ours_matricesc8);
+
+    float *coords = (float *)((ModelGeometryTablesViewOURS *)pModel)->ours_triangleWorkac;
+    OursModelFace10 *face = (OursModelFace10 *)((ModelGeometryTablesViewOURS *)pModel)->ours_triangleIndicesa4;
+    OursModelFace10 *endFace = face + ((ModelGeometryTablesViewOURS *)pModel)->ours_triangleCounta0;
+    DVector points[3];
+    unsigned long corner;
+    // OURS: debug 0x2f12d keeps points/cross/edge temporaries as function-scope DVector locals and
+    // computes cross.z through VEC_CROSS; positiveArea is cross.z > 0 (native Server/Client area order).
+    DVector cross, edge1, edge2;
+    for (; face < endFace; ++face) {
+        for (corner = 0; corner < 3; ++corner) {
+            OursModelVertex28 *vertex =
+                (OursModelVertex28 *)((ModelGeometryTablesViewOURS *)pModel)->ours_vertexRecords98 + face->ours_vertexIndex[corner];
+            // Native Server calls the released MatVMul at RVA0x7caf. Client
+            // expands the same API. The matrix selector is byte +0x17.
+            MatVMul(&points[corner],
+                (DMatrix *)((ModelGeometryTablesViewOURS *)pModel)->ours_matricesc8 + vertex->ours_payload14[3],
+                (DVector *)vertex->ours_positionOrVector00);
+        }
+        VEC_SUB(edge1, points[2], points[0]);
+        VEC_SUB(edge2, points[1], points[0]);
+        VEC_CROSS(cross, edge1, edge2);
+        int positiveArea = cross.z > 0.0f;
+        for (corner = 0; corner < 3; ++corner) {
+            float u = (points[corner].x - key->ours_min04.x) /
+                      (key->ours_max10.x - key->ours_min04.x);
+            float v = (points[corner].y - key->ours_min04.y) /
+                      (key->ours_max10.y - key->ours_min04.y);
+            u *= 0.5f;
+            if (!positiveArea) u += 0.5f;
+            // Native FTOL result is consumed as one unsigned byte (movzx al),
+            // then converted back to float; it is not a manually masked DWORD.
+            coords[0] = (float)(BYTE)(u * 255.0f);
+            coords[1] = (float)(BYTE)(v * 255.0f);
+            coords += 2;
+        }
+    }
+}
+
+// OURS name for the void helper at Client.exe 0x36960 / Server.dll 0x13ed2.
+static void model_LoadGeometry(Model *pModel, DStream *pStream)
+{
+    OursModelGeometryView *pView = (OursModelGeometryView *)pModel;
+    unsigned long i, j, bytes;
+    OursModelFace10 *pFace;
+    OursModelVertex28 *pVertex;
+    float *coords;
+
+    pStream->Read(&pView->ours_offsetCountb0, 4);
+    bytes = pView->ours_offsetCountb0 * 2 + 2;
+    pView->ours_frameOffsetsc4 = (WORD *)dalloc(bytes);
+    pView->ours_allocatedBytes10 += bytes;
+    pStream->Read(pView->ours_frameOffsetsc4, bytes);
+
+    pStream->Read(&pView->ours_triangleCounta0, 4);
+    pView->ours_facesa4 = (OursModelFace10 *)dalloc(pView->ours_triangleCounta0 * 10);
+    pView->ours_allocatedBytes10 += pView->ours_triangleCounta0 * 10;
+    pView->ours_faceUVsa8 = (float *)dalloc(pView->ours_triangleCounta0 * 24);
+    pFace = pView->ours_facesa4;
+    coords = pView->ours_faceUVsa8;
+    for (i = 0; i < pView->ours_triangleCounta0; ++i) {
+        // Native stream geometry owns advancing face/UV cursors. Recreating
+        // array indices each read was an invented rendition of this loop.
+        for (j = 0; j < 3; ++j) {
+            pStream->Read(&coords[0], 4);
+            pStream->Read(&coords[1], 4);
+            coords[0] = DCLAMP(coords[0], 0.0001f, 0.9999f);
+            coords[1] = DCLAMP(coords[1], 0.0001f, 0.9999f);
+            coords += 2;
+        }
+        pStream->Read(&pFace->ours_vertexIndex[0], 2);
+        pStream->Read(&pFace->ours_vertexIndex[1], 2);
+        pStream->Read(&pFace->ours_vertexIndex[2], 2);
+        pStream->Read(&pFace->ours_unknown06[0], 1);
+        pStream->Read(&pFace->ours_unknown06[1], 1);
+        pStream->Read(&pFace->ours_unknown06[2], 1);
+        ++pFace;
+    }
+
+    pStream->Read(&pView->ours_vertexCount94, 4);
+    pStream->Read(&pView->ours_relatedCount9c, 4);
+    pView->ours_vertices98 = (OursModelVertex28 *)dalloc(pView->ours_vertexCount94 * 0x1c);
+    pView->ours_allocatedBytes10 += pView->ours_vertexCount94 * 0x1c;
+    pVertex = pView->ours_vertices98;
+    for (i = 0; i < pView->ours_vertexCount94; ++i) {
+        pStream->Read(pVertex->ours_positionOrVector00, 12);
+        pStream->Read(&pVertex->ours_payload14[0], 1);
+        pStream->Read(&pVertex->ours_payload14[1], 1);
+        pStream->Read(&pVertex->ours_payload14[2], 1);
+        pStream->Read(&pVertex->ours_payload14[3], 1);
+        pStream->Read(&pVertex->ours_payload18, 2);
+        pStream->Read(&pVertex->ours_payload1a, 2);
+        ++pVertex;
+    }
+
+    unsigned long triangleCount = pView->ours_triangleCounta0;
+    pFace = pView->ours_facesa4;
+    for (i = 0; i < triangleCount; ++i) {
+        pFace->ours_nodeSelector09 =
+            pView->ours_vertices98[pFace->ours_vertexIndex[0]].ours_payload14[3];
+        ++pFace;
+    }
+}
+
+// OURS name for the void recursive record helper at Client.exe 0x36c30 /
+// Server.dll 0x1415e. It makes no allocation/error checks; the outer Model
+// wrapper observes DStream errors only after the complete InternalLoad path.
+static void model_LoadNode(Model *pModel, OursModelNode38 *pNode, DStream *pStream)
+{
+    char name[0x1f4];
+    unsigned long childBytes;
+    OursModelNodeOwnerView *pOwner = (OursModelNodeOwnerView *)pModel;
+    unsigned long i;
+
+    pStream->Read(&pNode->ours_data04[0], 0x0c);
+    pStream->Read(&pNode->ours_data10[0], 0x0c);
+    pStream->ReadString(name, sizeof(name));
+    pNode->ours_name00 = model_AddToStringList(pModel, name);
+    pStream->Read(&pNode->ours_word2c, 2);
+    pStream->Read(&pNode->ours_flags2e, 1);
+    pStream->Read(&pNode->ours_wordCount24, 4);
+    pNode->ours_wordArray20 = (WORD *)dalloc(pNode->ours_wordCount24 * 2);
+    pStream->Read(pNode->ours_wordArray20, pNode->ours_wordCount24 * 2);
+    pStream->Read(&pNode->ours_childCount34, 4);
+
+    childBytes = pNode->ours_childCount34 * 0x38;
+    pNode->ours_children30 = (OursModelNode38 *)dalloc(childBytes);
+    pOwner->ours_allocatedBytes10 += childBytes;
+    memset(pNode->ours_children30, 0, childBytes);
+    for (i = 0; i < pNode->ours_childCount34; ++i)
+        model_LoadNode(pModel, &pNode->ours_children30[i], pStream);
+}
+
 static void model_LoadAnimNode_36f60(Model *pModel,
                                      ModelLoadAnimationView *pAnimation,
                                      AnimNodeAnimationView *pNode,
@@ -846,7 +614,7 @@ static void model_LoadAnimNode_36f60(Model *pModel,
 
 // Client.exe 0x36d60 (498 bytes), called as (Model*, ModelAnim*, DStream*).
 // No return/failure branch exists here; the outer loader checks ErrorStatus.
-void model_LoadAnimation(Model *pModel, void *pRecord, DStream *pStream)
+static void model_LoadAnimation(Model *pModel, void *pRecord, DStream *pStream)
 {
     char name[0x1f5];
     unsigned long i, keyBytes;
@@ -901,180 +669,23 @@ void model_LoadAnimation(Model *pModel, void *pRecord, DStream *pStream)
         (ModelNodeAnimationView *)((char *)pModel + 0x48), pStream);
 }
 
-// Client.exe 0x37220 (382 bytes). This preserves native cleanup order and
-// accounting, including counter subtraction when the wrapper is cleaning a
-// partially loaded model after an earlier failure.
-void model_Destroy(Model *pModel)
+// OURS: Shogo model_SeekToSection identity is medium confidence. The scan
+// shape is back-evolved from AVP2 FindSection and the released DStream API.
+static int model_SeekToSection(DStream *stream, char *sectionName)
 {
-    unsigned long i;
-    ModelLoadView *p = (ModelLoadView *)pModel;
-    ModelStringNodeCleanupView *stringNode, *nextStringNode;
-
-    nexus_SendMessage((Nexus *)((char *)pModel + 0x34), 0, 0);
-    for (i = 0; i < p->ours_animationCountf8; ++i)
-        // OURS: animation base read through the pModel parameter; measured operand order for
-        // Server.dll 0x1462f and Client.exe 0x37220.
-        model_TermAnimationRecord((ModelAnim_t *)&((ModelLoadView *)pModel)->ours_animationsf4[i]);
-    model_ReleaseNestedStorage((ModelCleanupView *)((char *)pModel + 0x48));
-
-    stringNode = (ModelStringNodeCleanupView *)p->ours_stringsd4;
-    while (stringNode) {
-        nextStringNode = stringNode->ours_next00;
-        dfree(stringNode);
-        stringNode = nextStringNode;
+    char name[256];
+    unsigned long nextSection;
+    stream->SeekTo(0);
+    for (;;) {
+        stream->ReadString(name, sizeof(name));
+        *stream >> nextSection;
+        if (strcmp(sectionName, name) == 0)
+            return 1;
+        if (nextSection == 0xffffffffUL)
+            break;
+        stream->SeekTo(nextSection);
     }
-
-    if (p->ours_animationsf4) dfree(p->ours_animationsf4);
-    if (p->ours_uvsa8) dfree(p->ours_uvsa8);
-    if (p->ours_workac) dfree(p->ours_workac);
-    if (p->ours_vertices98) dfree(p->ours_vertices98);
-    if (p->ours_nodes80) dfree(p->ours_nodes80);
-    if (p->ours_flaggedNodes88) dfree(p->ours_flaggedNodes88);
-    if (p->ours_trianglesa4) dfree(p->ours_trianglesa4);
-    if (p->ours_matricesc8) dfree(p->ours_matricesc8);
-    if (p->ours_lodsc4) dfree(p->ours_lodsc4);
-    if (p->ours_stripse4) dfree(p->ours_stripse4);
-    if (p->ours_stripLengthsdc) dfree(p->ours_stripLengthsdc);
-    if (p->ours_stripTrianglesec) dfree(p->ours_stripTrianglesec);
-
-    // Client globals 0x490e60/0x490e64 are decremented before freeing Model.
-    // On failed loads they may not have been incremented yet; this native
-    // underflow behavior is retained as observed.
-    g_ModelGeometryMemory -= p->ours_geometryMemory10;
-    g_ModelAnimationMemory -= p->ours_animationMemory14;
-    dfree(pModel);
-}
-
-
-// OURS complete shapes used by native transform accesses; other fields remain opaque.
-struct ours_ModelNode38 {
- char ours_unknown00[0x2e]; unsigned char ours_flags_2e, ours_unknown2f;
- ours_ModelNode38 *ours_children; unsigned long ours_child_count_34;
-};
-struct ours_AnimKeyFrame1c { float ours_translation[3]; float ours_quaternion[4]; };
-struct ours_AnimNode34 {
- ours_ModelNode38 *ours_model_node; void *ours_animation04, *ours_vertexData08;
- unsigned long ours_unknown0c; DVector ours_node_scale, ours_node_translation;
- ours_AnimKeyFrame1c *ours_keyframes; ours_AnimNode34 *ours_parent2c, *ours_children;
-};
-typedef char ModelLoadView_size_fc[(sizeof(ModelLoadView)==0xfc)?1:-1];
-typedef char ModelLoadAnimationView_size_74[(sizeof(ModelLoadAnimationView)==0x74)?1:-1];
-typedef char ours_AnimNode34_size_34[(sizeof(ours_AnimNode34)==0x34)?1:-1];
-typedef char ours_ModelNode38_size_38[(sizeof(ours_ModelNode38)==0x38)?1:-1];
-// OURS counter names; native defining TU uncertain, loader owns updates in both images.
-unsigned long g_ModelGeometryMemory=0, g_ModelAnimationMemory=0;
-
-// OURS: private offset views for the Client.exe 0x36730 / 0x36070 geometry
-// routines. The comments describe only directly observed byte fields; these
-// are not recovered original declarations.
-struct ModelGeometryTablesViewOURS {
-    char ours_pad00[0x98];
-    unsigned char *ours_vertexRecords98;
-    unsigned long ours_count9c;
-    unsigned long ours_triangleCounta0;
-    unsigned short *ours_triangleIndicesa4;
-    unsigned char *ours_sourcePairsa8;
-    unsigned char *ours_triangleWorkac;
-    char ours_padb0[0x18];
-    float *ours_matricesc8;
-    char ours_padcc[0x28];
-    unsigned char *ours_animationsf4;
-};
-
-// OURS: shared state at the observed Client.exe global offsets 0x490e90,
-// 0x490e94, and 0x490ea0. The owning source unit remains unresolved.
-unsigned long g_ModelTransformFrameA_OURS;
-unsigned long g_ModelTransformFrameB_OURS;
-float g_ModelTransformFraction_OURS;
-
-// OURS: boundary to the unresolved 0x37940 recursive transform routine. The
-// callee name and native declaration are not established by symbols.
-struct ours_AnimNode34;
-extern DMatrix *ours_InterpolateAnimNodesRecursive(
-    ours_AnimNode34 *pAnimA40, ours_AnimNode34 *pAnimB40,
-    DMatrix *pParentMatrix, DMatrix *pOutputCursor);
-
-// OURS: ordinary-source rendering of the seven-argument wrapper at Client.exe
-// 0x37870. Its first Model pointer is not read by the observed body. The two
-// animation-record pointers, frame values, fraction and matrix destination are
-// passed through as observed; +0x40 is a function-local offset, not a class
-// declaration claim.
-DMatrix *model_MakeTransforms(Model *pModel, void *pAnimA, void *pAnimB,
-                              unsigned long frameA, unsigned long frameB,
-                              float fraction, DMatrix *pOutputMatrices)
-{
-    DMatrix identity;
-    Mat_Identity(&identity);
-
-    g_ModelTransformFrameA_OURS = frameA;
-    g_ModelTransformFrameB_OURS = frameB;
-    g_ModelTransformFraction_OURS = fraction;
-
-    return ours_InterpolateAnimNodesRecursive(
-        (ours_AnimNode34 *)((unsigned char *)pAnimA + 0x40),
-        (ours_AnimNode34 *)((unsigned char *)pAnimB + 0x40),
-        &identity, pOutputMatrices);
-}
-
-// OURS: per-triangle vertex/coordinate table builder for Client.exe 0x36730.
-// The source/keyframe names and meanings remain uncertain. Native evidence
-// establishes 0x74-byte animation records, +0x34 keyframe data, 0x2c-byte
-// selected records, 0x1c-byte vertex records, 0x40-byte matrices, three
-// 16-bit indices per 10-byte triangle row, and six 32-bit outputs per row.
-// BINARY_GUIDED function-local key bounds view. All field names are OURS.
-struct OursGeometryKeyBounds2c {
-    unsigned long ours_time00;
-    DVector ours_min04, ours_max10;
-    char ours_other1c[0x10];
-};
-typedef char OursGeometryKeyBoundsSize[(sizeof(OursGeometryKeyBounds2c)==0x2c)?1:-1];
-
-void model_GenerateGeometry(Model *pModel, unsigned long animationIndex,
-                            unsigned long frameIndex)
-{
-    ModelLoadAnimationView *animation =
-        (ModelLoadAnimationView *)((ModelGeometryTablesViewOURS *)pModel)->ours_animationsf4 + animationIndex;
-    OursGeometryKeyBounds2c *key =
-        (OursGeometryKeyBounds2c *)animation->ours_keyFrames34 + frameIndex;
-    model_MakeTransforms(pModel, animation, animation,
-                         frameIndex, frameIndex, 0.0f, (DMatrix *)((ModelGeometryTablesViewOURS *)pModel)->ours_matricesc8);
-
-    float *coords = (float *)((ModelGeometryTablesViewOURS *)pModel)->ours_triangleWorkac;
-    OursModelFace10 *face = (OursModelFace10 *)((ModelGeometryTablesViewOURS *)pModel)->ours_triangleIndicesa4;
-    OursModelFace10 *endFace = face + ((ModelGeometryTablesViewOURS *)pModel)->ours_triangleCounta0;
-    DVector points[3];
-    unsigned long corner;
-    // OURS: debug 0x2f12d keeps points/cross/edge temporaries as function-scope DVector locals and
-    // computes cross.z through VEC_CROSS; positiveArea is cross.z > 0 (native Server/Client area order).
-    DVector cross, edge1, edge2;
-    for (; face < endFace; ++face) {
-        for (corner = 0; corner < 3; ++corner) {
-            OursModelVertex28 *vertex =
-                (OursModelVertex28 *)((ModelGeometryTablesViewOURS *)pModel)->ours_vertexRecords98 + face->ours_vertexIndex[corner];
-            // Native Server calls the released MatVMul at RVA0x7caf. Client
-            // expands the same API. The matrix selector is byte +0x17.
-            MatVMul(&points[corner],
-                (DMatrix *)((ModelGeometryTablesViewOURS *)pModel)->ours_matricesc8 + vertex->ours_payload14[3],
-                (DVector *)vertex->ours_positionOrVector00);
-        }
-        VEC_SUB(edge1, points[2], points[0]);
-        VEC_SUB(edge2, points[1], points[0]);
-        VEC_CROSS(cross, edge1, edge2);
-        int positiveArea = cross.z > 0.0f;
-        for (corner = 0; corner < 3; ++corner) {
-            float u = (points[corner].x - key->ours_min04.x) /
-                      (key->ours_max10.x - key->ours_min04.x);
-            float v = (points[corner].y - key->ours_min04.y) /
-                      (key->ours_max10.y - key->ours_min04.y);
-            u *= 0.5f;
-            if (!positiveArea) u += 0.5f;
-            // Native FTOL result is consumed as one unsigned byte (movzx al),
-            // then converted back to float; it is not a manually masked DWORD.
-            coords[0] = (float)(BYTE)(u * 255.0f);
-            coords[1] = (float)(BYTE)(v * 255.0f);
-            coords += 2;
-        }
-    }
+    return 0;
 }
 
 // OURS: postprocesses the model's 0x1c-byte vertex records for Client.exe
@@ -1110,334 +721,17 @@ void model_FinishGeometry(Model *pModel)
     }
 }
 
-// OURS: all-node pointer-table fill for the 0x38-byte ModelNode view reached
-// from Model+0x48. This is distinct from the strict 0x34-byte helper views.
-void model_FillAllNodes(ModelFlaggedNodeOwnerView *owner,
-                        ModelFlaggedNodeView *node, unsigned long *index)
-{
-    unsigned long i;
-    *(unsigned short *)((unsigned char *)node + 0x2c) = (unsigned short)*index;
-    ((ModelFlaggedNodeView **)owner->ours_all_nodes80)[*index] = node;
-    ++*index;
-
-    i = 0;
-    if (i < node->ours_child_count34) {
-        do {
-            ModelFlaggedNodeView *child = (ModelFlaggedNodeView *)
-                ((unsigned char *)node->ours_children30 + i * 0x38);
-            model_FillAllNodes(owner, child, index);
-            ++i;
-        } while (i < node->ours_child_count34);
-    }
-}
-
-// OURS: creates the 0x38-byte ModelNode pointer table at Model+0x80.
-// 0x37510 counts all nodes when its flagsOnly argument is zero; 0x37560 fills
-// this table and stores each traversal index at node+0x2c.
-void model_BuildAllNodeArray(Model *pModel)
-{
-    ModelFlaggedNodeOwnerView *owner = (ModelFlaggedNodeOwnerView *)pModel;
-    unsigned long size;
-    unsigned long index;
-
-    if (owner->ours_all_nodes80) {
-        dfree(owner->ours_all_nodes80);
-        owner->ours_all_nodes80 = 0;
-    }
-    owner->ours_all_node_count84 =
-        model_CountFlaggedNodes(&owner->ours_root48, 0);
-    size = owner->ours_all_node_count84 * 4;
-    owner->ours_all_nodes80 = dalloc(size);
-    owner->ours_allocation10 += size;
-    index = 0;
-    model_FillAllNodes(owner, &owner->ours_root48, &index);
-    *(unsigned long *)((unsigned char *)pModel + 0x90) =
-        owner->ours_all_node_count84 >> 2;
-    if (owner->ours_all_node_count84 & 3)
-        ++*(unsigned long *)((unsigned char *)pModel + 0x90);
-}
-
-// OURS: group the sibling-attested inline helper before the quaternion header.
-// Exact original declaration placement is unknown; this source context passes local strict verification.
-// Genuine Shogo Linux ELF symbol quat_ConvertToMatrixTransposed__FPfPA3_f
-// (float *, float [4][4]) supplies this routine. Native Server 0x14e40 stores the
-// transposed matrix column by column (xy-wz -> m[1][0], xy+wz -> m[0][1]); its
-// model-code callers keep the quaternion in a non-class static (no init guard in
-// Server 0x14f57). Body: NOLF-derived algorithm with transposed stores. The
-// non-transposed float-array helper Server 0x8532 keeps its own binding.
-__inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
-{
-	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
-
-	// get the values for matrix calcuation...
-	s = 2.0f / ((pQuat[0] * pQuat[0]) + (pQuat[1] * pQuat[1]) +
-		(pQuat[2] * pQuat[2]) + (pQuat[3] * pQuat[3]));
-
-	xs = pQuat[0] * s;
-	ys = pQuat[1] * s;
-	zs = pQuat[2] * s;
-
-	wx = pQuat[3] * xs;
-	wy = pQuat[3] * ys;
-	wz = pQuat[3] * zs;
-
-	xx = pQuat[0] * xs;
-	xy = pQuat[0] * ys;
-	xz = pQuat[0] * zs;
-
-	yy = pQuat[1] * ys;
-	yz = pQuat[1] * zs;
-
-	zz = pQuat[2] * zs;
-
-	// Fill in matrix
-	mat[0][0] = 1.0f - (yy + zz);
-	mat[1][0] = xy - wz;
-	mat[2][0] = xz + wy;
-
-	mat[0][1] = xy + wz;
-	mat[1][1] = 1.0f - (xx + zz);
-	mat[2][1] = yz - wx;
-
-	mat[0][2] = xz - wy;
-	mat[1][2] = yz + wx;
-	mat[2][2] = 1.0f - (xx + yy);
-
-	mat[0][3] = mat[1][3] = mat[2][3] = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
-	mat[3][3] = 1.0f;
-}
-
-#include "quat_lt1.h"
-
-// Private ordinary-source fragment for Client.exe 0x37940 / Server.dll 0x14baf.
-// Provenance: BINARY_DECOMPILED, guided by the pinned AVP2 transformmaker sibling.
-// All `ours_` type, function, global, and member spellings below are invented labels.
-// This fragment expects DVector.h, matrix_ops.h, and quat_lt1.h from the existing tree.
-
-// Include the lead-owned common model-layout header before this fragment. Its
-// invented views must keep these measured offsets (unclassified slots stay pad):
-//   ours_AnimKeyFrame1c: translation +0x00 (3 floats), quaternion +0x0c (4 floats), stride 0x1c.
-//   ours_AnimNode34: ModelNode* +0, DVector scale +0x10, DVector translation +0x1c,
-//       keyframe pointer +0x28, parent pointer +0x2c, child-array pointer +0x30, stride 0x34.
-//   ours_ModelNode38: flags +0x2e, child pointer +0x30, child count +0x34, stride 0x38.
-// These `ours_` spellings and declarations are not asserted original class names.
-
-extern unsigned long g_ModelTransformFrameA_OURS; // Client global 0x490e90; Server 0x4efd8
-extern unsigned long g_ModelTransformFrameB_OURS; // Client global 0x490e94; Server 0x4efdc
-extern float g_ModelTransformFraction_OURS;      // Client global 0x490ea0; Server 0x4efe8
-
-DMatrix *ours_InterpolateAnimNodesRecursive(
-    ours_AnimNode34 *ours_node_a,
-    ours_AnimNode34 *ours_node_b,
-    DMatrix *ours_parent_matrix,
-    DMatrix *ours_output_cursor)
-{
-    // Statement form follows the Shogo 2.2 debug server body (debug 0x3114b):
-    // static key pointers, static rotation and matrix scratch, one local DMatrix,
-    // the saved output matrix pointer, and MAT_SET / MAT_COPY (released
-    // basetypes_de.h macros). Open: native has two init guards (the DVectors);
-    // a non-class quat here shifts the TU count context (Client GenerateGeometry),
-    // so quat stays DRotation until that context is resolved.
-    // Static-local names and order from the unstripped Shogo Linux server
-    // (model_RecurseAndCreateTransforms: mTemp, pKey1, pKey2, quat, scale, shift).
-    static DMatrix mTemp;                               // Server 0x4f010
-    static ours_AnimKeyFrame1c *pKey1;                  // Server 0x4efe0
-    static ours_AnimKeyFrame1c *pKey2;                  // Server 0x4efc4
-    static DRotation quat;                              // Server 0x4f000
-    static DVector scale;                               // Server 0x4efc8
-    static DVector shift;                               // Server 0x4eff0
-    DMatrix ours_local_matrix;
-    DMatrix *ours_current_matrix;
-    unsigned int ours_child_index;
-
-    pKey1 = ours_node_a->ours_keyframes + g_ModelTransformFrameA_OURS;
-    pKey2 = ours_node_b->ours_keyframes + g_ModelTransformFrameB_OURS;
-
-    quat_Slerp((float *)&quat,
-               pKey1->ours_quaternion,
-               pKey2->ours_quaternion,
-               g_ModelTransformFraction_OURS);
-    quat_ConvertToMatrixTransposed((float *)&quat, ours_local_matrix.m);
-
-    ours_local_matrix.m[0][3] = pKey1->ours_translation[0] +
-        (pKey2->ours_translation[0] - pKey1->ours_translation[0]) * g_ModelTransformFraction_OURS;
-    ours_local_matrix.m[1][3] = pKey1->ours_translation[1] +
-        (pKey2->ours_translation[1] - pKey1->ours_translation[1]) * g_ModelTransformFraction_OURS;
-    ours_local_matrix.m[2][3] = pKey1->ours_translation[2] +
-        (pKey2->ours_translation[2] - pKey1->ours_translation[2]) * g_ModelTransformFraction_OURS;
-
-    // parent * local into this node's output slot, then advance past it.
-    ours_current_matrix = ours_output_cursor;
-    MatMul(ours_output_cursor, ours_parent_matrix, &ours_local_matrix);
-    ours_output_cursor++;
-
-    for (ours_child_index = 0;
-         ours_child_index < ours_node_a->ours_model_node->ours_child_count_34;
-         ours_child_index++)
-    {
-        ours_output_cursor = ours_InterpolateAnimNodesRecursive(
-            &ours_node_a->ours_children[ours_child_index],
-            &ours_node_b->ours_children[ours_child_index],
-            ours_current_matrix,
-            ours_output_cursor);
-    }
-
-    // Post-order: node flag value 4 composes the interpolated AnimNode +0x10
-    // scale and +0x1c translation onto this node's output matrix.
-    if (ours_node_a->ours_model_node->ours_flags_2e & 4)
-    {
-        scale.x = ours_node_a->ours_node_scale.x +
-            (ours_node_b->ours_node_scale.x - ours_node_a->ours_node_scale.x) * g_ModelTransformFraction_OURS;
-        scale.y = ours_node_a->ours_node_scale.y +
-            (ours_node_b->ours_node_scale.y - ours_node_a->ours_node_scale.y) * g_ModelTransformFraction_OURS;
-        scale.z = ours_node_a->ours_node_scale.z +
-            (ours_node_b->ours_node_scale.z - ours_node_a->ours_node_scale.z) * g_ModelTransformFraction_OURS;
-
-        shift.x = ours_node_a->ours_node_translation.x +
-            (ours_node_b->ours_node_translation.x - ours_node_a->ours_node_translation.x) * g_ModelTransformFraction_OURS;
-        shift.y = ours_node_a->ours_node_translation.y +
-            (ours_node_b->ours_node_translation.y - ours_node_a->ours_node_translation.y) * g_ModelTransformFraction_OURS;
-        shift.z = ours_node_a->ours_node_translation.z +
-            (ours_node_b->ours_node_translation.z - ours_node_a->ours_node_translation.z) * g_ModelTransformFraction_OURS;
-
-        MAT_SET(ours_local_matrix,
-            scale.x, 0.0f, 0.0f, shift.x,
-            0.0f, scale.y, 0.0f, shift.y,
-            0.0f, 0.0f, scale.z, shift.z,
-            0.0f, 0.0f, 0.0f, 1.0f);
-
-        MAT_COPY(mTemp, *ours_current_matrix);
-        MatMul(ours_current_matrix, &mTemp, &ours_local_matrix);
-    }
-
-    return ours_output_cursor;
-}
-
-typedef ModelAnim_t ModelAnim;
-// BINARY_GUIDED ordinary-source candidate for Client.exe 0x382f0 / Server.dll
-// 0x14f57. All record/field/helper names introduced here are OURS. The body is
-// reconstructed from the static disassemblies; no oracle compile/search was run.
-#include <string.h>
-#include "bdefs.h"
-#include "server_de.h"
-#include "matrix_ops.h"
-#include "quat_lt1.h"
-
-struct OursNodeTransformFrame1c
-{
-    float ours_position[3];
-    float ours_rotation[4];
-};
-
-struct OursNodeTransformAnimNode34
-{
-    void *ours_modelNode00;
-    unsigned char ours_unknown04[0x24];
-    OursNodeTransformFrame1c *ours_frames28;
-    OursNodeTransformAnimNode34 *ours_parent2c;
-    unsigned char ours_unknown30[4];
-};
-
-struct OursNodeTransformAnimTableView
-{
-    unsigned char ours_unknown00[0x3c];
-    OursNodeTransformAnimNode34 **ours_nodes3c;
-};
-
-struct OursNodeTransformModelNodeView
-{
-    unsigned char ours_unknown00[0x2e];
-    unsigned char ours_flags2e;
-};
-
-
-extern unsigned long g_ModelTransformFrameA_OURS;
-extern unsigned long g_ModelTransformFrameB_OURS;
-extern float g_ModelTransformFraction_OURS;
-
-// The original Shogo-supported declaration is void with these nine arguments.
-// pModel is not read in either B2.1 image body.
-void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
-                            DDWORD frameA, DDWORD frameB, float fraction,
-                            DDWORD nodeIndex, DMatrix *pInstanceMatrix,
-                            DMatrix *pOutputMatrix)
-{
-    // Statement form follows the Shogo 2.2 debug server body (debug 0x31556).
-    // Static-local names from the unstripped Shogo Linux server (pKey1, pKey2, quat).
-    static OursNodeTransformFrame1c *pKey1;
-    static OursNodeTransformFrame1c *pKey2;
-    static float quat[4];
-    DMatrix local;
-    OursNodeTransformAnimNode34 *nodeA;
-    OursNodeTransformAnimNode34 *nodeB;
-    DMatrix accumulated;
-    DMatrix composed;
-
-    g_ModelTransformFrameA_OURS = frameA;
-    g_ModelTransformFrameB_OURS = frameB;
-    g_ModelTransformFraction_OURS = fraction;
-
-    nodeA = ((OursNodeTransformAnimTableView *)pAnimA)->ours_nodes3c[nodeIndex];
-    nodeB = ((OursNodeTransformAnimTableView *)pAnimB)->ours_nodes3c[nodeIndex];
-
-    if (((OursNodeTransformModelNodeView *)nodeA->ours_modelNode00)->ours_flags2e & 4)
-    {
-        float *affine = (float *)((unsigned char *)nodeB + 0x10);
-        MAT_SET(accumulated,
-            affine[0], 0.0f, 0.0f, affine[3],
-            0.0f, affine[1], 0.0f, affine[4],
-            0.0f, 0.0f, affine[2], affine[5],
-            0.0f, 0.0f, 0.0f, 1.0f);
-    }
-    else
-    {
-        Mat_Identity(&accumulated);
-    }
-
-    while (nodeA && nodeB)
-    {
-        if ((((OursNodeTransformModelNodeView *)nodeA->ours_modelNode00)->ours_flags2e & 4) && nodeA != nodeB)
-        {
-            pKey2 = nodeA->ours_frames28 + g_ModelTransformFrameA_OURS;
-            pKey1 = pKey2;
-        }
-        else
-        {
-            pKey1 = nodeA->ours_frames28 + g_ModelTransformFrameA_OURS;
-            pKey2 = nodeB->ours_frames28 + g_ModelTransformFrameB_OURS;
-        }
-
-        quat_Slerp(quat, pKey1->ours_rotation, pKey2->ours_rotation, g_ModelTransformFraction_OURS);
-        quat_ConvertToMatrixTransposed(quat, local.m);
-        local.m[0][3] = pKey1->ours_position[0] +
-            (pKey2->ours_position[0] - pKey1->ours_position[0]) * g_ModelTransformFraction_OURS;
-        local.m[1][3] = pKey1->ours_position[1] +
-            (pKey2->ours_position[1] - pKey1->ours_position[1]) * g_ModelTransformFraction_OURS;
-        local.m[2][3] = pKey1->ours_position[2] +
-            (pKey2->ours_position[2] - pKey1->ours_position[2]) * g_ModelTransformFraction_OURS;
-
-        MatMul(&composed, &local, &accumulated);
-        MAT_COPY(accumulated, composed);
-
-        nodeA = nodeA->ours_parent2c;
-        nodeB = nodeB->ours_parent2c;
-    }
-
-    MatMul(pOutputMatrix, pInstanceMatrix, &accumulated);
-}
-
-
-void model_LoadGeometry(Model *, DStream *);
-void model_LoadNode(Model *, OursModelNode38 *, DStream *);
-void model_LoadAnimation(Model *, void *, DStream *);
-void model_BuildAllNodeArray(Model *);
-void model_GenerateGeometry(Model *, unsigned long, unsigned long);
-void model_FinishGeometry(Model *);
-void model_Destroy(Model *);
+// OURS: forward declarations of this TU's own extern functions called before their definition.
+void model_BuildAllNodeArray(Model *pModel);
+void model_BuildFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner);
+void model_BuildNodePointerArray(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner);
+void model_BuildAnimNodeTable(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation);
+void model_ResizeAnimArrayStorage(ModelAnimArrayStorageView *p);
+void model_ParseCommandString(Model *pModel);
 
 // Shogo-supported native name/signature. Header magic/sections come from the
 // Blood II v6 stream; AVP2 v9-v12 provides ancestry only, not format substitution.
-int model_InternalLoad(Model *pModel, DStream *pStream)
+static int model_InternalLoad(Model *pModel, DStream *pStream)
 {
     char header[100], command[500];
     unsigned long i;
@@ -1523,6 +817,9 @@ int model_InternalLoad(Model *pModel, DStream *pStream)
     return 1;
 }
 
+void *model_Construct();
+void model_Destroy(Model *pModel);
+
 // OURS public-wrapper name; native Shogo name still uncertain. Failure cleanup
 // intentionally keeps the original counter subtraction even before success.
 Model *model_Load(DStream *pStream)
@@ -1534,4 +831,718 @@ Model *model_Load(DStream *pStream)
     g_ModelGeometryMemory += p->ours_geometryMemory10;
     g_ModelAnimationMemory += p->ours_animationMemory14;
     return pModel;
+}
+
+// OURS: storage view used to express observed offsets, not a recovered class declaration.
+struct ModelInit {
+    char pad0[8]; // OURS: leading bytes, meaning unknown.
+    ModelInit *self; // OURS: pointer field at +0x08, type/meaning inferred from self value.
+    char *filename; // OURS: pointer field at +0x0c; receives g_EmptyString.
+    unsigned long allocation; // OURS: dalloc size accounting word at +0x10, observed += 0xfc.
+    unsigned long zero14; // OURS: zeroed field at +0x14, purpose unknown.
+    float bounds[6]; // OURS: six float fields at +0x18..+0x2c; bounds meaning inferred.
+    char pad30[4]; // OURS: padding/unknown bytes.
+    struct Link { Link *next; Link *prev; ModelInit *owner; inline void Init(ModelInit *p) { next = this; prev = this; owner = p; } } links; // OURS: self-linked 3-word node at +0x34.
+    char pad40[0x74]; // OURS: unmodeled bytes.
+    float radius; // OURS: float at +0xb4; semantic name uncertain.
+    float count; // OURS: observed 7.0f at +0xb8; field meaning uncertain.
+    unsigned long tag; // OURS: observed 0x48435000 at +0xbc; stored type uncertain.
+    float padding0; // OURS: observed zero float at +0xc0; semantic name uncertain.
+    char padc4[0x0c]; // OURS: unmodeled bytes.
+    char *secondFilename; // OURS: pointer field at +0xd0; receives g_EmptyString.
+    char padD4[4]; // OURS: unmodeled bytes.
+    float radius2; // OURS: observed 500.0f at +0xd8; semantic name uncertain.
+    char padDC[0x20]; // OURS: remaining zeroed bytes through object size 0xfc.
+};
+
+void *model_Construct()
+{
+    ModelInit *p = (ModelInit *)dalloc(0xfc);
+    memset(p, 0, 0xfc);
+    p->allocation += 0xfc;
+    p->filename = g_EmptyString;
+    p->secondFilename = g_EmptyString;
+    p->self = p;
+    p->bounds[0] = 200.0f; p->bounds[1] = 200.0f; p->bounds[2] = 200.0f;
+    p->bounds[3] = -200.0f; p->bounds[4] = -200.0f; p->bounds[5] = -200.0f;
+    p->radius = 200.0f;
+    p->count = 7.0f;
+    p->tag = 0x48435000;
+    p->padding0 = 0.0f;
+    p->radius2 = 500.0f;
+    p->links.Init(p);
+    return p;
+}
+
+// Client.exe 0x37220 (382 bytes). This preserves native cleanup order and
+// accounting, including counter subtraction when the wrapper is cleaning a
+// partially loaded model after an earlier failure.
+void model_Destroy(Model *pModel)
+{
+    unsigned long i;
+    ModelLoadView *p = (ModelLoadView *)pModel;
+    ModelStringNodeCleanupView *stringNode, *nextStringNode;
+
+    nexus_SendMessage((Nexus *)((char *)pModel + 0x34), 0, 0);
+    for (i = 0; i < p->ours_animationCountf8; ++i)
+        // OURS: animation base read through the pModel parameter; measured operand order for
+        // Server.dll 0x1462f and Client.exe 0x37220.
+        model_TermAnimationRecord((ModelAnim_t *)&((ModelLoadView *)pModel)->ours_animationsf4[i]);
+    model_ReleaseNestedStorage((ModelCleanupView *)((char *)pModel + 0x48));
+
+    stringNode = (ModelStringNodeCleanupView *)p->ours_stringsd4;
+    while (stringNode) {
+        nextStringNode = stringNode->ours_next00;
+        dfree(stringNode);
+        stringNode = nextStringNode;
+    }
+
+    if (p->ours_animationsf4) dfree(p->ours_animationsf4);
+    if (p->ours_uvsa8) dfree(p->ours_uvsa8);
+    if (p->ours_workac) dfree(p->ours_workac);
+    if (p->ours_vertices98) dfree(p->ours_vertices98);
+    if (p->ours_nodes80) dfree(p->ours_nodes80);
+    if (p->ours_flaggedNodes88) dfree(p->ours_flaggedNodes88);
+    if (p->ours_trianglesa4) dfree(p->ours_trianglesa4);
+    if (p->ours_matricesc8) dfree(p->ours_matricesc8);
+    if (p->ours_lodsc4) dfree(p->ours_lodsc4);
+    if (p->ours_stripse4) dfree(p->ours_stripse4);
+    if (p->ours_stripLengthsdc) dfree(p->ours_stripLengthsdc);
+    if (p->ours_stripTrianglesec) dfree(p->ours_stripTrianglesec);
+
+    // Client globals 0x490e60/0x490e64 are decremented before freeing Model.
+    // On failed loads they may not have been incremented yet; this native
+    // underflow behavior is retained as observed.
+    g_ModelGeometryMemory -= p->ours_geometryMemory10;
+    g_ModelAnimationMemory -= p->ours_animationMemory14;
+    dfree(pModel);
+}
+
+// OURS: recursive cleanup helper; the observed fields are named by offset only.
+struct ModelCleanupView {
+    char pad00[0x20];
+    void *ours_pointer20;
+    unsigned long ours_word24;
+    char pad28[8];
+    ModelCleanupView *ours_children30;
+    unsigned long ours_child_count34;
+};
+
+void model_ReleaseNestedStorage(ModelCleanupView *p)
+{
+    unsigned long i;
+    if (p->ours_pointer20) {
+        dfree(p->ours_pointer20);
+        p->ours_pointer20 = 0;
+    }
+    p->ours_word24 = 0;
+    if (p->ours_children30) {
+        for (i = 0; i < p->ours_child_count34; ++i) {
+            model_ReleaseNestedStorage(&p->ours_children30[i]);
+        }
+        dfree(p->ours_children30);
+    }
+}
+
+void model_ReleaseNodeTreeStorage(ModelNodeStorageView *p)
+{
+    unsigned long i;
+    if (p->ours_storage28) {
+        dfree(p->ours_storage28);
+        p->ours_storage28 = 0;
+    }
+    if (p->ours_storage08) {
+        dfree(p->ours_storage08);
+        p->ours_storage08 = 0;
+    }
+    if (p->ours_children30) {
+        i = 0;
+        if (i < ((ModelNodeStorageOwnerView *)p->ours_owner00)->ours_child_count34) {
+            do {
+                model_ReleaseNodeTreeStorage(&p->ours_children30[i]);
+                ++i;
+            } while (i < ((ModelNodeStorageOwnerView *)p->ours_owner00)->ours_child_count34);
+        }
+        dfree(p->ours_children30);
+        p->ours_children30 = 0;
+    }
+}
+
+// OURS complete shapes used by native transform accesses; other fields remain opaque.
+struct ours_ModelNode38 {
+ char ours_unknown00[0x2e]; unsigned char ours_flags_2e, ours_unknown2f;
+ ours_ModelNode38 *ours_children; unsigned long ours_child_count_34;
+};
+struct ours_AnimKeyFrame1c { float ours_translation[3]; float ours_quaternion[4]; };
+struct ours_AnimNode34 {
+ ours_ModelNode38 *ours_model_node; void *ours_animation04, *ours_vertexData08;
+ unsigned long ours_unknown0c; DVector ours_node_scale, ours_node_translation;
+ ours_AnimKeyFrame1c *ours_keyframes; ours_AnimNode34 *ours_parent2c, *ours_children;
+};
+typedef char ModelLoadView_size_fc[(sizeof(ModelLoadView)==0xfc)?1:-1];
+typedef char ModelLoadAnimationView_size_74[(sizeof(ModelLoadAnimationView)==0x74)?1:-1];
+typedef char ours_AnimNode34_size_34[(sizeof(ours_AnimNode34)==0x34)?1:-1];
+typedef char ours_ModelNode38_size_38[(sizeof(ours_ModelNode38)==0x38)?1:-1];
+// OURS counter names; native defining TU uncertain, loader owns updates in both images.
+unsigned long g_ModelGeometryMemory=0, g_ModelAnimationMemory=0;
+
+// (The transform frame/percent state is the file-static pair declared at the top of this file.)
+
+// OURS: boundary to the unresolved 0x37940 recursive transform routine. The
+// callee name and native declaration are not established by symbols.
+struct ours_AnimNode34;
+
+
+// OURS: group the sibling-attested inline helper before the quaternion header.
+// Exact original declaration placement is unknown; this source context passes local strict verification.
+// Genuine Shogo Linux ELF symbol quat_ConvertToMatrixTransposed__FPfPA3_f
+// (float *, float [4][4]) supplies this routine. Native Server 0x14e40 stores the
+// transposed matrix column by column (xy-wz -> m[1][0], xy+wz -> m[0][1]); its
+// model-code callers keep the quaternion in a non-class static (no init guard in
+// Server 0x14f57). Body: NOLF-derived algorithm with transposed stores. The
+// non-transposed float-array helper Server 0x8532 keeps its own binding.
+__inline void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
+{
+	float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
+
+	// get the values for matrix calcuation...
+	s = 2.0f / ((pQuat[0] * pQuat[0]) + (pQuat[1] * pQuat[1]) +
+		(pQuat[2] * pQuat[2]) + (pQuat[3] * pQuat[3]));
+
+	xs = pQuat[0] * s;
+	ys = pQuat[1] * s;
+	zs = pQuat[2] * s;
+
+	wx = pQuat[3] * xs;
+	wy = pQuat[3] * ys;
+	wz = pQuat[3] * zs;
+
+	xx = pQuat[0] * xs;
+	xy = pQuat[0] * ys;
+	xz = pQuat[0] * zs;
+
+	yy = pQuat[1] * ys;
+	yz = pQuat[1] * zs;
+
+	zz = pQuat[2] * zs;
+
+	// Fill in matrix
+	mat[0][0] = 1.0f - (yy + zz);
+	mat[1][0] = xy - wz;
+	mat[2][0] = xz + wy;
+
+	mat[0][1] = xy + wz;
+	mat[1][1] = 1.0f - (xx + zz);
+	mat[2][1] = yz - wx;
+
+	mat[0][2] = xz - wy;
+	mat[1][2] = yz + wx;
+	mat[2][2] = 1.0f - (xx + yy);
+
+	mat[0][3] = mat[1][3] = mat[2][3] = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
+	mat[3][3] = 1.0f;
+}
+
+#include "quat_lt1.h"
+
+// Private ordinary-source fragment for Client.exe 0x37940 / Server.dll 0x14baf.
+// Provenance: BINARY_DECOMPILED, guided by the pinned AVP2 transformmaker sibling.
+// All `ours_` type, function, global, and member spellings below are invented labels.
+// This fragment expects DVector.h, matrix_ops.h, and quat_lt1.h from the existing tree.
+
+// Include the lead-owned common model-layout header before this fragment. Its
+// invented views must keep these measured offsets (unclassified slots stay pad):
+//   ours_AnimKeyFrame1c: translation +0x00 (3 floats), quaternion +0x0c (4 floats), stride 0x1c.
+//   ours_AnimNode34: ModelNode* +0, DVector scale +0x10, DVector translation +0x1c,
+//       keyframe pointer +0x28, parent pointer +0x2c, child-array pointer +0x30, stride 0x34.
+//   ours_ModelNode38: flags +0x2e, child pointer +0x30, child count +0x34, stride 0x38.
+// These `ours_` spellings and declarations are not asserted original class names.
+
+
+static DMatrix *ours_InterpolateAnimNodesRecursive(
+    ours_AnimNode34 *ours_node_a,
+    ours_AnimNode34 *ours_node_b,
+    DMatrix *ours_parent_matrix,
+    DMatrix *ours_output_cursor)
+{
+    // Statement form follows the Shogo 2.2 debug server body (debug 0x3114b):
+    // static key pointers, static rotation and matrix scratch, one local DMatrix,
+    // the saved output matrix pointer, and MAT_SET / MAT_COPY (released
+    // basetypes_de.h macros). quat is a plain float[4]: the debug body passes the array
+    // address to quat_Slerp, and native has exactly two init guards (scale, shift).
+    // Static-local names and order from the unstripped Shogo Linux server
+    // (model_RecurseAndCreateTransforms: mTemp, pKey1, pKey2, quat, scale, shift).
+    static DMatrix mTemp;                               // Server 0x4f010
+    static ours_AnimKeyFrame1c *pKey1;                  // Server 0x4efe0
+    static ours_AnimKeyFrame1c *pKey2;                  // Server 0x4efc4
+    static float quat[4];                               // Server 0x4f000
+    static DVector scale;                               // Server 0x4efc8
+    static DVector shift;                               // Server 0x4eff0
+    DMatrix ours_local_matrix;
+    DMatrix *ours_current_matrix;
+    unsigned int ours_child_index;
+
+    pKey1 = ours_node_a->ours_keyframes + g_iCreateTransformKeys[0];
+    pKey2 = ours_node_b->ours_keyframes + g_iCreateTransformKeys[1];
+
+    quat_Slerp(quat,
+               pKey1->ours_quaternion,
+               pKey2->ours_quaternion,
+               g_CreateTransformPercent);
+    quat_ConvertToMatrixTransposed(quat, ours_local_matrix.m);
+
+    ours_local_matrix.m[0][3] = pKey1->ours_translation[0] +
+        (pKey2->ours_translation[0] - pKey1->ours_translation[0]) * g_CreateTransformPercent;
+    ours_local_matrix.m[1][3] = pKey1->ours_translation[1] +
+        (pKey2->ours_translation[1] - pKey1->ours_translation[1]) * g_CreateTransformPercent;
+    ours_local_matrix.m[2][3] = pKey1->ours_translation[2] +
+        (pKey2->ours_translation[2] - pKey1->ours_translation[2]) * g_CreateTransformPercent;
+
+    // parent * local into this node's output slot, then advance past it.
+    ours_current_matrix = ours_output_cursor;
+    MatMul(ours_output_cursor, ours_parent_matrix, &ours_local_matrix);
+    ours_output_cursor++;
+
+    for (ours_child_index = 0;
+         ours_child_index < ours_node_a->ours_model_node->ours_child_count_34;
+         ours_child_index++)
+    {
+        ours_output_cursor = ours_InterpolateAnimNodesRecursive(
+            &ours_node_a->ours_children[ours_child_index],
+            &ours_node_b->ours_children[ours_child_index],
+            ours_current_matrix,
+            ours_output_cursor);
+    }
+
+    // Post-order: node flag value 4 composes the interpolated AnimNode +0x10
+    // scale and +0x1c translation onto this node's output matrix.
+    if (ours_node_a->ours_model_node->ours_flags_2e & 4)
+    {
+        scale.x = ours_node_a->ours_node_scale.x +
+            (ours_node_b->ours_node_scale.x - ours_node_a->ours_node_scale.x) * g_CreateTransformPercent;
+        scale.y = ours_node_a->ours_node_scale.y +
+            (ours_node_b->ours_node_scale.y - ours_node_a->ours_node_scale.y) * g_CreateTransformPercent;
+        scale.z = ours_node_a->ours_node_scale.z +
+            (ours_node_b->ours_node_scale.z - ours_node_a->ours_node_scale.z) * g_CreateTransformPercent;
+
+        shift.x = ours_node_a->ours_node_translation.x +
+            (ours_node_b->ours_node_translation.x - ours_node_a->ours_node_translation.x) * g_CreateTransformPercent;
+        shift.y = ours_node_a->ours_node_translation.y +
+            (ours_node_b->ours_node_translation.y - ours_node_a->ours_node_translation.y) * g_CreateTransformPercent;
+        shift.z = ours_node_a->ours_node_translation.z +
+            (ours_node_b->ours_node_translation.z - ours_node_a->ours_node_translation.z) * g_CreateTransformPercent;
+
+        MAT_SET(ours_local_matrix,
+            scale.x, 0.0f, 0.0f, shift.x,
+            0.0f, scale.y, 0.0f, shift.y,
+            0.0f, 0.0f, scale.z, shift.z,
+            0.0f, 0.0f, 0.0f, 1.0f);
+
+        MAT_COPY(mTemp, *ours_current_matrix);
+        MatMul(ours_current_matrix, &mTemp, &ours_local_matrix);
+    }
+
+    return ours_output_cursor;
+}
+
+static unsigned long model_CountFlaggedNodes(ModelFlaggedNodeView *node, unsigned long flagsOnly)
+{
+    unsigned long count;
+    unsigned long i;
+    count = 1;
+    if (flagsOnly && !(node->ours_flags2e & 4))
+        count = 0;
+    i = 0;
+    if (i < node->ours_child_count34) {
+        do {
+            count += model_CountFlaggedNodes(
+                (ModelFlaggedNodeView *)((char *)node->ours_children30 + i * 0x38), flagsOnly);
+            ++i;
+        } while (i < node->ours_child_count34);
+    }
+    return count;
+}
+
+// OURS: all-node pointer-table fill for the 0x38-byte ModelNode view reached
+// from Model+0x48. This is distinct from the strict 0x34-byte helper views.
+static void model_FillAllNodes(ModelFlaggedNodeOwnerView *owner,
+                        ModelFlaggedNodeView *node, unsigned long *index)
+{
+    unsigned long i;
+    *(unsigned short *)((unsigned char *)node + 0x2c) = (unsigned short)*index;
+    ((ModelFlaggedNodeView **)owner->ours_all_nodes80)[*index] = node;
+    ++*index;
+
+    i = 0;
+    if (i < node->ours_child_count34) {
+        do {
+            ModelFlaggedNodeView *child = (ModelFlaggedNodeView *)
+                ((unsigned char *)node->ours_children30 + i * 0x38);
+            model_FillAllNodes(owner, child, index);
+            ++i;
+        } while (i < node->ours_child_count34);
+    }
+}
+
+static void model_FillFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner, ModelFlaggedNodeView *node, unsigned long *index)
+{
+    unsigned long i;
+    if (node->ours_flags2e & 4) {
+        ((void **)owner->ours_flagged_nodes88)[*index] = node;
+        ++*index;
+    }
+    i = 0;
+    if (i < node->ours_child_count34) {
+        do {
+            model_FillFlaggedNodeArray(owner,
+                (ModelFlaggedNodeView *)((char *)node->ours_children30 + i * 0x38), index);
+            ++i;
+        } while (i < node->ours_child_count34);
+    }
+}
+
+// OURS: recursive node-pointer fill; native helper name remains unknown.
+// Verified: Server.dll 0x14a3e /73 B and Client.exe 0x37700 /96 B, whole-module strict.
+static void model_FillNodePointerArray(ModelNodeArrayOwnerView *owner, ModelNodeStorageView *node, unsigned long *index)
+{
+    unsigned long i = 0;
+    owner->ours_node_array3c[*index] = node;
+    ++*index;
+    if (((ModelNodeStorageOwnerView *)node->ours_owner00)->ours_child_count34 <= 0) return;
+    do {
+        model_FillNodePointerArray(owner, (ModelNodeStorageView *)((char *)node->ours_children30 + i * 0x34), index);
+        ++i;
+    } while (i < ((ModelNodeStorageOwnerView *)node->ours_owner00)->ours_child_count34);
+}
+
+static void model_FillAnimNodeTable(void *animation, ModelAnimNodeView *node, unsigned long *index)
+{
+    unsigned long i;
+    if (((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->ours_flags2e & 4) {
+        ((ModelAnimNodeTableView *)animation)->ours_table14[*index] = node;
+        ++*index;
+    }
+    i = 0;
+    if (i < ((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->ours_child_count34) {
+        do {
+            model_FillAnimNodeTable(animation,
+                (ModelAnimNodeView *)((char *)node->ours_children30 + i * 0x34), index);
+            ++i;
+        } while (i < ((ModelAnimModelNodeFlagsView *)node->ours_model_node00)->ours_child_count34);
+    }
+}
+
+// OURS: creates the 0x38-byte ModelNode pointer table at Model+0x80.
+// 0x37510 counts all nodes when its flagsOnly argument is zero; 0x37560 fills
+// this table and stores each traversal index at node+0x2c.
+void model_BuildAllNodeArray(Model *pModel)
+{
+    ModelFlaggedNodeOwnerView *owner = (ModelFlaggedNodeOwnerView *)pModel;
+    unsigned long size;
+    unsigned long index;
+
+    if (owner->ours_all_nodes80) {
+        dfree(owner->ours_all_nodes80);
+        owner->ours_all_nodes80 = 0;
+    }
+    owner->ours_all_node_count84 =
+        model_CountFlaggedNodes(&owner->ours_root48, 0);
+    size = owner->ours_all_node_count84 * 4;
+    owner->ours_all_nodes80 = dalloc(size);
+    owner->ours_allocation10 += size;
+    index = 0;
+    model_FillAllNodes(owner, &owner->ours_root48, &index);
+    *(unsigned long *)((unsigned char *)pModel + 0x90) =
+        owner->ours_all_node_count84 >> 2;
+    if (owner->ours_all_node_count84 & 3)
+        ++*(unsigned long *)((unsigned char *)pModel + 0x90);
+}
+
+void model_BuildFlaggedNodeArray(ModelFlaggedNodeOwnerView *owner)
+{
+    unsigned long size;
+    unsigned long index;
+    if (owner->ours_flagged_nodes88) {
+        dfree(owner->ours_flagged_nodes88);
+        owner->ours_flagged_nodes88 = 0;
+    }
+    owner->ours_flagged_count8c = model_CountFlaggedNodes(&owner->ours_root48, 1);
+    size = owner->ours_all_node_count84 << 2;
+    owner->ours_flagged_nodes88 = dalloc(size);
+    owner->ours_allocation10 += size;
+    index = 0;
+    model_FillFlaggedNodeArray(owner, &owner->ours_root48, &index);
+}
+
+void model_BuildNodePointerArray(ModelNodeArrayCountView *pCountOwner, ModelNodeArrayOwnerView *pOwner)
+{
+    unsigned long size;
+    unsigned long index;
+    if (pOwner->ours_node_array3c) {
+        dfree(pOwner->ours_node_array3c);
+        pOwner->ours_node_array3c = 0;
+    }
+    size = pCountOwner->ours_node_count84 << 2;
+    pOwner->ours_node_array3c = (ModelNodeStorageView **)dalloc(size);
+    pCountOwner->ours_allocation14 += size;
+    index = 0;
+    model_FillNodePointerArray(pOwner, &pOwner->ours_root_node40, &index);
+}
+
+void model_BuildAnimNodeTable(ModelAnimNodeOwnerView *model, ModelAnimNodeTableView *animation)
+{
+    unsigned long size;
+    unsigned long index;
+    if (animation->ours_table14) {
+        dfree(animation->ours_table14);
+        animation->ours_table14 = 0;
+    }
+    size = model->ours_model_node_count8c << 2;
+    animation->ours_table14 = (ModelAnimNodeView **)dalloc(size);
+    model->ours_allocation14 += size;
+    index = 0;
+    model_FillAnimNodeTable(animation, (ModelAnimNodeView *)((char *)animation + 0x40), &index);
+}
+
+void model_ResizeAnimArrayStorage(ModelAnimArrayStorageView *p)
+{
+    unsigned long size;
+    if (p->ours_arrayc8) {
+        dfree(p->ours_arrayc8);
+        p->ours_arrayc8 = 0;
+    }
+    p->ours_countcc = p->ours_count84;
+    size = p->ours_count84 << 6;
+    p->ours_arrayc8 = dalloc(size);
+    p->ours_allocation14 += size;
+}
+
+// OURS: ordinary-source rendering of the seven-argument wrapper at Client.exe
+// 0x37870. Its first Model pointer is not read by the observed body. The two
+// animation-record pointers, frame values, fraction and matrix destination are
+// passed through as observed; +0x40 is a function-local offset, not a class
+// declaration claim.
+DMatrix *model_MakeTransforms(Model *pModel, void *pAnimA, void *pAnimB,
+                              unsigned long frameA, unsigned long frameB,
+                              float fraction, DMatrix *pOutputMatrices)
+{
+    DMatrix identity;
+    Mat_Identity(&identity);
+
+    g_iCreateTransformKeys[0] = frameA;
+    g_iCreateTransformKeys[1] = frameB;
+    g_CreateTransformPercent = fraction;
+
+    return ours_InterpolateAnimNodesRecursive(
+        (ours_AnimNode34 *)((unsigned char *)pAnimA + 0x40),
+        (ours_AnimNode34 *)((unsigned char *)pAnimB + 0x40),
+        &identity, pOutputMatrices);
+}
+
+typedef ModelAnim_t ModelAnim;
+// BINARY_GUIDED ordinary-source candidate for Client.exe 0x382f0 / Server.dll
+// 0x14f57. All record/field/helper names introduced here are OURS. The body is
+// reconstructed from the static disassemblies; no oracle compile/search was run.
+#include <string.h>
+#include "bdefs.h"
+#include "server_de.h"
+#include "matrix_ops.h"
+#include "quat_lt1.h"
+
+struct OursNodeTransformFrame1c
+{
+    float ours_position[3];
+    float ours_rotation[4];
+};
+
+struct OursNodeTransformAnimNode34
+{
+    void *ours_modelNode00;
+    unsigned char ours_unknown04[0x24];
+    OursNodeTransformFrame1c *ours_frames28;
+    OursNodeTransformAnimNode34 *ours_parent2c;
+    unsigned char ours_unknown30[4];
+};
+
+struct OursNodeTransformAnimTableView
+{
+    unsigned char ours_unknown00[0x3c];
+    OursNodeTransformAnimNode34 **ours_nodes3c;
+};
+
+struct OursNodeTransformModelNodeView
+{
+    unsigned char ours_unknown00[0x2e];
+    unsigned char ours_flags2e;
+};
+
+
+// The original Shogo-supported declaration is void with these nine arguments.
+// pModel is not read in either B2.1 image body.
+void model_GetNodeTransform(Model *pModel, ModelAnim *pAnimA, ModelAnim *pAnimB,
+                            DDWORD frameA, DDWORD frameB, float fraction,
+                            DDWORD nodeIndex, DMatrix *pInstanceMatrix,
+                            DMatrix *pOutputMatrix)
+{
+    // Statement form follows the Shogo 2.2 debug server body (debug 0x31556).
+    // Static-local names from the unstripped Shogo Linux server (pKey1, pKey2, quat).
+    static OursNodeTransformFrame1c *pKey1;
+    static OursNodeTransformFrame1c *pKey2;
+    static float quat[4];
+    DMatrix local;
+    OursNodeTransformAnimNode34 *nodeA;
+    OursNodeTransformAnimNode34 *nodeB;
+    DMatrix accumulated;
+    DMatrix composed;
+
+    g_iCreateTransformKeys[0] = frameA;
+    g_iCreateTransformKeys[1] = frameB;
+    g_CreateTransformPercent = fraction;
+
+    nodeA = ((OursNodeTransformAnimTableView *)pAnimA)->ours_nodes3c[nodeIndex];
+    nodeB = ((OursNodeTransformAnimTableView *)pAnimB)->ours_nodes3c[nodeIndex];
+
+    if (((OursNodeTransformModelNodeView *)nodeA->ours_modelNode00)->ours_flags2e & 4)
+    {
+        float *affine = (float *)((unsigned char *)nodeB + 0x10);
+        MAT_SET(accumulated,
+            affine[0], 0.0f, 0.0f, affine[3],
+            0.0f, affine[1], 0.0f, affine[4],
+            0.0f, 0.0f, affine[2], affine[5],
+            0.0f, 0.0f, 0.0f, 1.0f);
+    }
+    else
+    {
+        Mat_Identity(&accumulated);
+    }
+
+    while (nodeA && nodeB)
+    {
+        if ((((OursNodeTransformModelNodeView *)nodeA->ours_modelNode00)->ours_flags2e & 4) && nodeA != nodeB)
+        {
+            pKey2 = nodeA->ours_frames28 + g_iCreateTransformKeys[0];
+            pKey1 = pKey2;
+        }
+        else
+        {
+            pKey1 = nodeA->ours_frames28 + g_iCreateTransformKeys[0];
+            pKey2 = nodeB->ours_frames28 + g_iCreateTransformKeys[1];
+        }
+
+        quat_Slerp(quat, pKey1->ours_rotation, pKey2->ours_rotation, g_CreateTransformPercent);
+        quat_ConvertToMatrixTransposed(quat, local.m);
+        local.m[0][3] = pKey1->ours_position[0] +
+            (pKey2->ours_position[0] - pKey1->ours_position[0]) * g_CreateTransformPercent;
+        local.m[1][3] = pKey1->ours_position[1] +
+            (pKey2->ours_position[1] - pKey1->ours_position[1]) * g_CreateTransformPercent;
+        local.m[2][3] = pKey1->ours_position[2] +
+            (pKey2->ours_position[2] - pKey1->ours_position[2]) * g_CreateTransformPercent;
+
+        MatMul(&composed, &local, &accumulated);
+        MAT_COPY(accumulated, composed);
+
+        nodeA = nodeA->ours_parent2c;
+        nodeB = nodeB->ours_parent2c;
+    }
+
+    MatMul(pOutputMatrix, pInstanceMatrix, &accumulated);
+}
+
+// Shogo name: model_AddToStringList(Model *, char *).
+char *model_AddToStringList(Model *pModel, char *pString)
+{
+    ModelStringOwnerView *pOwner = (ModelStringOwnerView *)pModel;
+    ModelStringNodeView *pCur;
+    unsigned long size, nameLen;
+    ModelStringNodeView *pNew;
+
+    for (pCur = pOwner->ours_stringListd4; pCur; pCur = pCur->ours_next) {
+        if (strcmp(pCur->ours_string, pString) == 0)
+            return pCur->ours_string;
+    }
+
+    nameLen = strlen(pString) + 1; // separate statement: native adds 1, then 7 (no constant folding)
+    size = sizeof(ModelStringNodeView) - 1 + nameLen;
+    pNew = (ModelStringNodeView *)dalloc(size);
+    pOwner->ours_allocation14 += size;
+    pNew->ours_next = pOwner->ours_stringListd4;
+    pOwner->ours_stringListd4 = pNew;
+    strcpy(pNew->ours_string, pString);
+    return pNew->ours_string;
+}
+
+// Shogo Linux name model_FindAnim (three arguments there, two in 2.1; impl_common.cpp calls it). It searches
+// the ModelAnim record array by its first string pointer, using the target's case-insensitive comparator.
+ModelAnim_t *model_FindAnim(Model *pModel, char *pName)
+{
+    ModelAnimArrayView *pModelView = (ModelAnimArrayView *)pModel;
+    unsigned long i;
+
+    for (i = 0; i < pModelView->ours_animCountf8; ++i) {
+        if (stricmp(pModelView->ours_animRecordsf4[i].ours_name00, pName) == 0)
+            return (ModelAnim_t *)&pModelView->ours_animRecordsf4[i];
+    }
+    return 0;
+}
+
+// OURS: inferred helper name. Native order is free +0x34, +0x14, +0x3c,
+// then release nested node-tree storage at ModelAnim record+0x40.
+void model_TermAnimationRecord(ModelAnim_t *pRecord)
+{
+    ModelAnimRecordView *pView = (ModelAnimRecordView *)pRecord;
+    if (pView->ours_allocation34) {
+        dfree(pView->ours_allocation34);
+        pView->ours_allocation34 = 0;
+    }
+    if (pView->ours_allocation14) {
+        dfree(pView->ours_allocation14);
+        pView->ours_allocation14 = 0;
+    }
+    if (pView->ours_allocation3c) {
+        dfree(pView->ours_allocation3c);
+        pView->ours_allocation3c = 0;
+    }
+    model_ReleaseNodeTreeStorage((ModelNodeStorageView *)pView->ours_nodeTree40);
+}
+
+// Shogo name: model_ParseCommandString(Model *). The LT1 target recognizes
+// only these five two-argument float properties; AVP2-only command cases are
+// intentionally absent. cp_Parse returns true when a semicolon leaves more
+// command text, but the final parsed command is still processed on false.
+// OURS: parse state as separate function-scope locals, in this declaration order.
+// Measured: this order reproduces the Client.exe (/O2) frame (commandPos at +0, nArgs +4,
+// args +8, argBuffer +0x80) and the Server.dll (/O1) frame (argBuffer lowest, nArgs at
+// -4), where commandPos lives in the dead pModel parameter slot.
+void model_ParseCommandString(Model *pModel)
+{
+    char *commandPos;
+    int nArgs;
+    char *args[30];
+    char argBuffer[0x960];
+    ModelCommandView *pView;
+    BOOL moreCommands;
+
+    if (!pModel)
+        return;
+    pView = (ModelCommandView *)pModel;
+    if (!pView->ours_commandStringd0)
+        return;
+
+    commandPos = pView->ours_commandStringd0;
+    do {
+        moreCommands = cp_Parse(commandPos, &commandPos,
+                                argBuffer, args, &nArgs);
+        if (nArgs == 2) {
+            if (stricmp("LODSTARTDIST", args[0]) == 0)
+                pView->ours_lodStartDistb4 = (float)atof(args[1]);
+            else if (stricmp("LODINCREMENT", args[0]) == 0)
+                pView->ours_lodIncrementb8 = (float)atof(args[1]);
+            else if (stricmp("LODMAXDIST", args[0]) == 0)
+                pView->ours_lodMaxDistbc = (float)atof(args[1]);
+            else if (stricmp("MIPMAPDISTADD", args[0]) == 0)
+                pView->ours_mipmapDistAddc0 = (float)atof(args[1]);
+            else if (stricmp("DrawIndexedDist", args[0]) == 0)
+                pView->ours_drawIndexedDistd8 = (float)atof(args[1]);
+        }
+    } while (moreCommands);
 }
