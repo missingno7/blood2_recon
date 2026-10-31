@@ -1,0 +1,64 @@
+Lane opus-d3d3 (hard tier, Claude Opus 5.5), 2026-10-31 ~20:15-21:50. d3d.ren model block, Intel C++ 3.0 / 2.4.
+Nothing outside candidates/opus-d3d3/ was edited except the two search.py receipts the tool wrote. No promote, no git.
+
+RESULT: one promotable package, strict +1 in d3d.ren, 0 losses in either image.
+  P1 d3d_model_core.cpp: ours_ModelHookTarget_10de0 (d3d.ren 0x10de0, 139 B) UNPROVEN (116 B differ) -> EXACT.
+    winner:  candidates/opus-d3d3/w2/d3d_model_core.cpp (sha256 56fd4e80d967d2a1..., LF kept;
+             base recon/renderer/d3d/d3d_model_core.cpp af6d0b9670a87f8f...)
+    receipt: recon/results/20261031T210321311321Z-opus-d3d3-455623feb026.json  (round-2.json) safe: true
+             d3d.ren newly_strict 1, unchanged_strict 12, regressed 0, reference_failures 0;
+             d3d.ren@sdk24.2a unchanged_strict 7, regressed 0 (the function has no SDK anchor).
+    promote: python scripts/agent/promote.py --suite renderer --tu d3d_model_core.cpp candidates/opus-d3d3/w2/d3d_model_core.cpp
+
+1. WHAT CLOSED 0x10de0 (env-map UV callback, __fastcall: vertex ecx, TLVertex edx)
+  a. The normal is rotated with the released matrix_ops.h MatVMul_3x3 into a DVector (z row dead), the per-type
+     matrix taken as a DMatrix* local: 116 -> 42 B (vr variants core/h1.py: mv3 without the pMat local 96 B).
+  b. Native loads g_Env*V scale/add (fld 0x1005252c, 0x10052534) before the tu store; aliasing forbids that unless the
+     source reads them first, so u and v are formed in locals before the two stores: 42 -> 14 B (core/h2.py).
+  c. Offset-first sums (u = add + x*scale) give the native x87 operand order: 14 -> 0 B (core/h3.py, h4.py; the
+     symmetric form sym_add and sym_add2 both 0; tv-first, scale-first, direct stores 14..100 B).
+  d. Round 1 (w1, natural names, recon/results/20261031T205826087217Z-opus-d3d3-e4203ac6eb2c.json, safe: false):
+     code equal, but binding not bijective: g_EnvUScale/g_EnvVScale -> {0x52530, 0x5252c}. The strict d3d_RenderScene
+     (d3d_draw.cpp, AVP2 seed `g_EnvUScale = g_EnvVScale = (1/254)/g_CV_EnvScale`) compiles under ICL 3.0 to
+     fst [inner = g_EnvVScale] then fstp [outer], and native stores 0x10052530 first, so the accepted binding is
+     g_EnvVScale = 0x10052530, g_EnvUScale = 0x1005252c. The winner (w2) names the scales by that binding
+     (tu * g_EnvVScale, tv * g_EnvUScale), labelled UNCERTAIN in the source.
+  e. Naming uncertainty for the coordinator: the SDK 24.2a model code (inline env-map UVs at 0x12a99..0x12b33) pairs
+     the first-stored scale 0x10048524 with UAdd 0x1004852c; under ICL 2.4 (outer store first) that is the natural
+     tu * g_EnvUScale. Both images' .bss order (VScale, UScale, VAdd, UAdd) is the exact reverse of the Shogo Linux
+     definition order (UAdd, VAdd, UScale, VScale). So either retail's callback really multiplies tu by the V scale
+     (values are always equal), or B2 retail's RenderScene line was `g_EnvVScale = g_EnvUScale = ...` (then both
+     the d3d_draw.cpp line and these names flip; retail-only, would need evidence that the SDK line differs).
+     Bytes and strictness are name-independent; P1 is the zero-touch choice.
+
+2. model_InterpolateDVertices (0x3f200, 6 B; SDK 0x34d30, 14 B) - not closed, new mechanism evidence
+  - Residue (both compilers): packed[2]'s array store vs its fild-temp store order (native array first, as for
+    packed[0]; packed[1] temp first in both).
+  - Pre-phase3 graph (-Qoption,2,-mP2OPT_show_graph_pre_phase3=TRUE, obj/pose_g.d3d.ren.log): for packed[0] the
+    ILFLOAT (op 145) precedes the array ST, which keeps its original op id 81 (address "0 + base"); for packed[2]
+    and packed[1] the ST is regenerated with the value (ids 153, 161, address "base + 8/4") and the ILFLOAT follows
+    (154, 162). Proton IL keeps that order; the final schedule emits each tie pair reversed (opus-d3d2 h3sched log).
+    Native therefore needs packed[2]'s ILFLOAT ahead of its ST, i.e. an un-regenerated ST like packed[0]'s.
+  - Shogo Mac PPC body (tools/macdis.py, SW-Renderer 0x1e348): destination vertex computed first, values in order
+    1, 2, 0, converted 0, 1, 2 (no array memory); soft.ren 0x9410 (ICL 3.0) computes 0, 2, 1 like d3d.ren and keeps
+    the array register-promoted.
+  - Inert (6 B): mul 16384, blerp casts, DVector member/Init/VEC_SET/x,y,z position stores (with and without casts,
+    division), map-first, long types, *(packed+2), 2-D row array. Worse: add operand swaps (198-309), subtract
+    form (250), struct of three ints (319, scalar-replaced), variable index (320), q14 outside the loop (163).
+    (opus-d3d2 already covered all 36 packed x position orders, casts, scale local, pointer local, increments.)
+
+3. NOT ATTEMPTED (time box): fallbacks 0x1000/0x26d0, MeshSubmit 0x5250, ShadowGeometry 0x6d10, DrawModelBody,
+   DrawModelMeshes, ShadowNoClip. Native extents 5,829 / 6,593 / 6,834 / 6,159 / 4,943 / 2,481 B against emitted
+   2,656 / 2,816 / 512 / 2,016 / 4,064 / 752 B: completing them is a multi-session reconstruction (atlas extents
+   checked: 0x1000..0x40a0 two fallbacks, 0x5250..0x6d10 MeshSubmit, 0x6d10..0x8520 ShadowGeometry).
+   ModelHookDispatch (0x10e70, 796 B differ) notes: native frame 0x100 vs ours 0xe0; native keeps the light deltas
+   as floats (fstp dword [ebp-0x48/-0x44]) where ours spills doubles (fstp qword); the vertex/extension pointers
+   (start*0x1c, count*0x1c) are formed before the palette loop. SDK 0x10d30 (ModelShadowFinalize) passes the
+   addresses of three stack objects to the SDK dispatch (functor-object callbacks), unlike retail's three function
+   pointers.
+
+4. FILES
+  w2/d3d_model_core.cpp (winner), w1/ (round 1, binding failure), core/h1..h4.py and pose/v1..v4.py (variant sets),
+  var/ (variant builds), obj/ (scratch objects, pose_g.d3d.ren.log pre-phase3 graph), tools/rc.py, sbs.py, natdis.py
+  (adapted from opus-d3d2), tools/vr.py (variant runner), tools/macdis.py (Shogo Mac PPC disassembly by name),
+  round-1.json, round-2.json, handoff.json.

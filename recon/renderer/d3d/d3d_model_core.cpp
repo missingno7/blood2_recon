@@ -503,7 +503,7 @@ extern void *ours_ModelBuffer94A;              // B2 +0x52394, output stream.
 extern DVector ours_ModelInverseLightColor;   // B2 +0x52354.
 extern DVector ours_ModelFrameLightColor;     // B2 +0x52360.
 extern uint8 ours_ModelFrameAlpha;            // B2 +0x5236c.
-extern float g_EnvUScale, g_EnvVScale;        // B2 +0x52530/+0x5252c.
+extern float g_EnvUScale, g_EnvVScale;        // B2 +0x5252c/+0x52530 as bound by the strict d3d_RenderScene.
 extern float g_EnvUAdd, g_EnvVAdd;            // B2 +0x52538/+0x52534.
 
 typedef void (*OursModelBeginCallback)(void);
@@ -517,16 +517,30 @@ void ours_BlendFrameVertices_03f200(OursModelData *model, OursModelAnim *animA,
 
 // BINARY_GUIDED B2 +0x10de0 (139 bytes). Registers are logical input/source in
 // ECX and output in EDX; only output UVs +0x18/+0x1c are written. The 64-byte
-// table rows are measured; their original field names are unknown.
+// table rows are per-type matrices (DMatrix records); their owner name is unknown.
+// The vertex normal is rotated by the released matrix_ops.h MatVMul_3x3 (the unused z row is dropped by the
+// compiler). Native reads both V terms before the tu store (fld 0x1005252c/0x10052534 ahead of fstp [edx+0x18]),
+// so both texture coordinates are formed in locals before the stores; the offset-first sums give native's x87
+// operand order (lane opus-d3d3, measured).
+// UNCERTAIN (scale names): tu multiplies by B2 0x10052530 and tv by 0x1005252c. The strict d3d_RenderScene
+// (d3d_draw.cpp, AVP2 seed `g_EnvUScale = g_EnvVScale = ...`; ICL 3.0 stores the inner target first, native
+// fst 0x10052530 then fstp 0x1005252c) binds g_EnvVScale to 0x10052530 and g_EnvUScale to 0x1005252c, so the
+// names below follow that verified binding. The SDK 24.2a model code pairs the outer (first-stored) scale with
+// g_EnvUAdd, which suggests the retail scale names may be swapped; the code bytes do not depend on the names.
 void __fastcall ours_ModelHookTarget_10de0(OursModelVertex *source, TLVertex *output)
 {
-    const float *row = (const float *)((const uint8 *)ours_ModelPoseBufferA +
-                                       (uint32)source->vertexType * 0x40);
-    float nx = (float)source->normalX;
-    float ny = (float)source->normalY;
-    float nz = (float)source->normalZ;
-    output->tu = (nx * row[0] + ny * row[1] + nz * row[2]) * g_EnvUScale + g_EnvUAdd;
-    output->tv = (nx * row[4] + ny * row[5] + nz * row[6]) * g_EnvVScale + g_EnvVAdd;
+    DVector normal, transformed;
+    DMatrix *pMat = &((DMatrix *)ours_ModelPoseBufferA)[source->vertexType];
+    float u, v;
+
+    normal.x = (float)source->normalX;
+    normal.y = (float)source->normalY;
+    normal.z = (float)source->normalZ;
+    MatVMul_3x3(&transformed, pMat, &normal);
+    u = g_EnvUAdd + transformed.x * g_EnvVScale;
+    v = g_EnvVAdd + transformed.y * g_EnvUScale;
+    output->tu = u;
+    output->tv = v;
 }
 
 static uint32 ours_PaletteColor(float b, float g, float r, uint8 a)
