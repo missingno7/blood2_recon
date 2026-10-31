@@ -119,7 +119,7 @@ static int          g_LeafLinkBankRef;
 
 void gr_SetupTransformation(DVector *pPos, float *pRotation, DVector *pScale, DMatrix *pMat);
 
-static void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoints,
+void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoints,
 	DObject *pObject, DLink *pObjectLeafList);
 static FastNode_t *obj_FindMinimumNode(FastNode_t *pRoot, DVector *pPos, float radius);
 void obj_RemoveNodeObjFromBsp(DObject *pObject);
@@ -142,9 +142,36 @@ void obj_Term()
 }
 
 
+static FastNode_t *obj_FindMinimumNode(FastNode_t *pRoot, DVector *pPos, float radius)
+{
+	float dist;
+
+	for (;;)
+	{
+		dist = DIST_TO_PLANE(*pPos, *pRoot->m_pNode->m_pPlane);
+
+		if (dist > radius)
+		{
+			if (pRoot->m_Sides[1] == FASTNODE_IN)
+				return pRoot;
+			pRoot = pRoot->m_Sides[1];
+		}
+		else if (dist < -radius)
+		{
+			pRoot = pRoot->m_Sides[0];
+			if (pRoot == FASTNODE_OUT)
+				return 0;
+		}
+		else
+		{
+			return pRoot;
+		}
+	}
+}
+
 // Statement form recovered from the native code (Server 0x7fc3, Client 0x1c840): the plane is re-read
 // through the node for every point (no plane local) and both side tests are if/else assignments.
-static void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoints,
+void obj_RecurseAndAddObjectToLeaves(Node_t *pRoot, DVector *pPoints, int nPoints,
 	DObject *pObject, DLink *pObjectLeafList)
 {
 	int side;
@@ -284,32 +311,7 @@ void *obj_AddNodeObjToBsp(WorldBsp_t *pWorldBsp, DObject *pObject, DVector *pPos
 }
 
 
-static FastNode_t *obj_FindMinimumNode(FastNode_t *pRoot, DVector *pPos, float radius)
-{
-	float dist;
 
-	for (;;)
-	{
-		dist = DIST_TO_PLANE(*pPos, *pRoot->m_pNode->m_pPlane);
-
-		if (dist > radius)
-		{
-			if (pRoot->m_Sides[1] == FASTNODE_IN)
-				return pRoot;
-			pRoot = pRoot->m_Sides[1];
-		}
-		else if (dist < -radius)
-		{
-			pRoot = pRoot->m_Sides[0];
-			if (pRoot == FASTNODE_OUT)
-				return 0;
-		}
-		else
-		{
-			return pRoot;
-		}
-	}
-}
 
 
 void obj_RemoveNodeObjFromBsp(DObject *pObject)

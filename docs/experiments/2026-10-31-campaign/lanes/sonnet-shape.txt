@@ -1,0 +1,147 @@
+Lane sonnet-shape (Claude Sonnet 5.5), 2026-10-31 -- source-shape closures for PopSmallest (Client) and FitIntoPushawayPlanes (Server)
+
+STATUS: partial. PopSmallest: zero-loss winner (Client +1, Server unchanged, search.py safe=true). FitIntoPushawayPlanes: the
+"SOURCE_SHAPE" label from lane luna-sweep is wrong; the row is provably NOT closable by any source change inside collision.cpp
+(needs per-image prefix content); exact requirement recorded.
+
+=========================================================================================================================
+0. Summary
+=========================================================================================================================
+Row                                 Before (strict)             After                           Winner
+Huffman.obj PopSmallest, Client     1 B off (SIB [ebx+ecx])     EXACT; Client 18->19, Server    candidates/sonnet-shape/Huffman.cpp
+  (Server was and stays EXACT)      Server 78 B EXACT           23->23, 0 lost                  recon/results/20261031T182547555795Z-sonnet-shape-c6bc099f624f.json  safe=true
+collision.obj FitIntoPushawayPlanes 5 B off (x87 term order    unchanged (5 B); Client stays   none (not closable in-TU)
+  Server (Client was and stays EXACT) y/z, lea edx -0x78/-0x74) EXACT
+
+Important correction to luna-sweep: a closing forced comparison with UNEQUAL key halves does not by itself prove a source-shape
+lock. Both rows' unequal-half closing events are LIVE IN THE OTHER IMAGE in the opposite direction (flipping them breaks the
+image that is already strict), and the same source gives identical class decisions in both images. Only an id-ordered (equal
+class) decision can separate the two images, and only per-image front-end id phase can move it.
+
+Also: luna-sweep's PopSmallest sweep ran on the STALE capture eqcost-client-huffman (2026-10-20, before Huffman::Decode was
+added on 2026-10-23): its ids (_nodes 30642) and event numbers (1182/1183) do not belong to the current source. Fresh captures:
+build/c2trace/cap/ss-pop-client, ss-pop-server, ss-fit-server, ss-fit-client (FitIntoPushawayPlanes keys are identical to
+luna's 550/550, so that part of her data is current). Event numbers below are the current ones (Pop: luna 1182/1183 = 1348/1349).
+
+=========================================================================================================================
+1. Huffman.obj PopSmallest (Client.exe 272 B extent, 269 B native; Server.dll 78 B)
+=========================================================================================================================
+Residue: 1 byte at +0x21, the SIB of the first element load `nodes[i]`: native `mov ebp,[ecx+ebx]` (base = i*4, index = array
+pointer), ours `[ebx+ecx]`. Server native has the two loads in the other base/index roles ([eax+edx] for nodes[i]).
+
+Trees (c2trace keys, fresh capture ss-pop-client; Server in parentheses):
+ - class event 1348 (Server 942), caller 0x409324, ADD operand sort of the address nodes[iSmallest]:
+     A = MUL(_iSmallest[30798], const 4)   key 0x01017909   (cost = 1 for the variable + 0x100 for the constant operand)
+     B = INDIR(_nodes[30795]+0)            key 0x00017969   (m_pArray at offset 0: no constant, cost 1)
+   Why the halves differ: this c2 key counts 0x0100 per CONSTANT operand (also in ADD(_pPlane,8) etc.) and 0x0001 per variable;
+   scaling by sizeof(HBNode*) is a constant, a member at offset 0 is not. Nothing in source can raise B to >= 0x0101 (m_pArray
+   is at +0 in the native `mov ebx,[esi]`) or lower A (the element size is a type fact). So no source construct changes this class.
+ - equal-class event 1349 (Server 943), caller 0x4058e1, the two element loads of the compare
+   nodes[i]->m_Count < nodes[iSmallest]->m_Count:
+     A = INDIR(def ... ADD(MUL(_i[30797],4), INDIR(_nodes)))          key 0x01020013
+     B = INDIR(def ... ADD(MUL(_iSmallest[30798],4), INDIR(_nodes)))  key 0x01020010
+   Both halves are 0x0102; the low half is F(id_x) ^ F(id_nodes) ^ 0x15 (checked on both images: Client 6^0x15=0x13, 5^0x15=0x10;
+   Server (ids nodes 30769, i 30771, iSmallest 30772) 2^0x15=0x17, 5^0x15=0x10). A first in both images today.
+ - Forced single comparisons vs the native image (cmpforced.py): Client 1348 +1 -> 0 B, Client 1349 +1 -> 0 B (both close).
+   Server: 942 +1 -> 1 B (breaks Server), 943 +1 -> 1 B (breaks Server); 933/938/940/944/946 are inert.
+   So the Client native needs B first (or the class flip) and the Server native needs A first at the SAME decisions.
+ => It is an id-phase problem: A-first/B-first is decided by the highest differing bit of (id_i ^ id_nodes ^ 0x15) vs
+    (id_iSmallest ^ id_nodes ^ 0x15). Today the Client carries 26 more front-end ids than the Server before PopSmallest
+    (Client-only Huffman::Decode; FE totals 30932 vs 30906), which is what makes opposite requirements satisfiable at all.
+
+Falsified (measured, try --peers both images): all 6 orderings of the locals {i, iSmallest, pRet} at the current position:
+ (i,s,r) (i,r,s) (r,s,i): Server EXACT / Client 1 B; (s,i,r) (s,r,i) (r,i,s): Client EXACT / Server loses PopSmallest 1 B
+ -- exactly complementary, including the Shogo debug order iSmallest,i,pRet (debug frame [ebp-4]=iSmallest,[ebp-8]=i,[ebp-0xc]=pRet).
+ Declarations in the for-init / at first use (m1..m4): same two states. Definition at the ancestor position (Shogo Linux and Mac
+ PEF both put PopSmallest between HBNode::Count and HuffmanBuilder::Begin; Mac 0x60d78 after Count 0x60cec, before Begin 0x60fc0):
+ same complementary pairs for all 6 local orders (grid below). Fixed-prefix model: the pair (Client B-first, Server A-first) is
+ only reachable when the id offsets of i/iSmallest from nodes and the image bases line up; with the current Client-only +26 and
+ offsets (2,3) the shared front-end shift K must be 10,18,26,42,50,58 (scan numbering 9,17,25,41,49,57).
+
+Count scan (vc5phase.py scan --at top 0:64, current TU): Client PopSmallest strict at K=9 17 25 41 49 57; Server PopSmallest
+strict everywhere except 3 11 19 35 43 51; Save (both) and Decode (Client) kept strict at K=17 25 49 57. So a shared prefix
+block of those costs would also close it -- i.e. earlier lanes' "no shared K exists" (made before Decode created a per-image
+phase difference on 2026-10-23) is obsolete for this row.
+
+Definition-position grid (popgrid.py: 14 positions x 6 local orders, try --peers, Server/Client strict before->after):
+ zero-loss in BOTH images (Server 23->23, Client 18->19): before HBNode::HBNode(DWORD,uchar) [orders isr,irs]; before HBNode::Count
+ [isr,irs]; before HuffmanBuilder::Save [isr,irs]; before HuffmanBuilder::FeedData [sri,rsi].
+ The ancestor position (before HuffmanBuilder::Begin): Server loses for isr/irs/ris, Client fails for sir/sri/rsi -> not a winner.
+ Many other positions close PopSmallest in one image and lose something else.
+Why the definition position is a legitimate free variable: VC5-CTX-13 (statics are emitted after their first user wherever they
+are defined), so the shipped image order (PopSmallest right after Save in both) does NOT show where the source defined it;
+the previous inference "native order => defined after Save" (commit d2586d48) was invalid. Only GCC/CodeWarrior ancestors keep
+static positions, and they say "before Begin", which this measurement contradicts for the current surrounding context. The
+winning position is therefore a MEASURED HYPOTHESIS (stated as such in the source comment), not an evidenced fact.
+
+Winner: candidates/sonnet-shape/Huffman.cpp = canonical Huffman.cpp with
+   - the OURS forward prototype at the top removed (the definition now precedes its only user),
+   - the unchanged PopSmallest body moved to directly before HuffmanBuilder::Save (locals still `DWORD i, iSmallest; HBNode *pRet;`),
+   - the header comment and the definition comment rewritten to state the measured position hypothesis honestly.
+ Only the TU text changes (no header, no filler, no pragma, no dead code). LF line endings preserved.
+ try --peers: Server.dll PopSmallest EXACT 0 B, strict 23->23, 0 gained/0 lost; Client.exe PopSmallest 0 B (1 B before),
+ strict 18->19, 0 lost.
+ search.py --tu Huffman.cpp candidates/sonnet-shape/Huffman.cpp --meta candidates/sonnet-shape/round-1.json (1m59s):
+ result recon/results/20261031T182547555795Z-sonnet-shape-c6bc099f624f.json, safe=true, Client newly_strict 1 / unchanged_strict
+ 18 / regressed 0, Server newly_strict 0 / unchanged_strict 23 / regressed 0, structural_mismatches 0, reference_failures 0.
+ Integrator: promote.py --tu Huffman.cpp candidates/sonnet-shape/Huffman.cpp (the canonical file may have changed; the diff is
+ localized to the header comment lines, the prototype and the definition).
+
+=========================================================================================================================
+2. collision.obj FitIntoPushawayPlanes (Server.dll 440 B, 0x3503; Client.exe 0x14500 EXACT)
+=========================================================================================================================
+Residue (5 B): the inner distance loop `dist = DIST_TO_PLANE(pts[j], *pPlane)` -- native Server evaluates x,z,y terms
+(`lea edx,[ebp-0x74]` = &pts[0].z; fld [edx-8] x, [edx] z, [edx-4] y) where ours evaluates x,y,z (`lea edx,[ebp-0x78]`).
+The native Client evaluates x,y,z (strict with our source). The Shogo debug body confirms the macro form (plane component
+first: fld [pPlane+k]; fmul [pts+k]) and adds two facts: no pushDist local (0.1f - minDist is expanded three times) and two
+distinct inner loop counters ([ebp-0x20], [ebp-0x24]).
+
+Trees (fresh capture ss-fit-server; ids pts 30738, move 30740, i 30741, j 30742, nIterations 30743, minDist 30744, dist 30745,
+pushDist 30746, pPlane 30747, pos 30748 -- IDENTICAL in ss-fit-client; FE total 31050 in both):
+ 5767 ADD(j*12 [0x01017959], pts [0x00017812])                 halves 0101/0001   (address pts[j])
+ 5768 MUL(INDIR(pts[j]+0) [0x0102000a], INDIR(pPlane+0) [0x00017939])  0102/0001   (x term)
+ 5769 MUL-terms z [0x0203781b] vs y [0x02037817]                0203/0203   equal class
+ 5770 z term [0x0203781b] vs x term [0x01037870]                0203/0103
+ Why the halves differ: constants count 0x100 each. j*12 has the constant 12, pts none; pPlane->m_Normal.x (offset 0) has no
+ constant but .y/.z (offsets 4/8) carry ADD(_pPlane,const): hence x-term class 0x0103, y/z-terms 0x0203, and y vs z is decided
+ only by the low halves (id hash XOR the displacement constant 4 vs 8).
+ Decisive rule (c2counter, re-derived): with T = F(pts)^F(j)^F(pPlane) = 0x781f, key(y)=T'^4, key(z)=T'^8 (same T' for both), the
+ Server native needs z after y (T&8 == 0) while ours has T&8 = 8; the Client native needs T&8 != 0 (ours). Verified against ALL
+ 65 K of the scan below: windows are exact complements.
+
+Proof that no source change inside collision.cpp can close the Server without losing the Client:
+ (a) 550/550 key comparisons (class halves AND results) are identical between ss-fit-server and ss-fit-client; FE ids identical
+     across the whole TU (total 31050 both). Every key decision is a function of identical inputs in the two images.
+ (b) Forced single comparisons vs native (cmpforced.py): Server 5767 +1, 5768 +1, 5769 +1, 5770 +1 each -> 0 B. The same four
+     events in the Client (6164..6167) +1 each -> 5 B. The class events 5767/5768/5770 are therefore not independent causes:
+     they only reach 5769's outcome by another route, and are live in the Client in the opposite direction.
+ (c) vc5phase.py scan (K extern decls before the function, line:574, 0..64): Server FIT strict at 2-4 6-9 13 18-20 22-25 29 34-36
+     38-41 45 50-52 54-57 61; Client FIT strict at 0-1 5 10-12 14-17 21 26-28 30-33 37 42-44 46-49 53 58-60 62-64: disjoint and
+     covering every K. `--at top` (probe costs K+1 symbols) is complementary too (Server 1-3 5-8 12 17-19 ...; Client 0 4 9-11
+     13-16 ...); the T rule above matches all 65 K at both positions with 0 mismatches. A shared shift or any reorder of FIT's
+     locals (which only permutes identical ids in both images) hands the same T to both.
+ (d) Shogo-debug shape variants (try --peers): drop pushDist (macro argument `0.1f - minDist`): Server FIT 5 B (DoInter gains in
+     Server, lost in Client); second loop counter k: Server FIT 5 B (loses SimpleBoxBSPIntersect in both); both: Server FIT 5 B,
+     no peer change. They change FE ids identically in both images and cannot separate them.
+Conclusion: closure needs per-image content before FitIntoPushawayPlanes. With the Client unchanged (k_c=0), a Server-only prefix of
+ exactly 13, 25, 29, 45, 57 or 61 front-end symbols (inserted just before FIT, scan numbering) closes Server FIT and keeps
+ CollideWithWorld and SimpleBoxBSPIntersect strict (2-4 would lose SimpleBoxBSPIntersect, 6-9 CollideWithWorld). General rule:
+ any pair (k_c, k_s) with bit3(T(k_c)) = 1 and bit3(T(k_s)) = 0, T(k) = F(30738+k)^F(30742+k)^F(30747+k). This is a genuine
+ per-image header-chain question (VC5-CTX-08), not a TU shape. (Example only: the complete dsys_interface.h costs measured for
+ Huffman.cpp's chain, Client 77 / Server 31, would NOT satisfy it: T(77)&8 = 0, T(31)&8 = 8.)
+
+=========================================================================================================================
+3. Falsified / negative list (this lane)
+=========================================================================================================================
+ - class-lock reading of PopSmallest event 1348 / FIT events 5767,5768,5770 (live in the other image, opposite direction).
+ - PopSmallest local declaration orders (6) at the current and the ancestor definition position; for-init/first-use declarations.
+ - FIT: pushDist removal, second loop counter, both (Shogo-debug shape).
+ - stale-capture data of luna-sweep for PopSmallest (ids/events of 2026-10-20).
+
+=========================================================================================================================
+4. Files (all under candidates/sonnet-shape/)
+=========================================================================================================================
+ Huffman.cpp  (winner), round-1.json (search meta), insight_pop.json, insight_fit.json (for context.py record by the coordinator),
+ showkeys.py, cmpforced.py, tryv.py, popgrid.py, ids.py (helpers), pop_keys*.json / fit_keys*.json / pop_colour.json / scan_*.json
+ (evidence), c/ (all variants and the grid candidates: c/grid/, c/pop_*.cpp, c/fit_*.cpp, c/*_base.cpp).
+ Captures (shared, harmless): build/c2trace/cap/ss-pop-client, ss-pop-server, ss-pop-{sir,ris,irs,p1}, ss-fit-server, ss-fit-client.
