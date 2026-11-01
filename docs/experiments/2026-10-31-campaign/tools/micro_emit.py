@@ -1,7 +1,8 @@
 """OURS (lane sonnet-order): VC5 emission-order micro controls (diagnostic only, not game source).
 usage: python -B micro_emit.py   -> prints the object emission order of small TUs under /O2 and /O1."""
+from pathlib import Path
 import sys, os, re, tempfile, shutil
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+ROOT = next(str(p) for p in Path(os.path.abspath(__file__)).parents if (p / 'AGENTS.md').is_file())  # repository root, wherever this tool is copied
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 import suites, coff

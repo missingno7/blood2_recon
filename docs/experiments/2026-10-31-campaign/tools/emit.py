@@ -5,8 +5,9 @@ Compiles the TU (canonical text, or CANDIDATE) with the manifest flags of MODULE
 in object emission order (section index, offset) with their native RVA (strict rows of recon/state, manifest anchors).
 Reports the number of native-order inversions between consecutive known-RVA functions.
 """
+from pathlib import Path
 import sys, os, re, json, argparse, tempfile, shutil, subprocess
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+ROOT = next(str(p) for p in Path(os.path.abspath(__file__)).parents if (p / 'AGENTS.md').is_file())  # repository root, wherever this tool is copied
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 sys.path.insert(0, os.path.join(ROOT, 'scripts', 'agent'))

@@ -1,0 +1,34 @@
+Lane opus-iclids, round 5 (Claude Opus 5.5), 2026-11-01. Operation-id model (ICL-LOC-04) and emission rule applied to the
+retail world/lightmap near rows. Writes: only candidates/opus-iclids/. No search, no promote, no git (no gain found).
+
+RESULT: none of the four rows is decided by the id window; the traces say why, and where the remaining cause lies.
+
+1. r_InitFrame (common_draw.obj, d3d.ren 0x135c0, 690 B; trace/cd.*, opids.py --routine 11)
+   Entry CSE region: L = [ENTRY, 836, 835, VOGEN xySamples 281, ySamples 251, samples 179, gridCoords 111, 1, 837],
+   n1 = 7, c = 2, 7/7 ids predicted. The emission puts two ops before the address constants, so each constant takes the
+   id two VOGEN places later: xySamples 179, ySamples 111, samples 1, gridCoords 837 (measured). Native needs xySamples <
+   blue/green RoundFloatToInt results < grid < samples < fSamplePt < vInv < ySamples < red result < FP word. No shift of
+   this 9-op window gives that order (every shift keeps the four array constants in rotation of descending VOGEN ids,
+   and the native order interleaves them with the RoundFloatToInt and sample-vector packets of other regions). The
+   VOGEN ids are the first-reference order of the inlined light sample (grid 740, samples 752, y 763, xy 767). Verdict:
+   a multi-region (leftover-stack) problem plus source order of the sampler/Round helpers, not a one-region window
+   shift; not decisive. Shared by four images, so only a joint form would qualify anyway.
+2. d3d_PageInLightmaps (d3d_lightmap_pages.obj 0x36c30, 524 B; trace/lm2.*, v5.py)
+   Canonical packet homes already equal native (state EBP-0x50, draw EBP-0x4c). The residue starts in the leaf-loop
+   preheader: our final IL emits the hoisted address constants as [ADD state (348), ADD draw (350)] -> edx=&state,
+   eax=&draw, spill homes EBP-0x10/-0x14 swapped against native (draw first). Hoisting places constants in reverse
+   loop-body order, and the pointer form takes &draw first (declaration), so state comes out first.
+   The direct-member form (sol-d3dnear) takes &draw last (the call), restoring native's dead m_pStartLeaf=0 store,
+   but then draw's address constant is hoisted into the ENTRY region and receives the recycled id 2 (< state's 3):
+   the draw packet drops below state (draw 0x18, state 0x30; 522 B). Native therefore needs both: &draw first used after
+   &state in the loop body AND no entry-region hoist of the draw address. Tested: separate pointer declaration (524),
+   pointer taken after the two global stores (531), direct stores + pointer for the call (522, same as direct). No form
+   satisfies both; the construct that keeps the draw address out of the entry region is the open discriminator.
+3. d3d_AssignWorldPolyLightmap (0x37050, 1346 B here) and ours_AddDynamicLightToWorldBsp (0x241d0): earlier lanes measured
+   structural differences (placement-scan control flow; frame 0x1064 vs native 0x100c). Packet order is not the cause;
+   not traced further.
+
+NEXT STEP: for PageIn, log which pass moves draw's address constant into the entry block in the direct form (trace.py
+pass markers around the VOGEN/ADD for draw) and look for the genuine leaf-context spelling (LT1 world-visibility
+r_VLTagPolies / Jupiter d3d page-in) that keeps it in the loop preheader while taking &draw only at the call.
+FILES: v5.py, var/lm_*, trace/cd.*, trace/lm2.*, base_cd/, base_lm/.

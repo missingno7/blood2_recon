@@ -14,10 +14,11 @@ function (as vc5phase.py calib does) for these layouts:
   Z   b.h opened only once (reference, no second path)
 Prints max $T per layout and the shift against Z / N.
 """
+from pathlib import Path
 import os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+ROOT = next(str(p) for p in Path(os.path.abspath(__file__)).parents if (p / 'AGENTS.md').is_file())  # repository root, wherever this tool is copied
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from build import toolchain_env, tool, run_compiler
 

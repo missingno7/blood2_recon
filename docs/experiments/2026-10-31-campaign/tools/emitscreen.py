@@ -5,8 +5,9 @@ usage: python -B emitscreen.py [--tu SUBSTR] [--module M] [--json OUT]
 Per TU and image: functions with a native RVA in object emission order, `moves` = n - LIS(native RVA) (functions that
 must change position), and the displaced names. Shared COMDAT items (templates, header inlines placed by the linker
 elsewhere) are removed when their RVA lies outside the TU's own span (median +- 0x20000)."""
+from pathlib import Path
 import sys, os, re, json, bisect, argparse, statistics
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+ROOT = next(str(p) for p in Path(os.path.abspath(__file__)).parents if (p / 'AGENTS.md').is_file())  # repository root, wherever this tool is copied
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
