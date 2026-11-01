@@ -44,8 +44,11 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
   are); revert with the MatMul identity rename once the gate supports reviewed renames (lane opus-unitgate).
 
 - d3d.ren near-strict, resume first: r_DrawModelShadows (OURS ours_ModelAuxiliary_28444, now in the backend unit)
-  1 B of 3,408. The constant-three min arm's jump lands on the upper-bound `jg` instead of past it (branch threading;
-  lane sol-aux-2). r_DrawSprite 554 B (frame-slot order; per-corner form from the Shogo Mac published). Model-draw
+  1 B of 3,408. Lane sol-aux-2 closed the code byte with genuine statement order: the min goes after the live array
+  constructors, so ICL's P2CONST threads the constant arm. Its zero-byte candidate also swaps two LOD operand bindings
+  unless the convar is read through a `long &` view. Not accepted: type views that only steer codegen are excluded,
+  and the canonical `int &` view on ours_ModelFrame must go too. Lane sol-aux-3 is looking for the genuine form: the
+  LOD global's signed declared type (the core casts it to int everywhere), or the sibling local-copy statement form. r_DrawSprite 554 B (frame-slot order; per-corner form from the Shogo Mac published). Model-draw
   clipped template 0x26d0 5 B and biased 0x1000 43 B (shared pVerts/rhw frame-slot swap; lane sol-slots refined the
   mechanism, ICL-LOC-04 LIFO-recycled ids, but found no source structure); ShadowGeometry 2 B (x87 operand order by CSE
   identity; every reversing form breaks the prefix); DrawModelBody 90 % (glx-static globals need the core TU merged
