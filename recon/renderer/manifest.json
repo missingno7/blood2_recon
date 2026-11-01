@@ -3042,7 +3042,8 @@
     },
     "d3d.ren@sdk24.2a": {
      "re:^__[0-9a-f]+$": "0x36430",
-     "re:^___sti__d3d_world_visibility_storage_cpp_.*$": "0x363e0"
+     "re:^___sti__d3d_world_visibility_storage_cpp_.*$": "0x363e0",
+     "?Init@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@QAEHKG@Z": "0x36450"
     }
    },
    "include_dirs": [
