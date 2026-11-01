@@ -65,7 +65,7 @@ struct ModelLoadView {
     unsigned long ours_geometryMemory10, ours_animationMemory14;
     DVector ours_min18, ours_max24;
     float ours_radius30;
-    char ours_links34[12];
+    Nexus ours_nexus34; // +0x34: released basetypes_de.h Nexus (leech head + user data)
     char ours_unknown40[8];
     char ours_root48[0x38];
     void *ours_nodes80;
@@ -227,7 +227,6 @@ struct ModelAnimKeyFrameView;
 
 extern char *model_AddToStringList(Model *, char *);
 extern void model_TermAnimationRecord(ModelAnim_t *); // Client 0x38a70; OURS helper identity.
-extern DRESULT nexus_SendMessage(Nexus *pNexus, int msg, void *pUserData); // nexus.cpp (Client 0x41850, Server 0x1a318)
 struct ModelCleanupView;
 extern void model_ReleaseNestedStorage(ModelCleanupView *); // Existing helper for Client 0x373a0.
 extern unsigned long g_ModelGeometryMemory;           // OURS label for Client data 0x490e60.
@@ -833,6 +832,8 @@ Model *model_Load(DStream *pStream)
     return pModel;
 }
 
+#include "nexus.h"
+
 // OURS: storage view used to express observed offsets, not a recovered class declaration.
 struct ModelInit {
     char pad0[8]; // OURS: leading bytes, meaning unknown.
@@ -842,7 +843,7 @@ struct ModelInit {
     unsigned long zero14; // OURS: zeroed field at +0x14, purpose unknown.
     float bounds[6]; // OURS: six float fields at +0x18..+0x2c; bounds meaning inferred.
     char pad30[4]; // OURS: padding/unknown bytes.
-    struct Link { Link *next; Link *prev; ModelInit *owner; inline void Init(ModelInit *p) { next = this; prev = this; owner = p; } } links; // OURS: self-linked 3-word node at +0x34.
+    Nexus m_Nexus; // +0x34: released basetypes_de.h Nexus (leech head + user data "set in nexus_Init").
     char pad40[0x74]; // OURS: unmodeled bytes.
     float radius; // OURS: float at +0xb4; semantic name uncertain.
     float count; // OURS: observed 7.0f at +0xb8; field meaning uncertain.
@@ -870,7 +871,7 @@ void *model_Construct()
     p->tag = 0x48435000;
     p->padding0 = 0.0f;
     p->radius2 = 500.0f;
-    p->links.Init(p);
+    nexus_Init(&p->m_Nexus, p);
     return p;
 }
 
@@ -883,7 +884,7 @@ void model_Destroy(Model *pModel)
     ModelLoadView *p = (ModelLoadView *)pModel;
     ModelStringNodeCleanupView *stringNode, *nextStringNode;
 
-    nexus_SendMessage((Nexus *)((char *)pModel + 0x34), 0, 0);
+    nexus_Term(&p->ours_nexus34);
     for (i = 0; i < p->ours_animationCountf8; ++i)
         // OURS: animation base read through the pModel parameter; measured operand order for
         // Server.dll 0x1462f and Client.exe 0x37220.

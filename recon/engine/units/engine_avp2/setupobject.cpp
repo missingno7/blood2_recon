@@ -37,31 +37,6 @@ extern char *model_AddToStringList(Model *, char *);
 #include "leech_lt1.h"
 extern LeechDef g_ClientModelLeechDef;
 
-// OURS placement: genuine used LT1 Nexus helpers, original signatures attested
-// by Shogo Mac; bodies preserved from current ClientShell.cpp source.
-inline Leech* nexus_CreateLeech(LeechDef *pDef, void *pUserData)
-{
-	Leech *pRet;
-
-	pRet = (Leech*)sb_Allocate(&g_LeechBank);
-	if(pRet)
-	{
-		pRet->m_pDef = pDef;
-		pRet->m_pUserData = pUserData;
-	}
-
-	return pRet;
-}
-
-inline void nexus_AddLeech(Nexus *pNexus, Leech *pLeech)
-{
-	if(pLeech)
-	{
-		dl_Insert((DLink*)&pNexus->m_LeechHead, &pLeech->m_Link);
-		pLeech->m_Link.m_pData = pLeech;
-	}
-}
-
 
 // BINARY_GUIDED body for Client.exe 0x58d70 / 234 bytes.
 // The AVP2 setupobject.cpp function is a structural seed; its additional dimensions

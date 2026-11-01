@@ -12,6 +12,7 @@
 #include "bdefs.h"
 #include "dlink.h"
 #include "leech_lt1.h"
+#include "nexus.h"
 
 
 // Every leech of the nexus gets the message, through its definition and the definition's parents.

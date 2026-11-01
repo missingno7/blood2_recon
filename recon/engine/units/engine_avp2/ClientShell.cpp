@@ -135,29 +135,6 @@ typedef struct LoadWorldRequest_t
 
 extern LeechDef g_ClientModelLeechDef;		// Client.exe 0x486008 = {ModelInheritDestroy 0x10160, ..} (A) name
 
-inline Leech* nexus_CreateLeech(LeechDef *pDef, void *pUserData)
-{
-	Leech *pRet;
-
-	pRet = (Leech*)sb_Allocate(&g_LeechBank);
-	if(pRet)
-	{
-		pRet->m_pDef = pDef;
-		pRet->m_pUserData = pUserData;
-	}
-
-	return pRet;
-}
-
-inline void nexus_AddLeech(Nexus *pNexus, Leech *pLeech)
-{
-	if(pLeech)
-	{
-		dl_Insert((DLink*)&pNexus->m_LeechHead, &pLeech->m_Link);
-		pLeech->m_Link.m_pData = pLeech;
-	}
-}
-
 // The object type functions (OURS: name of the table; Client.exe 0x4890f0, 16 bytes per object type).
 typedef struct ObjectTypeFns_t
 {

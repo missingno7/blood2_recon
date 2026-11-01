@@ -1,0 +1,142 @@
+OURS (lane sonnet-nexus, medium tier, 2026-11-01) -- genuine LT1 nexus.h inline set as ONE shared header; goal Client
+model_GetNodeTransform (22 B). Worker report; nothing under recon/, scripts/, docs/ edited, no promote.py, no git write,
+no search.py run (see 6). Compiles one at a time EXCEPT three `vc5phase.py scan --jobs 4` calls (tool-internal workers; I
+did not check the shared compile cap for those three -- noted for the record).
+
+STATUS: partial.
+ * Header recovered from Shogo debug evidence and built as nexus.h; five consumer objects (nexus, leech, ClientMgr,
+   ClientShell, setupobject) take the shared inline set with ZERO strict change in both images; model_construct.cpp takes
+   the genuine Nexus view + nexus_Init/nexus_Term with zero change (Client 30/30, Server 33/33).
+ * GetNodeTransform is NOT closed: the genuine nexus set supplies +3 back-end ids between GenerateGeometry and
+   GetNodeTransform, the residue needs +5 (mod the key windows). Exact mechanism and ids in section 4.
+
+=====================================================================================================================
+1. Header evidence (what is genuine)
+=====================================================================================================================
+Shogo 2.2 beta DEBUG server.dll (build/engine_evidence/shogo22beta/server.dll; -Od keeps inlines out of line; only ONE
+"\Proj\De\Shared\nexus.h" assert exists, string "pNexus->m_LeechHead.m_pNext == (DLink*)&pNexus->m_LeechHead", line 0x78):
+  nexus_Init  debug 0x30c20 (called by the debug model_Construct 0x300b7 with (p+0x34, p)):
+                dl_TieOff((DLink*)&pNexus->m_LeechHead);  pNexus->m_pData = pData;  return 0;     [m_pData at +8]
+  nexus_Term  debug 0x30c50 (called by model_Destroy 0x301b3 with (p+0x34)):
+                nexus_SendMessage(pNexus, 0, 0);  ASSERT(list empty again);  return 0;            [message NEXUS_NEXUSDESTROY=0]
+  dl_TieOff debug 0x1c9a0 stores m_pPrev then m_pNext (= `pLink->m_pNext = pLink->m_pPrev = pLink`, released dlink.h).
+  No other nexus.h function is referenced by the debug server. The debug BaseLeechFn (0x3ff00) calls dl_Remove + sb_Free
+  directly (no RemoveLeech helper) and g_LeechBank (0x100b4450) is referenced only by leech.cpp: CreateLeech/AddLeech
+  are Client-only inlines (they expand in ClientShell.cpp and setupobject.cpp; bodies byte-verified there).
+Release: nexus_SendMessage is the only out-of-line nexus function (Client 0x41850, Server 0x1a318; one caller each,
+  model_Destroy), nexus_Init/nexus_Term expand inline in model_Construct/model_Destroy (both images).
+Released basetypes_de.h: struct Nexus {CheapDLink m_LeechHead; void *m_pData; /* set in nexus_Init */} -- the header
+  keeps it there ("because the Model structure uses it"); Jupiter/Shogo Linux/Mac nexus.h are the later class form
+  (singly linked leeches; Linux ELF symbols Nexus::{Init,Term,SendMessage,RemoveLeech,FindLeech}; Mac has out-of-line
+  nexus_CreateLeech/nexus_AddLeech with ObjectBank<Leech,LCriticalSection>) and are used for layout/comments only.
+Not added (no evidence, would be filler): nexus_RemoveLeech / nexus_FindLeech inlines.
+
+=====================================================================================================================
+2. Deliverables (all under candidates/sonnet-nexus/)
+=====================================================================================================================
+PRIMARY (strict-neutral, recommended as maintenance / header-completion step):  split/  +  split.patch.json
+  split/hdr/nexus.h   NEW (recon/engine/DE/Shared/nexus.h): NEXUS_NEXUSDESTROY, nexus_SendMessage prototype,
+                      nexus_Init, nexus_Term (source text: nexus_h.txt). No Leech types, no struct_bank.h (reason: 3).
+  split/leech_lt1.h   gains the two bank inlines nexus_CreateLeech / nexus_AddLeech (moved out of ClientShell/setupobject)
+  split/ClientShell.cpp, split/setupobject.cpp   TU-local copies of those two inlines removed
+  split/nexus.cpp     includes nexus.h (declaration of the function it defines)
+  split/model_construct.cpp   ModelInit/ModelLoadView use the released `Nexus` at +0x34; `nexus_Init(&p->m_Nexus, p)` and
+                      `nexus_Term(&p->ours_nexus34)` replace the OURS Link struct and the cast nexus_SendMessage call;
+                      `#include "nexus.h"` sits right before struct ModelInit (after every loader function)
+  split.patch.json    mkpatch.py patch of exactly those six files (nexus.h is a `create` edit; included by model_construct.cpp)
+  try --peers / --patch result (tools/measure.py): all 9 object x image rows 0 gained / 0 lost (table in 3).
+ALTERNATIVES (also strict-neutral): splitT2/ (Leech/LeechDef types live in nexus.h, nexus.cpp includes only nexus.h; closer
+  to the Jupiter layout, but GetNodeTransform then has no strict K in 0..64, see 7.3), final/ + v1/ (all-in-one nexus.h with
+  bank and CreateLeech/AddLeech: neutral for the five non-model consumers, model_construct loses rows, see 3).
+Round meta for a search: round-1.json. Tools: tools/*.py (measure, exp, grid, grid2, mkv, mksplit, mksplit2, cm2, ids,
+  beorder, dbgdis, dbgcallers, xref, edit). c2trace captures (build/c2trace/cap): sn-base-cli (canonical), sn-split-cli,
+  sn-w1n2-cli, sn-c-cli (split + 5 end fillers = byte-native GetNodeTransform), sn-d-cli (canonical + 1 filler), sn-a-cli,
+  sn-b-cli; cap_split/ cap_c/ cap_d/ hold the capture sources (nexus.h beside the TU: c2trace has no overlay option).
+
+=====================================================================================================================
+3. Measurements (try --peers, whole object against the image; strict before -> after)
+=====================================================================================================================
+Canonical baseline: nexus.cpp C1 S1 | leech.cpp C3 S3 | model_construct.cpp C30 S33 (non-strict: C GetNodeTransform 22 B,
+  C/S Interp) | ClientMgr C56 (cm_Init) | ClientShell C35 | setupobject C6 (LoadModel, dl_Insert register form, unrelated).
+All-in-one nexus.h (types + g_LeechBank/struct_bank.h + Init + Term + CreateLeech + AddLeech), consumers converted:
+  nexus, leech, ClientMgr, ClientShell, setupobject: every row unchanged, both images.
+  model_construct top include:  Client -GenerateGeometry (30->29); Server -GenerateGeometry -quat_ConvertToMatrixTransposed (33->31)
+  model_construct late include: Client -GenerateGeometry;           Server -quat_ConvertToMatrixTransposed (33->32)
+PRIMARY split: all rows unchanged (C: nexus 1, leech 3, model_construct 30, ClientMgr 56, ClientShell 35, setupobject 6;
+  S: nexus 1, leech 3, model_construct 33), also through `--patch split.patch.json`.
+Front-end id cost of the pieces (listing shifts, Server quat helper): Init+Term+prototype 0 net after dropping the OURS Link
+  struct (-13) and the old prototype line (-4); Leech types +20; struct_bank.h + g_LeechBank + 2 inlines +80.
+Windows that constrain the header (vc5phase scan, canonical TU; K = filler ids):
+  Server: GenerateGeometry strict only for 0..2 ids before it; quat_ConvertToMatrixTransposed strict for 0..23 ids before
+    struct ModelInit (0..27 in the split state; no second window up to 160). => bank (+80) is impossible in this TU, the
+    include must come after the loader functions.
+  Client (end-K, back-end only), split state: GG 0 8..11 16..19 24..27 32 40 42 48; GNT 5 29 31 37 39 45 47 -> disjoint.
+Placement x content grid (tools/grid.py, 24 states; "late" = before ModelInit, "top" = after the include block):
+  zero loss both images: late+no-bank+TieOff+Term inline+no types (= split); late+no-bank+TieOff+Term as plain call+types;
+    top+no-bank+TieOff (Term inline w/o types, or call with types) is zero loss on Client only (Server loses GG).
+  Client GetNodeTransform gained (in this grid) only with DIRECT stores (no nested dl_TieOff) + bank, and then
+    GenerateGeometry is lost (Client 30->30) and Server loses quat -> never promotable (Opus' TU-local W1N2 also gains it
+    with direct stores, and also loses GG).
+  Fine grid (tools/grid2.py): fwd decl / LeechDef / class Leech / extern g_BaseLeechDef / named-vs-unnamed prototype
+    parameters: Leech types WITHOUT the extern are zero loss (splitT2); adding `extern LeechDef g_BaseLeechDef;` (+1 id)
+    loses Client GG; prototype naming is count-inert for strictness; DRESULT vs void returns are count-inert.
+
+=====================================================================================================================
+4. Why GetNodeTransform stays open (c2trace, split vs W1N2 vs canonical)
+=====================================================================================================================
+`c2trace keys` on GetNodeTransform (captures in build/c2trace/cap): 8 key comparisons separate canonical (non-strict) from
+Opus' W1N2 (strict):
+  4 FRONT-END events (GNT's _pAnimA/_pAnimB vs _nodeIndex ids; canonical 31998/32003, split 31994/31999, W1N2 31993/31998)
+     -- CODE-INERT: canonical plus one end filler (sn-d-cli) is byte-native (0 differing bytes) with them unchanged.
+  4 BACK-END events (the anonymous inline-parameter ids of the inlined quat_Slerp, pQ1/pQ2): canonical 32441/32442 wrong,
+     split 32441/32442 wrong, W1N2 32436/32437 right (event 10280: c2 sort keys key(32441)=98203 > key(32442)=98200, native
+     order needs the opposite; `c2trace predict ... --choice 10280 --domain back_end` flip_k = every K except K=0 mod 4 and 38
+     up to 64, and all four events flip jointly only at K=5 29 31 37 39 ... in the split state).
+  PROOF: split + 5 end fillers (sn-c-cli, pQ1 = 32446) is byte-native (colour/native: 0 differing bytes) and its 848 key
+  results equal W1N2's exactly; versus split exactly those 4 BE events flip. Colour picks are identical in split and
+  W1N2 (lr12/sym37 prio 240 -> esi, lr11/sym36 prio 152 -> edi): the 22 B are decided by those four comparisons only.
+GenerateGeometry: decisive BE id (3 comparisons): canonical 32251 right, split 32248 right, W1N2 32246 wrong.
+Ids between GG's last expansion and Slerp pQ1: canonical 190, split 193, W1N2 190, REQUIRED in the split state 198 (+5, or
+  +29/+31/...). Nexus contributions: Init (TieOff nested: 2 params + pLink) = +2 over the OURS Link::Init, Term inline = +1
+  (plus lazy front-end ids that shift GG and GNT together). Replacing Term by a direct call, direct stores in Init, or
+  adding/removing the Leech types only moves (GG, GNT) along the mod-8/mod-32 residues: in each nexus-faithful state the
+  GG and GNT windows have disjoint residues mod 8 (split: GG 0..3, GNT 5/7) => no joint K in 0..136 (fillers at the include
+  position) or 0..64 (end); only an extra +2..+7 (here +5) between-ids would align them.
+  => The remaining +5 back-end ids are NOT in the nexus domain; they lie in the inline expansions compiled between the
+  loader block and GetNodeTransform (Interp, the quat helper, MatMul/Slerp copies). Verified NOT the statement form:
+  the debug GetNodeTransform (0x31556, 744 B) and Interp (0x3114b) match our statements (3 DMatrix locals, MAT_SET affine,
+  MatMul(&composed,&local,&accumulated), MAT_COPY, same static pKey1/pKey2/quat, Slerp(quat, k1+0xc, k2+0xc, percent)),
+  and debug quat_Slerp has exactly our 8 locals (frame 0x34 incl. two cast temporaries).
+
+=====================================================================================================================
+5. Falsified families (do not repeat without new evidence)
+=====================================================================================================================
+ - all-in-one Jupiter-style nexus.h in model_construct (bank: Server quat; types+extern: Client GG).
+ - nexus_Init with direct stores (W1N2 form) to gain GNT: costs +1 FE (second cast) and the debug oracle says dl_TieOff.
+ - Term as direct call to hide its ids: GG kept, GNT not (needs +11 then).
+ - return type / prototype naming / forward declaration tweaks: count-inert or just shift along the same residues.
+ - include placement top vs late: top breaks Server GG (window 0..2), late keeps it.
+
+=====================================================================================================================
+6. Gate / search state
+=====================================================================================================================
+No gain -> no search.py run (rule: only for try --peers gains). The primary patch is a pure maintenance change:
+  python scripts/agent/promote.py --patch --allow-neutral --tu nexus.cpp,leech.cpp,model_construct.cpp,ClientShell.cpp,setupobject.cpp candidates/sonnet-nexus/split.patch.json
+  (or a search first: python scripts/agent/search.py --patch --tu <same list> candidates/sonnet-nexus/split.patch.json --meta candidates/sonnet-nexus/round-1.json)
+The new header is a `create` edit and is included by model_construct.cpp (manifest TU) and nexus.cpp. leech_lt1.h stays
+the Leech/bank header (OURS name). Data identities untouched (g_LeechBank, g_BaseLeechDef definitions unchanged).
+
+=====================================================================================================================
+7. Next (for whoever owns model_construct / header-completion)
+=====================================================================================================================
+ 1. Keep the split state as the base: it is strict-neutral, keeps the Server GenerateGeometry/quat windows and the Client
+    GenerateGeometry window, and needs exactly +5 back-end ids between GenerateGeometry's decisive expansion and the
+    Slerp expansion of GetNodeTransform (pQ1 id 32441 -> 32446, or 32470/32472...): ANY 5 ids placed there (pure
+    between-shift) leave GenerateGeometry (compiled earlier) untouched and make GetNodeTransform byte-native (sn-c-cli).
+ 2. Look for genuine inline expansions (parameters+locals) in the functions emitted between SeekToSection and
+    GetNodeTransform that the OURS bodies spell as plain code (Interp/quat helper/Build*/Fill* loops, DStream typed
+    readers in the loaders); `ids.py CAPTURE...` prints g, pQ1 and f for a candidate in one call after
+    `c2trace.py capture NAME model_construct.cpp --module Client.exe --src DIR/model_construct.cpp` (copy nexus.h beside it).
+ 3. If the Leech types are wanted in nexus.h (splitT2: strict-neutral), GetNodeTransform then has no strict K in 0..64
+    (its key windows move with the +19 front-end ids); the primary split keeps them out for that reason too.
+ 4. Server Interp 399 B (pKey block, source shape) is untouched by this header.
