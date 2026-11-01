@@ -72,14 +72,15 @@ game images remain read-only.
 
 ```text
 python scripts/c2trace/c2trace.py build-stub
-python scripts/c2trace/c2trace.py capture NAME TU [--module Client.exe|Server.dll] [--src CANDIDATE]
+python scripts/c2trace/c2trace.py capture NAME TU [--suite engine|drivers] [--module M] [--src CANDIDATE]
 python scripts/c2trace/c2trace.py capture-micro NAME SOURCE
-python scripts/c2trace/c2trace.py assigns NAME SYMBOL [--module Client.exe|Server.dll]
-python scripts/c2trace/c2trace.py shift NAME SYMBOL [--module Client.exe|Server.dll]
+python scripts/c2trace/c2trace.py assigns NAME SYMBOL [--suite engine|drivers] [--module M]
+python scripts/c2trace/c2trace.py shift NAME SYMBOL [--suite engine|drivers] [--module M]
 python scripts/c2trace/c2trace.py map NAME SYMBOL K [K ...] [--module Client.exe|Server.dll]
-python scripts/c2trace/c2trace.py colour NAME SYMBOL [--module Client.exe|Server.dll] [--json OUT]
-python scripts/c2trace/c2trace.py keys NAME SYMBOL [--module Client.exe|Server.dll] [--json OUT] [--refresh]
-python scripts/c2trace/c2trace.py predict NAME SYMBOL [--module Client.exe|Server.dll] [--native-profile] [--choice N] [--max-shift N] [--domain both|front_end|back_end] [--target a-first|b-first] [--overhead N]
+python scripts/c2trace/c2trace.py colour NAME SYMBOL [--suite engine|drivers] [--module M] [--json OUT]
+python scripts/c2trace/c2trace.py keys NAME SYMBOL [--suite engine|drivers] [--module M] [--json OUT] [--refresh]
+python scripts/c2trace/c2trace.py predict NAME SYMBOL [--suite engine|drivers] [--module M] [--native-profile] [--choice N] [--max-shift N] [--domain both|front_end|back_end] [--target a-first|b-first] [--overhead N]
+python scripts/c2trace/c2trace.py sweep NAME SYMBOL [--suite engine|drivers] [--module M] [--only-change] [--json OUT]
 python scripts/c2trace/c2trace.py force NAME SYMBOL EVENT RESULT [--module Client.exe|Server.dll]
 python scripts/c2trace/c2trace.py probe TU MODULE K [--at top|end|line:N] [--source CANDIDATE] [--tag TAG]
 ```
@@ -93,7 +94,21 @@ python scripts/c2trace/c2trace.py keys pop-client PopSmallest --module Client.ex
 python scripts/c2trace/c2trace.py predict pop-client PopSmallest --module Client.exe --native-profile --max-shift 39 --domain both --overhead 1
 ```
 
-`TU` is a unique engine source-name substring such as `Huffman.cpp`. `SYMBOL`
+The `--suite` option defaults to `engine`. Select `drivers` for `ima.dll` or
+`softsnd.dll`; capture uses the selected driver's manifest compiler, DirectX
+environment, flags, and include paths. The same option on the trace commands
+selects that suite's native image and RVA lookup. For example:
+
+```text
+python scripts/c2trace/c2trace.py capture ima ima.cpp --suite drivers --module ima.dll
+python scripts/c2trace/c2trace.py colour ima ima_GetPlayList --suite drivers --module ima.dll
+python scripts/c2trace/c2trace.py keys ima AddPlayList --suite drivers --module ima.dll
+python scripts/c2trace/c2trace.py predict ima AddPlayList --suite drivers --module ima.dll
+python scripts/c2trace/c2trace.py sweep ima AddPlayList --suite drivers --module ima.dll --only-change
+```
+
+`TU` is a unique source-name substring within the selected suite, such as
+`Huffman.cpp` or `ima.cpp`. `SYMBOL`
 is an exact decorated function name or a unique substring. The `keys` and
 `predict` commands consume a named capture; `keys` records all expression-key
 comparisons to `cap/NAME/keys.json` and prints the selected function's events.

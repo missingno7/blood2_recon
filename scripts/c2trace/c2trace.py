@@ -9,14 +9,15 @@ child process. They do not alter source or establish a match.
 
 Usage (run one compiler/debugger command at a time):
   python c2trace.py build-stub
-  python c2trace.py capture NAME TU [--module Client.exe|Server.dll] [--src CANDIDATE]
+  python c2trace.py capture NAME TU [--suite engine|drivers] [--module M] [--src CANDIDATE]
   python c2trace.py capture-micro NAME SOURCE
-  python c2trace.py assigns NAME SYMBOL [--module Client.exe|Server.dll]
-  python c2trace.py shift NAME SYMBOL [--module Client.exe|Server.dll]
+  python c2trace.py assigns NAME SYMBOL [--suite engine|drivers] [--module M]
+  python c2trace.py shift NAME SYMBOL [--suite engine|drivers] [--module M]
   python c2trace.py map NAME SYMBOL K [K ...] [--module Client.exe|Server.dll]
-  python c2trace.py colour NAME SYMBOL [--module Client.exe|Server.dll] [--json OUT]
-  python c2trace.py keys NAME SYMBOL [--module Client.exe|Server.dll]
-  python c2trace.py predict NAME SYMBOL [--native-profile] [--choice N] [--max-shift N] [--domain both|front_end|back_end]
+  python c2trace.py colour NAME SYMBOL [--suite engine|drivers] [--module M] [--json OUT]
+  python c2trace.py keys NAME SYMBOL [--suite engine|drivers] [--module M]
+  python c2trace.py predict NAME SYMBOL [--suite engine|drivers] [--module M] [--native-profile] [--choice N] [--max-shift N] [--domain both|front_end|back_end]
+  python c2trace.py sweep NAME SYMBOL [--suite engine|drivers] [--module M] [--only-change] [--json OUT]
   python c2trace.py force NAME SYMBOL EVENT RESULT
   python c2trace.py probe TU MODULE K [--at top|end|line:N]
 
@@ -46,6 +47,7 @@ import suites  # noqa: E402
 import vc5phase  # noqa: E402
 from build import run_compiler, tool, toolchain_env  # noqa: E402
 
+C2TRACE_SUITES = ("engine", "drivers")
 WORK = ROOT / "build" / "c2trace"
 SHARED_STUB = WORK / "stub" / "c2stub.exe"
 STUB = SHARED_STUB if SHARED_STUB.is_file() else WORK / "stub" / "c2stub.exe"
@@ -99,17 +101,18 @@ def build_stub():
     print(STUB)
 
 
-def _find_tu(key, module=None):
-    man = suites.manifest("engine", str(ROOT))
-    if module:
-        return vc5phase._tu(module, key)
-    hits = [t for t in man.get("translation_units", []) if key.lower() in t.get("source", "").lower()]
+def _find_tu(key, module=None, suite="engine"):
+    man = suites.manifest(suite, str(ROOT))
+    hits = [t for t in man.get("translation_units", [])
+            if key.lower() in t.get("source", "").lower()
+            and (module is None or module in t.get("modules", []))]
     if len(hits) != 1:
-        raise ValueError("TU %r: expected one engine translation unit, found %d: %s" %
-                         (key, len(hits), [t.get("source") for t in hits[:12]]))
+        raise ValueError("TU %r: expected one %s translation unit, found %d: %s" %
+                         (key, suite,
+                         len(hits), [t.get("source") for t in hits[:12]]))
     if not hits[0].get("modules"):
         raise ValueError("TU %r has no image modules" % key)
-    return vc5phase._tu(hits[0]["modules"][0], key)
+    return man, hits[0]
 
 
 def _capture_env(base, cap):
@@ -134,13 +137,17 @@ def _write_metadata(cap, **metadata):
                                       encoding="utf-8")
 
 
-def capture(name, tu_key, src=None, module=None):
-    """Capture one complete engine TU using its manifest VC5 command line."""
-    man, tu = _find_tu(tu_key, module)
+def capture(name, tu_key, src=None, module=None, suite="engine"):
+    """Capture one complete suite TU using its manifest VC5 command line."""
+    man, tu = _find_tu(tu_key, module, suite)
     module = module or tu["modules"][0]
     if module not in tu["modules"]:
         raise ValueError("%s is not a build image for %s" % (module, tu_key))
-    env, base_cmd = vc5phase._cmdline(man, tu, module)
+    # Match build_drivers.py's exact command for canonical driver captures. Keep
+    # the existing diagnostic form for engine captures to preserve its behavior;
+    # explicit --src candidates still need their own source path for compilation.
+    exact_driver = suite == "drivers" and src is None
+    env, base_cmd = vc5phase._cmdline(man, tu, module, exact=exact_driver)
     source = Path(src).resolve() if src else (ROOT / tu["source"]).resolve()
     if not source.is_file():
         raise FileNotFoundError(source)
@@ -148,7 +155,8 @@ def capture(name, tu_key, src=None, module=None):
     source_bytes=source.read_bytes()
     (cap/'source-snapshot.cpp').write_bytes(source_bytes)
     obj = cap / (Path(tu["source"]).stem + ".obj")
-    cmd = base_cmd + ["/B2" + str(STUB), "/c", "/Fo" + str(obj), str(source)]
+    source_arg = Path(tu["source"]).name if exact_driver else str(source)
+    cmd = base_cmd + ["/B2" + str(STUB), "/c", "/Fo" + str(obj), source_arg]
     compile_cwd = (ROOT / tu["source"]).resolve().parent
     result = run_compiler(cmd, env=_capture_env(env, cap), cwd=str(compile_cwd),
                           capture_output=True, text=True, errors="replace")
@@ -159,7 +167,7 @@ def capture(name, tu_key, src=None, module=None):
                            (result.returncode, cap / "compile.log"))
     if not (cap / "flags.txt").is_file():
         raise RuntimeError("/B2 stub did not save MSC_CMD_FLAGS; see " + str(cap / "compile.log"))
-    _write_metadata(cap, name=name, mode="tu", module=module, tu=tu_key, source=tu["source"],
+    _write_metadata(cap, name=name, mode="tu", suite=suite, module=module, tu=tu_key, source=tu["source"],
                     source_path=str(source), source_sha256=hashlib.sha256(source_bytes).hexdigest(),
                     object=str(obj), modules=tu["modules"],command=cmd,
                     compiler_sha256=hashlib.sha256(c2dbg.C2.read_bytes()).hexdigest())
@@ -216,12 +224,15 @@ def _object_functions(objpath):
     return by_name
 
 
-def _load_capture(name, module=None):
+def _load_capture(name, module=None, suite="engine"):
     cap = capture_dir(name)
     meta_path = cap / "capture.json"
     if not meta_path.is_file():
         raise FileNotFoundError("capture metadata missing; run capture first: %s" % cap)
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    captured_suite = meta.get("suite", "engine")
+    if suite and captured_suite != suite:
+        raise ValueError("capture belongs to the %s suite; requested --suite %s" % (captured_suite, suite))
     actual_module = module or meta.get("module")
     if module and meta.get("module") and module != meta["module"]:
         raise ValueError("capture was compiled for %s; requested --module %s. Capture the TU for that module first." %
@@ -229,14 +240,14 @@ def _load_capture(name, module=None):
     return cap, meta, actual_module
 
 
-def find_index(name, symbol, module=None):
+def find_index(name, symbol, module=None, suite="engine"):
     """Find the c2 compile-order function index corresponding to SYMBOL.
 
     OURS: resolve the decorated name directly from c2's current-function symbol.
     This also handles functions whose first temp assignment is inert or absent.
     The legacy perturbation fallback remains for captures with differing names.
     """
-    cap, meta, _ = _load_capture(name, module)
+    cap, meta, _ = _load_capture(name, module, suite)
     cache_path = cap / "index.json"
     cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path.is_file() else {}
     names, named_obj = c2dbg.function_names(cap)
@@ -265,8 +276,8 @@ def find_index(name, symbol, module=None):
     raise ValueError("%s: no c2 function with temp assignments changes it" % target)
 
 
-def cmd_assigns(name, symbol, module=None):
-    i, target = find_index(name, symbol, module)
+def cmd_assigns(name, symbol, module=None, suite="engine"):
+    i, target = find_index(name, symbol, module, suite)
     funcs, _ = c2dbg.assigns(capture_dir(name))
     print("%s: c2 function %d, %d assignments" % (target, i, len(funcs[i])))
     for k, a in enumerate(funcs[i]):
@@ -274,16 +285,16 @@ def cmd_assigns(name, symbol, module=None):
               (k, a["path"], str(a["reg"] or "?"), a["op"], a["lr"], a["rotor"], a["pref"]))
 
 
-def _native_rva(module, symbol, meta):
+def _native_rva(module, symbol, meta, suite="engine"):
     import agentlib
     import compiler_kb
 
+    agentlib.configure(suite)
     compiler_kb.ROOT = str(ROOT)
     rva = compiler_kb._native_rvas(module).get(symbol)
     if rva is not None:
         return rva
-    agentlib.configure("engine")
-    man = suites.manifest("engine", str(ROOT))
+    man = suites.manifest(suite, str(ROOT))
     try:
         resolved = agentlib.resolve(symbol, module=module, tu_hint=meta.get("tu"), man=man)
         return resolved["modules"].get(module, {}).get("expected")
@@ -291,23 +302,23 @@ def _native_rva(module, symbol, meta):
         return None
 
 
-def _compare(cap, meta, module, symbol, obj):
+def _compare(cap, meta, module, symbol, obj, suite="engine"):
     if not module:
-        raise ValueError("capture is not associated with an engine module; --module cannot be inferred")
-    rva = _native_rva(module, symbol, meta)
+        raise ValueError("capture is not associated with a %s module; --module cannot be inferred" % suite)
+    rva = _native_rva(module, symbol, meta, suite)
     if rva is None:
         raise ValueError("no native RVA for %s in %s (manifest/state lookup failed)" % (symbol, module))
     import scratch
-    man = suites.manifest("engine", str(ROOT))
+    man = suites.manifest(suite, str(ROOT))
     image = suites.input_path(man["modules"][module]["image"])
     return scratch.compare(module, image, obj, symbol, rva, with_delta=False)
 
 
-def cmd_shift(name, symbol, module=None):
-    cap, meta, module = _load_capture(name, module)
-    i, target = find_index(name, symbol, module)
+def cmd_shift(name, symbol, module=None, suite="engine"):
+    cap, meta, module = _load_capture(name, module, suite)
+    i, target = find_index(name, symbol, module, suite)
     funcs, obj = c2dbg.assigns(cap)
-    base = _compare(cap, meta, module, target, obj)
+    base = _compare(cap, meta, module, target, obj, suite)
     if not base.get("present"):
         raise ValueError("%s is not present in the traced object" % target)
     first = base.get("first_difference")
@@ -319,7 +330,7 @@ def cmd_shift(name, symbol, module=None):
         out = []
         for slots in (1, 2):
             _, perturbed_obj = c2dbg.assigns(cap, perturb=(i, k, slots))
-            diff = _compare(cap, meta, module, target, perturbed_obj)
+            diff = _compare(cap, meta, module, target, perturbed_obj, suite)
             count = diff.get("differing_bytes")
             if count == 0:
                 matches.append((k, slots))
@@ -360,12 +371,12 @@ def cmd_map(name, symbol, ks, module=None):
             print("assign %d: no change" % k)
 
 
-def cmd_colour(name, symbol, module=None, json_out=None):
+def cmd_colour(name, symbol, module=None, json_out=None, suite="engine"):
     """OURS: print measured graph register choices and SIB input order."""
     import colour
     colour.check_compiler()
-    cap, meta, module = _load_capture(name, module)
-    index, target = find_index(name, symbol, module)
+    cap, meta, module = _load_capture(name, module, suite)
+    index, target = find_index(name, symbol, module, suite)
     result, obj = colour.trace(cap, index, target)
     result.update(symbol=target, capture=str(cap), module=module)
     baseline = _object_functions(meta['object'])
@@ -374,7 +385,7 @@ def cmd_colour(name, symbol, module=None, json_out=None):
     if baseline != current:
         raise ValueError('unperturbed debugger output differs from the captured object')
     if module:
-        result['native_comparison'] = _compare(cap, meta, module, target, obj)
+        result['native_comparison'] = _compare(cap, meta, module, target, obj, suite)
     if json_out:
         Path(json_out).write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
     print('%s: c2 function %d; unperturbed function bytes equal' % (target,index))
@@ -414,9 +425,9 @@ def cmd_colour(name, symbol, module=None, json_out=None):
     return result
 
 
-def cmd_keys(name, symbol, module=None, json_out=None, refresh=False):
+def cmd_keys(name, symbol, module=None, json_out=None, refresh=False, suite="engine"):
     import counter
-    cap, _, _ = _load_capture(name, module)
+    cap, _, _ = _load_capture(name, module, suite)
     events = counter.keys(cap, refresh=refresh)
     result = counter.selected_keys(events, symbol)
     if not result:
@@ -433,9 +444,10 @@ def cmd_keys(name, symbol, module=None, json_out=None, refresh=False):
 
 
 def cmd_predict(name, symbol, module=None, native_profile=False, choice=None,
-                max_shift=64, domain="both", target=None, overhead=0, json_out=None, x87_profile=False):
+                max_shift=64, domain="both", target=None, overhead=0, json_out=None, x87_profile=False,
+                suite="engine"):
     import counter
-    cap, _, _ = _load_capture(name, module)
+    cap, _, _ = _load_capture(name, module, suite)
     if native_profile and x87_profile:   # x87 operand-order native profiles (x87.py)
         import x87
         result=x87.native_profile(cap,symbol,max_shift,domain,overhead)
@@ -458,22 +470,23 @@ def cmd_force(name, symbol, event, result, module=None):
     return report
 
 
-def cmd_sweep(name, symbol, module=None, only_change=False, json_out=None):
+def cmd_sweep(name, symbol, module=None, only_change=False, json_out=None, suite="engine"):
     """Force every expression-key comparison of SYMBOL in turn (result flipped) and compare the forced object
     with the shipping image. A single closing event with unequal key halves points at source shape, not context:
     the equal-cost screen (VC5-DIA-03) cannot see it. Ported from lane sonnet-lmsg (2026-10-31). Diagnostic only."""
     import counter
     sys.path.insert(0, str(ROOT / "scripts" / "agent"))
     sys.path.insert(0, str(ROOT / "scripts"))
-    import agentlib as A, compiler_kb as K, scratch as S, suites
-    cap, meta, module = _load_capture(name, module)
-    A.configure("engine")
+    import agentlib as A, scratch as S, suites
+    cap, meta, module = _load_capture(name, module, suite)
+    A.configure(suite)
     events = counter.selected_keys(counter.keys(cap), symbol)
     if not events:
         raise ValueError("no key comparisons recorded for " + symbol)
     sym = events[0]["function"]
-    image = suites.input_path(A.module_config(module)["image"])
-    rva = K._native_rvas(module).get(sym)
+    man = suites.manifest(suite, str(ROOT))
+    image = suites.input_path(man["modules"][module]["image"])
+    rva = _native_rva(module, sym, meta, suite)
     if rva is None:
         raise ValueError("no native RVA known for " + sym)
     rows = []
@@ -533,10 +546,21 @@ def build_parser():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("build-stub", help="build the /B2 capture stub with VC6 RTM")
+
+    suite_modules = ("Client.exe", "Server.dll", "softsnd.dll", "ima.dll")
+
+    def add_suite(p):
+        p.add_argument("--suite", choices=C2TRACE_SUITES, default="engine",
+                       help="source and image manifest suite (default: engine)")
+
+    def add_suite_module(p):
+        p.add_argument("--module", choices=suite_modules)
+
     p = sub.add_parser("capture", help="compile a manifest TU and retain its c2 IL")
     p.add_argument("name")
     p.add_argument("tu", help="unique source-name substring, e.g. Huffman.cpp")
-    p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    add_suite_module(p)
+    add_suite(p)
     p.add_argument("--src", help="candidate TU source file; defaults to the manifest source")
     p = sub.add_parser("capture-micro", help="capture a standalone source with VC5 /O2 micro-TU flags")
     p.add_argument("name")
@@ -544,11 +568,13 @@ def build_parser():
     p = sub.add_parser("assigns", help="print assignment path, chosen register and rotor state")
     p.add_argument("name")
     p.add_argument("symbol")
-    p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    add_suite_module(p)
+    add_suite(p)
     p = sub.add_parser("shift", help="shift the temp rotor and compare against the native function RVA")
     p.add_argument("name")
     p.add_argument("symbol")
-    p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    add_suite_module(p)
+    add_suite(p)
     p = sub.add_parser("map", help="show the first instruction changed by rotor shifts")
     p.add_argument("name")
     p.add_argument("symbol")
@@ -557,12 +583,14 @@ def build_parser():
     p = sub.add_parser("colour", help="print graph-colour scores and SIB/address-formation inputs (OURS)")
     p.add_argument("name")
     p.add_argument("symbol")
-    p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    add_suite_module(p)
+    add_suite(p)
     p.add_argument("--json", dest="json_out", help="write full measured decisions and input snapshots")
     p = sub.add_parser("keys", help="trace expression-key comparisons and FE/BE symbol IDs (diagnostic)")
     p.add_argument("name")
     p.add_argument("symbol")
-    p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    add_suite_module(p)
+    add_suite(p)
     p.add_argument("--json", dest="json_out")
     p.add_argument("--refresh", action="store_true", help="rerun the read-only c2 trace")
     p = sub.add_parser("x87", help="trace and model x87 arithmetic residence/reversal choices (OURS)")
@@ -574,7 +602,8 @@ def build_parser():
     p = sub.add_parser("predict", help="predict counter-sensitive expression ordering (diagnostic)")
     p.add_argument("name")
     p.add_argument("symbol")
-    p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    add_suite_module(p)
+    add_suite(p)
     p.add_argument("--native-profile", action="store_true")
     p.add_argument("--x87", action="store_true", help="with --native-profile: use the x87 operand-order profile")
     p.add_argument("--choice", type=int, help="comparison event index from keys output")
@@ -593,7 +622,8 @@ def build_parser():
     p = sub.add_parser("sweep", help="force every key comparison of a function in turn; report closing events")
     p.add_argument("name")
     p.add_argument("symbol")
-    p.add_argument("--module", choices=("Client.exe", "Server.dll"))
+    add_suite_module(p)
+    add_suite(p)
     p.add_argument("--only-change", action="store_true")
     p.add_argument("--json", dest="json_out")
     p = sub.add_parser("probe", help="capture a TU with a diagnostic count probe")
@@ -613,28 +643,29 @@ def main(argv=None):
         if args.command == "build-stub":
             build_stub()
         elif args.command == "capture":
-            capture(args.name, args.tu, args.src, args.module)
+            capture(args.name, args.tu, args.src, args.module, args.suite)
         elif args.command == "capture-micro":
             capture_micro(args.name, args.source)
         elif args.command == "assigns":
-            cmd_assigns(args.name, args.symbol, args.module)
+            cmd_assigns(args.name, args.symbol, args.module, args.suite)
         elif args.command == "shift":
-            cmd_shift(args.name, args.symbol, args.module)
+            cmd_shift(args.name, args.symbol, args.module, args.suite)
         elif args.command == "map":
             cmd_map(args.name, args.symbol, args.k, args.module)
         elif args.command == "colour":
-            cmd_colour(args.name, args.symbol, args.module, args.json_out)
+            cmd_colour(args.name, args.symbol, args.module, args.json_out, args.suite)
         elif args.command == "keys":
-            cmd_keys(args.name, args.symbol, args.module, args.json_out, args.refresh)
+            cmd_keys(args.name, args.symbol, args.module, args.json_out, args.refresh, args.suite)
         elif args.command == "x87":
             cmd_x87(args.name,args.symbol,args.module,args.json_out,args.physical)
         elif args.command == "predict":
             cmd_predict(args.name, args.symbol, args.module, args.native_profile, args.choice,
-                        args.max_shift, args.domain, args.target, args.overhead, args.json_out, args.x87)
+                        args.max_shift, args.domain, args.target, args.overhead, args.json_out, args.x87,
+                        args.suite)
         elif args.command == "force":
             cmd_force(args.name, args.symbol, args.event, args.result, args.module)
         elif args.command == "sweep":
-            cmd_sweep(args.name, args.symbol, args.module, args.only_change, args.json_out)
+            cmd_sweep(args.name, args.symbol, args.module, args.only_change, args.json_out, args.suite)
         elif args.command == "probe":
             cmd_probe(args.tu, args.module, args.k, args.at, args.source, args.tag)
     except (OSError, RuntimeError, ValueError) as exc:
