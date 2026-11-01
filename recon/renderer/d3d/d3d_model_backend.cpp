@@ -39,7 +39,7 @@ extern ViewParams g_ViewParams;
 extern OursModelData *ours_ModelCurrentData;       // B2 +0x1005241c
 extern OursAnimTracker *ours_ModelCurrentTracker; // B2 +0x10052414
 extern LTObject *ours_ModelCurrentObject;           // B2 +0x10052418
-extern uint32 ours_ModelFrame;                     // B2 +0x10052410
+extern int ours_ModelFrame;                     // B2 +0x10052410
 extern float ours_ModelDistance;                   // B2 +0x1005240c
 extern float ours_ModelBoundRadius;                // B2 +0x10052404
 // SIBLING_SYMBOL_GUIDED: g_ModelShadowLights[3] (DVector) in Shogo glx.ren.
@@ -140,7 +140,6 @@ static inline int r_GetSphereClipMask(DVector *center, float radius,
 void ours_ModelAuxiliary_28444(void *renderParams)
 {
     DMatrix *objectTransform = (DMatrix *)renderParams;
-    int shadowCount = DMIN(g_CV_MaxModelShadows, 3);
     // SIBLING_GUIDED: Shogo Mac retail constructs eight DVector and eight DPlane
     // elements at 0x14c720..0x14c7a4. Blood II's measured packet spans agree:
     // planes 0x20..0xa0, points 0xa0..0x100. Local names remain OURS.
@@ -154,8 +153,10 @@ void ours_ModelAuxiliary_28444(void *renderParams)
     DWORD savedState0, savedState1, savedState2, savedState3, savedState4;
     int i;
 
+    int shadowCount = DMIN(g_CV_MaxModelShadows, 3);
+
     // Native early exits: MaxModelShadows<=0 or the canonical g_bShadows gate off.
-    if (g_CV_MaxModelShadows > 3) shadowCount = 3;
+    if (shadowCount > 3) shadowCount = 3;
     else if (shadowCount < 0) return;
     int shadowsEnabled = g_bShadows;
     if (!shadowCount || !shadowsEnabled) return;
@@ -204,15 +205,13 @@ void ours_ModelAuxiliary_28444(void *renderParams)
         }
     }
 
-    // OURS signed scalar view: native uses signed LOD comparisons. Keep the
-    // canonical uint32 provider identity while preserving its exact storage.
-    int &shadowLod = *(int *)&ours_ModelFrame;
-    // Native advances the model frame once, then clamps it to [0, model+0xb0].
-    shadowLod += g_CV_ShadowLodOffset;
-    if (shadowLod < 0)
-        shadowLod = 0;
+    // SIBLING_GUIDED: signed g_LodNum is advanced before the clamp
+    // (Shogo Mac 0x14c954..0x14c994; Linux 0x1d445..0x1d472).
+    ours_ModelFrame += g_CV_ShadowLodOffset;
+    if (ours_ModelFrame < 0)
+        ours_ModelFrame = 0;
     else
-        shadowLod = (shadowLod > *(int *)((uint8 *)ours_ModelCurrentData + 0xb0) ? *(int *)((uint8 *)ours_ModelCurrentData + 0xb0) : shadowLod);
+        ours_ModelFrame = (ours_ModelFrame > *(int *)((uint8 *)ours_ModelCurrentData + 0xb0) ? *(int *)((uint8 *)ours_ModelCurrentData + 0xb0) : ours_ModelFrame);
 
     savedClipMask = g_ClipMask;
     g_ClipMask = 0x3f;

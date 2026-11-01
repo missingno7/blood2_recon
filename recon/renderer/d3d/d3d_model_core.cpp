@@ -438,7 +438,7 @@ uint32 ours_ModelMode;                              // B2 +0x52400
 float ours_ModelBoundRadius;                        // B2 +0x52404
 uint32 ours_ModelFeatureMode;                       // B2 +0x52408
 float ours_ModelDistance;                           // B2 +0x5240c
-uint32 ours_ModelFrame;                             // B2 +0x52410
+int ours_ModelFrame;                             // B2 +0x52410
 OursAnimTracker *ours_ModelCurrentTracker;          // B2 +0x52414
 LTObject *ours_ModelCurrentObject;                   // B2 +0x52418
 OursModelData *ours_ModelCurrentData;                // B2 +0x5241c
@@ -496,7 +496,7 @@ extern int g_CV_CoolFog;                // B2 +0x52bec, verified by console-vari
 
 extern OursModelData *ours_ModelCurrentData; // B2 +0x5241c.
 extern OursAnimTracker *ours_ModelCurrentTracker; // B2 +0x52414.
-extern uint32 ours_ModelFrame;               // B2 +0x52410.
+extern int ours_ModelFrame;               // B2 +0x52410.
 extern void *ours_ModelBuffer94B;            // B2 +0x52374, dword lookup/remap table.
 extern void *ours_ModelNormalScratch[3];      // B2 +0x52378, measured three-slot buffer array.
 extern void *ours_ModelPoseBufferA;           // B2 +0x52384, 64-byte per-type matrix records.
@@ -839,9 +839,9 @@ static void ours_DrawModelBody(LTObject *object)
         ours_ModelFrame = (int)((ours_ModelDistance - nearTier) / step);
 
     ours_ModelFrame += ours_ModelBaseFrame;
-    if((int)ours_ModelFrame >= (int)ours_ModelCurrentData->limitB0)
+    if(ours_ModelFrame >= (int)ours_ModelCurrentData->limitB0)
         ours_ModelFrame = ours_ModelCurrentData->limitB0 - 1;
-    if((int)ours_ModelFrame < 0)
+    if(ours_ModelFrame < 0)
         ours_ModelFrame = 0;
 
     if(ours_ModelDistance >= ours_ModelCurrentData->fieldD8)
@@ -850,7 +850,7 @@ static void ours_DrawModelBody(LTObject *object)
         ours_ModelMode = 0;
 
     ours_SetupModelFrameState();
-    if((int)(ours_ModelFrame * 2) >= (int)ours_ModelCurrentData->limitA0)
+    if((ours_ModelFrame * 2) >= (int)ours_ModelCurrentData->limitA0)
         return;
 
     if(!r_SizeAllLists())

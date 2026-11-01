@@ -24,7 +24,7 @@ typedef char OursAssert_ShadowFace10[(sizeof(OursShadowFace) == 10) ? 1 : -1];
 typedef char OursAssert_ShadowTLVertex32[(sizeof(TLVertex) == 32) ? 1 : -1];
 
 extern OursModelData *ours_ModelCurrentData;  // measured B2 +0x1005241c
-extern uint32 ours_ModelFrame;                // measured B2 +0x10052410
+extern int ours_ModelFrame;                // measured B2 +0x10052410
 extern void *ours_ModelBuffer94B;             // measured B2 +0x10052374: pointer table
 extern uint8 *ours_ModelNodeVisibility;       // measured B2 +0x100523a4
 extern int g_nModelTrisDrawn;                  // measured B2 +0x10052a04

@@ -124,6 +124,7 @@ d3d_line_systems.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	recon/r
 d3d_line_systems.obj	?d3d_DrawLineSystems@@YAXXZ	0x24830	256	EXACT_MATCH	recon/renderer/d3d/d3d_line_systems.cpp
 d3d_line_systems.obj	?ours_DrawLineSystem_24930@@YAXPAUOursLineSystemObject@@@Z	0x24930	5968	EXACT_MATCH	recon/renderer/d3d/d3d_line_systems.cpp
 d3d_list_device_caps.obj	?d3d_ListDeviceCaps@@YAXXZ	0x1c2d0	1040	EXACT_MATCH	recon/renderer/d3d/d3d_list_device_caps.cpp
+d3d_model_backend.obj	?ours_ModelAuxiliary_28444@@YAXPAX@Z	0x28440	3408	EXACT_MATCH	recon/renderer/d3d/d3d_model_backend.cpp
 d3d_model_backend.obj	?ours_ReadModelState27@@YAKXZ	0x29b50	48	EXACT_MATCH	recon/renderer/d3d/d3d_model_backend.cpp
 d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xfd80	96	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
@@ -151,6 +152,7 @@ d3d_model_draw.obj	?Env_GetTCoords@@YIXPAVTLVertex@@0PAUUVPair_t@@@Z	0x51f0	16	E
 d3d_model_draw.obj	?Normal_GetTCoords@@YIXPAVTLVertex@@0PAUUVPair_t@@@Z	0x51d0	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_draw.cpp
 d3d_model_draw.obj	?d3d_CopyNoExtra@@YIXPAVTLVertex@@0@Z	0x5200	16	EXACT_MATCH	recon/renderer/d3d/d3d_model_draw.cpp
 d3d_model_draw.obj	?ours_ColorChannelShift@@YAEH@Z	0x5210	64	EXACT_MATCH	recon/renderer/d3d/d3d_model_draw.cpp
+d3d_model_draw.obj	?ours_ModelFallback_026d0@@YAXHP6IXPAVTLVertex@@0PAUUVPair_t@@@Z2P6IX00@ZAAV1@@Z	0x26d0	6608	EXACT_MATCH	recon/renderer/d3d/d3d_model_draw.cpp
 d3d_model_module_lifecycle.obj	?d3d_ModelInit@@YAXXZ	0x12c10	304	EXACT_MATCH	recon/renderer/d3d/d3d_model_module_lifecycle.cpp
 d3d_model_pose.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_pose.obj	?ours_BlendAnimNode@@YAPAUDMatrix@@PAUOursModelAnimNode@@0PAU1@1@Z	0x3e2d0	1088	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp

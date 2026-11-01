@@ -119,7 +119,7 @@ typedef char OursAssert_MeshWordTableC4[(offsetof(OursMeshModelData, wordTableC4
 
 extern OursModelData *ours_ModelCurrentData;       // B2 +0x5241c, model-core global
 extern LTObject *ours_ModelCurrentObject;          // B2 +0x52418, model-core global
-extern uint32 ours_ModelFrame;                     // B2 +0x52410 (glx: g_LodNum)
+extern int ours_ModelFrame;                     // B2 +0x52410 (glx: g_LodNum)
 extern uint32 ours_ModelMode;                      // B2 +0x52400 (glx: g_bDrawModelIndexed)
 extern uint32 ours_ModelClipScale;                 // B2 +0x4e0c8 (glx: g_ModelHookData flags, +8 of the hook data)
 extern uint32 ours_ModelOpaquePath;                // B2 +0x523fc (glx: g_bTintModel)
@@ -328,7 +328,9 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 // B2 0x1000: genuine r_DrawModelTrisBiased<TLVertex> (glx.ren); OURS label kept (the manifest anchor; the delta
 // rename op accepts only accepted rows). The models drawn with the 7.0 depth bias (hook flag 0x40).
 // Formals: decal second pass, fully-inside UV callback, camera-space (clipped) UV callback, specular callback, and the
-// template-type reference (unread).
+// template-type reference (unread). The setup reads the model through the typed ModelData view (field loads, no
+// byte-offset additions; lane opus-iclids): with the byte-offset spelling the entry block's recycled operation ids
+// put rhw[] below pVerts[] in the frame (ICL id window), B2 has pVerts[] lowest.
 template<class V>
 void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UVPair_t *),
 	void (__fastcall *fnTCoordsRaw)(V *, V *, UVPair_t *), void (__fastcall *fnSpecular)(V *, V *), V &dummy)
@@ -344,16 +346,16 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 	DVector pt, vec1, vec2;
 	int nClipVerts, i;
 	V *pSrc;
-	uint8 *pModel;
+	OursMeshModelData *pModel;
 
 	verts = (V*)vertBuffer;
 	pVert = verts;
 	pEndVert = &verts[MODEL_MAX_VERTS];
-	pModel = (uint8*)ours_ModelCurrentData;
+	pModel = (OursMeshModelData*)ours_ModelCurrentData;
 	pPseudoIndices = (V**)ours_ModelBuffer94B;
-	pTri = &(*(OursModelTri**)(pModel + 0xa4))[ours_ModelFrame * 2];
-	pUVs = &(*(UVPair_t**)(pModel + 0xa8))[ours_ModelFrame * 6];
-	nTris = *(uint32*)(pModel + 0xa0) - ours_ModelFrame * 2;
+	pTri = &pModel->facesA4[ours_ModelFrame * 2];
+	pUVs = &((UVPair_t*)pModel->uvsA8)[ours_ModelFrame * 6];
+	nTris = pModel->faceCountA0 - ours_ModelFrame * 2;
 
 	while(nTris--)
 	{
@@ -427,6 +429,7 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 // frustum plane. Formals as above. Measured forms (lane opus-draw2, both templates): `while(nTris--)` (glx.ren tests
 // the post-decrement, `sub 1; jb`; B2's entry block then matches), the pseudo-index table read first in the setup, and
 // the clipped-fan room check as a pointer comparison against pEndVert (B2 scales the count by 32, compares signed).
+// Typed ModelData field reads in the setup (lane opus-iclids): they decide the pVerts[]/rhw[] frame order.
 template<class V>
 void ours_ModelFallback_026d0(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UVPair_t *),
 	void (__fastcall *fnTCoordsRaw)(V *, V *, UVPair_t *), void (__fastcall *fnSpecular)(V *, V *), V &dummy)
@@ -442,16 +445,16 @@ void ours_ModelFallback_026d0(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 	DVector pt, vec1, vec2;
 	int nClipVerts, i;
 	V *pSrc;
-	uint8 *pModel;
+	OursMeshModelData *pModel;
 
 	verts = (V*)vertBuffer;
 	pVert = verts;
 	pEndVert = &verts[MODEL_MAX_VERTS];
-	pModel = (uint8*)ours_ModelCurrentData;
+	pModel = (OursMeshModelData*)ours_ModelCurrentData;
 	pPseudoIndices = (V**)ours_ModelBuffer94B;
-	pTri = &(*(OursModelTri**)(pModel + 0xa4))[ours_ModelFrame * 2];
-	pUVs = &(*(UVPair_t**)(pModel + 0xa8))[ours_ModelFrame * 6];
-	nTris = *(uint32*)(pModel + 0xa0) - ours_ModelFrame * 2;
+	pTri = &pModel->facesA4[ours_ModelFrame * 2];
+	pUVs = &((UVPair_t*)pModel->uvsA8)[ours_ModelFrame * 6];
+	nTris = pModel->faceCountA0 - ours_ModelFrame * 2;
 
 	while(nTris--)
 	{
