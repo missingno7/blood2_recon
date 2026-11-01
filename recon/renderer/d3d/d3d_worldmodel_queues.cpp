@@ -530,7 +530,11 @@ next_node:
 // Puts the camera transforms back after a world model. OURS helper: both world-model drawers save the view and
 // full transforms in order before their MatMuls and restore them in order, which ICL only does for saved matrices
 // whose address is taken; a restore through their addresses gives that in both callers.
+#ifdef D3D_SDK242
+static inline void ours_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform)
+#else
 static void ours_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform)
+#endif
 {
     g_ViewParams.m_mView = *pView;
     g_ViewParams.m_FullTransform = *pFullTransform;
@@ -684,6 +688,47 @@ void ours_DrawSolidWorldModelTree(OursQueueWorldModel *pWorldModel)
 
 // B2 d3d.ren 0x35110 (SDK 0x2f2d0): the queued solid world models, each drawn with its transform composed into
 // the view (Talon d3d_DrawSolidWorldModel order, through a ViewParams pointer) and the view restored afterwards.
+#ifdef D3D_SDK242
+// OURS: SDK helper boundary inferred from native packet order; the per-object drawing role follows
+// the Talon d3d_DrawSolidWorldModel / Shogo r_DrawSolidWorldModel ancestry. Boundary remains inferred.
+static inline void d3d_DrawSolidWorldModel(OursQueueWorldModel *pWorldModel)
+{
+    ViewParams *pParams=&g_ViewParams;
+    DMatrix mSavedView, mSavedFullTransform;
+    mSavedView = pParams->m_mView;
+    mSavedFullTransform = pParams->m_FullTransform;
+    MatMul(&pParams->m_mView, &mSavedView, &pWorldModel->transform);
+    MatMul(&pParams->m_FullTransform, &pParams->m_DeviceTimesProjection, &pParams->m_mView);
+
+    r_StartDrawWorld(0);
+    ours_DrawSolidWorldModelTree(pWorldModel);
+    r_EndDrawWorld(0);
+
+    ours_RestoreViewTransforms(&mSavedView, &mSavedFullTransform);
+}
+void d3d_DrawSolidWorldModels()
+{
+    DLink *pLink, *pNext;
+    OursWorldModelLink *pEntry;
+    OursQueueWorldModel *pWorldModel;
+
+    pLink = g_SolidWorldModelList.m_pNext;
+    while(pLink != &g_SolidWorldModelList)
+    {
+        pEntry = (OursWorldModelLink *)pLink->m_pData;
+        pNext = pLink->m_pNext;
+        pWorldModel = pEntry->object;
+
+        d3d_DrawSolidWorldModel(pWorldModel);
+        sb_Free(&g_ObjectBank, pEntry);
+        pLink = pNext;
+    }
+
+    dl_TieOff(&g_SolidWorldModelList);
+}
+
+
+#else
 void d3d_DrawSolidWorldModels()
 {
     DLink *pLink, *pNext;
@@ -716,6 +761,8 @@ void d3d_DrawSolidWorldModels()
     dl_TieOff(&g_SolidWorldModelList);
 }
 
+
+#endif
 void d3d_DrawTranslucentWorldModels()
 {
     ours_DrawTranslucentWorldModelsList(&g_TranslucentWorldModelList, 1);

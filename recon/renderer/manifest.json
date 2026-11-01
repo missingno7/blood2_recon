@@ -2417,7 +2417,6 @@
      "ours_ModulateModelLightFromCloud_010680": "0x10730",
      "ours_SetupModelFrameState": "0x108f0",
      "ours_ModelShadowFinalize_11210": "0x10d30",
-     "ours_ModelHookDispatch": "0x10d60",
      "ours_DrawModelBody": "0x11250",
      "ours_IsModelVisible": "0x13a60",
      "d3d_DrawModel": "0x13b70",
@@ -2439,6 +2438,32 @@
    "cflags": {
     "d3d.ren": "-nologo -Qvc5 -O1 -Qip /MT",
     "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT"
+   }
+  },
+  {
+   "source": "recon/renderer/d3d/d3d_model_sdk_vertices.cpp",
+   "modules": [
+    "d3d.ren@sdk24.2a"
+   ],
+   "cflags": {
+    "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT"
+   },
+   "defines": {
+    "d3d.ren@sdk24.2a": [
+     "D3D_SDK242"
+    ]
+   },
+   "include_dirs": [
+    "recon/renderer/include/renderer_jupiter",
+    "recon/renderer/include",
+    "recon/libs/appheaders",
+    "recon/libs/misc/common",
+    "recon/engine/DE/win"
+   ],
+   "functions": {
+    "d3d.ren@sdk24.2a": {
+     "ours_ModelHookDispatch": "0x10d60"
+    }
    }
   },
   {

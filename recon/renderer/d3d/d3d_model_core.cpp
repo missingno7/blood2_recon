@@ -581,6 +581,7 @@ void __fastcall ours_ModelHookTarget_10de0(OursModelVertex *source, TLVertex *ou
 struct OursModelNormal { int x, y, z; };
 
 // OURS: binary-guided record expansion, native transform precedes the normal-light reads.
+#ifndef D3D_SDK242
 static void ours_TransformModelRecord(OursModelVertex *source, TLVertex *output, TLVertex *transformOutput,
                                       OursModelTransformCallback transform,
                                       OursModelVertexCallback vertexCallback,
@@ -670,11 +671,21 @@ void ours_ModelHookDispatch(void *beginValue, void *transformValue, void *uvValu
     }
 }
 
+#endif
+
 void ours_ModelShadowFinalize_11210()
 {
+#ifdef D3D_SDK242
+    // OURS: three legacy address slots required by SDK 0x10d30; source types/purpose uncertain.
+    TLVertex *vertices;
+    uint32 vertexCount;
+    uint32 *indices;
+    ours_ModelHookDispatch(&vertices, &vertexCount, &indices);
+#else
     ours_ModelHookDispatch((void *)&d3d_CopyNoExtra,
                           (void *)&d3d_TransformModelVert,
                           (void *)&d3d_CopyNoExtra);
+#endif
 }
 
 static OursAnimTracker *ours_TrackerFromObject(LTObject *object)
