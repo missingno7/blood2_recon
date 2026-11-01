@@ -109,6 +109,11 @@ with_rvas keeps one manifest key; drivers try/scan include dirs; sqlite catalog 
   placeholder declarations, accessor forms) all lost strict rows in one image or the other. Parked until the
   per-image context cause is known (the header-completion branch is the structural route).
   Report: lanes/sol-a1keys.md.
+- header-completion branch, measured 2026-11-01 (lane sol-headers): no zero-loss step for today's canonical. The
+  broad platform probe closes 6 of the 49 per-image Client rows locally but loses 18 Client and 11 Server strict
+  rows. Canonical is ahead of the branch in nexus.h, render.h, leech inlines and later corrections, so merging it would
+  discard them. The branch's DE_CLIENT_COMPILE API blocks are evidenced signatures under a hypothesised condition.
+  Ordered queue of failed gates and their reopening evidence: lanes/sol-headers.md.
 - Emission-order recipe (lane luna-order, 2026-11-01). clientde_impl_sys (AVP2/Jupiter linkage, Mac order) and
   C_Util (Mac order) were fixed as maintenance; both now emit in native order. Two candidates for render.cpp:
   - static helpers: 0 moves, but conflicts with the AVP2/Jupiter external linkage; not taken.
