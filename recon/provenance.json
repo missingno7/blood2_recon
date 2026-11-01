@@ -22950,7 +22950,8 @@
     "B2.1 32d40/2655 and35fa0/20; SDK wrapper301b0 directlycalls2dbb0",
     "OriginalBsp/root traversal call chain measured in both images",
     "Released DMatrix/MatMul and StructBank/DLink used, not copied binary bodies",
-    "2026-11-01 lane sol-small: ours_DrawTranslucentWorldModelsList (Shogo Mac r_DrawWorldModelList) EXACT_MATCH (retail 0x32d40, 2,656 B); projection spelled as the released MatMul equations (OURS spelling)."
+    "2026-11-01 lane sol-small: ours_DrawTranslucentWorldModelsList (Shogo Mac r_DrawWorldModelList) EXACT_MATCH (retail 0x32d40, 2,656 B); projection spelled as the released MatMul equations (OURS spelling).",
+    "2026-11-01 lane sol-sdk: SDK d3d_DrawSolidWorldModels (0x2f2d0, 3,808 B) EXACT_MATCH under D3D_SDK242; retail object unchanged."
    ],
    "native_bytes_b2": 2675,
    "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
@@ -25839,6 +25840,28 @@
      "tu": "recon/engine/units/engine_avp2/consolecommands.cpp",
      "modules": [
       "Client.exe"
+     ]
+    }
+   ]
+  },
+  "recon/renderer/d3d/d3d_model_sdk_vertices.cpp": {
+   "origin": "binary-guided own",
+   "classification": "BINARY_GUIDED",
+   "base": {
+    "path": "recon/renderer/d3d/d3d_model_core.cpp",
+    "kind": "record views and the dispatcher algorithm adapted from the canonical core unit (existing provenance)"
+   },
+   "names": "Unit name and boundary OURS (SDK-only); the historical file boundary/name is not recovered",
+   "source_status": "Canonical SDK-only source under D3D_SDK242; strict claims solely gate/state facts; dispatcher written-unproven (33 B)",
+   "evidence": [
+    "2026-11-01 lane sol-sdk: the SDK hook dispatcher at 0x10d60 is reached by plain stack calls from 0x10d30 and 0x1267c, so it has no in-unit caller (ICL-CTX-01); with it outside the core object ours_ModelShadowFinalize_11210 (SDK 0x10d30, 48 B) is EXACT_MATCH (commit 921cef2b)."
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/renderer/manifest.json",
+     "tu": "recon/renderer/d3d/d3d_model_sdk_vertices.cpp",
+     "modules": [
+      "d3d.ren@sdk24.2a"
      ]
     }
    ]
