@@ -288,6 +288,22 @@ void r_DrawSky()
     top = (float)g_ViewParams.m_Rect[1];
     rcpWidth = 1.0f / (float)(g_ViewParams.m_Rect[2] - g_ViewParams.m_Rect[0]);
     rcpHeight = 1.0f / (float)(g_ViewParams.m_Rect[3] - g_ViewParams.m_Rect[1]);
+#ifdef D3D_SDK242
+    // OURS: inferred SDK statement order from the 24.2a x87 schedule; source provenance is unverified.
+
+    xMin = r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.x - g_ViewParams.m_ViewBox.m_WindowSize[0],
+                           g_ViewParams.m_ViewBox.m_COP.x + g_ViewParams.m_ViewBox.m_WindowSize[0],
+                           (g_SkyMinX - left) * rcpWidth);
+    xMax = r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.x - g_ViewParams.m_ViewBox.m_WindowSize[0],
+                           g_ViewParams.m_ViewBox.m_COP.x + g_ViewParams.m_ViewBox.m_WindowSize[0],
+                           (g_SkyMaxX - left) * rcpWidth);
+    yMax = -r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.y - g_ViewParams.m_ViewBox.m_WindowSize[1],
+                            g_ViewParams.m_ViewBox.m_COP.y + g_ViewParams.m_ViewBox.m_WindowSize[1],
+                            (g_SkyMaxY - top) * rcpHeight);
+    yMin = -r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.y - g_ViewParams.m_ViewBox.m_WindowSize[1],
+                            g_ViewParams.m_ViewBox.m_COP.y + g_ViewParams.m_ViewBox.m_WindowSize[1],
+                            (g_SkyMinY - top) * rcpHeight);
+#else
     xMin = r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.x - g_ViewParams.m_ViewBox.m_WindowSize[0],
                            g_ViewParams.m_ViewBox.m_COP.x + g_ViewParams.m_ViewBox.m_WindowSize[0],
                            (g_SkyMinX - left) * rcpWidth);
@@ -300,6 +316,7 @@ void r_DrawSky()
     yMax = -r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.y - g_ViewParams.m_ViewBox.m_WindowSize[1],
                             g_ViewParams.m_ViewBox.m_COP.y + g_ViewParams.m_ViewBox.m_WindowSize[1],
                             (g_SkyMaxY - top) * rcpHeight);
+#endif
     skyBox.m_COP.z = 1.0f;
     skyBox.m_COP.y = yMin + (yMax - yMin) * 0.5f;
     skyBox.m_COP.x = xMin + (xMax - xMin) * 0.5f;
