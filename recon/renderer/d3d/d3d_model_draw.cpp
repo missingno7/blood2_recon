@@ -417,8 +417,9 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 			}
 		}
 
-		++pTri;
+		// UV cursor first (glx.ren forms pUVs+0x18 before pTri+0xa; B2 updates the triangle cursor first in the tail).
 		pUVs += 3;
+		++pTri;
 	}
 
 	if(pVert != verts)
