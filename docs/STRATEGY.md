@@ -15,6 +15,13 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
   non-strict rows plus the incomplete d3d.ren model block (24 KB of native code beyond its written rows).
 - `python -B scripts/agent/census.py` (~15 s, no build) classifies every non-strict row, its residual family and
   whether the same symbol is strict in the other engine image.
+- 2026-11-01: the census's top blockers are duplicate COMDAT copies with no locator (class AMBIGUOUS_DUPLICATE).
+  d3d.ren has 43 rows: ClipLeft/Top/Right/Bottom<TLVertex> are emitted by seven objects, and native keeps one copy
+  of each (ClipLeft at 0x4350). The engine has 55 rows: scalar deleting destructors and CMoArray members that are
+  byte-identical across classes. The bodies already compile byte-equal. Each symbol needs one evidenced locator in
+  the TU whose copy the linker kept (verifier rule: never guessed). Evidence comes from the code range, the
+  file-local data references, and call or vtable targets. Lanes: luna-locmap (mapping) and sonnet-locate (a
+  `locate_functions` delta op, so one gate run declares them all).
 
 ## Shared causes found (2026-10-31) and how to use them
 
@@ -25,6 +32,7 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
 | Source-shape key-class locks (shared address temporary, operand class) that the equal-cost screen cannot see | LMessage readers; PopSmallest, FitIntoPushawayPlanes reclassified | `c2trace.py sweep` before calling a row "closed for context" (VC5-DIA-03) |
 | /O2 exposes exit spelling and per-image context that Server /O1 hides; 52 Client rows strict in Server.dll | lanes opus-o2ctx, opus-cliplan | VC5-CTL-03 (exit tails), VC5-CTX-08 (per-image context) |
 | Native out-of-line copies of inline functions (WriteType<float> 0x491d0, pose QuatToMatrix/MatMul) | packet, d3d lanes | inline definitions in the owning unit, not separate units |
+| Candidate, under test (lane opus-spell): the original include-path spellings. The Shogo 2.2 debug server.dll `__FILE__` strings show sources at `C:\proj\DE\...`, drive-relative /I entries (`\Proj\De\Shared`), `c:\proj\incs\../StdLith/...`, and case variants (`objectmgr.h` / `ObjectMgr.h`). Under VC5-CTX-14 each spelling costs one counter id with no declarations. | build/engine_evidence/shogo22beta/server.dll; VC5-CTX-14 micros | if supported: the per-image (Client-only) count shifts the A1 rows need come from project include setups, not from declarations |
 
 ## Blocked, with re-entry conditions
 
@@ -37,8 +45,11 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
 - d3d.ren pose: the published quat/MatMul split is not the native shape (inline definitions + out-of-line copies
   are); revert with the MatMul identity rename once the gate supports reviewed renames (lane opus-unitgate).
 
-- d3d.ren near-strict, resume first: model-draw clipped template 0x26d0 5 B and biased 0x1000 43 B (shared
-  pVerts/rhw frame-slot swap; lane sol-slots running on the mechanism); ShadowGeometry 2 B (x87 operand order by CSE
+- d3d.ren near-strict, resume first: r_DrawModelShadows (OURS ours_ModelAuxiliary_28444, now in the backend unit)
+  1 B of 3,408. The constant-three min arm's jump lands on the upper-bound `jg` instead of past it (branch threading;
+  lane sol-aux-2). r_DrawSprite 554 B (frame-slot order; per-corner form from the Shogo Mac published). Model-draw
+  clipped template 0x26d0 5 B and biased 0x1000 43 B (shared pVerts/rhw frame-slot swap; lane sol-slots refined the
+  mechanism, ICL-LOC-04 LIFO-recycled ids, but found no source structure); ShadowGeometry 2 B (x87 operand order by CSE
   identity; every reversing form breaks the prefix); DrawModelBody 90 % (glx-static globals need the core TU merged
   with the shadow-helper and lifecycle TUs, which first needs the SDK body); d3d_Init 18 B (closer forms change a
   soft SDK row). Engine: model_construct GetNodeTransform 22 B needs +2 back-end ids outside the nexus domain
@@ -64,6 +75,10 @@ with_rvas keeps one manifest key; drivers try/scan include dirs; sqlite catalog 
 
 ## Workstreams (next)
 
+0. Running 2026-11-01:
+   - Duplicate-copy locators (luna-locmap, sonnet-locate).
+   - Include-spelling context hypothesis for the 49 Server-strict Client rows (opus-spell).
+   - r_DrawModelShadows' last byte (sol-aux-2).
 1. Apply the clientde_impl_sys recipe (ancestor order + storage classes + TU-owned includes) to the other
    context-limited TUs, starting with those that fail the emission screen (model_construct, lasm, DPlayDriver2,
    render, cmoveabstract) and the A1 TUs.

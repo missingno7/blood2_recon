@@ -10,8 +10,8 @@ The living strategy is `docs/STRATEGY.md`.
 |---|---|---|---|
 | Client.exe | 2,244 / 344,986 B | 2,267 / 355,642 B | +23 / +10,656 B |
 | Server.dll | 1,651 / 188,186 B | 1,661 / 188,599 B | +10 / +413 B |
-| d3d.ren | 352 / 194,784 B | 360 / 210,016 B | +8 / +15,232 B |
-| d3d.ren@sdk24.2a (reference) | 247 / 76,576 B | 253 / 84,672 B | +6 / +8,096 B |
+| d3d.ren | 352 / 194,784 B | 369 / 219,168 B | +17 / +24,384 B |
+| d3d.ren@sdk24.2a (reference) | 247 / 76,576 B | 255 / 84,752 B | +8 / +8,176 B |
 | soft.ren / soft SDK / softsnd / ima | 154 / 139 / 182 / 90 | unchanged | |
 
 No strict row was lost; every promotion went through the full three-build all-eight gate.
@@ -21,6 +21,12 @@ and their bytes, campaign start -> 22:35: Client.exe 2,094 -> 2,117 (+23, +10,43
 +408 B; four new locators share one folded ret); d3d.ren 282 -> 290 (+8, +14,832 B); SDK 229 -> 234 (+5, +7,488 B).
 Later today: model-draw unit merge and body completion (fallbacks, triangle submission), ShadowGeometry completed at
 native size, HookDispatch 796 -> 67 B (maintenance promotions; their extra ledger rows are copies, no new native bytes).
+By 2026-11-01 03:30, distinct native functions are d3d.ren 292 (+10, +22,352 B from the start) with Client, Server and
+SDK unchanged from 22:35. Since then:
+- ours_ModelHookDispatch (928 B) and ours_DrawDebugModelBounds (6,592 B) closed strict;
+- three maintenance promotions moved bodies toward native: r_ProjectWithBias2's identity (the biased template is
+  43 bytes off), r_DrawSprite's per-corner form (554 B), and r_DrawModelShadows' move into the backend unit
+  (2,802 -> 1 differing byte).
 
 ## What closed, and why (shared causes first)
 
