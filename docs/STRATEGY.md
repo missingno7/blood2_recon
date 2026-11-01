@@ -92,6 +92,12 @@ with_rvas keeps one manifest key; drivers try/scan include dirs; sqlite catalog 
   Next for the A1 rows: pairwise key order in both images (c2trace capture/keys/predict for quat_ConvertFromMatrix,
   ic_GetPerpendicularVector, ic_InterpolateRotation, gr_SetupTransformation; then try quat_lt1.h include position,
   static-helper positions, IC_CHECKOFFSET placeholders with `try --peers`).
+- A1 pairwise key order (lane sol-a1keys, 2026-11-01, 10,197 trials): every deciding pair of the seven Client rows
+  is identified, and each row closes under its forced keys. The keys are hashed expression keys built from symbol
+  ids, so they are count context. 25 genuine source variants (include position, static-helper positions,
+  placeholder declarations, accessor forms) all lost strict rows in one image or the other. Parked until the
+  per-image context cause is known (the header-completion branch is the structural route).
+  Report: lanes/sol-a1keys.md.
 
 ## Workstreams (next)
 
@@ -101,7 +107,6 @@ with_rvas keeps one manifest key; drivers try/scan include dirs; sqlite catalog 
    - ICL operation-id model (opus-iclids, four rounds; done: ICL-LOC-04, ICL-ORD-03, ICL-CTX-04):
      0x26d0 5 B, model_InterpolateDVertices 6 B, 0x1000 43 B, r_DrawSprite 554 B, PageInLightmaps packet homes.
    - r_DrawTheModelTris 0x5250 body completion (sonnet-meshsubmit).
-   - Next when Sol is free: pairwise key order for the A1 rows in both images (see Failed or exhausted, spellings).
 1. Apply the clientde_impl_sys recipe (ancestor order + storage classes + TU-owned includes) to the other
    context-limited TUs, starting with those that fail the emission screen (model_construct, lasm, DPlayDriver2,
    render, cmoveabstract) and the A1 TUs.
