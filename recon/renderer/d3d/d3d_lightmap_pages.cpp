@@ -170,11 +170,18 @@ extern void r_CollectVisibleObjects(TagDLink *, LTObject ***, uint32 *); // targ
 static int d3d_LightmapPortalVisible(void *) { return 1; } // OURS: the target uses the unconditional-true callback.
 // d3d_SetSoftSky, declared by r_slots.h, is the existing empty D3D callback at +1d170.
 
+// Genuine shared VisitPVS defaults, also used by strict r_VLTagPolies.
+// Provider: common/visit_pvs.cpp; Shogo Linux retains both global identities.
+// The original context identity is VisitPVSRequest; TagDrawContext and its member labels remain OURS.
+extern void DummyIterateObject(LTObject *, uint32);
+extern void DummyIterateLeaf(Leaf *, uint32);
+
 struct TagDrawContext
 {
     // OURS: the inline default constructor native expands for each leaf context (0x36df5..0x36e1c: no leaf, no
     // BSP, the empty callback for the first two slots, the visible-object collector and the always-true portal test);
     // r_VLTagPolies (world_visibility.cpp) starts from the same defaults.
+#ifdef D3D_SDK242
     TagDrawContext()
     {
         m_pCallbacks[0] = (void *)d3d_SetSoftSky;
@@ -185,9 +192,29 @@ struct TagDrawContext
         m_pWorldBsp = 0;
         m_pStartLeaf = 0;
     }
+#else
+    TagDrawContext()
+    {
+        m_pStartLeaf = 0;
+        m_pWorldBsp = 0;
+        m_ObjectCallback = DummyIterateObject;
+        m_LeafCallback = DummyIterateLeaf;
+        m_AddObjects = r_CollectVisibleObjects;
+        m_PortalTest = d3d_LightmapPortalVisible;
+        m_Unknown18 = 0;
+    }
+#endif
     void *m_pStartLeaf;                   // +0x00
     WorldBsp *m_pWorldBsp;                 // +0x04
-    void *m_pCallbacks[4];                // +0x08..+0x17
+#ifdef D3D_SDK242
+    void *m_pCallbacks[4];
+#else
+    // VisitPVSRequest callback fields; names follow the strict visibility unit.
+    void (*m_ObjectCallback)(LTObject *, uint32);
+    void (*m_LeafCallback)(Leaf *, uint32);
+    void (*m_AddObjects)(TagDLink *, LTObject ***, uint32 *);
+    int (*m_PortalTest)(void *);
+#endif
     uint32 m_Unknown18;                   // +0x18
     WORD m_FrameCode;                     // +0x1c
 };
@@ -745,6 +772,7 @@ int d3d_PageInLightmaps(RenderContext *pContext)
         for (uint32 i = 0; i < pBsp->m_nLeafs; ++i)
         {
             Leaf *pLeaf = (Leaf *)((uint8 *)pBsp->m_pLeafs + i * 0x30);
+#ifdef D3D_SDK242
             // OURS form: the context is filled through a pointer (with direct member stores ICL 3.0 frames the
             // per-leaf context below the page-in state; native has it above, 0x36dd5) -- a layout-driven guess.
             TagDrawContext draw, *pDraw = &draw;
@@ -755,6 +783,18 @@ int d3d_PageInLightmaps(RenderContext *pContext)
             pDraw->m_pCallbacks[2] = (void *)r_CollectVisibleObjects;
             pDraw->m_pCallbacks[1] = (void *)d3d_AssignLeafLightmaps;
             r_RenderWorldBlocks(pDraw);
+#else
+            // Capture the callback user-data context before constructing the per-leaf request.
+            LightmapPageInState *pState = &state;
+            TagDrawContext draw;
+            draw.m_pStartLeaf = pLeaf;
+            g_pPageInRenderContext = pContext;
+            g_pPageInDrawContext = pState;
+            draw.m_pWorldBsp = pBsp;
+            draw.m_LeafCallback = d3d_AssignLeafLightmaps;
+            draw.m_AddObjects = r_CollectVisibleObjects;
+            r_RenderWorldBlocks(&draw);
+#endif
         }
     }
     else

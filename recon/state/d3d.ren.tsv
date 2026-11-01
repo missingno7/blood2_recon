@@ -115,6 +115,7 @@ d3d_lightmap_pages.obj	?d3d_AssignWorldPolyLightmap@@YAHPAURenderContext@@PAULig
 d3d_lightmap_pages.obj	?d3d_CreateLightmapPage@@YAPAULightmapPage@@PAURenderContext@@@Z	0x36a60	384	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_lightmap_pages.obj	?d3d_FreeLightmapPages@@YAXPAURenderContext@@@Z	0x37670	240	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_lightmap_pages.obj	?d3d_LightmapPortalVisible@@YAHPAX@Z	0x40850	16	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
+d3d_lightmap_pages.obj	?d3d_PageInLightmaps@@YAHPAURenderContext@@@Z	0x36c30	1056	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_line_systems.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_line_systems.cpp
 d3d_line_systems.obj	?ClipExtra@TLVertex@@SAXPAV1@00M@Z	0x246a0	272	EXACT_MATCH	recon/renderer/d3d/d3d_line_systems.cpp
 d3d_line_systems.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	recon/renderer/d3d/d3d_line_systems.cpp
