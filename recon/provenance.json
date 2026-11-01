@@ -4527,6 +4527,9 @@
      "source_responsibility": "Original released28B StructBank type/zero initializer and original Linux allocator/software-mode symbols with native B2 initialization/release/used consumers; existing nominal OURS names retained. Original Windows emitting TU/order/names unknown.",
      "strict_code_delta": 0
     }
+   ],
+   "evidence": [
+    "2026-11-01 lane sol-small: r_DrawFlatPolies calls the static r_DrawFlatPolyList(g_FlatQHead) (Shogo Mac symbol), so r_EndDrawWorld is EXACT_MATCH in retail (0x19760) and SDK (0x19080)."
    ]
   },
   "recon/renderer/d3d/d3d_init.cpp": {
@@ -4628,7 +4631,10 @@
     ],
     "source_status": "Reconstructed CANDIDATE where not EXACT_MATCH/FUNCTION_MATCH_STRICT; accepted state/gate alone defines strict proof",
     "note": "Three measured independent float camera objects now have one ordinary existing math owner. Names and this original TU ownership remain OURS hypotheses; no placement claim. Existing CalcLightAdd unchanged. B2 native refs57320/57328/5732c; all three objects used."
-   }
+   },
+   "evidence": [
+    "2026-11-01 lane sol-small: ours_SampleModelFogAlpha EXACT_MATCH (retail 0x12e60, 832 B). Typed alpha access and a direct final conversion supply the -1 id-window shift the ICL-LOC-04 model computed. Inline sampling helper after Shogo w_DoFogLookup (OURS factoring)."
+   ]
   },
   "recon/renderer/include/renderer_jupiter/3d_ops.h": {
    "origin": "Jupiter",
@@ -22451,7 +22457,8 @@
     "B2.1 native bodies; B2.0 raw-byte and control-flow corroboration",
     "SDK 24.2a older renderer control-flow and measured layout constraints; no speculative polygon RVA bindings",
     "Released engine vector/matrix and renderer interface headers are included, not transplanted bodies",
-    "Rewritten as the native unit 0x37760..0x3b00b: static helpers 0x37760/0x37830 (register arguments, called only from 0x37b60; constant packets 0x591c0/0x591c8 precede the body's 0x59238) and the fullbrite-shaped body with the lightmapped-vertex clipper (polyclip.h on a 0x24-byte vertex, colour interpolation truncated). SDK 24.2a calls the same six clippers out of line (0x31a40..0x32ac0)."
+    "Rewritten as the native unit 0x37760..0x3b00b: static helpers 0x37760/0x37830 (register arguments, called only from 0x37b60; constant packets 0x591c0/0x591c8 precede the body's 0x59238) and the fullbrite-shaped body with the lightmapped-vertex clipper (polyclip.h on a 0x24-byte vertex, colour interpolation truncated). SDK 24.2a calls the same six clippers out of line (0x31a40..0x32ac0).",
+    "2026-11-01 lane sol-small: the retail WorldLMVertex clippers are written as DoClip<C,V> instances (version-guarded). Retail has no standalone copies of them (discarded COMDATs)."
    ],
    "native_bytes_b2": 13611,
    "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
@@ -23253,7 +23260,8 @@
    "names": "Private field/helper and file names OURS; measured APIs retained",
    "evidence": [
     "Native model queues/counter/cull/body call-chain, tracker model140, three vector arrays, pose/view/hook control flow; B2.0 identity",
-    "2026-11-01 lane sol-aux: ours_ModelFrame (Shogo glx g_LodNum; OURS label kept) is defined as signed int. Every comparison already cast it to int; those casts are removed. All five model units declare it int."
+    "2026-11-01 lane sol-aux: ours_ModelFrame (Shogo glx g_LodNum; OURS label kept) is defined as signed int. Every comparison already cast it to int; those casts are removed. All five model units declare it int.",
+    "2026-11-01 lane sonnet-meshsubmit. The retail model unit compiles as one object (a559469e): the shadow helpers, PreFrame, warble table, term/init and w_GetLightVal's kept copy are included in retail through per-module moves and OURS_UNIT_FN / OURS_UNIT_STATIC version macros, the glx unit statics are file-local, and .data1 equals native 0x57190..0x5726f. ours_DrawModelBody is native-size; lightDir is a float[3] with indexed stores, viewed as a DVector (6fed15ea), which gives the native light-direction order. 254 B of entry-region frame offsets remain."
    ],
    "native_bytes_b2": 5264,
    "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
@@ -24156,7 +24164,8 @@
     "B2.0/B2.1 raw identity, call-linked SDK counterpart and target numerical/branch/state/field evidence. Root corrects canonical ViewParams/TLVertex and DeviceCaps ownership.",
     "AVP2-Reconstructed clientde_impl.cpp w_GetLightVal corroborates layout/formula; own algorithm source is not verbatim seeded; endpoint back-up is falsified by B2/SDK.",
     "Software DrawSprite1f540/SDK1d7b0 contains same4B grid kernel inline; no standalone software RVA or new software native byte credit.",
-    "recon/experiments/renderer_source5_evidence.md"
+    "recon/experiments/renderer_source5_evidence.md",
+    "2026-11-01: no longer built for retail d3d.ren (drop_modules, 67359411); the retail model unit owns the kept w_GetLightVal copy at 0xfde0."
    ],
    "proofs": [
     {
@@ -24537,7 +24546,8 @@
    "evidence": [
     "candidates\\renderer-source-5\\shadow_helpers_extents.json",
     "B2.0 raw identity; call/data-table linked SDK comparator. SDK compilation/source residue is not a behavior proof.",
-    "recon/experiments/renderer_source5_evidence.md"
+    "recon/experiments/renderer_source5_evidence.md",
+    "2026-11-01: in the retail build these bodies compile as part of d3d_model_core.cpp (one native unit); this file stays the SDK unit and compiles empty for retail through its guard."
    ],
    "proofs": [
     {
@@ -24715,7 +24725,8 @@
    "evidence": [
     "candidates\\renderer-source-5\\model-lifecycle\\evidence.md",
     "candidates\\renderer-source-5\\measured_cvar_links.json",
-    "recon/experiments/renderer_source5_evidence.md"
+    "recon/experiments/renderer_source5_evidence.md",
+    "2026-11-01: in the retail build d3d_ModelInit compiles as part of d3d_model_core.cpp (one native unit); this file stays the SDK unit."
    ],
    "proofs": [
     {
