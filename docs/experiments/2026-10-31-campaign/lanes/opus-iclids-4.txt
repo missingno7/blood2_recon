@@ -1,0 +1,37 @@
+Lane opus-iclids, round 4 (Claude Opus 5.5), 2026-11-01. Discriminator for the extra unread 1.0 (sprite unit .data1).
+Writes: only candidates/opus-iclids/. No search (no construct found), no promote, no git. mcpcom.exe run unmodified under
+GDB with -Qoption,2,-mIPOPT_trace=3 (trace/ipo.out, trace/ipo.e3, trace/ipo_post.txt); diagnostic only.
+
+RESULT: (B) falsified for every routine of the current source set; (A) narrowed; no genuine construct found in the time
+box. w2/drawsprite.cpp unchanged (r_DrawSprite code-exact, .data1 binding conflict), no search, no promote command.
+
+1. WHAT THE INLINER TRACE SHOWS (Call Graph, Post IP decisions)
+  - Routines compiled out of line are exactly those that keep callers after the IP decisions; their compile (and .data1
+    packet) order is the reverse of the post-decision list = source definition order. Compiled here: MatVMul,
+    MatVMul_3x3, MatVMul_InPlace_3x3, dl_Insert, r_SetCurrentTexture, d3d_BindWorldTexture, r_SpriteColor,
+    OURS_D3D_BiasProjectSpriteVertex, ??_HTLVertex, r_ProjectSpriteVerts, ClipNear..ClipFar, d3d_ClipPolygon,
+    w_GetLightVal, ??0_CVector, ??0DPlane_t, SetTCoordsRaw, r_DrawRotatableSprite, d3d_DrawSprites, r_DrawSprite
+    (= the /FAs packet numbering _2_1.._2_24).
+  - Fully inlined, no copy (callers NONE, has_clone): MatVMul_InPlace_H, TransformClipProject, d3d_ClipSprite,
+    ClipExtra, ??0TLVertex, Init, r_DrawBillboardSprite, d3d_DrawSpriteList, RoundFloatToInt, dl_TieOff/Remove, sb_Free.
+  - Between r_DrawRotatableSprite and r_DrawSprite the post-decision order has only d3d_DrawSpriteList (inlined) and
+    d3d_DrawSprites, both without float constants. MatVMul_InPlace_H (the lone-reciprocal helper) sits at the other end
+    of the order: a copy of it would be compiled second and its packet would precede r_SpriteColor's [0,255], where
+    native has no extra entry. So no out-of-line copy of any helper in this TU can produce the native entry at 0x58f98:
+    (B) is falsified unless the genuine unit defines another float-literal routine between the rotatable and
+    d3d_DrawSprites. Native code there holds only d3d_SpritePreFrame 0x30580 and d3d_ProcessSprite 0x305b0
+    (recon: d3d_objectqueues.cpp; genuinely sprite-unit functions per LithTech drawsprite.cpp), which have no
+    floating-point code.
+2. (A) THE ROTATABLE'S OWN LITERALS (trace/ipo.e3, pass order of routine 22)
+  CSE, CSE, IL2_Expand_Constant: C2 values in IL block order 2.0 (b6), 0.0 (b7 forward), -1.0 (b7), 0.0 (b8/b12),
+  0.01 (b152, d3d_ClipSprite), 0.0 (b158, PLANETEST); then TREN, DERIV, RMD, PRE, CPROP, IL2_Expand_Calls, DCR,
+  IL2_Expand_Arithmetic_Ops: late 0.0 (negations) and late 1.0 (reciprocals). Every `1.0f / x` (VEC_NORM line 1043,
+  MatVMul_InPlace_H line 136) is a GFMUL [1.0,x] with the inverse flag in IL and is skipped by IL2_Expand_Constant;
+  it only feeds the cached late 1.0. Hence the native 7th entry needs a non-reciprocal 1.0 constant (add/sub, compare,
+  store, assign) reached after the 0.01 test (d3d_ClipSprite edge loop, polyclip.h, ClipExtra, TransformClipProject)
+  whose use PRE/CPROP/DCR or phase 3 later removes, leaving the rotatable's code byte-equal. The released LithTech
+  d3d_ClipSprite/polyclip.h/ClipExtra (tools 3d_ops.h form, as ours) contain no such constant; the engine 3d_ops.h
+  ClipExtra adds a specular-alpha line (code change, not a candidate). Not found.
+3. NEXT STEP (if resumed): enumerate genuine LT1 post-clip forms that create a non-reciprocal 1.0 after b152 and log
+  them with trace3.py (C2 rows after 0.01) plus the rotatable's code bytes; or check whether the genuine d3d_ProcessSprite
+  / d3d_SpritePreFrame (moved back into the sprite unit) carry a float literal.

@@ -43,18 +43,29 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
 - d3d.ren pose: the published quat/MatMul split is not the native shape (inline definitions + out-of-line copies
   are); revert with the MatMul identity rename once the gate supports reviewed renames (lane opus-unitgate).
 
-- d3d.ren near-strict, resume first: r_DrawModelShadows (OURS ours_ModelAuxiliary_28444, now in the backend unit)
-  1 B of 3,408. Lane sol-aux-2 closed the code byte with genuine statement order: the min goes after the live array
-  constructors, so ICL's P2CONST threads the constant arm. Its zero-byte candidate also swaps two LOD operand bindings
-  unless the convar is read through a `long &` view. Not accepted: type views that only steer codegen are excluded,
-  and the canonical `int &` view on ours_ModelFrame must go too. Lane sol-aux-3 is looking for the genuine form: the
-  LOD global's signed declared type (the core casts it to int everywhere), or the sibling local-copy statement form. r_DrawSprite 554 B (frame-slot order; per-corner form from the Shogo Mac published). Model-draw
-  clipped template 0x26d0 5 B and biased 0x1000 43 B (shared pVerts/rhw frame-slot swap; lane sol-slots refined the
-  mechanism, ICL-LOC-04 LIFO-recycled ids, but found no source structure); ShadowGeometry 2 B (x87 operand order by CSE
-  identity; every reversing form breaks the prefix); DrawModelBody 90 % (glx-static globals need the core TU merged
-  with the shadow-helper and lifecycle TUs, which first needs the SDK body); d3d_Init 18 B (closer forms change a
-  soft SDK row). Engine: model_construct GetNodeTransform 22 B needs +2 back-end ids outside the nexus domain
-  (genuine nexus.h published; lanes/sonnet-nexus.txt).
+- d3d.ren near-strict, resume first (2026-11-01):
+  - Closed today: r_DrawModelShadows (signed LOD global, count after the array constructors) and
+    r_DrawModelTrisClipped 0x26d0 (typed model reads predicted by the ICL operation-id model).
+  - r_DrawTheModelTris 0x5250: lane sonnet-meshsubmit has an exact body (5,804 -> 0 bytes). It cannot stand next to
+    the strict 0x26d0, because the object's .data1 pool would bind 0x30 apart. The pool-safe variant (8 B) is the
+    published maintenance step. Fix: the native unit-A package. One TU with the genuine template forms makes 0x26d0,
+    the six DoClip<C,TLVertex> clippers, 0x5250, the shift, the callbacks and the twins all exact in the lane's
+    prototype (candidates/sonnet-meshsubmit/diag_unitA_prototype.cpp). Still needed: r_ProjectWithBias2 out of line,
+    the clipper instantiation order, and renames of the accepted ClipNear..ClipFar rows in every object.
+  - r_DrawSprite: code byte-equal (554 -> 0; LithTech pAnim local, ICL-LOC-04). Native's literal pool has one more
+    unread 1.0 (0x58f98) between the rotatable sprite's packet and r_DrawSprite's, so three neighbours lose their
+    .data1 bindings (ICL-CTX-04). Four opus-iclids rounds ruled out reciprocals and every out-of-line helper in the
+    current source. Re-enter with evidence of a non-reciprocal 1.0 whose use disappears after the rotatable's 0.01
+    test, or of a discarded extern-inline helper or d3d_ProcessSprite / d3d_SpritePreFrame constant in the original
+    unit (lanes/opus-iclids-3.txt, opus-iclids-4.txt). Candidate: candidates/opus-iclids/w2/drawsprite.cpp.
+  - Biased template 0x1000: 20 B (vTemp ranked after the clipper locals: shared CSE region, ICL-ORD-03).
+  - model_InterpolateDVertices 6 B: packed[2] store order (ICL-ORD-03); no genuine late operand found.
+  - ShadowGeometry 2 B: x87 operand order by CSE identity; every reversing form breaks the prefix.
+  - DrawModelBody 90 %: glx-static globals need the core TU merged with the shadow-helper and lifecycle TUs, which
+    first needs the SDK body.
+  - d3d_Init 18 B: closer forms change a soft SDK row.
+  - Engine: model_construct GetNodeTransform 22 B needs +2 back-end ids outside the nexus domain (genuine nexus.h
+    published; lanes/sonnet-nexus.txt).
 - BuildLightmap (d3d.ren) - PENDING OWNER DECISION: native does the fixed-point multiply-high in inline asm. Evidence
   (lanes/sonnet-asmev.txt) meets the 2026-10-13 rule's byte branch: 100 ICL C compiles (10 spellings x 10 flag sets)
   never emit `imul` on a memory operand with the EBP frame, only __asm does; the same three-site triple is in B1.0,
@@ -87,7 +98,7 @@ with_rvas keeps one manifest key; drivers try/scan include dirs; sqlite catalog 
 0. Running 2026-11-01:
    - Duplicate-copy locators (luna-locmap, sonnet-locate).
    - r_DrawModelShadows' last byte (sol-aux-2).
-   - ICL operation-id model as the shared cause of the d3d.ren slot/store-order near-misses (opus-iclids):
+   - ICL operation-id model (opus-iclids, four rounds; done: ICL-LOC-04, ICL-ORD-03, ICL-CTX-04):
      0x26d0 5 B, model_InterpolateDVertices 6 B, 0x1000 43 B, r_DrawSprite 554 B, PageInLightmaps packet homes.
    - r_DrawTheModelTris 0x5250 body completion (sonnet-meshsubmit).
    - Next when Sol is free: pairwise key order for the A1 rows in both images (see Failed or exhausted, spellings).
