@@ -46,12 +46,13 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
 - d3d.ren near-strict, resume first (2026-11-01):
   - Closed today: r_DrawModelShadows (signed LOD global, count after the array constructors) and
     r_DrawModelTrisClipped 0x26d0 (typed model reads predicted by the ICL operation-id model).
-  - r_DrawTheModelTris 0x5250: lane sonnet-meshsubmit has an exact body (5,804 -> 0 bytes). It cannot stand next to
-    the strict 0x26d0, because the object's .data1 pool would bind 0x30 apart. The pool-safe variant (8 B) is the
-    published maintenance step. Fix: the native unit-A package. One TU with the genuine template forms makes 0x26d0,
-    the six DoClip<C,TLVertex> clippers, 0x5250, the shift, the callbacks and the twins all exact in the lane's
-    prototype (candidates/sonnet-meshsubmit/diag_unitA_prototype.cpp). Still needed: r_ProjectWithBias2 out of line,
-    the clipper instantiation order, and renames of the accepted ClipNear..ClipFar rows in every object.
+  - Unit A (sonnet-meshsubmit, commit 2e42bee6): both model templates, r_DrawTheModelTris and the six DoClip
+    instances are strict. Twin retirement is pending: d3d_clip.cpp still emits the plain ClipNear..ClipFar at the same
+    retail addresses. Needed: a retail-only guard plus template-form d3d_clipper.h call sites (a separate
+    line-clipper header avoids the debug-bounds .data1 shift), and a per-module delta and migration for the six
+    retail rows. The tooling is in place.
+  - r_DoModelDrawing (OURS ours_DrawModelMeshes): genuine identity and inline texture helpers recovered, 829 B left
+    (lane sol-aux follow-up, running).
   - r_DrawSprite: code byte-equal (554 -> 0; LithTech pAnim local, ICL-LOC-04). Native's literal pool has one more
     unread 1.0 (0x58f98) between the rotatable sprite's packet and r_DrawSprite's, so three neighbours lose their
     .data1 bindings (ICL-CTX-04). Four opus-iclids rounds ruled out reciprocals and every out-of-line helper in the
@@ -75,6 +76,9 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
 
 ## Tooling added (2026-10-31)
 
+2026-11-01: locate_functions delta op (batch locators; `folded` opt-in for linker-folded identical bodies;
+inert-locator refusal); per-module `modules` filter on move_functions / rename_functions; function_spans
+recognizes template definitions (VC5 ??$ and class-template members); campaign tools find the repo root.
 census residual families; c2trace `sweep`; reviewed manifest deltas (TU split/merge/flags) in search/promote;
 region patches may edit a dormant header they make reachable; promote refuses plain keys for decorated targets;
 with_rvas keeps one manifest key; drivers try/scan include dirs; sqlite catalog waits for writers.
