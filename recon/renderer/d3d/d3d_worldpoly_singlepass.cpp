@@ -375,6 +375,10 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
 
 #include "d3d_clipper.h"	// shared TLVertex frustum clippers and d3d_ClipPolygon dispatcher
 
+// OURS: retail uses the shared genuine DoClip<C,V> template; SDK keeps its strict plain clippers.
+// The retail out-of-line instances are compiler-emitted COMDAT copies, not located native bodies: their only
+// object caller is the unused dispatcher, and the native world passes contain the complete inline expansions.
+#ifdef D3D_SDK242
 // The six frustum clippers and the flag dispatcher of d3d_clipper.h on the lightmapped vertex, clipping into the
 // world lightmap scratch (g_pWorldLMClipVerts).
 #define T WorldLMVertex
@@ -503,11 +507,17 @@ inline int ClipFar(T *pUnused, T *&pVerts, int &nVerts, T *&pOut)
 }
 #undef T
 
+#endif
+
 inline int d3d_ClipLMPolygon(uint32 flags, WorldLMVertex **ppVerts, int *pnVerts)
 {
 	WorldLMVertex *pVerts, *pOut;
 	int nVerts;
+#ifdef D3D_SDK242
 	WorldLMVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
+#else
+	NearZClip nearZ; LeftClip left; TopClip top; RightClip right; BottomClip bottom; FarZClip farZ;
+#endif
 
 #ifndef D3D_SDK242
 	// B2: the TLVertex dispatcher's order (d3d_clipper.h), measured in both 0x37b60 expansions.
@@ -522,6 +532,7 @@ inline int d3d_ClipLMPolygon(uint32 flags, WorldLMVertex **ppVerts, int *pnVerts
 	pVerts = *ppVerts;
 #endif
 
+#ifdef D3D_SDK242
 	if((flags & 1) && !ClipNear((WorldLMVertex*)&pUnusedNear, pVerts, nVerts, pOut))
 		return 0;
 	if((flags & 4) && !ClipLeft((WorldLMVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
@@ -534,6 +545,20 @@ inline int d3d_ClipLMPolygon(uint32 flags, WorldLMVertex **ppVerts, int *pnVerts
 		return 0;
 	if((flags & 2) && !ClipFar((WorldLMVertex*)&pUnusedFar, pVerts, nVerts, pOut))
 		return 0;
+#else
+	if((flags & 1) && !DoClip(nearZ, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 4) && !DoClip(left, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 8) && !DoClip(top, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x10) && !DoClip(right, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x20) && !DoClip(bottom, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 2) && !DoClip(farZ, pVerts, nVerts, pOut))
+		return 0;
+#endif
 
 	*ppVerts = pVerts;
 	*pnVerts = nVerts;
