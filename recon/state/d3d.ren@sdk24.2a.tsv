@@ -65,6 +65,7 @@ d3d_draw.obj	?d3d_SetD3DTransformStates@@YAXXZ	0x191c0	208	EXACT_MATCH	recon/ren
 d3d_draw.obj	?d3d_TermPolyDrawPools@@YAXXZ	0x19c00	80	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_DrawFlatPolies@@YAXXZ	0x18b60	80	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_DrawLightAddPoly@@YAXPAV?$_CVector@M@@@Z	0x18bb0	960	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
+d3d_draw.obj	?r_EndDrawWorld@@YAXH@Z	0x19080	112	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_SetPolyFunctions@@YAXH@Z	0x18a20	240	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_StartDrawWorld@@YAXH@Z	0x19000	128	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	re:^___sti__d3d_draw_cpp_	0x19c50	32	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp

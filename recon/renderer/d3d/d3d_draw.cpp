@@ -520,11 +520,12 @@ static void r_DisableTexture()	// (2.1: a second copy of d3d_DisableTexture, loc
 }
 #endif
 
-void r_DrawFlatPolies()
+// SIBLING_SYMBOL: Shogo Mac r_DrawFlatPolies calls r_DrawFlatPolyList.
+static void r_DrawFlatPolyList(PolyQ *pList)
 	{
 	PolyQ *pCur, *pNext;
 
-	for(pCur=g_FlatQHead; pCur; pCur=pNext)
+	for(pCur=pList; pCur; pCur=pNext)
 	{
 		pNext = pCur->m_pNext;
 		g_ClipMask = pCur->m_ClipMask;
@@ -532,8 +533,13 @@ void r_DrawFlatPolies()
 		sb_Free(&g_ObjectQueueBank, pCur);
 }
 
-	g_FlatQHead = 0;
 	}
+
+void r_DrawFlatPolies()
+{
+	r_DrawFlatPolyList(g_FlatQHead);
+	g_FlatQHead = 0;
+}
 
 static void r_DrawLightAddPoly(DVector *pAdd)
 {
