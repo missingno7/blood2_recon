@@ -156,7 +156,9 @@ available. Reviewed TU structure changes (split, merge, one TU's cflags, new loc
 rename_functions/locate_functions, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and
 `promote.py --tu NAME WINNER --manifest-delta D.json` build the candidate and reproduction trees from the applied
 manifest, keep every protection, accept moved or renamed strict claims only at the same RVA/size/rank under the new
-identity (a rename's new symbol must be defined in the TU's text or include closure), let a listed function's
+identity (a rename's new symbol must be defined in the TU's text or include closure; a function-template instance, ICL's
+plain-looking `?DoClip@@...` or VC5's `??$DoClip@...`, is defined by a template of that base name and parameter count, a
+`??$` one by a definition under a `template<...>` header, any other base name or count by nothing), let a listed function's
 NOT_LINKED/IGNORED row follow it only with the identical status/RVA/size, record the delta in the receipt and
 publish manifest and new sources in the same journal; a stale base refuses (scripts/agent/test_manifest_delta.py).
 Defines and generated-name (re:) facts still need hand integration.

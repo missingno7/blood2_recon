@@ -555,21 +555,47 @@ def _arg_count(s, lo, hi):
     return n
 
 
+_TARGS = r'(?:\s*<(?:[^<>;{}()]|<(?:[^<>;{}()]|<[^<>;{}()]*>)*>)*>)?'    # an optional template-argument list (nested three deep)
+
+
+def _bare(name):
+    """NAME, an undecorated qualified name, without its template-argument lists: 'NS::g<NS::A>' -> 'NS::g',
+    'B<int>::f<T>' -> 'B::f'. Operator names keep their '<' and '>' (they are not brackets)."""
+    if '<' not in name or 'operator' in name:
+        return name
+    out, depth = [], 0
+    for ch in name:
+        if ch == '<':
+            depth += 1
+        elif ch == '>' and depth:
+            depth -= 1
+        elif not depth:
+            out.append(ch)
+    return ''.join(out).strip()
+
+
 def function_spans(text, sym):
-    """[(lo, hi)] of the braced body of each definition of decorated symbol SYM in TEXT (C++)."""
+    """[(lo, hi)] of the braced body of each definition of decorated symbol SYM in TEXT (C++). Definitions are found by
+    qualified base name (template arguments ignored, on both sides) and parameter count: a function-template instance is
+    defined by a template of that name, whether ICL mangles it like a plain function ('?DoClip@@YAH...', then a plain
+    function of that signature counts too) or VC5 spells its arguments ('??$DoClip@VA@@@@YAH...', then only a definition
+    under a `template<...>` header counts). A different base name or parameter count never matches."""
     qual = undecorate(sym, True)
     full = undecorate(sym)
     if qual == sym:                                   # not a decorated name: plain C identifier
         qual = sym.lstrip('_')
-    parts = [p for p in re.split(r'\s*::\s*', qual) if p]
+    parts = [p for p in re.split(r'\s*::\s*', _bare(qual)) if p]
     if not parts:
         return []
-    pat = r'\s*::\s*'.join(re.escape(p) for p in parts)
+    pat = r'\s*::\s*'.join(re.escape(p) + _TARGS for p in parts)
     lead = r'(?<![\w~:.>])' if len(parts) == 1 else r'(?<![\w:])'
     s = sanitized(text)
     want = _params(full) if full != sym else None
+    instance = sym.startswith('??$')                  # a VC5 function-template instance: its definition is a template
     out = []
     for m in re.finditer(lead + pat + r'\s*\(', s):
+        if instance and not re.search(r'\btemplate\s*<', s[max(s.rfind(c, 0, m.start()) for c in ';{}') + 1:m.start()]):
+            continue
         po = m.end() - 1
         pc = _match(s, po, '(', ')')
         if pc < 0:
@@ -1420,7 +1446,9 @@ def delta_kept(info, status):
 
 def delta_defined(root, info):
     """After the candidate is written into scratch ROOT: each new symbol of a rename has a braced definition in its TU's
-    text or in a file of that TU's include closure (a rename corrects the identity of what the source defines)."""
+    text or in a file of that TU's include closure (a rename corrects the identity of what the source defines). A
+    function-template instance counts as defined by a template of the same base name and parameter count (function_spans:
+    ICL's plain-looking '?DoClip@@...' or VC5's '??$DoClip@...'); a different base name or parameter count refuses."""
     root, man = Path(root), info['manifest']
     for rn in info.get('renamed', []):
         t = next((u for u in man['translation_units'] if tu_key(u) == rn['tu']), None)

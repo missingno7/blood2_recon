@@ -1,6 +1,7 @@
 """OURS: manifest deltas (reviewed TU split / merge / per-TU flags / renames / new locators, folded locators, the inert-
-locator check): validation and application, scoped identity moves under the reviewed migration rule, scope/tree
-preparation, and the promotion publish set and a region search with stubbed builds (no compiler runs).
+locator check, the per-image `modules` filter): validation and application, scoped identity moves under the reviewed
+migration rule, scope/tree preparation, the definition check of renames (function-template instances in both mangling
+forms), and the promotion publish set and a region search with stubbed builds (no compiler runs).
 python scripts/agent/test_manifest_delta.py [--fast]"""
 import collections, contextlib, io, json, os, shutil, sys, tempfile, types, unittest
 from pathlib import Path
@@ -430,6 +431,141 @@ class RenameTests(unittest.TestCase):
                 A.delta_defined(root, info)
         finally:
             shutil.rmtree(root, ignore_errors=True)
+
+
+# Function-template instances: ICL 3.0 (-Qvc5) mangles one like a plain function, VC5 spells the template arguments ('??$').
+ICL = '?DoClip@@YAHAAVNearZClip@@AAPAVTLVertex@@AAH1@Z'
+VC5 = '??$DoClip@VNearZClip@@VTLVertex@@@@YAHAAVNearZClip@@AAPAVTLVertex@@AAH1@Z'
+DOCLIP = 'template<class C, class V>\nint DoClip(C &clipper, V* &pVerts, int &nVerts, V* &pOut)\n{\n\treturn 1;\n}\n'   # d3d_model_draw.cpp's shape
+
+
+class TemplateDefinitionTests(unittest.TestCase):
+    """function_spans / delta_defined see function-template instances, in both mangling forms, and nothing else."""
+    PLAIN = 'int DoClip(NearZClip &c, TLVertex *&v, int &n, TLVertex *&o)\n{\n\treturn 2;\n}\n'
+    CALLS = ('int use(NearZClip &a, TLVertex *&v, int &n, TLVertex *&o)\n{\n\tif(!DoClip(a, v, n, o))\n\t\treturn 0;\n'
+             '\twhile(DoClip(a, v, n, o)) {\n\t}\n\treturn DoClip(a, v, n, o);\n}\n')
+
+    @staticmethod
+    def bodies(text, sym):
+        return [text[lo:hi] for lo, hi in A.function_spans(text, sym)]
+
+    def test_both_mangling_forms_see_the_template_definition(self):
+        specialization = ('template<> int DoClip<NearZClip, TLVertex>(NearZClip &c, TLVertex *&v, int &n, TLVertex *&o)\n'
+                          '{\n\treturn 3;\n}\n')
+        for sym in (ICL, VC5):
+            with self.subTest(sym=sym[:12]):
+                self.assertEqual(self.bodies(DOCLIP, sym), ['{\n\treturn 1;\n}'])
+                self.assertEqual(self.bodies(self.CALLS + DOCLIP, sym), ['{\n\treturn 1;\n}'])        # calls are no definitions
+                self.assertEqual(self.bodies(specialization, sym), ['{\n\treturn 3;\n}'])             # nor is a specialization a stranger
+                spaced = DOCLIP.replace('template<class C, class V>\nint', 'template <class C,\n          class V>\nstatic inline int\n')
+                self.assertEqual(self.bodies(spaced, sym), ['{\n\treturn 1;\n}'])
+
+    def test_a_different_base_name_or_signature_never_matches(self):
+        other = {'another name': DOCLIP.replace('DoClip', 'DoClipX'), 'a longer name': DOCLIP.replace('DoClip', 'DoClipper'),
+                 'a prefixed name': DOCLIP.replace('DoClip', 'MyDoClip'), 'a member of a class': DOCLIP.replace('int DoClip', 'int Foo::DoClip'),
+                 'another parameter count': 'template<class C>\nint DoClip(C &clipper)\n{\n\treturn 1;\n}\n',
+                 'a declaration': 'template<class C, class V> int DoClip(C &c, V *&v, int &n, V *&o);\n', 'calls': self.CALLS}
+        for sym in (ICL, VC5):
+            for what, text in other.items():
+                with self.subTest(sym=sym[:12], what=what):
+                    self.assertEqual(A.function_spans(text, sym), [])
+        for sym in ('?DoClipX@@YAHAAVNearZClip@@AAPAVTLVertex@@AAH1@Z', '??$DoClipX@VNearZClip@@VTLVertex@@@@YAHAAVNearZClip@@AAPAVTLVertex@@AAH1@Z',
+                    '?Clip@@YAHAAVNearZClip@@AAPAVTLVertex@@AAH1@Z', '?DoClip@Foo@@QAEHAAVNearZClip@@AAPAVTLVertex@@AAH1@Z',
+                    '?DoClip@@YAHH@Z', '??$DoClip@H@@YAHH@Z'):                                          # the template is for DoClip<..>(4 params)
+            with self.subTest(sym=sym):
+                self.assertEqual(A.function_spans(DOCLIP, sym), [])
+
+    def test_plain_functions_keep_their_overload_resolution(self):
+        text = 'int Foo(int a)\n{\n\treturn a;\n}\ntemplate<class T>\nint Foo(T a, T b)\n{\n\treturn b;\n}\n'
+        self.assertEqual(self.bodies(text, '?Foo@@YAHH@Z'), ['{\n\treturn a;\n}'])               # the one-parameter overload only
+        self.assertEqual(self.bodies(text, '?Foo@@YAHHH@Z'), ['{\n\treturn b;\n}'])              # the two-parameter template only
+        self.assertEqual(A.function_spans(text, '?Foo@@YAHHHH@Z'), [])                            # a mismatched signature still refuses
+        self.assertEqual(A.function_spans('int Foo(int a)\n{\n\treturn a;\n}\n', '?Foo@@YAHHH@Z'), [])
+        self.assertEqual(A.function_spans('int Foo(int a)\n{\n\treturn a;\n}\n', '??$Foo@H@@YAHH@Z'), [])   # and no template, no instance
+
+    def test_plain_and_template_definitions_of_one_name_are_ambiguous_for_the_plain_looking_symbol_only(self):
+        text = self.PLAIN + DOCLIP
+        self.assertEqual(self.bodies(text, ICL), ['{\n\treturn 2;\n}', '{\n\treturn 1;\n}'])      # both fit: ICL cannot tell them apart
+        with self.assertRaisesRegex(ValueError, '2 definitions'):
+            A.body_span(text, ICL)                                                                 # so a body overlay refuses to guess
+        self.assertEqual(self.bodies(text, VC5), ['{\n\treturn 1;\n}'])                          # '??$' names an instance: the template
+        lo, hi = A.body_span(text, VC5)                                                            # so a body overlay can take it
+        self.assertEqual(text[lo:hi], '{\n\treturn 1;\n}')
+        self.assertEqual(A.function_spans(self.PLAIN, VC5), [])                                    # a plain function never defines it
+        self.assertEqual(self.bodies(self.PLAIN, ICL), ['{\n\treturn 2;\n}'])
+
+    def test_a_template_header_belongs_to_its_own_declaration(self):
+        after_declaration = 'template<class T>\nint Foo(T x);\n' + self.PLAIN
+        after_class = 'template<class T>\nstruct X\n{\n\tT t;\n};\n' + self.PLAIN
+        after_definition = 'template<class T>\nint Foo(T x)\n{\n}\n' + self.PLAIN                          # a '}' ends a declaration too
+        for text in (after_declaration, after_class, after_definition):
+            self.assertEqual(A.function_spans(text, VC5), [])                                      # the plain function is not under a header
+            self.assertEqual(len(A.function_spans(text, ICL)), 1)
+        inside = 'struct S\n{\n\ttemplate<class C, class V> int DoClip(C &c, V *&v, int &n, V *&o) { return 1; }\n};\n'
+        self.assertEqual(len(A.function_spans(inside, VC5)), 1)                                    # a member template defined in place
+
+    def test_qualified_names_and_template_arguments(self):
+        cases = (('??$g@UA@NS@@@NS@@YAXXZ', 'template<class T> void NS::g()\n{\n}\n'),                        # '::' inside the arguments
+                 ('??$Max@H@Util@@YAHHH@Z', 'template<class T> int Util::Max(T a, T b)\n{\n\treturn a;\n}\n'),
+                 ('??$f@V?$vec@H@@@@YAXPAV?$vec@H@@@Z', 'template<class T> void f(T *p)\n{\n}\n'),               # nested arguments
+                 ('?Init@?$CMoArray@UDRecord_t@@VDefaultCache@@@@QAEHKG@Z',
+                  'template<class T, class C> int CMoArray<T, C>::Init(DWORD n, WORD g)\n{\n\treturn 1;\n}\n'),
+                 ('??0?$CMoArray@UDRecord_t@@VDefaultCache@@@@QAE@XZ', 'template<class T, class C> CMoArray<T, C>::CMoArray()\n{\n}\n'),
+                 ('??1?$CMoArray@UDRecord_t@@VDefaultCache@@@@QAE@XZ', 'template<class T, class C> CMoArray<T, C>::~CMoArray()\n{\n}\n'),
+                 ('??Hfoo@@QAEHH@Z', 'int foo::operator+(int x)\n{\n\treturn x;\n}\n'),                       # operators are as before
+                 ('??6foo@@QAEHH@Z', 'int foo::operator<<(int x)\n{\n\treturn x;\n}\n'))
+        for sym, text in cases:
+            with self.subTest(sym=sym):
+                self.assertEqual(len(A.function_spans(text, sym)), 1)
+        for text in ('template<class T> void NS::h()\n{\n}\n', 'template<class T> void Other::g()\n{\n}\n'):
+            self.assertEqual(A.function_spans(text, '??$g@UA@NS@@@NS@@YAXXZ'), [])                 # another base name, another scope
+
+    def test_delta_defined_sees_template_instances_in_the_tu_or_its_headers(self):
+        root = Path(tempfile.mkdtemp(prefix='delta-template-'))
+        header = root / 'recon/renderer/x/one.h'
+        try:
+            (root / 'recon/renderer/x').mkdir(parents=True)
+            (root / TWO).write_bytes(b'int h;\n')
+            for sym in (ICL, VC5):
+                man, report = apply([{'op': 'rename_functions', 'tu': ONE, 'renames': {'?zz@@YAXXZ': sym}}])
+                info = dict(report, manifest=man)
+                (root / 'recon/renderer/manifest.json').write_text(json.dumps(man))
+                (root / ONE).write_bytes(b'#include "one.h"\nvoid f() {}\n')
+                with self.subTest(sym=sym[:12]):
+                    header.write_bytes(b'inline void g() {}\n')
+                    with self.assertRaisesRegex(ValueError, 'do not define'):
+                        A.delta_defined(root, info)
+                    header.write_bytes(DOCLIP.encode())
+                    A.delta_defined(root, info)                                                    # the template in an included header
+                    header.write_bytes(b'inline void g() {}\n')
+                    (root / ONE).write_bytes(b'void f() {}\n' + DOCLIP.encode())
+                    A.delta_defined(root, info)                                                    # or in the TU text
+                    for text in (DOCLIP.replace('DoClip', 'DoClipX'), 'template<class C>\nint DoClip(C &c)\n{\n}\n',
+                                 'template<class C, class V> int DoClip(C &c, V *&v, int &n, V *&o);\n'):
+                        (root / ONE).write_bytes(text.encode())                                    # base name, signature, a declaration
+                        with self.assertRaisesRegex(ValueError, 'do not define'):
+                            A.delta_defined(root, info)
+            (root / ONE).write_bytes(self.PLAIN.encode())                                          # a plain function: ICL's instance only
+            icl, report = apply([{'op': 'rename_functions', 'tu': ONE, 'renames': {'?zz@@YAXXZ': ICL}}])
+            A.delta_defined(root, dict(report, manifest=icl))
+            vc5, report = apply([{'op': 'rename_functions', 'tu': ONE, 'renames': {'?zz@@YAXXZ': VC5}}])
+            with self.assertRaisesRegex(ValueError, 'do not define'):
+                A.delta_defined(root, dict(report, manifest=vc5))
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_the_promoted_unit_a_instances_resolve_to_one_definition_each(self):
+        source, state = A.ROOT / 'recon/renderer/d3d/d3d_model_draw.cpp', A.ROOT / 'recon/state/d3d.ren.tsv'
+        if not (source.is_file() and state.is_file()):
+            self.skipTest('no canonical unit A')
+        text = source.read_bytes().decode('latin-1')
+        syms = [r[1] for r in (line.split('\t') for line in state.read_text(encoding='utf-8').splitlines()[1:])
+                if r[0] == 'd3d_model_draw.obj' and A.undecorate(r[1], True).startswith(('DoClip', 'ours_ModelFallback'))]
+        if len(syms) < 8:
+            self.skipTest('the unit-A template instances are not in the accepted state')
+        for sym in syms:
+            with self.subTest(sym=sym):
+                self.assertEqual(len(A.function_spans(text, sym)), 1)
 
 
 class ModuleFilterTests(unittest.TestCase):
