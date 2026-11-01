@@ -13,8 +13,8 @@
 // is the pool entry at 0x5701c), the six DoClip<C,TLVertex> instances (0x40a0..0x4e30), the
 // r_ProjectWithBias2<TLVertex,TCoord_NoTranslate> instance (0x50f0), the out-of-line Indexed copy (likewise absent from
 // the image), the shift, the callbacks and r_DrawTheModelTris (lane sonnet-meshsubmit, unit-A package). d3d_clip.cpp
-// still defines the plain ClipNear..ClipFar and r_ProjectWithBias2 rows (identical bytes at the same addresses: twin
-// identities, the accepted rows stay protected) until the per-module identity migration is possible (REPORT.txt).
+// retains the SDK plain ClipNear..ClipFar and the plain r_ProjectWithBias2 projection twin. Retail clipper
+// locators belong to this unit under the DoClip symbols (lane sol-twins; all accepted extents stay protected).
 // The SDK build keeps the earlier form of this file. The SDK software build compiles only the colour shift here (not
 // linked there).
 #ifdef RENDERER_D3D

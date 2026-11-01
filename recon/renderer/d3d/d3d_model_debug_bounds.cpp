@@ -7,7 +7,11 @@
 #include "r_slots.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
+#ifdef D3D_SDK242
 #include "d3d_clipper.h"
+#else
+#include "d3d_line_clipper.h"
+#endif
 #include <stddef.h>
 
 struct LTObject;

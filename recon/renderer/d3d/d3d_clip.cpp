@@ -5,8 +5,8 @@
 // plain function, so the B2 symbol is the same). OURS: written as a plain function; the body is from the d3d.ren 2.1
 // instructions. B2 callers pass the fourth formal as 0 and TCoord_NoTranslate does nothing, so the body never reads it.
 // The UV/specular callbacks (0x51d0/0x51f0/0x5200) and the colour shift (0x5210) moved to the model-draw unit
-// d3d_model_draw.cpp (lane opus-fallback); the clippers and the projection copy stay here until their template
-// identities (DoClip<C,TLVertex>, r_ProjectWithBias<TLVertex>) are corrected with every d3d_clipper.h consumer.
+// d3d_model_draw.cpp (lane opus-fallback). Retail clipper identities now belong to that unit; SDK plain clippers
+// remain here. The plain projection copy remains a protected twin (projection migration is a separate task).
 // Verified with scripts/build_renderer.py; SDK projection copy remains unproven.
 // Blood II reconstruction -- LT1 renderer (d3d.ren) polygon clippers for TLVertex polygons, one per view-frustum plane.
 // OURS (this file); the clipping body (now d3d_clipper.h) is the seeded polyclip.h (Jupiter runtime/render_a polyclip.h, LT1 form) and the
@@ -22,9 +22,11 @@
 #include "basetypes_de.h"
 #include "3d_ops.h"
 
-// The six clippers are the shared d3d_clipper.h bodies, emitted here as ordinary functions for every image.
+// SDK 24.2a retains the plain clippers here. Retail uses the native DoClip instances in unit A.
+#ifdef D3D_SDK242
 #define D3D_CLIPPER_OUT_OF_LINE
 #include "d3d_clipper.h"
+#endif
 
 #include "matrix_ops.h"
 

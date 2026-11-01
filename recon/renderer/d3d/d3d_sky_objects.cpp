@@ -221,12 +221,17 @@ inline int r_ClipSkyPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 {
 	TLVertex *pVerts, *pOut;
 	int nVerts;
+	#ifdef D3D_SDK242
 	TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
+#else
+	NearZClip nearZ; LeftClip left; TopClip top; RightClip right; BottomClip bottom; FarZClip farZ;
+#endif
 
 	pOut = g_pClipVerts;
 	pVerts = *ppVerts;
 	nVerts = *pnVerts;
 
+#ifdef D3D_SDK242
 	if((flags & 1) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
 		return 0;
 	if((flags & 4) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
@@ -240,6 +245,21 @@ inline int r_ClipSkyPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 	if((flags & 2) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
 		return 0;
 
+#else
+	if((flags & 1) && !DoClip(nearZ, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 4) && !DoClip(left, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 8) && !DoClip(top, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x10) && !DoClip(right, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x20) && !DoClip(bottom, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 2) && !DoClip(farZ, pVerts, nVerts, pOut))
+		return 0;
+
+#endif
 	TLVertex **pVertexResult=&pVerts;
 	int *pCountResult=&nVerts;
 	*ppVerts = *pVertexResult;

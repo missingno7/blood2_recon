@@ -5,7 +5,11 @@
 #include "r_slots.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
+#ifdef D3D_SDK242
 #include "d3d_clipper.h"
+#else
+#include "d3d_line_clipper.h"
+#endif
 #include "quat_lt1.h"
 #include <stddef.h>
 #define ASSERT(exp)

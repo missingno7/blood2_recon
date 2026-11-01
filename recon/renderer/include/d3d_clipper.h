@@ -15,7 +15,7 @@
 //    inlines them into an out-of-line d3d_ClipPolygon, which 0x9290 does not -- that unit only declares them.
 // Packaging (OURS): consumer units include this header as is; a unit with its own TLVertex view (d3d_draw.cpp) defines
 // D3D_CLIPPER_UNIT_TLVERTEX first so 3d_ops.h is not pulled in. D3D_CLIPPER_OUT_OF_LINE (d3d_clip.cpp) emits the six
-// clippers as ordinary functions for every image; D3D_CLIPPOLYGON_OUT_OF_LINE (d3d_clippoly.cpp) emits d3d_ClipPolygon
+// clippers as ordinary functions for the SDK images; D3D_CLIPPOLYGON_OUT_OF_LINE (d3d_clippoly.cpp) emits d3d_ClipPolygon
 // and declares the clippers.
 #ifndef __D3D_CLIPPER_H__
 #define __D3D_CLIPPER_H__
@@ -27,16 +27,18 @@ extern float	g_FarZ;			// d3d.ren 0x100525ec (SDK 24.2a 0x100485dc)
 extern int		g_nClipTests;	// d3d.ren 0x100529f8: "Num Clip Tests: %d"
 extern TLVertex	*g_pClipVerts;	// d3d.ren 0x10052558 (ours: the scratch vertices the clippers write)
 
+// Retail identity recovery (lane sol-twins): DoClip<C,TLVertex> is the native
+// unit-A form, from Johnson Engine Tools/shared/engine/3d_ops.h, LT1 plane math.
+// SDK 24.2a keeps plain ClipNear..ClipFar. Line-only consumers use d3d_line_clipper.h.
 #if defined(D3D_CLIPPER_OUT_OF_LINE)
-	#define D3D_CLIPPER_BODIES
-	#define D3D_CLIPPER_FN
+    #define D3D_CLIPPER_BODIES
+    #define D3D_CLIPPER_FN
 #elif !defined(D3D_CLIPPOLYGON_OUT_OF_LINE) && !defined(D3D_SDK242)
-	#define D3D_CLIPPER_BODIES
-	#define D3D_CLIPPER_FN inline
+    #define D3D_CLIPPER_BODIES
+    #define D3D_CLIPPER_FN inline
 #endif
 
 #ifdef D3D_CLIPPER_BODIES
-
 #include "basetypes_de.h"
 #ifndef D3D_CLIPPER_UNIT_TLVERTEX
 #include "3d_ops.h"
@@ -113,6 +115,7 @@ extern TLVertex	*g_pClipVerts;	// d3d.ren 0x10052558 (ours: the scratch vertices
 		vOut.y = -z; \
 	}
 
+#ifdef D3D_SDK242
 #define T TLVertex
 
 D3D_CLIPPER_FN int ClipNear(T *pUnused, T *&pVerts, int &nVerts, T *&pOut)
@@ -183,60 +186,152 @@ D3D_CLIPPER_FN int ClipFar(T *pUnused, T *&pVerts, int &nVerts, T *&pOut)
 
 #undef T
 
-#ifndef D3D_CLIPPER_OUT_OF_LINE
-// Clip a line segment (two vertices, in place) against the frustum planes selected by a flag mask, in the dispatcher's
-// plane order with the same tests and intersections: per plane, an end point outside is moved onto the plane toward the
-// other one (ClipExtra for the rest of the vertex); both outside rejects the line. The inside case of the first point is
-// tested first (native jumps to it; the outside case falls through); with the first point outside, the second point's
-// inside case is the then-part (the line-system body's last plane falls through to the shared rejection, 0x25dd1,
-// and jumps to the clip). OURS name and macro; evidence: the B2
-// d3d.ren line-system body 0x24930 expands it with a constant full mask (ClipExtra 0x246a0, that unit's copy, is called
-// at five of its twelve sites once the inline budget is spent) and model debug 0x26120 is its out-of-line copy (all
-// twelve ClipExtra calls refused there, as in any inline function's copy).
-#define CLIPLINESEGMENT(bit, TEST, DOCLIP) \
-	if(flags & (bit)) \
-	{ \
-		if(TEST(pVerts[0].m_Vec)) \
-		{ \
-			if(!TEST(pVerts[1].m_Vec)) \
-			{ \
-				pOut = &pVerts[1]; \
-				DOCLIP(pVerts[0].m_Vec, pVerts[1].m_Vec) \
-				TLVertex::ClipExtra(&pVerts[0], &pVerts[1], pOut, t); \
-			} \
-		} \
-		else \
-		{ \
-			if(TEST(pVerts[1].m_Vec)) \
-			{ \
-				pOut = &pVerts[0]; \
-				DOCLIP(pVerts[0].m_Vec, pVerts[1].m_Vec) \
-				TLVertex::ClipExtra(&pVerts[0], &pVerts[1], pOut, t); \
-			} \
-			else \
-				return 0; \
-		} \
-	}
-
-inline int ours_ClipLineSegment(TLVertex *pVerts, uint32 flags)
+#else
+class NearZClip
 {
-	TLVertex *pOut;
+public:
+	static int Test(DVector &pt) { return NEARTEST(pt); }
+	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
+	{
+		float t = (g_NearZ - pt1.z) / (pt2.z - pt1.z);
+		out.x = pt1.x + t * (pt2.x - pt1.x);
+		out.y = pt1.y + t * (pt2.y - pt1.y);
+		out.z = g_NearZ;
+		return t;
+	}
+};
+
+class LeftClip
+{
+public:
+	static int Test(DVector &pt) { return LEFTTEST(pt); }
+	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
+	{
+		float z;
+		float t = -(pt1.x + pt1.z) / ((pt2.x - pt1.x) + pt2.z - pt1.z);
+		out.y = pt1.y + t * (pt2.y - pt1.y);
+		z = pt1.z + t * (pt2.z - pt1.z);
+		out.z = z;
+		out.x = -z;
+		return t;
+	}
+};
+
+class TopClip
+{
+public:
+	static int Test(DVector &pt) { return TOPTEST(pt); }
+	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
+	{
+		float z;
+		float t = -(pt1.y - pt1.z) / ((pt2.y - pt1.y) - pt2.z + pt1.z);
+		out.x = pt1.x + t * (pt2.x - pt1.x);
+		z = pt1.z + t * (pt2.z - pt1.z);
+		out.z = z;
+		out.y = z;
+		return t;
+	}
+};
+
+class RightClip
+{
+public:
+	static int Test(DVector &pt) { return RIGHTTEST(pt); }
+	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
+	{
+		float z;
+		float t = -(pt1.x - pt1.z) / ((pt2.x - pt1.x) - pt2.z + pt1.z);
+		out.y = pt1.y + t * (pt2.y - pt1.y);
+		z = pt1.z + t * (pt2.z - pt1.z);
+		out.z = z;
+		out.x = z;
+		return t;
+	}
+};
+
+class BottomClip
+{
+public:
+	static int Test(DVector &pt) { return BOTTOMTEST(pt); }
+	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
+	{
+		float z;
+		float t = -(pt1.y + pt1.z) / ((pt2.y - pt1.y) + pt2.z - pt1.z);
+		out.x = pt1.x + t * (pt2.x - pt1.x);
+		z = pt1.z + t * (pt2.z - pt1.z);
+		out.z = z;
+		out.y = -z;
+		return t;
+	}
+};
+
+class FarZClip
+{
+public:
+	static int Test(DVector &pt) { return FARTEST(pt); }
+	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
+	{
+		float t = (g_FarZ - pt1.z) / (pt2.z - pt1.z);
+		out.x = pt1.x + t * (pt2.x - pt1.x);
+		out.y = pt1.y + t * (pt2.y - pt1.y);
+		out.z = g_FarZ;
+		return t;
+	}
+};
+
+template<class C, class V>
+int DoClip(C &clipper, V* &pVerts, int &nVerts, V* &pOut)
+{
+	int bInside[50], *pInside;
+	int nInside = 0;
+	V *pPrev, *pCur, *pEnd, *pOldOut;
+	int iPrev, iCur;
 	float t;
 
-	CLIPLINESEGMENT(1, NEARTEST, DONEARCLIP)
-	CLIPLINESEGMENT(4, LEFTTEST, DOLEFTCLIP)
-	CLIPLINESEGMENT(8, TOPTEST, DOTOPCLIP)
-	CLIPLINESEGMENT(0x10, RIGHTTEST, DORIGHTCLIP)
-	CLIPLINESEGMENT(0x20, BOTTOMTEST, DOBOTTOMCLIP)
-	CLIPLINESEGMENT(2, FARTEST, DOFARCLIP)
+	++g_nClipTests;
+	pCur = pVerts;
+	pEnd = pCur + nVerts;
+	pInside = bInside;
+	while(pCur != pEnd)
+	{
+		*pInside = clipper.Test(pCur->m_Vec);
+		nInside += *pInside;
+		++pInside;
+		++pCur;
+	}
+	if(nInside == 0)
+		return 0;
+	else if(nInside != nVerts)
+	{
+		pOldOut = pOut;
+		iPrev = nVerts - 1;
+		pPrev = pVerts + iPrev;
+		for(iCur=0; iCur < nVerts; iCur++)
+		{
+			pCur = pVerts + iCur;
+			if(bInside[iPrev])
+				*pOut++ = *pPrev;
+			if(bInside[iPrev] != bInside[iCur])
+			{
+				t = clipper.Clip(pPrev->m_Vec, pCur->m_Vec, pOut->m_Vec);
+				V::ClipExtra(pPrev, pCur, pOut, t);
+				++pOut;
+			}
+			iPrev = iCur;
+			pPrev = pCur;
+		}
+		nVerts = pOut - pOldOut;
+		pVerts = pOldOut;
+		pOut += nVerts;
+	}
 	return 1;
 }
 
-#undef CLIPLINESEGMENT
 #endif
 
 #else
 
+#ifdef D3D_SDK242
 int ClipNear(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
 int ClipLeft(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
 int ClipTop(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
@@ -244,10 +339,23 @@ int ClipRight(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut
 int ClipBottom(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
 int ClipFar(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
 
+#else
+class NearZClip {};
+class LeftClip {};
+class TopClip {};
+class RightClip {};
+class BottomClip {};
+class FarZClip {};
+template<class C, class V>
+int DoClip(C &clipper, V* &pVerts, int &nVerts, V* &pOut);
+
+#endif
+
 #endif
 
 #ifndef D3D_CLIPPER_OUT_OF_LINE
 
+#ifdef D3D_SDK242
 // Clip a polygon against the view-frustum planes selected by a flag mask (d3d.ren 2.1 0x9290 out of line). The order of
 // the planes and the flag bits (1 near, 4 left, 8 top, 0x10 right, 0x20 bottom, 2 far) and the shape (a scratch output
 // cursor, the polygon copied into locals, one clipper call per plane with the address of a distinct unused local) are
@@ -284,6 +392,46 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 	*pnVerts = nVerts;
 	return 1;
 }
+
+#else
+// Clip a polygon against the view-frustum planes selected by a flag mask (d3d.ren 2.1 0x9290 out of line). The order of
+// the planes and the flag bits (1 near, 4 left, 8 top, 0x10 right, 0x20 bottom, 2 far) and the shape (a scratch output
+// cursor, the polygon copied into locals, one clipper call per plane with the address of a distinct unused local) are
+// those of the Talon dispatcher (AVP2-Reconstructed FUN_100264ad, SIBLING_SOURCE_GUIDED: LT2.2 adds a D3D-clipping
+// early-out that LT1 does not have). Names are ours.
+#ifdef D3D_CLIPPOLYGON_OUT_OF_LINE
+int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
+#else
+inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
+#endif
+{
+	TLVertex *pVerts, *pOut;
+	int nVerts;
+	NearZClip nearZ; LeftClip left; TopClip top; RightClip right; BottomClip bottom; FarZClip farZ;
+
+	pOut = g_pClipVerts;
+	pVerts = *ppVerts;
+	nVerts = *pnVerts;
+
+	if((flags & 1) && !DoClip(nearZ, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 4) && !DoClip(left, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 8) && !DoClip(top, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x10) && !DoClip(right, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x20) && !DoClip(bottom, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 2) && !DoClip(farZ, pVerts, nVerts, pOut))
+		return 0;
+
+	*ppVerts = pVerts;
+	*pnVerts = nVerts;
+	return 1;
+}
+
+#endif
 
 #endif
 
