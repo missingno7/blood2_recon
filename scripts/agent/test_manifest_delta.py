@@ -1,7 +1,7 @@
-"""OURS: manifest deltas (reviewed TU split / merge / per-TU flags / renames / new locators, folded locators, the inert-
-locator check, the per-image `modules` filter): validation and application, scoped identity moves under the reviewed
-migration rule, scope/tree preparation, the definition check of renames (function-template instances in both mangling
-forms), and the promotion publish set and a region search with stubbed builds (no compiler runs).
+"""OURS: manifest deltas (reviewed TU structure, locators, declared not-linked rows, folded locators, inert checks and
+the per-image `modules` filter): validation/application, scoped identity moves under the reviewed migration rule,
+scope/tree preparation, rename definitions (function-template instances in both mangling forms), and stubbed promotion
+and region search (no compiler runs).
 python scripts/agent/test_manifest_delta.py [--fast]"""
 import collections, contextlib, io, json, os, shutil, sys, tempfile, types, unittest
 from pathlib import Path
@@ -142,6 +142,60 @@ class ApplyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'cannot delete'):               # source of another suite's TU
             apply([{'op': 'move_functions', 'from': TWO, 'to': ONE, 'functions': ['h']},
                    {'op': 'remove_tu', 'tu': TWO, 'delete_source': True}], others={TWO})
+
+
+class DeclareNotLinkedTests(unittest.TestCase):
+    DETAIL = {'reason': 'the emitted copy has no native out-of-line body',
+              'evidence': ['all native uses expand inside the strict caller', 'masked body pattern is absent']}
+
+    @staticmethod
+    def op(tu=TWO, module='a.ren', functions=None):
+        return {'op': 'declare_not_linked', 'tu': tu, 'module': module,
+                'functions': ({'?ours_NotLinked@@YAXXZ': DeclareNotLinkedTests.DETAIL}
+                              if functions is None else functions)}
+
+    def test_adds_and_records_audited_not_linked_facts(self):
+        symbol = '?ours_NotLinked@@YAXXZ'
+        before = A._tu_facts(MAN['translation_units'])
+        manifest, report = apply([self.op()])
+        self.assertEqual(manifest['translation_units'][1]['not_linked'], {'a.ren': [symbol]})
+        self.assertEqual(A._tu_facts(manifest['translation_units']) - before,
+                         collections.Counter({('not_linked', 'a.ren', symbol, None): 1}))
+        declared = [{'op': 1, 'tu': TWO, 'obj': 'two.obj', 'module': 'a.ren', 'functions': {symbol: self.DETAIL}}]
+        self.assertEqual(report['not_linked_declared'], declared)
+        info = dict(report, manifest=manifest, sha256='0' * 64, identity='1' * 64,
+                    value={'version': 1, 'ops': [self.op()]}, files={})
+        self.assertEqual(A.delta_record(info, {}, {})['not_linked_declared'], declared)
+
+    def test_refuses_bad_module_names_facts_evidence_and_duplicates(self):
+        symbol = '?ours_NotLinked@@YAXXZ'
+        detail = self.DETAIL
+        cases = [
+            ('module must be an image', [self.op(module='b.ren')], MAN),
+            ('functions maps status symbols', [self.op(functions={})], MAN),
+            ('already has a functions fact', [self.op(tu=ONE, functions={'f': detail})], MAN),
+            ('already has a ignore fact', [self.op(tu=ONE, module='a.ren', functions={'?dup@@YAXXZ': detail})], MAN),
+            ('already has a not_linked fact', [self.op(tu=ONE, module='b.ren', functions={'k': detail})], MAN),
+            ('generated-name pattern', [self.op(functions={'re:^ours_': detail})], MAN),
+            ('non-empty reason', [self.op(functions={symbol: {'reason': '  ', 'evidence': ['evidence']}})], MAN),
+            ('non-empty reason', [self.op(functions={symbol: {'reason': 'reason', 'evidence': []}})], MAN),
+            ('non-empty reason', [self.op(functions={symbol: {'reason': 'reason', 'evidence': ['  ']}})], MAN),
+            ('unknown fields', [self.op(functions={symbol: {'reason': 'reason', 'evidence': ['evidence'], 'extra': 1}})], MAN),
+            ('declared not_linked twice', [self.op(), self.op()], MAN),
+            ('declared not_linked twice', [self.op(), self.op(functions={'ours_NotLinked': detail})], MAN),
+        ]
+        for message, ops, manifest in cases:
+            with self.subTest(message=message, ops=ops):
+                with self.assertRaisesRegex(ValueError, message):
+                    apply(ops, man=manifest)
+
+    def test_accepted_strict_row_of_the_object_cannot_be_declared_absent(self):
+        symbol = '?ours_AcceptedStrict@@YAXXZ'
+        manifest, report = apply([self.op(functions={symbol: self.DETAIL})])
+        info = dict(report, manifest=manifest)
+        ledger = {'images': {'a.ren': [['two.obj', symbol, '0x40', 8, 'EXACT_MATCH', TWO]]}}
+        with self.assertRaisesRegex(ValueError, 'accepted strict row'):
+            A.delta_moves(info, ledger)
 
 
 class LoadTests(unittest.TestCase):
@@ -1237,7 +1291,7 @@ class LocateTests(unittest.TestCase):
 
 
 class InertTests(unittest.TestCase):
-    """delta_inert: after a candidate build every located (and folded) function is a row of its TU's object."""
+    """delta_inert: located and declared symbols belong to their TU's emitted object and verify as declared."""
     INFO = {'located': [{'op': 1, 'tu': TWO, 'obj': 'two.obj', 'module': 'a.ren',
                          'functions': {'?f@@YAXXZ': '0x40', '?g@@YAXXZ': '0x44'}}],
             'folded': [{'op': 2, 'tu': TWO, 'obj': 'two.obj', 'module': 'a.ren', 'functions': {'?h@@YAXXZ': '0x30'}, 'shared': {}}]}
@@ -1284,6 +1338,21 @@ class InertTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, r'g \(rows of that name: \?g@@YAXXZ\)'):
                     A.delta_inert(plain, one)
                 A.delta_inert(plain, self.status(**{'a.ren': [('two.obj', 'g')]}))
+
+    def test_declared_not_linked_rows_must_be_emitted_and_confirmed_absent(self):
+        symbol = '?ours_NotLinkedSelftest@@YAXXZ'
+        info = {'located': [], 'folded': [], 'not_linked_declared': [
+            {'op': 1, 'tu': TWO, 'obj': 'two.obj', 'module': 'a.ren',
+             'functions': {symbol: {'reason': 'unused copy', 'evidence': ['no image hit']}}}]}
+        row = lambda status, func=symbol: {'obj': 'two.obj', 'func': func, 'status': status, 'size': 8}
+        A.configure('engine')
+        A.delta_inert(info, {'a.ren': {'results': [row('NOT_LINKED')]}})
+        with self.assertRaisesRegex(ValueError, 'not rows of their object'):
+            A.delta_inert(info, {'a.ren': {'results': [row('NOT_LINKED', '?ours_Other@@YAXXZ')]}})
+        with self.assertRaisesRegex(ValueError, 'NOT_LINKED_UNCONFIRMED'):
+            A.delta_inert(info, {'a.ren': {'results': [row('NOT_LINKED_UNCONFIRMED')]}})
+        with self.assertRaisesRegex(ValueError, 'did not verify as NOT_LINKED'):
+            A.delta_inert(info, {'a.ren': {'results': [row('UNPROVEN')]}})
 
     def test_message_lists_the_first_six(self):
         many = {'located': [{'op': 1, 'tu': TWO, 'obj': 'two.obj', 'module': 'a.ren',
@@ -1845,6 +1914,127 @@ class PromotionPublishTests(unittest.TestCase):
              mock.patch.object(P.T, 'publish', side_effect=AssertionError('refused gate must not publish')):
             with self.assertRaisesRegex(RuntimeError, 'weakens|regressed'):
                 P.promote(None, defined, tu_hint=A.tu_key(t), verify_only=True, allow_neutral=True, delta=path)
+
+    def not_linked_fixture(self, status='NOT_LINKED'):
+        ledger = L.load()
+        t, _, rows = self.pick(ledger)
+        mod, obj = rows[0][0], A.tu_obj(t)
+        symbol = '?ours_NotLinkedSelftest@@YAXXZ'
+        winner, path = self.tmp / 'notlinked.cpp', self.tmp / 'notlinked.json'
+        winner.write_bytes((A.ROOT / t['source']).read_bytes())
+        reason = 'the object emits an unused out-of-line copy absent from this image'
+        evidence = ['all native uses are inlined into the verified caller', 'the masked body pattern has no image hit']
+        delta = {'version': 1, 'suite': 'renderer', 'description': 'self-test declared not-linked row',
+                 'base': A.manifest_identity(),
+                 'ops': [{'op': 'declare_not_linked', 'tu': A.tu_key(t), 'module': mod,
+                          'functions': {symbol: {'reason': reason, 'evidence': evidence}}}]}
+        path.write_text(json.dumps(delta))
+        base = L.expand(ledger)
+        candidate = json.loads(json.dumps(base))
+        candidate[mod]['results'].append(dict(obj=obj, func=symbol, status=status, size=8, problems=[], hits=[], expected=None))
+        return types.SimpleNamespace(t=t, mod=mod, obj=obj, symbol=symbol, reason=reason, evidence=evidence,
+                                     winner=winner, path=path, base=base, candidate=candidate)
+
+    def test_declare_not_linked_promotes_as_neutral_and_keeps_evidence(self):
+        import knowledge as K
+        f = self.not_linked_fixture()
+        built = []
+
+        def fake(candidate):
+            def build(root, pin_rev=None, **kw):
+                label = (Path(root) / '.label').read_text()
+                built.append(label)
+                status = f.base if label == 'accept-base' else candidate
+                return {'rc': 0, 'status': json.loads(json.dumps(status)), 'objects': {}, 'log': '', 'seconds': 0,
+                        'cache': {'hits': 0, 'misses': 0}, 'tools': {}}
+            return build
+
+        with mock.patch.object(S, 'build', side_effect=fake(f.candidate)), \
+             mock.patch.object(P.T, 'publish', side_effect=AssertionError('verify-only must not publish')):
+            report = P.promote(None, f.winner, tu_hint=A.tu_key(f.t), verify_only=True,
+                               allow_neutral=True, delta=f.path)
+        self.assertEqual(built, ['accept-base', 'accept-cand', 'accept-repro'])
+        self.assertEqual(report['target'][f.mod], {'gains': [], 'losses': []})
+        self.assertEqual(report['region_feedback']['protected_failures'], [])
+        declared = report['manifest_delta']['not_linked_declared'][0]
+        self.assertEqual(declared['functions'][f.symbol], {'reason': f.reason, 'evidence': f.evidence})
+        receipt = K.read_receipt(report['result_file'])
+        self.assertEqual(receipt['report']['manifest_delta']['not_linked_declared'],
+                         report['manifest_delta']['not_linked_declared'])
+        self.assertIn('recon/renderer/manifest.json', report['publish'])
+
+    def test_promote_refuses_not_linked_unconfirmed_before_reproduction(self):
+        f = self.not_linked_fixture('NOT_LINKED_UNCONFIRMED')
+        built = []
+
+        def build(root, pin_rev=None, **kw):
+            label = (Path(root) / '.label').read_text()
+            built.append(label)
+            status = f.base if label == 'accept-base' else f.candidate
+            return {'rc': 0, 'status': json.loads(json.dumps(status)), 'objects': {}, 'log': '', 'seconds': 0,
+                    'cache': {'hits': 0, 'misses': 0}, 'tools': {}}
+
+        with mock.patch.object(S, 'build', side_effect=build), \
+             mock.patch.object(P.T, 'publish', side_effect=AssertionError('refused gate must not publish')):
+            with self.assertRaisesRegex(ValueError, 'NOT_LINKED_UNCONFIRMED'):
+                P.promote(None, f.winner, tu_hint=A.tu_key(f.t), verify_only=True,
+                          allow_neutral=True, delta=f.path)
+        self.assertEqual(built, ['accept-base', 'accept-cand'])
+
+    def test_search_treats_confirmed_not_linked_as_neutral(self):
+        import evidence as E, knowledge as K, search as SE
+        f = self.not_linked_fixture()
+        calls = []
+
+        def build(root, modules=None, cache=None, pin_rev=None, tu_filter=None, **kw):
+            if tu_filter:
+                calls.append('local')
+                entry = next(t for t in A.suites.manifest('renderer', root)['translation_units'] if t['source'] == tu_filter)
+                status = {m: {'results': [r for r in f.candidate[m]['results'] if r['obj'] == A.tu_obj(entry)]}
+                          for m in entry['modules'] if m in f.candidate}
+            else:
+                calls.append('whole')
+                status = f.candidate
+            return {'rc': 0, 'status': json.loads(json.dumps(status)), 'objects': {}, 'log': '', 'seconds': 0,
+                    'cache': {'hits': 0, 'misses': 0}, 'tools': {}}
+
+        with mock.patch.object(E, 'baseline', return_value={'digest': 'b' * 64, 'status': f.base, 'objects': {}, 'rc': 0}), \
+             mock.patch.object(K, 'index', return_value={'histories': {}, '_regions': {}, 'outputs': {}}), \
+             mock.patch.object(K, 'guard_family', return_value={}), \
+             mock.patch.object(A, 'canonical_inputs', return_value={}), \
+             mock.patch.object(S, 'build', side_effect=build):
+            records, out = SE.search_region([f.winner], tu_hint=A.tu_key(f.t), delta=f.path, quiet=True)
+        self.assertEqual(calls, ['local', 'whole'])
+        summary = out['summaries'][0]
+        counts = summary['counts'][f.mod]
+        self.assertEqual((summary['safe'], counts['newly_strict'], counts['regressed']), (True, 0, 0))
+        self.assertEqual(out['manifest_delta']['not_linked_declared'], 1)
+        receipt = K.read_receipt(out['result_file'])
+        self.assertEqual(receipt['manifest_delta']['not_linked_declared'][0]['functions'][f.symbol]['evidence'], f.evidence)
+
+    def test_search_refuses_not_linked_unconfirmed_before_whole_module_build(self):
+        import evidence as E, knowledge as K, search as SE
+        f = self.not_linked_fixture('NOT_LINKED_UNCONFIRMED')
+        calls = []
+
+        def build(root, modules=None, cache=None, pin_rev=None, tu_filter=None, **kw):
+            calls.append('local' if tu_filter else 'whole')
+            entry = next(t for t in A.suites.manifest('renderer', root)['translation_units'] if t['source'] == tu_filter) if tu_filter else None
+            status = ({m: {'results': [r for r in f.candidate[m]['results'] if r['obj'] == A.tu_obj(entry)]}
+                       for m in entry['modules'] if m in f.candidate} if entry else f.candidate)
+            return {'rc': 0, 'status': json.loads(json.dumps(status)), 'objects': {}, 'log': '', 'seconds': 0,
+                    'cache': {'hits': 0, 'misses': 0}, 'tools': {}}
+
+        with mock.patch.object(E, 'baseline', return_value={'digest': 'b' * 64, 'status': f.base, 'objects': {}, 'rc': 0}), \
+             mock.patch.object(K, 'index', return_value={'histories': {}, '_regions': {}, 'outputs': {}}), \
+             mock.patch.object(K, 'guard_family', return_value={}), \
+             mock.patch.object(A, 'canonical_inputs', return_value={}), \
+             mock.patch.object(S, 'build', side_effect=build):
+            records, out = SE.search_region([f.winner], tu_hint=A.tu_key(f.t), delta=f.path, quiet=True)
+        self.assertEqual(calls, ['local'])
+        self.assertEqual(records, [])
+        self.assertEqual(out['summaries'][0]['outcome'], 'not_linked_unconfirmed')
+        self.assertIn('NOT_LINKED_UNCONFIRMED', out['summaries'][0]['error'])
 
 
 if __name__ == '__main__':

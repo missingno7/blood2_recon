@@ -351,7 +351,11 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
             try:
                 if unit: A.delta_inert(unit,*[b['status'] for b in local_builds])     # a locator of no emitted row does nothing
             except ValueError as e:
-                summaries.append({'variant':Path(path).stem,'outcome':'inert_locator','error':str(e)[:1800]})
+                message = str(e)
+                outcome = ('not_linked_unconfirmed' if 'NOT_LINKED_UNCONFIRMED' in message else
+                           'invalid_not_linked_declaration' if 'declare_not_linked' in message or
+                           'declares not_linked' in message else 'inert_locator')
+                summaries.append({'variant':Path(path).stem,'outcome':outcome,'error':message[:1800]})
                 continue
             from promote import object_identity
             # Objects of every claimed TU, code + data + relocations, under the same baseline.
@@ -426,8 +430,9 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
            **({'manifest_delta':{'sha256':unit['sha256'],'identity_moves':len(moves),'kept_moves':len(kept),
                                  'located':sum(len(x['functions']) for x in unit['located']),
                                  'folded':sum(len(x['functions']) for x in unit['folded']),
+                                 'not_linked_declared':sum(len(x['functions']) for x in unit['not_linked_declared']),
                                  'dropped':sum(len(x['modules']) for x in unit['dropped'])}} if unit else {}),
-           'summaries':[{'variant':s.get('variant'),'stage':s.get('stage'),'error':s.get('error'),
+           'summaries':[{'variant':s.get('variant'),'outcome':s.get('outcome'),'stage':s.get('stage'),'error':s.get('error'),
                          'counts':{m:v['counts'] for m,v in s.get('feedback',{}).get('images',{}).items()},
                          'safe':s.get('feedback',{}).get('strict_safe_exploratory'),
                          'residual_groups':len(s.get('feedback',{}).get('residual_groups',{}))} for s in summaries]}

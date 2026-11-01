@@ -918,7 +918,8 @@ def overlay_body(root, man, tu, sym, body):
 # ------------------------------------------------------------------------------------------------
 # manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags, identity renames, new locators)
 
-DELTA_OPS = ('set_flags', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions', 'drop_modules')
+DELTA_OPS = ('set_flags', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions', 'drop_modules',
+             'declare_not_linked')
 IMAGE_SETTINGS = ('cflags', 'defines', 'toolchain', 'compiler')    # per-image build settings of a TU entry (dropped with an image)
 PROTECTED = ('NOT_LINKED', 'IGNORED')                       # non-strict facts the gate keeps (promote.protect)
 TU_FACTS = ('functions', 'not_linked', 'ignore')           # per-module symbol facts, each owned by one TU
@@ -1153,6 +1154,11 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
              bodies, so those symbols' RVAs may coincide with existing locators or with each other; every new symbol at a
              shared address must be listed. Folded locators are reported apart (`folded`, with the functions they share with).
     files {published source: candidate path} holds exactly the sources of added TUs that do not exist yet.
+          declare_not_linked {tu, module, functions: {symbol: {reason, evidence: [string]}}}: add audited absence facts for
+              exact emitted status symbols. Refused for an image the TU does not build, an existing locator/ignore/not_linked
+              fact, a generated-name pattern, or empty evidence. Accepted strict rows cannot be declared absent; after each
+              candidate build every declaration must be an emitted row reported NOT_LINKED (NOT_LINKED_UNCONFIRMED means
+              the masked pattern occurs somewhere and refuses the candidate).
     TUs are named by TU key or source path. Returns (applied manifest, report)."""
     if not isinstance(value, dict) or value.get('version') != 1 or not isinstance(value.get('ops'), list) or not value['ops']:
         raise ValueError('Manifest delta needs version 1 and a non-empty ops list')
@@ -1165,7 +1171,8 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
     before, declared, listed, relabeled = _tu_facts(tus), collections.Counter(), set(), []
     located_facts, placed, gone, solo = collections.Counter(), {}, [], {}   # located: declared like add_tu's facts, not key-checked across TUs
     report = {'created': [], 'touched': [], 'removed': [], 'deleted': [], 'moved': [], 'renamed': [], 'located': [], 'folded': [],
-              'dropped': []}
+              'dropped': [], 'not_linked_declared': []}
+    not_linked_seen = collections.defaultdict(list)
 
     def touch(t):
         if tu_key(t) not in report['created'] + report['touched']:
@@ -1302,6 +1309,50 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
                 part = {k: v for k, v in added.items() if (k in fold) == folds}
                 if part:
                     report[field].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'module': op['module'], 'functions': part})
+            touch(t)
+        elif kind == 'declare_not_linked':
+            _delta_fields(op, ('op', 'tu', 'module', 'functions'), what)
+            t = _delta_tu(out, op.get('tu'), what)
+            mod, fns = op.get('module'), op.get('functions')
+            me = tu_key(t)
+            if not (isinstance(mod, str) and mod in t['modules']):
+                raise ValueError('Manifest delta %s: module must be an image %s is built into: %s'
+                                 % (what, me, t['modules']))
+            if not (isinstance(fns, dict) and fns):
+                raise ValueError('Manifest delta %s: functions maps status symbols to {reason, evidence}' % what)
+            added, functions = [], {}
+            for symbol, detail in fns.items():
+                if not (isinstance(symbol, str) and symbol and symbol == symbol.strip()):
+                    raise ValueError('Manifest delta %s: functions keys are exact non-empty status symbols' % what)
+                if symbol.startswith('re:'):
+                    raise ValueError('Manifest delta %s: generated-name pattern %s cannot be declared not_linked'
+                                     % (what, symbol))
+                if not isinstance(detail, dict):
+                    raise ValueError('Manifest delta %s: %s needs a reason and evidence list' % (what, symbol))
+                _delta_fields(detail, ('reason', 'evidence'), '%s function %s' % (what, symbol))
+                reason, evidence = detail.get('reason'), detail.get('evidence')
+                if not (isinstance(reason, str) and reason.strip() and isinstance(evidence, list) and evidence and
+                        all(isinstance(item, str) and item.strip() for item in evidence)):
+                    raise ValueError('Manifest delta %s: %s needs a non-empty reason and non-empty evidence strings'
+                                     % (what, symbol))
+                seen = not_linked_seen[me, mod]
+                if _twins(seen, symbol):
+                    raise ValueError('Manifest delta %s: %s is declared not_linked twice in %s and %s'
+                                     % (what, symbol, me, mod))
+                for fact in ('functions', 'not_linked', 'ignore'):
+                    names = t.get(fact, {}).get(mod, {})
+                    names = names if isinstance(names, list) else names.keys()
+                    if _twins(names, symbol) or any(k.startswith('re:') and re.match(k[3:], symbol) for k in names):
+                        raise ValueError('Manifest delta %s: %s already has a %s fact in %s in %s; a declared absent row '
+                                         'cannot also be located, ignored or not_linked' % (what, symbol, fact, me, mod))
+                seen.append(symbol)
+                added.append(symbol)
+                functions[symbol] = {'reason': reason, 'evidence': list(evidence)}
+            target = t.setdefault('not_linked', {}).setdefault(mod, [])
+            target.extend(added)
+            declared.update(('not_linked', mod, symbol, None) for symbol in added)
+            report['not_linked_declared'].append({'op': n, 'tu': me, 'obj': tu_obj(t), 'module': mod,
+                                                  'functions': functions})
             touch(t)
         elif kind == 'drop_modules':
             _delta_fields(op, ('op', 'tu', 'modules'), what)
@@ -1453,6 +1504,12 @@ def delta_moves(info, ledger):
     an accepted row (of the images in the op's `modules` filter, when it has one: the other images' rows stay)."""
     rows = {(image, r[0], r[1]): r for image, rr in sorted(ledger['images'].items())
             if image in info['manifest']['modules'] for r in rr}
+    for step in info.get('not_linked_declared', []):
+        for symbol in step['functions']:
+            stable = ledgercheck.stable_symbol(step['module'], step['obj'], symbol)
+            if (step['module'], step['obj'], stable) in rows:
+                raise ValueError('Manifest delta declare_not_linked: %s!%s is an accepted strict row of %s; it cannot be '
+                                 'declared absent' % (step['module'], step['obj'], symbol))
     moved, matched = _delta_follow(info, rows)
     for mv in info['moved']:
         unknown = [s for s in mv['emitted_only'] if (mv.get('op', 0), s) not in matched]
@@ -1512,15 +1569,17 @@ def delta_defined(root, info):
 
 
 def delta_inert(info, *statuses):
-    """After a candidate build: every function a delta locates (the folded ones too) must be a row of its TU's object in the
-    build STATUSES ({image: {'results': [...]}}, pooled), else its locator would do nothing (ValueError). A manifest key
-    names an emitted symbol: the engine and drivers builds match it exactly, the renderer build also resolves a plain name
-    that is unique among the object's rows by name_key (build_renderer.expectations)."""
-    rows = collections.defaultdict(list)
+    """After candidate builds, every located symbol must be a row of its TU's object, and every declared not_linked
+    symbol must be such a row reported NOT_LINKED (not NOT_LINKED_UNCONFIRMED). STATUSES are build results
+    ({image: {'results': [...]}}). A manifest key names an emitted symbol: the engine and drivers builds match it exactly,
+    while the renderer build also resolves a plain name that is unique among the object's rows by name_key
+    (build_renderer.expectations)."""
+    rows, status_rows = collections.defaultdict(list), collections.defaultdict(list)
     for status in statuses:
         for image, detail in status.items():
             for r in detail.get('results', []):
                 rows[image, r['obj']].append(r['func'])
+                status_rows[image, r['obj']].append(r)
     index, bad = {}, []
     for step in info.get('located', []) + info.get('folded', []):
         at = step['module'], step['obj']
@@ -1537,6 +1596,38 @@ def delta_inert(info, *statuses):
         raise ValueError('Manifest delta locates functions that are not rows of their object in the candidate build; such a '
                          'locator would do nothing (write the symbol as the status row names it): %s%s'
                          % ('; '.join(bad[:6]), '; ... (%d in all)' % len(bad) if len(bad) > 6 else ''))
+    missing, unconfirmed, wrong = [], [], []
+    for step in info.get('not_linked_declared', []):
+        at = step['module'], step['obj']
+        have = status_rows[at]
+        by_key = collections.Counter(name_key(r['func']) for r in have)
+        for symbol in step['functions']:
+            matches = [r for r in have if r['func'] == symbol]
+            if not matches and SUITE == 'renderer' and by_key[name_key(symbol)] == 1:
+                matches = [r for r in have if name_key(r['func']) == name_key(symbol)]
+            label = '%s %s!%s' % (step['module'], step['obj'], symbol)
+            if not matches:
+                nk = name_key(symbol)
+                near = [r['func'] for r in have if _plain(r['func']) == _plain(symbol) or nk and name_key(r['func']) == nk][:3]
+                missing.append(label + (' (rows of that name: %s)' % ', '.join(near) if near else
+                                        '' if have else ' (that object has no rows)'))
+                continue
+            found = {r.get('status') for r in matches}
+            if 'NOT_LINKED_UNCONFIRMED' in found:
+                unconfirmed.append(label)
+            elif found != {'NOT_LINKED'}:
+                wrong.append('%s (%s)' % (label, ', '.join(sorted(str(s) for s in found))))
+    if missing:
+        raise ValueError('Manifest delta declares not_linked functions that are not rows of their object in the candidate build '
+                         '(write the symbol as the status row names it): %s%s'
+                         % ('; '.join(missing[:6]), '; ... (%d in all)' % len(missing) if len(missing) > 6 else ''))
+    if unconfirmed:
+        raise ValueError('Manifest delta declares NOT_LINKED_UNCONFIRMED functions whose masked pattern occurs in the image; '
+                         'absence is not confirmed: %s%s'
+                         % ('; '.join(unconfirmed[:6]), '; ... (%d in all)' % len(unconfirmed) if len(unconfirmed) > 6 else ''))
+    if wrong:
+        raise ValueError('Manifest delta declare_not_linked did not verify as NOT_LINKED: %s%s'
+                         % ('; '.join(wrong[:6]), '; ... (%d in all)' % len(wrong) if len(wrong) > 6 else ''))
 
 
 def delta_scope(scope, info):
@@ -1584,7 +1675,8 @@ def delta_record(info, moves, kept=None):
     ('dropped': {op, tu, obj, modules, remaining, settings: the per-image build settings that went with them}), the
     locators it declares
     ('located': {op, tu, obj, module, functions: {key: rva}} per locate_functions op; 'folded': the same for the symbols
-    declared folded, plus 'shared': {key: the functions located at its address}), the identity moves of accepted
+    declared folded, plus 'shared': {key: the functions located at its address}), the audited absent rows
+    ('not_linked_declared': {op, tu, obj, module, functions: {symbol: {reason, evidence}}}), the identity moves of accepted
     rows [image, old object, old symbol, new object, new symbol, rva, size] and of protected rows [..., new symbol,
     status, rva, size]."""
     return {'sha256': info['sha256'], 'identity': info['identity'], 'content': info['value'],
@@ -1593,5 +1685,6 @@ def delta_record(info, moves, kept=None):
             **{k: info[k] for k in ('created', 'touched', 'removed', 'deleted')},
             'moved': info.get('moved', []), 'renamed': info.get('renamed', []), 'dropped': info.get('dropped', []),
             'located': info.get('located', []), 'folded': info.get('folded', []),
+            'not_linked_declared': info.get('not_linked_declared', []),
             'identity_moves': [[*k, *v[0][1:], v[1], v[2]] for k, v in sorted(moves.items())],
             'kept_moves': [[*k, *v[0][1:], *v[1:]] for k, v in sorted((kept or {}).items())]}

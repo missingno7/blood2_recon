@@ -151,9 +151,9 @@ NOT_LINKED/IGNORED, verified vtables, relocations/data/IAT bindings and conflict
 of engverify or linker checks is part of consolidation. `--verify-only` is an intermediate dry
 run; running it immediately before publication repeats the same three builds. `--allow-neutral`
 permits source maintenance with every protection retained. Function `--rva IMAGE=0xRVA` remains
-available. Reviewed TU structure changes (split, merge, one TU's cflags, new locators) travel as a manifest delta: JSON
+available. Reviewed TU structure changes (split, merge, one TU's cflags, new locators, audited absent functions) travel as a manifest delta: JSON
 {version 1, suite, base {manifest file: sha256}, ops set_flags/add_tu/move_functions/remove_tu/
-rename_functions/locate_functions/drop_modules, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and
+rename_functions/locate_functions/drop_modules/declare_not_linked, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and
 `promote.py --tu NAME WINNER --manifest-delta D.json` build the candidate and reproduction trees from the applied
 manifest, keep every protection, accept moved or renamed strict claims only at the same RVA/size/rank under the new
 identity (a rename's new symbol must be defined in the TU's text or include closure; a function-template instance, ICL's
@@ -195,6 +195,15 @@ A locate-only delta changes no text: the candidate is the unchanged canonical TU
 recon/.../NAME.cpp --manifest-delta D.json`, then `promote.py --tu NAME recon/.../NAME.cpp --manifest-delta D.json`; the no-op
 edit is dropped and only the manifest and the accepted rows publish). Several TUs are one region and every located TU is claimed:
 `mkpatch.py noop.json --noop recon/.../A.cpp`, then `--tu A,B --patch noop.json`.
+`declare_not_linked` {tu, module, functions {status symbol: {reason, evidence: [string]}}} adds exact status-symbol declarations
+to that TU's `not_linked` facts for one image. The image must be built into the TU; a symbol cannot already have a locator,
+ignore or not_linked fact there, cannot be a `re:` pattern, and cannot be an accepted strict row of that object's image. Each
+declaration needs a non-empty reason and at least one non-empty evidence string. A candidate build must emit the symbol as a
+row of that TU's object: `NOT_LINKED` confirms the masked pattern is absent and is neutral maintenance; it adds no strict
+claim and does not advance the non-strict frontier. `NOT_LINKED_UNCONFIRMED` means the masked pattern occurs somewhere in the
+image, so search refuses before the whole-module build and promotion refuses before reproduction. Use `--allow-neutral` to
+promote a declaration confirmed as `NOT_LINKED`. Search and promotion receipts preserve reasons and evidence under
+`manifest_delta.not_linked_declared`.
 `folded` is the one relaxation, for symbols the linker folded onto one address: VC5 merges identical COMDAT bodies (/OPT:ICF), so
 several symbols share one image function (the engine manifest already declares 87 shared (image, RVA) pairs). engverify accepts
 a shared address only when every symbol bound there is itself located there with raw-equal bytes (the `folded` rule after its
