@@ -973,6 +973,7 @@ clientde_impl.obj	?ctik_ShowTickStatus@@YAXXZ	0x4a40	512	EXACT_MATCH	recon/engin
 clientde_impl_sys.obj	?IsHorzSpanSolidColor@@YAHPAGGK@Z	0xbce0	64	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?IsVertSpanSolidColor@@YAHPAGGKJ@Z	0xbca0	64	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_BackupSurface@@YAHPAVCisSurface@@@Z	0xde60	192	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	?cis_BackupSurfaces@@YAHXZ	0xde10	80	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_CreateColor@@YAKMMMD@Z	0xb9b0	80	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_CreateSurface@@YAPAUHSURFACE_t@@KK@Z	0xbf10	32	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_CreateSurfaceFromBitmap@@YAPAUHSURFACE_t@@PAD@Z	0xbe80	48	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
@@ -981,6 +982,8 @@ clientde_impl_sys.obj	?cis_DeleteColor@@YAXK@Z	0x4480	16	EXACT_MATCH	recon/engin
 clientde_impl_sys.obj	?cis_DeleteSurface@@YAKPAUHSURFACE_t@@@Z	0xb410	240	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_DeleteSurfaceBackupBuffer@@YAXPAVCisSurface@@@Z	0xb530	32	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_DeleteSurfaceBuffer@@YAXPAVCisSurface@@@Z	0xb500	48	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	?cis_DeleteSurfaces@@YAXXZ	0xdae0	96	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	?cis_DoDrawSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDRect_t@@HHP6AKPAG2KK11@Z@Z	0xc190	752	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_DrawBitmapToSurface@@YADPAUHSURFACE_t@@PADPAUDRect_t@@HH@Z	0xbf90	80	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_DrawSurfaceMasked@@YAKPAUHSURFACE_t@@00PAUDRect_t@@HHK@Z	0xc5b0	208	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_DrawSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDRect_t@@HHKK@Z	0xbfe0	272	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
@@ -990,15 +993,19 @@ clientde_impl_sys.obj	?cis_GetBorderSize@@YAKPAUHSURFACE_t@@KPAUDRect_t@@@Z	0xba
 clientde_impl_sys.obj	?cis_GetEngineHook@@YAKPADPAPAX@Z	0xda50	96	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_GetScreenSurface@@YAPAUHSURFACE_t@@XZ	0xbe70	16	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_GetSurfaceDims@@YAXPAUHSURFACE_t@@PAK1@Z	0xbf50	64	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	?cis_GetSurfaceMemory@@YAKXZ	0xdf20	64	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_GetSurfaceUserData@@YAPAXPAUHSURFACE_t@@@Z	0xbf30	16	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_Init@@YAXPAVClientDE@@@Z	0xb7e0	464	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	?cis_InternalBitmapToSurface@@YAXPAVCisSurface@@PAULoadedBitmap_s@@PAUDRect_t@@HH@Z	0xb1f0	544	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_InternalCreateSurface@@YAPAVCisSurface@@KK@Z	0xb080	304	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_InternalScaleSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1HKK@Z	0xcae0	768	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	?cis_InternalTransformSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDFloatPt_t@@HHMMMHK@Z	0xd3e0	784	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_InternalWarpSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@HP6AKPAVCisSurface@@2PAUWarpCoords@@3KK@Z@Z	0xcf80	528	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_LoadPcx@@YAPAULoadedBitmap_s@@PAD@Z	0xbeb0	96	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_OptimizeSurface@@YAKPAUHSURFACE_t@@K@Z	0xbd20	224	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_RendererGoingAway@@YAHXZ	0xde00	16	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_RendererIsHere@@YAHPAURenderStruct_t@@@Z	0xdb40	128	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
+clientde_impl_sys.obj	?cis_RestoreSurfaces@@YAHXZ	0xdbc0	80	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_ScaleSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1@Z	0xca70	112	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_ScaleSurfaceToSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1KK@Z	0xcea0	112	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_ScaleSurfaceToSurfaceTransparent@@YAKPAUHSURFACE_t@@0PAUDRect_t@@1K@Z	0xcde0	192	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp

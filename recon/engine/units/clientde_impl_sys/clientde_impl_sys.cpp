@@ -42,9 +42,9 @@ DDWORD		g_ColorScale5To8[32];			// Client.exe 0x8f700 (name ours)
 // green 0x8f788/0x8f8e0, blue 0x8f78c/0x8f780 (right/left) [cis_InternalBitmapToSurface].
 DDWORD		g_CisRedRightShift, g_CisRedLeftShift, g_CisGreenRightShift, g_CisGreenLeftShift,
 			g_CisBlueRightShift, g_CisBlueLeftShift;
-StructBank	g_SurfaceBank;					// Client.exe 0x8f790 (A) name
+static StructBank	g_SurfaceBank;			// Client.exe 0x8f790 (A) name; file-local (static) in AVP2/Jupiter
 CisSurface	g_ScreenSurface;				// Client.exe 0x8f7b0 (A) name (m_Flags at 0x8f7cc)
-DBYTE		g_MaskLookup[257];				// Client.exe 0x8f7d8 (A) name; size from the memset
+static DBYTE	g_MaskLookup[257];			// Client.exe 0x8f7d8 (A) name; size from the memset; file-local (static) in AVP2/Jupiter
 
 void	tmgr_Init(ClientDE *pClientDE);		// Client.exe 0x670d0 (A) name (text manager)
 
@@ -55,8 +55,8 @@ typedef RenderStruct_t RenderStruct; // One native host renderer object/API iden
 extern RenderStruct_t g_Render;
 union GenericColor { DDWORD dwVal; WORD wVal; BYTE bVal; };
 GenericColor g_TransparentColor, g_SolidColor;
-CisSurface *g_pMask;
-CGLinkedList<CisSurface*> g_Surfaces;
+static CisSurface *g_pMask;				// file-local (static) in AVP2/Jupiter winclientde_impl.cpp
+static CGLinkedList<CisSurface*> g_Surfaces;	// file-local (static) as in AVP2/Jupiter: VC5 then reuses the head load for the first iteration of the list walks
 class LTRect { public: int left,top,right,bottom; };
 struct LTWarpPt { float source_x,source_y,dest_x,dest_y; };
 struct WarpCoords { short m_DestX; long m_SourceX,m_SourceY; };
@@ -666,10 +666,10 @@ static DRESULT cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 	CisSurface *pDest = (CisSurface*)hDest;
 	WORD *pSrcData, *pDestData;
 	DRect srcRect, destRect;
-	DBOOL bIsInside;
+	int bIsInside;			// int, not DBOOL: cis_ClipRectsNonScaled returns int; native tests eax and keeps a dword slot (as cis_InternalScaleSurfaceToSurface)
 	DDWORD srcPitch, destPitch;
 	BlitRequest blitRequest;
-	DBOOL bOk;
+	int bOk;				// dword stack slot in the native frame
 
 	if(!pSrc || !pDest)
 		RETURN_ERROR(1, DrawSurfaceToSurface, DE_INVALIDPARAMS);
@@ -699,10 +699,10 @@ static DRESULT cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 		if(g_Render.BlitToScreen)
 		{
 			blitRequest.m_hBuffer = (void*)pSrc->m_hBuffer;
-			blitRequest.m_BlitOptions = (fn == cis_TransparentDraw) ? BLIT_TRANSPARENT : 0;
 			blitRequest.m_TransparentColor = g_TransparentColor.dwVal & 0xffff;
 			blitRequest.m_pSrcRect = &srcRect;
 			blitRequest.m_pDestRect = &destRect;
+			blitRequest.m_BlitOptions = (fn == cis_TransparentDraw) ? BLIT_TRANSPARENT : 0;	// Jupiter/AVP2 statement order (native stores the options last)
 			g_Render.BlitToScreen(&blitRequest);
 			return LT_OK;
 		}
@@ -729,16 +729,17 @@ static DRESULT cis_DoDrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
 }
 
 static void cis_InternalBitmapToSurface(CisSurface *pDest,LoadedBitmap *pSrc,DRect *pSrcRect,int destX,int destY) {
- DRect srcRect,destRect;
  DDWORD pitch;
+ DRect srcRect,destRect;
  WORD *pDestBuffer;
  if(pSrcRect) cis_ClipRectsNonScaled(pSrc->m_Width,pSrc->m_Height,pSrcRect->left,pSrcRect->top,pSrcRect->right,pSrcRect->bottom,pDest->m_Width,pDest->m_Height,destX,destY,(LTRect*)&srcRect,(LTRect*)&destRect);
  else cis_ClipRectsNonScaled(pSrc->m_Width,pSrc->m_Height,0,0,pSrc->m_Width,pSrc->m_Height,pDest->m_Width,pDest->m_Height,destX,destY,(LTRect*)&srcRect,(LTRect*)&destRect);
  pDestBuffer=cis_LockSurface(pDest,pitch);
  if(!pDestBuffer) return;
- DBYTE *pSrcLine=pSrc->m_Data+srcRect.top*pSrc->m_Pitch+srcRect.left;
- WORD *pDestLine=pDestBuffer+destRect.top*pitch+destRect.left;
- DDWORD width=srcRect.right-srcRect.left, height=srcRect.bottom-srcRect.top;
+ DBYTE *pSrcLine; WORD *pDestLine; DDWORD width, height;	// OURS declaration order: the line pointers precede width/height (decides the key order of the end-pointer LEA)
+ width=srcRect.right-srcRect.left; height=srcRect.bottom-srcRect.top;	// statement order: width/height before the line pointers (native)
+ pSrcLine=pSrc->m_Data+srcRect.top*pSrc->m_Pitch+srcRect.left;
+ pDestLine=pDestBuffer+destRect.top*pitch+destRect.left;
  // OURS shift names. Values are the globals used by the retail palette conversion.
  extern DDWORD g_CisRedRightShift,g_CisRedLeftShift,g_CisGreenRightShift,g_CisGreenLeftShift,g_CisBlueRightShift,g_CisBlueLeftShift;
  for(DDWORD y=0;y<height;y++) {
@@ -748,7 +749,7 @@ static void cis_InternalBitmapToSurface(CisSurface *pDest,LoadedBitmap *pSrc,DRe
    DBYTE *pColor=&pSrc->m_Palette[*pSrcPos++*3];
    *pDestPos++=(WORD)(((WORD)(pColor[0]>>g_CisRedRightShift)<<g_CisRedLeftShift)|((WORD)(pColor[1]>>g_CisGreenRightShift)<<g_CisGreenLeftShift)|((WORD)(pColor[2]>>g_CisBlueRightShift)<<g_CisBlueLeftShift));
   }
-  pSrcLine+=pSrc->m_Pitch; pDestLine+=pitch;
+  pDestLine+=pitch; pSrcLine+=pSrc->m_Pitch;	// destination first (native row epilogue)
  }
  cis_UnlockSurface(pDest);
 }
@@ -801,7 +802,7 @@ static DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE hDest, HSURFACE hS
 {
 	CisSurface *pSrc, *pDest;
 	DFloatPt rotOrigin;
-	float ca, sa;
+	float halfSrcWidth, halfSrcHeight, ca, sa;
 	DWarpPt warpPoints[4];
 	DFloatPt points[4], translate, shiftBack;
 	int i;
@@ -811,14 +812,18 @@ static DRESULT cis_InternalTransformSurfaceToSurface(HSURFACE hDest, HSURFACE hS
 	if(!pSrc || !pDest)
 		RETURN_ERROR(1, InternalTransformSurfaceToSurface, DE_INVALIDPARAMS);
 
+	// OURS: Jupiter runtime precomputes these dimensions before selecting the supplied/default origin.
+	halfSrcWidth = (float)pSrc->m_Width * 0.5f;
+	halfSrcHeight = (float)pSrc->m_Height * 0.5f;
+
 	if(pRotOrigin)
 	{
 		rotOrigin = *pRotOrigin;
 	}
 	else
 	{
-		rotOrigin.x = (float)destX + (float)pSrc->m_Width * 0.5f;
-		rotOrigin.y = (float)destY + (float)pSrc->m_Height * 0.5f;
+		rotOrigin.x = (float)destX + halfSrcWidth;
+		rotOrigin.y = (float)destY + halfSrcHeight;
 	}
 
 
@@ -1074,7 +1079,8 @@ static BOOL cis_RestoreSurface(CisSurface *pSurface)
 	if(pSurface->m_Flags & SURFFLAG_OPTIMIZED)
 	{
 		color = cis_ConvertColor(pSurface->m_OptimizedTransparentColor);
-		if(!(pSurface->m_OptimizedTransparentColor & COLOR_TRANSPARENCY_MASK))
+		DBOOL bTransparent = GETT(pSurface->m_OptimizedTransparentColor);	// OURS name; byte-sized flag (native: shr 31 / test cl,1)
+		if(!bTransparent)
 			color = 0xFFFFFFFF;
 		g_pCisRenderStruct->OptimizeSurface(pSurface->m_hBuffer, color);
 	}
@@ -1392,6 +1398,18 @@ static void cis_SetSurfaceUserData(HSURFACE hSurf, void *pUserData)
 	}
 }
 
+// OURS: body reconstructed from cis_GetPixel's LT1 conversion; Shogo Mac calls WordToColor here.
+static inline HDECOLOR cis_ConvertWordToColor(WORD pixel)
+{
+ if(!g_pCisRenderStruct->GetBufferFormat())
+  return (g_ColorScale5To8[(pixel>>11)&0x1f]<<16) |
+         (g_ColorScale5To8[(pixel>>6)&0x1f]<<8) |
+          g_ColorScale5To8[pixel&0x1f];
+ return (g_ColorScale5To8[(pixel>>10)&0x1f]<<16) |
+        (g_ColorScale5To8[(pixel>>5)&0x1f]<<8) |
+         g_ColorScale5To8[pixel&0x1f];
+}
+
 DRESULT cis_GetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR *color)
 {
     CisSurface *pSurface;
@@ -1407,18 +1425,7 @@ DRESULT cis_GetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR *color)
         RETURN_ERROR(1, ClientDE::GetPixel, DE_ERROR);
 
     pixel = pBuffer[y * pSurface->m_Pitch + x];
-    if(g_pCisRenderStruct->GetBufferFormat())
-    {
-        *color = (g_ColorScale5To8[(pixel >> 10) & 0x1f] << 16) |
-                 (g_ColorScale5To8[(pixel >> 5) & 0x1f] << 8) |
-                  g_ColorScale5To8[pixel & 0x1f];
-    }
-    else
-    {
-        *color = (g_ColorScale5To8[(pixel >> 11) & 0x1f] << 16) |
-                 (g_ColorScale5To8[(pixel >> 6) & 0x1f] << 8) |
-                  g_ColorScale5To8[pixel & 0x1f];
-    }
+    *color = cis_ConvertWordToColor(pixel);
 
     g_pCisRenderStruct->UnlockSurface(pSurface->m_hBuffer);
     return LT_OK;
