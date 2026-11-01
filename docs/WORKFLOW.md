@@ -151,15 +151,31 @@ NOT_LINKED/IGNORED, verified vtables, relocations/data/IAT bindings and conflict
 of engverify or linker checks is part of consolidation. `--verify-only` is an intermediate dry
 run; running it immediately before publication repeats the same three builds. `--allow-neutral`
 permits source maintenance with every protection retained. Function `--rva IMAGE=0xRVA` remains
-available. Reviewed TU structure changes (split, merge, one TU's cflags) travel as a manifest delta: JSON
+available. Reviewed TU structure changes (split, merge, one TU's cflags, new locators) travel as a manifest delta: JSON
 {version 1, suite, base {manifest file: sha256}, ops set_flags/add_tu/move_functions/remove_tu/
-rename_functions, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and
+rename_functions/locate_functions, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and
 `promote.py --tu NAME WINNER --manifest-delta D.json` build the candidate and reproduction trees from the applied
 manifest, keep every protection, accept moved or renamed strict claims only at the same RVA/size/rank under the new
 identity (a rename's new symbol must be defined in the TU's text or include closure), let a listed function's
 NOT_LINKED/IGNORED row follow it only with the identical status/RVA/size, record the delta in the receipt and
 publish manifest and new sources in the same journal; a stale base refuses (scripts/agent/test_manifest_delta.py).
 Defines and generated-name (re:) facts still need hand integration.
+`locate_functions` {tu, module, functions {symbol: "0xRVA"}} declares native locators, in batch, for functions of that TU's
+object that have none: the linked copy of a duplicate COMDAT (engverify rejects every copy unless exactly one declared copy
+sits at the address) or the one address of a pattern that hits several. Give the evidence with the delta (the object's code
+range, its file-local data references, the call/vtable target); a locator is never a guess, and the gate still verifies the
+bytes at that address. Write the symbol as the suite's build resolves it (the engine and drivers builds match the emitted
+status symbol exactly, the renderer also resolves a plain name); it is stored as given. The op refuses a symbol that already
+has a locator in that TU and module (a plain name and its decorated symbol are one function; changing a locator is a
+protected RVA change), a not_linked/ignore symbol, an RVA that any function of the module already locates, a symbol located
+twice or also moved or renamed away from that TU by the delta (locate it in the receiving TU after the move), `re:` patterns
+and non-hex values. A located row may become strict (a gain); accepted rows, NOT_LINKED/IGNORED, vtables and the ledger stay
+protected, and the other objects' copies of the symbol may remain CONTENT_EQUIVALENT_AMBIGUOUS (no loss). The receipt lists
+the locators under `manifest_delta.located`. A locate-only delta changes no text: the candidate is the unchanged canonical
+TU source (`search.py --tu NAME recon/.../NAME.cpp --manifest-delta D.json`, then `promote.py --tu NAME
+recon/.../NAME.cpp --manifest-delta D.json`; the no-op edit is dropped and only the manifest and the accepted rows publish).
+Several TUs are one region and every located TU is claimed: `mkpatch.py noop.json --noop recon/.../A.cpp`, then
+`--tu A,B --patch noop.json`.
 `--patch` edits may touch the claimed TU texts, their private headers, shared headers of the include
 dependency graph and newly created headers that some manifest TU includes; region patches may also edit an
 existing header no TU includes yet when the patch makes it reachable; anything else is refused. A

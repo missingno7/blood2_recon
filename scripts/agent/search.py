@@ -39,13 +39,10 @@ def with_rvas(man, tu, sym, rvas):
     unless an overload makes the plain name ambiguous."""
     man = json.loads(json.dumps(man))
     t = next(x for x in man['translation_units'] if A.tu_key(x) == A.tu_key(tu))
-    plain = A.undecorate(sym, name_only=True) if sym.startswith('?') else sym
     for mod, rva in rvas.items():
         fs = t.setdefault('functions', {}).setdefault(mod, {})
-        key = sym
-        overloads = [k for k in fs if k.startswith('?') and k != sym and A.undecorate(k, name_only=True) == plain]
-        if plain != sym and plain in fs and not overloads:
-            key = plain
+        key = A.locator_key(fs, sym)            # the rule the locate_functions delta op shares
+        if key != sym:
             fs.pop(sym, None)                   # a decorated twin added before this rule existed
         fs[key] = '0x%x' % rva
     return man, t
@@ -415,7 +412,8 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
                           'ungated_work':meta.get('ungated_work'),'last_verified_checkpoint':'exploratory whole-module checks; no publication'}}
     path = K.write_receipt(receipt)
     out = {'result_file':str(path),'scope':scope['id'],'candidates':len(paths),
-           **({'manifest_delta':{'sha256':unit['sha256'],'identity_moves':len(moves),'kept_moves':len(kept)}} if unit else {}),
+           **({'manifest_delta':{'sha256':unit['sha256'],'identity_moves':len(moves),'kept_moves':len(kept),
+                                 'located':sum(len(x['functions']) for x in unit['located'])}} if unit else {}),
            'summaries':[{'variant':s.get('variant'),'stage':s.get('stage'),'error':s.get('error'),
                          'counts':{m:v['counts'] for m,v in s.get('feedback',{}).get('images',{}).items()},
                          'safe':s.get('feedback',{}).get('strict_safe_exploratory'),

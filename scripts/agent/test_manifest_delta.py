@@ -1,7 +1,7 @@
-"""OURS: manifest deltas (reviewed TU split / merge / per-TU flags): validation and application, scoped identity
-moves under the reviewed migration rule, scope/tree preparation and the promotion publish set with stubbed builds
-(no compiler runs).  python scripts/agent/test_manifest_delta.py [--fast]"""
-import json, os, shutil, sys, tempfile, unittest
+"""OURS: manifest deltas (reviewed TU split / merge / per-TU flags / renames / new locators): validation and
+application, scoped identity moves under the reviewed migration rule, scope/tree preparation and the promotion
+publish set with stubbed builds (no compiler runs).  python scripts/agent/test_manifest_delta.py [--fast]"""
+import collections, contextlib, io, json, os, shutil, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import agentlib as A
 import scratch as S
 import promote as P
+import mkpatch as MK
 
 FAST = '--fast' in sys.argv
 L = A.ledgercheck
@@ -26,6 +27,14 @@ SPLIT = [{'op': 'add_tu', 'before': ONE, 'tu': {'source': NEW, 'modules': ['a.re
                                                 'cflags': {'a.ren': '-O2', 'b.ren': '-O2'}}},
          {'op': 'move_functions', 'from': ONE, 'to': NEW, 'functions': ['g', 'k']},
          {'op': 'set_flags', 'tu': ONE, 'cflags': {'a.ren': '-O1 -Qip', 'b.ren': None}}]
+LOC = lambda tu, module, functions: {'op': 'locate_functions', 'tu': tu, 'module': module, 'functions': functions}
+# Plain keys (renderer style), decorated keys, a plain key beside a decorated overload of its name, protected facts.
+KEYED = dict(MAN, translation_units=[
+    {'source': ONE, 'modules': ['a.ren'], 'functions': {'a.ren': {'f': '0x10', '?o@@YAXH@Z': '0x20', 'p': '0x28',
+                                                                   '?p@@YAXF@Z': '0x2c', '?q@@YAXXZ': '0x30'}},
+     'not_linked': {'a.ren': ['n']}, 'ignore': {'a.ren': ['?i@@YAXXZ']}},
+    {'source': TWO, 'modules': ['a.ren', 'b.ren'], 'functions': {'a.ren': {'h': '0x70', 're:^___sti__two_cpp_': '0x78'}},
+     'not_linked': {'a.ren': ['re:^__[0-9a-f]+$']}}])
 
 
 def apply(ops, files=None, man=MAN, exists=EXISTS, others=(), **header):
@@ -155,6 +164,22 @@ class LoadTests(unittest.TestCase):
         (self.root / 'recon/renderer/manifest_extra.json').write_text('{"translation_units": []}\n')
         with self.assertRaisesRegex(ValueError, 'Stale manifest delta'):         # every manifest fragment is part of the base
             A.load_delta(self.delta(base={'recon/renderer/manifest.json': A.sha((self.root / 'recon/renderer/manifest.json').read_bytes())}), self.root)
+
+    def test_locate_only_delta_needs_no_files_and_states_each_symbol_once(self):
+        ops = [LOC(TWO, 'a.ren', {'?m@@YAXXZ': '0x40', 'ours_n': '0x44'})]
+        info = A.load_delta(self.delta(ops=ops, files={}), self.root)
+        self.assertEqual((info['files'], info['created'], info['touched']), ({}, [], [TWO]))
+        self.assertEqual(info['located'][0]['functions'], {'?m@@YAXXZ': '0x40', 'ours_n': '0x44'})
+        self.assertEqual(info['manifest']['translation_units'][1]['functions']['a.ren']['ours_n'], '0x44')
+        self.assertEqual(A.delta_record(info, {}, {})['located'], info['located'])
+        with self.assertRaisesRegex(ValueError, 'already has the locator'):      # refused when the delta loads
+            A.load_delta(self.delta(ops=[LOC(TWO, 'a.ren', {'h': '0x99'})], files={}), self.root)
+        path = self.delta(ops=ops, files={})
+        text = path.read_text()
+        self.assertIn('"ours_n": "0x44"', text)
+        path.write_text(text.replace('"ours_n": "0x44"', '"ours_n": "0x44", "ours_n": "0x48"'))   # json.loads would keep the last
+        with self.assertRaisesRegex(ValueError, 'states .*ours_n.* twice'):
+            A.load_delta(path, self.root)
 
 
 class MoveTests(unittest.TestCase):
@@ -372,6 +397,200 @@ class RenameTests(unittest.TestCase):
             shutil.rmtree(root, ignore_errors=True)
 
 
+class LocateTests(unittest.TestCase):
+    """locate_functions: declared native locators for functions that have none, in batch; nothing already declared changes."""
+
+    def test_adds_locators_in_order_and_reports_them(self):
+        before = json.dumps(MAN)
+        man, report = apply([LOC(TWO, 'a.ren', {'?m@@YAXXZ': '0x0040', 'ours_n': '0x44'}), LOC(ONE, 'b.ren', {'?m@@YAXXZ': '0x140'})])
+        self.assertEqual(json.dumps(MAN), before)                       # the input manifest is not mutated
+        one, two = man['translation_units'][:2]
+        self.assertEqual(list(two['functions']['a.ren'].items()), [('h', '0x30'), ('?m@@YAXXZ', '0x40'), ('ours_n', '0x44')])
+        self.assertEqual(one['functions']['b.ren'], {'f': '0x110', 'g': '0x120', '?m@@YAXXZ': '0x140'})
+        self.assertEqual(one['functions']['a.ren'], {'f': '0x10', 'g': '0x20'})
+        self.assertEqual(report['located'],
+                         [{'op': 1, 'tu': TWO, 'obj': 'two.obj', 'module': 'a.ren', 'functions': {'?m@@YAXXZ': '0x40', 'ours_n': '0x44'}},
+                          {'op': 2, 'tu': ONE, 'obj': 'one.obj', 'module': 'b.ren', 'functions': {'?m@@YAXXZ': '0x140'}}])
+        self.assertEqual([report[k] for k in ('touched', 'created', 'removed', 'deleted', 'moved', 'renamed')],
+                         [[TWO, ONE], [], [], [], [], []])
+        # The located facts are exactly the declared difference: nothing lost, nothing else added.
+        added = A._tu_facts(man['translation_units']) - A._tu_facts(MAN['translation_units'])
+        self.assertEqual(added, collections.Counter({('functions', 'a.ren', '?m@@YAXXZ', '0x40'): 1, ('functions', 'a.ren', 'ours_n', '0x44'): 1,
+                                                     ('functions', 'b.ren', '?m@@YAXXZ', '0x140'): 1}))
+        self.assertEqual(A._tu_facts(MAN['translation_units']) - A._tu_facts(man['translation_units']), collections.Counter())
+        # A TU without a function table gets one; the same symbol in another TU, an RVA of another image are other functions.
+        bare, _ = apply([LOC(ONE, 'a.ren', {'f': '0x10'})], man=dict(MAN, translation_units=[{'source': ONE, 'modules': ['a.ren']}]))
+        self.assertEqual(bare['translation_units'][0]['functions'], {'a.ren': {'f': '0x10'}})
+        man, _ = apply([LOC(TWO, 'a.ren', {'g': '0x50'}), LOC(ONE, 'b.ren', {'z': '0x10'})])
+        self.assertEqual((man['translation_units'][1]['functions']['a.ren']['g'], man['translation_units'][0]['functions']['b.ren']['z']),
+                         ('0x50', '0x10'))
+
+    def test_conservation_counts_exactly_the_located_facts(self):
+        real = A._locate
+
+        def extra(tus, t, *args):                              # defect: a fact the op does not declare
+            added = real(tus, t, *args)
+            t['not_linked'].setdefault('a.ren', []).append('?zz@@YAXXZ')
+            return added
+
+        def short(tus, t, mod, *args):                         # defect: a declared locator that is not in the manifest
+            added = real(tus, t, mod, *args)
+            del t['functions'][mod][next(iter(added))]
+            return added
+        for defect in (extra, short):
+            with self.subTest(defect=defect.__name__), mock.patch.object(A, '_locate', defect):
+                with self.assertRaisesRegex(ValueError, 'loses or duplicates TU facts'):
+                    apply([LOC(ONE, 'a.ren', {'?m@@YAXXZ': '0x40'})])
+
+    def test_keys_follow_the_with_rvas_rule(self):
+        import search as SE
+        tu = KEYED['translation_units'][0]
+        fs = tu['functions']['a.ren']
+        for sym, key in (('?f@@YAXXZ', 'f'),                   # the TU keys it plainly: that key (the op refuses it as located)
+                         ('?o@@YAXF@Z', '?o@@YAXF@Z'),         # no plain key: the symbol as given
+                         ('?p@@YAXH@Z', '?p@@YAXH@Z'),         # a plain key beside a decorated overload: the plain name is ambiguous
+                         ('r', 'r'), ('?r@@YAXXZ', '?r@@YAXXZ')):
+            with self.subTest(sym=sym):
+                self.assertEqual(A.locator_key(fs, sym), key)
+                _, t = SE.with_rvas(KEYED, tu, sym, {'a.ren': 0x99})
+                self.assertEqual(t['functions']['a.ren'][key], '0x99')
+        twin = {'source': ONE, 'modules': ['a.ren'], 'functions': {'a.ren': {'f': '0x10', '?f@@YAXXZ': '0x10'}}}   # a legacy twin
+        _, t = SE.with_rvas(dict(MAN, translation_units=[twin]), twin, '?f@@YAXXZ', {'a.ren': 0x99})
+        self.assertEqual(t['functions']['a.ren'], {'f': '0x99'})
+        man, _ = apply([LOC(TWO, 'a.ren', {'?w@@YAXH@Z': '0x50', '?w@@YAXF@Z': '0x54'})])          # overloads are not twins
+        self.assertEqual(list(man['translation_units'][1]['functions']['a.ren']), ['h', '?w@@YAXH@Z', '?w@@YAXF@Z'])
+        for sym in ('?o@@YAXF@Z', '?p@@YAXH@Z', '?r@@YAXXZ', 'r'):      # the op stores the symbol as given and never a twin
+            with self.subTest(located=sym):
+                man, report = apply([LOC(ONE, 'a.ren', {sym: '0x99'})], man=KEYED)
+                got = man['translation_units'][0]['functions']['a.ren']
+                self.assertEqual((list(got)[-1], got[sym], len(got), got['p']), (sym, '0x99', 6, '0x28'))
+                self.assertEqual(report['located'][0]['functions'], {sym: '0x99'})
+
+    def test_refusals(self):
+        far = lambda **more: dict(LOC(TWO, 'a.ren', {'z': '0x50'}), **more)
+        cases = [
+            ('unknown fields', [far(note='x')], MAN),
+            ('matches 0 manifest entries', [LOC('recon/renderer/x/none.cpp', 'a.ren', {'z': '0x50'})], MAN),
+            ('module must be', [LOC(TWO, 'b.ren', {'z': '0x50'})], MAN),             # TWO is not built into b.ren
+            ('module must be', [LOC(TWO, 'z.ren', {'z': '0x50'})], MAN),
+            ('module must be', [{'op': 'locate_functions', 'tu': TWO, 'functions': {'z': '0x50'}}], MAN),
+            ('hex RVAs', [LOC(TWO, 'a.ren', {})], MAN),
+            ('hex RVAs', [LOC(TWO, 'a.ren', ['z'])], MAN),
+            ('hex RVAs', [LOC(TWO, 'a.ren', {'z': 80})], MAN),
+            ('hex RVAs', [LOC(TWO, 'a.ren', {'z': '50'})], MAN),
+            ('hex RVAs', [LOC(TWO, 'a.ren', {'z': '0x'})], MAN),
+            ('hex RVAs', [LOC(TWO, 'a.ren', {'': '0x50'})], MAN),
+            ('hex RVAs', [LOC(TWO, 'a.ren', {' z': '0x50'})], MAN),
+            ('generated-name', [LOC(TWO, 'a.ren', {'re:^___sti__two_cpp_': '0x50'})], MAN),
+            ('names one function twice', [LOC(TWO, 'a.ren', {'z': '0x50', '?z@@YAXXZ': '0x54'})], MAN),
+            ('already has the locator', [LOC(ONE, 'a.ren', {'f': '0x99'})], MAN),            # a changed locator is a protected change
+            ('already has the locator', [LOC(ONE, 'a.ren', {'f': '0x10'})], MAN),            # and so is the same one stated again
+            ('already has the locator', [LOC(ONE, 'a.ren', {'?f@@YAXXZ': '0x99'})], MAN),    # the TU keys f plainly: no decorated twin
+            ('already has the locator', [LOC(ONE, 'a.ren', {'p': '0x99'})], KEYED),
+            ('already has the locator', [LOC(ONE, 'a.ren', {'q': '0x99'})], KEYED),          # a decorated key, the plain name
+            ('already has the locator', [LOC(ONE, 'a.ren', {'?q@@YAXXZ': '0x99'})], KEYED),
+            ('already has the locator', [LOC(TWO, 'a.ren', {'___sti__two_cpp_9f': '0x99'})], KEYED),   # a re: pattern locates it
+            ('NOT_LINKED/IGNORED', [LOC(ONE, 'b.ren', {'k': '0x99'})], MAN),
+            ('NOT_LINKED/IGNORED', [LOC(ONE, 'b.ren', {'?k@@YAXXZ': '0x99'})], MAN),
+            ('NOT_LINKED/IGNORED', [LOC(ONE, 'a.ren', {'?dup@@YAXXZ': '0x99'})], MAN),
+            ('NOT_LINKED/IGNORED', [LOC(ONE, 'a.ren', {'dup': '0x99'})], MAN),
+            ('NOT_LINKED/IGNORED', [LOC(ONE, 'a.ren', {'n': '0x99'})], KEYED),
+            ('NOT_LINKED/IGNORED', [LOC(ONE, 'a.ren', {'i': '0x99'})], KEYED),
+            ('NOT_LINKED/IGNORED', [LOC(TWO, 'a.ren', {'__1a2b3c': '0x99'})], KEYED),         # a re: pattern declares it absent
+            ('already the locator of f', [LOC(TWO, 'a.ren', {'z': '0x10'})], MAN),           # another TU of the module
+            ('already the locator of f', [LOC(TWO, 'a.ren', {'z': '0x010'})], MAN),          # spelled differently
+            ('already the locator of h', [LOC(ONE, 'a.ren', {'z': '0x30'})], MAN),
+            ('already the locator of z', [LOC(TWO, 'a.ren', {'z': '0x50', 'y': '0x50'})], MAN),      # within one op
+            ('already the locator of z', [LOC(TWO, 'a.ren', {'z': '0x50'}), LOC(ONE, 'a.ren', {'y': '0x50'})], MAN),   # across ops
+            ('not an image address', [LOC(TWO, 'a.ren', {'z': '0x0'})], MAN),
+            ('not an image address', [LOC(TWO, 'a.ren', {'z': '0x100000000'})], MAN),
+            ('a second time', [LOC(TWO, 'a.ren', {'z': '0x50'}), LOC(TWO, 'a.ren', {'z': '0x60'})], MAN),
+            ('a second time', [LOC(TWO, 'a.ren', {'z': '0x50'}), LOC(TWO, 'a.ren', {'?z@@YAXXZ': '0x60'})], MAN),
+            ('a second time', [LOC(TWO, 'a.ren', {'?z@@YAXXZ': '0x50'}), LOC(TWO, 'a.ren', {'z': '0x60'})], MAN),
+        ]
+        for message, ops, man in cases:
+            with self.subTest(message=message, ops=ops):
+                with self.assertRaisesRegex(ValueError, message):
+                    apply(ops, man=man)
+
+    def test_move_then_locate_in_the_receiving_tu(self):
+        move = {'op': 'move_functions', 'from': ONE, 'to': PART, 'functions': ['?m@@YAXXZ']}      # an emitted strict row, no facts
+        man, report = apply([move, LOC(PART, 'a.ren', {'?m@@YAXXZ': '0x60'})])
+        self.assertEqual(man['translation_units'][2]['functions'], {'a.ren': {'?m@@YAXXZ': '0x60'}})
+        self.assertEqual((report['moved'][0]['emitted_only'], report['touched'], report['located'][0]['obj']),
+                         (['?m@@YAXXZ'], [ONE, PART], 'one_part.obj'))
+        ledger = {'images': {'a.ren': [['one.obj', '?m@@YAXXZ', '0x60', 8, 'FUNCTION_MATCH_STRICT', ONE]]}}
+        self.assertEqual(A.delta_moves(dict(report, manifest=man), ledger),                 # the claim moves at the same RVA
+                         {('a.ren', 'one.obj', '?m@@YAXXZ'): (('a.ren', 'one_part.obj', '?m@@YAXXZ'), '0x60', 8)})
+        with self.assertRaisesRegex(ValueError, 'already has the locator'):                 # facts move with the function
+            apply([{'op': 'move_functions', 'from': TWO, 'to': ONE, 'functions': ['h']}, LOC(ONE, 'a.ren', {'h': '0x99'})])
+
+    def test_a_function_leaving_the_tu_is_never_located_there(self):
+        move = lambda s, src=ONE, dst=PART: {'op': 'move_functions', 'from': src, 'to': dst, 'functions': [s]}
+        rename = {'op': 'rename_functions', 'tu': ONE, 'renames': {'?m@@YAXXZ': '?mm@@YAXXZ'}}
+        here = LOC(ONE, 'a.ren', {'?m@@YAXXZ': '0x40'})
+        for message, ops in (('which this delta locates', [here, move('?m@@YAXXZ')]),
+                             ('which this delta locates', [here, move('m')]),                 # spelled plainly: the same function
+                             ('moves or is renamed away', [move('?m@@YAXXZ'), here]),
+                             ('moves or is renamed away', [move('h', TWO, ONE), LOC(TWO, 'a.ren', {'h': '0x99'})]),
+                             ('which this delta locates', [here, rename]),
+                             ('moves or is renamed away', [rename, here])):
+            with self.subTest(ops=ops):
+                with self.assertRaisesRegex(ValueError, message):
+                    apply(ops)
+        man, _ = apply([rename, LOC(ONE, 'a.ren', {'?mm@@YAXXZ': '0x40'})])                 # the new name is another symbol
+        self.assertEqual(man['translation_units'][0]['functions']['a.ren'], {'f': '0x10', 'g': '0x20', '?mm@@YAXXZ': '0x40'})
+        man, _ = apply([here, move('h', TWO, ONE)])                                          # other functions move freely
+        self.assertEqual(man['translation_units'][0]['functions']['a.ren'], {'f': '0x10', 'g': '0x20', '?m@@YAXXZ': '0x40', 'h': '0x30'})
+
+    def test_locate_in_a_tu_the_delta_creates(self):
+        man, report = apply([SPLIT[0], LOC(NEW, 'a.ren', {'?m@@YAXXZ': '0x60'})], {NEW: 'n.cpp'})
+        self.assertEqual(man['translation_units'][0]['functions'], {'a.ren': {'?m@@YAXXZ': '0x60'}})
+        self.assertEqual((report['created'], report['touched'], report['located'][0]['tu']), ([NEW], [], NEW))
+
+    def test_scope_moves_kept_and_record(self):
+        ops = [LOC(ONE, 'a.ren', {'?m@@YAXXZ': '0x40'}), LOC(TWO, 'a.ren', {'?n@@YAXXZ': '0x44'})]
+        man, report = apply(ops)
+        info = dict(report, manifest=man)
+        one, two = MAN['translation_units'][:2]
+        scope = {'id': ONE, 'kind': 'TU', 'tus': [one], 'functions': [], 'modules': {'a.ren': {}, 'b.ren': {}}}
+        with self.assertRaisesRegex(ValueError, 'outside the claimed scope'):               # every located TU is claimed
+            A.delta_scope(scope, info)
+        out = A.delta_scope(dict(scope, id='tuset', tus=[one, two]), info)
+        self.assertEqual([A.tu_key(t) for t in out['tus']], [ONE, TWO])
+        self.assertEqual((out['tus'][0]['functions']['a.ren']['?m@@YAXXZ'], out['created']), ('0x40', []))
+        self.assertEqual(A.delta_moves(info, MoveTests.LEDGER), {})                         # a locator moves no accepted claim
+        protected = {'a.ren': {'results': [KeptTests.row('one.obj', 'IGNORED', 32, rva='0x40')]}}
+        self.assertEqual(A.delta_kept(info, protected), {})                                  # nor a protected row
+        record = A.delta_record(dict(info, sha256='0' * 64, identity='1' * 64, value={'version': 1, 'ops': ops}, files={}), {}, {})
+        self.assertEqual((record['located'], record['touched'], record['identity_moves'], record['kept_moves']),
+                         (report['located'], [ONE, TWO], [], []))
+        self.assertEqual(json.loads(json.dumps(record))['content']['ops'], ops)             # receipts are JSON
+
+    def test_a_located_row_may_gain_and_every_protection_stays(self):
+        man, report = apply([LOC(TWO, 'a.ren', {'?m@@YAXXZ': '0x40'})])
+        scope = A.delta_scope({'id': TWO, 'kind': 'TU', 'tus': [MAN['translation_units'][1]], 'functions': [],
+                               'modules': {'a.ren': {}}}, dict(report, manifest=man))
+        row = lambda obj, func, status, rva=None, size=8: dict(obj=obj, func=func, status=status, size=size, **({'rva': rva} if rva else {}))
+        status = lambda *rows: {'a.ren': {'results': list(rows)}}
+        copy = lambda obj, st='CONTENT_EQUIVALENT_AMBIGUOUS', rva=None: row(obj, '?m@@YAXXZ', st, rva)
+        mine, peer = row('two.obj', '?h@@YAXXZ', 'EXACT_MATCH', '0x30', 16), row('one.obj', '?f@@YAXXZ', 'FUNCTION_MATCH_STRICT', '0x10', 12)
+        base = status(copy('two.obj'), copy('one.obj'), mine, peer)          # two copies of one function, neither located
+        gain = status(copy('two.obj', 'EXACT_MATCH', '0x40'), copy('one.obj'), mine, peer)
+        with mock.patch.object(L, 'recorded_migrations', return_value={}):
+            self.assertEqual(P.target_gate(base, gain, scope),                # the other object's copy stays ambiguous: no loss
+                             (['a.ren'], [], {'a.ren': {'gains': ['two.obj!?m@@YAXXZ'], 'losses': []}}))
+            self.assertEqual((P.protect(base, gain, scope), L.compare(base, gain)), ([], []))
+            wrong = status(copy('two.obj', 'UNPROVEN'), copy('one.obj'), mine, peer)       # nothing at the declared address
+            self.assertEqual(P.target_gate(base, wrong, scope)[:2], ([], []))              # no gain: promote asks --allow-neutral
+            self.assertEqual((P.protect(base, wrong, scope), L.compare(base, wrong)), ([], []))
+            lost = status(copy('two.obj', 'EXACT_MATCH', '0x40'), copy('one.obj'), mine, row('one.obj', '?f@@YAXXZ', 'CONTENT_EQUIVALENT_AMBIGUOUS'))
+            self.assertEqual(P.protect(base, lost, scope), ['a.ren one.obj!?f@@YAXXZ: FUNCTION_MATCH_STRICT -> CONTENT_EQUIVALENT_AMBIGUOUS'])
+            self.assertTrue(L.compare(base, lost))
+            moved = status(copy('two.obj', 'EXACT_MATCH', '0x40'), copy('one.obj'), row('two.obj', '?h@@YAXXZ', 'EXACT_MATCH', '0x34', 16), peer)
+            self.assertTrue(L.compare(base, moved))                                         # accepted rows keep RVA and size
+
+
 class ScopeTreeTests(unittest.TestCase):
     def test_scope_claims(self):
         split, report = apply(SPLIT, {NEW: 'n.cpp'})
@@ -413,6 +632,44 @@ class ScopeTreeTests(unittest.TestCase):
             self.assertEqual(files, {NEW: b'int g;\n'})
             with self.assertRaisesRegex(ValueError, 'require --patch'):
                 SE.region_candidate(root, split, dict(scope, created=[]), whole)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_a_locate_only_delta_takes_the_unchanged_source_as_candidate(self):
+        import search as SE
+        one, two = MAN['translation_units'][:2]
+        text = b'// text\nint x;\n'
+        root = Path(tempfile.mkdtemp(prefix='delta-locate-'))
+        try:
+            (root / 'recon/renderer/x').mkdir(parents=True)
+            for rel in (ONE, TWO):
+                (root / rel).write_bytes(text)
+            same = root / 'unchanged.cpp'
+            same.write_bytes(text)
+            modules = {'a.ren': {}, 'b.ren': {}}
+            # One TU: the canonical text is the candidate; the gate drops the no-op edit, only the manifest changes.
+            single, report = apply([LOC(ONE, 'a.ren', {'?m@@YAXXZ': '0x40'})])
+            (root / 'recon/renderer/manifest.json').write_text(json.dumps(single))
+            scope = A.delta_scope({'id': ONE, 'kind': 'TU', 'tus': [one], 'functions': [], 'modules': modules}, dict(report, manifest=single))
+            files, _, kind, artifact = SE.region_candidate(root, single, scope, same)
+            self.assertEqual((files, kind, artifact, (root / ONE).read_bytes()), ({}, 'region_source', None, text))
+            # Several TUs are one --patch region: a hash-checked edit that replaces a line by itself is dropped the same way.
+            both, report = apply([LOC(ONE, 'a.ren', {'?m@@YAXXZ': '0x40'}), LOC(TWO, 'a.ren', {'?n@@YAXXZ': '0x44'})])
+            (root / 'recon/renderer/manifest.json').write_text(json.dumps(both))
+            scope = A.delta_scope({'id': 'tuset', 'kind': 'TU', 'tus': [one, two], 'functions': [], 'modules': modules},
+                                  dict(report, manifest=both))
+            with self.assertRaisesRegex(ValueError, 'require --patch'):
+                SE.region_candidate(root, both, scope, same)
+            noop = root / 'noop.json'
+            with mock.patch.object(A, 'ROOT', root), contextlib.redirect_stdout(io.StringIO()):   # mkpatch.py --noop REL
+                MK.main([str(noop), '--noop', ONE])
+                (root / TWO).write_bytes(b'a\na\n')
+                with self.assertRaises(SystemExit):                          # no line of a text occurs exactly once
+                    MK.noop_edit(TWO)
+            self.assertEqual(A.read_json(noop), {'edits': [{'file': ONE, 'base_sha256': A.sha(text), 'old': '// text\n', 'new': '// text\n'}]})
+            files, _, kind, _ = SE.region_candidate(root, both, scope, noop, True)
+            self.assertEqual((files, kind), ({}, 'region_patch'))
+            self.assertEqual((root / ONE).read_bytes(), text)
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
@@ -541,6 +798,60 @@ class PromotionPublishTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'outside the claimed scope'):
                 other = next(u for u in A.manifest()['translation_units'] if A.tu_key(u) != A.tu_key(t))
                 P.promote(None, winner, tu_hint=A.tu_key(other), verify_only=True, allow_neutral=True, delta=delta('d5.json'))
+
+    def test_locate_only_delta_with_stubbed_builds(self):
+        """A locate-only delta with the unchanged canonical TU text as the candidate: the located row is the gain (no
+        --allow-neutral), only the manifest and the accepted rows publish, and the strict protections stay."""
+        ledger = L.load()
+        t, _, rows = self.pick(ledger)
+        mod, obj, sym, size = rows[0][0], A.tu_obj(t), '?ours_LocateSelftest@@YAXXZ', 12
+        rva = max(int(v, 16) for u in A.manifest()['translation_units'] for v in u.get('functions', {}).get(mod, {}).values()) + 0x100
+        winner, path = self.tmp / 'tu.cpp', self.tmp / 'locate.json'
+        winner.write_bytes((A.ROOT / t['source']).read_bytes())
+        path.write_text(json.dumps({'version': 1, 'suite': 'renderer', 'description': 'self-test locator', 'base': A.manifest_identity(),
+                                    'ops': [{'op': 'locate_functions', 'tu': A.tu_key(t), 'module': mod, 'functions': {sym: hex(rva)}}]}))
+        located = lambda status, **more: dict(obj=obj, func=sym, size=size, status=status, problems=[], **more)
+        base = L.expand(ledger)
+        base[mod]['results'].append(located('CONTENT_EQUIVALENT_AMBIGUOUS', hits=[], expected=None))   # emitted, in no manifest
+        gain = json.loads(json.dumps(base))
+        gain[mod]['results'][-1] = located('EXACT_MATCH', rva=hex(rva))
+        peer = next(r for r in gain[mod]['results'] if r['status'] in A.STRICT and r['obj'] != obj)
+        lost = json.loads(json.dumps(gain))
+        next(r for r in lost[mod]['results'] if r['obj'] == peer['obj'] and r['func'] == peer['func'])['status'] = 'CONTENT_EQUIVALENT_AMBIGUOUS'
+        built = []
+
+        def fake(candidate):
+            def build(root, pin_rev=None, **kw):
+                label = (Path(root) / '.label').read_text()
+                unit = next(u for u in A.suites.manifest('renderer', root)['translation_units'] if A.tu_key(u) == A.tu_key(t))
+                self.assertEqual(unit.get('functions', {}).get(mod, {}).get(sym), None if label == 'accept-base' else hex(rva))
+                self.assertEqual((Path(root) / t['source']).read_bytes(), winner.read_bytes())          # the text never changes
+                built.append(label)
+                return {'rc': 0, 'status': json.loads(json.dumps(base if label == 'accept-base' else candidate)),
+                        'objects': {}, 'log': '', 'seconds': 0, 'cache': {'hits': 0, 'misses': 0}, 'tools': {}}
+            return build
+
+        with mock.patch.object(S, 'build', side_effect=fake(gain)), \
+             mock.patch.object(P.T, 'publish', side_effect=AssertionError('verify-only must not publish')):
+            report = P.promote(None, winner, tu_hint=A.tu_key(t), verify_only=True, delta=path)
+        self.assertEqual(built, ['accept-base', 'accept-cand', 'accept-repro'])
+        record = report['manifest_delta']
+        self.assertEqual(record['located'], [{'op': 1, 'tu': A.tu_key(t), 'obj': obj, 'module': mod, 'functions': {sym: hex(rva)}}])
+        self.assertEqual((record['identity_moves'], record['kept_moves'], record['created'], record['files']), ([], [], [], {}))
+        self.assertEqual((report['verdict']['gained_in'], report['target'][mod]['gains']), ([mod], [obj + '!' + sym]))
+        self.assertEqual(report['region_feedback']['images'][mod]['items']['newly_strict'], [obj + '!' + sym])
+        self.assertEqual(report['region_feedback']['protected_failures'], [])
+        published = set(report['publish'])
+        self.assertTrue({'recon/renderer/manifest.json', 'recon/state/%s.tsv' % mod} <= published, published)
+        self.assertNotIn(t['source'], published)                  # only the manifest and the accepted rows are published
+        self.assertTrue(all(p.startswith(('recon/state/', 'analysis/')) or p == 'recon/renderer/manifest.json' for p in published), published)
+        for message, candidate in (('gains strictness in no module', base),       # nothing proven at the declared address
+                                   ('weakens|regressed', lost)):                    # a strict peer lost: the gate refuses the batch
+            with self.subTest(message=message):
+                with mock.patch.object(S, 'build', side_effect=fake(candidate)), \
+                     mock.patch.object(P.T, 'publish', side_effect=AssertionError('refused gate must not publish')):
+                    with self.assertRaisesRegex(RuntimeError, message):
+                        P.promote(None, winner, tu_hint=A.tu_key(t), verify_only=True, delta=path)
 
     def test_rename_with_stubbed_builds(self):
         ledger = L.load()

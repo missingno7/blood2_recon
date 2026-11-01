@@ -890,9 +890,9 @@ def overlay_body(root, man, tu, sym, body):
 
 
 # ------------------------------------------------------------------------------------------------
-# manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags, identity renames)
+# manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags, identity renames, new locators)
 
-DELTA_OPS = ('set_flags', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions')
+DELTA_OPS = ('set_flags', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions')
 PROTECTED = ('NOT_LINKED', 'IGNORED')                       # non-strict facts the gate keeps (promote.protect)
 TU_FACTS = ('functions', 'not_linked', 'ignore')           # per-module symbol facts, each owned by one TU
 TU_FIELDS = ('source', 'modules', 'functions', 'not_linked', 'ignore', 'include_dirs', 'defines', 'cflags',
@@ -925,6 +925,41 @@ def _delta_tu(man, ref, what):
 def _named(symbol, name):
     """Does a row SYMBOL carry the listed NAME (the decorated symbol itself, or a plain manifest name)?"""
     return symbol == name or not name.startswith('?') and undecorate(symbol, True) == name
+
+
+@functools.lru_cache(maxsize=None)
+def _plain(symbol):
+    """A manifest name without its decoration: the name of a decorated symbol, else the name itself."""
+    return undecorate(symbol, True) if symbol.startswith('?') else symbol
+
+
+def locator_key(fs, symbol):
+    """The key under which SYMBOL's locator belongs in FS (one module's {name: rva} of a TU): a function keyed by its
+    plain name (renderer manifests) keeps that single key and is never shadowed by a decorated twin, unless an overload
+    (another decorated key of that plain name) makes the plain name ambiguous; else the symbol itself. search.with_rvas
+    and the locate_functions delta op share this rule."""
+    plain = _plain(symbol)
+    if plain != symbol and plain in fs and not any(k.startswith('?') and k != symbol and _plain(k) == plain for k in fs):
+        return plain
+    return symbol
+
+
+def _twins(names, symbol):
+    """The NAMES that stand for SYMBOL's function: the symbol itself, its plain name, or a decorated symbol of that
+    plain name (two decorated symbols of one plain name are overloads, not twins)."""
+    decorated = symbol.startswith('?')
+    return [k for k in names if k == symbol or k.startswith('?') != decorated and _plain(k) == _plain(symbol)]
+
+
+def _twin_in(names, plains, symbol):
+    """_twins() against a set of NAMES whose decorated members have the plain names PLAINS (O(1) for long batches)."""
+    return symbol in names or (_plain(symbol) in names if symbol.startswith('?') else symbol in plains)
+
+
+def _placed_in(placed, tu, symbol):
+    """Did the delta already locate SYMBOL's function (any spelling) in some module of the TU keyed TU? PLACED:
+    {(TU key, module): (keys located, their decorated keys' plain names)}."""
+    return any(_twin_in(names, plains, symbol) for (u, _), (names, plains) in placed.items() if u == tu)
 
 
 def _tu_facts(tus):
@@ -970,6 +1005,65 @@ def _check_new_tu(man, t, what):
                          % (what, outside))
 
 
+def _locate(tus, t, mod, fns, what, placed, gone):
+    """The locate_functions op on TU T of the manifest TUS: add the locators FNS ({symbol: '0xRVA'}) of its module MOD as
+    new facts (refusals: see apply_delta). PLACED: what this delta located so far (_placed_in); GONE: the
+    (TU key, symbol) it moved or renamed away from a TU. Returns {key: normalized RVA} of the added locators."""
+    me, added = tu_key(t), {}
+    if not (isinstance(mod, str) and mod in t['modules']):
+        raise ValueError('Manifest delta %s: module must be an image %s is built into: %s' % (what, me, t['modules']))
+    if not (isinstance(fns, dict) and fns and all(isinstance(s, str) and s and s == s.strip() and isinstance(r, str) and
+                                                  re.fullmatch(r'0x[0-9a-fA-F]+', r) for s, r in fns.items())):
+        raise ValueError('Manifest delta %s: functions maps symbols to hex RVAs ("0x...")' % what)
+    if any(s.startswith('re:') for s in fns):
+        raise ValueError('Manifest delta %s: generated-name pattern %s names its own TU; use a reviewed migration'
+                         % (what, [s for s in fns if s.startswith('re:')][0]))
+    by_plain = collections.defaultdict(list)
+    for s in fns:
+        by_plain[_plain(s)].append(s)
+    twice = [s for p, g in by_plain.items() if p in fns and len(g) > 1 for s in g]
+    if twice:
+        raise ValueError('Manifest delta %s: %s names one function twice (a plain name and its decorated symbol)' % (what, twice[:3]))
+    fs = t.setdefault('functions', {}).setdefault(mod, {})
+    taken = {int(v, 16): '%s (%s)' % (k, tu_key(u)) for u in tus for k, v in u.get('functions', {}).get(mod, {}).items()}
+    plains = {_plain(k) for k in fs if k.startswith('?')}           # the decorated keys' plain names: a plain symbol's twins
+    patterns = [k for k in fs if k.startswith('re:')]
+    mine = placed.setdefault((me, mod), (set(), set()))
+    for s, r in fns.items():
+        rva = int(r, 16)
+        if _twin_in(*mine, s):
+            raise ValueError('Manifest delta %s: locates %s of %s in %s a second time; state one locator' % (what, s, mod, me))
+        if any(g[0] == me and _twins([g[1]], s) for g in gone):
+            raise ValueError('Manifest delta %s: %s moves or is renamed away from %s in this delta; locate it in the receiving '
+                             'TU (or under its new name) after that op' % (what, s, me))
+        for fact in ('not_linked', 'ignore'):
+            names = t.get(fact, {}).get(mod, [])
+            if _twins(names, s) or any(k.startswith('re:') and re.match(k[3:], s) for k in names):
+                raise ValueError('Manifest delta %s: %s is in the %s facts of %s in %s; protected NOT_LINKED/IGNORED rows are '
+                                 'never located' % (what, s, fact, mod, me))
+        key = locator_key(fs, s)
+        if key in fs:
+            have = key
+        elif not s.startswith('?') and s in plains:
+            have = next(k for k in fs if k.startswith('?') and _plain(k) == s)
+        else:
+            have = next((k for k in patterns if re.match(k[3:], s)), None)
+        if have is not None:
+            raise ValueError('Manifest delta %s: %s of %s in %s already has the locator %s = %s; changing a locator is a '
+                             'protected RVA change' % (what, s, mod, me, have, fs[have]))
+        if not 0 < rva < 1 << 32:
+            raise ValueError('Manifest delta %s: RVA %s of %s is not an image address' % (what, r, s))
+        if rva in taken:
+            raise ValueError('Manifest delta %s: RVA 0x%x of %s is already the locator of %s in %s' % (what, rva, s, taken[rva], mod))
+        fs[key] = added[key] = '0x%x' % rva
+        taken[rva] = '%s (%s)' % (key, me)
+        mine[0].add(key)
+        if key.startswith('?'):
+            plains.add(_plain(key))
+            mine[1].add(_plain(key))
+    return added
+
+
 def apply_delta(man, value, exists=lambda rel: False, others=()):
     """Apply a manifest delta's ordered ops to a copy of the suite manifest MAN (pure; load_delta reads the files).
     EXISTS(rel): that source exists in the canonical tree; OTHERS: the sources of the other suites' TUs.
@@ -980,7 +1074,13 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
              facts move verbatim; a listed function without facts is an emitted strict claim (delta_moves);
          remove_tu {tu, delete_source: bool} once the TU owns no facts;
          rename_functions {tu, renames: {old symbol: new symbol}}: identity corrections of accepted rows of that TU's
-             object (delta_moves); facts keyed by the old symbol (or its plain name) take the new one (plain name).
+             object (delta_moves); facts keyed by the old symbol (or its plain name) take the new one (plain name);
+         locate_functions {tu, module, functions: {symbol: "0xRVA"}}: new locators (declared native addresses) for functions
+             of that TU's object that have none, keyed like search.with_rvas (locator_key). Refused: a symbol that already
+             has a locator in that TU and module (a plain name and its decorated symbol are one function; changing a
+             locator is a protected RVA change), a not_linked or ignore fact, a re: pattern, an RVA that any function of the
+             module already locates (earlier ops included), a symbol located twice, a symbol the delta also moves or renames
+             away from that TU (locate it in the receiving TU, after the move). The locators are declared facts.
     files {published source: candidate path} holds exactly the sources of added TUs that do not exist yet.
     TUs are named by TU key or source path. Returns (applied manifest, report)."""
     if not isinstance(value, dict) or value.get('version') != 1 or not isinstance(value.get('ops'), list) or not value['ops']:
@@ -992,7 +1092,8 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
     out = json.loads(json.dumps(man))
     tus = out['translation_units']
     before, declared, listed, relabeled = _tu_facts(tus), collections.Counter(), set(), []
-    report = {'created': [], 'touched': [], 'removed': [], 'deleted': [], 'moved': [], 'renamed': []}
+    located_facts, placed, gone = collections.Counter(), {}, []   # declared like add_tu's facts, but not key-checked across TUs
+    report = {'created': [], 'touched': [], 'removed': [], 'deleted': [], 'moved': [], 'renamed': [], 'located': []}
 
     def touch(t):
         if tu_key(t) not in report['created'] + report['touched']:
@@ -1039,6 +1140,10 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
             if listed & set(syms):
                 raise ValueError('Manifest delta %s: moves %s a second time; state one move' % (what, sorted(listed & set(syms))))
             listed.update(syms)
+            away = [s for s in syms if _placed_in(placed, tu_key(src), s)]
+            if away:
+                raise ValueError('Manifest delta %s: moves %s, which this delta locates in %s; locate it in the receiving TU '
+                                 'after the move' % (what, away, tu_key(src)))
             emitted = []
             for s in syms:
                 if s.startswith('re:'):
@@ -1069,6 +1174,7 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
                     emitted.append(s)
             report['moved'].append({'op': n, 'from': tu_key(src), 'to': tu_key(dst), 'from_obj': tu_obj(src), 'to_obj': tu_obj(dst),
                                     'to_modules': list(dst['modules']), 'functions': list(syms), 'emitted_only': emitted})
+            gone.extend((tu_key(src), s) for s in syms)
             touch(src)
             touch(dst)
         elif kind == 'rename_functions':
@@ -1081,6 +1187,10 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
                 raise ValueError('Manifest delta %s: renames maps distinct symbols to distinct new ones (no chains, no re:)' % what)
             if any(r['tu'] == tu_key(t) and set(r['renames']) & set(renames) for r in report['renamed']):
                 raise ValueError('Manifest delta %s: renames a symbol of %s a second time' % (what, tu_key(t)))
+            away = [o for o in renames if _placed_in(placed, tu_key(t), o)]
+            if away:
+                raise ValueError('Manifest delta %s: renames %s, which this delta locates in %s; locate the new symbol after '
+                                 'the rename' % (what, away, tu_key(t)))
             plain = lambda s: undecorate(s, True) if s.startswith('?') else s
             for old, new in renames.items():
                 for fact in TU_FACTS:
@@ -1097,6 +1207,14 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
                                 v[v.index(k)] = nk
                             relabeled.append((fact, mod, k, nk, v[nk] if isinstance(v, dict) else None))
             report['renamed'].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'renames': dict(renames)})
+            gone.extend((tu_key(t), o) for o in renames)
+            touch(t)
+        elif kind == 'locate_functions':
+            _delta_fields(op, ('op', 'tu', 'module', 'functions'), what)
+            t = _delta_tu(out, op.get('tu'), what)
+            added = _locate(tus, t, op.get('module'), op.get('functions'), what, placed, gone)
+            located_facts.update(('functions', op['module'], k, v) for k, v in added.items())
+            report['located'].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'module': op['module'], 'functions': added})
             touch(t)
         else:
             _delta_fields(op, ('op', 'tu', 'delete_source'), what)
@@ -1112,7 +1230,7 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
             report['removed'].append(tu_key(t))
             if op.get('delete_source'):
                 report['deleted'].append(t['source'])
-    after, expected = _tu_facts(tus), before + declared
+    after, expected = _tu_facts(tus), before + declared + located_facts
     for fact, mod, k, nk, value in relabeled:
         expected[(fact, mod, k, value)] -= 1
         expected[(fact, mod, nk, value)] += 1
@@ -1123,7 +1241,8 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
     rvas = lambda c: collections.Counter((k[1], k[3]) for k, n in c.items() if k[0] == 'functions' for _ in range(n))
     new_keys = {k[:3] for k in declared} | {(fact, mod, nk) for fact, mod, _, nk, _ in relabeled}
     dup = sorted({'%s %s %s' % k for k in new_keys if any(o[:3] == k for o in before)})
-    dup += sorted('%s %s' % k for k, n in rvas(after).items() if n > max(1, rvas(before)[k]))
+    had = rvas(before)
+    dup += sorted('%s %s' % k for k, n in rvas(after).items() if n > max(1, had[k]))
     names = collections.Counter(tu_obj(t).lower() for t in tus) + collections.Counter(tu_key(t) for t in tus)
     dup += sorted(k for k, n in names.items() if n > 1)
     if dup:
@@ -1141,6 +1260,15 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
     return out, report
 
 
+def _once(pairs):
+    """json object_pairs_hook: a key stated twice is refused (json.loads would silently keep the last value, e.g. a
+    second RVA for one symbol of a locate_functions batch)."""
+    twice = sorted(k for k, n in collections.Counter(k for k, _ in pairs).items() if n > 1)
+    if twice:
+        raise ValueError('Manifest delta states %s twice' % twice[:4])
+    return dict(pairs)
+
+
 def load_delta(path, root=None):
     """Read and validate a reviewed manifest delta (apply_delta) of the selected suite against the current canonical
     manifest files: a delta whose `base` ({manifest path: sha256}) differs is stale and refused. Candidate files are
@@ -1148,7 +1276,7 @@ def load_delta(path, root=None):
     'manifest' (applied), 'files' {published source: bytes} and 'identity' (delta and file contents)."""
     root = Path(root or ROOT)
     raw = Path(path).read_bytes()
-    value = json.loads(raw.decode('utf-8-sig'))
+    value = json.loads(raw.decode('utf-8-sig'), object_pairs_hook=_once)
     if not isinstance(value, dict) or value.get('suite') != SUITE:
         raise ValueError('Manifest delta names suite %r; the selected suite is %s (--suite)'
                          % (value.get('suite') if isinstance(value, dict) else None, SUITE))
@@ -1280,12 +1408,14 @@ def delta_tree(root, info):
 
 
 def delta_record(info, moves, kept=None):
-    """Receipt form of an applied delta: its hashes and content, the new sources' hashes, the identity moves of accepted
+    """Receipt form of an applied delta: its hashes and content, the new sources' hashes, the locators it declares
+    ('located': {op, tu, obj, module, functions: {key: rva}} per locate_functions op), the identity moves of accepted
     rows [image, old object, old symbol, new object, new symbol, rva, size] and of protected rows [..., new symbol,
     status, rva, size]."""
     return {'sha256': info['sha256'], 'identity': info['identity'], 'content': info['value'],
             'manifest_sha256': sha((json.dumps(info['manifest'], indent=1) + '\n').encode()),
             'files': {rel: sha(b) for rel, b in info['files'].items()},
             **{k: info[k] for k in ('created', 'touched', 'removed', 'deleted')},
+            'located': info.get('located', []),
             'identity_moves': [[*k, *v[0][1:], v[1], v[2]] for k, v in sorted(moves.items())],
             'kept_moves': [[*k, *v[0][1:], *v[1:]] for k, v in sorted((kept or {}).items())]}
