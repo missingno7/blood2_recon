@@ -771,24 +771,31 @@ static int r_SizeAllLists()
 // space, then into every node's space as a 1024-scale vector (B2: one direction, one output list). Inline here (OURS
 // inference): as a plain static helper its expansion costs 297 > the 230 -Qip limit and stays a call, while native
 // expands it; as an inline clone it reproduces native's inline-argument group and the inverse-view/temp packets.
+// The light direction is a float array (OURS spelling; the released inline helpers take a DVector view of it).
+// Measured with the CSE region trace (2026-11-01): indexed stores and loads give native's x, z, y negation order and
+// the product rows that start with the operand already on the FP stack (z, then y, y); DVector member stores give
+// x, y, z and x-first products, in any statement order. Residue: the array's base address is an entry-hoisted
+// constant created after the object transform's, so its frame slot sorts before the transform's (native: after
+// the transform and delta).
 inline void r_TransformLightDirs()
 {
-    DVector lightDir, nodeDir;
+    float lightDir[3];
+    DVector nodeDir;
     DVector *pNodeDir = &nodeDir;   // OURS: the node direction's early reference (ICL-LOC-05), native frame order: light direction below it
     DMatrix *pPose;
     int *pScratch;
     uint32 i;
     float mag;
 
-    lightDir.x = -ours_ModelLightDirection.x;
-    lightDir.y = -ours_ModelLightDirection.y;
-    lightDir.z = -ours_ModelLightDirection.z;
-    MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, &lightDir);
+    lightDir[0] = -ours_ModelLightDirection.x;
+    lightDir[1] = -ours_ModelLightDirection.y;
+    lightDir[2] = -ours_ModelLightDirection.z;
+    MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, (DVector *)lightDir);
     pScratch = (int *)ours_ModelNormalScratch[0];
     pPose = (DMatrix *)ours_ModelPoseCurrent;
     for(i=ours_ModelCurrentData->countCC; i; i--)
     {
-        MatVMul_Transposed3x3(pNodeDir, pPose, &lightDir);
+        MatVMul_Transposed3x3(pNodeDir, pPose, (DVector *)lightDir);
         mag = (float)sqrt(VEC_MAGSQR(nodeDir));
         if(mag < 0.0001f || mag > 10000.0f)
         {
@@ -818,8 +825,9 @@ inline void r_TransformLightDirs()
 // inverse-view product stays a call, as native), g_pDirTransforms published before the clip-path MatMul, and the
 // warble/env-map callback selection. Native's g_DirTransformsSize, g_DirTransforms, g_pDirTransforms and
 // g_NormalTransformsSize are unit statics (glx GOTOFF): file-local in the retail one-object unit. Known residue
-// (measured, 2026-11-01): the light direction's three negations and its first matrix product are scheduled x,y,z where
-// native has x,z,y (r_TransformLightDirs, offsets 0xf89..0x1060).
+// (measured, 2026-11-01): the instruction sequence equals native (1,229 instructions); the light direction array's
+// frame slot sorts before the object transform's (native: after the transform and delta), which shifts the offsets
+// of the packets between them (254 differing bytes).
 static void ours_DrawModelBody(LTObject *object)
 {
     DMatrix transform;
