@@ -1,0 +1,102 @@
+Lane opus-iclids (hard tier, Claude Opus 5.5), 2026-11-01. ICL 3.0 operation ids: mechanism, model, application.
+Only the search.py receipt was written outside candidates/opus-iclids/. No promote, no git, no sub-agents, compiles
+sequential. The pinned compiler C:/tools/intel_cc_3.0_p98309/bin/mcpcom.exe (SHA-256 e91f52e238f8...890c9) was only
+read (capstone) and run unmodified under GDB (breakpoints, memory reads); traced objects reproduce the ordinary compile.
+
+RESULT: d3d.ren 0x26d0 r_DrawModelTrisClipped<TLVertex> 5 -> 0 differing bytes (newly strict, zero loss), designed
+from the model before compiling; 0x1000 43 -> 30.
+  winner:  candidates/opus-iclids/w1/d3d_model_draw.cpp (LF; sha256 de8610dc8310dea1...; base canonical da1058d3...)
+  receipt: recon/results/20261101T035100525127Z-opus-iclids-c131fd231647.json (round-1.json)  safe: true
+           d3d.ren newly_strict 1, unchanged_strict 4, improved 1 (0x1000), regressed 0, reference_failures 0;
+           d3d.ren@sdk24.2a unchanged_strict 1 (ColorChannelShift), 7 unchanged, regressed 0;
+           soft.ren@sdk24.2a 1 unchanged (NOT_LINKED colour helper), regressed 0.
+  promote: python scripts/agent/promote.py --suite renderer --tu d3d_model_draw.cpp candidates/opus-iclids/w1/d3d_model_draw.cpp
+  Change (both templates only, nothing shared; merges with lane sonnet-meshsubmit's 0x5250 work): the setup reads the
+  model through the existing typed view OursMeshModelData (unchanged): pModel->facesA4[...], ((UVPair_t*)pModel->
+  uvsA8)[frame*6], pModel->faceCountA0 instead of *(T*)(pModel + 0xa4/0xa8/0xa0). Same code; only the ids move.
+
+1. MECHANISM (compiler VAs of mcpcom.exe, not game RVAs; names below are OURS descriptions except pass names, which
+   are the compiler's own strings in its pass descriptors)
+ a. Operation table = generic indexed vector at 0x7f7b00 {+8 table of {ptr,next} pairs, +0xc capacity, +0x10 max id,
+    +0x14 free-list head, +0x18 count}. alloc 0x40c1d0: pops the head (id returned through the out pointer at
+    0x40c219); free 0x40c2a0: pushes the id (LIFO). Growth 0x40c220 chains the new slots ascending, so ids are fresh
+    and ascending only until the first free. Statement construction 0x526580 calls alloc (return 0x5265f2). Each
+    routine starts from a fresh table: IL0->IL1 conversion numbers statements in source order (id 0 = ENTRY).
+ b. Address constants: VOGEN (array/aggregate address) is created at the first reference to the packet and inserted
+    right after ENTRY, so the entry block lists VOGENs in reverse creation order (later-referenced packet first).
+ c. Phase-2 driver 0x54fb00..0x550449 (pre-phase2 dump at 0x54fb1e, pre-phase3 at 0x55043d) runs passes through
+    0x531e70 (descriptor {name, fn}; analyses through 0x531e20). Id-moving passes in order (traced):
+    IL2_Expand_Entries_And_Returns (new ops), RVD_Find_Register_Variables (each register-variable SSTORE is freed and
+    its replacement re-allocated with the same id, placed after the NEXT statement's expression: this is what plants
+    a low id inside an otherwise ascending run, e.g. pPseudoIndices' 19 after pTri's ops 20..27), DCR_Remove_Dead_Code
+    (frees dead ops, e.g. the empty DVector ctor this-stores), CSE_Eliminate_Common_Subexpressions (descriptor
+    0x787018, run twice back to back from 0x54ff90 and 0x550084), PRE_Eliminate, IL2_Expand_Calls,
+    IL2_Expand_Arithmetic_Ops, QLOOPOP_Insert (these take leftover ids).
+ d. CSE, per region (extended block; the entry region = entry block + loop-test block): frees every statement in
+    block order, then re-emits the region's DAG (allocation call chain 0x5b15c0/0x5b15f0 <- 0x5aff46 <- 0x5af6c1 <-
+    0x5afbdc); each new op pops the free list, so CSE#1 reverses the ids and CSE#2 reverses them back:
+        final op k of the region (k-th emitted by CSE#2) = L[m - n1 + k]
+    L = the region's statement ids just before CSE#1 (length m), n1 = ops CSE#1 emitted. Ids are matched from the
+    END of the region. Leftover ids L[1..m-n1] (ENTRY, VOGENs, dead stores) go to later regions/passes.
+ e. Frame packets are then allocated by ascending lowest surviving op id (ICL-LOC-04/05). So the slot order of the
+    entry-block address constants is decided by WHICH L positions their emission slots align with, i.e. by
+    c = m - n1 and by the descents RVD put into L, not by declaration, first use or the VOGEN ids themselves.
+
+2. MODEL AND VALIDATION (tools/opids.py on tools/trace.py logs; per-op check of the formula + packet order)
+  micro/two.cpp post (while(n--)) c=8: 13/15 ops (the region-closing IF is allocated before trailing ops but placed
+    last: only the first two ids swap), packets a=4 < b=8 = measured (a 0x8, b 0x14).
+  micro/two.cpp old  (while(n), tail --n) c=6: 14/14 ops, b=6 < a=7 = measured. The two loop forms differ only by a
+    2-op shift of c; the sol-slots "one recycled low id" pair is explained without new constructs.
+  0x26d0 canonical c=22: 25/25 ops; shift table: d=-2 is the only small shift giving pVerts < rhw < vertBuffer.
+    Prediction for typed field reads (3 GADDs removed from L, one before and two after RVD's 19): pVerts=19, rhw=25,
+    vertBuffer=27. Measured exactly that (pVerts 0x18, rhw 0x24, vertBuffer 0x30), 0x26d0 0 bytes; traced winner
+    c=19, 25/25 ops.
+  r_DrawSprite canonical (drawsprite.obj) c=5: 24/25 ops (LENTRY takes leftover 464); every address constant takes
+    the VOGEN id 3 places later in L = the opus-sprite observation; that lane's "offset 5 reproduces both native
+    orders" is d=+2.
+  0x1000 canonical: same entry region as 0x26d0 (the typed change fixes its swap too, measured).
+  Failures/limits: the model needs the trace (L and n1), it does not predict CSE's DAG linearization (emission order)
+  nor ids taken by later passes; for regions other than the entry one, leftovers of earlier regions can intervene.
+
+3. PER TARGET
+  0x26d0 clipped: 5 -> 0, strict (above).
+  0x1000 biased: 43 -> 30 with the same change. Remaining: (a) vTemp (12 bytes, scalar-replaced into three field
+    packets, lowest ids 618/621/623 at its copy, line 399) ranks after d3d_ClipPolygon's pVerts/nVerts (lowest refs
+    are the tail loads 448/450); native has vTemp first (0xbbdc) -> vTemp needs a reference below 448 or the clip
+    locals' tail loads must go later; (b) loop-tail UV cursor update order (+0x18 updates, spill slots 0xbc30..0xbc38).
+  model_InterpolateDVertices 0x3f200: 6 unchanged. Ids fully explained by the window (loop region: 87 freed, 41
+    emitted, CSE#2 41/41), but the residue is store ORDER, i.e. CSE's emission order, which the id model does not
+    decide: pre-phase2 packed[0]'s ASTORE uses the VOGEN temp t85 directly (first reference in the loop), packed[2]
+    and packed[1] use ASSIGN copies of it; after CSE only packed[0] has ILFLOAT before its ST (145, 81) and the code
+    generator emits each ST/fild-temp pair reversed. Native needs packed[2] in packed[0]'s shape. Not tried further.
+  r_DrawSprite: 554 unchanged. Requirement derived: c must grow by 2 in the entry region, i.e. two more pre-CSE ops in
+    its tail (after the address constants' window: the pFrame / m_pAnimation statements, L = ..., 1, 2, 3380, 4, 5, 6)
+    that CSE#1 removes, or CSE#1 emitting two fewer ops there. Shogo Linux r_DrawSprite (elfdis, 0x2a458) keeps the
+    same pFrame-local statement shape, so the extra ops are not visible there.
+  d3d_PageInLightmaps: not attempted (time box).
+
+4. DRAFT KB RULE (id-less; ICL 3.0 -O2 -Qip; tier MICRO + renderer trace; extends ICL-LOC-04/05)
+  Title: Entry-block address constants take the ids of the pre-CSE region, matched from the region's end.
+  Symptom: two arrays/aggregates swapped in the frame; declaration, first use and loop-form tweaks inert or random.
+  Construct: CSE runs twice; each run frees a region's statements in order and re-emits its DAG from a LIFO id list,
+    so op k of the final region gets L[m - n1 + k] (L = statement ids before the first CSE, m = |L|, n1 = ops the first
+    CSE emitted). Low recycled ids inside L come from register-variable stores (re-allocated with the same id after
+    the next statement). Every op that exists before CSE and is folded by it (byte-offset address additions, dead
+    or redundant loads) shifts the alignment by one; ops removed after the low id shift the address constants onto it.
+  Experiment: trace (or count) the entry region, compute which shift d of c gives the native packet order, then find
+    the genuine source spelling that adds/removes |d| folded ops after the low id (here typed field loads instead of
+    pointer+offset casts: three fewer GADDs).
+  Not when: the residue is store order inside one region (CSE emission order decides, not the ids); ids taken by
+    later passes (PRE, call/arithmetic expansion).
+
+5. NEXT STEPS
+  - Promote w1 (command above). Lane sonnet-meshsubmit may rebase onto it (template-only hunks).
+  - r_DrawSprite: search genuine entry statements with two extra CSE-folded ops in the region tail (opids.py shows c
+    directly; strict target c=7 with the same address-constant emission).
+  - 0x1000 vTemp / 0x3f200 packed[2]: read CSE's DAG emission order at 0x5af6c1/0x5aff46 (trace emission with the op
+    kind of each popped id) to get the linearization rule; then the store-order cases become predictable too.
+
+FILES (candidates/opus-iclids/): w1/ (winner), round-1.json, mkw1.py, v1.py (variants), var/ obj/ (scratch builds,
+  IR logs), tools/trace.py (GDB event tracer), tools/evsum.py (per-pass alloc/free), tools/opids.py (model),
+  tools/var.py, tools/pk.py (packets by offset), tools/mcp.py (static helpers), tools/rc.py, rcl.py (scratch compare),
+  trace/{two,base,w1,pose,sprite}.* (events, compiler output with graphs), micro/two.cpp, base*/ (canonical copies).
