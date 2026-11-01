@@ -8,10 +8,10 @@ The living strategy is `docs/STRATEGY.md`.
 
 | Image | Start of campaign | Now | Change |
 |---|---|---|---|
-| Client.exe | 2,244 / 344,986 B | 2,278 / 355,882 B | +34 / +10,896 B |
+| Client.exe | 2,244 / 344,986 B | 2,286 / 358,314 B | +42 / +13,328 B |
 | Server.dll | 1,651 / 188,186 B | 1,678 / 189,199 B | +27 / +1,013 B |
-| d3d.ren | 352 / 194,784 B | 379 / 244,176 B | +27 / +49,392 B |
-| d3d.ren@sdk24.2a (reference) | 247 / 76,576 B | 259 / 86,352 B | +12 / +9,776 B |
+| d3d.ren | 352 / 194,784 B | 383 / 250,688 B | +31 / +55,904 B |
+| d3d.ren@sdk24.2a (reference) | 247 / 76,576 B | 264 / 93,136 B | +17 / +16,560 B |
 | soft.ren / soft SDK / softsnd / ima | 154 / 139 / 182 / 90 | unchanged | |
 
 No strict row was lost; every promotion went through the full three-build all-eight gate.
@@ -46,6 +46,13 @@ By 09:30:
 - The model fog sampler closed.
 - The clipper twins are retired, and the new delta tooling is done: per-module moves and renames, templates, drop_modules.
 Distinct now: d3d.ren 299 (+17, +47,280 B), SDK 237 (+8, +9,056 B); Client and Server unchanged since 06:00.
+By 13:00 (Codex-only workers from about 10:45):
+- Retail closures: the translucent world-model list, dynamic world light, lightmap placement and page-in.
+- Client: seven clientde_impl_sys surfaces and con_RenderCommand.
+- SDK closures: DrawSolidWorldModels, the model shadow finalizer and PageInLightmaps.
+- Maintenance: DrawModelBody (27 B), d3d_Init (18 B), SDK r_DrawSky (2 B).
+- Gate: declare_not_linked (ten renderer copies declared), c2trace for the drivers suite, and a line-ending churn refusal.
+Distinct now: Client 2,131 (+37, +13,008 B), Server 1,504, d3d.ren 303 (+21, +53,792 B), SDK 241 (+12, +15,232 B).
 
 ## What closed, and why (shared causes first)
 
