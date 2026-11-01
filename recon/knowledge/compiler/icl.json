@@ -130,6 +130,37 @@
    "keywords": "context independent names path"
   },
   {
+   "id": "ICL-CTX-04",
+   "section": "context",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "any"
+   },
+   "title": "Float literal pool entries outlive their uses; late 0.0/1.0 lead each routine's packet",
+   "symptoms": {},
+   "symptom": "A routine is byte-equal in code but fails on its .data1 bindings: its float literal references are one dword off against native, and neighbours that share the pool lose their bindings too.",
+   "construct": "Float constant pool construction (mcpcom P98309: IL2_Expand_Constant creator 0x5e9bf0; IL2_Expand_Arithmetic_Ops creator 0x5db5a0, per-routine cache 0x7f7140/0x7f7148, reset 0x5d0910).",
+   "explanation": "Each new float constant value of a routine gets one .data1 entry, deduplicated per routine and kept in IL block order. Arithmetic lowering adds at most one 0.0 (from a negation) and one 1.0 (from a reciprocal, explicit 1.0f / x included) per routine. These late entries go to the head of the routine's packet, newest first. Entries stay when the code stops reading them: a constant later stored or compared as an integer immediate (*p = 1.0f, x > 1.0f), a reciprocal phase 3 turns back into a division (x * (1/y) -> x / y), or a dropped use. x * 1.0f and x / 1.0f create no entry. Discarded out-of-line copies of inline helpers keep their packets as well. Packets follow the compile order of ICL-CTX-02.",
+   "experiment": "Compare the /FAs listing (packet names _2_<routine>_2il2floatpacket_N; late entries are the high N at the head) with the native pool, entry by entry. Then trace creation order (docs/experiments/2026-10-31-campaign/tools/iclids/trace3.py). An extra or missing unread entry points to a constant whose use disappears, or to a helper copy compiled at that place (-mIPOPT_trace=3 lists the out-of-line copies).",
+   "not_when": "Integer immediates and fld1/fldz loads need no pool entry of their own; a used constant that is present in both pools is not this case.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "micro lit.cpp: *p = 1.0f and x > 1.0f keep an unread entry; x*1.0f and x/1.0f create none; x*(1/y) -> x/y leaves the head 1.0 unread",
+      "image": "pinned ICL 3.0 micro",
+      "ref": "docs/experiments/2026-10-31-campaign/lanes/opus-iclids-3.txt"
+     },
+     {
+      "function": "r_DrawSprite: code byte-equal, native pool has one more unread 1.0 at 0x58f98 (between the rotatable sprite's packet and r_DrawSprite's own), so three neighbours lose their bindings",
+      "image": "d3d.ren 0x58f80..0x58f9c",
+      "ref": "docs/experiments/2026-10-31-campaign/lanes/opus-iclids-3.txt"
+     }
+    ]
+   },
+   "keywords": "float literal pool .data1 packet constant unread reciprocal fld1 fldz il2floatpacket binding dword shift"
+  },
+  {
    "id": "ICL-LOC-01",
    "section": "locals",
    "tier": "PROVEN",

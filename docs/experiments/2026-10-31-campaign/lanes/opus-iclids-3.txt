@@ -1,0 +1,63 @@
+Lane opus-iclids, round 3 (Claude Opus 5.5), 2026-11-01. The extra unread 1.0 in front of r_DrawSprite's literals.
+Writes: only candidates/opus-iclids/ (no search run: no safe candidate). No promote, no git. mcpcom.exe read with
+capstone and run unmodified under GDB (tools/trace3.py, trace3r.py); diagnostic only.
+
+RESULT: mechanism of float literal pool entries found and proven on a micro; the extra native entry is located and
+narrowed to two source mechanisms, but the genuine construct is NOT identified in the time box. w2/drawsprite.cpp stays
+code-exact (r_DrawSprite 0 bytes) and unsafe (.data1 binding conflict), so no search and no promote command.
+
+1. HOW ICL 3.0 ALLOCATES .data1 FLOAT ENTRIES (compiler VAs; descriptions OURS)
+  a. IL2_Expand_Constant (pass descriptor 0x787078): every float constant operand still in the IL calls 0x5e9bf0, which
+     looks the value up in a per-routine table (0x40aba0, table [0x788890]) and creates il2floatpacket_N /
+     il2floatvar_N+1 only for a new value (counter 0x7f7190). Entries are kept in creation (IL walk, block) order.
+  b. IL2_Expand_Arithmetic_Ops (0x787084): lowering creates late constants through 0x5db5a0: float 0.0 (negation as
+     0-x) and float 1.0 (reciprocal 1/x, also for an explicit `1.0f / x`, which never reaches step a). They are cached
+     per routine (float 0.0 0x7f7140, 1.0 0x7f7148; double 0.0 0x7f713c, 1.0 0x7f7144; all reset at 0x5d0910 when the
+     pass starts on a routine), so a routine has at most ONE late float 0.0 and ONE late float 1.0. Late entries are
+     placed in front of the step-a entries, newest first: r_DrawSprite = [1.0 (98), 0.0 (88), 362.04, 7, 2, 10,
+     0.00204, 0, 1.9, 0.1, -20, 1.0, 255] (/FAs listing _2_24_; trace/lit.e3, litr.e3).
+  c. An entry stays in .data1 even when the final code never loads it: float constants stored to memory or compared
+     become integer immediates (mov [m],3f800000h; cmp eax,3f800000h); phase 3 folds x*(1/y) back into x/y (r_DrawSprite's
+     late 1.0 is unread); a later dead-code pass can remove the last use.
+  Micro proof (micro/lit.cpp, /FAs): `1.0f/x` -> late 1.0 loaded by fld; `x*1.0f`, `x/1.0f`, `(float)i*1.0f` -> no entry;
+  `*p = 1.0f` -> entry + `mov [eax],1065353216` (entry unread); `x > 1.0f` -> entry + integer cmp (unread);
+  `p->rhw=1.0f; p->tu=0.0f; p->tv=1.0f` -> entries 1.0 and 0.0, code uses `mov edx,1065353216` only; `-x` -> late 0.0.
+
+2. WHERE THE EXTRA NATIVE ENTRY IS
+  Native .data1 of the unit (base 0x58f48): identical to ours up to r_DrawRotatableSprite's packet 0x58f80..0x58f94
+  [1.0 late, 0.0 late, 2.0, 0.0, -1.0, 0.01] (ours 0x38..0x4c, same references); then native 0x58f98 1.0 (EXTRA),
+  0x58f9c 1.0 (= our r_DrawSprite late 1.0), 0x58fa0 0.0 (late 0.0, read by r_DrawSprite) ... 0x58fcc 255. No code in
+  the whole native unit 0x2e460..0x32c60 reads 0x58f98/0x58f9c or uses 3f800000h immediates or fld1.
+  Excluded: an extra entry inside r_DrawSprite's own packet (its step-a part equals native entry for entry; a second late
+  1.0 is impossible because of the per-routine cache), and the d3d_SpritePreFrame/d3d_ProcessSprite pair that native
+  places in the code gap 0x30580..0x30630 (genuinely part of the sprite unit, cf. LithTech drawsprite.cpp; integer only).
+  Remaining explanations (one entry, value 1.0, unread, between the rotatable's packet and r_DrawSprite's):
+   (A) a 7th step-a entry of r_DrawRotatableSprite: a float 1.0 constant reached by IL2_Expand_Constant after the
+       d3d_ClipSprite 0.01 test (IL blocks after 152), whose use vanishes later (store/compare as immediate, dead, folded);
+   (B) the packet of an out-of-line copy compiled between the two routines: a discarded copy of an inline helper whose
+       only literal is a late 1.0 (a reciprocal), compiled right after its owning routine like w_GetLightVal's copy
+       [1.0] at 0x58f7c (e.g. MatVMul_InPlace_H `1.0f / w`, inlined by TransformClipProject in the rotatable; ours
+       compiles no such copy).
+  The Shogo Linux rotatable stores 1.0f (quaternion w, matrix m[3][3]) but B2 calls d3d_SetupTransformation, and the
+  Mac TLVertex ctor has no constants, so neither gives (A) directly.
+
+3. PER TARGET
+  r_DrawSprite (d3d.ren 0x307b0): code 554 -> 0 with w2 (round 2), pool off by one entry: unsafe. SDK rows unchanged.
+  No search run this round (no candidate fixes the pool); last search: recon/results/20261101T042526324215Z-opus-iclids-
+  ff2ed3e74fab.json, safe false.
+
+4. DRAFT KB RULE (id-less, ICL 3.0)
+  Title: Float literal pool entries outlive their uses; late 0.0/1.0 lead each routine's packet.
+  Construct: IL2_Expand_Constant gives each new float constant value of a routine one .data1 entry, in IL order;
+    arithmetic lowering adds at most one late 0.0 (negation) and one late 1.0 (reciprocal) per routine, placed first.
+    Entries remain when the code later stores/compares the constant as an integer immediate, folds x*(1/y) into x/y, or
+    drops the use; discarded inline-helper copies keep their packets too.
+  Symptom: a byte-equal routine fails on .data1 binding (one dword shift); experiment: /FAs listing (packet names
+    _2_<routine>_2il2floatpacket_N; late = high N at the head) against the native pool, then trace3.py for creation order.
+
+5. NEXT STEP
+  Discriminate (A)/(B): run trace3.py on the sprite TU with -mIPOPT_trace=3 to list the out-of-line copies the inliner
+  compiles around r_DrawRotatableSprite (a copy with a lone late-1.0 packet right after it = (B)); for (A), log the
+  IL2_Expand_Constant creations of the rotatable (trace3 C2 rows) for candidate genuine forms of its post-clip code.
+
+FILES: tools/trace3.py, tools/trace3r.py, micro/lit.cpp (+.asm/.log), trace/lit.*, trace/litr.*.
