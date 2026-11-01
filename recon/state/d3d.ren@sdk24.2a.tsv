@@ -108,6 +108,7 @@ d3d_list_device_caps.obj	?d3d_ListDeviceCaps@@YAXXZ	0x1adf0	1024	EXACT_MATCH	rec
 d3d_model_backend.obj	?ours_ReadModelState27@@YAKXZ	0x27b30	48	EXACT_MATCH	recon/renderer/d3d/d3d_model_backend.cpp
 d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xfde0	96	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?MatVMul_InPlace_3x3@@YAXPAUDMatrix@@PAV?$_CVector@M@@@Z	0x106a0	64	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?d3d_DrawModel@@YAXPAULTObject@@@Z	0x13b70	96	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_InvokeModelHook_010630@@YAXXZ	0x106e0	80	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_IsModelVisible@@YAHPAULTObject@@PAK@Z	0x13a60	272	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp

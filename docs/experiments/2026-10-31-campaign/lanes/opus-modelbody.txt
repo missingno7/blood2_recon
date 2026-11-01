@@ -1,0 +1,96 @@
+Lane opus-modelbody (hard tier, Claude Opus 5.5), 2026-11-01 00:25-01:15. d3d.ren model draw body and dynamic lightmap
+builder, Intel C++ 3.0 (retail) / 2.4 (SDK 24.2a). Nothing outside candidates/opus-modelbody/ was edited except the two
+search.py receipts. No promote, no git, no sub-agents. Base: canonical HEAD 8ccd0e65 (d3d_model_core.cpp eed5837b..,
+d3d_dynamic_lightmap.cpp bc89d555..).
+
+RESULT
+  Target 1 ours_DrawModelBody: completed at the native extent; safe package, +1 strict row per image (see below).
+    receipt (winner, round 2): recon/results/20261101T000210228610Z-opus-modelbody-0cddb5a44038.json  safe: true
+      d3d.ren: newly strict 1, 14 strict retained, improved_non_strict 1 (the body), regressed 0, reference failures 0,
+      structural 0, binding conflicts none. d3d.ren@sdk24.2a: newly strict 1, 7 retained, reference failures 0.
+      Newly strict (both images): d3d_model_core.obj!?MatVMul_InPlace_3x3@@YAXPAUDMatrix@@PAV?$_CVector@M@@@Z = the native
+      COMDAT copy at d3d.ren 0x105f0 / SDK 0x106a0, directly before this unit's first function 0x10630; today it is
+      claimed by appheaders_inl_o1.obj, so it is a duplicate-copy row (ownership evidence for the model unit, not new
+      distinct coverage). The inline r_TransformLightDirs clone is what emits it.
+      SDK "regressed 1" = the SDK body on the stock comparator, which has no SDK inventory extent and scores only the
+      emitted range (3091 over 4336 B -> 3674 over 5376 B); on the full native extent (0x11250..0x13a60, 10256 B) it
+      improves: positional 9011 -> 8554, matched insns 881 -> 1037.
+    round 1 (subset, safe, no strict change): recon/results/20261031T234948259333Z-opus-modelbody-fbb17343a681.json
+    winner: candidates/opus-modelbody/winner/d3d_model_core.cpp (LF, sha256 a125e0af..; base eed5837b..)
+    promote: python scripts/agent/promote.py --suite renderer --tu d3d_model_core.cpp candidates/opus-modelbody/winner/d3d_model_core.cpp
+      (add --allow-neutral if the gate counts the duplicate COMDAT row as no gain)
+  Target 2 d3d_BuildLightmap: blocked for promotion (needs an owner asm decision); diagnostic progress only.
+
+BYTES (retail d3d.ren 0x11230, native 4943 B + 1 pad = 1229 insns; positional differing bytes over the full extent,
+difflib-matched instructions; tools/vr.py)
+  canonical : emitted 4064 B, differing 3756, matched  707 (57.5%)
+  round 1   : emitted 4944 B, differing 2954, matched 1082 (88.0%); call structure equal to native
+  winner    : emitted 4944 B, differing 2954, matched 1110 (90.3%); + inline r_TransformLightDirs (inline-argument group,
+              inverse-view and temp packets at native offsets)
+  diagnostic (statics, see 3; not promotable): 4912 B, differing 738, matched 1141 (92.8%)
+  diagnostic (+ r_TransformLightDirs forced inline by -mIPOPT_inline_max_stats=400; never a candidate): 734 / 1169 (95.1%)
+  BuildLightmap retail 0x361f0 (1908 B + pad): canonical 1312 B / 1817 / 61 of 543 (11.2%); asm diagnostic 1728 B / 1608 /
+  163 (30.0%). SDK 0x30420: 1861 / 71 -> 1800 / 157.
+
+1. WHY THE BODY WAS 879 B SHORT (traced: tools/iptrace.py, -mIPOPT_trace=3/8)
+  MatMul costs 566 (stmt 19 + expr 547); the canonical body's own cost was 710, so ICL -Qip pass 1 (own sites latest block
+  first: full-transform C, view A, inverse-view B) inlined only C and called A and B; native inlines C and A and calls B
+  (0xfb60). Shogo Linux glx.ren r_DrawModelObject (same algorithm, symbols) gives the original structure:
+  - static int r_SizeAllLists() (glx STB_LOCAL; has a loop -> expanded by the pass-2 heuristic, cost 137 <= 230) takes
+    the sizing code out of the body's pass-1 cost;
+  - the object transform is the inline d3d_SetupTransformation of lt1_object_transform.h; its clone holds the 195-cost
+    quaternion expansion, so the body fits both MatMul expansions while B is refused (2041+ > 2000), as native.
+  - The header's non-inline quat_ConvertToMatrix declaration makes ICL emit the discarded out-of-line copy whose packet
+    (1.0 2.0 1.0 0.0) now leads the unit's .data1 and equals native 0x57194..0x571a3 (1.0 2.0 1.0 0.0), consistent with the unit pool
+    binding 16 bytes earlier than the canonical's 0x571a4 (search: no binding conflict). Evidence that the original
+    unit had this declaration context. The body's own 11-entry pool is unchanged (= native).
+  Further glx statement forms (each measured): publish order tracker/model/instance (first diff 5 -> 129),
+  g_pDirTransforms published before the clip-path MatMul, warble/env-map callback selection as the jumped-to then-parts
+  (ICL-ORD-02), hidden-node loop entered on the field test. Inert: negation order of the light direction (4 orders),
+  TBAA probe (capacity global as int).
+
+2. REMAINING RESIDUE OF THE WINNER (all in d3d_model_core.cpp)
+  a. Unit statics (main residue, shared cause): glx accesses g_DirTransformsSize, g_DirTransforms, g_pDirTransforms and
+     g_NormalTransformsSize GOTOFF (static); B2 keeps them at the head of the unit's storage (0x52340..0x5234c). Making the
+     four static (diagnostic diag/d3d_model_core_statics_probe.cpp, breaks the other TUs' externs) removes the sizing
+     reload, the dalloc-pair schedule and the full/clip MatMul schedules: 2954 -> 738 differing. Making only the two
+     core-only ones static is worse (p2). d3d_ModelTerm (d3d_model_shadow_helpers.cpp) and d3d_ModelInit
+     (d3d_model_module_lifecycle.cpp) write two of them, so this needs the native unit merge: core + shadow helpers +
+     term + sti + d3d_ModelInit. 0x12c10's pool continues the sti's .data1 at 0x57254 (not 16-aligned), which indicates ModelInit
+     is in the same object (a deferred function after the sti, ICL-CTX-02), not "the next unit" as the lifecycle
+     comment says (unverified). The SDK 24.2a pool blocker of the merge (shadow-helpers header) still applies.
+  b. Light-direction packets: native dir 0x90 / invView 0x9c / temp 0xdc / node 0xe8 / nResult 0xf4.. (automatic
+     offsets). As a plain static helper (glx form) the expansion costs 297 > 230 and stays a call; as an inline helper
+     (winner) the leading group (FillDwords args 0x20, RoundFloatToInt copies 0x30/0x38/0x40), invView and temp are
+     native; dir and node stay swapped (ICL-LOC-04: the inlined MatVMul_Transposed3x3 binds &nodeDir with a low op id,
+     285, &lightDir late, 1723), which also shifts nResult by 12.
+
+3. TARGET 2 d3d_BuildLightmap: FINDINGS AND BLOCKER
+  - Sibling identified: Shogo glx.ren r_LightData(WorldPoly_t*, WORD*, long, long, long, WORD*, long) 0x2cb20 (GLOBAL),
+    with r_InitSaturateTable / g_SaturateTable / g_ClampTable. Algorithm (native B2 decoded): U/V texel steps
+    U * (1/|U| * 20 * 1/|U|); per light radius^2 and 1/radius^2, 565 hard colour, channel weights (2c-255)<<16, fast flag
+    (g_CV_FastLight || flags & 0x10); light-relative origin; squared distance walked by finite differences of
+    |P|^2, |P+V|^2, |P+2V|^2 (rows) and |P+U|^2, |P+2U|^2 (pixels); fast loop writes the hard colour, smooth loop
+    sat = g_SaturateTable[(1 - d*inv)*63], channel += high dword of sat*weight, clamp table, 565 store; next lights read
+    the written page (pData = pData2). No-light case: one memcpy(pData2, pData, w*h*2) (inline rep movsd/movsb).
+  - Native has an EBP frame with mov-saved callee registers and the multiply as `mov eax,[a]; imul dword [b];
+    mov [res], edx` on memory homes: the inline-assembler pattern (ICL-INL-03; same prologue as the asm-using strict
+    r_SpriteColor, ClipNear..ClipFar, d3d_TransferTexture). C `(__int64)a*b >> 32` compiles to __allmul/__allshr calls
+    and an ESP frame (variant l1). With a three-line asm helper (diag/d3d_dynamic_lightmap_asm_diag.cpp) the frame/
+    prologue and the U/V block match: 1817 -> 1608 differing, 61 -> 163 matched.
+  - BLOCKER: introducing that asm needs an owner decision and an approved_directives.tsv row (asm rule 2026-10-13);
+    not searched. The C form (l1) is worse positionally (1990), so no non-asm maintenance package is offered.
+  - Next: frame packet order (vU at -0x104 native vs -0x100), the per-light precomputation schedule and pool
+    (native 1.0, 20.0, 1.0, 63.0 floats; distances are floats spilled as qwords).
+
+4. NEXT STEPS
+  - Merge the native model unit (core + shadow helpers + term/sti + d3d_ModelInit) with the four glx statics; needs the
+    SDK 24.2a body/pool first (its draw body inlines the hook dispatch three times).
+  - Owner decision on the BuildLightmap fixed-multiply asm helper (evidence above), then continue from the diag file.
+  - KB candidates: (a) ICL -Qip pass-1 budget: a body's own cost decides which equal-cost inline sites survive; moving
+    loop-bearing code into a static helper (pass 2) frees budget (body 0x11230). (b) A non-inline redeclaration of an
+    __inline function emits the discarded out-of-line copy and its .data1 packet (native-confirmed here).
+
+FILES: winner/ (package), diag/ (non-promotable probes), var/ (all variants: v1..v5, c1, c2, e1, p1..p5, pe1, n_*, l1..l5b
+  with their spec .py files), tools/ (rc.py, vr.py, closeness.py, sbs.py, ourdis.py, natdis.py, iptrace.py, symtab.py,
+  mkv.py), nat/ (native and Shogo glx listings), trace/ (inliner traces), obj/, round-1.json.

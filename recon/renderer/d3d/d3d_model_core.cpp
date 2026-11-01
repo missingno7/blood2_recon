@@ -285,6 +285,7 @@ void __fastcall d3d_TransformModelVertWarble(DVector *pSrc, TLVertex *pDest, DMa
 #include "matrix_ops.h"
 #include "../../../recon/libs/lt1quat/quat_lt1.h"
 #include "../../../recon/engine/DE/win/counter.h"
+#include "lt1_object_transform.h"
 
 struct OursModelData;
 struct OursModelAnim;
@@ -667,10 +668,130 @@ inline void ours_FillDwords(void *pDest, uint32 value, uint32 count)
     }
 }
 
+// SIBLING_GUIDED: Shogo Linux glx.ren r_SizeAllLists (static; FALSE when an allocation fails, the failing list's
+// size is zeroed except for the three light-direction buffers). Expanded into the body by -Qip.
+static int r_SizeAllLists()
+{
+    uint32 i;
+
+    if(ours_ModelCurrentData->count90 > ours_ModelBufferCapacity90)
+    {
+        dfree(ours_ModelNodeVisibility);
+        ours_ModelNodeVisibility = (uint8 *)dalloc(ours_ModelCurrentData->count90 * 4);
+        if(!ours_ModelNodeVisibility)
+        {
+            ours_ModelBufferCapacity90 = 0;
+            return 0;
+        }
+        ours_ModelBufferCapacity90 = ours_ModelCurrentData->count90;
+    }
+    if(ours_ModelCurrentData->count94 > ours_ModelBufferCapacity94A)
+    {
+        dfree(ours_ModelBuffer94A);
+        ours_ModelBuffer94A = dalloc(ours_ModelCurrentData->count94 * 32);
+        if(!ours_ModelBuffer94A)
+        {
+            ours_ModelBufferCapacity94A = 0;
+            return 0;
+        }
+        ours_ModelBufferCapacity94A = ours_ModelCurrentData->count94;
+    }
+    if(ours_ModelCurrentData->count94 > ours_ModelBufferCapacity94B)
+    {
+        dfree(ours_ModelBuffer94B);
+        ours_ModelBuffer94B = dalloc(ours_ModelCurrentData->count94 * 4);
+        if(!ours_ModelBuffer94B)
+        {
+            ours_ModelBufferCapacity94B = 0;
+            return 0;
+        }
+        ours_ModelBufferCapacity94B = ours_ModelCurrentData->count94;
+    }
+    if(ours_ModelCurrentData->countCC > ours_ModelBufferCapacityCC)
+    {
+        dfree(ours_ModelPoseBufferA);
+        ours_ModelPoseBufferA = dalloc(ours_ModelCurrentData->countCC * 64);
+        if(!ours_ModelPoseBufferA)
+        {
+            ours_ModelBufferCapacityCC = 0;
+            return 0;
+        }
+        ours_ModelBufferCapacityCC = ours_ModelCurrentData->countCC;
+    }
+    if(ours_ModelCurrentData->countCC > ours_ModelBufferCapacityCCPair)
+    {
+        dfree(ours_ModelPoseBufferC);
+        dfree(ours_ModelPoseBufferB);
+        ours_ModelPoseBufferB = dalloc(ours_ModelCurrentData->countCC * 64);
+        ours_ModelPoseBufferC = dalloc(ours_ModelCurrentData->countCC * 64);
+        if(!ours_ModelPoseBufferB || !ours_ModelPoseBufferC)
+        {
+            ours_ModelBufferCapacityCCPair = 0;
+            return 0;
+        }
+        ours_ModelBufferCapacityCCPair = ours_ModelCurrentData->countCC;
+        for(i=0; i < 3; i++)
+        {
+            dfree(ours_ModelNormalScratch[i]);
+            ours_ModelNormalScratch[i] = dalloc(ours_ModelCurrentData->countCC * 12);
+            if(!ours_ModelNormalScratch[i])
+                return 0;
+        }
+    }
+    return 1;
+}
+
+// SIBLING_GUIDED: Shogo Linux glx.ren r_TransformLightDirs (static there): the model light direction into camera
+// space, then into every node's space as a 1024-scale vector (B2: one direction, one output list). Inline here (OURS
+// inference): as a plain static helper its expansion costs 297 > the 230 -Qip limit and stays a call, while native
+// expands it; as an inline clone it reproduces native's inline-argument group and the inverse-view/temp packets.
+inline void r_TransformLightDirs()
+{
+    DVector lightDir, nodeDir;
+    DMatrix *pPose;
+    int *pScratch;
+    uint32 i;
+    float mag;
+
+    lightDir.x = -ours_ModelLightDirection.x;
+    lightDir.y = -ours_ModelLightDirection.y;
+    lightDir.z = -ours_ModelLightDirection.z;
+    MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, &lightDir);
+    pScratch = (int *)ours_ModelNormalScratch[0];
+    pPose = (DMatrix *)ours_ModelPoseCurrent;
+    for(i=ours_ModelCurrentData->countCC; i; i--)
+    {
+        MatVMul_Transposed3x3(&nodeDir, pPose, &lightDir);
+        mag = (float)sqrt(VEC_MAGSQR(nodeDir));
+        if(mag < 0.0001f || mag > 10000.0f)
+        {
+            nodeDir.x = 1.0f;
+            nodeDir.y = 0.0f;
+            nodeDir.z = 0.0f;
+        }
+        else
+        {
+            VEC_MULSCALAR(nodeDir, nodeDir, 1.0f / mag);
+        }
+        pScratch[0] = RoundFloatToInt(nodeDir.x * 1024.0f);
+        pScratch[1] = RoundFloatToInt(nodeDir.y * 1024.0f);
+        pScratch[2] = RoundFloatToInt(nodeDir.z * 1024.0f);
+        pScratch += 3;
+        ++pPose;
+    }
+}
+
 // BINARY_DECOMPILED, B2 +0x11230 (static: pure -Qip register entry, object in EAX, called from d3d_DrawModel).
 // Publishes the current object/tracker/model, picks the LOD frame from the camera distance, sets up the
 // frame lighting, grows the per-model scratch buffers, builds the object transform (handedness flipped), blends
 // the pose, transforms the model light direction into every node and hands off to the mesh pass 0x29190.
+// SIBLING_GUIDED (Shogo Linux glx.ren r_DrawModelObject, same algorithm): publish order tracker/model/instance,
+// the r_SizeAllLists helper, the object transform through the inline d3d_SetupTransformation (its clone holds the
+// quaternion expansion, so the -Qip pass-1 budget keeps the view and full-transform MatMul expansions while the
+// inverse-view product stays a call, as native), g_pDirTransforms published before the clip-path MatMul, and the
+// warble/env-map callback selection. Known residue (lane opus-modelbody, measured): native's g_DirTransformsSize,
+// g_DirTransforms, g_pDirTransforms and g_NormalTransformsSize are unit statics (glx GOTOFF), which needs the model
+// unit merged with the term/init functions; the light-direction and node-direction packets are swapped.
 static void ours_DrawModelBody(LTObject *object)
 {
     DMatrix transform;
@@ -686,8 +807,8 @@ static void ours_DrawModelBody(LTObject *object)
     uint8 *pHidden;
 
     ours_ModelCurrentTracker = &object->tracker;
-    ours_ModelCurrentObject = object;
     ours_ModelCurrentData = object->tracker.model;
+    ours_ModelCurrentObject = object;
     if((g_CV_EnvMapAll || (object->flags & 0x20)) && g_CV_EnvMapEnable && g_pStruct->m_pEnvMapTexture)
         ours_ModelFeatureMode = 1;
     else
@@ -732,70 +853,8 @@ static void ours_DrawModelBody(LTObject *object)
     if((int)(ours_ModelFrame * 2) >= (int)ours_ModelCurrentData->limitA0)
         return;
 
-    if(ours_ModelCurrentData->count90 > ours_ModelBufferCapacity90)
-    {
-        dfree(ours_ModelNodeVisibility);
-        ours_ModelNodeVisibility = (uint8 *)dalloc(ours_ModelCurrentData->count90 * 4);
-        if(!ours_ModelNodeVisibility)
-        {
-            ours_ModelBufferCapacity90 = 0;
-            return;
-        }
-        ours_ModelBufferCapacity90 = ours_ModelCurrentData->count90;
-    }
-    if(ours_ModelCurrentData->count94 > ours_ModelBufferCapacity94A)
-    {
-        dfree(ours_ModelBuffer94A);
-        ours_ModelBuffer94A = dalloc(ours_ModelCurrentData->count94 * 32);
-        if(!ours_ModelBuffer94A)
-        {
-            ours_ModelBufferCapacity94A = 0;
-            return;
-        }
-        ours_ModelBufferCapacity94A = ours_ModelCurrentData->count94;
-    }
-    if(ours_ModelCurrentData->count94 > ours_ModelBufferCapacity94B)
-    {
-        dfree(ours_ModelBuffer94B);
-        ours_ModelBuffer94B = dalloc(ours_ModelCurrentData->count94 * 4);
-        if(!ours_ModelBuffer94B)
-        {
-            ours_ModelBufferCapacity94B = 0;
-            return;
-        }
-        ours_ModelBufferCapacity94B = ours_ModelCurrentData->count94;
-    }
-    if(ours_ModelCurrentData->countCC > ours_ModelBufferCapacityCC)
-    {
-        dfree(ours_ModelPoseBufferA);
-        ours_ModelPoseBufferA = dalloc(ours_ModelCurrentData->countCC * 64);
-        if(!ours_ModelPoseBufferA)
-        {
-            ours_ModelBufferCapacityCC = 0;
-            return;
-        }
-        ours_ModelBufferCapacityCC = ours_ModelCurrentData->countCC;
-    }
-    if(ours_ModelCurrentData->countCC > ours_ModelBufferCapacityCCPair)
-    {
-        dfree(ours_ModelPoseBufferC);
-        dfree(ours_ModelPoseBufferB);
-        ours_ModelPoseBufferB = dalloc(ours_ModelCurrentData->countCC * 64);
-        ours_ModelPoseBufferC = dalloc(ours_ModelCurrentData->countCC * 64);
-        if(!ours_ModelPoseBufferB || !ours_ModelPoseBufferC)
-        {
-            ours_ModelBufferCapacityCCPair = 0;
-            return;
-        }
-        ours_ModelBufferCapacityCCPair = ours_ModelCurrentData->countCC;
-        for(i=0; i < 3; i++)
-        {
-            dfree(ours_ModelNormalScratch[i]);
-            ours_ModelNormalScratch[i] = dalloc(ours_ModelCurrentData->countCC * 12);
-            if(!ours_ModelNormalScratch[i])
-                return;
-        }
-    }
+    if(!r_SizeAllLists())
+        return;
 
     if(ours_ModelClipScale & 0x40)
     {
@@ -805,36 +864,8 @@ static void ours_DrawModelBody(LTObject *object)
 
     // The object transform, then the handedness change (negated third column).
     pTransform = &transform;
-    {
-        float *pRotation = (float *)&ours_ModelCurrentObject->rotation;
-        DVector *pScale = &ours_ModelCurrentObject->scale;
-        DVector *pPos = &ours_ModelCurrentObject->position;
-        DMatrix *pMat = pTransform;
-
-        if(pRotation[0] > 100000.0f || pRotation[0] < -100000.0f)
-            pRotation[0] = 0.0f;
-        if(pRotation[1] > 100000.0f || pRotation[1] < -100000.0f)
-            pRotation[1] = 0.0f;
-        if(pRotation[2] > 100000.0f || pRotation[2] < -100000.0f)
-            pRotation[2] = 0.0f;
-        if(pRotation[3] > 100000.0f || pRotation[3] < -100000.0f)
-            pRotation[3] = 1.0f;
-
-        quat_ConvertToMatrix(pRotation, pMat->m);
-
-        pMat->m[0][0] *= pScale->x;
-        pMat->m[1][0] *= pScale->x;
-        pMat->m[2][0] *= pScale->x;
-        pMat->m[0][1] *= pScale->y;
-        pMat->m[1][1] *= pScale->y;
-        pMat->m[2][1] *= pScale->y;
-        pMat->m[0][2] *= pScale->z;
-        pMat->m[1][2] *= pScale->z;
-        pMat->m[2][2] *= pScale->z;
-        pMat->m[0][3] = pPos->x;
-        pMat->m[1][3] = pPos->y;
-        pMat->m[2][3] = pPos->z;
-    }
+    d3d_SetupTransformation(&ours_ModelCurrentObject->position, (float *)&ours_ModelCurrentObject->rotation,
+        &ours_ModelCurrentObject->scale, pTransform);
     transform.m[0][2] = -transform.m[0][2];
     transform.m[1][2] = -transform.m[1][2];
     transform.m[2][2] = -transform.m[2][2];
@@ -857,8 +888,8 @@ static void ours_DrawModelBody(LTObject *object)
 
     if(g_ClipMask & 0x3f)
     {
-        MatMul(&finalTransform, &g_ViewParams.m_mView, pTransform);
         ours_ModelPoseCurrent = ours_ModelCurrentData->arrayC8;
+        MatMul(&finalTransform, &g_ViewParams.m_mView, pTransform);
     }
     else
     {
@@ -873,38 +904,12 @@ static void ours_DrawModelBody(LTObject *object)
         ours_ModelCurrentTracker->currentFrame, ours_ModelCurrentTracker->blend, &finalTransform,
         (DMatrix *)ours_ModelCurrentData->arrayC8);
 
-    // The model light direction, into camera space and then into every node's space as a 1024-scale vector.
-    lightDir.x = -ours_ModelLightDirection.x;
-    lightDir.y = -ours_ModelLightDirection.y;
-    lightDir.z = -ours_ModelLightDirection.z;
-    MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, &lightDir);
-    pScratch = (int *)ours_ModelNormalScratch[0];
-    pPose = (DMatrix *)ours_ModelPoseCurrent;
-    for(i=ours_ModelCurrentData->countCC; i; i--)
-    {
-        MatVMul_Transposed3x3(&nodeDir, pPose, &lightDir);
-        mag = (float)sqrt(VEC_MAGSQR(nodeDir));
-        if(mag < 0.0001f || mag > 10000.0f)
-        {
-            nodeDir.x = 1.0f;
-            nodeDir.y = 0.0f;
-            nodeDir.z = 0.0f;
-        }
-        else
-        {
-            VEC_MULSCALAR(nodeDir, nodeDir, 1.0f / mag);
-        }
-        pScratch[0] = RoundFloatToInt(nodeDir.x * 1024.0f);
-        pScratch[1] = RoundFloatToInt(nodeDir.y * 1024.0f);
-        pScratch[2] = RoundFloatToInt(nodeDir.z * 1024.0f);
-        pScratch += 3;
-        ++pPose;
-    }
+    r_TransformLightDirs();
 
     ours_FillDwords(ours_ModelNodeVisibility, 0x01010101, ours_ModelCurrentData->count90);
-    pHidden = ours_ModelCurrentObject->hiddenNodes;
-    if(pHidden)
+    if(ours_ModelCurrentObject->hiddenNodes)
     {
+        pHidden = ours_ModelCurrentObject->hiddenNodes;
         while(*pHidden != 0xff)
         {
             ours_ModelNodeVisibility[*pHidden] = 0;
@@ -912,23 +917,23 @@ static void ours_DrawModelBody(LTObject *object)
         }
     }
 
-    if(!ours_ModelForceHookMode)
+    if(ours_ModelForceHookMode)
     {
-        if(!ours_ModelFeatureMode)
-            ours_ModelHookDispatch((void *)&d3d_CopyNoExtra, (void *)&d3d_TransformModelVert,
-                (void *)&d3d_CopyNoExtra);
-        else
-            ours_ModelHookDispatch((void *)&d3d_CopyNoExtra, (void *)&d3d_TransformModelVert,
+        if(ours_ModelFeatureMode)
+            ours_ModelHookDispatch((void *)&d3d_ResetModelWarble, (void *)&d3d_TransformModelVertWarble,
                 (void *)&ours_ModelHookTarget_10de0);
+        else
+            ours_ModelHookDispatch((void *)&d3d_ResetModelWarble, (void *)&d3d_TransformModelVertWarble,
+                (void *)&d3d_CopyNoExtra);
     }
     else
     {
-        if(!ours_ModelFeatureMode)
-            ours_ModelHookDispatch((void *)&d3d_ResetModelWarble, (void *)&d3d_TransformModelVertWarble,
-                (void *)&d3d_CopyNoExtra);
-        else
-            ours_ModelHookDispatch((void *)&d3d_ResetModelWarble, (void *)&d3d_TransformModelVertWarble,
+        if(ours_ModelFeatureMode)
+            ours_ModelHookDispatch((void *)&d3d_CopyNoExtra, (void *)&d3d_TransformModelVert,
                 (void *)&ours_ModelHookTarget_10de0);
+        else
+            ours_ModelHookDispatch((void *)&d3d_CopyNoExtra, (void *)&d3d_TransformModelVert,
+                (void *)&d3d_CopyNoExtra);
     }
 
     ours_DrawModelMeshes(pTransform);
