@@ -238,69 +238,76 @@ inline int r_GetTriClipStatus(uint32 clipMask, uint32 *outClipMask, DVector *pV1
 
 #define TRI_FACING() (vec1.y * vec2.x - vec1.x * vec2.y)
 
-// OURS: the batch flush (name OURS; an inline helper: B2 calls GetColorShift at every one of its expansions, which
-// ICL's default heuristic does only for call sites outside loops, i.e. inside a helper body). Count 1500 is folded at
-// the first site of each template.
+// Genuine name from glx.ren r_MaskVertColors(TLVertex*, unsigned long) (Shogo Linux: computes the three shifts of the
+// current instance colour, then shifts every vertex of the run). Inline here: B2 has no out-of-line copy, evaluates the
+// run pointer and count before the GetColorShift calls (inline-argument copies) and calls the shift's register entry
+// 0x5214 at every flush site (lane opus-draw2). Loop statement form measured (while + separate decrement); OURS.
 template<class V>
-inline void r_FlushModelVerts(V *pVerts, int nVerts, int bDecal)
+inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 {
-	int i;
+	uint32 rShift, gShift, bShift;
 
-	g_nModelTrisDrawn += nVerts / 3;
-	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, TLVERTEX_FORMAT, pVerts, nVerts,
-		D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
-	if(bDecal)
+	rShift = ours_ColorChannelShift(((uint8*)ours_ModelCurrentObject)[0x30]);
+	gShift = ours_ColorChannelShift(((uint8*)ours_ModelCurrentObject)[0x31]);
+	bShift = ours_ColorChannelShift(((uint8*)ours_ModelCurrentObject)[0x32]);
+	while(nVerts)
 	{
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_TEXTUREMAPBLEND, D3DTBLEND_DECAL);
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
-		if(g_CV_FogEnable)
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, FALSE);
-		g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, TLVERTEX_FORMAT, pVerts, nVerts,
-			D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_TEXTUREMAPBLEND, D3DTBLEND_MODULATE);
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
-		if(g_CV_FogEnable)
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, TRUE);
-	}
-	else if(ours_ModelOpaquePath)
-	{
-		int shiftR = ours_ColorChannelShift(((uint8*)ours_ModelCurrentObject)[0x30]);
-		int shiftG = ours_ColorChannelShift(((uint8*)ours_ModelCurrentObject)[0x31]);
-		int shiftB = ours_ColorChannelShift(((uint8*)ours_ModelCurrentObject)[0x32]);
-		V *pMask = pVerts;
-		for(i=nVerts; i; i--)
-		{
-			pMask->rgb.r >>= shiftR;
-			pMask->rgb.g >>= shiftG;
-			pMask->rgb.b >>= shiftB;
-			++pMask;
-		}
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
-		g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, TLVERTEX_FORMAT, pVerts, nVerts,
-			D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
-		g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
+		pVerts->rgb.r >>= rShift;
+		pVerts->rgb.g >>= gShift;
+		pVerts->rgb.b >>= bShift;
+		++pVerts;
+		--nVerts;
 	}
 }
 
+// OURS (name and macro packaging): the batch flush, written out at each site. B2 re-evaluates the vertex count
+// expression at each use (DrawPrimitive, mask run, second pass), so `count` is an expression, not a local; the
+// texture blend is restored to MODULATEALPHA (4) after the decal pass at every B2 site.
 #define FLUSH_MODEL_VERTS(count) \
 	{ \
-		r_FlushModelVerts(verts, (count), bDecal); \
+		g_nModelTrisDrawn += (count) / 3; \
+		g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, TLVERTEX_FORMAT, verts, (count), \
+			D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT); \
+		if(bDecal) \
+		{ \
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_TEXTUREMAPBLEND, D3DTBLEND_DECAL); \
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE); \
+			if(g_CV_FogEnable) \
+				g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, FALSE); \
+			g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, TLVERTEX_FORMAT, verts, (count), \
+				D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT); \
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_TEXTUREMAPBLEND, D3DTBLEND_MODULATEALPHA); \
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE); \
+			if(g_CV_FogEnable) \
+				g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, TRUE); \
+		} \
+		else if(ours_ModelOpaquePath) \
+		{ \
+			r_MaskVertColors(verts, (count)); \
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE); \
+			g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLELIST, TLVERTEX_FORMAT, verts, (count), \
+				D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT); \
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE); \
+		} \
 		pVert = verts; \
 	}
 
-// OURS: per-vertex setup, written out for each triangle corner as B2 does (no loop).
+// OURS: per-vertex setup, written out for each triangle corner as B2 does (no loop). The fully-inside corners keep the
+// source vertex in a scalar across the callbacks (B2 spills and reloads it; the clipped corners re-read pVerts[i]).
 #define SETUP_PROJECTED_VERT(i) \
-	pVert->rhw = MatVMul_H(&pVert->m_Vec, &g_ViewParams.m_DeviceTimesProjection, &pVerts[i]->m_Vec); \
-	pVert->color = pVerts[i]->color; \
-	fnTCoords(pVert, pVerts[i], &pUVs[i]); \
-	fnSpecular(pVert, pVerts[i]); \
+	pSrc = pVerts[i]; \
+	pVert->rhw = MatVMul_H(&pVert->m_Vec, &g_ViewParams.m_DeviceTimesProjection, &pSrc->m_Vec); \
+	pVert->color = pSrc->color; \
+	fnTCoords(pVert, pSrc, &pUVs[i]); \
+	fnSpecular(pVert, pSrc); \
 	++pVert;
 
 #define SETUP_BIASED_VERT(i) \
-	ProjectVertexWithBias(pVert, &pVerts[i]->m_Vec, 7.0f); \
-	pVert->color = pVerts[i]->color; \
-	fnTCoords(pVert, pVerts[i], &pUVs[i]); \
-	fnSpecular(pVert, pVerts[i]); \
+	pSrc = pVerts[i]; \
+	ProjectVertexWithBias(pVert, &pSrc->m_Vec, 7.0f); \
+	pVert->color = pSrc->color; \
+	fnTCoords(pVert, pSrc, &pUVs[i]); \
+	fnSpecular(pVert, pSrc); \
 	++pVert;
 
 // OURS: one corner of the unclipped route (already projected: position, rhw and colour copied).
@@ -334,19 +341,20 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 	uint32 nTris, newClipMask, status;
 	float rhw[3];
 	DVector pt, vec1, vec2;
-	int nClipVerts, nDrawVerts, i;
+	int nClipVerts, i;
+	V *pSrc;
 	uint8 *pModel;
 
 	verts = (V*)vertBuffer;
 	pVert = verts;
 	pEndVert = &verts[MODEL_MAX_VERTS];
 	pModel = (uint8*)ours_ModelCurrentData;
-	pUVs = &(*(UVPair_t**)(pModel + 0xa8))[ours_ModelFrame * 6];
-	pTri = &(*(OursModelTri**)(pModel + 0xa4))[ours_ModelFrame * 2];
-	nTris = *(uint32*)(pModel + 0xa0) - ours_ModelFrame * 2;
 	pPseudoIndices = (V**)ours_ModelBuffer94B;
+	pTri = &(*(OursModelTri**)(pModel + 0xa4))[ours_ModelFrame * 2];
+	pUVs = &(*(UVPair_t**)(pModel + 0xa8))[ours_ModelFrame * 6];
+	nTris = *(uint32*)(pModel + 0xa0) - ours_ModelFrame * 2;
 
-	while(nTris)
+	while(nTris--)
 	{
 		if((signed char)ours_ModelNodeVisibility[pTri->m_iNode])
 		{
@@ -382,15 +390,16 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 					CALC_TRI_FACING(&pClipVerts[0], &pClipVerts[1], &pClipVerts[2])
 					if(TRI_FACING() > 0.0f)
 					{
-						V *pProj;
+						V *pProj, *pProjEnd;
 						DVector vTemp;
-						for(pProj=pClipVerts; pProj < &pClipVerts[nClipVerts]; pProj++)
+						pProjEnd = &pClipVerts[nClipVerts];
+						for(pProj=pClipVerts; pProj < pProjEnd; pProj++)
 						{
 							vTemp = pProj->m_Vec;
 							ProjectVertexWithBias(pProj, &vTemp, 7.0f);
 						}
 
-						if((pVert - verts) + (nClipVerts-2)*3 >= MODEL_MAX_VERTS)
+						if(pVert + (nClipVerts-2)*3 >= pEndVert)
 							FLUSH_MODEL_VERTS(pVert - verts)
 
 						--nClipVerts;
@@ -407,7 +416,6 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 
 		++pTri;
 		pUVs += 3;
-		--nTris;
 	}
 
 	if(pVert != verts)
@@ -415,7 +423,9 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 }
 
 // B2 0x26d0: genuine r_DrawModelTrisClipped<TLVertex> (glx.ren); OURS label kept as above. Models crossing a
-// frustum plane. Formals as above.
+// frustum plane. Formals as above. Measured forms (lane opus-draw2, both templates): `while(nTris--)` (glx.ren tests
+// the post-decrement, `sub 1; jb`; B2's entry block then matches), the pseudo-index table read first in the setup, and
+// the clipped-fan room check as a pointer comparison against pEndVert (B2 scales the count by 32, compares signed).
 template<class V>
 void ours_ModelFallback_026d0(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UVPair_t *),
 	void (__fastcall *fnTCoordsRaw)(V *, V *, UVPair_t *), void (__fastcall *fnSpecular)(V *, V *), V &dummy)
@@ -429,19 +439,20 @@ void ours_ModelFallback_026d0(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 	uint32 nTris, newClipMask, status;
 	float rhw[3];
 	DVector pt, vec1, vec2;
-	int nClipVerts, nDrawVerts, i;
+	int nClipVerts, i;
+	V *pSrc;
 	uint8 *pModel;
 
 	verts = (V*)vertBuffer;
 	pVert = verts;
 	pEndVert = &verts[MODEL_MAX_VERTS];
 	pModel = (uint8*)ours_ModelCurrentData;
-	pUVs = &(*(UVPair_t**)(pModel + 0xa8))[ours_ModelFrame * 6];
-	pTri = &(*(OursModelTri**)(pModel + 0xa4))[ours_ModelFrame * 2];
-	nTris = *(uint32*)(pModel + 0xa0) - ours_ModelFrame * 2;
 	pPseudoIndices = (V**)ours_ModelBuffer94B;
+	pTri = &(*(OursModelTri**)(pModel + 0xa4))[ours_ModelFrame * 2];
+	pUVs = &(*(UVPair_t**)(pModel + 0xa8))[ours_ModelFrame * 6];
+	nTris = *(uint32*)(pModel + 0xa0) - ours_ModelFrame * 2;
 
-	while(nTris)
+	while(nTris--)
 	{
 		if((signed char)ours_ModelNodeVisibility[pTri->m_iNode])
 		{
@@ -477,11 +488,12 @@ void ours_ModelFallback_026d0(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 					CALC_TRI_FACING(&pClipVerts[0], &pClipVerts[1], &pClipVerts[2])
 					if(TRI_FACING() > 0.0f)
 					{
-						V *pProj;
-						for(pProj=pClipVerts; pProj < &pClipVerts[nClipVerts]; pProj++)
+						V *pProj, *pProjEnd;
+						pProjEnd = &pClipVerts[nClipVerts];
+						for(pProj=pClipVerts; pProj < pProjEnd; pProj++)
 							pProj->rhw = MatVMul_InPlace_H(&g_ViewParams.m_DeviceTimesProjection, &pProj->m_Vec);
 
-						if((pVert - verts) + (nClipVerts-2)*3 >= MODEL_MAX_VERTS)
+						if(pVert + (nClipVerts-2)*3 >= pEndVert)
 							FLUSH_MODEL_VERTS(pVert - verts)
 
 						--nClipVerts;
@@ -498,104 +510,114 @@ void ours_ModelFallback_026d0(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 
 		++pTri;
 		pUVs += 3;
-		--nTris;
 	}
 
 	if(pVert != verts)
 		FLUSH_MODEL_VERTS(pVert - verts)
 }
 
-// Unclipped submission (glx.ren r_DrawModelTrisUnclipped<TLVertex>, inlined twice into B2 0x5250, with the indexed
-// route r_DrawModelTrisUnclippedIndexed). OURS: written-unproven proposal kept from the earlier mesh unit (streamed
-// route with the measured 0.7 projected-area threshold; indexed route with the per-frame vertex range); its native
-// statement forms are not reconstructed yet.
+// OURS: vertex count of the indexed route (re-evaluated at each use, as B2 re-reads the model fields).
+#define MODEL_INDEXED_NVERTS() (ours_ModelFrame + (((OursMeshModelData*)ours_ModelCurrentData)->field9c - ((OursMeshModelData*)ours_ModelCurrentData)->wordTableC4[ours_ModelFrame]))
+
+// Indexed route (glx.ren r_DrawModelTrisUnclippedIndexed<TLVertex>, returns int; inlined into B2 0x5250).
+// OURS: written-unproven statement forms beyond those measured.
+template<class V>
+inline int r_DrawModelTrisUnclippedIndexed(int bDecal, V &dummy)
+{
+	OursMeshModelData *pModel = (OursMeshModelData*)ours_ModelCurrentData;
+	uint32 nIndices = 3 * pModel->faceCountA0;
+	uint32 newSize;
+	OursModelTri *pTri;
+	uint32 nTris;
+	WORD *pIndex;
+	V **pPseudoIndices;
+	int nDrawIndices, i;
+
+	if(nIndices > ours_ModelIndexCapacity)
+	{
+		newSize = nIndices + 1000;
+		dfree(ours_ModelIndexBuffer);
+		ours_ModelIndexBuffer = (WORD*)dalloc(newSize * sizeof(WORD));
+		if(!ours_ModelIndexBuffer)
+		{
+			ours_ModelIndexCapacity = 0;
+			return 0;
+		}
+		ours_ModelIndexCapacity = newSize;
+	}
+
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_CULLMODE, D3DCULL_CCW);
+
+	pTri = pModel->facesA4 + ours_ModelFrame * 2;
+	nTris = pModel->faceCountA0 - ours_ModelFrame * 2;
+	pIndex = ours_ModelIndexBuffer;
+	pPseudoIndices = (V**)ours_ModelBuffer94B;
+	while(nTris)
+	{
+		if((signed char)ours_ModelNodeVisibility[pTri->m_iNode])
+		{
+			pIndex[0] = (WORD)(pPseudoIndices[pTri->m_Indices[0]] - (V*)ours_ModelBuffer94A);
+			pIndex[1] = (WORD)(pPseudoIndices[pTri->m_Indices[1]] - (V*)ours_ModelBuffer94A);
+			pIndex[2] = (WORD)(pPseudoIndices[pTri->m_Indices[2]] - (V*)ours_ModelBuffer94A);
+			pIndex += 3;
+		}
+		++pTri;
+		--nTris;
+	}
+
+	if(pIndex != ours_ModelIndexBuffer)
+	{
+		nDrawIndices = pIndex - ours_ModelIndexBuffer;
+		g_nModelTrisDrawn += nDrawIndices / 3;
+		g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, TLVERTEX_FORMAT, ours_ModelBuffer94A, MODEL_INDEXED_NVERTS(),
+			ours_ModelIndexBuffer, nDrawIndices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+		if(bDecal)
+		{
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_TEXTUREMAPBLEND, D3DTBLEND_DECAL);
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
+			if(g_CV_FogEnable)
+				g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, FALSE);
+			g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, TLVERTEX_FORMAT, ours_ModelBuffer94A,
+				MODEL_INDEXED_NVERTS(), ours_ModelIndexBuffer, nDrawIndices,
+				D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_TEXTUREMAPBLEND, D3DTBLEND_MODULATE);
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
+			if(g_CV_FogEnable)
+				g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, TRUE);
+		}
+		else if(ours_ModelOpaquePath)
+		{
+			V *pMask = (V*)ours_ModelBuffer94A;
+			int shiftR = ours_ColorChannelShift(((uint8*)ours_ModelCurrentObject)[0x30]);
+			int shiftG = ours_ColorChannelShift(((uint8*)ours_ModelCurrentObject)[0x31]);
+			int shiftB = ours_ColorChannelShift(((uint8*)ours_ModelCurrentObject)[0x32]);
+			for(i=MODEL_INDEXED_NVERTS(); i; i--)
+			{
+				pMask->rgb.r >>= shiftR;
+				pMask->rgb.g >>= shiftG;
+				pMask->rgb.b >>= shiftB;
+				++pMask;
+			}
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
+			g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, TLVERTEX_FORMAT, ours_ModelBuffer94A,
+				MODEL_INDEXED_NVERTS(), ours_ModelIndexBuffer, nDrawIndices,
+				D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
+		}
+	}
+	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
+	return 1;
+}
+
+// Unclipped submission (glx.ren r_DrawModelTrisUnclipped<TLVertex>, inlined twice into B2 0x5250): the indexed route
+// when indexed drawing is on and its index buffer is available, else the streamed route below.
 template<class V>
 inline void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UVPair_t *),
 	void (__fastcall *fnTCoordsRaw)(V *, V *, UVPair_t *), void (__fastcall *fnSpecular)(V *, V *), V &dummy)
 {
-	OursMeshModelData *pModel = (OursMeshModelData*)ours_ModelCurrentData;
-	int nDrawVerts, i;
 
-	if(ours_ModelMode)
-	{
-		uint32 neededIndexCapacity = 3 * pModel->faceCountA0;
-
-		if(neededIndexCapacity > ours_ModelIndexCapacity)
-		{
-			dfree(ours_ModelIndexBuffer);
-			ours_ModelIndexBuffer = (WORD*)dalloc(neededIndexCapacity * 2 + 0x7d0);
-			if(ours_ModelIndexBuffer)
-				ours_ModelIndexCapacity = neededIndexCapacity + 1000;
-			else
-				ours_ModelIndexCapacity = 0;
-		}
-
-		if(ours_ModelIndexBuffer)
-		{
-			OursModelTri *pTri = pModel->facesA4 + ours_ModelFrame * 2;
-			uint32 nTris = pModel->faceCountA0 - ours_ModelFrame * 2;
-			WORD *pIndex = ours_ModelIndexBuffer;
-			int nIndices, nVerts;
-
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_CULLMODE, D3DCULL_CCW);
-			while(nTris)
-			{
-				if((signed char)ours_ModelNodeVisibility[pTri->m_iNode])
-				{
-					V **pPseudoIndices = (V**)ours_ModelBuffer94B;
-					pIndex[0] = (WORD)((pPseudoIndices[pTri->m_Indices[0]] - (V*)ours_ModelBuffer94A));
-					pIndex[1] = (WORD)((pPseudoIndices[pTri->m_Indices[1]] - (V*)ours_ModelBuffer94A));
-					pIndex[2] = (WORD)((pPseudoIndices[pTri->m_Indices[2]] - (V*)ours_ModelBuffer94A));
-					pIndex += 3;
-				}
-				++pTri;
-				--nTris;
-			}
-
-			nIndices = pIndex - ours_ModelIndexBuffer;
-			if(nIndices)
-			{
-				nVerts = ours_ModelFrame + pModel->field9c - pModel->wordTableC4[ours_ModelFrame];
-				g_nModelTrisDrawn += nIndices / 3;
-				g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, TLVERTEX_FORMAT, ours_ModelBuffer94A, nVerts,
-					ours_ModelIndexBuffer, nIndices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
-				if(bDecal)
-				{
-					g_pD3DDevice->SetRenderState(D3DRENDERSTATE_TEXTUREMAPBLEND, D3DTBLEND_DECAL);
-					g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
-					if(g_CV_FogEnable)
-						g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, FALSE);
-					g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, TLVERTEX_FORMAT, ours_ModelBuffer94A, nVerts,
-						ours_ModelIndexBuffer, nIndices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
-					g_pD3DDevice->SetRenderState(D3DRENDERSTATE_TEXTUREMAPBLEND, D3DTBLEND_MODULATE);
-					g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
-					if(g_CV_FogEnable)
-						g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGENABLE, TRUE);
-				}
-				else if(ours_ModelOpaquePath)
-				{
-					uint8 *pColor = (uint8*)ours_ModelCurrentObject + 0x30;
-					int shiftR = ours_ColorChannelShift(pColor[0]);
-					int shiftG = ours_ColorChannelShift(pColor[1]);
-					int shiftB = ours_ColorChannelShift(pColor[2]);
-					V *pMask = (V*)ours_ModelBuffer94A;
-					for(i=0; i < nVerts; i++)
-					{
-						pMask->rgb.r >>= shiftR;
-						pMask->rgb.g >>= shiftG;
-						pMask->rgb.b >>= shiftB;
-						++pMask;
-					}
-					g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, TRUE);
-					g_pD3DDevice->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, TLVERTEX_FORMAT, ours_ModelBuffer94A, nVerts,
-						ours_ModelIndexBuffer, nIndices, D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
-					g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, FALSE);
-				}
-			}
-			g_pD3DDevice->SetRenderState(D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
-			return;
-		}
-	}
+	if(ours_ModelMode && r_DrawModelTrisUnclippedIndexed(bDecal, dummy))
+		return;
 
 	{
 		D3DTLVERTEX vertBuffer[MODEL_MAX_VERTS];	// OURS: plain D3D vertices

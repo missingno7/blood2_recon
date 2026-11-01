@@ -1,0 +1,77 @@
+Lane opus-draw2 (hard tier, Claude Opus 5.5), 2026-11-01 01:29-02:22. d3d.ren model-draw templates, Intel C++ 3.0.
+Base: lane opus-fallback s3 (b29e2c2b..; canonical is 73977995..). Only the search.py receipt was written outside
+candidates/opus-draw2/. No promote, no git, no sub-agents.
+
+RESULT: no strict row yet; 0x26d0 is 5 displacement bytes from strict (native size, every instruction shape and spill
+slot equal); 0x1000 reaches 43 bytes once the cross-TU 4th argument of ProjectVertexWithBias exists (diagnostic).
+  receipt: recon/results/20261101T005521441243Z-opus-draw2-0efb6dc53912.json  (round-1.json)  safe: true
+    d3d.ren: 4 strict retained; improved 0x26d0, 0x5250; "regressed" 0x1000 (positional bytes 4913 -> 4930 only;
+    instruction match 848 -> 1242). SDK 24.2a: 1 strict retained, 0x1040/0x2bb0/0x5df0 improved. soft SDK unchanged.
+  candidate: candidates/opus-draw2/final/d3d_model_draw.cpp (LF, 77118104..; base canonical 73977995..)
+  promote (maintenance; no strict gain):
+    python scripts/agent/promote.py --suite renderer --tu d3d_model_draw.cpp candidates/opus-draw2/final/d3d_model_draw.cpp --allow-neutral
+
+BEFORE (canonical / s3) -> AFTER: emitted size, gate differing bytes, difflib-matched instructions (tools/meas.py)
+  0x26d0 Clipped (native 6608 extent, 1567 insns): 6480 B / 5433 / 1166 (s3 6496/5424/1208) -> 6608 B / 5 / 1562 (99.7%)
+  0x1000 Biased  (native 5840, 1376 insns):        5712 B / 4913 / 848  (s3 5744/4960/975)  -> 5824 B / 4930 / 1242
+                 (+ diagnostic 4th ProjectVertexWithBias argument: 5840 B / 43 / 1332)
+  0x5250 Submit  (native 6848, 1637 insns):        7040 B / 5826 / 636  (s3 7152/5734/847)  -> 7168 B / 5804 / 871
+  Frames: 0x26d0 now 0xbc5c = native (was 0xbc54); every spill slot of 0x26d0 at its native offset.
+
+FORMS FOUND (each measured on 0x26d0, matched instructions; all kept in the candidate)
+ 1. Decal pass restores TEXTUREMAPBLEND to D3DTBLEND_MODULATEALPHA (4), not MODULATE (2), at every B2 site (6 per
+    template, 6 in 0x5250). Semantic fix. +3 per routine.
+ 2. Fully-inside corners hold the source vertex in a scalar (pSrc = pVerts[i]) across fnTCoords/fnSpecular (B2 spills
+    and reloads it; clipped corners re-read pVerts[i]). +17 (0x26d0), +17 (0x1000, biased corner). Inline per-corner
+    helper: worse (MatVMul_H then not inlined, budget).
+ 3. Tint mask = inline r_MaskVertColors(pVerts, nVerts) (glx.ren genuine name; arguments evaluated before the three
+    GetColorShift register-entry calls as in B2), flush written out at each site (macro) with the count EXPRESSION
+    re-evaluated at each use (B2 recomputes pVert-verts for DrawPrimitive, the mask run and the second pass).
+    +100 then +185. A flush inline helper around the mask exceeds the inline budget (emitted out of line): falsified.
+ 4. Mask loop `while(nVerts){...; ++pVerts; --nVerts;}` (B2 keeps two copies of the count). +10.
+ 5. Room check `if(pVert + (nClipVerts-2)*3 >= pEndVert)` (B2: lea [n*3-6]; shl 5; add pVert; cmp pEndVert; jl). +29.
+ 6. Setup order: pseudo-index table first, then pTri, pUVs, nTris.
+ 7. Triangle loop `while(nTris--)` (glx.ren tests the post-decrement, sub 1/jb): entry block byte-identical. 48 -> 5 B.
+
+REMAINING RESIDUE
+ 0x26d0 (5 bytes): pVerts[3]/rhw[3] packets swapped (native pVerts 0x18 / rhw 0x24): lea displacements at +0x59,
+   +0x55a, +0xaca, +0x10a4, +0x1405. Same swap in 0x1000. Mechanism (tools/ids.py, pre-phase-2/3 graph dumps):
+   packets rank by lowest op id (ICL-LOC-04); in phase 2 the address constants are created rhw before pVerts and get
+   ascending fresh ids, so pVerts ranks first only when it receives a RECYCLED id. The recyclable id is the old
+   (pre-phase-2) id of the SSTORE immediately preceding the first pTri statement op (P store here; pModel store when
+   P is initialised at its declaration; old id 13 when the DVector ctors move). Under `while(nTris){..--nTris;}` the
+   recycled id reaches pVerts (correct slots, but the entry schedule differs: 48 B); under `while(nTris--)` it is
+   taken earlier by the hoisted bDecal load (exact schedule, swapped slots: 5 B). Split base/adjust setup spellings
+   (e.g. pTri=base; pUVs=base; nTris=base; nTris-=..; pTri+=..; pUVs+=..; P last) give pVerts first under
+   while(nTris--) but change the entry schedule (2328 B).
+   Inert or worse with while(nTris--): 287 combined/split setup spellings x P position (v23; also on the old loop form,
+   no 0-byte result), 40 orders of verts/pVert/pEndVert/pModel/P, declaration order (3), DVector declaration placement
+   (5), loop spellings (!= 0, 0 !=, for(;;), decrement at top, do-while, counter copy), dispatch forms (nested, switch,
+   status==2 first), corner-load orders (5), visibility/status spellings (7), typed model view, nSkip local,
+   scalar declaration orders (10), pTri-early setup orders (14), batch array used directly (worse: batch to 0x18).
+   P2OPT lwr/ssa/pre debug options print nothing in this build.
+   Next discriminator: the construct that frees the recyclable id after the rhw constant is created (or delays the
+   bDecal hoist) while keeping the post-decrement entry block; compare `ids.py` per variant (only pVerts<rhw plus
+   tools/regions.py "0 shape" = strict).
+ 0x1000: (a) B2 passes a 4th dword 0 to 0x50f0. Verified: ProjectVertexWithBias with a 4th unused formal compiles
+   byte-equal in d3d_clip.cpp (candidates/opus-draw2/clip4/, rc.py: 7/7 rows equal); with that prototype 0x1000 goes
+   to 43 B / 1332 of 1376. Needs a cross-TU package (d3d_clip.cpp + this TU) with an identity rename of the strict
+   0x50f0 row (mangled name changes; Shogo Mac names a 4-formal r_ProjectWithBias2<TLVertex,TCoord_NoTranslate>);
+   not run through the gate (no strict gain alone). (b) the pVerts/rhw swap; (c) vTemp packet ranks before the
+   d3d_ClipPolygon inline locals in B2 (0xbbdc vs ours 0xbbe4; vTemp placement inert); (d) loop-tail induction
+   variable update order (pUVs/+8/+16 spill slots).
+ 0x5250: unclipped/indexed routes; a scalar source in the unclipped corners is worse (871 -> 824).
+
+KB DRAFTS (ICL 3.0, d3d.ren, evidence this lane)
+  - An inline callee's arguments are evaluated at the call site before its body: B2's tint mask computes run pointer
+    and count before the GetColorShift calls -> inline r_MaskVertColors(p, n), not statements in the flush.
+  - A macro-argument expression used several times is re-evaluated per use across calls (no CSE); a local copy is
+    visible as one computation (count of the batch flush).
+  - ICL-LOC-04 corollary: array address constants are created in phase 2 in reverse first-use order with fresh ids;
+    a recycled low id (old id of the dead scalar store just before the first pointer-walk statement) can reorder
+    them; the loop-condition form decides which new op takes it.
+
+FILES: final/ (candidate), clip4/ (diagnostic d3d_clip.cpp with 4th formal), s0/ (s3 copy), obase/ (old loop form),
+  var/<name>/ (variants), v1..v28.py (variant definitions), v23.out/v23o.out (setup-spelling search), tools/ (rc.py,
+  meas.py, var.py, regions.py, ids.py, idseq.py, sbs.py, closeness.py, swapdisp*.py, natdis.py, symtab.py),
+  obj/ (objects, IR dumps), round-1.json, receipt-1.expanded.json.
