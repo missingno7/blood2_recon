@@ -8,8 +8,11 @@
 // the retail D3D placement helpers and their names/boundaries are OURS, binary-guided.
 // The typed WORD mask fields preserve the observed layout; original member spelling is unknown.
 // Retail AssignWorldPolyLightmap: recovered full native extent 0x37050..0x37670, including padding.
-// SDK assignment body is retained verbatim behind D3D_SDK242. SDK call-linked counterparts
-// 30ca4/30e30/30e80/312dc/31950 corroborate page lifecycle and layout.
+// SDK 24.2a shares the recovered request, placement, copy and projection algorithm. Its post-decrement
+// copy counters and width-before-height source extent are kept under D3D_SDK242. Retail token forms are unchanged.
+// SDK call-linked counterparts 30ca4/30e30/30e80/312dc/31950 corroborate page lifecycle and layout.
+// SDK PageIn full extent is 0x30e80..0x312d0 (1104 B); the old 1088-B census ended before its final RET.
+// SDK Assign matches all instructions except an independent spill/reload swap at +0x2c7/+0x2ca (6 bytes).
 // This recovered source is compiled against both renderer oracles; see publication receipt.
 #include "r_slots.h"
 #include <math.h>
@@ -49,12 +52,8 @@ struct TextureFormat
     DDPIXELFORMAT m_PixelFormat;          // +0x0c
     uint32 m_ChannelBits[4];
     int m_Shifts[20];                     // +0x3c; RGB565 pairs at +0x5c..+0x70.
-#ifdef D3D_SDK242
-    WORD m_Masks[4];
-#else
     // OURS field labels: native WORD loads at 0x8c, 0x8e, 0x90, 0x92.
     WORD m_RMask, m_GMask, m_BMask, m_AMask;
-#endif
     int m_b1555;                          // +0x94
     int m_b565;                           // +0x98
 };
@@ -181,18 +180,6 @@ struct TagDrawContext
     // OURS: the inline default constructor native expands for each leaf context (0x36df5..0x36e1c: no leaf, no
     // BSP, the empty callback for the first two slots, the visible-object collector and the always-true portal test);
     // r_VLTagPolies (world_visibility.cpp) starts from the same defaults.
-#ifdef D3D_SDK242
-    TagDrawContext()
-    {
-        m_pCallbacks[0] = (void *)d3d_SetSoftSky;
-        m_pCallbacks[1] = (void *)d3d_SetSoftSky;
-        m_pCallbacks[2] = (void *)r_CollectVisibleObjects;
-        m_pCallbacks[3] = (void *)d3d_LightmapPortalVisible;
-        m_Unknown18 = 0;
-        m_pWorldBsp = 0;
-        m_pStartLeaf = 0;
-    }
-#else
     TagDrawContext()
     {
         m_pStartLeaf = 0;
@@ -203,18 +190,13 @@ struct TagDrawContext
         m_PortalTest = d3d_LightmapPortalVisible;
         m_Unknown18 = 0;
     }
-#endif
     void *m_pStartLeaf;                   // +0x00
     WorldBsp *m_pWorldBsp;                 // +0x04
-#ifdef D3D_SDK242
-    void *m_pCallbacks[4];
-#else
     // VisitPVSRequest callback fields; names follow the strict visibility unit.
     void (*m_ObjectCallback)(LTObject *, uint32);
     void (*m_LeafCallback)(Leaf *, uint32);
     void (*m_AddObjects)(TagDLink *, LTObject ***, uint32 *);
     int (*m_PortalTest)(void *);
-#endif
     uint32 m_Unknown18;                   // +0x18
     WORD m_FrameCode;                     // +0x1c
 };
@@ -247,12 +229,9 @@ extern void r_RenderWorldBlocks(TagDrawContext *pContext); // verified target at
 
 RenderContext *g_pPageInRenderContext; // target callback context at 0x10054ef4.
 LightmapPageInState *g_pPageInDrawContext; // target stack-state pointer at 0x10054ef0.
-#ifdef D3D_SDK242
-static const uint32 g_LightmapBucketSizes[4] = {2, 4, 8, 16};
-#else
-// OURS label; native retail 0x4ea90 is writable .data, outside the float pool.
+// OURS label; native retail 0x4ea90 and SDK 0x44a80 are writable .data, outside the float pool.
 static uint32 g_LightmapBucketSizes[4] = {2, 4, 8, 16};
-#endif // values compared at 0x1004ea90; local view only.
+// values compared at 0x1004ea90; local view only.
 
 typedef char LightmapPageSizeCheck[sizeof(LightmapPage) == 0x1c ? 1 : -1];
 typedef char LightmapPageSurfaceOffsetCheck[offsetof(LightmapPage, m_pSurface) == 0x10 ? 1 : -1];
@@ -270,53 +249,9 @@ typedef char TagDrawContextFrameOffsetCheck[offsetof(TagDrawContext, m_FrameCode
 static int d3d_IsLMCellOccupied(const LightmapPage *pPage, uint32 x, uint32 y)
 {
     uint32 cell = (y >> 2) * 0x40 + (x >> 2);
-#ifdef D3D_SDK242
-    return (pPage->m_pOccupancy[cell >> 3] & (1u << (cell & 7))) != 0;
-#else
     return pPage->m_pOccupancy[cell >> 3] & (1u << (cell & 7));
-#endif
 }
 
-#ifdef D3D_SDK242
-// First-fit placement, with a first-cell rejection followed by a full 4x4-cell scan.
-static int d3d_FindLightmapRect(RenderContext *pContext, uint32 width, uint32 height,
-                                uint32 *pX, uint32 *pY, LightmapPage **ppPage)
-{
-    const uint32 area = width * height;
-    for (LightmapPage *pPage = pContext->m_pLightmapPages; pPage; pPage = pPage->m_pNext)
-    {
-        // Target's observed early-reject uses occupied texels as a lower-bound check for the requested area.
-        // The comparison may look counterintuitive, but it is retained as a target-native quirk.
-        if (pPage->m_nUsedTexels < area)
-            continue;
-        for (uint32 y = 0; y < 0x41 - height; y += 4)
-        {
-            for (uint32 x = 0; x < 0x41 - width; x += 4)
-            {
-                if (d3d_IsLMCellOccupied(pPage, x, y))
-                    continue;
-                int freeRect = 1;
-                for (uint32 dx = 0; dx < width && freeRect; dx += 4)
-                    for (uint32 dy = 0; dy < height; dy += 4)
-                        if (d3d_IsLMCellOccupied(pPage, x + dx, y + dy))
-                        {
-                            freeRect = 0;
-                            break;
-                        }
-                if (freeRect)
-                {
-                    *pX = x;
-                    *pY = y;
-                    *ppPage = pPage;
-                    return 1;
-                }
-            }
-        }
-    }
-    return 0;
-}
-
-#else
 // OURS name/boundary: native first-fit candidate validation, on absolute page coordinates.
 static int d3d_IsLightmapRectFree(const LightmapPage *pPage, uint32 x, uint32 y, uint32 width, uint32 height)
 {
@@ -361,7 +296,6 @@ static int d3d_FindLightmapRect(RenderContext *pContext, uint32 width, uint32 he
     return 0;
 }
 
-#endif
 
 LightmapPage *d3d_CreateLightmapPage(RenderContext *pContext)
 {
@@ -440,21 +374,6 @@ static void d3d_MarkLightmapRect(LightmapPage *pPage, uint32 x, uint32 y,
     }
 }
 
-#ifdef D3D_SDK242
-static void d3d_ConvertLightmapTexel(WORD source, const TextureFormat *pFormat, WORD *pDest)
-{
-    if (pFormat->m_b565)
-    {
-        *pDest = source;
-        return;
-    }
-    uint32 red = (((source >> pFormat->m_Shifts[8]) << pFormat->m_Shifts[9]) & pFormat->m_Masks[0]);
-    uint32 green = (((source >> pFormat->m_Shifts[10]) << pFormat->m_Shifts[11]) & pFormat->m_Masks[1]);
-    uint32 blue = (((source >> pFormat->m_Shifts[12]) << pFormat->m_Shifts[13]) & pFormat->m_Masks[2]);
-    *pDest = (WORD)(red | green | blue);
-}
-
-#else
 static WORD d3d_ConvertLightmapColor(WORD source, const TextureFormat *pFormat)
 {
     WORD red=(WORD)(((source >> pFormat->m_Shifts[8]) << pFormat->m_Shifts[9]) & pFormat->m_RMask);
@@ -463,36 +382,8 @@ static WORD d3d_ConvertLightmapColor(WORD source, const TextureFormat *pFormat)
     return red|green|blue;
 }
 
-#endif
-
-#ifdef D3D_SDK242
-static void d3d_SetPolyLightmapCoordinates(WorldPoly *pPoly, uint32 x, uint32 y)
-{
-    Surface *pSurface = pPoly->m_pSurface;
-    const DVector *uAxis = &pSurface->m_LMVecs[0];
-    const DVector *vAxis = &pSurface->m_LMVecs[1];
-    const float scale = 0.015625f;
-    const float gridScale = 0.05f;
-    const float halfTexel = 0.5f;
-
-    for (uint32 i = 0; i < pPoly->m_nVertices; ++i)
-    {
-        SPolyVertex *pVertex = (SPolyVertex *)((uint8 *)pPoly + 0x44 + i * 0x18);
-        DVector *point = pVertex->m_pPoint;
-        float dx = point->x - pPoly->m_LightmapOrigin.x;
-        float dy = point->y - pPoly->m_LightmapOrigin.y;
-        float dz = point->z - pPoly->m_LightmapOrigin.z;
-        float u = (dx * uAxis->x + dy * uAxis->y + dz * uAxis->z) * gridScale + halfTexel + (float)x;
-        float v = (dx * vAxis->x + dy * vAxis->y + dz * vAxis->z) * gridScale + halfTexel + (float)y;
-        pVertex->m_LMU = u * scale;
-        pVertex->m_LMV = v * scale;
-    }
-}
 
 
-#endif
-
-#ifndef D3D_SDK242
 // OURS name: round the requested dimension to a supported lightmap size.
 static uint32 d3d_LightmapBucketSize(uint32 dimension)
 {
@@ -501,80 +392,15 @@ static uint32 d3d_LightmapBucketSize(uint32 dimension)
             return g_LightmapBucketSizes[i];
     return g_LightmapBucketSizes[3];
 }
-#endif
 
-// Applies the lightmap page to one world polygon. The source stream starts with byte width/height,
+// Applies the lightmap page to one world polygon.
+// SIBLING_SOURCE_GUIDED: Shogo r_CopyLMPage/r_SetupLitLightmap and the later D3D page allocator lineage;
+// exact historical D3D helper/member spelling remains unknown. SDK source forms below are measured with ICL2.4,
+// one CSE pass; no retail two-pass operation-id formula is asserted for this generation. The source stream starts with byte width/height,
 // followed by width*height 16-bit texels; the assigned rectangle and page pointer are written last.
 // The middle parameter is passed by every caller (the page-in draw context) but not read (native 0x37069 overwrites edx).
 int d3d_AssignWorldPolyLightmap(RenderContext *pContext, LightmapPageInState *pDraw, WorldPoly *pPoly)
 {
-#ifdef D3D_SDK242
-    (void)pDraw;
-    Surface *pSurface = pPoly->m_pSurface;
-    if (!(pSurface->m_Flags & LM_SURFACE_HAS_LIGHTMAP))
-        return 1;
-    if (pPoly->m_LightmapProcessed)
-        return 1;
-    pPoly->m_LightmapProcessed = 1;
-
-    uint8 *pSource = pPoly->m_pLightmapSource;
-    if (!pSource)
-    {
-        pSurface->m_Flags = (pSurface->m_Flags & ~LM_SURFACE_HAS_LIGHTMAP) | LM_SURFACE_NO_DATA;
-        return 1;
-    }
-
-    uint32 width = pSource[0];
-    uint32 height = pSource[1];
-    LightmapPage *pPage = 0;
-    uint32 x = 0, y = 0;
-    if (!d3d_FindLightmapRect(pContext, width, height, &x, &y, &pPage))
-    {
-        pPage = d3d_CreateLightmapPage(pContext);
-        if (!pPage)
-            return 0;
-        x = y = 0;
-    }
-
-    DDSURFACEDESC2 desc;
-    memset(&desc, 0, sizeof(desc));
-    desc.dwSize = sizeof(desc);
-    if (pPage->m_pSurface->Lock(0, &desc, 0x21, 0) != DD_OK)
-        return 0;
-
-    TextureFormat *pFormat = g_TextureFormats[4];
-    WORD *pSourceTexels = (WORD *)(pSource + 2);
-    WORD *pPageTexels = (WORD *)desc.lpSurface;
-    uint32 pagePitchWords = (uint32)(desc.lPitch / 2);
-    for (uint32 row = 0; row < height; ++row)
-    {
-        WORD *pDest = pPageTexels + (y + row) * pagePitchWords + x;
-        for (uint32 col = 0; col < width; ++col)
-            d3d_ConvertLightmapTexel(pSourceTexels[row * width + col], pFormat, &pDest[col]);
-    }
-    pPage->m_pSurface->Unlock(0);
-
-    d3d_MarkLightmapRect(pPage, x, y, width, height);
-    d3d_SetPolyLightmapCoordinates(pPoly, x, y);
-    pPoly->m_LMX = (uint8)x;
-    pPoly->m_LMY = (uint8)y;
-    pPoly->m_LMWidth = (uint8)width;
-    pPoly->m_LMHeight = (uint8)height;
-    pPoly->m_pLightmapPage = pPage;
-
-    g_LightmapMetric1 += width * height * 2;
-    uint32 bucketWidth = 16, bucketHeight = 16;
-    for (uint32 i = 0; i < 4; ++i)
-    {
-        if (width <= g_LightmapBucketSizes[i]) { bucketWidth = g_LightmapBucketSizes[i]; break; }
-    }
-    for (uint32 j = 0; j < 4; ++j)
-    {
-        if (height <= g_LightmapBucketSizes[j]) { bucketHeight = g_LightmapBucketSizes[j]; break; }
-    }
-    g_LightmapMetric0 += bucketWidth * bucketHeight * 2;
-    return 1;
-#else
     (void)pDraw;
     Surface *pSurface = pPoly->m_pSurface;
     if (!(pSurface->m_Flags & LM_SURFACE_HAS_LIGHTMAP))
@@ -614,13 +440,21 @@ int d3d_AssignWorldPolyLightmap(RenderContext *pContext, LightmapPageInState *pD
     int direct=pFormat->m_b565;
     WORD *pRow=(WORD *)desc.lpSurface+(pitch*y+x);
     WORD *pSourceTexels=(WORD *)(pSource+2);
+#ifdef D3D_SDK242
+    WORD *pEnd=pSourceTexels+pSource[0]*pSource[1];
+#else
     WORD *pEnd=pSourceTexels+pSource[1]*pSource[0];
+#endif
     if(direct)
     {
         while(pSourceTexels < pEnd)
         {
             WORD *pDest=pRow;
+#ifdef D3D_SDK242
+            for(uint32 n=pSource[0]; n--;)
+#else
             for(uint32 n=pSource[0]; n; --n)
+#endif
             {
                 WORD value=*pSourceTexels;
                 ++pSourceTexels;
@@ -635,7 +469,11 @@ int d3d_AssignWorldPolyLightmap(RenderContext *pContext, LightmapPageInState *pD
         while(pSourceTexels < pEnd)
         {
             WORD *pDest=pRow;
+#ifdef D3D_SDK242
+            for(uint32 n=pSource[0]; n--;)
+#else
             for(uint32 n=pSource[0]; n; --n)
+#endif
             {
                 WORD value=*pSourceTexels;
                 ++pSourceTexels;
@@ -682,7 +520,6 @@ int d3d_AssignWorldPolyLightmap(RenderContext *pContext, LightmapPageInState *pD
     g_LightmapMetric0 += bucketWidth * bucketHeight * 2;
     pPoly->m_pLightmapPage = pPage;
     return 1;
-#endif
 }
 
 // The visibility walk calls this with each leaf. As in the target, a failed poly stops this
@@ -772,18 +609,6 @@ int d3d_PageInLightmaps(RenderContext *pContext)
         for (uint32 i = 0; i < pBsp->m_nLeafs; ++i)
         {
             Leaf *pLeaf = (Leaf *)((uint8 *)pBsp->m_pLeafs + i * 0x30);
-#ifdef D3D_SDK242
-            // OURS form: the context is filled through a pointer (with direct member stores ICL 3.0 frames the
-            // per-leaf context below the page-in state; native has it above, 0x36dd5) -- a layout-driven guess.
-            TagDrawContext draw, *pDraw = &draw;
-            pDraw->m_pStartLeaf = pLeaf;
-            g_pPageInRenderContext = pContext;
-            pDraw->m_pWorldBsp = pBsp;
-            g_pPageInDrawContext = &state;
-            pDraw->m_pCallbacks[2] = (void *)r_CollectVisibleObjects;
-            pDraw->m_pCallbacks[1] = (void *)d3d_AssignLeafLightmaps;
-            r_RenderWorldBlocks(pDraw);
-#else
             // Capture the callback user-data context before constructing the per-leaf request.
             LightmapPageInState *pState = &state;
             TagDrawContext draw;
@@ -794,7 +619,6 @@ int d3d_PageInLightmaps(RenderContext *pContext)
             draw.m_LeafCallback = d3d_AssignLeafLightmaps;
             draw.m_AddObjects = r_CollectVisibleObjects;
             r_RenderWorldBlocks(&draw);
-#endif
         }
     }
     else

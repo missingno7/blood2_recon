@@ -104,6 +104,7 @@ d3d_lightmap_pages.obj	?d3d_AssignLeafLightmaps@@YAXPAULeaf@@K@Z	0x30e30	80	EXAC
 d3d_lightmap_pages.obj	?d3d_CreateLightmapPage@@YAPAULightmapPage@@PAURenderContext@@@Z	0x30ca0	400	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_lightmap_pages.obj	?d3d_FreeLightmapPages@@YAXPAURenderContext@@@Z	0x31950	240	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_lightmap_pages.obj	?d3d_LightmapPortalVisible@@YAHPAX@Z	0x364f0	16	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
+d3d_lightmap_pages.obj	?d3d_PageInLightmaps@@YAHPAURenderContext@@@Z	0x30e80	1104	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_line_systems.obj	?d3d_DrawLineSystems@@YAXXZ	0x22660	256	EXACT_MATCH	recon/renderer/d3d/d3d_line_systems.cpp
 d3d_list_device_caps.obj	?d3d_ListDeviceCaps@@YAXXZ	0x1adf0	1024	EXACT_MATCH	recon/renderer/d3d/d3d_list_device_caps.cpp
 d3d_model_backend.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_backend.cpp
