@@ -37,10 +37,12 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
 - d3d.ren pose: the published quat/MatMul split is not the native shape (inline definitions + out-of-line copies
   are); revert with the MatMul identity rename once the gate supports reviewed renames (lane opus-unitgate).
 
-- d3d.ren near-strict, resume first: ShadowGeometry 2 B (x87 operand order, lanes/sol-shadowgeo.md); model-draw
-  templates 77 / 71 / 52 % matched (two swapped slot pairs, prologue, indexed path; candidate s3 in
-  candidates/opus-fallback); DrawModelBody 90 % (four glx-static globals need the core TU merged with the shadow-helper
-  and lifecycle TUs, which first needs the SDK body); d3d_Init 18 B (every closer form changes a soft SDK row).
+- d3d.ren near-strict, resume first: model-draw clipped template 0x26d0 5 B and biased 0x1000 43 B (shared
+  pVerts/rhw frame-slot swap; lane sol-slots running on the mechanism); ShadowGeometry 2 B (x87 operand order by CSE
+  identity; every reversing form breaks the prefix); DrawModelBody 90 % (glx-static globals need the core TU merged
+  with the shadow-helper and lifecycle TUs, which first needs the SDK body); d3d_Init 18 B (closer forms change a
+  soft SDK row). Engine: model_construct GetNodeTransform 22 B needs +2 back-end ids outside the nexus domain
+  (genuine nexus.h published; lanes/sonnet-nexus.txt).
 - BuildLightmap (d3d.ren) - PENDING OWNER DECISION: native does the fixed-point multiply-high in inline asm. Evidence
   (lanes/sonnet-asmev.txt) meets the 2026-10-13 rule's byte branch: 100 ICL C compiles (10 spellings x 10 flag sets)
   never emit `imul` on a memory operand with the EBP frame, only __asm does; the same three-site triple is in B1.0,
