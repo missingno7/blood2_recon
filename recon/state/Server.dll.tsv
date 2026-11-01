@@ -51,7 +51,9 @@ DPlayDriver2.obj	??0OursBufferedDPlaySession@@QAE@PAVCDPlayDriver2@@@Z	0x987c	60
 DPlayDriver2.obj	??0OursBufferedDPlaySession@@QAE@XZ	0x8efe	48	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	??1CDPlayDriver2@@UAE@XZ	0x8fb1	66	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	??1OursBufferedDPlaySession@@UAE@XZ	0x8f72	35	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	??_GCBaseDriver@@UAEPAXI@Z	0x8ee1	29	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GCDPlayDriver2@@UAEPAXI@Z	0x8f95	28	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	??_GOursBaseService@@UAEPAXI@Z	0x960f	29	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GOursBufferedDPlaySession@@UAEPAXI@Z	0x8f56	28	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GOursDPlayService@@UAEPAXI@Z	0x95ee	33	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?AddServerPlayerConnection@CDPlayDriver2@@QAEHXZ	0xa0db	147	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
@@ -1284,8 +1286,11 @@ server_filemgr.obj	?sf_Init@@YAXPAUServerFileMgr_t@@PAVCServerMgr@@@Z	0x20486	80
 server_filemgr.obj	?sf_OpenFile2@@YAPAVDStream@@PAUServerFileMgr_t@@PADHF@Z	0x205b2	136	EXACT_MATCH	recon/engine/units/managers/server_filemgr.cpp
 server_filemgr.obj	?sf_OpenFile@@YAPAVDStream@@PAUServerFileMgr_t@@PAD@Z	0x2059d	21	EXACT_MATCH	recon/engine/units/managers/server_filemgr.cpp
 server_filemgr.obj	?sf_Term@@YAXPAUServerFileMgr_t@@@Z	0x204d6	76	EXACT_MATCH	recon/engine/units/managers/server_filemgr.cpp
+server_interface.obj	??0?$CMoArray@UDRecord_t@@VDefaultCache@@@@QAE@XZ	0x21117	30	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
 server_interface.obj	??0CServerMgr@@QAE@XZ	0x20f30	162	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
 server_interface.obj	??1CServerMgr@@UAE@XZ	0x2106e	125	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
+server_interface.obj	??_GCNetHandler@@UAEPAXI@Z	0x20fd2	29	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
+server_interface.obj	??_GCServerMgr@@UAEPAXI@Z	0x21052	28	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
 server_interface.obj	?AddResources@MyServerInterface@@UAEDPAPADK@Z	0x20c26	27	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
 server_interface.obj	?BootClient@MyServerInterface@@UAEDK@Z	0x20d25	23	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
 server_interface.obj	?FreeFileList@MyServerInterface@@UAEXPAUFileEntry_t@@@Z	0x20c5c	13	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
@@ -1302,6 +1307,7 @@ server_interface.obj	?GetTcpIpAddress@MyServerInterface@@UAEDPADKAAG@Z	0x20d3c	4
 server_interface.obj	?GetVarValueFloat@MyServerInterface@@UAEKPAUHCONSOLEVAR_t@@PAM@Z	0x20a27	77	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
 server_interface.obj	?GetVarValueString@MyServerInterface@@UAEKPAUHCONSOLEVAR_t@@PADK@Z	0x20a74	105	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
 server_interface.obj	?HostGame@MyServerInterface@@UAEDPAUNetHost_t@@@Z	0x20cae	46	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
+server_interface.obj	?Init@?$CMoArray@UDRecord_t@@VDefaultCache@@@@QAEHKG@Z	0x21135	46	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
 server_interface.obj	?InitNetworking@MyServerInterface@@UAEDPADK@Z	0x20dc6	27	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
 server_interface.obj	?LoadConfigFile@MyServerInterface@@UAEKPAD@Z	0x20add	88	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
 server_interface.obj	?Mag@?$_CVector@M@@QBEMXZ	0x3de8	43	EXACT_MATCH	recon/engine/DE/win/server_interface.cpp
@@ -1596,11 +1602,13 @@ struct_bank.obj	?sb_Init2@@YAHPAUStructBank_t@@KKK@Z	0x2bcc0	48	EXACT_MATCH	reco
 struct_bank.obj	?sb_Init@@YAXPAUStructBank_t@@KK@Z	0x2bc70	80	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
 struct_bank.obj	?sb_Term2@@YAXPAUStructBank_t@@H@Z	0x2bcf0	64	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
 struct_bank.obj	?sb_Term@@YAXPAUStructBank_t@@@Z	0x2bd30	16	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
+tcpdriver.obj	??0?$CMoArray@VTCPQuery@@VDefaultCache@@@@QAE@XZ	0x2b562	30	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	??0TCPDriver@@QAE@XZ	0x29ad0	121	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	??0TCPQuery@@QAE@XZ	0x29f63	60	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	??1TCPDriver@@UAE@XZ	0x29b65	54	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	??4?$SmartPointer@VCPacket@@@@QAEPAVCPacket@@ABV0@@Z	0xb523	37	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	??_ETCPQuery@@QAEPAXI@Z	0x2b7df	110	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	??_GNetSession@@UAEPAXI@Z	0x2a5cf	29	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	??_GTCPConn@@QAEPAXI@Z	0x2a789	47	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	??_GTCPDriver@@UAEPAXI@Z	0x29b49	28	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?AddHead@?$CMultiLinkList@PAVTCPConn@@@@QAEPAVCMLLNode@@PAVTCPConn@@PAV2@@Z	0x1b1b8	73	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
@@ -1617,6 +1625,7 @@ tcpdriver.obj	?GetServiceList@TCPDriver@@UAEKAAPAVNetService@@@Z	0x29d63	110	EXA
 tcpdriver.obj	?GetSessionList@TCPDriver@@UAEKAAPAVNetSession@@PAD@Z	0x2a60f	86	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?GetSessionName@TCPDriver@@UAEKPADK@Z	0x2a665	46	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?HostSession@TCPDriver@@UAEKPAUNetHost_t@@@Z	0x2a7b8	243	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	?Init@?$CMoArray@VTCPQuery@@VDefaultCache@@@@QAEHKG@Z	0x2b580	46	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?Init@TCPDriver@@UAEKXZ	0x29b9b	124	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z	0xb6dd	162	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?JoinSession@TCPDriver@@QAEKPAUsockaddr_in@@@Z	0x2af15	1405	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
