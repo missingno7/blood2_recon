@@ -23243,7 +23243,8 @@
    "base": null,
    "names": "Private field/helper and file names OURS; measured APIs retained",
    "evidence": [
-    "Native model queues/counter/cull/body call-chain, tracker model140, three vector arrays, pose/view/hook control flow; B2.0 identity"
+    "Native model queues/counter/cull/body call-chain, tracker model140, three vector arrays, pose/view/hook control flow; B2.0 identity",
+    "2026-11-01 lane sol-aux: ours_ModelFrame (Shogo glx g_LodNum; OURS label kept) is defined as signed int. Every comparison already cast it to int; those casts are removed. All five model units declare it int."
    ],
    "native_bytes_b2": 5264,
    "source_status": "Canonical ordinary source; strict claims solely gate/state facts; remaining recovered bodies/data written-unproven",
@@ -23317,7 +23318,8 @@
    "names": "Private field/helper and file names OURS; measured APIs retained",
    "evidence": [
     "Native texture/cache/state orchestration; explicit measured four mesh5250 calls; SDK counterpart directly called by model core",
-    "2026-11-01 lane sol-aux: ours_ModelAuxiliary_28444 (retail 0x28440 / SDK 0x26460, internal entries 0x28444 / 0x26464) moved into this unit from the retired OURS unit d3d_model_shadow_caller_28444.cpp through the reviewed manifest delta candidates/sol-aux/manifest-delta.json; the routine needs this unit's caller context for its native register entry. Body completed to native size (retail 3,408 B: 2,802 -> 1 differing byte, a jump displacement at +0x25; SDK 3,744 B: 3,144 -> 1,689); still written-unproven. Genuine identity r_DrawModelShadows(DMatrix*) from Shogo glx.ren and Mac traceback symbols (helpers r_SetupShadowPlane, r_SetupShadowMatrix, r_GetSphereClipMask, r_SetupShadowVertexLists); the OURS linker label is kept until a rename delta. Evidence: docs/experiments/2026-10-31-campaign/lanes/sol-aux.md"
+    "2026-11-01 lane sol-aux: ours_ModelAuxiliary_28444 (retail 0x28440 / SDK 0x26460, internal entries 0x28444 / 0x26464) moved into this unit from the retired OURS unit d3d_model_shadow_caller_28444.cpp through the reviewed manifest delta candidates/sol-aux/manifest-delta.json; the routine needs this unit's caller context for its native register entry. Body completed to native size (retail 3,408 B: 2,802 -> 1 differing byte, a jump displacement at +0x25; SDK 3,744 B: 3,144 -> 1,689); still written-unproven. Genuine identity r_DrawModelShadows(DMatrix*) from Shogo glx.ren and Mac traceback symbols (helpers r_SetupShadowPlane, r_SetupShadowMatrix, r_GetSphereClipMask, r_SetupShadowVertexLists); the OURS linker label is kept until a rename delta. Evidence: docs/experiments/2026-10-31-campaign/lanes/sol-aux.md",
+    "2026-11-01 lanes sol-aux (follow-ups 1-2) and opus-iclids, one gate run: r_DrawModelShadows (ours_ModelAuxiliary_28444, retail 0x28440, 3,408 B) EXACT_MATCH. The shadow count's min is computed after the live array constructors (Shogo Mac order), which lets ICL's P2CONST thread the constant-three arm. The LOD global is read as the signed int its provider now declares; the earlier storage views (int & over the uint32 global, long & over the convar) are removed. SDK 0x26460 1,689 -> 1,688 differing bytes. Evidence: docs/experiments/2026-10-31-campaign/lanes/sol-aux.md and candidates/sol-aux/REPORT.md."
    ],
    "native_bytes_b2": 2481,
    "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
@@ -25745,7 +25747,8 @@
    "evidence": [
     "Lane opus-fallback 2026-10-31: the two fallback bodies completed in the LithTech template shape (native-size: 6,560 / 5,808 B emitted vs 6,593 / 5,829 B native); triangle submission 0x5250 completed (6,992 B emitted vs 6,834 native)",
     "Unit A: 0x1000 / 0x26d0 / 0x5250 pass call arguments the -O2 way and call the colour shift's register entry, which ICL gives only to callers in the same -Qip unit (lane opus-d3d); merged through the reviewed manifest delta candidates/opus-fallback/u2/manifest_delta_unitA.json",
-    "Retires the OURS units d3d_model_fallback.cpp, d3d_model_biased_fallback.cpp and d3d_model_mesh.cpp; the clippers and ProjectVertexWithBias stay in d3d_clip.cpp (their facts are shared with the SDK and soft SDK images)"
+    "Retires the OURS units d3d_model_fallback.cpp, d3d_model_biased_fallback.cpp and d3d_model_mesh.cpp; the clippers and ProjectVertexWithBias stay in d3d_clip.cpp (their facts are shared with the SDK and soft SDK images)",
+    "2026-11-01 lane opus-iclids: the template setups read the model through the typed OursMeshModelData view (field loads, no byte-offset additions). The ICL operation-id model (ICL-LOC-04) predicted that this removes two CSE-folded ops and gives the native pVerts/rhw frame slots: r_DrawModelTrisClipped<TLVertex> (ours_ModelFallback_026d0, retail 0x26d0, 6,608 B) EXACT_MATCH; the biased template 0x1000 goes 43 -> 30 bytes. ours_ModelFrame is extern int. Evidence: docs/experiments/2026-10-31-campaign/lanes/opus-iclids.txt."
    ],
    "source_status": "Canonical source: written-unproven bodies (not strict yet: frame 0x20/0x28 larger, unclipped path statement forms); moved strict callbacks keep EXACT_MATCH at the same RVA/size",
    "proofs": [
