@@ -6,9 +6,9 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
 
 ## Frontier (2026-11-01 early)
 
-- Strict ledger rows (include emitted COMDAT copies; 2026-11-01 ~06:00): Client.exe 2,278, Server.dll 1,678,
-  d3d.ren 374, SDK 257. Distinct native functions / bytes since the campaign start (2026-10-31): Client 2,094 ->
-  2,123 (+10,576 B), Server 1,486 -> 1,504 (+824 B), d3d.ren 282 -> 295 (+33,648 B), SDK 229 -> 236 (+8,944 B).
+- Strict ledger rows (include emitted COMDAT copies; 2026-11-01 ~09:30): Client.exe 2,278, Server.dll 1,678,
+  d3d.ren 379, SDK 259. Distinct native functions / bytes since the campaign start (2026-10-31): Client 2,094 ->
+  2,123 (+10,576 B), Server 1,486 -> 1,504 (+824 B), d3d.ren 282 -> 299 (+47,280 B), SDK 229 -> 237 (+9,056 B).
   Campaign report: docs/experiments/2026-10-31-campaign/REPORT.md.
 - Strict share of first-party code bytes (lane sonnet-missing): Client ~76 %, Server ~93 %, d3d.ren ~68 %, softsnd
   100 %, ima ~92 %. Code with no source row at all is negligible (758 B of static-init stubs); the work is the
@@ -64,8 +64,13 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
   - Biased template 0x1000: 20 B (vTemp ranked after the clipper locals: shared CSE region, ICL-ORD-03).
   - model_InterpolateDVertices 6 B: packed[2] store order (ICL-ORD-03); no genuine late operand found.
   - ShadowGeometry 2 B: x87 operand order by CSE identity; every reversing form breaks the prefix.
-  - DrawModelBody 90 %: glx-static globals need the core TU merged with the shadow-helper and lifecycle TUs, which
-    first needs the SDK body.
+  - DrawModelBody: the retail model unit is one object now (a559469e). The body is instruction-equal to native,
+    with 254 B of frame offsets left: the hoisted lightDir base takes entry-region id 8 ahead of transform
+    (ICL-LOC-04), while native keeps array-style stores without a hoisted base. About 20 forms failed
+    (candidates/sonnet-meshsubmit/REPORT.txt section 12). The SDK cannot join the merge yet: its four out-of-line
+    hook-dispatch instances bind .data1 at two bases.
+  - Closed since 06:00: r_EndDrawWorld (retail and SDK; Shogo Mac flat-poly list helper) and the model fog sampler
+    (ICL-LOC-04 shift). The world-poly WorldLMVertex clippers have no standalone retail copy (discarded COMDATs).
   - d3d_Init 18 B: closer forms change a soft SDK row.
   - Engine: model_construct GetNodeTransform 22 B needs +2 back-end ids outside the nexus domain (genuine nexus.h
     published; lanes/sonnet-nexus.txt).

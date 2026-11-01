@@ -10,8 +10,8 @@ The living strategy is `docs/STRATEGY.md`.
 |---|---|---|---|
 | Client.exe | 2,244 / 344,986 B | 2,278 / 355,882 B | +34 / +10,896 B |
 | Server.dll | 1,651 / 188,186 B | 1,678 / 189,199 B | +27 / +1,013 B |
-| d3d.ren | 352 / 194,784 B | 374 / 230,512 B | +22 / +35,728 B |
-| d3d.ren@sdk24.2a (reference) | 247 / 76,576 B | 257 / 86,208 B | +10 / +9,632 B |
+| d3d.ren | 352 / 194,784 B | 379 / 244,176 B | +27 / +49,392 B |
+| d3d.ren@sdk24.2a (reference) | 247 / 76,576 B | 259 / 86,352 B | +12 / +9,776 B |
 | soft.ren / soft SDK / softsnd / ima | 154 / 139 / 182 / 90 | unchanged | |
 
 No strict row was lost; every promotion went through the full three-build all-eight gate.
@@ -39,6 +39,13 @@ By 06:00:
 - 13 more folded locators were published: Client +5, Server +8.
 - clientde_impl_sys and C_Util now emit in native order.
 Distinct now: Client 2,123, Server 1,504 (+18), d3d.ren 295 (+13, +33,648 B), SDK 236 (+7).
+By 09:30:
+- Model-draw unit A: both templates, r_DrawTheModelTris and the six DoClip instances.
+- The retail model unit compiles as one object.
+- r_EndDrawWorld closed in retail and SDK.
+- The model fog sampler closed.
+- The clipper twins are retired, and the new delta tooling is done: per-module moves and renames, templates, drop_modules.
+Distinct now: d3d.ren 299 (+17, +47,280 B), SDK 237 (+8, +9,056 B); Client and Server unchanged since 06:00.
 
 ## What closed, and why (shared causes first)
 
