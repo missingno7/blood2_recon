@@ -98,6 +98,13 @@ with_rvas keeps one manifest key; drivers try/scan include dirs; sqlite catalog 
   placeholder declarations, accessor forms) all lost strict rows in one image or the other. Parked until the
   per-image context cause is known (the header-completion branch is the structural route).
   Report: lanes/sol-a1keys.md.
+- Emission-order recipe (lane luna-order, 2026-11-01). clientde_impl_sys (AVP2/Jupiter linkage, Mac order) and
+  C_Util (Mac order) were fixed as maintenance; both now emit in native order. Two candidates for render.cpp:
+  - static helpers: 0 moves, but conflicts with the AVP2/Jupiter external linkage; not taken.
+  - extern definitions moved: 4 moves remain, because native order puts sc_Init and the system-texture cache
+    functions before their callers.
+  Re-enter with the genuine prototypes for those four functions (render.h in the AVP2/Jupiter ancestry).
+  Candidates: candidates/luna-order/render*.cpp.
 
 ## Workstreams (next)
 
