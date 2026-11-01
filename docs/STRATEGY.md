@@ -84,6 +84,10 @@ with_rvas keeps one manifest key; drivers try/scan include dirs; sqlite catalog 
 0. Running 2026-11-01:
    - Duplicate-copy locators (luna-locmap, sonnet-locate).
    - r_DrawModelShadows' last byte (sol-aux-2).
+   - ICL operation-id model as the shared cause of the d3d.ren slot/store-order near-misses (opus-iclids):
+     0x26d0 5 B, model_InterpolateDVertices 6 B, 0x1000 43 B, r_DrawSprite 554 B, PageInLightmaps packet homes.
+   - r_DrawTheModelTris 0x5250 body completion (sonnet-meshsubmit).
+   - Next when Sol is free: pairwise key order for the A1 rows in both images (see Failed or exhausted, spellings).
 1. Apply the clientde_impl_sys recipe (ancestor order + storage classes + TU-owned includes) to the other
    context-limited TUs, starting with those that fail the emission screen (model_construct, lasm, DPlayDriver2,
    render, cmoveabstract) and the A1 TUs.
