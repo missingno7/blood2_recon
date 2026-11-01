@@ -139,6 +139,10 @@
    "not_linked": {
     "soft.ren@sdk24.2a": [
      "ours_ColorChannelShift"
+    ],
+    "d3d.ren": [
+     "?r_DrawModelTrisUnclipped@@YAXHP6IXPAVTLVertex@@0PAUUVPair_t@@@Z2P6IX00@ZAAV1@@Z",
+     "?r_DrawModelTrisUnclippedIndexed@@YAHHAAVTLVertex@@@Z"
     ]
    }
   },
@@ -289,6 +293,11 @@
     ],
     "soft.ren@sdk24.2a": [
      "SOFT_SDK242"
+    ]
+   },
+   "not_linked": {
+    "d3d.ren": [
+     "?SetTCoordsRaw@TLVertex@@QAEXMM@Z"
     ]
    }
   },
@@ -2063,7 +2072,13 @@
    },
    "not_linked": {
     "d3d.ren": [
-     "d3d_ClipLMPolygon"
+     "d3d_ClipLMPolygon",
+     "?DoClip@@YAHAAVNearZClip@@AAPAUWorldLMVertex@@AAH1@Z",
+     "?DoClip@@YAHAAVLeftClip@@AAPAUWorldLMVertex@@AAH1@Z",
+     "?DoClip@@YAHAAVTopClip@@AAPAUWorldLMVertex@@AAH1@Z",
+     "?DoClip@@YAHAAVRightClip@@AAPAUWorldLMVertex@@AAH1@Z",
+     "?DoClip@@YAHAAVBottomClip@@AAPAUWorldLMVertex@@AAH1@Z",
+     "?DoClip@@YAHAAVFarZClip@@AAPAUWorldLMVertex@@AAH1@Z"
     ]
    },
    "include_dirs": [
@@ -2256,6 +2271,11 @@
    "defines": {
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
+    ]
+   },
+   "not_linked": {
+    "d3d.ren": [
+     "?ours_DrawSolidWorldModelTree@@YAXPAUOursQueueWorldModel@@@Z"
     ]
    }
   },
