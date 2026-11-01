@@ -72,7 +72,7 @@
      "ClipRight": "0x48c0",
      "ClipBottom": "0x4b70",
      "ClipFar": "0x4e30",
-     "ProjectVertexWithBias": "0x50f0"
+     "r_ProjectWithBias2": "0x50f0"
     },
     "d3d.ren@sdk24.2a": {
      "ClipNear": "0x97b0",

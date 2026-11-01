@@ -1,0 +1,47 @@
+Lane opus-draw2, follow-up brief (0x1000 package: fourth argument of the 0x50f0 projection), 2026-11-01 02:23-02:40.
+Base: canonical after the maintenance promotion e2430b5f (d3d_model_draw.cpp 77118104.., d3d_clip.cpp 006db8f3..,
+manifest ab2649cc..). Claims: recon/results/20261101T012649833002Z-opus-draw2-7dee52012feb.json (d3d_clip.cpp),
+recon/results/20261101T012702535752Z-opus-draw2-fbcc4c67c4be.json (d3d_model_draw.cpp). No promote, no git.
+
+RESULT: package B safe; 0x1000 4930 -> 43 differing bytes; 0x50f0 strict under its corrected identity. No new strict row.
+  receipt: recon/results/20261101T012926451677Z-opus-draw2-5655d78c77d4.json  (round-2b.json)  safe: true
+    d3d.ren: 11 strict retained (0x50f0 by identity move), improved 0x1000 (4930 -> 43, size 5840 = native extent),
+      unchanged 0x26d0 (5) / 0x5250 / indexed helper; regressed 0.
+    d3d.ren@sdk24.2a: 7 strict retained; "regressed" SDK 0x2bb0 (positional 4798 -> 4921; the ICL 2.4 SDK template
+      inlines its projection, no call to a copy) and the UNPROVEN, locator-less SDK projection copy under its old name
+      [missing] (it is present as r_ProjectWithBias2, unchanged). soft.ren@sdk24.2a: same locator-less copy [missing];
+      the 6 soft SDK clipper rows unchanged (non-strict). No NOT_LINKED/IGNORED row involved (kept_moves 0).
+    identity move: d3d.ren d3d_clip.obj ?ProjectVertexWithBias@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z ->
+      ?r_ProjectWithBias2@@YAXPAVTLVertex@@PAV?$_CVector@M@@MPAVTCoord_NoTranslate@@@Z, 0x50f0, 224.
+  promote:
+    python scripts/agent/promote.py --suite renderer --patch --tu d3d_clip.cpp,d3d_model_draw.cpp candidates/opus-draw2/pkgB/patch.json --manifest-delta candidates/opus-draw2/pkgB/manifest_delta.json --allow-neutral
+  files: pkgB/patch.json (2547a266..; whole-file edits on d3d_clip.cpp 006db8f3.. CRLF and d3d_model_draw.cpp 77118104..
+    LF), pkgB/manifest_delta.json (378db553..; base manifest ab2649cc..), pkgB/d3d_clip.cpp (4880f9e6..),
+    pkgB/d3d_model_draw.cpp (da1058d3..).
+
+PACKAGE A (as briefed: keep ProjectVertexWithBias, unused 4th formal void*): REFUSED by the tool, not by the code.
+  pkgA/ (patch 8b48e3d3.., delta 16c19ab4..) compiles 0x50f0 byte-equal and 0x1000 to 43 bytes exactly like B, but
+  search.py stops in agentlib.load_delta -> apply_delta (rename_functions): "functions ProjectVertexWithBias of d3d.ren
+  is already in recon/renderer/d3d/d3d_clip.cpp". The manifest locator key is the plain name; a decorated-only
+  correction maps it to the same plain name (nk == k) and the duplicate check fires. Tool fix (coordinator; scripts/ is
+  outside worker scope): in apply_delta's rename loop skip the relabel when nk == k (the fact keeps its key; still
+  record the rename for delta_moves), plus a test_manifest_delta case for a signature-only rename. A chained rename
+  through an intermediate name is impossible (delta_defined requires each new symbol to be defined in the TU).
+  Package B sidesteps this because its plain name changes.
+
+PACKAGE B identity (OURS packaging, evidence): Shogo Mac SW-Renderer symbols list r_ProjectWithBias<8TLVertex>
+  (TLVertex*, _CVector<f>*, float) and r_ProjectWithBias2<8TLVertex,18TCoord_NoTranslate>(TLVertex*, _CVector<f>*, float,
+  TCoord_NoTranslate*) (340 B; TCoord_NoTranslate::HandleTCoords<TLVertex> is a 4-byte empty method). B2 0x50f0 takes four
+  stack arguments, never reads the fourth, and its callers pass 0: the four-formal variant with a no-op translator.
+  ICL 3.0 decorates function-template instances like plain functions (seen on the model templates), so a plain
+  function r_ProjectWithBias2(TLVertex*, DVector*, float, TCoord_NoTranslate*) has the symbol the template instance
+  would have. Uncertain: template vs plain definition, class vs struct TCoord_NoTranslate (decorated V..@@ = class).
+
+0x1000 REMAINING RESIDUE (43 bytes, 7 shape + 22 displacement regions)
+  - pVerts[3]/rhw[3] packets swapped (same mechanism as 0x26d0; three `mov eax, 0x1c/0x28` address constants and the
+    lea displacements).
+  - vTemp ranks after the d3d_ClipPolygon inline locals (ours 0xbbe4 vs native 0xbbdc); inert: declaration at the
+    function top / status-2 block / loop body, initialised declaration, VEC_COPY, field copies (5).
+  - loop tail: the three UV cursor updates (+0x18) are issued in a different order (spill slots 0xbc38/0xbc30/0xbc34).
+  pVerts/rhw swap: nothing new yielded (also inert: touching the unread `dummy` formal, scalar declaration orders,
+  pTri-early orders; see REPORT.txt).

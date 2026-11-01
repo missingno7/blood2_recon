@@ -1,6 +1,9 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // Original TU: clipping/model draw unit (name uncertain); Jupiter seed headers, licence unclear.
-// OURS: ProjectVertexWithBias name and body, from d3d.ren 2.1 instructions at 0x50f0.
+// 0x50f0: genuine name r_ProjectWithBias2 (Shogo Mac SW-Renderer symbol r_ProjectWithBias2<TLVertex,TCoord_NoTranslate>
+// (TLVertex*, _CVector<float>*, float, TCoord_NoTranslate*); ICL 3.0 decorates a function-template instance like a
+// plain function, so the B2 symbol is the same). OURS: written as a plain function; the body is from the d3d.ren 2.1
+// instructions. B2 callers pass the fourth formal as 0 and TCoord_NoTranslate does nothing, so the body never reads it.
 // The UV/specular callbacks (0x51d0/0x51f0/0x5200) and the colour shift (0x5210) moved to the model-draw unit
 // d3d_model_draw.cpp (lane opus-fallback); the clippers and the projection copy stay here until their template
 // identities (DoClip<C,TLVertex>, r_ProjectWithBias<TLVertex>) are corrected with every d3d_clipper.h consumer.
@@ -32,7 +35,9 @@ struct ViewParams
 };
 extern ViewParams g_ViewParams;
 
-void ProjectVertexWithBias(TLVertex *pDest, DVector *pSrc, float fBias)
+class TCoord_NoTranslate;
+
+void r_ProjectWithBias2(TLVertex *pDest, DVector *pSrc, float fBias, TCoord_NoTranslate *pTCoords)
 {
     DMatrix *pMatrix = &g_ViewParams.m_DeviceTimesProjection;
     float zBiased = pSrc->z + fBias;

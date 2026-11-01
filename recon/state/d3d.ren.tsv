@@ -54,7 +54,7 @@ d3d_clip.obj	?ClipLeft@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x4350	704	EXACT_MATCH	rec
 d3d_clip.obj	?ClipNear@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x40a0	688	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_clip.obj	?ClipRight@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x48c0	688	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_clip.obj	?ClipTop@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x4610	688	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
-d3d_clip.obj	?ProjectVertexWithBias@@YAXPAVTLVertex@@PAV?$_CVector@M@@M@Z	0x50f0	224	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
+d3d_clip.obj	?r_ProjectWithBias2@@YAXPAVTLVertex@@PAV?$_CVector@M@@MPAVTCoord_NoTranslate@@@Z	0x50f0	224	EXACT_MATCH	recon/renderer/d3d/d3d_clip.cpp
 d3d_clippoly.obj	?d3d_ApplyGouraudPolyLights@@YAXPAUWorldPoly@@PAVTLVertex@@H@Z	0x9000	656	EXACT_MATCH	recon/renderer/d3d/d3d_clippoly.cpp
 d3d_clippoly.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0x9290	416	EXACT_MATCH	recon/renderer/d3d/d3d_clippoly.cpp
 d3d_clippoly.obj	?d3d_GetPolyVertices@@YAXPAUWorldPoly@@PAPAUSPolyVertex@@PAH@Z	0x8f20	64	EXACT_MATCH	recon/renderer/d3d/d3d_clippoly.cpp

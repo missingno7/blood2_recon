@@ -152,9 +152,10 @@ int ClipRight(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut
 int ClipBottom(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
 int ClipFar(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
 
-// B2 0x50f0, the out-of-line r_ProjectWithBias<TLVertex> copy in d3d_clip.cpp (B2 callers also pass a fourth, unread
-// 0 dword).
-extern void ProjectVertexWithBias(TLVertex *pDest, DVector *pSrc, float fBias);
+// B2 0x50f0, r_ProjectWithBias2<TLVertex,TCoord_NoTranslate> in d3d_clip.cpp (genuine name: Shogo Mac symbol; written
+// there as a plain function). B2 passes no texture-coordinate translator (fourth dword 0).
+class TCoord_NoTranslate;
+extern void r_ProjectWithBias2(TLVertex *pDest, DVector *pSrc, float fBias, TCoord_NoTranslate *pTCoords);
 
 // The d3d_clipper.h d3d_ClipPolygon sequence (genuine r_ClipPoly shape), inline here.
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
@@ -304,7 +305,7 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 
 #define SETUP_BIASED_VERT(i) \
 	pSrc = pVerts[i]; \
-	ProjectVertexWithBias(pVert, &pSrc->m_Vec, 7.0f); \
+	r_ProjectWithBias2(pVert, &pSrc->m_Vec, 7.0f, NULL); \
 	pVert->color = pSrc->color; \
 	fnTCoords(pVert, pSrc, &pUVs[i]); \
 	fnSpecular(pVert, pSrc); \
@@ -396,7 +397,7 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 						for(pProj=pClipVerts; pProj < pProjEnd; pProj++)
 						{
 							vTemp = pProj->m_Vec;
-							ProjectVertexWithBias(pProj, &vTemp, 7.0f);
+							r_ProjectWithBias2(pProj, &vTemp, 7.0f, NULL);
 						}
 
 						if(pVert + (nClipVerts-2)*3 >= pEndVert)
