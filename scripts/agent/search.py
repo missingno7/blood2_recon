@@ -184,6 +184,8 @@ def region_feedback(candidate, base, scope):
             if moved != (mod,*k): corrections[moved[1:]] = k
         buckets = {k:[] for k in ('newly_strict','unchanged_strict','improved_non_strict','unchanged',
                                   'regressed','reference_failures','structural_mismatches')}
+        gone = {o for m,o in scope.get('dropped',()) if m==mod}    # objects a reviewed delta stopped building for this image
+        if gone: buckets['dropped'] = []
         for key,r in new.items():
             if key[0] not in objects: continue
             before = old.get(key,old.get(corrections.get(key),{}))
@@ -228,7 +230,11 @@ def region_feedback(candidate, base, scope):
         # Missing rows and collateral losses are always visible, including outside the region.
         for key,r in old.items():
             if key[0] in objects and key not in new and key not in corrections.values():
-                buckets['regressed'].append(key[0]+'!'+key[1]+' [missing]')
+                # A dropped object's accepted and protected rows must have moved (corrections); its other rows (a stray
+                # duplicate copy, an ambiguous copy) go with its link, which is no regression.
+                if key[0] in gone and r['status'] not in A.STRICT+('IGNORED','NOT_LINKED'):
+                    buckets['dropped'].append(key[0]+'!'+key[1]+' [dropped]')
+                else: buckets['regressed'].append(key[0]+'!'+key[1]+' [missing]')
         gains,losses = S.peer_delta(base['status'],candidate['status'],mod)
         for key,obs in observations.items():
             if mod in obs['modules']:
@@ -419,7 +425,8 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
     out = {'result_file':str(path),'scope':scope['id'],'candidates':len(paths),
            **({'manifest_delta':{'sha256':unit['sha256'],'identity_moves':len(moves),'kept_moves':len(kept),
                                  'located':sum(len(x['functions']) for x in unit['located']),
-                                 'folded':sum(len(x['functions']) for x in unit['folded'])}} if unit else {}),
+                                 'folded':sum(len(x['functions']) for x in unit['folded']),
+                                 'dropped':sum(len(x['modules']) for x in unit['dropped'])}} if unit else {}),
            'summaries':[{'variant':s.get('variant'),'stage':s.get('stage'),'error':s.get('error'),
                          'counts':{m:v['counts'] for m,v in s.get('feedback',{}).get('images',{}).items()},
                          'safe':s.get('feedback',{}).get('strict_safe_exploratory'),

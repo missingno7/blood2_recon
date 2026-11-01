@@ -918,7 +918,8 @@ def overlay_body(root, man, tu, sym, body):
 # ------------------------------------------------------------------------------------------------
 # manifest deltas: reviewed translation-unit structure changes (split, merge, one TU's flags, identity renames, new locators)
 
-DELTA_OPS = ('set_flags', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions')
+DELTA_OPS = ('set_flags', 'add_tu', 'move_functions', 'remove_tu', 'rename_functions', 'locate_functions', 'drop_modules')
+IMAGE_SETTINGS = ('cflags', 'defines', 'toolchain', 'compiler')    # per-image build settings of a TU entry (dropped with an image)
 PROTECTED = ('NOT_LINKED', 'IGNORED')                       # non-strict facts the gate keeps (promote.protect)
 TU_FACTS = ('functions', 'not_linked', 'ignore')           # per-module symbol facts, each owned by one TU
 TU_FIELDS = ('source', 'modules', 'functions', 'not_linked', 'ignore', 'include_dirs', 'defines', 'cflags',
@@ -1132,6 +1133,11 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
          move_functions {from, to, functions: [symbol], modules: [image]}: the listed functions' locators, not_linked and
              ignore facts move verbatim; a listed function without facts is an emitted strict claim (delta_moves);
          remove_tu {tu, delete_source: bool} once the TU owns no facts;
+         drop_modules {tu, modules: [image]}: the TU stops building for those images once it owns no fact (locator,
+             not_linked, ignore) there (move them first); its per-image build settings go with them (reported in
+             `dropped`). The images must be built into the TU and may not be all of them (use remove_tu). The accepted and
+             protected rows of its object in those images must move to another object in the same delta (delta_moves,
+             delta_kept); its other rows there (a stray duplicate copy, say) just disappear;
          rename_functions {tu, renames: {old symbol: new symbol}, modules: [image]}: identity corrections of accepted rows
              of that TU's object (delta_moves); facts keyed by the old symbol (or its plain name) take the new one (plain
              name). The optional `modules` of a move or rename limits it to those images, which must be built into both TUs
@@ -1158,7 +1164,8 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
     tus = out['translation_units']
     before, declared, listed, relabeled = _tu_facts(tus), collections.Counter(), set(), []
     located_facts, placed, gone, solo = collections.Counter(), {}, [], {}   # located: declared like add_tu's facts, not key-checked across TUs
-    report = {'created': [], 'touched': [], 'removed': [], 'deleted': [], 'moved': [], 'renamed': [], 'located': [], 'folded': []}
+    report = {'created': [], 'touched': [], 'removed': [], 'deleted': [], 'moved': [], 'renamed': [], 'located': [], 'folded': [],
+              'dropped': []}
 
     def touch(t):
         if tu_key(t) not in report['created'] + report['touched']:
@@ -1295,6 +1302,30 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
                 part = {k: v for k, v in added.items() if (k in fold) == folds}
                 if part:
                     report[field].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'module': op['module'], 'functions': part})
+            touch(t)
+        elif kind == 'drop_modules':
+            _delta_fields(op, ('op', 'tu', 'modules'), what)
+            t = _delta_tu(out, op.get('tu'), what)
+            if 'modules' not in op:
+                raise ValueError('Manifest delta %s: modules lists the images to drop from %s' % (what, tu_key(t)))
+            mods = _delta_modules(op, out, (t,), what)
+            if not set(t['modules']) - set(mods):
+                raise ValueError('Manifest delta %s: %s would be built into no image; use remove_tu' % (what, tu_key(t)))
+            owned = sorted('%s %s %s' % (f, m, s) for f in TU_FACTS for m in mods for s in t.get(f, {}).get(m, ()))
+            if owned:
+                raise ValueError('Manifest delta %s: %s still owns %s; move them first' % (what, tu_key(t), owned[:6]))
+            settings = {}
+            for field in IMAGE_SETTINGS + TU_FACTS:                 # the per-image entries go with the images
+                per = t.get(field)
+                if isinstance(per, dict):
+                    cut = {m: per.pop(m) for m in mods if m in per}
+                    if cut and field in IMAGE_SETTINGS:
+                        settings[field] = cut
+                    if not per and field != 'functions':
+                        del t[field]
+            t['modules'] = [m for m in t['modules'] if m not in mods]
+            report['dropped'].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'modules': list(mods),
+                                      'remaining': list(t['modules']), 'settings': settings})
             touch(t)
         else:
             _delta_fields(op, ('op', 'tu', 'delete_source'), what)
@@ -1433,7 +1464,20 @@ def delta_moves(info, ledger):
         if unknown:
             raise ValueError('Manifest delta: renamed %s names no accepted row of %s%s'
                              % (unknown, rn['obj'], ' in %s' % rn['modules'] if 'modules' in rn else ''))
+    _delta_dropped(info, rows, moved, 'accepted')
     return {k: (v, rows[k][2], rows[k][3]) for k, v in moved.items()}
+
+
+def _delta_dropped(info, rows, moved, what):
+    """A drop_modules step takes its object out of the listed images' links: every row of ROWS ((image, object, symbol),
+    the WHAT = accepted / protected ones) of that object there must end in another object (MOVED: _delta_follow), else it
+    would vanish without an identity move. Rows of other statuses (a stray duplicate copy, an ambiguous copy) need none."""
+    for dr in info.get('dropped', []):
+        stay = sorted('%s %s' % (k[0], k[2]) for k in rows
+                      if k[1] == dr['obj'] and k[0] in dr['modules'] and moved.get(k, k)[1] == dr['obj'])
+        if stay:
+            raise ValueError('Manifest delta: dropping %s from %s would remove %s rows of %s without an identity move (move or '
+                             'rename them to another object first): %s' % (dr['modules'], dr['tu'], what, dr['obj'], stay[:6]))
 
 
 def delta_kept(info, status):
@@ -1446,6 +1490,7 @@ def delta_kept(info, status):
             for image, detail in sorted(status.items()) if image in info['manifest']['modules']
             for r in detail.get('results', []) if r['status'] in PROTECTED}
     moved, _ = _delta_follow(info, rows)
+    _delta_dropped(info, rows, moved, 'protected NOT_LINKED/IGNORED')
     return {k: (v, rows[k]['status'], rows[k].get('rva'), rows[k].get('size')) for k, v in moved.items()}
 
 
@@ -1497,7 +1542,8 @@ def delta_inert(info, *statuses):
 def delta_scope(scope, info):
     """SCOPE (resolve_scope) as the delta builds it: the claimed TUs as the delta leaves them (removed ones drop out),
     then the TUs it adds ('created'; their text comes with the delta). Every existing TU the delta changes must be
-    claimed."""
+    claimed. The images stay in the scope's modules when a TU stops building for one ('dropped': the (image, object)
+    pairs that leave a link), so their rows are still checked."""
     claimed = [tu_key(t) for t in scope['tus']]
     outside = [k for k in info['touched'] if k not in claimed]
     if outside:
@@ -1511,7 +1557,8 @@ def delta_scope(scope, info):
     for t in tus:
         for m in t['modules']:
             modules.setdefault(m, {})
-    return dict(scope, tus=tus, modules=modules, created=list(info['created']))
+    return dict(scope, tus=tus, modules=modules, created=list(info['created']),
+                dropped=[(m, d['obj']) for d in info.get('dropped', []) for m in d['modules']])
 
 
 def delta_tree(root, info):
@@ -1533,7 +1580,9 @@ def delta_tree(root, info):
 
 def delta_record(info, moves, kept=None):
     """Receipt form of an applied delta: its hashes and content, the new sources' hashes, the moves and renames it states
-    ('moved' / 'renamed' steps, with the `modules` filter of a step that has one), the locators it declares
+    ('moved' / 'renamed' steps, with the `modules` filter of a step that has one), the images it drops from TUs
+    ('dropped': {op, tu, obj, modules, remaining, settings: the per-image build settings that went with them}), the
+    locators it declares
     ('located': {op, tu, obj, module, functions: {key: rva}} per locate_functions op; 'folded': the same for the symbols
     declared folded, plus 'shared': {key: the functions located at its address}), the identity moves of accepted
     rows [image, old object, old symbol, new object, new symbol, rva, size] and of protected rows [..., new symbol,
@@ -1542,7 +1591,7 @@ def delta_record(info, moves, kept=None):
             'manifest_sha256': sha((json.dumps(info['manifest'], indent=1) + '\n').encode()),
             'files': {rel: sha(b) for rel, b in info['files'].items()},
             **{k: info[k] for k in ('created', 'touched', 'removed', 'deleted')},
-            'moved': info.get('moved', []), 'renamed': info.get('renamed', []),
+            'moved': info.get('moved', []), 'renamed': info.get('renamed', []), 'dropped': info.get('dropped', []),
             'located': info.get('located', []), 'folded': info.get('folded', []),
             'identity_moves': [[*k, *v[0][1:], v[1], v[2]] for k, v in sorted(moves.items())],
             'kept_moves': [[*k, *v[0][1:], *v[1:]] for k, v in sorted((kept or {}).items())]}

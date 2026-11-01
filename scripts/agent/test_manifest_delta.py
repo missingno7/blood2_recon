@@ -55,6 +55,12 @@ LEDGER3 = {'images': {img: [['one.obj', '?ClipNear@@YAXXZ', '0x%x' % (base + 0x1
                       for img, base in (('a.ren', 0), ('b.ren', 0x100), ('c.ren', 0x200))}}
 
 
+SETTINGS = json.loads(json.dumps(TRIO))                    # TRIO with per-image build settings on its first TU
+SETTINGS['translation_units'][0].update(cflags={'a.ren': '-O1', 'b.ren': '-O2'}, defines={'a.ren': ['A'], 'c.ren': ['C']},
+                                        toolchain={'a.ren': 'icl'})
+OWNED_A = ['ClipNear', 'ClipFar', 'k', 'ClipTop', '?dup@@YAXXZ']        # everything TRIO's first TU owns in a.ren
+
+
 def apply(ops, files=None, man=MAN, exists=EXISTS, others=(), **header):
     return A.apply_delta(man, dict({'version': 1, 'ops': ops}, **({'files': files} if files is not None else {}), **header),
                          exists, others)
@@ -791,6 +797,176 @@ class ModuleFilterTests(unittest.TestCase):
                 self.assertEqual(P.target_gate(base, bad, scope)[1], ['b.ren'])
 
 
+class DropModulesTests(unittest.TestCase):
+    """drop_modules: a TU stops building for images it owns nothing in; its accepted and protected rows there must move."""
+    exists = staticmethod(lambda rel: rel in (ONE, UNIT))
+    DROP = {'op': 'drop_modules', 'tu': ONE, 'modules': ['a.ren']}
+    GHOST = ['one.obj', '?ghost@@YAXXZ', '0x70', 8, 'FUNCTION_MATCH_STRICT', ONE]          # an accepted row with no locator
+
+    def run_ops(self, ops, man=SETTINGS):
+        return apply(ops, man=man, exists=self.exists)
+
+    @staticmethod
+    def move(syms=OWNED_A, modules=('a.ren',)):
+        return {'op': 'move_functions', 'from': ONE, 'to': UNIT, 'functions': list(syms), 'modules': list(modules)}
+
+    def test_the_image_leaves_the_tu_with_its_build_settings(self):
+        before = json.dumps(SETTINGS)
+        man, report = self.run_ops([self.move(), self.DROP])
+        one, unit = man['translation_units']
+        self.assertEqual(json.dumps(SETTINGS), before)                                         # the input manifest is not mutated
+        self.assertEqual(one['modules'], ['b.ren', 'c.ren'])
+        self.assertEqual((one['cflags'], one['defines']), ({'b.ren': '-O2'}, {'c.ren': ['C']}))
+        self.assertNotIn('toolchain', one)                                                      # nothing of it was left
+        self.assertEqual(sorted(one['functions']), ['b.ren', 'c.ren'])
+        self.assertEqual(unit['modules'], ['a.ren', 'c.ren'])                                    # the receiving TU is not touched
+        self.assertEqual(report['dropped'], [{'op': 2, 'tu': ONE, 'obj': 'one.obj', 'modules': ['a.ren'], 'remaining': ['b.ren', 'c.ren'],
+                                              'settings': {'cflags': {'a.ren': '-O1'}, 'defines': {'a.ren': ['A']},
+                                                           'toolchain': {'a.ren': 'icl'}}}])
+        self.assertEqual(report['touched'], [ONE, UNIT])
+        self.assertEqual(A._tu_facts(man['translation_units']), A._tu_facts(SETTINGS['translation_units']))   # no fact lost or made
+        # Two images at once; the settings that name only dropped images go altogether.
+        man, report = self.run_ops([self.move(modules=('a.ren', 'c.ren')), dict(self.DROP, modules=['a.ren', 'c.ren'])])
+        one = man['translation_units'][0]
+        self.assertEqual((one['modules'], one['cflags'], sorted(one['functions'])), (['b.ren'], {'b.ren': '-O2'}, ['b.ren']))
+        self.assertNotIn('defines', one)
+        self.assertEqual(report['dropped'][0]['settings']['defines'], {'a.ren': ['A'], 'c.ren': ['C']})
+
+    def test_empty_per_image_entries_go_with_the_image(self):
+        bare = dict(MAN, translation_units=[{'source': ONE, 'modules': ['a.ren', 'b.ren'], 'functions': {'a.ren': {}, 'b.ren': {'f': '0x110'}},
+                                             'not_linked': {'a.ren': []}, 'ignore': {'a.ren': []}, 'cflags': {'a.ren': '-O1'},
+                                             'notes': {'a.ren': 'kept: documentation'}}])
+        man, report = apply([self.DROP], man=bare)
+        one = man['translation_units'][0]
+        self.assertEqual((one['modules'], one['functions'], one['cflags'] if 'cflags' in one else None), (['b.ren'], {'b.ren': {'f': '0x110'}}, None))
+        self.assertTrue('not_linked' not in one and 'ignore' not in one)
+        self.assertEqual(one['notes'], {'a.ren': 'kept: documentation'})                        # notes are documentation
+        self.assertEqual(report['dropped'][0]['settings'], {'cflags': {'a.ren': '-O1'}})
+        self.assertEqual(report['touched'], [ONE])                                              # the drop itself claims the TU
+
+    def test_refusals(self):
+        two = dict(MAN, translation_units=[{'source': ONE, 'modules': ['a.ren', 'b.ren']}])
+        drop = lambda *mods, tu=ONE: {'op': 'drop_modules', 'tu': tu, 'modules': list(mods)}
+        cases = [
+            ('still owns', [self.DROP], SETTINGS),                                               # its facts must move first
+            ('still owns', [drop('a.ren'), self.move()], SETTINGS),                               # and before, not after
+            (r'still owns .*not_linked a\.ren ClipTop', [self.move(['ClipNear', 'ClipFar', 'k', '?dup@@YAXXZ']), self.DROP], SETTINGS),
+            ('unknown images', [drop('z.ren')], SETTINGS),
+            ('are not built into .*unit.cpp', [drop('b.ren', tu=UNIT)], SETTINGS),
+            ('use remove_tu', [drop('a.ren', 'b.ren', 'c.ren')], SETTINGS),                      # every image: that is remove_tu
+            ('use remove_tu', [drop('a.ren'), drop('b.ren')], two),                                # the last one
+            ('modules lists distinct images', [drop()], SETTINGS),
+            ('modules lists distinct images', [drop('a.ren', 'a.ren')], SETTINGS),
+            ('modules lists distinct images', [dict(self.DROP, modules='a.ren')], SETTINGS),
+            ('modules lists distinct images', [dict(self.DROP, modules=[7])], SETTINGS),
+            ('modules lists the images to drop', [{'op': 'drop_modules', 'tu': ONE}], SETTINGS),
+            ('unknown fields', [dict(self.DROP, module='a.ren')], SETTINGS),
+            ('unknown fields', [dict(self.DROP, functions=['k'])], SETTINGS),
+            ('matches 0 manifest entries', [drop('a.ren', tu='recon/renderer/x/none.cpp')], SETTINGS),
+            ('are not built into', [self.move(), self.DROP, self.DROP], SETTINGS),                # the same image twice
+            ('module must be', [self.move(), self.DROP, LOC(ONE, 'a.ren', {'z': '0x99'})], SETTINGS),    # nothing is located there later
+            ('cflags maps modules', [self.move(), self.DROP, {'op': 'set_flags', 'tu': ONE, 'cflags': {'a.ren': '-O2'}}], SETTINGS),
+            ('are not built into', [self.move(), self.DROP, self.move(['z'])], SETTINGS),         # nor moved from, nor renamed
+            ('are not built into', [self.move(), self.DROP,
+                                    {'op': 'rename_functions', 'tu': ONE, 'renames': {'z': 'y'}, 'modules': ['a.ren']}], SETTINGS),
+        ]
+        for message, ops, man in cases:
+            with self.subTest(message=message, ops=ops):
+                with self.assertRaisesRegex(ValueError, message):
+                    self.run_ops(ops, man)
+        # Unfiltered ops go on working on what is left, and a drop does not change any fact.
+        man, _ = self.run_ops([self.move(), self.DROP, {'op': 'rename_functions', 'tu': ONE, 'renames': {'ClipNear': 'ClipNearX'}}])
+        self.assertEqual(sorted(man['translation_units'][0]['functions']['b.ren']), ['ClipFar', 'ClipNearX', 'bonly', 'k'])
+
+    def test_accepted_rows_of_the_object_must_move_with_the_image(self):
+        ledger = {'images': dict(LEDGER3['images'], **{
+            'a.ren': LEDGER3['images']['a.ren'] + [self.GHOST],
+            'b.ren': LEDGER3['images']['b.ren'] + [['one.obj', '?ghost@@YAXXZ', '0x170', 8, 'FUNCTION_MATCH_STRICT', ONE]]})}
+        rename = {'op': 'rename_functions', 'tu': ONE, 'renames': {'?ghost@@YAXXZ': '?ghost2@@YAXXZ'}, 'modules': ['a.ren']}
+        man, report = self.run_ops([self.move(), self.DROP])
+        with self.assertRaisesRegex(ValueError, r'dropping \[.a\.ren.\] from .* would remove accepted rows of one\.obj without an identity '
+                                                r'move.*a\.ren \?ghost@@YAXXZ'):
+            A.delta_moves(dict(report, manifest=man), ledger)                                  # the unlocated accepted row stays behind
+        man, report = self.run_ops([self.move(), rename, self.DROP])
+        with self.assertRaisesRegex(ValueError, r'a\.ren \?ghost@@YAXXZ'):
+            A.delta_moves(dict(report, manifest=man), ledger)                                  # renamed within the object: it still vanishes
+        man, report = self.run_ops([self.move(OWNED_A + ['ghost']), self.DROP])               # an emitted-only move accounts for it
+        moves = A.delta_moves(dict(report, manifest=man), ledger)
+        self.assertEqual(sorted(k[2] for k in moves), ['?ClipFar@@YAXXZ', '?ClipNear@@YAXXZ', '?ghost@@YAXXZ'])
+        self.assertEqual({k[0] for k in moves}, {'a.ren'})                                     # b.ren keeps its rows in one.obj
+        self.assertEqual(moves[('a.ren', 'one.obj', '?ghost@@YAXXZ')], (('a.ren', 'unit.obj', '?ghost@@YAXXZ'), '0x70', 8))
+        # Rows of the object in an image that is not dropped, and no rows at all, need nothing.
+        man, report = self.run_ops([self.move(), self.DROP])
+        self.assertEqual(len(A.delta_moves(dict(report, manifest=man), LEDGER3)), 2)
+        self.assertEqual(A.delta_moves(dict(report, manifest=man), {'images': {'b.ren': LEDGER3['images']['b.ren']}}), {})
+
+    def test_protected_rows_of_the_object_must_move_with_the_image(self):
+        protected = lambda image: [dict(obj='one.obj', func='?dup@@YAXXZ', status='IGNORED', size=8, rva='0x50'),
+                                   dict(obj='one.obj', func='?ClipTop@@YAXXZ', status='NOT_LINKED', size=8),
+                                   dict(obj='one.obj', func='?k@@YAXXZ', status='UNPROVEN', size=8)]
+        status = {image: {'results': protected(image)} for image in ('a.ren', 'b.ren')}
+        man, report = self.run_ops([self.move(), self.DROP])
+        info = dict(report, manifest=man)
+        kept = A.delta_kept(info, status)
+        self.assertEqual(sorted(kept), [('a.ren', 'one.obj', '?ClipTop@@YAXXZ'), ('a.ren', 'one.obj', '?dup@@YAXXZ')])
+        self.assertEqual(kept['a.ren', 'one.obj', '?dup@@YAXXZ'], (('a.ren', 'unit.obj', '?dup@@YAXXZ'), 'IGNORED', '0x50', 8))
+        stale = {image: {'results': list(rr['results'])} for image, rr in status.items()}
+        stale['a.ren']['results'].append(dict(obj='one.obj', func='?stale@@YAXXZ', status='IGNORED', size=8))
+        with self.assertRaisesRegex(ValueError, r'would remove protected NOT_LINKED/IGNORED rows of one\.obj without an identity move.*'
+                                                r'a\.ren \?stale@@YAXXZ'):
+            A.delta_kept(info, stale)                                                          # nothing moves it
+        stale['b.ren']['results'].append(dict(obj='one.obj', func='?stale@@YAXXZ', status='IGNORED', size=8))
+        stale['a.ren']['results'].pop()
+        A.delta_kept(info, stale)                                                              # only the dropped image's rows count
+
+    def test_scope_record_and_the_feedback_of_a_dropped_image(self):
+        import search as SE
+        ops = [self.move(), self.DROP]
+        man, report = self.run_ops(ops)
+        info = dict(report, manifest=man, sha256='0' * 64, identity='1' * 64, value={'version': 1, 'ops': ops}, files={})
+        one, unit = SETTINGS['translation_units']
+        modules = {'a.ren': {}, 'b.ren': {}, 'c.ren': {}}
+        scope = A.delta_scope({'id': ONE, 'kind': 'TU', 'tus': [one, unit], 'functions': [], 'modules': modules}, info)
+        self.assertEqual(scope['dropped'], [('a.ren', 'one.obj')])
+        self.assertEqual(sorted(scope['modules']), ['a.ren', 'b.ren', 'c.ren'])                 # the image stays: its rows are still checked
+        self.assertEqual(scope['tus'][0]['modules'], ['b.ren', 'c.ren'])                         # the TU is the one the delta leaves
+        with self.assertRaisesRegex(ValueError, 'outside the claimed scope'):
+            A.delta_scope({'id': UNIT, 'kind': 'TU', 'tus': [unit], 'functions': [], 'modules': modules}, info)
+        moves = A.delta_moves(info, LEDGER3)
+        self.assertEqual(json.loads(json.dumps(A.delta_record(info, moves, {})))['dropped'], report['dropped'])
+        # The gate: the accepted rows follow, the dropped object's other rows vanish without being a loss.
+        row = lambda obj, func, st, rva=None: dict(obj=obj, func=func, status=st, size=16, problems=[], **({'rva': rva} if rva else {}))
+        strict = lambda obj, func, rva: row(obj, func, 'EXACT_MATCH', rva)
+        fixed = {'b.ren': {'results': [strict('one.obj', '?ClipNear@@YAXXZ', '0x110'), strict('one.obj', '?ClipFar@@YAXXZ', '0x120')]},
+                 'c.ren': {'results': [strict('one.obj', '?ClipNear@@YAXXZ', '0x210'), strict('one.obj', '?ClipFar@@YAXXZ', '0x220')]}}
+        base = dict(fixed, **{'a.ren': {'results': [strict('one.obj', '?ClipNear@@YAXXZ', '0x10'), strict('one.obj', '?ClipFar@@YAXXZ', '0x20'),
+                                                    row('one.obj', '?stray@@YAXXZ', 'CONTENT_EQUIVALENT_AMBIGUOUS'),
+                                                    row('one.obj', '?worse@@YAXXZ', 'UNPROVEN')]}})
+        good = dict(fixed, **{'a.ren': {'results': [strict('unit.obj', '?ClipNear@@YAXXZ', '0x10'), strict('unit.obj', '?ClipFar@@YAXXZ', '0x20')]}})
+        lost = dict(fixed, **{'a.ren': {'results': [strict('unit.obj', '?ClipNear@@YAXXZ', '0x10')]}})          # ClipFar is emitted nowhere
+        feedback = lambda cand: SE.region_feedback({'status': cand, 'objects': {}, 'rc': 0}, {'status': base, 'objects': {}}, scope)[0]
+        with mock.patch.object(L, 'recorded_migrations', return_value={}):
+            self.assertTrue(L.compare(base, good))                                              # unreviewed, the claims would be lost
+            with L.reviewed_moves(moves):
+                self.assertEqual((L.compare(base, good), P.protect(base, good, scope), P.target_gate(base, good, scope)[:2]), ([], [], ([], [])))
+                fb = feedback(good)
+                items = fb['images']['a.ren']['items']
+                self.assertEqual(sorted(items['dropped']), ['one.obj!?stray@@YAXXZ [dropped]', 'one.obj!?worse@@YAXXZ [dropped]'])
+                self.assertEqual((items['regressed'], fb['images']['a.ren']['counts']['dropped']), ([], 2))
+                self.assertEqual(sorted(items['unchanged_strict']), ['unit.obj!?ClipFar@@YAXXZ', 'unit.obj!?ClipNear@@YAXXZ'])
+                self.assertNotIn('dropped', fb['images']['b.ren']['items'])                       # only the dropped image reports it
+                self.assertEqual((fb['strict_safe_exploratory'], fb['protected_failures']), (True, []))
+                # A strict row that is nowhere afterwards is a loss, and stays one in the feedback.
+                fb = feedback(lost)
+                self.assertEqual(fb['images']['a.ren']['items']['regressed'], ['one.obj!?ClipFar@@YAXXZ [missing]'])
+                self.assertFalse(fb['strict_safe_exploratory'])
+                self.assertTrue(fb['protected_failures'] and L.compare(base, lost))
+                self.assertEqual(P.target_gate(base, lost, scope)[1], ['a.ren'])
+            plain = A.delta_scope({'id': ONE, 'kind': 'TU', 'tus': [one, unit], 'functions': [], 'modules': modules},
+                                  dict(info, dropped=[]))
+            self.assertEqual(plain['dropped'], [])                                              # without a drop nothing is classified as one
+
+
 class LocateTests(unittest.TestCase):
     """locate_functions: declared native locators for functions that have none, in batch; nothing already declared changes."""
 
@@ -1402,6 +1578,113 @@ class PromotionPublishTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'weakens|regressed'):                              # unreviewed moves of the others
                 P.promote(None, winner, tu_hint=A.tu_key(t), verify_only=True, allow_neutral=True, delta=path)
 
+    def drop_fixture(self):
+        """The retail unit now owns w_GetLightVal: it moves to a new unit for d3d.ren only, and w_get_light_val.cpp then stops
+        building for d3d.ren (the SDK images keep it), on the real renderer manifest and ledger, with a stray row of the old
+        object that disappears and stubbed statuses of the builds."""
+        ledger = L.load()
+        t = next((u for u in A.manifest()['translation_units'] if u['source'].endswith('/w_get_light_val.cpp')), None)
+        mod, key = 'd3d.ren', 'w_GetLightVal'
+        if t is None or mod not in t['modules'] or len(t['modules']) < 2:
+            self.skipTest('no w_get_light_val unit built into d3d.ren and another image')
+        obj, others = A.tu_obj(t), [m for m in t['modules'] if m != mod]
+        rows = [r for r in ledger['images'][mod] if r[0] == obj]
+        if [(f, s) for f in A.TU_FACTS for s in t.get(f, {}).get(mod, ())] != [('functions', key)] or len(rows) != 1:
+            self.skipTest('w_get_light_val owns more than w_GetLightVal in d3d.ren')
+        row = rows[0]
+        new_obj, stray = 'ours_unitgate_selftest.obj', '?w_GetLightValStray@@YAXXZ'
+        source, winner, path = self.tmp / 'new.cpp', self.tmp / 'tu.cpp', self.tmp / 'drop.json'
+        source.write_bytes(b'// OURS: unit-gate self-test unit (stubbed builds; never compiled)\n')
+        winner.write_bytes((A.ROOT / t['source']).read_bytes())
+        entry = {'source': self.NEW, 'modules': [mod], **{k: {mod: json.loads(json.dumps(t[k][mod]))} for k in ('defines', 'cflags') if mod in t.get(k, {})},
+                 **({'include_dirs': json.loads(json.dumps(t['include_dirs']))} if 'include_dirs' in t else {})}
+        ops = [{'op': 'add_tu', 'after': A.tu_key(t), 'tu': entry},
+               {'op': 'move_functions', 'from': A.tu_key(t), 'to': self.NEW, 'functions': [key], 'modules': [mod]},
+               {'op': 'drop_modules', 'tu': A.tu_key(t), 'modules': [mod]}]
+        path.write_text(json.dumps({'version': 1, 'suite': 'renderer', 'description': 'self-test drop', 'base': A.manifest_identity(),
+                                    'ops': ops, 'files': {self.NEW: str(source)}}))
+        base = L.expand(ledger)
+        base[mod]['results'].append(dict(obj=obj, func=stray, size=12, status='CONTENT_EQUIVALENT_AMBIGUOUS', hits=[], expected=None, problems=[]))
+        cand = json.loads(json.dumps(base))
+        cand[mod]['results'] = [dict(r, obj=new_obj) if (r['obj'], r['func']) == (obj, row[1]) else r
+                                for r in cand[mod]['results'] if r['func'] != stray]
+        broken = json.loads(json.dumps(cand))
+        broken[mod]['results'] = [r for r in broken[mod]['results'] if r['obj'] != new_obj]            # the unit emits nothing
+        return types.SimpleNamespace(t=t, mod=mod, key=key, obj=obj, others=others, row=row, new_obj=new_obj, stray=stray, source=source,
+                                     winner=winner, path=path, base=base, cand=cand, broken=broken)
+
+    def test_drop_modules_with_stubbed_builds(self):
+        f = self.drop_fixture()
+        t, mod, key, obj = f.t, f.mod, f.key, f.obj
+        built = []
+
+        def fake(candidate):
+            def build(root, pin_rev=None, **kw):
+                label = (Path(root) / '.label').read_text()
+                tus = {A.tu_key(u): u for u in A.suites.manifest('renderer', root)['translation_units']}
+                here = tus[A.tu_key(t)]
+                self.assertEqual(mod in here['modules'], label == 'accept-base')                      # the candidate trees stop building it
+                self.assertEqual(all(m in here['modules'] for m in f.others), True)                   # for d3d.ren only
+                if label != 'accept-base':
+                    self.assertEqual(tus[self.NEW]['functions'][mod][key], t['functions'][mod][key])
+                    self.assertEqual(sorted(k for k in ('cflags', 'defines') if mod in here.get(k, {})), [])   # no settings left for it
+                built.append(label)
+                return {'rc': 0, 'status': json.loads(json.dumps(f.base if label == 'accept-base' else candidate)),
+                        'objects': {}, 'log': '', 'seconds': 0, 'cache': {'hits': 0, 'misses': 0}, 'tools': {}}
+            return build
+
+        with mock.patch.object(S, 'build', side_effect=fake(f.cand)), \
+             mock.patch.object(P.T, 'publish', side_effect=AssertionError('verify-only must not publish')):
+            report = P.promote(None, f.winner, tu_hint=A.tu_key(t), verify_only=True, allow_neutral=True, delta=f.path)
+        self.assertEqual(built, ['accept-base', 'accept-cand', 'accept-repro'])
+        record = report['manifest_delta']
+        settings = {k: {mod: t[k][mod]} for k in A.IMAGE_SETTINGS if isinstance(t.get(k), dict) and mod in t[k]}
+        self.assertEqual(record['dropped'], [{'op': 3, 'tu': A.tu_key(t), 'obj': obj, 'modules': [mod], 'remaining': f.others, 'settings': settings}])
+        self.assertEqual(record['identity_moves'], [[mod, obj, f.row[1], f.new_obj, f.row[1], f.row[2], f.row[3]]])    # the one claim moves
+        feedback = report['region_feedback']
+        items = feedback['images'][mod]['items']
+        self.assertEqual((items['dropped'], items['regressed']), ([obj + '!' + f.stray + ' [dropped]'], []))      # the stray row is no loss
+        self.assertEqual((feedback['protected_failures'], feedback['strict_safe_exploratory']), ([], True))
+        self.assertEqual(report['target'][mod], {'gains': [], 'losses': []})
+        published = set(report['publish'])
+        self.assertTrue({'recon/renderer/manifest.json', self.NEW, 'recon/state/%s.tsv' % mod} <= published, published)
+        self.assertFalse(published & {'recon/state/%s.tsv' % m for m in f.others}, published)                  # the SDK rows did not change
+        built.clear()
+        with mock.patch.object(S, 'build', side_effect=fake(f.broken)), \
+             mock.patch.object(P.T, 'publish', side_effect=AssertionError('refused gate must not publish')):
+            with self.assertRaisesRegex(RuntimeError, 'weakens|regressed'):                                     # the unit must emit it
+                P.promote(None, f.winner, tu_hint=A.tu_key(t), verify_only=True, allow_neutral=True, delta=f.path)
+
+    def test_search_region_with_a_dropped_image(self):
+        """search.search_region on the same delta, builds stubbed like the real ones: the TU's local build has no row of the
+        dropped image, the image stays in the checks, and the vanished stray row is reported as dropped, not regressed."""
+        import evidence as E, knowledge as K, search as SE
+        f = self.drop_fixture()
+        calls, seen = [], {}
+
+        def build(root, modules=None, cache=None, pin_rev=None, tu_filter=None, **kw):
+            calls.append('local' if tu_filter else 'whole')
+            status = f.cand
+            if tu_filter:                                                   # like the worker: rows of that TU's object, in its images
+                entry = next(u for u in A.suites.manifest('renderer', root)['translation_units'] if u['source'] == tu_filter)
+                status = {m: {'results': [r for r in f.cand[m]['results'] if r['obj'] == A.tu_obj(entry)]} for m in entry['modules'] if m in f.cand}
+                seen[tu_filter] = sorted(status)
+            return {'rc': 0, 'status': json.loads(json.dumps(status)), 'objects': {}, 'log': '', 'seconds': 0,
+                    'cache': {'hits': 0, 'misses': 0}, 'tools': {}}
+        with mock.patch.object(E, 'baseline', return_value={'digest': 'b' * 64, 'status': json.loads(json.dumps(f.base)), 'objects': {}, 'rc': 0}), \
+             mock.patch.object(K, 'index', return_value={'histories': {}, '_regions': {}, 'outputs': {}}), \
+             mock.patch.object(K, 'guard_family', return_value={}), \
+             mock.patch.object(A, 'canonical_inputs', return_value={}), \
+             mock.patch.object(S, 'build', side_effect=build):
+            records, out = SE.search_region([f.winner], tu_hint=A.tu_key(f.t), delta=f.path, quiet=True)
+        self.assertEqual(calls, ['local', 'local', 'whole'])
+        self.assertEqual((f.mod in seen[f.t['source']], f.mod in seen[self.NEW]), (False, True))
+        summary = out['summaries'][0]
+        counts = summary['counts'][f.mod]
+        self.assertEqual((summary['error'], summary['safe'], counts['dropped'], counts['regressed']), (None, True, 1, 0))
+        self.assertEqual(out['manifest_delta']['dropped'], 1)
+        self.assertEqual(K.read_receipt(out['result_file'])['manifest_delta']['dropped'][0]['modules'], [f.mod])
+
     def locate_fixture(self):
         """A renderer TU, one plain function located at a free address and one folded onto an address an existing locator
         holds, as a delta file, the unchanged TU text as the candidate, and the stubbed statuses of the builds."""
@@ -1516,8 +1799,8 @@ class PromotionPublishTests(unittest.TestCase):
                 else:
                     self.assertEqual((out['manifest_delta']['located'], out['manifest_delta']['folded']), (1, 1))
                     self.assertEqual((summary['error'], summary['safe'], summary['counts'][f.mod]['newly_strict']), (None, True, 2))
-                    self.assertEqual(sorted(r['function'] for r in records if r['modules'][f.mod]['status'] in A.STRICT
-                                            and r['function'] in (f.sym, f.folded)), sorted([f.sym, f.folded]))
+                    self.assertEqual(sorted(r['function'] for r in records if r['modules'].get(f.mod, {}).get('status') in A.STRICT
+                                            and r['function'] in (f.sym, f.folded)), sorted([f.sym, f.folded]))   # a record may lack the image
 
     def test_rename_with_stubbed_builds(self):
         ledger = L.load()

@@ -153,7 +153,7 @@ run; running it immediately before publication repeats the same three builds. `-
 permits source maintenance with every protection retained. Function `--rva IMAGE=0xRVA` remains
 available. Reviewed TU structure changes (split, merge, one TU's cflags, new locators) travel as a manifest delta: JSON
 {version 1, suite, base {manifest file: sha256}, ops set_flags/add_tu/move_functions/remove_tu/
-rename_functions/locate_functions, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and
+rename_functions/locate_functions/drop_modules, files {new source: candidate}}. `search.py --tu NAME CAND --manifest-delta D.json` and
 `promote.py --tu NAME WINNER --manifest-delta D.json` build the candidate and reproduction trees from the applied
 manifest, keep every protection, accept moved or renamed strict claims only at the same RVA/size/rank under the new
 identity (a rename's new symbol must be defined in the TU's text or include closure; a function-template instance, ICL's
@@ -167,6 +167,16 @@ TU of a rename): only those images' facts (locators, not_linked, ignore) and acc
 stay where they are (retail d3d.ren places the six clippers in unit A while the SDK images keep them in d3d_clip.obj). Fact
 conservation holds per image, and a symbol moves or is renamed once per delta whatever the filter; without the field the op acts
 on every image, as before. The receipt keeps each step with its filter (`manifest_delta.moved` / `renamed`).
+`drop_modules` {tu, modules [image]} takes images out of a TU's `modules` once it owns nothing there (the retail model unit
+owns w_GetLightVal, so w_get_light_val.cpp stops building for d3d.ren and emits no stray duplicate copy there, while the SDK
+images keep it). It refuses a TU that still owns a fact (locator, not_linked, ignore) for a listed image (move those first),
+an image the TU is not built into, and every image of the TU (use remove_tu). Before any build, delta_moves / delta_kept also
+refuse an accepted or protected row of the TU's object in a listed image that the same delta does not move to another
+object (a rename within the object still vanishes). Its other rows there (ambiguous or unproven copies) disappear with the
+link, which is no loss: search lists them as `dropped`, not `regressed`, and the gate checks only accepted and protected
+rows. The image stays in the scope, so the moved rows must be strict again at the same RVA/size. The per-image build
+settings (cflags, defines, ...) go with the image; the receipt lists them under `manifest_delta.dropped` ({op, tu, obj,
+modules, remaining, settings}).
 `locate_functions` {tu, module, functions {symbol: "0xRVA"}, folded [symbol]} declares native locators, in batch, for functions
 of that TU's object that have none: the linked copy of a duplicate COMDAT (engverify rejects every copy unless exactly one
 declared copy sits at the address) or the one address of a pattern that hits several. Give the evidence with the delta (the
