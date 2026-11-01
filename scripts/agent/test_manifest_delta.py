@@ -1395,15 +1395,18 @@ class ScopeTreeTests(unittest.TestCase):
             (root / 'recon/renderer/x').mkdir(parents=True)
             (root / 'recon/renderer/manifest.json').write_text(json.dumps(split))
             for rel in (ONE, TWO, NEW):
-                (root / rel).write_bytes(b'int x;\n')
+                (root / rel).write_bytes(b'int x;\nint y;\n' if rel == NEW else b'int x;\n')
             whole = root / 'one-candidate.cpp'
             whole.write_bytes(b'int f;\n')
             files, *_ = SE.region_candidate(root, split, scope, whole)        # the claimed TU, not the created one
             self.assertEqual(files, {ONE: b'int f;\n'})
             patch = root / 'new-patch.json'
-            A.write_json(patch, {'edits': [{'file': NEW, 'base_sha256': A.sha(b'int x;\n'), 'old': 'int x;', 'new': 'int g;'}]})
+            new_source = b'int x;\nint y;\n'
+            converted = b'int g;\r\nint h;\r\n'
+            A.write_json(patch, {'edits': [{'file': NEW, 'base_sha256': A.sha(new_source),
+                                            'old': new_source.decode(), 'new': converted.decode()}]})
             files, *_ = SE.region_candidate(root, split, scope, patch, True)   # --patch may edit the new TU text
-            self.assertEqual(files, {NEW: b'int g;\n'})
+            self.assertEqual(files, {NEW: converted})             # a manifest-delta TU is a new file, so endings are free
             with self.assertRaisesRegex(ValueError, 'require --patch'):
                 SE.region_candidate(root, split, dict(scope, created=[]), whole)
         finally:

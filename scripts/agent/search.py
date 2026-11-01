@@ -62,7 +62,9 @@ def candidate_tree(root, man, tu, sym, path, patch):
             files = A.overlay_body(root, man, tu, sym, body)
             data, kind = body.encode('latin-1'), 'body'
         else:
-            files, kind = {A.tu_text_path(tu): data}, 'source'
+            rel = A.tu_text_path(tu)
+            A.preserve_line_endings((Path(root) / rel).read_bytes(), data, rel)
+            files, kind = {rel: data}, 'source'
     files = {rel: b for rel, b in files.items()
              if not (Path(root) / rel).exists() or (Path(root) / rel).read_bytes() != b}   # no-op edits dropped
     for rel, b in files.items():
@@ -156,13 +158,15 @@ def region_candidate(root, man, scope, path, patch=False):
         tu = claimed[0]
         rel = A.tu_text_path(tu)
         old = (root/rel).read_bytes()
+        A.preserve_line_endings(old, data, rel)
         (root/rel).write_bytes(data)
         files = {rel:data} if old != data else {}
         artifact = source_artifact(tu,old,data) if files else None
         return files,data,'region_source',artifact
     value = A.load_patch(path)
     private = {rel for t in scope['tus'] for rel in A.private_files(root,man,t)}
-    files, created = A.apply_edits(root, value['edits'], private, allow_dormant=True)
+    new_files = {A.tu_text_path(t) for t in scope['tus'] if A.tu_key(t) in scope.get('created', ())}
+    files, created = A.apply_edits(root, value['edits'], private, allow_dormant=True, new_files=new_files)
     files = {rel:b for rel,b in files.items() if not (root/rel).exists() or (root/rel).read_bytes()!=b}
     for rel,b in files.items():
         (root/rel).parent.mkdir(parents=True, exist_ok=True)

@@ -5,7 +5,7 @@ exclusive lock files, canonical-input identities, function resolution, C++ body 
 and compact one-TU replacement patches. Nothing here writes canonical state; promote.py alone does,
 through transaction.py.
 """
-import collections, contextlib, ctypes, functools, hashlib, json, os, re, sys, tempfile
+import collections, contextlib, ctypes, difflib, functools, hashlib, json, os, re, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,7 +38,7 @@ RANK = {'EXACT_MATCH': 5, 'FUNCTION_MATCH_STRICT': 4, 'CODEGEN_EQUIVALENT': 3,
         'CONTENT_EQUIVALENT_AMBIGUOUS': 2, 'UNPROVEN': 1, 'MISSING': 0}
 # scripts whose behaviour defines a build/verification result (part of the environment identity)
 PROOF_SCRIPTS = ['build_engine.py', 'build_renderer.py', 'build_drivers.py', 'engverify.py', 'suites.py', 'ledgercheck.py', 'coff.py', 'objmatch.py', 'build.py',
-                 'agent/agentlib.py', 'agent/scratch.py', 'agent/promote.py',
+                 'agent/agentlib.py', 'agent/scratch.py', 'agent/search.py', 'agent/promote.py',
                  'agent/transaction.py', 'build_barelist.py', 'build_ltguimgr.py', 'measure.py',
                  'mktree.py', 'pecompare.py', 'objcompare.py', 'agent/library_gate.py', 'agent/resource_gate.py', 'agent/message_resource_gate.py']
 
@@ -48,6 +48,48 @@ PROOF_SCRIPTS = ['build_engine.py', 'build_renderer.py', 'build_drivers.py', 'en
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def _source_lines(data):
+    """Split bytes into (content, terminator) pairs without decoding or normalizing source text."""
+    lines, start = [], 0
+    for match in re.finditer(rb'\r\n|\r|\n', data):
+        lines.append((data[start:match.start()], match.group()))
+        start = match.end()
+    if start < len(data):
+        lines.append((data[start:], b''))
+    return lines
+
+
+def _ending_changes_in_region(old, new):
+    old_content = [line[0] for line in old]
+    new_content = [line[0] for line in new]
+    if old_content == new_content:
+        return sum(a[1] != b[1] for a, b in zip(old, new))
+    matcher = difflib.SequenceMatcher(None, old_content, new_content, autojunk=False)
+    return sum(old[i + offset][1] != new[j + offset][1]
+               for i, j, size in matcher.get_matching_blocks()
+               for offset in range(size))
+
+
+def preserve_line_endings(original, candidate, rel):
+    """Refuse an existing-file candidate when unchanged line content changed its terminator."""
+    old, new = _source_lines(original), _source_lines(candidate)
+    if [line[0] for line in old] == [line[0] for line in new]:
+        converted = sum(a[1] != b[1] for a, b in zip(old, new))
+    else:
+        # Match exact lines first so duplicate text that was added can remain an addition. Within
+        # changed regions, match by content to find unchanged lines whose terminators were altered.
+        matcher = difflib.SequenceMatcher(None, old, new, autojunk=False)
+        converted = 0
+        oi = nj = 0
+        for i, j, size in matcher.get_matching_blocks():
+            converted += _ending_changes_in_region(old[oi:i], new[nj:j])
+            oi, nj = i + size, j + size
+    if converted:
+        raise ValueError('Line-ending churn refused for %s: %d unchanged line%s changed line endings; '
+                         'keep the original endings and edit bytes-wise' %
+                         (rel, converted, '' if converted == 1 else 's'))
 
 
 def json_bytes(value):
@@ -826,17 +868,19 @@ def load_patch(path):
     return p
 
 
-def apply_edits(root, edits, private, allow_dormant=False):
+def apply_edits(root, edits, private, allow_dormant=False, new_files=()):
     """Hash-checked replacement edits on ROOT. Authorised files: PRIVATE (claimed TU texts and their private
     headers), shared headers of the dependency graph (consequences are verified image-wide by the gate), and new
     headers under the source trees (`create: true`, absent before; they must be included by a manifest TU after the
     patch, see verify_created). With ALLOW_DORMANT (region candidates) an existing header of the source trees that no
     manifest TU includes yet may be edited too: like a created header it is returned in the second list and must
     become reachable through the same patch. Every other file is refused.
+    NEW_FILES are paths introduced by a manifest delta and have no prior line endings to preserve.
     Returns ({relpath: new bytes}, [created or newly reachable relpaths])."""
     root = Path(root)
+    new_files = {f.replace('\\', '/') for f in new_files}
     shared = None
-    texts, created, reachable = {}, [], []
+    texts, originals, created, reachable = {}, {}, [], []
     for e in edits:
         rel = e['file'].replace('\\', '/')
         if rel not in texts:
@@ -862,12 +906,17 @@ def apply_edits(root, edits, private, allow_dormant=False):
             if want != sha(data):
                 raise ValueError('Patch base_sha256 of %s does not identify the current text (%s)' % (rel, sha(data)))
             texts[rel] = data.decode('latin-1')
+            originals[rel] = data
         elif rel in created:
             raise ValueError('A created header takes exactly one edit: %s' % rel)
         if not e['old'] or texts[rel].count(e['old']) != 1:
             raise ValueError('Patch old text must occur exactly once in %s' % rel)
         texts[rel] = texts[rel].replace(e['old'], e['new'], 1)
-    return {rel: t.encode('latin-1') for rel, t in texts.items()}, created + reachable
+    files = {rel: t.encode('latin-1') for rel, t in texts.items()}
+    for rel, data in files.items():
+        if rel in originals and rel not in new_files:
+            preserve_line_endings(originals[rel], data, rel)
+    return files, created + reachable
 
 
 def verify_created(root, created):
@@ -879,14 +928,14 @@ def verify_created(root, created):
             raise ValueError('Created headers not included by any manifest TU: %s' % orphan)
 
 
-def apply_patch(root, man, tu, patch):
+def apply_patch(root, man, tu, patch, new_files=()):
     """Apply a replacement patch owned by TU to scratch ROOT (see apply_edits for the authorised files: the TU's
     text and private headers, shared headers of the dependency graph, created headers); each file's base_sha256
     must identify the current text; each 'old' occurs once. Returns {relpath: new bytes}."""
     root = Path(root)
     if patch.get('tu') and find_tu(man, patch['tu']) is not tu:
         raise ValueError('Patch names TU %s, not the owning TU %s' % (patch['tu'], tu_key(tu)))
-    files, _ = apply_edits(root, patch['edits'], private_files(root, man, tu))
+    files, _ = apply_edits(root, patch['edits'], private_files(root, man, tu), new_files=new_files)
     return files
 
 
@@ -911,8 +960,11 @@ def locate_body(root, man, tu, sym):
 
 def overlay_body(root, man, tu, sym, body):
     rel, lo, hi = locate_body(root, man, tu, sym)
-    text = (Path(root) / rel).read_bytes().decode('latin-1')
-    return {rel: (text[:lo] + body + text[hi:]).encode('latin-1')}
+    original = (Path(root) / rel).read_bytes()
+    text = original.decode('latin-1')
+    candidate = (text[:lo] + body + text[hi:]).encode('latin-1')
+    preserve_line_endings(original, candidate, rel)
+    return {rel: candidate}
 
 
 # ------------------------------------------------------------------------------------------------

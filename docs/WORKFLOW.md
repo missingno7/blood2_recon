@@ -77,6 +77,10 @@ Candidates are complete ordinary TU source, one braced function body, or a hash-
 patch (`edits`: file/base_sha256/old/new). Multi-TU clusters use patches across their claimed
 sources/private headers. Existing private-header rules still refuse unreviewed global edits.
 A source-file candidate is retained as a compact replacement patch, not a temporary TU snapshot.
+For every changed existing source or header, the gate compares line content and terminators with
+the original bytes and refuses changed endings on unchanged lines. Added or changed lines may use
+the file's dominant ending; new files have no inherited ending requirement. Keep the original
+endings and edit bytes-wise.
 
 Search first compiles affected TUs, then verifies selected whole images and reports TU outcomes:
 newly strict, retained strict, improved/unchanged non-strict, regressions, binding problems,
