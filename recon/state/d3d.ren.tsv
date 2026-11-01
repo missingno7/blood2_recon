@@ -125,6 +125,9 @@ d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	recon/ren
 d3d_model_core.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xfd80	96	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?MatVMul_InPlace_3x3@@YAXPAUDMatrix@@PAV?$_CVector@M@@@Z	0x105f0	64	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?d3d_DrawModel@@YAXPAULTObject@@@Z	0x12670	96	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?d3d_ModelInit@@YAXXZ	0x12c10	304	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?d3d_ModelPreFrame@@YAXXZ	0x12840	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?d3d_ModelTerm@@YAXXZ	0x12b10	224	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?d3d_ResetModelWarble@@YAXXZ	0x10cd0	64	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?d3d_TransformModelVert@@YIXPAV?$_CVector@M@@PAVTLVertex@@PAUDMatrix@@@Z	0x10c50	128	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?d3d_TransformModelVertWarble@@YIXPAV?$_CVector@M@@PAVTLVertex@@PAUDMatrix@@@Z	0x10d10	208	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
@@ -132,9 +135,13 @@ d3d_model_core.obj	?ours_InvokeModelHook_010630@@YAXXZ	0x10630	80	EXACT_MATCH	re
 d3d_model_core.obj	?ours_IsModelVisible@@YAHPAULTObject@@PAK@Z	0x12580	240	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_ModelHookDispatch@@YAXPAX00@Z	0x10e70	928	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_ModelHookTarget_10de0@@YIXPAUOursModelVertex@@PAVTLVertex@@@Z	0x10de0	144	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?ours_ModelShadowBuildPlane_12740@@YAXPAX000@Z	0x12740	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_ModelShadowFinalize_11210@@YAXXZ	0x11210	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?ours_ModelShadowProbe_126d0@@YAHPAX00@Z	0x126d0	112	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_ModulateModelLightFromCloud_010680@@YAXXZ	0x10680	448	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_SetupModelFrameState@@YAXXZ	0x10840	1040	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?r_SetupWarbleTable@@YAXXZ	0x12a60	176	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?w_GetLightVal@@YAXPAUSpriteLightTable@@PAV?$_CVector@M@@PAUSpriteRGB@@@Z	0xfde0	2064	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	re:^___sti__d3d_model_core_cpp_.*$	0x12bf0	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_debug_bounds.obj	??_H?$_CVector@M@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_model_debug_bounds.cpp
 d3d_model_debug_bounds.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_model_debug_bounds.cpp
@@ -158,7 +165,6 @@ d3d_model_draw.obj	?ours_ColorChannelShift@@YAEH@Z	0x5210	64	EXACT_MATCH	recon/r
 d3d_model_draw.obj	?ours_ModelFallback_01000@@YAXHP6IXPAVTLVertex@@0PAUUVPair_t@@@Z2P6IX00@ZAAV1@@Z	0x1000	5840	EXACT_MATCH	recon/renderer/d3d/d3d_model_draw.cpp
 d3d_model_draw.obj	?ours_ModelFallback_026d0@@YAXHP6IXPAVTLVertex@@0PAUUVPair_t@@@Z2P6IX00@ZAAV1@@Z	0x26d0	6608	EXACT_MATCH	recon/renderer/d3d/d3d_model_draw.cpp
 d3d_model_draw.obj	?ours_ModelMeshSubmit_05250@@YAXKKK@Z	0x5250	6848	EXACT_MATCH	recon/renderer/d3d/d3d_model_draw.cpp
-d3d_model_module_lifecycle.obj	?d3d_ModelInit@@YAXXZ	0x12c10	304	EXACT_MATCH	recon/renderer/d3d/d3d_model_module_lifecycle.cpp
 d3d_model_pose.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfb60	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_pose.obj	?ours_BlendAnimNode@@YAPAUDMatrix@@PAUOursModelAnimNode@@0PAU1@1@Z	0x3e2d0	1088	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_pose.obj	?ours_BlendModelPose@@YAXPAXPAUOursModelAnim@@1KKMPBUDMatrix@@PAU2@@Z	0x3e710	2800	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
@@ -168,11 +174,6 @@ d3d_model_shadow_geometry.obj	??0?$_CVector@M@@QAE@XZ	0xc380	16	EXACT_MATCH	reco
 d3d_model_shadow_geometry.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_geometry.cpp
 d3d_model_shadow_geometry.obj	?DoClip@@YAHAAVFarZClip@@AAPAVTLVertex@@AAH1@Z	0x4e30	688	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_geometry.cpp
 d3d_model_shadow_geometry.obj	?DoClip@@YAHAAVNearZClip@@AAPAVTLVertex@@AAH1@Z	0x40a0	688	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_geometry.cpp
-d3d_model_shadow_helpers.obj	?d3d_ModelPreFrame@@YAXXZ	0x12840	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp
-d3d_model_shadow_helpers.obj	?d3d_ModelTerm@@YAXXZ	0x12b10	224	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp
-d3d_model_shadow_helpers.obj	?ours_ModelShadowBuildPlane_12740@@YAXPAX000@Z	0x12740	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp
-d3d_model_shadow_helpers.obj	?ours_ModelShadowProbe_126d0@@YAHPAX00@Z	0x126d0	112	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp
-d3d_model_shadow_helpers.obj	?r_SetupWarbleTable@@YAXXZ	0x12a60	176	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp
 d3d_model_shadow_no_clip.obj	?ours_ClassifyShadowTriangle_08610@@YAHKPAKPAVTLVertex@@11@Z	0x8610	896	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_no_clip.cpp
 d3d_model_shadow_no_clip.obj	?ours_ModelShadowNoClip_08990@@YAXK@Z	0x8990	1280	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_no_clip.cpp
 d3d_model_shadow_no_clip.obj	?ours_ModelShadowProject_08520@@YAXPAV?$_CVector@M@@PAVTLVertex@@M@Z	0x8520	240	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_no_clip.cpp
@@ -366,7 +367,6 @@ struct_bank.obj	?sb_Term2@@YAXPAUStructBank_t@@H@Z	0x41100	64	EXACT_MATCH	recon/
 struct_bank.obj	?sb_Term@@YAXPAUStructBank_t@@@Z	0x41140	16	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
 transform.obj	?d3d_SetupTransformation@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@@Z	0xad10	304	EXACT_MATCH	recon/renderer/common/transform.cpp
 transform.obj	?quat_ConvertToMatrix@@YAXPAMQAY03M@Z	0xac10	256	EXACT_MATCH	recon/renderer/common/transform.cpp
-w_get_light_val.obj	?w_GetLightVal@@YAXPAUSpriteLightTable@@PAV?$_CVector@M@@PAUSpriteRGB@@@Z	0xfde0	2064	EXACT_MATCH	recon/renderer/common/w_get_light_val.cpp
 world_visibility.obj	?r_AlwaysTrue@@YAHXZ	0x40850	16	EXACT_MATCH	recon/renderer/common/world_visibility.cpp
 world_visibility.obj	?r_CollectLeafObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z	0x3f3f0	160	EXACT_MATCH	recon/renderer/common/world_visibility.cpp
 world_visibility.obj	?r_CollectVisibleObjects@@YAXPAUTagDLink@@PAPAPAULTObject@@PAK@Z	0x407e0	112	EXACT_MATCH	recon/renderer/common/world_visibility.cpp

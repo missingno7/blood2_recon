@@ -2383,7 +2383,14 @@
      "ours_DrawModelBody": "0x11230",
      "ours_IsModelVisible": "0x12580",
      "d3d_DrawModel": "0x12670",
-     "re:^___sti__d3d_model_core_cpp_.*$": "0x12bf0"
+     "re:^___sti__d3d_model_core_cpp_.*$": "0x12bf0",
+     "w_GetLightVal": "0xfde0",
+     "ours_ModelShadowProbe_126d0": "0x126d0",
+     "ours_ModelShadowBuildPlane_12740": "0x12740",
+     "d3d_ModelPreFrame": "0x12840",
+     "r_SetupWarbleTable": "0x12a60",
+     "d3d_ModelTerm": "0x12b10",
+     "d3d_ModelInit": "0x12c10"
     },
     "d3d.ren@sdk24.2a": {
      "ours_InvokeModelHook_010630": "0x106e0",
@@ -2421,13 +2428,6 @@
     "d3d.ren@sdk24.2a"
    ],
    "functions": {
-    "d3d.ren": {
-     "ours_ModelShadowProbe_126d0": "0x126d0",
-     "ours_ModelShadowBuildPlane_12740": "0x12740",
-     "d3d_ModelPreFrame": "0x12840",
-     "r_SetupWarbleTable": "0x12a60",
-     "d3d_ModelTerm": "0x12b10"
-    },
     "d3d.ren@sdk24.2a": {
      "ours_ModelShadowProbe_126d0": "0x13bd0",
      "ours_ModelShadowBuildPlane_12740": "0x13c40",
@@ -2743,9 +2743,6 @@
     "soft.ren@sdk24.2a"
    ],
    "functions": {
-    "d3d.ren": {
-     "w_GetLightVal": "0xfde0"
-    },
     "d3d.ren@sdk24.2a": {
      "w_GetLightVal": "0xfe40"
     },
@@ -2908,9 +2905,6 @@
     "d3d.ren@sdk24.2a"
    ],
    "functions": {
-    "d3d.ren": {
-     "d3d_ModelInit": "0x12c10"
-    },
     "d3d.ren@sdk24.2a": {
      "d3d_ModelInit": "0x140d0"
     }

@@ -1,11 +1,14 @@
 // Blood II reconstruction -- d3d.ren model unit tail: the shadow helpers (B2 0x126d0 / 0x12740), the model PreFrame
 // (0x12840), the warble table (0x12a60) and the module term (0x12b10); SDK 24.2a 0x13bd0..0x140af (ICL -O1 -Qip).
 // Natively these close the one model unit 0x10630..0x12c01 that d3d_model_core.cpp holds up to d3d_DrawModel (the
-// .data1 run continues 0x57200.. after the draw body's constants). They stay a separate object for now: SDK 24.2a's
-// draw body inlines the hook dispatch three times (six more pool entries before 0x4d208) and its dispatch keeps one
+// .data1 run continues 0x57200.. after the draw body's constants). The retail build includes this file at the end of
+// d3d_model_core.cpp (one object; compiled standalone it is empty there). SDK 24.2a keeps a separate object for now:
+// its draw body inlines the hook dispatch three times (six more pool entries before 0x4d208) and its dispatch keeps one
 // more constant, which the reconstructed body does not reproduce yet, so in one object the SDK pool would bind at two
 // bases. Merged from d3d_model_shadow_helpers.cpp (this file), d3d_model_shadow_preframe_12840.cpp and the
 // d3d_model_frame_lighting.cpp tail; their provenance notes follow. The file name is ours.
+
+#if defined(D3D_SDK242) || defined(OURS_MODEL_UNIT_MEMBER)
 
 // ---- Shadow helpers (B2 0x126d0..0x1283f) ----
 // BINARY_DECOMPILED ordinary recovery source, written-unproven.
@@ -85,8 +88,10 @@ float ours_ModelShadowMatrix3x3_523a8[9];
 
 // First direction is owned by model_core.cpp and consumed by model lighting.
 // Keep that nominal tag/provider; the second measured triple has its own owner.
+#ifdef D3D_SDK242
 struct OursModelVector3 { float x, y, z; };
 extern OursModelVector3 ours_ModelLightDirection;
+#endif
 OursModelVector3 ours_ModelAuxDirection523d8;
 
 // Measured model-list owners; objectqueues.cpp consumes these same DLink tags.
@@ -187,3 +192,5 @@ void d3d_ModelTerm()
     ours_ModelPoseBufferB = 0;
     ours_ReleaseModelModuleInterface();
 }
+
+#endif

@@ -2,9 +2,13 @@
 // model draw body with its visibility test and d3d_DrawModel.
 // d3d.ren 2.1 0x10630..0x12c01, SDK 24.2a 0x106e0..0x140c1 (ICL -O1 -Qip). One native unit: the bodies are contiguous
 // in this order, d3d_DrawModel calls the body and the visibility test through their -Qip register entries, and the
-// .data1 constants form one run (B2 0x571a0..0x5724f) in function order. This file holds the unit up to
-// d3d_DrawModel; the tail (shadow helpers, PreFrame, warble table, term) is d3d_model_shadow_helpers.cpp until the SDK
-// 24.2a draw body's inlined hook dispatch is reconstructed (see there). Merged from d3d_model_frame_lighting.cpp, this
+// .data1 constants form one run (B2 0x57190..0x5726f: the kept w_GetLightVal copy's constant, the discarded
+// quat_ConvertToMatrix packet, then the bodies' constants in function order). The retail build compiles the whole unit
+// as this one object: the tail (shadow helpers, PreFrame, warble table, term: d3d_model_shadow_helpers.cpp) and the
+// module init (d3d_model_module_lifecycle.cpp) are included after d3d_DrawModel, and the unit's four storage words
+// B2 0x52340..0x5234c are file-local (what the draw body's code shape needs: no reloads across dalloc/dfree). The SDK
+// 24.2a build keeps the tail as separate objects until its draw body's inlined hook dispatch is reconstructed (see
+// d3d_model_shadow_helpers.cpp). Merged from d3d_model_frame_lighting.cpp, this
 // file and the d3d.ren copies of the common/drawmodel.cpp callbacks; their provenance notes follow per section. The
 // file name is ours.
 
@@ -17,6 +21,24 @@
 #include "r_slots.h"
 #include "lt1_light_grid.h"
 #include "3d_ops.h"
+
+#ifdef D3D_SDK242
+#define OURS_UNIT_FN
+#define OURS_UNIT_STATIC
+#else
+// OURS, retail unit shape (measured on d3d.ren 2.1, B2 0x57190..): this object compiles w_GetLightVal's out-of-line
+// copy first (its 1.0 is the pool word 0x57190, the copy itself is the kept one at 0xfde0, -O1), then the discarded
+// quat_ConvertToMatrix copy (packet 1, 2, 1, 0 at 0x57194). The three lighting functions are inline functions whose
+// out-of-line copies (0x10630, 0x10680, 0x10840) are compiled with the default heuristic only, which keeps the large
+// light-grid sample a call (0x10a49); the draw body refuses to expand the lighting setup (inline budget). The
+// headers come before those definitions, as the copies' compile order requires.
+#include "lt1_light_grid_sample.h"
+#include "../../../recon/libs/lt1quat/quat_lt1.h"
+#include "lt1_object_transform.h"
+#define OURS_UNIT_FN inline
+#define OURS_UNIT_STATIC static
+#define OURS_MODEL_UNIT_MEMBER      // the included tail files below compile as parts of this object
+#endif
 
 struct LTObject;
 struct LMSceneDesc;
@@ -69,7 +91,7 @@ extern void d3d_CalcLightAdd(LTObject *, DVector *);
 // BINARY_GUIDED helper at B2 +0x10630 (68 bytes). SceneDesc +0xe8/+0xec are
 // the verified model hook and user pointer. The callback's released ABI is
 // ModelHookFn(ModelHookData *, void *).
-void ours_InvokeModelHook_010630()
+OURS_UNIT_FN void ours_InvokeModelHook_010630()
 {
     uint8 *object = (uint8 *)ours_ModelCurrentObject;
     uint8 *scene = (uint8 *)g_pSceneDesc;
@@ -94,7 +116,7 @@ void ours_InvokeModelHook_010630()
 // BINARY_GUIDED B2 +0x10680 (441 bytes): CloudMapLight modulation for the
 // inverse-light RGB vector. The body assumes panning info exists whenever the
 // cloud map intensity buffer is present; the native code has no null check.
-void ours_ModulateModelLightFromCloud_010680()
+OURS_UNIT_FN void ours_ModulateModelLightFromCloud_010680()
 {
     OursModelPlaneHit hitPlane;
     DVector query, hit;
@@ -132,7 +154,7 @@ void ours_ModulateModelLightFromCloud_010680()
 // BINARY_GUIDED B2 +0x10840 (1038 bytes). The scene's +0x1c/+0x28 vectors keep
 // numeric field labels because the public SceneDesc confirms their locations,
 // not their semantic names. 0x10680 is an explicit measured helper boundary.
-void ours_SetupModelFrameState()
+OURS_UNIT_FN void ours_SetupModelFrameState()
 {
     DVector dynamicAdd;
     DVector maxLight;
@@ -209,8 +231,10 @@ void ours_SetupModelFrameState()
 }
 
 extern void *ours_ModelNormalScratch[3];    // B2 +0x52378, 3-slot pointer array
+#ifdef D3D_SDK242
 extern void *ours_ModelPoseBufferB;          // B2 +0x52344
 extern uint32 ours_ModelBufferCapacityCC;   // B2 +0x5234c
+#endif
 extern void *ours_ModelBuffer94B;            // B2 +0x52374
 extern void *ours_ModelPoseBufferA;          // B2 +0x52384
 extern void *ours_ModelPoseBufferC;          // B2 +0x52388
@@ -418,10 +442,12 @@ extern ViewParams g_ViewParams;                    // Existing renderer global, 
 extern LMSceneDesc *g_pSceneDesc;                  // Existing renderer global, B2 +0x52a68
 
 // Model-owned scratch/working globals, defined by this recovered core TU.
-uint32 ours_ModelBufferCapacityCCPair;              // B2 +0x52340
-void *ours_ModelPoseBufferB;                        // B2 +0x52344
-void *ours_ModelPoseCurrent;                        // B2 +0x52348
-uint32 ours_ModelBufferCapacityCC;                  // B2 +0x5234c
+// The first four are the unit's own storage (retail: file-local, the shadow term and the module init in the tail write
+// two of them; SDK 24.2a: external, its tail is separate objects).
+OURS_UNIT_STATIC uint32 ours_ModelBufferCapacityCCPair;              // B2 +0x52340
+OURS_UNIT_STATIC void *ours_ModelPoseBufferB;                        // B2 +0x52344
+OURS_UNIT_STATIC void *ours_ModelPoseCurrent;                        // B2 +0x52348
+OURS_UNIT_STATIC uint32 ours_ModelBufferCapacityCC;                  // B2 +0x5234c
 uint32 ours_ModelBufferCapacity94B;                 // B2 +0x52370
 void *ours_ModelBuffer94B;                          // B2 +0x52374
 void *ours_ModelNormalScratch[3];                   // B2 +0x52378, 3-slot pointer array
@@ -748,6 +774,7 @@ static int r_SizeAllLists()
 inline void r_TransformLightDirs()
 {
     DVector lightDir, nodeDir;
+    DVector *pNodeDir = &nodeDir;   // OURS: the node direction's early reference (ICL-LOC-05), native frame order: light direction below it
     DMatrix *pPose;
     int *pScratch;
     uint32 i;
@@ -761,7 +788,7 @@ inline void r_TransformLightDirs()
     pPose = (DMatrix *)ours_ModelPoseCurrent;
     for(i=ours_ModelCurrentData->countCC; i; i--)
     {
-        MatVMul_Transposed3x3(&nodeDir, pPose, &lightDir);
+        MatVMul_Transposed3x3(pNodeDir, pPose, &lightDir);
         mag = (float)sqrt(VEC_MAGSQR(nodeDir));
         if(mag < 0.0001f || mag > 10000.0f)
         {
@@ -789,9 +816,10 @@ inline void r_TransformLightDirs()
 // the r_SizeAllLists helper, the object transform through the inline d3d_SetupTransformation (its clone holds the
 // quaternion expansion, so the -Qip pass-1 budget keeps the view and full-transform MatMul expansions while the
 // inverse-view product stays a call, as native), g_pDirTransforms published before the clip-path MatMul, and the
-// warble/env-map callback selection. Known residue (lane opus-modelbody, measured): native's g_DirTransformsSize,
-// g_DirTransforms, g_pDirTransforms and g_NormalTransformsSize are unit statics (glx GOTOFF), which needs the model
-// unit merged with the term/init functions; the light-direction and node-direction packets are swapped.
+// warble/env-map callback selection. Native's g_DirTransformsSize, g_DirTransforms, g_pDirTransforms and
+// g_NormalTransformsSize are unit statics (glx GOTOFF): file-local in the retail one-object unit. Known residue
+// (measured, 2026-11-01): the light direction's three negations and its first matrix product are scheduled x,y,z where
+// native has x,z,y (r_TransformLightDirs, offsets 0xf89..0x1060).
 static void ours_DrawModelBody(LTObject *object)
 {
     DMatrix transform;
@@ -995,3 +1023,12 @@ void d3d_DrawModel(LTObject *object)
         *g_pSceneDesc->modelTicks += elapsed;
     }
 }
+
+#ifndef D3D_SDK242
+// ---- Unit tail (retail: the same object, in the native order) ----
+// B2 0x126d0..0x12b1f: shadow probe and plane, PreFrame, warble table, term; then the static initializer (0x12bf0, made
+// by the compiler) and the module init 0x12c10 (a deferred caller of an inline function, compiled after it). The
+// sources stay in their own files because the SDK 24.2a objects still use them as separate TUs.
+#include "d3d_model_shadow_helpers.cpp"
+#include "d3d_model_module_lifecycle.cpp"
+#endif

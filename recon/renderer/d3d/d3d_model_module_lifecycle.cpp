@@ -4,6 +4,9 @@
 // r_SetupWarbleTable (0x12a60, SDK 0x13f20) precede the previous unit's static
 // initializer (0x12bf0) and live in d3d_model_frame_lighting.cpp.
 // No historical source filename or original callback symbols are claimed.
+// The retail build includes this file at the end of d3d_model_core.cpp (one object; compiled standalone it is empty
+// there); SDK 24.2a keeps the separate object (see d3d_model_shadow_helpers.cpp).
+#if defined(D3D_SDK242) || defined(OURS_MODEL_UNIT_MEMBER)
 #include <math.h>
 #include <string.h>
 #include "r_slots.h"
@@ -88,3 +91,5 @@ void d3d_ModelInit()
     g_WarbleStart = 0.0f;
     dl_TieOff(&g_TranslucentModelList);
 }
+
+#endif
