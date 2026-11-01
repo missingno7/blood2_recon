@@ -38,6 +38,22 @@ KEYED = dict(MAN, translation_units=[
      'not_linked': {'a.ren': ['re:^__[0-9a-f]+$']}}])
 
 
+# The d3d.ren unit-A shape: three images keep a function set in one TU; a second TU is built into two of them only.
+UNIT = 'recon/renderer/x/unit.cpp'
+TRIO = {'modules': {'a.ren': {}, 'b.ren': {}, 'c.ren': {}}, 'include_dirs': [], 'libraries': {}, 'translation_units': [
+    {'source': ONE, 'modules': ['a.ren', 'b.ren', 'c.ren'],
+     'functions': {'a.ren': {'ClipNear': '0x10', 'ClipFar': '0x20', 'k': '0x30'},
+                   'b.ren': {'ClipNear': '0x110', 'ClipFar': '0x120', 'k': '0x130', 'bonly': '0x140'},
+                   'c.ren': {'ClipNear': '0x210', 'ClipFar': '0x220', 'k': '0x230'}},
+     'not_linked': {'a.ren': ['ClipTop'], 'b.ren': ['ClipTop']},
+     'ignore': {'a.ren': ['?dup@@YAXXZ'], 'c.ren': ['?dup@@YAXXZ']}},
+    {'source': UNIT, 'modules': ['a.ren', 'c.ren'], 'functions': {'a.ren': {'u': '0x40'}}}]}
+CLIPS = ['ClipNear', 'ClipFar', 'ClipTop', '?dup@@YAXXZ']
+LEDGER3 = {'images': {img: [['one.obj', '?ClipNear@@YAXXZ', '0x%x' % (base + 0x10), 16, 'EXACT_MATCH', ONE],
+                            ['one.obj', '?ClipFar@@YAXXZ', '0x%x' % (base + 0x20), 16, 'EXACT_MATCH', ONE]]
+                      for img, base in (('a.ren', 0), ('b.ren', 0x100), ('c.ren', 0x200))}}
+
+
 def apply(ops, files=None, man=MAN, exists=EXISTS, others=(), **header):
     return A.apply_delta(man, dict({'version': 1, 'ops': ops}, **({'files': files} if files is not None else {}), **header),
                          exists, others)
@@ -181,6 +197,16 @@ class LoadTests(unittest.TestCase):
         path.write_text(text.replace('"ours_n": "0x44"', '"ours_n": "0x44", "ours_n": "0x48"'))   # json.loads would keep the last
         with self.assertRaisesRegex(ValueError, 'states .*ours_n.* twice'):
             A.load_delta(path, self.root)
+
+    def test_module_filter_loads_from_a_file(self):
+        ops = [{'op': 'move_functions', 'from': ONE, 'to': PART, 'functions': ['f'], 'modules': ['a.ren']}]
+        info = A.load_delta(self.delta(ops=ops, files={}), self.root)
+        self.assertEqual(info['moved'][0]['modules'], ['a.ren'])
+        self.assertEqual(info['manifest']['translation_units'][0]['functions'], {'a.ren': {'g': '0x20'}, 'b.ren': {'f': '0x110', 'g': '0x120'}})
+        self.assertEqual(info['manifest']['translation_units'][2]['functions'], {'a.ren': {'f': '0x10'}})
+        self.assertEqual(A.delta_record(info, {}, {})['moved'][0]['modules'], ['a.ren'])
+        with self.assertRaisesRegex(ValueError, 'are not built into'):                          # PART is built into a.ren only
+            A.load_delta(self.delta(ops=[dict(ops[0], modules=['b.ren'])], files={}), self.root)
 
     def test_folded_locators_load_from_a_file(self):
         info = A.load_delta(self.delta(ops=[LOC(TWO, 'a.ren', {'z': '0x10'}, folded=['z'])], files={}), self.root)
@@ -404,6 +430,219 @@ class RenameTests(unittest.TestCase):
                 A.delta_defined(root, info)
         finally:
             shutil.rmtree(root, ignore_errors=True)
+
+
+class ModuleFilterTests(unittest.TestCase):
+    """move_functions / rename_functions with `modules`: only those images' facts and accepted rows change."""
+    exists = staticmethod(lambda rel: rel in (ONE, UNIT))
+
+    def run_ops(self, ops, man=TRIO):
+        return apply(ops, man=man, exists=self.exists)
+
+    @staticmethod
+    def move(modules=None, syms=CLIPS, src=ONE, dst=UNIT):
+        return dict({'op': 'move_functions', 'from': src, 'to': dst, 'functions': syms}, **({} if modules is None else {'modules': modules}))
+
+    @staticmethod
+    def rename(renames, modules=None, tu=ONE):
+        return dict({'op': 'rename_functions', 'tu': tu, 'renames': renames}, **({} if modules is None else {'modules': modules}))
+
+    def test_a_move_limited_to_one_image_leaves_the_other_images_where_they_are(self):
+        man, report = self.run_ops([self.move(['a.ren'])])
+        one, unit = man['translation_units']
+        self.assertEqual(unit['functions'], {'a.ren': {'u': '0x40', 'ClipNear': '0x10', 'ClipFar': '0x20'}})
+        self.assertEqual((unit['not_linked'], unit['ignore']), ({'a.ren': ['ClipTop']}, {'a.ren': ['?dup@@YAXXZ']}))
+        self.assertEqual(one['functions'], dict(TRIO['translation_units'][0]['functions'], **{'a.ren': {'k': '0x30'}}))
+        self.assertEqual((one['not_linked'], one['ignore']), ({'b.ren': ['ClipTop']}, {'c.ren': ['?dup@@YAXXZ']}))
+        self.assertEqual(report['moved'], [{'op': 1, 'from': ONE, 'to': UNIT, 'from_obj': 'one.obj', 'to_obj': 'unit.obj',
+                                            'to_modules': ['a.ren', 'c.ren'], 'functions': CLIPS, 'emitted_only': [], 'modules': ['a.ren']}])
+        # Two images: the receiving TU is built into both; the third keeps everything.
+        man, _ = self.run_ops([self.move(['a.ren', 'c.ren'])])
+        one, unit = man['translation_units']
+        self.assertEqual(unit['functions'], {'a.ren': {'u': '0x40', 'ClipNear': '0x10', 'ClipFar': '0x20'},
+                                             'c.ren': {'ClipNear': '0x210', 'ClipFar': '0x220'}})
+        self.assertEqual(unit['ignore'], {'a.ren': ['?dup@@YAXXZ'], 'c.ren': ['?dup@@YAXXZ']})
+        self.assertEqual((one['functions']['b.ren'], one['not_linked']), (TRIO['translation_units'][0]['functions']['b.ren'], {'b.ren': ['ClipTop']}))
+        self.assertNotIn('ignore', one)
+        with self.assertRaisesRegex(ValueError, 'would be lost'):          # unfiltered, b.ren's facts cannot follow: the old refusal
+            self.run_ops([self.move()])
+        # Without the filter the unit reports no `modules`; with it the report and the receipt say which images.
+        _, report = self.run_ops([self.move(['a.ren'], ['ClipNear'])])
+        _, plain = self.run_ops([self.move(None, ['ClipNear'])], man=dict(TRIO, translation_units=[
+            TRIO['translation_units'][0], dict(TRIO['translation_units'][1], modules=['a.ren', 'b.ren', 'c.ren'])]))
+        self.assertEqual(('modules' in report['moved'][0], 'modules' in plain['moved'][0]), (True, False))
+
+    def test_fact_conservation_holds_per_image(self):
+        before = A._tu_facts(TRIO['translation_units'])
+        per_image = lambda counter, image: sorted((k[:1] + k[2:] for k in counter.elements() if k[1] == image), key=str)
+        for modules in (['a.ren'], ['c.ren'], ['a.ren', 'c.ren']):
+            with self.subTest(modules=modules):
+                man, _ = self.run_ops([self.move(modules)])
+                after = A._tu_facts(man['translation_units'])
+                self.assertEqual(after, before)                                  # a move changes the owner of facts, nothing else
+                for image in TRIO['modules']:
+                    self.assertEqual(per_image(after, image), per_image(before, image))
+                for image in set(TRIO['modules']) - set(modules):                # outside the filter every fact stays in the source
+                    for fact in A.TU_FACTS:
+                        self.assertEqual(man['translation_units'][0].get(fact, {}).get(image), TRIO['translation_units'][0].get(fact, {}).get(image))
+                    self.assertEqual({fact: man['translation_units'][1].get(fact, {}).get(image) for fact in A.TU_FACTS},
+                                     {fact: TRIO['translation_units'][1].get(fact, {}).get(image) for fact in A.TU_FACTS})
+        # A rename relabels exactly the listed image's facts.
+        renames = {'?ClipNear@@YAXXZ': '?DoClipNear@@YAXXZ', 'ClipTop': '?DoClipTop@@YAXXZ'}
+        man, _ = self.run_ops([self.rename(renames, ['b.ren'])])
+        after = A._tu_facts(man['translation_units'])
+        self.assertEqual(before - after, collections.Counter({('functions', 'b.ren', 'ClipNear', '0x110'): 1, ('not_linked', 'b.ren', 'ClipTop', None): 1}))
+        self.assertEqual(after - before, collections.Counter({('functions', 'b.ren', 'DoClipNear', '0x110'): 1,
+                                                               ('not_linked', 'b.ren', '?DoClipTop@@YAXXZ', None): 1}))
+
+    def test_a_function_without_facts_in_the_filter_is_an_emitted_row_of_those_images(self):
+        # `bonly` has a locator in b.ren only: limited to a.ren it moves nothing and names an accepted row of one.obj in a.ren.
+        ledger = {'images': {'a.ren': [['one.obj', '?ghost@@YAXXZ', '0x70', 8, 'EXACT_MATCH', ONE]],
+                             'c.ren': [['one.obj', '?ghost@@YAXXZ', '0x270', 8, 'EXACT_MATCH', ONE]],
+                             'b.ren': [['one.obj', '?bonly@@YAXXZ', '0x140', 8, 'EXACT_MATCH', ONE]]}}
+        man, report = self.run_ops([self.move(['a.ren'], ['ghost'])])
+        self.assertEqual(report['moved'][0]['emitted_only'], ['ghost'])
+        moves = A.delta_moves(dict(report, manifest=man), ledger)
+        self.assertEqual(moves, {('a.ren', 'one.obj', '?ghost@@YAXXZ'): (('a.ren', 'unit.obj', '?ghost@@YAXXZ'), '0x70', 8)})   # not c.ren's
+        man, report = self.run_ops([self.move(['a.ren'], ['bonly'])])
+        self.assertEqual((report['moved'][0]['emitted_only'], man['translation_units'][0]['functions']['b.ren']['bonly']), (['bonly'], '0x140'))
+        with self.assertRaisesRegex(ValueError, r"neither a manifest fact of .* nor an accepted row of one\.obj in \['a\.ren'\]"):
+            A.delta_moves(dict(report, manifest=man), ledger)
+
+    def test_delta_moves_and_kept_rows_follow_only_the_listed_images(self):
+        all3 = dict(TRIO, translation_units=[TRIO['translation_units'][0], dict(TRIO['translation_units'][1], modules=['a.ren', 'b.ren', 'c.ren'])])
+        status = {img: {'results': [dict(obj='one.obj', func='?dup@@YAXXZ', status='IGNORED', size=8, rva='0x50'),
+                                    dict(obj='one.obj', func='?ClipTop@@YAXXZ', status='NOT_LINKED', size=8),
+                                    dict(obj='one.obj', func='?k@@YAXXZ', status='UNPROVEN', size=8)]} for img in TRIO['modules']}
+        step = lambda image: {(image, 'one.obj', '?ClipNear@@YAXXZ'): ((image, 'unit.obj', '?ClipNear@@YAXXZ'), LEDGER3['images'][image][0][2], 16),
+                              (image, 'one.obj', '?ClipFar@@YAXXZ'): ((image, 'unit.obj', '?ClipFar@@YAXXZ'), LEDGER3['images'][image][1][2], 16)}
+        for modules, images in ((None, ['a.ren', 'b.ren', 'c.ren']), (['a.ren'], ['a.ren']), (['b.ren', 'c.ren'], ['b.ren', 'c.ren'])):
+            with self.subTest(modules=modules):
+                man, report = self.run_ops([self.move(modules)], man=all3)
+                info = dict(report, manifest=man)
+                self.assertEqual(A.delta_moves(info, LEDGER3), {k: v for image in images for k, v in step(image).items()})
+                kept = A.delta_kept(info, status)
+                self.assertEqual(sorted(kept), sorted((image, 'one.obj', sym) for image in images for sym in ('?ClipTop@@YAXXZ', '?dup@@YAXXZ')))
+                self.assertEqual(kept[images[0], 'one.obj', '?dup@@YAXXZ'], ((images[0], 'unit.obj', '?dup@@YAXXZ'), 'IGNORED', '0x50', 8))
+
+    def test_a_rename_limited_to_one_image(self):
+        renames = {'?ClipNear@@YAXXZ': '?DoClipNear@@YAXXZ', 'ClipTop': '?DoClipTop@@YAXXZ'}
+        man, report = self.run_ops([self.rename(renames, ['b.ren'])])
+        one = man['translation_units'][0]
+        original = TRIO['translation_units'][0]
+        self.assertEqual(list(one['functions']['b.ren'].items()), [('DoClipNear', '0x110'), ('ClipFar', '0x120'), ('k', '0x130'), ('bonly', '0x140')])
+        self.assertEqual((one['functions']['a.ren'], one['functions']['c.ren']), (original['functions']['a.ren'], original['functions']['c.ren']))
+        self.assertEqual((one['not_linked'], one['ignore']), ({'a.ren': ['ClipTop'], 'b.ren': ['?DoClipTop@@YAXXZ']}, original['ignore']))
+        self.assertEqual(report['renamed'], [{'op': 1, 'tu': ONE, 'obj': 'one.obj', 'renames': renames, 'modules': ['b.ren']}])
+        # The accepted rows and the protected rows follow the same images only.
+        info = dict(report, manifest=man)
+        with self.assertRaisesRegex(ValueError, r"renamed \['ClipTop'\] names no accepted row of one\.obj in \['b\.ren'\]"):
+            A.delta_moves(info, LEDGER3)
+        man, report = self.run_ops([self.rename({'?ClipNear@@YAXXZ': '?DoClipNear@@YAXXZ'}, ['b.ren'])])
+        info = dict(report, manifest=man)
+        self.assertEqual(A.delta_moves(info, LEDGER3),
+                         {('b.ren', 'one.obj', '?ClipNear@@YAXXZ'): (('b.ren', 'one.obj', '?DoClipNear@@YAXXZ'), '0x110', 16)})
+        status = {img: {'results': [dict(obj='one.obj', func='?ClipNear@@YAXXZ', status='NOT_LINKED', size=8)]} for img in TRIO['modules']}
+        self.assertEqual(A.delta_kept(info, status),
+                         {('b.ren', 'one.obj', '?ClipNear@@YAXXZ'): (('b.ren', 'one.obj', '?DoClipNear@@YAXXZ'), 'NOT_LINKED', None, 8)})
+        # Without the filter every image is relabeled, as before.
+        man, report = self.run_ops([self.rename({'?ClipNear@@YAXXZ': '?DoClipNear@@YAXXZ'})])
+        self.assertTrue(all('DoClipNear' in man['translation_units'][0]['functions'][img] for img in TRIO['modules']))
+        self.assertNotIn('modules', report['renamed'][0])
+        self.assertEqual(len(A.delta_moves(dict(report, manifest=man), LEDGER3)), 3)
+
+    def test_move_then_rename_in_the_receiving_tu_for_the_same_image(self):
+        ops = [self.move(['a.ren'], ['ClipNear', 'ClipFar']),
+               self.rename({'?ClipNear@@YAXXZ': '?DoClipNear@@YAXXZ'}, ['a.ren'], tu=UNIT)]
+        man, report = self.run_ops(ops)
+        one, unit = man['translation_units']
+        self.assertEqual(unit['functions'], {'a.ren': {'u': '0x40', 'DoClipNear': '0x10', 'ClipFar': '0x20'}})
+        self.assertEqual(one['functions']['b.ren']['ClipNear'], '0x110')            # the other images keep the old name and place
+        self.assertEqual([(r['op'], r['modules']) for r in report['moved'] + report['renamed']], [(1, ['a.ren']), (2, ['a.ren'])])
+        self.assertEqual(A.delta_moves(dict(report, manifest=man), LEDGER3),
+                         {('a.ren', 'one.obj', '?ClipNear@@YAXXZ'): (('a.ren', 'unit.obj', '?DoClipNear@@YAXXZ'), '0x10', 16),
+                          ('a.ren', 'one.obj', '?ClipFar@@YAXXZ'): (('a.ren', 'unit.obj', '?ClipFar@@YAXXZ'), '0x20', 16)})
+
+    def test_refusals(self):
+        taken = dict(TRIO, translation_units=[TRIO['translation_units'][0],
+                                              dict(TRIO['translation_units'][1], functions={'a.ren': {'ClipNear': '0x99'}})])
+        cases = [
+            ('unknown images', [self.move(['z.ren'])], TRIO),
+            ('unknown images', [self.move(['a.ren', 'z.ren'])], TRIO),
+            ('unknown images', [self.rename({'ClipTop': 'ClipTopX'}, ['z.ren'])], TRIO),
+            ('are not built into .*unit.cpp', [self.move(['b.ren'])], TRIO),                    # UNIT is not built into b.ren
+            ('are not built into .*unit.cpp', [self.move(['a.ren', 'b.ren'], src=UNIT, dst=ONE)], TRIO),   # nor is the source
+            ('are not built into .*unit.cpp', [self.rename({'u': 'uu'}, ['b.ren'], tu=UNIT)], TRIO),
+            ('modules lists distinct images', [self.move([])], TRIO),
+            ('modules lists distinct images', [self.move('a.ren')], TRIO),
+            ('modules lists distinct images', [self.move(['a.ren', 'a.ren'])], TRIO),
+            ('modules lists distinct images', [self.move([7])], TRIO),
+            ('modules lists distinct images', [dict(self.move(), modules=None)], TRIO),
+            ('modules lists distinct images', [self.rename({'ClipTop': 'ClipTopX'}, [])], TRIO),
+            ('unknown fields', [dict(self.move(['a.ren']), module='a.ren')], TRIO),
+            ('unknown fields', [dict(self.rename({'ClipTop': 'ClipTopX'}), module='a.ren')], TRIO),
+            ('unknown fields', [{'op': 'set_flags', 'tu': ONE, 'cflags': {'a.ren': '-O2'}, 'modules': ['a.ren']}], TRIO),
+            ('unknown fields', [LOC(ONE, 'a.ren', {'z': '0x99'}, modules=['a.ren'])], TRIO),
+            ('would be lost', [self.move()], TRIO),                                              # every image: b.ren cannot follow
+            ('already in', [self.move(['a.ren'])], taken),                                       # the receiving TU has it in a.ren
+            ('a second time', [self.move(['a.ren']), self.move(['c.ren'])], TRIO),               # a symbol moves once per delta
+            ('second time', [self.rename({'ClipTop': 'ClipTopX'}, ['a.ren']), self.rename({'ClipTop': 'ClipTopY'}, ['b.ren'])], TRIO),
+            ('generated-name', [self.move(['a.ren'], ['re:^___sti__one_cpp_'])], TRIO),
+            ('no chains', [self.rename({'ClipTop': 'ClipTopX', 'ClipTopX': 'ClipTopY'}, ['a.ren'])], TRIO),
+            ('distinct from/to', [self.move(['a.ren'], src=ONE, dst=ONE)], TRIO),
+        ]
+        for message, ops, man in cases:
+            with self.subTest(message=message, ops=ops):
+                with self.assertRaisesRegex(ValueError, message):
+                    self.run_ops(ops, man)
+
+    def test_locate_guards_look_at_the_listed_images_only(self):
+        here = lambda image: LOC(ONE, image, {'ClipX': '0x150'})
+        move = self.move(['a.ren'], ['ClipX'])
+        for message, ops in (('which this delta locates', [here('a.ren'), move]),             # located in a listed image
+                             ('moves or is renamed away', [move, here('a.ren')])):
+            with self.subTest(ops=ops):
+                with self.assertRaisesRegex(ValueError, message):
+                    self.run_ops(ops)
+        for ops in ([here('b.ren'), move], [move, here('b.ren')]):                            # b.ren did not move
+            with self.subTest(ops=ops):
+                man, _ = self.run_ops(ops)
+                self.assertEqual(man['translation_units'][0]['functions']['b.ren']['ClipX'], '0x150')
+        rename = self.rename({'ClipX': '?ClipXX@@YAXXZ'}, ['a.ren'])
+        with self.assertRaisesRegex(ValueError, 'which this delta locates'):
+            self.run_ops([here('a.ren'), rename])
+        with self.assertRaisesRegex(ValueError, 'moves or is renamed away'):
+            self.run_ops([rename, here('a.ren')])
+        self.run_ops([rename, here('b.ren')])
+
+    def test_the_record_keeps_the_filter(self):
+        ops = [self.move(['a.ren'], ['ClipNear', 'ClipFar']), self.rename({'?ClipNear@@YAXXZ': '?DoClipNear@@YAXXZ'}, ['a.ren'], tu=UNIT)]
+        man, report = self.run_ops(ops)
+        info = dict(report, manifest=man, sha256='0' * 64, identity='1' * 64, value={'version': 1, 'ops': ops}, files={})
+        moves = A.delta_moves(info, LEDGER3)
+        record = json.loads(json.dumps(A.delta_record(info, moves, {})))
+        self.assertEqual([m['modules'] for m in record['moved']], [['a.ren']])
+        self.assertEqual([m['modules'] for m in record['renamed']], [['a.ren']])
+        self.assertEqual(sorted({row[0] for row in record['identity_moves']}), ['a.ren'])        # only the listed image's claims move
+        self.assertEqual(record['content']['ops'], ops)
+
+    def test_the_gate_follows_only_the_listed_images(self):
+        man, report = self.run_ops([self.move(['a.ren'], ['ClipNear', 'ClipFar'])])
+        info = dict(report, manifest=man)
+        moves = A.delta_moves(info, LEDGER3)
+        scope = A.delta_scope({'id': ONE, 'kind': 'TU', 'tus': TRIO['translation_units'], 'functions': [],
+                               'modules': {'a.ren': {}, 'b.ren': {}, 'c.ren': {}}}, info)
+        rows = lambda image, obj: [dict(obj=obj, func=r[1], status='EXACT_MATCH', rva=r[2], size=r[3]) for r in LEDGER3['images'][image]]
+        base = {img: {'results': rows(img, 'one.obj')} for img in TRIO['modules']}
+        good = dict(base, **{'a.ren': {'results': rows('a.ren', 'unit.obj')}})                  # only the reviewed image's rows moved
+        bad = dict(good, **{'b.ren': {'results': rows('b.ren', 'unit.obj')}})                    # and b.ren's too: nobody reviewed that
+        with mock.patch.object(L, 'recorded_migrations', return_value={}):
+            self.assertTrue(L.compare(base, good))                                              # unreviewed, the claims are lost
+            with L.reviewed_moves(moves):
+                self.assertEqual((L.compare(base, good), P.protect(base, good, scope), P.target_gate(base, good, scope)[1]), ([], [], []))
+                self.assertTrue(L.compare(base, bad))
+                self.assertTrue(P.protect(base, bad, scope))
+                self.assertEqual(P.target_gate(base, bad, scope)[1], ['b.ren'])
 
 
 class LocateTests(unittest.TestCase):
@@ -942,6 +1181,80 @@ class PromotionPublishTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'outside the claimed scope'):
                 other = next(u for u in A.manifest()['translation_units'] if A.tu_key(u) != A.tu_key(t))
                 P.promote(None, winner, tu_hint=A.tu_key(other), verify_only=True, allow_neutral=True, delta=delta('d5.json'))
+
+    def pick_images(self, ledger, count):
+        """A renderer TU with a plain locator whose accepted row exists in at least COUNT images (one row per image)."""
+        for t in A.manifest()['translation_units']:
+            for key in sorted({k for fs in t.get('functions', {}).values() for k in fs if not k.startswith(('?', 're:'))}):
+                rows = [(img, r) for img, rr in sorted(ledger['images'].items()) if img in t['modules'] for r in rr
+                        if r[0] == A.tu_obj(t) and A.undecorate(r[1], True) == key]
+                if len({img for img, _ in rows}) == len(rows) >= count:
+                    return t, key, rows
+        self.skipTest('no renderer TU with the accepted rows of one function in %d images' % count)
+
+    def test_per_image_move_with_stubbed_builds(self):
+        """The unit-A shape: a function set accepted in several images moves to a new TU for one image only (`modules`); the
+        other images keep their facts and rows, and a candidate that moves more than the delta reviews is refused."""
+        ledger = L.load()
+        t, key, rows = self.pick_images(ledger, 2)
+        images = [img for img, _ in rows]
+        mod = next((m for m in images if key in t.get('functions', {}).get(m, {})), images[0])
+        others = [m for m in images if m != mod]
+        fact = key in t.get('functions', {}).get(mod, {})
+        winner, source, path = self.tmp / 'tu.cpp', self.tmp / 'new.cpp', self.tmp / 'perimage.json'
+        winner.write_bytes((A.ROOT / t['source']).read_bytes())
+        source.write_bytes(b'// OURS: unit-gate self-test unit (stubbed builds; never compiled)\n')
+        entry = {'source': self.NEW, 'modules': [mod], **{k: {mod: json.loads(json.dumps(t[k][mod]))} for k in ('defines', 'cflags')
+                                                           if mod in t.get(k, {})},
+                 **({'include_dirs': json.loads(json.dumps(t['include_dirs']))} if 'include_dirs' in t else {})}
+        ops = [{'op': 'add_tu', 'after': A.tu_key(t), 'tu': entry},
+               {'op': 'move_functions', 'from': A.tu_key(t), 'to': self.NEW, 'functions': [key], 'modules': [mod]}]
+        path.write_text(json.dumps({'version': 1, 'suite': 'renderer', 'description': 'self-test per-image move',
+                                    'base': A.manifest_identity(), 'ops': ops, 'files': {self.NEW: str(source)}}))
+        status = L.expand(ledger)
+        new_obj = 'ours_unitgate_selftest.obj'
+
+        def relocate(st, images):
+            for img, r in rows:
+                if img in images:
+                    next(x for x in st[img]['results'] if x['obj'] == r[0] and x['func'] == r[1])['obj'] = new_obj
+        moved, wrong = json.loads(json.dumps(status)), json.loads(json.dumps(status))
+        relocate(moved, [mod])
+        relocate(wrong, images)                                                      # every image: the delta reviews one only
+        built = []
+
+        def fake(candidate):
+            def build(root, pin_rev=None, **kw):
+                label = (Path(root) / '.label').read_text()
+                if label != 'accept-base':                                          # candidate trees carry the per-image move
+                    tus = {A.tu_key(u): u for u in A.suites.manifest('renderer', root)['translation_units']}
+                    old, new = tus[A.tu_key(t)].get('functions', {}), tus[self.NEW].get('functions', {})
+                    self.assertEqual(tus[self.NEW]['modules'], [mod])
+                    self.assertEqual((key in old.get(mod, {}), key in new.get(mod, {})), (False, fact))
+                    for other in others:                                             # the other images keep the function where it was
+                        self.assertEqual(old.get(other, {}).get(key), t.get('functions', {}).get(other, {}).get(key))
+                        self.assertNotIn(other, new)
+                built.append(label)
+                return {'rc': 0, 'status': json.loads(json.dumps(status if label == 'accept-base' else candidate)),
+                        'objects': {}, 'log': '', 'seconds': 0, 'cache': {'hits': 0, 'misses': 0}, 'tools': {}}
+            return build
+
+        with mock.patch.object(S, 'build', side_effect=fake(moved)), \
+             mock.patch.object(P.T, 'publish', side_effect=AssertionError('verify-only must not publish')):
+            report = P.promote(None, winner, tu_hint=A.tu_key(t), verify_only=True, allow_neutral=True, delta=path)
+        self.assertEqual(built, ['accept-base', 'accept-cand', 'accept-repro'])
+        record = report['manifest_delta']
+        (img, r), = [(i, x) for i, x in rows if i == mod]
+        self.assertEqual(record['identity_moves'], [[img, r[0], r[1], new_obj, r[1], r[2], r[3]]])      # the one image's claim only
+        self.assertEqual(record['moved'][0]['modules'], [mod])                                          # and the receipt says so
+        published = set(report['publish'])
+        self.assertTrue({'recon/renderer/manifest.json', self.NEW, 'recon/state/%s.tsv' % mod} <= published, published)
+        self.assertFalse(published & {'recon/state/%s.tsv' % other for other in others}, published)     # the other images' rows did not change
+        self.assertEqual(report['region_feedback']['protected_failures'], [])
+        with mock.patch.object(S, 'build', side_effect=fake(wrong)), \
+             mock.patch.object(P.T, 'publish', side_effect=AssertionError('refused gate must not publish')):
+            with self.assertRaisesRegex(RuntimeError, 'weakens|regressed'):                              # unreviewed moves of the others
+                P.promote(None, winner, tu_hint=A.tu_key(t), verify_only=True, allow_neutral=True, delta=path)
 
     def locate_fixture(self):
         """A renderer TU, one plain function located at a free address and one folded onto an address an existing locator

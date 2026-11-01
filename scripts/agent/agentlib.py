@@ -956,10 +956,31 @@ def _twin_in(names, plains, symbol):
     return symbol in names or (_plain(symbol) in names if symbol.startswith('?') else symbol in plains)
 
 
-def _placed_in(placed, tu, symbol):
-    """Did the delta already locate SYMBOL's function (any spelling) in some module of the TU keyed TU? PLACED:
-    {(TU key, module): (keys located, their decorated keys' plain names)}."""
-    return any(_twin_in(names, plains, symbol) for (u, _), (names, plains) in placed.items() if u == tu)
+def _placed_in(placed, tu, symbol, modules=None):
+    """Did the delta already locate SYMBOL's function (any spelling) in some module (of MODULES, when given) of the TU
+    keyed TU? PLACED: {(TU key, module): (keys located, their decorated keys' plain names)}."""
+    return any(_twin_in(names, plains, symbol) for (u, m), (names, plains) in placed.items()
+               if u == tu and (modules is None or m in modules))
+
+
+def _delta_modules(op, man, tus, what):
+    """The optional `modules` filter of a move_functions / rename_functions op: None (every image), else the distinct images
+    it lists, which must be images of the suite MAN and built into each TU of TUS (the facts and the accepted rows of the
+    other images are left where they are)."""
+    if 'modules' not in op:
+        return None
+    mods = op['modules']
+    if not (isinstance(mods, list) and mods and all(isinstance(m, str) and m for m in mods) and len(set(mods)) == len(mods)):
+        raise ValueError('Manifest delta %s: modules lists distinct images' % what)
+    unknown = [m for m in mods if m not in man['modules']]
+    if unknown:
+        raise ValueError('Manifest delta %s: modules names unknown images %s (the suite builds %s)'
+                         % (what, unknown, ', '.join(man['modules'])))
+    for t in tus:
+        missing = [m for m in mods if m not in t['modules']]
+        if missing:
+            raise ValueError('Manifest delta %s: modules %s are not built into %s' % (what, missing, tu_key(t)))
+    return mods
 
 
 def _tu_facts(tus):
@@ -1008,9 +1029,9 @@ def _check_new_tu(man, t, what):
 def _locate(tus, t, mod, fns, folded, what, placed, gone, solo):
     """The locate_functions op on TU T of the manifest TUS: add the locators FNS ({symbol: '0xRVA'}) of its module MOD as
     new facts (refusals: see apply_delta). FOLDED: the symbols of FNS declared folded (they may share their RVA);
-    PLACED: what this delta located so far (_placed_in); GONE: the (TU key, symbol) it moved or renamed away from a TU;
-    SOLO: {(module, rva): label} of its locators that are alone at their address (a fold must list every new symbol
-    there). Returns {key: normalized RVA} of the added locators."""
+    PLACED: what this delta located so far (_placed_in); GONE: the (TU key, symbol, images the op was limited to or None)
+    it moved or renamed away from a TU; SOLO: {(module, rva): label} of its locators that are alone at their address (a
+    fold must list every new symbol there). Returns {key: normalized RVA} of the added locators."""
     me, added = tu_key(t), {}
     if not (isinstance(mod, str) and mod in t['modules']):
         raise ValueError('Manifest delta %s: module must be an image %s is built into: %s' % (what, me, t['modules']))
@@ -1039,7 +1060,7 @@ def _locate(tus, t, mod, fns, folded, what, placed, gone, solo):
         rva = int(r, 16)
         if _twin_in(*mine, s):
             raise ValueError('Manifest delta %s: locates %s of %s in %s a second time; state one locator' % (what, s, mod, me))
-        if any(g[0] == me and _twins([g[1]], s) for g in gone):
+        if any(g[0] == me and (g[2] is None or mod in g[2]) and _twins([g[1]], s) for g in gone):
             raise ValueError('Manifest delta %s: %s moves or is renamed away from %s in this delta; locate it in the receiving '
                              'TU (or under its new name) after that op' % (what, s, me))
         for fact in ('not_linked', 'ignore'):
@@ -1082,11 +1103,14 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
 
     ops: set_flags {tu, cflags: {module: flags | null for the module default}};
          add_tu {tu: manifest entry, after | before: existing TU} (manifest order is link order);
-         move_functions {from, to, functions: [symbol]}: the listed functions' locators, not_linked and ignore
-             facts move verbatim; a listed function without facts is an emitted strict claim (delta_moves);
+         move_functions {from, to, functions: [symbol], modules: [image]}: the listed functions' locators, not_linked and
+             ignore facts move verbatim; a listed function without facts is an emitted strict claim (delta_moves);
          remove_tu {tu, delete_source: bool} once the TU owns no facts;
-         rename_functions {tu, renames: {old symbol: new symbol}}: identity corrections of accepted rows of that TU's
-             object (delta_moves); facts keyed by the old symbol (or its plain name) take the new one (plain name);
+         rename_functions {tu, renames: {old symbol: new symbol}, modules: [image]}: identity corrections of accepted rows
+             of that TU's object (delta_moves); facts keyed by the old symbol (or its plain name) take the new one (plain
+             name). The optional `modules` of a move or rename limits it to those images, which must be built into both TUs
+             (a move) or into the TU (a rename): only their facts and accepted rows move or are relabeled, the other images'
+             stay where they are. Without it the op acts on every image;
          locate_functions {tu, module, functions: {symbol: "0xRVA"}, folded: [symbol]}: new locators (declared native
              addresses) for functions of that TU's object that have none, keyed like search.with_rvas (locator_key). Refused:
              a symbol that already has a locator in that TU and module (a plain name and its decorated symbol are one
@@ -1147,15 +1171,16 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
             report['created'].append(tu_key(t))
             declared.update(_tu_facts([t]))
         elif kind == 'move_functions':
-            _delta_fields(op, ('op', 'from', 'to', 'functions'), what)
+            _delta_fields(op, ('op', 'from', 'to', 'functions', 'modules'), what)
             src, dst, syms = _delta_tu(out, op.get('from'), what), _delta_tu(out, op.get('to'), what), op.get('functions')
             if src is dst or not (isinstance(syms, list) and syms and len(set(syms)) == len(syms) and
                                   all(isinstance(s, str) and s for s in syms)):
                 raise ValueError('Manifest delta %s: needs distinct from/to TUs and distinct function symbols' % what)
+            only = _delta_modules(op, out, (src, dst), what)            # None: the facts and rows of every image move
             if listed & set(syms):
                 raise ValueError('Manifest delta %s: moves %s a second time; state one move' % (what, sorted(listed & set(syms))))
             listed.update(syms)
-            away = [s for s in syms if _placed_in(placed, tu_key(src), s)]
+            away = [s for s in syms if _placed_in(placed, tu_key(src), s, only)]
             if away:
                 raise ValueError('Manifest delta %s: moves %s, which this delta locates in %s; locate it in the receiving TU '
                                  'after the move' % (what, away, tu_key(src)))
@@ -1167,7 +1192,7 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
                 found = False
                 for fact in TU_FACTS:
                     for mod, v in list(src.get(fact, {}).items()):
-                        if s not in v:
+                        if s not in v or only is not None and mod not in only:
                             continue
                         found = True
                         if mod not in dst['modules']:
@@ -1188,21 +1213,23 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
                 if not found:
                     emitted.append(s)
             report['moved'].append({'op': n, 'from': tu_key(src), 'to': tu_key(dst), 'from_obj': tu_obj(src), 'to_obj': tu_obj(dst),
-                                    'to_modules': list(dst['modules']), 'functions': list(syms), 'emitted_only': emitted})
-            gone.extend((tu_key(src), s) for s in syms)
+                                    'to_modules': list(dst['modules']), 'functions': list(syms), 'emitted_only': emitted,
+                                    **({'modules': list(only)} if only is not None else {})})
+            gone.extend((tu_key(src), s, only) for s in syms)
             touch(src)
             touch(dst)
         elif kind == 'rename_functions':
-            _delta_fields(op, ('op', 'tu', 'renames'), what)
+            _delta_fields(op, ('op', 'tu', 'renames', 'modules'), what)
             t, renames = _delta_tu(out, op.get('tu'), what), op.get('renames')
             if not (isinstance(renames, dict) and renames and len(set(renames.values())) == len(renames) and
                     not set(renames) & set(renames.values()) and
                     all(isinstance(o, str) and isinstance(s, str) and o and s and not o.startswith('re:') and
                         not s.startswith('re:') for o, s in renames.items())):
                 raise ValueError('Manifest delta %s: renames maps distinct symbols to distinct new ones (no chains, no re:)' % what)
+            only = _delta_modules(op, out, (t,), what)                  # None: the facts and rows of every image are relabeled
             if any(r['tu'] == tu_key(t) and set(r['renames']) & set(renames) for r in report['renamed']):
                 raise ValueError('Manifest delta %s: renames a symbol of %s a second time' % (what, tu_key(t)))
-            away = [o for o in renames if _placed_in(placed, tu_key(t), o)]
+            away = [o for o in renames if _placed_in(placed, tu_key(t), o, only)]
             if away:
                 raise ValueError('Manifest delta %s: renames %s, which this delta locates in %s; locate the new symbol after '
                                  'the rename' % (what, away, tu_key(t)))
@@ -1210,6 +1237,8 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
             for old, new in renames.items():
                 for fact in TU_FACTS:
                     for mod, v in list(t.get(fact, {}).items()):
+                        if only is not None and mod not in only:
+                            continue
                         for k in [k for k in v if k == old or not k.startswith('?') and k == plain(old)]:
                             nk = new if k == old else plain(new)
                             if nk == k:
@@ -1221,8 +1250,9 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
                             else:
                                 v[v.index(k)] = nk
                             relabeled.append((fact, mod, k, nk, v[nk] if isinstance(v, dict) else None))
-            report['renamed'].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'renames': dict(renames)})
-            gone.extend((tu_key(t), o) for o in renames)
+            report['renamed'].append({'op': n, 'tu': tu_key(t), 'obj': tu_obj(t), 'renames': dict(renames),
+                                      **({'modules': list(only)} if only is not None else {})})
+            gone.extend((tu_key(t), o, only) for o in renames)
             touch(t)
         elif kind == 'locate_functions':
             _delta_fields(op, ('op', 'tu', 'module', 'functions', 'folded'), what)
@@ -1324,19 +1354,22 @@ def load_delta(path, root=None):
 
 
 def _delta_follow(info, keys):
-    """Follow row identities KEYS ((image, object, symbol)) through the delta's ordered moves and renames. Returns
-    ({key: final identity} for the keys that change, {(op number, listed name) that matched a row})."""
+    """Follow row identities KEYS ((image, object, symbol)) through the delta's ordered moves and renames; a step with
+    a `modules` filter follows only the rows of those images. Returns ({key: final identity} for the keys that change,
+    {(op number, listed name) that matched a row})."""
     current, matched = {k: k for k in keys}, set()
     for step in sorted(info['moved'] + info.get('renamed', []), key=lambda s: s.get('op', 0)):
+        only = step.get('modules')                                  # None: every image
         if 'renames' in step:
             for old, new in step['renames'].items():
                 for k, cur in current.items():
-                    if cur[1] == step['obj'] and cur[2] == old:
+                    if cur[1] == step['obj'] and cur[2] == old and (only is None or cur[0] in only):
                         current[k] = (cur[0], cur[1], new)
                         matched.add((step['op'], old))
             continue
         for s in step['functions']:
-            hits = [k for k, cur in current.items() if cur[1] == step['from_obj'] and _named(cur[2], s)]
+            hits = [k for k, cur in current.items() if cur[1] == step['from_obj'] and _named(cur[2], s) and
+                    (only is None or cur[0] in only)]
             if len({current[k][0] for k in hits}) != len(hits):
                 raise ValueError('Manifest delta: %s names several rows of %s in one image; use the decorated symbol'
                                  % (s, step['from_obj']))
@@ -1355,27 +1388,29 @@ def delta_moves(info, ledger):
     rows: {(image, old object, old symbol): ((image, new object, new symbol), rva, size)} for each accepted strict row
     (LEDGER: ledgercheck.load) of the selected suite's images. ledgercheck.reviewed_moves applies them to one gate run
     under the migration rule. A listed function that moved no manifest fact, and every renamed symbol, must name such
-    an accepted row."""
+    an accepted row (of the images in the op's `modules` filter, when it has one: the other images' rows stay)."""
     rows = {(image, r[0], r[1]): r for image, rr in sorted(ledger['images'].items())
             if image in info['manifest']['modules'] for r in rr}
     moved, matched = _delta_follow(info, rows)
     for mv in info['moved']:
         unknown = [s for s in mv['emitted_only'] if (mv.get('op', 0), s) not in matched]
         if unknown:
-            raise ValueError('Manifest delta: %s is neither a manifest fact of %s nor an accepted row of %s'
-                             % (unknown, mv['from'], mv['from_obj']))
+            raise ValueError('Manifest delta: %s is neither a manifest fact of %s nor an accepted row of %s%s'
+                             % (unknown, mv['from'], mv['from_obj'], ' in %s' % mv['modules'] if 'modules' in mv else ''))
     for rn in info.get('renamed', []):
         unknown = [s for s in rn['renames'] if (rn['op'], s) not in matched]
         if unknown:
-            raise ValueError('Manifest delta: renamed %s names no accepted row of %s' % (unknown, rn['obj']))
+            raise ValueError('Manifest delta: renamed %s names no accepted row of %s%s'
+                             % (unknown, rn['obj'], ' in %s' % rn['modules'] if 'modules' in rn else ''))
     return {k: (v, rows[k][2], rows[k][3]) for k, v in moved.items()}
 
 
 def delta_kept(info, status):
     """The protected non-strict rows of the functions a delta moves or renames: {(image, old object, old symbol):
     ((image, new object, new symbol), status, rva, size)} for each NOT_LINKED or IGNORED row of the baseline STATUS in
-    the selected suite's images. They carry no ledger claim; ledgercheck.kept_key lets protect() and target_gate find
-    them under the new identity only with exactly the same status, RVA and size."""
+    the selected suite's images (only those of the op's `modules` filter, when it has one). They carry no ledger claim;
+    ledgercheck.kept_key lets protect() and target_gate find them under the new identity only with exactly the same
+    status, RVA and size."""
     rows = {(image, r['obj'], ledgercheck.stable_symbol(image, r['obj'], r['func'])): r
             for image, detail in sorted(status.items()) if image in info['manifest']['modules']
             for r in detail.get('results', []) if r['status'] in PROTECTED}
@@ -1464,7 +1499,8 @@ def delta_tree(root, info):
 
 
 def delta_record(info, moves, kept=None):
-    """Receipt form of an applied delta: its hashes and content, the new sources' hashes, the locators it declares
+    """Receipt form of an applied delta: its hashes and content, the new sources' hashes, the moves and renames it states
+    ('moved' / 'renamed' steps, with the `modules` filter of a step that has one), the locators it declares
     ('located': {op, tu, obj, module, functions: {key: rva}} per locate_functions op; 'folded': the same for the symbols
     declared folded, plus 'shared': {key: the functions located at its address}), the identity moves of accepted
     rows [image, old object, old symbol, new object, new symbol, rva, size] and of protected rows [..., new symbol,
@@ -1473,6 +1509,7 @@ def delta_record(info, moves, kept=None):
             'manifest_sha256': sha((json.dumps(info['manifest'], indent=1) + '\n').encode()),
             'files': {rel: sha(b) for rel, b in info['files'].items()},
             **{k: info[k] for k in ('created', 'touched', 'removed', 'deleted')},
+            'moved': info.get('moved', []), 'renamed': info.get('renamed', []),
             'located': info.get('located', []), 'folded': info.get('folded', []),
             'identity_moves': [[*k, *v[0][1:], v[1], v[2]] for k, v in sorted(moves.items())],
             'kept_moves': [[*k, *v[0][1:], *v[1:]] for k, v in sorted((kept or {}).items())]}

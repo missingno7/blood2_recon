@@ -160,6 +160,11 @@ identity (a rename's new symbol must be defined in the TU's text or include clos
 NOT_LINKED/IGNORED row follow it only with the identical status/RVA/size, record the delta in the receipt and
 publish manifest and new sources in the same journal; a stale base refuses (scripts/agent/test_manifest_delta.py).
 Defines and generated-name (re:) facts still need hand integration.
+`move_functions` and `rename_functions` take an optional `modules` list of images, each built into both TUs of a move (into the
+TU of a rename): only those images' facts (locators, not_linked, ignore) and accepted-row identity moves change, the other images'
+stay where they are (retail d3d.ren places the six clippers in unit A while the SDK images keep them in d3d_clip.obj). Fact
+conservation holds per image, and a symbol moves or is renamed once per delta whatever the filter; without the field the op acts
+on every image, as before. The receipt keeps each step with its filter (`manifest_delta.moved` / `renamed`).
 `locate_functions` {tu, module, functions {symbol: "0xRVA"}, folded [symbol]} declares native locators, in batch, for functions
 of that TU's object that have none: the linked copy of a duplicate COMDAT (engverify rejects every copy unless exactly one
 declared copy sits at the address) or the one address of a pattern that hits several. Give the evidence with the delta (the
