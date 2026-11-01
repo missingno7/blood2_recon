@@ -4,11 +4,12 @@ Coordinator-owned; updated when a discovery changes priorities, not after every 
 `recon/state/*.tsv` (`python scripts/agent/context.py status --apply` -> docs/STRICT_STATUS.md); this file records
 why work is ordered as it is. Evidence lives in `docs/experiments/` and the knowledge base (`recon/knowledge/`).
 
-## Frontier (2026-10-31 night)
+## Frontier (2026-11-01 early)
 
-- Strict: Client.exe 2,267 / 355,642 B, Server.dll 1,661 / 188,599 B, d3d.ren 360 / 210,016 B, d3d.ren@sdk24.2a
-  253 (start of the 2026-10-31 campaign: Client 2,244 / 344,986 B, Server 1,651, d3d.ren 352 / 194,784 B, SDK 247);
-  campaign report: docs/experiments/2026-10-31-campaign/REPORT.md.
+- Strict ledger rows (include emitted COMDAT copies): Client.exe 2,267, Server.dll 1,661, d3d.ren 369, SDK 255.
+  Distinct native functions / bytes since the campaign start (2026-10-31): Client 2,094 -> 2,117 (+10,432 B), Server
+  1,486 -> 1,491 (+408 B), d3d.ren 282 -> 292 (+22,352 B), SDK 229 -> 234 (+7,488 B). Campaign report:
+  docs/experiments/2026-10-31-campaign/REPORT.md.
 - Strict share of first-party code bytes (lane sonnet-missing): Client ~76 %, Server ~93 %, d3d.ren ~68 %, softsnd
   100 %, ima ~92 %. Code with no source row at all is negligible (758 B of static-init stubs); the work is the
   non-strict rows plus the incomplete d3d.ren model block (24 KB of native code beyond its written rows).
@@ -35,6 +36,15 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
 - ima.dll 3 rows: count context closed (K=0..200 everywhere); c2 allocation state; needs c2trace for the drivers suite.
 - d3d.ren pose: the published quat/MatMul split is not the native shape (inline definitions + out-of-line copies
   are); revert with the MatMul identity rename once the gate supports reviewed renames (lane opus-unitgate).
+
+- d3d.ren near-strict, resume first: ShadowGeometry 2 B (x87 operand order, lanes/sol-shadowgeo.md); model-draw
+  templates 77 / 71 / 52 % matched (two swapped slot pairs, prologue, indexed path; candidate s3 in
+  candidates/opus-fallback); DrawModelBody 90 % (four glx-static globals need the core TU merged with the shadow-helper
+  and lifecycle TUs, which first needs the SDK body); d3d_Init 18 B (every closer form changes a soft SDK row).
+- BuildLightmap (d3d.ren): native does the fixed-point multiply in inline asm (EBP frame, imul on memory). The owner
+  rule of 2026-10-13 allows asm only with evidence that the original was asm (released LithTech source with the
+  block, or bytes only the inline assembler produces) plus a recon/approved_directives.tsv row: find that evidence
+  before any asm is written.
 
 ## Tooling added (2026-10-31)
 
