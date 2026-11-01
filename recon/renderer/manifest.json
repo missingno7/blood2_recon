@@ -2737,7 +2737,6 @@
   {
    "source": "recon/renderer/common/w_get_light_val.cpp",
    "modules": [
-    "d3d.ren",
     "d3d.ren@sdk24.2a",
     "soft.ren",
     "soft.ren@sdk24.2a"
@@ -2764,7 +2763,6 @@
     ]
    },
    "cflags": {
-    "d3d.ren": "-nologo -Qvc5 -O1 -Qip /MT",
     "d3d.ren@sdk24.2a": "-nologo -Qvc5 -O1 -Qip /MT"
    }
   },
