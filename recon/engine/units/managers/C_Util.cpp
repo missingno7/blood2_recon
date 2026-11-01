@@ -111,150 +111,31 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
 }
 
 
-DRESULT cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...)
-{
-	va_list marker;
-    DRESULT dResult;
-
-	va_start(marker, theError);
-    dResult = dsi_SetupMessage(pClientMgr->m_ErrorString, MAX_ERRORSTRING_LEN, theError, marker);
-	va_end(marker);
-
-	return dResult;
-}
 
 
-DRESULT cm_ProcessError(CClientMgr *pClientMgr, DRESULT theError)
-{
-    if(theError & ERROR_DISCONNECT)
-	{
-        if(pClientMgr->m_pClientShell)
-		{
-            pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell, LTEVENT_DISCONNECT, theError);
-		}
-
-        if(pClientMgr->m_pCurShell)
-		{
-			delete pClientMgr->m_pCurShell;
-            pClientMgr->m_pCurShell = NULL;
-		}
-
-		dsi_DoErrorMessage(pClientMgr->m_ErrorString);
-
-        return DE_OK;
-	}
-    else if(theError & ERROR_SHUTDOWN)
-	{
-        if(pClientMgr->m_pClientShell)
-		{
-            pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell, LTEVENT_DISCONNECT, theError & ~(ERROR_DISCONNECT | ERROR_SHUTDOWN));
-		}
-
-		r_TermRender(pClientMgr, 2);
-
-		dsi_OnClientShutdown(pClientMgr->m_ErrorString);
-
-        return DE_ERROR;
-	}
-	else
-	{
-        return DE_OK;
-	}
-}
 
 
-void CClientMgr::ForwardMessagesToScript()
-{
-    int i;
-
-    if(m_pClientShell)
-    {
-        for(i=0; i < dsi_NumKeyDowns(); i++)
-        {
-            m_pClientShell->OnKeyDown(m_pClientShell, dsi_GetKeyDown(i), dsi_GetKeyDownRep(i));
-        }
-
-        for(i=0; i < dsi_NumKeyUps(); i++)
-        {
-            m_pClientShell->OnKeyUp(m_pClientShell, dsi_GetKeyUp(i));
-        }
-
-        dsi_ClearKeyDowns();
-        dsi_ClearKeyUps();
-    }
-}
 
 
-void CClientMgr::ForwardCommandChanges(int *pChanges, int nChanges)
-{
-	int i;
 
-    if(m_pClientShell)
-	{
-        for(i=0; i < nChanges; i++)
-		{
-            if(m_Commands[m_iCurInputSlot][pChanges[i]])
-		{
-                m_pClientShell->OnCommandOn(m_pClientShell, pChanges[i]);
-			}
-			else
-			{
-                m_pClientShell->OnCommandOff(m_pClientShell, pChanges[i]);
-			}
-		}
-	}
-}
+
+
+
 
 
 // 0x1f60..0x2340: UpdateFrameRate, shared textures, texture tagging -- not reconstructed yet.
 
 
-void cm_AddToObjectMap(CClientMgr *pClientMgr, WORD id)
-{
-    DRecord *newMap;
-    DDWORD newSize;
-
-	// Make sure the object map is large enough.
-    if(pClientMgr->m_ObjectMapSize <= id)
-	{
-		newSize = id + 100;
-        newMap = (DRecord*)dalloc(sizeof(DRecord) * newSize);
-        memset(newMap, 0, sizeof(DRecord) * newSize);
-
-        memcpy(newMap, pClientMgr->m_ObjectMap, sizeof(DRecord) * pClientMgr->m_ObjectMapSize);
-		dfree(pClientMgr->m_ObjectMap);
-		pClientMgr->m_ObjectMap = newMap;
-		pClientMgr->m_ObjectMapSize = newSize;
-	}
-}
 
 
-void cm_ClearObjectMapEntry(CClientMgr *pClientMgr, WORD id)
-{
-    if(id < pClientMgr->m_ObjectMapSize)
-	{
-		pClientMgr->m_ObjectMap[id].m_nRecordType = 0;
-        pClientMgr->m_ObjectMap[id].m_pRecordData = NULL;
-	}
-}
 
 
-DObject* cm_FindObject(CClientMgr *pClientMgr, WORD id)
-{
-    if(id < pClientMgr->m_ObjectMapSize && pClientMgr->m_ObjectMap[id].m_nRecordType == RECORDTYPE_LTOBJECT)
-        return (DObject*)pClientMgr->m_ObjectMap[id].m_pRecordData;
-
-    return NULL;
-}
 
 
-DRecord* cm_FindRecord(CClientMgr *pClientMgr, WORD id)
-{
-    if(id < pClientMgr->m_ObjectMapSize)
-		return &pClientMgr->m_ObjectMap[id];
 
-    return NULL;
-}
+
+
+
 
 
 
@@ -433,6 +314,98 @@ DRESULT cm_AddSurfaceEffect(CClientMgr *pMgr,SurfaceEffectDesc *pDesc)
     }
     return DE_OK;
 }
+
+DRESULT cm_SetupError(CClientMgr *pClientMgr, DRESULT theError, ...)
+{
+	va_list marker;
+    DRESULT dResult;
+
+	va_start(marker, theError);
+    dResult = dsi_SetupMessage(pClientMgr->m_ErrorString, MAX_ERRORSTRING_LEN, theError, marker);
+	va_end(marker);
+
+	return dResult;
+}
+
+DRESULT cm_ProcessError(CClientMgr *pClientMgr, DRESULT theError)
+{
+    if(theError & ERROR_DISCONNECT)
+	{
+        if(pClientMgr->m_pClientShell)
+		{
+            pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell, LTEVENT_DISCONNECT, theError);
+		}
+
+        if(pClientMgr->m_pCurShell)
+		{
+			delete pClientMgr->m_pCurShell;
+            pClientMgr->m_pCurShell = NULL;
+		}
+
+		dsi_DoErrorMessage(pClientMgr->m_ErrorString);
+
+        return DE_OK;
+	}
+    else if(theError & ERROR_SHUTDOWN)
+	{
+        if(pClientMgr->m_pClientShell)
+		{
+            pClientMgr->m_pClientShell->OnEvent(pClientMgr->m_pClientShell, LTEVENT_DISCONNECT, theError & ~(ERROR_DISCONNECT | ERROR_SHUTDOWN));
+		}
+
+		r_TermRender(pClientMgr, 2);
+
+		dsi_OnClientShutdown(pClientMgr->m_ErrorString);
+
+        return DE_ERROR;
+	}
+	else
+	{
+        return DE_OK;
+	}
+}
+
+void CClientMgr::ForwardMessagesToScript()
+{
+    int i;
+
+    if(m_pClientShell)
+    {
+        for(i=0; i < dsi_NumKeyDowns(); i++)
+        {
+            m_pClientShell->OnKeyDown(m_pClientShell, dsi_GetKeyDown(i), dsi_GetKeyDownRep(i));
+        }
+
+        for(i=0; i < dsi_NumKeyUps(); i++)
+        {
+            m_pClientShell->OnKeyUp(m_pClientShell, dsi_GetKeyUp(i));
+        }
+
+        dsi_ClearKeyDowns();
+        dsi_ClearKeyUps();
+    }
+}
+
+void CClientMgr::ForwardCommandChanges(int *pChanges, int nChanges)
+{
+	int i;
+
+    if(m_pClientShell)
+	{
+        for(i=0; i < nChanges; i++)
+		{
+            if(m_Commands[m_iCurInputSlot][pChanges[i]])
+		{
+                m_pClientShell->OnCommandOn(m_pClientShell, pChanges[i]);
+			}
+			else
+			{
+                m_pClientShell->OnCommandOff(m_pClientShell, pChanges[i]);
+			}
+		}
+	}
+}
+
 void CClientMgr::UpdateFrameRate() { m_FPSTracker.Add(1.0f); m_FPSTracker.Update(m_FrameTime); }
 // Form: AVP2 src/client/cutil.cpp cm_AddSharedTexture (dl_AddHead onto m_SharedTextures; null test as an enclosing if).
 SharedTexture *cm_AddSharedTexture(CClientMgr *pMgr,FileRef_t *pRef)
@@ -520,6 +493,51 @@ void cm_FreeUnusedSharedTextures(CClientMgr *pMgr)
         if(!(t->m_Tagged&1)) cm_FreeSharedTexture(pMgr,t);
     }
 }
+
+void cm_AddToObjectMap(CClientMgr *pClientMgr, WORD id)
+{
+    DRecord *newMap;
+    DDWORD newSize;
+
+	// Make sure the object map is large enough.
+    if(pClientMgr->m_ObjectMapSize <= id)
+	{
+		newSize = id + 100;
+        newMap = (DRecord*)dalloc(sizeof(DRecord) * newSize);
+        memset(newMap, 0, sizeof(DRecord) * newSize);
+
+        memcpy(newMap, pClientMgr->m_ObjectMap, sizeof(DRecord) * pClientMgr->m_ObjectMapSize);
+		dfree(pClientMgr->m_ObjectMap);
+		pClientMgr->m_ObjectMap = newMap;
+		pClientMgr->m_ObjectMapSize = newSize;
+	}
+}
+
+void cm_ClearObjectMapEntry(CClientMgr *pClientMgr, WORD id)
+{
+    if(id < pClientMgr->m_ObjectMapSize)
+	{
+		pClientMgr->m_ObjectMap[id].m_nRecordType = 0;
+        pClientMgr->m_ObjectMap[id].m_pRecordData = NULL;
+	}
+}
+
+DObject* cm_FindObject(CClientMgr *pClientMgr, WORD id)
+{
+    if(id < pClientMgr->m_ObjectMapSize && pClientMgr->m_ObjectMap[id].m_nRecordType == RECORDTYPE_LTOBJECT)
+        return (DObject*)pClientMgr->m_ObjectMap[id].m_pRecordData;
+
+    return NULL;
+}
+
+DRecord* cm_FindRecord(CClientMgr *pClientMgr, WORD id)
+{
+    if(id < pClientMgr->m_ObjectMapSize)
+		return &pClientMgr->m_ObjectMap[id];
+
+    return NULL;
+}
+
 void cm_ScaleObject(CClientMgr *pMgr,DObject *o,DVector *scale)
 {
     BOOL changed=!(scale->x==o->m_Scale.x && scale->y==o->m_Scale.y && scale->z==o->m_Scale.z);

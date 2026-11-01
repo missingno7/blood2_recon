@@ -129,7 +129,7 @@ static void	cis_GetSurfaceDims(HSURFACE hSurf, DDWORD *pWidth, DDWORD *pHeight);
 static DBOOL	cis_DrawBitmapToSurface(HSURFACE hDest, char *pSourceBitmapName, DRect *pSrcRect, int destX, int destY);
 static DRESULT	cis_DrawSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY, HDECOLOR hTransColor, HDECOLOR hFillColor);
 static DRESULT	cis_DrawSurfaceMasked(HSURFACE hDest, HSURFACE hSrc, HSURFACE hMask, DRect *pSrcRect, int destX, int destY, HDECOLOR hColor);
-DRESULT	cis_DrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY);
+static DRESULT	cis_DrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY);
 static DRESULT	cis_DrawSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY, HDECOLOR hColor);
 static DRESULT	cis_ScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect, DRect *pSrcRect);
 static DRESULT	cis_ScaleSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect, DRect *pSrcRect, HDECOLOR hColor);
@@ -233,7 +233,7 @@ static void cis_InternalBitmapToSurface(CisSurface*,LoadedBitmap*,DRect*,int,int
 struct ClientFileMgr_t;
 struct FileRef_t { int m_FileType; char *m_pFilename; unsigned short m_FileID; };
 DStream *cf_OpenFile(ClientFileMgr_t*,FileRef_t*);
-LoadedBitmap *cis_LoadPcx(char *pBitmapName);
+static LoadedBitmap *cis_LoadPcx(char *pBitmapName);
 
 
 
@@ -348,7 +348,7 @@ static DRESULT cis_OptimizeSurface(HSURFACE hSurface,HDECOLOR hTransparentColor)
 static DRESULT cis_UnoptimizeSurface(HSURFACE hSurface);
 static HSURFACE cis_GetScreenSurface();
 static HSURFACE cis_CreateSurfaceFromBitmap(char *pBitmapName);
-LoadedBitmap *cis_LoadPcx(char *pBitmapName);
+static LoadedBitmap *cis_LoadPcx(char *pBitmapName);
 static HSURFACE cis_CreateSurface(DDWORD width, DDWORD height);
 static void* cis_GetSurfaceUserData(HSURFACE hSurf);
 static void cis_SetSurfaceUserData(HSURFACE hSurf, void *pUserData);
@@ -368,7 +368,7 @@ static DRESULT cis_DrawSurfaceMasked(HSURFACE hDest, HSURFACE hSrc, HSURFACE hMa
 	DRect *pSrcRect, int destX, int destY, HDECOLOR hColor);
 static DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect);
-DRESULT cis_DrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY);
+static DRESULT cis_DrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY);
 static DRESULT cis_DrawSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc,
 	DRect *pSrcRect, int destX, int destY, HDECOLOR hColor);
 static DRESULT cis_ScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc,
@@ -1306,7 +1306,7 @@ static HSURFACE cis_GetScreenSurface()
 	return (HSURFACE)&g_ScreenSurface;
 }
 
-LoadedBitmap *cis_LoadPcx(char *pBitmapName) {
+static LoadedBitmap *cis_LoadPcx(char *pBitmapName) {
  FileRef_t ref; ref.m_FileType=1; ref.m_pFilename=pBitmapName;
  extern CClientMgr *g_pClientMgr;
  DStream *pStream=cf_OpenFile(g_pClientMgr->m_pFileMgr,&ref);
@@ -1502,7 +1502,7 @@ static DRESULT cis_DrawSurfaceMasked(HSURFACE hDest, HSURFACE hSrc, HSURFACE hMa
 	return cis_DoDrawSurfaceToSurface(hDest, hSrc, pSrcRect, destX, destY, cis_MaskedDraw);
 }
 
-DRESULT cis_DrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY)
+static DRESULT cis_DrawSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect, int destX, int destY)
 {
 	if(!g_pCisRenderStruct)
 		RETURN_ERROR(1, DrawSurfaceToSurface, LT_NOTINITIALIZED);
