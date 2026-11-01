@@ -41,10 +41,12 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
   templates 77 / 71 / 52 % matched (two swapped slot pairs, prologue, indexed path; candidate s3 in
   candidates/opus-fallback); DrawModelBody 90 % (four glx-static globals need the core TU merged with the shadow-helper
   and lifecycle TUs, which first needs the SDK body); d3d_Init 18 B (every closer form changes a soft SDK row).
-- BuildLightmap (d3d.ren): native does the fixed-point multiply in inline asm (EBP frame, imul on memory). The owner
-  rule of 2026-10-13 allows asm only with evidence that the original was asm (released LithTech source with the
-  block, or bytes only the inline assembler produces) plus a recon/approved_directives.tsv row: find that evidence
-  before any asm is written.
+- BuildLightmap (d3d.ren) - PENDING OWNER DECISION: native does the fixed-point multiply-high in inline asm. Evidence
+  (lanes/sonnet-asmev.txt) meets the 2026-10-13 rule's byte branch: 100 ICL C compiles (10 spellings x 10 flag sets)
+  never emit `imul` on a memory operand with the EBP frame, only __asm does; the same three-site triple is in B1.0,
+  B2.0, B2.1, Shogo 1.0-2.2.14, SDK 24.2a and TNN d3d.ren, and Ozymandias has it as a standalone helper. No released
+  source has the block. Proposed: one helper `d3d_LightmapFixedMul` (mov eax,a / imul b / mov nResult,edx) and one
+  recon/approved_directives.tsv row; not strict by itself (163 / 543 instructions matched with it).
 
 ## Tooling added (2026-10-31)
 

@@ -1,0 +1,163 @@
+Lane sonnet-asmev (evidence worker, Claude Sonnet 5.5), 2026-11-01. Question from candidates/sonnet-asmev/BRIEF.md: is the
+fixed-point multiply in retail d3d.ren ?d3d_BuildLightmap@@YAHPAULMPoly@@PAXJKK1J@Z (0x361f0; SDK 24.2a 0x30420; Shogo Linux
+glx.ren r_LightData 0x2cb20) original inline asm under the owner rule of 2026-10-13?
+Read-only on the repo: nothing outside candidates/sonnet-asmev/ was written (python -B, no bytecode; the machine-wide compile-slot
+lock files in build/locks were locked by build.run_compiler, never edited). No search.py/promote.py/git writes, no sub-agents, no
+background processes. No strict metric was re-measured (not asked); numbers quoted from other lanes are labelled.
+
+VERDICT: THE OWNER RULE IS MET, by its second branch ("native bytes only the inline assembler produces"), and this branch is
+  strong. The first branch ("sibling or released LithTech source with the same block") is NOT met by any released source (no released
+  LithTech source available in this repo contains this routine); only a community reconstruction (lemiur/AVP2-Reconstructed, the
+  LithTech 2.2 descendant of the same routine) and a port-side C fallback (Shogo Linux) carry the same operation. The rule says
+  "and/or", so the second branch is sufficient. Introducing the asm still needs the owner's explicit approval row in
+  recon/approved_directives.tsv (proposal in section 6; not applied).
+
+1. SOURCE SEARCH (assets/external text trees via ripgrep, Blood II SDK trees, Shogo source zips read in memory)
+  SAME BLOCK, but not original source:
+  - assets/external/gh_avp2_recon/src/d3dren/unk/100329b0.cpp:16-32  inline helper MulHigh(int a, int b) whose body is the
+    three-line __asm { mov eax, a / imul b / mov nResult, edx } returning nResult. Its comment (lines 16-21) says the exe's copies
+    are an inline function with an __asm body (parameters spilled to frame slots, result reloaded from its own slot), in 100 % of
+    21 uses, that the same shape is Jupiter's FixedPoint.h RoundFloatToInt, and that C (__int64)a*b>>32 compiles to a __allmul call
+    instead. Uses: 266-268 (FUN_10033140), 488-490 (FUN_100338d0), 599-601 (FUN_10033e00); more notes at 258-260 and 578.
+    Class: community decompilation of AVP2's LithTech 2.2 d3d.ren 1.0.9.6 (VC6 build, /O2 /Ob2). It is derived from a binary, the
+    lightmap functions there are STUB (not byte-matching), and the AVP2 binary is not in this repo, so the "21 uses" is reported,
+    not recounted by me. Its value: an independent analyst found the identical helper in a different LithTech generation.
+  - assets/external/gh_avp2_recon/include/d3dren/fixedpoint.h:6-18  the RoundFloatToInt copy (same helper family).
+  SAME LIGHTMAP ROUTINE FAMILY (LithTech 2.2 descendant, reconstruction, same file 100329b0.cpp): :93-97 the 768-entry 16-bit clamp
+    table (runs 0 / 0..255 / 255, indexed from element 255) and the 64-entry 16.16 falloff table; :104-134 the falloff-table and
+    clamp-table fillers (= our r_InitSaturateTable / d3d_InitLightmapStuff); :142-168 per-light context setup (texel step
+    |P|^-2 * grid size, radius^2 and its inverse, channel weight (c<<16)-(0xff0000-(c<<16)) = our (2c-255)<<16); :178-255 the
+    per-light loop (FastLight console variable or light flag 0x10 = flat colour, else smooth); :262-269 the 16-bit smooth texel
+    (falloff index, three table lookups through MulHigh); :581-610 the 32-bit variant. The B2 routine is the earlier, 16-bit-only,
+    20-world-unit-texel form of this code.
+  SAME AUTHOR STYLE in released source (no imul helper, no lightmap builder):
+  - assets/external/gh_jupiter/Jupiter/Engine/runtime/render_a/src/sys/d3d/FixedPoint.h:8-18  inline RoundFloatToInt with an __asm
+    body (fld / fistp into a local named nResult) in the d3d renderer's own fixed-point header (Chris Hecker / Scott Pultz header);
+    :66-72 Fixed28_4Mul is plain C with a code comment that asm could prevent overflow. Same-named header (versions differ):
+    gh_katana_lithtech/lithtech/runtime/render_a/src/sys/d3d/FixedPoint.h, gh_ltjs/ltjs/engine/runtime/render_a/src/sys/d3d/
+    fixedpoint.h, gh_nolf2/NOLF2/runtime/render_a/src/sys/d3d/FixedPoint.h (Fixed28_4Mul at :83), gh_suddenattack/code/
+    Johnson_Engine/Runtime/render_a/src/sys/d3d/FixedPoint.h, jupiter_jsj2008/runtime/render_a/src/sys/d3d/FixedPoint.h.
+  - assets/external/gh_jupiter/.../render_a/src/sys/d3d/common_draw.h:78-87  d3d_SetFPState, another inline __asm helper in a
+    renderer header.
+  SAME OPERATION, ported: Shogo Linux glx.ren r_LightData__FP11WorldPoly_tPUslllT1l 0x2cb20 (2770 B, GCC): the three channel deltas
+    are (long long)sat * (long long)weight / 4294967296 through __divdi3 (64-bit constant 0x100000000 at vaddr 0x59630 of
+    build/candidates/shogo_linux/bin/glx.ren; listing candidates/opus-modelbody/nat/glx_lightdata.txt offsets 0x818..0x95e), no
+    one-operand imul. The Mac PEF r_LightData (0x159768, 1584 B, build/candidates/shogo_mac/engine/retail10_2000-11_Shogo.pef) has
+    no mulhw/mulhwu in a word scan, so it is uninformative. The GCC port carries the same multiply-high semantics as portable C,
+    which is what a port of an MSVC __asm helper would look like (supporting, not proof: the Linux text could always have been C).
+  NEGATIVE RESULTS (searched, nothing): imul / FixedMul / FixMul / MulHi / mulhi / Fixed16_16Mul / r_LightData / SaturateTable /
+    g_ClampTable / BuildLightmap across every text file of assets/external: only the AVP2 reconstruction matches (100329b0.cpp and its
+    config tables); LightData matches only unrelated light-table / game-object code; MulDiv hits are the Win32 API. The Jupiter-lineage
+    renderers (Jupiter, Katana, LTJS, NOLF2, Sudden Attack) contain no CPU dynamic-lightmap builder (their dynamic lights are shader
+    classes, e.g. d3d_rendershader_dynamiclight.cpp); FEAR SDK is game code and headers. assets/blood2src, b2-tools: no __asm / imul
+    at all; ShogoSource.zip (559 members), shogo_tools.zip and the AVP2 source zip (si_avp2_sourcecode_v1.zip, 2094 members): no
+    __asm / imul / lightmap builder; gh_lt1_renderer (D/Vulkan): one unrelated D asm block (texture.d:136, a rotate). The AVP2
+    d3d.ren binary itself is not in this repo.
+
+2. BYTE EVIDENCE A: THE NATIVE SITES (retail d3d.ren 0x361f0; list in out/sibling_sites.txt, tool tools/dis_at.py)
+  Prologue: push ebp; mov ebp,esp; sub esp,0x150; mov [esp+8],edi; mov [esp+4],esi; mov [esp],ebx  (EBP frame, mov-saved regs).
+  Red channel (b homes were stored earlier, 0x36643/0x36649), exactly:
+      0x36694 mov [ebp-0x140],edx ; home of parameter a := LUT value (sat), loaded at 0x36687 from the 64-entry table at 0x100547f0
+      0x3669a mov [ebp-0x54],edx  ; sat's own home
+      0x3669d mov eax,[ebp-0x140] ; mov eax, a
+      0x366a3 imul dword ptr [ebp-0x13c] ; imul b  (one-operand, edx:eax; b home written at 0x36649 from weight [ebp-0x110])
+      0x366a9 mov [ebp-0xa8],edx  ; mov nResult, edx
+      0x366af mov eax,[ebp-0x54] ; 0x366b2 mov edx,[ebp-0xa8] ; 0x366b8 add [ebp-0xb4],edx   ; sat reloaded, nResult reloaded, r +=
+  Green (0x366d0..0x366fd) and blue (0x36715..0x3673f) repeat it with new homes: a at -0x138 / -0x130 (stored from eax = sat reloaded),
+  b at -0x134 / -0x12c, nResult at -0xa4 / -0xa0; imul at 0x366e8 / 0x3672d. Each use has its own frame homes for BOTH operands and
+  for the result (a,b adjacent pairs 8 bytes apart), and the result is reloaded from its home: the expansion of an inline function
+  with two by-value int parameters, one int local and an __asm body.
+  SDK 24.2a 0x30420 (ICL 2.4): same triple at 0x308ff / 0x30946 / 0x30988; prologue push ebp; mov ebp,esp; sub esp,0x140; push edi;
+  push edi; push esi; push ebx.
+
+3. BYTE EVIDENCE B: ICL CANNOT PRODUCE IT FROM C (micro/m1_spellings.cpp, tools/matrix.py, out/matrix.txt, out/m1_*.asm)
+  Ten C spellings of a signed 32x32->64 multiply keeping the high dword, each as its own external function: (int)((__int64)a*b>>32);
+  both operands cast; Int32x32To64(a,b)>>32 (winnt.h of the toolchain); via an __int64 local; /4294967296i64 (the glx form); >>16;
+  unsigned __int64 >>32; union high dword; plain widening product signed; plain widening product unsigned. Compiled with ten
+  compiler/flag sets: ICL 3.0 at -O2 -Qip (the TU's flags), -O1 -Qip, -O3 -Qip, -Od, -O2 without -Qip, -O2 -Qip with -G6, with
+  -QxK, with -Oi, with -Qvc6; and ICL 2.4 -O2 -Qip.
+  Result: 100 of 100 compilations are "call __allmul" followed by __allshr (>>32, >>16), __aullshr (unsigned) or __alldiv (/2^32);
+  zero imul/mul instructions in any of them; ESP frame at -O1/-O2/-O3, EBP frame only at -Od (still calls). The __asm twin
+  A_imul compiles in all ten sets to an EBP-frame function whose body is identical everywhere: mov eax,[ebp+8]; imul dword ptr
+  [ebp+12]; mov [ebp-4],edx; mov eax,[ebp-4]; mov esp,ebp; pop ebp; ret  (frame allocation: sub esp,4 at ICL 3.0 -O2/-O3/-Od/..., push
+  esi at ICL 3.0 -O1 and ICL 2.4; the knowledge-base rule ICL-INL-03 says ICL compiles asm literally).
+  Conclusion: no C spelling tried, and no flag tried, yields a one-operand imul on a memory operand with that frame; only __asm does.
+
+4. BYTE EVIDENCE C: CONTROLLED A/B IN THE REAL TU (micro/m2_blm_asm.cpp = verbatim copy of candidates/opus-modelbody/diag/
+   d3d_dynamic_lightmap_asm_diag.cpp; micro/m2_blm_c.cpp = same file, ONLY the helper body replaced by return (int)(((__int64)a*b)>>32);
+   retail flags -nologo -Qvc5 -O2 -Qip /MT -DWIN32 -DRENDERER_D3D; out/m2_*.dis.txt)
+  d3d.ren / ICL 3.0: asm helper 1728 B, prologue push ebp; mov ebp,esp; sub esp,0x148; mov [esp+8],edi; mov [esp+4],esi; mov [esp],ebx
+      (native 0x150), three "mov [a home]; mov eax,[a home]; imul dword ptr [b home]; mov [nResult home],edx; mov eax,[sat home]; ..;
+      add" sites with adjacent a/b homes (-0x138/-0x134, -0x130/-0x12c, -0x128/-0x124).  C helper 2144 B, push edi; push esi; push ebp;
+      push ebx (ESP frame), three call __allmul + three call __allshr, no one-operand imul.
+  d3d.ren@sdk24.2a / ICL 2.4 (-DD3D_SDK242): asm helper 1680 B, push ebp; mov ebp,esp; sub esp,0x130; push edi; push edi; push esi;
+      push ebx (native 0x140), imul dword ptr [ebp-0x12c / -0x124 / -0x11c].  C helper 2192 B, ESP frame, three __allmul/__allshr.
+  The helper body is the only difference between the two builds, so it alone moves the frame shape, the saved-register style and the
+  multiply from helper calls to memory-operand imul, each time into the native form. (Opus lane measured the whole-function effect:
+  differing bytes 1817 -> 1608, matched instructions 61 -> 163; not re-measured here.)
+
+5. BYTE EVIDENCE D: THE SAME TRIPLE IN EVERY SIBLING BUILD (tools/scan_imul.py, out/scan_imul.txt, out/sibling_sites.txt)
+  Byte scan for  mov eax,[ebp+x]; imul dword ptr [ebp+y]; mov [ebp+z],edx  in all .text sections of the images listed in
+  tools/scan_imul.py. Exactly three hits, all inside one function that carries the lightmap-builder signature (RGB565 masks
+  0xf800/0x7e0 and an x87 fistp qword; Hunter 2 matches the masks only), in every Win32 d3d.ren tested (below), and none in any
+  soft.ren / softdib.ren tested (B1.0, B2.0, B2.1, SDK 24.2a, Shogo 1.0 to 2.2.14, Hunter 2, Blood II SDK softdib):
+    Shogo demo 1.0 (1998-09-15)   fn 0x286a0   0x28b41 0x28b88 0x28bca       Shogo smpr20 (1998-11-17)  fn 0x2fad0  0x2ff4f 0x2ff96 0x2ffd8
+    Blood II 1.0 (1998-11-03)     fn 0x2e7d0   0x2ec6f 0x2ecb6 0x2ecf8       Shogo 2.1 (1998-12-07)     fn 0x2f930  0x2fe0f 0x2fe56 0x2fe98
+    SDK 24.2a, ICL 2.4 (1998-12-17) fn 0x30420 0x308ff 0x30946 0x30988       Shogo 2.2.14 (1999-03-09)  fn 0x2a3d0  0x2a8af 0x2a8f6 0x2a938
+    Blood II 2.0 / 2.1 / 2.1 NL / patch 2.0 / patch 2.1 d3d.ren (1999-02-12/24)  fn 0x361f0  0x3669d 0x366e2 0x36727
+    TNN Hunter 2 D3D.REN (1999-09-16, ICL-3.0-style prologue)  fn 0x38800  0x38de6 0x38e32 0x38e7f
+  OZYMANDIAS d3d.ren (1999-10-12, VC6-style code, no inlining): the helper exists as a STANDALONE function at 0x208b3, bytes
+      55 8b ec 51 53 56 57 8b 45 08 f7 6d 0c 89 55 fc 8b 45 fc 5f 5e 5b 8b e5 5d c3
+      = push ebp; mov ebp,esp; push ecx; push ebx; push esi; push edi; mov eax,[ebp+8]; imul dword ptr [ebp+0xc]; mov [ebp-4],edx;
+        mov eax,[ebp-4]; pop edi; pop esi; pop ebx; mov esp,ebp; pop ebp; ret
+    i.e. int f(int a, int b) { int nResult; __asm { mov eax,a ; imul b ; mov nResult,edx } return nResult; } as emitted by a SECOND
+    code generator (MSVC style: ebx/esi/edi pushed around the asm and push ecx for the local; our ICL 3.0/2.4 output for the same
+    body, section 3, has neither). It has exactly three callers, all inside one lightmap builder (enclosing prologue ~0x2021a):
+    0x20726, 0x2075b, 0x2078d, each  push weight; push lutvalue; call 0x208b3; add esp,8; then the result is added to the 565
+    channel value (and 0xf800 / sar 8, and 0x7e0 / sar 3 just before), with the table value (mov eax,[eax*4+0x10040464]) as first
+    argument a and the channel weight as second argument b. This also pins the argument order of the native sites:
+    a = attenuation-table value, b = signed channel weight, and the (a, b) order in the helper's parameter list.
+  Different compilers (ICL 2.x, ICL 3.0, a VC6-era build) and builds from 1998-09 to 1999-10 all show the same asm triple at the
+  same three channel sites, which is what source-level inline asm looks like and what no C spelling produces.
+
+6. THE EXACT BLOCK THE EVIDENCE SUPPORTS (names OURS; the helper name is invented, AVP2 calls its copy MulHigh)
+      inline int d3d_LightmapFixedMul(int a, int b)   // OURS name; two by-value int parameters, one int local, three asm lines
+      {
+          int nResult;
+          __asm
+          {
+              mov eax, a
+              imul b
+              mov nResult, edx
+          }
+          return nResult;
+      }
+  used for the three RGB channels of the smooth (non-FastLight) path as  channel += d3d_LightmapFixedMul(sat, weight[i]),  sat =
+  attenuation LUT value (16.16), weight = (2*light colour - 255) << 16, result = high dword (signed). This is exactly the diag file
+  of the opus lane. It adds ONE forbidden token line, "__asm" (the gate counts lines whose stripped text equals the directive; the
+  other lines contain no forbidden token).
+  Proposed recon/approved_directives.tsv row (TABs shown as <TAB>; NOT applied, needs the owner's explicit approval):
+  recon/renderer/d3d/d3d_dynamic_lightmap.cpp<TAB>__asm<TAB>Owner rule 2026-10-13 (code most likely originally asm is written as asm):
+  the fixed-point multiply-high helper of d3d_BuildLightmap; owner approval pending (proposed by lane sonnet-asmev 2026-11-01)<TAB>
+  d3d.ren 2.1 0x361f0 has three sites mov eax,[a home] / imul dword ptr [b home] / mov [nResult home],edx (0x3669d, 0x366e2, 0x36727);
+  SDK 24.2a 0x30420 the same (0x308ff, 0x30946, 0x30988); the same triple is in B1.0, B2.0, Shogo 1.0 to 2.2.14 and TNN Hunter 2, and the
+  helper is a standalone 3-line function in Ozymandias d3d.ren 0x208b3; ICL 3.0 and 2.4 compile all ten tried C spellings of the high
+  multiply (ten flag sets) to call __allmul with an ESP frame and never emit the one-operand imul, while the __asm helper gives the native
+  EBP frame, mov-saved registers and imul dword ptr [ebp-x]; candidates/sonnet-asmev/REPORT.txt, out/matrix.txt, out/scan_imul.txt.
+
+7. LIMITS, UNCERTAINTY AND FALSIFIERS
+  - Not established: the original source file/header and the helper's real name (OURS d3d_LightmapFixedMul). No other d3d.ren routine
+    carries the triple, so keeping the helper local to d3d_dynamic_lightmap.cpp is consistent with the bytes.
+  - Parameter/local names cannot come from bytes; the structure (two by-value int parameters a, b in that order, one int local, return of
+    the local) does, through the native a/b/nResult homes (section 4 reproduces them) and the Ozymandias standalone body (a real
+    two-parameter function). Function-vs-macro form was not tested separately; only the function form was shown to reproduce the homes.
+  - AVP2-Reconstructed is derived from a binary (and its own lightmap functions are STUBs); I use it only as independent corroboration.
+  - The Linux port is C and the Mac port has no mulhw: these show the operation is original; they cannot show that Win32 used asm.
+  - What would reverse the verdict: an ICL 3.0/2.4 C spelling that yields imul dword ptr [mem] with this frame (none of 100 compilations
+    does), or a released source whose C implementation matches the bytes (none found).
+  - The asm helper fixes the multiply sites and the prologue only; the remaining BuildLightmap residue (distances as spilled qwords,
+    per-light schedule, constant pool; candidates/opus-modelbody/REPORT.txt section 3) is untouched and unmeasured by me.
+
+FILES (all scratch, under candidates/sonnet-asmev/): tools/icc.py (compile harness over scripts/build.py helpers, writes only out/),
+  tools/matrix.py, tools/scan_imul.py, tools/dis_at.py; micro/m1_spellings.cpp, micro/m2_blm_asm.cpp, micro/m2_blm_c.cpp;
+  out/matrix.txt, out/scan_imul.txt, out/sibling_sites.txt, out/m1_*.asm|obj|log, out/m2_*.asm|obj|log|dis.txt, out/m2sdk_*.*.
