@@ -6,9 +6,9 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
 
 ## Frontier (2026-11-01 early)
 
-- Strict ledger rows (include emitted COMDAT copies; 2026-11-01 ~05:30): Client.exe 2,273, Server.dll 1,670,
-  d3d.ren 371, SDK 256. Distinct native functions / bytes since the campaign start (2026-10-31): Client 2,094 ->
-  2,123 (+10,576 B), Server 1,486 -> 1,500 (+704 B), d3d.ren 282 -> 294 (+32,368 B), SDK 229 -> 235 (+7,552 B).
+- Strict ledger rows (include emitted COMDAT copies; 2026-11-01 ~06:00): Client.exe 2,278, Server.dll 1,678,
+  d3d.ren 374, SDK 257. Distinct native functions / bytes since the campaign start (2026-10-31): Client 2,094 ->
+  2,123 (+10,576 B), Server 1,486 -> 1,504 (+824 B), d3d.ren 282 -> 295 (+33,648 B), SDK 229 -> 236 (+8,944 B).
   Campaign report: docs/experiments/2026-10-31-campaign/REPORT.md.
 - Strict share of first-party code bytes (lane sonnet-missing): Client ~76 %, Server ~93 %, d3d.ren ~68 %, softsnd
   100 %, ima ~92 %. Code with no source row at all is negligible (758 B of static-init stubs); the work is the

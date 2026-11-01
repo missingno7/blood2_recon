@@ -8,10 +8,10 @@ The living strategy is `docs/STRATEGY.md`.
 
 | Image | Start of campaign | Now | Change |
 |---|---|---|---|
-| Client.exe | 2,244 / 344,986 B | 2,273 / 355,786 B | +29 / +10,800 B |
-| Server.dll | 1,651 / 188,186 B | 1,670 / 188,895 B | +19 / +709 B |
-| d3d.ren | 352 / 194,784 B | 371 / 229,184 B | +19 / +34,400 B |
-| d3d.ren@sdk24.2a (reference) | 247 / 76,576 B | 256 / 84,816 B | +9 / +8,240 B |
+| Client.exe | 2,244 / 344,986 B | 2,278 / 355,882 B | +34 / +10,896 B |
+| Server.dll | 1,651 / 188,186 B | 1,678 / 189,199 B | +27 / +1,013 B |
+| d3d.ren | 352 / 194,784 B | 374 / 230,512 B | +22 / +35,728 B |
+| d3d.ren@sdk24.2a (reference) | 247 / 76,576 B | 257 / 86,208 B | +10 / +9,632 B |
 | soft.ren / soft SDK / softsnd / ima | 154 / 139 / 182 / 90 | unchanged | |
 
 No strict row was lost; every promotion went through the full three-build all-eight gate.
@@ -33,6 +33,12 @@ Then, by 05:30:
 - The new locate_functions op published 16 duplicate-copy locators: Client +6, Server +9, SDK +1.
 Distinct now: Client 2,123 (+29, +10,576 B), Server 1,500 (+14, +704 B), d3d.ren 294 (+12, +32,368 B), SDK 235
 (+6, +7,552 B). The include-spelling hypothesis for the Client-only rows is falsified (lanes/opus-spell.txt).
+By 06:00:
+- The no-clip model shadow pass closed in retail and SDK.
+- r_DrawTheModelTris went from 5,804 to 8 bytes; its glx Raw callback twins are strict.
+- 13 more folded locators were published: Client +5, Server +8.
+- clientde_impl_sys and C_Util now emit in native order.
+Distinct now: Client 2,123, Server 1,504 (+18), d3d.ren 295 (+13, +33,648 B), SDK 236 (+7).
 
 ## What closed, and why (shared causes first)
 
