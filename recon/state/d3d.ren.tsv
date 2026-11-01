@@ -111,6 +111,7 @@ d3d_init.obj	?d3d_TermDevice@@YAXXZ	0x1cf90	32	EXACT_MATCH	recon/renderer/d3d/d3
 d3d_lightadd.obj	?d3d_SetLightAddStates@@YAXH@Z	0x240e0	80	EXACT_MATCH	recon/renderer/d3d/d3d_lightadd.cpp
 d3d_lightadd.obj	?d3d_UnsetLightAddStates@@YAXXZ	0x24130	48	EXACT_MATCH	recon/renderer/d3d/d3d_lightadd.cpp
 d3d_lightmap_pages.obj	?d3d_AssignLeafLightmaps@@YAXPAULeaf@@K@Z	0x36be0	80	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
+d3d_lightmap_pages.obj	?d3d_AssignWorldPolyLightmap@@YAHPAURenderContext@@PAULightmapPageInState@@PAUWorldPoly@@@Z	0x37050	1568	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_lightmap_pages.obj	?d3d_CreateLightmapPage@@YAPAULightmapPage@@PAURenderContext@@@Z	0x36a60	384	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_lightmap_pages.obj	?d3d_FreeLightmapPages@@YAXPAURenderContext@@@Z	0x37670	240	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
 d3d_lightmap_pages.obj	?d3d_LightmapPortalVisible@@YAHPAX@Z	0x40850	16	EXACT_MATCH	recon/renderer/d3d/d3d_lightmap_pages.cpp
@@ -305,6 +306,7 @@ d3d_world_gouraud.obj	?r_DrawGouraudPolies@@YAXXZ	0x24160	112	EXACT_MATCH	recon/
 d3d_world_gouraud.obj	?r_DrawTexturedGouraudWorldPoly@@YAXPAUWorldPoly@@@Z	0x22ae0	5632	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_gouraud.obj	?r_QueueGouraudPoly@@YAXPAUWorldPoly@@@Z	0x22a20	192	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_gouraud.obj	?r_SetCurrentTexture@@YAXPAURTexture@@@Z	0x8f60	160	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
+d3d_world_light_add.obj	?ours_AddDynamicLightToWorldBsp@@YAXPAULTObject@@@Z	0x241d0	1232	EXACT_MATCH	recon/renderer/d3d/d3d_world_light_add.cpp
 d3d_world_lightmap_dualpass.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
 d3d_world_lightmap_dualpass.obj	?BuildDynamicLightmapVertices@@YAXPAUWorldPoly@@PAVTLVertex@@PAUSPolyVertex@@H@Z	0xc780	192	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
 d3d_world_lightmap_dualpass.obj	?CopyLightmapVertices@@YAXPAVTLVertex@@PAUSPolyVertex@@H@Z	0xc740	64	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp

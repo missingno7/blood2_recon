@@ -214,6 +214,7 @@ d3d_world_dispatch.obj	?r_QueueLMSinglePass@@YAXPAUWorldPoly@@@Z	0x33aa0	192	EXA
 d3d_world_dispatch.obj	?r_UnsetSinglePassLMStates@@YAXXZ	0x33c90	64	EXACT_MATCH	recon/renderer/d3d/d3d_world_dispatch.cpp
 d3d_world_gouraud.obj	?r_DrawGouraudPolies@@YAXXZ	0x21f20	112	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
 d3d_world_gouraud.obj	?r_QueueGouraudPoly@@YAXPAUWorldPoly@@@Z	0x213b0	192	EXACT_MATCH	recon/renderer/d3d/d3d_world_gouraud.cpp
+d3d_world_light_add.obj	?ours_AddDynamicLightToWorldBsp@@YAXPAULTObject@@@Z	0x21f90	1216	EXACT_MATCH	recon/renderer/d3d/d3d_world_light_add.cpp
 d3d_world_lightmap_dualpass.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0xb800	416	EXACT_MATCH	recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp
 d3d_world_visibility_storage.obj	?Init@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@QAEHKG@Z	0x36450	64	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp
 d3d_world_visibility_storage.obj	?SetSize@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@QAEHK@Z	0x36370	112	EXACT_MATCH	recon/renderer/d3d/d3d_world_visibility_storage.cpp

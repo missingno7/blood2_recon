@@ -1,6 +1,6 @@
-// BINARY_DECOMPILED proposal for the B2.1 d3d.ren body at [0x241d0,0x24692)
-// (1,218 mapped bytes). This name and the struct member labels are OURS; the
-// function is not an asserted historical source-file or symbol name. The body
+// Reconstructed B2.1 d3d.ren body [0x241d0,0x24692), padded extent through 0x2469f.
+// OURS file/ABI/type labels are retained; genuine sibling identity is r_ProcessLight(DObject *).
+// BINARY_DECOMPILED, with Shogo Linux/Mac statement and helper ancestry. The body
 // assigns a dynamic light to BSP polygons whose plane and vertex bounds meet
 // the native sphere tests, then records per-frame LightLink/LitPoly ownership.
 #include "r_slots.h"
@@ -80,25 +80,53 @@ extern StructBank g_LitPolyBank, g_LightLinkBank;
 extern LitPoly *g_LitPolyHead;
 extern int g_nLightRejections;
 
-// OURS entry label. The frame counter and the traversal's no-overflow-check
-// stack shape are both visible in the native body. Native allocates 0x100c
-// bytes; its pending-node range [ESP+0x14, ESP+0x1004) is 1,020 DWORDs.
+// Shogo glx.ren/Mac genuine helper name and signature; LT1 sphere-versus-poly bounds test.
+// The two float vectors, cached countdown, separate VEC_SET component stores and six early returns follow
+// those sibling bodies. Exact B2 text remains unknown; no source-specific placement is imposed.
+static int r_DoesLightTouchPoly(DynamicLight *pLight, WorldPoly *pPoly, float planeDistance)
+{
+    DVector vMin, vMax;
+    VEC_SET(vMin, 100000.0f, 100000.0f, 100000.0f);
+    VEC_SET(vMax, -100000.0f, -100000.0f, -100000.0f);
+    uint32 nVertices = pPoly->m_nVertices;
+    LightAddPolyVertex *pVertex = pPoly->m_Vertices;
+    while(nVertices--)
+    {
+        if(pVertex->m_pPosition->x < vMin.x) vMin.x = pVertex->m_pPosition->x;
+        if(pVertex->m_pPosition->y < vMin.y) vMin.y = pVertex->m_pPosition->y;
+        if(pVertex->m_pPosition->z < vMin.z) vMin.z = pVertex->m_pPosition->z;
+        if(pVertex->m_pPosition->x > vMax.x) vMax.x = pVertex->m_pPosition->x;
+        if(pVertex->m_pPosition->y > vMax.y) vMax.y = pVertex->m_pPosition->y;
+        if(pVertex->m_pPosition->z > vMax.z) vMax.z = pVertex->m_pPosition->z;
+        ++pVertex;
+    }
+    if(pLight->m_Pos.x - vMax.x > pLight->m_Radius) return 0;
+    if(pLight->m_Pos.y - vMax.y > pLight->m_Radius) return 0;
+    if(pLight->m_Pos.z - vMax.z > pLight->m_Radius) return 0;
+    if(vMin.x - pLight->m_Pos.x > pLight->m_Radius) return 0;
+    if(vMin.y - pLight->m_Pos.y > pLight->m_Radius) return 0;
+    if(vMin.z - pLight->m_Pos.z > pLight->m_Radius) return 0;
+    if((pLight->m_Flags & 0x40) && planeDistance < 0.01f) return 0;
+    return 1;
+}
+
+// Genuine sibling identity: r_ProcessLight(DObject *); existing OURS B2 ABI/locator retained.
+// Shogo Linux's pending range [ebp-0xfa0,ebp) is 1000 node pointers, independent of bounds storage.
 void ours_AddDynamicLightToWorldBsp(LTObject *pObject)
 {
     CountAdder profile(*(uint32 **)((uint8 *)g_pSceneDesc + 0x18));
     DynamicLight *pLight = (DynamicLight *)pObject;
-    Node *pending[1020];
-    Node **pPending = pending;
+    Node *pending[1000];
+    Node **pPending;
     Node *pNode;
 
-    if(!g_CV_DynamicLightWorld)
-        return;
-    if(pLight->m_Flags & 0x80)
+    if(!g_CV_DynamicLightWorld || (pLight->m_Flags & 0x80))
         return;
 
     if(!(pLight->m_Flags & 0x20) && g_nNumObjectDynamicLights < 0x28)
         g_ObjectDynamicLights[g_nNumObjectDynamicLights++] = pLight;
 
+    pPending = pending;
     pNode = g_pWorldBsp->m_pDrawRoot;
     for(;;)
     {
@@ -126,45 +154,17 @@ void ours_AddDynamicLightToWorldBsp(LTObject *pObject)
             continue;
         }
 
-        // The native code initializes each bound to +/-100000 and scans the
-        // base vertex count at +0x40 (it does not include extra/T-junctions).
         WorldPoly *pPoly = pNode->m_pPoly;
-        LightAddPolyVertex *pVertex = (LightAddPolyVertex *)((uint8 *)pPoly + 0x44);
-        float minX=100000.0f, minY=100000.0f, minZ=100000.0f;
-        float maxX=-100000.0f, maxY=-100000.0f, maxZ=-100000.0f;
-        WORD i;
-        for(i=0; i<pPoly->m_nVertices; ++i, ++pVertex)
-        {
-            DVector *p = pVertex->m_pPosition;
-            if(p->x < minX) minX=p->x;
-            if(p->y < minY) minY=p->y;
-            if(p->z < minZ) minZ=p->z;
-            if(p->x > maxX) maxX=p->x;
-            if(p->y > maxY) maxY=p->y;
-            if(p->z > maxZ) maxZ=p->z;
-        }
-
-        int rejected =
-            pLight->m_Pos.x-maxX > pLight->m_Radius ||
-            pLight->m_Pos.y-maxY > pLight->m_Radius ||
-            pLight->m_Pos.z-maxZ > pLight->m_Radius ||
-            minX-pLight->m_Pos.x > pLight->m_Radius ||
-            minY-pLight->m_Pos.y > pLight->m_Radius ||
-            minZ-pLight->m_Pos.z > pLight->m_Radius;
-        if(!rejected && (pLight->m_Flags & 0x40) && planeDistance < 0.01f)
-            rejected = 1;
-
-        if(rejected)
+        if(!r_DoesLightTouchPoly(pLight, pPoly, planeDistance))
         {
             ++g_nLightRejections;
         }
         else
         {
-            LightLink *pHead = pPoly->m_pLightLinks;
-            if(!pHead)
+            if(!pPoly->m_pLightLinks)
             {
-                LitPoly *pLit = (LitPoly *)sb_Allocate(&g_LitPolyBank);
-                if(pLit)
+                LitPoly *pLit;
+                if((pLit = (LitPoly *)sb_Allocate(&g_LitPolyBank)) != 0)
                 {
                     pLit->m_pPoly = (LitWorldPoly *)pPoly;
                     pLit->m_pNext = g_LitPolyHead;
@@ -172,11 +172,11 @@ void ours_AddDynamicLightToWorldBsp(LTObject *pObject)
                 }
             }
 
-            LightLink *pLink = (LightLink *)sb_Allocate(&g_LightLinkBank);
-            if(pLink)
+            LightLink *pLink;
+            if((pLink = (LightLink *)sb_Allocate(&g_LightLinkBank)) != 0)
             {
                 pLink->m_pLight = pLight;
-                pLink->m_pNext = pHead;
+                pLink->m_pNext = pPoly->m_pLightLinks;
                 pPoly->m_pLightLinks = pLink;
             }
         }

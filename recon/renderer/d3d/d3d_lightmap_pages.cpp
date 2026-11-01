@@ -1,11 +1,14 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
-// Blood II 2.1 lightmap page / polygon-lighting unit; all eight bodies remain UNPROVEN.
+// Blood II 2.1 lightmap page / polygon-lighting unit; verification lives in the immutable search receipt.
 // No original source filename is asserted. All local type/member/function labels are OURS.
 // Provenance: BINARY_DECOMPILED for target-side field accesses, ordering and formulas;
 // SIBLING_SOURCE_GUIDED for the 64x64 page/4x4 occupancy search and world/model traversal
 // shape compared with AVP2-Reconstructed unk/10034000.cpp and Ozymandias.
-// The target functions were byte-identical to B2.0 at these RVAs. SDK 24.2a had no
-// relocation-normalized full-body match for these functions. SDK call-linked counterparts
+// Shogo Mac r_CopyLMPage/r_SetupLitLightmap corroborate signed rectangular copy inputs;
+// the retail D3D placement helpers and their names/boundaries are OURS, binary-guided.
+// The typed WORD mask fields preserve the observed layout; original member spelling is unknown.
+// Retail AssignWorldPolyLightmap: recovered full native extent 0x37050..0x37670, including padding.
+// SDK assignment body is retained verbatim behind D3D_SDK242. SDK call-linked counterparts
 // 30ca4/30e30/30e80/312dc/31950 corroborate page lifecycle and layout.
 // This recovered source is compiled against both renderer oracles; see publication receipt.
 #include "r_slots.h"
@@ -46,7 +49,12 @@ struct TextureFormat
     DDPIXELFORMAT m_PixelFormat;          // +0x0c
     uint32 m_ChannelBits[4];
     int m_Shifts[20];                     // +0x3c; RGB565 pairs at +0x5c..+0x70.
-    WORD m_Masks[4];                      // +0x8c; RGB565 masks at +0x8c..+0x90.
+#ifdef D3D_SDK242
+    WORD m_Masks[4];
+#else
+    // OURS field labels: native WORD loads at 0x8c, 0x8e, 0x90, 0x92.
+    WORD m_RMask, m_GMask, m_BMask, m_AMask;
+#endif
     int m_b1555;                          // +0x94
     int m_b565;                           // +0x98
 };
@@ -212,7 +220,12 @@ extern void r_RenderWorldBlocks(TagDrawContext *pContext); // verified target at
 
 RenderContext *g_pPageInRenderContext; // target callback context at 0x10054ef4.
 LightmapPageInState *g_pPageInDrawContext; // target stack-state pointer at 0x10054ef0.
-static const uint32 g_LightmapBucketSizes[4] = {2, 4, 8, 16}; // values compared at 0x1004ea90; local view only.
+#ifdef D3D_SDK242
+static const uint32 g_LightmapBucketSizes[4] = {2, 4, 8, 16};
+#else
+// OURS label; native retail 0x4ea90 is writable .data, outside the float pool.
+static uint32 g_LightmapBucketSizes[4] = {2, 4, 8, 16};
+#endif // values compared at 0x1004ea90; local view only.
 
 typedef char LightmapPageSizeCheck[sizeof(LightmapPage) == 0x1c ? 1 : -1];
 typedef char LightmapPageSurfaceOffsetCheck[offsetof(LightmapPage, m_pSurface) == 0x10 ? 1 : -1];
@@ -230,9 +243,14 @@ typedef char TagDrawContextFrameOffsetCheck[offsetof(TagDrawContext, m_FrameCode
 static int d3d_IsLMCellOccupied(const LightmapPage *pPage, uint32 x, uint32 y)
 {
     uint32 cell = (y >> 2) * 0x40 + (x >> 2);
+#ifdef D3D_SDK242
     return (pPage->m_pOccupancy[cell >> 3] & (1u << (cell & 7))) != 0;
+#else
+    return pPage->m_pOccupancy[cell >> 3] & (1u << (cell & 7));
+#endif
 }
 
+#ifdef D3D_SDK242
 // First-fit placement, with a first-cell rejection followed by a full 4x4-cell scan.
 static int d3d_FindLightmapRect(RenderContext *pContext, uint32 width, uint32 height,
                                 uint32 *pX, uint32 *pY, LightmapPage **ppPage)
@@ -270,6 +288,53 @@ static int d3d_FindLightmapRect(RenderContext *pContext, uint32 width, uint32 he
     }
     return 0;
 }
+
+#else
+// OURS name/boundary: native first-fit candidate validation, on absolute page coordinates.
+static int d3d_IsLightmapRectFree(const LightmapPage *pPage, uint32 x, uint32 y, uint32 width, uint32 height)
+{
+    int result=1;
+    if(width > 0)
+    {
+        uint32 testX=0;
+        do
+        {
+            for(uint32 testY=0; testY<height; testY+=4)
+                if(d3d_IsLMCellOccupied(pPage,x+testX,y+testY))
+                {
+                    result=0;
+                    goto tested;
+                }
+            testX+=4;
+        } while(testX<width);
+    }
+    else return result;
+tested:
+    return result;
+}
+
+static int d3d_FindLightmapRect(RenderContext *pContext, uint32 width, uint32 height,
+                                int *pX, int *pY, LightmapPage **ppPage)
+{
+    const uint32 area=height*width;
+    for(LightmapPage *pPage=pContext->m_pLightmapPages; pPage; pPage=pPage->m_pNext)
+    {
+        if(pPage->m_nUsedTexels < area) continue;
+        for(uint32 y=0; y < 0x41-height; y+=4)
+            for(uint32 x=0; x < 0x41-width; x+=4)
+                if(!d3d_IsLMCellOccupied(pPage, x, y))
+                {
+                    if(d3d_IsLightmapRectFree(pPage,x,y,width,height))
+                    {
+                        *pX=x; *pY=y; *ppPage=pPage;
+                        return 1;
+                    }
+                }
+    }
+    return 0;
+}
+
+#endif
 
 LightmapPage *d3d_CreateLightmapPage(RenderContext *pContext)
 {
@@ -348,6 +413,7 @@ static void d3d_MarkLightmapRect(LightmapPage *pPage, uint32 x, uint32 y,
     }
 }
 
+#ifdef D3D_SDK242
 static void d3d_ConvertLightmapTexel(WORD source, const TextureFormat *pFormat, WORD *pDest)
 {
     if (pFormat->m_b565)
@@ -361,6 +427,18 @@ static void d3d_ConvertLightmapTexel(WORD source, const TextureFormat *pFormat, 
     *pDest = (WORD)(red | green | blue);
 }
 
+#else
+static WORD d3d_ConvertLightmapColor(WORD source, const TextureFormat *pFormat)
+{
+    WORD red=(WORD)(((source >> pFormat->m_Shifts[8]) << pFormat->m_Shifts[9]) & pFormat->m_RMask);
+    WORD green=(WORD)(((source >> pFormat->m_Shifts[10]) << pFormat->m_Shifts[11]) & pFormat->m_GMask);
+    WORD blue=(WORD)(((source >> pFormat->m_Shifts[12]) << pFormat->m_Shifts[13]) & pFormat->m_BMask);
+    return red|green|blue;
+}
+
+#endif
+
+#ifdef D3D_SDK242
 static void d3d_SetPolyLightmapCoordinates(WorldPoly *pPoly, uint32 x, uint32 y)
 {
     Surface *pSurface = pPoly->m_pSurface;
@@ -384,11 +462,26 @@ static void d3d_SetPolyLightmapCoordinates(WorldPoly *pPoly, uint32 x, uint32 y)
     }
 }
 
+
+#endif
+
+#ifndef D3D_SDK242
+// OURS name: round the requested dimension to a supported lightmap size.
+static uint32 d3d_LightmapBucketSize(uint32 dimension)
+{
+    for(uint32 i=0; i<4; ++i)
+        if(dimension <= g_LightmapBucketSizes[i])
+            return g_LightmapBucketSizes[i];
+    return g_LightmapBucketSizes[3];
+}
+#endif
+
 // Applies the lightmap page to one world polygon. The source stream starts with byte width/height,
 // followed by width*height 16-bit texels; the assigned rectangle and page pointer are written last.
 // The middle parameter is passed by every caller (the page-in draw context) but not read (native 0x37069 overwrites edx).
 int d3d_AssignWorldPolyLightmap(RenderContext *pContext, LightmapPageInState *pDraw, WorldPoly *pPoly)
 {
+#ifdef D3D_SDK242
     (void)pDraw;
     Surface *pSurface = pPoly->m_pSurface;
     if (!(pSurface->m_Flags & LM_SURFACE_HAS_LIGHTMAP))
@@ -454,6 +547,115 @@ int d3d_AssignWorldPolyLightmap(RenderContext *pContext, LightmapPageInState *pD
     }
     g_LightmapMetric0 += bucketWidth * bucketHeight * 2;
     return 1;
+#else
+    (void)pDraw;
+    Surface *pSurface = pPoly->m_pSurface;
+    if (!(pSurface->m_Flags & LM_SURFACE_HAS_LIGHTMAP))
+        return 1;
+    if (pPoly->m_LightmapProcessed)
+        return 1;
+    pPoly->m_LightmapProcessed = 1;
+
+    TextureFormat *pFormat = g_TextureFormats[4];
+    uint8 *pSource = pPoly->m_pLightmapSource;
+    if (!pSource)
+    {
+        pPoly->m_pSurface->m_Flags &= ~LM_SURFACE_HAS_LIGHTMAP;
+        pPoly->m_pSurface->m_Flags |= LM_SURFACE_NO_DATA;
+        return 1;
+    }
+
+    uint32 width = pSource[0];
+    uint32 height = pSource[1];
+    LightmapPage *pPage;
+    int x, y;
+    if (!d3d_FindLightmapRect(pContext, width, height, &x, &y, &pPage))
+    {
+        pPage = d3d_CreateLightmapPage(pContext);
+        if (!pPage)
+            return 0;
+        x = y = 0;
+    }
+
+    DDSURFACEDESC2 desc;
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(desc);
+    if (pPage->m_pSurface->Lock(0, &desc, 0x21, 0) != DD_OK)
+        return 0;
+
+    int pitch=desc.lPitch >> 1;
+    int direct=pFormat->m_b565;
+    WORD *pRow=(WORD *)desc.lpSurface+(pitch*y+x);
+    WORD *pSourceTexels=(WORD *)(pSource+2);
+    WORD *pEnd=pSourceTexels+pSource[1]*pSource[0];
+    if(direct)
+    {
+        while(pSourceTexels < pEnd)
+        {
+            WORD *pDest=pRow;
+            for(uint32 n=pSource[0]; n; --n)
+            {
+                WORD value=*pSourceTexels;
+                ++pSourceTexels;
+                *pDest=value;
+                ++pDest;
+            }
+            pRow+=(desc.lPitch >> 1);
+        }
+    }
+    else
+    {
+        while(pSourceTexels < pEnd)
+        {
+            WORD *pDest=pRow;
+            for(uint32 n=pSource[0]; n; --n)
+            {
+                WORD value=*pSourceTexels;
+                ++pSourceTexels;
+                *pDest=d3d_ConvertLightmapColor(value,pFormat);
+                ++pDest;
+            }
+            pRow+=(desc.lPitch >> 1);
+        }
+    }
+    pPage->m_pSurface->Unlock(0);
+
+    for(uint32 row=0; row < pSource[1]; ++row)
+        for(uint32 col=0; col < pSource[0]; ++col)
+        {
+            uint32 cell=((row+y)>>2)*0x40+((col+x)>>2);
+            pPage->m_pOccupancy[cell>>3] |= 1u << (cell&7);
+            ++pPage->m_nUsedTexels;
+        }
+
+    {
+    SPolyVertex *pVertex=pPoly->m_Vertices;
+    SPolyVertex *pEnd=pVertex+pPoly->m_nVertices+pPoly->m_nExtraVertices;
+    for(; pVertex != pEnd; ++pVertex)
+    {
+        DVector relative;
+        VEC_SUB(relative, *pVertex->m_pPoint, pPoly->m_LightmapOrigin);
+        pVertex->m_LMU=VEC_DOT(relative,pPoly->m_pSurface->m_LMVecs[0])*0.05f+0.5f;
+        pVertex->m_LMV=VEC_DOT(relative,pPoly->m_pSurface->m_LMVecs[1])*0.05f+0.5f;
+        pVertex->m_LMU+=(float)x;
+        pVertex->m_LMV+=(float)y;
+        pVertex->m_LMU*=0.015625f;
+        pVertex->m_LMV*=0.015625f;
+    }
+
+    }
+    pPoly->m_LMX = (uint8)x;
+    pPoly->m_LMY = (uint8)y;
+    pPoly->m_LMWidth = pPoly->m_pLightmapSource[0];
+    pPoly->m_LMHeight = pPoly->m_pLightmapSource[1];
+
+    g_LightmapMetric1 += pSource[0] * pSource[1] * 2;
+    uint32 bucketWidth=d3d_LightmapBucketSize(pSource[0]);
+    uint32 bucketHeight=d3d_LightmapBucketSize(pSource[1]);
+    g_LightmapMetric0 += bucketWidth * bucketHeight * 2;
+    pPoly->m_pLightmapPage = pPage;
+    return 1;
+#endif
 }
 
 // The visibility walk calls this with each leaf. As in the target, a failed poly stops this
