@@ -3433,7 +3433,7 @@
    },
    "symptom": "`fld a; fmul b` versus `fld b; fmul a`, fsub versus fsubr, or an fxch placed differently, in otherwise identical x87 code; often flips with count probes.",
    "construct": "The front-end ids of the operands (declaration order/count before the function, file statics, parameters) and whether an operand is already on the x87 stack when the operation is lowered.",
-   "explanation": "Commutative x87 operations go through the same expression-key merge sort as integer operands (VC5-RA-06: low 16 bits of the key = F(id) XOR the opcode, larger unsigned key first). The lowering step then chooses ordinary, reversed or popping opcodes from operand residence: when both operands are on the virtual stack it compares the current top's alias with the right operand's; a resident right operand alone gives the reversed form plus a swap; fxch insertion follows a later physical permutation pass. 559 lowering decisions in all 19 x87 residue rows reproduced with zero disagreements; 36/36 locked predictions.",
+   "explanation": "Commutative x87 operations go through the same expression-key merge sort as integer operands (VC5-RA-06: low 16 bits of the key = F(id) XOR the opcode, larger unsigned key first). The lowering step then chooses ordinary, reversed or popping opcodes from operand residence: when both operands are on the virtual stack it compares the current top's alias with the right operand's; a resident right operand alone gives the reversed form plus a swap; fxch insertion follows a later physical permutation pass. 559 lowering decisions in all 19 x87 residue rows reproduced with zero disagreements; 36/36 locked predictions. Measured 2026-11-01 (lane sol-x87; 193 lowering decisions across seven Server rows, zero disagreements): after the key sort, c2's arithmetic lowering takes the ordered inputs by virtual-stack residence and its opcode selector picks the ordinary, reversed or popping form (compiler addresses in the lane report). With both inputs resident it compares the current stack-top alias with the right input's alias (not left versus right); a resident right input alone takes reversal plus swap; physical exchanges are a later pass. So fsubr/fdivr or ST indices by themselves do not identify a different source subtraction or division: the deciding source property is what sets the keys and residence.",
    "experiment": "scripts/c2trace `keys` / `predict --native-profile --x87` for the deciding sort and `x87 NAME SYMBOL [--physical]` for residence/opcode/fxch decisions; then change the genuine source property: declarations before the function (id shift, VC5-CTX-10), which value is computed first (residence), product/constant tree shape (VC5-X87-03).",
    "not_when": "Constant/sign-fold residues (VC5-X87-02/03) are tree-shape questions, not operand order.",
    "evidence": {
@@ -3447,6 +3447,11 @@
       "function": "ic_UncompressSuperRotation (Server 4 B): forcing one sort comparison reverses exactly `fld [eax]; fmul [ecx]` -> `fld [ecx]; fmul [eax]`; deciding ids `_forward` 32449 / `_up` 32448; 16/16 held-out K predictions [c2.exe lowering 0x462ba7, opcode choice 0x45f3df]",
       "image": "Server.dll",
       "ref": "candidates/codex-x87/REPORT.md (Codex compiler study, 2026-10-18)"
+     },
+     {
+      "function": "si_TiltToPlane, si_GetAttachedModelNodeTransform, si_RecurseAndFindObjectsInCone, ic_UncompressSuperRotation, _CVector<float>::Cross, AddAndMoveBack, StairStepCollide2: lowering replayed exactly; the missing source property is not found yet",
+      "image": "Server.dll",
+      "ref": "docs/experiments/2026-10-31-campaign/lanes/sol-x87.md"
      }
     ]
    },
