@@ -1,0 +1,92 @@
+Lane opus-iclids, round 2 (Claude Opus 5.5), 2026-11-01. CSE emission order; 0x1000 / 0x3f200 / r_DrawSprite.
+Base: canonical after 392d2430/358bba5c (d3d_model_draw.cpp b759d1dd..., d3d_model_pose.cpp 7b86e9a5...,
+drawsprite.cpp 2f9190ff...). Writes: only candidates/opus-iclids/ plus the search.py receipts. No promote, no git.
+mcpcom.exe (e91f52e2...) read with capstone and run unmodified under GDB (tools/trace2.py); diagnostic only.
+
+RESULTS
+  0x1000 r_DrawModelTrisBiased<TLVertex>: 30 -> 20 bytes (non-strict, safe).
+    candidate: candidates/opus-iclids/w3/d3d_model_draw.cpp (LF, sha256 08ac4f152592eba0...; base b759d1dd...),
+      biased template only: loop tail `pUVs += 3; ++pTri;` (Shogo Linux glx.ren forms pUVs+0x18 before pTri+0xa in
+      both model templates). Remaining 20 bytes: the vTemp packet ranks after d3d_ClipPolygon's pVerts/nVerts.
+    receipt: recon/results/20261101T043009546777Z-opus-iclids-98cdf49d6210.json (round-2b.json) safe: true;
+      d3d.ren improved 1, unchanged_strict 5, regressed 0; d3d.ren@sdk24.2a 1 strict unchanged (SDK 0x2bb0 4921 ->
+      4921); soft.ren@sdk24.2a unchanged.
+    promote (maintenance, no strict gain):
+      python scripts/agent/promote.py --suite renderer --tu d3d_model_draw.cpp candidates/opus-iclids/w3/d3d_model_draw.cpp --allow-neutral
+  r_DrawSprite 0x307b0: code 554 -> 0 differing bytes, but NOT safe (pool binding), no promote.
+    candidate: candidates/opus-iclids/w2/drawsprite.cpp (LF, sha256 dc4126046de7d00d...; base 2f9190ff...): the entry
+      keeps the animation pointer in a local, as the released LithTech d3d_DrawSprite does (pSe = ...m_pCurFrame;
+      pAnim = ...m_pCurAnim; if(pAnim && pSe && pSe->m_pTex)):
+          pFrame = pInstance->m_pFrame; pAnim = pInstance->m_pAnimation; if(pAnim && pFrame && pFrame->m_pTexture)
+    model: target c = m - n1 = 7 (round 1). Traced (trace/sprite_anim): m 31 -> 33 (pAnim's register store + its reload,
+      both folded by CSE), n1 = 26, c = 7, 24/25 ids predicted; all billboard packets at native offsets.
+    receipt: recon/results/20261101T042526324215Z-opus-iclids-ff2ed3e74fab.json (round-2s.json) safe: FALSE.
+      d3d.ren: r_DrawSprite 554 -> 0 but CODEGEN_EQUIVALENT; binding conflict drawsprite.obj!.data1 -> {0x58f48,
+      0x58f4c}; r_SpriteColor, OURS_D3D_BiasProjectSpriteVertex, r_DrawRotatableSprite lose (reference failures).
+      soft.ren 3 / d3d.ren@sdk24.2a 2 / soft.ren@sdk24.2a 2 strict unchanged. (An earlier run aborted: canonical inputs
+      changed during the search by the concurrent provenance commit; not counted.)
+    cause: pre-existing .data1 pool layout, exposed now that r_DrawSprite's code binds. The /FAs listing shows
+      r_DrawSprite's packet (_2_24_) = [1.0, 0, 362.04, 7, 2, 10, 0.00204, 0, 1.9, 0.1, -20, 1.0, 255]; native
+      (0x58f98..0x58fd0) has one more 1.0 at its head ([1.0, 1.0, 0, 362.04, ...]). The leading 1.0/0 entries are late
+      literals (packet ids 98, 88, placed first) whose loads phase 3 turns into fld1/fldz, so they are unreferenced:
+      the original materialises one more 1.0 literal in r_DrawSprite (likely a second, un-merged 1.0 use near the
+      existing one: final IR literal _2_24_2il2floatvar_99, uses in blocks 96/106, source line 42 of an inlined header).
+  0x3f200 model_InterpolateDVertices: 6 bytes unchanged; mechanism explained (below), no genuine form found.
+  0x26d0 is strict since round 1 (canonical). SDK 24.2a rows unchanged everywhere.
+
+1. CSE REGION EMISSION ORDER (compiler VAs; descriptions OURS)
+  0x5afed0 runs CSE on one region: 0x5b1910 build, 0x5aff50 value numbering, 0x5b0120/0x5b0300/0x5b0430/0x5b0660,
+  then 0x5b1350 emits. 0x5b1350 is a topological sort with two LIFO stacks (push 0x5c1b40 = data[count++], pop
+  0x5c1ba0 = data[--count]): A (normal) and B (deferred: 0x5b1690(node) true, or opcode 0x5c/0x5d at start).
+   - init: walk the region's node array (0x7f7330, count 0x7f7334) from LAST to FIRST; every leaf (live-in value,
+     constant: node kind != 1) and every op with in-degree 0 (in-degree = |+0x3c| + |+0x40| operand/order lists) is
+     pushed, so the first node in array order is on top. Leaves therefore pop in first-reference order.
+   - loop: pop A, else B. Op nodes are built (0x5b1750) and allocated (0x526580; returns 0x5b15c0 normal: appended,
+     0x5b15f0 region terminator: held and appended last at 0x5b1670). Then each user in the node's user list
+     (+0x10, newest user first) has its count (+0x18) decremented; at 0 it is pushed (A unless deferred).
+  Consequences (the linearization rule):
+   a. A statement is emitted as soon as its LAST operand is emitted (depth-first), not at its source position.
+   b. When one emitted node readies several users at once, they are pushed newest-first, so the OLDEST user (created
+      first, i.e. earlier in the region's input order) is emitted first.
+   c. Users waiting on a later leaf (a live-in or constant referenced first further down) are emitted when that leaf
+      pops. CSE#2 rebuilds from CSE#1's output order, so (b) carries CSE#1's order forward.
+   d. The code generator then emits each store pair (array ST / fild temp of an ILFLOAT) in the reverse of IL order.
+  Validation (micro/packed.cpp, the 0x3f200 loop shape; tools/emit.py on trace/packed.e2): packed[0]'s value readies
+  only its ILFLOAT (its ST still waits for the packed-base leaf, which pops next) -> IL [ILFLOAT, ST] -> machine array
+  store first; packed[2]/[1]: base already popped, value readies [ILFLOAT, ST] users, ST oldest -> IL [ST, ILFLOAT] ->
+  machine temp first. Prediction for the source order 2,0,1: the first-computed element gets array-first, the other
+  two temp-first. Measured exactly (micro/packed201.asm). 0x3f200: native has packed[2] array-first too, so its ST
+  must wait on a later operand (or its conversion must be the older user); the 36 packed x position orders (opus-d3d2)
+  cannot do that, the construct is still unknown.
+  0x1000 vTemp (rule applied to ids, round-1 model): vTemp's references are its copy stores in the projection-loop
+  region (ids 616..624, own window); the clipper's pVerts/nVerts lowest references are the tail loads, which share one
+  CSE region with the clipped facing block (82 freed -> 40 emitted, window starts at 448). Native needs vTemp below
+  that (between 402 and 448) or the clip refs between 624 and 1107 (newClipMask). Loop forms tried: index loop (1752 B),
+  count loop (403 B) worse; vTemp scope/initialisation forms were inert in opus-draw2. Open.
+  0x1000 loop tail: the three UV cursors are phase-3 induction variables derived from pUVs; with `++pTri; pUVs += 3;`
+  phase 3 updates the UV cursors before pTri, with `pUVs += 3; ++pTri;` (glx.ren order) it matches B2.
+
+2. DRAFT KB RULES (id-less, ICL 3.0 -O2 -Qip)
+  a. CSE region linearization: each region is re-emitted by a depth-first topological sort over its value DAG with a
+     LIFO worklist; live-in values and constants are released in first-reference order; an operation is emitted right
+     after its last operand; when several become ready together the earliest-created comes first; the region's branch
+     is placed last. Store order inside a region follows readiness, not source order (e.g. the first store into an
+     array waits for the array base, later ones do not). Experiment: emit.py on a trace2 log of the region.
+  b. Extends ICL-LOC-04's id window: every operation that exists before CSE and is folded by it (a register local's
+     store and reload, byte-offset address additions) shifts which recycled ids the hoisted address constants get;
+     genuine locals count (r_DrawSprite: the LithTech pAnim local moves c from 5 to 7 and closes all packet offsets).
+  c. Literal pool: float literals whose loads phase 3 turns into fld1/fldz keep their .data1 entries (unreferenced);
+     late-created literals lead the routine's packet. A byte-equal routine can still fail on .data1 binding when the
+     original materialised one more such literal.
+
+3. NEXT STEPS
+  - Promote w3 (command above).
+  - r_DrawSprite: find the genuine construct that materialises a second 1.0 literal (head of r_DrawSprite's packet;
+    compare the /FAs listing _2_24_ packet with native 0x58f98); then re-run search with w2 + that change.
+  - 0x1000 vTemp and 0x3f200 packed[2]: apply rule (a)/(c) per region with tools/emit.py (pops, readied users, leaf order)
+    to find an operand that makes the native store wait; for vTemp, the clipped facing block shares the clip tail's CSE
+    region, which is what puts the clip loads at 448.
+
+FILES (candidates/opus-iclids/): w2/ (sprite), w3/ (biased tail), mkw2.py, mkw3.py, round-2s.json, round-2b.json,
+  v2.py v3.py v4.py (variants), tools/trace2.py (emission tracer), tools/emit.py (emission listing), tools/micro.py,
+  micro/packed.cpp, micro/packed201.cpp (+ .asm/.log), trace/packed.*, trace/sprite_anim.*, tmp_r2s.expanded.json.

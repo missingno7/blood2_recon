@@ -376,6 +376,42 @@
    "keywords": "branch layout then else fall through"
   },
   {
+   "id": "ICL-ORD-03",
+   "section": "order",
+   "tier": "MICRO",
+   "scope": "general",
+   "applies": {
+    "opt": "O2"
+   },
+   "title": "A CSE region is re-emitted in readiness order: stores follow their last operand, not source order",
+   "symptoms": {
+    "any": [
+     "store_reorder",
+     "reorder_only"
+    ]
+   },
+   "symptom": "Stores or conversions inside one block come out in an order no statement permutation changes. Typical case: the first store into an array is emitted after the float conversion it stores, while later stores into the same array come first.",
+   "construct": "CSE region re-emission (mcpcom P98309: region routine 0x5afed0, emission 0x5b1350).",
+   "explanation": "Each region is re-emitted by a depth-first topological sort of its value DAG with two LIFO work stacks (normal and deferred). Live-in values and constants are released in first-reference order. An operation is emitted right after its last operand. When several become ready together, the earliest-created comes first, and the region's branch goes last. The code generator then emits each store/fild pair (array store and conversion temp) in reverse IL order. Store order therefore follows readiness. The first store into an array waits for the array base address, so its conversion goes first; later stores are ready at once. Measured on a micro: computing the third element first moves the array-first store to it, as predicted.",
+   "experiment": "Trace the region (docs/experiments/2026-10-31-campaign/tools/iclids/trace2.py) and list its pops and readied users (emit.py). Find the operand that makes the native store wait. Then look for the genuine statement that supplies it: an operand computed later, a value reused from an earlier block. Re-ordering independent statements alone only helps when it changes which operand is ready last.",
+   "not_when": "Frame-slot order (ICL-LOC-04) and scheduling across 100-instruction regions are separate mechanisms. Stores separated by a call or a branch are in different regions.",
+   "evidence": {
+    "examples": [
+     {
+      "function": "micro with the model_InterpolateDVertices loop shape: computing packed[2] first flips which element is stored array-first, as predicted; 0x3f200 itself stays at 6 B (no genuine late operand found)",
+      "image": "pinned ICL 3.0 micro; d3d.ren 0x3f200",
+      "ref": "docs/experiments/2026-10-31-campaign/lanes/opus-iclids-2.txt"
+     },
+     {
+      "function": "r_DrawModelTrisBiased<TLVertex>: loop tail pUVs += 3 before ++pTri (Shogo glx.ren order) 30 -> 20 B",
+      "image": "d3d.ren 0x1000",
+      "ref": "docs/experiments/2026-10-31-campaign/lanes/opus-iclids-2.txt"
+     }
+    ]
+   },
+   "keywords": "CSE region emission order store order readiness topological sort LIFO fild array store conversion temp reverse IL order"
+  },
+  {
    "id": "ICL-EXP-01",
    "section": "order",
    "tier": "PROVEN",
