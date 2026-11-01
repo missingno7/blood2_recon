@@ -117,7 +117,8 @@
     }
    ],
    "evidence": [
-    "2026-11-01 lane luna-order (VC5-CTX-13): cis_LoadPcx and cis_DrawSurfaceToSurface are internal again (AVP2 both, Jupiter cis_LoadPcx; Shogo Mac definition order). The object emits its functions in native order (6 moves -> one COMDAT-only remainder). Strict-neutral maintenance."
+    "2026-11-01 lane luna-order (VC5-CTX-13): cis_LoadPcx and cis_DrawSurfaceToSurface are internal again (AVP2 both, Jupiter cis_LoadPcx; Shogo Mac definition order). The object emits its functions in native order (6 moves -> one COMDAT-only remainder). Strict-neutral maintenance.",
+    "2026-11-01 lanes sonnet-cis2 / luna-cis2: seven surface functions EXACT_MATCH (file-local globals as in AVP2/Jupiter, Jupiter/AVP2 statement order, WordToColor-style conversion helper, OURS local declaration order)."
    ]
   },
   "recon/engine/units/client_filemgr/client_filemgr.cpp": {
@@ -22424,7 +22425,8 @@
     "B2.1/B2.0 raw identical eight bodies36a64..37b60 (4268 nativeB)",
     "Engine wave4 WorldPoly44Bheader/Surface5cB/WorldBsp168B/MainWorldccB",
     "SDK strict-caller anchorsPageIn30e80/FreePages31950",
-    "AVP2 unk/10034000.cpp and Ozymandias page-in lifecycle comparisons constrain high-level ownership, not implementation text"
+    "AVP2 unk/10034000.cpp and Ozymandias page-in lifecycle comparisons constrain high-level ownership, not implementation text",
+    "2026-11-01 lane sol-small: d3d_AssignWorldPolyLightmap (0x37050) and d3d_PageInLightmaps (0x36c30) EXACT_MATCH: placement joins, typed WORD mask reads, writable bucket-size table (native .data 0x4ea90), typed visit callbacks with the genuine DummyIterate* defaults."
    ],
    "names": "OURS new TU, member and helper labels; existing callback/global symbols preserved",
    "proofs": [
@@ -22947,7 +22949,8 @@
    "evidence": [
     "B2.1 32d40/2655 and35fa0/20; SDK wrapper301b0 directlycalls2dbb0",
     "OriginalBsp/root traversal call chain measured in both images",
-    "Released DMatrix/MatMul and StructBank/DLink used, not copied binary bodies"
+    "Released DMatrix/MatMul and StructBank/DLink used, not copied binary bodies",
+    "2026-11-01 lane sol-small: ours_DrawTranslucentWorldModelsList (Shogo Mac r_DrawWorldModelList) EXACT_MATCH (retail 0x32d40, 2,656 B); projection spelled as the released MatMul equations (OURS spelling)."
    ],
    "native_bytes_b2": 2675,
    "source_status": "Canonical recovered ordinary source; large bodies written-unproven; strict helpers identified solely by gate/state facts",
@@ -24602,7 +24605,8 @@
    "evidence": [
     "candidates\\renderer-source-5\\dynamic-light\\evidence.md",
     "B2.0 raw identity; call/data-table linked SDK comparator. SDK compilation/source residue is not a behavior proof.",
-    "recon/experiments/renderer_source5_evidence.md"
+    "recon/experiments/renderer_source5_evidence.md",
+    "2026-11-01 lane sol-small: ours_AddDynamicLightToWorldBsp EXACT_MATCH in retail and SDK through the genuine bounds helper."
    ],
    "proofs": [
     {
@@ -24870,7 +24874,10 @@
      "integrator_delta": "Only four stale private/unverified header comments corrected; all remaining donor bytes preserved."
     }
    ],
-   "source_sha256": "ef38b6477f0eef971d6d4c35d4aec73c42e83f5ed7ded6ee5c719f7d864b8d9c"
+   "source_sha256": "ef38b6477f0eef971d6d4c35d4aec73c42e83f5ed7ded6ee5c719f7d864b8d9c",
+   "evidence": [
+    "2026-11-01 lane luna-grender: renderer calls through the Jupiter accessors r_GetRenderStruct()/r_IsRenderInitted() (render.h); con_RenderCommand EXACT_MATCH."
+   ]
   },
   "recon/engine/units/engine_avp2/linesystem.cpp": {
    "origin": "AVP2 reconstructed client linesystem.cpp helper/algorithm seed; native BloodII LT1 back-evolution",
@@ -25812,6 +25819,26 @@
      "modules": [
       "d3d.ren",
       "d3d.ren@sdk24.2a"
+     ]
+    }
+   ]
+  },
+  "recon/engine/DE/Shared/render.h": {
+   "origin": "Jupiter",
+   "base_repo": "assets/external/gh_jupiter",
+   "base_path": "Jupiter/Engine/runtime/kernel/src/sys/win/render.h",
+   "classification": "SIBLING_SOURCE_GUIDED",
+   "names": "Header file placement and guard OURS; r_GetRenderStruct / r_IsRenderInitted are the genuine Jupiter inline accessors",
+   "source_status": "Canonical ordinary header; strict claims solely gate/state facts",
+   "evidence": [
+    "2026-11-01 lane luna-grender: Jupiter consolecommands.cpp calls the renderer through r_GetRenderStruct() and tests r_IsRenderInitted(); with these accessors con_RenderCommand (Client.exe 0x176a0) is EXACT_MATCH (commit 923a1018)."
+   ],
+   "proofs": [
+    {
+     "manifest": "recon/engine/manifest.json",
+     "tu": "recon/engine/units/engine_avp2/consolecommands.cpp",
+     "modules": [
+      "Client.exe"
      ]
     }
    ]
