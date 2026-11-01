@@ -324,6 +324,7 @@ d3d_worldmodel_queues.obj	?d3d_DrawSolidWorldModels@@YAXXZ	0x35110	3728	EXACT_MA
 d3d_worldmodel_queues.obj	?d3d_DrawTranslucentWorldModels@@YAXXZ	0x35fa0	32	EXACT_MATCH	recon/renderer/d3d/d3d_worldmodel_queues.cpp
 d3d_worldmodel_queues.obj	?d3d_GetPolyVertices@@YAXPAUWorldPoly@@PAPAUSPolyVertex@@PAH@Z	0x8f20	64	EXACT_MATCH	recon/renderer/d3d/d3d_worldmodel_queues.cpp
 d3d_worldmodel_queues.obj	?ours_DrawTranslucentWorldModelTree@@YAXPAUNode@@H@Z	0x337a0	6512	EXACT_MATCH	recon/renderer/d3d/d3d_worldmodel_queues.cpp
+d3d_worldmodel_queues.obj	?ours_DrawTranslucentWorldModelsList@@YAXPAVDLink@@H@Z	0x32d40	2656	EXACT_MATCH	recon/renderer/d3d/d3d_worldmodel_queues.cpp
 d3d_worldpoly_singlepass.obj	??_HTLVertex@@QAEPAV0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
 d3d_worldpoly_singlepass.obj	??_HWorldLMVertex@@QAEPAU0@H@Z	0x50e0	16	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
 d3d_worldpoly_singlepass.obj	?d3d_ApplyWorldPolyLights@@YAXPAUWorldPoly@@PAUWorldLMVertex@@H@Z	0x378d0	656	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp

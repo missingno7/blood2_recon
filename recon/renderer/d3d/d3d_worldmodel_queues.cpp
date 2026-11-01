@@ -536,11 +536,62 @@ static void ours_RestoreViewTransforms(DMatrix *pView, DMatrix *pFullTransform)
     g_ViewParams.m_FullTransform = *pFullTransform;
 }
 
-// Native wrapper 0x35fa0 passes the list head (eax) and 1 (edx); -Qip propagates both into
-// this single-caller body, which then reads the sentinel directly. The second argument is not read.
-// Static: native has no external stack-argument entry. The alpha store precedes the matrix saves.
+// Genuine identity: Shogo glx.ren r_DrawWorldModelList(DLink *, WorldDrawMode), STB_LOCAL (0x2b43c), and
+// Shogo Mac r_DrawWorldModelList__FP5DLink13WorldDrawMode (0x158c64). The existing OURS symbol and int mode ABI
+// are retained here; the original B2 function/type spelling is not independently recovered. Native wrapper 0x35fa0
+// passes the list head (eax) and 1 (edx); -Qip propagates both into this single-caller body. The mode is unread.
+// Mac corroborates next-link caching, alpha, view/full saves, both products, r_RecurseAndDrawWM(root,0x3f),
+// view/full restores, bank free and final dl_TieOff. Retail's second product is spelled directly in the released
+// MatMul equation order below: this reproduces its CSE split and complete native code; the original call/macro
+// boundary remains uncertain. The SDK retains its previous body token-for-token.
 static void ours_DrawTranslucentWorldModelsList(DLink *pList, int unused)
 {
+#ifndef D3D_SDK242
+    (void)unused;
+    ViewParams *pParams = &g_ViewParams;
+    DLink *link, *next;
+    OursWorldModelLink *entry;
+    OursQueueWorldModel *object;
+    DMatrix savedView, savedFull;
+    link = pList->m_pNext;
+    while(link != pList)
+    {
+        next = link->m_pNext;
+        entry = (OursWorldModelLink *)link->m_pData;
+        object = entry->object;
+        g_FrameByte_52a14 = object->alpha;
+        savedView = pParams->m_mView;
+        savedFull = pParams->m_FullTransform;
+        // MatMul's destination must not alias its inputs. Saved view is required
+        // independently for restoring the camera after each instance.
+        MatMul(&pParams->m_mView, &savedView, &object->transform);
+        // OURS: direct spelling of the released MatMul equations; original call/macro spelling unproven.
+        (pParams->m_FullTransform).m[0][0] = (pParams->m_DeviceTimesProjection).m[0][0]*(pParams->m_mView).m[0][0] + (pParams->m_DeviceTimesProjection).m[0][1]*(pParams->m_mView).m[1][0] + (pParams->m_DeviceTimesProjection).m[0][2]*(pParams->m_mView).m[2][0] + (pParams->m_DeviceTimesProjection).m[0][3]*(pParams->m_mView).m[3][0];
+        (pParams->m_FullTransform).m[1][0] = (pParams->m_DeviceTimesProjection).m[1][0]*(pParams->m_mView).m[0][0] + (pParams->m_DeviceTimesProjection).m[1][1]*(pParams->m_mView).m[1][0] + (pParams->m_DeviceTimesProjection).m[1][2]*(pParams->m_mView).m[2][0] + (pParams->m_DeviceTimesProjection).m[1][3]*(pParams->m_mView).m[3][0];
+        (pParams->m_FullTransform).m[2][0] = (pParams->m_DeviceTimesProjection).m[2][0]*(pParams->m_mView).m[0][0] + (pParams->m_DeviceTimesProjection).m[2][1]*(pParams->m_mView).m[1][0] + (pParams->m_DeviceTimesProjection).m[2][2]*(pParams->m_mView).m[2][0] + (pParams->m_DeviceTimesProjection).m[2][3]*(pParams->m_mView).m[3][0];
+        (pParams->m_FullTransform).m[3][0] = (pParams->m_DeviceTimesProjection).m[3][0]*(pParams->m_mView).m[0][0] + (pParams->m_DeviceTimesProjection).m[3][1]*(pParams->m_mView).m[1][0] + (pParams->m_DeviceTimesProjection).m[3][2]*(pParams->m_mView).m[2][0] + (pParams->m_DeviceTimesProjection).m[3][3]*(pParams->m_mView).m[3][0];
+        
+        (pParams->m_FullTransform).m[0][1] = (pParams->m_DeviceTimesProjection).m[0][0]*(pParams->m_mView).m[0][1] + (pParams->m_DeviceTimesProjection).m[0][1]*(pParams->m_mView).m[1][1] + (pParams->m_DeviceTimesProjection).m[0][2]*(pParams->m_mView).m[2][1] + (pParams->m_DeviceTimesProjection).m[0][3]*(pParams->m_mView).m[3][1];
+        (pParams->m_FullTransform).m[1][1] = (pParams->m_DeviceTimesProjection).m[1][0]*(pParams->m_mView).m[0][1] + (pParams->m_DeviceTimesProjection).m[1][1]*(pParams->m_mView).m[1][1] + (pParams->m_DeviceTimesProjection).m[1][2]*(pParams->m_mView).m[2][1] + (pParams->m_DeviceTimesProjection).m[1][3]*(pParams->m_mView).m[3][1];
+        (pParams->m_FullTransform).m[2][1] = (pParams->m_DeviceTimesProjection).m[2][0]*(pParams->m_mView).m[0][1] + (pParams->m_DeviceTimesProjection).m[2][1]*(pParams->m_mView).m[1][1] + (pParams->m_DeviceTimesProjection).m[2][2]*(pParams->m_mView).m[2][1] + (pParams->m_DeviceTimesProjection).m[2][3]*(pParams->m_mView).m[3][1];
+        (pParams->m_FullTransform).m[3][1] = (pParams->m_DeviceTimesProjection).m[3][0]*(pParams->m_mView).m[0][1] + (pParams->m_DeviceTimesProjection).m[3][1]*(pParams->m_mView).m[1][1] + (pParams->m_DeviceTimesProjection).m[3][2]*(pParams->m_mView).m[2][1] + (pParams->m_DeviceTimesProjection).m[3][3]*(pParams->m_mView).m[3][1];
+        
+        (pParams->m_FullTransform).m[0][2] = (pParams->m_DeviceTimesProjection).m[0][0]*(pParams->m_mView).m[0][2] + (pParams->m_DeviceTimesProjection).m[0][1]*(pParams->m_mView).m[1][2] + (pParams->m_DeviceTimesProjection).m[0][2]*(pParams->m_mView).m[2][2] + (pParams->m_DeviceTimesProjection).m[0][3]*(pParams->m_mView).m[3][2];
+        (pParams->m_FullTransform).m[1][2] = (pParams->m_DeviceTimesProjection).m[1][0]*(pParams->m_mView).m[0][2] + (pParams->m_DeviceTimesProjection).m[1][1]*(pParams->m_mView).m[1][2] + (pParams->m_DeviceTimesProjection).m[1][2]*(pParams->m_mView).m[2][2] + (pParams->m_DeviceTimesProjection).m[1][3]*(pParams->m_mView).m[3][2];
+        (pParams->m_FullTransform).m[2][2] = (pParams->m_DeviceTimesProjection).m[2][0]*(pParams->m_mView).m[0][2] + (pParams->m_DeviceTimesProjection).m[2][1]*(pParams->m_mView).m[1][2] + (pParams->m_DeviceTimesProjection).m[2][2]*(pParams->m_mView).m[2][2] + (pParams->m_DeviceTimesProjection).m[2][3]*(pParams->m_mView).m[3][2];
+        (pParams->m_FullTransform).m[3][2] = (pParams->m_DeviceTimesProjection).m[3][0]*(pParams->m_mView).m[0][2] + (pParams->m_DeviceTimesProjection).m[3][1]*(pParams->m_mView).m[1][2] + (pParams->m_DeviceTimesProjection).m[3][2]*(pParams->m_mView).m[2][2] + (pParams->m_DeviceTimesProjection).m[3][3]*(pParams->m_mView).m[3][2];
+        
+        (pParams->m_FullTransform).m[0][3] = (pParams->m_DeviceTimesProjection).m[0][0]*(pParams->m_mView).m[0][3] + (pParams->m_DeviceTimesProjection).m[0][1]*(pParams->m_mView).m[1][3] + (pParams->m_DeviceTimesProjection).m[0][2]*(pParams->m_mView).m[2][3] + (pParams->m_DeviceTimesProjection).m[0][3]*(pParams->m_mView).m[3][3];
+        (pParams->m_FullTransform).m[1][3] = (pParams->m_DeviceTimesProjection).m[1][0]*(pParams->m_mView).m[0][3] + (pParams->m_DeviceTimesProjection).m[1][1]*(pParams->m_mView).m[1][3] + (pParams->m_DeviceTimesProjection).m[1][2]*(pParams->m_mView).m[2][3] + (pParams->m_DeviceTimesProjection).m[1][3]*(pParams->m_mView).m[3][3];
+        (pParams->m_FullTransform).m[2][3] = (pParams->m_DeviceTimesProjection).m[2][0]*(pParams->m_mView).m[0][3] + (pParams->m_DeviceTimesProjection).m[2][1]*(pParams->m_mView).m[1][3] + (pParams->m_DeviceTimesProjection).m[2][2]*(pParams->m_mView).m[2][3] + (pParams->m_DeviceTimesProjection).m[2][3]*(pParams->m_mView).m[3][3];
+        (pParams->m_FullTransform).m[3][3] = (pParams->m_DeviceTimesProjection).m[3][0]*(pParams->m_mView).m[0][3] + (pParams->m_DeviceTimesProjection).m[3][1]*(pParams->m_mView).m[1][3] + (pParams->m_DeviceTimesProjection).m[3][2]*(pParams->m_mView).m[2][3] + (pParams->m_DeviceTimesProjection).m[3][3]*(pParams->m_mView).m[3][3];
+        ours_DrawTranslucentWorldModelTree(object->world->original->root, 0x3f);
+        ours_RestoreViewTransforms(&savedView, &savedFull);
+        sb_Free(&g_ObjectBank, entry);
+        link = next;
+    }
+    dl_TieOff(pList);
+#else
     (void)unused;
     ViewParams *pParams = &g_ViewParams;
     DLink *link = pList->m_pNext;
@@ -563,6 +614,7 @@ static void ours_DrawTranslucentWorldModelsList(DLink *pList, int unused)
         link = next;
     }
     dl_TieOff(pList);
+#endif
 }
 
 typedef void (*PolyFn)(WorldPoly *pPoly);
