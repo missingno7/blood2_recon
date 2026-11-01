@@ -320,6 +320,12 @@ struct OursAnimTracker
 {
     uint8 unknown00[0x14];
     OursModelData *model;                // +0x14 (object+0x140)
+#ifndef D3D_SDK242
+    // SIBLING_SOURCE_GUIDED: LTAnimTracker::GetModel returns m_TimeRef.m_pModel in the released Jupiter
+    // ltanimtracker.h. The B2 tracker record is still the measured flattened view above (model at +0x14).
+    // Shogo Mac r_DrawModelObject also reads this pointer through the just-published tracker.
+    OursModelData *GetModel() { return model; }
+#endif
     uint8 unknown18[8];
     OursModelAnim *previous;             // +0x20
     uint8 unknown24[8];
@@ -774,9 +780,10 @@ static int r_SizeAllLists()
 // The light direction is a float array (OURS spelling; the released inline helpers take a DVector view of it).
 // Measured with the CSE region trace (2026-11-01): indexed stores and loads give native's x, z, y negation order and
 // the product rows that start with the operand already on the FP stack (z, then y, y); DVector member stores give
-// x, y, z and x-first products, in any statement order. Residue: the array's base address is an entry-hoisted
-// constant created after the object transform's, so its frame slot sorts before the transform's (native: after
-// the transform and delta).
+// x, y, z and x-first products, in any statement order. Remaining retail residue: the lightDir array base stays
+// entry-hoisted. GetModel's argument lowering now ranks transform before lightDir; delta/lightDir remain swapped
+// (27 displacement bytes). A two-operation CSE window shift from the previous direct-field entry would place
+// the hoisted base after delta too; eliminating hoisting is therefore not a necessary condition.
 inline void r_TransformLightDirs()
 {
     float lightDir[3];
@@ -826,8 +833,8 @@ inline void r_TransformLightDirs()
 // warble/env-map callback selection. Native's g_DirTransformsSize, g_DirTransforms, g_pDirTransforms and
 // g_NormalTransformsSize are unit statics (glx GOTOFF): file-local in the retail one-object unit. Known residue
 // (measured, 2026-11-01): the instruction sequence equals native (1,229 instructions); the light direction array's
-// frame slot sorts before the object transform's (native: after the transform and delta), which shifts the offsets
-// of the packets between them (254 differing bytes).
+// frame slot now sorts between the object transform and delta (native: transform, delta, lightDir), leaving 27
+// differing displacement bytes, all on delta and lightDir. Every other packet and the instruction order match.
 static void ours_DrawModelBody(LTObject *object)
 {
     DMatrix transform;
@@ -843,7 +850,11 @@ static void ours_DrawModelBody(LTObject *object)
     uint8 *pHidden;
 
     ours_ModelCurrentTracker = &object->tracker;
+#ifdef D3D_SDK242
     ours_ModelCurrentData = object->tracker.model;
+#else
+    ours_ModelCurrentData = ours_ModelCurrentTracker->GetModel();
+#endif
     ours_ModelCurrentObject = object;
     if((g_CV_EnvMapAll || (object->flags & 0x20)) && g_CV_EnvMapEnable && g_pStruct->m_pEnvMapTexture)
         ours_ModelFeatureMode = 1;
