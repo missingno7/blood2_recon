@@ -409,8 +409,13 @@ int d3d_AssignWorldPolyLightmap(RenderContext *pContext, LightmapPageInState *pD
         return 1;
     pPoly->m_LightmapProcessed = 1;
 
+#ifdef D3D_SDK242
+    uint8 *pSource = pPoly->m_pLightmapSource;
+    TextureFormat *pFormat = g_TextureFormats[4];
+#else
     TextureFormat *pFormat = g_TextureFormats[4];
     uint8 *pSource = pPoly->m_pLightmapSource;
+#endif
     if (!pSource)
     {
         pPoly->m_pSurface->m_Flags &= ~LM_SURFACE_HAS_LIGHTMAP;
