@@ -6,9 +6,9 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
 
 ## Frontier (2026-11-01 early)
 
-- Strict ledger rows (include emitted COMDAT copies; 2026-11-01 ~13:00): Client.exe 2,286, Server.dll 1,678,
-  d3d.ren 383, SDK 264. Distinct native functions / bytes since the campaign start (2026-10-31): Client 2,094 ->
-  2,131 (+13,008 B), Server 1,486 -> 1,504 (+824 B), d3d.ren 282 -> 303 (+53,792 B), SDK 229 -> 241 (+15,232 B).
+- Strict ledger rows (include emitted COMDAT copies; 2026-11-01 ~14:00): Client.exe 2,286, Server.dll 1,678,
+  d3d.ren 383, SDK 266. Distinct native functions / bytes since the campaign start (2026-10-31): Client 2,094 ->
+  2,131 (+13,008 B), Server 1,486 -> 1,504 (+824 B), d3d.ren 282 -> 303 (+53,792 B), SDK 229 -> 243 (+17,648 B).
   Retail d3d.ren has 10 CODE_DIFFERS rows left (21 at the start of 2026-11-01). Workers are Codex-only since
   2026-11-01 (routing v9).
   Campaign report: docs/experiments/2026-10-31-campaign/REPORT.md.
@@ -129,10 +129,11 @@ with_rvas keeps one manifest key; drivers try/scan include dirs; sqlite catalog 
 Workers are Codex-only (routing v9): Luna xhigh by default, Sol 6.1 high for hard or structural work. Resume a
 lane with `cx.py run --resume <session>`; its folder under candidates/ has a REPORT.
 
-Running at handoff (their results go through review, then promote.py):
-- sol-x87: the Server.dll x87 operand-order family (8 rows, 4..36 B; shared cause).
-- sol-sdk-2: the four smallest SDK near-misses (AssignWorldPolyLightmap 6 B, BlendFrameVertices 14 B,
-  r_DrawPanningSkyPolies 17 B, the moved SDK hook dispatcher 33 B).
+Running at handoff: none (2026-11-01 ~14:00; all lanes reported, reviewed and integrated).
+- sol-x87 found no strict rows: lowering replays exactly (VC5-X87-04), and the deciding source property is
+  unknown. Client si_TiltToPlane went 296 -> 118 B.
+- sol-sdk-2 closed the SDK AssignWorldPolyLightmap. Still open: sky 17 B (offset-alias load priority), pose 14 B
+  (packed-Z store tie), SDK hook dispatcher 33 B (end-pointer allocation).
 
 Done 2026-11-01 (see the campaign report). The delta toolkit grew from these:
 - locate_functions (with `folded`), per-module moves and renames, template definitions, renames to overloads;

@@ -11,7 +11,7 @@ The living strategy is `docs/STRATEGY.md`.
 | Client.exe | 2,244 / 344,986 B | 2,286 / 358,314 B | +42 / +13,328 B |
 | Server.dll | 1,651 / 188,186 B | 1,678 / 189,199 B | +27 / +1,013 B |
 | d3d.ren | 352 / 194,784 B | 383 / 250,688 B | +31 / +55,904 B |
-| d3d.ren@sdk24.2a (reference) | 247 / 76,576 B | 264 / 93,136 B | +17 / +16,560 B |
+| d3d.ren@sdk24.2a (reference) | 247 / 76,576 B | 266 / 95,552 B | +19 / +18,976 B |
 | soft.ren / soft SDK / softsnd / ima | 154 / 139 / 182 / 90 | unchanged | |
 
 No strict row was lost; every promotion went through the full three-build all-eight gate.
@@ -53,6 +53,12 @@ By 13:00 (Codex-only workers from about 10:45):
 - Maintenance: DrawModelBody (27 B), d3d_Init (18 B), SDK r_DrawSky (2 B).
 - Gate: declare_not_linked (ten renderer copies declared), c2trace for the drivers suite, and a line-ending churn refusal.
 Distinct now: Client 2,131 (+37, +13,008 B), Server 1,504, d3d.ren 303 (+21, +53,792 B), SDK 241 (+12, +15,232 B).
+By 14:00:
+- SDK closures: DrawSkyObjects and AssignWorldPolyLightmap.
+- Client si_TiltToPlane cut to 118 B; VC5-X87-04 extended.
+- No lane running.
+Distinct now: SDK 243 (+14, +17,648 B). The rest is unchanged since 13:00.
+Resumable handoff: docs/STRATEGY.md "Workstreams (next)".
 
 ## What closed, and why (shared causes first)
 
