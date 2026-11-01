@@ -32,13 +32,12 @@ push, reset, stash or rewrite history. Never delete a journal: use `promote.py -
 Do not touch assets, other workers' scratch, or constitution rules without an explicit brief.
 Coordinator-only `context.py gc --apply` deletes only archive-proven disposable artifacts.
 
-Models (recon/routing.json): three tiers, each with a Codex worker (`cx`, codex-workers skill) and a
-native Claude agent as peers: mechanical = gpt-6-luna xhigh / Haiku 5.5 (default); medium =
-Sonnet 5.5 (lead) / gpt-6.1-terra high (cheaper, well-scoped tasks); hard shared blockers = Opus 5.5
-(lead, critical path) / gpt-6.1-sol high (slower; parallel hard questions), which hand
-repetitive application back down. Split independent tasks between peers, never the same question
-twice. Fable and Astra are not used (cost). The main Claude session coordinates, briefs, reviews against
-the oracle, integrates and publishes. Workers write only private scratch or their own worktree
+Models (recon/routing.json): Codex workers only (`cx`, codex-workers skill; owner 2026-11-01):
+gpt-6-luna xhigh is the default worker for mechanical and medium work; gpt-6.1-sol high takes hard
+and structural work and hands repetitive application back to Luna. No Claude subagents and no
+Terra; Fable and Astra are not used (cost). Split independent tasks between workers, never the same
+question twice. The main Claude session coordinates, briefs, reviews against the oracle, integrates
+and publishes. Workers write only private scratch or their own worktree
 (-C). The oracle reviews results; never ask a stronger model to re-review an exact match.
 
 Time-box execution around 100 minutes with verified increments and a resumable region handoff;
