@@ -383,6 +383,16 @@ class RenameTests(unittest.TestCase):
         moves = A.delta_moves(dict(report, manifest=man), self.LEDGER)
         self.assertEqual(moves[('a.ren', 'one.obj', '?g@@YAXXZ')], (('a.ren', 'one.obj', '?g@@YAXH@Z'), '0x20', 16))
 
+    def test_rename_to_overloads_keeps_decorated_keys(self):
+        # Plain-keyed facts renamed to overloads of one plain name (the d3d.ren clippers -> DoClip<C,TLVertex>
+        # instances) keep the decorated new symbols as keys instead of collapsing onto one plain key.
+        man, report = apply([{'op': 'rename_functions', 'tu': ONE,
+                              'renames': {'?f@@YAXXZ': '?d@@YAXH@Z', '?g@@YAXXZ': '?d@@YAXM@Z'}}])
+        self.assertEqual(man['translation_units'][0]['functions'],
+                         {'a.ren': {'?d@@YAXH@Z': '0x10', '?d@@YAXM@Z': '0x20'},
+                          'b.ren': {'?d@@YAXH@Z': '0x110', '?d@@YAXM@Z': '0x120'}})
+        self.assertEqual(report['renamed'][0]['renames'], {'?f@@YAXXZ': '?d@@YAXH@Z', '?g@@YAXXZ': '?d@@YAXM@Z'})
+
     def test_rename_refusals(self):
         r = lambda renames, tu=ONE: {'op': 'rename_functions', 'tu': tu, 'renames': renames}
         for message, ops in (('no chains', [r({'?g@@YAXXZ': '?x@@YAXXZ', '?x@@YAXXZ': '?y@@YAXXZ'})]),

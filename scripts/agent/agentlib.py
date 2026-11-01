@@ -1260,13 +1260,18 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
                 raise ValueError('Manifest delta %s: renames %s, which this delta locates in %s; locate the new symbol after '
                                  'the rename' % (what, away, tu_key(t)))
             plain = lambda s: undecorate(s, True) if s.startswith('?') else s
+            # new symbols of this op that share a plain name are overloads: their facts keep the decorated key (the
+            # locator_key rule), as do new names whose plain name a decorated key of the module already overloads
+            overloads = {p for p, c in collections.Counter(plain(s) for s in renames.values()).items() if c > 1}
             for old, new in renames.items():
                 for fact in TU_FACTS:
                     for mod, v in list(t.get(fact, {}).items()):
                         if only is not None and mod not in only:
                             continue
                         for k in [k for k in v if k == old or not k.startswith('?') and k == plain(old)]:
-                            nk = new if k == old else plain(new)
+                            shared = plain(new) in overloads or any(x.startswith('?') and x != new and plain(x) == plain(new)
+                                                                    for x in v)
+                            nk = new if k == old or shared else plain(new)
                             if nk == k:
                                 continue        # signature-only rename of a plain-keyed fact: the key names both
                             if nk in v:
