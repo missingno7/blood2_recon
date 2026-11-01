@@ -342,6 +342,11 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
             if local and local['rc']:
                 summaries.append({'variant':Path(path).stem,'outcome':'local_build_error','error':failure_summary(local['log'])})
                 continue
+            try:
+                if unit: A.delta_inert(unit,*[b['status'] for b in local_builds])     # a locator of no emitted row does nothing
+            except ValueError as e:
+                summaries.append({'variant':Path(path).stem,'outcome':'inert_locator','error':str(e)[:1800]})
+                continue
             from promote import object_identity
             # Objects of every claimed TU, code + data + relocations, under the same baseline.
             region_id = A.digest({m:{obj:object_identity(root/'build'/next(s for s in A.suites.SUITES if m in A.suites.manifest(s)['modules'])/m/obj)
@@ -413,7 +418,8 @@ def _search_region(paths, tu_hint, cluster, patch, meta, keep, pin_rev, quiet, u
     path = K.write_receipt(receipt)
     out = {'result_file':str(path),'scope':scope['id'],'candidates':len(paths),
            **({'manifest_delta':{'sha256':unit['sha256'],'identity_moves':len(moves),'kept_moves':len(kept),
-                                 'located':sum(len(x['functions']) for x in unit['located'])}} if unit else {}),
+                                 'located':sum(len(x['functions']) for x in unit['located']),
+                                 'folded':sum(len(x['functions']) for x in unit['folded'])}} if unit else {}),
            'summaries':[{'variant':s.get('variant'),'stage':s.get('stage'),'error':s.get('error'),
                          'counts':{m:v['counts'] for m,v in s.get('feedback',{}).get('images',{}).items()},
                          'safe':s.get('feedback',{}).get('strict_safe_exploratory'),

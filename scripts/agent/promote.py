@@ -269,6 +269,7 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 C = S.build(croot, pin_rev=pin_rev)
                 if C['rc']:
                     raise RuntimeError('Candidate tree does not build cleanly:\n%s' % failure_summary(C['log']))
+                if unit: A.delta_inert(unit, C['status'])         # a locator of no emitted row does nothing: refuse before the repro build
                 gained, weakened, per = target_gate(B['status'], C['status'], fn)
                 report['target'] = per
                 if weakened:

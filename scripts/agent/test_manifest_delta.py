@@ -1,7 +1,8 @@
-"""OURS: manifest deltas (reviewed TU split / merge / per-TU flags / renames / new locators): validation and
-application, scoped identity moves under the reviewed migration rule, scope/tree preparation and the promotion
-publish set with stubbed builds (no compiler runs).  python scripts/agent/test_manifest_delta.py [--fast]"""
-import collections, contextlib, io, json, os, shutil, sys, tempfile, unittest
+"""OURS: manifest deltas (reviewed TU split / merge / per-TU flags / renames / new locators, folded locators, the inert-
+locator check): validation and application, scoped identity moves under the reviewed migration rule, scope/tree
+preparation, and the promotion publish set and a region search with stubbed builds (no compiler runs).
+python scripts/agent/test_manifest_delta.py [--fast]"""
+import collections, contextlib, io, json, os, shutil, sys, tempfile, types, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -27,7 +28,7 @@ SPLIT = [{'op': 'add_tu', 'before': ONE, 'tu': {'source': NEW, 'modules': ['a.re
                                                 'cflags': {'a.ren': '-O2', 'b.ren': '-O2'}}},
          {'op': 'move_functions', 'from': ONE, 'to': NEW, 'functions': ['g', 'k']},
          {'op': 'set_flags', 'tu': ONE, 'cflags': {'a.ren': '-O1 -Qip', 'b.ren': None}}]
-LOC = lambda tu, module, functions: {'op': 'locate_functions', 'tu': tu, 'module': module, 'functions': functions}
+LOC = lambda tu, module, functions, **more: dict({'op': 'locate_functions', 'tu': tu, 'module': module, 'functions': functions}, **more)
 # Plain keys (renderer style), decorated keys, a plain key beside a decorated overload of its name, protected facts.
 KEYED = dict(MAN, translation_units=[
     {'source': ONE, 'modules': ['a.ren'], 'functions': {'a.ren': {'f': '0x10', '?o@@YAXH@Z': '0x20', 'p': '0x28',
@@ -180,6 +181,14 @@ class LoadTests(unittest.TestCase):
         path.write_text(text.replace('"ours_n": "0x44"', '"ours_n": "0x44", "ours_n": "0x48"'))   # json.loads would keep the last
         with self.assertRaisesRegex(ValueError, 'states .*ours_n.* twice'):
             A.load_delta(path, self.root)
+
+    def test_folded_locators_load_from_a_file(self):
+        info = A.load_delta(self.delta(ops=[LOC(TWO, 'a.ren', {'z': '0x10'}, folded=['z'])], files={}), self.root)
+        self.assertEqual((info['located'], [e['functions'] for e in info['folded']]), ([], [{'z': '0x10'}]))
+        self.assertEqual(info['folded'][0]['shared'], {'z': ['f (%s)' % ONE]})                  # the address recon/.../one.cpp holds
+        self.assertEqual(A.delta_record(info, {}, {})['folded'], info['folded'])
+        with self.assertRaisesRegex(ValueError, 'list the symbol in folded'):                   # the fold is opt-in
+            A.load_delta(self.delta(ops=[LOC(TWO, 'a.ren', {'z': '0x10'})], files={}), self.root)
 
 
 class MoveTests(unittest.TestCase):
@@ -590,6 +599,141 @@ class LocateTests(unittest.TestCase):
             moved = status(copy('two.obj', 'EXACT_MATCH', '0x40'), copy('one.obj'), row('two.obj', '?h@@YAXXZ', 'EXACT_MATCH', '0x34', 16), peer)
             self.assertTrue(L.compare(base, moved))                                         # accepted rows keep RVA and size
 
+    def test_folded_symbols_may_share_an_address(self):
+        # A new symbol shares an address an existing locator holds (the report keeps it apart and names what it shares with).
+        man, report = apply([LOC(TWO, 'a.ren', {'z': '0x10'}, folded=['z'])])
+        self.assertEqual(man['translation_units'][1]['functions']['a.ren'], {'h': '0x30', 'z': '0x10'})
+        self.assertEqual(report['located'], [])
+        self.assertEqual(report['folded'], [{'op': 1, 'tu': TWO, 'obj': 'two.obj', 'module': 'a.ren', 'functions': {'z': '0x10'},
+                                             'shared': {'z': ['f (%s)' % ONE]}}])
+        added = A._tu_facts(man['translation_units']) - A._tu_facts(MAN['translation_units'])
+        self.assertEqual(added, collections.Counter({('functions', 'a.ren', 'z', '0x10'): 1}))        # folded locators are declared facts
+        self.assertEqual(A._tu_facts(MAN['translation_units']) - A._tu_facts(man['translation_units']), collections.Counter())
+        # Four symbols at one free address in one op (the CMoArray<T> Init family), beside an unfolded one.
+        inits = {'?i%d@@YAXXZ' % k: '0x50' for k in range(4)}
+        man, report = apply([LOC(TWO, 'a.ren', dict(inits, y='0x60'), folded=list(inits))])
+        self.assertEqual(report['located'][0]['functions'], {'y': '0x60'})
+        self.assertEqual(report['folded'][0]['functions'], inits)
+        self.assertEqual(report['folded'][0]['shared']['?i0@@YAXXZ'], ['?i%d@@YAXXZ (%s)' % (k, TWO) for k in (1, 2, 3)])
+        # Across ops and TUs; the same number in another image is another address, an empty fold list changes nothing.
+        man, report = apply([LOC(TWO, 'a.ren', {'p': '0x50'}, folded=['p']), LOC(ONE, 'a.ren', {'q': '0x50'}, folded=['q']),
+                             LOC(ONE, 'b.ren', {'r': '0x50'})])
+        self.assertEqual([(e['op'], e['functions'], e['shared']) for e in report['folded']],
+                         [(1, {'p': '0x50'}, {'p': ['q (%s)' % ONE]}), (2, {'q': '0x50'}, {'q': ['p (%s)' % TWO]})])
+        self.assertEqual([(e['op'], e['module']) for e in report['located']], [(3, 'b.ren')])
+        man, report = apply([LOC(TWO, 'a.ren', {'z': '0x50'}, folded=[])])
+        self.assertEqual((report['located'][0]['functions'], report['folded']), ({'z': '0x50'}, []))
+
+    def test_folded_relaxes_only_the_shared_address(self):
+        move = {'op': 'move_functions', 'from': TWO, 'to': ONE, 'functions': ['h']}
+        cases = [
+            ('list the symbol in folded', [LOC(TWO, 'a.ren', {'z': '0x10'})], MAN),                         # the refusal says how
+            ('already the locator of f', [LOC(TWO, 'a.ren', {'z': '0x10', 'y': '0x10'}, folded=['z'])], MAN),   # y is not listed
+            ('already the locator of z', [LOC(TWO, 'a.ren', {'z': '0x50'}, folded=['z']), LOC(ONE, 'a.ren', {'y': '0x50'})], MAN),
+            ('list it too', [LOC(TWO, 'a.ren', {'z': '0x50'}), LOC(ONE, 'a.ren', {'y': '0x50'}, folded=['y'])], MAN),   # z must be listed
+            ('list it too', [LOC(TWO, 'a.ren', {'z': '0x50', 'y': '0x50'}, folded=['y'])], MAN),
+            ('already has the locator', [LOC(ONE, 'a.ren', {'f': '0x10'}, folded=['f'])], MAN),
+            ('already has the locator', [LOC(ONE, 'a.ren', {'?f@@YAXXZ': '0x10'}, folded=['?f@@YAXXZ'])], MAN),
+            ('NOT_LINKED/IGNORED', [LOC(ONE, 'b.ren', {'k': '0x110'}, folded=['k'])], MAN),
+            ('NOT_LINKED/IGNORED', [LOC(ONE, 'a.ren', {'?dup@@YAXXZ': '0x10'}, folded=['?dup@@YAXXZ'])], MAN),
+            ('generated-name', [LOC(TWO, 'a.ren', {'re:^x': '0x10'}, folded=['re:^x'])], MAN),
+            ('a second time', [LOC(TWO, 'a.ren', {'z': '0x10'}, folded=['z']), LOC(TWO, 'a.ren', {'z': '0x10'}, folded=['z'])], MAN),
+            ('not an image address', [LOC(TWO, 'a.ren', {'z': '0x0'}, folded=['z'])], MAN),
+            ('hex RVAs', [LOC(TWO, 'a.ren', {'z': '16'}, folded=['z'])], MAN),
+            ('module must be', [LOC(TWO, 'b.ren', {'z': '0x10'}, folded=['z'])], MAN),
+            ('moves or is renamed away', [move, LOC(TWO, 'a.ren', {'h': '0x30'}, folded=['h'])], MAN),
+            ('folded lists', [LOC(TWO, 'a.ren', {'z': '0x10'}, folded=['y'])], MAN),                         # not a symbol of functions
+            ('folded lists', [LOC(TWO, 'a.ren', {'z': '0x10'}, folded='z')], MAN),
+            ('folded lists', [LOC(TWO, 'a.ren', {'z': '0x10'}, folded=['z', 'z'])], MAN),
+            ('folded lists', [LOC(TWO, 'a.ren', {'z': '0x10'}, folded=[7])], MAN),
+            ('folded lists', [LOC(TWO, 'a.ren', {'?z@@YAXXZ': '0x10'}, folded=['z'])], MAN),                 # spelled as in functions
+            ('unknown fields', [dict(LOC(TWO, 'a.ren', {'z': '0x10'}), fold=['z'])], MAN),                     # a typo is not a fold
+        ]
+        for message, ops, man in cases:
+            with self.subTest(message=message, ops=ops):
+                with self.assertRaisesRegex(ValueError, message):
+                    apply(ops, man=man)
+        # The end-of-delta backstop still flags every other duplicate at a folded address: only the folded count as already there.
+        addq = lambda rva: {'op': 'add_tu', 'before': ONE, 'tu': {'source': NEW, 'modules': ['a.ren'], 'functions': {'a.ren': {'q': rva}}}}
+        for ops in ([addq('0x10'), LOC(TWO, 'a.ren', {'z': '0x10'}, folded=['z'])],
+                    [addq('0x50'), LOC(TWO, 'a.ren', {'z': '0x50', 'y': '0x50'}, folded=['z', 'y'])]):
+            with self.subTest(ops=ops):
+                with self.assertRaisesRegex(ValueError, 'duplicates'):
+                    apply(ops, {NEW: 'n.cpp'})
+
+    def test_folded_record_scope_and_moves(self):
+        ops = [LOC(TWO, 'a.ren', {'z': '0x10'}, folded=['z'])]
+        man, report = apply(ops)
+        info = dict(report, manifest=man)
+        scope = {'id': TWO, 'kind': 'TU', 'tus': [MAN['translation_units'][1]], 'functions': [], 'modules': {'a.ren': {}}}
+        with self.assertRaisesRegex(ValueError, 'outside the claimed scope'):
+            A.delta_scope(dict(scope, tus=[MAN['translation_units'][0]]), info)
+        self.assertEqual([A.tu_key(t) for t in A.delta_scope(scope, info)['tus']], [TWO])
+        self.assertEqual(A.delta_moves(info, MoveTests.LEDGER), {})
+        record = A.delta_record(dict(info, sha256='0' * 64, identity='1' * 64, value={'version': 1, 'ops': ops}, files={}), {}, {})
+        self.assertEqual((record['located'], record['folded']), ([], report['folded']))
+        self.assertEqual(json.loads(json.dumps(record))['folded'][0]['shared'], {'z': ['f (%s)' % ONE]})
+
+
+class InertTests(unittest.TestCase):
+    """delta_inert: after a candidate build every located (and folded) function is a row of its TU's object."""
+    INFO = {'located': [{'op': 1, 'tu': TWO, 'obj': 'two.obj', 'module': 'a.ren',
+                         'functions': {'?f@@YAXXZ': '0x40', '?g@@YAXXZ': '0x44'}}],
+            'folded': [{'op': 2, 'tu': TWO, 'obj': 'two.obj', 'module': 'a.ren', 'functions': {'?h@@YAXXZ': '0x30'}, 'shared': {}}]}
+
+    def setUp(self):
+        self.suite = A.SUITE
+
+    def tearDown(self):
+        A.configure(self.suite)
+
+    @staticmethod
+    def status(**images):
+        return {image: {'results': [dict(obj=o, func=f, status='UNPROVEN', size=8) for o, f in rows]} for image, rows in images.items()}
+
+    def test_every_located_and_folded_function_needs_a_row_of_its_object(self):
+        has = [('two.obj', '?f@@YAXXZ'), ('two.obj', '?g@@YAXXZ'), ('two.obj', '?h@@YAXXZ'), ('one.obj', '?z@@YAXXZ')]
+        A.configure('engine')
+        A.delta_inert(self.INFO, self.status(**{'a.ren': has}))
+        A.delta_inert({'located': [], 'folded': []}, {})                                       # nothing located: nothing to check
+        A.delta_inert(self.INFO, self.status(**{'a.ren': has[:2]}), self.status(**{'a.ren': has[2:]}))   # statuses are pooled
+        for what, rows, message in (
+                ('a located function without a row', has[:1] + has[2:], r'a\.ren two\.obj!\?g@@YAXXZ'),
+                ('a folded function without a row', has[:2] + has[3:], r'a\.ren two\.obj!\?h@@YAXXZ'),
+                ('rows of another object only', [('one.obj', o[1]) for o in has[:3]], r'two\.obj!\?f@@YAXXZ.*no rows|two\.obj!\?f@@YAXXZ'),
+                ('only another overload', has[:1] + [('two.obj', '?g@@YAXH@Z')] + has[2:], r'\?g@@YAXXZ \(rows of that name: \?g@@YAXH@Z\)')):
+            with self.subTest(what=what):
+                with self.assertRaisesRegex(ValueError, 'not rows of their object.*' + message):
+                    A.delta_inert(self.INFO, self.status(**{'a.ren': rows}))
+        with self.assertRaisesRegex(ValueError, 'that object has no rows'):                  # another image's rows are no rows of a.ren
+            A.delta_inert(self.INFO, self.status(**{'b.ren': has}))
+
+    def test_resolution_follows_the_suite_build(self):
+        plain = {'located': [{'op': 1, 'tu': TWO, 'obj': 'two.obj', 'module': 'a.ren', 'functions': {'g': '0x44'}}], 'folded': []}
+        one = self.status(**{'a.ren': [('two.obj', '?g@@YAXXZ')]})
+        two = self.status(**{'a.ren': [('two.obj', '?g@@YAXH@Z'), ('two.obj', '?g@@YAXF@Z')]})
+        A.configure('renderer')
+        A.delta_inert(plain, one)                                                            # a plain name is unique among the rows
+        A.delta_inert(plain, self.status(**{'a.ren': [('two.obj', 'g')]}))                   # or the row's own name
+        with self.assertRaisesRegex(ValueError, 'not rows of their object'):                 # overloads: the plain name resolves to none
+            A.delta_inert(plain, two)
+        for suite in ('engine', 'drivers'):                                                  # these builds match the symbol exactly
+            A.configure(suite)
+            with self.subTest(suite=suite):
+                with self.assertRaisesRegex(ValueError, r'g \(rows of that name: \?g@@YAXXZ\)'):
+                    A.delta_inert(plain, one)
+                A.delta_inert(plain, self.status(**{'a.ren': [('two.obj', 'g')]}))
+
+    def test_message_lists_the_first_six(self):
+        many = {'located': [{'op': 1, 'tu': TWO, 'obj': 'two.obj', 'module': 'a.ren',
+                             'functions': {'?f%d@@YAXXZ' % n: '0x%x' % (0x100 + n) for n in range(8)}}], 'folded': []}
+        A.configure('engine')
+        with self.assertRaises(ValueError) as e:
+            A.delta_inert(many, self.status(**{'a.ren': [('one.obj', '?z@@YAXXZ')]}))
+        self.assertIn('?f5@@YAXXZ', str(e.exception))
+        self.assertNotIn('?f6@@YAXXZ', str(e.exception))
+        self.assertTrue(str(e.exception).endswith('... (8 in all)'))
+
 
 class ScopeTreeTests(unittest.TestCase):
     def test_scope_claims(self):
@@ -705,12 +849,12 @@ class PromotionPublishTests(unittest.TestCase):
         self.suite = A.SUITE
         A.configure('renderer')
         self.tmp = Path(tempfile.mkdtemp(prefix='delta-promote-', dir=A.TMP.mkdir(parents=True, exist_ok=True) or A.TMP))
-        self.saved = A.RESULTS, A.KNOWLEDGE, A.LOCK, A.RECOVERY_LOCK
-        A.RESULTS, A.KNOWLEDGE = self.tmp / 'results', self.tmp / 'knowledge'
+        self.saved = A.RESULTS, A.KNOWLEDGE, A.LOCK, A.RECOVERY_LOCK, A.EXPERIMENTS
+        A.RESULTS, A.KNOWLEDGE, A.EXPERIMENTS = self.tmp / 'results', self.tmp / 'knowledge', self.tmp / 'experiments'
         A.LOCK, A.RECOVERY_LOCK = self.tmp / 'promotion.lock', self.tmp / 'recovery.lock'
 
     def tearDown(self):
-        A.RESULTS, A.KNOWLEDGE, A.LOCK, A.RECOVERY_LOCK = self.saved
+        A.RESULTS, A.KNOWLEDGE, A.LOCK, A.RECOVERY_LOCK, A.EXPERIMENTS = self.saved
         A.configure(self.suite)
         shutil.rmtree(self.tmp, ignore_errors=True)
 
@@ -799,59 +943,122 @@ class PromotionPublishTests(unittest.TestCase):
                 other = next(u for u in A.manifest()['translation_units'] if A.tu_key(u) != A.tu_key(t))
                 P.promote(None, winner, tu_hint=A.tu_key(other), verify_only=True, allow_neutral=True, delta=delta('d5.json'))
 
-    def test_locate_only_delta_with_stubbed_builds(self):
-        """A locate-only delta with the unchanged canonical TU text as the candidate: the located row is the gain (no
-        --allow-neutral), only the manifest and the accepted rows publish, and the strict protections stay."""
+    def locate_fixture(self):
+        """A renderer TU, one plain function located at a free address and one folded onto an address an existing locator
+        holds, as a delta file, the unchanged TU text as the candidate, and the stubbed statuses of the builds."""
         ledger = L.load()
         t, _, rows = self.pick(ledger)
-        mod, obj, sym, size = rows[0][0], A.tu_obj(t), '?ours_LocateSelftest@@YAXXZ', 12
-        rva = max(int(v, 16) for u in A.manifest()['translation_units'] for v in u.get('functions', {}).get(mod, {}).values()) + 0x100
+        mod, obj, size = rows[0][0], A.tu_obj(t), 12
+        sym, folded = '?ours_LocateSelftest@@YAXXZ', '?ours_LocateSelftestFolded@@YAXXZ'
+        located = [(k, v, u) for u in A.manifest()['translation_units'] for k, v in u.get('functions', {}).get(mod, {}).items()
+                   if not k.startswith('re:')]
+        rva = max(int(v, 16) for _, v, _ in located) + 0x100
+        shared_key, shared_rva, shared_tu = located[0]
         winner, path = self.tmp / 'tu.cpp', self.tmp / 'locate.json'
         winner.write_bytes((A.ROOT / t['source']).read_bytes())
-        path.write_text(json.dumps({'version': 1, 'suite': 'renderer', 'description': 'self-test locator', 'base': A.manifest_identity(),
-                                    'ops': [{'op': 'locate_functions', 'tu': A.tu_key(t), 'module': mod, 'functions': {sym: hex(rva)}}]}))
-        located = lambda status, **more: dict(obj=obj, func=sym, size=size, status=status, problems=[], **more)
+        path.write_text(json.dumps({'version': 1, 'suite': 'renderer', 'description': 'self-test locators', 'base': A.manifest_identity(),
+                                    'ops': [{'op': 'locate_functions', 'tu': A.tu_key(t), 'module': mod, 'functions': {sym: hex(rva)}},
+                                            {'op': 'locate_functions', 'tu': A.tu_key(t), 'module': mod,
+                                             'functions': {folded: shared_rva}, 'folded': [folded]}]}))
+        row = lambda func, status, **more: dict(obj=obj, func=func, size=size, status=status, problems=[], **more)
         base = L.expand(ledger)
-        base[mod]['results'].append(located('CONTENT_EQUIVALENT_AMBIGUOUS', hits=[], expected=None))   # emitted, in no manifest
+        base[mod]['results'] += [row(sym, 'CONTENT_EQUIVALENT_AMBIGUOUS', hits=[], expected=None),     # emitted, in no manifest
+                                 row(folded, 'CONTENT_EQUIVALENT_AMBIGUOUS', hits=[], expected=None)]
         gain = json.loads(json.dumps(base))
-        gain[mod]['results'][-1] = located('EXACT_MATCH', rva=hex(rva))
+        gain[mod]['results'][-2:] = [row(sym, 'EXACT_MATCH', rva=hex(rva)), row(folded, 'EXACT_MATCH', rva=shared_rva)]
         peer = next(r for r in gain[mod]['results'] if r['status'] in A.STRICT and r['obj'] != obj)
         lost = json.loads(json.dumps(gain))
         next(r for r in lost[mod]['results'] if r['obj'] == peer['obj'] and r['func'] == peer['func'])['status'] = 'CONTENT_EQUIVALENT_AMBIGUOUS'
+        inert = json.loads(json.dumps(gain))
+        inert[mod]['results'] = [r for r in inert[mod]['results'] if r['func'] != folded]               # the object does not emit it
+        return types.SimpleNamespace(t=t, mod=mod, obj=obj, sym=sym, folded=folded, rva=hex(rva), shared=shared_rva, winner=winner,
+                                     path=path, base=base, gain=gain, lost=lost, inert=inert,
+                                     label='%s (%s)' % (shared_key, A.tu_key(shared_tu)))
+
+    def test_locate_only_delta_with_stubbed_builds(self):
+        """A locate-only delta with the unchanged canonical TU text as the candidate: the located rows are the gain (no
+        --allow-neutral), only the manifest and the accepted rows publish, and the strict protections stay."""
+        f = self.locate_fixture()
+        t, mod, obj, sym, folded = f.t, f.mod, f.obj, f.sym, f.folded
         built = []
 
         def fake(candidate):
             def build(root, pin_rev=None, **kw):
                 label = (Path(root) / '.label').read_text()
                 unit = next(u for u in A.suites.manifest('renderer', root)['translation_units'] if A.tu_key(u) == A.tu_key(t))
-                self.assertEqual(unit.get('functions', {}).get(mod, {}).get(sym), None if label == 'accept-base' else hex(rva))
-                self.assertEqual((Path(root) / t['source']).read_bytes(), winner.read_bytes())          # the text never changes
+                got = unit.get('functions', {}).get(mod, {})
+                self.assertEqual((got.get(sym), got.get(folded)), (None, None) if label == 'accept-base' else (f.rva, f.shared))
+                self.assertEqual((Path(root) / t['source']).read_bytes(), f.winner.read_bytes())          # the text never changes
                 built.append(label)
-                return {'rc': 0, 'status': json.loads(json.dumps(base if label == 'accept-base' else candidate)),
+                return {'rc': 0, 'status': json.loads(json.dumps(f.base if label == 'accept-base' else candidate)),
                         'objects': {}, 'log': '', 'seconds': 0, 'cache': {'hits': 0, 'misses': 0}, 'tools': {}}
             return build
 
-        with mock.patch.object(S, 'build', side_effect=fake(gain)), \
+        with mock.patch.object(S, 'build', side_effect=fake(f.gain)), \
              mock.patch.object(P.T, 'publish', side_effect=AssertionError('verify-only must not publish')):
-            report = P.promote(None, winner, tu_hint=A.tu_key(t), verify_only=True, delta=path)
+            report = P.promote(None, f.winner, tu_hint=A.tu_key(t), verify_only=True, delta=f.path)
         self.assertEqual(built, ['accept-base', 'accept-cand', 'accept-repro'])
         record = report['manifest_delta']
-        self.assertEqual(record['located'], [{'op': 1, 'tu': A.tu_key(t), 'obj': obj, 'module': mod, 'functions': {sym: hex(rva)}}])
+        self.assertEqual(record['located'], [{'op': 1, 'tu': A.tu_key(t), 'obj': obj, 'module': mod, 'functions': {sym: f.rva}}])
+        self.assertEqual(record['folded'], [{'op': 2, 'tu': A.tu_key(t), 'obj': obj, 'module': mod, 'functions': {folded: f.shared},
+                                             'shared': {folded: [f.label]}}])                             # recorded apart, with its partner
         self.assertEqual((record['identity_moves'], record['kept_moves'], record['created'], record['files']), ([], [], [], {}))
-        self.assertEqual((report['verdict']['gained_in'], report['target'][mod]['gains']), ([mod], [obj + '!' + sym]))
-        self.assertEqual(report['region_feedback']['images'][mod]['items']['newly_strict'], [obj + '!' + sym])
+        gains = sorted([obj + '!' + sym, obj + '!' + folded])
+        self.assertEqual((report['verdict']['gained_in'], sorted(report['target'][mod]['gains'])), ([mod], gains))
+        self.assertEqual(sorted(report['region_feedback']['images'][mod]['items']['newly_strict']), gains)
         self.assertEqual(report['region_feedback']['protected_failures'], [])
         published = set(report['publish'])
         self.assertTrue({'recon/renderer/manifest.json', 'recon/state/%s.tsv' % mod} <= published, published)
         self.assertNotIn(t['source'], published)                  # only the manifest and the accepted rows are published
         self.assertTrue(all(p.startswith(('recon/state/', 'analysis/')) or p == 'recon/renderer/manifest.json' for p in published), published)
-        for message, candidate in (('gains strictness in no module', base),       # nothing proven at the declared address
-                                   ('weakens|regressed', lost)):                    # a strict peer lost: the gate refuses the batch
+        for error, message, candidate in ((RuntimeError, 'gains strictness in no module', f.base),   # nothing proven at the addresses
+                                          (RuntimeError, 'weakens|regressed', f.lost),              # a strict peer lost: the batch is refused
+                                          (ValueError, 'not rows of their object.*' + folded, f.inert)):   # an inert locator
             with self.subTest(message=message):
+                built.clear()
                 with mock.patch.object(S, 'build', side_effect=fake(candidate)), \
                      mock.patch.object(P.T, 'publish', side_effect=AssertionError('refused gate must not publish')):
-                    with self.assertRaisesRegex(RuntimeError, message):
-                        P.promote(None, winner, tu_hint=A.tu_key(t), verify_only=True, delta=path)
+                    with self.assertRaisesRegex(error, message):
+                        P.promote(None, f.winner, tu_hint=A.tu_key(t), verify_only=True, delta=f.path)
+                if error is ValueError:
+                    self.assertEqual(built, ['accept-base', 'accept-cand'])                          # refused before the repro build
+
+    def test_search_region_with_a_locate_only_delta(self):
+        """search.search_region on the same delta with builds, baseline and index stubbed: the unchanged canonical text is
+        the candidate; a locator that is no row of the candidate is refused before the whole-module build."""
+        import evidence as E, knowledge as K, search as SE
+        f = self.locate_fixture()
+        for candidate, builds, refused in ((f.gain, ['local', 'whole'], False), (f.inert, ['local'], True)):
+            calls = []
+
+            def build(root, modules=None, cache=None, pin_rev=None, tu_filter=None, **kw):
+                calls.append('local' if tu_filter else 'whole')
+                status = candidate if not tu_filter else {m: {'results': [r for r in candidate[m]['results'] if r['obj'] == f.obj]}
+                                                          for m in f.t['modules'] if m in candidate}
+                return {'rc': 0, 'status': json.loads(json.dumps(status)), 'objects': {}, 'log': '', 'seconds': 0,
+                        'cache': {'hits': 0, 'misses': 0}, 'tools': {}}
+            with self.subTest(refused=refused), \
+                 mock.patch.object(E, 'baseline', return_value={'digest': 'b' * 64, 'status': json.loads(json.dumps(f.base)),
+                                                                'objects': {}, 'rc': 0}), \
+                 mock.patch.object(K, 'index', return_value={'histories': {}, '_regions': {}, 'outputs': {}}), \
+                 mock.patch.object(K, 'guard_family', return_value={}), \
+                 mock.patch.object(A, 'canonical_inputs', return_value={}), \
+                 mock.patch.object(S, 'build', side_effect=build):
+                records, out = SE.search_region([f.winner], tu_hint=A.tu_key(f.t), delta=f.path, quiet=True)
+                self.assertEqual(calls, builds)
+                summary = out['summaries'][0]
+                receipt = K.read_receipt(out['result_file'])
+                self.assertEqual(receipt['manifest_delta']['located'][0]['functions'], {f.sym: f.rva})
+                self.assertEqual(receipt['manifest_delta']['folded'][0]['shared'], {f.folded: [f.label]})
+                if refused:
+                    self.assertEqual((records, summary['stage'], summary['safe']), ([], None, None))
+                    self.assertRegex(summary['error'], 'not rows of their object.*' + f.folded)
+                    self.assertNotIn(f.sym, summary['error'])
+                else:
+                    self.assertEqual((out['manifest_delta']['located'], out['manifest_delta']['folded']), (1, 1))
+                    self.assertEqual((summary['error'], summary['safe'], summary['counts'][f.mod]['newly_strict']), (None, True, 2))
+                    self.assertEqual(sorted(r['function'] for r in records if r['modules'][f.mod]['status'] in A.STRICT
+                                            and r['function'] in (f.sym, f.folded)), sorted([f.sym, f.folded]))
 
     def test_rename_with_stubbed_builds(self):
         ledger = L.load()
