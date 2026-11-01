@@ -2616,13 +2616,13 @@
     "d3d.ren": {
      "ours_DrawDebugModelBounds_269b0": "0x269b0",
      "ours_ClipLineSegment": "0x26120",
-     "ours_DrawModelDebugEdge_28370": "0x28370",
+     "ours_DrawModelDebugPerimeterEdge": "0x28370",
      "MatVMul_InPlace_H": "0x26080"
     },
     "d3d.ren@sdk24.2a": {
      "ours_DrawDebugModelBounds_269b0": "0x24950",
      "ours_ModelDebugClipSegment": "0x23fb0",
-     "ours_DrawModelDebugEdge_28370": "0x26390"
+     "ours_DrawModelDebugPerimeterEdge": "0x26390"
     }
    },
    "include_dirs": [
