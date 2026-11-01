@@ -1137,6 +1137,7 @@ consolecommands.obj	?con_Quit@@YAXHQAPAD@Z	0x178c0	16	EXACT_MATCH	recon/engine/u
 consolecommands.obj	?con_RangeBind@@YAXHQAPAD@Z	0x173d0	192	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_RangeScale@@YAXHQAPAD@Z	0x17500	144	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_RebindTextures@@YAXHQAPAD@Z	0x17960	32	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
+consolecommands.obj	?con_RenderCommand@@YAXHQAPAD@Z	0x176a0	32	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_ResizeScreen@@YAXHQAPAD@Z	0x17750	192	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_RestartConsole@@YAXHQAPAD@Z	0x176c0	16	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?con_RestartRender@@YAXHQAPAD@Z	0x176d0	128	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp

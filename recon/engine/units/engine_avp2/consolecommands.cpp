@@ -13,6 +13,7 @@
 #include "dhashtable.h"
 #include "clientmgr_lt1.h"
 #include "render_host_lt1.h"
+#include "render.h"
 
 
 #include "dsys.h"
@@ -307,7 +308,8 @@ void con_UpdateServer(int argc, char *argv[])
 // Seed function: con_RenderCommand from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
 void con_RenderCommand(int argc, char *argv[])
 {
-	g_Render.RenderCommand(argc, argv);
+	if(r_GetRenderStruct())
+		r_GetRenderStruct()->RenderCommand(argc, argv);
 }
 
 // Seed function: con_RestartConsole from assets/external/gh_avp2_recon/src/client/consolecommands.cpp.
@@ -462,8 +464,8 @@ void con_SoftSky(int argc, char *argv[])
         _AddSoftSkyTexture(pClientMgr, 4, argv[0], "_bk.dtx");
         _AddSoftSkyTexture(pClientMgr, 5, argv[0], "_fr.dtx");
     }
-    if(g_Render.m_bInitted)
-        g_Render.SetSoftSky((SharedTexture **)pClientMgr->m_Unk_101C);
+    if(r_IsRenderInitted())
+        r_GetRenderStruct()->SetSoftSky((SharedTexture **)pClientMgr->m_Unk_101C);
 }
 
 // Target helper at RVA 0x17a70; native name is supported by the Shogo Mac sibling symbol.
