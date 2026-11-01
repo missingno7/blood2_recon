@@ -8,10 +8,10 @@ The living strategy is `docs/STRATEGY.md`.
 
 | Image | Start of campaign | Now | Change |
 |---|---|---|---|
-| Client.exe | 2,244 / 344,986 B | 2,267 / 355,642 B | +23 / +10,656 B |
-| Server.dll | 1,651 / 188,186 B | 1,661 / 188,599 B | +10 / +413 B |
-| d3d.ren | 352 / 194,784 B | 369 / 219,168 B | +17 / +24,384 B |
-| d3d.ren@sdk24.2a (reference) | 247 / 76,576 B | 255 / 84,752 B | +8 / +8,176 B |
+| Client.exe | 2,244 / 344,986 B | 2,273 / 355,786 B | +29 / +10,800 B |
+| Server.dll | 1,651 / 188,186 B | 1,670 / 188,895 B | +19 / +709 B |
+| d3d.ren | 352 / 194,784 B | 371 / 229,184 B | +19 / +34,400 B |
+| d3d.ren@sdk24.2a (reference) | 247 / 76,576 B | 256 / 84,816 B | +9 / +8,240 B |
 | soft.ren / soft SDK / softsnd / ima | 154 / 139 / 182 / 90 | unchanged | |
 
 No strict row was lost; every promotion went through the full three-build all-eight gate.
@@ -27,6 +27,12 @@ SDK unchanged from 22:35. Since then:
 - three maintenance promotions moved bodies toward native: r_ProjectWithBias2's identity (the biased template is
   43 bytes off), r_DrawSprite's per-corner form (554 B), and r_DrawModelShadows' move into the backend unit
   (2,802 -> 1 differing byte).
+Then, by 05:30:
+- r_DrawModelShadows (3,408 B) closed with the signed LOD global and the shadow count after the array constructors.
+- r_DrawModelTrisClipped (6,608 B) closed through the ICL operation-id model (ICL-LOC-04: typed model reads).
+- The new locate_functions op published 16 duplicate-copy locators: Client +6, Server +9, SDK +1.
+Distinct now: Client 2,123 (+29, +10,576 B), Server 1,500 (+14, +704 B), d3d.ren 294 (+12, +32,368 B), SDK 235
+(+6, +7,552 B). The include-spelling hypothesis for the Client-only rows is falsified (lanes/opus-spell.txt).
 
 ## What closed, and why (shared causes first)
 
