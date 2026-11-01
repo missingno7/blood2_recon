@@ -194,10 +194,11 @@ static D3DDeviceNode* d3d_FindDevice(char *pName)
 	return 0;
 }
 
-// RESIDUE (d3d.ren and soft.ren, 2.1 and SDK 24.2a): the binaries place the success block of the requested-device
-// search before the try-all loop (d3d.ren -O1 also materializes the inlined FindDevice's 'not found' result: mov ebx,0;
-// test); everything else is identical (the forms tried: docs/seed_pass/renderer_phase2.md). soft.ren (RENDERER_SOFT):
-// the same function with the software renderer's settings (pixeldouble, d3dmmx / d3drgb), compiled with -Qrcd.
+// OURS: assignment in the FindDevice condition retains the native inlined zero-result join.
+// Testing the assigned successful device puts that copy before the fallback scan; the two
+// D3D images still have an extra pointer test / different branch direction (18 bytes each).
+// Original condition spelling is uncertain. Soft renderer behavior is retained; strict claims
+// require the ordinary renderer search and the integrator's publication gate.
 int d3d_Init(RenderStructInit *pInit)
 {
 	char *pWindowed;
@@ -249,12 +250,10 @@ int d3d_Init(RenderStructInit *pInit)
 	pName = pInit->m_Mode.m_InternalName;
 	if(pName[0])
 	{
-		pTest = d3d_FindDevice(pName);
-		if(pTest)
+		if((pTest = d3d_FindDevice(pName)) != 0)
 		{
-			if(d3d_InitDevice(pTest, pInit))
+			if(d3d_InitDevice(pTest, pInit) && (pDevice = pTest))
 			{
-				pDevice = pTest;
 				goto Found;
 			}
 			else
