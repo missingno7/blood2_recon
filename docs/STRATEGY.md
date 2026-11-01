@@ -124,7 +124,43 @@ with_rvas keeps one manifest key; drivers try/scan include dirs; sqlite catalog 
   Re-enter with the genuine prototypes for those four functions (render.h in the AVP2/Jupiter ancestry).
   Candidates: candidates/luna-order/render*.cpp.
 
-## Workstreams (next)
+## Workstreams (next) — resumable handoff, 2026-11-01 ~13:45
+
+Workers are Codex-only (routing v9): Luna xhigh by default, Sol 6.1 high for hard or structural work. Resume a
+lane with `cx.py run --resume <session>`; its folder under candidates/ has a REPORT.
+
+Running at handoff (their results go through review, then promote.py):
+- sol-x87: the Server.dll x87 operand-order family (8 rows, 4..36 B; shared cause).
+- sol-sdk-2: the four smallest SDK near-misses (AssignWorldPolyLightmap 6 B, BlendFrameVertices 14 B,
+  r_DrawPanningSkyPolies 17 B, the moved SDK hook dispatcher 33 B).
+
+Done 2026-11-01 (see the campaign report). The delta toolkit grew from these:
+- locate_functions (with `folded`), per-module moves and renames, template definitions, renames to overloads;
+- drop_modules, declare_not_linked, the line-ending churn refusal, c2trace --suite drivers.
+The ICL compiler model (operation ids, CSE emission order, literal pool) closed several d3d.ren rows.
+
+Next, in order of expected yield:
+1. Retail d3d.ren, 10 CODE_DIFFERS rows. Most are parked on one precise mechanism each:
+   - DrawModelBody: 27 B, a -2 CSE window.
+   - r_DoModelDrawing: 829 B, PRE keeps the list head.
+   - r_DrawSprite: code exact, one unread literal.
+   - d3d_Init: 18 B, an extra pointer test.
+   - ShadowGeometry: 2 B.
+   - InterpolateDVertices: 6 B, store order.
+   - r_InitFrame: multi-region.
+   - CreateOptimizedTiles: 662 B.
+   - BuildLightmap: an owner decision on the asm helper.
+   Re-enter only with new evidence for the named mechanism.
+2. SDK (reference) rows whose retail twins are strict. These are productive with SDK-only D3D_SDK242 forms; the
+   remaining ones are frame- or dataflow-distant (hundreds of bytes).
+3. Engine (Client/Server). The 49 Server-strict Client rows stay blocked on per-image context. Falsified: include
+   spellings, uniform shifts, A1 key order, and the header-completion branch as it stands. The 5 remaining
+   clientde_impl_sys rows have falsifiers in lanes/luna-cis2 (candidates/luna-cis2/REPORT.md).
+   ima.dll's 3 rows: count context and key order are both ruled out.
+4. Hygiene: the 11 undecided d3d.ren identity rows and 161 undecided engine identity rows lack the evidence for a
+   locator or a declaration (lanes luna-identity, luna-engine-identity).
+
+Older workstream notes (2026-10-31), partly superseded by the above:
 
 0. Running 2026-11-01:
    - Duplicate-copy locators (luna-locmap, sonnet-locate).
