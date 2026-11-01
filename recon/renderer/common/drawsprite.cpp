@@ -802,8 +802,9 @@ inline void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, flo
 inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused);
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
 
-// OURS name; B2 0x30870..0x32c31 (inline, expanded into r_DrawSprite): a camera-facing sprite, the sibling of the
-// rotatable body with the same arguments. The quad is built around the camera-space position (texture size times the
+// OURS name (the Shogo Mac/Linux renderers name this body r_DrawSpriteObjectParams, same six arguments); B2
+// 0x30870..0x32c31 (inline, expanded into r_DrawSprite): a camera-facing sprite, the sibling of the rotatable body with
+// the same arguments. The quad is built around the camera-space position (texture size times the
 // FOV scale and the object's scale; glow sprites shrink near the camera), lit and fogged, frustum-clipped in camera
 // space and projected (with a depth bias for FLAG_SPRITEBIAS). Expanded inline, its call sites are decided in source
 // order: the bind, the colour (with the light-grid sample) and the clip expansion fit the budget, after which the
@@ -849,29 +850,32 @@ static inline void r_DrawBillboardSprite(ViewParams *pParams, SpriteInstance *pI
 
     r_SpriteColor(pInstance, (TLRGB *)&color, &vCameraPos);
 
-    verts[0].tu = uMin;
-    verts[0].tv = vMin;
-    verts[0].m_Vec.Init(vCameraPos.x - halfX, vCameraPos.y + halfY, vCameraPos.z);
+    // Corner fill in the statement order of the Shogo Mac r_DrawSpriteObjectParams (CodeWarrior keeps it literal):
+    // position (component stores, no _CVector::Init call), SetTCoordsRaw (a TLVertex member call there), colour,
+    // specular as a 32-bit copy. Binary evidence (B2 d3d.ren 0x316d8..0x31893): the texture-coordinate stores through the
+    // member's `this` are scheduled first and keep the camera position re-read per corner, while the direct component,
+    // colour and specular stores do not hold back the clip dispatcher's g_ClipMask/g_pClipVerts loads. Init and a
+    // whole-RGBColor specular copy (the earlier forms) both pin those loads behind the fill. OURS: the specular spelling
+    // through the union member.
+    VEC_SET(verts[0].m_Vec, vCameraPos.x - halfX, vCameraPos.y + halfY, vCameraPos.z);
+    verts[0].SetTCoordsRaw(uMin, vMin);
     verts[0].color = color;
-    verts[0].specular = fogColor;
+    verts[0].specular.color = fogColor.color;
 
-    verts[1].tu = uMax;
-    verts[1].tv = vMin;
-    verts[1].m_Vec.Init(vCameraPos.x + halfX, vCameraPos.y + halfY, vCameraPos.z);
+    VEC_SET(verts[1].m_Vec, vCameraPos.x + halfX, vCameraPos.y + halfY, vCameraPos.z);
+    verts[1].SetTCoordsRaw(uMax, vMin);
     verts[1].color = color;
-    verts[1].specular = fogColor;
+    verts[1].specular.color = fogColor.color;
 
-    verts[2].tu = uMax;
-    verts[2].tv = vMax;
-    verts[2].m_Vec.Init(vCameraPos.x + halfX, vCameraPos.y - halfY, vCameraPos.z);
+    VEC_SET(verts[2].m_Vec, vCameraPos.x + halfX, vCameraPos.y - halfY, vCameraPos.z);
+    verts[2].SetTCoordsRaw(uMax, vMax);
     verts[2].color = color;
-    verts[2].specular = fogColor;
+    verts[2].specular.color = fogColor.color;
 
-    verts[3].tu = uMin;
-    verts[3].tv = vMax;
-    verts[3].m_Vec.Init(vCameraPos.x - halfX, vCameraPos.y - halfY, vCameraPos.z);
+    VEC_SET(verts[3].m_Vec, vCameraPos.x - halfX, vCameraPos.y - halfY, vCameraPos.z);
+    verts[3].SetTCoordsRaw(uMin, vMax);
     verts[3].color = color;
-    verts[3].specular = fogColor;
+    verts[3].specular.color = fogColor.color;
 
     pVerts = verts;
     nVerts = 4;

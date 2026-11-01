@@ -6,6 +6,8 @@
 #define __3D_OPS_H__
 
 // Blood II reconstruction: LT1 (2.0/2.1 d3d.ren) form of the Jupiter tools/shared/engine 3d_ops.h vertex types.
+// TLVertex includes the texture-coordinate accessors (vertextcoord.h) as the Jupiter tools/shared/engine 3d_ops.h does;
+// the Shogo Mac renderer shows the members TLVertex::SetTCoords, SetTCoordsRaw, TU and TV out of line.
 
 // The formats for the vertices.
 #define BASE_TLVERTEX_FORMAT (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_SPECULAR)
@@ -49,6 +51,8 @@ class TLVertex
 		};
 
 		RGBColor specular;
+
+		#include "vertextcoord.h"
 
 		float tu, tv;
 };

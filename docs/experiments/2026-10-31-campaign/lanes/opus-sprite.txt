@@ -1,0 +1,65 @@
+Lane opus-sprite (hard tier, Claude Opus 5.5), 2026-11-01. Retail d3d.ren r_DrawSprite (drawsprite.obj, ICL 3.0 -O2 -Qip).
+Canonical base: recon/renderer/common/drawsprite.cpp 0d20a4a6.. (the brief's recon/renderer/d3d/ path does not exist).
+Only the search.py receipt was written outside candidates/opus-sprite/. No promote, no git, no sub-agents.
+
+RESULT: no strict row; best safe candidate 876 -> 554 differing bytes, every instruction shape now native.
+  receipt: recon/results/20261101T024820654676Z-opus-sprite-18c7d1a46c19.json  (round-1.json)  safe: true,
+           whole-module/regression-checked. d3d.ren 14 strict retained, r_DrawSprite improved; soft.ren 3, SDK d3d 2,
+           SDK soft 2 retained, no other change. "regressed" = drawsprite.obj ?Init@?$_CVector@M@@QAEXMMM@Z [missing]:
+           the UNPROVEN, unlocated 32-byte COMDAT copy is no longer emitted (the billboard no longer calls Init).
+  candidate: candidates/opus-sprite/final/patch.json (mkpatch; base hashes pinned) =
+           final/drawsprite.cpp (LF) + final/3d_ops.h (CRLF, +#include "vertextcoord.h" in TLVertex) +
+           final/vertextcoord.h (new, CRLF)
+  promote (maintenance, no strict gain):
+    python scripts/agent/promote.py --suite renderer --patch --tu drawsprite.obj candidates/opus-sprite/final/patch.json --allow-neutral
+
+MEASUREMENTS (scratch compare, tools/rc.py + tools/shape.py, full native extent stub+body 0x307b0, 9392 B)
+  canonical   9392 B / 876 differing / first +0x43d / 1903 of 2241 insns matched / 136 insns in shape regions
+  VEC_SET fill, RGBColor specular copy           858 / 1927 matched
+  + TLVertex::SetTCoordsRaw                       803 / 1946
+  + specular as 32-bit member copy (final)        554 / 1962; 0 shape regions (the 12 "shape" insns left are
+                                                  [ebp+reg*4-disp] array displacements); frame 0x920 unchanged
+  Other drawsprite.obj rows in all four images: identical code (objects differ only in the .file path/timestamp).
+
+WHAT CLOSED THE SCHEDULE (genuine statement evidence)
+  - Shogo Linux glx.ren names the billboard r_DrawSpriteObjectParams(ViewParams_t*, SpriteInstance_t*, _CVector*,
+    float, float, SharedTexture*) (2294 B), the colour r_GetSpriteColor, the fog r_GetSpecularFromPoint, and
+    r_DrawSprite / r_DrawRotateableSprite. The Shogo Mac (CodeWarrior, literal) body gives the order: MatVMul,
+    r_GetSpecularFromPoint(&pInstance->m_Pos,..), near-z return, (dead sqrt of the camera distance), r_SetTexture,
+    width/height, UV bounds, half sizes, glow, r_GetSpriteColor, then per corner: x/y/z component stores (no
+    _CVector::Init call), TLVertex::SetTCoordsRaw(u,v), colour, specular (lwz/stw 32-bit copy); pVerts/nVerts;
+    if(!r_ClipPoly(g_ClipMask,..)) return; bias / r_ProjectPoints3; draw.
+  - Shogo Mac TLVertex members SetTCoords/SetTCoordsRaw (two float stores each), TU, TV; the Jupiter
+    tools/shared/engine 3d_ops.h (ancestor of our 3d_ops.h) includes vertextcoord.h inside TLVertex. The candidate
+    adds that header (non-Glide branch only) instead of a TU-local helper.
+  - Mechanism (PCG pre-schedule IL, -mP3OPT_show_debug_trace): Init's stores (through this) and the RGBColor struct
+    copy carry dependence edges to the inlined dispatcher's g_ClipMask/g_pClipVerts loads, so ours stored the whole
+    quad before them; native loads them right after the UV stores. Direct component/colour/32-bit specular stores have
+    no such edge; the SetTCoordsRaw stores through this are the barrier that keeps cam.x/y re-read per corner (without
+    them ICL CSEs cam.x-halfX across corners: 5271 B). Statement order alone is inert (Mac order with Init: 876).
+
+REMAINING RESIDUE (554 B, displacement only: ICL-LOC-04/05 packet order)
+  native order (automatic offset): verts 0x104, fog, camera, near 0x194, left, top, RIGHT 0x3ec, BOTTOM 0x4b4,
+  colour 0x57c, cursor, count, rounding results/c/lightRGB/add, fSamplePt 0x5bc, ySamples 0x5c8, gridCoords 0x5e0,
+  xySamples 0x5ec, samples 0x604, finalColor, vInv, clip pOut/pVerts/nVerts 0x67c, far 0x688, then the right/bottom/
+  far/near/left/top ClipExtra rounding packets. Ours: right/bottom (and their rounding packets) after the clip locals,
+  light sample fSamplePt, samples, gridCoords, ySamples, xySamples.
+  Mechanism found (tmp/best_pre2.txt vs tmp/best_pre3.txt): every array/field VOGEN is hoisted into r_DrawSprite's
+  entry block; phase 2 deletes the block and re-emits its address constants, each taking the VOGEN id that sits 3
+  places later in the entry-block order ([2,1,63] fill the gap: x<-2, y<-1, z<-63, colour<-x's 170, ...,
+  near<-178, left<-188, top<-191, right<-near's 1604 ...). A uniform offset of 5 instead of 3 reproduces BOTH native
+  orders exactly (right<-188, bottom<-191 below colour 256; far<-1604 after the clip locals; light sample ySamples
+  748 < gridCoords 756 < xySamples 841 < samples). So the original has two more entry-block statements/re-emitted
+  extras ahead of the address constants; that construct is not identified.
+  Inert for the packet order (code identical, 554): camera declared before verts; Shogo light-sample declaration
+  order (fSamplePt, vInv, finalColor, samples, ySamples, xySamples); dead VEC_DIST(pInstance->m_Position,
+  pParams->m_Position) after the near-z test (Shogo Mac+Linux and AVP2 have it; ICL drops it, ids shift +38 only,
+  not kept in the candidate); fog sampled at &pInstance->m_Position; early-return clip form. Worse: pointer-based
+  fill (5374), extra aggregate temporaries in the light sample (diagnostic only, 6303/6416).
+  Next discriminator: trace the entry-block delete/re-emit of r_DrawSprite (sol-slots GDB tracer, ids > 55) to name
+  the 3 current extras, then look for the genuine construct (r_DrawSprite entry statements or dispatcher
+  objects, cf. Shogo DoClip<NearZClip,..> functor arguments) that adds two.
+
+FILES: final/ (candidate + patch.json), base/ (canonical copy), var/<name>/ and var_*.py (variants), tools/ (rc.py,
+  shape.py, dispmap.py, packets.py, pcgblock.py, var.py, elfdis.py, macdis.py with skipdata), tmp/ (Shogo glx/Mac
+  disassembly, IR dumps, receipt expansion, search log), obj/ (objects, graph/PCG logs), round-1.json.
