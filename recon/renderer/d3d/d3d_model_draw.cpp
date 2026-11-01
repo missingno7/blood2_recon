@@ -7,10 +7,16 @@
 // symbol table (GCC 2.95): r_DrawTheModelTris(int,int,int) calls r_DrawModelTrisBiased / r_DrawModelTrisClipped
 // <TLVertex>(int, GetTCoords, GetTCoordsRaw, GetSpecular, TLVertex&) twice each with (Env_GetTCoords, ...,
 // Null_GetSpecular) or (Normal_GetTCoords, ...) and r_DrawModelTrisUnclipped once; B2 passes the same UV callback in
-// both slots. This unit holds the templates, the callbacks, the colour shift and the triangle submission; the clipper
-// instances and the r_ProjectWithBias copy stay in d3d_clip.cpp under their OURS labels until their template
-// identities (DoClip<NearZClip,TLVertex> ..., r_ProjectWithBias<TLVertex>) can be corrected together with every
-// d3d_clipper.h consumer. The SDK software build compiles only the colour shift here (not linked there).
+// both slots. This unit holds the templates, the callbacks, the colour shift and the triangle submission. The retail
+// build (not D3D_SDK242) also holds the object's native instance sequence, in the order of the image: Biased, Clipped,
+// the out-of-line copy of r_DrawModelTrisUnclipped<TLVertex> (nothing calls it and the image does not have it; its 0.7
+// is the pool entry at 0x5701c), the six DoClip<C,TLVertex> instances (0x40a0..0x4e30), the
+// r_ProjectWithBias2<TLVertex,TCoord_NoTranslate> instance (0x50f0), the out-of-line Indexed copy (likewise absent from
+// the image), the shift, the callbacks and r_DrawTheModelTris (lane sonnet-meshsubmit, unit-A package). d3d_clip.cpp
+// still defines the plain ClipNear..ClipFar and r_ProjectWithBias2 rows (identical bytes at the same addresses: twin
+// identities, the accepted rows stay protected) until the per-module identity migration is possible (REPORT.txt).
+// The SDK build keeps the earlier form of this file. The SDK software build compiles only the colour shift here (not
+// linked there).
 #ifdef RENDERER_D3D
 #include <stddef.h>
 #include "r_slots.h"
@@ -155,9 +161,8 @@ extern ViewParams g_ViewParams;                    // B2 +0x5255c
 extern int g_CV_FogEnable;                         // B2 +0x52bd8
 extern int g_nModelTrisDrawn;                      // B2 +0x52a04
 
-// LT1 plane tests and the six shared clippers (d3d_clipper.h forms; the clippers are the out-of-line DoClip
-// instances 0x40a0..0x4e30 in d3d_clip.cpp, called here). OURS packaging: the tests are restated because the header
-// offers them only together with the clipper bodies.
+// LT1 plane tests (d3d_clipper.h forms). OURS packaging: the tests are restated because the header offers them only
+// together with the clipper bodies.
 #define NEARTEST(v)		(!((v).z < g_NearZ))
 #define FARTEST(v)		(!((v).z > g_FarZ))
 #define LEFTTEST(v)		(!(-(v).z >= (v).x))
@@ -167,6 +172,11 @@ extern int g_nModelTrisDrawn;                      // B2 +0x52a04
 
 extern float g_NearZ, g_FarZ;                      // B2 +0x525e4/+0x525ec
 extern TLVertex *g_pClipVerts;                     // B2 +0x52558
+
+#ifdef D3D_SDK242
+// SDK image (ICL 2.4): unchanged from the previous revision of this file. The clippers are the extern d3d_clip.cpp
+// functions (the SDK image places them in a unit of their own, 0x97b0..) and so is the projection (the SDK image inlines
+// it into its biased template).
 int ClipNear(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
 int ClipLeft(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
 int ClipTop(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
@@ -178,6 +188,7 @@ int ClipFar(TLVertex *pUnused, TLVertex *&pVerts, int &nVerts, TLVertex *&pOut);
 // there as a plain function). B2 passes no texture-coordinate translator (fourth dword 0).
 class TCoord_NoTranslate;
 extern void r_ProjectWithBias2(TLVertex *pDest, DVector *pSrc, float fBias, TCoord_NoTranslate *pTCoords);
+#define r_ProjectWithBias(pOut, pIn, bias) r_ProjectWithBias2((pOut), (pIn), (bias), NULL)
 
 // The d3d_clipper.h d3d_ClipPolygon sequence (genuine r_ClipPoly shape), inline here.
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
@@ -207,6 +218,38 @@ inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 	*pnVerts = nVerts;
 	return 1;
 }
+
+#else
+// Retail (ICL 3.0) unit A: the six clippers are the native template instances DoClip<C,TLVertex> and the projection is the
+// instance r_ProjectWithBias2<TLVertex,TCoord_NoTranslate>, called through the one-line wrapper r_ProjectWithBias<TLVertex>
+// (lane sonnet-meshsubmit; measured against B2: the instances, both model templates and r_DrawTheModelTris byte-equal,
+// the object's .data1 pool equal to 0x57000..0x5704f). Genuine names: the Sudden Attack 3d_ops.h (the later engine revision,
+// assets/external/gh_suddenattack/code/Johnson_Engine/Tools/shared/engine/3d_ops.h: template DoClip<C,V>, the plane
+// classes NearZClip, LeftClip, TopClip, RightClip, BottomClip, FarZClip, r_ClipPoly with the order near, left, top,
+// right, bottom, far) and the Shogo Mac symbols r_ProjectWithBias<TLVertex> (a 36-byte wrapper) and
+// r_ProjectWithBias2<TLVertex,TCoord_NoTranslate>. The definitions of the clip classes, DoClip and d3d_ClipPolygon follow
+// r_DrawTheModelTris (OURS packaging, see there).
+inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
+
+// Shogo Mac SW-Renderer: TCoord_NoTranslate is the texture-coordinate policy of r_ProjectWithBias2 (its
+// HandleTCoords<TLVertex> is an empty 4-byte method there). B2 passes no translator (the fourth dword is 0) and 0x50f0
+// never reads it, so the type is only named here (measured: defining the empty method changes nothing).
+class TCoord_NoTranslate;
+
+template<class T, class TC>
+void r_ProjectWithBias2(T *pDest, DVector *pSrc, float fBias, TC *pTCoords);
+
+// Shogo Mac r_ProjectWithBias<TLVertex>: the thin wrapper the model templates call. It keeps the projection out of line:
+// ICL -Qip inlines a callee that is not declared inline only at call sites inside a loop, or when the callee itself has
+// a loop or at most 15 statements and expressions (mcpcom -mIPOPT_trace=3; ICL-INL-01/02), and the call inside this
+// wrapper is analysed in the wrapper, not in the template's loops. Calling the template instance from the loops
+// directly inlines it into the biased template (measured: 0x1000 grows from 5,840 to 7,008 bytes).
+template<class V>
+inline void r_ProjectWithBias(V *pOut, DVector *pIn, float bias)
+{
+	r_ProjectWithBias2<V, TCoord_NoTranslate>(pOut, pIn, bias, NULL);
+}
+#endif
 
 #define MODEL_MAX_VERTS 1500
 
@@ -327,7 +370,7 @@ inline void r_MaskVertColors(V *pVerts, uint32 nVerts)
 
 #define SETUP_BIASED_VERT(i) \
 	pSrc = pVerts[i]; \
-	r_ProjectWithBias2(pVert, &pSrc->m_Vec, 7.0f, NULL); \
+	r_ProjectWithBias(pVert, &pSrc->m_Vec, 7.0f); \
 	pVert->color = pSrc->color; \
 	fnTCoords(pVert, pSrc, &pUVs[i]); \
 	fnSpecular(pVert, pSrc); \
@@ -421,7 +464,7 @@ void ours_ModelFallback_01000(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 						for(pProj=pClipVerts; pProj < pProjEnd; pProj++)
 						{
 							vTemp = pProj->m_Vec;
-							r_ProjectWithBias2(pProj, &vTemp, 7.0f, NULL);
+							r_ProjectWithBias(pProj, &vTemp, 7.0f);
 						}
 
 						if(pVert + (nClipVerts-2)*3 >= pEndVert)
@@ -555,11 +598,11 @@ void ours_ModelFallback_026d0(int bDecal, void (__fastcall *fnTCoords)(V *, V *,
 // OURS: written-unproven statement forms beyond those measured. Measured against B2 0x5250 (lane sonnet-meshsubmit):
 // the vertex base, the node-visibility table and the pseudo-index table are locals set before the index loop (B2 keeps
 // them in edi/esi/ebp across the loop and passes the base to every DrawIndexedPrimitive); the colour mask is the
-// shared r_MaskVertColors; the decal pass restores the texture blend to MODULATEALPHA. POOL-SAFE VARIANT: here the
-// vertex base is assigned before the visibility and pseudo-index tables, which leaves exactly two spill homes around
-// the colour-mask loop swapped (8 bytes); assigned last (candidates/sonnet-meshsubmit/d3d_model_draw.cpp) the body is
-// byte-equal to B2, but a byte-equal 0x5250 binds this object's .data1 pool at 0x57030 while the accepted
-// r_DrawModelTrisClipped binds it at 0x57000 (see REPORT.txt).
+// shared r_MaskVertColors; the decal pass restores the texture blend to MODULATEALPHA. The vertex base is assigned last
+// (that order fixes the two spill homes around the colour-mask loop). With it r_DrawTheModelTris is byte-equal to B2,
+// and its 0.7 pool entry then sits at the native offset 0x4c of the unit's .data1 only together with the native
+// instance sequence of the retail build (REPORT.txt, pool bijection); that is why the previous revision, which had no
+// such sequence, assigned the base earlier (8 bytes off).
 template<class V>
 inline int r_DrawModelTrisUnclippedIndexed(int bDecal, V &dummy)
 {
@@ -591,9 +634,14 @@ inline int r_DrawModelTrisUnclippedIndexed(int bDecal, V &dummy)
 	pIndex = ours_ModelIndexBuffer;
 	pTri = MESH_MODEL()->facesA4 + ours_ModelFrame * 2;
 	nTris = MESH_MODEL()->faceCountA0 - ours_ModelFrame * 2;
-	pBase = (V*)ours_ModelBuffer94A;
+#ifdef D3D_SDK242
+	pBase = (V*)ours_ModelBuffer94A;			// SDK: the earlier order (not measured against the SDK image)
+#endif
 	pVisible = ours_ModelNodeVisibility;
 	pPseudoIndices = (V**)ours_ModelBuffer94B;
+#ifndef D3D_SDK242
+	pBase = (V*)ours_ModelBuffer94A;
+#endif
 	while(nTris)
 	{
 		if((signed char)pVisible[pTri->m_iNode])
@@ -642,9 +690,15 @@ inline int r_DrawModelTrisUnclippedIndexed(int bDecal, V &dummy)
 }
 
 // Unclipped submission (glx.ren r_DrawModelTrisUnclipped<TLVertex>, inlined twice into B2 0x5250): the indexed route
-// when indexed drawing is on and its index buffer is available, else the streamed route below.
+// when indexed drawing is on and its index buffer is available, else the streamed route below. Retail: an ordinary
+// (not inline) template, so the unit also emits an out-of-line instance that nothing calls (the linker dropped it; its
+// 0.7 is the pool entry at 0x5701c of the native unit). The template has a loop, which is what lets ICL inline it at
+// the two sites of r_DrawTheModelTris. The SDK build keeps the inline spelling of the previous revision.
 template<class V>
-inline void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UVPair_t *),
+#ifdef D3D_SDK242
+inline
+#endif
+void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V *, V *, UVPair_t *),
 	void (__fastcall *fnTCoordsRaw)(V *, V *, UVPair_t *), void (__fastcall *fnSpecular)(V *, V *), V &dummy)
 {
 
@@ -704,6 +758,30 @@ inline void r_DrawModelTrisUnclipped(int bDecal, void (__fastcall *fnTCoords)(V 
 	}
 }
 
+#ifndef D3D_SDK242
+// B2 0x50f0: r_ProjectWithBias2<TLVertex,TCoord_NoTranslate> (genuine name: Shogo Mac symbol). OURS: the body is the one
+// written in d3d_clip.cpp as a plain function (d3d.ren 2.1 instructions); ICL 3.0 decorates a function-template instance
+// like a plain function, so both have the same symbol. Defined here so that the instance belongs to the unit: it is
+// requested when the biased template is instantiated at the end of the unit, after the DoClip instances (the position
+// of this definition before r_DrawTheModelTris was measured).
+template<class T, class TC>
+void r_ProjectWithBias2(T *pDest, DVector *pSrc, float fBias, TC *pTCoords)
+{
+    DMatrix *pMatrix = &g_ViewParams.m_DeviceTimesProjection;
+    float zBiased = pSrc->z + fBias;
+    float wBiased = 1.0f / (pMatrix->m[3][0] * pSrc->x + pMatrix->m[3][1] * pSrc->y + pMatrix->m[3][2] * zBiased + pMatrix->m[3][3]);
+    float w = 1.0f / (pMatrix->m[3][0] * pSrc->x + pMatrix->m[3][1] * pSrc->y + pMatrix->m[3][2] * pSrc->z + pMatrix->m[3][3]);
+    DVector vProjected(
+        (pMatrix->m[0][0] * pSrc->x + pMatrix->m[0][1] * pSrc->y + pMatrix->m[0][2] * pSrc->z + pMatrix->m[0][3]) * w,
+        (pMatrix->m[1][0] * pSrc->x + pMatrix->m[1][1] * pSrc->y + pMatrix->m[1][2] * pSrc->z + pMatrix->m[1][3]) * w,
+        (pMatrix->m[2][0] * pSrc->x + pMatrix->m[2][1] * pSrc->y + pMatrix->m[2][2] * zBiased + pMatrix->m[2][3]) * wBiased);
+    pDest->m_Vec.z = vProjected.z;
+    pDest->rhw = wBiased;
+    pDest->m_Vec.x = vProjected.x;
+    pDest->m_Vec.y = vProjected.y;
+}
+#endif
+
 // B2 0x5250 (glx.ren r_DrawTheModelTris(int, int, int)). OURS label kept: d3d_model_backend.cpp calls it under this
 // name (identity rename pending with that caller). Formal 0: decal second pass; formal 1: environment-mapped UVs;
 // formal 2 is not read by this body.
@@ -733,5 +811,191 @@ void ours_ModelMeshSubmit_05250(uint32 bDecal, uint32 bEnvMap, uint32 unusedThir
 			r_DrawModelTrisUnclipped(bDecal, Normal_GetTCoords, Normal_GetTCoordsRaw, d3d_CopyNoExtra, dummy);
 	}
 }
+
+#ifndef D3D_SDK242
+
+extern int g_nClipTests;                           // B2 +0x529f8 (common_draw.cpp)
+
+// The six plane classes (Sudden Attack 3d_ops.h names and shape: static Test and Clip). B2's clippers take the empty class
+// object by reference and never read it (the unread first argument of the earlier ClipNear form). The tests are the LT1
+// forms above; each Clip is the d3d_clipper.h intersection of its plane, written from the binary (the later engine
+// revision guards the divisor with CLIP_EPSILON and reads the near plane from the view params; B2 does neither).
+class NearZClip
+{
+public:
+	static int Test(DVector &pt) { return NEARTEST(pt); }
+	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
+	{
+		float t = (g_NearZ - pt1.z) / (pt2.z - pt1.z);
+		out.x = pt1.x + t * (pt2.x - pt1.x);
+		out.y = pt1.y + t * (pt2.y - pt1.y);
+		out.z = g_NearZ;
+		return t;
+	}
+};
+
+class LeftClip
+{
+public:
+	static int Test(DVector &pt) { return LEFTTEST(pt); }
+	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
+	{
+		float z;
+		float t = -(pt1.x + pt1.z) / ((pt2.x - pt1.x) + pt2.z - pt1.z);
+		out.y = pt1.y + t * (pt2.y - pt1.y);
+		z = pt1.z + t * (pt2.z - pt1.z);
+		out.z = z;
+		out.x = -z;
+		return t;
+	}
+};
+
+class TopClip
+{
+public:
+	static int Test(DVector &pt) { return TOPTEST(pt); }
+	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
+	{
+		float z;
+		float t = -(pt1.y - pt1.z) / ((pt2.y - pt1.y) - pt2.z + pt1.z);
+		out.x = pt1.x + t * (pt2.x - pt1.x);
+		z = pt1.z + t * (pt2.z - pt1.z);
+		out.z = z;
+		out.y = z;
+		return t;
+	}
+};
+
+class RightClip
+{
+public:
+	static int Test(DVector &pt) { return RIGHTTEST(pt); }
+	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
+	{
+		float z;
+		float t = -(pt1.x - pt1.z) / ((pt2.x - pt1.x) - pt2.z + pt1.z);
+		out.y = pt1.y + t * (pt2.y - pt1.y);
+		z = pt1.z + t * (pt2.z - pt1.z);
+		out.z = z;
+		out.x = z;
+		return t;
+	}
+};
+
+class BottomClip
+{
+public:
+	static int Test(DVector &pt) { return BOTTOMTEST(pt); }
+	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
+	{
+		float z;
+		float t = -(pt1.y + pt1.z) / ((pt2.y - pt1.y) + pt2.z - pt1.z);
+		out.x = pt1.x + t * (pt2.x - pt1.x);
+		z = pt1.z + t * (pt2.z - pt1.z);
+		out.z = z;
+		out.y = -z;
+		return t;
+	}
+};
+
+class FarZClip
+{
+public:
+	static int Test(DVector &pt) { return FARTEST(pt); }
+	static float Clip(DVector &pt1, DVector &pt2, DVector &out)
+	{
+		float t = (g_FarZ - pt1.z) / (pt2.z - pt1.z);
+		out.x = pt1.x + t * (pt2.x - pt1.x);
+		out.y = pt1.y + t * (pt2.y - pt1.y);
+		out.z = g_FarZ;
+		return t;
+	}
+};
+
+// Sudden Attack 3d_ops.h DoClip<C,V> (an ordinary, not inline, template), LT1 form without the buffer-size ASSERT: classify
+// the vertices with the plane test, then rebuild the polygon from the inside vertices and the plane intersections
+// (V::ClipExtra interpolates the remaining vertex fields). Returns 0 when the polygon is completely outside. The six
+// instances are B2 0x40a0, 0x4350, 0x4610, 0x48c0, 0x4b70 and 0x4e30.
+template<class C, class V>
+int DoClip(C &clipper, V* &pVerts, int &nVerts, V* &pOut)
+{
+	int bInside[50], *pInside;
+	int nInside = 0;
+	V *pPrev, *pCur, *pEnd, *pOldOut;
+	int iPrev, iCur;
+	float t;
+
+	++g_nClipTests;
+	pCur = pVerts;
+	pEnd = pCur + nVerts;
+	pInside = bInside;
+	while(pCur != pEnd)
+	{
+		*pInside = clipper.Test(pCur->m_Vec);
+		nInside += *pInside;
+		++pInside;
+		++pCur;
+	}
+	if(nInside == 0)
+		return 0;
+	else if(nInside != nVerts)
+	{
+		pOldOut = pOut;
+		iPrev = nVerts - 1;
+		pPrev = pVerts + iPrev;
+		for(iCur=0; iCur < nVerts; iCur++)
+		{
+			pCur = pVerts + iCur;
+			if(bInside[iPrev])
+				*pOut++ = *pPrev;
+			if(bInside[iPrev] != bInside[iCur])
+			{
+				t = clipper.Clip(pPrev->m_Vec, pCur->m_Vec, pOut->m_Vec);
+				V::ClipExtra(pPrev, pCur, pOut, t);
+				++pOut;
+			}
+			iPrev = iCur;
+			pPrev = pCur;
+		}
+		nVerts = pOut - pOldOut;
+		pVerts = pOldOut;
+		pOut += nVerts;
+	}
+	return 1;
+}
+
+// The d3d_clipper.h d3d_ClipPolygon sequence (genuine r_ClipPoly shape). OURS packaging (measured): a plain inline
+// function declared before the templates and defined here, after r_DrawTheModelTris. Its definition is what requests the
+// six DoClip instances, so they follow the model templates in the object and precede the projection instance, which is
+// the image's order; defined as a template, the projection instance came before them.
+inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
+{
+	TLVertex *pVerts, *pOut;
+	int nVerts;
+	NearZClip nearZ; LeftClip left; TopClip top; RightClip right; BottomClip bottom; FarZClip farZ;
+
+	pOut = g_pClipVerts;
+	pVerts = *ppVerts;
+	nVerts = *pnVerts;
+
+	if((flags & 1) && !DoClip(nearZ, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 4) && !DoClip(left, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 8) && !DoClip(top, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x10) && !DoClip(right, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x20) && !DoClip(bottom, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 2) && !DoClip(farZ, pVerts, nVerts, pOut))
+		return 0;
+
+	*ppVerts = pVerts;
+	*pnVerts = nVerts;
+	return 1;
+}
+
+#endif
 
 #endif
