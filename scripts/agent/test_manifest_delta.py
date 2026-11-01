@@ -312,6 +312,16 @@ class RenameTests(unittest.TestCase):
         self.assertEqual(A.delta_kept(dict(report, manifest=man), status),
                          {('b.ren', 'one.obj', '?k@@YAXXZ'): (('b.ren', 'one.obj', '?kk@@YAXXZ'), 'NOT_LINKED', None, 64)})
 
+    def test_signature_only_rename_keeps_the_plain_key(self):
+        # A plain-keyed locator (renderer manifests) whose decorated symbol only changes its signature keeps its key;
+        # the rename is still recorded, so the accepted row moves to the new decorated identity.
+        man, report = apply([{'op': 'rename_functions', 'tu': ONE, 'renames': {'?g@@YAXXZ': '?g@@YAXH@Z'}}])
+        self.assertEqual(man['translation_units'][0]['functions'], {'a.ren': {'f': '0x10', 'g': '0x20'},
+                                                                    'b.ren': {'f': '0x110', 'g': '0x120'}})
+        self.assertEqual(report['renamed'], [{'op': 1, 'tu': ONE, 'obj': 'one.obj', 'renames': {'?g@@YAXXZ': '?g@@YAXH@Z'}}])
+        moves = A.delta_moves(dict(report, manifest=man), self.LEDGER)
+        self.assertEqual(moves[('a.ren', 'one.obj', '?g@@YAXXZ')], (('a.ren', 'one.obj', '?g@@YAXH@Z'), '0x20', 16))
+
     def test_rename_refusals(self):
         r = lambda renames, tu=ONE: {'op': 'rename_functions', 'tu': tu, 'renames': renames}
         for message, ops in (('no chains', [r({'?g@@YAXXZ': '?x@@YAXXZ', '?x@@YAXXZ': '?y@@YAXXZ'})]),

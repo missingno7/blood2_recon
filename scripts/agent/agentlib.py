@@ -1087,6 +1087,8 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
                     for mod, v in list(t.get(fact, {}).items()):
                         for k in [k for k in v if k == old or not k.startswith('?') and k == plain(old)]:
                             nk = new if k == old else plain(new)
+                            if nk == k:
+                                continue        # signature-only rename of a plain-keyed fact: the key names both
                             if nk in v:
                                 raise ValueError('Manifest delta %s: %s %s of %s is already in %s' % (what, fact, nk, mod, tu_key(t)))
                             if isinstance(v, dict):
