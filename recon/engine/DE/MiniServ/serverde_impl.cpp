@@ -3339,14 +3339,16 @@ static void si_SetBlockingPriority(HOBJECT hObj, DBYTE pri)
 
 static void si_TiltToPlane(HOBJECT hObj, DVector *pNormal)
 {
-    DVector forward, right;
+    DVector right, forward;
+    // OURS: object local attested by Shogo debug 0x55c45.
+    DObject *pObj = hObj;
 
-    VEC_CROSS(right, *pNormal, hObj->m_Acceleration);
+    VEC_CROSS(right, *pNormal, pObj->m_Acceleration);
     if(VEC_MAGSQR(right) > 0.001f)
 	{
         VEC_NORM(right);
         VEC_CROSS(forward, right, *pNormal);
-        VEC_MULSCALAR(hObj->m_Acceleration, forward, VEC_MAG(hObj->m_Acceleration));
+        VEC_MULSCALAR(pObj->m_Acceleration, forward, VEC_MAG(pObj->m_Acceleration));
 	}
 }
 
