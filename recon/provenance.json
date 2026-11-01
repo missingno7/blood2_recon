@@ -115,6 +115,9 @@
      "worker": "engine-newtu",
      "note": "Wave2: five LT1 scale/transform/hook/term entrypoints added from existing pinned AVP2 ancestry. Resource-only CClientMgr view at +0x124 corroborated by existing strict clientmgr/impl code; invented view names marked OURS. Color/pixel/warp trials excluded; no new private ABI header published."
     }
+   ],
+   "evidence": [
+    "2026-11-01 lane luna-order (VC5-CTX-13): cis_LoadPcx and cis_DrawSurfaceToSurface are internal again (AVP2 both, Jupiter cis_LoadPcx; Shogo Mac definition order). The object emits its functions in native order (6 moves -> one COMDAT-only remainder). Strict-neutral maintenance."
    ]
   },
   "recon/engine/units/client_filemgr/client_filemgr.cpp": {
@@ -2437,6 +2440,9 @@
      "worker": "engine-converge-1",
      "evidence": "Native engine console table corroborates trueCount3 sendercell, mutablefloatAckTimeout1.5 and TraceConsole tableglobalownership. Source semantic identity corrected; threecleanall8gate protects every old claim."
     }
+   ],
+   "evidence": [
+    "2026-11-01 lane luna-order (VC5-CTX-13): extern definition order follows Shogo Mac / native address order (error functions, script forwarding, object-map block); 8 -> 0 emission moves; no storage-class change. Strict-neutral maintenance."
    ]
   },
   "recon/engine/units/managers/ClientMgr.cpp": {
@@ -24109,7 +24115,8 @@
    "native_bytes_b2": 1509,
    "evidence": [
     "candidates\\renderer-source-4\\model-aux\\evidence_model_shadow_helpers.md",
-    "B2.0 raw identity, SDK call-linked role comparisons where assigned, measured model/object/TL32 layout and native branch/state/clip/queue contracts. Root corrections supersede private draft approximations."
+    "B2.0 raw identity, SDK call-linked role comparisons where assigned, measured model/object/TL32 layout and native branch/state/clip/queue contracts. Root corrections supersede private draft approximations.",
+    "2026-11-01 lane sol-shadowgeo follow-up 4: ours_ModelShadowNoClip_08990 EXACT_MATCH in retail (0x8990, 1,280 B) and SDK (0xa870, 1,392 B). The Shogo Linux/Mac contracts set the native frame 0xbbdc: float bias and step, a float bias formal, TLVertex source pointers, three fixed-offset projections, a post-decrement count loop. Evidence: candidates/sol-shadowgeo/REPORT.md (followup4)."
    ],
    "source_status": "Canonical recovered ordinary source; written-unproven except strict rows explicitly in gate/state facts",
    "proofs": [
@@ -25748,7 +25755,8 @@
     "Lane opus-fallback 2026-10-31: the two fallback bodies completed in the LithTech template shape (native-size: 6,560 / 5,808 B emitted vs 6,593 / 5,829 B native); triangle submission 0x5250 completed (6,992 B emitted vs 6,834 native)",
     "Unit A: 0x1000 / 0x26d0 / 0x5250 pass call arguments the -O2 way and call the colour shift's register entry, which ICL gives only to callers in the same -Qip unit (lane opus-d3d); merged through the reviewed manifest delta candidates/opus-fallback/u2/manifest_delta_unitA.json",
     "Retires the OURS units d3d_model_fallback.cpp, d3d_model_biased_fallback.cpp and d3d_model_mesh.cpp; the clippers and ProjectVertexWithBias stay in d3d_clip.cpp (their facts are shared with the SDK and soft SDK images)",
-    "2026-11-01 lane opus-iclids: the template setups read the model through the typed OursMeshModelData view (field loads, no byte-offset additions). The ICL operation-id model (ICL-LOC-04) predicted that this removes two CSE-folded ops and gives the native pVerts/rhw frame slots: r_DrawModelTrisClipped<TLVertex> (ours_ModelFallback_026d0, retail 0x26d0, 6,608 B) EXACT_MATCH; the biased template 0x1000 goes 43 -> 30 bytes. ours_ModelFrame is extern int. Evidence: docs/experiments/2026-10-31-campaign/lanes/opus-iclids.txt."
+    "2026-11-01 lane opus-iclids: the template setups read the model through the typed OursMeshModelData view (field loads, no byte-offset additions). The ICL operation-id model (ICL-LOC-04) predicted that this removes two CSE-folded ops and gives the native pVerts/rhw frame slots: r_DrawModelTrisClipped<TLVertex> (ours_ModelFallback_026d0, retail 0x26d0, 6,608 B) EXACT_MATCH; the biased template 0x1000 goes 43 -> 30 bytes. ours_ModelFrame is extern int. Evidence: docs/experiments/2026-10-31-campaign/lanes/opus-iclids.txt.",
+    "2026-11-01 lanes opus-iclids (round 2) and sonnet-meshsubmit. The biased template advances the UV cursor before the triangle cursor (glx.ren order; 0x1000 30 -> 20 bytes). r_DrawTheModelTris (ours_ModelMeshSubmit_05250) body completed: streamed route while(nTris--) with the pVert - verts flush count; indexed route with local vertex base, visibility and pseudo-index tables; shared r_MaskVertColors; MODULATEALPHA restore. 5,804 -> 8 bytes in the pool-safe form. The exact form waits for the native unit-A package (.data1 pool binding). The glx Normal_GetTCoordsRaw / Env_GetTCoordsRaw twins (Shogo Linux symbols; the linker folds them with the plain callbacks; their use as the second callback is an inference) are strict."
    ],
    "source_status": "Canonical source: written-unproven bodies (not strict yet: frame 0x20/0x28 larger, unclipped path statement forms); moved strict callbacks keep EXACT_MATCH at the same RVA/size",
    "proofs": [
