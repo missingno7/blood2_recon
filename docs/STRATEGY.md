@@ -51,8 +51,10 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
     retail addresses. Needed: a retail-only guard plus template-form d3d_clipper.h call sites (a separate
     line-clipper header avoids the debug-bounds .data1 shift), and a per-module delta and migration for the six
     retail rows. The tooling is in place.
-  - r_DoModelDrawing (OURS ours_DrawModelMeshes): genuine identity and inline texture helpers recovered, 829 B left
-    (lane sol-aux follow-up, running).
+  - r_DoModelDrawing (OURS ours_DrawModelMeshes): genuine identity and inline texture helpers recovered. 829 B
+    left, one mechanism: ICL PRE_Eliminate moves the miss-path head load and keeps the old list head across the
+    traversal, while native reloads it. Re-enter with a genuine call or alias in the traversal that kills the value
+    (lanes/sol-aux-meshes.md). Twin retirement: lane sol-twins.
   - r_DrawSprite: code byte-equal (554 -> 0; LithTech pAnim local, ICL-LOC-04). Native's literal pool has one more
     unread 1.0 (0x58f98) between the rotatable sprite's packet and r_DrawSprite's, so three neighbours lose their
     .data1 bindings (ICL-CTX-04). Four opus-iclids rounds ruled out reciprocals and every out-of-line helper in the
