@@ -529,16 +529,23 @@ inline int r_IsSkyWorldModelTranslucent(OursSkyBsp *pBsp)
 // B2 0x1b9c0: the sky objects in SceneDesc order with the sky fog range, no Z and stage 1 disabled.
 void ours_DrawSkyObjects()
 {
+#ifndef D3D_SDK242
     DWORD oldColorOp;
     int i, translucent = 0;
+#else
+    int i;
+    uint8 translucent = 0; // OURS: SDK 24.2a stores this local as a byte.
+#endif
     OursSkyObject *pObject;
 
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, FALSE);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, FALSE);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLESTART, *(DWORD *)&g_CV_SkyFogNearZ);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEEND, *(DWORD *)&g_CV_SkyFogFarZ);
+#ifndef D3D_SDK242
     g_pD3DDevice->GetTextureStageState(1, D3DTSS_COLOROP, &oldColorOp);
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+#endif
 
     for(i=0; i < g_pSceneDesc->skyObjectCount; i++)
     {
@@ -607,5 +614,7 @@ void ours_DrawSkyObjects()
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZWRITEENABLE, TRUE);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLESTART, *(DWORD *)&g_CV_FogNearZ);
     g_pD3DDevice->SetRenderState(D3DRENDERSTATE_FOGTABLEEND, *(DWORD *)&g_CV_FogFarZ);
+#ifndef D3D_SDK242
     g_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, oldColorOp);
+#endif
 }
