@@ -1,0 +1,267 @@
+OURS (lane opus-spell, 2026-11-01): include-path spellings as the Client/Server context difference (VC5)
+==========================================================================================================
+
+STATUS: done. Hypothesis H is FALSIFIED as the cause of the per-image (A1) windows. The spelling mechanism itself
+is real and now fully characterised (section 1). Nothing promoted; search.py not run: no candidate gained without
+a loss. No file outside candidates/opus-spell/ was written.
+
+0. Bottom line
+--------------
+- VC5 spends one counter id per distinct include-path TEXT, compared case-sensitively. The id is spent at the
+  #include line: front-end numbers before that line do not move, numbers after it move by +1.
+- The quoted-include search goes includer directory -> every open ancestor's directory -> /I. Because of that, mixing
+  absolute TU paths (C:\proj\DE\...) with drive-relative /I entries (\Proj\De\...) never duplicates a header from the
+  TU's own directory. Same-TU duplicates come only from case variants, `..` paths, and angle-bracket or
+  path-qualified routes to a header that is also reached through the ancestor route.
+- Our build opens every file through exactly one spelling, in all 18 TUs checked, and the Client and Server spelling
+  lists are identical. So any per-image spelling difference would have to come from the original project files.
+- Tested as pure Client-only shifts at include points (prediction and falsifier in section 4): no (include point, c)
+  in 1..6 gives a gain without a loss in two or more TUs. impl_common and collision have no loss-free c at any
+  include point.
+- The coordinator's four-TU discriminator fails: the TUs need different shifts, and two of them have no loss-free
+  value at all (section 5).
+- A real configuration check (a second spelling written into geomroutines) behaves exactly like a K=1 probe in both
+  images: Client gains, Server loses. So the scan-based fit stands for real spellings too.
+
+1. Micros (task 1)
+------------------
+Tool: candidates/opus-spell/spell_micro_py.txt (output micro_spelling_out.txt). It extends
+docs/experiments/2026-10-31-campaign/tools/include_spelling_micro.py and uses the pinned msvc5_sp3 compiler with /O2.
+
+Setup:
+- Guarded b.h in T\inc, opened once through /I T\inc.
+- f1 (one if-label), then the variant include line, then f2 (one if-label), then a float probe.
+- dL1/dL2 = shift of f1/f2's $L label (front-end numbers). dT = shift of the highest $T (back-end start).
+
+variant (second route to the same b.h)                         dL1 dL2  dT  spellings (/E #line)
+second #include "b.h" (same text)                                0   0   0  <T>\inc\b.h
+#include "B.h" (file-name case)                                  0  +1  +1  <T>\inc\b.h | <T>\inc\B.h
+#include "b.H" (extension case)                                  0  +1  +1  ... | <T>\inc\b.H
+other\c.h (via /I) includes "B.h"                                0  +2  +2  c.h itself +1, B.h +1
+absolute "<T>\inc\b.h" (same text as the /I composition)         0   0   0
+absolute with upper-cased directories                            0  +1  +1  C:\USERS\...\INC\b.h
+absolute with lower-case drive letter                            0  +1  +1  c:\Users\...\inc\b.h
+drive-relative "\Users\...\inc\b.h"                              0  +1  +1
+drive-relative /I listed after the absolute /I                   0   0   0  (first /I that has the file wins)
+/I <T>\incs, "../inc/b.h" -> <T>\incs\../inc/b.h                 0  +1  +1
+/I <T>\incs, "..\inc\b.h" -> <T>\incs\..\inc\b.h                 0  +1  +1
+"B.h" then "b.H"                                                 0  +2  +2
+
+Search order and original project shape: candidates/opus-spell/ancestor_micro_py.txt (output micro_ancestor_out.txt).
+- Layout: T\DE\Shared\{tu.cpp, y.h}, T\DE\NewNet\x.h.
+- TU named by absolute path (as the IDE passes it) or by base name (as our gate does); /I entries drive-relative or
+  absolute.
+- x.h (NewNet, reached via /I) includes "y.h". It resolves to the TU-directory spelling (ancestor search), not to /I,
+  in all four configurations: no duplicate.
+- x.h includes "Y.h": +1.
+- x.h includes <y.h> (angle brackets search only /I): +1 when the /I text differs from the TU-directory text
+  (drive-relative /I, or the base-name gate). +0 only when an absolute /I entry has exactly the TU-directory text.
+
+DRAFT KB RULE (id-less, tier MICRO, scope tu-context; extends VC5-CTX-14)
+Title: Include-spelling ids are keyed by case-sensitive path text, spent at the #include, and the ancestor search
+       keeps TU-directory headers single.
+- Symptom: a TU is one or more ids off. The difference is suspected to come from project include setup or from
+  include-line case.
+- Construct: quoted include search: includer directory -> open ancestors' directories -> /I -> INCLUDE. The spelling
+  is the search directory text joined to the include text.
+- Explanation:
+  - Every distinct composed text costs one id: name case, extension case, directory case, drive-letter case,
+    drive-relative vs drive-qualified, `..` (either separator). The identical text costs +0.
+  - The id is spent where the file opens: earlier front-end numbers are unchanged, later ones +1.
+  - A header in the TU's directory is always reached through the TU-directory spelling, even from headers in other
+    directories and even if /I lists that directory in another form.
+  - Angle-bracket or path-qualified routes to such a header cost +1, unless their composed text is identical.
+  - A spelling difference therefore shifts every function after its include point uniformly. When all includes
+    precede the functions, it equals a top probe of the same size. Checked in geomroutines_includes: a second
+    spelling `#include "IMPL_COMMON.H"` acts exactly like K=1 at that line, in both images.
+- Experiment: model a suspected spelling with `vc5phase.py scan MODULE TU --at line:<line after the #include>`, K=n,
+  in every image.
+- Not when: windows that differ between functions of one TU, with no #include between those functions, cannot be
+  spelling.
+- Evidence: candidates/opus-spell/{spell_micro_py.txt, ancestor_micro_py.txt, probe_geom_spelling_cpp.txt}, and the
+  Shogo 2.2 debug server.dll case pairs objectmgr.h/ObjectMgr.h, packet.h/Packet.h, netmgr.h/NetMgr.h,
+  s_object.h/s_Object.h.
+
+2. Inventory (task 2)
+---------------------
+Tool: spell_inv_py.txt (`cl /E` with the gate command; output inv/inventory_json.txt, inv/summary.txt).
+
+Spelling counts (Server = Client for every TU; the lists are identical, order included):
+
+  TU                        spellings  system  project
+  Huffman                       70       57      13
+  MoveObject                   105       60      45
+  SMoveAbstract                105       60      45
+  S_Net                        102       60      42
+  SoundTrack                   101       60      41
+  clippoly                      67       56      11
+  de_mainworld                  68       56      12
+  de_objects                   105       60      45
+  geomroutines_includes         68       55      13
+  impl_common                   85       60      25
+  intersect_line                66       56      10
+  lmessage                      77       58      19
+  model_construct               74       55      19
+  s_client                     103       60      43
+  serverde_impl                108       60      48
+  streamsim                     71       58      13
+  tcpdriver                    104       61      43
+  visit_pvs                    101       60      41
+
+- Every TU opens each file through exactly one spelling. No case or `..` duplicates.
+- tcpdriver opens two different files named Dynarray.h (misc/game and misc/renderer); these are distinct files, not
+  duplicates.
+- Headers beside the TU are spelled bare (the TU is named by base name). This is count-equivalent to the IDE's
+  C:\proj\DE\<dir>\h through the ancestor route. It would differ (+1 in our gate) only for an angle-bracket or
+  path-qualified include of a TU-directory header, and no TU has one today.
+
+Model of the original (Shogo 2.2 debug server.dll strings; there is no Client evidence, because the release Client.exe
+and Server.dll keep no path strings):
+- TU paths are absolute, as the IDE passes them: C:\proj\DE\{Shared, MiniServ, NewNet, Common\World, Common\Model,
+  win}\X.cpp. Huffman.cpp and impl_common.cpp are in C:\proj\DE\Shared. geomroutines and collision are not named in
+  any string (Shared is a hypothesis).
+- /I entries are drive-relative: \Proj\De\{Shared, NewNet, Common} (others presumably also), plus c:\proj\incs for
+  "../StdLith/X.h" lines (DynArray.h, GoodLinkList.h, MultiLinkList.h, struct_bank.h). System headers come from INCLUDE.
+- Spellings: own-directory headers are C:\proj\DE\<dir>\h; other DE directories are \Proj\De\<dir>\h; StdLith headers
+  are c:\proj\incs\../StdLith/h.
+- Per the ancestor micro, this mix is one spelling per file. The only evidenced in-TU duplicates are the include-line
+  case pairs. They are source text, so they are identical in both images: a shared shift, never a Client/Server one.
+- A per-image count difference with identical source needs one of:
+  (a) conditional include lines (DE_CLIENT_COMPILE/DE_SERVER_COMPILE). Today's sources have none (inventory
+      identical).
+  (b) dual-route includes (angle-bracket or path-qualified plus the ancestor route) combined with /I text that equals
+      the TU-directory text in one project but not in the other. The Server's /I is drive-relative (\Proj\De\Shared),
+      so the Server would pay the +1s. The Client would pay more only if its project had more such routes, which is
+      not possible with the same source.
+- Either way, the shift is uniform per TU from the include point on (section 1).
+
+3. Measured windows used (current sources, 2026-11-01; earlier lane data was partly stale)
+------------------------------------------------------------------------------------------
+- All of the following are pure-id probes (`--at line:N`, K = ids).
+- Prior top scans add the /FI file as one more id for K>=1, so top K = K+1 ids. That reconciles RotateWorldModel top
+  14..16 with line:1482 15..17.
+- Row states now:
+  - PopSmallest is strict in both images (commit 44c670d8: static-helper position).
+  - ClipBoxIntoTree2 is non-strict in BOTH images (Client 2,304 B, Server 1,159 B).
+  - obj_AddPolyGridToLeaves and model_GenerateGeometry are strict in the Client and are lost by any small Client shift.
+
+4. Fit tests (task 3). Prediction / falsifier stated before each run
+--------------------------------------------------------------------
+H (any variant): the original Client opened c more spellings than the Server at an include point. A shift of +c at
+that point in the Client only must:
+- gain A1 rows in two or more TUs,
+- lose no Client-strict row of those TUs,
+- leave the Server untouched.
+Falsifier: every (point, c) loses a Client-strict row, or no single c gains in two or more TUs.
+
+Test A: one project-level difference at the first project #include (bdefs.h / servermgr_lt1.h / netmgr.h), all 17
+TUs, Client c=1..4 (scans/firstinc-*). Totals: c1 +2/-8, c2 +3/-7, c3 +2/-9, c4 +0/-10.
+- impl_common@41: c2 gains quat_ConvertFromMatrix and ic_GetPerpendicularVector, loses ic_InterpolateRotation.
+  c1/c3 lose ic_InterpolateRotation and ic_UncompressRotation. c4 loses ic_GetFileList and ic_UncompressRotation.
+- geomroutines@7: c1..3 gain gr_SetupTransformation with no loss. c4 has no effect.
+- de_mainworld@31: c1..4 lose 2-3 rows (w_GenerateTextureCoordinates, w_ReadClientData, w_LoadWorldBsp).
+- model_construct@12: c1..4 lose model_GenerateGeometry.
+- de_objects@12: c1..4 lose obj_AddPolyGridToLeaves.
+- S_Net@23: c1..4 lose sm_AddOrQueueClientMessage (c4 also Insert).
+- MoveObject@36: c2..4 lose MaybeCollideWorldModel (c4 also ChangeObjectDimensions).
+- intersect_line, clippoly, serverde_impl, s_client, lmessage, SMoveAbstract, tcpdriver, SoundTrack, streamsim and
+  visit_pvs do not move at any c. Their targets are not count-reachable (source form).
+Verdict: falsified (net loss at every c).
+
+Test B: end of the top include block, 9 TUs, c=1..6 (scans/lastinc-*). Totals: +2/-7, +2/-6, +1/-8, +0/-8, +3/-8,
++2/-4.
+- impl_common@189 gains only ic_GetPerpendicularVector at c=1/2/5/6. quat_ConvertFromMatrix (an inline in quat_lt1.h,
+  included at line 186) moves only if the ids come before that include.
+Verdict: falsified.
+
+Test C: Client-only spelling at the impl_common.h include point. impl_common.h is the header that geomroutines and
+impl_common share, and that MoveObject, de_objects, model_construct and de_mainworld (the losers) do not include.
+7 consumer TUs, c=1..6 (scans/implh-*). Totals: +2/-3, +3/-2, +2/-3, +0/-4, +2/-5, +3/-4.
+- Best c=2: gains quat_ConvertFromMatrix 368 B, ic_GetPerpendicularVector 608 B and gr_SetupTransformation 576 B; loses
+  ic_InterpolateRotation 320 B and sm_AddOrQueueClientMessage.
+Verdict: falsified (not loss-free).
+
+impl_common alone: no loss-free c at lines 41, 47, 186 or 189 (c=1..6). All its includes precede its first function
+(line 268), so no spelling placement can separate quat/perp (they need c = 2 mod 4) from ic_InterpolateRotation
+(strict at 0, 4, 6) and ic_UncompressRotation (0, 2).
+
+Corollary (our build vs the original in both images; tested on these TUs): shared small shifts at the include block
+also lose Server rows.
+- impl_common@41 Server: every c=1..6 loses (e.g. c1 ic_GetPerpendicularVector and quat_Slerp).
+- geomroutines@7 Server: keeps gr only at c=4.
+- Huffman@23 Server: keeps all rows only at c=4 and c=6.
+- collision@38 Server: c1 gains DoInterObjectCollisionResponse and loses SimpleBoxBSPIntersect.
+A both-image spelling surplus or deficit cannot be isolated from header-content differences: our header set is not
+the original's.
+
+5. Coordinator discriminator (four TUs, Server at +0)
+-----------------------------------------------------
+Requested: one spelling difference giving collision +2, Huffman +3, geomroutines +1 and impl_common +1..2. Current
+sources, Client c at the include block (scans/coord-*, firstinc-*):
+
+  TU (original dir)                       needed (old FE value)   measured now (Client c, gains / losses)
+  collision (no path string; Shared?)     +2                      c2..4 gain ClipBoxIntoTree2 but lose 4-5 rows
+                                                                  (DoInterObjectCollisionResponse, FitIntoPushawayPlanes,
+                                                                  ReallyClassifyPointsGeneric, SimpleBoxBSPIntersect,
+                                                                  DoObjectCollisionResponse); c1 loses 2. No loss-free c.
+  Huffman (C:\proj\DE\Shared)             +3                      PopSmallest strict now. Loss-free only at c=1.
+                                                                  c2/c4 lose PopSmallest, c3 Save, c5 Decode.
+  geomroutines (no path string; Shared?)  +1                      gr gained loss-free at c=1, 2, 3, 5, 6
+  impl_common (C:\proj\DE\Shared)         +1..2 top               quat at c=2, 3, 6; perp at c=1, 2, 5, 6; always a loss
+                                          (= 2..3 ids)
+
+- Uniform c: none fits. Even ignoring losses, collision {2,3,4} and Huffman {0,1} are disjoint.
+- Per-TU amounts (several dual-route headers per TU): collision and impl_common still have no loss-free value.
+- Falsifier met.
+
+Note: the old PopSmallest "Client FE+3" vanished after a shared structural fix (static-helper position, VC5-CTX-13).
+Disjoint uniform-probe windows do not prove per-image content. A change that moves functions by different amounts
+(order, position) can satisfy both images.
+
+6. Real configuration (task 4, validation only; no model fit)
+-------------------------------------------------------------
+- Built: candidates/opus-spell/probe_geom_spelling_cpp.txt (canonical geomroutines_includes.cpp plus
+  `#include "IMPL_COMMON.H"` after line 9; a diagnostic, never a candidate).
+- Command: `compiler_kb.py try gr_SetupTransformation --src ... --peers`.
+- Client.exe: 0 bytes differ, gained gr_SetupTransformation, lost nothing.
+- Server.dll: 6 bytes differ (regalloc/x87 order), lost gr_SetupTransformation.
+- This is identical to the K=1 probe at line 10 in each image. A spelling written into shared source cannot be a
+  per-image difference (VC5-CTX-08). There is no include-line-only change with a zero-loss gain, so search.py was
+  not run.
+
+7. Decision
+-----------
+H is FALSIFIED as the explanation of the A1 / per-image windows.
+- Spelling ids are real and position-quantised: one id per case-sensitive path text, at the include.
+- Every tested project-level placement (first include, last include, impl_common.h point; c=1..6, 17+2 TUs) loses
+  Client-strict rows: de_mainworld, model_construct, de_objects, S_Net, MoveObject, impl_common, collision.
+- impl_common and collision have no loss-free shift at any include point.
+- The needed shifts differ between functions of one TU with no include between them, so they are not spelling.
+- Not refuted: spellings as a source of shared (both-image) offsets where genuine headers are written. Write
+  include lines with their evidenced case and route. Measure them with --pkg/--overlay at canonical paths.
+
+8. Exact next step
+------------------
+Treat the A1 rows as relative-id (key-order) problems, not per-image offsets. This follows the PopSmallest precedent:
+a shared structural change moves functions by different amounts.
+1. For quat_ConvertFromMatrix, ic_GetPerpendicularVector, ic_InterpolateRotation and gr_SetupTransformation, run in
+   both images:
+     python scripts/c2trace/c2trace.py capture NAME TU --module M
+     ... keys NAME SYMBOL --module M
+     ... predict NAME SYMBOL --module M
+   Identify which symbol pairs decide them.
+2. Test definition-order and position hypotheses that move those pairs differently in /O1 vs /O2 inline contexts:
+   quat_lt1.h placement and the inline vs Matrix.h (C:\proj\DE\Common\Matrix.h) origin, static and inline helper
+   positions (VC5-CTX-13), the IC_CHECKOFFSET proxies at impl_common.cpp:175-183. Use
+     python scripts/compiler_kb.py try FUNC --module M --src COPY --peers
+   in each image.
+Optional KB integration (coordinator): add the draft rule in section 1 as an extension of VC5-CTX-14.
+
+Files (all OURS, diagnostic)
+----------------------------
+- spell_micro_py.txt, micro_spelling_out.txt
+- ancestor_micro_py.txt, micro_ancestor_out.txt
+- spell_inv_py.txt, inv_summary_py.txt, inv/inventory_json.txt, inv/summary.txt
+- anchors_py.txt, shiftscan_py.txt, scans/*.txt (vc5phase scan JSON)
+- rowstate_py.txt, mkprobe_py.txt, probe_geom_spelling_cpp.txt
+Run the scripts with `python candidates/opus-spell/<name>_py.txt` (files are .txt per the brief).

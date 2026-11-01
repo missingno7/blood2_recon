@@ -32,8 +32,6 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
 | Source-shape key-class locks (shared address temporary, operand class) that the equal-cost screen cannot see | LMessage readers; PopSmallest, FitIntoPushawayPlanes reclassified | `c2trace.py sweep` before calling a row "closed for context" (VC5-DIA-03) |
 | /O2 exposes exit spelling and per-image context that Server /O1 hides; 52 Client rows strict in Server.dll | lanes opus-o2ctx, opus-cliplan | VC5-CTL-03 (exit tails), VC5-CTX-08 (per-image context) |
 | Native out-of-line copies of inline functions (WriteType<float> 0x491d0, pose QuatToMatrix/MatMul) | packet, d3d lanes | inline definitions in the owning unit, not separate units |
-| Candidate, under test (lane opus-spell): the original include-path spellings. The Shogo 2.2 debug server.dll `__FILE__` strings show sources at `C:\proj\DE\...`, drive-relative /I entries (`\Proj\De\Shared`), `c:\proj\incs\../StdLith/...`, and case variants (`objectmgr.h` / `ObjectMgr.h`). Under VC5-CTX-14 each spelling costs one counter id with no declarations. | build/engine_evidence/shogo22beta/server.dll; VC5-CTX-14 micros | if supported: the per-image (Client-only) count shifts the A1 rows need come from project include setups, not from declarations |
-
 ## Blocked, with re-entry conditions
 
 - Packet writers (s_client): one CMoArray<BYTE>::Insert SIB byte blocks +6 rows / 4,960 B; needs a non-uniform
@@ -72,12 +70,19 @@ with_rvas keeps one manifest key; drivers try/scan include dirs; sqlite catalog 
 - One uniform declaration count for the cis colour rows; dsys ClientGlob block Client-only (+5/-4); StdLith through
   bdefs.h for all TUs; exit-spelling sweep for ClipPolyIntoBox; MoveState constructor for RotateWorldModel; alternate
   c2 builds (VC5-FLG-07); Terra on open-ended investigations (returns after minutes).
+- Include-path spellings as the per-image context (lane opus-spell, 2026-11-01; VC5-CTX-14 extended). Our build opens
+  every header through one spelling, the same in both images. The original C:\proj\DE layout with drive-relative /I
+  entries opens no header twice. A second spelling in shared source shifts both images. Client-only probes at three
+  include positions (K = 1..6, 17 TUs) always lost more rows than they gained. The four single-row Client
+  requirements no longer fit one value: ClipBoxIntoTree2 +2..4, PopSmallest strict now, gr_SetupTransformation +1.
+  Next for the A1 rows: pairwise key order in both images (c2trace capture/keys/predict for quat_ConvertFromMatrix,
+  ic_GetPerpendicularVector, ic_InterpolateRotation, gr_SetupTransformation; then try quat_lt1.h include position,
+  static-helper positions, IC_CHECKOFFSET placeholders with `try --peers`).
 
 ## Workstreams (next)
 
 0. Running 2026-11-01:
    - Duplicate-copy locators (luna-locmap, sonnet-locate).
-   - Include-spelling context hypothesis for the 49 Server-strict Client rows (opus-spell).
    - r_DrawModelShadows' last byte (sol-aux-2).
 1. Apply the clientde_impl_sys recipe (ancestor order + storage classes + TU-owned includes) to the other
    context-limited TUs, starting with those that fail the emission screen (model_construct, lasm, DPlayDriver2,
