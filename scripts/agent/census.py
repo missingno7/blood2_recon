@@ -622,7 +622,8 @@ def validate(rows, controls):
         ('soft.ren', 'soft_gradients_perspective.obj', '??0CGradientsPerspective@@', 'BINDING_ONLY', True),
         ('soft.ren@sdk24.2a', 'soft_gradients_perspective.obj', '?SetupRoundingModifiers@', 'BINDING_ONLY', True),
         ('ima.dll', 'ima.obj', '?AddPlayList@', 'CODE_DIFFERS', False),
-        ('d3d.ren@sdk24.2a', 'd3d_clip.obj', '?d3d_CopyNoExtra@@', 'AMBIGUOUS_DUPLICATE', True),
+        # The SDK copy moved from d3d_clip.obj into the model-draw unit when the clipper twins were retired (2026-11-01).
+        ('d3d.ren@sdk24.2a', 'd3d_model_draw.obj', '?d3d_CopyNoExtra@@', 'AMBIGUOUS_DUPLICATE', True),
         ('softsnd.dll', 'struct_bank.obj', '?sb_FreeAll@@', 'UNLOCATED_NO_NATIVE', None),
         ('Server.dll', 'MoveObject.obj', '?MatMul@@', 'OTHER', None),
     ]
