@@ -6,6 +6,34 @@ Levels addon, as the verified basis for a native SDL3 port ([`docs/GOALS.md`](do
 [`docs/toolchain.md`](docs/toolchain.md); evidence provenance: [`docs/provenance.md`](docs/provenance.md);
 external material: [`docs/external_material_survey.md`](docs/external_material_survey.md).
 
+## Progress
+
+Only byte-identical (STRICT) functions count toward these bars. Each bar is measured against the original
+images' first-party code, so it can only grow by proving more of the original. Regenerate with
+`python scripts/readme_progress.py`.
+
+<!-- progress:begin -->
+
+| Part | Byte-identical (STRICT) | Functions | Bytes |
+|---|---|---:|---:|
+| LithTech engine client (Client.exe) | `████████████████████████░░░░░░`  79.0% | 2,163 / 2,316 | 334,822 / 423,690 |
+| LithTech engine server (Server.dll) | `████████████████████████████░░`  92.4% | 1,519 / 1,579 | 176,509 / 191,114 |
+| Direct3D renderer (d3d.ren) | `███████████████████████████░░░`  88.8% | 544 / 590 | 234,711 / 264,276 |
+| Software renderer (soft.ren) | `█████░░░░░░░░░░░░░░░░░░░░░░░░░`  18.1% | 273 / 539 | 29,360 / 162,023 |
+| Sound driver (softsnd.dll) | `█████████████████████████████░`  97.6% | 187 / 205 | 19,952 / 20,446 |
+| ADPCM codec (ima.dll) | `██████████████████████████░░░░`  87.2% | 82 / 98 | 6,291 / 7,215 |
+| Game code from the released source (CShell.dll, Object.lto, Blood2sv.exe) | `████████████████████████████░░`  93.4% | — | 1,239,511 / 1,327,763 |
+| **LithTech engine, renderers and drivers** | `███████████████████████░░░░░░░`  75.0% | 4,768 / 5,327 | 801,645 / 1,068,764 |
+| **Whole game (engine + game code)** | `██████████████████████████░░░░`  85.2% | — | 2,041,156 / 2,396,527 |
+
+- Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX code is excluded. A function counts when every byte of it is covered by strict rows.
+- Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released source (`scripts/measure.py`, measured 2026-10-12); CRT/MFC objects are not counted.
+- SDK 24.2a renderer oracles (comparison images, no native inventory): d3d.ren@sdk24.2a 268 strict functions, 98,720 bytes; soft.ren@sdk24.2a 139 strict functions, 26,016 bytes.
+- Launcher and setup programs (Blood2.exe, Launch.dll, DE_Msg.dll, AutoRun.exe; 60,566 first-party bytes) are classified but not counted; GOALS.md reconstructs them only when their value justifies it.
+- Linking runnable executables, first-party resources and gameplay validation are separate closure steps; see [docs/STRICT_STATUS.md](docs/STRICT_STATUS.md) for per-image strict counts.
+
+<!-- progress:end -->
+
 ## What is in this private repository
 
 - **Private working repository:** normal reconstructed source, including source-derived headers and
