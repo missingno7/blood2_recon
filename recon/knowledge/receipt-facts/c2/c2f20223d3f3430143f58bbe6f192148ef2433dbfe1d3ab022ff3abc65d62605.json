@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["d3d_texture.obj!?d3d_InitTextures@@YAHXZ","d3d_texture.obj!?d3d_LoadTexture@@YAPAURTextureNode@@PAUSharedTexture@@@Z","d3d_texture.obj!?d3d_TermTextures@@YAXXZ","d3d_texture.obj!?d3d_TransferTexture@@YAHPAUTextureData@@PAUIDirectDrawSurface4@@HKK@Z"]}

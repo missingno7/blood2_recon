@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Full CFG extent retail928/SDK1264 differs from candidate-based census 960/1056. Native SDK wrapper 0x10d30 passes three local addresses and native 0x10d60 has exactly one direct blend call, no runtime callback calls: likely stateless-functor specialization, still unresolved."}

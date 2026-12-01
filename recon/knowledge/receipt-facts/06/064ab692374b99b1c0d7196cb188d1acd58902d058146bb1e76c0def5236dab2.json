@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"XYUV helper+direct z first gives retail0 but SDK687 (rejected). UV-only helper plus direct XYZ gives0/0. Restoring Init gives16/688; flattening the setter gives314/119. Reversing the two UV helper stores independently stays0/0. No layout, size, flag or manifest change."}

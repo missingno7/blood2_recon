@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"duplicate COMDAT copy at 0xaaf0, also emitted by d3d_line_systems.obj, d3d_panning_sky.obj, d3d_polygrid_queues.obj, d3d_world_lightmap_dualpass.obj, d3d_worldpoly_singlepass.obj, project_screen.obj; the declared linked copy is project_screen.obj"}

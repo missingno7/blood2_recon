@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"IGNORED","peer_gains":[],"peer_losses":{"__warm_fact__":"acc0fee838b273800894354a266b9cb43a88c061fb49eae7fe5ff908cf0fdc08"},"problems":["copy not kept by the linker; proven from another TU"],"rva":null,"size":46,"status":"IGNORED","strict":false}}

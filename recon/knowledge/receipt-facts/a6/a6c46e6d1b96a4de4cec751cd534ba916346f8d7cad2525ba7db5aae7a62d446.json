@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Large full-extent distance cut, retail2302->829/2496B and SDK1876->990/2096B, with complete native operation coverage and all current strict rows retained. Retail shadow3408B EXACT_MATCH remains strict; SDK shadow1688B diagnostic unchanged; ReadModelState27 remains strict in both."}

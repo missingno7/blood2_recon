@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"heuristic guidance","compiler_mode":"-nologo -Qvc5 -O2 -Qip /MT","image":"d3d.ren@sdk24.2a","members":["d3d_model_shadow_geometry.obj!?ours_ModelShadowGeometry_06d10@@YAXK@Z"],"object":"d3d_model_shadow_geometry.obj","residual":{"__warm_fact__":"82d9502c049b09e018d837489c808c9dc7c2c866d7a97d562e17eb0c255ca512"}}}

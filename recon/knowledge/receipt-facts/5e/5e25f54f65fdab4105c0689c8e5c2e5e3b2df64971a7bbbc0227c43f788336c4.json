@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":3,"distinct_outputs":3,"falsifier":"Any strict or protected row lost in any image.","prediction":{"__warm_fact__":"06bf6118ef706eded6c7f9166b357a7766e195ae59cbc15f3c9d5a5da4261835"},"refs":{"__warm_fact__":"d7e265f938afdfc1eaa830671fd807b84e5a7f92d6ce959fea8825e604c5bd31"},"verdict":"inconclusive"}}

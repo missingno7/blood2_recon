@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"CAmbientSoundInstance::UpdateOutput becomes EXACT_MATCH; C3D UpdateOutput and all other strict rows of SoundInstance (33), SoundBuffer (14), SoundMgr (48), clientde_impl (211) and client (7) are retained."}

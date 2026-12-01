@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"heuristic guidance","compiler_mode":"-nologo -Qvc5 -O2 -Qip /MT","image":"d3d.ren@sdk24.2a","members":["d3d_sky.obj!?r_DrawSky@@YAXXZ"],"object":"d3d_sky.obj","residual":{"__warm_fact__":"1da95ae8b9dbb4b520871e93b2a1fcdd0905810e57234387e14956b2914ff147"}}}

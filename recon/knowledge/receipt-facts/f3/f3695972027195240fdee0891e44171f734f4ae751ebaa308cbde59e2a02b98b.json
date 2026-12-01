@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"d3d.ren":{"baseline":"UNPROVEN","candidate":"UNPROVEN","problems":["287 of 5080 unmasked bytes differ at expected rva"]},"d3d.ren@sdk24.2a":{"baseline":"UNPROVEN","candidate":"UNPROVEN","problems":["1035 of 1080 unmasked bytes differ at expected rva"]}}}

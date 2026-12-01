@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Round-3 strict rows unchanged (+3 per image); InterpolateDVertices improves non-strict (d3d.ren 191 -> 6 B, SDK 14 -> 14 B) with its literal references binding to the pose pool base; no loss."}

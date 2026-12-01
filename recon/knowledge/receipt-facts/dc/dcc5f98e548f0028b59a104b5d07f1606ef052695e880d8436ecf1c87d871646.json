@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"evidence":{"__warm_fact__":"2ebefa79085fa8be3356a15318522cc29ec203795f53cac18e2e2c0fd4496f4f"},"reason":"Unreferenced standalone LM transform copy eliminated; native LM passes inline the transform/clip/project work."}}

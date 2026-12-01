@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["Strict caller ?d3d_DrawSolidWorldModels@@YAXXZ is EXACT_MATCH at RVA 0x35110 (extent 3,728 bytes) and contains the tree-walk expansion.","The native image has no complete masked OOL body; the candidate-only 0.0001f packet at .data1 RVA 0x59028 is not a native code locator."]}

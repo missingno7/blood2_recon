@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"No code or data relocation from any cached retail object targets TransformClipProjectLM. Its only outgoing dispatcher call is to the unused LM dispatcher. The strict world-pass bodies 0x37b60/13488 and 0x3c3f0/5696 contain the actual LM transform/clip/project paths."}

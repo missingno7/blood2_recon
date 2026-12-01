@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"class":"register allocation","classification":"heuristic","differing_bytes":41,"first_difference":32,"first_island_pattern":[["sub R, 2","test R, R","jbe J","lea R, [R + R]","movsx R, byte ptr [R]"],["sub R, 2","test R, R","jbe J","lea R, [R + R]","movsx R, byte ptr [R]"]],"islands":4,"shape_hash":"eea50cb4a33bc570ca05","size_delta":-1}}

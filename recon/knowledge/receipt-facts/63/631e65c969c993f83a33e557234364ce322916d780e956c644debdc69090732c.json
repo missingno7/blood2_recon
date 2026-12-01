@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Direct ICL 2.4 disassembly loads g_pCloudMapIntensity before UV division, while the candidate loads it later. ICL-LOC-04 two-CSE formula is explicitly not applied."}

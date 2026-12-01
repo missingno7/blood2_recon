@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"NOT_LINKED_UNCONFIRMED","peer_gains":[],"peer_losses":["common_init.obj!_RenderDLLSetup"],"problems":["declared not_linked, but its relocation-masked pattern occurs in the image (16 hit(s); generic for tiny functions)"],"rva":null,"size":16,"status":"NOT_LINKED_UNCONFIRMED","strict":false}}

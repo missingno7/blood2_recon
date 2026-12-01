@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"baseline":"CONTENT_EQUIVALENT_AMBIGUOUS","candidate":"CONTENT_EQUIVALENT_AMBIGUOUS","problems":[]},"Server.dll":{"baseline":"UNPROVEN","candidate":"EXACT_MATCH","problems":[]}}}

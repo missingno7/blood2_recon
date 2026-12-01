@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"d3d.ren 0x26d0 reaches native size 6608 with every instruction shape equal and only the pVerts/rhw packet displacement (5 bytes) left; 0x1000 and 0x5250 gain matched instructions; the 4 strict d3d.ren rows and the SDK strict row stay strict."}

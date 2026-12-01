@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":3,"distinct_outputs":0,"falsifier":"byte differences remain or any strict row is lost","prediction":"IsHorzSpanSolidColor (Client.exe 0xbce0, 48 B) strict; no other row changes","refs":{"__warm_fact__":"edb7044cbbd9a81f1e026dd79ed7a78aff4c5106740a7e7d64dc3fd30324e847"},"verdict":"inconclusive"}}

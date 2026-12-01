@@ -1,5 +1,7 @@
 ﻿"""Small active-state queries; large evidence is progressive, cold history is explicit.
 
+Suite is inferred for module-qualified RVAs and unique renderer names when --suite is omitted.
+
 python scripts/agent/context.py next --capability synthesis
 python scripts/agent/context.py context FUNC [--more --diff --asm --callers --seed]
 python scripts/agent/context.py state|best|tried|residual|similar FUNC
@@ -111,7 +113,7 @@ def region_packet(tu_hint=None, cluster=None, more=0, diff=False, asm=False, cal
 def packet(func, module=None, tu_hint=None, other=False, build=False, pin_rev=None, more=0,
            asm=False, diff=False, callers=False, seed=False):
     A.ensure_consistent()
-    fn = A.resolve(func, None, tu_hint)
+    fn = A.resolve(func, module, tu_hint)
     sym, tu = fn['symbol'], fn['tu']
     if module and module not in fn['modules']:
         raise ValueError('TU is not compiled into ' + module)
@@ -256,7 +258,7 @@ def query(command, func=None, **options):
         elif value.get('kind') != 'cluster' or not value.get('id'):
             raise ValueError('Insight needs function, or kind=cluster and id')
         return {'result_file':str(K.write_receipt(value))}
-    fn = A.resolve(func, None, options.get('tu'))
+    fn = A.resolve(func, options.get('module'), options.get('tu'))
     k = K.record(fn)
     if command == 'state': return {key:k.get(key) for key in ('id','accepted','modules','closed','tu')}
     if command == 'best': return {'accepted':k['accepted'], 'frontier':k.get('frontier',[])}
@@ -274,7 +276,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('command',choices=COMMANDS)
     ap.add_argument('function',nargs='?')
-    ap.add_argument('--suite',choices=A.suites.SUITES,default='engine')
+    ap.add_argument('--suite',choices=A.suites.SUITES)
     ap.add_argument('--module'); ap.add_argument('--tu'); ap.add_argument('--pin-rev')
     ap.add_argument('--cluster')
     ap.add_argument('--capability',choices=('mechanical','cheap','medium','deep','synthesis','brute_force','verification'))
@@ -283,7 +285,7 @@ def main(argv):
     ap.add_argument('--rebuild',action='store_true',help='replay all WARM inputs for the derived index')
     for flag in ('asm','diff','callers','seed','other-module','body','history','no-build','families','apply'):
         ap.add_argument('--'+flag,action='store_true')
-    a = ap.parse_args(argv); A.configure(a.suite)
+    a = ap.parse_args(argv); A.configure_query(a.suite, a.module, a.function, a.tu)
     if a.command in ('context','state','best','tried','residual','similar','claim','resume') and not (a.function or a.tu or a.cluster):
         ap.error('Supply FUNC, --tu NAME or --cluster ID')
     if a.command == 'record' and not a.meta: ap.error('record requires --meta')

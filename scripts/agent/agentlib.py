@@ -344,26 +344,80 @@ def slug(sym):
     return '%s__%s' % (base, sha(sym.encode('latin-1'))[:10])
 
 
+def symbol_matches(locator, symbol):
+    """Diagnostic lookup only: renderer locators are exact symbols, plain names, or re: patterns."""
+    if locator == symbol:
+        return True
+    if locator.startswith('re:'):
+        return re.match(locator[3:], symbol) is not None
+    return not locator.startswith('?') and name_key(locator) == name_key(symbol)
+
+
+def resolve_symbol(locator, symbols):
+    """Unique emitted symbol for a manifest locator; ambiguous names never pick an overload."""
+    if locator in symbols:
+        return locator
+    hits = {s for s in symbols if symbol_matches(locator, s)}
+    return next(iter(hits)) if len(hits) == 1 else None
+
+
+def locator_rva(tu, mod, symbol):
+    fns = tu.get('functions', {}).get(mod, {})
+    if symbol in fns:
+        return int(fns[symbol], 16)
+    hits = {int(rv, 16) for name, rv in fns.items() if symbol_matches(name, symbol)}
+    if len(hits) > 1:
+        raise ValueError('Ambiguous native locators for %s!%s in %s' % (tu_obj(tu), symbol, mod))
+    return next(iter(hits)) if hits else None
+
+
+def configure_query(suite=None, module=None, func=None, tu_hint=None):
+    """CLI suite inference: explicit suite wins; module/RVA selects its suite; engine remains the default.
+    Unqualified renderer/driver names are considered only when engine has no match."""
+    if suite:
+        configure(suite)
+        return
+    mod = module or (func.split(':', 1)[0] if func and re.fullmatch(r'[\w.@]+:0x[0-9a-fA-F]+', func) else None)
+    if mod:
+        hits = [q for q in suites.SUITES if mod in suites.manifest(q)['modules']]
+        if len(hits) != 1:
+            raise ValueError('Unknown or ambiguous module: ' + mod)
+        configure(hits[0])
+        return
+    configure('engine')
+    if func:
+        fn = resolve(func, tu_hint=tu_hint)
+        for q in suites.SUITES:
+            if any(t['source'] == fn['tu']['source'] and tu_obj(t) == fn['obj']
+                   for t in suites.manifest(q)['translation_units']):
+                configure(q)
+                return
+
+
 def resolve(func, module=None, tu_hint=None, man=None):
     """FUNC -> {'symbol', 'tu', 'obj', 'modules': {module: {'expected': rva|None, 'not_linked': bool}}}.
-    FUNC: decorated symbol, 'obj!symbol', 'Module:0xRVA', or a name / name key (must be unique)."""
+    Decorated symbol, unique plain name, obj!name, Module:0xRVA; renderer re: locators resolve via emitted names.
+    Other suites are consulted only when the selected suite has no match; explicit MAN stays scoped."""
+    supplied = man is not None
     man = man or manifest()
-    rows = []                                           # (tu, symbol, module, rva, not_linked)
-    for t in man['translation_units']:
-        for mod, fns in t.get('functions', {}).items():
-            for s, rv in fns.items():
-                rows.append((t, s, mod, int(rv, 16), False))
-        for mod, fns in t.get('not_linked', {}).items():
-            for s in fns:
-                rows.append((t, s, mod, None, True))
     status = read_status()
+    for suite in suites.SUITES:
+        if suite != SUITE and set(man['modules']) & set(suites.manifest(suite)['modules']):
+            status = dict(status, **read_status(ROOT/'analysis'/(suite+'_recon_status.json')))
+    rows = []
     objs = {tu_obj(t): t for t in man['translation_units']}
+    for t in man['translation_units']:
+        for mod in t['modules']:
+            emitted = [r['func'] for r in status.get(mod, {}).get('results', []) if r['obj'] == tu_obj(t)]
+            for s, rv in t.get('functions', {}).get(mod, {}).items():
+                rows.append((t, s if s.startswith('re:') else resolve_symbol(s, emitted) or s, mod, int(rv, 16), False))
+            for s in t.get('not_linked', {}).get(mod, []):
+                rows.append((t, s if s.startswith('re:') else resolve_symbol(s, emitted) or s, mod, None, True))
     for mod, st in status.items():
         for r in st.get('results', []):
             t = objs.get(r['obj'])
             if t is not None and mod in t['modules']:
                 rows.append((t, r['func'], mod, None, False))
-    sel = None
     m = re.fullmatch(r'([\w.@]+):(0x[0-9a-fA-F]+)', func)
     if m:
         mod, rva = m.group(1), int(m.group(2), 16)
@@ -372,25 +426,41 @@ def resolve(func, module=None, tu_hint=None, man=None):
             for r in status.get(mod, {}).get('results', []):
                 if r.get('rva') and int(r['rva'], 16) == rva:
                     sel += [x for x in rows if x[1] == r['func'] and x[2] == mod]
-    elif '!' in func and not func.startswith('?'):
-        ob, s = func.split('!', 1)
-        sel = [r for r in rows if r[1] == s and tu_obj(r[0]).lower() == ob.lower()]
     else:
-        sel = [r for r in rows if r[1] == func]
+        ob, s = func.split('!', 1) if '!' in func and not func.startswith('?') else (None, func)
+        pool = [r for r in rows if (not ob or tu_obj(r[0]).lower() == ob.lower()) and
+                (not module or r[2] == module)]
+        sel = [r for r in pool if r[1] == s]
         if not sel:
-            k = name_key(func)
-            sel = [r for r in rows if name_key(r[1]) == k or undecorate(r[1], True) == func]
+            sel = [r for r in pool if symbol_matches(r[1], s) or symbol_matches(s, r[1]) or
+                   undecorate(r[1], True) == s]
     if tu_hint:
-        t = find_tu(man, tu_hint)
+        try:
+            t = find_tu(man, tu_hint)
+        except ValueError:
+            t = None
         sel = [r for r in sel if r[0] is t]
     if module:
-        sel = [r for r in sel if r[2] == module] or []
+        sel = [r for r in sel if r[2] == module]
     pairs = sorted({(tu_key(r[0]), r[1]) for r in sel})
     declared = sorted({(tu_key(r[0]), r[1]) for r in sel if r[3] is not None})
     if len(pairs) > 1 and len(declared) == 1:
-        # header COMDAT copies of other TUs (status rows only); the manifest declares the kept copy's TU
         pairs = declared
         sel = [r for r in sel if (tu_key(r[0]), r[1]) == declared[0]]
+    if not pairs and not supplied:
+        hits = []
+        for suite in suites.SUITES:
+            if suite == SUITE:
+                continue
+            try:
+                hits.append(resolve(func, module, tu_hint, suites.manifest(suite)))
+            except ValueError as e:
+                if not str(e).startswith('No reconstructed function matches'):
+                    raise
+        if len(hits) == 1:
+            return hits[0]
+        if hits:
+            raise ValueError('Ambiguous %r across suites; specify --suite or --module' % func)
     if not pairs:
         raise ValueError('No reconstructed function matches %r (use a decorated symbol, obj!symbol or Module:0xRVA; '
                          'a function not yet in the manifest needs --tu)' % func)
@@ -398,19 +468,23 @@ def resolve(func, module=None, tu_hint=None, man=None):
         raise ValueError('Ambiguous %r; candidates:\n  ' % func + '\n  '.join('%s  %s' % p for p in pairs[:30]))
     key, sym = pairs[0]
     t = next(r[0] for r in sel)
-    mods = {}
-    for mod in t['modules']:
-        rv = t.get('functions', {}).get(mod, {}).get(sym)
-        mods[mod] = {'expected': int(rv, 16) if rv else None,
-                     'not_linked': sym in t.get('not_linked', {}).get(mod, [])}
-    # A shared ordinary TU can be used by more than one suite. Report all its images.
+    # Generated initializer spellings differ across compiler versions and scratch paths.
+    # Keep the manifest pattern as identity; each compiled object resolves it independently.
+    patterns = {n for fs in t.get('functions', {}).values() for n in fs
+                if n.startswith('re:') and symbol_matches(n, sym)}
+    if len(patterns) == 1:
+        sym = next(iter(patterns))
+    mods = {mod: {'expected': locator_rva(t, mod, sym),
+                  'not_linked': any(symbol_matches(n, sym) for n in t.get('not_linked', {}).get(mod, []))}
+            for mod in t['modules']}
+    # Keep explicit/candidate manifest facts primary, as before; only add other images of shared TUs.
     for suite in suites.SUITES:
         for peer in suites.manifest(suite)['translation_units']:
-            if peer['source'] != t['source'] or tu_obj(peer) != tu_obj(t): continue
+            if peer['source'] != t['source'] or tu_obj(peer) != tu_obj(t):
+                continue
             for mod in peer['modules']:
-                rv = peer.get('functions',{}).get(mod,{}).get(sym)
-                mods.setdefault(mod, {'expected':int(rv,16) if rv else None,
-                                      'not_linked':sym in peer.get('not_linked',{}).get(mod,[])})
+                mods.setdefault(mod, {'expected': locator_rva(peer, mod, sym),
+                                      'not_linked': any(symbol_matches(n, sym) for n in peer.get('not_linked', {}).get(mod, []))})
     return {'symbol': sym, 'tu': t, 'obj': tu_obj(t), 'modules': mods}
 
 

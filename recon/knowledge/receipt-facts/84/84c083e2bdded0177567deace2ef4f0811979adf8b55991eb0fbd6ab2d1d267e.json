@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Strict d3d.ren caller ?r_DrawRotatableSprite@@YAXPAUViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z is EXACT_MATCH at RVA 0x2e7f0 (extent 7,568 bytes) and contains all four setter sites."}

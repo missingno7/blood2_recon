@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"cis_InternalBitmapToSurface becomes strict (0 bytes); all 50 strict rows of round 3 stay strict (the change reorders symbol creation inside one function, total id count unchanged)."}

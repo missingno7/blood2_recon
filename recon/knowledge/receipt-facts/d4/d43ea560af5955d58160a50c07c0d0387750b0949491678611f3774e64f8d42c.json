@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"class":"scheduling","classification":"heuristic","differing_bytes":10,"first_difference":12,"first_island_pattern":{"__warm_fact__":"2e3eebd99adea57c5f4c3bffe5e000522b93d26c1d05e07ea1f1856db0da4196"},"islands":10,"shape_hash":"63ae688fbb4e23fde2ce","size_delta":13}}

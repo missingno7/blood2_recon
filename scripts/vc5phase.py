@@ -53,8 +53,12 @@ STRICT = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
 
 
 def _tu(mod, key):
-    man = suites.manifest('engine', ROOT)
-    tus = [t for t in man['translation_units'] if mod in t['modules'] and (key.lower() in t['source'].lower())]
+    man = next((m for suite in suites.SUITES for m in [suites.manifest(suite, ROOT)] if mod in m['modules']), None)
+    if man is None:
+        raise SystemExit('Unknown module: ' + mod)
+    exact = [t for t in man['translation_units'] if mod in t['modules'] and
+             key.lower() in (suites.object_name(t).lower(), (t['source'] + '@' + suites.object_name(t)).lower())]
+    tus = exact or [t for t in man['translation_units'] if mod in t['modules'] and key.lower() in t['source'].lower()]
     if len(tus) != 1:
         raise SystemExit('TU %r for %s: %d matches %s' % (key, mod, len(tus), [t['source'] for t in tus][:5]))
     return man, tus[0]
@@ -63,10 +67,22 @@ def _tu(mod, key):
 def _cmdline(man, tu, mod, extra_flags='', root=None, exact=False):
     """(toolchain env, compiler command up to the include dirs). ROOT: the tree whose include directories are used
     (default: this checkout; a scratch root for compiles in the gate layout). EXACT: compose the command as
-    build_engine.py / build_drivers.py do -- no extra /I of the TU's own directory, because the gate compiles the TU
+    build_engine.py / build_drivers.py / build_renderer.py do -- no extra /I of the TU's own directory, because the gate compiles the TU
     from that directory by base name (see _compile_tu). The default keeps the diagnostic form used by c2trace/vc5mine."""
     root = root or ROOT
     cfg = man['modules'][mod]
+    if mod.split('@', 1)[0].lower().endswith('.ren') or cfg.get('compiler', '').lower() == 'icl.exe':
+        # Mirror build_renderer.compile_module without changing its protected compile recipe.
+        # test_renderer_tooling records every real build command to prevent drift.
+        tc = tu.get('toolchain', {}).get(mod)
+        env = toolchain_env(tc or cfg['toolchain'], cfg.get('dx'))
+        cc = tu.get('compiler', {}).get(mod, 'cl.exe') if tc else cfg.get('compiler', 'icl.exe')
+        dirs = tu.get('include_dirs', man['include_dirs']) + cfg.get('include_dirs', [])
+        incs = [x for d in dirs for x in ('/I', suites.include_path(root, d))]
+        cflags = tu.get('cflags', {}).get(mod, cfg['cflags']) + ' ' + extra_flags
+        defs = ['/D' + d for d in cfg.get('defines', []) + tu.get('defines', {}).get(mod, [])]
+        # One source per invocation preserves the manifest's -Qip compilation unit.
+        return env, [tool(env, cc)] + cflags.split() + defs + incs
     # as build_drivers.py: module-level include dirs and the DirectX SDK environment (drivers manifests), then the
     # TU's dirs, with a library's own dirs first; engine/renderer modules have neither module field
     env = toolchain_env(cfg['toolchain'], cfg.get('dx'))
@@ -265,7 +281,7 @@ def _compile_tu(man, tu, mod, root, obj, text=None, flags='', extra=()):
     r = run_compiler(cmd + list(extra) + ['/c', '/Fo' + obj, os.path.basename(src)], env=env, cwd=os.path.dirname(src),
                      capture_output=True, text=True, errors='replace')
     if r.returncode or not os.path.exists(obj):
-        return None, (r.stdout or '')[-1200:]
+        return None, ((r.stdout or '') + (r.stderr or ''))[-1200:]
     return obj, None
 
 
@@ -320,11 +336,12 @@ def _scan(module, tu_key, src, at, ks, jobs, overlays=None, trees=None):
     man, tu = _tu(module, tu_key)
     raw, rest = _tu_text(tu, src, overlays)
     _place(raw, at, 0)                                  # fail fast on a bad anchor
-    stem = os.path.splitext(os.path.basename(tu['source']))[0]
+    stem = os.path.splitext(suites.object_name(tu))[0]
     image = suites.input_path(man['modules'][module]['image'])
     expected0 = {fn: int(rv, 16) for fn, rv in tu.get('functions', {}).get(module, {}).items()}
     absent0 = set(tu.get('not_linked', {}).get(module, []))
     ignore0 = set(tu.get('ignore', {}).get(module, []))
+    suite = next(s for s in suites.SUITES if module in suites.manifest(s, ROOT)['modules'])
     work = tempfile.mkdtemp(prefix='vc5phase_')
     own_trees = trees is None
     trees = _Trees(rest, 'vc5phase-scan') if own_trees else trees
@@ -339,14 +356,18 @@ def _scan(module, tu_key, src, at, ks, jobs, overlays=None, trees=None):
             with open(fip, 'wb') as f: f.write(fi)
             extra = ['/FI' + fip]
         with trees.lease() as root:
-            obj, err = _compile_tu(man, tu, module, root, os.path.join(root, 'build', 'engine', module, stem + '.obj'),
+            obj, err = _compile_tu(man, tu, module, root, os.path.join(root, 'build', suite, module, stem + '.obj'),
                                    text, extra=extra)
             if obj is None:
                 failed.append((k, err))
                 return k, None
             ob = os.path.basename(obj)
-            res, _, _ = engverify.verify(image, module, [obj], {(ob, f): v for f, v in expected0.items()},
-                                         {(ob, f) for f in absent0}, {(ob, f) for f in ignore0})
+            if suite == 'renderer':
+                from build_renderer import expectations
+                expected, absent, _ = expectations(module, [(tu, obj)])
+            else:
+                expected, absent = {(ob, f): v for f, v in expected0.items()}, {(ob, f) for f in absent0}
+            res, _, _ = engverify.verify(image, module, [obj], expected, absent, {(ob, f) for f in ignore0})
         out = {x['func']: (x['status'] in STRICT, x['size']) for x in res if x['func'] not in ignore0}
         return k, out
 
@@ -423,8 +444,12 @@ def _anchor_lines(raw):
 
 
 def cmd_bisect(a):
-    man = suites.manifest('engine', ROOT)
-    tus = [t for t in man['translation_units'] if a.tu.lower() in t['source'].lower()]
+    mans = [suites.manifest(suite, ROOT) for suite in suites.SUITES]
+    man = next((m for m in mans if (not a.modules or a.modules.split(',')[0] in m['modules']) and
+                any(a.tu.lower() in t['source'].lower() or a.tu.lower() == suites.object_name(t).lower()
+                    for t in m['translation_units'])), mans[0])
+    tus = [t for t in man['translation_units'] if a.tu.lower() in t['source'].lower() or
+           a.tu.lower() == suites.object_name(t).lower()]
     if not tus:
         raise SystemExit('no TU matches %r' % a.tu)
     modules = a.modules.split(',') if a.modules else list(tus[0]['modules'])

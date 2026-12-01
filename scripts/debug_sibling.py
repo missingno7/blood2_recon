@@ -10,6 +10,7 @@ usage:
   debug_sibling.py --raw DEBUG_ADDR    body at any debug address
   debug_sibling.py --range FUNC        debug functions between the mapped neighbours of an unmapped function
                                        (link order is preserved): address, size, call and x87 counts
+This tool covers Server-side engine functions only; there is no renderer mapping in its debug oracle.
 FUNC: a Server.dll RVA (0x17bf9), a decorated symbol or a unique name substring (GrowDim); names resolve through
 manifest anchors and accepted strict rows.
 """
@@ -34,7 +35,9 @@ def server_rva(func):
         return rvas[func]
     hits = sorted({(s, v) for s, v in rvas.items() if func in s})
     if len(hits) != 1:
-        sys.exit('%s: %d Server.dll matches %s' % (func, len(hits), [h[0] for h in hits[:8]]))
+        sys.exit('%s: %d Server.dll matches %s. debug_sibling.py covers Server-side engine functions only '
+                 '(Shogo 2.2 beta server.dll); renderer functions have no mapping in this oracle.'
+                 % (func, len(hits), [h[0] for h in hits[:8]]))
     print('# %s -> Server.dll 0x%x' % hits[0])
     return hits[0][1]
 

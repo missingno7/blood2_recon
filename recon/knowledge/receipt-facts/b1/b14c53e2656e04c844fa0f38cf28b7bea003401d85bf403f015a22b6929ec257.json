@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"SDK disassembly at 0x1a4f0 contains no GetTextureStageState/SetTextureStageState calls; the reachable body returns at +0x2ed, followed by alignment and the next body at +0x2f0."}

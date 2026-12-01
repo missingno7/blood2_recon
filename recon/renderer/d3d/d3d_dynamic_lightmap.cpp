@@ -26,15 +26,16 @@ struct LightmapBuildLight
     uint8 m_Unknown00[0x28];
     uint32 m_Flags;                     // +0x28, bit 0x10 selects hard in-radius color.
     uint8 m_Unknown2c[4];
-    uint8 m_Color[3];                  // +0x30 R,G,B
-    uint8 m_Unknown33[5];
+    // OURS: inferred RGB bit fields; native SDK masks and renderer style support this view.
+    uint32 m_ColorR:8, m_ColorG:8, m_ColorB:8, m_ColorA:8; // +0x30 R,G,B; fourth byte unobserved
+    uint8 m_Unknown34[4];
     DVector m_Position;                // +0x38
     uint8 m_Unknown44[0xe4];
     float m_Radius;                    // +0x128
 };
 
-struct LMPoly; // Opaque interface type shared with d3d_texture.cpp.
-struct LightmapBuildPoly
+// OURS: measured LMPoly field view; removes the separate private cast alias.
+struct LMPoly
 {
     uint8 m_Unknown00[0x10];
     LightmapBuildSurface *m_pSurface;   // +0x10
@@ -87,136 +88,172 @@ void r_InitSaturateTable(float intensity)
     }
 }
 
-static uint32 d3d_ClampLightmapByte(int value)
+// SIBLING_GUIDED: Shogo Linux glx.ren r_LightData(WorldPoly_t*, WORD*, long, long, long, WORD*, long) is this
+// routine (same algorithm; Shogo takes the texel size from the world, B2 uses 20 units). The lit channel delta is the
+// 16.16 saturation times the light's signed channel weight, keeping the high dword of the 64-bit product.
+// OURS: helper and parameter names; original asm evidence: sonnet-asmev, 2026-11-01.
+inline int d3d_LightmapFixedMul(int a, int b)
 {
-    // Native indexes WORD255+value directly, with no added channel bias.
-    // Measured Q16 and RGB565 channel ranges keep the index within0..762.
-    return g_LightmapClampBank[255+value];
+    int nResult;
+    __asm
+    {
+        mov eax, a
+        imul b
+        mov nResult, edx
+    }
+    return nResult;
 }
 
-static int d3d_LightmapChannelDelta(int intensity, uint8 lightColor)
+// OURS: whole per-axis helper hypothesis; names and original boundary unconfirmed.
+inline void d3d_LightmapDiffs(const DVector &origin, const DVector &axis, float &step, float &delta)
 {
-    int signedColor = ((int)lightColor * 2) - 255;
-    __int64 product = (__int64)intensity * (signedColor * 65536);
-    return (int)(product >> 32);
+    DVector v1, v2;
+    float samples[3], differences[2];
+    VEC_ADD(v1, origin, axis);
+    VEC_ADD(v2, v1, axis);
+    samples[0] = VEC_MAGSQR(origin);
+    samples[1] = VEC_MAGSQR(v1);
+    samples[2] = VEC_MAGSQR(v2);
+    differences[0] = samples[1] - samples[0];
+    differences[1] = samples[2] - samples[1];
+    step = differences[0];
+    delta = differences[1] - differences[0];
 }
 
-static WORD d3d_ApplyLightmapColor(WORD source, int intensity, const uint8 *rgb)
-{
-    int red = (source & 0xf800) >> 8;
-    int green = (source & 0x07e0) >> 3;
-    int blue = (source & 0x001f) << 3;
-
-    red = (int)d3d_ClampLightmapByte(red + d3d_LightmapChannelDelta(intensity, rgb[0]));
-    green = (int)d3d_ClampLightmapByte(green + d3d_LightmapChannelDelta(intensity, rgb[1]));
-    blue = (int)d3d_ClampLightmapByte(blue + d3d_LightmapChannelDelta(intensity, rgb[2]));
-
-    return (WORD)(((red << 8) & 0xf800) | ((green << 3) & 0x07e0) | (blue >> 3));
-}
-
-static void d3d_CopyLightmapRows(const uint8 *source, long sourcePitch, uint8 *dest,
-                                long destPitch, uint32 width, uint32 height)
-{
-    uint32 y;
-    uint32 rowBytes = width * 2;
-
-    for(y=0; y < height; y++)
-        memcpy(dest + y * destPitch, source + y * sourcePitch, rowBytes);
-}
-
-// The target uses 20 world units per lightmap texel and advances squared distance
-// with first and second differences, preserving its row/pixel arithmetic order.
+// The target uses 20 world units per lightmap texel and walks the squared light distance with first and second
+// differences (rows: V axis, pixels: U axis).
 int d3d_BuildLightmap(LMPoly *pPoly, void *pData, long pitch,
                       uint32 width, uint32 height, void *pData2, long pitch2)
 {
-    LightmapBuildPoly *pBuildPoly = (LightmapBuildPoly*)pPoly;
-    LightmapBuildLink *pLink = pBuildPoly->m_pDynamicLights;
-    uint8 *source = (uint8*)pData;
-    uint8 *dest = (uint8*)pData2;
-    long sourcePitch = pitch;
-    int anyLightApplied = 0;
-    float uLength, vLength;
-    float ux, uy, uz, vx, vy, vz;
+    LightmapBuildLink *pLink;
+    LightmapBuildLight *pLight;
+    WORD *pSrcLine, *pDestLine, *pSrc, *pDest;
+    DVector vU, vV, vPos;
+    float fMag;
+    float fRowStep, fRowStepDelta, fColStep, fColStepDelta; // OURS: reference-output hypothesis.
+    float fInitialColumnStep;
+    float fRowDist, fCurDist, fRadiusSq, fInvRadiusSq;
+    int lightColor[3], lightMin[3];
+    WORD hardColor;
+    int bLit, bFast, sat;
+    int pixelColor[3]; // OURS: native consecutive RGB channel homes.
+    uint32 x, y;
 
-    if(!pLink)
+    bLit = 0;
+    if(pPoly->m_pDynamicLights)
     {
-        d3d_CopyLightmapRows(source, pitch, dest, pitch2, width, height);
-        return 0;
-    }
+        fMag = 1.0f / (float)sqrt(VEC_MAGSQR(pPoly->m_pSurface->m_UAxis));
+        VEC_MULSCALAR(vU, pPoly->m_pSurface->m_UAxis, fMag * 20.0f * fMag);
+        fMag = 1.0f / (float)sqrt(VEC_MAGSQR(pPoly->m_pSurface->m_VAxis));
+        VEC_MULSCALAR(vV, pPoly->m_pSurface->m_VAxis, fMag * 20.0f * fMag);
 
-    uLength = (float)sqrt(pBuildPoly->m_pSurface->m_UAxis.x * pBuildPoly->m_pSurface->m_UAxis.x +
-                          pBuildPoly->m_pSurface->m_UAxis.y * pBuildPoly->m_pSurface->m_UAxis.y +
-                          pBuildPoly->m_pSurface->m_UAxis.z * pBuildPoly->m_pSurface->m_UAxis.z);
-    vLength = (float)sqrt(pBuildPoly->m_pSurface->m_VAxis.x * pBuildPoly->m_pSurface->m_VAxis.x +
-                          pBuildPoly->m_pSurface->m_VAxis.y * pBuildPoly->m_pSurface->m_VAxis.y +
-                          pBuildPoly->m_pSurface->m_VAxis.z * pBuildPoly->m_pSurface->m_VAxis.z);
-    ux = pBuildPoly->m_pSurface->m_UAxis.x * (20.0f / uLength);
-    uy = pBuildPoly->m_pSurface->m_UAxis.y * (20.0f / uLength);
-    uz = pBuildPoly->m_pSurface->m_UAxis.z * (20.0f / uLength);
-    vx = pBuildPoly->m_pSurface->m_VAxis.x * (20.0f / vLength);
-    vy = pBuildPoly->m_pSurface->m_VAxis.y * (20.0f / vLength);
-    vz = pBuildPoly->m_pSurface->m_VAxis.z * (20.0f / vLength);
-
-    for(; pLink; pLink=pLink->m_pNext)
-    {
-        LightmapBuildLight *pLight = pLink->m_pLight;
-        float radius = pLight->m_Radius;
-        double radiusSquared = (double)radius * (double)radius;
-        double inverseRadiusSquared = 1.0 / radiusSquared;
-        WORD hardColor = (WORD)(((pLight->m_Color[0] << 8) & 0xf800) |
-                                    ((pLight->m_Color[1] << 3) & 0x07e0) |
-                                    (pLight->m_Color[2] >> 3));
-        int hardMode = g_CV_FastLight || (pLight->m_Flags & 0x10);
-        float dx = pBuildPoly->m_LightmapOrigin.x - pLight->m_Position.x;
-        float dy = pBuildPoly->m_LightmapOrigin.y - pLight->m_Position.y;
-        float dz = pBuildPoly->m_LightmapOrigin.z - pLight->m_Position.z;
-        double rowDistanceSquared = (double)dx * dx + (double)dy * dy + (double)dz * dz;
-        float vSquared = vx * vx + vy * vy + vz * vz;
-        float rowDistanceStep = 2.0f * (dx * vx + dy * vy + dz * vz) + vSquared;
-        float rowDistanceStepDelta = 2.0f * vSquared;
-        float uSquared = ux * ux + uy * uy + uz * uz;
-        float horizontalDistanceStep = 2.0f * (dx * ux + dy * uy + dz * uz) + uSquared;
-        float horizontalDistanceStepDelta = 2.0f * uSquared;
-        uint32 y;
-
-        for(y=0; y < height; y++)
+        for(pLink=pPoly->m_pDynamicLights; pLink; pLink=pLink->m_pNext)
         {
-            uint32 x;
-            double distanceSquared = rowDistanceSquared;
-            float distanceStep = horizontalDistanceStep;
-            const WORD *srcRow = (const WORD*)(source + y * sourcePitch);
-            WORD *dstRow = (WORD*)(dest + y * pitch2);
-            for(x=0; x < width; x++)
-            {
-                WORD input = srcRow[x];
+            pLight = pLink->m_pLight;
+            fRadiusSq = pLight->m_Radius * pLight->m_Radius;
+            fInvRadiusSq = 1.0f / fRadiusSq;
 
-                if(distanceSquared < radiusSquared)
+            hardColor = (WORD)(((((WORD)(uint8)pLight->m_ColorR) << 8) & 0xf800) | ((((WORD)(uint8)pLight->m_ColorG) << 3) & 0x07e0) |
+                (((WORD)(uint8)pLight->m_ColorB) >> 3));
+            lightColor[0] = pLight->m_ColorR << 16;
+            lightMin[0] = 0xff0000 - lightColor[0];
+            lightColor[0] -= lightMin[0];
+            lightColor[1] = pLight->m_ColorG << 16;
+            lightMin[1] = 0xff0000 - lightColor[1];
+            lightColor[1] -= lightMin[1];
+            lightColor[2] = pLight->m_ColorB << 16;
+            lightMin[2] = 0xff0000 - lightColor[2];
+            lightColor[2] -= lightMin[2];
+
+            VEC_COPY(vPos, pPoly->m_LightmapOrigin);
+            VEC_SUB(vPos, vPos, pLight->m_Position);
+            bFast = g_CV_FastLight || (pLight->m_Flags & 0x10);
+
+            d3d_LightmapDiffs(vPos, vV, fRowStep, fRowStepDelta);
+            d3d_LightmapDiffs(vPos, vU, fColStep, fColStepDelta);
+            fInitialColumnStep = fColStep;
+            fRowDist = VEC_MAGSQR(vPos);
+
+            pSrcLine = (WORD*)pData;
+            pDestLine = (WORD*)pData2;
+            if(bFast)
+            {
+                for(y=height; y--;)
                 {
-                    if(hardMode)
-                        dstRow[x] = hardColor;
-                    else
+                    fCurDist = fRowDist;
+                    fColStep = fInitialColumnStep;
+                    pSrc = pSrcLine;
+                    pDest = pDestLine;
+                    for(x=width; x--;)
                     {
-                        float attenuation = (float)((1.0 - distanceSquared * inverseRadiusSquared) * 63.0);
-                        uint32 curveIndex = (uint32)attenuation;
-                        dstRow[x] = d3d_ApplyLightmapColor(input, g_LightmapIntensityCurve[curveIndex], pLight->m_Color);
+                        if(fCurDist < fRadiusSq)
+                        {
+                            *pDest = hardColor;
+                            bLit = 1;
+                        }
+                        else
+                        {
+                            *pDest = *pSrc;
+                        }
+                        fCurDist += fColStep;
+                        fColStep += fColStepDelta;
+                        ++pDest;
+                        ++pSrc;
                     }
-                    anyLightApplied = 1;
+                    pSrcLine += pitch >> 1;
+                    pDestLine += pitch2 >> 1;
+                    fRowDist += fRowStep;
+                    fRowStep += fRowStepDelta;
                 }
-                else
-                    dstRow[x] = input;
-                if(hardMode)
-                    anyLightApplied = 1;
-                distanceSquared += distanceStep;
-                distanceStep += horizontalDistanceStepDelta;
             }
-            rowDistanceSquared += rowDistanceStep;
-            rowDistanceStep += rowDistanceStepDelta;
+            else
+            {
+                for(y=height; y--;)
+                {
+                    fCurDist = fRowDist;
+                    fColStep = fInitialColumnStep;
+                    pSrc = pSrcLine;
+                    pDest = pDestLine;
+                    for(x=width; x--;)
+                    {
+                        if(fCurDist < fRadiusSq)
+                        {
+                            sat = g_LightmapIntensityCurve[(uint32)((1.0f - fCurDist * fInvRadiusSq) * 63.0f)];
+                            pixelColor[0] = (*pSrc & 0xf800) >> 8;
+                            pixelColor[0] += d3d_LightmapFixedMul(sat, lightColor[0]);
+                            pixelColor[1] = (*pSrc & 0x07e0) >> 3;
+                            pixelColor[1] += d3d_LightmapFixedMul(sat, lightColor[1]);
+                            pixelColor[2] = (*pSrc & 0x001f) << 3;
+                            pixelColor[2] += d3d_LightmapFixedMul(sat, lightColor[2]);
+                            *pDest = (WORD)(((g_LightmapClampBank[255+pixelColor[0]] << 8) & 0xf800) |
+                                ((g_LightmapClampBank[255+pixelColor[1]] << 3) & 0x07e0) | (g_LightmapClampBank[255+pixelColor[2]] >> 3));
+                            bLit = 1;
+                        }
+                        else
+                        {
+                            *pDest = *pSrc;
+                        }
+                        fCurDist += fColStep;
+                        fColStep += fColStepDelta;
+                        ++pDest;
+                        ++pSrc;
+                    }
+                    pSrcLine += pitch >> 1;
+                    pDestLine += pitch2 >> 1;
+                    fRowDist += fRowStep;
+                    fRowStep += fRowStepDelta;
+                }
+            }
+
+            // Subsequent lights accumulate from the just-written destination page.
+            pData = pData2;
+            pitch = pitch2;
         }
 
-        // Subsequent links accumulate from the just-written destination page.
-        source = dest;
-        sourcePitch = pitch2;
     }
-
-    return anyLightApplied;
+    else
+    {
+        memcpy(pData2, pData, width * height * 2);
+    }
+    return bLit;
 }

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["function","?WriteEndUpdateInfo@@YAXPAVCServerMgr@@PAUClient_t@@PAVCPacket@@@Z"],["obj","s_client.obj"],["suite","engine"],["tu","recon/engine/DE/MiniServ/s_client.cpp"]]}

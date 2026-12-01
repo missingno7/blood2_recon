@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":4,"distinct_outputs":2,"falsifier":"Any non-COMDAT emission move remains, or any current strict row is lost.","prediction":{"__warm_fact__":"5a61af390e1348616ddd1640a42d2239ba9c4f5f5b30c8e9c06427433c8da80a"},"refs":{"__warm_fact__":"edb7044cbbd9a81f1e026dd79ed7a78aff4c5106740a7e7d64dc3fd30324e847"},"verdict":"inconclusive"}}

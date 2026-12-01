@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["d3d_world_lightmap_dualpass.obj!?TransformClipProject@@YAHPAPAVTLVertex@@PAHPAUViewParams@@H@Z","d3d_world_lightmap_dualpass.obj!?SetDynamicLightmapUVs@@YAXPAUWorldPoly@@PAVTLVertex@@PAUSPolyVertex@@HH@Z","d3d_world_lightmap_dualpass.obj!?SetVertexBufferLightmapUVs@@YAXPAUWorldPoly@@PAVTLVertex@@PAUSPolyVertex@@HH@Z"]}

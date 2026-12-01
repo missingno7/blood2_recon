@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["Strict callers r_ReallyDrawSinglePassLMPoly at RVA 0x37b60 and r_DrawSinglePassPanningPoly at RVA 0x3c3f0 contain the complete inline clipping expansion.","The candidate OOL instance is called only by the unused d3d_ClipLMPolygon dispatcher; no complete masked body occurs in d3d.ren."]}

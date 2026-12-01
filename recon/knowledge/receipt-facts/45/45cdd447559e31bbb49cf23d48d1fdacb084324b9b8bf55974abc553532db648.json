@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Direct native Frame stores: retail D3D 0x138d6 -> 0x52a58; SDK D3D 0x14e0f -> 0x48a48; retail soft 0x1e21 -> 0x3b8f8; SDK soft 0x1e1f -> 0x378e8. These are the independently bound visibility-word addresses. Earlier strict-only checks could not expose the duplicate because Frame is non-strict."}

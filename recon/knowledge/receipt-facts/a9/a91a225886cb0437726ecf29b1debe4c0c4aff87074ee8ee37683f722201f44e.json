@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"NOT_LINKED","peer_gains":["SoundMgr.obj!??0CSoundMgr@@QAE@XZ","SoundMgr.obj!?Init@?$CMoArray@EVDefaultCache@@@@QAEHKG@Z"],"peer_losses":{"__warm_fact__":"70220a48051698d7f134de47578b83845865d28248ede2fa0c44a14591216f63"},"problems":[],"rva":null,"size":16,"status":"NOT_LINKED","strict":false}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"retail d3d.ren model unit as ONE object (B2 0x10630..0x12c01 plus the kept w_GetLightVal copy 0xfde0): lighting functions as inline copies, w_GetLightVal and quat headers first, the four glx unit statics file-local, tail + init included after d3d_DrawModel; D3D_SDK242 text unchanged"}

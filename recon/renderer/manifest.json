@@ -1768,6 +1768,11 @@
      "r_AlwaysTrue": "0x21f80",
      "r_CollectVisibleObjects": "0x240c0"
     }
+   },
+   "not_linked": {
+    "d3d.ren": [
+     "?_DeleteAndDestroyArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEXXZ"
+    ]
    }
   },
   {
@@ -2078,7 +2083,8 @@
      "?DoClip@@YAHAAVTopClip@@AAPAUWorldLMVertex@@AAH1@Z",
      "?DoClip@@YAHAAVRightClip@@AAPAUWorldLMVertex@@AAH1@Z",
      "?DoClip@@YAHAAVBottomClip@@AAPAUWorldLMVertex@@AAH1@Z",
-     "?DoClip@@YAHAAVFarZClip@@AAPAUWorldLMVertex@@AAH1@Z"
+     "?DoClip@@YAHAAVFarZClip@@AAPAUWorldLMVertex@@AAH1@Z",
+     "?TransformClipProjectLM@@YAHPAPAUWorldLMVertex@@PAHPAUViewParams@@H@Z"
     ]
    },
    "include_dirs": [
@@ -3097,6 +3103,15 @@
    "defines": {
     "d3d.ren@sdk24.2a": [
      "D3D_SDK242"
+    ]
+   },
+   "not_linked": {
+    "d3d.ren": [
+     "?Clear@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEXXZ",
+     "?_DeleteAndDestroyArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEXXZ",
+     "?_InitArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEXG@Z",
+     "?SetSize@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@QAEHK@Z",
+     "?Init@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@QAEHKG@Z"
     ]
    }
   },

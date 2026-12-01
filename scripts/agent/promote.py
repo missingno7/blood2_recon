@@ -77,6 +77,28 @@ def same_object_inventory(a, b):
     return {m: set(v) for m, v in a.items()} == {m: set(v) for m, v in b.items()}
 
 
+def retain_refusal(reason, inputs=None, **roots):
+    """Keep the exact refused sources, manifests, objects and verifier statuses for diagnosis.
+
+    This runs only on refusal and changes no verification or publication decision.
+    Original scratch path spellings are recorded because copied COFF metadata keeps them.
+    """
+    try:
+        parent = A.AGENT / 'refusals'
+        parent.mkdir(parents=True, exist_ok=True)
+        dest = Path(tempfile.mkdtemp(prefix='gate-', dir=parent))
+        roots = {label: Path(root) for label, root in roots.items()}
+        (dest / 'roots.json').write_text(json.dumps({k: str(v) for k, v in roots.items()}, indent=2))
+        (dest / 'reason.txt').write_text(reason)
+        if inputs is not None:
+            (dest / 'inputs.json').write_text(json.dumps(inputs, indent=2))
+        for label, root in roots.items():
+            shutil.copytree(root, dest / label)
+        return str(dest)
+    except OSError as error:
+        return 'diagnostic capture failed: %s' % error
+
+
 def protect(base, cand, fn):
     """Refusal reasons for strict/NOT_LINKED/IGNORED regressions, vtables and binding conflicts."""
     bad = []
@@ -211,7 +233,9 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 raise RuntimeError('Canonical baseline does not build cleanly (rc %s); refusing:\n%s' % (B['rc'], failure_summary(B['log'])))
             ledger = ledgercheck.load()
             bad = ledgercheck.compare(ledgercheck.expand(ledger), B['status'])
-            if bad: raise RuntimeError('Fresh baseline does not reproduce the strict ledger:\n' + '\n'.join(bad[:20]))
+            if bad:
+                retained = retain_refusal('baseline-ledger', inputs=inputs, baseline=broot)
+                raise RuntimeError('Fresh baseline does not reproduce the strict ledger:\n' + '\n'.join(bad[:20]) + '\nRefusal evidence: ' + retained)
             report['baseline'] = {m: E.module_counts(B['status'], m) for m in B['status']}
             if unit:
                 kept = A.delta_kept(unit, B['status'])
@@ -273,12 +297,14 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 gained, weakened, per = target_gate(B['status'], C['status'], fn)
                 report['target'] = per
                 if weakened:
-                    raise RuntimeError('Target weakens in %s: %s' % (weakened, per))
+                    retained = retain_refusal('target-weakens', inputs=inputs, baseline=broot, candidate=croot)
+                    raise RuntimeError('Target weakens in %s: %s\nRefusal evidence: %s' % (weakened, per, retained))
                 if not gained and not allow_neutral:
                     raise RuntimeError('Target gains strictness in no module: %s' % per)
                 bad = protect(B['status'], C['status'], fn) + ledgercheck.compare(ledgercheck.expand(ledger), C['status'])
                 if bad:
-                    raise RuntimeError('Strict peers regressed:\n  ' + '\n  '.join(bad[:20]))
+                    retained = retain_refusal('strict-peers', inputs=inputs, baseline=broot, candidate=croot)
+                    raise RuntimeError('Strict peers regressed:\n  ' + '\n  '.join(bad[:20]) + '\nRefusal evidence: ' + retained)
                 report['peer_gains'] = {m: S.peer_delta(B['status'], C['status'], m)[0] for m in C['status']}
                 if region:
                     report['region_feedback'] = region_feedback(C,B,scope)[0]
@@ -292,9 +318,11 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                             raise RuntimeError('Stored form of %s differs from the verified text' % rel)
                     R = S.build(rroot, pin_rev=pin_rev)
                     if R['rc'] or reproducibility_status(R['status']) != reproducibility_status(C['status']):
-                        raise RuntimeError('Strict/protected facts or row statuses are not reproducible from a clean stored-form tree')
+                        retained = retain_refusal('stored-reproduction', inputs=inputs, baseline=broot, candidate=croot, reproduction=rroot)
+                        raise RuntimeError('Strict/protected facts or row statuses are not reproducible from a clean stored-form tree\nRefusal evidence: ' + retained)
                     if not same_object_inventory(C['objects'], R['objects']):
-                        raise RuntimeError('Object inventory differs between clean candidate builds')
+                        retained = retain_refusal('object-inventory', inputs=inputs, baseline=broot, candidate=croot, reproduction=rroot)
+                        raise RuntimeError('Object inventory differs between clean candidate builds\nRefusal evidence: ' + retained)
 
                 # 6. publish
                 changed = A.changed_inputs(inputs, A.canonical_inputs(pin_rev))

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"heuristic guidance","compiler_mode":"-nologo -Qvc5 -O2 -Qip /MT /DD3D_SDK242","image":"soft.ren@sdk24.2a","members":{"__warm_fact__":"1717abe58149bd2c99090f76c99a1ba1d0a5b7d5e8ac8bfac25aaafd27499b80"},"object":"d3d_clip.obj","residual":{"__warm_fact__":"b1b7c5618488549ae6345ea0cf21426a77c58ecf5de947630de20208e07212a6"}}}

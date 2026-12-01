@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Accepted raw-equal d3d_texture.obj d3d_BindLightmap at 0x220d0 binds its call relocation 0x222b4 to the builder entry 0x361f0. This independently identifies the caller region even though the reconstructed builder is non-strict."}

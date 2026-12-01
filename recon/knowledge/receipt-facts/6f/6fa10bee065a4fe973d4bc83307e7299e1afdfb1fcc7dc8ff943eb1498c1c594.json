@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["stage","whole-module/regression-checked"],["build",{"cache":{"hits":114,"misses":2},"seconds":39.0,"stages":6}],["private_header_identity","615660c445b3956715432fb5ef04be83422e53e7401256af531222596fa05457"]]}

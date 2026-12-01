@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[{"__warm_fact__":"84c083e2bdded0177567deace2ef4f0811979adf8b55991eb0fbd6ab2d1d267e"},"The native image has no complete masked OOL body or call target for ?SetTCoordsRaw@TLVertex@@QAEXMM@Z; the native stores are inside 0x2e7f0-0x30180."]}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Client.exe PopSmallest strict (272 B object extent, 269 B native), Server.dll unchanged (78 B), every other Huffman function kept strict in both images: try --peers Client 18->19, Server 23->23."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Assignment inside FindDevice condition alone recovers mov ebx,0/common test (395/408). Testing the assigned success pointer puts the requested copy before fallback (18/18), but keeps a redundant test across InitDevice. Branch inversion, shared success label and input API boundaries do not close."}

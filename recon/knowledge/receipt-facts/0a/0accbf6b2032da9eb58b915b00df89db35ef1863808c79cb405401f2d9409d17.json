@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"No strict change; cis_GetPixel 171 -> 168 bytes (branch layout now native), cis_RestoreSurface 64 -> 14 bytes (only the 555 term order of the inlined conversion remains); every strict row of round 4 stays strict."}

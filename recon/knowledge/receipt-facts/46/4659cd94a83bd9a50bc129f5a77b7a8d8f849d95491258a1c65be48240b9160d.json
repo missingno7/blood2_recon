@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The sole live WorldPoly* queue storage is g_QueuedWorldPolies at RVA 0x54fd4. Accepted raw-equal startup 0x40760/80 and destructor 0x407b0/48 inline the Clear/Init/_InitArray/SetSize(0)/_DeleteAndDestroyArray operations. The only calls there are atexit at 0x407a0 -> 0x42340 and operator delete at 0x407bd -> 0x41490. See native-evidence.txt."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"CONTENT_EQUIVALENT_AMBIGUOUS","peer_gains":["consolecommands.obj!?con_RenderCommand@@YAXHQAPAD@Z"],"peer_losses":{"__warm_fact__":"44037e41e69a750c5510c193b37d0845a288f295e6e2c6637575e11385b315a7"},"problems":[],"rva":null,"size":16,"status":"CONTENT_EQUIVALENT_AMBIGUOUS","strict":false}}

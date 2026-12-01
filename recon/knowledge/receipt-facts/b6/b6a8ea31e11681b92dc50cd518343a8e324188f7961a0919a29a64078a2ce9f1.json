@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"evidence":{"__warm_fact__":"377cec8973eb2b51a507ffe969e84d7244b099701bab7cd6d0fc97463f56ef09"},"reason":"Inlined queue lifetime/array operation; unused standalone instantiation absent from retail link."}}

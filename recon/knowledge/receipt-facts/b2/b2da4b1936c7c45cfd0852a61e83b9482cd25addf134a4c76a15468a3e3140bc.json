@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"UNPROVEN","peer_gains":["tcpdriver.obj!?JoinSession@TCPDriver@@QAEKPAUsockaddr_in@@@Z","tcpdriver.obj!?ReadType@CPacket@@QAEEE@Z","tcpdriver.obj!?WriteType@CPacket@@QAEXE@Z"],"peer_losses":[],"problems":[],"rva":null,"size":192,"status":"UNPROVEN","strict":false}}

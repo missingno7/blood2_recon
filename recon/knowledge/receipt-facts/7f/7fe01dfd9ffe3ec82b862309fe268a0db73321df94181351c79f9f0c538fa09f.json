@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["d3d_line_systems.obj!?d3d_SetupTransformation@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@@Z","d3d_line_systems.obj!?ProjectVertexToScreen@@YAXPAVTLVertex@@PAUViewParams@@@Z","d3d_line_systems.obj!?MatVMul_H@@YAMPAV?$_CVector@M@@PAUDMatrix@@0@Z"]}

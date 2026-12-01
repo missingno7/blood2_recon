@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Minimum-ABI variant explicitly leaves the original derived COM interface and state-word signedness unknown; strict-safe does not certify their nominal source identity."}

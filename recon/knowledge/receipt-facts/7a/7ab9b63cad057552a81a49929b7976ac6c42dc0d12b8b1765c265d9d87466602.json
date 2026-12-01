@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"A fresh DWORD register variable retains the unsigned normalized value as in savedAlphaBlend, but has no address-taken memory home and therefore no store. SDK should reach native tail and retail should gain from matching its normalization."}

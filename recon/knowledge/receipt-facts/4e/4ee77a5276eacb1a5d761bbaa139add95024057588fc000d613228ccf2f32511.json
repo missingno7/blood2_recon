@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Final byte-level source audit found that canonical geometry uses predominantly CRLF, while the extracted historical scratch draft used LF. This mandatory source-format correction is the only change after round 2; it adds no distinct matching gain."}

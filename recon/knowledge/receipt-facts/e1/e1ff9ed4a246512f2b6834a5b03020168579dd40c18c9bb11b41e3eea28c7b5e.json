@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":3,"distinct_outputs":2,"falsifier":{"__warm_fact__":"1f138f62ead7298c806e6574abda6eb828131ae61b63538765374da1dbe868d6"},"prediction":{"__warm_fact__":"2e9a21300d2aee6a20940a670788d6fa4e7fea39223e4763fce0af60cab54d70"},"refs":{"__warm_fact__":"fbc10de266ed78ceac8d08878daa9d187e38a4f07887b5099ddb70b282fe6581"},"verdict":"inconclusive"}}

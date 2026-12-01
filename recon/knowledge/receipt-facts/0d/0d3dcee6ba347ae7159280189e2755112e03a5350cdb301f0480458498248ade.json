@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Replace only this TU placeholder extern/use with the canonical int symbol. Complete body bytes stay equal in SDK, retail remains 770; full-image binding conflicts disappear and SDK target becomes strict without losing the two existing device rows."}

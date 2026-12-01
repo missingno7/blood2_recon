@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"duplicate COMDAT copy at 0x4350, also emitted by d3d_draw.obj, d3d_fill_info.obj, d3d_model_draw.obj, d3d_polygrid_queues.obj, d3d_sky.obj, d3d_worldmodel_queues.obj, drawsprite.obj; the declared linked copy is d3d_model_draw.obj"}

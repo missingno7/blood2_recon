@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Retail geometry has the native 6160-byte aligned extent and 0xc258 frame, its winding/clipping stack packets match, and the full-extent differing bytes fall from 5984 to 477. SDK retains visible helpers and emits 4400 bytes against its native 4640-byte aligned extent. All protected image-wide claims remain unchanged."}

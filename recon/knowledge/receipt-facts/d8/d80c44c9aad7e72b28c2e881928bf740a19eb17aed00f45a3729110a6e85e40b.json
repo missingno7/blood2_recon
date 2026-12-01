@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Need new producer/allocator evidence for +13f6 FXCH/FADDP operand-slot choice and +16a9 spilled-bias reload/argument-store scheduling. B108=81 IL and B118=8 IL exclude 100-IL boundary. Ordinary value ownership, types, commutation, helper/parameter boundaries and CFG families were falsified; see REPORT."}

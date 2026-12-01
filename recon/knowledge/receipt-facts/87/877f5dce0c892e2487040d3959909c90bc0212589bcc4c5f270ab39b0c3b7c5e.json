@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Full SDK disassembly: caller uses three local addresses and stack pushes, callee no callback calls or incoming-param reads. Private standalone-wrapper compare 48 bytes / zero differing; same-path retail object identical. Standalone direct SDK dispatcher is 1264 bytes / 33 differing."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["movzx R, byte ptr [R + 0x2e]","test R, 4","je J","fld dword ptr [R + 0x50]","fsub dword ptr [R + 0x50]"],["movzx R, byte ptr [R + 0x2e]","test R, 4","je J","fld dword ptr [R + 0x50]","fsub dword ptr [R + 0x50]"]]}

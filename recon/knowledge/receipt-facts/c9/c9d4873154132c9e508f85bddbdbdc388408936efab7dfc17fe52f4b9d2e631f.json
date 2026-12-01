@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":11,"blockers":["strict peer / dual-oracle regression"],"distinct_outputs":5,"falsifier":"GenerateGeometry still regresses","prediction":"safe; Server GetNodeTransform EXACT; GenerateGeometry Client unchanged","refs":{"__warm_fact__":"0d2e0e8deb918abb7e4ef2700a5509ea1b256d9bf6077e9030c334e10535a806"},"verdict":"inconclusive"}}

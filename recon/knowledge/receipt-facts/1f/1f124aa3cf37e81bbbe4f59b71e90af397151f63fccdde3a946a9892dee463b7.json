@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"cis_DeleteSurfaces, cis_RestoreSurfaces and cis_BackupSurfaces become strict (native: head loaded once before the walk, jmp into the body, reload only on the back edge); no function body changes; no other row moves."}

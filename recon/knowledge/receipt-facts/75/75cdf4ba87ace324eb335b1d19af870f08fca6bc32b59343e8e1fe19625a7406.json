@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":6,"blockers":["strict peer / dual-oracle regression"],"distinct_outputs":0,"falsifier":"prologue unchanged","prediction":"Server 0x14baf prologue matches; function EXACT or near","refs":{"__warm_fact__":"0d2e0e8deb918abb7e4ef2700a5509ea1b256d9bf6077e9030c334e10535a806"},"verdict":"inconclusive"}}

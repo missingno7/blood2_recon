@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"input_TrackDevice becomes FUNCTION_MATCH_STRICT (Client.exe, 1,088 B) with every other input.obj strict row unchanged; input_ReadInput moves from 570 to ~633 equal instructions of 761 (remaining residue: callee-saved colouring, ebx/edi swap of pTrigger and axisOffsets) without a strict loss."}

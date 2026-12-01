@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"No strict change; frames 0xbc4c (native 0xbc5c / 0xbc54) with the native packet order except two swapped pairs; matched instructions 0x26d0 1048 -> ~1166, 0x1000 765 -> ~848, 0x5250 397 -> ~636; all strict rows of the unit retained in all images."}

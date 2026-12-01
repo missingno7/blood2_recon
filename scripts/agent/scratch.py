@@ -13,7 +13,8 @@ def tree(overrides=None, man=None, keep=False, label='scratch'):
     A.TMP.mkdir(parents=True, exist_ok=True)
     # Every scratch root has the same path length: VC5's symbol-table order (not its code) depends on the
     # length of the include paths it probes (recon/engine/LOG.md; observed: vtable relocation symbol
-    # indices of Packet.obj / serverde_impl.obj), so equal-length roots give identical objects.
+    # indices of Packet.obj / serverde_impl.obj). Equal length is not a reproducibility guarantee:
+    # ICL can vary code even at one fixed path; clean strict verification remains mandatory.
     folder = tempfile.mkdtemp(prefix='s-', dir=A.TMP)
     root = Path(folder)
     try:
@@ -198,7 +199,8 @@ class _Guard:
 
     def _norm(self, s):
         s = str(s)
-        return s.replace(self.root, '<S>').replace(self.root.replace('\\', '/'), '<S>')
+        # Source/include/output path spelling is a compiler input, including __FILE__.
+        return s
 
     def run(self, cmd, **kw):
         exe = os.path.basename(str(cmd[0])).lower()
@@ -209,7 +211,9 @@ class _Guard:
         src = os.path.join(cwd, str(cmd[-1]))
         self.compiled.append(os.path.basename(src))
         key = None
-        if self.cache:
+        # ICL can emit different code for identical commands, paths and input bytes.
+        # Cache reuse must not hide that variability from exploratory verification.
+        if self.cache and exe != 'icl.exe':
             if cmd[0] not in self._tool:
                 self._tool[cmd[0]] = A.sha(open(cmd[0], 'rb').read())
             env = kw.get('env') or {}
@@ -220,7 +224,10 @@ class _Guard:
                 key = A.digest({'cmd': [self._norm(a) for a in cmd[1:]], 'cwd': self._norm(cwd),
                                 'compiler': self._norm(cmd[0]), 'cl': self._tool[cmd[0]],
                                 'compiler_passes': {self._norm(p):h for p,h in A.compiler_dependencies(cmd[0]).items()},
-                                'INCLUDE': self._norm(env.get('INCLUDE', '')), 'src': A.sha(open(src, 'rb').read()),
+                                'INCLUDE': self._norm(env.get('INCLUDE', '')),
+                                'compile_environment': {k: env.get(k, '') for k in
+                                    ('CL', '_CL_', 'TEMP', 'TMP', '__COMPAT_LAYER', '_NO_DEBUG_HEAP')},
+                                'src': A.sha(open(src, 'rb').read()),
                                 'tree': tree})
             hit = Path(self.cache) / (key + '.obj') if key else None
             if hit and hit.exists():

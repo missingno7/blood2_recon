@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Retail ours_DrawModelBody retains full 4944 B and 1229 instructions, cuts 254 to 27 differing displacement bytes (delta/lightDir swap only), and preserves all 22 existing strict rows. SDK object code/relocations/pool remain byte-identical, all eight strict rows retained. This is a maintenance cut, not a strict-body claim."}

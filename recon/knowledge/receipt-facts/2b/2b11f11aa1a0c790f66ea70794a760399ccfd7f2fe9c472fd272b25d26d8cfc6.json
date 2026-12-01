@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The unit-local .data1 base is bound by strict world-pass peers; both standalone TransformClipProjectLM literal references would read RVA 0x591d0. Exhaustive native HIGHLOW relocation target census finds zero .text references to that address; the unread literal survives in the pool. See native-evidence.json pool.TransformClipProjectLM."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Linux GOT relocations show shadow +0x7a0 is g_LodNum, not g_ModelLodOffset. Mac and Linux store sum before signed clamp. Signed int/long region probes preserve every non-target emitted function byte/mask/relocation identity after consistent declared type rename."}

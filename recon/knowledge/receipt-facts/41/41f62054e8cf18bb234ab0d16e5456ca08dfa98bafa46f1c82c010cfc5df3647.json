@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["function","?sm_PingObjectsFromObject@@YAXPAVCServerMgr@@PAVDObject@@@Z"],["obj","ServerMgr.obj"],["suite","engine"],["tu","recon/engine/DE/MiniServ/ServerMgr.cpp"]]}

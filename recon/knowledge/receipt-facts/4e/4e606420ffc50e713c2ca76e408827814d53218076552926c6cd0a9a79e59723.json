@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Genuine globally bound DummyIterateObject/Leaf have separate symbol identities despite sharing native empty-body RVA; the old single SetSoftSky symbol was incorrectly CSE-merged. Callback fields are separately typed in the strict visibility TU."}

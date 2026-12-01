@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"d3d.ren 0x307b0 r_DrawSprite 554 -> 0 differing bytes (traced: m=33, n1=26, c=7, 24/25 ids predicted); every other drawsprite.obj row in d3d.ren, soft.ren, d3d.ren@sdk24.2a and soft.ren@sdk24.2a unchanged."}

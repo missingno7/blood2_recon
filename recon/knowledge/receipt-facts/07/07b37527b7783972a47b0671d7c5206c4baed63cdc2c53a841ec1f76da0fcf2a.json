@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"ours_ModelHookTarget_10de0 env-map UV callback: released matrix_ops.h MatVMul_3x3 on a DVector normal with a DMatrix* row local; both UV terms formed in locals before the stores (offset-first sums)"}

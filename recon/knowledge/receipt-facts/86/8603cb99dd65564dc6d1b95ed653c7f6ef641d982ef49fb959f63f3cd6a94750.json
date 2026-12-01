@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Bodies complete to native size (0x26d0 6576 B vs 6593 B extent, 0x1000 5856 B vs 5829 B); instruction-level match rises from ~10% to 43% / 55% in d3d.ren and from 6%/5% to 38%/25% in SDK 24.2a; no strict row in any image changes (the two TUs own no strict rows; -O2 is the module default)."}

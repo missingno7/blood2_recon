@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"The near hit 0xc840 is already strict d3d_world_lightmap_dualpass.obj TransformClipProject(TLVertex); the LM body differs at non-relocation offsets 0x84, 0x87, 0x112, 0x115, 0x1d4 and cannot be a folded copy. No locator is proposed."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["pop R","je J","lea R, [R - 0x10]","mov R, dword ptr [R + 8]","movsd dword ptr es:[R], dword ptr [R]"],["pop R","je J","mov R, dword ptr [R + 8]","lea R, [R - 0x10]","movsd dword ptr es:[R], dword ptr [R]"]]}

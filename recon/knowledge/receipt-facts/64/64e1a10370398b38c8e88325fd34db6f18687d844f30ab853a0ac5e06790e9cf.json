@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"No strict loss in d3d.ren, d3d.ren@sdk24.2a or soft.ren@sdk24.2a; ours_ColorChannelShift stays EXACT at 0x5210 / SDK 0x1000 under the new object; the ten remaining d3d_clip.cpp rows unchanged; MeshSubmit stays non-strict."}

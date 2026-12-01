@@ -109,6 +109,7 @@ d3d_lightmap_pages.obj	?d3d_PageInLightmaps@@YAHPAURenderContext@@@Z	0x30e80	110
 d3d_line_systems.obj	?d3d_DrawLineSystems@@YAXXZ	0x22660	256	EXACT_MATCH	recon/renderer/d3d/d3d_line_systems.cpp
 d3d_list_device_caps.obj	?d3d_ListDeviceCaps@@YAXXZ	0x1adf0	1024	EXACT_MATCH	recon/renderer/d3d/d3d_list_device_caps.cpp
 d3d_model_backend.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	recon/renderer/d3d/d3d_model_backend.cpp
+d3d_model_backend.obj	?ours_DrawModelMeshes@@YAXPAX@Z	0x27300	2096	EXACT_MATCH	recon/renderer/d3d/d3d_model_backend.cpp
 d3d_model_backend.obj	?ours_ReadModelState27@@YAKXZ	0x27b30	48	EXACT_MATCH	recon/renderer/d3d/d3d_model_backend.cpp
 d3d_model_core.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0xfde0	96	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
@@ -125,7 +126,7 @@ d3d_model_module_lifecycle.obj	?d3d_ModelInit@@YAXXZ	0x140d0	304	EXACT_MATCH	rec
 d3d_model_pose.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_pose.obj	?ours_BlendAnimNode@@YAPAUDMatrix@@PAUOursModelAnimNode@@0PAU1@1@Z	0x33dd0	1104	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_pose.obj	?ours_BlendModelPose@@YAXPAXPAUOursModelAnim@@1KKMPBUDMatrix@@PAU2@@Z	0x34220	2832	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
-d3d_model_quat.obj	?ours_Multiply4x4@@YAXPAUDMatrix@@PBU1@1@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_quat.cpp
+d3d_model_quat.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_quat.cpp
 d3d_model_quat.obj	?quat_ConvertToMatrixTransposed@@YAXPAMQAY03M@Z	0x33cd0	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_quat.cpp
 d3d_model_shadow_geometry.obj	??0?$_CVector@M@@QAE@XZ	0xddd0	16	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_geometry.cpp
 d3d_model_shadow_helpers.obj	?d3d_ModelPreFrame@@YAXXZ	0x13d00	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp
@@ -151,6 +152,7 @@ d3d_optimizedsurface.obj	?d3d_EndOptimized2D@@YAXXZ	0x1d410	192	EXACT_MATCH	reco
 d3d_optimizedsurface.obj	?d3d_IsInOptimized2D@@YADXZ	0x1d4d0	16	EXACT_MATCH	recon/renderer/d3d/d3d_optimizedsurface.cpp
 d3d_optimizedsurface.obj	?d3d_OptimizeSurface@@YAHPAURSurface@@K@Z	0x1ced0	1120	EXACT_MATCH	recon/renderer/d3d/d3d_optimizedsurface.cpp
 d3d_optimizedsurface.obj	?d3d_StartOptimized2D@@YAHXZ	0x1d330	224	EXACT_MATCH	recon/renderer/d3d/d3d_optimizedsurface.cpp
+d3d_optimizedsurface.obj	?ours_CreateOptimizedTiles@@YAHPAURSurface@@PAUTextureFormat@@K@Z	0x1ca20	1072	EXACT_MATCH	recon/renderer/d3d/d3d_optimizedsurface.cpp
 d3d_panning_sky.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_panning_sky.obj	?r_QueuePanningSkyPoly@@YAXPAUWorldPoly@@@Z	0xc420	96	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_particle_driver.obj	?ours_DrawParticleBatch@@YAPAUOursParticle@@PAUOursParticleSystemView@@PAU1@KPAUDMatrix@@HM@Z	0xd720	1712	EXACT_MATCH	recon/renderer/d3d/d3d_particle_driver.cpp

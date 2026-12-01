@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":1,"distinct_outputs":0,"falsifier":"delta at 0x14e40 does not shrink","prediction":"Server 0x14e40 becomes EXACT or its 17-byte delta shrinks; dependents unchanged or improve","refs":["recon/results/20261012T174256540165Z-region-owner-93bc6ae53153.json"],"verdict":"inconclusive"}}

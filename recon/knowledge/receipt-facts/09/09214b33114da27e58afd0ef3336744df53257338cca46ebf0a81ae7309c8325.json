@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":["common_init.obj!?d3d_Init@@YAHPAURenderStructInit@@@Z"],"newly_strict":[],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":[],"unchanged_strict":{"__warm_fact__":"d01d7ff39d4c8541706c9c3ca284adaff62ed084bddd8a3d38ac1b21ed33c252"}}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Server.dll +1 strict (model_GenerateGeometry 376 B), Client.exe and Server.dll zero strict losses; own inversions 0/0; Client Interp 1887 -> 59 B, Client GetNodeTransform 953 -> 22 B; file-static bindings verify."}

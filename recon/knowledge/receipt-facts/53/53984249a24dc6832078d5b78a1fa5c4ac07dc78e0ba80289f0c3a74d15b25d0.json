@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"heuristic guidance","compiler_mode":"-nologo -Qvc5 -O1 -Qip /MT","image":"d3d.ren@sdk24.2a","members":["d3d_world_lightmap_dualpass.obj!?r_DrawLMDualPass@@YAXPAUWorldPoly@@@Z"],"object":"d3d_world_lightmap_dualpass.obj","residual":{"__warm_fact__":"f51f8a6287ffadb12c33746fa04251b5e63755cbd6e546158d73118e5d6f962f"}}}

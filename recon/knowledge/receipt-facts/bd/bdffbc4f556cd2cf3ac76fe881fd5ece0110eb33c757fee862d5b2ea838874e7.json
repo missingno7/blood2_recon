@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Retail body stays at the 4944-byte extent with native call structure; matched instructions 1082 -> 1110 of 1229, positional differing bytes unchanged (2954); every strict row of d3d_model_core.obj kept in both images; the .data1 pool is unchanged from round 1 (the extra out-of-line MatVMul_InPlace_3x3 COMDAT has no constants)."}

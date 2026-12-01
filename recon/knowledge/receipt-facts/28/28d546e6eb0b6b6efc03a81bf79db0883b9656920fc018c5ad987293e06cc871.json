@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["function","?DoObjectCollisionResponse@@YAXPAVCollisionInfo@@PAUCollideInfo@@PAVDObject@@2PAUNode_t@@@Z"],["obj","collision.obj"],["suite","engine"],["tu","recon/engine/units/engine_avp2/collision.cpp"]]}

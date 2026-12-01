@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["function","?OnFogLightPacket@@YAKPAVCClientShell@@PAVCPacket@@@Z"],["obj","shellnet.obj"],["suite","engine"],["tu","recon/engine/units/engine_avp2/shellnet.cpp"]]}

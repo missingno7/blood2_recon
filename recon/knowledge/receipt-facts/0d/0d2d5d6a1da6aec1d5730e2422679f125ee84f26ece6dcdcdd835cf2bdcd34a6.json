@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["build/candidates/shogo_linux/symbols/server.dll.nm.txt:236 (global T recursive helper)","candidates/sol-recipe/emission-baseline.json (canonical recursive helper emitted after caller, native before it)","candidates/sol-recipe/obj-recurse-extern-find-first-summary.json"]}

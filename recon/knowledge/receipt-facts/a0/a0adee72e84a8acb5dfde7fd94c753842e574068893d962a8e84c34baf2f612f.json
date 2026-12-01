@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["d3d_draw.obj!?r_EndDrawWorld@@YAXH@Z","d3d_init.obj!?d3d_InitFrameStuff@@YAHXZ","d3d_init.obj!?d3d_TermDevice@@YAXXZ","d3d_model_core.obj!?ours_SetupModelFrameState@@YAXXZ","world_visibility.obj!?r_VLTagPolies@@YAXH@Z"]}

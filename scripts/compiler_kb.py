@@ -8,6 +8,8 @@ Nothing here is proof: strict status comes only from engverify / the promotion g
   python scripts/compiler_kb.py try FUNC [--body BODY.cpp | --src TU.cpp] [--overlay REL=PATH ...] [--pkg DIR ...]
                                     [--patch PATCH.json ...] [--module M] [--peers] [--frame] [--lines N] [--keep-tree]
       seconds-fast scratch compile of FUNC's TU (optionally with a braced candidate body): diff, bytes, rules;
+      Suite is inferred from --module / Module:0xRVA when --suite is omitted. Renderer plain/re: locators are
+      resolved to unique emitted symbols before comparison.
       --peers verifies the whole object and lists functions gained/lost against the canonical compile.
       The TU is compiled as the gate builds it: in a scratch tree (scripts/agent/scratch.py) with the TU and every
       candidate header at its CANONICAL path, the build script's command, cwd and base-name source. --overlay REL=PATH
@@ -894,8 +896,8 @@ def _try_cli(a):
     sys.path.insert(0, os.path.join(ROOT, 'scripts', 'agent'))
     import agentlib as A, suites, scratch as S, deltaclass as D
     import vc5phase as V
-    A.configure(a.suite)
-    fn = A.resolve(a.func)
+    A.configure_query(a.suite, a.module, a.func)
+    fn = A.resolve(a.func, module=a.module)
     tu, man = fn['tu'], A.manifest()
     tu_rel = A.tu_text_path(tu)
     overlays = V.overlay_map(a.overlay, a.pkg, patches=a.patch)
@@ -911,7 +913,7 @@ def _try_cli(a):
     warnings = V.layout_warnings(dict(overlays, **({'--src' if a.src else tu_rel: text} if text is not None else {})))
     if warnings:
         notes['warnings'] = warnings
-    stem = os.path.splitext(os.path.basename(tu['source']))[0]
+    stem = os.path.splitext(A.tu_obj(tu))[0]
     modules = [a.module] if a.module else list(fn['modules'])
     out, stack, d = {}, contextlib.ExitStack(), tempfile.mkdtemp(prefix='kbtry_')
     try:
@@ -950,8 +952,6 @@ def _try_cli(a):
             if a.peers:
                 import engverify
                 engverify.ROOT = str(suites.oracle_root())
-                expected = {f: int(v, 16) for f, v in tu.get('functions', {}).get(module, {}).items()}
-                absent = set(tu.get('not_linked', {}).get(module, []))
                 ignore = set(tu.get('ignore', {}).get(module, []))
                 image0 = suites.input_path(A.module_config(module)['image'])
 
@@ -959,22 +959,32 @@ def _try_cli(a):
                     named = os.path.join(d, A.tu_obj(tu))
                     shutil.copyfile(o_path, named)
                     ob = os.path.basename(named)
-                    res, _, _ = engverify.verify(image0, module, [named], {(ob, f): v for f, v in expected.items()},
-                                                 {(ob, f) for f in absent}, {(ob, f) for f in ignore})
+                    if A.SUITE == 'renderer':
+                        import build_renderer as BR
+                        expected, absent, _ = BR.expectations(module, [(tu, named)])
+                    else:
+                        expected = {(ob, f): int(v, 16) for f, v in tu.get('functions', {}).get(module, {}).items()}
+                        absent = {(ob, f) for f in tu.get('not_linked', {}).get(module, [])}
+                    strict.expected = {f for _, f in expected}
+                    res, _, _ = engverify.verify(image0, module, [named], expected, absent, {(ob, f) for f in ignore})
                     rows = [x for x in res if x['func'] not in ignore]
                     strict.rows = rows
                     return {x['func'] for x in rows if x['status'] in ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')}
                 before, after = strict(base[module]), strict(obj)
                 peers = {'strict_before': len(before), 'strict_after': len(after),
                          'gained': sorted(after - before), 'lost': sorted(before - after),
-                         'still_not_strict': sorted(x['func'] for x in strict.rows if x['func'] in expected
+                         'still_not_strict': sorted(x['func'] for x in strict.rows if x['func'] in strict.expected
                                                     and x['status'] not in ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')),
                          'scope': 'this object alone against the image (search.py remains the all-image regression check)'}
             # manifest anchor, else the accepted (verified) strict row's RVA: a strict function needs no anchor
-            rva = fn['modules'][module]['expected'] or _native_rvas(module).get(fn['symbol'])
+            import coff
+            from objmatch import patterns
+            symbols = [fs[0][0] for _, _, fs, _, _ in patterns(coff.CoffObj(V._read(obj))) if fs]
+            sym = A.resolve_symbol(fn['symbol'], symbols)
+            rva = fn['modules'][module]['expected'] or _native_rvas(module).get(sym or fn['symbol'])
             image = suites.input_path(A.module_config(module)['image'])
             pe = D._pe(image)
-            got = S.obj_function(obj, fn['symbol'])
+            got = S.obj_function(obj, sym) if sym else None
             if got is None or rva is None:
                 out[module] = dict(notes, note='function not in the object' if got is None else
                                    'no native RVA (no manifest anchor and no strict row): add the anchor or use search.py')
@@ -988,7 +998,7 @@ def _try_cli(a):
                     diff += ['N %4x %s' % (x.off, x.text) for x in na[i1:i2]] + ['O %4x %s' % (x.off, x.text) for x in nb[j1:j2]] + ['--']
             sm = symptoms(na, nb, tu_calls(module, o, i))
             cf = A.module_config(module)['cflags']
-            out[module] = dict({'differing_bytes': S.compare(module, image, obj, fn['symbol'], rva, with_delta=False).get('differing_bytes'),
+            out[module] = dict({'differing_bytes': S.compare(module, image, obj, sym, rva, with_delta=False).get('differing_bytes'),
                                 'tags': sm.get('tags'), 'rules': ranked_ids(sm.get('tags') or [], opt_of(cf), compiler_of(module, cf), top=5),
                                 'diff': diff[:a.lines]}, **notes)
             if a.frame:
@@ -1007,14 +1017,14 @@ def _try_cli(a):
 def _hints_cli(a):
     sys.path.insert(0, os.path.join(ROOT, 'scripts', 'agent'))
     import agentlib as A
-    A.configure(a.suite)
-    fn = A.resolve(a.func)
+    A.configure_query(a.suite, a.module, a.func)
+    fn = A.resolve(a.func, module=a.module)
     out = {}
     for m in fn['modules']:
         if a.module and m != a.module:
             continue
         rva = fn['modules'][m]['expected']
-        obj = a.obj or os.path.join(ROOT, 'build', a.suite, m, A.tu_obj(fn['tu']))
+        obj = a.obj or os.path.join(ROOT, 'build', A.SUITE, m, A.tu_obj(fn['tu']))
         if not os.path.exists(obj) or rva is None:
             out[m] = {'note': 'no object/RVA (build the TU or pass --obj)'}
             continue
@@ -1034,7 +1044,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest='cmd', required=True)
     s = sp.add_parser('hints'); s.add_argument('func'); s.add_argument('--module'); s.add_argument('--obj')
-    s.add_argument('--suite', default='engine'); s.add_argument('--top', type=int, default=3)
+    s.add_argument('--suite', choices=('engine', 'renderer', 'drivers')); s.add_argument('--top', type=int, default=3)
     s = sp.add_parser('try'); s.add_argument('func'); s.add_argument('--body'); s.add_argument('--module')
     s.add_argument('--src', help='whole candidate TU text (multi-function candidates)')
     s.add_argument('--overlay', action='append', default=[], metavar='REL=PATH',
@@ -1046,7 +1056,7 @@ def main(argv):
                    help='hash-checked edit patch (scripts/agent/mkpatch.py output, as search.py --patch) replayed in the tree')
     s.add_argument('--keep-tree', action='store_true', help='keep the scratch tree and print its path (stderr)')
     s.add_argument('--peers', action='store_true', help='also verify the whole object: functions gained/lost vs canonical')
-    s.add_argument('--suite', default='engine'); s.add_argument('--lines', type=int, default=60)
+    s.add_argument('--suite', choices=('engine', 'renderer', 'drivers')); s.add_argument('--lines', type=int, default=60)
     s.add_argument('--frame', nargs='?', const='diff', choices=['diff', 'all'],
                    help='native vs ours stack-slot access table (differing rows; "all" for every slot)')
     s = sp.add_parser('query'); s.add_argument('--symptom', nargs='*', default=[]); s.add_argument('--text')

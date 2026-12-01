@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":2,"distinct_outputs":1,"falsifier":"no drop","prediction":"size matches native 0x849; delta drops sharply","refs":["recon/results/20261012T195310130389Z-region-owner-d0e082c2d936.json","recon/results/20261012T201410033410Z-region-owner-8c9c87372e9d.json"],"verdict":"inconclusive"}}

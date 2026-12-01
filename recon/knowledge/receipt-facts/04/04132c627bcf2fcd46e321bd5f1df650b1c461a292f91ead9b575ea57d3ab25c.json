@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Local strict probe retained 13 retail and 7 SDK rows. Remaining retail differences begin at +0x16c: register versus memory begin call, matrix-address destination register, and reverse-loop setup ordering. No main-body exact-match claim."}

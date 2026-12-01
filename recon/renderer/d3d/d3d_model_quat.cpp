@@ -8,10 +8,9 @@
 
 #include <math.h>
 #include <stddef.h>
-#include "r_common.h"
-#include "matrix_ops.h"
+// ORIGINAL_RELEASED_SOURCE: DMatrix layout and MatMul body from recon/libs/appheaders/matrix_ops.h.
+typedef struct { float m[4][4]; } DMatrix;
 
-typedef DMatrix OursMatrix4; // Released matrix ABI, shared with the verified renderer helper.
 
 // BINARY_DECOMPILED, RVA 0x3e1d0: the genuine LT1 body (as the engine copy; the zero chain is the released one).
 void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
@@ -56,11 +55,31 @@ void quat_ConvertToMatrixTransposed(float *pQuat, float mat[4][4])
 	mat[3][3] = 1.0f;
 }
 
-// The target calls the existing MatMul helper (B2 +fb60, SDK +fae0).
-// Reuse its released accumulation order rather than a second local matrix algorithm.
-void ours_Multiply4x4(OursMatrix4 *dest, const OursMatrix4 *left,
-                             const OursMatrix4 *right)
-{
-    MatMul(dest, (DMatrix *)left, (DMatrix *)right);
-}
+// ORIGINAL_RELEASED_SOURCE: MatMul from matrix_ops.h, ordinary out-of-line copy.
+// OURS: replaces the artificial ours_Multiply4x4 identity; retained provider TU is a pool workaround.
+#define M1 pMat1->m
+#define M2 pMat2->m
+void MatMul(DMatrix *pDest, DMatrix *pMat1, DMatrix *pMat2)
+	{
+		pDest->m[0][0] = M1[0][0]*M2[0][0] + M1[0][1]*M2[1][0] + M1[0][2]*M2[2][0] + M1[0][3]*M2[3][0];
+		pDest->m[1][0] = M1[1][0]*M2[0][0] + M1[1][1]*M2[1][0] + M1[1][2]*M2[2][0] + M1[1][3]*M2[3][0];
+		pDest->m[2][0] = M1[2][0]*M2[0][0] + M1[2][1]*M2[1][0] + M1[2][2]*M2[2][0] + M1[2][3]*M2[3][0];
+		pDest->m[3][0] = M1[3][0]*M2[0][0] + M1[3][1]*M2[1][0] + M1[3][2]*M2[2][0] + M1[3][3]*M2[3][0];
 
+		pDest->m[0][1] = M1[0][0]*M2[0][1] + M1[0][1]*M2[1][1] + M1[0][2]*M2[2][1] + M1[0][3]*M2[3][1];
+		pDest->m[1][1] = M1[1][0]*M2[0][1] + M1[1][1]*M2[1][1] + M1[1][2]*M2[2][1] + M1[1][3]*M2[3][1];
+		pDest->m[2][1] = M1[2][0]*M2[0][1] + M1[2][1]*M2[1][1] + M1[2][2]*M2[2][1] + M1[2][3]*M2[3][1];
+		pDest->m[3][1] = M1[3][0]*M2[0][1] + M1[3][1]*M2[1][1] + M1[3][2]*M2[2][1] + M1[3][3]*M2[3][1];
+
+		pDest->m[0][2] = M1[0][0]*M2[0][2] + M1[0][1]*M2[1][2] + M1[0][2]*M2[2][2] + M1[0][3]*M2[3][2];
+		pDest->m[1][2] = M1[1][0]*M2[0][2] + M1[1][1]*M2[1][2] + M1[1][2]*M2[2][2] + M1[1][3]*M2[3][2];
+		pDest->m[2][2] = M1[2][0]*M2[0][2] + M1[2][1]*M2[1][2] + M1[2][2]*M2[2][2] + M1[2][3]*M2[3][2];
+		pDest->m[3][2] = M1[3][0]*M2[0][2] + M1[3][1]*M2[1][2] + M1[3][2]*M2[2][2] + M1[3][3]*M2[3][2];
+
+		pDest->m[0][3] = M1[0][0]*M2[0][3] + M1[0][1]*M2[1][3] + M1[0][2]*M2[2][3] + M1[0][3]*M2[3][3];
+		pDest->m[1][3] = M1[1][0]*M2[0][3] + M1[1][1]*M2[1][3] + M1[1][2]*M2[2][3] + M1[1][3]*M2[3][3];
+		pDest->m[2][3] = M1[2][0]*M2[0][3] + M1[2][1]*M2[1][3] + M1[2][2]*M2[2][3] + M1[2][3]*M2[3][3];
+		pDest->m[3][3] = M1[3][0]*M2[0][3] + M1[3][1]*M2[1][3] + M1[3][2]*M2[2][3] + M1[3][3]*M2[3][3];
+	}
+#undef M1
+#undef M2

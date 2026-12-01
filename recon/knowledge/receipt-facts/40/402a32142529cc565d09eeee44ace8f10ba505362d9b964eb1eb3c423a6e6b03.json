@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":3,"distinct_outputs":0,"falsifier":"no reduction at 0x14baf","prediction":"Server 0x14baf frame becomes 0x40 and the delta drops sharply; Client 0x37940 improves","refs":{"__warm_fact__":"0d2e0e8deb918abb7e4ef2700a5509ea1b256d9bf6077e9030c334e10535a806"},"verdict":"inconclusive"}}

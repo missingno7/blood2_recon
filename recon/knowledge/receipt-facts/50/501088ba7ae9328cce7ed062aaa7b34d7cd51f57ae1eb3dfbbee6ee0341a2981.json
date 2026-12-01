@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"This says only that the emitted helper has no standalone native copy; the builder retains its existing code mismatch and is not declared behavior-equal or strict."}

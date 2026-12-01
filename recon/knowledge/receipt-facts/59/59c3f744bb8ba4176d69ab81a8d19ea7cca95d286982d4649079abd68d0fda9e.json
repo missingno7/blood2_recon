@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["d3d.ren@sdk24.2a d3d_draw.obj!?d3d_RenderScene@@YAHPAUSceneDesc@@@Z: EXACT_MATCH -> CODEGEN_EQUIVALENT","d3d.ren@sdk24.2a new binding conflicts: ['?g_nModelTrisDrawn@@3HA']","d3d.ren@sdk24.2a d3d_draw.obj!?d3d_RenderScene@@YAHPAUSceneDesc@@@Z: ['EXACT_MATCH', '0x19290', 2416] -> ['CODEGEN_EQUIVALENT', '0x19290', 2416]"]}

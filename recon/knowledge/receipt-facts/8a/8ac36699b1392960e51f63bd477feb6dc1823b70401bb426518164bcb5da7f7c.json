@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":3,"distinct_outputs":1,"falsifier":"no improvement","prediction":"Server UpdateQuery near/EXACT; FindAddrInList strict under new identity","refs":{"__warm_fact__":"0709aa6c81c0e06f5fed3a9805c3c570bc2a5ab916cc650755678c85fc188df8"},"verdict":"inconclusive"}}

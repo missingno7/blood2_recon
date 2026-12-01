@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":3,"blockers":["strict peer / dual-oracle regression"],"distinct_outputs":0,"falsifier":"Any strict loss in the claimed TUs.","prediction":"Isolates which half of the packet.h patch regresses s_client/ServerMgr rows.","refs":{"__warm_fact__":"faf9bf803af48ed1cca9e3650c496671fad7fab152f7a1ef5233229d2b453ed3"},"verdict":"inconclusive"}}

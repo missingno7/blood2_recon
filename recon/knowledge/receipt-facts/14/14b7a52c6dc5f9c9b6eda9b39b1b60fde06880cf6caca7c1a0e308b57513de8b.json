@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"CAmbientSoundInstance::UpdateOutput EXACT_MATCH; every other strict row of SoundInstance (33), SoundBuffer (14), SoundMgr (48), clientde_impl (211) and client (7) retained; ci_Get3DCameraPt (non-strict, 345 -> 373 B) is the only worsened row."}

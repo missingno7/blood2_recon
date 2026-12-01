@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":4,"distinct_outputs":0,"falsifier":"Any strict or protected row lost.","prediction":"No strict change; 0x26d0 matched 1166 -> ~1208, 0x1000 848 -> ~975, 0x5250 636 -> ~847; all strict rows retained.","refs":{"__warm_fact__":"d7e265f938afdfc1eaa830671fd807b84e5a7f92d6ce959fea8825e604c5bd31"},"verdict":"inconclusive"}}

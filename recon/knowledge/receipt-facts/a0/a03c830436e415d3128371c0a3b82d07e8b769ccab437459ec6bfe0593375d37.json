@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["lea R, [R + 0x34]","push R","jmp J","fld dword ptr [A]","fld dword ptr [A]"],["lea R, [R + 0x34]","push R","jmp J","fld dword ptr [A]","fld dword ptr [8]"]]}

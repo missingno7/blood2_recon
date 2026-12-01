@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"CONTENT_EQUIVALENT_AMBIGUOUS","peer_gains":["d3d_model_debug_bounds.obj!?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@M@@@Z"],"peer_losses":{"__warm_fact__":"5c932229e0b28541689ea4aa651a6e9eb039c2b48599a4c6d91857a50772a0bb"},"problems":[],"rva":null,"size":16,"status":"CONTENT_EQUIVALENT_AMBIGUOUS","strict":false}}

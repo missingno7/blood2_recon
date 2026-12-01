@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"binding_conflicts g_EnvUScale/g_EnvVScale -> {0x52530, 0x5252c} in round 1; SDK 24.2a model env-map code pairs the first-stored scale 0x10048524 with UAdd 0x1004852c (ICL 2.4 stores the outer target first), so the names may be swapped in retail; bytes are name-independent."}

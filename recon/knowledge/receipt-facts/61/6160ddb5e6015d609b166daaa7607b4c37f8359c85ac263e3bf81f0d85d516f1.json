@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"heuristic guidance","compiler_mode":"-nologo -Qvc5 -O1 -Qip /MT","image":"d3d.ren@sdk24.2a","members":["d3d_world_gouraud.obj!?r_DrawTexturedGouraudWorldPoly@@YAXPAUWorldPoly@@@Z"],"object":"d3d_world_gouraud.obj","residual":{"__warm_fact__":"99db678a1df826f890d81011aec4e773d620cd9f92e7f696559cbbddefeaef55"}}}

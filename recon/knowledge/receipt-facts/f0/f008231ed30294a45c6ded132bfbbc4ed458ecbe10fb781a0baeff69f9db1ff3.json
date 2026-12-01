@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"classification":"heuristic guidance","compiler_mode":"-nologo -Qvc5 -O2 -Qip /MT","image":"d3d.ren@sdk24.2a","members":["d3d_polygrid_queues.obj!?r_DrawPolyGrid@@YAXPAUPolyGrid_t@@PAUViewParams@@H@Z"],"object":"d3d_polygrid_queues.obj","residual":{"__warm_fact__":"33cffaa7dcd9b443f35fd24dcfd907b0522b5ba860a3189fab2cc98d3e23ca3d"}}}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"NetMgr.obj ??0CPacket becomes strict; no strict loss in s_client/ServerMgr/SoundMgr (the three TUs that regressed when the DVector member was added in the same patch)."}

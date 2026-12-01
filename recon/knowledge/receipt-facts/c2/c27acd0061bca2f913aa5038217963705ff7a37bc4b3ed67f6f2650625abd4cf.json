@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Coordinator gate eeb9398a permits newly reachable existing headers. Receipt 68182bb1f8ed reaches StringHolder DynArray include. Complete all missing package-local Dynarray dependencies, precompile all 91 consumers, then measure strict image regressions."}

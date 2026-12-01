@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":1,"distinct_outputs":1,"falsifier":{"__warm_fact__":"4c8bc4689ab431339e30181063be70c3b544743d74702269766da5deb8ac4852"},"prediction":{"__warm_fact__":"b74114e802d499fba017206cd05cc5095a69aa6e7a6f1f2558195e1e22537174"},"refs":["recon/results/20261031T165223510807Z-opus-unitgate-b98f2608fd85.json"],"verdict":"inconclusive"}}

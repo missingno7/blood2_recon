@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native builder range 0x361f0..0x36970 has no CALL instruction. Its three channel signed high-product operations are inline at 0x366a3, 0x366e8, 0x3672d (EDX result). See native-evidence.json dynamic_lightmap; current candidate emits three helper calls, all from d3d_BuildLightmap, with no other incoming references or address-taken uses."}

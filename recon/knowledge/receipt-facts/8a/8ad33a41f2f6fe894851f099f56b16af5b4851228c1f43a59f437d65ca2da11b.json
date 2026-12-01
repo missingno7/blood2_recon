@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["Strict d3d.ren caller ?ours_ModelMeshSubmit_05250@@YAXKKK@Z is EXACT_MATCH at RVA 0x5250 and contains both inline sites (d3d_model_draw.cpp:692-696).","No complete masked OOL body occurs in d3d.ren; fragment leads 0x5702 and 0x63c0 fall inside the strict caller range 0x5250-0x6cf0."]}

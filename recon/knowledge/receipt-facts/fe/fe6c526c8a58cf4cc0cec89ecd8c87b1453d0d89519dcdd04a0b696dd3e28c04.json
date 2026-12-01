@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"__warm_fact__":"a295201dbbe3aeb692dd5a233b6b1cb887ad3b1b3135fd206b34eaecba2c0cbd"},"Server.dll":{"baseline_status":"NOT_LINKED","peer_gains":[],"peer_losses":[],"problems":[],"rva":null,"size":34,"status":"NOT_LINKED","strict":false}}}

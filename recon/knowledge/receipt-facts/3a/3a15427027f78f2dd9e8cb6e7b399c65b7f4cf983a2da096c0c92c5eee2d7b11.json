@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":2,"distinct_outputs":1,"falsifier":"first difference stays at +57 or byte count grows","prediction":"residual at +57 disappears; Server 0x14e40 EXACT","refs":["recon/results/20261012T174256540165Z-region-owner-93bc6ae53153.json","recon/results/20261012T174354145773Z-region-owner-ca5dc1445e22.json"],"verdict":"inconclusive"}}

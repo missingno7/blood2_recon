@@ -168,8 +168,9 @@ DBOOL d3d_IsInOptimized2D()
 // Back-evolved from the Talon d3d_FillSurfaceTiles (SIBLING_SOURCE_GUIDED: lock the source, then per tile (x outer,
 // y inner) lock, set the source rectangle and convert). LT1 converts the 16-bit source itself with the destination
 // format's shift/mask set for the screen layout instead of FormatMgr, and one surface description serves both locks.
-// UNPROVEN: register allocation differs throughout (native keeps pSurface in esi and the format in edi, the
-// destination line in esi across the rows); the shift pairs load second-first as in native (rShiftL before rShiftR).
+// OURS: both pixel-loop postdecrement conditions and the keyed iterator order are supported by the SDK native
+// instructions. UNPROVEN retail: the opaque loop still retains an extra postdecrement result; this changes
+// its register/branch schedule. The original spelling is unresolved. Shift pairs load second-first as in native.
 int ours_CreateOptimizedTiles(RSurface *pSurface, TextureFormat *pDestFormat, uint32 transparentColor)
 {
 	OURS_TextureFormatView *pFormat = (OURS_TextureFormatView*)pDestFormat;
@@ -249,18 +250,17 @@ int ours_CreateOptimizedTiles(RSurface *pSurface, TextureFormat *pDestFormat, ui
 				pDest = pDestLine;
 				if (transparentColor == 0xFFFFFFFF)
 				{
-					while (nPixels)
+					while (nPixels--)
 					{
 						pixel = *pSrc++;
 						*pDest++ = (WORD)(((pixel >> rShiftR) << rShiftL) & pFormat->m_Masks[0] |
 							((pixel >> gShiftR) << gShiftL) & pFormat->m_Masks[1] |
 							((pixel >> bShiftR) << bShiftL) & pFormat->m_Masks[2] | alphaMask);
-						nPixels--;
 					}
 				}
 				else
 				{
-					while (nPixels)
+					while (nPixels--)
 					{
 						pixel = *pSrc;
 						if (pixel == transparentPixel)
@@ -269,9 +269,8 @@ int ours_CreateOptimizedTiles(RSurface *pSurface, TextureFormat *pDestFormat, ui
 							*pDest = (WORD)(((pixel >> rShiftR) << rShiftL) & pFormat->m_Masks[0] |
 								((pixel >> gShiftR) << gShiftL) & pFormat->m_Masks[1] |
 								((pixel >> bShiftR) << bShiftL) & pFormat->m_Masks[2] | alphaMask);
-						pSrc++;
 						pDest++;
-						nPixels--;
+						pSrc++;
 					}
 				}
 				pSrcLine += srcPitch;

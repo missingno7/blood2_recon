@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"d3d.ren 0x26d0 r_DrawModelTrisClipped<TLVertex> 5 -> 0 differing bytes (pVerts 0x18, rhw 0x24, vertBuffer 0x30); 0x1000 43 -> 30 (same swap fixed; vTemp rank and UV tail remain); 4 strict TU peers and the SDK 24.2a ColorChannelShift row unchanged."}

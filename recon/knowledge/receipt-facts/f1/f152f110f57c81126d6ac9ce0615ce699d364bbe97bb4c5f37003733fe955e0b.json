@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"CSE should still emit one current-object/cache load, preserving the native EBX argument. The nested binder head load may stop being marked derived-equivalent to its guard at CG translation, retaining native reloads as the direct clones already do. No observable operations added."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["d3d.ren d3d_model_core.obj!?ours_ModelHookDispatch@@YAXPAX00@Z: EXACT_MATCH -> CODEGEN_EQUIVALENT","d3d.ren new binding conflicts: ['?g_CV_ShadowLodOffset@@3HA', '?ours_ModelFrame@@3KA']","d3d.ren d3d_model_core.obj!?ours_ModelHookDispatch@@YAXPAX00@Z: ['EXACT_MATCH', '0x10e70', 928] -> ['CODEGEN_EQUIVALENT', '0x10e70', 928]"]}

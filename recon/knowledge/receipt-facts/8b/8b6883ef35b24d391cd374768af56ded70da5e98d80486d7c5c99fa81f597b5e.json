@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":["d3d.ren d3d_worldmodel_queues.obj!?d3d_DrawSolidWorldModels@@YAXXZ: EXACT_MATCH -> CODEGEN_EQUIVALENT","d3d.ren new binding conflicts: ['d3d_worldmodel_queues.obj!.data1']","d3d.ren d3d_worldmodel_queues.obj!?d3d_DrawSolidWorldModels@@YAXXZ: ['EXACT_MATCH', '0x35110', 3728] -> ['CODEGEN_EQUIVALENT', '0x35110', 3728]"]}

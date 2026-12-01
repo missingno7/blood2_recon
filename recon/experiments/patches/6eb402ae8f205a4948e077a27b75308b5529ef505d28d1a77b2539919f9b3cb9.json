@@ -1,0 +1,1 @@
+{"edits":[{"base_sha256":"297f6f94935e95b8ac568def8daa4f1a154b4fd4d054a2ffb487bb90887542a9","file":"recon/engine/DE/Shared/palette_mgr.cpp","new":"        if(*p != *q) return 0;\r\n        ++p;\r\n        ++q;\r\n","old":"        if(*p++ != *q++) return 0;\r\n"}],"tu":"recon/engine/DE/Shared/palette_mgr.cpp@palette_mgr.obj"}

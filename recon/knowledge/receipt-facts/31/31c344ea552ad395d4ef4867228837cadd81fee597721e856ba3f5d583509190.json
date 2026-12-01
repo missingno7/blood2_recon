@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"ours_DrawModelBody r_TransformLightDirs: the light direction as a float array (indexed stores and loads, DVector view for the released inline helpers); retail and SDK share the helper"}

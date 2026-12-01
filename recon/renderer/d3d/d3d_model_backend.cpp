@@ -383,7 +383,7 @@ extern int g_CV_CoolFog;                     // B2 +0x10052bec; measured CoolFog
 extern uint32 ours_ModelClipScale;                               // B2 +0x1004e0c8; direct bit tests
 extern float g_NearZ;                                            // existing renderer global at B2 +0x100525e4
 extern uint32 ours_ModelDebugBoxes52b74;                         // B2 +0x10052b74; direct boolean test
-extern uint32 ours_ModelStateGate53214;                          // B2 +0x10053214; meaning unresolved
+extern int g_bZBufferHSR;                                       // Canonical int identity, retail +0x53214 / SDK +0x49204.
 extern uint32 ours_ModelStateGate4e16c;                          // B2 +0x1004e16c; meaning unresolved
 extern uint32 ours_ModelStateGate52ba4;                          // B2 +0x10052ba4; meaning unresolved
 extern uint32 ours_ModelTextureGate4e0c4;                        // B2 +0x1004e0c4; bit 0 test
@@ -507,16 +507,16 @@ static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
         texture = &node->texture;
     }
     g_pBoundTextures[normalStage] = texture;
-    if (texture->frame != g_CurFrameCode)
+    if (node->texture.frame != g_CurFrameCode)
     {
         dl_Remove(&node->link);
         dl_Insert(g_Textures.m_pPrev, &node->link);
-        g_pStruct->m_Unknown40[0] += texture->memory;
-        texture->frame = g_CurFrameCode;
+        g_pStruct->m_Unknown40[0] += node->texture.memory;
+        node->texture.frame = g_CurFrameCode;
     }
-    g_pD3DDevice->SetTexture(normalStage, texture->texture);
-    g_NormalTextureUScale = texture->uScale;
-    g_NormalTextureVScale = texture->vScale;
+    g_pD3DDevice->SetTexture(normalStage, node->texture.texture);
+    g_NormalTextureUScale = node->texture.uScale;
+    g_NormalTextureVScale = node->texture.vScale;
     ++g_nTextureChanges;
 #endif
     return 1;
@@ -538,7 +538,7 @@ static inline void r_SetModelTextureInfo(float modelDistance, int *fullbritePass
     SharedTexture *shared = ((OursModelInstanceCacheView *)ours_ModelCurrentObject)->textureCache;
     if (shared && ours_ModelTextureGate4e158 && (ours_ModelTextureGate4e0c4 & 1))
     {
-        if (!r_SetTexture(shared, g_NormalTextureStage)) r_DisableTexture();
+        if (!r_SetTexture(((OursModelInstanceCacheView *)ours_ModelCurrentObject)->textureCache, g_NormalTextureStage)) r_DisableTexture();
     }
     else
         r_DisableTexture();
@@ -549,7 +549,7 @@ static inline void r_SetModelTextureInfo(float modelDistance, int *fullbritePass
 
     uint32 alphaBlend = ours_ReadModelState27();
     int fullbrite = 0;
-    if (ours_ModelStateGate53214 && ours_ModelStateGate4e16c &&
+    if (g_bZBufferHSR && ours_ModelStateGate4e16c &&
         g_pBoundTextures[g_NormalTextureStage] &&
 #ifndef D3D_SDK242
         *(uint8 *)((uint8 *)g_pBoundTextures[g_NormalTextureStage]->data + 0x30) &&
@@ -604,7 +604,9 @@ void ours_DrawModelMeshes(void *renderParams)
         ours_ModelMeshSubmit_05250(fullbritePass, 0, g_CV_CoolFog);
         r_UnsetModelTextureInfo();
     }
-    if (ours_ModelClipScale & 2) ours_ModelAuxiliary_28444(renderParams);
+    // OURS: normalized D3D-width shadow decision.
+    DWORD drawShadows = (ours_ModelClipScale & 2) != 0;
+    if (drawShadows) ours_ModelAuxiliary_28444(renderParams);
     if (ours_ModelDebugBoxes52b74) ours_DrawDebugModelBounds_269b0();
     if (ours_ModelClipScale & 0x40) g_NearZ = 7.0f;
 }

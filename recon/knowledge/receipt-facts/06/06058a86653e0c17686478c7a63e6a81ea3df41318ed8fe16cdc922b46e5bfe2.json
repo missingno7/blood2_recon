@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Native SDK latch dec edi/jne versus ours mov eax,edi; dec edi; test eax,eax. Remaining-count for/while both produced zero bytes on both images; unsigned >0 left one SDK branch opcode."}

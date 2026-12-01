@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"CSoundMgr::CSoundMgr (784 B, 527 differing) becomes strict; NetMgr's CPacket constructor copy becomes strict; no strict loss in the 53 packet.h includers of Client.exe and Server.dll (the SoundMgr.obj _InitArray COMDAT duplicate disappears, as in the native object)."}

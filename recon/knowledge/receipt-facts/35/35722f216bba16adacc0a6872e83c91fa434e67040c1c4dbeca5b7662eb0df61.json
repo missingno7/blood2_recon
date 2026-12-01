@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"d3d.ren 0x1000 30 -> 20 differing bytes (only the vTemp / clipper pVerts,nVerts packet order remains); 0x26d0 and the four other strict rows of the TU unchanged; d3d.ren@sdk24.2a strict ColorChannelShift unchanged."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"No strict loss in d3d.ren or d3d.ren@sdk24.2a (QuatToMatrix/Multiply4x4 live in d3d_model_quat.cpp and are untouched); BlendAnimNode improves (native entry and guard sequence reproduced); BlendModelPose stays non-strict (native expands the node routine there; the -Qip trace refuses it: stmt 239 + expr 213 > 230)."}
