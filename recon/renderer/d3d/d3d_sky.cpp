@@ -6,34 +6,14 @@
 // contribute to the extents result; B2 leaves their initial stack values undefined.
 
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
 #include <stddef.h>
 #include "matrix_ops.h"
 #include "3d_ops.h"
 #define ASSERT(exp) ((void)0)
 #include "struct_bank.h"
 
-struct ViewBoxDef
-{
-    DVector m_COP;
-    float m_WindowSize[2];
-    float m_NearZ, m_FarZ;
-};
 
-// Partial, layout-preserving view record used only by this recovered unit.
-// Offsets are the LT1 ViewParams layout from common_draw.cpp / renderer ABI work.
-struct ViewParams
-{
-    ViewBoxDef m_ViewBox;                    // +0x000
-    int m_Rect[4];                            // +0x01c
-    uint8 m_Unknown02c[0x130];               // +0x02c .. +0x15b
-    DMatrix m_DeviceTimesProjection;          // +0x15c
-    uint8 m_Unknown19c[0x1f4];               // +0x19c .. +0x38f
-    DVector m_Right;                          // +0x390
-    DVector m_Up;                             // +0x39c
-    DVector m_Forward;                        // +0x3a8
-    DVector m_Pos;                            // +0x3b4
-    DVector m_SkyViewPos;                    // +0x3c0
-};
 
 struct SkyWorldVertex
 {
@@ -76,7 +56,6 @@ struct SkySceneDescView
 };
 extern int g_CV_DrawSky;                      // B2 D3D RVA 0x4e154; OURS label.
 extern float g_CV_SkyScale;                   // B2 D3D RVA 0x4e110; OURS label.
-extern ViewParams g_ViewParams;
 ViewParams g_SkyViewParams;                   // B2 D3D RVA 0x53750; OURS label.
 extern DMatrix g_ViewMat;                     // B2 D3D RVA 0x52678.
 extern TLVertex *g_pClipVerts;                // shared 300-vertex clip-output arena.

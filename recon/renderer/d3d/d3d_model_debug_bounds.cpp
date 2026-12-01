@@ -5,6 +5,7 @@
 // function's vertical path expands the established projection arithmetic. The helper packaging and
 // exact original spelling are OURS; code and bindings require strict verification.
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
 #ifdef D3D_SDK242
@@ -16,20 +17,9 @@
 
 struct LTObject;
 
-struct ViewParams
-{
-    uint8 m_Unknown000[0x11c];
-    DMatrix m_View;
-    uint8 m_Unknown15c[0xc0];
+typedef char OursViewParams_ViewOffset[(offsetof(ViewParams, m_mView) == 0x11c) ? 1 : -1];
 #ifdef D3D_SDK242
-    float m_Projection[6];
-#else
-    float m_fProjXScale, m_fProjXOffset, m_fProjYScale, m_fProjYOffset, m_fProjZScale, m_fProjZOffset;
-#endif
-};
-typedef char OursViewParams_ViewOffset[(offsetof(ViewParams, m_View) == 0x11c) ? 1 : -1];
-#ifdef D3D_SDK242
-typedef char OursViewParams_ProjectionOffset[(offsetof(ViewParams, m_Projection) == 0x21c) ? 1 : -1];
+typedef char OursViewParams_ProjectionOffset[(offsetof(ViewParams, m_fProjXScale) == 0x21c) ? 1 : -1];
 #else
 typedef char OursViewParams_ProjectionOffset[(offsetof(ViewParams, m_fProjXScale) == 0x21c) ? 1 : -1];
 #endif
@@ -55,7 +45,6 @@ typedef char OursModelDebugObject_BoundsOffset[
     (offsetof(OursModelDebugObjectView, m_pBounds) == 0x15c) ? 1 : -1];
 
 extern LTObject *ours_ModelCurrentObject; // B2 global 0x52418, shared with model-core/backend TUs.
-extern ViewParams g_ViewParams;
 extern float g_NearZ;                     // B2 global 0x525e4.
 extern float g_FarZ;                      // B2 global 0x525ec.
 extern int g_bZBufferEnable;              // B2 global 0x53234.
@@ -163,8 +152,8 @@ static inline void ours_DrawModelDebugEdge_28370(const DVector &a, const DVector
     vertices[1].m_Vec.y = b.y;
     vertices[1].m_Vec.z = b.z;
 
-    MatVMul_InPlace_H(&g_ViewParams.m_View, &vertices[0].m_Vec);
-    MatVMul_InPlace_H(&g_ViewParams.m_View, &vertices[1].m_Vec);
+    MatVMul_InPlace_H(&g_ViewParams.m_mView, &vertices[0].m_Vec);
+    MatVMul_InPlace_H(&g_ViewParams.m_mView, &vertices[1].m_Vec);
 #ifdef D3D_SDK242
     if(ours_ModelDebugClipSegment(vertices, 0x3f))
 #else
@@ -191,8 +180,8 @@ static inline void ours_DrawModelDebugPerimeterEdge(const DVector &a, const DVec
     vertices[1].m_Vec.y = b.y;
     vertices[1].m_Vec.z = b.z;
 
-    MatVMul_InPlace_H(&g_ViewParams.m_View, &vertices[0].m_Vec);
-    MatVMul_InPlace_H(&g_ViewParams.m_View, &vertices[1].m_Vec);
+    MatVMul_InPlace_H(&g_ViewParams.m_mView, &vertices[0].m_Vec);
+    MatVMul_InPlace_H(&g_ViewParams.m_mView, &vertices[1].m_Vec);
 #ifdef D3D_SDK242
     if(ours_ModelDebugClipSegment(vertices, 0x3f))
 #else
@@ -222,8 +211,8 @@ static inline void ours_DrawVerticalModelDebugEdge(const DVector &a, const DVect
     vertices[1].m_Vec.y = b.y;
     vertices[1].m_Vec.z = b.z;
 
-    MatVMul_InPlace_H(&g_ViewParams.m_View, &vertices[0].m_Vec);
-    MatVMul_InPlace_H(&g_ViewParams.m_View, &vertices[1].m_Vec);
+    MatVMul_InPlace_H(&g_ViewParams.m_mView, &vertices[0].m_Vec);
+    MatVMul_InPlace_H(&g_ViewParams.m_mView, &vertices[1].m_Vec);
     if(ours_ClipLineSegment(vertices, 0x3f))
     {
         {

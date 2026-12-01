@@ -2,6 +2,7 @@
 // d3d.ren RVA 0x08990. Native body [0x8990,0x8e8f), 1,279 reachable bytes.
 // B2.0 bytes are identical (see evidence_model_shadow_helpers.md).
 #include <stddef.h>
+#include "ours_lt1_view_params.h"
 #include "r_slots.h"
 #include "matrix_ops.h"
 #include "renderer_jupiter/3d_ops.h"
@@ -32,24 +33,7 @@ extern int g_nModelTrisDrawn;                  // measured B2 +0x10052a04
 extern LPDIRECT3DDEVICE3 g_pD3DDevice;        // measured B2 +0x10053238
 extern float ours_ShadowZRange4e108;          // OURS seam, CVar value B2 +0x1004e108
 
-struct OursClipPlane { float normal[3]; float distance; };
-struct ViewParams
-{
-    uint8 unknown000[0x9c];
-    DMatrix m_mInvView;
-    DMatrix m_mProjection;
-    DMatrix m_mView;
-    DMatrix m_DeviceTimesProjection;
-    uint8 unknown19c[0x40];
-    DMatrix m_FullTransform;
-    uint8 unknown21c[0xb4];
-    OursClipPlane m_ClipPlanes[6];
-    OursClipPlane m_ReallyCloseClipPlanes[6];
-    uint8 unknown390[0x24];
-    DVector m_Pos;
-};
-extern ViewParams g_ViewParams; // canonical tag/layout; matrix base B2 +0x100526b8
-typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams) == 0x3c0) ? 1 : -1];
+typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams) == 0x3cc) ? 1 : -1];
 
 // Written-unproven ordinary-source restatement of native 0x8520. Its measured
 // argument order is source [esp+4], destination [esp+8], float bias [esp+0xc].

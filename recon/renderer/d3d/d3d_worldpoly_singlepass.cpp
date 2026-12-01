@@ -28,6 +28,7 @@
 // ours_TruncFloatToInt). d3d_ClipLMPolygon has no copy in the image (both expansions and the panning pass inline it);
 // its dead out-of-line copy is declared not_linked, since its bytes equal the TLVertex dispatcher 0x9290.
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
 #include <math.h>
@@ -39,16 +40,6 @@ struct FramePackedColor { uint8 b, g, r, a; };
 
 // OURS view of ViewParams: the camera transform (+0x11c), the full transform (+0x1dc) and the projection terms
 // (+0x21c..+0x230).
-struct ViewParams
-{
-    uint8 m_Unknown000[0x11c];
-    DMatrix m_TransformMatrix;          // +0x11c (world to camera)
-    uint8 m_Unknown15c[0x80];
-    DMatrix m_FullTransform;            // +0x1dc
-    float m_ProjXScale, m_ProjXOffset;  // +0x21c, +0x220
-    float m_ProjYScale, m_ProjYOffset;  // +0x224, +0x228
-    float m_ProjZScale, m_ProjZOffset;  // +0x22c, +0x230
-};
 
 struct LightmapPlane
 {
@@ -176,7 +167,6 @@ typedef char SourceVertexSize[sizeof(SPolyVertex)==0x18 ? 1 : -1];
 typedef char LightmappedVertexSize[sizeof(WorldLMVertex)==0x24 ? 1 : -1];
 typedef char PlainVertexSize[sizeof(TLVertex)==0x20 ? 1 : -1];
 
-extern ViewParams g_ViewParams;                   // 0x1005255c
 extern uint32 g_ClipMask;                         // 0x10052554
 extern float g_NearZ, g_FarZ;                     // 0x100525e4, 0x100525ec
 extern int g_nClipTests;                          // 0x100529f8
@@ -218,7 +208,7 @@ extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
 // out-of-line copies are d3d.ren 0x3b010 and 0xaaf0.
 inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
 {
-    DMatrix *pMat = &pParams->m_TransformMatrix;
+    DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
     float x, y, z;
 
@@ -234,9 +224,9 @@ inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
 {
     float reciprocalZ = 1.0f / pVert->m_Vec.z;
     pVert->rhw = reciprocalZ;
-    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_ProjXScale + pVert->m_Vec.z * pParams->m_ProjXOffset) * reciprocalZ;
-    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_ProjYScale + pVert->m_Vec.z * pParams->m_ProjYOffset) * reciprocalZ;
-    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_ProjZScale + pParams->m_ProjZOffset) * reciprocalZ;
+    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
+    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
+    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
 }
 #else
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
@@ -324,9 +314,9 @@ inline int TransformClipProjectLM(WorldLMVertex **ppVertices, int *pnVertices, V
     {
         float reciprocalZ = 1.0f / pVert->m_Vec.z;
         pVert->rhw = reciprocalZ;
-        pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_ProjXScale + pVert->m_Vec.z * pParams->m_ProjXOffset) * reciprocalZ;
-        pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_ProjYScale + pVert->m_Vec.z * pParams->m_ProjYOffset) * reciprocalZ;
-        pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_ProjZScale + pParams->m_ProjZOffset) * reciprocalZ;
+        pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
+        pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
+        pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
         ++pVert;
     }
     return 1;
@@ -571,9 +561,9 @@ inline void r_ProjectLMVertex(WorldLMVertex *pVert, ViewParams *pParams)
 {
     float reciprocalZ = 1.0f / pVert->m_Vec.z;
     pVert->rhw = reciprocalZ;
-    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_ProjXScale + pVert->m_Vec.z * pParams->m_ProjXOffset) * reciprocalZ;
-    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_ProjYScale + pVert->m_Vec.z * pParams->m_ProjYOffset) * reciprocalZ;
-    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_ProjZScale + pParams->m_ProjZOffset) * reciprocalZ;
+    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
+    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
+    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
 }
 #endif
 

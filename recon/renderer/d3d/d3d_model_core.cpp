@@ -17,6 +17,7 @@
 // The source names for the three output globals are OURS labels; their storage
 // extents and writes are measured at 0x52354, 0x52360, and 0x5236c.
 #include <math.h>
+#include "ours_lt1_view_params.h"
 #include <stddef.h>
 #include "r_slots.h"
 #include "lt1_light_grid.h"
@@ -379,34 +380,12 @@ struct OursAnimBoundView
     float radius;                        // +0x30, used by 0x12580
 };
 
-struct OursClipPlane
-{
-    float normal[3];
-    float distance;
-};
 
 struct OursModelVector3
 {
     float x, y, z;
 };
 
-// Partial but offset-complete ViewParams view for the model path. These fields
-// are subobjects of the existing g_ViewParams object, not separate globals.
-struct ViewParams
-{
-    uint8 unknown000[0x9c];
-    DMatrix m_mInvView;                  // +0x09c (B2 +0x525f8)
-    DMatrix m_mProjection;               // +0x0dc
-    DMatrix m_mView;                     // +0x11c (B2 +0x52678)
-    DMatrix m_DeviceTimesProjection;     // +0x15c
-    uint8 unknown19c[0x40];
-    DMatrix m_FullTransform;             // +0x1dc (B2 +0x52738)
-    uint8 unknown21c[0xb4];
-    OursClipPlane m_ClipPlanes[6];       // +0x2d0 (B2 +0x5282c)
-    OursClipPlane m_ReallyCloseClipPlanes[6]; // +0x330 (B2 +0x5288c)
-    uint8 unknown390[0x24];
-    DVector m_Pos;                       // +0x3b4 (B2 +0x52910)
-};
 
 // Existing scene global's +8 counter pointer, measured at B2 +0x52a68.
 struct LMSceneDesc
@@ -424,7 +403,7 @@ typedef char OursAssert_ModelArrayC8[(offsetof(OursModelData, arrayC8) == 0xc8) 
 typedef char OursAssert_ModelCountCC[(offsetof(OursModelData, countCC) == 0xcc) ? 1 : -1];
 typedef char OursAssert_TrackerSize[(sizeof(OursAnimTracker) == 0x44) ? 1 : -1];
 typedef char OursAssert_AnimRadius[(offsetof(OursAnimBoundView, radius) == 0x30) ? 1 : -1];
-typedef char OursAssert_ClipPlaneSize[(sizeof(OursClipPlane) == 0x10) ? 1 : -1];
+typedef char OursAssert_ClipPlaneSize[(sizeof(DPlane) == 0x10) ? 1 : -1];
 typedef char OursAssert_ObjectPosition[(offsetof(LTObject, position) == 0x38) ? 1 : -1];
 typedef char OursAssert_ObjectRotation[(offsetof(LTObject, rotation) == 0x44) ? 1 : -1];
 typedef char OursAssert_ObjectScale[(offsetof(LTObject, scale) == 0x54) ? 1 : -1];
@@ -437,14 +416,13 @@ typedef char OursAssert_ViewFull[(offsetof(ViewParams, m_FullTransform) == 0x1dc
 typedef char OursAssert_ViewPlanes[(offsetof(ViewParams, m_ClipPlanes) == 0x2d0) ? 1 : -1];
 typedef char OursAssert_ViewClosePlanes[(offsetof(ViewParams, m_ReallyCloseClipPlanes) == 0x330) ? 1 : -1];
 typedef char OursAssert_ViewPosition[(offsetof(ViewParams, m_Pos) == 0x3b4) ? 1 : -1];
-typedef char OursAssert_ViewSize[(sizeof(ViewParams) == 0x3c0) ? 1 : -1];
+typedef char OursAssert_ViewSize[(sizeof(ViewParams) == 0x3cc) ? 1 : -1];
 typedef char OursAssert_ModelVector3[(sizeof(OursModelVector3) == 12) ? 1 : -1];
 
 // Shared renderer state below uses established global names; model-owned
 // scratch variables are defined in this candidate TU at their measured RVAs.
 extern uint32 g_ClipMask;                          // Existing renderer global, B2 +0x52554
 extern float g_NearZ;                              // Existing renderer global, B2 +0x525e4
-extern ViewParams g_ViewParams;                    // Existing renderer global, B2 +0x5255c
 extern LMSceneDesc *g_pSceneDesc;                  // Existing renderer global, B2 +0x52a68
 
 // Model-owned scratch/working globals, defined by this recovered core TU.
@@ -1000,17 +978,17 @@ static void ours_DrawModelBody(LTObject *object)
 #define LTMAX(a, b)		((a) > (b) ? (a) : (b))
 
 // The sphere clip test (the d3d_particles.cpp d3d_GetSphereClipFlags body), expanded inline here.
-inline int ours_GetSphereClipFlags(DVector *pPos, float fRadius, OursClipPlane *pPlanes, uint32 *pFlags)
+inline int ours_GetSphereClipFlags(DVector *pPos, float fRadius, DPlane *pPlanes, uint32 *pFlags)
 {
     int i;
     float dot;
-    OursClipPlane *pPlane;
+    DPlane *pPlane;
 
     *pFlags = 0x3f;
     pPlane = pPlanes;
     for(i=0; i < 6; i++)
     {
-        dot = pPos->x*pPlane->normal[0] + pPos->y*pPlane->normal[1] + pPos->z*pPlane->normal[2] - pPlane->distance;
+        dot = DIST_TO_PLANE(*pPos, *pPlane);
         if(dot < -fRadius)
             return 0;
         else if(dot > fRadius)

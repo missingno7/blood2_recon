@@ -5,7 +5,7 @@ exclusive lock files, canonical-input identities, function resolution, C++ body 
 and compact one-TU replacement patches. Nothing here writes canonical state; promote.py alone does,
 through transaction.py.
 """
-import collections, contextlib, ctypes, difflib, functools, hashlib, json, os, re, sys, tempfile
+import collections, contextlib, ctypes, difflib, functools, hashlib, json, os, re, secrets, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -107,7 +107,19 @@ def read_json(path):
 def atomic_bytes(path, data):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd, name = tempfile.mkstemp(prefix='.' + path.name + '.', dir=path.parent)
+    # Bounded exclusive create instead of tempfile.mkstemp: on Windows mkstemp retries forever when the
+    # directory denies file creation (e.g. a sandboxed worker), which hung search.py for over an hour (2026-12-01).
+    for _ in range(100):
+        name = str(path.parent / ('.%s.%s.tmp' % (path.name, secrets.token_hex(6))))
+        try:
+            fd = os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, 'O_BINARY', 0), 0o600)
+            break
+        except FileExistsError:
+            continue
+        except PermissionError as e:
+            raise PermissionError('Cannot create a file in %s (access denied): %s' % (path.parent, e)) from e
+    else:
+        raise FileExistsError('No free temporary name in %s' % path.parent)
     try:
         with os.fdopen(fd, 'wb') as f:
             f.write(data)

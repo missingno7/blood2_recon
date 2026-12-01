@@ -9,6 +9,7 @@
 // mixed-path in-place bias/projection, shared winding scratch, and cursor-based full-record fan copies.
 // The remaining two-byte x87 result-slot residue is UNPROVEN; see this lane's REPORT.md.
 #include <stddef.h>
+#include "ours_lt1_view_params.h"
 #include "r_slots.h"
 #include "matrix_ops.h"
 #include "renderer_jupiter/3d_ops.h"
@@ -31,24 +32,7 @@ extern int g_nModelTrisDrawn;                  // measured B2 +0x10052a04
 extern LPDIRECT3DDEVICE3 g_pD3DDevice;        // measured B2 +0x10053238
 extern float ours_ShadowZRange4e108;          // OURS seam, CVar value B2 +0x1004e108
 
-struct OursClipPlane { float normal[3]; float distance; };
-struct ViewParams
-{
-    uint8 unknown000[0x9c];
-    DMatrix m_mInvView;
-    DMatrix m_mProjection;
-    DMatrix m_mView;
-    DMatrix m_DeviceTimesProjection;
-    uint8 unknown19c[0x40];
-    DMatrix m_FullTransform;
-    uint8 unknown21c[0xb4];
-    OursClipPlane m_ClipPlanes[6];
-    OursClipPlane m_ReallyCloseClipPlanes[6];
-    uint8 unknown390[0x24];
-    DVector m_Pos;
-};
-extern ViewParams g_ViewParams; // canonical tag/layout; matrix base B2 +0x100526b8
-typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams) == 0x3c0) ? 1 : -1];
+typedef char OursAssert_ShadowViewSize[(sizeof(ViewParams) == 0x3cc) ? 1 : -1];
 
 extern uint32 g_ClipMask;                           // B2 +0x10052554
 extern float g_NearZ, g_FarZ;                      // B2 +0x100525e4/+0x100525ec

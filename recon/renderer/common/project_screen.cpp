@@ -5,13 +5,9 @@
 // Strictly verified by scripts/build_renderer.py: Blood II 2.1 d3d.ren 0xaaf0 and soft.ren 0x12a30;
 // SDK 24.2a d3d.ren 0x22450. The SDK soft standalone copy remains unproven.
 #include "r_common.h"
+#include "ours_lt1_view_params.h"
 #include "3d_ops.h"
 
-struct ViewParams
-{
-    uint8 m_Unknown000[0x21c];
-    float m_fProjXScale, m_fProjXOffset, m_fProjYScale, m_fProjYOffset, m_fProjZScale, m_fProjZOffset;
-};
 
 // The body is shared with the callers that expand it inline (lt1_project_vertex.h); this file emits the ordinary
 // function.
@@ -22,5 +18,5 @@ struct ViewParams
 // and soft 0x12aa0; SDK copies are unproven. The body uses released matrix_ops.h.
 void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
 {
-    MatVMul_InPlace((DMatrix *)((uint8 *)pParams+0x11c), &pVert->m_Vec);
+    MatVMul_InPlace(&pParams->m_mView, &pVert->m_Vec);
 }

@@ -19,6 +19,8 @@
 // call sequence and globals) where they exist, otherwise ours; symbols other units already bind keep those units' names.
 // Jupiter's d3d_SetD3DTransformStates is the same scene set-up (from ViewParams there).
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
+#include "ours_d3d_texture_queue.h"
 #include <math.h>
 #include "counter.h"		// the engine's counter.h (recon/engine/DE/win): Counter
 #define ASSERT(exp)		// release build
@@ -118,12 +120,6 @@ struct SceneDesc
 #define DRAWMODE_NORMAL		1
 #define DRAWMODE_OBJECTLIST	2
 
-// The view state of the frame (d3d.ren 0x1005255c, filled by r_InitFrame; layout from the binary; names ours).
-struct ViewParams
-{
-	uint32		m_Unknown00[7];
-	LTRect		m_Rect;					// +0x1c the screen rectangle
-};
 
 // A queued flat world poly (StructBank g_ObjectQueueBank, 0x18 bytes; names ours).
 struct WorldPoly;
@@ -174,7 +170,6 @@ extern LPDIRECT3DVIEWPORT3 g_pD3DViewport;	// 0x10053228 (d3d_init.cpp)
 extern int g_nRendersSinceClear;	// 0x10052cd8 (glx.ren name: RenderScene counts the scenes since the last Clear)
 
 extern LPDIRECTDRAWSURFACE4	g_pZBuffer;	// 0x10052af8 (d3d_init)
-extern ViewParams		g_ViewParams;			// 0x1005255c
 extern LMSceneDesc	*g_pSceneDesc;			// 0x10052a68 (set by r_InitFrame)
 extern WorldBsp			*g_pWorldBsp;			// 0x10052a64
 extern PanningSkyInfo	*g_pPanningSkyInfo;		// 0x10052a70
@@ -243,7 +238,7 @@ int			g_bGouraudFullbrites;			// 0x10052cec
 uint8		g_LightScaleMaps[3][256];		// 0x10052cf0 the global light scale as byte lookup tables (r, g, b)
 PolyQ		*g_FlatQHead;					// 0x10052ff0
 PolyQ		*g_GouraudQHead;				// 0x10052ff4
-PolyQ		*g_LMQHead;						// 0x10052ff8
+TextureQ		*g_LMQHead;						// 0x10052ff8
 StructBank	g_TextureQBank;					// 0x10052ffc
 StructBank	g_SkyClipperBank;				// 0x10053034
 int			g_VertexQCount;					// 0x10053054
@@ -304,7 +299,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
         pVert = *ppVertices;
         for(i=*pnVertices; i; --i)
         {
-            pVert->rhw = MatVMul_InPlace_H((DMatrix *)((uint8 *)pParams+0x1dc), &pVert->m_Vec);
+            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
             ++pVert;
         }
         return 1;
@@ -387,7 +382,7 @@ void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
         if(nRemaining) do
         {
 #ifdef D3D_SDK242
-            MatVMul_InPlace((DMatrix *)((uint8 *)&g_ViewParams+0x11c), &pCur->m_Vec);
+            MatVMul_InPlace(&g_ViewParams.m_mView, &pCur->m_Vec);
 #else
             r_TransformFlatClipVertex(pCur, &g_ViewParams);
 #endif
@@ -409,12 +404,11 @@ void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
         if(nRemaining) do
         {
 #ifdef D3D_SDK242
-            float *pScales=(float *)((uint8 *)&g_ViewParams+0x21c);
             float reciprocalZ=1.0f/pCur->m_Vec.z;
             pCur->rhw=reciprocalZ;
-            pCur->m_Vec.x=(pCur->m_Vec.x*pScales[0]+pCur->m_Vec.z*pScales[1])*reciprocalZ;
-            pCur->m_Vec.y=(pCur->m_Vec.y*pScales[2]+pCur->m_Vec.z*pScales[3])*reciprocalZ;
-            pCur->m_Vec.z=(pCur->m_Vec.z*pScales[4]+pScales[5])*reciprocalZ;
+            pCur->m_Vec.x=(pCur->m_Vec.x*g_ViewParams.m_fProjXScale+pCur->m_Vec.z*g_ViewParams.m_fProjXOffset)*reciprocalZ;
+            pCur->m_Vec.y=(pCur->m_Vec.y*g_ViewParams.m_fProjYScale+pCur->m_Vec.z*g_ViewParams.m_fProjYOffset)*reciprocalZ;
+            pCur->m_Vec.z=(pCur->m_Vec.z*g_ViewParams.m_fProjZScale+g_ViewParams.m_fProjZOffset)*reciprocalZ;
 #else
             ProjectVertexToScreen(pCur, &g_ViewParams);
 #endif
@@ -427,7 +421,7 @@ void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
         nRemaining=nSource;
         if(nRemaining) do
         {
-            pCur->rhw=MatVMul_InPlace_H((DMatrix *)((uint8 *)&g_ViewParams+0x1dc), &pCur->m_Vec);
+            pCur->rhw=MatVMul_InPlace_H(&g_ViewParams.m_FullTransform, &pCur->m_Vec);
             ++pCur;
         } while(--nRemaining);
     }
@@ -557,18 +551,18 @@ static void r_DrawLightAddPoly(DVector *pAdd)
 	color.b = (uint8)(pAdd->z * 255.0f);
 
 	// OURS: per-vertex XY spelling; original source text is unknown.
-	verts[0].m_Vec.x = (float)g_ViewParams.m_Rect.left;
-	verts[0].m_Vec.y = (float)g_ViewParams.m_Rect.top;
-	verts[1].m_Vec.x = (float)g_ViewParams.m_Rect.right;
-	verts[1].m_Vec.y = (float)g_ViewParams.m_Rect.top;
-	verts[2].m_Vec.x = (float)g_ViewParams.m_Rect.right;
-	verts[2].m_Vec.y = (float)g_ViewParams.m_Rect.bottom;
-	verts[3].m_Vec.x = (float)g_ViewParams.m_Rect.left;
-	verts[3].m_Vec.y = (float)g_ViewParams.m_Rect.top;
-	verts[4].m_Vec.x = (float)g_ViewParams.m_Rect.right;
-	verts[4].m_Vec.y = (float)g_ViewParams.m_Rect.bottom;
-	verts[5].m_Vec.x = (float)g_ViewParams.m_Rect.left;
-	verts[5].m_Vec.y = (float)g_ViewParams.m_Rect.bottom;
+	verts[0].m_Vec.x = (float)g_ViewParams.m_Rect[0];
+	verts[0].m_Vec.y = (float)g_ViewParams.m_Rect[1];
+	verts[1].m_Vec.x = (float)g_ViewParams.m_Rect[2];
+	verts[1].m_Vec.y = (float)g_ViewParams.m_Rect[1];
+	verts[2].m_Vec.x = (float)g_ViewParams.m_Rect[2];
+	verts[2].m_Vec.y = (float)g_ViewParams.m_Rect[3];
+	verts[3].m_Vec.x = (float)g_ViewParams.m_Rect[0];
+	verts[3].m_Vec.y = (float)g_ViewParams.m_Rect[1];
+	verts[4].m_Vec.x = (float)g_ViewParams.m_Rect[2];
+	verts[4].m_Vec.y = (float)g_ViewParams.m_Rect[3];
+	verts[5].m_Vec.x = (float)g_ViewParams.m_Rect[0];
+	verts[5].m_Vec.y = (float)g_ViewParams.m_Rect[3];
 	verts[5].color.packed = verts[4].color.packed = verts[3].color.packed = verts[2].color.packed = verts[1].color.packed = verts[0].color.packed = color.packed;
 
 	if(g_pBoundTextures[g_NormalTextureStage])
@@ -940,8 +934,8 @@ int d3d_RenderScene(SceneDesc *pDesc)
 		if(g_CV_ShowFillInfo)
 		{
 			g_pStruct->CPrint("Tri area drawn: %.3f", g_TriAreaDrawn);
-			g_pStruct->CPrint("Overdraw: %.3f", g_TriAreaDrawn / (float)((g_ViewParams.m_Rect.right - g_ViewParams.m_Rect.left) *
-				(g_ViewParams.m_Rect.bottom - g_ViewParams.m_Rect.top)));
+			g_pStruct->CPrint("Overdraw: %.3f", g_TriAreaDrawn / (float)((g_ViewParams.m_Rect[2] - g_ViewParams.m_Rect[0]) *
+				(g_ViewParams.m_Rect[3] - g_ViewParams.m_Rect[1])));
 		}
 	}
 

@@ -17,6 +17,7 @@
 // Status: ours_DrawSkyObjects is reconstructed from the B2 body (instruction-equal in scratch); ours_DrawSkyWorldPoly
 // B2 has a byte-equal scratch candidate (see there); the SDK branches are the earlier written-unproven forms.
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
 #include <stddef.h>
@@ -68,20 +69,11 @@ struct RTexture
 };
 struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTexture *m_pRenderData; };
 #endif
-struct ViewParams
-{
-    uint8 m_Unknown00[0x11c];
-    DMatrix m_View;
-    uint8 m_Unknown15c[0xc0];
-    float m_Projection[6];
-    uint8 m_Unknown234[0x180];
-    DVector m_Pos;
-};
 
 typedef char SkyPolyVerticesOffset[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
 typedef char SkyPolyVertexSize[(sizeof(SPolyVertex)==0x18)?1:-1];
-typedef char SkyViewMatrixOffset[(offsetof(ViewParams,m_View)==0x11c)?1:-1];
-typedef char SkyProjectionOffset[(offsetof(ViewParams,m_Projection)==0x21c)?1:-1];
+typedef char SkyViewMatrixOffset[(offsetof(ViewParams,m_mView)==0x11c)?1:-1];
+typedef char SkyProjectionOffset[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
 typedef char SkyViewPositionOffset[(offsetof(ViewParams,m_Pos)==0x3b4)?1:-1];
 
 extern float g_NearZ, g_FarZ;
@@ -93,7 +85,6 @@ extern RTexture *g_pBoundTextures[2];
 extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 extern uint8 g_LightScaleMaps[3][256];
 extern uint8 g_FrameByte_52a14;
-extern ViewParams g_SkyViewParams;
 #ifndef D3D_SDK242
 // Shared external inline functions (OURS header names; see the headers for the evidence). Their copies compile here in
 // definition order and are discarded at link: the image keeps the panning-sky unit's copies (0x8f20, 0x9000).
@@ -190,7 +181,7 @@ extern int d3d_BindWorldTexture(SharedTexture *, int);
 // 0x3b010), expanded inline here with the sky view.
 inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
 {
-    DMatrix *pMat = &pParams->m_View;
+    DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
     float x, y, z;
 
@@ -327,9 +318,9 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
         {
             float reciprocalZ=1.0f/pVert->m_Vec.z;
             pVert->rhw=reciprocalZ;
-            pVert->m_Vec.x=(pVert->m_Vec.x*g_SkyViewParams.m_Projection[0]+pVert->m_Vec.z*g_SkyViewParams.m_Projection[1])*reciprocalZ;
-            pVert->m_Vec.y=(pVert->m_Vec.y*g_SkyViewParams.m_Projection[2]+pVert->m_Vec.z*g_SkyViewParams.m_Projection[3])*reciprocalZ;
-            pVert->m_Vec.z=(pVert->m_Vec.z*g_SkyViewParams.m_Projection[4]+g_SkyViewParams.m_Projection[5])*reciprocalZ;
+            pVert->m_Vec.x=(pVert->m_Vec.x*g_SkyViewParams.m_fProjXScale+pVert->m_Vec.z*g_SkyViewParams.m_fProjXOffset)*reciprocalZ;
+            pVert->m_Vec.y=(pVert->m_Vec.y*g_SkyViewParams.m_fProjYScale+pVert->m_Vec.z*g_SkyViewParams.m_fProjYOffset)*reciprocalZ;
+            pVert->m_Vec.z=(pVert->m_Vec.z*g_SkyViewParams.m_fProjZScale+g_SkyViewParams.m_fProjZOffset)*reciprocalZ;
             {
                 float u, v;
                 v=pVert->tv;
@@ -374,7 +365,7 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
     for(i=0;i<count;++i)
     {
         DVector transformed;
-        MatVMul(&transformed,&g_SkyViewParams.m_View,&vertices[i].m_Vec);
+        MatVMul(&transformed,&g_SkyViewParams.m_mView,&vertices[i].m_Vec);
         vertices[i].m_Vec=transformed;
     }
 
@@ -406,9 +397,9 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
         float z=vertices[i].m_Vec.z;
         float reciprocalZ=1.0f/z;
         vertices[i].rhw=reciprocalZ;
-        vertices[i].m_Vec.x=(x*g_SkyViewParams.m_Projection[0]+z*g_SkyViewParams.m_Projection[1])*reciprocalZ;
-        vertices[i].m_Vec.y=(y*g_SkyViewParams.m_Projection[2]+z*g_SkyViewParams.m_Projection[3])*reciprocalZ;
-        vertices[i].m_Vec.z=(z*g_SkyViewParams.m_Projection[4]+g_SkyViewParams.m_Projection[5])*reciprocalZ;
+        vertices[i].m_Vec.x=(x*g_SkyViewParams.m_fProjXScale+z*g_SkyViewParams.m_fProjXOffset)*reciprocalZ;
+        vertices[i].m_Vec.y=(y*g_SkyViewParams.m_fProjYScale+z*g_SkyViewParams.m_fProjYOffset)*reciprocalZ;
+        vertices[i].m_Vec.z=(z*g_SkyViewParams.m_fProjZScale+g_SkyViewParams.m_fProjZOffset)*reciprocalZ;
         vertices[i].tu*=textureUScale;
         vertices[i].tv*=textureVScale;
     }
@@ -419,7 +410,6 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
 #endif
 
 struct SpriteInstance;
-struct SpriteViewParams;
 struct PolyGrid_t;
 struct OursSkyNode
 {
@@ -468,7 +458,7 @@ extern float g_CV_FogNearZ;    // B2 +52bd4
 extern float g_CV_FogFarZ;     // B2 +4e130
 extern void d3d_SetTranslucentObjectStates();
 extern void d3d_UnsetTranslucentObjectStates(int);
-extern void r_DrawSprite(SpriteViewParams *,SpriteInstance *);
+extern void r_DrawSprite(ViewParams *,SpriteInstance *);
 extern void r_DrawPolyGrid(PolyGrid_t *,ViewParams *,int);
 
 // Surface flags (the spelling of clientde_impl.cpp / d3d_objectqueues.cpp): invisible, and the flag that makes a world
@@ -603,7 +593,7 @@ void ours_DrawSkyObjects()
                 d3d_SetTranslucentObjectStates();
                 translucent = 1;
             }
-            r_DrawSprite((SpriteViewParams *)&g_SkyViewParams, (SpriteInstance *)pObject);
+            r_DrawSprite(&g_SkyViewParams, (SpriteInstance *)pObject);
         }
     }
 

@@ -13,6 +13,8 @@
 //    packets 0x1005713c..0x10057160 between c840's and ca40's (1 | 1,0 | 1,0 | 1,0 | 1,0 | 1, header order), and
 //    the discarded ProjectVertexToScreen copy leaves 0x1005717c after the body's packets.
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
+#include "ours_d3d_texture_queue.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
 #include <stddef.h>
@@ -24,14 +26,6 @@ struct SharedTexture;
 struct RTexture;
 struct LMPoly;
 
-struct ViewParams
-{
-    uint8 m_Unknown00[0x11c];
-    DMatrix m_TransformMatrix;  // +11c, the camera transform the clip path applies
-    uint8 m_Unknown15c[0x80];
-    DMatrix m_FullMatrix;       // +1dc, the combined transform/projection of the no-clip path
-    float m_fProjXScale, m_fProjXOffset, m_fProjYScale, m_fProjYOffset, m_fProjZScale, m_fProjZOffset; // +21c..+230
-};
 struct FramePackedColor { uint8 b, g, r, a; };
 struct SPolyVertex
 {
@@ -40,7 +34,6 @@ struct SPolyVertex
     float m_LMU, m_LMV;// +0c,+10
     uint8 m_Color[4];  // +14
 };
-struct TextureQ;
 struct Surface
 {
     uint8 m_Unknown00[0x24];
@@ -74,12 +67,6 @@ struct PolyQ
     uint32 m_ClipMask;            // +10
     PolyQ *m_pNext;               // +14
 };
-struct TextureQ
-{
-    SharedTexture *m_pTexture;
-    PolyQ *m_pPolys;
-    TextureQ *m_pNext;
-};
 struct SharedTexture
 {
     uint8 m_Unknown00[0x18];
@@ -91,7 +78,6 @@ typedef char SPolyVertexSizeMustBe24[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char WorldPolyVerticesAt44[(offsetof(WorldPoly,m_Vertices)==0x44)?1:-1];
 typedef char ViewParamsProjAt21c[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
 
-extern ViewParams g_ViewParams;
 extern uint32 g_ClipMask;
 extern int g_nWorldPoliesDrawn;
 extern FramePackedColor g_FrameLightColorPacked;
@@ -99,7 +85,6 @@ extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 extern TLVertex *g_pTLVertexBuffer;
 extern int g_nTLVertexBuffer, g_VertexQCount;
 extern StructBank g_TextureQBank, g_ObjectQueueBank;
-extern PolyQ *g_LMQHead;             // d3d_draw.cpp; the native head is a TextureQ list, used through this alias
 #ifdef D3D_SDK242
 extern float g_LightmapUVScale[2];
 #define LIGHTMAP_UV_SCALE(iStage, i)	g_LightmapUVScale[i]	// OURS: the SDK keeps one lightmap scale pair
@@ -118,7 +103,7 @@ extern void r_QueueFlatPoly(WorldPoly *);
 // out-of-line copies are d3d.ren 0x3b010 and 0xaaf0 (project_screen.cpp), which these bodies reproduce.
 inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
 {
-    DMatrix *pMat = &pParams->m_TransformMatrix;
+    DMatrix *pMat = &pParams->m_mView;
     DVector *pSrc = &pVert->m_Vec;
     float x, y, z;
 
@@ -155,14 +140,14 @@ inline PolyQ *r_QueueTexturePoly(WorldPoly *pPoly, TextureQ **ppHead, int iQueue
     pTextureQ = (TextureQ *)sb_Allocate(&g_TextureQBank);
     pTextureQ->m_pTexture = pTexture;
     pTexture->m_pQueues[iQueue] = pTextureQ;
-    pTextureQ->m_pPolys = 0;
+    pTextureQ->m_pPolies = 0;
     pTextureQ->m_pNext = *ppHead;
     *ppHead = pTextureQ;
 
 HaveQueue:
     pPolyQ = (PolyQ *)sb_Allocate(&g_ObjectQueueBank);
-    pPolyQ->m_pNext = pTextureQ->m_pPolys;
-    pTextureQ->m_pPolys = pPolyQ;
+    pPolyQ->m_pNext = pTextureQ->m_pPolies;
+    pTextureQ->m_pPolies = pPolyQ;
     pPolyQ->m_pPoly = pPoly;
     return pPolyQ;
 }
@@ -227,7 +212,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
         pVert = *ppVertices;
         for(i=*pnVertices; i; --i)
         {
-            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullMatrix, &pVert->m_Vec);
+            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
             ++pVert;
         }
         return 1;
@@ -373,7 +358,7 @@ void r_DrawLMDualPass(WorldPoly *pPoly)
 
             g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0x1c4, pVertices, nVertices, 0x1c);
 
-            pQueue = r_QueueTexturePoly(pPoly, (TextureQ **)&g_LMQHead, 0);
+            pQueue = r_QueueTexturePoly(pPoly, &g_LMQHead, 0);
             pQueue->m_VertexOffset = g_VertexQCount;
             pQueue->m_VertexCount = nVertices;
             if(pVertices != localVertices)
@@ -428,7 +413,7 @@ void r_DrawLMDualPass(WorldPoly *pPoly)
         TransformClipProject(&pVertices, &nVertices, &g_ViewParams, 0);
         g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, 0x1c4, pVertices, nVertices, 0x1c);
 
-        pQueue = r_QueueTexturePoly(pPoly, (TextureQ **)&g_LMQHead, 0);
+        pQueue = r_QueueTexturePoly(pPoly, &g_LMQHead, 0);
         pQueue->m_VertexOffset = g_VertexQCount;
         pQueue->m_VertexCount = nVertices;
         pQueue->m_bWasClipped = 0;

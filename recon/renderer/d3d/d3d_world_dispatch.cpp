@@ -4,6 +4,7 @@
 // has older inlined polygon code; the SDK build compiles an older shape there, unmapped, UNPROVEN.
 // File boundary, partial views and descriptive helper names are OURS.
 #include "r_common.h"
+#include "ours_d3d_texture_queue.h"
 #define ASSERT(exp)
 #include "struct_bank.h"
 #include "dlink.h"
@@ -11,7 +12,6 @@
 struct Surface { uint8 pad[0x48]; SharedTexture *texture; void *plane; uint32 flags; };
 struct WorldPoly { uint8 pad[0x10]; Surface *surface; };
 struct PolyQ { WorldPoly *poly; uint32 unknown[3]; uint32 clip; PolyQ *next; };
-struct TextureQ { SharedTexture *texture; PolyQ *polys; TextureQ *next; };
 struct RTexture {
     float uScale,vScale; IDirect3DTexture2 *texture; IDirectDrawSurface4 *surface;
     uint32 memory; WORD frame; void *data;
@@ -33,9 +33,6 @@ struct WorldLMVertex { DVector pos; float rhw; uint32 diffuse; float u,v,lmu,lmv
 
 extern IDirect3DDevice3 *g_pD3DDevice;
 extern StructBank g_TextureQBank,g_ObjectQueueBank;
-// Existing partial declaration is preserved for relocation-symbol identity.
-// Native g_LMQHead points to TextureQ, not PolyQ.
-extern PolyQ *g_LMQHead;
 extern uint32 g_ClipMask;
 extern int g_NormalTextureStage,g_LightmapTextureStage,g_nTextureChanges;
 extern int g_CV_LightmapsOnly; // OURS label: console switch at B2 +52b58.
@@ -121,15 +118,15 @@ void r_QueueLMSinglePass(WorldPoly *poly)
     if (!q)
     {
         q=(TextureQ *)sb_Allocate(&g_TextureQBank);
-        q->texture=texture;
+        q->m_pTexture=texture;
         texture->queue=q;
-        q->polys=0;
-        q->next=(TextureQ *)g_LMQHead;
-        g_LMQHead=(PolyQ *)q;
+        q->m_pPolies=0;
+        q->m_pNext=g_LMQHead;
+        g_LMQHead=q;
     }
     PolyQ *p=(PolyQ *)sb_Allocate(&g_ObjectQueueBank);
-    p->next=q->polys;
-    q->polys=p;
+    p->next=q->m_pPolies;
+    q->m_pPolies=p;
     p->poly=poly;
     p->clip=g_ClipMask;
 }
@@ -227,14 +224,14 @@ void r_DrawSinglePassLMPolies()
     g_pWorldLMClipVerts=scratch;
     fullbrites=0;
     panning=0;
-    q=(TextureQ *)g_LMQHead;
+    q=g_LMQHead;
     while (q) {
-        next=q->next;
-        if (q->polys) {
-            if (IsWorldTextureFullbrite(q->polys->poly->surface->texture)) {
+        next=q->m_pNext;
+        if (q->m_pPolies) {
+            if (IsWorldTextureFullbrite(q->m_pPolies->poly->surface->texture)) {
                 // Fullbright texture: keep its queue for the fullbright pass if anything was drawn or deferred.
                 keep=0;
-                for (p=q->polys, ppPanning=&panning; p; p=pn) {
+                for (p=q->m_pPolies, ppPanning=&panning; p; p=pn) {
                     pn=p->next;
                     ppList=r_SelectDeferList(p,ppPanning);
                     if (ppList!=(PolyQ **)-1) {
@@ -249,14 +246,14 @@ void r_DrawSinglePassLMPolies()
                     }
                 }
                 if (keep) {
-                    q->next=fullbrites; fullbrites=q;
-                    q->texture->queue=0;
+                    q->m_pNext=fullbrites; fullbrites=q;
+                    q->m_pTexture->queue=0;
                     q=next;
                     continue;
                 }
-                d3d_FreeObjectQueue((QueuedObject *)q->polys);
+                d3d_FreeObjectQueue((QueuedObject *)q->m_pPolies);
             } else {
-                for (p=q->polys, ppPanning=&panning; p; p=pn) {
+                for (p=q->m_pPolies, ppPanning=&panning; p; p=pn) {
                     pn=p->next;
                     ppList=r_SelectDeferList(p,ppPanning);
                     if (ppList!=(PolyQ **)-1) {
@@ -272,7 +269,7 @@ void r_DrawSinglePassLMPolies()
                 }
             }
         }
-        q->texture->queue=0;
+        q->m_pTexture->queue=0;
         sb_Free(&g_TextureQBank,q);
         q=next;
     }
@@ -291,12 +288,12 @@ void r_DrawSinglePassLMPolies()
         g_pD3DDevice->GetTextureStageState(1,D3DTSS_COLOROP,&oldOp);
         g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLOROP,D3DTOP_DISABLE);
         for (q=fullbrites; q; q=next) {
-            next=q->next;
-            if (q->polys) {
-                SharedTexture *texture=q->polys->poly->surface->texture;
+            next=q->m_pNext;
+            if (q->m_pPolies) {
+                SharedTexture *texture=q->m_pPolies->poly->surface->texture;
                 if (texture) {
                     r_BindCachedTexture(texture,g_NormalTextureStage);
-                    for (p=q->polys; p; p=pn) {
+                    for (p=q->m_pPolies; p; p=pn) {
                         pn=p->next; g_ClipMask=p->clip;
                         r_DrawFullbriteBasePoly(p->poly);
                         sb_Free(&g_ObjectQueueBank,p);
@@ -326,24 +323,24 @@ void r_DrawSinglePassLMPolies()
     g_pWorldLMClipVerts=scratch;
     PolyQ *panning=0;
     TextureQ *fullbrites=0;
-    TextureQ *q=(TextureQ *)g_LMQHead;
+    TextureQ *q=g_LMQHead;
     while (q) {
-        TextureQ *next=q->next;
+        TextureQ *next=q->m_pNext;
         int keep=0;
-        if (q->polys) {
-            int fullbrite=IsWorldTextureFullbrite(q->polys->poly->surface->texture);
-            for (PolyQ *p=q->polys;p;) {
+        if (q->m_pPolies) {
+            int fullbrite=IsWorldTextureFullbrite(q->m_pPolies->poly->surface->texture);
+            for (PolyQ *p=q->m_pPolies;p;) {
                 PolyQ *pn=p->next;
                 if (p->poly->surface->flags & 0x8000) keep|=DeferWorldPoly(p,panning);
                 else { g_ClipMask=p->clip; keep|=r_ReallyDrawSinglePassLMPoly(p->poly); }
                 if (!fullbrite) sb_Free(&g_ObjectQueueBank,p);
                 p=pn;
             }
-            if (fullbrite && !keep) d3d_FreeObjectQueue((QueuedObject *)q->polys);
+            if (fullbrite && !keep) d3d_FreeObjectQueue((QueuedObject *)q->m_pPolies);
             if (!fullbrite) keep=0;
         }
-        q->texture->queue=0;
-        if (keep) { q->next=fullbrites; fullbrites=q; }
+        q->m_pTexture->queue=0;
+        if (keep) { q->m_pNext=fullbrites; fullbrites=q; }
         else sb_Free(&g_TextureQBank,q);
         q=next;
     }
@@ -363,12 +360,12 @@ void r_DrawSinglePassLMPolies()
         g_pD3DDevice->GetTextureStageState(1,D3DTSS_COLOROP,&oldOp);
         g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLOROP,D3DTOP_DISABLE);
         while (fullbrites) {
-            TextureQ *next=fullbrites->next;
-            if (fullbrites->polys) {
-                SharedTexture *texture=fullbrites->polys->poly->surface->texture;
+            TextureQ *next=fullbrites->m_pNext;
+            if (fullbrites->m_pPolies) {
+                SharedTexture *texture=fullbrites->m_pPolies->poly->surface->texture;
                 if (texture) {
                     d3d_BindWorldTexture(texture,g_NormalTextureStage);
-                    PolyQ *p=fullbrites->polys;
+                    PolyQ *p=fullbrites->m_pPolies;
                     while (p) {
                         PolyQ *pn=p->next; g_ClipMask=p->clip;
                         r_DrawFullbriteBasePoly(p->poly);

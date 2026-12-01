@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["regressed",["d3d_polygrid_queues.obj!?PolyGridDrawPass@@YAXPAUPolyGridView@@PAUPolyGridViewParams@@KHHPAV?$_CVector@M@@222@Z [missing]"]],["reference_failures",[]],["structural_mismatches",["d3d_worldmodel_queues.obj!?ours_DrawTranslucentWorldModelsList@@YAXPAVDLink@@H@Z"]]]}

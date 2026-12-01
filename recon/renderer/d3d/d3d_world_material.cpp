@@ -4,6 +4,7 @@
 // image only and keeps its earlier, unproven SDK forms, including the panning pass's per-plane clip helpers (OURS).
 // Function and descriptive field labels are OURS. Names and TU boundary are OURS; algorithms measured from the oracle.
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
 #include "matrix_ops.h"
 #include "renderer_jupiter/3d_ops.h"
 #include "d3d_clipper.h"	// shared inline clippers and d3d_ClipPolygon (inlined into 0x3b0a0)
@@ -11,7 +12,6 @@
 
 // Partial layouts used by these functions; sizes and offsets follow the LT1 ABI
 // and the instructions at 0x3b0a0/0x3c3f0. These labels are descriptive.
-struct ViewParams { uint8 m_Unknown[0x1dc]; DMatrix m_FullTransform; uint8 m_Unknown21c[0x10]; };	// +0x1dc world-to-screen transform (the 0x22c-byte view kept)
 struct SPolyVertex
 {
     DVector *m_pPos;
@@ -65,7 +65,6 @@ extern int g_CV_FogEnable;
 extern float g_NearZ, g_FarZ;
 extern TLVertex *g_pClipVerts;
 extern WorldLMVertex *g_pWorldLMClipVerts;
-extern ViewParams g_ViewParams;
 extern IDirect3DDevice3 *g_pD3DDevice;
 extern RenderStruct *g_pStruct;
 extern uint8 g_LightScaleMaps[3][256];

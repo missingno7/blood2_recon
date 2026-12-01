@@ -13,53 +13,12 @@
 // functions (FUN_1000f458, FUN_1000f6de; the LT2.2 descendants of these LT1 functions), back-evolved to the LT1 data
 // (UserPortal, the LT1 ViewParams offsets, the Blood II loop forms); the rest OURS (BINARY_DECOMPILED).
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
 #include <math.h>
 #include "matrix_ops.h"
 #define ASSERT(exp)		// release build
 #include "struct_bank.h"	// released StdLith header (Misc): sb_Free, sb_Init2, sb_Term
 
-// The LT1 ViewParams offsets are mapped from r_InitFrustrum2 data references.
-struct ViewBoxDef
-{
-    DVector m_COP;
-    float m_WindowSize[2];
-    float m_NearZ, m_FarZ;
-};
-struct ViewParams
-{
-    ViewBoxDef m_ViewBox;                     // +0x000
-    int m_Rect[4];                             // +0x01c
-    float m_fScreenMinX, m_fScreenMaxX;        // +0x02c
-    float m_fScreenMinY, m_fScreenMaxY;        // +0x034
-    int m_nScreenMinX, m_nScreenMaxX;          // +0x03c (rounded from the float bounds in this order)
-    int m_nScreenMinY, m_nScreenMaxY;          // +0x044
-    uint8 m_Unknown04c[8];                      // +0x04c
-    float m_fScreenWidth, m_fScreenHeight;      // +0x054
-    float m_fHalfScreenWidth, m_fHalfScreenHeight; // +0x05c
-    float m_fInvHalfScreenWidth, m_fInvHalfScreenHeight; // +0x064
-    float m_fScreenCenterX, m_fScreenCenterY;   // +0x06c
-    float m_fProjectionScaleX, m_fProjectionScaleY; // +0x074
-    float m_fInvProjectionScaleX, m_fInvProjectionScaleY; // +0x07c
-    float m_fProjectionScaleProduct;            // +0x084
-    float m_NearZ, m_FarZ, m_ClipFarZ;          // +0x088
-    float m_fFovXScale, m_fFovYScale;           // +0x094
-    DMatrix m_mInvView;                          // +0x09c
-    DMatrix m_mProjection;                       // +0x0dc
-    DMatrix m_mView;                             // +0x11c
-    DMatrix m_DeviceTimesProjection;             // +0x15c
-    uint8 m_Unknown19c[0x40];                    // +0x19c
-    DMatrix m_FullTransform;                     // +0x1dc
-    float m_fProjXScale, m_fProjXOffset;         // +0x21c
-    float m_fProjYScale, m_fProjYOffset;
-    float m_fProjZScale, m_fProjZOffset;
-    DVector m_ViewPoints[5];                     // +0x234
-    DPlane m_CSClipPlanes[6];                    // +0x270
-    DPlane m_ClipPlanes[6];                      // +0x2d0
-    DPlane m_ReallyCloseClipPlanes[6];            // +0x330
-    DVector m_Up, m_Right, m_Forward;             // +0x390/+0x39c/+0x3a8 (Jupiter ViewParams order)
-    DVector m_Pos;                               // +0x3b4
-    DVector m_SkyViewPos;                        // +0x3c0
-};
 
 // UserPortal_t pointer name is supported by Shogo Linux soft/glx and Mac renderer symbols.
 // OURS: partial record fields/layout below remain binary-observed LT1 views.
@@ -88,7 +47,6 @@ struct LitPoly
 	LitPoly			*m_pNext;				// +0x04
 };
 
-extern ViewParams	g_ViewParams;			// (defined below)
 StructBank		g_LightLinkBank;			// d3d 0x10052aac: LightLinks (8 bytes)
 StructBank		g_LitPolyBank;				// d3d 0x10052a90: LitPolys (8 bytes)
 StructBank		g_DLinkBank;				// d3d 0x10052a74: 12-byte DLinks of the object queues (soft_objectqueues.cpp)
@@ -291,7 +249,6 @@ static INLINE_FN void quat_ConvertToMatrixInline(float *pQuat, float mat[4][4])
 	mat[3][3] = 1.0f;
 }
 
-extern float g_OURS_ProjectionFarZ; // OURS: d3d 0x100525e8 (initial 2.0f), the far argument of the projection setup.
 
 // BINARY_GUIDED, B2 d3d 0x13e00 / soft 0x2340. Seed: Jupiter runtime/render_a common_draw.cpp
 // d3d_InitFrustum2, back-evolved to the LT1 interface (position, quaternion and scale arguments,
@@ -382,7 +339,7 @@ int r_InitFrustrum2(ViewParams *pParams, ViewBoxDef *pViewBox,
 	MatMul(&pParams->m_mView, &mProjectionTransform, &pParams->m_mInvView);
 
 	// Setup the projection transform.
-	r_SetupPerspectiveMatrix(&pParams->m_mProjection, pViewBox->m_NearZ, g_OURS_ProjectionFarZ);
+	r_SetupPerspectiveMatrix(&pParams->m_mProjection, pViewBox->m_NearZ, g_ViewParams.m_FarZ);
 
 	// Setup the projection space (-1<x<1) to device space transformation.
 	pParams->m_fScreenWidth = (screenMaxX - screenMinX);

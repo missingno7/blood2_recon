@@ -33,9 +33,15 @@ day are in `../2026-12-01-nearmiss/`.
   - Per-reader/per-site edits against a shared helper. These are falsified by the other image (/O1 keeps the
     helper out of line). Check both images' call structure before briefing such forms.
 - **Process costs:**
-  - On the shared machine, a single search.py run can take over an hour; the collsolve lane hit its time box
-    inside search. The dependency scan itself takes about 3 s, so the delay was machine load.
+  - Two lanes (collsolve, data) lost their search.py run to the same defect: inside the Codex sandbox,
+    `recon/experiments/patches` denies file creation, and Python's Windows `tempfile.mkstemp` then retries
+    forever. `agentlib.atomic_bytes` now uses a bounded exclusive create and fails at once with a clear
+    PermissionError (test AtomicWriteTests).
   - The coordinator promotion gate was the faster path for an already object-verified winner.
+  - The gate's stored-form reproduction build caught a non-deterministic ICL 3.0 compile. With the shared
+    ViewParams header included at file scope, d3d.ren `world_visibility.obj` r_TagLeafObjects compiled
+    strict in 3 of 4 runs. Canonical source was strict in 6 of 6. Including the header only in the
+    RENDERER_SOFT block that uses it restored stable builds.
   - One lane refused a brief whose opening described the project as reconstruction from shipping binaries.
     Briefs should open with the concrete repository task.
 

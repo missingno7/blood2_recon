@@ -9,6 +9,7 @@
 // DPlane constructors, three MatMuls, both helper calls), which the MAT_SET fill and typed views fit; the SDK image
 // (inline texture bind, not reproduced here) is over budget and keeps an out-of-line CountAdder constructor (0xc6c0).
 #include <stddef.h>
+#include "ours_lt1_view_params.h"
 #include "r_slots.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
@@ -25,19 +26,6 @@ struct RTexture;
 #include "lt1_segment_query.h"
 
 // Measured subset of common_draw.cpp's ViewParams (the view matrices named as there).
-struct ViewParams
-{
-    uint8 unknown00[0x1c];
-    int rect[4];
-    float screenMinX, screenMaxX, screenMinY, screenMaxY;
-    uint8 unknown03c[0x4c];
-    float m_NearZ, m_FarZ, m_ClipFarZ;
-    float m_fFovXScale, m_fFovYScale;
-    DMatrix m_mInvView;                  // +0x09c
-    DMatrix m_mProjection;               // +0x0dc
-    DMatrix m_mView;                     // +0x11c (B2 +0x52678)
-    DMatrix m_DeviceTimesProjection;     // +0x15c
-};
 
 // Partial views of the scene description (the Talon SceneDesc tick field), the bound texture (layouts from
 // d3d_texture.cpp: 2.1 RTexture +0x18 points to itself, the SDK one to its cache node) and the world tree root.
@@ -67,7 +55,7 @@ struct WorldBsp
     Node *m_pRootNode;              // +0x44
 };
 
-typedef char OursParticleRectOffset[(offsetof(ViewParams,rect)==0x1c)?1:-1];
+typedef char OursParticleRectOffset[(offsetof(ViewParams,m_Rect)==0x1c)?1:-1];
 typedef char OursParticleNearOffset[(offsetof(ViewParams,m_NearZ)==0x88)?1:-1];
 typedef char OursParticleViewOffset[(offsetof(ViewParams,m_mView)==0x11c)?1:-1];
 typedef char OursParticleDeviceMatrixOffset[(offsetof(ViewParams,m_DeviceTimesProjection)==0x15c)?1:-1];
@@ -77,7 +65,6 @@ typedef char OursParticleTextureNodeOffset[(offsetof(RTexture,m_pNode)==0x18)?1:
 typedef char OursParticleRootOffset[(offsetof(WorldBsp,m_pRootNode)==0x44)?1:-1];
 
 extern LMSceneDesc *g_pSceneDesc;
-extern ViewParams g_ViewParams;                 // B2 +0x5255c
 extern WorldBsp *g_pWorldBsp;
 extern DVector g_FrameLightScaleNormalized;
 extern int g_NormalTextureStage;
@@ -124,7 +111,7 @@ static OursParticle *ours_DrawParticleBatch(OursParticleSystemView *object,
     vMin = ours_ParticleVMin;
     uMax = ours_ParticleUMax;
     vMax = ours_ParticleVMax;
-    fSizeScale = fRadius * g_ViewParams.m_fFovXScale * (float)(g_ViewParams.rect[2] - g_ViewParams.rect[0]);
+    fSizeScale = fRadius * g_ViewParams.m_fFovXScale * (float)(g_ViewParams.m_Rect[2] - g_ViewParams.m_Rect[0]);
 
     if (nMode == 1)
     {
@@ -153,25 +140,25 @@ static OursParticle *ours_DrawParticleBatch(OursParticleSystemView *object,
                 y0 = vert.m_Vec.y - fHalfSize;
                 y1 = vert.m_Vec.y + fHalfSize;
 
-                if (x0 < g_ViewParams.screenMinX)
+                if (x0 < g_ViewParams.m_fScreenMinX)
                 {
-                    u0 = ((g_ViewParams.screenMinX - x0) / (x1 - x0)) * (uMax - uMin) + uMin;
-                    x0 = g_ViewParams.screenMinX;
+                    u0 = ((g_ViewParams.m_fScreenMinX - x0) / (x1 - x0)) * (uMax - uMin) + uMin;
+                    x0 = g_ViewParams.m_fScreenMinX;
                 }
-                if (y0 < g_ViewParams.screenMinY)
+                if (y0 < g_ViewParams.m_fScreenMinY)
                 {
-                    v0 = ((g_ViewParams.screenMinY - y0) / (y1 - y0)) * (vMax - vMin) + vMin;
-                    y0 = g_ViewParams.screenMinY;
+                    v0 = ((g_ViewParams.m_fScreenMinY - y0) / (y1 - y0)) * (vMax - vMin) + vMin;
+                    y0 = g_ViewParams.m_fScreenMinY;
                 }
-                if (x1 > g_ViewParams.screenMaxX)
+                if (x1 > g_ViewParams.m_fScreenMaxX)
                 {
-                    u1 = ((g_ViewParams.screenMaxX - x0) / (x1 - x0)) * (uMax - u0) + u0;
-                    x1 = g_ViewParams.screenMaxX;
+                    u1 = ((g_ViewParams.m_fScreenMaxX - x0) / (x1 - x0)) * (uMax - u0) + u0;
+                    x1 = g_ViewParams.m_fScreenMaxX;
                 }
-                if (y1 > g_ViewParams.screenMaxY)
+                if (y1 > g_ViewParams.m_fScreenMaxY)
                 {
-                    v1 = ((g_ViewParams.screenMaxY - y0) / (y1 - y0)) * (vMax - v0) + v0;
-                    y1 = g_ViewParams.screenMaxY;
+                    v1 = ((g_ViewParams.m_fScreenMaxY - y0) / (y1 - y0)) * (vMax - v0) + v0;
+                    y1 = g_ViewParams.m_fScreenMaxY;
                 }
 
                 pOut[0].m_Vec.x = x0; pOut[0].m_Vec.y = y0; pOut[0].m_Vec.z = vert.m_Vec.z; pOut[0].rhw = vert.rhw; pOut[0].color = dwColor; pOut[0].tu = u0; pOut[0].tv = v0;

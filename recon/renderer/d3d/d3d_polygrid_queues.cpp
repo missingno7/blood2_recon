@@ -6,6 +6,7 @@
 // AVP2-Reconstructed drawpolygrid.cpp was consulted only for algorithm ideas; no AVP2 source text is retained.
 
 #include "r_common.h"
+#include "ours_lt1_view_params.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
 #include <math.h>
@@ -14,18 +15,8 @@
 
 #ifdef D3D_SDK242
 struct PolyGrid_t;
-struct ViewParams;
 struct RTexture;
 
-// The clipped projection path references the frame-global device-times-
-// projection matrix at ViewParams+0x15c. Other ViewParams fields used by the
-// entry are kept in the separate local view below.
-struct ViewParams
-{
-    uint8 m_Unknown000[0x15c];
-    DMatrix m_DeviceTimesProjection;
-};
-extern ViewParams g_ViewParams;
 typedef char PGGlobalProjectionOffset[(offsetof(ViewParams, m_DeviceTimesProjection) == 0x15c) ? 1 : -1];
 
 struct PolyGridColorView
@@ -79,17 +70,6 @@ struct PolyGridSpriteTracker
     PolyGridSpriteFrame *m_pCurFrame;      // +8; grid offset +0x13c
 };
 
-struct PolyGridViewParams
-{
-    uint8 m_Unknown000[0x11c];
-    DMatrix m_View;                       // +0x11c
-    DMatrix m_DeviceTimesProjection;      // +0x15c
-    uint8 m_Unknown19c[0x40];
-    DMatrix m_FullTransform;              // +0x1dc
-    float m_Projection[6];                // +0x21c
-    uint8 m_Unknown234[0x9c];
-    DPlane m_ClipPlanes[6];               // +0x2d0
-};
 
 // OURS names for the four native scratch words at 0x5372c..0x53738. Each is written on its own
 // (d3d_PolyGridInit/Term), so they are separate globals rather than one aggregate.
@@ -270,7 +250,7 @@ static int PolyGridReserveVertices(uint32 nVertices)
 }
 
 static void PolyGridDrawPass(PolyGridView *pGrid,
-                             PolyGridViewParams *pParams,
+                             ViewParams *pParams,
                              uint32 clipMask, int forceClip,
                              int envPass,
                              DVector *pOrigin,
@@ -401,7 +381,7 @@ static void PolyGridDrawPass(PolyGridView *pGrid,
 void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParamsTag, int forceClip)
 {
     PolyGridView *pGrid = (PolyGridView *)pGridTag;
-    PolyGridViewParams *pParams = (PolyGridViewParams *)pParamsTag;
+    ViewParams *pParams = pParamsTag;
     uint32 clipMask;
     uint32 flags;
     DVector halfExtent, scale;
@@ -500,19 +480,6 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParamsTag, int forceClip)
 
 struct PolyGrid_t;
 
-// OURS partial view of the LT1 ViewParams (offsets measured; projection terms named as in project_screen.cpp).
-struct ViewParams
-{
-    uint8 m_Unknown000[0x11c];
-    DMatrix m_View;                         // +0x11c
-    DMatrix m_DeviceTimesProjection;        // +0x15c
-    uint8 m_Unknown19c[0x40];
-    DMatrix m_FullTransform;                // +0x1dc
-    float m_fProjXScale, m_fProjXOffset, m_fProjYScale, m_fProjYOffset, m_fProjZScale, m_fProjZOffset;   // +0x21c
-    uint8 m_Unknown234[0x9c];
-    DPlane m_ClipPlanes[6];                 // +0x2d0
-};
-extern ViewParams g_ViewParams;
 
 struct PolyGridColorView
 {
@@ -799,7 +766,7 @@ void r_DrawPolyGrid(PolyGrid_t *pGridTag, ViewParams *pParams, int bForceClip)
     mCenter.m[2][3] = -((float)(pGrid->m_Height - 1) * 0.5f);
     if(pGrid->m_Flags & FLAG_UNSIGNED)
         mCenter.m[1][3] = -128.0f;
-    MatMul(&mTemp, &pParams->m_View, &mObject);
+    MatMul(&mTemp, &pParams->m_mView, &mObject);
     MatMul(&mGrid, &mTemp, &mCenter);
 
     nVerts = pGrid->m_Width * pGrid->m_Height;
@@ -1027,12 +994,10 @@ static void PolyGrid_SetupEnvMapUVs(PolyGridView *pGrid)
 #define ASSERT(exp)
 #include "struct_bank.h"
 struct PolyGrid_t;
-struct ViewParams;
 struct OursPolyGridLink { DLink link; PolyGrid_t *object; };
 extern DLink g_SolidPolyGridList;
 extern DLink g_TranslucentPolyGridList;
 extern StructBank g_ObjectBank;
-extern ViewParams g_ViewParams;
 extern void r_DrawPolyGrid(PolyGrid_t *,ViewParams *,int);
 
 static void ours_DrawPolyGridList(DLink *head)
@@ -1044,7 +1009,7 @@ static void ours_DrawPolyGridList(DLink *head)
     {
         entry=(OursPolyGridLink *)link->m_pData;
         next=link->m_pNext;
-        r_DrawPolyGrid(entry->object,(ViewParams *)&g_ViewParams,0);
+        r_DrawPolyGrid(entry->object,&g_ViewParams,0);
         sb_Free(&g_ObjectBank,entry);
     }
     dl_TieOff(head);

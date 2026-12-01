@@ -7,6 +7,7 @@
 // ordinary TU to recover ICL -Qip's native stack stub / EAX register entry.
 // The complete original model TU and its exact source spelling remain unknown.
 #include <stddef.h>
+#include "ours_lt1_view_params.h"
 #include "r_slots.h"
 #include "matrix_ops.h"
 #include "renderer_jupiter/3d_ops.h"
@@ -16,24 +17,7 @@ struct OursModelAnim;
 struct OursAnimTracker;
 struct LTObject;
 struct RTexture;
-struct OursClipPlane { float normal[3]; float distance; };
-struct ViewParams
-{
-    uint8 unknown000[0x9c];
-    DMatrix m_mInvView;
-    DMatrix m_mProjection;
-    DMatrix m_mView;
-    DMatrix m_DeviceTimesProjection;
-    uint8 unknown19c[0x40];
-    DMatrix m_FullTransform;
-    uint8 unknown21c[0xb4];
-    OursClipPlane m_ClipPlanes[6];
-    OursClipPlane m_ReallyCloseClipPlanes[6];
-    uint8 unknown390[0x24];
-    DVector m_Pos;
-};
-typedef char OursAssert_AuxViewParamsSize[(sizeof(ViewParams) == 0x3c0) ? 1 : -1];
-extern ViewParams g_ViewParams;
+typedef char OursAssert_AuxViewParamsSize[(sizeof(ViewParams) == 0x3cc) ? 1 : -1];
 
 // Existing core/backend symbols: same global identities, no candidate providers.
 extern OursModelData *ours_ModelCurrentData;       // B2 +0x1005241c
@@ -275,7 +259,7 @@ void ours_ModelAuxiliary_28444(void *renderParams)
             DVector *center = &projectedCenter;
             MatVMul_H(center, planeMatrix, (DVector *)((uint8 *)ours_ModelCurrentObject + 0x38));
             if (!r_GetSphereClipMask(center, ours_ModelBoundRadius,
-                    (DPlane *)g_ViewParams.m_ClipPlanes, &g_ClipMask))
+                    g_ViewParams.m_ClipPlanes, &g_ClipMask))
                 continue;
         }
 

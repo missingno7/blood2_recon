@@ -19,6 +19,7 @@
 // distinct local each time). Plane tests and intersections are written from the binary (Talon/AVP2 has the same planes
 // with an epsilon guard and specular alpha that LT1 does not have). Names are ours.
 #include "r_common.h"
+#include "ours_lt1_view_params.h"
 #include "basetypes_de.h"
 #include "3d_ops.h"
 
@@ -30,12 +31,6 @@
 
 #include "matrix_ops.h"
 
-struct ViewParams
-{
-    uint8 m_Unknown000[0x15c];
-    DMatrix m_DeviceTimesProjection;
-};
-extern ViewParams g_ViewParams;
 
 class TCoord_NoTranslate;
 

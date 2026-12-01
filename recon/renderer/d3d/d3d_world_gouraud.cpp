@@ -2,6 +2,7 @@
 // Function label and field labels are OURS; algorithm is binary-guided and remains unproven.
 // Caller evidence: r_DrawGouraudPolies dequeues a WorldPoly and installs that item's clip mask.
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
 #include <math.h>
@@ -29,14 +30,6 @@ struct Surface
 {
     uint8 m_Unknown00[0x48];
     SharedTexture *m_pTexture;
-};
-struct ViewParams
-{
-    uint8 m_Unknown00[0x11c];
-    DMatrix m_TransformMatrix;  // +11c, the camera transform the clip path applies
-    uint8 m_Unknown15c[0x80];
-    DMatrix m_FullMatrix;       // +1dc, the combined transform/projection of the no-clip path
-    float m_fProjXScale, m_fProjXOffset, m_fProjYScale, m_fProjYOffset, m_fProjZScale, m_fProjZOffset; // +21c..+230
 };
 struct FramePackedColor { uint8 b, g, r, a; };
 struct RTexture
@@ -81,7 +74,6 @@ extern RTexture *g_pBoundTextures[2];
 extern int g_bGouraudFullbrites;
 extern int g_CV_FogEnable;
 extern float g_NearZ, g_FarZ;
-extern ViewParams g_ViewParams;
 extern TLVertex *g_pClipVerts;
 extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 extern uint8 g_LightScaleMaps[3][256];
@@ -180,7 +172,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
         pVert = *ppVertices;
         for(i=*pnVertices; i; --i)
         {
-            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullMatrix, &pVert->m_Vec);
+            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
             ++pVert;
         }
         return 1;
@@ -341,7 +333,7 @@ void r_DrawTexturedGouraudWorldPoly(WorldPoly *pPoly)
     }
     else
     {
-        DMatrix *matrix=(DMatrix *)((uint8 *)&g_ViewParams+0x1dc);
+        DMatrix *matrix=&g_ViewParams.m_FullTransform;
         for(i=0;i<count;++i)
             vertices[i].rhw=MatVMul_InPlace_H(matrix,&vertices[i].m_Vec);
     }

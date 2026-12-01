@@ -198,6 +198,24 @@ class SearchTests(Base):
             finally:
                 A.APPROVED_DIRECTIVES = saved
 
+class AtomicWriteTests(unittest.TestCase):
+    def test_atomic_bytes_writes_and_fails_fast_on_denied_directory(self):
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / 'x.json'
+            A.atomic_bytes(target, b'one')
+            A.atomic_bytes(target, b'two')
+            self.assertEqual(target.read_bytes(), b'two')
+            self.assertEqual(os.listdir(d), ['x.json'])
+            calls = []
+            def denied(*a, **k):
+                calls.append(a)
+                raise PermissionError(13, 'Access is denied')
+            with mock.patch.object(A.os, 'open', denied):
+                with self.assertRaisesRegex(PermissionError, 'access denied'):
+                    A.atomic_bytes(target, b'three')
+            self.assertEqual(len(calls), 1)       # no retry loop (tempfile.mkstemp retried forever on Windows)
+            self.assertEqual(target.read_bytes(), b'two')
+
 class ReproducibilityTests(Base):
     def test_unproven_codegen_drift_does_not_hide_proof_fact_changes(self):
         strict = {'obj': 'unit.obj', 'func': '?strict@@YAXXZ', 'status': 'EXACT_MATCH',

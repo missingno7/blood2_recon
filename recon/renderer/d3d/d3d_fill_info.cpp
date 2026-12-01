@@ -5,6 +5,7 @@
 // polygon queue, B2 [169e0,16a3f); native allocation is unchecked") belongs to this unit: r_CalcFillInfo calls
 // its -Qip register entry (0x17d65 -> 0x169e4), and it compiles exact only here.
 #include "r_common.h"
+#include "ours_lt1_view_params.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
 #define ASSERT(exp)
@@ -32,16 +33,7 @@ struct WorldPoly
     SPolyVertex m_Vertices[1];                  // +0x44
 };
 
-struct ViewParams
-{
-    uint8 m_Unknown000[0x11c];
-    DMatrix m_ViewMatrix;                      // +0x11c
-    uint8 m_Unknown15c[0x80];
-    DMatrix m_FullTransform;                   // +0x1dc
-    float m_Projection[6];                     // +0x21c
-};
 
-extern ViewParams g_ViewParams;
 extern uint32 g_ClipMask;                      // d3d.ren 2.1 0x52554
 extern TLVertex *g_pClipVerts;                 // d3d.ren 2.1 0x52558
 extern float g_TriAreaDrawn;                   // d3d.ren 2.1 0x529e4
@@ -187,7 +179,7 @@ void r_CalcFillInfo(WorldPoly *pPoly)
         for(i=0; i<nVertices; ++i)
         {
 #ifdef D3D_SDK242
-            MatVMul_InPlace(&g_ViewParams.m_ViewMatrix, &pVertices[i].m_Vec);
+            MatVMul_InPlace(&g_ViewParams.m_mView, &pVertices[i].m_Vec);
 #else
             r_TransformFlatClipVertex(&pVertices[i], &g_ViewParams);
 #endif

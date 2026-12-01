@@ -437,14 +437,7 @@ static void r_TagLeafObjects(Leaf *pLeaf, uint32 callbackData)
 #endif
 
 #ifdef RENDERER_SOFT
-// OURS partial software view. Existing ViewParams provider and measured offsets.
-struct ViewParams // Partial layout agrees with the existing common_draw.cpp provider.
-{
-    uint8 m_Unknown00[0x3a8];
-    DVector m_Forward;
-    DVector m_Pos;
-};
-extern ViewParams g_ViewParams;
+#include "ours_lt1_view_params.h"
 static Plane s_SoftClipPlanes[6]; // OURS: renderer working copy at retail0x5c5d0 / SDK0x585c0.
 
 

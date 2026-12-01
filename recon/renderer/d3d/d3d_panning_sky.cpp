@@ -2,6 +2,8 @@
 // The API label is OURS. The body is BINARY_DECOMPILED; semantic role is
 // call-linked as one queued panning-sky polygon (0x9430 -> 0x95a0).
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
+#include "ours_d3d_texture_queue.h"
 #include "matrix_ops.h"
 #include "renderer_jupiter/3d_ops.h"
 #define ASSERT(exp)
@@ -31,7 +33,6 @@ struct WorldPoly
     WORD extraVertexCount;
     SPolyVertex vertices[1];
 };
-struct TextureQ;
 struct SharedTexture
 {
     uint32 unknown00;
@@ -49,20 +50,6 @@ struct PolyQ
     uint32 clipMask;       // +0x10
     PolyQ *next;           // +0x14
 };
-struct TextureQ
-{
-    SharedTexture *texture; // +0
-    PolyQ *polies;          // +4
-    TextureQ *next;         // +8
-};
-struct ViewParams
-{
-    uint8 unknown00[0x11c];
-    DMatrix transformMatrix;    // +11c, the camera transform the clip path applies
-    uint8 unknown15c[0x80];
-    DMatrix fullMatrix;         // +1dc, the combined transform/projection of the no-clip path
-    float projXScale, projXOffset, projYScale, projYOffset, projZScale, projZOffset; // +21c..+230
-};
 
 typedef char OursSPolyVertex24[(sizeof(SPolyVertex)==0x18)?1:-1];
 typedef char OursWorldPolyVertexOffset[(offsetof(WorldPoly,vertices)==0x44)?1:-1];
@@ -75,7 +62,6 @@ typedef char OursPolyQueueMaskOffset[(offsetof(PolyQ,clipMask)==0x10)?1:-1];
 typedef char OursPolyQueueNextOffset[(offsetof(PolyQ,next)==0x14)?1:-1];
 
 extern uint32 g_ClipMask;
-extern ViewParams g_ViewParams;
 extern uint8 g_LightScaleMaps[3][256];
 extern uint8 g_FrameByte_52a14;
 extern float g_PanningSkyUScale, g_PanningSkyVScale;
@@ -86,7 +72,6 @@ extern int g_nWorldPoliesDrawn;
 extern int g_VertexQCount;
 extern int g_nTLVertexBuffer;
 extern TLVertex *g_pTLVertexBuffer;
-extern PolyQ *g_LMQHead; // B2 +0x52ff8 is stored as a TextureQ chain here.
 extern StructBank g_TextureQBank;  // B2 +0x52ffc
 extern StructBank g_ObjectQueueBank; // B2 +0x53018
 PolyQ *g_PanningSkyQueueHead; // OURS view of B2 +0x522e0.
@@ -250,9 +235,9 @@ inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
 {
     float reciprocalZ = 1.0f / pVert->m_Vec.z;
     pVert->rhw = reciprocalZ;
-    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->projXScale + pVert->m_Vec.z * pParams->projXOffset) * reciprocalZ;
-    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->projYScale + pVert->m_Vec.z * pParams->projYOffset) * reciprocalZ;
-    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->projZScale + pParams->projZOffset) * reciprocalZ;
+    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
+    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
+    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
 }
 
 inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts);
@@ -267,7 +252,7 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
         pVert = *ppVertices;
         for(i=*pnVertices; i; --i)
         {
-            pVert->rhw = MatVMul_InPlace_H(&pParams->fullMatrix, &pVert->m_Vec);
+            pVert->rhw = MatVMul_InPlace_H(&pParams->m_FullTransform, &pVert->m_Vec);
             ++pVert;
         }
         return 1;
@@ -302,16 +287,16 @@ inline PolyQ *r_QueueTexturePoly(WorldPoly *pPoly, TextureQ **ppHead, int iQueue
         goto HaveQueue;
 
     pTextureQ = (TextureQ *)sb_Allocate(&g_TextureQBank);
-    pTextureQ->texture = pTexture;
+    pTextureQ->m_pTexture = pTexture;
     pTexture->queuedPolies[iQueue] = pTextureQ;
-    pTextureQ->polies = 0;
-    pTextureQ->next = *ppHead;
+    pTextureQ->m_pPolies = 0;
+    pTextureQ->m_pNext = *ppHead;
     *ppHead = pTextureQ;
 
 HaveQueue:
     pPolyQ = (PolyQ *)sb_Allocate(&g_ObjectQueueBank);
-    pPolyQ->next = pTextureQ->polies;
-    pTextureQ->polies = pPolyQ;
+    pPolyQ->next = pTextureQ->m_pPolies;
+    pTextureQ->m_pPolies = pPolyQ;
     pPolyQ->poly = pPoly;
     return pPolyQ;
 }
@@ -373,7 +358,7 @@ static void ours_DrawQueuedPanningSkyPoly(WorldPoly *poly)
         g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,(LPVOID)vertices,count,
             D3DDP_DONOTCLIP|D3DDP_DONOTLIGHT|D3DDP_DONOTUPDATEEXTENTS);
 
-        polyQueue=r_QueueTexturePoly(poly,(TextureQ **)&g_LMQHead,0);
+        polyQueue=r_QueueTexturePoly(poly,&g_LMQHead,0);
         polyQueue->firstVertex=g_VertexQCount;
         polyQueue->vertexCount=count;
         if(vertices!=localVertices)
@@ -434,7 +419,7 @@ void ours_DrawQueuedPanningSkyPoly(WorldPoly *poly)
     }
     else
     {
-        DMatrix *fullTransform=(DMatrix *)((uint8 *)&g_ViewParams+0x1dc);
+        DMatrix *fullTransform=&g_ViewParams.m_FullTransform;
         for(i=0;i<count;++i)
             vertices[i].rhw=MatVMul_InPlace_H(fullTransform,&vertices[i].m_Vec);
     }
@@ -451,15 +436,15 @@ void ours_DrawQueuedPanningSkyPoly(WorldPoly *poly)
     if(!textureQueue)
     {
         textureQueue=(TextureQ *)sb_Allocate(&g_TextureQBank);
-        textureQueue->texture=shared;
+        textureQueue->m_pTexture=shared;
         shared->queuedPolies[0]=textureQueue;
-        textureQueue->polies=0;
-        textureQueue->next=(TextureQ *)g_LMQHead;
-        g_LMQHead=(PolyQ *)textureQueue;
+        textureQueue->m_pPolies=0;
+        textureQueue->m_pNext=g_LMQHead;
+        g_LMQHead=textureQueue;
     }
     polyQueue=(PolyQ *)sb_Allocate(&g_ObjectQueueBank);
-    polyQueue->next=textureQueue->polies;
-    textureQueue->polies=polyQueue;
+    polyQueue->next=textureQueue->m_pPolies;
+    textureQueue->m_pPolies=polyQueue;
     polyQueue->poly=poly;
     polyQueue->firstVertex=(uint32)g_VertexQCount;
     polyQueue->vertexCount=(uint32)count;

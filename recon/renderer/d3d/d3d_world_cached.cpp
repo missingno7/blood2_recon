@@ -2,6 +2,8 @@
 // Provenance: OURS, BINARY_DECOMPILED. B2.0 is byte-identical at this RVA/extent.
 // Queue/vertex names below are OURS; the field offsets, branches, and rendering operations are binary measured.
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
+#include "ours_d3d_texture_queue.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
 #include "d3d_clipper.h"	// shared clippers and the d3d_ClipPolygon dispatcher, inlined into 0xe680
@@ -10,17 +12,6 @@
 #define ASSERT(exp)
 #include "struct_bank.h"
 
-struct ViewParams
-{
-    uint8 m_Unknown000[0x11c];
-    DMatrix m_View;
-    DMatrix m_DeviceTimesProjection;
-    uint8 m_Unknown19c[0x40];
-    DMatrix m_FullTransform;
-    float m_ProjXScale, m_ProjXOffset;
-    float m_ProjYScale, m_ProjYOffset;
-    float m_ProjZScale, m_ProjZOffset;
-};
 struct SPolyVertex
 {
     DVector *m_pPosition;
@@ -49,12 +40,6 @@ struct PolyQ
     uint32 m_bRebuildFromPoly;     // +0x0c, zero selects the cached fast route
     uint32 m_ClipMask;             // +0x10, copied to g_ClipMask on rebuild route
     PolyQ *m_pNext;                // +0x14
-};
-struct TextureQ
-{
-    SharedTexture *m_pTexture;
-    PolyQ *m_pPolies;
-    TextureQ *m_pNext;
 };
 struct RTexture
 {
@@ -87,12 +72,10 @@ typedef char CachedPolyQueueSize[(sizeof(PolyQ)==0x18)?1:-1];
 typedef char CachedPolyTLVertexSize[(sizeof(TLVertex)==0x20)?1:-1];
 typedef char CachedPolyViewProjectionOffset[(offsetof(ViewParams,m_DeviceTimesProjection)==0x15c)?1:-1];
 typedef char CachedPolyViewFullTransformOffset[(offsetof(ViewParams,m_FullTransform)==0x1dc)?1:-1];
-typedef char CachedPolyViewScreenOffset[(offsetof(ViewParams,m_ProjXScale)==0x21c)?1:-1];
+typedef char CachedPolyViewScreenOffset[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
 
-extern PolyQ *g_LMQHead;                    // Existing symbol declaration; native value is TextureQ*.
 extern TLVertex *g_pTLVertexBuffer;           // Existing logical global, B2 RVA 0x53058.
 extern TLVertex *g_pClipVerts;                // B2 RVA 0x52558.
-extern ViewParams g_ViewParams;               // B2 RVA 0x5255c.
 extern uint32 g_ClipMask;                     // B2 RVA 0x52554.
 extern float g_NearZ, g_FarZ;                 // B2 RVAs 0x525e4/0x525ec.
 #ifndef D3D_SDK242
@@ -379,7 +362,7 @@ void r_DrawCachedWorldTextureBatches()
     g_pD3DDevice->SetRenderState((D3DRENDERSTATETYPE)0x14,3);
 
     pDeferredFullbrite=0;
-    pBatch=(TextureQ *)g_LMQHead;
+    pBatch=g_LMQHead;
 
     while(pBatch)
     {

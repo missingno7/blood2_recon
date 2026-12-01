@@ -19,6 +19,7 @@
 // linked there).
 #ifdef RENDERER_D3D
 #include <stddef.h>
+#include "ours_lt1_view_params.h"
 #include "r_slots.h"
 #include "matrix_ops.h"
 #include "renderer_jupiter/3d_ops.h"
@@ -123,12 +124,6 @@ struct OursModelTriUVs
 typedef char OursAssert_ModelTriSize[(sizeof(OursModelTri) == 10) ? 1 : -1];
 typedef char OursAssert_ModelTLVertexSize[(sizeof(TLVertex) == 32) ? 1 : -1];
 
-// TU-local partial view. The 0x15c offset is the measured device-times-projection matrix in the shared ViewParams.
-struct ViewParams
-{
-    uint8 unknown000[0x15c];
-    DMatrix m_DeviceTimesProjection;
-};
 typedef char OursAssert_ModelViewMatrix[(offsetof(ViewParams, m_DeviceTimesProjection) == 0x15c) ? 1 : -1];
 
 // OURS: ModelData fields of the indexed submission. Other members are deliberately opaque.
@@ -157,7 +152,6 @@ extern uint8 *ours_ModelNodeVisibility;            // B2 +0x523a4 (glx: g_Visibl
 uint32 ours_ModelIndexCapacity;                    // B2 +0x52398 (glx: g_DrawIndexedIndicesSize)
 WORD *ours_ModelIndexBuffer;                       // B2 +0x5239c (glx: g_DrawIndexedIndices)
 extern uint32 g_ClipMask;                          // B2 +0x52554
-extern ViewParams g_ViewParams;                    // B2 +0x5255c
 extern int g_CV_FogEnable;                         // B2 +0x52bd8
 extern int g_nModelTrisDrawn;                      // B2 +0x52a04
 

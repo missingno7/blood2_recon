@@ -11,6 +11,7 @@
 // OURS: Step and DrawScanLineAffineStipple were probably header inlines emitted out of line from DrawTriangleAffine
 // (soft.ren 0xc680, single non-inlined call sites 0xdc67 / 0xd8c4); here they are ordinary out-of-line members.
 #include "r_common.h"
+#include "ours_lt1_view_params.h"
 #include "soft_gradients.h"
 #include <math.h>
 typedef unsigned short uint16;
@@ -48,12 +49,6 @@ public:
 };
 // Name UVPair_t from Shogo Linux symbols; members OURS. _SWPOINT and the gradient classes: soft_gradients.h.
 struct UVPair_t { float u,v; };
-// Name ViewParams from LT1 r_InitFrustrum symbols; OURS partial layout (common_draw.cpp has the full one).
-struct ViewParams {
- float m_Unknown00[7];
- int m_Rect[4];
-};
-extern ViewParams g_ViewParams;
 extern uint32 *g_pZbuffer;
 extern uint32 g_WidthShifts[];
 extern uint32 g_TileOffsets[15][256]; // OURS: same lookup identity as soft_texture.

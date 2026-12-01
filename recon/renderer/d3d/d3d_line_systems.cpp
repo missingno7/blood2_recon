@@ -3,6 +3,7 @@
 // Queue/line record views below are partial and offset-measured; no original
 // source filename or field names are claimed.
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
 #include "3d_ops.h"
 #include "matrix_ops.h"
 #ifdef D3D_SDK242
@@ -45,20 +46,12 @@ typedef char OursLineObjectScaleOffset[(offsetof(OursLineSystemObject,m_Scale)==
 typedef char OursLineObjectListOffset[(offsetof(OursLineSystemObject,m_pLines)==0x170)?1:-1];
 
 struct OursLineObjectLink { DLink m_Link; OursLineSystemObject *m_pObject; };
-struct ViewParams
-{
-    uint8 m_Unknown000[0x11c];
-    DMatrix m_View;              // +0x11c
-    uint8 m_Unknown15c[0xc0];
-    float m_fProjXScale, m_fProjXOffset, m_fProjYScale, m_fProjYOffset, m_fProjZScale, m_fProjZOffset; // +0x21c
-};
-typedef char OursLineViewMatrixOffset[(offsetof(ViewParams,m_View)==0x11c)?1:-1];
+typedef char OursLineViewMatrixOffset[(offsetof(ViewParams,m_mView)==0x11c)?1:-1];
 typedef char OursLineViewProjectionOffset[(offsetof(ViewParams,m_fProjXScale)==0x21c)?1:-1];
 
 struct RTexture;
 DLink g_LineSystemList;           // B2 RVA 0x536c0
 extern StructBank g_ObjectBank;          // B2 RVA 0x52ad8
-extern ViewParams g_ViewParams;
 extern float g_NearZ, g_FarZ;            // B2 RVAs 0x525e4/0x525ec
 extern int g_CV_FogEnable;               // B2 RVA 0x52bd8
 extern int g_NormalTextureStage;         // B2 RVA 0x5307c
@@ -179,7 +172,7 @@ static void ours_DrawLineSystem_24930(OursLineSystemObject *pObject)
     if(pLine==pSentinel) return;
 
     ours_BuildLineObjectMatrix(pObject,&objectToWorld);
-    MatMul(&objectToCamera,&g_ViewParams.m_View,&objectToWorld);
+    MatMul(&objectToCamera,&g_ViewParams.m_mView,&objectToWorld);
     while(pLine!=pSentinel)
     {
         TLVertex v[2]; // Native scratch leaves specular/UV fields untouched.
@@ -215,7 +208,7 @@ static void ours_DrawLineSystem_24930(OursLineSystemObject *pObject)
     float alpha;
 
     d3d_SetupTransformation(&pObject->m_Position, pObject->m_Rotation, &pObject->m_Scale, &objectToWorld);
-    MatMul(&objectToCamera, &g_ViewParams.m_View, &objectToWorld);
+    MatMul(&objectToCamera, &g_ViewParams.m_mView, &objectToWorld);
     alpha = (float)pObject->m_Alpha;
     pVerts = verts;
     pLine = pObject->m_pLines;

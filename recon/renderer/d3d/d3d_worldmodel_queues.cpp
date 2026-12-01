@@ -6,6 +6,7 @@
 // 0x301b0, same order). The solid drawer lies between the tree and the wrapper and only matches at this unit's -O2.
 // This is recovered ordinary source, not original Monolith source.
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
 #include "matrix_ops.h"
 #include "3d_ops.h"
 #include <math.h>
@@ -26,23 +27,11 @@ struct OursQueueWorldModel
     DMatrix backTransform;
 };
 struct OursWorldModelLink { DLink link; OursQueueWorldModel *object; };
-// Partial global view: only measured matrix members are accessed here.
-struct ViewParams
-{
-    uint8 unknown00[0x11c];
-    DMatrix m_mView;
-    DMatrix m_DeviceTimesProjection;
-    uint8 unknown19c[0x40];
-    DMatrix m_FullTransform;
-    uint8 unknown21c[0x198];
-    DVector m_Pos;                  // +0x3b4 the view position
-};
 typedef char OursAssert_World[(offsetof(OursQueueWorldModel,world)==0x128)?1:-1];
 typedef char OursAssert_Transform[(offsetof(OursQueueWorldModel,transform)==0x12c)?1:-1];
 typedef char OursAssert_Full[(offsetof(ViewParams,m_FullTransform)==0x1dc)?1:-1];
 typedef char OursAssert_Pos[(offsetof(ViewParams,m_Pos)==0x3b4)?1:-1];
 typedef char OursAssert_BackTransform[(offsetof(OursQueueWorldModel,backTransform)==0x16c)?1:-1];
-extern ViewParams g_ViewParams;
 extern DLink g_TranslucentWorldModelList;
 extern DLink g_SolidWorldModelList;
 extern StructBank g_ObjectBank;
@@ -151,7 +140,6 @@ extern RTexture *g_pBoundTextures[2];
 extern int g_CV_FogEnable;
 extern uint8 g_LightScaleMaps[3][256];      // B2.1 0x10052cf0
 extern uint8 g_FrameByte_52a14;            // B2.1 0x10052a14
-extern ViewParams g_ViewParams;            // transform context
 extern TLVertex *g_pClipVerts;             // B2.1 0x10052558
 extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 #ifdef D3D_SDK242

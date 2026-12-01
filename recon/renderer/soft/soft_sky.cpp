@@ -6,21 +6,9 @@
 // r_DrawSky: B2 soft.ren 0x72c0 is IDENTICAL_UNIQUE to B2 d3d.ren 0x2e280 (strict in recon/renderer/d3d/d3d_sky.cpp);
 // the body below is that accepted D3D body with the same partial layouts (Shogo Linux soft.ren symbol r_DrawSky__Fv).
 #include "r_slots.h"
+#include "ours_lt1_view_params.h"
 
-// OURS partial layouts (same offsets as recon/renderer/d3d/d3d_sky.cpp / common_draw.cpp).
-struct ViewBoxDef
-{
-    DVector m_COP;
-    float m_WindowSize[2];
-    float m_NearZ, m_FarZ;
-};
-struct ViewParams
-{
-    ViewBoxDef m_ViewBox;                    // +0x000
-    int m_Rect[4];                            // +0x01c
-    uint8 m_Unknown02c[0x394];               // +0x02c .. +0x3bf
-    DVector m_SkyViewPos;                    // +0x3c0
-};
+// The software sky uses the shared main and sky view layout.
 typedef char OursSoftSkyAssert_SkyPos[(sizeof(ViewParams)==0x3cc)?1:-1];
 
 struct LMSceneDesc;
@@ -36,7 +24,6 @@ struct SkySceneDescView
 };
 extern int g_CV_DrawSky;                      // B2 soft RVA 0x37144; OURS label.
 extern float g_CV_SkyScale;                   // B2 soft RVA 0x37100; OURS label.
-extern ViewParams g_ViewParams;
 ViewParams g_SkyViewParams;                   // B2 soft RVA 0x3bc10; OURS label.
 float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // OURS names; B2 soft 0x3bc00..0x3bc0c.
 
