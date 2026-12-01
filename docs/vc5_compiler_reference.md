@@ -143,6 +143,20 @@ if (hr != DP_OK) return FALSE;
 
 **Do not apply when:** If wide count probes flip it, it is TU context (VC5-CTX-01); if another block's control-flow shape flips it, see VC5-CTL-08.
 
+### VC5-LOC-09 — Large frames: stack homes are ordered by an unstable density partition sort
+
+*Evidence: PROVEN; scope: general; flags: any.*
+
+**Symptom:** Same instructions; ESP/EBP displacements of locals permuted in a function with more than 128 bytes of ordinary locals.
+
+**Source construct:** Many scalar/aggregate locals in one function.
+
+**Why:** Above 128 packed ordinary bytes c2 sorts homes by integer 1000*weight/size with a partition sort (strictly greater partition, lower inclusive midpoint pivot, no secondary key), so equal densities land in an order that depends on the initial sequence. Weight = memory references (read-modify-write 2, LEA 1). Below the threshold: descending weight, ties by earliest last reference, non-interfering lifetimes overlaid (measured on compact scalar programs only). Total frame size or final listing references are NOT valid proxies for allocator-time weights.
+
+**Experiment:** python scripts/vc5frame.py on our /FAs listing: list occupants and weights; change only the reference count or presence of the local that the model says is misplaced.
+
+**Do not apply when:** A displacement symptom alone does not identify a moved home (vector-component order, constructor scheduling): check every reference of the occupant first.
+
 ## Statement and store order
 
 ### VC5-ORD-01 — Statement order is visible: write the native store/read order
@@ -229,6 +243,26 @@ v.x = v.y = v.z = 0.0f;   // native: store z, y, x
 **Why:** Open: no tested source form reproduces it yet.
 
 **Experiment:** Run a count probe (VC5-CTX-03) first; if unreachable, try computing the loaded value in its own statement before the call.
+
+### VC5-BSS-01 — Uninitialised globals of a TU are laid out in .bss by identifier hash bucket, not declaration order
+
+*Evidence: PROVEN; scope: general; flags: any.*
+
+**Symptom:** Same .bss symbols, other relative addresses (or relocation targets swapped) although declaration order looks right.
+
+**Source construct:** Plain/file-static uninitialised globals of one TU.
+
+**Why:** c2 allocates them bucket by bucket in ascending bucket = (h ^ (h >> 16)) & 1023 with uint32 h = 4*h + (h >> 4) + c over the identifier's ASCII bytes (the VC6 rule documented by mafia-re bsshash, independently re-measured for VC5 SP3). Within one bucket: reverse FIRST declaration order (an earlier extern declaration counts). Explicit zero-initialised definitions follow the hashed ones, in definition order.
+
+**Experiment:** python scripts/vc5frame.py bss OBJ --declarations DECL.json predicts the order; a mismatch means a wrong identifier, a missing/extra extern before the definition, or a zero initialiser the original did not (or did) have.
+
+**Do not apply when:** Initialised data (.data) and COMDAT data are not covered.
+
+**Example:**
+
+```cpp
+int g_b;  int g_a;   // order follows hash buckets, not this text
+```
 
 ## Expressions, types and idioms
 
