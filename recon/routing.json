@@ -1,25 +1,49 @@
 {
-  "version": 9,
-  "principle": "Codex workers only (owner instruction 2026-11-01): GPT-6 Luna xhigh is the default worker for mechanical and medium work; GPT-6.1 Sol high takes hard and structural work and hands repetitive application back to Luna. Work goes to the cheaper model that can make real progress. The main Claude session coordinates, briefs, reviews against the oracle, integrates and publishes; it launches no Claude subagents. The binary oracle decides correctness.",
+  "version": 10,
+  "principle": "Codex workers only. Owner instruction 2026-12-01: GPT-6.2 Sol or GPT-6.1 Sol at graded reasoning levels for medium and hard work; GPT-6 Luna at high or higher for mechanical work. Work goes to the cheapest model/effort that can make real progress. The main Claude session coordinates, briefs, reviews against the oracle, integrates and publishes; it launches no Claude subagents. The binary oracle decides correctness.",
   "defaults": {
     "worker": {
       "model": "gpt-6-luna",
-      "reasoning": "xhigh",
+      "reasoning": "high",
+      "reasoning_allowed": [
+        "high",
+        "xhigh",
+        "max"
+      ],
       "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e xhigh < PROMPT.md (one background task per worker; see the codex-workers skill)",
-      "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote. Since 2026-11-01 also the medium tier: leading an understood TU or small cluster, near-miss rows with a few competing source-form hypotheses, applying a validated compiler-KB mechanism, binding/locator evidence, census triage."
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
+      "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote. Raise to xhigh (or max) when a bounded mechanical task needs longer iteration; never below high."
     },
     "hard": {
-      "model": "gpt-6.1-sol",
+      "model": "gpt-6.2-sol",
       "reasoning": "high",
+      "reasoning_allowed": [
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "alternate_model": "gpt-6.1-sol",
       "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
-      "use_for": "hard tier (structural leads and shared blockers): one uncertainty that unlocks many rows, distributed or contradictory mismatches, optimizer/allocator mechanism questions (c2/ICL tracing), coupled TU context, header/type ownership, unit structure packages, long compiler investigations. Solve the hard part, then hand repetitive application back to Luna workers. Shared headers and global assumptions stay with one owner (the coordinator or one Sol worker)."
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.2-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
+      "use_for": "hard tier (structural leads and shared blockers): one uncertainty that unlocks many rows, distributed or contradictory mismatches, optimizer/allocator mechanism questions (c2/ICL tracing), coupled TU context, header/type ownership, unit structure packages, long compiler investigations. Solve the hard part, then hand repetitive application back to Luna workers. Shared headers and global assumptions stay with one owner (the coordinator or one Sol worker). xhigh for long compiler-mechanism investigations; max only exceptionally. gpt-6.1-sol is the alternate for a parallel hard question so two lanes do not share one model's blind spots (never the same question twice)."
     },
     "coordinator": {
       "model": "claude-opus-5-5",
       "reasoning": "default",
       "use_for": "task selection, briefs, design decisions, review of worker results against the oracle, integration, promote.py, commits; region leads that need the whole session's context."
+    },
+    "medium": {
+      "model": "gpt-6.2-sol",
+      "reasoning": "medium",
+      "reasoning_allowed": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "alternate_model": "gpt-6.1-sol",
+      "launcher": "cx",
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.2-sol -e medium < PROMPT.md (one background task per worker; see the codex-workers skill)",
+      "use_for": "medium tier: leading an understood TU or small cluster, near-miss rows with a few competing source-form hypotheses, applying a validated compiler-KB mechanism to a family of rows, binding/locator evidence, census triage. low for short well-scoped questions, high when the hypotheses interact. gpt-6.1-sol is the interchangeable alternate (same effort scale); choose between them on repository evidence."
     }
   },
   "not_escalation_reasons": [
@@ -29,81 +53,86 @@
     "many bytes remain",
     "a stronger model is available"
   ],
-  "exceptions": "Sol xhigh only exceptionally. Pick the model by difficulty, not by size or elapsed time; split independent tasks between workers, never the same question twice. No model review of oracle-verified results: build + binary comparison + original binary are the reviewer.",
+  "exceptions": "Sol max (and ultra) only exceptionally. Pick model and effort by difficulty, not by size or elapsed time; split independent tasks between workers, never the same question twice. No model review of oracle-verified results: build + binary comparison + original binary are the reviewer.",
   "parallelism": "Parallel Codex workers only on isolated ownership (separate functions/files/evidence tasks/hypotheses), each writing only its private scratch or its own worktree passed as -C. Shared global assumptions (central structs, common headers, ABI, compiler config, global symbol/type ownership, build fundamentals) get one strong owner, not many workers. Whole-image builds and promote.py run one at a time (parallel builds of the same tree interfere).",
   "not_used": [
     "gpt-6-astra",
+    "gpt-6.2-astra",
+    "gpt-6.1-terra",
     "claude-fable-5-1",
     "claude-opus-5-5 (as subagent)",
     "claude-sonnet-5-5",
     "claude-haiku-5-5",
-    "gpt-6.1-terra"
+    "gpt-6-luna below high"
   ],
-  "evidence": "Owner instruction 2026-10-17: use Codex workers for blood2_recon (the 2026-10-09/12 Claude-only routing is withdrawn). Model split from Retrobench (Luna strong and cheap on bounded matching, Sol stronger on long-horizon/coupled/optimizer-sensitive work). cx runs Windows workers in the unelevated sandbox (~0.5 s per command; elevated measured 15-60 s). Adjust only on repeated evidence from this repository. Owner instruction 2026-10-31: use Opus 5.5 for some hard blockers as well. Retrobench v0.4.11 (N64 IDO matching, mean byte-match %, 25 builds): Opus 5.5 98.4, Fable 5.1 97.8, Sol 94.9, Astra 94.3, Sonnet 5.5 84.2, Luna 60.4; on the -O2 non-leaked targets FORGE/TEMPEST/COLOSSUS Opus 100/99.6/92, Sol 83/99.6/93, Luna 77/35/8. Different compiler and architecture, no cost data, run-to-run variance up to low double digits on the hardest targets; the board does not test mixed Claude/Codex teams. Hercules (2026-10-30) adopted the same Opus/Sol peer split. Owner instruction 2026-10-31 (later): tiers Opus 5.5/Sol hard, Sonnet 5.5/Terra medium, Luna/Haiku 5.5 mechanical; Fable 5.1 and Astra not used (cost). Retrobench v0.4.11 Sonnet 5.5 84.2 (FORGE 100, TEMPEST 65, COLOSSUS 56), Haiku 5.5 56.9; Terra not on the current board (archive v0.3 62.8). Hercules wave d (2026-10-26): three Terra runs given Sol-class investigator tasks returned triage only in 1-2 minutes, so Terra is used for medium work, not hard blockers. 2026-10-31 medium-tier comparison (owner asked whether Sonnet is smarter than Terra): Artificial Analysis Intelligence Index Sonnet 5.5 vs Terra 36/36 low, 41/41 medium, 47/44 high, 56/48 max; Terminal-Bench 4.0 independent 64% vs 56%, Humanity's Last Exam 55% vs 46%, SciCode 61% vs 55% (DataCamp summary). Vals.ai Terminal-Bench 4.0 (mini-swe-agent): Opus 5.5 65.15% $13.20/test, Sonnet 5.5 64.14% $16.51, Astra 59.60%, Fable 5.1 58.08%, Sol 55.05% $1.72, Terra 49.49% $2.16, Haiku 5.5 36.36% $3.12, Luna 13.64% $0.35. Terra list price is half of Sonnet's per token ($1/$5 vs $2/$10 per 1M). So Sonnet leads the medium tier; Terra is the cheaper peer for well-scoped tasks. Public benchmarks are not matching decompilation; adjust on repository evidence. Owner 2026-10-31: Sol 6.1 is much slower than Opus 5.5; the coordinator picks the best routing. Opus leads the hard tier for blockers on the critical path; Sol, cheaper per task on Vals.ai ($1.72 vs $13.20) but slower, takes parallel hard questions whose latency does not block integration. Owner instruction 2026-11-01: \"From now be using Codex subagents only (no Claude) so GPT6.1 Sol 6.1 and GPT6 luna xhigh\" - the 2026-10-31 three-tier Claude/Codex pairing is withdrawn; the coordinator remains the main Claude session.",
+  "evidence": "Owner instruction 2026-10-17: use Codex workers for blood2_recon (the 2026-10-09/12 Claude-only routing is withdrawn). Model split from Retrobench (Luna strong and cheap on bounded matching, Sol stronger on long-horizon/coupled/optimizer-sensitive work). cx runs Windows workers in the unelevated sandbox (~0.5 s per command; elevated measured 15-60 s). Adjust only on repeated evidence from this repository. Owner instruction 2026-10-31: use Opus 5.5 for some hard blockers as well. Retrobench v0.4.11 (N64 IDO matching, mean byte-match %, 25 builds): Opus 5.5 98.4, Fable 5.1 97.8, Sol 94.9, Astra 94.3, Sonnet 5.5 84.2, Luna 60.4; on the -O2 non-leaked targets FORGE/TEMPEST/COLOSSUS Opus 100/99.6/92, Sol 83/99.6/93, Luna 77/35/8. Different compiler and architecture, no cost data, run-to-run variance up to low double digits on the hardest targets; the board does not test mixed Claude/Codex teams. Hercules (2026-10-30) adopted the same Opus/Sol peer split. Owner instruction 2026-10-31 (later): tiers Opus 5.5/Sol hard, Sonnet 5.5/Terra medium, Luna/Haiku 5.5 mechanical; Fable 5.1 and Astra not used (cost). Retrobench v0.4.11 Sonnet 5.5 84.2 (FORGE 100, TEMPEST 65, COLOSSUS 56), Haiku 5.5 56.9; Terra not on the current board (archive v0.3 62.8). Hercules wave d (2026-10-26): three Terra runs given Sol-class investigator tasks returned triage only in 1-2 minutes, so Terra is used for medium work, not hard blockers. 2026-10-31 medium-tier comparison (owner asked whether Sonnet is smarter than Terra): Artificial Analysis Intelligence Index Sonnet 5.5 vs Terra 36/36 low, 41/41 medium, 47/44 high, 56/48 max; Terminal-Bench 4.0 independent 64% vs 56%, Humanity's Last Exam 55% vs 46%, SciCode 61% vs 55% (DataCamp summary). Vals.ai Terminal-Bench 4.0 (mini-swe-agent): Opus 5.5 65.15% $13.20/test, Sonnet 5.5 64.14% $16.51, Astra 59.60%, Fable 5.1 58.08%, Sol 55.05% $1.72, Terra 49.49% $2.16, Haiku 5.5 36.36% $3.12, Luna 13.64% $0.35. Terra list price is half of Sonnet's per token ($1/$5 vs $2/$10 per 1M). So Sonnet leads the medium tier; Terra is the cheaper peer for well-scoped tasks. Public benchmarks are not matching decompilation; adjust on repository evidence. Owner 2026-10-31: Sol 6.1 is much slower than Opus 5.5; the coordinator picks the best routing. Opus leads the hard tier for blockers on the critical path; Sol, cheaper per task on Vals.ai ($1.72 vs $13.20) but slower, takes parallel hard questions whose latency does not block integration. Owner instruction 2026-11-01: \"From now be using Codex subagents only (no Claude) so GPT6.1 Sol 6.1 and GPT6 luna xhigh\" - the 2026-10-31 three-tier Claude/Codex pairing is withdrawn; the coordinator remains the main Claude session. Owner instruction 2026-12-01: \"use gpt 6.2 sol or gpt 6.1 sol in different reasoning levels and for mechanical tasks use gpt 6 luna high or higher\" - routing v10: Luna high default (xhigh/max allowed), Sol 6.2 medium for the medium tier, Sol 6.2 high for the hard tier, Sol 6.1 as alternate at the same levels. Local Codex model cache lists gpt-6.2-sol with low..ultra efforts. No repository comparison of 6.2 vs 6.1 yet; record lane outcomes and adjust.",
   "capabilities": {
     "cheap": {
       "model": "gpt-6-luna",
-      "reasoning": "xhigh",
+      "reasoning": "high",
       "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote.",
       "tool": "scripts/agent/search.py",
       "default": "worker",
       "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e xhigh < PROMPT.md (one background task per worker; see the codex-workers skill)"
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e high < PROMPT.md (one background task per worker; see the codex-workers skill)"
     },
     "medium": {
-      "model": "gpt-6-luna",
-      "reasoning": "xhigh",
-      "use_for": "medium-tier lead: medium work between mechanical matching and structural blockers: leading an understood TU or small cluster, near-miss rows that need a few competing source-form hypotheses, applying a validated compiler-KB mechanism (c2trace keys, context windows) to a family of rows, binding/locator and integration preparation with evidence, census/diagnostic triage. Escalate to the hard tier on a genuine plateau or when one uncertainty spans many rows; hand repetitive application down to the mechanical tier. Same private-scratch / no-promotion rules. Preferred for medium tasks that need reasoning (competing hypotheses, mechanism application, cross-function evidence).",
+      "model": "gpt-6.2-sol",
+      "reasoning": "medium",
+      "use_for": "medium tier: leading an understood TU or small cluster, near-miss rows with a few competing source-form hypotheses, applying a validated compiler-KB mechanism to a family of rows, binding/locator evidence, census triage. low for short well-scoped questions, high when the hypotheses interact. gpt-6.1-sol is the interchangeable alternate (same effort scale); choose between them on repository evidence.",
       "tool": "scripts/agent/context.py --tu NAME --more",
       "default": "medium",
       "note": "TU leads: the medium tier for understood regions; the hard tier (Sol/Opus) when the region needs architectural/coupled reasoning; the mechanical tier for bounded sub-questions inside an understood TU",
       "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e xhigh < PROMPT.md (one background task per worker; see the codex-workers skill)"
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.2-sol -e medium < PROMPT.md (one background task per worker; see the codex-workers skill)",
+      "alternate_model": "gpt-6.1-sol"
     },
     "brute_force": {
       "model": "gpt-6-luna",
-      "reasoning": "xhigh",
+      "reasoning": "high",
       "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote.",
       "tool": "scripts/agent/search.py",
       "default": "worker",
       "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e xhigh < PROMPT.md (one background task per worker; see the codex-workers skill)"
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e high < PROMPT.md (one background task per worker; see the codex-workers skill)"
     },
     "mechanical": {
       "model": "gpt-6-luna",
-      "reasoning": "xhigh",
+      "reasoning": "high",
       "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote.",
       "tool": "scripts/agent/search.py",
       "default": "worker",
       "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e xhigh < PROMPT.md (one background task per worker; see the codex-workers skill)"
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e high < PROMPT.md (one background task per worker; see the codex-workers skill)"
     },
     "residual": {
       "model": "gpt-6-luna",
-      "reasoning": "xhigh",
+      "reasoning": "high",
       "use_for": "mechanical and bounded matching in private scratch (candidates/<lane>/ or its own git worktree as -C): functions / small groups / files whose module, compiler and context are understood; compile-diff-match iteration with compiler_kb.py try and search.py; local near-matches; debug-body (Shogo /Od) statement forms; SDK address lookup; mapping small native functions; flag sweeps with clear evidence; replacing duplicate local copies with extern calls; non-ambiguous symbol/type/prototype work; parallel independent targets with isolated ownership. Keep going while it makes real progress; a first non-match is not a reason to escalate. Workers never edit canonical source, manifests or recon/state and never promote.",
       "tool": "scripts/agent/context.py similar",
       "default": "worker",
       "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e xhigh < PROMPT.md (one background task per worker; see the codex-workers skill)"
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6-luna -e high < PROMPT.md (one background task per worker; see the codex-workers skill)"
     },
     "deep": {
-      "model": "gpt-6.1-sol",
+      "model": "gpt-6.2-sol",
       "reasoning": "high",
-      "use_for": "hard-tier lead (critical path): hard shared blockers, as an equal peer of Sol: one uncertainty that unlocks many rows, distributed or contradictory mismatches, optimizer/allocator mechanism questions (c2/ICL tracing), coupled TU context, header/type ownership. Split a family of hard blockers between Opus and Sol (different blockers or competing hypotheses, never the same question twice); hand repetitive application of a finding back to Luna. Same scratch/worktree and no-promotion rules as Codex workers.",
+      "use_for": "hard tier (structural leads and shared blockers): one uncertainty that unlocks many rows, distributed or contradictory mismatches, optimizer/allocator mechanism questions (c2/ICL tracing), coupled TU context, header/type ownership, unit structure packages, long compiler investigations. Solve the hard part, then hand repetitive application back to Luna workers. Shared headers and global assumptions stay with one owner (the coordinator or one Sol worker). xhigh for long compiler-mechanism investigations; max only exceptionally. gpt-6.1-sol is the alternate for a parallel hard question so two lanes do not share one model's blind spots (never the same question twice).",
       "tool": "scripts/agent/context.py similar",
       "default": "hard",
       "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)"
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.2-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
+      "alternate_model": "gpt-6.1-sol"
     },
     "synthesis": {
-      "model": "gpt-6.1-sol",
+      "model": "gpt-6.2-sol",
       "reasoning": "high",
-      "use_for": "hard-tier lead (critical path): hard shared blockers, as an equal peer of Sol: one uncertainty that unlocks many rows, distributed or contradictory mismatches, optimizer/allocator mechanism questions (c2/ICL tracing), coupled TU context, header/type ownership. Split a family of hard blockers between Opus and Sol (different blockers or competing hypotheses, never the same question twice); hand repetitive application of a finding back to Luna. Same scratch/worktree and no-promotion rules as Codex workers.",
+      "use_for": "hard tier (structural leads and shared blockers): one uncertainty that unlocks many rows, distributed or contradictory mismatches, optimizer/allocator mechanism questions (c2/ICL tracing), coupled TU context, header/type ownership, unit structure packages, long compiler investigations. Solve the hard part, then hand repetitive application back to Luna workers. Shared headers and global assumptions stay with one owner (the coordinator or one Sol worker). xhigh for long compiler-mechanism investigations; max only exceptionally. gpt-6.1-sol is the alternate for a parallel hard question so two lanes do not share one model's blind spots (never the same question twice).",
       "tool": "scripts/agent/context.py --more --seed --callers",
       "default": "hard",
       "launcher": "cx",
-      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.1-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)"
+      "launch": "python ~/.codex-dashboard/cx.py run -n NAME -C <repo or private worktree> -m gpt-6.2-sol -e high < PROMPT.md (one background task per worker; see the codex-workers skill)",
+      "alternate_model": "gpt-6.1-sol"
     },
     "verification": {
       "tool": "scripts/agent/promote.py",
