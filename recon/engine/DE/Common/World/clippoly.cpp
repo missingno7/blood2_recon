@@ -8,13 +8,7 @@
 #include "counter.h"
 #include "de_world_lt1.h"
 
-struct PhysicsSphere
-{
-    float m_Radius;
-    DVector m_Center;
-};
-
-extern PhysicsSphere g_WholeSphere;
+#include "collision_sphere_lt1.h"
 extern DPlane g_MovePlanes[6];
 extern DDWORD g_nClipPolyIntoBoxCalls;
 extern DDWORD g_ClipPolyTicks;

@@ -2004,7 +2004,8 @@
     "d3d.ren@sdk24.2a": {
      "r_QueueLMSinglePass": "0x33aa0",
      "d3d_SetLightmapStageStates": "0x33b60",
-     "r_UnsetSinglePassLMStates": "0x33c90"
+     "r_UnsetSinglePassLMStates": "0x33c90",
+     "?r_DrawSinglePassLMPolies@@YAXXZ": "0x32e00"
     }
    },
    "include_dirs": [

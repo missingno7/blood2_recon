@@ -1,5 +1,84 @@
 # LMessageImpl reader family
 
+## Coordinator follow-up on VC5 SP3 key costs
+
+| Rule field | Finding |
+|---|---|
+| ID | `LMSG-K1` · VC5 SP3 integer expression ordering at `0x4058e1` |
+| Statement | The high half is `(expression_rank << 8) | reference_leaf_count`. It describes the expression c2 is comparing. The leaves here are one named packet pointer or one materialized address, with rank 0 and count 1. The immediate displacement contributes 0. For the ordinary operator path, c2 starts at the first child rank `r` and sets `r = child_rank + 1` when a following child has `child_rank >= r`. It also sums the child count bytes. The two rank-0 operands of the explicit address ADD give `(rank,count) = (1,1)`. A one-child word conversion inherits the pair. A word load with an expandable base inherits the address definition's key; the same load through a definition-free address has `(0,1)`. |
+| Evidence | Read-only micro replay found the key stores at `0x405201` and `0x407284`, and the inherited address-key stores at `0x405278` and `0x4072e1`. The leaf and operator branches in `0x405301` pack the two bytes. `0x4053bf` supplies the low hash. At `0x408d58` the comparator reads the packed values and compares them unsigned. At the integer caller, a positive result takes the swap branch. Both member loads are present. The disappearing expression is the address ADD under the position load. |
+| Controls | Client `ReadRawFL`, `ReadFloatFL`, `ReadDWordFL`, `ReadCompRotationFL`, and Server `CheckAutoReset` are already exact and show the same late high pair. In isolated `/O2` controls, `Available` keeps two expanded addresses. `ResetPosition` changes the late pair to `0101/0001`; storing through the length address instead in `SetLength` changes it to `0001/0101` and reverses the order. The three controls are detached from candidate source. |
+| Holdouts | Strict Server `OnSoundUpdatePacket` and `CNetMgr::CheckUnguaranteedInternal` independently exhibit both symmetric cases, `0101/0101` when the two field addresses are expanded and `0001/0001` when both are materialized. Both holdouts reproduce the captured COFF apart from its timestamp. The additional Client `CheckUnguaranteedInternal` key trace agrees in both cases. Its native RVA is unavailable to the allocator observer. The model reproduced 106 packed keys from 53 recorded word-load comparisons, including both optimization profiles and these holdouts. |
+| Scope | The recurrence and load special cases above cover the measured ordinary integer operand trees. Other node classes, rank modifiers and weighted register-allocation costs are outside this rule. |
+
+[Pre-registered hypotheses](COST-HYPOTHESES.md) · [Key-builder disassembly](c2-key-builder.txt) · [Observed key stores](cost-key-builder.json) · [Comparison and allocator census](cost-key-summary.json)
+
+At canonical Client `ReadByteFL` event 158, length has high `0x0101`, with low `0x7d48 ^ 0x34 ^ 0x141 ^ 0x135 = 0x7d08`. Position has high `0x0001`, with low `0xc2 ^ 0x122 ^ 0x135 = 0x00d5`, where `0xc2` is the definition-free address live-range key. The earlier event 99 still has both address definitions. c2's first allocator cost pass starts after event 168. It independently counts four reads of pooled literal `1` and computes its priority as `-5`. That is a different web and a later pass. Object, CompVector and CompPos have two reads of that literal. Byte and Word have four, Vector has eight in its first pass, and the Message loop reaches block weight 4. All seven have the same late expression-key high pair regardless. [Byte allocator trace](cost-client-ReadByteFL.json) · [Byte register trace](registers-client-ReadByteFL.json) · [Pass timing](cost-key-writes.json)
+
+| Client reader | Earlier equal-high event | Late event and packed keys, length / position | Unmasked bytes |
+|---|---:|---|---:|
+| `ReadByteFL` | 99 | 158 · `01017d08 / 000100d5` | 4 |
+| `ReadWordFL` | 245 | 304 · `01017d26 / 000100a9` | 4 |
+| `ReadObjectFL` | 962 | 993 · `01017d98 / 00010098` | 4 |
+| `ReadVectorFL` | 1210 | 1339 · `01017e63 / 00010143` | 4 |
+| `ReadCompVectorFL` | 1367 | 1394 · `01017e6e / 00010090` | 4 |
+| `ReadCompPosFL` | 1431 | 1464 · `01017e74 / 0001009c` | 4 |
+| `ReadMessageFL` | 2043 | 2115 · `01017efe / 000100fd` | 4 |
+
+Each of the seven strict Server readers has zero word-load comparisons at this site because it calls the shared helper out of line. Server `CheckAutoReset` has event 46 with `01017b0d / 01017b01` and event 73 with `01017b0d / 00010090`. Both select length first, which is native there. The read-only `costs` and `registers` checks reproduced the captured COFF apart from its timestamp on the seven readers in both images, the Server helper, and the strict Client controls. [Server helper key trace](cost-server-keys-CheckAutoReset.json)
+
+The source property is reuse of the address between the count load and the reset store when both use the same cached packet receiver. Scoping that receiver inside the exhaustion branch or fetching the packet separately for the guards and reset keeps two expanded addresses. This removes the `0x100` rank gap. The comparison then uses the real inline-site symbol hash, so equal costs by themselves still permit either order. The S1 branch scope and S2 early guards flip Client `ReadByteFL` at their ordinary source phases without an injected `+8` shift. A uniform cost-dominant reversal would also flip strict length-first readers. The isolated `SetLength` control demonstrates such a reversal and would change the message operation if substituted for the actual reset.
+
+| Source family | Late Client Byte keys, length / position | Late Server helper keys, length / position |
+|---|---|---|
+| S1 | Event 160 · `01017d07 / 01017d0b` · position first | Event 75 · `01017d75 / 01017d79` · position first |
+| S2 | Event 163 · `01017d06 / 01017d0a` · position first | Event 78 · `01017d74 / 01017d78` · position first |
+| S3 | Event 162 · `01017dc9 / 01017dc5` · length first | Event 79 · `01017d3a / 01017d36` · length first |
+| S4 | Event 162 · `01017d0f / 01017d03` · length first | Event 79 · `01017d00 / 01017d0c` · position first |
+
+All four variants remove the high-half difference at the sampled Client and Server sites. S4's keys were captured with both overlays at their canonical scratch paths. The final signs explain why changing those costs does not by itself satisfy both images. [S4 Client trace](cost-branch-accessors-narrow-client-keys-ReadByteFL.json) · [S4 Server trace](cost-branch-accessors-narrow-server-keys-CheckAutoReset.json)
+
+| Source family | Client `--peers` | Client `ReadRawFL` | Server `--peers` |
+|---|---|---|---|
+| S1 · packet local scoped to exhausted branch | 32 → 32, gains 6 and loses 6. Byte 4 → 0 B. | Strict | 44 → 43, loses helper |
+| S2 · separate early-exit guards | 32 → 29, gains 3 and loses 6. Byte 4 → 0 B. | Lost | 44 → 43, loses helper |
+| S3 · S1 with sibling accessors and complete member guard | 32 → 24, gains 0 and loses 8. Byte stays 4 B. | Strict | 44 → 44 |
+| S4 · S1 with the two used sibling accessors under the existing LMessage guard | 32 → 33, gains 6 and loses 5. Byte stays 4 B. | Lost | 44 → 43, loses helper |
+
+S1 gains Byte, Word, Object, Vector, CompPos, and Message. Its losses are DWord, Float, HString, String, WriteDWord, and the byte `WriteType` copy. Its CompVector still differs by 4 bytes from `+0x1e`. S4 gains Word, Object, Vector, CompVector, CompPos, and Message. It loses HString, Raw, WriteByte, WriteDWord, and the byte `WriteType` copy. The lost Server helper in S1, S2, and S4 differs by 4 bytes from `+0x0a`, the inverse field-load ordering. The other failures are in the linked peer records. [S1](cost-peer-branch-local.json) · [S2](cost-peer-early-guards.json) · [S3](cost-peer-branch-accessors.json) · [S4](cost-peer-branch-accessors-narrow.json)
+
+Every source variant failed at least one protection. Zero `search.py` runs and no winner. The accepted totals are 32 Client and 44 Server rows. The other six images have no rows for this TU. Re-entry requires evidence for a genuine source form that produces the required per-reader expression order and preserves the strict writer operands and Server helper at the same time.
+
+## H-PERREADER
+
+**Falsified for the tested shared source.** Copying S1's exhausted-branch reset into the selected readers preserved every existing Client match, but replaced the native out-of-line reset call in every edited Server reader. The shared `CheckAutoReset` stayed exact. The generator checked the source bytes of the helper and all non-target functions, and the repository's line-ending check passed. The copied branch is active code. `ReadObjectFL` retains the success guard. `ReadMessageFL` retains the null early return and uses `pSourcePacket` inside the branch to distinguish the source from the destination smart pointer. [Precompile hypotheses](PERREADER-HYPOTHESES.md) · [Candidate generator](make_perreader.py)
+
+| Trial | Client strict | Client gains | Server strict | Server losses |
+|---|---:|---|---:|---|
+| Six bodies | 32 → 34 | `ReadWordFL`, `ReadObjectFL` | 44 → 38 | Exactly the six edited readers |
+| CompVector alone | 32 → 32 | None | 44 → 43 | `ReadCompVectorFL` |
+| Seven bodies | 32 → 35 | `ReadWordFL`, `ReadObjectFL`, `ReadCompVectorFL` | 44 → 37 | Exactly the seven edited readers |
+
+Client `ReadRawFL` stays exact in every trial. All three are local peer-check rejections, so no `search.py` run was made and there is no winner. [Six-body peers](perreader-six-peers.json) · [CompVector peers](perreader-compvector-peers.json) · [Seven-body peers](perreader-seven-peers.json)
+
+| Edited reader | Client in independent trial, difference count / first offset | Server in independent trial, difference count / first offset | Native Server call to `0x12a8e` |
+|---|---|---|---:|
+| Byte | 4 / `+0x89` | 36 / `+0x11` | `+0x14` |
+| Word | 0, strict | 38 / `+0x11` | `+0x15` |
+| Object | 0, strict | 47 / `+0x03` | `+0x17` |
+| Vector | 4 / `+0x174` | 36 / `+0x3a` | `+0x3b` |
+| CompPos | 4 / `+0x31` | 39 / `+0x21` | `+0x25` |
+| Message | 4 / `+0xac` | 55 / `+0x50` | `+0x91` |
+| CompVector alone | 4 / `+0x1e` | 37 / `+0x0f` | `+0x12` |
+
+Read-only inspection verified the direct call target in all seven native Server bodies. Shogo Mac also calls `MaybeResetRead` in all seven. The Shogo 2.2 beta `/Od` tool has no mapping for the target virtual reader. The older `0x2602a` cdecl packet reader does contain an active local length and flag check followed by a reset call, so local guards have a precedent in that earlier interface. The direct calls in the two relevant sibling and retail bodies give positive evidence for the shared boundary in this family. [Native call and byte measurements](perreader-capture-summary.json) · [Shogo Mac call lists](perreader-mac-calls.txt) · [Shogo Windows debug evidence](perreader-windows-debug.txt)
+
+Directly writing S1's branch removes the cost asymmetry in the tested Client bodies, but changes the low hashes. In S1's shared inline expansion, the late Byte comparison used `01017d07 / 01017d0b` and selected position first. The body-only version used `01017d18 / 01017d14` and selected length first. All six body-only comparisons had high halves `0101/0101`. Word and Object were the only two whose final low hashes selected position first. The original shared inline context was therefore part of S1's six-gain result. [Client key traces and comparisons](perreader-capture-summary.json)
+
+CompVector's own source is byte-identical across its two edited trials. Its late pair changes from `01017e6f / 01017e63` alone to `01017e75 / 01017e79` with the six other edited readers. The cost stays equal and the changed low hashes move CompVector from 4 differing bytes to strict. In the combined trial the other six readers' Client and Server difference counts and first offsets are the same as in the table. [Combined trace](perreader-capture-summary.json)
+
+## Initial lane report
+
 ## Baseline and residue
 
 `lmessage.obj` comes from `recon/engine/units/engine_avp2/lmessage.cpp`. Its pinned VC5 SP3 builds use `/O2` for Client.exe and `/O1` for Server.dll. Fresh `compiler_kb.py try --peers --lines 40` checks reproduce all 32 accepted Client rows and all 44 accepted Server rows. Server's seven readers and its 34-byte out-of-line reset helper are all `EXACT_MATCH`.

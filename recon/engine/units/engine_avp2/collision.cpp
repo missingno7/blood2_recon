@@ -237,12 +237,7 @@ inline BOOL CalculateCollisionResponse(DObject *pObj, DVector *pObjectVel, DVect
 #define PBLOCK_STACK_SIZE					1000	// OURS: name (both PBlock walks keep 1000 node indices on the stack)
 #define MAX_CREAL							1e37	// (A)
 
-// OURS: named struct source spelling follows surviving NOLF2 collision.h; Windows tag unknown.
-struct PhysicsSphere
-{
-	float		m_Radius;
-	DVector		m_Center;
-};
+#include "collision_sphere_lt1.h"
 
 // A plane the box got pushed out of (0x14 bytes).
 struct PushPlane
@@ -306,7 +301,7 @@ DDWORD g_nClassifyPointsCalls;
 // Point classification.
 // ------------------------------------------------------------------ //
 
-typedef struct
+struct ClassifyPoints
 {
 	DPlane			*m_pPlane;		// 0x00
 	DVector			*m_pPoints;		// 0x04
@@ -314,7 +309,7 @@ typedef struct
 	float			min, max;		// 0x0c
 	int				*m_bCalcMinMax;	// 0x14
 	DVector			m_MinPos, m_MaxPos;	// 0x18
-} ClassifyPoints;
+};
 
 typedef int (*ClassifyFn)(ClassifyPoints *pClassify);
 
