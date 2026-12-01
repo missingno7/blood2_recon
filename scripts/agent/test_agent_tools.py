@@ -1089,7 +1089,8 @@ class RegionTests(Base):
 
     def test_region_local_discriminator_skips_known_strict_loss(self):
         scope=A.resolve_scope(tu_hint='bindmgr.cpp')
-        original=(A.ROOT/scope['tus'][0]['source']).read_text(encoding='latin-1')
+        # Bytes, not read_text: universal newlines would turn bindmgr.cpp's CRLF into LF and trip the churn guard.
+        original=(A.ROOT/scope['tus'][0]['source']).read_bytes().decode('latin-1')
         candidate=self.write('region-wrong.cpp',original.replace('return BIND_CANTFINDMODULE;','return BIND_CANTFINDMODULE + 7;'))
         _,result=SE.search_region([candidate],tu_hint='bindmgr.cpp',meta={'family':'test local rejection'},quiet=True)
         receipt=K.read_receipt(result['result_file'])

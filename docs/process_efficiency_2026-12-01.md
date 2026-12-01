@@ -47,7 +47,8 @@ Proposal (needs a small design change, not applied):
    fixes from 2026-11-14/16 (`promote.py`, `scratch.py`, `context.py`, `compiler_kb.py`, `vc5phase.py`) are not
    committed; 12,817 untracked receipts/patches/bodies sit beside them. Risk: one bad checkout loses published
    strict rows; every later lane starts from an unrecorded baseline. Fix: the coordinator reviews and commits
-   after each promotion batch (AGENTS.md already says so); needs the owner's go-ahead now.
+   after each promotion batch (AGENTS.md already says so). **Resolved 2026-12-01** with the owner's go-ahead:
+   reviewed against the promotion receipts and committed as 06578d974.
 2. **Index cache growth is unbounded.** The 285 MB cache is rewritten whenever a new receipt arrives (json dump
    ~1.9 s plus the write). It grows with every region search. Section 2 proposal caps most of it.
 3. **Stale worktrees.** Five prunable worktrees (`blood2_recon_wt_chain`, `_chain04`, `_col`, `_comb`, `_merge`;
@@ -58,7 +59,10 @@ Proposal (needs a small design change, not applied):
 4. **Disk.** D: has 103 GB free of 3.7 TB (98%); `build/` alone is >= 9.2 GB. Per the scratch-cleanup rule,
    clean idle own scratch before the next promotion batch (shared caches stay).
 5. **`test_agent_tools.py` takes > 35 min** because it runs real ICL/VC5 compiles. Fine as a gate, wasteful as a
-   quick check after a tool edit: split a fast unit tier (mocked builds) from the compile tier.
+   quick check after a tool edit: split a fast unit tier (mocked builds) from the compile tier. Run on
+   2026-12-01: 55 tests, 2,515 s, 1 error - `test_region_local_discriminator_skips_known_strict_loss` read
+   `bindmgr.cpp` with `read_text()` (CRLF -> LF), so the Nov 1 line-ending churn guard refused its candidate;
+   fixed to read bytes (passes, 9 s). The error predated the walk fix.
 6. **`census.py` reports 14/15 validation checks** (one failing) - look at which before the next campaign.
 7. **Shared machine.** hercules_recon lanes (about ten integration processes plus an 8-job consistency check) ran
    at the same time as this pass. Whole-image builds and promotions here should not overlap another project's

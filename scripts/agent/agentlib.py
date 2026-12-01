@@ -226,8 +226,14 @@ def canonical_inputs(pin_rev=None):
     units, external include dirs, the oracle images and the proof scripts. Any change while a search
     or promotion runs makes it refuse (concurrent canonical edits are never mixed into a result)."""
     out = {}
-    for p in _files(ROOT / 'recon'):
-        source = p.relative_to(ROOT / 'recon').parts[0] in ('engine', 'renderer', 'drivers', 'libs')
+    # Walk only the trees whose files can qualify (source suites, state rows, provenance), not all of recon/:
+    # results/, experiments/ and knowledge/ hold ~55k receipts that never enter this identity.
+    recon = ROOT / 'recon'
+    candidates = [p for d in ('engine', 'renderer', 'drivers', 'libs') for p in _files(recon / d)]
+    candidates += [p for p in _files(STATE) if p.parent == STATE]
+    candidates += [p for p in (recon / 'provenance.json',) if p.is_file()]
+    for p in candidates:
+        source = p.relative_to(recon).parts[0] in ('engine', 'renderer', 'drivers', 'libs')
         if (source and (p.suffix.lower() in ('.cpp', '.c', '.h', '.hpp', '.inl', '.rc') or p.name.startswith('manifest'))) or p.parent == STATE or p.name == 'provenance.json':
             out[p.relative_to(ROOT).as_posix()] = sha(p.read_bytes())
     for suite in suites.SUITES:
