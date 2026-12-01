@@ -195,7 +195,9 @@ def capture_micro(name, source):
                            (result.returncode, cap / "compile.log"))
     if not (cap / "flags.txt").is_file():
         raise RuntimeError("/B2 stub did not save MSC_CMD_FLAGS; see " + str(cap / "compile.log"))
-    _write_metadata(cap, name=name, mode="micro", module=None, source_path=str(source), object=str(obj))
+    _write_metadata(cap, name=name, mode="micro", module=None, source_path=str(source),
+                    object=str(obj), command=cmd,
+                    compiler_sha256=hashlib.sha256(c2dbg.C2.read_bytes()).hexdigest())
     print(cap)
 
 
@@ -599,6 +601,23 @@ def build_parser():
     p.add_argument("--module", choices=("Client.exe", "Server.dll"))
     p.add_argument("--json", dest="json_out")
     p.add_argument("--physical", action="store_true", help="trace physical stack permutations, descriptors and fxch insertion")
+    for command, help_text in (
+        ("pool", "trace literal-pooling eligibility, interning and initial webs"),
+        ("split", "verify live-range masks and component splitting"),
+        ("cut", "trace allocator pressure, cuts, adoption and rematerialization"),
+        ("sched", "trace scheduling windows and replay the P5 decision model"),
+        ("costs", "verify priority writes, pooled live-range read counts and block costs"),
+        ("registers", "verify colour selection, temporary eviction and late saved-register demotion"),
+    ):
+        p = sub.add_parser(command, help=help_text)
+        p.add_argument("name")
+        p.add_argument("symbol")
+        add_suite_module(p)
+        add_suite(p)
+        p.add_argument("--json", dest="json_out")
+        if command == "sched":
+            p.add_argument("--line-min", type=int, default=0)
+            p.add_argument("--line-max", type=int, default=65535)
     p = sub.add_parser("predict", help="predict counter-sensitive expression ordering (diagnostic)")
     p.add_argument("name")
     p.add_argument("symbol")
@@ -658,6 +677,18 @@ def main(argv=None):
             cmd_keys(args.name, args.symbol, args.module, args.json_out, args.refresh, args.suite)
         elif args.command == "x87":
             cmd_x87(args.name,args.symbol,args.module,args.json_out,args.physical)
+        elif args.command in ("pool", "split", "cut", "sched", "costs", "registers"):
+            import importlib
+            import observe
+
+            module_name = {"sched": "sched_trace", "costs": "costs",
+                           "registers": "register_trace"}.get(args.command, args.command + "_trace")
+            observer = importlib.import_module(module_name)
+            options = {}
+            if args.command == "sched":
+                options = dict(line_min=args.line_min, line_max=args.line_max)
+            result = observer.trace(args.name, args.symbol, args.module, args.suite, **options)
+            observe.report(result, args.json_out, detail=("events", "trace"))
         elif args.command == "predict":
             cmd_predict(args.name, args.symbol, args.module, args.native_profile, args.choice,
                         args.max_shift, args.domain, args.target, args.overhead, args.json_out, args.x87,

@@ -230,3 +230,91 @@ python -B scripts/c2trace/ctxwindows.py NAME --check FUNCSUBSTR:N [--check ...] 
 Reads cap/NAME/keys.json (`c2trace.py keys`). Model: a genuine change of cost N before front-end id P moves front-end
 ids >= P and all back-end ids by N (idea: blupi_recon tools/c2trace/ctxwindows.py). Predicts comparator decisions only;
 inline-walk renumbering (VC5-CTX-12) is not modelled. Controls: PopSmallest event 1183 needs +3 (eqcost force result).
+
+## SP3 allocation and scheduler observers (2026-12-01)
+
+```text
+python -B scripts/c2trace/c2trace.py capture NAME TU --module Client.exe
+python -B scripts/c2trace/c2trace.py pool NAME SYMBOL --json OUT
+python -B scripts/c2trace/c2trace.py split NAME SYMBOL --json OUT
+python -B scripts/c2trace/c2trace.py cut NAME SYMBOL --json OUT
+python -B scripts/c2trace/c2trace.py costs NAME SYMBOL --json OUT
+python -B scripts/c2trace/c2trace.py registers NAME SYMBOL --json OUT
+python -B scripts/c2trace/c2trace.py sched NAME SYMBOL --json OUT
+```
+
+Capture a second name with `--module Server.dll` for its manifest flags. Each
+observer uses the capture's module and rejects a conflicting `--module`. Both
+profiles use the same SP3 addresses. TU captures carry the compiler hash
+from `capture`. Older standalone micro captures retain replay support,
+with a null capture hash and the same full COFF replay check. Symbol selection
+accepts a decorated name or a unique substring of the COFF function names.
+
+The observers use breakpoints in a private replay and compare the entire
+replay COFF with the unhooked capture, with only the timestamp excluded. The
+JSON includes model check counts and disagreements, plus the same diagnostic
+native distance used by `shift`. A zero check count means the relevant
+checkpoint did not execute for the selection. Strict status and bindings come
+from the ordinary verifier and accepted rows. See [REPORT.md](../../REPORT.md)
+for the controls, two Client near misses and replay commands.
+
+### `pool`
+
+Ported from blupi_recon `tools/c2trace/pool_trace.py` at
+`b1974ac7675607aac4151e5a74ef1fdc402c3324`. Checks the eligibility gate at
+`0x4156b6` against the observed return, including opcode vetoes, virtual-zero
+forms and fixed-result descriptors. Reports interning calls and the initial
+kind-13 webs at the first cost-pass entry. Their reference counts are
+provisional at this checkpoint. Use `costs` for the post-pass census.
+
+### `split`
+
+Ported from blupi_recon `tools/c2trace/split_trace.py` at
+`b1974ac7675607aac4151e5a74ef1fdc402c3324`. Predicts the fixed-point masks,
+including the optional auxiliary pass, and reconstructs the components from
+live CFG and uncut through-block edges. Compares those groups with the native
+child membership. Range IDs and mask bits are scoped to a split invocation.
+
+### `cut`
+
+Ported from blupi_recon `tools/c2trace/cut_trace.py` at
+`5e33b05669df32662e480d17b54b751761a6c97a` with membership logic from
+`tools/c2trace/colour_trace.py` at `8c31c7a97fbc1fb79ebb2f8fed56861e73d5e1c9`.
+Checks instruction pressure, members of emitted cuts, the scan's colour and
+cut decisions for adoption and rematerialization, and mask construction.
+`anchor` identifies the tuple after which c2 inserts a cut. The pressure
+formula uses the observed pressure-set counts. `split` verifies the resulting
+downstream masks and partitions.
+
+### `costs`
+
+Per-write priority checks and the pooled-read census were ported from
+blupi_recon `tools/c2trace/cost_trace.py` at
+`b1974ac7675607aac4151e5a74ef1fdc402c3324`. They extend Blood II's existing
+block-weight/crowding, operand-benefit and pass-total checks. The census
+counts read operands in the lowered tuples before comparing the descriptor's
+reference count. The standalone `costs.py NAME --function SYMBOL --json OUT`
+entry point runs the same checks.
+
+### `registers`
+
+Late saved-register demotion and the eviction scan were ported from
+blupi_recon `tools/c2trace/colour_trace.py` at
+`8c31c7a97fbc1fb79ebb2f8fed56861e73d5e1c9`. Uses Blood II's existing score
+and first-minimum colour model. Also checks the backwards local eviction
+scan when reached and the late saved-register score threshold. `assigns`
+remains the trace for the ordinary per-function temp rotor.
+
+### `sched`
+
+Ported from blupi_recon `tools/c2trace/sched/{tracer,model}.py` at
+`b536b151f97e5614168bfb1b04afde8e517c2a63`. Finds the function at the scheduler
+driver, which runs outside the allocator observer's scope. Records the DAG,
+physical operand bindings, heights, critical paths, priorities, ready-list
+insertions, pipe trials and actual issues. Predictions for complete windows
+are written to the replay's `predictions.jsonl` before c2 begins scheduling.
+Complete simulation covers postallocation Pentium integer windows with hard
+edges and zero priority boost. Other windows carry the exclusion reason
+alongside their local checks. `--line-min` and `--line-max` select windows by
+their function-relative c2 tuple lines. The JSON reports every window's lines
+even when its full trace was filtered out.

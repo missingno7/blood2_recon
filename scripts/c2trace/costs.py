@@ -4,14 +4,18 @@ Cost entry 40ee1d, popcount 40eda6, complete crowding 40f5f5,
 operand benefit 40fada. Model deltas are computed from pre-update block
 sets and benefit accumulators, then checked against the cost-pass return.
 These are compiler inputs, independent of final instruction peepholes.
+Per-write checks and pooled literal read census ported from blupi_recon
+tools/c2trace/cost_trace.py at b1974ac7675607aac4151e5a74ef1fdc402c3324.
 """
 import argparse
 from collections import defaultdict
 import json
 import alloc_common as F
 import freelist
+import observe
 
 START, COUNT, BLOCK, BENEFIT, INSERT = 0x40ee1d,0x40eda6,0x40f5f5,0x40fada,0x41b6fa
+POSITIVE, NEGATIVE, LIVE_BENEFIT, LIVE_POSITIVE = 0x40f71e, 0x40f72c, 0x40f745, 0x40f75a
 
 def block_deltas(weight, crowding, referenced, live):
     p=weight*crowding
@@ -30,11 +34,31 @@ def predicted_benefit(p,tuple_ptr,operand):
     if kind==6 and (p.u32(first+0x1c) or p.u32(first+0x20)):return 1
     return 0
 
-def trace(name, selector):
-    cap=F.load(name)[0];dest=F.clone(cap,'costs')
-    state=dict(active=False,passes=[],insertions=[],selections=[])
-    pending={}
-    points=(START,COUNT,BLOCK,BENEFIT,INSERT,0x41b785,0x41b90e)
+
+def pooled_reads(p, root, pooled):
+    """Count pooled read operands from cost-time tuples without the LR ref field."""
+    rows = {ptr: [] for ptr in pooled}
+    if not rows:
+        return rows
+    for index, block in enumerate(observe.blocks(p, root)):
+        for t in observe.tuples(p, block, include_end=True):
+            if not p.u8(t + 9) & 1:
+                continue
+            for use in observe.operands(p, t, 0x18):
+                if p.u8(use + 8) == 1:
+                    ptr = p.u32(use + 0x18)
+                    if ptr in rows:
+                        rows[ptr].append(dict(block=index, line=p.u32(t + 0x10) & 0xffff,
+                                              op=p.u32(t + 4)))
+    return rows
+
+
+def trace(name, selector, module=None, suite="engine"):
+    replay = observe.Replay(name, selector, "costs", module, suite)
+    state=dict(passes=[],insertions=[],selections=[])
+    errors = []
+    points = (START, COUNT, BLOCK, BENEFIT, INSERT, 0x41b785, 0x41b90e,
+              POSITIVE, NEGATIVE, LIVE_BENEFIT, LIVE_POSITIVE)
     def nodes(p,head):return list(F.chain(p,head,0x14))
     def describe(p,a):
         d=freelist.describe(p,a)
@@ -42,43 +66,41 @@ def trace(name, selector):
         symbol=F.colour.symbol(p,p.u32(a))
         d['name']=symbol.get('frontend_name') if symbol else None
         return d
+    def finish_pass(p, data):
+        ranges = {ptr: describe(p, ptr) for ptr in F.ranges(p).values()}
+        data['after'] = list(ranges.values())
+        totals = defaultdict(int)
+        for block in data['blocks']:
+            for lr, delta in block['deltas'].items():
+                totals[lr] += delta
+        before = {row['lr']: row for row in data['before']}
+        checks = []
+        for row in data['after']:
+            lr = row['lr']
+            if lr in before:
+                expected = F.signed((before[lr]['priority'] + totals[lr]) & 0xffffffff)
+                checks.append(dict(lr=lr, value=row['value'], refs=row['refs'], kind=row['kind'],
+                                   initial=before[lr]['priority'], sum=totals[lr],
+                                   predicted=expected, observed=row['priority'],
+                                   ok=expected == row['priority']))
+        data['checks'] = checks
+        pooled = [ptr for ptr, row in ranges.items() if row['kind'] == 13]
+        for ptr, uses in pooled_reads(p, replay.root, pooled).items():
+            row = ranges[ptr]
+            data['pooled_reads'].append(dict(lr=row['lr'], value=row['value'],
+                                            refs=row['refs'], reads=uses,
+                                            ok=row['refs'] == len(uses)))
+        state['current'] = None
+
     def hit(p,c,a):
-        if a in pending and pending[a]:
-            kind,data=pending[a].pop()
-            if kind=='benefit':
-                data['observed']=F.signed(c.Eax)
-                data['ok']=data['predicted'] is None or data['predicted']==data['observed']
-            else:
-                rs=F.ranges(p);data['after']=[describe(p,q) for q in rs.values()]
-                totals=defaultdict(int)
-                for b in data['blocks']:
-                    for lr,d in b['deltas'].items():totals[lr]+=d
-                before={r['lr']:r for r in data['before']}
-                checks=[]
-                for r in data['after']:
-                    lr=r['lr']
-                    if lr in before:
-                        expected=F.signed((before[lr]['priority']+totals[lr])&0xffffffff)
-                        checks.append(dict(lr=lr,value=r['value'],refs=r['refs'],kind=r['kind'],
-                                           initial=before[lr]['priority'],sum=totals[lr],
-                                           predicted=expected,observed=r['priority'],ok=expected==r['priority']))
-                data['checks']=checks
-                state['current']=None
-            return
-        if a==freelist.SNAPSHOT:
-            state['active']=selector in freelist.function_name(p)
-            for q in points:
-                if state['active']:p.arm(q)
-                elif q in p.orig:p.wr(q,p.orig.pop(q))
-            return
-        if not state['active']:return
         if a==START:
             blocklist=list(F.chain(p,p.u32(p.u32(c.Ecx+8))))
             data=dict(pass_index=len(state['passes']),region_weight=c.Edx,
                       block_order=[hex(q) for q in blocklist],
-                      before=[describe(p,q) for q in F.ranges(p).values()],blocks=[],operands=[])
+                      before=[describe(p,q) for q in F.ranges(p).values()],blocks=[],operands=[],
+                      writes=[], pooled_reads=[])
             state['passes'].append(data);state['current']=data
-            ret=p.u32(c.Esp);pending.setdefault(ret,[]).append(('cost',data));p.arm(ret)
+            replay.at_return(p.process, c, lambda q, _: finish_pass(q, data))
         elif a==INSERT:
             state['insertions'].append(dict(k=len(state['insertions']),**describe(p,c.Ecx),rank=p.u32(c.Ecx+0x40)))
         elif a==0x41b785:
@@ -97,6 +119,7 @@ def trace(name, selector):
             bb=p.u32(c.Esp+0x20)
             n_model=len(state.get('count_set',[]))+len(touched)+sum(bool(p.rd(q+6,1)[0]&0x10) for q in live)
             if n_model!=c.Esi:raise ValueError('block crowding count disagrees with compiler')
+            state['factor'] = c.Edi * n_model
             state['current']['blocks'].append(dict(block=hex(bb),weight=c.Edi,n_b=c.Esi,
                 n_model=n_model,
                 block_index=state['current']['block_order'].index(hex(bb)),
@@ -112,14 +135,40 @@ def trace(name, selector):
                        reads=[F.colour.operand(p,q) for q in F.chain(p,p.u32(c.Ecx+0x18))],
                        writes=[F.colour.operand(p,q) for q in F.chain(p,p.u32(c.Ecx+0x1c))])
             state['current']['operands'].append(event)
-            ret=p.u32(c.Esp);pending.setdefault(ret,[]).append(('benefit',event));p.arm(ret)
-    obj=F.owned_run(dest,(freelist.SNAPSHOT,),hit)
-    result=F.finish(name,selector,obj,True)
+            def finish(q, ctx):
+                event['observed'] = F.signed(ctx.Eax)
+                event['ok'] = event['predicted'] is None or event['predicted'] == event['observed']
+
+            replay.at_return(p.process, c, finish)
+        elif a == LIVE_BENEFIT:
+            state['live_benefit'] = F.signed(p.u32(c.Eax + 0x18))
+        elif a in (POSITIVE, NEGATIVE, LIVE_POSITIVE):
+            old = p.u32(c.Eax + 0xc)
+            if a == NEGATIVE:
+                expected, actual = -state['factor'], -c.Edx
+            else:
+                benefit = (state['live_benefit'] if a == LIVE_POSITIVE
+                           else F.signed(p.u32(c.Eax + 0x18)))
+                expected = state['factor'] * benefit
+                actual = (c.Edi if a == POSITIVE else c.Esi) - old
+            expected, actual = (F.signed(v & 0xffffffff) for v in (expected, actual))
+            state['current']['writes'].append(dict(lr=p.u32(c.Eax + 0x1c), site=hex(a),
+                                                   predicted=expected, observed=actual,
+                                                   ok=expected == actual))
+
+    result=replay.run(points, hit)
     state.pop('current',None);result.update(trace=state)
     result['checks']=sum(len(p.get('checks',[])) for p in state['passes'])
     result['mismatches']=sum(not c['ok'] for p in state['passes'] for c in p.get('checks',[]))
-    result['operand_checks']=sum(len(p['operands']) for p in state['passes'])
+    result['operand_checks']=sum(c['predicted'] is not None
+                                 for p in state['passes'] for c in p['operands'])
     result['operand_mismatches']=sum(not c['ok'] for p in state['passes'] for c in p['operands'])
+    for key in ('checks', 'operands', 'writes', 'pooled_reads'):
+        for data in state['passes']:
+            errors.extend(dict(check=key, pass_index=data['pass_index'], **row)
+                          for row in data[key] if not row['ok'])
+    result.update(errors=errors, write_checks=sum(len(p['writes']) for p in state['passes']),
+                  pooled_read_checks=sum(len(p['pooled_reads']) for p in state['passes']))
     return result
 
 def main():
@@ -130,5 +179,5 @@ def main():
         print('PASS',p['pass_index'],'blocks',len(p['blocks']),'checks',len(p.get('checks',[])))
         for c in p.get('checks',[]):
             if c['kind']==13 or not c['ok']:print(json.dumps(c))
-    if r['mismatches'] or r['operand_mismatches']:raise SystemExit('per-block/operand model mismatch')
+    if r['errors']:raise SystemExit('cost model mismatch')
 if __name__=='__main__':main()

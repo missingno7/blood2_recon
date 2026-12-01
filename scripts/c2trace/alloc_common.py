@@ -105,8 +105,8 @@ def owned_run(cap, breakpoints, callback):
         if retained:k.CloseHandle(retained)
         os.chdir(previous)
 
-def finish(name, selector, obj, unperturbed):
-    cap,meta,module=load(name)
+def finish(name, selector, obj, unperturbed, suite="engine"):
+    cap,meta,module=blood._load_capture(name, suite=suite)
     base=blood._object_functions(meta['object']);cur=blood._object_functions(obj)
     symbol=blood.resolve_symbol(selector,list(base))
     equal=base==cur
@@ -118,7 +118,7 @@ def finish(name, selector, obj, unperturbed):
     object_equal=captured==replayed
     if unperturbed and (not equal or not object_equal):raise ValueError('unperturbed COFF differs from capture (excluding timestamp only)')
     # capture-micro has no module: no native image to compare (payload hash only).
-    native=blood._compare(cap,meta,module,symbol,obj) if module else None
+    native=blood._compare(cap,meta,module,symbol,obj,suite=suite) if module else None
     original=base[symbol];current=cur.get(symbol,b'')
     changes=[i for i in range(max(len(original),len(current))) if original[i:i+1]!=current[i:i+1]]
     return dict(capture=name,object=str(obj),symbol=symbol,module=module,
