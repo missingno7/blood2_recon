@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":["impl_common.obj!?ic_AlignRotation@@YAXPAUDRotation_t@@PAV?$_CVector@M@@1@Z","impl_common.obj!?Apply@?$_CMatrix@M@@QAEXAAV1@0@Z"],"losses":[]},"Server.dll":{"gains":[],"losses":[]}}}

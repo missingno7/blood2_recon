@@ -1412,6 +1412,7 @@ game_serialize.obj	?sm_SaveInterlinks@@YAXPAVCServerMgr@@PAVDObject@@PAVDStream@
 game_serialize.obj	?sm_SaveObjectData@@YAXPAVCServerMgr@@PAVDObject@@PAVDStream@@K@Z	0x25a20	1248	EXACT_MATCH	recon/engine/units/engine_avp2/game_serialize.cpp
 game_serialize.obj	?sm_SaveObjects@@YAXPAVCServerMgr@@PAVDStream@@PAUObjectList_t@@KK@Z	0x25710	784	EXACT_MATCH	recon/engine/units/engine_avp2/game_serialize.cpp
 geomroutines_includes.obj	?gr_SetupTransformation@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@@Z	0x272a0	576	EXACT_MATCH	recon/engine/DE/Shared/geomroutines_includes.cpp
+impl_common.obj	?Apply@?$_CMatrix@M@@QAEXAAV1@0@Z	0x2c380	736	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?CreateMessage@SharedCommonLT@@UAEKAAPAVLMessage@@@Z	0x28070	48	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?GetAcceleration@PhysicsLT@@UAEKPAVDObject@@PAV?$_CVector@M@@@Z	0x28270	112	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?GetForceIgnoreLimit@PhysicsLT@@UAEKPAVDObject@@AAM@Z	0x28150	96	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
@@ -1432,6 +1433,7 @@ impl_common.obj	?SetObjectMass@PhysicsLT@@UAEKPAVDObject@@M@Z	0x28340	80	EXACT_M
 impl_common.obj	?SetupEuler@SharedCommonLT@@UAEKAAUDRotation_t@@MMM@Z	0x28050	32	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ci_GetSphereBSPStatus@@YAHPAUNode_t@@PAV?$_CVector@M@@M@Z	0x288d0	176	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ci_IsPointInsideBSP@@YAHPAUNode_t@@PAV?$_CVector@M@@@Z	0x28980	96	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
+impl_common.obj	?ic_AlignRotation@@YAXPAUDRotation_t@@PAV?$_CVector@M@@1@Z	0x2ba60	608	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_BuildFrameOfReference@@YAXPAV?$_CVector@M@@0000@Z	0x287b0	288	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_EncodeCompressRotation@@YAXPAUDRotation_t@@PAUCompRot@@@Z	0x2a8c0	848	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_EncodeCompressWorldPosition@@YAXPAUCompWorldPos@@PAV?$_CVector@M@@PAUMainWorld_t@@@Z	0x2a400	128	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
