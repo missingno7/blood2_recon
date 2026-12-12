@@ -2114,6 +2114,7 @@ serverde_impl.obj	?si_Parse@@YAHPADPAPAD01PAH@Z	0xaf60	48	EXACT_MATCH	recon/engi
 serverde_impl.obj	?si_PingObjects@@YAXPAVDObject@@@Z	0x53880	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_PlaySound@@YAKPAUPlaySoundInfo_t@@@Z	0x52330	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_RandomScale@@YAMM@Z	0x51b10	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
+serverde_impl.obj	?si_RecurseAndFindObjectsInCone@@YAXPAUFastNode_t@@@Z	0x50db0	832	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_RecurseAndFindObjectsInSphere@@YAXPAUFastNode_t@@@Z	0x507c0	432	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_RelinquishList@@YAXPAUObjectList_t@@@Z	0x4f890	64	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_RemoveAttachment@@YAKPAUHATTACHMENT_t@@@Z	0x526d0	480	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp

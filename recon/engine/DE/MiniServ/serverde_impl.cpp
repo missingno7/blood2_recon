@@ -182,6 +182,10 @@ struct Node_t
     BYTE        m_Unk_0C[0x24 - 0xc];
     float       m_Radius;           // +0x24 (the root node's bounding radius)
 };
+// OURS: layout of the plane referenced by Node_t and the point tests.
+LT1_CHECKOFFSET(DPlane, m_Dist, 0xc)
+LT1_CHECKSIZE(DPlane, 0x10)
+
 struct FastNode_t
 {
     DLink       m_Objects;          // +0x00 objects in this node (m_pData = DObject)
@@ -339,16 +343,9 @@ typedef struct PropEntry_t
 #define SIFLAG_PLAYINGDEMO      (1<<2)  // CServerMgr::m_InternalFlags (as s_record.cpp)
 #define SIFLAG_CACHING          (1<<4)
 
-// The animation tracker's word flags (AnimTracker_t +0x1c; the Shogo 2.2 debug build reads a word).
-struct SIAnimTracker
-{
-    BYTE        m_Unk_00[0x1c];
-    D_WORD      m_Flags;            // +0x1c AT_
-};
-
 // Inline helpers (Shogo Linux ToModel cast; the tracker's current animation index and looping flag;
 // OURS: IsObjectInBsp, trk_SetLooping's name).
-inline void trk_SetLooping(SIAnimTracker *pTracker, DBOOL bLooping)
+inline void trk_SetLooping(AnimTracker *pTracker, DBOOL bLooping)
 {
     if(bLooping)
 				pTracker->m_Flags |= AT_LOOPING;
@@ -1701,19 +1698,12 @@ inline BOOL IsServerObject(DObject *pObj)
     return pObj->sd != NULL;
 }
 
-static float        s_ConeAngle;
-static DVector      *s_pConePos;
-static DVector      *s_pSpherePos;
-static ObjectList   *s_pFindList;
-static DVector      s_ConeCenter;
-static float        s_ConeCos;
-static DVector      s_ConeDir;
-static DVector      s_ConePoints[5];
-static float        s_ConeRadius;
-static float        s_SphereRadius;
-static float        s_SphereDiameter;
-static float        s_SphereRadiusSqr;
-static float        s_ConeDiameter;
+// OURS: names from Shogo Linux, declaration grouping inferred.
+static ObjectList   *g_pSphereTouchList;
+static DVector      *g_pSphereTouchPos;
+static float        g_SphereTouchRadius;
+static float        g_SphereTouchRadiusSqr;
+static float        g_SphereTouchRadiusTimes2;
 
 static void si_RecurseAndFindObjectsInSphere(FastNode_t *pNode)
 {
@@ -1723,7 +1713,7 @@ static void si_RecurseAndFindObjectsInSphere(FastNode_t *pNode)
     DLink *pCur;
     DObject *pObj;
     ObjectLink *pLink;
-    float dist;
+    float dist, distSqr;    // OURS: squared-distance local as at debug 0x518e4.
 
     pStackPos = nodeStack;
 
@@ -1744,23 +1734,24 @@ NextNode:
         if(!IsServerObject(pObj))
             break;
 
-        VEC_SUB(vTo, pObj->m_Pos, *s_pSpherePos);
-        if(VEC_MAGSQR(vTo) < pObj->m_Radius*s_SphereDiameter + pObj->m_Unk_64 + s_SphereRadiusSqr)
+        VEC_SUB(vTo, pObj->m_Pos, *g_pSphereTouchPos);
+        distSqr = VEC_MAGSQR(vTo);
+        if(distSqr < pObj->m_Radius*g_SphereTouchRadiusTimes2 + pObj->m_Unk_64 + g_SphereTouchRadiusSqr)
         {
             pLink = (ObjectLink*)sb_Allocate(&g_pServerMgr->m_ObjectLinkBank);
             pLink->m_hObject = pObj;
-            pLink->m_pNext = s_pFindList->m_pFirstLink;
-            s_pFindList->m_pFirstLink = pLink;
-            s_pFindList->m_nInList++;
+            pLink->m_pNext = g_pSphereTouchList->m_pFirstLink;
+            g_pSphereTouchList->m_pFirstLink = pLink;
+            g_pSphereTouchList->m_nInList++;
         }
     }
 
-    dist = DIST_TO_PLANE(*s_pSpherePos, *pNode->m_pNode->m_pPlane);
-    if(dist < -s_SphereRadius)
+    dist = DIST_TO_PLANE(*g_pSphereTouchPos, *pNode->m_pNode->m_pPlane);
+    if(dist < -g_SphereTouchRadius)
     {
         pNode = pNode->m_Sides[0];
     }
-    else if(dist > s_SphereRadius)
+    else if(dist > g_SphereTouchRadius)
     {
         pNode = pNode->m_Sides[1];
     }
@@ -1778,31 +1769,38 @@ static ObjectList* si_FindObjectsTouchingSphere(DVector *pPosition, float radius
 {
     Counter cnt;
 
-    s_pFindList = (ObjectList*)sb_Allocate(&g_pServerMgr->m_ObjectListBank);
-    s_pFindList->m_nInList = 0;
-    s_pFindList->m_pFirstLink = NULL;
+    g_pSphereTouchList = (ObjectList*)sb_Allocate(&g_pServerMgr->m_ObjectListBank);
+    g_pSphereTouchList->m_nInList = 0;
+    g_pSphereTouchList->m_pFirstLink = NULL;
 
-    s_SphereRadiusSqr = radius * radius;
-    s_pSpherePos = pPosition;
-    s_SphereRadius = radius;
-    s_SphereDiameter = radius + radius;
+    g_SphereTouchRadiusSqr = radius * radius;
+    g_pSphereTouchPos = pPosition;
+    g_SphereTouchRadius = radius;
+    g_SphereTouchRadiusTimes2 = radius + radius;
 
     cnt_StartCounter(&cnt);
     si_RecurseAndFindObjectsInSphere(SIWORLD(g_pServerMgr->m_pWorld)->m_pWorldBsp->m_FastRoot);
     g_SphereFindTicks += cnt_EndCounter(&cnt);
-    g_SphereFindCount += s_pFindList->m_nInList;
+    g_SphereFindCount += g_pSphereTouchList->m_nInList;
 
-    return s_pFindList;
+    return g_pSphereTouchList;
 }
+
+// OURS: Shogo Linux 0x87a1c constructs direction, points, then center.
+static DVector      g_ConeDir;
+static DVector      g_ConePts[5];
+static DVector      g_ConeCenter;
+static DVector      *g_pConePos;
+static float        g_ConeAngle;
+static float        g_CosConeAngle;
+static float        g_ConeRadius;
+static float        g_ConeRadiusTimes2;
 
 inline BOOL si_AnyPointsOnFrontside(DVector *pPoints, int nPoints, DPlane *pPlane)
 {
-    float dot;
-
     while(nPoints--)
     {
-        dot = VEC_DOT(*pPoints, pPlane->m_Normal) - pPlane->m_Dist;
-        if(dot > 0.0f)
+        if(DIST_TO_PLANE(*pPoints, *pPlane) > 0.0f)
             return TRUE;
 
         pPoints++;
@@ -1811,18 +1809,11 @@ inline BOOL si_AnyPointsOnFrontside(DVector *pPoints, int nPoints, DPlane *pPlan
     return FALSE;
 }
 
-// TU context: the plane layout these tests read (OURS; see recon/engine/LOG.md).
-LT1_CHECKOFFSET(DPlane, m_Dist, 0xc)
-LT1_CHECKSIZE(DPlane, 0x10)
-
 inline BOOL si_AnyPointsOnBackside(DVector *pPoints, int nPoints, DPlane *pPlane)
 {
-    float dot;
-
     while(nPoints--)
     {
-        dot = VEC_DOT(*pPoints, pPlane->m_Normal) - pPlane->m_Dist;
-        if(dot < 0.0f)
+        if(DIST_TO_PLANE(*pPoints, *pPlane) < 0.0f)
             return TRUE;
 
         pPoints++;
@@ -1837,8 +1828,8 @@ static void si_RecurseAndFindObjectsInCone(FastNode_t *pNode)
     DLink *pCur;
     DObject *pObj;
     ObjectLink *pLink;
+    float dist, distSqr;    // OURS: locals inferred from Shogo debug 0x5215e and 0x520ac.
     DPlane *pPlane;
-    float dist;
 
     while(!(pNode->m_pNode->m_Flags & 3))
     {
@@ -1848,51 +1839,54 @@ static void si_RecurseAndFindObjectsInCone(FastNode_t *pNode)
             if(!IsServerObject(pObj))
                 break;
 
-            VEC_SUB(vTo, pObj->m_Pos, s_ConeCenter);
-            if(VEC_MAGSQR(vTo) < pObj->m_Radius*s_ConeDiameter + pObj->m_Unk_64 + s_ConeRadius)
+            VEC_SUB(vTo, pObj->m_Pos, g_ConeCenter);
+            distSqr = VEC_MAGSQR(vTo);
+            if(distSqr < pObj->m_Radius*g_ConeRadiusTimes2 + pObj->m_Unk_64 + g_ConeRadius)
             {
-	pLink = (ObjectLink*)sb_Allocate(&g_pServerMgr->m_ObjectLinkBank);
+                pLink = (ObjectLink*)sb_Allocate(&g_pServerMgr->m_ObjectLinkBank);
                 pLink->m_hObject = pObj;
-                pLink->m_pNext = s_pFindList->m_pFirstLink;
-                s_pFindList->m_pFirstLink = pLink;
-                s_pFindList->m_nInList++;
+                pLink->m_pNext = g_pSphereTouchList->m_pFirstLink;
+                g_pSphereTouchList->m_pFirstLink = pLink;
+                g_pSphereTouchList->m_nInList++;
             }
         }
 
         pPlane = pNode->m_pNode->m_pPlane;
-                if(DIST_TO_PLANE(s_ConeCenter, *pPlane) < -s_ConeRadius)
+        dist = DIST_TO_PLANE(g_ConeCenter, *pPlane);
+        if(dist < -g_ConeRadius)
         {
-            if(-VEC_DOT(s_ConeDir, pPlane->m_Normal) > s_ConeCos &&
-                si_AnyPointsOnBackside(s_ConePoints, 5, pPlane))
-		{
-			pNode = pNode->m_Sides[0];
-            }
-            else
+            if(-VEC_DOT(g_ConeDir, pPlane->m_Normal) > g_CosConeAngle &&
+                si_AnyPointsOnBackside(g_ConePts, 5, pPlane))
             {
-                return;
+                pNode = pNode->m_Sides[0];
+                continue;
             }
+            return;
         }
-        else
+        else if(dist > g_ConeRadius)
         {
-            if(DIST_TO_PLANE(s_ConeCenter, *pPlane) <= s_ConeRadius)
+            if(VEC_DOT(g_ConeDir, pPlane->m_Normal) > g_CosConeAngle &&
+                si_AnyPointsOnFrontside(g_ConePts, 5, pPlane))
             {
-                if(-VEC_DOT(s_ConeDir, pPlane->m_Normal) > s_ConeCos &&
-                    si_AnyPointsOnBackside(s_ConePoints, 5, pPlane))
-                {
-                    si_RecurseAndFindObjectsInCone(pNode->m_Sides[0]);
-                }
+                pNode = pNode->m_Sides[1];
+                continue;
             }
+            return;
+        }
 
-            if(VEC_DOT(s_ConeDir, pPlane->m_Normal) > s_ConeCos &&
-                si_AnyPointsOnFrontside(s_ConePoints, 5, pPlane))
-		{
-			pNode = pNode->m_Sides[1];
-            }
-            else
-            {
-                return;
-            }
+        if(-VEC_DOT(g_ConeDir, pPlane->m_Normal) > g_CosConeAngle &&
+            si_AnyPointsOnBackside(g_ConePts, 5, pPlane))
+        {
+            si_RecurseAndFindObjectsInCone(pNode->m_Sides[0]);
         }
+
+        if(VEC_DOT(g_ConeDir, pPlane->m_Normal) > g_CosConeAngle &&
+            si_AnyPointsOnFrontside(g_ConePts, 5, pPlane))
+        {
+            pNode = pNode->m_Sides[1];
+            continue;
+        }
+        return;
     }
 }
 
@@ -1902,15 +1896,15 @@ static ObjectList* si_FindObjectsTouchingCone(DVector *pPos, DVector *pDir, floa
     float fRadius, distSqr;
     int i;
 
-    s_pFindList = (ObjectList*)sb_Allocate(&g_pServerMgr->m_ObjectListBank);
-    s_pFindList->m_nInList = 0;
-    s_pFindList->m_pFirstLink = NULL;
+    g_pSphereTouchList = (ObjectList*)sb_Allocate(&g_pServerMgr->m_ObjectListBank);
+    g_pSphereTouchList->m_nInList = 0;
+    g_pSphereTouchList->m_pFirstLink = NULL;
 
-    s_pConePos = pPos;
-    VEC_COPY(s_ConeDir, *pDir);
-    VEC_NORM(s_ConeDir);
-    s_ConeAngle = angle;
-    s_ConeCos = (float)cos(angle);
+    g_pConePos = pPos;
+    VEC_COPY(g_ConeDir, *pDir);
+    VEC_NORM(g_ConeDir);
+    g_ConeAngle = angle;
+    g_CosConeAngle = (float)cos(angle);
 
     // The cone's end cap: four points around the end of the axis.
     VEC_SET(vUp, 0.0f, 1.0f, 0.0f);
@@ -1923,42 +1917,42 @@ static ObjectList* si_FindObjectsTouchingCone(DVector *pPos, DVector *pDir, floa
     fRadius = (float)tan(angle);
     VEC_MULSCALAR(vA, vForward, fRadius * dist);
     VEC_MULSCALAR(vB, vNewUp, fRadius * dist);
-    VEC_ADDSCALED(vEnd, *pPos, s_ConeDir, dist);
+    VEC_ADDSCALED(vEnd, *pPos, g_ConeDir, dist);
 
-    VEC_COPY(s_ConePoints[0], *pPos);
-    s_ConePoints[1].x = vEnd.x + vA.x + vB.x;
-    s_ConePoints[1].y = vEnd.y + vA.y + vB.y;
-    s_ConePoints[1].z = vEnd.z + vA.z + vB.z;
-    s_ConePoints[2].x = vEnd.x + vA.x - vB.x;
-    s_ConePoints[2].y = vEnd.y + vA.y - vB.y;
-    s_ConePoints[2].z = vEnd.z + vA.z - vB.z;
-    s_ConePoints[3].x = vEnd.x - vA.x - vB.x;
-    s_ConePoints[3].y = vEnd.y - vA.y - vB.y;
-    s_ConePoints[3].z = vEnd.z - vA.z - vB.z;
-    s_ConePoints[4].x = vEnd.x - vA.x + vB.x;
-    s_ConePoints[4].y = vEnd.y - vA.y + vB.y;
-    s_ConePoints[4].z = vEnd.z - vA.z + vB.z;
+    VEC_COPY(g_ConePts[0], *pPos);
+    g_ConePts[1].x = vEnd.x + vA.x + vB.x;
+    g_ConePts[1].y = vEnd.y + vA.y + vB.y;
+    g_ConePts[1].z = vEnd.z + vA.z + vB.z;
+    g_ConePts[2].x = vEnd.x + vA.x - vB.x;
+    g_ConePts[2].y = vEnd.y + vA.y - vB.y;
+    g_ConePts[2].z = vEnd.z + vA.z - vB.z;
+    g_ConePts[3].x = vEnd.x - vA.x - vB.x;
+    g_ConePts[3].y = vEnd.y - vA.y - vB.y;
+    g_ConePts[3].z = vEnd.z - vA.z - vB.z;
+    g_ConePts[4].x = vEnd.x - vA.x + vB.x;
+    g_ConePts[4].y = vEnd.y - vA.y + vB.y;
+    g_ConePts[4].z = vEnd.z - vA.z + vB.z;
 
     VEC_INIT(vSum);
     for(i=0; i < 5; i++)
     {
-        VEC_ADD(vSum, vSum, s_ConePoints[i]);
+        VEC_ADD(vSum, vSum, g_ConePts[i]);
     }
-    VEC_MULSCALAR(s_ConeCenter, vSum, 0.2f);
+    VEC_MULSCALAR(g_ConeCenter, vSum, 0.2f);
 
-    s_ConeRadius = 0.0f;
+    g_ConeRadius = 0.0f;
     for(i=0; i < 5; i++)
     {
-        distSqr = VEC_DISTSQR(s_ConeCenter, s_ConePoints[i]);
-        if(distSqr > s_ConeRadius)
-            s_ConeRadius = distSqr;
+        distSqr = VEC_DISTSQR(g_ConeCenter, g_ConePts[i]);
+        if(distSqr > g_ConeRadius)
+            g_ConeRadius = distSqr;
     }
 
-    s_ConeRadius = (float)sqrt(s_ConeRadius);
-    s_ConeDiameter = s_ConeRadius + s_ConeRadius;
+    g_ConeRadius = (float)sqrt(g_ConeRadius);
+    g_ConeRadiusTimes2 = g_ConeRadius + g_ConeRadius;
 
     si_RecurseAndFindObjectsInCone(SIWORLD(g_pServerMgr->m_pWorld)->m_pWorldBsp->m_FastRoot);
-    return s_pFindList;
+    return g_pSphereTouchList;
 }
 
 
@@ -3456,11 +3450,11 @@ static DDWORD si_GetModelPlaybackState(HOBJECT hObj)
 
 static void si_SetModelLooping(HOBJECT hObj, DBOOL bLoop)
 {
-    SIAnimTracker *pTracker;
+    AnimTracker *pTracker;
 
     if(hObj->m_ObjectType == OT_MODEL)
 {
-        pTracker = (SIAnimTracker*)&ToModel(hObj)->m_AnimTracker;
+        pTracker = &ToModel(hObj)->m_AnimTracker;
         if(((pTracker->m_Flags & AT_LOOPING) != 0) != (bLoop != 0))
 	{
             trk_SetLooping(pTracker, bLoop);
@@ -3471,11 +3465,11 @@ static void si_SetModelLooping(HOBJECT hObj, DBOOL bLoop)
 
 static DBOOL si_GetModelLooping(HOBJECT hObj)
 {
-    SIAnimTracker *pTracker;
+    AnimTracker *pTracker;
 
     if(hObj->m_ObjectType == OT_MODEL)
     {
-        pTracker = (SIAnimTracker*)&ToModel(hObj)->m_AnimTracker;
+        pTracker = &ToModel(hObj)->m_AnimTracker;
         return (pTracker->m_Flags & AT_LOOPING) != 0;
 }
 
