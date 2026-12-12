@@ -2234,6 +2234,7 @@ shellnet.obj	?ReadType@CPacket@@QAEEE@Z	0x2c300	128	EXACT_MATCH	recon/engine/uni
 shellnet.obj	?ReadType@CPacket@@QAEGG@Z	0x234d0	144	EXACT_MATCH	recon/engine/units/engine_avp2/shellnet.cpp
 shellnet.obj	?ReadType@CPacket@@QAEKK@Z	0x23560	128	EXACT_MATCH	recon/engine/units/engine_avp2/shellnet.cpp
 shellnet.obj	?ReadType@CPacket@@QAEMM@Z	0x5cda0	128	EXACT_MATCH	recon/engine/units/engine_avp2/shellnet.cpp
+shellnet.obj	?RelightWorldPoints@@YAXPAUWorldBsp_t@@PAUFogTable_t@@@Z	0x5c0d0	656	EXACT_MATCH	recon/engine/units/engine_avp2/shellnet.cpp
 shellnet.obj	?SendGoodbye@CClientShell@@QAEXXZ	0x5cd10	96	EXACT_MATCH	recon/engine/units/engine_avp2/shellnet.cpp
 shellnet.obj	?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z	0xafa0	96	EXACT_MATCH	recon/engine/units/engine_avp2/shellnet.cpp
 shellnet.obj	?SwitchModelAnim@@YAKPAVCClientShell@@PAUModelInstance_t@@KKHH@Z	0x5a320	288	EXACT_MATCH	recon/engine/units/engine_avp2/shellnet.cpp

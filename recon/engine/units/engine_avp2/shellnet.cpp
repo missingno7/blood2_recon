@@ -1291,65 +1291,9 @@ static DRESULT OnPortalFlagsPacket(CClientShell *pShell, CPacket *pPacket)
 }
 
 
-// Trilinear lookup of the fog table at a point (0-255).
-inline DBYTE w_DoFogLookup(FogTable *pTable, DVector *pPos)
-{
-	DVector pos;
-	int ix, iy, iz;
-	DBYTE *pData;
-	float c[8], xVal[4], yVal[2];
-
-	pos.x = (pPos->x - pTable->m_Min.x) * (1.0f / FOGTABLE_SPACING);
-	pos.y = (pPos->y - pTable->m_Min.y) * (1.0f / FOGTABLE_SPACING);
-	pos.z = (pPos->z - pTable->m_Min.z) * (1.0f / FOGTABLE_SPACING);
-
-	ix = (int)pos.x;
-	iy = (int)pos.y;
-	iz = (int)pos.z;
-
-	pos.x -= (float)floor(pos.x);
-	pos.y -= (float)floor(pos.y);
-	pos.z -= (float)floor(pos.z);
-
-	pData = &pTable->m_pData[iz*pTable->m_ZStride + iy*pTable->m_SizeX + ix];
-	c[0] = pData[0];
-	c[1] = pData[1];
-	c[2] = pData[pTable->m_SizeX];
-	c[3] = pData[pTable->m_SizeX+1];
-	pData += pTable->m_ZStride;
-	c[4] = pData[0];
-	c[5] = pData[1];
-	c[6] = pData[pTable->m_SizeX];
-	c[7] = pData[pTable->m_SizeX+1];
-
-	xVal[0] = c[0] + (c[1] - c[0]) * pos.x;
-	xVal[1] = c[2] + (c[3] - c[2]) * pos.x;
-	xVal[2] = c[4] + (c[5] - c[4]) * pos.x;
-	xVal[3] = c[6] + (c[7] - c[6]) * pos.x;
-	yVal[0] = xVal[0] + (xVal[1] - xVal[0]) * pos.y;
-	yVal[1] = xVal[2] + (xVal[3] - xVal[2]) * pos.y;
-	return (DBYTE)(yVal[0] + (yVal[1] - yVal[0]) * pos.z);
-}
-
-
-static void RelightWorldPoints(WorldBsp *pWorld, FogTable *pTable)
-{
-	DDWORD i, j;
-	WorldPoly *pPoly;
-	WorldVertex *pVert;
-
-	for(i=0; i < pWorld->m_nPolies; i++)
-	{
-		pPoly = pWorld->m_Polies[i];
-		for(j=0; j < pPoly->m_nVertices; j++)
-		{
-			pVert = &pPoly->m_Vertices[j];
-			pVert->m_FogVal = w_DoFogLookup(pTable, pVert->m_pPoint);
-		}
-	}
-}
-
-
+// OURS: LT1 header split inferred. Set/Get before lookup follow the light
+// table API in the Johnson tools de_mainworld.h. Shogo Mac emits the
+// sampler immediately after RelightWorldPoints (0xab28c, 0xab358).
 inline void w_SetFogTableVal(FogTable *pTable, DDWORD x, DDWORD y, DDWORD z, DBYTE val)
 {
 	pTable->m_pData[z*pTable->m_ZStride + y*pTable->m_SizeX + x] = val;
@@ -1359,6 +1303,68 @@ inline void w_SetFogTableVal(FogTable *pTable, DDWORD x, DDWORD y, DDWORD z, DBY
 inline DBYTE w_GetFogTableVal(FogTable *pTable, DDWORD x, DDWORD y, DDWORD z)
 {
 	return pTable->m_pData[z*pTable->m_ZStride + y*pTable->m_SizeX + x];
+}
+
+
+inline DBYTE w_DoFogLookup(FogTable *pTable, DVector *pPos);
+
+static void RelightWorldPoints(WorldBsp *pWorld, FogTable *pTable)
+{
+	DDWORD i, j;
+	WorldPoly *pPoly;
+
+	for(i=0; i < pWorld->m_nPolies; i++)
+	{
+		pPoly = pWorld->m_Polies[i];
+		for(j=0; j < pPoly->m_nVertices; j++)
+		{
+			pPoly->m_Vertices[j].m_FogVal = w_DoFogLookup(pTable, pPoly->m_Vertices[j].m_pPoint);
+		}
+	}
+}
+
+
+// Trilinear fog lookup (0-255). OURS names after the LT1 w_DoLightLookup.
+// Shogo Mac 0xab448..0xab684 weights Y pairs first, then X and finally Z.
+inline DBYTE w_DoFogLookup(FogTable *pTable, DVector *pPos)
+{
+	DBYTE *pBase;
+	DVector fSamplePt, inv;
+	int grid[3];
+	float samples[8], ySamples[2], xySamples[2];
+
+	VEC_SUB(fSamplePt, *pPos, pTable->m_Min);
+	VEC_MULSCALAR(fSamplePt, fSamplePt, (1.0f / FOGTABLE_SPACING));
+
+	grid[0] = (int)fSamplePt.x;
+	grid[1] = (int)fSamplePt.y;
+	grid[2] = (int)fSamplePt.z;
+
+	fSamplePt.x -= (float)floor(fSamplePt.x);
+	fSamplePt.y -= (float)floor(fSamplePt.y);
+	fSamplePt.z -= (float)floor(fSamplePt.z);
+	inv.x = 1.0f - fSamplePt.x;
+	inv.y = 1.0f - fSamplePt.y;
+	inv.z = 1.0f - fSamplePt.z;
+
+	pBase = &pTable->m_pData[grid[0] + grid[1]*pTable->m_SizeX + grid[2]*pTable->m_ZStride];
+	samples[0] = pBase[pTable->m_SizeX];
+	samples[1] = pBase[pTable->m_SizeX+1];
+	samples[2] = pBase[0];
+	samples[3] = pBase[1];
+	pBase += pTable->m_ZStride;
+	samples[4] = pBase[pTable->m_SizeX];
+	samples[5] = pBase[pTable->m_SizeX+1];
+	samples[6] = pBase[0];
+	samples[7] = pBase[1];
+
+	ySamples[0] = inv.y*samples[2] + fSamplePt.y*samples[0];
+	ySamples[1] = inv.y*samples[3] + fSamplePt.y*samples[1];
+	xySamples[0] = inv.x*ySamples[0] + fSamplePt.x*ySamples[1];
+	ySamples[0] = inv.y*samples[6] + fSamplePt.y*samples[4];
+	ySamples[1] = inv.y*samples[7] + fSamplePt.y*samples[5];
+	xySamples[1] = inv.x*ySamples[0] + fSamplePt.x*ySamples[1];
+	return (DBYTE)(inv.z*xySamples[0] + fSamplePt.z*xySamples[1]);
 }
 
 
