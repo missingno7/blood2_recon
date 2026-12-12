@@ -50,6 +50,7 @@
 //   EXACT_BINARY_RECONSTRUCTION  CoolFontCursor::SetColor                 [msvc5_sp3,msvc5_rtm] cshell:no
 // ---- END PROVENANCE ----
 
+#include <stdio.h>
 #include <string.h>
 #include "coolfont.h"
 

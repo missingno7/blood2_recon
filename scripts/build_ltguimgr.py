@@ -2,7 +2,7 @@
 
 Usage:
   python scripts/build_ltguimgr.py --tree assets/blood2src [--tag pristine] [--tc msvc5_sp3]
-  python scripts/build_ltguimgr.py --tree build/src/b2_21  [--tag b2_21]  [--tc msvc5_rtm]
+  python scripts/build_ltguimgr.py --tree build/src/b2_21  [--tag b2_21]  [--tc msvc5_sp3]
   options: --rev release|b2_21   source revision (default: b2_21 if the tree is build/src/b2_21,
                                  else release); b2_21 defines LTGUIMGR_REV_B2_21
            --flags "..."         override compile flags
@@ -26,9 +26,9 @@ Recovered settings (evidence in recon/ltguimgr/*.cpp headers and the objcompare 
   * /YX creates a fresh automatic PCH per TU by default. The historical cache filenames are unknown.
   * lib.exe gets the objects as .\\Release\\<Name>.obj in reverse alphabetical order (the original
     member order and names).
-  * back end: the released library was produced by a VC5 C2.EXE that is neither RTM nor SP2/SP3
-    (some functions only reproduce with msvc5_rtm, others only with msvc5_sp3); the shipping CShell
-    2.1 copy reproduces best with msvc5_rtm.  Build with both: --tc msvc5_sp3,msvc5_rtm.
+  * SP3 reproduces the order of all 219 public code symbols in the archive and all
+    measured shipping CShell functions with the b2_21 source revision and historical
+    linker host. The original compiler service pack is not uniquely identified.
 """
 import argparse, os, shutil, subprocess, sys
 

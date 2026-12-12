@@ -38,7 +38,17 @@
 // ---- END PROVENANCE ----
 //////////////////////////////////////////////////////////////////////
 
+#ifdef LTGUIMGR_REV_B2_21
+// Reconstructed shipping dependencies. The later archive sees the full umbrella.
+#include "coolfont.h"
+#include "LTGUIFont.h"
+#include "LTGUICommandHandler.h"
+#include "LTGUIFadeColorCtrl.h"
+#include "LTGUIEditCtrl.h"
+#include "Memory.h"
+#else
 #include "ltguimgr.h"
+#endif
 #include "vkdefs.h"
 
 //////////////////////////////////////////////////////////////////////

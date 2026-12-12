@@ -372,7 +372,7 @@ def main(argv):
     ap.add_argument('--out', help='diagnostic report path inside --lane-dir')
     ap.add_argument('--patch-backend', choices=('patch', 'git'), default='patch',
                     help='Git is an exploratory fallback for private diagnostics only')
-    ap.set_defaults(dx='dx6sdk', rebuild_libraries=True, released_ltguimgr=False, ltguimgr_tc='msvc5_rtm')
+    ap.set_defaults(dx='dx6sdk', rebuild_libraries=True, released_ltguimgr=False, ltguimgr_tc='msvc5_sp3')
     a = ap.parse_args(argv)
     if not re.fullmatch(r'[a-zA-Z0-9_-]+', a.series):
         ap.error('invalid series name')
