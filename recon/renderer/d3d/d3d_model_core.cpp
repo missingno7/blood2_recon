@@ -324,7 +324,8 @@ struct OursAnimTracker
 #ifndef D3D_SDK242
     // SIBLING_SOURCE_GUIDED: LTAnimTracker::GetModel returns m_TimeRef.m_pModel in the released Jupiter
     // ltanimtracker.h. The B2 tracker record is still the measured flattened view above (model at +0x14).
-    // Shogo Mac r_DrawModelObject also reads this pointer through the just-published tracker.
+    // Shogo Mac r_DrawModelObject reads this pointer through the just-published tracker.
+    // OURS retail expression obtains that same tracker from the object for both accesses.
     OursModelData *GetModel() { return model; }
 #endif
     uint8 unknown18[8];
@@ -763,19 +764,13 @@ static int r_SizeAllLists()
 }
 
 // SIBLING_GUIDED: Shogo Linux glx.ren r_TransformLightDirs (static there): the model light direction into camera
-// space, then into every node's space as a 1024-scale vector (B2: one direction, one output list). Inline here (OURS
-// inference): as a plain static helper its expansion costs 297 > the 230 -Qip limit and stays a call, while native
-// expands it; as an inline clone it reproduces native's inline-argument group and the inverse-view/temp packets.
-// The light direction is a float array (OURS spelling; the released inline helpers take a DVector view of it).
-// Measured with the CSE region trace (2026-11-01): indexed stores and loads give native's x, z, y negation order and
-// the product rows that start with the operand already on the FP stack (z, then y, y); DVector member stores give
-// x, y, z and x-first products, in any statement order. Remaining retail residue: the lightDir array base stays
-// entry-hoisted. GetModel's argument lowering now ranks transform before lightDir; delta/lightDir remain swapped
-// (27 displacement bytes). A two-operation CSE window shift from the previous direct-field entry would place
-// the hoisted base after delta too; eliminating hoisting is therefore not a necessary condition.
-inline void r_TransformLightDirs()
+// space, then into every node's space as a 1024-scale vector (B2 has one direction and one output list).
+// OURS inference. With local negation the static helper cost 297, above the 230 -Qip limit. Native expands
+// the transform. Here the caller supplies the negated direction and the helper uses the released vector math.
+// Indexed stores in the caller give native's x, z, y negation order and z, y, y first operands in the products.
+// Direct vector component stores instead give x, y, z and x-first products (CSE trace, 2026-11-01).
+inline void r_TransformLightDirs(DVector *lightDir)
 {
-    float lightDir[3];
     DVector nodeDir;
     DVector *pNodeDir = &nodeDir;   // OURS: the node direction's early reference (ICL-LOC-05), native frame order: light direction below it
     DMatrix *pPose;
@@ -783,15 +778,12 @@ inline void r_TransformLightDirs()
     uint32 i;
     float mag;
 
-    lightDir[0] = -ours_ModelLightDirection.x;
-    lightDir[1] = -ours_ModelLightDirection.y;
-    lightDir[2] = -ours_ModelLightDirection.z;
-    MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, (DVector *)lightDir);
+    MatVMul_InPlace_3x3(&g_ViewParams.m_mInvView, lightDir);
     pScratch = (int *)ours_ModelNormalScratch[0];
     pPose = (DMatrix *)ours_ModelPoseCurrent;
     for(i=ours_ModelCurrentData->countCC; i; i--)
     {
-        MatVMul_Transposed3x3(pNodeDir, pPose, (DVector *)lightDir);
+        MatVMul_Transposed3x3(pNodeDir, pPose, lightDir);
         mag = (float)sqrt(VEC_MAGSQR(nodeDir));
         if(mag < 0.0001f || mag > 10000.0f)
         {
@@ -820,29 +812,27 @@ inline void r_TransformLightDirs()
 // quaternion expansion, so the -Qip pass-1 budget keeps the view and full-transform MatMul expansions while the
 // inverse-view product stays a call, as native), g_pDirTransforms published before the clip-path MatMul, and the
 // warble/env-map callback selection. Native's g_DirTransformsSize, g_DirTransforms, g_pDirTransforms and
-// g_NormalTransformsSize are unit statics (glx GOTOFF): file-local in the retail one-object unit. Known residue
-// (measured, 2026-11-01): the instruction sequence equals native (1,229 instructions); the light direction array's
-// frame slot now sorts between the object transform and delta (native: transform, delta, lightDir), leaving 27
-// differing displacement bytes, all on delta and lightDir. Every other packet and the instruction order match.
+// g_NormalTransformsSize are unit statics (glx GOTOFF): file-local in the retail one-object unit.
+// OURS reconstruction (ICL-LOC-04/05, retail). The nested tracker access raises the operation ID of the
+// hoisted light array base. Its vector address at transform setup then determines the slot, after delta and
+// before invViewTransform. The local type and helper boundary are inferred from code generation.
 static void ours_DrawModelBody(LTObject *object)
 {
     DMatrix transform;
     DMatrix *pTransform;
     DMatrix invViewTransform;
     DMatrix finalTransform;
-    DVector delta, lightDir, nodeDir;
+    DVector delta;
+    struct OursLightDir { float v[3]; } lightDir;  // OURS indexed storage for the vector
     OursModelAnim *pPrevAnim, *pCurAnim;
-    float nearTier, farTier, step, mag;
-    DMatrix *pPose;
-    int *pScratch;
-    uint32 i;
+    float nearTier, farTier, step;
     uint8 *pHidden;
 
-    ours_ModelCurrentTracker = &object->tracker;
+    ours_ModelCurrentTracker = ours_TrackerFromObject(object);
 #ifdef D3D_SDK242
     ours_ModelCurrentData = object->tracker.model;
 #else
-    ours_ModelCurrentData = ours_ModelCurrentTracker->GetModel();
+    ours_ModelCurrentData = ours_TrackerFromObject(object)->GetModel();
 #endif
     ours_ModelCurrentObject = object;
     if((g_CV_EnvMapAll || (object->flags & 0x20)) && g_CV_EnvMapEnable && g_pStruct->m_pEnvMapTexture)
@@ -900,6 +890,7 @@ static void ours_DrawModelBody(LTObject *object)
 
     // The object transform, then the handedness change (negated third column).
     pTransform = &transform;
+    DVector *pLightDir = (DVector *)&lightDir;  // OURS vector view
     d3d_SetupTransformation(&ours_ModelCurrentObject->position, (float *)&ours_ModelCurrentObject->rotation,
         &ours_ModelCurrentObject->scale, pTransform);
     transform.m[0][2] = -transform.m[0][2];
@@ -940,7 +931,10 @@ static void ours_DrawModelBody(LTObject *object)
         ours_ModelCurrentTracker->currentFrame, ours_ModelCurrentTracker->blend, &finalTransform,
         (DMatrix *)ours_ModelCurrentData->arrayC8);
 
-    r_TransformLightDirs();
+    lightDir.v[0] = -ours_ModelLightDirection.x;
+    lightDir.v[1] = -ours_ModelLightDirection.y;
+    lightDir.v[2] = -ours_ModelLightDirection.z;
+    r_TransformLightDirs(pLightDir);
 
     ours_FillDwords(ours_ModelNodeVisibility, 0x01010101, ours_ModelCurrentData->count90);
     if(ours_ModelCurrentObject->hiddenNodes)

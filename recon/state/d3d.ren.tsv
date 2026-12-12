@@ -136,6 +136,7 @@ d3d_model_core.obj	?d3d_ModelTerm@@YAXXZ	0x12b10	224	EXACT_MATCH	recon/renderer/
 d3d_model_core.obj	?d3d_ResetModelWarble@@YAXXZ	0x10cd0	64	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?d3d_TransformModelVert@@YIXPAV?$_CVector@M@@PAVTLVertex@@PAUDMatrix@@@Z	0x10c50	128	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?d3d_TransformModelVertWarble@@YIXPAV?$_CVector@M@@PAVTLVertex@@PAUDMatrix@@@Z	0x10d10	208	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
+d3d_model_core.obj	?ours_DrawModelBody@@YAXPAULTObject@@@Z	0x11230	4944	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_InvokeModelHook_010630@@YAXXZ	0x10630	80	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_IsModelVisible@@YAHPAULTObject@@PAK@Z	0x12580	240	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
 d3d_model_core.obj	?ours_ModelHookDispatch@@YAXPAX00@Z	0x10e70	928	EXACT_MATCH	recon/renderer/d3d/d3d_model_core.cpp
