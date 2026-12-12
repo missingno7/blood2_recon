@@ -625,13 +625,18 @@ static DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 	DDWORD destPitch, DRect *pSrcRect, DRect *pDestRect)
 {
 	WORD *pMaskData;
-	DDWORD y, width, height, maskMaskX, maskMaskY;
+	DDWORD y, width, height;
+	DDWORD maskX, maskMaskX, maskMaskY;
 	DDWORD maskPitch;
 
 	width = (DDWORD)(pSrcRect->right - pSrcRect->left);
 	height = (DDWORD)(pSrcRect->bottom - pSrcRect->top);
 
-	if(!g_pMask || g_pMask->m_Width > 256 || g_pMask->m_Height > 256)
+	if(!g_pMask)
+		RETURN_ERROR(1, MaskedDraw, DE_INVALIDPARAMS);
+	if(g_pMask->m_Width > 256)
+		RETURN_ERROR(1, MaskedDraw, DE_INVALIDPARAMS);
+	if(g_pMask->m_Height > 256)
 		RETURN_ERROR(1, MaskedDraw, DE_INVALIDPARAMS);
 
 	maskMaskX = g_MaskLookup[g_pMask->m_Width];
@@ -640,24 +645,34 @@ static DDWORD cis_MaskedDraw(WORD *pSrc, WORD *pDest, DDWORD srcPitch,
 		RETURN_ERROR(1, MaskedDraw, DE_INVALIDPARAMS);
 
 	pMaskData = cis_LockSurface(g_pMask, maskPitch);
-	if(!pMaskData)
-		RETURN_ERROR(1, MaskedDraw, LT_ERROR);
-
-	for(y = 0; y < height; ++y)
+	if(pMaskData)
 	{
-		WORD *pSrcLine = pSrc + (pSrcRect->top + y) * srcPitch + pSrcRect->left;
-		WORD *pDestLine = pDest + (pDestRect->top + y) * destPitch + pDestRect->left;
-		WORD *pMaskLine = pMaskData + (((pSrcRect->top + y) & maskMaskY) * maskPitch);
-		DDWORD x, maskX = (DDWORD)pSrcRect->left;
+		pSrc += pSrcRect->left + pSrcRect->top * srcPitch;
+		pDest += pDestRect->left + pDestRect->top * destPitch;
 
-		for(x = 0; x < width; ++x, ++maskX)
+		for(y = 0; y < height; ++y)
 		{
-			if(pSrcLine[x] != g_TransparentColor.wVal)
-				pDestLine[x] = pMaskLine[maskX & maskMaskX];
-		}
-	}
+			WORD *pMaskLine = pMaskData + maskPitch * ((pSrcRect->top + y) & maskMaskY);
+			maskX = (DDWORD)pSrcRect->left;
+			// OURS: pointer names follow the adjacent transparent draw loop.
+			WORD *pSrcPos = pSrc;
+			WORD *pDestPos = pDest;
+			WORD *pSrcEnd = pSrcPos + width;
+			while(pSrcPos < pSrcEnd)
+			{
+				if(*pSrcPos != g_TransparentColor.wVal)
+					*pDestPos = pMaskLine[maskX & maskMaskX];
+				++maskX;
+				++pSrcPos;
+				++pDestPos;
+			}
 
-	cis_UnlockSurface(g_pMask);
+			pSrc += srcPitch;
+			pDest += destPitch;
+		}
+
+		cis_UnlockSurface(g_pMask);
+	}
 	return LT_OK;
 }
 
@@ -1754,17 +1769,16 @@ DDWORD cis_GetSurfaceMemory()
 {
 	GPOS pos;
 	CisSurface *pSurface;
-	DDWORD total, size;
+	DDWORD total;
 
 	total = 0;
 	for(pos=g_Surfaces; pos; )
 	{
 		pSurface = g_Surfaces.GetNext(pos);
 
-		size = sizeof(WORD) * pSurface->m_Width * pSurface->m_Height;
-		total += size;
+		total += pSurface->m_Width * pSurface->m_Height * 2;
 		if(pSurface->m_Flags & SURFFLAG_OPTIMIZED)
-			total += size;
+			total += pSurface->m_Width * pSurface->m_Height * 2;
 	}
 
 	return total;
