@@ -82,6 +82,14 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   The compiler and resource compiler use the existing toolchain environment. Explicit alternative
   linker toolchains and `B2_LINK_DIR` overrides retain their diagnostic behavior. For a fixed-source
   comparison, use `scripts/measure.py --stock-link-host` and `scripts/gate.py --compare-link-hosts`.
+- **[EVIDENCE, 2026-12-12, astra-object]** LTGUIMgr now builds with a fresh VC5 automatic
+  `/YX` cache per translation unit and a shared `/Zi` PDB. The control matched 198/219
+  released archive function positions, up from 45/219 without `/YX`, and gained 38 strict
+  names with zero name-level losses on each linker host across both CShell configurations.
+  Cross-TU cache reuse changes the emitted size of `LTGUIListCtrl::GetLastDisplayedIndex`
+  from the native 96 bytes to 112. The historical PCH filenames are unknown.
+  `--shared-pch` enables that reuse for diagnostics, with the mode recorded in the
+  measurement and gate reports.
 - **[EVIDENCE]** Rich counts/order are unchanged by this CRT switch: CShell has 456 unmarked
   modules, one Cvtres500 1668 module and one Linker510 7303 export object; Blood2sv has 889
   unmarked modules plus one Cvtres500 1668 module and no export stamp. Moving `.res` from

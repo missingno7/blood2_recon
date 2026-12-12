@@ -1,12 +1,14 @@
 """Journaled ordinary-source and ledger publication; fail-closed readers and concurrent-edit-safe recovery."""
-import base64, ctypes, json, os
+import base64, ctypes, json, os, re
 from pathlib import Path
 
 import agentlib as A
 
 ALLOWED_PREFIXES = ('recon/engine/', 'recon/renderer/', 'recon/drivers/', 'recon/libs/')
 ALLOWED_FILES = ('analysis/engine_recon_status.json',
-                 'analysis/renderer_recon_status.json', 'analysis/drivers_recon_status.json')
+                 'analysis/renderer_recon_status.json', 'analysis/drivers_recon_status.json',
+                 'analysis/match_status.json')
+GAME_PATCH_NAME = r'[0-9]{4}-[a-zA-Z0-9][a-zA-Z0-9_-]*\.patch'
 
 
 def safe(root, rel):
@@ -16,8 +18,11 @@ def safe(root, rel):
         raise ValueError('Unsafe journal path: %s' % rel)
     r = rel.as_posix()
     state_file = r.startswith('recon/state/') and rel.parent.as_posix() == 'recon/state' and rel.suffix == '.tsv'
-    if not (r.startswith(ALLOWED_PREFIXES) or r in ALLOWED_FILES or state_file):
+    game_patch = re.fullmatch(r'recon/patches/[a-zA-Z0-9_-]+/' + GAME_PATCH_NAME, r)
+    if not (r.startswith(ALLOWED_PREFIXES) or r in ALLOWED_FILES or state_file or game_patch):
         raise ValueError('Path outside the publishable set: %s' % r)
+    if (game_patch or r == 'analysis/match_status.json') and (Path(root).resolve() / rel) != p:
+        raise ValueError('Redirected game publication path: %s' % r)
     return p
 
 
@@ -72,8 +77,13 @@ def publish(changes, root=None, journal=None, failpoint=None):
         rows.append({'path': Path(rel).as_posix(), 'before': _b(before), 'after': _b(after)})
     A.atomic_bytes(journal, json.dumps({'pid': os.getpid(), 'files': rows}).encode())
     try:
-        for p, _, after in files:
-            _write(p, after)
+        for p, before, after in files:
+            if _read(p) != before:
+                raise RuntimeError('Canonical file changed during commit: %s' % p)
+            if before is None and after is not None and p.relative_to(root).parts[:2] == ('recon', 'patches'):
+                A.atomic_bytes(p, after, exclusive=True)
+            else:
+                _write(p, after)
             if failpoint:
                 failpoint(p.relative_to(root).as_posix())
         if any(_read(p) != after for p, _, after in files):
