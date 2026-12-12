@@ -2,6 +2,7 @@
 // AVP2 render.cpp supplies ancestry; native LT1 cache/palette/attachment/DLL ABI is authoritative.
 #define __CLIENTSHELL_METHODS__ // CClientMgr::InitConsole is used by this TU.
 #define __LT1_PACKET_MEMBERS__   // OURS: packet.h TU-context guard (full LT1 CPacket member set; Shogo Linux symbols)
+#include <string.h>
 #include "bdefs.h"
 #include "de_memory.h"
 #include "clientmgr_lt1.h"
@@ -11,7 +12,6 @@
 
 #include <stdio.h>
 #include <stdarg.h>
-#include <string.h>
 // Candidate Render.cpp fragment from the LT1 sys-cache initialization in AVP2/Jupiter.
 // Blood II target layout and owner are hypotheses; the routine is independently strict-matched.
 #include "dlink.h"

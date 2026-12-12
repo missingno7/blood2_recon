@@ -1722,6 +1722,7 @@ predict.obj	?pd_OnObjectRotate@@YAXPAVCClientShell@@PAVDObject@@PAUDRotation_t@@
 ratetracker.obj	??0RateTracker@@QAE@XZ	0x443d0	32	EXACT_MATCH	recon/libs/ratetracker/ratetracker.cpp
 ratetracker.obj	?Cycle@RateTracker@@QAEXXZ	0x44430	32	EXACT_MATCH	recon/libs/ratetracker/ratetracker.cpp
 ratetracker.obj	?Update@RateTracker@@QAEXM@Z	0x443f0	64	EXACT_MATCH	recon/libs/ratetracker/ratetracker.cpp
+render.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0x1d2d0	720	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?quat_ConvertToMatrix@@YAXPAMQAY03M@Z	0x44ca0	400	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_BindTexture@@YAXPAUSharedTexture@@@Z	0x45780	32	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_ConsolePrint@@YAXPADZZ	0x451b0	64	EXACT_MATCH	recon/engine/DE/win/render.cpp
