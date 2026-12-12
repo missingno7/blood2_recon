@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "suite": "renderer",
+  "base": {
+    "recon/renderer/manifest.json": "fb74729e370fd19fce2c5bb7ac8ed4e65ce9c3c9728ee41c3a9532ee0954f5ae"
+  },
+  "candidate_sha256": "4afaac9f2f16222792ac167e171fc09088145ce84859cb4ca22a2c16d2270996",
+  "ops": [
+    {
+      "op": "correct",
+      "module": "soft.ren",
+      "reason": "The ICL exception record and section-definition symbol name offset zero of one initialized contribution. Check the full pool, self and unwind targets, all inbound operands and the original ownership conflict. Retain both local names. Only matching code may become strict.",
+      "old": {
+        "tu": "recon/renderer/soft/soft_gradients_affine.cpp",
+        "object": "soft_gradients_affine.obj",
+        "symbol": "??0CGradientsAffine@@QAE@XZ",
+        "fact": [
+          "functions",
+          "??0CGradientsAffine@@QAE@XZ",
+          "0x77b0"
+        ],
+        "row": [
+          "CODEGEN_EQUIVALENT",
+          "0x77b0",
+          128
+        ]
+      },
+      "new": {
+        "tu": "recon/renderer/soft/soft_gradients_affine.cpp",
+        "object": "soft_gradients_affine.obj",
+        "symbol": "??0CGradientsAffine@@QAE@XZ",
+        "fact": [
+          "functions",
+          "??0CGradientsAffine@@QAE@XZ",
+          "0x77b0"
+        ],
+        "row": [
+          "EXACT_MATCH",
+          "0x77b0",
+          128
+        ]
+      },
+      "accepted": null,
+      "alias": {
+        "object": "soft_gradients_affine.obj",
+        "section": 6,
+        "offset": 0,
+        "names": [
+          ".data1",
+          "cppeh1.0.3"
+        ],
+        "rva": "0x63a80",
+        "size": 96,
+        "sha256": "fcec40ce5057c98c9d32ac4ffd358dce4b5059feb107c8dbf667e4742cbd9fd5"
+      },
+      "evidence": {
+        "idiom": "coff-section",
+        "native": {
+          "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+          "rva": "0x77b0",
+          "size": 128,
+          "sha256": "ef2cc703783cabe6599f352121859576f8cc6861e7aad0479eb3a5f1af88203f",
+          "prefix": "558bec6aff682078001064a100000000",
+          "suffix": "b8803a0610e9361b0200909090909090",
+          "highlow": [
+            "0x77b6",
+            "0x77f0",
+            "0x7821"
+          ],
+          "references": {
+            "0x77b0": [
+              [
+                "E8",
+                "0xc7fd"
+              ]
+            ],
+            "0x7830": [
+              [
+                "E8",
+                "0x7788"
+              ],
+              [
+                "E8",
+                "0xa0b6"
+              ]
+            ]
+          }
+        },
+        "caller": null,
+        "cases": [
+          [
+            "soft.ren",
+            "soft_gradients_affine.obj",
+            "??1CGradientsAffine@@UAE@XZ",
+            "EXACT_MATCH",
+            "0x7830",
+            144
+          ],
+          [
+            "soft.ren",
+            "soft_gradients_affine.obj",
+            "re:^\\?\\?_GCGradientsAffine@",
+            "EXACT_MATCH",
+            "0x7780",
+            48
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -73,10 +73,13 @@ def pin_tools(root, rev):
     d = Path(root) / '_pinned'
     d.mkdir(exist_ok=True)
     out = {}
-    for f in PINNED:
+    files = list(PINNED)
+    for f in files:
         r = subprocess.run(['git', '-c', 'safe.directory=' + str(A.ROOT), '-C', str(A.ROOT), 'show', '%s:scripts/%s' % (rev, f)], capture_output=True)
         if r.returncode:
             raise RuntimeError('cannot pin scripts/%s at %s: %s' % (f, rev, r.stderr.decode(errors='replace')))
+        if f == 'engverify.py' and b'import coff_alias' in r.stdout:
+            files.append('coff_alias.py')  # older pinned verifiers predate this dependency
         (d / f).write_bytes(r.stdout)
         out[f] = A.sha(r.stdout)
     return out
@@ -85,7 +88,7 @@ def pin_tools(root, rev):
 def tool_identity(root=None):
     """sha256 of the build_engine.py / engverify.py a build of ROOT uses (pinned copy or working tree)."""
     out = {}
-    for f in PINNED:
+    for f in (*PINNED, 'coff_alias.py'):
         p = Path(root) / '_pinned' / f if root and (Path(root) / '_pinned' / f).exists() else A.SCRIPTS / f
         out[f] = A.sha(p.read_bytes())
     return out

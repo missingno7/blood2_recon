@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import agentlib as A
 import correction as C
+import coff_alias
 import engverify
 import ledgercheck as L
 import promote as P
@@ -143,6 +144,23 @@ class TestCorrection(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'duplicate'):
             self.apply()
 
+    def test_alias_proposal_cannot_edit_or_relocate_a_row(self):
+        self.op['alias'] = dict(object=O, section=3, offset=0, names=['.data1', 'eh'], size=32,
+                                rva='0x2000', sha256='a'*64)
+        with self.assertRaisesRegex(ValueError, 'binding alone'):
+            self.apply()
+        self.op['evidence']['caller'] = None
+        self.op['old'] = dict(self.op['new'], row=['CODEGEN_EQUIVALENT', '0x1008', 8])
+        self.man['translation_units'][0]['functions'][M][S] = '0x1008'
+        man, _ = self.apply()
+        self.assertEqual(man['modules'][M]['coff_aliases'], [self.op['alias']])
+        for change in (dict(object='v.obj'), dict(offset=1), dict(names=['eh', 'eh']), dict(section=0)):
+            with patch.dict(self.op['alias'], change), self.assertRaisesRegex(ValueError, 'alias identity'):
+                self.apply()
+        self.man['modules'][M]['coff_aliases'] = [dict(self.op['alias'], object='v.obj', rva='0x2010')]
+        with self.assertRaisesRegex(ValueError, 'overlapping'):
+            self.apply()
+
     def test_stale_and_fabricated_evidence(self):
         for obj, key, wrong in [(self.value, 'candidate_sha256', ''), (self.op, 'accepted', [EXACT, '0x1008', 8]),
                 (self.op['old'], 'row', None), (self.op['old'], 'fact', None), (self.op, 'reason', ' '),
@@ -159,6 +177,106 @@ class TestCorrection(unittest.TestCase):
         self.caller.symbols[1]['name'] = 'another'
         with self.assertRaisesRegex(ValueError, 'caller identity'):
             self.review().check(self.build(self.new))
+
+    def fixed_fixture(self):
+        self.image.FILE_HEADER = SimpleNamespace(Characteristics=1)
+        self.image.OPTIONAL_HEADER = SimpleNamespace(ImageBase=0x400000, DATA_DIRECTORY=
+            [None]*5 + [SimpleNamespace(VirtualAddress=0, Size=0)])
+        self.caller.data = b'\x68' + bytes(4) + b'xyz'
+        self.caller.refs = [(1, 1, 6)]
+        self.image.sections[0].data = b'prefix__' + DATA + b'\x68' + struct.pack('<I', 0x401008) + b'xyz'
+        self.path.write_bytes(self.image.sections[0].data)
+        self.op['evidence']['native'] = C.Native(self.path).span(0x1008, 8, [0x1009])
+
+    def test_fixed_dir32_requires_original_operand_and_exact_fixup(self):
+        self.fixed_fixture()
+        proof = self.review().check(self.build(self.new))[0]
+        self.assertEqual(proof['caller_reference'], ['FIXED_DIR32', '0x1011', '08104000', S])
+        for refs in ([], [(1, 1, 6)]*2, [(2, 1, 6)], [(1, 1, 20)]):
+            with patch.object(self.caller, 'refs', refs), self.assertRaises(ValueError):
+                self.review().check(self.build(self.new))
+        with patch.object(self.caller, 'data', b'\x68\x01\0\0\0xyz'), self.assertRaises(ValueError):
+            self.review().check(self.build(self.new))
+        self.image.sections[0].data = self.image.sections[0].data.replace(b'\x08\x10', b'\x09\x10')
+        with self.assertRaisesRegex(ValueError, 'fixed DIR32'):
+            self.review().check(self.build(self.new))
+
+    def test_fixed_dir32_cannot_replace_highlow_or_change_caller(self):
+        self.fixed_fixture()
+        candidate = self.build(self.new)
+        candidate['status'][M]['results'][0]['checks'].append(['extra', '0x1234', 'bind'])
+        with self.assertRaisesRegex(ValueError, 'changed fixed'):
+            self.review().check(candidate)
+        self.image.FILE_HEADER.Characteristics = 0
+        with self.assertRaisesRegex(ValueError, 'native operand'):
+            self.review().check(self.build(self.new))
+        self.image.FILE_HEADER.Characteristics = 1
+        self.image.OPTIONAL_HEADER.DATA_DIRECTORY[5].VirtualAddress = 0x2000
+        with self.assertRaisesRegex(ValueError, 'relocation directory'):
+            self.review()
+
+    def test_dir32_swapped_or_unqualified_local_refused(self):
+        self.fixed_fixture()
+        self.body.symbols[0]['class'] = 3
+        with self.assertRaisesRegex(ValueError, 'caller identity'):
+            self.review().check(self.build(self.new))
+        self.caller.symbols[1].update({'class': 3, 'section': 2, 'name': 'other'})
+        with self.assertRaisesRegex(ValueError, 'caller identity'):
+            self.review().check(self.build(self.new))
+
+    def retirement_fixture(self):
+        self.strict_old()
+        del self.man['translation_units'][0]['functions'][M][S]
+        self.op['old']['fact'] = None
+        self.op['new'].update(row=None, fact=None)
+        self.ledger['images'][M].append(['v.obj', S, '0x1008', 8, EXACT, V])
+        self.op['evidence']['cases'] = self.controls()
+        self.body.sections[0]['flags'] |= 0x1000
+        self.body.symbols.append(dict(name='.text', section=1, value=0, index=1,
+                                      naux=1, type=0, **{'class': 3}))
+        obj, i, fs, data, mask = self.body.fixture()
+        # A section-definition auxiliary record at table + 2 entries.
+        obj.data = bytes(8) + struct.pack('<I', 20) + bytes(44) + struct.pack('<IH8xB3x', 8, 0, 2)
+        sec = (obj, i, fs, data, mask)
+        self.copy = deepcopy(sec)
+        base, cand = self.build(self.old), self.build(None)
+        for b in (base, cand):
+            b['status'][M]['results'].append(row(S, 0x1008, 8, 'v.obj'))
+        self.enterContext(patch.object(C, 'section', side_effect=lambda b, k: sec if k == K else self.copy))
+        return base, cand
+
+    def test_retirement_reports_strict_loss_and_exact_survivors(self):
+        base, cand = self.retirement_fixture()
+        review = self.review(base)
+        proof, = review.check(cand)
+        self.assertEqual(proof['status'], 'RETIRED_COMDAT')
+        self.assertEqual(proof['retained'], [[M, 'v.obj', S]])
+        self.assertEqual(proof['physical_loss'], 0)
+        self.assertEqual(review.transitions(cand), [dict(key=list(K), accepted=C.fact(self.old),
+                                                         baseline=C.fact(self.old), candidate=None)])
+
+    def test_retirement_cannot_lose_or_shift_last_cover(self):
+        base, cand = self.retirement_fixture()
+        for change in (dict(size=7), dict(rva='0x1007'), dict(status='UNPROVEN'), dict(qfunc='v.obj!f')):
+            with patch.dict(cand['status'][M]['results'][-1], change), self.assertRaises(ValueError):
+                self.review(base).check(cand)
+        cand['status'][M]['results'].pop()
+        with self.assertRaisesRegex(ValueError, 'retained external COMDAT'):
+            self.review(base).check(cand)
+
+    def test_retirement_cannot_substitute_linkage_selection_or_graph(self):
+        base, cand = self.retirement_fixture()
+        obj = self.copy[0]
+        for mut in (patch.dict(obj.symbols[0], {'class': 3}), patch.dict(obj.sections[0], flags=32),
+                    patch.object(obj, 'data', obj.data[:-4]+b'\x01\0\0\0'),
+                    patch.dict(cand['status'][M]['bindings'], {S: '0x1007'}),
+                    patch.dict(cand['status'][M]['results'][0], checks=[]),
+                    patch.dict(cand['status'][M]['results'][-1], checks=[['other', '0x1008', 'bind']])):
+            with mut, self.assertRaises(ValueError):
+                self.review(base).check(cand)
+        self.copy = (*self.copy[:3], b'abcdefgX', self.copy[-1])
+        with self.assertRaisesRegex(ValueError, 'bytes differ'):
+            self.review(base).check(cand)
 
     def test_false_strict_label_cannot_cover_wrong_bytes_or_trim(self):
         for data in [b'abcdefgX', DATA[:-1], DATA + b'x']:
@@ -424,6 +542,153 @@ class TestCorrection(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'library member'):
             C.check_inventory(dict(self.op['classification'], new='THIRD_PARTY_EXTERNAL'),
                               self.man, M, K, 0x1008, 8, {}, {})
+
+
+class TestAlias(unittest.TestCase):
+    """Run the actual verifier using synthetic COFF sections and raw PE HIGHLOW blocks."""
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.paths = [Path(tmp.name)/n for n in (O, 'other.obj')]
+        for path in self.paths:
+            path.write_bytes(path.name.encode())
+        self.labels = ['.data1', 'eh']
+        self.raw = bytearray(struct.pack('<5I', 0x1234, 12, 5, 0, 0x3f800000) + bytes(12))
+        self.data = [b'\xb8'+bytes(4)+b'\xc3', b'\xd9\x05\x10\0\0\0\xc3', self.raw]
+        self.relocs = [[(1, 3, 6)], [(2, 2, 6)], [(4, 2, 6), (8, 4, 6)]]
+        self.obj = SimpleNamespace(
+            sections=[dict(name='.text', flags=0x20, size=len(x)) for x in self.data[:2]] +
+                     [dict(name='.data1', flags=0x500040, size=32)],
+            symbols=[dict(index=j, name=n, section=s, type=32 if j < 2 else 0, naux=int(j == 2),
+                          value=0, **{'class': 2 if j < 2 else 3})
+                     for j, (n, s) in enumerate([(S, 1), ('reader', 2), ('.data1', 3), ('eh', 3), ('.text', 1)])],
+            section_data=lambda i: self.data[i], relocs=lambda i: self.relocs[i])
+        self.other = SimpleNamespace(sections=[self.obj.sections[2]],
+                       symbols=[dict(self.obj.symbols[2], section=1)])
+        self.enterContext(patch.object(engverify.coff, 'CoffObj', side_effect=lambda d:
+                                      self.obj if d == O.encode() else self.other))
+        self.enterContext(patch.object(engverify, 'load_atlas_names', return_value={}))
+        self.text = Text(b'\xb8' + struct.pack('<I', 0x402000) + b'\xc3' + bytes(10) +
+                         b'\xd9\x05' + struct.pack('<I', 0x402010) + b'\xc3')
+        self.pool = Text(self.placed(0x2000))
+        self.pool.VirtualAddress, self.pool.Characteristics = 0x2000, 0x40
+        self.sites = [0x1001, 0x1012, 0x2004, 0x2008]
+        self.expected = {(O, S): 0x1000, (O, 'reader'): 0x1010}
+        self.spec = dict(object=O, section=3, names=self.labels, offset=0, rva='0x2000', size=32,
+                         sha256=A.sha(self.pool.data))
+
+    def placed(self, start):
+        raw = bytearray(self.raw)
+        struct.pack_into('<II', raw, 4, 0x400000+start+12, 0x401005)
+        return bytes(raw)
+
+    def verify(self, enabled=True):
+        blocks = b''
+        for page in (0x1000, 0x2000):
+            entries = [0x3000 + site-page for site in self.sites if page <= site < page+4096]
+            entries += [0]*(len(entries) % 2)
+            blocks += struct.pack('<II', page, 8+2*len(entries)) + b''.join(struct.pack('<H', n) for n in entries)
+        def image(rv, count):
+            if rv == 0x3000:
+                return blocks[:count]
+            sec = self.pool if rv >= 0x2000 else self.text
+            i = rv-sec.VirtualAddress
+            return sec.data[i:i+count]
+        directory = SimpleNamespace(VirtualAddress=0x3000, Size=len(blocks))
+        pe = SimpleNamespace(sections=[self.text, self.pool], get_data=image,
+             get_dword_at_rva=lambda r: int.from_bytes(image(r, 4), 'little'),
+             OPTIONAL_HEADER=SimpleNamespace(ImageBase=0x400000, DATA_DIRECTORY=[None]*5+[directory]))
+        with patch.object(engverify.pefile, 'PE', return_value=pe):
+            return engverify.verify('fake', M, self.paths, self.expected, aliases=[self.spec] if enabled else [])
+
+    def test_requires_proof_and_preserves_both_names(self):
+        rows, _, conflicts = self.verify(False)
+        self.assertEqual({r['status'] for r in rows}, {'CODEGEN_EQUIVALENT'})
+        self.assertEqual(set(conflicts), {O+'!'+n for n in self.labels})
+        rows, bindings, conflicts = self.verify()
+        self.assertFalse(conflicts)
+        self.assertEqual({r['status'] for r in rows}, {EXACT})
+        self.assertEqual({bindings[O+'!'+n] for n in self.labels}, {'0x2000'})
+        self.assertEqual(len(bindings['_coff_aliases']['0x2000']['readers']), 2)
+
+    def test_refuse_shift_and_second_complete_placement(self):
+        with patch.dict(self.spec, rva='0x2010'), self.assertRaisesRegex(ValueError, 'shifted'):
+            self.verify()
+        self.pool.data += self.placed(0x2020)
+        self.pool.Misc_VirtualSize = 64
+        self.sites.extend([0x2024, 0x2028])
+        with self.assertRaisesRegex(ValueError, 'got 2'):
+            self.verify()
+
+    def test_refuse_second_owner_even_starting_outside(self):
+        for start in (0x1ff0, 0x2000, 0x2010):
+            with self.assertRaisesRegex(ValueError, 'overlapping data owner'):
+                coff_alias.check_owners([('other.obj', self.other)], {'other.obj!.data1': {start}}, O, 2, 0x2000, 32)
+        with patch.dict(self.obj.symbols[3], value=4), self.assertRaises(ValueError):
+            self.verify()
+        with patch.dict(self.obj.symbols[3], section=2), self.assertRaises(ValueError):
+            self.verify()
+
+    def test_wrong_unwind_self_pointer_or_unread_fill(self):
+        for off in (4, 8, 31):
+            self.raw[off] ^= 1
+            with self.subTest(offset=off), self.assertRaises(ValueError):
+                self.verify()
+            self.raw[off] ^= 1
+        self.raw[8] = 0  # valid instruction, wrong landing point
+        with self.assertRaisesRegex(ValueError, 'placement'):
+            self.verify()
+
+    def test_missing_extra_or_duplicate_fixups(self):
+        for site in list(self.sites):
+            for sites in ([r for r in self.sites if r != site], self.sites+[site], self.sites+[0x201c]):
+                with patch.object(self, 'sites', sites), self.assertRaises(ValueError):
+                    self.verify()
+        for bad in ([(4, 2, 6)], self.relocs[2]*2, [(4, 2, 6), (6, 4, 6)], [(4, 2, 6), (8, 4, 20)]):
+            with patch.object(self, 'relocs', self.relocs[:2]+[bad]), self.assertRaises(ValueError):
+                self.verify()
+
+    def test_inbound_owner_and_every_addend(self):
+        self.sites.append(0x1008)
+        with patch.object(self.text, 'data', self.text.data[:8] + struct.pack('<I', 0x402018) + self.text.data[12:]), \
+                self.assertRaisesRegex(ValueError, 'unowned native reference'):
+            self.verify()
+        self.sites.pop()
+        self.data[1] = self.data[1].replace(b'\x10', b'\x14')
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_unmatched_reader_keeps_status_and_requires_all_native_widths_and_offsets(self):
+        def fld(address):
+            return b'\xd9\x05' + struct.pack('<I', address)
+        body = b'\x90' + fld(16) + fld(24) + b'\xc3'
+        self.data.append(body)
+        self.relocs.append([(3, 2, 6), (9, 2, 6)])
+        self.obj.sections.append(dict(name='.text', flags=0x20, size=len(body)))
+        self.obj.symbols.append(dict(name='init', index=5, section=4, type=32, value=0, **{'class': 2}))
+        self.text.data = self.text.data.ljust(32, b'\x90') + fld(0x402018) + fld(0x402010) + b'\xc3\x90'
+        self.text.Misc_VirtualSize = len(self.text.data)
+        self.expected.update({(O, 'init'): 0x1020, (O, 'end'): 0x102e})
+        self.sites += [0x1022, 0x1028]
+        rows, bindings, _ = self.verify()
+        self.assertEqual(next(r['status'] for r in rows if r['func'] == 'init'), 'UNPROVEN')
+        self.assertEqual(len(bindings['_coff_aliases']['0x2000']['unmatched_native_reads']), 2)
+        for altered in (b'\xdd\x05', b'\xd8\x0d'):
+            changed = self.text.data[:32] + altered + self.text.data[34:]
+            if altered[0] == 0xd8:
+                changed = changed[:34] + b'\x10' + changed[35:]
+            with patch.object(self.text, 'data', changed), self.assertRaises(ValueError):
+                self.verify()
+        with patch.dict(self.expected, {('other.obj', 'second'): 0x1020}), self.assertRaises(ValueError):
+            self.verify()
+
+    def test_absolute_equate_requires_real_fs_zero_mov(self):
+        code = b'\x64\xa1'+bytes(4)
+        obj = Section('call', code, [(2, 1, 6)])
+        obj.symbols.append(dict(name='__except_list', index=1, section=0, value=0, **{'class': 2}))
+        self.assertEqual(coff_alias.exception_offsets(obj, 0, code, code), {2})
+        for other in (b'\x90'+code[1:], code[:-1]+b'\x01'):
+            self.assertFalse(coff_alias.exception_offsets(obj, 0, other, other))
 
 
 if __name__ == '__main__':

@@ -105,7 +105,7 @@ def lib_name_ok(names, sym):
     return any(n.lstrip('_').split('@')[0] == want for n in names)
 
 
-def verify(image_path, module, objs, expected, absent=(), ignore=()):
+def verify(image_path, module, objs, expected, absent=(), ignore=(), aliases=()):
     pe = pefile.PE(image_path)
     base = pe.OPTIONAL_HEADER.ImageBase
     ts = next(s for s in pe.sections if s.Characteristics & 0x20)
@@ -318,6 +318,38 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
             if body[:1] == b'\xc3' or (body[:1] == b'\xc2' and len(body) == 3):
                 folded[a] = sorted(syms)
                 folded_empty[a] = sorted(syms - located[a])
+    def assess(p, admitted):
+        bad = []
+        notes = []
+        for name, tgt, what in p['checks']:
+            if what == 'bind':
+                if tgt in folded_empty and name in folded_empty[tgt] and len(bindings[name]) == 1:
+                    notes.append('%s: folded empty body at %s with %s (not reconstructed; identical code by '
+                                 'ICF)' % (name, hex(tgt), ', '.join(s for s in folded[tgt] if s != name)))
+                    continue
+                if len(bindings[name]) != 1 or (len(owner[tgt]) != 1 and tgt not in folded and tgt not in admitted
+                                                 and name not in located[tgt]):
+                    # a symbol whose own body is verified at the target stays proven even when other,
+                    # unverified symbols resolve to the same (folded) code; those others are flagged
+                    bad.append('%s: binding not bijective' % name)
+            elif not (what.endswith('ok') or what == 'literal ok (uninitialised)' or what.startswith('ignored copy')):
+                bad.append('%s: %s' % (name, what))
+        return bad, notes
+
+    admitted = {}
+    if aliases:
+        import coff_alias
+        # Test each proposal against the original conflicts, never another alias.
+        ordinary = results + [dict(p, problems=assess(p, {})[0]) for k, p in enumerate(pending)
+                              if k not in rejected and not p['ignored']]
+        for spec in aliases:
+            if not any(os.path.basename(path) == spec['object'] for path, _ in loaded):
+                continue  # partial build without this object
+            proof = coff_alias.prove(pe, loaded, expected, ordinary, bindings, owner, spec, fp_literal_widths)
+            start = int(spec['rva'], 16)
+            coff_alias.require(all(start + spec['size'] <= a or a + x['contribution']['size'] <= start
+                                   for a, x in admitted.items()), 'overlapping proposals')
+            admitted[start] = proof
     for k, p in enumerate(pending):
         for key in ('local_refs', 'declared', 'ignored'):
             del p[key]
@@ -327,21 +359,7 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
             p['checks'] = [(n, hex(t) if t is not None else None, w) for n, t, w in p['checks']]
             results.append(p)
             continue
-        bad = []
-        notes = []
-        for name, tgt, what in p['checks']:
-            if what == 'bind':
-                if tgt in folded_empty and name in folded_empty[tgt] and len(bindings[name]) == 1:
-                    notes.append('%s: folded empty body at %s with %s (not reconstructed; identical code by '
-                                 'ICF)' % (name, hex(tgt), ', '.join(s for s in folded[tgt] if s != name)))
-                    continue
-                if len(bindings[name]) != 1 or (len(owner[tgt]) != 1 and tgt not in folded
-                                                 and name not in located[tgt]):
-                    # a symbol whose own body is verified at the target stays proven even when other,
-                    # unverified symbols resolve to the same (folded) code; those others are flagged
-                    bad.append('%s: binding not bijective' % name)
-            elif not (what.endswith('ok') or what == 'literal ok (uninitialised)' or what.startswith('ignored copy')):
-                bad.append('%s: %s' % (name, what))
+        bad, notes = assess(p, admitted)
         if notes:
             p['folded_empty'] = notes
         if bad:
@@ -352,13 +370,15 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
         p['problems'] = bad
         p['checks'] = [(n, hex(t) if t is not None else None, w) for n, t, w in p['checks']]
         results.append(p)
-    ok1 = lambda s, a: len(owner[a]) == 1 or a in folded or s in located[a]
+    ok1 = lambda s, a: len(owner[a]) == 1 or a in folded or a in admitted or s in located[a]
     bind_table = {s: hex(next(iter(a))) for s, a in bindings.items() if len(a) == 1 and ok1(s, next(iter(a)))}
     conflicts = {s: [hex(x) for x in a] for s, a in bindings.items() if len(a) != 1 or any(not ok1(s, x) for x in a)}
     if folded:
         bind_table['_folded'] = {hex(a): s for a, s in folded.items()}
     if folded_empty:
         bind_table['_folded_empty_unreconstructed'] = {hex(a): s for a, s in folded_empty.items()}
+    if admitted:
+        bind_table['_coff_aliases'] = {hex(a): proof for a, proof in admitted.items()}
     return results, bind_table, conflicts
 
 

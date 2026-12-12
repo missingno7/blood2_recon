@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "suite": "renderer",
+  "base": {
+    "recon/renderer/manifest.json": "fb74729e370fd19fce2c5bb7ac8ed4e65ce9c3c9728ee41c3a9532ee0954f5ae"
+  },
+  "candidate_sha256": "730cb8e810720db3a6bc9fa8ee73bbd445e0dc7a29fd73953970ef810413edee",
+  "ops": [
+    {
+      "op": "correct",
+      "module": "soft.ren@sdk24.2a",
+      "reason": "The ICL exception record and section-definition symbol name offset zero of one initialized contribution. Check the full pool, self and unwind targets, all inbound operands and the original ownership conflict. Retain both local names. Only matching code may become strict.",
+      "old": {
+        "tu": "recon/renderer/soft/soft_gradients_perspective.cpp",
+        "object": "soft_gradients_perspective.obj",
+        "symbol": "??0CGradientsPerspective@@QAE@XZ",
+        "fact": [
+          "functions",
+          "??0CGradientsPerspective@@QAE@XZ",
+          "0x7d30"
+        ],
+        "row": [
+          "CODEGEN_EQUIVALENT",
+          "0x7d30",
+          112
+        ]
+      },
+      "new": {
+        "tu": "recon/renderer/soft/soft_gradients_perspective.cpp",
+        "object": "soft_gradients_perspective.obj",
+        "symbol": "??0CGradientsPerspective@@QAE@XZ",
+        "fact": [
+          "functions",
+          "??0CGradientsPerspective@@QAE@XZ",
+          "0x7d30"
+        ],
+        "row": [
+          "EXACT_MATCH",
+          "0x7d30",
+          112
+        ]
+      },
+      "accepted": null,
+      "alias": {
+        "object": "soft_gradients_perspective.obj",
+        "section": 6,
+        "offset": 0,
+        "names": [
+          ".data1",
+          "cppeh1.0.3"
+        ],
+        "rva": "0x5fad0",
+        "size": 112,
+        "sha256": "b389bfa9e89499608d251b1ab804e6019fae026736ab88c4a977dfa7d7de8ed4"
+      },
+      "evidence": {
+        "idiom": "coff-section",
+        "native": {
+          "image_sha256": "36745a37d34dad6d969d1956e5edbc038e7d9924e1e3a7b847d9129542b391f9",
+          "rva": "0x7d30",
+          "size": 112,
+          "sha256": "3919be5584629e1774626e3afc4c2f86a7a7c4b2edbd4e29bc7afb646d1bb8eb",
+          "prefix": "558bec6aff68907d001064a100000000",
+          "suffix": "b8d0fa0510e9a6da0100909090909090",
+          "highlow": [
+            "0x7d36",
+            "0x7d6b",
+            "0x7d91"
+          ],
+          "references": {
+            "0x7d30": [
+              [
+                "E8",
+                "0xa990"
+              ]
+            ],
+            "0x7da0": [
+              [
+                "E8",
+                "0x7d08"
+              ],
+              [
+                "E8",
+                "0xc2e3"
+              ],
+              [
+                "E8",
+                "0xc301"
+              ]
+            ]
+          }
+        },
+        "caller": null,
+        "cases": [
+          [
+            "soft.ren@sdk24.2a",
+            "soft_gradients_perspective.obj",
+            "??1CGradientsPerspective@@UAE@XZ",
+            "EXACT_MATCH",
+            "0x7da0",
+            128
+          ],
+          [
+            "soft.ren@sdk24.2a",
+            "soft_gradients_perspective.obj",
+            "re:^\\?\\?_GCGradientsPerspective@",
+            "EXACT_MATCH",
+            "0x7d00",
+            48
+          ]
+        ]
+      }
+    }
+  ]
+}

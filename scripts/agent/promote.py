@@ -387,6 +387,11 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                              (not change['candidate'] or change['candidate'][0] not in A.STRICT)]
                 review['protected'] = 'passed with correction %s (%d accepted keys withdrawn or replaced)' % (
                     unit['identity'], len(withdrawn))
+                for proof in proofs:
+                    if proof.get('status') == 'RETIRED_COMDAT':
+                        review['protected'] += ('\n\nRetired duplicate COMDAT `%s` at %s. '
+                                                'All %d bytes remain strict in %d retained copies.' %
+                                                ('!'.join(proof['key']), *proof['covered'], len(proof['retained'])))
             if verify_only:
                 report['result'] = 'Strict acceptance passed; --verify-only leaves canonical state unchanged.'
                 path = K.write_receipt({'version':1, 'kind':'promotion-check', 'report':report})

@@ -124,7 +124,7 @@ def verify(mod, cfg, done):
     image = suites.input_path(cfg['image'])
     # file-local section symbols ('.data1' FP constant pools etc.) are object-qualified by engverify itself
     objs = [o for _, o in done]
-    res, binds, conf = engverify.verify(image, mod, objs, expected, absent, ignore)
+    res, binds, conf = engverify.verify(image, mod, objs, expected, absent, ignore, cfg.get('coff_aliases', ()))
     for r in res:
         if (r['obj'], r['func']) in ignore:
             r['status'] = 'IGNORED'

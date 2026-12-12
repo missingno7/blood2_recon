@@ -40,6 +40,7 @@ RANK = {'EXACT_MATCH': 5, 'FUNCTION_MATCH_STRICT': 4, 'CODEGEN_EQUIVALENT': 3,
 # scripts whose behaviour defines a build/verification result (part of the environment identity)
 PROOF_SCRIPTS = ['build_engine.py', 'build_renderer.py', 'build_drivers.py', 'engverify.py', 'suites.py', 'ledgercheck.py', 'coff.py', 'objmatch.py', 'build.py',
                  'agent/agentlib.py', 'agent/scratch.py', 'agent/search.py', 'agent/promote.py', 'agent/correction.py',
+                 'coff_alias.py',
                  'agent/transaction.py', 'build_barelist.py', 'build_ltguimgr.py', 'measure.py',
                  'mktree.py', 'pecompare.py', 'objcompare.py', 'agent/library_gate.py', 'agent/resource_gate.py', 'agent/message_resource_gate.py']
 

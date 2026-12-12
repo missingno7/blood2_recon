@@ -214,7 +214,7 @@ def replay(suite, mod, cfg, loaded, exp, absent, ignore):
         engverify.load_atlas_names = names
     try:
         res, binds, conflicts = engverify.verify(suites.input_path(cfg['image']), mod,
-            [str(o['path']) for o in loaded.values()], exp, absent, ignore)
+            [str(o['path']) for o in loaded.values()], exp, absent, ignore, cfg.get('coff_aliases', ()))
     finally:
         engverify.load_atlas_names = original
     for r in res:

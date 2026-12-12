@@ -11,6 +11,7 @@ from pathlib import Path
 
 import agentlib as A
 import coff
+import coff_alias
 import ledgercheck as L
 import objmatch
 import pefile
@@ -70,7 +71,7 @@ def _facts(t, m, symbol):
 def apply_op(man, op, report, number):
     """Compare-and-swap a single fact on the manifest copy inside apply_delta."""
     fields = {'op', 'module', 'old', 'new', 'accepted', 'reason', 'evidence'}
-    require(isinstance(op, dict) and fields <= set(op) <= fields | {'classification'} and
+    require(isinstance(op, dict) and fields <= set(op) <= fields | {'classification', 'alias'} and
             op['op'] == 'correct' and isinstance(op['reason'], str) and op['reason'].strip() and
             isinstance(op['evidence'], dict), 'incomplete or mixed correction op')
     m, old, new = op['module'], op['old'], op['new']
@@ -107,6 +108,25 @@ def apply_op(man, op, report, number):
         require(not any(x['module'] == m and x.get('classification', {}).get('rva') ==
                         op['classification'].get('rva') for x in changes), 'duplicate classification')
         classify(man['modules'][m], m, op['classification'])
+    if 'alias' in op:
+        spec = op['alias']
+        require(A.SUITE == 'renderer' and 'classification' not in op and not op['accepted'] and
+                old['row'] and old['row'][0] == 'CODEGEN_EQUIVALENT' and
+                new == dict(old, row=['EXACT_MATCH', *old['row'][1:]]) and
+                op['evidence'].get('idiom') == 'coff-section' and op['evidence'].get('caller') is None,
+                'alias must resolve a binding alone')
+        require(isinstance(spec, dict) and set(spec) == {'object', 'section', 'offset', 'names', 'rva', 'size', 'sha256'}
+                and spec['object'] == a[1] and type(spec['section']) is int and spec['section'] > 0
+                and type(spec['offset']) is int and spec['offset'] == 0 and type(spec['size']) is int
+                and 0 < spec['size'] < 2**32-addr(spec['rva']) and isinstance(spec['names'], list)
+                and len(spec['names']) == 2 and all(isinstance(n, str) and n and '!' not in n for n in spec['names'])
+                and spec['names'] == sorted(set(spec['names'])) and re.fullmatch('[a-f0-9]{64}', spec['sha256']),
+                'invalid alias identity')
+        entries = man['modules'][m].setdefault('coff_aliases', [])
+        require(not any(x['object'] == a[1] and x['section'] == spec['section'] or
+                        addr(spec['rva']) < addr(x['rva'])+x['size'] and addr(x['rva']) < addr(spec['rva'])+spec['size']
+                        for x in entries), 'duplicate or overlapping alias')
+        entries.append(spec)
     changes.append(op)
     return src, dst
 
@@ -135,17 +155,18 @@ class Native:
         self.sha = A.sha(data)
         self.pe = pefile.PE(data=data)
         self.base = self.pe.OPTIONAL_HEADER.ImageBase
+        # A missing or unreadable table alone is not evidence of a fixed image.
+        dirs = getattr(self.pe.OPTIONAL_HEADER, 'DATA_DIRECTORY', ())
+        self.fixed = bool(len(dirs) > 5 and not dirs[5].VirtualAddress and not dirs[5].Size
+                          and self.pe.FILE_HEADER.Characteristics & 1)
         self.code = [s for s in self.pe.sections if s.Characteristics & 0x20]
         self.highlow = set()
         self.refs = collections.defaultdict(list)
-        for block in getattr(self.pe, 'DIRECTORY_ENTRY_BASERELOC', []):
-            for entry in block.entries:
-                if not entry.type:
-                    continue
-                require(entry.type == 3 and entry.rva not in self.highlow, 'unsupported or repeated PE fixup')
-                self.highlow.add(entry.rva)
-                target = self.pe.get_dword_at_rva(entry.rva) - self.base
-                self.refs[target].append(['HIGHLOW', hex(entry.rva)])
+        if len(dirs) > 5:
+            self.highlow = set(coff_alias.highlow(self.pe))
+        for site in sorted(self.highlow):
+            target = self.pe.get_dword_at_rva(site) - self.base
+            self.refs[target].append(['HIGHLOW', hex(site)])
         for section in self.code:
             text = section.get_data()[:section.Misc_VirtualSize]
             for match in re.finditer(b'[\xe8\xe9]', text):
@@ -193,7 +214,8 @@ def check_section(native, start, size, sec):
             absolute.add(start + off)
     require(sites == {j for j, keep in enumerate(mask) if not keep}, 'unexplained masked bytes')
     if native.highlow:
-        require(absolute == {x for x in native.highlow if start <= x < start + size}, 'PE/COFF fixups disagree')
+        absolute -= {start+p for p in coff_alias.exception_offsets(o, i, data, image)}
+        require(absolute == {x for x in native.highlow if start-3 <= x < start + size}, 'PE/COFF fixups disagree')
 
 
 def section_identity(sec):
@@ -248,15 +270,18 @@ def icl_cases(build, accepted, man):
     return sorted(cases)
 
 
-def witness(build, rows, module, spec, symbol, target):
+def witness(build, rows, module, spec, symbol, target, native=None):
     """Require a strict caller AND the actual REL32/DIR32 relocation (no guessed E8 in data)."""
     require(isinstance(spec, list) and len(spec) == 3, 'need caller object, symbol and operand RVA')
     ob, name, site = spec
     k = module, ob, name
     row = rows.get(k, {})
-    require(row.get('status') in A.STRICT, 'caller is not strict')
-    o, i, _, data, _ = section(build, k)
+    require(row.get('status') in A.STRICT and row.get('raw_equal') and not row.get('problems'),
+            'caller is not strict')
+    sec = section(build, k)
+    o, i, _, data, _ = sec
     off = addr(site) - addr(row['rva'])
+    require(0 <= off <= len(data)-4, 'caller operand outside section')
     fixes = [(idx, typ) for pos, idx, typ in o.relocs(i) if pos == off]
     require(len(fixes) == 1 and data[off:off+4] == bytes(4), 'missing caller fixup or nonzero addend')
     idx, typ = fixes[0]
@@ -267,7 +292,55 @@ def witness(build, rows, module, spec, symbol, target):
     if typ == 20 and off > 0 and data[off-1] in (232, 233):
         return ['E8' if data[off-1] == 232 else 'E9', hex(addr(site)-1)]
     require(typ == 6, 'not a direct transfer or absolute reference')
+    if native is not None and native.fixed:
+        check_section(native, addr(row['rva']), row['size'], sec)
+        operand = native.pe.get_data(addr(site), 4)
+        require(not native.highlow and len(operand) == 4 and
+                int.from_bytes(operand, 'little') == native.base + target and
+                sym['class'] in (2, 3) and (sym['class'] != 3 or
+                (sym['section'] > 0 and sym['type'] == 32 and sym['value'] == 0 and
+                 [s for s in o.symbols if s['name'] == sym['name']] == [sym])),
+                'fixed DIR32 operand or linkage mismatch')
+        return ['FIXED_DIR32', site, operand.hex(), qname]
     return ['HIGHLOW', site]
+
+
+def comdat_copy(native, start, size, sec, row):
+    """Interchangeable external IMAGE_COMDAT_SELECT_ANY, including all outgoing edges."""
+    check_section(native, start, size, sec)
+    o, i, fs, data, _ = sec
+    header = o.sections[i]
+    symbols = [s for s in o.symbols if s['section'] == i+1]
+    defs = [s for s in symbols if s['name'] == header['name'] and s['class'] == 3 and
+            s['value'] == s['type'] == 0 and s['naux'] == 1]
+    require(header['flags'] & 0x1000 and len(defs) == 1 and len(symbols) == 2 and
+            fs == [(row['func'], 0, size)] and row['qfunc'] == row['func'] and
+            row['raw_equal'] and not row['problems'] and _extent(row) == (start, size) and
+            any(s['name'] == row['func'] and s['class'] == 2 and s['type'] == 32 and s['value'] == 0
+                for s in symbols), 'not a strict, single external COMDAT')
+    # The COFF section-definition auxiliary record follows its symbol table entry.
+    aux = struct.unpack_from('<I', o.data, 8)[0] + (defs[0]['index'] + 1) * 18
+    length, count, selection = struct.unpack_from('<IH8xB', o.data, aux)
+    require(selection == 2 and length == size and count == len(o.relocs(i)), 'wrong COMDAT selection or extent')
+    by_index = {s['index']: s for s in o.symbols}
+    for _, idx, _ in o.relocs(i):
+        require(by_index[idx]['class'] == 2, 'local COMDAT target')
+    require(not any(idx == defs[0]['index'] for j in range(len(o.sections))
+                    for _, idx, _ in o.relocs(j)), 'local reference to COMDAT section')
+    return dict(selection=selection, flags=header['flags'], checks=row['checks'], **section_identity(sec))
+
+
+def incoming(status, name, rva):
+    """Keep strict references, vtable slots and both directions of binding ownership intact."""
+    def related(n, t):
+        return n == name or t == rva
+    return dict(bindings=sorted((n, t) for n, t in status['bindings'].items() if related(n, t)),
+                conflicts=sorted((n, ts) for n, ts in status['conflicts'].items() if n == name or rva in ts),
+                calls=sorted((r['obj'], r['func'], r['rva'], i, n, t, how)
+                             for r in status['results'] if _strict(r)
+                             for i, (n, t, how) in enumerate(r['checks']) if related(n, t)),
+                slots=sorted((v['vtable'], *slot) for v in status.get('vtables', [])
+                             for slot in v['slots'] if related(slot[1], slot[2])))
 
 
 def check_absent(native, sec):
@@ -455,6 +528,76 @@ class Review:
                     require(v in after.get('vtables', []), 'verified vtable changed ' + v['vtable'])
         return proofs
 
+    def retire(self, op, build, rows, native, start, size):
+        k = key(op, 'old')
+        m, ob, name = k
+        claim = self.accepted.get(k)
+        require(k == key(op, 'new') and op['evidence']['idiom'] == 'coff-section' and
+                op['evidence']['caller'] is None and not op.get('classification') and
+                op['old']['fact'] is op['new']['fact'] is None and
+                _extent(claim) == (start, size) and fact(claim) == fact(self.before[k]),
+                'retirement requires an accepted duplicate at the original extent')
+        def copies(table):
+            return {p for p, r in table.items() if p[0] == m and p[2] == name and _strict(r)}
+        others = copies(self.accepted) - {k}
+        require(others and not others & self.keys and copies(self.before) == others | {k} and
+                copies(rows) == others, 'missing or changed retained external COMDAT set')
+        original = comdat_copy(native, start, size, section(self.base, k), self.before[k])
+        for other in sorted(others):
+            for result, table in ((self.base, self.before), (build, rows)):
+                require(fact(table[other]) == fact(self.accepted[other]) == fact(claim) and
+                        comdat_copy(native, start, size, section(result, other), table[other]) == original,
+                        'different COMDAT copy or target graph')
+        graph = incoming(self.base['status'][m], name, hex(start))
+        require(not graph['conflicts'] and self.base['status'][m]['bindings'].get(name, hex(start)) == hex(start)
+                and graph == incoming(build['status'][m], name, hex(start)),
+                'changed incoming COMDAT ownership')
+        return dict(key=list(k), status='RETIRED_COMDAT', retained=[list(p) for p in sorted(others)],
+                    covered=[hex(start), size], physical_loss=0, incoming_sha256=A.digest(graph), **original)
+
+    def alias(self, op, build, rows, native):
+        """Only resolve the named collision. No edit to the underlying contribution or reader code."""
+        key_ = key(op, 'old')
+        m, ob, _ = key_
+        spec = op['alias']
+        rva = spec['rva']
+        names = {ob + '!' + n for n in spec['names']}
+        before, after = self.base['status'][m], build['status'][m]
+        proof = after['bindings'].get('_coff_aliases', {}).get(rva)
+        require(proof and proof['contribution'] == spec and all(
+                before['conflicts'].get(n) == [rva] and after['bindings'].get(n) == rva and
+                n not in after['conflicts'] for n in names), 'missing verified alias or original conflict')
+        for result in (self.base, build):
+            obj = coff.CoffObj(Path(result['objects'][m][ob]).read_bytes())
+            i = spec['section'] - 1
+            data = obj.section_data(i)
+            identity = (data, obj.sections[i]['flags'], [s for s in obj.symbols if s['section'] == i+1],
+                        list(coff_alias.fixups(obj, i)))
+            if result is self.base:
+                original = identity
+            else:
+                require(identity == original, 'changed alias contribution')
+        affected = set()
+        for name, _, _, _, _, _, matched in proof['readers']:
+            k = m, ob, name
+            if not matched:
+                require(self.before[k]['status'] == rows[k]['status'] == 'UNPROVEN',
+                        'divergent native reader gained credit')
+                continue
+            if k in affected:
+                continue
+            old, new = self.before[k], rows[k]
+            require(_strict(new) and old.get('raw_equal') and old['checks'] == new['checks'] and
+                    (old['rva'], old['size']) == (new['rva'], new['size']) and
+                    set(old['problems']) <= {n + ': binding not bijective' for n in names},
+                    'alias changes more than binding ownership')
+            old_sec = section(self.base, k)
+            check_section(native, addr(old['rva']), old['size'], old_sec)
+            require(section_identity(old_sec) == section_identity(section(build, k)), 'changed alias reader')
+            affected.add(k)
+        require(key_ in affected, 'unrelated alias correction')
+        return proof
+
     def check_one(self, op, build, rows):
         a, b = key(op, 'old'), key(op, 'new')
         old, new, claim = self.before.get(a), rows.get(b), self.accepted.get(a)
@@ -466,8 +609,14 @@ class Review:
         end = start + size
         status = new['status'] if new else 'MISSING'
         require(status != 'NOT_LINKED_UNCONFIRMED', 'unconfirmed absence')
+        if not new and _strict(old):
+            return self.retire(op, build, rows, native, start, size)
         check_inventory(op.get('classification'), self.man, m, b, start, size, self.accepted, rows)
         prior = _extent(old) or _extent(claim)
+        if 'alias' in op:
+            alias = self.alias(op, build, rows, native)
+            # The entire code section already matched in the uncorrected verifier.
+            prior = addr(old['rva']), old['size']
         retained = {_extent(r) for k, r in self.accepted.items() if k[0] == m and k not in self.keys
                     and fact(self.before.get(k)) == fact(r) == fact(rows.get(k))}
         sec = section(build, b) if new else None
@@ -497,9 +646,13 @@ class Review:
             require(caller not in self.keys and caller in self.accepted and
                     fact(self.accepted[caller]) == fact(self.before.get(caller)) == fact(rows.get(caller)),
                     'caller is not an independent retained row')
-            for result, table in ((self.base, self.before), (build, rows)):
-                ref = witness(result, table, m, ev['caller'], caller_name, target)
-                require(ref in native.refs[target], 'caller has no corresponding native operand')
+            ref = witness(self.base, self.before, m, ev['caller'], caller_name, target, native)
+            require(ref == witness(build, rows, m, ev['caller'], caller_name, target, native) and
+                    (ref[0] == 'FIXED_DIR32' or ref in native.refs[target]),
+                    'caller has no corresponding native operand')
+            if ref[0] == 'FIXED_DIR32':
+                require(self.before[caller]['checks'] == rows[caller]['checks'],
+                        'changed fixed caller bindings')
         if _strict(new):
             require(_extent(new) == (start, size) and new.get('raw_equal') and not new.get('problems'),
                     'strict result outside evidence')
@@ -521,6 +674,10 @@ class Review:
             proof = dict(key=list(b), unmasked=sum(mask), dir32=sum(t == 6 for _, _, t in fixes),
                          rel32=sum(t == 20 for _, _, t in fixes), checks_sha256=A.digest(new['checks']),
                          **section_identity(sec))
+            if ev['caller'] is not None:
+                proof['caller_reference'] = ref
+            if 'alias' in op:
+                proof['alias'] = alias
             if old and old.get('expected'):
                 other = native.pe.get_data(addr(old['expected']), size)
                 diff = [j for j, keep in enumerate(mask) if keep and (j >= len(other) or data[j] != other[j])]

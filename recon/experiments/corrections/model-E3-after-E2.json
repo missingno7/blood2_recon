@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "suite": "engine",
+  "base": {
+    "recon/engine/manifest.json": "6446ad0ae27df3109d19d5bbd70723d8a3460eb2c060a0542454d1f590c2036c"
+  },
+  "candidate_sha256": "0ad90526915699d6977c526f06fddd1ff51414e043124dfb758f7d26e61c3841",
+  "ops": [
+    {
+      "op": "correct",
+      "module": "Client.exe",
+      "reason": "The 16-byte section is generic. Use the zero-addend DIR32 from the retained model_ops recursive interpolation body, bound to this class-3 COFF symbol only. The fixed-base image has no HIGHLOW table. Require the original VA at 0x3797c and both qualified bindings, retain the neighbouring section. The contiguous stubs end at model_GetNodeTransform. Verify E2 before E3.",
+      "old": {
+        "tu": "recon/engine/DE/Shared/model_ops.cpp",
+        "object": "model_ops.obj",
+        "symbol": "_$E3",
+        "fact": null,
+        "row": [
+          "CONTENT_EQUIVALENT_AMBIGUOUS",
+          null,
+          16
+        ]
+      },
+      "new": {
+        "tu": "recon/engine/DE/Shared/model_ops.cpp",
+        "object": "model_ops.obj",
+        "symbol": "_$E3",
+        "fact": [
+          "functions",
+          "_$E3",
+          "0x382d0"
+        ],
+        "row": [
+          "EXACT_MATCH",
+          "0x382d0",
+          16
+        ]
+      },
+      "accepted": null,
+      "evidence": {
+        "idiom": "coff-section",
+        "native": {
+          "image_sha256": "edf7442f26dcbef72c3b69b4560d0fa41d6c9dafa45e603fb12bd32fe6eb2dd7",
+          "rva": "0x382d0",
+          "size": 16,
+          "sha256": "499f1f307c1cb989f968a6b7fcaec591e1828877223d0b0e7e8e8b76cde8c9ca",
+          "prefix": "c3909090909090909090909090909090",
+          "suffix": "c3909090909090909090909090909090",
+          "highlow": [],
+          "references": {
+            "0x382d0": [],
+            "0x382e0": []
+          }
+        },
+        "cases": [
+          [
+            "Client.exe",
+            "ClientMgr.obj",
+            "_$E3",
+            "EXACT_MATCH",
+            "0xdf90",
+            16
+          ],
+          [
+            "Client.exe",
+            "Packet.obj",
+            "_$E3",
+            "EXACT_MATCH",
+            "0x42670",
+            16
+          ],
+          [
+            "Client.exe",
+            "SoundInstance.obj",
+            "_$E3",
+            "EXACT_MATCH",
+            "0x5ea20",
+            16
+          ],
+          [
+            "Client.exe",
+            "de_file.obj",
+            "_$E3",
+            "EXACT_MATCH",
+            "0x187e0",
+            16
+          ],
+          [
+            "Client.exe",
+            "dhashtable.obj",
+            "_$E3",
+            "EXACT_MATCH",
+            "0x1e440",
+            16
+          ],
+          [
+            "Client.exe",
+            "dprintf.obj",
+            "_$E3",
+            "EXACT_MATCH",
+            "0x6b4b0",
+            16
+          ],
+          [
+            "Client.exe",
+            "model_ops.obj",
+            "?ours_InterpolateAnimNodesRecursive@@YAPAUDMatrix@@PAUours_AnimNode34@@0PAU1@1@Z",
+            "EXACT_MATCH",
+            "0x37940",
+            2448
+          ],
+          [
+            "Client.exe",
+            "model_ops.obj",
+            "_$E2",
+            "EXACT_MATCH",
+            "0x382e0",
+            16
+          ],
+          [
+            "Client.exe",
+            "s_client.obj",
+            "_$E3",
+            "EXACT_MATCH",
+            "0x48de0",
+            16
+          ],
+          [
+            "Client.exe",
+            "text_mgr.obj",
+            "_$E3",
+            "EXACT_MATCH",
+            "0x670b0",
+            16
+          ]
+        ],
+        "caller": [
+          "model_ops.obj",
+          "?ours_InterpolateAnimNodesRecursive@@YAPAUDMatrix@@PAUours_AnimNode34@@0PAU1@1@Z",
+          "0x3797c"
+        ]
+      }
+    }
+  ]
+}
