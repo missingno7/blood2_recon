@@ -1481,7 +1481,6 @@ void GrowDim(MoveState *pState, int nDim, float &newDim)
 // Rotates the world model and moves objects out of the way.
 void RotateWorldModel(MoveState *pState, DRotation *pRotation)
 {
-	DMatrix fullTransform;
 	DMatrix temp, backTrans, backRot, forwardRot, forwardTrans;
 	DVector newPos;
 	MoveState moveState;
@@ -1492,6 +1491,7 @@ void RotateWorldModel(MoveState *pState, DRotation *pRotation)
 	StartPosInfo startPosInfo[MAX_CARRIED_OBJECTS];
 	DDWORD i;
 	CollisionInfo collisionInfo, *pOldCollisionInfo;
+	DMatrix fullTransform;
 
 
 	pState->SetupCall();

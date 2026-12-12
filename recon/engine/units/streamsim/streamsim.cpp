@@ -14,6 +14,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "bdefs.h"
+// OURS: inferred LT1 system header as in Jupiter kernel/sys/linux/streamsim.cpp.
+// The Win32 path through dsys.h supplies the system interface in this build.
+#include "dsys.h"
 #include "dstream.h"
 #include "Dynarray.h"
 #include "streamsim.h"

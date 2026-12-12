@@ -175,6 +175,7 @@ DPlayDriver2.obj	??_GNetSession@@UAEPAXI@Z	0x1ecd0	32	EXACT_MATCH	recon/engine/D
 DPlayDriver2.obj	??_GOursBaseService@@UAEPAXI@Z	0x1f730	32	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GOursBufferedDPlaySession@@UAEPAXI@Z	0x1ecf0	96	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	??_GOursDPlayService@@UAEPAXI@Z	0x1f700	48	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
+DPlayDriver2.obj	??_GOursDPlaySession@@UAEPAXI@Z	0x1ecd0	32	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?AddServerPlayerConnection@CDPlayDriver2@@QAEHXZ	0x209b0	400	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?AddService@CDPlayDriver2@@QAEPAVOursDPlayService@@PAU_GUID@@PAD@Z	0x1f580	384	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
 DPlayDriver2.obj	?AddSession@CDPlayDriver2@@QAEPAVOursBufferedDPlaySession@@PAUDPSESSIONDESC2@@@Z	0x1fa10	464	EXACT_MATCH	recon/engine/DE/NewNet/DPlayDriver2.cpp
@@ -361,6 +362,7 @@ MoveObject.obj	?MaybeCollideWorldModel@@YAXPAUMoveState@@PAVDObject@@@Z	0x3de60	
 MoveObject.obj	?Norm@?$_CVector@M@@QAEXM@Z	0x3e730	112	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?RecurseAndCollideWorldModel@@YAXPAUMoveState@@PAUFastNode_t@@@Z	0x3e500	256	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?RetransformWorldModel@@YAXPAUWorldModelInstance_t@@@Z	0x39940	64	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
+MoveObject.obj	?RotateWorldModel@@YAXPAUMoveState@@PAUDRotation_t@@@Z	0x3d570	2288	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?SetObjectBoundingBox@@YAXPAVDObject@@H@Z	0x3acb0	160	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?SetObjectStanding@@YAXPAVDObject@@0PAUNode_t@@@Z	0x398f0	80	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
 MoveObject.obj	?SetupWorldModelDims@@YAXPAUWorldModelInstance_t@@PAUDMatrix@@@Z	0x39980	976	EXACT_MATCH	recon/engine/DE/Shared/MoveObject.cpp
@@ -383,6 +385,7 @@ NetMgr.obj	?AddToGroup2@CNetMgr@@QAEXPAVCPacket@@PAXH@Z	0x414c0	208	EXACT_MATCH	
 NetMgr.obj	?AddToGroup@CNetMgr@@QAEXPAVCPacket@@0@Z	0x414a0	32	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?BuildAckPacket@CNetMgr@@QAEXPAVCBaseConn@@PAVCPacket@@@Z	0x3f360	688	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?CheckGuaranteedInternal@CNetMgr@@QAEHPAVCBaseConn@@PAVCPacket@@@Z	0x40fe0	16	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
+NetMgr.obj	?CheckUnguaranteedInternal@CNetMgr@@QAEHPAVCBaseConn@@PAVCPacket@@@Z	0x40a50	1424	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?CreateGroupPacket@CNetMgr@@QAEXAAV?$SmartPointer@VCPacket@@@@@Z	0x41320	384	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?DeletePacketList@CNetMgr@@QAEXAAV?$CGLinkedList@PAUCQueuedPacket@@@@@Z	0x412b0	112	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
 NetMgr.obj	?Disconnect@CNetMgr@@QAEXPAVCBaseConn@@H@Z	0x3f8e0	48	EXACT_MATCH	recon/engine/DE/NewNet/NetMgr.cpp
@@ -1419,7 +1422,9 @@ impl_common.obj	?ci_GetSphereBSPStatus@@YAHPAUNode_t@@PAV?$_CVector@M@@M@Z	0x288
 impl_common.obj	?ci_IsPointInsideBSP@@YAHPAUNode_t@@PAV?$_CVector@M@@@Z	0x28980	96	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_BuildFrameOfReference@@YAXPAV?$_CVector@M@@0000@Z	0x287b0	288	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_EncodeCompressRotation@@YAXPAUDRotation_t@@PAUCompRot@@@Z	0x2a8c0	848	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
+impl_common.obj	?ic_EncodeCompressWorldPosition@@YAXPAUCompWorldPos@@PAV?$_CVector@M@@PAUMainWorld_t@@@Z	0x2a400	128	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_EndCounter@@YAKPAUDCounter_t@@@Z	0x29140	16	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
+impl_common.obj	?ic_EulerRotateX@@YAXPAUDRotation_t@@M@Z	0x29ad0	208	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_EulerRotateZ@@YAXPAUDRotation_t@@M@Z	0x29c80	224	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_FindFileInList@@YAHPAUIC_FileEntry_t@@PAD@Z	0x2c270	64	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_FindModelNode@@YAHPAUModel_t@@PADPAK@Z	0x289e0	96	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
@@ -1431,6 +1436,7 @@ impl_common.obj	?ic_GetModelNodeHideStatus@@YAKPAVDObject@@PAD1@Z	0x2bde0	192	EX
 impl_common.obj	?ic_GetModelNodeName@@YAKPAVDObject@@KPADK@Z	0x2bd40	160	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_GetModelNodeTransform@@YADPAVDObject@@PADPAV?$_CVector@M@@PAUDRotation_t@@@Z	0x28e40	96	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_GetNextModelNode@@YAKPAVDObject@@KPAK@Z	0x2bcc0	128	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
+impl_common.obj	?ic_GetPerpendicularVector@@YAXPAV?$_CVector@M@@00@Z	0x28540	624	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_GetRotationVectorsFromMatrix@@YAXPAUDMatrix@@PAV?$_CVector@M@@11@Z	0x29570	80	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_InterpolateRotation@@YAKPAUDRotation_t@@00M@Z	0x29150	320	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_Random@@YAMMM@Z	0x2c2d0	48	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
@@ -1638,6 +1644,7 @@ model_ops.obj	?model_GetNodeTransform@@YAXPAUModel_t@@PAUModelAnim_t@@1KKMKPAUDM
 model_ops.obj	?model_MakeTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z	0x37870	208	EXACT_MATCH	recon/engine/DE/Shared/model_ops.cpp
 model_ops.obj	?model_ParseCommandString@@YAXPAUModel_t@@@Z	0x38ad0	336	EXACT_MATCH	recon/engine/DE/Shared/model_ops.cpp
 model_ops.obj	?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z	0x38a70	96	EXACT_MATCH	recon/engine/DE/Shared/model_ops.cpp
+model_ops.obj	?ours_InterpolateAnimNodesRecursive@@YAPAUDMatrix@@PAUours_AnimNode34@@0PAU1@1@Z	0x37940	2448	EXACT_MATCH	recon/engine/DE/Shared/model_ops.cpp
 motion.obj	?CalcMotion@@YAHPAUMotionInfo_t@@@Z	0x38c20	2928	EXACT_MATCH	recon/engine/units/engine_avp2/motion.cpp
 musicdriver.obj	?music_ConsolePrint@@YAXPADZZ	0x3e7a0	64	EXACT_MATCH	recon/engine/units/engine_jupiter/musicdriver.cpp
 musicdriver.obj	?music_InitDriver@@YAHPADPAUSMusicMgr_t@@@Z	0x3e7e0	192	EXACT_MATCH	recon/engine/units/engine_jupiter/musicdriver.cpp
@@ -2217,6 +2224,7 @@ streamsim.obj	?SeekTo@SSFile@@UAEKK@Z	0x63e30	48	EXACT_MATCH	recon/engine/units/
 streamsim.obj	?SeekTo@SSMemStream@@UAEKK@Z	0x64160	32	EXACT_MATCH	recon/engine/units/streamsim/streamsim.cpp
 streamsim.obj	?SetSize@?$CMoArray@EVDefaultCache@@@@QAEHK@Z	0xafa0	96	EXACT_MATCH	recon/engine/units/streamsim/streamsim.cpp
 streamsim.obj	?Write@SSFile@@UAEKPAXK@Z	0x63dd0	80	EXACT_MATCH	recon/engine/units/streamsim/streamsim.cpp
+streamsim.obj	?Write@SSMemStream@@UAEKPAXK@Z	0x64040	288	EXACT_MATCH	recon/engine/units/streamsim/streamsim.cpp
 streamsim.obj	?_InitArray@?$CMoArray@EVDefaultCache@@@@AAEXG@Z	0x27d60	32	EXACT_MATCH	recon/engine/units/streamsim/streamsim.cpp
 streamsim.obj	?streamsim_MemStreamFromFile@@YAPAVDStream@@PAD@Z	0x641e0	320	EXACT_MATCH	recon/engine/units/streamsim/streamsim.cpp
 streamsim.obj	?streamsim_Open@@YAPAVDStream@@PBD0@Z	0x63d20	80	EXACT_MATCH	recon/engine/units/streamsim/streamsim.cpp
@@ -2246,6 +2254,7 @@ tcpdriver.obj	??1TCPDriver@@UAE@XZ	0x64980	80	EXACT_MATCH	recon/engine/DE/NewNet
 tcpdriver.obj	??1TCPQuery@@QAE@XZ	0x65850	32	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	??_ETCPQuery@@QAEPAXI@Z	0x67000	144	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	??_GTCPDriver@@UAEPAXI@Z	0x64960	32	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	??_GTCPNetSession@@UAEPAXI@Z	0x1ecd0	32	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	??_H@YGXPAXIHP6EX0@Z@Z	0x1460	48	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	??_I@YGXPAXIHP6EX0@Z@Z	0x1490	64	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?ConnectTCP@TCPDriver@@UAEKPAD@Z	0x66c10	112	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
@@ -2273,6 +2282,7 @@ tcpdriver.obj	?SendTo@TCPDriver@@QAEHHPAXKPAUsockaddr_in@@@Z	0x64b60	48	EXACT_MA
 tcpdriver.obj	?SetSessionName@TCPDriver@@UAEKPBD@Z	0x65920	144	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?Term2@TCPDriver@@QAEXH@Z	0x64a60	192	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?Term@TCPDriver@@UAEXXZ	0x64b20	64	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	?Update@TCPDriver@@UAEXXZ	0x20b40	16	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?WriteType@CPacket@@QAEXE@Z	0x1820	336	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?_DeleteAndDestroyArray@?$CMoArray@VTCPQuery@@VDefaultCache@@@@AAEXXZ	0x66fa0	96	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?tcp_CreateDriver@@YAPAVCBaseDriver@@XZ	0x66d00	32	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp

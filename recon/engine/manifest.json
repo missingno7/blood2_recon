@@ -5591,7 +5591,8 @@
      "?Init@?$CMoArray@KVDefaultCache@@@@QAEHKG@Z": "0xa6b4",
      "?Init@?$CMoArray@PAVOursDPlayConn@@VDefaultCache@@@@QAEHKG@Z": "0xa6b4",
      "?Init@?$CMoArray@PAVOursDPlayService@@VDefaultCache@@@@QAEHKG@Z": "0xa6b4",
-     "?Init@?$CMoArray@PAVOursDPlaySession@@VDefaultCache@@@@QAEHKG@Z": "0xa6b4"
+     "?Init@?$CMoArray@PAVOursDPlaySession@@VDefaultCache@@@@QAEHKG@Z": "0xa6b4",
+     "??_GOursDPlaySession@@UAEPAXI@Z": "0x2a5cf"
     },
     "Client.exe": {
      "?LocalConnect@CBaseDriver@@UAEXPAV1@@Z": "0x1ec30",
@@ -5661,7 +5662,8 @@
      "??_GOursDPlayService@@UAEPAXI@Z": "0x1f700",
      "??_GCBaseDriver@@UAEPAXI@Z": "0x1ecb0",
      "??_GNetSession@@UAEPAXI@Z": "0x1ecd0",
-     "??_GOursBaseService@@UAEPAXI@Z": "0x1f730"
+     "??_GOursBaseService@@UAEPAXI@Z": "0x1f730",
+     "??_GOursDPlaySession@@UAEPAXI@Z": "0x1ecd0"
     }
    },
    "notes": "Partial TU: CBaseDriver default virtuals only. Names/signatures from recovered manager header and Shogo Linux symbols; byte forms / return values from retail CLocalDriver vtable targets. Exact-only status per scratch build; other DPlay bodies remain unresolved. region-lead-4: complete-source candidate reconstructs provider/session/lifecycle/packet/lobby/TCP closure against released26slot CBaseDriver, NetSession109c, SDK6.1 and measured11bc driver/98provider/10fcsnapshot/A4connection. Paired vtables7f858/42340 and static callgraphs support location maps. Snapshot array has4-byte opaque elements (native allocation shiftsleft2), global new/delete are distinct from engine dalloc/dfree; address initialization GUID_NULL is distinct fromTCPIP GUID. Existing19defaults retained. Native class/helper/field spellingsOURS; source acceptance onlythrough unchanged promotion gate.",
@@ -5777,7 +5779,8 @@
      "?Update@TCPDriver@@UAEXXZ": "0x25cdb",
      "??0?$CMoArray@VTCPQuery@@VDefaultCache@@@@QAE@XZ": "0x2b562",
      "??_GNetSession@@UAEPAXI@Z": "0x2a5cf",
-     "?Init@?$CMoArray@VTCPQuery@@VDefaultCache@@@@QAEHKG@Z": "0x2b580"
+     "?Init@?$CMoArray@VTCPQuery@@VDefaultCache@@@@QAEHKG@Z": "0x2b580",
+     "??_GTCPNetSession@@UAEPAXI@Z": "0x2a5cf"
     },
     "Client.exe": {
      "?SendTo@TCPDriver@@QAEHHPAXKPAUsockaddr_in@@@Z": "0x64b60",
@@ -5816,7 +5819,9 @@
      "?SendTcpIp@TCPDriver@@UAEKPBXKPBDK@Z": "0x66c80",
      "?tcp_CreateDriver@@YAPAVCBaseDriver@@XZ": "0x66d00",
      "?tcp_FindConnByAddress@@YAPAVTCPConn@@PAVTCPDriver@@PAUsockaddr_in@@@Z": "0x66130",
-     "?HostSession@TCPDriver@@UAEKPAUNetHost_t@@@Z": "0x65aa0"
+     "?HostSession@TCPDriver@@UAEKPAUNetHost_t@@@Z": "0x65aa0",
+     "?Update@TCPDriver@@UAEXXZ": "0x20b40",
+     "??_GTCPNetSession@@UAEPAXI@Z": "0x1ecd0"
     }
    },
    "notes": "Partial own-text TCP driver reconstruction. EndQuery exact in both images; Client TCPQuery destructor and Server CMoArray delete-and-destroy helper also exact. Keep layout scope explicit: measured array at TCPDriver +0x50, query socket +0x5c, query record stride 0xA4, sockaddr +0x88, optional name +0x98; other field meanings unknown. Candidate also reconstructs GetSessionName (prior verified tranche) and related methods. Residues: Server TCPQuery destructor, deleting destructor both images unproven. GetQueryResults target field layout and constructor flow are exact-verified; Clear mapping is explicitly recorded at Server 0x8f2e. Wave2 all-eight gate for constructor/socket established Server SetSize and _AllocateTArray plus Client generated construction helper as strict in this real TU context. GetQueryResults allocates session records, copies the address/name, computes ping, supplies host/port and prepends linked results. Native TCPNetSession class identity remains OURS/uncertain; NetSession Clear gain is a header/TU copy. BindToPort zero-byte-difference trial excluded because relocation bindings are non-bijective. StartQuery candidate uses retail-measured field offsets with Jupiter helper names as provisional sibling attribution. region-lead-2: four previously unwritten address/socket helpers recovered from both retail peers with AVP2/Jupiter ancestry; existing udp symbol spellings retained to preserve strict StartQuery bindings. Client native688B / Server609B; RecvFromSocket complete source, strict status determined by unchanged gate. region-lead-3 registration: remaining LT1 TCPDriver control/query/protocol family has ownership supported by original debug filename and Shogo methods, native Client/Server blocks. JoinSession sockaddr overload at Client664d0/Server2af15 is disambiguated by native ConnectTCP arguments; the atlas sibling NetSession match there is contradicted by both retail bodies. NetSession virtual wrapper is Client65bd0/Server2a8ab. Service polymorphic private view/name uncertain, shared header unchanged; gate alone determines claims.",
