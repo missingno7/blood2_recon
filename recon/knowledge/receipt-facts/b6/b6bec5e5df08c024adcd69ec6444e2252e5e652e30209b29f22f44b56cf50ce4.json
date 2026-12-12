@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["fstp dword ptr [R + 0x60]","test R, 1","je J","fstp R(0)","fld dword ptr [R + 0x1c]"],["fstp dword ptr [R + 0x60]","test R, 1","je J","fstp R(0)","fld dword ptr [R + 0x1c]"]]}

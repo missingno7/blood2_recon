@@ -1,0 +1,26 @@
+Evidence: released Blood2Serv/NetStart.cpp and both original executables.
+NetStart_FillSoccerOptions reads soccer dialog controls into the goal
+variables but the release source then copies the CTF variables to NetGame.
+Use the same goal fields as NetStart_GoNoDialogs (lines 1852 and 1855).
+
+Retail loads at RVAs 0x88a8 / 0x88cb read VAs 0x445fc0 / 0x43f494.
+The preceding dialog stores at 0x882e / 0x887f write those same addresses.
+Nightmare loads at 0x8958 / 0x897b read VAs 0x446010 / 0x43f4b4, written
+at 0x88de / 0x892f. The no-dialog path in both images independently maps
+those variables to offsets 0x1940 and 0x1938 in the game settings.
+No new names or declarations. Keep the separate CTF path unchanged.
+
+--- a/Blood2Serv/NetStart.cpp
++++ b/Blood2Serv/NetStart.cpp
+@@ -3209,9 +3209,9 @@
+ 
+ 	s_pNetGame->m_bFriendlyFire   = s_bFriendlyFire;
+ 	s_pNetGame->m_bNegTeamFrags   = s_bNegTeamFrags;
+-	s_pNetGame->m_bOnlyGoalScores = s_bOnlyFlagScores;
++	s_pNetGame->m_bOnlyGoalScores = s_bOnlyGoalScores;
+ 	s_pNetGame->m_bUseTeamSize    = s_bUseTeamSize;
+-	s_pNetGame->m_nGoalValue      = s_nFlagValue;
++	s_pNetGame->m_nGoalValue      = s_nGoalValue;
+ 	s_pNetGame->m_nSocBallSkin    = s_nSocBallSkin;
+ 
+ 
