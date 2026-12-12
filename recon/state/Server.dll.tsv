@@ -1691,6 +1691,7 @@ visit_pvs.obj	?DummyIterateLeaf@@YAXPAULeaf_t@@PAX@Z	0x25cdb	1	EXACT_MATCH	recon
 visit_pvs.obj	?DummyIterateObject@@YAXPAVDObject@@PAX@Z	0x25cdb	1	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
 visit_pvs.obj	?DummyPortalTest@@YAHPAUUserPortal_t@@@Z	0x28de5	4	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
 visit_pvs.obj	?VisitPVS@@YAXPAUVisitPVSRequest@@@Z	0x2b91f	231	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
+visit_pvs.obj	?pv_ClipBack@@YAPAPAVDObject@@PAUDPlane_t@@PAPAV1@HPAHH@Z	0x2bb57	130	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
 visit_pvs.obj	?pv_ClipFront@@YAPAPAVDObject@@PAUDPlane_t@@PAPAV1@HPAH@Z	0x2bbd9	131	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
 visit_pvs.obj	?pv_ReadVisBit@@YAEXZ	0x2bb31	38	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
 visit_pvs.obj	?pv_VisitNode@@YAXPAUVisitFastNodeView@@PAPAVDObject@@H@Z	0x2ba06	299	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp

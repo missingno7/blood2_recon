@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":["visit_pvs.obj!?VisitPVS@@YAXPAUVisitPVSRequest@@@Z"],"losses":[]},"Server.dll":{"gains":["visit_pvs.obj!?pv_ClipBack@@YAPAPAVDObject@@PAUDPlane_t@@PAPAV1@HPAHH@Z"],"losses":[]}}}

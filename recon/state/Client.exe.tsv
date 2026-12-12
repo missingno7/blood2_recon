@@ -2356,4 +2356,5 @@ visit_pvs.obj	?AddServerObjects@@YAXPAUFastNode_t@@AAPAPAVDObject@@AAH@Z	0x67c30
 visit_pvs.obj	?DummyIterateLeaf@@YAXPAULeaf_t@@PAX@Z	0x20b40	16	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
 visit_pvs.obj	?DummyIterateObject@@YAXPAVDObject@@PAX@Z	0x20b40	16	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
 visit_pvs.obj	?DummyPortalTest@@YAHPAUUserPortal_t@@@Z	0x6bdc0	16	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
+visit_pvs.obj	?VisitPVS@@YAXPAUVisitPVSRequest@@@Z	0x67c90	1072	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
 visit_pvs.obj	?pv_VisitNode@@YAXPAUVisitFastNodeView@@PAPAVDObject@@H@Z	0x680c0	768	EXACT_MATCH	recon/engine/DE/Common/World/visit_pvs.cpp
