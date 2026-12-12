@@ -71,10 +71,12 @@ def covered(extents, s, e):
 
 
 def collect():
+    import suites
+    modules = suites.inventory_modules(ROOT)
     inv = json.load(open(ROOT / 'analysis/engine_functions.json', encoding='utf-8'))['functions']
     native = collections.defaultdict(list)
     for f in inv:
-        if f['state'] != 'THIRD_PARTY_EXTERNAL':
+        if suites.inventory_state(f, modules.get(f['module'], {})) != 'THIRD_PARTY_EXTERNAL':
             native[f['module']].append((int(f['rva'], 16), f['size']))
     rows = []
     for label, image in ENGINE:

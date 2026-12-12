@@ -198,7 +198,7 @@ def emitted_target(sym, fn):
 def manifest_bytes(man_new):
     return A.MANIFEST.read_bytes(), (json.dumps(man_new, indent=1) + '\n').encode()
 
-def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=False, pin_rev=None, failpoint=None, log=print, allow_neutral=False, cluster=None, delta=None):
+def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=False, pin_rev=None, failpoint=None, log=print, allow_neutral=False, cluster=None, delta=None, correction=None):
     A.ensure_consistent()
     if A.RECOVERY_LOCK.exists():
         raise RuntimeError('Promotion recovery in progress')
@@ -212,8 +212,10 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
         region = scope['kind'] != 'function'
         if delta and not region: raise ValueError('A manifest delta needs a --tu/--cluster region scope')
         # A reviewed TU structure change: what the candidate/reproduction trees build and what is published with them.
-        unit = A.load_delta(delta) if delta else None
-        moves = A.delta_moves(unit, ledgercheck.load()) if unit else {}
+        if correction and (not region or delta or pin_rev or func or rvas):
+            raise ValueError('Corrections need a region, current proof tools and no other delta or --rva')
+        unit = A.load_delta(correction, correction=True) if correction else A.load_delta(delta) if delta else None
+        moves = A.delta_moves(unit, ledgercheck.load()) if delta else {}
         if unit:
             scope = A.delta_scope(scope, unit)
             gate.enter_context(ledgercheck.reviewed_moves(moves))
@@ -224,6 +226,11 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
         if not region:
             emitted_target(sym, fn)
         rv = {} if region else parse_rvas(rvas,fn)
+        for module, address in rv.items():
+            if A.locator_rva(tu, module, sym) not in (None, address) or any(
+                    A.symbol_matches(name, sym) for field in ('not_linked', 'ignore')
+                    for name in tu.get(field, {}).get(module, [])):
+                raise ValueError('Replacing an existing manifest fact requires --correction')
         cand_man = unit['manifest'] if unit else man if region else with_rvas(man,tu,sym,rv)[0]
         report = {'scope':scope['id'],'kind':scope['kind'],'function':sym,'tus':[A.tu_key(t) for t in scope['tus']]}
 
@@ -232,7 +239,7 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
         if unit:
             A.delta_tree(croot, unit)
         private = {rel for t in scope['tus'] for rel in A.private_files(croot, cand_man, t)}
-        files, _, _, _ = prepare_candidate(croot, cand_man if region else man, scope, winner, patch, unit)
+        files, submission, _, _ = prepare_candidate(croot, cand_man if region else man, scope, winner, patch, unit)
 
         # 1. fresh clean baseline
         with S.tree(label='accept-base') as broot:
@@ -240,13 +247,19 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
             if B['rc']:
                 raise RuntimeError('Canonical baseline does not build cleanly (rc %s); refusing:\n%s' % (B['rc'], failure_summary(B['log'])))
             ledger = ledgercheck.load()
-            bad = ledgercheck.compare(ledgercheck.expand(ledger), B['status'])
+            obligations = ledgercheck.expand(ledger)
+            audit = None
+            if correction:
+                from correction import Review
+                audit = Review(unit, submission, ledger, B, man)
+                obligations = audit.unchanged(obligations)
+            bad = ledgercheck.compare(obligations, B['status'])
             if bad:
                 retained = retain_refusal('baseline-ledger', inputs=inputs, baseline=broot)
                 raise RuntimeError('Fresh baseline does not reproduce the strict ledger:\n' + '\n'.join(bad[:20]) + '\nRefusal evidence: ' + retained)
             report['baseline'] = {m: E.module_counts(B['status'], m) for m in B['status']}
             if unit:
-                kept = A.delta_kept(unit, B['status'])
+                kept = A.delta_kept(unit, B['status']) if delta else {}
                 gate.enter_context(ledgercheck.reviewed_moves({}, kept))
                 report['manifest_delta'] = A.delta_record(unit, moves, kept)
 
@@ -280,17 +293,33 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
             if unit: A.delta_inert(unit, C['status'])         # a locator of no emitted row does nothing: refuse before the repro build
             gained, weakened, per = target_gate(B['status'], C['status'], fn)
             report['target'] = per
-            if weakened:
+            protected = B['status']
+            if audit:
+                report['row_changes'] = audit.transitions(C)
+                proofs = audit.check(C)
+                protected = audit.unchanged(B['status'])
+                # Keep raw departures and arrivals in row_changes. Relabelling an
+                # existing strict extent is not a target gain.
+                for op in audit.ops:
+                    old, new = op['old'], op['new']
+                    if op['accepted'] and op['accepted'] == new['row']:
+                        label = new['object'] + '!' + new['symbol']
+                        counts = per[op['module']]
+                        if label in counts['gains']:
+                            counts['gains'].remove(label)
+                            counts.setdefault('reidentified', []).append(label)
+                gained = [m for m in gained if per[m]['gains']]
+            if weakened and not audit:
                 retained = retain_refusal('target-weakens', inputs=inputs, baseline=broot, candidate=croot)
                 raise RuntimeError('Target weakens in %s: %s\nRefusal evidence: %s' % (weakened, per, retained))
             if not gained and not allow_neutral:
                 raise RuntimeError('Target gains strictness in no module: %s' % per)
-            bad = protect(B['status'], C['status'], fn) + ledgercheck.compare(ledgercheck.expand(ledger), C['status'])
+            bad = protect(protected, C['status'], fn) + ledgercheck.compare(obligations, C['status'])
             if bad:
                 retained = retain_refusal('strict-peers', inputs=inputs, baseline=broot, candidate=croot)
                 raise RuntimeError('Strict peers regressed:\n  ' + '\n  '.join(bad[:20]) + '\nRefusal evidence: ' + retained)
             report['peer_gains'] = {m: S.peer_delta(B['status'], C['status'], m)[0] for m in C['status']}
-            if region:
+            if region and not audit:
                 report['region_feedback'] = region_feedback(C,B,scope)[0]
 
             # 4. reproducibility from the stored form, independent clean tree
@@ -307,6 +336,17 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 if not same_object_inventory(C['objects'], R['objects']):
                     retained = retain_refusal('object-inventory', inputs=inputs, baseline=broot, candidate=croot, reproduction=rroot)
                     raise RuntimeError('Object inventory differs between clean candidate builds\nRefusal evidence: ' + retained)
+                if audit:
+                    if audit.check(R) != proofs or audit.transitions(R) != report['row_changes']:
+                        raise RuntimeError('Correction transitions differ in stored reproduction')
+                    report['correction'] = {
+                        'proofs': proofs,
+                        'inputs_sha256': A.inputs_digest(inputs),
+                        'builds': [{'compiled': len(x['compiled']), 'cache': x['cache'],
+                                    'proof_sha256': A.digest(reproducibility_status(x['status']))}
+                                   for x in (B, C, R)],
+                        'after': {m: E.module_counts(C['status'], m) for m in C['status']},
+                        'outputs': {p: A.sha(v) for p, v in publish.items() if v is not None}}
 
             # 6. publish
             changed = A.changed_inputs(inputs, A.canonical_inputs(pin_rev))
@@ -318,10 +358,18 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 ledger = ledgercheck.updated(ledger, C['status'], suite, croot)
             sources = dict(publish)
             publish.update(ledgercheck.state_files(ledger))
+            if audit:
+                # The evidence and the exact changes belong to the same rollback journal as the ledger.
+                record = 'recon/%s/corrections/%s.json' % (A.SUITE, unit['identity'])
+                report['correction']['record'] = record
+                publish[record] = (json.dumps({k: report[k] for k in ('manifest_delta', 'row_changes', 'correction')},
+                                              indent=1) + '\n').encode()
             changes = []
             for rel, new in sorted(publish.items()):
                 p = A.ROOT / rel
                 old = p.read_bytes() if p.exists() else None
+                if audit and rel == record and old is not None:
+                    raise RuntimeError('Correction record already exists: ' + record)
                 if old != new:
                     changes.append((rel, old, new))
             for suite in A.suites.SUITES:
@@ -334,6 +382,11 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
             report['verdict'] = {'gained_in': gained, 'per_module': per}
             review = {'variant': Path(winner).stem, 'changes': review_changes(sources),
                       'images': review_images(B['status'], C['status'], C['status']), 'protected': 'passed'}
+            if audit:
+                withdrawn = [change for change in report['row_changes'] if change['accepted'] and
+                             (not change['candidate'] or change['candidate'][0] not in A.STRICT)]
+                review['protected'] = 'passed with correction %s (%d accepted keys withdrawn or replaced)' % (
+                    unit['identity'], len(withdrawn))
             if verify_only:
                 report['result'] = 'Strict acceptance passed; --verify-only leaves canonical state unchanged.'
                 path = K.write_receipt({'version':1, 'kind':'promotion-check', 'report':report})
@@ -351,6 +404,9 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                                'reproducibility and ledger protected.' % (
                                    sym, A.tu_key(tu) if len(scope['tus']) == 1 else '%d TUs' % len(scope['tus']), 'strict in ' + ', '.join(gained) if gained
                                    else 'no new strict rows (neutral maintenance)')
+            if audit:
+                report['result'] = 'Published correction %s. %d accepted keys withdrawn or replaced. See row_changes.' % (
+                    unit['identity'], len(withdrawn))
             path = K.write_receipt({'version':1, 'kind':'promotion', 'report':report})
             report['result_file'] = str(path)
             report['review_card'] = str(write_review(path, scope['id'], [review]))
@@ -374,8 +430,11 @@ def main(argv):
     ap.add_argument('--suite', choices=A.suites.SUITES, default='engine')
     ap.add_argument('--manifest-delta', type=Path, help='reviewed TU structure change (JSON, agentlib.apply_delta) '
                     'built, gated and published with a --tu/--cluster winner')
+    ap.add_argument('--correction', type=Path, help='evidence-backed interpretation correction (docs/CORRECTIONS.md)')
     a = ap.parse_args(argv)
     A.configure(a.suite)
+    if a.correction and (a.recover or a.library or a.resources or a.manifest_delta or a.pin_rev or a.rva or not (a.tu or a.cluster)):
+        ap.error('--correction needs --tu/--cluster, a candidate and current tools, without other delta options')
     if a.manifest_delta and (a.recover or a.library or a.resources or a.rva or not (a.tu or a.cluster)):
         ap.error('--manifest-delta needs --tu/--cluster and the winning candidate, without --rva/--library/--resources')
     if a.recover:
@@ -402,7 +461,7 @@ def main(argv):
     if (not a.function and not a.tu and not a.cluster) or not a.winner:
         ap.error('Supply FUNC and the winning candidate')
     r = promote(a.function, a.winner, a.patch, a.tu, a.rva, a.verify_only, a.pin_rev, allow_neutral=a.allow_neutral,cluster=a.cluster,
-                delta=a.manifest_delta)
+                delta=a.manifest_delta, correction=a.correction)
     print(json.dumps(r, indent=1))
 
 

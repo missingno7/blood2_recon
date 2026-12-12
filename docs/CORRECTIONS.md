@@ -1,0 +1,47 @@
+# Correcting a reconstruction claim
+
+Use `promote.py --correction` when a specific earlier interpretation conflicts with the original image. It is a restricted form of manifest delta. Search, ordinary promotion and direct full builds cannot consume a correction as an exception. Only the integrator publishes. A proposal, compiler precedent, locator or receipt never creates a strict row.
+
+## Replay the SDK sky check
+
+Run at the worktree root on the proposal's parent manifests, sources and accepted state, with the historical toolchains installed. The saved `.patch` is the supplied JSON patch, retained byte-for-byte including its line endings. On a worktree set `BLOOD2_ORACLE_ROOT` to the checkout containing read-only inputs.
+
+```powershell
+$env:BLOOD2_ORACLE_ROOT = 'D:\Prog\blood2_recon'
+python -B scripts/agent/promote.py --suite renderer --tu recon/renderer/d3d/d3d_sky_objects.cpp --patch --correction recon/experiments/corrections/sdk-d3d-sky.json --verify-only recon/experiments/corrections/sdk-d3d-sky.patch
+python -B scripts/agent/receipts.py --read recon/results/20261212T180244469371Z-worker-549d565141cd.json
+python -B scripts/agent/test_correction.py
+```
+
+The check produces an immutable receipt and a review card. It leaves the canonical source, manifest, state and published corrections alone. The receipt's `publish` and `correction.record` paths describe the proposed transaction. To publish an independently reviewed candidate, the integrator runs the gate once without `--verify-only`. Use `--allow-neutral` when there is no target gain, including a pure retraction or rename. Supply the unchanged complete TU as winner for a metadata-only change. Multi-TU edits use the ordinary hash-checked patch and comma-separated TU scope. No combination with `--rva`, `--pin-rev`, other delta ops, resource or library closure gates.
+
+## Record format
+
+[The complete example](../recon/experiments/corrections/sdk-d3d-sky.json) is machine checked. Select the suite with `agentlib.configure` before using its helpers. The version 1 header contains `suite`, `base` from `agentlib.manifest_identity()`, `candidate_sha256` over the submitted bytes and a nonempty `ops` list. Each op has these fields.
+
+| Field | Meaning |
+|---|---|
+| `op`, `module`, `reason` | `correct`, exact image, and a reviewable explanation of the contradiction and proposed interpretation |
+| `old`, `new` | Each has exact `tu` (including any object suffix), `object`, emitted `symbol`, `fact` and `row`. Use existing TUs. No chains, generated regex identities or destination collisions. A rename also runs the source definition check. |
+| `fact` | Inside each side, null or one of `["functions", key, "0x..."]`, `["not_linked", key, null]`, `["ignore", key, null]`. Renderer keys can be unambiguous plain names. |
+| `row` | Inside each side, `[status, rva-or-null, size]` from the actual emitted result, or null for a missing row. Use a lowercase hex string for an RVA. The expected locator on an unproven row belongs in `fact`. |
+| `accepted` | Separately pin the old strict TSV claim in the same triple format, or null. A stale claim can differ from the fresh `old.row`. |
+| `evidence` | `native`, `idiom`, `cases`, `caller` as below |
+| `classification` | Optional native inventory correction `{rva, size, old, new}` at the evidenced start. At least one state must be `FIRST_PARTY_LIBRARY` or `THIRD_PARTY_EXTERNAL`. Other supported states are `SYMBOLS_ONLY` and `UNKNOWN`. |
+
+For a draft, use `correction.Native(suites.input_path(cfg['image'])).span(start, size, entries)` with integer addresses. Include the old accepted and old located/expected RVAs in `entries`. The start and exclusive end are included automatically. The record pins the original image digest, full range digest, edge bytes, all HIGHLOW sites in the range, incoming E8/E9 candidates, relocated pointers and named or ordinal exports. The gate reconstructs the observation from the configured original. A raw transfer scan alone does not establish an instruction boundary or a caller's identity.
+
+* For `coff-section`, `correction.controls(accepted, module, old_symbol, start, end)` returns the complete same-image set of accepted copies and rows with coincident or adjoining boundaries. This set describes the old ledger, including a disputed claim if present. It cannot certify the proposed extent. `accepted` is `ledgercheck.rows(ledgercheck.expand(ledgercheck.load()))`.
+* For `icl-stack-register`, `correction.icl_cases(baseline, accepted, manifest)` enumerates accepted renderer sections with the ICL stack adapter and dotted local entry. Columns are image, object, first symbol, section RVA, complete length, register offset, first storage class, manifest key or null for a unique hit, and qualified register binding or null. A same-image control with matching offset and storage class must exist outside the correction. The gate rebuilds the census from the clean baseline.
+* `caller` is `[object, exact_symbol, operand_rva]` or null. A changed physical start or extent requires a surviving strict caller. Use the first byte of the operand, one byte after an E8 or E9 opcode. The actual COFF symbol, linkage, zero addend, relocation, original target, verifier check and binding must agree before and after. The ICL witness names the local register entry. It also requires an independently retained predecessor ending exactly at the stub.
+
+## Acceptance and refusal
+
+1. The existing lock, candidate scope, syntax and line-ending checks apply. The gate builds all images with no object cache. A disputed parent row must match both its explicit accepted triple and its independently rebuilt baseline observation. All unrelated ledger obligations remain in force.
+2. The normal verifier decides every candidate status. Check complete emitted sections including padding, every unmasked byte, supported fixup widths and exact DIR32 sites where PE base relocations are available. For fixed-base images without a relocation table the normal operand and binding checks still apply. A changed physical range must end at another retained strict section. Interior locators and overlapping strict rows refuse. A split can leave bytes behind only as complete independently retained strict sections. No slicing, nearest-hit fallback, moving another peer's boundary or secondary credit.
+3. An ignored external copy needs another surviving strict definition at the recorded extent. A new absence requires a negative search including patterns with no four-byte anchor. A positive occurrence can retract a false absence without claiming a location. A clean failure of an old accepted claim is recorded independently. Breaking a previously reproducible strict row by editing source is insufficient. A contrary strict caller at another entry or a proven retained external copy can justify withdrawing that key.
+4. Native library classification changes the inventory and progress attribution. Excluding bytes as third-party requires a verified original library member spanning them. First-party attribution requires a verified source section and consistent TU library ownership. The original discovered state remains available to library binding checks. This path cannot add trusted symbols, change an archive or change toolchain flags.
+5. The second clean candidate build uses the stored source. Status, object inventory, corrected row evidence and all transitions must reproduce. Every retained strict/protected triple, fully verified vtable and surviving conflict target set is checked. `row_changes` lists each changed image/object/symbol with accepted, baseline and candidate triples, including missing rows. A transfer of the same accepted extent earns no target gain.
+6. Only the candidate verifier results feed `ledgercheck.updated`. Publication journals the full delta, observations, hashes and transitions in `recon/<suite>/corrections/<identity>.json` alongside the ordinary files and regenerated ledger. The record cannot be overwritten. Keep it, the immutable receipt and its referenced facts in Git. For an interrupted transaction use the existing `promote.py --recover`.
+
+These rules deliberately leave some hypotheses open. A register-only target without a strict caller, a proposed split with an unproved remainder, conflicting compiler-generated identities or an unverified library attribution needs more evidence. A failed gate grants no partial credit. Linked game PE comparisons and native discovery heuristics remain separate from this eight-image object gate.

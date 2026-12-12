@@ -130,7 +130,7 @@ def main(argv):
             return names
         engverify.load_atlas_names = lan
         try:
-            res, binds, conf = engverify.verify(image, mod, objs, expected, absent)
+            res, binds, conf = engverify.verify(image, mod, objs, expected, absent, ignore)
         finally:
             engverify.load_atlas_names = orig_lan
         # Imports whose export names are themselves decorated (ima.dll: IMUSIC25.DLL exports
@@ -180,7 +180,7 @@ def main(argv):
         inv = os.path.join(ROOT, 'analysis', 'engine_functions.json')
         if os.path.exists(inv):
             fp = {int(f['rva'], 16): f['size'] for f in json.load(open(inv))['functions']
-                  if f['module'] == mod and f['state'] != 'THIRD_PARTY_EXTERNAL'}
+                  if f['module'] == mod and suites.inventory_state(f, cfg) != 'THIRD_PARTY_EXTERNAL'}
             spans = [(int(r['rva'], 16), int(r['rva'], 16) + r['size']) for r in res
                      if r['status'] in STRICT and r.get('rva') and not r['obj'].startswith('crt_')]
             sr = {rv for rv, sz in fp.items() if any(lo <= rv and rv + sz <= hi for lo, hi in spans)}

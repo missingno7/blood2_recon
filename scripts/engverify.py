@@ -59,7 +59,8 @@ def load_atlas_names(module):
     out = {}
     if os.path.exists(p):
         for f in json.load(open(p))['functions']:
-            if f['module'] == module and f['state'] in ('THIRD_PARTY_EXTERNAL', 'FIRST_PARTY_LIBRARY'):
+            # A coverage correction must neither bless a reference nor remove a library check.
+            if f['module'] == module and f.get('discovered_state', f['state']) in ('THIRD_PARTY_EXTERNAL', 'FIRST_PARTY_LIBRARY'):
                 lib = [n['name'] for n in f['names'] if n.get('source') in ('library_symbol', 'first_party_library')]
                 # library objects whose code symbol the inventory recorded under a section/label name
                 for n in list(lib):
@@ -285,7 +286,7 @@ def verify(image_path, module, objs, expected, absent=(), ignore=()):
     # binding is then reported as folded (identity of the shared body, not of one name).
     located = collections.defaultdict(set)
     for k, p in enumerate(pending):
-        if p['raw_equal'] and k not in rejected:
+        if p['raw_equal'] and k not in rejected and not p['ignored']:
             located[int(p['rva'], 16)].add(p['qfunc'])
     # A reference whose target the atlas labels as library code, while the referenced symbol is a function
     # of the verified objects located at that very address (raw-equal at its expected/unique location):

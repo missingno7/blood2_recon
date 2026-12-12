@@ -1,0 +1,572 @@
+"""Evidence for a promote-only correction delta. No verifier result is edited here.
+
+The proposal pins the old interpretation independently of the current emitted row.
+A baseline and two fresh builds decide the result. See docs/CORRECTIONS.md.
+"""
+import collections
+import json
+import re
+import struct
+from pathlib import Path
+
+import agentlib as A
+import coff
+import ledgercheck as L
+import objmatch
+import pefile
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError('Correction: ' + message)
+
+
+def addr(value):
+    require(isinstance(value, str) and re.fullmatch('0x[0-9a-f]+', value) and
+            hex(int(value, 16)) == value and 0 < int(value, 16) < 2**32, 'invalid RVA %r' % value)
+    return int(value, 16)
+
+
+def fact(row):
+    return [row['status'], row.get('rva'), row['size']] if row else None
+
+
+def key(edit, side):
+    return edit['module'], edit[side]['object'], edit[side]['symbol']
+
+
+def _identity(man, module, side):
+    require(isinstance(side, dict) and set(side) == {'tu', 'object', 'symbol', 'fact', 'row'},
+            'need exact TU, object, symbol, fact and row')
+    t = A._delta_tu(man, side['tu'], 'correct')
+    require(A.tu_key(t) == side['tu'] and A.tu_obj(t) == side['object'] and module in t['modules'],
+            'wrong TU, object or image')
+    s, f = side['symbol'], side['fact']
+    require(isinstance(s, str) and s.strip() and '!' not in s and not s.startswith('re:') and
+            L.stable_symbol(module, side['object'], s) == s, 'use one exact emitted symbol')
+    if f is not None:
+        require(isinstance(f, list) and len(f) == 3 and f[0] in A.TU_FACTS and
+                isinstance(f[1], str) and '!' not in f[1] and not f[1].startswith('re:') and
+                (f[1] == s or (A.SUITE == 'renderer' and A.symbol_matches(f[1], s))),
+                'invalid or unrelated manifest fact')
+        if f[0] == 'functions':
+            addr(f[2])
+        else:
+            require(f[2] is None, 'classification has no RVA')
+    return t
+
+
+def _facts(t, m, symbol):
+    result = []
+    for field in A.TU_FACTS:
+        values = t.get(field, {}).get(m, {})
+        for name in values:
+            if name == symbol or (A.SUITE == 'renderer' and A.symbol_matches(name, symbol)):
+                result.append([field, name, values[name] if field == 'functions' else None])
+    require(len(result) <= 1, 'overlapping manifest aliases for ' + symbol)
+    return result[0] if result else None
+
+
+def apply_op(man, op, report, number):
+    """Compare-and-swap a single fact on the manifest copy inside apply_delta."""
+    fields = {'op', 'module', 'old', 'new', 'accepted', 'reason', 'evidence'}
+    require(isinstance(op, dict) and fields <= set(op) <= fields | {'classification'} and
+            op['op'] == 'correct' and isinstance(op['reason'], str) and op['reason'].strip() and
+            isinstance(op['evidence'], dict), 'incomplete or mixed correction op')
+    m, old, new = op['module'], op['old'], op['new']
+    src, dst = _identity(man, m, old), _identity(man, m, new)
+    changes = report.setdefault('corrections', [])
+    a, b = key(op, 'old'), key(op, 'new')
+    require(not any({a, b} & {key(x, 'old'), key(x, 'new')} for x in changes), 'duplicate or chained identity')
+    require(_facts(src, m, a[2]) == old['fact'], 'stale old manifest fact')
+    require(old != new or 'classification' in op or
+            op['accepted'] is not None and op['accepted'] != old['row'], 'no change')
+    if a != b:
+        require(_facts(dst, m, b[2]) is None, 'destination already declared')
+        if a[2] != b[2]:
+            # Use the same source-definition check as rename_functions.
+            report['renamed'].append(dict(op=number, tu=A.tu_key(dst), obj=b[1],
+                                          renames={a[2]: b[2]}, modules=[m]))
+    if old['fact'] != new['fact'] or src is not dst:
+        if old['fact']:
+            field, name, _ = old['fact']
+            vals = src[field][m]
+            if field == 'functions':
+                del vals[name]
+            else:
+                vals.remove(name)
+        if new['fact']:
+            field, name, rv = new['fact']
+            vals = dst.setdefault(field, {}).setdefault(m, {} if rv else [])
+            require(name not in vals, 'duplicate destination fact')
+            if rv:
+                vals[name] = rv
+            else:
+                vals.append(name)
+    if 'classification' in op:
+        require(not any(x['module'] == m and x.get('classification', {}).get('rva') ==
+                        op['classification'].get('rva') for x in changes), 'duplicate classification')
+        classify(man['modules'][m], m, op['classification'])
+    changes.append(op)
+    return src, dst
+
+
+def classify(cfg, module, change):
+    """Change the attribution used for inventory/coverage, never the verifier's library bindings."""
+    require(isinstance(change, dict) and set(change) == {'rva', 'size', 'old', 'new'}, 'bad classification')
+    rva = change['rva']
+    addr(rva)
+    inventory = Path(A.suites.input_path('analysis/engine_functions.json'))
+    rows = [r for r in json.loads(inventory.read_bytes())['functions']
+            if r['module'] == module and r['rva'] == rva]
+    require(len(rows) == 1 and rows[0]['size'] == change['size'] and
+            A.suites.inventory_state(rows[0], cfg) == change['old'], 'stale inventory attribution')
+    libraries = ('FIRST_PARTY_LIBRARY', 'THIRD_PARTY_EXTERNAL')
+    require(change['new'] in libraries + ('SYMBOLS_ONLY', 'UNKNOWN') and
+            (change['new'] in libraries or change['old'] in libraries) and
+            change['new'] != change['old'], 'bad new classification')
+    cfg.setdefault('classifications', {})[rva] = dict(size=change['size'], state=change['new'])
+
+
+class Native:
+    """Read-only PE observations. Near-transfer scans are leads until tied to a strict COFF site."""
+    def __init__(self, path):
+        data = Path(path).read_bytes()
+        self.sha = A.sha(data)
+        self.pe = pefile.PE(data=data)
+        self.base = self.pe.OPTIONAL_HEADER.ImageBase
+        self.code = [s for s in self.pe.sections if s.Characteristics & 0x20]
+        self.highlow = set()
+        self.refs = collections.defaultdict(list)
+        for block in getattr(self.pe, 'DIRECTORY_ENTRY_BASERELOC', []):
+            for entry in block.entries:
+                if not entry.type:
+                    continue
+                require(entry.type == 3 and entry.rva not in self.highlow, 'unsupported or repeated PE fixup')
+                self.highlow.add(entry.rva)
+                target = self.pe.get_dword_at_rva(entry.rva) - self.base
+                self.refs[target].append(['HIGHLOW', hex(entry.rva)])
+        for section in self.code:
+            text = section.get_data()[:section.Misc_VirtualSize]
+            for match in re.finditer(b'[\xe8\xe9]', text):
+                i = match.start()
+                if i + 5 <= len(text):
+                    site = section.VirtualAddress + i
+                    target = (site + 5 + struct.unpack_from('<i', text, i+1)[0]) & 0xffffffff
+                    self.refs[target].append(['E8' if text[i] == 232 else 'E9', hex(site)])
+        for sym in getattr(getattr(self.pe, 'DIRECTORY_ENTRY_EXPORT', None), 'symbols', []):
+            self.refs[sym.address].append(['export', sym.name.decode('latin1') if sym.name else str(sym.ordinal)])
+
+    def span(self, start, size, entries):
+        require(type(size) is int and size > 0 and any(s.VirtualAddress <= start and
+                start + size <= s.VirtualAddress + min(s.Misc_VirtualSize, s.SizeOfRawData) for s in self.code),
+                'evidence span outside code')
+        data = self.pe.get_data(start, size)
+        return dict(image_sha256=self.sha, rva=hex(start), size=size, sha256=A.sha(data),
+                    prefix=data[:16].hex(), suffix=data[-16:].hex(),
+                    highlow=[hex(x) for x in sorted(self.highlow) if start <= x < start + size],
+                    references={hex(x): self.refs[x] for x in sorted(set(entries) | {start, start + size})})
+
+
+def section(build, k):
+    module, obj, symbol = k
+    o = coff.CoffObj(Path(build['objects'][module][obj]).read_bytes())
+    hits = [(o, i, fs, data, mask) for i, name, fs, data, mask in objmatch.patterns(o)
+            if (fs[0][0] if fs else '%s#%d' % (name, i+1)) == symbol]
+    require(len(hits) == 1, 'expected one complete COFF section for %r' % (k,))
+    return hits[0]
+
+
+def check_section(native, start, size, sec):
+    o, i, fs, data, mask = sec
+    require(len(data) == size and (not fs or fs[0][1] == 0), 'trimmed or shifted COFF section')
+    image = native.pe.get_data(start, size)
+    require(len(image) == size and all(a == b for a, b, keep in zip(image, data, mask) if keep),
+            'COFF bytes differ from oracle')
+    sites = set()
+    absolute = set()
+    for off, _, typ in o.relocs(i):
+        require(typ in (6, 20) and 0 <= off <= size - 4 and not sites.intersection(range(off, off+4)),
+                'unsupported or overlapping COFF fixup')
+        sites.update(range(off, off+4))
+        if typ == 6:
+            absolute.add(start + off)
+    require(sites == {j for j, keep in enumerate(mask) if not keep}, 'unexplained masked bytes')
+    if native.highlow:
+        require(absolute == {x for x in native.highlow if start <= x < start + size}, 'PE/COFF fixups disagree')
+
+
+def section_identity(sec):
+    o, i, _, data, _ = sec
+    names = {s['index']: s['name'] for s in o.symbols}
+    return dict(code_sha256=A.sha(data), relocations_sha256=A.digest(
+        [(off, names[idx], typ) for off, idx, typ in o.relocs(i)]))
+
+
+STUB = bytes.fromhex('8b4424048b5424088b4c240c')
+
+
+def dual_entry(o, i, fs, data):
+    if len(fs) != 2 or '.@@' not in fs[1][0]:
+        return None
+    (public, zero, end), (local, offset, stop) = fs
+    syms = {(s['name'], s['value'], s['class']) for s in o.symbols
+            if s['section'] == i+1 and s['type'] == 32}
+    first = next((cls for name, pos, cls in syms if (name, pos) == (public, 0)), None)
+    require(zero == 0 and end == offset and stop == len(data) and offset in (4, 8, 12) and
+            local == public.replace('@@', '.@@', 1) and data[:offset] == STUB[:offset] and
+            first in (2, 3) and syms == {(public, 0, first), (local, offset, 3)}, 'unexpected ICL dual-entry shape')
+    return offset, first
+
+
+def icl_cases(build, accepted, man):
+    """Every comparable accepted section, including uniquely discovered rows without locators."""
+    tus = {(m, A.tu_obj(t)): t for t in man['translation_units'] for m in t['modules']}
+    cases = []
+    rows = L.rows(build['status'])
+    for m in sorted(man['modules']):
+        for ob, path in sorted(build['objects'][m].items()):
+            o = coff.CoffObj(Path(path).read_bytes())
+            for i, _, fs, data, _ in objmatch.patterns(o):
+                if not fs:
+                    continue
+                k = m, ob, fs[0][0]
+                if k not in accepted:
+                    continue
+                shape = dual_entry(o, i, fs, data)
+                if shape is None:
+                    continue
+                offset, first = shape
+                row = rows[k]
+                rv = row['rva']
+                loc = _facts(tus[m, ob], m, k[2])
+                binding = build['status'][m]['bindings'].get(ob + '!' + fs[1][0])
+                require(fact(row) == fact(accepted[k]) and row['size'] == len(data) and
+                        (loc and loc[2] == rv or not loc and row['unique_hit']) and
+                        binding in (None, hex(addr(rv)+offset)), 'inconsistent ICL comparison row')
+                cases.append([m, ob, k[2], rv, len(data), offset, first, loc[1] if loc else None, binding])
+    return sorted(cases)
+
+
+def witness(build, rows, module, spec, symbol, target):
+    """Require a strict caller AND the actual REL32/DIR32 relocation (no guessed E8 in data)."""
+    require(isinstance(spec, list) and len(spec) == 3, 'need caller object, symbol and operand RVA')
+    ob, name, site = spec
+    k = module, ob, name
+    row = rows.get(k, {})
+    require(row.get('status') in A.STRICT, 'caller is not strict')
+    o, i, _, data, _ = section(build, k)
+    off = addr(site) - addr(row['rva'])
+    fixes = [(idx, typ) for pos, idx, typ in o.relocs(i) if pos == off]
+    require(len(fixes) == 1 and data[off:off+4] == bytes(4), 'missing caller fixup or nonzero addend')
+    idx, typ = fixes[0]
+    sym = next(s for s in o.symbols if s['index'] == idx)
+    qname = (ob + '!' if sym['class'] == 3 else '') + sym['name']
+    require(qname == symbol and [qname, hex(target), 'bind'] in row['checks'] and
+            build['status'][module]['bindings'].get(qname) == hex(target), 'caller identity or binding mismatch')
+    if typ == 20 and off > 0 and data[off-1] in (232, 233):
+        return ['E8' if data[off-1] == 232 else 'E9', hex(addr(site)-1)]
+    require(typ == 6, 'not a direct transfer or absolute reference')
+    return ['HIGHLOW', site]
+
+
+def check_absent(native, sec):
+    # objmatch.find_all returns [] when there is no four-byte anchor. That is not evidence of absence.
+    _, _, _, data, mask = sec
+    require(len(data) and any(mask), 'no non-fixup bytes to search')
+    pos = mask.index(1)
+    for s in native.code:
+        text = s.get_data()[:s.Misc_VirtualSize]
+        if b'\1\1\1\1' in mask:
+            present = objmatch.find_all(text, data, mask, limit=1)
+        else:
+            present = any(all(not keep or text[start+j] == data[j] for j, keep in enumerate(mask))
+                          for start in range(len(text)-len(data)+1) if text[start+pos] == data[pos])
+        require(not present, 'masked pattern present, cannot confirm NOT_LINKED')
+
+
+def explains_absence_error(native, start, size, sec):
+    """A positive counterexample to a negative pattern claim is not a location proof."""
+    _, _, _, data, mask = sec
+    image = native.pe.get_data(start, size)
+    return len(data) == len(image) == size and any(mask) and all(
+        not keep or x == y for keep, x, y in zip(mask, data, image))
+
+
+def controls(rows, module, symbol, start, end):
+    """Generic comparison set: accepted copies and rows with coincident or adjoining boundaries."""
+    return [list(k) + fact(r) for k, r in sorted(rows.items()) if k[0] == module and
+            (k[2] == symbol or addr(r['rva']) in (start, end) or addr(r['rva']) + r['size'] in (start, end))]
+
+
+def boundaries(start, size, prior, retained, located, witnessed):
+    """Physical interval checks independent of the requested row status."""
+    end = start + size
+    same = prior == (start, size)
+    if same:
+        return
+    require(witnessed, 'changed boundary requires an independent entry witness')
+    require(end in {rv for rv, n in retained}, 'no retained strict section at proposed end')
+    require(not any(start < loc < end for loc in located), 'swallows another locator')
+    require(not any(rv < end and start < rv+n for rv, n in retained), 'overlaps another strict row')
+    if prior:
+        old, length = prior
+        # A split cannot discard even one byte. Each piece left behind must already have
+        # its own surviving strict row matching the entire piece.
+        if old < end and start < old + length:
+            require((start <= old or (old, start-old) in retained) and
+                    (end >= old+length or (end, old+length-end) in retained),
+                    'shrinks or slices a strict extent')
+
+
+def check_inventory(change, man, m, dst, start, size, accepted, current):
+    if not change:
+        return
+    require(addr(change['rva']) == start and change['size'] <= size, 'unrelated classification')
+    if change['new'] == 'THIRD_PARTY_EXTERNAL':
+        require(any(k[0] == m and r['tu'] == 'ORIGINAL_BINARY_LIBRARY' and addr(r['rva']) == start and
+                    r['size'] >= change['size'] and fact(current.get(k)) == fact(r)
+                    for k, r in accepted.items()), 'no independently verified original library member')
+    else:
+        row = current.get(dst, {})
+        require(row.get('status') in A.STRICT and addr(row['rva']) == start and row['size'] >= change['size'],
+                'no reverified source extent for first-party attribution')
+        t = next(t for t in man['translation_units'] if A.tu_obj(t) == dst[1])
+        require(bool(t.get('lib') or t.get('library')) == (change['new'] == 'FIRST_PARTY_LIBRARY'),
+                'classification disagrees with source library ownership')
+
+
+def _strict(r):
+    return r and r['status'] in A.STRICT
+
+
+def _extent(r):
+    return (addr(r['rva']), r['size']) if _strict(r) else None
+
+
+def _check_row(build, k, side, row, *, baseline=False):
+    require(fact(row) == side['row'], 'unexpected emitted row %r: %s vs %s' % (k, fact(row), side['row']))
+    if row is None:
+        require(baseline or side['fact'] is None, 'inert manifest fact')
+        return
+    f = side['fact']
+    if f:
+        field, name, rv = f
+        if A.SUITE == 'renderer':
+            names = [r['func'] for r in build['status'][k[0]]['results'] if r['obj'] == k[1]]
+            require(A.resolve_symbol(name, names) == k[2], 'ambiguous renderer fact')
+        if field == 'functions':
+            require(rv == (row.get('rva') or row.get('expected')), 'locator not used at requested RVA')
+        else:
+            require(row['status'] == {'ignore': 'IGNORED', 'not_linked': 'NOT_LINKED'}[field] or
+                    baseline and field == 'not_linked' and row['status'] == 'NOT_LINKED_UNCONFIRMED',
+                    'classification did not verify')
+
+
+class Review:
+    """Check proposed changes against the old ledger, baseline and each fresh output."""
+    def __init__(self, unit, candidate, ledger, baseline, man):
+        self.ops = unit['corrections']
+        self.man = unit['manifest']
+        self.base = baseline
+        self.before = L.rows(baseline['status'])
+        self.accepted = L.rows(L.expand(ledger))
+        self.images = set(ledger['images'])
+        self.native = {}
+        self.keys = {key(op, 'old') for op in self.ops}
+        require(unit['value'].get('candidate_sha256') == A.sha(candidate), 'wrong candidate bytes')
+        self.complete(baseline)
+        icl = None
+        for op in self.ops:
+            k = key(op, 'old')
+            m, ob, sym = k
+            claim, old = self.accepted.get(k), self.before.get(k)
+            require(fact(claim) == op['accepted'], 'wrong accepted claim for %r' % (k,))
+            if claim:
+                require(claim['tu'] == A._delta_tu(man, op['old']['tu'], 'correct')['source'],
+                        'accepted owner mismatch')
+            _check_row(baseline, k, op['old'], old, baseline=True)
+            require(claim or old, 'no baseline row or accepted claim')
+            dst = key(op, 'new')
+            require(k == dst or dst not in self.accepted and dst not in self.before, 'destination already emitted')
+            ev = op['evidence']
+            require(set(ev) == {'idiom', 'native', 'cases', 'caller'} and
+                    ev['idiom'] in ('icl-stack-register', 'coff-section'), 'unknown evidence shape or idiom')
+            if m not in self.native:
+                self.native[m] = Native(A.suites.input_path(man['modules'][m]['image']))
+            snap = ev['native']
+            start, size = addr(snap['rva']), snap['size']
+            entries = set()
+            if claim:
+                entries.add(addr(claim['rva']))
+            if old and (old.get('rva') or old.get('expected')):
+                entries.add(addr(old.get('rva') or old['expected']))
+            actual = self.native[m].span(start, size, entries)
+            require(snap == actual, 'stale oracle bytes, fixups or reference census')
+            if ev['idiom'] == 'icl-stack-register':
+                require(A.SUITE == 'renderer', 'ICL comparison suite')
+                if icl is None:
+                    icl = icl_cases(baseline, self.accepted, man)
+                cases = icl
+            else:
+                cases = controls(self.accepted, m, sym, start, start + size)
+            require(ev['cases'] == cases, 'incomplete or stale accepted comparison set')
+
+    def complete(self, build):
+        require(not build['rc'] and set(build['status']) == self.images == set(build['objects'])
+                and all(build['objects'].values()) and not build['cache']['hits'] and build['compiled']
+                and build['cache']['misses'] == len(build['compiled']), 'incomplete or cached build')
+
+    def check(self, build):
+        self.complete(build)
+        rows = L.rows(build['status'])
+        proofs = []
+        for op in self.ops:
+            proofs.append(self.check_one(op, build, rows))
+        # A patch can emit additional copies or resolve other objects' bindings. A peer
+        # gain cannot be used to smuggle in a second boundary change.
+        destinations = {key(op, 'new') for op in self.ops}
+        for k, r in sorted(rows.items()):
+            old = self.before.get(k)
+            if not _strict(r) or _strict(old) or k in destinations:
+                continue
+            start, size = _extent(r)
+            if old and (old.get('rva') or old.get('expected')):
+                require((old.get('rva') or old['expected'], old['size']) == (r['rva'], size),
+                        'unlisted peer boundary change %r' % (k,))
+            if k[0] not in self.native:
+                self.native[k[0]] = Native(A.suites.input_path(A.module_config(k[0])['image']))
+            sec = section(build, k)
+            check_section(self.native[k[0]], start, size, sec)
+            proofs.append(dict(key=list(k), peer=True, **section_identity(sec)))
+        # Protection is stricter here than legacy status-only checks for non-moved peers.
+        for k, r in self.before.items():
+            if k not in self.keys and (_strict(r) or r['status'] in A.PROTECTED):
+                require(fact(rows.get(k)) == fact(r), 'unlisted protected change %r' % (k,))
+        for k, r in self.accepted.items():
+            if k not in self.keys:
+                require(fact(rows.get(k)) == fact(r), 'unlisted accepted change %r' % (k,))
+        for m, before in self.base['status'].items():
+            after = build['status'][m]
+            for name, targets in after.get('conflicts', {}).items():
+                require(before.get('conflicts', {}).get(name) == targets, 'new or changed conflict ' + name)
+            for v in before.get('vtables', []):
+                if isinstance(v['rva'], str) and v['slots'] and all(x[3] for x in v['slots']):
+                    require(v in after.get('vtables', []), 'verified vtable changed ' + v['vtable'])
+        return proofs
+
+    def check_one(self, op, build, rows):
+        a, b = key(op, 'old'), key(op, 'new')
+        old, new, claim = self.before.get(a), rows.get(b), self.accepted.get(a)
+        _check_row(build, b, op['new'], new)
+        require(a == b or a not in rows and new, 'old identity still emitted or destination missing')
+        m, ob, sym = b
+        ev, native = op['evidence'], self.native[m]
+        start, size = addr(ev['native']['rva']), ev['native']['size']
+        end = start + size
+        status = new['status'] if new else 'MISSING'
+        require(status != 'NOT_LINKED_UNCONFIRMED', 'unconfirmed absence')
+        check_inventory(op.get('classification'), self.man, m, b, start, size, self.accepted, rows)
+        prior = _extent(old) or _extent(claim)
+        retained = {_extent(r) for k, r in self.accepted.items() if k[0] == m and k not in self.keys
+                    and fact(self.before.get(k)) == fact(r) == fact(rows.get(k))}
+        sec = section(build, b) if new else None
+        external = sec and any(s['name'] == sym and s['section'] == sec[1]+1 and s['class'] == 2
+                               for s in sec[0].symbols)
+        kept_copy = external and any(k[0] == m and k[1] != ob and k[2] == sym and _extent(r) == (start, size)
+                                     and r.get('qfunc') == sym and k not in self.keys and
+                                     fact(self.accepted.get(k)) == fact(r) for k, r in rows.items())
+        target, caller_name = start, sym if external else ob + '!' + sym
+        dual = ev['idiom'] == 'icl-stack-register'
+        if dual:
+            require(a == b and _strict(new) and old and op['old']['fact'] and op['new']['fact'],
+                    'ICL requires a proven replacement for the same symbol')
+            shape = dual_entry(*sec[:4])
+            require(shape and shape == dual_entry(*section(self.base, a)[:4]), 'ICL baseline shape changed')
+            offset, storage = shape
+            target += offset
+            require(op['old']['fact'][2] == hex(target) and op['new']['fact'][2] == hex(start)
+                    and native.pe.get_data(start, offset) == STUB[:offset] and
+                    any(c[0] == m and c[5:7] == [offset, storage] and tuple(c[:3]) not in self.keys
+                        for c in ev['cases']),
+                    'old locator is not a comparable secondary entry')
+            require(any(rv+n == start for rv, n in retained), 'missing strict predecessor at stub')
+            caller_name = ob + '!' + sec[2][1][0]
+        if ev['caller'] is not None:
+            caller = (m, *ev['caller'][:2])
+            require(caller not in self.keys and caller in self.accepted and
+                    fact(self.accepted[caller]) == fact(self.before.get(caller)) == fact(rows.get(caller)),
+                    'caller is not an independent retained row')
+            for result, table in ((self.base, self.before), (build, rows)):
+                ref = witness(result, table, m, ev['caller'], caller_name, target)
+                require(ref in native.refs[target], 'caller has no corresponding native operand')
+        if _strict(new):
+            require(_extent(new) == (start, size) and new.get('raw_equal') and not new.get('problems'),
+                    'strict result outside evidence')
+            check_section(native, start, size, sec)
+            locators = [int(rv, 16) for t in self.man['translation_units']
+                        for rv in t.get('functions', {}).get(m, {}).values()]
+            # Reinstating an interchangeable external copy changes no physical boundary.
+            if kept_copy and old and old['status'] == 'IGNORED' and not claim:
+                prior = (start, size)
+            boundaries(start, size, prior, retained, locators, ev['caller'] is not None)
+            require(not dual or ev['caller'] is not None, 'missing ICL caller')
+            if prior != (start, size):
+                for k, r in rows.items():
+                    if k != b and k[0] == m and _strict(r):
+                        rv, n = _extent(r)
+                        require(rv+n <= start or rv >= end, 'new overlapping strict extent')
+            o, i, _, data, mask = sec
+            fixes = list(o.relocs(i))
+            proof = dict(key=list(b), unmasked=sum(mask), dir32=sum(t == 6 for _, _, t in fixes),
+                         rel32=sum(t == 20 for _, _, t in fixes), checks_sha256=A.digest(new['checks']),
+                         **section_identity(sec))
+            if old and old.get('expected'):
+                other = native.pe.get_data(addr(old['expected']), size)
+                diff = [j for j, keep in enumerate(mask) if keep and (j >= len(other) or data[j] != other[j])]
+                proof.update(at_old_differences=len(diff), first_difference=diff[0] if diff else None)
+            return proof
+        else:
+            require(new or claim and not _strict(old), 'cannot drop a protected or emitted row')
+            if status == 'NOT_LINKED':
+                check_absent(native, sec)
+            if status == 'IGNORED':
+                require(kept_copy, 'ignored copy lacks a retained strict external definition')
+            disputed = old and old['status'] in ('NOT_LINKED', 'NOT_LINKED_UNCONFIRMED') and not op['new']['fact']
+            if disputed:
+                require(a == b and explains_absence_error(native, start, size, section(self.base, a)),
+                        'no native counterexample to the old absence')
+            located = new and (new.get('expected') or new.get('rva'))
+            if located:
+                require(located == hex(start) and (ev['caller'] or prior == (start, size) or
+                        status == 'IGNORED' or disputed),
+                        'unwitnessed non-strict locator')
+            else:
+                require(prior == (start, size) or disputed or status == 'IGNORED' or
+                        (old and old.get('expected') == hex(start) and old['size'] == size),
+                        'unrelated non-strict evidence')
+            if _strict(old):
+                require((status == 'IGNORED' and prior == (start, size)) or
+                        (located and start != prior[0] and ev['caller']), 'no counterevidence for strict loss')
+            elif claim:
+                require(prior == (start, size) or ev['caller'], 'stale claim not tied to evidence')
+            if not claim and not _strict(old):
+                require(op['old']['fact'] != op['new']['fact'] or a != b, 'no interpretation change')
+            proof = dict(key=list(b), status=status, row_sha256=A.digest(new))
+            if sec:
+                proof.update(section_identity(sec))
+            return proof
+
+    def unchanged(self, status):
+        """Project old obligations only. Never edit candidate, reproduction, ledger or the full change report."""
+        return {m: dict(s, results=[r for r in s['results'] if
+                (m, r['obj'], L.stable_symbol(m, r['obj'], r['func'])) not in self.keys])
+                for m, s in status.items()}
+
+    def transitions(self, build):
+        current = L.rows(build['status'])
+        return [dict(key=list(k), accepted=fact(self.accepted.get(k)), baseline=fact(self.before.get(k)),
+                     candidate=fact(current.get(k))) for k in sorted(self.before.keys() | current.keys() | self.accepted.keys())
+                if self.before.get(k, {}).get('status') != current.get(k, {}).get('status') or
+                k in self.keys and fact(self.before.get(k)) != fact(current.get(k)) or
+                k in self.accepted and fact(self.accepted[k]) != fact(current.get(k))]

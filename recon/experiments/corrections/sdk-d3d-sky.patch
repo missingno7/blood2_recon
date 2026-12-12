@@ -1,0 +1,131 @@
+{
+  "tu": "recon/renderer/d3d/d3d_sky_objects.cpp",
+  "edits": [
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "// Status: ours_DrawSkyObjects is reconstructed from the B2 body (instruction-equal in scratch); ours_DrawSkyWorldPoly\r\n// B2 has a byte-equal scratch candidate (see there); the SDK branches are the earlier written-unproven forms.\r\n",
+      "new": "// SDK 0x19cf0 is the public stack entry. The register entry called by the sky walker is 0x19cf8.\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "struct RTexture { float m_UScale, m_VScale; };\r\n",
+      "new": "#include \"dlink.h\"\r\nstruct RTexture\r\n{\r\n    float m_UScale, m_VScale;\r\n    LPDIRECT3DTEXTURE2 m_pD3DTexture;\r\n    IDirectDrawSurface4 *m_pSurface;\r\n    uint32 m_MemoryBytes;\r\n    WORD m_FrameCode;\r\n    void *m_pData;\r\n};\r\nstruct RTextureNode { DLink m_Link; WORD m_Width, m_Height; SharedTexture *m_pSharedTexture; WORD m_bFullbrite, m_b8Bit; RTexture m_Texture; };\r\nstruct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTextureNode *m_pRenderData; };\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "#ifndef D3D_SDK242\r\n// Shared external inline functions (OURS header names; see the headers for the evidence). Their copies compile here in\r\n// definition order and are discarded at link: the image keeps the panning-sky unit's copies (0x8f20, 0x9000).\r\n",
+      "new": ""
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "#else\r\nextern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);\r\nextern void d3d_ApplyGouraudPolyLights(WorldPoly *, TLVertex *, int);\r\n#endif\r\n",
+      "new": ""
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "#define r_BindSkyTexture(pShared, stage)\tr_BindCachedTexture(pShared, stage)\r\n",
+      "new": "#define r_BindSkyTexture(pShared) r_BindCachedTexture(pShared,g_NormalTextureStage)\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "extern int d3d_BindWorldTexture(SharedTexture *, int);\r\n#define r_BindSkyTexture(pShared, stage)\td3d_BindWorldTexture(pShared, stage)\r\n",
+      "new": "// OURS SDK normal-stage bind, as in d3d_panning_sky.cpp.\r\nextern RTextureNode *d3d_LoadTexture(SharedTexture *);\r\nextern WORD g_CurFrameCode;\r\nextern DLink g_Textures;\r\nextern int g_nTextureChanges;\r\nextern RenderStruct *g_pStruct;\r\ninline int r_BindSkyTexture(SharedTexture *pShared)\r\n{\r\n    RTextureNode *pNode;\r\n    RTexture *pTexture;\r\n    if(pShared->m_pRenderData)\r\n    {\r\n        pNode=(RTextureNode *)pShared->m_pRenderData;\r\n        pTexture=&pNode->m_Texture;\r\n        if(g_pBoundTextures[g_NormalTextureStage]==pTexture)\r\n            return 1;\r\n    }\r\n    else\r\n    {\r\n        if(!d3d_LoadTexture(pShared))\r\n            return 0;\r\n        pNode=(RTextureNode *)pShared->m_pRenderData;\r\n        pTexture=&pNode->m_Texture;\r\n    }\r\n    int stage=g_NormalTextureStage;\r\n    g_pBoundTextures[stage]=pTexture;\r\n    if(pNode->m_Texture.m_FrameCode!=g_CurFrameCode)\r\n    {\r\n        dl_Remove(&pNode->m_Link);\r\n        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);\r\n        g_pStruct->m_Unknown40[0]+=pNode->m_Texture.m_MemoryBytes;\r\n        pNode->m_Texture.m_FrameCode=g_CurFrameCode;\r\n    }\r\n    g_pD3DDevice->SetTexture(stage,pNode->m_Texture.m_pD3DTexture);\r\n    g_NormalTextureUScale=pNode->m_Texture.m_UScale;\r\n    g_NormalTextureVScale=pNode->m_Texture.m_VScale;\r\n    ++g_nTextureChanges;\r\n    return 1;\r\n}\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "}\r\n#endif\r\n\r\n#ifndef D3D_SDK242\r\n",
+      "new": "}\r\n#endif\r\n\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "#include \"d3d_gouraud_lights.h\"\r\n#endif\r\n",
+      "new": "#include \"d3d_gouraud_lights.h\"\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "#include \"d3d_clipper.h\"\r\n\r\n#ifndef D3D_SDK242\r\n",
+      "new": "#include \"d3d_clipper.h\"\r\n\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "        g_pBoundTextures[g_NormalTextureStage] = 0;\r\n    }\r\n}\r\n\r\n",
+      "new": "        g_pBoundTextures[g_NormalTextureStage] = 0;\r\n    }\r\n}\r\n\r\n#ifndef D3D_SDK242\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "\t#ifdef D3D_SDK242\r\n\tTLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;\r\n#else\r\n",
+      "new": ""
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "\tNearZClip nearZ; LeftClip left; TopClip top; RightClip right; BottomClip bottom; FarZClip farZ;\r\n#endif\r\n",
+      "new": "\tNearZClip nearZ; LeftClip left; TopClip top; RightClip right; BottomClip bottom; FarZClip farZ;\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "#ifdef D3D_SDK242\r\n\tif((flags & 1) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))\r\n\t\treturn 0;\r\n\tif((flags & 4) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))\r\n\t\treturn 0;\r\n\tif((flags & 8) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))\r\n\t\treturn 0;\r\n\tif((flags & 0x10) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))\r\n\t\treturn 0;\r\n\tif((flags & 0x20) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))\r\n\t\treturn 0;\r\n\tif((flags & 2) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))\r\n\t\treturn 0;\r\n\r\n#else\r\n",
+      "new": ""
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "\t\treturn 0;\r\n\r\n#endif\r\n",
+      "new": "\t\treturn 0;\r\n\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "\treturn 1;\r\n}\r\n\r\n",
+      "new": "\treturn 1;\r\n}\r\n\r\n#endif\r\n\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "    // All six planes (mask 0x3f: near 1, far 2, left 4, top 8, right 0x10, bottom 0x20).\r\n",
+      "new": "    // All six planes (mask 0x3f: near 1, far 2, left 4, top 8, right 0x10, bottom 0x20).\r\n#ifdef D3D_SDK242\r\n    if(!d3d_ClipPolygon(0x3f,&vertices,&count))\r\n#else\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "    if(!r_ClipSkyPolygon(0x3f,&vertices,&count))\r\n",
+      "new": "    if(!r_ClipSkyPolygon(0x3f,&vertices,&count))\r\n#endif\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "    else if(!r_BindCachedTexture(pPoly->m_pSurface->m_pTexture,g_NormalTextureStage))\r\n",
+      "new": "    else if(!r_BindSkyTexture(pPoly->m_pSurface->m_pTexture))\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "                v=pVert->tv;\r\n",
+      "new": "                v=pVert->tv;\r\n#ifdef D3D_SDK242\r\n                v*=g_NormalTextureVScale;\r\n                u=pVert->tu*g_NormalTextureUScale;\r\n#else\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "                u=pVert->tu*g_TextureUVScale[0][0];\r\n",
+      "new": "                u=pVert->tu*g_TextureUVScale[0][0];\r\n#endif\r\n"
+    },
+    {
+      "file": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "base_sha256": "2ebfa626bfdaf03658375e57a62e2410ee3cbf6542148c9ac3e7da7dcd2d4c3c",
+      "old": "#else\r\n// SDK 24.2a (stub 0x19cf0, body 0x19cf8): the earlier written-unproven form.\r\nvoid ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)\r\n{\r\n    TLVertex localVertices[40];\r\n    TLVertex *vertices=localVertices;\r\n    SPolyVertex *source;\r\n    Surface *surface;\r\n    int textureBound=0;\r\n    int count, i;\r\n    int stage=g_NormalTextureStage;\r\n    float textureUScale, textureVScale;\r\n\r\n    d3d_GetPolyVertices(pPoly,&source,&count);\r\n    for(i=0;i<count;++i,++source,++vertices)\r\n    {\r\n        MatVMul_H(&vertices->m_Vec,pInstanceTransform,source->m_pPos);\r\n        vertices->rgb.b=g_LightScaleMaps[2][source->BGRA[0]];\r\n        vertices->rgb.g=g_LightScaleMaps[1][source->BGRA[1]];\r\n        vertices->rgb.r=g_LightScaleMaps[0][source->BGRA[2]];\r\n        vertices->rgb.a=g_FrameByte_52a14;\r\n        vertices->tu=source->U;\r\n        vertices->tv=source->V;\r\n    }\r\n\r\n    vertices=localVertices;\r\n    d3d_ApplyGouraudPolyLights(pPoly,vertices,count);\r\n\r\n    for(i=0;i<count;++i)\r\n    {\r\n        DVector transformed;\r\n        MatVMul(&transformed,&g_SkyViewParams.m_mView,&vertices[i].m_Vec);\r\n        vertices[i].m_Vec=transformed;\r\n    }\r\n\r\n    // Native takes the common epilogue before its first clip-test increment for an empty stream.\r\n    if(count==0) return;\r\n\r\n    // All six planes (mask 0x3f: near 1, far 2, left 4, top 8, right 0x10, bottom 0x20), always clipped.\r\n    if(!d3d_ClipPolygon(0x3f,&vertices,&count)) return;\r\n\r\n    surface=*(Surface **)((uint8 *)pPoly+0x10);\r\n    if(!g_CV_ShowSkySplits && surface->m_pTexture)\r\n        textureBound=r_BindSkyTexture(surface->m_pTexture,stage);\r\n\r\n    if(!textureBound && g_pBoundTextures[stage])\r\n    {\r\n        g_pD3DDevice->SetTexture(stage,0);\r\n        g_pBoundTextures[stage]=0;\r\n    }\r\n\r\n    // SDK reads separate normal-stage scales after either bind path.\r\n    // Native stores node+18 U to4954c and node+1c V to49548.\r\n    textureUScale=g_NormalTextureUScale;\r\n    textureVScale=g_NormalTextureVScale;\r\n\r\n    for(i=0;i<count;++i)\r\n    {\r\n        float x=vertices[i].m_Vec.x;\r\n        float y=vertices[i].m_Vec.y;\r\n        float z=vertices[i].m_Vec.z;\r\n        float reciprocalZ=1.0f/z;\r\n        vertices[i].rhw=reciprocalZ;\r\n        vertices[i].m_Vec.x=(x*g_SkyViewParams.m_fProjXScale+z*g_SkyViewParams.m_fProjXOffset)*reciprocalZ;\r\n        vertices[i].m_Vec.y=(y*g_SkyViewParams.m_fProjYScale+z*g_SkyViewParams.m_fProjYOffset)*reciprocalZ;\r\n        vertices[i].m_Vec.z=(z*g_SkyViewParams.m_fProjZScale+g_SkyViewParams.m_fProjZOffset)*reciprocalZ;\r\n        vertices[i].tu*=textureUScale;\r\n        vertices[i].tv*=textureVScale;\r\n    }\r\n\r\n    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,\r\n        (LPVOID)vertices,count,(DWORD)0x1c);\r\n}\r\n#endif\r\n",
+      "new": ""
+    }
+  ]
+}

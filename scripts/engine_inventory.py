@@ -1361,6 +1361,8 @@ def main(argv):
                             add_name(allrecs[a][s], n['name'], 'xmodule_identity', c,
                                      'identical (masked, unique) to %s 0x%x which carries %s name' % (b, t, n['source']))
     # final states
+    import suites
+    modules = suites.inventory_modules()
     out = []
     for name, recs in allrecs.items():
         for s in mods[name].starts:
@@ -1371,6 +1373,9 @@ def main(argv):
                 rec['state'] = 'SYMBOLS_ONLY' if good else 'UNKNOWN'
                 if rec['names'] and not good:
                     rec['notes'].append('only low-confidence names')
+            state = suites.inventory_state(rec, modules.get(name, {}))
+            if state != rec['state']:
+                rec['discovered_state'], rec['state'] = rec['state'], state
             rec['evidence_tier'] = sorted((n['source'] for n in rec['names']),
                                           key=lambda x: TIER_ORDER.index(x))[0] if rec['names'] else None
             out.append(rec)
