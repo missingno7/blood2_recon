@@ -6571,6 +6571,23 @@
    ]
   },
   {
+   "source": "recon/engine/DE/Shared/gamemath.cpp",
+   "modules": [
+    "Server.dll"
+   ],
+   "functions": {
+    "Server.dll": {
+     "_$E4": "0xe261",
+     "_$E1": "0xe26b",
+     "_$E3": "0xe275",
+     "_$E2": "0xe281",
+     "??0Math@@QAE@XZ": "0xe28b",
+     "??1Math@@QAE@XZ": "0x25cdb"
+    }
+   },
+   "notes": "LT1 Math lifetime inferred from Shogo Linux __4Math 463c0, _._4Math 46404, global g_Math dcbb8 and local g_OctantLookup dcbb9, immediately before gr_* there. Jupiter runtime/shared/src/gamemath.cpp has the same eight octants and empty destructor. Server 4704c registers e261. The e26b and e281 thunks use 4ef58, e28b writes 4ef60..67, e275 registers e281 via atexit. The dtor jumps to folded 25cdb. File path inferred. Server only."
+  },
+  {
    "source": "recon/engine/DE/Shared/geomroutines_includes.cpp",
    "original": "C:\\proj\\DE\\Shared\\geomroutines.cpp (hypothesis; AVP2 src/shared/geomroutines.cpp primary seed)",
    "modules": [
