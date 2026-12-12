@@ -67,6 +67,94 @@ typedef struct LightTable_t
     DVector     m_LookupStart;      // +0x3c
 } LightTable;
 
+// OURS: same staged sampling and inferred locals as clientde_impl.cpp.
+inline void w_DoLightLookup(LightTable *pTable, DVector *pPos, DRGBColor *pRGB)
+{
+    DRGBColor *pBase;
+    DVector fSamplePt, inv, result;
+    int grid[3];
+    DVector samples[8], ySamples[2], xySamples[2];
+
+    VEC_SUB(fSamplePt, *pPos, pTable->m_LookupStart);
+    VEC_MUL(fSamplePt, fSamplePt, pTable->m_InvBlockSize);
+
+    grid[0] = (int)fSamplePt.x;
+    grid[1] = (int)fSamplePt.y;
+    grid[2] = (int)fSamplePt.z;
+
+    if(grid[0] < 0)
+        grid[0] = 0;
+    else if(grid[0] > pTable->m_DimsMinus1[0])
+        grid[0] = pTable->m_DimsMinus1[0];
+
+    if(grid[1] < 0)
+        grid[1] = 0;
+    else if(grid[1] > pTable->m_DimsMinus1[1])
+        grid[1] = pTable->m_DimsMinus1[1];
+
+    if(grid[2] < 0)
+        grid[2] = 0;
+    else if(grid[2] > pTable->m_DimsMinus1[2])
+        grid[2] = pTable->m_DimsMinus1[2];
+
+    fSamplePt.x -= (float)floor(fSamplePt.x);
+    fSamplePt.y -= (float)floor(fSamplePt.y);
+    fSamplePt.z -= (float)floor(fSamplePt.z);
+
+    inv.x = 1.0f - fSamplePt.x;
+    inv.y = 1.0f - fSamplePt.y;
+    inv.z = 1.0f - fSamplePt.z;
+
+    pBase = &pTable->m_pData[grid[0] + grid[1]*pTable->m_Dims[0] + grid[2]*pTable->m_XSizeTimesYSize];
+    samples[0].x = pBase[pTable->m_Dims[0]].r;
+    samples[0].y = pBase[pTable->m_Dims[0]].g;
+    samples[0].z = pBase[pTable->m_Dims[0]].b;
+    samples[1].x = pBase[pTable->m_Dims[0] + 1].r;
+    samples[1].y = pBase[pTable->m_Dims[0] + 1].g;
+    samples[1].z = pBase[pTable->m_Dims[0] + 1].b;
+    samples[2].x = pBase[0].r;
+    samples[2].y = pBase[0].g;
+    samples[2].z = pBase[0].b;
+    samples[3].x = pBase[1].r;
+    samples[3].y = pBase[1].g;
+    samples[3].z = pBase[1].b;
+
+    pBase += pTable->m_XSizeTimesYSize;
+    samples[4].x = pBase[pTable->m_Dims[0]].r;
+    samples[4].y = pBase[pTable->m_Dims[0]].g;
+    samples[4].z = pBase[pTable->m_Dims[0]].b;
+    samples[5].x = pBase[pTable->m_Dims[0] + 1].r;
+    samples[5].y = pBase[pTable->m_Dims[0] + 1].g;
+    samples[5].z = pBase[pTable->m_Dims[0] + 1].b;
+    samples[6].x = pBase[0].r;
+    samples[6].y = pBase[0].g;
+    samples[6].z = pBase[0].b;
+    samples[7].x = pBase[1].r;
+    samples[7].y = pBase[1].g;
+    samples[7].z = pBase[1].b;
+
+    VEC_MULSCALAR(ySamples[0], samples[2], inv.y);
+    VEC_ADDSCALED(ySamples[0], ySamples[0], samples[0], fSamplePt.y);
+    VEC_MULSCALAR(ySamples[1], samples[3], inv.y);
+    VEC_ADDSCALED(ySamples[1], ySamples[1], samples[1], fSamplePt.y);
+    VEC_MULSCALAR(xySamples[0], ySamples[0], inv.x);
+    VEC_ADDSCALED(xySamples[0], xySamples[0], ySamples[1], fSamplePt.x);
+
+    VEC_MULSCALAR(ySamples[0], samples[6], inv.y);
+    VEC_ADDSCALED(ySamples[0], ySamples[0], samples[4], fSamplePt.y);
+    VEC_MULSCALAR(ySamples[1], samples[7], inv.y);
+    VEC_ADDSCALED(ySamples[1], ySamples[1], samples[5], fSamplePt.y);
+    VEC_MULSCALAR(xySamples[1], ySamples[0], inv.x);
+    VEC_ADDSCALED(xySamples[1], xySamples[1], ySamples[1], fSamplePt.x);
+
+    VEC_MULSCALAR(result, xySamples[0], inv.z);
+    VEC_ADDSCALED(result, result, xySamples[1], fSamplePt.z);
+
+    pRGB->r = (DBYTE)result.x;
+    pRGB->g = (DBYTE)result.y;
+    pRGB->b = (DBYTE)result.z;
+}
+
 // A world poly (0x34 bytes) and its surface / texture, as GetPolyTextureFlags reads them.
 struct SITexture
 {
@@ -315,23 +403,9 @@ FileEntry*  sf_GetFileList(ServerFileMgr *pMgr, char *pDirName);        // 0x206
 void        BPrint(char *pMsg, ...);                                     // 0x27f6e (S)
 int         cp_Parse(char *pCommand, char **pNewCommandPos, char *argBuffer, char **argPointers, int *nArgs);
 
-// Sphere / cone searches (statics; the counters are reported by ServerMgr.cpp).
+// Sphere search counters reported by ServerMgr.cpp.
 DDWORD      g_SphereFindTicks;              // Server.dll 0x4f58c (ours: name)
 DDWORD      g_SphereFindCount;              // 0x4f590 (A name)
-
-static float        s_ConeAngle;
-static DVector      *s_pConePos;
-static DVector      *s_pSpherePos;
-static ObjectList   *s_pFindList;
-static DVector      s_ConeCenter;
-static float        s_ConeCos;
-static DVector      s_ConeDir;
-static DVector      s_ConePoints[5];
-static float        s_ConeRadius;
-static float        s_SphereRadius;
-static float        s_SphereDiameter;
-static float        s_SphereRadiusSqr;
-static float        s_ConeDiameter;
 
 void si_SetupServerDE(ServerDE *pServerDE);
 
@@ -460,105 +534,6 @@ public:
 // ---------------------------------------------------------------------------------------------
 // Point shading.
 // ---------------------------------------------------------------------------------------------
-
-inline void w_DoLightLookup(LightTable *pTable, DVector *pPos, DRGBColor *pRGB)
-{
-    DVector samples[8];
-    DVector xySamples[2];
-    DVector fSamplePt;
-    DVector ySamples[2];
-    float invX, invY, invZ;
-    int x, y, z;
-    DRGBColor *pBase;
-
-    fSamplePt.x = (pPos->x - pTable->m_LookupStart.x) * pTable->m_InvBlockSize.x;
-    fSamplePt.y = (pPos->y - pTable->m_LookupStart.y) * pTable->m_InvBlockSize.y;
-    fSamplePt.z = (pPos->z - pTable->m_LookupStart.z) * pTable->m_InvBlockSize.z;
-
-    x = (int)fSamplePt.x;
-    y = (int)fSamplePt.y;
-    z = (int)fSamplePt.z;
-
-    if(x < 0)
-        x = 0;
-    else if(x > pTable->m_DimsMinus1[0])
-        x = pTable->m_DimsMinus1[0];
-
-    if(y < 0)
-        y = 0;
-    else if(y > pTable->m_DimsMinus1[1])
-        y = pTable->m_DimsMinus1[1];
-
-    if(z < 0)
-        z = 0;
-    else if(z > pTable->m_DimsMinus1[2])
-        z = pTable->m_DimsMinus1[2];
-
-    fSamplePt.x -= (float)floor(fSamplePt.x);
-    fSamplePt.y -= (float)floor(fSamplePt.y);
-    fSamplePt.z -= (float)floor(fSamplePt.z);
-
-    invX = 1.0f - fSamplePt.x;
-    invY = 1.0f - fSamplePt.y;
-    invZ = 1.0f - fSamplePt.z;
-
-    pBase = &pTable->m_pData[x + y*pTable->m_Dims[0] + z*pTable->m_XSizeTimesYSize];
-	samples[0].x = pBase[pTable->m_Dims[0]].r;
-	samples[0].y = pBase[pTable->m_Dims[0]].g;
-	samples[0].z = pBase[pTable->m_Dims[0]].b;
-	samples[1].x = pBase[pTable->m_Dims[0] + 1].r;
-	samples[1].y = pBase[pTable->m_Dims[0] + 1].g;
-	samples[1].z = pBase[pTable->m_Dims[0] + 1].b;
-	samples[2].x = pBase[0].r;
-	samples[2].y = pBase[0].g;
-	samples[2].z = pBase[0].b;
-	samples[3].x = pBase[1].r;
-	samples[3].y = pBase[1].g;
-	samples[3].z = pBase[1].b;
-
-    // Interpolate along Y, then X, in both Z layers, then along Z.
-    ySamples[0].x = samples[0].x*fSamplePt.y + samples[2].x*invY;
-    ySamples[0].y = samples[0].y*fSamplePt.y + samples[2].y*invY;
-    ySamples[0].z = samples[0].z*fSamplePt.y + samples[2].z*invY;
-    ySamples[1].x = samples[1].x*fSamplePt.y + samples[3].x*invY;
-    ySamples[1].y = samples[1].y*fSamplePt.y + samples[3].y*invY;
-    ySamples[1].z = samples[1].z*fSamplePt.y + samples[3].z*invY;
-    xySamples[0].x = ySamples[1].x*fSamplePt.x + ySamples[0].x*invX;
-    xySamples[0].y = ySamples[1].y*fSamplePt.x + ySamples[0].y*invX;
-    xySamples[0].z = ySamples[1].z*fSamplePt.x + ySamples[0].z*invX;
-
-
-	pBase += pTable->m_XSizeTimesYSize;
-	samples[4].x = pBase[pTable->m_Dims[0]].r;
-	samples[4].y = pBase[pTable->m_Dims[0]].g;
-	samples[4].z = pBase[pTable->m_Dims[0]].b;
-	samples[5].x = pBase[pTable->m_Dims[0] + 1].r;
-	samples[5].y = pBase[pTable->m_Dims[0] + 1].g;
-	samples[5].z = pBase[pTable->m_Dims[0] + 1].b;
-	samples[6].x = pBase[0].r;
-	samples[6].y = pBase[0].g;
-	samples[6].z = pBase[0].b;
-	samples[7].x = pBase[1].r;
-	samples[7].y = pBase[1].g;
-	samples[7].z = pBase[1].b;
-
-    ySamples[0].x = samples[4].x*fSamplePt.y + samples[6].x*invY;
-    ySamples[0].y = samples[4].y*fSamplePt.y + samples[6].y*invY;
-    ySamples[0].z = samples[4].z*fSamplePt.y + samples[6].z*invY;
-    ySamples[1].x = samples[5].x*fSamplePt.y + samples[7].x*invY;
-    ySamples[1].y = samples[5].y*fSamplePt.y + samples[7].y*invY;
-    ySamples[1].z = samples[5].z*fSamplePt.y + samples[7].z*invY;
-    xySamples[1].x = ySamples[1].x*fSamplePt.x + ySamples[0].x*invX;
-    xySamples[1].y = ySamples[1].y*fSamplePt.x + ySamples[0].y*invX;
-    xySamples[1].z = ySamples[1].z*fSamplePt.x + ySamples[0].z*invX;
-
-    ySamples[0].x = xySamples[1].x*fSamplePt.z + xySamples[0].x*invZ;
-    ySamples[0].y = xySamples[1].y*fSamplePt.z + xySamples[0].y*invZ;
-    ySamples[0].z = xySamples[1].z*fSamplePt.z + xySamples[0].z*invZ;
-    pRGB->r = (DBYTE)ySamples[0].x;
-    pRGB->g = (DBYTE)ySamples[0].y;
-    pRGB->b = (DBYTE)ySamples[0].z;
-}
 
 DBOOL si_GetPointShade(DVector *pPoint, DVector *pColor)
 {
@@ -1720,6 +1695,26 @@ static ObjectList* si_FindNamedObjects(char *pName)
 // Sphere and cone searches through the world's fast-node tree.
 // ---------------------------------------------------------------------------------------------
 
+// OURS: Shogo debug 0x5186e, 0x52058 and 0x569bb call the predicate at 0x1fa60.
+inline BOOL IsServerObject(DObject *pObj)
+{
+    return pObj->sd != NULL;
+}
+
+static float        s_ConeAngle;
+static DVector      *s_pConePos;
+static DVector      *s_pSpherePos;
+static ObjectList   *s_pFindList;
+static DVector      s_ConeCenter;
+static float        s_ConeCos;
+static DVector      s_ConeDir;
+static DVector      s_ConePoints[5];
+static float        s_ConeRadius;
+static float        s_SphereRadius;
+static float        s_SphereDiameter;
+static float        s_SphereRadiusSqr;
+static float        s_ConeDiameter;
+
 static void si_RecurseAndFindObjectsInSphere(FastNode_t *pNode)
 {
     FastNode_t *nodeStack[600];
@@ -1731,51 +1726,52 @@ static void si_RecurseAndFindObjectsInSphere(FastNode_t *pNode)
     float dist;
 
     pStackPos = nodeStack;
-    for(;;)
-	{
-        if(pNode->m_pNode->m_Flags & 3)
+
+    // OURS: inferred loop label. Pop consecutive leaves before scanning objects.
+NextNode:
+    while(pNode->m_pNode->m_Flags & 3)
+    {
+        if(pStackPos == nodeStack)
+            return;
+
+        pStackPos--;
+        pNode = *pStackPos;
+    }
+
+    for(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=pCur->m_pNext)
+    {
+        pObj = (DObject*)pCur->m_pData;
+        if(!IsServerObject(pObj))
+            break;
+
+        VEC_SUB(vTo, pObj->m_Pos, *s_pSpherePos);
+        if(VEC_MAGSQR(vTo) < pObj->m_Radius*s_SphereDiameter + pObj->m_Unk_64 + s_SphereRadiusSqr)
         {
-            if(pStackPos == nodeStack)
-                return;
-
-            pStackPos--;
-            pNode = *pStackPos;
-            continue;
+            pLink = (ObjectLink*)sb_Allocate(&g_pServerMgr->m_ObjectLinkBank);
+            pLink->m_hObject = pObj;
+            pLink->m_pNext = s_pFindList->m_pFirstLink;
+            s_pFindList->m_pFirstLink = pLink;
+            s_pFindList->m_nInList++;
         }
+    }
 
-        for(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=pCur->m_pNext)
-        {
-            pObj = (DObject*)pCur->m_pData;
-            if(!pObj->sd)
-                break;
+    dist = DIST_TO_PLANE(*s_pSpherePos, *pNode->m_pNode->m_pPlane);
+    if(dist < -s_SphereRadius)
+    {
+        pNode = pNode->m_Sides[0];
+    }
+    else if(dist > s_SphereRadius)
+    {
+        pNode = pNode->m_Sides[1];
+    }
+    else
+    {
+        *pStackPos = pNode->m_Sides[0];
+        pStackPos++;
+        pNode = pNode->m_Sides[1];
+    }
 
-            VEC_SUB(vTo, pObj->m_Pos, *s_pSpherePos);
-            if(VEC_MAGSQR(vTo) < pObj->m_Radius*s_SphereDiameter + pObj->m_Unk_64 + s_SphereRadiusSqr)
-            {
-	pLink = (ObjectLink*)sb_Allocate(&g_pServerMgr->m_ObjectLinkBank);
-                pLink->m_hObject = pObj;
-                pLink->m_pNext = s_pFindList->m_pFirstLink;
-                s_pFindList->m_pFirstLink = pLink;
-                s_pFindList->m_nInList++;
-            }
-        }
-
-        dist = DIST_TO_PLANE(*s_pSpherePos, *pNode->m_pNode->m_pPlane);
-        if(dist < -s_SphereRadius)
-		{
-			pNode = pNode->m_Sides[0];
-        }
-        else if(dist > s_SphereRadius)
-		{
-			pNode = pNode->m_Sides[1];
-        }
-        else
-        {
-            *pStackPos = pNode->m_Sides[0];
-            pStackPos++;
-		pNode = pNode->m_Sides[1];
-	}
-}
+    goto NextNode;
 }
 
 static ObjectList* si_FindObjectsTouchingSphere(DVector *pPosition, float radius)
@@ -1849,7 +1845,7 @@ static void si_RecurseAndFindObjectsInCone(FastNode_t *pNode)
         for(pCur=pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur=pCur->m_pNext)
         {
             pObj = (DObject*)pCur->m_pData;
-            if(!pObj->sd)
+            if(!IsServerObject(pObj))
                 break;
 
             VEC_SUB(vTo, pObj->m_Pos, s_ConeCenter);
@@ -2926,7 +2922,7 @@ static DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *p
     if(!pChild)
         return DE_ERROR;
 
-    pTracker = &((ModelInstance*)pChild)->m_AnimTracker;
+    pTracker = &ToModel(pChild)->m_AnimTracker;
     pModel = pTracker->m_pModel;
     if(!pTracker->m_pCurAnim)
         return DE_ERROR;
@@ -2937,11 +2933,11 @@ static DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *p
     // The attachment point on the parent.
     if(pParent->m_ObjectType == OT_MODEL)
     {
-        AnimTracker *pParentTracker = &((ModelInstance*)pParent)->m_AnimTracker;
+        AnimTracker *pParentTracker = &ToModel(pParent)->m_AnimTracker;
         if(!pParentTracker->m_pCurAnim)
             return DE_ERROR;
 
-        ic_SetupModelNodeTransform((ModelInstance*)pParent, pAttach->m_iSocket, pPos, pRot);
+        ic_SetupModelNodeTransform(ToModel(pParent), pAttach->m_iSocket, pPos, pRot);
     }
     else
     {
@@ -2960,7 +2956,7 @@ static DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *p
     quat_ConvertFromMatrix((float*)pRot, mTemp.m);
 
     // Back out the child's node.
-    ic_SetupModelNodeTransform2((ModelInstance*)pChild, NULL, NULL, &pParent->m_Scale, iNode, &mNode);
+    ic_SetupModelNodeTransform2(ToModel(pChild), NULL, NULL, &pParent->m_Scale, iNode, &mNode);
     ic_SetupTranslationFromMatrix(&nodePos, &mNode);
     ic_SetupRotationFromMatrix(&nodeRot, &mNode);
 
@@ -3435,7 +3431,9 @@ static DRESULT si_ResetModelAnimation(HOBJECT hObj)
 {
     if(hObj && hObj->m_ObjectType == OT_MODEL)
 	{
-        trk_Reset(&((ModelInstance*)hObj)->m_AnimTracker);
+        // OURS: tracker local inferred from the Shogo debug build.
+        AnimTracker *pTracker = &ToModel(hObj)->m_AnimTracker;
+        trk_Reset(pTracker);
 		SetObjectChangeFlags(g_pServerMgr, hObj, CF_MODELINFO);
         return LT_OK;
 	}
@@ -3447,7 +3445,9 @@ static DDWORD si_GetModelPlaybackState(HOBJECT hObj)
 {
     if(hObj->m_ObjectType == OT_MODEL)
     {
-        if(trk_IsStopped(&((ModelInstance*)hObj)->m_AnimTracker))
+        // OURS: tracker local inferred from the Shogo debug build.
+        AnimTracker *pTracker = &ToModel(hObj)->m_AnimTracker;
+        if(trk_IsStopped(pTracker))
             return MS_PLAYDONE;
 }
 
@@ -3646,12 +3646,6 @@ static DDWORD si_GetContainedObjects(HOBJECT hContainer, HOBJECT *pObjectList, D
     }
 
     return nObjects;
-}
-
-// OURS: Shogo debug 0x569bb calls the predicate at 0x1fa60.
-inline BOOL IsServerObject(DObject *pObj)
-{
-    return pObj->sd != NULL;
 }
 
 static DDWORD _RecurseAndFindContainers(FastNode_t *pNode, DVector *pPoint, HOBJECT *pList, DDWORD maxListSize)

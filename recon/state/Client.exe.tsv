@@ -988,6 +988,7 @@ clientde_impl.obj	?ci_UpdateVideo@@YAKXZ	0x8970	16	EXACT_MATCH	recon/engine/unit
 clientde_impl.obj	?ci_WriteConfigFile@@YAKPAD@Z	0x7d70	32	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ctik_ResetCounters@@YAXXZ	0x4a00	64	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ctik_ShowTickStatus@@YAXXZ	0x4a40	512	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
+clientde_impl.obj	?w_DoLightLookup@@YAXPAULightTable_t@@PAV?$_CVector@M@@PAUDRGBColor@@@Z	0x5650	1280	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl_sys.obj	?IsHorzSpanSolidColor@@YAHPAGGK@Z	0xbce0	64	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?IsVertSpanSolidColor@@YAHPAGGKJ@Z	0xbca0	64	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_BackupSurface@@YAHPAVCisSurface@@@Z	0xde60	192	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
@@ -2113,6 +2114,7 @@ serverde_impl.obj	?si_Parse@@YAHPADPAPAD01PAH@Z	0xaf60	48	EXACT_MATCH	recon/engi
 serverde_impl.obj	?si_PingObjects@@YAXPAVDObject@@@Z	0x53880	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_PlaySound@@YAKPAUPlaySoundInfo_t@@@Z	0x52330	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_RandomScale@@YAMM@Z	0x51b10	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
+serverde_impl.obj	?si_RecurseAndFindObjectsInSphere@@YAXPAUFastNode_t@@@Z	0x507c0	432	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_RelinquishList@@YAXPAUObjectList_t@@@Z	0x4f890	64	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_RemoveAttachment@@YAKPAUHATTACHMENT_t@@@Z	0x526d0	480	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_RemoveObject@@YAXPAVDObject@@@Z	0x51940	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp

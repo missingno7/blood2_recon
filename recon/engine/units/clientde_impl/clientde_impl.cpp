@@ -836,7 +836,95 @@ DRESULT ClientCommonLT::GetPointStatus(DVector *pPoint)
 		DE_INSIDE : DE_OUTSIDE;
 	}
 
-inline void w_DoLightLookup(LightTable *pTable, DVector *pPos, DRGBColor *pRGB);
+// Light grid lookup (Shogo Linux name and parameter types, Client.exe 0x5650).
+// OURS: local names and declaration order inferred. The Linux sibling loads both
+// layers before interpolating each along Y and X, then combining them along Z.
+inline void w_DoLightLookup(LightTable *pTable, DVector *pPos, DRGBColor *pRGB)
+{
+    DRGBColor *pBase;
+    DVector fSamplePt, inv, result;
+    int grid[3];
+    DVector samples[8], ySamples[2], xySamples[2];
+
+    VEC_SUB(fSamplePt, *pPos, pTable->m_LookupStart);
+    VEC_MUL(fSamplePt, fSamplePt, pTable->m_InvBlockSize);
+
+    grid[0] = (int)fSamplePt.x;
+    grid[1] = (int)fSamplePt.y;
+    grid[2] = (int)fSamplePt.z;
+
+    if(grid[0] < 0)
+        grid[0] = 0;
+    else if(grid[0] > pTable->m_DimsMinus1[0])
+        grid[0] = pTable->m_DimsMinus1[0];
+
+    if(grid[1] < 0)
+        grid[1] = 0;
+    else if(grid[1] > pTable->m_DimsMinus1[1])
+        grid[1] = pTable->m_DimsMinus1[1];
+
+    if(grid[2] < 0)
+        grid[2] = 0;
+    else if(grid[2] > pTable->m_DimsMinus1[2])
+        grid[2] = pTable->m_DimsMinus1[2];
+
+    fSamplePt.x -= (float)floor(fSamplePt.x);
+    fSamplePt.y -= (float)floor(fSamplePt.y);
+    fSamplePt.z -= (float)floor(fSamplePt.z);
+
+    inv.x = 1.0f - fSamplePt.x;
+    inv.y = 1.0f - fSamplePt.y;
+    inv.z = 1.0f - fSamplePt.z;
+
+    pBase = &pTable->m_pData[grid[0] + grid[1]*pTable->m_Dims[0] + grid[2]*pTable->m_XSizeTimesYSize];
+    samples[0].x = pBase[pTable->m_Dims[0]].r;
+    samples[0].y = pBase[pTable->m_Dims[0]].g;
+    samples[0].z = pBase[pTable->m_Dims[0]].b;
+    samples[1].x = pBase[pTable->m_Dims[0] + 1].r;
+    samples[1].y = pBase[pTable->m_Dims[0] + 1].g;
+    samples[1].z = pBase[pTable->m_Dims[0] + 1].b;
+    samples[2].x = pBase[0].r;
+    samples[2].y = pBase[0].g;
+    samples[2].z = pBase[0].b;
+    samples[3].x = pBase[1].r;
+    samples[3].y = pBase[1].g;
+    samples[3].z = pBase[1].b;
+
+    pBase += pTable->m_XSizeTimesYSize;
+    samples[4].x = pBase[pTable->m_Dims[0]].r;
+    samples[4].y = pBase[pTable->m_Dims[0]].g;
+    samples[4].z = pBase[pTable->m_Dims[0]].b;
+    samples[5].x = pBase[pTable->m_Dims[0] + 1].r;
+    samples[5].y = pBase[pTable->m_Dims[0] + 1].g;
+    samples[5].z = pBase[pTable->m_Dims[0] + 1].b;
+    samples[6].x = pBase[0].r;
+    samples[6].y = pBase[0].g;
+    samples[6].z = pBase[0].b;
+    samples[7].x = pBase[1].r;
+    samples[7].y = pBase[1].g;
+    samples[7].z = pBase[1].b;
+
+    VEC_MULSCALAR(ySamples[0], samples[2], inv.y);
+    VEC_ADDSCALED(ySamples[0], ySamples[0], samples[0], fSamplePt.y);
+    VEC_MULSCALAR(ySamples[1], samples[3], inv.y);
+    VEC_ADDSCALED(ySamples[1], ySamples[1], samples[1], fSamplePt.y);
+    VEC_MULSCALAR(xySamples[0], ySamples[0], inv.x);
+    VEC_ADDSCALED(xySamples[0], xySamples[0], ySamples[1], fSamplePt.x);
+
+    VEC_MULSCALAR(ySamples[0], samples[6], inv.y);
+    VEC_ADDSCALED(ySamples[0], ySamples[0], samples[4], fSamplePt.y);
+    VEC_MULSCALAR(ySamples[1], samples[7], inv.y);
+    VEC_ADDSCALED(ySamples[1], ySamples[1], samples[5], fSamplePt.y);
+    VEC_MULSCALAR(xySamples[1], ySamples[0], inv.x);
+    VEC_ADDSCALED(xySamples[1], xySamples[1], ySamples[1], fSamplePt.x);
+
+    VEC_MULSCALAR(result, xySamples[0], inv.z);
+    VEC_ADDSCALED(result, result, xySamples[1], fSamplePt.z);
+
+    pRGB->r = (DBYTE)result.x;
+    pRGB->g = (DBYTE)result.y;
+    pRGB->b = (DBYTE)result.z;
+}
 
 DRESULT ClientCommonLT::GetPointShade(DVector *pPoint, DVector *pColor)
 	{
@@ -855,108 +943,6 @@ DRESULT ClientCommonLT::GetPointShade(DVector *pPoint, DVector *pColor)
 	pColor->z = rgb.b;
 	return LT_OK;
 }
-
-// The light grid lookup (Shogo Linux name and parameter types; the same inline as serverde_impl.cpp's
-// -- the kept Client.exe copy is this TU's, 0x5650).
-inline void w_DoLightLookup(LightTable *pTable, DVector *pPos, DRGBColor *pRGB)
-{
-    DVector samples[8];
-    DVector xySamples[2];
-    DVector fSamplePt;
-    DVector ySamples[2];
-    float invX, invY, invZ;
-    int x, y, z;
-    DRGBColor *pBase;
-
-    fSamplePt.x = (pPos->x - pTable->m_LookupStart.x) * pTable->m_InvBlockSize.x;
-    fSamplePt.y = (pPos->y - pTable->m_LookupStart.y) * pTable->m_InvBlockSize.y;
-    fSamplePt.z = (pPos->z - pTable->m_LookupStart.z) * pTable->m_InvBlockSize.z;
-
-    x = (int)fSamplePt.x;
-    y = (int)fSamplePt.y;
-    z = (int)fSamplePt.z;
-
-    if(x < 0)
-        x = 0;
-    else if(x > pTable->m_DimsMinus1[0])
-        x = pTable->m_DimsMinus1[0];
-
-    if(y < 0)
-        y = 0;
-    else if(y > pTable->m_DimsMinus1[1])
-        y = pTable->m_DimsMinus1[1];
-
-    if(z < 0)
-        z = 0;
-    else if(z > pTable->m_DimsMinus1[2])
-        z = pTable->m_DimsMinus1[2];
-
-    fSamplePt.x -= (float)floor(fSamplePt.x);
-    fSamplePt.y -= (float)floor(fSamplePt.y);
-    fSamplePt.z -= (float)floor(fSamplePt.z);
-
-    invX = 1.0f - fSamplePt.x;
-    invY = 1.0f - fSamplePt.y;
-    invZ = 1.0f - fSamplePt.z;
-
-    pBase = &pTable->m_pData[x + y*pTable->m_Dims[0] + z*pTable->m_XSizeTimesYSize];
-	samples[0].x = pBase[pTable->m_Dims[0]].r;
-	samples[0].y = pBase[pTable->m_Dims[0]].g;
-	samples[0].z = pBase[pTable->m_Dims[0]].b;
-	samples[1].x = pBase[pTable->m_Dims[0] + 1].r;
-	samples[1].y = pBase[pTable->m_Dims[0] + 1].g;
-	samples[1].z = pBase[pTable->m_Dims[0] + 1].b;
-	samples[2].x = pBase[0].r;
-	samples[2].y = pBase[0].g;
-	samples[2].z = pBase[0].b;
-	samples[3].x = pBase[1].r;
-	samples[3].y = pBase[1].g;
-	samples[3].z = pBase[1].b;
-
-    // Interpolate along Y, then X, in both Z layers, then along Z.
-    ySamples[0].x = samples[0].x*fSamplePt.y + samples[2].x*invY;
-    ySamples[0].y = samples[0].y*fSamplePt.y + samples[2].y*invY;
-    ySamples[0].z = samples[0].z*fSamplePt.y + samples[2].z*invY;
-    ySamples[1].x = samples[1].x*fSamplePt.y + samples[3].x*invY;
-    ySamples[1].y = samples[1].y*fSamplePt.y + samples[3].y*invY;
-    ySamples[1].z = samples[1].z*fSamplePt.y + samples[3].z*invY;
-    xySamples[0].x = ySamples[1].x*fSamplePt.x + ySamples[0].x*invX;
-    xySamples[0].y = ySamples[1].y*fSamplePt.x + ySamples[0].y*invX;
-    xySamples[0].z = ySamples[1].z*fSamplePt.x + ySamples[0].z*invX;
-
-
-	pBase += pTable->m_XSizeTimesYSize;
-	samples[4].x = pBase[pTable->m_Dims[0]].r;
-	samples[4].y = pBase[pTable->m_Dims[0]].g;
-	samples[4].z = pBase[pTable->m_Dims[0]].b;
-	samples[5].x = pBase[pTable->m_Dims[0] + 1].r;
-	samples[5].y = pBase[pTable->m_Dims[0] + 1].g;
-	samples[5].z = pBase[pTable->m_Dims[0] + 1].b;
-	samples[6].x = pBase[0].r;
-	samples[6].y = pBase[0].g;
-	samples[6].z = pBase[0].b;
-	samples[7].x = pBase[1].r;
-	samples[7].y = pBase[1].g;
-	samples[7].z = pBase[1].b;
-
-    ySamples[0].x = samples[4].x*fSamplePt.y + samples[6].x*invY;
-    ySamples[0].y = samples[4].y*fSamplePt.y + samples[6].y*invY;
-    ySamples[0].z = samples[4].z*fSamplePt.y + samples[6].z*invY;
-    ySamples[1].x = samples[5].x*fSamplePt.y + samples[7].x*invY;
-    ySamples[1].y = samples[5].y*fSamplePt.y + samples[7].y*invY;
-    ySamples[1].z = samples[5].z*fSamplePt.y + samples[7].z*invY;
-    xySamples[1].x = ySamples[1].x*fSamplePt.x + ySamples[0].x*invX;
-    xySamples[1].y = ySamples[1].y*fSamplePt.x + ySamples[0].y*invX;
-    xySamples[1].z = ySamples[1].z*fSamplePt.x + ySamples[0].z*invX;
-
-    ySamples[0].x = xySamples[1].x*fSamplePt.z + xySamples[0].x*invZ;
-    ySamples[0].y = xySamples[1].y*fSamplePt.z + xySamples[0].y*invZ;
-    ySamples[0].z = xySamples[1].z*fSamplePt.z + xySamples[0].z*invZ;
-    pRGB->r = (DBYTE)ySamples[0].x;
-    pRGB->g = (DBYTE)ySamples[0].y;
-    pRGB->b = (DBYTE)ySamples[0].z;
-}
-
 
 // ------------------------------------------------------------------------ //
 // LTClientDE.
@@ -2463,6 +2449,12 @@ DBOOL ci_CastRay(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo)
 	return ci_IntersectSegment(pQuery, pInfo);
 }
 
+// OURS: Shogo debug 0x569bb calls the predicate at 0x1fa60.
+inline BOOL IsServerObject(DObject *pObj)
+{
+	return pObj->sd != NULL;
+}
+
 DRESULT ci_FindObjectsInSphere(DVector *pCenter, float radius,
 	HLOCALOBJ *inObjects, DDWORD nInObjects, DDWORD *nOutObjects, DDWORD *nFound)
 {
@@ -2498,7 +2490,7 @@ DRESULT ci_FindObjectsInSphere(DVector *pCenter, float radius,
 			for(pCur=pNode->m_Objects.m_pPrev; pCur != &pNode->m_Objects; pCur=pCur->m_pPrev)
 			{
 				pObject = (DObject*)pCur->m_pData;
-				if(pObject->sd)
+				if(IsServerObject(pObject))
 					break;
 
 				if(VEC_DISTSQR(pObject->m_Pos, *pCenter) < radiusSqr)
@@ -3539,12 +3531,6 @@ DBOOL ci_GetContainerCode(HOBJECT hObj, D_WORD *pCode)
 	return DTRUE;
 }
 
-
-// OURS: Shogo debug 0x569bb calls the predicate at 0x1fa60.
-inline BOOL IsServerObject(DObject *pObj)
-{
-	return pObj->sd != NULL;
-}
 
 // Walks the BSP down to the leaf the point is in, collecting the client containers it is inside (Shogo Mac
 // name; static, Client.exe 0xab90). Client objects precede the server's in the node lists: the walk goes

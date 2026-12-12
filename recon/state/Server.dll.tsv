@@ -1558,6 +1558,7 @@ serverde_impl.obj	?si_TeleportObject@@YAKPAVDObject@@PAV?$_CVector@M@@@Z	0x25282
 serverde_impl.obj	?si_UpdateSessionName@@YAKPBD@Z	0x22695	21	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?sm_AllocateObjectOfClass@@YAPAUBaseClass_t@@PAVCServerMgr@@PAUClassDef_t@@@Z	0x19ea	50	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?sm_DeleteObjectOfClass@@YAXPAVCServerMgr@@PAUClassDef_t@@PAUBaseClass_t@@@Z	0x23c27	40	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
+serverde_impl.obj	?w_DoLightLookup@@YAXPAULightTable_t@@PAV?$_CVector@M@@PAUDRGBColor@@@Z	0x2121d	906	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?w_GetSurfaceFromHPoly@@YAPAUSISurface@@PAUSIMainWorld@@K@Z	0x21a08	71	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	_$E1	0x211b9	1	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	_$E2	0x211b4	5	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp

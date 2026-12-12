@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"__warm_fact__":"9584192d6cf8ebb906c6184617a26412b6893a045f51dc99f7376b2ee2fbf83b"},"Server.dll":{"gains":["serverde_impl.obj!?w_DoLightLookup@@YAXPAULightTable_t@@PAV?$_CVector@M@@PAUDRGBColor@@@Z"],"losses":[]}}}
