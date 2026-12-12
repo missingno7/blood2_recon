@@ -898,6 +898,17 @@ inline void OURS_D3D_BiasProjectSpriteVertex(TLVertex *pDest, DVector *pSrc, flo
     pDest->m_Vec.y = vProjected.y;
 }
 
+#include "lt1_project_vertex.h"
+
+// OURS: inferred active-view helper, analogous to the bias projection wrapper in d3d_model_draw.cpp.
+// B2 0x2e7b0 calls the shared projection at 0xaaf0. ICL expands this helper in the vertex loop,
+// but sees the projection call outside a loop here. The TransformClipProject expansion below also
+// calls the shared projection. Its discarded copy leaves the reciprocal at 0x10058f98.
+inline void r_ProjectSpriteVertex(TLVertex *pVert)
+{
+    ProjectVertexToScreen(pVert, &g_ViewParams);
+}
+
 // B2 0x2e7b0 (inline, plain stack call from r_DrawSprite): project camera-space vertices; the trailing argument is
 // not read (native passes 0).
 inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused)
@@ -907,7 +918,7 @@ inline void r_ProjectSpriteVerts(TLVertex *pVerts, int nVerts, int unused)
         do
         {
             --nVerts;
-            ProjectVertexToScreen(pVerts, &g_ViewParams);
+            r_ProjectSpriteVertex(pVerts);
             ++pVerts;
         }
         while(nVerts);
@@ -1166,10 +1177,12 @@ void d3d_DrawSprites()
 void r_DrawSprite(ViewParams *pParams, SpriteInstance *pInstance)
 {
     SpriteFrame *pFrame;
+    SpriteAnimation *pAnim;
     float radius;
 
     pFrame = pInstance->m_pFrame;
-    if(pInstance->m_pAnimation && pFrame && pFrame->m_pTexture)
+    pAnim = pInstance->m_pAnimation;
+    if(pAnim && pFrame && pFrame->m_pTexture)
     {
         radius = DMAX(pInstance->m_Scale.x, pInstance->m_Scale.y) * 362.038666f;
         if(d3d_GetSphereClipFlags(&pInstance->m_Position, radius, pParams->m_ClipPlanes, (DDWORD *)&g_ClipMask))

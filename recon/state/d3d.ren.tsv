@@ -357,6 +357,7 @@ drawsprite.obj	?d3d_BindWorldTexture@@YAHPAUSharedTexture@@H@Z	0xae40	176	EXACT_
 drawsprite.obj	?d3d_DrawSprites@@YAXXZ	0x30630	384	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 drawsprite.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0x8f00	32	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 drawsprite.obj	?r_DrawRotatableSprite@@YAXPAUViewParams@@PAUSpriteInstance@@PAV?$_CVector@M@@MMPAUSpriteTexture@@@Z	0x2e7f0	7568	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
+drawsprite.obj	?r_DrawSprite@@YAXPAUViewParams@@PAUSpriteInstance@@@Z	0x307b0	9392	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 drawsprite.obj	?r_ProjectSpriteVerts@@YAXPAVTLVertex@@HH@Z	0x2e7b0	64	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 drawsprite.obj	?r_SpriteColor@@YAXPAUSpriteInstance@@PAUTLRGB@@PAV?$_CVector@M@@@Z	0x2e4c0	528	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
 drawsprite_xform.obj	?d3d_TransformSpriteVerts@@YAXPAVTLVertex@@HPAUDMatrix@@@Z	0x2cbd0	192	EXACT_MATCH	recon/renderer/common/drawsprite.cpp
