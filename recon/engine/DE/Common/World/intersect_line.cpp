@@ -2,7 +2,7 @@
 // Original translation-unit attribution remains unresolved; proof is per image in the ledger.
 // Ancestry: AVP2 / Katana intersect_line.cpp; names IntersectLine,
 // IntersectLineNode and InsideConvex are corroborated by Shogo Linux symbols.
-// OURS: IntersectLineState/member/local names and these evidence comments.
+// RayStack from Shogo Mac __ct__8RayStackFv at 0x556f4. OURS member and local names.
 // Native B2 Client31440/31760 and Server1134d/1158e/11721 establish:
 // overlap +/-0.1 classification, static recursive interpolation storage,
 // original-start reread after hit stores, solid edges rejected below zero,
@@ -14,33 +14,15 @@
 #include <math.h>
 #include "de_world_lt1.h"
 
-typedef void (*ILineCallback)(Node *pNode);
-
-struct IntersectRequest
-{
-    DVector       *m_pPoints[2];
-    DVector       *m_pIPos;
-    ILineCallback  m_Callback;
-    Node          *m_pNodeHit;
-};
-
-struct IntersectLineState
-{
-    Node   *m_pOtherSide;
-    Node   *m_pSplitNode;
-    DVector m_Point1;
-    DVector m_Point2;
-};
-
 inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPoint)
 {
     DPlane edgePlane;
+    float edgeDot;
     DVector vTemp;
     DVector *pNormal;
-    SPolyVertex *pCur;
     SPolyVertex *pPrev;
+    SPolyVertex *pCur;
     SPolyVertex *pEnd;
-    float edgeDot;
 
     if (!(pPoly->m_pSurface->m_Flags & 1))
         return FALSE;
@@ -55,7 +37,7 @@ inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPoint)
         VEC_CROSS(edgePlane.m_Normal, *pNormal, vTemp);
         VEC_NORM(edgePlane.m_Normal);
         edgePlane.m_Dist = VEC_DOT(edgePlane.m_Normal, *pCur->m_pPoint);
-        edgeDot = VEC_DOT(edgePlane.m_Normal, *pPoint) - edgePlane.m_Dist;
+        edgeDot = DIST_TO_PLANE(*pPoint, edgePlane);
         if (edgeDot < 0.0f)
             return FALSE;
     }
@@ -63,19 +45,29 @@ inline BOOL InsideConvex(WorldPoly *pPoly, DVector *pPoint)
     return TRUE;
 }
 
+// OURS grouping of declarations with the walkers that first use them.
+typedef void (*ILineCallback)(Node *pNode);
+
+struct RayStack
+{
+    Node   *m_pOtherSide;
+    Node   *m_pSplitNode;
+    DVector m_Point1;
+    DVector m_Point2;
+};
+
 Node *IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
     DVector *pIPos, DPlane *pIPlane, ILineCallback callback)
 {
-    IntersectLineState states[400];
-    IntersectLineState *pState;
     Node *pNodeAtLastSplit;
-    DVector point1;
-    DVector point2;
     float dot1;
     float dot2;
     float intersectionT;
-    float planeDistance;
     int side;
+    DVector point1;
+    DVector point2;
+    RayStack *pState;
+    RayStack states[400];
 
     pNodeAtLastSplit = NULL;
     pState = states;
@@ -101,8 +93,7 @@ Node *IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
             if (pNodeAtLastSplit != NULL)
             {
                 VEC_COPY(*pIPos, point1);
-                planeDistance = VEC_DOT(*pPoint1, pNodeAtLastSplit->m_pPlane->m_Normal) - pNodeAtLastSplit->m_pPlane->m_Dist;
-                if (planeDistance > 0.0f)
+                if (DIST_TO_PLANE(*pPoint1, *pNodeAtLastSplit->m_pPlane) > 0.0f)
                 {
                     pIPlane->m_Normal.x = pNodeAtLastSplit->m_pPlane->m_Normal.x;
                     pIPlane->m_Normal.y = pNodeAtLastSplit->m_pPlane->m_Normal.y;
@@ -123,8 +114,8 @@ Node *IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
         if (callback)
             callback(pRoot);
 
-        dot1 = VEC_DOT(pRoot->m_pPlane->m_Normal, point1) - pRoot->m_pPlane->m_Dist;
-        dot2 = VEC_DOT(pRoot->m_pPlane->m_Normal, point2) - pRoot->m_pPlane->m_Dist;
+        dot1 = DIST_TO_PLANE(point1, *pRoot->m_pPlane);
+        dot2 = DIST_TO_PLANE(point2, *pRoot->m_pPlane);
 
         if (dot1 > -0.1f && dot2 > -0.1f)
         {
@@ -138,16 +129,24 @@ Node *IntersectLine(Node *pRoot, DVector *pPoint1, DVector *pPoint2,
         {
             side = (int)(dot1 > 0.0f);
             intersectionT = -dot1 / (dot2 - dot1);
-            pState->m_pSplitNode = pRoot;
-            pState->m_pOtherSide = pRoot->m_Sides[!side];
-            pRoot = pRoot->m_Sides[side];
-            VEC_COPY(pState->m_Point2, point2);
             VEC_LERP(pState->m_Point1, point1, point2, intersectionT);
+            pState->m_pOtherSide = pRoot->m_Sides[!side];
+            VEC_COPY(pState->m_Point2, point2);
+            pState->m_pSplitNode = pRoot;
             VEC_COPY(point2, pState->m_Point1);
+            pRoot = pRoot->m_Sides[side];
             ++pState;
         }
     }
 }
+
+struct IntersectRequest
+{
+    DVector       *m_pPoints[2];
+    DVector       *m_pIPos;
+    ILineCallback  m_Callback;
+    Node          *m_pNodeHit;
+};
 
 BOOL IntersectLineNode(Node *pRoot, IntersectRequest *pRequest)
 {
@@ -164,12 +163,8 @@ BOOL IntersectLineNode(Node *pRoot, IntersectRequest *pRequest)
         if (pRequest->m_Callback)
             pRequest->m_Callback(pRoot);
 
-        dot1 = pRoot->m_pPlane->m_Normal.x * pRequest->m_pPoints[0]->x +
-            pRoot->m_pPlane->m_Normal.y * pRequest->m_pPoints[0]->y +
-            pRoot->m_pPlane->m_Normal.z * pRequest->m_pPoints[0]->z - pRoot->m_pPlane->m_Dist;
-        dot2 = pRoot->m_pPlane->m_Normal.x * pRequest->m_pPoints[1]->x +
-            pRoot->m_pPlane->m_Normal.y * pRequest->m_pPoints[1]->y +
-            pRoot->m_pPlane->m_Normal.z * pRequest->m_pPoints[1]->z - pRoot->m_pPlane->m_Dist;
+        dot1 = DIST_TO_PLANE(*pRequest->m_pPoints[0], *pRoot->m_pPlane);
+        dot2 = DIST_TO_PLANE(*pRequest->m_pPoints[1], *pRoot->m_pPlane);
 
         if (dot1 > -0.1f && dot2 > -0.1f)
         {

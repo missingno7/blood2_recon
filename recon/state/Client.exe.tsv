@@ -1542,6 +1542,8 @@ interlink.obj	?CreateInterLink@@YAKPAVCServerMgr@@PAVDObject@@PAXK@Z	0x312e0	272
 interlink.obj	?DisconnectLinks@@YAXPAVCServerMgr@@PAVDObject@@PAX@Z	0x31140	192	EXACT_MATCH	recon/engine/units/managers/interlink.cpp
 interlink.obj	?DoesLinkExist@@YAHPAVDObject@@PAXK@Z	0x313f0	80	EXACT_MATCH	recon/engine/units/managers/interlink.cpp
 intersect_line.obj	??_H@YGXPAXIHP6EX0@Z@Z	0x1460	48	EXACT_MATCH	recon/engine/DE/Common/World/intersect_line.cpp
+intersect_line.obj	?IntersectLine@@YAPAUNode_t@@PAU1@PAV?$_CVector@M@@11PAUDPlane_t@@P6AX0@Z@Z	0x31440	800	EXACT_MATCH	recon/engine/DE/Common/World/intersect_line.cpp
+intersect_line.obj	?IntersectLineNode@@YAHPAUNode_t@@PAUIntersectRequest@@@Z	0x31760	800	EXACT_MATCH	recon/engine/DE/Common/World/intersect_line.cpp
 lasm.obj	?internal_Add@@YAXPAULAsmMgr_t@@@Z	0x31be0	48	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_Div@@YAXPAULAsmMgr_t@@@Z	0x31ce0	48	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
 lasm.obj	?internal_EqualZero@@YAXPAULAsmMgr_t@@@Z	0x31f30	112	EXACT_MATCH	recon/engine/DE/Shared/lasm.cpp
