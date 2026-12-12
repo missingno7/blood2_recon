@@ -847,6 +847,7 @@ clientde_impl.obj	?ci_FreeDeviceBindings@@YAXPAUDeviceBinding_t@@@Z	0x9080	32	EX
 clientde_impl.obj	?ci_FreeDeviceObjects@@YAXPAUDeviceObject_t@@@Z	0x9190	32	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_FreeServiceList@@YAKPAVNetService@@@Z	0x6b80	80	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_FreeSessionList@@YAKPAVNetSession@@@Z	0x6c40	32	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
+clientde_impl.obj	?ci_Get3DCameraPt@@YAKPAVDObject@@HHPAV?$_CVector@M@@@Z	0x9ba0	1008	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_GetAttachments@@YAKPAVDObject@@PAPAV1@KPAK2@Z	0x96e0	192	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_GetAxisOffsets@@YAXPAM@Z	0x7d90	48	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_GetCameraFOV@@YAXPAVDObject@@PAM1@Z	0x9f90	64	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
@@ -947,6 +948,7 @@ clientde_impl.obj	?ci_SetGlobalPanTexture@@YAKKPAD@Z	0x8ed0	208	EXACT_MATCH	reco
 clientde_impl.obj	?ci_SetInputState@@YAXD@Z	0x9030	32	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_SetLightColor@@YAXPAVDObject@@MMM@Z	0xaa70	64	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_SetLightRadius@@YAXPAVDObject@@M@Z	0xaad0	64	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
+clientde_impl.obj	?ci_SetListener@@YAXDPAV?$_CVector@M@@PAUDRotation_t@@@Z	0x86f0	592	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_SetModelAnimation@@YAXPAVDObject@@K@Z	0xae00	64	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_SetModelHook@@YAKP6AXPAUModelHookData_t@@PAX@Z1@Z	0x6af0	48	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp
 clientde_impl.obj	?ci_SetModelLooping@@YAXPAVDObject@@D@Z	0xaf30	48	EXACT_MATCH	recon/engine/units/clientde_impl/clientde_impl.cpp

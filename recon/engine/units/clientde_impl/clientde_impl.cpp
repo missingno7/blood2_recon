@@ -1721,7 +1721,9 @@ void ci_Shutdown()
 }
 
 
-// The renderer glue reads the RenderStruct members (g_Render, render_host_lt1.h via clientmgr_lt1.h).
+// OURS: renderer accessors grouped with the existing renderer declarations.
+// The camera uses r_GetRenderStruct twice in Shogo Mac at 0x94fd8 and 0x94fe0.
+#include "render.h"
 extern int		g_CV_ForceClear;						// 0x90284 (A) name
 
 #define DRAWMODE_NORMAL		1		// (A)
@@ -2312,27 +2314,30 @@ void ci_KillSound(HSOUNDDE hSound)
 
 void ci_SetListener(DBOOL bListenerInClient, DVector *pPos, DRotation *pRot)
 {
-	DVector vForward, vRight, vUp;
+	// OURS: Shogo Mac 0x9247c..0x92490 constructs forward, up, right.
+	DVector vForward, vUp, vRight;
 	BOOL bTeleport;
 
 	bTeleport = FALSE;
 	if(pPos)
 	{
-		// Teleport if it moved far.
-		if(VEC_DISTSQR(*pPos, GetSoundMgr()->GetLastListenerPosition()) > 1048576.0f)
+		// OURS: single-precision distance result inferred from Mac 0x92538 and retail loads.
+		float distSqr = VEC_DISTSQR(*pPos, GetSoundMgr()->GetLastListenerPosition());
+		if(distSqr > 1048576.0f)
 			bTeleport = TRUE;
 	}
 
 	if(bListenerInClient || !pRot)
-		{
+	{
 		GetSoundMgr()->SetListener(bListenerInClient, pPos, DNULL, DNULL, bTeleport);
-				}
-				else
-				{
-		quat_GetVectors((float*)pRot, (float*)&vRight, (float*)&vUp, (float*)&vForward);
-		GetSoundMgr()->SetListener(bListenerInClient, pPos, &vForward, &vRight, bTeleport);
-		}
 	}
+	else
+	{
+		quat_GetVectors((float*)pRot, (float*)&vRight, (float*)&vUp, (float*)&vForward);
+		// OURS: the fourth argument receives the second column (Mac 0x92590 and 0x925b0).
+		GetSoundMgr()->SetListener(bListenerInClient, pPos, &vForward, &vUp, bTeleport);
+	}
+}
 
 
 DRESULT ci_StartVideo(char *pFilename, DDWORD flags)
@@ -3097,8 +3102,8 @@ DRESULT ci_Get3DCameraPt(HLOCALOBJ hCamera, int sx, int sy, DVector *pOut)
 	if(pCamera->m_bFullScreen)
 	{
 		left = top = 0;
-		right = g_Render.m_Width;
-		bottom = g_Render.m_Height;
+		right = r_GetRenderStruct()->m_Width;
+		bottom = r_GetRenderStruct()->m_Height;
 	}
 	else
 	{
@@ -3131,7 +3136,9 @@ DRESULT ci_Get3DCameraPt(HLOCALOBJ hCamera, int sx, int sy, DVector *pOut)
 	wy = -((((float)sy - centerY) / halfHeight) / yScale);
 
 	quat_GetVectors((float*)&pCamera->m_Rotation, (float*)&vRight, (float*)&vUp, (float*)&vForward);
-	VEC_MULSCALAR(*pOut, vRight, wx);
+	// OURS: Mac 0x951cc..0x951e8 clears the result before adding the scaled right vector.
+	VEC_INIT(*pOut);
+	VEC_ADDSCALED(*pOut, *pOut, vRight, wx);
 	VEC_ADDSCALED(*pOut, *pOut, vUp, wy);
 	VEC_ADD(*pOut, *pOut, vForward);
 	VEC_ADD(*pOut, *pOut, pCamera->m_Pos);
