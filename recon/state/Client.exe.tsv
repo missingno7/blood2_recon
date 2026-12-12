@@ -1368,10 +1368,12 @@ dtxmgr.obj	?dtx_Destroy@@YAXPAUTextureData_t@@@Z	0x229b0	160	EXACT_MATCH	recon/e
 dutil.obj	?du_UpperStrcmp@@YAHPBD0@Z	0x22a50	80	EXACT_MATCH	recon/engine/units/dutil/dutil.cpp
 effects.obj	?InitPan@@YAPAXPAUSurfaceData_t@@HPAPAD@Z	0x22aa0	80	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Pan_Term@@YAXPAX@Z	0x22d10	16	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
+effects.obj	?Pan_Update@@YAHPAUSurfaceData_t@@PAX@Z	0x22c50	192	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Rotate_Init@@YAPAXPAUSurfaceData_t@@HPAPAD@Z	0x22d40	128	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Rotate_Term@@YAXPAX@Z	0x22ff0	16	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Warble_Init@@YAPAXPAUSurfaceData_t@@HPAPAD@Z	0x23000	96	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?Warble_Term@@YAXPAX@Z	0x23110	16	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
+effects.obj	?Warble_Update@@YAHPAUSurfaceData_t@@PAX@Z	0x23060	176	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?ee_InitSurfaceEffects@@YAXPAVCClientMgr@@@Z	0x23120	48	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?ee_TermSurfaceEffects@@YAXPAVCClientMgr@@@Z	0x23150	48	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?se_CreateData@@YAPAUSEData@@PAUSurfaceData_t@@HHPAPAD@Z	0x22af0	352	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp

@@ -4,10 +4,14 @@
 // Native se_CreateData Client0x22af0 is reconstructed below; strict status requires the gate.
 // OURS/native SEData view: vector offsets0/c/18/24, speed30, offset38, size40.
 #include <stdlib.h>
+#include <string.h>
+#include <math.h>
 #include "bdefs.h"
+#include "clientmgr_client_deps_lt1.h"
 #include "clientmgr_lt1.h"
 // OURS: restore the memory interface included by the AVP2 effects.cpp ancestor.
 #include "de_memory.h"
+#include "matrix_ops.h"
 // OURS: public effect-registration declarations, corresponding to the AVP2 effects.h
 // interface; LT1 ee_ names/signatures are evidenced by Shogo Mac and the native callers.
 // Original LT1 header text/placement is not recovered.
@@ -25,6 +29,7 @@ struct SEData
 };
 // Existing engine helper signatures; parent owns their canonical ABI declarations.
 extern DBOOL ci_GetSurfaceBounds(SurfaceData *, DVector *, DVector *);
+extern DRESULT cm_AddSurfaceEffect(CClientMgr*,SurfaceEffectDesc*);
 
 SEData *se_CreateData(SurfaceData *pSurfaceData, int bSetOrigin, int argc, char **argv)
 {
@@ -77,22 +82,19 @@ typedef char SEData_size_check[(sizeof(SEData)==0x40)?1:-1];
 typedef char SEData_speed_check[(offsetof(SEData,m_Speed)==0x30)?1:-1];
 
 // Complete native callback/registration remainder; AVP2 effects.cpp ancestry.
-#include <math.h>
-#include "matrix_ops.h"
-#include "surface_effect_lt1.h"
-extern DRESULT cm_AddSurfaceEffect(CClientMgr*,SurfaceEffectDesc*);
 // Pan_Update, native Client.exe RVA 0x22c50. Native returns EAX=1; SurfaceEffectDesc
 // declares int UpdateEffect and documents 1 as ?surface changed?.
 static int Pan_Update(SurfaceData *pSurfaceData, void *pVoidData)
 {
+    DVector vOffset; // OURS name
     SEData *pData = (SEData *)pVoidData;
 
     pData->m_Offset[0] += g_pClientMgr->m_FrameTime * pData->m_Speed[0];
     pData->m_Offset[1] += g_pClientMgr->m_FrameTime * pData->m_Speed[1];
 
-    // Member-wise macros: native has no DVector operator temporaries.
-    VEC_MULSCALAR(pSurfaceData->O, pData->m_P, pData->m_Offset[0]);
-    VEC_ADDSCALED(pSurfaceData->O, pSurfaceData->O, pData->m_Q, pData->m_Offset[1]);
+    VEC_MULSCALAR(pSurfaceData->O, pSurfaceData->P, pData->m_Offset[0]);
+    VEC_MULSCALAR(vOffset, pSurfaceData->Q, pData->m_Offset[1]);
+    VEC_ADD(pSurfaceData->O, pSurfaceData->O, vOffset);
     VEC_ADD(pSurfaceData->O, pSurfaceData->O, pData->m_O);
     return 1;
 }
