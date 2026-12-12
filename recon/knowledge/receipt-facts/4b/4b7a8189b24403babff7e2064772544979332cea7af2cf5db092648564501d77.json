@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"baseline_status":"UNPROVEN","peer_gains":{"__warm_fact__":"23402b8f62fe3ec725831a60607c0cc62a4a7774cc489bd2ddd81ee46d13ce1e"},"peer_losses":["s_client.obj!?sm_UpdateClientInWorld@@YAXPAVCServerMgr@@PAUClient_t@@@Z"],"problems":[],"rva":null,"size":336,"status":"UNPROVEN","strict":false}}

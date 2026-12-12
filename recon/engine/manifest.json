@@ -6001,10 +6001,6 @@
      "?model_BuildFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView@@@Z": "0x1493e",
      "?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z": "0x14ad5",
      "?model_BuildAnimNodeTable@@YAXPAUModelAnimNodeOwnerView@@PAUModelAnimNodeTableView@@@Z": "0x14a87",
-     "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z": "0x1516e",
-     "?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z": "0x151d0",
-     "?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z": "0x1521a",
-     "?model_ParseCommandString@@YAXPAUModel_t@@@Z": "0x15261",
      "?model_FinishGeometry@@YAXPAUModel_t@@@Z": "0x13800",
      "?model_Load@@YAPAUModel_t@@PAVDStream@@@Z": "0x138bf",
      "?model_InternalLoad@@YAHPAUModel_t@@PAVDStream@@@Z": "0x13906",
@@ -6015,13 +6011,7 @@
      "?model_LoadAnimNode_36f60@@YAXPAUModel_t@@PAUModelLoadAnimationView@@PAUAnimNodeAnimationView@@2PAUModelNodeAnimationView@@PAVDStream@@@Z": "0x14417",
      "?model_Destroy@@YAXPAUModel_t@@@Z": "0x1462f",
      "?model_BuildAllNodeArray@@YAXPAUModel_t@@@Z": "0x14828",
-     "?model_FillAllNodes@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x148ef",
-     "?model_MakeTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z": "0x14b68",
-     "?ours_InterpolateAnimNodesRecursive@@YAPAUDMatrix@@PAUours_AnimNode34@@0PAU1@1@Z": "0x14baf",
-     "?model_GetNodeTransform@@YAXPAUModel_t@@PAUModelAnim_t@@1KKMKPAUDMatrix@@2@Z": "0x14f57",
-     "?quat_ConvertToMatrixTransposed@@YAXPAMQAY03M@Z": "0x14e40",
-     "_$E2": "0x14f56",
-     "_$E3": "0x14f55"
+     "?model_FillAllNodes@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x148ef"
     },
     "Client.exe": {
      "?model_Construct@@YAPAXXZ": "0x37190",
@@ -6036,10 +6026,6 @@
      "?model_BuildFlaggedNodeArray@@YAXPAUModelFlaggedNodeOwnerView@@@Z": "0x375c0",
      "?model_FillAnimNodeTable@@YAXPAXPAUModelAnimNodeView@@PAK@Z": "0x377c0",
      "?model_BuildAnimNodeTable@@YAXPAUModelAnimNodeOwnerView@@PAUModelAnimNodeTableView@@@Z": "0x37760",
-     "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z": "0x38950",
-     "?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z": "0x38a00",
-     "?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z": "0x38a70",
-     "?model_ParseCommandString@@YAXPAUModel_t@@@Z": "0x38ad0",
      "?model_FinishGeometry@@YAXPAUModel_t@@@Z": "0x36070",
      "?model_Load@@YAPAUModel_t@@PAVDStream@@@Z": "0x36170",
      "?model_InternalLoad@@YAHPAUModel_t@@PAVDStream@@@Z": "0x361e0",
@@ -6050,10 +6036,7 @@
      "?model_LoadAnimNode_36f60@@YAXPAUModel_t@@PAUModelLoadAnimationView@@PAUAnimNodeAnimationView@@2PAUModelNodeAnimationView@@PAVDStream@@@Z": "0x36f60",
      "?model_Destroy@@YAXPAUModel_t@@@Z": "0x37220",
      "?model_BuildAllNodeArray@@YAXPAUModel_t@@@Z": "0x37480",
-     "?model_FillAllNodes@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x37560",
-     "?model_MakeTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z": "0x37870",
-     "?ours_InterpolateAnimNodesRecursive@@YAPAUDMatrix@@PAUours_AnimNode34@@0PAU1@1@Z": "0x37940",
-     "?model_GetNodeTransform@@YAXPAUModel_t@@PAUModelAnim_t@@1KKMKPAUDMatrix@@2@Z": "0x382f0"
+     "?model_FillAllNodes@@YAXPAUModelFlaggedNodeOwnerView@@PAUModelFlaggedNodeView@@PAK@Z": "0x37560"
     }
    },
    "notes": "Private wave-6 reconstruction. Symbols and field/type view names are OURS, not recovered attribution. Release helper recurses over measured child stride 0x34; array helper copies count, frees/reallocates count*0x40 storage and updates the measured allocation counter. Both exact in both modules under strict engverify. Includes OURS BuildNodePointerArray strict body; FillNodePointerArray remains an external declaration used by it, with RVA mapping retained for relocation verification, but no body is claimed for Fill. Wave2: FillNodePointerArray has a verified body from the earlier merged tranche. SeekToSection strict Server 0x14543/98 B and Client 0x370e0/176 B; Shogo helper identity medium confidence, owning file/native split unresolved. Sentinel scan back-evolved from pinned AVP2 FindSection; full Model layout not established. Wave3 auxiliary candidate: model_BuildAnimNodeTable, model_BuildFlaggedNodeArray and model_FillFlaggedNodeArray strict in both modules. CountFlaggedNodes remains unproven. Fields are function-local measured offset views, not a unified Model layout. AVP2 model.cpp is semantic ancestry only. region-lead-3: append complete missing LT1 string/animation-record/command closure. Model native owning filename remains uncertain (canonical model_construct bucket preserved). Helper names Find/TermAnimationRecord OURS; records74 independently supported by tracker and loader. Four peer RVAs measured; untouched parent bodies protected by gate. region-lead-4: recover complete v6 model load/geometry/node/keyframe/cleanup/transform closure plus Shogo nine-argument model_GetNodeTransform. New views reconcile Model fc, ModelNode38, AnimNode34, ModelAnim74, AnimKeyFrame2c/NodeKeyFrame1c. AnimNode10 is scale and1c translation, proven by both matrix-stack flows. Original source-file split remains uncertain; current model bucket retained without claiming a historical TU. Measured paired RVAs retain Server/Client dual oracles. Notifier declaration41850/1a318 is an external boundary with no body/source credit. Previously written CountFlaggedNodes/FillAnimNodeTable remain untouched and excluded from coverage.",
@@ -6068,7 +6051,51 @@
     "recon/engine/include/engine_jupiter",
     "recon/libs/dhashtable",
     "recon/libs/lt1quat"
+   ]
+  },
+  {
+   "source": "recon/engine/DE/Shared/model_ops.cpp",
+   "original": "OURS: model_ops.cpp. Inferred from Jupiter model_ops transform statics, Shogo debug bodies and Blood II constant pools. Preserves model_construct.cpp provenance.",
+   "modules": [
+    "Server.dll",
+    "Client.exe"
    ],
+   "include_dirs": [
+    "recon/engine/DE/Shared",
+    "recon/engine/DE/win",
+    "recon/engine/DE/MiniServ",
+    "recon/engine/DE/NewNet",
+    "recon/libs/appheaders",
+    "recon/libs/misc/game",
+    "recon/libs/misc/common",
+    "recon/engine/include/engine_jupiter",
+    "recon/libs/dhashtable",
+    "recon/libs/lt1quat"
+   ],
+   "notes": "Starts at MakeTransforms (Client 37870 Server 14b68). Client pooled 7fb0c distinct from loader 7faec. Shared layouts in model_views_lt1.h.",
+   "functions": {
+    "Server.dll": {
+     "?model_MakeTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z": "0x14b68",
+     "?ours_InterpolateAnimNodesRecursive@@YAPAUDMatrix@@PAUours_AnimNode34@@0PAU1@1@Z": "0x14baf",
+     "?quat_ConvertToMatrixTransposed@@YAXPAMQAY03M@Z": "0x14e40",
+     "_$E3": "0x14f55",
+     "_$E2": "0x14f56",
+     "?model_GetNodeTransform@@YAXPAUModel_t@@PAUModelAnim_t@@1KKMKPAUDMatrix@@2@Z": "0x14f57",
+     "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z": "0x1516e",
+     "?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z": "0x151d0",
+     "?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z": "0x1521a",
+     "?model_ParseCommandString@@YAXPAUModel_t@@@Z": "0x15261"
+    },
+    "Client.exe": {
+     "?model_MakeTransforms@@YAPAUDMatrix@@PAUModel_t@@PAX1KKMPAU1@@Z": "0x37870",
+     "?ours_InterpolateAnimNodesRecursive@@YAPAUDMatrix@@PAUours_AnimNode34@@0PAU1@1@Z": "0x37940",
+     "?model_GetNodeTransform@@YAXPAUModel_t@@PAUModelAnim_t@@1KKMKPAUDMatrix@@2@Z": "0x382f0",
+     "?model_AddToStringList@@YAPADPAUModel_t@@PAD@Z": "0x38950",
+     "?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z": "0x38a00",
+     "?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z": "0x38a70",
+     "?model_ParseCommandString@@YAXPAUModel_t@@@Z": "0x38ad0"
+    }
+   },
    "ignore": {
     "Server.dll": [
      "?quat_Slerp@@YAXPAM00M@Z"

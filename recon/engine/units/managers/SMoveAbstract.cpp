@@ -12,11 +12,14 @@
 //   offset by the parent's position and always teleported (no rotation); no move counters in
 //   FullMoveObject; LT1 MoveState::SetupBP.
 // Ours: the edits and comments.
+// OURS: infer the inline ServerMgr.h definitions shared with server_interface.cpp.
+#define __SERVERMGR_INLINES__
 #include "servermgr_lt1.h"
+#undef __SERVERMGR_INLINES__
 #include "moveobject.h"
 #include "s_Object.h"
-#include "impl_common.h"		// OURS (TU-context hypothesis: MoveAttachments' x-add operand order needs
-								// ~60..160 more declarations, as S_Net.cpp; the original include list is unknown)
+#include "physics_lt.h"  // OURS: LT1 movement header context as in MoveObject.cpp.
+#include "impl_common.h"  // OURS: original include list uncertain.
 
 extern float g_DebugMaxPos;		// console variable DebugMaxPos (Server.dll 0x4eecc; name from the message)
 

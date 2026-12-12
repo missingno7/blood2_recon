@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Client E8s 45ea5 and 45f2e both in s_client preload immediately preceding 46210, already its sole locator. Writer 1820 follows SendUpdateUnGuaranteed and precedes C_Util 1970, referenced from 166a,1694,16ab. NetMgr migration at the same 1820 already uses s_client as strict witness. S_Net is far later. Both moves concern emitted rows only."}

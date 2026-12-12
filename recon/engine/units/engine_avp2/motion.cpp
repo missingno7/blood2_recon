@@ -6,7 +6,7 @@
 // OURS: native-guided vector/scalar dataflow from Shogo Windows debug and ELF.
 // Magnitudes: v/a, the clamp's v and vel use the MagSqr method (four out-of-line calls in Shogo debug
 // and in both release images); the q and slopeVel tests are VEC_MAGSQR (inline arithmetic in Shogo
-// debug; release reuses the q value for VEC_NORM's sqrt). Client remains UNPROVEN.
+// debug; release reuses the q value for VEC_NORM's sqrt).
 #include <math.h>
 // OURS: use the LT1 world declaration shared with collision.cpp and a physics
 // view of DObject. Names and offsets follow servermgr_lt1.h. Original include
@@ -46,7 +46,13 @@ typedef struct MotionInfo_t
     float       m_ForceMag;         // +0x2c [STRICT SetForce]
     float       m_SlideRatio;       // +0x30 [ClientShell.cpp: inline CServerMgr ctor = -0.7071f] (A MotionState m_SlideRatio)
     DVector     m_Offset;           // +0x34 (A)
+
+    // OURS: declaration from servermgr_lt1.h, original header boundary uncertain.
+    void SetForce(DVector *pForce);
 } MotionInfo;
+
+// OURS: shared motion prototype as seen by the callers.
+BOOL CalcMotion(MotionInfo *pInfo);
 
 BOOL CalcMotion(MotionInfo *pInfo)
 {
@@ -62,11 +68,11 @@ BOOL CalcMotion(MotionInfo *pInfo)
 #define v (*pInfo->m_pVelocity)
 #define a (*pInfo->m_pAcceleration)
 #define dr (pInfo->m_Offset)
-    // OURS: reference spelling inferred from VC5 code generation.
+    // OURS: inferred alias for the two displacement terms. Other reads use m_dt directly.
     const float &dt = pInfo->m_dt;
 
     bFriction = FALSE;
-    timeIntegral = dt * dt * 0.5f;
+    timeIntegral = pInfo->m_dt * pInfo->m_dt * 0.5f;
     accelDelta.Init();
     velocityMagSqr = v.MagSqr();
     accelMagSqr = a.MagSqr();
@@ -189,19 +195,17 @@ BOOL CalcMotion(MotionInfo *pInfo)
 	if(bFriction && pObj->m_FrictionCoefficient > 0.0f)
 	{
 		// Velocity...
-		// OURS: name and reference form. Keep each read of the object field.
-		const float &coefficient = pObj->m_FrictionCoefficient;
-		fExp = (float)exp(-coefficient * dt);
-		vTemp = a / coefficient;
+		fExp = (float)exp(-pObj->m_FrictionCoefficient * pInfo->m_dt);
+		vTemp = a / pObj->m_FrictionCoefficient;
 		vTemp2 = v - vTemp;
 		vTemp2 *= fExp;
 		vel = vTemp2 + vTemp;
 
 		// Position delta...
 		dr = vTemp * dt;
-		vTemp = v * coefficient;
+		vTemp = v * pObj->m_FrictionCoefficient;
 		vTemp -= a;
-		vTemp *= ((1.0f - fExp) / coefficient / coefficient);
+		vTemp *= ((1.0f - fExp) / pObj->m_FrictionCoefficient / pObj->m_FrictionCoefficient);
 		dr += vTemp;
 		pObj->m_Velocity = vel;
 	}
@@ -211,7 +215,7 @@ BOOL CalcMotion(MotionInfo *pInfo)
 	else
 	{
 		// Find the change in velocity...
-		velocityDelta = a * dt;
+		velocityDelta = a * pInfo->m_dt;
 
 		// Position delta...
 		dr = v * dt;

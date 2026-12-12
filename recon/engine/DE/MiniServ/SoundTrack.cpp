@@ -23,6 +23,13 @@
 #define CF_POSITION (1<<1)      // (ours: name; value 2 from Update, Shogo 2.2 debug build ORs 2 the same way)
 
 
+// OURS: TU-local spelling of the duration getter. Shogo debug 0x616fe
+// calls the member at 0x61c00, which returns the float at +0x10.
+static inline float GetDuration(CSoundData *pData)
+{
+	return pData->m_fDuration;
+}
+
 LTBOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
 	UsedFile *pFile, CSoundData *pSoundData)
 {
@@ -91,7 +98,7 @@ LTBOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime,
 	if (pSoundData)
 	{
 		m_pSoundData = pSoundData;
-		m_fDuration = m_pSoundData->m_fDuration;
+		m_fDuration = GetDuration(m_pSoundData);
 
 		// Give the client some extra time to finish first.
 		fExtraTime = LTMIN(0.5f, m_fDuration * 0.5f);

@@ -1,13 +1,16 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // AVP2 geomroutines.cpp ancestry with released LT1 types; native filename/path remains uncertain.
-// Server gr_SetupTransformation is strict; Client remains UNPROVEN at two x87 operand-order bytes.
 // Candidate include-context hypothesis for the source-absent LT1 geometry TU.
+#include "dsys.h"
 #include <math.h>
 #include "bdefs.h"
 #include "common_de.h"
 #include "physics_lt.h"
 #include "impl_common.h"
 #include "quat_lt1.h"
+
+// OURS: shared geometry prototype from impl_common.cpp and de_objects.cpp.
+void gr_SetupTransformation(DVector *pPos, float *pQuat, DVector *pScale, DMatrix *pMat);
 
 void gr_SetupTransformation(DVector *pPos, float *pQuat, DVector *pScale, DMatrix *pMat)
 {

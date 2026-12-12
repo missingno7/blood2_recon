@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Original C_Util direct templates produce 992 bytes and Insert, typed wrappers alone give 608. The explicit IsInTrouble branch and per-use sound view give 544, 336 and no Insert. Check both new extents together with the ClientMgr proof."}
