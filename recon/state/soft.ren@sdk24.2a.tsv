@@ -75,7 +75,9 @@ soft_gradients.obj	re:^\?\?_GCGradients@	0x7930	48	EXACT_MATCH	recon/renderer/so
 soft_gradients_affine.obj	??0CGradientsAffine@@QAE@XZ	0x79b0	112	EXACT_MATCH	recon/renderer/soft/soft_gradients_affine.cpp
 soft_gradients_affine.obj	??1CGradientsAffine@@UAE@XZ	0x7a20	128	EXACT_MATCH	recon/renderer/soft/soft_gradients_affine.cpp
 soft_gradients_affine.obj	re:^\?\?_GCGradientsAffine@	0x7980	48	EXACT_MATCH	recon/renderer/soft/soft_gradients_affine.cpp
+soft_gradients_perspective.obj	??0CGradientsPerspective@@QAE@XZ	0x7d30	112	EXACT_MATCH	recon/renderer/soft/soft_gradients_perspective.cpp
 soft_gradients_perspective.obj	??1CGradientsPerspective@@UAE@XZ	0x7da0	128	EXACT_MATCH	recon/renderer/soft/soft_gradients_perspective.cpp
+soft_gradients_perspective.obj	?SetupRoundingModifiers@CGradientsPerspective@@QAEXPAJMMMM@Z	0x7e20	144	EXACT_MATCH	recon/renderer/soft/soft_gradients_perspective.cpp
 soft_gradients_perspective.obj	re:^\?\?_GCGradientsPerspective@	0x7d00	48	EXACT_MATCH	recon/renderer/soft/soft_gradients_perspective.cpp
 soft_objectqueues.obj	?d3d_DrawModels@@YAXXZ	0x163e0	96	EXACT_MATCH	recon/renderer/soft/soft_objectqueues.cpp
 soft_objectqueues.obj	?d3d_ParticleSystemPreFrame@@YAXXZ	0x19370	16	EXACT_MATCH	recon/renderer/soft/soft_objectqueues.cpp

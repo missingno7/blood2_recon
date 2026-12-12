@@ -74,7 +74,21 @@
     "WIN32",
     "RENDERER_SOFT"
    ],
-   "include_dirs": []
+   "include_dirs": [],
+   "coff_aliases": [
+    {
+     "object": "soft_gradients_perspective.obj",
+     "section": 6,
+     "offset": 0,
+     "names": [
+      ".data1",
+      "cppeh1.0.3"
+     ],
+     "rva": "0x5fad0",
+     "size": 112,
+     "sha256": "b389bfa9e89499608d251b1ab804e6019fae026736ab88c4a977dfa7d7de8ed4"
+    }
+   ]
   }
  },
  "include_dirs": [
