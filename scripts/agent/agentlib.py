@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / 'scripts'
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
+# Sibling agent modules (syntax_gate) must also resolve when this file is imported as agent.agentlib.
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(1, str(Path(__file__).resolve().parent))
 AGENT = ROOT / 'build' / 'agent'                   # ignored: scratch trees, caches, locks, journal
 TMP = AGENT / 'tmp'
 EXPERIMENTS = ROOT / 'recon' / 'experiments'       # tracked compact reasoning and winning source

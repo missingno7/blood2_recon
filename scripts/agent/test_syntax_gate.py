@@ -290,5 +290,16 @@ class SyntaxControls(unittest.TestCase):
                 gate.check_record(item, row, dict.fromkeys(row['images']), items[item], A.ROOT, A.suites.oracle_root())
 
 
+class PackageImportTests(unittest.TestCase):
+    def test_agentlib_imports_as_package_member(self):
+        # measure.py imports agent.agentlib with only scripts/ on sys.path.
+        import subprocess, sys as _sys
+        scripts = Path(__file__).resolve().parents[1]
+        code = 'import sys; sys.path.insert(0, %r); from agent import agentlib' % str(scripts)
+        r = subprocess.run([_sys.executable, '-I', '-c', code], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()
+
