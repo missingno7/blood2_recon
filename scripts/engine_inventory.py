@@ -15,8 +15,9 @@ Outputs (generated, git-ignored):
 This measures and names; it does not reconstruct code. Evidence vocabulary (every name carries one):
   export               PE export table name (original symbol)
   import_thunk         linker import thunk (jmp [IAT]); name = imported symbol
-  library_symbol       COFF symbol of a VC5 CRT/MFC library object located at this address (objmatch
-                       logic; masked byte identity, fixup targets not verified)
+  library_symbol       symbol of a located runtime library object. Automatic objmatch results use
+                       masked byte identity; reviewed per-function entries also retain match quality
+                       and relocation-target evidence in `library_match`. Neither changes strict status.
   first_party_library  symbol of an object of the released Misc/*.lib located here
   string_ref           function references an original "Class::Method" string (error-reporting text);
                        the string is original, the attribution to this function is ours
@@ -50,8 +51,16 @@ sys.path.insert(0, os.path.dirname(__file__))
 import x86disc as X
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-A = os.path.join(ROOT, 'assets')
-E = os.path.join(ROOT, 'build', 'engine_evidence')
+ORACLE_ENV = os.environ.get('BLOOD2_ORACLE_ROOT')
+if ORACLE_ENV:
+    # Accept either the checkout root or its assets directory. Oracle inputs stay read-only;
+    # generated inventory and caches remain in this worktree under ROOT.
+    ORACLE_ENV = os.path.abspath(ORACLE_ENV)
+    ORACLE_ROOT = os.path.dirname(ORACLE_ENV) if os.path.basename(ORACLE_ENV).lower() == 'assets' else ORACLE_ENV
+else:
+    ORACLE_ROOT = ROOT
+A = os.path.join(ORACLE_ROOT, 'assets')
+E = os.path.join(ORACLE_ROOT, 'build', 'engine_evidence')
 CACHE = os.path.join(ROOT, 'build', 'engine_inventory')
 SEVENZIP = r'C:\Program Files\7-Zip\7z.exe'
 
@@ -498,6 +507,36 @@ def add_name(rec, name, source, confidence, detail, original_symbol=False):
             return
     rec['names'].append({'name': name, 'source': source, 'confidence': confidence,
                          'original_symbol': original_symbol, 'detail': detail})
+
+
+def curated_library_attributions(module, recs, lib_starts):
+    """Apply reviewed, per-function library matches with verified relocation evidence."""
+    path = P(ROOT, 'analysis', 'library_attributions.json')
+    if not os.path.exists(path):
+        return
+    rows = json.load(open(path, encoding='utf-8'))
+    for row in rows:
+        if row['module'] != module:
+            continue
+        start = int(row['rva'], 16)
+        rec = recs.get(start)
+        if rec is None or rec['size'] != row['size']:
+            raise ValueError('curated library attribution does not match discovered function %s:%s'
+                             % (module, row['rva']))
+        if rec['state'] == 'FIRST_PARTY_LIBRARY':
+            raise ValueError('curated third-party attribution conflicts with first-party library match %s:%s'
+                             % (module, row['rva']))
+        detail = '%s:%s (%s)' % (row['library'], row['member'], row['match_quality'])
+        if row.get('evidence'):
+            detail += '; ' + '; '.join(row['evidence'])
+        rec['state'] = 'THIRD_PARTY_EXTERNAL'
+        rec['library_match'] = {k: row[k] for k in ('library', 'member', 'symbol', 'match_quality', 'evidence')
+                                if k in row}
+        rec['notes'].append('reviewed library attribution: ' + detail)
+        name = row.get('symbol') or row.get('fragment', 'library code fragment')
+        add_name(rec, name, 'library_symbol', row.get('confidence', 'high'), detail,
+                 row.get('symbol') is not None and row.get('symbol_unambiguous', True))
+        lib_starts.add(start)
 
 
 def qualified_names(mod, s):
@@ -1143,6 +1182,7 @@ def analyze_module(cfg, args, classes, log):
             if not names:
                 rec['notes'].append('%.0f%% of bytes inside located library objects' % (100.0 * cov / size))
             lib_starts.add(s)
+    curated_library_attributions(cfg['name'], recs, lib_starts)
     # exports
     for rva, names in img.exports.items():
         if rva in recs:

@@ -8,8 +8,8 @@ Inputs:
   analysis/engine_functions.json  native function inventory (scripts/engine_inventory.py): fixed denominators
   analysis/match_status.json      game modules built from the released source (scripts/measure.py)
 
-Only strict rows count. Denominators are the original images' first-party native functions (third-party
-CRT/MFC/DirectX code identified by the inventory is excluded), never candidate sizes, so a bar can only grow
+Only strict rows count. Denominators are the original images' first-party native functions (identified
+CRT/MFC/DirectX/Intel math runtime code is excluded), never candidate sizes, so a bar can only grow
 by proving more of the original. Strict row extents are merged per image (emitted COMDAT copies at one
 address count once) and clipped to native function extents. SDK 24.2a renderer oracles have no native
 inventory and are listed without a percentage.
@@ -18,10 +18,12 @@ import argparse
 import collections
 import csv
 import json
+import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+ANALYSIS_ROOT = Path(os.environ.get('BLOOD2_ANALYSIS_ROOT', ROOT / 'analysis')).resolve()
 README = ROOT / 'README.md'
 BEGIN, END = '<!-- progress:begin -->', '<!-- progress:end -->'
 STRICT = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
@@ -81,7 +83,7 @@ def collect():
         done = [covered(ext, s, s + n) for s, n in funcs]
         rows.append((label, sum(done), sum(n for _s, n in funcs),
                      sum(d == n for d, (_s, n) in zip(done, funcs)), len(funcs)))
-    ms = json.load(open(ROOT / 'analysis/match_status.json', encoding='utf-8'))
+    ms = json.load(open(ANALYSIS_ROOT / 'match_status.json', encoding='utf-8'))
     game = [0, 0]
     for key, _name, origins in GAME:
         for o in origins:
@@ -108,7 +110,7 @@ def render():
     lines.append(f'| **Whole game (engine + game code)** | {bar(*whole)} | — | {whole[0]:,} / {whole[1]:,} |')
     lines.append('')
     lines.append('- Engine rows: strict extents from `recon/state/*.tsv` against the first-party native functions of '
-                 'the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX code is '
+                 'the shipping 2.1 images (`scripts/engine_inventory.py`); identified CRT/MFC/DirectX/Intel math runtime code is '
                  'excluded. A function counts when every byte of it is covered by strict rows.')
     lines.append(f'- Game code: strict FUNCTION_MATCH bytes of first-party objects in full builds of the released '
                  f'source (`scripts/measure.py`, measured {game_date}); CRT/MFC objects are not counted.')
