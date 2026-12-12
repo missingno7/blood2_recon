@@ -22,7 +22,21 @@
     "WIN32",
     "RENDERER_SOFT"
    ],
-   "include_dirs": []
+   "include_dirs": [],
+   "coff_aliases": [
+    {
+     "object": "soft_gradients_affine.obj",
+     "section": 6,
+     "offset": 0,
+     "names": [
+      ".data1",
+      "cppeh1.0.3"
+     ],
+     "rva": "0x63a80",
+     "size": 96,
+     "sha256": "fcec40ce5057c98c9d32ac4ffd358dce4b5059feb107c8dbf667e4742cbd9fd5"
+    }
+   ]
   },
   "d3d.ren@sdk24.2a": {
    "image": "build/engine_evidence/ltsdk242/data/core/d3d.ren",

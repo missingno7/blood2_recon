@@ -86,7 +86,9 @@ soft_draw.obj	?d3d_RenderScene@@YAHPAUSceneDesc@@@Z	0x23ec0	320	EXACT_MATCH	reco
 soft_gradients.obj	??0CGradients@@QAE@XZ	0x7760	16	EXACT_MATCH	recon/renderer/soft/soft_gradients.cpp
 soft_gradients.obj	??1CGradients@@UAE@XZ	0x7770	16	EXACT_MATCH	recon/renderer/soft/soft_gradients.cpp
 soft_gradients.obj	re:^\?\?_GCGradients@	0x7730	48	EXACT_MATCH	recon/renderer/soft/soft_gradients.cpp
+soft_gradients_affine.obj	??0CGradientsAffine@@QAE@XZ	0x77b0	128	EXACT_MATCH	recon/renderer/soft/soft_gradients_affine.cpp
 soft_gradients_affine.obj	??1CGradientsAffine@@UAE@XZ	0x7830	144	EXACT_MATCH	recon/renderer/soft/soft_gradients_affine.cpp
+soft_gradients_affine.obj	?Init@CGradientsAffine@@QAEXPBU_SWPOINT@@@Z	0x78c0	688	EXACT_MATCH	recon/renderer/soft/soft_gradients_affine.cpp
 soft_gradients_affine.obj	re:^\?\?_GCGradientsAffine@	0x7780	48	EXACT_MATCH	recon/renderer/soft/soft_gradients_affine.cpp
 soft_gradients_perspective.obj	??1CGradientsPerspective@@UAE@XZ	0x7c20	144	EXACT_MATCH	recon/renderer/soft/soft_gradients_perspective.cpp
 soft_gradients_perspective.obj	re:^\?\?_GCGradientsPerspective@	0x7b70	48	EXACT_MATCH	recon/renderer/soft/soft_gradients_perspective.cpp
