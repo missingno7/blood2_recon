@@ -124,12 +124,18 @@ static inline int r_GetSphereClipMask(DVector *center, float radius,
 void ours_ModelAuxiliary_28444(void *renderParams)
 {
     DMatrix *objectTransform = (DMatrix *)renderParams;
-    // SIBLING_GUIDED: Shogo Mac retail constructs eight DVector and eight DPlane
-    // elements at 0x14c720..0x14c7a4. Blood II's measured packet spans agree:
-    // planes 0x20..0xa0, points 0xa0..0x100. Local names remain OURS.
+    // OURS names. Shogo Mac 0x14c720..0x14c7a4 constructs eight points,
+    // the center, then eight planes. SDK 0x26460 uses ESP+20, +80, +8c.
+#ifdef D3D_SDK242
+    DVector pointVectorsStorage[8];
+    DVector projectedCenter;
+    DPlane pointRecordsStorage[8];
+#else
+    // Retail 0x28440 places planes at ESP+20 and points at ESP+a0.
     DPlane pointRecordsStorage[8];
     DVector pointVectorsStorage[8];
     DVector projectedCenter;
+#endif
     DMatrix planeMatrixStorage, viewPlaneStorage, parentStorage;
     float fade;
     uint32 savedClipMask;
@@ -139,11 +145,17 @@ void ours_ModelAuxiliary_28444(void *renderParams)
 
     int shadowCount = DMIN(g_CV_MaxModelShadows, 3);
 
-    // Native early exits: MaxModelShadows<=0 or the canonical g_bShadows gate off.
     if (shadowCount > 3) shadowCount = 3;
+#ifdef D3D_SDK242
+    // Independent clamps in Shogo Mac 0x14c7c0 and glx.ren 0x1d250.
+    // SDK +0x40 tests the count before loading g_bShadows at +0x48.
+    if (shadowCount < 0) shadowCount = 0;
+    if (!shadowCount || !g_bShadows) return;
+#else
     else if (shadowCount < 0) return;
     int shadowsEnabled = g_bShadows;
     if (!shadowCount || !shadowsEnabled) return;
+#endif
 
     // Fade expression measured at 0x2848d..0x284ee. Native stores the x87
     // result as a qword, caps that value at 110, then performs the later double
@@ -238,11 +250,14 @@ void ours_ModelAuxiliary_28444(void *renderParams)
         ours_ModelShadowBuildPlane_12740(planeMatrix, pointRecords,
                                          pointScratch, shadowMatrixRow);
         MatMul(viewPlane, &g_ViewParams.m_mView, planeMatrix);
-        // The native block computes view * plane at 0x2889e..0x28bcd, then
-        // (view * plane) * incoming object transform at 0x28bd0..0x28e28.
-        // The private helper preserves the measured product load order and
-        // the released header's complete four-term addition tree.
+#ifdef D3D_SDK242
+        // Mac 0x14cab0 and 0x14cac0 call the same MatMul. SDK +0xae0
+        // loads viewPlane[3][2] before multiplying by objectTransform[2][3].
+        MatMul(parent, viewPlane, objectTransform);
+#else
+        // Retail 0x28bd0..0x28e28 uses the reversed final-product operands.
         ours_AuxMatMul(parent, viewPlane, objectTransform);
+#endif
         OursShadowTrackerView *tracker =
             (OursShadowTrackerView *)ours_ModelCurrentTracker;
         ours_BlendModelPose(ours_ModelCurrentData, tracker->anim20,
