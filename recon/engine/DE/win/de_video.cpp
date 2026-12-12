@@ -1,10 +1,13 @@
 // RECONSTRUCTED SOURCE -- NOT original Monolith source.
 // OURS TU/name hypothesis: LT1 Smacker video cluster, Client 0x1d5a0..0x1dba0.
 // AVP2 smackvideomgrimpl.cpp algorithm/API ancestry; measured LT1 global form.
+// OURS: header paths, local names and exact HRESULT syntax are inferred.
+// Talon smackvideomgrimpl.cpp supplies the dependency order and two-RECT
+// clipping logic. LT1 accesses the Miles driver at +0x12c (soundmgr.h).
 #include <windows.h>
 #include <ddraw.h>
-#include "basetypes_de.h"
-#include "render_host_lt1.h"
+#include "../../include/engine_jupiter/bdefs.h"
+
 struct Smack { DWORD Version, Width, Height, Frames; BYTE m_Unk10[0x374-0x10]; DWORD FrameNum; };	// FrameNum: +0x374 [vid_UpdateVideo]
 typedef void (__stdcall *SmackSoundUseMSSFn)(void *);
 typedef Smack *(__stdcall *SmackOpenFn)(const char *, DWORD, DWORD);
@@ -13,6 +16,11 @@ typedef DWORD (__stdcall *SmackWaitFn)(Smack *);
 typedef void (__stdcall *SmackToBufferFn)(Smack *, DWORD, DWORD, DWORD, DWORD, void *, DWORD);
 typedef DWORD (__stdcall *SmackDoFrameFn)(Smack *);
 typedef void (__stdcall *SmackNextFrameFn)(Smack *);
+
+#include "render_host_lt1.h"
+#include "../../include/engine_jupiter/dsys_interface.h"
+#include "../../include/engine_avp2/mss.h"
+
 static Smack *g_pSmack;
 static IDirectDrawSurface4 *g_pVideoSurface, *g_pBackBuffer;
 static HMODULE g_hSmackDLL;
@@ -26,11 +34,10 @@ static SmackNextFrameFn g_SmackNextFrame;
 static RECT g_VideoRect;
 static DWORD g_VideoFlags;
 extern RenderStruct_t g_Render;        // Client 0x91158; GetRenderInfo is renderer slot +0x98
-void dsi_PrintToConsole(char *, ...);
 class CSoundMgr;
 CSoundMgr *GetSoundMgr();
-// OURS partial view agrees with canonical soundmgr.h; no CSoundMgr redefinition.
-struct VideoSoundView { BYTE beforeValid[0x120]; BOOL valid; BYTE beforeDriver[8]; void *driver; };
+// OURS: partial view of CSoundMgr in soundmgr.h.
+struct VideoSoundView { BYTE beforeValid[0x120]; BOOL valid; BYTE beforeDriver[8]; HDIGDRIVER driver; };
 BOOL vid_Init()
 {
  g_pSmack=NULL; g_pVideoSurface=NULL; g_pBackBuffer=NULL;
@@ -55,6 +62,7 @@ BOOL vid_StartVideo(char *filename, DWORD flags)
  Smack *pSmack;
  DDSURFACEDESC2 desc;
  DDBLTFX fx;
+ HRESULT hResult;
  if(!g_Render.m_bInitted || g_pSmack) return FALSE;
  pDirectDraw=(IDirectDraw4 *)g_Render.GetRenderInfo("LPDIRECTDRAW");
  pBackBuffer=(IDirectDrawSurface4 *)g_Render.GetRenderInfo("BACKBUFFER");
@@ -79,10 +87,12 @@ BOOL vid_StartVideo(char *filename, DWORD flags)
  pSmack=g_SmackOpen(filename,0xfe000|((flags&2)<<19),0xffffffff);
  if(!pSmack) { dsi_PrintToConsole("de_video: SmackOpen failed"); return FALSE; }
  memset(&desc,0,sizeof(desc)); desc.dwSize=sizeof(desc);
- if(pDirectDraw->GetDisplayMode(&desc)!=DD_OK) { g_SmackClose(pSmack); return FALSE; }
+ hResult=pDirectDraw->GetDisplayMode(&desc);
+ if(hResult!=DD_OK) { g_SmackClose(pSmack); return FALSE; }
  desc.dwWidth=pSmack->Width; desc.dwHeight=pSmack->Height;
  desc.dwFlags=DDSD_CAPS|DDSD_HEIGHT|DDSD_WIDTH; desc.ddsCaps.dwCaps=DDSCAPS_SYSTEMMEMORY;
- if(pDirectDraw->CreateSurface(&desc,&g_pVideoSurface,NULL)!=DD_OK) {
+ hResult=pDirectDraw->CreateSurface(&desc,&g_pVideoSurface,NULL);
+ if(hResult!=DD_OK) {
   dsi_PrintToConsole("de_video: CreateSurface failed"); g_SmackClose(pSmack); return FALSE;
  }
  memset(&fx,0,sizeof(fx)); fx.dwSize=sizeof(fx);
@@ -103,32 +113,41 @@ BOOL vid_UpdateVideo()
 {
  DDSURFACEDESC2 desc;
  RECT srcRect, destRect;
- int x, y, right, bottom;
  DWORD bWait;
  if(!g_pSmack || !g_pVideoSurface || !g_pBackBuffer || !g_Render.m_bInitted) return TRUE;
  bWait=g_SmackWait(g_pSmack);
  if(!bWait) {
+  HRESULT hResult;
   desc.dwSize=sizeof(desc);
-  if(g_pVideoSurface->Lock(NULL,&desc,DDLOCK_WRITEONLY,NULL)==DD_OK) {
+  hResult=g_pVideoSurface->Lock(NULL,&desc,DDLOCK_WRITEONLY,NULL);
+  if(hResult==DD_OK) {
    g_SmackToBuffer(g_pSmack,0,0,desc.lPitch,g_pSmack->Height,desc.lpSurface,g_Render.GetBufferFormat()?0x80000000:0xc0000000);
    g_SmackDoFrame(g_pSmack);
    g_pVideoSurface->Unlock(NULL);
   }
  }
  if(g_VideoFlags&1) {
-  srcRect.left=0; srcRect.top=0; srcRect.right=g_pSmack->Width; srcRect.bottom=g_pSmack->Height;
-  destRect.left=0; destRect.top=0; destRect.right=g_Render.m_Width; destRect.bottom=g_Render.m_Height;
+  srcRect.top=0; srcRect.left=0; srcRect.right=g_pSmack->Width; srcRect.bottom=g_pSmack->Height;
+  destRect.top=0; destRect.left=0; destRect.right=g_Render.m_Width; destRect.bottom=g_Render.m_Height;
   g_pBackBuffer->Blt(&destRect,g_pVideoSurface,&srcRect,0,NULL);
  } else {
-  srcRect.left=0; srcRect.top=0; srcRect.right=g_pSmack->Width; srcRect.bottom=g_pSmack->Height;
-  x=g_VideoRect.left; y=g_VideoRect.top;
-  if(x<0) { srcRect.left=-x; srcRect.right-=x; x=0; }
-  if(y<0) { srcRect.top=-y; srcRect.bottom-=y; y=0; }
-  right=x-srcRect.left+srcRect.right;
-  if(right>(int)g_Render.m_Width) srcRect.right+=g_Render.m_Width-right;
-  bottom=y-srcRect.top+srcRect.bottom;
-  if(bottom>(int)g_Render.m_Height) srcRect.bottom+=g_Render.m_Height-bottom;
-  g_pBackBuffer->BltFast(x,y,g_pVideoSurface,&srcRect,0);
+  srcRect.top=0; srcRect.left=0; srcRect.right=g_pSmack->Width; srcRect.bottom=g_pSmack->Height;
+  destRect.left=g_VideoRect.left; destRect.top=g_VideoRect.top;
+  if(destRect.left < 0) {
+   srcRect.left = -destRect.left;
+   srcRect.right -= destRect.left;
+   destRect.left = 0;
+  }
+  if(destRect.top < 0) {
+   srcRect.top = -destRect.top;
+   srcRect.bottom -= destRect.top;
+   destRect.top = 0;
+  }
+  destRect.right = destRect.left - srcRect.left + srcRect.right;
+  if(destRect.right>(int)g_Render.m_Width) srcRect.right+=g_Render.m_Width-destRect.right;
+  destRect.bottom = destRect.top - srcRect.top + srcRect.bottom;
+  if(destRect.bottom>(int)g_Render.m_Height) srcRect.bottom+=g_Render.m_Height-destRect.bottom;
+  g_pBackBuffer->BltFast(destRect.left,destRect.top,g_pVideoSurface,&srcRect,0);
  }
  if(!bWait) {
   if(g_pSmack->FrameNum==g_pSmack->Frames-1) { vid_StopVideo(); return FALSE; }
