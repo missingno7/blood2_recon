@@ -167,7 +167,6 @@ DRESULT LoadModel(CClientMgr *pClientMgr, FileRef_t *pRef, Model **ppModel)
     FileIdentifier_t *pIdent;
     DStream *pStream;
     Model *pModel;
-    DLink *pModelListHead;
 
     *ppModel = 0;
     pFilename = cf_GetFilename(pClientMgr->m_hFileMgr, pRef);
@@ -202,9 +201,12 @@ DRESULT LoadModel(CClientMgr *pClientMgr, FileRef_t *pRef, Model **ppModel)
                 RETURN_ERROR_PARAM(1, LoadModel, DE_INVALIDMODELFILE, pFilename);
             }
 
-            // Native CClientMgr model-list head is +0xa34; Model begins with DLink.
-            pModelListHead = &pClientMgr->m_Models.m_Head;
-            dl_Insert(pModelListHead, &pModel->m_Link);
+            // OURS: direct spelling of the released dl_Insert splice. Blood II 2.0
+            // and Shogo 2.2 both read the next link from the manager at +0xa38.
+            // Only the sentinel at +0xa34 is used from this TU's list view.
+            pModel->m_Link.m_pPrev = &pClientMgr->m_Models.m_Head;
+            pModel->m_Link.m_pNext = pClientMgr->m_Models.m_Head.m_pNext;
+            pModel->m_Link.m_pPrev->m_pNext = pModel->m_Link.m_pNext->m_pPrev = &pModel->m_Link;
             pModel->m_pFilename = model_AddToStringList(pModel, (char *)pFilename);
 
             // Native Model Nexus head is +0x34; FileIdentifier::m_pData is +0x00.
