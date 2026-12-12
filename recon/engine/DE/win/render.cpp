@@ -5,9 +5,13 @@
 #include <string.h>
 #include "bdefs.h"
 #include "de_memory.h"
+#include "servermgr_lt1.h"
+#include "soundmgr.h"
+#define __CLIENTMGR_IMPL__ // OURS. Complete CClientMgr with embedded CSoundMgr.
 #include "clientmgr_lt1.h"
 #include "dsys_interface.h"
 #include "concommand.h"
+#include "sprite_lt1.h"
 #include "dstream.h"
 
 #include <stdio.h>
@@ -36,6 +40,7 @@ struct SharedTexture; struct DEPalette;
 struct RenderStructInit_t { RMode m_Mode; HWND m_hWnd; };
 struct DEPalMgr_t;
 #include "render_host_lt1.h"
+#include "render.h"
 typedef char RenderStruct_t_size_check[sizeof(RenderStruct_t) == 0x110 ? 1 : -1];
 class DObject; struct Attachment_t;
 struct TextureData; struct SharedTexture; struct DEPalette; struct Colour;
@@ -95,9 +100,6 @@ struct SharedTexture {
     struct FileIdentifier_t *m_pFile;
 };
 #include "palette_lt1.h"
-// OURS: quaternion implementations follow the reconstructed renderer interfaces.
-// Descendant dependencies support this grouping; LT1 textual placement is unproven.
-#include "quat_lt1.h"
 struct TextureData_t;
 DRESULT dtx_Create(DStream *,DEPalMgr_t *,TextureData_t **,int);
 void dtx_Destroy(TextureData_t *);
@@ -105,6 +107,12 @@ DStream *cf_OpenFileIdent(ClientFileMgr_t *,FileIdentifier_t *);
 DEPalMgr_t *pal_CreatePalMgr();
 void pal_DestroyPalMgr(DEPalMgr_t *);
 void pal_DeletePalette(DEPalMgr_t *,DEPalette *);
+
+// OURS. Pair the node-transform and quaternion headers as in impl_common.cpp.
+// LT1 include order is inferred.
+#include "impl_common.h"
+#include "quat_lt1.h"
+
 void con_WhitePrintf(char *,...);
 int con_LoadBackground();
 void c_CommandHandler(char *);
@@ -365,53 +373,55 @@ void r_DeletePalettes(CClientMgr *pClientMgr)
 
 void cm_MoveObject(CClientMgr *,DObject *,DVector *,BOOL);
 void cm_RotateObject(CClientMgr *,DObject *,DRotation *);
-void ic_SetupModelNodeTransform(ModelInstance *,DDWORD,DVector *,DRotation *);
-void ic_SetupRotationFromMatrix(DRotation *,DMatrix *);
+
+// Shogo Mac r_ProcessAttachment calls ToModel. Body as in s_client.cpp.
+inline ModelInstance *ToModel(DObject *pObj) { return (ModelInstance*)pObj; }
+
 DObject *r_ProcessAttachment(DObject *pParent, Attachment_t *pAttachment)
 {
-    // Native Client 0x44450: two complete paths (model socket / object origin) sharing only the
-    // cm_RotateObject tail. Locals: position, socket rotation, result rotation and four matrices.
-    CClientMgr *pMgr=g_ClientGlob.m_pClientMgr;
+    // OURS local names. Shogo Mac calls cm_RotateObject in each arm.
     DObject *pChild;
-    DVector pos, right, up, forward;
-    DRotation socketRot, childRot;
-    DMatrix mTemp, mParent, mOffset;
+    DVector pos, forward, right, up;
+    DRotation socketRot;
+    DMatrix mParent, mOffset, mTemp;
+    DRotation childRot;
+    CClientMgr *pMgr = g_ClientGlob.m_pClientMgr;
 
     pChild = cm_FindObject(pMgr, pAttachment->m_nChildID);
     if(pChild)
     {
-    if(pParent->m_ObjectType == OT_MODEL && pAttachment->m_iSocket != (DDWORD)-1)
-    {
-        ic_SetupModelNodeTransform((ModelInstance*)pParent, pAttachment->m_iSocket, &pos, &socketRot);
+        if(pParent->m_ObjectType == OT_MODEL && pAttachment->m_iSocket != (DDWORD)-1)
+        {
+            ic_SetupModelNodeTransform(ToModel(pParent), pAttachment->m_iSocket, &pos, &socketRot);
 
-        quat_GetVectors((float*)&pParent->m_Rotation, (float*)&right, (float*)&up, (float*)&forward);
-        VEC_ADDSCALED(pos, pos, right, pAttachment->m_OffsetPos.x);
-        VEC_ADDSCALED(pos, pos, up, pAttachment->m_OffsetPos.y);
-        VEC_ADDSCALED(pos, pos, forward, pAttachment->m_OffsetPos.z);
-        cm_MoveObject(pMgr, pChild, &pos, FALSE);
+            quat_GetVectors((float*)&pParent->m_Rotation, (float*)&right, (float*)&up, (float*)&forward);
+            VEC_ADDSCALED(pos, pos, right, pAttachment->m_OffsetPos.x);
+            VEC_ADDSCALED(pos, pos, up, pAttachment->m_OffsetPos.y);
+            VEC_ADDSCALED(pos, pos, forward, pAttachment->m_OffsetPos.z);
+            cm_MoveObject(pMgr, pChild, &pos, FALSE);
 
-        quat_ConvertToMatrix((float*)&socketRot, mParent.m);
-        quat_ConvertToMatrix((float*)&pAttachment->m_OffsetRot, mOffset.m);
-        MatMul(&mTemp, &mOffset, &mParent);
-        quat_ConvertFromMatrix((float*)&childRot, mTemp.m);
-    }
-    else
-    {
-        pos = pParent->m_Pos;
+            quat_ConvertToMatrix((float*)&socketRot, mParent.m);
+            quat_ConvertToMatrix((float*)&pAttachment->m_OffsetRot, mOffset.m);
+            MatMul(&mTemp, &mOffset, &mParent);
+            quat_ConvertFromMatrix((float*)&childRot, mTemp.m);
+            cm_RotateObject(pMgr, pChild, &childRot);
+        }
+        else
+        {
+            VEC_COPY(pos, pParent->m_Pos);
 
-        quat_GetVectors((float*)&pParent->m_Rotation, (float*)&right, (float*)&up, (float*)&forward);
-        VEC_ADDSCALED(pos, pos, right, pAttachment->m_OffsetPos.x);
-        VEC_ADDSCALED(pos, pos, up, pAttachment->m_OffsetPos.y);
-        VEC_ADDSCALED(pos, pos, forward, pAttachment->m_OffsetPos.z);
-        cm_MoveObject(pMgr, pChild, &pos, FALSE);
+            quat_GetVectors((float*)&pParent->m_Rotation, (float*)&right, (float*)&up, (float*)&forward);
+            VEC_ADDSCALED(pos, pos, right, pAttachment->m_OffsetPos.x);
+            VEC_ADDSCALED(pos, pos, up, pAttachment->m_OffsetPos.y);
+            VEC_ADDSCALED(pos, pos, forward, pAttachment->m_OffsetPos.z);
+            cm_MoveObject(pMgr, pChild, &pos, FALSE);
 
-        quat_ConvertToMatrix((float*)&pParent->m_Rotation, mParent.m);
-        quat_ConvertToMatrix((float*)&pAttachment->m_OffsetRot, mOffset.m);
-        MatMul(&mTemp, &mOffset, &mParent);
-        ic_SetupRotationFromMatrix(&childRot, &mTemp);
-    }
-
-    cm_RotateObject(pMgr, pChild, &childRot);
+            quat_ConvertToMatrix((float*)&pParent->m_Rotation, mParent.m);
+            quat_ConvertToMatrix((float*)&pAttachment->m_OffsetRot, mOffset.m);
+            MatMul(&mTemp, &mOffset, &mParent);
+            quat_ConvertFromMatrix((float*)&childRot, mTemp.m);
+            cm_RotateObject(pMgr, pChild, &childRot);
+        }
     }
 
     return pChild;

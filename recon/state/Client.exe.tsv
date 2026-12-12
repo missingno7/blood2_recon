@@ -1743,6 +1743,7 @@ render.obj	?r_GetTexture@@YAPAUTextureData@@PAUSharedTexture@@PAX@Z	0x44ef0	128	
 render.obj	?r_InitRender@@YAKPAVCClientMgr@@PAURMode_t@@@Z	0x45230	1024	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_InitRenderStruct@@YAXH@Z	0x44e50	160	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_LoadSystemTexture@@YAPAUTextureData@@PAUSharedTexture@@PAH@Z	0x44f70	272	EXACT_MATCH	recon/engine/DE/win/render.cpp
+render.obj	?r_ProcessAttachment@@YAPAVDObject@@PAV1@PAUAttachment_t@@@Z	0x44450	2128	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_RunConsoleString@@YAXPAD@Z	0x45190	32	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_SetPaletteUnknownFunc@@YAXPAUDEPalette@@PAX@Z	0x45180	16	EXACT_MATCH	recon/engine/DE/win/render.cpp
 render.obj	?r_TermRender@@YAKPAVCClientMgr@@H@Z	0x45650	304	EXACT_MATCH	recon/engine/DE/win/render.cpp
