@@ -15,18 +15,19 @@
 //   sequence), LT1 bodies from the Server.dll code (no size counting, velocity, pitch, user data; colors
 //   packed two channels per byte; attachments skipped while the packet is full; hidden node list).
 // OURS: include order is a hypothesis. The AVP2 s_net.cpp seed includes the base, server,
-//   object and shared implementation headers. Expose the released StdLith umbrella and the
-//   platform/memory declarations here (Jupiter bdefs.h ancestry, docs/header_chain/).
+//   object and shared implementation headers. Expose the released StdLith umbrella and
+//   memory API (Jupiter bdefs.h ancestry). Use the server message helper declaration
+//   before ServerMgr.h as documented in lmessagehelper.h. Direct dsys.h use is unproven.
 //   The Shogo debug packet calls support typed wrappers. In Client.exe the leading sound
 //   writes call WriteType out of line. Later inlined sites do not uniquely identify their
-//   source spelling. Keep the unproven object serializer's existing template calls.
+//   source spelling. Packet accessor use and the mix of typed and direct reads are inferred.
 // Ours: the edits and comments.
 #include <string.h>
 #define __LT1_PACKET_MEMBERS__     // OURS: select the full LT1 packet interface already used by NetMgr.cpp.
 #include "bdefs.h"
 #include "StdLith.h"
 #include "de_memory.h"
-#include "dsys.h"
+#include "lmessagehelper.h"
 #include "ServerMgr.h"
 #include "s_Object.h"
 #include "impl_common.h"
@@ -95,11 +96,44 @@ void CServerMgr::HandleUnknownPacket(CPacket *pPacket, DBYTE senderAddr[4], D_WO
 {
     if(m_pServerAppHandler)
 	{
-		m_pServerAppHandler->ProcessPacket((char*)pPacket->m_Data.GetArray(), pPacket->m_DataLen,
+		m_pServerAppHandler->ProcessPacket((char*)pPacket->GetData(), pPacket->m_DataLen,
 			senderAddr, senderPort);
 	}
 }
 
+
+// OURS: inline views from objectmgr.h inferred from Shogo 2.2 debug. ToModel at 0x225d0
+// is called at 0x48b66, 0x49068 and 0x490d2. The other checks follow 0x1fac0, 0x41aa0,
+// 0x41920 and 0x41960. ToContainer, ToSprite and ToLight names are inferred.
+inline ModelInstance *ToModel(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_MODEL);
+	return (ModelInstance*)pObject;
+}
+
+inline WorldModelInstance *ToWorldModel(DObject *pObject)
+{
+	ASSERT(pObject->HasWorldModel());
+	return (WorldModelInstance*)pObject;
+}
+
+inline ContainerInstance *ToContainer(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_CONTAINER);
+	return (ContainerInstance*)pObject;
+}
+
+inline SpriteInstance *ToSprite(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_SPRITE);
+	return (SpriteInstance*)pObject;
+}
+
+inline DynamicLight *ToLight(DObject *pObject)
+{
+	ASSERT(pObject->m_ObjectType == OT_LIGHT);
+	return (DynamicLight*)pObject;
+}
 
 // ----------------------------------------------------------------------- //
 // Looks at the flags in pInfo and fills the packet with update data.
@@ -161,16 +195,16 @@ BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, 
 	// Write the header.
 	if(changeFlags & CF_OTHERFLAGMASK)
 	{
-		pPacket->WriteType((DBYTE)(changeFlags | CF_OTHER));
-		pPacket->WriteType((DBYTE)(changeFlags >> 8));
+		pPacket->WriteByte((DBYTE)(changeFlags | CF_OTHER));
+		pPacket->WriteByte((DBYTE)(changeFlags >> 8));
 	}
 	else
 	{
-		pPacket->WriteType((DBYTE)changeFlags);
+		pPacket->WriteByte((DBYTE)changeFlags);
 	}
 
 	// Write the object ID.
-		pPacket->WriteType(pObj->m_ObjectID);
+	pPacket->WriteWord(pObj->m_ObjectID);
 
 	// Add some extra info if it's a new object.
 	if(changeFlags & CF_NEWOBJECT)
@@ -184,37 +218,37 @@ BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, 
 				nObjectType |= 0x80;
 		}
 
-			pPacket->WriteType(nObjectType);
+		pPacket->WriteByte(nObjectType);
 
 		// Write its special effect info.
 		if(pObj->sd->m_SFXMsg)
 		{
 			if(nObjectType & 0x80)
-				pPacket->WriteType((D_WORD)pObj->sd->m_SFXMsg->m_DataLen);
+				pPacket->WriteWord((D_WORD)pObj->sd->m_SFXMsg->m_DataLen);
 			else
-				pPacket->WriteType((DBYTE)pObj->sd->m_SFXMsg->m_DataLen);
+				pPacket->WriteByte((DBYTE)pObj->sd->m_SFXMsg->m_DataLen);
 
-			pPacket->WriteRaw(pObj->sd->m_SFXMsg->m_Data.GetArray(), pObj->sd->m_SFXMsg->m_DataLen);
+			pPacket->WriteRaw(pObj->sd->m_SFXMsg->GetData(), pObj->sd->m_SFXMsg->m_DataLen);
 			}
 
 		// Write the WorldModel name or the filename.
 	if(pObj->m_ObjectType == OT_WORLDMODEL)
 			{
-			pPacket->WriteString(((WorldModelInstance*)pObj)->m_pWorldData->m_pOriginalBsp->m_WorldName);
+			pPacket->WriteString(ToWorldModel(pObj)->m_pWorldData->m_pOriginalBsp->m_WorldName);
 		}
 		else if(pObj->m_ObjectType == OT_CONTAINER)
 		{
-			pPacket->WriteString(((ContainerInstance*)pObj)->m_pWorldData->m_pOriginalBsp->m_WorldName);
-				pPacket->WriteType(((ContainerInstance*)pObj)->m_ContainerCode);
+			pPacket->WriteString(ToContainer(pObj)->m_pWorldData->m_pOriginalBsp->m_WorldName);
+				pPacket->WriteWord(ToContainer(pObj)->m_ContainerCode);
 			}
 		else if(pObj->m_ObjectType == OT_MODEL)
 		{
-			pPacket->WriteType((D_WORD)pObj->sd->m_pFile->m_FileID);
-			pPacket->WriteType(pObj->sd->m_pSkin ? (D_WORD)pObj->sd->m_pSkin->m_FileID : (D_WORD)0xFFFF);
+			pPacket->WriteWord((D_WORD)pObj->sd->m_pFile->m_FileID);
+			pPacket->WriteWord(pObj->sd->m_pSkin ? (D_WORD)pObj->sd->m_pSkin->m_FileID : (D_WORD)0xFFFF);
 		}
 		else if(pObj->m_ObjectType == OT_SPRITE)
 		{
-			pPacket->WriteType((D_WORD)pObj->sd->m_pFile->m_FileID);
+			pPacket->WriteWord((D_WORD)pObj->sd->m_pFile->m_FileID);
 			}
 		}
 
@@ -223,7 +257,7 @@ BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, 
 		{
 	if(pObj->m_ObjectType == OT_MODEL)
 	{
-			pInst = (ModelInstance*)pObj;
+			pInst = ToModel(pObj);
 
 			nObjectType = (DBYTE)(pInst->m_AnimTracker.m_pCurAnim - pInst->m_AnimTracker.m_pModel->m_Anims);
 			if(pInst->m_AnimTracker.m_Flags & AT_LOOPING)
@@ -234,55 +268,55 @@ BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, 
 			if(pAnim && pAnim->m_AnimLength)
 				nPercent = (pInst->m_AnimTracker.m_CurTime * 255) / pAnim->m_AnimLength;
 
-			pPacket->WriteType(nObjectType);
-			pPacket->WriteType((DBYTE)nPercent);
+		pPacket->WriteByte(nObjectType);
+			pPacket->WriteByte((DBYTE)nPercent);
 		}
 		else if(pObj->m_ObjectType == OT_SPRITE)
 		{
-			pPacket->WriteType((DDWORD)((SpriteInstance*)pObj)->m_ClipperPoly);
+			pPacket->WriteDWord((DDWORD)ToSprite(pObj)->m_ClipperPoly);
 		}
 	}
 
 	// Write which things have changed.
 	if(changeFlags & CF_FLAGS)
 	{
-		pPacket->WriteType((D_WORD)pObj->m_Flags);
-		pPacket->WriteType((DDWORD)pObj->m_UserFlags);
+		pPacket->WriteWord((D_WORD)pObj->m_Flags);
+		pPacket->WriteDWord((DDWORD)pObj->m_UserFlags);
 		}
 
 	if(changeFlags & CF_RENDERINFO)
 	{
 		color[0] = (pObj->m_ColorR >> 4) | ((pObj->m_ColorG >> 4) << 4);
 		color[1] = (pObj->m_ColorB >> 4) | ((pObj->m_ColorA >> 4) << 4);
-		pPacket->WriteType(color[0]);
-		pPacket->WriteType(color[1]);
+		pPacket->WriteByte(color[0]);
+		pPacket->WriteByte(color[1]);
 
 		if(pObj->m_ObjectType == OT_LIGHT)
 	{
-			fRadius = ((DynamicLight*)pObj)->m_LightRadius;
+			fRadius = ToLight(pObj)->m_LightRadius;
 			if(fRadius < 0.0f)
-				pPacket->WriteType((D_WORD)0);
+				pPacket->WriteWord((D_WORD)0);
 				else
-				pPacket->WriteType((D_WORD)fRadius);
+				pPacket->WriteWord((D_WORD)fRadius);
 		}
 	}
 
 	if(changeFlags & CF_SCALE)
 		{
-			pPacket->WriteType(pObj->m_Scale.x);
-			pPacket->WriteType(pObj->m_Scale.y);
+			pPacket->WriteFloat(pObj->m_Scale.x);
+			pPacket->WriteFloat(pObj->m_Scale.y);
 
 		if(pObj->m_ObjectType != OT_SPRITE)
-				pPacket->WriteType(pObj->m_Scale.z);
+				pPacket->WriteFloat(pObj->m_Scale.z);
 		}
 
 	if(changeFlags & (CF_POSITION|CF_TELEPORT))
 		{
 		if(pObj->m_Flags & FLAG_FULLPOSITIONRES)
 			{
-				pPacket->WriteType(pObj->m_Pos.x);
-				pPacket->WriteType(pObj->m_Pos.y);
-				pPacket->WriteType(pObj->m_Pos.z);
+				pPacket->WriteFloat(pObj->m_Pos.x);
+				pPacket->WriteFloat(pObj->m_Pos.y);
+				pPacket->WriteFloat(pObj->m_Pos.z);
 		}
 		else
 		{
@@ -295,10 +329,10 @@ BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, 
 	{
 		if(pObj->m_Flags & FLAG_FULLPOSITIONRES)
 		{
-			pPacket->WriteType(pObj->m_Rotation.m_Vec.x);
-			pPacket->WriteType(pObj->m_Rotation.m_Vec.y);
-			pPacket->WriteType(pObj->m_Rotation.m_Vec.z);
-			pPacket->WriteType(pObj->m_Rotation.m_Spin);
+			pPacket->WriteFloat(pObj->m_Rotation.m_Vec.x);
+			pPacket->WriteFloat(pObj->m_Rotation.m_Vec.y);
+			pPacket->WriteFloat(pObj->m_Rotation.m_Vec.z);
+			pPacket->WriteFloat(pObj->m_Rotation.m_Spin);
 		}
 		else
 		{
@@ -315,24 +349,24 @@ BOOL FillPacketFromInfo(CServerMgr *pServerMgr, Client *pClient, DObject *pObj, 
 			if(pPacket->NumBytesAvailableToWrite() < 30)
 				continue;
 
-				pPacket->WriteType(pCur->m_nChildID);
-				pPacket->WriteType(pCur->m_iSocket);
-			pPacket->WriteType(pCur->m_OffsetPos.x);
-			pPacket->WriteType(pCur->m_OffsetPos.y);
-			pPacket->WriteType(pCur->m_OffsetPos.z);
+				pPacket->WriteWord(pCur->m_nChildID);
+				pPacket->WriteDWord(pCur->m_iSocket);
+			pPacket->WriteFloat(pCur->m_OffsetPos.x);
+			pPacket->WriteFloat(pCur->m_OffsetPos.y);
+			pPacket->WriteFloat(pCur->m_OffsetPos.z);
 			ic_WriteCompressRotation(pPacket, &pCur->m_OffsetRot);
 		}
 
-		pPacket->WriteType((D_WORD)0xFFFF);
+		pPacket->WriteWord((D_WORD)0xFFFF);
 
 		// Write the hidden node list.
 	if(pObj->m_ObjectType == OT_MODEL)
 		{
-			nHiddenNodes = om_GetNumHiddenNodes((ModelInstance*)pObj);
-			pPacket->WriteType((DBYTE)nHiddenNodes);
+			nHiddenNodes = om_GetNumHiddenNodes(ToModel(pObj));
+			pPacket->WriteByte((DBYTE)nHiddenNodes);
 			for(i=0; i < nHiddenNodes; i++)
 			{
-				pPacket->WriteType(((ModelInstance*)pObj)->m_HiddenNodes[i]);
+				pPacket->WriteByte(ToModel(pObj)->m_HiddenNodes[i]);
 			}
 		}
 	}
@@ -346,7 +380,7 @@ void SendServerMessage(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket, DD
     DLink *pCur, *pListHead;
 	Client *pClient;
 
-	pPacket->m_Data[0] = msgID;
+	pPacket->SetPacketID(msgID);
 
 	pListHead = &pServerMgr->m_Clients.m_Head;
 		for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
@@ -367,7 +401,7 @@ void SendToClient(CServerMgr *pServerMgr, Client *pClient, DBYTE msgID, CPacket 
     DLink *pCur;
 	Client *pAttachment;
 
-	pPacket->m_Data[0] = msgID;
+	pPacket->SetPacketID(msgID);
 
     if(pClient->m_ConnectionID)
 	{
@@ -401,8 +435,9 @@ DRESULT sm_AddOrQueueClientMessage(CServerMgr *pServerMgr, Client *pClient, DBYT
         return DE_OK;
 	}
 
-	char highIndex = (packetFlags & 128) != 0;
-	char lowIndex = (packetFlags & 2) != 0;
+	// OURS: Shogo 2.2 debug 0x49276 and 0x49285 use dword index locals.
+	int highIndex = (packetFlags & 128) != 0;
+	int lowIndex = (packetFlags & 2) != 0;
 	pBuf = &pClient->m_PacketBufs[highIndex][lowIndex];
 
 	// Flush the group if this one won't fit.
@@ -431,7 +466,7 @@ void SendToClientsInWorld(CServerMgr *pServerMgr, DBYTE msgID, CPacket *pPacket)
     DLink *pCur, *pListHead;
 	Client *pClient;
 
-	pPacket->m_Data[0] = msgID;
+	pPacket->SetPacketID(msgID);
 
 	pListHead = &pServerMgr->m_Clients.m_Head;
 		for(pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
@@ -569,19 +604,19 @@ void FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTra
 		}
 
 		if(wFlags & PLAYSOUND_CTRL_VOL)
-			pPacket->WriteType(pSoundTrack->m_nVolume);
+			pPacket->WriteByte(pSoundTrack->m_nVolume);
 
 		if(wFlags & PLAYSOUND_TIMESYNC)
 		{
 			dwOffsetTime = (DDWORD)((1000.0 * (pServerMgr->m_GameTime - pSoundTrack->GetStartTime())) + 0.5);
 			if(dwOffsetTime < 255)
 			{
-				pPacket->WriteType((DBYTE)dwOffsetTime);
+				pPacket->WriteByte((DBYTE)dwOffsetTime);
 			}
 			else
 			{
-				pPacket->WriteType((DBYTE)0xFF);
-				pPacket->WriteType((DDWORD)dwOffsetTime);
+				pPacket->WriteByte((DBYTE)0xFF);
+				pPacket->WriteDWord((DDWORD)dwOffsetTime);
 			}
 			}
 		}
@@ -688,18 +723,18 @@ void FillInPlaysoundMessage(CServerEvent *pEvent, Client *pClient, CPacket *pPac
 	}
 
 	// Write the change flags for the file dependent info...
-	pPacket->WriteType(pFileIDInfo->m_nChangeFlags);
+	pPacket->WriteByte(pFileIDInfo->m_nChangeFlags);
 
 	if(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_SOUNDPLAYSOUNDFLAGS)
 	{
 		pFileIDInfo->m_nChangeFlags &= ~FILEIDINFOF_SOUNDPLAYSOUNDFLAGS;
-		pPacket->WriteType(wFlags);
+		pPacket->WriteWord(wFlags);
 	}
 
 	if(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_SOUNDPRIORITY)
 	{
 		pFileIDInfo->m_nChangeFlags &= ~FILEIDINFOF_SOUNDPRIORITY;
-		pPacket->WriteType(pPlaySoundInfo->m_nPriority);
+		pPacket->WriteByte(pPlaySoundInfo->m_nPriority);
 	}
 
 	if(wFlags & (PLAYSOUND_AMBIENT | PLAYSOUND_3D))
@@ -707,13 +742,13 @@ void FillInPlaysoundMessage(CServerEvent *pEvent, Client *pClient, CPacket *pPac
 		if(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_RADIUS)
 		{
 			pFileIDInfo->m_nChangeFlags &= ~FILEIDINFOF_RADIUS;
-			pPacket->WriteType((D_WORD)nOuter);
-			pPacket->WriteType((DBYTE)nInner);
+			pPacket->WriteWord((D_WORD)nOuter);
+			pPacket->WriteByte((DBYTE)nInner);
 		}
 	}
 
 	if(wFlags & PLAYSOUND_CTRL_VOL)
-		pPacket->WriteType(pPlaySoundInfo->m_nVolume);
+		pPacket->WriteByte(pPlaySoundInfo->m_nVolume);
 
 	if(!bLocalOverride && (wFlags & (PLAYSOUND_AMBIENT | PLAYSOUND_3D)))
 		ic_WriteCompressWorldPosition(pPacket, &pPlaySoundInfo->m_vPosition, g_pServerMgr->m_pWorld);
@@ -737,10 +772,10 @@ DRESULT ProcessIncomingPackets(CServerMgr *pServerMgr)
 
     while(pServerMgr->m_NetMgr.GetPacket(pPacket))
 	{
-		pHandler = &g_ServerHandlers[pPacket->m_Data[0] & 0x3f];
+		pHandler = &g_ServerHandlers[pPacket->GetPacketID()];
         if(*pHandler)
 		{
-            pClient = pPacket->m_pSender ? sm_FindClient(pServerMgr, (CBaseConn*)pPacket->m_pSender) : NULL;
+            pClient = pPacket->GetPacketSender() ? sm_FindClient(pServerMgr, (CBaseConn*)pPacket->GetPacketSender()) : NULL;
 
 			dResult = (*pHandler)(pServerMgr, pPacket, pClient);
             if(dResult != DE_OK)
@@ -752,7 +787,7 @@ DRESULT ProcessIncomingPackets(CServerMgr *pServerMgr)
 		else
 		{
 			// Let the file transfer manager have the packet (including the ID...)
-            pClient = sm_FindClient(pServerMgr, (CBaseConn*)pPacket->m_pSender);
+            pClient = sm_FindClient(pServerMgr, (CBaseConn*)pPacket->GetPacketSender());
             if(pClient)
 			{
                 fts_ProcessPacket(pClient->m_hFTServ, pPacket);
@@ -808,7 +843,7 @@ static DRESULT OnSoundUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Cli
     while(pPacket->NumBytesToRead() != 0)
     {
         // Pull the sound track info out of the message...
-        objectID = pPacket->ReadType((D_WORD)0);
+        objectID = pPacket->ReadWord();
 		pRecord = sm_FindRecord(pServerMgr, objectID);
         if(!pRecord || pRecord->m_nRecordType != RECORDTYPE_SOUNDTRACK)
 			continue;
@@ -851,17 +886,17 @@ static DRESULT OnClientUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Cl
     memset(pCurCommands, 0, 255);
 	pClient->m_iCurCommands = !pClient->m_iCurCommands;
 
-    fRate = (float)pPacket->ReadType((DBYTE)0);
+    fRate = (float)pPacket->ReadByte();
     if(fRate != pClient->m_Timer.GetUpdateRate())
     {
 		pClient->m_Timer.SetUpdateRate(fRate);
 	}
 
 	// Read the commands that are on.
-    nCommands = pPacket->ReadType((DBYTE)0);
+    nCommands = pPacket->ReadByte();
     for(i=0; i < nCommands; i++)
     {
-        pCurCommands[pPacket->ReadType((DBYTE)0)] = 1;
+        pCurCommands[pPacket->ReadByte()] = 1;
     }
 
     // Tell the server about the ones that changed.
@@ -885,10 +920,10 @@ static DRESULT OnClientUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Cl
 
 static DRESULT OnClientDisconnectPacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient)
 {
-    if(pPacket->m_pSender)
+    if(pPacket->GetPacketSender())
     {
         // This will in turn call DisconnectNotify().
-        pServerMgr->m_NetMgr.Disconnect((CBaseConn*)pPacket->m_pSender, DISCONNECTREASON_VOLUNTARY_SERVERSIDE);
+        pServerMgr->m_NetMgr.Disconnect((CBaseConn*)pPacket->GetPacketSender(), DISCONNECTREASON_VOLUNTARY_SERVERSIDE);
     }
 
     return DE_OK;
@@ -921,7 +956,7 @@ static DRESULT OnMessagePacket(CServerMgr *pServerMgr, CPacket *pPacket, Client 
             messageID = pPacket->PopType((DBYTE)0);
 
             pServerMgr->m_ClassMgr.m_pServerShell->OnMessage(pServerMgr->m_ClassMgr.m_pServerShell,
-                (HCLIENT)pClient, messageID, (HMESSAGEREAD)&pPacket->m_Message);
+                (HCLIENT)pClient, messageID, (HMESSAGEREAD)pPacket->GetLMessage());
         }
     }
 

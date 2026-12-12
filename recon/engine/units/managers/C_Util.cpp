@@ -2,7 +2,7 @@
 //
 // RECONSTRUCTED SOURCE -- Blood II reconstruction project, seed pass "managers"; NOT original source.
 // Original file name: C_Util.cpp (Mac Shogo 2000-11 traceback TU name, SIBLING_SYMBOL); Blood II 2.1
-//   Client.exe 0x1970..0x2970 (link order between bindmgr.cpp and classbind.cpp). Only this slice is
+//   Client.exe 0x1600..0x2970 (link order between bindmgr.cpp and classbind.cpp). Only this slice is
 //   reconstructed. Native remainder recovery retains ordinary LT1 algorithms.
 // Seeds: AVP2-Reconstructed src/client/cutil.cpp (LT2.2, byte-matched; primary), Jupiter
 //   runtime/client/src/clientmgr.cpp / cutil.cpp (structure), Mac/Linux Shogo symbols (names, types).
@@ -11,6 +11,7 @@
 //   IClientShell C++ interface; DRecord instead of ObjectMapEntry; no ERROR_ masking change.
 // Ours: comments, local names.
 
+#define __LT1_PACKET_MEMBERS__ // OURS: typed CPacket writes as in S_Net.
 #define __NETMGR_DRIVER_CALLS__ // This TU calls the existing RateTracker::Update API.
 #define __CLIENTSHELL_METHODS__
 #include "cutil_clientmgr_lt1.h"
@@ -18,14 +19,10 @@
 #include "client_time_data.h"
 
 
-// 0x1970..0x1d20: GetSoundMgr?, cm_Update* (particles, animations, sprites, polygrids, lines),
-//   UpdateObjects, cm_AddSurfaceEffect -- not reconstructed yet (Mac order).
-
-
 // Native Client0x1600/541B, AVP2 cnet.cpp ancestry back-evolved to LT1.
 // Sound update packet view at ClientMgr+840 is measured; native does not reset it here.
-// The previous private draft's bandwidth comparison and reset were contradicted by
-// the native branch/call sequence. Raw-byte command-state copy is native behavior.
+// OURS: inferred locals and packet view. The native loop writes each command to the packet
+// before storing the byte locally. The saved state is copied from the original int array.
 #define CMSG_UPDATE_UNGUARANTEED 0x25 // target immediate at 0x1791
 #define CMSG_SOUNDUPDATE         0x26 // target immediate at 0x17b9
 #define MAX_UPDATE_COMMANDS      64
@@ -34,14 +31,28 @@ extern int g_CV_UpdateRate;       // seed name; Client.exe 2.1 reads low byte at
 extern int g_CV_ConnTroubleCount3; // target VA 0x487778; static initial value 50
 extern int g_CV_SendBandwidth;    // target VA 0x490258; 0 disables the rate test
 
+// OURS: Mac sibling name and branch sequence at Client 0x1735..0x1777 (header_chain_r6).
+inline BOOL IsConnectionFucked(CBaseConn *pConn)
+{
+    if(!pConn)
+        return FALSE;
+    if(pConn->m_SentQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount3 ||
+       pConn->m_SendQueue.GetSize() > (DDWORD)g_CV_ConnTroubleCount3)
+        return TRUE;
+    if(g_CV_SendBandwidth && pConn->m_SendBPS.GetRate() > (float)g_CV_SendBandwidth)
+        return TRUE;
+    if(pConn->IsInTrouble())
+        return TRUE;
+    return FALSE;
+}
+
 void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
                                         int *pCommands, int nCommands)
 {
     SmartPointer<CPacket> cPacket;
-    CPacket &soundPacket = *(CPacket*)(m_SoundMgr + (0x840 - 0x284));
     DBYTE updateRate;
-    DBOOL bRateChanged;
-    DBOOL bSend;
+    BOOL bRateChanged;
+    BOOL bSend;
     DDWORD nToSave;
     int i;
     DBYTE commandBytes[256];
@@ -50,55 +61,38 @@ void CClientMgr::SendUpdateUnGuaranteed(CNetMgr *pNetMgr, CBaseConn *idSendTo,
     cPacket = packet_Get();
 
     updateRate = (DBYTE)g_CV_UpdateRate;
-    if(updateRate < 2)
-        updateRate = 2;
-    else if(updateRate > 60)
-        updateRate = 60;
+    updateRate = DCLAMP(updateRate, 2, 60);
 
-    cPacket->WriteType(updateRate);
+    cPacket->WriteByte(updateRate);
     bRateChanged = updateRate != m_LastUpdateRate;
     m_LastUpdateRate = updateRate;
 
-    cPacket->WriteType((DBYTE)nCommands);
+    cPacket->WriteByte((DBYTE)nCommands);
     for(i = 0; i < nCommands; ++i)
     {
+        cPacket->WriteByte((DBYTE)pCommands[i]);
         commandBytes[i] = (DBYTE)pCommands[i];
-        cPacket->WriteType(commandBytes[i]);
     }
 
     nToSave = nCommands < MAX_UPDATE_COMMANDS ? nCommands : MAX_UPDATE_COMMANDS;
 
-    bSend = bRateChanged || nCommands > MAX_UPDATE_COMMANDS ||
-            m_nLastCommands != nToSave ||
-            soundPacket.NumBytesWritten() > 0 ||
-            memcmp(m_Unk_FA4, pCommands, nToSave) != 0;
-
-    // The 2.1 body also sends an unchanged command state periodically, but only when
-    // the connection queues are below the trouble limit and the connection is healthy.
-    if(!bSend && m_TimeSinceUpdate > 0.2f)
-    {
-        if(!idSendTo)
-        {
-            bSend = DTRUE;
-        }
-        else if(idSendTo->m_SentQueue.GetSize() <= (DDWORD)g_CV_ConnTroubleCount3 &&
-                idSendTo->m_SendQueue.GetSize() <= (DDWORD)g_CV_ConnTroubleCount3 &&
-                (!g_CV_SendBandwidth ||
-                 idSendTo->m_SendBPS.GetRate() <= (float)g_CV_SendBandwidth) &&
-                !idSendTo->IsInTrouble())
-        {
-            bSend = DTRUE;
-        }
-    }
+    bSend = FALSE;
+    if(bRateChanged || nCommands > MAX_UPDATE_COMMANDS ||
+       m_nLastCommands != nToSave ||
+       ((CPacket*)(m_SoundMgr + (0x840 - 0x284)))->NumBytesWritten() > 0 ||
+       memcmp(m_Unk_FA4, pCommands, nToSave) != 0)
+        bSend = TRUE;
+    else if(m_TimeSinceUpdate > 0.2f && !IsConnectionFucked(idSendTo))
+        bSend = TRUE;
 
     if(bSend)
     {
         cPacket->SetPacketID(CMSG_UPDATE_UNGUARANTEED);
 
-        if(!cPacket->Append(soundPacket))
+        if(!cPacket->Append(*(CPacket*)(m_SoundMgr + (0x840 - 0x284))))
         {
-            soundPacket.SetPacketID(CMSG_SOUNDUPDATE);
-            pNetMgr->SendPacket(&soundPacket, idSendTo, 0);
+       ((CPacket*)(m_SoundMgr + (0x840 - 0x284)))->SetPacketID(CMSG_SOUNDUPDATE);
+            pNetMgr->SendPacket((CPacket*)(m_SoundMgr + (0x840 - 0x284)), idSendTo, 0);
         }
 
         pNetMgr->SendPacket(cPacket, idSendTo, 0);
