@@ -2,7 +2,7 @@
 // B2 d3d.ren 0x1000..0x6d0f is one ICL 3.0 -O2 -Qip unit (one .data1 pool 0x57000..0x5704f in code order): the LT1
 // model-triangle templates r_DrawModelTrisBiased<TLVertex> (0x1000) and r_DrawModelTrisClipped<TLVertex> (0x26d0),
 // the DoClip<C,TLVertex> instances (0x40a0..0x4e30), ICL's TLVertex vector-constructor iterator (0x50e0), the
-// r_ProjectWithBias<TLVertex> copy (0x50f0), the UV/specular callbacks (0x51d0, 0x51f0, 0x5200), GetColorShift
+// r_ProjectWithBias2<TLVertex,TCoord_NoTranslate> copy (0x50f0), the UV/specular callbacks (0x51d0, 0x51f0, 0x5200), GetColorShift
 // (0x5210, -Qip stub + register entry 0x5214) and r_DrawTheModelTris (0x5250). Genuine names: Shogo Linux glx.ren
 // symbol table (GCC 2.95): r_DrawTheModelTris(int,int,int) calls r_DrawModelTrisBiased / r_DrawModelTrisClipped
 // <TLVertex>(int, GetTCoords, GetTCoordsRaw, GetSpecular, TLVertex&) twice each with (Env_GetTCoords, ...,
@@ -13,8 +13,9 @@
 // is the pool entry at 0x5701c), the six DoClip<C,TLVertex> instances (0x40a0..0x4e30), the
 // r_ProjectWithBias2<TLVertex,TCoord_NoTranslate> instance (0x50f0), the out-of-line Indexed copy (likewise absent from
 // the image), the shift, the callbacks and r_DrawTheModelTris (lane sonnet-meshsubmit, unit-A package). d3d_clip.cpp
-// retains the SDK plain ClipNear..ClipFar and the plain r_ProjectWithBias2 projection twin. Retail clipper
-// locators belong to this unit under the DoClip symbols (lane sol-twins; all accepted extents stay protected).
+// retains the plain clippers and projection for SDK only. Retail clipper locators belong to this unit under
+// the DoClip symbols (lane sol-twins). The biased calls at 0x1501, 0x1567, 0x15d6 and 0x1f43 all reach 0x50f0.
+// Both projection literals use this object's .data1+0x48 (0x57048). The sprite twin at 0x2e6d0 uses a different pool.
 // The SDK build keeps the earlier form of this file. The SDK software build compiles only the colour shift here (not
 // linked there).
 #ifdef RENDERER_D3D

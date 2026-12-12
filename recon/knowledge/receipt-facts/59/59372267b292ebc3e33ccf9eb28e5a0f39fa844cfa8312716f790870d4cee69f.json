@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"evidence":{"__warm_fact__":"129a4b7b0d05e0473afe525fc3dd8f19cec13eb778bad5744e979f94daf14670"},"reason":"Discarded -O1 TLVertex plane instance in the single-pass object. The linked implementation is the strict -O2 model-draw instance."}}

@@ -27,7 +27,8 @@
 // what compiles the TransformClipProjectLM copy behind the lone 1.0f at 0x591d0 (measured, mcpcom -mIPOPT_trace=3/8).
 // The heavier lightmapped clip expansion this needs is the colour conversion of WorldLMVertex::ClipExtra (see
 // ours_TruncFloatToInt). d3d_ClipLMPolygon has no copy in the image (both expansions and the panning pass inline it);
-// its dead out-of-line copy is declared not_linked, since its bytes equal the TLVertex dispatcher 0x9290.
+// its out-of-line copy is discarded. The similar dispatcher at 0x9290 loads g_pClipVerts (0x52558)
+// and calls the TLVertex planes. The lightmap path instead uses g_pWorldLMClipVerts (0x54f10).
 #include "r_slots.h"
 #include "ours_lt1_view_params.h"
 #include "3d_ops.h"
@@ -453,15 +454,11 @@ inline int d3d_ClipLMPolygon(uint32 flags, WorldLMVertex **ppVerts, int *pnVerts
 	if((flags & 2) && !DoClip(farZ, pVerts, nVerts, pOut))
 		return 0;
 #endif
-#ifdef D3D_SDK242
-	// OURS. Saving the count before writing either output gives both SDK expansions their measured slots.
+	// OURS. Save the count before publishing either output. Both SDK expansions require
+	// this order for the measured slots. Retail inlines the same operation in all three passes.
 	int clippedCount = nVerts;
 	*ppVerts = pVerts;
 	*pnVerts = clippedCount;
-#else
-	*ppVerts = pVerts;
-	*pnVerts = nVerts;
-#endif
 	return 1;
 }
 
