@@ -110,9 +110,20 @@ not a distributed lease service; the coordinator assigns overlapping work delibe
 ## Integrate and verify
 
 For private released-game diagnostics, use `scripts/gate.py CANDIDATE.patch --lane-dir DIR` or
-`scripts/measure.py --lane-dir DIR [--candidate CANDIDATE.patch]`. Each run requires a fresh
-directory and keeps its report there. `--patch-backend git` enables exploratory patch application
-when the historical patch command is unavailable. The default patch backend is used for publication.
+`scripts/measure.py --lane-dir DIR [--candidate CANDIDATE.patch]`. Use a fresh directory for each
+report. The gate labels diagnostic target and series filters. `--patch-backend git` enables
+exploratory patch application when the historical patch command is unavailable.
+
+The integrator publishes with `scripts/gate.py CANDIDATE.patch --promote --name NNNN-title`.
+Publication builds all eight targets against the complete current series with the configured project
+link hosts. The gate checks the evidence-annotated diff against the active project sources and
+include graph and refuses dormant header edits. Each strict native extent must retain an independently
+strict proof of the same native bytes under one of its folded alias identities. The report records
+linked owner, RVA and class changes. A clean replay from the saved patch compares both object
+inventories, normalized linked images and function rows. Object normalization clears the COFF timestamp and the timestamp in
+LTGUIMgr's VC5 CodeView type-server record. For neutral maintenance, pass `--allow-neutral REASON`.
+The shared promotion journal publishes the patch and `analysis/match_status.json` together.
+Use `scripts/agent/promote.py --recover` to recover an interrupted publication.
 
 Promotion refuses candidates that introduce `asm`/`volatile`/`#pragma`/`__declspec` tokens. The only exception is
 an exact directive line recorded for that exact source file in `recon/approved_directives.tsv` (path, directive,

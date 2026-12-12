@@ -172,9 +172,10 @@ def parse_map(path, image_base):
     return funcs
 
 
-def compare_functions(orig, new, mapfile):
+def compare_functions(orig, new, mapfile, syms=None):
     md = Cs(CS_ARCH_X86, CS_MODE_32)
-    syms = parse_map(mapfile, new.base)
+    if syms is None:
+        syms = parse_map(mapfile, new.base)
     t_new, t_orig = new.sections['.text'], orig.sections['.text']
     end_new = t_new.VirtualAddress + t_new.Misc_VirtualSize
     o_start, o_size = t_orig.VirtualAddress, t_orig.Misc_VirtualSize
@@ -275,6 +276,13 @@ def _sites(img, rva, size, md):
 
 
 STRICT_CLASSES = ('EXACT_MATCH', 'FUNCTION_MATCH_STRICT')
+
+
+def extent_sha256(img, rva, size):
+    data = img.get(rva, size)
+    if len(data) != size:
+        raise ValueError(f'Incomplete PE extent at 0x{rva:x}, size {size}')
+    return hashlib.sha256(data).hexdigest()
 
 
 def identification(res):
@@ -451,7 +459,8 @@ def main(argv):
                         'data_differs': sorted(k for k in set(ro) & set(rn) if ro[k] != rn[k])}
     rep['relocs'] = {'count': [len(o.relocs), len(n.relocs)], 'identical_set': o.relocs == n.relocs}
     if a.map:
-        fr = compare_functions(o, n, a.map)
+        map_symbols = parse_map(a.map, n.base)
+        fr = compare_functions(o, n, a.map, map_symbols)
         tot = sum(f[4] for f in fr)
         by = collections.Counter(); byb = collections.Counter()
         for f in fr:
@@ -465,6 +474,16 @@ def main(argv):
         rep['functions']['strict_bytes'] = dict(sb)
         rep['functions']['reasons'] = dict(REASONS)
         rep['functions']['status'] = {'%s|%s' % (f[0], f[1]): strict[f[2]][0] for f in fr}
+        aliases = collections.defaultdict(list)
+        for rva, symbol, owner in map_symbols:
+            aliases[rva].append((symbol, owner))
+        rep['functions']['rows'] = [
+            {'symbol': symbol, 'owner': owner, 'linked_rva': rn, 'native_rva': ro,
+             'size': size, 'class': strict[rn][0], 'aliases': aliases[rn],
+             'linked_sha256': extent_sha256(n, rn, size),
+             'native_sha256': extent_sha256(o, ro, size) if strict[rn][0] in STRICT_CLASSES else None}
+            for symbol, owner, rn, ro, size, _, _ in fr
+        ]
         rep['functions']['strict_match_pct'] = round(100.0 * sum(sb[c] for c in STRICT_CLASSES) / max(tot, 1), 2)
         rep['functions']['effective_only'] = [(f[0], f[1], f[4], strict[f[2]][2], strict[f[2]][3]) for f in fr
                                               if strict[f[2]][0] in ('CODEGEN_EQUIVALENT', 'CONTENT_EQUIVALENT_AMBIGUOUS')]

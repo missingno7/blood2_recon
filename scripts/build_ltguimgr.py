@@ -6,6 +6,7 @@ Usage:
   options: --rev release|b2_21   source revision (default: b2_21 if the tree is build/src/b2_21,
                                  else release); b2_21 defines LTGUIMGR_REV_B2_21
            --flags "..."         override compile flags
+           --shared-pch          diagnostic /YX with one cache across TUs
            --only NAME[,NAME]    compile a subset (no PDB reset, no lib)
            --tc a,b              several back ends: one build per toolchain, tag suffixed _<tc>
 
@@ -22,6 +23,7 @@ Recovered settings (evidence in recon/ltguimgr/*.cpp headers and the objcompare 
         headers in its own directory C:\\Proj\\LtGuiMgr and Misc as c:\\proj\\blood2\\source\\misc).
   * objects are compiled one at a time, alphabetically, into ONE vc50.pdb: CodeView type indices are
     PDB-global and the original indices increase in that order (object timestamps agree).
+  * /YX creates a fresh automatic PCH per TU by default. The historical cache filenames are unknown.
   * lib.exe gets the objects as .\\Release\\<Name>.obj in reverse alphabetical order (the original
     member order and names).
   * back end: the released library was produced by a VC5 C2.EXE that is neither RTM nor SP2/SP3
@@ -45,7 +47,7 @@ def run(tc, cmd, cwd):
     return r.returncode, r.stdout + r.stderr
 
 
-def build(tree, tag, tc, flags, rev, only=None, quiet=False):
+def build(tree, tag, tc, flags, rev, only=None, quiet=False, shared_pch=False):
     out = os.path.join(ROOT, 'build', 'ltguimgr', tag)
     rel = os.path.join(out, 'Release')
     names = ORDER if not only else [n for n in ORDER if n in only]
@@ -54,9 +56,17 @@ def build(tree, tag, tc, flags, rev, only=None, quiet=False):
     os.makedirs(rel, exist_ok=True)
     defs = ' /D "LTGUIMGR_REV_B2_21"' if rev == 'b2_21' else ''
     inc = ' '.join('/I "%s"' % os.path.join(tree, d) for d in ('Misc', 'AppHeaders', 'Shared'))
+    shared_cache = 'LTGUIMgr-shared.pch'
+    if shared_pch and os.path.isfile(os.path.join(rel, shared_cache)):
+        os.remove(os.path.join(rel, shared_cache))
     failed = []
     for n in names:
-        cmd = 'cl %s%s %s /Fo"Release/" /Fd"Release/" /c "%s"' % (flags, defs, inc, os.path.join(SRC, n + '.cpp'))
+        cache = shared_cache if shared_pch else n + '.pch'
+        if not shared_pch and os.path.isfile(os.path.join(rel, cache)):
+            os.remove(os.path.join(rel, cache))
+        pch = ' /YX /Fp"Release/%s"' % cache
+        cmd = 'cl %s%s%s %s /Fo"Release/" /Fd"Release/" /c "%s"' % (
+            flags, defs, pch, inc, os.path.join(SRC, n + '.cpp'))
         rc, log = run(tc, cmd, out)
         lines = [l for l in log.splitlines() if l.strip() and l.strip() != n + '.cpp']
         if rc:
@@ -75,7 +85,8 @@ def build(tree, tag, tc, flags, rev, only=None, quiet=False):
         if rc:
             print(log)
             return 1
-    print('built %d object(s) [%s, rev=%s] into %s' % (len(names), tc, rev, rel))
+    print('built %d object(s) [%s, rev=%s, pch=%s] into %s' %
+          (len(names), tc, rev, 'shared' if shared_pch else 'per-tu', rel))
     return 0
 
 
@@ -86,6 +97,7 @@ def main(argv):
     ap.add_argument('--tc', default='msvc5_sp3')
     ap.add_argument('--rev', choices=('release', 'b2_21'))
     ap.add_argument('--flags', default=FLAGS)
+    ap.add_argument('--shared-pch', action='store_true', help='diagnostic automatic PCH reuse across TUs')
     ap.add_argument('--only')
     ap.add_argument('--quiet', action='store_true')
     a = ap.parse_args(argv)
@@ -96,7 +108,7 @@ def main(argv):
     rc = 0
     for tc in tcs:
         tag = base_tag if len(tcs) == 1 else '%s_%s' % (base_tag, tc)
-        rc |= build(tree, tag, tc, a.flags, rev, a.only.split(',') if a.only else None, a.quiet)
+        rc |= build(tree, tag, tc, a.flags, rev, a.only.split(',') if a.only else None, a.quiet, a.shared_pch)
     return rc
 
 

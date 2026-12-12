@@ -105,7 +105,7 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
 
 
-def atomic_bytes(path, data):
+def atomic_bytes(path, data, exclusive=False):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     # Bounded exclusive create instead of tempfile.mkstemp: on Windows mkstemp retries forever when the
@@ -126,7 +126,10 @@ def atomic_bytes(path, data):
             f.write(data)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(name, path)
+        if exclusive:
+            os.link(name, path)
+        else:
+            os.replace(name, path)
     finally:
         Path(name).unlink(missing_ok=True)
 
@@ -858,8 +861,13 @@ INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^>"]+)[>"]', re.M)
 def include_closure(root, src, incdirs, cache=None):
     """Files under ROOT reachable through #include from SRC (resolution: including file's directory for
     "..." includes, then the include directories in order). Files outside ROOT are not followed."""
+    return include_closure_many(root, [src], incdirs)
+
+
+def include_closure_many(root, sources, incdirs):
+    """Union of include closures for sources using the same include search directories."""
     root = Path(root).resolve()
-    seen, todo = set(), [Path(src).resolve()]
+    seen, todo = set(), [Path(src).resolve() for src in sources]
     while todo:
         p = todo.pop()
         if p in seen:
