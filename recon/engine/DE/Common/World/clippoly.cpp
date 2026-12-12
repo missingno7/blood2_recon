@@ -3,7 +3,11 @@
 // Seed: AVP2/Jupiter polygon clipping compared structurally; licence unclear; matching seed lines stored only as copy ranges.
 // Names: ClipPolyIntoBox(WorldPoly*) from Shogo; local names and PhysicsSphere view are OURS.
 // LT1 WorldPoly vertex array +0x44 and three stack-buffer sizes from read-only retail disassembly.
-// Verified: Server.dll 0x1a43 exact; Client.exe 0x11990 remains unproven in the full dual-module build.
+// OURS: Shogo 2.2 debug Server 0x6cff initializes both output pointers
+// and the input pointer before loading the vertex count. At 0x7037 the
+// previous index is updated before distance and the inside flag.
+// The float conversion on the squared radius is inferred from the retail
+// schedule, Mac 0x56ad8 and the LT1 container traversals.
 #include "bdefs.h"
 #include "counter.h"
 #include "de_world_lt1.h"
@@ -19,10 +23,10 @@ BOOL ClipPolyIntoBox(WorldPoly *pPoly)
     DVector newVerts[200];
     DVector *outVerts[200];
     DVector *inVerts[40];
-    DVector *pNew, **pIn, **pOut, **pOutStart;
+    DVector **pIn, **pOut, **pOutStart;
     float fRadius, sign, t, prevDist, curDist;
-    int nIn, iPlane, nNewVerts, axis, i, iPrev;
-    float *pDist;
+    int nIn, iPlane, nNewVerts, axis, i, j, iPrev;
+    DPlane *pPlane;
     BOOL bPrevInside, bCurInside;
 
     g_nClipPolyIntoBoxCalls++;
@@ -32,53 +36,50 @@ BOOL ClipPolyIntoBox(WorldPoly *pPoly)
         return FALSE;
 
     fRadius = g_WholeSphere.m_Radius + pPoly->m_Radius;
-    if (VEC_DISTSQR(g_WholeSphere.m_Center, pPoly->m_Center) > fRadius * fRadius)
+    if (VEC_DISTSQR(g_WholeSphere.m_Center, pPoly->m_Center) > (float)(fRadius * fRadius))
         return FALSE;
 
-	nIn = pPoly->m_nVertices;
-	nNewVerts = 0;
-    pOut = outVerts;
-    pOutStart = pOut;
+    pOutStart = pOut = outVerts;
     pIn = inVerts;
-	for (i=0; i < pPoly->m_nVertices; i++)
-        pIn[i] = pPoly->m_Vertices[i].m_pPoint;
+    nIn = pPoly->m_nVertices;
+    nNewVerts = 0;
+    for (i=0; i < pPoly->m_nVertices; i++)
+        inVerts[i] = pPoly->m_Vertices[i].m_pPoint;
 
-	for (iPlane=0; iPlane < 6; iPlane++)
-	{
-        pDist = &g_MovePlanes[iPlane].m_Dist;
-		sign = g_ClipSigns[iPlane];
-		axis = iPlane >> 1;
-		iPrev = nIn - 1;
-		prevDist = sign * (&pIn[iPrev]->x)[axis] - *pDist;
+    for (iPlane=0; iPlane < 6; iPlane++)
+    {
+        pPlane = &g_MovePlanes[iPlane];
+        sign = g_ClipSigns[iPlane];
+        axis = iPlane >> 1;
+        iPrev = nIn - 1;
+        prevDist = sign * (&pIn[iPrev]->x)[axis] - pPlane->m_Dist;
         bPrevInside = prevDist > 0.001f;
 
-		for (i=0; i < nIn; i++)
-		{
-			curDist = sign * (&pIn[i]->x)[axis] - *pDist;
+        for (j=0; j < nIn; j++)
+        {
+            curDist = sign * (&pIn[j]->x)[axis] - pPlane->m_Dist;
             bCurInside = curDist > 0.001f;
 
-			if (bPrevInside)
-				*pOut++ = pIn[iPrev];
+            if (bPrevInside)
+                *pOut++ = pIn[iPrev];
 
-			if (bPrevInside != bCurInside)
-			{
-                DVector *pCur = pIn[i];
-				t = prevDist / (prevDist - curDist);
-                pNew = &newVerts[nNewVerts];
-				VEC_LERP(*pNew, *pIn[iPrev], *pCur, t);
-				*pOut++ = pNew;
-				nNewVerts++;
-			}
-			prevDist = curDist;
-			bPrevInside = bCurInside;
-			iPrev = i;
-		}
+            if (bPrevInside != bCurInside)
+            {
+                t = prevDist / (prevDist - curDist);
+                VEC_LERP(newVerts[nNewVerts], *pIn[iPrev], *pIn[j], t);
+                *pOut++ = &newVerts[nNewVerts];
+                nNewVerts++;
+            }
+            iPrev = j;
+            prevDist = curDist;
+            bPrevInside = bCurInside;
+        }
 
-		pIn = pOutStart;
-		nIn = pOut - pOutStart;
-		pOutStart = pOut;
-		if (!nIn)
+        pIn = pOutStart;
+        nIn = pOut - pOutStart;
+        pOutStart = pOut;
+        if (!nIn)
             return FALSE;
-	}
+    }
     return TRUE;
-		}
+}

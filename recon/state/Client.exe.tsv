@@ -1051,6 +1051,7 @@ clientde_impl_sys.obj	?cis_WarpSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t
 clientde_impl_sys.obj	?cis_WarpSurfaceToSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@HKK@Z	0xd250	272	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clientde_impl_sys.obj	?cis_WarpSurfaceToSurfaceTransparent@@YAKPAUHSURFACE_t@@0PAUDWarpPt_t@@HK@Z	0xd190	192	EXACT_MATCH	recon/engine/units/clientde_impl_sys/clientde_impl_sys.cpp
 clippoly.obj	??_H@YGXPAXIHP6EX0@Z@Z	0x1460	48	EXACT_MATCH	recon/engine/DE/Common/World/clippoly.cpp
+clippoly.obj	?ClipPolyIntoBox@@YAHPAUWorldPoly_t@@@Z	0x11990	768	EXACT_MATCH	recon/engine/DE/Common/World/clippoly.cpp
 clmessagehelper.obj	??0CLMessageHelper@@QAE@PAVCClientMgr@@@Z	0x11c90	32	EXACT_MATCH	recon/engine/units/managers/clmessagehelper.cpp
 clmessagehelper.obj	?GetWorld@CLMessageHelper@@UAEKAAPAUMainWorld_t@@@Z	0x121c0	48	EXACT_MATCH	recon/engine/units/managers/clmessagehelper.cpp
 clmessagehelper.obj	?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z	0x102c0	192	EXACT_MATCH	recon/engine/units/managers/clmessagehelper.cpp
