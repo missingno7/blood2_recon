@@ -97,6 +97,13 @@ public:
 	DList *			GetInstanceList()
 	{ return &m_InstanceList; }
 
+    // Shogo Mac getter names. OURS: LT1 return types inferred from Miles calls
+    // and Client field widths. The Mac sound-buffer layout differs from Windows.
+    DDWORD GetSoundDataLen() const { return m_dwFileSize; }
+    BYTE *GetSoundData() const { return m_pFileData; }
+    DDWORD GetPlaybackRate() const { return m_WaveFormat.nSamplesPerSec; }
+    S32 GetSampleType() const { return m_nSampleType; }
+
 	// Mac CSoundBuffer accessor (Set3DSample passes the sample info to AIL_set_3D_sample_info through it). OURS: the Mac
 	// prototype takes a non-const _AILSOUNDINFO*, so the const method returns a non-const pointer.
 	AILSOUNDINFO *	GetSampleInfo() const
@@ -127,6 +134,9 @@ public:
 	virtual void		Term();
 	virtual DRESULT		Unload();
 	virtual DRESULT		Reload();
+
+    // Shogo Mac accessor. OURS: Windows data offset from StartRendering.
+    DDWORD GetDataPos() const { return m_dwDataStart; }
 
 public:
 
@@ -324,7 +334,8 @@ public:
  BYTE *m_Buffers[2]; DDWORD m_BufferSize, m_Position;
  CSoundBuffer *m_pSoundBuffer; CSoundInstance *m_pSoundInstance;
 };
-ObjectBank<CSoundStream> g_SoundStreamBank(8,8);
+// OURS: TU-local like the two de_file stream banks. Only this TU uses it.
+static ObjectBank<CSoundStream> g_SoundStreamBank(8,8);
 static void AILCALL EOSSampleCallback(HSAMPLE hSample) {
  CSoundInstance *pInstance=GetSoundMgr()->GetLinkSampleSoundInstance(hSample);
  if(pInstance) pInstance->m_dwSoundInstanceFlags |= 0x40;
@@ -459,15 +470,13 @@ DRESULT CSoundInstance::Init(CSoundBuffer &soundBuffer,
                              PlaySoundInfo &playSoundInfo,
                              DDWORD dwOffsetTime)
 {
-    WORD soundID;
-    DRecord_t *pRecord;
     DDWORD duration;
 
     Term();
 
     m_dwSoundInstanceFlags = SOUNDINSTANCEFLAG_READY;
     m_pSoundBuffer = &soundBuffer;
-    m_pFileIdent = soundBuffer.GetFileIdent();
+    m_pFileIdent = m_pSoundBuffer->GetFileIdent();
     m_dwPlaySoundFlags = playSoundInfo.m_dwFlags;
     m_nPriority = playSoundInfo.m_nPriority;
     if (m_dwPlaySoundFlags & 0x40)
@@ -479,13 +488,14 @@ DRESULT CSoundInstance::Init(CSoundBuffer &soundBuffer,
     m_nNumCollisions = 0;
     m_hSample = 0;
     m_h3DSample = 0;
-    m_dwResumeTime = 0;
     m_fModifiedPriority = (float)m_nPriority + 1.0f;
+    m_dwResumeTime = 0;
 
-    if (soundBuffer.GetSoundBufferFlags() & SOUNDBUFFERFLAG_STREAM)
+    if (m_pSoundBuffer->GetSoundBufferFlags() & SOUNDBUFFERFLAG_STREAM)
     {
         m_pStream = g_SoundStreamBank.Allocate();
-        if (m_pStream && m_pStream->Init(&soundBuffer, this))
+        // Mac checks the allocation with an assertion. Client calls Init unconditionally.
+        if (m_pStream->Init(m_pSoundBuffer, this) != LT_OK)
         {
             Term();
             return LT_ERROR;
@@ -500,25 +510,23 @@ DRESULT CSoundInstance::Init(CSoundBuffer &soundBuffer,
     else
     {
         m_hSound = playSoundInfo.m_hSound;
-        soundID = (WORD)m_hSound;
-        cm_AddToObjectMap(g_pClientMgr, soundID);
-        pRecord = &g_pClientMgr->m_ObjectMap[soundID];
-        pRecord->m_nRecordType = 2;
-        pRecord->m_pRecordData = this;
+        cm_AddToObjectMap(g_pClientMgr, (WORD)playSoundInfo.m_hSound);
+        g_pClientMgr->m_ObjectMap[(WORD)playSoundInfo.m_hSound].m_nRecordType = 2;
+        g_pClientMgr->m_ObjectMap[(WORD)playSoundInfo.m_hSound].m_pRecordData = this;
     }
 
+    dl_AddTail(m_pSoundBuffer->GetInstanceList(), &m_BufferLink, this);
     m_dwListIndex = 0;
-    dl_AddTail(&soundBuffer.m_InstanceList, &m_BufferLink, this);
 
-    duration = soundBuffer.GetDuration();
-    m_dwTimer = duration;
+    duration = m_pSoundBuffer->GetDuration();
+    SetTimer(duration);
     if (m_dwOffsetTime > 0)
     {
         if (m_dwOffsetTime > duration)
         {
             if (m_dwPlaySoundFlags & 4)
             {
-                m_dwTimer = duration - ((m_dwOffsetTime - duration) % duration);
+                SetTimer(m_dwTimer - ((m_dwOffsetTime - duration) % duration));
             }
             else
             {
@@ -528,7 +536,7 @@ DRESULT CSoundInstance::Init(CSoundBuffer &soundBuffer,
         }
         else
         {
-            m_dwTimer -= m_dwOffsetTime;
+            SetTimer(m_dwTimer - m_dwOffsetTime);
         }
     }
 
@@ -547,7 +555,7 @@ void CSoundInstance::Term()
     m_dwSoundInstanceFlags = SOUNDINSTANCEFLAG_READY;
     if (m_pSoundBuffer)
     {
-        dl_RemoveAt(&m_pSoundBuffer->m_InstanceList, &m_BufferLink);
+        dl_RemoveAt(m_pSoundBuffer->GetInstanceList(), &m_BufferLink);
         m_pSoundBuffer = 0;
     }
     dl_TieOff(&m_BufferLink);
@@ -625,7 +633,7 @@ DRESULT CSoundInstance::Resume()
     if (m_dwPauseCount == 0)
     {
         m_dwSoundInstanceFlags &= ~0x20;
-        m_dwTimer = m_dwResumeTime;
+        SetTimer(m_dwResumeTime);
         m_dwResumeTime = 0;
     }
     return LT_OK;
@@ -634,7 +642,7 @@ DRESULT CSoundInstance::Resume()
 BOOL CSoundInstance::UpdateTimer(DDWORD dwFrameTime)
 {
     DDWORD currentTime;
-    DDWORD duration;
+    DDWORD duration, nextTime; // OURS: nextTime holds the Mac r28 result before SetTimer.
 
     if (m_dwSoundInstanceFlags & 0x20)
         return TRUE;
@@ -656,32 +664,33 @@ BOOL CSoundInstance::UpdateTimer(DDWORD dwFrameTime)
 
     if (!m_pSoundBuffer)
     {
-        m_dwTimer = 0;
+        SetTimer(0);
         return FALSE;
     }
 
     duration = m_pSoundBuffer->GetDuration();
     if (m_dwTimer > duration && m_dwTimer - duration < dwFrameTime)
     {
-        m_dwTimer = duration;
+        SetTimer(duration);
     }
     else if (m_dwTimer <= dwFrameTime)
     {
-        if (m_dwPlaySoundFlags & 4)
+        if (GetPlaySoundFlags() & 4)
         {
             if (duration + m_dwTimer <= dwFrameTime)
-                m_dwTimer = duration - ((dwFrameTime - m_dwTimer) % duration);
+                nextTime = duration - ((dwFrameTime - m_dwTimer) % duration);
             else
-                m_dwTimer = duration - dwFrameTime + m_dwTimer;
+                nextTime = duration + m_dwTimer - dwFrameTime;
+            SetTimer(nextTime);
         }
         else
         {
-            m_dwTimer = 0;
+            SetTimer(0);
         }
     }
     else if (m_nNumCollisions != 1)
     {
-        m_dwTimer -= dwFrameTime;
+        SetTimer(m_dwTimer - dwFrameTime);
     }
 
     if (m_dwTimer == 0 && !(m_dwPlaySoundFlags & 4))
@@ -726,8 +735,8 @@ DRESULT CSoundInstance::SetSample(void *hSample)
     AIL_lock();
     GetSoundMgr()->LinkSampleSoundInstance(m_hSample, this);
     AIL_init_sample(m_hSample);
-    AIL_set_sample_type(m_hSample, m_pSoundBuffer->m_nSampleType, 0);
-    AIL_set_sample_playback_rate(m_hSample, m_pSoundBuffer->m_WaveFormat.nSamplesPerSec);
+    AIL_set_sample_type(m_hSample, m_pSoundBuffer->GetSampleType(), 0);
+    AIL_set_sample_playback_rate(m_hSample, m_pSoundBuffer->GetPlaybackRate());
     AIL_register_EOS_callback(m_hSample, reinterpret_cast<void *>(EOSSampleCallback));
     AIL_set_sample_pan(m_hSample, 0x40);
 
@@ -736,10 +745,10 @@ DRESULT CSoundInstance::SetSample(void *hSample)
         AIL_set_sample_reverb(m_hSample, 0.0f, 0.0f, 0.0f);
 
     AIL_set_sample_volume(m_hSample, SoundVolumeToAIL(m_nVolume));
-    if (!(m_pSoundBuffer->m_dwFlags & SOUNDBUFFERFLAG_STREAM))
+    if (!(m_pSoundBuffer->GetSoundBufferFlags() & SOUNDBUFFERFLAG_STREAM))
     {
-        AIL_set_sample_address(m_hSample, m_pSoundBuffer->m_pFileData,
-                               m_pSoundBuffer->m_dwFileSize);
+        AIL_set_sample_address(m_hSample, m_pSoundBuffer->GetSoundData(),
+                               m_pSoundBuffer->GetSoundDataLen());
     }
     AIL_unlock();
     return LT_OK;
@@ -826,16 +835,16 @@ DRESULT CSoundInstance::StartRendering()
 		AIL_unlock();
 	}
 
-	pSoundBuffer = m_pSoundBuffer;
 	m_nNumCollisions = 0;
 
-	pWaveFormat = pSoundBuffer->GetWaveFormat();
+	pWaveFormat = m_pSoundBuffer->GetWaveFormat();
 	if (!pWaveFormat)
 		return LT_ERROR;
 
 	// Handle streaming sounds.
-	if (pSoundBuffer->GetSoundBufferFlags() & SOUNDBUFFERFLAG_STREAM)
+	if (m_pSoundBuffer->GetSoundBufferFlags() & SOUNDBUFFERFLAG_STREAM)
 	{
+		pSoundBuffer = m_pSoundBuffer;
 		GetSoundMgr()->LockThread();
 
 		// If the timer is at the beginning, the first buffer is the preloaded data.
@@ -846,11 +855,11 @@ DRESULT CSoundInstance::StartRendering()
 			if (nBuffer != -1)
 			{
 				AIL_load_sample_buffer(m_hSample, nBuffer, pSoundBuffer->m_pFileData, pSoundBuffer->m_dwDataSize);
-				m_pStream->m_Position = ((CStreamingSoundBuffer*)pSoundBuffer)->m_dwDataStart + m_pStream->m_BufferSize;
+				m_pStream->m_Position = ((CStreamingSoundBuffer*)pSoundBuffer)->GetDataPos() + m_pStream->m_BufferSize;
 			}
 			else
 			{
-				m_pStream->m_Position = ((CStreamingSoundBuffer*)pSoundBuffer)->m_dwDataStart;
+				m_pStream->m_Position = ((CStreamingSoundBuffer*)pSoundBuffer)->GetDataPos();
 			}
 			AIL_unlock();
 		}
@@ -858,9 +867,9 @@ DRESULT CSoundInstance::StartRendering()
 		{
 			// Byte offset into the data, on a block boundary.
 			dwCurPos = (DDWORD)((double)((pSoundBuffer->GetDuration() - m_dwTimer) * pWaveFormat->nAvgBytesPerSec) * 0.001);
-			dwCurPos = ((CStreamingSoundBuffer*)pSoundBuffer)->m_dwDataStart + dwCurPos - (dwCurPos % pWaveFormat->nBlockAlign);
-			if (dwCurPos >= ((CStreamingSoundBuffer*)pSoundBuffer)->m_dwDataStart + pSoundBuffer->m_dwFileSize)
-				dwCurPos = ((CStreamingSoundBuffer*)pSoundBuffer)->m_dwDataStart + pSoundBuffer->m_dwFileSize;
+			dwCurPos = ((CStreamingSoundBuffer*)pSoundBuffer)->GetDataPos() + dwCurPos - (dwCurPos % pWaveFormat->nBlockAlign);
+			if (dwCurPos >= ((CStreamingSoundBuffer*)pSoundBuffer)->GetDataPos() + pSoundBuffer->GetSoundDataLen())
+				dwCurPos = ((CStreamingSoundBuffer*)pSoundBuffer)->GetDataPos() + pSoundBuffer->GetSoundDataLen();
 			m_pStream->m_Position = dwCurPos;
 
 			AIL_lock();
@@ -875,7 +884,7 @@ DRESULT CSoundInstance::StartRendering()
 	else if (m_h3DSample)
 	{
 		// Byte offset into the data, on a block boundary.
-		dwCurPos = (DDWORD)((1.0f - (float)m_dwTimer / (float)pSoundBuffer->GetDuration()) * (float)pSoundBuffer->m_dwFileSize);
+		dwCurPos = (DDWORD)((float)m_pSoundBuffer->GetSoundDataLen() * (1.0f - (float)m_dwTimer / (float)m_pSoundBuffer->GetDuration()));
 		dwCurPos -= dwCurPos % pWaveFormat->nBlockAlign;
 
 		AIL_lock();
@@ -885,7 +894,7 @@ DRESULT CSoundInstance::StartRendering()
 	}
 	else
 	{
-		dwCurPos = pSoundBuffer->GetDuration() - m_dwTimer;
+		dwCurPos = m_pSoundBuffer->GetDuration() - m_dwTimer;
 		AIL_lock();
 		AIL_set_sample_ms_position(m_hSample, dwCurPos);
 		AIL_resume_sample(m_hSample);

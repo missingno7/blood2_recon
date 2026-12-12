@@ -322,7 +322,8 @@
      "_$E3": "0x5ea20",
      "_$E4": "0x5e9f0",
      "??_GCSoundInstance@@UAEPAXI@Z": "0x60080",
-     "?Preupdate@CLocalSoundInstance@@UAEKAAV?$_CVector@M@@@Z": "0x1ec70"
+     "?Preupdate@CLocalSoundInstance@@UAEKAAV?$_CVector@M@@@Z": "0x1ec70",
+     "??_GCAmbientSoundInstance@@UAEPAXI@Z": "0x60080"
     }
    },
    "include_dirs": [
