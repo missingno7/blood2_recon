@@ -1237,6 +1237,7 @@ de_mainworld.obj	?w_GenerateTextureCoordinates@@YAXPAUWorldPoly_t@@@Z	0x1c410	14
 de_mainworld.obj	?w_GetInfoString@@YAKPAVDStream@@PADKPAK@Z	0x1bd80	160	EXACT_MATCH	recon/engine/DE/Common/World/de_mainworld.cpp
 de_mainworld.obj	?w_InitFogTable@@YAXPAUFogTable_t@@PAUWorldBsp_t@@@Z	0x1b080	288	EXACT_MATCH	recon/engine/DE/Common/World/de_mainworld.cpp
 de_mainworld.obj	?w_InitLightTableFromLightObjects@@YAXPAVDStream@@PAUWorldBsp_t@@PAULightTable_t@@@Z	0x1b380	1024	EXACT_MATCH	recon/engine/DE/Common/World/de_mainworld.cpp
+de_mainworld.obj	?w_LightLightTable@@YAXPAV?$_CVector@M@@0MPAULightTable_t@@@Z	0x1b780	816	EXACT_MATCH	recon/engine/DE/Common/World/de_mainworld.cpp
 de_mainworld.obj	?w_LoadWorld@@YAKPAULoadWorldRequest_t@@@Z	0x195c0	1120	EXACT_MATCH	recon/engine/DE/Common/World/de_mainworld.cpp
 de_mainworld.obj	?w_LoadWorldBsp@@YAKPAULoadWorldRequest_t@@PAUMainWorld_t@@HPAPAUWorldBsp_t@@PAK3H@Z	0x19a20	4400	EXACT_MATCH	recon/engine/DE/Common/World/de_mainworld.cpp
 de_mainworld.obj	?w_NodeForIndex@@YAPAUNode_t@@PAUWorldBsp_t@@H@Z	0x1ab50	64	EXACT_MATCH	recon/engine/DE/Common/World/de_mainworld.cpp

@@ -25,7 +25,7 @@
 //   code) and the position of w_ReadClientData (right before its only user) are the context that
 //   makes both images' code; the real header set of the original TU is unknown.
 // Verified (scripts/build_engine.py): Server.dll 27 of 28 EXACT (MatVMul COMDAT open);
-//   Client.exe 28 of 30 EXACT (w_LightLightTable, w_TransformWorldModel open).
+//   Client.exe 29 of 30 EXACT (w_TransformWorldModel open).
 
 #include "bdefs.h"
 #include <string.h>
@@ -831,7 +831,8 @@ static void w_LightLightTable(DVector *pPos, DVector *pColor, float radius, Ligh
 	DVector pt;
 	float radiusSqr, distSqr, scale;
 	DVector newColor;
-	DRGBColor *pData, color;
+	DRGBColor color;
+	DDWORD *pData;
 
 	// OURS: group the radius bounds before the grid conversion, as in Shogo Mac 0x50c90..0x50d68.
 	ranges[0][0] = (int)(((pPos->x - radius) - pTable->m_LookupStart.x) * pTable->m_InvBlockSize.x);
@@ -868,10 +869,14 @@ static void w_LightLightTable(DVector *pPos, DVector *pColor, float radius, Ligh
 					// OURS: normalized distance precedes the subtraction (Shogo Mac 0x50fa8..0x50fb0).
 					scale = 1.0f - ((float)sqrt(distSqr) / radius);
 
-					pData = &pTable->m_pData[x + y*pTable->m_Dims[0] + z*pTable->m_XSizeTimesYSize];
-					color = *pData;
+					// OURS: VC5 view of the four-byte sample. Shogo debug 0x13e46 and
+					// 0x13e06 copy the whole word, preserving the fourth byte.
+					pData = (DDWORD*)&pTable->m_pData[x + y*pTable->m_Dims[0] + z*pTable->m_XSizeTimesYSize];
+					*(DDWORD*)&color = *pData;
 
-					VEC_SET(newColor, color.r, color.g, color.b);
+					newColor.x = color.r;
+					newColor.y = color.g;
+					newColor.z = color.b;
 					VEC_ADDSCALED(newColor, newColor, *pColor, scale);
 
 					newColor.x = DCLAMP(newColor.x, 0.0f, 255.0f);
@@ -881,7 +886,7 @@ static void w_LightLightTable(DVector *pPos, DVector *pColor, float radius, Ligh
 					color.r = (DBYTE)newColor.x;
 					color.g = (DBYTE)newColor.y;
 					color.b = (DBYTE)newColor.z;
-					*pData = color;
+					*pData = *(DDWORD*)&color;
 				}
 			}
 		}
