@@ -1442,6 +1442,7 @@ serverde_impl.obj	?si_FindNamedObjects@@YAPAUObjectList_t@@PAD@Z	0x22ffc	158	EXA
 serverde_impl.obj	?si_FindObjectsTouchingCone@@YAPAUObjectList_t@@PAV?$_CVector@M@@0MM@Z	0x23262	799	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_FindObjectsTouchingSphere@@YAPAUObjectList_t@@PAV?$_CVector@M@@M@Z	0x2309a	153	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_FormatString@@YAPAUHSTRING_t@@HZZ	0x24125	88	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
+serverde_impl.obj	?si_GetAttachedModelNodeTransform@@YAKPAUHATTACHMENT_t@@PADPAV?$_CVector@M@@PAUDRotation_t@@@Z	0x249e6	645	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_GetBlockingPriority@@YAEPAVDObject@@@Z	0x252cd	15	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_GetClass@@YAPAUHCLASS_t@@PAD@Z	0x22db1	49	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_GetClientID@@YAKPAUHCLIENT_t@@@Z	0x24318	20	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
@@ -1557,6 +1558,7 @@ serverde_impl.obj	?si_SetSkyDef@@YAKPAUSkyDef_t@@@Z	0x24018	40	EXACT_MATCH	recon
 serverde_impl.obj	?si_SetupRotationAroundPoint@@YAXPAUDMatrix@@PAUDRotation_t@@PAV?$_CVector@M@@@Z	0x245d5	87	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_SetupServerDE@@YAXPAVServerDE@@@Z	0x2276e	1566	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_TeleportObject@@YAKPAVDObject@@PAV?$_CVector@M@@@Z	0x25282	75	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
+serverde_impl.obj	?si_TiltToPlane@@YAXPAVDObject@@PAV?$_CVector@M@@@Z	0x25322	387	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_UpdateSessionName@@YAKPBD@Z	0x22695	21	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?sm_AllocateObjectOfClass@@YAPAUBaseClass_t@@PAVCServerMgr@@PAUClassDef_t@@@Z	0x19ea	50	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?sm_DeleteObjectOfClass@@YAXPAVCServerMgr@@PAUClassDef_t@@PAUBaseClass_t@@@Z	0x23c27	40	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp

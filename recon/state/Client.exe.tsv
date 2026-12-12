@@ -2157,6 +2157,7 @@ serverde_impl.obj	?si_SetSkyDef@@YAKPAUSkyDef_t@@@Z	0x51bd0	48	EXACT_MATCH	recon
 serverde_impl.obj	?si_SetupRotationAroundPoint@@YAXPAUDMatrix@@PAUDRotation_t@@PAV?$_CVector@M@@@Z	0x522c0	112	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_SetupServerDE@@YAXPAVServerDE@@@Z	0x4fcd0	1568	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_TeleportObject@@YAKPAVDObject@@PAV?$_CVector@M@@@Z	0x53f00	80	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
+serverde_impl.obj	?si_TiltToPlane@@YAXPAVDObject@@PAV?$_CVector@M@@@Z	0x54080	448	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	?si_UpdateSessionName@@YAKPBD@Z	0x4fbd0	32	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	_$E1	0x4e3d0	16	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
 serverde_impl.obj	_$E2	0x4e3c0	16	EXACT_MATCH	recon/engine/DE/MiniServ/serverde_impl.cpp
