@@ -1374,6 +1374,7 @@ effects.obj	?Warble_Init@@YAPAXPAUSurfaceData_t@@HPAPAD@Z	0x23000	96	EXACT_MATCH
 effects.obj	?Warble_Term@@YAXPAX@Z	0x23110	16	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?ee_InitSurfaceEffects@@YAXPAVCClientMgr@@@Z	0x23120	48	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?ee_TermSurfaceEffects@@YAXPAVCClientMgr@@@Z	0x23150	48	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
+effects.obj	?se_CreateData@@YAPAUSEData@@PAUSurfaceData_t@@HHPAPAD@Z	0x22af0	352	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 effects.obj	?se_FreeData@@YAXPAX@Z	0x22d20	32	EXACT_MATCH	recon/engine/units/engine_avp2/effects.cpp
 engine_vars.obj	?GetEngineVars@@YAPAUDEEngineVar@@XZ	0x231e0	16	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp
 engine_vars.obj	?GetNumEngineVars@@YAHXZ	0x231f0	16	EXACT_MATCH	recon/engine/DE/Shared/engine_vars.cpp

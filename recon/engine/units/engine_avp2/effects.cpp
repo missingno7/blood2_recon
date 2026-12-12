@@ -32,9 +32,9 @@ SEData *se_CreateData(SurfaceData *pSurfaceData, int bSetOrigin, int argc, char 
     DVector vMin, vMax;
 
     pData = (SEData *)dalloc_z(0x40);
-    pData->m_P = pSurfaceData->P;
-    pData->m_Q = pSurfaceData->Q;
-    pData->m_Normal.Init();
+    VEC_COPY(pData->m_P, pSurfaceData->P);
+    VEC_COPY(pData->m_Q, pSurfaceData->Q);
+    VEC_INIT(pData->m_Normal);
 
     if (bSetOrigin && argc > 0)
     {
@@ -42,10 +42,9 @@ SEData *se_CreateData(SurfaceData *pSurfaceData, int bSetOrigin, int argc, char 
         {
             if (toupper(argv[0][0]) == 'C')
             {
-                pSurfaceData->O = vMax - vMin;
-                pSurfaceData->O.x = pSurfaceData->O.x * 0.5f + vMin.x;
-                pSurfaceData->O.y = pSurfaceData->O.y * 0.5f + vMin.y;
-                pSurfaceData->O.z = pSurfaceData->O.z * 0.5f + vMin.z;
+                VEC_SUB(pSurfaceData->O, vMax, vMin);
+                VEC_MULSCALAR(pSurfaceData->O, pSurfaceData->O, 0.5f);
+                VEC_ADD(pSurfaceData->O, pSurfaceData->O, vMin);
             }
             else
             {
@@ -56,7 +55,7 @@ SEData *se_CreateData(SurfaceData *pSurfaceData, int bSetOrigin, int argc, char 
         }
     }
 
-    pData->m_O = pSurfaceData->O;
+    VEC_COPY(pData->m_O, pSurfaceData->O);
     return pData;
 }
 
