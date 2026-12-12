@@ -23,6 +23,18 @@ struct ClientPredictionData
 };
 typedef char ClientPredictionData_size_3c[(sizeof(ClientPredictionData)==0x3c)?1:-1];
 
+// OURS: partial DObject view. The LT1 position and rotation are at +0x38
+// and +0x44. Client prediction data occupies +0xe0..+0x11b (Talon cd).
+// Shogo Mac pd_Update uses the same object base for all three.
+struct PredictionObjectView
+{
+    BYTE m_Unk_00[0x38];
+    DVector m_Pos;
+    DRotation m_Rotation;
+    BYTE m_Unk_54[0xe0 - 0x54];
+    ClientPredictionData cd;
+};
+
 extern int g_bPrediction; // native 4902b4; AVP2 source name, actual defining TU remains unrecovered.
 static float g_fServerPeriodMultiplier = 1.1f; // native 4891e4
 void cm_MoveObject(CClientMgr*, DObject*, DVector*, BOOL);
@@ -44,7 +56,7 @@ void pd_OnObjectMove(CClientShell *pShell, DObject *pObject, DVector *pNewPos,
 {
     CClientMgr *pClientMgr = pShell->m_pClientMgr;
     ClientShellDE *pClientShell = pClientMgr->m_pClientShell;
-    ClientPredictionData *pData = (ClientPredictionData *)((BYTE *)pObject + 0xe0);
+    ClientPredictionData *pData = &((PredictionObjectView *)pObject)->cd;
 
     if (g_bPrediction)
     {
@@ -84,7 +96,7 @@ void pd_OnObjectRotate(CClientShell *pShell, DObject *pObject, DRotation *pNewRo
 {
     CClientMgr *pClientMgr = pShell->m_pClientMgr;
     ClientShellDE *pClientShell = pClientMgr->m_pClientShell;
-    ClientPredictionData *pData = (ClientPredictionData *)((BYTE *)pObject + 0xe0);
+    ClientPredictionData *pData = &((PredictionObjectView *)pObject)->cd;
 
     if (g_bPrediction)
     {
@@ -124,7 +136,7 @@ void pd_Update(CClientShell *pShell)
 {
     float timeDelta, curTime, fTimeLeft, fParam;
     DLink *pCur;
-    DObject *pObj;
+    PredictionObjectView *pObj;
     DVector newPos;
     DRotation rRot;
     ClientShellDE *pClientShell = pShell->m_pClientMgr->m_pClientShell;
@@ -141,42 +153,40 @@ void pd_Update(CClientShell *pShell)
         pCur = pShell->m_MovingObjects.m_pNext;
         while(pCur != &pShell->m_MovingObjects)
         {
-            pObj = (DObject*)pCur->m_pData;
+            pObj = (PredictionObjectView*)pCur->m_pData;
             pCur = pCur->m_pNext;
-            ClientPredictionData *pData = (ClientPredictionData*)((BYTE*)pObj+0xe0);
-            fTimeLeft = DMIN(pData->m_fMoveAccumulatedTime, timeDelta);
-            fParam = fTimeLeft / pData->m_fMoveAccumulatedTime;
-            VEC_LERP(newPos, pObj->m_Pos, pData->m_LastUpdatePosServer, fParam);
+            fTimeLeft = DMIN(pObj->cd.m_fMoveAccumulatedTime, timeDelta);
+            fParam = fTimeLeft / pObj->cd.m_fMoveAccumulatedTime;
+            VEC_LERP(newPos, pObj->m_Pos, pObj->cd.m_LastUpdatePosServer, fParam);
             pClientShell->OnObjectMove(pClientShell, (HLOCALOBJ)pObj, FALSE, &newPos);
-            cm_MoveObject(pShell->m_pClientMgr, pObj, &newPos, TRUE);
-            pData->m_fMoveAccumulatedTime -= fTimeLeft;
-            if(pData->m_fMoveAccumulatedTime <= 0.0f)
+            cm_MoveObject(pShell->m_pClientMgr, (DObject*)pObj, &newPos, TRUE);
+            pObj->cd.m_fMoveAccumulatedTime -= fTimeLeft;
+            if(pObj->cd.m_fMoveAccumulatedTime <= 0.0f)
             {
-                VEC_COPY(pData->m_LastUpdatePosServer, pObj->m_Pos);
-                pData->m_fMoveAccumulatedTime = 0.0f;
-                dl_Remove(&pData->m_MovingLink);
-                dl_TieOff(&pData->m_MovingLink);
+                VEC_COPY(pObj->cd.m_LastUpdatePosServer, pObj->m_Pos);
+                pObj->cd.m_fMoveAccumulatedTime = 0.0f;
+                dl_Remove(&pObj->cd.m_MovingLink);
+                dl_TieOff(&pObj->cd.m_MovingLink);
             }
         }
 
         pCur = pShell->m_RotatingObjects.m_pNext;
         while(pCur != &pShell->m_RotatingObjects)
         {
-            pObj = (DObject*)pCur->m_pData;
+            pObj = (PredictionObjectView*)pCur->m_pData;
             pCur = pCur->m_pNext;
-            ClientPredictionData *pData = (ClientPredictionData*)((BYTE*)pObj+0xe0);
-            fTimeLeft = DMIN(pData->m_fRotAccumulatedTime, timeDelta);
-            fParam = fTimeLeft / pData->m_fRotAccumulatedTime;
-            quat_Slerp((float*)&rRot, (float*)&pObj->m_Rotation, (float*)&pData->m_rLastUpdateRotServer, fParam);
+            fTimeLeft = DMIN(pObj->cd.m_fRotAccumulatedTime, timeDelta);
+            fParam = fTimeLeft / pObj->cd.m_fRotAccumulatedTime;
+            quat_Slerp((float*)&rRot, (float*)&pObj->m_Rotation, (float*)&pObj->cd.m_rLastUpdateRotServer, fParam);
             pClientShell->OnObjectRotate(pClientShell, (HLOCALOBJ)pObj, FALSE, &rRot);
-            cm_RotateObject(pShell->m_pClientMgr, pObj, &rRot);
-            pData->m_fRotAccumulatedTime -= fTimeLeft;
-            if(pData->m_fRotAccumulatedTime <= 0.0f)
+            cm_RotateObject(pShell->m_pClientMgr, (DObject*)pObj, &rRot);
+            pObj->cd.m_fRotAccumulatedTime -= fTimeLeft;
+            if(pObj->cd.m_fRotAccumulatedTime <= 0.0f)
             {
-                ROT_COPY(pData->m_rLastUpdateRotServer, pObj->m_Rotation);
-                pData->m_fRotAccumulatedTime = 0.0f;
-                dl_Remove(&pData->m_RotatingLink);
-                dl_TieOff(&pData->m_RotatingLink);
+                ROT_COPY(pObj->cd.m_rLastUpdateRotServer, pObj->m_Rotation);
+                pObj->cd.m_fRotAccumulatedTime = 0.0f;
+                dl_Remove(&pObj->cd.m_RotatingLink);
+                dl_TieOff(&pObj->cd.m_RotatingLink);
             }
         }
     }

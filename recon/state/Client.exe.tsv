@@ -1748,6 +1748,7 @@ polygrid.obj	?pg_Term@@YAXPAUPolyGrid_t@@@Z	0x43cd0	80	EXACT_MATCH	recon/engine/
 predict.obj	?pd_InitialServerUpdate@@YAXPAVCClientShell@@M@Z	0x43d20	48	EXACT_MATCH	recon/engine/units/engine_avp2/predict.cpp
 predict.obj	?pd_OnObjectMove@@YAXPAVCClientShell@@PAVDObject@@PAV?$_CVector@M@@HH@Z	0x43d50	384	EXACT_MATCH	recon/engine/units/engine_avp2/predict.cpp
 predict.obj	?pd_OnObjectRotate@@YAXPAVCClientShell@@PAVDObject@@PAUDRotation_t@@HH@Z	0x43ed0	368	EXACT_MATCH	recon/engine/units/engine_avp2/predict.cpp
+predict.obj	?pd_Update@@YAXPAVCClientShell@@@Z	0x44040	912	EXACT_MATCH	recon/engine/units/engine_avp2/predict.cpp
 ratetracker.obj	??0RateTracker@@QAE@XZ	0x443d0	32	EXACT_MATCH	recon/libs/ratetracker/ratetracker.cpp
 ratetracker.obj	?Cycle@RateTracker@@QAEXXZ	0x44430	32	EXACT_MATCH	recon/libs/ratetracker/ratetracker.cpp
 ratetracker.obj	?Update@RateTracker@@QAEXM@Z	0x443f0	64	EXACT_MATCH	recon/libs/ratetracker/ratetracker.cpp
