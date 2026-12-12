@@ -315,6 +315,68 @@ def _count(hay, needle):
 REASONS = collections.Counter()
 
 
+def _fixed_coff_literals(orig, new, rn, ro, size, name, owner, syms, sites):
+    """Prove false positives in the range scanner on a stripped, fixed-base image.
+
+    The SP3 CRT uses 4 MiB as both a size and a pointer increment (SBHEAP.C).
+    Require a complete matching COFF contribution and independently resolve every
+    DIR32 through the MAP. Only non-relocated dwords in that exact contribution
+    can be literals. No proof is inferred from numeric equality with ImageBase.
+    """
+    import os
+    from pathlib import Path
+    if (new.relocs or orig.relocs or new.base != orig.base or rn != ro or
+            not (new.pe.FILE_HEADER.Characteristics & orig.pe.FILE_HEADER.Characteristics & 1)):
+        return set()
+    lib, _, obj = owner.lower().partition(':')
+    if lib != 'libcmt' or not obj.endswith('.obj'):
+        return set()
+    archive = Path(os.environ.get('B2_TOOLS') or r'C:\tools') / 'msvc5_sp3/VC/LIB/LIBCMT.LIB'
+    try:
+        data = archive.read_bytes()
+    except OSError:
+        return set()
+    if hashlib.sha256(data).hexdigest() != '200eb3e8aa6744fdd6dc1726911e16c58ee4d25b338f4677e8621f334aa280b3':
+        return set()
+    import coff
+    members = [body for path, body in coff.read_archive(data)
+               if path.replace('\\', '/').split('/')[-1].lower() == obj]
+    if len(members) != 1:
+        return set()
+    unit = coff.CoffObj(members[0])
+    defs = [s for s in unit.defined() if s['name'] == name and s['class'] == 2 and
+            s['type'] == 32 and s['value'] == 0]
+    if len(defs) != 1 or unit.machine != 0x14c:
+        return set()
+    index = defs[0]['section'] - 1
+    section = unit.sections[index]
+    if not section['flags'] & 0x20 or section['size'] != size or not section['nreloc']:
+        return set()
+    addresses = collections.defaultdict(set)
+    for rva, symbol, _ in syms:
+        addresses[symbol].add(rva)
+    if addresses[name] != {rn}:
+        return set()
+    symbols = {s['index']: s['name'] for s in unit.symbols}
+    code = bytearray(unit.section_data(index))
+    covered = set()
+    for off, sym, typ in unit.relocs(index):
+        if typ != 6 or off + 4 > size or covered.intersection(range(off, off + 4)):
+            return set()
+        targets = addresses[symbols[sym]]
+        if len(targets) != 1:
+            return set()
+        target = next(iter(targets)) + struct.unpack_from('<I', code, off)[0]
+        if (off, target, 'abs') not in sites or new.base + target > 0xffffffff:
+            return set()
+        struct.pack_into('<I', code, off, new.base + target)
+        covered.update(range(off, off + 4))
+    if code != new.get(rn, size) or code != orig.get(ro, size):
+        return set()
+    return {off for off, _, kind in sites if kind == 'abs' and off + 4 <= size
+            and covered.isdisjoint(range(off, off + 4))}
+
+
 def verify_targets(orig, new, res, mapfile):
     """Strict classification (docs/GOALS.md section 6; masked equality is never a match).
     Every address operand of a located function must resolve to the *corresponding* target:
@@ -342,6 +404,10 @@ def verify_targets(orig, new, res, mapfile):
             continue
         sn = _sites(new, rn, size, md)
         so = {k: (to, kind) for k, to, kind in _sites(orig, ro, size, md)}
+        literals = set()
+        if (cls == 'SAME_ADDR_EXACT' and srva and
+                any(kind == 'abs' and tn < srva[0] for _, tn, kind in sn)):
+            literals = _fixed_coff_literals(orig, new, rn, ro, size, name, obj, syms, sn)
         unver, amb, refs = 0, int(ident[rn] == 'ambiguous'), []
         for k, tn, kind in sn:
             if k not in so or so[k][1] != kind:
@@ -353,7 +419,11 @@ def verify_targets(orig, new, res, mapfile):
                 continue
             i = bisect.bisect_right(srva, tn) - 1
             if i < 0:
-                unver += 1; continue
+                if k in literals and tn == to:
+                    REASONS['coff-proven-literal'] += 1
+                else:
+                    unver += 1
+                continue
             s_rva, s_name, s_sec = syms[i]
             off = tn - s_rva
             if s_rva in located:                 # a located function (or code inside it)

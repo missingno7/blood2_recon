@@ -262,6 +262,9 @@ def main(argv):
         lflags.append('/implib:' + os.path.join(objdir, os.path.splitext(outname)[0] + '.lib'))
     if a.map:
         lflags.append('/map:' + os.path.join(out, os.path.splitext(outname)[0] + '.map'))
+    # The original server and CShell Rich records put unmarked input before CVTRES.
+    # Group resources last at link time only. Preserve relative order within both groups.
+    objs.sort(key=lambda path: path.lower().endswith('.res'))
     rsp = os.path.join(out, 'link.rsp')
     with open(rsp, 'w') as g:
         g.write(' '.join(lflags + ['/out:"%s"' % target]) + '\n')

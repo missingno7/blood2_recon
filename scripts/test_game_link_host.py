@@ -32,11 +32,10 @@ class GameLinkHostTests(unittest.TestCase):
         self.addCleanup(pins.stop)
 
     def test_target_defaults_and_linker_overrides(self):
-        historical = {'object_2.1', 'object_nm', 'blood2sv_2.1', 'b2nmsrv_nm'}
+        # Every game project uses the historical host since the 2026-12-12 end condition was met.
         for name, project, *_ in TARGETS:
             with self.subTest(target=name):
-                expected = 'vc5-sp3' if name in historical else 'stock'
-                self.assertEqual(build.game_link_host(project, 'msvc5_sp3', self.env), expected)
+                self.assertEqual(build.game_link_host(project, 'msvc5_sp3', self.env), 'vc5-sp3')
                 self.assertEqual(build.game_link_host(project, 'msvc5_sp3', self.env, stock=True), 'stock')
                 self.assertEqual(build.game_link_host(project, 'msvc5_sp2', self.env), 'stock')
                 self.assertEqual(build.game_link_host(project, 'msvc5_sp3', dict(self.env, B2_LINK_DIR='overlay')), 'stock')
