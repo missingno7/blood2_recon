@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":["impl_common.obj!?ic_ReadCompressWorldPosition@@YAXPAVCPacket@@PAV?$_CVector@M@@PAUMainWorld_t@@@Z"],"losses":[]},"Server.dll":{"gains":["impl_common.obj!?ic_GetFileList@@YAPAUFileEntry_t@@PAPAXHPAD@Z"],"losses":[]}}}

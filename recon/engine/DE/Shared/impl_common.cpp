@@ -34,7 +34,6 @@
 // The order affects VC5 operand selection in both the math headers and the TU bodies.
 #define __LT1_PACKET_MEMBERS__
 #include <stddef.h>
-#include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -981,14 +980,15 @@ void ic_ReadCompressWorldPosition(CPacket *pPacket, DVector *pPos, MainWorld *pW
 	vPercent[1] = (float)pos[1] / 65536.0f;
 	vPercent[2] = (float)pos[2] / 65536.0f;
 
-	// OURS: VEC_INDEX inferred from the three pairs of separate minimum loads
-	// in Server 0xfea7 and the matching component accesses in Client 0x2a6c0.
-	VEC_INDEX(*pPos, 0) = VEC_INDEX(pWorld->m_ExtentsMin, 0) +
-		(VEC_INDEX(pWorld->m_ExtentsMax, 0) - VEC_INDEX(pWorld->m_ExtentsMin, 0)) * vPercent[0];
-	VEC_INDEX(*pPos, 1) = VEC_INDEX(pWorld->m_ExtentsMin, 1) +
-		(VEC_INDEX(pWorld->m_ExtentsMax, 1) - VEC_INDEX(pWorld->m_ExtentsMin, 1)) * vPercent[1];
-	VEC_INDEX(*pPos, 2) = VEC_INDEX(pWorld->m_ExtentsMin, 2) +
-		(VEC_INDEX(pWorld->m_ExtentsMax, 2) - VEC_INDEX(pWorld->m_ExtentsMin, 2)) * vPercent[2];
+	// OURS: VEC_INDEX reproduces the separate minimum loads on Server.
+	// VEC_SET supplies the three float casts inferred from Client scheduling.
+	VEC_SET(*pPos,
+		VEC_INDEX(pWorld->m_ExtentsMin, 0) +
+			(VEC_INDEX(pWorld->m_ExtentsMax, 0) - VEC_INDEX(pWorld->m_ExtentsMin, 0)) * vPercent[0],
+		VEC_INDEX(pWorld->m_ExtentsMin, 1) +
+			(VEC_INDEX(pWorld->m_ExtentsMax, 1) - VEC_INDEX(pWorld->m_ExtentsMin, 1)) * vPercent[1],
+		VEC_INDEX(pWorld->m_ExtentsMin, 2) +
+			(VEC_INDEX(pWorld->m_ExtentsMax, 2) - VEC_INDEX(pWorld->m_ExtentsMin, 2)) * vPercent[2]);
 }
 
 

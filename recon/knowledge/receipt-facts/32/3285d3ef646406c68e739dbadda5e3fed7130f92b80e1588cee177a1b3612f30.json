@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"attempts":1,"distinct_outputs":0,"falsifier":{"__warm_fact__":"2ce25b5a4faab2c38b8a3819448fb40346bb9c656174679eba4a62db3863dcea"},"prediction":{"__warm_fact__":"451f799e1d1c28e689fbbc6c2bf0fd12da7784d7804507777c177a3f1ffeaf34"},"refs":["recon/results/20261212T164122820594Z-astra-vc5ctx-bb3b686962e0.json"],"verdict":"inconclusive"}}

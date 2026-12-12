@@ -859,6 +859,7 @@ impl_common.obj	?ic_FindModelNode@@YAHPAUModel_t@@PADPAK@Z	0xf39c	67	EXACT_MATCH
 impl_common.obj	?ic_FreeFileList@@YAXPAUFileEntry_t@@@Z	0x10a3a	27	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_FreeString@@YAXPAUHSTRING_t@@@Z	0x108c7	18	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_GetAnimIndex@@YAKPAVDObject@@PAD@Z	0x1088f	56	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
+impl_common.obj	?ic_GetFileList@@YAPAUFileEntry_t@@PAPAXHPAD@Z	0x108d9	312	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_GetModelNodeHideStatus@@YAKPAVDObject@@PAD1@Z	0x1067b	169	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_GetModelNodeName@@YAKPAVDObject@@KPADK@Z	0x10601	122	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_GetModelNodeTransform@@YADPAVDObject@@PADPAV?$_CVector@M@@PAUDRotation_t@@@Z	0xf7a8	79	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp

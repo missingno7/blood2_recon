@@ -1441,6 +1441,7 @@ impl_common.obj	?ic_GetRotationVectorsFromMatrix@@YAXPAUDMatrix@@PAV?$_CVector@M
 impl_common.obj	?ic_InterpolateRotation@@YAKPAUDRotation_t@@00M@Z	0x29150	320	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_Random@@YAMMM@Z	0x2c2d0	48	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_ReadCompressVector@@YAXPAVCPacket@@PAV?$_CVector@M@@@Z	0x2a160	672	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
+impl_common.obj	?ic_ReadCompressWorldPosition@@YAXPAVCPacket@@PAV?$_CVector@M@@PAUMainWorld_t@@@Z	0x2a6c0	512	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_ReadYRotation@@YAXPAVCPacket@@PAUDRotation_t@@@Z	0x2b9b0	176	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_ReallyWriteCompressRotation@@YAXPAVCPacket@@PAUCompRot@@@Z	0x2ac10	800	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
 impl_common.obj	?ic_ReallyWriteCompressWorldPosition@@YAXPAVCPacket@@PAUCompWorldPos@@@Z	0x2a480	528	EXACT_MATCH	recon/engine/DE/Shared/impl_common.cpp
