@@ -549,6 +549,7 @@ ServerMgr.obj	?GetSoundData@CServerMgr@@QAEPAVCSoundData@@PAUUsedFile_t@@@Z	0x57
 ServerMgr.obj	?HandleCommandChanges@CServerMgr@@QAEXPAUClient_t@@PAEH@Z	0x57730	96	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?Init@CServerMgr@@QAEHXZ	0x55330	1120	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z	0x102c0	192	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
+ServerMgr.obj	?Insert@?$CMoArray@PAVCBaseDriver@@VDefaultCache@@@@QAEHKABQAVCBaseDriver@@@Z	0x21280	208	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?Listen@CServerMgr@@QAEHPAD0@Z	0x55b50	80	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?LoadWorld@CServerMgr@@QAEKPAVDStream@@PAD@Z	0x56700	272	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?PreUpdateObjects@CServerMgr@@QAEXXZ	0x55e40	560	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
@@ -558,6 +559,7 @@ ServerMgr.obj	?SetGameInfo@CServerMgr@@QAEXPAXK@Z	0x55d90	80	EXACT_MATCH	recon/e
 ServerMgr.obj	?SetupGlobals@CServerMgr@@QAEXXZ	0x566b0	32	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?SetupPacket@CServerMgr@@QAEXPAVCPacket@@@Z	0x58960	16	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?Term@CServerMgr@@QAEXXZ	0x55790	800	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
+ServerMgr.obj	?TransferNetDriver@CServerMgr@@QAEHPAVCBaseDriver@@@Z	0x55ba0	336	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?UntouchAllSoundData@CServerMgr@@QAEXXZ	0x57f10	48	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?Update@CServerMgr@@QAEHJM@Z	0x562c0	1008	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp
 ServerMgr.obj	?UpdateSounds@CServerMgr@@QAEXM@Z	0x561d0	64	EXACT_MATCH	recon/engine/DE/MiniServ/ServerMgr.cpp

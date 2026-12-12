@@ -175,6 +175,9 @@ public:
     DRESULT     GetSessionList(NetSession* &pListHead, char *pInfo);   // Client.exe 0x3ee20 (S) [clientde_impl ci_GetSessionList]
     DRESULT     FreeSessionList(NetSession *pListHead);             // Client.exe 0x3ee50 (S) [clientde_impl ci_FreeSessionList]
 #endif
+#ifdef __SERVERMGR_LOCAL_DRIVER_API__ // OURS: local-driver API view used by CServerMgr::TransferNetDriver.
+    void        SetMainDriver(CBaseDriver *pDriver) { m_pMainDriver = pDriver; }
+#endif
     void        RemoveDriver(CBaseDriver *pDriver);                 // 0x18e50 [STRICT] (S)
     void        Disconnect(CBaseConn *id, int reason);              // 0x18ea6 [STRICT] (S)
 #ifdef __NETMGR_DRIVER_CALLS__  // OURS: TU-context guard -- declared only for the driver TUs that call them

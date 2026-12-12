@@ -505,8 +505,8 @@ BOOL CServerMgr::Listen(char *pDriverInfo, char *pListenInfo)
 }
 
 // Client.exe 0x55ba0, 321 bytes (Shogo Mac TransferNetDriver__10CServerMgrFP11CBaseDriver follows Listen): a local
-// game moves the client's driver into the server's net manager (ClientShell.cpp). AVP2 servermgr.cpp; the Mac
-// CNetMgr::SetMainDriver is an inline member there, written here as its assignment.
+// game moves the client's driver into the server's net manager (ClientShell.cpp). AVP2 servermgr.cpp and
+// Shogo Mac 0x2140c call CNetMgr::SetMainDriver (0x2147c).
 BOOL CServerMgr::TransferNetDriver(CBaseDriver *pDriver)
 {
     uint32 index;
@@ -516,7 +516,7 @@ BOOL CServerMgr::TransferNetDriver(CBaseDriver *pDriver)
         pDriver->m_pNetMgr->m_Drivers.Remove(index);
 
     m_NetMgr.m_Drivers.Append(pDriver);
-    m_NetMgr.m_pMainDriver = pDriver;
+    m_NetMgr.SetMainDriver(pDriver);
     pDriver->m_pNetMgr = &m_NetMgr;
     return TRUE;
 }
