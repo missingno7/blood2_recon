@@ -1071,6 +1071,7 @@ collision.obj	?ClipBoxIntoTree2@@YAHGPAUCollideInfo@@H@Z	0x13c00	2304	EXACT_MATC
 collision.obj	?CollideWithWorld@@YAXPAUCollideRequest@@PAUCollideInfo@@@Z	0x132d0	1072	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp
 collision.obj	?DoInterObjectCollisionResponse@@YAXPAVSMoveAbstract@@PAVDObject@@1PAV?$_CVector@M@@M@Z	0x14cb0	640	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp
 collision.obj	?DoObjectCollisionResponse@@YAXPAVCollisionInfo@@PAUCollideInfo@@PAVDObject@@2PAUNode_t@@@Z	0x14af0	448	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp
+collision.obj	?DoPointCollision@@YAXPAUCollideRequest@@PAUCollideInfo@@@Z	0x130c0	528	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp
 collision.obj	?DoesBoxIntersectBSP@@YAHPAUNode_t@@PAV?$_CVector@M@@1@Z	0x12c90	880	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp
 collision.obj	?FitIntoPushawayPlanes@@YAXXZ	0x14500	640	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp
 collision.obj	?ReallyClassifyPointsGeneric@@YAHPAUClassifyPoints@@@Z	0x12440	176	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp

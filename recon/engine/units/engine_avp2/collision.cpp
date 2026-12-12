@@ -44,8 +44,6 @@
 // in servermgr_lt1.h (A).
 // ------------------------------------------------------------------ //
 
-struct MoveState;
-
 class DObject
 {
 public:
@@ -63,6 +61,11 @@ public:
 };
 
 #define IFLAG_APPLYPHYSICS	(1<<6)	// (A)
+
+// OURS: the movement and physics interfaces correspond to the descendant
+// collision unit's moveobject.h and iltphysics.h. SetupBP needs DObject above.
+#include "moveobject.h"
+#include "physics_lt.h"
 
 // The movement abstraction (SMoveAbstract.cpp; slot order of the Shogo Linux vtable).
 class SMoveAbstract
@@ -185,6 +188,10 @@ BOOL ClipPolyIntoBox(WorldPoly *pPoly);
 
 void DoObjectCollisionResponse(CollisionInfo *pCollisionInfo, CollideInfo *pInfo,
 	DObject *pObj, DObject *pWorldObj, Node_t *pNode);
+
+// OURS: paired declarations as in AVP2 collision.h, LT1 types from the matching definitions.
+void DoInterObjectCollisionResponse(SMoveAbstract *pAbstract,
+	DObject *pObj1, DObject *pObj2, DVector *pPlane, float fPlaneDist);
 
 #define IMPULSE_TIME_CONSTANT	0.01f
 #define EXTRA_PENETRATION_ADD	0.05f
@@ -908,13 +915,13 @@ static BOOL ClipBoxIntoTree2(D_WORD iRoot, CollideInfo *pInfo, BOOL bPushOffInte
 // movement up onto them.
 static void StairStepCollide2(D_WORD iRoot, CollideInfo *pInfo)
 {
+	int i;
 	D_WORD stack[PBLOCK_STACK_SIZE], *pStackPos;
 	PBlockNode *pBN;
 	Node *pRoot;
 	DPlane *pPlane;
 	DVector min, max, move;
 	float dot, minDist;
-	int i;
 
 	pStackPos = stack;
 	for (;;)
@@ -1091,12 +1098,15 @@ BOOL DoesBoxIntersectBSP(Node *pRoot, DVector *pMin, DVector *pMax)
 // Does a point collision (FLAG_POINTCOLLIDE): moves the point back to what the movement hits.
 void DoPointCollision(CollideRequest *pRequest, CollideInfo *pInfo)
 {
-	int i;
-	DVector intersectPt, dir;
+	// OURS: local order inferred. Shogo debug 0x84cc constructs dir, then
+	// intersectPt and intersectPlane. The non-slide path divides t at 0x8709.
+	float t;
+	DVector dir, intersectPt;
 	DPlane intersectPlane;
 	IntersectRequest iRequest;
 	Node *pNode;
-	float dist, t;
+	float dist;
+	int i;
 	BOOL bHit;
 
 	VEC_COPY(pInfo->m_FinalPos, pRequest->m_NewPos);
@@ -1130,8 +1140,8 @@ void DoPointCollision(CollideRequest *pRequest, CollideInfo *pInfo)
 					else
 					{
 						VEC_SUB(dir, pInfo->m_FinalPos, pRequest->m_OriginalPos);
-						t = ((pNode->m_pPlane->m_Dist + 0.1f) - VEC_DOT(pNode->m_pPlane->m_Normal, pRequest->m_OriginalPos)) /
-							VEC_DOT(pNode->m_pPlane->m_Normal, dir);
+						t = (pNode->m_pPlane->m_Dist + 0.1f) - VEC_DOT(pNode->m_pPlane->m_Normal, pRequest->m_OriginalPos);
+						t /= VEC_DOT(pNode->m_pPlane->m_Normal, dir);
 						VEC_ADDSCALED(pInfo->m_FinalPos, pRequest->m_OriginalPos, dir, t);
 					}
 
