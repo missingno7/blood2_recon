@@ -2,7 +2,7 @@
 
 Usage:
   python scripts/build.py PROJECT CONFIG [--tc msvc5_sp3] [--dx dx6sdk] [--src DIR] [--jobs N]
-                          [--only NAME.cpp] [--no-link] [--serial-pch] [--map]
+                          [--only NAME.cpp] [--no-link] [--stock-link-host] [--map]
 
   PROJECT: cshell | object | cres | serv
   CONFIG:  dsp configuration short name, e.g. "Release", "Release AddOn"
@@ -20,7 +20,8 @@ one per distinct source file), and compiling while creating an automatic PCH shi
 /Fo, /Fp redirect into build/.
 Outputs go to build/<tc>/<project>/<config>/ ; nothing is written under assets/.
 """
-import argparse, concurrent.futures as cf, os, re, shutil, subprocess, sys, time
+import argparse, concurrent.futures as cf, contextlib, hashlib, os, re, shutil, subprocess, sys, tempfile, time
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(__file__))
 import dsp as dspmod
@@ -32,6 +33,12 @@ PROJECTS = {
     'cres':   'ClientRes/ClientRes.dsp',
     'serv':   'Blood2Serv/CoolServ.dsp',
 }
+# PROVISIONAL (owner, 2026-12-12). Switch all game projects once the historical
+# host preserves the strict CLTGUIFadeItemCtrl deleting destructor after the
+# LTGUIMgr residue is resolved. See docs/toolchain.md, Linker.
+GAME_LINK_HOSTS = {'cshell': 'stock', 'object': 'vc5-sp3', 'cres': 'stock', 'serv': 'vc5-sp3'}
+VC5_SP3_LINK_SHA256 = '04c892989f4cc8076ef45e033215eb7aefbdf1459cbee9b13a81f8ddb718b579'
+VC5_SP3_HOST_CRT_SHA256 = 'e390b0529fb9ee1214bb68302a4658b578134d92ab76bc5eb48f3badd843d210'
 _env_cache = {}
 
 
@@ -40,7 +47,6 @@ def compile_slot():
     it): byte-range locks on build/locks/compile-N.lock, BLOOD2_COMPILE_SLOTS (default half the CPUs, >= 2).
     Windows releases a lock when its process exits, so a killed compile never leaks a slot. Too many parallel
     compiles froze a sibling project's host twice (blupi_recon, 2026-10-17)."""
-    import contextlib, time
     slots = max(1, int(os.environ.get('BLOOD2_COMPILE_SLOTS') or max(2, (os.cpu_count() or 4) // 2)))
     lock_dir = os.path.join(ROOT, 'build', 'locks')
     os.makedirs(lock_dir, exist_ok=True)
@@ -100,6 +106,39 @@ def tool(env, name):
     return p
 
 
+def game_link_host(project, linker_tc, env, stock=False):
+    # Keep explicit alternative linker experiments on their selected PATH.
+    if stock or linker_tc != 'msvc5_sp3' or env.get('B2_LINK_DIR'):
+        return 'stock'
+    return GAME_LINK_HOSTS[project]
+
+
+@contextlib.contextmanager
+def game_link_executable(env, host):
+    linker = tool(env, 'link')
+    if host == 'stock':
+        yield linker
+        return
+
+    crt = Path(env['MSVC_ROOT']) / 'VC' / 'REDIST' / 'msvcrt.dll'
+    files = ((Path(linker), 'link.exe', VC5_SP3_LINK_SHA256),
+             (crt, 'msvcrt.dll', VC5_SP3_HOST_CRT_SHA256))
+    stage_root = Path(ROOT) / 'build' / 'link-host'
+    stage_root.mkdir(parents=True, exist_ok=True)
+    # Each link gets a fresh directory, so concurrent builds cannot replace one
+    # another's files. Copy the very bytes that passed the hash check.
+    with tempfile.TemporaryDirectory(dir=stage_root, prefix='vc5-') as directory:
+        stage = Path(directory)
+        for source, name, expected in files:
+            data = source.read_bytes()
+            actual = hashlib.sha256(data).hexdigest()
+            if actual != expected:
+                raise ValueError(f'VC5 SP3 link host SHA-256 mismatch for {source}: expected {expected}, got {actual}')
+            (stage / name).write_bytes(data)
+        (stage / 'link.exe.local').touch()
+        yield str(stage / 'link.exe')
+
+
 def unq(s):
     return s[1:-1] if len(s) >= 2 and s[0] == s[-1] == '"' else s
 
@@ -132,6 +171,7 @@ def main(argv):
     ap.add_argument('--tc', default='msvc5_sp3')
     ap.add_argument('--dx', default='dx6sdk')
     ap.add_argument('--link-tc', default=None, help='toolchain for rc/link (default: same as --tc)')
+    ap.add_argument('--stock-link-host', action='store_true', help='use the linker on toolchain PATH without staging')
     ap.add_argument('--src', default=os.path.join(ROOT, 'assets', 'blood2src'),
                     help='source tree root (default: pristine released source)')
     ap.add_argument('--out', default=None)
@@ -228,8 +268,16 @@ def main(argv):
     with open(rsp, 'w') as g:
         g.write(' '.join(lflags + ['/out:"%s"' % target]) + '\n')
         g.write('\n'.join('"%s"' % o for o in objs) + '\n')
-    r = subprocess.run([tool(lenv, 'link'), '@' + rsp], cwd=d.dir, env=lenv, capture_output=True, text=True, errors='replace')
-    log.write('== LINK rc=%d\n%s%s\n' % (r.returncode, r.stdout, r.stderr))
+    host = game_link_host(a.project, a.link_tc or a.tc, lenv, stock=a.stock_link_host)
+    try:
+        with game_link_executable(lenv, host) as linker:
+            r = subprocess.run([linker, '@' + rsp], cwd=d.dir, env=lenv, capture_output=True, text=True,
+                               errors='replace')
+    except (OSError, ValueError) as exc:
+        log.write(f'== LINK host={host}: {exc}\n')
+        print(f'LINK host={host}: {exc}', file=sys.stderr)
+        return 1
+    log.write('== LINK host=%s rc=%d\n%s%s\n' % (host, r.returncode, r.stdout, r.stderr))
     print('link rc=%d -> %s' % (r.returncode, target))
     if r.returncode:
         print(r.stdout[-3000:], r.stderr[-2000:])
