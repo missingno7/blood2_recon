@@ -187,6 +187,9 @@ d3d_panning_sky.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	recon/ren
 d3d_panning_sky.obj	?ours_DrawQueuedPanningSkyPoly@@YAXPAUWorldPoly@@@Z	0xbaf0	2352	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_panning_sky.obj	?r_DrawPanningSkyPolies@@YAXXZ	0xb9a0	336	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
 d3d_panning_sky.obj	?r_QueuePanningSkyPoly@@YAXPAUWorldPoly@@@Z	0xc420	96	EXACT_MATCH	recon/renderer/d3d/d3d_panning_sky.cpp
+d3d_particle_driver.obj	??0CountAdder@@QAE@PAK@Z	0xc6c0	48	EXACT_MATCH	recon/renderer/d3d/d3d_particle_driver.cpp
+d3d_particle_driver.obj	?d3d_DrawParticleSystem@@YAXPAULTObject@@@Z	0xc6f0	4144	EXACT_MATCH	recon/renderer/d3d/d3d_particle_driver.cpp
+d3d_particle_driver.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	recon/renderer/d3d/d3d_particle_driver.cpp
 d3d_particle_driver.obj	?ours_DrawParticleBatch@@YAPAUOursParticle@@PAUOursParticleSystemView@@PAU1@KPAUDMatrix@@HM@Z	0xd720	1712	EXACT_MATCH	recon/renderer/d3d/d3d_particle_driver.cpp
 d3d_particles.obj	?Init@?$CMoArray@GVDefaultCache@@@@QAEHKG@Z	0x28190	64	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp
 d3d_particles.obj	?SetSize@?$CMoArray@GVDefaultCache@@@@QAEHK@Z	0x28090	112	EXACT_MATCH	recon/renderer/d3d/d3d_particles.cpp

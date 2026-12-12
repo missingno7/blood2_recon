@@ -7,7 +7,7 @@
 // a register temporary spilled as a double, and the mode-2 radius is propagated as a constant).
 // Inline budget (ICL 3.0, absolute per caller): B2 inlines every candidate of the driver (CountAdder, the DVector and
 // DPlane constructors, three MatMuls, both helper calls), which the MAT_SET fill and typed views fit; the SDK image
-// (inline texture bind, not reproduced here) is over budget and keeps an out-of-line CountAdder constructor (0xc6c0).
+// (inline texture bind) is over budget and keeps an out-of-line CountAdder constructor (0xc6c0).
 #include <stddef.h>
 #include "ours_lt1_view_params.h"
 #include "r_slots.h"
@@ -35,6 +35,21 @@ struct LMSceneDesc
     uint32 *m_pTicks_Render_ParticleSystems;   // +0x14
 };
 struct RTextureNode;
+#ifdef D3D_SDK242
+// Same SDK node and texture as d3d_polygrid_queues.cpp. The particle path reads
+// back the node at texture +0x18 for its width and height (node +0xc/+0xe).
+struct RTexture
+{
+    float m_UScale, m_VScale;
+    LPDIRECT3DTEXTURE2 m_pD3DTexture;
+    IDirectDrawSurface4 *m_pSurface;
+    uint32 m_MemoryBytes;
+    WORD m_FrameCode;
+    RTextureNode *m_pNode;
+};
+struct RTextureNode { DLink m_Link; WORD m_Width, m_Height; SharedTexture *m_pSharedTexture; WORD m_bFullbrite, m_b8Bit; RTexture m_Texture; };
+struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTextureNode *m_pRenderData; };
+#else
 struct RTexture
 {
     uint8 m_Unknown00[0x18];
@@ -42,13 +57,10 @@ struct RTexture
 };
 struct RTextureNode
 {
-#ifdef D3D_SDK242
-    uint8 m_Unknown00[0x0c];
-#else
     uint8 m_Unknown00[0x28];
-#endif
     WORD m_Width, m_Height;
 };
+#endif
 struct WorldBsp
 {
     uint8 m_Unknown00[0x44];
@@ -77,7 +89,48 @@ extern RTexture *g_pBoundTextures[2];
 extern CMoArray<WORD> g_ParticleIndices;        // B2 +0x536e0
 extern int g_nParticlesDrawn;                   // B2 +0x52a00
 
+#ifdef D3D_SDK242
+extern RTextureNode *d3d_LoadTexture(SharedTexture *);
+extern WORD g_CurFrameCode;
+extern DLink g_Textures;
+extern int g_nTextureChanges;
+extern RenderStruct *g_pStruct;
+// OURS name for the SDK stage update.
+inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
+{
+    RTextureNode *pNode = pShared->m_pRenderData;
+    RTexture *pTexture = &pNode->m_Texture;
+    g_pBoundTextures[stage]=pTexture;
+    if(pNode->m_Texture.m_FrameCode!=g_CurFrameCode)
+    {
+        dl_Remove(&pNode->m_Link);
+        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
+        g_pStruct->m_Unknown40[0]+=pNode->m_Texture.m_MemoryBytes;
+        pNode->m_Texture.m_FrameCode=g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(stage,pNode->m_Texture.m_pD3DTexture);
+    g_NormalTextureUScale=pNode->m_Texture.m_UScale;
+    g_NormalTextureVScale=pNode->m_Texture.m_VScale;
+    ++g_nTextureChanges;
+}
+
+// OURS name, same bind as 0x248f0. Here the node comparison, load on cache
+// miss (0xc733) and stage update all expand into d3d_DrawParticleSystem.
+inline int r_BindSpriteTexture(SharedTexture *pShared)
+{
+    if(pShared->m_pRenderData)
+    {
+        if(&pShared->m_pRenderData->m_Texture == g_pBoundTextures[g_NormalTextureStage])
+            return 1;
+    }
+    else if(!d3d_LoadTexture(pShared))
+        return 0;
+    d3d_SetCurrentTexture(pShared, g_NormalTextureStage);
+    return 1;
+}
+#else
 extern int d3d_BindWorldTexture(SharedTexture *, int);
+#endif
 extern void d3d_SetupTransformation(DVector *, float *, DVector *, DMatrix *);
 
 // OURS names: the texture-inset UVs and the scene colour scales the driver sets for the batch (B2 0x52300..0x52318).
@@ -220,7 +273,11 @@ void d3d_DrawParticleSystem(LTObject *objectTag)
     DMatrix mFull;
 
     pSharedTexture = pSystem->texture;
+#ifdef D3D_SDK242
+    if (pSharedTexture && r_BindSpriteTexture(pSharedTexture))
+#else
     if (pSharedTexture && d3d_BindWorldTexture(pSharedTexture, g_NormalTextureStage))
+#endif
     {
 #ifdef D3D_SDK242
         ours_ParticleUMin = g_NormalTextureUScale * 2.0f;
