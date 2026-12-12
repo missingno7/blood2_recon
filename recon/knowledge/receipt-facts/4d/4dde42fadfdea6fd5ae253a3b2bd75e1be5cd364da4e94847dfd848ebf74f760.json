@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"__warm_fact__":"4989f8910adc4219bf71f9ed66b9069d9f5eb7ad01776c6d68531b729f337840"},"Server.dll":{"gains":["tcpdriver.obj!?Insert@?$CMoArray@VTCPQuery@@VDefaultCache@@@@QAEHKABVTCPQuery@@@Z"],"losses":[]}}}

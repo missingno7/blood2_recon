@@ -6,7 +6,7 @@
 // Own-text binary-guided partial reconstruction. SendTo's signature is supported by Shogo Linux
 // symbols; the call arguments, address length, and full-length success test follow retail 2.1
 // Server.dll and Client.exe disassembly at Server 0x29cba / Client 0x64b60.
-#define __TCP_DRIVER_DECLS__ // Genuine ResendConnQueues API only; shared layout unchanged.
+#define __TCP_DRIVER_DECLS__ // OURS context for ResendConnQueues and CPacket::ResetRead.
 #include <winsock2.h>
 #include <mmsystem.h>
 #define __PACKET_ACCESSORS__       // OURS: packet.h TU-context guard (Shogo debug: ReadByte/WriteByte wrappers)
@@ -20,7 +20,17 @@
 class TCPQuery
 {
 public:
-    TCPQuery();
+    TCPQuery()
+    {
+        m_pName = 0;
+        m_unk9c = 0.0f;
+        m_iTime = 0;
+        memset(m_SendTimes, 0, sizeof(m_SendTimes));
+        m_Ping = 0.0f;
+        m_LastResponseTime = 0.0f;
+    }
+    // Shogo Mac 0x3f2cc copies 0xa4 bytes. OURS argument name and inferred void return.
+    void operator=(const TCPQuery &other) { memcpy(this, &other, sizeof(*this)); }
     ~TCPQuery() { if (m_pName) delete m_pName; }
     float m_SendTimes[32];
     DDWORD m_iTime;
@@ -583,11 +593,14 @@ DRESULT TCPDriver::StartQuery(char *pInfo)
                     query.address.sin_port = htons(port);
                     query.address.sin_addr.s_addr = 0xffffffff;
                     query.m_iTime = 0xff;
+                    query.m_LastResponseTime = time_GetTime();
+                    m_queries.Append(query);
                 }
-                else if (!udp_BuildSockaddrFromString(parse.m_Args[0], &query.address))
-                    continue;
-                query.m_LastResponseTime = time_GetTime();
-                m_queries.Append(query);
+                else if (udp_BuildSockaddrFromString(parse.m_Args[0], &query.address))
+                {
+                    query.m_LastResponseTime = time_GetTime();
+                    m_queries.Append(query);
+                }
             }
         }
         trueValue = 1;
@@ -596,16 +609,6 @@ DRESULT TCPDriver::StartQuery(char *pInfo)
         UpdateQuery();
     }
     return 0;
-}
-
-TCPQuery::TCPQuery()
-{
-    m_pName = 0;
-    m_unk9c = 0.0f;
-    m_iTime = 0;
-    memset(this, 0, 0x80);
-    m_Ping = 0.0f;
-    m_LastResponseTime = 0.0f;
 }
 
 int tcp_SetupLocalSockaddr(sockaddr_in *pAddress, unsigned short port)
@@ -695,9 +698,9 @@ DRESULT TCPDriver::UpdateQuery()
     if (time_GetTime() - m_lastQuerySendTime >= 1.0f)
     {
         cQueryPacket = packet_Get();
-        cQueryPacket->m_Data[0] = 0;
+        cQueryPacket->SetPacketID(0);
 
-        for (i = 0; i < m_queries.GetSize(); ++i)
+        for (i = 0; i < m_queries; ++i)
         {
             pQuery = &m_queries[i];
             cQueryPacket->ResetWrite();
@@ -717,7 +720,7 @@ DRESULT TCPDriver::UpdateQuery()
             }
 
             cQueryPacket->WriteByte(queryIndex);
-            SendTo(m_querySocket, cQueryPacket->m_Data.GetArray(),
+            SendTo(m_querySocket, cQueryPacket->GetData(),
                    cQueryPacket->m_DataLen, &m_queries[i].address);
         }
         m_lastQuerySendTime = time_GetTime();
@@ -725,11 +728,11 @@ DRESULT TCPDriver::UpdateQuery()
 
     cPacket = packet_Get();
     while ((nBytes = tcp_RecvFromSocket(this, (int)m_querySocket,
-                                        cPacket->m_Data.GetArray(),
+                                        cPacket->GetData(),
                                         cPacket->m_Data.GetSize(), &addr)) != -1)
     {
         cPacket->m_DataLen = (D_WORD)nBytes;
-        cPacket->m_ReadWritePos = 1;
+        cPacket->ResetRead();
         subID = cPacket->ReadByte();
         if ((cPacket->m_ErrorFlags & PACKETERR_READOVERFLOW) ||
             subID != TCPSUB_QUERYRESPONSE)
@@ -770,7 +773,7 @@ DRESULT TCPDriver::UpdateQuery()
         }
     }
 
-    for (i = 0; i < m_queries.GetSize(); ++i)
+    for (i = 0; i < m_queries; ++i)
     {
         pQuery = &m_queries[i];
         if (time_GetTime() - pQuery->m_LastResponseTime > g_CV_IPQueryTimeout)

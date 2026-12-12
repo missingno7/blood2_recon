@@ -1652,6 +1652,7 @@ tcpdriver.obj	?HostSession@TCPDriver@@UAEKPAUNetHost_t@@@Z	0x2a7b8	243	EXACT_MAT
 tcpdriver.obj	?Init@?$CMoArray@VTCPQuery@@VDefaultCache@@@@QAEHKG@Z	0x2b580	46	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?Init@TCPDriver@@UAEKXZ	0x29b9b	124	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?Insert@?$CMoArray@EVDefaultCache@@@@QAEHKABE@Z	0xb6dd	162	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
+tcpdriver.obj	?Insert@?$CMoArray@VTCPQuery@@VDefaultCache@@@@QAEHKABVTCPQuery@@@Z	0x2b5ae	295	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?JoinSession@TCPDriver@@QAEKPAUsockaddr_in@@@Z	0x2af15	1405	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?JoinSession@TCPDriver@@UAEKPAVNetSession@@@Z	0x2a8ab	18	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp
 tcpdriver.obj	?MDeleteAndRemoveElements@@YAXAAV?$CMultiLinkList@PAVTCPConn@@@@@Z	0x2b746	53	EXACT_MATCH	recon/engine/DE/NewNet/tcpdriver.cpp

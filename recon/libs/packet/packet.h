@@ -152,7 +152,12 @@ public:
     void*   GetPacketSender()       { return m_pSender; }
     DBYTE   GetFullPacketID()       { return m_Data[0]; }
     void    SetExtraHeaderBytes(D_WORD n) { m_Unknown3A = n; }
+#endif
+#if defined(__LT1_PACKET_MEMBERS__) || defined(__TCP_DRIVER_DECLS__)
+    // OURS context guard. Shogo Mac TCPDriver::UpdateQuery calls ResetRead at 0x3be84.
     void    ResetRead()             { m_ReadWritePos = 1; }
+#endif
+#ifdef __LT1_PACKET_MEMBERS__
     void    ResetReadData()         { m_ReadWritePos = m_Unknown3A; }
     void    ResetLen()              { m_DataLen = 1; }
     DBYTE   ReadByte()              {return ReadType((DBYTE)0);}
