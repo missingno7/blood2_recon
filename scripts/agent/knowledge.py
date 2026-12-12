@@ -67,14 +67,18 @@ def receipt_path(lane='worker'):
     return A.RESULTS / (stamp + '-' + lane + '-' + uuid.uuid4().hex[:12] + '.json')
 
 
-def write_receipt(value, path=None):
+def write_receipt(value, path=None, shared=None):
     """Exclusive create; no shared append, filename collisions fail closed."""
     p = Path(path) if path else receipt_path(value.get('lane', 'worker'))
     if p.exists(): raise FileExistsError(p)
-    value = R.pack(value)
+    value = R.pack(value, shared=shared)
+    return write_immutable(p, A.json_bytes(value))
+
+
+def write_immutable(p, data):
     p.parent.mkdir(parents=True, exist_ok=True)
     with p.open('xb') as f:
-        f.write(A.json_bytes(value))
+        f.write(data)
         f.flush()
         __import__('os').fsync(f.fileno())
     return p
@@ -217,7 +221,8 @@ def index(rebuild=False):
     ledger = A.ledgercheck.load()
     knowledge_files = (p for entry in A.KNOWLEDGE.iterdir() if entry != R.fact_dir()
                        for p in (entry.rglob('*.json') if entry.is_dir() else [entry]) if p.suffix == '.json') if A.KNOWLEDGE.exists() else []
-    source = sorted([*A.RESULTS.rglob('*.json'), *knowledge_files],
+    lane_receipts = (A.LANE_DIR / 'receipts').glob('*.expanded.json') if A.LANE_DIR else ()
+    source = sorted([*A.RESULTS.rglob('*.json'), *knowledge_files, *lane_receipts],
                     key=lambda p:(0 if p.name.startswith(('legacy-','cold-')) else 1,str(p)))
     build_identity = A.digest([A.inputs_digest(A.build_inputs()),None])
     environment = A.digest([ledger, build_identity, *[A.sha(Path(m.__file__).read_bytes()) for m in (G,R,I)],
@@ -231,7 +236,8 @@ def index(rebuild=False):
             inputs.complete()
             return old
         append = (old and old.get('_environment') == environment and unchanged and
-                  all(p.is_relative_to(A.RESULTS) for p in additions) and
+                  all(p.is_relative_to(A.RESULTS) or A.LANE_DIR and p.is_relative_to(A.LANE_DIR / 'receipts')
+                      for p in additions) and
                   (not old.get('_last_source') or all(I.order(p) > tuple(old['_last_source']) for p in additions)))
         if append:
             targets = copy.deepcopy(old['_base_targets'])

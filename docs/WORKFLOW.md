@@ -45,6 +45,7 @@ contains no model names. Unknown residual classes and unmapped evidence stay exp
 ```powershell
 Copy-Item recon/engine/DE/Shared/Huffman.cpp candidates/my-lane/huffman.cpp
 python scripts/agent/search.py --tu Huffman.cpp candidates/my-lane/huffman.cpp --meta round.json
+python scripts/agent/search.py --lane-dir candidates/my-lane --tu Huffman candidates/my-lane/huffman.cpp --meta round.json
 python scripts/agent/search.py FUNC candidates/my-lane/body.cpp --meta round.json
 python scripts/agent/context.py record --meta insight.json
 python scripts/agent/context.py hints FUNC
@@ -77,6 +78,9 @@ Candidates are complete ordinary TU source, one braced function body, or a hash-
 patch (`edits`: file/base_sha256/old/new). Multi-TU clusters use patches across their claimed
 sources/private headers. Existing private-header rules still refuse unreviewed global edits.
 A source-file candidate is retained as a compact replacement patch, not a temporary TU snapshot.
+An exact TU key, source filename, or object name takes precedence over a bare stem such as
+`Huffman`. A bare stem must select one entry in the chosen suite.
+Search and promotion stage and validate candidate text before compiling a baseline.
 For every changed existing source or header, the gate compares line content and terminators with
 the original bytes and refuses changed endings on unchanged lines. Added or changed lines may use
 the file's dominant ending; new files have no inherited ending requirement. Keep the original
@@ -94,11 +98,21 @@ Search writes an immutable receipt/handoff in `recon/results/`. Workers do not m
 shared histories, accepted state or quantitative docs. Return its path, the candidate and any
 ungated useful work. `resume` folds current evidence and the latest handoff; source identity
 mismatches are visible. A new agent can resume without rereading the conversation.
+With `--lane-dir`, the shared handoff points to a hash-identified expanded receipt in the lane.
+The lane also holds the experiment archive, review card, and build workspace. Reuse the same
+lane directory to include its full receipts in future searches. A witnessed shared baseline can
+be read without a shared lock. Missing, older, or invalid seeds are built in the lane.
+Review cards report source line changes, strict symbol-row deltas by image, and protected facts.
 Return a final `kind: handoff`, `scope`, `source_identity` and `handoff` with `status: returned`
 through `context.py record --meta return.json`. Claims are coordinator-visible ownership evidence,
 not a distributed lease service; the coordinator assigns overlapping work deliberately.
 
 ## Integrate and verify
+
+For private released-game diagnostics, use `scripts/gate.py CANDIDATE.patch --lane-dir DIR` or
+`scripts/measure.py --lane-dir DIR [--candidate CANDIDATE.patch]`. Each run requires a fresh
+directory and keeps its report there. `--patch-backend git` enables exploratory patch application
+when the historical patch command is unavailable. The default patch backend is used for publication.
 
 Promotion refuses candidates that introduce `asm`/`volatile`/`#pragma`/`__declspec` tokens. The only exception is
 an exact directive line recorded for that exact source file in `recon/approved_directives.tsv` (path, directive,

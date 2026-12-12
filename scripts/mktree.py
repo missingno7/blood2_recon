@@ -10,7 +10,8 @@ Usage:
        # writes recon/patches/NAME/<name>.patch from the edited files in build/src/NAME
        # (relative to the tree root) against the tree state *before* this patch.
 """
-import argparse, difflib, filecmp, glob, os, shutil, subprocess, sys
+import argparse, contextlib, difflib, filecmp, glob, os, shutil, subprocess, sys
+from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 PRISTINE = os.path.join(ROOT, 'assets', 'blood2src')
@@ -25,18 +26,65 @@ def series_files(series, upto=None):
     return fs
 
 
-def make(series, upto=None, dst=None, before=None):
+def apply_patch(patch, dst, quiet=False, backend='patch'):
+    if backend == 'git':
+        # Diagnostics only. Suppress checkout config and index discovery in the
+        # materialized tree, and let git apply enforce its normal path checks.
+        env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+        env.update(GIT_CEILING_DIRECTORIES=str(Path(dst).resolve().parent),
+                   GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull)
+        return subprocess.run(['git', '-c', 'core.autocrlf=false', 'apply', '--whitespace=nowarn',
+                               os.path.abspath(patch)], cwd=dst, env=env, capture_output=True, text=True)
+    return subprocess.run([GIT_PATCH, '-p1', '--binary'] + (['-s'] if quiet else []) +
+                          ['-d', dst, '-i', os.path.abspath(patch)], capture_output=True, text=True)
+
+
+def make(series, upto=None, dst=None, before=None, pristine=None, backend='patch'):
     dst = dst or os.path.join(ROOT, 'build', 'src', series)
     if os.path.exists(dst):
         shutil.rmtree(dst)
-    shutil.copytree(PRISTINE, dst)
+    shutil.copytree(pristine or PRISTINE, dst)
     for p in series_files(series, upto):
         if before and os.path.basename(p) >= before:
             continue
-        r = subprocess.run([GIT_PATCH, '-p1', '--binary', '-s', '-d', dst, '-i', p], capture_output=True, text=True)
+        r = apply_patch(p, dst, quiet=True, backend=backend)
         if r.returncode:
             raise SystemExit('patch failed: %s\n%s%s' % (p, r.stdout, r.stderr))
     return dst
+
+
+@contextlib.contextmanager
+def private_output(directory, out, filename):
+    """Reserve new diagnostic storage and keep tool temp files inside it."""
+    import suites
+
+    if directory is None:
+        yield None, out
+        return
+    requested = Path(os.path.abspath(directory))
+    lane = requested.resolve()
+    root = Path(ROOT).resolve()
+    oracle = suites.oracle_root().resolve()
+    if (lane != requested or root.is_relative_to(lane) or
+        any(lane.is_relative_to(root / d) for d in ('assets', 'oracle', 'recon', 'analysis', 'scripts', '.git')) or
+        (oracle != root and lane.is_relative_to(oracle))):
+        raise ValueError('Private output directory must be outside canonical inputs: %s' % requested)
+    report = Path(out).resolve() if out else lane / filename
+    if not report.is_relative_to(lane) or report == lane:
+        raise ValueError('The report must be a file inside the private output directory')
+    lane.mkdir(parents=True, exist_ok=False)
+    temp = lane / 'temp'
+    temp.mkdir()
+    saved = {k: os.environ.get(k) for k in ('TEMP', 'TMP', 'PYTHONDONTWRITEBYTECODE')}
+    os.environ.update(TEMP=str(temp), TMP=str(temp), PYTHONDONTWRITEBYTECODE='1')
+    try:
+        yield lane, str(report)
+    finally:
+        for key, value in saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
 
 
 def diff(series, name, files):

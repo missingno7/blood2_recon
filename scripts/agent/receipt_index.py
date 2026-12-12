@@ -6,7 +6,7 @@ with bounded backoff (15 s per contested operation); other SQLite errors still f
 A concurrent catalog commit marks the next fold for full replay, so a stale fold cannot
 make newly indexed receipts disappear from the derived view.
 """
-import contextlib, json, sqlite3, time
+import collections, contextlib, json, os, sqlite3, stat, time
 from pathlib import Path
 import agentlib as A
 import receipts as R
@@ -42,6 +42,59 @@ def _connect(path, readonly=False):
 
 def order(path):
     return (0 if path.name.startswith(('legacy-', 'cold-')) else 1, str(path))
+
+
+def _stat_fact(path):
+    try:
+        info = os.stat(path)
+    except FileNotFoundError:
+        return None
+    return info.st_size, info.st_mtime_ns
+
+
+def _directory_identity(info):
+    return info.st_dev, info.st_ino, info.st_mtime_ns, info.st_ctime_ns
+
+
+def _shard_stamps(parent, names):
+    """Use fresh stat metadata on POSIX. If the directory changed, use path lookups."""
+    try:
+        before = os.stat(parent, follow_symlinks=False)
+        if not stat.S_ISDIR(before.st_mode):
+            return {}
+        stamps = {}
+        with os.scandir(parent) as entries:
+            for entry in entries:
+                if entry.name in names and not entry.is_symlink():
+                    try:
+                        info = entry.stat()
+                    except FileNotFoundError:
+                        continue
+                    if stat.S_ISREG(info.st_mode):
+                        stamps[entry.name] = (info.st_size, info.st_mtime_ns)
+        if _directory_identity(before) == _directory_identity(os.stat(parent, follow_symlinks=False)):
+            return stamps
+    except OSError:
+        pass  # individual path lookups preserve missing-file and access error semantics
+    return {}
+
+
+def fact_stamps(paths):
+    """Batch catalogued paths by shard where DirEntry.stat uses path stat semantics."""
+    if os.name == 'nt':
+        # Windows directory metadata can lag the file's metadata (e.g. a write through
+        # another hard link). Keep exact path stat, avoiding Path construction per fact.
+        return {p: _stat_fact(p) for p in paths}
+    shards = collections.defaultdict(lambda: collections.defaultdict(list))
+    for path in paths:
+        parent, name = os.path.split(path)
+        shards[parent][name].append(path)
+    out = {}
+    for parent, names in shards.items():
+        stamps = _shard_stamps(parent, names)
+        out.update((path, stamps[name] if len(paths) == 1 and name in stamps else _stat_fact(path))
+                   for name, paths in names.items() for path in paths)
+    return out
 
 
 class Inputs:
@@ -88,13 +141,10 @@ class Inputs:
         self.deleted.update(set(previous) - present)
         # Shared immutable fact edits invalidate the derived view. Normal additions
         # have no effect on existing dependencies and are ingested with their receipt.
-        for key,size,mtime in _retry(lambda: self.db.execute('SELECT * FROM facts').fetchall()):
-            try:
-                stat = Path(key).stat()
-            except FileNotFoundError:
-                unchanged = False
-                continue
-            if (stat.st_size, stat.st_mtime_ns) != (size,mtime): unchanged = False
+        facts = _retry(lambda: self.db.execute('SELECT * FROM facts').fetchall())
+        stamps = fact_stamps(key for key, _, _ in facts)
+        if any(stamps[key] != (size, mtime) for key, size, mtime in facts):
+            unchanged = False
         self.stats['added_inputs'] = len(additions)
         return hashes, additions, unchanged
 

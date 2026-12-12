@@ -35,12 +35,16 @@ class Image:
         self.data = open(path, 'rb').read()
         self.pe = pefile.PE(data=self.data)
         self.base = self.pe.OPTIONAL_HEADER.ImageBase
-        self.relocs = set()
-        for b in getattr(self.pe, 'DIRECTORY_ENTRY_BASERELOC', []):
-            for e in b.entries:
-                if e.type == 3:
-                    self.relocs.add(e.rva)
+        self.relocs = frozenset(e.rva for b in getattr(self.pe, 'DIRECTORY_ENTRY_BASERELOC', [])
+                                for e in b.entries if e.type == 3)
+        self.reloc_rvas = tuple(sorted(self.relocs))
         self.sections = {s.Name.rstrip(b'\0').decode('latin-1'): s for s in self.pe.sections}
+
+    def relocations(self, start, stop):
+        """Relocation RVAs in the half-open interval [start, stop)."""
+        left = bisect.bisect_left(self.reloc_rvas, start)
+        right = bisect.bisect_left(self.reloc_rvas, stop, lo=left)
+        return self.reloc_rvas[left:right]
 
     def hdr(self, f):
         for st in (self.pe.FILE_HEADER, self.pe.OPTIONAL_HEADER):
@@ -139,11 +143,10 @@ def mask_range(img, rva, size, md):
     if not img.relocs:
         for o in _pseudo_relocs(img, rva, b):
             b[o:o + 4] = b'\0\0\0\0'
-    for r in range(rva - 3, rva + size):
-        if r in img.relocs:
-            for k in range(4):
-                if 0 <= r - rva + k < size:
-                    b[r - rva + k] = 0
+    for r in img.relocations(rva - 3, rva + size):
+        for k in range(4):
+            if 0 <= r - rva + k < size:
+                b[r - rva + k] = 0
     try:
         for insn in md.disasm(bytes(b), rva):
             op = insn.bytes
@@ -249,7 +252,7 @@ def _sites(img, rva, size, md):
     """(offset, target_rva, kind) of every address-bearing operand in [rva, rva+size)."""
     out = []
     data = img.get(rva, size)
-    offs = [r - rva for r in img.relocs if rva <= r <= rva + size - 4] if img.relocs else _pseudo_relocs(img, rva, data)
+    offs = [r - rva for r in img.relocations(rva, rva + size - 3)] if img.relocs else _pseudo_relocs(img, rva, data)
     covered = set()
     for k in offs:
         out.append((k, (struct.unpack_from('<I', data, k)[0] - img.base) & 0xFFFFFFFF, 'abs'))
