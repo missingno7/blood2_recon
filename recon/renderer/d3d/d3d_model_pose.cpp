@@ -344,8 +344,11 @@ void ours_BlendFrameVertices_03f200(OursModelData *model, OursModelAnim *animA,
         packedB = *(uint8 **)(frameInfoB + 8) + frameB * *(uint32 *)(*(uint8 **)frameInfoB + countOffset) * 3;
         while (nPoints--)
         {
-            packed[0] = (packedA[0] << 14) + (packedB[0] - packedA[0]) * q14;
-            packed[2] = (packedA[2] << 14) + (packedB[2] - packedA[2]) * q14;
+            // OURS names. Compute X and Z before the first array write so ICL can convert both before the stores.
+            int xFixed = (packedA[0] << 14) + (packedB[0] - packedA[0]) * q14;
+            int zFixed = (packedA[2] << 14) + (packedB[2] - packedA[2]) * q14;
+            packed[0] = xFixed;
+            packed[2] = zFixed;
             packed[1] = (packedA[1] << 14) + (packedB[1] - packedA[1]) * q14;
             dst = &((OursModelVertexTable *)model)->m_pVertices[*vertexMap];
             dst->position[0] = (float)packed[0] * (1.0f / 16384.0f);

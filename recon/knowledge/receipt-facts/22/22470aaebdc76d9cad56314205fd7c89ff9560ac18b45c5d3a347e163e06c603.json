@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"improved_non_strict":[],"newly_strict":[],"reference_failures":[],"regressed":[],"structural_mismatches":[],"unchanged":["common_init.obj!?d3d_ListDevices@@YAXXZ","common_init.obj!?d3d_Init@@YAHPAURenderStructInit@@@Z"],"unchanged_strict":{"__warm_fact__":"a60827ab370c7868647c03a90c56e2455fa5c891f39745b3eb392130877fb111"}}}

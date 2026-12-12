@@ -27,6 +27,7 @@ common_init.obj	?d3d_FreeDDraw@@YAXXZ	0x17030	256	EXACT_MATCH	recon/renderer/com
 common_init.obj	?d3d_FreeDeviceList@@YAXXZ	0x16f00	80	EXACT_MATCH	recon/renderer/common/common_init.cpp
 common_init.obj	?d3d_GetHook@@YAPAXPAD@Z	0x16fe0	80	EXACT_MATCH	recon/renderer/common/common_init.cpp
 common_init.obj	?d3d_GetSurfaceFormat@@YAHPAUIDirectDrawSurface4@@PAH@Z	0x17180	208	EXACT_MATCH	recon/renderer/common/common_init.cpp
+common_init.obj	?d3d_Init@@YAHPAURenderStructInit@@@Z	0x17560	1088	EXACT_MATCH	recon/renderer/common/common_init.cpp
 common_init.obj	?d3d_IsNullRenderOn@@YAHXZ	0x16f50	64	EXACT_MATCH	recon/renderer/common/common_init.cpp
 common_init.obj	?d3d_ListDevices@@YAXXZ	0x16f90	80	EXACT_MATCH	recon/renderer/common/common_init.cpp
 common_init.obj	?d3d_Term@@YAXXZ	0x17130	80	EXACT_MATCH	recon/renderer/common/common_init.cpp
@@ -125,6 +126,7 @@ d3d_model_draw.obj	?ours_ColorChannelShift@@YAEH@Z	0x1000	64	EXACT_MATCH	recon/r
 d3d_model_module_lifecycle.obj	?d3d_ModelInit@@YAXXZ	0x140d0	304	EXACT_MATCH	recon/renderer/d3d/d3d_model_module_lifecycle.cpp
 d3d_model_pose.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_pose.obj	?ours_BlendAnimNode@@YAPAUDMatrix@@PAUOursModelAnimNode@@0PAU1@1@Z	0x33dd0	1104	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
+d3d_model_pose.obj	?ours_BlendFrameVertices_03f200@@YAXPAUOursModelData@@PAUOursModelAnim@@1KKM@Z	0x34d30	400	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_pose.obj	?ours_BlendModelPose@@YAXPAXPAUOursModelAnim@@1KKMPBUDMatrix@@PAU2@@Z	0x34220	2832	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_quat.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_quat.cpp
 d3d_model_quat.obj	?quat_ConvertToMatrixTransposed@@YAXPAMQAY03M@Z	0x33cd0	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_quat.cpp
@@ -219,6 +221,7 @@ d3d_texture.obj	?d3d_ShowTextureUploadStats@@YAXXZ	0x20870	160	EXACT_MATCH	recon
 d3d_texture.obj	?d3d_TermTextures@@YAXXZ	0x20400	368	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?d3d_TransferTexture@@YAHPAUTextureData@@PAUIDirectDrawSurface4@@HKK@Z	0x1efd0	1872	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
 d3d_texture.obj	?d3d_UnbindTexture@@YAXPAUSharedTexture@@@Z	0x20e00	192	EXACT_MATCH	recon/renderer/d3d/d3d_texture.cpp
+d3d_texture_format_storage.obj	re:^___sti__d3d_texture_format_storage_cpp_.*$	0x21310	160	EXACT_MATCH	recon/renderer/d3d/d3d_texture_format_storage.cpp
 d3d_world_cached.obj	?d3d_ClipPolygon@@YAHKPAPAVTLVertex@@PAH@Z	0xb800	416	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp
 d3d_world_cached.obj	?r_DrawCachedWorldTextureBatches@@YAXXZ	0xf2c0	800	EXACT_MATCH	recon/renderer/d3d/d3d_world_cached.cpp

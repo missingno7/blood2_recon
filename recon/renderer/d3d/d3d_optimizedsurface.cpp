@@ -45,7 +45,7 @@ struct OURS_TextureFormatView
 	uint32			m_BBits;
 	uint32			m_ABits;
 	int				m_Shifts[20];
-	WORD			m_Masks[4];
+	WORD			m_RMask, m_GMask, m_BMask, m_AMask;
 	int				m_b1555;
 	int				m_b565;
 };
@@ -53,7 +53,7 @@ struct OURS_TextureFormatView
 typedef char OURS_TextureFormatSizeCheck[(sizeof(OURS_TextureFormatView) == 0x9c) ? 1 : -1];
 typedef char OURS_TextureFormatPFOffsetCheck[(offsetof(OURS_TextureFormatView, m_PF) == 0x0c) ? 1 : -1];
 typedef char OURS_TextureFormatShiftOffsetCheck[(offsetof(OURS_TextureFormatView, m_Shifts) == 0x3c) ? 1 : -1];
-typedef char OURS_TextureFormatMaskOffsetCheck[(offsetof(OURS_TextureFormatView, m_Masks) == 0x8c) ? 1 : -1];
+typedef char OURS_TextureFormatMaskOffsetCheck[(offsetof(OURS_TextureFormatView, m_RMask) == 0x8c) ? 1 : -1];
 
 // Existing g_DeviceCaps record as declared by d3d_init.cpp and d3d_extra_consolevars.cpp.
 struct D3DDeviceCaps
@@ -169,8 +169,8 @@ DBOOL d3d_IsInOptimized2D()
 // y inner) lock, set the source rectangle and convert). LT1 converts the 16-bit source itself with the destination
 // format's shift/mask set for the screen layout instead of FormatMgr, and one surface description serves both locks.
 // OURS: both pixel-loop postdecrement conditions and the keyed iterator order are supported by the SDK native
-// instructions. UNPROVEN retail: the opaque loop still retains an extra postdecrement result; this changes
-// its register/branch schedule. The original spelling is unresolved. Shift pairs load second-first as in native.
+// instructions. OURS mask names. Separate WORD fields let ICL 3.0 advance both pixel pointers before
+// decrementing the opaque loop counter. Shift pairs load second-first as in native.
 int ours_CreateOptimizedTiles(RSurface *pSurface, TextureFormat *pDestFormat, uint32 transparentColor)
 {
 	OURS_TextureFormatView *pFormat = (OURS_TextureFormatView*)pDestFormat;
@@ -202,7 +202,7 @@ int ours_CreateOptimizedTiles(RSurface *pSurface, TextureFormat *pDestFormat, ui
 		bShiftL = pFormat->m_Shifts[13];
 		bShiftR = pFormat->m_Shifts[12];
 	}
-	alphaMask = pFormat->m_Masks[3];
+	alphaMask = pFormat->m_AMask;
 	transparentPixel = transparentColor & 0xFFFF;
 
 	// Convert the data over..
@@ -253,9 +253,9 @@ int ours_CreateOptimizedTiles(RSurface *pSurface, TextureFormat *pDestFormat, ui
 					while (nPixels--)
 					{
 						pixel = *pSrc++;
-						*pDest++ = (WORD)(((pixel >> rShiftR) << rShiftL) & pFormat->m_Masks[0] |
-							((pixel >> gShiftR) << gShiftL) & pFormat->m_Masks[1] |
-							((pixel >> bShiftR) << bShiftL) & pFormat->m_Masks[2] | alphaMask);
+						*pDest++ = (WORD)(((pixel >> rShiftR) << rShiftL) & pFormat->m_RMask |
+							((pixel >> gShiftR) << gShiftL) & pFormat->m_GMask |
+							((pixel >> bShiftR) << bShiftL) & pFormat->m_BMask | alphaMask);
 					}
 				}
 				else
@@ -266,9 +266,9 @@ int ours_CreateOptimizedTiles(RSurface *pSurface, TextureFormat *pDestFormat, ui
 						if (pixel == transparentPixel)
 							*pDest = 0;
 						else
-							*pDest = (WORD)(((pixel >> rShiftR) << rShiftL) & pFormat->m_Masks[0] |
-								((pixel >> gShiftR) << gShiftL) & pFormat->m_Masks[1] |
-								((pixel >> bShiftR) << bShiftL) & pFormat->m_Masks[2] | alphaMask);
+							*pDest = (WORD)(((pixel >> rShiftR) << rShiftL) & pFormat->m_RMask |
+								((pixel >> gShiftR) << gShiftL) & pFormat->m_GMask |
+								((pixel >> bShiftR) << bShiftL) & pFormat->m_BMask | alphaMask);
 						pDest++;
 						pSrc++;
 					}

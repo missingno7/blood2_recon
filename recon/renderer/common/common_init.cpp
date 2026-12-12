@@ -42,7 +42,15 @@ extern int				g_SysMem;				// 0x10052c70: the "SysMem" console variable
 extern int				g_TextureMemory;		// 0x10052c8c (ours: 0x4000 at Init)
 extern int				g_bUseMMX, g_bUseRGB;	// soft.ren 0x1003bb18 / 0x1003bb14 (ours: the "d3dmmx" / "d3drgb" variables)
 extern int				g_TexturePageSize;		// 0x10052c94 (ours: 16 at Init)
+#ifdef RENDERER_D3D
+// BINARY_GUIDED: the six D3D cache flags are owned by d3d_extra_consolevars
+// and d3d_draw. The last reset is the frame sequence in common_draw.
+extern int ours_FilterCacheValid52b14, ours_DitherCacheValid52b1c;
+extern int ours_MipmapBiasCacheValid52b24, ours_FogCacheValid52b40, ours_GammaCacheValid52b48;
+extern int g_bWarbleScaleInitted, g_FrameSequenceCounter;
+#else
 extern int				g_FrameStat0, g_FrameStat1, g_FrameStat2, g_FrameStat3, g_FrameStat4, g_FrameStat5, g_FrameStat6;
+#endif
 extern int				g_bFogDisabled;			// common_stuff
 extern LPDIRECTDRAWCLIPPER	g_pClipper;
 
@@ -195,10 +203,9 @@ static D3DDeviceNode* d3d_FindDevice(char *pName)
 }
 
 // OURS: assignment in the FindDevice condition retains the native inlined zero-result join.
-// Testing the assigned successful device puts that copy before the fallback scan; the two
-// D3D images still have an extra pointer test / different branch direction (18 bytes each).
-// Original condition spelling is uncertain. Soft renderer behavior is retained; strict claims
-// require the ordinary renderer search and the integrator's publication gate.
+// OURS: In D3D the empty-name edge goes directly to the fallback scan. ICL then
+// emits the selected-device assignment between the failure log and that scan.
+// The original condition spelling is uncertain.
 int d3d_Init(RenderStructInit *pInit)
 {
 	char *pWindowed;
@@ -248,14 +255,26 @@ int d3d_Init(RenderStructInit *pInit)
 
 	pDevice = 0;
 	pName = pInit->m_Mode.m_InternalName;
+#ifdef RENDERER_D3D
+	if(!pName[0]) goto Fallback;
+#else
 	if(pName[0])
+#endif
 	{
 		if((pTest = d3d_FindDevice(pName)) != 0)
 		{
+#ifdef RENDERER_D3D
+			if(d3d_InitDevice(pTest, pInit))
+			{
+				pDevice = pTest;
+				goto Found;
+			}
+#else
 			if(d3d_InitDevice(pTest, pInit) && (pDevice = pTest))
 			{
 				goto Found;
 			}
+#endif
 			else
 			{
 				AddDebugMessage(1, "Can't initialize hardware device: %s", pName);
@@ -267,6 +286,9 @@ int d3d_Init(RenderStructInit *pInit)
 		}
 	}
 
+#ifdef RENDERER_D3D
+Fallback:
+#endif
 	for(pCur=g_DeviceList.m_pNext; pCur != &g_DeviceList; pCur=pCur->m_pNext)
 	{
 		pTest = (D3DDeviceNode*)pCur->m_pData;
@@ -289,7 +311,12 @@ Found:
 	strncpy(pInit->m_Mode.m_Description, pDevice->m_Description, 99);
 	AddDebugMessage(0, "Using Direct3D Device %s", pDevice->m_Name);
 
+#ifdef RENDERER_D3D
+	ours_FilterCacheValid52b14 = ours_DitherCacheValid52b1c = ours_MipmapBiasCacheValid52b24 =
+		ours_FogCacheValid52b40 = ours_GammaCacheValid52b48 = g_bWarbleScaleInitted = g_FrameSequenceCounter = 0;
+#else
 	g_FrameStat0 = g_FrameStat1 = g_FrameStat2 = g_FrameStat3 = g_FrameStat4 = g_FrameStat5 = g_FrameStat6 = 0;
+#endif
 
 	if(g_bRunWindowed || d3d_IsNullRenderOn())
 	{

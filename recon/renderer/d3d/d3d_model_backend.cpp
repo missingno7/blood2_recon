@@ -432,8 +432,7 @@ static inline int r_SetTexture(SharedTexture *shared, uint32 stage)
 #ifndef D3D_SDK242
     RTexture *texture, *created;
     texture = shared->renderData;
-    if (texture) texture = ours_FindTextureStage(texture, (uint8)stage);
-    if (texture)
+    if (texture && (texture = ours_FindTextureStage(texture, (uint8)stage)))
     {
         if (g_pBoundTextures[stage] == texture) return 1;
     }
