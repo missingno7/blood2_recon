@@ -310,6 +310,24 @@ duplicate or closed artifacts only after proving exact preservation in Git. Uniq
 or proof-referenced evidence stays. No journal or another lane's scratch is collected. Closed
 functions leave HOT; completed TU records can collapse to provenance after archive verification.
 
+### Lane and build housekeeping
+
+Put lane builds under `build/agent/tmp/`. The scratch context cleans up on exit by default.
+Housekeeping collects abandoned entries after two days. After promotions, the coordinator reviews
+`python scripts/agent/housekeeping.py` and runs it with `--apply` during an idle window with workers
+and Git writers paused. Use `--keep FILE` for lane names or checkout-relative paths, one per line.
+The tool retains live claims and locks, lanes touched in the past 24 hours, and unresolved result
+evidence. Retired lanes keep small briefs, metadata, reports and winner files under
+`candidates/_archive/<lane>/`, with a 256 KiB limit per file.
+
+The object cache keeps up to 256 MiB of recognized entries by filesystem access time, with
+modification time as a fallback on systems that do not update access times. Cache objects and their
+JSON sidecars are evicted together. The baseline cache keeps the current unpinned build identity.
+`build/candidates` expires after 14 days. `agent/refusals`, `c2trace`, `vc5mine`, `seedsweep`,
+`seedpass`, `tcrank`, and `gate` expire after 30 days. Age applies to the newest entry in each
+immediate child tree. Other build paths are retained. The dry run reports an idle-window forecast
+even when running work blocks cleanup.
+
 Object-cache keys retain effective flags, compiler/include identities and recursive include
 closures; metadata notes do not invalidate code. Failed baselines are not cached. Derived facts
 use content identities; accepted proof never depends on caches. Promotion reproducibility requires
