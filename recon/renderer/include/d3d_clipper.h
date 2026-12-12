@@ -10,7 +10,8 @@
 //    out-of-line clippers (0x40a0..0x4e30) follow the two model fallback bodies (0x1000, 0x26d0) that call them, and the
 //    only out-of-line d3d_ClipPolygon (0x9290) calls them.
 //  - SDK 24.2a d3d.ren (ICL 2.4): world bodies inline the d3d_ClipPolygon flag tests but call the clippers 0x97b0..
-//    (e.g. 0xf5e0), so the clippers are only declared there (older revision).
+//    (e.g. 0xf5e0). OURS: D3D_CLIPPER_SDK_TEMPLATES enables the template copies evidenced by the SDK
+//    sky unit's pool. The other SDK users retain their declarations pending separate unit evidence.
 //  - Compiling the same body with the clippers visible reproduces the 2.1 inline expansion; with them visible ICL also
 //    inlines them into an out-of-line d3d_ClipPolygon, which 0x9290 does not -- that unit only declares them.
 // Packaging (OURS): consumer units include this header as is; a unit with its own TLVertex view (d3d_draw.cpp) defines
@@ -33,6 +34,9 @@ extern TLVertex	*g_pClipVerts;	// d3d.ren 0x10052558 (ours: the scratch vertices
 #if defined(D3D_CLIPPER_OUT_OF_LINE)
     #define D3D_CLIPPER_BODIES
     #define D3D_CLIPPER_FN
+#elif defined(D3D_CLIPPER_SDK_TEMPLATES)
+    #define D3D_CLIPPER_BODIES
+    #define D3D_CLIPPER_FN template<class T>
 #elif !defined(D3D_CLIPPOLYGON_OUT_OF_LINE) && !defined(D3D_SDK242)
     #define D3D_CLIPPER_BODIES
     #define D3D_CLIPPER_FN inline
@@ -116,7 +120,9 @@ extern TLVertex	*g_pClipVerts;	// d3d.ren 0x10052558 (ours: the scratch vertices
 	}
 
 #ifdef D3D_SDK242
+#ifndef D3D_CLIPPER_SDK_TEMPLATES
 #define T TLVertex
+#endif
 
 D3D_CLIPPER_FN int ClipNear(T *pUnused, T *&pVerts, int &nVerts, T *&pOut)
 {
@@ -184,7 +190,9 @@ D3D_CLIPPER_FN int ClipFar(T *pUnused, T *&pVerts, int &nVerts, T *&pOut)
 	return 1;
 }
 
+#ifndef D3D_CLIPPER_SDK_TEMPLATES
 #undef T
+#endif
 
 #else
 class NearZClip
@@ -361,37 +369,52 @@ int DoClip(C &clipper, V* &pVerts, int &nVerts, V* &pOut);
 // cursor, the polygon copied into locals, one clipper call per plane with the address of a distinct unused local) are
 // those of the Talon dispatcher (AVP2-Reconstructed FUN_100264ad, SIBLING_SOURCE_GUIDED: LT2.2 adds a D3D-clipping
 // early-out that LT1 does not have). Names are ours.
-#ifdef D3D_CLIPPOLYGON_OUT_OF_LINE
-int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
+// SDK template shape inferred from Johnson Engine Tools/shared/engine/3d_ops.h r_ClipPoly.
+// Keep the SDK ClipNear..ClipFar symbols. ICL 2.4 instantiates them after the caller
+// of the inline dispatcher. The vertex accessor also determines the first clip call's stack slots.
+#ifdef D3D_CLIPPER_SDK_TEMPLATES
+template<class T>
 #else
-inline int d3d_ClipPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
+#define T TLVertex
+#endif
+#ifdef D3D_CLIPPOLYGON_OUT_OF_LINE
+int d3d_ClipPolygon(uint32 flags, T **ppVerts, int *pnVerts)
+#else
+inline int d3d_ClipPolygon(uint32 flags, T **ppVerts, int *pnVerts)
 #endif
 {
-	TLVertex *pVerts, *pOut;
+	T *pVerts, *pOut;
 	int nVerts;
-	TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
+	T *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
 
+#ifdef D3D_CLIPPER_SDK_TEMPLATES
+	pOut = T::GetClipVerts();
+#else
 	pOut = g_pClipVerts;
+#endif
 	pVerts = *ppVerts;
 	nVerts = *pnVerts;
 
-	if((flags & 1) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
+	if((flags & 1) && !ClipNear((T*)&pUnusedNear, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 4) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
+	if((flags & 4) && !ClipLeft((T*)&pUnusedLeft, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 8) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
+	if((flags & 8) && !ClipTop((T*)&pUnusedTop, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x10) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
+	if((flags & 0x10) && !ClipRight((T*)&pUnusedRight, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 0x20) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
+	if((flags & 0x20) && !ClipBottom((T*)&pUnusedBottom, pVerts, nVerts, pOut))
 		return 0;
-	if((flags & 2) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
+	if((flags & 2) && !ClipFar((T*)&pUnusedFar, pVerts, nVerts, pOut))
 		return 0;
 
 	*ppVerts = pVerts;
 	*pnVerts = nVerts;
 	return 1;
 }
+#ifndef D3D_CLIPPER_SDK_TEMPLATES
+#undef T
+#endif
 
 #else
 // Clip a polygon against the view-frustum planes selected by a flag mask (d3d.ren 2.1 0x9290 out of line). The order of

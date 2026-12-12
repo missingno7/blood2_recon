@@ -1,9 +1,8 @@
-// Recovered ordinary source (written-unproven) for the LT1 Direct3D sky visibility pass.
+// Recovered ordinary source for the LT1 Direct3D sky visibility pass.
 // Names are OURS. Evidence: Blood II 2.1 D3D 0x2ce30..0x2e272 and 0x2e280..0x2e447
 // (byte-identical in B2.0), with SDK 24.2a D3D 0x2a260 / 0x2a770 call-linked
 // corroboration. The SDK body calls shared clip helpers; B2 inlines their behavior.
-// This is semantic source, not a byte-match claim. Extra TLVertex attributes do not
-// contribute to the extents result; B2 leaves their initial stack values undefined.
+// Extra TLVertex attributes do not contribute to the extents result. Their initial stack values are undefined.
 
 #include "r_slots.h"
 #include "ours_lt1_view_params.h"
@@ -65,18 +64,14 @@ extern int g_nSkyPortals;                     // B2 D3D RVA 0x529f0.
 extern StructBank g_DLinkBank;                 // common_draw.cpp; 12-byte queue links.
 float g_SkyMinX, g_SkyMinY, g_SkyMaxX, g_SkyMaxY; // OURS names for B2 extents at 0x5374c..0x53740.
 
-#ifdef D3D_SDK242
-extern int ClipNear(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipLeft(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipTop(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipRight(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipBottom(TLVertex *, TLVertex *&, int &, TLVertex *&);
-extern int ClipFar(TLVertex *, TLVertex *&, int &, TLVertex *&);
-#else
 // B2: the shared clippers and their dispatcher (d3d_clipper.h), expanded inline in r_CalcSkyExtents. Their copies
 // compile first in this unit (their packets head its .data1 at 0x58ed0, as in the other clip units).
-#include "d3d_clipper.h"
+// SDK 24.2a: 0x2a260 expands the dispatcher but calls the six plane routines. Their discarded
+// template copies leave ten float literals between the extents and draw packets (0x4ee50..0x4ee77).
+#ifdef D3D_SDK242
+#define D3D_CLIPPER_SDK_TEMPLATES
 #endif
+#include "d3d_clipper.h"
 extern int r_InitFrustrum2(ViewParams *, ViewBoxDef *, float, float, float, float,
                            DVector *, DRotation *, DVector *);
 extern void ours_DrawSkyObjects();           // Object-pass body recovered separately.
@@ -112,44 +107,12 @@ void r_TermSkyClipperPolies()
     g_SkyQueueSentinel.m_pPrev = &g_SkyQueueSentinel;
 }
 
-static void r_TransformSkyPosition(TLVertex *pOut, const DVector *pIn)
-{
-    const DMatrix &m = g_ViewMat;
-    float w = m.m[3][0] * pIn->x + m.m[3][1] * pIn->y +
-              m.m[3][2] * pIn->z + m.m[3][3];
-    float inverseW = 1.0f / w;
-    pOut->m_Vec.x = (m.m[0][0] * pIn->x + m.m[0][1] * pIn->y +
-                     m.m[0][2] * pIn->z + m.m[0][3]) * inverseW;
-    pOut->m_Vec.y = (m.m[1][0] * pIn->x + m.m[1][1] * pIn->y +
-                     m.m[1][2] * pIn->z + m.m[1][3]) * inverseW;
-    pOut->m_Vec.z = (m.m[2][0] * pIn->x + m.m[2][1] * pIn->y +
-                     m.m[2][2] * pIn->z + m.m[2][3]) * inverseW;
-}
-
-static void r_AccumulateSkyBounds(const DVector *pPoint)
-{
-    const DMatrix &m = g_ViewParams.m_DeviceTimesProjection;
-    float w = m.m[3][0] * pPoint->x + m.m[3][1] * pPoint->y +
-              m.m[3][2] * pPoint->z + m.m[3][3];
-    float inverseW = 1.0f / w;
-    float x = (m.m[0][0] * pPoint->x + m.m[0][1] * pPoint->y +
-               m.m[0][2] * pPoint->z + m.m[0][3]) * inverseW;
-    float y = (m.m[1][0] * pPoint->x + m.m[1][1] * pPoint->y +
-               m.m[1][2] * pPoint->z + m.m[1][3]) * inverseW;
-    if (x < g_SkyMinX) g_SkyMinX = x;
-    if (y < g_SkyMinY) g_SkyMinY = y;
-    if (x > g_SkyMaxX) g_SkyMaxX = x;
-    if (y > g_SkyMaxY) g_SkyMaxY = y;
-}
-
 // B2 0x2ce30: the screen extents of the queued sky-portal polygons. Each polygon goes through the view matrix
 // (MatVMul_H) into a 50-vertex local, is clipped by the shared dispatcher against all six planes (inlined with its
 // clippers), and its clipped vertices widen the extents through the device projection; the queue links go back to
-// the bank. The chained initialisations give native's store order (MinX, MinY, MaxY, MaxX). The SDK 24.2a path keeps
-// the earlier written-unproven body (the SDK image calls the clippers).
+// the bank. The chained initialisations give B2's store order (MinX, MinY, MaxY, MaxX).
 int r_CalcSkyExtents()
 {
-#ifndef D3D_SDK242
     TLVertex vertices[50];
     TLVertex *pVerts, *pVert, *pEnd;
     int nVerts, i;
@@ -189,55 +152,6 @@ int r_CalcSkyExtents()
     g_SkyQueueSentinel.m_pNext = &g_SkyQueueSentinel;
     g_SkyQueueSentinel.m_pPrev = &g_SkyQueueSentinel;
     return (g_SkyMaxX - g_SkyMinX > 0.9f) && (g_SkyMaxY - g_SkyMinY > 0.9f);
-#else
-    g_SkyMinX = g_SkyMinY = 10000.0f;
-    g_SkyMaxX = g_SkyMaxY = -10000.0f;
-
-    SkyPolyLink *pLink = g_SkyQueueSentinel.m_pPrev;
-    while (pLink != &g_SkyQueueSentinel)
-    {
-        SkyPolyLink *pPrevLink = pLink->m_pPrev;
-        WorldPoly *pPoly = pLink->m_pPoly;
-        int nVerts = (int)pPoly->m_nVertices;
-        TLVertex transformed[50];           // The B2 local input arena is exactly 50 vertices.
-
-        for (int i = 0; i < nVerts; ++i)
-        {
-            TLVertex *pVertex = &transformed[i];
-            pVertex->rhw = 0.0f;
-            pVertex->color = 0;
-            pVertex->specular.color = 0;
-            pVertex->tu = pVertex->tv = 0.0f;
-            r_TransformSkyPosition(pVertex, pPoly->m_Vertices[i].m_pPosition);
-        }
-
-        TLVertex *pVerts = transformed;
-        TLVertex *pOut = g_pClipVerts;
-        TLVertex unusedNear, unusedLeft, unusedTop, unusedRight, unusedBottom, unusedFar;
-        int visible = nVerts > 0;
-        if (visible) visible = ClipNear(&unusedNear, pVerts, nVerts, pOut);
-        if (visible) visible = ClipLeft(&unusedLeft, pVerts, nVerts, pOut);
-        if (visible) visible = ClipTop(&unusedTop, pVerts, nVerts, pOut);
-        if (visible) visible = ClipRight(&unusedRight, pVerts, nVerts, pOut);
-        if (visible) visible = ClipBottom(&unusedBottom, pVerts, nVerts, pOut);
-        if (visible) visible = ClipFar(&unusedFar, pVerts, nVerts, pOut);
-
-        if (visible)
-        {
-            for (int i = 0; i < nVerts; ++i)
-                r_AccumulateSkyBounds(&pVerts[i].m_Vec);
-            ++g_nSkyPortals;
-        }
-
-        sb_Free(&g_DLinkBank, pLink);
-        pLink = pPrevLink;
-    }
-
-    g_SkyQueueSentinel.m_pNext = &g_SkyQueueSentinel;
-    g_SkyQueueSentinel.m_pPrev = &g_SkyQueueSentinel;
-    return (g_SkyMaxX - g_SkyMinX > 0.9f) &&
-           (g_SkyMaxY - g_SkyMinY > 0.9f);
-#endif
 }
 
 static float r_LerpSkyWindow(float start, float end, float amount)
@@ -245,13 +159,16 @@ static float r_LerpSkyWindow(float start, float end, float amount)
     return start + (end - start) * amount;
 }
 
+// Both compilers share the width and height reciprocals across the divisions. Explicit
+// reciprocal locals change the SDK x87 order at 0x2a837. The division form is also seen
+// in the later Johnson Engine common_draw.cpp d3d_InitViewBox2 (its COP math differs).
 // B2 0x2e280 (strict shape): the window lerps run from COP-WindowSize to COP+WindowSize on both axes (no
 // COP.y negation; y is negated after the lerp); left/top are converted before the extents' integer
 // width/height (the binary reads them straight from memory); COP.z is written before the halved sizes
 // (the .data1 constant order 0.0, 1.0, 1.0, 0.5, 0.01 at 0x58f0c follows it). Scene reads are unchecked.
 void r_DrawSky()
 {
-    float rcpWidth, rcpHeight;
+    float width, height;
     float left, top;
     float xMin, yMin, xMax, yMax;
     ViewBoxDef skyBox;
@@ -265,37 +182,20 @@ void r_DrawSky()
 
     left = (float)g_ViewParams.m_Rect[0];
     top = (float)g_ViewParams.m_Rect[1];
-    rcpWidth = 1.0f / (float)(g_ViewParams.m_Rect[2] - g_ViewParams.m_Rect[0]);
-    rcpHeight = 1.0f / (float)(g_ViewParams.m_Rect[3] - g_ViewParams.m_Rect[1]);
-#ifdef D3D_SDK242
-    // OURS: inferred SDK statement order from the 24.2a x87 schedule; source provenance is unverified.
-
+    width = (float)(g_ViewParams.m_Rect[2] - g_ViewParams.m_Rect[0]);
+    height = (float)(g_ViewParams.m_Rect[3] - g_ViewParams.m_Rect[1]);
     xMin = r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.x - g_ViewParams.m_ViewBox.m_WindowSize[0],
                            g_ViewParams.m_ViewBox.m_COP.x + g_ViewParams.m_ViewBox.m_WindowSize[0],
-                           (g_SkyMinX - left) * rcpWidth);
-    xMax = r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.x - g_ViewParams.m_ViewBox.m_WindowSize[0],
-                           g_ViewParams.m_ViewBox.m_COP.x + g_ViewParams.m_ViewBox.m_WindowSize[0],
-                           (g_SkyMaxX - left) * rcpWidth);
-    yMax = -r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.y - g_ViewParams.m_ViewBox.m_WindowSize[1],
-                            g_ViewParams.m_ViewBox.m_COP.y + g_ViewParams.m_ViewBox.m_WindowSize[1],
-                            (g_SkyMaxY - top) * rcpHeight);
+                           (g_SkyMinX - left) / width);
     yMin = -r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.y - g_ViewParams.m_ViewBox.m_WindowSize[1],
                             g_ViewParams.m_ViewBox.m_COP.y + g_ViewParams.m_ViewBox.m_WindowSize[1],
-                            (g_SkyMinY - top) * rcpHeight);
-#else
-    xMin = r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.x - g_ViewParams.m_ViewBox.m_WindowSize[0],
-                           g_ViewParams.m_ViewBox.m_COP.x + g_ViewParams.m_ViewBox.m_WindowSize[0],
-                           (g_SkyMinX - left) * rcpWidth);
-    yMin = -r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.y - g_ViewParams.m_ViewBox.m_WindowSize[1],
-                            g_ViewParams.m_ViewBox.m_COP.y + g_ViewParams.m_ViewBox.m_WindowSize[1],
-                            (g_SkyMinY - top) * rcpHeight);
+                            (g_SkyMinY - top) / height);
     xMax = r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.x - g_ViewParams.m_ViewBox.m_WindowSize[0],
                            g_ViewParams.m_ViewBox.m_COP.x + g_ViewParams.m_ViewBox.m_WindowSize[0],
-                           (g_SkyMaxX - left) * rcpWidth);
+                           (g_SkyMaxX - left) / width);
     yMax = -r_LerpSkyWindow(g_ViewParams.m_ViewBox.m_COP.y - g_ViewParams.m_ViewBox.m_WindowSize[1],
                             g_ViewParams.m_ViewBox.m_COP.y + g_ViewParams.m_ViewBox.m_WindowSize[1],
-                            (g_SkyMaxY - top) * rcpHeight);
-#endif
+                            (g_SkyMaxY - top) / height);
     skyBox.m_COP.z = 1.0f;
     skyBox.m_COP.y = yMin + (yMax - yMin) * 0.5f;
     skyBox.m_COP.x = xMin + (xMax - xMin) * 0.5f;

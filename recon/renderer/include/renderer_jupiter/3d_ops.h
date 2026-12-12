@@ -27,6 +27,13 @@ class TLVertex
 {
 	public:
 
+		// Johnson Engine Tools/shared/engine/3d_ops.h accessor with the LT1 typed clip buffer.
+		static TLVertex *GetClipVerts()
+		{
+			extern TLVertex *g_pClipVerts;
+			return g_pClipVerts;
+		}
+
 		// OURS: callback ABI declarations from B2 callers; original method spelling is unknown.
 		void OURS_CopyUVFromPair(float *pUV);
 		void __fastcall OURS_CopyUVFromVertex(TLVertex *pSrc, void *pUnused);
