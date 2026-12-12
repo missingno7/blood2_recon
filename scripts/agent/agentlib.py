@@ -1354,8 +1354,8 @@ def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=F
     TUs are named by TU key or source path. Returns (applied manifest, report)."""
     if not isinstance(value, dict) or value.get('version') != 1 or not isinstance(value.get('ops'), list) or not value['ops']:
         raise ValueError('Manifest delta needs version 1 and a non-empty ops list')
-    _delta_fields(value, ('version', 'suite', 'description', 'base', 'ops',
-                          'candidate_sha256' if correction else 'files'), 'header')
+    _delta_fields(value, ('version', 'suite', 'description', 'base', 'ops') +
+                  (('candidate_sha256', 'source_sha256') if correction else ('files',)), 'header')
     files = value.get('files', {})
     if not (isinstance(files, dict) and all(isinstance(k, str) and isinstance(v, str) and v for k, v in files.items())):
         raise ValueError('Manifest delta files must map published source paths to candidate file paths')
@@ -1648,7 +1648,7 @@ def _once(pairs):
 
 def load_delta(path, root=None, *, correction=False):
     """Read and validate a reviewed manifest delta (apply_delta) of the selected suite against the current canonical
-    manifest files: a delta whose `base` ({manifest path: sha256}) differs is stale and refused. Candidate files are
+    manifest files. Only a correction can be restaged on a different base, subject to the full Review. Candidate files are
     read relative to the repository root. Returns the apply_delta report plus 'sha256' (of the delta file), 'value',
     'manifest' (applied), 'files' {published source: bytes} and 'identity' (delta and file contents)."""
     root = Path(root or ROOT)
@@ -1658,11 +1658,23 @@ def load_delta(path, root=None, *, correction=False):
         raise ValueError('Manifest delta names suite %r; the selected suite is %s (--suite)'
                          % (value.get('suite') if isinstance(value, dict) else None, SUITE))
     current = manifest_identity(root)
-    if value.get('base') != current:
-        raise ValueError('Stale manifest delta: base %s, current %s' % (value.get('base'), current))
+    submitted = value.get('base')
+    if submitted != current:
+        # Only the parent changes. apply_op compares every old fact with the live
+        # manifest, then Review checks the old ledger, clean rows and native inputs.
+        if not (correction and current and isinstance(submitted, dict) and
+                'recon/%s/manifest.json' % SUITE in submitted and all(
+                    re.fullmatch(r'recon/%s/manifest[\w.-]*\.json' % re.escape(SUITE), rel) and
+                    isinstance(h, str) and re.fullmatch('[0-9a-f]{64}', h) and h != '0'*64
+                    for rel, h in submitted.items())):
+            raise ValueError('Stale manifest delta: base %s, current %s' % (submitted, current))
+        value = dict(value, base=current)
     others = {t['source'] for s in suites.SUITES if s != SUITE for t in suites.manifest(s, root)['translation_units']}
     applied, report = apply_delta(suites.manifest(SUITE, root), value, lambda rel: (root / rel).is_file(), others,
                                   correction=correction)
+    if submitted != current:
+        report['revalidation'] = dict(submitted_base=submitted, current_base=current,
+                                      submitted_identity=digest({'delta': dict(value, base=submitted), 'files': {}}))
     files = {}
     for rel, cand in sorted(value.get('files', {}).items()):
         p = Path(cand) if Path(cand).is_absolute() else root / cand
@@ -1887,6 +1899,7 @@ def delta_record(info, moves, kept=None):
     rows [image, old object, old symbol, new object, new symbol, rva, size] and of protected rows [..., new symbol,
     status, rva, size]."""
     return {'sha256': info['sha256'], 'identity': info['identity'], 'content': info['value'],
+            **({'revalidation': info['revalidation']} if 'revalidation' in info else {}),
             'manifest_sha256': sha((json.dumps(info['manifest'], indent=1) + '\n').encode()),
             'files': {rel: sha(b) for rel, b in info['files'].items()},
             **{k: info[k] for k in ('created', 'touched', 'removed', 'deleted')},

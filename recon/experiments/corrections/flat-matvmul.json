@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "suite": "renderer",
+  "base": {
+    "recon/renderer/manifest.json": "fb74729e370fd19fce2c5bb7ac8ed4e65ce9c3c9728ee41c3a9532ee0954f5ae"
+  },
+  "candidate_sha256": "9db58842fa4fa4e5f151b019051421371608442ad72a8537534b7704e541b093",
+  "ops": [
+    {
+      "op": "correct",
+      "module": "d3d.ren@sdk24.2a",
+      "reason": "Companion extent check required by Review.check for the scalar-transform change. Keep the existing locator. Replace the unproven 1312-byte emission with a full 1360-byte section up to the retained d3d_FreeObjectQueue. The external caller targets the public entry, while the local flat queue binds its dotted entry at +4.",
+      "old": {
+        "tu": "recon/renderer/d3d/d3d_draw.cpp",
+        "object": "d3d_draw.obj",
+        "symbol": "?r_ReallyDrawFlatPoly@@YAXPAUWorldPoly@@@Z",
+        "fact": [
+          "functions",
+          "r_ReallyDrawFlatPoly",
+          "0x184b0"
+        ],
+        "row": [
+          "UNPROVEN",
+          null,
+          1312
+        ]
+      },
+      "new": {
+        "tu": "recon/renderer/d3d/d3d_draw.cpp",
+        "object": "d3d_draw.obj",
+        "symbol": "?r_ReallyDrawFlatPoly@@YAXPAUWorldPoly@@@Z",
+        "fact": [
+          "functions",
+          "r_ReallyDrawFlatPoly",
+          "0x184b0"
+        ],
+        "row": [
+          "EXACT_MATCH",
+          "0x184b0",
+          1360
+        ]
+      },
+      "accepted": null,
+      "evidence": {
+        "idiom": "coff-section",
+        "native": {
+          "image_sha256": "f16fa936bffb9ce784aebe5e4f0e33ff1cf433283da69c563d06f870fd7e9deb",
+          "rva": "0x184b0",
+          "size": 1360,
+          "sha256": "aa2734ec3029c49cf093ce3a22df4555ccdc043cfa789f5975a4054b789532be",
+          "prefix": "8b44240456555381ec600500008bec83",
+          "suffix": "041081c4600500005b5d5ec38d742600",
+          "highlow": [
+            "0x184c4",
+            "0x184e3",
+            "0x18586",
+            "0x18590",
+            "0x185a4",
+            "0x185da",
+            "0x185e3",
+            "0x185ec",
+            "0x185f6",
+            "0x185fc",
+            "0x18606",
+            "0x18613",
+            "0x1861c",
+            "0x18624",
+            "0x1862a",
+            "0x18633",
+            "0x18642",
+            "0x1866d",
+            "0x18672",
+            "0x1882d",
+            "0x1884b",
+            "0x18853",
+            "0x18863",
+            "0x1886b",
+            "0x1887a",
+            "0x18882",
+            "0x188b2",
+            "0x188ba",
+            "0x188c3",
+            "0x188d0",
+            "0x188d8",
+            "0x188e5",
+            "0x188f2",
+            "0x188fa",
+            "0x18904",
+            "0x18931",
+            "0x18939",
+            "0x18941",
+            "0x1894b",
+            "0x18960",
+            "0x18966",
+            "0x1896e",
+            "0x18976",
+            "0x189b3",
+            "0x189ee"
+          ],
+          "references": {
+            "0x184b0": [
+              [
+                "E8",
+                "0x21e83"
+              ],
+              [
+                "E8",
+                "0x2f0ca"
+              ],
+              [
+                "E8",
+                "0x3393f"
+              ],
+              [
+                "E8",
+                "0x35dc1"
+              ]
+            ],
+            "0x18a00": [
+              [
+                "E8",
+                "0xf38b"
+              ],
+              [
+                "E8",
+                "0xf46d"
+              ],
+              [
+                "E8",
+                "0xf4e8"
+              ]
+            ]
+          }
+        },
+        "cases": [
+          [
+            "d3d.ren@sdk24.2a",
+            "d3d_drawstate.obj",
+            "?d3d_FreeObjectQueue@@YAXPAUQueuedObject@@@Z",
+            "EXACT_MATCH",
+            "0x18a00",
+            32
+          ]
+        ],
+        "caller": [
+          "world_visibility.obj",
+          "?r_DrawWorldRoot@@YAXPAUNode@@@Z",
+          "0x35dc2"
+        ]
+      }
+    },
+    {
+      "op": "correct",
+      "module": "d3d.ren@sdk24.2a",
+      "reason": "The SDK scalar transform removes only this external COMDAT witness. Require the exact three surviving external definitions, same 112 bytes, no relocations, same binding graph and zero physical loss. The associated flat section at 0x184b0 needs separate full extent verification (1360 bytes through 0x18a00, strict r_DrawWorldRoot REL32 operand 0x35dc2). Refuse if either obligation cannot be encoded.",
+      "old": {
+        "tu": "recon/renderer/d3d/d3d_draw.cpp",
+        "object": "d3d_draw.obj",
+        "symbol": "?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+        "fact": null,
+        "row": [
+          "EXACT_MATCH",
+          "0x2a960",
+          112
+        ]
+      },
+      "new": {
+        "tu": "recon/renderer/d3d/d3d_draw.cpp",
+        "object": "d3d_draw.obj",
+        "symbol": "?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+        "fact": null,
+        "row": null
+      },
+      "accepted": [
+        "EXACT_MATCH",
+        "0x2a960",
+        112
+      ],
+      "evidence": {
+        "idiom": "coff-section",
+        "native": {
+          "image_sha256": "f16fa936bffb9ce784aebe5e4f0e33ff1cf433283da69c563d06f870fd7e9deb",
+          "rva": "0x2a960",
+          "size": 112,
+          "sha256": "031e2baaf4ae317d9d18a2f0ac716dfaf6d7e18471ae79d9b130a52109f4da91",
+          "prefix": "8b44240c8b5424088b4c2404d900d80a",
+          "suffix": "c2d9422cd9c9dec2dec1d95908c38bf6",
+          "highlow": [],
+          "references": {
+            "0x2a960": [
+              [
+                "E8",
+                "0x2abdf"
+              ]
+            ],
+            "0x2a9d0": [
+              [
+                "E8",
+                "0x2dab8"
+              ]
+            ]
+          }
+        },
+        "cases": [
+          [
+            "d3d.ren@sdk24.2a",
+            "appheaders_inl_plain.obj",
+            "?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+            "EXACT_MATCH",
+            "0x2a960",
+            112
+          ],
+          [
+            "d3d.ren@sdk24.2a",
+            "d3d_draw.obj",
+            "?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+            "EXACT_MATCH",
+            "0x2a960",
+            112
+          ],
+          [
+            "d3d.ren@sdk24.2a",
+            "d3d_fill_info.obj",
+            "?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+            "EXACT_MATCH",
+            "0x2a960",
+            112
+          ],
+          [
+            "d3d.ren@sdk24.2a",
+            "d3d_sky.obj",
+            "?r_InitSkyClipperPolies@@YAXXZ",
+            "EXACT_MATCH",
+            "0x2a950",
+            16
+          ],
+          [
+            "d3d.ren@sdk24.2a",
+            "project_screen.obj",
+            "?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z",
+            "EXACT_MATCH",
+            "0x2a960",
+            112
+          ]
+        ],
+        "caller": null
+      }
+    }
+  ],
+  "source_sha256": "806a12e04afbfbb32b004c906560a499d27c1a1c500ae4353eccc46e96bafcb5"
+}

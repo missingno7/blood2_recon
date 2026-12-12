@@ -224,6 +224,16 @@ class TestCorrection(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'caller identity'):
             self.review().check(self.build(self.new))
 
+    def comdat(self, name):
+        body = Section(name, DATA)
+        body.sections[0]['flags'] |= 0x1000
+        body.symbols.append(dict(name='.text', section=1, value=0, index=1,
+                                 naux=1, type=0, **{'class': 3}))
+        obj, i, fs, data, mask = body.fixture()
+        # A section-definition auxiliary record at table + 2 entries.
+        obj.data = bytes(8) + struct.pack('<I', 20) + bytes(44) + struct.pack('<IH8xB3x', 8, 0, 2)
+        return obj, i, fs, data, mask
+
     def retirement_fixture(self):
         self.strict_old()
         del self.man['translation_units'][0]['functions'][M][S]
@@ -231,13 +241,7 @@ class TestCorrection(unittest.TestCase):
         self.op['new'].update(row=None, fact=None)
         self.ledger['images'][M].append(['v.obj', S, '0x1008', 8, EXACT, V])
         self.op['evidence']['cases'] = self.controls()
-        self.body.sections[0]['flags'] |= 0x1000
-        self.body.symbols.append(dict(name='.text', section=1, value=0, index=1,
-                                      naux=1, type=0, **{'class': 3}))
-        obj, i, fs, data, mask = self.body.fixture()
-        # A section-definition auxiliary record at table + 2 entries.
-        obj.data = bytes(8) + struct.pack('<I', 20) + bytes(44) + struct.pack('<IH8xB3x', 8, 0, 2)
-        sec = (obj, i, fs, data, mask)
+        sec = self.comdat(S)
         self.copy = deepcopy(sec)
         base, cand = self.build(self.old), self.build(None)
         for b in (base, cand):
@@ -276,6 +280,69 @@ class TestCorrection(unittest.TestCase):
                 self.review(base).check(cand)
         self.copy = (*self.copy[:3], b'abcdefgX', self.copy[-1])
         with self.assertRaisesRegex(ValueError, 'bytes differ'):
+            self.review(base).check(cand)
+
+    def fold_fixture(self):
+        unit, peer = self.man['translation_units']
+        del unit['functions'][M][S]
+        unit['ignore'] = {M: [S]}
+        peer['functions'][M]['g'] = '0x1008'
+        self.old = dict(obj=O, func=S, status='IGNORED', size=8)
+        self.op['old'].update(fact=['ignore', S, None], row=C.fact(self.old))
+        self.ledger['images'][M].append(['v.obj', 'g', '0x1008', 8, EXACT, V])
+        self.op['evidence'].update(cases=self.controls(), native=self.native.span(0x1008, 8, []))
+        base, cand = self.build(self.old), self.build(self.new)
+        for b in (base, cand):
+            b['status'][M]['results'].append(row('g', 0x1008, 8, 'v.obj'))
+        cand['status'][M]['bindings'].update(g='0x1008', _folded={'0x1008': [S, 'g']})
+        self.bodies = {S: self.comdat(S), 'g': self.comdat('g')}
+        self.enterContext(patch.object(C, 'section', side_effect=lambda b, k:
+                                     self.caller.fixture() if k[2] == 'call' else self.bodies[k[2]]))
+        return base, cand
+
+    def test_exact_fold_adds_a_name_without_claiming_physical_bytes(self):
+        base, cand = self.fold_fixture()
+        man, info = self.apply()
+        self.assertEqual(info['folded'][0]['shared'][S], ['g ('+V+')'])
+        self.assertEqual(man['translation_units'][1]['functions'][M], {'g': '0x1008'})
+        audit = self.review(base)
+        proof, = audit.check(cand)
+        self.assertEqual(proof['fold']['retained'], [[M, 'v.obj', 'g']])
+        self.assertEqual(proof['fold']['physical_gain'], 0)
+        self.assertEqual(audit.transitions(cand), [dict(key=list(K), accepted=None,
+                          baseline=['IGNORED', None, 8], candidate=[EXACT, '0x1008', 8])])
+
+    def test_fold_requires_named_strict_caller_and_no_extra_binding(self):
+        base, cand = self.fold_fixture()
+        for mut in (patch.dict(self.op['evidence'], caller=None),
+                    patch.dict(self.caller.symbols[1], name='g'),
+                    patch.dict(cand['status'][M]['bindings'], extra='0x1008'),
+                    patch.dict(cand['status'][M]['bindings'], _folded_empty_unreconstructed={'0x1008': ['g']}),
+                    patch.dict(base['status'][M]['results'][0], status='CODEGEN_EQUIVALENT')):
+            with mut, self.assertRaises(ValueError):
+                self.review(base).check(cand)
+
+    def test_fold_refuses_different_comdat_and_unproved_locator(self):
+        base, cand = self.fold_fixture()
+        for mut in (patch.dict(self.bodies['g'][0].symbols[0], {'class': 3}),
+                    patch.dict(self.bodies[S][0].sections[0], flags=32),
+                    patch.dict(self.bodies, g=(*self.bodies['g'][:3], b'abcdefgX', self.bodies['g'][-1])),
+                    patch.dict(cand['status'][M]['results'][-1], checks=[['other', '0x1008', 'bind']]),
+                    patch.dict(self.man['translation_units'][1]['functions'][M], other='0x1008')):
+            with mut, self.assertRaises(ValueError):
+                self.review(base).check(cand)
+
+    def test_fold_refuses_partial_overlap_missing_or_changed_peer(self):
+        base, cand = self.fold_fixture()
+        for change in (dict(size=7), dict(rva='0x1007'), dict(status='UNPROVEN')):
+            with patch.dict(cand['status'][M]['results'][-1], change), self.assertRaises(ValueError):
+                self.review(base).check(cand)
+        cand['status'][M]['results'].append(row('overlap', 0x1009, 7))
+        with self.assertRaisesRegex(ValueError, 'exact-span'):
+            self.review(base).check(cand)
+        cand['status'][M]['results'].pop()
+        cand['status'][M]['results'].pop()
+        with self.assertRaisesRegex(ValueError, 'exact-span'):
             self.review(base).check(cand)
 
     def test_false_strict_label_cannot_cover_wrong_bytes_or_trim(self):
@@ -499,8 +566,98 @@ class TestCorrection(unittest.TestCase):
         self.assertEqual(json.loads(record.read_text())['row_changes'], result['row_changes'])
         self.assertIn('0x1008', (self.root/'recon/state/toy.ren.tsv').read_text())
         self.assertIn('0x1008', A.MANIFEST.read_text())
-        with self.assertRaisesRegex(ValueError, 'Stale manifest delta'):
+        with self.assertRaisesRegex(ValueError, 'stale old manifest fact'):
             run()
+
+    def change_parent(self, relevant=False):
+        man = json.loads(A.MANIFEST.read_bytes())
+        if relevant:
+            man['translation_units'][0]['functions'][M][S] = '0x1007'
+        else:
+            man['translation_units'][1]['functions'][M]['unrelated'] = '0x1020'
+        A.MANIFEST.write_text(json.dumps(man))
+        return A.manifest_identity()
+
+    def test_refresh_preserves_unrelated_parent_fact_and_records_both_identities(self):
+        run = self.fake_gate()
+        path = self.root/'proposal.json'
+        submitted = path.read_bytes()
+        previous = A.load_delta(path, self.root, correction=True)
+        current = self.change_parent()
+        result = run()
+        self.assertEqual(self.calls, ['accept-base', 'accept-cand', 'accept-repro'])
+        self.assertEqual(path.read_bytes(), submitted)
+        self.assertIn('unrelated', A.MANIFEST.read_text())
+        delta = json.loads((self.root/result['correction']['record']).read_bytes())['manifest_delta']
+        self.assertEqual(delta['content'], dict(self.value, base=current))
+        self.assertEqual(delta['sha256'], A.sha(submitted))
+        self.assertNotEqual(delta['identity'], previous['identity'])
+        self.assertEqual(delta['revalidation'], dict(submitted_base=self.value['base'], current_base=current,
+                                                    submitted_identity=previous['identity']))
+
+    def test_refresh_refuses_changed_disputed_fact_before_build(self):
+        run = self.fake_gate()
+        self.change_parent(relevant=True)
+        with self.assertRaisesRegex(ValueError, 'stale old manifest fact'):
+            run()
+        self.assertFalse(self.calls)
+
+    def test_refresh_refuses_changed_accepted_triple_baseline_controls_and_evidence(self):
+        run = self.fake_gate()
+        current = self.change_parent()
+        for field in ('claim', 'baseline', 'controls', 'native'):
+            old = deepcopy(self.ledger['images'][M])
+            if field == 'claim':
+                old.append([O, S, '0x1008', 8, EXACT, TU])
+            if field == 'controls':
+                old.append(['v.obj', 'g', '0x1000', 8, EXACT, V])
+            with self.subTest(field=field), patch.dict(self.ledger['images'], {M: old}), \
+                    patch.dict(self.old, size=7 if field == 'baseline' else 8), \
+                    patch.object(self.image.sections[0], 'data', b'X'*24 if field == 'native' else self.path.read_bytes()):
+                self.calls.clear()
+                with self.assertRaises(ValueError):
+                    run()
+                self.assertEqual(self.calls, ['accept-base'])
+                self.assertEqual(A.manifest_identity(), current)
+
+    def test_refresh_refuses_candidate_drift_and_stale_whole_file(self):
+        run = self.fake_gate()
+        self.change_parent()
+        (self.root/'win.cpp').write_bytes(b'void changed() {}\n')
+        with self.assertRaisesRegex(ValueError, 'candidate bytes'):
+            run()
+        (self.root/'win.cpp').write_bytes(SOURCE)
+        (self.root/TU).write_bytes(b'void f() { /* later owner */ }\n')
+        with self.assertRaisesRegex(ValueError, 'source preimage'):
+            run()
+        self.assertFalse(self.calls)
+
+    def test_refresh_whole_file_with_explicit_preimage_and_wrong_pin(self):
+        run = self.fake_gate()
+        self.change_parent()
+        original = b'void f() { /* original */ }\n'
+        (self.root/TU).write_bytes(original)
+        proposal = self.root/'proposal.json'
+        proposal.write_text(json.dumps(dict(self.value, source_sha256=A.sha(SOURCE))))
+        with self.assertRaisesRegex(ValueError, 'source preimage'):
+            run()
+        proposal.write_text(json.dumps(dict(self.value, source_sha256=A.sha(original))))
+        result = run(verify_only=True)
+        self.assertIn('revalidation', result['manifest_delta'])
+        self.assertEqual((self.root/TU).read_bytes(), original)
+
+    def test_refresh_refuses_malformed_base_and_never_relaxes_normal_delta(self):
+        self.fake_gate()
+        path = self.root/'proposal.json'
+        for base in ({}, {'recon/engine/manifest.json': '1'*64},
+                     {'recon/renderer/manifest.json': 'bad'}, {'recon/renderer/manifest.json': '0'*64}):
+            path.write_text(json.dumps(dict(self.value, base=base)))
+            with self.assertRaisesRegex(ValueError, 'Stale manifest delta'):
+                A.load_delta(path, self.root, correction=True)
+        self.change_parent()
+        path.write_text(json.dumps(self.value))
+        with self.assertRaisesRegex(ValueError, 'Stale manifest delta'):
+            A.load_delta(path, self.root)
 
     def test_rollback_restores_ledger_manifest_and_record(self):
         run = self.fake_gate()
