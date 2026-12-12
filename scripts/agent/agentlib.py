@@ -230,6 +230,8 @@ def find_tu(man, key):
     if not hits and '/' not in key and '\\' not in key:
         hits = [t for t in man['translation_units']
                 if key.lower() in (Path(tu_text_path(t)).stem.lower(), Path(tu_obj(t)).stem.lower())]
+    exact = [t for t in hits if tu_key(t) == key]  # the spelling the ambiguity error offers must select one entry
+    if len(exact) == 1: hits = exact
     if len(hits) > 1:
         raise ValueError('TU %r: %d manifest entries match; choose %s' %
                          (key, len(hits), ', '.join('%s (%s)' % (tu_key(t), tu_obj(t)) for t in hits)))

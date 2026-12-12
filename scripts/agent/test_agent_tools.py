@@ -1193,6 +1193,29 @@ class RegionTests(Base):
         self.assertFalse(G.classify_rounds(rows)[1])
 
 
+_LOCKS = {}
+
+
+def setUpModule():
+    # Tests must never take the production promotion lock: a running suite would refuse real promotions.
+    _LOCKS['dir'] = Path(tempfile.mkdtemp(prefix='agent-locks-'))
+    _LOCKS['saved'] = (A.LOCK, A.RECOVERY_LOCK)
+    A.LOCK, A.RECOVERY_LOCK = _LOCKS['dir'] / 'promotion.lock', _LOCKS['dir'] / 'promotion-recovery.lock'
+
+
+def tearDownModule():
+    A.LOCK, A.RECOVERY_LOCK = _LOCKS['saved']
+    shutil.rmtree(_LOCKS['dir'], ignore_errors=True)
+
+
+class FindTuExactKeyTests(unittest.TestCase):
+    def test_exact_key_selects_unqualified_entry(self):
+        man={'translation_units':[{'source':'r/common/drawsprite.cpp'},
+                                  {'source':'r/common/drawsprite.cpp','obj':'drawsprite_xform.obj'}]}
+        self.assertEqual(A.find_tu(man,'r/common/drawsprite.cpp'), man['translation_units'][0])
+        self.assertEqual(A.find_tu(man,'r/common/drawsprite.cpp@drawsprite_xform.obj'), man['translation_units'][1])
+
+
 if __name__ == '__main__':
     argv = [a for a in sys.argv if a != '--fast']
     unittest.main(argv=argv, verbosity=2, warnings='ignore')
