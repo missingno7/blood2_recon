@@ -36,6 +36,22 @@ def key(edit, side):
     return edit['module'], edit[side]['object'], edit[side]['symbol']
 
 
+def check_submission(unit, submission, scope, patch):
+    """Revalidate the frozen candidate before compiling. apply_edits checks patch preimages."""
+    value = unit['value']
+    require(value.get('candidate_sha256') == A.sha(submission), 'wrong candidate bytes')
+    if patch:
+        require('source_sha256' not in value, 'patch preimages belong in base_sha256')
+        return
+    rel = A.tu_text_path(scope['tus'][0])
+    prior = A.sha((A.ROOT / rel).read_bytes())
+    if 'source_sha256' in value or 'revalidation' in unit:
+        # A v1 metadata-only winner pins the source itself. Never let an older
+        # whole-file winner silently undo an intervening edit on a new parent.
+        require(value.get('source_sha256', value['candidate_sha256']) == prior,
+                'changed or unpinned source preimage for ' + rel)
+
+
 def _identity(man, module, side):
     require(isinstance(side, dict) and set(side) == {'tu', 'object', 'symbol', 'fact', 'row'},
             'need exact TU, object, symbol, fact and row')
@@ -88,6 +104,20 @@ def apply_op(man, op, report, number):
             # Use the same source-definition check as rename_functions.
             report['renamed'].append(dict(op=number, tu=A.tu_key(dst), obj=b[1],
                                           renames={a[2]: b[2]}, modules=[m]))
+    if (old['fact'] and old['fact'][0] == 'ignore' and new['fact'] and new['fact'][0] == 'functions'
+            and any(new['fact'][2] in t.get('functions', {}).get(m, {}).values()
+                    for t in man['translation_units'])):
+        # Reuse the ordinary delta's duplicate-RVA accounting and inert-key check.
+        # The shared location is provisional until Review.fold proves every owner.
+        rv = new['fact'][2]
+        require(a == b and not op['accepted'] and set(op) == fields and
+                old['row'] and old['row'][0] == 'IGNORED' and old['row'][1] in (None, rv) and
+                new['row'] == ['EXACT_MATCH', rv, old['row'][2]] and
+                op['evidence'].get('idiom') == 'coff-section' and op['evidence'].get('caller') and
+                not any(e['module'] == m and rv in e['functions'].values() for e in report['folded']),
+                'fold requires one ignored copy, unchanged size and an independent caller')
+        report['folded'].append(dict(op=number, module=m, obj=b[1], tu=new['tu'],
+                                     functions={new['fact'][1]: rv}))
     if old['fact'] != new['fact'] or src is not dst:
         if old['fact']:
             field, name, _ = old['fact']
@@ -305,8 +335,8 @@ def witness(build, rows, module, spec, symbol, target, native=None):
     return ['HIGHLOW', site]
 
 
-def comdat_copy(native, start, size, sec, row):
-    """Interchangeable external IMAGE_COMDAT_SELECT_ANY, including all outgoing edges."""
+def comdat_definition(native, start, size, sec, name):
+    """Whole external IMAGE_COMDAT_SELECT_ANY including padding and COFF addends."""
     check_section(native, start, size, sec)
     o, i, fs, data, _ = sec
     header = o.sections[i]
@@ -314,10 +344,9 @@ def comdat_copy(native, start, size, sec, row):
     defs = [s for s in symbols if s['name'] == header['name'] and s['class'] == 3 and
             s['value'] == s['type'] == 0 and s['naux'] == 1]
     require(header['flags'] & 0x1000 and len(defs) == 1 and len(symbols) == 2 and
-            fs == [(row['func'], 0, size)] and row['qfunc'] == row['func'] and
-            row['raw_equal'] and not row['problems'] and _extent(row) == (start, size) and
-            any(s['name'] == row['func'] and s['class'] == 2 and s['type'] == 32 and s['value'] == 0
-                for s in symbols), 'not a strict, single external COMDAT')
+            fs == [(name, 0, size)] and header['size'] == size and
+            any(s['name'] == name and s['class'] == 2 and s['type'] == 32 and s['value'] == 0
+                for s in symbols), 'not a single external COMDAT')
     # The COFF section-definition auxiliary record follows its symbol table entry.
     aux = struct.unpack_from('<I', o.data, 8)[0] + (defs[0]['index'] + 1) * 18
     length, count, selection = struct.unpack_from('<IH8xB', o.data, aux)
@@ -327,7 +356,14 @@ def comdat_copy(native, start, size, sec, row):
         require(by_index[idx]['class'] == 2, 'local COMDAT target')
     require(not any(idx == defs[0]['index'] for j in range(len(o.sections))
                     for _, idx, _ in o.relocs(j)), 'local reference to COMDAT section')
-    return dict(selection=selection, flags=header['flags'], checks=row['checks'], **section_identity(sec))
+    return dict(selection=selection, flags=header['flags'], **section_identity(sec))
+
+
+def comdat_copy(native, start, size, sec, row):
+    """A strict definition also proves the resolved outgoing edges."""
+    require(row['qfunc'] == row['func'] and row['raw_equal'] and not row['problems'] and
+            _extent(row) == (start, size), 'not a strict external COMDAT')
+    return dict(checks=row['checks'], **comdat_definition(native, start, size, sec, row['func']))
 
 
 def incoming(status, name, rva):
@@ -447,6 +483,7 @@ class Review:
         self.images = set(ledger['images'])
         self.native = {}
         self.keys = {key(op, 'old') for op in self.ops}
+        self.folds = {key(self.ops[step['op']-1], 'new') for step in unit.get('folded', [])}
         require(unit['value'].get('candidate_sha256') == A.sha(candidate), 'wrong candidate bytes')
         self.complete(baseline)
         icl = None
@@ -530,7 +567,7 @@ class Review:
 
     def retire(self, op, build, rows, native, start, size):
         k = key(op, 'old')
-        m, ob, name = k
+        m, _, name = k
         claim = self.accepted.get(k)
         require(k == key(op, 'new') and op['evidence']['idiom'] == 'coff-section' and
                 op['evidence']['caller'] is None and not op.get('classification') and
@@ -554,6 +591,50 @@ class Review:
                 'changed incoming COMDAT ownership')
         return dict(key=list(k), status='RETIRED_COMDAT', retained=[list(p) for p in sorted(others)],
                     covered=[hex(start), size], physical_loss=0, incoming_sha256=A.digest(graph), **original)
+
+    def fold(self, op, build, rows, native, start, size, sec):
+        """A new name for a retained whole section cannot authorize a new boundary."""
+        k = key(op, 'new')
+        m, _, name = k
+        rv = hex(start)
+
+        def overlapping(table):
+            return {p for p, r in table.items() if p[0] == m and _strict(r) and
+                    addr(r['rva']) < start+size and start < addr(r['rva'])+r['size']}
+
+        peers = overlapping(self.accepted)
+        require(peers and not peers & self.keys and overlapping(self.before) == peers and
+                overlapping(rows) == peers | {k} and
+                all(p[2] != name and _extent(self.accepted[p]) == (start, size) for p in peers),
+                'fold needs unchanged, exact-span strict peers')
+        for t in self.man['translation_units']:
+            for label, loc in t.get('functions', {}).get(m, {}).items():
+                if int(loc, 16) == start:
+                    require(any(p[1] == A.tu_obj(t) and (p[2] == label or
+                            A.SUITE == 'renderer' and A.symbol_matches(label, p[2])) for p in peers | {k}),
+                            'unproved locator at folded address')
+        definition = comdat_definition(native, start, size, section(self.base, k), name)
+        signature = comdat_copy(native, start, size, sec, rows[k])
+        require(signature == dict(definition, checks=rows[k]['checks']), 'changed ignored COMDAT')
+        names = {p[2] for p in peers} | {name}
+        caller = m, *op['evidence']['caller'][:2]
+        require(caller not in peers and self.before[caller]['checks'] == rows[caller]['checks'],
+                'fold needs unchanged, independent caller checks')
+        for result, table in ((self.base, self.before), (build, rows)):
+            for p in peers:
+                require(fact(table[p]) == fact(self.accepted[p]) and
+                        comdat_copy(native, start, size, section(result, p), table[p]) == signature,
+                        'different folded COMDAT or resolved targets')
+            status = result['status'][m]
+            bindings = status['bindings']
+            bound = {n for n, target in bindings.items() if target == rv}
+            require(name in bound and bound <= names and all(bindings.get(n, rv) == rv for n in names)
+                    and not any(n in names or rv in targets for n, targets in status['conflicts'].items())
+                    and not bindings.get('_folded_empty_unreconstructed', {}).get(rv)
+                    and (len(bound) == 1 or set(bindings.get('_folded', {}).get(rv, [])) == bound),
+                    'unverified or conflicting folded owner')
+        return dict(retained=[list(p) for p in sorted(peers)], extent=[rv, size],
+                    bound=sorted(bound), physical_gain=0, **signature)
 
     def alias(self, op, build, rows, native):
         """Only resolve the named collision. No edit to the underlying contribution or reader code."""
@@ -660,7 +741,11 @@ class Review:
             locators = [int(rv, 16) for t in self.man['translation_units']
                         for rv in t.get('functions', {}).get(m, {}).values()]
             # Reinstating an interchangeable external copy changes no physical boundary.
-            if kept_copy and old and old['status'] == 'IGNORED' and not claim:
+            if b in self.folds:
+                fold = self.fold(op, build, rows, native, start, size, sec)
+                # Only this exact overlap has been independently accounted for.
+                retained.discard((start, size))
+            elif kept_copy and old and old['status'] == 'IGNORED' and not claim:
                 prior = (start, size)
             boundaries(start, size, prior, retained, locators, ev['caller'] is not None)
             require(not dual or ev['caller'] is not None, 'missing ICL caller')
@@ -668,7 +753,8 @@ class Review:
                 for k, r in rows.items():
                     if k != b and k[0] == m and _strict(r):
                         rv, n = _extent(r)
-                        require(rv+n <= start or rv >= end, 'new overlapping strict extent')
+                        require(rv+n <= start or rv >= end or b in self.folds and (rv, n) == (start, size),
+                                'new overlapping strict extent')
             o, i, _, data, mask = sec
             fixes = list(o.relocs(i))
             proof = dict(key=list(b), unmasked=sum(mask), dir32=sum(t == 6 for _, _, t in fixes),
@@ -678,6 +764,8 @@ class Review:
                 proof['caller_reference'] = ref
             if 'alias' in op:
                 proof['alias'] = alias
+            if b in self.folds:
+                proof['fold'] = fold
             if old and old.get('expected'):
                 other = native.pe.get_data(addr(old['expected']), size)
                 diff = [j for j, keep in enumerate(mask) if keep and (j >= len(other) or data[j] != other[j])]

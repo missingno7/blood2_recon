@@ -17,7 +17,7 @@ The check produces an immutable receipt and a review card. It leaves the canonic
 
 ## Record format
 
-[The complete example](../recon/experiments/corrections/sdk-d3d-sky.json) is machine checked. Select the suite with `agentlib.configure` before using its helpers. The version 1 header contains `suite`, `base` from `agentlib.manifest_identity()`, `candidate_sha256` over the submitted bytes and a nonempty `ops` list. Each op has these fields.
+[The complete example](../recon/experiments/corrections/sdk-d3d-sky.json) is machine checked. Select the suite with `agentlib.configure` before using its helpers. The version 1 header contains `suite`, `base` from `agentlib.manifest_identity()`, `candidate_sha256` over the submitted bytes and a nonempty `ops` list. A complete replacement TU may also pin `source_sha256` over the original file. Each op has these fields.
 
 | Field | Meaning |
 |---|---|
@@ -34,6 +34,13 @@ For a draft, use `correction.Native(suites.input_path(cfg['image'])).span(start,
 * For `coff-section`, `correction.controls(accepted, module, old_symbol, start, end)` returns the complete same-image set of accepted copies and rows with coincident or adjoining boundaries. This set describes the old ledger, including a disputed claim if present. It cannot certify the proposed extent. `accepted` is `ledgercheck.rows(ledgercheck.expand(ledgercheck.load()))`.
 * For `icl-stack-register`, `correction.icl_cases(baseline, accepted, manifest)` enumerates accepted renderer sections with the ICL stack adapter and dotted local entry. Columns are image, object, first symbol, section RVA, complete length, register offset, first storage class, manifest key or null for a unique hit, and qualified register binding or null. A same-image control with matching offset and storage class must exist outside the correction. The gate rebuilds the census from the clean baseline.
 * `caller` is `[object, exact_symbol, operand_rva]` or null. A changed physical start or extent requires a surviving strict caller. Use the first byte of the operand, one byte after an E8 or E9 opcode. The actual COFF symbol, linkage, zero addend, relocation, original target, verifier check and binding must agree before and after. The ICL witness names the local register entry. It also requires an independently retained predecessor ending exactly at the stub.
+
+## Reusing a pending proposal
+
+Run the same promotion command on the current checkout. Only `--correction` can restage a proposal whose manifest base has changed. Ordinary manifest deltas still require their exact original parent. The gate preserves the submitted file and replaces only the base in its in-memory copy. It compares all old facts against the current manifest, then checks the exact accepted triples, clean baseline observations, comparison sets, native spans, caller bindings and full candidate results again. A new accepted comparison case is a real dependency change. A changed input during the run still refuses.
+
+* An unchanged complete TU uses the existing candidate digest to pin both sides. A full-file edit on a changed parent must also pin the file being replaced. See [SDK flat polygon](../recon/experiments/corrections/flat-matvmul.json). This prevents an older file from silently overwriting a newer edit. A patch already has a `base_sha256` per edited file and uses no header-level source digest.
+* In the receipt and journaled record, `manifest_delta.sha256` always identifies the submitted bytes. On a changed parent, `manifest_delta.revalidation` records the submitted base and identity and the current base. `content.base` and `identity` refer to the effective proposal on the current parent. Substitute `submitted_base` back into `content` to recover the original parsed proposal. The gate never rewrites the submitted file or imports credit from a prior receipt.
 
 ## Acceptance and refusal
 
@@ -56,7 +63,7 @@ The review card calls out the retirement. The receipt retains the missing row in
 
 ## Proving a local initialized-data alias
 
-The [retail affine](../recon/experiments/corrections/retail-affine.json), [retail perspective](../recon/experiments/corrections/retail-perspective.json) and [SDK perspective](../recon/experiments/corrections/sdk-perspective.json) proposals each apply separately to their pinned renderer parent. Use the unchanged TU as winner. Recheck the parent digest and controls after any intervening promotion.
+The [retail affine](../recon/experiments/corrections/retail-affine.json), [retail perspective](../recon/experiments/corrections/retail-perspective.json) and [SDK perspective](../recon/experiments/corrections/sdk-perspective.json) proposals each use the unchanged TU as winner. The gate rechecks the parent and controls on each invocation.
 
 Add an `alias` to a renderer `correct` op on one affected code section. The old row must be `CODEGEN_EQUIVALENT` and the proposed row must be `EXACT_MATCH` at that exact extent. Keep its locator and identity unchanged. The alias fields are the same `object`, one-based COFF `section`, `offset` (currently zero), two sorted local `names`, initialized contribution `rva`, complete `size` and original interval `sha256`. The usual native evidence covers the affected code. The resulting module `coff_aliases` entry asks the ordinary verifier to prove the contribution again on each build.
 
@@ -69,4 +76,10 @@ Add an `alias` to a renderer `correct` op on one affected code section. The old 
 
 Use the same `caller` tuple as above. For DIR32 the site is the first of the four absolute operand bytes. Only a relocations-stripped image with both base-relocation directory fields zero can use `FIXED_DIR32`. Require a retained strict caller, one zero-addend COFF relocation, the qualified verifier check and binding, unchanged caller checks and four native bytes equal to ImageBase plus the exact target. The receipt includes the site, native bytes and identity. A missing HIGHLOW in a relocatable image still refuses.
 
-For adjacent corrections keep the independently retained successor requirement. Verify the higher entry first. For example, Client `model_ops.obj!_$E3` ends at `_$E2`. Recompute the E3 manifest base and comparison set on the verified E2 parent and rerun the entire gate. A verify-only receipt by itself cannot establish a successor.
+For adjacent corrections keep the independently retained successor requirement. For example, Client `model_ops.obj!_$E3` ends at `_$E2`. Publish E2 first and use [the E3 proposal that includes the E2 control](../recon/experiments/corrections/model-E3-after-E2.json). A verify-only receipt by itself cannot establish a successor.
+
+## Restoring a folded external COMDAT
+
+To correct an ignored name at an existing locator, use a `coff-section` op on the same object and symbol, with the old `ignore` fact, the new `functions` fact and a retained strict caller whose zero-addend COFF relocation names that symbol. The new row must be exact at the complete shared interval. The gate records the shared locator in the ordinary folded-delta list and tests it for an actual emitted row.
+
+Every overlapping accepted section must survive with the same strict triple. Require exact start and end, a retained successor, no swallowed locators, and no competing or newly overlapping owners. The gate checks the original ignored definition and every retained external select-any COMDAT in clean objects. Padding, fixup kinds, addends, targets and section flags must agree. The verifier still decides the bindings, including its normal folded-name checks. A folded-empty inference cannot stand in for a definition. All names remain in the row report. The new identity contributes zero physical bytes and cannot supply the target gain on its own. Use `--allow-neutral` for an identity-only correction.

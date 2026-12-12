@@ -240,6 +240,9 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
             A.delta_tree(croot, unit)
         private = {rel for t in scope['tus'] for rel in A.private_files(croot, cand_man, t)}
         files, submission, _, _ = prepare_candidate(croot, cand_man if region else man, scope, winner, patch, unit)
+        if correction:
+            from correction import Review, check_submission
+            check_submission(unit, submission, scope, patch)
 
         # 1. fresh clean baseline
         with S.tree(label='accept-base') as broot:
@@ -250,7 +253,6 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
             obligations = ledgercheck.expand(ledger)
             audit = None
             if correction:
-                from correction import Review
                 audit = Review(unit, submission, ledger, B, man)
                 obligations = audit.unchanged(obligations)
             bad = ledgercheck.compare(obligations, B['status'])
@@ -302,12 +304,15 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 # existing strict extent is not a target gain.
                 for op in audit.ops:
                     old, new = op['old'], op['new']
-                    if op['accepted'] and op['accepted'] == new['row']:
+                    folded = (op['module'], new['object'], new['symbol']) in audit.folds
+                    if folded or op['accepted'] and op['accepted'] == new['row']:
                         label = new['object'] + '!' + new['symbol']
                         counts = per[op['module']]
                         if label in counts['gains']:
                             counts['gains'].remove(label)
-                            counts.setdefault('reidentified', []).append(label)
+                            counts.setdefault('folded' if folded else 'reidentified', []).append(label)
+                        if folded and label in counts['losses']:
+                            counts['losses'].remove(label)  # IGNORED departure is explicit in row_changes
                 gained = [m for m in gained if per[m]['gains']]
             if weakened and not audit:
                 retained = retain_refusal('target-weakens', inputs=inputs, baseline=broot, candidate=croot)
@@ -388,6 +393,10 @@ def promote(func, winner, patch=False, tu_hint=None, rvas=None, verify_only=Fals
                 review['protected'] = 'passed with correction %s (%d accepted keys withdrawn or replaced)' % (
                     unit['identity'], len(withdrawn))
                 for proof in proofs:
+                    if 'fold' in proof:
+                        review['protected'] += ('\n\nFolded `%s` onto the retained %s (%d bytes). '
+                                                'Zero additional image bytes.' %
+                                                ('!'.join(proof['key']), *proof['fold']['extent']))
                     if proof.get('status') == 'RETIRED_COMDAT':
                         review['protected'] += ('\n\nRetired duplicate COMDAT `%s` at %s. '
                                                 'All %d bytes remain strict in %d retained copies.' %
