@@ -54,12 +54,69 @@ public:
     uint32 flashTime;
 };
 typedef char ConsoleCommandBoxSize[(sizeof(CConCommandBox)==0x128)?1:-1];
+// OURS list layout view, operations from GoodLinkList.h.
+struct ConsoleTextList {
+    uint32 lineCount;
+    TextLine *lineHead;
+
+    ConsoleTextList()
+    {
+        lineCount=0;
+        lineHead=0;
+    }
+    ~ConsoleTextList() { RemoveAll(); }
+    void RemoveAll()
+    {
+        lineHead=0;
+        lineCount=0;
+    }
+    uint32 GetSize() const { return lineCount; }
+    TextLine *FindIndex(uint32 index) const
+    {
+        if(index>=lineCount) return 0;
+        TextLine *line=lineHead;
+        do
+        {
+            if(!index) return line;
+            line=line->next;
+            --index;
+        } while(line!=lineHead);
+        return 0;
+    }
+    TextLine *GetNext(TextLine *&pos) const
+    {
+        TextLine *current=pos;
+        if(pos->next==lineHead) pos=0;
+        else pos=pos->next;
+        return current;
+    }
+};
 struct CConsole {
+    CConsole()
+    {
+        unknown24=0;
+        unknown28=0;
+        fontPixels=0;
+        window=0;
+        commandHandler=0;
+        filterLevel=1;
+        backgroundColor=0;
+        borderColor=0xffffff;
+        metrics[254]=1;
+        historyCount=0;
+        historyPosition=0;
+        history=0;
+        render=0;
+        errorLog=0;
+        background=0;
+    }
+
     uint32 reserved0;
     int filterLevel;
     uint32 backgroundColor, borderColor;
     RenderStruct_t *render;
-    BYTE unknown14[0x2c-0x14];
+    BYTE unknown14[0x24-0x14];
+    DWORD unknown24, unknown28; // OURS names and types
     WORD *fontPixels;
     int fontPitch;
     HSURFACE background;
@@ -69,8 +126,7 @@ struct CConsole {
     ErrorLogFn errorLog;
     DRect rect;
     HWND window;
-    int lineCount;
-    TextLine *lineHead;
+    ConsoleTextList lines;
     int visibleLines;
     HistoryEntry *history;
     int historyPosition, historyCount;
@@ -188,26 +244,26 @@ static void con_DrawTextLine(RenderStruct_t *pRender, char *text, DRect *clipRec
 
 static void con_AllocateTextLines(CConsole *p)
 {
-    if(p->lineCount) return;
+    if(p->lines.lineCount) return;
     for(int i=0;i<90;++i)
     {
         TextLine *line=new TextLine;
         memset(line,0,sizeof(*line));
-        if(p->lineHead)
+        if(p->lines.lineHead)
         {
-            TextLine *head=p->lineHead;
+            TextLine *head=p->lines.lineHead;
             head->prev->next=line;
             line->prev=head->prev;
             line->next=head;
             head->prev=line;
-            ++p->lineCount;
-            if(line->next==p->lineHead) p->lineHead=line;
+            ++p->lines.lineCount;
+            if(line->next==p->lines.lineHead) p->lines.lineHead=line;
         }
         else
         {
             line->prev=line->next=line;
-            p->lineHead=line;
-            ++p->lineCount;
+            p->lines.lineHead=line;
+            ++p->lines.lineCount;
         }
     }
 }
@@ -215,6 +271,7 @@ static void con_AllocateTextLines(CConsole *p)
 extern int g_CV_TraceConsole;
 static BOOL con_InitFont(CConsole *p)
 {
+    uint32 i;
     int font=140;
     DECommandVar *var=cc_FindConsoleVar(&g_ClientConsoleState,"ConsoleFont");
     if(var) font=atoi(var->pStringVal);
@@ -227,7 +284,8 @@ static BOOL con_InitFont(CConsole *p)
     if(!data) return FALSE;
     DStream *stream=streamsim_OpenMemStream();
     if(!stream) return FALSE;
-    stream->Write(data,SizeofResource(NULL,resource));
+    DWORD size=SizeofResource(NULL,resource); // OURS name
+    stream->Write(data,size);
     stream->SeekTo(0);
     BOOL result=FALSE;
     LoadedBitmap *bitmap=pcx_Create(stream);
@@ -242,22 +300,31 @@ static BOOL con_InitFont(CConsole *p)
                 uint32 width=bitmap->m_Width/16, height=bitmap->m_Height/16;
                 p->fontPitch=width*512;
                 p->metrics[254]=p->metrics[255]=(WORD)height;
-                uint32 position=0;
-                for(int i=0;i<127;++i)
+                WORD position=0;
+                for(i=0;i<127;++i)
                 {
                     p->metrics[127+i]=(WORD)width;
                     p->metrics[i]=(WORD)position;
                     position+=p->metrics[127+i];
                 }
-                for(uint32 gridY=0;gridY<16;++gridY)
+                // OURS local names for the strip and cell pointers.
+                WORD *pixels=p->fontPixels;
+                for(i=0;i<16;++i)
+                {
+                    BYTE *strip=bitmap->m_Data+bitmap->m_Pitch*(i*height);
                     for(uint32 gridX=0;gridX<16;++gridX)
+                    {
+                        BYTE *cell=strip+gridX*width;
+                        WORD *glyph=pixels+width*(i*16+gridX);
                         for(uint32 y=0;y<height;++y)
+                        {
+                            BYTE *src=cell+y*bitmap->m_Pitch;
+                            WORD *dest=glyph+y*((uint32)p->fontPitch>>1);
                             for(uint32 x=0;x<width;++x)
-                            {
-                                uint32 dest=(y*(p->fontPitch/2))+(gridY*16+gridX)*width+x;
-                                uint32 src=(gridY*height+y)*bitmap->m_Pitch+gridX*width+x;
-                                p->fontPixels[dest]=bitmap->m_Data[src];
-                            }
+                                *dest++=*src++;
+                        }
+                    }
+                }
                 result=TRUE;
             }
             ReleaseDC(p->window,dc);
@@ -330,38 +397,29 @@ static void con_DrawBorderedRect(RenderStruct_t *pRender,DWORD fill,DWORD border
     }
     render->unlock();
 }
+static inline int con_GetTextLineBox(CConsole *p,uint32 index,DRect *rect)
+{
+    rect->top=p->rect.top+index*p->metrics[254]+5;
+    rect->bottom=p->rect.top+(index+1)*p->metrics[254]+1;
+    rect->left=p->rect.left+8;
+    rect->right=p->rect.right-1;
+    return rect->bottom-rect->top>0 && rect->right-rect->left>0;
+}
+
 static void con_DrawTextLines(CConsole *p,int count)
 {
-    if(count>p->lineCount) count=p->lineCount;
-    if(!p->render) return;
-    uint32 skip=p->lineCount-count;
-    TextLine *line=0;
-    if(skip<(uint32)p->lineCount)
-    {
-        line=p->lineHead;
-        while(skip && line)
-        {
-            line=line->next;
-            --skip;
-            if(line==p->lineHead) { line=0; break; }
-        }
-    }
     int index=0;
+    if(count>(int)p->lines.GetSize()) count=(int)p->lines.GetSize();
+    if(!p->render) return;
+    TextLine *line=p->lines.FindIndex(p->lines.GetSize()-count);
     while(line)
     {
-        TextLine *current=line;
-        line=line->next;
-        if(line==p->lineHead) line=0;
-        int height=p->metrics[254];
+        TextLine *current=p->lines.GetNext(line);
         DRect rect;
-        rect.left=p->rect.left+8;
-        rect.top=p->rect.top+index*height+5;
-        ++index;
-        rect.right=p->rect.right-1;
-        rect.bottom=p->rect.top+index*height+1;
-        if(rect.bottom-rect.top>0 && rect.right-rect.left>0)
+        if(con_GetTextLineBox(p,index,&rect))
             con_DrawTextLine(p->render,current->text,&rect,current->color,p->fontPixels,
                 p->fontPitch,p->metrics,p->metrics+127,p->metrics[255]);
+        ++index;
     }
 }
 static void con_AddCommand(CConsole *p,char *command)
@@ -407,16 +465,15 @@ void con_Term(int removeText)
 {
     if(removeText)
     {
-        TextLine *line=g_Console.lineHead;
+        TextLine *line=g_Console.lines.lineHead;
         while(line)
         {
             TextLine *old=line;
             line=line->next;
-            line=(line==g_Console.lineHead)?0:line;
+            line=(line==g_Console.lines.lineHead)?0:line;
             delete old;
         }
-        g_Console.lineHead=0;
-        g_Console.lineCount=0;
+        g_Console.lines.RemoveAll();
         con_TermCommandList(&g_Console);
     }
     con_TermFont(&g_Console);
@@ -521,30 +578,30 @@ void con_PrintString(uint32 color, int filterLevel, char *text)
         OutputDebugStringA(text);
         OutputDebugStringA("\n");
     }
-    if ((uint32)g_Console.lineCount > 0) {
-        TextLine *line = g_Console.lineHead;
+    if ((uint32)g_Console.lines.lineCount > 0) {
+        TextLine *line = g_Console.lines.lineHead;
         line->prev->next = line->next;
         line->next->prev = line->prev;
-        if (line == g_Console.lineHead)
-            g_Console.lineHead = g_Console.lineHead->next;
-        --g_Console.lineCount;
-        if (g_Console.lineCount == 0)
-            g_Console.lineHead = 0;
+        if (line == g_Console.lines.lineHead)
+            g_Console.lines.lineHead = g_Console.lines.lineHead->next;
+        --g_Console.lines.lineCount;
+        if (g_Console.lines.lineCount == 0)
+            g_Console.lines.lineHead = 0;
         line->color = color;
         strncpy(line->text, text, 255);
-        if (g_Console.lineHead) {
-            TextLine *head = g_Console.lineHead;
+        if (g_Console.lines.lineHead) {
+            TextLine *head = g_Console.lines.lineHead;
             TextLine *tail = head->prev;
             tail->next->prev = line;
             line->next = tail->next;
             line->prev = tail;
             tail->next = line;
-            ++g_Console.lineCount;
+            ++g_Console.lines.lineCount;
         } else {
             line->next = line;
             line->prev = line;
-            g_Console.lineHead = line;
-            ++g_Console.lineCount;
+            g_Console.lines.lineHead = line;
+            ++g_Console.lines.lineCount;
         }
     }
 }

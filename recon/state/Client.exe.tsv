@@ -1132,11 +1132,13 @@ console.obj	?con_CycleCommandsBack@@YAXXZ	0x16740	64	EXACT_MATCH	recon/engine/DE
 console.obj	?con_CycleCommandsForward@@YAXXZ	0x16780	80	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_Draw@@YAXXZ	0x167d0	160	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_DrawSmall@@YAXH@Z	0x16b90	32	EXACT_MATCH	recon/engine/DE/Client/console.cpp
+console.obj	?con_DrawTextLines@@YAXPAUCConsole@@H@Z	0x16a80	272	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_FreeBackground@@YAXPAUCConsole@@@Z	0x16330	32	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_GetTextWidth@@YAKPADPAG@Z	0x15ee0	48	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_Init@@YAHPAUDRect_t@@P6AXPAD@ZPAURenderStruct_t@@@Z	0x16350	272	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_InitBare@@YAHXZ	0x16210	32	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_InitCommandList@@YAXPAUCConsole@@@Z	0x166d0	96	EXACT_MATCH	recon/engine/DE/Client/console.cpp
+console.obj	?con_InitFont@@YAHPAUCConsole@@@Z	0x16460	624	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_LoadBackground@@YAHXZ	0x162c0	112	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_OnKeyPress@@YAXD@Z	0x16d40	96	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_PrintString@@YAXKHPAD@Z	0x16bb0	240	EXACT_MATCH	recon/engine/DE/Client/console.cpp
@@ -1146,6 +1148,7 @@ console.obj	?con_Term@@YAXH@Z	0x16120	144	EXACT_MATCH	recon/engine/DE/Client/con
 console.obj	?con_TermCommandList@@YAXPAUCConsole@@@Z	0x161d0	64	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_TermFont@@YAXPAUCConsole@@@Z	0x161b0	32	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 console.obj	?con_WhitePrintf@@YAXPADZZ	0x16d00	64	EXACT_MATCH	recon/engine/DE/Client/console.cpp
+console.obj	_$E1	0x15ce0	128	EXACT_MATCH	recon/engine/DE/Client/console.cpp
 consolecommands.obj	?SaveModelAdd@@YAXPAU_iobuf@@@Z	0x17b00	112	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?_AddSoftSkyTexture@@YAXPAVCClientMgr@@HPAD1@Z	0x17a70	128	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
 consolecommands.obj	?c_CommandHandler@@YAXPAD@Z	0x17c90	32	EXACT_MATCH	recon/engine/units/engine_avp2/consolecommands.cpp
