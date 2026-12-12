@@ -115,6 +115,7 @@ ClientMgr.obj	?UpdateAllSounds@CClientMgr@@QAEXM@Z	0xf2a0	96	EXACT_MATCH	recon/e
 ClientMgr.obj	?_GetRModeFromConsoleVariables@@YAXPAURMode_t@@@Z	0xdfd0	192	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp
 ClientMgr.obj	?cm_AddObjectToClientWorld@@YAKPAVCClientMgr@@GPAUInternalObjectSetup_t@@PAPAVDObject@@HH@Z	0xfeb0	416	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp
 ClientMgr.obj	?cm_HandleMaxFPS@@YAXK@Z	0xed30	240	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp
+ClientMgr.obj	?cm_Init@@YAPAVCClientMgr@@XZ	0xf300	800	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp
 ClientMgr.obj	?cm_MemoryCleanup@@YAXPAX@Z	0x4480	16	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp
 ClientMgr.obj	?cm_OnEnterServer@@YAXPAVCClientMgr@@@Z	0xf990	96	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp
 ClientMgr.obj	?cm_OnExitServer@@YAXPAVCClientMgr@@PAVCClientShell@@@Z	0xf9f0	80	EXACT_MATCH	recon/engine/units/managers/ClientMgr.cpp

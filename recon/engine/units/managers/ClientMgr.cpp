@@ -1170,7 +1170,7 @@ CClientMgr* cm_Init()
 
 	pClientMgr = new CClientMgr;
 
-	pClientMgr->m_DemoMgr.m_pClientMgr = pClientMgr;
+	pClientMgr->m_DemoMgr.SetClientMgr(pClientMgr);
 
 	pClientMgr->m_ObjectMap = DNULL;
 	pClientMgr->m_ObjectMapSize = 0;
@@ -1195,8 +1195,8 @@ CClientMgr* cm_Init()
 	pClientMgr->m_SurfaceSprites = DNULL;
 
 	VEC_SET(pClientMgr->m_GlobalLightScale, 1.0f, 1.0f, 1.0f);
-	pClientMgr->m_vUnk260.Init();
-	pClientMgr->m_vUnk26C.Init();
+	VEC_SET(pClientMgr->m_vUnk260, 0.0f, 0.0f, 0.0f);
+	VEC_SET(pClientMgr->m_vUnk26C, 0.0f, 0.0f, 0.0f);
 
 	// Initialize the client file mgr.
 	pClientMgr->m_hFileMgr = cf_Init(pClientMgr);
