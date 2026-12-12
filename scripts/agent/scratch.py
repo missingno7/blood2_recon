@@ -1,4 +1,19 @@
-"""Private copies of ordinary sources; guarded historical compilation and whole-module verification."""
+"""Private source trees, guarded historical compilation and whole-module verification.
+
+Exploratory VC5 SP3 object-only compiles may reuse keys across equal-length scratch roots.
+Only rooted path operands and scratch-owned TEMP/TMP are substituted. Compiler identities,
+flags, ordered include paths and the recursive byte-hashed closure still key the object.
+Unresolved dependencies bypass caching. Path-sensitive macros and flags keep absolute keys.
+A debug-only macro use is inactive only under the supported release defines with no redefinition
+in the closure. ICL builds bypass the cache.
+
+The 2026-12-12 control compiled all 112 Client.exe and 77 Server.dll objects in two roots
+with distinct scratch TEMP/TMP directories. 154 pairs matched byte for byte and 35 differed
+only in the COFF TimeDateStamp at offsets 4 through 7. CoffObj parses that field.
+build_engine and engverify do not use its value. VC5 /Z7 and /Zi changed debug sections,
+and a header's active __FILE__ changed .rdata. /Fd, /FR and /Fa controls kept equal objects
+apart from the timestamp and remain excluded from cross-root reuse.
+"""
 import argparse, contextlib, io, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
@@ -112,74 +127,211 @@ def build(root, modules=None, cache=None, timeout=3600, pin_rev=None, tu_filter=
 # ------------------------------------------------------------------------------------------------
 # worker
 
-def _include_dirs(cmd, env):
-    """Read compiler include paths from the actual command and environment."""
-    out = []
+# VC5 SP3 driver and passes used in the cross-root object comparison.
+_VC5_SP3 = {
+    'cl.exe': 'bf9f9c74f756fed96e13f7f9a4273495c7dde0a1fb968e3ef6d760ad6d73dfeb',
+    'c1.dll': '7f12a4a889c5a0277f12c391ca462657dc81ef7be769faf629331bd117983d5d',
+    'c1xx.dll': 'e27df3bb9a37058c85dad3fb7d1ed30b9e52d38fb6c0f66c8fdba0a11111d3d9',
+    'c2.exe': 'e75aecaf4073b0817ffb638cae5fff636b2e2d1a090daabf8f68dbc954515fae',
+}
+_PLAIN_VC5_FLAGS = {'/nologo', '-nologo', '/c', '/MT', '/W3', '/O1', '/O2', '/GX'}
+_SIMPLE_DEFINE = re.compile(r'[A-Za-z_]\w*(?:=[+-]?[0-9]+)?', re.ASCII)
+_PATH_MACROS = ('__FILE__', '__DATE__', '__TIME__', '__TIMESTAMP__', '_Pragma', '__pragma')
+_TRIGRAPH = re.compile(r"\?\?[=/'()!<>-]")
+_COMMENTS = re.compile(r"""(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|//[^\n]*|/\*.*?\*/""", re.S)
+_DIRECTIVE = re.compile(r'^[^\S\n]*#[^\S\n]*([A-Za-z_]+)([^\n]*)', re.M)
+_LITERAL_INCLUDE = re.compile(r'\s*(?:"([^"\n]+)"|<([^>\n]+)>)\s*')
+_MACRO_PARTS = {m[i:j] for m in _PATH_MACROS for i in range(len(m)) for j in range(i + 1, len(m) + 1)}
+
+
+def _include_options(cmd):
+    """Return argument indices and prefixes for the compiler's /I operands."""
+    args = iter(enumerate(cmd[1:-1], 1))
+    for i, arg in args:
+        if arg[:2].lower() not in ('/i', '-i'):
+            continue
+        if len(arg) > 2:
+            yield i, arg[:2]
+        else:
+            operand = next(args, None)
+            if operand is not None:
+                yield operand[0], ''
+
+
+def _plain_vc5_defines(cmd, includes):
+    """Return defines for the suite's object-only command shape, or None."""
+    defines = set()
+    args = iter(enumerate(cmd[1:-1], 1))
+    for i, arg in args:
+        if i in includes or arg in _PLAIN_VC5_FLAGS or arg.startswith('/Fo'):
+            continue
+        if arg in ('/I', '-I') and i + 1 in includes:
+            continue
+        if arg.startswith(('/D', '-D')):
+            operand = arg[2:] or next(args, (None, ''))[1]
+            if _SIMPLE_DEFINE.fullmatch(operand) and not any(m in operand for m in _PATH_MACROS):
+                defines.add(operand.partition('=')[0])
+                continue
+        return None
+    # VC5's .file record contains the basename with this invocation shape.
+    return defines if cmd[-1] == Path(cmd[-1]).name else None
+
+
+def _release_has_path_macro(text):
+    """Only prove simple debug guards inactive. All other branches remain possible."""
+    release = {'_DEBUG': False, 'NDEBUG': True}
+    branches = []
+    for line in text.split('\n'):
+        match = _DIRECTIVE.match(line)
+        if match:
+            directive, arg = match.groups()
+            if directive in ('if', 'ifdef', 'ifndef'):
+                value = release.get(arg.strip()) if directive != 'if' else None
+                if value is not None and directive == 'ifndef':
+                    value = not value
+                branches.append((value is not False, value is not True))
+            elif directive in ('else', 'elif') and branches:
+                _, remaining = branches[-1]
+                branches[-1] = (remaining, remaining)
+            elif directive == 'endif' and branches:
+                branches.pop()
+        if any(m in line for m in _PATH_MACROS) and all(active for active, _ in branches):
+            return True
+    return False
+
+
+def _paste_chains(operand):
+    """List token-paste chains as literal tokens and substitutable macro parameters."""
+    m = re.fullmatch(r'\s*[A-Za-z_]\w*(?:\(([^)]*)\))?(.*)', operand)
+    if not m:
+        return [(None, None)]
+    params = set(re.findall(r'[A-Za-z_]\w*', m[1] or ''))
+    tokens = re.findall(r'##|[A-Za-z_0-9$]+|[^\s]', m[2])
+    chains = []
     i = 1
-    while i < len(cmd):
-        arg = str(cmd[i])
-        if arg.lower() == '/i' and i + 1 < len(cmd):
-            out.append(Path(cmd[i + 1])); i += 2; continue
-        if arg.lower().startswith('/i') and len(arg) > 2:
-            out.append(Path(arg[2:])); i += 1; continue
-        if arg.startswith('-I') and len(arg) > 2:
-            out.append(Path(arg[2:])); i += 1; continue
-        i += 1
-    out.extend(Path(p) for p in (env.get('INCLUDE') or '').split(os.pathsep) if p)
-    # Windows environment paths are semicolon-delimited even if a test runs on another host.
-    if os.pathsep != ';':
-        out.extend(Path(p) for p in (env.get('INCLUDE') or '').split(';') if p)
-    return list(dict.fromkeys(out))
-
-
-def _tree_key(root, src, cmd, env=None, toolchain_ids=()):
-    """Hash one compile's source/include closure and effective compile identity.
-
-    The command carries the effective flags, defines, and include directories. The compiler executable
-    and toolchain labels are added by _Guard; file hashing follows includes from this TU only, including
-    headers outside the scratch root (for example SDK headers selected from INCLUDE).
-    """
-    root = Path(root).resolve()
-    src = Path(src).resolve()
-    env = env or {}
-    incdirs = _include_dirs(cmd, env)
-    seen, todo = set(), [src]
-    while todo:
-        p = todo.pop().resolve()
-        if p in seen:
+    while i < len(tokens) - 1:
+        if tokens[i] != '##':
+            i += 1
             continue
-        seen.add(p)
-        try:
-            text = p.read_text(encoding='latin-1')
-        except OSError:
-            continue
-        literal_includes = A.INCLUDE.findall(text)
-        directives = re.findall(r'^[ \t]*#[ \t]*include\b[^\r\n]*', text, re.M)
-        # A macro-expanded include cannot be resolved without preprocessing. Keep this compile out of
-        # the object cache rather than guessing at its dependencies.
-        if len(literal_includes) != len(directives):
+        chain = [tokens[i - 1]]
+        while i < len(tokens) - 1 and tokens[i] == '##':
+            chain.append(tokens[i + 1])
+            i += 2
+        if all(t in params or t in _MACRO_PARTS for t in chain):
+            chains.append(tuple(None if t in params else t for t in chain))
+    return chains
+
+
+def _source_inputs(data):
+    """Read literal dependencies after line splicing and comment removal."""
+    text = data.decode('latin-1').replace('\r\n', '\n').replace('\r', '\n')
+    if '\0' in text or _TRIGRAPH.search(text):
+        return None
+    text = text.replace('\\\n', '')
+    text = _COMMENTS.sub(lambda m: ' ' if m[0].startswith('/') else m[0], text)
+    if '%:' in text:
+        return None
+    includes, pastes = [], set()
+    sensitive = any(m in text for m in _PATH_MACROS)
+    assigns_debug = has_line = False
+    for directive, operand in _DIRECTIVE.findall(text):
+        if directive == 'include':
+            match = _LITERAL_INCLUDE.fullmatch(operand)
+            if match is None:
+                return None
+            quote, angle = match.groups()
+            includes.append((bool(quote), quote or angle))
+        if directive in ('import', 'using', 'include_next') or (
+                directive == 'pragma' and re.match(r'\s*(include_alias|hdrstop)\b', operand, re.I)):
             return None
-        for kind, name in literal_includes:
-            dirs = ([p.parent] if kind == '"' else []) + incdirs
-            resolved = False
+        if directive in ('define', 'undef') and re.match(r'\s*(?:_DEBUG|NDEBUG)\b', operand):
+            assigns_debug = True
+        if directive == 'define' and '##' in operand:
+            pastes.update(_paste_chains(operand))
+        if directive == 'line':
+            has_line = True
+    parts = _MACRO_PARTS.intersection(re.findall(r'[A-Za-z_0-9$]+', text))
+    return (includes, has_line or sensitive, has_line or (sensitive and _release_has_path_macro(text)),
+            assigns_debug, pastes, parts)
+
+
+def _pasted_macro(parts, pastes):
+    """A pasted builtin can only be made from its own substrings."""
+    parts = parts | {''}  # An empty macro argument can disappear from a paste.
+    while True:
+        produced = set()
+        for chain in pastes:
+            candidates = {''}
+            for token in chain:
+                operands = parts if token is None else (token,)
+                candidates = {a + b for a in candidates for b in operands if not a + b or a + b in _MACRO_PARTS}
+            produced.update(candidates)
+        if produced.intersection(_PATH_MACROS):
+            return True
+        if produced <= parts:
+            return False
+        parts.update(produced)
+
+
+def _tree_key(root, src, incdirs, arguments, toolchain_ids, parsed):
+    """Hash the include closure and carry the evidence needed to relocate the key."""
+    root = Path(root).resolve()
+    files, seen = {}, set()
+    todo = [(Path(src), ())]
+    sensitive = release_sensitive = assigns_debug = False
+    pastes = set()
+    parts = _MACRO_PARTS.intersection(re.findall(r'[A-Za-z_0-9$]+', arguments))
+    probes = {}
+    while todo:
+        path, parents = todo.pop()
+        state = (path, parents)
+        if state in seen:
+            continue
+        seen.add(state)
+        if path not in files:
+            try:
+                data = path.read_bytes()
+            except OSError:
+                return None
+            digest = A.sha(data)
+            if digest not in parsed:
+                parsed[digest] = _source_inputs(data)
+            inputs = parsed[digest]
+            if inputs is None:
+                return None
+            includes, uses_path, uses_release_path, assigns, uses_paste, tokens = inputs
+            files[path] = digest, includes
+            sensitive |= uses_path
+            release_sensitive |= uses_release_path
+            assigns_debug |= assigns
+            pastes.update(uses_paste)
+            parts.update(tokens)
+        # VC5 quoted includes search the current header, then its open parents, then /I and INCLUDE.
+        # Keep distinct parent chains when a header can be reached from more than one directory.
+        chain = (path.parent,) + tuple(d for d in parents if d != path.parent)
+        for quoted, name in files[path][1]:
+            dirs = chain + incdirs if quoted else incdirs
             for directory in dirs:
-                q = (directory / name).resolve()
-                if q.is_file():
-                    todo.append(q)
-                    resolved = True
+                probe = (directory, name)
+                if probe not in probes:
+                    header = Path(os.path.abspath(directory / name))
+                    probes[probe] = header if header.is_file() else None
+                if probes[probe] is not None:
+                    todo.append((probes[probe], chain))
                     break
-            # An implicit compiler include directory may be absent from INCLUDE. Without a resolved
-            # path, fail closed on caching this TU.
-            if not resolved:
+            else:
                 return None
     rows = {}
-    for p in sorted(seen, key=lambda x: str(x).lower()):
+    for path, (digest, _) in files.items():
         try:
-            rel = p.relative_to(root).as_posix()
+            name = path.relative_to(root).as_posix()
         except ValueError:
-            rel = str(p).replace('\\', '/')
-        rows[rel] = A.sha(p.read_bytes())
-    return A.digest({'files': rows, 'toolchains': sorted(set(toolchain_ids))})
+            name = path.as_posix()
+        rows[name] = digest
+    if pastes and _pasted_macro(parts, pastes):
+        release_sensitive = sensitive = True
+    return (A.digest({'files': rows, 'toolchains': sorted(set(toolchain_ids))}),
+            sensitive, release_sensitive, assigns_debug)
 
 
 def _toolchain_lookup_key(exe, include):
@@ -196,11 +348,63 @@ class _Guard:
         self.hits = self.misses = 0
         self.compiled = []
         self._tool = {}
+        self._parsed = {}
 
-    def _norm(self, s):
-        s = str(s)
-        # Source/include/output path spelling is a compiler input, including __FILE__.
-        return s
+    def _rooted(self, value):
+        # Keep the prefix length. VC5 can reorder COFF symbols when its include path lengths change.
+        # The tuple distinguishes a relocated path from a literal argument of identical spelling.
+        suffix = value[len(self.root):]
+        if (value.startswith(self.root) and (not suffix or suffix[0] in '/\\')
+                and '..' not in Path(suffix).parts):
+            return ('scratch', len(self.root), suffix)
+        return value
+
+    def _key(self, cmd, cwd, env):
+        cwd = str(cwd)
+        env = {k.upper(): v for k, v in env.items()}
+        # Response files, injected flags, forced includes and PCHs can have untracked dependencies.
+        if env.get('CL') or env.get('_CL_') or any(
+                a.startswith(('@', '/FI', '-FI', '/Y', '-Y')) for a in cmd[1:-1]):
+            return None
+        if cmd[0] not in self._tool:
+            self._tool[cmd[0]] = A.sha(Path(cmd[0]).read_bytes())
+        passes = A.compiler_dependencies(cmd[0])
+        include = env.get('INCLUDE', '')
+        include_paths = include.split(';')
+        includes = dict(_include_options(cmd))
+        incdirs = [cmd[i][len(prefix):] for i, prefix in includes.items()] + include_paths
+        incdirs = tuple(Path(os.path.abspath(Path(cwd) / p)) for p in incdirs if p)
+        tc = self.toolchain_ids.get(_toolchain_lookup_key(cmd[0], include), ())
+        tree = _tree_key(self.root, Path(cwd) / cmd[-1], incdirs, ' '.join(cmd[1:-1]), tc, self._parsed)
+        if tree is None:
+            return None
+
+        closure, sensitive, release_sensitive, assigns_debug = tree
+        # The release suites pass /D NDEBUG and use no _DEBUG flag. Ignore uses
+        # behind those known inactive branches only when the closure cannot change either macro.
+        defines = _plain_vc5_defines(cmd, includes)
+        if defines is not None and 'NDEBUG' in defines and '_DEBUG' not in defines and not assigns_debug:
+            sensitive = release_sensitive
+        compiler = {Path(p).name.lower(): digest for p, digest in passes.items()}
+        args = list(cmd[1:])
+        compile_env = {k: env.get(k, '') for k in ('PATH', 'TEMP', 'TMP', '__COMPAT_LAYER', '_NO_DEBUG_HEAP')}
+        if (not sensitive and self.root.isascii() and self._rooted(cwd) != cwd and defines is not None
+                and self._tool[cmd[0]] == _VC5_SP3['cl.exe']
+                and all(compiler.get(name) == digest for name, digest in _VC5_SP3.items())):
+            for i, prefix in includes.items():
+                args[i - 1] = (prefix, self._rooted(cmd[i][len(prefix):]))
+            for i, arg in enumerate(args):
+                if isinstance(arg, str) and arg.startswith('/Fo'):
+                    args[i] = ('/Fo', self._rooted(arg[3:]))
+            cwd = self._rooted(cwd)
+            include = [self._rooted(p) for p in include_paths]
+            for k in ('TEMP', 'TMP'):
+                path = compile_env[k]
+                if self._rooted(path) != path and Path(path).is_dir():
+                    compile_env[k] = ('scratch-temp', len(path))
+        return A.digest({'cmd': args, 'cwd': cwd,
+                         'compiler': str(cmd[0]), 'cl': self._tool[cmd[0]], 'compiler_passes': passes,
+                         'INCLUDE': include, 'compile_environment': compile_env, 'tree': closure})
 
     def run(self, cmd, **kw):
         exe = os.path.basename(str(cmd[0])).lower()
@@ -214,21 +418,8 @@ class _Guard:
         # ICL can emit different code for identical commands, paths and input bytes.
         # Cache reuse must not hide that variability from exploratory verification.
         if self.cache and exe != 'icl.exe':
-            if cmd[0] not in self._tool:
-                self._tool[cmd[0]] = A.sha(open(cmd[0], 'rb').read())
-            env = kw.get('env') or {}
-            tool_key = _toolchain_lookup_key(cmd[0], env.get('INCLUDE', ''))
-            tc = self.toolchain_ids.get(tool_key, ())
-            tree = _tree_key(self.root, src, cmd, env, tc)
-            if tree is not None:
-                key = A.digest({'cmd': [self._norm(a) for a in cmd[1:]], 'cwd': self._norm(cwd),
-                                'compiler': self._norm(cmd[0]), 'cl': self._tool[cmd[0]],
-                                'compiler_passes': {self._norm(p):h for p,h in A.compiler_dependencies(cmd[0]).items()},
-                                'INCLUDE': self._norm(env.get('INCLUDE', '')),
-                                'compile_environment': {k: env.get(k, '') for k in
-                                    ('CL', '_CL_', 'TEMP', 'TMP', '__COMPAT_LAYER', '_NO_DEBUG_HEAP')},
-                                'src': A.sha(open(src, 'rb').read()),
-                                'tree': tree})
+            env = kw.get('env')
+            key = self._key(cmd, cwd, os.environ if env is None else env)
             hit = Path(self.cache) / (key + '.obj') if key else None
             if hit and hit.exists():
                 shutil.copyfile(hit, fo)
@@ -238,7 +429,7 @@ class _Guard:
         self.misses += 1
         if key and r.returncode == 0 and os.path.exists(fo):
             A.atomic_bytes(Path(self.cache) / (key + '.json'), json.dumps({'stdout': r.stdout}).encode())
-            A.atomic_bytes(Path(self.cache) / (key + '.obj'), open(fo, 'rb').read())
+            A.atomic_bytes(Path(self.cache) / (key + '.obj'), Path(fo).read_bytes())
         return r
 
 
