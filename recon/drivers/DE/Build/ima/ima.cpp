@@ -27,7 +27,7 @@ static void		ima_OnMotifEnded(void *pMotif);
 
 
 CImaMgr			g_ImaMgr;
-CJukeBox		g_JukeBox;
+static CJukeBox	g_JukeBox;
 SMusicMgr		*g_pMusicMgr;
 DBOOL			g_bMusicPaused;
 
@@ -189,7 +189,6 @@ static void* ima_CreatePlayList(char *pszPlayListName)
 }
 
 
-// Residue: 4 bytes register choice in the inlined CJukeBox::GetPlayList loop (LOG_ima.md).
 static void* ima_GetPlayList(char *pszPlayListName)
 {
 	ASSERT(pszPlayListName);
@@ -437,7 +436,6 @@ static void ima_SetVolume(unsigned short wVolume)
 
 
 // ImaMgr callback: a section without the loop flag ended -> next song of the current play list.
-// Residue: control flow verified, register allocation differs (LOG_ima.md).
 static void ima_OnSectionEnded(void *pSection)
 {
 	CPlayList *pList;

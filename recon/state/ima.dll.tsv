@@ -63,12 +63,14 @@ ima.obj	?ima_CreatePlayList@@YAPAXPAD@Z	0x1410	48	EXACT_MATCH	recon/drivers/DE/B
 ima.obj	?ima_CreateSong@@YAPAXPAD@Z	0x12f0	80	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?ima_DestroyAllSongs@@YAXXZ	0x18c0	160	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?ima_DestroySong@@YAXPAX@Z	0x1370	16	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
+ima.obj	?ima_GetPlayList@@YAPAXPAD@Z	0x1440	128	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?ima_GetSong@@YAPAXPAD@Z	0x1340	48	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?ima_GetSongFromList@@YAPAXPAXK@Z	0x15f0	16	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?ima_GetVolume@@YAGXZ	0x1960	48	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?ima_Init@@YADPAUSMusicMgr_t@@@Z	0x1200	128	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?ima_InitInstruments@@YADPAD0@Z	0x12a0	80	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?ima_OnMotifEnded@@YAXPAX@Z	0x1370	16	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
+ima.obj	?ima_OnSectionEnded@@YAXPAX@Z	0x19c0	144	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?ima_Pause@@YADK@Z	0x1780	64	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?ima_PlayBreak@@YADPAXK@Z	0x1380	80	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
 ima.obj	?ima_PlayList@@YADPAX0DK@Z	0x1640	240	EXACT_MATCH	recon/drivers/DE/Build/ima/ima.cpp
