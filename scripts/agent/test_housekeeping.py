@@ -26,6 +26,9 @@ class HousekeepingTests(unittest.TestCase):
         self.quiet = patch.object(H, 'workload', return_value=[])
         self.quiet.start()
         self.addCleanup(self.quiet.stop)
+        self.quiet_processes = patch.object(H, 'process_locations', return_value=[])
+        self.quiet_processes.start()
+        self.addCleanup(self.quiet_processes.stop)
 
     def git(self, *args):
         return H.git(self.root, *args)
@@ -173,15 +176,53 @@ class HousekeepingTests(unittest.TestCase):
         plan = H.make_plan(self.root, now=self.now)
         self.assertIn('lane lock', plan.refused['old'])
         self.assertIn('live or unreadable lock', ' '.join(plan.busy))
-        with self.assertRaisesRegex(RuntimeError, 'blocked'):
-            H.apply(plan)
+        H.apply(plan)
         lock.unlink()
         with patch.object(H, 'workload', return_value=['PID 42 (reconstruction command)']):
             plan = H.make_plan(self.root, now=self.now)
-            with self.assertRaisesRegex(RuntimeError, 'blocked'):
-                H.apply(plan)
+            H.apply(plan)
         self.assertTrue(output.exists())
         self.assertTrue(lane.exists())
+
+    def test_busy_lock_allows_inactive_lane_and_leaves_build_untouched(self):
+        lane = self.file('candidates/retired/probe.obj')
+        build = self.file('build/candidates/old/probe.obj')
+        self.file('build/agent/locks/search-X.lock', str(os.getpid()).encode())
+        self.age()
+        with patch.object(H, 'process_locations', return_value=[]):
+            plan = H.make_plan(self.root, now=self.now)
+            self.assertTrue(plan.busy)
+            H.apply(plan)
+        self.assertFalse(lane.exists())
+        self.assertTrue(build.exists())
+
+    def test_busy_lock_keeps_lane_referenced_by_process(self):
+        lane = self.file('candidates/running/probe.obj')
+        self.file('build/agent/locks/search-X.lock', str(os.getpid()).encode())
+        self.age()
+        with patch.object(H, 'process_locations',
+                          return_value=[(42, 'python search.py ' + str(self.root / 'candidates/running'), '/repo')]):
+            plan = H.make_plan(self.root, now=self.now)
+            self.assertIn('process references lane', plan.refused['running'])
+            H.apply(plan)
+        self.assertTrue(lane.exists())
+
+    def test_repo_root_cwd_and_lane_name_substring_do_not_reference_lane(self):
+        lane = 'worker'
+        locations = [
+            (11, 'python -m worker', str(self.root)),
+            (12, 'python --label candidates/worker-old/result.json', 'D:/other'),
+            (13, 'python --label other-candidates/worker/result.json', 'D:/other'),
+        ]
+        self.assertFalse(H.lane_process_references(self.root, lane, locations))
+
+    def test_lane_path_component_or_descendant_cwd_references_lane(self):
+        lane_dir = self.root / 'candidates/worker'
+        locations = [
+            (21, 'python search.py C:\\repo\\candidates\\worker\\winner.json', 'D:/other'),
+            (22, 'python scratch.py', str(lane_dir / 'subdir')),
+        ]
+        self.assertTrue(H.lane_process_references(self.root, 'worker', locations))
 
     def test_changed_tree_fails_before_deletion(self):
         obsolete = self.file('candidates/stale/a.obj')
