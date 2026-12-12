@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"In addition to the two whole-module impl_common gains, recover Client GetSessionList, FreeSessionList, GetDriver, ReallySendPacket and AddToGroup2. Keep the WORD writer, CreateGroupPacket, CheckUnguaranteedInternal and all protected peers."}

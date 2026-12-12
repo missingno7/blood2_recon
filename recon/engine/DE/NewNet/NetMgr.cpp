@@ -11,19 +11,24 @@
 //   IncSendCounter without the global send rate; NetDebugOut with vsprintf; RateTracker::Add only adds.
 // Ours: comments, the three driver factory names.
 
+// OURS: header order inferred. bdefs.h declares g_DebugLevel. Client-only bodies follow
+// recon/experiments/opus-structural-1/netmgr_session_candidate.cpp (LT1 and Jupiter evidence).
+// Session local names and conditional placement are reconstruction choices.
 #include <stdlib.h>
-extern float g_CV_AckTimeout; // Native mutable console descriptor, default1.5 in both images.
 #define __LT1_PACKET_MEMBERS__     // LT1 CPacket inline member set (Shogo Linux symbols); the Shogo 2.2 debug NetMgr calls its typed wrappers
+#define __NETMGR_SESSION_API__    // OURS: existing Client session and driver declarations.
 #define __NETMGR_DRIVER_CALLS__     // OURS: netmgr_lt1.h's network-implementation declarations (see there)
-#include "servermgr_lt1.h"
+#include "bdefs.h"
+#include "de_memory.h"
+#include "netmgr.h"
 
+extern float g_CV_AckTimeout; // Native mutable console descriptor, default1.5 in both images.
 extern int  g_CV_ShowThruput;               // Server.dll 0x4ee84 (A) name
 void DebugOut(char *pMsg, ...);             // serverde_impl.cpp (Server.dll 0x890b)
 extern int  g_CV_ConnTroubleCount2;         // Server.dll 0x47c3c (A) name (initialized 70)
 extern float g_CV_LatencySim;               // Server.dll 0x4ee60 (A) name
 extern int  g_CV_AllowTimeout;              // Server.dll 0x47c44 (A) name (initialized 1)
 extern int  g_CV_ShowConnStats;             // Server.dll 0x4ee54 (A) name
-extern int  g_DebugLevel;                   // Server.dll 0x4e920
 extern float g_CV_DropRate;                // Server.dll 0x4ee64 (A) name
 extern int  g_CV_SendBandwidth;             // Server.dll 0x4ee30 "SendBandwidth"
 
@@ -251,7 +256,29 @@ DRESULT CNetMgr::SelectService(HNETSERVICE hService)
 }
 
 
-// 0x?? GetSessionList / FreeSessionList: not linked into Server.dll (Mac order has them here).
+// Client 0x3ee20 / 0x3ee50. Mac order follows SelectService.
+#ifdef DE_CLIENT_COMPILE
+DRESULT CNetMgr::GetSessionList(NetSession* &pListHead, char *pInfo)
+{
+	if(!m_pMainDriver)
+		return LT_NOTINITIALIZED;
+
+	return m_pMainDriver->GetSessionList(pListHead, pInfo);
+}
+
+
+DRESULT CNetMgr::FreeSessionList(NetSession *pListHead)
+{
+	NetSession *pCur, *pNext;
+
+	for(pCur=pListHead; pCur; pCur=pNext)
+	{
+		pNext = pCur->m_pNext;
+		delete pCur;
+	}
+	return DE_OK;
+}
+#endif
 
 
 DRESULT CNetMgr::GetSessionName(char *pName, DDWORD bufLen)
@@ -1361,14 +1388,14 @@ void CNetMgr::DeletePacketList(CGLinkedList<CQueuedPacket*> &list)
 }
 
 
-// 0x19f74 (60) CreateGroupPacket, 0x19fb0 (24) AddToGroup, 0x19fc8 (32) AddToGroup2 -- not yet.
+// 0x19f74 (60) CreateGroupPacket, 0x19fb0 (24) AddToGroup, 0x19fc8 (32) AddToGroup2.
 
 
 void CNetMgr::CreateGroupPacket(CPacketRef &pPacket)
 {
 	pPacket = packet_Get();
 	pPacket->SetPacketID(1);
-	pPacket->WriteType((DBYTE)3);
+	pPacket->WriteByte(3);
 }
 
 
@@ -1380,7 +1407,13 @@ void CNetMgr::AddToGroup(CPacket *pGroup, CPacket *pPacket)
 
 void CNetMgr::AddToGroup2(CPacket *pGroup, void *pData, int dataLen)
 {
-	pGroup->WriteType((D_WORD)dataLen);
+	// OURS: cPacket name inferred. The Shogo 2.2 debug copy (0x3d79c) constructs and
+	// releases this packet reference around the group writes, as in HandleReceivedPacket.
+	CPacketRef cPacket;
+
+	ASSERT(IsGroupPacket(pGroup));
+
+	pGroup->WriteWord((D_WORD)dataLen);
 	pGroup->WriteRaw(pData, (D_WORD)dataLen);
 }
 
@@ -1396,6 +1429,27 @@ void CNetMgr::SetAppGuid(DGUID *pAppGuid)
 		memset(&m_guidApp, 0, sizeof(m_guidApp));
 	}
 }
+
+
+// Client 0x415d0. Jupiter GetDriver form.
+#ifdef DE_CLIENT_COMPILE
+CBaseDriver* CNetMgr::GetDriver(char* sDriver)
+{
+	for (DDWORD i = 0; i < m_Drivers.GetSize(); i++)
+	{
+		CBaseDriver* pDriver = m_Drivers[i];
+		if (pDriver)
+		{
+			if (stricmp(pDriver->m_Name, sDriver) == 0)
+			{
+				return pDriver;
+			}
+		}
+	}
+
+	return NULL;
+}
+#endif
 
 
 void CNetMgr::NetDebugOut(int debugLevel, char *pMsg, ...)

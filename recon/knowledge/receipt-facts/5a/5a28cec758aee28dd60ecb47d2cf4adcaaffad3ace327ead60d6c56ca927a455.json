@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Typed WriteWord alone leaves Insert at 415. IncWritePos in the shared template matches AddToGroup2 alone but loses BuildAckPacket, CreateGroupPacket and the WORD writer. The debug packet lifetime alone loses the WORD writer. Independent Client methods plus memory context restore that clone and the sender while all Server peers survive."}

@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Include order and inlined source sites are inferred. Existing session and packet API switches only. All changes local to NetMgr.cpp and impl_common.cpp. No publication."}

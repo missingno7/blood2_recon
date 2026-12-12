@@ -830,11 +830,15 @@ static DRESULT OnSoundUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Cli
 
 static DRESULT OnClientUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient)
 {
-    DBYTE *pPrevCommands, *pCurCommands;
-    float fRate;
-    DDWORD nCommands;
-    int nChanged;
+    // OURS: local names inferred. Shogo 2.2 debug 0x4a535 uses a separate index
+    // for both loops and compares the current command buffer against the previous one.
+    DBYTE *pPrevCommands;
     DBYTE changed[256];
+    int nChanged;
+    float fRate;
+    DDWORD i;
+    DBYTE *pCurCommands;
+    DDWORD nCommands;
 
     if(!pClient)
         return DE_OK;
@@ -855,19 +859,17 @@ static DRESULT OnClientUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Cl
 
 	// Read the commands that are on.
     nCommands = pPacket->ReadType((DBYTE)0);
-    for(; nCommands > 0; nCommands--)
+    for(i=0; i < nCommands; i++)
     {
         pCurCommands[pPacket->ReadType((DBYTE)0)] = 1;
     }
 
-    // OURS: reuse the exhausted command count as the scan index; original local lifetime is unknown.
-    // This shared source form retains O1/O2 strict peers and closes the Client queue helper via TU context.
     // Tell the server about the ones that changed.
     nChanged = 0;
-    for(nCommands=0; nCommands < 255; nCommands++)
+    for(i=0; i < 255; i++)
     {
-        if(pPrevCommands[nCommands] != pCurCommands[nCommands])
-            changed[nChanged++] = (DBYTE)nCommands;
+        if(pCurCommands[i] != pPrevCommands[i])
+            changed[nChanged++] = (DBYTE)i;
     }
 
     pServerMgr->HandleCommandChanges(pClient, changed, nChanged);

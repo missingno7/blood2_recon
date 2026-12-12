@@ -385,6 +385,7 @@ S_Net.obj	?HandleUnknownPacket@CServerMgr@@UAEXPAVCPacket@@QAEG@Z	0x1dc0d	40	EXA
 S_Net.obj	?InitServerNetHandlers@@YAXXZ	0x1e932	91	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp
 S_Net.obj	?NewConnectionNotify@CServerMgr@@UAEHPAVCBaseConn@@H@Z	0x1dbd5	32	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp
 S_Net.obj	?OnClientDisconnectPacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient_t@@@Z	0x1eb36	32	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp
+S_Net.obj	?OnClientUpdatePacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient_t@@@Z	0x1ea01	309	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp
 S_Net.obj	?OnCommandStringPacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient_t@@@Z	0x1eb56	44	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp
 S_Net.obj	?OnConnectStagePacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient_t@@@Z	0x1ebda	44	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp
 S_Net.obj	?OnHelloPacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient_t@@@Z	0x1ec06	62	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp

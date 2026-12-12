@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"__warm_fact__":"eeec2b2a8510aea93cd548957b8d9dcc95894b7bf0667d245992c237ba02f594"},"Server.dll":{"gains":["S_Net.obj!?OnClientUpdatePacket@@YAKPAVCServerMgr@@PAVCPacket@@PAUClient_t@@@Z"],"losses":[]}}}

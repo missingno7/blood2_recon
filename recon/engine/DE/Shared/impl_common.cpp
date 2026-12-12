@@ -29,20 +29,27 @@
 //   leaves out of line (ic_ReallyWriteCompressRotation keeps its first WriteType<DBYTE> call).
 // Verified: Server.dll / Client.exe strict (scripts/build_engine.py -> engverify); residues in the report.
 
-// OURS: TU-context guard -- packet.h declares the LT1 typed read/write helpers (CPacket::ReadByte ..
-// WriteFloat, Shogo Linux symbols) only for this TU; see packet.h.
-#define __IMPL_COMMON_CPP__
+// OURS: include and declaration order inferred. Use the same LT1 packet interface and
+// base, StdLith, memory and system headers as S_Net.cpp. StdLith supplies Helpers.h.
+// The order affects VC5 operand selection in both the math headers and the TU bodies.
+#define __LT1_PACKET_MEMBERS__
 #include <stddef.h>
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+
 #include "bdefs.h"
+#include "StdLith.h"
+#include "de_memory.h"
+#include "dsys.h"
 #include "common_de.h"
 #include "physics_lt.h"
 #include "packet.h"
+#include "quat_lt1.h"
+#include "matrix_ops.h"
 #include "de_file.h"
-#include "de_memory.h"
+#include "counter.h"
 #include "impl_common.h"
 
 // ---------------------------------------------------------------------------------------------
@@ -168,10 +175,7 @@ struct IC_FileEntry_t
 typedef struct IC_FileEntry_t IC_FileEntry;
 
 
-// Compile-time layout checks (OURS; VC5 has no static_assert). Their number and position (here, before
-// the math headers, and one with the prototypes below) are a TU-context hypothesis: VC5 orders commutative
-// operands by the declaration count, and this placement keeps quat_ConvertFromMatrix / quat_Slerp (Server.dll
-// COMDATs of this TU) and ic_GetPerpendicularVector / ic_GetFileList exact (recon/engine/LOG.md).
+// Compile-time layout checks for the views above (OURS, VC5 has no static_assert).
 #define IC_CHECKOFFSET(type, member, off) \
     typedef char IC_check_##type##_##member[((DDWORD)&((type*)0)->member == (off)) ? 1 : -1];
 IC_CHECKOFFSET(DObject, m_Pos, 0x38)
@@ -181,11 +185,7 @@ IC_CHECKOFFSET(DObject, m_FrictionCoefficient, 0x8c)
 IC_CHECKOFFSET(DObject, m_pStandingOn, 0x98)
 IC_CHECKOFFSET(DObject, m_Dims, 0xb8)
 IC_CHECKOFFSET(ModelInstance, m_AnimTracker, 0x12c)
-
-#include "counter.h"
-#include "quat_lt1.h"
-#include "matrix_ops.h"
-#include "Helpers.h"
+IC_CHECKOFFSET(ModelInstance, m_HiddenNodes, 0x17c)
 
 void str_FreeString(HSTRING hString);
 void gr_SetupTransformation(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pMat);	// Server.dll 0xe2c6 (debug-build name, atlas)
@@ -235,10 +235,8 @@ typedef _COrientationA<float>	COrientation;
 
 
 // Engine functions used here (OURS: declared locally; the original saw them through the engine headers).
-IC_CHECKOFFSET(ModelInstance, m_HiddenNodes, 0x17c)
-
-BOOL		om_IsModelNodeHidden(ModelInstance *pInstance, DDWORD iNode, DDWORD *pIndex);	// 0x1adac
-DDWORD		om_GetNumHiddenNodes(ModelInstance *pInstance);		// 0x1ad8e
+void		model_GetNodeTransform(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2, DDWORD frame1,
+				DDWORD frame2, float percent, DDWORD iNode, DMatrix *pInstanceMat, DMatrix *pMat);	// 0x14f57
 void		ic_GetPerpendicularVector(DVector *pVec, DVector *pRef, DVector *pPerp);
 void		ic_BuildFrameOfReference(DVector *pVec, DVector *pUpRef, DVector *pRight, DVector *pUp, DVector *pForward);
 void		ic_ReadCompressVector(CPacket *pPacket, DVector *pVec);
@@ -578,12 +576,12 @@ int ci_IsPointInsideBSP(Node_t *pRoot, DVector *pPoint)
 }
 
 
-void		model_GetNodeTransform(Model *pModel, ModelAnim *pAnim1, ModelAnim *pAnim2, DDWORD frame1,
-				DDWORD frame2, float percent, DDWORD iNode, DMatrix *pInstanceMat, DMatrix *pMat);	// 0x14f57
-
 // ------------------------------------------------------------------ //
 // Model nodes.
 // ------------------------------------------------------------------ //
+
+BOOL		om_IsModelNodeHidden(ModelInstance *pInstance, DDWORD iNode, DDWORD *pIndex);	// 0x1adac
+DDWORD		om_GetNumHiddenNodes(ModelInstance *pInstance);		// 0x1ad8e
 
 BOOL ic_FindModelNode(Model *pModel, char *pNodeName, DDWORD *pNodeIndex)
 {
