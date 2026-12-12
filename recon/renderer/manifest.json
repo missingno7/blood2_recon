@@ -2302,8 +2302,8 @@
      "ours_DrawSkyObjects": "0x1b9c0"
     },
     "d3d.ren@sdk24.2a": {
-     "ours_DrawSkyWorldPoly": "0x19cf8",
-     "ours_DrawSkyObjects": "0x1a4f0"
+     "ours_DrawSkyObjects": "0x1a4f0",
+     "ours_DrawSkyWorldPoly": "0x19cf0"
     }
    },
    "include_dirs": [

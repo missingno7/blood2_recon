@@ -14,8 +14,7 @@
 //    copies (d3d_clipper.h), the poly (0.0 of the inlined clippers, 1.0 of the projection), MatVMul_H (1.0) and the
 //    objects pass (0.0). Native has four more bytes between the clipper packets and the poly than this source
 //    (unexplained; the routines linked from this unit bind at one base either way).
-// Status: ours_DrawSkyObjects is reconstructed from the B2 body (instruction-equal in scratch); ours_DrawSkyWorldPoly
-// B2 has a byte-equal scratch candidate (see there); the SDK branches are the earlier written-unproven forms.
+// SDK 0x19cf0 is the public stack entry. The register entry called by the sky walker is 0x19cf8.
 #include "r_slots.h"
 #include "ours_lt1_view_params.h"
 #include "3d_ops.h"
@@ -48,7 +47,18 @@ struct Surface
 };
 struct FramePackedColor { uint8 b, g, r, a; };
 #ifdef D3D_SDK242
-struct RTexture { float m_UScale, m_VScale; };
+#include "dlink.h"
+struct RTexture
+{
+    float m_UScale, m_VScale;
+    LPDIRECT3DTEXTURE2 m_pD3DTexture;
+    IDirectDrawSurface4 *m_pSurface;
+    uint32 m_MemoryBytes;
+    WORD m_FrameCode;
+    void *m_pData;
+};
+struct RTextureNode { DLink m_Link; WORD m_Width, m_Height; SharedTexture *m_pSharedTexture; WORD m_bFullbrite, m_b8Bit; RTexture m_Texture; };
+struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTextureNode *m_pRenderData; };
 #else
 #include "dlink.h"
 struct RTexture
@@ -85,14 +95,7 @@ extern RTexture *g_pBoundTextures[2];
 extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 extern uint8 g_LightScaleMaps[3][256];
 extern uint8 g_FrameByte_52a14;
-#ifndef D3D_SDK242
-// Shared external inline functions (OURS header names; see the headers for the evidence). Their copies compile here in
-// definition order and are discarded at link: the image keeps the panning-sky unit's copies (0x8f20, 0x9000).
 #include "d3d_worldpoly_verts.h"
-#else
-extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
-extern void d3d_ApplyGouraudPolyLights(WorldPoly *, TLVertex *, int);
-#endif
 #ifdef D3D_SDK242
 extern float g_NormalTextureUScale; // SDK +4954c, normal-stage U
 extern float g_NormalTextureVScale; // SDK +49548, normal-stage V
@@ -164,19 +167,53 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
     r_SetCurrentTexture(pTexture);
     return 1;
 }
-#define r_BindSkyTexture(pShared, stage)	r_BindCachedTexture(pShared, stage)
+#define r_BindSkyTexture(pShared) r_BindCachedTexture(pShared,g_NormalTextureStage)
 #else
-extern int d3d_BindWorldTexture(SharedTexture *, int);
-#define r_BindSkyTexture(pShared, stage)	d3d_BindWorldTexture(pShared, stage)
+// OURS SDK normal-stage bind, as in d3d_panning_sky.cpp.
+extern RTextureNode *d3d_LoadTexture(SharedTexture *);
+extern WORD g_CurFrameCode;
+extern DLink g_Textures;
+extern int g_nTextureChanges;
+extern RenderStruct *g_pStruct;
+inline int r_BindSkyTexture(SharedTexture *pShared)
+{
+    RTextureNode *pNode;
+    RTexture *pTexture;
+    if(pShared->m_pRenderData)
+    {
+        pNode=(RTextureNode *)pShared->m_pRenderData;
+        pTexture=&pNode->m_Texture;
+        if(g_pBoundTextures[g_NormalTextureStage]==pTexture)
+            return 1;
+    }
+    else
+    {
+        if(!d3d_LoadTexture(pShared))
+            return 0;
+        pNode=(RTextureNode *)pShared->m_pRenderData;
+        pTexture=&pNode->m_Texture;
+    }
+    int stage=g_NormalTextureStage;
+    g_pBoundTextures[stage]=pTexture;
+    if(pNode->m_Texture.m_FrameCode!=g_CurFrameCode)
+    {
+        dl_Remove(&pNode->m_Link);
+        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
+        g_pStruct->m_Unknown40[0]+=pNode->m_Texture.m_MemoryBytes;
+        pNode->m_Texture.m_FrameCode=g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(stage,pNode->m_Texture.m_pD3DTexture);
+    g_NormalTextureUScale=pNode->m_Texture.m_UScale;
+    g_NormalTextureVScale=pNode->m_Texture.m_VScale;
+    ++g_nTextureChanges;
+    return 1;
+}
 #endif
 
-#ifndef D3D_SDK242
 #include "d3d_gouraud_lights.h"
-#endif
 
 #include "d3d_clipper.h"
 
-#ifndef D3D_SDK242
 // The camera transform of a clipped vertex (r_TransformFlatClipVertex, d3d_world_lightmap_dualpass.cpp; its kept copy is
 // 0x3b010), expanded inline here with the sky view.
 inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
@@ -204,6 +241,7 @@ inline void r_DisableSkyTexture()
     }
 }
 
+#ifndef D3D_SDK242
 // OURS: sky-unit spelling of the shared d3d_clipper.h dispatcher. The original helper name and exact source
 // packaging are not recovered. Its plane order, tests and live state are the shared binary-guided implementation;
 // the live pointer aliases at the result copies reproduce this unit's native pOut/pVerts/nVerts packet order.
@@ -212,31 +250,12 @@ inline int r_ClipSkyPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 {
 	TLVertex *pVerts, *pOut;
 	int nVerts;
-	#ifdef D3D_SDK242
-	TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
-#else
 	NearZClip nearZ; LeftClip left; TopClip top; RightClip right; BottomClip bottom; FarZClip farZ;
-#endif
 
 	pOut = g_pClipVerts;
 	pVerts = *ppVerts;
 	nVerts = *pnVerts;
 
-#ifdef D3D_SDK242
-	if((flags & 1) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 4) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 8) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 0x10) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 0x20) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
-		return 0;
-	if((flags & 2) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
-		return 0;
-
-#else
 	if((flags & 1) && !DoClip(nearZ, pVerts, nVerts, pOut))
 		return 0;
 	if((flags & 4) && !DoClip(left, pVerts, nVerts, pOut))
@@ -250,13 +269,14 @@ inline int r_ClipSkyPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
 	if((flags & 2) && !DoClip(farZ, pVerts, nVerts, pOut))
 		return 0;
 
-#endif
 	TLVertex **pVertexResult=&pVerts;
 	int *pCountResult=&nVerts;
 	*ppVerts = *pVertexResult;
 	*pnVerts = *pCountResult;
 	return 1;
 }
+
+#endif
 
 // B2 0x1a440 (stub) / 0x1a448 (register body): one world polygon of a sky world model. Build the vertices through the
 // instance transform with the light-scale-map colours, apply the polygon's dynamic lights, move them into sky view
@@ -302,12 +322,16 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
     }
 
     // All six planes (mask 0x3f: near 1, far 2, left 4, top 8, right 0x10, bottom 0x20).
+#ifdef D3D_SDK242
+    if(!d3d_ClipPolygon(0x3f,&vertices,&count))
+#else
     if(!r_ClipSkyPolygon(0x3f,&vertices,&count))
+#endif
         return;
 
     if(g_CV_ShowSkySplits || !pPoly->m_pSurface->m_pTexture)
         r_DisableSkyTexture();
-    else if(!r_BindCachedTexture(pPoly->m_pSurface->m_pTexture,g_NormalTextureStage))
+    else if(!r_BindSkyTexture(pPoly->m_pSurface->m_pTexture))
         r_DisableSkyTexture();
 
     pVert=vertices;
@@ -324,8 +348,13 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
             {
                 float u, v;
                 v=pVert->tv;
+#ifdef D3D_SDK242
+                v*=g_NormalTextureVScale;
+                u=pVert->tu*g_NormalTextureUScale;
+#else
                 v*=g_TextureUVScale[0][1];
                 u=pVert->tu*g_TextureUVScale[0][0];
+#endif
                 pVert->tv=v;
                 pVert->tu=u;
             }
@@ -334,80 +363,6 @@ void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
     }
     g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,(LPVOID)vertices,count,(DWORD)0x1c);
 }
-#else
-// SDK 24.2a (stub 0x19cf0, body 0x19cf8): the earlier written-unproven form.
-void ours_DrawSkyWorldPoly(WorldPoly *pPoly, DMatrix *pInstanceTransform)
-{
-    TLVertex localVertices[40];
-    TLVertex *vertices=localVertices;
-    SPolyVertex *source;
-    Surface *surface;
-    int textureBound=0;
-    int count, i;
-    int stage=g_NormalTextureStage;
-    float textureUScale, textureVScale;
-
-    d3d_GetPolyVertices(pPoly,&source,&count);
-    for(i=0;i<count;++i,++source,++vertices)
-    {
-        MatVMul_H(&vertices->m_Vec,pInstanceTransform,source->m_pPos);
-        vertices->rgb.b=g_LightScaleMaps[2][source->BGRA[0]];
-        vertices->rgb.g=g_LightScaleMaps[1][source->BGRA[1]];
-        vertices->rgb.r=g_LightScaleMaps[0][source->BGRA[2]];
-        vertices->rgb.a=g_FrameByte_52a14;
-        vertices->tu=source->U;
-        vertices->tv=source->V;
-    }
-
-    vertices=localVertices;
-    d3d_ApplyGouraudPolyLights(pPoly,vertices,count);
-
-    for(i=0;i<count;++i)
-    {
-        DVector transformed;
-        MatVMul(&transformed,&g_SkyViewParams.m_mView,&vertices[i].m_Vec);
-        vertices[i].m_Vec=transformed;
-    }
-
-    // Native takes the common epilogue before its first clip-test increment for an empty stream.
-    if(count==0) return;
-
-    // All six planes (mask 0x3f: near 1, far 2, left 4, top 8, right 0x10, bottom 0x20), always clipped.
-    if(!d3d_ClipPolygon(0x3f,&vertices,&count)) return;
-
-    surface=*(Surface **)((uint8 *)pPoly+0x10);
-    if(!g_CV_ShowSkySplits && surface->m_pTexture)
-        textureBound=r_BindSkyTexture(surface->m_pTexture,stage);
-
-    if(!textureBound && g_pBoundTextures[stage])
-    {
-        g_pD3DDevice->SetTexture(stage,0);
-        g_pBoundTextures[stage]=0;
-    }
-
-    // SDK reads separate normal-stage scales after either bind path.
-    // Native stores node+18 U to4954c and node+1c V to49548.
-    textureUScale=g_NormalTextureUScale;
-    textureVScale=g_NormalTextureVScale;
-
-    for(i=0;i<count;++i)
-    {
-        float x=vertices[i].m_Vec.x;
-        float y=vertices[i].m_Vec.y;
-        float z=vertices[i].m_Vec.z;
-        float reciprocalZ=1.0f/z;
-        vertices[i].rhw=reciprocalZ;
-        vertices[i].m_Vec.x=(x*g_SkyViewParams.m_fProjXScale+z*g_SkyViewParams.m_fProjXOffset)*reciprocalZ;
-        vertices[i].m_Vec.y=(y*g_SkyViewParams.m_fProjYScale+z*g_SkyViewParams.m_fProjYOffset)*reciprocalZ;
-        vertices[i].m_Vec.z=(z*g_SkyViewParams.m_fProjZScale+g_SkyViewParams.m_fProjZOffset)*reciprocalZ;
-        vertices[i].tu*=textureUScale;
-        vertices[i].tv*=textureVScale;
-    }
-
-    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,(DWORD)0x1c4,
-        (LPVOID)vertices,count,(DWORD)0x1c);
-}
-#endif
 
 struct SpriteInstance;
 struct PolyGrid_t;

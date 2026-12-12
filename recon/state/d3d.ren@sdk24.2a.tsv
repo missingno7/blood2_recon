@@ -188,7 +188,9 @@ d3d_sky.obj	?r_CalcSkyExtents@@YAHXZ	0x2a260	1296	EXACT_MATCH	recon/renderer/d3d
 d3d_sky.obj	?r_DrawSky@@YAXXZ	0x2a770	464	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
 d3d_sky.obj	?r_InitSkyClipperPolies@@YAXXZ	0x2a950	16	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
 d3d_sky.obj	?r_TermSkyClipperPolies@@YAXXZ	0x2a220	64	EXACT_MATCH	recon/renderer/d3d/d3d_sky.cpp
+d3d_sky_objects.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	recon/renderer/d3d/d3d_sky_objects.cpp
 d3d_sky_objects.obj	?ours_DrawSkyObjects@@YAXXZ	0x1a4f0	752	EXACT_MATCH	recon/renderer/d3d/d3d_sky_objects.cpp
+d3d_sky_objects.obj	?ours_DrawSkyWorldPoly@@YAXPAUWorldPoly@@PAUDMatrix@@@Z	0x19cf0	2048	EXACT_MATCH	recon/renderer/d3d/d3d_sky_objects.cpp
 d3d_surface.obj	?d3d_BlitToScreen@@YAXPAUBlitRequest@@@Z	0x1dc30	80	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp
 d3d_surface.obj	?d3d_CreateSurface@@YAPAURSurface@@HH@Z	0x1d850	304	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp
 d3d_surface.obj	?d3d_DeleteSurface@@YAXPAURSurface@@@Z	0x1d980	48	EXACT_MATCH	recon/renderer/d3d/d3d_surface.cpp

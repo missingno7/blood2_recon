@@ -1,0 +1,963 @@
+{
+ "manifest_delta": {
+  "sha256": "710a6ca520341efd9f4a32b6b4db10dee6191b2d85980507b9bcbaadc9b66888",
+  "identity": "f761ca8b5c1fc077193e8d2327fb23168cc44a2f95f4e7ae78886accf740a2db",
+  "content": {
+   "version": 1,
+   "suite": "renderer",
+   "base": {
+    "recon/renderer/manifest.json": "d0bfdb306f388d98b2732ccdc8d36ba76e092a00070bf8b6d991a1c6e06d3d8c"
+   },
+   "candidate_sha256": "ef0b9d08fb2fbf31279535c82704b1e8371eb9b6eb39392162709de807e5512a",
+   "ops": [
+    {
+     "op": "correct",
+     "module": "d3d.ren@sdk24.2a",
+     "reason": "The historical locator is the target of the dotted register-entry call. The same object emits an 8-byte stack adapter before it. The two retained neighbours end and begin at the complete section boundaries. Require the exact qualified caller binding and all section bytes including alignment. The earlier 58-case survey predates SDK Gouraud at 0x21470.",
+     "old": {
+      "tu": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "object": "d3d_sky_objects.obj",
+      "symbol": "?ours_DrawSkyWorldPoly@@YAXPAUWorldPoly@@PAUDMatrix@@@Z",
+      "fact": [
+       "functions",
+       "ours_DrawSkyWorldPoly",
+       "0x19cf8"
+      ],
+      "row": [
+       "UNPROVEN",
+       null,
+       1248
+      ]
+     },
+     "new": {
+      "tu": "recon/renderer/d3d/d3d_sky_objects.cpp",
+      "object": "d3d_sky_objects.obj",
+      "symbol": "?ours_DrawSkyWorldPoly@@YAXPAUWorldPoly@@PAUDMatrix@@@Z",
+      "fact": [
+       "functions",
+       "ours_DrawSkyWorldPoly",
+       "0x19cf0"
+      ],
+      "row": [
+       "EXACT_MATCH",
+       "0x19cf0",
+       2048
+      ]
+     },
+     "accepted": null,
+     "evidence": {
+      "idiom": "icl-stack-register",
+      "native": {
+       "image_sha256": "f16fa936bffb9ce784aebe5e4f0e33ff1cf433283da69c563d06f870fd7e9deb",
+       "rva": "0x19cf0",
+       "size": 2048,
+       "sha256": "f1772009ae9197819030a04433c2c9fce36d0a37444715e5fd94ee2eb2a8ebdd",
+       "prefix": "8b4424048b542408558bec81ecc80500",
+       "suffix": "5f8be55dc38d7426008dbc2700000000",
+       "highlow": [
+        "0x19d07",
+        "0x19db3",
+        "0x19e1f",
+        "0x19e31",
+        "0x19e43",
+        "0x19e4b",
+        "0x19ecf",
+        "0x19edc",
+        "0x19f1b",
+        "0x19f25",
+        "0x19f2d",
+        "0x19f39",
+        "0x19f7b",
+        "0x1a021",
+        "0x1a140",
+        "0x1a149",
+        "0x1a152",
+        "0x1a15c",
+        "0x1a162",
+        "0x1a16c",
+        "0x1a179",
+        "0x1a182",
+        "0x1a18a",
+        "0x1a190",
+        "0x1a199",
+        "0x1a1a8",
+        "0x1a1f2",
+        "0x1a2c0",
+        "0x1a2f5",
+        "0x1a301",
+        "0x1a308",
+        "0x1a31b",
+        "0x1a32d",
+        "0x1a334",
+        "0x1a345",
+        "0x1a351",
+        "0x1a360",
+        "0x1a36b",
+        "0x1a382",
+        "0x1a397",
+        "0x1a3a4",
+        "0x1a3b1",
+        "0x1a3c6",
+        "0x1a3cf",
+        "0x1a3d5",
+        "0x1a3dc",
+        "0x1a3e3",
+        "0x1a3f2",
+        "0x1a404",
+        "0x1a40b",
+        "0x1a435",
+        "0x1a459",
+        "0x1a461",
+        "0x1a473",
+        "0x1a47b",
+        "0x1a488",
+        "0x1a48e",
+        "0x1a499",
+        "0x1a4a1",
+        "0x1a4c0"
+       ],
+       "references": {
+        "0x19cf0": [],
+        "0x19cf8": [
+         [
+          "E8",
+          "0x1a738"
+         ]
+        ],
+        "0x1a4f0": [
+         [
+          "E8",
+          "0x2a932"
+         ]
+        ]
+       }
+      },
+      "caller": [
+       "d3d_sky_objects.obj",
+       "?ours_DrawSkyObjects@@YAXXZ",
+       "0x1a739"
+      ],
+      "cases": [
+       [
+        "d3d.ren",
+        "common_draw.obj",
+        "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+        "0x13470",
+        80,
+        4,
+        2,
+        "r_SetupFastProjection",
+        null
+       ],
+       [
+        "d3d.ren",
+        "common_init.obj",
+        "?d3d_GetSurfaceFormat@@YAHPAUIDirectDrawSurface4@@PAH@Z",
+        "0x15c30",
+        224,
+        8,
+        2,
+        "d3d_GetSurfaceFormat",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_device_enumeration.obj",
+        "?ours_DDDeviceCallbackA@@YGHPAU_GUID@@PAD1PAX@Z",
+        "0x35fc0",
+        368,
+        12,
+        3,
+        "ours_DDDeviceCallbackA",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_draw.obj",
+        "?d3d_ConvertMatrix@@YAXPAUDMatrix@@PAU_D3DMATRIX@@@Z",
+        "0x197d0",
+        208,
+        8,
+        2,
+        "d3d_ConvertMatrix",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_draw.obj",
+        "?r_EndDrawWorld@@YAXH@Z",
+        "0x19760",
+        112,
+        4,
+        2,
+        "r_EndDrawWorld",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_draw.obj",
+        "?r_ReallyDrawFlatPoly@@YAXPAUWorldPoly@@@Z",
+        "0x17dc0",
+        4880,
+        4,
+        2,
+        "r_ReallyDrawFlatPoly",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_draw.obj",
+        "?r_StartDrawWorld@@YAXH@Z",
+        "0x196e0",
+        128,
+        4,
+        2,
+        "r_StartDrawWorld",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_fill_info.obj",
+        "?ours_FillInfoTriangleArea2@@YAMPAVTLVertex@@00@Z",
+        "0x17d80",
+        64,
+        12,
+        2,
+        null,
+        "0x17d8c"
+       ],
+       [
+        "d3d.ren",
+        "d3d_fill_info.obj",
+        "?r_QueueFlatPoly@@YAXPAUWorldPoly@@@Z",
+        "0x169e0",
+        96,
+        4,
+        2,
+        "r_QueueFlatPoly",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_init.obj",
+        "?d3d_IsConsoleVarString@@YAHPAD0@Z",
+        "0x1cd10",
+        80,
+        8,
+        2,
+        "d3d_IsConsoleVarString",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_lightmap_pages.obj",
+        "?d3d_AssignWorldPolyLightmap@@YAHPAURenderContext@@PAULightmapPageInState@@PAUWorldPoly@@@Z",
+        "0x37050",
+        1568,
+        12,
+        2,
+        "d3d_AssignWorldPolyLightmap",
+        "0x3705c"
+       ],
+       [
+        "d3d.ren",
+        "d3d_lightmap_pages.obj",
+        "?d3d_CreateLightmapPage@@YAPAULightmapPage@@PAURenderContext@@@Z",
+        "0x36a60",
+        384,
+        4,
+        2,
+        "d3d_CreateLightmapPage",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_model_backend.obj",
+        "?ours_ModelAuxiliary_28444@@YAXPAX@Z",
+        "0x28440",
+        3408,
+        4,
+        2,
+        "ours_ModelAuxiliary_28444",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_model_core.obj",
+        "?ours_ModelHookDispatch@@YAXPAX00@Z",
+        "0x10e70",
+        928,
+        12,
+        2,
+        "ours_ModelHookDispatch",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_model_draw.obj",
+        "?ours_ColorChannelShift@@YAEH@Z",
+        "0x5210",
+        64,
+        4,
+        2,
+        "ours_ColorChannelShift",
+        "0x5214"
+       ],
+       [
+        "d3d.ren",
+        "d3d_optimizedsurface.obj",
+        "?ours_CreateOptimizedTiles@@YAHPAURSurface@@PAUTextureFormat@@K@Z",
+        "0x1df40",
+        992,
+        12,
+        2,
+        "ours_CreateOptimizedTiles",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_polygrid_queues.obj",
+        "?r_DrawPolyGrid@@YAXPAUPolyGrid_t@@PAUViewParams@@H@Z",
+        "0x2a360",
+        9456,
+        12,
+        2,
+        "r_DrawPolyGrid",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_sky_objects.obj",
+        "?ours_DrawSkyWorldPoly@@YAXPAUWorldPoly@@PAUDMatrix@@@Z",
+        "0x1a440",
+        5376,
+        8,
+        2,
+        "ours_DrawSkyWorldPoly",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_surface.obj",
+        "?d3d_ReallyBlitToScreen@@YAXPAUBlitRequest@@@Z",
+        "0x1efe0",
+        272,
+        4,
+        2,
+        "d3d_ReallyBlitToScreen",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_texture.obj",
+        "?d3d_GetPaletteData@@YAPAUPaletteData@@PAUDEPalette@@H@Z",
+        "0x1ff40",
+        1200,
+        8,
+        2,
+        "d3d_GetPaletteData",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_texture.obj",
+        "?d3d_LoadTexture@@YAPAURTexture@@PAUSharedTexture@@KK@Z",
+        "0x22030",
+        160,
+        12,
+        2,
+        "d3d_LoadTexture",
+        null
+       ],
+       [
+        "d3d.ren",
+        "d3d_world_gouraud.obj",
+        "?r_DrawTexturedGouraudWorldPoly@@YAXPAUWorldPoly@@@Z",
+        "0x22ae0",
+        5632,
+        4,
+        2,
+        "r_DrawTexturedGouraudWorldPoly",
+        "0x22ae4"
+       ],
+       [
+        "d3d.ren",
+        "drawsprite.obj",
+        "?r_DrawSprite@@YAXPAUViewParams@@PAUSpriteInstance@@@Z",
+        "0x307b0",
+        9392,
+        8,
+        2,
+        "r_DrawSprite",
+        "0x307b8"
+       ],
+       [
+        "d3d.ren",
+        "world_visibility.obj",
+        "?r_DrawBspPrepass@@YAXPAUNode@@@Z",
+        "0x3f820",
+        1456,
+        4,
+        2,
+        null,
+        null
+       ],
+       [
+        "d3d.ren",
+        "world_visibility.obj",
+        "?r_DrawWorldRoot@@YAXPAUNode@@@Z",
+        "0x3fdd0",
+        1392,
+        4,
+        2,
+        null,
+        null
+       ],
+       [
+        "d3d.ren",
+        "world_visibility.obj",
+        "?r_ProcessObjectAttachments@@YAXPAULTObject@@K@Z",
+        "0x3f370",
+        128,
+        8,
+        3,
+        null,
+        null
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "common_draw.obj",
+        "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+        "0x149b0",
+        80,
+        4,
+        2,
+        "r_SetupFastProjection",
+        "0x149b4"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "common_init.obj",
+        "?d3d_GetSurfaceFormat@@YAHPAUIDirectDrawSurface4@@PAH@Z",
+        "0x17180",
+        208,
+        8,
+        2,
+        "d3d_GetSurfaceFormat",
+        "0x17188"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_device_enumeration.obj",
+        "?ours_DDDeviceCallbackA@@YGHPAU_GUID@@PAD1PAX@Z",
+        "0x301d0",
+        368,
+        12,
+        3,
+        "ours_DDDeviceCallbackA",
+        "0x301dc"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_draw.obj",
+        "?d3d_ConvertMatrix@@YAXPAUDMatrix@@PAU_D3DMATRIX@@@Z",
+        "0x190f0",
+        208,
+        8,
+        2,
+        "d3d_ConvertMatrix",
+        "0x190f8"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_draw.obj",
+        "?r_EndDrawWorld@@YAXH@Z",
+        "0x19080",
+        112,
+        4,
+        2,
+        "r_EndDrawWorld",
+        "0x19084"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_draw.obj",
+        "?r_StartDrawWorld@@YAXH@Z",
+        "0x19000",
+        128,
+        4,
+        2,
+        "r_StartDrawWorld",
+        "0x19004"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_fill_info.obj",
+        "?r_QueueFlatPoly@@YAXPAUWorldPoly@@@Z",
+        "0x17f90",
+        96,
+        4,
+        2,
+        "r_QueueFlatPoly",
+        null
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_init.obj",
+        "?d3d_IsConsoleVarString@@YAHPAD0@Z",
+        "0x1b7f0",
+        80,
+        8,
+        2,
+        "d3d_IsConsoleVarString",
+        "0x1b7f8"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_lightmap_pages.obj",
+        "?d3d_AssignWorldPolyLightmap@@YAHPAURenderContext@@PAULightmapPageInState@@PAUWorldPoly@@@Z",
+        "0x312d0",
+        1664,
+        12,
+        2,
+        "d3d_AssignWorldPolyLightmap",
+        "0x312dc"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_lightmap_pages.obj",
+        "?d3d_CreateLightmapPage@@YAPAULightmapPage@@PAURenderContext@@@Z",
+        "0x30ca0",
+        400,
+        4,
+        2,
+        "d3d_CreateLightmapPage",
+        "0x30ca4"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_model_draw.obj",
+        "?ours_ColorChannelShift@@YAEH@Z",
+        "0x1000",
+        64,
+        4,
+        2,
+        "ours_ColorChannelShift",
+        null
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_optimizedsurface.obj",
+        "?ours_CreateOptimizedTiles@@YAHPAURSurface@@PAUTextureFormat@@K@Z",
+        "0x1ca20",
+        1072,
+        12,
+        2,
+        "ours_CreateOptimizedTiles",
+        "0x1ca2c"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_surface.obj",
+        "?d3d_ReallyBlitToScreen@@YAXPAUBlitRequest@@@Z",
+        "0x1db30",
+        256,
+        4,
+        2,
+        "d3d_ReallyBlitToScreen",
+        "0x1db34"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_texture.obj",
+        "?d3d_GetPaletteData@@YAPAUPaletteData@@PAUDEPalette@@H@Z",
+        "0x1eb00",
+        1120,
+        8,
+        2,
+        "d3d_GetPaletteData",
+        "0x1eb08"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_texture.obj",
+        "?d3d_LoadTexture@@YAPAURTextureNode@@PAUSharedTexture@@@Z",
+        "0x20a20",
+        128,
+        4,
+        2,
+        "d3d_LoadTexture",
+        "0x20a24"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "d3d_world_gouraud.obj",
+        "?r_DrawTexturedGouraudWorldPoly@@YAXPAUWorldPoly@@@Z",
+        "0x21470",
+        2608,
+        4,
+        2,
+        "r_DrawTexturedGouraudWorldPoly",
+        "0x21474"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "world_visibility.obj",
+        "?r_DrawBspPrepass@@YAXPAUNode@@@Z",
+        "0x35350",
+        1488,
+        4,
+        2,
+        null,
+        "0x35354"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "world_visibility.obj",
+        "?r_DrawWorldRoot@@YAXPAUNode@@@Z",
+        "0x35920",
+        1536,
+        4,
+        2,
+        null,
+        "0x35924"
+       ],
+       [
+        "d3d.ren@sdk24.2a",
+        "world_visibility.obj",
+        "?r_ProcessObjectAttachments@@YAXPAULTObject@@K@Z",
+        "0x34ec0",
+        144,
+        8,
+        3,
+        null,
+        null
+       ],
+       [
+        "soft.ren",
+        "common_draw.obj",
+        "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+        "0x18d0",
+        80,
+        4,
+        2,
+        "r_SetupFastProjection",
+        null
+       ],
+       [
+        "soft.ren",
+        "common_init.obj",
+        "?d3d_GetSurfaceFormat@@YAHPAUIDirectDrawSurface4@@PAH@Z",
+        "0x4160",
+        224,
+        8,
+        2,
+        "d3d_GetSurfaceFormat",
+        null
+       ],
+       [
+        "soft.ren",
+        "d3d_device_enumeration.obj",
+        "?ours_DDDeviceCallbackA@@YGHPAU_GUID@@PAD1PAX@Z",
+        "0x74a0",
+        400,
+        12,
+        3,
+        "ours_DDDeviceCallbackA",
+        null
+       ],
+       [
+        "soft.ren",
+        "d3d_surface.obj",
+        "?d3d_ReallyBlitToScreen@@YAXPAUBlitRequest@@@Z",
+        "0x5210",
+        288,
+        4,
+        2,
+        "d3d_ReallyBlitToScreen",
+        null
+       ],
+       [
+        "soft.ren",
+        "soft_scanline.obj",
+        "??1CSLRenderer@@UAE@XZ",
+        "0x13660",
+        32,
+        4,
+        2,
+        "??1CSLRenderer@@UAE@XZ",
+        "0x13664"
+       ],
+       [
+        "soft.ren",
+        "soft_texture.obj",
+        "?d3d_FreeTextureData@@YAXPAUSoftTexture@@@Z",
+        "0x255c0",
+        96,
+        4,
+        2,
+        "d3d_FreeTextureData",
+        null
+       ],
+       [
+        "soft.ren",
+        "world_visibility.obj",
+        "?r_DrawBSP@@YAXPAUNode@@K@Z",
+        "0x24aa0",
+        352,
+        8,
+        2,
+        null,
+        null
+       ],
+       [
+        "soft.ren@sdk24.2a",
+        "common_draw.obj",
+        "?r_SetupFastProjection@@YAXPAUViewParams@@@Z",
+        "0x19a0",
+        80,
+        4,
+        2,
+        "r_SetupFastProjection",
+        "0x19a4"
+       ],
+       [
+        "soft.ren@sdk24.2a",
+        "common_init.obj",
+        "?d3d_GetSurfaceFormat@@YAHPAUIDirectDrawSurface4@@PAH@Z",
+        "0x4110",
+        240,
+        8,
+        2,
+        "d3d_GetSurfaceFormat",
+        null
+       ],
+       [
+        "soft.ren@sdk24.2a",
+        "d3d_device_enumeration.obj",
+        "?ours_DDDeviceCallbackA@@YGHPAU_GUID@@PAD1PAX@Z",
+        "0x7690",
+        400,
+        12,
+        3,
+        "ours_DDDeviceCallbackA",
+        "0x769c"
+       ],
+       [
+        "soft.ren@sdk24.2a",
+        "d3d_surface.obj",
+        "?d3d_ReallyBlitToScreen@@YAXPAUBlitRequest@@@Z",
+        "0x5220",
+        304,
+        4,
+        2,
+        "d3d_ReallyBlitToScreen",
+        "0x5224"
+       ],
+       [
+        "soft.ren@sdk24.2a",
+        "soft_scanline.obj",
+        "??1CSLRenderer@@UAE@XZ",
+        "0x13bf0",
+        32,
+        4,
+        2,
+        "??1CSLRenderer@@UAE@XZ",
+        "0x13bf4"
+       ],
+       [
+        "soft.ren@sdk24.2a",
+        "soft_texture.obj",
+        "?d3d_FreeTextureData@@YAXPAUSoftTexture@@@Z",
+        "0x21e20",
+        96,
+        4,
+        2,
+        "d3d_FreeTextureData",
+        "0x21e24"
+       ],
+       [
+        "soft.ren@sdk24.2a",
+        "world_visibility.obj",
+        "?r_DrawBSP@@YAXPAUNode@@K@Z",
+        "0x212f0",
+        368,
+        8,
+        2,
+        null,
+        "0x212f8"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "manifest_sha256": "fb74729e370fd19fce2c5bb7ac8ed4e65ce9c3c9728ee41c3a9532ee0954f5ae",
+  "files": {},
+  "created": [],
+  "touched": [
+   "recon/renderer/d3d/d3d_sky_objects.cpp"
+  ],
+  "removed": [],
+  "deleted": [],
+  "moved": [],
+  "renamed": [],
+  "dropped": [],
+  "located": [],
+  "folded": [],
+  "not_linked_declared": [],
+  "identity_moves": [],
+  "kept_moves": []
+ },
+ "row_changes": [
+  {
+   "key": [
+    "d3d.ren@sdk24.2a",
+    "d3d_sky_objects.obj",
+    "?dl_Insert@@YAXPAVDLink@@0@Z"
+   ],
+   "accepted": null,
+   "baseline": null,
+   "candidate": [
+    "EXACT_MATCH",
+    "0xb730",
+    32
+   ]
+  },
+  {
+   "key": [
+    "d3d.ren@sdk24.2a",
+    "d3d_sky_objects.obj",
+    "?ours_DrawSkyWorldPoly@@YAXPAUWorldPoly@@PAUDMatrix@@@Z"
+   ],
+   "accepted": null,
+   "baseline": [
+    "UNPROVEN",
+    null,
+    1248
+   ],
+   "candidate": [
+    "EXACT_MATCH",
+    "0x19cf0",
+    2048
+   ]
+  }
+ ],
+ "correction": {
+  "proofs": [
+   {
+    "key": [
+     "d3d.ren@sdk24.2a",
+     "d3d_sky_objects.obj",
+     "?ours_DrawSkyWorldPoly@@YAXPAUWorldPoly@@PAUDMatrix@@@Z"
+    ],
+    "unmasked": 1776,
+    "dir32": 60,
+    "rel32": 8,
+    "checks_sha256": "f2bb0c4d0d7f6ccd91ddde684b3f201dba1791958d710b0fa84a6c7495c4f583",
+    "code_sha256": "4b101abd4933e5b0414e578532cad4fe100e484c4f723d2701efab75b86ac44d",
+    "relocations_sha256": "2f516aca463e34060d770f71f7f119ffa30a5102c9c45169ee13ec55a105582e",
+    "at_old_differences": 1669,
+    "first_difference": 0
+   },
+   {
+    "key": [
+     "d3d.ren@sdk24.2a",
+     "d3d_sky_objects.obj",
+     "?dl_Insert@@YAXPAVDLink@@0@Z"
+    ],
+    "peer": true,
+    "code_sha256": "8c8bb5c9afd8bb58127bd190777257c04a36c0efc62ddb33d4b973264a14fe7c",
+    "relocations_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+   }
+  ],
+  "inputs_sha256": "dc672b980d2c66dd52d154f5ae81908b79258740558a75caf5ab8d0c69c2e5cc",
+  "builds": [
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "c1aa6210afb28f6669b684c3817e58d8b5752c69141cfd121bc6786f2a4d7aee"
+   },
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "ddee111fd8b4003f47e763a0a4687cdf1d55ac92b692118ad5fc0a64a911e557"
+   },
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "ddee111fd8b4003f47e763a0a4687cdf1d55ac92b692118ad5fc0a64a911e557"
+   }
+  ],
+  "after": {
+   "Server.dll": {
+    "NOT_LINKED": 88,
+    "UNPROVEN": 28,
+    "IGNORED": 40,
+    "NOT_LINKED_UNCONFIRMED": 3,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 3,
+    "EXACT_MATCH": 1689
+   },
+   "Client.exe": {
+    "NOT_LINKED": 68,
+    "UNPROVEN": 79,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 19,
+    "IGNORED": 20,
+    "NOT_LINKED_UNCONFIRMED": 6,
+    "EXACT_MATCH": 2336
+   },
+   "d3d.ren": {
+    "NOT_LINKED": 37,
+    "UNPROVEN": 42,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 45,
+    "EXACT_MATCH": 394
+   },
+   "soft.ren": {
+    "UNPROVEN": 24,
+    "NOT_LINKED": 9,
+    "NOT_LINKED_UNCONFIRMED": 2,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 5,
+    "EXACT_MATCH": 156,
+    "CODEGEN_EQUIVALENT": 4
+   },
+   "d3d.ren@sdk24.2a": {
+    "UNPROVEN": 77,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED": 10,
+    "EXACT_MATCH": 291
+   },
+   "soft.ren@sdk24.2a": {
+    "UNPROVEN": 39,
+    "NOT_LINKED": 13,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED_UNCONFIRMED": 1,
+    "EXACT_MATCH": 141,
+    "CODEGEN_EQUIVALENT": 2
+   },
+   "softsnd.dll": {
+    "NOT_LINKED": 40,
+    "NOT_LINKED_UNCONFIRMED": 5,
+    "EXACT_MATCH": 182
+   },
+   "ima.dll": {
+    "UNPROVEN": 1,
+    "NOT_LINKED": 1,
+    "EXACT_MATCH": 92
+   }
+  },
+  "outputs": {
+   "recon/renderer/d3d/d3d_sky_objects.cpp": "67d2acc3e79aa7a473925601c5f07b2fd9e93e6f4398c5e2f376bdc1c290374e",
+   "recon/renderer/manifest.json": "fb74729e370fd19fce2c5bb7ac8ed4e65ce9c3c9728ee41c3a9532ee0954f5ae"
+  },
+  "record": "recon/renderer/corrections/f761ca8b5c1fc077193e8d2327fb23168cc44a2f95f4e7ae78886accf740a2db.json"
+ }
+}
