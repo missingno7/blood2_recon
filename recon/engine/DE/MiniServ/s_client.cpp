@@ -402,13 +402,13 @@ void sm_TellClientAboutFogLights(CServerMgr *pServerMgr, Client *pClient)
 // Goes thru the current level and tells the client about everything it should preload.
 DRESULT sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient)
 {
-    CPacketRef cPacket;
     HHASHITERATOR hIterator;
     DDWORD i;
     DLink *pCur;
     CSoundData *pSoundData;
     CachedFile *pCachedFile;
     Model *pModel;
+    CPacketRef cPacket;
 
     if(!pServerMgr->m_pWorld)
         return DE_OK;
@@ -416,24 +416,24 @@ DRESULT sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient)
     cPacket = packet_Get();
 
     // Tell the client the preload is starting.
-    cPacket->WriteType((DBYTE)PRELOADTYPE_START);
+    cPacket->WriteByte((DBYTE)PRELOADTYPE_START);
 	SendToClient(pServerMgr, pClient, SMSG_PRELOADLIST, cPacket, FALSE, MESSAGE_GUARANTEED);
 	cPacket->ResetWrite();
 
     // The models.
-    cPacket->WriteType((DBYTE)PRELOADTYPE_MODEL);
+    cPacket->WriteByte((DBYTE)PRELOADTYPE_MODEL);
 	hIterator = hs_GetFirstElement(pServerMgr->m_hModelTable);
     while(hIterator)
 	{
         pModel = (Model*)hs_GetElementUserData(hs_GetNextElement(&hIterator));
-        cPacket->WriteType((D_WORD)pModel->m_FileID);
+        cPacket->WriteWord((D_WORD)pModel->m_FileID);
 
 		// Send it when it gets full.
         if(cPacket->NumBytesAvailableToWrite() < 50)
 		{
 			SendToClient(pServerMgr, pClient, SMSG_PRELOADLIST, cPacket, FALSE, MESSAGE_GUARANTEED);
 			cPacket->ResetWrite();
-            cPacket->WriteType((DBYTE)PRELOADTYPE_MODEL);
+            cPacket->WriteByte((DBYTE)PRELOADTYPE_MODEL);
 		}
 	}
 
@@ -441,19 +441,19 @@ DRESULT sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient)
 	cPacket->ResetWrite();
 
     // The sprites in the cache list.
-    cPacket->WriteType((DBYTE)PRELOADTYPE_SPRITE);
+    cPacket->WriteByte((DBYTE)PRELOADTYPE_SPRITE);
     for(i=0; i < pServerMgr->m_CacheListSize; i++)
     {
         pCachedFile = &((CachedFile*)pServerMgr->m_CacheList)[i];
         if(pCachedFile->m_FileType == FT_SPRITE)
         {
-            cPacket->WriteType(pCachedFile->m_FileID);
+            cPacket->WriteWord(pCachedFile->m_FileID);
 
             if(cPacket->NumBytesAvailableToWrite() < 50)
 			{
 				SendToClient(pServerMgr, pClient, SMSG_PRELOADLIST, cPacket, FALSE, MESSAGE_GUARANTEED);
 				cPacket->ResetWrite();
-                cPacket->WriteType((DBYTE)PRELOADTYPE_SPRITE);
+                cPacket->WriteByte((DBYTE)PRELOADTYPE_SPRITE);
             }
         }
 }
@@ -462,19 +462,19 @@ DRESULT sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient)
 	cPacket->ResetWrite();
 
     // The textures in the cache list.
-    cPacket->WriteType((DBYTE)PRELOADTYPE_TEXTURE);
+    cPacket->WriteByte((DBYTE)PRELOADTYPE_TEXTURE);
     for(i=0; i < pServerMgr->m_CacheListSize; i++)
     {
         pCachedFile = &((CachedFile*)pServerMgr->m_CacheList)[i];
         if(pCachedFile->m_FileType == FT_TEXTURE)
         {
-            cPacket->WriteType(pCachedFile->m_FileID);
+            cPacket->WriteWord(pCachedFile->m_FileID);
 
             if(cPacket->NumBytesAvailableToWrite() < 50)
 		{
 			SendToClient(pServerMgr, pClient, SMSG_PRELOADLIST, cPacket, FALSE, MESSAGE_GUARANTEED);
 			cPacket->ResetWrite();
-                cPacket->WriteType((DBYTE)PRELOADTYPE_TEXTURE);
+                cPacket->WriteByte((DBYTE)PRELOADTYPE_TEXTURE);
             }
 		}
 	}
@@ -483,7 +483,7 @@ DRESULT sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient)
 	cPacket->ResetWrite();
 
     // The sounds that were touched.
-    cPacket->WriteType((DBYTE)PRELOADTYPE_SOUND);
+    cPacket->WriteByte((DBYTE)PRELOADTYPE_SOUND);
 
 	pCur = pServerMgr->m_SoundDataList.m_Head.m_pNext;
     while(pCur != &pServerMgr->m_SoundDataList.m_Head)
@@ -495,13 +495,13 @@ DRESULT sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient)
             continue;
 
         if((pSoundData->m_dwFlags & SOUNDDATAFLAG_TOUCHED) && pSoundData->m_pFile)
-            cPacket->WriteType((D_WORD)pSoundData->m_pFile->m_FileID);
+            cPacket->WriteWord((D_WORD)pSoundData->m_pFile->m_FileID);
 
         if(cPacket->NumBytesAvailableToWrite() < 50)
 			{
 				SendToClient(pServerMgr, pClient, SMSG_PRELOADLIST, cPacket, FALSE, MESSAGE_GUARANTEED);
 				cPacket->ResetWrite();
-            cPacket->WriteType((DBYTE)PRELOADTYPE_SOUND);
+            cPacket->WriteByte((DBYTE)PRELOADTYPE_SOUND);
 		}
 	}
 
@@ -509,7 +509,7 @@ DRESULT sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient)
 	cPacket->ResetWrite();
 
 	// Mark the end and send away.
-    cPacket->WriteType((DBYTE)PRELOADTYPE_END);
+    cPacket->WriteByte((DBYTE)PRELOADTYPE_END);
 	SendToClient(pServerMgr, pClient, SMSG_PRELOADLIST, cPacket, FALSE, MESSAGE_GUARANTEED);
 
     return DE_OK;

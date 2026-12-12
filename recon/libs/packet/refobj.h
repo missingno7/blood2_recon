@@ -67,7 +67,12 @@ public:
         return m_pObj;
     }
 
+#ifdef __S_CLIENT_CPP__
+    // OURS: inferred LT1 forwarding form for the client packet writers.
+    T*          operator->()            {return *this;}
+#else
     T*          operator->()            {return m_pObj;}
+#endif
                 operator T*()           {return m_pObj;}
 
     T           *m_pObj;

@@ -1885,6 +1885,7 @@ s_client.obj	?sm_SetClientState@@YAHPAVCServerMgr@@PAUClient_t@@H@Z	0x47020	112	
 s_client.obj	?sm_SetSendSkyDef@@YAXPAVCServerMgr@@@Z	0x48e70	64	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
 s_client.obj	?sm_TellClientAboutFogLights@@YAXPAVCServerMgr@@PAUClient_t@@@Z	0x45bd0	544	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
 s_client.obj	?sm_TellClientAboutSky@@YAXPAVCServerMgr@@PAUClient_t@@@Z	0x48eb0	480	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
+s_client.obj	?sm_TellClientToPreloadStuff@@YAKPAVCServerMgr@@PAUClient_t@@@Z	0x45df0	1056	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
 s_client.obj	?sm_TracePacket@@YAXPAVCServerMgr@@PAVCPacket@@@Z	0x474e0	240	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
 s_client.obj	?sm_UpdateClientFileTransfer@@YAXPAVCServerMgr@@PAUClient_t@@@Z	0x474c0	32	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
 s_client.obj	?sm_UpdateClientInWorld@@YAXPAVCServerMgr@@PAUClient_t@@@Z	0x48400	1840	EXACT_MATCH	recon/engine/DE/MiniServ/s_client.cpp
