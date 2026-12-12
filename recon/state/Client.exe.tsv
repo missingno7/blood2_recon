@@ -750,6 +750,7 @@ classbind.obj	?cb_LoadModule@@YAHPADPAXPAPAXPAH@Z	0x2980	192	EXACT_MATCH	recon/e
 classbind.obj	?cb_OnModuleLoaded@@YAXPAUClassBindModule@@@Z	0x4480	16	EXACT_MATCH	recon/engine/units/engine_jupiter/classbind.cpp
 classbind.obj	?cb_UnloadModule@@YAXPAX@Z	0x2ab0	32	EXACT_MATCH	recon/engine/units/engine_jupiter/classbind.cpp
 classbind.obj	?cb_VerifyClassDefProperties@@YAXPAUClassBindModule@@@Z	0x2a40	112	EXACT_MATCH	recon/engine/units/engine_jupiter/classbind.cpp
+client.obj	?MainWndProc@@YGJPAXIIJ@Z	0x3700	1616	EXACT_MATCH	recon/engine/units/engine_jupiter/client.cpp
 client.obj	?SetupArgs@@YAHPAVCmdLineArgs@@@Z	0x3d50	480	EXACT_MATCH	recon/engine/units/engine_jupiter/client.cpp
 client.obj	?StartClient@@YAHPAUClientGlob@@PAVCmdLineArgs@@@Z	0x3590	368	EXACT_MATCH	recon/engine/units/engine_jupiter/client.cpp
 client.obj	?cl_FindArg@@YAPADPBDHPAPAD@Z	0x3130	176	EXACT_MATCH	recon/engine/units/engine_jupiter/client.cpp

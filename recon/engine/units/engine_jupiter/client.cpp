@@ -293,12 +293,7 @@ void con_CycleCommandsBack();
 void con_CycleCommandsForward();
 extern int g_CV_NumConsoleLines;
 extern char g_SSFile[];
-// OURS projection of genuine renderer table MakeScreenShot slot at491228.
-inline BOOL ours_WindowSoundIsValid(CSoundMgr *sound)
-{
-    return sound->IsValid();
-}
-
+#define CLIENT_SOUNDMGR() ((CSoundMgr*)g_ClientGlob.m_pClientMgr->m_SoundMgr)
 
 // AVP2/Jupiter callback back-evolved to native LT1 3700. No original source
 // claim; key/console/focus paths below follow the shipping oracle.
@@ -365,10 +360,7 @@ case WM_KEYDOWN:
 		con_CycleCommandsForward();
 		return 0;
 	}
-	if (dsi_IsConsoleUp())
-		return 0;
-
-	if (g_ClientGlob.m_nKeyDowns < MAX_KEYBUFFER)
+	if (!dsi_IsConsoleUp() && g_ClientGlob.m_nKeyDowns < MAX_KEYBUFFER)
 	{
 		g_ClientGlob.m_KeyDowns[g_ClientGlob.m_nKeyDowns] = (DWORD)wParam;
 		g_ClientGlob.m_KeyDownReps[g_ClientGlob.m_nKeyDowns] = (BOOL)(lParam & 0x7FFF);
@@ -381,23 +373,23 @@ case WM_KEYUP:
 {
 	if (wParam == VK_F8)
 	{
-		// OURS local names; the native search limit and file pattern are observed.
-		char screenshotName[200];
-		FILE *screenshotFile;
-		int screenshotIndex;
-
-		for (screenshotIndex = 0; screenshotIndex < 3000; ++screenshotIndex)
+		// OURS pRender. Native +0x222 tests the result of the render accessor.
+		RenderStruct_t *pRender = &g_Render;
+		if (pRender)
 		{
-			sprintf(screenshotName, "%s%d.bmp", g_SSFile, screenshotIndex);
-			screenshotFile = fopen(screenshotName, "rb");
-			if (screenshotFile)
+			for (i = 0; i < 3000; ++i)
 			{
-				fclose(screenshotFile);
-			}
-			else
-			{
-				g_Render.MakeScreenShot(screenshotName);
-				break;
+				sprintf(fileName, "%s%d.bmp", g_SSFile, i);
+				fp = fopen(fileName, "rb");
+				if (fp)
+				{
+					fclose(fp);
+				}
+				else
+				{
+					pRender->MakeScreenShot(fileName);
+					break;
+				}
 			}
 		}
 	}
@@ -410,16 +402,13 @@ case WM_KEYUP:
 
 case WM_CHAR:
 {
-	if (!dsi_IsConsoleUp())
-		return 0;
-
-	if (wParam == 0x60 || g_ClientGlob.m_nKeyDowns >= MAX_KEYBUFFER)
-		return 0;
-
-	g_ClientGlob.m_KeyDowns[g_ClientGlob.m_nKeyDowns] = (DWORD)(wParam & 0x7F);
-	g_ClientGlob.m_KeyDownReps[g_ClientGlob.m_nKeyDowns] =
-		(BOOL)(((DWORD)lParam >> 14) & 1);
-	++g_ClientGlob.m_nKeyDowns;
+	if (dsi_IsConsoleUp() && wParam != 0x60 && g_ClientGlob.m_nKeyDowns < MAX_KEYBUFFER)
+	{
+		g_ClientGlob.m_KeyDowns[g_ClientGlob.m_nKeyDowns] = (DWORD)(wParam & 0x7F);
+		g_ClientGlob.m_KeyDownReps[g_ClientGlob.m_nKeyDowns] =
+			(BOOL)(((DWORD)lParam >> 14) & 1);
+		++g_ClientGlob.m_nKeyDowns;
+	}
 	return 0;
 }
 
@@ -436,8 +425,8 @@ case WM_ACTIVATEAPP:
                         dsi_OnClientShutdown(messageString);
                     }
                 }
-                CSoundMgr *sound=(CSoundMgr*)g_ClientGlob.m_pClientMgr->m_SoundMgr;
-                if(ours_WindowSoundIsValid(sound)) sound->ReacquireDigitalHandle();
+                if(CLIENT_SOUNDMGR()->IsValid())
+                    CLIENT_SOUNDMGR()->ReacquireDigitalHandle();
             }
             g_ClientGlob.m_pClientMgr->ClearInput();
             g_ClientGlob.m_bLostFocus=FALSE;
@@ -448,10 +437,8 @@ case WM_ACTIVATEAPP:
             g_ClientGlob.m_pClientMgr->ClearInput();
             g_ClientGlob.m_bLostFocus=TRUE;
             g_ClientGlob.m_bClientActive=FALSE;
-            if(!g_ClientGlob.m_bAppClosing) {
-                CSoundMgr *sound=(CSoundMgr*)g_ClientGlob.m_pClientMgr->m_SoundMgr;
-                if(ours_WindowSoundIsValid(sound)) sound->ReleaseDigitalHandle();
-            }
+            if(!g_ClientGlob.m_bAppClosing && CLIENT_SOUNDMGR()->IsValid())
+                CLIENT_SOUNDMGR()->ReleaseDigitalHandle();
         }
     }
     return 0;
@@ -463,7 +450,7 @@ case WM_SYSCOMMAND:
     }
     if(wSysParam==SC_CLOSE) {
         g_ClientGlob.m_bAppClosing=TRUE;
-        if(ours_WindowSoundIsValid(GetSoundMgr())) GetSoundMgr()->StopAllSounds();
+        if(GetSoundMgr()->IsValid()) GetSoundMgr()->StopAllSounds();
         if(GetMusicMgr() && GetMusicMgr()->m_bValid) GetMusicMgr()->Stop(0);
     }
     break;
