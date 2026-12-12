@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "path": "recon/renderer/common/common_draw.cpp",
+      "owner": "r_InitFrustrum2",
+      "kind": "optimize-island",
+      "images": [
+        "d3d.ren",
+        "soft.ren",
+        "d3d.ren@sdk24.2a",
+        "soft.ren@sdk24.2a"
+      ],
+      "construct": [
+        [
+          "optimize",
+          "(",
+          "\"\"",
+          ",",
+          "off",
+          ")"
+        ],
+        [
+          "optimize",
+          "(",
+          "\"\"",
+          ",",
+          "on",
+          ")"
+        ]
+      ],
+      "range_sha256": "b56d832028e0375883c340087465f3e25d62e1ccdc6e175bba3a273f798a7bd9",
+      "multiplicity": 1,
+      "witness": {
+        "kind": "native",
+        "artifact": {
+          "root": "repo",
+          "path": "recon/results/20261012T213946787988Z-worker-79d4674c7ebe.json",
+          "sha256": "90dc2c5df78874887a1a7e997233c485edb9c8ea4d239c03f98bb2056c07ea6d"
+        },
+        "scope_and_effects": "Optimization disabled for this one function and restored immediately after it in all four renderers.",
+        "detail": "Native d3d.ren 0x13e00 / soft 0x2340 / SDK r_InitFrustrum2 is an optimization-off compile (every operand reloaded from its home, inline helpers with memory parameter homes, one constant packet per use); ICL 3.0/2.4 reproduce all four images byte-exactly only under this pragma pair (optimize(\"as\",on) falsified). LithTech precedent: FullIntersectLine.cpp. recon/results/20261012T213946787988Z-worker-79d4674c7ebe.json"
+      },
+      "negative_control": "optimize(\"as\", on) restores optimization and fails to reproduce the native body. Adjacent strict rows were checked in the receipt.",
+      "reviewer": "Owner approved 2026-10-12 (r_InitFrustrum2 only)",
+      "receipt": {
+        "root": "repo",
+        "path": "recon/results/20261012T213946787988Z-worker-79d4674c7ebe.json",
+        "sha256": "90dc2c5df78874887a1a7e997233c485edb9c8ea4d239c03f98bb2056c07ea6d"
+      }
+    },
+    {
+      "path": "recon/engine/units/engine_jupiter/client.cpp",
+      "owner": "StartClient",
+      "kind": "asm",
+      "images": [
+        "Client.exe"
+      ],
+      "construct": [
+        "_asm",
+        [
+          [
+            "fstcw",
+            "control"
+          ],
+          [
+            "and",
+            "control",
+            ",",
+            "0xfcff"
+          ],
+          [
+            "fldcw",
+            "control"
+          ]
+        ]
+      ],
+      "range_sha256": "1e8d2f959ccbcdb0faaa638259ee8b3d97c8c864e27575a91b727e74f57f6947",
+      "multiplicity": 1,
+      "witness": {
+        "kind": "ancestry",
+        "artifact": {
+          "root": "oracle",
+          "path": "assets/external/gh_jupiter/Jupiter/Engine/runtime/kernel/src/sys/win/client.cpp",
+          "sha256": "821ae98320e88c5ee124ab970af555d803e52aa333a988fb923a17768edd7d96"
+        },
+        "scope_and_effects": "Uses the local control word to change x87 precision. Historical and native blocks have the same wait/fnstcw/and/fldcw sequence and no call.",
+        "detail": "Jupiter runtime/kernel/src/sys/win/client.cpp StartClient has the identical _asm block; native Client.exe 0x3590 prologue is the inline-assembler wait/fnstcw/and/fldcw sequence on the [ebp-2] control word with no _controlfp call. recon/results/20261012T124138998521Z-worker-2d55e83615bf.json"
+      },
+      "negative_control": "The native path has no _controlfp call. The assembly only accounts for the FPU sequence, with the remaining StartClient mismatch reported in the receipt.",
+      "reviewer": "Owner approved 2026-10-13 (StartClient FPU precision block; rule: code most likely originally asm is written as asm)",
+      "receipt": {
+        "root": "repo",
+        "path": "recon/results/20261012T124138998521Z-worker-2d55e83615bf.json",
+        "sha256": "a96525d7674cf473e3d6983107b0a7ea2b7903699d9748fd98fefb57d42d534d"
+      }
+    },
+    {
+      "path": "recon/renderer/d3d/d3d_world_lightmap_dualpass.cpp",
+      "owner": "ours_CopyDwords",
+      "kind": "asm",
+      "images": [
+        "d3d.ren",
+        "d3d.ren@sdk24.2a"
+      ],
+      "construct": [
+        "__asm",
+        [
+          [
+            "mov",
+            "ecx",
+            ",",
+            "count"
+          ],
+          [
+            "mov",
+            "edi",
+            ",",
+            "pDest"
+          ],
+          [
+            "mov",
+            "esi",
+            ",",
+            "pSrc"
+          ],
+          [
+            "repne",
+            "movsd"
+          ]
+        ]
+      ],
+      "range_sha256": "d27cc1902e188cb74a44e6ce62c0835975578b74f3ddb29dc309f729f8ba7779",
+      "multiplicity": 1,
+      "witness": {
+        "kind": "native",
+        "artifact": {
+          "root": "repo",
+          "path": "recon/results/20261013T150908805946Z-region-owner-807f7f7f49c0.json",
+          "sha256": "c261cd4d04625dfc31b11bbba23482db15e4fc90464b9742eb86a3a23a82d3e6"
+        },
+        "scope_and_effects": "Loads count, destination and source from their homes and copies exactly count dwords in the dual-pass vertex queue.",
+        "detail": "d3d.ren 2.1 has exactly two repne movsd (f2 a5): the vertex-queue copies of the dual-pass unit (0xe22d) and the panning sky (0xaac0); ICL's own block copies are rep movsd (f3 a5, 97 sites); both stage count/dest/src in stack temporaries before the copy, as for an __asm block; SDK 24.2a has the same pair (0xc3f5, 0xf249). An explicit memcpy compiles to a _memcpy call (-O1, also with -Oi). r_DrawLMDualPass 0xcb80 verifies strict with the helper: recon/results/20261013T150908805946Z-region-owner-807f7f7f49c0.json"
+      },
+      "negative_control": "ICL compiler block copies use F3 A5 at 97 sites. Explicit memcpy under -O1 also with -Oi emits a call, and neither produces F2 A5.",
+      "reviewer": "Owner rule 2026-10-13 (code most likely originally asm is written as asm): the vertex-queue dword copy helper",
+      "receipt": {
+        "root": "repo",
+        "path": "recon/results/20261013T150908805946Z-region-owner-807f7f7f49c0.json",
+        "sha256": "c261cd4d04625dfc31b11bbba23482db15e4fc90464b9742eb86a3a23a82d3e6"
+      }
+    },
+    {
+      "path": "recon/renderer/d3d/d3d_panning_sky.cpp",
+      "owner": "ours_CopyDwords",
+      "kind": "asm",
+      "images": [
+        "d3d.ren",
+        "d3d.ren@sdk24.2a"
+      ],
+      "construct": [
+        "__asm",
+        [
+          [
+            "mov",
+            "ecx",
+            ",",
+            "count"
+          ],
+          [
+            "mov",
+            "edi",
+            ",",
+            "pDest"
+          ],
+          [
+            "mov",
+            "esi",
+            ",",
+            "pSrc"
+          ],
+          [
+            "repne",
+            "movsd"
+          ]
+        ]
+      ],
+      "range_sha256": "d27cc1902e188cb74a44e6ce62c0835975578b74f3ddb29dc309f729f8ba7779",
+      "multiplicity": 1,
+      "witness": {
+        "kind": "native",
+        "artifact": {
+          "root": "repo",
+          "path": "recon/results/20261013T152456903765Z-region-owner-e337b4fb19d5.json",
+          "sha256": "3f4bd1d21770bb968c14b48a205c4b51d95cd33d667a4d86af56d677aa15df66"
+        },
+        "scope_and_effects": "Loads count, destination and source from their homes and copies exactly count dwords in the panning-sky vertex queue.",
+        "detail": "d3d.ren 2.1 has exactly two repne movsd (f2 a5): the vertex-queue copies of the panning sky (0xaac0) and the dual-pass unit (0xe22d); ICL's own block copies are rep movsd (f3 a5, 97 sites); both stage count/dest/src in stack temporaries before the copy, as for an __asm block; SDK 24.2a has the same pair. The dual-pass body verifies strict with the same helper (commit 789222a4)."
+      },
+      "negative_control": "Compare the two F2 A5 sites with 97 ICL F3 A5 block-copy sites and the dual-pass explicit memcpy control. The panning strict result is pinned separately.",
+      "reviewer": "Owner rule 2026-10-13 (code most likely originally asm is written as asm): the vertex-queue dword copy helper, as in d3d_world_lightmap_dualpass.cpp",
+      "receipt": {
+        "root": "repo",
+        "path": "recon/results/20261013T152456903765Z-region-owner-e337b4fb19d5.json",
+        "sha256": "3f4bd1d21770bb968c14b48a205c4b51d95cd33d667a4d86af56d677aa15df66"
+      }
+    },
+    {
+      "path": "recon/renderer/d3d/d3d_dynamic_lightmap.cpp",
+      "owner": "d3d_LightmapFixedMul",
+      "kind": "asm",
+      "images": [
+        "d3d.ren",
+        "d3d.ren@sdk24.2a"
+      ],
+      "construct": [
+        "__asm",
+        [
+          [
+            "mov",
+            "eax",
+            ",",
+            "a"
+          ],
+          [
+            "imul",
+            "b"
+          ],
+          [
+            "mov",
+            "nResult",
+            ",",
+            "edx"
+          ]
+        ]
+      ],
+      "range_sha256": "2e3c95afe36ea98084d2b17af6f1a8f6c69b0d4354c5e3c6c1381b2562a92f7c",
+      "multiplicity": 1,
+      "witness": {
+        "kind": "native",
+        "artifact": {
+          "root": "repo",
+          "path": "recon/results/20261114T145325913026Z-sol-d3d-lightmap-67a8a1369088.json",
+          "sha256": "4b068121ca27c92e60f0a3c3c827c630d945a5040ef9fc10d87af2f4dd1f0a8b"
+        },
+        "scope_and_effects": "Signed multiply of the two EBP-frame-home operands. The helper returns the high dword from EDX and only accounts for the three inlined native sites.",
+        "detail": "Native d3d.ren 0x361f0 has three one-operand imul-on-EBP-frame-home sites (0x3669d/0x366e2/0x36727: mov eax,[a] / imul [b] / mov [nResult],edx); 100 ICL C compiles (10 spellings x 10 flag sets) never emit imul on a memory operand with the EBP frame, only __asm does; same triple in B1.0, B2.0, B2.1, Shogo 1.0-2.2.14, SDK 24.2a and TNN d3d.ren; AVP2 reconstruction MulHigh and Jupiter FixedPoint.h RoundFloatToInt share the inline __asm helper shape. docs/experiments/2026-10-31-campaign/lanes/sonnet-asmev.txt; candidate search recon/results/20261114T145325913026Z-sol-d3d-lightmap-67a8a1369088.json (lane sol-d3d-lightmap)",
+        "supersedes": "The pending BuildLightmap note in docs/STRATEGY.md was superseded by the 2026-11-14 owner approval."
+      },
+      "negative_control": "100 historical ICL C compiles across ten spellings and ten flag sets failed to emit the frame-home one-operand imul idiom. This is a bounded negative result.",
+      "reviewer": "Owner approved 2026-11-14 (\"What was genuinly asm we should also keep it as asm\"; rule 2026-10-13): d3d_LightmapFixedMul multiply-high helper in d3d_BuildLightmap",
+      "receipt": {
+        "root": "repo",
+        "path": "recon/results/20261114T145325913026Z-sol-d3d-lightmap-67a8a1369088.json",
+        "sha256": "4b068121ca27c92e60f0a3c3c827c630d945a5040ef9fc10d87af2f4dd1f0a8b"
+      }
+    }
+  ]
+}

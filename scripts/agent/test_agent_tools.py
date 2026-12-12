@@ -172,32 +172,6 @@ class SearchTests(Base):
             stale = {'edits': [{'file': rel, 'base_sha256': '0' * 64, 'old': 'BIND_CANTFINDMODULE;', 'new': 'x'}]}
             with self.assertRaisesRegex(ValueError, 'base_sha256'):
                 A.apply_patch(root, man, fn['tu'], stale)
-        with self.assertRaisesRegex(ValueError, 'asm'):
-            A.acceptance_syntax_body('{ __asm nop; return 0; }')
-        with self.assertRaisesRegex(ValueError, 'introduces'):
-            A.acceptance_syntax_patch([{'old': 'int x;', 'new': 'volatile int x;'}])
-        A.acceptance_syntax_patch([{'old': 'volatile int x;', 'new': 'volatile int  x;'}])   # existing token kept
-        # owner-approved directive lines: exact line, exact file only
-        saved = A.APPROVED_DIRECTIVES
-        with tempfile.TemporaryDirectory() as d:
-            A.APPROVED_DIRECTIVES = Path(d) / 'approved_directives.tsv'
-            A.APPROVED_DIRECTIVES.write_text('path\tdirective\tapproval\tevidence\n'
-                                             'recon/x.cpp\t#pragma optimize("", off)\towner\treceipt\n', encoding='utf-8')
-            try:
-                A.acceptance_syntax_patch([{'old': 'int f();', 'new': '#pragma optimize("", off)\nint f();',
-                                            'file': 'recon/x.cpp'}])
-                with self.assertRaisesRegex(ValueError, 'introduces'):
-                    A.acceptance_syntax_patch([{'old': 'int f();', 'new': '#pragma optimize("", off)\nint f();',
-                                                'file': 'recon/y.cpp'}])
-                with self.assertRaisesRegex(ValueError, 'introduces'):
-                    A.acceptance_syntax_patch([{'old': 'int f();', 'new': '#pragma optimize("as", on)\nint f();',
-                                                'file': 'recon/x.cpp'}])
-                with self.assertRaisesRegex(ValueError, 'introduces'):
-                    A.acceptance_syntax_patch([{'old': 'int f();', 'new': '#pragma optimize("", off)\n_asm nop\nint f();',
-                                                'file': 'recon/x.cpp'}])
-            finally:
-                A.APPROVED_DIRECTIVES = saved
-
 class AtomicWriteTests(unittest.TestCase):
     def test_atomic_bytes_writes_and_fails_fast_on_denied_directory(self):
         with tempfile.TemporaryDirectory() as d:

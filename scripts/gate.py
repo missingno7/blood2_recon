@@ -177,8 +177,8 @@ def source_inputs(pristine, targets):
     files += [ROOT / 'scripts' / p for p in ('gate.py', 'game_patch.py', 'build.py', 'measure.py', 'mktree.py',
                                              'dsp.py', 'suites.py', 'coff.py', 'pecompare.py', 'ledgercheck.py',
                                              'build_barelist.py', 'build_ltguimgr.py',
-                                             'agent/agentlib.py', 'agent/transaction.py')]
-    files += [A.APPROVED_DIRECTIVES, Path(mktree.GIT_PATCH)]
+                                             'agent/agentlib.py', 'agent/syntax_gate.py', 'agent/transaction.py')]
+    files += [ROOT / A.syntax_gate.REGISTER, Path(mktree.GIT_PATCH)]
     trees = [pristine, ROOT / 'recon/ltguimgr', ROOT / 'recon/libs/barelist', ROOT / 'recon/libs/misc/common',
              ROOT / 'scripts/env']
     for tc, dx in [('msvc5_sp3', 'dx6sdk'), ('msvc5_rtm', None)]:
@@ -253,7 +253,9 @@ def run(a, work, report):
     original = game_patch.snapshot(base_tree)
     dormant = []
     if patch:
-        dormant = game_patch.validate_patch(base_tree, tree, files, original, measure.TARGETS, diagnostic=not a.promote)
+        macro_dirs = A.syntax_include_dirs([(a.tc, a.dx), ('msvc5_rtm', None)])
+        dormant = game_patch.validate_patch(base_tree, tree, files, original, measure.TARGETS,
+                                           diagnostic=not a.promote, macro_dirs=macro_dirs)
         if dormant:
             print('Dormant header edits (no built TU reaches them):', ', '.join(dormant), flush=True)
     candidate = game_patch.snapshot(tree)

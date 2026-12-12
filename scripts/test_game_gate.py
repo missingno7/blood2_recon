@@ -1,4 +1,4 @@
-"""Synthetic release-gate controls. No historical tools or oracle files required."""
+"""Release-gate controls, with a native export witness when the assets are available."""
 import contextlib
 import io
 import json
@@ -108,8 +108,35 @@ SOURCE=.\\A.cpp
         (self.candidate / source).write_bytes(b'int b;\n')
         self.assertFalse(self.check_patch(game_patch.patch_files(diff(source))))
         (self.candidate / source).write_bytes(b'volatile int b;\n')
-        with self.assertRaisesRegex(ValueError, 'asm/volatile'):
+        with self.assertRaisesRegex(ValueError, 'addition of volatile'):
             self.check_patch({source: False})
+
+    def test_scoped_release_export_uses_the_native_image_witness(self):
+        source = 'ClientShellDLL/A.cpp'
+        final = 'extern "C" __declspec(dllexport) int GetClientShellVersion();\n'
+        (self.base / source).write_bytes(final.replace('__declspec(dllexport) ', '').encode())
+        (self.candidate / source).write_bytes(final.encode())
+        syntax = gate.A.syntax_gate
+        [item] = syntax.inspect(syntax.preprocess(final), set())
+        root = self.base.parent
+        register = root / syntax.REGISTER
+        register.parent.mkdir()
+        header_path = 'assets/blood2src/AppHeaders/clientshell_de.h'
+        header = gate.suites.oracle_root() / header_path
+        native = Path(gate.measure.target_oracle(self.targets[0][4], True))
+        if not (header.is_file() and native.is_file()):
+            self.skipTest('Released AppHeaders and native CShell.dll are required for this control')
+        record = {'path': 'assets/blood2src/' + source, 'kind': item.kind, 'owner': item.owner,
+                  'images': ['cshell_2.1|Release'], 'construct': json.loads(item.construct),
+                  'range_sha256': item.range_sha256, 'multiplicity': 1, 'reviewer': 'integrator test fixture',
+                  'negative_control': 'Refuse an absent export or a different ordinal.',
+                  'receipt': {'root': 'oracle', 'path': header_path, 'sha256': syntax.sha(header.read_bytes())},
+                  'witness': {'kind': 'native', 'detail': 'Released declaration and original export #2.',
+                              'bindings': {'cshell_2.1|Release': {'name': item.owner, 'ordinal': 2,
+                                                                 'image_sha256': syntax.sha(native.read_bytes())}}}}
+        register.write_text(json.dumps({'version': 1, 'records': [record]}), encoding='ascii')
+        with patch.object(gate.A, 'ROOT', root):
+            self.assertFalse(self.check_patch({source: False}))
 
     def test_dormant_header_is_diagnostic_only(self):
         rel = 'ClientShellDLL/Unused.h'
@@ -131,6 +158,14 @@ SOURCE=.\\A.cpp
         (self.candidate / header).write_bytes(b'int b;\n')
         self.assertFalse(self.check_patch({source: False, header: True}))
         with self.assertRaisesRegex(ValueError, 'declared patch paths'):
+            self.check_patch({source: False})
+
+    def test_existing_asm_header_newly_reached_through_commented_include(self):
+        source, header = 'ClientShellDLL/A.cpp', 'ClientShellDLL/Unused.h'
+        for tree in (self.base, self.candidate):
+            (tree / header).write_bytes(b'inline void g() { __asm { nop } }\n')
+        (self.candidate / source).write_bytes(b'# /* spanning\ncomment */ include "Unused.h"\nint a;\n')
+        with self.assertRaisesRegex(ValueError, 'new configuration use of asm at g'):
             self.check_patch({source: False})
 
     def test_dsp_rejects_link_or_compiler_flag_changes(self):
