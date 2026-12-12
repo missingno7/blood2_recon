@@ -37,6 +37,8 @@
 #include "bdefs.h"
 #include "counter.h"
 #include "de_world_lt1.h"
+// OURS: the shared sphere declaration belongs with the world types (inferred).
+#include "collision_sphere_lt1.h"
 
 
 // ------------------------------------------------------------------ //
@@ -244,7 +246,6 @@ inline BOOL CalculateCollisionResponse(DObject *pObj, DVector *pObjectVel, DVect
 #define PBLOCK_STACK_SIZE					1000	// OURS: name (both PBlock walks keep 1000 node indices on the stack)
 #define MAX_CREAL							1e37	// (A)
 
-#include "collision_sphere_lt1.h"
 
 // A plane the box got pushed out of (0x14 bytes).
 struct PushPlane
@@ -257,10 +258,6 @@ struct PushPlane
 // ------------------------------------------------------------------ //
 // Globals.
 // ------------------------------------------------------------------ //
-
-// The current collision request (CollideWithWorld) and its output.
-static CollideRequest *g_pRequest;
-static CollideInfo *g_pCollideInfo;
 
 // The box's bounding spheres at the start and end of the movement, and the one around the whole movement.
 // (Static initializers in the image: these three, g_Pos/g_Offset, g_PushawayPlanes and g_MovePoints have
@@ -293,6 +290,11 @@ DPlane g_MovePlanes[6] =
 
 // The physics block the movement is collided in.
 static PBlock *g_pPBlock;
+
+// OURS: group the active collision pointers together (original order unknown).
+// The current collision request (CollideWithWorld) and its output.
+static CollideRequest *g_pRequest;
+static CollideInfo *g_pCollideInfo;
 
 // Profiling.
 DDWORD g_SetupBoxTicks;
@@ -915,13 +917,14 @@ static BOOL ClipBoxIntoTree2(D_WORD iRoot, CollideInfo *pInfo, BOOL bPushOffInte
 // movement up onto them.
 static void StairStepCollide2(D_WORD iRoot, CollideInfo *pInfo)
 {
-	int i;
+	// OURS: names and declaration order inferred. Shogo debug 0x9e35..0x9e56
+	// constructs four vectors. The last holds the velocity sum at 0x9fbc..0x9fe6.
 	D_WORD stack[PBLOCK_STACK_SIZE], *pStackPos;
 	PBlockNode *pBN;
+	DVector min, max, move, vel;
+	float minDist, dot;
 	Node *pRoot;
-	DPlane *pPlane;
-	DVector min, max, move;
-	float dot, minDist;
+	int i;
 
 	pStackPos = stack;
 	for (;;)
@@ -933,14 +936,13 @@ static void StairStepCollide2(D_WORD iRoot, CollideInfo *pInfo)
 
 			--pStackPos;
 			iRoot = *pStackPos;
-						}
+		}
 
 		pBN = &((PBlockNode*)g_pPBlock->m_pData)[iRoot];
 		pRoot = &g_pRequest->m_pWorld->m_Nodes[pBN->m_iNode];
-		pPlane = pRoot->m_pPlane;
 
 		// Do the fast test on the whole movement area.
-		dot = DIST_TO_PLANE(g_WholeSphere.m_Center, *pPlane);
+		dot = DIST_TO_PLANE(g_WholeSphere.m_Center, *pRoot->m_pPlane);
 		if (dot > g_WholeSphere.m_Radius)
 		{
 			iRoot = pBN->m_Sides[FrontSide];
@@ -953,52 +955,52 @@ static void StairStepCollide2(D_WORD iRoot, CollideInfo *pInfo)
 		}
 
 		// A floor poly the object is moving into?
-		if (pRoot->m_pPoly && pPlane->m_Normal.y > 0.3f &&
-			(g_pCollideInfo->m_VelOffset.x + g_pRequest->m_pObject->m_Velocity.x) * pPlane->m_Normal.x +
-			(g_pCollideInfo->m_VelOffset.y + g_pRequest->m_pObject->m_Velocity.y) * pPlane->m_Normal.y +
-			(g_pCollideInfo->m_VelOffset.z + g_pRequest->m_pObject->m_Velocity.z) * pPlane->m_Normal.z <= 0.0f &&
-			ClipPolyIntoBox(pRoot->m_pPoly))
-						{
-			pInfo->m_nHits++;
-			minDist = 500.0f;
-
-			VEC_COPY(g_pRequest->m_pCollisionInfo->m_Plane.m_Normal, pRoot->m_pPlane->m_Normal);
-			g_pRequest->m_pCollisionInfo->m_Plane.m_Dist = pRoot->m_pPlane->m_Dist;
-			g_pRequest->m_pCollisionInfo->m_hObject = REQUEST_WORLDOBJ(g_pRequest);
-			g_pRequest->m_pCollisionInfo->m_hPoly = MAKE_HPOLY(pRoot);
-
-			// How far is the bottom of the box into it?
-			for (i=0; i < 4; i++)
+		if (pRoot->m_pPoly && pRoot->m_pPlane->m_Normal.y > 0.3f)
+		{
+			VEC_ADD(vel, g_pRequest->m_pObject->m_Velocity, g_pCollideInfo->m_VelOffset);
+			if (VEC_DOT(vel, pRoot->m_pPlane->m_Normal) <= 0.0f &&
+				ClipPolyIntoBox(pRoot->m_pPoly))
 			{
-				dot = DIST_TO_PLANE(g_MovePoints[1][i], *pRoot->m_pPlane);
-				if (dot < minDist)
-					minDist = dot;
-			}
+				pInfo->m_nHits++;
+				minDist = 500.0f;
 
-			if (minDist < 0.0f)
-			{
-				if (pRoot->m_pPlane->m_Normal.y > 0.9f)
+				VEC_COPY(g_pRequest->m_pCollisionInfo->m_Plane.m_Normal, pRoot->m_pPlane->m_Normal);
+				g_pRequest->m_pCollisionInfo->m_Plane.m_Dist = pRoot->m_pPlane->m_Dist;
+				g_pRequest->m_pCollisionInfo->m_hObject = REQUEST_WORLDOBJ(g_pRequest);
+				g_pRequest->m_pCollisionInfo->m_hPoly = MAKE_HPOLY(pRoot);
+
+				// How far is the bottom of the box into it?
+				for (i=0; i < 4; i++)
 				{
-					DoObjectCollisionResponse(g_pRequest->m_pCollisionInfo, pInfo, g_pRequest->m_pObject,
-						REQUEST_WORLDOBJ(g_pRequest), pRoot);
+					dot = DIST_TO_PLANE(g_MovePoints[1][i], *pRoot->m_pPlane);
+					if (dot < minDist)
+						minDist = dot;
 				}
 
-				// Move up onto it.
-				VEC_MULSCALAR(move, pRoot->m_pPlane->m_Normal, -minDist);
-				VEC_ADD(g_Pos[0], g_Pos[0], move);
-				VEC_ADD(g_Pos[1], g_Pos[1], move);
-				SetupAxisAlignedBox(min, max);
+				if (minDist < 0.0f)
+				{
+					if (pRoot->m_pPlane->m_Normal.y > 0.9f)
+					{
+						DoObjectCollisionResponse(g_pRequest->m_pCollisionInfo, pInfo, g_pRequest->m_pObject,
+							REQUEST_WORLDOBJ(g_pRequest), pRoot);
+					}
 
-				g_pCollideInfo->m_pStandingOn = pRoot;
+					// Move up onto it.
+					VEC_MULSCALAR(move, pRoot->m_pPlane->m_Normal, -minDist);
+					VEC_ADD(g_Pos[0], g_Pos[0], move);
+					VEC_ADD(g_Pos[1], g_Pos[1], move);
+					SetupAxisAlignedBox(min, max);
+
+					g_pCollideInfo->m_pStandingOn = pRoot;
 				}
 
 				iRoot = pBN->m_Sides[FrontSide];
-						}
-						else
-						{
-				*pStackPos++ = pBN->m_Sides[BackSide];
-			iRoot = pBN->m_Sides[FrontSide];
+				continue;
+			}
 		}
+
+		*pStackPos++ = pBN->m_Sides[BackSide];
+		iRoot = pBN->m_Sides[FrontSide];
 	}
 }
 

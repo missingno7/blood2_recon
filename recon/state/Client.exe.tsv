@@ -1080,6 +1080,7 @@ collision.obj	?SetupAxisAlignedBox@@YAXAAV?$_CVector@M@@0@Z	0x13700	720	EXACT_MA
 collision.obj	?SetupBox@@YAHXZ	0x127e0	1200	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp
 collision.obj	?SetupBoxMinMax@@YAXPAV?$_CVector@M@@0@Z	0x139d0	560	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp
 collision.obj	?SimpleBoxBSPIntersect@@YAHPAUNode_t@@PAUPhysicsSphere@@@Z	0x13000	192	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp
+collision.obj	?StairStepCollide2@@YAXGPAUCollideInfo@@@Z	0x14780	880	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp
 collision.obj	_$E1	0x122c0	16	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp
 collision.obj	_$E10	0x12320	16	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp
 collision.obj	_$E11	0x12310	16	EXACT_MATCH	recon/engine/units/engine_avp2/collision.cpp
