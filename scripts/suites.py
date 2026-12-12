@@ -32,6 +32,20 @@ def manifest(suite, root=ROOT):
 def object_name(tu):
     return tu.get('obj') or (tu.get('object') or Path(tu['source']).stem) + '.obj'
 
+
+def inventory_state(row, cfg):
+    """Effective attribution for native coverage. Never supplies binding names to engverify."""
+    override = cfg.get('classifications', {}).get(row['rva'])
+    if override is None:
+        return row.get('discovered_state', row['state'])
+    if override['size'] != row['size']:
+        raise ValueError('Stale native classification at %s %s' % (row['module'], row['rva']))
+    return override['state']
+
+
+def inventory_modules(root=ROOT):
+    return {m: cfg for suite in SUITES for m, cfg in manifest(suite, root)['modules'].items()}
+
 def external_dirs(man):
     dirs = list(man.get('include_dirs', []))
     for t in man['translation_units']: dirs += t.get('include_dirs', [])

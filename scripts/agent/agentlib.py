@@ -39,7 +39,7 @@ RANK = {'EXACT_MATCH': 5, 'FUNCTION_MATCH_STRICT': 4, 'CODEGEN_EQUIVALENT': 3,
         'CONTENT_EQUIVALENT_AMBIGUOUS': 2, 'UNPROVEN': 1, 'MISSING': 0}
 # scripts whose behaviour defines a build/verification result (part of the environment identity)
 PROOF_SCRIPTS = ['build_engine.py', 'build_renderer.py', 'build_drivers.py', 'engverify.py', 'suites.py', 'ledgercheck.py', 'coff.py', 'objmatch.py', 'build.py',
-                 'agent/agentlib.py', 'agent/scratch.py', 'agent/search.py', 'agent/promote.py',
+                 'agent/agentlib.py', 'agent/scratch.py', 'agent/search.py', 'agent/promote.py', 'agent/correction.py',
                  'agent/transaction.py', 'build_barelist.py', 'build_ltguimgr.py', 'measure.py',
                  'mktree.py', 'pecompare.py', 'objcompare.py', 'agent/library_gate.py', 'agent/resource_gate.py', 'agent/message_resource_gate.py']
 
@@ -1285,7 +1285,7 @@ def _locate(tus, t, mod, fns, folded, what, placed, gone, solo):
     return added
 
 
-def apply_delta(man, value, exists=lambda rel: False, others=()):
+def apply_delta(man, value, exists=lambda rel: False, others=(), *, correction=False):
     """Apply a manifest delta's ordered ops to a copy of the suite manifest MAN (pure; load_delta reads the files).
     EXISTS(rel): that source exists in the canonical tree; OTHERS: the sources of the other suites' TUs.
 
@@ -1322,7 +1322,8 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
     TUs are named by TU key or source path. Returns (applied manifest, report)."""
     if not isinstance(value, dict) or value.get('version') != 1 or not isinstance(value.get('ops'), list) or not value['ops']:
         raise ValueError('Manifest delta needs version 1 and a non-empty ops list')
-    _delta_fields(value, ('version', 'suite', 'description', 'base', 'ops', 'files'), 'header')
+    _delta_fields(value, ('version', 'suite', 'description', 'base', 'ops',
+                          'candidate_sha256' if correction else 'files'), 'header')
     files = value.get('files', {})
     if not (isinstance(files, dict) and all(isinstance(k, str) and isinstance(v, str) and v for k, v in files.items())):
         raise ValueError('Manifest delta files must map published source paths to candidate file paths')
@@ -1341,6 +1342,13 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
     for n, op in enumerate(value['ops'], 1):
         kind = op.get('op') if isinstance(op, dict) else None
         what = 'op %d (%s)' % (n, kind)
+        if correction:
+            # Only promote --correction enters this branch. No mixed ops, flags or new TUs.
+            import correction as corrections
+            src, dst = corrections.apply_op(out, op, report, n)
+            touch(src)
+            touch(dst)
+            continue
         if kind not in DELTA_OPS:
             raise ValueError('Manifest delta op %d: unknown op %r (%s)' % (n, kind, ', '.join(DELTA_OPS)))
         if kind == 'set_flags':
@@ -1553,6 +1561,12 @@ def apply_delta(man, value, exists=lambda rel: False, others=()):
             if op.get('delete_source'):
                 report['deleted'].append(t['source'])
     after, expected = _tu_facts(tus), before + declared + located_facts
+    for edit in report.get('corrections', []):
+        for side, sign in (('old', -1), ('new', 1)):
+            fact = edit[side]['fact']
+            if fact:
+                field, name, addr = fact
+                expected[field, edit['module'], name, addr] += sign
     for fact, mod, k, nk, value in relabeled:
         expected[(fact, mod, k, value)] -= 1
         expected[(fact, mod, nk, value)] += 1
@@ -1600,7 +1614,7 @@ def _once(pairs):
     return dict(pairs)
 
 
-def load_delta(path, root=None):
+def load_delta(path, root=None, *, correction=False):
     """Read and validate a reviewed manifest delta (apply_delta) of the selected suite against the current canonical
     manifest files: a delta whose `base` ({manifest path: sha256}) differs is stale and refused. Candidate files are
     read relative to the repository root. Returns the apply_delta report plus 'sha256' (of the delta file), 'value',
@@ -1615,7 +1629,8 @@ def load_delta(path, root=None):
     if value.get('base') != current:
         raise ValueError('Stale manifest delta: base %s, current %s' % (value.get('base'), current))
     others = {t['source'] for s in suites.SUITES if s != SUITE for t in suites.manifest(s, root)['translation_units']}
-    applied, report = apply_delta(suites.manifest(SUITE, root), value, lambda rel: (root / rel).is_file(), others)
+    applied, report = apply_delta(suites.manifest(SUITE, root), value, lambda rel: (root / rel).is_file(), others,
+                                  correction=correction)
     files = {}
     for rel, cand in sorted(value.get('files', {}).items()):
         p = Path(cand) if Path(cand).is_absolute() else root / cand

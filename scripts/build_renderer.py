@@ -78,7 +78,7 @@ def compile_module(mod, cfg, man, out, tus, flags_override=None, verbose=False, 
     return done, failed
 
 
-def expectations(mod, done):
+def expectations(mod, done, ignore=None):
     """Map the manifest's function names to the objects' symbols: {(obj, symbol): rva}, absent set."""
     expected, absent, missing = {}, set(), []
     for tu, obj in done:
@@ -108,15 +108,26 @@ def expectations(mod, done):
             s = resolve(name)
             if s:
                 absent.add((ob, s))
+        if ignore is not None:
+            for name in tu.get('ignore', {}).get(mod, []):
+                s = resolve(name)
+                if s:
+                    ignore.add((ob, s))
+                else:
+                    missing.append(name)
     return expected, absent, missing
 
 
 def verify(mod, cfg, done):
-    expected, absent, missing = expectations(mod, done)
+    ignore = set()
+    expected, absent, missing = expectations(mod, done, ignore)
     image = suites.input_path(cfg['image'])
     # file-local section symbols ('.data1' FP constant pools etc.) are object-qualified by engverify itself
     objs = [o for _, o in done]
-    res, binds, conf = engverify.verify(image, mod, objs, expected, absent)
+    res, binds, conf = engverify.verify(image, mod, objs, expected, absent, ignore)
+    for r in res:
+        if (r['obj'], r['func']) in ignore:
+            r['status'] = 'IGNORED'
     return res, binds, conf, expected, missing
 
 
@@ -124,8 +135,9 @@ def coverage(mod, res):
     inv = os.path.join(ROOT, 'analysis', 'engine_functions.json')
     if not os.path.exists(inv):
         return None
+    cfg = suites.manifest('renderer', ROOT)['modules'][mod]
     fp = {int(f['rva'], 16): f['size'] for f in json.load(open(inv))['functions']
-          if f['module'] == mod and f['state'] != 'THIRD_PARTY_EXTERNAL'}
+          if f['module'] == mod and suites.inventory_state(f, cfg) != 'THIRD_PARTY_EXTERNAL'}
     spans = [(int(r['rva'], 16), int(r['rva'], 16) + r['size']) for r in res if r['status'] in STRICT and r.get('rva')]
     sr = {rv for rv, sz in fp.items() if any(lo <= rv and rv + sz <= hi for lo, hi in spans)}
     return {'first_party_bytes': sum(fp.values()), 'first_party_functions': len(fp),
