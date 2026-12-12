@@ -14,12 +14,21 @@
 //   FillSoundTrackPacketFromInfo / FillInPlaysoundMessage: Shogo Linux statement structure (same call
 //   sequence), LT1 bodies from the Server.dll code (no size counting, velocity, pitch, user data; colors
 //   packed two channels per byte; attachments skipped while the packet is full; hidden node list).
-// TU context: the impl_common.h include (declarations of the ic_ functions located in 2.1) is what makes
-//   FillPacketFromInfo's commutative operand order and the rest of the TU match (a context of ~105-149
-//   further symbols is required; the evidence-restricted header provides it -- recon/engine/LOG.md).
+// OURS: include order is a hypothesis. The AVP2 s_net.cpp seed includes the base, server,
+//   object and shared implementation headers. Expose the released StdLith umbrella and the
+//   platform/memory declarations here (Jupiter bdefs.h ancestry, docs/header_chain/).
+//   The Shogo debug packet calls support typed wrappers. In Client.exe the leading sound
+//   writes call WriteType out of line. Later inlined sites do not uniquely identify their
+//   source spelling. Keep the unproven object serializer's existing template calls.
 // Ours: the edits and comments.
 #include <string.h>
-#include "servermgr_lt1.h"
+#define __LT1_PACKET_MEMBERS__     // OURS: select the full LT1 packet interface already used by NetMgr.cpp.
+#include "bdefs.h"
+#include "StdLith.h"
+#include "de_memory.h"
+#include "dsys.h"
+#include "ServerMgr.h"
+#include "s_Object.h"
 #include "impl_common.h"
 
 // LT1 client-to-server packet IDs (Talon's plus 30).
@@ -32,7 +41,6 @@
 #define CMSG_MESSAGE            41
 
 #define SMSG_PACKETGROUP		14
-#define MESSAGE_NAGGLEMASK      3
 
 #define DISCONNECTREASON_VOLUNTARY_SERVERSIDE	5
 #define OBJINFOSOUNDF_CLIENTDONE	(1<<0)
@@ -54,16 +62,6 @@
 #define CF_OTHERFLAGMASK    (CF_ATTACHMENTS|CF_TELEPORT|CF_SNAPROTATION)
 
 #define CFLAG_SENDCOBJROTATION		(1<<3)
-
-// The object color sent as 4 bits per channel (a two-byte bitfield local: the Shogo Linux code
-// writes the nibbles into two stack bytes; names OURS).
-struct PackedColor
-{
-	DBYTE	m_R : 4;
-	DBYTE	m_G : 4;
-	DBYTE	m_B : 4;
-	DBYTE	m_A : 4;
-};
 
 DDWORD om_GetNumHiddenNodes(ModelInstance *pInstance);                                     // 0x1ad8e (S)
 FileIDInfo* sm_GetClientFileIDInfo(Client *pClient, D_WORD wFileID);                         // s_client.cpp 0x1d534 (S)
@@ -422,7 +420,7 @@ DRESULT sm_AddOrQueueClientMessage(CServerMgr *pServerMgr, Client *pClient, DBYT
 	}
 
 	pPacket->SetPacketID(msgID);
-    pBuf->m_pPacket->WriteType((DBYTE)pPacket->m_DataLen);
+    pBuf->m_pPacket->WriteByte((DBYTE)pPacket->m_DataLen);
 	pBuf->m_pPacket->WriteRaw(pPacket->GetData(), pPacket->m_DataLen);
     return DE_OK;
 }
@@ -511,18 +509,18 @@ void FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTra
 		}
 	}
 
-	pPacket->WriteType((DBYTE)0);
-	pPacket->WriteType((DBYTE)1);
+	pPacket->WriteByte(0);
+	pPacket->WriteByte(1);
 
 	// Send the change flags and the id for this sound.
-	pPacket->WriteType((DBYTE)pInfo->m_ChangeFlags);
-	pPacket->WriteType((D_WORD)GetLinkID(pSoundTrack->m_pIDLink));
+	pPacket->WriteByte((DBYTE)pInfo->m_ChangeFlags);
+	pPacket->WriteWord((D_WORD)GetLinkID(pSoundTrack->m_pIDLink));
 
 	// Handle the new sound info...
 	if(pInfo->m_ChangeFlags & CF_NEWOBJECT)
 	{
 		pSoundTrack->AddRef();
-		pPacket->WriteType((D_WORD)pSoundTrack->m_pFile->m_FileID);
+		pPacket->WriteWord((D_WORD)pSoundTrack->m_pFile->m_FileID);
 
 		nOuter = (DDWORD)DMIN(pSoundTrack->m_fOuterRadius, 65535.0f);
 		nInner = DMIN((DBYTE)(pSoundTrack->m_fInnerRadius * 255.0f / nOuter), 255);
@@ -546,18 +544,18 @@ void FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTra
 		}
 
 		// Write the change flags for the file dependent info...
-		pPacket->WriteType(pFileIDInfo->m_nChangeFlags);
+		pPacket->WriteByte(pFileIDInfo->m_nChangeFlags);
 
 	if(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_SOUNDPLAYSOUNDFLAGS)
 		{
 			pFileIDInfo->m_nChangeFlags &= ~FILEIDINFOF_SOUNDPLAYSOUNDFLAGS;
-			pPacket->WriteType(wFlags);
+			pPacket->WriteWord(wFlags);
 		}
 
 	if(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_SOUNDPRIORITY)
 		{
 			pFileIDInfo->m_nChangeFlags &= ~FILEIDINFOF_SOUNDPRIORITY;
-			pPacket->WriteType(pSoundTrack->m_nPriority);
+			pPacket->WriteByte(pSoundTrack->m_nPriority);
 		}
 
 		if(wFlags & (PLAYSOUND_AMBIENT | PLAYSOUND_3D))
@@ -565,8 +563,8 @@ void FillSoundTrackPacketFromInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTra
 		if(pFileIDInfo->m_nChangeFlags & FILEIDINFOF_RADIUS)
 			{
 				pFileIDInfo->m_nChangeFlags &= ~FILEIDINFOF_RADIUS;
-				pPacket->WriteType((D_WORD)nOuter);
-				pPacket->WriteType((DBYTE)nInner);
+				pPacket->WriteWord((D_WORD)nOuter);
+				pPacket->WriteByte((DBYTE)nInner);
 			}
 		}
 
@@ -663,9 +661,9 @@ void FillInPlaysoundMessage(CServerEvent *pEvent, Client *pClient, CPacket *pPac
 	}
 
 	// Signal the event subpacket.
-	pPacket->WriteType((DBYTE)0);
-	pPacket->WriteType((DBYTE)0);
-	pPacket->WriteType((D_WORD)pEvent->m_pUsedFile->m_FileID);
+	pPacket->WriteByte(0);
+	pPacket->WriteByte(0);
+	pPacket->WriteWord((D_WORD)pEvent->m_pUsedFile->m_FileID);
 
 	nOuter = (DDWORD)DMIN(pPlaySoundInfo->m_fOuterRadius, 65535.0f);
 	nInner = DMIN((DDWORD)(pPlaySoundInfo->m_fInnerRadius * 255.0f / nOuter), 255);

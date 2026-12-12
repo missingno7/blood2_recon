@@ -475,6 +475,8 @@ SMoveAbstract.obj	?SetObjectChangeFlags@SMoveAbstract@@UAEXPAVDObject@@K@Z	0x5d4
 SMoveAbstract.obj	?ShouldPushObject@SMoveAbstract@@UAEHPAUMoveState@@PAVDObject@@1@Z	0x5d740	32	EXACT_MATCH	recon/engine/units/managers/SMoveAbstract.cpp
 S_Net.obj	?CreateServerEvent@@YAPAVCServerEvent@@PAVCServerMgr@@H@Z	0x4ac40	288	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp
 S_Net.obj	?DisconnectNotify@CServerMgr@@UAEXPAVCBaseConn@@@Z	0x49a70	32	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp
+S_Net.obj	?FillInPlaysoundMessage@@YAXPAVCServerEvent@@PAUClient_t@@PAVCPacket@@@Z	0x4b320	1712	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp
+S_Net.obj	?FillSoundTrackPacketFromInfo@@YAXPAVCServerMgr@@PAVCSoundTrack@@PAUObjInfo@@PAUClient_t@@PAVCPacket@@@Z	0x4ad60	1312	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp
 S_Net.obj	?GetSoundFileIDInfoFlags@@YAXPAUFileIDInfo_t@@0@Z	0x4b280	128	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp
 S_Net.obj	?HandleUnknownPacket@CServerMgr@@UAEXPAVCPacket@@QAEG@Z	0x49a90	48	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp
 S_Net.obj	?InitServerNetHandlers@@YAXXZ	0x4bac0	96	EXACT_MATCH	recon/engine/DE/MiniServ/S_Net.cpp

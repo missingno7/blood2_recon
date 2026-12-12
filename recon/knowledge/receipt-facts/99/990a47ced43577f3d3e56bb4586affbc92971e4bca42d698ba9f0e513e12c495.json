@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Distinguish IDs at packet declaration, at object and sound handlers, and at template and per-caller inline copies. Control: whole sound wrapper conversion loses byte writer. Full object conversion eliminates the protected /O2 NumBytesToWrite copy."}
