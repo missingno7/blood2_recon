@@ -59,7 +59,6 @@ d3d_clip.obj	?ClipTop@@YAHPAVTLVertex@@AAPAV1@AAH1@Z	0x9d50	704	EXACT_MATCH	reco
 d3d_device_enumeration.obj	?d3d_EnumerateDevices@@YAHXZ	0x30380	160	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
 d3d_device_enumeration.obj	?ours_DDDeviceCallbackA@@YGHPAU_GUID@@PAD1PAX@Z	0x301d0	368	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
 d3d_device_enumeration.obj	?ours_DDDeviceCallbackExA@@YGHPAU_GUID@@PAD1PAX2@Z	0x30340	64	EXACT_MATCH	recon/renderer/d3d/d3d_device_enumeration.cpp
-d3d_draw.obj	?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z	0x2a960	112	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?d3d_Clear@@YAXPAULTRect@@K@Z	0x18f70	144	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?d3d_ConvertMatrix@@YAXPAUDMatrix@@PAU_D3DMATRIX@@@Z	0x190f0	208	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?d3d_InitPolyDrawPools@@YAXXZ	0x19c70	128	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
@@ -70,6 +69,7 @@ d3d_draw.obj	?ours_FramePosition@@YAHPAV?$_CVector@M@@@Z	0x364f0	16	EXACT_MATCH	
 d3d_draw.obj	?r_DrawFlatPolies@@YAXXZ	0x18b60	80	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_DrawLightAddPoly@@YAXPAV?$_CVector@M@@@Z	0x18bb0	960	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_EndDrawWorld@@YAXH@Z	0x19080	112	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
+d3d_draw.obj	?r_ReallyDrawFlatPoly@@YAXPAUWorldPoly@@@Z	0x184b0	1360	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_SetPolyFunctions@@YAXH@Z	0x18a20	240	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	?r_StartDrawWorld@@YAXH@Z	0x19000	128	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp
 d3d_draw.obj	re:^___sti__d3d_draw_cpp_	0x19c50	32	EXACT_MATCH	recon/renderer/d3d/d3d_draw.cpp

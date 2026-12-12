@@ -1,7 +1,7 @@
 // Phase 10: r_ReallyDrawFlatPoly is an ordinary binary-guided reconstruction using
-// the existing Jupiter polyclip.h body and released matrix_ops.h. Its body remains
-// UNPROVEN in both images. r_DrawFlatPolies is exact in both D3D images with this
-// whole-TU context. New layout/helper/plane labels are OURS; original names unknown.
+// the existing Jupiter polyclip.h body and released matrix_ops.h. SDK transform and
+// clip staging follow the Gouraud TU. See candidates/astra-iclunit/sdk/gouraud/REPORT.md.
+// New layout/helper/plane labels are OURS; original names unknown.
 // SDK uses six external clippers and inline transforms; B2 expands clipping locally
 // and calls the separately verified camera transform. Unused vertex fields remain
 // untouched, as in the oracle. No SDK software counterpart is asserted here.
@@ -277,18 +277,77 @@ extern int g_CV_FixTJunc;
 extern float g_NearZ, g_FarZ;
 extern TLVertex *g_pClipVerts;
 extern int g_nClipTests;
+#ifdef D3D_SDK242
+#include "d3d_worldpoly_verts.h"
+// Same camera and projection helpers as d3d_world_lightmap_dualpass.cpp.
+inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
+{
+    DMatrix *pMat = &pParams->m_mView;
+    DVector *pSrc = &pVert->m_Vec;
+    float x, y, z;
+
+    x = pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3];
+    y = pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3];
+    z = pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3];
+    pSrc->x = x;
+    pSrc->y = y;
+    pSrc->z = z;
+}
+
+inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
+{
+    float reciprocalZ = 1.0f / pVert->m_Vec.z;
+    pVert->rhw = reciprocalZ;
+    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
+    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
+    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
+}
+#else
 extern void d3d_GetPolyVertices(WorldPoly *, SPolyVertex **, int *);
 extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
 // OURS: name for the separate B2 vertex-transform helper at 0x3b010.
 extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
 extern void d3d_DisableTexture();
+#endif
 
 // The frustum clippers and the flag dispatcher are the shared d3d_clipper.h bodies: B2 inlines d3d_ClipPolygon
 // with all six clippers here (g_nClipTests is incremented six times in 0x17dc0); the SDK calls its external clippers.
 #define D3D_CLIPPER_UNIT_TLVERTEX
 #include "d3d_clipper.h"
 
-#ifndef D3D_SDK242
+#ifdef D3D_SDK242
+// OURS adaptation of the SDK dispatcher in d3d_clipper.h, as in d3d_panning_sky.cpp.
+// Keep both results before updating the caller. The count is read first in this spelling.
+static inline int ours_ClipFlatPolygon(uint32 flags, TLVertex **ppVerts, int *pnVerts)
+{
+	TLVertex *pVerts, *pOut;
+	int nVerts;
+	TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
+
+	pOut = g_pClipVerts;
+	pVerts = *ppVerts;
+	nVerts = *pnVerts;
+
+	if((flags & 1) && !ClipNear((TLVertex*)&pUnusedNear, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 4) && !ClipLeft((TLVertex*)&pUnusedLeft, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 8) && !ClipTop((TLVertex*)&pUnusedTop, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x10) && !ClipRight((TLVertex*)&pUnusedRight, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 0x20) && !ClipBottom((TLVertex*)&pUnusedBottom, pVerts, nVerts, pOut))
+		return 0;
+	if((flags & 2) && !ClipFar((TLVertex*)&pUnusedFar, pVerts, nVerts, pOut))
+		return 0;
+
+	int count = nVerts;
+	TLVertex *result = pVerts;
+	*ppVerts = result;
+	*pnVerts = count;
+	return 1;
+}
+#endif
 inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
 {
     TLVertex *pVert;
@@ -312,7 +371,11 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
         ++pVert;
     }
 
+#ifdef D3D_SDK242
+    if(!ours_ClipFlatPolygon(g_ClipMask, ppVertices, pnVertices))
+#else
     if(!d3d_ClipPolygon(g_ClipMask, ppVertices, pnVertices))
+#endif
         return 0;
 
     pVert = *ppVertices;
@@ -334,102 +397,29 @@ inline void r_DrawFlatVertices(TLVertex *pVerts, int nVerts)
         ++g_nWorldPoliesDrawn;
     }
 }
-#endif
 void r_ReallyDrawFlatPoly(WorldPoly *pPoly)
 {
     SPolyVertex *pSource;
     int nSource, nRemaining;
     TLVertex vertices[40];
     TLVertex *pCur;
-#ifdef D3D_SDK242
-    TLVertex *pVerts;
-    TLVertex *pOut=g_pClipVerts;
-    TLVertex *pUnusedNear, *pUnusedLeft, *pUnusedTop, *pUnusedRight, *pUnusedBottom, *pUnusedFar;
-#endif
     uint32 color=g_CV_ShowSplits ? (uint32)pPoly : pPoly->m_Unknown00[4];
-#ifdef D3D_SDK242
-    if(g_CV_FixTJunc)
-    {
-        pSource=pPoly->m_Vertices+pPoly->m_nVertices;
-        nSource=pPoly->m_nExtraVertices;
-    }
-    else
-    {
-        pSource=pPoly->m_Vertices;
-        nSource=pPoly->m_nVertices;
-    }
-#else
+#ifndef D3D_SDK242
     d3d_DisableTexture();
-    d3d_GetPolyVertices(pPoly, &pSource, &nSource);
 #endif
+    d3d_GetPolyVertices(pPoly, &pSource, &nSource);
     pCur=vertices;
     nRemaining=nSource;
     while(nRemaining>0)
     {
-        --nRemaining;
         VEC_COPY(pCur->m_Vec, *pSource->m_pPos);
         *(uint32 *)&pCur->color=color;
         ++pCur;
         ++pSource;
+        --nRemaining;
     }
     g_nHardwareTriangles += nSource-2;
-#ifdef D3D_SDK242
-    pVerts=vertices;
-    if(g_ClipMask)
-    {
-        pCur=pVerts;
-        nRemaining=nSource;
-        if(nRemaining) do
-        {
-#ifdef D3D_SDK242
-            MatVMul_InPlace(&g_ViewParams.m_mView, &pCur->m_Vec);
-#else
-            r_TransformFlatClipVertex(pCur, &g_ViewParams);
-#endif
-            ++pCur;
-        } while(--nRemaining);
-#ifdef D3D_SDK242
-        if(g_ClipMask & 1) if(!ClipNear((TLVertex *)&pUnusedNear,pVerts,nSource,pOut)) return;
-        if(g_ClipMask & 4) if(!ClipLeft((TLVertex *)&pUnusedLeft,pVerts,nSource,pOut)) return;
-        if(g_ClipMask & 8) if(!ClipTop((TLVertex *)&pUnusedTop,pVerts,nSource,pOut)) return;
-        if(g_ClipMask & 16) if(!ClipRight((TLVertex *)&pUnusedRight,pVerts,nSource,pOut)) return;
-        if(g_ClipMask & 32) if(!ClipBottom((TLVertex *)&pUnusedBottom,pVerts,nSource,pOut)) return;
-        if(g_ClipMask & 2) if(!ClipFar((TLVertex *)&pUnusedFar,pVerts,nSource,pOut)) return;
-#else
-        if(!d3d_ClipPolygon(g_ClipMask, &pVerts, &nSource))
-            return;
-#endif
-        pCur=pVerts;
-        nRemaining=nSource;
-        if(nRemaining) do
-        {
-#ifdef D3D_SDK242
-            float reciprocalZ=1.0f/pCur->m_Vec.z;
-            pCur->rhw=reciprocalZ;
-            pCur->m_Vec.x=(pCur->m_Vec.x*g_ViewParams.m_fProjXScale+pCur->m_Vec.z*g_ViewParams.m_fProjXOffset)*reciprocalZ;
-            pCur->m_Vec.y=(pCur->m_Vec.y*g_ViewParams.m_fProjYScale+pCur->m_Vec.z*g_ViewParams.m_fProjYOffset)*reciprocalZ;
-            pCur->m_Vec.z=(pCur->m_Vec.z*g_ViewParams.m_fProjZScale+g_ViewParams.m_fProjZOffset)*reciprocalZ;
-#else
-            ProjectVertexToScreen(pCur, &g_ViewParams);
-#endif
-            ++pCur;
-        } while(--nRemaining);
-    }
-    else
-    {
-        pCur=pVerts;
-        nRemaining=nSource;
-        if(nRemaining) do
-        {
-            pCur->rhw=MatVMul_InPlace_H(&g_ViewParams.m_FullTransform, &pCur->m_Vec);
-            ++pCur;
-        } while(--nRemaining);
-    }
-    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,D3DFVF_TLVERTEX,pVerts,nSource,(D3DDP_DONOTCLIP | D3DDP_DONOTLIGHT | D3DDP_DONOTUPDATEEXTENTS));
-    ++g_nWorldPoliesDrawn;
-#else
     r_DrawFlatVertices(vertices, nSource);
-#endif
 }
 void	r_DrawPanningSkyPolies();					// 0x10009430
 void	r_DrawLMPolies();							// 0x1000fb40
