@@ -9,47 +9,30 @@
 // LT1 vs the seed: ClientDE (released client_de.h) slots, no Set/GetFontExtraSpace; fonts are malloc'ed;
 //   16-bit only: the text is rasterized straight into the locked 16-bit surface, colours converted to
 //   5-6-5 or 5-5-5 after the renderer's GetBufferFormat (RenderStruct +0xa4) [STRICT masks].
-// Ours: the RenderStruct / CisSurface declarations (only the members used; layouts as in
-//   clientde_impl_sys.cpp and docs/seed_pass/renderer.md), the colour conversion helper and its name.
+// OURS: the conversion helper name and the LT1 header split. The dependency
+// order follows Jupiter text_mgr.cpp. The bdefs group ends at nexus.h.
+// clientmgr -> objectmgr -> de_objects supplies world and object types.
+// sysclientde_impl -> winclientde_impl supplies load_pcx before interface_helpers.
 #include <windows.h>
 #include <string.h>
-#include <stdlib.h>
 #include "bdefs.h"
+#include "dsys.h"
+#include "StdLith.h"
+#include "de_memory.h"
+#include "nexus.h"
+#include "de_world_lt1.h"
+typedef struct SObjData_t SObjData;
+#include "../../include/managers/dobject_lt1.h"
 #include "cpp_client_de.h"
+#include "../../include/load_pcx/load_pcx.h"
+#include "interface_helpers.h"
 #include "stringmgr.h"
-#include "GoodLinkList.h"
 
 
 struct LTFont : public CGLLNode
 {
 	HFONT		m_hFont;		// 0x08
 };
-
-
-class CisSurface					// (A) name/layout (AVP2 interface_helpers.h) without m_Alpha: 0x28 bytes
-{
-public:
-	void			*m_pNext, *m_pPrev;		// 0x00 (A: CGLLNode)
-	DBYTE			*m_pBackupBuffer;		// 0x08
-	void			*m_hBuffer;				// 0x0c
-	DDWORD			m_Width, m_Height;		// 0x10, 0x14
-	long			m_Pitch;				// 0x18
-	DDWORD			m_Flags;				// 0x1c
-	DDWORD			m_OptimizedTransparentColor;	// 0x20
-	void			*m_pUserData;			// 0x24
-};
-
-// The engine's renderer interface (render_host_lt1.h; GetBufferFormat +0xa4 nonzero: 5-5-5).
-#include "render_host_lt1.h"
-typedef RenderStruct_t RenderStruct;
-
-extern RenderStruct	*g_pCisRenderStruct;	// Client.exe 0x8f8f0 (A) name
-extern CisSurface	g_ScreenSurface;		// Client.exe 0x8f7b0 (A) name
-
-CisSurface*	cis_InternalCreateSurface(DDWORD width, DDWORD height);		// Client.exe 0xb080 (A) name
-class LTRect;	// the rectangle spelling of the interface_helpers.cpp definition (same layout as DRect)
-BOOL		cis_ClipRectsNonScaled(int srcWidth, int srcHeight, int sLeft, int sTop, int sRight, int sBottom,
-	int destWidth, int destHeight, int dLeft, int dTop, LTRect *pSrcRect, LTRect *pDestRect);	// Client.exe 0x2ffd0 (A) name
 
 
 // ----------------------------------------------------------------- //
@@ -315,35 +298,6 @@ inline WORD tmgr_ConvertColor(HDECOLOR hColor)
 		return (WORD)(((hColor >> 3) & 0x1F) | ((hColor >> 6) & 0x3E0) | ((hColor >> 9) & 0x7C00));
 }
 
-// OURS (name; AVP2 interface_helpers.h cis_LockSurface is the same idea): lock a surface, pitch in pixels.
-inline void* tmgr_LockSurface(CisSurface *pSurface, DDWORD &pitch)
-{
-	void *pData;
-	DDWORD bytePitch;
-
-	if(!g_pCisRenderStruct)
-		return NULL;
-
-	if(pSurface == &g_ScreenSurface)
-	{
-		if(g_pCisRenderStruct->LockScreen(0, 0, g_ScreenSurface.m_Width, g_ScreenSurface.m_Height, &pData, (long*)&bytePitch))
-		{
-			pitch = bytePitch >> 1;
-			return pData;
-		}
-		else
-		{
-			return NULL;
-		}
-	}
-	else
-	{
-		pitch = pSurface->m_Pitch;
-		return g_pCisRenderStruct->LockSurface(pSurface->m_hBuffer);
-	}
-}
-
-
 inline void tmgr_RasterizeTextBackground(
 	DBYTE *pSrcLine, DDWORD srcX, WORD *pDestLine,
 	DDWORD destPitch, DDWORD rectWidth, DDWORD rectHeight, WORD bkColor)
@@ -354,8 +308,9 @@ inline void tmgr_RasterizeTextBackground(
 	for(y=0; y < rectHeight; y++)
 	{
 		pSrcPos = ((WORD*)pSrcLine) + srcX;
+		pDestPos = pDestLine;
 		pDestEnd = pDestLine + rectWidth;
-		for(pDestPos=pDestLine; pDestPos < pDestEnd; pDestPos++)
+		for(; pDestPos < pDestEnd; pDestPos++)
 		{
 			if(!(*pSrcPos))
 				*pDestPos = bkColor;
@@ -377,8 +332,9 @@ inline void tmgr_RasterizeTextForeground(
 	for(y=0; y < rectHeight; y++)
 	{
 		pSrcPos = ((WORD*)pSrcLine) + srcX;
+		pDestPos = pDestLine;
 		pDestEnd = pDestLine + rectWidth;
-		for(pDestPos=pDestLine; pDestPos < pDestEnd; pDestPos++)
+		for(; pDestPos < pDestEnd; pDestPos++)
 		{
 			if(*pSrcPos)
 				*pDestPos = fgColor;
@@ -400,8 +356,9 @@ inline void tmgr_RasterizeText(
 	for(y=0; y < rectHeight; y++)
 	{
 		pSrcPos = ((WORD*)pSrcLine) + srcX;
+		pDestPos = pDestLine;
 		pDestEnd = pDestLine + rectWidth;
-		for(pDestPos=pDestLine; pDestPos < pDestEnd; pDestPos++)
+		for(; pDestPos < pDestEnd; pDestPos++)
 		{
 			if(*pSrcPos)
 				*pDestPos = fgColor;
@@ -419,7 +376,7 @@ inline void tmgr_RasterizeText(
 static void tmgr_DrawTextToSurface(CisSurface *pDest, DRect *pSrcRect, DRect *pDestRect,
 	HDECOLOR hForeColor, HDECOLOR hBackColor)
 {
-	DRect srcRect, destRect;
+	LTRect srcRect, destRect;
 	WORD *pDestLine;
 	DBYTE *pSrcLine;
 	DDWORD destPitch;
@@ -432,13 +389,13 @@ static void tmgr_DrawTextToSurface(CisSurface *pDest, DRect *pSrcRect, DRect *pD
 		g_TextBitmapWidth, g_TextBitmapHeight,
 		pSrcRect->left, pSrcRect->top, pSrcRect->right, pSrcRect->bottom,
 		pDest->m_Width, pDest->m_Height,
-		pDestRect->left, pDestRect->top, (LTRect*)&srcRect, (LTRect*)&destRect))
+		pDestRect->left, pDestRect->top, &srcRect, &destRect))
 	{
 		return;
 	}
 
 	// Draw!
-	pDestLine = (WORD*)tmgr_LockSurface(pDest, destPitch);
+	pDestLine = cis_LockSurface(pDest, destPitch);
 	if(!pDestLine)
 		return;
 
@@ -472,10 +429,7 @@ static void tmgr_DrawTextToSurface(CisSurface *pDest, DRect *pSrcRect, DRect *pD
 			tmgr_ConvertColor(hForeColor), tmgr_ConvertColor(hBackColor));
 	}
 
-	if(pDest == &g_ScreenSurface)
-		g_pCisRenderStruct->UnlockScreen();
-	else
-		g_pCisRenderStruct->UnlockSurface(pDest->m_hBuffer);
+	cis_UnlockSurface(pDest);
 }
 
 

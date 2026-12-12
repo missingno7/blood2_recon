@@ -2344,6 +2344,7 @@ text_mgr.obj	?tmgr_DeleteAllFonts@@YAXXZ	0x67b40	64	EXACT_MATCH	recon/engine/uni
 text_mgr.obj	?tmgr_DeleteFont@@YAXPAUHDEFONT_t@@@Z	0x67240	32	EXACT_MATCH	recon/engine/units/engine_avp2/text_mgr.cpp
 text_mgr.obj	?tmgr_DeleteFont@@YAXPAULTFont@@@Z	0x67260	96	EXACT_MATCH	recon/engine/units/engine_avp2/text_mgr.cpp
 text_mgr.obj	?tmgr_DrawStringToSurface@@YAXPAUHSURFACE_t@@PAUHDEFONT_t@@PAUHSTRING_t@@PAUDRect_t@@KK@Z	0x67360	160	EXACT_MATCH	recon/engine/units/engine_avp2/text_mgr.cpp
+text_mgr.obj	?tmgr_DrawTextToSurface@@YAXPAVCisSurface@@PAUDRect_t@@1KK@Z	0x67630	976	EXACT_MATCH	recon/engine/units/engine_avp2/text_mgr.cpp
 text_mgr.obj	?tmgr_GetStringDimensions@@YAXPAUHDEFONT_t@@PAUHSTRING_t@@PAH2@Z	0x672c0	160	EXACT_MATCH	recon/engine/units/engine_avp2/text_mgr.cpp
 text_mgr.obj	?tmgr_Init@@YAXPAVClientDE@@@Z	0x670d0	192	EXACT_MATCH	recon/engine/units/engine_avp2/text_mgr.cpp
 text_mgr.obj	?tmgr_InternalDrawStringToSurface@@YAXPAUHSURFACE_t@@PAUHDEFONT_t@@PAUHSTRING_t@@PAUDRect_t@@KKPAUtagSIZE@@@Z	0x67400	320	EXACT_MATCH	recon/engine/units/engine_avp2/text_mgr.cpp
