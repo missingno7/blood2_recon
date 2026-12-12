@@ -1,0 +1,511 @@
+{
+ "manifest_delta": {
+  "sha256": "19683f25b1c2f3a0ce9d90285aa618059d3f4ab84d898fb0f50fff6036036bda",
+  "identity": "22de1c587bff640e4dbf9032c4903273bc8280986709dff3f4a9bb3fe4f31f6d",
+  "content": {
+   "version": 1,
+   "suite": "renderer",
+   "base": {
+    "recon/renderer/manifest.json": "148a1d65f4bffcdf600cff85fa751d0f4e921a280be0810b5d98a4351fa25b0a"
+   },
+   "candidate_sha256": "730cb8e810720db3a6bc9fa8ee73bbd445e0dc7a29fd73953970ef810413edee",
+   "ops": [
+    {
+     "op": "correct",
+     "module": "soft.ren",
+     "reason": "The ICL exception record and section-definition symbol name offset zero of one initialized contribution. Check the full pool, self and unwind targets, all inbound operands and the original ownership conflict. Retain both local names. Only matching code may become strict.",
+     "old": {
+      "tu": "recon/renderer/soft/soft_gradients_perspective.cpp",
+      "object": "soft_gradients_perspective.obj",
+      "symbol": "??0CGradientsPerspective@@QAE@XZ",
+      "fact": [
+       "functions",
+       "??0CGradientsPerspective@@QAE@XZ",
+       "0x7ba0"
+      ],
+      "row": [
+       "CODEGEN_EQUIVALENT",
+       "0x7ba0",
+       128
+      ]
+     },
+     "new": {
+      "tu": "recon/renderer/soft/soft_gradients_perspective.cpp",
+      "object": "soft_gradients_perspective.obj",
+      "symbol": "??0CGradientsPerspective@@QAE@XZ",
+      "fact": [
+       "functions",
+       "??0CGradientsPerspective@@QAE@XZ",
+       "0x7ba0"
+      ],
+      "row": [
+       "EXACT_MATCH",
+       "0x7ba0",
+       128
+      ]
+     },
+     "accepted": null,
+     "alias": {
+      "object": "soft_gradients_perspective.obj",
+      "section": 6,
+      "offset": 0,
+      "names": [
+       ".data1",
+       "cppeh1.0.3"
+      ],
+      "rva": "0x63ae0",
+      "size": 112,
+      "sha256": "6bc924bdd4eaa6989396f3aae2e678ed23f79d8fe922b9e7472ef6ec3e527ab0"
+     },
+     "evidence": {
+      "idiom": "coff-section",
+      "native": {
+       "image_sha256": "71d97989b560b3320047b76b57979abf56b87a5fa4ff030ca7178f70d86c8f2e",
+       "rva": "0x7ba0",
+       "size": 128,
+       "sha256": "cb6fa030cdbba15f614b22c7748f8c8abf846e922de8ab3835c8f789d7aae811",
+       "prefix": "558bec6aff68107c001064a100000000",
+       "suffix": "b8e03a0610e946170200909090909090",
+       "highlow": [
+        "0x7ba6",
+        "0x7be0",
+        "0x7c11"
+       ],
+       "references": {
+        "0x7ba0": [
+         [
+          "E8",
+          "0xa781"
+         ]
+        ],
+        "0x7c20": [
+         [
+          "E8",
+          "0x7b78"
+         ],
+         [
+          "E8",
+          "0xc0a3"
+         ],
+         [
+          "E8",
+          "0xc0c9"
+         ]
+        ]
+       }
+      },
+      "caller": null,
+      "cases": [
+       [
+        "soft.ren",
+        "soft_gradients_perspective.obj",
+        "??1CGradientsPerspective@@UAE@XZ",
+        "EXACT_MATCH",
+        "0x7c20",
+        144
+       ],
+       [
+        "soft.ren",
+        "soft_gradients_perspective.obj",
+        "re:^\\?\\?_GCGradientsPerspective@",
+        "EXACT_MATCH",
+        "0x7b70",
+        48
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "revalidation": {
+   "submitted_base": {
+    "recon/renderer/manifest.json": "fb74729e370fd19fce2c5bb7ac8ed4e65ce9c3c9728ee41c3a9532ee0954f5ae"
+   },
+   "current_base": {
+    "recon/renderer/manifest.json": "148a1d65f4bffcdf600cff85fa751d0f4e921a280be0810b5d98a4351fa25b0a"
+   },
+   "submitted_identity": "edfa4228c2353ef3f1df208f7357a2b6fe4ad4ab7e42b64b674884f107e25abc"
+  },
+  "manifest_sha256": "9144f566239bd9cbc21dec5ee4dd8ddc95219a48fcd2f90830d16c9aa30ad7b9",
+  "files": {},
+  "created": [],
+  "touched": [
+   "recon/renderer/soft/soft_gradients_perspective.cpp"
+  ],
+  "removed": [],
+  "deleted": [],
+  "moved": [],
+  "renamed": [],
+  "dropped": [],
+  "located": [],
+  "folded": [],
+  "not_linked_declared": [],
+  "identity_moves": [],
+  "kept_moves": []
+ },
+ "row_changes": [
+  {
+   "key": [
+    "soft.ren",
+    "soft_gradients_perspective.obj",
+    "??0CGradientsPerspective@@QAE@XZ"
+   ],
+   "accepted": null,
+   "baseline": [
+    "CODEGEN_EQUIVALENT",
+    "0x7ba0",
+    128
+   ],
+   "candidate": [
+    "EXACT_MATCH",
+    "0x7ba0",
+    128
+   ]
+  },
+  {
+   "key": [
+    "soft.ren",
+    "soft_gradients_perspective.obj",
+    "?SetupRoundingModifiers@CGradientsPerspective@@QAEXPAJMMMM@Z"
+   ],
+   "accepted": null,
+   "baseline": [
+    "CODEGEN_EQUIVALENT",
+    "0x7cb0",
+    128
+   ],
+   "candidate": [
+    "EXACT_MATCH",
+    "0x7cb0",
+    128
+   ]
+  }
+ ],
+ "correction": {
+  "proofs": [
+   {
+    "key": [
+     "soft.ren",
+     "soft_gradients_perspective.obj",
+     "??0CGradientsPerspective@@QAE@XZ"
+    ],
+    "unmasked": 92,
+    "dir32": 6,
+    "rel32": 3,
+    "checks_sha256": "e578fd9f957218e3ab1249009f00892a0fc0b2941a7fb01822c785de59520915",
+    "code_sha256": "cedc6d3222a8ff423e0cb48924fff8f42dd32b9f1a278c9c86ff923b86648e83",
+    "relocations_sha256": "5086e78f58110509e8e86e7723d90cb82325a9937e18bb56b8a93c3c95ce7dd5",
+    "alias": {
+     "contribution": {
+      "object": "soft_gradients_perspective.obj",
+      "section": 6,
+      "offset": 0,
+      "names": [
+       ".data1",
+       "cppeh1.0.3"
+      ],
+      "rva": "0x63ae0",
+      "size": 112,
+      "sha256": "6bc924bdd4eaa6989396f3aae2e678ed23f79d8fe922b9e7472ef6ec3e527ab0"
+     },
+     "alignment": 16,
+     "fixups": [
+      [
+       8,
+       ".data1",
+       32
+      ],
+      [
+       36,
+       "??0CGradientsPerspective@@QAE@XZ",
+       93,
+       "0x7bfd"
+      ],
+      [
+       48,
+       ".data1",
+       72
+      ],
+      [
+       76,
+       "??1CGradientsPerspective@@UAE@XZ",
+       104,
+       "0x7c88"
+      ]
+     ],
+     "readers": [
+      [
+       "??0CGradientsPerspective@@QAE@XZ",
+       31761,
+       "cppeh1.0.3",
+       0,
+       0,
+       null,
+       true
+      ],
+      [
+       "??1CGradientsPerspective@@UAE@XZ",
+       31905,
+       "cppeh3.0.4",
+       40,
+       40,
+       null,
+       true
+      ],
+      [
+       "?SetupRoundingModifiers@CGradientsPerspective@@QAEXPAJMMMM@Z",
+       31934,
+       ".data1",
+       0,
+       80,
+       4,
+       true
+      ],
+      [
+       "?SetupRoundingModifiers@CGradientsPerspective@@QAEXPAJMMMM@Z",
+       31957,
+       ".data1",
+       0,
+       80,
+       4,
+       true
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       32112,
+       ".data1",
+       0,
+       92,
+       4,
+       false
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       32123,
+       ".data1",
+       0,
+       96,
+       4,
+       false
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       32151,
+       ".data1",
+       0,
+       92,
+       4,
+       false
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       32157,
+       ".data1",
+       0,
+       88,
+       4,
+       false
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       32165,
+       ".data1",
+       0,
+       84,
+       4,
+       false
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       32362,
+       ".data1",
+       0,
+       92,
+       4,
+       false
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       32396,
+       ".data1",
+       0,
+       92,
+       4,
+       false
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       32429,
+       ".data1",
+       0,
+       92,
+       4,
+       false
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       32463,
+       ".data1",
+       0,
+       92,
+       4,
+       false
+      ]
+     ],
+     "unmatched_native_reads": [
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       "0x7d70",
+       96,
+       4
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       "0x7d79",
+       92,
+       4
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       "0x7d97",
+       92,
+       4
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       "0x7d9d",
+       88,
+       4
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       "0x7da5",
+       84,
+       4
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       "0x7e70",
+       92,
+       4
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       "0x7e92",
+       92,
+       4
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       "0x7eb3",
+       92,
+       4
+      ],
+      [
+       "?Init@CGradientsPerspective@@QAEXPBU_SWPOINT@@@Z",
+       "0x7ed5",
+       92,
+       4
+      ]
+     ]
+    }
+   },
+   {
+    "key": [
+     "soft.ren",
+     "soft_gradients_perspective.obj",
+     "?SetupRoundingModifiers@CGradientsPerspective@@QAEXPAJMMMM@Z"
+    ],
+    "peer": true,
+    "code_sha256": "eccddcd1c80f69ffc677b979ba959f0eb3d37e45152a46d60c237533119a57c5",
+    "relocations_sha256": "b141b62e9324e18672c18bc276df67a9cd45854b689d2176cf2d532090f975c9"
+   }
+  ],
+  "inputs_sha256": "8c74e0ed12f8c42d1c80821cc6fa6bf7f6078ee87d73e160bdb72f8c64e5781d",
+  "builds": [
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "e53e7a924f6a64e5c47cbbb4673f685f0c23c32710fb1e077c4724a09cb12bf0"
+   },
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "1182dbc63b2e503e97c5e8a10e533416238c68b9a5d9d9cb0921c5a54c553aea"
+   },
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "1182dbc63b2e503e97c5e8a10e533416238c68b9a5d9d9cb0921c5a54c553aea"
+   }
+  ],
+  "after": {
+   "Server.dll": {
+    "NOT_LINKED": 85,
+    "UNPROVEN": 26,
+    "IGNORED": 40,
+    "NOT_LINKED_UNCONFIRMED": 3,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 3,
+    "EXACT_MATCH": 1694
+   },
+   "Client.exe": {
+    "NOT_LINKED": 68,
+    "UNPROVEN": 70,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 19,
+    "IGNORED": 20,
+    "NOT_LINKED_UNCONFIRMED": 6,
+    "EXACT_MATCH": 2346
+   },
+   "d3d.ren": {
+    "NOT_LINKED": 37,
+    "UNPROVEN": 42,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 45,
+    "EXACT_MATCH": 394
+   },
+   "soft.ren": {
+    "UNPROVEN": 24,
+    "NOT_LINKED": 9,
+    "NOT_LINKED_UNCONFIRMED": 1,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 5,
+    "EXACT_MATCH": 161
+   },
+   "d3d.ren@sdk24.2a": {
+    "UNPROVEN": 72,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED": 10,
+    "EXACT_MATCH": 298
+   },
+   "soft.ren@sdk24.2a": {
+    "UNPROVEN": 39,
+    "NOT_LINKED": 13,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED_UNCONFIRMED": 1,
+    "EXACT_MATCH": 141,
+    "CODEGEN_EQUIVALENT": 2
+   },
+   "softsnd.dll": {
+    "NOT_LINKED": 40,
+    "NOT_LINKED_UNCONFIRMED": 5,
+    "EXACT_MATCH": 182
+   },
+   "ima.dll": {
+    "UNPROVEN": 1,
+    "NOT_LINKED": 1,
+    "EXACT_MATCH": 92
+   }
+  },
+  "outputs": {
+   "recon/renderer/manifest.json": "9144f566239bd9cbc21dec5ee4dd8ddc95219a48fcd2f90830d16c9aa30ad7b9"
+  },
+  "record": "recon/renderer/corrections/22de1c587bff640e4dbf9032c4903273bc8280986709dff3f4a9bb3fe4f31f6d.json"
+ }
+}

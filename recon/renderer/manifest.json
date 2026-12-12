@@ -35,6 +35,18 @@
      "rva": "0x63a80",
      "size": 96,
      "sha256": "fcec40ce5057c98c9d32ac4ffd358dce4b5059feb107c8dbf667e4742cbd9fd5"
+    },
+    {
+     "object": "soft_gradients_perspective.obj",
+     "section": 6,
+     "offset": 0,
+     "names": [
+      ".data1",
+      "cppeh1.0.3"
+     ],
+     "rva": "0x63ae0",
+     "size": 112,
+     "sha256": "6bc924bdd4eaa6989396f3aae2e678ed23f79d8fe922b9e7472ef6ec3e527ab0"
     }
    ]
   },
