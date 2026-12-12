@@ -3602,7 +3602,9 @@
      "?ShouldPushObject@CMoveAbstract@@UAEHPAUMoveState@@PAVDObject@@1@Z": "0x12270",
      "?GetObjectClassName@CMoveAbstract@@UAEPADPAVDObject@@@Z": "0x122a0",
      "?CanOptimizeObject@CMoveAbstract@@UAEHPAVDObject@@@Z": "0x6ab30",
-     "?IsServer@CMoveAbstract@@UAEHXZ": "0x6c0b0"
+     "?IsServer@CMoveAbstract@@UAEHXZ": "0x6c0b0",
+     "?BreakContainerLinks@CMoveAbstract@@UAEXPAVDObject@@@Z": "0x6ab40",
+     "?MoveAttachments@CMoveAbstract@@UAEXPAUMoveState@@@Z": "0x6ab40"
     }
    },
    "include_dirs": [
@@ -5920,7 +5922,8 @@
      "?om_IsModelNodeHidden@@YAHPAUModelInstance_t@@KPAK@Z": "0x42430",
      "?om_RemoveAttachment@@YAKPAUObjectMgr_t@@PAVDObject@@PAUAttachment_t@@@Z": "0x42530",
      "?om_IncFrameCode@@YAGPAUObjectMgr_t@@@Z": "0x425a0",
-     "?om_ClearSerializeIDs@@YAXPAUObjectMgr_t@@@Z": "0x42610"
+     "?om_ClearSerializeIDs@@YAXPAUObjectMgr_t@@@Z": "0x42610",
+     "?BaseInit@@YAXPAUObjectMgr_t@@PAUObjectCreateStruct_t@@PAVDObject@@@Z": "0x4480"
     }
    },
    "notes": "Wave 5 partial LT1 object manager: om_Init and om_CreateAttachment exact in both images; om_Term remains measured unproven. Genuine StructBank and DList offsets, retail self-linked global sentinel; names/layout uncertainty stated in source and LOG.md. region-lead-6 native callback/factory/destructor/hidden-node/attachment/frame-code Source closure. 26 callbacks and six lifecycle helpers, table addresses cross-checked in both images. Exact source-owner path uncertain due mixed ShogoMac attribution, objectmgr family and roles high. Ordinary typed float/OCS corrections replace worker raw-disassembly drafts; Sourceprivate offset views retained for unresolved names. Native frame code lowWORD increment/fullDWORD low-word read documented; no placement/flags/tool changes.",
