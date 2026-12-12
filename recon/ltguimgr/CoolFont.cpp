@@ -306,12 +306,14 @@ void CoolFont::DrawFormatTimed(const char *szString, HSURFACE hDest, short x, sh
 		}
 	}
 
-	length = strlen(szString);
 	i = 0; curLine = 0;
+	length = strlen(szString);
 
 	if(fromStart)
 	{
-		for(j = (short)(length * ratio); j > 0; j--)
+		j = (short)(length * ratio);
+
+		while(i < j)
 		{
 			index = szString[i++] - 33;
 			if((index >= -1) && (index <= 93))

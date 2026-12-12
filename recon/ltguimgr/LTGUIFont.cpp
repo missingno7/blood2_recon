@@ -192,17 +192,19 @@ void CLTGUIFont::DrawSolid(HSTRING hString, HSURFACE hDest, int x, int y, int ju
 		m_pClientDE->GetSurfaceDims(hDest, &dwSurfWidth, &dwSurfHeight);
 
 		// Adjust the position for the justification
+		DRect destRect;
 		if (justify == CF_JUSTIFY_CENTER)
 		{
-			x-=GetTextExtents(hString).x/2;
+			destRect.left=x-GetTextExtents(hString).x/2;
 		}
 		else if (justify == CF_JUSTIFY_RIGHT)
 		{
-			x-=GetTextExtents(hString).x;
+			destRect.left=x-GetTextExtents(hString).x;
 		}
-
-		DRect destRect;
-		destRect.left=x;
+		else
+		{
+			destRect.left=x;
+		}
 		destRect.top=y;
 		destRect.right=dwSurfWidth-1;
 		destRect.bottom=dwSurfHeight-1;
