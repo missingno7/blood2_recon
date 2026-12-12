@@ -124,16 +124,16 @@ void CLTGUIListCtrl::Render ( HSURFACE hDestSurf )
 // Width calculation
 int CLTGUIListCtrl::GetWidth ( )
 {
-	int nWidth, nHeight;
 	int x=0;
 	int y=0;
 
-	// The width is the width of the widest control which fits into the box
+	// Return the widest control that fits before the height limit.
+	// Later controls are outside the visible part of the list.
 	int i;
 	for (i=0; i < m_controlArray.GetSize(); i++)
 	{
-		nWidth=m_controlArray[i]->GetWidth();
-		nHeight=m_controlArray[i]->GetHeight();
+		int nWidth=m_controlArray[i]->GetWidth();
+		int nHeight=m_controlArray[i]->GetHeight();
 
 		if (y+nHeight < m_nHeight)
 		{
@@ -145,10 +145,9 @@ int CLTGUIListCtrl::GetWidth ( )
 		}
 		else
 		{
-			break;
+			return x;
 		}
 	}
-
 	return x;
 }
 

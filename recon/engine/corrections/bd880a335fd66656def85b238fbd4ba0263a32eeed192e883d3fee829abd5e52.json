@@ -1,0 +1,204 @@
+{
+ "manifest_delta": {
+  "sha256": "06cfcb6d9308085fea6dc7884fc51c17ffdb060556e7f14a28709b83cb49f5a2",
+  "identity": "bd880a335fd66656def85b238fbd4ba0263a32eeed192e883d3fee829abd5e52",
+  "content": {
+   "version": 1,
+   "suite": "engine",
+   "base": {
+    "recon/engine/manifest.json": "b40ba5863bb0b6db5abf520c4df2d203af7f24079813cce60fad45afdff95963"
+   },
+   "candidate_sha256": "ee2823b115556b17ece357407d16ac475de072a49ad8ab3583f654adfe3ed106",
+   "ops": [
+    {
+     "op": "correct",
+     "module": "Server.dll",
+     "reason": "E9 followed by a masked REL32 has 1188 code matches. objmatch.find_all skips masks without four consecutive fixed bytes. The span is a counterexample to the negative pattern test only. Retract the unsupported absence to UNPROVEN without assigning any locator or credit.",
+     "old": {
+      "tu": "recon/engine/units/engine_avp2/counter.cpp",
+      "object": "counter.obj",
+      "symbol": "?CountMicro@Counter@@QAEKXZ",
+      "fact": [
+       "not_linked",
+       "?CountMicro@Counter@@QAEKXZ",
+       null
+      ],
+      "row": [
+       "NOT_LINKED",
+       null,
+       5
+      ]
+     },
+     "new": {
+      "tu": "recon/engine/units/engine_avp2/counter.cpp",
+      "object": "counter.obj",
+      "symbol": "?CountMicro@Counter@@QAEKXZ",
+      "fact": null,
+      "row": [
+       "UNPROVEN",
+       null,
+       5
+      ]
+     },
+     "accepted": null,
+     "evidence": {
+      "idiom": "coff-section",
+      "native": {
+       "image_sha256": "4f56e6d9729c1b07e387eb9e5b1dd06344c53dd543071df7baa543ddd95ccfa5",
+       "rva": "0x11da",
+       "size": 5,
+       "sha256": "97b14dbea1ec38b05c0bc57853f564ff36af1fde9153a742fa437c86751501ee",
+       "prefix": "e9ce000000",
+       "suffix": "e9ce000000",
+       "highlow": [],
+       "references": {
+        "0x11da": [],
+        "0x11df": []
+       }
+      },
+      "cases": [],
+      "caller": null
+     }
+    }
+   ]
+  },
+  "manifest_sha256": "4442c653c58177980b792203d1cb2f323769fed013582b5514354db550feefa7",
+  "files": {},
+  "created": [],
+  "touched": [
+   "recon/engine/units/engine_avp2/counter.cpp"
+  ],
+  "removed": [],
+  "deleted": [],
+  "moved": [],
+  "renamed": [],
+  "dropped": [],
+  "located": [],
+  "folded": [],
+  "not_linked_declared": [],
+  "identity_moves": [],
+  "kept_moves": []
+ },
+ "row_changes": [
+  {
+   "key": [
+    "Server.dll",
+    "counter.obj",
+    "?CountMicro@Counter@@QAEKXZ"
+   ],
+   "accepted": null,
+   "baseline": [
+    "NOT_LINKED",
+    null,
+    5
+   ],
+   "candidate": [
+    "UNPROVEN",
+    null,
+    5
+   ]
+  }
+ ],
+ "correction": {
+  "proofs": [
+   {
+    "key": [
+     "Server.dll",
+     "counter.obj",
+     "?CountMicro@Counter@@QAEKXZ"
+    ],
+    "status": "UNPROVEN",
+    "row_sha256": "7b3ddf626a367fe2703be0732a9219d97ae51555dd82c00afd25ec40cd300210",
+    "code_sha256": "e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449",
+    "relocations_sha256": "04c413b025462a44036bf54605f4267cd30b96016fd38efc86b8e3d441844d96"
+   }
+  ],
+  "inputs_sha256": "8edae5a7ef819ebde9c19989b67d18e68e51eb9af52c1172fd0366b0d1a9fdb5",
+  "builds": [
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "c3dad1edcf8c9642cf72e63d7ef9bd81ba57518ec825aed75a6deb7c50d20f24"
+   },
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "33fff6be7448df305a55fcc1fe98ebdfed9e85362f2905c107aa1cab0c38caab"
+   },
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "33fff6be7448df305a55fcc1fe98ebdfed9e85362f2905c107aa1cab0c38caab"
+   }
+  ],
+  "after": {
+   "Server.dll": {
+    "NOT_LINKED": 87,
+    "UNPROVEN": 25,
+    "IGNORED": 40,
+    "NOT_LINKED_UNCONFIRMED": 3,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 3,
+    "EXACT_MATCH": 1693
+   },
+   "Client.exe": {
+    "NOT_LINKED": 68,
+    "UNPROVEN": 75,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 19,
+    "IGNORED": 20,
+    "NOT_LINKED_UNCONFIRMED": 6,
+    "EXACT_MATCH": 2341
+   },
+   "d3d.ren": {
+    "NOT_LINKED": 37,
+    "UNPROVEN": 42,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 45,
+    "EXACT_MATCH": 394
+   },
+   "soft.ren": {
+    "UNPROVEN": 24,
+    "NOT_LINKED": 9,
+    "NOT_LINKED_UNCONFIRMED": 2,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 5,
+    "EXACT_MATCH": 156,
+    "CODEGEN_EQUIVALENT": 4
+   },
+   "d3d.ren@sdk24.2a": {
+    "UNPROVEN": 77,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED": 10,
+    "EXACT_MATCH": 291
+   },
+   "soft.ren@sdk24.2a": {
+    "UNPROVEN": 39,
+    "NOT_LINKED": 13,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED_UNCONFIRMED": 1,
+    "EXACT_MATCH": 141,
+    "CODEGEN_EQUIVALENT": 2
+   },
+   "softsnd.dll": {
+    "NOT_LINKED": 40,
+    "NOT_LINKED_UNCONFIRMED": 5,
+    "EXACT_MATCH": 182
+   },
+   "ima.dll": {
+    "UNPROVEN": 1,
+    "NOT_LINKED": 1,
+    "EXACT_MATCH": 92
+   }
+  },
+  "outputs": {
+   "recon/engine/manifest.json": "4442c653c58177980b792203d1cb2f323769fed013582b5514354db550feefa7"
+  },
+  "record": "recon/engine/corrections/bd880a335fd66656def85b238fbd4ba0263a32eeed192e883d3fee829abd5e52.json"
+ }
+}

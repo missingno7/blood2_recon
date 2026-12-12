@@ -67,6 +67,13 @@ Build: `python scripts/build.py {cshell|object|cres|serv} "<config>" --tc <compi
   host once the LTGUIMgr residue is resolved and a strict comparison under that host preserves
   the 2.1 `CLTGUIFadeItemCtrl` deleting destructor. That function became ambiguous in the
   all-historical, source-built CShell control.
+- **[END CONDITION MET, 2026-12-12]** With per-TU `/YX`, the SP3 LTGUIMgr build and the lane astra-object
+  control-source corrections (`candidates/astra-object/gui6/CENSUS.md`), every mapped CShell 2.1 and
+  Nightmare function is exact (685,231/685,231 and 701,258/701,258 strict bytes), zero LTGUIMgr residue,
+  and both deleting destructors stay exact under the historical host. All game projects (CShell, Object,
+  CRes, servers) now use the historical host; `--stock-link-host` remains as a control. The hardened
+  eight-target gate passed +24/0. LTGUIMgr defaults to `msvc5_sp3`: SP3 reproduces the order of all 219
+  public archive code symbols; the original service pack is not uniquely identified.
 - **[EVIDENCE, 2026-12-12]** The `candidates/astra-object/series/CENSUS.md`, `profile.json` and
   `audit.json` experiment on the two game source patches and selected host reproduced 59/59 Object
   imports and 375/375 server imports with fixed response input order. It measured 100% strict

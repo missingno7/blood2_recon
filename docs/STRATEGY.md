@@ -76,12 +76,12 @@ why work is ordered as it is. Evidence lives in `docs/experiments/` and the know
   - d3d_Init 18 B: closer forms change a soft SDK row.
   - Engine: model_construct GetNodeTransform 22 B needs +2 back-end ids outside the nexus domain (genuine nexus.h
     published; lanes/sonnet-nexus.txt).
-- BuildLightmap (d3d.ren) - PENDING OWNER DECISION: native does the fixed-point multiply-high in inline asm. Evidence
-  (lanes/sonnet-asmev.txt) meets the 2026-10-13 rule's byte branch: 100 ICL C compiles (10 spellings x 10 flag sets)
-  never emit `imul` on a memory operand with the EBP frame, only __asm does; the same three-site triple is in B1.0,
-  B2.0, B2.1, Shogo 1.0-2.2.14, SDK 24.2a and TNN d3d.ren, and Ozymandias has it as a standalone helper. No released
-  source has the block. Proposed: one helper `d3d_LightmapFixedMul` (mov eax,a / imul b / mov nResult,edx) and one
-  recon/approved_directives.tsv row; not strict by itself (163 / 543 instructions matched with it).
+- The 2026-11-14 owner decision superseded the pending BuildLightmap proposal for d3d.ren. The scoped
+  `d3d_LightmapFixedMul` record is in `recon/syntax_evidence.json`. The original proposal cited the 100 ICL C
+  compiles in `lanes/sonnet-asmev.txt`, which tried ten spellings across ten flag sets. The `imul` encoding
+  with an EBP-relative memory operand appeared only in the inline-assembly probe. The same three sites occur
+  in B1.0, B2.0, B2.1, Shogo 1.0–2.2.14, SDK 24.2a and TNN d3d.ren. Ozymandias keeps a standalone helper.
+  The proposed `mov eax,a / imul b / mov nResult,edx` helper matched 163 of 543 instructions in the experiment.
 
 ## Tooling added (2026-10-31)
 

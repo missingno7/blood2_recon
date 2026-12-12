@@ -33,10 +33,8 @@ PROJECTS = {
     'cres':   'ClientRes/ClientRes.dsp',
     'serv':   'Blood2Serv/CoolServ.dsp',
 }
-# PROVISIONAL (owner, 2026-12-12). Switch all game projects once the historical
-# host preserves the strict CLTGUIFadeItemCtrl deleting destructor after the
-# LTGUIMgr residue is resolved. See docs/toolchain.md, Linker.
-GAME_LINK_HOSTS = {'cshell': 'stock', 'object': 'vc5-sp3', 'cres': 'stock', 'serv': 'vc5-sp3'}
+# Use the same VC5 SP3 host across game projects. Keep --stock-link-host as a control.
+GAME_LINK_HOSTS = {'cshell': 'vc5-sp3', 'object': 'vc5-sp3', 'cres': 'vc5-sp3', 'serv': 'vc5-sp3'}
 VC5_SP3_LINK_SHA256 = '04c892989f4cc8076ef45e033215eb7aefbdf1459cbee9b13a81f8ddb718b579'
 VC5_SP3_HOST_CRT_SHA256 = 'e390b0529fb9ee1214bb68302a4658b578134d92ab76bc5eb48f3badd843d210'
 _env_cache = {}

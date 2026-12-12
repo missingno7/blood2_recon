@@ -996,9 +996,7 @@
     }
    },
    "not_linked": {
-    "Server.dll": [
-     "?CountMicro@Counter@@QAEKXZ"
-    ],
+    "Server.dll": [],
     "Client.exe": [
      "?CountMicro@Counter@@QAEKXZ"
     ]

@@ -159,7 +159,7 @@ def main(argv):
     ap.add_argument('--no-build', action='store_true')
     ap.add_argument('--released-ltguimgr', action='store_true', help='link the released Misc/LTGUIMgr.lib instead')
     ap.add_argument('--shared-pch', action='store_true', help='diagnostic LTGUIMgr automatic PCH reuse across TUs')
-    ap.add_argument('--ltguimgr-tc', default='msvc5_rtm')
+    ap.add_argument('--ltguimgr-tc', default='msvc5_sp3')
     ap.add_argument('--rebuild-libraries', action='store_true', help='repeat BareList even after in-run archive equivalence')
     ap.add_argument('--out')
     ap.add_argument('--lane-dir', type=Path, help='fresh private source, build and report directory')

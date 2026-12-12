@@ -322,6 +322,7 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 	DObject *pWasStandingOnObj;
 	DObject *pObjOn;
 	DVector startPos, newPos, vDelta;
+	float fDistSqr;
 	DLink *pCur, *pNext;
 	StartPosInfo startPosInfo[MAX_CARRIED_OBJECTS];
 	int nNumObjectsStanding;
@@ -346,7 +347,7 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 
 	// Don't bother if it isn't really moving.
 	VEC_SUB(vDelta, P1, pState->m_pObj->m_Pos);
-	if(VEC_MAGSQR(vDelta) < 0.0001f)
+	if((fDistSqr = VEC_MAGSQR(vDelta)) < 0.0001f)
 		return;
 
 	++g_nMoveObjectCalls;
@@ -1493,8 +1494,8 @@ void RotateWorldModel(MoveState *pState, DRotation *pRotation)
 	int nNumObjectsStanding;
 	StartPosInfo startPosInfo[MAX_CARRIED_OBJECTS];
 	DDWORD i;
-	CollisionInfo collisionInfo, *pOldCollisionInfo;
 	DMatrix fullTransform;
+	CollisionInfo collisionInfo, *pOldCollisionInfo;
 
 
 	pState->SetupCall();

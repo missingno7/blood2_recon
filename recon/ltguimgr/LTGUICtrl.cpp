@@ -57,14 +57,14 @@ CLTGUICtrl::~CLTGUICtrl()
 
 }
 
-// Destruction
-void CLTGUICtrl::Destroy()
+// Reset the animation of the control if it has one
+void CLTGUICtrl::ResetAnimation()
 {
 
 }
 
-// Reset the animation of the control if it has one
-void CLTGUICtrl::ResetAnimation()
+// Destruction
+void CLTGUICtrl::Destroy()
 {
 
 }
