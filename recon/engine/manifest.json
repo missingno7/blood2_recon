@@ -797,9 +797,7 @@
    "not_linked": {
     "Server.dll": [
      "?dm_HeapCompact@@YAXXZ",
-     "?dm_AddCleanupHandler@@YAXP6AXPAX@Z0@Z",
-     "?dm_GetBytesAllocated@@YAKXZ",
-     "?dm_GetNumAllocations@@YAKXZ"
+     "?dm_AddCleanupHandler@@YAXP6AXPAX@Z0@Z"
     ]
    },
    "include_dirs": [

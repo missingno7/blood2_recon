@@ -1,0 +1,206 @@
+{
+ "manifest_delta": {
+  "sha256": "13ed4abb136782400333a083f3aec429e4cd4f835fbbec829736a4086b544b37",
+  "identity": "d128154ffd13ba5a6f9cc07949343f7ce4618f69bf71d33aea2cf2e265684b1e",
+  "content": {
+   "version": 1,
+   "suite": "engine",
+   "base": {
+    "recon/engine/manifest.json": "2c6911029f44a65ac8d2febc6c51c36e0fc899ed9bd3e44083c0432d135cafbe"
+   },
+   "candidate_sha256": "c5ba07f08718cad4629ac03a2371d92ae20d5c93a83aabbb5114dbe57783b22d",
+   "ops": [
+    {
+     "op": "correct",
+     "module": "Server.dll",
+     "reason": "A1 followed by masked DIR32 and C3 occurs at 0x6d17, 0x6d22 and 0x11b3c. The first is inside w_NodeForIndex and both getters have this mask. objmatch.find_all skips masks without four consecutive fixed bytes. The span is a counterexample to the negative pattern test only. Retract the unsupported absence to UNPROVEN without assigning any locator or credit.",
+     "old": {
+      "tu": "recon/engine/units/engine_avp2/de_memory.cpp",
+      "object": "de_memory.obj",
+      "symbol": "?dm_GetNumAllocations@@YAKXZ",
+      "fact": [
+       "not_linked",
+       "?dm_GetNumAllocations@@YAKXZ",
+       null
+      ],
+      "row": [
+       "NOT_LINKED",
+       null,
+       6
+      ]
+     },
+     "new": {
+      "tu": "recon/engine/units/engine_avp2/de_memory.cpp",
+      "object": "de_memory.obj",
+      "symbol": "?dm_GetNumAllocations@@YAKXZ",
+      "fact": null,
+      "row": [
+       "UNPROVEN",
+       null,
+       6
+      ]
+     },
+     "accepted": null,
+     "evidence": {
+      "idiom": "coff-section",
+      "native": {
+       "image_sha256": "4f56e6d9729c1b07e387eb9e5b1dd06344c53dd543071df7baa543ddd95ccfa5",
+       "rva": "0x6d17",
+       "size": 6,
+       "sha256": "4e84b9f9f91f405de767d9d5ec986b75ed57c5c4151cbe62da41cae22d3d967e",
+       "prefix": "a1e4770410c3",
+       "suffix": "a1e4770410c3",
+       "highlow": [
+        "0x6d18"
+       ],
+       "references": {
+        "0x6d17": [],
+        "0x6d1d": []
+       }
+      },
+      "cases": [],
+      "caller": null
+     }
+    }
+   ]
+  },
+  "manifest_sha256": "abc472ee822dcad8ad798ebd341391df1063d51d53c0f3365cfe03ff17966f93",
+  "files": {},
+  "created": [],
+  "touched": [
+   "recon/engine/units/engine_avp2/de_memory.cpp"
+  ],
+  "removed": [],
+  "deleted": [],
+  "moved": [],
+  "renamed": [],
+  "dropped": [],
+  "located": [],
+  "folded": [],
+  "not_linked_declared": [],
+  "identity_moves": [],
+  "kept_moves": []
+ },
+ "row_changes": [
+  {
+   "key": [
+    "Server.dll",
+    "de_memory.obj",
+    "?dm_GetNumAllocations@@YAKXZ"
+   ],
+   "accepted": null,
+   "baseline": [
+    "NOT_LINKED",
+    null,
+    6
+   ],
+   "candidate": [
+    "UNPROVEN",
+    null,
+    6
+   ]
+  }
+ ],
+ "correction": {
+  "proofs": [
+   {
+    "key": [
+     "Server.dll",
+     "de_memory.obj",
+     "?dm_GetNumAllocations@@YAKXZ"
+    ],
+    "status": "UNPROVEN",
+    "row_sha256": "511162155e94dcca2208980c85ccc585d0e5e12e22cb5db51d94cc4fbdfaf322",
+    "code_sha256": "76811197299fd7215ff45276752d25eaa8889353ee70ada1fd839c8a55d34ffc",
+    "relocations_sha256": "9d83756380dd938ea49fb6878058bcdac41ae403088f4cc4f52cfc82f8562aa9"
+   }
+  ],
+  "inputs_sha256": "822f172e2f1adb2646899c7bcf7d6e0642a99e3caa372da166d6b683810b06c3",
+  "builds": [
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "2fd4299ea1474ec2bf9137885f74ed9435fe34569e5674469c9207ad179893cc"
+   },
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "59391df4353a0c7734edc5a5044f4ee8ebc0e93925c71ff6bdd51a67481bfa86"
+   },
+   {
+    "compiled": 397,
+    "cache": {
+     "hits": 0,
+     "misses": 397
+    },
+    "proof_sha256": "59391df4353a0c7734edc5a5044f4ee8ebc0e93925c71ff6bdd51a67481bfa86"
+   }
+  ],
+  "after": {
+   "Server.dll": {
+    "NOT_LINKED": 85,
+    "UNPROVEN": 27,
+    "IGNORED": 40,
+    "NOT_LINKED_UNCONFIRMED": 3,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 3,
+    "EXACT_MATCH": 1693
+   },
+   "Client.exe": {
+    "NOT_LINKED": 68,
+    "UNPROVEN": 75,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 19,
+    "IGNORED": 20,
+    "NOT_LINKED_UNCONFIRMED": 6,
+    "EXACT_MATCH": 2341
+   },
+   "d3d.ren": {
+    "NOT_LINKED": 37,
+    "UNPROVEN": 42,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 45,
+    "EXACT_MATCH": 394
+   },
+   "soft.ren": {
+    "UNPROVEN": 24,
+    "NOT_LINKED": 9,
+    "NOT_LINKED_UNCONFIRMED": 2,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 5,
+    "EXACT_MATCH": 156,
+    "CODEGEN_EQUIVALENT": 4
+   },
+   "d3d.ren@sdk24.2a": {
+    "UNPROVEN": 77,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED": 10,
+    "EXACT_MATCH": 291
+   },
+   "soft.ren@sdk24.2a": {
+    "UNPROVEN": 39,
+    "NOT_LINKED": 13,
+    "CONTENT_EQUIVALENT_AMBIGUOUS": 7,
+    "NOT_LINKED_UNCONFIRMED": 1,
+    "EXACT_MATCH": 141,
+    "CODEGEN_EQUIVALENT": 2
+   },
+   "softsnd.dll": {
+    "NOT_LINKED": 40,
+    "NOT_LINKED_UNCONFIRMED": 5,
+    "EXACT_MATCH": 182
+   },
+   "ima.dll": {
+    "UNPROVEN": 1,
+    "NOT_LINKED": 1,
+    "EXACT_MATCH": 92
+   }
+  },
+  "outputs": {
+   "recon/engine/manifest.json": "abc472ee822dcad8ad798ebd341391df1063d51d53c0f3365cfe03ff17966f93"
+  },
+  "record": "recon/engine/corrections/d128154ffd13ba5a6f9cc07949343f7ce4618f69bf71d33aea2cf2e265684b1e.json"
+ }
+}
