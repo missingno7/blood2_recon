@@ -196,25 +196,14 @@ extern DLink g_Textures;
 extern int g_nTextureChanges;
 extern RenderStruct *g_pStruct;
 extern float g_NormalTextureUScale, g_NormalTextureVScale;
-inline int r_BindSDKCloud(SharedTexture *pShared)
+
+// OURS name. SDK 0xb750 is called by the normal binder at 0x2492f.
+// This unit expands the same update at 0xb9a0, including the frame-code
+// check, LRU list update, SetTexture and the two scale stores.
+inline void d3d_SetCurrentTexture(SharedTexture *pShared, int stage)
 {
-    RTextureNode *pNode;
-    RTexture *pTexture;
-    if(pShared->renderData)
-    {
-        pNode=(RTextureNode *)pShared->renderData;
-        pTexture=&pNode->m_Texture;
-        if(g_pBoundTextures[g_NormalTextureStage]==pTexture)
-            return 1;
-    }
-    else
-    {
-        if(!d3d_LoadTexture(pShared))
-            return 0;
-        pNode=(RTextureNode *)pShared->renderData;
-        pTexture=&pNode->m_Texture;
-    }
-    int stage=g_NormalTextureStage;
+    RTextureNode *pNode = (RTextureNode *)pShared->renderData;
+    RTexture *pTexture = &pNode->m_Texture;
     g_pBoundTextures[stage]=pTexture;
     if(pNode->m_Texture.m_FrameCode!=g_CurFrameCode)
     {
@@ -227,8 +216,23 @@ inline int r_BindSDKCloud(SharedTexture *pShared)
     g_NormalTextureUScale=pNode->m_Texture.m_UScale;
     g_NormalTextureVScale=pNode->m_Texture.m_VScale;
     ++g_nTextureChanges;
+}
+
+// OURS name. SDK 0x248f0 is called by both 0x28494 and 0x2aa44. In the billboard
+// path the same test and the stage update (callee of 0x2492f) expand inline.
+inline int r_BindSDKCloud(SharedTexture *pShared)
+{
+    if(pShared->renderData)
+    {
+        if(&((RTextureNode *)pShared->renderData)->m_Texture == g_pBoundTextures[g_NormalTextureStage])
+            return 1;
+    }
+    else if(!d3d_LoadTexture(pShared))
+        return 0;
+    d3d_SetCurrentTexture(pShared, g_NormalTextureStage);
     return 1;
 }
+
 #define r_BindPanningCloud(pShared, stage)	r_BindSDKCloud(pShared)
 #endif
 
