@@ -1,7 +1,7 @@
 // BINARY_DECOMPILED: LT1 dual-texture world queues and pass dispatcher.
 // Bodies 3da30,3dfe0,3e0a0,3e190; B2.0 corroborates B2.1 control flow.
 // SDK queue/states are corroborated at 33aa0/33b60/33c90. The SDK dispatcher
-// has older inlined polygon code; the SDK build compiles an older shape there, unmapped, UNPROVEN.
+// at 0x32e00 expands the polygon pass and is built in d3d_worldpoly_singlepass.cpp.
 // File boundary, partial views and descriptive helper names are OURS.
 #include "r_common.h"
 #include "ours_d3d_texture_queue.h"
@@ -49,10 +49,10 @@ extern RTextureNode *d3d_LoadTexture(SharedTexture *);
 #else
 extern float g_TextureUVScale[2][2];
 extern int d3d_IsTextureFullbrite(SharedTexture *,uint32);
-#endif
 extern int r_ReallyDrawSinglePassLMPoly(WorldPoly *);
 extern int r_DrawFullbriteBasePoly(WorldPoly *);
 extern int r_DrawSinglePassPanningPoly(WorldPoly *);
+#endif
 struct QueuedObject;
 extern void d3d_FreeObjectQueue(QueuedObject *);
 float g_PanningSkyUScale,g_PanningSkyVScale,g_PanningSkyUOffset,g_PanningSkyVOffset;
@@ -98,16 +98,12 @@ int d3d_BindWorldTexture(SharedTexture *shared,int stage)
 }
 #endif
 
+#ifndef D3D_SDK242
 static int IsWorldTextureFullbrite(SharedTexture *shared)
 {
-#ifdef D3D_SDK242
-    RTextureNode *node=shared->renderData;
-    if (!node) node=d3d_LoadTexture(shared);
-    return node ? node->fullbrite : 0;
-#else
     return d3d_IsTextureFullbrite(shared,g_NormalTextureStage);
-#endif
 }
+#endif
 
 void r_QueueLMSinglePass(WorldPoly *poly)
 {
@@ -301,79 +297,6 @@ void r_DrawSinglePassLMPolies()
                 }
             }
             sb_Free(&g_TextureQBank,q);
-        }
-        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,FALSE);
-        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLOROP,oldOp);
-    }
-    g_LMQHead=0;
-}
-#else
-// SDK 24.2a: older shape, unmapped there (its dispatcher inlines older polygon code).
-static int DeferWorldPoly(PolyQ *p,PolyQ *&head)
-{
-    PolyQ *copy=(PolyQ *)sb_Allocate(&g_ObjectQueueBank);
-    if (!copy) return 0;
-    copy->poly=p->poly; copy->clip=p->clip; copy->next=head; head=copy;
-    return 1;
-}
-
-void r_DrawSinglePassLMPolies()
-{
-    WorldLMVertex scratch[512];
-    g_pWorldLMClipVerts=scratch;
-    PolyQ *panning=0;
-    TextureQ *fullbrites=0;
-    TextureQ *q=g_LMQHead;
-    while (q) {
-        TextureQ *next=q->m_pNext;
-        int keep=0;
-        if (q->m_pPolies) {
-            int fullbrite=IsWorldTextureFullbrite(q->m_pPolies->poly->surface->texture);
-            for (PolyQ *p=q->m_pPolies;p;) {
-                PolyQ *pn=p->next;
-                if (p->poly->surface->flags & 0x8000) keep|=DeferWorldPoly(p,panning);
-                else { g_ClipMask=p->clip; keep|=r_ReallyDrawSinglePassLMPoly(p->poly); }
-                if (!fullbrite) sb_Free(&g_ObjectQueueBank,p);
-                p=pn;
-            }
-            if (fullbrite && !keep) d3d_FreeObjectQueue((QueuedObject *)q->m_pPolies);
-            if (!fullbrite) keep=0;
-        }
-        q->m_pTexture->queue=0;
-        if (keep) { q->m_pNext=fullbrites; fullbrites=q; }
-        else sb_Free(&g_TextureQBank,q);
-        q=next;
-    }
-    if (panning) {
-        if (g_pPanningSkyInfo && g_pPanningSkyInfo->cloud)
-            d3d_BindWorldTexture(g_pPanningSkyInfo->cloud,g_LightmapTextureStage);
-        r_UpdatePanningSkyUV();
-        while (panning) {
-            PolyQ *next=panning->next; g_ClipMask=panning->clip;
-            r_DrawSinglePassPanningPoly(panning->poly);
-            sb_Free(&g_ObjectQueueBank,panning); panning=next;
-        }
-    }
-    if (fullbrites) {
-        DWORD oldOp;
-        g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,TRUE);
-        g_pD3DDevice->GetTextureStageState(1,D3DTSS_COLOROP,&oldOp);
-        g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLOROP,D3DTOP_DISABLE);
-        while (fullbrites) {
-            TextureQ *next=fullbrites->m_pNext;
-            if (fullbrites->m_pPolies) {
-                SharedTexture *texture=fullbrites->m_pPolies->poly->surface->texture;
-                if (texture) {
-                    d3d_BindWorldTexture(texture,g_NormalTextureStage);
-                    PolyQ *p=fullbrites->m_pPolies;
-                    while (p) {
-                        PolyQ *pn=p->next; g_ClipMask=p->clip;
-                        r_DrawFullbriteBasePoly(p->poly);
-                        sb_Free(&g_ObjectQueueBank,p); p=pn;
-                    }
-                }
-            }
-            sb_Free(&g_TextureQBank,fullbrites); fullbrites=next;
         }
         g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE,FALSE);
         g_pD3DDevice->SetTextureStageState(1,D3DTSS_COLOROP,oldOp);

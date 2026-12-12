@@ -2,9 +2,10 @@
 // lightmap-vertex helpers d3d_BuildWorldLightmapVertex 0x37760 and d3d_UpdateWorldLightmapUVs 0x37830, the out-of-line
 // copy of the inline d3d_ApplyWorldPolyLights 0x378d0, r_ReallyDrawSinglePassLMPoly 0x37b60, the r_TransformFlatClipVertex
 // copy 0x3b010, r_DrawFullbriteBasePoly 0x3b0a0 and r_DrawSinglePassPanningPoly 0x3c3f0. Names, views and packaging are
-// OURS; offsets are measured. The SDK 24.2a build of this file keeps only the single-pass body and its helpers (its
-// fullbrite/panning passes stay in d3d_world_material.cpp and its d3d_ApplyWorldPolyLights in d3d_lightmap_pages.cpp):
-// its bodies are not located and its own unit layout is unknown.
+// OURS. The SDK 24.2a queue dispatcher (0x32e00, called from 0x1909f) contains the polygon pass inline.
+// The six WorldLMVertex plane clippers immediately precede it at 0x31a40..0x32dff. The SDK pool at
+// 0x4f130..0x4f16f holds the transform copy, one lightmap UV helper, the six planes and the dispatcher.
+// The SDK helper names and boundaries are inferred. Its queue and stage setup follow in d3d_world_dispatch.cpp.
 //
 // Unit evidence (B2): the bodies are contiguous in code, and the unit's FP constants are one .data1 block in compile
 // order, 0x591c0..0x5925f: the two helpers (0.05, 0.5 each); the lone 1.0f of the out-of-line TransformClipProjectLM
@@ -106,9 +107,16 @@ inline int ours_TruncFloatToInt(float f)
 
 // The 0x24-byte FVF 0x244 vertex (position, rhw, diffuse, texture UV, lightmap UV) with the clip interpolation of its
 // extra fields: UVs linearly, colour bytes truncated (the native sets the x87 rounding to chop for each byte).
+#ifdef D3D_SDK242
+struct WorldLMVertex;
+extern WorldLMVertex *g_pWorldLMClipVerts;        // SDK 0x1004af00
+#endif
 struct WorldLMVertex
 {
 public:
+#ifdef D3D_SDK242
+    static WorldLMVertex *GetClipVerts() { return g_pWorldLMClipVerts; }
+#endif
     static void ClipExtra(WorldLMVertex *pPrev, WorldLMVertex *pCur, WorldLMVertex *pOut, float t)
     {
         pOut->m_U = pPrev->m_U + t * (pCur->m_U - pPrev->m_U);
@@ -121,8 +129,7 @@ public:
         pOut->rgb.b = (uint8)ours_TruncFloatToInt(pPrev->rgb.b + t * (pCur->rgb.b - pPrev->rgb.b));
         pOut->rgb.a = (uint8)ours_TruncFloatToInt(pPrev->rgb.a + t * (pCur->rgb.a - pPrev->rgb.a));
 #else
-        // SDK 24.2a (reference; its single-pass body is not located): the bare casts, which keep the SDK clipper copies
-        // (0x31a40..0x32ac0) and the rest of this unit's SDK object as before; the SDK's own inline costs are unknown.
+        // SDK 24.2a uses bare casts in the six out-of-line clippers.
         pOut->rgb.r = (uint8)(pPrev->rgb.r + t * (pCur->rgb.r - pPrev->rgb.r));
         pOut->rgb.g = (uint8)(pPrev->rgb.g + t * (pCur->rgb.g - pPrev->rgb.g));
         pOut->rgb.b = (uint8)(pPrev->rgb.b + t * (pCur->rgb.b - pPrev->rgb.b));
@@ -159,7 +166,19 @@ struct RTexture
     RTexture *m_pNext;
 #endif
 };
+#ifdef D3D_SDK242
+#include "ours_d3d_texture_queue.h"
+struct SharedTexture
+{
+    uint32 m_Unknown00;
+    void *m_pEngineData;
+    RTexture *m_pRenderData;
+    uint8 m_Unknown0c[12];
+    TextureQ *m_pQueue;                  // +0x18
+};
+#else
 struct SharedTexture { uint32 m_Unknown00; void *m_pEngineData; RTexture *m_pRenderData; };
+#endif
 
 // Compile-time LT1/FVF interface constraints, not native code-generation claims.
 typedef char WorldPolyVertexOffset[offsetof(WorldPoly,m_Vertices)==0x44 ? 1 : -1];
@@ -177,7 +196,9 @@ extern FramePackedColor g_FrameLightColorPacked;  // 0x10052a18
 extern uint8 g_LightScaleMaps[3][256];            // 0x10052cf0 (R, G, B)
 extern float g_PanningSkyUScale, g_PanningSkyVScale;    // 0x100522e4, 0x100522e8
 extern float g_PanningSkyUOffset, g_PanningSkyVOffset;  // 0x100522ec, 0x100522f0
+#ifndef D3D_SDK242
 extern WorldLMVertex *g_pWorldLMClipVerts;        // 0x10054f10
+#endif
 extern LPDIRECT3DDEVICE3 g_pD3DDevice;
 extern RenderStruct *g_pStruct;
 extern RTexture *g_pBoundTextures[2];             // 0x10053560
@@ -188,8 +209,8 @@ extern int g_NormalTextureStage;                  // 0x1005307c
 #ifdef D3D_SDK242
 extern float g_LightmapUVScale[2];
 extern float g_NormalTextureUScale, g_NormalTextureVScale;
-#define LM_UV_SCALE_U g_LightmapUVScale[0]
-#define LM_UV_SCALE_V g_LightmapUVScale[1]
+#define LM_UV_SCALE_U g_LightmapUVScale[1]  // SDK 0x49544, see 0x33403
+#define LM_UV_SCALE_V g_LightmapUVScale[0]  // SDK 0x49540, see 0x338e8
 #else
 extern float g_TextureUVScale[2][2];              // 0x10053550
 #define LM_UV_SCALE_U g_TextureUVScale[1][0]
@@ -197,13 +218,14 @@ extern float g_TextureUVScale[2][2];              // 0x10053550
 #endif
 
 extern int d3d_BindLightmap(LMPoly *);
+#ifndef D3D_SDK242
 extern int r_BindCachedLightmap(WorldPoly *pPoly);  // B2 0xc6c0
+#endif
 extern void r_QueueFlatPoly(WorldPoly *);
 #ifndef D3D_SDK242
 extern RTexture *d3d_LoadTexture(SharedTexture *, uint32, uint32);
 #endif
 
-#ifndef D3D_SDK242
 // The camera transform and the screen projection of a clipped vertex (d3d_world_lightmap_dualpass.cpp); the kept
 // out-of-line copies are d3d.ren 0x3b010 and 0xaaf0.
 inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
@@ -220,6 +242,7 @@ inline void r_TransformFlatClipVertex(TLVertex *pVert, ViewParams *pParams)
     pSrc->z = z;
 }
 
+#ifndef D3D_SDK242
 inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
 {
     float reciprocalZ = 1.0f / pVert->m_Vec.z;
@@ -228,18 +251,10 @@ inline void ProjectVertexToScreen(TLVertex *pVert, ViewParams *pParams)
     pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
     pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
 }
-#else
-extern void r_TransformFlatClipVertex(TLVertex *, ViewParams *);
-extern void ProjectVertexToScreen(TLVertex *, ViewParams *);
-#endif
 
 // B2 0x37760: copy position, frame light colour and texture UVs, and compute the lightmap UVs from the surface's
 // lightmap vectors relative to the polygon's lightmap origin.
-#ifndef D3D_SDK242
 static inline void d3d_BuildWorldLightmapVertex(WorldPoly *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count)
-#else
-static void d3d_BuildWorldLightmapVertex(WorldPoly *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count)
-#endif
 {
     for (; count > 0; --count)
     {
@@ -261,11 +276,7 @@ static void d3d_BuildWorldLightmapVertex(WorldPoly *pPoly, WorldLMVertex *pOut, 
 }
 
 // B2 0x37830: the lightmap UVs only (positions, colour and texture UVs are already in place).
-#ifndef D3D_SDK242
 static inline void d3d_UpdateWorldLightmapUVs(WorldPoly *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count)
-#else
-static void d3d_UpdateWorldLightmapUVs(WorldPoly *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count)
-#endif
 {
     for (; count > 0; --count)
     {
@@ -280,7 +291,8 @@ static void d3d_UpdateWorldLightmapUVs(WorldPoly *pPoly, WorldLMVertex *pOut, SP
     }
 }
 
-#ifndef D3D_SDK242
+#endif
+
 inline int d3d_ClipLMPolygon(uint32 flags, WorldLMVertex **ppVerts, int *pnVerts);
 // The world-poly transform/clip/project helper (d3d_world_lightmap_dualpass.cpp) on the lightmapped vertex. OURS name.
 inline int TransformClipProjectLM(WorldLMVertex **ppVertices, int *pnVertices, ViewParams *pParams, int unused)
@@ -321,6 +333,31 @@ inline int TransformClipProjectLM(WorldLMVertex **ppVertices, int *pnVertices, V
     }
     return 1;
 }
+
+#ifdef D3D_SDK242
+// OURS SDK helper. Both paths refresh lightmap UVs. Only clipped polygons need their source vertices back.
+inline void d3d_BuildWorldLightmapVertex(WorldPoly *pPoly, WorldLMVertex *pOut, SPolyVertex *pSource, long count, int rebuild)
+{
+    for (; count > 0; --count)
+    {
+        if(rebuild)
+        {
+            pOut->m_Vec.x = pSource->m_pPoint->x;
+            pOut->m_Vec.y = pSource->m_pPoint->y;
+            pOut->m_Vec.z = pSource->m_pPoint->z;
+            pOut->color = *(uint32 *)&g_FrameLightColorPacked;
+            pOut->m_U = pSource->m_U;
+            pOut->m_V = pSource->m_V;
+        }
+        DVector delta;
+        VEC_SUB(delta,*pSource->m_pPoint,pPoly->m_LightmapOrigin);
+        pOut->m_LMU = ((delta.x * pPoly->m_pSurface->m_LMVecs[0].x + delta.y * pPoly->m_pSurface->m_LMVecs[0].y + delta.z * pPoly->m_pSurface->m_LMVecs[0].z) * 0.05f + 0.5f) * LM_UV_SCALE_U;
+        pOut->m_LMV = ((delta.x * pPoly->m_pSurface->m_LMVecs[1].x + delta.y * pPoly->m_pSurface->m_LMVecs[1].y + delta.z * pPoly->m_pSurface->m_LMVecs[1].z) * 0.05f + 0.5f) * LM_UV_SCALE_V;
+        ++pSource;
+        ++pOut;
+    }
+}
+#define D3D_CLIPPER_SDK_TEMPLATES
 #endif
 
 #ifndef D3D_SDK242
@@ -365,140 +402,9 @@ inline int TransformClipProject(TLVertex **ppVertices, int *pnVertices, ViewPara
 
 #include "d3d_clipper.h"	// shared TLVertex frustum clippers and d3d_ClipPolygon dispatcher
 
-// OURS: retail uses the shared genuine DoClip<C,V> template; SDK keeps its strict plain clippers.
+// The SDK instantiates the same plane templates on WorldLMVertex as the sky pass does on TLVertex.
 // The retail out-of-line instances are compiler-emitted COMDAT copies, not located native bodies: their only
 // object caller is the unused dispatcher, and the native world passes contain the complete inline expansions.
-#ifdef D3D_SDK242
-// The six frustum clippers and the flag dispatcher of d3d_clipper.h on the lightmapped vertex, clipping into the
-// world lightmap scratch (g_pWorldLMClipVerts).
-#define T WorldLMVertex
-#define NEARTEST(v)		(!((v).z < g_NearZ))
-#define FARTEST(v)		(!((v).z > g_FarZ))
-#define LEFTTEST(v)		(!(-(v).z >= (v).x))
-#define TOPTEST(v)		(!((v).y >= (v).z))
-#define RIGHTTEST(v)	(!((v).x >= (v).z))
-#define BOTTOMTEST(v)	(!(-(v).z >= (v).y))
-#define DONEARCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		t = (g_NearZ - pt1.z) / (pt2.z - pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		vOut.z = g_NearZ; \
-	}
-#define DOFARCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		t = (g_FarZ - pt1.z) / (pt2.z - pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		vOut.z = g_FarZ; \
-	}
-#define DOLEFTCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.x + pt1.z) / ((pt2.x - pt1.x) + pt2.z - pt1.z); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.x = -z; \
-	}
-#define DOTOPCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.y - pt1.z) / ((pt2.y - pt1.y) - pt2.z + pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.y = z; \
-	}
-#define DORIGHTCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.x - pt1.z) / ((pt2.x - pt1.x) - pt2.z + pt1.z); \
-		vOut.y = pt1.y + t * (pt2.y - pt1.y); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.x = z; \
-	}
-#define DOBOTTOMCLIP(pt1, pt2) \
-	{ \
-		DVector &vOut = pOut->m_Vec; \
-		float z; \
-		t = -(pt1.y + pt1.z) / ((pt2.y - pt1.y) + pt2.z - pt1.z); \
-		vOut.x = pt1.x + t * (pt2.x - pt1.x); \
-		z = pt1.z + t * (pt2.z - pt1.z); \
-		vOut.z = z; \
-		vOut.y = -z; \
-	}
-
-inline int ClipNear(T *pUnused, T *&pVerts, int &nVerts, T *&pOut)
-{
-	++g_nClipTests;
-	#define CLIPTEST NEARTEST
-	#define DOCLIP DONEARCLIP
-	#include "polyclip.h"
-	#undef CLIPTEST
-	#undef DOCLIP
-	return 1;
-}
-inline int ClipLeft(T *pUnused, T *&pVerts, int &nVerts, T *&pOut)
-{
-	++g_nClipTests;
-	#define CLIPTEST LEFTTEST
-	#define DOCLIP DOLEFTCLIP
-	#include "polyclip.h"
-	#undef CLIPTEST
-	#undef DOCLIP
-	return 1;
-}
-inline int ClipTop(T *pUnused, T *&pVerts, int &nVerts, T *&pOut)
-{
-	++g_nClipTests;
-	#define CLIPTEST TOPTEST
-	#define DOCLIP DOTOPCLIP
-	#include "polyclip.h"
-	#undef CLIPTEST
-	#undef DOCLIP
-	return 1;
-}
-inline int ClipRight(T *pUnused, T *&pVerts, int &nVerts, T *&pOut)
-{
-	++g_nClipTests;
-	#define CLIPTEST RIGHTTEST
-	#define DOCLIP DORIGHTCLIP
-	#include "polyclip.h"
-	#undef CLIPTEST
-	#undef DOCLIP
-	return 1;
-}
-inline int ClipBottom(T *pUnused, T *&pVerts, int &nVerts, T *&pOut)
-{
-	++g_nClipTests;
-	#define CLIPTEST BOTTOMTEST
-	#define DOCLIP DOBOTTOMCLIP
-	#include "polyclip.h"
-	#undef CLIPTEST
-	#undef DOCLIP
-	return 1;
-}
-inline int ClipFar(T *pUnused, T *&pVerts, int &nVerts, T *&pOut)
-{
-	++g_nClipTests;
-	#define CLIPTEST FARTEST
-	#define DOCLIP DOFARCLIP
-	#include "polyclip.h"
-	#undef CLIPTEST
-	#undef DOCLIP
-	return 1;
-}
-#undef T
-
-#endif
-
 inline int d3d_ClipLMPolygon(uint32 flags, WorldLMVertex **ppVerts, int *pnVerts)
 {
 	WorldLMVertex *pVerts, *pOut;
@@ -515,11 +421,9 @@ inline int d3d_ClipLMPolygon(uint32 flags, WorldLMVertex **ppVerts, int *pnVerts
 	pVerts = *ppVerts;
 	nVerts = *pnVerts;
 #else
-	// SDK 24.2a (body not located): the earlier, unproven order. Its out-of-line copy is kept distinct from the
-	// SDK TLVertex dispatcher copy (0xb800), whose bytes the B2 order reproduces.
-	nVerts = *pnVerts;
-	pOut = g_pWorldLMClipVerts;
+	pOut = WorldLMVertex::GetClipVerts();
 	pVerts = *ppVerts;
+	nVerts = *pnVerts;
 #endif
 
 #ifdef D3D_SDK242
@@ -549,23 +453,17 @@ inline int d3d_ClipLMPolygon(uint32 flags, WorldLMVertex **ppVerts, int *pnVerts
 	if((flags & 2) && !DoClip(farZ, pVerts, nVerts, pOut))
 		return 0;
 #endif
-
+#ifdef D3D_SDK242
+	// OURS. Saving the count before writing either output gives both SDK expansions their measured slots.
+	int clippedCount = nVerts;
+	*ppVerts = pVerts;
+	*pnVerts = clippedCount;
+#else
 	*ppVerts = pVerts;
 	*pnVerts = nVerts;
+#endif
 	return 1;
 }
-
-#ifdef D3D_SDK242
-// ProjectVertexToScreen (project_screen.cpp) on the lightmapped vertex, expanded inline here.
-inline void r_ProjectLMVertex(WorldLMVertex *pVert, ViewParams *pParams)
-{
-    float reciprocalZ = 1.0f / pVert->m_Vec.z;
-    pVert->rhw = reciprocalZ;
-    pVert->m_Vec.x = (pVert->m_Vec.x * pParams->m_fProjXScale + pVert->m_Vec.z * pParams->m_fProjXOffset) * reciprocalZ;
-    pVert->m_Vec.y = (pVert->m_Vec.y * pParams->m_fProjYScale + pVert->m_Vec.z * pParams->m_fProjYOffset) * reciprocalZ;
-    pVert->m_Vec.z = (pVert->m_Vec.z * pParams->m_fProjZScale + pParams->m_fProjZOffset) * reciprocalZ;
-}
-#endif
 
 #ifndef D3D_SDK242
 // The texture bind of the world passes (d3d_world_cached.cpp, d3d_panning_sky.cpp), expanded inline.
@@ -628,9 +526,6 @@ inline int r_BindCachedTexture(SharedTexture *pShared, int stage)
 #define POLY_USCALE g_TextureUVScale[0][0]
 #define POLY_VSCALE g_TextureUVScale[0][1]
 #else
-// SDK 24.2a: the dispatch unit's out-of-line bind and the normal-stage scale globals.
-extern int d3d_BindWorldTexture(SharedTexture *, int);
-#define r_BindPolyTexture(pShared, stage)	d3d_BindWorldTexture(pShared, stage)
 #define POLY_USCALE g_NormalTextureUScale
 #define POLY_VSCALE g_NormalTextureVScale
 #endif
@@ -799,9 +694,101 @@ int r_ReallyDrawSinglePassLMPoly(WorldPoly *pPoly)
     return 1;
 }
 #else
-int r_ReallyDrawSinglePassLMPoly(WorldPoly *pPoly)
+// SDK only. The queue links and normal texture bind are the same as in d3d_world_cached.cpp.
+// The cached page layout and bind follow d3d_bsp_segment_query.cpp. Both binds expand at 0x32e00.
+#ifndef ASSERT
+#define ASSERT(exp)
+#endif
+#include "../../libs/misc/common/struct_bank.h"
+extern StructBank g_TextureQBank,g_ObjectQueueBank;
+extern void r_ReallyDrawFlatPoly(WorldPoly *);
+struct PolyQ
 {
-    WorldLMVertex localVertices[64];
+    WorldPoly *m_pPoly;            // +0x00
+    uint32 m_FirstTLVertex;        // +0x04, index in g_pTLVertexBuffer
+    uint32 m_nTLVertices;          // +0x08
+    uint32 m_bRebuildFromPoly;     // +0x0c, zero selects the cached fast route
+    uint32 m_ClipMask;             // +0x10, copied to g_ClipMask on rebuild route
+    PolyQ *m_pNext;                // +0x14
+};
+struct RTextureNode;
+extern RTextureNode *d3d_LoadTexture(SharedTexture *);
+extern int g_LightmapTextureStage;
+struct CachedTextureNode
+{
+    DLink m_Link;                  // +0x00
+    WORD m_Width, m_Height;        // +0x0c
+    SharedTexture *m_pShared;      // +0x10
+    WORD m_bFullbrite, m_b8Bit;    // +0x14
+    RTexture m_Tex;                // +0x18
+};
+// The normal-stage form: per path the node is reread (after a load without the bound test) and the stage read; the
+// texture is reached through its node; the UV scale goes to the normal-stage pair (no lightmap-stage branch).
+static inline int r_BindNormalTexture(SharedTexture *pShared)
+{
+    CachedTextureNode *pNode;
+    RTexture *pTexture;
+    int stage;
+    if(pShared->m_pRenderData)
+    {
+        pNode=(CachedTextureNode *)pShared->m_pRenderData;
+        stage=g_NormalTextureStage;
+        pTexture=&pNode->m_Tex;
+        if(pTexture==g_pBoundTextures[stage])
+            return 1;
+    }
+    else
+    {
+        if(!d3d_LoadTexture(pShared))
+            return 0;
+        pNode=(CachedTextureNode *)pShared->m_pRenderData;
+        stage=g_NormalTextureStage;
+        pTexture=&pNode->m_Tex;
+    }
+    g_pBoundTextures[stage]=pTexture;
+    if(pNode->m_Tex.m_FrameCode!=g_CurFrameCode)
+    {
+        dl_Remove(&pNode->m_Link);
+        dl_Insert(g_Textures.m_pPrev,&pNode->m_Link);
+        g_pStruct->m_Unknown40[0]+=pNode->m_Tex.m_MemoryBytes;
+        pNode->m_Tex.m_FrameCode=g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(stage,pNode->m_Tex.m_pD3DTexture);
+    g_NormalTextureUScale=pNode->m_Tex.m_UScale;
+    g_NormalTextureVScale=pNode->m_Tex.m_VScale;
+    ++g_nTextureChanges;
+    return 1;
+}
+struct CachedLightmapPage
+{
+    uint32 m_Unknown00[2];
+    uint32 m_MemoryBytes;          // +0x08
+    uint32 m_FrameCode;            // +0x0c
+    uint32 m_Unknown10;
+    LPDIRECT3DTEXTURE2 m_pTexture; // +0x14
+};
+static inline int r_BindCachedLightmap(WorldPoly *pPoly)
+{
+    CachedLightmapPage *pPage = *(CachedLightmapPage **)((uint8 *)pPoly + 0x2c);
+
+    if(!pPage)
+        return 0;
+    if((RTexture *)pPage == g_pBoundTextures[g_LightmapTextureStage])
+        return 1;
+
+    if(pPage->m_FrameCode != g_CurFrameCode)
+    {
+        g_pStruct->m_Unknown40[1] += pPage->m_MemoryBytes; // RenderStruct +0x44
+        pPage->m_FrameCode = g_CurFrameCode;
+    }
+    g_pD3DDevice->SetTexture(g_LightmapTextureStage, pPage->m_pTexture);
+    g_pBoundTextures[g_LightmapTextureStage] = (RTexture *)pPage;
+    return 1;
+}
+
+static inline int r_ReallyDrawSinglePassLMPoly(WorldPoly *pPoly)
+{
+    WorldLMVertex localVertices[40];  // SDK 0x32e11, inferred extent to the clip arguments
     WorldLMVertex *vertices, *pCur;
     int count, i;
     SPolyVertex *source;
@@ -826,98 +813,79 @@ int r_ReallyDrawSinglePassLMPoly(WorldPoly *pPoly)
     }
     vertices=localVertices;
     count=pPoly->m_nVertices;
-    if(!g_ClipMask)
-    {
-        pCur=vertices;
-        for(i=count; i; --i)
-        {
-            pCur->rhw=MatVMul_InPlace_H(&g_ViewParams.m_FullTransform,&pCur->m_Vec);
-            ++pCur;
-        }
-    }
-    else
-    {
-        pCur=vertices;
-        for(i=count; i; --i)
-        {
-            r_TransformFlatClipVertex((TLVertex *)pCur,&g_ViewParams);
-            ++pCur;
-        }
-        if(!d3d_ClipLMPolygon(g_ClipMask,&vertices,&count))
-            return 0;
-        pCur=vertices;
-        for(i=count; i; --i)
-        {
-            r_ProjectLMVertex(pCur,&g_ViewParams);
-            ++pCur;
-        }
-    }
+    if(!TransformClipProjectLM(&vertices,&count,&g_ViewParams,0))
+        return 0;
 
-    if(!pPoly->m_pLightLinks)
+    if(pPoly->m_pLightLinks)
     {
-        if(!r_BindCachedLightmap(pPoly))
+        if(d3d_BindLightmap((LMPoly *)pPoly))
+        {
+            if(vertices==localVertices)
+            {
+                d3d_BuildWorldLightmapVertex(pPoly,vertices,pPoly->m_Vertices,count,0);
+            }
+            else
+            {
+                // Clipped: rebuild from the source vertices with the new lightmap UVs and clip again.
+                vertices=localVertices;
+                count=pPoly->m_nVertices;
+                d3d_BuildWorldLightmapVertex(pPoly,localVertices,pPoly->m_Vertices,count,1);
+                if(!TransformClipProjectLM(&vertices,&count,&g_ViewParams,0))
+                    return 0;
+            }
+        }
+        else if(!r_BindCachedLightmap(pPoly))
         {
             r_QueueFlatPoly(pPoly);
             return 0;
         }
     }
-    else if(!d3d_BindLightmap((LMPoly *)pPoly))
+    else if(!r_BindCachedLightmap(pPoly))
     {
-        if(!r_BindCachedLightmap(pPoly))
-        {
-            r_QueueFlatPoly(pPoly);
-            return 0;
-        }
-    }
-    else if(vertices!=localVertices)
-    {
-        // Clipped: rebuild from the source vertices with the new lightmap UVs and clip again.
-        vertices=localVertices;
-        count=pPoly->m_nVertices;
-        d3d_BuildWorldLightmapVertex(pPoly,localVertices,pPoly->m_Vertices,count);
-        if(!g_ClipMask)
-        {
-            pCur=vertices;
-            for(i=count; i; --i)
-            {
-                pCur->rhw=MatVMul_InPlace_H(&g_ViewParams.m_FullTransform,&pCur->m_Vec);
-                ++pCur;
-            }
-        }
-        else
-        {
-            pCur=vertices;
-            for(i=count; i; --i)
-            {
-                r_TransformFlatClipVertex((TLVertex *)pCur,&g_ViewParams);
-                ++pCur;
-            }
-            if(!d3d_ClipLMPolygon(g_ClipMask,&vertices,&count))
-                return 0;
-            pCur=vertices;
-            for(i=count; i; --i)
-            {
-                r_ProjectLMVertex(pCur,&g_ViewParams);
-                ++pCur;
-            }
-        }
-    }
-    else
-    {
-        d3d_UpdateWorldLightmapUVs(pPoly,vertices,pPoly->m_Vertices,count);
+        r_QueueFlatPoly(pPoly);
+        return 0;
     }
 
-    r_BindPolyTexture(pPoly->m_pSurface->m_pTexture,g_NormalTextureStage);
+    if(!r_BindNormalTexture(pPoly->m_pSurface->m_pTexture))
+    {
+        r_ReallyDrawFlatPoly(pPoly);
+        return 0;
+    }
     pCur=vertices;
-    for(i=count; i; --i)
+    i=count;
+    while(i--)
     {
         pCur->m_U*=POLY_USCALE;
         pCur->m_V*=POLY_VSCALE;
         ++pCur;
     }
-    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,0x244,(LPVOID)vertices,count,0x1c);
+    g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN,0x244,(LPVOID)vertices,count,0x18);
     ++g_nWorldPoliesDrawn;
     return 1;
+}
+
+// BINARY_DECOMPILED, SDK 0x32e00..0x33a9f. The scratch array begins at EBP-0x2a48.
+// Each queue entry is freed here. The retail deferred fullbrite and panning lists are absent.
+void r_DrawSinglePassLMPolies()
+{
+    WorldLMVertex scratch[300];
+    TextureQ *q, *next;
+    PolyQ *p, *pn;
+    g_pWorldLMClipVerts=scratch;
+    for(q=g_LMQHead; q; q=next)
+    {
+        next=q->m_pNext;
+        for(p=q->m_pPolies; p; p=pn)
+        {
+            pn=p->m_pNext;
+            g_ClipMask=p->m_ClipMask;
+            r_ReallyDrawSinglePassLMPoly(p->m_pPoly);
+            sb_Free(&g_ObjectQueueBank,p);
+        }
+        q->m_pTexture->m_pQueue=0;
+        sb_Free(&g_TextureQBank,q);
+    }
+    g_LMQHead=0;
 }
 #endif
 

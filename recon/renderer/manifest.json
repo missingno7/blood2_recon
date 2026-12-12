@@ -2004,8 +2004,7 @@
     "d3d.ren@sdk24.2a": {
      "r_QueueLMSinglePass": "0x33aa0",
      "d3d_SetLightmapStageStates": "0x33b60",
-     "r_UnsetSinglePassLMStates": "0x33c90",
-     "?r_DrawSinglePassLMPolies@@YAXXZ": "0x32e00"
+     "r_UnsetSinglePassLMStates": "0x33c90"
     }
    },
    "include_dirs": [
@@ -2074,7 +2073,9 @@
      "r_DrawFullbriteBasePoly": "0x3b0a0",
      "r_DrawSinglePassPanningPoly": "0x3c3f0"
     },
-    "d3d.ren@sdk24.2a": {}
+    "d3d.ren@sdk24.2a": {
+     "?r_DrawSinglePassLMPolies@@YAXXZ": "0x32e00"
+    }
    },
    "not_linked": {
     "d3d.ren": [

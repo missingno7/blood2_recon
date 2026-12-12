@@ -246,6 +246,8 @@ d3d_worldpoly_singlepass.obj	?ClipLeft@@YAHPAUWorldLMVertex@@AAPAU1@AAH1@Z	0x31d
 d3d_worldpoly_singlepass.obj	?ClipNear@@YAHPAUWorldLMVertex@@AAPAU1@AAH1@Z	0x31a40	832	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
 d3d_worldpoly_singlepass.obj	?ClipRight@@YAHPAUWorldLMVertex@@AAPAU1@AAH1@Z	0x32420	848	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
 d3d_worldpoly_singlepass.obj	?ClipTop@@YAHPAUWorldLMVertex@@AAPAU1@AAH1@Z	0x320d0	848	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
+d3d_worldpoly_singlepass.obj	?dl_Insert@@YAXPAVDLink@@0@Z	0xb730	32	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
+d3d_worldpoly_singlepass.obj	?r_DrawSinglePassLMPolies@@YAXXZ	0x32e00	3232	EXACT_MATCH	recon/renderer/d3d/d3d_worldpoly_singlepass.cpp
 drawobjects.obj	?d3d_FlushObjectQueues@@YAXXZ	0x27d70	160	EXACT_MATCH	recon/renderer/common/drawobjects.cpp
 drawobjects.obj	?d3d_InitObjectModules@@YAXXZ	0x27e30	64	EXACT_MATCH	recon/renderer/common/drawobjects.cpp
 drawobjects.obj	?d3d_InitObjectQueues@@YAXXZ	0x27e10	32	EXACT_MATCH	recon/renderer/common/drawobjects.cpp

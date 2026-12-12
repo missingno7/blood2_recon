@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":[["fsub dword ptr [A]","lea R, [R + R]","add R, R","lea R, [R + R]","add R, R"],["fsub dword ptr [0]","lea R, [R + R]","lea R, [R + R]","add R, R","add R, R"]]}
