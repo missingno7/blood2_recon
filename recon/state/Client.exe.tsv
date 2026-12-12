@@ -700,6 +700,7 @@ SoundMgr.obj	?StopAllSounds@CSoundMgr@@QAEKXZ	0x62100	64	EXACT_MATCH	recon/engin
 SoundMgr.obj	?StreamingThreadProc@@YGKPAX@Z	0x61290	192	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?Term@CSoundMgr@@QAEXH@Z	0x61350	656	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?UntagAllSoundBuffers@CSoundMgr@@QAEKXZ	0x63070	64	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
+SoundMgr.obj	?Update@CSoundMgr@@QAEKXZ	0x621a0	2144	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundMgr.obj	?UpdateStreamingSounds@CSoundMgr@@QAEXXZ	0x63000	112	EXACT_MATCH	recon/engine/units/engine_avp2/SoundMgr.cpp
 SoundTrack.obj	?Init@CSoundTrack@@QAEHPAUPlaySoundInfo_t@@MPAUUsedFile_t@@PAVCSoundData@@@Z	0x636b0	512	EXACT_MATCH	recon/engine/DE/MiniServ/SoundTrack.cpp
 SoundTrack.obj	?Update@CSoundTrack@@QAEXM@Z	0x638b0	352	EXACT_MATCH	recon/engine/DE/MiniServ/SoundTrack.cpp

@@ -15,9 +15,18 @@
 //   GetVolume returns 0 when sound is not initialised; return codes are LT1 DE_* values.
 // Ours: comments, the thread routine's name, member names marked OURS in soundmgr.h.
 
+// OURS: Shogo Mac CSoundMgr::Update calls CPacket::WriteWord. Use the same typed
+// packet API as s_client.cpp. LT1 header order inferred from the system interface
+// and the client manager embedding CSoundMgr (GetSoundMgr at Client 0xdfb0).
+#define __PACKET_ACCESSORS__
+#define __LMESSAGE_PACKET_ACCESSORS__
+#include "bdefs.h"
+#include "dsys.h"
+#include "servermgr_lt1.h"
+#include "soundmgr.h"
+#define __CLIENTMGR_IMPL__
 #include "clientmgr_lt1.h"
 #include "quat_lt1.h"
-#include "soundmgr.h"
 
 // The streaming thread routine (OURS: name).
 static DWORD WINAPI StreamingThreadProc(void *pParam);
@@ -1182,7 +1191,7 @@ DRESULT CSoundMgr::Update()
 				(pSoundInstance->GetPlaySoundFlags() & (PLAYSOUND_TIME | PLAYSOUND_TIMESYNC | PLAYSOUND_ATTACHED)) &&
 				!(pSoundInstance->GetPlaySoundFlags() & PLAYSOUND_LOOP))
 			{
-				m_SoundUpdatePacket.WriteType((D_WORD)pSoundInstance->GetHSoundDE());
+				m_SoundUpdatePacket.WriteWord((D_WORD)pSoundInstance->GetHSoundDE());
 			}
 		}
 	}
