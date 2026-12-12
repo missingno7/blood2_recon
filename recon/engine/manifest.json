@@ -6093,7 +6093,8 @@
      "?model_FindAnim@@YAPAUModelAnim_t@@PAUModel_t@@PAD@Z": "0x38a00",
      "?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z": "0x38a70",
      "?model_ParseCommandString@@YAXPAUModel_t@@@Z": "0x38ad0",
-     "_$E2": "0x382e0"
+     "_$E2": "0x382e0",
+     "_$E3": "0x382d0"
     }
    },
    "ignore": {
