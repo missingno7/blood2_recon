@@ -140,6 +140,7 @@ soft_texture.obj	?d3d_UnbindTexture@@YAXPAUSharedTexture@@@Z	0x25620	32	EXACT_MA
 soft_texture.obj	?d3d_UpdatePaletteRamps@@YAXXZ	0x25880	128	EXACT_MATCH	recon/renderer/soft/soft_texture.cpp
 soft_texture.obj	?r_GetPaletteTable@@YAPAUPaletteTable@@PAUDEPalette@@@Z	0x24f20	176	EXACT_MATCH	recon/renderer/soft/soft_texture.cpp
 struct_bank.obj	?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z	0x285d0	96	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
+struct_bank.obj	?sb_FreeAll@@YAXPAUStructBank_t@@@Z	0x28540	64	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
 struct_bank.obj	?sb_Init2@@YAHPAUStructBank_t@@KKK@Z	0x28510	48	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
 struct_bank.obj	?sb_Init@@YAXPAUStructBank_t@@KK@Z	0x284c0	80	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
 struct_bank.obj	?sb_Term2@@YAXPAUStructBank_t@@H@Z	0x28580	64	EXACT_MATCH	recon/libs/stdlith/struct_bank.cpp
