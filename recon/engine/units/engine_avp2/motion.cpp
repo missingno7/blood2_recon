@@ -6,18 +6,47 @@
 // OURS: native-guided vector/scalar dataflow from Shogo Windows debug and ELF.
 // Magnitudes: v/a, the clamp's v and vel use the MagSqr method (four out-of-line calls in Shogo debug
 // and in both release images); the q and slopeVel tests are VEC_MAGSQR (inline arithmetic in Shogo
-// debug; release reuses the q value for VEC_NORM's sqrt). CalcMotion remains UNPROVEN: Server x87
-// operand order of the first component in the friction/no-friction operator tail, Client slot packing.
+// debug; release reuses the q value for VEC_NORM's sqrt). Client remains UNPROVEN.
 #include <math.h>
-#include "servermgr_lt1.h"
+// OURS: use the LT1 world declaration shared with collision.cpp and a physics
+// view of DObject. Names and offsets follow servermgr_lt1.h. Original include
+// boundaries are uncertain. The released DVector operators are unchanged.
+#include "bdefs.h"
+#include "de_world_lt1.h"
+// OURS: object header context hypothesis. AVP2 de_objects.h includes
+// ltdynarray.h and the LT1 manager view includes the released Dynarray.h.
+#include "Dynarray.h"
 
-// OURS: partial node view; only the plane pointer is used by this unit.
-struct Node_t
+// OURS: partial layout as in collision.cpp, including the standing node.
+class DObject
 {
-    DDWORD m_Flags;
-    DDWORD m_Unk_04;
-    DPlane *m_pPlane;
+public:
+    DBYTE       m_Unk_00[0x74];
+    DVector     m_Velocity;
+    DVector     m_Acceleration;
+    float       m_FrictionCoefficient;
+    DBYTE       m_Unk_90[0x98 - 0x90];
+    DObject     *m_pStandingOn;
+    Node        *m_pNodeStandingOn;
+    DBYTE       m_Unk_A0[0xdc - 0xa0];
+    DDWORD      m_InternalFlags;
 };
+
+#define IFLAG_APPLYPHYSICS (1<<6)
+
+typedef struct MotionInfo_t
+{
+    DObject     *m_pObj;            // +0x00 [STRICT GetPhysicsVector] (A)
+    float       m_dt;               // +0x04 (A)
+    DDWORD      m_Flags;            // +0x08 (A)
+    DVector     *m_pVelocity;       // +0x0c (A)
+    DVector     *m_pAcceleration;   // +0x10 (A)
+    DVector     m_Force;            // +0x14 [STRICT serverde_impl.cpp GetGlobalForce] (ours: names of the force fields)
+    DVector     m_ForceDir;         // +0x20 [STRICT SetForce]
+    float       m_ForceMag;         // +0x2c [STRICT SetForce]
+    float       m_SlideRatio;       // +0x30 [ClientShell.cpp: inline CServerMgr ctor = -0.7071f] (A MotionState m_SlideRatio)
+    DVector     m_Offset;           // +0x34 (A)
+} MotionInfo;
 
 BOOL CalcMotion(MotionInfo *pInfo)
 {
@@ -33,7 +62,8 @@ BOOL CalcMotion(MotionInfo *pInfo)
 #define v (*pInfo->m_pVelocity)
 #define a (*pInfo->m_pAcceleration)
 #define dr (pInfo->m_Offset)
-#define dt (pInfo->m_dt)
+    // OURS: reference spelling inferred from VC5 code generation.
+    const float &dt = pInfo->m_dt;
 
     bFriction = FALSE;
     timeIntegral = dt * dt * 0.5f;
@@ -159,20 +189,21 @@ BOOL CalcMotion(MotionInfo *pInfo)
 	if(bFriction && pObj->m_FrictionCoefficient > 0.0f)
 	{
 		// Velocity...
-		fExp = (float)exp(-pObj->m_FrictionCoefficient * dt);
-		vTemp = a / pObj->m_FrictionCoefficient;
+		// OURS: name and reference form. Keep each read of the object field.
+		const float &coefficient = pObj->m_FrictionCoefficient;
+		fExp = (float)exp(-coefficient * dt);
+		vTemp = a / coefficient;
 		vTemp2 = v - vTemp;
 		vTemp2 *= fExp;
 		vel = vTemp2 + vTemp;
 
 		// Position delta...
 		dr = vTemp * dt;
-		vTemp = v * pObj->m_FrictionCoefficient;
+		vTemp = v * coefficient;
 		vTemp -= a;
-		vTemp *= ((1.0f - fExp) / pObj->m_FrictionCoefficient / pObj->m_FrictionCoefficient);
+		vTemp *= ((1.0f - fExp) / coefficient / coefficient);
 		dr += vTemp;
 		pObj->m_Velocity = vel;
-		return TRUE;
 	}
 	// If no friction
 	// new velocity is given by:	v = v_0 + a * t
@@ -193,10 +224,10 @@ BOOL CalcMotion(MotionInfo *pInfo)
 		v = pObj->m_Velocity;
 	}
 
+	// OURS: Shogo debug 0x34dd1 joins the no-friction path at 0x34ec9.
 	return TRUE;
 
 	#undef v
 	#undef a
 	#undef dr
-	#undef dt
 }

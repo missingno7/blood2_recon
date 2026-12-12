@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":"Accessor alone matches targets but loses send and Server peers. Keep the LT1 interface in both. Client includes impl_common and removes scattered prototypes. Server uses the bdefs, StdLith, dsys, ServerMgr chain, stringmgr declarations, existing console and manager declarations, and direct assignments of the released slot types."}

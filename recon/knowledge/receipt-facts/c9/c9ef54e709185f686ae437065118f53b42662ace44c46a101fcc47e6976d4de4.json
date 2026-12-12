@@ -1,0 +1,1 @@
+{"kind":"receipt-fact","value":{"Client.exe":{"gains":[],"losses":[]},"Server.dll":{"gains":["motion.obj!?CalcMotion@@YAHPAUMotionInfo_t@@@Z","motion.obj!?Cross@?$_CVector@M@@QBE?AV1@V1@@Z"],"losses":[]}}}

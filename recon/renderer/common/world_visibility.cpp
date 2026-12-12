@@ -647,6 +647,15 @@ inline TagDrawContext::TagDrawContext()
 }
 
 #ifdef RENDERER_SOFT
+// BINARY_DECOMPILED, software only. RenderDLLSetup assigns this slot (+0x68)
+// to the same return-1 body as the default portal callback (retail 0x27c10,
+// SDK 0x21f80). Its signature follows r_slots.h. OURS: grouping the two
+// folded functions here, original source owner unknown.
+int d3d_SetMasterPalette(SharedTexture *)
+{
+    return 1;
+}
+
 static void r_VLTagPolies(int drawWorld)
 {
     TagDrawContext context;
@@ -657,8 +666,10 @@ static void r_VLTagPolies(int drawWorld)
         Leaf *pBounds = (Leaf *)g_pWorldBounds;
         // Native viewer-leaf distance is replaced by 65000.0f when zero; literal directly measured.
         float distance = 65000.0f;
-        if (pBounds->m_MaxVisDist)
-            distance = pBounds->m_MaxVisDist;
+        // OURS: stage the leaf value after the fallback so both are live at the test.
+        float leafDistance = pBounds->m_MaxVisDist;
+        if (leafDistance)
+            distance = leafDistance;
         DVector point;
         VEC_MULSCALAR(point, g_ViewParams.m_Forward, distance);
         VEC_ADD(point, point, g_ViewParams.m_Pos);

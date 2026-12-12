@@ -1022,6 +1022,8 @@ model_construct.obj	?model_TermAnimationRecord@@YAXPAUModelAnim_t@@@Z	0x1521a	71
 model_construct.obj	?quat_ConvertToMatrixTransposed@@YAXPAMQAY03M@Z	0x14e40	277	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	_$E2	0x14f56	1	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
 model_construct.obj	_$E3	0x14f55	1	EXACT_MATCH	recon/engine/DE/Shared/model_construct.cpp
+motion.obj	?CalcMotion@@YAHPAUMotionInfo_t@@@Z	0x15373	1847	EXACT_MATCH	recon/engine/units/engine_avp2/motion.cpp
+motion.obj	?Cross@?$_CVector@M@@QBE?AV1@V1@@Z	0x15ac9	58	EXACT_MATCH	recon/engine/units/engine_avp2/motion.cpp
 nexus.obj	?nexus_SendMessage@@YAKPAUNexus_t@@HPAX@Z	0x1a318	62	EXACT_MATCH	recon/engine/DE/Shared/nexus.cpp
 objectmgr.obj	?BaseGetCenter@@YAPAV?$_CVector@M@@PAVDObject@@@Z	0x1a390	8	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
 objectmgr.obj	?BaseGetRadius@@YAMPAVDObject@@@Z	0x1a398	7	EXACT_MATCH	recon/engine/units/objectmgr/objectmgr.cpp
