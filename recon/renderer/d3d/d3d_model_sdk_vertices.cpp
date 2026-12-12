@@ -7,19 +7,22 @@
 #include "3d_ops.h"
 struct OursModelAnim;
 struct OursAnimTracker;
+struct OursModelVertex;
 struct OursModelData
 {
     uint8 unknown00[0x90];
     uint32 count90;                      // +0x90; controls byte map allocation/init
     uint32 count94;                      // +0x94; controls 32-byte and 4-byte buffers
-    uint8 unknown98[8];
+    OursModelVertex *vertices;
+    uint32 vertexCount;
     uint32 limitA0;                      // +0xa0; compared to selected frame * 2
     uint8 unknownA4[0x0c];
     uint32 limitB0;                      // +0xb0; clamps selected frame
     float fieldB4;                       // +0xb4
     float fieldB8;                       // +0xb8
     float fieldBC;                       // +0xbc
-    uint8 unknownC0[8];
+    uint32 unknownC0;
+    WORD *starts;
     void *arrayC8;                       // +0xc8; 0x40-byte records
     uint32 countCC;                      // +0xcc
     uint8 unknownD0[8];
@@ -73,15 +76,12 @@ void ours_ModelHookDispatch(void *beginValue, void *transformValue, void *uvValu
         *(uint32 *)(tracker + 0x2c), *(uint32 *)(tracker + 0x3c),
         *(float *)(tracker + 0x40));
 
-    uint8 *model = (uint8 *)ours_ModelCurrentData;
-    OursModelVertex *vertices = *(OursModelVertex **)(model + 0x98);
-    uint32 start = (*(WORD **)(model + 0xc4))[ours_ModelFrame];
-    uint32 vertexCount = *(uint32 *)(model + 0x9c);
+    uint32 start = ours_ModelCurrentData->starts[ours_ModelFrame];
     uint32 i;
-    OursModelVertex *end = vertices + vertexCount;
-    OursModelVertex *first = vertices + start;
+    OursModelVertex *end = ours_ModelCurrentData->vertices + ours_ModelCurrentData->vertexCount;
+    OursModelVertex *first = ours_ModelCurrentData->vertices + start;
     uint32 *remap = (uint32 *)ours_ModelBuffer94B;
-    uint32 *pEnd = remap + vertexCount;
+    uint32 *pEnd = remap + ours_ModelCurrentData->vertexCount;
     DVector delta, color;
     VEC_COPY(color, ours_ModelFrameLightColor);
     VEC_MULSCALAR(delta, ours_ModelInverseLightColor, 0.0625f);
@@ -105,14 +105,13 @@ void ours_ModelHookDispatch(void *beginValue, void *transformValue, void *uvValu
         ours_TransformModelRecord(source, out, out, palette);
         ++out;
     }
-    uint32 count = *(uint32 *)((uint8 *)ours_ModelCurrentData + 0x9c);
-    out = (TLVertex *)ours_ModelBuffer94A + (count - start);
+    out = (TLVertex *)ours_ModelBuffer94A + (ours_ModelCurrentData->vertexCount - start);
     uint32 *mapEnd = pEnd + ours_ModelFrame;
     for(pRemap = pEnd; pRemap < mapEnd; ++pRemap)
         *pRemap = (uint32)out++;
 
     // BINARY_GUIDED: form the transform cursor before the colour cursor; frame is the index base operand.
-    TLVertex *transformOutput = (TLVertex *)ours_ModelBuffer94A + (ours_ModelFrame + *(uint32 *)((uint8 *)ours_ModelCurrentData + 0x9c) - 1 - start);
+    TLVertex *transformOutput = (TLVertex *)ours_ModelBuffer94A + (ours_ModelFrame + ours_ModelCurrentData->vertexCount - 1 - start);
     out = transformOutput;
     source = end + ours_ModelFrame - 1;
     pRemap = pEnd + ours_ModelFrame - 1;

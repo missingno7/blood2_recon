@@ -140,6 +140,7 @@ d3d_model_pose.obj	?ours_BlendFrameVertices_03f200@@YAXPAUOursModelData@@PAUOurs
 d3d_model_pose.obj	?ours_BlendModelPose@@YAXPAXPAUOursModelAnim@@1KKMPBUDMatrix@@PAU2@@Z	0x34220	2832	EXACT_MATCH	recon/renderer/d3d/d3d_model_pose.cpp
 d3d_model_quat.obj	?MatMul@@YAXPAUDMatrix@@00@Z	0xfae0	608	EXACT_MATCH	recon/renderer/d3d/d3d_model_quat.cpp
 d3d_model_quat.obj	?quat_ConvertToMatrixTransposed@@YAXPAMQAY03M@Z	0x33cd0	256	EXACT_MATCH	recon/renderer/d3d/d3d_model_quat.cpp
+d3d_model_sdk_vertices.obj	?ours_ModelHookDispatch@@YAXPAX00@Z	0x10d60	1264	EXACT_MATCH	recon/renderer/d3d/d3d_model_sdk_vertices.cpp
 d3d_model_shadow_geometry.obj	??0?$_CVector@M@@QAE@XZ	0xddd0	16	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_geometry.cpp
 d3d_model_shadow_geometry.obj	?ours_ModelShadowGeometry_06d10@@YAXK@Z	0x8590	4640	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_geometry.cpp
 d3d_model_shadow_helpers.obj	?d3d_ModelPreFrame@@YAXXZ	0x13d00	544	EXACT_MATCH	recon/renderer/d3d/d3d_model_shadow_helpers.cpp
